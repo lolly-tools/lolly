@@ -18,6 +18,7 @@ import type { HostV1 } from '@lolly-tools/core/host-v1';
 
 /** A batch row with the per-row export overrides the grid / CSV can set. */
 export interface BatchRow {
+  savedSession?: boolean;
   /**
    * Stable, opaque identity assigned where this array was ASSEMBLED (the /pro grid's
    * row uid; a folder row's path + session ref + ordinal). NEVER an index:

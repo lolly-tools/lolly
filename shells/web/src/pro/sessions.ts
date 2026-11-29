@@ -29,6 +29,7 @@ export { BATCH_SLOT_PREFIX, isBatchSlot };
 
 /** A live batch row (what the grid holds and sessions read/write). */
 export interface SessionRow {
+  savedSession?: boolean;
   kitOutputId?: string;
   toolId: string;
   artifactDigest?: string;
@@ -191,6 +192,7 @@ export async function rowsFromSnapshot<R extends SessionRow>(
   const rows: R[] = [];
   for (const r of data.rows ?? []) {
     const row = newRow();
+    row.savedSession = true;
     row.toolId = r.toolId;
     row.artifactDigest = r.artifactDigest;
     if (r.kitOutputId) row.kitOutputId = r.kitOutputId;

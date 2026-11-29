@@ -89,7 +89,7 @@ export interface ToolViewCtx {
   carriedMount: CarriedMountState;
   /** Set when this mount replaced one whose render settings changed (`render.when`). */
   renderMount: import('../tool-render-mode.ts').CarriedRenderMount | null;
-  openedSession: { url: UrlState; values: Record<string, InputValue>; cursor?: RevisionCursor; emoji?: SessionEmojiStamp; };
+  openedSession: { url: UrlState; values: Record<string, InputValue>; cursor?: RevisionCursor; emoji?: SessionEmojiStamp; savedSession?: boolean; };
   values: UrlState['values'];
   urlFormat: UrlState['format'];
   autoExport: boolean;

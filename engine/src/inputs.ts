@@ -487,16 +487,19 @@ export function syntheticInputs(manifest: InputManifest): InputSpec[] {
  * @param manifest the tool manifest (inputs + render option slice)
  * @param opts.profile  user profile, for bindToProfile resolution
  * @param opts.initial  initial values (from saved state or URL)
+ * @param opts.defaults  validated design-system defaults, below profile and initial values
  */
 export function buildInputModel(
   manifest: InputManifest,
-  { profile = {}, initial = {} }: { profile?: ProfileValues; initial?: Record<string, InputValue> } = {},
+  { profile = {}, initial = {}, defaults = {} }: { profile?: ProfileValues; initial?: Record<string, InputValue>; defaults?: Record<string, InputValue> } = {},
 ): InputModelItem[] {
   const declared = manifest.inputs ?? [];
   const synthetic = syntheticInputs(manifest);
 
   return [...declared, ...synthetic].map(input => {
-    let value = resolveInitialValue(input, profile, initial);
+    const useDefault = !Object.hasOwn(initial, input.id) && Object.hasOwn(defaults, input.id)
+      && !(input.bindToProfile && profile[input.bindToProfile] !== undefined);
+    let value = resolveInitialValue(input, profile, useDefault ? { ...initial, [input.id]: defaults[input.id]! } : initial);
     if (input.type === 'color' || input.type === 'blocks') {
       const fallback = defaultForType(input.type);
       const base = { ...input, value: fallback, isDirty: false, control: pickControl(input) };
@@ -508,7 +511,7 @@ export function buildInputModel(
     return {
       ...input,
       value,
-      isDirty: input.id in initial,
+      isDirty: input.id in initial || useDefault,
       control: pickControl(input),
       ...(!isTokenValue(value) && ['color', 'number', 'text', 'longtext', 'select'].includes(input.type) && isAlias(previous) && previous.length <= 1024 ? { restoreTokenRef: previous } : {}),
     };

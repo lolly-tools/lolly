@@ -49,11 +49,13 @@ test('Design keeps local history, so these cases test the resume path', () => {
 test('reloading the entry that remembers this slot resumes the saved record', async () => {
   const opened = await open({ lollyHistory: { toolId: 'design', slot } });
   assert.deepEqual(opened.values.boxes, saved, 'the saved rows, not the address copy');
+  assert.equal(opened.savedSession, true);
   assert.equal(opened.url.format, null, 'the saved document keeps its own export settings');
 });
 
 test('a slot link opened in a new entry keeps its URL overrides', async () => {
   const opened = await open(null);
+  assert.equal(opened.savedSession, true);
   assert.equal((opened.values.boxes as Array<Record<string, unknown>>)[0]!.x, '999');
   assert.equal(opened.url.format, 'png');
 });

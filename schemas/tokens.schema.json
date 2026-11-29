@@ -47,6 +47,23 @@
         "com.suse.lolly": {
           "type": "object",
           "properties": {
+            "toolDefaults": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["schemaVersion"],
+              "properties": {
+                "schemaVersion": { "const": 1 },
+                "all": {
+                  "type": "object",
+                  "propertyNames": { "enum": ["ground", "brandLogo", "logoSize", "ornament", "firstname", "lastname", "heading", "subheading", "body", "cta", "color", "background", "image", "headshot", "bgImage", "bgOpacity", "windowStyle", "eventName", "eventStart", "eventEnd", "eventLocation", "awardtopic", "awarddate", "sourceAuthor", "imageFraming", "imageFit", "imageCrop"] },
+                  "additionalProperties": true
+                },
+                "tools": {
+                  "type": "object",
+                  "additionalProperties": { "type": "object" }
+                }
+              }
+            },
             "communications": {
               "type": "array",
               "maxItems": 64,

@@ -568,7 +568,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
         : host;
       // A tool link inside this session draws in the session's theme choices too.
       const mountHost = withComposeSelection(netHost, () => memberSelection(m));
-      const rt = await createRuntime(m.tool, mountHost, m.values);
+      const rt = await createRuntime(m.tool, mountHost, m.values, { savedSession: true });
       m.runtime = rt;
       // The cell's brand variables, from a host scoped to the session's choices, the
       // way the tool view paints its canvas (views/tool/stage-layout.ts). Without them

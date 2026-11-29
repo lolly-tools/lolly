@@ -393,7 +393,7 @@ export function ToolView({ toolId, query, values, fromLink = false, session, bri
     setLoading(true);
     (async () => {
       try {
-        const m = await mountTool(toolId, bridge.host, query ?? '', values, { fromLink, linkPassword: unlock.password, emojiStamp: session?.emoji });
+        const m = await mountTool(toolId, bridge.host, query ?? '', values, { fromLink, linkPassword: unlock.password, emojiStamp: session?.emoji, savedSession: !!session });
         if (!alive) return;
         if (session?.rightsDecisions) m.runtime.setRightsDecisions(session.rightsDecisions);
         setRuntime(m.runtime); setManifest(m.manifest);

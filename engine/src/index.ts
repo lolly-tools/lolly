@@ -31,6 +31,8 @@ export { parseProviderRef, isProviderRef } from './asset-provider.ts';
 export { DOCUMENT_API_VERSION, compileDocument, validateDocument, documentSchema, inspectDocument, diffDocuments, measureDocument, optimizeDocument, packageDocument, compile, validate, inspect, diff, measure, optimize, package, render } from './document-api.ts';
 export type { CompiledDocument, DocumentInspection, DocumentDiff, DocumentMeasurement } from './document-api.ts';
 export { createRuntime, HOOK_BUDGET_MS, inRealmHookExecutor } from './runtime.ts';
+export { readToolDefaults } from './tool-defaults.ts';
+export type { ToolDefaultsReading } from './tool-defaults.ts';
 export {
   createHookWorkerCore, createHookBudget, lockDownAmbientCapabilities, workerRpcMethods, introspectHost, gatherHostSeeds,
   STRICT_AMBIENT_GLOBALS, STRICT_NAVIGATOR_PROPERTIES, WORKER_HOOK_NAMES, IN_REALM_ONLY_HOOK_NAMES,

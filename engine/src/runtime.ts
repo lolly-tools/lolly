@@ -45,6 +45,7 @@ import type { SourceDetailV1 } from './rights-attribution.ts';
 import { evaluateCreativeUses } from './rights-evaluate.ts';
 import { outputLicenceId, outputLicenceNotice } from './rights-profiles.ts';
 import { buildInputModel, updateInput, modelToValues, modelForHooks, flattenValue, summarizeInputDigests, matchesShowIf, normalizeTableValue, tokenBindingsOf, readInputNotices, sameInputNotices, type InputNoticeMap, type InputWriteOptions } from './inputs.ts';
+import { readToolDefaults, type ToolDefaultsReading } from './tool-defaults.ts';
 import { INPUT_NOTICES_KEY } from '@lolly-tools/core';
 import { hydrate, resolvePaintBindings } from './template.ts';
 import { buildExportMeta, designRecordFrom, isEmptyDesignRecord, partnerRecord, type MadeWithPreview } from './metadata.ts';
@@ -676,6 +677,8 @@ export async function createRuntime(
   host: HostV1,
   initialState: Record<string, InputValue> = {},
   opts: {
+    /** Restoring saved work, including a .lolly session, takes no design-system defaults. */
+    savedSession?: boolean;
     /** Local presentation state. Leave absent for full-document renders. */
     viewState?: RuntimeViewState;
     /** The canvas size, CSS px (v1.293), from the export size a shell was asked for
@@ -835,13 +838,19 @@ export async function createRuntime(
   void _emojiPref;
   void _trusted;
   void _trustedSeeded;
+  let toolDefaults: ToolDefaultsReading = { values: {}, issues: [] };
+  if (!opts.savedSession && host.tokens?.snapshot) {
+    try { toolDefaults = readToolDefaults((await host.tokens.snapshot()).document, tool.manifest); }
+    catch (error) { host.log('warn', 'Tool defaults could not be read.', { error: String(error) }); }
+  }
+  for (const issue of toolDefaults.issues) host.log('warn', `${issue.path}: ${issue.message}`, { path: issue.path });
   const pendingDesignIssues = new Map<string, string>();
   if (tool.manifest.designTool) {
     const bound: Record<string, unknown> = {};
     for (const input of tool.manifest.inputs) if (input.bindToProfile && Object.hasOwn(profileValues,input.bindToProfile)) bound[input.id] = profileValues[input.bindToProfile as keyof typeof profileValues];
-    assertDesignValues(tool.manifest.designTool, {...bound,...initialState});
+    assertDesignValues(tool.manifest.designTool, {...toolDefaults.values,...bound,...initialState});
   }
-  let model = buildInputModel(tool.manifest, { profile: profileValues, initial: initialState });
+  let model = buildInputModel(tool.manifest, { profile: profileValues, initial: initialState, defaults: toolDefaults.values });
 
   // The set of declared input ids is fixed for the life of the runtime (only
   // values change across keystrokes), so build it once here and reuse it in

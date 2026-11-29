@@ -2151,7 +2151,7 @@ async function render(
       const data = await load();
       if (!data) throw new Error('empty session');
       const tool = await getTool(toolId);
-      const runtime = await createRuntime(tool, host, data as Record<string, InputValue>);
+      const runtime = await createRuntime(tool, host, data as Record<string, InputValue>, { savedSession: true });
       const url = savedSessionEmbedUrl(toolId, runtime.getModel(), data.__export_format);
       const desc = url ? await host.compose._describeUrl(url) : null;
       if (!url || !desc) throw new Error('not renderable');

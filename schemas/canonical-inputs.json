@@ -32,6 +32,10 @@
     "url": { "accepts": ["url", "text"], "description": "The link the piece is about or sends a reader to." }
   },
   "inputs": {
+    "ground": { "type": "select", "options": [{ "value": "tint" }, { "value": "surface" }, { "value": "lead" }, { "value": "ink" }] },
+    "brandLogo": { "type": "boolean" },
+    "logoSize": { "type": "select", "options": [{ "value": "small" }, { "value": "standard" }, { "value": "large" }] },
+    "ornament": { "type": "select", "options": [{ "value": "standard" }, { "value": "plain" }] },
     "firstname": { "type": "text", "label": "First name", "description": "A person’s first name. Use an explicit subject context for shared values." },
     "lastname": { "type": "text", "label": "Last name", "description": "A person’s last name. Keep the raw shared value and validate each asset separately." },
     "heading":     { "type": "text",     "label": "Heading",         "description": "Primary headline / title text." },

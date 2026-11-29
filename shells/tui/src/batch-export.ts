@@ -287,7 +287,7 @@ async function renderSessionTo(
 ): Promise<BatchMember> {
   const label = session.label || session.toolId;
   try {
-    const { runtime, manifest } = await mountTool(session.toolId, host, session.query, session.data);
+    const { runtime, manifest } = await mountTool(session.toolId, host, session.query, session.data, { savedSession: true });
     const avail = exportableFormats(manifest);
     if (!avail.includes(want)) throw new Error(`This tool does not offer ${want}. Choose one of: ${avail.join(', ')}.`);
     const fmt = want;

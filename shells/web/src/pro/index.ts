@@ -126,6 +126,7 @@ interface ProMountOpts {
 // resolves); `values` is the row's per-input value map (loose - coerced per the
 // input's declared type at render time).
 interface GridRow {
+  savedSession?: boolean;
   kitOutputId?: string;
   uid: string;
   toolId: string;
@@ -560,6 +561,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     // opts into the fields they want; columns shared with other docs stay shown.
     const existingKeys = new Set(deriveColumns(state.rows.filter(r => r.manifest)).map((c: any) => c.key));
     row.toolId = tool.id;
+    row.savedSession = false;
     row.manifest = null;
     try {
       const loaded = await getTool(tool.id);

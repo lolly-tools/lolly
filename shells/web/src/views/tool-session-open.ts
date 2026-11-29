@@ -18,6 +18,7 @@ import { migrateCarouselToFrames } from './free-canvas-math.ts';
 export async function openToolSession(state: StateAPI, manifest: HistoryManifest, url: UrlState, carriedSlot?: string | null): Promise<{
   url: UrlState; values: Record<string, InputValue>; cursor?: RevisionCursor; emoji?: SessionEmojiStamp;
   rightsDecisions?: RightsDecisionV1[];
+  savedSession?: boolean;
 }> {
   const toolId = manifest.id;
   const shared = !!getCollabSessionSource();
@@ -55,7 +56,7 @@ export async function openToolSession(state: StateAPI, manifest: HistoryManifest
   const rightsDecisions = sessionRightsDecisions(opened?.record as Parameters<typeof sessionRightsDecisions>[0])
     ?? (await (state as WebStateAPI).rightsDecisions?.(slot).catch(() => null)) ?? null;
   return {
-    url, values: values as Record<string, InputValue>,
+    url, values: values as Record<string, InputValue>, savedSession: !!saved,
     ...(opened ? { cursor: { head: opened.head, version: opened.version, unsaved: opened.unsaved === true,
       ...(opened.workingHash !== undefined ? { workingHash: opened.workingHash } : {}), ...(opened.adopt ? { adopt: true } : {}), ...(opened.neverSaved ? { neverSaved: true } : {}) } } : {}),
     ...(emoji ? { emoji } : {}),

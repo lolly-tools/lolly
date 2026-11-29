@@ -109,6 +109,7 @@ const SETTLE_MS = 350;
  *  declared in three places today, so a field added for the batch path has to be
  *  added here too or it is silently dropped at the render boundary). */
 interface BatchRow {
+  savedSession?: boolean;
   toolId: string;
   artifactDigest?: string;
   values?: Record<string, InputValue>;
@@ -454,6 +455,7 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
   // The requested size is the canvas size the hooks lay out for (engine 1.293), the same
   // CSS pixels the tool view hands a tool for that size; blank keeps the native size.
   const runtime = await createRuntime(tool, hosts.runtime, seeded, {
+    savedSession: row.savedSession,
     composeStack, ...(selection ? { tokenSelection: selection } : {}),
     canvasSize: bothGiven ? canvasSizeOf(width, height, unit || 'px') : null,
   });
@@ -591,6 +593,7 @@ export async function mountDocumentExport(tool: LoadedTool, host: HostV1, source
   const selection = source.tokenSelection;
   const hosts = documentHosts(withToolNet(host, tool.manifest), selection);
   const runtime = await createRuntime(tool, hosts.runtime, modelToValues(source.getModel()), {
+    savedSession: true,
     tokenSelection: selection, emojiStyle: source.emoji.style,
     viewState: size ? { width: size.width, height: size.height } : undefined,
   });
@@ -675,7 +678,7 @@ async function renderToolPagesOnce(row: BatchRow, host: HostV1, { format, width,
 
   const selection = rowTokenSelection(row);
   const hosts = documentHosts(withToolNet(thumbAssets ? withThumbAssets(host) : host, tool.manifest), selection);
-  const runtime = await createRuntime(tool, hosts.runtime, { ...(row.values ?? {}) }, selection ? { tokenSelection: selection } : {});
+  const runtime = await createRuntime(tool, hosts.runtime, { ...(row.values ?? {}) }, { tokenSelection: selection, savedSession: row.savedSession });
 
   // Paged documents grow to their content. Fixed canvases need a real containing
   // height, including Design's single artboard with absolutely positioned objects.

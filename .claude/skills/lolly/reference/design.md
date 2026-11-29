@@ -8,6 +8,20 @@ naming that frame in its `frame` field is a child of it. The other top-level
 inputs are document-wide settings (background, units, guides, transitions,
 narration).
 
+## Design-system tool defaults
+
+The token document's vendor extension can carry `toolDefaults` with `schemaVersion: 1`,
+`all` and `tools`. `all` accepts input ids from `schemas/canonical-inputs.json`, including
+`ground`, `brandLogo`, `logoSize` and `ornament`. `tools.<id>` accepts inputs declared by
+that tool. For example, Lolly Demo can state `all: { "ground": "surface" }` and
+`tools: { "stationery": { "ground": "ink" } }` in a temporary token document.
+
+The runtime applies these values after manifest defaults, with per-tool values winning
+over `all`. Profile bindings and supplied values, including Work group defaults,
+templates, company values and personal values, take precedence. Invalid values are
+refused individually with their token-document paths. Saved sessions and `.lolly`
+restores take none; links keep every value they carry.
+
 ## Interactive web pages while presenting
 
 A `kind: "web"` layer can append `interact` and `interactOpts`. `interact` is its focus click, with 0 meaning slide arrival and empty meaning off. Give each interactive page on an artboard a distinct focus step at or after its reveal step. The deck keeps the keyboard while highlighted; Up and Down drive the page and Next normally moves the deck.

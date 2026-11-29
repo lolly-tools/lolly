@@ -12,6 +12,7 @@ import { TOKEN_CONTEXT_KEYS } from '../lib/token-bulk-link.ts';
 
 /** An assembled batch row with an optional nested export path. */
 export interface ExportRow {
+  savedSession?: boolean;
   /**
    * Stable, opaque identity - see `pro/batch.ts` `BatchRow.uid`. Stamped by
    * {@link rowsForFolder} from the SOURCE (folder path :: session ref # ordinal), so
@@ -169,6 +170,7 @@ export function rowFromToolSession(data: StoredSession, pathParts: string[] = []
   const leaf = stemOf(data.__export_filename, data.__toolId);
   return {
     toolId: data.__toolId,
+    savedSession: true,
     artifactDigest: data.__toolArtifact,
     values,
     format: data.__export_format || undefined,
@@ -206,6 +208,7 @@ export function rowFromBatchRow(r: BatchSessionRow, pathParts: string[], runDefa
     (a != null && a !== '') ? a : (b != null && b !== '' ? b : undefined);
   return {
     toolId: r.toolId,
+    savedSession: true,
     artifactDigest: r.artifactDigest,
     values: r.values ?? {},
     format: r.format,

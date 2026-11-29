@@ -12,6 +12,7 @@ import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { PreparedPicture } from '../bridge/preview-store.ts';
 
 export interface LookRenderOptions {
+  savedSession?: boolean;
   tokenSelection?: unknown;
   /** The exact tool revision a saved session was made with (a sideloaded tool). */
   artifactDigest?: string;
@@ -34,7 +35,7 @@ export async function renderLookPicture(host: HostV1, toolId: string, format: st
   const { blob } = await renderRowToBlob(
     // values arrives as JSON (Record<string, unknown>); the render row types it as
     // InputValue - the runtime coerces per the input's declared type, so cast the row.
-    { toolId, values, ...(opts.tokenSelection ? { tokenSelection: opts.tokenSelection } : {}), ...(opts.artifactDigest ? { artifactDigest: opts.artifactDigest } : {}) } as Parameters<typeof renderRowToBlob>[0],
+    { toolId, values, savedSession: opts.savedSession, ...(opts.tokenSelection ? { tokenSelection: opts.tokenSelection } : {}), ...(opts.artifactDigest ? { artifactDigest: opts.artifactDigest } : {}) } as Parameters<typeof renderRowToBlob>[0],
     host,
     { format, watermark: false, embedMeta: false, thumbnail: true, previewPage: true, thumbAssets: true, previewTimeMs: opts.previewTimeMs, ...dims },
   );
@@ -110,7 +111,7 @@ export async function renderSessionPicture(host: HostV1, data: Record<string, un
   if (!primary) return null;
   const row = rowFromToolSession(data as Parameters<typeof rowFromToolSession>[0]);
   const values = (row.values ?? {}) as Record<string, unknown>;
-  const opts = { ...sessionRenderSize(row), ...(row.artifactDigest ? { artifactDigest: row.artifactDigest } : {}) };
+  const opts = { ...sessionRenderSize(row), savedSession: true, ...(row.artifactDigest ? { artifactDigest: row.artifactDigest } : {}) };
   try {
     return await renderLookPicture(host, toolId, primary, values, opts);
   } catch {

@@ -78,6 +78,7 @@ test('a row opened from a saved session, or from a saved batch, renders in that 
     { toolId: 'design', manifest: null, values: { headline: 'Plain' } },
   ] });
   const back = await rowsFromSnapshot(JSON.parse(JSON.stringify(snap)), { newRow: (): SessionRow => ({ toolId: '', manifest: null, values: {} }) });
+  assert.equal(back[0]?.savedSession, true);
   assert.deepEqual(back.map(r => rowTokenSelection(r)), [PERSIMMON_DARK, undefined]);
   assert.deepEqual(rowTokenSelection(rowFromBatchRow({ toolId: 'design', values: { __tokenSelection: DARK } }, [])), DARK);
 });

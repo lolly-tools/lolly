@@ -91,7 +91,7 @@ export async function importDesignFile(path: string, host: HostV1, options: Impo
     const toolId = file?.manifest.tool.id ?? values.__toolId ?? record.toolId;
     if (typeof toolId !== 'string') throw new Error('The saved document has no tool identity.');
     const query = typeof values.__tui_query === 'string' ? values.__tui_query : '';
-    const { runtime, reserved } = await mountTool(toolId, host, query, values, { fromLink: true, untrustedValues: true, emojiStamp: sessionEmojiStamp(record) ?? undefined });
+    const { runtime, reserved } = await mountTool(toolId, host, query, values, { fromLink: true, untrustedValues: true, emojiStamp: sessionEmojiStamp(record) ?? undefined, savedSession: true });
     const decisions = sessionRightsDecisions(record);
     if (decisions) runtime.setRightsDecisions(decisions);
     const label = String(values.__label ?? record.label ?? basename(path));

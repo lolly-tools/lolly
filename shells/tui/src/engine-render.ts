@@ -90,7 +90,7 @@ export interface MountResult { runtime: Runtime; manifest: Manifest; reserved: U
  */
 export async function mountTool(
   toolId: string, host: HostV1, query = '', values?: Record<string, unknown>,
-  opts: { fromLink?: boolean; linkPassword?: string; untrustedValues?: boolean; emojiStamp?: SessionEmojiStamp } = {},
+  opts: { fromLink?: boolean; linkPassword?: string; untrustedValues?: boolean; emojiStamp?: SessionEmojiStamp; savedSession?: boolean } = {},
 ): Promise<MountResult> {
   // Expand a packed `z=` share link FIRST (mirrors shells/cli/src/run.ts) - a no-op on a
   // readable or empty query. Without this the TUI silently loads a packed link at defaults.
@@ -122,6 +122,7 @@ export async function mountTool(
   // The link's size is the canvas size the hooks first lay out for (engine 1.293); the
   // Export panel's width and height move it from there (setCanvasSizeFrom).
   const runtime = await createRuntime(tool, host, initial as Parameters<typeof createRuntime>[2], {
+    savedSession: opts.savedSession,
     canvasSize: canvasSizeOf(reserved.width, reserved.height, reserved.unit ?? 'px'),
     tokenSelection: selection,
     communication: reserved.communication,

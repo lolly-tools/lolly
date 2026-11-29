@@ -830,6 +830,7 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
     tview.urlUnit || (tview.initialValues.__export_unit as string | undefined) || 'px',
   ) : null;
   const runtime: ToolRuntime = await createRuntime(tview.tool, tview.host, tview.initialValues, {
+    savedSession: tview.openedSession.savedSession,
     progressiveInit,
     canvasSize,
     ...(toolId === 'design' ? { viewState: { pageId: 'page-1' } } : {}),

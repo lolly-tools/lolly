@@ -6,6 +6,11 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.370.0
+
+- New work reads validated tool defaults from the token document, after manifest defaults and before profile bindings and supplied values. Shared canonical inputs apply first, then per-tool inputs; invalid values are refused individually with their paths.
+- Saved-session mounts, including .lolly restores, skip these defaults. HostV1 is unchanged.
+
 ## 1.369.0
 
 - Design authoring fields bind text, images, colours, sizes, faces, weights and fits through the existing rules inputs. Numeric limits and labelled choices are checked before filling.

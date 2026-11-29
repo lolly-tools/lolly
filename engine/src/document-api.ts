@@ -3,6 +3,7 @@
 import type { HostV1 } from './bridge/host-v1.ts';
 import type { InputModelItem, InputSpec, InputValue } from './inputs.ts';
 import { modelToValues } from './inputs.ts';
+import { inputSchema } from './input-schema.ts';
 import type { LoadedTool, ToolManifest } from './loader.ts';
 import { createRuntime } from './runtime.ts';
 import { validateManifest, type ValidationIssue } from './validate.ts';
@@ -57,27 +58,6 @@ export function documentSchema(tool: LoadedTool | ToolManifest): Record<string, 
   const manifest = 'manifest' in tool ? tool.manifest : tool; const properties: Record<string, unknown> = {}; const required: string[] = [];
   for (const input of manifest.inputs ?? []) { properties[input.id] = inputSchema(input); if ((input as InputSpec & { required?: boolean }).required) required.push(input.id); }
   return { $schema: 'https://json-schema.org/draft/2020-12/schema', title: manifest.name, type: 'object', properties, additionalProperties: false, ...(required.length ? { required } : {}) };
-}
-function inputSchema(input: InputSpec): Record<string, unknown> {
-  // A block field states its syntax in the manifest's `description` (Design's `grad`
-  // spec grammar, for one); `help` is the shorter UI hint and wins when both exist.
-  const about = input.help ?? (input as InputSpec & { description?: string }).description;
-  const base = { title: input.label ?? input.id, ...(about ? { description: about } : {}) };
-  if (input.type === 'number') {
-    const number = { type: 'number', ...(input.min !== undefined ? { minimum: input.min } : {}), ...(input.max !== undefined ? { maximum: input.max } : {}) };
-    return { ...base, ...(input.default === '' ? { anyOf: [number, { const: '' }] } : number), ...(input.default !== undefined ? { default: input.default } : {}) };
-  }
-  if (input.type === 'boolean') return { ...base, ...(input.default === '' ? { anyOf: [{ type: 'boolean' }, { const: '' }] } : { type: 'boolean' }), ...(input.default !== undefined ? { default: input.default } : {}) };
-  if (input.type === 'blocks') {
-    const fields = (input.fields ?? []).map((field) => ({ ...field, type: field.type ?? 'text', label: field.label ?? field.id })) as InputSpec[];
-    return { ...base, type: 'array', items: { type: 'object', properties: Object.fromEntries(fields.map((field) => [field.id, inputSchema(field)])), additionalProperties: false } };
-  }
-  if (input.type === 'vector') return { ...base, type: 'object', properties: Object.fromEntries((input.fields ?? []).map((field) => [field.id, { type: 'number', ...(field.min !== undefined ? { minimum: field.min } : {}), ...(field.max !== undefined ? { maximum: field.max } : {}) }])), additionalProperties: false };
-  if (input.type === 'table') return { ...base, type: 'object', required: ['columns', 'rows'], properties: { columns: { type: 'array', items: { type: 'string' } }, rows: { type: 'array', items: { type: 'array', items: { type: 'string' } } } }, additionalProperties: false };
-  if (input.type === 'asset') return { ...base, anyOf: [{ type: 'string', description: 'Catalog id, URL, or provider:// reference' }, { type: 'object' }, { type: 'null' }] };
-  if (input.type === 'file') return { ...base, anyOf: [{ type: 'object' }, ...(input.multiple ? [{ type: 'array', items: { type: 'object' } }] : []), { type: 'null' }] };
-  if (input.type === 'color') return { ...base, anyOf: [{ type: 'string' }, { type: 'object', properties: { ref: { type: 'string' }, value: { type: 'string' } }, required: ['ref'], additionalProperties: false }], ...(input.default !== undefined ? { default: input.default } : {}) };
-  return { ...base, type: 'string', ...(input.default !== undefined ? { default: input.default } : {}), ...(input.minLength !== undefined ? { minLength: input.minLength } : {}), ...(input.maxLength !== undefined ? { maxLength: input.maxLength } : {}), ...(input.pattern ? { pattern: input.pattern } : {}), ...(input.options?.length ? { enum: input.options.map((o) => o.value) } : {}) };
 }
 
 function validateInputValue(input: InputSpec, value: unknown, path: string, errors: ValidationIssue[], fontFamilies: readonly string[] | undefined): void {

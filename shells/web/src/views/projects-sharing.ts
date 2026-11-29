@@ -26,7 +26,7 @@ export async function shareProjectSession(host:HostV1,source:SessionSaveSource,r
     if(!data)throw new Error('This saved tool session could not be loaded.');
     if(rules){await launchRulesCopy(source.toolId,data,source.label);return;}
     const tool=await getTool(source.toolId);
-    const runtime=await createToolRuntime(tool,host,data as Parameters<typeof createToolRuntime>[2]);
+    const runtime=await createToolRuntime(tool,host,data as Parameters<typeof createToolRuntime>[2],{savedSession:true});
     try {
       const query=shareUrlState(runtime.getModel());
       const baseParts=query?query.split('&'):[];
