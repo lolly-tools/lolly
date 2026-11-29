@@ -280,3 +280,26 @@ test('the vector registry reads the active pack table and drops a removed family
     assert.equal(await resolveVectorFont({ fontFamily: 'Northwind' }, 'Aa'), null);
   } finally { registerPackFonts([]); bustFontRegistry(); }
 });
+
+test('a family the page already serves gets no second rule, and its pack file still outlines', async t => {
+  const { document, faces } = installDocument(t, { pageUrl: 'https://app.invalid/' });
+  const own = document.createElement('style');
+  own.textContent = '@layer base { @font-face { font-family: "Harbour"; src: url("/fonts/harbour.woff2"); font-weight: 100 900; } }';
+  document.head.appendChild(own);
+  const served = row('Harbour', 'demo/font/harbour'); served.formats[0]!.url = '/catalog/fonts/harbour.ttf';
+  const other = row('Northwind', 'demo/font/northwind'); other.formats[0]!.url = '/catalog/fonts/northwind.ttf';
+  const fetched: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (input: unknown) => { fetched.push(String(input)); return new Response(bytes); });
+  registerPackFonts([served, other]);
+  const sheet = document.querySelector('style[data-pack-fonts]');
+  assert.ok(sheet, 'the family the page does not serve keeps its rule');
+  assert.match(sheet.textContent ?? '', /Northwind/);
+  assert.doesNotMatch(sheet.textContent ?? '', /Harbour/);
+  assert.equal(faces.length, 0);
+  assert.deepEqual(fetched, [], 'registration fetches nothing');
+  assert.deepEqual(packFontFaces().map(face => face.family), ['Harbour', 'Northwind']);
+  // The vector path reads the pack's own file for the family the page serves.
+  assert.equal((await packFontBytes(packFontFaces()[0]!)).byteLength, bytes.byteLength);
+  assert.equal(fetched.length, 1);
+});
+

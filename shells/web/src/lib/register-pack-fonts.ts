@@ -24,6 +24,8 @@ export function packFontRule(row: AssetFontFace, url = row.url): string {
 interface RegisteredPackFace {
   row: AssetFontFace;
   transport: 'stylesheet' | 'bytes';
+  /** False when the page's own stylesheets already serve this family: no second download. */
+  display: boolean;
   bytes?: Promise<ArrayBuffer>;
   loading?: Promise<void>;
   face?: FontFace;
@@ -36,6 +38,35 @@ let systemFamilies: readonly string[] = [];
 let revision = 0;
 let sheet: HTMLStyleElement | undefined;
 const keyOf = (face: AssetFontFace): string => JSON.stringify(face);
+
+/**
+ * Families the page's own stylesheets already serve, such as the platform faces. A pack's
+ * copy of one adds no rule and loads no face: the page would fetch the same typeface twice.
+ * The vector path still reads the pack's file through `packFontBytes`.
+ */
+function pageServedFamilies(): Set<string> {
+  const families = new Set<string>();
+  if (typeof document === 'undefined') return families;
+  // The pack's own rules are told apart by their URLs, since a rule's sheet is not always traceable.
+  const own = [...new Set([...table.map(row => row.url), ...[...registered.values()].flatMap(record => record.url ? [record.url] : [])])];
+  const read = (rules: CSSRuleList | undefined): void => {
+    for (const rule of Array.from(rules ?? [])) {
+      if (rule.cssText.startsWith('@font-face')) {
+        if (own.some(url => rule.cssText.includes(url))) continue;
+        const family = /font-family:\s*(?:"([^"]+)"|'([^']+)'|([^;}]+))/i.exec(rule.cssText);
+        const name = (family?.[1] ?? family?.[2] ?? family?.[3] ?? '').trim().toLowerCase();
+        if (name) families.add(name);
+      } else read((rule as CSSGroupingRule).cssRules);
+    }
+  };
+  for (const styleSheet of Array.from(document.styleSheets ?? [])) {
+    if (sheet && styleSheet.ownerNode === sheet) continue;
+    // A stylesheet from another origin refuses to list its rules.
+    try { read(styleSheet.cssRules); } catch { /* not readable from this page */ }
+  }
+  return families;
+}
+
 
 export function packFontFaces(): readonly AssetFontFace[] { return table; }
 export function packFontsLocked(): boolean { return locked; }
@@ -85,7 +116,7 @@ function updateStylesheet(): void {
   if (typeof document === 'undefined') return;
   const rules = [...registered.values()].flatMap(record => {
     const url = record.transport === 'stylesheet' ? record.row.url : record.url;
-    return url ? [packFontRule(record.row, url)] : [];
+    return url && record.display ? [packFontRule(record.row, url)] : [];
   }).join('\n');
   if (!rules) { sheet?.remove(); sheet = undefined; return; }
   if (!sheet) {
@@ -133,13 +164,17 @@ function reconcileFaces(): void {
     if (record.url) URL.revokeObjectURL(record.url);
     registered.delete(key);
   }
+  const served = pageServedFamilies();
   for (const row of wanted) {
     const key = keyOf(row);
-    if (!registered.has(key)) registered.set(key, { row, transport: keep.get(key)! });
+    const display = !served.has(row.family.toLowerCase());
+    const record = registered.get(key);
+    if (record) record.display = display;
+    else registered.set(key, { row, transport: keep.get(key)!, display });
   }
   updateStylesheet();
   if (typeof document !== 'undefined') {
-    for (const record of registered.values()) if (record.transport === 'bytes') {
+    for (const record of registered.values()) if (record.transport === 'bytes' && record.display) {
       void loadFace(record).catch(error => console.warn('Pack font could not load', error));
     }
   }
