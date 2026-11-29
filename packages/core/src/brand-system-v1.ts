@@ -91,3 +91,13 @@ export interface ColourRolesReadingV1 {
   slots: ColourSlotReadingV1[];
   issues: ColourRoleIssueV1[];
 }
+
+/** One communication kind in the design system's own words. Metadata only. */
+export interface CommunicationV1 {
+  id: string;
+  label: string;
+  description?: string;
+  issuer?: { name: string };
+  made?: boolean;
+  reason?: string;
+}

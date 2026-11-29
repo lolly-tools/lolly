@@ -40,7 +40,7 @@ export async function openToolSession(state: StateAPI, manifest: HistoryManifest
     lollyHistory: { toolId, slot, explicit: true } }, '', location.href);
   const durable = remembered && historyParticipation(manifest, false).localHistory;
   const values = saved ? durable ? { ...url.values, ...saved } : { ...saved, ...url.values } : url.values;
-  if (durable && saved) url = { ...url, values: {}, filename: null, format: null, width: null, height: null, unit: null, dpi: null, profile: null, bleed: null, marks: null };
+  if (durable && saved) url = { ...url, values: {}, filename: null, format: null, width: null, height: null, unit: null, dpi: null, profile: null, bleed: null, marks: null, communication: null };
   // Which emoji set this session was made with (plans/252). It lives on the
   // RECORD, not in the saved values, so it is read from the opened revision where
   // there is one and asked of the state bridge otherwise. A shell whose state has

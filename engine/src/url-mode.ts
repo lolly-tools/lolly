@@ -61,6 +61,8 @@
  *                  declared finish (foil, emboss, varnish, die) is not an ink and
  *                  keeps its own plate. Absent, or any other value, keeps the spot
  *                  plates. Read into `spots`.
+ *   - `_comm` - the communication kind stated by this piece, an opaque id from
+ *                  the design system. Kept in share links; absent means no kind.
  *   - `_kit` - the PARTNER KIT this piece carries as a guest (Lolly Work plan 82 M8):
  *                  `<id>@<revision>`, the kit asset's catalog id and the asset version
  *                  attached (`_kit=inst/5b2e@2`). Read into `partnerKit` and written
@@ -260,6 +262,7 @@
  * (one readable value per param; no single-param form).
  */
 
+import { readCommunication } from './communication-state.ts';
 import { parseSampleTimes, validateSampleTimes } from './sequence-samples.ts';
 import { parseMotionParams, serializeMotionParams, type MotionBlur, type MotionRange } from './motion-sampling.ts';
 import { isUnit } from './units.ts';
@@ -467,6 +470,8 @@ export interface UrlState {
    *  null ⇒ absent or unreadable. Which kits a caller is served is not something
    *  url-mode can know, so a kit it is not served is the caller's to leave out. */
   partnerKit?: PartnerKitAttachmentV1 | null;
+  /** The communication kind stated by this piece (`_comm`). */
+  communication?: string | null;
   /** How an EMF export writes text (the `_text` param). `outline` draws outlines;
    *  null ⇒ absent or any other value, which keeps live text records. */
   text?: TextSetting | null;
@@ -548,6 +553,8 @@ export interface SerializeUrlOpts {
   spots?: SpotsSetting | string | null;
   /** The partner kit attached (the `_kit` param), written when it reads as an attachment. */
   partnerKit?: PartnerKitAttachmentV1 | null;
+  /** The communication kind stated by this piece (`_comm`). */
+  communication?: string | null;
   /** Keep device-local `user/…` asset ids in the serialised state (plan 171).
    *  Default FALSE - the engine-enforced product contract is that a device-local
    *  id never leaves the device (docs/url-mode.md), so a top-level `user/` asset
@@ -565,7 +572,7 @@ export interface SerializeUrlOpts {
 // Param names that are NOT tool inputs (export/render controls). Exported so the
 // engine contract test can assert it stays in lock-step with the documented list
 // (the header comment above + docs/url-mode.md) and nothing drifts silently.
-export const RESERVED = new Set(['format', 'export', 'copy', 'slot', 'output', 'filename', '_v', 'width', 'height', 'w', 'h', 'unit', 'dpi', 'profile', 'password', 'bleed', 'marks', 'c2pa', 'imprint', 'durable', 'meta', 'hdr', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', 'lang', 'designv', 'ds', 'full', 'iframe', 'options', 'nostage', 'template', 'preset', 'present', 's', 'kiosk', 'z', 'zx', 'fps', 'seconds', 'wait', 'codec', 'vq', 'emoji', 'emojifx', 'emojistyle', 'licence', '_themes', '_madewith', '_spots', '_text', '_kit']);
+export const RESERVED = new Set(['format', 'export', 'copy', 'slot', 'output', 'filename', '_v', 'width', 'height', 'w', 'h', 'unit', 'dpi', 'profile', 'password', 'bleed', 'marks', 'c2pa', 'imprint', 'durable', 'meta', 'hdr', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', 'lang', 'designv', 'ds', 'full', 'iframe', 'options', 'nostage', 'template', 'preset', 'present', 's', 'kiosk', 'z', 'zx', 'fps', 'seconds', 'wait', 'codec', 'vq', 'emoji', 'emojifx', 'emojistyle', 'licence', '_themes', '_madewith', '_spots', '_text', '_kit', '_comm']);
 // NOTE on the presentation-mode kiosk flag: it was the unreserved `loop` until
 // 2026-08-28 (plan 171 executed the rename inside the id-break window). `loop` is a
 // live *input* id in several tools (deck-builder, 3d, flythrough, digi-ad,
@@ -897,6 +904,7 @@ export function parseUrlState(searchParams: string | URLSearchParams, manifest: 
     spots: parseSpots(params.get('_spots')),
     // The partner kit attached (see header). An id and a whole revision, else absent.
     partnerKit: parsePartnerKitParam(params.get('_kit')),
+    communication: readCommunication(params.get('_comm')),
     // How an EMF export writes text (see header). Opt-in: only `outline` counts.
     text: parseTextSetting(params.get('_text')),
   };
@@ -968,6 +976,8 @@ export function serializeUrlState(model: UrlSerializableInput[], opts: Serialize
   if (opts.madeWith === false) params.set('_madewith', '0');
   // Opt-in, off by default: only the request to print spot inks in process travels.
   if (parseSpots(opts.spots ?? null)) params.set('_spots', 'process');
+  const communication = readCommunication(opts.communication);
+  if (communication) params.set('_comm', communication);
   // The partner kit a piece carries travels with it, as `<id>@<revision>`.
   const kit = formatPartnerKitParam(opts.partnerKit);
   if (kit) params.set('_kit', kit);

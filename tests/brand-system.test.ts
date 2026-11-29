@@ -134,3 +134,53 @@ test('all enum and reference problems are retained together', () => {
   value.bindings[0].roleId = 'missing';
   assert.deepEqual(brandSystemReading(value).problems.map(p => p.pointer), ['/rules/0/requirement', '/rules/0/review/state', '/bindings/0/roleId']);
 });
+
+test('communication records are independent, bounded and retained as inert data', async () => {
+  const { communicationsOf, communicationsReading, communicationIssues } = await import('../engine/src/communications.ts');
+  const communications = [
+    { id: 'community-campaign', label: 'Community campaign', description: 'Conservation and community work.' },
+    { id: 'service-notice', label: 'Service notice' },
+    { id: 'contract', label: 'Customer contract', issuer: { name: 'Harbour Shire Pricing Tribunal' } },
+    { id: 'account-message', label: 'Account message', made: false, reason: 'Sent from the billing system.' },
+  ];
+  const doc = { $extensions: { [TOKEN_EXT]: { communications, brandSystem: fixture() } } };
+  const bytes = JSON.stringify(doc);
+  const reading = communicationsOf(doc);
+  assert.equal(reading.state, 'readable');
+  assert.deepEqual(reading.communications, communications);
+  assert.deepEqual(brandSystemOf(doc), fixture());
+  assert.deepEqual(brandContext(doc).communications, communications);
+  assert.equal(JSON.stringify(contextTokens(brandContext(doc))), bytes);
+  reading.communications[0]!.label = 'Changed';
+  assert.equal(JSON.stringify(doc), bytes);
+  assert.deepEqual(communicationIssues(doc, 'service-notice'), []);
+  assert.deepEqual(communicationIssues(doc, 'account-message'), [], 'made is only metadata in M1');
+  const unknown = communicationIssues(doc, 'not-declared');
+  assert.equal(unknown[0]?.code, 'communication.unknown');
+  assert.equal(unknown[0]?.severity, 'warning');
+  assert.equal(communicationsOf({}).state, 'absent');
+  assert.equal('communications' in brandContext({}), false);
+  assert.equal(communicationsReading(null).state, 'unreadable');
+  assert.equal(communicationsReading([...communications, communications[0]]).problems[0]?.pointer, '/4/id');
+  assert.equal(communicationsReading(Array.from({ length: 64 }, (_, i) => ({ id: `kind-${i}`, label: `Kind ${i}` }))).state, 'readable');
+  assert.equal(communicationsReading(Array.from({ length: 65 }, (_, i) => ({ id: `kind-${i}`, label: `Kind ${i}` }))).state, 'unreadable');
+  for (const item of [{ id: 'a' }, { id: ' ', label: 'Kind' }, { id: 'a', label: ' ' }, { id: 'a', label: 'Kind', made: 'false' }, { id: 'a', label: 'Kind', issuer: {} }]) {
+    assert.equal(communicationsReading([item]).state, 'unreadable');
+  }
+  assert.equal(communicationIssues({ $extensions: { [TOKEN_EXT]: { communications: null } } }, 'service-notice')[0]?.code, 'communication.unchecked');
+});
+
+test('communication schema mirrors and the token document enforce the same structure', async () => {
+  const { default: Ajv } = await import('ajv/dist/2020.js');
+  const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
+  assert.equal(read('../schemas/communications-v1.schema.json'), read('../packages/core/schema/communications-v1.schema.json'));
+  const collection = JSON.parse(read('../schemas/communications-v1.schema.json'));
+  delete collection.$schema;
+  delete collection.title;
+  const tokens = JSON.parse(read('../schemas/tokens.schema.json'));
+  assert.deepEqual(tokens.properties.$extensions.properties[TOKEN_EXT].properties.communications, collection);
+  const validate = new Ajv({ strict: false }).compile(tokens);
+  assert.equal(validate({ $extensions: { [TOKEN_EXT]: { communications: [{ id: 'service-notice', label: 'Service notice' }] } } }), true);
+  assert.equal(validate({ $extensions: { [TOKEN_EXT]: { communications: [{ id: 'service-notice' }] } } }), false);
+  assert.equal(validate({ $extensions: { 'foreign.vendor': { retained: true } } }), true);
+});

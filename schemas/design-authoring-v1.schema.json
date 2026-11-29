@@ -86,7 +86,8 @@
         "$styles",
         "$theme",
         "$themes",
-        "$fields"
+        "$fields",
+        "$communication"
       ],
       "description": "Top-level inputs beside boxes, stripped before validation."
     },
@@ -1159,6 +1160,12 @@
         },
         "$fields": {
           "$ref": "#/$defs/fields"
+        },
+        "$communication": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
         }
       },
       "anyOf": [

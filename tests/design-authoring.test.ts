@@ -642,3 +642,22 @@ test('a field in a fixed macro template binds each lowered layer', () => {
   assert.equal(result.inputs[0]!.targets.length, 2);
   assert.deepEqual(result.rows.map(row => [row.id, row.text]), [['list-title0', 'East hall'], ['list-title1', 'East hall']]);
 });
+
+test('$communication lowers into session metadata and unknown ids give notes', () => {
+  const tokens = { $extensions: { 'com.suse.lolly': { communications: [{ id: 'service-notice', label: 'Service notice' }] } } };
+  const boxes = [{ id: 'notice', kind: 'text', text: 'Harbour Shire Water', x: 0, y: 0, w: 100, h: 50 }];
+  const brief = { tokens };
+  const plain = expandDesignAuthoringDocument({ boxes });
+  const known = expandDesignAuthoringDocument({ boxes, $communication: 'service-notice' }, { brief });
+  assert.deepEqual(known.rows, plain.rows);
+  assert.equal(known.values.__communication, 'service-notice');
+  assert.equal('$communication' in known.values, false);
+  assert.equal(known.notes.some(note => note.code.startsWith('communication.')), false);
+  const unknown = expandDesignAuthoringDocument({ values: { boxes, $communication: 'other-kind' } }, { brief });
+  assert.equal(unknown.values.__communication, 'other-kind');
+  assert.equal(unknown.notes.find(note => note.code === 'communication.unknown')?.path, '/values/$communication');
+  assert.equal('__communication' in plain.values, false);
+  assert.throws(() => expandDesignAuthoringDocument({ boxes, $communication: 7 }), /communication/);
+  assert.equal(expandDesignAuthoringDocument({ boxes, $communication: 'service-notice' }).notes.some(note => note.code === 'communication.unchecked'), true);
+  assert.equal(hasDesignAuthoring({ boxes, $communication: 'service-notice' }), true);
+});

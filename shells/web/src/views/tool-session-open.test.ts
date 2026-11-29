@@ -84,3 +84,19 @@ test('the pointer address opened in a new entry on this device restores the same
   const opened = await openPointer(null);
   assert.deepEqual(opened.values.boxes, saved, 'nothing in the address overrides the saved rows');
 });
+
+
+test('a saved communication wins on resume and an explicit kind link overrides on a new entry', async () => {
+  const { db: memory } = memoryDb();
+  const db = memory as unknown as IDBPDatabase;
+  const state = createStateAPI(db as unknown as StateDb, createRevisionStore(db));
+  await state.save(slot, { __toolId: 'design', boxes: saved, __communication: 'service-notice' });
+  window.history.replaceState({ lollyHistory: { toolId: 'design', slot } }, '', '/design');
+  const url = parseUrlState(`slot=${slot}&_comm=community-campaign`, manifest);
+  const resumed = await openToolSession(state, manifest, url);
+  assert.equal(resumed.values.__communication, 'service-notice');
+  assert.equal(resumed.url.communication, null);
+  window.history.replaceState({}, '', '/design');
+  const linked = await openToolSession(state, manifest, url);
+  assert.equal(linked.url.communication, 'community-campaign');
+});

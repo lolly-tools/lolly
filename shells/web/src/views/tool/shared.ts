@@ -799,6 +799,7 @@ export function buildShareParams(
   exportScope: HTMLElement | null
 ): { parts: string[]; fidelity: ShareFidelity } {
   const parts: string[] = [];
+  if (runtime.communication) parts.push(`_comm=${encodeURIComponent(runtime.communication)}`);
   const selectionPart = tokenSelectionParam(runtime.tokenSelection);
   if (selectionPart) parts.push(selectionPart);
   // The partner kit the piece carries travels with it (`_kit`, plans/82 M8).

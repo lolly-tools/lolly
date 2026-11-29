@@ -120,3 +120,17 @@ test('a template copy keeps inputs called constructor or prototype', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(template)), { constructor: 'Builder', prototype: 'Alpha', gap: 3 }, 'the copy saves as an ordinary record');
 });
 
+
+test('a communication kind survives a session snapshot and a template copy', async () => {
+  const { savedCommunication } = await import('../../../../engine/src/communications.ts');
+  const spec = { inputs: [{ id: 'gap', type: 'number' as const, default: 10 }] };
+  const runtime = { getModel: () => buildInputModel(spec), communication: 'service-notice' } as never;
+  const snap = snapshotSession(null, { id: 'notice', version: '1.0.0' } as never, runtime, {}, () => '', () => '');
+  assert.equal(snap.__communication, 'service-notice');
+  assert.equal(savedCommunication(snap), 'service-notice');
+  assert.equal(savedCommunication(templateValuesFromSnapshot(snap, spec)), 'service-notice');
+  assert.equal(savedCommunication(Object.create({ __communication: 'service-notice' })), null);
+  assert.equal(savedCommunication({ __communication: 7 }), null);
+  const plain = snapshotSession(null, { id: 'notice', version: '1.0.0' } as never, { getModel: () => buildInputModel(spec) } as never, {}, () => '', () => '');
+  assert.equal('__communication' in plain, false);
+});

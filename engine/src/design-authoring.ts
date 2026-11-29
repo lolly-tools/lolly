@@ -35,6 +35,7 @@
  *
  * Pure and synchronous: rows in, rows out.
  */
+import { communicationIssues, readCommunication } from './communications.ts';
 import type { DesignInputV1, DesignTextRecipeV1 } from '@lolly-tools/core/design-tool-v1';
 import { lowerDesignFields, type DesignFieldBinding } from './design-authoring-fields.ts';
 import type { DesignTextStyleV1 } from '@lolly-tools/core';
@@ -95,7 +96,7 @@ const PATH_KEYS = ['$points', '$d', '$closed', '$curve', '$tension'] as const;
 const PATCH_KEYS: ReadonlySet<string> = new Set(['$in', '$style', ...PATH_KEYS, '$tint']);
 const MACRO_KEYS = ['$stack', '$grid', '$table'] as const;
 type MacroKey = (typeof MACRO_KEYS)[number];
-const DOC_KEYS = ['$styles', '$theme', '$themes', '$fields'] as const;
+const DOC_KEYS = ['$styles', '$theme', '$themes', '$fields', '$communication'] as const;
 /** The Design row fields a colour reference may be written into. */
 const COLOUR_FIELDS = ['bg', 'fg', 'stroke', 'shadowColor'] as const;
 /** The order a text colour's brief slot is looked for when it is linked (plan 291 W4). */
@@ -983,6 +984,9 @@ export function expandDesignAuthoringDocument(
   if (!Array.isArray(boxes)) throw new Error(`${at}/boxes: a Design document needs a boxes array.`);
   const pick = (key: (typeof DOC_KEYS)[number]): { value: unknown; pointer: string } =>
     holder[key] !== undefined ? { value: holder[key], pointer: `${at}/${key}` } : { value: doc[key], pointer: `/${key}` };
+  const stated = pick('$communication');
+  const communication = readCommunication(stated.value);
+  if (stated.value !== undefined && !communication) throw new Error(`${stated.pointer}: expected a nonblank communication id of at most 160 characters.`);
   const styles = pick('$styles');
   const theme = pick('$theme');
   const themes = pick('$themes');
@@ -1007,6 +1011,13 @@ export function expandDesignAuthoringDocument(
   const values: Rec = {};
   for (const [key, value] of Object.entries(holder)) if (!(DOC_KEYS as readonly string[]).includes(key)) values[key] = value;
   values.boxes = fields.rows;
+  if (communication) {
+    values.__communication = communication;
+    const brief = record(opts.brief) ? opts.brief : {};
+    if (brief.tokens !== undefined) {
+      for (const issue of communicationIssues(brief.tokens, communication)) r.notes.push({ path: stated.pointer, code: issue.code, message: issue.message });
+    } else r.notes.push({ path: stated.pointer, code: 'communication.unchecked', message: 'The communication kind could not be checked: no design system token document was supplied.' });
+  }
   if (fields.textDocument) values.textDocument = fields.textDocument;
   const stripped = DOC_KEYS.some((k) => holder[k] !== undefined || doc[k] !== undefined);
   return { values, rows: fields.rows, notes: r.notes, expanded: r.expanded || stripped, inputs: fields.inputs, recipes: fields.recipes };

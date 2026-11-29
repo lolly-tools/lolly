@@ -211,6 +211,7 @@ test('url-mode: RESERVED set matches the documented reserved-param list', () => 
     '_kit',
     // Draw EMF text as vector outlines: `_text=outline`.
     '_text',
+    '_comm',
   ];
   assert.deepEqual([...RESERVED].sort(), [...documented].sort());
 
@@ -1369,4 +1370,53 @@ test('url-mode: the video params parse totally, alias codecs, and round-trip thr
   assert.equal(back.has('wait'), false);
   // A plain link stays clean.
   assert.equal(new URLSearchParams(serializeUrlState([] as never, {})).has('fps'), false);
+});
+
+test('url-mode: _comm stays out of inputs and round-trips on every tool', () => {
+  for (const manifest of [SAMPLE_MANIFEST, { inputs: [] }]) {
+    const state = parseUrlState('_comm=Harbour%2Fservice-notice&heading=Hello', manifest);
+    assert.equal(state.communication, 'Harbour/service-notice');
+    assert.equal('_comm' in state.values, false);
+    assert.equal('__communication' in state.values, false);
+    const model = buildInputModel(manifest, { initial: state.values });
+    const query = serializeUrlState(model, { communication: state.communication });
+    assert.equal(parseUrlState(query, manifest).communication, state.communication);
+    assert.equal(new URLSearchParams(serializeUrlState(model)).has('_comm'), false);
+  }
+  for (const value of ['', ' ', 'x'.repeat(161)]) {
+    assert.equal(parseUrlState(new URLSearchParams({ _comm: value }).toString(), SAMPLE_MANIFEST).communication, null);
+  }
+});
+
+test('runtime: communication warns without changing the tool output or input values', async () => {
+  const { createMockHost } = await import('../packages/core/src/mock-host.ts');
+  const { createTokenSet } = await import('../engine/src/tokens.ts');
+  const { loadTool } = await import('../engine/src/loader.ts');
+  const { savedCommunication } = await import('../engine/src/communications.ts');
+  const manifest = { id: 'notice', name: 'Notice', version: '1.0.0', engineVersion: '^1.0.0', status: 'official', inputs: [{ id: 'heading', type: 'text', default: 'Service update' }], render: { width: 100, height: 100, formats: ['svg'] } };
+  const tool = await loadTool('notice', async path => path.endsWith('tool.json') ? JSON.stringify(manifest) : '<svg><text>{{heading}}</text></svg>');
+  const document = { $extensions: { 'com.suse.lolly': { communications: [{ id: 'service-notice', label: 'Service notice' }] } } };
+  const warnings: string[] = [];
+  const host = createMockHost();
+  host.log = (level, message) => { if (level === 'warn') warnings.push(message); };
+  let snapshots = 0;
+  host.tokens = {
+    get: async () => createTokenSet(document), resolve: async () => undefined, colors: async () => [], themes: async () => [],
+    snapshot: async () => { snapshots++; return { document, system: null, version: null, selection: {} }; },
+  };
+  const plain = await createRuntime(tool, host, {});
+  assert.equal(snapshots, 0, 'no extra token read when no kind is stated');
+  const known = await createRuntime(tool, host, { __communication: 'service-notice' });
+  assert.equal(known.communication, 'service-notice');
+  assert.deepEqual(warnings, []);
+  const unknown = await createRuntime(tool, host, { __communication: 'service-notice' }, { communication: 'not-declared' });
+  assert.equal(unknown.communication, 'not-declared', 'the URL override wins over saved metadata');
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0]!, /not declared/);
+  assert.equal(unknown.getHydrated(), plain.getHydrated());
+  assert.equal(known.getHydrated(), plain.getHydrated());
+  assert.deepEqual(unknown.getModel(), plain.getModel());
+  const query = serializeUrlState(known.getModel(), { communication: known.communication });
+  assert.equal(parseUrlState(query, tool.manifest).communication, savedCommunication({ __communication: known.communication }));
+  await Promise.all([plain.destroy(), known.destroy(), unknown.destroy()]);
 });

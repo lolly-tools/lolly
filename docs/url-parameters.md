@@ -189,6 +189,7 @@ Formats that are deep by nature (OpenEXR, Radiance `.hdr`) ignore the parameter 
 | `ds` | web + CLI | The design system to draw with: the id of one held on the device (`default`, `shipped` or a slug such as `acme-2026`). Never written into a share link. |
 | `designv` | web + CLI | The design-system version to draw with: a published version's slug, or `latest` for the edit head. Never written into a share link. |
 | `_kit` | web, with Lolly Work | The partner kit a piece carries as a guest, as `<id>@<revision>`: the kit's catalog id and the revision attached, such as `_kit=inst/5b2e@2`. Travels in a share link and never carries the kit's files. Someone the kit is not served to sees the piece without the kit. |
+| `_comm` | web + CLI | Communication kind id from the design system. Carried in share links and saved as `__communication` in a session. Unknown ids are kept and reported as warnings. |
 | `lang` | web + CLI | The interface language for this session, as a short code such as `ja` or `ar`. The recipient's saved preference is untouched. |
 | `emoji` | web + CLI (`--emoji=`) | The emoji set to draw every emoji from, as `<id>@<version>`, such as `emoji=twemoji/color-starter@17.0.3`. Travels in a share link. |
 | `emojifx` | web + CLI (`--emojifx=`) | The brand treatment for that artwork: `original`, `influence:<bps>`, `snap`, `mono` or `duotone`. |

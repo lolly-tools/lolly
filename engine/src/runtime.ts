@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { communicationIssues, readCommunication, savedCommunication, type CommunicationIssue } from './communications.ts';
 import { withTokenSelection } from './token-context.ts';
 import { parseTokenSelection, resolveTokenSelection } from './token-selection.ts';
 import { ignoresTokenAxes, pinIgnoredTokenAxes, type IgnoredTokenChoice } from './tool-token-axes.ts';
@@ -348,6 +349,10 @@ const CANVAS_SIZE_INPUT_ID = '__canvasSize';
 export interface Runtime {
   /** The document's token theme choices in force (`_themes`, `__tokenSelection`), or undefined for the defaults. */
   readonly tokenSelection?: Record<string, string>;
+  /** The stated communication kind, separate from tool inputs and rendered values. */
+  readonly communication?: string;
+  /** Warnings about the stated kind, without changing or refusing the piece. */
+  readonly communicationIssues: readonly CommunicationIssue[];
   /**
    * Requested theme choices this tool's manifest `tokenAxes` overrode (plans/319):
    * a link or a caller asked for, say, a colourway the tool ignores, and the tool
@@ -685,6 +690,7 @@ export async function createRuntime(
      *  leave it off, or it would deliver half a document. */
     progressiveInit?: boolean;
     tokenSelection?: Record<string, string>;
+    communication?: string | null;
     /** The emoji style to compose with from the first render (v1.227), in place of the
      *  default. A shell that already knows the document's style passes it here, so
      *  onInit lays text out once with the right glyphs instead of composing everything
@@ -693,6 +699,19 @@ export async function createRuntime(
     emojiStyle?: EmojiStyleV1 | null;
   } = {},
 ): Promise<Runtime> {
+  const communication = readCommunication(opts.communication) ?? savedCommunication(initialState);
+  let statedKindIssues: CommunicationIssue[] = [];
+  if (communication) {
+    if (host.tokens?.snapshot) {
+      try {
+        const snapshot = await host.tokens.snapshot();
+        statedKindIssues = communicationIssues(snapshot.document, communication);
+      } catch {
+        statedKindIssues = [{ code: 'communication.unchecked', severity: 'warning', message: 'The communication kind could not be checked against the design system.' }];
+      }
+    } else statedKindIssues = [{ code: 'communication.unchecked', severity: 'warning', message: 'The communication kind could not be checked: this host supplies no token document.' }];
+    for (const issue of statedKindIssues) host.log('warn', issue.message, { code: issue.code });
+  }
   let tokenSelection = opts.tokenSelection ?? parseTokenSelection(initialState.__tokenSelection ? JSON.stringify(initialState.__tokenSelection) : null);
   // One live token scope (plan 291 W4): every reader of host.tokens, the hooks included,
   // goes through `scopedTokens`, which setTokenSelection swaps for another theme.
@@ -1532,6 +1551,8 @@ export async function createRuntime(
   let renderInEffect: ToolManifest['render'] = tool.manifest.render;
 
   return {
+    get communication() { return communication ?? undefined; },
+    get communicationIssues() { return statedKindIssues.map(issue => ({ ...issue })); },
     get tokenSelection() { return tokenSelection ? structuredClone(tokenSelection) : undefined; },
     get ignoredTokenChoices() { return ignoredTokenChoices.map(choice => ({ ...choice })); },
     getModel: () => model,

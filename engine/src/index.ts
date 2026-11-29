@@ -1069,6 +1069,9 @@ export type { StudioLookValues, StudioRef } from './studio3d-look.ts';
 export { studioObjectPose, STUDIO_MOTION_KINDS, STUDIO_ONE_SHOT_KINDS, STUDIO_POSE_REST, STUDIO_POSE_MAX_LIFT } from './studio3d-motion.ts';
 export type { StudioPoseV1 } from './studio3d-motion.ts';
 
+export { readCommunication, savedCommunication, communicationsReading, communicationsOf, communicationIssues } from './communications.ts';
+export type { CommunicationsReading, CommunicationProblem, CommunicationIssue } from './communications.ts';
+export type { CommunicationV1 } from '@lolly-tools/core/brand-system-v1';
 export { brandSystemReading } from './brand-system.ts';
 export type { BrandSystemReading, BrandSystemProblem } from './brand-system.ts';
 export { brandContext, contextTokens } from './brand-context.ts';

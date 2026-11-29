@@ -8,6 +8,7 @@
   "required": ["format", "formatVersion", "intentDigest", "closed", "freeText", "prompt", "recordPrompt", "outcome", "surfaces", "purposeNeeded", "toolsConsidered"],
   "properties": {
     "format": { "const": "lolly-intent-resolution" },
+    "communication": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "\\S", "description": "The design system's own communication kind, carried as an opaque id." },
     "formatVersion": { "const": 1 },
     "intentDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "closed": { "$ref": "#/$defs/closed" },

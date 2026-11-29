@@ -12,6 +12,7 @@
   ],
   "properties": {
     "version": { "const": 1 },
+    "communication": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "\\S", "description": "The design system's own communication kind, carried as an opaque id." },
     "purpose": {
       "type": "string",
       "enum": ["announce", "compare", "demonstrate", "direct", "explain", "identify", "invite", "offer", "present", "promote", "recognise", "report", "schedule"],

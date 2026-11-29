@@ -193,3 +193,24 @@ test('one bad field withholds otherwise usable house rules and declared colour r
   assert.deepEqual(unreadable.houseRules, []);
   assert.equal(unreadable.colourRoles, undefined);
 });
+
+test('the brief lists only declared communication kinds and warns on an unknown stated kind', () => {
+  const communications = [{ id: 'service-notice', label: 'Service notice', description: 'Harbour Shire Water service updates.' }];
+  const source = { $extensions: { [TOKEN_EXT]: { communications } } };
+  const brief = designBrief(source, null, { communication: 'service-notice' });
+  assert.deepEqual(brief.communications, communications);
+  assert.equal(brief.communication, 'service-notice');
+  assert.deepEqual(brief.communicationIssues, []);
+  const unknown = designBrief(source, null, { communication: 'elsewhere' });
+  assert.equal(unknown.communication, 'elsewhere');
+  assert.equal(unknown.communicationIssues?.[0]?.code, 'communication.unknown');
+  assert.equal(unknown.communicationIssues?.[0]?.severity, 'warning');
+  const plain = designBrief({});
+  assert.equal('communication' in plain, false);
+  assert.equal('communications' in plain, false);
+  assert.equal('communicationIssues' in plain, false);
+  assert.equal('communicationRecord' in plain, false);
+  const malformed = designBrief({ $extensions: { [TOKEN_EXT]: { communications: [{ id: 'service-notice' }] } } });
+  assert.equal('communications' in malformed, false);
+  assert.equal(malformed.communicationRecord?.state, 'unreadable');
+});

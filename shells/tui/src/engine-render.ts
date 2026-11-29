@@ -124,6 +124,7 @@ export async function mountTool(
   const runtime = await createRuntime(tool, host, initial as Parameters<typeof createRuntime>[2], {
     canvasSize: canvasSizeOf(reserved.width, reserved.height, reserved.unit ?? 'px'),
     tokenSelection: selection,
+    communication: reserved.communication,
   });
   selectCliBridgeTokens(host, runtime.tokenSelection);
   runtimeHosts.set(runtime, host);
@@ -171,7 +172,7 @@ export async function openLinkQuery(query: string, password?: string): Promise<s
 export function currentQuery(runtime: Runtime, options: Parameters<typeof serializeUrlState>[1] & { filename?: string } = {}, publicOnly = false): string {
   const style = runtime.emoji.style;
   const query = (publicOnly ? shareUrlState : serializeUrlState)(runtime.getModel(), {
-    ...options, tokenSelection: runtime.tokenSelection,
+    ...options, tokenSelection: runtime.tokenSelection, communication: runtime.communication,
     ...(style ? { emojiStyle: JSON.stringify(style) } : { emoji: 'none' }),
   });
   const params = new URLSearchParams(query);
@@ -185,6 +186,7 @@ export function modelValues(runtime: Runtime): Record<string, unknown> {
     ...Object.fromEntries(runtime.getModel().map(i => [i.id, i.value])),
     __tokenLinks: tokenRestoreRefsOf(runtime.getModel()),
     ...(runtime.tokenSelection ? { __tokenSelection: runtime.tokenSelection } : {}),
+    ...(runtime.communication ? { __communication: runtime.communication } : {}),
     __emoji: runtime.emoji.style,
   };
 }

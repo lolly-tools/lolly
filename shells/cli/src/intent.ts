@@ -136,6 +136,7 @@ export async function renderResolvedSurface(
       toolId: choice.toolId,
       inputValues: choice.inputs,
       params: {
+        ...(resolution.communication ? { _comm: resolution.communication } : {}),
         ...(choice.sizeSetBy === 'export'
           ? { width: String(choice.exportDims.width), height: String(choice.exportDims.height), unit: choice.exportDims.unit }
           : {}),

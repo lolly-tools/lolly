@@ -40,6 +40,7 @@ import type { BrandRuleV1 } from '@lolly-tools/core/brand-system-v1';
 import type { BrandSkillIndexEntryV1 } from '@lolly-tools/core/brand-skill-v1';
 import type { SlideMasterV1 } from '@lolly-tools/core';
 import { roleFontSize } from '@lolly-tools/core';
+import { communicationIssues, readCommunication } from './communications.ts';
 import { brandContext } from './brand-context.ts';
 import { brandSystemReadingOf } from './brand-system.ts';
 import { createTokenSet, TOKEN_EXT } from './tokens.ts';
@@ -91,7 +92,7 @@ export interface DesignBriefCatalogV1 {
   logos?: LogoSetV1;
 }
 
-export interface DesignBriefOpts { name?: string; theme?: string }
+export interface DesignBriefOpts { name?: string; theme?: string; communication?: string }
 
 type Coverage = 'declared' | 'derived' | 'neutral' | 'generated' | 'unavailable';
 type Swatch = { path: string; value: string; name: string };
@@ -428,8 +429,10 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
   const colourRoles = brandRecord.state === 'unreadable' ? null : colourRolesBrief(doc);
   const colourways = colourwaySection(doc, colourRoles?.roles.map((role) => role.id));
   const skills = brandSkillsSection(assets.filter((a) => a.type === 'skill' && a.skill).map((a) => a.skill!), context.name);
+  const communication = readCommunication(opts.communication);
   return {
     ...context,
+    ...(communication ? { communication, communicationIssues: communicationIssues(doc, communication) } : {}),
     themes,
     ...(colourways ? { colourways } : {}),
     ...(colourRoles ? { colourRoles } : {}),

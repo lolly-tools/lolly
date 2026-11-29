@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.365.0
+
+- Design systems may state up to 64 communication kinds beside their brand system record. The context and design brief list the organisation's own words; no kinds are supplied by Lolly.
+- `_comm` carries an opaque kind id on every tool. Sessions retain `__communication`, authored Design documents lower `$communication` to that key, and intents may carry `communication`. Unknown kinds give warnings and remain unchanged.
+- Kinds do not alter drawing or export metadata. The `made`, `reason` and `issuer` fields are retained as data; enforcement belongs to later milestones. No HostV1 member changed.
+
 ## 1.364.0
 
 - Design authoring documents declare text and image fields with `$fields`, bind a sample layer with `$field`, and join text with `$text`. Lowering returns `DesignInputV1` bindings and text recipes separately from stored values. Optional supplied field values use the rules model's validation and shared property writer; unknown fields, invalid values and conflicting samples are refused with the field path.

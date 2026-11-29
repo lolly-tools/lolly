@@ -63,7 +63,7 @@ export const DESIGN_AUTHORING_MACROS = ['$stack', '$grid', '$table'] as const;
 export type DesignAuthoringMacroV1 = (typeof DESIGN_AUTHORING_MACROS)[number];
 
 /** Top-level inputs beside `boxes`, stripped before validation. */
-export const DESIGN_AUTHORING_DOCUMENT_KEYS = ['$styles', '$theme', '$themes', '$fields'] as const;
+export const DESIGN_AUTHORING_DOCUMENT_KEYS = ['$styles', '$theme', '$themes', '$fields', '$communication'] as const;
 export type DesignAuthoringDocumentKeyV1 = (typeof DESIGN_AUTHORING_DOCUMENT_KEYS)[number];
 
 /**
@@ -284,6 +284,8 @@ export interface DesignAuthoringMacroRowV1 {
 
 /** A document's top-level authoring inputs, beside `boxes`. */
 export interface DesignAuthoringDocumentV1 {
+  /** Lowered to the session's __communication metadata. */
+  $communication?: string;
   $fields?: DesignAuthoringFieldsV1;
   boxes: Array<DesignAuthoringRowV1 | DesignAuthoringMacroRowV1 | Record<string, unknown>>;
   $styles?: DesignTextStyleTableV1;

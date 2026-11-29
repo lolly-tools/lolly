@@ -78,7 +78,7 @@ test('the sensor capabilities still validate (screen is additive, not a replacem
 
 // ─── version ─────────────────────────────────────────────────────────────────
 
-test('ENGINE_VERSION is 1.364.0', () => {
+test('ENGINE_VERSION is 1.365.0', () => {
   // A literal pin: the screencap surface shipped at 1.54, and tools declare
   // ^1.54.0 to require it. session-record only checks the stamp equals whatever
   // ENGINE_VERSION happens to be (tautological) - this catches an errant bump.
@@ -636,8 +636,8 @@ test('ENGINE_VERSION is 1.364.0', () => {
   // 1.361.0 draws a Design still's timed rows as the sequence shows them at its instant. Capture is unchanged.
   // 1.362.0 reports unreadable brand records by field. Capture is unchanged.
   // 1.363.0 adds the pure catalog font table and source order. Capture is unchanged.
-  // 1.364.0 adds named fields in Design authoring documents. Capture is unchanged.
-  assert.equal(ENGINE_VERSION, '1.364.0');
+  // 1.365.0 carries communication kinds as document metadata. Capture is unchanged.
+  assert.equal(ENGINE_VERSION, '1.365.0');
 });
 
 // ─── loadTool: a ^1.54.0 tool loads against this engine ───────────────────────

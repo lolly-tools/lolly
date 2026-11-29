@@ -556,3 +556,25 @@ test('no curated tool prints its own sample wording once a purpose is served', a
     }
   }
 });
+
+test('an intent carries its communication id without changing purpose or tool selection', async () => {
+  const tools = [tool({ id: 'notice' })];
+  const plain = await resolveIntent(ask(), tools);
+  const stated = await resolveIntent(ask({ communication: 'service-notice' }), tools);
+  assert.equal(stated.communication, 'service-notice');
+  assert.notEqual(stated.intentDigest, plain.intentDigest);
+  assert.deepEqual(stated.closed, plain.closed);
+  assert.deepEqual(stated.surfaces, plain.surfaces);
+  assert.equal('communication' in plain, false);
+  const validate = validRequest;
+  const validateResolution = validAnswer;
+  assert.equal(validate(ask({ communication: 'service-notice' })), true);
+  assert.equal(validateResolution(stated), true);
+  for (const communication of ['', ' ', 7, null, 'x'.repeat(161)]) {
+    refusedWith(ask({ communication }), 'intent.communication-invalid');
+    assert.equal(validate(ask({ communication })), false);
+  }
+  const opaque = await resolveIntent(ask({ communication: 'another-system/kind' }), tools);
+  assert.equal(opaque.communication, 'another-system/kind');
+  assert.equal(opaque.outcome, plain.outcome);
+});

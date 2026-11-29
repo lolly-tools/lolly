@@ -25,6 +25,7 @@
  * caller to fill, and the tool's own sample wording that would still print is listed in
  * `defaultsInUse`. Permission is not its concern: it takes the tools it may consider.
  */
+import { readCommunication } from './communication-state.ts';
 import {
   INTENT_FITS,
   INTENT_FREE_TEXT_FIELDS,
@@ -79,7 +80,7 @@ const CONTENT_TYPES: ReadonlySet<string> = new Set([
 
 const UNSAFE_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 const TOP_KEYS: ReadonlySet<string> = new Set([
-  'version', 'purpose', 'prompt', 'recordPrompt', 'content', 'language', 'surfaces', 'prefer', ...INTENT_FREE_TEXT_FIELDS,
+  'version', 'purpose', 'communication', 'prompt', 'recordPrompt', 'content', 'language', 'surfaces', 'prefer', ...INTENT_FREE_TEXT_FIELDS,
 ]);
 const SURFACES_BY_ID: ReadonlyMap<string, IntentSurfaceSpecV1> = new Map(INTENT_SURFACES.map((s) => [s.id, s]));
 const FIT_RANK: Readonly<Record<IntentFitV1, number>> = Object.fromEntries(
@@ -106,6 +107,7 @@ export class IntentInvalidError extends Error {
 export interface ParsedVisualIntent {
   version: typeof VISUAL_INTENT_VERSION;
   purpose: IntentPurposeV1 | null;
+  communication?: string;
   prompt: string | null;
   recordPrompt: boolean;
   freeText: IntentFreeTextV1;
@@ -248,6 +250,10 @@ export function parseVisualIntent(value: unknown): ParseVisualIntentResult {
     add('intent.purpose-or-prompt', '', 'An intent needs a purpose, or a prompt for the calling agent to choose a purpose from.');
   }
 
+  const communication = readCommunication(value.communication);
+  if (value.communication !== undefined && !communication) {
+    add('intent.communication-invalid', '/communication', 'communication is a nonblank id of at most 160 characters.');
+  }
   let recordPrompt = false;
   if (value.recordPrompt !== undefined) {
     if (typeof value.recordPrompt === 'boolean') recordPrompt = value.recordPrompt;
@@ -319,7 +325,7 @@ export function parseVisualIntent(value: unknown): ParseVisualIntentResult {
   if (errors.length) return { ok: false, errors };
   return {
     ok: true,
-    intent: { version: VISUAL_INTENT_VERSION, purpose, prompt, recordPrompt, freeText, language, content, surfaces, preferToolId },
+    intent: { version: VISUAL_INTENT_VERSION, purpose, ...(communication ? { communication } : {}), prompt, recordPrompt, freeText, language, content, surfaces, preferToolId },
   };
 }
 
@@ -656,6 +662,7 @@ function digestPayload(intent: ParsedVisualIntent): Record<string, unknown> {
   return {
     version: intent.version,
     ...(intent.purpose ? { purpose: intent.purpose } : {}),
+    ...(intent.communication ? { communication: intent.communication } : {}),
     ...(intent.prompt !== null ? { prompt: intent.prompt } : {}),
     ...(intent.recordPrompt ? { recordPrompt: true } : {}),
     ...intent.freeText,
@@ -682,6 +689,7 @@ export async function resolveIntent(request: unknown, tools: readonly IntentTool
     format: INTENT_RESOLUTION_FORMAT,
     formatVersion: INTENT_RESOLUTION_VERSION,
     intentDigest: `sha256:${digest}`,
+    ...(intent.communication ? { communication: intent.communication } : {}),
     closed: {
       purpose,
       surfaces: intent.surfaces.map((s) => s.id),

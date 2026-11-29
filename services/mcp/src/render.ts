@@ -19,7 +19,7 @@ import {
   parseDimension, toPixels, canvasSizeOf, PENPOT_MIME,
   attributionCredits, checkAttributionReadback, verifyC2pa, describeIgnoredTokenChoice,
   ignoresTokenAxes, pinIgnoredTokenAxes, resolveTokenSelection, designRecordWords, guidedByWords, readDesignRecord, confirmIntentRecord,
-  pdfWithoutCredential,
+  pdfWithoutCredential, communicationIssues,
 } from '@lolly/engine';
 import type { C2paIntentRecord, IntentRecordOutcome, C2paSourceIngredient, IgnoredTokenChoice, ToolTokenAxes, DesignRecord, CanvasSize, PlacedPictures } from '@lolly/engine';
 import type { RightsEvaluationV1 } from '@lolly-tools/core/rights-v1';
@@ -476,6 +476,7 @@ async function mountAndDraw(
   emoji: EmojiRequest,
   tokenSelection?: Record<string, string>,
   canvasSize?: CanvasSize | null,
+  communication?: string | null,
 ): Promise<{
   runtime: Awaited<ReturnType<typeof createRuntime>>;
   canvas: Element;
@@ -489,7 +490,7 @@ async function mountAndDraw(
   // The request's width and height are the canvas size the hooks lay out for (engine
   // 1.293), the same CSS pixels the CLI and the web app hand a tool for that size.
   const runtime = await createRuntime(tool, host, values as never, {
-    ...(tokenSelection ? { tokenSelection } : {}), ...(canvasSize ? { canvasSize } : {}),
+    ...(tokenSelection ? { tokenSelection } : {}), ...(canvasSize ? { canvasSize } : {}), communication,
   });
   const canvas = dom.window.document.getElementById('canvas');
   if (!canvas) throw new RenderError('render canvas missing');
@@ -501,7 +502,7 @@ async function mountAndDraw(
   const ignoredThemes = ignoredThemeNotes(runtime.ignoredTokenChoices, tool.manifest.name);
   // The set is chosen BEFORE the first pass: setEmojiStyle redraws a tree it has
   // already drawn, and there is nothing drawn yet, so this costs one pass.
-  const warnings = [...ignoredThemes, ...await applyEmojiRequest(runtime, host, emoji)];
+  const warnings = [...runtime.communicationIssues.map(issue => issue.message), ...ignoredThemes, ...await applyEmojiRequest(runtime, host, emoji)];
   canvas.innerHTML = runtime.getHydrated();
   // Draw every emoji from the chosen set. An export walks this same node and
   // would run the pass anyway; saying it here keeps the hydrate-then-draw order
@@ -651,9 +652,10 @@ async function renderTierA(
   productionContract?: import('@lolly/engine').ProductionSpec,
   tokenSelection?: Record<string, string>,
   size: TierASize = {},
+  communication?: string | null,
 ): Promise<{ bytes: Uint8Array; mime: string; ingredients: C2paSourceIngredient[]; drawn: DrawnHere; rights: RightsEvaluationV1; warnings: string[]; productionInputs?: Record<string, string>; meta: ExportMeta | null; svgSized: boolean; resvg?: { facts: ResvgRouteFacts; placement: SvgPlacement } }> {
   return withHost(profile, async (dom, host, run) => {
-    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas);
+    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication);
     // The PNG route's admission (resvg-admission.ts), read off this DOM before the export
     // rewrites the root's size. A refusal known here spares the SVG export.
     let resvg: { facts: ResvgRouteFacts; placement: SvgPlacement } | undefined;
@@ -1120,7 +1122,8 @@ async function renderTierB(
  */
 export async function designSessionOf(query: string): Promise<{ bytes: Uint8Array; notes: string[] }> {
   const tool = await loadToolCached('design');
-  const values = parseUrlState(await expandQuery(query), tool.manifest).values as Record<string, unknown>;
+  const state = parseUrlState(await expandQuery(query), tool.manifest);
+  const values = { ...state.values, ...(state.communication ? { __communication: state.communication } : {}) };
   return packageDesignSession(values, { label: 'Design' });
 }
 
@@ -1365,7 +1368,7 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
     out = { ...(await renderTierB(toolId, q, exportFmt, merged)), mime: mimeForFormat(deliveredFormat), tier: 'B' };
   } else if (TIER_A.has(exportFmt) && !floatScene) {
     try {
-      const r = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile, emoji, productionContract, st.tokenSelection, { canvas: canvasSize });
+      const r = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile, emoji, productionContract, st.tokenSelection, { canvas: canvasSize }, st.communication);
       placed = r.ingredients;
       drawn = r.drawn;
       evaluation = r.rights;
@@ -1401,7 +1404,7 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
         canvas: canvasSize,
         ...(both ? { svg: { width: requested.width!, height: requested.height! } } : {}),
         admit: { ...(px ? { width: px } : {}), ...(pxBoth ? { height: pxBoth } : {}) },
-      });
+      }, st.communication);
       // The raster below is that SVG, so it placed the same artwork.
       placed = svg.ingredients;
       evaluation = svg.rights;
@@ -1438,6 +1441,14 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
   if (out.tier.startsWith('B')) {
     try { warnings.push(...await browserTierThemeNotes(toolId, profile, st.tokenSelection)); }
     catch { /* a note, never a reason to fail a finished render */ }
+    if (st.communication) {
+      try {
+        warnings.push(...await withHost(profile, async (_dom, host) => {
+          if (!host.tokens?.snapshot) return ['The communication kind could not be checked: this host supplies no token document.'];
+          return communicationIssues((await host.tokens.snapshot()).document, st.communication!).map(issue => issue.message);
+        }, { tokenSelection: st.tokenSelection }));
+      } catch { warnings.push('The communication kind could not be checked against the design system.'); }
+    }
   }
   let bytes = out.bytes;
   // Read back before anything else trusts these bytes: a web shell that dropped the

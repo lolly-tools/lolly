@@ -834,6 +834,7 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
     canvasSize,
     ...(toolId === 'design' ? { viewState: { pageId: 'page-1' } } : {}),
     tokenSelection: tview.openedSession.url.tokenSelection,
+    communication: tview.openedSession.url.communication,
     ...(emojiStyle === undefined ? {} : { emojiStyle }),
   }); tview.runtime = runtime;
   // A locked policy value (and a choice whose current value is outside the
