@@ -296,6 +296,53 @@ It lowers to eight stored layers: the artboard, `s1-title` at `x` 2160, the item
 whole, with a JSON pointer to the key (`/boxes/2/$stack/pitch: expected a
 number`); notes, such as a colour chosen by contrast, come back beside the result.
 
+### Named fields: `$fields`, `$field` and `$text`
+
+A document that will be filled many times declares its fields once. `"$fields"`
+at the top of the document lists them, each with a `label`, a `type` (`text` or
+`image`), an optional `max` length for text and an optional `required`. A layer
+takes a field in one of two ways:
+
+- **`"$field"`** on a text layer or an image layer: the field supplies the whole
+  text, or the picture.
+- **`"$text"`** on a text layer: a line that mixes fixed words with fields, such
+  as `"Open day, {{date}}"`. A layer takes one or the other.
+
+The authored value is the sample, so the file is a finished picture with nothing
+supplied. A field layer needs an `id` that no other layer has.
+
+```json
+{
+  "$fields": {
+    "place": { "label": "Place", "type": "text", "max": 40, "required": true },
+    "date": { "label": "Date", "type": "text", "max": 24 }
+  },
+  "boxes": [
+    { "id": "card", "$artboard": true, "x": 0, "y": 0, "w": 600, "h": 300, "bg": "#ffffff" },
+    { "id": "title", "$in": "card", "$style": "title", "x": 24, "y": 24, "w": 552, "h": 80,
+      "text": "North hall", "$field": "place" },
+    { "id": "when", "$in": "card", "$style": "body", "x": 24, "y": 120, "w": 552, "h": 80,
+      "text": "Open day, Saturday 14 March", "$text": "Open day, {{date}}" }
+  ]
+}
+```
+
+From a terminal:
+
+```bash
+lolly schema card.json                                   # the fields, with their samples and limits
+lolly run design --document=card.json --field.place="South hall" --output=card.svg
+lolly run design --document=card.json --fields=row.json --output=card.svg
+```
+
+`--fields` takes a JSON object of field id to value, and a `--field.<id>=` given
+beside it wins for that field. A field the document does not declare, an empty
+required field or text over its limit is refused with the field shown, exit 4,
+and no file is written. Field values are never written into a share link.
+
+**Not yet:** a field cannot set a colour, a size or a fit, MCP takes no field
+values, and one run fills one row.
+
 ### Measure, package and check
 
 - **Measure before you place.** `lolly_measure_text` (or `lolly measure
