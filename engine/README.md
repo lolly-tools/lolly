@@ -197,6 +197,8 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `colour-role-portable.ts` | Colour roles in other formats (plans/352 R4): what a role's words become when a design system leaves Lolly, and how they come back. | yes | indirect | – |
 | `colour-roles.ts` | Colour roles: a design system's colours in its own words (plans/352). | yes | `tests/colour-roles.test.ts` | – |
 | `colourway.ts` | Colourways: several lead colours in one design system (plans/319). | yes | `tests/colourway.test.ts` | – |
+| `communication-state.ts` | An opaque id: kept verbatim, never inferred from a label or a purpose. | no | none | – |
+| `communications.ts` | The design system's own communication kinds, carried without enforcing rules. | yes | indirect | – |
 | `compare-alignment.ts` | Unique-key matching keeps the longest common order instead of moving every later item. | no | none | – |
 | `compare-budget.ts` | Work and output limits shared by comparison algorithms. | no | `tests/compare-budget.test.ts` | – |
 | `compare-document.ts` | Extracted units retain their original locations and disclose ambiguous matching. | no | none | – |

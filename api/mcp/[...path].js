@@ -5186,11 +5186,11 @@ function canonicalJson(value2) {
   if (Array.isArray(value2)) {
     return "[" + value2.map((v) => canonicalJson(v)).join(",") + "]";
   }
-  const record51 = value2;
+  const record52 = value2;
   const parts = [];
-  for (const key2 of Object.keys(record51).sort()) {
-    if (record51[key2] === void 0) continue;
-    parts.push(JSON.stringify(key2) + ":" + canonicalJson(record51[key2]));
+  for (const key2 of Object.keys(record52).sort()) {
+    if (record52[key2] === void 0) continue;
+    parts.push(JSON.stringify(key2) + ":" + canonicalJson(record52[key2]));
   }
   return "{" + parts.join(",") + "}";
 }
@@ -5688,7 +5688,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.364.0";
+    ENGINE_VERSION = "1.366.0";
   }
 });
 
@@ -10940,8 +10940,8 @@ var init_token_binding = __esm({
 
 // engine/src/token-block-bindings.ts
 function atomicBindingGroup(link) {
-  const family2 = link.adapter?.startsWith("border.") ? "border" : link.adapter?.startsWith("transition.") ? "transition" : void 0;
-  return family2 ? `${family2}:${link.ref}` : void 0;
+  const family = link.adapter?.startsWith("border.") ? "border" : link.adapter?.startsWith("transition.") ? "transition" : void 0;
+  return family ? `${family}:${link.ref}` : void 0;
 }
 function readLink(value2) {
   if (!record4(value2) || !isAlias(value2.ref) || value2.ref.length > 1024 || !scalar2(value2.value)) return null;
@@ -11784,6 +11784,119 @@ var init_inputs = __esm({
   }
 });
 
+// packages/core/schema/communications-v1.schema.json
+var communications_v1_schema_default;
+var init_communications_v1_schema = __esm({
+  "packages/core/schema/communications-v1.schema.json"() {
+    communications_v1_schema_default = {
+      $schema: "http://json-schema.org/draft-07/schema#",
+      title: "Communication kinds v1",
+      type: "array",
+      maxItems: 64,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: [
+          "id",
+          "label"
+        ],
+        properties: {
+          id: {
+            type: "string",
+            minLength: 1,
+            maxLength: 160,
+            pattern: "\\S"
+          },
+          label: {
+            type: "string",
+            minLength: 1,
+            maxLength: 500,
+            pattern: "\\S"
+          },
+          description: {
+            type: "string",
+            maxLength: 2e3
+          },
+          issuer: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "name"
+            ],
+            properties: {
+              name: {
+                type: "string",
+                minLength: 1,
+                maxLength: 500,
+                pattern: "\\S"
+              }
+            }
+          },
+          made: {
+            type: "boolean"
+          },
+          reason: {
+            type: "string",
+            maxLength: 2e3
+          }
+        }
+      }
+    };
+  }
+});
+
+// engine/src/communication-state.ts
+function readCommunication(value2) {
+  return typeof value2 === "string" && value2.length <= 320 && [...value2].length <= 160 && value2.trim() ? value2 : null;
+}
+function savedCommunication(values) {
+  return values && typeof values === "object" && !Array.isArray(values) && Object.hasOwn(values, "__communication") ? readCommunication(values.__communication) : null;
+}
+var init_communication_state = __esm({
+  "engine/src/communication-state.ts"() {
+    "use strict";
+  }
+});
+
+// engine/src/communications.ts
+import Ajv3 from "ajv";
+function communicationsReading(value2) {
+  if (value2 === void 0) return { state: "absent", communications: [], problems: [] };
+  if (!validator) validator = new Ajv3({ allErrors: true }).compile(communications_v1_schema_default);
+  const validate = validator;
+  if (!validate(value2)) return {
+    state: "unreadable",
+    communications: [],
+    problems: (validate.errors ?? []).slice(0, 50).map((error2) => ({ pointer: error2.instancePath, message: error2.message ?? "Invalid communication record." }))
+  };
+  const seen = /* @__PURE__ */ new Set();
+  const problems = [];
+  value2.forEach((kind, index2) => {
+    if (seen.has(kind.id)) problems.push({ pointer: `/${index2}/id`, message: "A communication id must be unique." });
+    seen.add(kind.id);
+  });
+  return problems.length ? { state: "unreadable", communications: [], problems } : { state: "readable", communications: structuredClone(value2), problems: [] };
+}
+function communicationsOf(doc) {
+  const ext = record5(doc) && record5(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
+  return communicationsReading(record5(ext) ? ext.communications : void 0);
+}
+function communicationIssues(doc, id3) {
+  const reading = communicationsOf(doc);
+  if (reading.state === "unreadable") return [{ code: "communication.unchecked", severity: "warning", message: `Communication ${JSON.stringify(id3)} could not be checked because the design system's kinds are unreadable.` }];
+  return reading.communications.some((kind) => kind.id === id3) ? [] : [{ code: "communication.unknown", severity: "warning", message: `Communication ${JSON.stringify(id3)} is not declared by this design system.` }];
+}
+var record5, validator;
+var init_communications = __esm({
+  "engine/src/communications.ts"() {
+    "use strict";
+    init_communications_v1_schema();
+    init_token_ext();
+    init_communication_state();
+    record5 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+  }
+});
+
 // engine/src/colourway.ts
 function colourwayAxis(doc) {
   return axisOfKind(readTokenAxes(doc).axes, "colourway");
@@ -11860,16 +11973,16 @@ function withColourway(selection, pick) {
 function nodeAt(root2, path) {
   let node = root2;
   for (const seg5 of path.split(".")) {
-    if (!record5(node) || !Object.hasOwn(node, seg5)) return void 0;
+    if (!record6(node) || !Object.hasOwn(node, seg5)) return void 0;
     node = node[seg5];
   }
-  return record5(node) && "$value" in node ? node : void 0;
+  return record6(node) && "$value" in node ? node : void 0;
 }
 function ensureGroupAt(root2, segs) {
   let node = root2;
   for (const seg5 of segs) {
     if (!isSafeKey(seg5)) throw new Error(`${seg5} cannot name a token group.`);
-    if (!Object.hasOwn(node, seg5) || !record5(node[seg5])) node[seg5] = {};
+    if (!Object.hasOwn(node, seg5) || !record6(node[seg5])) node[seg5] = {};
     node = node[seg5];
   }
   return node;
@@ -11881,8 +11994,8 @@ function setNodeAt(root2, path, value2) {
   ensureGroupAt(root2, segs.slice(0, -1))[leaf] = value2;
 }
 function setOrder(doc) {
-  const keys2 = Object.keys(doc).filter((k) => !k.startsWith("$") && record5(doc[k]));
-  const meta = record5(doc.$metadata) ? doc.$metadata : {};
+  const keys2 = Object.keys(doc).filter((k) => !k.startsWith("$") && record6(doc[k]));
+  const meta = record6(doc.$metadata) ? doc.$metadata : {};
   const order = Array.isArray(meta.tokenSetOrder) ? meta.tokenSetOrder.filter((s) => typeof s === "string" && keys2.includes(s)) : [];
   return [.../* @__PURE__ */ new Set([...order, ...keys2])];
 }
@@ -11954,8 +12067,8 @@ function locateSlot(doc, role, mode3) {
       continue;
     }
     const node = nodeAt(doc[winner], path);
-    const ext = record5(node.$extensions) ? node.$extensions[TOKEN_EXT] : void 0;
-    const carried = record5(ext) ? COLOUR_DATA.filter((k) => ext[k] !== void 0) : [];
+    const ext = record6(node.$extensions) ? node.$extensions[TOKEN_EXT] : void 0;
+    const carried = record6(ext) ? COLOUR_DATA.filter((k) => ext[k] !== void 0) : [];
     if (carried.length) {
       reasons.push(`${path} in the ${option.name} theme carries its own ${carried.join(" and ")}. Move the colour to a named colour first, so each colourway keeps its own print data.`);
       continue;
@@ -11986,7 +12099,7 @@ function liftRole(next2, role, mode3, colourways) {
     const target2 = colourwayPath(slot.mode, role);
     for (const option of colourways.options) {
       const set = sets.get(option.id);
-      if (!record5(next2[set])) next2[set] = {};
+      if (!record6(next2[set])) next2[set] = {};
       if (!nodeAt(next2[set], target2)) {
         const primitive = { $value: structuredClone(slot.node.$value) };
         if (typeof slot.node.$type === "string") primitive.$type = slot.node.$type;
@@ -12000,17 +12113,17 @@ function liftRole(next2, role, mode3, colourways) {
   return [];
 }
 function annotate(entry2, axis) {
-  if (!record5(entry2.$extensions)) entry2.$extensions = {};
+  if (!record6(entry2.$extensions)) entry2.$extensions = {};
   const ext = entry2.$extensions;
-  if (!record5(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
+  if (!record6(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
   const mine = ext[TOKEN_EXT];
-  mine.axis = { ...record5(mine.axis) ? mine.axis : {}, ...axis };
+  mine.axis = { ...record6(mine.axis) ? mine.axis : {}, ...axis };
 }
 function themeIds(doc) {
   return new Set(themeEntries(doc).flatMap((t) => [t.id, t.name].filter((v) => typeof v === "string")));
 }
 function liftToColourways(doc, opts = {}) {
-  if (!record5(doc) || !Array.isArray(doc.$themes) || !doc.$themes.length) return { ok: false, reasons: ["Colourways need a design system with light and dark themes."] };
+  if (!record6(doc) || !Array.isArray(doc.$themes) || !doc.$themes.length) return { ok: false, reasons: ["Colourways need a design system with light and dark themes."] };
   const { axes } = readTokenAxes(doc);
   if (axisOfKind(axes, "colourway")) return { ok: true, doc: structuredClone(doc) };
   const unsafe = unsafeThemeIds(axes);
@@ -12030,7 +12143,7 @@ function liftToColourways(doc, opts = {}) {
   const canonical3 = { id: id3, name, group: COLOURWAY_GROUP, selectedTokenSets: { [set]: "enabled" } };
   annotate(canonical3, { kind: "colourway", canonical: true });
   next2.$themes.push(canonical3);
-  if (record5(next2.$metadata) && Array.isArray(next2.$metadata.tokenSetOrder)) next2.$metadata.tokenSetOrder = [...next2.$metadata.tokenSetOrder, set];
+  if (record6(next2.$metadata) && Array.isArray(next2.$metadata.tokenSetOrder)) next2.$metadata.tokenSetOrder = [...next2.$metadata.tokenSetOrder, set];
   const colourways = { group: COLOURWAY_GROUP, kind: "colourway", canonical: id3, rotation: null, options: [{ id: id3, name, canonical: true }] };
   const lifting = opts.surface ? [...COLOURWAY_ROLES, "surface"] : [...COLOURWAY_ROLES];
   const reasons = lifting.flatMap((role) => liftRole(next2, role, mode3, colourways));
@@ -12046,26 +12159,26 @@ function colourwayLinkOf(value2) {
 function colourwayLeaves(set, mode3) {
   let node = set;
   for (const seg5 of ["color", "colourway", mode3]) {
-    if (!record5(node) || !Object.hasOwn(node, seg5)) return [];
+    if (!record6(node) || !Object.hasOwn(node, seg5)) return [];
     node = node[seg5];
   }
-  if (!record5(node)) return [];
+  if (!record6(node)) return [];
   const group = node;
-  return Object.keys(group).filter((k) => !k.startsWith("$") && isSafeKey(k) && record5(group[k]) && "$value" in group[k]);
+  return Object.keys(group).filter((k) => !k.startsWith("$") && isSafeKey(k) && record6(group[k]) && "$value" in group[k]);
 }
 function colourRoleMarkOf(node) {
-  const ext = record5(node) && record5(node.$extensions) ? node.$extensions[TOKEN_EXT] : void 0;
-  return record5(ext) && record5(ext.colourRole) ? ext.colourRole : null;
+  const ext = record6(node) && record6(node.$extensions) ? node.$extensions[TOKEN_EXT] : void 0;
+  return record6(ext) && record6(ext.colourRole) ? ext.colourRole : null;
 }
 function setColourRoleMark(node, mark) {
   if (mark) {
-    if (!record5(node.$extensions)) node.$extensions = {};
+    if (!record6(node.$extensions)) node.$extensions = {};
     const ext = node.$extensions;
-    if (!record5(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
+    if (!record6(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
     ext[TOKEN_EXT].colourRole = mark;
     return;
   }
-  if (!record5(node.$extensions) || !record5(node.$extensions[TOKEN_EXT])) return;
+  if (!record6(node.$extensions) || !record6(node.$extensions[TOKEN_EXT])) return;
   const vendor = node.$extensions[TOKEN_EXT];
   delete vendor.colourRole;
   if (!Object.keys(vendor).length) delete node.$extensions[TOKEN_EXT];
@@ -12147,7 +12260,7 @@ function addColourway(doc, opts) {
     if (roleReasons.length) return { ok: false, reasons: roleReasons };
   }
   const set = colourwaySetName(opts.id);
-  if (record5(next2[set])) return { ok: false, reasons: [`The design system already has a token set called ${set}.`] };
+  if (record6(next2[set])) return { ok: false, reasons: [`The design system already has a token set called ${set}.`] };
   const body = { color: { $type: "color", colourway: {} } };
   const given2 = /* @__PURE__ */ new Set();
   for (const option of mode3.options) {
@@ -12199,7 +12312,7 @@ function addColourway(doc, opts) {
   const entry2 = { id: opts.id, name: opts.name.trim(), group: colourways.group, selectedTokenSets: { [set]: "enabled" } };
   annotate(entry2, { kind: "colourway" });
   next2.$themes.push(entry2);
-  if (record5(next2.$metadata) && Array.isArray(next2.$metadata.tokenSetOrder)) next2.$metadata.tokenSetOrder = [...next2.$metadata.tokenSetOrder, set];
+  if (record6(next2.$metadata) && Array.isArray(next2.$metadata.tokenSetOrder)) next2.$metadata.tokenSetOrder = [...next2.$metadata.tokenSetOrder, set];
   refreshOnColoursIn(next2, set, colourways.group, opts.id, mode3, given2);
   const changed = unchanged(before, next2, selections2, "Adding this colourway");
   if (changed.length) return { ok: false, reasons: changed };
@@ -12258,7 +12371,7 @@ function everySelection(axes) {
   return combos;
 }
 function editable(doc, encoded2) {
-  if (!record5(doc)) return { reasons: ["This design system has no colourways yet."] };
+  if (!record6(doc)) return { reasons: ["This design system has no colourways yet."] };
   const { axes } = readTokenAxes(doc);
   const colourways = axisOfKind(axes, "colourway");
   if (!colourways) return { reasons: ["This design system has no colourways yet."] };
@@ -12282,7 +12395,7 @@ function placeEntries(doc, group, order) {
   const list4 = doc.$themes;
   const firsts = /* @__PURE__ */ new Map();
   list4.forEach((t, i) => {
-    if (!record5(t) || groupOf(t) !== group) return;
+    if (!record6(t) || groupOf(t) !== group) return;
     const id3 = optionIdOf(t);
     if (id3 && !firsts.has(id3)) firsts.set(id3, i);
   });
@@ -12307,7 +12420,7 @@ function renameColourway(doc, id3, name) {
   const oldName = typeof entry2.name === "string" ? entry2.name : id3;
   if (typeof entry2.id !== "string") entry2.id = id3;
   entry2.name = name.trim();
-  const meta = record5(next2.$metadata) ? next2.$metadata : null;
+  const meta = record6(next2.$metadata) ? next2.$metadata : null;
   if (meta && Array.isArray(meta.activeThemes) && oldName !== id3) {
     const group = colourways.group;
     meta.activeThemes = meta.activeThemes.map((t) => t === oldName ? id3 : t === `${group}/${oldName}` ? `${group}/${id3}` : t);
@@ -12334,12 +12447,12 @@ function setCanonicalColourway(doc, id3) {
   for (const entry2 of themeEntries(next2)) {
     if (groupOf(entry2) !== colourways.group) continue;
     const mine = optionIdOf(entry2) === id3;
-    const axis = record5(entry2.$extensions) && record5(entry2.$extensions[TOKEN_EXT]) ? entry2.$extensions[TOKEN_EXT].axis : void 0;
+    const axis = record6(entry2.$extensions) && record6(entry2.$extensions[TOKEN_EXT]) ? entry2.$extensions[TOKEN_EXT].axis : void 0;
     if (mine) axisAnnotation(entry2).canonical = true;
-    else if (record5(axis)) delete axis.canonical;
+    else if (record6(axis)) delete axis.canonical;
   }
-  const root2 = record5(next2.$extensions) && record5(next2.$extensions[TOKEN_EXT]) ? next2.$extensions[TOKEN_EXT].themeAxes : void 0;
-  if (record5(root2) && record5(root2[colourways.group]) && typeof root2[colourways.group].canonical === "string") root2[colourways.group].canonical = id3;
+  const root2 = record6(next2.$extensions) && record6(next2.$extensions[TOKEN_EXT]) ? next2.$extensions[TOKEN_EXT].themeAxes : void 0;
+  if (record6(root2) && record6(root2[colourways.group]) && typeof root2[colourways.group].canonical === "string") root2[colourways.group].canonical = id3;
   placeEntries(next2, colourways.group, [id3, ...colourways.options.map((o) => o.id).filter((o) => o !== id3)]);
   return checked(doc, next2, axes, "Choosing the canonical colourway");
 }
@@ -12354,13 +12467,13 @@ function removeColourway(doc, id3) {
   const entry2 = entryOf(next2, colourways.group, id3);
   next2.$themes = next2.$themes.filter((t) => t !== entry2);
   const shared = themeEntries(next2).some((t) => enabledSets(t).includes(set));
-  const meta = record5(next2.$metadata) ? next2.$metadata : null;
+  const meta = record6(next2.$metadata) ? next2.$metadata : null;
   if (!shared) {
     delete next2[set];
     if (meta && Array.isArray(meta.tokenSetOrder)) meta.tokenSetOrder = meta.tokenSetOrder.filter((s) => s !== set);
     if (meta && Array.isArray(meta.activeSets)) meta.activeSets = meta.activeSets.filter((s) => s !== set);
   }
-  if (meta && record5(meta.activeThemeSelection) && meta.activeThemeSelection[colourways.group] === id3) delete meta.activeThemeSelection[colourways.group];
+  if (meta && record6(meta.activeThemeSelection) && meta.activeThemeSelection[colourways.group] === id3) delete meta.activeThemeSelection[colourways.group];
   if (meta && Array.isArray(meta.activeThemes)) {
     const names = /* @__PURE__ */ new Set([id3, option.name, `${colourways.group}/${id3}`, `${colourways.group}/${option.name}`]);
     meta.activeThemes = meta.activeThemes.filter((t) => !(typeof t === "string" && names.has(t)));
@@ -12376,9 +12489,9 @@ function duplicateColourway(doc, id3, opts) {
   const reasons = [...idReasons(next2, opts.id), ...nameReasons(next2, colourways.group, opts.name)];
   if (reasons.length) return { ok: false, reasons };
   const set = colourwaySetName(opts.id);
-  if (record5(next2[set])) return { ok: false, reasons: [`The design system already has a token set called ${set}.`] };
+  if (record6(next2[set])) return { ok: false, reasons: [`The design system already has a token set called ${set}.`] };
   const source = next2[colourwaySetOf(next2, colourways, id3)];
-  next2[set] = record5(source) ? structuredClone(source) : {};
+  next2[set] = record6(source) ? structuredClone(source) : {};
   const canonicalSet = colourwaySetOf(next2, colourways, colourways.canonical);
   for (const look3 of mode3.options) {
     for (const name of colourwayLeaves(next2[canonicalSet], look3.id)) {
@@ -12392,7 +12505,7 @@ function duplicateColourway(doc, id3, opts) {
   const entry2 = { id: opts.id, name: opts.name.trim(), group: colourways.group, selectedTokenSets: { [set]: "enabled" } };
   annotate(entry2, { kind: "colourway" });
   next2.$themes.push(entry2);
-  if (record5(next2.$metadata) && Array.isArray(next2.$metadata.tokenSetOrder)) next2.$metadata.tokenSetOrder = [...next2.$metadata.tokenSetOrder, set];
+  if (record6(next2.$metadata) && Array.isArray(next2.$metadata.tokenSetOrder)) next2.$metadata.tokenSetOrder = [...next2.$metadata.tokenSetOrder, set];
   const result = checked(doc, next2, axes, "Copying this colourway");
   if (!result.ok) return result;
   const fresh = { id: opts.id, name: opts.name.trim() };
@@ -12409,7 +12522,7 @@ function colourwaysEditable(doc) {
   return "reasons" in found ? { ok: false, reasons: found.reasons } : { ok: true };
 }
 function colourwayRolesOf(doc) {
-  if (!record5(doc) || !colourwayAxis(doc)) return [];
+  if (!record6(doc) || !colourwayAxis(doc)) return [];
   const mode3 = modeAxis(readTokenAxes(doc).axes);
   if (!mode3) return [];
   const fixed3 = [...COLOURWAY_ROLES, "surface"];
@@ -12421,7 +12534,7 @@ function colourwayRolesOf(doc) {
       if (linked.size >= MAX_LINKED_ROLES) break;
       if (key2.startsWith("$") || !isSafeKey(key2) || fixed3.includes(key2)) continue;
       const leaf = semantic[key2];
-      if (record5(leaf) && colourwayLinkOf(leaf.$value)?.role === key2) linked.add(key2);
+      if (record6(leaf) && colourwayLinkOf(leaf.$value)?.role === key2) linked.add(key2);
     }
   }
   const declared = declaredColourRoleIds(doc).flatMap((id3) => [id3, `on-${id3}`]);
@@ -12431,18 +12544,18 @@ function colourwayRolesOf(doc) {
 function groupAt(root2, segs) {
   let node = root2;
   for (const seg5 of segs) {
-    if (!record5(node) || !Object.hasOwn(node, seg5)) return null;
+    if (!record6(node) || !Object.hasOwn(node, seg5)) return null;
     node = node[seg5];
   }
-  return record5(node) ? node : null;
+  return record6(node) ? node : null;
 }
 function declaredColourRoleIds(doc) {
-  const vendor = record5(doc) && record5(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
-  const system = record5(vendor) ? vendor.brandSystem : void 0;
-  const roles = record5(system) && Array.isArray(system.roles) ? system.roles : [];
-  return roles.filter((r5) => record5(r5) && r5.group === COLOUR_ROLE_GROUP && typeof r5.id === "string").map((r5) => r5.id);
+  const vendor = record6(doc) && record6(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
+  const system = record6(vendor) ? vendor.brandSystem : void 0;
+  const roles = record6(system) && Array.isArray(system.roles) ? system.roles : [];
+  return roles.filter((r5) => record6(r5) && r5.group === COLOUR_ROLE_GROUP && typeof r5.id === "string").map((r5) => r5.id);
 }
-var record5, COLOURWAY_GROUP, COLOUR_ROLE_GROUP, COLOURWAY_ROLES, colourwaySetName, colourwayPath, COLOURWAY_ID, nonNegativeIndex, COLOUR_DATA, MAX_CHECKED_SELECTIONS, UNSAFE_KEYS, isSafeKey, enabledSets, groupOf, optionIdOf, themeEntries, unsafeThemeIds, tooMany, usableColour, ownValue, MAX_COLOURWAY_NAME, FOREIGN_ENCODING, entryOf, MAX_LINKED_ROLES;
+var record6, COLOURWAY_GROUP, COLOUR_ROLE_GROUP, COLOURWAY_ROLES, colourwaySetName, colourwayPath, COLOURWAY_ID, nonNegativeIndex, COLOUR_DATA, MAX_CHECKED_SELECTIONS, UNSAFE_KEYS, isSafeKey, enabledSets, groupOf, optionIdOf, themeEntries, unsafeThemeIds, tooMany, usableColour, ownValue, MAX_COLOURWAY_NAME, FOREIGN_ENCODING, entryOf, MAX_LINKED_ROLES;
 var init_colourway = __esm({
   "engine/src/colourway.ts"() {
     "use strict";
@@ -12452,7 +12565,7 @@ var init_colourway = __esm({
     init_token_ext();
     init_token_axes();
     init_token_selection();
-    record5 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record6 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     COLOURWAY_GROUP = "colourway";
     COLOUR_ROLE_GROUP = "colourway";
     COLOURWAY_ROLES = Object.freeze(["primary", "on-primary", "secondary"]);
@@ -12464,10 +12577,10 @@ var init_colourway = __esm({
     MAX_CHECKED_SELECTIONS = 256;
     UNSAFE_KEYS = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
     isSafeKey = (key2) => !UNSAFE_KEYS.has(key2);
-    enabledSets = (raw) => record5(raw.selectedTokenSets) ? Object.entries(raw.selectedTokenSets).filter(([, status]) => status && status !== "disabled").map(([set]) => set) : [];
+    enabledSets = (raw) => record6(raw.selectedTokenSets) ? Object.entries(raw.selectedTokenSets).filter(([, status]) => status && status !== "disabled").map(([set]) => set) : [];
     groupOf = (t) => typeof t.group === "string" ? t.group : "";
     optionIdOf = (t) => typeof t.id === "string" ? t.id : typeof t.name === "string" ? t.name : "";
-    themeEntries = (doc) => Array.isArray(doc.$themes) ? doc.$themes.filter(record5) : [];
+    themeEntries = (doc) => Array.isArray(doc.$themes) ? doc.$themes.filter(record6) : [];
     unsafeThemeIds = (axes) => axes.some((axis) => axis.options.some((option) => !isSafeKey(option.id))) ? ["A theme in this design system has an id Lolly will not use as a key, so its colours cannot be edited."] : [];
     tooMany = (verb) => [`The design system has more than ${MAX_CHECKED_SELECTIONS} combinations of themes, so ${verb} cannot check that nothing changes.`];
     usableColour = (v) => typeof v === "string" && (isAlias(v) || parseColor(v) !== null);
@@ -12540,8 +12653,8 @@ async function tokenFamily(doc, role = "primary", opts = {}, setFor = (o) => cre
   }
   return out;
 }
-function brandLeadVars(family2) {
-  const values = (Array.isArray(family2) ? family2 : []).map((m2) => m2 && typeof m2.value === "string" ? m2.value.trim() : "").filter((v) => /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(v)).slice(0, MAX_LEAD_VARS);
+function brandLeadVars(family) {
+  const values = (Array.isArray(family) ? family : []).map((m2) => m2 && typeof m2.value === "string" ? m2.value.trim() : "").filter((v) => /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(v)).slice(0, MAX_LEAD_VARS);
   if (values.length < 2) return [];
   return [...values.map((v, i) => [`--brand-lead-${i + 1}`, v]), ["--brand-lead-count", String(values.length)]];
 }
@@ -12916,9 +13029,9 @@ function parseDesignExportRouteChoice(value2) {
   const v = typeof value2 === "string" ? value2.trim().toLowerCase() : "";
   return v === "auto" || v === "ops" || v === "legacy" ? v : null;
 }
-function designExportRouteFields(record51) {
-  if (!record51?.route || !record51.renderer) return {};
-  return { route: record51.route, renderer: String(record51.renderer).slice(0, 200) };
+function designExportRouteFields(record52) {
+  if (!record52?.route || !record52.renderer) return {};
+  return { route: record52.route, renderer: String(record52.renderer).slice(0, 200) };
 }
 var DESIGN_STILL_RASTER_FORMATS, DESIGN_GPU_FORMATS, designOperationsRenderer;
 var init_design_export_route = __esm({
@@ -36278,10 +36391,10 @@ __export(emoji_pack_exports, {
   validateEmojiStyle: () => validateEmojiStyle,
   verifyEmojiArtwork: () => verifyEmojiArtwork
 });
-import Ajv3 from "ajv/dist/2020.js";
+import Ajv4 from "ajv/dist/2020.js";
 function schemas2() {
   if (!validators) {
-    const ajv4 = new Ajv3({ strict: true, allErrors: false, ownProperties: true });
+    const ajv4 = new Ajv4({ strict: true, allErrors: false, ownProperties: true });
     validators = { pack: ajv4.compile(emoji_pack_v1_schema_default), style: ajv4.compile(emoji_style_v1_schema_default), pin: ajv4.compile(emoji_style_v1_schema_default.$defs.pin) };
   }
   return validators;
@@ -36346,24 +36459,24 @@ async function readEmojiPack(bytes2, expected) {
   return { ok: true, pack };
 }
 function inspectEmojiPack(pack) {
-  const record51 = admitted.get(pack);
-  return record51 ? clone(record51.manifest) : null;
+  const record52 = admitted.get(pack);
+  return record52 ? clone(record52.manifest) : null;
 }
 function emojiPackNotices(pack) {
   return clone(admitted.get(pack)?.manifest.notices ?? []);
 }
 function describeEmojiPack(pack) {
-  const record51 = admitted.get(pack);
-  return record51 ? { id: record51.manifest.id, version: record51.manifest.version, family: record51.manifest.family, style: record51.manifest.style } : null;
+  const record52 = admitted.get(pack);
+  return record52 ? { id: record52.manifest.id, version: record52.manifest.version, family: record52.manifest.family, style: record52.manifest.style } : null;
 }
 function matchesEmojiPack(pack, pin) {
-  const record51 = admitted.get(pack);
-  return !!record51 && emojiPackPinKey(record51.pin) === emojiPackPinKey(pin);
+  const record52 = admitted.get(pack);
+  return !!record52 && emojiPackPinKey(record52.pin) === emojiPackPinKey(pin);
 }
 function findEmojiGlyph(pack, meaning) {
-  const record51 = admitted.get(pack);
-  const glyph = record51?.glyphs.get(meaningKey(meaning));
-  return record51 && glyph ? clone({ glyph, metrics: glyph.metrics ?? record51.manifest.metrics }) : null;
+  const record52 = admitted.get(pack);
+  const glyph = record52?.glyphs.get(meaningKey(meaning));
+  return record52 && glyph ? clone({ glyph, metrics: glyph.metrics ?? record52.manifest.metrics }) : null;
 }
 async function verifyEmojiArtwork(pack, meaning, bytes2) {
   if (!admitted.has(pack)) return failure("invalid-pack", "Emoji pack has not been validated.");
@@ -36704,20 +36817,20 @@ async function prepareEmojiSvg(pack, meaning, bytes2, parseXml) {
   const entry2 = findEmojiGlyph(pack, meaning);
   try {
     const source = new TextDecoder("utf-8", { fatal: true }).decode(verified.bytes);
-    const record51 = normalize(source, entry2.glyph.viewBox, parseXml);
-    if (matchesEmojiPack(pack, FLUENT_HIGH_CONTRAST)) record51.textInk = FLUENT_HIGH_CONTRAST_INK;
-    const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(serialize(record51.tree, "emoji")))}`;
+    const record52 = normalize(source, entry2.glyph.viewBox, parseXml);
+    if (matchesEmojiPack(pack, FLUENT_HIGH_CONTRAST)) record52.textInk = FLUENT_HIGH_CONTRAST_INK;
+    const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(serialize(record52.tree, "emoji")))}`;
     const svg = Object.freeze({ checksum, sourceChecksum: entry2.glyph.asset.checksum, normalizer: EMOJI_SVG_VERSION });
-    prepared.set(svg, record51);
+    prepared.set(svg, record52);
     return { ok: true, svg };
   } catch (error2) {
     return { ok: false, message: error2 instanceof Error ? error2.message : "SVG admission failed." };
   }
 }
 function emojiSvgMarkup(svg, prefix = "emoji") {
-  const record51 = prepared.get(svg);
-  if (!record51 || !idPattern2.test(prefix)) throw new Error("Invalid prepared SVG or placement prefix.");
-  return serialize(record51.tree, prefix);
+  const record52 = prepared.get(svg);
+  if (!record52 || !idPattern2.test(prefix)) throw new Error("Invalid prepared SVG or placement prefix.");
+  return serialize(record52.tree, prefix);
 }
 function recolor(node, map) {
   const attributes2 = { ...node.attributes };
@@ -36731,10 +36844,10 @@ function recolor(node, map) {
   return { tag: node.tag, attributes: attributes2, children: node.children.map((child2) => recolor(child2, map)) };
 }
 async function recolorPreparedEmojiSvg(svg, map, change) {
-  const record51 = prepared.get(svg);
-  if (!record51) throw new Error("SVG has not been admitted.");
-  const tree = recolor(record51.tree, map);
-  const changes = [.../* @__PURE__ */ new Set([...record51.changes, change])];
+  const record52 = prepared.get(svg);
+  if (!record52) throw new Error("SVG has not been admitted.");
+  const tree = recolor(record52.tree, map);
+  const changes = [.../* @__PURE__ */ new Set([...record52.changes, change])];
   const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(serialize(tree, "emoji")))}`;
   const treated = Object.freeze({ checksum, sourceChecksum: svg.sourceChecksum, normalizer: EMOJI_TREATED_SVG_VERSION });
   prepared.set(treated, { tree, changes });
@@ -36760,21 +36873,21 @@ function inkTree(node, counted, textInk2 = []) {
   return { tag: node.tag, attributes: attributes2, children: node.children.map((child2) => inkTree(child2, counted, textInk2)) };
 }
 async function inkPreparedEmojiSvg(svg) {
-  const record51 = prepared.get(svg);
-  if (!record51) throw new Error("SVG has not been admitted.");
-  if (!singleInk(record51.tree, record51.textInk)) return svg;
+  const record52 = prepared.get(svg);
+  if (!record52) throw new Error("SVG has not been admitted.");
+  if (!singleInk(record52.tree, record52.textInk)) return svg;
   const counted = { value: 0 };
-  const tree = inkTree(record51.tree, counted, record51.textInk);
+  const tree = inkTree(record52.tree, counted, record52.textInk);
   if (!counted.value) return svg;
-  const changes = [.../* @__PURE__ */ new Set([...record51.changes, EMOJI_SINGLE_INK_CHANGE])];
+  const changes = [.../* @__PURE__ */ new Set([...record52.changes, EMOJI_SINGLE_INK_CHANGE])];
   const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(serialize(tree, "emoji")))}`;
   const inked = Object.freeze({ checksum, sourceChecksum: svg.sourceChecksum, normalizer: EMOJI_INK_SVG_VERSION });
   prepared.set(inked, { tree, changes });
   return inked;
 }
 function visitPreparedEmojiPaints(svg, visit2) {
-  const record51 = prepared.get(svg);
-  if (!record51) throw new Error("SVG has not been admitted.");
+  const record52 = prepared.get(svg);
+  if (!record52) throw new Error("SVG has not been admitted.");
   const walk4 = (node) => {
     for (const name of paintNames) {
       const value2 = node.attributes[name];
@@ -36783,12 +36896,12 @@ function visitPreparedEmojiPaints(svg, visit2) {
     }
     for (const child2 of node.children) walk4(child2);
   };
-  walk4(record51.tree);
+  walk4(record52.tree);
 }
 function emojiSvgChanges(svg) {
-  const record51 = prepared.get(svg);
-  if (!record51) throw new Error("SVG has not been admitted.");
-  return [...record51.changes];
+  const record52 = prepared.get(svg);
+  if (!record52) throw new Error("SVG has not been admitted.");
+  return [...record52.changes];
 }
 var EMOJI_SVG_VERSION, EMOJI_TREATED_SVG_VERSION, EMOJI_INK_SVG_VERSION, prepared, FLUENT_HIGH_CONTRAST, FLUENT_HIGH_CONTRAST_INK, namespace, idPattern2, tags, xlinkNamespace, shapes, referenceOnly, presentation, inert, units, nonnegative, choices, referenceTargets, localId, paintNames, hexPaint, EMOJI_SINGLE_INK_CHANGE, BLACK_PAINT, WHITE_PAINT;
 var init_emoji_svg = __esm({
@@ -37339,26 +37452,26 @@ __export(emoji_style_exports, {
   withEmojiStyle: () => withEmojiStyle
 });
 function readEmojiStyle(doc) {
-  if (!record6(doc)) return { status: "invalid", issue: { code: "invalid-style", message: "A design token document must be an object." } };
+  if (!record7(doc)) return { status: "invalid", issue: { code: "invalid-style", message: "A design token document must be an object." } };
   if (!Object.hasOwn(doc, "$extensions")) return { status: "unselected" };
-  if (!record6(doc.$extensions)) return { status: "invalid", issue: { code: "invalid-style", message: "Invalid design token extensions." } };
+  if (!record7(doc.$extensions)) return { status: "invalid", issue: { code: "invalid-style", message: "Invalid design token extensions." } };
   if (!Object.hasOwn(doc.$extensions, TOKEN_EXT)) return { status: "unselected" };
-  if (!record6(doc.$extensions[TOKEN_EXT])) return { status: "invalid", issue: { code: "invalid-style", message: "Invalid design token vendor extension." } };
+  if (!record7(doc.$extensions[TOKEN_EXT])) return { status: "invalid", issue: { code: "invalid-style", message: "Invalid design token vendor extension." } };
   const vendor = doc.$extensions[TOKEN_EXT];
   if (!Object.hasOwn(vendor, "emoji")) return { status: "unselected" };
   const issue2 = validateEmojiStyle(vendor.emoji);
   return issue2 ? { status: "invalid", issue: issue2 } : { status: "selected", style: structuredClone(vendor.emoji) };
 }
 function withEmojiStyle(doc, style) {
-  if (!record6(doc)) throw new Error("A design token document must be an object.");
+  if (!record7(doc)) throw new Error("A design token document must be an object.");
   if (style !== null) {
     const issue2 = validateEmojiStyle(style);
     if (issue2) throw new Error(issue2.message);
   }
   const next2 = structuredClone(doc);
-  if (next2.$extensions !== void 0 && !record6(next2.$extensions)) throw new Error("Invalid design token extensions.");
+  if (next2.$extensions !== void 0 && !record7(next2.$extensions)) throw new Error("Invalid design token extensions.");
   const extensions3 = next2.$extensions ?? {};
-  if (extensions3[TOKEN_EXT] !== void 0 && !record6(extensions3[TOKEN_EXT])) throw new Error("Invalid design token vendor extension.");
+  if (extensions3[TOKEN_EXT] !== void 0 && !record7(extensions3[TOKEN_EXT])) throw new Error("Invalid design token vendor extension.");
   const vendor = extensions3[TOKEN_EXT] ?? {};
   if (style === null) delete vendor.emoji;
   else vendor.emoji = structuredClone(style);
@@ -37475,14 +37588,14 @@ function emojiParams(style) {
   const unprotected = protect && !protect.skinTones && !protect.flags && !protect.custom;
   return { emoji: `${style.primary.id}@${style.primary.pin.version}`, emojifx: unprotected ? `${base},unprotected` : base, emojistyle: JSON.stringify(style) };
 }
-var record6, ID_PATTERN, VERSION_PATTERN, NEUTRAL_CHROMA2, PALETTE_MAX, issue, lastTwo, chromaOf2, lightnessOf;
+var record7, ID_PATTERN, VERSION_PATTERN, NEUTRAL_CHROMA2, PALETTE_MAX, issue, lastTwo, chromaOf2, lightnessOf;
 var init_emoji_style = __esm({
   "engine/src/emoji-style.ts"() {
     "use strict";
     init_token_ext();
     init_emoji_pack();
     init_emoji_treatment();
-    record6 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record7 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     ID_PATTERN = /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)+$/;
     VERSION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._+-]*$/;
     NEUTRAL_CHROMA2 = 0.03;
@@ -37729,10 +37842,10 @@ function normaliseLicence(text14, extra = []) {
   const alias = ALIASES.get(trimmed.toLowerCase());
   if (alias) return described(alias, original);
   if (PROFILES.has(trimmed)) return described(trimmed, original);
-  const family2 = CC_FAMILY.exec(trimmed);
-  if (family2) {
-    const elements = family2[1].replace(/[ _]/g, "-").toLowerCase();
-    const version = family2[2];
+  const family = CC_FAMILY.exec(trimmed);
+  if (family) {
+    const elements = family[1].replace(/[ _]/g, "-").toLowerCase();
+    const version = family[2];
     const id3 = `CC-${elements.toUpperCase()}-${version}`;
     const known3 = PROFILES.get(id3);
     return known3 ? described(id3, original) : { id: id3, version, url: ccUrl(elements, version), reviewed: false, original };
@@ -38776,12 +38889,12 @@ function withoutUndefined(value2) {
 function checkAttributionReadback(expected, report4, outputHash, fingerprint2) {
   const valid2 = report4.found && report4.state === "valid";
   const activeLabel = report4.claim?.manifestLabel ?? "";
-  const ingredients = (report4.ingredients ?? []).filter((record51) => Boolean(activeLabel) && record51.manifest === activeLabel);
+  const ingredients = (report4.ingredients ?? []).filter((record52) => Boolean(activeLabel) && record52.manifest === activeLabel);
   const observed = [];
   const missing = [];
   const licenceGaps = [];
   for (const notice of expected.required) {
-    const found = valid2 ? ingredients.find((record51) => matches(notice, record51)) : void 0;
+    const found = valid2 ? ingredients.find((record52) => matches(notice, record52)) : void 0;
     if (!found) {
       missing.push(notice);
       continue;
@@ -38840,10 +38953,10 @@ function checkAttributionReadback(expected, report4, outputHash, fingerprint2) {
   if (outputHash) receipt.outputHash = outputHash;
   return receipt;
 }
-function matches(notice, record51) {
-  const url = ingredientSourceUrl(record51);
+function matches(notice, record52) {
+  const url = ingredientSourceUrl(record52);
   if (notice.sourceUrl && url) return notice.sourceUrl === url;
-  const instance = record51.instanceId?.split("@")[0];
+  const instance = record52.instanceId?.split("@")[0];
   return Boolean(instance && instance === notice.work);
 }
 var CHECKSUM2, byString2, EXTENSION_FORMATS, ROLE_RELATIONSHIP, ingredientSourceUrl;
@@ -38871,7 +38984,7 @@ var init_rights_attribution = __esm({
       woff2: "font/woff2"
     }));
     ROLE_RELATIONSHIP = /* @__PURE__ */ new Map([["incorporated", "componentOf"]]);
-    ingredientSourceUrl = (record51) => record51.rights?.sourceUrl || record51.data?.url;
+    ingredientSourceUrl = (record52) => record52.rights?.sourceUrl || record52.data?.url;
   }
 });
 
@@ -39433,14 +39546,14 @@ function brandPageHost(value2) {
 function readRecordedBrandPage(doc) {
   if (!isRec2(doc) || !isRec2(doc.$extensions)) return null;
   const vendor = doc.$extensions[TOKEN_EXT];
-  const record51 = isRec2(vendor) ? vendor.exportRecord : null;
-  return isRec2(record51) ? brandPageAddress(record51.brandPage) : null;
+  const record52 = isRec2(vendor) ? vendor.exportRecord : null;
+  return isRec2(record52) ? brandPageAddress(record52.brandPage) : null;
 }
 function carriesRecordedBrandPage(doc) {
   if (!isRec2(doc) || !isRec2(doc.$extensions)) return false;
   const vendor = doc.$extensions[TOKEN_EXT];
-  const record51 = isRec2(vendor) ? vendor.exportRecord : null;
-  return isRec2(record51) && "brandPage" in record51;
+  const record52 = isRec2(vendor) ? vendor.exportRecord : null;
+  return isRec2(record52) && "brandPage" in record52;
 }
 function withoutRecordedBrandPage(doc) {
   return carriesRecordedBrandPage(doc) ? withRecordedBrandPage(doc, null) : doc;
@@ -39458,9 +39571,9 @@ function withRecordedBrandPage(doc, address) {
   const vendor = ext && isRec2(ext[TOKEN_EXT]) ? ext[TOKEN_EXT] : null;
   if (address === null) {
     if (!ext || !vendor) return next2;
-    const record51 = isRec2(vendor.exportRecord) ? vendor.exportRecord : null;
-    if (record51) delete record51.brandPage;
-    if (record51 && Object.keys(record51).length === 0) delete vendor.exportRecord;
+    const record52 = isRec2(vendor.exportRecord) ? vendor.exportRecord : null;
+    if (record52) delete record52.brandPage;
+    if (record52 && Object.keys(record52).length === 0) delete vendor.exportRecord;
     if (Object.keys(vendor).length === 0) delete ext[TOKEN_EXT];
     if (Object.keys(ext).length === 0) delete next2.$extensions;
     return next2;
@@ -39486,28 +39599,28 @@ var init_brand_page_address = __esm({
 
 // engine/src/brand-resources.ts
 function mapBrandResourceIds(doc, map) {
-  if (!record7(doc) || !record7(doc.$extensions)) return doc;
+  if (!record8(doc) || !record8(doc.$extensions)) return doc;
   const vendor = doc.$extensions[TOKEN_EXT];
-  if (!record7(vendor)) return doc;
-  const resource = (ref2) => record7(ref2) && ref2.type === "asset" && typeof ref2.id === "string" ? { ...ref2, id: map(ref2.id) } : ref2;
+  if (!record8(vendor)) return doc;
+  const resource = (ref2) => record8(ref2) && ref2.type === "asset" && typeof ref2.id === "string" ? { ...ref2, id: map(ref2.id) } : ref2;
   const next2 = { ...vendor };
   const system = vendor.brandSystem;
-  if (record7(system) && system.schemaVersion === 1 && Array.isArray(system.roles)) {
+  if (record8(system) && system.schemaVersion === 1 && Array.isArray(system.roles)) {
     next2.brandSystem = {
       ...system,
       roles: system.roles.map(
-        (role) => !record7(role) || !Array.isArray(role.resources) ? role : { ...role, resources: role.resources.map(resource) }
+        (role) => !record8(role) || !Array.isArray(role.resources) ? role : { ...role, resources: role.resources.map(resource) }
       )
     };
   }
   const sound = vendor.sonicProfile;
-  if (record7(sound) && sound.schemaVersion === 1 && Array.isArray(sound.contexts)) {
+  if (record8(sound) && sound.schemaVersion === 1 && Array.isArray(sound.contexts)) {
     next2.sonicProfile = {
       ...sound,
       contexts: sound.contexts.map(
-        (context) => !record7(context) ? context : {
+        (context) => !record8(context) ? context : {
           ...context,
-          ...record7(context.signature) ? {
+          ...record8(context.signature) ? {
             signature: {
               ...context.signature,
               ...context.signature.resource ? { resource: resource(context.signature.resource) } : {}
@@ -39515,7 +39628,7 @@ function mapBrandResourceIds(doc, map) {
           } : {},
           ...Array.isArray(context.examples) ? {
             examples: context.examples.map(
-              (example) => record7(example) ? { ...example, resource: resource(example.resource) } : example
+              (example) => record8(example) ? { ...example, resource: resource(example.resource) } : example
             )
           } : {}
         }
@@ -39532,12 +39645,12 @@ function brandResourceAssetIds(doc) {
   });
   return [...ids2];
 }
-var record7;
+var record8;
 var init_brand_resources = __esm({
   "engine/src/brand-resources.ts"() {
     "use strict";
     init_token_ext();
-    record7 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record8 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   }
 });
 
@@ -39703,12 +39816,12 @@ function collectFontFamilies(doc) {
     if (leaf.$type !== "fontFamily") return;
     const list4 = Array.isArray(leaf.$value) ? leaf.$value : [leaf.$value];
     for (const raw of list4) {
-      const family2 = str(raw)?.replace(/^['"]|['"]$/g, "").trim();
-      if (!family2 || family2.startsWith("{")) continue;
-      const key2 = family2.toLowerCase();
+      const family = str(raw)?.replace(/^['"]|['"]$/g, "").trim();
+      if (!family || family.startsWith("{")) continue;
+      const key2 = family.toLowerCase();
       if (seen.has(key2)) continue;
       seen.add(key2);
-      out.push(family2);
+      out.push(family);
     }
   });
   return out;
@@ -39920,10 +40033,10 @@ async function buildExportMeta(host, manifest, profile2, inputs, opts) {
   const tool = clean2(manifest?.name) || clean2(manifest?.id);
   const toolId = clean2(manifest?.id);
   const toolVersion = clean2(manifest?.version);
-  const record51 = opts?.snapshot ? designRecordOf(opts.snapshot, manifest) : {};
+  const record52 = opts?.snapshot ? designRecordOf(opts.snapshot, manifest) : {};
   const brandSkills = brandSkillRecords(opts?.brandSkills);
   const partner = partnerRecord(opts?.partner);
-  const description = ["Made with https://lolly.tools", tool && `: ${toolCredit({ tool, ...record51 })}`, author && `by ${author}`].filter(Boolean).join(" ");
+  const description = ["Made with https://lolly.tools", tool && `: ${toolCredit({ tool, ...record52 })}`, author && `by ${author}`].filter(Boolean).join(" ");
   const meta = {
     software: "Lolly",
     // The tool's own page in the canonical share form (/t/<id>, engine/src/tool-url.ts)
@@ -39937,7 +40050,7 @@ async function buildExportMeta(host, manifest, profile2, inputs, opts) {
     contact,
     // '' if none
     description,
-    ...record51,
+    ...record52,
     // Beside the design-system record, never in the description: the description
     // is the one-line credit, and the skills are a record of guidance.
     ...brandSkills.length ? { brandSkills } : {},
@@ -40014,8 +40127,8 @@ function designRecordFrom(meta) {
     ...meta.partner ? { partner: structuredClone(meta.partner) } : {}
   };
 }
-function isEmptyDesignRecord(record51) {
-  return !record51 || !record51.designSystem && !record51.designVersion && !record51.themes?.length && !record51.brandSkills?.length && !record51.brandPage && !record51.partner;
+function isEmptyDesignRecord(record52) {
+  return !record52 || !record52.designSystem && !record52.designVersion && !record52.themes?.length && !record52.brandSkills?.length && !record52.brandPage && !record52.partner;
 }
 function recordedColourway(meta) {
   return meta?.themes?.find((t) => t.kind === "colourway");
@@ -40026,15 +40139,15 @@ function toolCredit(meta) {
   const colourway = recordedColourway(meta);
   return colourway ? `${tool} (${colourway.name} colourway)` : tool;
 }
-function designRecordWords(record51, opts = {}) {
-  if (!record51) return "";
+function designRecordWords(record52, opts = {}) {
+  if (!record52) return "";
   const parts = [];
-  if (record51.designSystem) parts.push(record51.designSystem.label);
-  if (record51.designVersion) parts.push(`Version ${record51.designVersion}`);
-  for (const t of record51.themes ?? []) parts.push(`${themeChoiceLabel(t)}: ${t.name}`);
-  const guided = opts.skills === false ? "" : guidedByWords(record51.brandSkills);
-  if (record51.brandPage && opts.page !== false) parts.push(`Brand page: ${record51.brandPage}`);
-  const partner = opts.partner === false ? "" : partnerWords(record51.partner);
+  if (record52.designSystem) parts.push(record52.designSystem.label);
+  if (record52.designVersion) parts.push(`Version ${record52.designVersion}`);
+  for (const t of record52.themes ?? []) parts.push(`${themeChoiceLabel(t)}: ${t.name}`);
+  const guided = opts.skills === false ? "" : guidedByWords(record52.brandSkills);
+  if (record52.brandPage && opts.page !== false) parts.push(`Brand page: ${record52.brandPage}`);
+  const partner = opts.partner === false ? "" : partnerWords(record52.partner);
   if (partner) parts.push(partner);
   if (guided) parts.push(`Guided by: ${guided}`);
   return parts.join(" \xB7 ");
@@ -41567,10 +41680,10 @@ var init_text_source = __esm({
 });
 
 // engine/src/text-story-document.ts
-import { Ajv as Ajv4 } from "ajv";
+import { Ajv as Ajv5 } from "ajv";
 function schemaValidator() {
-  if (!validator) validator = new Ajv4({ allErrors: false, strict: true, ownProperties: true }).compile(text_document_v1_schema_default);
-  return validator;
+  if (!validator2) validator2 = new Ajv5({ allErrors: false, strict: true, ownProperties: true }).compile(text_document_v1_schema_default);
+  return validator2;
 }
 function unique(items2, id3, label5) {
   const map = /* @__PURE__ */ new Map();
@@ -41699,7 +41812,7 @@ function createTextStory(id3, source, paragraphId, newline = "paragraph") {
   const breaks = sourceBreaks(source, newline);
   return { version: 1, id: id3, revision: 0, source, breaks, spans: [], inlines: [], frameIds: [], paragraphs: paragraphRanges(source, breaks).map((range, i) => ({ ...range, id: paragraphId(i) })) };
 }
-var TEXT_DOCUMENT_MAX_BYTES, validator, error;
+var TEXT_DOCUMENT_MAX_BYTES, validator2, error;
 var init_text_story_document = __esm({
   "engine/src/text-story-document.ts"() {
     "use strict";
@@ -41957,16 +42070,16 @@ function textTypographyMissingFace(typography, slant) {
   return `No pinned face for ${typography.fontFamily} at weight ${typography.fontWeight}${slant === "italic" ? " italic" : ""} is in this text. Link the token again to pin that face.`;
 }
 function readFace(value2) {
-  if (!record8(value2) || typeof value2.font !== "string" || !FONT_ID.test(value2.font)) return void 0;
+  if (!record9(value2) || typeof value2.font !== "string" || !FONT_ID.test(value2.font)) return void 0;
   const fallbacks = Array.isArray(value2.fallbackFonts) ? value2.fallbackFonts : [];
   if (fallbacks.length > 16 || fallbacks.some((id3) => typeof id3 !== "string" || !FONT_ID.test(id3))) return void 0;
   return { font: value2.font, ...fallbacks.length ? { fallbackFonts: fallbacks } : {} };
 }
 function readFaces2(value2) {
-  if (!record8(value2) || Object.keys(value2).length > MAX_FACE_KEYS) return null;
+  if (!record9(value2) || Object.keys(value2).length > MAX_FACE_KEYS) return null;
   const faces = {};
   for (const [key2, slants] of Object.entries(value2)) {
-    if (!record8(slants) || key2.length > 300 || key2 === "__proto__") return null;
+    if (!record9(slants) || key2.length > 300 || key2 === "__proto__") return null;
     const entry2 = {};
     for (const slant of ["normal", "italic"]) if (slants[slant] !== void 0) {
       const face = readFace(slants[slant]);
@@ -41985,7 +42098,7 @@ function readCached(link) {
   } catch {
     return null;
   }
-  if (!record8(value2) || !record8(value2.typography)) return null;
+  if (!record9(value2) || !record9(value2.typography)) return null;
   const t = value2.typography, faces = readFaces2(value2.faces);
   if (!faces || typeof t.fontFamily !== "string" || !PROJECTIONS.slice(1).every(([key2]) => typeof t[key2] === "number" && Number.isFinite(t[key2]))) return null;
   return { faces, typography: { fontFamily: t.fontFamily, fontSize: t.fontSize, fontWeight: t.fontWeight, letterSpacing: t.letterSpacing, lineHeight: t.lineHeight } };
@@ -42081,7 +42194,7 @@ function refreshTextTypography(doc, set) {
   });
   return changed ? { ...doc, stories } : doc;
 }
-var PARAGRAPH_TOKEN_FIELDS, TEXT_TYPOGRAPHY_LINK, MAX_FACE_KEYS, FONT_ID, PROJECTIONS, record8, textTypographyFaceKey, ownLink, facesOf2, faceFields, slantOf;
+var PARAGRAPH_TOKEN_FIELDS, TEXT_TYPOGRAPHY_LINK, MAX_FACE_KEYS, FONT_ID, PROJECTIONS, record9, textTypographyFaceKey, ownLink, facesOf2, faceFields, slantOf;
 var init_text_token_bindings = __esm({
   "engine/src/text-token-bindings.ts"() {
     "use strict";
@@ -42106,8 +42219,8 @@ var init_text_token_bindings = __esm({
       ["letterSpacing", { type: "number", min: -1e3, max: 1e3 }],
       ["lineHeight", { type: "number", min: 0.1, max: 20 }]
     ];
-    record8 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
-    textTypographyFaceKey = (family2, weight) => `${family2.trim().toLowerCase()}|${weight}`;
+    record9 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    textTypographyFaceKey = (family, weight) => `${family.trim().toLowerCase()}|${weight}`;
     ownLink = (paragraph) => {
       const link = readBlockTokenBindings(paragraph.paragraph?.tokenLinks)[TEXT_TYPOGRAPHY_LINK];
       return link?.adapter === "typography" ? link : void 0;
@@ -43481,15 +43594,15 @@ async function prepareEmojiText(text14, style, packs, io, options2 = {}) {
       continue;
     }
     const value2 = resolution2.value;
-    const record51 = await artworkFor(value2, treatment, packs, io, cache5);
-    if ("reason" in record51) {
-      segments.push({ kind: "unresolved", text: span.text, label: value2.glyph.label, reason: record51.reason });
+    const record52 = await artworkFor(value2, treatment, packs, io, cache5);
+    if ("reason" in record52) {
+      segments.push({ kind: "unresolved", text: span.text, label: value2.glyph.label, reason: record52.reason });
       continue;
     }
     const key2 = cacheKey(value2.pack, value2.meaning, treatment);
     let source = used.get(key2);
     if (!source) {
-      source = { ...structuredClone(record51.base), occurrences: [] };
+      source = { ...structuredClone(record52.base), occurrences: [] };
       used.set(key2, source);
       census.push(source);
     }
@@ -43497,10 +43610,10 @@ async function prepareEmojiText(text14, style, packs, io, options2 = {}) {
     segments.push({
       kind: "emoji",
       text: span.text,
-      key: record51.key,
-      label: record51.label,
-      markup: emojiSvgMarkup(record51.svg, `${prefix}-${placement2++}`),
-      metrics: record51.metrics,
+      key: record52.key,
+      label: record52.label,
+      markup: emojiSvgMarkup(record52.svg, `${prefix}-${placement2++}`),
+      metrics: record52.metrics,
       source
     });
   }
@@ -43528,7 +43641,7 @@ async function artworkFor(value2, treatment, packs, io, cache5) {
   } catch {
     return { reason: "unsupported-metrics" };
   }
-  const record51 = {
+  const record52 = {
     svg,
     metrics,
     label: value2.glyph.label,
@@ -43549,8 +43662,8 @@ async function artworkFor(value2, treatment, packs, io, cache5) {
       changes: emojiSvgChanges(svg)
     }
   };
-  cache5.set(key2, record51);
-  return record51;
+  cache5.set(key2, record52);
+  return record52;
 }
 var em, meaningKey2, cacheKey;
 var init_emoji_inline = __esm({
@@ -44561,12 +44674,12 @@ async function applyEmojiToSvgText(root2, style, packs, io, text14, options2 = {
       for (let row = 0; row < lines.length; row++) {
         const line2 = lines[row];
         const em2 = coordinate(property2(line2, "font-size", String(rootEm)), rootEm);
-        const family2 = property2(line2, "font-family");
+        const family = property2(line2, "font-family");
         const weightRaw = property2(line2, "font-weight", "400");
         const weight = weightRaw === "bold" ? 700 : parseFloat(weightRaw) || 400;
         const italic = /italic|oblique/.test(property2(line2, "font-style"));
         let font = null;
-        for (const name of family2.split(",").map((item2) => item2.trim().replace(/^['"]|['"]$/g, ""))) {
+        for (const name of family.split(",").map((item2) => item2.trim().replace(/^['"]|['"]$/g, ""))) {
           if (name) font = await text14.fontUrl(name, { weight, italic });
           if (font) break;
         }
@@ -44585,7 +44698,7 @@ async function applyEmojiToSvgText(root2, style, packs, io, text14, options2 = {
         };
         for (const segment3 of prepared3.segments) {
           if (segment3.kind === "text") {
-            if (!font) throw new Error(`No pinned font for ${family2 || "this SVG text"}.`);
+            if (!font) throw new Error(`No pinned font for ${family || "this SVG text"}.`);
             const shaped = await text14.toPath({
               text: segment3.text,
               fontUrl: font.url,
@@ -45047,10 +45160,10 @@ var init_text_frame_v1_schema = __esm({
 });
 
 // engine/src/text-frame.ts
-import { Ajv as Ajv5 } from "ajv";
+import { Ajv as Ajv6 } from "ajv";
 function schemaValidator2() {
-  if (!validator2) validator2 = new Ajv5({ strict: true, ownProperties: true }).compile(text_frame_v1_schema_default);
-  return validator2;
+  if (!validator3) validator3 = new Ajv6({ strict: true, ownProperties: true }).compile(text_frame_v1_schema_default);
+  return validator3;
 }
 function textFrameKey(frame) {
   const { inset, columns, path, grid } = frame;
@@ -45086,7 +45199,7 @@ function parseTextFrame(value2) {
     throw new TextSourceError("frame-inset", "Insets and gutters must leave room for text.");
   return structuredClone(value2);
 }
-var validator2;
+var validator3;
 var init_text_frame = __esm({
   "engine/src/text-frame.ts"() {
     "use strict";
@@ -45401,10 +45514,10 @@ __export(emoji_source_records_exports, {
   mergeEmojiSourceRecords: () => mergeEmojiSourceRecords,
   readEmojiSourceRecords: () => readEmojiSourceRecords
 });
-import { Ajv as Ajv6 } from "ajv";
+import { Ajv as Ajv7 } from "ajv";
 function schemaValidator3() {
-  if (!validator3) validator3 = new Ajv6({ strict: true, ownProperties: true }).compile(emoji_source_records_v1_schema_default);
-  return validator3;
+  if (!validator4) validator4 = new Ajv7({ strict: true, ownProperties: true }).compile(emoji_source_records_v1_schema_default);
+  return validator4;
 }
 function readEmojiSourceRecords(value2) {
   if (typeof value2 === "string") {
@@ -45424,7 +45537,7 @@ function mergeEmojiSourceRecords(sources) {
   }
   return [...result.values()];
 }
-var validator3;
+var validator4;
 var init_emoji_source_records = __esm({
   "engine/src/emoji-source-records.ts"() {
     "use strict";
@@ -45642,8 +45755,8 @@ __export(layout_preflight_exports, {
   checkDesignLayoutReceipt: () => checkDesignLayoutReceipt
 });
 function checkDesignLayoutReceipt(receipt, values, node) {
-  const record51 = receipt;
-  if (JSON.stringify(record51.values) !== JSON.stringify(
+  const record52 = receipt;
+  if (JSON.stringify(record52.values) !== JSON.stringify(
     Object.keys(values).sort().map((id3) => [id3, values[id3]])
   )) {
     throw new Error(
@@ -45653,7 +45766,7 @@ function checkDesignLayoutReceipt(receipt, values, node) {
   const root2 = node;
   const nodes = root2?.querySelectorAll ? Array.from(root2.querySelectorAll("[data-layout-receipt]")) : [];
   if (root2?.matches?.("[data-layout-receipt]")) nodes.push(root2);
-  if (!nodes.length || nodes.some((n7) => n7.getAttribute("data-layout-receipt") !== record51.stamp)) {
+  if (!nodes.length || nodes.some((n7) => n7.getAttribute("data-layout-receipt") !== record52.stamp)) {
     throw new Error(
       "Layout is still changing. Wait for the current layout to appear, then export again."
     );
@@ -45672,15 +45785,15 @@ __export(text_preflight_exports, {
 });
 function checkDesignTextReceipt(receipt, values, node) {
   if (!receipt) return;
-  const record51 = receipt;
-  if (record51.issues.length) throw new Error(`Text export needs attention: ${record51.issues.join(" ")}`);
-  if (JSON.stringify(record51.values) !== JSON.stringify(Object.keys(values).sort().map((id3) => [id3, values[id3]]))) {
+  const record52 = receipt;
+  if (record52.issues.length) throw new Error(`Text export needs attention: ${record52.issues.join(" ")}`);
+  if (JSON.stringify(record52.values) !== JSON.stringify(Object.keys(values).sort().map((id3) => [id3, values[id3]]))) {
     throw new Error("Text layout is still changing. Wait for the current text to appear, then export again.");
   }
   const root2 = node;
   const nodes = root2?.querySelectorAll ? Array.from(root2.querySelectorAll("[data-text-frame]")) : [];
   if (root2?.matches?.("[data-text-frame]")) nodes.push(root2);
-  for (const frame of record51.frames) {
+  for (const frame of record52.frames) {
     const copies = nodes.filter((node2) => node2.getAttribute("data-text-frame") === frame.id);
     if (!copies.length || copies.some((node2) => node2.getAttribute("data-text-layout") !== frame.stamp)) {
       throw new Error("Text layout is still changing. Wait for the current text to appear, then export again.");
@@ -53336,16 +53449,16 @@ function collectIngredientRecords(store) {
         } else if (RIGHTS_LABEL.test(ab.label)) {
           try {
             const map = decodeCbor(contentOf(store, ab));
-            if (map instanceof Map) for (const [label5, record51] of rightsEntries(map)) rights.set(label5, record51);
+            if (map instanceof Map) for (const [label5, record52] of rightsEntries(map)) rights.set(label5, record52);
           } catch {
           }
         }
       }
     }
-    for (const record51 of records) {
-      const bound = rights.get(record51.label);
-      if (bound) record51.rights = bound;
-      out.push(record51);
+    for (const record52 of records) {
+      const bound = rights.get(record52.label);
+      if (bound) record52.rights = bound;
+      out.push(record52);
     }
   }
   return out;
@@ -53459,37 +53572,37 @@ function readParentManifest(store, active) {
 }
 function ingredientRecord(manifest, label5, map) {
   const active = map.get("activeManifest") ?? map.get("c2pa_manifest");
-  const record51 = { manifest, label: label5, credentialed: active instanceof Map };
+  const record52 = { manifest, label: label5, credentialed: active instanceof Map };
   const activeUrl = active instanceof Map ? asText(active.get("url")) : void 0;
-  if (activeUrl) record51.activeManifest = activeUrl;
+  if (activeUrl) record52.activeManifest = activeUrl;
   const relationship = asText(map.get("relationship"));
-  if (relationship) record51.relationship = relationship;
+  if (relationship) record52.relationship = relationship;
   const title = asText(map.get("dc:title"));
-  if (title) record51.title = title;
+  if (title) record52.title = title;
   const format = asText(map.get("dc:format"));
-  if (format) record51.format = format;
+  if (format) record52.format = format;
   const instanceId = asText(map.get("instanceID"));
-  if (instanceId) record51.instanceId = instanceId;
+  if (instanceId) record52.instanceId = instanceId;
   const description = asText(map.get("description"));
-  if (description) record51.description = description;
+  if (description) record52.description = description;
   const informationalUri = asText(map.get("informationalURI"));
-  if (informationalUri) record51.informationalUri = informationalUri;
+  if (informationalUri) record52.informationalUri = informationalUri;
   const digitalSourceType = asText(map.get("digitalSourceType"));
-  if (digitalSourceType) record51.digitalSourceType = digitalSourceType;
+  if (digitalSourceType) record52.digitalSourceType = digitalSourceType;
   const data = map.get("data");
   const dataUrl2 = data instanceof Map ? asText(data.get("url")) : void 0;
   if (data instanceof Map && dataUrl2) {
-    record51.data = { url: dataUrl2 };
+    record52.data = { url: dataUrl2 };
     const alg = asText(data.get("alg"));
-    if (alg) record51.data.alg = alg;
+    if (alg) record52.data.alg = alg;
     const hash = data.get("hash");
-    if (hash instanceof Uint8Array) record51.data.hash = bytesToHex(hash);
+    if (hash instanceof Uint8Array) record52.data.hash = bytesToHex(hash);
     const dataFormat = asText(data.get("dc:format"));
-    if (dataFormat) record51.data.format = dataFormat;
+    if (dataFormat) record52.data.format = dataFormat;
     const size = data.get("size");
-    if (typeof size === "number" && Number.isInteger(size) && size >= 0) record51.data.size = size;
+    if (typeof size === "number" && Number.isInteger(size) && size >= 0) record52.data.size = size;
   }
-  return record51;
+  return record52;
 }
 function rightsEntries(map) {
   const sources = map.get("sources");
@@ -53501,7 +53614,7 @@ function rightsEntries(map) {
     const url = ingredient instanceof Map ? asText(ingredient.get("url")) : void 0;
     if (!url?.startsWith("self#jumbf=c2pa.assertions/")) continue;
     const modifications = source.get("modifications");
-    const record51 = {
+    const record52 = {
       creator: asText(source.get("creator")) ?? "",
       license: asText(source.get("license")) ?? "",
       licenseUrl: asText(source.get("licenseUrl")) ?? "",
@@ -53511,10 +53624,10 @@ function rightsEntries(map) {
       sourceHash: asText(source.get("sourceHash")) ?? ""
     };
     const revision = asText(source.get("revision"));
-    if (revision) record51.revision = revision;
+    if (revision) record52.revision = revision;
     const usedHash = asText(source.get("usedHash"));
-    if (usedHash) record51.usedHash = usedHash;
-    out.push([url.slice("self#jumbf=c2pa.assertions/".length), record51]);
+    if (usedHash) record52.usedHash = usedHash;
+    out.push([url.slice("self#jumbf=c2pa.assertions/".length), record52]);
   }
   return out;
 }
@@ -54397,8 +54510,8 @@ function readIntentRecord(content2) {
   if (!(map instanceof Map) || map.get("version") !== 1) return null;
   const { version: _version, ...fields2 } = Object.fromEntries(map);
   try {
-    const record51 = checkedIntentRecord(fields2);
-    return record51.prompt !== void 0 ? { ...record51, promptNote: INTENT_PROMPT_NOTE } : record51;
+    const record52 = checkedIntentRecord(fields2);
+    return record52.prompt !== void 0 ? { ...record52, promptNote: INTENT_PROMPT_NOTE } : record52;
   } catch {
     return null;
   }
@@ -54653,7 +54766,7 @@ __export(surface_variant_exports, {
 });
 function designImageId(value2) {
   if (typeof value2 === "string") return value2 || null;
-  if (record9(value2) && typeof value2.id === "string") return value2.id || null;
+  if (record10(value2) && typeof value2.id === "string") return value2.id || null;
   return null;
 }
 function isSurfaceAutoId(id3) {
@@ -54685,7 +54798,7 @@ function surfaceColourResolver(set) {
   };
   const read = (value2, depth) => {
     if (depth > 4) return null;
-    const raw = typeof value2 === "string" ? value2.trim() : record9(value2) && typeof value2.value === "string" ? value2.value.trim() : record9(value2) && typeof value2.ref === "string" ? value2.ref.trim() : "";
+    const raw = typeof value2 === "string" ? value2.trim() : record10(value2) && typeof value2.value === "string" ? value2.value.trim() : record10(value2) && typeof value2.ref === "string" ? value2.ref.trim() : "";
     if (!raw) return null;
     const path = aliasPath(raw);
     if (path) return viaToken(path);
@@ -54776,7 +54889,7 @@ function paintsOf(row, f, resolveColour, own5 = false) {
     }
   }
   const fillRaw = row[f.fill];
-  const fillText2 = typeof fillRaw === "string" ? fillRaw.trim() : record9(fillRaw) && typeof fillRaw.value === "string" ? fillRaw.value.trim() : record9(fillRaw) && typeof fillRaw.ref === "string" ? fillRaw.ref.trim() : "";
+  const fillText2 = typeof fillRaw === "string" ? fillRaw.trim() : record10(fillRaw) && typeof fillRaw.value === "string" ? fillRaw.value.trim() : record10(fillRaw) && typeof fillRaw.ref === "string" ? fillRaw.ref.trim() : "";
   if (fillText2 && fillText2 !== "transparent" && fillText2 !== "none") {
     const c = rgba(resolveColour(fillRaw));
     if (!c) out.push({ kind: "unknown" });
@@ -54790,21 +54903,21 @@ function blend(top, alpha, under) {
 function surfaceUnderDesignLayer(rows3, index2, canvas, resolveColour) {
   const f = fieldsOf(canvas);
   const row = rows3[index2];
-  if (!record9(row)) return null;
+  if (!record10(row)) return null;
   const board = boardOf(row, f);
   let frameRow;
-  if (board && !isFrame(row, f)) frameRow = rows3.find((r5) => record9(r5) && isFrame(r5, f) && r5[f.id] === board);
+  if (board && !isFrame(row, f)) frameRow = rows3.find((r5) => record10(r5) && isFrame(r5, f) && r5[f.id] === board);
   const stack = [];
   for (let i = Math.min(index2, rows3.length) - 1; i >= 0; i--) {
     const under2 = rows3[i];
-    if (!record9(under2) || hidden(under2, f) || isFrame(under2, f) || under2.kind === "path" || boardOf(under2, f) !== board) continue;
+    if (!record10(under2) || hidden(under2, f) || isFrame(under2, f) || under2.kind === "path" || boardOf(under2, f) !== board) continue;
     if (coverShare(under2, row, f) < SURFACE_COVER_SHARE) continue;
     stack.push(under2);
   }
   if (frameRow && !hidden(frameRow, f)) stack.push(frameRow);
   const own5 = isFrame(row, f) || row.kind === "path" ? [] : paintsOf(row, f, resolveColour, true);
   const paints2 = [...own5, ...stack.flatMap((r5) => paintsOf(r5, f, resolveColour))];
-  if (canvas?.background !== void 0 && canvas.background !== null && canvas.background !== "" && !rows3.some((r5) => record9(r5) && isFrame(r5, f))) {
+  if (canvas?.background !== void 0 && canvas.background !== null && canvas.background !== "" && !rows3.some((r5) => record10(r5) && isFrame(r5, f))) {
     paints2.push(...paintsOf({ [f.fill]: canvas.background }, f, resolveColour));
   }
   const resolveFrom = (at2) => {
@@ -54829,8 +54942,8 @@ function surfaceUnderDesignLayer(rows3, index2, canvas, resolveColour) {
 }
 function logoSurfaceRule(rules) {
   for (const rule of rules ?? []) {
-    if (!record9(rule) || rule.kind !== "logo-surface" || !record9(rule.parameters)) continue;
-    if (record9(rule.scope) && Array.isArray(rule.scope.tools) && !rule.scope.tools.includes("design")) continue;
+    if (!record10(rule) || rule.kind !== "logo-surface" || !record10(rule.parameters)) continue;
+    if (record10(rule.scope) && Array.isArray(rule.scope.tools) && !rule.scope.tools.includes("design")) continue;
     const light = strings(rule.parameters.light);
     const dark = strings(rule.parameters.dark);
     const photo = strings(rule.parameters.photo);
@@ -54840,14 +54953,14 @@ function logoSurfaceRule(rules) {
   return null;
 }
 function brandRulesOfTokenDocument(doc) {
-  if (!record9(doc) || !record9(doc.$extensions)) return [];
+  if (!record10(doc) || !record10(doc.$extensions)) return [];
   const vendor = doc.$extensions[TOKEN_EXT];
-  if (!record9(vendor) || !record9(vendor.brandSystem) || !Array.isArray(vendor.brandSystem.rules)) return [];
-  return vendor.brandSystem.rules.filter((r5) => record9(r5) && typeof r5.id === "string" && typeof r5.kind === "string");
+  if (!record10(vendor) || !record10(vendor.brandSystem) || !Array.isArray(vendor.brandSystem.rules)) return [];
+  return vendor.brandSystem.rules.filter((r5) => record10(r5) && typeof r5.id === "string" && typeof r5.kind === "string");
 }
 function themeSurfaceColours(doc) {
   const out = { light: null, dark: null };
-  if (!record9(doc)) return out;
+  if (!record10(doc)) return out;
   let names = [];
   try {
     names = createTokenSet(doc).themes().map((t) => t.name);
@@ -54901,7 +55014,7 @@ function buildSurfaceVariantTable(input) {
     if (!m2.orientations.includes(orientation)) m2.orientations.push(orientation);
     if (!m2.treatments.includes(treatment)) m2.treatments.push(treatment);
   }
-  const declared = parseIconThemesDoc(record9(input.iconThemes) ? input.iconThemes : null);
+  const declared = parseIconThemesDoc(record10(input.iconThemes) ? input.iconThemes : null);
   const icons = { light: null, dark: null, photo: null, from: "none" };
   if (declared.length) {
     const read = declared.map((t) => ({ id: t.id, ...iconThemeSurfaces(t, input.surfaceColours) }));
@@ -55016,7 +55129,7 @@ function applySurfaceRuleToLogoSet(logos, table) {
   return out;
 }
 function logoSetInBrandOrder(logos, doc) {
-  if (!record9(doc)) return { ...logos };
+  if (!record10(doc)) return { ...logos };
   let tokens3 = null;
   try {
     tokens3 = createTokenSet(doc);
@@ -55029,7 +55142,7 @@ function planSurfaceVariants(rows3, canvas, table, resolveColour) {
   const f = fieldsOf(canvas);
   const out = [];
   rows3.forEach((row, index2) => {
-    if (!record9(row)) return;
+    if (!record10(row)) return;
     const authored = designImageId(row[f.image]);
     if (!isSurfaceAutoId(authored)) return;
     const surface = surfaceUnderDesignLayer(rows3, index2, canvas, resolveColour);
@@ -55037,7 +55150,7 @@ function planSurfaceVariants(rows3, canvas, table, resolveColour) {
   });
   return out;
 }
-var SURFACE_COVER_SHARE, record9, strings, num3, LOGO_TOKEN_PREFIX, REVERSE, isMonoTreatment, isReverseTreatment, BRAND_TOKEN_VAR, BRAND_SLOT_VAR, isFrame, hidden;
+var SURFACE_COVER_SHARE, record10, strings, num3, LOGO_TOKEN_PREFIX, REVERSE, isMonoTreatment, isReverseTreatment, BRAND_TOKEN_VAR, BRAND_SLOT_VAR, isFrame, hidden;
 var init_surface_variant = __esm({
   "engine/src/surface-variant.ts"() {
     "use strict";
@@ -55048,7 +55161,7 @@ var init_surface_variant = __esm({
     init_tokens2();
     init_token_ext();
     SURFACE_COVER_SHARE = 0.9;
-    record9 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record10 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     strings = (v) => Array.isArray(v) ? v.filter((s) => typeof s === "string" && s.length > 0) : [];
     num3 = (v, fallback) => {
       const n7 = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN;
@@ -55413,6 +55526,19 @@ function percentDecodedBytes(body) {
   return Uint8Array.from(out);
 }
 async function createRuntime(tool, host, initialState = {}, opts = {}) {
+  const communication = readCommunication(opts.communication) ?? savedCommunication(initialState);
+  let statedKindIssues = [];
+  if (communication) {
+    if (host.tokens?.snapshot) {
+      try {
+        const snapshot = await host.tokens.snapshot();
+        statedKindIssues = communicationIssues(snapshot.document, communication);
+      } catch {
+        statedKindIssues = [{ code: "communication.unchecked", severity: "warning", message: "The communication kind could not be checked against the design system." }];
+      }
+    } else statedKindIssues = [{ code: "communication.unchecked", severity: "warning", message: "The communication kind could not be checked: this host supplies no token document." }];
+    for (const issue2 of statedKindIssues) host.log("warn", issue2.message, { code: issue2.code });
+  }
   let tokenSelection = opts.tokenSelection ?? parseTokenSelection(initialState.__tokenSelection ? JSON.stringify(initialState.__tokenSelection) : null);
   const unscopedHost = host;
   const tokenAxes = ignoresTokenAxes(tool.manifest.tokenAxes) ? tool.manifest.tokenAxes : null;
@@ -55878,7 +56004,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     }
     const track = opts2.track !== false;
     const nothing = { replaced: 0, unresolved: 0, census: [] };
-    const record51 = (result2) => {
+    const record52 = (result2) => {
       const geometrySources = root2.querySelectorAll?.("[data-emoji-tool-source]");
       const combined = [...result2.census, ...portable, ...toolEmoji?.censusFor(Array.from(geometrySources ?? []).filter((element) => !element.closest?.("[data-export-hide]")).map((element) => element.getAttribute("data-emoji-tool-source") ?? "")) ?? []];
       const distinct = /* @__PURE__ */ new Map();
@@ -55906,7 +56032,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
         emojiTextChecked = text14;
       }
       if (!emojiTextDraws) {
-        record51(nothing);
+        record52(nothing);
         return { present: true, ...nothing };
       }
     }
@@ -55914,7 +56040,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     if (!style) {
       await loadEmojiSets();
       if (!emojiSets2?.length) {
-        record51(nothing);
+        record52(nothing);
         return { present: true, ...nothing };
       }
     }
@@ -55947,7 +56073,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       if (prior) prior.occurrences.push(...source.occurrences);
       else result.census.push(source);
     }
-    record51(result);
+    record52(result);
     if (!emojiSets2 && (style || result.replaced || result.unresolved)) void loadEmojiSets();
     return { present: true, ...result };
   }
@@ -56001,6 +56127,12 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
   let renderMatched = false;
   let renderInEffect = tool.manifest.render;
   return {
+    get communication() {
+      return communication ?? void 0;
+    },
+    get communicationIssues() {
+      return statedKindIssues.map((issue2) => ({ ...issue2 }));
+    },
     get tokenSelection() {
       return tokenSelection ? structuredClone(tokenSelection) : void 0;
     },
@@ -56105,10 +56237,10 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       const snapshot = await recordSnapshot();
       if (!snapshot && !partnerFacts) return null;
       const on3 = await buildExportMeta(host, tool.manifest, profile2, model2, { ...snapshot ? { snapshot } : {}, ...partnerFacts ? { partner: partnerFacts } : {} });
-      const record51 = designRecordFrom(on3);
-      if (isEmptyDesignRecord(record51)) return null;
+      const record52 = designRecordFrom(on3);
+      if (isEmptyDesignRecord(record52)) return null;
       const off = await buildExportMeta(host, tool.manifest, profile2, model2);
-      return { record: record51, description: on3.description, plainDescription: off.description };
+      return { record: record52, description: on3.description, plainDescription: off.description };
     },
     get lastExportMeta() {
       return lastExportMeta ? structuredClone(lastExportMeta) : null;
@@ -57390,6 +57522,7 @@ var ExportHookError, HOOK_BUDGET_MS, TOKENS_CHANGED_INPUT_ID, CANVAS_SIZE_INPUT_
 var init_runtime = __esm({
   "engine/src/runtime.ts"() {
     "use strict";
+    init_communications();
     init_token_context();
     init_token_selection();
     init_tool_token_axes();
@@ -59333,6 +59466,7 @@ function parseUrlState(searchParams, manifest) {
     spots: parseSpots(params2.get("_spots")),
     // The partner kit attached (see header). An id and a whole revision, else absent.
     partnerKit: parsePartnerKitParam(params2.get("_kit")),
+    communication: readCommunication(params2.get("_comm")),
     // How an EMF export writes text (see header). Opt-in: only `outline` counts.
     text: parseTextSetting(params2.get("_text"))
   };
@@ -59390,6 +59524,8 @@ function serializeUrlState(model2, opts = {}) {
   if (opts.metadata === false) params2.set("meta", "off");
   if (opts.madeWith === false) params2.set("_madewith", "0");
   if (parseSpots(opts.spots ?? null)) params2.set("_spots", "process");
+  const communication = readCommunication(opts.communication);
+  if (communication) params2.set("_comm", communication);
   const kit = formatPartnerKitParam(opts.partnerKit);
   if (kit) params2.set("_kit", kit);
   if (opts.durable) params2.set("durable", "1");
@@ -59540,6 +59676,7 @@ var HDR_DEFAULTS, DEPTH_VALUES, VIDEO_CODEC_STRINGS, VIDEO_CODEC_ALIASES, RESERV
 var init_url_mode = __esm({
   "engine/src/url-mode.ts"() {
     "use strict";
+    init_communication_state();
     init_sequence_samples();
     init_motion_sampling();
     init_units();
@@ -59573,7 +59710,7 @@ var init_url_mode = __esm({
       av1: "av1",
       av01: "av1"
     });
-    RESERVED = /* @__PURE__ */ new Set(["format", "export", "copy", "slot", "output", "filename", "_v", "width", "height", "w", "h", "unit", "dpi", "profile", "password", "bleed", "marks", "c2pa", "imprint", "durable", "meta", "hdr", "depth", "cuts", "sampletimes", "motionblur", "seqrange", "lang", "designv", "ds", "full", "iframe", "options", "nostage", "template", "preset", "present", "s", "kiosk", "z", "zx", "fps", "seconds", "wait", "codec", "vq", "emoji", "emojifx", "emojistyle", "licence", "_themes", "_madewith", "_spots", "_text", "_kit"]);
+    RESERVED = /* @__PURE__ */ new Set(["format", "export", "copy", "slot", "output", "filename", "_v", "width", "height", "w", "h", "unit", "dpi", "profile", "password", "bleed", "marks", "c2pa", "imprint", "durable", "meta", "hdr", "depth", "cuts", "sampletimes", "motionblur", "seqrange", "lang", "designv", "ds", "full", "iframe", "options", "nostage", "template", "preset", "present", "s", "kiosk", "z", "zx", "fps", "seconds", "wait", "codec", "vq", "emoji", "emojifx", "emojistyle", "licence", "_themes", "_madewith", "_spots", "_text", "_kit", "_comm"]);
     CUTS_MAX = 64;
     HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
   }
@@ -61013,13 +61150,13 @@ function readXmp(text14, out) {
   if (creator && !out.fields.some((f) => f.label === "Creator")) out.fields.push({ label: "Creator", value: creator, group: "authorship", sensitive: true });
   const rights = grab(/<dc:rights>[\s\S]*?<rdf:li[^>]*>([\s\S]*?)<\/rdf:li>/i) || grab(/<dc:rights>([\s\S]*?)<\/dc:rights>/i);
   if (rights && !out.fields.some((f) => f.label === "Rights")) out.fields.push({ label: "Rights", value: rights, group: "authorship" });
-  const record51 = readDesignRecordXml(text14);
-  if (record51 && !out.fields.some((f) => f.source?.startsWith("XMP lolly:"))) {
-    if (record51.designSystem) out.fields.push({ label: "Design system", value: clip2(record51.designSystem.label), group: "software", source: "XMP lolly:DesignSystemLabel" });
-    if (record51.designVersion) out.fields.push({ label: "Design version", value: clip2(record51.designVersion), group: "software", source: "XMP lolly:DesignVersion" });
-    for (const t of record51.themes ?? []) out.fields.push({ label: themeChoiceLabel(t), value: clip2(t.name), group: "software", source: "XMP lolly:Themes" });
-    for (const s of record51.brandSkills ?? []) out.fields.push({ label: "Guided by", value: clip2(brandSkillLabel(s)), group: "software", source: "XMP lolly:BrandSkills" });
-    if (record51.brandPage) out.fields.push({ label: "Brand page", value: clip2(record51.brandPage), group: "software", source: "XMP lolly:BrandPage" });
+  const record52 = readDesignRecordXml(text14);
+  if (record52 && !out.fields.some((f) => f.source?.startsWith("XMP lolly:"))) {
+    if (record52.designSystem) out.fields.push({ label: "Design system", value: clip2(record52.designSystem.label), group: "software", source: "XMP lolly:DesignSystemLabel" });
+    if (record52.designVersion) out.fields.push({ label: "Design version", value: clip2(record52.designVersion), group: "software", source: "XMP lolly:DesignVersion" });
+    for (const t of record52.themes ?? []) out.fields.push({ label: themeChoiceLabel(t), value: clip2(t.name), group: "software", source: "XMP lolly:Themes" });
+    for (const s of record52.brandSkills ?? []) out.fields.push({ label: "Guided by", value: clip2(brandSkillLabel(s)), group: "software", source: "XMP lolly:BrandSkills" });
+    if (record52.brandPage) out.fields.push({ label: "Brand page", value: clip2(record52.brandPage), group: "software", source: "XMP lolly:BrandPage" });
   }
   const subject = /<dc:subject>([\s\S]*?)<\/dc:subject>/i.exec(text14)?.[1];
   if (subject && !out.fields.some((f) => f.label === "Keywords")) {
@@ -63840,7 +63977,7 @@ async function compileDocument(tool, inputs, opts) {
     runtime.destroy();
   }
 }
-function validateDocument(target2) {
+function validateDocument(target2, opts = {}) {
   if (target2.kind === "manifest") {
     const r5 = validateManifest(target2.value);
     return { ok: r5.valid, errors: r5.errors, warnings: [] };
@@ -63872,7 +64009,7 @@ function validateDocument(target2) {
       if (input.required) errors.push({ path: `/${input.id}`, message: "is required" });
       continue;
     }
-    validateInputValue(input, value2, `/${input.id}`, errors);
+    validateInputValue(input, value2, `/${input.id}`, errors, opts.fontFamilies ?? []);
   }
   return { ok: !errors.length, errors, warnings: [] };
 }
@@ -63905,7 +64042,7 @@ function inputSchema(input) {
   if (input.type === "color") return { ...base, anyOf: [{ type: "string" }, { type: "object", properties: { ref: { type: "string" }, value: { type: "string" } }, required: ["ref"], additionalProperties: false }], ...input.default !== void 0 ? { default: input.default } : {} };
   return { ...base, type: "string", ...input.default !== void 0 ? { default: input.default } : {}, ...input.minLength !== void 0 ? { minLength: input.minLength } : {}, ...input.maxLength !== void 0 ? { maxLength: input.maxLength } : {}, ...input.pattern ? { pattern: input.pattern } : {}, ...input.options?.length ? { enum: input.options.map((o) => o.value) } : {} };
 }
-function validateInputValue(input, value2, path, errors) {
+function validateInputValue(input, value2, path, errors, fontFamilies) {
   if (value2 === "" && input.default === "" && (input.type === "number" || input.type === "boolean")) return;
   const object5 = Boolean(value2 && typeof value2 === "object" && !Array.isArray(value2));
   const expected = input.type === "number" ? "number" : input.type === "boolean" ? "boolean" : input.type === "blocks" ? "array" : input.type === "table" || input.type === "vector" ? "object" : input.type === "asset" ? "asset" : input.type === "file" ? "file" : input.type === "color" ? "color" : "string";
@@ -63928,7 +64065,7 @@ function validateInputValue(input, value2, path, errors) {
         errors.push({ path, message: "manifest pattern is invalid" });
       }
     }
-    if (input.options?.length && !input.options.some((option) => option.value === value2)) errors.push({ path, message: "must be one of the declared options" });
+    if (input.options?.length && !input.options.some((option) => option.value === value2) && !(input.brandFonts && fontFamilies.some((family) => family.toLowerCase() === value2.toLowerCase()))) errors.push({ path, message: "must be one of the declared options" });
   }
   if (input.type === "blocks" && Array.isArray(value2)) {
     const fields2 = new Map((input.fields ?? []).map((field3) => [field3.id, { ...field3, type: field3.type ?? "text" }]));
@@ -63940,7 +64077,7 @@ function validateInputValue(input, value2, path, errors) {
       for (const [key2, item2] of Object.entries(row)) {
         const field3 = fields2.get(key2);
         if (!field3) errors.push({ path: `${path}/${index2}/${key2}`, message: "unknown field" });
-        else validateInputValue(field3, item2, `${path}/${index2}/${key2}`, errors);
+        else validateInputValue(field3, item2, `${path}/${index2}/${key2}`, errors, fontFamilies);
       }
     });
   }
@@ -63983,8 +64120,8 @@ function tokenValuesFromModel(model2) {
 function semanticJson(value2) {
   if (value2 === null || typeof value2 !== "object") return JSON.stringify(value2) ?? "null";
   if (Array.isArray(value2)) return `[${value2.map(semanticJson).join(",")}]`;
-  const record51 = value2;
-  return `{${Object.keys(record51).sort().filter((key2) => record51[key2] !== void 0).map((key2) => `${JSON.stringify(key2)}:${semanticJson(record51[key2])}`).join(",")}}`;
+  const record52 = value2;
+  return `{${Object.keys(record52).sort().filter((key2) => record52[key2] !== void 0).map((key2) => `${JSON.stringify(key2)}:${semanticJson(record52[key2])}`).join(",")}}`;
 }
 function diffRecords(a, b) {
   const ak = new Set(Object.keys(a));
@@ -67682,7 +67819,7 @@ function finiteContour(c) {
 }
 function buildOffset(c, d, opts) {
   const tol = opts.tol ?? DEFAULT_TOL2;
-  const join41 = opts.join ?? "miter";
+  const join42 = opts.join ?? "miter";
   const miterLimit = opts.miterLimit ?? DEFAULT_MITER_LIMIT;
   const seq = [];
   const corners3 = [];
@@ -67711,7 +67848,7 @@ function buildOffset(c, d, opts) {
     const pivot = corners3[i] ?? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     const t0 = cur.dirEnd ?? endTangent2(cur.curve);
     const t1 = next2.dirStart ?? startTangent2(next2.curve);
-    out.push(...joinPieces(a, b, pivot, t0, t1, d, join41, miterLimit));
+    out.push(...joinPieces(a, b, pivot, t0, t1, d, join42, miterLimit));
   }
   return out;
 }
@@ -68594,7 +68731,7 @@ function hbSystem(pts, wrap3, startTh, endTh, ths) {
   const a = new Array(m2).fill(0);
   const b = new Array(m2).fill(1);
   const c = new Array(m2).fill(0);
-  const join41 = (k, prevIx, nextIx) => {
+  const join42 = (k, prevIx, nextIx) => {
     const prev = segs[prevIx], next2 = segs[nextIx];
     const j = hbJoin(prev, next2);
     r5[k] = j.r;
@@ -68603,10 +68740,10 @@ function hbSystem(pts, wrap3, startTh, endTh, ths) {
     c[k] = j.dB * -next2.d01;
   };
   if (wrap3) {
-    for (let k = 0; k < m2; k++) join41(k, (k - 1 + m2) % m2, k);
+    for (let k = 0; k < m2; k++) join42(k, (k - 1 + m2) % m2, k);
     return { r: r5, a, b, c, segs };
   }
-  for (let k = 1; k < m2 - 1; k++) join41(k, k - 1, k);
+  for (let k = 1; k < m2 - 1; k++) join42(k, k - 1, k);
   const first = segs[0];
   if (startTh !== null) {
     r5[0] = mod2pi3(ths[0] - startTh);
@@ -70228,10 +70365,10 @@ var init_brand_system_v1_schema = __esm({
 });
 
 // engine/src/brand-system.ts
-import Ajv7 from "ajv";
+import Ajv8 from "ajv";
 function schemaValidator4() {
-  if (!validator4) validator4 = new Ajv7({ allErrors: true }).compile(brand_system_v1_schema_default);
-  return validator4;
+  if (!validator5) validator5 = new Ajv8({ allErrors: true }).compile(brand_system_v1_schema_default);
+  return validator5;
 }
 function selectedBranch(error2, value2) {
   const rule = /^#\/properties\/rules\/items\/properties\/(origin|review)\/oneOf\/(\d+)/.exec(error2.schemaPath);
@@ -70260,23 +70397,23 @@ function brandSystemReading(value2) {
   const enumeration = (pointer2, allowed) => {
     if (!allowed.includes(at(value2, pointer2))) takes(pointer2, allowed.join(" or "), allowed);
   };
-  if (record10(value2) && value2.schemaVersion !== 1) {
+  if (record11(value2) && value2.schemaVersion !== 1) {
     takes("/schemaVersion", "1", [1]);
     return { state: "unreadable", system: null, problems };
   }
-  if (record10(value2)) {
+  if (record11(value2)) {
     rows(value2.rules).forEach((rule, i) => {
-      if (!record10(rule)) return;
+      if (!record11(rule)) return;
       enumeration(`/rules/${i}/requirement`, ["advisory", "required"]);
-      if (record10(rule.origin)) enumeration(`/rules/${i}/origin/kind`, ["manual", "source"]);
-      if (record10(rule.review)) enumeration(`/rules/${i}/review/state`, ["draft", "approved"]);
+      if (record11(rule.origin)) enumeration(`/rules/${i}/origin/kind`, ["manual", "source"]);
+      if (record11(rule.review)) enumeration(`/rules/${i}/review/state`, ["draft", "approved"]);
     });
     rows(value2.roles).forEach((role, i) => {
-      if (record10(role)) rows(role.resources).forEach((resource, j) => {
-        if (record10(resource)) enumeration(`/roles/${i}/resources/${j}/type`, ["token", "asset"]);
+      if (record11(role)) rows(role.resources).forEach((resource, j) => {
+        if (record11(resource)) enumeration(`/roles/${i}/resources/${j}/type`, ["token", "asset"]);
       });
     });
-    const ids2 = (items2) => rows(items2).flatMap((item2) => record10(item2) && typeof item2.id === "string" ? [item2.id] : []);
+    const ids2 = (items2) => rows(items2).flatMap((item2) => record11(item2) && typeof item2.id === "string" ? [item2.id] : []);
     const roles = ids2(value2.roles), rules = ids2(value2.rules);
     const reference3 = (pointer2, allowed, collection) => {
       if (!allowed.includes(at(value2, pointer2))) takes(pointer2, allowed.length ? allowed.join(" or ") : `an id from ${collection}`, allowed);
@@ -70287,21 +70424,21 @@ function brandSystemReading(value2) {
       });
     };
     rows(value2.bindings).forEach((binding, i) => {
-      if (record10(binding)) reference3(`/bindings/${i}/roleId`, roles, "roles");
+      if (record11(binding)) reference3(`/bindings/${i}/roleId`, roles, "roles");
     });
     rows(value2.rules).forEach((rule, i) => {
-      if (record10(rule)) references(rule.roleIds, `/rules/${i}/roleIds`, roles, "roles");
+      if (record11(rule)) references(rule.roleIds, `/rules/${i}/roleIds`, roles, "roles");
     });
-    const groups = record10(value2.guide) ? value2.guide.groups : void 0;
+    const groups = record11(value2.guide) ? value2.guide.groups : void 0;
     rows(groups).forEach((group, i) => {
-      if (!record10(group)) return;
+      if (!record11(group)) return;
       references(group.roleIds, `/guide/groups/${i}/roleIds`, roles, "roles");
       references(group.ruleIds, `/guide/groups/${i}/ruleIds`, rules, "rules");
     });
     for (const [pointer2, items2] of [["/roles", value2.roles], ["/bindings", value2.bindings], ["/rules", value2.rules], ["/guide/groups", groups]]) {
       const seen = /* @__PURE__ */ new Set();
       rows(items2).forEach((item2, i) => {
-        if (!record10(item2) || typeof item2.id !== "string") return;
+        if (!record11(item2) || typeof item2.id !== "string") return;
         if (seen.has(item2.id)) takes(`${pointer2}/${i}/id`, "a unique id");
         seen.add(item2.id);
       });
@@ -70325,8 +70462,8 @@ function brandSystemReading(value2) {
   return { state: "readable", system: structuredClone(value2), problems: [] };
 }
 function brandSystemReadingOf(doc) {
-  const ext = record10(doc) && record10(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
-  return brandSystemReading(record10(ext) ? ext.brandSystem : void 0);
+  const ext = record11(doc) && record11(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
+  return brandSystemReading(record11(ext) ? ext.brandSystem : void 0);
 }
 function readBrandSystem(value2) {
   return brandSystemReading(value2).system;
@@ -70334,18 +70471,18 @@ function readBrandSystem(value2) {
 function brandSystemOf(doc) {
   return brandSystemReadingOf(doc).system;
 }
-var record10, rows, escapePointer, at, field, MAX_PROBLEMS, validator4;
+var record11, rows, escapePointer, at, field, MAX_PROBLEMS, validator5;
 var init_brand_system = __esm({
   "engine/src/brand-system.ts"() {
     "use strict";
     init_brand_system_v1_schema();
     init_token_ext();
-    record10 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record11 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     rows = (value2) => Array.isArray(value2) ? value2 : [];
     escapePointer = (key2) => key2.replace(/~/g, "~0").replace(/\//g, "~1");
     at = (value2, pointer2) => pointer2.split("/").slice(1).reduce((node, key2) => {
       const decoded = key2.replace(/~1/g, "/").replace(/~0/g, "~");
-      return record10(node) || Array.isArray(node) ? node[decoded] : void 0;
+      return record11(node) || Array.isArray(node) ? node[decoded] : void 0;
     }, value2);
     field = (pointer2) => pointer2.split("/").slice(1).reduce((path, key2) => {
       const decoded = key2.replace(/~1/g, "/").replace(/~0/g, "~");
@@ -70360,7 +70497,7 @@ function isBrandSkillReference(path) {
   return typeof path === "string" && /^references\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:md|json|csv|txt)$/.test(path);
 }
 function validateBrandSkillMeta(meta) {
-  if (!record11(meta)) return ["meta.skill must be an object."];
+  if (!record12(meta)) return ["meta.skill must be an object."];
   const errors = [];
   if (!isAgentSkillName(meta.name)) errors.push("name must be 1 to 64 lowercase letters, digits and single hyphens.");
   if (!nonEmpty(meta.description, SKILL_DESCRIPTION_MAX)) errors.push(`description must be 1 to ${SKILL_DESCRIPTION_MAX} characters.`);
@@ -70374,7 +70511,7 @@ function validateBrandSkillMeta(meta) {
   if (meta.generated !== void 0 && meta.generated !== true) errors.push("generated is either true or left out.");
   if (meta.appliesTo !== void 0) {
     const a = meta.appliesTo;
-    if (!record11(a) || !Object.keys(a).length) errors.push("appliesTo must name at least one of tools, categories, formats, media or families.");
+    if (!record12(a) || !Object.keys(a).length) errors.push("appliesTo must name at least one of tools, categories, formats, media or families.");
     else {
       for (const key2 of Object.keys(a)) if (!["tools", "categories", "formats", "media", "families"].includes(key2)) errors.push(`appliesTo.${key2} is not a known key.`);
       if (a.tools !== void 0 && !stringList(a.tools, (s) => /^[a-z0-9][a-z0-9-]*$/.test(s))) errors.push("appliesTo.tools must list tool ids.");
@@ -70384,7 +70521,7 @@ function validateBrandSkillMeta(meta) {
       if (a.families !== void 0 && !stringList(a.families, (s) => /^[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)*\/$/.test(s))) errors.push('appliesTo.families must list asset id prefixes ending in "/".');
     }
   }
-  if (meta.references !== void 0 && (!Array.isArray(meta.references) || meta.references.some((r5) => !record11(r5) || typeof r5.url !== "string" || !/^https?:\/\//.test(r5.url) || typeof r5.asset !== "string" || !r5.asset))) {
+  if (meta.references !== void 0 && (!Array.isArray(meta.references) || meta.references.some((r5) => !record12(r5) || typeof r5.url !== "string" || !/^https?:\/\//.test(r5.url) || typeof r5.asset !== "string" || !r5.asset))) {
     errors.push("references must list { url, asset } pairs with an http(s) url.");
   }
   if (meta.files !== void 0) {
@@ -70392,7 +70529,7 @@ function validateBrandSkillMeta(meta) {
     else {
       const seen = /* @__PURE__ */ new Set();
       for (const f of meta.files) {
-        if (!record11(f) || !isBrandSkillReference(f.path) || typeof f.url !== "string" || typeof f.checksum !== "string" || typeof f.size !== "number") {
+        if (!record12(f) || !isBrandSkillReference(f.path) || typeof f.url !== "string" || typeof f.checksum !== "string" || typeof f.size !== "number") {
           errors.push("each file needs a references/ path, a url, a checksum and a size.");
           continue;
         }
@@ -70404,14 +70541,14 @@ function validateBrandSkillMeta(meta) {
   return errors;
 }
 function brandSkillMetaOf(asset2) {
-  if (!record11(asset2) || asset2.type !== "skill" || !record11(asset2.meta)) return null;
+  if (!record12(asset2) || asset2.type !== "skill" || !record12(asset2.meta)) return null;
   const meta = asset2.meta.skill;
   return validateBrandSkillMeta(meta).length ? null : meta;
 }
 function brandSkillIndexEntry(asset2) {
   const meta = brandSkillMetaOf(asset2);
-  if (!meta || !record11(asset2) || typeof asset2.id !== "string") return null;
-  const formats = Array.isArray(asset2.formats) ? asset2.formats.filter(record11) : [];
+  if (!meta || !record12(asset2) || typeof asset2.id !== "string") return null;
+  const formats = Array.isArray(asset2.formats) ? asset2.formats.filter(record12) : [];
   const entry2 = formats.find((f) => f.format === "md") ?? formats[0];
   const files = meta.files ?? [];
   const size = (typeof entry2?.size === "number" ? entry2.size : 0) + files.reduce((n7, f) => n7 + f.size, 0);
@@ -70436,11 +70573,11 @@ function brandSkillIndexEntry(asset2) {
   };
 }
 function isPublicBrandSkillAsset(asset2) {
-  if (!record11(asset2) || asset2.type !== "skill") return true;
-  const meta = record11(asset2.meta) && record11(asset2.meta.skill) ? asset2.meta.skill : null;
+  if (!record12(asset2) || asset2.type !== "skill") return true;
+  const meta = record12(asset2.meta) && record12(asset2.meta.skill) ? asset2.meta.skill : null;
   return meta?.audience === "public";
 }
-var BRAND_SKILL_DISCIPLINES, BRAND_SKILL_AUDIENCES, BRAND_SKILL_STATUSES, BRAND_SKILL_MEDIA, BRAND_SKILL_MAX_BYTES, BRAND_SKILL_FILES_MAX_BYTES, BRAND_SKILL_MAX_REFERENCES, record11, nonEmpty, stringList;
+var BRAND_SKILL_DISCIPLINES, BRAND_SKILL_AUDIENCES, BRAND_SKILL_STATUSES, BRAND_SKILL_MEDIA, BRAND_SKILL_MAX_BYTES, BRAND_SKILL_FILES_MAX_BYTES, BRAND_SKILL_MAX_REFERENCES, record12, nonEmpty, stringList;
 var init_brand_skill_v1 = __esm({
   "packages/core/src/brand-skill-v1.ts"() {
     "use strict";
@@ -70473,7 +70610,7 @@ var init_brand_skill_v1 = __esm({
     BRAND_SKILL_MAX_BYTES = 65536;
     BRAND_SKILL_FILES_MAX_BYTES = 524288;
     BRAND_SKILL_MAX_REFERENCES = 16;
-    record11 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record12 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     nonEmpty = (v, max = 200) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
     stringList = (v, test) => Array.isArray(v) && v.length > 0 && v.length <= 64 && v.every((s) => typeof s === "string" && test(s));
   }
@@ -70666,7 +70803,7 @@ function brandSkillCoverage(body, facts2) {
     const h = hexOf(c.value);
     if (h) declared.set(h, [...declared.get(h) ?? [], c.name ?? c.path ?? h]);
   }
-  const families = familiesOf(facts2.fonts);
+  const families2 = familiesOf(facts2.fonts);
   const rulesByKind = /* @__PURE__ */ new Map();
   for (const r5 of facts2.houseRules) rulesByKind.set(r5.kind, [...rulesByKind.get(r5.kind) ?? [], r5]);
   const rows3 = [];
@@ -70706,15 +70843,15 @@ function brandSkillCoverage(body, facts2) {
         detail: known3 ? "These values are colours in the design system." : "These values are not colours in the design system. Tokens win when Lolly renders; tell the owner which is right."
       }, h6);
     }
-    for (const family2 of families) {
-      if (TYPE_WORDS.test(text14) && !/\blogo\b/i.test(text14) && new RegExp(`(^|[^\\w])${family2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\w]|$)`).test(text14)) {
-        push(`font:${family2}`, { status: "agree", kind: "font", section, line: row.line, text: text14.slice(0, 160), detail: `${family2} is a declared font family.` });
+    for (const family of families2) {
+      if (TYPE_WORDS.test(text14) && !/\blogo\b/i.test(text14) && new RegExp(`(^|[^\\w])${family.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\w]|$)`).test(text14)) {
+        push(`font:${family}`, { status: "agree", kind: "font", section, line: row.line, text: text14.slice(0, 160), detail: `${family} is a declared font family.` });
       }
     }
     const only = /\b(?:only|always)\s+use\s+(?:the\s+)?([A-Z][\w-]*(?:\s+[A-Z][\w-]*)*)\s+font\b|\bnever use a font that is not (?:the\s+)?([A-Z][\w-]*(?:\s+[A-Z][\w-]*)*)\s+font\b/i.exec(text14);
     if (only) {
       const named = only[1] ?? only[2];
-      const others = families.filter((f) => f !== named && !f.startsWith(`${named} `));
+      const others = families2.filter((f) => f !== named && !f.startsWith(`${named} `));
       push(`exclusive:${named}`, {
         status: others.length ? "conflict" : "agree",
         kind: "font",
@@ -70896,10 +71033,10 @@ function baselineBrandSkill(source, opts = {}) {
     out.push("");
   }
   const type = rec2(brief2.type);
-  const families = list4(type.families);
-  if (families.length || list4(type.rules).length) {
+  const families2 = list4(type.families);
+  if (families2.length || list4(type.rules).length) {
     out.push("## Type", "");
-    for (const f of families) out.push(`- \`${cell(f.path)}\`: ${cell(f.value)}`);
+    for (const f of families2) out.push(`- \`${cell(f.path)}\`: ${cell(f.value)}`);
     for (const r5 of list4(type.rules)) out.push(`- ${cell(r5.label ?? r5.ruleId)} (${cell(r5.requirement ?? "advisory")})`);
     out.push("");
   }
@@ -70917,12 +71054,12 @@ function baselineBrandSkill(source, opts = {}) {
     for (const t of list4(icons.themes)) out.push(`- \`${cell(t.id)}\`: accent ${cell(t.c1)}, base ${cell(t.c2)}${Array.isArray(t.surfaces) ? ` (for ${t.surfaces.map(cell).join(", ")} surfaces)` : ""}`);
     out.push("", "Write an icon as `<id>?theme=<themeId>` or `<id>?theme=auto`.", "");
   }
-  const families2 = Object.entries(rec2(rec2(brief2.media).families));
-  if (families2.length) {
+  const families22 = Object.entries(rec2(rec2(brief2.media).families));
+  if (families22.length) {
     out.push("## Media", "");
-    for (const [family2, f] of families2) {
+    for (const [family, f] of families22) {
       const r5 = rec2(f);
-      out.push(`- ${cell(family2)}: ${cell(r5.count)} ${cell(r5.type)}${Array.isArray(r5.licenses) && r5.licenses.length ? ` (${r5.licenses.map(cell).join(", ")})` : ""}`);
+      out.push(`- ${cell(family)}: ${cell(r5.count)} ${cell(r5.type)}${Array.isArray(r5.licenses) && r5.licenses.length ? ` (${r5.licenses.map(cell).join(", ")})` : ""}`);
     }
     out.push("", "Ids are references, not a licence: check each family's licence before media leaves the brand.", "");
   }
@@ -71068,14 +71205,14 @@ function colourRoleIdFromLabel(doc, label5) {
   }
 }
 function vendorOf(doc) {
-  const ext = record12(doc) && record12(doc.$extensions) && Object.hasOwn(doc.$extensions, TOKEN_EXT) ? doc.$extensions[TOKEN_EXT] : void 0;
-  return record12(ext) ? ext : null;
+  const ext = record13(doc) && record13(doc.$extensions) && Object.hasOwn(doc.$extensions, TOKEN_EXT) ? doc.$extensions[TOKEN_EXT] : void 0;
+  return record13(ext) ? ext : null;
 }
 function isColourBinding(binding) {
-  return record12(binding) && record12(binding.consumer) && binding.consumer.tool === void 0 && isSlot(binding.consumer.slot) && typeof binding.roleId === "string";
+  return record13(binding) && record13(binding.consumer) && binding.consumer.tool === void 0 && isSlot(binding.consumer.slot) && typeof binding.roleId === "string";
 }
 function colourwayed(doc) {
-  if (!record12(doc)) return null;
+  if (!record13(doc)) return null;
   const { axes } = readTokenAxes(doc);
   const mode3 = modeAxis(axes);
   const axis = axisOfKind(axes, "colourway");
@@ -71112,7 +71249,7 @@ function tokenRoleNames(doc, cw) {
     if (names.size < 256 && !isStudioName(name) && !name.startsWith("on-")) names.add(name);
   };
   const selections2 = [];
-  const { axes } = record12(doc) ? readTokenAxes(doc) : { axes: [] };
+  const { axes } = record13(doc) ? readTokenAxes(doc) : { axes: [] };
   const mode3 = modeAxis(axes);
   if (mode3) {
     for (const option of mode3.options) if (isSafeKey(option.id)) selections2.push({ [mode3.group]: option.id });
@@ -71124,7 +71261,7 @@ function tokenRoleNames(doc, cw) {
       if (m2) add4(m2[1]);
     }
   }
-  if (cw && record12(doc)) for (const set of cw.sets.values()) for (const look3 of cw.mode.options) for (const name of colourwayLeaves(doc[set], look3.id)) add4(name);
+  if (cw && record13(doc)) for (const set of cw.sets.values()) for (const look3 of cw.mode.options) for (const name of colourwayLeaves(doc[set], look3.id)) add4(name);
   return [...names];
 }
 function readColourRoles(doc) {
@@ -71135,14 +71272,14 @@ function readColourRoles(doc) {
   const raw = rawSystem(doc);
   const recordState = raw === void 0 ? "absent" : readBrandSystem(raw) ? "readable" : "unreadable";
   if (recordState === "unreadable") issue2("record-unreadable", "The brand record in this file does not validate. Lolly reads what it can and keeps the original; edits are refused until it is corrected.");
-  const axesOf = record12(doc) ? readTokenAxes(doc).axes : [];
+  const axesOf = record13(doc) ? readTokenAxes(doc).axes : [];
   if (axesOf.some((a) => a.options.some((o) => !isSafeKey(o.id)))) issue2("unsafe-theme-id", "A theme in this file has an id Lolly will not use as a key.");
   const cw = colourwayed(doc);
   const declared = [];
   const seen = /* @__PURE__ */ new Set();
-  const entries = record12(raw) && Array.isArray(raw.roles) ? raw.roles.slice(0, 256) : [];
+  const entries = record13(raw) && Array.isArray(raw.roles) ? raw.roles.slice(0, 256) : [];
   for (const entry2 of entries) {
-    if (!record12(entry2) || entry2.group !== COLOUR_ROLE_GROUP) continue;
+    if (!record13(entry2) || entry2.group !== COLOUR_ROLE_GROUP) continue;
     const id3 = entry2.id;
     const shown = typeof id3 === "string" ? id3 : "";
     if (!isUsableColourRoleId(id3)) {
@@ -71186,8 +71323,8 @@ function readColourRoles(doc) {
   const roles = [...declared, ...undeclared];
   const byId = new Map(roles.map((role) => [role.id, role]));
   const bound = /* @__PURE__ */ new Map();
-  const bindings = record12(raw) && Array.isArray(raw.bindings) ? raw.bindings.slice(0, 512) : [];
-  const anyRole = new Set(entries.filter(record12).map((r5) => r5.id));
+  const bindings = record13(raw) && Array.isArray(raw.bindings) ? raw.bindings.slice(0, 512) : [];
+  const anyRole = new Set(entries.filter(record13).map((r5) => r5.id));
   for (const binding of bindings) {
     if (!isColourBinding(binding)) continue;
     const slot = binding.consumer.slot;
@@ -71208,17 +71345,17 @@ function readColourRoles(doc) {
   const slots = BINDABLE_COLOUR_SLOTS.map((slot) => {
     const roleId = bound.get(slot);
     if (roleId) {
-      const written = roleId === slot || !record12(doc) || bindingWritten(doc, cw, slot, roleId);
+      const written = roleId === slot || !record13(doc) || bindingWritten(doc, cw, slot, roleId);
       if (!written) issue2("binding-not-written", `The record binds ${slot} to ${roleId}, but the colours do not link to it yet.`, roleId);
       return { slot, roleId, source: "binding", written };
     }
     if (byId.get(slot)?.declared) return { slot, roleId: slot, source: "self", written: true };
-    const aliased = record12(doc) ? aliasedRole(doc, cw, slot) : null;
+    const aliased = record13(doc) ? aliasedRole(doc, cw, slot) : null;
     if (aliased && byId.has(aliased)) return { slot, roleId: aliased, source: "alias", written: true };
     return { slot, roleId: null, source: "system", written: true };
   });
   for (const reading of slots) if (reading.roleId) byId.get(reading.roleId)?.slots.push(reading.slot);
-  if (cw && record12(doc)) {
+  if (cw && record13(doc)) {
     for (const role of declared) {
       const known3 = [...cw.sets].filter(([, set]) => cw.mode.options.every((look3) => nodeAt(doc[set], colourwayPath(look3.id, role.id))));
       if (known3.length && known3.length < cw.sets.size) issue2("value-missing", `${role.label} has no colour in ${cw.sets.size - known3.length} of the colourways.`, role.id);
@@ -71251,11 +71388,11 @@ function roleCell(doc, role, look3, selection, set) {
     return typeof hex5 === "string" && hex5.startsWith("#") ? hex5 : "";
   };
   const hex4 = hexOf10(role.path);
-  const node = set && record12(doc) ? nodeAt(doc[set], colourwayPath(look3.id, role.id)) : void 0;
+  const node = set && record13(doc) ? nodeAt(doc[set], colourwayPath(look3.id, role.id)) : void 0;
   const stored = typeof node?.$value === "string" ? node.$value : void 0;
   const link = colourwayLinkOf(stored);
   const onId = role.id === "primary" ? "on-primary" : onColourId(role.id);
-  const onNode = set && record12(doc) ? nodeAt(doc[set], colourwayPath(look3.id, onId)) : void 0;
+  const onNode = set && record13(doc) ? nodeAt(doc[set], colourwayPath(look3.id, onId)) : void 0;
   const onHex = hexOf10(`color.semantic.${onId}`) || (onNode ? hexOf10(colourwayPath(look3.id, onId)) : "");
   let onColour;
   if (onHex) {
@@ -71281,13 +71418,13 @@ function roleCell(doc, role, look3, selection, set) {
 }
 function colourRoleTable(doc, colourway) {
   const reading = readColourRoles(doc);
-  const axes = record12(doc) ? readTokenAxes(doc).axes : [];
+  const axes = record13(doc) ? readTokenAxes(doc).axes : [];
   const mode3 = modeAxis(axes);
   const axis = axisOfKind(axes, "colourway");
   const safe = (id3) => isSafeKey(id3);
   const looks = mode3 ? mode3.options.filter((o) => safe(o.id)) : [];
   const option = axis ? axis.options.find((o) => o.id === colourway) ?? axis.options.find((o) => o.id === axis.canonical) ?? null : null;
-  const set = axis && option && record12(doc) ? colourwaySetOf(doc, axis, option.id) ?? void 0 : void 0;
+  const set = axis && option && record13(doc) ? colourwaySetOf(doc, axis, option.id) ?? void 0 : void 0;
   const base = axis && option ? { [axis.group]: option.id } : {};
   const rows3 = reading.roles.map((role) => ({
     role,
@@ -71301,7 +71438,7 @@ function colourRoleTable(doc, colourway) {
   };
 }
 function danglingColourAliases(doc) {
-  const axes = record12(doc) ? readTokenAxes(doc).axes.filter((a) => a.options.every((o) => isSafeKey(o.id))) : [];
+  const axes = record13(doc) ? readTokenAxes(doc).axes.filter((a) => a.options.every((o) => isSafeKey(o.id))) : [];
   const out = [];
   for (const selection of everySelection(axes) ?? [{}]) {
     for (const entry2 of createTokenSet(doc, { selection }).query()) {
@@ -71323,17 +71460,17 @@ function textRefusal(label5, description) {
   return null;
 }
 function recordRefusal(doc) {
-  if (!record12(doc)) return refuse("not-a-document", "This is not a design system.");
+  if (!record13(doc)) return refuse("not-a-document", "This is not a design system.");
   const raw = rawSystem(doc);
   if (raw !== void 0 && !readBrandSystem(raw)) return refuse("record-unreadable", RECORD_UNREADABLE);
   return null;
 }
 function systemFor(next2, label5) {
-  if (!Object.hasOwn(next2, "$extensions") || !record12(next2.$extensions)) next2.$extensions = {};
+  if (!Object.hasOwn(next2, "$extensions") || !record13(next2.$extensions)) next2.$extensions = {};
   const ext = next2.$extensions;
-  if (!Object.hasOwn(ext, TOKEN_EXT) || !record12(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
+  if (!Object.hasOwn(ext, TOKEN_EXT) || !record13(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
   const vendor = ext[TOKEN_EXT];
-  if (!Object.hasOwn(vendor, "brandSystem") || !record12(vendor.brandSystem)) {
+  if (!Object.hasOwn(vendor, "brandSystem") || !record13(vendor.brandSystem)) {
     vendor.brandSystem = { schemaVersion: 1, id: "local-brand", label: label5?.trim() || "This design system", roles: [], bindings: [], rules: [] };
   }
   return vendor.brandSystem;
@@ -71382,7 +71519,7 @@ function writeLinks(edit, name) {
   return [];
 }
 function writeLeaf(edit, set, look3, name, node) {
-  if (!record12(edit.next[set])) edit.next[set] = {};
+  if (!record13(edit.next[set])) edit.next[set] = {};
   setNodeAt(edit.next[set], colourwayPath(look3, name), node);
   ensureGroupAt(edit.next[set], ["color", "colourway"]).$type ??= "color";
 }
@@ -71549,7 +71686,7 @@ function writeBinding(edit, system, slot, roleId) {
     }
   }
   const bindings = system.bindings.filter((b) => !(isColourBinding(b) && b.consumer.slot === slot));
-  const ids2 = new Set(bindings.filter(record12).map((b) => b.id));
+  const ids2 = new Set(bindings.filter(record13).map((b) => b.id));
   const wanted = BINDING_IDS[slot] ?? slot;
   let id3 = wanted;
   for (let i = 1; ids2.has(id3); i += 1) id3 = `${wanted}-${suffix(i)}`;
@@ -71608,8 +71745,8 @@ function releaseSlot(edit, system, slot) {
 }
 function roleRecord(next2, id3) {
   const raw = rawSystem(next2);
-  if (!record12(raw) || !Array.isArray(raw.roles)) return null;
-  return raw.roles.find((r5) => record12(r5) && r5.group === COLOUR_ROLE_GROUP && r5.id === id3) ?? null;
+  if (!record13(raw) || !Array.isArray(raw.roles)) return null;
+  return raw.roles.find((r5) => record13(r5) && r5.group === COLOUR_ROLE_GROUP && r5.id === id3) ?? null;
 }
 function renameColourRole(doc, id3, label5) {
   const bad = recordRefusal(doc);
@@ -71645,10 +71782,10 @@ function reorderColourRoles(doc, order) {
   if (bad) return bad;
   const next2 = structuredClone(doc);
   const raw = rawSystem(next2);
-  const roles = record12(raw) && Array.isArray(raw.roles) ? raw.roles : [];
+  const roles = record13(raw) && Array.isArray(raw.roles) ? raw.roles : [];
   const listed2 = new Set(readColourRoles(next2).roles.filter((role) => role.declared).map((role) => role.id));
   const mine = roles.flatMap((r5, i) => {
-    if (!record12(r5) || r5.group !== COLOUR_ROLE_GROUP || !listed2.has(r5.id)) return [];
+    if (!record13(r5) || r5.group !== COLOUR_ROLE_GROUP || !listed2.has(r5.id)) return [];
     listed2.delete(r5.id);
     return [{ id: r5.id, i, r: r5 }];
   });
@@ -71667,10 +71804,10 @@ function removeColourRole(doc, id3, opts = {}) {
   const role = reading.roles.find((r5) => r5.id === id3);
   if (!role) return refuse("unknown-role", `${String(id3).slice(0, 40)} is not a colour role in this design system.`);
   const raw = rawSystem(doc);
-  const rules = record12(raw) && Array.isArray(raw.rules) ? raw.rules.filter(record12).filter((r5) => Array.isArray(r5.roleIds) && r5.roleIds.includes(id3)).map((r5) => String(r5.id)) : [];
-  const guide = record12(raw) && record12(raw.guide) && Array.isArray(raw.guide.groups) ? raw.guide.groups.filter(record12).filter((g2) => Array.isArray(g2.roleIds) && g2.roleIds.includes(id3)).map((g2) => String(g2.id)) : [];
+  const rules = record13(raw) && Array.isArray(raw.rules) ? raw.rules.filter(record13).filter((r5) => Array.isArray(r5.roleIds) && r5.roleIds.includes(id3)).map((r5) => String(r5.id)) : [];
+  const guide = record13(raw) && record13(raw.guide) && Array.isArray(raw.guide.groups) ? raw.guide.groups.filter(record13).filter((g2) => Array.isArray(g2.roleIds) && g2.roleIds.includes(id3)).map((g2) => String(g2.id)) : [];
   const slots = reading.slots.filter((s) => s.roleId === id3 && s.source !== "self").map((s) => s.slot);
-  const toolBindings = record12(raw) && Array.isArray(raw.bindings) ? raw.bindings.filter(record12).filter((b) => b.roleId === id3 && !isColourBinding(b)).map((b) => String(b.id)) : [];
+  const toolBindings = record13(raw) && Array.isArray(raw.bindings) ? raw.bindings.filter(record13).filter((b) => b.roleId === id3 && !isColourBinding(b)).map((b) => String(b.id)) : [];
   const inUse = { slots, rules, guideGroups: guide, tokens: [], toolBindings };
   const held = (reasons) => ({ ...refuse("role-in-use", reasons), inUse });
   if (rules.length || guide.length || toolBindings.length) return held(`${role.label} is named by ${[...rules, ...guide, ...toolBindings].slice(0, 3).join(", ")}. Change those first.`);
@@ -71685,7 +71822,7 @@ function removeColourRole(doc, id3, opts = {}) {
     if ("ok" in edit) return edit;
     ({ base, next: next2 } = edit);
     valueSets = [...edit.sets.values()];
-    const system2 = record12(rawSystem(next2)) ? systemFor(next2) : null;
+    const system2 = record13(rawSystem(next2)) ? systemFor(next2) : null;
     if (system2) for (const slot of slots) releaseSlot(edit, system2, slot);
     for (const set of valueSets) {
       for (const look3 of edit.mode.options) {
@@ -71699,8 +71836,8 @@ function removeColourRole(doc, id3, opts = {}) {
     base = structuredClone(doc);
     next2 = structuredClone(doc);
   }
-  const system = record12(rawSystem(next2)) ? systemFor(next2) : null;
-  if (system && Array.isArray(system.roles)) system.roles = system.roles.filter((r5) => !(record12(r5) && r5.group === COLOUR_ROLE_GROUP && r5.id === id3));
+  const system = record13(rawSystem(next2)) ? systemFor(next2) : null;
+  if (system && Array.isArray(system.roles)) system.roles = system.roles.filter((r5) => !(record13(r5) && r5.group === COLOUR_ROLE_GROUP && r5.id === id3));
   if (system && Array.isArray(system.bindings)) system.bindings = system.bindings.filter((b) => !(isColourBinding(b) && b.roleId === id3));
   const sets = setOrder(next2);
   for (const set of sets.length ? sets : [""]) {
@@ -71801,7 +71938,7 @@ function closeValueEdit(edit, colourway) {
   return finish2(edit.base, edit.next);
 }
 function refreshDerivedOnColours(doc) {
-  if (!record12(doc)) return refuse("not-a-document", "This is not a design system.");
+  if (!record13(doc)) return refuse("not-a-document", "This is not a design system.");
   const next2 = structuredClone(doc);
   const cw = colourwayed(next2);
   if (cw) for (const [colourway, set] of cw.sets) refreshOnColoursIn(next2, set, cw.axis.group, colourway, cw.mode);
@@ -71885,7 +72022,7 @@ function setColourRoles(doc, specs, opts = {}) {
   return { ok: true, doc: current, changed: JSON.stringify(doc) !== JSON.stringify(current), ...released.length ? { released } : {} };
 }
 function carryColourRoles(from, to) {
-  if (!record12(from)) return { ok: true, doc: to, kept: [], pinned: 0 };
+  if (!record13(from)) return { ok: true, doc: to, kept: [], pinned: 0 };
   const reading = readColourRoles(from);
   if (reading.state === "default" && !customRoleTokens(from)) return { ok: true, doc: to, kept: [], pinned: 0 };
   const next2 = structuredClone(to);
@@ -71964,9 +72101,9 @@ function carryColourRoles(from, to) {
     }
   }
   if (rawSystem(from) !== void 0) {
-    if (!record12(next2.$extensions)) next2.$extensions = {};
+    if (!record13(next2.$extensions)) next2.$extensions = {};
     const ext = next2.$extensions;
-    if (!record12(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
+    if (!record13(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
     ext[TOKEN_EXT].brandSystem = structuredClone(rawSystem(from));
   }
   const after = colourwayed(next2);
@@ -72018,7 +72155,7 @@ ${role.description ?? ""}`).length > 0;
     slots: reading.slots.map((s) => ({ slot: s.slot, role: s.roleId }))
   };
 }
-var record12, COLOUR_SLOTS, BINDABLE_COLOUR_SLOTS, INK_SLOTS, DEFAULT_COLOUR_VOCABULARY, COLOUR_SLOT_READS, COLOUR_ROLE_BY_NAME, COLOUR_ROLE_ID, MAX_COLOUR_ROLES, MAX_ROLE_LABEL, MAX_ROLE_DESCRIPTION, BINDING_IDS, SHELL_VARIABLE_IDS, isSlot, isStudioName, isBindable, onColourId, rolePath, isUsableColourRoleId, isUnprintable, cleanText, prettify2, rawSystem, RECORD_UNREADABLE, WEAK_LC, danglingKey, refuse, usableColour2, dropFaces;
+var record13, COLOUR_SLOTS, BINDABLE_COLOUR_SLOTS, INK_SLOTS, DEFAULT_COLOUR_VOCABULARY, COLOUR_SLOT_READS, COLOUR_ROLE_BY_NAME, COLOUR_ROLE_ID, MAX_COLOUR_ROLES, MAX_ROLE_LABEL, MAX_ROLE_DESCRIPTION, BINDING_IDS, SHELL_VARIABLE_IDS, isSlot, isStudioName, isBindable, onColourId, rolePath, isUsableColourRoleId, isUnprintable, cleanText, prettify2, rawSystem, RECORD_UNREADABLE, WEAK_LC, danglingKey, refuse, usableColour2, dropFaces;
 var init_colour_roles = __esm({
   "engine/src/colour-roles.ts"() {
     "use strict";
@@ -72032,7 +72169,7 @@ var init_colour_roles = __esm({
     init_token_axes();
     init_token_selection();
     init_tokens2();
-    record12 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record13 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     COLOUR_SLOTS = Object.freeze(["primary", "on-primary", "secondary", "surface", "text", "muted", "edge"]);
     BINDABLE_COLOUR_SLOTS = Object.freeze(["primary", "secondary", "surface", "text", "muted", "edge"]);
     INK_SLOTS = ["text", "muted", "edge"];
@@ -72084,8 +72221,8 @@ var init_colour_roles = __esm({
     refuse = (code, ...reasons) => ({ ok: false, code, reasons });
     usableColour2 = (v) => typeof v === "string" && (isAlias(v) || parseColor(v) !== null);
     dropFaces = (leaf) => {
-      const vendor = record12(leaf.$extensions) ? leaf.$extensions[TOKEN_EXT] : void 0;
-      if (record12(vendor) && "faces" in vendor) {
+      const vendor = record13(leaf.$extensions) ? leaf.$extensions[TOKEN_EXT] : void 0;
+      if (record13(vendor) && "faces" in vendor) {
         delete vendor.faces;
         if (!Object.keys(vendor).length) delete leaf.$extensions[TOKEN_EXT];
         if (!Object.keys(leaf.$extensions).length) delete leaf.$extensions;
@@ -72100,13 +72237,13 @@ function inspectTokenDocument(doc, opts = {}) {
 }
 function traceTokenDocument(doc, opts) {
   const selection = resolveTokenSelection(doc, opts);
-  const d = record13(doc) ? doc : {};
+  const d = record14(doc) ? doc : {};
   const definitions = /* @__PURE__ */ new Map();
   const diagnostics = [...selection.diagnostics];
   let nodes = 0;
   let truncated = selection.diagnostics.some((i) => i.code === "limit");
   function walk4(node, type, path, location4, set, depth) {
-    if (!record13(node)) return;
+    if (!record14(node)) return;
     if (depth > 48) {
       truncated = true;
       return;
@@ -72118,12 +72255,12 @@ function traceTokenDocument(doc, opts) {
         truncated = true;
         return;
       }
-      if (key2.startsWith("$") || !record13(child2)) continue;
+      if (key2.startsWith("$") || !record14(child2)) continue;
       const p = path ? `${path}.${key2}` : key2;
       const loc = `${location4}/${pointer(key2)}`;
       if ("$value" in child2) {
         const sources = definitions.get(p) ?? [];
-        sources.push({ set, location: loc, type: typeof child2.$type === "string" ? child2.$type : inherited4, value: structuredClone(child2.$value), active: set === null || selection.sets.includes(set), ...typeof child2.$description === "string" ? { description: child2.$description } : {}, ...record13(child2.$extensions) ? { extensions: structuredClone(child2.$extensions) } : {} });
+        sources.push({ set, location: loc, type: typeof child2.$type === "string" ? child2.$type : inherited4, value: structuredClone(child2.$value), active: set === null || selection.sets.includes(set), ...typeof child2.$description === "string" ? { description: child2.$description } : {}, ...record14(child2.$extensions) ? { extensions: structuredClone(child2.$extensions) } : {} });
         definitions.set(p, sources);
         if ("$ref" in child2) diagnostics.push({ code: "unsupported", path: p, message: "JSON Pointer references are retained but not resolved." });
       } else walk4(child2, inherited4, p, loc, set, depth + 1);
@@ -72145,7 +72282,7 @@ function traceTokenDocument(doc, opts) {
       else if (Array.isArray(v)) v.forEach((x) => {
         visit2(x, depth + 1);
       });
-      else if (record13(v)) {
+      else if (record14(v)) {
         for (const [k, x] of Object.entries(v)) if (!k.startsWith("$")) visit2(x, depth + 1);
       }
     }
@@ -72231,7 +72368,7 @@ function diffTokenDocuments(before, after, opts = {}, afterOpts = opts) {
   }
   return changes;
 }
-var record13, pointer, TOKEN_INSPECTION_LIMIT;
+var record14, pointer, TOKEN_INSPECTION_LIMIT;
 var init_token_inspect = __esm({
   "engine/src/token-inspect.ts"() {
     "use strict";
@@ -72241,7 +72378,7 @@ var init_token_inspect = __esm({
     init_token_composite();
     init_brand_system();
     init_colour_roles();
-    record13 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record14 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     pointer = (s) => s.replaceAll("~", "~0").replaceAll("/", "~1");
     TOKEN_INSPECTION_LIMIT = 2e4;
   }
@@ -73391,28 +73528,28 @@ function placement(xx, xy, yx, yy) {
 }
 function readFontName(name) {
   const dash = name.indexOf("-");
-  let family2 = dash > 0 ? name.slice(0, dash) : name;
+  let family = dash > 0 ? name.slice(0, dash) : name;
   let style = dash > 0 ? name.slice(dash + 1) : "";
   if (dash < 0) {
-    const m2 = STYLE_WORDS.exec(family2);
+    const m2 = STYLE_WORDS.exec(family);
     if (m2 && m2.index > 0) {
-      style = family2.slice(m2.index);
-      family2 = family2.slice(0, m2.index);
+      style = family.slice(m2.index);
+      family = family.slice(0, m2.index);
     }
   }
   for (const tag3 of ["PSMT", "MT", "PS"]) {
-    if (family2.length > tag3.length + 2 && family2.endsWith(tag3)) {
-      family2 = family2.slice(0, -tag3.length);
+    if (family.length > tag3.length + 2 && family.endsWith(tag3)) {
+      family = family.slice(0, -tag3.length);
       break;
     }
   }
-  family2 = family2.replace(/([a-z])([A-Z])/g, "$1 $2").trim();
+  family = family.replace(/([a-z])([A-Z])/g, "$1 $2").trim();
   let weight = 400;
   for (const [re, w] of WEIGHTS) if (re.test(style)) {
     weight = w;
     break;
   }
-  return { family: family2, weight, italic: ITALIC.test(style) };
+  return { family, weight, italic: ITALIC.test(style) };
 }
 function engineColor(values) {
   const n7 = values.map((v) => engineNumber(v)).filter((v) => v != null);
@@ -73430,14 +73567,14 @@ function runStyle(run3, fonts, scale) {
   const points = engineNumber(engineWalk(sheet, "FontSize")) ?? 12;
   const index2 = Math.round(engineNumber(engineWalk(sheet, "Font")) ?? 0);
   const postScriptName = (index2 >= 0 && index2 < fonts.length ? engineString(engineWalk(fonts[index2], "Name")) : null) || null;
-  let family2 = null, weight = 400, italic = false;
-  if (postScriptName) ({ family: family2, weight, italic } = readFontName(postScriptName));
+  let family = null, weight = 400, italic = false;
+  if (postScriptName) ({ family, weight, italic } = readFontName(postScriptName));
   if (engineBool(engineWalk(sheet, "FauxBold"))) weight = Math.max(weight, 700);
   if (engineBool(engineWalk(sheet, "FauxItalic"))) italic = true;
   return {
     sheet,
     postScriptName,
-    family: family2,
+    family,
     weight,
     italic,
     size: Math.max(1, Math.min(2e3, points * scale)),
@@ -73508,7 +73645,7 @@ function readText(block, pixels3, notes) {
   const lengths = engineList(engineWalk(engine, "EngineDict", "StyleRun", "RunLengthArray")).map((v) => engineNumber(v));
   const runs2 = splitRuns(content2, styles.map(({ sheet: _sheet, postScriptName: _name, ...style }) => style), lengths);
   const first = styles[0];
-  const { sheet, postScriptName, family: family2, weight, italic, size, color: color6 } = first;
+  const { sheet, postScriptName, family, weight, italic, size, color: color6 } = first;
   const trackingThousandths = engineNumber(engineWalk(sheet, "Tracking")) ?? 0;
   const tracking = r2(Math.max(-100, Math.min(400, trackingThousandths * size / 1e3)));
   const auto = engineBool(engineWalk(sheet, "AutoLeading")) ?? true;
@@ -73517,7 +73654,7 @@ function readText(block, pixels3, notes) {
   if (styles.some((s) => spacingSignature(s.sheet) !== spacingSignature(sheet))) {
     notes.push("The text mixes sizes or spacing. All of the text uses the first size and spacing.");
   }
-  if (styles.some((s) => s.family !== family2)) {
+  if (styles.some((s) => s.family !== family)) {
     notes.push("The text mixes font families. All of the text uses the first family; weight and italic are kept.");
   }
   const paras = engineList(engineWalk(engine, "EngineDict", "ParagraphRun", "RunArray"));
@@ -73557,7 +73694,7 @@ function readText(block, pixels3, notes) {
   return {
     text: content2,
     postScriptName,
-    family: family2,
+    family,
     weight,
     italic,
     size: r2(size),
@@ -78354,11 +78491,11 @@ function svgMetaBlock(meta) {
   if (rights) lines.push(`<dc:rights>${xmlEsc2(rights)}</dc:rights>`);
   lines.push(`<dc:publisher>${xmlEsc2(meta.software)}</dc:publisher>`);
   lines.push(`<dc:source>${xmlEsc2(meta.source)}</dc:source>`);
-  const record51 = designRecordXml(meta);
-  if (record51.length) {
+  const record52 = designRecordXml(meta);
+  if (record52.length) {
     const rdf = lines.findIndex((l) => l.startsWith("<rdf:RDF "));
     lines[rdf] = lines[rdf].replace(/>$/, ` xmlns:lolly="${LOLLY_XMP_NS}">`);
-    lines.push(...record51);
+    lines.push(...record52);
   }
   lines.push("</rdf:Description>", "</rdf:RDF>", "</metadata>");
   return lines.join("\n");
@@ -78682,8 +78819,8 @@ function carryIntoWebp(bytes2, tiff, xmp) {
 function buildExportXmp(meta) {
   if (!meta) return null;
   const rights = [meta.copyright].filter(Boolean).join(" \xB7 ");
-  const record51 = designRecordXml(meta);
-  if (!meta.author && !rights && !meta.license && !meta.software && !record51.length) return null;
+  const record52 = designRecordXml(meta);
+  if (!meta.author && !rights && !meta.license && !meta.software && !record52.length) return null;
   const li = (s) => `<rdf:li>${xmlEsc2(s)}</rdf:li>`;
   const parts = [];
   if (meta.software) parts.push(`<xmp:CreatorTool>${xmlEsc2(meta.software)}</xmp:CreatorTool>`);
@@ -78694,8 +78831,8 @@ function buildExportXmp(meta) {
     parts.push(`<photoshop:Credit>${xmlEsc2(meta.author)}</photoshop:Credit>`);
     parts.push(`<plus:Licensor><rdf:Seq><rdf:li rdf:parseType="Resource"><plus:LicensorName>${xmlEsc2(meta.author)}</plus:LicensorName></rdf:li></rdf:Seq></plus:Licensor>`);
   }
-  parts.push(...record51);
-  return '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"' + (record51.length ? ` xmlns:lolly="${LOLLY_XMP_NS}"` : "") + ">" + parts.join("") + "</rdf:Description></rdf:RDF></x:xmpmeta>";
+  parts.push(...record52);
+  return '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"' + (record52.length ? ` xmlns:lolly="${LOLLY_XMP_NS}"` : "") + ">" + parts.join("") + "</rdf:Description></rdf:RDF></x:xmpmeta>";
 }
 function insertPngXmp(png, meta) {
   try {
@@ -83321,7 +83458,7 @@ function clusterLeaves(idx, boxes2, gapScale = 1, sizeRatio = Infinity) {
     }
     return i;
   };
-  const join41 = (a, b) => {
+  const join42 = (a, b) => {
     const ra = find2(a), rb = find2(b);
     if (ra !== rb) parent[ra] = rb;
   };
@@ -83338,7 +83475,7 @@ function clusterLeaves(idx, boxes2, gapScale = 1, sizeRatio = Infinity) {
         const [lo, hi] = area2(ba) < area2(bb) ? [area2(ba), area2(bb)] : [area2(bb), area2(ba)];
         if (hi > lo * sizeRatio) continue;
       }
-      if (boxesOverlap2(grown, bb)) join41(a, b);
+      if (boxesOverlap2(grown, bb)) join42(a, b);
     }
   }
   const byRoot = /* @__PURE__ */ new Map();
@@ -85112,13 +85249,13 @@ function cleanAudioPcm(input, sampleRate, opts = {}) {
   const right = channels[1] ?? left;
   const [headL, headR] = limiter.process(left, right);
   const [tailL, tailR] = limiter.flush();
-  const join41 = (a, b) => {
+  const join42 = (a, b) => {
     const out = new Float32Array(a.length + b.length);
     out.set(a);
     out.set(b, a.length);
     return out;
   };
-  const limited3 = [join41(headL, tailL), join41(headR, tailR)];
+  const limited3 = [join42(headL, tailL), join42(headR, tailR)];
   channels = channels.length === 1 ? [limited3[0]] : limited3;
   if (limiter.engaged()) operations.push("Limited true peak to -1 dBTP");
   return {
@@ -86186,13 +86323,13 @@ function styleGuessFrom(findings) {
   const ranked = [...famScores.entries()].sort((a, b) => b[1] - a[1]);
   const winner = ranked[0];
   const runnerUp = ranked[1]?.[1] ?? 0;
-  const family2 = winner && winner[1] >= 1.2 && winner[1] >= runnerUp + 0.5 ? winner[0] : "generic-LLM";
+  const family = winner && winner[1] >= 1.2 && winner[1] >= runnerUp + 0.5 ? winner[0] : "generic-LLM";
   const markers = heuristic.map((f) => f.label).slice(0, 6).join("; ");
   const candidates2 = ranked.map(([f, s]) => ({ family: f, strength: Math.round(s * 100) / 100 }));
   return {
-    family: family2,
+    family,
     confidence: "low",
-    rationale: `Writing-style markers only (${markers}). Consistent with ${family2 === "generic-LLM" ? "AI-assisted" : `${family2}-authored`} text, but style cannot name a model with certainty.`,
+    rationale: `Writing-style markers only (${markers}). Consistent with ${family === "generic-LLM" ? "AI-assisted" : `${family}-authored`} text, but style cannot name a model with certainty.`,
     ...candidates2.length > 0 ? { candidates: candidates2 } : {}
   };
 }
@@ -88873,8 +89010,8 @@ function rondoSongIngredient(args) {
     digitalSourceType: rondoDigitalSourceType(facts2)
   };
 }
-function isRondoSongIngredient(record51) {
-  return record51.informationalUri === RONDOCODE_URL && /^sha256:[0-9a-f]{64}$/.test(record51.instanceId ?? "") && (record51.description ?? "").startsWith("A rondocode song");
+function isRondoSongIngredient(record52) {
+  return record52.informationalUri === RONDOCODE_URL && /^sha256:[0-9a-f]{64}$/.test(record52.instanceId ?? "") && (record52.description ?? "").startsWith("A rondocode song");
 }
 function uniqueRondoIngredients(ingredients) {
   const seen = /* @__PURE__ */ new Set();
@@ -90225,7 +90362,7 @@ function paintPad(paint2, paths, notes) {
     return v;
   };
   const cap = word(paint2.strokeCap, CAPS2, "strokeCap", "round");
-  const join41 = word(paint2.strokeJoin, JOINS2, "strokeJoin", "round");
+  const join42 = word(paint2.strokeJoin, JOINS2, "strokeJoin", "round");
   const headStart = word(paint2.headStart, HEADS, "headStart", "none");
   const headEnd = word(paint2.headEnd, HEADS, "headEnd", "none");
   const asked = [headStart, headEnd].filter((h) => h !== "none");
@@ -90237,7 +90374,7 @@ function paintPad(paint2, paths, notes) {
     else headReach = pathHeadSize(sw) * 0.7 + sw / 2;
     if (asked.includes("bar")) notes.push("a bar head has no PowerPoint line end, so a .pptx leaves it off");
   }
-  const reach2 = Math.max(cap === "square" ? Math.SQRT2 / 2 : 0.5, join41 === "miter" ? MITER_LIMIT / 2 : 0.5);
+  const reach2 = Math.max(cap === "square" ? Math.SQRT2 / 2 : 0.5, join42 === "miter" ? MITER_LIMIT / 2 : 0.5);
   return Math.ceil(Math.max(stroke && sw > 0 ? sw * reach2 : 0, headReach));
 }
 function designPathPlacement(geometry3, opts = {}) {
@@ -90315,7 +90452,7 @@ var init_design_path_author = __esm({
 // engine/src/design-hierarchy.ts
 function resolveDesignPages(pages = emptyPages) {
   if (!Array.isArray(pages) || !pages.length) return [{ id: DEFAULT_DESIGN_PAGE, name: "Page 1" }];
-  const resolved2 = pages.slice(0, DESIGN_HIERARCHY_LIMITS.pages).filter(record14).map((page3, n7) => ({
+  const resolved2 = pages.slice(0, DESIGN_HIERARCHY_LIMITS.pages).filter(record15).map((page3, n7) => ({
     id: key(page3.id),
     name: typeof page3.name === "string" ? page3.name : `Page ${n7 + 1}`,
     ...Number.isFinite(Number(page3.order)) && page3.order !== "" && page3.order != null ? { order: Number(page3.order) } : {}
@@ -90341,9 +90478,9 @@ function designHierarchyIndex(boxes2, pages = emptyPages) {
     result.rootsByPage.set(page3.id, []);
     result.rowsByPage.set(page3.id, []);
   }
-  if (pages.some((page3) => !record14(page3))) add4("", "page-record", "Pages must be records.");
+  if (pages.some((page3) => !record15(page3))) add4("", "page-record", "Pages must be records.");
   for (const row of boxes2) {
-    if (!record14(row)) {
+    if (!record15(row)) {
       add4("", "record", "Layers must be records.");
       continue;
     }
@@ -90588,7 +90725,7 @@ function refreshDesignGroupBounds(boxes2, pages = emptyPages, groupIds) {
   }
   return changed.size ? boxes2.map((row) => changed.get(key(row.id)) || row) : boxes2;
 }
-var DesignHierarchyError, DEFAULT_DESIGN_PAGE, DESIGN_HIERARCHY_LIMITS, emptyPages, cache2, migrationCache, key, on, record14, validId, number;
+var DesignHierarchyError, DEFAULT_DESIGN_PAGE, DESIGN_HIERARCHY_LIMITS, emptyPages, cache2, migrationCache, key, on, record15, validId, number;
 var init_design_hierarchy = __esm({
   "engine/src/design-hierarchy.ts"() {
     "use strict";
@@ -90602,7 +90739,7 @@ var init_design_hierarchy = __esm({
     migrationCache = /* @__PURE__ */ new WeakMap();
     key = (value2) => value2 == null ? "" : String(value2);
     on = (value2) => value2 === true || value2 === "true" || value2 === 1 || value2 === "1";
-    record14 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record15 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     validId = (value2) => typeof value2 === "string" && value2.length > 0 && value2.length <= DESIGN_HIERARCHY_LIMITS.id;
     number = (value2) => {
       const n7 = Number(value2);
@@ -91494,7 +91631,7 @@ function recipeSamples(parts, sample, samples, path) {
   if (offset !== sample.length) throw new Error(`${path}: the authored text does not match the field samples.`);
 }
 function lowerDesignFields(rows3, declarations, bindings, opts) {
-  if (declarations !== void 0 && !record15(declarations)) throw new Error(`${opts.path}: expected an object of named fields.`);
+  if (declarations !== void 0 && !record16(declarations)) throw new Error(`${opts.path}: expected an object of named fields.`);
   const entries = Object.entries(declarations ?? {});
   if (!entries.length && !bindings.length && opts.values === void 0) return { rows: rows3, inputs: [], recipes: [] };
   if (entries.length > 64) throw new Error(`${opts.path}: use up to 64 fields.`);
@@ -91503,7 +91640,7 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
   for (const [id3, declaration] of entries) {
     const path = `${opts.path}/${segment(id3)}`;
     if (!isDesignToolInputId(id3)) throw new Error(`${path}: use a valid field id.`);
-    if (!record15(declaration)) throw new Error(`${path}: expected a field declaration.`);
+    if (!record16(declaration)) throw new Error(`${path}: expected a field declaration.`);
     for (const key2 of Object.keys(declaration)) if (!["label", "type", "max", "required"].includes(key2)) throw new Error(`${path}/${segment(key2)}: unknown field setting.`);
     if (typeof declaration.label !== "string" || !declaration.label.trim()) throw new Error(`${path}/label: expected a field label.`);
     if (!["text", "image"].includes(String(declaration.type))) throw new Error(`${path}/type: expected text or image.`);
@@ -91588,12 +91725,12 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
     field3.input.default = samples.get(id3);
   }
   const supplied = opts.values ?? {};
-  if (!record15(supplied)) throw new Error("/fields: expected an object of field values.");
+  if (!record16(supplied)) throw new Error("/fields: expected an object of field values.");
   for (const id3 of Object.keys(supplied)) if (!byId.has(id3)) throw new Error(`/fields/${segment(id3)}: unknown field "${id3}".`);
   for (const values2 of [{}, supplied]) {
     for (const field3 of inputs) {
       const value2 = Object.hasOwn(values2, field3.input.id) ? values2[field3.input.id] : field3.input.default;
-      if (field3.input.type === "asset" && value2 !== null && typeof value2 !== "string" && !record15(value2))
+      if (field3.input.type === "asset" && value2 !== null && typeof value2 !== "string" && !record16(value2))
         throw new Error(`/fields/${segment(field3.input.id)}: expected an image reference.`);
     }
     const finding4 = validateDesignValues(designToolPolicy(draft), values2, true)[0];
@@ -91619,14 +91756,14 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
   }
   return { rows: filled2.boxes, inputs, recipes: draft.recipes, ...filled2.textDocument ? { textDocument: filled2.textDocument } : {} };
 }
-var record15, segment;
+var record16, segment;
 var init_design_authoring_fields = __esm({
   "engine/src/design-authoring-fields.ts"() {
     "use strict";
     init_design_tool_v1();
     init_draft();
     init_text_story_document();
-    record15 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record16 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     segment = (id3) => id3.replace(/~/g, "~0").replace(/\//g, "~1");
   }
 });
@@ -91642,9 +91779,9 @@ function rowAt(rows3, id3, path) {
     throw new Error(`${path}: layer "${id3}" ${matches3.length ? "is duplicated" : "does not exist"}.`);
   return matches3[0];
 }
-function anchorOf(record51, path) {
-  const before = record51.beforeId;
-  const after = record51.afterId;
+function anchorOf(record52, path) {
+  const before = record52.beforeId;
+  const after = record52.afterId;
   if (before !== void 0 && (typeof before !== "string" || !before.trim()))
     throw new Error(`${path}/beforeId: a stable layer id is required.`);
   if (after !== void 0 && (typeof after !== "string" || !after.trim()))
@@ -91653,9 +91790,9 @@ function anchorOf(record51, path) {
     throw new Error(`${path}: provide exactly one of beforeId or afterId.`);
   return before !== void 0 ? { side: "before", id: before } : { side: "after", id: after };
 }
-function optionalAnchorOf(record51, path) {
-  if (record51.beforeId === void 0 && record51.afterId === void 0) return null;
-  return anchorOf(record51, path);
+function optionalAnchorOf(record52, path) {
+  if (record52.beforeId === void 0 && record52.afterId === void 0) return null;
+  return anchorOf(record52, path);
 }
 function assertNewDesignId(rows3, value2, path) {
   if (typeof value2 !== "string" || !value2.trim())
@@ -91730,28 +91867,28 @@ function reorderDesignRow(rows3, id3, anchor, path, pages) {
   }
   rows3.splice(anchorNow + (anchor.side === "after" ? 1 : 0), 0, ...moving);
 }
-function reparentLayerRows(rows3, record51, path, options2) {
-  const target2 = rowAt(rows3, record51.id, `${path}/id`);
+function reparentLayerRows(rows3, record52, path, options2) {
+  const target2 = rowAt(rows3, record52.id, `${path}/id`);
   if (target2.row.kind === "frame")
     throw new Error(`${path}/id: artboards cannot be reparented.`);
   const graph = hierarchyOf(rows3, options2.pages);
-  const explicit = record51.parentId !== void 0;
-  if (explicit && record51.artboardId !== void 0) throw new Error(`${path}: choose parentId or artboardId.`);
-  const parentId = explicit ? record51.parentId : record51.artboardId;
+  const explicit = record52.parentId !== void 0;
+  if (explicit && record52.artboardId !== void 0) throw new Error(`${path}: choose parentId or artboardId.`);
+  const parentId = explicit ? record52.parentId : record52.artboardId;
   if (parentId !== null && (typeof parentId !== "string" || !parentId.trim())) throw new Error(`${path}/${explicit ? "parentId" : "artboardId"}: expected a stable parent id or null for the pasteboard.`);
   const destination = typeof parentId === "string" ? rowAt(rows3, parentId, `${path}/${explicit ? "parentId" : "artboardId"}`).row : null;
   if (destination && (!explicit && destination.kind !== "frame" || explicit && destination.kind !== "frame" && destination.kind !== "group" && destination.layout !== "flex" && destination.layout !== "grid")) throw new Error(`${path}/${explicit ? "parentId" : "artboardId"}: layer "${String(parentId)}" is not an ${explicit ? "owning container" : "artboard"}.`);
   const scope2 = designHierarchyDescendants(graph, /* @__PURE__ */ new Set([String(target2.row.id)]));
   if (scope2.has(String(parentId))) throw new Error(`${path}/parentId: a layer cannot be moved into its own subtree.`);
-  const pageId = record51.pageId === void 0 ? destination ? graph.pageById.get(String(destination.id)) : graph.pageById.get(String(target2.row.id)) : record51.pageId;
+  const pageId = record52.pageId === void 0 ? destination ? graph.pageById.get(String(destination.id)) : graph.pageById.get(String(target2.row.id)) : record52.pageId;
   if (typeof pageId !== "string" || !graph.pages.some((page3) => page3.id === pageId)) throw new Error(`${path}/pageId: choose an existing page.`);
-  if (options2.pages || rows3.some((row) => isRow(row) && row.pageId) || record51.pageId !== void 0) {
+  if (options2.pages || rows3.some((row) => isRow(row) && row.pageId) || record52.pageId !== void 0) {
     for (const row of rows3) if (isRow(row) && scope2.has(String(row.id))) row.pageId = pageId;
   }
   target2.row.group = destination?.kind === "group" ? parentId : "";
   target2.row.layoutOwner = destination && (destination.layout === "flex" || destination.layout === "grid") ? parentId : "";
   target2.row.frame = destination?.kind === "frame" && !target2.row.layoutOwner ? parentId : "";
-  const anchor = optionalAnchorOf(record51, path);
+  const anchor = optionalAnchorOf(record52, path);
   if (anchor) {
     reorderDesignRow(rows3, String(target2.row.id), anchor, path, options2.pages);
   } else {
@@ -91774,17 +91911,17 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
     const operation = value2[index2];
     if (!operation || typeof operation !== "object" || Array.isArray(operation))
       throw new Error(`${path}: operation must be an object.`);
-    const record51 = operation;
-    const op = record51.op;
+    const record52 = operation;
+    const op = record52.op;
     if (op !== "add" && op !== "duplicate" && op !== "remove" && op !== "reparent" && op !== "reorder")
       throw new Error(`${path}/op: expected add, duplicate, remove, reparent or reorder.`);
     const allowed = new Set(
       op === "add" ? ["op", "layer", "beforeId", "afterId"] : op === "duplicate" ? ["op", "id", "newId", "childIds", "beforeId", "afterId"] : op === "remove" ? ["op", "id", "cascade"] : op === "reparent" ? ["op", "id", "artboardId", "parentId", "pageId", "beforeId", "afterId"] : ["op", "id", "beforeId", "afterId"]
     );
-    const extra = Object.keys(record51).find((key2) => !allowed.has(key2));
+    const extra = Object.keys(record52).find((key2) => !allowed.has(key2));
     if (extra) throw new Error(`${path}/${extra}: unknown ${op} field.`);
     if (op === "add") {
-      const valueLayer = record51.layer;
+      const valueLayer = record52.layer;
       if (!valueLayer || typeof valueLayer !== "object" || Array.isArray(valueLayer))
         throw new Error(`${path}/layer: a layer object is required.`);
       const supplied = valueLayer;
@@ -91800,10 +91937,10 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
         h: fieldDefault("h", 200),
         ...supplied
       };
-      const hasAnchor = record51.beforeId !== void 0 || record51.afterId !== void 0;
+      const hasAnchor = record52.beforeId !== void 0 || record52.afterId !== void 0;
       if (!hasAnchor) rows3.push(layer);
       else {
-        const anchor = anchorOf(record51, path);
+        const anchor = anchorOf(record52, path);
         const relative2 = rowAt(rows3, anchor.id, `${path}/${anchor.side}Id`);
         if (!sameReorderDomain(layer, relative2.row, hierarchyOf([...rows3, layer], options2.pages)))
           throw new Error(`${path}: an added layer and its anchor must be siblings or two artboards.`);
@@ -91813,9 +91950,9 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
       continue;
     }
     if (op === "duplicate") {
-      const source = rowAt(rows3, record51.id, `${path}/id`);
-      const newId = assertNewDesignId(rows3, record51.newId, `${path}/newId`);
-      const anchor = optionalAnchorOf(record51, path) ?? {
+      const source = rowAt(rows3, record52.id, `${path}/id`);
+      const newId = assertNewDesignId(rows3, record52.newId, `${path}/newId`);
+      const anchor = optionalAnchorOf(record52, path) ?? {
         side: "after",
         id: String(source.row.id)
       };
@@ -91823,7 +91960,7 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
       const children2 = subtreeRows(rows3, String(source.row.id), options2.pages);
       const isContainer = isFrame2 || source.row.kind === "group" || source.row.layout === "flex" || source.row.layout === "grid";
       if ([source.row, ...children2].some((row) => row.textStory || row.layout === "grid")) throw new Error(`${path}: duplicating linked stories or grids requires copying their document metadata. Use the canvas duplicate action.`);
-      const childIdsValue = record51.childIds;
+      const childIdsValue = record52.childIds;
       if (!isContainer && childIdsValue !== void 0)
         throw new Error(`${path}/childIds: only a container duplicate may supply child ids.`);
       if (childIdsValue !== void 0 && (!childIdsValue || typeof childIdsValue !== "object" || Array.isArray(childIdsValue)))
@@ -91862,9 +91999,9 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
       continue;
     }
     if (op === "remove") {
-      const target2 = rowAt(rows3, record51.id, `${path}/id`);
+      const target2 = rowAt(rows3, record52.id, `${path}/id`);
       const children2 = subtreeRows(rows3, String(target2.row.id), options2.pages);
-      if (children2.length && record51.cascade !== true)
+      if (children2.length && record52.cascade !== true)
         throw new Error(`${path}/cascade: artboard "${String(target2.row.id)}" has ${children2.length} child layer${children2.length === 1 ? "" : "s"}; pass cascade:true to remove them.`);
       const removeIds = /* @__PURE__ */ new Set([target2.row.id, ...children2.map((row) => row.id)]);
       for (let rowIndex2 = rows3.length - 1; rowIndex2 >= 0; rowIndex2--) {
@@ -91874,12 +92011,12 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
       continue;
     }
     if (op === "reparent") {
-      reparentLayerRows(rows3, record51, path, options2);
+      reparentLayerRows(rows3, record52, path, options2);
       continue;
     }
-    const id3 = record51.id;
+    const id3 = record52.id;
     if (typeof id3 !== "string" || !id3.trim()) throw new Error(`${path}/id: a stable layer id is required.`);
-    reorderDesignRow(rows3, id3, anchorOf(record51, path), path, options2.pages);
+    reorderDesignRow(rows3, id3, anchorOf(record52, path), path, options2.pages);
   }
   if (rows3.some((row) => isRow(row) && (row.kind === "group" || row.pageId))) {
     const finding4 = hierarchyOf(rows3, options2.pages).findings[0];
@@ -91894,12 +92031,12 @@ function applyLayerPatches(sourceRows, value2, options2 = {}) {
     const patch = value2[index2];
     if (!patch || typeof patch !== "object" || Array.isArray(patch))
       throw new Error(`/layerPatches/${index2}: patch must be an object.`);
-    const record51 = patch;
-    const extra = Object.keys(record51).find((key2) => key2 !== "id" && key2 !== "set");
+    const record52 = patch;
+    const extra = Object.keys(record52).find((key2) => key2 !== "id" && key2 !== "set");
     if (extra) throw new Error(`/layerPatches/${index2}/${extra}: unknown patch field.`);
-    const id3 = record51.id;
+    const id3 = record52.id;
     if (typeof id3 !== "string" || !id3) throw new Error(`/layerPatches/${index2}/id: a stable layer id is required.`);
-    const set = record51.set;
+    const set = record52.set;
     if (!set || typeof set !== "object" || Array.isArray(set)) throw new Error(`/layerPatches/${index2}/set: fields must be an object.`);
     if (Object.hasOwn(set, "id")) throw new Error(`/layerPatches/${index2}/set/id: a stable layer id cannot be changed.`);
     const match = rowAt(rows3, id3, `/layerPatches/${index2}/id`);
@@ -91923,7 +92060,7 @@ var init_design_layer_ops = __esm({
 function topOf(tally3) {
   if (!Array.isArray(tally3)) return void 0;
   for (const entry2 of tally3) {
-    if (!record16(entry2)) continue;
+    if (!record17(entry2)) continue;
     const v = entry2.value;
     if (typeof v === "string" && v && v !== "unset" || typeof v === "number" && Number.isFinite(v)) return v;
   }
@@ -91935,11 +92072,11 @@ function clampWeight(weight, allowed) {
   return [...allowed].sort((a, b) => Math.abs(Number(a) - w) - Math.abs(Number(b) - w) || Number(a) - Number(b))[0];
 }
 function textRulesOf(brief2) {
-  const type = record16(brief2.type) ? brief2.type : {};
+  const type = record17(brief2.type) ? brief2.type : {};
   const listed2 = Array.isArray(type.rules) && type.rules.length ? type.rules : Array.isArray(brief2.houseRules) ? brief2.houseRules : [];
   const out = {};
   for (const rule of listed2) {
-    if (!record16(rule) || !record16(rule.parameters)) continue;
+    if (!record17(rule) || !record17(rule.parameters)) continue;
     const p = rule.parameters;
     const strings4 = (v) => Array.isArray(v) ? v.filter((s) => typeof s === "string") : [];
     if (rule.kind === "text-weight") {
@@ -91954,30 +92091,30 @@ function textRulesOf(brief2) {
   return out;
 }
 function themeSlots(brief2, theme) {
-  const themes = Array.isArray(brief2.themes) ? brief2.themes.filter(record16) : [];
+  const themes = Array.isArray(brief2.themes) ? brief2.themes.filter(record17) : [];
   if (!themes.length) return null;
   const wanted = theme ?? (typeof brief2.theme === "string" && brief2.theme ? brief2.theme : void 0);
   const hit = wanted === void 0 ? themes[0] : themes.find((t) => t.name === wanted);
   if (!hit) {
-    if (theme === void 0) return record16(themes[0].semantic) ? themes[0].semantic : null;
+    if (theme === void 0) return record17(themes[0].semantic) ? themes[0].semantic : null;
     throw new Error(`theme "${theme}" is not one of the brief's themes (${themes.map((t) => String(t.name)).join(", ")}).`);
   }
-  return record16(hit.semantic) ? hit.semantic : null;
+  return record17(hit.semantic) ? hit.semantic : null;
 }
 function textStylesFromBrief(brief2, opts) {
   const width = Number(opts.width) > 0 ? Number(opts.width) : 1920;
   const height = Number(opts.height) > 0 ? Number(opts.height) : width * 9 / 16;
-  const b = record16(brief2) ? brief2 : null;
-  const type = b && record16(b.type) ? b.type : {};
-  const roles = record16(type.roles) ? type.roles : {};
-  const scaleSteps = record16(type.scale) ? type.scale : {};
-  const master = record16(type.size) && Number(type.size.width) > 0 ? Number(type.size.width) : 1280;
+  const b = record17(brief2) ? brief2 : null;
+  const type = b && record17(b.type) ? b.type : {};
+  const roles = record17(type.roles) ? type.roles : {};
+  const scaleSteps = record17(type.scale) ? type.scale : {};
+  const master = record17(type.size) && Number(type.size.width) > 0 ? Number(type.size.width) : 1280;
   const factor = width / master;
   const rules = b ? textRulesOf(b) : {};
   const slots = b ? themeSlots(b, opts.theme) : null;
   const out = {};
   for (const id3 of STYLE_IDS) {
-    const role = record16(roles[id3]) ? roles[id3] : {};
+    const role = record17(roles[id3]) ? roles[id3] : {};
     const step = ["title", "subtitle", "body", "caption"].includes(id3) ? Number(scaleSteps[id3]) : NaN;
     const sizeAtMaster = Number(topOf(role.sizes)) || (step > 0 ? step : FALLBACK_SIZE[id3]);
     const fontSize = Math.max(1, Math.round(sizeAtMaster * factor));
@@ -91994,7 +92131,7 @@ function textStylesFromBrief(brief2, opts) {
   return out;
 }
 function assertTextStyle(value2, pointer2) {
-  if (!record16(value2)) throw new Error(`${pointer2}: a text style is an object of style fields.`);
+  if (!record17(value2)) throw new Error(`${pointer2}: a text style is an object of style fields.`);
   for (const [key2, v] of Object.entries(value2)) {
     const want = STYLE_FIELDS[key2];
     if (!want) throw new Error(`${pointer2}/${key2}: unknown text style field (expected ${Object.keys(STYLE_FIELDS).join(", ")}).`);
@@ -92027,17 +92164,17 @@ function resolveTextStyle(ref2, table, pointer2) {
     if (!ref2) throw new Error(`${pointer2}: a text style id is required.`);
     return chain2(ref2, []);
   }
-  if (!record16(ref2)) throw new Error(`${pointer2}: expected a text style id or a style object.`);
+  if (!record17(ref2)) throw new Error(`${pointer2}: expected a text style id or a style object.`);
   const inline = assertTextStyle(ref2, pointer2);
   if (inline.basedOn === void 0) return withoutBase(inline);
   return { ...chain2(inline.basedOn, []), ...withoutBase(inline) };
 }
-var record16, STYLE_IDS, DESIGN_TEXT_LINE_HEIGHTS, FALLBACK_SIZE, FALLBACK_WEIGHT, MUTED, HEADLINE_SCALE, STYLE_FIELDS, ALIGNS2, VALIGNS, hexOf2, withoutBase;
+var record17, STYLE_IDS, DESIGN_TEXT_LINE_HEIGHTS, FALLBACK_SIZE, FALLBACK_WEIGHT, MUTED, HEADLINE_SCALE, STYLE_FIELDS, ALIGNS2, VALIGNS, hexOf2, withoutBase;
 var init_design_text_style = __esm({
   "engine/src/design-text-style.ts"() {
     "use strict";
     init_css_color();
-    record16 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record17 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     STYLE_IDS = ["title", "subtitle", "body", "caption", "label", "quote", "number", "attribution"];
     DESIGN_TEXT_LINE_HEIGHTS = Object.freeze({
       title: 1.1,
@@ -92101,7 +92238,7 @@ function hexOf3(colour) {
   return rgba2 && rgba2[3] >= 1 ? "#" + rgba2.slice(0, 3).map((n7) => n7.toString(16).padStart(2, "0")).join("") : void 0;
 }
 function frameIdOf(row) {
-  if (!record17(row) || row.kind !== "frame" && !row.$artboard) return null;
+  if (!record18(row) || row.kind !== "frame" && !row.$artboard) return null;
   return typeof row.id === "string" && row.id ? row.id : null;
 }
 function collectFrames(rows3, existing2) {
@@ -92132,23 +92269,23 @@ function makeCtx(rows3, opts, themePointer) {
     linkSlots: null,
     deferred: []
   };
-  if (record17(brief2)) {
+  if (record18(brief2)) {
     try {
       textStylesFromBrief(brief2, { width: 1920, theme: opts.theme });
     } catch (err) {
       throw new Error(`${themePointer}: ${err instanceof Error ? err.message : String(err)}`);
     }
-    const themes = Array.isArray(brief2.themes) ? brief2.themes.filter(record17) : [];
+    const themes = Array.isArray(brief2.themes) ? brief2.themes.filter(record18) : [];
     const wanted = opts.theme ?? (typeof brief2.theme === "string" && brief2.theme ? brief2.theme : void 0);
     const hit = (wanted ? themes.find((t) => t.name === wanted) : void 0) ?? themes[0];
-    const text14 = hit && record17(hit.semantic) ? hit.semantic.text : void 0;
+    const text14 = hit && record18(hit.semantic) ? hit.semantic.text : void 0;
     ctx.themeText = hexOf3(text14);
     const themesPointer = themePointer.replace(/\$theme$/, "$themes");
     const wantedThemes = opts.themes === "all" ? themes.map((t) => String(t.name)) : opts.themes ?? [];
     for (const name of wantedThemes) {
       if (!themes.some((t) => t.name === name)) throw new Error(`${themesPointer}: the design system has no theme "${name}"; its themes are ${themes.map((t) => String(t.name)).join(", ") || "none"}.`);
     }
-    if (wantedThemes.length > 1 && hit && record17(hit.semantic)) {
+    if (wantedThemes.length > 1 && hit && record18(hit.semantic)) {
       ctx.linkSlots = {};
       for (const [slot, value2] of Object.entries(hit.semantic)) {
         const hex4 = hexOf3(value2);
@@ -92158,7 +92295,7 @@ function makeCtx(rows3, opts, themePointer) {
   } else if (opts.theme !== void 0) {
     ctx.notes.push({ path: themePointer, code: "authoring.theme.unused", message: `Theme "${opts.theme}" was not applied: no design brief was supplied, so colours come from contrast with each artboard.` });
   }
-  if (!ctx.linkSlots && opts.themes !== void 0 && (opts.themes === "all" || opts.themes.length > 1) && !record17(brief2)) {
+  if (!ctx.linkSlots && opts.themes !== void 0 && (opts.themes === "all" || opts.themes.length > 1) && !record18(brief2)) {
     ctx.notes.push({ path: themePointer.replace(/\$theme$/, "$themes"), code: "authoring.themes.unused", message: "The themes were not applied: no design brief was supplied, so a style colour is written as a literal. Write each colour as a token reference to make it follow the theme." });
   }
   return ctx;
@@ -92169,7 +92306,7 @@ function tableFor(ctx, frame) {
   const key2 = `${width}x${height}`;
   const hit = ctx.tables.get(key2);
   if (hit) return hit;
-  const base = textStylesFromBrief(record17(ctx.brief) ? ctx.brief : null, { width, height, theme: ctx.theme });
+  const base = textStylesFromBrief(record18(ctx.brief) ? ctx.brief : null, { width, height, theme: ctx.theme });
   const table = { ...base };
   for (const [id3, style] of Object.entries(ctx.styles)) {
     table[id3] = base[id3] && style.basedOn === void 0 ? { ...base[id3], ...style } : style;
@@ -92207,7 +92344,7 @@ function resolvedTextFields(ctx, ref2, frame, ownBg, pointer2, stylePointer) {
   const table = tableFor(ctx, frame);
   let chain2;
   if (ref2 === void 0) chain2 = table.body ? { ...table.body } : {};
-  else if (typeof ref2 === "string" || record17(ref2)) chain2 = resolveTextStyle(ref2, table, stylePointer);
+  else if (typeof ref2 === "string" || record18(ref2)) chain2 = resolveTextStyle(ref2, table, stylePointer);
   else throw new Error(`${stylePointer}: expected a text style id or a style object.`);
   const style = { ...AGENT_TEXT_BASE, ...chain2 };
   if (style.fg === void 0) {
@@ -92325,7 +92462,7 @@ function lowerRow(ctx, row, pointer2, placed2, keyAt) {
 }
 function styleSetsColour(ctx, ref2, table) {
   let id3;
-  if (record17(ref2)) {
+  if (record18(ref2)) {
     if (ref2.fg !== void 0) return true;
     id3 = typeof ref2.basedOn === "string" ? ref2.basedOn : void 0;
   } else id3 = typeof ref2 === "string" ? ref2 : "body";
@@ -92390,7 +92527,7 @@ function checkMacroRow(row, key2, pointer2) {
       throw new Error(`${pointer2}/${seg2(k)}: a macro row holds only id, $in and ${key2}; put row fields in the templates.`);
   }
   if (row.id !== void 0 && (typeof row.id !== "string" || !row.id)) throw new Error(`${pointer2}/id: expected a non-empty string.`);
-  if (!record17(row[key2])) throw new Error(`${pointer2}/${key2}: expected an object.`);
+  if (!record18(row[key2])) throw new Error(`${pointer2}/${key2}: expected an object.`);
 }
 function checkRowPart(part, pointer2, what) {
   for (const k of ["$in", "$artboard", ...MACRO_KEYS]) {
@@ -92403,7 +92540,7 @@ function checkRowPart(part, pointer2, what) {
     throw new Error(`${pointer2}/group: "narration:" groups belong to the narration tool.`);
 }
 function checkTemplate(t, p) {
-  if (!record17(t)) throw new Error(`${p}: a template is an object of row fields.`);
+  if (!record18(t)) throw new Error(`${p}: a template is an object of row fields.`);
   checkRowPart(t, p, "a template");
   if (t.slot !== void 0 && (typeof t.slot !== "string" || !t.slot)) throw new Error(`${p}/slot: expected a non-empty string.`);
   if (t.at !== void 0 && t.at !== "item" && t.at !== "artboard") throw new Error(`${p}/at: expected item or artboard.`);
@@ -92435,7 +92572,7 @@ function slotRows(templates, templatePointer, slotValueOf, vars, macroId, inId, 
       filled2 = kind === "text" ? "text" : kind === "path" ? "$d" : kind === "image" ? "image" : void 0;
       if (!filled2) throw new Error(`${pointer2}: a ${kind} slot cannot take a string; give it an object of fields.`);
       row[filled2] = said.value;
-    } else if (said && record17(said.value)) {
+    } else if (said && record18(said.value)) {
       checkRowPart(said.value, pointer2, "an item");
       for (const meta of TEMPLATE_META) if (meta !== "at" && said.value[meta] !== void 0) throw new Error(`${pointer2}/${meta}: an item cannot rename a slot.`);
       Object.assign(row, said.value);
@@ -92443,7 +92580,7 @@ function slotRows(templates, templatePointer, slotValueOf, vars, macroId, inId, 
     } else if (said && said.value !== void 0) {
       throw new Error(`${pointer2}: a slot value is a string, null or an object of fields.`);
     }
-    const stated = said && record17(said.value) ? said.value : void 0;
+    const stated = said && record18(said.value) ? said.value : void 0;
     const keyAt = (key2) => key2 === filled2 ? said.pointer : stated && Object.hasOwn(stated, key2) ? `${said.pointer}/${seg2(key2)}` : `${templatePointer(k)}/${seg2(key2)}`;
     const at2 = (stated && stated.at !== void 0 ? stated.at : template.at) ?? "item";
     if (at2 !== "item" && at2 !== "artboard") throw new Error(`${keyAt("at")}: expected item or artboard.`);
@@ -92466,7 +92603,7 @@ function itemValues(templates, item2, pointer2) {
     if (k < 0) throw new Error(`${pointer2}: a string item needs a text template to fill.`);
     return (i) => i === k ? { value: item2, pointer: pointer2 } : void 0;
   }
-  if (!record17(item2)) throw new Error(`${pointer2}: an item is a string or an object of slot values.`);
+  if (!record18(item2)) throw new Error(`${pointer2}: an item is a string or an object of slot values.`);
   const bySlot = new Map(templates.map((t, k) => [t.slot, k]));
   for (const key2 of Object.keys(item2)) {
     if (!bySlot.has(key2)) throw new Error(`${pointer2}/${seg2(key2)}: no template has slot "${key2}".`);
@@ -92486,7 +92623,7 @@ function dividerRow(divider, pointer2, macroId, inId, vars, from, to) {
 }
 function checkDivider(value2, pointer2, across) {
   if (value2 === void 0) return void 0;
-  if (!record17(value2)) throw new Error(`${pointer2}: a divider is an object.`);
+  if (!record18(value2)) throw new Error(`${pointer2}: a divider is an object.`);
   checkRowPart(value2, pointer2, "a divider");
   for (const k of Object.keys(value2)) {
     if (k.startsWith("$") || k === "kind" || k === "path" || k === "slot" || k === "at")
@@ -92575,7 +92712,7 @@ function expandTable(row, pointer2, guard) {
   if (!Array.isArray(t.columns) || !t.columns.length) throw new Error(`${p}/columns: expected a non-empty array of columns.`);
   const columns = t.columns.map((col, c) => {
     const cp = `${p}/columns/${c}`;
-    if (!record17(col)) throw new Error(`${cp}: a column is a template or an object with cell templates.`);
+    if (!record18(col)) throw new Error(`${cp}: a column is a template or an object with cell templates.`);
     if (col.cell !== void 0) {
       for (const k of Object.keys(col)) if (!["x", "y", "cell"].includes(k)) throw new Error(`${cp}/${seg2(k)}: a column with cell templates holds only x, y and cell.`);
       return {
@@ -92603,7 +92740,7 @@ function expandTable(row, pointer2, guard) {
     let labelValue;
     let cellsPointer = rp;
     if (Array.isArray(value2)) cells = value2;
-    else if (record17(value2) && Array.isArray(value2.cells)) {
+    else if (record18(value2) && Array.isArray(value2.cells)) {
       for (const k of Object.keys(value2)) if (k !== "label" && k !== "cells") throw new Error(`${rp}/${seg2(k)}: a row holds label and cells.`);
       cells = value2.cells;
       labelValue = value2.label;
@@ -92650,7 +92787,7 @@ function expandMacro(row, key2, pointer2, guard) {
 }
 function hasDesignAuthoring(value2) {
   if (Array.isArray(value2)) return value2.some((v) => hasDesignAuthoring(v));
-  if (!record17(value2)) return false;
+  if (!record18(value2)) return false;
   if (Object.keys(value2).some((k) => k.startsWith("$"))) return true;
   for (const key2 of ["boxes", "values", "inputs", "layer", "set", "layerOperations", "layerPatches"]) {
     if (value2[key2] !== void 0 && hasDesignAuthoring(value2[key2])) return true;
@@ -92697,7 +92834,7 @@ function finishNotes(ctx) {
 function expandRows(rows3, opts, base, pointerOf, before = 0, shared, fieldBindings) {
   const max = opts.maxRows ?? MAX_ROWS;
   const over = (pointer2) => new Error(before ? `${pointer2}: the expansion takes the call past the cap of ${max} rows (the document already holds ${before}).` : `${pointer2}: the expansion gives more than the cap of ${max} rows.`);
-  const refsIn = (row) => !!opts.tokens && record17(row) && hasDesignColourRefs([row], COLOUR_FIELDS, "tokenLinks", false);
+  const refsIn = (row) => !!opts.tokens && record18(row) && hasDesignColourRefs([row], COLOUR_FIELDS, "tokenLinks", false);
   if (!rows3.some((row) => hasDollar(row) || refsIn(row))) {
     if (before + rows3.length > max) throw new Error(`${base || "/"}: ${before + rows3.length} rows is more than the cap of ${max}.`);
     return { rows: rows3.slice(), notes: [], expanded: false };
@@ -92732,7 +92869,7 @@ function expandRows(rows3, opts, base, pointerOf, before = 0, shared, fieldBindi
     for (const g2 of generated) push(lowerRow(ctx, g2.row, g2.pointer, g2.placed, g2.keyAt), g2.pointer, g2.keyAt?.("id"));
   });
   const stored = /* @__PURE__ */ new Set();
-  for (const row of [...out.filter((r5) => !authored.has(r5)), ...opts.existing ?? []]) if (record17(row) && row.id !== void 0) stored.add(row.id);
+  for (const row of [...out.filter((r5) => !authored.has(r5)), ...opts.existing ?? []]) if (record18(row) && row.id !== void 0) stored.add(row.id);
   const seen = /* @__PURE__ */ new Map();
   for (const [row, at2] of authored) {
     if (row.id === void 0) continue;
@@ -92757,8 +92894,8 @@ function expandDesignAuthoringDocument(doc, opts = {}) {
     const fields3 = lowerDesignFields(r6.rows, void 0, [], { path: "/$fields", values: opts.fields });
     return { values: { boxes: r6.rows }, ...r6, inputs: fields3.inputs, recipes: fields3.recipes };
   }
-  if (!record17(doc)) throw new Error("/: a Design document is a rows array, an object with boxes, or Design input values.");
-  const holder = record17(doc.values) ? doc.values : doc;
+  if (!record18(doc)) throw new Error("/: a Design document is a rows array, an object with boxes, or Design input values.");
+  const holder = record18(doc.values) ? doc.values : doc;
   const at2 = holder === doc ? "" : "/values";
   let boxes2 = holder.boxes;
   if (typeof boxes2 === "string") {
@@ -92770,6 +92907,9 @@ function expandDesignAuthoringDocument(doc, opts = {}) {
   }
   if (!Array.isArray(boxes2)) throw new Error(`${at2}/boxes: a Design document needs a boxes array.`);
   const pick = (key2) => holder[key2] !== void 0 ? { value: holder[key2], pointer: `${at2}/${key2}` } : { value: doc[key2], pointer: `/${key2}` };
+  const stated = pick("$communication");
+  const communication = readCommunication(stated.value);
+  if (stated.value !== void 0 && !communication) throw new Error(`${stated.pointer}: expected a nonblank communication id of at most 160 characters.`);
   const styles = pick("$styles");
   const theme = pick("$theme");
   const themes = pick("$themes");
@@ -92777,7 +92917,7 @@ function expandDesignAuthoringDocument(doc, opts = {}) {
     throw new Error(`${themes.pointer}: expected "all" or a list of theme names.`);
   const docStyles = {};
   if (styles.value !== void 0) {
-    if (!record17(styles.value)) throw new Error(`${styles.pointer}: expected an object of named text styles.`);
+    if (!record18(styles.value)) throw new Error(`${styles.pointer}: expected an object of named text styles.`);
     for (const [id3, style] of Object.entries(styles.value)) docStyles[id3] = assertTextStyle(style, `${styles.pointer}/${seg2(id3)}`);
   }
   if (theme.value !== void 0 && (typeof theme.value !== "string" || !theme.value)) throw new Error(`${theme.pointer}: expected a theme name.`);
@@ -92794,6 +92934,13 @@ function expandDesignAuthoringDocument(doc, opts = {}) {
   const values = {};
   for (const [key2, value2] of Object.entries(holder)) if (!DOC_KEYS.includes(key2)) values[key2] = value2;
   values.boxes = fields2.rows;
+  if (communication) {
+    values.__communication = communication;
+    const brief2 = record18(opts.brief) ? opts.brief : {};
+    if (brief2.tokens !== void 0) {
+      for (const issue2 of communicationIssues(brief2.tokens, communication)) r5.notes.push({ path: stated.pointer, code: issue2.code, message: issue2.message });
+    } else r5.notes.push({ path: stated.pointer, code: "communication.unchecked", message: "The communication kind could not be checked: no design system token document was supplied." });
+  }
   if (fields2.textDocument) values.textDocument = fields2.textDocument;
   const stripped = DOC_KEYS.some((k) => holder[k] !== void 0 || doc[k] !== void 0);
   return { values, rows: fields2.rows, notes: r5.notes, expanded: r5.expanded || stripped, inputs: fields2.inputs, recipes: fields2.recipes };
@@ -92818,7 +92965,7 @@ function applyAuthoredLayerOperations(rows3, ops, fieldDefault = (_field, fallba
   ops.forEach((op, index2) => {
     const at2 = `${base}/${index2}`;
     let batch = [op];
-    if (record17(op) && op.op === "add" && (hasDollar(op.layer) || colourRefsFor(opts, op.layer))) {
+    if (record18(op) && op.op === "add" && (hasDollar(op.layer) || colourRefsFor(opts, op.layer))) {
       ctx ??= makeCtx([op.layer], { ...opts, existing: current }, themePointerFor(`${at2}/layer`));
       const expanded = expandRows([op.layer], { ...opts, existing: current }, `${at2}/layer`, () => `${at2}/layer`, current.length, ctx);
       notes.push(...expanded.notes);
@@ -92883,7 +93030,7 @@ function lowerPatchSet(ctx, set, target2, pointer2) {
   return out;
 }
 function colourRefsFor(holder, row) {
-  return !!holder.tokens && record17(row) && hasDesignColourRefs([row], COLOUR_FIELDS, "tokenLinks", false);
+  return !!holder.tokens && record18(row) && hasDesignColourRefs([row], COLOUR_FIELDS, "tokenLinks", false);
 }
 function applyAuthoredLayerPatches(rows3, patches, opts = {}) {
   const base = opts.pointer ?? "/layerPatches";
@@ -92897,15 +93044,15 @@ function applyAuthoredLayerPatches(rows3, patches, opts = {}) {
   patches.forEach((patch, index2) => {
     const at2 = `${base}/${index2}`;
     let next2 = patch;
-    const matches3 = record17(patch) ? current.filter((row) => record17(row) && row.id === patch.id) : [];
+    const matches3 = record18(patch) ? current.filter((row) => record18(row) && row.id === patch.id) : [];
     const target2 = matches3.length === 1 ? matches3[0] : void 0;
-    if (record17(patch) && (hasDollar(patch.set) || colourRefsFor(opts, patch.set)) && target2) {
+    if (record18(patch) && (hasDollar(patch.set) || colourRefsFor(opts, patch.set)) && target2) {
       if (ctx) ctx.frames = collectFrames(current, opts.existing);
       else ctx = makeCtx(current, opts, "/$theme");
       next2 = { ...patch, set: lowerPatchSet(ctx, patch.set, target2, `${at2}/set`) };
     }
-    if (target2 && target2.kind === "frame" && record17(patch) && record17(patch.set) && (patch.set.x !== void 0 || patch.set.y !== void 0)) {
-      const children2 = current.filter((row) => record17(row) && row.kind !== "frame" && row.frame === target2.id).length;
+    if (target2 && target2.kind === "frame" && record18(patch) && record18(patch.set) && (patch.set.x !== void 0 || patch.set.y !== void 0)) {
+      const children2 = current.filter((row) => record18(row) && row.kind !== "frame" && row.frame === target2.id).length;
       if (children2) {
         notes.push({ path: `${at2}/set`, code: "authoring.frame.children", message: `Artboard "${String(target2.id)}" moved; its ${children2} layer${children2 === 1 ? "" : "s"} keep their canvas position. Move them too, or author them with $in after the move.` });
       }
@@ -92919,10 +93066,11 @@ function applyAuthoredLayerPatches(rows3, patches, opts = {}) {
   if (ctx) notes.push(...finishNotes(ctx));
   return { rows: current, notes };
 }
-var MAX_ROWS, ROW_KEYS, PATH_KEYS, PATCH_KEYS, MACRO_KEYS, DOC_KEYS, COLOUR_FIELDS, TEXT_SLOT_ORDER, ADD_OP_KEYS, STYLE_ROW_FIELDS, AGENT_TEXT_BASE, KIND_DEFAULTS, PAINT_KEYS, TEMPLATE_META, record17, dollarKeys, hasDollar, seg2, tidy3, optionalNumber, contrast, inkOn, PATH_ERROR_FIELDS, fillId;
+var MAX_ROWS, ROW_KEYS, PATH_KEYS, PATCH_KEYS, MACRO_KEYS, DOC_KEYS, COLOUR_FIELDS, TEXT_SLOT_ORDER, ADD_OP_KEYS, STYLE_ROW_FIELDS, AGENT_TEXT_BASE, KIND_DEFAULTS, PAINT_KEYS, TEMPLATE_META, record18, dollarKeys, hasDollar, seg2, tidy3, optionalNumber, contrast, inkOn, PATH_ERROR_FIELDS, fillId;
 var init_design_authoring = __esm({
   "engine/src/design-authoring.ts"() {
     "use strict";
+    init_communications();
     init_design_authoring_fields();
     init_design_layer_ops();
     init_design_path_author();
@@ -92936,7 +93084,7 @@ var init_design_authoring = __esm({
     PATH_KEYS = ["$points", "$d", "$closed", "$curve", "$tension"];
     PATCH_KEYS = /* @__PURE__ */ new Set(["$in", "$style", ...PATH_KEYS, "$tint"]);
     MACRO_KEYS = ["$stack", "$grid", "$table"];
-    DOC_KEYS = ["$styles", "$theme", "$themes", "$fields"];
+    DOC_KEYS = ["$styles", "$theme", "$themes", "$fields", "$communication"];
     COLOUR_FIELDS = ["bg", "fg", "stroke", "shadowColor"];
     TEXT_SLOT_ORDER = ["text", "muted", "primary", "secondary", "on-primary", "surface", "edge"];
     ADD_OP_KEYS = /* @__PURE__ */ new Set(["op", "layer", "beforeId", "afterId"]);
@@ -92951,9 +93099,9 @@ var init_design_authoring = __esm({
     };
     PAINT_KEYS = ["stroke", "strokeW", "headStart", "headEnd", "strokeCap", "strokeJoin"];
     TEMPLATE_META = ["slot", "at"];
-    record17 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record18 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     dollarKeys = (v) => Object.keys(v).filter((k) => k.startsWith("$"));
-    hasDollar = (v) => record17(v) && Object.keys(v).some((k) => k.startsWith("$"));
+    hasDollar = (v) => record18(v) && Object.keys(v).some((k) => k.startsWith("$"));
     seg2 = (key2) => String(key2).replace(/~/g, "~0").replace(/\//g, "~1");
     tidy3 = (n7) => Math.round(n7 * 1e6) / 1e6 + 0;
     optionalNumber = (value2, pointer2, fallback) => value2 === void 0 ? fallback : numberAt(value2, pointer2);
@@ -92974,7 +93122,7 @@ var init_design_authoring = __esm({
 });
 
 // engine/src/emf.ts
-function record18(iType, bodyLen, writeBody) {
+function record19(iType, bodyLen, writeBody) {
   const size = 8 + bodyLen;
   const buf = new ArrayBuffer(size);
   const dv = new DataView(buf);
@@ -92995,7 +93143,7 @@ function bboxOf(points) {
   return { left, top, right, bottom };
 }
 function recMoveTo(x, y) {
-  return record18(EMR_MOVETOEX, 8, (dv, o) => {
+  return record19(EMR_MOVETOEX, 8, (dv, o) => {
     dv.setInt32(o, clampInt2(x), true);
     dv.setInt32(o + 4, clampInt2(y), true);
   });
@@ -93003,7 +93151,7 @@ function recMoveTo(x, y) {
 function recPoly(iType, pts, anchor) {
   const n7 = pts.length;
   const bodyLen = 16 + 4 + 8 * n7;
-  return record18(iType, bodyLen, (dv, o) => {
+  return record19(iType, bodyLen, (dv, o) => {
     setRect(dv, o, bboxOf(anchor ? [anchor, ...pts] : pts));
     dv.setUint32(o + 16, n7, true);
     let p = o + 20;
@@ -93174,7 +93322,7 @@ function emitStencilPrim(prim, out) {
 }
 function recCreateFontW(handle, prim) {
   const tenths = clampInt2(-(prim.rotation || 0) * 10);
-  return record18(EMR_EXTCREATEFONTINDIRECTW, 96, (dv, o) => {
+  return record19(EMR_EXTCREATEFONTINDIRECTW, 96, (dv, o) => {
     dv.setUint32(o, handle, true);
     dv.setInt32(o + 4, -Math.max(1, clampInt2(prim.fontSize)), true);
     dv.setInt32(o + 8, 0, true);
@@ -93195,7 +93343,7 @@ function recExtTextOutW(prim, canvasW, canvasH, exScale, eyScale) {
   const strBytes = 2 * n7;
   const pad = (4 - strBytes % 4) % 4;
   const bodyLen = 68 + strBytes + pad;
-  return record18(EMR_EXTTEXTOUTW, bodyLen, (dv, o) => {
+  return record19(EMR_EXTTEXTOUTW, bodyLen, (dv, o) => {
     setRect(dv, o, { left: 0, top: 0, right: Math.max(0, canvasW - 1), bottom: Math.max(0, canvasH - 1) });
     dv.setUint32(o + 16, GM_COMPATIBLE, true);
     dv.setFloat32(o + 20, exScale, true);
@@ -93347,19 +93495,19 @@ var init_emf = __esm({
       dv.setInt32(off + 8, clampInt2(b.right), true);
       dv.setInt32(off + 12, clampInt2(b.bottom), true);
     };
-    recBeginPath = () => record18(EMR_BEGINPATH, 0);
-    recEndPath = () => record18(EMR_ENDPATH, 0);
-    recCloseFigure = () => record18(EMR_CLOSEFIGURE, 0);
-    recSetPolyFillMode = (mode3) => record18(EMR_SETPOLYFILLMODE, 4, (dv, o) => dv.setUint32(o, mode3, true));
-    recSelectObject = (handle) => record18(EMR_SELECTOBJECT, 4, (dv, o) => dv.setUint32(o, handle >>> 0, true));
-    recDeleteObject = (handle) => record18(EMR_DELETEOBJECT, 4, (dv, o) => dv.setUint32(o, handle >>> 0, true));
-    recCreateBrush = (handle, color6) => record18(EMR_CREATEBRUSHINDIRECT, 16, (dv, o) => {
+    recBeginPath = () => record19(EMR_BEGINPATH, 0);
+    recEndPath = () => record19(EMR_ENDPATH, 0);
+    recCloseFigure = () => record19(EMR_CLOSEFIGURE, 0);
+    recSetPolyFillMode = (mode3) => record19(EMR_SETPOLYFILLMODE, 4, (dv, o) => dv.setUint32(o, mode3, true));
+    recSelectObject = (handle) => record19(EMR_SELECTOBJECT, 4, (dv, o) => dv.setUint32(o, handle >>> 0, true));
+    recDeleteObject = (handle) => record19(EMR_DELETEOBJECT, 4, (dv, o) => dv.setUint32(o, handle >>> 0, true));
+    recCreateBrush = (handle, color6) => record19(EMR_CREATEBRUSHINDIRECT, 16, (dv, o) => {
       dv.setUint32(o, handle, true);
       dv.setUint32(o + 4, BS_SOLID, true);
       dv.setUint32(o + 8, colorRef(color6), true);
       dv.setUint32(o + 12, 0, true);
     });
-    recExtCreatePen = (handle, color6, width) => record18(EMR_EXTCREATEPEN, 44, (dv, o) => {
+    recExtCreatePen = (handle, color6, width) => record19(EMR_EXTCREATEPEN, 44, (dv, o) => {
       dv.setUint32(o, handle, true);
       dv.setUint32(o + 4, 0, true);
       dv.setUint32(o + 8, 0, true);
@@ -93372,15 +93520,15 @@ var init_emf = __esm({
       dv.setUint32(o + 36, 0, true);
       dv.setUint32(o + 40, 0, true);
     });
-    recPaint = (iType, bbox) => record18(iType, 16, (dv, o) => setRect(dv, o, bbox));
-    recEof = () => record18(EMR_EOF, 12, (dv, o) => {
+    recPaint = (iType, bbox) => record19(iType, 16, (dv, o) => setRect(dv, o, bbox));
+    recEof = () => record19(EMR_EOF, 12, (dv, o) => {
       dv.setUint32(o, 0, true);
       dv.setUint32(o + 4, 16, true);
       dv.setUint32(o + 8, 20, true);
     });
-    recSetBkMode = (mode3) => record18(EMR_SETBKMODE, 4, (dv, o) => dv.setUint32(o, mode3, true));
-    recSetTextAlign = (mode3) => record18(EMR_SETTEXTALIGN, 4, (dv, o) => dv.setUint32(o, mode3, true));
-    recSetTextColor = (color6) => record18(EMR_SETTEXTCOLOR, 4, (dv, o) => dv.setUint32(o, colorRef(color6), true));
+    recSetBkMode = (mode3) => record19(EMR_SETBKMODE, 4, (dv, o) => dv.setUint32(o, mode3, true));
+    recSetTextAlign = (mode3) => record19(EMR_SETTEXTALIGN, 4, (dv, o) => dv.setUint32(o, mode3, true));
+    recSetTextColor = (color6) => record19(EMR_SETTEXTCOLOR, 4, (dv, o) => dv.setUint32(o, colorRef(color6), true));
   }
 });
 
@@ -94569,12 +94717,12 @@ function mapWeight(weight, font, fonts) {
   if (String(font) === monoFamily && w > monoMax) w = monoMax;
   return String(w);
 }
-function mapFontFamily(family2, fonts) {
-  const fam = String(family2 == null ? "" : family2).trim();
+function mapFontFamily(family, fonts) {
+  const fam = String(family == null ? "" : family).trim();
   const hit = fonts?.knownFamilies?.find((k) => k.toLowerCase() === fam.toLowerCase());
   if (hit) return hit;
   if (fonts?.preserveSource && fam) return fam;
-  return /mono|consol|courier|menlo|code/i.test(String(family2 == null ? "" : family2)) ? (fonts && fonts.monoFamily) ?? DEFAULT_FONTS.monoFamily : (fonts && fonts.defaultFamily) ?? DEFAULT_FONTS.defaultFamily;
+  return /mono|consol|courier|menlo|code/i.test(String(family == null ? "" : family)) ? (fonts && fonts.monoFamily) ?? DEFAULT_FONTS.monoFamily : (fonts && fonts.defaultFamily) ?? DEFAULT_FONTS.defaultFamily;
 }
 function mapAlign(a) {
   const s = String(a == null ? "" : a).trim().toLowerCase();
@@ -100147,10 +100295,10 @@ function scormLaunchHtml(opts) {
   };
   const fonts = [];
   for (const f of opts.fonts ?? []) {
-    const family2 = String(f?.family ?? "").trim();
+    const family = String(f?.family ?? "").trim();
     const src = relPath(f?.src);
-    if (!family2 || !src) continue;
-    fonts.push({ family: family2, src, weight: String(f?.weight ?? "400"), style: String(f?.style ?? "normal") });
+    if (!family || !src) continue;
+    fonts.push({ family, src, weight: String(f?.weight ?? "400"), style: String(f?.style ?? "normal") });
   }
   const faces = fonts.map(
     (f) => `@font-face{font-family:"${hesc(f.family)}";src:url("${hesc(f.src)}") format("woff2");font-weight:${hesc(f.weight)};font-style:${hesc(f.style)};font-display:swap}`
@@ -101941,7 +102089,7 @@ async function recordApprovalInCredential(reviewed, format, opts) {
   if (!APPROVAL_RECORD_FORMATS.includes(fmt6) || sniffFormat(reviewed) !== (fmt6 === "jpg" ? "jpeg" : fmt6)) return { status: "not-recorded", reason: "no-route" };
   const ingredient = prepareC2paIngredient(reviewed);
   if (!ingredient) return { status: "not-recorded", reason: "no-credential" };
-  const record51 = { approvalId: opts.approvalId, decidedAt: opts.decidedAt, reviewedSha256: `sha256:${await sha256Hex3(reviewed)}` };
+  const record52 = { approvalId: opts.approvalId, decidedAt: opts.decidedAt, reviewedSha256: `sha256:${await sha256Hex3(reviewed)}` };
   let bytes2;
   try {
     bytes2 = await embedC2pa(reviewed, fmt6, {
@@ -101952,18 +102100,18 @@ async function recordApprovalInCredential(reviewed, format, opts) {
       authorship: "delivered",
       actions: [{ action: "c2pa.published" }],
       ingredients: [{ ...ingredient, relationship: "parentOf" }],
-      approval: record51
+      approval: record52
     });
   } catch (error2) {
     return { status: "not-recorded", reason: "write-failed", detail: error2.message };
   }
   const readback = await verifyC2pa(bytes2);
   const read = readback.approval;
-  if (readback.state !== "valid" || !read || read.approvalId !== record51.approvalId || read.decidedAt !== record51.decidedAt || read.reviewedSha256 !== record51.reviewedSha256) {
+  if (readback.state !== "valid" || !read || read.approvalId !== record52.approvalId || read.decidedAt !== record52.decidedAt || read.reviewedSha256 !== record52.reviewedSha256) {
     return { status: "not-recorded", reason: "readback-failed", detail: readback.reason ?? readback.checks.filter((c) => !c.ok).map((c) => c.code).join(", ") };
   }
   if (!artworkUnchanged(reviewed, bytes2, fmt6)) return { status: "not-recorded", reason: "artwork-changed" };
-  return { status: "recorded", bytes: bytes2, sha256: await sha256Hex3(bytes2), record: record51 };
+  return { status: "recorded", bytes: bytes2, sha256: await sha256Hex3(bytes2), record: record52 };
 }
 var APPROVAL_RECORD_FORMATS, hex3, sameBytes, normalise4;
 var init_c2pa_approval = __esm({
@@ -102036,22 +102184,22 @@ function creditFor(source) {
   pieces.push(changes.length ? `changes: ${changes.join(", ")}` : "unchanged");
   return `${pieces.join(", ")}.`;
 }
-function sourceFrom(record51) {
-  const rights = record51.rights;
+function sourceFrom(record52) {
+  const rights = record52.rights;
   const partial = {
-    title: record51.title,
+    title: record52.title,
     creator: rights?.creator,
     licence: rights?.license,
     licenceUrl: rights?.licenseUrl,
-    sourceUrl: rights?.sourceUrl ?? record51.data?.url,
+    sourceUrl: rights?.sourceUrl ?? record52.data?.url,
     modifications: rights?.modifications ? [...rights.modifications] : [],
     // A credentialed ingredient carries its own signed manifest, so the source
     // spoke for itself. A source ingredient was described by this exporter, and
     // saying so is the difference between a record and a signature.
-    assertedBy: record51.credentialed ? "source" : "exporter",
+    assertedBy: record52.credentialed ? "source" : "exporter",
     carried: {
       ingredient: true,
-      credentialed: record51.credentialed,
+      credentialed: record52.credentialed,
       // Nothing in a credential says whether a readable credit travels beside
       // the file, so this stays unknown rather than being assumed either way.
       readableCredit: "unknown"
@@ -102102,16 +102250,16 @@ function summaryFor2(report4, recorded2, credentialed) {
 function evaluateReuse(report4, context, options2 = {}) {
   const works = [];
   const uses = [];
-  for (const [index2, record51] of (report4.ingredients ?? []).entries()) {
-    const rights = record51.rights;
-    const id3 = record51.instanceId ?? rights?.sourceUrl ?? record51.data?.url ?? `ingredient-${index2 + 1}`;
+  for (const [index2, record52] of (report4.ingredients ?? []).entries()) {
+    const rights = record52.rights;
+    const id3 = record52.instanceId ?? rights?.sourceUrl ?? record52.data?.url ?? `ingredient-${index2 + 1}`;
     const work = {
       id: id3,
       creators: rights?.creator ? [{ name: rights.creator, role: "creator" }] : [],
-      rights: rights?.license ? [{ declaration: rights.license, url: rights.licenseUrl, assertedBy: record51.credentialed ? "source" : "exporter", evidence: "native-metadata", status: "parsed" }] : [{ declaration: "", assertedBy: "exporter", evidence: "native-metadata", status: "missing" }]
+      rights: rights?.license ? [{ declaration: rights.license, url: rights.licenseUrl, assertedBy: record52.credentialed ? "source" : "exporter", evidence: "native-metadata", status: "parsed" }] : [{ declaration: "", assertedBy: "exporter", evidence: "native-metadata", status: "missing" }]
     };
-    if (record51.title) work.title = record51.title;
-    const sourceUrl = rights?.sourceUrl ?? record51.data?.url;
+    if (record52.title) work.title = record52.title;
+    const sourceUrl = rights?.sourceUrl ?? record52.data?.url;
     if (sourceUrl) work.sourceUrl = sourceUrl;
     if (rights?.revision) work.revision = rights.revision;
     if (rights?.sourceHash) work.sourceHash = rights.sourceHash;
@@ -102133,27 +102281,27 @@ function readAssetRightsRecord(value2) {
   if (!value2 || typeof value2 !== "object" || Array.isArray(value2)) return null;
   const works = value2.works;
   if (Array.isArray(works)) return works.length ? readAssetRightsRecord(works[0]) : null;
-  const record51 = value2;
-  if (typeof record51.id !== "string") return null;
-  const creators = Array.isArray(record51.creators) ? record51.creators.filter((party) => !!party && typeof party === "object" && typeof party.name === "string").slice(0, 32) : [];
-  const rights = Array.isArray(record51.rights) ? record51.rights.filter((evidence) => !!evidence && typeof evidence === "object" && typeof evidence.declaration === "string").slice(0, 16) : [];
+  const record52 = value2;
+  if (typeof record52.id !== "string") return null;
+  const creators = Array.isArray(record52.creators) ? record52.creators.filter((party) => !!party && typeof party === "object" && typeof party.name === "string").slice(0, 32) : [];
+  const rights = Array.isArray(record52.rights) ? record52.rights.filter((evidence) => !!evidence && typeof evidence === "object" && typeof evidence.declaration === "string").slice(0, 16) : [];
   return {
-    id: record51.id,
-    ...typeof record51.title === "string" ? { title: record51.title } : {},
+    id: record52.id,
+    ...typeof record52.title === "string" ? { title: record52.title } : {},
     creators,
-    ...typeof record51.sourceUrl === "string" ? { sourceUrl: record51.sourceUrl } : {},
+    ...typeof record52.sourceUrl === "string" ? { sourceUrl: record52.sourceUrl } : {},
     // The two fields a derived file needs to bind the source's exact bytes,
     // kept only in the shape the credential writer accepts.
-    ...typeof record51.revision === "string" && record51.revision.length <= 256 ? { revision: record51.revision } : {},
-    ...typeof record51.sourceHash === "string" && SOURCE_HASH.test(record51.sourceHash) ? { sourceHash: record51.sourceHash } : {},
+    ...typeof record52.revision === "string" && record52.revision.length <= 256 ? { revision: record52.revision } : {},
+    ...typeof record52.sourceHash === "string" && SOURCE_HASH.test(record52.sourceHash) ? { sourceHash: record52.sourceHash } : {},
     rights
   };
 }
 function assetLicenceDeclaration(meta) {
   const legacy = typeof meta?.license === "string" ? meta.license.trim() : "";
   if (legacy) return legacy;
-  const record51 = readAssetRightsRecord(meta?.rights);
-  const found = record51?.rights.find((evidence) => evidence.status !== "missing" && evidence.status !== "not-applicable" && evidence.declaration.trim());
+  const record52 = readAssetRightsRecord(meta?.rights);
+  const found = record52?.rights.find((evidence) => evidence.status !== "missing" && evidence.status !== "not-applicable" && evidence.declaration.trim());
   return found?.declaration.trim() ?? "";
 }
 function assetRightsNotices(value2) {
@@ -106622,24 +106770,24 @@ var init_data_import = __esm({
 
 // engine/src/file-data.ts
 function readDataOptions(raw) {
-  const record51 = raw;
+  const record52 = raw;
   const out = {};
   for (const [key2, allowed] of Object.entries(KNOWN_OPTIONS)) {
-    const value2 = record51[key2];
+    const value2 = record52[key2];
     if (value2 === void 0) continue;
     if (typeof value2 !== "string" || !allowed.includes(value2)) {
       throw new Error(`Unknown ${key2} choice. Use one of: ${allowed.join(", ")}.`);
     }
     out[key2] = value2;
   }
-  const sheet = record51.sheet;
+  const sheet = record52.sheet;
   if (sheet !== void 0) {
     const index2 = typeof sheet === "number" && Number.isSafeInteger(sheet) && sheet >= 0;
     const name = typeof sheet === "string" && sheet.length > 0 && sheet.length <= 255;
     if (!index2 && !name) throw new Error("Choose a worksheet by its position (0 for the first) or its exact name.");
     out.sheet = sheet;
   }
-  const all = record51.allSheets;
+  const all = record52.allSheets;
   if (all !== void 0) {
     if (typeof all !== "boolean") throw new Error("The all-worksheets choice must be true or false.");
     if (all && out.sheet !== void 0) throw new Error("Choose one worksheet or all worksheets, not both.");
@@ -108369,8 +108517,8 @@ function designSceneAssetIds(query2, manifest) {
     if (!Array.isArray(rows3)) continue;
     for (const row of rows3) {
       if (!row || typeof row !== "object" || Array.isArray(row)) continue;
-      const record51 = row;
-      for (const field3 of assetFields) add4(idOf2(record51[field3.id]));
+      const record52 = row;
+      for (const field3 of assetFields) add4(idOf2(record52[field3.id]));
     }
   }
   return out;
@@ -110268,8 +110416,8 @@ function textEl(n7) {
   const size = Math.max(1, +(n7.fontSize ?? 0) || 12);
   const lineH = leadOf(n7) * size;
   const baseline0 = n7.y + size * 0.8;
-  const family2 = String(n7.fontFamily || "").trim();
-  const familyAttr = family2 ? ` font-family="${escapeXml2(family2)}, sans-serif"` : ` font-family="sans-serif"`;
+  const family = String(n7.fontFamily || "").trim();
+  const familyAttr = family ? ` font-family="${escapeXml2(family)}, sans-serif"` : ` font-family="sans-serif"`;
   const weight = n7.fontWeight != null && n7.fontWeight !== "" ? ` font-weight="${escapeXml2(String(n7.fontWeight))}"` : "";
   const tracking = n7.tracking ? ` letter-spacing="${r(n7.tracking)}"` : "";
   const rot = n7.rot ? ` transform="rotate(${r(n7.rot)} ${r(n7.x)} ${r(baseline0)})"` : "";
@@ -110782,7 +110930,7 @@ function cluster(items2) {
     }
     return i;
   };
-  const join41 = (a, b) => {
+  const join42 = (a, b) => {
     const ra = find2(a), rb = find2(b);
     if (ra !== rb) parent[ra] = rb;
   };
@@ -110792,7 +110940,7 @@ function cluster(items2) {
     const a = expand(items2[i].rect, gap);
     for (let j = i + 1; j < items2.length; j++) {
       if (find2(i) === find2(j)) continue;
-      if (overlaps(a, items2[j].rect)) join41(i, j);
+      if (overlaps(a, items2[j].rect)) join42(i, j);
     }
   }
   const collect4 = () => {
@@ -110829,7 +110977,7 @@ function cluster(items2) {
           if (find2(ra) === find2(rb)) continue;
           const reach2 = Math.min(diagonal(rectA), diagonal(rectB)) * GROUP_REACH;
           if (gapBetween(rectA, rectB) <= Math.max(gap, reach2)) {
-            join41(ra, rb);
+            join42(ra, rb);
             merged = true;
           }
         }
@@ -111756,7 +111904,7 @@ function restoreColourRoleWords(doc) {
     if (!semantic) continue;
     for (const key2 of Object.keys(semantic)) {
       const leaf = semantic[key2];
-      const said = record19(leaf) ? readRoleWords(leaf.$description) : null;
+      const said = record20(leaf) ? readRoleWords(leaf.$description) : null;
       if (said && !carrying.has(key2) && carrying.size < MAX_COLOUR_ROLES) carrying.set(key2, said);
     }
   }
@@ -111767,7 +111915,7 @@ function restoreColourRoleWords(doc) {
     if (!semantic) continue;
     for (const key2 of Object.keys(semantic)) {
       const leaf = semantic[key2];
-      const said = record19(leaf) ? readRoleWords(leaf.$description) : null;
+      const said = record20(leaf) ? readRoleWords(leaf.$description) : null;
       if (!said) continue;
       if (said.own) leaf.$description = said.own;
       else delete leaf.$description;
@@ -111784,7 +111932,7 @@ function restoreColourRoleWords(doc) {
   return { doc: adopted.doc, warnings: [] };
 }
 function withColourwayKindRestored(doc) {
-  if (!record19(doc)) return doc;
+  if (!record20(doc)) return doc;
   const { axes } = readTokenAxes(doc);
   if (axisOfKind(axes, "colourway")) return doc;
   const group = axes.find((axis) => axis.group === COLOURWAY_GROUP && axis.kind === null);
@@ -111793,9 +111941,9 @@ function withColourwayKindRestored(doc) {
   let first = true;
   for (const entry2 of themeEntries(next2)) {
     if (groupOf(entry2) !== COLOURWAY_GROUP) continue;
-    if (!record19(entry2.$extensions)) entry2.$extensions = {};
+    if (!record20(entry2.$extensions)) entry2.$extensions = {};
     const ext = entry2.$extensions;
-    if (!record19(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
+    if (!record20(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
     ext[TOKEN_EXT].axis = { kind: "colourway", ...first ? { canonical: true } : {} };
     first = false;
   }
@@ -111829,7 +111977,7 @@ function withLooks(doc) {
   const dark = uniqueSetName(taken, "dark");
   putOwn2(light, {});
   putOwn2(dark, {});
-  const metadata2 = record19(next2.$metadata) ? next2.$metadata : {};
+  const metadata2 = record20(next2.$metadata) ? next2.$metadata : {};
   const active = Array.isArray(metadata2.activeSets) ? { activeSets: [...metadata2.activeSets, light] } : {};
   putOwn2("$metadata", { ...metadata2, ...active, tokenSetOrder: [...sets, light, dark] });
   const selected = (own5) => Object.fromEntries([...sets, own5].map((set) => [set, "enabled"]));
@@ -111853,13 +112001,13 @@ function fillSlot(doc, mode3, slot, value2) {
     if (!own5 || !isSafeKey(own5)) return [`The ${look3.name} theme has no token set of its own to hold ${slot}.`];
     const written = value2(look3.id);
     if (written === null) continue;
-    if (!record19(doc[own5])) doc[own5] = {};
+    if (!record20(doc[own5])) doc[own5] = {};
     setNodeAt(doc[own5], path, { $value: written, $type: "color" });
   }
   return [];
 }
 function adoptColourRoles(doc, specs, opts = {}) {
-  if (!record19(doc)) return refused("foreign-encoding", "This is not a design system.");
+  if (!record20(doc)) return refused("foreign-encoding", "This is not a design system.");
   if (!specs.length) return { ok: true, doc: structuredClone(doc), changed: false };
   const restored = withColourwayKindRestored(doc);
   const next2 = withLooks(restored);
@@ -111994,7 +112142,7 @@ function colourRoleBlock(doc, selection = {}) {
     ...Object.keys(sameAs).length ? { sameAs } : {}
   };
 }
-var record19, SLOTS_ON_THE_SURFACE, ROLE_WORDS, uniqueSetName, refused, COLOUR_ROLE_BLOCK_FORMAT, MAX_BLOCK_CHARS;
+var record20, SLOTS_ON_THE_SURFACE, ROLE_WORDS, uniqueSetName, refused, COLOUR_ROLE_BLOCK_FORMAT, MAX_BLOCK_CHARS;
 var init_colour_role_portable = __esm({
   "engine/src/colour-role-portable.ts"() {
     "use strict";
@@ -112005,7 +112153,7 @@ var init_colour_role_portable = __esm({
     init_token_ext();
     init_token_axes();
     init_tokens2();
-    record19 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record20 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     SLOTS_ON_THE_SURFACE = ["surface", "text", "muted", "edge"];
     ROLE_WORDS = /^Colour role (\d{1,2}) of (\d{1,2}) "([^"\n]{1,120})"(?:\. ([^\n]*))?(?:\n([\s\S]*))?$/;
     uniqueSetName = (taken, name) => {
@@ -112547,6 +112695,10 @@ function parseVisualIntent(value2) {
   } else if (value2.prompt === void 0) {
     add4("intent.purpose-or-prompt", "", "An intent needs a purpose, or a prompt for the calling agent to choose a purpose from.");
   }
+  const communication = readCommunication(value2.communication);
+  if (value2.communication !== void 0 && !communication) {
+    add4("intent.communication-invalid", "/communication", "communication is a nonblank id of at most 160 characters.");
+  }
   let recordPrompt = false;
   if (value2.recordPrompt !== void 0) {
     if (typeof value2.recordPrompt === "boolean") recordPrompt = value2.recordPrompt;
@@ -112611,7 +112763,7 @@ function parseVisualIntent(value2) {
   if (errors.length) return { ok: false, errors };
   return {
     ok: true,
-    intent: { version: VISUAL_INTENT_VERSION, purpose, prompt, recordPrompt, freeText, language, content: content2, surfaces, preferToolId }
+    intent: { version: VISUAL_INTENT_VERSION, purpose, ...communication ? { communication } : {}, prompt, recordPrompt, freeText, language, content: content2, surfaces, preferToolId }
   };
 }
 function sizedOptions(tool) {
@@ -112876,6 +113028,7 @@ function digestPayload(intent) {
   return {
     version: intent.version,
     ...intent.purpose ? { purpose: intent.purpose } : {},
+    ...intent.communication ? { communication: intent.communication } : {},
     ...intent.prompt !== null ? { prompt: intent.prompt } : {},
     ...intent.recordPrompt ? { recordPrompt: true } : {},
     ...intent.freeText,
@@ -112897,6 +113050,7 @@ async function resolveIntent(request3, tools) {
     format: INTENT_RESOLUTION_FORMAT,
     formatVersion: INTENT_RESOLUTION_VERSION,
     intentDigest: `sha256:${digest2}`,
+    ...intent.communication ? { communication: intent.communication } : {},
     closed: {
       purpose,
       surfaces: intent.surfaces.map((s) => s.id),
@@ -113034,6 +113188,7 @@ var INTENT_RULES_VERSION, SHAPE_TOLERANCE, CONTENT_TYPES, UNSAFE_KEYS2, TOP_KEYS
 var init_intent = __esm({
   "engine/src/intent.ts"() {
     "use strict";
+    init_communication_state();
     init_intent_v1();
     init_bytes();
     init_canonical_json();
@@ -113055,6 +113210,7 @@ var init_intent = __esm({
     TOP_KEYS = /* @__PURE__ */ new Set([
       "version",
       "purpose",
+      "communication",
       "prompt",
       "recordPrompt",
       "content",
@@ -114734,8 +114890,8 @@ function mapPaletteToBrand(palette, swatches, opts = {}) {
   }
   return out;
 }
-function normFamilyKey(family2) {
-  let s = family2.trim();
+function normFamilyKey(family) {
+  let s = family.trim();
   const comma = s.indexOf(",");
   if (comma >= 0) s = s.slice(0, comma);
   s = s.trim().replace(/^['"]+|['"]+$/g, "").trim();
@@ -114746,11 +114902,11 @@ function targetForClass(cls, fonts) {
   if (cls === "mono") return fonts.mono ?? fonts.brand;
   return fonts.brand;
 }
-function mapFontsToBrand(families, brandFonts) {
+function mapFontsToBrand(families2, brandFonts) {
   const out = /* @__PURE__ */ new Map();
-  if (!Array.isArray(families) || !brandFonts || typeof brandFonts !== "object") return out;
+  if (!Array.isArray(families2) || !brandFonts || typeof brandFonts !== "object") return out;
   let seen = 0;
-  for (const raw of families) {
+  for (const raw of families2) {
     if (seen >= MAX_FONTS) break;
     seen++;
     if (typeof raw !== "string") continue;
@@ -115561,7 +115717,7 @@ function importPenpotLayouts(boxes2, sourceIds, shapes2, options2 = {}) {
       }
       if (shape.layoutItemAbsolute === true) row.layoutAbsolute = true;
       if (shape.layoutItemAlignSelf) row.layoutSelf = shape.layoutItemAlignSelf;
-      const margin = record20(shape.layoutItemMargin);
+      const margin = record21(shape.layoutItemMargin);
       SIDES.forEach((side2, i) => {
         row[`layoutMargin${side2}`] = num11(margin[`m${shape.layoutItemMarginType === "multiple" ? i + 1 : i % 2 + 1}`]);
       });
@@ -115570,7 +115726,7 @@ function importPenpotLayouts(boxes2, sourceIds, shapes2, options2 = {}) {
       row.layout = shape.layout;
       row.layoutDirection = shape.layout === "grid" ? shape.layoutGridDir || "row" : shape.layoutFlexDir || "row";
       row.layoutWrap = shape.layoutWrapType === "wrap";
-      const padding = record20(shape.layoutPadding), gap = record20(shape.layoutGap);
+      const padding = record21(shape.layoutPadding), gap = record21(shape.layoutGap);
       SIDES.forEach((side2, i) => {
         row[`layoutPad${side2}`] = num11(padding[`p${shape.layoutPaddingType === "simple" ? i % 2 + 1 : i + 1}`]);
       });
@@ -115603,10 +115759,10 @@ function importPenpotLayouts(boxes2, sourceIds, shapes2, options2 = {}) {
   for (const sourceId of sourceIds) {
     const shape = shapes2[sourceId];
     if (shape?.layout !== "grid") continue;
-    const cells = Object.values(record20(shape.layoutGridCells));
+    const cells = Object.values(record21(shape.layoutGridCells));
     const assigned = /* @__PURE__ */ new Set();
     for (const raw of cells) {
-      const cell2 = record20(raw), children2 = Array.isArray(cell2.shapes) ? cell2.shapes : [];
+      const cell2 = record21(raw), children2 = Array.isArray(cell2.shapes) ? cell2.shapes : [];
       if (!children2.length) {
         if (cell2.areaName || cell2.position === "manual" || cell2.position === "area") add4(sourceId, "penpot.layout.empty-cell", "Empty named or manually placed grid cells cannot be represented in this document.");
         continue;
@@ -115689,7 +115845,7 @@ function exportPenpotLayout(row, children2, tracks) {
   props.layoutGridCells = cells;
   return props;
 }
-var ROOT, SIDES, sizing, ppSizing, num11, record20;
+var ROOT, SIDES, sizing, ppSizing, num11, record21;
 var init_penpot_layout = __esm({
   "engine/src/penpot-layout.ts"() {
     "use strict";
@@ -115700,7 +115856,7 @@ var init_penpot_layout = __esm({
     sizing = (value2) => value2 === "auto" ? "hug" : value2 === "fill" ? "fill" : "fixed";
     ppSizing = (value2) => value2 === "hug" ? "auto" : value2 === "fill" ? "fill" : "fix";
     num11 = (value2, fallback = 0) => value2 == null || value2 === "" ? fallback : Number(value2);
-    record20 = (value2) => value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
+    record21 = (value2) => value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
   }
 });
 
@@ -118212,8 +118368,8 @@ function median4(values) {
   if (sorted.length % 2 === 1) return sorted[middle] ?? 0;
   return ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
 }
-function verifyFamily(family2, tolerance) {
-  const boxes2 = family2.members.map((member) => fractionBox(member.object.box, member.frame));
+function verifyFamily(family, tolerance) {
+  const boxes2 = family.members.map((member) => fractionBox(member.object.box, member.frame));
   const reference3 = {
     x: median4(boxes2.map((b) => b.x)),
     y: median4(boxes2.map((b) => b.y)),
@@ -118224,19 +118380,19 @@ function verifyFamily(family2, tolerance) {
   let anchorDistance = Number.POSITIVE_INFINITY;
   boxes2.forEach((box4, i) => {
     const distance4 = Math.abs(box4.x - reference3.x) + Math.abs(box4.y - reference3.y);
-    const member = family2.members[i];
-    const best = family2.members[anchorIndex];
+    const member = family.members[i];
+    const best = family.members[anchorIndex];
     if (distance4 < anchorDistance || distance4 === anchorDistance && member && best && member.object.id < best.object.id) {
       anchorDistance = distance4;
       anchorIndex = i;
     }
   });
-  const anchor = family2.members[anchorIndex];
+  const anchor = family.members[anchorIndex];
   if (!anchor) return null;
   const verified = [];
   const unverified = [];
   let jitter = 0;
-  family2.members.forEach((member, i) => {
+  family.members.forEach((member, i) => {
     const box4 = boxes2[i];
     if (!box4) return;
     const dx = Math.abs(box4.x - reference3.x);
@@ -118244,7 +118400,7 @@ function verifyFamily(family2, tolerance) {
     const dw = Math.abs(box4.w - reference3.w);
     const dh = Math.abs(box4.h - reference3.h);
     const placed2 = dx <= tolerance && dy <= tolerance && dw <= tolerance && dh <= tolerance;
-    const sameContent = family2.digitWildcard ? member.normalised === anchor.normalised : member.exact !== void 0 && anchor.exact !== void 0 ? member.exact === anchor.exact : member.normalised === anchor.normalised;
+    const sameContent = family.digitWildcard ? member.normalised === anchor.normalised : member.exact !== void 0 && anchor.exact !== void 0 ? member.exact === anchor.exact : member.normalised === anchor.normalised;
     if (placed2 && sameContent) {
       verified.push(member);
       jitter = Math.max(jitter, dx, dy);
@@ -118256,8 +118412,8 @@ function verifyFamily(family2, tolerance) {
   if (verified.length < 2 || slideIds.length < 2) return null;
   const members = verified.map((member) => member.object.id).sort(compareCodeUnits);
   const group = {
-    id: `group:${censusHash(family2.key)}`,
-    kind: family2.kind,
+    id: `group:${censusHash(family.key)}`,
+    kind: family.kind,
     members,
     slideIds,
     exemplar: anchor.object.id,
@@ -118269,24 +118425,24 @@ function verifyFamily(family2, tolerance) {
   const distinct = new Set(exactValues).size;
   return {
     group,
-    by: family2.by,
+    by: family.by,
     jitter,
     exactRepeat: contentKnown && distinct === 1,
     digitRepeatOnly: contentKnown && distinct > 1
   };
 }
-function boxPartitions(family2, tolerance) {
+function boxPartitions(family, tolerance) {
   const limit3 = tolerance * 2;
   const parts = [];
-  for (const member of family2.members) {
+  for (const member of family.members) {
     const box4 = fractionBox(member.object.box, member.frame);
     const part = parts.find(({ seed }) => Math.abs(seed.x - box4.x) <= limit3 && Math.abs(seed.y - box4.y) <= limit3 && Math.abs(seed.w - box4.w) <= limit3 && Math.abs(seed.h - box4.h) <= limit3);
     if (part) part.members.push(member);
     else parts.push({ seed: box4, members: [member] });
   }
-  if (parts.length === 1) return [family2];
+  if (parts.length === 1) return [family];
   parts.sort((a, b) => b.members.length - a.members.length || compareCodeUnits(a.members[0]?.object.id ?? "", b.members[0]?.object.id ?? ""));
-  return parts.map((part, rank) => ({ ...family2, key: rank === 0 ? family2.key : `${family2.key}|${rank}`, members: part.members }));
+  return parts.map((part, rank) => ({ ...family, key: rank === 0 ? family.key : `${family.key}|${rank}`, members: part.members }));
 }
 function normaliseHex(hex4) {
   const raw = hex4.trim();
@@ -118328,27 +118484,27 @@ function censusDeck(source, opts = {}) {
     const ref2 = object5.media ?? object5.fidelity.fallbackAssetRef;
     return ref2 && opts.ocr ? opts.ocr(ref2) : void 0;
   };
-  const families = /* @__PURE__ */ new Map();
+  const families2 = /* @__PURE__ */ new Map();
   for (const frame of frames) {
     for (const object5 of frame.slide.objects) {
       const candidate = familyOf2(object5, statsOf(object5));
       if (!candidate) continue;
-      const family2 = families.get(candidate.key) ?? { key: candidate.key, kind: candidate.kind, by: candidate.by, digitWildcard: candidate.digitWildcard, members: [] };
+      const family = families2.get(candidate.key) ?? { key: candidate.key, kind: candidate.kind, by: candidate.by, digitWildcard: candidate.digitWildcard, members: [] };
       const member = { object: object5, frame, normalised: candidate.normalised };
       if (candidate.exact !== void 0) member.exact = candidate.exact;
-      family2.members.push(member);
-      families.set(candidate.key, family2);
+      family.members.push(member);
+      families2.set(candidate.key, family);
     }
   }
   const groups = [];
   const groupOf2 = /* @__PURE__ */ new Map();
   const takenIds = /* @__PURE__ */ new Set();
-  for (const key2 of [...families.keys()].sort(compareCodeUnits)) {
-    const family2 = families.get(key2);
-    if (!family2 || family2.members.length < 2) continue;
+  for (const key2 of [...families2.keys()].sort(compareCodeUnits)) {
+    const family = families2.get(key2);
+    if (!family || family.members.length < 2) continue;
     const made = [];
     const leftover = [];
-    for (const part of boxPartitions(family2, tolerance)) {
+    for (const part of boxPartitions(family, tolerance)) {
       const verified = part.members.length >= 2 ? verifyFamily(part, tolerance) : null;
       if (!verified) {
         leftover.push(...part.members);
@@ -118365,7 +118521,7 @@ function censusDeck(source, opts = {}) {
       for (const id3 of verified.group.members) groupOf2.set(id3, verified);
     }
     const first = made[0];
-    const exemplar = first ? family2.members.find((member) => member.object.id === first.group.exemplar) : void 0;
+    const exemplar = first ? family.members.find((member) => member.object.id === first.group.exemplar) : void 0;
     if (first && exemplar) {
       const size = fractionBox(exemplar.object.box, exemplar.frame);
       const same = leftover.filter((member) => {
@@ -118486,9 +118642,9 @@ function censusDeck(source, opts = {}) {
       for (const para of object5.text?.paras ?? []) {
         for (const run3 of para.runs) {
           if (!run3.font) continue;
-          const family2 = resolveFamily(run3.font, source.theme);
+          const family = resolveFamily(run3.font, source.theme);
           const provenance = run3.fontProvenance ?? (run3.font.startsWith("+") ? "theme" : "literal");
-          const key2 = `${provenance}:${family2}`;
+          const key2 = `${provenance}:${family}`;
           const roles = fontRoles.get(key2) ?? {};
           roles[role] = (roles[role] ?? 0) + 1;
           fontRoles.set(key2, roles);
@@ -119362,14 +119518,14 @@ function swatchesFromColors(colors) {
     return [swatch];
   });
 }
-function withoutRoleTokens(record51) {
-  return Object.fromEntries(Object.entries(record51 ?? {}).filter(([path]) => !path.startsWith("color.role.") && !path.startsWith("color.chrome.")));
+function withoutRoleTokens(record52) {
+  return Object.fromEntries(Object.entries(record52 ?? {}).filter(([path]) => !path.startsWith("color.role.") && !path.startsWith("color.chrome.")));
 }
-function sortedRecord(record51) {
+function sortedRecord(record52) {
   const out = {};
-  if (!record51) return out;
-  for (const key2 of Object.keys(record51).sort(compareCodeUnits)) {
-    const value2 = record51[key2];
+  if (!record52) return out;
+  for (const key2 of Object.keys(record52).sort(compareCodeUnits)) {
+    const value2 = record52[key2];
     if (typeof value2 === "string") out[key2] = value2;
   }
   return out;
@@ -119452,10 +119608,10 @@ function themeKey(theme, look3) {
   const lookColors = look3 && theme.id === "look" && look3.id === theme.lookId ? sortedRecord(look3.colors) : null;
   return JSON.stringify([theme.id, theme.mode ?? null, theme.remap.map((row) => [row.from, row.to]), theme.lookId ?? null, theme.flipDark === true, lookColors]);
 }
-function hexRecord(record51) {
+function hexRecord(record52) {
   const out = {};
-  for (const key2 of Object.keys(record51).sort(compareCodeUnits)) {
-    const value2 = record51[key2];
+  for (const key2 of Object.keys(record52).sort(compareCodeUnits)) {
+    const value2 = record52[key2];
     if (typeof value2 === "string" && /^#?[0-9a-fA-F]{3,8}$/.test(value2.trim())) out[key2] = value2;
   }
   return out;
@@ -120061,8 +120217,8 @@ var init_rebrand_design_system = __esm({
 });
 
 // engine/src/rebrand-fonts.ts
-function normaliseFamily(family2) {
-  let name = family2.trim();
+function normaliseFamily(family) {
+  let name = family.trim();
   const comma = name.indexOf(",");
   if (comma >= 0) name = name.slice(0, comma);
   name = name.trim().replace(/^['"]+|['"]+$/g, "").trim();
@@ -120071,7 +120227,7 @@ function normaliseFamily(family2) {
 function faceFor(slot, faces) {
   const wanted = slot === "serif" ? faces.serif ?? faces.brand : slot === "mono" ? faces.mono ?? faces.brand : faces.brand;
   if (!faces.available || faces.available.length === 0) return wanted;
-  const carried = faces.available.some((family2) => normaliseFamily(family2) === normaliseFamily(wanted));
+  const carried = faces.available.some((family) => normaliseFamily(family) === normaliseFamily(wanted));
   return carried ? wanted : faces.brand;
 }
 function mapFonts(input) {
@@ -120105,7 +120261,7 @@ function mapFonts(input) {
   });
   for (const from of rest2) {
     const target2 = classed.get(from) ?? faces.brand;
-    const carried = !faces.available || faces.available.length === 0 || faces.available.some((family2) => normaliseFamily(family2) === normaliseFamily(target2));
+    const carried = !faces.available || faces.available.length === 0 || faces.available.some((family) => normaliseFamily(family) === normaliseFamily(target2));
     out.push({ from, to: carried ? target2 : faces.brand, source: "class" });
   }
   return out.sort((a, b) => compareCodeUnits(a.from, b.from));
@@ -120860,7 +121016,7 @@ function carryForward(previous2, source, census) {
   const usedMemory = /* @__PURE__ */ new Set();
   const claimed = /* @__PURE__ */ new Set();
   const recorded2 = /* @__PURE__ */ new Set();
-  const record51 = (objectId, row, carriedBy) => {
+  const record52 = (objectId, row, carriedBy) => {
     if (recorded2.has(objectId)) return;
     recorded2.add(objectId);
     const entry2 = {
@@ -120917,7 +121073,7 @@ function carryForward(previous2, source, census) {
         usedMemory.add(found.index);
         carried.add(same.object.id);
         claimed.add(same.object.id);
-        record51(same.object.id, object5, "exact");
+        record52(same.object.id, object5, "exact");
         out.push({ ...found.memory, carriedBy: "exact" });
         continue;
       }
@@ -120926,7 +121082,7 @@ function carryForward(previous2, source, census) {
         usedMemory.add(moved.index);
         carried.add(same.object.id);
         claimed.add(same.object.id);
-        record51(same.object.id, object5, "exact");
+        record52(same.object.id, object5, "exact");
         out.push({ ...moved.memory, fingerprint: same.object.fingerprint, carriedBy: "exact" });
         continue;
       }
@@ -120940,7 +121096,7 @@ function carryForward(previous2, source, census) {
           usedMemory.add(byMemory.index);
           carried.add(only.object.id);
           claimed.add(only.object.id);
-          record51(only.object.id, object5, "fingerprint");
+          record52(only.object.id, object5, "fingerprint");
           out.push({ ...byMemory.memory, carriedBy: "fingerprint" });
           continue;
         }
@@ -120952,7 +121108,7 @@ function carryForward(previous2, source, census) {
         for (const id3 of members2) {
           carried.add(id3);
           claimed.add(id3);
-          record51(id3, object5, "group");
+          record52(id3, object5, "group");
         }
         out.push({ ...byMemory.memory, carriedBy: "group" });
         continue;
@@ -120968,7 +121124,7 @@ function carryForward(previous2, source, census) {
       for (const id3 of members) {
         carried.add(id3);
         claimed.add(id3);
-        record51(id3, object5, "group");
+        record52(id3, object5, "group");
       }
       continue;
     }
@@ -122918,9 +123074,9 @@ function svgItemsOf(svgText, parseXml, opts = {}) {
     if (rule === "evenodd" || rule === "nonzero") own5.fillRule = rule;
     const cap = get4("stroke-linecap");
     if (cap === "butt" || cap === "round" || cap === "square") own5.cap = cap;
-    const join41 = get4("stroke-linejoin");
-    if (join41 === "miter" || join41 === "round" || join41 === "bevel") own5.join = join41;
-    else if (join41 === "miter-clip" || join41 === "arcs") own5.join = "miter";
+    const join42 = get4("stroke-linejoin");
+    if (join42 === "miter" || join42 === "round" || join42 === "bevel") own5.join = join42;
+    else if (join42 === "miter-clip" || join42 === "arcs") own5.join = "miter";
     const dash = get4("stroke-dasharray");
     if (dash !== void 0) {
       const list4 = dash === "none" ? [] : dash.split(/[\s,]+/).map((v) => lengthOf(v, own5.fontSize)).filter((v) => v !== void 0 && v >= 0);
@@ -122931,8 +123087,8 @@ function svgItemsOf(svgText, parseXml, opts = {}) {
     const visibility = get4("visibility");
     if (visibility === "hidden" || visibility === "collapse") own5.visible = false;
     else if (visibility === "visible") own5.visible = true;
-    const family2 = get4("font-family");
-    if (family2) own5.fontFamily = familyOf3(family2) ?? own5.fontFamily;
+    const family = get4("font-family");
+    if (family) own5.fontFamily = familyOf3(family) ?? own5.fontFamily;
     const weight = get4("font-weight");
     if (weight) own5.bold = weight === "bold" || weight === "bolder" || Number(weight) >= 600;
     const fontStyle = get4("font-style");
@@ -125221,7 +125377,7 @@ function pourItems(placements, mode3) {
     while (parent[at2] !== at2) at2 = parent[at2];
     return at2;
   };
-  const join41 = (a, b) => {
+  const join42 = (a, b) => {
     const ra = find2(a);
     const rb = find2(b);
     if (ra !== rb) parent[Math.max(ra, rb)] = Math.min(ra, rb);
@@ -125233,17 +125389,17 @@ function pourItems(placements, mode3) {
       const ba = boxOf7(a);
       const bb = boxOf7(b);
       if (mode3 === "rows") {
-        if (spanOverlap(ba.y0, ba.y1, bb.y0, bb.y1) >= 0.5) join41(i, j);
+        if (spanOverlap(ba.y0, ba.y1, bb.y0, bb.y1) >= 0.5) join42(i, j);
       } else if (mode3 === "columns") {
-        if (spanOverlap(ba.x0, ba.x1, bb.x0, bb.x1) >= 0.5) join41(i, j);
+        if (spanOverlap(ba.x0, ba.x1, bb.x0, bb.x1) >= 0.5) join42(i, j);
       } else {
         const [upper, lower3, top, bottom] = ba.y0 <= bb.y0 ? [a, b, ba, bb] : [b, a, bb, ba];
         const gap = bottom.y0 - top.y1;
-        if (lower3 !== upper && isLabelText(upper) && !isMarkerText(upper) && !isMarkerText(lower3) && (lower3.text ?? "").trim().length > (upper.text ?? "").trim().length * 1.5 && spanOverlap(ba.x0, ba.x1, bb.x0, bb.x1) >= 0.5 && gap > -0.25 * (top.y1 - top.y0) && gap <= 1.5 * (top.y1 - top.y0)) join41(i, j);
+        if (lower3 !== upper && isLabelText(upper) && !isMarkerText(upper) && !isMarkerText(lower3) && (lower3.text ?? "").trim().length > (upper.text ?? "").trim().length * 1.5 && spanOverlap(ba.x0, ba.x1, bb.x0, bb.x1) >= 0.5 && gap > -0.25 * (top.y1 - top.y0) && gap <= 1.5 * (top.y1 - top.y0)) join42(i, j);
         const marker = isMarkerText(a) ? ba : isMarkerText(b) ? bb : void 0;
         if (marker && spanOverlap(ba.y0, ba.y1, bb.y0, bb.y1) >= 0.5) {
           const across = Math.max(ba.x0, bb.x0) - Math.min(ba.x1, bb.x1);
-          if (across <= 2 * Math.max(marker.x1 - marker.x0, marker.y1 - marker.y0)) join41(i, j);
+          if (across <= 2 * Math.max(marker.x1 - marker.x0, marker.y1 - marker.y0)) join42(i, j);
         }
       }
     }
@@ -125456,20 +125612,20 @@ function colourTargetOf(mapping, ground, tokens3, themed) {
   }
   return resolve8(mapping.to, mapping.toPath);
 }
-function monoClassFamily(family2) {
-  if (FONT_ALIASES[normaliseFamily(family2)] === "mono") return true;
-  return mapFontsToBrand([family2], { brand: "\0brand", mono: "\0mono" }).get(family2) === "\0mono";
+function monoClassFamily(family) {
+  if (FONT_ALIASES[normaliseFamily(family)] === "mono") return true;
+  return mapFontsToBrand([family], { brand: "\0brand", mono: "\0mono" }).get(family) === "\0mono";
 }
 function codeFamilies(plan, faces) {
   const mono = faces.mono;
   if (!mono) return () => false;
   const monoKey = normaliseFamily(mono);
   const mapped = new Map(plan.fonts.map((mapping) => [mapping.from, normaliseFamily(mapping.to)]));
-  return (family2) => {
-    if (!family2) return false;
-    const to = mapped.get(family2);
+  return (family) => {
+    if (!family) return false;
+    const to = mapped.get(family);
     if (to !== void 0) return to === monoKey;
-    return normaliseFamily(family2) === monoKey || monoClassFamily(family2);
+    return normaliseFamily(family) === monoKey || monoClassFamily(family);
   };
 }
 function hasWords(object5) {
@@ -128369,9 +128525,9 @@ async function measureCore(spec, shaper, draw) {
     y += top + bottom;
   }
   const uncoveredChars = [...new Set([...uncovered.values()].flatMap((set) => [...set]))];
-  for (const [family2, set] of uncovered) {
+  for (const [family, set] of uncovered) {
     const list4 = [...set].slice(0, 8).map((c) => `"${c}" (U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")})`).join(", ");
-    notes.push(`${family2} has no glyph for ${set.size} character${set.size === 1 ? "" : "s"} (${list4}${set.size > 8 ? ", ..." : ""}). The canvas draws them in a fallback font, so the lines that hold them may break and stand taller than measured here; they are marked near the edge.`);
+    notes.push(`${family} has no glyph for ${set.size} character${set.size === 1 ? "" : "s"} (${list4}${set.size > 8 ? ", ..." : ""}). The canvas draws them in a fallback font, so the lines that hold them may break and stand taller than measured here; they are marked near the edge.`);
   }
   if (dictionaryLines)
     notes.push("Thai, Lao, Khmer and Myanmar text breaks between words by dictionary in the browser; here it breaks only at spaces or anywhere, so the lines that hold it are marked near the edge.");
@@ -131166,10 +131322,10 @@ function roundedRectSubpath(x, y, w, h, rx, ry) {
     { op: "C", x1: x, y1: y + ry - ky, x2: x + rx - kx, y2: y, x: x + rx, y }
   ] };
 }
-function fontIdFor(family2, google) {
-  const slug4 = family2.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function fontIdFor(family, google) {
+  const slug4 = family.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   if (!slug4) return TEXT_DEFAULTS.fontFamily;
-  return google.has(family2.trim().toLowerCase()) ? `gfont-${slug4}` : slug4;
+  return google.has(family.trim().toLowerCase()) ? `gfont-${slug4}` : slug4;
 }
 function fontVariantId(weight, italic) {
   const w = clamp(Math.round(weight / 100) * 100, 100, 900);
@@ -131296,14 +131452,14 @@ function textContentRecord(t, google, nextKey) {
     const runs2 = p.runs.filter((r5) => typeof r5.text === "string");
     if (!runs2.length) return null;
     const spans = runs2.map((r5) => {
-      const family2 = r5.fontFamily && r5.fontFamily.trim() || TEXT_DEFAULTS.fontFamily;
+      const family = r5.fontFamily && r5.fontFamily.trim() || TEXT_DEFAULTS.fontFamily;
       const weight = clamp(Math.round(fin2(r5.fontWeight, TEXT_DEFAULTS.fontWeight) / 100) * 100, 100, 900);
       const italic = r5.italic === true;
       const c = parsePenpotColor(r5.color ?? "#000000") ?? { hex: "#000000", alpha: 1 };
       const rec2 = {
         text: r5.text,
-        fontId: fontIdFor(family2, google),
-        fontFamily: family2,
+        fontId: fontIdFor(family, google),
+        fontFamily: family,
         fontVariantId: fontVariantId(weight, italic),
         fontSize: String(r4(Math.max(1, fin2(r5.fontSize, TEXT_DEFAULTS.fontSize)))),
         fontWeight: String(weight),
@@ -131967,7 +132123,7 @@ function boxesToPenpotDoc(boxesIn, o) {
     if (kind === "text") {
       const text14 = str6(b.text);
       if (!text14.trim()) return null;
-      const family2 = familyOf9(b.font);
+      const family = familyOf9(b.font);
       const weight = weightOf(b);
       const fg = color6(b.fg) ?? "#000000";
       const size = Math.max(1, Math.round(fin2(b.fontSize, 48)));
@@ -131987,7 +132143,7 @@ function boxesToPenpotDoc(boxesIn, o) {
           const rp = parsePenpotColor(rc) ?? { hex: "#000000", alpha: 1 };
           return {
             text: r5.text,
-            fontFamily: r5.family ? familyOf9(r5.family) : family2,
+            fontFamily: r5.family ? familyOf9(r5.family) : family,
             fontWeight: r5.weight ?? weight,
             italic: r5.italic === true,
             fontSize: size,
@@ -131998,7 +132154,7 @@ function boxesToPenpotDoc(boxesIn, o) {
             decoration: r5.decoration
           };
         });
-        if (!runs2.length) runs2.push({ text: "", fontFamily: family2, fontWeight: weight, fontSize: size, lineHeight: lh, letterSpacing: tracking, color: fg });
+        if (!runs2.length) runs2.push({ text: "", fontFamily: family, fontWeight: weight, fontSize: size, lineHeight: lh, letterSpacing: tracking, color: fg });
         return { align, runs: runs2 };
       });
       shape = { ...base, type: "text", paragraphs: paragraphs2, valign: valignRaw === "top" ? "top" : valignRaw === "bottom" ? "bottom" : "center", growType: "fixed" };
@@ -134422,10 +134578,10 @@ function withPreviewLink(text14, slot, ref2) {
   const slots = [...kept2.map((entry2) => [entry2.slot, entry2.ref]), [slot, plain]].slice(-PREVIEW_LINK_ENTRIES);
   return JSON.stringify({ v: 1, slots });
 }
-function mayHaveLostPicture(record51) {
-  if (!record51 || readPreviewRef(record51.preview)) return false;
-  if (typeof record51.thumb === "string" && record51.thumb) return false;
-  return typeof record51.formatVersion !== "number" || record51.formatVersion < 5;
+function mayHaveLostPicture(record52) {
+  if (!record52 || readPreviewRef(record52.preview)) return false;
+  if (typeof record52.thumb === "string" && record52.thumb) return false;
+  return typeof record52.formatVersion !== "number" || record52.formatVersion < 5;
 }
 var PREVIEW_TYPES, PREVIEW_ROUTES, PREVIEW_MAX_BYTES, MAX_SIDE, HEX32, PREVIEW_LINK_ENTRIES;
 var init_session_preview = __esm({
@@ -134445,8 +134601,8 @@ var init_session_preview = __esm({
 function sessionVersionStamp() {
   return { formatVersion: SESSION_FORMAT_VERSION, engineVersion: ENGINE_VERSION };
 }
-function sessionRightsDecisions(record51) {
-  const raw = record51?.rightsDecisions;
+function sessionRightsDecisions(record52) {
+  const raw = record52?.rightsDecisions;
   if (!Array.isArray(raw)) return null;
   const out = /* @__PURE__ */ new Map();
   for (const entry2 of raw.slice(0, 200)) {
@@ -134463,25 +134619,25 @@ function sessionRightsDecisions(record51) {
   }
   return out.size ? [...out.values()] : null;
 }
-function sessionEmojiStamp(record51) {
-  const stamp3 = record51?.emoji;
+function sessionEmojiStamp(record52) {
+  const stamp3 = record52?.emoji;
   if (!stamp3 || typeof stamp3 !== "object") return null;
   const { emoji, emojifx, emojistyle } = stamp3;
   if (typeof emoji !== "string" || !emoji.trim()) return null;
   return { emoji: emoji.trim(), emojifx: typeof emojifx === "string" ? emojifx.trim() : "", ...typeof emojistyle === "string" ? { emojistyle } : {} };
 }
-function sessionPreviewRef(record51) {
-  return readPreviewRef(record51?.preview);
+function sessionPreviewRef(record52) {
+  return readPreviewRef(record52?.preview);
 }
-function migrateSessionRecord(record51, log) {
-  if (!record51 || typeof record51 !== "object") return null;
-  const data = record51.data;
+function migrateSessionRecord(record52, log) {
+  if (!record52 || typeof record52 !== "object") return null;
+  const data = record52.data;
   if (data == null || typeof data !== "object") return null;
-  const raw = record51.formatVersion;
+  const raw = record52.formatVersion;
   const fromVersion = typeof raw === "number" && Number.isFinite(raw) ? raw : 0;
   if (fromVersion > SESSION_READER_VERSION) {
     log?.("warn", "saved session was written by a newer version of the app - reading it as-is", {
-      slot: record51.slot,
+      slot: record52.slot,
       recordFormatVersion: fromVersion,
       readerFormatVersion: SESSION_READER_VERSION
     });
@@ -135961,7 +136117,7 @@ function compareStructure(before, after, options2, budget3) {
     const { a, b, left, right } = queue2.pop();
     if (a === b && (a === null || typeof a !== "object")) continue;
     const arrays = Array.isArray(a) && Array.isArray(b);
-    if (arrays || record21(a) && record21(b)) {
+    if (arrays || record22(a) && record22(b)) {
       if (seenA.has(a) || seenB.has(b)) {
         budget3.limit("Repeated or cyclic object references were not compared.");
         continue;
@@ -135986,7 +136142,7 @@ function compareStructure(before, after, options2, budget3) {
           const map = /* @__PURE__ */ new Map();
           for (let i = 0; i < items2.length; i++) {
             const item2 = items2[i];
-            if (!record21(item2) || typeof item2.id !== "string" || map.has(item2.id)) return null;
+            if (!record22(item2) || typeof item2.id !== "string" || map.has(item2.id)) return null;
             map.set(item2.id, i);
           }
           return map;
@@ -136018,7 +136174,7 @@ function compareStructure(before, after, options2, budget3) {
         else queue2.push({ a: ar[key2], b: br[key2], left: lp, right: rp });
       }
     } else {
-      if ([a, b].some((v) => typeof v === "function" || typeof v === "symbol" || v && typeof v === "object" && !Array.isArray(v) && !record21(v))) {
+      if ([a, b].some((v) => typeof v === "function" || typeof v === "symbol" || v && typeof v === "object" && !Array.isArray(v) && !record22(v))) {
         budget3.limit("Only plain structured data is supported.");
         continue;
       }
@@ -136026,12 +136182,12 @@ function compareStructure(before, after, options2, budget3) {
     }
   }
 }
-var record21;
+var record22;
 var init_compare_structure = __esm({
   "engine/src/compare-structure.ts"() {
     "use strict";
     init_compare_budget();
-    record21 = (value2) => !!value2 && typeof value2 === "object" && (Object.getPrototypeOf(value2) === Object.prototype || Object.getPrototypeOf(value2) === null);
+    record22 = (value2) => !!value2 && typeof value2 === "object" && (Object.getPrototypeOf(value2) === Object.prototype || Object.getPrototypeOf(value2) === null);
   }
 });
 
@@ -137734,8 +137890,8 @@ ${signals.findings.map((f) => f.label).join("\n")}`;
       break;
     }
     case "schema": {
-      const { default: Ajv10 } = await import("ajv");
-      const ajv4 = new Ajv10({ allErrors: true, strict: true, validateFormats: false });
+      const { default: Ajv11 } = await import("ajv");
+      const ajv4 = new Ajv11({ allErrors: true, strict: true, validateFormats: false });
       const validate = ajv4.compile(JSON.parse(s("schema")));
       const valid2 = validate(JSON.parse(text14));
       out = valid2 ? "Valid against this schema." : JSON.stringify(validate.errors, null, 2);
@@ -138014,11 +138170,11 @@ function learningLinkAllowed(href) {
 }
 function validLearningRichText(value2) {
   let count4 = 0, size = 0;
-  const record51 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const record52 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   const keys2 = (v, allowed) => Object.keys(v).every((k) => allowed.includes(k));
   const blocks = ["paragraph", "heading", "bulletList", "orderedList", "blockquote"];
   const visit2 = (v, parent, depth) => {
-    if (!record51(v) || ++count4 > 1e4 || depth > 12 || !keys2(v, ["type", "attrs", "content", "marks", "text"]))
+    if (!record52(v) || ++count4 > 1e4 || depth > 12 || !keys2(v, ["type", "attrs", "content", "marks", "text"]))
       return false;
     const type = String(v.type);
     const allowed = parent === "" ? ["doc"] : ["paragraph", "heading"].includes(parent) ? ["text", "hardBreak"] : ["bulletList", "orderedList"].includes(parent) ? ["listItem"] : blocks;
@@ -138030,7 +138186,7 @@ function validLearningRichText(value2) {
       if (size > 1e5) return false;
     }
     if (v.attrs !== void 0) {
-      if (!record51(v.attrs)) return false;
+      if (!record52(v.attrs)) return false;
       if (type === "heading") {
         if (!keys2(v.attrs, ["level"]) || v.attrs.level !== 2 && v.attrs.level !== 3) return false;
       } else if (type === "orderedList") {
@@ -138043,16 +138199,16 @@ function validLearningRichText(value2) {
         return false;
       const seen = /* @__PURE__ */ new Set();
       for (const mark of v.marks) {
-        if (!record51(mark) || !keys2(mark, ["type", "attrs"]) || !["bold", "italic", "underline", "code", "link"].includes(String(mark.type)) || seen.has(mark.type))
+        if (!record52(mark) || !keys2(mark, ["type", "attrs"]) || !["bold", "italic", "underline", "code", "link"].includes(String(mark.type)) || seen.has(mark.type))
           return false;
         seen.add(mark.type);
         if (mark.type === "link") {
-          if (!record51(mark.attrs) || !keys2(mark.attrs, ["href", "target", "rel", "class"]) || typeof mark.attrs.href !== "string" || !learningLinkAllowed(mark.attrs.href))
+          if (!record52(mark.attrs) || !keys2(mark.attrs, ["href", "target", "rel", "class"]) || typeof mark.attrs.href !== "string" || !learningLinkAllowed(mark.attrs.href))
             return false;
           for (const k of ["target", "rel", "class"])
             if (mark.attrs[k] !== void 0 && mark.attrs[k] !== null && typeof mark.attrs[k] !== "string")
               return false;
-        } else if (mark.attrs !== void 0 && (!record51(mark.attrs) || Object.keys(mark.attrs).length))
+        } else if (mark.attrs !== void 0 && (!record52(mark.attrs) || Object.keys(mark.attrs).length))
           return false;
       }
     }
@@ -138092,7 +138248,7 @@ var init_authoring = __esm({
 });
 
 // engine/src/learning/module.ts
-function record22(v) {
+function record23(v) {
   return !!v && typeof v === "object" && !Array.isArray(v);
 }
 function text9(v, max = LEARNING_LIMITS.text) {
@@ -138120,7 +138276,7 @@ function parseLearningModule(value2) {
   const bad = () => {
     throw new Error("This learning module is invalid or uses an unsupported version.");
   };
-  if (!record22(value2) || ![1, 2].includes(Number(value2.schemaVersion)) || typeof value2.schemaVersion !== "number" || !id2(value2.id) || !Number.isSafeInteger(value2.revision) || Number(value2.revision) < 1)
+  if (!record23(value2) || ![1, 2].includes(Number(value2.schemaVersion)) || typeof value2.schemaVersion !== "number" || !id2(value2.id) || !Number.isSafeInteger(value2.revision) || Number(value2.revision) < 1)
     return bad();
   if (!keys(
     value2,
@@ -138140,17 +138296,17 @@ function parseLearningModule(value2) {
   };
   const sections = /* @__PURE__ */ new Set();
   for (const section of value2.sections) {
-    if (!record22(section) || !unique3(section.id) || !text9(section.title, 500) || !keys(section, "id title"))
+    if (!record23(section) || !unique3(section.id) || !text9(section.title, 500) || !keys(section, "id title"))
       return bad();
     sections.add(String(section.id));
   }
   let blocks = 0;
   for (const lesson of value2.lessons) {
-    if (!record22(lesson) || !unique3(lesson.id) || !text9(lesson.title, 500) || typeof lesson.required !== "boolean" || !Array.isArray(lesson.blocks) || !keys(lesson, "id title required sectionId blocks"))
+    if (!record23(lesson) || !unique3(lesson.id) || !text9(lesson.title, 500) || typeof lesson.required !== "boolean" || !Array.isArray(lesson.blocks) || !keys(lesson, "id title required sectionId blocks"))
       return bad();
     if (lesson.sectionId !== void 0 && !sections.has(String(lesson.sectionId))) return bad();
     for (const block of lesson.blocks) {
-      if (++blocks > LEARNING_LIMITS.blocks || !record22(block) || !unique3(block.id) || !kinds.has(String(block.kind)) || !keys(block, "id kind text richText quiz description decorative transcript captions source"))
+      if (++blocks > LEARNING_LIMITS.blocks || !record23(block) || !unique3(block.id) || !kinds.has(String(block.kind)) || !keys(block, "id kind text richText quiz description decorative transcript captions source"))
         return bad();
       if (value2.schemaVersion === 1 && (block.richText !== void 0 || block.quiz !== void 0 || block.kind === "quiz"))
         return bad();
@@ -138165,12 +138321,12 @@ function parseLearningModule(value2) {
       if (block.decorative !== void 0 && typeof block.decorative !== "boolean") return bad();
       if (block.source !== void 0) {
         const s = block.source;
-        if (!record22(s) || !["asset", "session"].includes(String(s.kind)) || !keys(s, "kind asset slot toolId toolVersion values capturedAt pageIds motion"))
+        if (!record23(s) || !["asset", "session"].includes(String(s.kind)) || !keys(s, "kind asset slot toolId toolVersion values capturedAt pageIds motion"))
           return bad();
-        if (s.kind === "session" && (s.slot !== void 0 && !text9(s.slot, 500) || !id2(s.toolId) || !record22(s.values)))
+        if (s.kind === "session" && (s.slot !== void 0 && !text9(s.slot, 500) || !id2(s.toolId) || !record23(s.values)))
           return bad();
         if (s.kind === "asset") {
-          if (!record22(s.asset) || !text9(s.asset.id, 2e3) || !text9(s.asset.format, 40) || typeof s.asset.url !== "string" || !assetTypes.has(String(s.asset.type)) || !["library", "user", "remote"].includes(String(s.asset.source)))
+          if (!record23(s.asset) || !text9(s.asset.id, 2e3) || !text9(s.asset.format, 40) || typeof s.asset.url !== "string" || !assetTypes.has(String(s.asset.type)) || !["library", "user", "remote"].includes(String(s.asset.source)))
             return bad();
         }
         if (s.toolVersion !== void 0 && !text9(s.toolVersion, 100)) return bad();
@@ -138415,9 +138571,9 @@ async function compileLearningModule(input, releaseId, resolve8, hash, onProgres
           compiled4.files = [];
           for (const part of parts) {
             const mime2 = part.mime.split(";")[0].toLowerCase();
-            const family2 = block.kind === "slides" ? "image" : block.kind;
+            const family = block.kind === "slides" ? "image" : block.kind;
             const extension = extensions[mime2];
-            if (!extension || family2 !== "resource" && !mime2.startsWith(`${family2}/`) || family2 === "resource" && !["text/plain", "application/pdf"].includes(mime2))
+            if (!extension || family !== "resource" && !mime2.startsWith(`${family}/`) || family === "resource" && !["text/plain", "application/pdf"].includes(mime2))
               throw new Error(
                 `${lesson.title}: unsupported ${block.kind} format ${mime2}. Export a supported media file first.`
               );
@@ -138838,7 +138994,7 @@ function onInput(ctx){return sourceRun('onInput',ctx);}
 });
 
 // engine/src/studio3d-camera-path.ts
-function record23(value2) {
+function record24(value2) {
   return value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
 }
 function studioRestPose(scene) {
@@ -138986,7 +139142,7 @@ function studioCameraPreset(kind, view, amount = 1) {
   }
 }
 function studioCameraKeyFromView(values) {
-  const camera = record23(values.camera), target2 = record23(values.target);
+  const camera = record24(values.camera), target2 = record24(values.target);
   return {
     azimuth: num13(camera.azimuth, 25),
     elevation: num13(camera.elevation, 14),
@@ -139022,7 +139178,7 @@ function studioCameraFromKey(values, which) {
   const wanted = typeof which === "string" ? which.trim().toLowerCase() : "";
   const key2 = typeof which === "number" ? rows3[which] : wanted ? rows3.find((row) => studioCameraKeyName(row).toLowerCase() === wanted) : void 0;
   if (!key2) throw new Error("That camera key does not exist.");
-  const target2 = record23(values.target);
+  const target2 = record24(values.target);
   return [
     {
       id: "camera",
@@ -139099,7 +139255,7 @@ var init_studio3d_camera_path = __esm({
 });
 
 // engine/src/studio3d-arrangement.ts
-function record24(value2) {
+function record25(value2) {
   return value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
 }
 function studioArrangementRows(values) {
@@ -139107,7 +139263,7 @@ function studioArrangementRows(values) {
     throw new Error("Add at least one object to the arrangement.");
   if (values.objects.length > STUDIO_ARRANGEMENT_LIMIT)
     throw new Error(`Use up to ${STUDIO_ARRANGEMENT_LIMIT} objects in one arrangement.`);
-  return values.objects.map(record24);
+  return values.objects.map(record25);
 }
 function studioObjectId(row, index2, taken) {
   const authored = String(row.id ?? "").trim().toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -139198,7 +139354,7 @@ var init_studio3d_arrangement = __esm({
 });
 
 // engine/src/studio3d-collection.ts
-function record25(value2) {
+function record26(value2) {
   return value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
 }
 function number6(value2, fallback, min, max) {
@@ -139210,7 +139366,7 @@ function items(values) {
     throw new Error("Add at least one item to the collection.");
   if (values.subjects.length > STUDIO_COLLECTION_LIMIT)
     throw new Error(`Use up to ${STUDIO_COLLECTION_LIMIT} items in one collection.`);
-  return values.subjects.map(record25);
+  return values.subjects.map(record26);
 }
 function subjectIds(rows3) {
   const taken = /* @__PURE__ */ new Set();
@@ -139234,7 +139390,7 @@ function itemValues2(values, item2) {
   const kind = item2.kind === "model" ? "model" : item2.kind === "primitive" ? "primitive" : item2.kind === "text" ? "text" : "artwork";
   const scale = number6(item2.scale, 1, 0.5, 2);
   const offsetX = number6(item2.offsetX, 0, -5, 5), offsetY = number6(item2.offsetY, 0, -5, 5);
-  const transform2 = record25(values.transform), position = record25(values.position);
+  const transform2 = record26(values.transform), position = record26(values.position);
   const corrections = {};
   if (scale !== 1)
     corrections.transform = { ...transform2, scale: number6(transform2.scale, 1, 0.1, 5) * scale };
@@ -139244,7 +139400,7 @@ function itemValues2(values, item2) {
       y: number6(position.y, 0.1, -5, 5) + offsetY,
       z: number6(position.z, 0, -5, 5)
     };
-  const camera = record25(values.camera);
+  const camera = record26(values.camera);
   const framing = { ...camera };
   if (enabled2(item2.ownFraming))
     for (const key2 of ["azimuth", "elevation", "fov", "zoom", "panX", "panY", "panZ"]) {
@@ -139321,7 +139477,7 @@ function studioFocusEdit(values, distance4) {
   });
 }
 function studioCollectionSize(values) {
-  const size = record25(values.collectionSize);
+  const size = record26(values.collectionSize);
   const edge = (value2) => {
     const n7 = Number(value2);
     return Math.max(64, Math.min(4096, Number.isFinite(n7) && n7 > 0 ? Math.round(n7) : 1024));
@@ -139568,7 +139724,7 @@ var init_studio3d_motion = __esm({
 });
 
 // engine/src/studio3d.ts
-function record26(value2) {
+function record27(value2) {
   return value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
 }
 function number7(value2, fallback, min, max) {
@@ -139587,15 +139743,15 @@ function enabled3(value2, fallback = false) {
   return fallback;
 }
 function vector(value2, keys2, defaults2, limit3) {
-  const v = record26(value2);
+  const v = record27(value2);
   return keys2.map((key2, i) => number7(v[key2], defaults2[i], -limit3, limit3));
 }
 function asset(value2) {
-  const v = record26(value2);
+  const v = record27(value2);
   return {
     id: String(v.id || ""),
     url: typeof v.url === "string" ? v.url : "",
-    name: String(v.name || v.filename || record26(v.meta).name || v.url || ""),
+    name: String(v.name || v.filename || record27(v.meta).name || v.url || ""),
     format: String(v.format || "").toLowerCase()
   };
 }
@@ -139637,10 +139793,10 @@ function studioFinish(finish3) {
   }
 }
 function textSettings(v) {
-  const family2 = String(v.wordFont || "sans").replace(/[^\w -]/g, "").trim();
+  const family = String(v.wordFont || "sans").replace(/[^\w -]/g, "").trim();
   return {
     text: "",
-    font: family2 || "sans",
+    font: family || "sans",
     weight: Math.round(number7(v.wordWeight, 700, 100, 900) / 100) * 100,
     tracking: number7(v.wordTracking, 0, -0.2, 1),
     lineHeight: number7(v.wordLineHeight, 1.1, 0.7, 2),
@@ -139719,9 +139875,9 @@ function arrangementObjects(v) {
   });
 }
 function buildStudioScene(input) {
-  const wrapper = record26(input);
+  const wrapper = record27(input);
   if (wrapper.version !== 1) throw new Error("This studio recipe version is not supported.");
-  const v = studioActiveValues(record26(wrapper.values));
+  const v = studioActiveValues(record27(wrapper.values));
   const arrangement = v.source === "arrangement";
   const objects = arrangement ? arrangementObjects(v) : [];
   if (arrangement && !objects.some((object5) => object5.visible && !object5.pending))
@@ -139748,7 +139904,7 @@ function buildStudioScene(input) {
     ["soft", "dramatic", "electric", "warm", "custom"],
     "dramatic"
   );
-  const drama = number7(v.drama, 0.7, 0, 1), light = record26(v.lightLevels);
+  const drama = number7(v.drama, 0.7, 0, 1), light = record27(v.lightLevels);
   const intensity = number7(light.key, 2.5, 0, 20), fill2 = number7(light.fill, 0.7, 0, 20), rim = number7(light.rim, 3, 0, 20);
   const softness = number7(v.softness, 1.5, 0, 5);
   const placed2 = (role) => vector(v[`${role}Position`], ["x", "y", "z"], STUDIO_PRESET_LIGHT_POSITIONS[role], 30);
@@ -139796,7 +139952,7 @@ function buildStudioScene(input) {
       throw new Error("Add at least one light to the custom studio.");
     if (v.lights.length > 8) throw new Error("A studio supports up to eight lights.");
     lights = v.lights.map((row, i) => {
-      const l = record26(row);
+      const l = record27(row);
       const kind2 = choice2(l.kind, ["directional", "point", "spot", "area"], "directional");
       return {
         id: `light-${i + 1}`,
@@ -139809,7 +139965,7 @@ function buildStudioScene(input) {
       };
     });
   }
-  const camera = record26(v.camera), shape = record26(v.shape), transform2 = record26(v.transform), target2 = record26(v.target);
+  const camera = record27(v.camera), shape = record27(v.shape), transform2 = record27(v.transform), target2 = record27(v.target);
   const backdrop = asset(v.backdropImage);
   const background = color2(v.background, secondary);
   const environmentKind = choice2(
@@ -139827,7 +139983,7 @@ function buildStudioScene(input) {
   if (rows3.length > 32) throw new Error("A studio supports up to 32 material overrides.");
   const seen = /* @__PURE__ */ new Set();
   const overrides = rows3.map((row, i) => {
-    const m2 = record26(row), slot = String(m2.slot || i + 1).trim();
+    const m2 = record27(row), slot = String(m2.slot || i + 1).trim();
     if (seen.has(slot)) throw new Error(`Material slot ${slot} has more than one override.`);
     seen.add(slot);
     const finish3 = typeof m2.finish === "string" && FINISHES.includes(m2.finish) ? m2.finish : void 0;
@@ -139972,7 +140128,7 @@ function cameraKeys(v) {
   if (rows3.length > STUDIO_CAMERA_KEY_LIMIT)
     throw new Error(`A camera path holds up to ${STUDIO_CAMERA_KEY_LIMIT} keys.`);
   return rows3.map((row, i) => {
-    const k = record26(row);
+    const k = record27(row);
     const name = String(k.name || "").trim().slice(0, STUDIO_CAMERA_KEY_NAME_LIMIT);
     return {
       ...name ? { name } : {},
@@ -140064,7 +140220,7 @@ function studioKeyField(key2) {
   const dot = key2.indexOf(".");
   return dot < 0 ? null : key2.slice(dot + 1);
 }
-function record27(value2) {
+function record28(value2) {
   return value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
 }
 function clone4(value2) {
@@ -140079,9 +140235,9 @@ function studioLookOf(values) {
       if (values[id3] !== void 0) look3[id3] = clone4(values[id3]);
       continue;
     }
-    const from = record27(values[id3]);
+    const from = record28(values[id3]);
     if (from[field3] === void 0) continue;
-    const into = record27(look3[id3]);
+    const into = record28(look3[id3]);
     into[field3] = clone4(from[field3]);
     look3[id3] = into;
   }
@@ -140098,9 +140254,9 @@ function studioApplyLook(values, look3, overrides = []) {
       if (look3[id3] !== void 0) next2[id3] = clone4(look3[id3]);
       continue;
     }
-    const from = record27(look3[id3]);
+    const from = record28(look3[id3]);
     if (from[field3] === void 0) continue;
-    next2[id3] = { ...record27(next2[id3]), [field3]: clone4(from[field3]) };
+    next2[id3] = { ...record28(next2[id3]), [field3]: clone4(from[field3]) };
   }
   return next2;
 }
@@ -140286,7 +140442,7 @@ function summarizeBrandStyles(mode3, rows3, sampled = 0, truncated = false) {
   const entries = Array.isArray(rows3) ? rows3 : [];
   const values = /* @__PURE__ */ new Map();
   for (const row of entries.slice(0, 2400)) {
-    if (!record28(row) || typeof row.property !== "string" || !properties.has(row.property) || typeof row.value !== "string") continue;
+    if (!record29(row) || typeof row.property !== "string" || !properties.has(row.property) || typeof row.value !== "string") continue;
     const value2 = row.value.trim().replace(/\s+/g, " ");
     if (!value2 || value2.length > 160 || /[<>{};\\]|url\s*\(|var\s*\(/i.test(value2)) continue;
     const property4 = row.property;
@@ -140309,13 +140465,13 @@ function summarizeBrandStyles(mode3, rows3, sampled = 0, truncated = false) {
   };
 }
 function readBrandStyleEvidence(value2) {
-  if (!record28(value2) || value2.version !== 1 || value2.mode !== "computed" && value2.mode !== "declared") return null;
+  if (!record29(value2) || value2.version !== 1 || value2.mode !== "computed" && value2.mode !== "declared") return null;
   const evidence = summarizeBrandStyles(value2.mode, value2.values, typeof value2.sampled === "number" ? value2.sampled : 0, value2.truncated === true);
   const viewport = value2.viewport;
-  if (record28(viewport) && typeof viewport.width === "number" && typeof viewport.height === "number" && Number.isFinite(viewport.width) && Number.isFinite(viewport.height) && viewport.width > 0 && viewport.width < 1e5 && viewport.height > 0 && viewport.height < 1e5 && (viewport.scheme === "light" || viewport.scheme === "dark")) evidence.viewport = { width: viewport.width, height: viewport.height, scheme: viewport.scheme };
+  if (record29(viewport) && typeof viewport.width === "number" && typeof viewport.height === "number" && Number.isFinite(viewport.width) && Number.isFinite(viewport.height) && viewport.width > 0 && viewport.width < 1e5 && viewport.height > 0 && viewport.height < 1e5 && (viewport.scheme === "light" || viewport.scheme === "dark")) evidence.viewport = { width: viewport.width, height: viewport.height, scheme: viewport.scheme };
   return evidence;
 }
-var BRAND_STYLE_PROPERTIES, properties, record28;
+var BRAND_STYLE_PROPERTIES, properties, record29;
 var init_brand_evidence = __esm({
   "engine/src/brand-evidence.ts"() {
     "use strict";
@@ -140333,17 +140489,17 @@ var init_brand_evidence = __esm({
       "border-top-left-radius"
     ];
     properties = new Set(BRAND_STYLE_PROPERTIES);
-    record28 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record29 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   }
 });
 
 // engine/src/brand-context.ts
 function brandContext(doc, opts = {}) {
   const tokens3 = createTokenSet(doc, { theme: opts.theme });
-  const raw = record29(doc) ? doc : {};
-  const extensions3 = record29(raw.$extensions) ? raw.$extensions : {};
-  const vendor = record29(extensions3[TOKEN_EXT]) ? extensions3[TOKEN_EXT] : {};
-  const reference3 = record29(vendor.reference) ? vendor.reference : {};
+  const raw = record30(doc) ? doc : {};
+  const extensions3 = record30(raw.$extensions) ? raw.$extensions : {};
+  const vendor = record30(extensions3[TOKEN_EXT]) ? extensions3[TOKEN_EXT] : {};
+  const reference3 = record30(vendor.reference) ? vendor.reference : {};
   const entries = tokens3.query();
   const colors = tokens3.colors().map((c) => ({ path: c.path, value: c.value, name: c.name }));
   const fonts = entries.filter((e) => e.type === "fontFamily").flatMap((e) => {
@@ -140357,7 +140513,10 @@ function brandContext(doc, opts = {}) {
     ...typeof reference3.sha256 === "string" && /^[a-f0-9]{64}$/i.test(reference3.sha256) ? { sha256: reference3.sha256 } : {}
   } : null;
   const styles = readBrandStyleEvidence(reference3.styles);
+  const communications = communicationsOf(doc);
   return {
+    ...communications.state === "readable" ? { communications: communications.communications } : {},
+    ...communications.state === "unreadable" ? { communicationRecord: { state: communications.state, problems: communications.problems } } : {},
     format: "lolly-design-context",
     version: 1,
     name: opts.name ?? readDesignSystemIdentity(doc)?.label ?? text10(vendor.name) ?? "Design system",
@@ -140384,19 +140543,20 @@ function brandContext(doc, opts = {}) {
   };
 }
 function contextTokens(value2) {
-  if (!record29(value2)) return value2;
+  if (!record30(value2)) return value2;
   if (value2.format === "lolly-design-context") return value2.version === 1 ? value2.tokens : null;
   if (value2.format === "lolly-reference") return value2.version === 1 ? value2.proposedTokens : null;
   return value2;
 }
-var record29, text10;
+var record30, text10;
 var init_brand_context = __esm({
   "engine/src/brand-context.ts"() {
     "use strict";
+    init_communications();
     init_tokens2();
     init_design_system();
     init_brand_evidence();
-    record29 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record30 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     text10 = (v, limit3 = 180) => typeof v === "string" && v.trim() ? v.trim().slice(0, limit3) : void 0;
   }
 });
@@ -140411,7 +140571,7 @@ function checkBrandDesign(boxes2, doc, opts = {}) {
     const parsed = parseColor(c.value);
     return !!parsed && parsed.alpha > 0;
   });
-  const allowedFonts = new Set(context.fonts.map((f) => family(f.value)));
+  const allowedFonts = new Set(context.fonts.flatMap((f) => families(f.value)));
   const allowedAssets = new Set(context.assets.map((a) => a.id));
   const catalogAssets2 = new Set(Array.isArray(opts.assets) ? opts.assets.filter((id3) => typeof id3 === "string") : []);
   const guestColours = new Set((Array.isArray(opts.guest?.colours) ? opts.guest.colours : []).map((c) => {
@@ -140421,7 +140581,7 @@ function checkBrandDesign(boxes2, doc, opts = {}) {
   const guestAssets = new Set((Array.isArray(opts.guest?.assets) ? opts.guest.assets : []).filter((id3) => typeof id3 === "string"));
   let uploads = 0;
   const nearest3 = /* @__PURE__ */ new Map();
-  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record30) : [];
+  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record31) : [];
   if (!Array.isArray(boxes2)) findings.push({ id: "brand.document", kind: "coverage", status: "unknown", label: "No readable composition." });
   const counts = /* @__PURE__ */ new Map();
   for (const row of rows3) if (typeof row.id === "string") counts.set(row.id, (counts.get(row.id) ?? 0) + 1);
@@ -140446,7 +140606,7 @@ function checkBrandDesign(boxes2, doc, opts = {}) {
       if (field3 === "fg" && !row.text) continue;
       const raw = valueText2(row[field3]);
       if (!raw || raw === "transparent" || raw === "none") continue;
-      const path = aliasPath(raw) ?? (record30(row[field3]) ? valueText2(row[field3]).replace(/^\{|\}$/g, "") : null);
+      const path = aliasPath(raw) ?? (record31(row[field3]) ? valueText2(row[field3]).replace(/^\{|\}$/g, "") : null);
       if (path) {
         if (!tokens3.has(path) || tokens3.get(path)?.type !== "color" || !parseColor(String(tokens3.resolve(path)))) add4(field3, "reference", "unknown", raw);
         else checked2.colors++;
@@ -140492,14 +140652,15 @@ function checkBrandDesign(boxes2, doc, opts = {}) {
       const role = { sans: "font.brand", display: "font.display", mono: "font.mono" }[font];
       const path = aliasPath(font) ?? role;
       const resolved2 = path ? tokens3.resolve(path) : font;
-      if (!allowedFonts.size || typeof resolved2 !== "string" || path && !tokens3.has(path)) add4("font", "font", "unknown", font);
+      const resolvedFamilies = families(resolved2);
+      if (!allowedFonts.size || !resolvedFamilies.length || path && !tokens3.has(path)) add4("font", "font", "unknown", font);
       else {
         checked2.fonts++;
-        if (!allowedFonts.has(family(resolved2))) add4("font", "font", "review", font, context.fonts[0]?.value, tokens3.has("font.brand") ? "sans" : void 0);
+        if (resolvedFamilies.some((name) => !allowedFonts.has(name))) add4("font", "font", "review", font, context.fonts[0]?.value, tokens3.has("font.brand") ? "sans" : void 0);
       }
     }
-    const image = valueText2(row.image) || (record30(row.image) && typeof row.image.id === "string" ? row.image.id : "");
-    const upload = image.startsWith("user/") || record30(row.image) && row.image.source === "user";
+    const image = valueText2(row.image) || (record31(row.image) && typeof row.image.id === "string" ? row.image.id : "");
+    const upload = image.startsWith("user/") || record31(row.image) && row.image.source === "user";
     if (image && upload) {
       uploads++;
       const look3 = parseTreatedAssetId(image).treatment;
@@ -140531,13 +140692,13 @@ function checkBrandDesign(boxes2, doc, opts = {}) {
 }
 function applyBrandFix(boxes2, fix) {
   if (!Array.isArray(boxes2) || !["bg", "fg", "stroke", "font"].includes(fix.field)) return null;
-  const matches3 = boxes2.filter((row) => record30(row) && row.id === fix.layerId);
+  const matches3 = boxes2.filter((row) => record31(row) && row.id === fix.layerId);
   if (matches3.length !== 1) return null;
   const target2 = matches3[0];
   if (target2.locked === true || target2.locked === "true" || JSON.stringify(target2[fix.field]) !== JSON.stringify(fix.before)) return null;
   return boxes2.map((row) => row === target2 ? { ...row, [fix.field]: fix.after } : row);
 }
-var record30, valueText2, family;
+var record31, valueText2, families;
 var init_brand_check = __esm({
   "engine/src/brand-check.ts"() {
     "use strict";
@@ -140547,9 +140708,9 @@ var init_brand_check = __esm({
     init_brand_context();
     init_photo_treatment();
     init_icon_theme();
-    record30 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-    valueText2 = (v) => typeof v === "string" ? v : record30(v) && typeof v.ref === "string" ? v.ref : "";
-    family = (v) => v.split(",")[0].replace(/["']/g, "").trim().toLowerCase();
+    record31 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    valueText2 = (v) => typeof v === "string" ? v : record31(v) && typeof v.ref === "string" ? v.ref : "";
+    families = (v) => (Array.isArray(v) ? v : [v]).flatMap((value2) => typeof value2 === "string" ? value2.split(",").map((name) => name.replace(/["']/g, "").trim().toLowerCase()).filter(Boolean) : []);
   }
 });
 
@@ -140780,10 +140941,10 @@ var init_partner_kit_v1_schema = __esm({
 });
 
 // engine/src/partner-kit.ts
-import Ajv8 from "ajv";
+import Ajv9 from "ajv";
 function schemaValidator5() {
-  if (!validator5) validator5 = new Ajv8({ allErrors: false }).compile(partner_kit_v1_schema_default);
-  return validator5;
+  if (!validator6) validator6 = new Ajv9({ allErrors: false }).compile(partner_kit_v1_schema_default);
+  return validator6;
 }
 function checkPartnerKit(input) {
   let value2 = input;
@@ -140944,7 +141105,7 @@ function partnerKitColoursFromInks(colours2) {
   }
   return out;
 }
-var validator5, utf8Length, ROLE_WORD, TOKEN_SLOT_PATHS, WHITE_L, NEUTRAL_C, DARK_L, DARK_C;
+var validator6, utf8Length, ROLE_WORD, TOKEN_SLOT_PATHS, WHITE_L, NEUTRAL_C, DARK_L, DARK_C;
 var init_partner_kit = __esm({
   "engine/src/partner-kit.ts"() {
     "use strict";
@@ -141063,7 +141224,7 @@ function reachOf(row, kind, ancestors, floats) {
   return { reach: local2 ? "local" : "exact", margin };
 }
 function colourCover(value2, resolve8) {
-  if (record31(value2)) return Number.NaN;
+  if (record32(value2)) return Number.NaN;
   if (typeof value2 !== "string" || !value2.trim()) return 0;
   const drawn2 = resolveDrawColor(value2, resolve8);
   if (drawn2) return clamp7(drawn2.opacity, 0, 1);
@@ -141345,7 +141506,7 @@ function checkGuestMarks(boxes2, kit, measure3 = {}) {
   if (rules.treatments?.length) said.push({ code: "reverse" });
   if (rules.minSize?.mm !== void 0 && !physical) said.push({ code: "mm-in-pixels" });
   if (typeof measure3.customCss === "string" && measure3.customCss.trim() !== "" && checkedRules.length) said.push({ code: "custom-css" });
-  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record31) : [];
+  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record32) : [];
   const layers = drawnLayers(rows3.slice(0, MAX_ROWS3), measure3, said);
   if (rows3.length > MAX_ROWS3) said.push({ code: "layer-limit", limit: MAX_ROWS3 });
   const isMark = (l) => l.kind !== "frame" && !NOT_ON_PAGE.has(l.kind) && !!l.image && logos.has(stripAssetModifiers(l.image));
@@ -141490,7 +141651,7 @@ function checkGuestMarks(boxes2, kit, measure3 = {}) {
   if (dropped) said.push({ code: "findings-limit", count: dropped, limit: MAX_FINDINGS });
   return { findings, checked: { marks: marks.length, rules: checkedRules }, unmeasured: said, notMeasured: said.map(guestUnmeasuredText) };
 }
-var MAX_ROWS3, MAX_FINDINGS, MAX_TIME_S2, MAX_WORK2, NOT_ON_PAGE, MODELLED_KINDS, TREATMENT_WORDS, GUEST_MARK_FIELDS, record31, designNum, num14, designHasNum, designBool2, isSet, keyOf3, clamp7, imageId, hidden2, opacityOf, turnedRow, strokeWidths, stroked, shadowed, shapeOf, blended, MAX_ROW_FIELDS, PROTOTYPE_KEYS, pxText, mmText, marksText, inflate2, mirrored, NUMBER_FIELDS, EPS4, overlaps2, together, samePlace2;
+var MAX_ROWS3, MAX_FINDINGS, MAX_TIME_S2, MAX_WORK2, NOT_ON_PAGE, MODELLED_KINDS, TREATMENT_WORDS, GUEST_MARK_FIELDS, record32, designNum, num14, designHasNum, designBool2, isSet, keyOf3, clamp7, imageId, hidden2, opacityOf, turnedRow, strokeWidths, stroked, shadowed, shapeOf, blended, MAX_ROW_FIELDS, PROTOTYPE_KEYS, pxText, mmText, marksText, inflate2, mirrored, NUMBER_FIELDS, EPS4, overlaps2, together, samePlace2;
 var init_partner_kit_check = __esm({
   "engine/src/partner-kit-check.ts"() {
     "use strict";
@@ -141676,7 +141837,7 @@ var init_partner_kit_check = __esm({
       "strokeLeft",
       "imageFraming"
     ]);
-    record31 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record32 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     designNum = (v, fallback) => {
       let n7;
       try {
@@ -141698,7 +141859,7 @@ var init_partner_kit_check = __esm({
     isSet = (v) => !(v === void 0 || v === null || v === "" || v === false || v === 0 || v === "none" || typeof v === "string" && !v.trim());
     keyOf3 = (v) => typeof v === "string" ? v : typeof v === "number" && Number.isFinite(v) ? String(v) : "";
     clamp7 = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-    imageId = (v) => typeof v === "string" ? v : record31(v) && typeof v.id === "string" ? v.id : "";
+    imageId = (v) => typeof v === "string" ? v : record32(v) && typeof v.id === "string" ? v.id : "";
     hidden2 = (row) => designBool2(row.hidden, false) || row.__offPage === true;
     opacityOf = (row) => clamp7(designNum(row.opacity, 100), 0, 100) / 100;
     turnedRow = (row) => Math.round(num14(row.rot) * 10) % 3600 !== 0;
@@ -141758,7 +141919,7 @@ function covers(over, row) {
   return iw * ih / area2 >= 0.9;
 }
 function paintOf2(layout2, row) {
-  if (row.kind === "image" || valueText3(row.image) || record32(row.image) && typeof row.image.id === "string") return { kind: "image" };
+  if (row.kind === "image" || valueText3(row.image) || record33(row.image) && typeof row.image.id === "string") return { kind: "image" };
   if (typeof row.grad === "string" && row.grad.trim()) return null;
   const raw = valueText3(row.bg);
   if (!raw || raw === "transparent" || raw === "none") return "clear";
@@ -141840,7 +142001,7 @@ function combinationPolicy(doc, theme, selection) {
   const groups = /* @__PURE__ */ new Set();
   for (const entry2 of tokens3.query({ type: "color" })) {
     const vendor = entry2.extensions?.[TOKEN_EXT];
-    const combos = record32(vendor) && record32(vendor.combinations) ? vendor.combinations : null;
+    const combos = record33(vendor) && record33(vendor.combinations) ? vendor.combinations : null;
     if (!combos || typeof entry2.value !== "string") continue;
     const hex4 = hex8(entry2.value);
     if (!hex4) continue;
@@ -141865,9 +142026,9 @@ function hiddenTest(rows3) {
 }
 function catalogAssetNames(catalog) {
   const names = /* @__PURE__ */ new Map();
-  const assets = record32(catalog) && Array.isArray(catalog.assets) ? catalog.assets : [];
+  const assets = record33(catalog) && Array.isArray(catalog.assets) ? catalog.assets : [];
   for (const asset2 of assets) {
-    if (!record32(asset2) || typeof asset2.id !== "string" || typeof asset2.name !== "string") continue;
+    if (!record33(asset2) || typeof asset2.id !== "string" || typeof asset2.name !== "string") continue;
     const name = asset2.name.trim();
     if (name && !names.has(asset2.id)) names.set(asset2.id, name);
   }
@@ -141877,7 +142038,7 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
   const findings = [];
   const unknown2 = [];
   let checked2 = 0;
-  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record32) : [];
+  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record33) : [];
   const layout2 = {
     rows: rows3,
     hidden: hiddenTest(rows3),
@@ -141894,17 +142055,17 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
     else if (size === top.size) top.count++;
   }
   let pairings = null;
-  const catalogLogos = record32(opts.catalog) && record32(opts.catalog.logos) ? opts.catalog.logos : {};
+  const catalogLogos = record33(opts.catalog) && record33(opts.catalog.logos) ? opts.catalog.logos : {};
   const layers = rows3.slice(0, 5e3).map((row, index2) => ({ row, index: index2 })).filter(({ row }) => !layout2.hidden(row) && typeof row.id === "string" && row.id);
   const texts = layers.filter(({ row }) => textOf7(row).trim() && row.kind !== "image");
   for (const rule of Array.isArray(rules) ? rules : []) {
-    if (!record32(rule) || typeof rule.id !== "string") continue;
+    if (!record33(rule) || typeof rule.id !== "string") continue;
     if (rule.scope?.tools && !rule.scope.tools.includes("design")) continue;
     if (!DESIGN_HOUSE_RULE_KINDS.includes(rule.kind)) {
       unknown2.push(rule.id);
       continue;
     }
-    const p = record32(rule.parameters) ? rule.parameters : {};
+    const p = record33(rule.parameters) ? rule.parameters : {};
     const requirement = rule.requirement === "required" ? "required" : "advisory";
     const add4 = (row, field3, value2, expected, detail) => {
       const artboardId = artboardOf(row);
@@ -142094,7 +142255,7 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
         return name ? `\u201C${name}\u201D` : id3;
       };
       for (const { row, index: index2 } of layers) {
-        const raw = valueText3(row.image) || (record32(row.image) && typeof row.image.id === "string" ? row.image.id : "");
+        const raw = valueText3(row.image) || (record33(row.image) && typeof row.image.id === "string" ? row.image.id : "");
         const resolved2 = aliasPath(raw) ? layout2.tokens.resolve(aliasPath(raw)) : raw;
         if (typeof resolved2 !== "string") continue;
         let id3 = stripAssetModifiers(resolved2);
@@ -142105,7 +142266,7 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
           table ??= buildSurfaceVariantTable({
             tokens: layout2.tokens,
             rules: [rule],
-            ...record32(opts.catalog) ? { iconThemes: opts.catalog.iconThemes } : {},
+            ...record33(opts.catalog) ? { iconThemes: opts.catalog.iconThemes } : {},
             logos: catalogLogos
           });
           const pick = pickSurfaceVariant(resolved2, kind, table);
@@ -142124,7 +142285,7 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
 function designHouseRules(rules) {
   return (rules ?? []).filter((r5) => DESIGN_HOUSE_RULE_KINDS.includes(r5.kind));
 }
-var DESIGN_HOUSE_RULE_KINDS, record32, strings2, num15, valueText3, isHidden, textOf7, HEADLINE_ROLES, HEADLINE_SCALE2, HEADLINE_MIN_PX, ROUNDED_SHAPES, DESIGN_DEFAULT_WEIGHT, DESIGN_DEFAULT_ALIGN, matches2, NUMERIC_TEXT, artboardOf, label2, list2, orList2;
+var DESIGN_HOUSE_RULE_KINDS, record33, strings2, num15, valueText3, isHidden, textOf7, HEADLINE_ROLES, HEADLINE_SCALE2, HEADLINE_MIN_PX, ROUNDED_SHAPES, DESIGN_DEFAULT_WEIGHT, DESIGN_DEFAULT_ALIGN, matches2, NUMERIC_TEXT, artboardOf, label2, list2, orList2;
 var init_design_house_rules = __esm({
   "engine/src/design-house-rules.ts"() {
     "use strict";
@@ -142145,13 +142306,13 @@ var init_design_house_rules = __esm({
       "dash-reserved",
       "logo-surface"
     ];
-    record32 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record33 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     strings2 = (v) => Array.isArray(v) ? v.filter((s) => typeof s === "string" && s.length > 0) : [];
     num15 = (v, fallback) => {
       const n7 = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN;
       return Number.isFinite(n7) ? n7 : fallback;
     };
-    valueText3 = (v) => typeof v === "string" ? v : record32(v) && typeof v.ref === "string" ? v.ref : "";
+    valueText3 = (v) => typeof v === "string" ? v : record33(v) && typeof v.ref === "string" ? v.ref : "";
     isHidden = (row) => row.hidden === true || row.hidden === "true";
     textOf7 = (row) => typeof row.text === "string" ? row.text : "";
     HEADLINE_ROLES = ["title"];
@@ -142229,7 +142390,7 @@ function combinationSection(doc, theme, themes) {
   const declared = [];
   for (const entry2 of tokens3.query({ type: "color" })) {
     const vendor = entry2.extensions?.[TOKEN_EXT];
-    const combos = record33(vendor) && record33(vendor.combinations) ? vendor.combinations : null;
+    const combos = record34(vendor) && record34(vendor.combinations) ? vendor.combinations : null;
     const bg = byPath.get(entry2.path);
     if (!combos || !bg) continue;
     const group = entry2.path.split(".").slice(0, -1).join(".");
@@ -142389,7 +142550,7 @@ function iconSection(doc, catalog, assets, themes) {
   } catch {
     ours = [];
   }
-  const declared = parseIconThemesDoc(record33(catalog.iconThemes) ? catalog.iconThemes : null);
+  const declared = parseIconThemesDoc(record34(catalog.iconThemes) ? catalog.iconThemes : null);
   let from = declared.length ? "declared" : ours.length ? "derived" : "unavailable";
   let list4 = [...ours, ...declared.filter((d) => !ours.some((o) => o.id === d.id))];
   if (!list4.length) {
@@ -142427,16 +142588,16 @@ function iconSection(doc, catalog, assets, themes) {
   };
 }
 function mediaSection(doc, catalog, assets) {
-  const families = /* @__PURE__ */ new Map();
+  const families2 = /* @__PURE__ */ new Map();
   for (const a of assets) {
     const tags3 = tagsOf(a);
     if (!MEDIA_TYPES2.has(String(a.type)) || tags3.includes("logo") || tags3.includes("icon")) continue;
-    const family2 = a.id.split("/")[1] ?? a.id;
-    const f = families.get(family2) ?? { type: [], ids: [], licenses: [] };
+    const family = a.id.split("/")[1] ?? a.id;
+    const f = families2.get(family) ?? { type: [], ids: [], licenses: [] };
     if (a.type && !f.type.includes(a.type)) f.type.push(a.type);
     f.ids.push(a.id);
     if (a.license && !f.licenses.includes(a.license)) f.licenses.push(a.license);
-    families.set(family2, f);
+    families2.set(family, f);
   }
   let ours = [];
   try {
@@ -142444,7 +142605,7 @@ function mediaSection(doc, catalog, assets) {
   } catch {
     ours = [];
   }
-  const declared = parsePhotoTreatmentsDoc(record33(catalog.photoTreatments) ? catalog.photoTreatments : null);
+  const declared = parsePhotoTreatmentsDoc(record34(catalog.photoTreatments) ? catalog.photoTreatments : null);
   let from = declared.length ? "declared" : ours.length ? "derived" : "unavailable";
   let treatments = [...ours, ...declared.filter((d) => !ours.some((o) => o.id === d.id))];
   if (!treatments.length) {
@@ -142460,7 +142621,7 @@ function mediaSection(doc, catalog, assets) {
   return {
     idForm: "<id>?treatment=<treatmentId>",
     note: "Ids are references, not a licence: check each family's licence before the media leaves the brand.",
-    families: Object.fromEntries([...families].sort(([a], [b]) => a.localeCompare(b)).map(([name, f]) => [name, { type: f.type.join(", "), count: f.ids.length, licenses: f.licenses, ids: f.ids.sort() }])),
+    families: Object.fromEntries([...families2].sort(([a], [b]) => a.localeCompare(b)).map(([name, f]) => [name, { type: f.type.join(", "), count: f.ids.length, licenses: f.licenses, ids: f.ids.sort() }])),
     treatmentsFrom: from,
     treatments
   };
@@ -142469,7 +142630,7 @@ function designBrief(source, catalog, opts = {}) {
   const { doc, leftOut } = leaveOutScopedTokenText(source);
   const context = brandContext(doc, opts);
   const facts2 = catalog ?? {};
-  const assets = (Array.isArray(facts2.assets) ? facts2.assets : []).filter((a) => record33(a) && typeof a.id === "string" && a.deprecated !== true);
+  const assets = (Array.isArray(facts2.assets) ? facts2.assets : []).filter((a) => record34(a) && typeof a.id === "string" && a.deprecated !== true);
   const tokens3 = createTokenSet(doc, { theme: opts.theme });
   const resolve8 = (path) => {
     const v = tokens3.resolve(path);
@@ -142490,8 +142651,10 @@ function designBrief(source, catalog, opts = {}) {
   const colourRoles = brandRecord.state === "unreadable" ? null : colourRolesBrief(doc);
   const colourways = colourwaySection(doc, colourRoles?.roles.map((role) => role.id));
   const skills = brandSkillsSection(assets.filter((a) => a.type === "skill" && a.skill).map((a) => a.skill), context.name);
+  const communication = readCommunication(opts.communication);
   return {
     ...context,
+    ...communication ? { communication, communicationIssues: communicationIssues(doc, communication) } : {},
     themes,
     ...colourways ? { colourways } : {},
     ...colourRoles ? { colourRoles } : {},
@@ -142525,19 +142688,20 @@ function designBrief(source, catalog, opts = {}) {
 }
 function brandCheckCatalog(catalog) {
   if (!catalog) return {};
-  const themes = parseIconThemesDoc(record33(catalog.iconThemes) ? catalog.iconThemes : null).map((t) => t.id);
-  const treatments = parsePhotoTreatmentsDoc(record33(catalog.photoTreatments) ? catalog.photoTreatments : null).map((t) => t.id);
+  const themes = parseIconThemesDoc(record34(catalog.iconThemes) ? catalog.iconThemes : null).map((t) => t.id);
+  const treatments = parsePhotoTreatmentsDoc(record34(catalog.photoTreatments) ? catalog.photoTreatments : null).map((t) => t.id);
   return {
-    assets: (Array.isArray(catalog.assets) ? catalog.assets : []).filter((a) => record33(a) && typeof a.id === "string").map((a) => a.id),
+    assets: (Array.isArray(catalog.assets) ? catalog.assets : []).filter((a) => record34(a) && typeof a.id === "string").map((a) => a.id),
     ...themes.length ? { iconThemes: themes } : {},
     ...treatments.length ? { treatments } : {}
   };
 }
-var record33, tagsOf, hexOf6, round25, MEDIA_TYPES2;
+var record34, tagsOf, hexOf6, round25, MEDIA_TYPES2;
 var init_design_brief = __esm({
   "engine/src/design-brief.ts"() {
     "use strict";
     init_src();
+    init_communications();
     init_brand_context();
     init_brand_system();
     init_tokens2();
@@ -142554,7 +142718,7 @@ var init_design_brief = __esm({
     init_brand_skill();
     init_colour_roles();
     init_token_scope();
-    record33 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record34 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     tagsOf = (a) => Array.isArray(a.tags) ? a.tags.filter((t) => typeof t === "string") : [];
     hexOf6 = (value2) => {
       const rgba2 = typeof value2 === "string" ? parseColorToSrgb8(value2) : null;
@@ -142607,10 +142771,10 @@ function writeDesignMd(input) {
   }
   const named = swatches.filter((c) => !c.path.startsWith("color.semantic.") && !c.path.startsWith("color.chrome.") && !c.path.startsWith("color.role.") && !c.path.startsWith("color.colourway."));
   const roleWords = declaredRoleWords(doc, colors);
-  const family2 = (path) => firstFamily(brief2.fonts.find((f) => f.path === path)?.value);
-  const bodyFamily = family2("font.brand") ?? firstFamily(brief2.fonts[0]?.value);
-  const displayFamily = family2("font.display") ?? bodyFamily;
-  const monoFamily = family2("font.mono");
+  const family = (path) => firstFamily(brief2.fonts.find((f) => f.path === path)?.value);
+  const bodyFamily = family("font.brand") ?? firstFamily(brief2.fonts[0]?.value);
+  const displayFamily = family("font.display") ?? bodyFamily;
+  const monoFamily = family("font.mono");
   const typography = /* @__PURE__ */ new Map();
   const declared = brief2.coverage.type === "declared";
   if (declared) {
@@ -142726,12 +142890,12 @@ function writeDesignMd(input) {
   }
   if (roleWords) body.push(...colourRolesSection(doc, input.selection ?? {}, variantWords, roleWords));
   body.push("", "## Typography", "");
-  const families = /* @__PURE__ */ new Map();
+  const families2 = /* @__PURE__ */ new Map();
   for (const f of brief2.fonts) {
     const fam = firstFamily(f.value);
-    if (fam) families.set(f.path, fam);
+    if (fam) families2.set(f.path, fam);
   }
-  for (const [path, fam] of families) body.push(`- **${fam}:** token \`${path}\`.`);
+  for (const [path, fam] of families2) body.push(`- **${fam}:** token \`${path}\`.`);
   if (declared && brief2.master?.size) body.push("", `Sizes are stated at ${brief2.master.size.width} by ${brief2.master.size.height}. Scale them with the page.`);
   else if (typography.size) body.push("", "This design system states families, not a type scale.");
   if (components.size) body.push("", "## Components", "", "Lolly tools draw from tokens rather than from components. These entries name the pairs the system states.");
@@ -142854,10 +143018,10 @@ function storiesOf(input) {
     }
   }
   if (doc === void 0 || doc === null) return /* @__PURE__ */ new Map();
-  if (!record34(doc) || !Array.isArray(doc.stories)) return null;
+  if (!record35(doc) || !Array.isArray(doc.stories)) return null;
   const out = /* @__PURE__ */ new Map();
   for (const story of doc.stories) {
-    if (!record34(story) || typeof story.source !== "string" || !Array.isArray(story.frameIds)) continue;
+    if (!record35(story) || typeof story.source !== "string" || !Array.isArray(story.frameIds)) continue;
     const first = story.frameIds.find((id3) => typeof id3 === "string");
     if (first && !out.has(first)) out.set(first, story.source.replace(/\uFFFC/g, ""));
   }
@@ -142882,7 +143046,7 @@ function hiddenTest2(rows3) {
   };
 }
 function designVisibleText(boxes2, opts = {}) {
-  const rows3 = (Array.isArray(boxes2) ? boxes2 : []).slice(0, ROW_LIMIT).map((row, index2) => ({ row, index: index2 })).filter((r5) => record34(r5.row));
+  const rows3 = (Array.isArray(boxes2) ? boxes2 : []).slice(0, ROW_LIMIT).map((row, index2) => ({ row, index: index2 })).filter((r5) => record35(r5.row));
   const hidden5 = hiddenTest2(rows3.map((r5) => r5.row));
   const frames = rows3.filter((r5) => r5.row.kind === "frame" && str7(r5.row.id)).sort((a, b) => num16(a.row.order, a.index) - num16(b.row.order, b.index) || num16(a.row.x, 0) - num16(b.row.x, 0) || str7(a.row.id).localeCompare(str7(b.row.id)));
   const frameIds = new Set(frames.map((f) => str7(f.row.id)));
@@ -142977,7 +143141,7 @@ function designWritingScore(boxes2, opts = {}) {
 }
 function rulesForDesign(rules) {
   const list4 = Array.isArray(rules) ? rules : [];
-  return list4.filter((r5) => record34(r5) && !BRAND_RULE_KINDS.includes(String(r5.kind)));
+  return list4.filter((r5) => record35(r5) && !BRAND_RULE_KINDS.includes(String(r5.kind)));
 }
 function houseRuleSentence(h) {
   if (h.state === "no-design-system") return "No design system was given, so no house rules were checked.";
@@ -143009,7 +143173,7 @@ function creationFeedback(boxes2, rules, doc, opts = {}) {
   const stated = rules === void 0 ? brandSystemOf(doc)?.rules ?? [] : rules;
   const designRules = rulesForDesign(stated);
   let houseRules;
-  if (rules === void 0 && !record34(doc)) houseRules = { state: "no-design-system", checked: 0, findings: [], unknown: [] };
+  if (rules === void 0 && !record35(doc)) houseRules = { state: "no-design-system", checked: 0, findings: [], unknown: [] };
   else if (!designRules.length) houseRules = { state: "no-rules", checked: 0, findings: [], unknown: [] };
   else {
     const result = checkDesignHouseRules(boxes2, designRules, doc, {
@@ -143064,7 +143228,7 @@ function creationFeedbackDelta(before, after, touched) {
   parts.push("Guidance to act on, not a gate.");
   return { summary: parts.join(" "), writing, findings, resolved: resolved2, phrases };
 }
-var CREATION_FEEDBACK_FORMAT, CREATION_FEEDBACK_VERSION, CREATION_FEEDBACK_TEXT_LIMIT, DEFAULT_PHRASES, FINDING_LIMIT, PHRASE_MAX, HIDDEN_ID_LIMIT, ROW_LIMIT, JOIN, NOT_TEXT, record34, str7, truthy2, num16, plural2, selfHidden, byStrength, quote, layerList, findingKey;
+var CREATION_FEEDBACK_FORMAT, CREATION_FEEDBACK_VERSION, CREATION_FEEDBACK_TEXT_LIMIT, DEFAULT_PHRASES, FINDING_LIMIT, PHRASE_MAX, HIDDEN_ID_LIMIT, ROW_LIMIT, JOIN, NOT_TEXT, record35, str7, truthy2, num16, plural2, selfHidden, byStrength, quote, layerList, findingKey;
 var init_creation_feedback = __esm({
   "engine/src/creation-feedback.ts"() {
     "use strict";
@@ -143083,7 +143247,7 @@ var init_creation_feedback = __esm({
     ROW_LIMIT = 5e3;
     JOIN = "\n\n";
     NOT_TEXT = /* @__PURE__ */ new Set(["frame", "group", "image", "audio", "camera", "3d", "web"]);
-    record34 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record35 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     str7 = (v) => typeof v === "string" ? v : "";
     truthy2 = (v) => v === true || v === "true" || v === 1 || v === "1";
     num16 = (v, fallback) => {
@@ -143137,10 +143301,10 @@ function storyText(input) {
     }
   }
   if (doc === void 0 || doc === null) return /* @__PURE__ */ new Map();
-  if (!record35(doc) || !Array.isArray(doc.stories)) return null;
+  if (!record36(doc) || !Array.isArray(doc.stories)) return null;
   const out = /* @__PURE__ */ new Map();
   for (const story of doc.stories) {
-    if (!record35(story) || typeof story.source !== "string" || !Array.isArray(story.frameIds)) continue;
+    if (!record36(story) || typeof story.source !== "string" || !Array.isArray(story.frameIds)) continue;
     const first = story.frameIds.find((id3) => typeof id3 === "string");
     if (first) out.set(first, story.source.replace(/￼/g, ""));
   }
@@ -143148,7 +143312,7 @@ function storyText(input) {
 }
 function paintOf3(value2, resolve8) {
   let raw = str8(value2).trim();
-  if (!raw && record35(value2) && typeof value2.ref === "string") raw = value2.ref;
+  if (!raw && record36(value2) && typeof value2.ref === "string") raw = value2.ref;
   if (!raw || raw.length > MAX_PAINT_LENGTH) return null;
   if (/^\{[^{}]+\}$/.test(raw)) {
     const resolved2 = resolve8?.(raw);
@@ -143243,7 +143407,7 @@ function accentOf(panel, strip, stripRadius) {
 function designForensicPages(boxes2, opts = {}) {
   const refs = /* @__PURE__ */ new WeakMap();
   const coverage = [];
-  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record35) : [];
+  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record36) : [];
   if (!Array.isArray(boxes2)) {
     coverage.push({
       collector: "pages",
@@ -143430,7 +143594,7 @@ function designForensicPages(boxes2, opts = {}) {
   }
   return { pages, artboardIds, refs, coverage };
 }
-var DESIGN_TEXT_DEFAULTS, GLYPH_WIDTH, LINE_CONFIDENCE, TEXT_ONLY_CONFIDENCE, EDGE_TOLERANCE, STRIP_SHARE, PAGE_LIMIT, LINE_LIMIT, SHAPE_LIMIT, TEXT_LIMIT, NOT_DRAWN, record35, clamp9, str8, truthy3, MAX_PAINT_LENGTH, saturated, union2;
+var DESIGN_TEXT_DEFAULTS, GLYPH_WIDTH, LINE_CONFIDENCE, TEXT_ONLY_CONFIDENCE, EDGE_TOLERANCE, STRIP_SHARE, PAGE_LIMIT, LINE_LIMIT, SHAPE_LIMIT, TEXT_LIMIT, NOT_DRAWN, record36, clamp9, str8, truthy3, MAX_PAINT_LENGTH, saturated, union2;
 var init_design = __esm({
   "engine/src/forensic/design.ts"() {
     "use strict";
@@ -143454,7 +143618,7 @@ var init_design = __esm({
     SHAPE_LIMIT = 1e3;
     TEXT_LIMIT = 65536;
     NOT_DRAWN = /* @__PURE__ */ new Set(["frame", "audio", "camera", "3d", "web"]);
-    record35 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record36 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     clamp9 = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
     str8 = (v) => typeof v === "string" ? v : "";
     truthy3 = (v) => v === true || v === "true" || v === 1 || v === "1";
@@ -144061,10 +144225,10 @@ function designLayerLookup(boxes2) {
   if (!Array.isArray(boxes2)) return out;
   const frames = /* @__PURE__ */ new Map();
   for (const row of boxes2)
-    if (record36(row) && row.kind === "frame" && typeof row.id === "string" && !frames.has(row.id))
+    if (record37(row) && row.kind === "frame" && typeof row.id === "string" && !frames.has(row.id))
       frames.set(row.id, { x: finite4(row.x), y: finite4(row.y) });
   boxes2.forEach((row, index2) => {
-    if (!record36(row) || typeof row.id !== "string" || !row.id || out.has(row.id)) return;
+    if (!record37(row) || typeof row.id !== "string" || !row.id || out.has(row.id)) return;
     const frameId = row.kind === "frame" ? row.id : typeof row.frame === "string" ? row.frame : "";
     const origin = frames.get(frameId);
     out.set(row.id, {
@@ -144087,7 +144251,7 @@ function codePart(value2) {
   return /^[a-z0-9]/.test(part) ? part : `x-${part || "unknown"}`;
 }
 function mountedFindingMessage(finding4) {
-  const { name, reason: reason2, ratio, minimum, family: family2 } = finding4.evidence;
+  const { name, reason: reason2, ratio, minimum, family } = finding4.evidence;
   switch (finding4.id) {
     case "design.text.overflow":
       return `Text in \u201C${name}\u201D is clipped at the current size.`;
@@ -144098,7 +144262,7 @@ function mountedFindingMessage(finding4) {
         return `\u201C${name}\u201D has about ${ratio ?? ""}:1 contrast with the picture under it; this text needs at least ${minimum ?? ""}:1.`;
       return `\u201C${name}\u201D has ${ratio ?? ""}:1 contrast; this text needs at least ${minimum ?? ""}:1.`;
     case "design.font.unembeddable":
-      return `Font coverage could not be verified for \u201C${name}\u201D in ${family2 ?? ""}. Add or choose a font that covers this text before exporting; a system fallback can change on another device.`;
+      return `Font coverage could not be verified for \u201C${name}\u201D in ${family ?? ""}. Add or choose a font that covers this text before exporting; a system fallback can change on another device.`;
     default:
       return finding4.message;
   }
@@ -144304,13 +144468,13 @@ async function verifyDesignDocument(boxes2, opts = {}) {
     coverage: report4.coverage
   };
 }
-var record36, finite4, placeOf, BRAND_FIELD_WORDS, WRITING_SCORE_CODE;
+var record37, finite4, placeOf, BRAND_FIELD_WORDS, WRITING_SCORE_CODE;
 var init_design_check = __esm({
   "engine/src/design-check.ts"() {
     "use strict";
     init_design();
     init_report();
-    record36 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record37 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     finite4 = (v, fallback = 0) => {
       const n7 = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
       return typeof n7 === "number" && Number.isFinite(n7) ? n7 : fallback;
@@ -144389,9 +144553,9 @@ function storiesOf2(input) {
       return out;
     }
   }
-  if (!record37(doc) || !Array.isArray(doc.stories)) return out;
+  if (!record38(doc) || !Array.isArray(doc.stories)) return out;
   for (const story of doc.stories)
-    if (record37(story) && typeof story.source === "string" && Array.isArray(story.frameIds)) {
+    if (record38(story) && typeof story.source === "string" && Array.isArray(story.frameIds)) {
       const first = story.frameIds.find((id3) => typeof id3 === "string");
       if (first) out.set(first, story.source.replace(/￼/g, ""));
     }
@@ -144450,7 +144614,7 @@ function makeArtboard(id3, name, lines, notes) {
   };
 }
 function resultArtboards(boxes2, textDocument2) {
-  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record37) : [];
+  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record38) : [];
   const stories = storiesOf2(textDocument2);
   const indexed = rows3.map((row, index2) => ({ row, index: index2 }));
   const frames = indexed.filter((r5) => r5.row.kind === "frame" && str9(r5.row.id)).sort(
@@ -144697,7 +144861,7 @@ function matchElsewhere(s, boards, own5, work) {
   return { state: "missing" };
 }
 function parseFidelityEdits(value2) {
-  const list4 = Array.isArray(value2) ? value2 : record37(value2) && Array.isArray(value2.edits) ? value2.edits : null;
+  const list4 = Array.isArray(value2) ? value2 : record38(value2) && Array.isArray(value2.edits) ? value2.edits : null;
   if (!list4)
     return { edits: [], problems: ['Edits are a JSON array of { "source", "result", "reason" }, or an object with that array under "edits".'] };
   const problems = [];
@@ -144705,7 +144869,7 @@ function parseFidelityEdits(value2) {
   const edits = [];
   list4.slice(0, FIDELITY_MAX_EDITS).forEach((item2, i) => {
     const where = `Edit ${i + 1}`;
-    if (!record37(item2)) {
+    if (!record38(item2)) {
       problems.push(`${where} is not an object.`);
       return;
     }
@@ -144986,9 +145150,9 @@ function checkFidelity(inventory2, boxes2, opts = {}) {
   };
 }
 function boardIndex(boxes2, id3) {
-  return Array.isArray(boxes2) ? boxes2.findIndex((row) => record37(row) && row.kind === "frame" && row.id === id3) : -1;
+  return Array.isArray(boxes2) ? boxes2.findIndex((row) => record38(row) && row.kind === "frame" && row.id === id3) : -1;
 }
-var FIDELITY_IGNORED_CLASSES, FIDELITY_IGNORED_ROLES, FIDELITY_EDIT_SIMILARITY, FIDELITY_MAX_SOURCE_STRINGS, FIDELITY_MAX_RESULT_LINES, MAX_RESULT_CHARS, MAX_MATCH_WORK, FIDELITY_MAX_EDITS, MAX_EDIT_TEXT, record37, str9, truthy4, finite5, wordsIn, wordsOf2, meaningful, containsPhrase, wordsPresent, SEQUENCE_GAP_LINES, sameWords, slideRef, boardRef;
+var FIDELITY_IGNORED_CLASSES, FIDELITY_IGNORED_ROLES, FIDELITY_EDIT_SIMILARITY, FIDELITY_MAX_SOURCE_STRINGS, FIDELITY_MAX_RESULT_LINES, MAX_RESULT_CHARS, MAX_MATCH_WORK, FIDELITY_MAX_EDITS, MAX_EDIT_TEXT, record38, str9, truthy4, finite5, wordsIn, wordsOf2, meaningful, containsPhrase, wordsPresent, SEQUENCE_GAP_LINES, sameWords, slideRef, boardRef;
 var init_check_fidelity = __esm({
   "engine/src/check-fidelity.ts"() {
     "use strict";
@@ -145011,7 +145175,7 @@ var init_check_fidelity = __esm({
     MAX_MATCH_WORK = 2e7;
     FIDELITY_MAX_EDITS = 2e3;
     MAX_EDIT_TEXT = 4e3;
-    record37 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record38 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     str9 = (v) => typeof v === "string" ? v : "";
     truthy4 = (v) => v === true || v === "true" || v === 1 || v === "1";
     finite5 = (v, fallback = 0) => {
@@ -145081,21 +145245,21 @@ function createHostTextShaper(deps) {
     noted.add(text14);
     deps.onNote?.(text14);
   };
-  const resolve8 = (family2, weight, italic, text14) => {
-    const key2 = `${family2}\0${weight}\0${italic ? 1 : 0}`;
+  const resolve8 = (family, weight, italic, text14) => {
+    const key2 = `${family}\0${weight}\0${italic ? 1 : 0}`;
     let hit = resolved2.get(key2);
     if (!hit) {
       hit = (async () => {
-        const found = await deps.face(family2, weight, italic, text14);
+        const found = await deps.face(family, weight, italic, text14);
         if (found) return found;
         if (italic) {
-          const upright = await deps.face(family2, weight, false, text14);
+          const upright = await deps.face(family, weight, false, text14);
           if (upright) {
-            note2(`${family2} has no italic face here, so italic text was measured in the upright face, as a browser slants it.`);
+            note2(`${family} has no italic face here, so italic text was measured in the upright face, as a browser slants it.`);
             return upright;
           }
         }
-        throw new TextMeasureError("font.unavailable", `No font file for "${family2}" (weight ${weight}${italic ? ", italic" : ""}) was found under this content root; add the family's ttf or otf faces, or measure with another font.`);
+        throw new TextMeasureError("font.unavailable", `No font file for "${family}" (weight ${weight}${italic ? ", italic" : ""}) was found under this content root; add the family's ttf or otf faces, or measure with another font.`);
       })();
       resolved2.set(key2, hit);
       hit.catch(() => resolved2.delete(key2));
@@ -146871,13 +147035,13 @@ function deleteTextStory(snapshot, id3) {
   current.frames = current.frames.filter((frame) => frame.storyId !== id3);
   return admitted2(current);
 }
-function linkTextFrames(snapshot, sourceId, targetId, join41, fresh) {
+function linkTextFrames(snapshot, sourceId, targetId, join42, fresh) {
   const current = admitted2(snapshot), source = owner2(current, sourceId), target2 = owner2(current, targetId);
   if (source.id === target2.id) throw new TextSourceError("thread-cycle", "These frames already belong to the same story.");
   const affected = [...source.frameIds, ...target2.frameIds];
   mutable(current, affected);
   if (current.frames.some((frame) => affected.includes(frame.id) && frame.mode === "path")) throw new TextSourceError("thread-path", "Detach text from its path before linking frames.");
-  if ((target2.source || target2.frameIds.length > 1) && !join41) throw new TextSourceError("join-required", "Preview and join these stories to retain both sources.");
+  if ((target2.source || target2.frameIds.length > 1) && !join42) throw new TextSourceError("join-required", "Preview and join these stories to retain both sources.");
   if (target2.frameIds[0] !== targetId) throw new TextSourceError("thread-target", "Choose the first frame of the target story.");
   let merged = source;
   if (target2.source) {
@@ -148267,9 +148431,9 @@ function countWordCap(n7) {
 function structureName(structure) {
   const named = findStructure(structure)?.name;
   if (named) return named;
-  for (const family2 of COUNTED_FAMILIES) {
-    const m2 = family2.pattern.exec(structure);
-    if (m2) return `${countWordCap(Number(m2[1]))} ${family2.noun}`;
+  for (const family of COUNTED_FAMILIES) {
+    const m2 = family.pattern.exec(structure);
+    if (m2) return `${countWordCap(Number(m2[1]))} ${family.noun}`;
   }
   const grid = /^(image-)?grid-(\d+)x(\d+)$/.exec(structure);
   if (grid) {
@@ -149696,7 +149860,7 @@ function themesAt(value2, pointer2) {
 }
 function furnitureAt(value2, pointer2) {
   if (value2 === void 0) return { omit: [] };
-  if (!record38(value2)) throw new Error(`${pointer2}: expected { omit, footer, logo }.`);
+  if (!record39(value2)) throw new Error(`${pointer2}: expected { omit, footer, logo }.`);
   checkKeys(value2, FURNITURE_KEYS, pointer2, "furniture");
   const omit = value2.omit === void 0 ? [] : value2.omit;
   if (!Array.isArray(omit) || omit.some((o) => typeof o !== "string" || !o)) throw new Error(`${pointer2}/omit: expected a list of furniture ids or kinds.`);
@@ -149709,7 +149873,7 @@ function underPhotoShare(list4, size) {
   if (!Array.isArray(list4)) return 0;
   let best = 0;
   for (const row of list4) {
-    if (!record38(row) || row.kind !== "image" && (row.kind !== void 0 || typeof row.image !== "string")) continue;
+    if (!record39(row) || row.kind !== "image" && (row.kind !== void 0 || typeof row.image !== "string")) continue;
     const [x, y, w, h] = ["x", "y", "w", "h"].map((k) => Number(row[k]));
     if (![x, y, w, h].every((n7) => Number.isFinite(n7)) || !(w > 0) || !(h > 0)) continue;
     const across = Math.max(0, Math.min(size.width, x + w) - Math.max(0, x));
@@ -149720,7 +149884,7 @@ function underPhotoShare(list4, size) {
 }
 function sizeOf(spec) {
   if (spec.size === void 0) return { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT };
-  if (!record38(spec.size)) throw new Error("/size: expected { width, height } in px.");
+  if (!record39(spec.size)) throw new Error("/size: expected { width, height } in px.");
   checkKeys(spec.size, /* @__PURE__ */ new Set(["width", "height"]), "/size", "size");
   const width = Math.round(numberAt2(spec.size.width, "/size/width"));
   const height = Math.round(numberAt2(spec.size.height, "/size/height"));
@@ -149872,12 +150036,12 @@ function hex6(value2) {
   return m2?.[1] ? `#${m2[1].toLowerCase()}` : null;
 }
 function boldBreaksRules(brief2, role) {
-  const rules = record38(brief2) && Array.isArray(brief2.houseRules) ? brief2.houseRules : [];
+  const rules = record39(brief2) && Array.isArray(brief2.houseRules) ? brief2.houseRules : [];
   for (const rule of rules) {
-    if (!record38(rule) || rule.kind !== "text-weight") continue;
-    const scope2 = record38(rule.scope) && Array.isArray(rule.scope.tools) ? rule.scope.tools : null;
+    if (!record39(rule) || rule.kind !== "text-weight") continue;
+    const scope2 = record39(rule.scope) && Array.isArray(rule.scope.tools) ? rule.scope.tools : null;
     if (scope2 && !scope2.includes("design")) continue;
-    const p = record38(rule.parameters) ? rule.parameters : {};
+    const p = record39(rule.parameters) ? rule.parameters : {};
     const allowed = strings3(p.weights).map(String);
     if (!allowed.length || allowed.includes("700")) continue;
     if (strings3(p.exemptRoles).includes(role)) continue;
@@ -149889,16 +150053,16 @@ function boldBreaksRules(brief2, role) {
   return null;
 }
 function accentInk(brief2, ground, ink) {
-  if (!record38(brief2)) return null;
+  if (!record39(brief2)) return null;
   const dark = bgIsDark(ground);
-  const themes = Array.isArray(brief2.themes) ? brief2.themes.filter(record38) : [];
+  const themes = Array.isArray(brief2.themes) ? brief2.themes.filter(record39) : [];
   const theme = themes.find((t) => t.name === (dark ? "dark" : "light")) ?? themes.find((t) => typeof t.name === "string" && /dark/i.test(t.name) === dark) ?? themes[0];
-  const semantic = theme && record38(theme.semantic) ? theme.semantic : {};
-  const combos = record38(brief2.combinations) ? brief2.combinations : {};
-  const pairs2 = Array.isArray(combos.pairs) ? combos.pairs.filter(record38) : [];
+  const semantic = theme && record39(theme.semantic) ? theme.semantic : {};
+  const combos = record39(brief2.combinations) ? brief2.combinations : {};
+  const pairs2 = Array.isArray(combos.pairs) ? combos.pairs.filter(record39) : [];
   const declared = combos.from === "declared";
-  const pair = declared ? pairs2.find((one) => record38(one.background) && hex6(one.background.value) === ground) : void 0;
-  const pairInks = pair && Array.isArray(pair.text) ? pair.text.filter(record38).map((t) => hex6(t.value)).filter((h) => !!h) : [];
+  const pair = declared ? pairs2.find((one) => record39(one.background) && hex6(one.background.value) === ground) : void 0;
+  const pairInks = pair && Array.isArray(pair.text) ? pair.text.filter(record39).map((t) => hex6(t.value)).filter((h) => !!h) : [];
   const chroma = (hex4) => hexToOklch(hex4)?.c ?? 0;
   const candidates2 = [
     ...["accent", "secondary", "primary"].map((slot) => hex6(semantic[slot])),
@@ -149993,11 +150157,11 @@ function designTextOfInventory(paragraphs2, rowWeight, emphasis = { mode: "bold"
 }
 function composeDesignSlides(spec, ctx) {
   const raw = spec;
-  if (!record38(raw)) throw new Error("/: a compose spec is an object with a slides array.");
+  if (!record39(raw)) throw new Error("/: a compose spec is an object with a slides array.");
   checkKeys(raw, SPEC_KEYS, "", "spec");
   if (!Array.isArray(raw.slides) || raw.slides.length === 0) throw new Error("/slides: a compose spec needs at least one slide.");
   if (raw.slides.length > MAX_SLIDES2) throw new Error(`/slides: ${raw.slides.length} slides is more than the cap of ${MAX_SLIDES2}.`);
-  if (!ctx || !record38(ctx.master) || !Array.isArray(ctx.master.archetypes)) throw new Error("/: no slide master to compose from.");
+  if (!ctx || !record39(ctx.master) || !Array.isArray(ctx.master.archetypes)) throw new Error("/: no slide master to compose from.");
   if (!["flag", "catalog", "neutral"].includes(ctx.masterOrigin)) throw new Error(`/: unknown master origin "${String(ctx.masterOrigin)}".`);
   const size = sizeOf(raw);
   const theme = groundAt(raw.theme, "/theme") ?? "light";
@@ -150015,7 +150179,7 @@ function composeDesignSlides(spec, ctx) {
   const styles = {};
   for (const [id3, style] of Object.entries(ctx.styles ?? {})) styles[id3] = assertTextStyle(style, `(styles)/${seg4(id3)}`);
   if (raw.$styles !== void 0) {
-    if (!record38(raw.$styles)) throw new Error("/$styles: expected an object of named text styles.");
+    if (!record39(raw.$styles)) throw new Error("/$styles: expected an object of named text styles.");
     for (const [id3, style] of Object.entries(raw.$styles)) styles[id3] = assertTextStyle(style, `/$styles/${seg4(id3)}`);
   }
   const tokenSet = ctx.tokens ?? null;
@@ -150026,14 +150190,14 @@ function composeDesignSlides(spec, ctx) {
   const follow2 = followsTheme && tokenSet ? themeFollowOf(tokenSet, themeNames ?? [], ctx.themeTokens, ctx.resolveToken) : null;
   const inventory2 = ctx.inventory ?? null;
   const brief2 = ctx.brief ?? null;
-  const briefThemes = record38(brief2) && Array.isArray(brief2.themes) ? new Set(brief2.themes.filter(record38).map((t) => t.name).filter((n7) => typeof n7 === "string")) : /* @__PURE__ */ new Set();
+  const briefThemes = record39(brief2) && Array.isArray(brief2.themes) ? new Set(brief2.themes.filter(record39).map((t) => t.name).filter((n7) => typeof n7 === "string")) : /* @__PURE__ */ new Set();
   const briefTheme = (ground) => briefThemes.has(ground) ? ground : void 0;
   const tables = /* @__PURE__ */ new Map();
   const styleTable = (ground) => {
     const key2 = briefTheme(ground) ?? "";
     const hit = tables.get(key2);
     if (hit) return hit;
-    const base = textStylesFromBrief(record38(brief2) ? brief2 : null, { width: size.width, height: size.height, theme: briefTheme(ground) });
+    const base = textStylesFromBrief(record39(brief2) ? brief2 : null, { width: size.width, height: size.height, theme: briefTheme(ground) });
     const table = { ...base };
     for (const [id3, style] of Object.entries(styles)) table[id3] = base[id3] && style.basedOn === void 0 ? { ...base[id3], ...style } : style;
     tables.set(key2, table);
@@ -150074,7 +150238,7 @@ function composeDesignSlides(spec, ctx) {
   };
   raw.slides.forEach((slideValue, index2) => {
     const p = `/slides/${index2}`;
-    if (!record38(slideValue)) throw new Error(`${p}: expected a slide object with an archetype.`);
+    if (!record39(slideValue)) throw new Error(`${p}: expected a slide object with an archetype.`);
     const slide = slideValue;
     checkKeys(slide, SLIDE_KEYS, p, "slide");
     if (typeof slide.archetype !== "string" || !slide.archetype) throw new Error(`${p}/archetype: an archetype id is required.`);
@@ -150169,7 +150333,7 @@ function composeDesignSlides(spec, ctx) {
     const keysOf = () => [...slotRows2.keys()].join(", ");
     const assigned = /* @__PURE__ */ new Map();
     if (slide.slots !== void 0) {
-      if (!record38(slide.slots)) throw new Error(`${p}/slots: expected slot content by slot key.`);
+      if (!record39(slide.slots)) throw new Error(`${p}/slots: expected slot content by slot key.`);
       for (const [key2, value2] of Object.entries(slide.slots)) {
         const at2 = `${p}/slots/${seg4(key2)}`;
         const parsed = slotKeyOf(key2);
@@ -150189,7 +150353,7 @@ function composeDesignSlides(spec, ctx) {
       }
       slide.cells.forEach((cell2, k) => {
         const cp = `${p}/cells/${k}`;
-        if (!record38(cell2)) throw new Error(`${cp}: expected a cell keyed by role.`);
+        if (!record39(cell2)) throw new Error(`${cp}: expected a cell keyed by role.`);
         const rows3 = cells[k].layerIds.map((id3) => seeded.layers.find((l) => l.id === id3)).filter((l) => !!l);
         for (const [key2, value2] of Object.entries(cell2)) {
           const at2 = `${cp}/${seg4(key2)}`;
@@ -150260,7 +150424,7 @@ function composeDesignSlides(spec, ctx) {
         row.lineHeight = lineHeightFor(String(row.role ?? "body"));
       }
       const given2 = assigned.get(row);
-      if (given2 && record38(given2.value) && given2.value.$table !== void 0) {
+      if (given2 && record39(given2.value) && given2.value.$table !== void 0) {
         slotTables.push(slotTableRow(row, given2.value, given2.pointer, origin, archetype, frameId));
         filled2.push(key2);
         continue;
@@ -150345,7 +150509,7 @@ function composeDesignSlides(spec, ctx) {
         const id3 = row.id;
         const auto = new RegExp(`^${frameId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.${key2}-(\\d+)$`).exec(id3);
         const n7 = auto ? Number(auto[1]) - 1 : -1;
-        const k = n7 >= 0 && record38(given2[n7]) && given2[n7].id === void 0 ? n7 : given2.findIndex((g2) => record38(g2) && g2.id === row.id);
+        const k = n7 >= 0 && record39(given2[n7]) && given2[n7].id === void 0 ? n7 : given2.findIndex((g2) => record39(g2) && g2.id === row.id);
         const pointer2 = k >= 0 ? `${p}/${key2}/${k}` : `${p}/${key2}`;
         const taker = takenBy.get(id3);
         if (taker) throw new Error(`${pointer2}: layer "${id3}" is already the id of ${taker.what} (${taker.pointer}); give this row another id.`);
@@ -150434,9 +150598,9 @@ function luminanceOf(hex4) {
 }
 function photoLegalMarks(brief2, logos, picked) {
   const own5 = [picked, logos.monoOnDark, logos.onDark, logos.onLight, logos.monoOnLight].filter((v) => typeof v === "string" && !!v);
-  const rules = record38(brief2) && record38(brief2.logos) && Array.isArray(brief2.logos.rules) ? brief2.logos.rules.filter(record38) : [];
+  const rules = record39(brief2) && record39(brief2.logos) && Array.isArray(brief2.logos.rules) ? brief2.logos.rules.filter(record39) : [];
   const listed2 = rules.flatMap((r5) => {
-    const params2 = record38(r5.parameters) ? r5.parameters : {};
+    const params2 = record39(r5.parameters) ? r5.parameters : {};
     return strings3(params2.photo).length ? strings3(params2.photo) : strings3(params2.dark);
   });
   if (!listed2.length) return [...new Set(own5)];
@@ -150518,7 +150682,7 @@ function fillSlot2(row, value2, pointer2, fx) {
     }
     return true;
   }
-  if (!record38(value2)) throw new Error(`${pointer2}: expected ${image ? "a picture reference" : "Design text"}, null, or an object with ${image ? "image" : "text"} or from.`);
+  if (!record39(value2)) throw new Error(`${pointer2}: expected ${image ? "a picture reference" : "Design text"}, null, or an object with ${image ? "image" : "text"} or from.`);
   for (const key2 of Object.keys(value2)) {
     if (RESERVED2.has(key2)) throw new Error(`${pointer2}/${seg4(key2)}: "${key2}" belongs to the master binding and cannot be set on a slot.`);
     if (key2.startsWith("$") && key2 !== "$style") throw new Error(`${pointer2}/${seg4(key2)}: unknown key; a slot takes $style and Design row fields.`);
@@ -150546,7 +150710,7 @@ function fillSlot2(row, value2, pointer2, fx) {
   let italic = false;
   if (value2.$style !== void 0) {
     const ref2 = value2.$style;
-    if (typeof ref2 !== "string" && !record38(ref2)) throw new Error(`${pointer2}/$style: expected a text style id or a style object.`);
+    if (typeof ref2 !== "string" && !record39(ref2)) throw new Error(`${pointer2}/$style: expected a text style id or a style object.`);
     const style = resolveTextStyle(ref2, fx.table(), `${pointer2}/$style`);
     for (const key2 of STYLE_ROW_FIELDS2) if (style[key2] !== void 0) row[key2] = style[key2];
     if (typeof row.weight === "number") row.weight = String(row.weight);
@@ -150772,7 +150936,7 @@ function slotTableRow(row, value2, pointer2, origin, archetype, frameId) {
     if (key2 !== "$table") throw new Error(`${pointer2}/${seg4(key2)}: a table slot given a $table takes nothing else; style its rows in the $table's templates.`);
   }
   const macro = value2.$table;
-  if (!record38(macro)) throw new Error(`${pointer2}/$table: expected a $table object (pitch, columns, rows).`);
+  if (!record39(macro)) throw new Error(`${pointer2}/$table: expected a $table object (pitch, columns, rows).`);
   const at2 = (k) => (k === "x" ? Number(row.x) - origin.x : Number(row.y) - origin.y) + (macro[k] === void 0 ? 0 : numberAt2(macro[k], `${pointer2}/$table/${k}`));
   return { row: { id: row.id, $in: frameId, $table: { ...macro, x: at2("x"), y: at2("y") } }, pointer: pointer2 };
 }
@@ -150781,7 +150945,7 @@ function lowerExtras(list4, key2, p, frameId, opts) {
   if (!Array.isArray(list4)) throw new Error(`${p}/${key2}: expected a list of Design rows.`);
   const rows3 = list4.map((row, k) => {
     const at2 = `${p}/${key2}/${k}`;
-    if (!record38(row)) throw new Error(`${at2}: expected a Design row.`);
+    if (!record39(row)) throw new Error(`${at2}: expected a Design row.`);
     if (row.kind === "frame" || row.$artboard !== void 0) throw new Error(`${at2}: a slide's ${key2} rows sit on the slide; an artboard belongs in the slides list.`);
     if (row.$in !== void 0 && row.$in !== frameId) throw new Error(`${at2}/$in: ${key2} rows belong to this slide ("${frameId}"); leave $in out.`);
     for (const reserved of ["master", "archetype", "furniture", "order"]) {
@@ -151057,7 +151221,7 @@ function composeArchetypeCatalog(master) {
     return entry2;
   });
 }
-var DEFAULT_WIDTH, DEFAULT_HEIGHT, DEFAULT_GAP, MAX_SLIDES2, MAX_SIDE2, PER_ROW, SPEC_KEYS, SLIDE_KEYS, FURNITURE_KEYS, RESERVED2, CONTENT_KEYS, EMPHASIS_MODES, CASE_MODES, HEADLINE_SLOT_ROLES, HEADLINE_RULE_ROLES, PHOTO_COVER, ACCENT_CONTRAST, FURNITURE_KINDS2, COUNTER, REWORDED, STYLE_ROW_FIELDS2, record38, seg4, plural3, strings3, luminanceContrast, LARGE_TEXT_ROLES, NOTES_EMPTY_LINE, COMPOSE_COLOUR_FIELDS, SURFACE_TOKENS, INK_TOKENS, ACCENT_TOKENS, THEME_INK_CONTRAST, varies;
+var DEFAULT_WIDTH, DEFAULT_HEIGHT, DEFAULT_GAP, MAX_SLIDES2, MAX_SIDE2, PER_ROW, SPEC_KEYS, SLIDE_KEYS, FURNITURE_KEYS, RESERVED2, CONTENT_KEYS, EMPHASIS_MODES, CASE_MODES, HEADLINE_SLOT_ROLES, HEADLINE_RULE_ROLES, PHOTO_COVER, ACCENT_CONTRAST, FURNITURE_KINDS2, COUNTER, REWORDED, STYLE_ROW_FIELDS2, record39, seg4, plural3, strings3, luminanceContrast, LARGE_TEXT_ROLES, NOTES_EMPTY_LINE, COMPOSE_COLOUR_FIELDS, SURFACE_TOKENS, INK_TOKENS, ACCENT_TOKENS, THEME_INK_CONTRAST, varies;
 var init_design_compose = __esm({
   "engine/src/design-compose.ts"() {
     "use strict";
@@ -151098,7 +151262,7 @@ var init_design_compose = __esm({
     COUNTER = /^\s*0?\d{1,2}[.)]?\s*$/;
     REWORDED = "Reworded in the composed slides.";
     STYLE_ROW_FIELDS2 = ["fontSize", "weight", "lineHeight", "tracking", "font", "align", "valign", "pad", "fg"];
-    record38 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record39 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     seg4 = (key2) => String(key2).replace(/~/g, "~0").replace(/\//g, "~1");
     plural3 = (n7, one, many = `${one}s`) => `${n7} ${n7 === 1 ? one : many}`;
     strings3 = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.length > 0) : [];
@@ -153519,7 +153683,7 @@ function inkAbove(image, area2, under, lineHeight, threshold, maxLines) {
 function outlinedBoxes(regions) {
   const tolX = OUTLINE_TOLERANCE * regions.width;
   const tolY = OUTLINE_TOLERANCE * regions.height;
-  const join41 = (horizontal) => {
+  const join42 = (horizontal) => {
     const parts = regions.regions.filter((r5) => r5.kind === "rule" && r5.evidence.orientation === (horizontal ? "horizontal" : "vertical")).map((r5) => ({
       from: horizontal ? r5.box.x : r5.box.y,
       to: horizontal ? r5.box.x + r5.box.w : r5.box.y + r5.box.h,
@@ -153549,8 +153713,8 @@ function outlinedBoxes(regions) {
     }
     return out;
   };
-  const rows3 = join41(true);
-  const cols = join41(false);
+  const rows3 = join42(true);
+  const cols = join42(false);
   const found = [];
   for (const top of rows3) {
     for (const bottom of rows3) {
@@ -155248,10 +155412,10 @@ async function proposeProductionPatch(inputs, report4, plan) {
   }
   return null;
 }
-async function verifyProductionAcceptance(record51, report4, bytes2, contract2) {
-  if (record51.authority.kind !== "local-person") throw new Error("Governed decisions require the Work authority adapter.");
-  const expected = await acceptProduction(report4, bytes2, contract2, record51.authority, record51.exceptions);
-  if (productionJson(expected) !== productionJson(record51)) throw new Error("Acceptance is stale.");
+async function verifyProductionAcceptance(record52, report4, bytes2, contract2) {
+  if (record52.authority.kind !== "local-person") throw new Error("Governed decisions require the Work authority adapter.");
+  const expected = await acceptProduction(report4, bytes2, contract2, record52.authority, record52.exceptions);
+  if (productionJson(expected) !== productionJson(record52)) throw new Error("Acceptance is stale.");
 }
 var init_repair = __esm({
   "engine/src/production/repair.ts"() {
@@ -155349,11 +155513,11 @@ var init_production = __esm({
 
 // engine/src/token-recipes.ts
 function readTokenRecipes(doc) {
-  const ext = record39(doc) && record39(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : null;
-  return record39(ext) && Array.isArray(ext.recipes) ? ext.recipes.slice(0, 64).filter((r5) => record39(r5) && r5.version === 1 && ["spacing", "type", "color"].includes(String(r5.kind)) && typeof r5.id === "string" && typeof r5.prefix === "string" && Array.isArray(r5.paths) && record39(r5.outputs)).map((r5) => structuredClone(r5)) : [];
+  const ext = record40(doc) && record40(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : null;
+  return record40(ext) && Array.isArray(ext.recipes) ? ext.recipes.slice(0, 64).filter((r5) => record40(r5) && r5.version === 1 && ["spacing", "type", "color"].includes(String(r5.kind)) && typeof r5.id === "string" && typeof r5.prefix === "string" && Array.isArray(r5.paths) && record40(r5.outputs)).map((r5) => structuredClone(r5)) : [];
 }
 function generateTokenRecipe(source, recipe, options2 = {}) {
-  if (!record39(source)) throw new Error("A token document is required.");
+  if (!record40(source)) throw new Error("A token document is required.");
   if (recipe.version !== 1 || !["spacing", "type", "color"].includes(recipe.kind)) throw new Error("Unknown recipe or recipe version.");
   if (!recipe.id || recipe.id.length > 128 || !Number.isInteger(recipe.count) || recipe.count < 2 || recipe.count > 32) throw new Error("Recipes need an id and between 2 and 32 steps.");
   if (!Number.isFinite(recipe.base) || recipe.base <= 0 || recipe.base > 1e4 || !Number.isFinite(recipe.ratio) || recipe.ratio < 1 || recipe.ratio > 4) throw new Error("Choose a positive base up to 10000 and a ratio from 1 to 4.");
@@ -155361,9 +155525,9 @@ function generateTokenRecipe(source, recipe, options2 = {}) {
   const sets = tokenSetNames(source);
   if (sets && (!recipe.set || !sets.includes(recipe.set))) throw new Error("Choose an existing source set for generated tokens.");
   const doc = structuredClone(source);
-  const ext = record39(doc.$extensions) ? doc.$extensions : {};
-  const vendor = record39(ext[TOKEN_EXT]) ? ext[TOKEN_EXT] : {};
-  const recipes = Array.isArray(vendor.recipes) ? vendor.recipes.filter(record39) : [];
+  const ext = record40(doc.$extensions) ? doc.$extensions : {};
+  const vendor = record40(ext[TOKEN_EXT]) ? ext[TOKEN_EXT] : {};
+  const recipes = Array.isArray(vendor.recipes) ? vendor.recipes.filter(record40) : [];
   if (recipes.length >= 64 && !recipes.some((r5) => r5.id === recipe.id)) throw new Error("This document already has 64 recipes.");
   const previous2 = recipes.find((r5) => r5.id === recipe.id);
   if (previous2 && (previous2.prefix !== recipe.prefix || previous2.set !== recipe.set || previous2.kind !== recipe.kind)) throw new Error("Keep the recipe path, set and kind stable when regenerating.");
@@ -155371,14 +155535,14 @@ function generateTokenRecipe(source, recipe, options2 = {}) {
   let root2 = sets ? doc[recipe.set] : doc;
   for (const part of prefix) {
     if (root2[part] === void 0) root2[part] = {};
-    if (!record39(root2[part]) || "$value" in root2[part]) throw new Error("The recipe path collides with an existing token.");
+    if (!record40(root2[part]) || "$value" in root2[part]) throw new Error("The recipe path collides with an existing token.");
     root2 = root2[part];
   }
   const seed = recipe.kind === "color" ? hexToOklch(recipe.seed ?? "") : null;
   if (recipe.kind === "color" && (!/^#[0-9a-f]{6}$/i.test(recipe.seed ?? "") || !seed)) throw new Error("Choose a six-digit hex colour for the ramp.");
   const paths = [];
   const outputs = {};
-  const overrides = { ...record39(previous2?.overrides) ? previous2.overrides : {}, ...recipe.overrides };
+  const overrides = { ...record40(previous2?.overrides) ? previous2.overrides : {}, ...recipe.overrides };
   const clear = new Set(options2.clearOverrides ?? []);
   if (clear.size > 32 || [...clear].some((path) => !Array.isArray(previous2?.paths) || !previous2.paths.includes(path))) throw new Error("Only existing recipe outputs can restore their generated value.");
   for (const path of clear) delete overrides[path];
@@ -155388,8 +155552,8 @@ function generateTokenRecipe(source, recipe, options2 = {}) {
     const step = Math.round((recipe.kind === "spacing" ? recipe.base * i : recipe.base * recipe.ratio ** i) * 1e4) / 1e4;
     if (step > 1e6) throw new Error("The generated scale exceeds the supported size.");
     const value2 = recipe.kind === "color" ? oklchToHex(mixOklch(i < (recipe.count - 1) / 2 ? { l: 1, c: 0, h: seed.h } : seed, i < (recipe.count - 1) / 2 ? seed : { l: 0, c: 0, h: seed.h }, i < (recipe.count - 1) / 2 ? i / ((recipe.count - 1) / 2) : (i - (recipe.count - 1) / 2) / ((recipe.count - 1) / 2))) : { value: step, unit: "px" };
-    const current = record39(root2[key2]) ? root2[key2] : null;
-    if (!clear.has(path) && current && record39(previous2?.outputs) && canonicalJson(current.$value) !== canonicalJson(previous2.outputs[path])) overrides[path] = current.$value;
+    const current = record40(root2[key2]) ? root2[key2] : null;
+    if (!clear.has(path) && current && record40(previous2?.outputs) && canonicalJson(current.$value) !== canonicalJson(previous2.outputs[path])) overrides[path] = current.$value;
     outputs[path] = value2;
     root2[key2] = { ...current ?? {}, $type: recipe.kind === "color" ? "color" : "dimension", $value: Object.hasOwn(overrides, path) ? overrides[path] : value2 };
     paths.push(path);
@@ -155397,16 +155561,16 @@ function generateTokenRecipe(source, recipe, options2 = {}) {
   if (Array.isArray(previous2?.paths)) {
     for (const path of previous2.paths) if (typeof path === "string" && !paths.includes(path)) {
       const key2 = path.split(".").at(-1), current = root2[key2];
-      if (!clear.has(path) && record39(current) && record39(previous2.outputs) && canonicalJson(current.$value) !== canonicalJson(previous2.outputs[path])) overrides[path] = current.$value;
+      if (!clear.has(path) && record40(current) && record40(previous2.outputs) && canonicalJson(current.$value) !== canonicalJson(previous2.outputs[path])) overrides[path] = current.$value;
       if (!Object.hasOwn(overrides, path)) delete root2[key2];
     }
   }
   const retained = Array.isArray(previous2?.paths) ? previous2.paths.filter((path) => typeof path === "string" && !paths.includes(path) && Object.hasOwn(overrides, path)) : [];
-  for (const path of retained) if (record39(previous2?.outputs)) outputs[path] = previous2.outputs[path];
+  for (const path of retained) if (record40(previous2?.outputs)) outputs[path] = previous2.outputs[path];
   doc.$extensions = { ...ext, [TOKEN_EXT]: { ...vendor, recipes: [...recipes.filter((r5) => r5.id !== recipe.id), { ...structuredClone(recipe), paths: [...paths, ...retained], outputs, overrides }] } };
   return doc;
 }
-var record39, safePath;
+var record40, safePath;
 var init_token_recipes = __esm({
   "engine/src/token-recipes.ts"() {
     "use strict";
@@ -155414,7 +155578,7 @@ var init_token_recipes = __esm({
     init_token_ext();
     init_token_selection();
     init_canonical_json();
-    record39 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record40 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     safePath = (path) => {
       const parts = path.split(".");
       if (!parts.length || parts.length > 16 || parts.some((p) => !/^[a-zA-Z0-9_-]+$/.test(p) || ["__proto__", "constructor", "prototype"].includes(p))) throw new Error("Use a dotted token path with letters, numbers, hyphens or underscores.");
@@ -155425,7 +155589,7 @@ var init_token_recipes = __esm({
 
 // engine/src/token-merge.ts
 function mergeTokenDocuments(base, local2, incoming) {
-  if (![base, local2, incoming].every(record40)) throw new Error("Base, local and incoming token documents must be objects.");
+  if (![base, local2, incoming].every(record41)) throw new Error("Base, local and incoming token documents must be objects.");
   for (const source of [base, local2, incoming]) {
     let inspected = 0;
     const stack = [{ value: source, depth: 0 }];
@@ -155441,9 +155605,9 @@ function mergeTokenDocuments(base, local2, incoming) {
     if (++nodes > 2e4 || depth > 48) throw new Error("The source merge exceeded its scan limit.");
     if (equal(l, n7) || equal(b, n7)) return structuredClone(l);
     if (equal(b, l)) return structuredClone(n7);
-    if (record40(l) && record40(n7) && (!b || record40(b)) && !("$value" in l) && !("$value" in n7)) {
-      return Object.fromEntries([.../* @__PURE__ */ new Set([...Object.keys(record40(b) ? b : {}), ...Object.keys(l), ...Object.keys(n7)])].flatMap((k) => {
-        const value2 = merge(record40(b) ? b[k] : void 0, l[k], n7[k], `${location4}/${k.replaceAll("~", "~0").replaceAll("/", "~1")}`, depth + 1);
+    if (record41(l) && record41(n7) && (!b || record41(b)) && !("$value" in l) && !("$value" in n7)) {
+      return Object.fromEntries([.../* @__PURE__ */ new Set([...Object.keys(record41(b) ? b : {}), ...Object.keys(l), ...Object.keys(n7)])].flatMap((k) => {
+        const value2 = merge(record41(b) ? b[k] : void 0, l[k], n7[k], `${location4}/${k.replaceAll("~", "~0").replaceAll("/", "~1")}`, depth + 1);
         return value2 === void 0 ? [] : [[k, value2]];
       }));
     }
@@ -155452,13 +155616,13 @@ function mergeTokenDocuments(base, local2, incoming) {
   }
   return { document: merge(base, local2, incoming, "", 0), conflicts };
 }
-var record40, equal;
+var record41, equal;
 var init_token_merge = __esm({
   "engine/src/token-merge.ts"() {
     "use strict";
-    record40 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record41 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     equal = (a, b) => {
-      if (record40(a) && record40(b)) return Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => Object.hasOwn(b, k) && equal(a[k], b[k]));
+      if (record41(a) && record41(b)) return Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => Object.hasOwn(b, k) && equal(a[k], b[k]));
       return JSON.stringify(a) === JSON.stringify(b);
     };
   }
@@ -155914,9 +156078,9 @@ async function pinnedFontAliases(pins) {
   }
   if (groups.size > 64 || pins.length > 512) throw new Error("The font manifest exceeds the release limit.");
   const aliases = /* @__PURE__ */ new Map();
-  for (const [family2, faces] of groups) {
+  for (const [family, faces] of groups) {
     const identity2 = faces.map((p) => [p.sha256, p.font]).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b), "en"));
-    aliases.set(family2, `Lolly Release ${await sha256Hex(new TextEncoder().encode(JSON.stringify(identity2)))}`);
+    aliases.set(family, `Lolly Release ${await sha256Hex(new TextEncoder().encode(JSON.stringify(identity2)))}`);
   }
   return aliases;
 }
@@ -155934,16 +156098,16 @@ function mapFontFamilies(source, aliases) {
   if (!aliases.size) return source;
   const doc = structuredClone(source);
   let nodes = 0;
-  const family2 = (v) => typeof v === "string" ? aliases.get(v.toLowerCase()) ?? v : Array.isArray(v) ? v.map(family2) : v;
+  const family = (v) => typeof v === "string" ? aliases.get(v.toLowerCase()) ?? v : Array.isArray(v) ? v.map(family) : v;
   function walk4(v, inherited4, depth) {
     if (++nodes > 2e4 || depth > 48) throw new Error("The font projection exceeded its scan limit.");
     if (!v || typeof v !== "object" || Array.isArray(v)) return;
     const obj3 = v, type = obj3.$type ?? inherited4;
     if ("$value" in obj3) {
-      if (type === "fontFamily") obj3.$value = family2(obj3.$value);
+      if (type === "fontFamily") obj3.$value = family(obj3.$value);
       if (type === "typography" && obj3.$value && typeof obj3.$value === "object") {
         const value2 = obj3.$value;
-        value2.fontFamily = family2(value2.fontFamily);
+        value2.fontFamily = family(value2.fontFamily);
       }
       return;
     }
@@ -155985,28 +156149,28 @@ function supportedValue(type, value2) {
   if (type === "dimension" || type === "duration") {
     const units2 = type === "duration" ? ["ms", "s"] : ["px", "rem", "em", "%", "vh", "vw", "mm", "cm", "in", "pt", "pc"];
     const match = typeof value2 === "string" ? /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))([a-z%]+)$/.exec(value2.trim()) : null;
-    const number11 = match ? Number(match[1]) : record41(value2) ? value2.value : null;
-    const unit2 = match ? match[2] : record41(value2) ? value2.unit : null;
+    const number11 = match ? Number(match[1]) : record42(value2) ? value2.value : null;
+    const unit2 = match ? match[2] : record42(value2) ? value2.unit : null;
     return finite9(number11) && typeof unit2 === "string" && units2.includes(unit2) && (type !== "duration" || number11 >= 0);
   }
   if (type === "cubicBezier") return Array.isArray(value2) && value2.length === 4 && value2.every(finite9) && value2[0] >= 0 && value2[0] <= 1 && value2[2] >= 0 && value2[2] <= 1;
   if (type === "gradient") return Array.isArray(value2) && value2.length >= 2 && value2.length <= 32 && value2.every((v) => supportedValue("gradientStop", v));
   if (type === "shadow" && Array.isArray(value2)) return !!value2.length && value2.length <= 32 && value2.every((v) => supportedValue("shadow", v));
-  if (type === "strokeStyle") return typeof value2 === "string" && ["solid", "dashed", "dotted", "double", "groove", "ridge", "outset", "inset"].includes(value2) || record41(value2) && Array.isArray(value2.dashArray) && value2.dashArray.every((v) => supportedValue("dimension", v)) && ["butt", "round", "square"].includes(String(value2.lineCap));
+  if (type === "strokeStyle") return typeof value2 === "string" && ["solid", "dashed", "dotted", "double", "groove", "ridge", "outset", "inset"].includes(value2) || record42(value2) && Array.isArray(value2.dashArray) && value2.dashArray.every((v) => supportedValue("dimension", v)) && ["butt", "round", "square"].includes(String(value2.lineCap));
   const fields2 = TOKEN_COMPOSITE_FIELDS[type];
-  if (!fields2 || !record41(value2) || !Object.entries(fields2).every(([key2, expected]) => supportedValue(expected, value2[key2]))) return false;
+  if (!fields2 || !record42(value2) || !Object.entries(fields2).every(([key2, expected]) => supportedValue(expected, value2[key2]))) return false;
   if (type === "gradientStop" && typeof value2.position === "number") return value2.position >= 0 && value2.position <= 1;
   if (type === "shadow" && "inset" in value2) return typeof value2.inset === "boolean";
   return true;
 }
 function withTokenSourceValue(doc, location4, value2) {
-  if (!record41(doc)) throw new Error("A token document is required.");
+  if (!record42(doc)) throw new Error("A token document is required.");
   const keys2 = location4.split("/").slice(1).map((k) => k.replaceAll("~1", "/").replaceAll("~0", "~"));
   if (!location4.startsWith("/") || !keys2.length || keys2.length > 48 || keys2.some((k) => ["__proto__", "prototype", "constructor"].includes(k))) throw new Error("The token source location is invalid.");
   const copy = structuredClone(doc);
   let node = copy, type = copy.$type;
   for (const key2 of keys2) {
-    if (!record41(node[key2])) throw new Error("The token source was removed. Inspect the current document again.");
+    if (!record42(node[key2])) throw new Error("The token source was removed. Inspect the current document again.");
     node = node[key2];
     type = node.$type ?? type;
   }
@@ -156023,13 +156187,13 @@ function withTokenSourceValue(doc, location4, value2) {
   node.$value = structuredClone(value2);
   return copy;
 }
-var record41;
+var record42;
 var init_token_edit = __esm({
   "engine/src/token-edit.ts"() {
     "use strict";
     init_tokens2();
     init_token_composite();
-    record41 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record42 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   }
 });
 
@@ -159302,16 +159466,16 @@ var init_idml_read = __esm({
 function designLayoutFontFamily(value2) {
   for (const name of Array.isArray(value2) ? value2 : [value2]) {
     if (typeof name !== "string" || name.trim().startsWith("{")) continue;
-    const family2 = name.trim().replace(/^['"]+|['"]+$/g, "").trim();
-    if (FAMILY.test(family2)) return family2;
+    const family = name.trim().replace(/^['"]+|['"]+$/g, "").trim();
+    if (FAMILY.test(family)) return family;
   }
   return void 0;
 }
 function designLayoutFontsOf(set) {
   const fonts = { ...TEXT_MEASURE_DEFAULT_FONTS };
   for (const slot of ["brand", "mono", "display", "italic"]) {
-    const family2 = set?.has(`font.${slot}`) ? designLayoutFontFamily(set.resolve(`font.${slot}`)) : void 0;
-    if (family2) fonts[slot] = family2;
+    const family = set?.has(`font.${slot}`) ? designLayoutFontFamily(set.resolve(`font.${slot}`)) : void 0;
+    if (family) fonts[slot] = family;
   }
   return fonts;
 }
@@ -160159,6 +160323,9 @@ __export(src_exports, {
   colourwaySurfaceIconThemes: () => colourwaySurfaceIconThemes,
   colourwaysEditable: () => colourwaysEditable,
   combinationPolicy: () => combinationPolicy,
+  communicationIssues: () => communicationIssues,
+  communicationsOf: () => communicationsOf,
+  communicationsReading: () => communicationsReading,
   compactPath: () => compactPath,
   compareExport: () => compareExport,
   compareProductionMotion: () => compareProductionMotion,
@@ -161048,6 +161215,7 @@ __export(src_exports, {
   readBrandStyleEvidence: () => readBrandStyleEvidence,
   readCameraRawPreset: () => readCameraRawPreset,
   readColourRoles: () => readColourRoles,
+  readCommunication: () => readCommunication,
   readComparisonYaml: () => readComparisonYaml,
   readDataGrid: () => readDataGrid,
   readDataOptions: () => readDataOptions,
@@ -161194,6 +161362,7 @@ __export(src_exports, {
   samplePresentInteractAuto: () => samplePresentInteractAuto,
   sanitizeAppliedTokens: () => sanitizeAppliedTokens,
   satisfiesRange: () => satisfiesRange,
+  savedCommunication: () => savedCommunication,
   scaleAuthored: () => scaleAuthored,
   scaleTextFrame: () => scaleTextFrame,
   scaleTextStory: () => scaleTextStory,
@@ -161846,6 +162015,7 @@ var init_src2 = __esm({
     init_studio3d_arrangement();
     init_studio3d_look();
     init_studio3d_motion();
+    init_communications();
     init_brand_system();
     init_brand_context();
     init_brand_check();
@@ -162629,6 +162799,628 @@ var init_content_roots = __esm({
   }
 });
 
+// packages/node-shell/src/state-dir.ts
+import { homedir } from "node:os";
+import { join as join3 } from "node:path";
+import { existsSync as existsSync3 } from "node:fs";
+function desktopAppDataDir(env = process.env, probe = {}) {
+  const platform = probe.platform ?? process.platform;
+  const home = probe.home ?? homedir();
+  if (platform === "darwin") return join3(home, "Library", "Application Support", DESKTOP_APP_IDENTIFIER);
+  if (platform === "win32") {
+    const appdata = env.APPDATA?.trim();
+    return appdata ? join3(appdata, DESKTOP_APP_IDENTIFIER) : null;
+  }
+  const xdg = env.XDG_DATA_HOME?.trim();
+  return join3(xdg || join3(home, ".local", "share"), DESKTOP_APP_IDENTIFIER);
+}
+function resolveStateDir(env = process.env, onNote = (m2) => process.stderr.write(m2), probe = {}) {
+  const fresh = env.LOLLY_STATE_DIR?.trim();
+  if (fresh) return { dir: fresh, explicit: true, deprecated: false, source: "env", shared: false };
+  const old = env.LOLLY_TUI_DIR?.trim();
+  if (old) {
+    if (!deprecationNoted) {
+      deprecationNoted = true;
+      onNote("Note: LOLLY_TUI_DIR is deprecated - use LOLLY_STATE_DIR (both shells read it). LOLLY_TUI_DIR keeps working until the next major.\n");
+    }
+    return { dir: old, explicit: true, deprecated: true, source: "env-deprecated", shared: false };
+  }
+  const exists = probe.exists ?? existsSync3;
+  const app = desktopAppDataDir(env, probe);
+  if (app && exists(app)) return { dir: app, explicit: false, deprecated: false, source: "app", shared: true };
+  const home = probe.home ?? homedir();
+  return { dir: join3(home, ".lolly"), explicit: false, deprecated: false, source: "default", shared: false };
+}
+var deprecationNoted, DESKTOP_APP_IDENTIFIER, stateDir;
+var init_state_dir = __esm({
+  "packages/node-shell/src/state-dir.ts"() {
+    "use strict";
+    deprecationNoted = false;
+    DESKTOP_APP_IDENTIFIER = "tools.lolly.Desktop";
+    stateDir = (env) => resolveStateDir(env).dir;
+  }
+});
+
+// packages/node-shell/src/woff2-kernel.ts
+function compileWoff2Kernel(wasm) {
+  return WebAssembly.compile(wasm);
+}
+var MAX_RESULT;
+var init_woff2_kernel = __esm({
+  "packages/node-shell/src/woff2-kernel.ts"() {
+    "use strict";
+    MAX_RESULT = 30 * 1024 * 1024;
+  }
+});
+
+// packages/node-shell/src/woff2.ts
+var woff2_exports = {};
+__export(woff2_exports, {
+  WOFF2_LIMITS: () => WOFF2_LIMITS,
+  WOFF2_TIMEOUT_MS: () => WOFF2_TIMEOUT_MS,
+  WOFF2_WORKER_LIMIT: () => WOFF2_WORKER_LIMIT,
+  Woff2Error: () => Woff2Error,
+  checkSfntOutput: () => checkSfntOutput,
+  decodeWoff2: () => decodeWoff2,
+  preflightWoff2: () => preflightWoff2,
+  setWoff2Runner: () => setWoff2Runner,
+  woff2Slots: () => woff2Slots
+});
+function malformed(what) {
+  return new Woff2Error("malformed", `This WOFF2 font is damaged: ${what}.`);
+}
+function preflightWoff2(bytes2, limits = WOFF2_LIMITS) {
+  const length2 = bytes2.byteLength;
+  if (length2 < 4 || bytes2[0] !== 119 || bytes2[1] !== 79 || bytes2[2] !== 70 || bytes2[3] !== 50) {
+    throw new Woff2Error("not-woff2", "This file is not a WOFF2 font.");
+  }
+  if (length2 > limits.maxInputBytes) {
+    throw new Woff2Error("too-large", `This WOFF2 font is larger than ${sizeText(limits.maxInputBytes)}.`);
+  }
+  if (length2 < HEADER_BYTES) throw malformed("the header is incomplete");
+  const view = new DataView(bytes2.buffer, bytes2.byteOffset, length2);
+  const r5 = new Reader2(view);
+  if (r5.u32("the signature") !== WOFF2_SIGNATURE) throw new Woff2Error("not-woff2", "This file is not a WOFF2 font.");
+  const flavor = r5.u32("the flavor");
+  if (r5.u32("the length field") !== length2) throw malformed("the length field does not match the file");
+  const numTables = r5.u16("the table count");
+  if (!numTables) throw malformed("it declares no tables");
+  r5.u16("the reserved field");
+  const totalSfntSize = r5.u32("totalSfntSize");
+  const compressedLength = r5.u32("the compressed length");
+  r5.u16("the major version");
+  r5.u16("the minor version");
+  const metaOffset = r5.u32("the metadata offset");
+  const metaLength = r5.u32("the metadata length");
+  r5.u32("the metadata original length");
+  const privOffset = r5.u32("the private data offset");
+  const privLength = r5.u32("the private data length");
+  if (metaOffset && (metaOffset >= length2 || length2 - metaOffset < metaLength)) throw malformed("the metadata block lies outside the file");
+  if (privOffset && (privOffset >= length2 || length2 - privOffset < privLength)) throw malformed("the private data block lies outside the file");
+  const kinds2 = [];
+  let uncompressedSize = 0;
+  for (let i = 0; i < numTables; i++) {
+    const flags = r5.u8("a table entry");
+    const known3 = flags & 63;
+    const tag3 = known3 === 63 ? r5.u32("a table tag") : -1;
+    const kind = (known3 === 63 ? tag3 === GLYF_TAG : known3 === GLYF_INDEX) ? "glyf" : (known3 === 63 ? tag3 === LOCA_TAG : known3 === LOCA_INDEX) ? "loca" : "other";
+    const version = flags >> 6 & 3;
+    const transformed = kind === "other" ? version !== 0 : version === 0;
+    let stored = r5.base128("a table length");
+    if (transformed) {
+      stored = r5.base128("a transformed table length");
+      if (kind === "loca" && stored) throw malformed("the transformed loca table has a length");
+    }
+    uncompressedSize += stored;
+    if (uncompressedSize > 4294967295) throw malformed("the table lengths overflow");
+    kinds2.push(kind);
+  }
+  if (uncompressedSize < 1) throw malformed("the tables hold no data");
+  let fonts = 1;
+  let headerBytes = 12 + 16 * numTables;
+  const collection = flavor === TTC_FLAVOR;
+  if (collection) {
+    const version = r5.u32("the collection version");
+    if (version !== 65536 && version !== 131072) throw malformed("the collection version is unknown");
+    fonts = r5.u255("the collection font count");
+    if (!fonts) throw malformed("the collection holds no fonts");
+    headerBytes = (version === 131072 ? 12 : 0) + 12 + 4 * fonts + 12 * fonts;
+    for (let f = 0; f < fonts; f++) {
+      const count4 = r5.u255("a collection table count");
+      if (!count4) throw malformed("a collection font holds no tables");
+      r5.u32("a collection font flavor");
+      headerBytes += 16 * count4;
+      if (headerBytes > limits.maxOutputBytes) throw new Woff2Error("too-large", "This WOFF2 collection declares more table records than the decoder can hold.");
+      let glyf = 0;
+      let loca = 0;
+      for (let t = 0; t < count4; t++) {
+        const index2 = r5.u255("a collection table index");
+        if (index2 >= numTables) throw malformed("a collection font points at a missing table");
+        if (kinds2[index2] === "loca") loca = index2;
+        if (kinds2[index2] === "glyf") glyf = index2;
+      }
+      if ((glyf > 0 || loca > 0) && (glyf > loca || loca - glyf !== 1)) throw malformed("a collection font has glyf and loca apart");
+    }
+  }
+  if (uncompressedSize > length2 * limits.maxRatio) throw new Woff2Error("too-large", "This WOFF2 font declares more data than its size allows.");
+  if (uncompressedSize > limits.maxOutputBytes || headerBytes > limits.maxOutputBytes) {
+    throw new Woff2Error("too-large", `This WOFF2 font expands past ${sizeText(limits.maxOutputBytes)}.`);
+  }
+  if (totalSfntSize > limits.maxOutputBytes) {
+    throw new Woff2Error("too-large", `This WOFF2 font declares a decoded size past ${sizeText(limits.maxOutputBytes)}.`);
+  }
+  const compressedOffset = r5.offset;
+  let end = round45(compressedOffset + compressedLength);
+  if (end > length2) throw malformed("the compressed data runs past the end of the file");
+  if (metaOffset) {
+    if (end !== metaOffset) throw malformed("the metadata block is out of place");
+    end = round45(metaOffset + metaLength);
+  }
+  if (privOffset) {
+    if (end !== privOffset) throw malformed("the private data block is out of place");
+    end = round45(privOffset + privLength);
+  }
+  if (end !== round45(length2)) throw malformed("the file has bytes after its last block");
+  return { flavor, collection, numTables, totalSfntSize, uncompressedSize, compressedOffset, compressedLength, headerBytes, fonts };
+}
+function checkOffsetTable(view, at2, what) {
+  if (at2 + 12 > view.byteLength) throw new Woff2Error("bad-output", `The decoded ${what} has no complete header.`);
+  if (!SFNT_FLAVORS.has(view.getUint32(at2))) throw new Woff2Error("bad-output", `The decoded ${what} is not TrueType or OpenType.`);
+  const count4 = view.getUint16(at2 + 4);
+  let end = at2 + 12 + 16 * count4;
+  if (end > view.byteLength) throw new Woff2Error("bad-output", `The decoded ${what} has an incomplete table directory.`);
+  for (let i = 0; i < count4; i++) {
+    const record52 = at2 + 12 + 16 * i;
+    const tableEnd = view.getUint32(record52 + 8) + view.getUint32(record52 + 12);
+    if (tableEnd > view.byteLength) throw new Woff2Error("bad-output", `A table in the decoded ${what} lies outside the file.`);
+    end = Math.max(end, tableEnd);
+  }
+  return end;
+}
+function checkSfntOutput(bytes2, facts2, maxBytes = WOFF2_LIMITS.maxOutputBytes) {
+  if (bytes2.byteLength > maxBytes) throw new Woff2Error("too-large", `The decoded font is larger than ${sizeText(maxBytes)}.`);
+  const view = new DataView(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength);
+  let dataEnd;
+  if (!facts2.collection) {
+    dataEnd = checkOffsetTable(view, 0, "font");
+  } else {
+    if (bytes2.byteLength < 12 || view.getUint32(0) !== TTC_FLAVOR) throw new Woff2Error("bad-output", "The decoded collection has no collection header.");
+    const fonts = view.getUint32(8);
+    dataEnd = 12 + 4 * fonts;
+    if (dataEnd > bytes2.byteLength) throw new Woff2Error("bad-output", "The decoded collection has an incomplete font list.");
+    for (let i = 0; i < fonts; i++) dataEnd = Math.max(dataEnd, checkOffsetTable(view, view.getUint32(12 + 4 * i), `collection font ${i + 1}`));
+  }
+  if (facts2.totalSfntSize !== void 0 && bytes2.byteLength > Math.max(facts2.totalSfntSize, round45(dataEnd))) {
+    throw new Woff2Error("bad-output", "The decoded font is longer than its header declares.");
+  }
+  for (let i = dataEnd; i < bytes2.byteLength; i++) {
+    if (bytes2[i] !== 0) throw new Woff2Error("bad-output", "The decoded font has data after its last table.");
+  }
+}
+function setWoff2Runner(runner) {
+  registeredRunner = runner;
+}
+function woff2Slots(limit3) {
+  let active = 0;
+  const waiting = [];
+  const release = () => {
+    active--;
+    waiting.shift()?.();
+  };
+  return (signal) => new Promise((resolve8, reject) => {
+    signal?.throwIfAborted();
+    const take = () => {
+      signal?.removeEventListener("abort", abort);
+      active++;
+      resolve8(release);
+    };
+    const abort = () => {
+      const at2 = waiting.indexOf(take);
+      if (at2 >= 0) waiting.splice(at2, 1);
+      reject(signal?.reason);
+    };
+    if (active < limit3) {
+      take();
+      return;
+    }
+    waiting.push(take);
+    signal?.addEventListener("abort", abort, { once: true });
+  });
+}
+function webKernelModule() {
+  webModule ??= (async () => {
+    const response = await fetch(new URL("../wasm/woff2-kernel/woff2-kernel.wasm", import.meta.url));
+    if (!response.ok) throw new Error(`the decoder module did not load (HTTP ${response.status})`);
+    return compileWoff2Kernel(new Uint8Array(await response.arrayBuffer()));
+  })().catch((error2) => {
+    webModule = void 0;
+    throw new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: error2 });
+  });
+  return webModule;
+}
+async function decodeWoff2(bytes2, options2 = {}) {
+  const maxOutputBytes = Math.min(options2.maxOutputBytes ?? WOFF2_LIMITS.maxOutputBytes, WOFF2_LIMITS.maxOutputBytes);
+  const facts2 = preflightWoff2(bytes2, { ...WOFF2_LIMITS, maxOutputBytes });
+  const runner = options2.runner ?? registeredRunner ?? (typeof Worker === "function" ? webWorkerRunner : void 0);
+  if (!runner) throw new Woff2Error("decode-failed", "No separate WOFF2 decoder is available here, so the font was not decoded.");
+  let out;
+  try {
+    out = await runner(bytes2, { timeoutMs: options2.timeoutMs ?? WOFF2_TIMEOUT_MS, signal: options2.signal });
+  } catch (error2) {
+    if (error2 instanceof Woff2Error || error2 === options2.signal?.reason) throw error2;
+    throw new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: error2 });
+  }
+  checkSfntOutput(out, facts2, maxOutputBytes);
+  return out;
+}
+var WOFF2_LIMITS, Woff2Error, WOFF2_SIGNATURE, TTC_FLAVOR, SFNT_FLAVORS, GLYF_INDEX, LOCA_INDEX, GLYF_TAG, LOCA_TAG, HEADER_BYTES, round45, sizeText, Reader2, registeredRunner, WOFF2_TIMEOUT_MS, WOFF2_WORKER_LIMIT, webSlot, webModule, webWorkerRunner, runInWebWorker;
+var init_woff2 = __esm({
+  "packages/node-shell/src/woff2.ts"() {
+    "use strict";
+    init_woff2_kernel();
+    WOFF2_LIMITS = Object.freeze({
+      /** The largest WOFF2 file read: the font upload limit. */
+      maxInputBytes: 32 * 1024 * 1024,
+      /** The largest sfnt the decoder writes, and the largest Brotli target it is asked for. */
+      maxOutputBytes: 30 * 1024 * 1024,
+      /** Decompressed table bytes per byte of file, as google/woff2 refuses above. */
+      maxRatio: 100
+    });
+    Woff2Error = class extends Error {
+      code;
+      constructor(code, message2, options2) {
+        super(message2, options2);
+        this.name = "Woff2Error";
+        this.code = code;
+      }
+    };
+    WOFF2_SIGNATURE = 2001684018;
+    TTC_FLAVOR = 1953784678;
+    SFNT_FLAVORS = /* @__PURE__ */ new Set([
+      65536,
+      1330926671,
+      1953658213
+      /* true */
+    ]);
+    GLYF_INDEX = 10;
+    LOCA_INDEX = 11;
+    GLYF_TAG = 1735162214;
+    LOCA_TAG = 1819239265;
+    HEADER_BYTES = 48;
+    round45 = (n7) => n7 + 3 - (n7 + 3) % 4;
+    sizeText = (n7) => n7 >= 1048576 ? `${Math.floor(n7 / 1048576)} MB` : `${n7} bytes`;
+    Reader2 = class {
+      offset = 0;
+      view;
+      constructor(view) {
+        this.view = view;
+      }
+      need(n7, what) {
+        if (this.offset + n7 > this.view.byteLength) throw malformed(`${what} runs past the end of the file`);
+      }
+      u8(what) {
+        this.need(1, what);
+        return this.view.getUint8(this.offset++);
+      }
+      u16(what) {
+        this.need(2, what);
+        const v = this.view.getUint16(this.offset);
+        this.offset += 2;
+        return v;
+      }
+      u32(what) {
+        this.need(4, what);
+        const v = this.view.getUint32(this.offset);
+        this.offset += 4;
+        return v;
+      }
+      /** UIntBase128 as google/woff2 reads it: no leading zero byte, at most five bytes, no overflow. */
+      base128(what) {
+        let result = 0;
+        for (let i = 0; i < 5; i++) {
+          const code = this.u8(what);
+          if (i === 0 && code === 128) throw malformed(`${what} has a leading zero`);
+          if (result >= 33554432) throw malformed(`${what} overflows 32 bits`);
+          result = result * 128 + (code & 127);
+          if ((code & 128) === 0) return result;
+        }
+        throw malformed(`${what} is longer than five bytes`);
+      }
+      /** A 255UInt16 (MicroType Express) value, with google/woff2's rules. */
+      u255(what) {
+        const code = this.u8(what);
+        if (code === 253) return this.u16(what);
+        if (code === 255) return this.u8(what) + 253;
+        if (code === 254) return this.u8(what) + 506;
+        return code;
+      }
+    };
+    WOFF2_TIMEOUT_MS = 2e4;
+    WOFF2_WORKER_LIMIT = 4;
+    webSlot = woff2Slots(WOFF2_WORKER_LIMIT);
+    webWorkerRunner = async (bytes2, options2) => {
+      const module = await webKernelModule();
+      const release = await webSlot(options2.signal);
+      try {
+        return await runInWebWorker(module, bytes2, options2);
+      } finally {
+        release();
+      }
+    };
+    runInWebWorker = (module, bytes2, { timeoutMs, signal }) => new Promise((resolve8, reject) => {
+      signal?.throwIfAborted();
+      const worker = new Worker(new URL("./woff2-decode.worker.ts", import.meta.url), { type: "module" });
+      let settled = false;
+      const finish3 = (error2, out) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", abort);
+        worker.terminate();
+        if (out) resolve8(out);
+        else reject(error2);
+      };
+      const abort = () => finish3(signal?.reason ?? new Woff2Error("decode-failed", "The WOFF2 decode was cancelled."));
+      const timer = setTimeout(() => finish3(new Woff2Error("timed-out", "This WOFF2 font took too long to decode.")), timeoutMs);
+      signal?.addEventListener("abort", abort, { once: true });
+      worker.onerror = (event) => {
+        event.preventDefault();
+        finish3(new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: event.message || "the decoder worker did not start" }));
+      };
+      worker.onmessage = ({ data }) => finish3(new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: data.error ?? "no reply" }), data.out);
+      const copy = bytes2.slice();
+      worker.postMessage({ module, bytes: copy }, [copy.buffer]);
+    });
+  }
+});
+
+// packages/node-shell/src/woff2-node.ts
+import { existsSync as existsSync4 } from "node:fs";
+import { readFile as readFile2 } from "node:fs/promises";
+import { join as join4 } from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
+import { Worker as Worker2 } from "node:worker_threads";
+function workerUrl() {
+  const candidates2 = [new URL("./woff2-worker.ts", import.meta.url), new URL("./_woff2-worker.js", import.meta.url)];
+  for (const url of candidates2) {
+    if (url.protocol === "file:" && existsSync4(fileURLToPath2(url))) return url;
+  }
+  throw new Woff2Error("decode-failed", "The WOFF2 decoder is missing from this installation, so the font was not decoded.");
+}
+async function readKernel() {
+  try {
+    return new Uint8Array(await readFile2(new URL("../wasm/woff2-kernel/woff2-kernel.wasm", import.meta.url)));
+  } catch (error2) {
+    if (error2.code !== "ENOENT") throw error2;
+    return new Uint8Array(await readFile2(join4(repoRoot(), "packages/node-shell/wasm/woff2-kernel/woff2-kernel.wasm")));
+  }
+}
+function kernelModule() {
+  compiled ??= readKernel().then(compileWoff2Kernel).catch((error2) => {
+    compiled = void 0;
+    throw new Woff2Error("decode-failed", "The WOFF2 decoder is missing from this installation, so the font was not decoded.", { cause: error2 });
+  });
+  return compiled;
+}
+function useNodeWoff2Runner() {
+  setWoff2Runner(nodeWoff2Runner);
+}
+var compiled, nodeSlot, nodeWoff2Runner, runInThread;
+var init_woff2_node = __esm({
+  "packages/node-shell/src/woff2-node.ts"() {
+    "use strict";
+    init_repo_root();
+    init_woff2_kernel();
+    init_woff2();
+    nodeSlot = woff2Slots(WOFF2_WORKER_LIMIT);
+    nodeWoff2Runner = async (bytes2, options2) => {
+      const module = await kernelModule();
+      const release = await nodeSlot(options2.signal);
+      try {
+        return await runInThread(module, bytes2, options2);
+      } finally {
+        release();
+      }
+    };
+    runInThread = (module, bytes2, { timeoutMs, signal }) => new Promise((resolve8, reject) => {
+      signal?.throwIfAborted();
+      const copy = bytes2.slice();
+      let worker;
+      try {
+        worker = new Worker2(workerUrl(), {
+          workerData: { module, bytes: copy },
+          transferList: [copy.buffer],
+          env: {},
+          execArgv: [],
+          // Kept off this process's stdout, which is the payload (CLI) or the JSON-RPC
+          // channel (MCP over stdio).
+          stdout: true,
+          stderr: true
+        });
+      } catch (error2) {
+        reject(error2 instanceof Woff2Error ? error2 : new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: error2 }));
+        return;
+      }
+      worker.stdout.resume();
+      worker.stderr.resume();
+      let settled = false;
+      const finish3 = (error2, out) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", abort);
+        void worker.terminate();
+        if (out) resolve8(out);
+        else reject(error2);
+      };
+      const abort = () => finish3(signal?.reason ?? new Woff2Error("decode-failed", "The WOFF2 decode was cancelled."));
+      const timer = setTimeout(() => finish3(new Woff2Error("timed-out", "This WOFF2 font took too long to decode.")), timeoutMs);
+      signal?.addEventListener("abort", abort, { once: true });
+      worker.once("message", (reply) => finish3(new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: reply.error ?? "no reply" }), reply.out));
+      worker.once("error", (error2) => finish3(new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: error2 })));
+      worker.once("exit", (code) => finish3(new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: `the decoder thread exited (${code})` })));
+    });
+  }
+});
+
+// packages/node-shell/src/font-metadata.ts
+async function fontSfnt(bytes2) {
+  return sfntKind(bytes2) === "woff2" ? decodeWoff2(bytes2, { runner: nodeWoff2Runner }) : bytes2;
+}
+async function fontMetadata(bytes2) {
+  const format = sfntKind(bytes2);
+  if (format !== "ttf" && format !== "otf" && format !== "woff2") throw new Error("font format: expected ttf, otf or woff2");
+  const sfnt = await fontSfnt(bytes2);
+  const info = inspectFont(sfnt);
+  const weight = info.weight.min === info.weight.max ? String(info.weight.value) : `${info.weight.min} ${info.weight.max}`;
+  const style = /oblique/i.test(info.style) ? "oblique" : info.italic ? "italic" : "normal";
+  return { family: info.family, weight, style, format };
+}
+var init_font_metadata = __esm({
+  "packages/node-shell/src/font-metadata.ts"() {
+    "use strict";
+    init_font_inspect();
+    init_font_convert();
+    init_woff2_node();
+    init_woff2();
+  }
+});
+
+// packages/node-shell/src/design-systems.ts
+import { createHash, randomUUID } from "node:crypto";
+import { existsSync as existsSync5 } from "node:fs";
+import { basename as basename2, join as join5 } from "node:path";
+import { mkdir, readFile as readFile3, rename, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+function safeRegistry(value2) {
+  if (!value2 || typeof value2 !== "object") return emptyRegistry();
+  const v = value2;
+  return {
+    format: FORMAT,
+    active: typeof v.active === "string" ? v.active : null,
+    startSeen: v.startSeen === true,
+    systems: Array.isArray(v.systems) ? v.systems.filter((s) => !!s && typeof s.id === "string" && typeof s.label === "string") : []
+  };
+}
+async function readRegistry() {
+  try {
+    return safeRegistry(JSON.parse(await readFile3(indexPath(), "utf8")));
+  } catch {
+    return emptyRegistry();
+  }
+}
+async function activeNodeDesignSystem() {
+  const registry = await readRegistry();
+  return registry.systems.find((s) => s.id === registry.active) ?? null;
+}
+async function readActiveDesignSystemTokens() {
+  const active = await activeNodeDesignSystem();
+  if (!active?.tokensFile) return null;
+  try {
+    return JSON.parse(await readFile3(join5(resolveStateDir().dir, active.tokensFile), "utf8"));
+  } catch {
+    return null;
+  }
+}
+async function nodeDesignSystemFonts(system) {
+  const faces = [];
+  for (const resource of system.resources) {
+    if (!resource.font && !/\.(ttf|otf|woff2)$/i.test(resource.name)) continue;
+    const file = join5(resolveStateDir().dir, resource.file);
+    if (!existsSync5(file)) continue;
+    try {
+      const bytes2 = resource.font && resource.checksum ? void 0 : new Uint8Array(await readFile3(file));
+      const meta = resource.font ?? await fontMetadata(bytes2);
+      faces.push({
+        id: `user/font/${createHash("sha256").update(resource.file).digest("hex").slice(0, 16)}`,
+        ...meta,
+        url: pathToFileURL(file).href,
+        checksum: resource.checksum ?? `sha256-${createHash("sha256").update(bytes2).digest("base64")}`
+      });
+    } catch {
+    }
+  }
+  return faces;
+}
+var FORMAT, INDEX_FILE, emptyRegistry, indexPath;
+var init_design_systems = __esm({
+  "packages/node-shell/src/design-systems.ts"() {
+    "use strict";
+    init_state_dir();
+    init_font_metadata();
+    FORMAT = 1;
+    INDEX_FILE = "design-systems.json";
+    emptyRegistry = () => ({ format: FORMAT, active: null, startSeen: false, systems: [] });
+    indexPath = () => join5(resolveStateDir().dir, INDEX_FILE);
+  }
+});
+
+// packages/node-shell/src/pack-fonts.ts
+import { existsSync as existsSync6 } from "node:fs";
+import { join as join6 } from "node:path";
+import { fileURLToPath as fileURLToPath3 } from "node:url";
+function readPackFontFaces(roots2) {
+  if (!existsSync6(join6(roots2.catalogRoot, "assets/index.json"))) return [];
+  const index2 = readAssetIndex(roots2);
+  const companions = Array.isArray(index2.companionDesignSystems) ? index2.companionDesignSystems : [];
+  const owned = new Set(index2.assets.filter((row) => !companions.some((c) => c.assets?.some((prefix) => prefix.endsWith("/") || prefix.endsWith("-") ? row.id.startsWith(prefix) : row.id === prefix))).map((row) => row.id));
+  return fontFacesFromAssets(index2.assets, owned).faces;
+}
+async function readNodeFontTable(root2 = repoRoot()) {
+  let roots2;
+  try {
+    roots2 = contentRoots({ root: root2 });
+  } catch {
+  }
+  const system = await activeNodeDesignSystem();
+  return {
+    pack: roots2 ? readPackFontFaces(roots2) : [],
+    system: system ? await nodeDesignSystemFonts(system) : [],
+    roots: [
+      ...roots2 ? [roots2.catalogRoot, ...(roots2.companions ?? []).map((r5) => r5.catalogDir), ...roots2.assetRoots.map((r5) => r5.dir)] : [],
+      join6(root2, "shells/web/public/fonts"),
+      ...system ? [join6(resolveStateDir().dir, "design-systems", system.id)] : []
+    ]
+  };
+}
+function tableFont(table, family, opts = {}) {
+  const same = (face2) => face2.family.toLowerCase() === family.trim().toLowerCase();
+  const faces = selectFontFaces({ system: table.system.filter(same), pack: table.pack.filter(same) });
+  if (!faces.length) return void 0;
+  const slanted = !!opts.italic;
+  const pool = faces.filter((face2) => face2.style !== "normal" === slanted);
+  if (!pool.length) return null;
+  const weight = Math.max(1, Math.min(1e3, Number(opts.weight) || 400));
+  const distance4 = (face2) => {
+    const [lo2 = 400, hi2 = lo2] = face2.weight.split(" ").map(Number);
+    return Math.max(lo2 - weight, weight - hi2, 0);
+  };
+  const variable = pool.filter((face2) => face2.weight.includes(" "));
+  const face = [...variable.length ? variable : pool].sort((a, b) => distance4(a) - distance4(b))[0];
+  const [lo = 400, hi = lo] = face.weight.split(" ").map(Number);
+  return { url: face.url, ...face.weight.includes(" ") ? { variations: [`wght=${Math.max(lo, Math.min(hi, weight))}`] } : {} };
+}
+function packStaticFace(file, roots2, system = []) {
+  const match = /^(.+)-(Thin|ExtraLight|Light|Medium|SemiBold|ExtraBold|Black)(Italic)?\.ttf$/.exec(file);
+  if (!match) return void 0;
+  const weights = { Thin: "100", ExtraLight: "200", Light: "300", Medium: "500", SemiBold: "600", ExtraBold: "800", Black: "900" };
+  const family = match[1].toLowerCase();
+  const same = (face) => face.family.replace(/ /g, "").toLowerCase() === family;
+  const faces = selectFontFaces({ system: system.filter(same), pack: readPackFontFaces(roots2).filter(same) });
+  if (!faces.length) return void 0;
+  return faces.some((face) => face.weight === weights[match[2]] && face.style !== "normal" === !!match[3] && (face.url.startsWith("file:") ? existsSync6(fileURLToPath3(face.url)) : contentUrlFileExact(face.url, roots2) !== null));
+}
+var init_pack_fonts = __esm({
+  "packages/node-shell/src/pack-fonts.ts"() {
+    "use strict";
+    init_font_assets();
+    init_content_roots();
+    init_design_systems();
+    init_state_dir();
+    init_repo_root();
+  }
+});
+
 // packages/core/src/lolly-features.ts
 function recordReader(row, design, declaration) {
   let reader = row.layout === "flex" || row.layout === "grid" || declaration && Array.isArray(row.requires) && row.requires.includes("layout") ? LOLLY_LAYOUT_MIN_READER : 1;
@@ -162816,18 +163608,18 @@ function deckWeight(v) {
   if (!Number.isFinite(n7)) return void 0;
   return Math.max(100, Math.min(900, Math.round(n7 / 100) * 100));
 }
-function staticFaceFile(family2, weight, italic) {
+function staticFaceFile(family, weight, italic) {
   const w = deckWeight(weight);
   const name = w === void 0 ? void 0 : STATIC_WEIGHT_NAMES[w];
-  const fam = family2?.trim();
+  const fam = family?.trim();
   if (!name || !fam || !FACE_FAMILY_RE.test(fam)) return null;
   return `${fam.replace(/ /g, "")}-${name}${italic ? "Italic" : ""}.ttf`;
 }
-function staticFaceFor(family2, weight, italic, shipped) {
+function staticFaceFor(family, weight, italic, shipped) {
   const w = deckWeight(weight) ?? 400;
-  const file = staticFaceFile(family2, w, italic);
-  if (file && shipped.has(file)) return { face: `${family2.trim()} ${STATIC_WEIGHT_NAMES[w]}`, bold: false };
-  return { face: family2, bold: w >= 600 };
+  const file = staticFaceFile(family, w, italic);
+  if (file && shipped.has(file)) return { face: `${family.trim()} ${STATIC_WEIGHT_NAMES[w]}`, bold: false };
+  return { face: family, bold: w >= 600 };
 }
 async function nameStaticFaces(model2, fonts, ships) {
   const sites = [];
@@ -162860,13 +163652,13 @@ async function nameStaticFaces(model2, fonts, ships) {
             const weight = cell2.weight;
             delete cell2.weight;
             if (weight === void 0) continue;
-            const family2 = cell2.font ?? fonts?.minor;
+            const family = cell2.font ?? fonts?.minor;
             sites.push({
-              family: family2,
+              family,
               weight,
               italic: false,
               apply: (got) => {
-                if (got.face === void 0 || got.face === family2) return;
+                if (got.face === void 0 || got.face === family) return;
                 cell2.font = got.face;
                 if (got.bold) cell2.bold = true;
                 else delete cell2.bold;
@@ -162887,16 +163679,16 @@ async function nameStaticFaces(model2, fonts, ships) {
       const weight = style.weight;
       delete style.weight;
       if (weight === void 0) continue;
-      const family2 = style.font ?? themeFamily(ph, fonts);
+      const family = style.font ?? themeFamily(ph, fonts);
       const before = style.font;
       sites.push({
-        family: family2,
+        family,
         weight,
         italic: false,
         apply: (got) => {
-          if (got.face === void 0 || got.face === family2) return;
+          if (got.face === void 0 || got.face === family) return;
           style.font = got.face;
-          renamed.set(ph, before ?? family2);
+          renamed.set(ph, before ?? family);
         }
       });
     }
@@ -162936,10 +163728,10 @@ function pinInheritedFamilies(model2, renamed) {
       if (shape.kind !== "text" || !shape.ph) continue;
       const bound = layoutPlaceholderFor(shape.ph, placeholders);
       if (!bound || !renamed.has(bound)) continue;
-      const family2 = renamed.get(bound);
-      if (!family2) continue;
+      const family = renamed.get(bound);
+      if (!family) continue;
       for (const para of shape.paras ?? []) {
-        for (const run3 of para.runs ?? []) if (run3.font === void 0) run3.font = family2;
+        for (const run3 of para.runs ?? []) if (run3.font === void 0) run3.font = family;
       }
     }
   }
@@ -163609,8 +164401,8 @@ async function lowerLayer(ctx, sink, row, origin, binding, masterStyle, master, 
     };
     const runWeight = deckWeight(weight);
     if (runWeight !== void 0) run3.weight = runWeight;
-    const family2 = familyOf6(str10(row, "font") || masterStyle?.font || "", ctx.fonts);
-    if (family2) run3.font = family2;
+    const family = familyOf6(str10(row, "font") || masterStyle?.font || "", ctx.fonts);
+    if (family) run3.font = family;
     const align = ALIGN[str10(row, "align") || masterStyle?.align || ""];
     const anchor = ANCHOR[str10(row, "valign") || masterStyle?.valign || ""];
     const lineHeight = Math.min(4, Math.max(0.5, num19(row, "lineHeight", DEFAULT_LINE_HEIGHT)));
@@ -163732,13 +164524,13 @@ function layoutFor(ctx, archetype, master, size, bindings, kept2) {
       ...style?.valign && ANCHOR[style.valign] ? { anchor: ANCHOR[style.valign] } : {},
       ...ph.prompt ? { prompt: ph.prompt } : {}
     };
-    const family2 = familyOf6(style?.font ?? "", ctx.fonts);
+    const family = familyOf6(style?.font ?? "", ctx.fonts);
     const sizePt = Math.round(roleFontSize(master, ph.role, style) * typeScale * 0.75 * 100) / 100;
     const align = style?.align ? ALIGN[style.align] : void 0;
     const styleWeight = deckWeight(Number(style?.weight) || void 0);
     const phStyle = {
       sizePt,
-      ...family2 ? { font: family2 } : {},
+      ...family ? { font: family } : {},
       ...colour ? { color: colour.hex } : {},
       ...align === "l" || align === "ctr" || align === "r" ? { align } : {},
       // For the face pass only; it is removed before the engine sees the style.
@@ -163826,8 +164618,8 @@ function furnitureShape(ctx, f, master, size) {
   };
   const runWeight = deckWeight(weight);
   if (runWeight !== void 0) run3.weight = runWeight;
-  const family2 = familyOf6(f.style?.font ?? "", ctx.fonts);
-  if (family2) run3.font = family2;
+  const family = familyOf6(f.style?.font ?? "", ctx.fonts);
+  if (family) run3.font = family;
   const align = f.style?.align ? ALIGN[f.style.align] : void 0;
   const anchor = f.style?.valign ? ANCHOR[f.style.valign] : void 0;
   return {
@@ -164263,9 +165055,9 @@ __export(lolly_file_exports, {
   stripSvgC2pa: () => stripSvgC2pa,
   withoutSvgCredentials: () => withoutSvgCredentials
 });
-import { createHash } from "node:crypto";
+import { createHash as createHash2 } from "node:crypto";
 function sriSha256(bytes2) {
-  return `sha256-${createHash("sha256").update(bytes2).digest("base64")}`;
+  return `sha256-${createHash2("sha256").update(bytes2).digest("base64")}`;
 }
 function openLolly(bytes2) {
   const files = /* @__PURE__ */ new Map();
@@ -165988,12 +166780,12 @@ async function inspectPptx(bytes2, opts, parseXml) {
     };
     const fonts = [];
     const seenFont = /* @__PURE__ */ new Set();
-    const addFont = (family2) => {
-      if (!family2) return;
-      const key2 = family2.toLowerCase();
+    const addFont = (family) => {
+      if (!family) return;
+      const key2 = family.toLowerCase();
       if (seenFont.has(key2) || fonts.length >= MAX_INSPECT_FONTS) return;
       seenFont.add(key2);
-      fonts.push({ family: family2 });
+      fonts.push({ family });
     };
     const content2 = { pictures: 0, texts: 0, shapes: 0, tables: 0, unknown: 0 };
     for (const slide of deck.slides) {
@@ -168540,7 +169332,7 @@ async function sourceDeckFromPdf(bytes2, opts) {
     version: 1,
     source,
     slides,
-    fonts: [...fontRuns.entries()].map(([family2, runs2]) => ({ family: family2, provenance: "literal", runs: runs2 })).sort((a, b) => b.runs - a.runs || (a.family < b.family ? -1 : a.family > b.family ? 1 : 0)),
+    fonts: [...fontRuns.entries()].map(([family, runs2]) => ({ family, provenance: "literal", runs: runs2 })).sort((a, b) => b.runs - a.runs || (a.family < b.family ? -1 : a.family > b.family ? 1 : 0)),
     warnings: deckWarnings,
     reader: { ...opts.reader }
   };
@@ -169112,7 +169904,7 @@ async function sourceDeckFromPsd(bytes2, opts) {
     version: 1,
     source,
     slides: [slide],
-    fonts: [...fonts.entries()].map(([family2, runs2]) => ({ family: family2, provenance: "literal", runs: runs2 })).sort((a, b) => b.runs - a.runs || (a.family < b.family ? -1 : a.family > b.family ? 1 : 0)),
+    fonts: [...fonts.entries()].map(([family, runs2]) => ({ family, provenance: "literal", runs: runs2 })).sort((a, b) => b.runs - a.runs || (a.family < b.family ? -1 : a.family > b.family ? 1 : 0)),
     warnings: [],
     reader: { ...opts.reader }
   };
@@ -169910,8 +170702,8 @@ function unknownFamily(tag3) {
   if (t.includes("ole")) return "ole";
   return "other";
 }
-function unavailableReason(family2) {
-  switch (family2) {
+function unavailableReason(family) {
+  switch (family) {
     case "chart":
       return "native-chart-no-fallback";
     case "smartart":
@@ -170043,9 +170835,9 @@ async function sourceDeckFromPptx(parts, parseXml, opts) {
   const countFont = (font) => {
     if (!font) return;
     const provenance = font.startsWith("+") ? "theme" : "literal";
-    const family2 = familyOf7(font, deck.theme);
-    const key2 = `${provenance}:${family2}`;
-    const entry2 = fontRuns.get(key2) ?? { family: family2, provenance, runs: 0 };
+    const family = familyOf7(font, deck.theme);
+    const key2 = `${provenance}:${family}`;
+    const entry2 = fontRuns.get(key2) ?? { family, provenance, runs: 0 };
     entry2.runs += 1;
     fontRuns.set(key2, entry2);
   };
@@ -170231,7 +171023,7 @@ async function sourceDeckFromPptx(parts, parseXml, opts) {
           fidelity = { state: "unavailable", reason: "media-missing" };
         }
       } else if (node.type === "unknown") {
-        const family2 = unknownFamily(node.tag);
+        const family = unknownFamily(node.tag);
         if (node.tag) object5.tag = node.tag;
         if (node.chartData) {
           const chart = {
@@ -170251,7 +171043,7 @@ async function sourceDeckFromPptx(parts, parseXml, opts) {
             content2 = node.fallbackMedia;
           }
         } else {
-          fidelity = { state: "unavailable", reason: unavailableReason(family2) };
+          fidelity = { state: "unavailable", reason: unavailableReason(family) };
           content2 = chartMaterial(node.tag ?? "", object5.chartData);
         }
       }
@@ -170413,14 +171205,14 @@ var init_source_pptx = __esm({
 });
 
 // packages/node-shell/src/models-dir.ts
-import { existsSync as existsSync3, statSync as statSync2 } from "node:fs";
-import { homedir } from "node:os";
-import { join as join3 } from "node:path";
+import { existsSync as existsSync7, statSync as statSync2 } from "node:fs";
+import { homedir as homedir2 } from "node:os";
+import { join as join7 } from "node:path";
 function stagedModelsDir(root2) {
-  return join3(root2 ?? repoRoot(), "shells", "web", "public", "models");
+  return join7(root2 ?? repoRoot(), "shells", "web", "public", "models");
 }
 function userCacheModelsDir() {
-  return join3(homedir(), ".cache", "lolly", "models");
+  return join7(homedir2(), ".cache", "lolly", "models");
 }
 function modelsDirCandidates(env = process.env) {
   const out = [];
@@ -170435,7 +171227,7 @@ function resolveModelsDir(opts = {}) {
   const env = opts.env ?? process.env;
   const fromEnv = env.LOLLY_MODELS_DIR;
   if (fromEnv) return fromEnv;
-  const exists = opts.exists ?? existsSync3;
+  const exists = opts.exists ?? existsSync7;
   const staged = stagedModelsDir(opts.repoRoot);
   if (exists(staged)) return staged;
   return userCacheModelsDir();
@@ -170455,7 +171247,7 @@ function missingPinnedFiles(familyDir2, pins, only) {
   const out = [];
   for (const pin of pins) {
     if (only && !only(pin)) continue;
-    const path = join3(familyDir2, ...pin.path.split("/"));
+    const path = join7(familyDir2, ...pin.path.split("/"));
     let size = -1;
     try {
       size = statSync2(path).size;
@@ -170519,26 +171311,26 @@ __export(session_exports, {
   transformersSessionOptions: () => transformersSessionOptions
 });
 import { createRequire } from "node:module";
-import { existsSync as existsSync4, statSync as statSync3 } from "node:fs";
-import { join as join4 } from "node:path";
+import { existsSync as existsSync8, statSync as statSync3 } from "node:fs";
+import { join as join8 } from "node:path";
 function resolveModelsDir2(env = process.env) {
   return resolveExistingModelsDir(env);
 }
-function familyDir(family2, env = process.env) {
-  return join4(resolveModelsDir2(env), family2);
+function familyDir(family, env = process.env) {
+  return join8(resolveModelsDir2(env), family);
 }
-function modelPath(family2, file, env = process.env) {
-  return join4(familyDir(family2, env), ...file.split("/"));
+function modelPath(family, file, env = process.env) {
+  return join8(familyDir(family, env), ...file.split("/"));
 }
-function modelFileExists(family2, file, env = process.env) {
+function modelFileExists(family, file, env = process.env) {
   try {
-    return statSync3(modelPath(family2, file, env)).isFile();
+    return statSync3(modelPath(family, file, env)).isFile();
   } catch {
     return false;
   }
 }
-function modelFilesExist(family2, files, env = process.env) {
-  return files.length > 0 && files.every((f) => modelFileExists(family2, f, env));
+function modelFilesExist(family, files, env = process.env) {
+  return files.length > 0 && files.every((f) => modelFileExists(family, f, env));
 }
 function formatBytes(bytes2) {
   if (!(bytes2 > 0)) return "an unknown size";
@@ -170548,10 +171340,10 @@ function formatBytes(bytes2) {
   if (mb2 < 1024) return `${mb2 >= 100 ? Math.round(mb2) : mb2.toFixed(1)} MB`;
   return `${(mb2 / 1024).toFixed(1)} GB`;
 }
-function refuseMissing(family2, model2, approxBytes, env = process.env) {
+function refuseMissing(family, model2, approxBytes, env = process.env) {
   throw new ModelNotInstalledError(
-    `The ${model2} model is not on this machine. Run \`lolly models fetch ${family2}\` to download it (${formatBytes(approxBytes)}), or point LOLLY_MODELS_DIR at a directory that already has it. Looked in ${familyDir(family2, env)}.`,
-    family2,
+    `The ${model2} model is not on this machine. Run \`lolly models fetch ${family}\` to download it (${formatBytes(approxBytes)}), or point LOLLY_MODELS_DIR at a directory that already has it. Looked in ${familyDir(family, env)}.`,
+    family,
     model2,
     approxBytes
   );
@@ -170720,7 +171512,7 @@ function pixelMlAvailable() {
 }
 function modelsDirNote(env = process.env) {
   const dir = resolveModelsDir2(env);
-  return `${dir}${existsSync4(dir) ? "" : " (not present)"}`;
+  return `${dir}${existsSync8(dir) ? "" : " (not present)"}`;
 }
 var ModelNotInstalledError, require_, probeOverrides, ortModule, sessions, sharpModule;
 var init_session = __esm({
@@ -170731,10 +171523,10 @@ var init_session = __esm({
       family;
       model;
       approxBytes;
-      constructor(message2, family2, model2, approxBytes) {
+      constructor(message2, family, model2, approxBytes) {
         super(message2);
         this.name = "ModelNotInstalledError";
-        this.family = family2;
+        this.family = family;
         this.model = model2;
         this.approxBytes = approxBytes;
       }
@@ -170931,13 +171723,13 @@ __export(adobe_psd_node_exports, {
   loadPsdKernel: () => loadPsdKernel,
   readPsdPortable: () => readPsdPortable
 });
-import { readFile as readFile2 } from "node:fs/promises";
+import { readFile as readFile4 } from "node:fs/promises";
 import { inflateSync as inflateSync2 } from "node:zlib";
-import { join as join5 } from "node:path";
+import { join as join9 } from "node:path";
 function loadPsdKernel() {
-  pending ??= readFile2(new URL("../wasm/adobe-psd/adobe-psd.wasm", import.meta.url)).catch((error2) => {
+  pending ??= readFile4(new URL("../wasm/adobe-psd/adobe-psd.wasm", import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile2(join5(repoRoot(), "packages/node-shell/wasm/adobe-psd/adobe-psd.wasm"));
+    return readFile4(join9(repoRoot(), "packages/node-shell/wasm/adobe-psd/adobe-psd.wasm"));
   }).then((bytes2) => createPsdKernel(new Uint8Array(bytes2))).catch((error2) => {
     pending = void 0;
     throw error2;
@@ -170963,9 +171755,9 @@ var init_adobe_psd_node = __esm({
 });
 
 // packages/node-shell/src/rebrand/pipeline.ts
-import { createHash as createHash2 } from "node:crypto";
-import { existsSync as existsSync5, readFileSync as readFileSync2 } from "node:fs";
-import { join as join6 } from "node:path";
+import { createHash as createHash3 } from "node:crypto";
+import { existsSync as existsSync9, readFileSync as readFileSync2 } from "node:fs";
+import { join as join10 } from "node:path";
 import { Unzlib as Unzlib3, unzlibSync as unzlibSync5 } from "fflate";
 function pipelineReaderFor(kind) {
   return kind === "pdf" ? PDF_PIPELINE_READER : kind === "psd" ? PSD_PIPELINE_READER : PIPELINE_READER;
@@ -170974,7 +171766,7 @@ function mediaRefFor(sha256Hex7) {
   return `${MEDIA_REF_PREFIX}${sha256Hex7}`;
 }
 function sourceHashOf(bytes2) {
-  return `sha256:${createHash2("sha256").update(bytes2).digest("hex")}`;
+  return `sha256:${createHash3("sha256").update(bytes2).digest("hex")}`;
 }
 function startsWith(bytes2, magic2) {
   return magic2.every((byte, index2) => bytes2[index2] === byte);
@@ -171572,15 +172364,15 @@ async function loadPlanValidator() {
 async function loadSchemaValidator() {
   let schemaFile = null;
   try {
-    const candidate = join6(repoRoot(), PLAN_SCHEMA_PATH);
-    if (existsSync5(candidate)) schemaFile = candidate;
+    const candidate = join10(repoRoot(), PLAN_SCHEMA_PATH);
+    if (existsSync9(candidate)) schemaFile = candidate;
   } catch {
     schemaFile = null;
   }
   if (!schemaFile) return structuralPlanProblems;
   const schema2 = JSON.parse(readFileSync2(schemaFile, "utf8"));
-  const { default: Ajv10 } = await import("ajv/dist/2020.js");
-  const ajv4 = new Ajv10({ allErrors: true, strict: false });
+  const { default: Ajv11 } = await import("ajv/dist/2020.js");
+  const ajv4 = new Ajv11({ allErrors: true, strict: false });
   const validate = ajv4.compile(schema2);
   return (doc) => {
     if (validate(doc)) return structuralPlanProblems(doc);
@@ -171722,7 +172514,8 @@ function catalogAssetBytes(ref2, roots2) {
 }
 function catalogStaticFace(file, roots2) {
   try {
-    return contentUrlFileExact(STATIC_FACE_DIR + file, roots2 ?? contentRoots()) !== null;
+    const active = roots2 ?? contentRoots();
+    return packStaticFace(file, active) ?? contentUrlFileExact(STATIC_FACE_DIR + file, active) !== null;
   } catch {
     return false;
   }
@@ -171765,6 +172558,7 @@ var RebrandPipelineError, PIPELINE_READER, PDF_PIPELINE_READER, PSD_PIPELINE_REA
 var init_pipeline = __esm({
   "packages/node-shell/src/rebrand/pipeline.ts"() {
     "use strict";
+    init_pack_fonts();
     init_lolly_features();
     init_src2();
     init_deck_compile();
@@ -171856,7 +172650,7 @@ var init_pipeline = __esm({
 });
 
 // packages/node-shell/src/rebrand/design-system.ts
-import { createHash as createHash3 } from "node:crypto";
+import { createHash as createHash4 } from "node:crypto";
 import { readFileSync as readFileSync3 } from "node:fs";
 function colorTokensFromDtcg(file) {
   const out = /* @__PURE__ */ new Map();
@@ -171982,7 +172776,7 @@ async function resolveProfileDesignSystem(opts = {}) {
     if (isUsableMaster(first)) {
       master = first;
       used.master = masterEntry.id;
-      assetHashes[masterEntry.id] = `sha256:${createHash3("sha256").update(bytes2).digest("hex")}`;
+      assetHashes[masterEntry.id] = `sha256:${createHash4("sha256").update(bytes2).digest("hex")}`;
     } else {
       notes.push(`The ${roots2.profile} slide master ${masterFile} is not one this build can use, so the neutral master is used.`);
     }
@@ -173168,10 +173962,10 @@ var init_pdf_images = __esm({
 });
 
 // packages/node-shell/src/browser-free-record.ts
-import { createHash as createHash4 } from "node:crypto";
+import { createHash as createHash5 } from "node:crypto";
 import { closeSync, fstatSync, openSync, readFileSync as readFileSync6, readSync } from "node:fs";
 function digestToolSources(read) {
-  const hash = createHash4("sha256");
+  const hash = createHash5("sha256");
   for (const name of ["tool.json", "template.html", "styles.css", "hooks.js"]) {
     const text14 = read(name);
     hash.update(`${name}
@@ -173231,14 +174025,14 @@ function readBrowserFreeText(path) {
     closeSync(fd);
   }
 }
-function browserFreeStatus(record51, tool) {
-  if (record51.tool.id !== tool.id) return { admitted: false, stale: `the record is for the ${record51.tool.id} tool` };
-  if (record51.verdict !== "resvg") return { admitted: false };
-  if (!record51.cases.some((c) => c.result === "inside") || record51.cases.some((c) => c.result === "outside" || c.result === "error")) {
+function browserFreeStatus(record52, tool) {
+  if (record52.tool.id !== tool.id) return { admitted: false, stale: `the record is for the ${record52.tool.id} tool` };
+  if (record52.verdict !== "resvg") return { admitted: false };
+  if (!record52.cases.some((c) => c.result === "inside") || record52.cases.some((c) => c.result === "outside" || c.result === "error")) {
     return { admitted: false, stale: "the record's cases do not support its verdict" };
   }
-  if (record51.tool.version !== tool.version) return { admitted: false, stale: `the record was measured on version ${record51.tool.version}, and the tool is now ${tool.version}` };
-  if (record51.tool.digest !== tool.digest) return { admitted: false, stale: "the tool's files changed since the record was measured" };
+  if (record52.tool.version !== tool.version) return { admitted: false, stale: `the record was measured on version ${record52.tool.version}, and the tool is now ${tool.version}` };
+  if (record52.tool.digest !== tool.digest) return { admitted: false, stale: "the tool's files changed since the record was measured" };
   return { admitted: true };
 }
 function readBrowserFreeRecord(id3) {
@@ -174117,7 +174911,7 @@ __export(canvas_exports, {
   pixelWorkCount: () => pixelWorkCount,
   sniffImageMime: () => sniffImageMime
 });
-import { createHash as createHash5 } from "node:crypto";
+import { createHash as createHash6 } from "node:crypto";
 import { createRequire as createRequire3 } from "node:module";
 function registerCatalogFonts(mod) {
   if (fontsRegistered) return;
@@ -174155,12 +174949,12 @@ async function nodeCanvas() {
 function hostedDecodeLimits() {
   return { maxPixels: HOSTED_DECODE_MAX_PIXELS, budgetPixels: HOSTED_DECODE_BUDGET_PIXELS, used: 0, refusals: [], refused: [] };
 }
-function refuse3(limits, pic, record51, message2) {
+function refuse3(limits, pic, record52, message2) {
   limits.refusals?.push(message2);
   if (limits.refused) {
-    const key2 = createHash5("sha256").update(pic.bytes).digest("hex");
-    const seen = limits.refused.find((r5) => r5.key === key2 && r5.limit === record51.limit);
-    if (!seen) limits.refused.push({ ...record51, key: key2, ...pic.source ? { source: pic.source } : {} });
+    const key2 = createHash6("sha256").update(pic.bytes).digest("hex");
+    const seen = limits.refused.find((r5) => r5.key === key2 && r5.limit === record52.limit);
+    if (!seen) limits.refused.push({ ...record52, key: key2, ...pic.source ? { source: pic.source } : {} });
     else if (!seen.source && pic.source) seen.source = pic.source;
   }
   throw new ImagePixelLimitError(message2);
@@ -174600,10 +175394,10 @@ __export(export_route_exports, {
 function nodeExportRouteChoice(env = process.env) {
   return parseDesignExportRouteChoice(env.LOLLY_EXPORT_ROUTE) ?? "auto";
 }
-function nodeRouteEnvironment(record51) {
-  if (!record51) return {};
-  const accepted = record51.accepted === BROWSER_FREE_ACCEPTED;
-  const base = record51.route ? designExportRouteFields(record51) : accepted && record51.renderer ? { renderer: String(record51.renderer).slice(0, 200) } : {};
+function nodeRouteEnvironment(record52) {
+  if (!record52) return {};
+  const accepted = record52.accepted === BROWSER_FREE_ACCEPTED;
+  const base = record52.route ? designExportRouteFields(record52) : accepted && record52.renderer ? { renderer: String(record52.renderer).slice(0, 200) } : {};
   return accepted ? { ...base, accepted: BROWSER_FREE_ACCEPTED } : base;
 }
 function nodeRasterRoute(format) {
@@ -174620,7 +175414,7 @@ var init_export_route = __esm({
     init_design_draw();
     nodeOperationsRoute = () => ({ route: "operations", renderer: designOperationsRenderer(DESIGN_DRAW_VERSION) });
     BROWSER_FREE_ACCEPTED = "browser-free render outside the measured set";
-    acceptedRoute = (record51) => ({ ...record51, accepted: BROWSER_FREE_ACCEPTED });
+    acceptedRoute = (record52) => ({ ...record52, accepted: BROWSER_FREE_ACCEPTED });
   }
 });
 
@@ -174650,7 +175444,7 @@ var init_canvas_launch = __esm({
 });
 
 // packages/node-shell/src/production-browser.ts
-import { createHash as createHash7 } from "node:crypto";
+import { createHash as createHash8 } from "node:crypto";
 async function observeProductionInputs(page3, toolId, ids2) {
   const requested = [...new Set(ids2)];
   const observations = [];
@@ -174675,7 +175469,7 @@ async function observeProductionInputs(page3, toolId, ids2) {
   }
   return (bytes2) => {
     if (overflow) return void 0;
-    const digest2 = createHash7("sha256").update(bytes2).digest("hex");
+    const digest2 = createHash8("sha256").update(bytes2).digest("hex");
     const matches3 = observations.filter((value2) => value2.artifactSha256 === digest2);
     if (!matches3.length || matches3.some((value2) => JSON.stringify(value2.inputs) !== JSON.stringify(matches3[0].inputs))) return void 0;
     return matches3[0].inputs;
@@ -174782,7 +175576,7 @@ var init_export_wait = __esm({
 });
 
 // packages/node-shell/src/export-lock.ts
-import { createHash as createHash8 } from "node:crypto";
+import { createHash as createHash9 } from "node:crypto";
 function standardPdfPasswordIsTypable(password) {
   return /^[\x20-\x7e]+$/.test(password);
 }
@@ -174803,7 +175597,7 @@ function exportPasswordRefusal(format, o = {}) {
   return null;
 }
 function md5(...parts) {
-  const hash = createHash8("md5");
+  const hash = createHash9("md5");
   for (const part of parts) hash.update(part);
   return new Uint8Array(hash.digest());
 }
@@ -174968,8 +175762,8 @@ var init_export_lock = __esm({
 });
 
 // packages/node-shell/src/asset-bytes.ts
-import { readFile as readFile4 } from "node:fs/promises";
-import { fileURLToPath as fileURLToPath3 } from "node:url";
+import { readFile as readFile6 } from "node:fs/promises";
+import { fileURLToPath as fileURLToPath5 } from "node:url";
 function decodeDataUrl2(url) {
   const comma = url.indexOf(",");
   if (comma < 0) throw new Error("malformed data: url");
@@ -174984,7 +175778,7 @@ async function assetBytes(target2, opts = {}) {
   if (url.startsWith("data:")) return decodeDataUrl2(url);
   if (url.startsWith("file:")) {
     if (opts.allowFiles === false) throw new Error("File assets are not available in this host.");
-    return new Uint8Array(await readFile4(fileURLToPath3(url)));
+    return new Uint8Array(await readFile6(fileURLToPath5(url)));
   }
   if (/^https?:/i.test(url)) {
     if (!opts.netFetch) throw new Error(`host.assets.bytes: ${url} is a network url and this tool declares no network allowlist`);
@@ -175693,12 +176487,12 @@ var init_pdf_active_content = __esm({
 });
 
 // packages/node-shell/src/rebrand-project-store.ts
-import { mkdir, readFile as readFile5, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
-import { dirname as dirname4, join as join8 } from "node:path";
+import { mkdir as mkdir2, readFile as readFile7, readdir, rename as rename2, rm, stat, writeFile as writeFile2 } from "node:fs/promises";
+import { randomUUID as randomUUID2 } from "node:crypto";
+import { dirname as dirname4, join as join12 } from "node:path";
 async function writeAtomic(fs, path, data) {
   const dir = dirname4(path);
-  const temp = join8(dir, `${TEMP_PREFIX}${randomUUID()}`);
+  const temp = join12(dir, `${TEMP_PREFIX}${randomUUID2()}`);
   await fs.mkdir(dir, { recursive: true });
   try {
     await fs.writeFile(temp, data);
@@ -175717,11 +176511,11 @@ var init_rebrand_project_store = __esm({
     "use strict";
     TEMP_PREFIX = ".tmp-";
     nodeRebrandFs = {
-      mkdir: (path, opts) => mkdir(path, opts),
-      readFile: async (path) => new Uint8Array(await readFile5(path)),
-      readFileText: (path) => readFile5(path, "utf8"),
-      writeFile: (path, data) => writeFile(path, data),
-      rename: (from, to) => rename(from, to),
+      mkdir: (path, opts) => mkdir2(path, opts),
+      readFile: async (path) => new Uint8Array(await readFile7(path)),
+      readFileText: (path) => readFile7(path, "utf8"),
+      writeFile: (path, data) => writeFile2(path, data),
+      rename: (from, to) => rename2(from, to),
       readdir: (path) => readdir(path),
       rm: (path, opts) => rm(path, opts),
       exists: async (path) => {
@@ -175734,7 +176528,7 @@ var init_rebrand_project_store = __esm({
       },
       createExclusive: async (path) => {
         try {
-          await writeFile(path, "", { flag: "wx" });
+          await writeFile2(path, "", { flag: "wx" });
           return true;
         } catch (err) {
           if (err?.code === "EEXIST") return false;
@@ -175754,9 +176548,9 @@ __export(content_inventory_exports, {
   mediaFileName: () => mediaFileName,
   readContentInventory: () => readContentInventory
 });
-import { createHash as createHash9 } from "node:crypto";
-import { readFile as readFile6, stat as stat2 } from "node:fs/promises";
-import { join as join9 } from "node:path";
+import { createHash as createHash10 } from "node:crypto";
+import { readFile as readFile8, stat as stat2 } from "node:fs/promises";
+import { join as join13 } from "node:path";
 async function inventoryXmlParser() {
   if (parser) return parser;
   let JSDOM;
@@ -175773,7 +176567,7 @@ function mediaFileName(sha2563, mime2) {
   return `${sha2563}.${MIME_EXT2[mime2.toLowerCase()] ?? "bin"}`;
 }
 function sha256Hex4(bytes2) {
-  return createHash9("sha256").update(bytes2).digest("hex");
+  return createHash10("sha256").update(bytes2).digest("hex");
 }
 function sameBytes3(a, b) {
   if (a.length !== b.length) return false;
@@ -175808,7 +176602,7 @@ function pptxExtras(parts, parseXml, source) {
 async function existing(path, dir) {
   try {
     if (!(await stat2(path)).isFile()) return new Uint8Array(0);
-    return new Uint8Array(await readFile6(path));
+    return new Uint8Array(await readFile8(path));
   } catch (err) {
     if (errorCode(err) === "ENOENT") return null;
     throw new ContentInventoryError("media.unwritable", `Cannot use ${dir} as the media folder: ${err.message}`, [path]);
@@ -175916,7 +176710,7 @@ async function readContentInventory(input) {
     const drawn2 = await drawThumbnails(source, media, warnings2, input.signal);
     thumbnails = drawn2.map((thumb, position) => {
       if (!thumb) return void 0;
-      const path = join9(input.mediaDir, mediaFileName(sha256Hex4(thumb.bytes), "image/png"));
+      const path = join13(input.mediaDir, mediaFileName(sha256Hex4(thumb.bytes), "image/png"));
       planned.push({ ref: `thumbnail/${position + 1}`, path, bytes: thumb.bytes });
       return { file: path, width: thumb.width, height: thumb.height };
     });
@@ -175931,7 +176725,7 @@ async function readContentInventory(input) {
       entry2.height = size.height;
     }
     if (input.mediaDir) {
-      const path = join9(input.mediaDir, mediaFileName(sha2563, item2.mime));
+      const path = join13(input.mediaDir, mediaFileName(sha2563, item2.mime));
       entry2.file = path;
       planned.push({ ref: ref2, path, bytes: item2.bytes });
     }
@@ -176041,9 +176835,9 @@ __export(design_lolly_exports, {
   packageTime: () => packageTime,
   stampZipTimes: () => stampZipTimes
 });
-import { createHash as createHash10 } from "node:crypto";
-import { readdir as readdir2, readFile as readFile7 } from "node:fs/promises";
-import { join as join10 } from "node:path";
+import { createHash as createHash11 } from "node:crypto";
+import { readdir as readdir2, readFile as readFile9 } from "node:fs/promises";
+import { join as join14 } from "node:path";
 function mediaHashPrefixOfKey(key2) {
   if (/^(https?|data|blob):/i.test(key2)) return null;
   const m2 = HASH_KEY_RE.exec(key2);
@@ -176077,10 +176871,10 @@ function unusedKeyNote(unused, refs) {
 }
 function designInputShape(value2) {
   if (Array.isArray(value2)) return "design";
-  if (!record42(value2)) return "other";
-  if (typeof value2.toolId === "string" && value2.hydrated !== void 0 || record42(value2.document) && typeof value2.document.toolId === "string") return "compiled";
+  if (!record43(value2)) return "other";
+  if (typeof value2.toolId === "string" && value2.hydrated !== void 0 || record43(value2.document) && typeof value2.document.toolId === "string") return "compiled";
   if (Array.isArray(value2.boxes)) return "design";
-  if (record42(value2.values) && Array.isArray(value2.values.boxes)) return "design";
+  if (record43(value2.values) && Array.isArray(value2.values.boxes)) return "design";
   return "other";
 }
 async function designToolVersion() {
@@ -176180,13 +176974,13 @@ async function folderIndex(dir) {
   const out = /* @__PURE__ */ new Map();
   for (const name of names.sort()) {
     const m2 = /^([0-9a-f]{64})\.[A-Za-z0-9]+$/.exec(name);
-    if (m2 && !out.has(m2[1])) out.set(m2[1], join10(dir, name));
+    if (m2 && !out.has(m2[1])) out.set(m2[1], join14(dir, name));
   }
   return out;
 }
 function imageId2(value2) {
   if (typeof value2 === "string") return value2;
-  if (record42(value2) && typeof value2.id === "string") return value2.id;
+  if (record43(value2) && typeof value2.id === "string") return value2.id;
   return "";
 }
 function classify2(id3, keys2) {
@@ -176324,7 +177118,7 @@ async function packageDesign(input, opts = {}) {
     let found = null;
     const file = folder?.get(hex4);
     if (file) {
-      const bytes3 = new Uint8Array(await readFile7(file));
+      const bytes3 = new Uint8Array(await readFile9(file));
       const held = heldAsset({ key: ref2, bytes: bytes3, name: file });
       if (held.sha256 !== hex4)
         throw new DesignPackageError("media.mismatch", `${file} is named for ${hex4} and hashes to ${held.sha256}.`, { file, sha256: held.sha256 });
@@ -176359,7 +177153,7 @@ async function packageDesign(input, opts = {}) {
     let found = media.get(mediaRef2) ?? byHash.get(hex4)?.held ?? null;
     const file = found ? void 0 : folder?.get(hex4);
     if (file) {
-      const held = heldAsset({ key: ref2, bytes: new Uint8Array(await readFile7(file)), name: file });
+      const held = heldAsset({ key: ref2, bytes: new Uint8Array(await readFile9(file)), name: file });
       if (held.sha256 !== hex4)
         throw new DesignPackageError("media.mismatch", `${file} is named for ${hex4} and hashes to ${held.sha256}.`, { file, sha256: held.sha256 });
       found = { ...held, origin: "asset-dir" };
@@ -176508,7 +177302,7 @@ function verifyReadback(bytes2, want) {
   }
   return { ok: true, layers: want.rows, media: carried, label: want.label, filename: want.filename };
 }
-var record42, sha256Hex5, plural6, MEDIA_REF_RE, HASH_KEY_RE, listOf, DesignPackageError, DESIGN_PACKAGE_HINTS, IMAGE_MIME, layerIdOf;
+var record43, sha256Hex5, plural6, MEDIA_REF_RE, HASH_KEY_RE, listOf, DesignPackageError, DESIGN_PACKAGE_HINTS, IMAGE_MIME, layerIdOf;
 var init_design_lolly = __esm({
   "packages/node-shell/src/design-lolly.ts"() {
     "use strict";
@@ -176520,8 +177314,8 @@ var init_design_lolly = __esm({
     init_format_sniff2();
     init_lolly_file();
     init_pipeline();
-    record42 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-    sha256Hex5 = (bytes2) => createHash10("sha256").update(bytes2).digest("hex");
+    record43 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    sha256Hex5 = (bytes2) => createHash11("sha256").update(bytes2).digest("hex");
     plural6 = (n7, one, many = `${one}s`) => `${n7} ${n7 === 1 ? one : many}`;
     MEDIA_REF_RE = /^user\/media\/([0-9a-f]{64})$/;
     HASH_KEY_RE = /^[a-z][a-z0-9+.-]*:([0-9a-f]{8,64})$/i;
@@ -176878,10 +177672,10 @@ var jxl_exports = {};
 __export(jxl_exports, {
   runJxl: () => runJxl
 });
-import { existsSync as existsSync6 } from "node:fs";
-import { join as join11, dirname as dirname5 } from "node:path";
-import { fileURLToPath as fileURLToPath4 } from "node:url";
-import { Worker as Worker2 } from "node:worker_threads";
+import { existsSync as existsSync10 } from "node:fs";
+import { join as join15, dirname as dirname5 } from "node:path";
+import { fileURLToPath as fileURLToPath6 } from "node:url";
+import { Worker as Worker3 } from "node:worker_threads";
 function runJxl(request3, signal) {
   validateJxlRequest(request3);
   signal?.throwIfAborted();
@@ -176901,12 +177695,12 @@ function runJxl(request3, signal) {
   });
 }
 function workerPath() {
-  const adjacent = fileURLToPath4(new URL("../wasm/jxl/vendor/worker.mjs", import.meta.url));
-  if (existsSync6(adjacent)) return adjacent;
-  let dir = dirname5(fileURLToPath4(import.meta.url));
+  const adjacent = fileURLToPath6(new URL("../wasm/jxl/vendor/worker.mjs", import.meta.url));
+  if (existsSync10(adjacent)) return adjacent;
+  let dir = dirname5(fileURLToPath6(import.meta.url));
   for (; ; ) {
-    const candidate = join11(dir, "packages/node-shell/wasm/jxl/vendor/worker.mjs");
-    if (existsSync6(candidate)) return candidate;
+    const candidate = join15(dir, "packages/node-shell/wasm/jxl/vendor/worker.mjs");
+    if (existsSync10(candidate)) return candidate;
     const parent = dirname5(dir);
     if (parent === dir) break;
     dir = parent;
@@ -176917,7 +177711,7 @@ function runWorker(request3, signal) {
   validateJxlRequest(request3);
   signal?.throwIfAborted();
   return new Promise((resolve8, reject) => {
-    const worker = new Worker2(workerPath(), { workerData: request3, execArgv: [] });
+    const worker = new Worker3(workerPath(), { workerData: request3, execArgv: [] });
     let settled = false;
     const finish3 = (error2, result) => {
       if (settled) return;
@@ -178102,8 +178896,8 @@ function parseFontFaceCss(css2, baseUrl) {
       const r5 = new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]*)`, "i").exec(body);
       return r5 ? r5[1].trim() : "";
     };
-    const family2 = prop4("font-family").replace(/^["']|["']$/g, "").trim();
-    if (!family2) continue;
+    const family = prop4("font-family").replace(/^["']|["']$/g, "").trim();
+    if (!family) continue;
     const urls = [];
     for (const u of prop4("src").matchAll(/url\(\s*(["']?)([^)"']+)\1\s*\)/g)) {
       try {
@@ -178113,7 +178907,7 @@ function parseFontFaceCss(css2, baseUrl) {
     }
     if (!urls.length) continue;
     out.push({
-      family: family2,
+      family,
       urls,
       weight: normaliseWeight(prop4("font-weight") || "400"),
       style: (prop4("font-style") || "normal").split(/\s+/)[0].toLowerCase(),
@@ -178170,14 +178964,14 @@ function fallbackPacksFrom(entries) {
     const meta = entry2?.meta?.fallbackFont;
     const format = entry2?.formats?.[0];
     if (!meta || typeof entry2.id !== "string" || typeof entry2.version !== "string" || typeof format?.url !== "string") continue;
-    const { family: family2, label: label5, scripts, style, weight, claims, covers: covers4, han } = meta;
-    if (typeof family2 !== "string" || typeof label5 !== "string" || !Array.isArray(scripts) || typeof claims !== "string" || typeof covers4 !== "string") continue;
+    const { family, label: label5, scripts, style, weight, claims, covers: covers4, han } = meta;
+    if (typeof family !== "string" || typeof label5 !== "string" || !Array.isArray(scripts) || typeof claims !== "string" || typeof covers4 !== "string") continue;
     const ideographs = ideographsOf(meta);
     if (han !== void 0 && (typeof han !== "string" || !HAN_FORMS.includes(han) || !ideographs)) continue;
     out.push({
       id: entry2.id,
       version: entry2.version,
-      family: family2,
+      family,
       label: label5,
       scripts: scripts.filter((s) => typeof s === "string"),
       style: style === "italic" ? "italic" : "normal",
@@ -178556,13 +179350,13 @@ var init_text_font_instances = __esm({
 
 // packages/node-shell/src/text-outline.ts
 function textOutlinePixels(glyph, x, y, scale) {
-  let commands = compiled.get(glyph);
+  let commands = compiled2.get(glyph);
   if (!commands) {
     commands = [...glyph.path.matchAll(/([MLCQZ])([^MLCQZ]*)/gu)].map((match) => ({
       command: match[1],
       points: (match[2].match(/-?\d*\.?\d+(?:[eE][+-]?\d+)?/gu) ?? []).map(Number)
     }));
-    compiled.set(glyph, commands);
+    compiled2.set(glyph, commands);
   }
   let path = "";
   for (const { command, points } of commands) {
@@ -178574,11 +179368,11 @@ function textOutlinePixels(glyph, x, y, scale) {
   }
   return path;
 }
-var compiled, round8;
+var compiled2, round8;
 var init_text_outline = __esm({
   "packages/node-shell/src/text-outline.ts"() {
     "use strict";
-    compiled = /* @__PURE__ */ new WeakMap();
+    compiled2 = /* @__PURE__ */ new WeakMap();
     round8 = (n7) => Math.round(n7 * 1e4) / 1e4;
   }
 });
@@ -178743,339 +179537,6 @@ var init_text_shape = __esm({
   }
 });
 
-// packages/node-shell/src/woff2-kernel.ts
-function compileWoff2Kernel(wasm) {
-  return WebAssembly.compile(wasm);
-}
-var MAX_RESULT;
-var init_woff2_kernel = __esm({
-  "packages/node-shell/src/woff2-kernel.ts"() {
-    "use strict";
-    MAX_RESULT = 30 * 1024 * 1024;
-  }
-});
-
-// packages/node-shell/src/woff2.ts
-var woff2_exports = {};
-__export(woff2_exports, {
-  WOFF2_LIMITS: () => WOFF2_LIMITS,
-  WOFF2_TIMEOUT_MS: () => WOFF2_TIMEOUT_MS,
-  WOFF2_WORKER_LIMIT: () => WOFF2_WORKER_LIMIT,
-  Woff2Error: () => Woff2Error,
-  checkSfntOutput: () => checkSfntOutput,
-  decodeWoff2: () => decodeWoff2,
-  preflightWoff2: () => preflightWoff2,
-  setWoff2Runner: () => setWoff2Runner,
-  woff2Slots: () => woff2Slots
-});
-function malformed(what) {
-  return new Woff2Error("malformed", `This WOFF2 font is damaged: ${what}.`);
-}
-function preflightWoff2(bytes2, limits = WOFF2_LIMITS) {
-  const length2 = bytes2.byteLength;
-  if (length2 < 4 || bytes2[0] !== 119 || bytes2[1] !== 79 || bytes2[2] !== 70 || bytes2[3] !== 50) {
-    throw new Woff2Error("not-woff2", "This file is not a WOFF2 font.");
-  }
-  if (length2 > limits.maxInputBytes) {
-    throw new Woff2Error("too-large", `This WOFF2 font is larger than ${sizeText(limits.maxInputBytes)}.`);
-  }
-  if (length2 < HEADER_BYTES) throw malformed("the header is incomplete");
-  const view = new DataView(bytes2.buffer, bytes2.byteOffset, length2);
-  const r5 = new Reader2(view);
-  if (r5.u32("the signature") !== WOFF2_SIGNATURE) throw new Woff2Error("not-woff2", "This file is not a WOFF2 font.");
-  const flavor = r5.u32("the flavor");
-  if (r5.u32("the length field") !== length2) throw malformed("the length field does not match the file");
-  const numTables = r5.u16("the table count");
-  if (!numTables) throw malformed("it declares no tables");
-  r5.u16("the reserved field");
-  const totalSfntSize = r5.u32("totalSfntSize");
-  const compressedLength = r5.u32("the compressed length");
-  r5.u16("the major version");
-  r5.u16("the minor version");
-  const metaOffset = r5.u32("the metadata offset");
-  const metaLength = r5.u32("the metadata length");
-  r5.u32("the metadata original length");
-  const privOffset = r5.u32("the private data offset");
-  const privLength = r5.u32("the private data length");
-  if (metaOffset && (metaOffset >= length2 || length2 - metaOffset < metaLength)) throw malformed("the metadata block lies outside the file");
-  if (privOffset && (privOffset >= length2 || length2 - privOffset < privLength)) throw malformed("the private data block lies outside the file");
-  const kinds2 = [];
-  let uncompressedSize = 0;
-  for (let i = 0; i < numTables; i++) {
-    const flags = r5.u8("a table entry");
-    const known3 = flags & 63;
-    const tag3 = known3 === 63 ? r5.u32("a table tag") : -1;
-    const kind = (known3 === 63 ? tag3 === GLYF_TAG : known3 === GLYF_INDEX) ? "glyf" : (known3 === 63 ? tag3 === LOCA_TAG : known3 === LOCA_INDEX) ? "loca" : "other";
-    const version = flags >> 6 & 3;
-    const transformed = kind === "other" ? version !== 0 : version === 0;
-    let stored = r5.base128("a table length");
-    if (transformed) {
-      stored = r5.base128("a transformed table length");
-      if (kind === "loca" && stored) throw malformed("the transformed loca table has a length");
-    }
-    uncompressedSize += stored;
-    if (uncompressedSize > 4294967295) throw malformed("the table lengths overflow");
-    kinds2.push(kind);
-  }
-  if (uncompressedSize < 1) throw malformed("the tables hold no data");
-  let fonts = 1;
-  let headerBytes = 12 + 16 * numTables;
-  const collection = flavor === TTC_FLAVOR;
-  if (collection) {
-    const version = r5.u32("the collection version");
-    if (version !== 65536 && version !== 131072) throw malformed("the collection version is unknown");
-    fonts = r5.u255("the collection font count");
-    if (!fonts) throw malformed("the collection holds no fonts");
-    headerBytes = (version === 131072 ? 12 : 0) + 12 + 4 * fonts + 12 * fonts;
-    for (let f = 0; f < fonts; f++) {
-      const count4 = r5.u255("a collection table count");
-      if (!count4) throw malformed("a collection font holds no tables");
-      r5.u32("a collection font flavor");
-      headerBytes += 16 * count4;
-      if (headerBytes > limits.maxOutputBytes) throw new Woff2Error("too-large", "This WOFF2 collection declares more table records than the decoder can hold.");
-      let glyf = 0;
-      let loca = 0;
-      for (let t = 0; t < count4; t++) {
-        const index2 = r5.u255("a collection table index");
-        if (index2 >= numTables) throw malformed("a collection font points at a missing table");
-        if (kinds2[index2] === "loca") loca = index2;
-        if (kinds2[index2] === "glyf") glyf = index2;
-      }
-      if ((glyf > 0 || loca > 0) && (glyf > loca || loca - glyf !== 1)) throw malformed("a collection font has glyf and loca apart");
-    }
-  }
-  if (uncompressedSize > length2 * limits.maxRatio) throw new Woff2Error("too-large", "This WOFF2 font declares more data than its size allows.");
-  if (uncompressedSize > limits.maxOutputBytes || headerBytes > limits.maxOutputBytes) {
-    throw new Woff2Error("too-large", `This WOFF2 font expands past ${sizeText(limits.maxOutputBytes)}.`);
-  }
-  if (totalSfntSize > limits.maxOutputBytes) {
-    throw new Woff2Error("too-large", `This WOFF2 font declares a decoded size past ${sizeText(limits.maxOutputBytes)}.`);
-  }
-  const compressedOffset = r5.offset;
-  let end = round45(compressedOffset + compressedLength);
-  if (end > length2) throw malformed("the compressed data runs past the end of the file");
-  if (metaOffset) {
-    if (end !== metaOffset) throw malformed("the metadata block is out of place");
-    end = round45(metaOffset + metaLength);
-  }
-  if (privOffset) {
-    if (end !== privOffset) throw malformed("the private data block is out of place");
-    end = round45(privOffset + privLength);
-  }
-  if (end !== round45(length2)) throw malformed("the file has bytes after its last block");
-  return { flavor, collection, numTables, totalSfntSize, uncompressedSize, compressedOffset, compressedLength, headerBytes, fonts };
-}
-function checkOffsetTable(view, at2, what) {
-  if (at2 + 12 > view.byteLength) throw new Woff2Error("bad-output", `The decoded ${what} has no complete header.`);
-  if (!SFNT_FLAVORS.has(view.getUint32(at2))) throw new Woff2Error("bad-output", `The decoded ${what} is not TrueType or OpenType.`);
-  const count4 = view.getUint16(at2 + 4);
-  let end = at2 + 12 + 16 * count4;
-  if (end > view.byteLength) throw new Woff2Error("bad-output", `The decoded ${what} has an incomplete table directory.`);
-  for (let i = 0; i < count4; i++) {
-    const record51 = at2 + 12 + 16 * i;
-    const tableEnd = view.getUint32(record51 + 8) + view.getUint32(record51 + 12);
-    if (tableEnd > view.byteLength) throw new Woff2Error("bad-output", `A table in the decoded ${what} lies outside the file.`);
-    end = Math.max(end, tableEnd);
-  }
-  return end;
-}
-function checkSfntOutput(bytes2, facts2, maxBytes = WOFF2_LIMITS.maxOutputBytes) {
-  if (bytes2.byteLength > maxBytes) throw new Woff2Error("too-large", `The decoded font is larger than ${sizeText(maxBytes)}.`);
-  const view = new DataView(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength);
-  let dataEnd;
-  if (!facts2.collection) {
-    dataEnd = checkOffsetTable(view, 0, "font");
-  } else {
-    if (bytes2.byteLength < 12 || view.getUint32(0) !== TTC_FLAVOR) throw new Woff2Error("bad-output", "The decoded collection has no collection header.");
-    const fonts = view.getUint32(8);
-    dataEnd = 12 + 4 * fonts;
-    if (dataEnd > bytes2.byteLength) throw new Woff2Error("bad-output", "The decoded collection has an incomplete font list.");
-    for (let i = 0; i < fonts; i++) dataEnd = Math.max(dataEnd, checkOffsetTable(view, view.getUint32(12 + 4 * i), `collection font ${i + 1}`));
-  }
-  if (facts2.totalSfntSize !== void 0 && bytes2.byteLength > Math.max(facts2.totalSfntSize, round45(dataEnd))) {
-    throw new Woff2Error("bad-output", "The decoded font is longer than its header declares.");
-  }
-  for (let i = dataEnd; i < bytes2.byteLength; i++) {
-    if (bytes2[i] !== 0) throw new Woff2Error("bad-output", "The decoded font has data after its last table.");
-  }
-}
-function setWoff2Runner(runner) {
-  registeredRunner = runner;
-}
-function woff2Slots(limit3) {
-  let active = 0;
-  const waiting = [];
-  const release = () => {
-    active--;
-    waiting.shift()?.();
-  };
-  return (signal) => new Promise((resolve8, reject) => {
-    signal?.throwIfAborted();
-    const take = () => {
-      signal?.removeEventListener("abort", abort);
-      active++;
-      resolve8(release);
-    };
-    const abort = () => {
-      const at2 = waiting.indexOf(take);
-      if (at2 >= 0) waiting.splice(at2, 1);
-      reject(signal?.reason);
-    };
-    if (active < limit3) {
-      take();
-      return;
-    }
-    waiting.push(take);
-    signal?.addEventListener("abort", abort, { once: true });
-  });
-}
-function webKernelModule() {
-  webModule ??= (async () => {
-    const response = await fetch(new URL("../wasm/woff2-kernel/woff2-kernel.wasm", import.meta.url));
-    if (!response.ok) throw new Error(`the decoder module did not load (HTTP ${response.status})`);
-    return compileWoff2Kernel(new Uint8Array(await response.arrayBuffer()));
-  })().catch((error2) => {
-    webModule = void 0;
-    throw new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: error2 });
-  });
-  return webModule;
-}
-async function decodeWoff2(bytes2, options2 = {}) {
-  const maxOutputBytes = Math.min(options2.maxOutputBytes ?? WOFF2_LIMITS.maxOutputBytes, WOFF2_LIMITS.maxOutputBytes);
-  const facts2 = preflightWoff2(bytes2, { ...WOFF2_LIMITS, maxOutputBytes });
-  const runner = options2.runner ?? registeredRunner ?? (typeof Worker === "function" ? webWorkerRunner : void 0);
-  if (!runner) throw new Woff2Error("decode-failed", "No separate WOFF2 decoder is available here, so the font was not decoded.");
-  let out;
-  try {
-    out = await runner(bytes2, { timeoutMs: options2.timeoutMs ?? WOFF2_TIMEOUT_MS, signal: options2.signal });
-  } catch (error2) {
-    if (error2 instanceof Woff2Error || error2 === options2.signal?.reason) throw error2;
-    throw new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: error2 });
-  }
-  checkSfntOutput(out, facts2, maxOutputBytes);
-  return out;
-}
-var WOFF2_LIMITS, Woff2Error, WOFF2_SIGNATURE, TTC_FLAVOR, SFNT_FLAVORS, GLYF_INDEX, LOCA_INDEX, GLYF_TAG, LOCA_TAG, HEADER_BYTES, round45, sizeText, Reader2, registeredRunner, WOFF2_TIMEOUT_MS, WOFF2_WORKER_LIMIT, webSlot, webModule, webWorkerRunner, runInWebWorker;
-var init_woff2 = __esm({
-  "packages/node-shell/src/woff2.ts"() {
-    "use strict";
-    init_woff2_kernel();
-    WOFF2_LIMITS = Object.freeze({
-      /** The largest WOFF2 file read: the font upload limit. */
-      maxInputBytes: 32 * 1024 * 1024,
-      /** The largest sfnt the decoder writes, and the largest Brotli target it is asked for. */
-      maxOutputBytes: 30 * 1024 * 1024,
-      /** Decompressed table bytes per byte of file, as google/woff2 refuses above. */
-      maxRatio: 100
-    });
-    Woff2Error = class extends Error {
-      code;
-      constructor(code, message2, options2) {
-        super(message2, options2);
-        this.name = "Woff2Error";
-        this.code = code;
-      }
-    };
-    WOFF2_SIGNATURE = 2001684018;
-    TTC_FLAVOR = 1953784678;
-    SFNT_FLAVORS = /* @__PURE__ */ new Set([
-      65536,
-      1330926671,
-      1953658213
-      /* true */
-    ]);
-    GLYF_INDEX = 10;
-    LOCA_INDEX = 11;
-    GLYF_TAG = 1735162214;
-    LOCA_TAG = 1819239265;
-    HEADER_BYTES = 48;
-    round45 = (n7) => n7 + 3 - (n7 + 3) % 4;
-    sizeText = (n7) => n7 >= 1048576 ? `${Math.floor(n7 / 1048576)} MB` : `${n7} bytes`;
-    Reader2 = class {
-      offset = 0;
-      view;
-      constructor(view) {
-        this.view = view;
-      }
-      need(n7, what) {
-        if (this.offset + n7 > this.view.byteLength) throw malformed(`${what} runs past the end of the file`);
-      }
-      u8(what) {
-        this.need(1, what);
-        return this.view.getUint8(this.offset++);
-      }
-      u16(what) {
-        this.need(2, what);
-        const v = this.view.getUint16(this.offset);
-        this.offset += 2;
-        return v;
-      }
-      u32(what) {
-        this.need(4, what);
-        const v = this.view.getUint32(this.offset);
-        this.offset += 4;
-        return v;
-      }
-      /** UIntBase128 as google/woff2 reads it: no leading zero byte, at most five bytes, no overflow. */
-      base128(what) {
-        let result = 0;
-        for (let i = 0; i < 5; i++) {
-          const code = this.u8(what);
-          if (i === 0 && code === 128) throw malformed(`${what} has a leading zero`);
-          if (result >= 33554432) throw malformed(`${what} overflows 32 bits`);
-          result = result * 128 + (code & 127);
-          if ((code & 128) === 0) return result;
-        }
-        throw malformed(`${what} is longer than five bytes`);
-      }
-      /** A 255UInt16 (MicroType Express) value, with google/woff2's rules. */
-      u255(what) {
-        const code = this.u8(what);
-        if (code === 253) return this.u16(what);
-        if (code === 255) return this.u8(what) + 253;
-        if (code === 254) return this.u8(what) + 506;
-        return code;
-      }
-    };
-    WOFF2_TIMEOUT_MS = 2e4;
-    WOFF2_WORKER_LIMIT = 4;
-    webSlot = woff2Slots(WOFF2_WORKER_LIMIT);
-    webWorkerRunner = async (bytes2, options2) => {
-      const module = await webKernelModule();
-      const release = await webSlot(options2.signal);
-      try {
-        return await runInWebWorker(module, bytes2, options2);
-      } finally {
-        release();
-      }
-    };
-    runInWebWorker = (module, bytes2, { timeoutMs, signal }) => new Promise((resolve8, reject) => {
-      signal?.throwIfAborted();
-      const worker = new Worker(new URL("./woff2-decode.worker.ts", import.meta.url), { type: "module" });
-      let settled = false;
-      const finish3 = (error2, out) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        signal?.removeEventListener("abort", abort);
-        worker.terminate();
-        if (out) resolve8(out);
-        else reject(error2);
-      };
-      const abort = () => finish3(signal?.reason ?? new Woff2Error("decode-failed", "The WOFF2 decode was cancelled."));
-      const timer = setTimeout(() => finish3(new Woff2Error("timed-out", "This WOFF2 font took too long to decode.")), timeoutMs);
-      signal?.addEventListener("abort", abort, { once: true });
-      worker.onerror = (event) => {
-        event.preventDefault();
-        finish3(new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: event.message || "the decoder worker did not start" }));
-      };
-      worker.onmessage = ({ data }) => finish3(new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: data.error ?? "no reply" }), data.out);
-      const copy = bytes2.slice();
-      worker.postMessage({ module, bytes: copy }, [copy.buffer]);
-    });
-  }
-});
-
 // packages/node-shell/src/text-fonts.ts
 function validateResource(resource) {
   if (!/^[a-f0-9]{64}$/u.test(resource.sha256) || !Number.isSafeInteger(resource.faceIndex) || resource.faceIndex < 0 || resource.faceIndex > 1023) throw new TextSourceError("font-identity", "The font needs a SHA-256 content identity and face index.");
@@ -179225,100 +179686,11 @@ var init_text_composition = __esm({
   }
 });
 
-// packages/node-shell/src/woff2-node.ts
-import { existsSync as existsSync7 } from "node:fs";
-import { readFile as readFile9 } from "node:fs/promises";
-import { join as join13 } from "node:path";
-import { fileURLToPath as fileURLToPath5 } from "node:url";
-import { Worker as Worker3 } from "node:worker_threads";
-function workerUrl() {
-  const candidates2 = [new URL("./woff2-worker.ts", import.meta.url), new URL("./_woff2-worker.js", import.meta.url)];
-  for (const url of candidates2) {
-    if (url.protocol === "file:" && existsSync7(fileURLToPath5(url))) return url;
-  }
-  throw new Woff2Error("decode-failed", "The WOFF2 decoder is missing from this installation, so the font was not decoded.");
-}
-async function readKernel() {
-  try {
-    return new Uint8Array(await readFile9(new URL("../wasm/woff2-kernel/woff2-kernel.wasm", import.meta.url)));
-  } catch (error2) {
-    if (error2.code !== "ENOENT") throw error2;
-    return new Uint8Array(await readFile9(join13(repoRoot(), "packages/node-shell/wasm/woff2-kernel/woff2-kernel.wasm")));
-  }
-}
-function kernelModule() {
-  compiled2 ??= readKernel().then(compileWoff2Kernel).catch((error2) => {
-    compiled2 = void 0;
-    throw new Woff2Error("decode-failed", "The WOFF2 decoder is missing from this installation, so the font was not decoded.", { cause: error2 });
-  });
-  return compiled2;
-}
-function useNodeWoff2Runner() {
-  setWoff2Runner(nodeWoff2Runner);
-}
-var compiled2, nodeSlot, nodeWoff2Runner, runInThread;
-var init_woff2_node = __esm({
-  "packages/node-shell/src/woff2-node.ts"() {
-    "use strict";
-    init_repo_root();
-    init_woff2_kernel();
-    init_woff2();
-    nodeSlot = woff2Slots(WOFF2_WORKER_LIMIT);
-    nodeWoff2Runner = async (bytes2, options2) => {
-      const module = await kernelModule();
-      const release = await nodeSlot(options2.signal);
-      try {
-        return await runInThread(module, bytes2, options2);
-      } finally {
-        release();
-      }
-    };
-    runInThread = (module, bytes2, { timeoutMs, signal }) => new Promise((resolve8, reject) => {
-      signal?.throwIfAborted();
-      const copy = bytes2.slice();
-      let worker;
-      try {
-        worker = new Worker3(workerUrl(), {
-          workerData: { module, bytes: copy },
-          transferList: [copy.buffer],
-          env: {},
-          execArgv: [],
-          // Kept off this process's stdout, which is the payload (CLI) or the JSON-RPC
-          // channel (MCP over stdio).
-          stdout: true,
-          stderr: true
-        });
-      } catch (error2) {
-        reject(error2 instanceof Woff2Error ? error2 : new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: error2 }));
-        return;
-      }
-      worker.stdout.resume();
-      worker.stderr.resume();
-      let settled = false;
-      const finish3 = (error2, out) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        signal?.removeEventListener("abort", abort);
-        void worker.terminate();
-        if (out) resolve8(out);
-        else reject(error2);
-      };
-      const abort = () => finish3(signal?.reason ?? new Woff2Error("decode-failed", "The WOFF2 decode was cancelled."));
-      const timer = setTimeout(() => finish3(new Woff2Error("timed-out", "This WOFF2 font took too long to decode.")), timeoutMs);
-      signal?.addEventListener("abort", abort, { once: true });
-      worker.once("message", (reply) => finish3(new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: reply.error ?? "no reply" }), reply.out));
-      worker.once("error", (error2) => finish3(new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: error2 })));
-      worker.once("exit", (code) => finish3(new Woff2Error("decode-failed", "This WOFF2 font could not be decoded.", { cause: `the decoder thread exited (${code})` })));
-    });
-  }
-});
-
 // packages/node-shell/src/text.ts
-import { readFile as readFile10, readdir as readdir3 } from "node:fs/promises";
-import { existsSync as existsSync8 } from "node:fs";
-import { join as join14 } from "node:path";
-import { fileURLToPath as fileURLToPath6 } from "node:url";
+import { readFile as readFile11, readdir as readdir3 } from "node:fs/promises";
+import { existsSync as existsSync11 } from "node:fs";
+import { join as join17 } from "node:path";
+import { fileURLToPath as fileURLToPath7 } from "node:url";
 async function loadHarfBuzz() {
   if (!_hb) _hb = await import("harfbuzzjs");
   return _hb;
@@ -179339,17 +179711,17 @@ async function loadFontBytes(fontUrl, repoRoot2) {
   }
   let filePath;
   if (fontUrl.startsWith("file://")) {
-    filePath = fileURLToPath6(fontUrl);
+    filePath = fileURLToPath7(fontUrl);
   } else if (fontUrl.startsWith("/")) {
     const roots2 = rootsFor3(repoRoot2);
-    filePath = (roots2 ? contentUrlFile(fontUrl, roots2) : null) ?? join14(repoRoot2, fontUrl.slice(1));
-    if (!existsSync8(filePath) && fontUrl.startsWith("/fonts/")) {
-      filePath = join14(repoRoot2, "shells", "web", "public", fontUrl.slice(1));
+    filePath = (roots2 ? contentUrlFile(fontUrl, roots2) : null) ?? join17(repoRoot2, fontUrl.slice(1));
+    if (!existsSync11(filePath) && fontUrl.startsWith("/fonts/")) {
+      filePath = join17(repoRoot2, "shells", "web", "public", fontUrl.slice(1));
     }
   } else {
-    filePath = join14(repoRoot2, fontUrl);
+    filePath = join17(repoRoot2, fontUrl);
   }
-  return new Uint8Array(await readFile10(filePath));
+  return new Uint8Array(await readFile11(filePath));
 }
 async function loadFace(fontUrl, repoRoot2) {
   const key2 = JSON.stringify([repoRoot2, fontUrl]);
@@ -179440,7 +179812,7 @@ function fontDirs2(root2) {
   const roots2 = rootsFor3(root2);
   const dirs = [];
   if (roots2) dirs.push({ abs: catalogFile("fonts/ttf", roots2), url: "/catalog/fonts/ttf/" });
-  dirs.push({ abs: join14(root2, "shells", "web", "public", "fonts"), url: "/fonts/" });
+  dirs.push({ abs: join17(root2, "shells", "web", "public", "fonts"), url: "/fonts/" });
   return dirs;
 }
 function parseFontStem(stem2) {
@@ -179468,7 +179840,7 @@ function scanDiskFaces(repoRoot2) {
       const faces = [];
       for (const dir of fontDirs2(repoRoot2)) {
         const abs = dir.abs;
-        if (!existsSync8(abs)) continue;
+        if (!existsSync11(abs)) continue;
         let names;
         try {
           names = await readdir3(abs);
@@ -179510,6 +179882,7 @@ function clustersFrom(pieces, textLength) {
   });
 }
 function createNodeTextAPI({ repoRoot: repoRoot2, assets, parseXml }) {
+  let table;
   useNodeWoff2Runner();
   const composition = createTextCompositionAPI(async (font) => {
     if (font.source.kind === "embedded") return base64ToBytes(font.source.base64);
@@ -179623,9 +179996,12 @@ function createNodeTextAPI({ repoRoot: repoRoot2, assets, parseXml }) {
      * text. So an italic request with no italic face resolves null, and the
      * caller keeps its fallback.
      */
-    async fontUrl(family2, opts) {
-      if (typeof family2 !== "string" || !family2.trim()) return null;
-      const want = normFamily(family2);
+    async fontUrl(family, opts) {
+      if (typeof family !== "string" || !family.trim()) return null;
+      table ??= readNodeFontTable(repoRoot2);
+      const declared = tableFont(await table, family, opts);
+      if (declared !== void 0) return declared;
+      const want = normFamily(family);
       const weight = Math.min(900, Math.max(100, Number(opts?.weight) || 400));
       const italic = Boolean(opts?.italic);
       const matches3 = (await scanDiskFaces(repoRoot2)).filter((f) => f.family === want && f.italic === italic);
@@ -179647,6 +180023,7 @@ var init_text3 = __esm({
     init_content_roots();
     init_text_bidi();
     init_fallback_fonts();
+    init_pack_fonts();
     init_text_composition();
     init_text_glyphs();
     init_woff2_node();
@@ -179681,20 +180058,20 @@ var init_text3 = __esm({
 });
 
 // packages/node-shell/src/browsers.ts
-import { join as join17 } from "node:path";
-import { existsSync as existsSync10 } from "node:fs";
-import { homedir as homedir2 } from "node:os";
-function playwrightUserCacheDir(env = process.env, platform = process.platform, home = homedir2()) {
-  if (platform === "darwin") return join17(home, "Library", "Caches", "ms-playwright");
-  if (platform === "win32") return join17(env.LOCALAPPDATA || join17(home, "AppData", "Local"), "ms-playwright");
-  return join17(env.XDG_CACHE_HOME || join17(home, ".cache"), "ms-playwright");
+import { join as join20 } from "node:path";
+import { existsSync as existsSync13 } from "node:fs";
+import { homedir as homedir3 } from "node:os";
+function playwrightUserCacheDir(env = process.env, platform = process.platform, home = homedir3()) {
+  if (platform === "darwin") return join20(home, "Library", "Caches", "ms-playwright");
+  if (platform === "win32") return join20(env.LOCALAPPDATA || join20(home, "AppData", "Local"), "ms-playwright");
+  return join20(env.XDG_CACHE_HOME || join20(home, ".cache"), "ms-playwright");
 }
 function resolveBrowsersDir() {
   if (process.env.PLAYWRIGHT_BROWSERS_PATH) return process.env.PLAYWRIGHT_BROWSERS_PATH;
-  if (existsSync10(INSTALL_BROWSERS_DIR)) return INSTALL_BROWSERS_DIR;
-  if (existsSync10(SIBLING_BROWSERS_DIR)) return SIBLING_BROWSERS_DIR;
+  if (existsSync13(INSTALL_BROWSERS_DIR)) return INSTALL_BROWSERS_DIR;
+  if (existsSync13(SIBLING_BROWSERS_DIR)) return SIBLING_BROWSERS_DIR;
   const userCache = playwrightUserCacheDir();
-  if (existsSync10(userCache)) return userCache;
+  if (existsSync13(userCache)) return userCache;
   return INSTALL_BROWSERS_DIR;
 }
 function chromiumLaunchArgs(graphics = "software", platform = process.platform) {
@@ -179743,7 +180120,7 @@ async function getBrowser({ graphics = "software" } = {}) {
 }
 function browserInstalled() {
   if (process.env.LOLLY_BROWSER_CHANNEL || process.env.LOLLY_BROWSER_PATH) return true;
-  return existsSync10(resolveBrowsersDir());
+  return existsSync13(resolveBrowsersDir());
 }
 var INSTALL_BROWSERS_DIR, SIBLING_BROWSERS_DIR, BrowserError, browserPromise;
 var init_browsers = __esm({
@@ -179752,8 +180129,8 @@ var init_browsers = __esm({
     init_repo_root();
     init_webgpu_launch();
     init_canvas_launch();
-    INSTALL_BROWSERS_DIR = join17(repoRoot(), ".browsers");
-    SIBLING_BROWSERS_DIR = join17(repoRoot(), "services", "mcp", ".browsers");
+    INSTALL_BROWSERS_DIR = join20(repoRoot(), ".browsers");
+    SIBLING_BROWSERS_DIR = join20(repoRoot(), "services", "mcp", ".browsers");
     BrowserError = class extends Error {
     };
     browserPromise = null;
@@ -179900,7 +180277,7 @@ var init_ocr_math = __esm({
 });
 
 // packages/node-shell/src/ml/ocr.ts
-import { readFile as readFile13 } from "node:fs/promises";
+import { readFile as readFile14 } from "node:fs/promises";
 async function load2(id3) {
   const existing2 = loadedByModel.get(id3);
   if (existing2) return existing2;
@@ -179912,7 +180289,7 @@ async function load2(id3) {
     refuseMissing("ocr", info?.name ?? id3, OCR_MODEL_BYTES[id3] ?? 0);
   }
   const p = (async () => {
-    const dict = await readFile13(modelPath("ocr", files.dict), "utf8");
+    const dict = await readFile14(modelPath("ocr", files.dict), "utf8");
     const lines = dict.split(/\r?\n/).filter((l) => l.length > 0);
     const charset = ["", ...lines, " "];
     const [det, rec2] = await Promise.all([
@@ -180359,13 +180736,13 @@ __export(pdf_a11y_node_exports, {
   checkPdfAccessibility: () => checkPdfAccessibility,
   loadPdfA11yKernel: () => loadPdfA11yKernel
 });
-import { readFile as readFile14 } from "node:fs/promises";
-import { join as join18 } from "node:path";
+import { readFile as readFile15 } from "node:fs/promises";
+import { join as join21 } from "node:path";
 async function loadPdfA11yKernel() {
   if (pending4 && (await pending4.catch(() => void 0))?.retired) pending4 = void 0;
-  pending4 ??= readFile14(new URL("../wasm/pdf-a11y/pdf-a11y.wasm", import.meta.url)).catch((error2) => {
+  pending4 ??= readFile15(new URL("../wasm/pdf-a11y/pdf-a11y.wasm", import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile14(join18(repoRoot(), "packages/node-shell/wasm/pdf-a11y/pdf-a11y.wasm"));
+    return readFile15(join21(repoRoot(), "packages/node-shell/wasm/pdf-a11y/pdf-a11y.wasm"));
   }).then((bytes2) => createPdfA11yKernel(new Uint8Array(bytes2))).catch((error2) => {
     pending4 = void 0;
     throw error2;
@@ -180784,48 +181161,6 @@ var init_pdf_redact_keep = __esm({
     hexOf8 = (fill2) => `#${fill2.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, "0")).join("")}`;
     KEEP_TEXT_INK = [20 / 255, 22 / 255, 26 / 255];
     KEEP_TEXT_REFUSAL2 = "Keep text could not confirm that everything under the boxes is gone, so nothing was saved. Turn Keep text off to flatten each page instead.";
-  }
-});
-
-// packages/node-shell/src/state-dir.ts
-import { homedir as homedir3 } from "node:os";
-import { join as join20 } from "node:path";
-import { existsSync as existsSync11 } from "node:fs";
-function desktopAppDataDir(env = process.env, probe = {}) {
-  const platform = probe.platform ?? process.platform;
-  const home = probe.home ?? homedir3();
-  if (platform === "darwin") return join20(home, "Library", "Application Support", DESKTOP_APP_IDENTIFIER);
-  if (platform === "win32") {
-    const appdata = env.APPDATA?.trim();
-    return appdata ? join20(appdata, DESKTOP_APP_IDENTIFIER) : null;
-  }
-  const xdg = env.XDG_DATA_HOME?.trim();
-  return join20(xdg || join20(home, ".local", "share"), DESKTOP_APP_IDENTIFIER);
-}
-function resolveStateDir(env = process.env, onNote = (m2) => process.stderr.write(m2), probe = {}) {
-  const fresh = env.LOLLY_STATE_DIR?.trim();
-  if (fresh) return { dir: fresh, explicit: true, deprecated: false, source: "env", shared: false };
-  const old = env.LOLLY_TUI_DIR?.trim();
-  if (old) {
-    if (!deprecationNoted) {
-      deprecationNoted = true;
-      onNote("Note: LOLLY_TUI_DIR is deprecated - use LOLLY_STATE_DIR (both shells read it). LOLLY_TUI_DIR keeps working until the next major.\n");
-    }
-    return { dir: old, explicit: true, deprecated: true, source: "env-deprecated", shared: false };
-  }
-  const exists = probe.exists ?? existsSync11;
-  const app = desktopAppDataDir(env, probe);
-  if (app && exists(app)) return { dir: app, explicit: false, deprecated: false, source: "app", shared: true };
-  const home = probe.home ?? homedir3();
-  return { dir: join20(home, ".lolly"), explicit: false, deprecated: false, source: "default", shared: false };
-}
-var deprecationNoted, DESKTOP_APP_IDENTIFIER, stateDir;
-var init_state_dir = __esm({
-  "packages/node-shell/src/state-dir.ts"() {
-    "use strict";
-    deprecationNoted = false;
-    DESKTOP_APP_IDENTIFIER = "tools.lolly.Desktop";
-    stateDir = (env) => resolveStateDir(env).dir;
   }
 });
 
@@ -181737,16 +182072,16 @@ var init_geometry_clipping = __esm({
 });
 
 // packages/node-shell/src/geometry-wasm-node.ts
-import { existsSync as existsSync13 } from "node:fs";
+import { existsSync as existsSync15 } from "node:fs";
 import { readFile as readFile19 } from "node:fs/promises";
-import { dirname as dirname6, join as join24 } from "node:path";
-import { fileURLToPath as fileURLToPath10 } from "node:url";
+import { dirname as dirname6, join as join25 } from "node:path";
+import { fileURLToPath as fileURLToPath11 } from "node:url";
 async function readGeometryWasm(name) {
-  const adjacent = fileURLToPath10(new URL(`../wasm/geometry-kernel/${name}`, import.meta.url));
-  if (existsSync13(adjacent)) return readFile19(adjacent);
+  const adjacent = fileURLToPath11(new URL(`../wasm/geometry-kernel/${name}`, import.meta.url));
+  if (existsSync15(adjacent)) return readFile19(adjacent);
   for (let dir = dirname6(adjacent); ; dir = dirname6(dir)) {
-    const candidate = join24(dir, "packages/node-shell/wasm/geometry-kernel", name);
-    if (existsSync13(candidate)) return readFile19(candidate);
+    const candidate = join25(dir, "packages/node-shell/wasm/geometry-kernel", name);
+    if (existsSync15(candidate)) return readFile19(candidate);
     if (dirname6(dir) === dir) break;
   }
   throw new Error(`The geometry kernel ${name} is not installed.`);
@@ -181876,19 +182211,19 @@ function createOffsetFitWorkspace(api) {
         const result = new DataView(api.memory.buffer);
         const pieces = [];
         for (let i = 0; i < length2; i++) {
-          const record51 = Array.from(
+          const record52 = Array.from(
             { length: 14 },
             (_, j) => result.getFloat64(output + i * 112 + j * 8, true)
           );
-          if (record51.some((v) => !Number.isFinite(v)) || ![0, 1].includes(record51[8]) || ![0, 1].includes(record51[11]))
+          if (record52.some((v) => !Number.isFinite(v)) || ![0, 1].includes(record52[8]) || ![0, 1].includes(record52[11]))
             throw new GeometryKernelError(
               "internal",
               "The fitting kernel returned invalid controls or source directions."
             );
           pieces.push({
-            curve: record51.slice(0, 8),
-            dirStart: record51[8] ? { x: record51[9], y: record51[10] } : null,
-            dirEnd: record51[11] ? { x: record51[12], y: record51[13] } : null
+            curve: record52.slice(0, 8),
+            dirStart: record52[8] ? { x: record52[9], y: record52[10] } : null,
+            dirEnd: record52[11] ? { x: record52[12], y: record52[13] } : null
           });
         }
         return pieces;
@@ -182006,16 +182341,16 @@ var fonts_exports = {};
 __export(fonts_exports, {
   createNodeFontsAPI: () => createNodeFontsAPI
 });
-import { existsSync as existsSync14 } from "node:fs";
+import { existsSync as existsSync16 } from "node:fs";
 import { readFile as readFile20 } from "node:fs/promises";
-import { dirname as dirname7, join as join25 } from "node:path";
-import { fileURLToPath as fileURLToPath11 } from "node:url";
+import { dirname as dirname7, join as join26 } from "node:path";
+import { fileURLToPath as fileURLToPath12 } from "node:url";
 function skeraPath() {
-  const adjacent = fileURLToPath11(new URL("../wasm/skera/skera.wasm", import.meta.url));
-  if (existsSync14(adjacent)) return adjacent;
+  const adjacent = fileURLToPath12(new URL("../wasm/skera/skera.wasm", import.meta.url));
+  if (existsSync16(adjacent)) return adjacent;
   for (let dir = dirname7(adjacent); dirname7(dir) !== dir; dir = dirname7(dir)) {
-    const candidate = join25(dir, "packages/node-shell/wasm/skera/skera.wasm");
-    if (existsSync14(candidate)) return candidate;
+    const candidate = join26(dir, "packages/node-shell/wasm/skera/skera.wasm");
+    if (existsSync16(candidate)) return candidate;
   }
   throw new Error("The font subset runtime is not installed.");
 }
@@ -182108,11 +182443,11 @@ __export(gridcraft_calc_node_exports, {
 });
 import { randomInt } from "node:crypto";
 import { readFile as readFile21 } from "node:fs/promises";
-import { join as join26 } from "node:path";
+import { join as join27 } from "node:path";
 function loadCalcEngine() {
   pending5 ??= readFile21(new URL("../wasm/gridcraft-calc/gridcraft-calc.wasm", import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile21(join26(repoRoot(), "packages/node-shell/wasm/gridcraft-calc/gridcraft-calc.wasm"));
+    return readFile21(join27(repoRoot(), "packages/node-shell/wasm/gridcraft-calc/gridcraft-calc.wasm"));
   }).then((bytes2) => compileGridcraftCalc(new Uint8Array(bytes2))).then((module) => createCalcEngine(createGridcraftCalcRunner(module), () => ({ now: Date.now(), seed: randomInt(2 ** 32) }))).catch((error2) => {
     pending5 = void 0;
     throw error2;
@@ -182158,8 +182493,9 @@ __export(text_measure_exports, {
   sfntVerticalMetrics: () => sfntVerticalMetrics,
   textMeasureSpecOfRow: () => textMeasureSpecOfRow
 });
-import { existsSync as existsSync15, readdirSync as readdirSync2, readFileSync as readFileSync10 } from "node:fs";
-import { join as join27 } from "node:path";
+import { existsSync as existsSync17, readdirSync as readdirSync2, readFileSync as readFileSync10 } from "node:fs";
+import { join as join28 } from "node:path";
+import { fileURLToPath as fileURLToPath13 } from "node:url";
 function firstFamily2(value2) {
   if (typeof value2 !== "string") return void 0;
   const first = value2.split(",")[0]?.trim().replace(/^['"]|['"]$/g, "").trim();
@@ -182167,13 +182503,13 @@ function firstFamily2(value2) {
 }
 function measureFontsFromBrief(brief2) {
   const fonts = { ...TEXT_MEASURE_DEFAULT_FONTS };
-  const families = record43(brief2) && record43(brief2.type) && Array.isArray(brief2.type.families) ? brief2.type.families : [];
-  for (const entry2 of families) {
-    if (!record43(entry2) || typeof entry2.path !== "string") continue;
-    const family2 = firstFamily2(entry2.value);
-    if (!family2) continue;
+  const families2 = record44(brief2) && record44(brief2.type) && Array.isArray(brief2.type.families) ? brief2.type.families : [];
+  for (const entry2 of families2) {
+    if (!record44(entry2) || typeof entry2.path !== "string") continue;
+    const family = firstFamily2(entry2.value);
+    if (!family) continue;
     const slot = entry2.path.replace(/^font\./, "");
-    if (slot === "brand" || slot === "mono" || slot === "display" || slot === "italic") fonts[slot] = family2;
+    if (slot === "brand" || slot === "mono" || slot === "display" || slot === "italic") fonts[slot] = family;
   }
   return fonts;
 }
@@ -182192,17 +182528,18 @@ function measureFontsFromTokens(doc, theme) {
     } catch {
       continue;
     }
-    const family2 = typeof value2 === "string" && !value2.startsWith("{") ? firstFamily2(value2) : void 0;
-    if (family2) fonts[slot] = family2;
+    const first = Array.isArray(value2) ? value2[0] : value2;
+    const family = typeof first === "string" && !first.startsWith("{") ? firstFamily2(first) : void 0;
+    if (family) fonts[slot] = family;
   }
   return fonts;
 }
 function variableFaces(root2) {
   const hit = variableCache.get(root2);
   if (hit) return hit;
-  const dir = join27(root2, "shells", "web", "public", "fonts");
+  const dir = join28(root2, "shells", "web", "public", "fonts");
   const faces = [];
-  if (existsSync15(dir)) {
+  if (existsSync17(dir)) {
     for (const name of readdirSync2(dir)) {
       const m2 = /^(.+?)(-Italic)?\[[^\]]+\]\.(ttf|otf)$/i.exec(name);
       if (m2) faces.push({ url: `/fonts/${name}`, family: normFamily2(m2[1]), italic: Boolean(m2[2]) });
@@ -182212,7 +182549,8 @@ function variableFaces(root2) {
   return faces;
 }
 function fontFile(url, root2) {
-  if (url.startsWith("/fonts/")) return join27(root2, "shells", "web", "public", url.slice(1));
+  if (url.startsWith("file:")) return fileURLToPath13(url);
+  if (url.startsWith("/fonts/")) return join28(root2, "shells", "web", "public", url.slice(1));
   if (url.startsWith("/catalog/")) {
     try {
       return contentUrlFile(url, contentRoots({ root: root2 }));
@@ -182222,13 +182560,13 @@ function fontFile(url, root2) {
   }
   return null;
 }
-function metricsOf(url, root2) {
+async function metricsOf(url, root2) {
   const key2 = `${root2}\0${url}`;
   if (!metricsCache.has(key2)) {
     const file = fontFile(url, root2);
     let metrics = null;
     try {
-      if (file) metrics = sfntVerticalMetrics(new Uint8Array(readFileSync10(file)));
+      if (file) metrics = sfntVerticalMetrics(await fontSfnt(new Uint8Array(readFileSync10(file))));
     } catch {
       metrics = null;
     }
@@ -182239,18 +182577,34 @@ function metricsOf(url, root2) {
 function createNodeTextShaper(opts = {}) {
   const root2 = opts.repoRoot ?? repoRoot();
   const host = createNodeTextAPI({ repoRoot: root2 });
-  return createHostTextShaper({
+  let table;
+  const shaper = createHostTextShaper({
     toPath: (o) => host.toPath(o),
     ...host.characters ? { characters: (url) => host.characters(url) } : {},
-    // The content roots' variable faces first, then whatever face file the host knows by name.
-    face: async (family2, weight, italic) => {
-      const variable = variableFaces(root2).find((f) => f.family === normFamily2(family2) && f.italic === italic);
+    // Declared faces first; the legacy platform variable face keeps its existing metrics.
+    face: async (family, weight, italic) => {
+      table ??= readNodeFontTable(root2);
+      const declared = tableFont(await table, family, { weight, italic });
+      if (declared !== void 0) return declared;
+      const variable = variableFaces(root2).find((f) => f.family === normFamily2(family) && f.italic === italic);
       if (variable) return { url: variable.url, variations: [`wght=${weight}`] };
-      return await host.fontUrl?.(family2, { weight, italic }) ?? null;
+      return await host.fontUrl?.(family, { weight, italic }) ?? null;
     },
     metrics: async (url) => metricsOf(url, root2),
     ...opts.onNote ? { onNote: opts.onNote } : {}
   });
+  return async (run3) => {
+    try {
+      return await shaper(run3);
+    } catch (error2) {
+      if (error2 instanceof TextMeasureError && error2.code === "font.unavailable") {
+        table ??= readNodeFontTable(root2);
+        const read = await table;
+        throw new TextMeasureError(error2.code, `${error2.message} Roots read: ${read.roots.join(", ")}`);
+      }
+      throw error2;
+    }
+  };
 }
 async function measureTextNode(spec, opts = {}) {
   const root2 = opts.repoRoot ?? repoRoot();
@@ -182276,7 +182630,7 @@ function countMeasurableTextLayers(rows3, layerIds) {
   if (!Array.isArray(rows3)) return { layers, units: units2 };
   for (let index2 = 0; index2 < rows3.length; index2++) {
     const row = rows3[index2];
-    if (!record43(row) || !isPlainText(row)) continue;
+    if (!record44(row) || !isPlainText(row)) continue;
     const layerId = typeof row.id === "string" ? row.id : String(index2);
     if (want ? !want.has(layerId) : boolVal(row.hidden, false)) continue;
     layers++;
@@ -182290,7 +182644,7 @@ async function measureDesignRowsReport(rows3, opts = {}) {
   const want = opts.layerIds?.length ? new Set(opts.layerIds) : null;
   if (want) {
     for (const id3 of want) {
-      const row = rows3.find((r5) => record43(r5) && r5.id === id3);
+      const row = rows3.find((r5) => record44(r5) && r5.id === id3);
       if (!row) throw new TextMeasureError("input.invalid", `No layer "${id3}" in this document.`);
       if (row.kind !== "text") throw new TextMeasureError("input.invalid", `Layer "${id3}" is a ${String(row.kind ?? "box")} layer, not text.`);
       if (row.textStory) throw new TextMeasureError("input.invalid", `Layer "${id3}" is a text story, which the engine composes; measure it through its text document.`);
@@ -182303,7 +182657,7 @@ async function measureDesignRowsReport(rows3, opts = {}) {
   let overBudget2 = false;
   for (let index2 = 0; index2 < rows3.length; index2++) {
     const row = rows3[index2];
-    if (!record43(row) || row.kind !== "text") continue;
+    if (!record44(row) || row.kind !== "text") continue;
     opts.signal?.throwIfAborted();
     const layerId = typeof row.id === "string" ? row.id : String(index2);
     if (want && !want.has(layerId)) continue;
@@ -182343,7 +182697,7 @@ function clearTextMeasureCaches() {
   variableCache.clear();
   metricsCache.clear();
 }
-var normFamily2, record43, variableCache, metricsCache, isPlainText;
+var normFamily2, record44, variableCache, metricsCache, isPlainText;
 var init_text_measure = __esm({
   "packages/node-shell/src/text-measure.ts"() {
     "use strict";
@@ -182351,8 +182705,10 @@ var init_text_measure = __esm({
     init_content_roots();
     init_repo_root();
     init_text3();
+    init_pack_fonts();
+    init_font_metadata();
     normFamily2 = (s) => s.toLowerCase().replace(/[\s_-]+/g, "");
-    record43 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record44 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     variableCache = /* @__PURE__ */ new Map();
     metricsCache = /* @__PURE__ */ new Map();
     isPlainText = (row) => row.kind === "text" && !row.textStory;
@@ -182409,16 +182765,16 @@ var init_layout_kernel = __esm({
 });
 
 // packages/node-shell/src/layout-kernel-node.ts
-import { existsSync as existsSync16 } from "node:fs";
+import { existsSync as existsSync18 } from "node:fs";
 import { readFile as readFile22 } from "node:fs/promises";
-import { dirname as dirname8, join as join28 } from "node:path";
-import { fileURLToPath as fileURLToPath12 } from "node:url";
+import { dirname as dirname8, join as join29 } from "node:path";
+import { fileURLToPath as fileURLToPath14 } from "node:url";
 async function loadLayoutKernel() {
-  const adjacent = fileURLToPath12(new URL("../wasm/layout-kernel/layout-kernel.wasm", import.meta.url));
-  if (existsSync16(adjacent)) return createLayoutKernel(new Uint8Array(await readFile22(adjacent)));
+  const adjacent = fileURLToPath14(new URL("../wasm/layout-kernel/layout-kernel.wasm", import.meta.url));
+  if (existsSync18(adjacent)) return createLayoutKernel(new Uint8Array(await readFile22(adjacent)));
   for (let dir = dirname8(adjacent); ; dir = dirname8(dir)) {
-    const candidate = join28(dir, "packages/node-shell/wasm/layout-kernel/layout-kernel.wasm");
-    if (existsSync16(candidate)) return createLayoutKernel(new Uint8Array(await readFile22(candidate)));
+    const candidate = join29(dir, "packages/node-shell/wasm/layout-kernel/layout-kernel.wasm");
+    if (existsSync18(candidate)) return createLayoutKernel(new Uint8Array(await readFile22(candidate)));
     if (dirname8(dir) === dir) break;
   }
   throw new Error("The layout kernel is not installed.");
@@ -182715,9 +183071,9 @@ async function releaseTextAPI(base, pins, read) {
   }
   return {
     ...base,
-    fontUrl: async (family2, opts) => {
-      const original = [...aliases].find(([, alias]) => alias.toLowerCase() === family2.toLowerCase())?.[0];
-      if (!original) return base.fontUrl?.(family2, opts) ?? null;
+    fontUrl: async (family, opts) => {
+      const original = [...aliases].find(([, alias]) => alias.toLowerCase() === family.toLowerCase())?.[0];
+      if (!original) return base.fontUrl?.(family, opts) ?? null;
       const weight = Math.min(900, Math.max(100, opts?.weight ?? 400)), italic = !!opts?.italic;
       const faces = pins.filter((p) => p.font?.family.toLowerCase() === original && /italic|oblique/.test(p.font.style) === italic);
       if (!faces.length) throw new Error(`The release has no requested slant for ${original}.`);
@@ -182743,9 +183099,9 @@ var init_release_fonts = __esm({
 });
 
 // packages/node-shell/src/desktop-renderer.ts
-import { constants, existsSync as existsSync17, accessSync, statSync as statSync4, lstatSync, openSync as openSync2, fstatSync as fstatSync2, readSync as readSync2, closeSync as closeSync2 } from "node:fs";
+import { constants, existsSync as existsSync19, accessSync, statSync as statSync4, lstatSync, openSync as openSync2, fstatSync as fstatSync2, readSync as readSync2, closeSync as closeSync2 } from "node:fs";
 import { homedir as homedir4, tmpdir } from "node:os";
-import { basename as basename3, delimiter, join as join29 } from "node:path";
+import { basename as basename3, delimiter, join as join30 } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { connect } from "node:net";
 function rendererPreference(value2 = process.env.LOLLY_RENDERER) {
@@ -182767,24 +183123,24 @@ function rendererOrder(preference, available) {
 function desktopExecutableCandidates(platform = process.platform, env = process.env, userHome = homedir4()) {
   const explicit = env.LOLLY_DESKTOP_BIN ? [env.LOLLY_DESKTOP_BIN] : [];
   if (platform === "darwin") {
-    const bundles = ["/Applications/Lolly.app", join29(userHome, "Applications", "Lolly.app")];
+    const bundles = ["/Applications/Lolly.app", join30(userHome, "Applications", "Lolly.app")];
     return [
       ...explicit,
-      ...bundles.flatMap((app) => ["lolly-desktop", "Lolly"].map((bin) => join29(app, "Contents", "MacOS", bin)))
+      ...bundles.flatMap((app) => ["lolly-desktop", "Lolly"].map((bin) => join30(app, "Contents", "MacOS", bin)))
     ];
   }
   if (platform === "win32") {
-    const local2 = env.LOCALAPPDATA || join29(userHome, "AppData", "Local");
+    const local2 = env.LOCALAPPDATA || join30(userHome, "AppData", "Local");
     const programs = env.ProgramFiles || "C:\\Program Files";
     const dirs = [
-      join29(local2, "Lolly"),
-      join29(local2, "Programs", "Lolly"),
-      join29(programs, "Lolly"),
+      join30(local2, "Lolly"),
+      join30(local2, "Programs", "Lolly"),
+      join30(programs, "Lolly"),
       ...windowsInstallLocations(env)
     ];
     return [
       ...explicit,
-      ...dirs.flatMap((dir) => ["Lolly.exe", "lolly-desktop.exe"].map((bin) => join29(dir, bin))),
+      ...dirs.flatMap((dir) => ["Lolly.exe", "lolly-desktop.exe"].map((bin) => join30(dir, bin))),
       ...pathCandidates(["Lolly.exe", "lolly-desktop.exe", "lolly.exe"], platform, env)
     ];
   }
@@ -182792,9 +183148,9 @@ function desktopExecutableCandidates(platform = process.platform, env = process.
     ...explicit,
     ...env.APPIMAGE ? [env.APPIMAGE] : [],
     ...["lolly-desktop", "lolly", "Lolly"].flatMap((bin) => [
-      join29(userHome, ".local", "bin", bin),
-      join29("/usr/bin", bin),
-      join29("/app/bin", bin)
+      join30(userHome, ".local", "bin", bin),
+      join30("/usr/bin", bin),
+      join30("/app/bin", bin)
     ]),
     ...pathCandidates(["lolly-desktop", "Lolly", "lolly"], platform, env)
   ];
@@ -182805,7 +183161,7 @@ function pathCandidates(names, platform, env) {
   const sep3 = platform === "win32" ? ";" : delimiter;
   const out = [];
   for (const dir of raw.split(sep3).filter(Boolean).slice(0, 64)) {
-    for (const name of names) out.push(join29(dir, name));
+    for (const name of names) out.push(join30(dir, name));
   }
   return out;
 }
@@ -182833,7 +183189,7 @@ function windowsInstallLocations(env) {
 }
 function executable(path) {
   try {
-    if (!existsSync17(path)) return false;
+    if (!existsSync19(path)) return false;
     if (process.platform !== "win32") accessSync(path, constants.X_OK);
     return true;
   } catch {
@@ -182868,7 +183224,7 @@ function renderServerPath(probe = {}) {
   const override = env.LOLLY_RENDER_SERVER?.trim();
   if (override) return override;
   const dir = probe.dataDir === void 0 ? desktopAppDataDir(env) : probe.dataDir;
-  return dir ? join29(dir, "render.json") : null;
+  return dir ? join30(dir, "render.json") : null;
 }
 function processAlive(pid) {
   try {
@@ -183126,9 +183482,9 @@ var init_desktop_renderer = __esm({
 });
 
 // packages/node-shell/src/lolly-render.ts
-import { existsSync as existsSync18 } from "node:fs";
+import { existsSync as existsSync20 } from "node:fs";
 import { createRequire as createRequire7 } from "node:module";
-import { join as join30 } from "node:path";
+import { join as join31 } from "node:path";
 function cargoLibrary() {
   if (process.platform === "win32") return "lolly_render_node.dll";
   return process.platform === "darwin" ? "liblolly_render_node.dylib" : "liblolly_render_node.so";
@@ -183147,7 +183503,7 @@ function asBinding(exports, from) {
   return { binding: candidate, renderer };
 }
 function loadFile(path) {
-  if (!existsSync18(path)) return { reason: `${path} does not exist` };
+  if (!existsSync20(path)) return { reason: `${path} does not exist` };
   const module = { exports: {} };
   try {
     process.dlopen(module, path);
@@ -183177,7 +183533,7 @@ function find(env) {
     if (!("binding" in found)) {
       let local2 = null;
       try {
-        local2 = join30(repoRoot(), "crates", "lolly-render-node", "target", "release", cargoLibrary());
+        local2 = join31(repoRoot(), "crates", "lolly-render-node", "target", "release", cargoLibrary());
       } catch {
       }
       const result = local2 ? loadFile(local2) : { reason: "this is not a Lolly checkout, so there is no local build" };
@@ -183281,8 +183637,8 @@ __export(design_still_exports, {
   resvgVersion: () => resvgVersion,
   roundedFrameClips: () => roundedFrameClips
 });
-import { existsSync as existsSync19 } from "node:fs";
-import { join as join31 } from "node:path";
+import { existsSync as existsSync21 } from "node:fs";
+import { join as join32 } from "node:path";
 import { inflateSync as inflateSync3 } from "node:zlib";
 function designRasterChoice(env = process.env) {
   const raw = env[DESIGN_RASTER_ENV];
@@ -183297,8 +183653,8 @@ function browserTierState() {
   } catch {
     return { available: true };
   }
-  const dist2 = process.env.LOLLY_WEB_DIST || join31(repoRoot(), "shells", "web", "dist");
-  const webShell = Boolean(process.env.LOLLY_WEB_BASE) || existsSync19(join31(dist2, "index.html"));
+  const dist2 = process.env.LOLLY_WEB_DIST || join32(repoRoot(), "shells", "web", "dist");
+  const webShell = Boolean(process.env.LOLLY_WEB_BASE) || existsSync21(join32(dist2, "index.html"));
   const chromium = browserInstalled();
   if (preference !== "desktop" && chromium && webShell) return { available: true };
   if (preference !== "chromium" && (readRenderServer() || desktopInstalled())) return { available: true };
@@ -183674,8 +184030,8 @@ async function drawWithResvg(req, node, frameId) {
     const blob = await req.exportSvg(node, {
       convertPaths: true,
       ingredientSink: ingredients,
-      onExportRoute: (record51) => {
-        drawnFrom = record51;
+      onExportRoute: (record52) => {
+        drawnFrom = record52;
       }
     });
     svg = await blob.text();
@@ -184386,7 +184742,7 @@ async function exportDesignIdml(opts, host) {
         const id3 = `story-${++story}`, path2 = `Stories/Story_${id3}.xml`;
         extra = ` ParentStory="${id3}" PreviousTextFrame="n" NextTextFrame="n"`;
         const color6 = await paint2(box4.fg ?? "#000000"), size = num20(box4.fontSize, 48), weight = num20(box4.weight, num20(box4.fontWeight, 500));
-        const family2 = await familyOf9(box4), align = box4.align === "left" ? "LeftAlign" : box4.align === "right" ? "RightAlign" : "CenterAlign";
+        const family = await familyOf9(box4), align = box4.align === "left" ? "LeftAlign" : box4.align === "right" ? "RightAlign" : "CenterAlign";
         if (![400, 700].includes(weight)) notes.push(`${String(box4.id)}: font weight ${weight} uses ${weight >= 600 ? "Bold" : "Regular"}; choose the exact face in InDesign.`);
         const paras = [];
         for (const line2 of parseDesignText(String(box4.text ?? ""))) {
@@ -184396,7 +184752,7 @@ async function exportDesignIdml(opts, host) {
           for (const [index2, run3] of line2.runs.entries()) {
             const fontStyle = `${run3.bold || (run3.weight ?? weight) >= 600 ? "Bold" : "Regular"}${run3.italic ? " Italic" : ""}`;
             const runColor = run3.color ? await paint2(run3.color) : color6;
-            runs2 += `<CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]" PointSize="${number10(size)}" FontStyle="${fontStyle}" FillColor="${runColor}" Underline="${!!run3.underline}" StrikeThru="${!!run3.strike}"><Properties><AppliedFont type="string">${escapeAdobeXml(run3.font === "mono" ? "Courier New" : family2)}</AppliedFont></Properties><Content>${escapeAdobeXml((index2 === 0 ? prefix : "") + run3.text)}</Content></CharacterStyleRange>`;
+            runs2 += `<CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]" PointSize="${number10(size)}" FontStyle="${fontStyle}" FillColor="${runColor}" Underline="${!!run3.underline}" StrikeThru="${!!run3.strike}"><Properties><AppliedFont type="string">${escapeAdobeXml(run3.font === "mono" ? "Courier New" : family)}</AppliedFont></Properties><Content>${escapeAdobeXml((index2 === 0 ? prefix : "") + run3.text)}</Content></CharacterStyleRange>`;
           }
           paras.push(`<ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/$ID/[No paragraph style]" Justification="${align}">${runs2 || "<CharacterStyleRange><Content/></CharacterStyleRange>"}<CharacterStyleRange><Br/></CharacterStyleRange></ParagraphStyleRange>`);
         }
@@ -186473,7 +186829,7 @@ import { execFile } from "node:child_process";
 import { promisify as promisify2 } from "node:util";
 import { mkdtemp, writeFile as writeFile4, rm as rm3 } from "node:fs/promises";
 import { tmpdir as tmpdir2 } from "node:os";
-import { join as join33 } from "node:path";
+import { join as join34 } from "node:path";
 function videoFrameRate(video, formatName) {
   const avg = rate(video?.avg_frame_rate ?? "0");
   const real = rate(video?.r_frame_rate ?? "0");
@@ -186484,7 +186840,7 @@ function videoFrameRate(video, formatName) {
 async function inspectMotionBytes(bytes2, target2 = {}, binaries = { probe: "ffprobe", decode: "ffmpeg" }, options2 = {}) {
   options2.signal?.throwIfAborted();
   if (!bytes2.length || bytes2.length > 256 * 1024 * 1024) throw new Error("Motion inspection accepts 1 byte to 256 MiB.");
-  const directory = await mkdtemp(join33(tmpdir2(), "lolly-motion-check-")), path = join33(directory, "delivery");
+  const directory = await mkdtemp(join34(tmpdir2(), "lolly-motion-check-")), path = join34(directory, "delivery");
   const facts2 = {}, checks = [];
   try {
     await writeFile4(path, bytes2);
@@ -186580,7 +186936,7 @@ import { execFile as execFile2 } from "node:child_process";
 import { promisify as promisify3 } from "node:util";
 import { mkdtemp as mkdtemp2, writeFile as writeFile5, rm as rm4 } from "node:fs/promises";
 import { tmpdir as tmpdir3 } from "node:os";
-import { join as join34 } from "node:path";
+import { join as join35 } from "node:path";
 async function collectProductionMotion(bytes2, contract2, signal, binaries = { probe: "ffprobe", decode: "ffmpeg" }) {
   signal?.throwIfAborted();
   const facts2 = { limitations: ["motion-appearance-between-samples-unmeasured", "decoded-rgb8-not-hdr-or-cross-device-conformance", "encoded-pixels-do-not-prove-text-or-chart-semantics"] };
@@ -186596,7 +186952,7 @@ async function collectProductionMotion(bytes2, contract2, signal, binaries = { p
     facts2.limitations.push("unsupported-motion-container");
     return facts2;
   }
-  const directory = await mkdtemp2(join34(tmpdir3(), "lolly-production-motion-")), path = join34(directory, "delivery");
+  const directory = await mkdtemp2(join35(tmpdir3(), "lolly-production-motion-")), path = join35(directory, "delivery");
   try {
     await writeFile5(path, bytes2);
     const { stdout } = await run2(binaries.probe, ["-v", "error", "-protocol_whitelist", "file,pipe", "-show_streams", "-show_format", "-of", "json", path], { signal, timeout: 3e4, maxBuffer: 2 * 1024 * 1024 });
@@ -186725,13 +187081,13 @@ var init_production_motion = __esm({
 import { execFile as execFile3 } from "node:child_process";
 import { mkdtemp as mkdtemp3, readFile as readFile28, rm as rm5, writeFile as writeFile6 } from "node:fs/promises";
 import { tmpdir as tmpdir4 } from "node:os";
-import { join as join35 } from "node:path";
+import { join as join36 } from "node:path";
 import { promisify as promisify4 } from "node:util";
 async function collectProductionPdf(bytes2, contract2, signal) {
   const facts2 = { format: "pdf", limitations: ["pdf-print-colour-and-overprint-unchecked", "pdf-font-identity-unchecked"] };
-  const dir = await mkdtemp3(join35(tmpdir4(), "lolly-production-"));
+  const dir = await mkdtemp3(join36(tmpdir4(), "lolly-production-"));
   try {
-    const file = join35(dir, "input.pdf");
+    const file = join36(dir, "input.pdf");
     await writeFile6(file, bytes2);
     const opts = { encoding: "utf8", timeout: 1e4, maxBuffer: 2 * 1024 * 1024, signal, env: { ...process.env, LC_ALL: "C" } };
     const { stdout } = await exec("pdfinfo", ["-box", "-f", "1", "-l", "100", file], opts);
@@ -186762,8 +187118,8 @@ async function collectProductionPdf(bytes2, contract2, signal) {
     if (contract2.comparison || contract2.alpha !== "any") {
       if (pages !== 1 || !facts2.width || !facts2.height || Math.ceil(facts2.width) * Math.ceil(facts2.height) > PRODUCTION_MAX_PIXELS) facts2.limitations.push("pdf-pixel-budget-or-multiple-pages");
       else {
-        await exec("pdftoppm", ["-f", "1", "-singlefile", "-cropbox", "-scale-dimension-before-rotation", "-r", "96", "-png", file, join35(dir, "page")], opts);
-        const raster = await productionRaster(new Uint8Array(await readFile28(join35(dir, "page.png"))), signal);
+        await exec("pdftoppm", ["-f", "1", "-singlefile", "-cropbox", "-scale-dimension-before-rotation", "-r", "96", "-png", file, join36(dir, "page")], opts);
+        const raster = await productionRaster(new Uint8Array(await readFile28(join36(dir, "page.png"))), signal);
         facts2.pixels = raster.pixels;
         facts2.opaque = raster.opaque;
       }
@@ -186958,8 +187314,8 @@ __export(webshell_render_exports, {
 });
 import { createServer as createServer2 } from "node:http";
 import { readFile as readFile31, stat as stat7 } from "node:fs/promises";
-import { existsSync as existsSync23, writeFileSync as writeFileSync2 } from "node:fs";
-import { join as join37, resolve as resolve7, extname as extname3, normalize as normalize3 } from "node:path";
+import { existsSync as existsSync25, writeFileSync as writeFileSync2 } from "node:fs";
+import { join as join38, resolve as resolve7, extname as extname3, normalize as normalize3 } from "node:path";
 async function webShellBase2() {
   const remote = process.env.LOLLY_WEB_BASE;
   if (remote) return remote.replace(/\/$/, "");
@@ -186987,14 +187343,14 @@ function activeContentResponse(urlPath) {
   try {
     if (head2 === "catalog" && rest2.join("/") === "assets/index.json") return { json: JSON.stringify(readAssetIndex()) };
     const file = head2 === "catalog" ? catalogFile(rest2.join("/")) : head2 === "tools" && rest2.length > 1 ? toolFile(rest2[0], rest2.slice(1).join("/")) : null;
-    return file && existsSync23(file) ? { file } : null;
+    return file && existsSync25(file) ? { file } : null;
   } catch {
     return null;
   }
 }
 function serveDist2() {
-  const dist2 = process.env.LOLLY_WEB_DIST || join37(repoRoot(), "shells", "web", "dist");
-  if (!existsSync23(join37(dist2, "index.html"))) {
+  const dist2 = process.env.LOLLY_WEB_DIST || join38(repoRoot(), "shells", "web", "dist");
+  if (!existsSync25(join38(dist2, "index.html"))) {
     throw new BrowserError(
       `No built web shell at ${dist2}. Run \`pnpm run build:web\` (or set LOLLY_WEB_DIST to a prebuilt shell / LOLLY_WEB_BASE to a running one). Raster/PDF/video export needs it; svg and data formats render without it.`
     );
@@ -187015,8 +187371,8 @@ function serveDist2() {
         res.writeHead(403).end();
         return;
       }
-      if (!live2 && (urlPath === "/" || !existsSync23(filePath) || !(await stat7(filePath)).isFile())) {
-        filePath = join37(root2, "index.html");
+      if (!live2 && (urlPath === "/" || !existsSync25(filePath) || !(await stat7(filePath)).isFile())) {
+        filePath = join38(root2, "index.html");
       }
       const data = await readFile31(filePath);
       res.setHeader("Content-Type", MIME4[extname3(filePath)] ?? "application/octet-stream");
@@ -187133,7 +187489,7 @@ function startDebug() {
         ...network.length ? network.map((l) => `  ${l}`) : ["  (nothing)"],
         ""
       ];
-      const path = tierBDebugConfig.outPath ? `${tierBDebugConfig.outPath}.tier-b-debug.log` : join37(process.cwd(), `lolly-tier-b-debug-${label5.replace(/[^a-z0-9.-]+/gi, "-")}.log`);
+      const path = tierBDebugConfig.outPath ? `${tierBDebugConfig.outPath}.tier-b-debug.log` : join38(process.cwd(), `lolly-tier-b-debug-${label5.replace(/[^a-z0-9.-]+/gi, "-")}.log`);
       try {
         writeFileSync2(path, lines.join("\n"), "utf8");
         writtenPath = path;
@@ -187604,9 +187960,9 @@ function fitsDesktopRequest(toolUrl) {
 }
 function assertDurableEncoder(dims, remote) {
   if (!dims.durable || remote) return;
-  const dist2 = process.env.LOLLY_WEB_DIST || join37(repoRoot(), "shells", "web", "dist");
-  const model2 = join37(dist2, "models", "trustmark", "encoder_Q.onnx");
-  if (!existsSync23(model2)) {
+  const dist2 = process.env.LOLLY_WEB_DIST || join38(repoRoot(), "shells", "web", "dist");
+  const model2 = join38(dist2, "models", "trustmark", "encoder_Q.onnx");
+  if (!existsSync25(model2)) {
     throw new BrowserError(
       `The durable credential needs the TrustMark encoder model, which isn't in the built web shell (${model2}). Rebuild it with \`pnpm run build:web\` (the model ships in shells/web/public), or export without --durable.`
     );
@@ -188366,7 +188722,7 @@ var init_forensic2 = __esm({
 });
 
 // packages/node-shell/src/check.ts
-import { createHash as createHash13 } from "node:crypto";
+import { createHash as createHash14 } from "node:crypto";
 function fidelityNote(compared) {
   const excepted = compared.fidelity.excepted?.length ?? 0;
   return (excepted ? ` ${excepted === 1 ? "1 string is recorded as a deliberate edit" : `${excepted} strings are recorded as deliberate edits`} (excepted, not passed).` : "") + (compared.complete ? "" : " The comparison stopped at one of its limits, so the family is partial (see fidelity.coverage.partial).");
@@ -188381,7 +188737,7 @@ function checkInputKind(name) {
   return null;
 }
 function savedTokenSelection(value2) {
-  if (!record44(value2)) return void 0;
+  if (!record45(value2)) return void 0;
   const entries = Object.entries(value2);
   if (!entries.length || entries.length > 64 || !entries.every(([, v]) => typeof v === "string")) return void 0;
   return Object.fromEntries(entries);
@@ -188405,8 +188761,8 @@ function designFromJson(bytes2) {
     throw new CheckInputError("input.unreadable", "This JSON could not be parsed.");
   }
   if (Array.isArray(raw)) return { boxes: raw, values: { boxes: raw }, media: /* @__PURE__ */ new Map() };
-  const top = record44(raw) ? raw : {};
-  const values = record44(top.values) ? top.values : top;
+  const top = record45(raw) ? raw : {};
+  const values = record45(top.values) ? top.values : top;
   if (!Array.isArray(values.boxes))
     throw new CheckInputError("input.unsupported", "Supply a Design document: a boxes array, an object with boxes, or Design input values.");
   for (const key2 of ["$styles", "$theme"]) if (values[key2] === void 0 && top[key2] !== void 0) values[key2] = top[key2];
@@ -188496,7 +188852,7 @@ function lowerDesignAuthoring(doc, ds, opts) {
 function authoringInvalid(invalid4, boxes2) {
   const index2 = /^\/boxes\/(\d+)(?:\/|$)/.exec(invalid4.path);
   const row = index2 && Array.isArray(boxes2) ? boxes2[Number(index2[1])] : void 0;
-  const layerId = record44(row) && typeof row.id === "string" && row.id ? row.id : void 0;
+  const layerId = record45(row) && typeof row.id === "string" && row.id ? row.id : void 0;
   return {
     code: "design.authoring.invalid",
     family: "structure",
@@ -188523,9 +188879,9 @@ function assetIdsOf(boxes2) {
   const out = [];
   if (!Array.isArray(boxes2)) return out;
   for (const row of boxes2) {
-    if (!record44(row) || row.hidden === true || row.hidden === "true") continue;
+    if (!record45(row) || row.hidden === true || row.hidden === "true") continue;
     for (const value2 of Object.values(row)) {
-      const id3 = typeof value2 === "string" ? value2 : record44(value2) && typeof value2.id === "string" ? value2.id : "";
+      const id3 = typeof value2 === "string" ? value2 : record45(value2) && typeof value2.id === "string" ? value2.id : "";
       if (id3.startsWith("user/") || id3.startsWith("data:")) out.push(id3.startsWith("data:") ? "data:" : id3);
     }
   }
@@ -188567,9 +188923,9 @@ function colourResolver(doc, theme) {
   };
 }
 function unwrapContentInventory(raw) {
-  if (!record44(raw) || raw.version === "lolly/content-inventory-v1") return raw;
-  if (raw.command === "read" && record44(raw.result)) return raw.result;
-  if (record44(raw.inventory) && (raw.inventoryDelivery !== void 0 || raw.counts !== void 0)) return raw.inventory;
+  if (!record45(raw) || raw.version === "lolly/content-inventory-v1") return raw;
+  if (raw.command === "read" && record45(raw.result)) return raw.result;
+  if (record45(raw.inventory) && (raw.inventoryDelivery !== void 0 || raw.counts !== void 0)) return raw.inventory;
   return raw;
 }
 function contentInventoryProblems(value2) {
@@ -188579,10 +188935,10 @@ function contentInventoryProblems(value2) {
     return ok3;
   };
   const isStr = (v) => typeof v === "string";
-  if (!need(record44(value2), "/", "must be an object")) return out;
+  if (!need(record45(value2), "/", "must be an object")) return out;
   const inv = value2;
   need(inv.version === "lolly/content-inventory-v1", "/version", 'must be "lolly/content-inventory-v1"');
-  if (need(record44(inv.source), "/source", "must be an object")) {
+  if (need(record45(inv.source), "/source", "must be an object")) {
     const src = inv.source;
     need(isStr(src.name), "/source/name", "must be a string");
     for (const key2 of ["width", "height", "slides"]) need(typeof src[key2] === "number", `/source/${key2}`, "must be a number");
@@ -188591,34 +188947,34 @@ function contentInventoryProblems(value2) {
   if (need(Array.isArray(inv.slides), "/slides", "must be an array"))
     inv.slides.forEach((item2, i) => {
       const at2 = `/slides/${i}`;
-      if (!need(record44(item2), at2, "must be an object")) return;
+      if (!need(record45(item2), at2, "must be an object")) return;
       const slide = item2;
       need(Number.isInteger(slide.number), `${at2}/number`, "must be an integer");
       if (need(Array.isArray(slide.text), `${at2}/text`, "must be an array"))
         slide.text.forEach((entry2, j) => {
           const t = `${at2}/text/${j}`;
-          if (!need(record44(entry2), t, "must be an object")) return;
+          if (!need(record45(entry2), t, "must be an object")) return;
           const frame = entry2;
           for (const key2 of ["objectId", "role", "class", "plain"]) need(isStr(frame[key2]), `${t}/${key2}`, "must be a string");
           if (frame.readingIndex !== void 0) need(Number.isInteger(frame.readingIndex), `${t}/readingIndex`, "must be an integer");
           const box4 = frame.box;
-          if (need(record44(box4), `${t}/box`, "must be an object"))
+          if (need(record45(box4), `${t}/box`, "must be an object"))
             for (const key2 of ["x", "y", "width", "height"]) need(typeof box4[key2] === "number", `${t}/box/${key2}`, "must be a number");
         });
       if (need(Array.isArray(slide.tables), `${at2}/tables`, "must be an array"))
         slide.tables.forEach((table, j) => {
           need(
-            record44(table) && isStr(table.objectId) && Array.isArray(table.rows) && table.rows.every((r5) => Array.isArray(r5) && r5.every(isStr)),
+            record45(table) && isStr(table.objectId) && Array.isArray(table.rows) && table.rows.every((r5) => Array.isArray(r5) && r5.every(isStr)),
             `${at2}/tables/${j}`,
             "must have an objectId and rows of strings"
           );
         });
       const notes = slide.notes;
-      if (notes !== null && need(record44(notes), `${at2}/notes`, "must be null or an object")) {
+      if (notes !== null && need(record45(notes), `${at2}/notes`, "must be null or an object")) {
         const n7 = notes;
         need(isStr(n7.text), `${at2}/notes/text`, "must be a string");
         need(
-          Array.isArray(n7.paragraphs) && n7.paragraphs.every((p) => record44(p) && Array.isArray(p.lines) && p.lines.every(isStr)),
+          Array.isArray(n7.paragraphs) && n7.paragraphs.every((p) => record45(p) && Array.isArray(p.lines) && p.lines.every(isStr)),
           `${at2}/notes/paragraphs`,
           "must be paragraphs of string lines"
         );
@@ -188751,12 +189107,12 @@ async function renderFamily(input, opts, lookup4, layers, name, ds) {
   }
   if (answer.kind === "no-hook") return tierMissing(answer.reason);
   const value2 = answer.value;
-  if (!record44(value2) || value2.format !== "lolly-design-check-page" || value2.version !== 1 || !record44(value2.mounted) || !Array.isArray(value2.mounted.findings))
+  if (!record45(value2) || value2.format !== "lolly-design-check-page" || value2.version !== 1 || !record45(value2.mounted) || !Array.isArray(value2.mounted.findings))
     return tierMissing("The web shell did not open this document in the Design editor.");
   const mounted = value2.mounted;
   const missing = uncarriedPictures(input.boxes, lookup4, new Set(input.media.keys()));
-  const findings = mounted.findings.filter(record44).map((f) => checkFindingFromMounted(overMissingPicture(f, missing, lookup4), lookup4));
-  const checked2 = record44(mounted.checked) ? mounted.checked : {};
+  const findings = mounted.findings.filter(record45).map((f) => checkFindingFromMounted(overMissingPicture(f, missing, lookup4), lookup4));
+  const checked2 = record45(mounted.checked) ? mounted.checked : {};
   const notes = [
     `Checked ${plural8(Number(checked2.overflow) || 0, "text layer")} for clipping, ${Number(checked2.contrast) || 0} for contrast and ${Number(checked2.fonts) || 0} for font coverage.`
   ];
@@ -188834,13 +189190,13 @@ async function catalogPictureReader(profile2) {
   let byId;
   try {
     roots2 = contentRoots2(profile2 ? { profile: profile2 } : {});
-    byId = new Map(readAssetIndex2(roots2).assets.filter(record44).map((a) => [String(a.id), a]));
+    byId = new Map(readAssetIndex2(roots2).assets.filter(record45).map((a) => [String(a.id), a]));
   } catch {
     return () => null;
   }
   return (id3) => {
     const formats = byId.get(id3)?.formats;
-    const file = Array.isArray(formats) ? formats.find((f) => record44(f) && typeof f.url === "string" && RASTER_FORMATS2.has(String(f.format).toLowerCase())) : void 0;
+    const file = Array.isArray(formats) ? formats.find((f) => record45(f) && typeof f.url === "string" && RASTER_FORMATS2.has(String(f.format).toLowerCase())) : void 0;
     const path = file ? contentUrlFile2(String(file.url), roots2) : null;
     if (!path) return null;
     try {
@@ -188873,8 +189229,8 @@ async function imageResolutionFindings(input, opts, lookup4) {
   let measured = 0;
   let unread = 0;
   for (const [index2, row] of input.boxes.entries()) {
-    if (!record44(row) || typeof row.id !== "string" || row.hidden === true || row.hidden === "true") continue;
-    const raw = typeof row.image === "string" ? row.image : record44(row.image) && typeof row.image.id === "string" ? row.image.id : "";
+    if (!record45(row) || typeof row.id !== "string" || row.hidden === true || row.hidden === "true") continue;
+    const raw = typeof row.image === "string" ? row.image : record45(row.image) && typeof row.image.id === "string" ? row.image.id : "";
     if (!raw || /^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith("{") || raw.startsWith("/")) continue;
     const ref2 = stripAssetModifiers(raw);
     const w = finite8(row.w);
@@ -188889,7 +189245,7 @@ async function imageResolutionFindings(input, opts, lookup4) {
     const fit = row.fit === "cover" || row.fit === "fill" || row.fit === "none" || row.fit === "scale-down" ? row.fit : "contain";
     const sx = w / size.w;
     const sy = h / size.h;
-    const framing = record44(row.imageFraming) ? row.imageFraming : null;
+    const framing = record45(row.imageFraming) ? row.imageFraming : null;
     const zoom = framing ? Math.max(1, finite8(framing.zoom, 100)) / 100 : 1;
     const fitted = fit === "none" ? 1 : fit === "scale-down" ? Math.min(1, sx, sy) : fit === "contain" ? Math.min(sx, sy) : Math.max(sx, sy);
     const scale = fitted * zoom;
@@ -188927,8 +189283,8 @@ function uncarriedPictures(boxes2, lookup4, carried = /* @__PURE__ */ new Set())
   if (!Array.isArray(boxes2)) return [];
   const out = [];
   for (const row of boxes2) {
-    if (!record44(row) || typeof row.id !== "string" || row.hidden === true || row.hidden === "true") continue;
-    const ref2 = typeof row.image === "string" ? row.image : record44(row.image) && typeof row.image.id === "string" ? row.image.id : "";
+    if (!record45(row) || typeof row.id !== "string" || row.hidden === true || row.hidden === "true") continue;
+    const ref2 = typeof row.image === "string" ? row.image : record45(row.image) && typeof row.image.id === "string" ? row.image.id : "";
     if (!ref2.startsWith("user/") || carried.has(stripAssetModifiers(ref2))) continue;
     const place2 = lookup4.get(row.id);
     if (place2) out.push(place2);
@@ -188957,8 +189313,8 @@ function writingNote(writing) {
   const partial = writing.partial ? " Only the first 65536 characters were scored." : "";
   return `Writing score ${writing.score}/100 (${writing.band}) over ${plural8(writing.textLayers, "text layer")}; it informs and does not change the exit code.${partial}${hidden5}`;
 }
-function verdict(families, findings, strict, requiredTierMissing) {
-  if (FAMILIES.some((f) => families[f].state === "failed")) return { outcome: "failed", exitCode: EXIT2.failed };
+function verdict(families2, findings, strict, requiredTierMissing) {
+  if (FAMILIES.some((f) => families2[f].state === "failed")) return { outcome: "failed", exitCode: EXIT2.failed };
   if (requiredTierMissing) return { outcome: "failed", exitCode: EXIT2.unavailable };
   const counted = findings.filter((f) => !INFORM_ONLY_CODES.has(f.code));
   const errors = counted.some((f) => f.severity === "error");
@@ -189006,7 +189362,7 @@ function undecodable(report4) {
 function boxesInTheme(boxes2, doc, theme) {
   if (!Array.isArray(boxes2)) return boxes2;
   const rows3 = boxes2;
-  const linked = rows3.some((row) => record44(row) && typeof row.tokenLinks === "string" && row.tokenLinks.length > 2);
+  const linked = rows3.some((row) => record45(row) && typeof row.tokenLinks === "string" && row.tokenLinks.length > 2);
   if (!linked && !hasDesignColourRefs(rows3, LINKED_COLOUR_FIELDS.map((f) => f.id))) return boxes2;
   let set;
   try {
@@ -189020,7 +189376,7 @@ function tokenLinkFindings(boxes2, lookup4, theme) {
   if (!Array.isArray(boxes2)) return [];
   const out = [];
   boxes2.forEach((row, index2) => {
-    if (!record44(row)) return;
+    if (!record45(row)) return;
     const bad = [];
     for (const [field3, link] of Object.entries(readBlockTokenBindings(row.tokenLinks))) {
       if (!link.custom && (link.status === "unresolved" || link.status === "incompatible")) bad.push(`${field3} ${link.ref}`);
@@ -189125,15 +189481,15 @@ async function checkFile(bytes2, name, asked = {}) {
       throw new CheckInputError("input.unsupported", `The design system has no theme "${opts.theme}"; its themes are ${themes.join(", ")}.`);
   }
   if (isDocument) themesToCheck(ds, opts);
-  const families = Object.fromEntries(FAMILIES.map((f) => [f, familyState("skipped")]));
+  const families2 = Object.fromEntries(FAMILIES.map((f) => [f, familyState("skipped")]));
   const findings = [];
   const input = { kind, name, sha256: sha2562(bytes2) };
   let fidelity;
   let designSystem2;
   let requiredTierMissing = false;
   const source = opts.source ? await sourceInventory(opts.source, opts.signal) : void 0;
-  const take = (family2, state, list4) => {
-    families[family2] = state;
+  const take = (family, state, list4) => {
+    families2[family] = state;
     findings.push(...list4);
   };
   const read = isDocument ? kind === "lolly" ? await designFromLolly(bytes2) : designFromJson(bytes2) : null;
@@ -189146,7 +189502,7 @@ async function checkFile(bytes2, name, asked = {}) {
     designSystem2 = ds ? { origin: ds.origin, ...ds.profile ? { profile: ds.profile } : {}, ...ds.tokensAsset ? { tokensAsset: ds.tokensAsset } : {} } : null;
     take("structure", familyState("ran", "Stopped at the authoring keys, which could not be lowered to layers."), [authoringInvalid(lowered.invalid, read?.values.boxes)]);
     const stopped = "The document's authoring keys could not be lowered to layers (design.authoring.invalid), so there was nothing to check.";
-    for (const family2 of ["render", "brand", "verify", "fidelity"]) families[family2] = familyState("skipped", stopped);
+    for (const family of ["render", "brand", "verify", "fidelity"]) families2[family] = familyState("skipped", stopped);
   } else if (lowered) {
     const inTheme = (theme) => ds ? boxesInTheme(lowered.doc.boxes, ds.doc, theme) : lowered.doc.boxes;
     const doc = { ...lowered.doc, boxes: inTheme(checkThemes[0]) };
@@ -189161,13 +189517,13 @@ async function checkFile(bytes2, name, asked = {}) {
       [...lowered.notes.map(authoringNoteFinding), ...structure.findings.map(checkFindingFromDesign)]
     );
     const pictures = await guarded(opts.signal, () => imageResolutionFindings(doc, opts, lookup4));
-    if (isFailed(pictures)) families.structure.reason = `${families.structure.reason} Picture resolution could not be checked: ${pictures.failed}`;
+    if (isFailed(pictures)) families2.structure.reason = `${families2.structure.reason} Picture resolution could not be checked: ${pictures.failed}`;
     else {
       findings.push(...pictures.findings);
       if (pictures.measured)
-        families.structure.reason = `${families.structure.reason} Measured ${plural8(pictures.measured, "picture layer")} for resolution against the size ${pictures.measured === 1 ? "it draws its picture" : "they draw their pictures"} at.`;
+        families2.structure.reason = `${families2.structure.reason} Measured ${plural8(pictures.measured, "picture layer")} for resolution against the size ${pictures.measured === 1 ? "it draws its picture" : "they draw their pictures"} at.`;
       if (pictures.unread)
-        families.structure.reason = `${families.structure.reason} ${pictures.unread === 1 ? "One picture layer has" : `${pictures.unread} picture layers have`} no picture bytes to read here, so ${pictures.unread === 1 ? "its" : "their"} resolution was not checked.`;
+        families2.structure.reason = `${families2.structure.reason} ${pictures.unread === 1 ? "One picture layer has" : `${pictures.unread} picture layers have`} no picture bytes to read here, so ${pictures.unread === 1 ? "its" : "their"} resolution was not checked.`;
     }
     designSystem2 = ds ? { origin: ds.origin, ...ds.profile ? { profile: ds.profile } : {}, ...ds.tokensAsset ? { tokensAsset: ds.tokensAsset } : {} } : null;
     const kitRun = opts.partnerKit ? await guarded(opts.signal, async () => partnerKitFindings(
@@ -189180,11 +189536,11 @@ async function checkFile(bytes2, name, asked = {}) {
     const kitFailed = kitRun && isFailed(kitRun) ? kitRun.failed : null;
     const kit = kitRun && !isFailed(kitRun) ? kitRun : null;
     if (kitFailed) {
-      families.brand = familyState("failed", `The partner kit could not be checked: ${kitFailed}`);
+      families2.brand = familyState("failed", `The partner kit could not be checked: ${kitFailed}`);
     } else if (!ds && kit) {
       take("brand", familyState("ran", `${words4.noDesignSystem} Only the partner kit was checked. ${kit.note}`), kit.findings);
     } else if (!ds) {
-      families.brand = familyState("unavailable", `${words4.noDesignSystem}${opts.theme ? ` The theme "${opts.theme}" was not checked against one.` : ""}`);
+      families2.brand = familyState("unavailable", `${words4.noDesignSystem}${opts.theme ? ` The theme "${opts.theme}" was not checked against one.` : ""}`);
     } else {
       const lists = [];
       const reasons = [];
@@ -189227,7 +189583,7 @@ async function checkFile(bytes2, name, asked = {}) {
         lists.push(...inThemeFindings([...brand.list, ...tokenLinkFindings(boxes2, lookup4, theme)], multiTheme ? theme : void 0));
         reasons.push(multiTheme ? `In the ${theme} theme: ${brand.state.reason ?? ""}`.trim() : brand.state.reason ?? "");
       }
-      if (failed2 !== null) families.brand = familyState("failed", failed2);
+      if (failed2 !== null) families2.brand = familyState("failed", failed2);
       else if (kit) take("brand", familyState("ran", `${reasons.join(" ")} ${kit.note}`.trim()), [...lists, ...kit.findings]);
       else take("brand", familyState("ran", reasons.join(" ")), lists);
     }
@@ -189270,26 +189626,26 @@ async function checkFile(bytes2, name, asked = {}) {
           reasons.push(writingNote(writing));
         }
       }
-      if (failed2 !== null) families.verify = familyState("failed", failed2);
+      if (failed2 !== null) families2.verify = familyState("failed", failed2);
       else take("verify", familyState("ran", reasons.join(" ")), lists);
     }
     const render2 = await renderFamilyInThemes(checkThemes, opts, (o) => guarded(opts.signal, () => renderFamily(doc, o, lookup4, structure.layers.length, name, ds)));
-    if (isFailed(render2)) families.render = familyState("failed", render2.failed);
+    if (isFailed(render2)) families2.render = familyState("failed", render2.failed);
     else {
       take("render", render2.state, render2.findings);
       if (opts.browser === "require" && render2.tierMissing) {
         requiredTierMissing = true;
-        families.render.reason = `${families.render.reason ?? ""} The browser tier was required, so the check exits 3.`.trim();
+        families2.render.reason = `${families2.render.reason ?? ""} The browser tier was required, so the check exits 3.`.trim();
       }
     }
-    if ((families.render.state === "skipped" || families.render.state === "unavailable") && opts.textMeasure !== false) {
+    if ((families2.render.state === "skipped" || families2.render.state === "unavailable") && opts.textMeasure !== false) {
       const measured = await guarded(opts.signal, () => textMeasureFamily(doc, ds, opts, lookup4));
-      const before = (families.render.reason ?? "").trim();
+      const before = (families2.render.reason ?? "").trim();
       const lead = before && !/[.!?]$/.test(before) ? `${before}.` : before;
-      if (isFailed(measured)) families.render.reason = `${lead} Clipping could not be predicted from font metrics: ${measured.failed}`.trim();
+      if (isFailed(measured)) families2.render.reason = `${lead} Clipping could not be predicted from font metrics: ${measured.failed}`.trim();
       else {
         findings.push(...measured.findings);
-        families.render.reason = `${lead} ${measured.note}`.trim();
+        families2.render.reason = `${lead} ${measured.note}`.trim();
       }
     }
     if (source) {
@@ -189300,22 +189656,22 @@ async function checkFile(bytes2, name, asked = {}) {
         });
         return { compared, reason: `Compared ${plural8(source.slides.length, "source slide")} of ${source.source.name} with ${plural8(compared.fidelity.slides.result, "artboard")}.${fidelityNote(compared)}` };
       });
-      if (isFailed(result)) families.fidelity = familyState("failed", result.failed);
+      if (isFailed(result)) families2.fidelity = familyState("failed", result.failed);
       else {
         fidelity = result.compared.fidelity;
         take("fidelity", familyState("ran", result.reason), result.compared.findings);
       }
-    } else families.fidelity = familyState("skipped", words4.noSource);
+    } else families2.fidelity = familyState("skipped", words4.noSource);
   } else {
     const notDesign = "An export carries no Design layers; this family reads a Design document or a .lolly.";
-    families.structure = familyState("skipped", notDesign);
-    families.render = familyState(
+    families2.structure = familyState("skipped", notDesign);
+    families2.render = familyState(
       "skipped",
       opts.browser === "require" ? `${notDesign} The browser tier was required, which applies to a document only, so the requirement was not applied here.` : notDesign
     );
-    families.brand = familyState("skipped", opts.theme ? `${notDesign} The theme "${opts.theme}" applies to a document only.` : notDesign);
+    families2.brand = familyState("skipped", opts.theme ? `${notDesign} The theme "${opts.theme}" applies to a document only.` : notDesign);
     const pptxDs = kind === "pptx" ? opts.designSystem ?? null : null;
-    if (kind === "pptx" && !pptxDs) families.brand = familyState("unavailable", words4.noDesignSystem);
+    if (kind === "pptx" && !pptxDs) families2.brand = familyState("unavailable", words4.noDesignSystem);
     if (pptxDs) {
       const themes = themeNamesOf(pptxDs.doc);
       if (opts.theme && themes.length && !themes.includes(opts.theme))
@@ -189323,7 +189679,7 @@ async function checkFile(bytes2, name, asked = {}) {
       designSystem2 = { origin: pptxDs.origin, ...pptxDs.profile ? { profile: pptxDs.profile } : {}, ...pptxDs.tokensAsset ? { tokensAsset: pptxDs.tokensAsset } : {} };
       const { pptxBrandFindings: pptxBrandFindings2 } = await Promise.resolve().then(() => (init_check_pptx_brand(), check_pptx_brand_exports));
       const brand = await guarded(opts.signal, () => pptxBrandFindings2(bytes2, pptxDs.doc, opts.theme));
-      if (isFailed(brand)) families.brand = familyState("failed", brand.failed);
+      if (isFailed(brand)) families2.brand = familyState("failed", brand.failed);
       else take("brand", familyState("ran", brand.reason), brand.findings);
     }
     const verify = await guarded(opts.signal, async () => {
@@ -189365,7 +189721,7 @@ async function checkFile(bytes2, name, asked = {}) {
         list: list4
       };
     });
-    if (isFailed(verify)) families.verify = familyState("failed", verify.failed);
+    if (isFailed(verify)) families2.verify = familyState("failed", verify.failed);
     else take("verify", verify.state, verify.list);
     if (source && kind !== "image") {
       const notes = kind === "pptx";
@@ -189376,12 +189732,12 @@ async function checkFile(bytes2, name, asked = {}) {
         const reason2 = `Compared ${plural8(source.slides.length, "source slide")} of ${source.source.name} with ${plural8(compared.fidelity.slides.result, "page")} of ${name}.` + (notes ? "" : " Speaker notes were not compared: a PDF does not carry them.") + fidelityNote(compared);
         return { compared, reason: reason2 };
       });
-      if (isFailed(result)) families.fidelity = familyState("failed", result.failed);
+      if (isFailed(result)) families2.fidelity = familyState("failed", result.failed);
       else {
         fidelity = result.compared.fidelity;
         take("fidelity", familyState("ran", result.reason), result.compared.findings);
       }
-    } else families.fidelity = familyState("skipped", source ? "A picture has no text frames to compare with a source." : words4.noSource);
+    } else families2.fidelity = familyState("skipped", source ? "A picture has no text frames to compare with a source." : words4.noSource);
   }
   const brandRecord = brandSystemReadingOf(designSystem2 ? opts.designSystem?.doc : void 0);
   for (const problem of brandRecord.problems) findings.push({
@@ -189392,13 +189748,13 @@ async function checkFile(bytes2, name, asked = {}) {
     path: problem.pointer,
     origin: { checker: "brand-check", id: "record-unreadable" }
   });
-  for (const f of findings) families[f.family][f.severity] += 1;
+  for (const f of findings) families2[f.family][f.severity] += 1;
   const summary = {
     error: findings.filter((f) => f.severity === "error").length,
     warn: findings.filter((f) => f.severity === "warn").length,
     info: findings.filter((f) => f.severity === "info").length
   };
-  const { outcome, exitCode } = verdict(families, findings, strict, requiredTierMissing);
+  const { outcome, exitCode } = verdict(families2, findings, strict, requiredTierMissing);
   return {
     format: "lolly-check",
     version: 1,
@@ -189406,14 +189762,14 @@ async function checkFile(bytes2, name, asked = {}) {
     outcome,
     exitCode,
     strict,
-    families,
+    families: families2,
     summary,
     findings,
     ...fidelity ? { fidelity } : {},
     ...designSystem2 !== void 0 ? { designSystem: designSystem2 } : {}
   };
 }
-var EXIT2, FAMILIES, CHECK_MAX_INPUT_BYTES, SURFACE_WORDS, CheckInputError, record44, plural8, finite8, sha2562, zero, familyState, tierMissing, TEXT_MEASURE_CHECK_MAX_UNITS, IMAGE_MAX_UPSCALE, IMAGE_RESOLUTION_MAX_PICTURES, RASTER_FORMATS2, INFORM_ONLY_CODES, isFailed, LAYOUT_COLLECTORS, LINKED_COLOUR_FIELDS, DESIGN_CANVAS_BACKGROUND;
+var EXIT2, FAMILIES, CHECK_MAX_INPUT_BYTES, SURFACE_WORDS, CheckInputError, record45, plural8, finite8, sha2562, zero, familyState, tierMissing, TEXT_MEASURE_CHECK_MAX_UNITS, IMAGE_MAX_UPSCALE, IMAGE_RESOLUTION_MAX_PICTURES, RASTER_FORMATS2, INFORM_ONLY_CODES, isFailed, LAYOUT_COLLECTORS, LINKED_COLOUR_FIELDS, DESIGN_CANVAS_BACKGROUND;
 var init_check = __esm({
   "packages/node-shell/src/check.ts"() {
     "use strict";
@@ -189444,13 +189800,13 @@ var init_check = __esm({
         this.code = code;
       }
     };
-    record44 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record45 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     plural8 = (n7, one, many = `${one}s`) => `${n7} ${n7 === 1 ? one : many}`;
     finite8 = (v, fallback = 0) => {
       const n7 = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
       return typeof n7 === "number" && Number.isFinite(n7) ? n7 : fallback;
     };
-    sha2562 = (bytes2) => createHash13("sha256").update(bytes2).digest("hex");
+    sha2562 = (bytes2) => createHash14("sha256").update(bytes2).digest("hex");
     zero = () => ({ error: 0, warn: 0, info: 0 });
     familyState = (state, reason2) => ({
       state,
@@ -189463,7 +189819,7 @@ var init_check = __esm({
     IMAGE_RESOLUTION_MAX_PICTURES = 500;
     RASTER_FORMATS2 = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "webp", "gif"]);
     INFORM_ONLY_CODES = /* @__PURE__ */ new Set([WRITING_SCORE_CODE]);
-    isFailed = (v) => record44(v) && typeof v.failed === "string" && Object.keys(v).length === 1;
+    isFailed = (v) => record45(v) && typeof v.failed === "string" && Object.keys(v).length === 1;
     LAYOUT_COLLECTORS = /* @__PURE__ */ new Set(["pixel-layout", "source-layout"]);
     LINKED_COLOUR_FIELDS = ["bg", "fg", "stroke", "shadowColor"].map((id3) => ({ id: id3, type: "color" }));
     DESIGN_CANVAS_BACKGROUND = "{color.semantic.surface}";
@@ -189539,7 +189895,7 @@ function rowSvg(row, bytesOf4, slideIndex, n7, opts) {
   const turn2 = Number.isFinite(rot) && rot % 360 !== 0 ? ` transform="rotate(${rot} ${box4.x + box4.w / 2} ${box4.y + box4.h / 2})"` : "";
   const group = (inner) => opacity < 1 || turn2 ? `<g${opacity < 1 ? ` opacity="${opacity}"` : ""}${turn2}>${inner}</g>` : inner;
   if (row.kind === "image" || row.kind === void 0 && typeof row.image === "string") {
-    const key2 = typeof row.image === "string" ? row.image : record47(row.image) && typeof row.image.id === "string" ? row.image.id : "";
+    const key2 = typeof row.image === "string" ? row.image : record48(row.image) && typeof row.image.id === "string" ? row.image.id : "";
     if (!key2) return { svg: "", picture: null };
     if (parseTreatedAssetId(key2).treatment) return { refused: `its picture ${key2} carries a photo look, which this measurement does not bake` };
     const bytes2 = bytesOf4(key2);
@@ -189617,14 +189973,14 @@ async function markInks(id3) {
   }
 }
 async function measureComposePhotos(spec, size, bytesOf4, marks, opts = {}) {
-  const slides = record47(spec) && Array.isArray(spec.slides) ? spec.slides : [];
+  const slides = record48(spec) && Array.isArray(spec.slides) ? spec.slides : [];
   const measured = /* @__PURE__ */ new Map();
   const { rasterizeSvgToRgba: rasterizeSvgToRgba2 } = await Promise.resolve().then(() => (init_raster3(), raster_exports));
   for (let index2 = 0; index2 < slides.length; index2 += 1) {
     const slide = slides[index2];
-    if (!record47(slide) || !Array.isArray(slide.under)) continue;
-    const deckFurniture = record47(spec) && record47(spec.furniture) ? spec.furniture : {};
-    const furniture = record47(slide.furniture) ? slide.furniture : {};
+    if (!record48(slide) || !Array.isArray(slide.under)) continue;
+    const deckFurniture = record48(spec) && record48(spec.furniture) ? spec.furniture : {};
+    const furniture = record48(slide.furniture) ? slide.furniture : {};
     const logoMode = furniture.logo ?? deckFurniture.logo ?? "auto";
     const omitted = [deckFurniture.omit, furniture.omit].some((list4) => Array.isArray(list4) && list4.includes("logo"));
     const tell = logoMode === "auto" && !omitted;
@@ -189632,7 +189988,7 @@ async function measureComposePhotos(spec, size, bytesOf4, marks, opts = {}) {
     let refused2 = null;
     const parts = [];
     for (const [n7, row] of slide.under.entries()) {
-      if (!record47(row)) continue;
+      if (!record48(row)) continue;
       const drawn2 = rowSvg(row, bytesOf4, index2, n7, opts);
       const box4 = boxOf6(row);
       const isPicture = row.kind === "image" || row.kind === void 0 && row.image !== void 0;
@@ -189678,12 +190034,12 @@ async function measureComposePhotos(spec, size, bytesOf4, marks, opts = {}) {
     inks
   };
 }
-var record47, PHOTO_COVER2, SCALE, ALIGN2, esc5, isRef3, hiddenRow;
+var record48, PHOTO_COVER2, SCALE, ALIGN2, esc5, isRef3, hiddenRow;
 var init_compose_photo_surface = __esm({
   "packages/node-shell/src/compose-photo-surface.ts"() {
     "use strict";
     init_src2();
-    record47 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record48 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     PHOTO_COVER2 = 0.9;
     SCALE = 0.25;
     ALIGN2 = {
@@ -189750,7 +190106,7 @@ async function designSystemOf(opts) {
   return { doc: profile2.doc, origin: "profile", ...profile2.label ? { name: profile2.label } : {} };
 }
 function masterFromFile(value2, path) {
-  const candidate = record48(value2) && Array.isArray(value2.masters) ? value2.masters[0] : value2;
+  const candidate = record49(value2) && Array.isArray(value2.masters) ? value2.masters[0] : value2;
   if (!isUsableMaster(candidate))
     throw new DesignComposeError("master.unreadable", `${path} holds no slide master this build can use: a masters.json ({version: 1, masters: [...]}) or one master with id, size, archetypes, furniture, typeScale and logo.`);
   return candidate;
@@ -189883,7 +190239,7 @@ function assetsOf2(rows3, read) {
   const needed = [];
   const seen = /* @__PURE__ */ new Set();
   for (const row of rows3) {
-    if (!record48(row) || !("image" in row)) continue;
+    if (!record49(row) || !("image" in row)) continue;
     const key2 = parseTreatedAssetId(imageId3(row.image)).baseId;
     if (!key2 || seen.has(key2)) continue;
     seen.add(key2);
@@ -189909,9 +190265,9 @@ function pictureBytes(key2, read, given2) {
 }
 function logoMarks(logos, brief2) {
   const out = Object.values(logos).filter((v) => typeof v === "string" && !!v);
-  const rules = record48(brief2) && record48(brief2.logos) && Array.isArray(brief2.logos.rules) ? brief2.logos.rules : [];
+  const rules = record49(brief2) && record49(brief2.logos) && Array.isArray(brief2.logos.rules) ? brief2.logos.rules : [];
   for (const rule of rules) {
-    const params2 = record48(rule) && record48(rule.parameters) ? rule.parameters : {};
+    const params2 = record49(rule) && record49(rule.parameters) ? rule.parameters : {};
     for (const key2 of ["photo", "dark", "light"]) if (Array.isArray(params2[key2])) out.push(...params2[key2].filter((v) => typeof v === "string"));
   }
   return [...new Set(out)];
@@ -190001,7 +190357,7 @@ async function fitDocument(rows3, report4, master, brief2, mode3, maxUnits) {
 }
 function specOf(raw, opts) {
   const spec = Array.isArray(raw) ? { slides: raw } : raw;
-  if (!record48(spec) || !Array.isArray(spec.slides))
+  if (!record49(spec) || !Array.isArray(spec.slides))
     throw new DesignComposeError("spec.invalid", 'A compose spec is an object with a slides array (or the slides array itself): {"slides": [{"archetype": "title", "slots": {"title": "..."}}]}.');
   if (!spec.slides.length) throw new DesignComposeError("spec.invalid", "/slides: name at least one slide.");
   const out = { ...spec };
@@ -190030,7 +190386,7 @@ async function composeDesign(spec, opts = {}) {
     ...resolved2.logos ? { logos: resolved2.logos } : {},
     inventory: read.inventory,
     brief: resolved2.brief,
-    ...record48(composeSpec.$styles) ? { styles: composeSpec.$styles } : {}
+    ...record49(composeSpec.$styles) ? { styles: composeSpec.$styles } : {}
   };
   const unmeasuredPhotos = [];
   const logos = resolved2.logos;
@@ -190097,7 +190453,7 @@ async function composeArchetypeListing(opts = {}) {
 async function listComposeArchetypes(opts = {}) {
   return (await composeArchetypeListing(opts)).archetypes;
 }
-var DesignComposeError, COMPOSE_DEFAULT_SIZE, COMPOSE_MAX_SIDE, record48, imageId3, clips;
+var DesignComposeError, COMPOSE_DEFAULT_SIZE, COMPOSE_MAX_SIDE, record49, imageId3, clips;
 var init_design_compose2 = __esm({
   "packages/node-shell/src/design-compose.ts"() {
     "use strict";
@@ -190120,8 +190476,8 @@ var init_design_compose2 = __esm({
     };
     COMPOSE_DEFAULT_SIZE = Object.freeze({ width: 1920, height: 1080 });
     COMPOSE_MAX_SIDE = 16384;
-    record48 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-    imageId3 = (value2) => typeof value2 === "string" ? value2 : record48(value2) && typeof value2.id === "string" ? value2.id : "";
+    record49 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    imageId3 = (value2) => typeof value2 === "string" ? value2 : record49(value2) && typeof value2.id === "string" ? value2.id : "";
     clips = (m2) => m2.overflow?.clipped === true;
   }
 });
@@ -190329,6 +190685,7 @@ function allowedOrigin(origin, canonical3, extra = "") {
 // services/mcp/src/tools.ts
 init_src2();
 init_src2();
+init_pack_fonts();
 init_design_brief2();
 
 // packages/node-shell/src/brand-skills.ts
@@ -190508,8 +190865,8 @@ async function exportProfileBrandSkill(name, opts = {}) {
       if (got) bundle[link.asset] = got;
     }
   }
-  for (const family2 of skill.meta.appliesTo?.families ?? []) {
-    const members = assets.filter((a) => a.id.startsWith(family2) && a.deprecated !== true);
+  for (const family of skill.meta.appliesTo?.families ?? []) {
+    const members = assets.filter((a) => a.id.startsWith(family) && a.deprecated !== true);
     if (!members.length) continue;
     const picks = spreadExemplars(members.map((a) => a.id), opts.exemplars ?? 12);
     const listed2 = [];
@@ -190540,14 +190897,14 @@ async function exportProfileBrandSkill(name, opts = {}) {
         return [];
       }
     });
-    const slug4 = family2.replace(/\/+$/, "").replace(/[^a-z0-9]+/g, "-");
-    extras[`references/exemplars-${slug4}.json`] = `${JSON.stringify({ family: family2, count: members.length, exemplars: listed2 }, null, 2)}
+    const slug4 = family.replace(/\/+$/, "").replace(/[^a-z0-9]+/g, "-");
+    extras[`references/exemplars-${slug4}.json`] = `${JSON.stringify({ family, count: members.length, exemplars: listed2 }, null, 2)}
 `;
     if (svgs.length) {
       extras[`references/conformance-${slug4}.json`] = `${JSON.stringify({
         format: "lolly-conformance-draft",
         version: 1,
-        family: family2,
+        family,
         note: "Measured from the family as shipped, by text patterns over the SVG sources. A draft for the skill's owner to review against the skill: it is not a rule, and a family that disagrees with its skill is a finding, not an error.",
         measured: measureSvgFamily(svgs)
       }, null, 2)}
@@ -190775,13 +191132,13 @@ function findingLine(f) {
 
 // services/mcp/src/catalog.ts
 init_src2();
-import { readFile as readFile3 } from "node:fs/promises";
+import { readFile as readFile5 } from "node:fs/promises";
 
 // services/mcp/src/paths.ts
 init_repo_root();
 init_content_roots();
-import { dirname as dirname3, join as join7 } from "node:path";
-import { fileURLToPath as fileURLToPath2 } from "node:url";
+import { dirname as dirname3, join as join11 } from "node:path";
+import { fileURLToPath as fileURLToPath4 } from "node:url";
 var REPO_ROOT = repoRoot();
 var roots = null;
 function content() {
@@ -190800,7 +191157,7 @@ function fontsDir() {
 function contentUrl(url) {
   return contentUrlFile(url, content());
 }
-var BROWSERS_DIR = join7(dirname3(fileURLToPath2(import.meta.url)), "..", ".browsers");
+var BROWSERS_DIR = join11(dirname3(fileURLToPath4(import.meta.url)), "..", ".browsers");
 function fetchToolFile(path) {
   return readToolText(path, content());
 }
@@ -190812,7 +191169,7 @@ function contentImageRoots() {
 // services/mcp/src/catalog.ts
 var indexCache = null;
 function loadIndex() {
-  return indexCache ??= readFile3(catalogIndexPath(), "utf8").then((s) => JSON.parse(s));
+  return indexCache ??= readFile5(catalogIndexPath(), "utf8").then((s) => JSON.parse(s));
 }
 var toolCache = /* @__PURE__ */ new Map();
 function loadToolCached(id3) {
@@ -190949,7 +191306,7 @@ init_canvas();
 init_src2();
 init_inputs();
 init_export_route();
-import { createHash as createHash6 } from "node:crypto";
+import { createHash as createHash7 } from "node:crypto";
 function buildExportC2paOpts(o) {
   const { surface, manifest, model: model2, format, dims = {}, profile: profile2 = {} } = o;
   const days = o.days ?? 30;
@@ -190959,7 +191316,7 @@ function buildExportC2paOpts(o) {
   const readable2 = summarizeInputs(model2.filter((item2) => eligible.has(item2.id) && CREDENTIAL_READABLE_TYPES.has(item2.type)));
   const inputs = Object.fromEntries(model2.filter((item2) => eligible.has(item2.id)).map((item2) => [
     item2.id,
-    CREDENTIAL_READABLE_TYPES.has(item2.type) && readable2[item2.id] !== void 0 ? readable2[item2.id] : `sha256:${createHash6("sha256").update(JSON.stringify([item2.type, flattenValue(item2.value), item2.unit ?? ""])).digest("hex")}`
+    CREDENTIAL_READABLE_TYPES.has(item2.type) && readable2[item2.id] !== void 0 ? readable2[item2.id] : `sha256:${createHash7("sha256").update(JSON.stringify([item2.type, flattenValue(item2.value), item2.unit ?? ""])).digest("hex")}`
   ]));
   const unit2 = dims.unit || "px";
   const sizeLine = typeof dims.width === "number" && dims.width > 0 && typeof dims.height === "number" && dims.height > 0 ? unit2 !== "px" ? `${dims.width} \xD7 ${dims.height} ${unit2} @ ${dims.dpi || 300} DPI` : `${dims.width} \xD7 ${dims.height} px` : void 0;
@@ -191047,7 +191404,7 @@ init_export_wait();
 init_export_lock();
 init_open_session();
 import { readFile as readFile29, stat as stat6 } from "node:fs/promises";
-import { existsSync as existsSync21 } from "node:fs";
+import { existsSync as existsSync23 } from "node:fs";
 
 // shells/cli/src/bridge.ts
 init_token_context();
@@ -191102,9 +191459,9 @@ for (const [network, prefix] of [
 var globalV6 = new BlockList();
 globalV6.addSubnet("2000::", 3, "ipv6");
 function isPublicAddress(address) {
-  const family2 = isIP(address);
-  if (family2 === 4) return !blocked.check(address, "ipv4");
-  return family2 === 6 && !address.includes("%") && globalV6.check(address, "ipv6") && !blocked.check(address, "ipv6");
+  const family = isIP(address);
+  if (family === 4) return !blocked.check(address, "ipv4");
+  return family === 6 && !address.includes("%") && globalV6.check(address, "ipv6") && !blocked.check(address, "ipv6");
 }
 var PUBLIC_IMAGE_TYPES = /* @__PURE__ */ new Set([
   "image/png",
@@ -191307,9 +191664,9 @@ import { zipSync as zipSync2 } from "fflate";
 // packages/node-shell/src/press-separation-node.ts
 init_src2();
 init_repo_root();
-import { readFile as readFile8 } from "node:fs/promises";
-import { createHash as createHash11 } from "node:crypto";
-import { join as join12 } from "node:path";
+import { readFile as readFile10 } from "node:fs/promises";
+import { createHash as createHash12 } from "node:crypto";
+import { join as join16 } from "node:path";
 
 // packages/node-shell/src/press-separation.ts
 init_src2();
@@ -191328,11 +191685,11 @@ function usesBundledPressProfile(colorProfile) {
 // packages/node-shell/src/press-separation-node.ts
 var bundled;
 function bundledPressSeparation() {
-  bundled ??= readFile8(new URL(`../icc/${BUNDLED_PRESS_PROFILE.file}`, import.meta.url)).catch((error2) => {
+  bundled ??= readFile10(new URL(`../icc/${BUNDLED_PRESS_PROFILE.file}`, import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile8(join12(repoRoot(), "packages/node-shell/icc", BUNDLED_PRESS_PROFILE.file));
+    return readFile10(join16(repoRoot(), "packages/node-shell/icc", BUNDLED_PRESS_PROFILE.file));
   }).then((bytes2) => {
-    if (createHash11("sha256").update(bytes2).digest("hex") !== BUNDLED_PRESS_PROFILE.sha256) return null;
+    if (createHash12("sha256").update(bytes2).digest("hex") !== BUNDLED_PRESS_PROFILE.sha256) return null;
     const profile2 = parseIccProfile(new Uint8Array(bytes2));
     return profile2 ? iccSeparation(profile2) : null;
   }).catch(() => null);
@@ -191871,7 +192228,7 @@ async function svgDomToIr(svgEl, ctx = {}) {
     rgb3 = flatten3(rgb3, opacity, bg);
     const ink = rgb3;
     const cs = getComputedStyle2 ? safeComputed(getComputedStyle2, el) : null;
-    const family2 = prop2(el, style, "font-family", null) ?? cs?.fontFamily ?? "";
+    const family = prop2(el, style, "font-family", null) ?? cs?.fontFamily ?? "";
     const weight = String(prop2(el, style, "font-weight", null) ?? cs?.fontWeight ?? "400");
     const italic = (prop2(el, style, "font-style", null) ?? cs?.fontStyle) === "italic";
     const fontSize = parseFloat(prop2(el, style, "font-size", null) ?? cs?.fontSize ?? "16");
@@ -191881,7 +192238,7 @@ async function svgDomToIr(svgEl, ctx = {}) {
     const ordered = rtl || hasRtlText(raw);
     const keepLive = () => {
       if (!liveText) return false;
-      const live2 = liveTextPrim(el, style, m2, { raw, rgb: rgb3, family: family2, weight, italic, fontSize, letterSpacingCss, cs });
+      const live2 = liveTextPrim(el, style, m2, { raw, rgb: rgb3, family, weight, italic, fontSize, letterSpacingCss, cs });
       if (live2) prims.push(live2);
       return Boolean(live2);
     };
@@ -191901,7 +192258,7 @@ async function svgDomToIr(svgEl, ctx = {}) {
       }
       const pic = await ctx.pictureText({
         text: raw,
-        fontFamily: family2,
+        fontFamily: family,
         fontWeight: weight,
         fontStyle: italic ? "italic" : "normal",
         fontSize,
@@ -191932,7 +192289,7 @@ async function svgDomToIr(svgEl, ctx = {}) {
       ctx.onPicturedText?.(raw);
     };
     const fontStyleObj = {
-      fontFamily: family2,
+      fontFamily: family,
       fontWeight: weight,
       fontStyle: italic ? "italic" : "normal",
       letterSpacing: letterSpacingCss
@@ -191942,7 +192299,7 @@ async function svgDomToIr(svgEl, ctx = {}) {
     if (!canVectoriseText(fontStyleObj, fontUrl, Boolean(textApi))) {
       if (ordered && keepLive()) return;
       throw new Error(
-        `${LABEL2} export requires outlined text, but the run "${raw.slice(0, 24)}" could not be vectorized (font-family "${family2 || "inherited"}"${textApi ? "" : "; no text-shaping in this shell"}). Add the font under Profile \u2192 Your brand, or export SVG/PDF.`
+        `${LABEL2} export requires outlined text, but the run "${raw.slice(0, 24)}" could not be vectorized (font-family "${family || "inherited"}"${textApi ? "" : "; no text-shaping in this shell"}). Add the font under Profile \u2192 Your brand, or export SVG/PDF.`
       );
     }
     const letterSpacing = letterSpacingPx(letterSpacingCss);
@@ -192133,14 +192490,14 @@ init_text3();
 // packages/node-shell/src/audio.ts
 init_src2();
 init_content_roots();
-import { readFile as readFile12 } from "node:fs/promises";
-import { fileURLToPath as fileURLToPath8 } from "node:url";
-import { isAbsolute, join as join16 } from "node:path";
+import { readFile as readFile13 } from "node:fs/promises";
+import { fileURLToPath as fileURLToPath9 } from "node:url";
+import { isAbsolute, join as join19 } from "node:path";
 
 // packages/node-shell/src/audio-dsp-node.ts
 init_repo_root();
-import { readFile as readFile11 } from "node:fs/promises";
-import { join as join15 } from "node:path";
+import { readFile as readFile12 } from "node:fs/promises";
+import { join as join18 } from "node:path";
 
 // packages/node-shell/src/audio-dsp.ts
 var OP_METER_OPEN = 1;
@@ -192307,9 +192664,9 @@ async function createAudioDspKernel(wasm) {
 // packages/node-shell/src/audio-dsp-node.ts
 var pending3;
 function loadAudioDspKernel() {
-  pending3 ??= readFile11(new URL("../wasm/audio-dsp/audio-dsp.wasm", import.meta.url)).catch((error2) => {
+  pending3 ??= readFile12(new URL("../wasm/audio-dsp/audio-dsp.wasm", import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile11(join15(repoRoot(), "packages/node-shell/wasm/audio-dsp/audio-dsp.wasm"));
+    return readFile12(join18(repoRoot(), "packages/node-shell/wasm/audio-dsp/audio-dsp.wasm"));
   }).then((bytes2) => createAudioDspKernel(new Uint8Array(bytes2))).catch((error2) => {
     pending3 = void 0;
     throw error2;
@@ -192319,9 +192676,9 @@ function loadAudioDspKernel() {
 
 // packages/node-shell/src/rondo.ts
 import { Worker as Worker4 } from "node:worker_threads";
-import { existsSync as existsSync9 } from "node:fs";
-import { fileURLToPath as fileURLToPath7 } from "node:url";
-import { createHash as createHash12 } from "node:crypto";
+import { existsSync as existsSync12 } from "node:fs";
+import { fileURLToPath as fileURLToPath8 } from "node:url";
+import { createHash as createHash13 } from "node:crypto";
 
 // packages/rondo/src/limits.ts
 var RONDO_LIMITS = Object.freeze({
@@ -192482,7 +192839,7 @@ async function acquire(caps, waitMs) {
 function workerUrl2() {
   const candidates2 = [new URL("./rondo-worker.ts", import.meta.url), new URL("./_rondo-worker.js", import.meta.url)];
   for (const url of candidates2) {
-    if (url.protocol === "file:" && existsSync9(fileURLToPath7(url))) return url;
+    if (url.protocol === "file:" && existsSync12(fileURLToPath8(url))) return url;
   }
   throw new RondoAudioError("The song renderer is missing from this installation, so the song was not rendered.", "rondo.vm.unavailable");
 }
@@ -192571,7 +192928,7 @@ function runWorker2(job, caps, timeoutMs, limitText) {
   });
 }
 var secondsText = (ms) => ms < 1e4 ? (ms / 1e3).toFixed(1) : String(Math.round(ms / 1e3));
-var digestOf = (song) => createHash12("sha256").update(`${song.lang}\0${song.code}`).digest("hex");
+var digestOf = (song) => createHash13("sha256").update(`${song.lang}\0${song.code}`).digest("hex");
 var copyOf2 = (k) => ({
   ...k,
   channels: [k.channels[0].slice(), k.channels[1].slice()],
@@ -192589,7 +192946,7 @@ async function renderRondoSong(song, opts = {}) {
     throw new RondoAudioError(`This host renders songs up to ${maxSeconds} s long; ${seconds3} s was asked for.`, "rondo.limits.seconds");
   }
   const key2 = `${digestOf(song)}|${seconds3 ?? "natural"}|${maxSeconds}`;
-  const sourceDigest = createHash12("sha256").update(rondoSourceBytes(song)).digest("hex");
+  const sourceDigest = createHash13("sha256").update(rondoSourceBytes(song)).digest("hex");
   const report4 = (k, cached2) => ({
     sampleRate: k.sampleRate,
     channels: k.channels,
@@ -192730,11 +193087,11 @@ async function bytesOf2(src, repoRoot2, readSource2) {
     if (!res.ok) throw new Error(`audio: fetch failed (${res.status})`);
     return new Uint8Array(await res.arrayBuffer());
   }
-  if (url.startsWith("file:")) return new Uint8Array(await readFile12(fileURLToPath8(url)));
+  if (url.startsWith("file:")) return new Uint8Array(await readFile13(fileURLToPath9(url)));
   const roots2 = url.startsWith("/") ? rootsFor4(repoRoot2) : void 0;
   const content2 = roots2 ? contentUrlFile(url, roots2) : null;
-  const path = content2 ?? (isAbsolute(url) && !url.startsWith("/catalog/") && !url.startsWith("/community/") ? url : join16(repoRoot2, url.replace(/^\//, "")));
-  return new Uint8Array(await readFile12(path));
+  const path = content2 ?? (isAbsolute(url) && !url.startsWith("/catalog/") && !url.startsWith("/community/") ? url : join19(repoRoot2, url.replace(/^\//, "")));
+  return new Uint8Array(await readFile13(path));
 }
 async function songOf(src, repoRoot2, readSource2) {
   const bytes2 = await bytesOf2(src, repoRoot2, readSource2);
@@ -193035,8 +193392,8 @@ async function outlinePageText(svg, runs2, fonts, deps) {
     const run3 = byId.get(id3);
     if (!run3) continue;
     let chain2 = [];
-    for (const family2 of parseFontFamilies(run3.family)) {
-      chain2 = pickFaces(faces.filter((f) => f.family.toLowerCase() === family2.toLowerCase()), { fontStyle: run3.style, fontWeight: run3.weight }, run3.text);
+    for (const family of parseFontFamilies(run3.family)) {
+      chain2 = pickFaces(faces.filter((f) => f.family.toLowerCase() === family.toLowerCase()), { fontStyle: run3.style, fontWeight: run3.weight }, run3.text);
       if (chain2.length) break;
     }
     const loaded2 = [];
@@ -194973,10 +195330,10 @@ init_resvg_admission();
 init_session();
 init_src2();
 import { readFileSync as readFileSync8 } from "node:fs";
-import { readFile as readFile15 } from "node:fs/promises";
+import { readFile as readFile16 } from "node:fs/promises";
 import { createRequire as createRequire5 } from "node:module";
-import { isAbsolute as isAbsolute2, join as join19 } from "node:path";
-import { fileURLToPath as fileURLToPath9 } from "node:url";
+import { isAbsolute as isAbsolute2, join as join22 } from "node:path";
+import { fileURLToPath as fileURLToPath10 } from "node:url";
 
 // packages/node-shell/src/tts-blend.ts
 init_src2();
@@ -195140,24 +195497,24 @@ var FAMILY_DIR = {
   kokoro: KOKORO_MODEL_ID,
   whisper: WHISPER_MODEL_ID
 };
-function modelFilePath(modelsDir, family2, rel) {
-  return join19(modelsDir, FAMILY_DIR[family2], rel);
+function modelFilePath(modelsDir, family, rel) {
+  return join22(modelsDir, FAMILY_DIR[family], rel);
 }
-function missingModelFiles(modelsDir, family2, only) {
-  return missingPinnedFiles(join19(modelsDir, FAMILY_DIR[family2]), SPEECH_MODEL_FILES[family2], only);
+function missingModelFiles(modelsDir, family, only) {
+  return missingPinnedFiles(join22(modelsDir, FAMILY_DIR[family]), SPEECH_MODEL_FILES[family], only);
 }
 function mb(bytes2) {
   return `${(bytes2 / (1024 * 1024)).toFixed(1)} MB`;
 }
-function missingModelError(family2, modelsDir, missing, consentBytes) {
-  const size = new Map(SPEECH_MODEL_FILES[family2].map((p) => [p.path, p.bytes]));
+function missingModelError(family, modelsDir, missing, consentBytes) {
+  const size = new Map(SPEECH_MODEL_FILES[family].map((p) => [p.path, p.bytes]));
   const bySize = [...missing].sort((a, b) => (size.get(b) ?? 0) - (size.get(a) ?? 0));
   const head2 = bySize.slice(0, 3).join(", ");
   const more = bySize.length > 3 ? `, and ${bySize.length - 3} more` : "";
   const err = new Error(
-    `speech: the ${family2} model is not on this machine - missing ${head2}${more} under ${join19(modelsDir, FAMILY_DIR[family2])}. It is a one-time ${mb(consentBytes)} (${consentBytes} bytes) download: run  lolly models fetch ${family2}`
+    `speech: the ${family} model is not on this machine - missing ${head2}${more} under ${join22(modelsDir, FAMILY_DIR[family])}. It is a one-time ${mb(consentBytes)} (${consentBytes} bytes) download: run  lolly models fetch ${family}`
   );
-  return Object.assign(err, { modelMissing: family2, kind: "MODEL_NOT_STAGED" });
+  return Object.assign(err, { modelMissing: family, kind: "MODEL_NOT_STAGED" });
 }
 var kokoroRuntimes = /* @__PURE__ */ new Map();
 var whisperRuntimes = /* @__PURE__ */ new Map();
@@ -195276,9 +195633,9 @@ async function bytesOf3(src, root2) {
     if (!res.ok) throw new Error(`speech: audio fetch failed (${res.status})`);
     return new Uint8Array(await res.arrayBuffer());
   }
-  if (url.startsWith("file:")) return new Uint8Array(await readFile15(fileURLToPath9(url)));
-  const path = isAbsolute2(url) && !url.startsWith("/catalog/") && !url.startsWith("/community/") ? url : join19(root2, url.replace(/^\//, ""));
-  return new Uint8Array(await readFile15(path));
+  if (url.startsWith("file:")) return new Uint8Array(await readFile16(fileURLToPath10(url)));
+  const path = isAbsolute2(url) && !url.startsWith("/catalog/") && !url.startsWith("/community/") ? url : join22(root2, url.replace(/^\//, ""));
+  return new Uint8Array(await readFile16(path));
 }
 function resampleMono(pcm, from, to) {
   if (from === to || pcm.length === 0) return pcm;
@@ -195552,7 +195909,7 @@ function createNodeSpeechAPI(opts = {}) {
 }
 
 // packages/node-shell/src/scan.ts
-import { readFile as readFile16 } from "node:fs/promises";
+import { readFile as readFile17 } from "node:fs/promises";
 import { createRequire as createRequire6 } from "node:module";
 import { readBarcodes, prepareZXingModule } from "zxing-wasm/reader";
 var ZXING_TO_BD = {
@@ -195593,7 +195950,7 @@ function ensureModule() {
     prepared2 = (async () => {
       const require2 = createRequire6(import.meta.url);
       const wasmPath = require2.resolve("zxing-wasm/reader/zxing_reader.wasm");
-      const bytes2 = await readFile16(wasmPath);
+      const bytes2 = await readFile17(wasmPath);
       prepareZXingModule({ overrides: { wasmBinary: bytes2.buffer.slice(bytes2.byteOffset, bytes2.byteOffset + bytes2.byteLength) } });
     })().catch((e) => {
       prepared2 = null;
@@ -195662,49 +196019,49 @@ init_state_dir();
 init_fs_token();
 init_session_record();
 init_session_preview();
-import { mkdir as mkdir2, readdir as readdir4, readFile as readFile17, rm as rm2, writeFile as writeFile2, rename as rename2, stat as stat3 } from "node:fs/promises";
-import { join as join21 } from "node:path";
-import { randomUUID as randomUUID2 } from "node:crypto";
+import { mkdir as mkdir3, readdir as readdir4, readFile as readFile18, rm as rm2, writeFile as writeFile3, rename as rename3, stat as stat3 } from "node:fs/promises";
+import { join as join23 } from "node:path";
+import { randomUUID as randomUUID3 } from "node:crypto";
 var SESSION_SUBDIR = "saved-state";
 function sessionPicturePath(stateDir2, ref2) {
-  return join21(sessionsDir(stateDir2), "previews", `${ref2.key}.${previewFileExt(ref2.type)}`);
+  return join23(sessionsDir(stateDir2), "previews", `${ref2.key}.${previewFileExt(ref2.type)}`);
 }
 function sessionsDir(stateDir2) {
-  return join21(stateDir2, SESSION_SUBDIR);
+  return join23(stateDir2, SESSION_SUBDIR);
 }
 function sessionFilePath(stateDir2, slot) {
-  return join21(sessionsDir(stateDir2), `${encodeFsToken(slot)}.json`);
+  return join23(sessionsDir(stateDir2), `${encodeFsToken(slot)}.json`);
 }
 async function readSessionRecord(stateDir2, slot) {
   try {
-    const raw = JSON.parse(await readFile17(sessionFilePath(stateDir2, slot), "utf8"));
-    const record51 = normalise5(raw);
-    return record51 ? withFoundPicture(stateDir2, record51) : null;
+    const raw = JSON.parse(await readFile18(sessionFilePath(stateDir2, slot), "utf8"));
+    const record52 = normalise5(raw);
+    return record52 ? withFoundPicture(stateDir2, record52) : null;
   } catch {
     return null;
   }
 }
-var linkFile = (stateDir2, workKey) => join21(sessionsDir(stateDir2), "previews", previewLinkName(workKey));
-async function withFoundPicture(stateDir2, record51) {
-  if (!mayHaveLostPicture(record51)) return record51;
+var linkFile = (stateDir2, workKey) => join23(sessionsDir(stateDir2), "previews", previewLinkName(workKey));
+async function withFoundPicture(stateDir2, record52) {
+  if (!mayHaveLostPicture(record52)) return record52;
   try {
-    const ref2 = readPreviewLink(await readFile17(linkFile(stateDir2, await sessionWorkKey(record51.data)), "utf8"), record51.slot);
-    if (ref2 && (await stat3(sessionPicturePath(stateDir2, ref2))).isFile()) return { ...record51, thumb: null, preview: ref2 };
+    const ref2 = readPreviewLink(await readFile18(linkFile(stateDir2, await sessionWorkKey(record52.data)), "utf8"), record52.slot);
+    if (ref2 && (await stat3(sessionPicturePath(stateDir2, ref2))).isFile()) return { ...record52, thumb: null, preview: ref2 };
   } catch {
   }
-  return record51;
+  return record52;
 }
 async function writeLink(stateDir2, slot, data, ref2) {
   try {
     const path = linkFile(stateDir2, await sessionWorkKey(data));
-    const prior = await readFile17(path, "utf8").catch(() => null);
+    const prior = await readFile18(path, "utf8").catch(() => null);
     const text14 = withPreviewLink(prior, slot, ref2);
     if (prior === text14) return;
-    await mkdir2(join21(sessionsDir(stateDir2), "previews"), { recursive: true });
-    const temp = `${path}.${randomUUID2()}.tmp`;
+    await mkdir3(join23(sessionsDir(stateDir2), "previews"), { recursive: true });
+    const temp = `${path}.${randomUUID3()}.tmp`;
     try {
-      await writeFile2(temp, text14, { mode: 384, flag: "wx" });
-      await rename2(temp, path);
+      await writeFile3(temp, text14, { mode: 384, flag: "wx" });
+      await rename3(temp, path);
     } finally {
       await rm2(temp, { force: true });
     }
@@ -195713,7 +196070,7 @@ async function writeLink(stateDir2, slot, data, ref2) {
 }
 async function loadSessionData(stateDir2, slot) {
   try {
-    const raw = JSON.parse(await readFile17(sessionFilePath(stateDir2, slot), "utf8"));
+    const raw = JSON.parse(await readFile18(sessionFilePath(stateDir2, slot), "utf8"));
     return migrateSessionRecord(raw);
   } catch {
     return null;
@@ -195744,11 +196101,11 @@ var SessionConflictError = class extends Error {
   }
 };
 async function writeSessionRecord(stateDir2, write) {
-  await mkdir2(sessionsDir(stateDir2), { recursive: true });
+  await mkdir3(sessionsDir(stateDir2), { recursive: true });
   const prior = await readSessionRecord(stateDir2, write.slot);
   if (write.expectedUpdatedAt !== void 0 && (prior?.updatedAt ?? null) !== write.expectedUpdatedAt) throw new SessionConflictError();
   const now2 = new Date(Math.max(Date.now(), Date.parse(prior?.updatedAt ?? "") + 1 || 0)).toISOString();
-  const record51 = {
+  const record52 = {
     slot: write.slot,
     toolId: write.toolId ?? write.data.__toolId,
     toolVersion: write.toolVersion ?? write.data.__toolVersion,
@@ -195764,19 +196121,19 @@ async function writeSessionRecord(stateDir2, write) {
     ...sessionVersionStamp()
   };
   const path = sessionFilePath(stateDir2, write.slot);
-  const temp = `${path}.${randomUUID2()}.tmp`;
+  const temp = `${path}.${randomUUID3()}.tmp`;
   try {
-    await writeFile2(temp, JSON.stringify(record51, null, 2), { mode: 384, flag: "wx" });
+    await writeFile3(temp, JSON.stringify(record52, null, 2), { mode: 384, flag: "wx" });
     if (write.expectedUpdatedAt !== void 0) {
       const latest = await readSessionRecord(stateDir2, write.slot);
       if ((latest?.updatedAt ?? null) !== write.expectedUpdatedAt) throw new SessionConflictError();
     }
-    await rename2(temp, path);
+    await rename3(temp, path);
   } finally {
     await rm2(temp, { force: true });
   }
-  if (record51.preview) await writeLink(stateDir2, record51.slot, record51.data, record51.preview);
-  return record51;
+  if (record52.preview) await writeLink(stateDir2, record52.slot, record52.data, record52.preview);
+  return record52;
 }
 async function deleteSessionRecord(stateDir2, slot) {
   try {
@@ -195810,44 +196167,8 @@ function normalise5(raw) {
   };
 }
 
-// packages/node-shell/src/design-systems.ts
-import { basename as basename2, join as join22 } from "node:path";
-import { mkdir as mkdir3, readFile as readFile18, rename as rename3, writeFile as writeFile3 } from "node:fs/promises";
-init_state_dir();
-var FORMAT = 1;
-var INDEX_FILE = "design-systems.json";
-var emptyRegistry = () => ({ format: FORMAT, active: null, startSeen: false, systems: [] });
-var indexPath = () => join22(resolveStateDir().dir, INDEX_FILE);
-function safeRegistry(value2) {
-  if (!value2 || typeof value2 !== "object") return emptyRegistry();
-  const v = value2;
-  return {
-    format: FORMAT,
-    active: typeof v.active === "string" ? v.active : null,
-    startSeen: v.startSeen === true,
-    systems: Array.isArray(v.systems) ? v.systems.filter((s) => !!s && typeof s.id === "string" && typeof s.label === "string") : []
-  };
-}
-async function readRegistry() {
-  try {
-    return safeRegistry(JSON.parse(await readFile18(indexPath(), "utf8")));
-  } catch {
-    return emptyRegistry();
-  }
-}
-async function activeNodeDesignSystem() {
-  const registry = await readRegistry();
-  return registry.systems.find((s) => s.id === registry.active) ?? null;
-}
-async function readActiveDesignSystemTokens() {
-  const active = await activeNodeDesignSystem();
-  if (!active?.tokensFile) return null;
-  try {
-    return JSON.parse(await readFile18(join22(resolveStateDir().dir, active.tokensFile), "utf8"));
-  } catch {
-    return null;
-  }
-}
+// shells/cli/src/bridge.ts
+init_design_systems();
 
 // shells/cli/src/svg-outline.ts
 init_text_svg();
@@ -195856,8 +196177,8 @@ init_text_bidi();
 // packages/node-shell/src/fallback-fonts-node.ts
 init_content_roots();
 init_fallback_fonts();
-import { existsSync as existsSync12, readFileSync as readFileSync9 } from "node:fs";
-import { join as join23 } from "node:path";
+import { existsSync as existsSync14, readFileSync as readFileSync9 } from "node:fs";
+import { join as join24 } from "node:path";
 var listed = /* @__PURE__ */ new Map();
 function diskFallbackPacks(roots2 = contentRoots()) {
   const key2 = roots2.assetRoots.map((r5) => r5.dir).join("\0");
@@ -195865,8 +196186,8 @@ function diskFallbackPacks(roots2 = contentRoots()) {
   if (hit) return hit;
   const entries = [];
   for (const shared of roots2.assetRoots) {
-    const path = join23(shared.dir, "index.json");
-    if (!existsSync12(path)) continue;
+    const path = join24(shared.dir, "index.json");
+    if (!existsSync14(path)) continue;
     try {
       entries.push(...JSON.parse(readFileSync9(path, "utf8")).assets ?? []);
     } catch {
@@ -196017,25 +196338,25 @@ async function outlineSvgText(svg, host, opts = {}) {
       continue;
     }
     const fontSize = parseFloat(prop3(el, "font-size", getComputed) ?? "16") || 16;
-    const families = familyStack(prop3(el, "font-family", getComputed));
+    const families2 = familyStack(prop3(el, "font-family", getComputed));
     const weight = numericWeight(prop3(el, "font-weight", getComputed));
     const italic = /italic|oblique/i.test(prop3(el, "font-style", getComputed) ?? "");
     let font = null;
-    const named = families.filter((family2) => !/^(sans-serif|serif|monospace|cursive|fantasy|system-ui)$/i.test(family2));
+    const named = families2.filter((family) => !/^(sans-serif|serif|monospace|cursive|fantasy|system-ui)$/i.test(family));
     let at2 = 0;
     for (; at2 < named.length; at2++) {
       font = await text14.fontUrl?.(named[at2], { weight, italic }) ?? null;
       if (font) break;
     }
     if (!font) {
-      result.fallbacks.push({ text: raw, reason: `no font file for "${families.join(", ") || "the inherited family"}"` });
+      result.fallbacks.push({ text: raw, reason: `no font file for "${families2.join(", ") || "the inherited family"}"` });
       continue;
     }
     let fill2 = null;
     if (text14.characters && !new RegExp("^\\p{ASCII}*$", "u").test(raw)) {
       const later = [];
-      for (const family2 of named.slice(at2 + 1)) {
-        const f = await text14.fontUrl?.(family2, { weight, italic }) ?? null;
+      for (const family of named.slice(at2 + 1)) {
+        const f = await text14.fontUrl?.(family, { weight, italic }) ?? null;
         if (f) later.push({ fontUrl: f.url, ...f.variations ? { variations: f.variations } : {} });
       }
       const place2 = { at: el, document: doc.body ?? doc.documentElement };
@@ -196176,13 +196497,13 @@ function cliResolveFont(host, onFill) {
     if (!text14?.fontUrl) return null;
     const weight = numericWeight(style.fontWeight ?? null);
     const italic = /italic|oblique/i.test(style.fontStyle ?? "");
-    const families = familyStack(style.fontFamily ?? null).filter((family2) => !/^(sans-serif|serif|monospace|cursive|fantasy|system-ui)$/i.test(family2));
-    for (let i = 0; i < families.length; i++) {
-      const font = await text14.fontUrl(families[i], { weight, italic });
+    const families2 = familyStack(style.fontFamily ?? null).filter((family) => !/^(sans-serif|serif|monospace|cursive|fantasy|system-ui)$/i.test(family));
+    for (let i = 0; i < families2.length; i++) {
+      const font = await text14.fontUrl(families2[i], { weight, italic });
       if (!font) continue;
       if (!text14.characters) return font;
       const later = async function* () {
-        for (const fam of families.slice(i + 1)) {
+        for (const fam of families2.slice(i + 1)) {
           const f = await text14.fontUrl(fam, { weight, italic });
           if (f) yield { fontUrl: f.url, ...f.variations ? { variations: f.variations } : {} };
         }
@@ -197379,13 +197700,13 @@ async function applyBrandVars(el, host) {
     const semantic = /^color\.semantic\.([a-z-]+)$/.exec(swatch.path);
     if (semantic) el.style.setProperty("--brand-" + semantic[1], value2);
   }
-  let family2 = [];
+  let family = [];
   try {
-    family2 = await host.tokens.family?.("primary") ?? [];
+    family = await host.tokens.family?.("primary") ?? [];
   } catch {
-    family2 = [];
+    family = [];
   }
-  for (const [name, value2] of brandLeadVars(family2)) el.style.setProperty(name, value2);
+  for (const [name, value2] of brandLeadVars(family)) el.style.setProperty(name, value2);
 }
 function shippedSystemLabel(name) {
   if (!name) return "Lolly";
@@ -197627,8 +197948,8 @@ function withHost(profile2, fn, opts = {}) {
 import { createServer } from "node:http";
 import { spawn as spawn2 } from "node:child_process";
 import { readFile as readFile27, stat as stat5 } from "node:fs/promises";
-import { existsSync as existsSync20 } from "node:fs";
-import { join as join32, resolve as resolve4, extname, normalize as normalize2 } from "node:path";
+import { existsSync as existsSync22 } from "node:fs";
+import { join as join33, resolve as resolve4, extname, normalize as normalize2 } from "node:path";
 
 // services/mcp/src/egress.ts
 import { lookup as lookup2 } from "node:dns/promises";
@@ -197749,18 +198070,18 @@ async function webShellBase() {
 }
 function webShellReady(env = process.env) {
   if (env.LOLLY_WEB_BASE) return true;
-  return existsSync20(join32(env.LOLLY_WEB_DIST || join32(REPO_ROOT, "shells", "web", "dist"), "index.html"));
+  return existsSync22(join33(env.LOLLY_WEB_DIST || join33(REPO_ROOT, "shells", "web", "dist"), "index.html"));
 }
 async function buildAndServe() {
-  const dist2 = process.env.LOLLY_WEB_DIST || join32(REPO_ROOT, "shells", "web", "dist");
-  if (!existsSync20(join32(dist2, "index.html"))) {
-    if (!existsSync20(join32(REPO_ROOT, "shells", "web", "package.json"))) {
+  const dist2 = process.env.LOLLY_WEB_DIST || join33(REPO_ROOT, "shells", "web", "dist");
+  if (!existsSync22(join33(dist2, "index.html"))) {
+    if (!existsSync22(join33(REPO_ROOT, "shells", "web", "package.json"))) {
       throw new Error(
         `No built web shell at ${dist2}. Set LOLLY_WEB_DIST to a prebuilt shell, or LOLLY_WEB_BASE to a running one. Tier-B (pdf/video/HTML-raster) needs it; SVG/data formats render without it.`
       );
     }
     await buildWebShell();
-    if (!existsSync20(join32(dist2, "index.html"))) throw new Error(`Web shell build produced no ${dist2}/index.html`);
+    if (!existsSync22(join33(dist2, "index.html"))) throw new Error(`Web shell build produced no ${dist2}/index.html`);
   }
   return serveDist(dist2);
 }
@@ -197785,8 +198106,8 @@ function serveDist(dist2) {
         res.writeHead(403).end();
         return;
       }
-      if (urlPath === "/" || !existsSync20(filePath) || !(await stat5(filePath)).isFile()) {
-        filePath = join32(root2, "index.html");
+      if (urlPath === "/" || !existsSync22(filePath) || !(await stat5(filePath)).isFile()) {
+        filePath = join33(root2, "index.html");
       }
       const data = await readFile27(filePath);
       res.setHeader("Content-Type", MIME3[extname(filePath)] ?? "application/octet-stream");
@@ -197938,13 +198259,13 @@ function credentialText(readback) {
   if (days !== asked) return `Content Credentials: in this file, but the certificate runs ${days} days, not the ${asked} asked for.`;
   return `Content Credentials: in this file, ${selfSigned ? "self-signed, " : ""}valid for ${days} days.`;
 }
-function designRecordText(record51) {
-  const words4 = designRecordWords(record51, { skills: false, page: false });
-  const guided = guidedByWords(record51?.brandSkills);
+function designRecordText(record52) {
+  const words4 = designRecordWords(record52, { skills: false, page: false });
+  const guided = guidedByWords(record52?.brandSkills);
   const said = [
     words4 && `Recorded the design system: ${words4}.`,
     guided && `Recorded as guided by: ${guided}.`,
-    record51?.brandPage && `Recorded the brand page address: ${record51.brandPage}.`
+    record52?.brandPage && `Recorded the brand page address: ${record52.brandPage}.`
   ].filter(Boolean);
   return said.length ? `${said.join(" ")} Pass madeWith: false to leave the record out.` : "";
 }
@@ -198101,18 +198422,19 @@ async function applyEmojiRequest(runtime, host, request3) {
   });
   return warnings2;
 }
-async function mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, canvasSize) {
+async function mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, canvasSize, communication) {
   const tool = await loadToolCached(toolId);
   await prerenderSongInputs(tool.manifest.inputs ?? [], values, host);
   const runtime = await createRuntime(tool, host, values, {
     ...tokenSelection ? { tokenSelection } : {},
-    ...canvasSize ? { canvasSize } : {}
+    ...canvasSize ? { canvasSize } : {},
+    communication
   });
   const canvas = dom.window.document.getElementById("canvas");
   if (!canvas) throw new RenderError("render canvas missing");
   followRuntimeSelection(host, runtime.tokenSelection, tokenSelection);
   const ignoredThemes = ignoredThemeNotes(runtime.ignoredTokenChoices, tool.manifest.name);
-  const warnings2 = [...ignoredThemes, ...await applyEmojiRequest(runtime, host, emoji)];
+  const warnings2 = [...runtime.communicationIssues.map((issue2) => issue2.message), ...ignoredThemes, ...await applyEmojiRequest(runtime, host, emoji)];
   canvas.innerHTML = runtime.getHydrated();
   await runtime.applyEmojiToDom(canvas);
   return { runtime, canvas, warnings: warnings2 };
@@ -198166,9 +198488,9 @@ function resolveEmojiSetName(named, sets) {
   }
   return { error: `Unknown emoji set "${raw}". Registered sets: ${registered}.` };
 }
-async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, productionContract, tokenSelection, size = {}) {
+async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, productionContract, tokenSelection, size = {}, communication) {
   return withHost(profile2, async (dom, host, run3) => {
-    const { runtime, canvas, warnings: warnings2 } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas);
+    const { runtime, canvas, warnings: warnings2 } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication);
     let resvg;
     if (size.admit) {
       const root2 = drawnRootSvg(canvas);
@@ -198203,8 +198525,8 @@ async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, producti
       blob = await runtime.export(canvas, fmt6, {
         ...sized,
         ingredientSink: drawn2.pictures,
-        onExportRoute: (record51) => {
-          drawn2.route = record51;
+        onExportRoute: (record52) => {
+          drawn2.route = record52;
         },
         ...resvg ? { onDraftMark: (on3) => {
           resvg.facts.draftMark = on3;
@@ -198341,13 +198663,13 @@ function pinBrowsersPath() {
   }
 }
 async function browserInstalled2(env = process.env) {
-  if (env.LOLLY_BROWSER_PATH) return existsSync21(env.LOLLY_BROWSER_PATH);
+  if (env.LOLLY_BROWSER_PATH) return existsSync23(env.LOLLY_BROWSER_PATH);
   if (env.LOLLY_BROWSER_CHANNEL) return true;
   pinBrowsersPath();
   try {
     const { chromium } = await import("playwright-core");
     const path = chromium.executablePath();
-    return !!path && existsSync21(path);
+    return !!path && existsSync23(path);
   } catch {
     return false;
   }
@@ -198480,7 +198802,8 @@ async function renderTierB(toolId, query2, fmt6, o) {
 }
 async function designSessionOf(query2) {
   const tool = await loadToolCached("design");
-  const values = parseUrlState(await expandQuery(query2), tool.manifest).values;
+  const state = parseUrlState(await expandQuery(query2), tool.manifest);
+  const values = { ...state.values, ...state.communication ? { __communication: state.communication } : {} };
   return packageDesignSession(values, { label: "Design" });
 }
 async function stampC2pa(bytes2, fmt6, manifest, values, o, ingredients = [], meta = null, drawn2 = null, carried = null) {
@@ -198509,7 +198832,7 @@ async function credentialAndRecord(out, o) {
   let bytes2 = out.bytes;
   const inFile = out.tier.startsWith("B") ? await recordedDesignInFile(out.bytes, o.exportFmt) : o.recorded;
   const skills = out.tier.startsWith("B") && o.merged.madeWith !== false ? o.merged.brandSkills ?? [] : [];
-  const record51 = skills.length ? { ...inFile ?? {}, brandSkills: skills } : inFile;
+  const record52 = skills.length ? { ...inFile ?? {}, brandSkills: skills } : inFile;
   let stamped = false;
   if (!o.sampled && o.merged.c2pa?.on && C2PA_FORMATS.includes(o.exportFmt) && !(o.exportFmt === "pdf" && o.merged.password)) {
     let carried = null;
@@ -198522,7 +198845,7 @@ async function credentialAndRecord(out, o) {
     } catch {
     }
     try {
-      bytes2 = await stampC2pa(bytes2, o.exportFmt, o.manifest, o.values, o.merged, o.placed, record51, out.tier.startsWith("B") ? null : o.drawn ?? null, carried);
+      bytes2 = await stampC2pa(bytes2, o.exportFmt, o.manifest, o.values, o.merged, o.placed, record52, out.tier.startsWith("B") ? null : o.drawn ?? null, carried);
       stamped = true;
     } catch (e) {
       o.warnings.push(`Content Credentials not attached - ${e.message}`);
@@ -198659,7 +198982,7 @@ async function renderCandidateBytes(toolId, query2, o = {}) {
     out = { ...await renderTierB(toolId, q, exportFmt, merged), mime: mimeForFormat2(deliveredFormat), tier: "B" };
   } else if (TIER_A.has(exportFmt) && !floatScene) {
     try {
-      const r5 = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile2, emoji, productionContract, st.tokenSelection, { canvas: canvasSize });
+      const r5 = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile2, emoji, productionContract, st.tokenSelection, { canvas: canvasSize }, st.communication);
       placed2 = r5.ingredients;
       drawn2 = r5.drawn;
       evaluation = r5.rights;
@@ -198684,7 +199007,7 @@ async function renderCandidateBytes(toolId, query2, o = {}) {
         canvas: canvasSize,
         ...both ? { svg: { width: requested.width, height: requested.height } } : {},
         admit: { ...px3 ? { width: px3 } : {}, ...pxBoth ? { height: pxBoth } : {} }
-      });
+      }, st.communication);
       placed2 = svg.ingredients;
       evaluation = svg.rights;
       recorded2 = svg.meta;
@@ -198715,6 +199038,16 @@ async function renderCandidateBytes(toolId, query2, o = {}) {
     try {
       warnings2.push(...await browserTierThemeNotes(toolId, profile2, st.tokenSelection));
     } catch {
+    }
+    if (st.communication) {
+      try {
+        warnings2.push(...await withHost(profile2, async (_dom, host) => {
+          if (!host.tokens?.snapshot) return ["The communication kind could not be checked: this host supplies no token document."];
+          return communicationIssues((await host.tokens.snapshot()).document, st.communication).map((issue2) => issue2.message);
+        }, { tokenSelection: st.tokenSelection }));
+      } catch {
+        warnings2.push("The communication kind could not be checked against the design system.");
+      }
     }
   }
   let bytes2 = out.bytes;
@@ -198953,8 +199286,8 @@ init_design_system2();
 init_src();
 init_content_roots();
 init_state_dir();
-import { existsSync as existsSync22, readFileSync as readFileSync11 } from "node:fs";
-import { isAbsolute as isAbsolute3, join as join36, resolve as resolve5 } from "node:path";
+import { existsSync as existsSync24, readFileSync as readFileSync11 } from "node:fs";
+import { isAbsolute as isAbsolute3, join as join37, resolve as resolve5 } from "node:path";
 var PRESET_ASSET_TAGS = ["slides", "rebrand-preset"];
 var PRESET_FILE_VERSION = 1;
 var PERSONAL_PRESETS_FILE = "rebrand-presets.json";
@@ -199149,7 +199482,7 @@ function packPresetFiles(roots2) {
   });
 }
 function personalPresetsFile(opts = {}) {
-  return opts.personalFile ?? join36(stateDir(opts.env ?? process.env), PERSONAL_PRESETS_FILE);
+  return opts.personalFile ?? join37(stateDir(opts.env ?? process.env), PERSONAL_PRESETS_FILE);
 }
 function listPresets(opts = {}) {
   const presets = [];
@@ -199185,7 +199518,7 @@ function listPresets(opts = {}) {
       }
     }
   }
-  if (existsSync22(personalFile)) {
+  if (existsSync24(personalFile)) {
     try {
       const sorted = sortEntries(readPresetFile(personalFile), { origin: "personal", file: personalFile });
       const packIds = /* @__PURE__ */ new Set([
@@ -201255,7 +201588,7 @@ init_src2();
 init_raster_child();
 import { readFile as readFile30 } from "node:fs/promises";
 import { extname as extname2, resolve as resolve6, sep as sep2 } from "node:path";
-import { fileURLToPath as fileURLToPath13 } from "node:url";
+import { fileURLToPath as fileURLToPath15 } from "node:url";
 var B642 = /^[A-Za-z0-9+/]*={0,2}$/;
 var RASTER_DATA = /^data:image\/(png|jpeg|gif|webp);base64,([A-Za-z0-9+/=\s]*)$/i;
 var SVG_DATA = /^data:image\/svg\+xml(;charset=[\w-]+)?(;base64)?,([\s\S]*)$/i;
@@ -201264,7 +201597,7 @@ var MAX_INLINE_BYTES = 16 * 1024 * 1024;
 var MAX_NESTING = 3;
 function localPath(href) {
   try {
-    if (/^file:\/\//i.test(href)) return fileURLToPath13(href);
+    if (/^file:\/\//i.test(href)) return fileURLToPath15(href);
     if (href.startsWith("/")) return decodeURIComponent(href);
   } catch {
   }
@@ -203305,7 +203638,7 @@ function checkToolDef(p) {
     outputSchema: CHECK_OUTPUT_SCHEMA
   };
 }
-var record45 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+var record46 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var DESIGN_ARGS = ["toolId", "inputs", "templateId", "presetId", "motionTiming", "layerOperations", "layerPatches"];
 var KNOWN_ARGS = /* @__PURE__ */ new Set(["file", "document", "source", "inventory", "edits", "strict", "theme", "themes", "browser", "pageCap", ...DESIGN_ARGS]);
 var MIME_EXT3 = {
@@ -203415,10 +203748,10 @@ async function inputOf2(args, resolveDesign, ctx) {
     return { bytes: new TextEncoder().encode(JSON.stringify({ values: resolved2.values })), name: "design.json", manifest: resolved2.manifest };
   }
   const document2 = args.document;
-  if (!record45(document2)) throw new ToolCodeError("request.invalid", "document must be a compiled Design document (an object), as lolly_compile returns it.");
+  if (!record46(document2)) throw new ToolCodeError("request.invalid", "document must be a compiled Design document (an object), as lolly_compile returns it.");
   if (document2.toolId !== void 0 && document2.toolId !== "design")
     throw new ToolCodeError("input.unsupported", `This document was compiled by ${JSON.stringify(document2.toolId)}; lolly_check reads Design documents.`);
-  const values = record45(document2.values) ? document2.values : document2;
+  const values = record46(document2.values) ? document2.values : document2;
   return { bytes: new TextEncoder().encode(JSON.stringify({ values })), name: "document.json" };
 }
 async function sourceOf(args, ctx) {
@@ -203461,8 +203794,8 @@ function editsOf(args) {
   if (problems.length) throw new ToolCodeError("request.invalid", `edits: ${problems.slice(0, 3).join(" ")}`);
   return edits;
 }
-function familiesLine(families) {
-  return Object.entries(families).map(([name, f]) => `${name} ${f.state}`).join(", ");
+function familiesLine(families2) {
+  return Object.entries(families2).map(([name, f]) => `${name} ${f.state}`).join(", ");
 }
 async function callCheck(args, resolveDesign, env = process.env, limits = structuredLimitsFor(env), deps = {}) {
   const ctx = { env, limits };
@@ -204000,7 +204333,7 @@ var MEASURE_TEXT_TOOL_DEF = {
   inputSchema: { type: "object", properties: ARGS, additionalProperties: false },
   outputSchema: MEASURE_TEXT_OUTPUT_SCHEMA
 };
-var record46 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+var record47 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 function numberArg(args, key2, opts = {}) {
   const raw = args[key2];
   if (raw === void 0 || raw === null) return void 0;
@@ -204078,8 +204411,8 @@ async function boxSpec(args, brief2) {
   return { spec, ...sized ? { note: sized } : {} };
 }
 function documentRows(doc) {
-  const top = record46(doc) ? doc : {};
-  const values = record46(top.values) ? top.values : top;
+  const top = record47(doc) ? doc : {};
+  const values = record47(top.values) ? top.values : top;
   const boxes2 = Array.isArray(doc) ? doc : values.boxes;
   if (!Array.isArray(boxes2)) throw new ToolCodeError("request.invalid", "document must be a Design document: a boxes array, {boxes}, or Design input values.");
   if (boxes2.length > MEASURE_TEXT_MAX_LAYERS * 4)
@@ -204140,7 +204473,7 @@ init_design_brief2();
 
 // packages/node-shell/src/token-report.ts
 init_src2();
-import { createHash as createHash14 } from "node:crypto";
+import { createHash as createHash15 } from "node:crypto";
 var TOKEN_REPORT_LIMITS = Object.freeze({
   /** Rows a token list returns when the caller gives no limit. */
   listDefault: 50,
@@ -204165,7 +204498,7 @@ var TokenReportError = class extends Error {
 };
 var clampWhole = (value2, fallback, min, max) => typeof value2 === "number" && Number.isFinite(value2) ? Math.min(max, Math.max(min, Math.trunc(value2))) : fallback;
 function tokenRevision(doc) {
-  return `sha256:${createHash14("sha256").update(canonicalJson(doc ?? null)).digest("hex")}`;
+  return `sha256:${createHash15("sha256").update(canonicalJson(doc ?? null)).digest("hex")}`;
 }
 function storedTokenChoices(doc) {
   return resolveTokenSelection(doc, {}).choices;
@@ -205249,7 +205582,7 @@ var COMPOSE_TOOL_DEF = {
   inputSchema: { type: "object", properties: ARGS2, additionalProperties: false },
   outputSchema: COMPOSE_OUTPUT_SCHEMA
 };
-var record49 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+var record50 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var NODE_CODE = {
   "spec.invalid": "spec.invalid",
   "inventory.invalid": "inventory.invalid",
@@ -205264,7 +205597,7 @@ function asComposeError2(err) {
 }
 function sizeArg(value2, parse2) {
   if (value2 === void 0 || value2 === null) return void 0;
-  const parsed = typeof value2 === "string" ? parse2(value2) : record49(value2) ? parse2(`${String(value2.width)}x${String(value2.height)}`) : null;
+  const parsed = typeof value2 === "string" ? parse2(value2) : record50(value2) ? parse2(`${String(value2.width)}x${String(value2.height)}`) : null;
   if (!parsed) throw new ToolCodeError("request.invalid", 'size is the artboard size in px: "1920x1080" or {width, height}.');
   return parsed;
 }
@@ -205286,7 +205619,7 @@ async function callCompose(args, env = process.env, limits = structuredLimitsFor
     const max = maxSlides(ctx);
     const sources = {};
     if (args.inventory !== void 0) {
-      if (!record49(args.inventory)) throw new ToolCodeError("inventory.invalid", "inventory is the content inventory lolly_read returns, as an object.");
+      if (!record50(args.inventory)) throw new ToolCodeError("inventory.invalid", "inventory is the content inventory lolly_read returns, as an object.");
       sources.inventory = args.inventory;
       const slides2 = args.inventory.slides ?? args.inventory.inventory?.slides;
       if (Array.isArray(slides2) && slides2.length > max) throw new ToolCodeError("request.invalid", `The inventory has ${slides2.length} slides; this server composes up to ${max} in one call.`);
@@ -205314,7 +205647,7 @@ async function callCompose(args, env = process.env, limits = structuredLimitsFor
       const sentence2 = `Suggested ${plural7(suggested.spec.slides.length, "slide")} on ${suggested.master.id} (${suggested.master.origin}); edit the spec, then call lolly_compose with it.`;
       return success2(sentence2, structured2, [], ctx, "output.too-large", "pass fewer slides.");
     }
-    if (!record49(args.spec) && !Array.isArray(args.spec)) throw new ToolCodeError("spec.invalid", "spec is required: {slides: [{archetype, slots}]}. Call with mode list for the archetypes.");
+    if (!record50(args.spec) && !Array.isArray(args.spec)) throw new ToolCodeError("spec.invalid", "spec is required: {slides: [{archetype, slots}]}. Call with mode list for the archetypes.");
     const slides = Array.isArray(args.spec) ? args.spec : args.spec.slides;
     if (Array.isArray(slides) && slides.length > max) throw new ToolCodeError("request.invalid", `The spec has ${slides.length} slides; this server composes up to ${max} in one call.`);
     if (args.theme !== void 0 && args.theme !== "light" && args.theme !== "dark") throw new ToolCodeError("request.invalid", "theme must be light or dark.");
@@ -205358,6 +205691,7 @@ var visual_intent_v1_schema_default = {
   ],
   properties: {
     version: { const: 1 },
+    communication: { type: "string", minLength: 1, maxLength: 160, pattern: "\\S", description: "The design system's own communication kind, carried as an opaque id." },
     purpose: {
       type: "string",
       enum: ["announce", "compare", "demonstrate", "direct", "explain", "identify", "invite", "offer", "present", "promote", "recognise", "report", "schedule"],
@@ -205443,6 +205777,7 @@ var intent_resolution_v1_schema_default = {
   required: ["format", "formatVersion", "intentDigest", "closed", "freeText", "prompt", "recordPrompt", "outcome", "surfaces", "purposeNeeded", "toolsConsidered"],
   properties: {
     format: { const: "lolly-intent-resolution" },
+    communication: { type: "string", minLength: 1, maxLength: 160, pattern: "\\S", description: "The design system's own communication kind, carried as an opaque id." },
     formatVersion: { const: 1 },
     intentDigest: { type: "string", pattern: "^sha256:[0-9a-f]{64}$" },
     closed: { $ref: "#/$defs/closed" },
@@ -205779,7 +206114,7 @@ init_src2();
 init_src();
 init_file_v1();
 init_design_lolly();
-import { createHash as createHash15 } from "node:crypto";
+import { createHash as createHash16 } from "node:crypto";
 
 // schemas/design-package-v1.schema.json
 var design_package_v1_schema_default = {
@@ -206188,7 +206523,7 @@ function packageToolDef(p) {
     outputSchema: PACKAGE_OUTPUT_SCHEMA
   };
 }
-var record50 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+var record51 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var DESIGN_ARGS2 = ["toolId", "inputs", "templateId", "presetId", "motionTiming", "layerOperations", "layerPatches"];
 var KNOWN_ARGS2 = /* @__PURE__ */ new Set(["document", "assets", "source", "label", "theme", "allowMissingMedia", ...DESIGN_ARGS2]);
 var MCP_HINTS = {
@@ -206220,7 +206555,7 @@ function assetsOf3(args, ctx) {
   if (args.assets === void 0) return [];
   if (!Array.isArray(args.assets)) throw new ToolCodeError("request.invalid", "assets is a list of {key, base64, name?}.");
   return args.assets.map((value2, i) => {
-    if (!record50(value2) || typeof value2.key !== "string" || !value2.key) throw new ToolCodeError("asset.invalid", `assets[${i}] needs a key: the image value the rows name the picture by.`);
+    if (!record51(value2) || typeof value2.key !== "string" || !value2.key) throw new ToolCodeError("asset.invalid", `assets[${i}] needs a key: the image value the rows name the picture by.`);
     const file = readFileArg2(value2, {
       max: maxFileBytes(ctx),
       what: `assets[${i}] (${value2.key})`,
@@ -206284,7 +206619,7 @@ async function callPackage(args, resolveDesign, env = process.env, limits = stru
       } catch (err) {
         throw new ToolCodeError("input.unsupported", `The compiled document could not be packaged: ${err instanceof Error ? err.message : String(err)}`);
       }
-      const sha2563 = createHash15("sha256").update(packed2.bytes).digest("hex");
+      const sha2563 = createHash16("sha256").update(packed2.bytes).digest("hex");
       const name2 = "document.lolly";
       const structured = { legacy: true, manifest: packed2.manifest, bytes: packed2.bytes.byteLength, sha256: sha2563 };
       const block2 = { type: "resource", resource: { uri: resourceUri2("package", sha2563, name2), mimeType: LOLLY_MIME2, blob: Buffer.from(packed2.bytes).toString("base64") } };
@@ -206349,10 +206684,10 @@ function isFileTransform(manifest) {
 // services/mcp/src/result-files.ts
 init_file_v1();
 init_delivery_v1();
-import { createHash as createHash16, createHmac, randomUUID as randomUUID3 } from "node:crypto";
+import { createHash as createHash17, createHmac, randomUUID as randomUUID4 } from "node:crypto";
 import { mkdtemp as mkdtemp4, readFile as readFile34, writeFile as writeFile7, unlink, rm as rm6 } from "node:fs/promises";
 import { tmpdir as tmpdir5 } from "node:os";
-import { join as join38 } from "node:path";
+import { join as join39 } from "node:path";
 var RESULT_LINK_THRESHOLD = 1024 * 1024;
 var RESULT_TTL_SEC = 300;
 var OWNER_LIMIT = 64 * 1024 * 1024;
@@ -206361,7 +206696,7 @@ var ENTRY_LIMIT = 200;
 var PATH_PATTERN = /^\/api\/mcp\/files\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function bearerPrincipal(header) {
   const bearer = /^Bearer\s+(.+)$/i.exec(header ?? "")?.[1]?.trim();
-  return bearer ? createHash16("sha256").update(bearer).digest("hex") : null;
+  return bearer ? createHash17("sha256").update(bearer).digest("hex") : null;
 }
 function privateFileScopeEnabled(env) {
   return env.LOLLY_MCP_PRIVATE_FILES === "1" && !!env.LOLLY_MCP_TOKEN?.trim() && !env.VERCEL && (env.LOLLY_MCP_REPLICAS === void 0 || env.LOLLY_MCP_REPLICAS === "1");
@@ -206414,16 +206749,16 @@ var ResultFiles = class {
   async hold(owner3, bytes2, mime2, name, origin, secret) {
     await this.prune();
     const release = this.reserve(owner3, bytes2.byteLength);
-    const id3 = randomUUID3();
+    const id3 = randomUUID4();
     const path = `/api/mcp/files/${id3}`;
     let file;
     try {
       const base = new URL(origin);
       const expires = Math.floor(this.now() / 1e3) + this.lifetimeSeconds;
-      this.directory ??= mkdtemp4(join38(tmpdir5(), "lolly-mcp-results-"));
-      file = join38(await this.directory, id3);
+      this.directory ??= mkdtemp4(join39(tmpdir5(), "lolly-mcp-results-"));
+      file = join39(await this.directory, id3);
       await writeFile7(file, bytes2, { flag: "wx", mode: 384 });
-      const digest2 = createHash16("sha256").update(bytes2).digest("hex");
+      const digest2 = createHash17("sha256").update(bytes2).digest("hex");
       const dt = await signDeliveryToken({ v: 1, kid: "mcp1", exp: expires, cls: "person-private" }, path, { canonicalHost: base.host, subject: owner3 }, await this.key(base.host, secret));
       const filename = safeFileName(name);
       this.entries.set(id3, { owner: owner3, path, file, expires, size: bytes2.byteLength, sha256: digest2, mime: /^[\w.+-]+\/[\w.+-]+(?:;[\x20-\x7e]*)?$/.test(mime2) ? mime2 : "application/octet-stream", name: filename });
@@ -206452,7 +206787,7 @@ var ResultFiles = class {
     const status = await verifyDeliveryToken(token2, path, { canonicalHost: host, cls: "person-private", pattern: PATH_PATTERN, subject: owner3, maxSkewSec: 0 }, /* @__PURE__ */ new Map([["mcp1", await this.key(host, secret)]]), Math.floor(this.now() / 1e3));
     if (status !== "ok") return null;
     const bytes2 = await readFile34(entry2.file);
-    if (bytes2.byteLength !== entry2.size || createHash16("sha256").update(bytes2).digest("hex") !== entry2.sha256) throw new Error("Private result integrity check failed.");
+    if (bytes2.byteLength !== entry2.size || createHash17("sha256").update(bytes2).digest("hex") !== entry2.sha256) throw new Error("Private result integrity check failed.");
     if (entry2.expires <= Math.floor(this.now() / 1e3)) return null;
     return { bytes: bytes2, mime: entry2.mime, name: entry2.name, etag: `"${entry2.sha256}"` };
   }
@@ -207006,8 +207341,9 @@ function applyDesignLayerPatches(toolId, manifest, inputs, value2, authoring = {
   notes.push(...applied.notes);
   return { ...inputs, boxes: applied.rows };
 }
-function validateToolInputs(manifest, inputs) {
-  const base = validateDocument({ kind: "inputs", manifest, value: inputs });
+async function validateToolInputs(manifest, inputs) {
+  const fonts = await readNodeFontTable();
+  const base = validateDocument({ kind: "inputs", manifest, value: inputs }, { fontFamilies: [...fonts.system, ...fonts.pack].map((face) => face.family) });
   const errors = [...base.errors];
   const warnings2 = [...base.warnings];
   const info = [];
@@ -207186,7 +207522,7 @@ var renderForLook = async (args) => {
   const tool = await loadToolCached(toolId).catch(() => null);
   if (!tool) return { error: `Tool not found: ${toolId}. Use lolly_list_tools.` };
   const resolved2 = await resolveInputs(toolId, tool.manifest, args);
-  const validation = validateToolInputs(tool.manifest, resolved2.inputs);
+  const validation = await validateToolInputs(tool.manifest, resolved2.inputs);
   if (!validation.ok) return { error: `Invalid inputs: ${validation.errors.map((e) => `${e.path}: ${e.message}`).join("; ")}` };
   const formats = (tool.manifest.render.formats ?? []).map((f) => f.toLowerCase());
   const format = formats.includes("svg") ? "svg" : formats.find((f) => ["png", "jpg", "jpeg", "webp"].includes(f));
@@ -207229,7 +207565,7 @@ async function callTool(name, args, holdResult) {
           const tool = await loadToolCached(toolId).catch(() => null);
           if (!tool) return errorResult2(`Tool not found: ${toolId}.`);
           const resolved2 = await resolveInputs(toolId, tool.manifest, args);
-          const validation = validateToolInputs(tool.manifest, resolved2.inputs);
+          const validation = await validateToolInputs(tool.manifest, resolved2.inputs);
           if (!validation.ok) return invalidInputs(validation);
           const compiled4 = await withHost({}, async (_dom, host) => compileDocument(tool, resolved2.inputs, { host }));
           if (name === "lolly_compile") return textOnly2(JSON.stringify({ ...compiled4, validation, ...resolved2.motion ? { motion: { times: resolved2.motion.times, changes: resolved2.motion.changes, detached: resolved2.motion.detached } } : {}, ...resolved2.template ? { template: resolved2.template } : {}, ...resolved2.authoring ? { authoring: resolved2.authoring } : {} }, null, 2));
@@ -207243,7 +207579,7 @@ async function callTool(name, args, holdResult) {
         const tool = await loadToolCached(toolId).catch(() => null);
         if (!tool) return errorResult2(`Tool not found: ${toolId}.`);
         const resolved2 = await resolveInputs(toolId, tool.manifest, args);
-        const validation = validateToolInputs(tool.manifest, resolved2.inputs);
+        const validation = await validateToolInputs(tool.manifest, resolved2.inputs);
         return textOnly2(JSON.stringify({ ...validation, ...resolved2.template ? { template: resolved2.template } : {}, ...resolved2.authoring ? { authoring: resolved2.authoring } : {} }, null, 2));
       }
       case "lolly_diff":
@@ -207312,7 +207648,7 @@ ${lines.join("\n")}`;
         if (!tool) return errorResult2(`Tool not found: ${toolId}.`);
         const resolved2 = await resolveInputs(toolId, tool.manifest, args);
         const inputs = resolved2.inputs;
-        const validation = validateToolInputs(tool.manifest, inputs);
+        const validation = await validateToolInputs(tool.manifest, inputs);
         if (!validation.ok) return invalidInputs(validation);
         const emoji = await emojiSettings(args);
         if ("error" in emoji) return errorResult2(emoji.error);
@@ -207342,7 +207678,7 @@ ${links.renderUrl ?? "(unavailable)"}${check2}`);
         if (!tool) return errorResult2(`Tool not found: ${toolId}. Use lolly_list_tools.`);
         const resolved2 = await resolveInputs(toolId, tool.manifest, args);
         const inputs = resolved2.inputs;
-        const validation = validateToolInputs(tool.manifest, inputs);
+        const validation = await validateToolInputs(tool.manifest, inputs);
         if (!validation.ok) return invalidInputs(validation);
         const guided = await brandSkillsSettings(args);
         if ("error" in guided) return errorResult2(guided.error);
@@ -207637,7 +207973,7 @@ init_design_brief();
 init_colour_roles();
 init_design_brief2();
 import { readFile as readFile35 } from "node:fs/promises";
-import { join as join39 } from "node:path";
+import { join as join40 } from "node:path";
 init_brand_skill_v1();
 init_src2();
 init_schema();
@@ -207763,12 +208099,12 @@ async function readResource(uri) {
     const skill = await brandSkillResource(uri);
     if (skill) return skill;
   }
-  if (uri === "lolly://skill") return { uri, mimeType: "text/markdown", text: await readFile35(join39(REPO_ROOT, "skills/lolly/SKILL.md"), "utf8") };
+  if (uri === "lolly://skill") return { uri, mimeType: "text/markdown", text: await readFile35(join40(REPO_ROOT, "skills/lolly/SKILL.md"), "utf8") };
   const sharedSkillMatch = /^lolly:\/\/skill\/((?:reference|examples)\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:md|json))$/.exec(uri);
   if (sharedSkillMatch) return {
     uri,
     mimeType: uri.endsWith(".json") ? "application/json" : "text/markdown",
-    text: await readFile35(join39(REPO_ROOT, "skills/lolly", sharedSkillMatch[1]), "utf8")
+    text: await readFile35(join40(REPO_ROOT, "skills/lolly", sharedSkillMatch[1]), "utf8")
   };
   const skillMatch = /^lolly:\/\/tool\/([a-z0-9-]+)\/skill$/.exec(uri);
   if (skillMatch) {
@@ -207804,15 +208140,15 @@ async function readResource(uri) {
 // services/mcp/src/file-resources.ts
 import { mkdtemp as mkdtemp5, writeFile as writeFile8, unlink as unlink2, rm as rm7 } from "node:fs/promises";
 import { tmpdir as tmpdir6 } from "node:os";
-import { join as join40 } from "node:path";
-import { randomUUID as randomUUID4 } from "node:crypto";
+import { join as join41 } from "node:path";
+import { randomUUID as randomUUID5 } from "node:crypto";
 
 // packages/node-shell/src/file-operations.ts
 init_file_operation_v1();
 init_file_v1();
 import { open as open2 } from "node:fs/promises";
 import { basename as basename4 } from "node:path";
-import { createHash as createHash17 } from "node:crypto";
+import { createHash as createHash18 } from "node:crypto";
 
 // packages/core/src/image-operation-v1.ts
 var DEFAULT_IMAGE_OPTIONS = { maxEdge: 0, quality: 0.92, background: "#ffffff" };
@@ -207956,7 +208292,7 @@ async function describeOperationFile(file, signal) {
   const format = detected === "jpg" ? "jpeg" : detected ?? file.name.split(".").pop()?.toLowerCase() ?? "unknown";
   const jxl = isJxl(bytes2) ? (await runJxl({ operation: "probe", bytes: bytes2 }, signal)).info : void 0;
   const dimensions = jxl ? { w: jxl.width, h: jxl.height } : imageDimensions(bytes2, file.type);
-  return { name: file.name, format, formatSource: detected ? "detected" : "declared", mime: mime[format] ?? (file.type || "application/octet-stream"), size: file.size, sha256: createHash17("sha256").update(bytes2).digest("hex"), ...dimensions ? { width: dimensions.w, height: dimensions.h } : {} };
+  return { name: file.name, format, formatSource: detected ? "detected" : "declared", mime: mime[format] ?? (file.type || "application/octet-stream"), size: file.size, sha256: createHash18("sha256").update(bytes2).digest("hex"), ...dimensions ? { width: dimensions.w, height: dimensions.h } : {} };
 }
 async function runNodeFileOperation(file, request3, signal, execution = "device") {
   return executeFileOperationV1(file, request3, {
@@ -208071,11 +208407,11 @@ var PrivateFileResources = class {
   }
   async save(owner3, file, role, source, report4) {
     const release = this.reserve(owner3, file.size);
-    const id3 = randomUUID4();
+    const id3 = randomUUID5();
     let path;
     try {
-      this.directory ??= mkdtemp5(join40(tmpdir6(), "lolly-private-files-"));
-      path = join40(await this.directory, id3);
+      this.directory ??= mkdtemp5(join41(tmpdir6(), "lolly-private-files-"));
+      path = join41(await this.directory, id3);
       const facts2 = await describeOperationFile(file);
       await writeFile8(path, Buffer.from(await file.arrayBuffer()), { flag: "wx", mode: 384 });
       const ref2 = { id: id3, version: facts2.sha256, role, facts: facts2, ...source ? { derivedFrom: { id: source.ref.id, version: source.ref.version, sha256: source.ref.facts.sha256 } } : {} };
@@ -208337,7 +208673,7 @@ init_src();
 import { lookup as lookup3 } from "node:dns/promises";
 import { request as request2 } from "node:https";
 import { BlockList as BlockList2, isIP as isIP3 } from "node:net";
-import Ajv9 from "ajv";
+import Ajv10 from "ajv";
 
 // packages/core/src/live-invite-v1.ts
 function readLiveInvitation(value2) {
@@ -208380,7 +208716,7 @@ var AGENT_TOOLS = LIVE_TOOLS.map((tool) => ({
   securitySchemes: [{ type: "noauth" }],
   _meta: { securitySchemes: [{ type: "noauth" }] }
 }));
-var ajv3 = new Ajv9({ strict: false });
+var ajv3 = new Ajv10({ strict: false });
 var validators2 = new Map(AGENT_TOOLS.map((tool) => [tool.name, ajv3.compile(tool.inputSchema)]));
 var transition = new BlockList2();
 for (const [network, prefix] of [["::ffff:0:0", 96], ["64:ff9b::", 96], ["64:ff9b:1::", 48], ["2002::", 16], ["2001::", 32]]) transition.addSubnet(network, prefix, "ipv6");
@@ -208562,10 +208898,10 @@ async function dispatch(req, context = {}) {
 
 // services/mcp/src/render-get.ts
 init_src2();
-import { createHash as createHash19 } from "node:crypto";
+import { createHash as createHash20 } from "node:crypto";
 
 // services/mcp/src/rate-limit.ts
-import { createHash as createHash18 } from "node:crypto";
+import { createHash as createHash19 } from "node:crypto";
 var RateLimitUnavailableError = class extends Error {
   code = "rate-limit-unavailable";
   constructor(message2 = "Durable rate limiter is unavailable") {
@@ -208698,7 +209034,7 @@ function createRateLimiter(env, namespace3 = "mcp", onWrite) {
   return new MemoryRateLimiter();
 }
 function digestKey(namespace3, scope2, subject) {
-  return createHash18("sha256").update(namespace3).update("\0").update(scope2).update("\0").update(subject).digest("hex");
+  return createHash19("sha256").update(namespace3).update("\0").update(scope2).update("\0").update(subject).digest("hex");
 }
 function normalizeRestUrl(raw) {
   let url;
@@ -209168,10 +209504,10 @@ async function renderGet(path, query2, opts) {
   for (const key2 of dropped) params2.delete(key2);
   const sorted = new URLSearchParams(params2);
   sorted.sort();
-  const etag = `"${createHash19("sha256").update(`${ENGINE_VERSION}|${index2.version}|${index2.generatedAt}|${match.toolId}.${fmt6}?${sorted.toString()}`).digest("hex").slice(0, 32)}"`;
+  const etag = `"${createHash20("sha256").update(`${ENGINE_VERSION}|${index2.version}|${index2.generatedAt}|${match.toolId}.${fmt6}?${sorted.toString()}`).digest("hex").slice(0, 32)}"`;
   const cacheHeaders = {
     ...deliveryHeaders("public-bounded", { tokenBearing: true }),
-    "cache-tag": renderTags([tag("x", "public-bounded"), tag("t", match.toolId), tag("e", ENGINE_VERSION.toLowerCase()), tag("c", createHash19("sha256").update(`${index2.version}|${index2.generatedAt}`).digest("hex").slice(0, 12))], "comma"),
+    "cache-tag": renderTags([tag("x", "public-bounded"), tag("t", match.toolId), tag("e", ENGINE_VERSION.toLowerCase()), tag("c", createHash20("sha256").update(`${index2.version}|${index2.generatedAt}`).digest("hex").slice(0, 12))], "comma"),
     vary: "Accept-Encoding",
     etag,
     "x-robots-tag": "noindex"
@@ -209260,7 +209596,7 @@ function renderFailure(e) {
 }
 
 // services/mcp/src/image-proxy.ts
-import { createHash as createHash20 } from "node:crypto";
+import { createHash as createHash21 } from "node:crypto";
 init_delivery_v1();
 var PATH_RE2 = /\/fetch-image$/;
 function matchImageProxyPath(path) {
@@ -209368,13 +209704,13 @@ async function proxyImage(reqUrl, opts) {
     if (name === "TimeoutError" || name === "AbortError") return errorResponse2(504, "That address took too long to answer.");
     return errorResponse2(502, `Couldn't fetch that URL: ${e.message}`);
   }
-  const etag = `"${createHash20("sha256").update(bytes2).digest("hex")}"`;
+  const etag = `"${createHash21("sha256").update(bytes2).digest("hex")}"`;
   const headers = {
     "content-type": rawType,
     ...deliveryHeaders(privateResponse ? "person-private" : "public-bounded", { boundedAgeSec: cacheAge, tokenBearing: true }),
     etag,
     vary: "Accept-Encoding",
-    ...!privateResponse ? { "cache-tag": renderTags([tag("x", "public-bounded"), tag("u", createHash20("sha256").update(parsed.toString()).digest("hex").slice(0, 12))], "comma") } : {},
+    ...!privateResponse ? { "cache-tag": renderTags([tag("x", "public-bounded"), tag("u", createHash21("sha256").update(parsed.toString()).digest("hex").slice(0, 12))], "comma") } : {},
     "content-security-policy": "sandbox",
     "x-content-type-options": "nosniff",
     "content-disposition": "inline",
@@ -209655,7 +209991,7 @@ function errorPage(message2) {
 }
 
 // services/mcp/src/gateway.ts
-import { createHash as createHash21 } from "node:crypto";
+import { createHash as createHash22 } from "node:crypto";
 
 // services/mcp/src/admission-namespace.ts
 function admissionNamespace(env) {
@@ -210023,7 +210359,7 @@ function createGateway(env = process.env, options2 = {}) {
         return;
       }
       const auth = String(req.headers["authorization"] || "anonymous");
-      const principal = open3 ? `ip:${clientIp(req, env)}` : createHash21("sha256").update(auth).digest("hex");
+      const principal = open3 ? `ip:${clientIp(req, env)}` : createHash22("sha256").update(auth).digest("hex");
       const refusal3 = await limited2(limiter, "mcp", principal, positiveInt(env.LOLLY_MCP_RPM, open3 ? 60 : 120));
       if (refusal3) return send(res, refusal3);
       const spent = await overBudget(budget3);
