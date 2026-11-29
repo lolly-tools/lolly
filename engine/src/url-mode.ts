@@ -946,7 +946,7 @@ export function serializeUrlState(model: UrlSerializableInput[], opts: Serialize
       params.set(input.id, String((input.value as AssetRef).url));
       continue;
     }
-    const str = coerceToString(input, input.value, opts.keepUserIds === true);
+    const str = coerceToString(input, input.value, opts.keepUserIds === true, opts.inlineBakedAssets === true);
     // A device-local `user/…` asset id never leaves the device (plan 171 made this
     // an engine guarantee, not a web-shell courtesy): omit the param entirely so
     // the recipient's tool falls back to its default instead of a dead ref.
@@ -1061,7 +1061,7 @@ function coerceFromString(input: InputSpec, raw: string): InputValue {
   }
 }
 
-function coerceToString(input: UrlSerializableInput, value: InputValue, keepUserIds = false): string {
+function coerceToString(input: UrlSerializableInput, value: InputValue, keepUserIds = false, inlineBakedAssets = false): string {
   if (input.type === 'boolean') return value ? '1' : '0';
   if (input.type === 'asset' && value && typeof value === 'object') {
     const ref = value as AssetRef;
@@ -1080,7 +1080,7 @@ function coerceToString(input: UrlSerializableInput, value: InputValue, keepUser
   // blocksForUrl still degrades baked refs so a frozen image never inlines its
   // data: URL into the query.
   if (input.type === 'blocks') {
-    const compact = encodeBlocksCompact(value, input.fields ?? [], { keepUserIds });
+    const compact = encodeBlocksCompact(value, input.fields ?? [], { keepUserIds, inlineBakedAssets });
     return compact ?? JSON.stringify(blocksForUrl(value) ?? []);
   }
   if (input.type === 'table') return encodeTableCompact(normalizeTableValue(value));
@@ -1164,7 +1164,7 @@ const HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
 export function encodeBlocksCompact(
   items: InputValue,
   fields: BlockFieldSpec[],
-  opts: { keepUserIds?: boolean } = {},
+  opts: { keepUserIds?: boolean; inlineBakedAssets?: boolean } = {},
 ): string | null {
   if (!Array.isArray(items) || !items.length || !fields.length) return null;
   const cell = (s: string): string => encodeURIComponent(s).replace(/~/g, '%7E');
@@ -1181,6 +1181,9 @@ export function encodeBlocksCompact(
       // Asset sub-fields hold an AssetRef - share its link-safe id (a baked ref
       // shares as its provenance URL via assetIdForUrl, never its data: bytes).
       if (f.type === 'asset') {
+        if (opts.inlineBakedAssets && isBakedRef(raw) && String((raw as AssetRef).url ?? '').startsWith('data:')) {
+          return cell(String((raw as AssetRef).url));
+        }
         const id = raw && typeof raw === 'object' ? assetIdForUrl(raw as AssetRef) : typeof raw === 'string' ? raw : '';
         return cell(id && (opts.keepUserIds || !String(id).startsWith('user/')) ? String(id) : '');
       }

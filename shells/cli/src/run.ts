@@ -59,6 +59,7 @@ import { isOn, rightsMode } from './args.ts';
 import type { HostV1, Profile, ExportOpts, IngredientCredential } from '@lolly-tools/core/host-v1';
 import { DESIGN_STILL_RASTER_FORMATS, type DesignExportRouteRecord } from '../../../engine/src/design-export-route.ts';
 import { note, warn, writeOut, isStrict } from './output.ts';
+import { checkRunInputs, reportMissingAssets } from './input-findings.ts';
 import { settleThemeChoices } from './token-axes-report.ts';
 import { EXIT, usageError, unavailableHere, refused, authError } from './exit-codes.ts';
 import { themeRuns, themedOutputPath, themesPlan } from './themes.ts';
@@ -679,6 +680,12 @@ async function runToolCliCandidate({ toolId, inputValues, params, repeated = {},
     values[input.id] = await loadFileRef(input.id, p) as unknown as InputValue;
   }
 
+  // `--document=<design.json|->` (plan 291 W5): a whole Design document, in any shape
+  // `lolly check` reads (a rows array, {boxes}, {values: {boxes}}, a saved session), its
+  // authoring keys lowered to stored rows here, before the values reach a runtime or a
+  // URL. Inputs given as their own flags keep their values.
+  if (params.document !== undefined) await applyDesignDocument(params.document, tool.manifest, values as Record<string, unknown>, params, params.file);
+
   // An `asset` input can also take the user's OWN local image (--logo=./brand.png), not
   // just a catalog id or a lolly.tools URL. When the ref's id resolves to a real file on
   // disk, load its bytes into a self-contained (baked) AssetRef here - the same in-memory
@@ -688,7 +695,8 @@ async function runToolCliCandidate({ toolId, inputValues, params, repeated = {},
   const { fileUrlIn } = await import('./block-files.ts');
   for (const input of tool.manifest.inputs ?? []) {
     if (input.type !== 'asset') continue;
-    const ref = values[input.id];
+    const rawRef = values[input.id];
+    const ref = typeof rawRef === 'string' ? { id: rawRef } : rawRef;
     const fileUrl = fileUrlIn(ref);
     if (fileUrl && fromLink(input.id)) {
       throw refused(`--${input.id}: the link sets "${fileUrl}", a file on this computer. A link cannot choose files for the CLI to read, so nothing was rendered. Type --${input.id}=<path> after the link instead.`, 'LINK_LOCAL_PATH');
@@ -804,6 +812,39 @@ async function runToolCliCandidate({ toolId, inputValues, params, repeated = {},
     note(`✓ Filled --${input.id} from ${dataPath} (${text.length} chars)`);
   }
 
+  const validationValues: Record<string, unknown> = { ...values };
+  const queryParams = new URLSearchParams(query);
+  const carried = new Map<string, boolean>();
+  const rawValues = new Map<string, string>();
+  for (const [key, raw] of queryParams) {
+    const input = tool.manifest.inputs.find(item => item.id === key || item.urlKey === key);
+    if (!input || RESERVED.has(key)) continue;
+    carried.set(input.id, !(usp.has(key) && !linkParams?.has(key)));
+    rawValues.set(input.id, raw);
+  }
+  for (const input of tool.manifest.inputs) {
+    const explicit = `input.${input.id}`;
+    if (params[explicit] !== undefined) {
+      carried.set(input.id, !!linkParams?.has(explicit));
+      rawValues.set(input.id, params[explicit]);
+    }
+    if (params[`${input.id}-data`] || (input.id === 'boxes' && params.document !== undefined)) {
+      carried.set(input.id, false);
+      rawValues.delete(input.id);
+    }
+  }
+  const findingFromLink = (id: string): boolean => carried.get(id) ?? (fromLink(id) || !Object.hasOwn(values, id));
+  for (const input of tool.manifest.inputs) {
+    if (findingFromLink(input.id)) continue;
+    const raw = rawValues.get(input.id) ?? null;
+    if (raw !== null && input.type === 'boolean' && !['true', 'false', '1', '0'].includes(raw)) validationValues[input.id] = raw;
+    if (raw !== null && ['blocks', 'table'].includes(input.type) && (raw.startsWith('[') || raw.startsWith('{'))) {
+      try { validationValues[input.id] = JSON.parse(raw); } catch { validationValues[input.id] = raw; }
+    }
+  }
+  checkRunInputs({ ...tool.manifest, inputs: [...tool.manifest.inputs, ...syntheticInputs(tool.manifest)] }, validationValues, findingFromLink);
+  const onDroppedAssets = (assets: readonly import('@lolly-tools/node-shell/render-integrity').DroppedAssetLike[]): void => reportMissingAssets(assets, findingFromLink);
+
   // Local pictures into blocks rows (block-files.ts): a path written into a row's
   // asset field is read from disk, then files given as arguments, `--<id>-file` or
   // a `--<id>-files` list each become one row of a dropToAdd input, as a drop does.
@@ -813,9 +854,13 @@ async function runToolCliCandidate({ toolId, inputValues, params, repeated = {},
     for (const input of tool.manifest.inputs ?? []) {
       const dataPath = params[`${input.id}-data`];
       if (input.type === 'blocks' && dataPath) dataDirs[input.id] = dirname(resolve(process.cwd(), dataPath));
+      else if (input.id === 'boxes' && params.document && params.document !== '-') dataDirs[input.id] = dirname(resolve(process.cwd(), params.document));
     }
     await bakeLocalBlockAssets(tool.manifest, values as Record<string, unknown>, { dataDirs, fromLink });
-    for (const { inputId, added } of await appendDroppedFiles({ manifest: tool.manifest, params, repeated, positionals: files, values: values as Record<string, unknown>, readStdin })) {
+    const missingFiles: import('@lolly-tools/node-shell/render-integrity').DroppedAssetLike[] = [];
+    const addedFiles = await appendDroppedFiles({ manifest: tool.manifest, params, repeated, positionals: files, values: values as Record<string, unknown>, readStdin, onMissing: asset => { missingFiles.push(asset); } });
+    reportMissingAssets(missingFiles, () => false);
+    for (const { inputId, added } of addedFiles) {
       note(`✓ Added ${added} picture${added === 1 ? '' : 's'} to --${inputId}`);
     }
     for (const row of await appendBrandPageLogos({ manifest: tool.manifest, params, repeated, values: values as Record<string, unknown>, linkParams: linkKeys })) {
@@ -827,12 +872,6 @@ async function runToolCliCandidate({ toolId, inputValues, params, repeated = {},
       if (url) note(`  More: ${url}`);
     }
   }
-
-  // `--document=<design.json|->` (plan 291 W5): a whole Design document, in any shape
-  // `lolly check` reads (a rows array, {boxes}, {values: {boxes}}, a saved session), its
-  // authoring keys lowered to stored rows here, before the values reach a runtime or a
-  // URL. Inputs given as their own flags keep their values.
-  if (params.document !== undefined) await applyDesignDocument(params.document, tool.manifest, values as Record<string, unknown>, params, params.file);
 
   // --share/--link: print a shareable lolly.tools link for the current inputs instead of
   // rendering (the CLI half of the web Share dialog + the TUI's `u`). Handled BEFORE the
@@ -1404,6 +1443,7 @@ async function runToolCliCandidate({ toolId, inputValues, params, repeated = {},
     // Where this shell's identity or intent credential takes the place of one the web shell writes first.
     const stampsOverBrowser = C2PA_FORMATS.includes(targetFormat) && !sampled && !/tiff$/i.test(targetFormat);
     const dims = {
+      onDroppedAssets,
       productionInputIds: productionContract?.requirements.filter(r => r.kind === 'input').map(r => r.location),
       onProductionInputs: (inputs: Record<string, string> | undefined) => { browserProductionInputs = inputs; },
       cuts, sampleTimes, motionBlur, sequenceRange,
@@ -1507,7 +1547,7 @@ async function runToolCliCandidate({ toolId, inputValues, params, repeated = {},
       // yields a blank raster - gate it. Tier B re-renders in a real browser whose host
       // has the capability, so hookErrors don't describe those bytes; renderViaWebShell
       // already throws if the browser produced nothing.
-      if (!usedBrowser) assertRenderOk({ hookErrors: runtime.hookErrors, format: targetFormat, bytes });
+      if (!usedBrowser) assertRenderOk({ hookErrors: runtime.hookErrors, droppedAssets: runtime.droppedAssets, onDroppedAssets, format: targetFormat, bytes });
       return bytes;
     };
 
@@ -1592,14 +1632,14 @@ async function runToolCliCandidate({ toolId, inputValues, params, repeated = {},
           : null;
         if (nativeDeck) {
           buf = Buffer.from(nativeDeck);
-          assertRenderOk({ hookErrors: runtime.hookErrors, format: targetFormat, bytes: buf });
+          assertRenderOk({ hookErrors: runtime.hookErrors, droppedAssets: runtime.droppedAssets, onDroppedAssets, format: targetFormat, bytes: buf });
         } else if (domFree) {
           attemptedDesignPdf = nativeDesignPdf;
           const blob = await runtime.export(exportNode, targetFormat, exportOpts);
           buf = Buffer.from(await blob.arrayBuffer());
           // The DOM-free render is this runtime's own output - a swallowed onInit failure
           // (e.g. an unavailable capability) yields an empty file. Refuse to write it.
-          assertRenderOk({ hookErrors: runtime.hookErrors, format: targetFormat, bytes: buf });
+          assertRenderOk({ hookErrors: runtime.hookErrors, droppedAssets: runtime.droppedAssets, onDroppedAssets, format: targetFormat, bytes: buf });
         } else {
           buf = await viaRaster();
         }
@@ -1618,10 +1658,10 @@ async function runToolCliCandidate({ toolId, inputValues, params, repeated = {},
         const designPdfFallback = attemptedDesignPdf && e instanceof Error && 'code' in e && e.code === 'DESIGN_PDF_BROWSER_REQUIRED';
         // A recorded hook failure stays fatal even if PDF/SVG admission refused before producing bytes.
         if ((designPdfFallback || ['svg', 'svgz'].includes(targetFormat.toLowerCase())) && runtime.hookErrors.length) {
-          assertRenderOk({ hookErrors: runtime.hookErrors, format: targetFormat, bytes: new Uint8Array() });
+          assertRenderOk({ hookErrors: runtime.hookErrors, droppedAssets: runtime.droppedAssets, onDroppedAssets, format: targetFormat, bytes: new Uint8Array() });
         }
         // A raster format the browser-free renderer refused (resvg-admission.ts) is handed on the same way.
-        if ((!designPdfFallback && !VECTOR_ESCALATABLE.has(targetFormat.toLowerCase()) && !isResvgRefusal(e)) || ['RenderIntegrityError', 'ExportHookError'].includes((e as Error)?.name)) throw e;
+        if ((!designPdfFallback && !VECTOR_ESCALATABLE.has(targetFormat.toLowerCase()) && !isResvgRefusal(e)) || ['CliError', 'RenderIntegrityError', 'ExportHookError'].includes((e as Error)?.name)) throw e;
         domFreeError = e as Error;
         note(
           `Note: "${targetFormat}" has no browser-free path for this tool (${firstLine(domFreeError.message)}). ` +
@@ -1659,7 +1699,7 @@ async function runToolCliCandidate({ toolId, inputValues, params, repeated = {},
       if (sampled || motionBlur || sequenceRange || password || !htmlFallback || finalFormat === 'html') { await teardownTierB(); throw exportFailure(targetFormat, e as Error, domFreeError); }
       const blob = await runtime.export(canvas, 'html', {});
       buf = Buffer.from(await blob.arrayBuffer());
-      assertRenderOk({ hookErrors: runtime.hookErrors, format: 'html', bytes: buf });
+      assertRenderOk({ hookErrors: runtime.hookErrors, droppedAssets: runtime.droppedAssets, onDroppedAssets, format: 'html', bytes: buf });
       finalFormat = 'html';
       webShellExport = false;
       replacesBrowserCredential = false;
@@ -2000,7 +2040,7 @@ const VECTOR_ESCALATABLE = new Set(['svg', 'svgz', 'emf', 'eps', 'eps-cmyk', 'dx
  * something true and actionable, and each is worded to survive being handled by name
  * rather than by phrase (see render-integrity.ts and raster.ts's deepSourceRefusal).
  */
-const REAL_RENDER_FAILURES = new Set(['RenderIntegrityError', 'ExportHookError', 'PdfFinishingError', 'DeepSourceError', 'FormatMismatchError']);
+const REAL_RENDER_FAILURES = new Set(['CliError', 'RenderIntegrityError', 'ExportHookError', 'PdfFinishingError', 'DeepSourceError', 'FormatMismatchError']);
 
 const firstLine = (s: string): string => String(s ?? '').split('\n')[0]!.trim();
 

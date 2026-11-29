@@ -500,6 +500,7 @@ export function paint(tview: ToolViewCtx): void {
 
   if (tview.pendingAutoExport) {
     tview.pendingAutoExport = false;
+    console.info('[lolly:assets] ' + JSON.stringify(runtime.droppedAssets));
     tview.exporting.linkExport().catch((err) => {
       tview.host.log?.('warn', `Auto-export did not start: ${String(err)}`);
       if (err instanceof LinkPasswordRefused) void noticeDialog({ title: t('This file was not written'), message: err.message });

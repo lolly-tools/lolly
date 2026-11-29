@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Browser exports may run for hours; only a lack of progress ends the wait. */
 import type { ConsoleMessage, Download, Page } from 'playwright-core';
+import type { DroppedAssetLike } from './render-integrity.ts';
 
 const MOTION_FORMATS = new Set(['mp4', 'webm', 'gif', 'apng', 'webp-anim']);
 
@@ -28,6 +29,7 @@ export function advancingProgress(): (report: ExportProgress) => boolean {
 
 export interface ExportWait {
   result: Promise<Download>;
+  droppedAssets: DroppedAssetLike[];
   dispose(): void;
 }
 
@@ -48,6 +50,7 @@ export async function waitForExport(page: Page, format: string, idleMs = exportI
     await page.exposeFunction('__lollyExportProgress', (report: ExportProgress) => { created.current?.(report); });
   }
   const advanced = advancingProgress();
+  const droppedAssets: DroppedAssetLike[] = [];
   let timer: ReturnType<typeof setTimeout>;
   let settled = false;
   let rejectWait: (error: Error) => void;
@@ -71,6 +74,15 @@ export async function waitForExport(page: Page, format: string, idleMs = exportI
   const crashed = () => fail(new Error('The export page crashed before producing a file.'));
   const exportError = (message: ConsoleMessage) => {
     const text = message.text();
+    if (text.startsWith('[lolly:assets] ')) {
+      try {
+        const value: unknown = JSON.parse(text.slice('[lolly:assets] '.length));
+        if (Array.isArray(value)) {
+          droppedAssets.splice(0, droppedAssets.length, ...value.filter((asset): asset is DroppedAssetLike =>
+            !!asset && typeof asset === 'object' && typeof asset.inputId === 'string' && typeof asset.id === 'string'));
+        }
+      } catch { /* Ignore unrelated or incomplete console data. */ }
+    }
     // The shell also says so when its WebGPU startup check fails (plan 295): it then
     // mounts no tool, so no export will ever start and waiting out the idle limit
     // would only hide the reason.
@@ -79,5 +91,5 @@ export async function waitForExport(page: Page, format: string, idleMs = exportI
   sink.current = onProgress;
   page.on('console', exportError); page.on('download', downloaded); page.on('close', closed); page.on('crash', crashed);
   touch();
-  return { result, dispose: () => fail(new Error('The export wait was cancelled.')) };
+  return { result, droppedAssets, dispose: () => fail(new Error('The export wait was cancelled.')) };
 }

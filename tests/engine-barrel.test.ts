@@ -616,6 +616,7 @@ const EXPECTED: readonly string[] = [
   'DEFAULT_ROW_LIMIT',
   'DEFAULT_XLSX_ROW_LIMIT',
   'DIGITAL_SOURCE_TYPE',
+  'DESIGN_MAX_GRADIENT_STOPS',
   'DOCUMENT_API_VERSION',
   'DashFitOpts',
   'DashSegment',

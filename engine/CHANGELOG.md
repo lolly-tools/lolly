@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.367.0
+
+- Input validation accepts design-system font selects and compares select values as text, with accepted values in each invalid-option finding. Typed CLI input and missing-picture findings warn by default, with an exit 2 refusal before writing under `--strict`.
+- Browser-bound block rows carry baked picture bytes. Design inspection reports local image paths and gradients beyond the shared stop limit. Node shells inspect missing assets from the renderer that produced the file.
+- No bridge member changed.
+
 ## 1.366.0
 
 - Document input validation accepts supplied catalog families on `brandFonts` fields. Brand checks compare every family in array-valued font tokens. HostV1 is unchanged.

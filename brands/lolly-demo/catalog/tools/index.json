@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-11-29T03:53:46.604Z",
+  "generatedAt": "2026-11-29T04:44:41.413Z",
   "tools": [
     {
       "id": "3d",
@@ -8550,7 +8550,7 @@
       "id": "org-chart",
       "name": "Flow Chart",
       "description": "Build flow charts on an open canvas - drag cards, connect them, and the lines route and stick to the boxes.",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "status": "community",
       "category": "everyone",
       "listed": false,
@@ -10850,7 +10850,7 @@
       "id": "signature",
       "name": "Signature",
       "description": "Sign with a finger, stylus or mouse and get a clean signature on transparency - SVG or PNG, no scanner, no photo of a bit of paper.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "status": "community",
       "category": "everyone",
       "tags": [

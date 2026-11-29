@@ -226,6 +226,7 @@ export async function appendDroppedFiles(opts: {
   values: Record<string, unknown>;
   readStdin: () => Promise<Buffer>;
   cwd?: string;
+  onMissing?: (asset: { inputId: string; id: string }) => void;
 }): Promise<Array<{ inputId: string; added: number }>> {
   const { manifest, params, repeated = {}, positionals = [], values, readStdin } = opts;
   const cwd = opts.cwd ?? process.cwd();
@@ -281,7 +282,13 @@ export async function appendDroppedFiles(opts: {
       if (src.path !== undefined) {
         const abs = resolve(cwd, src.path);
         try { bytes = new Uint8Array(await readFile(abs)); }
-        catch (e) { throw usageError(`${input.id}: cannot read "${src.label}" (${(e as Error).message}). Nothing was rendered.`, 'INPUT_UNREADABLE'); }
+        catch (e) {
+          if ((e as NodeJS.ErrnoException).code === 'ENOENT' && opts.onMissing) {
+            opts.onMissing({ inputId: `${input.id}.${field}`, id: src.label });
+            continue;
+          }
+          throw usageError(`${input.id}: cannot read "${src.label}" (${(e as Error).message}). Nothing was rendered.`, 'INPUT_UNREADABLE');
+        }
         name = basename(abs);
       }
       const mime = imageMime(name, bytes!);

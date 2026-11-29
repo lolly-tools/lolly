@@ -10,6 +10,7 @@
  */
 
 export const DESIGN_DOCUMENT_VERSION = 1 as const;
+export const DESIGN_MAX_GRADIENT_STOPS = 12;
 
 // Extended, never reordered: the wire value of each entry is a permanent contract
 // (`3d` joined it in plan 265 milestone 3, `web` in plan 288). A reader older than
@@ -310,6 +311,22 @@ export function inspectDesignV1(
         'Image layer has no asset.',
         id ? { layerId: id } : {}
       );
+    }
+    const image = assetId(row.image);
+    const localImage = image && (/^(?:file:|\.{1,2}[\\/]|[A-Za-z]:[\\/]|\\\\|\/(?!\/|catalog\/|tools\/))/.test(image)
+      || !/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(image) && /\.(?:svg|png|jpe?g|webp|gif|avif|tiff?|bmp)$/i.test(image));
+    const embedded = row.image && typeof row.image === 'object' && 'url' in row.image && String(row.image.url).startsWith('data:');
+    if (localImage && !embedded) {
+      finding(findings, 'design.image.local-path', 'warn', `${path}/image`,
+        `Image uses a local path: ${image}. Use an available asset id or embedded picture.`, id ? { layerId: id } : {});
+    }
+    const gradient = text(row.grad).trim().split('_').filter(Boolean);
+    if (/^(?:lin(?:ear)?|rad(?:ial)?|con(?:ic)?)(?:\.|$)/i.test(gradient[0] ?? '')) {
+      const stops = gradient.slice(/^[+-]?\d+(?:\.\d+)?$/.test(gradient[1] ?? '') ? 2 : 1);
+      if (stops.length > DESIGN_MAX_GRADIENT_STOPS) {
+        finding(findings, 'design.gradient.stops-cut', 'warn', `${path}/grad`,
+          `Gradient has ${stops.length} stops. At most ${DESIGN_MAX_GRADIENT_STOPS} stops are drawn.`, id ? { layerId: id } : {});
+      }
     }
     // A web page box draws its poster (its `image`) in every export, and a plain card
     // naming the site when there is none: a missing poster is worth a note, never a fault.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { assertRenderOk, inputFindingMessage, missingAssetMessage, type DroppedAssetLike } from './render-integrity.ts';
 import { forwardedExportRoute } from './export-route.ts';
 import { observeProductionInputs, type ProductionBrowserOptions } from './production-browser.ts';
 import { serializeMotionParams } from '../../../engine/src/motion-sampling.ts';
@@ -346,6 +347,7 @@ function noFileError(toolId: string, format: string, debug: DebugRecorder, reaso
 }
 
 export interface RenderDims extends ProductionBrowserOptions {
+  onDroppedAssets?: (assets: readonly DroppedAssetLike[]) => void;
   cuts?: number;
   motionBlur?: import('../../../engine/src/motion-sampling.ts').MotionBlur;
   sequenceRange?: import('../../../engine/src/motion-sampling.ts').MotionRange;
@@ -645,6 +647,7 @@ async function renderViaChromiumShell(
     if (!path) throw new BrowserError(`Download for "${toolId}" yielded no file.`);
     const bytes = new Uint8Array(await readFile(path));
     await download.delete().catch(() => {});
+    checkBrowserAssets(waiting, format, bytes, dims.onDroppedAssets);
     dims.onProductionInputs?.(observeInputs(bytes));
     return { bytes, mime: MIME[extname(download.suggestedFilename()).toLowerCase()] ?? MIME['.' + format.toLowerCase()] ?? 'application/octet-stream' };
   } catch (err) {
@@ -775,6 +778,7 @@ export async function renderVideoViaScreenshot(
     if (!path) throw new BrowserError(`Download for "${toolId}" yielded no file.`);
     const bytes = new Uint8Array(await readFile(path));
     await download.delete().catch(() => {});
+    checkBrowserAssets(waiting, format, bytes, dims.onDroppedAssets);
     return { bytes, mime: MIME['.' + format.toLowerCase()] ?? 'application/octet-stream' };
   } catch (err) {
     throw withDebugLog(err, `${toolId}.${format}`, debug);
@@ -833,6 +837,7 @@ export async function renderToolPackageViaWebShell(bytes: Uint8Array, toolId: st
     const download = await downloading;
     const path = await download.path(); if (!path) throw new BrowserError('The tool produced no output file.');
     const rendered = new Uint8Array(await readFile(path));
+    checkBrowserAssets(waiting, format, rendered);
     production.onProductionInputs?.(observeInputs(rendered));
     return rendered;
   } finally { waiting?.dispose(); await context.close(); }
@@ -1059,6 +1064,7 @@ async function exportOpenedSession(
     const out = new Uint8Array(await readFile(path));
     const filename = download.suggestedFilename();
     await download.delete().catch(() => {});
+    checkBrowserAssets(waiting, format, out, dims.onDroppedAssets);
     return { bytes: out, filename, ...(notes.length ? { notes } : {}) };
   } finally {
     page.off('console', onConsole);
@@ -1351,4 +1357,12 @@ export async function designChecksViaSession(
   } catch (err) {
     throw withDebugLog(err instanceof OpenSessionError ? new BrowserError(err.message) : err, 'design.check', debug);
   }
+}
+
+function checkBrowserAssets(waiting: ExportWait, format: string, bytes: Uint8Array, onDroppedAssets?: RenderDims['onDroppedAssets']): void {
+  assertRenderOk({ format, bytes, droppedAssets: waiting.droppedAssets,
+    onDroppedAssets: onDroppedAssets ?? (assets => {
+      for (const asset of assets) process.stderr.write(`Warning: ${inputFindingMessage(missingAssetMessage(asset))}\n`);
+    }),
+  });
 }

@@ -1388,3 +1388,5 @@ export type { EnrollmentPolicy, EnrollmentTrustBundle, EnrollmentProviderPolicy,
 export { fontFacesFromAssets, selectFontFaces } from './font-assets.ts';
 export type { AssetFontFace, RefusedFontAsset } from './font-assets.ts';
 export { designVariants, newDesignToolDraft, makeDesignInput, addArtboardChoice } from './design-tool/draft.ts';
+
+export { DESIGN_MAX_GRADIENT_STOPS } from '@lolly-tools/core/design-v1';

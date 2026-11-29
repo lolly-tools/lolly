@@ -19,6 +19,36 @@ import { assertRenderOk, isDegenerateSvg, RenderIntegrityError } from '../packag
 
 const enc = (s: string): Uint8Array => new TextEncoder().encode(s);
 
+test('missing assets are checked in every format, with an optional warning callback', () => {
+  const assets = [{ inputId: 'picture', id: 'northwind/logo/missing' }];
+  for (const format of ['svg', 'png', 'pdf']) {
+    const bytes = enc('<svg viewBox="0 0 1 1"><path d="M0 0h1v1H0z"/></svg>');
+    assert.throws(() => assertRenderOk({ format, bytes, droppedAssets: assets }), error => {
+      assert.ok(error instanceof RenderIntegrityError);
+      assert.equal(error.reason, 'asset-not-found');
+      assert.equal(error.exit, 2);
+      assert.match(error.message, /--picture: "northwind\/logo\/missing"/);
+      return true;
+    });
+    const seen: unknown[] = [];
+    assertRenderOk({ format, bytes, droppedAssets: assets, onDroppedAssets: value => { seen.push(...value); } });
+    assert.deepEqual(seen, assets);
+  }
+});
+
+test('Design inspection reports local paths and stops beyond the renderer limit', async () => {
+  const { inspectDesignV1, DESIGN_MAX_GRADIENT_STOPS } = await import('../packages/core/src/design-v1.ts');
+  const { parseGradientSpec, MAX_GRADIENT_STOPS } = await import('../engine/src/gradient-spec.ts');
+  assert.equal(DESIGN_MAX_GRADIENT_STOPS, MAX_GRADIENT_STOPS);
+  const grad = 'lin_90_' + Array.from({ length: MAX_GRADIENT_STOPS + 1 }, (_, i) => `123456-${i * 8}`).join('_');
+  assert.equal(parseGradientSpec(grad)!.stops.length, MAX_GRADIENT_STOPS);
+  const findings = inspectDesignV1([{ id: 'photo', kind: 'image', image: './northwind.png', w: 20, h: 20 }, { id: 'fill', kind: 'box', grad, w: 20, h: 20 }]).findings;
+  assert.ok(findings.some(item => item.id === 'design.image.local-path' && item.path === '/boxes/0/image'));
+  assert.ok(findings.some(item => item.id === 'design.gradient.stops-cut' && item.path === '/boxes/1/grad'));
+  const clean = inspectDesignV1([{ id: 'photo', kind: 'image', image: 'northwind/logo/primary', w: 20, h: 20 }, { id: 'fill', kind: 'box', grad: 'lin_90_123456_654321', w: 20, h: 20 }]);
+  assert.equal(clean.findings.some(item => ['design.image.local-path', 'design.gradient.stops-cut'].includes(item.id)), false);
+});
+
 // The exact shape brand-lockup emits when host.text is missing: empty geometry + only
 // the injected provenance elements, no drawable children.
 const DEGENERATE_SVG =
@@ -84,4 +114,21 @@ test('error message avoids the TUI HTML-fallback regex (/<svg>|requires an|brows
   assert.ok(hookMsg && !re.test(hookMsg), `hook-failed message must not match TUI fallback regex: ${hookMsg}`);
   assert.ok(svgMsg && !re.test(svgMsg), `degenerate-svg message must not match TUI fallback regex: ${svgMsg}`);
   assert.equal(hookErr.reason, 'hook-failed');
+});
+
+test('the browser receives unresolved ids to report its own missing assets', async () => {
+  const { restoreToolLinks } = await import('../shells/cli/src/raster.ts');
+  const model = [
+    { id: 'picture', type: 'asset', value: null },
+    { id: 'logos', type: 'blocks', fields: [{ id: 'logo', type: 'asset' }], value: [{ logo: null }] },
+  ];
+  const initial = { picture: { id: 'northwind/logo/primary' }, logos: [{ logo: { id: 'northwind/logo/partner' } }] };
+  const browser = restoreToolLinks(model, initial, true);
+  assert.deepEqual(browser[0]!.value, initial.picture);
+  assert.deepEqual(browser[1]!.value, initial.logos);
+  assert.equal(model[0]!.value, null);
+  assert.deepEqual(model[1]!.value, [{ logo: null }]);
+  const seen: unknown[] = [];
+  assertRenderOk({ format: 'png', bytes: enc('browser output'), droppedAssets: [], onDroppedAssets: assets => { seen.push(...assets); } });
+  assert.deepEqual(seen, [], 'a browser that resolved the references has no missing-asset warning');
 });

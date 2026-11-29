@@ -216,7 +216,7 @@ async function renderTierB(opts: Parameters<typeof renderRaster>[0], fmt: string
   // The emoji set and its treatment travel in the URL, exactly as they do in a share
   // link: Tier B is the web shell rendering the same address, so it has to be told
   // which set to draw from or it would fall back to the browser's own emoji font.
-  const model = opts.initial ? restoreToolLinks(runtime.getModel() as ModelItem[], opts.initial) : runtime.getModel();
+  const model = opts.initial ? restoreToolLinks(runtime.getModel() as ModelItem[], opts.initial, true) : runtime.getModel();
   // A Design document goes to the web shell as a session (plan 291 W9): its pictures
   // travel as files, so neither the address cap nor a dropped upload limits a deck.
   if (manifest.id === 'design' && process.env.LOLLY_VIDEO_CAPTURE !== 'screenshot') {
@@ -344,12 +344,16 @@ const toolLinkOf = (v: unknown): boolean => {
  * tier composes those links itself, so its URL has to carry them as the caller gave
  * them, or every such slot renders blank. Only an EMPTY slot whose input value was a
  * tool link is restored; blocks are matched by position and only when the count is
- * unchanged.
+ * unchanged. `allAssets` also restores other missing references so the browser
+ * reports the assets its own runtime could not resolve.
  */
-export function restoreToolLinks(model: readonly ModelItem[], initial: Record<string, unknown>): ModelItem[] {
+export function restoreToolLinks(model: readonly ModelItem[], initial: Record<string, unknown>, allAssets = false): ModelItem[] {
+  const shouldRestore = (value: unknown): boolean => allAssets
+    ? typeof value === 'string' && value.length > 0 || !!value && typeof value === 'object' && typeof (value as { id?: unknown }).id === 'string'
+    : toolLinkOf(value);
   return model.map((input) => {
     const given = initial[input.id];
-    if (input.type === 'asset') return input.value == null && toolLinkOf(given) ? { ...input, value: given } : input;
+    if (input.type === 'asset') return input.value == null && shouldRestore(given) ? { ...input, value: given } : input;
     if (input.type !== 'blocks' || !Array.isArray(input.value) || !Array.isArray(given) || given.length !== input.value.length) return input;
     const fields = (input.fields ?? []).filter(f => f.type === 'asset').map(f => f.id);
     let changed = false;
@@ -359,7 +363,7 @@ export function restoreToolLinks(model: readonly ModelItem[], initial: Record<st
       let next = item as Record<string, unknown>;
       for (const fid of fields) {
         const link = (source as Record<string, unknown>)[fid];
-        if (next[fid] == null && toolLinkOf(link)) { next = { ...next, [fid]: link }; changed = true; }
+        if (next[fid] == null && shouldRestore(link)) { next = { ...next, [fid]: link }; changed = true; }
       }
       return next;
     });
@@ -510,11 +514,12 @@ async function renderHdrStill(opts: {
   } else {
     const sourceDims: RenderDims = { ...dims, hdrParam: undefined, depth: undefined, imprint: false, c2pa: false };
     let bytes: Uint8Array;
+    const model = opts.initial ? restoreToolLinks(runtime.getModel() as ModelItem[], opts.initial, true) : runtime.getModel();
     if (manifest.id === 'design') {
       // The same session transport as the plain Tier B above (plan 291 W9).
-      bytes = await renderDesignSession(runtime, runtime.getModel() as ModelItem[], 'png', sourceDims, opts);
+      bytes = await renderDesignSession(runtime, model as ModelItem[], 'png', sourceDims, opts);
     } else {
-      const query = serializeUrlState(runtime.getModel() as never, { emoji:opts.emoji?.emoji, emojiFx:opts.emoji?.emojiFx, emojiStyle:opts.emoji?.emojiStyle, inlineBakedAssets: true, ...(runtime.tokenSelection ? { tokenSelection: runtime.tokenSelection } : {}), ...(runtime.madeWith?.() === false ? { madeWith: false } : {}) });
+      const query = serializeUrlState(model as never, { emoji:opts.emoji?.emoji, emojiFx:opts.emoji?.emojiFx, emojiStyle:opts.emoji?.emojiStyle, inlineBakedAssets: true, ...(runtime.tokenSelection ? { tokenSelection: runtime.tokenSelection } : {}), ...(runtime.madeWith?.() === false ? { madeWith: false } : {}) });
       const { renderViaWebShell } = await import('@lolly-tools/node-shell/webshell-render');
       ({ bytes } = await renderViaWebShell(manifest.id, query, 'png', sourceDims));
     }

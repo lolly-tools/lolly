@@ -40,6 +40,7 @@
 
 import { parseColor, colorToHexString, gradientStops, isNamedColor } from './css-color.ts';
 import type { ColorSpaceTag, ColorStop, HueDirection } from './css-color.ts';
+import { DESIGN_MAX_GRADIENT_STOPS } from '@lolly-tools/core/design-v1';
 
 /** The gradient shapes a spec can describe (CSS has a primitive for each). */
 export const GRADIENT_KINDS = ['linear', 'radial', 'conic'] as const;
@@ -53,7 +54,7 @@ export const DEFAULT_GRADIENT_SPACE: ColorSpaceTag = 'oklab';
  * untrusted input, and each stop drives an adaptive subdivision, so the work per
  * render has to be bounded. Extra stops are dropped, not an error.
  */
-export const MAX_GRADIENT_STOPS = 12;
+export const MAX_GRADIENT_STOPS = DESIGN_MAX_GRADIENT_STOPS;
 
 /** One authored stop: the colour exactly as written, and its position in percent. */
 export interface GradientSpecStop {

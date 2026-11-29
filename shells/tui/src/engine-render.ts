@@ -18,7 +18,7 @@ import { acceptedWarning, admitTierA, earlyStop, BROWSER_FREE_FLAG, flagNotAppli
 import { acceptedRoute, type NodeRouteRecord } from '@lolly-tools/node-shell/export-route';
 import { pixelWorkCount } from '@lolly-tools/node-shell/canvas';
 import { buildExportC2paOpts } from '@lolly-tools/node-shell/c2pa-opts';
-import { assertRenderOk } from '@lolly-tools/node-shell/render-integrity';
+import { inputFindingMessage, missingAssetMessage, assertRenderOk } from '@lolly-tools/node-shell/render-integrity';
 import { withoutSvgCredentials } from '@lolly-tools/node-shell/lolly-file';
 import { assertExportLocked, exportPasswordRefusal } from '@lolly-tools/node-shell/export-lock';
 import type { RenderDims } from '@lolly-tools/node-shell/webshell-render';
@@ -504,7 +504,7 @@ export async function exportToFile(
     try {
       const blob = await runtime.export(canvas, fmt, opts);
       const bytes = new Uint8Array(await blob.arrayBuffer());
-      assertRenderOk({ hookErrors: runtime.hookErrors, format: fmt, bytes });
+      assertRenderOk({ hookErrors: runtime.hookErrors, droppedAssets: runtime.droppedAssets, onDroppedAssets: assets => { for (const asset of assets) console.warn(inputFindingMessage(missingAssetMessage(asset))); }, format: fmt, bytes });
       return write(bytes, false, drawn);
     } catch (error) {
       // HTML artwork needs the same vector walker used by web and CLI exports, and a
@@ -525,7 +525,7 @@ export async function exportToFile(
   if (manifest.id === 'design' && fmt === 'png' && !floatScene && modelValues(runtime).editingRange !== 'hdr') {
     const still = await designStillHere(runtime, dom, dims);
     if (still && 'bytes' in still) {
-      assertRenderOk({ hookErrors: runtime.hookErrors, format: fmt, bytes: still.bytes });
+      assertRenderOk({ hookErrors: runtime.hookErrors, droppedAssets: runtime.droppedAssets, onDroppedAssets: assets => { for (const asset of assets) console.warn(inputFindingMessage(missingAssetMessage(asset))); }, format: fmt, bytes: still.bytes });
       return write(still.bytes, false, { pictures: still.ingredients, route: still.route });
     }
     if (still) refusedEarlier = [...(refusedEarlier ?? []), ...still.refusals];
@@ -550,7 +550,7 @@ export async function exportToFile(
       const { bytes: png } = await rasterizeTierAPng(tierA.svg, dims, manifest as { render?: { width?: number; height?: number } }, { placement: tierA.placement, meta: runtime.lastExportMeta ?? null });
       // Tier A rasterises the runtime's own SVG, so a swallowed hook failure yields a
       // blank PNG - gate it (the hookErrors signal catches what a byte-count can't).
-      assertRenderOk({ hookErrors: runtime.hookErrors, format: fmt, bytes: png });
+      assertRenderOk({ hookErrors: runtime.hookErrors, droppedAssets: runtime.droppedAssets, onDroppedAssets: assets => { for (const asset of assets) console.warn(inputFindingMessage(missingAssetMessage(asset))); }, format: fmt, bytes: png });
       if (!tierA.accepted) return write(png);
       // Drawn only because the user accepted that it may differ: said, and recorded in the credential.
       const warning = acceptedWarning(fmt.toUpperCase(), tierA.accepted);

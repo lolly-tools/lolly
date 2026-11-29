@@ -33,7 +33,7 @@ import { DATA_FORMATS } from '../../../engine/src/runtime.ts';
 import type { ToolManifest } from '../../../engine/src/loader.ts';
 // Relative imports (not `@lolly-tools/node-shell/...`): this file is inlined into the
 // Vercel MCP bundle, where a bare workspace specifier would dangle (see bridge.ts).
-import { assertRenderOk, RenderIntegrityError } from '@lolly-tools/node-shell/render-integrity';
+import { inputFindingMessage, missingAssetMessage, assertRenderOk, RenderIntegrityError } from '@lolly-tools/node-shell/render-integrity';
 import { isDeepFormat, DeepSourceError, needsFloatScene, drawnRootSvg, finishTierAPng } from '@lolly-tools/node-shell/raster';
 import { admitForResvg, isResvgRefusal, placeSvg, readLayout, ResvgRefusedError, routeRefusals, toolAdmission, type ResvgRouteFacts, type SvgPlacement } from '@lolly-tools/node-shell/resvg-admission';
 import { pixelWorkCount } from '@lolly-tools/node-shell/canvas';
@@ -714,7 +714,7 @@ async function renderTierA(
     // valid-but-empty file. Tier A only: Tier B re-renders in a real web shell whose
     // host has the full capability set, so these hookErrors don't describe its bytes.
     try {
-      assertRenderOk({ hookErrors: runtime.hookErrors, format: fmt, bytes });
+      assertRenderOk({ hookErrors: runtime.hookErrors, droppedAssets: runtime.droppedAssets, onDroppedAssets: assets => warnings.push(...assets.map(asset => inputFindingMessage(missingAssetMessage(asset)))), format: fmt, bytes });
     } catch (e) {
       if (e instanceof RenderIntegrityError) throw new RenderError(e.message);
       throw e;
@@ -1058,6 +1058,7 @@ async function renderTierB(
   query: string,
   fmt: string,
   o: RenderOpts,
+  warnings: string[],
 ): Promise<{ bytes: Uint8Array; mime: string; productionInputs?: Record<string, string> }> {
   return withBrowserJob(async () => {
   const base = await webShellBase();
@@ -1105,6 +1106,7 @@ async function renderTierB(
     const path = await download.path();
     if (!path) throw new RenderError(`Tier-B download for "${toolId}" yielded no file.`);
     const bytes = await readBoundedDownload(path);
+    assertRenderOk({ format: fmt, bytes, droppedAssets: waiting.droppedAssets, onDroppedAssets: assets => warnings.push(...assets.map(asset => inputFindingMessage(missingAssetMessage(asset)))) });
     await download.delete().catch(() => {});
     return { bytes, mime: mimeForFormat(fmt), productionInputs: observeInputs(bytes) };
   } finally {
@@ -1365,7 +1367,7 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
   const floatScene = needsFloatScene(toolId, values.editingRange, exportFmt, merged.hdr);
   if (floatScene && o.noBrowser) throw new RenderError('HDR Design composition requires the browser render tier.');
   if (sampled || st.motionBlur || st.sequenceRange) {
-    out = { ...(await renderTierB(toolId, q, exportFmt, merged)), mime: mimeForFormat(deliveredFormat), tier: 'B' };
+    out = { ...(await renderTierB(toolId, q, exportFmt, merged, warnings)), mime: mimeForFormat(deliveredFormat), tier: 'B' };
   } else if (TIER_A.has(exportFmt) && !floatScene) {
     try {
       const r = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile, emoji, productionContract, st.tokenSelection, { canvas: canvasSize }, st.communication);
@@ -1387,7 +1389,7 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
       placed = [];
       drawn = null;
       evaluation = null;
-      out = { ...(await renderTierB(toolId, q, exportFmt, merged)), tier: 'B' };
+      out = { ...(await renderTierB(toolId, q, exportFmt, merged, warnings)), tier: 'B' };
     }
   } else if (exportFmt === 'png' && formats.includes('svg') && !floatScene && values.editingRange !== 'hdr') {
     // SVG-native fast path: engine SVG → resvg PNG, no browser. A request with both
@@ -1427,13 +1429,13 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
       warnings.push(`SVG→PNG fast path unavailable (${(e as Error).message}); trying the browser tier.`);
       placed = [];
       evaluation = null;
-      out = { ...(await renderTierB(toolId, q, exportFmt, merged)), tier: 'B' };
+      out = { ...(await renderTierB(toolId, q, exportFmt, merged, warnings)), tier: 'B' };
     }
   } else {
     if (o.noBrowser) {
       throw new RenderError(`Format "${fmt}" needs the browser render tier, which is not available for this request.`);
     }
-    out = { ...(await renderTierB(toolId, q, exportFmt, merged)), tier: 'B' };
+    out = { ...(await renderTierB(toolId, q, exportFmt, merged, warnings)), tier: 'B' };
   }
 
   // A theme choice the tool ignores is reported by mountAndDraw on the browser-free

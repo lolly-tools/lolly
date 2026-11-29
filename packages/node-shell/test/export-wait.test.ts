@@ -11,6 +11,20 @@ class FakePage extends EventEmitter {
   asPage() { return this as unknown as Page; }
 }
 
+test('the export wait keeps only the browser runtime missing-asset report', async () => {
+  const page = new FakePage();
+  const waiting = await waitForExport(page.asPage(), 'png');
+  page.emit('console', { text: () => '[lolly:assets] not JSON' });
+  page.emit('console', { text: () => '[lolly:assets] [{"inputId":"picture","id":"northwind/logo/missing"},null,{}]' });
+  assert.deepEqual(waiting.droppedAssets, [{ inputId: 'picture', id: 'northwind/logo/missing' }]);
+  page.emit('console', { text: () => '[lolly:assets] []' });
+  assert.deepEqual(waiting.droppedAssets, []);
+  const download = {} as Download;
+  page.emit('download', download);
+  assert.equal(await waiting.result, download);
+  assert.equal(page.eventNames().length, 0);
+});
+
 test('motion gets ten minutes without progress, including animated WebP; overrides are seconds', () => {
   for (const format of ['mp4', 'WEBM', 'gif', 'apng', 'webp-anim']) assert.equal(exportIdleTimeout(format, ''), 600_000);
   assert.equal(exportIdleTimeout('pdf', ''), 90_000);

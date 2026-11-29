@@ -43,6 +43,11 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { configureOutput, resetOutput, recordedWarnings, strictExitCode } from '../shells/cli/src/output.ts';
+import { exitCodeFor } from '../shells/cli/src/exit-codes.ts';
+import { validateDocument } from '../engine/src/document-api.ts';
+import type { ToolManifest } from '../engine/src/loader.ts';
+import { packQuery } from '../engine/src/url-pack.ts';
 import { packEncrypted } from '../engine/src/url-pack.ts';
 import { sniffFormat, assertFormatBytes, FormatMismatchError } from '../packages/node-shell/src/format-sniff.ts';
 
@@ -123,6 +128,28 @@ await writeFile(
   join(root, 'tools', 'broken-tool', 'hooks.js'),
   'function onInit() { throw new Error("deliberate hook failure"); }\n',
 );
+
+const checkedManifest: ToolManifest = {
+  id: 'checked-tool', name: 'Lolly Demo', version: '1.0.0', engineVersion: '^1.0.0', status: 'community',
+  render: { width: 120, height: 80, formats: ['svg'] },
+  inputs: [
+    { id: 'picture', type: 'asset', label: 'Picture' },
+    { id: 'certKind', type: 'select', label: 'Kind', default: 'completion', urlKey: 'ck',
+      options: ['completion', 'achievement', 'award', 'appreciation'].map(value => ({ value, label: value })) },
+    { id: 'count', type: 'number', label: 'Count', min: 1, max: 5, default: 1 },
+    { id: 'enabled', type: 'boolean', label: 'Enabled', default: true },
+  ],
+};
+for (const m of [checkedManifest, {
+  ...checkedManifest, id: 'design', inputs: [{ id: 'boxes', label: 'Layers', type: 'blocks', fields: [
+    { id: 'id', type: 'text' }, { id: 'kind', type: 'text' }, { id: 'image', type: 'asset' },
+    { id: 'x', type: 'number' }, { id: 'y', type: 'number' }, { id: 'w', type: 'number' }, { id: 'h', type: 'number' },
+  ] }],
+}]) {
+  await mkdir(join(root, 'tools', m.id), { recursive: true });
+  await writeFile(join(root, 'tools', m.id, 'tool.json'), JSON.stringify(m));
+  await writeFile(join(root, 'tools', m.id, 'template.html'), VEC_TEMPLATE.replace('</svg>', '{{#each boxes}}{{#if image}}<image href="{{asset image}}" width="20" height="20"/>{{/if}}{{/each}}</svg>'));
+}
 
 // Pin the run → bridge chain to the fixture BEFORE the first import, and pin the
 // browser tier to a directory with no built shell so it is deterministically absent.
@@ -514,4 +541,209 @@ test('--export-report compares a requested size with the size in the file, and -
     () => run({ toolId: 'vec-tool', params: { 'export-report': outPath('json') }, outputPath: outPath('svg'), format: 'svg', share: true }),
     (e: Error & { kind?: string }) => { assert.equal(e.kind, 'CONFLICTING_FLAGS'); return true; },
   );
+});
+
+const CHANGE_NOTICE = 'From Lolly 1.5 this stops the run.';
+const checkedRun = (params: Record<string, string>, outputPath: string, extra: Partial<Parameters<typeof runToolCli>[0]> = {}) =>
+  run({ toolId: 'checked-tool', params: { 'no-provenance': '1', ...params }, outputPath, format: 'svg', ...extra });
+
+for (const picture of ['./northwind-missing.png', 'northwind/logo/missing']) {
+  test(`a typed missing picture warns, or refuses under --strict: ${picture}`, async () => {
+    resetOutput();
+    const out = outPath('svg');
+    const result = await checkedRun({ picture }, out);
+    assert.ok(existsSync(out));
+    assert.ok(result.stderr.includes(picture));
+    const warning = recordedWarnings().find(item => item.code === 'ASSET_UNRESOLVED');
+    assert.ok(warning?.message.endsWith(CHANGE_NOTICE));
+    configureOutput({ strict: true });
+    const strictOut = outPath('svg');
+    try {
+      await assert.rejects(() => checkedRun({ picture }, strictOut), error => {
+        assert.equal(exitCodeFor(error), 2);
+        assert.ok((error as Error).message.includes(picture));
+        assert.equal((error as { kind: string }).kind, 'ASSET_NOT_FOUND');
+        assert.doesNotMatch((error as Error).message, /From Lolly/);
+        assert.ok((error as Error).message.endsWith('Use an available asset id, picture URL or readable local picture path.'));
+        return true;
+      });
+      assert.equal(existsSync(strictOut), false);
+    } finally { resetOutput(); }
+  });
+}
+
+test('an asset id carried in a link still draws and warns in either mode', async () => {
+  for (const strict of [false, true]) {
+    resetOutput(); configureOutput({ strict });
+    try {
+      const out = outPath('svg');
+      await checkedRun({ picture: 'northwind/logo/missing' }, out, { linkParams: new Set(['picture']) });
+      assert.ok(existsSync(out));
+      const warning = recordedWarnings().find(item => item.code === 'ASSET_UNRESOLVED');
+      assert.ok(warning);
+      assert.doesNotMatch(warning.message, /From Lolly/);
+      assert.equal(strictExitCode(), strict ? 2 : null);
+    } finally { resetOutput(); }
+  }
+});
+
+test('a document reads pictures beside the document, and reports a missing path', async () => {
+  const doc = join(root, 'design.json');
+  const picture = join(root, 'northwind.svg');
+  await writeFile(picture, VEC_TEMPLATE);
+  const writeDocument = (image: string) => writeFile(doc, JSON.stringify({ boxes: [{ id: 'photo', kind: 'image', image, x: 0, y: 0, w: 20, h: 20 }] }));
+  await writeDocument('./northwind.svg');
+  resetOutput();
+  const good = outPath('svg');
+  await checkedRun({ document: doc }, good, { toolId: 'design' });
+  assert.match(await readFile(good, 'utf8'), /href="data:image\/svg\+xml;base64,/);
+  assert.equal(recordedWarnings().some(item => item.code === 'ASSET_UNRESOLVED'), false);
+  await writeDocument('./gone.png');
+  const out = outPath('svg');
+  const result = await checkedRun({ document: doc }, out, { toolId: 'design' });
+  assert.match(result.stderr, /--boxes.image: "\.\/gone.png"/);
+  assert.ok(existsSync(out));
+  configureOutput({ strict: true });
+  const strictOut = outPath('svg');
+  try {
+    await assert.rejects(() => checkedRun({ document: doc }, strictOut, { toolId: 'design' }), error => exitCodeFor(error) === 2);
+    assert.equal(existsSync(strictOut), false);
+  } finally { resetOutput(); }
+});
+
+test('typed select values warn with all options and strict mode refuses before writing', async () => {
+  resetOutput();
+  const out = outPath('svg');
+  const result = await checkedRun({ certKind: 'participation' }, out);
+  assert.match(result.stderr, /--certKind: "participation" is not an option\. Options: completion, achievement, award, appreciation\./);
+  assert.ok(existsSync(out));
+  assert.ok(recordedWarnings().find(item => item.code === 'INPUT_VALUE_UNKNOWN')?.message.endsWith(CHANGE_NOTICE));
+  configureOutput({ strict: true });
+  const strictOut = outPath('svg');
+  try {
+    await assert.rejects(() => checkedRun({ 'input.certKind': 'participation' }, strictOut), error => {
+      assert.equal(exitCodeFor(error), 2);
+      assert.equal((error as Error).message, '--certKind: "participation" is not an option. Options: completion, achievement, award, appreciation.');
+      return true;
+    });
+    assert.equal(existsSync(strictOut), false);
+  } finally { resetOutput(); }
+});
+
+test('--inputs keys and invalid scalar types are checked', async () => {
+  const inputs = join(root, 'inputs.json');
+  await writeFile(inputs, JSON.stringify({ certKind: 'participation', unwanted: 'value' }));
+  resetOutput();
+  const out = outPath('svg');
+  const result = await checkedRun({ inputs }, out);
+  assert.match(result.stderr, /--unwanted: unknown input. Inputs: picture, certKind, count, enabled/);
+  assert.match(result.stderr, /--certKind:/);
+  assert.ok(existsSync(out));
+  const cases: Record<string, string>[] = [{ inputs }, { count: 'no' }, { count: '6' }, { enabled: 'maybe' }];
+  for (const params of cases) {
+    configureOutput({ strict: true });
+    const strictOut = outPath('svg');
+    try {
+      await assert.rejects(() => checkedRun(params, strictOut), error => exitCodeFor(error) === 2);
+      assert.equal(existsSync(strictOut), false);
+    } finally { resetOutput(); }
+  }
+});
+
+test('a select carried in a link or packed state stays a warning under --strict', async () => {
+  const token = await packQuery('certKind=participation');
+  assert.ok(token);
+  const cases: Array<{ params: Record<string, string>; linkParams?: Set<string> }> = [
+    { params: { certKind: 'participation' }, linkParams: new Set(['certKind']) },
+    { params: { z: token! } },
+  ];
+  for (const args of cases) {
+    resetOutput(); configureOutput({ strict: true });
+    try {
+      const out = outPath('svg');
+      await checkedRun(args.params, out, args);
+      assert.ok(existsSync(out));
+      assert.equal(strictExitCode(), 2);
+      const warning = recordedWarnings().find(item => item.code === 'INPUT_VALUE_UNKNOWN')!;
+      assert.doesNotMatch(warning.message, /From Lolly/);
+      assert.equal(warning.extra?.id, 'input.select-value-unknown');
+    } finally { resetOutput(); }
+  }
+});
+
+test('CLI strict and MCP report the same field and accepted select values', async () => {
+  resetOutput(); configureOutput({ strict: true });
+  let cliMessage = '';
+  const out = outPath('svg');
+  try {
+    await assert.rejects(() => checkedRun({ certKind: 'participation' }, out), error => {
+      assert.equal(exitCodeFor(error), 2); cliMessage = (error as Error).message; return true;
+    });
+    assert.equal(existsSync(out), false);
+  } finally { resetOutput(); }
+  const { callTool } = await import('../services/mcp/src/tools.ts');
+  const result = await callTool('lolly_render', { toolId: 'checked-tool', inputs: { certKind: 'participation' }, format: 'svg' });
+  assert.equal(result.isError, true);
+  const message = result.content.filter(item => item.type === 'text').map(item => item.text).join('');
+  assert.match(message, /\/certKind:/);
+  assert.match(cliMessage, /--certKind:/);
+  const options = 'Options: completion, achievement, award, appreciation.';
+  assert.ok(message.includes(options), message);
+  assert.ok(cliMessage.includes(options));
+  const unknown = await callTool('lolly_render', { toolId: 'checked-tool', inputs: { unwanted: 'value' } });
+  assert.equal(unknown.isError, true);
+});
+
+test('validateDocument allows brandFonts and compares select options as text', () => {
+  const manifest: ToolManifest = { ...checkedManifest, inputs: [
+    { id: 'face', type: 'select', label: 'Face', brandFonts: true, options: [{ value: 'sans-serif', label: 'Default' }] },
+    { id: 'size', type: 'select', label: 'Size', options: [{ value: '2', label: 'Two' }] },
+  ] };
+  assert.equal(validateDocument({ kind: 'inputs', manifest, value: { face: 'Northwind Sans', size: 2 } }).ok, true);
+  assert.equal(validateDocument({ kind: 'inputs', manifest, value: { size: '2' } }).ok, true);
+  assert.equal(validateDocument({ kind: 'inputs', manifest, value: { size: '3' } }).ok, false);
+});
+
+
+test('a typed value overriding packed state is typed, including an input alias', async () => {
+  const z = await packQuery('certKind=completion&picture=northwind/logo/carried');
+  assert.ok(z);
+  const cases: Record<string, string>[] = [{ z, ck: 'participation' }, { z, picture: 'northwind/logo/typed' }];
+  for (const params of cases) {
+    resetOutput(); configureOutput({ strict: true });
+    const out = outPath('svg');
+    try {
+      await assert.rejects(() => checkedRun(params, out), error => {
+        assert.equal(exitCodeFor(error), 2);
+        assert.doesNotMatch((error as Error).message, /From Lolly/);
+        return true;
+      });
+      assert.equal(existsSync(out), false);
+    } finally { resetOutput(); }
+  }
+});
+
+test('typed findings print one complete field message per line and one warning closing line', async () => {
+  const messages = [
+    '--certKind: "participation" is not an option. Options: completion, achievement, award, appreciation.',
+    '--count: must be a finite number.',
+    '--enabled: must be boolean.',
+  ];
+  const params = { certKind: 'participation', count: 'no', enabled: 'maybe' };
+  resetOutput();
+  try {
+    const result = await checkedRun(params, outPath('svg'));
+    const expected = [...messages, CHANGE_NOTICE].join('\n');
+    assert.equal(recordedWarnings().find(item => item.code === 'INPUT_VALUE_UNKNOWN')?.message, expected);
+    assert.ok(result.stderr.includes(`Warning: ${expected}\n`), result.stderr);
+    assert.equal(result.stderr.split(CHANGE_NOTICE).length - 1, 1);
+    configureOutput({ strict: true });
+    const out = outPath('svg');
+    await assert.rejects(() => checkedRun(params, out), error => {
+      assert.equal(exitCodeFor(error), 2);
+      assert.equal((error as Error).message, messages.join('\n'));
+      return true;
+    });
+    assert.equal(existsSync(out), false);
+  } finally { resetOutput(); }
 });

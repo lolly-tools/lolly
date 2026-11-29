@@ -16,7 +16,7 @@
  *  - `--width`/`--height` at another shape (an A4 page, 1080 x 1920) lay the wall
  *    out for that shape, in the SVG and in the PNG resvg draws from it;
  *  - files given to a tool with no such input, a file that is not a picture and a
- *    missing file are refused with exit 2 before anything is rendered;
+ *    missing file under --strict are refused with exit 2 before anything is rendered;
  *  - a path written into a row (a CSV column, `--logos=` JSON) is read only when the
  *    file's bytes are a picture, whatever it is called, so a CSV someone sent cannot
  *    copy a credentials file into the exported SVG (exit 2, nothing written);
@@ -86,6 +86,24 @@ function cli(args: string[], stdin?: Buffer | string, env: Record<string, string
 }
 
 const images = (text: string) => [...text.matchAll(/<image\b[^>]*href="data:image\/(svg\+xml|png);base64,/g)].map((m) => m[1]);
+test('compact, sparse JSON and positional logo rows keep omitted field defaults under --strict', { skip: SKIP }, async () => {
+  const inputs = [
+    ['--logos=a.svg'],
+    ['--input.logos=a.svg'],
+    ['--logos=a.svg,,,,,,,'],
+    ['--logos=[{"logo":"a.svg"}]'],
+    ['--logos=[{"logo":"a.svg","presence":"","scale":"","opacity":"","filter":"","vectorize":"","tune":""}]'],
+    ['a.svg'],
+  ];
+  for (const [index, args] of inputs.entries()) {
+    const output = `sparse-${index}.svg`;
+    const result = await cli(['run', 'logo-wall', ...args, '--strict', `--output=${output}`, '--no-provenance'], undefined, { LOLLY_PROFILE: 'lolly-demo' });
+    assert.equal(result.code, 0, result.stderr);
+    assert.doesNotMatch(result.stderr, /Warning:|--logos\./);
+    assert.equal(images(await readFile(join(root, 'logos', output), 'utf8')).length, 1);
+  }
+});
+
 const ok = (r: { code: number; stderr: string }) => {
   assert.equal(r.code, 0, r.stderr);
   assert.doesNotMatch(r.stderr, /browser render tier/i, 'rendered with no browser');
@@ -226,9 +244,9 @@ test('files the wall cannot take are refused before anything renders', { skip: S
   const txt = await cli(['run', 'logo-wall', 'notes.txt', '--output=x.svg']);
   assert.equal(txt.code, 2);
   assert.match(txt.stderr, /"notes.txt" is not a picture this shell recognises, and logos takes image\/\*/);
-  const missing = await cli(['run', 'logo-wall', 'gone.png', '--output=x.svg']);
+  const missing = await cli(['run', 'logo-wall', 'gone.png', '--strict', '--output=x.svg']);
   assert.equal(missing.code, 2);
-  assert.match(missing.stderr, /logos: cannot read "gone.png"/);
+  assert.match(missing.stderr, /--logos.logo: "gone.png" could not be found/);
   const empty = await cli(['run', 'logo-wall', '--logos-files=-', '--output=x.svg']);
   assert.equal(empty.code, 2);
   assert.match(empty.stderr, /--logos-files=- reads one path per line from stdin, but stdin was empty/);
@@ -281,6 +299,11 @@ test('a path typed into --logos still reads the picture', { skip: SKIP }, async 
   const r = await cli(['run', 'logo-wall', '--logos=[{"logo":"./a.svg"},{"logo":{"id":"d.png"}}]', '--output=typed.svg', '--no-provenance']);
   ok(r);
   assert.deepEqual(images(await readFile(join(root, 'logos', 'typed.svg'), 'utf8')), ['svg+xml', 'png']);
+  const missing = await cli(['run', 'logo-wall', 'a.svg', 'gone.png', '--output=missing-warning.svg', '--no-provenance']);
+  ok(missing);
+  assert.match(missing.stderr, /--logos.logo: "gone.png" could not be found/);
+  assert.match(missing.stderr, /From Lolly 1\.5 this stops the run\./);
+  assert.deepEqual(images(await readFile(join(root, 'logos', 'missing-warning.svg'), 'utf8')), ['svg+xml']);
 });
 
 test('a local path inside a pasted link or a z= state is refused', { skip: SKIP }, async () => {
@@ -370,4 +393,37 @@ test('the dropToAdd flags and the engine-added render inputs are known flags', (
   };
   assert.deepEqual(unknownFlags({ 'logos-file': 'a.png', 'logos-files': '-', 'logos-from': 'page', 'logos-surface': 'dark', transparentBg: '0', convertPaths: '1' }, manifest), []);
   assert.deepEqual(unknownFlags({ 'logos-filez': 'a.png' }, manifest), ['logos-filez']);
+});
+
+test('browser-bound block rows carry baked bytes while share links keep their existing form', async () => {
+  const { serializeUrlState, parseUrlState } = await import('../engine/src/url-mode.ts');
+  const url = `data:image/png;base64,${PNG.toString('base64')}`;
+  const model = [{ id: 'logos', type: 'blocks', fields: [{ id: 'logo', type: 'asset' }], value: [
+    { logo: { id: 'baked/northwind', source: 'user', type: 'raster', url, meta: { baked: true } } },
+  ] }];
+  const query = serializeUrlState(model, { inlineBakedAssets: true });
+  const parsed = parseUrlState(query, { inputs: model }).values.logos as Array<{ logo: { id: string } }>;
+  assert.equal(parsed[0]!.logo.id, url);
+  assert.doesNotMatch(decodeURIComponent(serializeUrlState(model)), /data:image/);
+});
+
+test('Chromium Logo Wall PNG contains the local pictures in block rows', { skip: SKIP }, async t => {
+  let chromium: typeof import('playwright')['chromium'];
+  try { ({ chromium } = await import('playwright')); }
+  catch { t.skip('Chromium PNG: Playwright is unavailable'); return; }
+  if (!existsSync(chromium.executablePath())) { t.skip('Chromium PNG: Chromium is not installed'); return; }
+  const dist = join(ROOT, 'shells', 'web', 'dist');
+  if (!existsSync(join(dist, 'index.html'))) { t.skip('Chromium PNG: the built web shell is unavailable'); return; }
+  const result = await cli(['run', 'logo-wall', 'a.svg', 'd.png', '--output=browser.png', '--no-provenance'], undefined,
+    { LOLLY_WEB_DIST: dist, LOLLY_WEB_BASE: '', LOLLY_RENDERER: 'chromium' });
+  assert.equal(result.code, 0, result.stderr);
+  const { default: sharp } = await import('sharp');
+  const { data } = await sharp(join(root, 'logos', 'browser.png')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const fill = /fill="#([\da-f]{6})"/i.exec(await readFile(join(root, 'logos', 'a.svg'), 'utf8'))![1]!;
+  const rgb = [0, 2, 4].map(offset => parseInt(fill.slice(offset, offset + 2), 16));
+  let pixels = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3]! > 0 && rgb.every((channel, j) => Math.abs(data[i + j]! - channel) < 5)) pixels++;
+  }
+  assert.ok(pixels > 100, `the local logo supplied ${pixels} coloured pixels`);
 });

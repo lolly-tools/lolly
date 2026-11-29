@@ -3,7 +3,7 @@
   "name": "Signature",
   "description": "Sign with a finger, stylus or mouse and get a clean signature on transparency - SVG or PNG, no scanner, no photo of a bit of paper.",
   "a11yLabel": "Handwritten signature",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "engineVersion": "^1.0.0",
   "status": "community",
   "category": "everyone",
@@ -56,7 +56,7 @@
       "display": "slider",
       "default": 1,
       "min": 0.25,
-      "max": 7,
+      "max": 18,
       "step": 0.25,
       "urlKey": "pw",
       "help": "Stroke thickness, in the 1200 × 400 drawing frame."

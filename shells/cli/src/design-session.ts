@@ -18,6 +18,7 @@ import { stat, writeFile } from 'node:fs/promises';
 import { designRecordWords, frameFilterApplies, selectFramePage } from '@lolly/engine';
 import { readLollyFile, type LollyFileContents } from '@lolly-tools/node-shell/lolly-file';
 import { recordedDesignInFile } from '@lolly-tools/node-shell/c2pa-opts';
+import { reportMissingAssets } from './input-findings.ts';
 import { exportDesignSessionThemesViaWebShell, closeWebShell, type DesignSessionExportFormat } from '@lolly-tools/node-shell/webshell-render';
 import { themeRuns, themedOutputPath, themesPlan, type ThemeRun } from './themes.ts';
 import { closeBrowser } from '@lolly-tools/node-shell/browsers';
@@ -240,6 +241,7 @@ export async function runDesignSession(
   }
   try {
     const results = await exportThemes(bytes, {
+      dims: { onDroppedAssets: assets => reportMissingAssets(assets, () => true) },
       name, format: plan.format, ...(choice.frame ? { frame: choice.frame } : {}), ...(plan.provenance ?? {}),
       ...(designSystem !== undefined ? { designSystem } : {}),
       ...(runs ? { tokenSelections: runs.map((run) => run.selection) } : selection ? { tokenSelections: [selection] } : {}),

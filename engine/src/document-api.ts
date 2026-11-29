@@ -89,6 +89,7 @@ function validateInputValue(input: InputSpec, value: unknown, path: string, erro
   const object = Boolean(value && typeof value === 'object' && !Array.isArray(value));
   const expected = input.type === 'number' ? 'number' : input.type === 'boolean' ? 'boolean' : input.type === 'blocks' ? 'array' : input.type === 'table' || input.type === 'vector' ? 'object' : input.type === 'asset' ? 'asset' : input.type === 'file' ? 'file' : input.type === 'color' ? 'color' : 'string';
   const matches = expected === 'array' ? Array.isArray(value)
+    : input.type === 'select' ? ['string', 'number', 'boolean'].includes(typeof value)
     : expected === 'object' ? object
     : expected === 'asset' ? value === null || typeof value === 'string' || object
     : expected === 'file' ? value === null || object || (input.multiple === true && Array.isArray(value))
@@ -96,6 +97,7 @@ function validateInputValue(input: InputSpec, value: unknown, path: string, erro
     : typeof value === expected;
   if (!matches) { errors.push({ path, message: `must be ${expected}` }); return; }
   if (typeof value === 'number') {
+    if (!Number.isFinite(value)) errors.push({ path, message: 'must be a finite number' });
     if (input.min !== undefined && value < input.min) errors.push({ path, message: `must be >= ${input.min}` });
     if (input.max !== undefined && value > input.max) errors.push({ path, message: `must be <= ${input.max}` });
   }
@@ -103,8 +105,14 @@ function validateInputValue(input: InputSpec, value: unknown, path: string, erro
     if (input.minLength !== undefined && value.length < input.minLength) errors.push({ path, message: `must contain at least ${input.minLength} characters` });
     if (input.maxLength !== undefined && value.length > input.maxLength) errors.push({ path, message: `must contain at most ${input.maxLength} characters` });
     if (input.pattern) { try { if (!new RegExp(input.pattern).test(value)) errors.push({ path, message: `must match ${input.pattern}` }); } catch { errors.push({ path, message: 'manifest pattern is invalid' }); } }
-    if (input.options?.length && !input.options.some((option) => option.value === value)
-      && !(input.brandFonts && fontFamilies.some(family => family.toLowerCase() === value.toLowerCase()))) errors.push({ path, message: 'must be one of the declared options' });
+  }
+  // A `brandFonts` select also takes a family the design system holds. With no families supplied
+  // the caller cannot judge one, so the value passes.
+  const heldFamily = input.brandFonts === true
+    && (!fontFamilies.length || fontFamilies.some(family => family.toLowerCase() === String(value).toLowerCase()));
+  if (input.type === 'select' && input.options?.length && !heldFamily
+    && !input.options.some((option) => String(option.value) === String(value))) {
+    errors.push({ path, message: `${JSON.stringify(value)} is not an option. Options: ${input.options.map(option => String(option.value)).join(', ')}.` });
   }
   if (input.type === 'blocks' && Array.isArray(value)) {
     const fields = new Map((input.fields ?? []).map((field) => [field.id, { ...field, type: field.type ?? 'text' } as InputSpec]));

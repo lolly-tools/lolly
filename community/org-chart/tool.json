@@ -2,7 +2,7 @@
   "id": "org-chart",
   "name": "Flow Chart",
   "description": "Build flow charts on an open canvas - drag cards, connect them, and the lines route and stick to the boxes.",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "deprecated": true,
   "replacedBy": "design",
   "listed": false,
@@ -397,7 +397,7 @@
             "align": "left",
             "valign": "middle",
             "weight": "500",
-            "font": "sans",
+            "font": "SUSE",
             "lineHeight": 1.15,
             "pad": 16
           },
@@ -421,7 +421,7 @@
             "align": "left",
             "valign": "middle",
             "weight": "500",
-            "font": "sans",
+            "font": "SUSE",
             "lineHeight": 1.15,
             "pad": 16
           },
@@ -445,7 +445,7 @@
             "align": "left",
             "valign": "middle",
             "weight": "500",
-            "font": "sans",
+            "font": "SUSE",
             "lineHeight": 1.15,
             "pad": 16
           },
@@ -469,7 +469,7 @@
             "align": "left",
             "valign": "middle",
             "weight": "500",
-            "font": "sans",
+            "font": "SUSE",
             "lineHeight": 1.15,
             "pad": 16
           },
@@ -492,7 +492,7 @@
             "align": "left",
             "valign": "middle",
             "weight": "500",
-            "font": "sans",
+            "font": "SUSE",
             "lineHeight": 1.14,
             "pad": 14
           },
@@ -515,7 +515,7 @@
             "align": "left",
             "valign": "middle",
             "weight": "500",
-            "font": "sans",
+            "font": "SUSE",
             "lineHeight": 1.14,
             "pad": 14
           },
