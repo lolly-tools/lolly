@@ -703,11 +703,14 @@ export async function createRuntime(
   } = {},
 ): Promise<Runtime> {
   const communication = readCommunication(opts.communication) ?? savedCommunication(initialState);
+  // The stated kind and the tool defaults both read the token document. A mount reads it once.
+  let tokenSnapshotOnce: ReturnType<NonNullable<NonNullable<HostV1['tokens']>['snapshot']>> | undefined;
+  const tokenSnapshot = () => (tokenSnapshotOnce ??= host.tokens!.snapshot!());
   let statedKindIssues: CommunicationIssue[] = [];
   if (communication) {
     if (host.tokens?.snapshot) {
       try {
-        const snapshot = await host.tokens.snapshot();
+        const snapshot = await tokenSnapshot();
         statedKindIssues = communicationIssues(snapshot.document, communication);
       } catch {
         statedKindIssues = [{ code: 'communication.unchecked', severity: 'warning', message: 'The communication kind could not be checked against the design system.' }];
@@ -840,7 +843,7 @@ export async function createRuntime(
   void _trustedSeeded;
   let toolDefaults: ToolDefaultsReading = { values: {}, issues: [] };
   if (!opts.savedSession && host.tokens?.snapshot) {
-    try { toolDefaults = readToolDefaults((await host.tokens.snapshot()).document, tool.manifest); }
+    try { toolDefaults = readToolDefaults((await tokenSnapshot()).document, tool.manifest); }
     catch (error) { host.log('warn', 'Tool defaults could not be read.', { error: String(error) }); }
   }
   for (const issue of toolDefaults.issues) host.log('warn', `${issue.path}: ${issue.message}`, { path: issue.path });

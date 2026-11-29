@@ -1405,8 +1405,12 @@ test('runtime: communication warns without changing the tool output or input val
     snapshot: async () => { snapshots++; return { document, system: null, version: null, selection: {} }; },
   };
   const plain = await createRuntime(tool, host, {});
-  assert.equal(snapshots, 0, 'no extra token read when no kind is stated');
+  assert.equal(snapshots, 1, 'a new mount reads the token document once, for the tool defaults');
   const known = await createRuntime(tool, host, { __communication: 'service-notice' });
+  assert.equal(snapshots, 2, 'stating a kind adds no second read on the same mount');
+  const saved = await createRuntime(tool, host, {}, { savedSession: true });
+  assert.equal(snapshots, 2, 'saved work with no kind reads nothing');
+  await saved.destroy();
   assert.equal(known.communication, 'service-notice');
   assert.deepEqual(warnings, []);
   const unknown = await createRuntime(tool, host, { __communication: 'service-notice' }, { communication: 'not-declared' });

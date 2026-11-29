@@ -40,7 +40,7 @@ const defaults = (all: Record<string, unknown> = {}, local: Record<string, unkno
 const at = `/$extensions/${TOKEN_EXT}/toolDefaults`;
 
 function hostFor(doc: unknown, company?: string) {
-  const host = createMockHost({ profile: company === undefined ? {} : { company } });
+  const host = createMockHost({ profile: (company === undefined ? {} : { company }) as Parameters<typeof createMockHost>[0] extends { profile?: infer P } | undefined ? P : never });
   host.tokens = {
     get: async () => createTokenSet(doc), colors: async () => [], themes: async () => [],
     resolve: async ref => createTokenSet(doc).resolve(ref),

@@ -55796,11 +55796,13 @@ function percentDecodedBytes(body) {
 }
 async function createRuntime(tool, host, initialState = {}, opts = {}) {
   const communication = readCommunication(opts.communication) ?? savedCommunication(initialState);
+  let tokenSnapshotOnce;
+  const tokenSnapshot = () => tokenSnapshotOnce ??= host.tokens.snapshot();
   let statedKindIssues = [];
   if (communication) {
     if (host.tokens?.snapshot) {
       try {
-        const snapshot = await host.tokens.snapshot();
+        const snapshot = await tokenSnapshot();
         statedKindIssues = communicationIssues(snapshot.document, communication);
       } catch {
         statedKindIssues = [{ code: "communication.unchecked", severity: "warning", message: "The communication kind could not be checked against the design system." }];
@@ -55900,7 +55902,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
   let toolDefaults = { values: {}, issues: [] };
   if (!opts.savedSession && host.tokens?.snapshot) {
     try {
-      toolDefaults = readToolDefaults((await host.tokens.snapshot()).document, tool.manifest);
+      toolDefaults = readToolDefaults((await tokenSnapshot()).document, tool.manifest);
     } catch (error2) {
       host.log("warn", "Tool defaults could not be read.", { error: String(error2) });
     }
