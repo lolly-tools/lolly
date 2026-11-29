@@ -12,7 +12,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { storeZip } from '@lolly/engine';
+import { storeZip, coerceTokensDoc, canonicalJson } from '@lolly/engine';
 import { resolveStateDir } from './state-dir.ts';
 import { settleBrandPageWrite, withoutRecordedBrandPage } from '../../../engine/src/brand-page-address.ts';
 import { pathToFileURL } from 'node:url';
@@ -105,7 +105,7 @@ export async function activeNodeDesignSystem(): Promise<NodeDesignSystem | null>
 export async function readActiveDesignSystemTokens(): Promise<unknown | null> {
   const active = await activeNodeDesignSystem();
   if (!active?.tokensFile) return null;
-  try { return JSON.parse(await readFile(join(resolveStateDir().dir, active.tokensFile), 'utf8')); }
+  try { return coerceTokensDoc(JSON.parse(await readFile(join(resolveStateDir().dir, active.tokensFile), 'utf8'))).doc; }
   catch { return null; }
 }
 
@@ -137,8 +137,9 @@ export async function exportActiveDesignSystem(): Promise<{
 }> {
   const system = await activeNodeDesignSystem();
   if (!system) throw new Error('No active design system to export.');
-  const tokens = await readActiveDesignSystemTokens();
-  if (!tokens) throw new Error('This system only has staged resources. Add a colour or import tokens before exporting it.');
+  if (!system.tokensFile) throw new Error('This system only has staged resources. Add a colour or import tokens before exporting it.');
+  const tokenBytes = new Uint8Array(await readFile(join(resolveStateDir().dir, system.tokensFile)));
+  const tokens: unknown = JSON.parse(new TextDecoder().decode(tokenBytes));
 
   const encode = (value: unknown): Uint8Array => new TextEncoder().encode(JSON.stringify(value, null, 2) + '\n');
   const faces = await nodeDesignSystemFonts(system);
@@ -152,7 +153,7 @@ export async function exportActiveDesignSystem(): Promise<{
   }));
   const entries: Array<{ name: string; bytes: Uint8Array }> = [
     // The setting behind a recorded brand page address stays with this machine (plan 351 B5).
-    { name: 'tokens.json', bytes: encode(withoutRecordedBrandPage(tokens)) },
+    { name: 'tokens.json', bytes: canonicalJson(tokens) === canonicalJson(withoutRecordedBrandPage(tokens)) ? tokenBytes : encode(withoutRecordedBrandPage(tokens)) },
     { name: 'fonts.json', bytes: encode(fontRows) },
     { name: 'logos.json', bytes: encode([]) },
     { name: 'prefs.json', bytes: encode({}) },
@@ -192,11 +193,22 @@ export async function exportActiveDesignSystem(): Promise<{
   };
 }
 
+/** Keep accepted JSON bytes when their read projection matches the requested head. */
+function storedTokenBytes(tokens: unknown, bytes?: Uint8Array): string | Uint8Array {
+  if (bytes) {
+    const source: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    if (canonicalJson(source) === canonicalJson(withoutRecordedBrandPage(source)) &&
+      canonicalJson(coerceTokensDoc(source).doc) === canonicalJson(tokens)) return bytes;
+  }
+  return JSON.stringify(tokens, null, 2) + '\n';
+}
+
 export async function createNodeDesignSystem(input: {
   label: string;
   /** Null starts a resources-first workspace without overriding catalog tokens. */
   tokens: unknown | null;
   source?: NodeDesignSystem['source'];
+  tokenBytes?: Uint8Array;
 }): Promise<NodeDesignSystem> {
   const registry = await readRegistry();
   const id = nextId(input.label, registry);
@@ -204,7 +216,7 @@ export async function createNodeDesignSystem(input: {
   const tokensFile = input.tokens === null ? null : `design-systems/${id}/tokens.json`;
   await mkdir(join(rootDir(), id), { recursive: true });
   // A new system is an import or a copy, so a brand page address never arrives with it (plan 351 B5).
-  if (tokensFile) await writeFile(join(resolveStateDir().dir, tokensFile), JSON.stringify(withoutRecordedBrandPage(input.tokens), null, 2) + '\n', { mode: 0o600 });
+  if (tokensFile) await writeFile(join(resolveStateDir().dir, tokensFile), storedTokenBytes(withoutRecordedBrandPage(input.tokens), input.tokenBytes), { mode: 0o600 });
   const record: NodeDesignSystem = {
     id, label: input.label.trim() || 'My design system', createdAt: now, updatedAt: now,
     source: input.source ?? { kind: 'manual' }, tokensFile, resources: [],
@@ -221,6 +233,7 @@ export async function createNodeDesignSystem(input: {
 export async function writeNodeDesignSystemTokens(input: {
   id: string;
   tokens: unknown;
+  tokenBytes?: Uint8Array;
   source: NodeDesignSystem['source'];
   label?: string;
   /** The publisher's own --record-address. Otherwise this head's own setting stands, whatever `tokens` holds (plan 351 B5). */
@@ -233,7 +246,7 @@ export async function writeNodeDesignSystemTokens(input: {
   await mkdir(join(rootDir(), record.id), { recursive: true });
   const current: unknown = !input.brandPage && record.tokensFile ? await readFile(join(resolveStateDir().dir, record.tokensFile), 'utf8').then(JSON.parse).catch(() => null) : null;
   const tokens = settleBrandPageWrite(input.tokens, current, input.brandPage);
-  await writeFile(join(resolveStateDir().dir, rel), JSON.stringify(tokens, null, 2) + '\n', { mode: 0o600 });
+  await writeFile(join(resolveStateDir().dir, rel), storedTokenBytes(tokens, input.tokenBytes), { mode: 0o600 });
   record.tokensFile = rel;
   record.source = input.source;
   if (input.label) record.label = input.label;

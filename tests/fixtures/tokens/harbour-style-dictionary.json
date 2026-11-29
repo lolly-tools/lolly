@@ -1,0 +1,10 @@
+{
+  "color": {
+    "brand": {
+      "primary": { "value": "#29475b", "description": "Harbour ink" },
+      "paper": { "value": "#edf3f1" },
+      "linked": { "value": "{color.brand.primary}" }
+    }
+  },
+  "scale": { "base": { "value": 8 } }
+}

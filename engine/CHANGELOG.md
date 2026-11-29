@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.376.0
+
+- Token reads accept untyped value leaves in files without $value, flat named lists and documented Tokens Studio type and composite spellings.
+- Bounded number and dimension arithmetic resolves on read. Unsupported expressions retain their source text and report the reason. Stored source bytes stay unchanged. HostV1 is unchanged.
+- Terminal import and inspection report compatibility; imports without a readable colour are refused before writing.
+
 ## 1.375.0
 
 - Responsive Design authoring stages one layout artboard at each requested size. Area scaling, held lengths and fixed portrait, square and landscape alternates reuse the existing layout evaluator.

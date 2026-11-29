@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Reports resolver coverage without rewriting imported token data. */
-import { createTokenSet } from './tokens.ts';
+import { createTokenSet, isAlias, tokenMathProblems } from './tokens.ts';
 import { readTokenAxes } from './token-axes.ts';
 import type { TokenAxisKind } from './bridge/host-v1.ts';
 
@@ -10,6 +10,7 @@ export interface TokenDiagnostic {
   /** JSON pointer for source features; a dotted token path for resolved values. */
   path: string;
   mode?: string;
+  reason?: string;
 }
 export interface TokenCompatibility {
   format: 'lolly-token-compatibility';
@@ -31,8 +32,8 @@ export function tokenCompatibility(doc: unknown): TokenCompatibility {
   const seen = new WeakSet<object>();
   let nodes = 0;
   let tokens = 0;
-  const add = (code: TokenDiagnosticCode, path: string, mode?: string): void => {
-    if (report.diagnostics.length < 100) report.diagnostics.push({ code, path, ...(mode ? { mode } : {}) });
+  const add = (code: TokenDiagnosticCode, path: string, mode?: string, reason?: string): void => {
+    if (report.diagnostics.length < 100) report.diagnostics.push({ code, path, ...(mode ? { mode } : {}), ...(reason ? { reason } : {}) });
     else report.truncated = true;
   };
   const walk = (value: unknown, path: string, depth: number): void => {
@@ -69,11 +70,14 @@ export function tokenCompatibility(doc: unknown): TokenCompatibility {
     for (const mode of [undefined, ...themes.slice(0, 32).filter(record).map(m => String(m.id ?? m.name ?? ''))]) {
       try {
         const set = createTokenSet(doc, { theme: mode });
+        const maths = tokenMathProblems(doc, { theme: mode });
         let unresolved = 0;
         for (const token of set.query()) {
-          if (/\{[^{}]+\}|"\$ref"\s*:/.test(JSON.stringify(token.value) ?? '')) {
+          const reference = typeof token.value === 'string' ? isAlias(token.value)
+            : /\{[^{}]+\}|"\$ref"\s*:/.test(JSON.stringify(token.value) ?? '');
+          if (maths.has(token.path) || reference) {
             unresolved++;
-            add('unresolved-value', token.path, mode);
+            add('unresolved-value', token.path, mode, maths.get(token.path) ?? 'reference');
           }
         }
         report.selections.push({ mode: mode ?? null, tokens: set.size, unresolved });

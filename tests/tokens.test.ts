@@ -496,3 +496,18 @@ test('typographyFamilies: plural, singular, array, stack and string forms', () =
   assert.deepEqual(typographyFamilies(null), []);
   assert.deepEqual(typographyFamilies(42), []);
 });
+
+test('documented Tokens Studio types and composite keys are read without changing the source', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { coerceTokensDoc } = await import('../engine/src/brand-import.ts');
+  const raw = await readFile(new URL('./fixtures/tokens/harbour-studio.json', import.meta.url), 'utf8');
+  const source: unknown = JSON.parse(raw);
+  const before = JSON.stringify(source);
+  const set = createTokenSet(coerceTokensDoc(source).doc);
+  for (const [path, type] of Object.entries({ family: 'fontFamily', weight: 'fontWeight', size: 'dimension', line: 'number', tracking: 'dimension', radius: 'dimension', gap: 'dimension', width: 'dimension', paragraph: 'dimension', edge: 'dimension', alpha: 'number', shadow: 'shadow', unread: 'inventedDimensions' })) {
+    assert.equal(set.get(path)?.type, type, path);
+  }
+  assert.deepEqual(set.resolve('heading'), { fontFamily: 'Harbour Sans', fontWeight: 500, fontSize: '18px', lineHeight: 1.4, letterSpacing: '0.02em' });
+  assert.deepEqual(set.resolve('shadow'), [{ offsetX: '1px', offsetY: '6px', blur: '12px', spread: '0px', color: '#29475b', inset: true }]);
+  assert.equal(JSON.stringify(source), before);
+});

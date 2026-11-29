@@ -8,6 +8,7 @@
  * Run with: node --test tests/brand-import.test.ts
  */
 
+import { createTokenSet } from '../engine/src/tokens.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -477,4 +478,43 @@ test('scanPenpotAppliedTokens: a manifest-less archive still finds page shapes',
     'files/f1/pages/p1/a.json': jsonBytes({ type: 'rect', appliedTokens: { fill: 'brand.primary' } }),
   });
   assert.equal(rows.length, 1);
+});
+
+test('untyped value leaves read only when the entire file has no $value', () => {
+  const source = JSON.parse(readFileSync(new URL('./fixtures/tokens/harbour-style-dictionary.json', import.meta.url), 'utf8')) as Record<string, unknown>;
+  const before = JSON.stringify(source);
+  const read = coerceTokensDoc(source);
+  assert.equal(summarizeTokensDoc(read.doc).colorCount, 3);
+  assert.equal(createTokenSet(read.doc).resolve('color.brand.primary'), '#29475b');
+  assert.equal(JSON.stringify(source), before);
+  for (const foreign of [{ nested: { $value: 1 } }, [{ $value: 1 }]]) {
+    const mixed = { ...source, $extensions: { foreign } };
+    assert.equal(summarizeTokensDoc(coerceTokensDoc(mixed).doc).tokenCount, 0);
+  }
+  const mixed = { ...source, old: { value: '#29475b', type: 'color' }, new: { $value: '#edf3f1', $type: 'color' } };
+  assert.equal(summarizeTokensDoc(coerceTokensDoc(mixed).doc).colorCount, 2);
+});
+
+test('flat named lists read dot and slash paths and refuse every malformed list', () => {
+  const source: unknown = JSON.parse(readFileSync(new URL('./fixtures/tokens/harbour-flat.json', import.meta.url), 'utf8'));
+  const before = JSON.stringify(source);
+  const set = createTokenSet(coerceTokensDoc(source).doc);
+  assert.equal(set.size, 3);
+  assert.equal(set.resolve('color.brand.paper'), '#edf3f1');
+  assert.equal(JSON.stringify(source), before);
+  for (const input of [[], [1], [{ name: 'a', value: 1 }], [{ name: 'a', type: 'number' }],
+    [{ name: 'a..b', value: 1, type: 'number' }],
+    [{ name: 'a', value: 1, type: 'number' }, { name: 'a.b', value: 2, type: 'number' }],
+    [{ name: 'a.b', value: 1, type: 'number' }, { name: 'a/b', value: 2, type: 'number' }],
+  ]) assert.equal(coerceTokensDoc(input).doc, null);
+  const hostile = coerceTokensDoc([{ name: '__proto__.safe', value: 1, type: 'number' }]);
+  assert.equal(createTokenSet(hostile.doc).resolve('__proto__.safe'), 1);
+  assert.equal(({} as Record<string, unknown>).safe, undefined);
+});
+
+
+test('untyped leaves preserve inherited types and do not swallow a group called value', () => {
+  const doc = coerceTokensDoc({ value: { deep: { ink: { value: '#29475b' } } }, dimensions: { $type: 'dimension', gap: { value: 8 } } }).doc;
+  assert.equal(createTokenSet(doc).resolve('value.deep.ink'), '#29475b');
+  assert.equal(createTokenSet(doc).get('dimensions.gap')?.type, 'dimension');
 });

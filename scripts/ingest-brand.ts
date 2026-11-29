@@ -58,7 +58,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { unzipSync } from 'fflate';
 import {
-  assembleTokenSetFiles, coerceTokensDoc, extractPenpotProject, summarizeTokensDoc,
+  assembleTokenSetFiles, coerceTokensDoc, extractPenpotProject, summarizeTokensDoc, tokenColourImportProblem,
 } from '../engine/src/brand-import.ts';
 import { brandSystemReadingOf } from '../engine/src/brand-system.ts';
 import type { TokensExtraction } from '../engine/src/brand-import.ts';
@@ -704,9 +704,8 @@ async function main(): Promise<void> {
   ];
   if (problems.length) fail(problems.join('\n'));
   const summary = summarizeTokensDoc(extraction.doc);
-  if (summary.colorCount === 0) {
-    fail(`extracted ${summary.tokenCount} tokens but ZERO resolvable colors - a brand pack without colors is almost certainly the wrong source (${containerLabel}: ${args.source})`);
-  }
+  const colourProblem = tokenColourImportProblem(summary);
+  if (colourProblem) fail(colourProblem);
   console.log(
     `✓ extracted ${containerLabel}: ` +
     `${summary.sets.length} sets · ${summary.themes.length} themes · ` +

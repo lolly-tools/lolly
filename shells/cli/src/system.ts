@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { canonicalJson } from '../../../engine/src/canonical-json.ts';
 import { basename, dirname, extname, join } from 'node:path';
 import {
-  assembleTokenSetFiles, coerceTokensDoc, createTokenSet, deriveBrandTokens,
+  assembleTokenSetFiles, coerceTokensDoc, deriveBrandTokens,
   extractPenpotProject, extractSvgColors, readZip, summarizeTokensDoc,
   inspectTokenDocument, diffTokenDocuments, parseTokenSelection, generateTokenRecipe, mergeTokenDocuments, TOKEN_EXT,
 } from '@lolly/engine';
@@ -25,8 +25,10 @@ import { parseDesignMd } from '../../../engine/src/design-md.ts';
 import { brandSystemOf } from '../../../engine/src/brand-system.ts';
 import { colourRolesBrief, type BriefColourRoles } from '../../../engine/src/colour-roles.ts';
 import { emitResult } from './envelope.ts';
-import { writeOut } from './output.ts';
+import { note, writeOut } from './output.ts';
 import { usageError } from './exit-codes.ts';
+import { tokenCompatibility, type TokenCompatibility } from '../../../engine/src/token-compatibility.ts';
+import { tokenColourImportProblem } from '../../../engine/src/brand-import.ts';
 
 export const START_TEXT = `Lolly
 
@@ -95,13 +97,32 @@ async function emit(value: unknown, human: string, json: boolean): Promise<void>
   else await writeOut(human);
 }
 
+/** Human output uses the same bounded facts as the JSON compatibility report. */
+export function tokenCompatibilityText(report: TokenCompatibility): string {
+  const reasons: Record<string, string> = {
+    length: 'the expression exceeds 4096 characters', nesting: 'the expression exceeds 32 nested brackets or signs',
+    operands: 'the expression exceeds 128 operands', 'alias-depth': 'the expression exceeds 32 alias links',
+    cycle: 'the aliases contain a cycle', 'missing-alias': 'an alias has no active token',
+    'non-numeric-alias': 'an alias does not refer to a number or dimension', 'mixed-units': 'the units cannot combine',
+    'division-by-zero': 'the expression divides by zero', 'non-finite': 'the result is not finite',
+    syntax: 'the expression is not arithmetic Lolly reads', reference: 'the reference or embedded expression is unresolved',
+  };
+  const lines = report.selections.map(row => `${row.mode ? `Selection ${JSON.stringify(row.mode)}: ` : ''}Read ${row.tokens} tokens; ${row.unresolved} values stayed unresolved.`);
+  for (const item of report.diagnostics) {
+    if (item.code === 'unresolved-value') lines.push(`${JSON.stringify(item.path)}${item.mode ? ` in ${JSON.stringify(item.mode)}` : ''} stayed unresolved because ${reasons[item.reason ?? 'reference'] ?? item.reason}.`);
+    else lines.push(`${JSON.stringify(item.path)}: ${item.code}.`);
+  }
+  if (report.truncated) lines.push('The compatibility report reached its scan limit.');
+  return lines.join('\n') + '\n';
+}
+
 /** A resources-first workspace is the same system, merely gaining its first
  * token head. Otherwise a new import is a new switchable system. */
-async function createOrFill(label: string, tokens: Record<string, unknown>, source: NodeDesignSystem['source']): Promise<NodeDesignSystem> {
+async function createOrFill(label: string, tokens: Record<string, unknown>, source: NodeDesignSystem['source'], tokenBytes?: Uint8Array): Promise<NodeDesignSystem> {
   const active = await activeNodeDesignSystem();
   return active && !active.tokensFile
-    ? writeNodeDesignSystemTokens({ id: active.id, tokens, source, label })
-    : createNodeDesignSystem({ label, tokens, source });
+    ? writeNodeDesignSystemTokens({ id: active.id, tokens, source, label, tokenBytes })
+    : createNodeDesignSystem({ label, tokens, source, tokenBytes });
 }
 
 type ImportedResource = { name: string; bytes: Uint8Array };
@@ -155,19 +176,19 @@ function embeddedResources(files: Record<string, Uint8Array>): ImportedResource[
   return [...paths].flatMap(path => files[path] ? [{ name: basename(path), bytes: files[path]! }] : []);
 }
 
-function tokensFromArchive(bytes: Uint8Array): { doc: Record<string, unknown>; warnings: string[]; kind: string; resources: ImportedResource[]; label?: string } {
+function tokensFromArchive(bytes: Uint8Array): { doc: Record<string, unknown>; warnings: string[]; kind: string; resources: ImportedResource[]; label?: string; tokenBytes?: Uint8Array } {
   const { files, manifest } = decodedEntries(bytes);
   const format = typeof manifest?.format === 'string' ? manifest.format : '';
   const label = typeof manifest?.label === 'string' && manifest.label.trim() ? manifest.label.trim() : undefined;
   if (format === 'lolly-brand') {
     const out = coerceTokensDoc(parseJsonPart(files, 'tokens.json'));
     if (!out.doc) throw usageError('This brand .lolly carries no readable tokens.json.', 'NO_TOKENS');
-    return { doc: out.doc, warnings: out.warnings, kind: 'lolly-brand', resources: embeddedResources(files), ...(label ? { label } : {}) };
+    return { doc: out.doc, warnings: out.warnings, kind: 'lolly-brand', tokenBytes: files['tokens.json'], resources: embeddedResources(files), ...(label ? { label } : {}) };
   }
   if (format === 'lolly-share') {
     const out = coerceTokensDoc(parseJsonPart(files, 'design-system.json'));
     if (!out.doc) throw usageError('This shared .lolly has no embedded design system. Open it as a project in the desktop or web app.', 'NO_DESIGN_SYSTEM');
-    return { doc: out.doc, warnings: out.warnings, kind: 'lolly-share', resources: [] };
+    return { doc: out.doc, warnings: out.warnings, kind: 'lolly-share', tokenBytes: files['design-system.json'], resources: [] };
   }
   if (manifest?.type === 'penpot/export-files') {
     const out = extractPenpotProject(files);
@@ -192,7 +213,7 @@ async function readSource(path: string): Promise<Uint8Array> {
   return new Uint8Array(await readFile(path));
 }
 
-export async function importSystemTokens(path: string): Promise<{ doc: Record<string, unknown>; warnings: string[]; kind: string; bytes: Uint8Array; resources: ImportedResource[]; label?: string }> {
+export async function importSystemTokens(path: string): Promise<{ doc: Record<string, unknown>; warnings: string[]; kind: string; bytes: Uint8Array; resources: ImportedResource[]; label?: string; tokenBytes?: Uint8Array }> {
   const bytes = await readSource(path);
   const zip = bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
   if (zip) return { ...tokensFromArchive(bytes), bytes };
@@ -216,7 +237,7 @@ export async function importSystemTokens(path: string): Promise<{ doc: Record<st
   catch { throw usageError('The import is neither a readable .lolly/archive, SVG, nor JSON token document.', 'BAD_SYSTEM_FILE'); }
   const out = coerceTokensDoc(contextTokens(parsed));
   if (!out.doc) throw usageError(`This JSON has no readable token document${out.warnings[0] ? `: ${out.warnings[0]}` : '.'}`, 'NO_TOKENS');
-  return { doc: out.doc, warnings: out.warnings, kind: out.source, bytes, resources: [] };
+  return { doc: out.doc, warnings: out.warnings, kind: out.source, bytes, resources: [], ...(contextTokens(parsed) === parsed ? { tokenBytes: bytes } : {}) };
 }
 
 export async function startCli(json = false): Promise<void> {
@@ -281,10 +302,12 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
     if (!local) throw usageError('Import a design system or pass --file=tokens.json.', 'NO_TOKENS');
     const opts = { theme: flags.theme, selection: parseTokenSelection(flags._themes) };
     if (action === 'inspect') {
-      const report = inspectTokenDocument(local, opts);
+      const report = { ...inspectTokenDocument(local, opts), compatibility: tokenCompatibility(local) };
       const path = flags.token;
       const result = path ? { ...report, tokens: report.tokens.filter(t => t.path === path) } : report;
-      await emit(result, JSON.stringify(result, null, 2) + '\n', json); return;
+      await emit(result, JSON.stringify(result, null, 2) + '\n', json);
+      note(tokenCompatibilityText(report.compatibility));
+      return;
     }
     let candidate: Record<string, unknown>, conflicts: unknown[] = [];
     if (action === 'generate') {
@@ -390,15 +413,19 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
     const imported = await importSystemTokens(path);
     // Validate resolution now; accepting an object that cannot become a token set
     // only moves the error to the first render, where it is much harder to connect.
-    createTokenSet(imported.doc);
+    const compatibility = tokenCompatibility(imported.doc);
+    const problem = tokenColourImportProblem(summarizeTokensDoc(imported.doc));
+    if (problem) throw usageError(problem, 'NO_COLOUR');
     if (flags['dry-run'] === '1') {
-      await emit({ dryRun: true, importedAs: imported.kind, warnings: imported.warnings, label: imported.label ?? null, tokens: imported.doc },
-        `Read ${basename(path)} as ${imported.kind}. Nothing was changed.${imported.warnings.length ? `\n${imported.warnings.map(w => `Note: ${w}`).join('\n')}` : ''}\n`, json);
+      const human = `${tokenCompatibilityText(compatibility)}Read ${basename(path)} as ${imported.kind}. Nothing was changed.${imported.warnings.length ? `\n${imported.warnings.map(w => `Note: ${w}`).join('\n')}` : ''}\n`;
+      await emit({ dryRun: true, compatibility, importedAs: imported.kind, warnings: imported.warnings, label: imported.label ?? null, tokens: imported.doc },
+        human, json);
+      if (json) note(human);
       return;
     }
     if (flags.name === '1') throw usageError('--name needs a value.', 'MISSING_FLAG_VALUE');
     const label = flags.name || imported.label || basename(path, extname(path));
-    const record = await createOrFill(label, imported.doc, { kind: 'file', name: basename(path) });
+    const record = await createOrFill(label, imported.doc, { kind: 'file', name: basename(path) }, imported.tokenBytes);
     // A Lolly pack can carry its original fonts/logos/staged references. Restore
     // those individually; a plain JSON/SVG/token zip keeps its source file so no
     // material disappears merely because it was also understood.
@@ -406,8 +433,10 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
       ? imported.resources
       : [{ name: basename(path), bytes: imported.bytes }]);
     const result = await statusResult();
-    await emit({ ...result, importedAs: imported.kind, warnings: imported.warnings },
-      `Imported ${basename(path)} as ${record.label}. It is active now.${imported.warnings.length ? `\n${imported.warnings.map(w => `Note: ${w}`).join('\n')}` : ''}\n${humanStatus(result)}`, json);
+    const human = `${tokenCompatibilityText(compatibility)}Imported ${basename(path)} as ${record.label}. It is active now.${imported.warnings.length ? `\n${imported.warnings.map(w => `Note: ${w}`).join('\n')}` : ''}\n${humanStatus(result)}`;
+    await emit({ ...result, compatibility, importedAs: imported.kind, warnings: imported.warnings },
+      human, json);
+    if (json) note(human);
     return;
   }
   if (action === 'add') {

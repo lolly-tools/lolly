@@ -1,0 +1,26 @@
+{
+  "core": {
+    "ink": { "value": "#29475b", "type": "color" },
+    "family": { "value": "Harbour Sans", "type": "fontFamilies" },
+    "weight": { "value": 500, "type": "fontWeights" },
+    "size": { "value": "18px", "type": "fontSizes" },
+    "line": { "value": 1.4, "type": "lineHeights" },
+    "tracking": { "value": "0.02em", "type": "letterSpacing" },
+    "radius": { "value": "6px", "type": "borderRadius" },
+    "gap": { "value": "12px", "type": "spacing" },
+    "width": { "value": "48px", "type": "sizing" },
+    "paragraph": { "value": "8px", "type": "paragraphSpacing" },
+    "edge": { "value": "1px", "type": "borderWidth" },
+    "alpha": { "value": 0.8, "type": "opacity" },
+    "heading": { "type": "typography", "value": {
+      "fontFamilies": "{family}", "fontWeights": "{weight}",
+      "fontSizes": "{size}", "lineHeights": "{line}", "letterSpacing": "{tracking}"
+    } },
+    "shadow": { "type": "boxShadow", "value": [
+      { "x": "{edge}", "y": "{radius}", "blur": "{gap}", "spread": "0px", "color": "{ink}", "type": "innerShadow" }
+    ] },
+    "unread": { "value": "{size}", "type": "inventedDimensions" }
+  },
+  "$metadata": { "tokenSetOrder": ["core"] },
+  "$themes": []
+}

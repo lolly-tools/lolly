@@ -34,7 +34,7 @@ import { parseColor, colorToHexString } from './css-color.ts';
 import { readFaces } from './color-faces.ts';
 import { tokenSetNames, resolveTokenSelection } from './token-selection.ts';
 import { readTokenAxes } from './token-axes.ts';
-import { TOKEN_COMPOSITE_FIELDS, compositeElementType } from './token-composite.ts';
+import { TOKEN_COMPOSITE_FIELDS, compositeElementType, canonicalTokenType, canonicalCompositeValue } from './token-composite.ts';
 
 // Vendor extension namespace for Lolly-specific token metadata (CMYK anchors, swatch
 // grouping hints). Defined in its own leaf module so a boot-path importer can take it
@@ -43,6 +43,7 @@ import { TOKEN_COMPOSITE_FIELDS, compositeElementType } from './token-composite.
 // module are unaffected.
 export { TOKEN_EXT } from './token-ext.ts';
 import { TOKEN_EXT } from './token-ext.ts';
+import { isTokenMath, readTokenMath, type TokenMathReason } from './token-math.ts';
 
 const ALIAS_RE = /^\{([^{}]+)\}$/;
 
@@ -135,7 +136,7 @@ function flattenGroup(
     if ('$value' in child) {
       out.set(path, {
         path,
-        type: strOrNull(child.$type) ?? inheritedType,
+        type: canonicalTokenType(strOrNull(child.$type) ?? inheritedType),
         value: child.$value,
         description: strOrNull(child.$description),
         extensions: isRecord(child.$extensions) ? child.$extensions : null,
@@ -166,7 +167,15 @@ function buildMergedMap(doc: UnknownRecord, opts: TokenResolveOptions): Map<stri
 // Gradient-typed tokens additionally get scoped composite resolution: aliases
 // nested in their stops (`$value[].color`) resolve through the same cycle-safe
 // walk, into a NEW array, since the raw stop objects belong to the caller's doc.
-function resolveAliases(map: Map<string, MutableEntry>): Map<string, MutableEntry> {
+function resolveAliases(map: Map<string, MutableEntry>, problems = new Map<string, TokenMathReason>()): Map<string, MutableEntry> {
+  const authored = new Map([...map].map(([path, entry]) => [path, { ...entry }]));
+  const maths = (value: unknown, type: string | null, path: string): unknown => {
+    if (!isTokenMath(value, type)) return value;
+    const result = readTokenMath(value, ref => authored.get(ref));
+    if (result.ok) return result.value;
+    problems.set(path, result.reason);
+    return value;
+  };
   const resolving = new Set<string>();
   function resolve(path: string): unknown {
     const e = map.get(path);
@@ -174,12 +183,18 @@ function resolveAliases(map: Map<string, MutableEntry>): Map<string, MutableEntr
     if (e._done) return e.value;
     if (resolving.size >= 128 || resolving.has(path)) return e.value; // cycle: stop, keep raw
     resolving.add(path);
-    if (isAlias(e.value)) {
+    const calculated = maths(e.value, e.type, path);
+    if (calculated !== e.value) {
+      e.value = calculated;
+    } else if (problems.has(path)) {
+      // Keep the original expression when any operand failed.
+    } else if (isAlias(e.value)) {
       const target = aliasPath(e.value);
       if (target != null) {
         const tv = resolve(target);
         if (tv !== undefined) {
           e.value = tv;
+          if (problems.has(target)) problems.set(path, problems.get(target)!);
           const inherited = map.get(target)?.extensions?.[TOKEN_EXT];
           const own = e.extensions?.[TOKEN_EXT];
           if (isRecord(inherited) && inherited.faces && (!isRecord(own) || !own.faces)) {
@@ -192,11 +207,13 @@ function resolveAliases(map: Map<string, MutableEntry>): Map<string, MutableEntr
       let nodes = 0;
       const nested = (value: unknown, expected: string | null = e.type, depth = 0): unknown => {
         if (++nodes > 4096 || depth > 32) return value;
+        if (expected && isTokenMath(value, expected)) return maths(value, expected, path);
         if (isAlias(value)) {
           if (!expected) return value;
           const target = aliasPath(value)!;
           const resolved = resolve(target);
           const actual = map.get(target)?.type;
+          if (problems.has(target)) problems.set(path, problems.get(target)!);
           if (actual && actual !== expected) return value;
           return resolved === undefined || isAlias(resolved) ? value : resolved;
         }
@@ -204,7 +221,7 @@ function resolveAliases(map: Map<string, MutableEntry>): Map<string, MutableEntr
         if (isRecord(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, nested(v, TOKEN_COMPOSITE_FIELDS[expected ?? '']?.[k] ?? null, depth + 1)]));
         return value;
       };
-      e.value = nested(e.value);
+      e.value = nested(canonicalCompositeValue(e.value, e.type));
     }
     e._done = true;
     resolving.delete(path);
@@ -213,6 +230,13 @@ function resolveAliases(map: Map<string, MutableEntry>): Map<string, MutableEntr
   for (const path of [...map.keys()]) resolve(path);
   for (const e of map.values()) delete e._done;
   return map;
+}
+
+/** Arithmetic failures from the same resolver used by createTokenSet. */
+export function tokenMathProblems(doc: unknown, opts: TokenResolveOptions = {}): Map<string, TokenMathReason> {
+  const problems = new Map<string, TokenMathReason>();
+  if (isRecord(doc)) resolveAliases(buildMergedMap(doc, opts), problems);
+  return problems;
 }
 
 // ─── Public: a resolved token set ─────────────────────────────────────────────

@@ -6,7 +6,54 @@ A design token is one named brand value, such as a colour, a radius or a typefac
 
 Lolly stores tokens in the [W3C Design Tokens (DTCG)](https://www.designtokens.org/TR/drafts/format/) format, which [Penpot imports and exports](https://help.penpot.app/user-guide/design-systems/design-tokens/). Lolly keeps a Penpot or Tokens Studio file whole. It reads the file's colours, links, sets and themes, but it does not work out token maths such as `{scale.base}*1.5`, and a value reaches the tools only under a name Lolly reads, such as `color.semantic.primary` or `font.brand`. A token file carries the brand's values. A finished Figma or Penpot file comes in through Lolly Design's [Import a design](/info/design-import.html) instead.
 
+Lolly also reads other tools' spellings and simple maths ([Files from other token tools](#files-from-other-token-tools)).
+
 <!--i:eti-package-->
+
+## Files from other token tools
+
+Reading a file does not replace its stored source with resolved values. Lolly reads DTCG `$value` and `$type`, older `value` with `type`, and flat JSON lists of `{ name, value, type }`. Flat names use dots or slashes for their path. Duplicate or overlapping paths are refused. A leaf with `value` and no `type` is read only when no node anywhere in the file uses `$value`. Recognisable colour values supply their colour type. In a mixed file, an older `value` leaf still needs a string `type`.
+
+Tokens Studio spellings are read as follows:
+
+| Name in the file | What Lolly reads it as |
+| --- | --- |
+| `fontFamilies` | `fontFamily` |
+| `fontWeights` | `fontWeight` |
+| `fontSizes` | `dimension` |
+| `lineHeights` | `number` |
+| `letterSpacing` | `dimension` |
+| `borderRadius` | `dimension` |
+| `spacing` | `dimension` |
+| `sizing` | `dimension` |
+| `paragraphSpacing` | `dimension` |
+| `borderWidth` | `dimension` |
+| `opacity` | `number` |
+| `boxShadow` | `shadow` |
+| Typography field `fontFamilies` | `fontFamily` |
+| Typography field `fontWeights` | `fontWeight` |
+| Typography field `fontSizes` | `fontSize` |
+| Typography field `lineHeights` | `lineHeight` |
+| Shadow field `x` | `offsetX` |
+| Shadow field `y` | `offsetY` |
+| Shadow `type: "innerShadow"` | `inset: true` |
+| Shadow `type: "dropShadow"` | `inset: false` |
+
+Other type and composite key spellings stay uninterpreted. Other array shapes, CSS files, ASE and YAML are not token JSON imports.
+
+A string typed as `number`, `dimension` or `fontWeight` is read as maths when it holds an operator. An untyped value is read as maths only when it holds an alias and an operator, as in `{space.base} * 2`, with only numbers, spaces, supported units and arithmetic punctuation outside the braces. A date, a range or a ratio without a type stays text.
+
+Expressions support decimals, unitless numbers, `px`, `rem`, `em`, `%`, `+`, `-`, `*`, `/`, parentheses and `{alias}` operands. Addition and subtraction require matching units. Multiplication needs a unitless operand. Division accepts a unitless divisor or cancels matching units. No conversion between units is guessed. Colours are not maths.
+
+The arithmetic reader has these limits:
+
+- 4096 characters per expression.
+- 32 nested parentheses or signs across alias expansion.
+- 128 operands including expanded aliases.
+- 32 alias links.
+
+Cycles, division by zero and non-finite results stay unresolved. Functions and powers are not supported. `lolly system import` and `lolly system inspect --file=tokens.json` report the counts and reasons. Inspection writes JSON to standard output and sentences to standard error. Import writes sentences to standard output unless `--json` is set. With `--json`, import writes one JSON document to standard output and sentences to standard error. Import needs at least one readable colour before anything is written.
+
 ## Where your tokens come from
 
 **Lolly Design System Setup** (`#/start`) is where you make and edit tokens. Its Colours, Type and Tokens rooms write colour, typography and dimension tokens (radius, spacing, sizing, stroke, opacity, rotation and shadows). Its import reads W3C DTCG, Tokens Studio and Penpot files. You can also hydrate a pack from a token file with [`ingest:brand`](/info/configuration.html#brand-packs).

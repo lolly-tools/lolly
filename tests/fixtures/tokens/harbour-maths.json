@@ -1,0 +1,190 @@
+{
+  "ink": {
+    "$type": "color",
+    "$value": "#29475b"
+  },
+  "scale": {
+    "base": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "step": {
+      "$type": "dimension",
+      "$value": "({scale.base} + 4px) * 1.5"
+    },
+    "ratio": {
+      "$type": "number",
+      "$value": "12px / 4px"
+    },
+    "mixed": {
+      "$type": "dimension",
+      "$value": "8px + 1rem"
+    },
+    "long": {
+      "$type": "number",
+      "$value": "1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                +1 + 0"
+    },
+    "nested": {
+      "$type": "number",
+      "$value": "(((((((((((((((((((((((((((((((((1))))))))))))))))))))))))))))))))) + 0"
+    },
+    "many": {
+      "$type": "number",
+      "$value": "1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1"
+    },
+    "deep": {
+      "$type": "number",
+      "$value": "{chain.n0} * 2"
+    },
+    "cycle": {
+      "$type": "number",
+      "$value": "{scale.cycle} + 1"
+    },
+    "zero": {
+      "$type": "number",
+      "$value": "1 / 0"
+    }
+  },
+  "chain": {
+    "n0": {
+      "$type": "number",
+      "$value": "{chain.n1}"
+    },
+    "n1": {
+      "$type": "number",
+      "$value": "{chain.n2}"
+    },
+    "n2": {
+      "$type": "number",
+      "$value": "{chain.n3}"
+    },
+    "n3": {
+      "$type": "number",
+      "$value": "{chain.n4}"
+    },
+    "n4": {
+      "$type": "number",
+      "$value": "{chain.n5}"
+    },
+    "n5": {
+      "$type": "number",
+      "$value": "{chain.n6}"
+    },
+    "n6": {
+      "$type": "number",
+      "$value": "{chain.n7}"
+    },
+    "n7": {
+      "$type": "number",
+      "$value": "{chain.n8}"
+    },
+    "n8": {
+      "$type": "number",
+      "$value": "{chain.n9}"
+    },
+    "n9": {
+      "$type": "number",
+      "$value": "{chain.n10}"
+    },
+    "n10": {
+      "$type": "number",
+      "$value": "{chain.n11}"
+    },
+    "n11": {
+      "$type": "number",
+      "$value": "{chain.n12}"
+    },
+    "n12": {
+      "$type": "number",
+      "$value": "{chain.n13}"
+    },
+    "n13": {
+      "$type": "number",
+      "$value": "{chain.n14}"
+    },
+    "n14": {
+      "$type": "number",
+      "$value": "{chain.n15}"
+    },
+    "n15": {
+      "$type": "number",
+      "$value": "{chain.n16}"
+    },
+    "n16": {
+      "$type": "number",
+      "$value": "{chain.n17}"
+    },
+    "n17": {
+      "$type": "number",
+      "$value": "{chain.n18}"
+    },
+    "n18": {
+      "$type": "number",
+      "$value": "{chain.n19}"
+    },
+    "n19": {
+      "$type": "number",
+      "$value": "{chain.n20}"
+    },
+    "n20": {
+      "$type": "number",
+      "$value": "{chain.n21}"
+    },
+    "n21": {
+      "$type": "number",
+      "$value": "{chain.n22}"
+    },
+    "n22": {
+      "$type": "number",
+      "$value": "{chain.n23}"
+    },
+    "n23": {
+      "$type": "number",
+      "$value": "{chain.n24}"
+    },
+    "n24": {
+      "$type": "number",
+      "$value": "{chain.n25}"
+    },
+    "n25": {
+      "$type": "number",
+      "$value": "{chain.n26}"
+    },
+    "n26": {
+      "$type": "number",
+      "$value": "{chain.n27}"
+    },
+    "n27": {
+      "$type": "number",
+      "$value": "{chain.n28}"
+    },
+    "n28": {
+      "$type": "number",
+      "$value": "{chain.n29}"
+    },
+    "n29": {
+      "$type": "number",
+      "$value": "{chain.n30}"
+    },
+    "n30": {
+      "$type": "number",
+      "$value": "{chain.n31}"
+    },
+    "n31": {
+      "$type": "number",
+      "$value": "{chain.n32}"
+    },
+    "n32": {
+      "$type": "number",
+      "$value": "{chain.n33}"
+    },
+    "n33": {
+      "$type": "number",
+      "$value": 2
+    }
+  },
+  "colourExpression": {
+    "$type": "color",
+    "$value": "{ink} * 2"
+  }
+}

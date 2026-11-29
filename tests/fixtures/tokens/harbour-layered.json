@@ -1,0 +1,2800 @@
+{
+  "base": {
+    "ink": {
+      "$type": "color",
+      "$value": "#29475b"
+    },
+    "steps": {
+      "k0": {
+        "$type": "number",
+        "$value": 0
+      },
+      "k1": {
+        "$type": "number",
+        "$value": 1
+      },
+      "k2": {
+        "$type": "number",
+        "$value": 2
+      },
+      "k3": {
+        "$type": "number",
+        "$value": 3
+      },
+      "k4": {
+        "$type": "number",
+        "$value": 4
+      },
+      "k5": {
+        "$type": "number",
+        "$value": 5
+      },
+      "k6": {
+        "$type": "number",
+        "$value": 6
+      },
+      "k7": {
+        "$type": "number",
+        "$value": 7
+      },
+      "k8": {
+        "$type": "number",
+        "$value": 8
+      },
+      "k9": {
+        "$type": "number",
+        "$value": 9
+      },
+      "k10": {
+        "$type": "number",
+        "$value": 10
+      },
+      "k11": {
+        "$type": "number",
+        "$value": 11
+      },
+      "k12": {
+        "$type": "number",
+        "$value": 12
+      },
+      "k13": {
+        "$type": "number",
+        "$value": 13
+      },
+      "k14": {
+        "$type": "number",
+        "$value": 14
+      },
+      "k15": {
+        "$type": "number",
+        "$value": 15
+      },
+      "k16": {
+        "$type": "number",
+        "$value": 16
+      },
+      "k17": {
+        "$type": "number",
+        "$value": 17
+      },
+      "k18": {
+        "$type": "number",
+        "$value": 18
+      },
+      "k19": {
+        "$type": "number",
+        "$value": 19
+      },
+      "k20": {
+        "$type": "number",
+        "$value": 20
+      },
+      "k21": {
+        "$type": "number",
+        "$value": 21
+      },
+      "k22": {
+        "$type": "number",
+        "$value": 22
+      },
+      "k23": {
+        "$type": "number",
+        "$value": 23
+      },
+      "k24": {
+        "$type": "number",
+        "$value": 24
+      },
+      "k25": {
+        "$type": "number",
+        "$value": 25
+      },
+      "k26": {
+        "$type": "number",
+        "$value": 26
+      },
+      "k27": {
+        "$type": "number",
+        "$value": 27
+      },
+      "k28": {
+        "$type": "number",
+        "$value": 28
+      },
+      "k29": {
+        "$type": "number",
+        "$value": 29
+      },
+      "k30": {
+        "$type": "number",
+        "$value": 30
+      },
+      "k31": {
+        "$type": "number",
+        "$value": 31
+      },
+      "k32": {
+        "$type": "number",
+        "$value": 32
+      },
+      "k33": {
+        "$type": "number",
+        "$value": 33
+      },
+      "k34": {
+        "$type": "number",
+        "$value": 34
+      },
+      "k35": {
+        "$type": "number",
+        "$value": 35
+      },
+      "k36": {
+        "$type": "number",
+        "$value": 36
+      },
+      "k37": {
+        "$type": "number",
+        "$value": 37
+      },
+      "k38": {
+        "$type": "number",
+        "$value": 38
+      },
+      "k39": {
+        "$type": "number",
+        "$value": 39
+      },
+      "k40": {
+        "$type": "number",
+        "$value": 40
+      },
+      "k41": {
+        "$type": "number",
+        "$value": 41
+      },
+      "k42": {
+        "$type": "number",
+        "$value": 42
+      },
+      "k43": {
+        "$type": "number",
+        "$value": 43
+      },
+      "k44": {
+        "$type": "number",
+        "$value": 44
+      },
+      "k45": {
+        "$type": "number",
+        "$value": 45
+      },
+      "k46": {
+        "$type": "number",
+        "$value": 46
+      },
+      "k47": {
+        "$type": "number",
+        "$value": 47
+      },
+      "k48": {
+        "$type": "number",
+        "$value": 48
+      },
+      "k49": {
+        "$type": "number",
+        "$value": 49
+      },
+      "k50": {
+        "$type": "number",
+        "$value": 50
+      },
+      "k51": {
+        "$type": "number",
+        "$value": 51
+      },
+      "k52": {
+        "$type": "number",
+        "$value": 52
+      },
+      "k53": {
+        "$type": "number",
+        "$value": 53
+      },
+      "k54": {
+        "$type": "number",
+        "$value": 54
+      },
+      "k55": {
+        "$type": "number",
+        "$value": 55
+      },
+      "k56": {
+        "$type": "number",
+        "$value": 56
+      },
+      "k57": {
+        "$type": "number",
+        "$value": 57
+      },
+      "k58": {
+        "$type": "number",
+        "$value": 58
+      },
+      "k59": {
+        "$type": "number",
+        "$value": 59
+      },
+      "k60": {
+        "$type": "number",
+        "$value": 60
+      },
+      "k61": {
+        "$type": "number",
+        "$value": 61
+      },
+      "k62": {
+        "$type": "number",
+        "$value": 62
+      },
+      "k63": {
+        "$type": "number",
+        "$value": 63
+      },
+      "k64": {
+        "$type": "number",
+        "$value": 64
+      },
+      "k65": {
+        "$type": "number",
+        "$value": 65
+      },
+      "k66": {
+        "$type": "number",
+        "$value": 66
+      },
+      "k67": {
+        "$type": "number",
+        "$value": 67
+      },
+      "k68": {
+        "$type": "number",
+        "$value": 68
+      },
+      "k69": {
+        "$type": "number",
+        "$value": 69
+      },
+      "k70": {
+        "$type": "number",
+        "$value": 70
+      },
+      "k71": {
+        "$type": "number",
+        "$value": 71
+      },
+      "k72": {
+        "$type": "number",
+        "$value": 72
+      },
+      "k73": {
+        "$type": "number",
+        "$value": 73
+      },
+      "k74": {
+        "$type": "number",
+        "$value": 74
+      },
+      "k75": {
+        "$type": "number",
+        "$value": 75
+      },
+      "k76": {
+        "$type": "number",
+        "$value": 76
+      },
+      "k77": {
+        "$type": "number",
+        "$value": 77
+      },
+      "k78": {
+        "$type": "number",
+        "$value": 78
+      },
+      "k79": {
+        "$type": "number",
+        "$value": 79
+      },
+      "k80": {
+        "$type": "number",
+        "$value": 80
+      },
+      "k81": {
+        "$type": "number",
+        "$value": 81
+      },
+      "k82": {
+        "$type": "number",
+        "$value": 82
+      },
+      "k83": {
+        "$type": "number",
+        "$value": 83
+      },
+      "k84": {
+        "$type": "number",
+        "$value": 84
+      },
+      "k85": {
+        "$type": "number",
+        "$value": 85
+      },
+      "k86": {
+        "$type": "number",
+        "$value": 86
+      },
+      "k87": {
+        "$type": "number",
+        "$value": 87
+      },
+      "k88": {
+        "$type": "number",
+        "$value": 88
+      },
+      "k89": {
+        "$type": "number",
+        "$value": 89
+      },
+      "k90": {
+        "$type": "number",
+        "$value": 90
+      },
+      "k91": {
+        "$type": "number",
+        "$value": 91
+      },
+      "k92": {
+        "$type": "number",
+        "$value": 92
+      },
+      "k93": {
+        "$type": "number",
+        "$value": 93
+      },
+      "k94": {
+        "$type": "number",
+        "$value": 94
+      },
+      "k95": {
+        "$type": "number",
+        "$value": 95
+      },
+      "k96": {
+        "$type": "number",
+        "$value": 96
+      },
+      "k97": {
+        "$type": "number",
+        "$value": 97
+      },
+      "k98": {
+        "$type": "number",
+        "$value": 98
+      },
+      "k99": {
+        "$type": "number",
+        "$value": 99
+      },
+      "k100": {
+        "$type": "number",
+        "$value": 100
+      },
+      "k101": {
+        "$type": "number",
+        "$value": 101
+      },
+      "k102": {
+        "$type": "number",
+        "$value": 102
+      },
+      "k103": {
+        "$type": "number",
+        "$value": 103
+      },
+      "k104": {
+        "$type": "number",
+        "$value": 104
+      },
+      "k105": {
+        "$type": "number",
+        "$value": 105
+      },
+      "k106": {
+        "$type": "number",
+        "$value": 106
+      },
+      "k107": {
+        "$type": "number",
+        "$value": 107
+      },
+      "k108": {
+        "$type": "number",
+        "$value": 108
+      },
+      "k109": {
+        "$type": "number",
+        "$value": 109
+      },
+      "k110": {
+        "$type": "number",
+        "$value": 110
+      },
+      "k111": {
+        "$type": "number",
+        "$value": 111
+      },
+      "k112": {
+        "$type": "number",
+        "$value": 112
+      },
+      "k113": {
+        "$type": "number",
+        "$value": 113
+      },
+      "k114": {
+        "$type": "number",
+        "$value": 114
+      },
+      "k115": {
+        "$type": "number",
+        "$value": 115
+      },
+      "k116": {
+        "$type": "number",
+        "$value": 116
+      },
+      "k117": {
+        "$type": "number",
+        "$value": 117
+      },
+      "k118": {
+        "$type": "number",
+        "$value": 118
+      },
+      "k119": {
+        "$type": "number",
+        "$value": 119
+      },
+      "k120": {
+        "$type": "number",
+        "$value": 120
+      },
+      "k121": {
+        "$type": "number",
+        "$value": 121
+      },
+      "k122": {
+        "$type": "number",
+        "$value": 122
+      },
+      "k123": {
+        "$type": "number",
+        "$value": 123
+      },
+      "k124": {
+        "$type": "number",
+        "$value": 124
+      },
+      "k125": {
+        "$type": "number",
+        "$value": 125
+      },
+      "k126": {
+        "$type": "number",
+        "$value": 126
+      },
+      "k127": {
+        "$type": "number",
+        "$value": 127
+      },
+      "k128": {
+        "$type": "number",
+        "$value": 128
+      },
+      "k129": {
+        "$type": "number",
+        "$value": 129
+      },
+      "k130": {
+        "$type": "number",
+        "$value": 130
+      },
+      "k131": {
+        "$type": "number",
+        "$value": 131
+      },
+      "k132": {
+        "$type": "number",
+        "$value": 132
+      },
+      "k133": {
+        "$type": "number",
+        "$value": 133
+      },
+      "k134": {
+        "$type": "number",
+        "$value": 134
+      },
+      "k135": {
+        "$type": "number",
+        "$value": 135
+      },
+      "k136": {
+        "$type": "number",
+        "$value": 136
+      },
+      "k137": {
+        "$type": "number",
+        "$value": 137
+      },
+      "k138": {
+        "$type": "number",
+        "$value": 138
+      },
+      "k139": {
+        "$type": "number",
+        "$value": 139
+      },
+      "k140": {
+        "$type": "number",
+        "$value": 140
+      },
+      "k141": {
+        "$type": "number",
+        "$value": 141
+      },
+      "k142": {
+        "$type": "number",
+        "$value": 142
+      },
+      "k143": {
+        "$type": "number",
+        "$value": 143
+      },
+      "k144": {
+        "$type": "number",
+        "$value": 144
+      },
+      "k145": {
+        "$type": "number",
+        "$value": 145
+      },
+      "k146": {
+        "$type": "number",
+        "$value": 146
+      },
+      "k147": {
+        "$type": "number",
+        "$value": 147
+      },
+      "k148": {
+        "$type": "number",
+        "$value": 148
+      },
+      "k149": {
+        "$type": "number",
+        "$value": 149
+      },
+      "k150": {
+        "$type": "number",
+        "$value": 150
+      },
+      "k151": {
+        "$type": "number",
+        "$value": 151
+      },
+      "k152": {
+        "$type": "number",
+        "$value": 152
+      },
+      "k153": {
+        "$type": "number",
+        "$value": 153
+      },
+      "k154": {
+        "$type": "number",
+        "$value": 154
+      },
+      "k155": {
+        "$type": "number",
+        "$value": 155
+      },
+      "k156": {
+        "$type": "number",
+        "$value": 156
+      },
+      "k157": {
+        "$type": "number",
+        "$value": 157
+      },
+      "k158": {
+        "$type": "number",
+        "$value": 158
+      },
+      "k159": {
+        "$type": "number",
+        "$value": 159
+      },
+      "k160": {
+        "$type": "number",
+        "$value": 160
+      },
+      "k161": {
+        "$type": "number",
+        "$value": 161
+      },
+      "k162": {
+        "$type": "number",
+        "$value": 162
+      },
+      "k163": {
+        "$type": "number",
+        "$value": 163
+      },
+      "k164": {
+        "$type": "number",
+        "$value": 164
+      },
+      "k165": {
+        "$type": "number",
+        "$value": 165
+      },
+      "k166": {
+        "$type": "number",
+        "$value": 166
+      },
+      "k167": {
+        "$type": "number",
+        "$value": 167
+      },
+      "k168": {
+        "$type": "number",
+        "$value": 168
+      },
+      "k169": {
+        "$type": "number",
+        "$value": 169
+      },
+      "k170": {
+        "$type": "number",
+        "$value": 170
+      },
+      "k171": {
+        "$type": "number",
+        "$value": 171
+      },
+      "k172": {
+        "$type": "number",
+        "$value": 172
+      },
+      "k173": {
+        "$type": "number",
+        "$value": 173
+      },
+      "k174": {
+        "$type": "number",
+        "$value": 174
+      },
+      "k175": {
+        "$type": "number",
+        "$value": 175
+      },
+      "k176": {
+        "$type": "number",
+        "$value": 176
+      },
+      "k177": {
+        "$type": "number",
+        "$value": 177
+      },
+      "k178": {
+        "$type": "number",
+        "$value": 178
+      },
+      "k179": {
+        "$type": "number",
+        "$value": 179
+      },
+      "k180": {
+        "$type": "number",
+        "$value": 180
+      },
+      "k181": {
+        "$type": "number",
+        "$value": 181
+      },
+      "k182": {
+        "$type": "number",
+        "$value": 182
+      },
+      "k183": {
+        "$type": "number",
+        "$value": 183
+      },
+      "k184": {
+        "$type": "number",
+        "$value": 184
+      },
+      "k185": {
+        "$type": "number",
+        "$value": 185
+      },
+      "k186": {
+        "$type": "number",
+        "$value": 186
+      },
+      "k187": {
+        "$type": "number",
+        "$value": 187
+      },
+      "k188": {
+        "$type": "number",
+        "$value": 188
+      },
+      "k189": {
+        "$type": "number",
+        "$value": 189
+      },
+      "k190": {
+        "$type": "number",
+        "$value": 190
+      },
+      "k191": {
+        "$type": "number",
+        "$value": 191
+      },
+      "k192": {
+        "$type": "number",
+        "$value": 192
+      },
+      "k193": {
+        "$type": "number",
+        "$value": 193
+      },
+      "k194": {
+        "$type": "number",
+        "$value": 194
+      },
+      "k195": {
+        "$type": "number",
+        "$value": 195
+      },
+      "k196": {
+        "$type": "number",
+        "$value": 196
+      },
+      "k197": {
+        "$type": "number",
+        "$value": 197
+      },
+      "k198": {
+        "$type": "number",
+        "$value": 198
+      },
+      "k199": {
+        "$type": "number",
+        "$value": 199
+      },
+      "k200": {
+        "$type": "number",
+        "$value": 200
+      },
+      "k201": {
+        "$type": "number",
+        "$value": 201
+      },
+      "k202": {
+        "$type": "number",
+        "$value": 202
+      },
+      "k203": {
+        "$type": "number",
+        "$value": 203
+      },
+      "k204": {
+        "$type": "number",
+        "$value": 204
+      },
+      "k205": {
+        "$type": "number",
+        "$value": 205
+      },
+      "k206": {
+        "$type": "number",
+        "$value": 206
+      },
+      "k207": {
+        "$type": "number",
+        "$value": 207
+      },
+      "k208": {
+        "$type": "number",
+        "$value": 208
+      },
+      "k209": {
+        "$type": "number",
+        "$value": 209
+      },
+      "k210": {
+        "$type": "number",
+        "$value": 210
+      },
+      "k211": {
+        "$type": "number",
+        "$value": 211
+      },
+      "k212": {
+        "$type": "number",
+        "$value": 212
+      },
+      "k213": {
+        "$type": "number",
+        "$value": 213
+      },
+      "k214": {
+        "$type": "number",
+        "$value": 214
+      },
+      "k215": {
+        "$type": "number",
+        "$value": 215
+      },
+      "k216": {
+        "$type": "number",
+        "$value": 216
+      },
+      "k217": {
+        "$type": "number",
+        "$value": 217
+      },
+      "k218": {
+        "$type": "number",
+        "$value": 218
+      },
+      "k219": {
+        "$type": "number",
+        "$value": 219
+      },
+      "k220": {
+        "$type": "number",
+        "$value": 220
+      },
+      "k221": {
+        "$type": "number",
+        "$value": 221
+      },
+      "k222": {
+        "$type": "number",
+        "$value": 222
+      },
+      "k223": {
+        "$type": "number",
+        "$value": 223
+      },
+      "k224": {
+        "$type": "number",
+        "$value": 224
+      },
+      "k225": {
+        "$type": "number",
+        "$value": 225
+      },
+      "k226": {
+        "$type": "number",
+        "$value": 226
+      },
+      "k227": {
+        "$type": "number",
+        "$value": 227
+      },
+      "k228": {
+        "$type": "number",
+        "$value": 228
+      },
+      "k229": {
+        "$type": "number",
+        "$value": 229
+      },
+      "k230": {
+        "$type": "number",
+        "$value": 230
+      },
+      "k231": {
+        "$type": "number",
+        "$value": 231
+      },
+      "k232": {
+        "$type": "number",
+        "$value": 232
+      },
+      "k233": {
+        "$type": "number",
+        "$value": 233
+      },
+      "k234": {
+        "$type": "number",
+        "$value": 234
+      },
+      "k235": {
+        "$type": "number",
+        "$value": 235
+      },
+      "k236": {
+        "$type": "number",
+        "$value": 236
+      },
+      "k237": {
+        "$type": "number",
+        "$value": 237
+      },
+      "k238": {
+        "$type": "number",
+        "$value": 238
+      },
+      "k239": {
+        "$type": "number",
+        "$value": 239
+      },
+      "k240": {
+        "$type": "number",
+        "$value": 240
+      },
+      "k241": {
+        "$type": "number",
+        "$value": 241
+      },
+      "k242": {
+        "$type": "number",
+        "$value": 242
+      },
+      "k243": {
+        "$type": "number",
+        "$value": 243
+      },
+      "k244": {
+        "$type": "number",
+        "$value": 244
+      },
+      "k245": {
+        "$type": "number",
+        "$value": 245
+      },
+      "k246": {
+        "$type": "number",
+        "$value": 246
+      },
+      "k247": {
+        "$type": "number",
+        "$value": 247
+      },
+      "k248": {
+        "$type": "number",
+        "$value": 248
+      },
+      "k249": {
+        "$type": "number",
+        "$value": 249
+      },
+      "k250": {
+        "$type": "number",
+        "$value": 250
+      },
+      "k251": {
+        "$type": "number",
+        "$value": 251
+      },
+      "k252": {
+        "$type": "number",
+        "$value": 252
+      },
+      "k253": {
+        "$type": "number",
+        "$value": 253
+      },
+      "k254": {
+        "$type": "number",
+        "$value": 254
+      },
+      "k255": {
+        "$type": "number",
+        "$value": 255
+      },
+      "k256": {
+        "$type": "number",
+        "$value": 256
+      },
+      "k257": {
+        "$type": "number",
+        "$value": 257
+      },
+      "k258": {
+        "$type": "number",
+        "$value": 258
+      },
+      "k259": {
+        "$type": "number",
+        "$value": 259
+      },
+      "k260": {
+        "$type": "number",
+        "$value": 260
+      },
+      "k261": {
+        "$type": "number",
+        "$value": 261
+      },
+      "k262": {
+        "$type": "number",
+        "$value": 262
+      },
+      "k263": {
+        "$type": "number",
+        "$value": 263
+      },
+      "k264": {
+        "$type": "number",
+        "$value": 264
+      },
+      "k265": {
+        "$type": "number",
+        "$value": 265
+      },
+      "k266": {
+        "$type": "number",
+        "$value": 266
+      },
+      "k267": {
+        "$type": "number",
+        "$value": 267
+      },
+      "k268": {
+        "$type": "number",
+        "$value": 268
+      },
+      "k269": {
+        "$type": "number",
+        "$value": 269
+      },
+      "k270": {
+        "$type": "number",
+        "$value": 270
+      },
+      "k271": {
+        "$type": "number",
+        "$value": 271
+      },
+      "k272": {
+        "$type": "number",
+        "$value": 272
+      },
+      "k273": {
+        "$type": "number",
+        "$value": 273
+      },
+      "k274": {
+        "$type": "number",
+        "$value": 274
+      },
+      "k275": {
+        "$type": "number",
+        "$value": 275
+      },
+      "k276": {
+        "$type": "number",
+        "$value": 276
+      },
+      "k277": {
+        "$type": "number",
+        "$value": 277
+      },
+      "k278": {
+        "$type": "number",
+        "$value": 278
+      },
+      "k279": {
+        "$type": "number",
+        "$value": 279
+      },
+      "k280": {
+        "$type": "number",
+        "$value": 280
+      },
+      "k281": {
+        "$type": "number",
+        "$value": 281
+      },
+      "k282": {
+        "$type": "number",
+        "$value": 282
+      },
+      "k283": {
+        "$type": "number",
+        "$value": 283
+      },
+      "k284": {
+        "$type": "number",
+        "$value": 284
+      },
+      "k285": {
+        "$type": "number",
+        "$value": 285
+      },
+      "k286": {
+        "$type": "number",
+        "$value": 286
+      },
+      "k287": {
+        "$type": "number",
+        "$value": 287
+      },
+      "k288": {
+        "$type": "number",
+        "$value": 288
+      },
+      "k289": {
+        "$type": "number",
+        "$value": 289
+      },
+      "k290": {
+        "$type": "number",
+        "$value": 290
+      },
+      "k291": {
+        "$type": "number",
+        "$value": 291
+      },
+      "k292": {
+        "$type": "number",
+        "$value": 292
+      },
+      "k293": {
+        "$type": "number",
+        "$value": 293
+      },
+      "k294": {
+        "$type": "number",
+        "$value": 294
+      },
+      "k295": {
+        "$type": "number",
+        "$value": 295
+      },
+      "k296": {
+        "$type": "number",
+        "$value": 296
+      },
+      "k297": {
+        "$type": "number",
+        "$value": 297
+      },
+      "k298": {
+        "$type": "number",
+        "$value": 298
+      },
+      "k299": {
+        "$type": "number",
+        "$value": 299
+      },
+      "k300": {
+        "$type": "number",
+        "$value": 300
+      },
+      "k301": {
+        "$type": "number",
+        "$value": 301
+      },
+      "k302": {
+        "$type": "number",
+        "$value": 302
+      },
+      "k303": {
+        "$type": "number",
+        "$value": 303
+      },
+      "k304": {
+        "$type": "number",
+        "$value": 304
+      },
+      "k305": {
+        "$type": "number",
+        "$value": 305
+      },
+      "k306": {
+        "$type": "number",
+        "$value": 306
+      },
+      "k307": {
+        "$type": "number",
+        "$value": 307
+      },
+      "k308": {
+        "$type": "number",
+        "$value": 308
+      },
+      "k309": {
+        "$type": "number",
+        "$value": 309
+      },
+      "k310": {
+        "$type": "number",
+        "$value": 310
+      },
+      "k311": {
+        "$type": "number",
+        "$value": 311
+      },
+      "k312": {
+        "$type": "number",
+        "$value": 312
+      },
+      "k313": {
+        "$type": "number",
+        "$value": 313
+      },
+      "k314": {
+        "$type": "number",
+        "$value": 314
+      },
+      "k315": {
+        "$type": "number",
+        "$value": 315
+      },
+      "k316": {
+        "$type": "number",
+        "$value": 316
+      },
+      "k317": {
+        "$type": "number",
+        "$value": 317
+      },
+      "k318": {
+        "$type": "number",
+        "$value": 318
+      },
+      "k319": {
+        "$type": "number",
+        "$value": 319
+      },
+      "k320": {
+        "$type": "number",
+        "$value": 320
+      },
+      "k321": {
+        "$type": "number",
+        "$value": 321
+      },
+      "k322": {
+        "$type": "number",
+        "$value": 322
+      },
+      "k323": {
+        "$type": "number",
+        "$value": 323
+      },
+      "k324": {
+        "$type": "number",
+        "$value": 324
+      },
+      "k325": {
+        "$type": "number",
+        "$value": 325
+      },
+      "k326": {
+        "$type": "number",
+        "$value": 326
+      },
+      "k327": {
+        "$type": "number",
+        "$value": 327
+      },
+      "k328": {
+        "$type": "number",
+        "$value": 328
+      },
+      "k329": {
+        "$type": "number",
+        "$value": 329
+      },
+      "k330": {
+        "$type": "number",
+        "$value": 330
+      },
+      "k331": {
+        "$type": "number",
+        "$value": 331
+      },
+      "k332": {
+        "$type": "number",
+        "$value": 332
+      },
+      "k333": {
+        "$type": "number",
+        "$value": 333
+      },
+      "k334": {
+        "$type": "number",
+        "$value": 334
+      },
+      "k335": {
+        "$type": "number",
+        "$value": 335
+      },
+      "k336": {
+        "$type": "number",
+        "$value": 336
+      },
+      "k337": {
+        "$type": "number",
+        "$value": 337
+      },
+      "k338": {
+        "$type": "number",
+        "$value": 338
+      },
+      "k339": {
+        "$type": "number",
+        "$value": 339
+      },
+      "k340": {
+        "$type": "number",
+        "$value": 340
+      },
+      "k341": {
+        "$type": "number",
+        "$value": 341
+      },
+      "k342": {
+        "$type": "number",
+        "$value": 342
+      },
+      "k343": {
+        "$type": "number",
+        "$value": 343
+      },
+      "k344": {
+        "$type": "number",
+        "$value": 344
+      },
+      "k345": {
+        "$type": "number",
+        "$value": 345
+      },
+      "k346": {
+        "$type": "number",
+        "$value": 346
+      },
+      "k347": {
+        "$type": "number",
+        "$value": 347
+      },
+      "k348": {
+        "$type": "number",
+        "$value": 348
+      },
+      "k349": {
+        "$type": "number",
+        "$value": 349
+      },
+      "k350": {
+        "$type": "number",
+        "$value": 350
+      },
+      "k351": {
+        "$type": "number",
+        "$value": 351
+      },
+      "k352": {
+        "$type": "number",
+        "$value": 352
+      },
+      "k353": {
+        "$type": "number",
+        "$value": 353
+      },
+      "k354": {
+        "$type": "number",
+        "$value": 354
+      },
+      "k355": {
+        "$type": "number",
+        "$value": 355
+      },
+      "k356": {
+        "$type": "number",
+        "$value": 356
+      },
+      "k357": {
+        "$type": "number",
+        "$value": 357
+      },
+      "k358": {
+        "$type": "number",
+        "$value": 358
+      },
+      "k359": {
+        "$type": "number",
+        "$value": 359
+      },
+      "k360": {
+        "$type": "number",
+        "$value": 360
+      },
+      "k361": {
+        "$type": "number",
+        "$value": 361
+      },
+      "k362": {
+        "$type": "number",
+        "$value": 362
+      },
+      "k363": {
+        "$type": "number",
+        "$value": 363
+      },
+      "k364": {
+        "$type": "number",
+        "$value": 364
+      },
+      "k365": {
+        "$type": "number",
+        "$value": 365
+      },
+      "k366": {
+        "$type": "number",
+        "$value": 366
+      },
+      "k367": {
+        "$type": "number",
+        "$value": 367
+      },
+      "k368": {
+        "$type": "number",
+        "$value": 368
+      },
+      "k369": {
+        "$type": "number",
+        "$value": 369
+      },
+      "k370": {
+        "$type": "number",
+        "$value": 370
+      },
+      "k371": {
+        "$type": "number",
+        "$value": 371
+      },
+      "k372": {
+        "$type": "number",
+        "$value": 372
+      },
+      "k373": {
+        "$type": "number",
+        "$value": 373
+      },
+      "k374": {
+        "$type": "number",
+        "$value": 374
+      },
+      "k375": {
+        "$type": "number",
+        "$value": 375
+      },
+      "k376": {
+        "$type": "number",
+        "$value": 376
+      },
+      "k377": {
+        "$type": "number",
+        "$value": 377
+      },
+      "k378": {
+        "$type": "number",
+        "$value": 378
+      },
+      "k379": {
+        "$type": "number",
+        "$value": 379
+      },
+      "k380": {
+        "$type": "number",
+        "$value": 380
+      },
+      "k381": {
+        "$type": "number",
+        "$value": 381
+      },
+      "k382": {
+        "$type": "number",
+        "$value": 382
+      },
+      "k383": {
+        "$type": "number",
+        "$value": 383
+      },
+      "k384": {
+        "$type": "number",
+        "$value": 384
+      },
+      "k385": {
+        "$type": "number",
+        "$value": 385
+      },
+      "k386": {
+        "$type": "number",
+        "$value": 386
+      },
+      "k387": {
+        "$type": "number",
+        "$value": 387
+      },
+      "k388": {
+        "$type": "number",
+        "$value": 388
+      },
+      "k389": {
+        "$type": "number",
+        "$value": 389
+      },
+      "k390": {
+        "$type": "number",
+        "$value": 390
+      },
+      "k391": {
+        "$type": "number",
+        "$value": 391
+      },
+      "k392": {
+        "$type": "number",
+        "$value": 392
+      },
+      "k393": {
+        "$type": "number",
+        "$value": 393
+      },
+      "k394": {
+        "$type": "number",
+        "$value": 394
+      },
+      "k395": {
+        "$type": "number",
+        "$value": 395
+      },
+      "k396": {
+        "$type": "number",
+        "$value": 396
+      },
+      "k397": {
+        "$type": "number",
+        "$value": 397
+      },
+      "k398": {
+        "$type": "number",
+        "$value": 398
+      },
+      "k399": {
+        "$type": "number",
+        "$value": 399
+      },
+      "k400": {
+        "$type": "number",
+        "$value": 400
+      },
+      "k401": {
+        "$type": "number",
+        "$value": 401
+      },
+      "k402": {
+        "$type": "number",
+        "$value": 402
+      },
+      "k403": {
+        "$type": "number",
+        "$value": 403
+      },
+      "k404": {
+        "$type": "number",
+        "$value": 404
+      },
+      "k405": {
+        "$type": "number",
+        "$value": 405
+      },
+      "k406": {
+        "$type": "number",
+        "$value": 406
+      },
+      "k407": {
+        "$type": "number",
+        "$value": 407
+      },
+      "k408": {
+        "$type": "number",
+        "$value": 408
+      },
+      "k409": {
+        "$type": "number",
+        "$value": 409
+      },
+      "k410": {
+        "$type": "number",
+        "$value": 410
+      },
+      "k411": {
+        "$type": "number",
+        "$value": 411
+      },
+      "k412": {
+        "$type": "number",
+        "$value": 412
+      },
+      "k413": {
+        "$type": "number",
+        "$value": 413
+      },
+      "k414": {
+        "$type": "number",
+        "$value": 414
+      },
+      "k415": {
+        "$type": "number",
+        "$value": 415
+      },
+      "k416": {
+        "$type": "number",
+        "$value": 416
+      },
+      "k417": {
+        "$type": "number",
+        "$value": 417
+      },
+      "k418": {
+        "$type": "number",
+        "$value": 418
+      },
+      "k419": {
+        "$type": "number",
+        "$value": 419
+      },
+      "k420": {
+        "$type": "number",
+        "$value": 420
+      },
+      "k421": {
+        "$type": "number",
+        "$value": 421
+      },
+      "k422": {
+        "$type": "number",
+        "$value": 422
+      },
+      "k423": {
+        "$type": "number",
+        "$value": 423
+      },
+      "k424": {
+        "$type": "number",
+        "$value": 424
+      },
+      "k425": {
+        "$type": "number",
+        "$value": 425
+      },
+      "k426": {
+        "$type": "number",
+        "$value": 426
+      },
+      "k427": {
+        "$type": "number",
+        "$value": 427
+      },
+      "k428": {
+        "$type": "number",
+        "$value": 428
+      },
+      "k429": {
+        "$type": "number",
+        "$value": 429
+      },
+      "k430": {
+        "$type": "number",
+        "$value": 430
+      },
+      "k431": {
+        "$type": "number",
+        "$value": 431
+      },
+      "k432": {
+        "$type": "number",
+        "$value": 432
+      },
+      "k433": {
+        "$type": "number",
+        "$value": 433
+      },
+      "k434": {
+        "$type": "number",
+        "$value": 434
+      },
+      "k435": {
+        "$type": "number",
+        "$value": 435
+      },
+      "k436": {
+        "$type": "number",
+        "$value": 436
+      },
+      "k437": {
+        "$type": "number",
+        "$value": 437
+      },
+      "k438": {
+        "$type": "number",
+        "$value": 438
+      },
+      "k439": {
+        "$type": "number",
+        "$value": 439
+      },
+      "k440": {
+        "$type": "number",
+        "$value": 440
+      },
+      "k441": {
+        "$type": "number",
+        "$value": 441
+      },
+      "k442": {
+        "$type": "number",
+        "$value": 442
+      },
+      "k443": {
+        "$type": "number",
+        "$value": 443
+      },
+      "k444": {
+        "$type": "number",
+        "$value": 444
+      },
+      "k445": {
+        "$type": "number",
+        "$value": 445
+      },
+      "k446": {
+        "$type": "number",
+        "$value": 446
+      },
+      "k447": {
+        "$type": "number",
+        "$value": 447
+      },
+      "k448": {
+        "$type": "number",
+        "$value": 448
+      },
+      "k449": {
+        "$type": "number",
+        "$value": 449
+      },
+      "k450": {
+        "$type": "number",
+        "$value": 450
+      },
+      "k451": {
+        "$type": "number",
+        "$value": 451
+      },
+      "k452": {
+        "$type": "number",
+        "$value": 452
+      },
+      "k453": {
+        "$type": "number",
+        "$value": 453
+      },
+      "k454": {
+        "$type": "number",
+        "$value": 454
+      },
+      "k455": {
+        "$type": "number",
+        "$value": 455
+      },
+      "k456": {
+        "$type": "number",
+        "$value": 456
+      },
+      "k457": {
+        "$type": "number",
+        "$value": 457
+      },
+      "k458": {
+        "$type": "number",
+        "$value": 458
+      },
+      "k459": {
+        "$type": "number",
+        "$value": 459
+      },
+      "k460": {
+        "$type": "number",
+        "$value": 460
+      },
+      "k461": {
+        "$type": "number",
+        "$value": 461
+      },
+      "k462": {
+        "$type": "number",
+        "$value": 462
+      },
+      "k463": {
+        "$type": "number",
+        "$value": 463
+      },
+      "k464": {
+        "$type": "number",
+        "$value": 464
+      },
+      "k465": {
+        "$type": "number",
+        "$value": 465
+      },
+      "k466": {
+        "$type": "number",
+        "$value": 466
+      },
+      "k467": {
+        "$type": "number",
+        "$value": 467
+      },
+      "k468": {
+        "$type": "number",
+        "$value": 468
+      },
+      "k469": {
+        "$type": "number",
+        "$value": 469
+      },
+      "k470": {
+        "$type": "number",
+        "$value": 470
+      },
+      "k471": {
+        "$type": "number",
+        "$value": 471
+      },
+      "k472": {
+        "$type": "number",
+        "$value": 472
+      },
+      "k473": {
+        "$type": "number",
+        "$value": 473
+      },
+      "k474": {
+        "$type": "number",
+        "$value": 474
+      },
+      "k475": {
+        "$type": "number",
+        "$value": 475
+      },
+      "k476": {
+        "$type": "number",
+        "$value": 476
+      },
+      "k477": {
+        "$type": "number",
+        "$value": 477
+      },
+      "k478": {
+        "$type": "number",
+        "$value": 478
+      },
+      "k479": {
+        "$type": "number",
+        "$value": 479
+      },
+      "k480": {
+        "$type": "number",
+        "$value": 480
+      },
+      "k481": {
+        "$type": "number",
+        "$value": 481
+      },
+      "k482": {
+        "$type": "number",
+        "$value": 482
+      },
+      "k483": {
+        "$type": "number",
+        "$value": 483
+      },
+      "k484": {
+        "$type": "number",
+        "$value": 484
+      },
+      "k485": {
+        "$type": "number",
+        "$value": 485
+      },
+      "k486": {
+        "$type": "number",
+        "$value": 486
+      },
+      "k487": {
+        "$type": "number",
+        "$value": 487
+      },
+      "k488": {
+        "$type": "number",
+        "$value": 488
+      },
+      "k489": {
+        "$type": "number",
+        "$value": 489
+      },
+      "k490": {
+        "$type": "number",
+        "$value": 490
+      },
+      "k491": {
+        "$type": "number",
+        "$value": 491
+      },
+      "k492": {
+        "$type": "number",
+        "$value": 492
+      },
+      "k493": {
+        "$type": "number",
+        "$value": 493
+      },
+      "k494": {
+        "$type": "number",
+        "$value": 494
+      },
+      "k495": {
+        "$type": "number",
+        "$value": 495
+      },
+      "k496": {
+        "$type": "number",
+        "$value": 496
+      },
+      "k497": {
+        "$type": "number",
+        "$value": 497
+      },
+      "k498": {
+        "$type": "number",
+        "$value": 498
+      },
+      "k499": {
+        "$type": "number",
+        "$value": 499
+      },
+      "k500": {
+        "$type": "number",
+        "$value": 500
+      },
+      "k501": {
+        "$type": "number",
+        "$value": 501
+      },
+      "k502": {
+        "$type": "number",
+        "$value": 502
+      },
+      "k503": {
+        "$type": "number",
+        "$value": 503
+      },
+      "k504": {
+        "$type": "number",
+        "$value": 504
+      },
+      "k505": {
+        "$type": "number",
+        "$value": 505
+      },
+      "k506": {
+        "$type": "number",
+        "$value": 506
+      },
+      "k507": {
+        "$type": "number",
+        "$value": 507
+      },
+      "k508": {
+        "$type": "number",
+        "$value": 508
+      },
+      "k509": {
+        "$type": "number",
+        "$value": 509
+      },
+      "k510": {
+        "$type": "number",
+        "$value": 510
+      },
+      "k511": {
+        "$type": "number",
+        "$value": 511
+      },
+      "k512": {
+        "$type": "number",
+        "$value": 512
+      },
+      "k513": {
+        "$type": "number",
+        "$value": 513
+      },
+      "k514": {
+        "$type": "number",
+        "$value": 514
+      },
+      "k515": {
+        "$type": "number",
+        "$value": 515
+      },
+      "k516": {
+        "$type": "number",
+        "$value": 516
+      },
+      "k517": {
+        "$type": "number",
+        "$value": 517
+      },
+      "k518": {
+        "$type": "number",
+        "$value": 518
+      },
+      "k519": {
+        "$type": "number",
+        "$value": 519
+      },
+      "k520": {
+        "$type": "number",
+        "$value": 520
+      },
+      "k521": {
+        "$type": "number",
+        "$value": 521
+      },
+      "k522": {
+        "$type": "number",
+        "$value": 522
+      },
+      "k523": {
+        "$type": "number",
+        "$value": 523
+      },
+      "k524": {
+        "$type": "number",
+        "$value": 524
+      },
+      "k525": {
+        "$type": "number",
+        "$value": 525
+      },
+      "k526": {
+        "$type": "number",
+        "$value": 526
+      },
+      "k527": {
+        "$type": "number",
+        "$value": 527
+      },
+      "k528": {
+        "$type": "number",
+        "$value": 528
+      },
+      "k529": {
+        "$type": "number",
+        "$value": 529
+      },
+      "k530": {
+        "$type": "number",
+        "$value": 530
+      },
+      "k531": {
+        "$type": "number",
+        "$value": 531
+      },
+      "k532": {
+        "$type": "number",
+        "$value": 532
+      },
+      "k533": {
+        "$type": "number",
+        "$value": 533
+      },
+      "k534": {
+        "$type": "number",
+        "$value": 534
+      },
+      "k535": {
+        "$type": "number",
+        "$value": 535
+      },
+      "k536": {
+        "$type": "number",
+        "$value": 536
+      },
+      "k537": {
+        "$type": "number",
+        "$value": 537
+      },
+      "k538": {
+        "$type": "number",
+        "$value": 538
+      },
+      "k539": {
+        "$type": "number",
+        "$value": 539
+      },
+      "k540": {
+        "$type": "number",
+        "$value": 540
+      },
+      "k541": {
+        "$type": "number",
+        "$value": 541
+      },
+      "k542": {
+        "$type": "number",
+        "$value": 542
+      },
+      "k543": {
+        "$type": "number",
+        "$value": 543
+      },
+      "k544": {
+        "$type": "number",
+        "$value": 544
+      },
+      "k545": {
+        "$type": "number",
+        "$value": 545
+      },
+      "k546": {
+        "$type": "number",
+        "$value": 546
+      },
+      "k547": {
+        "$type": "number",
+        "$value": 547
+      },
+      "k548": {
+        "$type": "number",
+        "$value": 548
+      },
+      "k549": {
+        "$type": "number",
+        "$value": 549
+      },
+      "k550": {
+        "$type": "number",
+        "$value": 550
+      },
+      "k551": {
+        "$type": "number",
+        "$value": 551
+      },
+      "k552": {
+        "$type": "number",
+        "$value": 552
+      },
+      "k553": {
+        "$type": "number",
+        "$value": 553
+      },
+      "k554": {
+        "$type": "number",
+        "$value": 554
+      },
+      "k555": {
+        "$type": "number",
+        "$value": 555
+      },
+      "k556": {
+        "$type": "number",
+        "$value": 556
+      },
+      "k557": {
+        "$type": "number",
+        "$value": 557
+      },
+      "k558": {
+        "$type": "number",
+        "$value": 558
+      },
+      "k559": {
+        "$type": "number",
+        "$value": 559
+      },
+      "k560": {
+        "$type": "number",
+        "$value": 560
+      },
+      "k561": {
+        "$type": "number",
+        "$value": 561
+      },
+      "k562": {
+        "$type": "number",
+        "$value": 562
+      },
+      "k563": {
+        "$type": "number",
+        "$value": 563
+      },
+      "k564": {
+        "$type": "number",
+        "$value": 564
+      },
+      "k565": {
+        "$type": "number",
+        "$value": 565
+      },
+      "k566": {
+        "$type": "number",
+        "$value": 566
+      },
+      "k567": {
+        "$type": "number",
+        "$value": 567
+      },
+      "k568": {
+        "$type": "number",
+        "$value": 568
+      },
+      "k569": {
+        "$type": "number",
+        "$value": 569
+      },
+      "k570": {
+        "$type": "number",
+        "$value": 570
+      },
+      "k571": {
+        "$type": "number",
+        "$value": 571
+      },
+      "k572": {
+        "$type": "number",
+        "$value": 572
+      },
+      "k573": {
+        "$type": "number",
+        "$value": 573
+      },
+      "k574": {
+        "$type": "number",
+        "$value": 574
+      },
+      "k575": {
+        "$type": "number",
+        "$value": 575
+      },
+      "k576": {
+        "$type": "number",
+        "$value": 576
+      },
+      "k577": {
+        "$type": "number",
+        "$value": 577
+      },
+      "k578": {
+        "$type": "number",
+        "$value": 578
+      },
+      "k579": {
+        "$type": "number",
+        "$value": 579
+      },
+      "k580": {
+        "$type": "number",
+        "$value": 580
+      },
+      "k581": {
+        "$type": "number",
+        "$value": 581
+      },
+      "k582": {
+        "$type": "number",
+        "$value": 582
+      },
+      "k583": {
+        "$type": "number",
+        "$value": 583
+      },
+      "k584": {
+        "$type": "number",
+        "$value": 584
+      },
+      "k585": {
+        "$type": "number",
+        "$value": 585
+      },
+      "k586": {
+        "$type": "number",
+        "$value": 586
+      },
+      "k587": {
+        "$type": "number",
+        "$value": 587
+      },
+      "k588": {
+        "$type": "number",
+        "$value": 588
+      },
+      "k589": {
+        "$type": "number",
+        "$value": 589
+      },
+      "k590": {
+        "$type": "number",
+        "$value": 590
+      },
+      "k591": {
+        "$type": "number",
+        "$value": 591
+      },
+      "k592": {
+        "$type": "number",
+        "$value": 592
+      },
+      "k593": {
+        "$type": "number",
+        "$value": 593
+      },
+      "k594": {
+        "$type": "number",
+        "$value": 594
+      },
+      "k595": {
+        "$type": "number",
+        "$value": 595
+      },
+      "k596": {
+        "$type": "number",
+        "$value": 596
+      },
+      "k597": {
+        "$type": "number",
+        "$value": 597
+      },
+      "k598": {
+        "$type": "number",
+        "$value": 598
+      },
+      "k599": {
+        "$type": "number",
+        "$value": 599
+      }
+    }
+  },
+  "set0": {
+    "space": {
+      "k0": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k11": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k22": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k33": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k44": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      }
+    }
+  },
+  "set1": {
+    "space": {
+      "k1": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k12": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k23": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k34": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k45": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      }
+    }
+  },
+  "set2": {
+    "space": {
+      "k2": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k13": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k24": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k35": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      }
+    }
+  },
+  "set3": {
+    "space": {
+      "k3": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k14": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k25": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k36": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      }
+    }
+  },
+  "set4": {
+    "space": {
+      "k4": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k15": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k26": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k37": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      }
+    }
+  },
+  "set5": {
+    "space": {
+      "k5": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k16": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k27": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k38": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      }
+    }
+  },
+  "set6": {
+    "space": {
+      "k6": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k17": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k28": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k39": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      }
+    }
+  },
+  "set7": {
+    "space": {
+      "k7": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k18": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k29": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k40": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      }
+    }
+  },
+  "set8": {
+    "space": {
+      "k8": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k19": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k30": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k41": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      }
+    }
+  },
+  "set9": {
+    "space": {
+      "k9": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k20": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k31": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k42": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      }
+    }
+  },
+  "set10": {
+    "space": {
+      "k10": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k21": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k32": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      },
+      "k43": {
+        "$type": "dimension",
+        "$value": "{steps.k8} * 1.5"
+      }
+    }
+  },
+  "$metadata": {
+    "tokenSetOrder": [
+      "base",
+      "set0",
+      "set1",
+      "set2",
+      "set3",
+      "set4",
+      "set5",
+      "set6",
+      "set7",
+      "set8",
+      "set9",
+      "set10"
+    ]
+  },
+  "$themes": [
+    {
+      "id": "harbour-1",
+      "name": "Choice 1",
+      "selectedTokenSets": {
+        "base": "source",
+        "set0": "enabled",
+        "set1": "enabled",
+        "set2": "enabled",
+        "set3": "enabled",
+        "set4": "enabled",
+        "set5": "enabled",
+        "set6": "enabled",
+        "set7": "enabled",
+        "set8": "enabled",
+        "set9": "enabled",
+        "set10": "enabled"
+      }
+    },
+    {
+      "id": "harbour-2",
+      "name": "Choice 2",
+      "selectedTokenSets": {
+        "base": "source",
+        "set0": "enabled",
+        "set1": "enabled",
+        "set2": "enabled",
+        "set3": "enabled",
+        "set4": "enabled",
+        "set5": "enabled",
+        "set6": "enabled",
+        "set7": "enabled",
+        "set8": "enabled",
+        "set9": "enabled",
+        "set10": "enabled"
+      }
+    },
+    {
+      "id": "harbour-3",
+      "name": "Choice 3",
+      "selectedTokenSets": {
+        "base": "source",
+        "set0": "enabled",
+        "set1": "enabled",
+        "set2": "enabled",
+        "set3": "enabled",
+        "set4": "enabled",
+        "set5": "enabled",
+        "set6": "enabled",
+        "set7": "enabled",
+        "set8": "enabled",
+        "set9": "enabled",
+        "set10": "enabled"
+      }
+    },
+    {
+      "id": "harbour-4",
+      "name": "Choice 4",
+      "selectedTokenSets": {
+        "base": "source",
+        "set0": "enabled",
+        "set1": "enabled",
+        "set2": "enabled",
+        "set3": "enabled",
+        "set4": "enabled",
+        "set5": "enabled",
+        "set6": "enabled",
+        "set7": "enabled",
+        "set8": "enabled",
+        "set9": "enabled",
+        "set10": "enabled"
+      }
+    },
+    {
+      "id": "harbour-5",
+      "name": "Choice 5",
+      "selectedTokenSets": {
+        "base": "source",
+        "set0": "enabled",
+        "set1": "enabled",
+        "set2": "enabled",
+        "set3": "enabled",
+        "set4": "enabled",
+        "set5": "enabled",
+        "set6": "enabled",
+        "set7": "enabled",
+        "set8": "enabled",
+        "set9": "enabled",
+        "set10": "enabled"
+      }
+    },
+    {
+      "id": "harbour-6",
+      "name": "Choice 6",
+      "selectedTokenSets": {
+        "base": "source",
+        "set0": "enabled",
+        "set1": "enabled",
+        "set2": "enabled",
+        "set3": "enabled",
+        "set4": "enabled",
+        "set5": "enabled",
+        "set6": "enabled",
+        "set7": "enabled",
+        "set8": "enabled",
+        "set9": "enabled",
+        "set10": "enabled"
+      }
+    },
+    {
+      "id": "harbour-7",
+      "name": "Choice 7",
+      "selectedTokenSets": {
+        "base": "source",
+        "set0": "enabled",
+        "set1": "enabled",
+        "set2": "enabled",
+        "set3": "enabled",
+        "set4": "enabled",
+        "set5": "enabled",
+        "set6": "enabled",
+        "set7": "enabled",
+        "set8": "enabled",
+        "set9": "enabled",
+        "set10": "enabled"
+      }
+    },
+    {
+      "id": "harbour-8",
+      "name": "Choice 8",
+      "selectedTokenSets": {
+        "base": "source",
+        "set0": "enabled",
+        "set1": "enabled",
+        "set2": "enabled",
+        "set3": "enabled",
+        "set4": "enabled",
+        "set5": "enabled",
+        "set6": "enabled",
+        "set7": "enabled",
+        "set8": "enabled",
+        "set9": "enabled",
+        "set10": "enabled"
+      }
+    }
+  ]
+}

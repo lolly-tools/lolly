@@ -1,0 +1,5 @@
+[
+  { "name": "color.brand.primary", "value": "#29475b", "type": "color" },
+  { "name": "color/brand/paper", "value": "#edf3f1", "type": "color" },
+  { "name": "scale.base", "value": "8px", "type": "dimension" }
+]

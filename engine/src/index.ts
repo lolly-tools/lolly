@@ -897,6 +897,7 @@ export {
   coerceTokensDoc, assembleTokenSetFiles, extractPenpotProject, summarizeTokensDoc, scanPenpotUsage,
   scanPenpotAppliedTokens,
 } from './brand-import.ts';
+export { tokenColourImportProblem } from './brand-import.ts';
 export type { TokensExtraction, PenpotUsage, PenpotUsageColor, PenpotUsageGradient, PenpotAppliedToken } from './brand-import.ts';
 // .penpot writer (plans/178): binfile-v3 entries from a Lolly document + the brand tokens.
 export {

@@ -418,18 +418,18 @@ fixtureTest(['T1', 'T2'], 'the Tokens Studio preset is one implicit set until se
   assert.equal(started.resolve('button.primary.background'), '#7f9cf5');
 });
 
-fixtureTest(['T3', 'T4'], 'Tokens Studio type names, maths and embedded references stay as authored', () => {
+fixtureTest(['T3', 'T4'], 'Tokens Studio types and arithmetic resolve while functions and colour expressions stay authored', () => {
   const doc = { ...preset(), $themes: [startScreen], $metadata: { tokenSetOrder: ['core', 'light', 'dark', 'theme'] } };
   const set = createTokenSet(doc), report = inspectTokenDocument(doc);
-  assert.deepEqual(set.resolve('typography.H1.Bold'), { fontFamily: '{fontFamilies.heading}', fontWeight: '{fontWeights.headingBold}', lineHeight: '{lineHeights.heading}', fontSize: '{fontSizes.h1}', paragraphSpacing: '{paragraphSpacing.h1}', letterSpacing: '{letterSpacing.decreased}' });
+  assert.deepEqual(set.resolve('typography.H1.Bold'), { fontFamily: set.resolve('fontFamilies.heading'), fontWeight: set.resolve('fontWeights.headingBold'), lineHeight: set.resolve('lineHeights.heading'), fontSize: set.resolve('fontSizes.h1'), paragraphSpacing: '{paragraphSpacing.h1}', letterSpacing: set.resolve('letterSpacing.decreased') });
   const h1 = report.tokens.find(t => t.path === 'typography.H1.Bold')!;
-  assert.ok(h1.diagnostics.some(d => d.code === 'type' && d.message === 'Expected fontFamily, but fontFamilies.heading is fontFamilies.'));
-  assert.equal(set.get('fontSizes.h1')?.type, 'fontSizes');
+  assert.ok(!h1.diagnostics.some(d => d.code === 'type'));
+  assert.equal(set.get('fontSizes.h1')?.type, 'dimension');
   assert.equal(set.resolve('fontSizes.h1'), 'roundTo({fontSizes.body}*1.25^5)');
-  assert.equal(set.resolve('dimension.sm'), '{dimension.xs} * {dimension.scale}');
+  assert.equal(set.resolve('dimension.sm'), Number(set.resolve('dimension.xs')) * Number(set.resolve('dimension.scale')));
   assert.equal((set.resolve('boxShadow.default') as { color: string }[])[0]?.color, 'rgba({shadows.default}, 0.15)');
   const unresolved = new Set(tokenCompatibility(doc).diagnostics.filter(d => d.code === 'unresolved-value').map(d => d.path));
-  for (const path of ['fontSizes.h1', 'dimension.sm', 'boxShadow.default', 'typography.H1.Bold']) assert.ok(unresolved.has(path), path);
+  for (const path of ['fontSizes.h1', 'boxShadow.default', 'typography.H1.Bold']) assert.ok(unresolved.has(path), path);
 });
 
 fixtureTest(['T5'], 'a legacy value/type sync folder assembles sets and themes and reads its tokens as $value and $type', () => {
@@ -441,7 +441,7 @@ fixtureTest(['T5'], 'a legacy value/type sync folder assembles sets and themes a
   // The older Tokens Studio format (value/type) is read, and the report notes the format (plan 320 S3).
   assert.deepEqual(assembled.warnings, ['4 tokens in the older Tokens Studio format (value and type) read as $value and $type']);
   const doc = assembled.doc!;
-  assert.deepEqual(summarizeTokensDoc(doc), { sets: ['core', 'theme/01-light', 'theme/02-dark'], themes: [{ name: 'light', group: null, id: 'd03a5c164300d1517865310f92308f337ca1d9e0' }, { name: 'dark', group: null, id: 'dc9481f8496701c998a183a804313792393dd169' }], tokenCount: 3, colorCount: 3 });
+  assert.deepEqual(summarizeTokensDoc(doc), { sets: ['core', 'theme/01-light', 'theme/02-dark'], themes: [{ name: 'light', group: null, id: 'd03a5c164300d1517865310f92308f337ca1d9e0' }, { name: 'dark', group: null, id: 'dc9481f8496701c998a183a804313792393dd169' }], tokenCount: 3, colorCount: 2 });
   assert.deepEqual(resolveTokenSelection(doc, { theme: 'dark' }).sets, ['core', 'theme/01-light', 'theme/02-dark']);
   assert.deepEqual((doc.$themes as { $figmaStyleReferences?: unknown }[])[0]?.$figmaStyleReferences, {});
   const report = inspectTokenDocument(doc), compat = tokenCompatibility(doc);
@@ -469,8 +469,8 @@ fixtureTest(['T6'], 'the published single-file layout yields no tokens until its
   const renamed = dtcgKeys(published) as Doc, set = createTokenSet(renamed);
   assert.equal(summarizeTokensDoc(renamed).tokenCount, 1531);
   assert.equal(set.resolve('colors.gray.light-alpha.5'), '#0000001f');
-  assert.equal(set.get('shadows.light.1')?.type, 'boxShadow');
-  assert.equal((set.resolve('shadows.light.1') as { color: string }[])[0]?.color, '{colors.gray.light-alpha.5}');
+  assert.equal(set.get('shadows.light.1')?.type, 'shadow');
+  assert.equal((set.resolve('shadows.light.1') as { color: string }[])[0]?.color, set.resolve('colors.gray.light-alpha.5'));
   assert.deepEqual(published, original);
 });
 

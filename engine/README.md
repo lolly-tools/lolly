@@ -679,6 +679,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `token-ext.ts` | The DTCG vendor-extension namespace, alone in its own module. | no | indirect | – |
 | `token-font-pins.ts` | Release font identity, byte validation, face matching and render projections. | yes | indirect | – |
 | `token-inspect.ts` | Retained token provenance, reference diagnostics and semantic change impact. | yes | indirect | – |
+| `token-math.ts` | Bounded arithmetic over token values. | no | `tests/token-math.test.ts` | – |
 | `token-merge.ts` | Bounded three-way token source merges with explicit conflict decisions. | yes | none | – |
 | `token-recipes.ts` | Bounded colour, spacing and modular type recipes. | yes | none | – |
 | `token-scope.test.ts` |  | no | none | – |

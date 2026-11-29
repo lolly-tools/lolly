@@ -16,7 +16,7 @@
  * Each helper reassembles its container back into the single document shape
  * `tokens.ts` `createTokenSet` already consumes (top-level sets, `$themes`,
  * `$metadata.tokenSetOrder`, `{dotted.path}` aliases, `$type` inheritance).
- * This module handles *containers only*, never token semantics.
+ * Flat named lists and older leaf spellings are projected into that shape.
  *
  * PURE and platform-agnostic like the rest of the engine: no node:fs/node:path,
  * no DOM, no network. All IO stays in the caller: `assembleTokenSetFiles`
@@ -25,17 +25,11 @@
  * takes pre-parsed design JSON. Extraction never throws on bad input; problems
  * accumulate in `warnings`, and the worst case is `doc: null`.
  *
- * Deliberate v1 non-goals:
- *   - No math-expression evaluation: a Tokens-Studio value like
- *     `"{scale.base}*1.5"` passes through untouched (it is not a whole-value
- *     alias, so createTokenSet keeps it verbatim).
- *   - No plural→canonical `$type` remapping (`colors`→`color` etc.);
- *     createTokenSet consumes the doc as-is and `.colors()` only needs
- *     resolvable `color` tokens.
- *   - No zip inflation - the shell/script that has the archive inflates it.
+ * Compatibility spellings are projected for reading. Source bytes belong to the
+ * caller; this module never overwrites them. Zip inflation stays in the shell.
  */
 
-import { createTokenSet, tokenSetNames } from './tokens.ts';
+import { createTokenSet, tokenSetNames, colorToHex } from './tokens.ts';
 import { collectPenpotFontUsage } from './design-map.ts';
 import type { PenpotFontUsage } from './design-map.ts';
 import { leaveOutScopedTokenText, scopedTokenTextWarnings } from './token-scope.ts';
@@ -157,27 +151,86 @@ function stableStringify(v: unknown): string {
   return JSON.stringify(v) ?? 'undefined';
 }
 
+/** Scan every node, including arrays and metadata, before admitting untyped leaves. */
+function hasDollarValue(value: unknown): boolean {
+  const stack = [value];
+  const seen = new WeakSet<object>();
+  let nodes = 0;
+  while (stack.length) {
+    const next = stack.pop();
+    if (++nodes > BRAND_IMPORT_MAX_NODES) return true;
+    if (!next || typeof next !== 'object' || seen.has(next)) continue;
+    seen.add(next);
+    if (Object.hasOwn(next, '$value')) return true;
+    for (const child of Object.values(next)) stack.push(child);
+  }
+  return false;
+}
+const isValueLeaf = (value: unknown): boolean => {
+  // A group called value is still a group, including deeply nested groups.
+  const stack = isRecord(value) ? Object.values(value) : [];
+  while (stack.length) {
+    const child = stack.pop();
+    if (!isRecord(child)) continue;
+    if (Object.hasOwn(child, 'value') || Object.hasOwn(child, '$value')) return false;
+    for (const nested of Object.values(child)) stack.push(nested);
+  }
+  return true;
+};
+
+/** Flat names use dots or slashes; duplicate and overlapping paths are refused. */
+function flatTokensDoc(rows: unknown[]): UnknownRecord | null {
+  if (!rows.length || structureIssue(rows, { nodes: 0 })) return null;
+  const doc: UnknownRecord = Object.create(null);
+  for (const row of rows) {
+    if (!isRecord(row) || typeof row.name !== 'string' || typeof row.type !== 'string' || !Object.hasOwn(row, 'value')) return null;
+    const parts = row.name.split(/[./]/);
+    if (parts.length > BRAND_IMPORT_MAX_DEPTH || parts.some(p => !p || p.startsWith('$'))) return null;
+    let group = doc;
+    for (const part of parts.slice(0, -1)) {
+      if (!Object.hasOwn(group, part)) group[part] = Object.create(null);
+      const child = group[part];
+      if (!isRecord(child) || Object.hasOwn(child, '$value')) return null;
+      group = child;
+    }
+    const leaf = parts.at(-1)!;
+    if (Object.hasOwn(group, leaf)) return null;
+    const token: UnknownRecord = { $value: row.value, $type: row.type };
+    for (const [key, value] of Object.entries(row)) {
+      if (key === 'name' || key === 'value' || key === 'type' || Object.hasOwn(token, key)) continue;
+      Object.defineProperty(token, key === 'description' ? '$description' : key, { value, enumerable: true });
+    }
+    group[leaf] = token;
+  }
+  return doc;
+}
+
 /**
  * Older Tokens Studio exports (the plugin's default before its W3C DTCG setting)
  * spell a token `value` / `type` / `description`, without the `$`. The reader only
  * walks `$value`, so such a file used to read as zero tokens while Install still
  * offered to install an empty system (plan 320 S3). A node counts as an older token
- * when it has `value`, a string `type` and no `$value`; the copy renames those three
+ * when it has `value` and a string `type`, or no type in a file without `$value`; the copy renames those three
  * keys and leaves every other key, `$extensions` included, as it was. Copy on write:
  * the input comes back unchanged, by reference, when nothing matched.
  */
-function fromOlderTokenFormat(node: unknown, count: { n: number }, depth = 0): unknown {
+function fromOlderTokenFormat(node: unknown, count: { n: number; untyped?: number }, depth = 0, untyped = !hasDollarValue(node), inheritedType?: string): unknown {
   if (!isRecord(node) || depth > 64) return node;
   // Own properties only, defined rather than assigned: a key spelled `__proto__`
   // (the file is untrusted) must stay a key and never swap a prototype.
   const put = (obj: UnknownRecord, key: string, value: unknown): void => {
     Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
   };
-  if (!Object.hasOwn(node, '$value') && Object.hasOwn(node, 'value') && typeof node.type === 'string') {
+  if (!Object.hasOwn(node, '$value') && Object.hasOwn(node, 'value') && (typeof node.type === 'string' || (untyped && !Object.hasOwn(node, 'type') && isValueLeaf(node.value)))) {
     const out: UnknownRecord = {};
     for (const [key, value] of Object.entries(node)) {
       const renamed = key === 'value' || key === 'type' || key === 'description' ? `$${key}` : key;
       if (!Object.hasOwn(out, renamed)) put(out, renamed, value);
+    }
+    if (!Object.hasOwn(node, 'type')) count.untyped = (count.untyped ?? 0) + 1;
+    if (!Object.hasOwn(out, '$type') && untyped && !inheritedType) {
+      if (colorToHex(node.value)) put(out, '$type', 'color');
+      else if (typeof node.value === 'number') put(out, '$type', 'number');
     }
     count.n++;
     return out;
@@ -185,7 +238,7 @@ function fromOlderTokenFormat(node: unknown, count: { n: number }, depth = 0): u
   let copy: UnknownRecord | null = null;
   for (const [key, child] of Object.entries(node)) {
     if (key.startsWith('$')) continue;
-    const next = fromOlderTokenFormat(child, count, depth + 1);
+    const next = fromOlderTokenFormat(child, count, depth + 1, untyped, typeof node.$type === 'string' ? node.$type : inheritedType);
     if (next !== child) {
       copy ??= { ...node };
       put(copy, key, next);
@@ -194,17 +247,25 @@ function fromOlderTokenFormat(node: unknown, count: { n: number }, depth = 0): u
   return copy ?? node;
 }
 
-function olderFormatWarning(n: number): string[] {
-  return n ? [`${n} token${n === 1 ? '' : 's'} in the older Tokens Studio format (value and type) read as $value and $type`] : [];
+function olderFormatWarning(n: number, untyped = 0): string[] {
+  const typed = n - untyped;
+  return [
+    ...(typed ? [`${typed} token${typed === 1 ? '' : 's'} in the older Tokens Studio format (value and type) read as $value and $type`] : []),
+    ...(untyped ? [`${untyped} tokens using value without type read as $value`] : []),
+  ];
 }
 
 /**
  * Classify an already-parsed monolithic token document (container shape 1).
  * `source` is 'tokens-studio' when the doc carries `$themes`/`$metadata`
  * (top-level keys are sets), plain 'dtcg' otherwise (one implicit set).
- * Anything but a plain object → `doc: null` with a warning.
+ * Plain objects and flat named lists are accepted; other shapes give a warning.
  */
 export function coerceTokensDoc(json: unknown): TokensExtraction {
+  if (Array.isArray(json)) {
+    const doc = flatTokensDoc(json);
+    return doc ? coerceTokensDoc(doc) : { doc: null, warnings: ['tokens document is an array, expected a flat list of named values and types'], source: 'dtcg' };
+  }
   if (!isRecord(json)) {
     return {
       doc: null,
@@ -215,11 +276,11 @@ export function coerceTokensDoc(json: unknown): TokensExtraction {
   const studio = '$themes' in json || '$metadata' in json;
   const issue = topLevelSetIssue(json) ?? structureIssue(json, { nodes: 0 });
   if (issue) return { doc: null, warnings: [issue], source: studio ? 'tokens-studio' : 'dtcg' };
-  const older = { n: 0 };
+  const older = { n: 0, untyped: 0 };
   const { doc, leftOut } = leaveOutScopedTokenText(fromOlderTokenFormat(json, older));
   // A file back from Penpot carries a colour role's words in its token descriptions.
   const restored = restoreColourRoleWords(doc as UnknownRecord);
-  return { doc: restored.doc, warnings: [...olderFormatWarning(older.n), ...scopedTokenTextWarnings(leftOut), ...restored.warnings], source: studio ? 'tokens-studio' : 'dtcg' };
+  return { doc: restored.doc, warnings: [...olderFormatWarning(older.n, older.untyped), ...scopedTokenTextWarnings(leftOut), ...restored.warnings], source: studio ? 'tokens-studio' : 'dtcg' };
 }
 
 /**
@@ -252,7 +313,9 @@ export function assembleTokenSetFiles(files: Record<string, unknown>): TokensExt
   // is attacker-/user-controlled) must become an own key, not a prototype swap.
   const doc: UnknownRecord = Object.create(null);
   const structure = { nodes: 0 };
-  const older = { n: 0 };
+  let untyped = false;
+  try { untyped = !hasDollarValue(files); } catch { /* Typed leaves can still be inspected individually. */ }
+  const older = { n: 0, untyped: 0 };
   let setCount = 0;
   for (const path of paths) {
     let body: unknown;
@@ -297,10 +360,10 @@ export function assembleTokenSetFiles(files: Record<string, unknown>): TokensExt
         source: 'token-set-files',
       };
     }
-    doc[path.slice(0, -'.json'.length)] = fromOlderTokenFormat(body, older);
+    doc[path.slice(0, -'.json'.length)] = fromOlderTokenFormat(body, older, 0, untyped);
     setCount++;
   }
-  warnings.push(...olderFormatWarning(older.n));
+  warnings.push(...olderFormatWarning(older.n, older.untyped));
   // $themes/$metadata alone carry no tokens; a doc without a single set is unusable.
   if (!setCount) {
     warnings.push('no token set files found');
@@ -853,5 +916,10 @@ export function summarizeTokensDoc(doc: unknown): {
 } {
   const sets = tokenSetNames(doc) ?? [];
   const ts = createTokenSet(doc);
-  return { sets, themes: ts.themes(), tokenCount: ts.size, colorCount: ts.colors().length };
+  return { sets, themes: ts.themes(), tokenCount: ts.size, colorCount: ts.colors().filter(color => color.value !== '').length };
+}
+
+/** Both terminal importers require at least one usable colour before writing. */
+export function tokenColourImportProblem(summary: { tokenCount: number; colorCount: number }): string | null {
+  return summary.colorCount ? null : `Read ${summary.tokenCount} tokens but no colours; the file needs at least one resolvable colour in DTCG JSON, value JSON or a flat list of name, value and type entries.`;
 }

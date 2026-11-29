@@ -12,7 +12,7 @@
   "engine/src/audio-dynamics.ts": 1,
   "engine/src/batch.ts": 4,
   "engine/src/brand-derive.ts": 3,
-  "engine/src/brand-import.ts": 3,
+  "engine/src/brand-import.ts": 2,
   "engine/src/brand-map.ts": 1,
   "engine/src/brand-treatments.ts": 2,
   "engine/src/bridge/host-v1.ts": 1,

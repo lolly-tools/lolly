@@ -1,0 +1,4 @@
+{
+  "scale": { "base": { "$type": "number", "$value": 8 } },
+  "ink": { "$type": "color", "$value": "{missing.ink}" }
+}

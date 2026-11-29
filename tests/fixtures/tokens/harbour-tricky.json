@@ -1,0 +1,19 @@
+{
+  "color": {
+    "ink": { "value": "#11141f" },
+    "veil": { "value": "rgba(0, 0, 0, 0.5)" },
+    "wash": { "value": "hsl(160 90% 12% / 0.4)" },
+    "brand": { "value": "{color.ink}" }
+  },
+  "asset": { "home": { "value": "https://example.com/brand/logo-1.svg" } },
+  "font": { "stack": { "value": "Harbour Sans / Arial, sans-serif" }, "note": { "value": "Use weights 400-700 (never 900)" } },
+  "space": {
+    "base": { "value": "8px" },
+    "double": { "value": "{space.base} * 2" },
+    "negative": { "value": "-4px" },
+    "range": { "value": "10-20" },
+    "calc": { "value": "calc(1px + 2px)" },
+    "date": { "value": "2026-11-29" },
+    "ratio": { "value": "16/9" }
+  }
+}
