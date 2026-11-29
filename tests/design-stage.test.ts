@@ -157,7 +157,7 @@ test('a millimetre size at 300 DPI refuses type that is really below seven point
   const doc = template();
   get(doc.boxes, 'place').fontSize = '8px';
   const result = await stageDesignDocument(doc, { id: 'door-card', width: 148, height: 210, unit: 'mm', dpi: 300 }, options);
-  assert.ok(result.findings.some(finding => finding.id === 'place' && finding.code === 'responsive.minType' && /Type 6pt/.test(finding.message)), JSON.stringify(result.findings));
+  assert.ok(result.findings.some(finding => finding.id === 'place' && finding.code === 'responsive.minType' && /Type at 6pt is below the template's smallest size, 7pt\./.test(finding.message)), JSON.stringify(result.findings));
 });
 
 test('serves shortSide compares layout pixels independently of print resolution', async () => {
@@ -335,4 +335,11 @@ test('one CLI command writes accepted sizes, names each refusal, and leaves refu
     const legacySize = run(['--input.text=Harbour', '--size=160', '--strict', '--no-provenance', `--output=${join(dir, 'wordmark.svg')}`], 'wordmark');
     assert.equal(legacySize.code, 0, legacySize.stderr);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a refusal gives round numbers and says what the template serves', async () => {
+  const result = await stageDesignDocument(JSON.parse(readFileSync(new URL('./fixtures/design-stage-card.json', import.meta.url), 'utf8')), size(728, 90), demoOptions);
+  const messages = result.findings.map(finding => finding.message);
+  assert.ok(messages.includes('A width to height ratio of 8.09 is outside the 0.5 to 2 this template serves.'), JSON.stringify(messages));
+  assert.ok(messages.includes('A short side of 90px is below the 240px this template serves.'), JSON.stringify(messages));
 });

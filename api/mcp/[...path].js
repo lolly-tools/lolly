@@ -12145,8 +12145,8 @@ function pickColourway(axis, policy, ctx = {}) {
     case "shuffle": {
       if (ctx.seed === void 0 || ctx.seed === "") return pick(0);
       const base = typeof ctx.seed === "number" ? ctx.seed >>> 0 : fnv1a(ctx.seed);
-      const round11 = Math.floor(index2 / n7);
-      const rand = mulberry32((base ^ Math.imul(round11 + 1, 2654435761)) >>> 0);
+      const round13 = Math.floor(index2 / n7);
+      const rand = mulberry32((base ^ Math.imul(round13 + 1, 2654435761)) >>> 0);
       const order = options2.map((_, i) => i);
       for (let i = n7 - 1; i > 0; i -= 1) {
         const j = Math.floor(rand() * (i + 1));
@@ -47539,19 +47539,19 @@ var init_zip_crypto = __esm({
         const s = inBlk.slice(0, 16);
         const Nr = 14;
         this.addRoundKey(s, 0);
-        for (let round11 = 1; round11 < Nr; round11++) {
+        for (let round13 = 1; round13 < Nr; round13++) {
           this.subBytes(s);
           this.shiftRows(s);
           this.mixColumns(s);
-          this.addRoundKey(s, round11);
+          this.addRoundKey(s, round13);
         }
         this.subBytes(s);
         this.shiftRows(s);
         this.addRoundKey(s, Nr);
         return s;
       }
-      addRoundKey(s, round11) {
-        const o = round11 * 16;
+      addRoundKey(s, round13) {
+        const o = round13 * 16;
         for (let i = 0; i < 16; i++) s[i] = s[i] ^ this.rk[o + i];
       }
       subBytes(s) {
@@ -48777,7 +48777,7 @@ ${xrefOff}
   let manifestLen = (await build2(dummyHash, [{ start: pdfBytes.length + 512, length: 4096 }], pad)).length;
   let layout2 = null;
   let placeholder = null;
-  for (let round11 = 0; round11 < 8 && !placeholder; round11++) {
+  for (let round13 = 0; round13 < 8 && !placeholder; round13++) {
     const l = layoutFor2(manifestLen);
     const m2 = await build2(dummyHash, [{ start: l.manifestOffset, length: manifestLen }], pad);
     if (m2.length === manifestLen) {
@@ -49607,7 +49607,7 @@ async function embedC2pa(bytes2, format, opts = {}) {
   let manifestLen = (await build2(dummyHash, [{ start: bytes2.length + 512, length: 4096 }], pad)).length;
   let layout2 = null;
   let placeholder = null;
-  for (let round11 = 0; round11 < 8 && !layout2; round11++) {
+  for (let round13 = 0; round13 < 8 && !layout2; round13++) {
     const probe = container.place(bytes2, new Uint8Array(manifestLen));
     const m2 = await build2(dummyHash, probe.exclusions, pad);
     if (m2.length === manifestLen) {
@@ -84238,7 +84238,7 @@ function enumerate(markup, opts, warnings2) {
   }
   const cap = Math.max(1, Math.min(SVG_LAYERS_MAX, opts.maxLayers ?? SVG_LAYERS_MAX));
   if (opts.heroDescent !== false) {
-    for (let round11 = 0; round11 < SVG_LAYERS_HERO_ROUNDS && candidates2.length < cap; round11++) {
+    for (let round13 = 0; round13 < SVG_LAYERS_HERO_ROUNDS && candidates2.length < cap; round13++) {
       const total2 = candidates2.reduce((a, c) => a + c.ink, 0);
       if (total2 < SVG_LAYERS_HERO_MIN_INK) break;
       let at2 = -1;
@@ -97947,7 +97947,7 @@ function lower2(svgText, targetW, targetH, withText) {
   let mVb = null;
   let sawSvg = false;
   let capture = null;
-  const round11 = (n7) => Math.round(n7);
+  const round13 = (n7) => Math.round(n7);
   const emit = (d, f, forceNoFill) => {
     if (!mVb) return;
     const fillA = typeof f.fill === "object" && f.fill ? f.groupAlpha * f.fillOpacity * f.fill.a : 0;
@@ -97963,15 +97963,15 @@ function lower2(svgText, targetW, targetH, withText) {
       for (const seg5 of sub.segments) {
         if (seg5.op === "M") {
           const [x, y] = applyMat(final, seg5.x, seg5.y);
-          out += `M${round11(x)} ${round11(y)}`;
+          out += `M${round13(x)} ${round13(y)}`;
         } else if (seg5.op === "L") {
           const [x, y] = applyMat(final, seg5.x, seg5.y);
-          out += `L${round11(x)} ${round11(y)}`;
+          out += `L${round13(x)} ${round13(y)}`;
         } else {
           const [x1, y1] = applyMat(final, seg5.x1, seg5.y1);
           const [x2, y2] = applyMat(final, seg5.x2, seg5.y2);
           const [x, y] = applyMat(final, seg5.x, seg5.y);
-          out += `C${round11(x1)} ${round11(y1)} ${round11(x2)} ${round11(y2)} ${round11(x)} ${round11(y)}`;
+          out += `C${round13(x1)} ${round13(y1)} ${round13(x2)} ${round13(y2)} ${round13(x)} ${round13(y)}`;
         }
       }
       if (sub.closed) out += "Z";
@@ -98028,10 +98028,10 @@ function lower2(svgText, targetW, targetH, withText) {
     const align = f.textAnchor === "middle" ? "ctr" : f.textAnchor === "end" ? "r" : "l";
     texts.push({
       kind: "text",
-      x: round11(bx),
-      y: round11(by),
-      cx: Math.max(1, round11(bw)),
-      cy: Math.max(1, round11(boxH)),
+      x: round13(bx),
+      y: round13(by),
+      cx: Math.max(1, round13(bw)),
+      cy: Math.max(1, round13(boxH)),
       anchor: vAnchor,
       paras: [{
         align,
@@ -131638,8 +131638,8 @@ function compileDesignDraw(rows3, size, opts = {}) {
   if (opts.semantics === "pptx-compat") throw new Error("The native PPTX producer owns page selection; compile its admitted primitives with compileDesignRow.");
   const head2 = rows3[0];
   const framed = head2 !== void 0 && rowStr2(head2, "kind") === "frame";
-  const round11 = opts.semantics !== "preview" ? Math.round : (n7) => n7;
-  const offset = framed ? { x: round11(rowNum2(head2, "x")), y: round11(rowNum2(head2, "y")) } : { x: 0, y: 0 };
+  const round13 = opts.semantics !== "preview" ? Math.round : (n7) => n7;
+  const offset = framed ? { x: round13(rowNum2(head2, "x")), y: round13(rowNum2(head2, "y")) } : { x: 0, y: 0 };
   const ground = framed ? rowStr2(head2, "bg") : "";
   const background = opts.colors === "resolved" && ground ? resolveDrawColor(ground, opts.resolveColor)?.color ?? "" : ground;
   const page3 = { version: DESIGN_DRAW_VERSION, width: size.width, height: size.height, background, ops: [], findings: [] };
@@ -134796,9 +134796,9 @@ async function aesEcbBlock(key2, block16) {
 }
 async function hashR6(password, salt, udata = new Uint8Array(0)) {
   let K4 = await digest("SHA-256", concat6(password, salt, udata));
-  let round11 = 0;
+  let round13 = 0;
   for (; ; ) {
-    round11++;
+    round13++;
     const block = concat6(password, K4, udata);
     const K1 = new Uint8Array(block.length * 64);
     for (let i = 0; i < 64; i++) K1.set(block, i * block.length);
@@ -134807,7 +134807,7 @@ async function hashR6(password, salt, udata = new Uint8Array(0)) {
     for (let i = 0; i < 16; i++) sum += E[i];
     const algo = sum % 3 === 0 ? "SHA-256" : sum % 3 === 1 ? "SHA-384" : "SHA-512";
     K4 = await digest(algo, E);
-    if (round11 >= 64 && E[E.length - 1] <= round11 - 32) break;
+    if (round13 >= 64 && E[E.length - 1] <= round13 - 32) break;
   }
   return K4.subarray(0, 32);
 }
@@ -153872,7 +153872,7 @@ function mergeCandidates(list4) {
   const panels = list4.filter((c) => c.kind === "panel");
   let rules = list4.filter((c) => c.kind === "rule");
   let open3 = list4.filter((c) => c.kind === "text" || c.kind === "picture");
-  for (let round11 = 0; round11 < MAX_MERGE_ROUNDS; round11++) {
+  for (let round13 = 0; round13 < MAX_MERGE_ROUNDS; round13++) {
     let changed = false;
     const next2 = [];
     const used = new Uint8Array(open3.length);
@@ -160516,8 +160516,8 @@ async function stageDesignDocument(doc, size, opts = {}) {
   const frame = frames[0];
   if (Number(frame.w) !== config.reference[0] || Number(frame.h) !== config.reference[1])
     throw new Error("/$responsive/reference: must match the authored artboard size.");
-  if (aspect2 < config.serves.aspect[0] || aspect2 > config.serves.aspect[1]) add4(frame.id, "responsive.serves.aspect", `Aspect ${aspect2} is outside ${config.serves.aspect.join(" to ")}.`);
-  if (Math.min(width, height) < config.serves.shortSide) add4(frame.id, "responsive.serves.shortSide", `Short side ${Math.min(width, height)} is below ${config.serves.shortSide}px.`);
+  if (aspect2 < config.serves.aspect[0] || aspect2 > config.serves.aspect[1]) add4(frame.id, "responsive.serves.aspect", `A width to height ratio of ${round8(aspect2)} is outside the ${config.serves.aspect.join(" to ")} this template serves.`);
+  if (Math.min(width, height) < config.serves.shortSide) add4(frame.id, "responsive.serves.shortSide", `A short side of ${round8(Math.min(width, height))}px is below the ${config.serves.shortSide}px this template serves.`);
   const convert = (row) => Object.fromEntries(Object.entries(row).map(([key2, value2]) => [
     key2,
     lengths.has(key2) && typeof value2 === "string" && unitLength.test(value2.trim()) ? held(value2) / k : value2
@@ -160623,7 +160623,7 @@ async function stageDesignDocument(doc, size, opts = {}) {
     }
     if (row.kind === "text" && String(row.text ?? "")) {
       const typePoints = points(Number(row.fontSize));
-      if (typePoints + 1e-3 < floor) add4(row.id, "responsive.minType", `Type ${typePoints}pt is below ${config.minType} (${floor}pt).`);
+      if (typePoints + 1e-3 < floor) add4(row.id, "responsive.minType", `Type at ${round8(typePoints)}pt is below the template's smallest size, ${config.minType}.`);
       if (!opts.measure) throw new Error("Responsive staging needs text measurement.");
       if (!(w > 0 && h > 0)) {
         add4(row.id, "responsive.text", "Text has no room.");
@@ -160632,7 +160632,7 @@ async function stageDesignDocument(doc, size, opts = {}) {
       try {
         const measured = await opts.measure(row);
         if (points(measured.size) + 1e-3 < floor && typePoints + 1e-3 >= floor)
-          add4(row.id, "responsive.minType", `Rendered type ${points(measured.size)}pt is below ${config.minType} (${floor}pt).`);
+          add4(row.id, "responsive.minType", `Type shrunk to fit is ${round8(points(measured.size))}pt, below the template's smallest size, ${config.minType}.`);
         if (measured.uncovered?.length) add4(row.id, "responsive.text", "The font cannot draw every character.");
         if (measured.overflow?.clipped || measured.height > h + 1 || measured.lines.some((line2) => line2.width > w - 2 * measured.pad + 1))
           add4(row.id, "responsive.text", "Text exceeds its available lines or width.");
@@ -160645,7 +160645,7 @@ async function stageDesignDocument(doc, size, opts = {}) {
   lowered.values = { ...lowered.values, boxes: lowered.rows, layoutTracks: [] };
   return result();
 }
-var record46, on3, positive3, lengths, alternateKeys, unitLength;
+var record46, on3, positive3, round8, lengths, alternateKeys, unitLength;
 var init_design_stage = __esm({
   "engine/src/design-stage.ts"() {
     "use strict";
@@ -160655,6 +160655,7 @@ var init_design_stage = __esm({
     record46 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     on3 = (value2) => value2 === true || value2 === "true" || value2 === 1 || value2 === "1";
     positive3 = (value2) => typeof value2 === "number" && Number.isFinite(value2) && value2 > 0;
+    round8 = (value2) => String(Math.round(value2 * 100) / 100);
     lengths = /* @__PURE__ */ new Set([
       "x",
       "y",
@@ -180672,17 +180673,17 @@ function textOutlinePixels(glyph, x, y, scale) {
     path += command;
     for (let i = 0; i + 1 < points.length; i += 2) {
       if (i) path += " ";
-      path += `${round8((points[i] + x) * scale)},${round8(-(points[i + 1] + y) * scale)}`;
+      path += `${round9((points[i] + x) * scale)},${round9(-(points[i + 1] + y) * scale)}`;
     }
   }
   return path;
 }
-var compiled2, round8;
+var compiled2, round9;
 var init_text_outline = __esm({
   "packages/node-shell/src/text-outline.ts"() {
     "use strict";
     compiled2 = /* @__PURE__ */ new WeakMap();
-    round8 = (n7) => Math.round(n7 * 1e4) / 1e4;
+    round9 = (n7) => Math.round(n7 * 1e4) / 1e4;
   }
 });
 
@@ -180798,7 +180799,7 @@ function shapeTextRun(hb, font, options2) {
   const clusters2 = logical.map((piece, index2) => {
     const end = logical[index2 + 1]?.start ?? text14.length;
     const stops = boundaries.slice(boundaryIndex2.get(piece.start), boundaryIndex2.get(end) + 1);
-    const advance = round9(piece.advance), x = round9(piece.x);
+    const advance = round10(piece.advance), x = round10(piece.x);
     let interior = [];
     if (piece.glyphs.length === 1 && stops.length > 2) {
       const glyph = piece.glyphs[0];
@@ -180813,7 +180814,7 @@ function shapeTextRun(hb, font, options2) {
       x,
       advance,
       d: piece.d,
-      carets: stops.map((offset, i) => ({ offset: start + offset, x: round9(x + positions[i]) }))
+      carets: stops.map((offset, i) => ({ offset: start + offset, x: round10(x + positions[i]) }))
     };
   });
   const extents = font.hExtents();
@@ -180826,15 +180827,15 @@ function shapeTextRun(hb, font, options2) {
     language,
     font: structuredClone(identity2),
     size,
-    advance: round9(pen),
-    ascent: round9(extents.ascender * scale),
-    descent: round9(-extents.descender * scale),
-    lineGap: round9(extents.lineGap * scale),
+    advance: round10(pen),
+    ascent: round10(extents.ascender * scale),
+    descent: round10(-extents.descender * scale),
+    lineGap: round10(extents.lineGap * scale),
     clusters: clusters2,
     missing: logical.flatMap((piece, i) => piece.missing ? [{ start: start + piece.start, end: start + (logical[i + 1]?.start ?? text14.length) }] : [])
   };
 }
-var glyphs, round9;
+var glyphs, round10;
 var init_text_shape = __esm({
   "packages/node-shell/src/text-shape.ts"() {
     "use strict";
@@ -180842,7 +180843,7 @@ var init_text_shape = __esm({
     init_text_outline();
     init_text_glyphs();
     glyphs = createGlyphCache();
-    round9 = (n7) => Math.round(n7 * 1e4) / 1e4;
+    round10 = (n7) => Math.round(n7 * 1e4) / 1e4;
   }
 });
 
@@ -197722,14 +197723,14 @@ async function outlineSvgText(svg, host, opts = {}) {
       if (!DROP_ON_PATH.has(attr7.name)) path.setAttribute(attr7.name, attr7.value);
     }
     const own5 = el.getAttribute("transform");
-    path.setAttribute("transform", `${own5 ? own5 + " " : ""}translate(${round10(tx)} ${round10(y)})`);
+    path.setAttribute("transform", `${own5 ? own5 + " " : ""}translate(${round11(tx)} ${round11(y)})`);
     el.replaceWith(path);
     result.outlined++;
     if (fill2) result.filled.push(...fill2.uses);
   }
   return result;
 }
-var round10 = (n7) => Math.round(n7 * 100) / 100;
+var round11 = (n7) => Math.round(n7 * 100) / 100;
 
 // shells/cli/src/bridge.ts
 init_fallback_fonts();

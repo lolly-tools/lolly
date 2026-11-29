@@ -23,6 +23,8 @@ export interface DesignStageResult extends Lowered {
 const record = (value: unknown): value is Row => !!value && typeof value === 'object' && !Array.isArray(value);
 const on = (value: unknown): boolean => value === true || value === 'true' || value === 1 || value === '1';
 const positive = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
+/** A number as a person reads it in a refusal: two decimal places at most. */
+const round = (value: number): string => String(Math.round(value * 100) / 100);
 const lengths = new Set([
   'x', 'y', 'w', 'h', 'fontSize', 'pad', 'radius', 'strokeW', 'strokeTop', 'strokeRight', 'strokeBottom', 'strokeLeft', 'rx', 'ry', 'shadowX', 'shadowY',
   'layoutGapX', 'layoutGapY', 'layoutPadTop', 'layoutPadRight', 'layoutPadBottom', 'layoutPadLeft',
@@ -100,8 +102,8 @@ export async function stageDesignDocument(doc: unknown, size?: ResolvedSizeEntry
   const frame = frames[0]!;
   if (Number(frame.w) !== config.reference[0] || Number(frame.h) !== config.reference[1])
     throw new Error('/$responsive/reference: must match the authored artboard size.');
-  if (aspect < config.serves.aspect[0] || aspect > config.serves.aspect[1]) add(frame.id, 'responsive.serves.aspect', `Aspect ${aspect} is outside ${config.serves.aspect.join(' to ')}.`);
-  if (Math.min(width, height) < config.serves.shortSide) add(frame.id, 'responsive.serves.shortSide', `Short side ${Math.min(width, height)} is below ${config.serves.shortSide}px.`);
+  if (aspect < config.serves.aspect[0] || aspect > config.serves.aspect[1]) add(frame.id, 'responsive.serves.aspect', `A width to height ratio of ${round(aspect)} is outside the ${config.serves.aspect.join(' to ')} this template serves.`);
+  if (Math.min(width, height) < config.serves.shortSide) add(frame.id, 'responsive.serves.shortSide', `A short side of ${round(Math.min(width, height))}px is below the ${config.serves.shortSide}px this template serves.`);
 
   // Convert held values before style resolution; undo the later area multiplication.
   const convert = (row: Row): Row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key,
@@ -204,13 +206,13 @@ export async function stageDesignDocument(doc: unknown, size?: ResolvedSizeEntry
     }
     if (row.kind === 'text' && String(row.text ?? '')) {
       const typePoints = points(Number(row.fontSize));
-      if (typePoints + 0.001 < floor) add(row.id, 'responsive.minType', `Type ${typePoints}pt is below ${config.minType} (${floor}pt).`);
+      if (typePoints + 0.001 < floor) add(row.id, 'responsive.minType', `Type at ${round(typePoints)}pt is below the template's smallest size, ${config.minType}.`);
       if (!opts.measure) throw new Error('Responsive staging needs text measurement.');
       if (!(w > 0 && h > 0)) { add(row.id, 'responsive.text', 'Text has no room.'); continue; }
       try {
         const measured = await opts.measure(row);
         if (points(measured.size) + 0.001 < floor && typePoints + 0.001 >= floor)
-          add(row.id, 'responsive.minType', `Rendered type ${points(measured.size)}pt is below ${config.minType} (${floor}pt).`);
+          add(row.id, 'responsive.minType', `Type shrunk to fit is ${round(points(measured.size))}pt, below the template's smallest size, ${config.minType}.`);
         if (measured.uncovered?.length) add(row.id, 'responsive.text', 'The font cannot draw every character.');
         if (measured.overflow?.clipped || measured.height > h + 1 || measured.lines.some(line => line.width > w - 2 * measured.pad + 1))
           add(row.id, 'responsive.text', 'Text exceeds its available lines or width.');
