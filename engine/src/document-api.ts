@@ -46,7 +46,7 @@ export function validateDocument(target: ValidationTarget, opts: { fontFamilies?
       if ((input as InputSpec & { required?: boolean }).required) errors.push({ path: `/${input.id}`, message: 'is required' });
       continue;
     }
-    validateInputValue(input, value, `/${input.id}`, errors, opts.fontFamilies ?? []);
+    validateInputValue(input, value, `/${input.id}`, errors, opts.fontFamilies);
   }
   return { ok: !errors.length, errors, warnings: [] };
 }
@@ -80,7 +80,7 @@ function inputSchema(input: InputSpec): Record<string, unknown> {
   return { ...base, type: 'string', ...(input.default !== undefined ? { default: input.default } : {}), ...(input.minLength !== undefined ? { minLength: input.minLength } : {}), ...(input.maxLength !== undefined ? { maxLength: input.maxLength } : {}), ...(input.pattern ? { pattern: input.pattern } : {}), ...(input.options?.length ? { enum: input.options.map((o) => o.value) } : {}) };
 }
 
-function validateInputValue(input: InputSpec, value: unknown, path: string, errors: ValidationIssue[], fontFamilies: readonly string[]): void {
+function validateInputValue(input: InputSpec, value: unknown, path: string, errors: ValidationIssue[], fontFamilies: readonly string[] | undefined): void {
   // Canvas manifests use an explicit empty-string default for optional numbers and
   // booleans (`start`, `dur`, `build`, `varispeed`): it means "not authored", not a
   // malformed scalar. Admit that sentinel only when the manifest itself declares it;
@@ -106,10 +106,10 @@ function validateInputValue(input: InputSpec, value: unknown, path: string, erro
     if (input.maxLength !== undefined && value.length > input.maxLength) errors.push({ path, message: `must contain at most ${input.maxLength} characters` });
     if (input.pattern) { try { if (!new RegExp(input.pattern).test(value)) errors.push({ path, message: `must match ${input.pattern}` }); } catch { errors.push({ path, message: 'manifest pattern is invalid' }); } }
   }
-  // A `brandFonts` select also takes a family the design system holds. With no families supplied
-  // the caller cannot judge one, so the value passes.
+  // A `brandFonts` select also takes a family the design system holds. A caller that gives no
+  // list cannot judge one, so the value passes. An empty list means the system holds none.
   const heldFamily = input.brandFonts === true
-    && (!fontFamilies.length || fontFamilies.some(family => family.toLowerCase() === String(value).toLowerCase()));
+    && (fontFamilies === undefined || fontFamilies.some(family => family.toLowerCase() === String(value).toLowerCase()));
   if (input.type === 'select' && input.options?.length && !heldFamily
     && !input.options.some((option) => String(option.value) === String(value))) {
     errors.push({ path, message: `${JSON.stringify(value)} is not an option. Options: ${input.options.map(option => String(option.value)).join(', ')}.` });

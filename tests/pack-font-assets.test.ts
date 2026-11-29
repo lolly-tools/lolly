@@ -112,7 +112,9 @@ test('check compares every token family and validate admits only supplied famili
     { id: 'other', type: 'select', options: [{ value: 'sans', label: 'Sans' }] },
   ] }] } as ToolManifest;
   const value = { boxes: [{ font: 'Outfit' }] };
-  assert.equal(validateDocument({ kind: 'inputs', manifest, value }).ok, false);
+  // No list given: the caller cannot judge a family, so the value passes. An empty list refuses.
+  assert.equal(validateDocument({ kind: 'inputs', manifest, value }).ok, true);
+  assert.equal(validateDocument({ kind: 'inputs', manifest, value }, { fontFamilies: [] }).ok, false);
   assert.equal(validateDocument({ kind: 'inputs', manifest, value }, { fontFamilies: ['Outfit'] }).ok, true);
   const refused = validateDocument({ kind: 'inputs', manifest, value: { boxes: [{ font: 'Absent', other: 'Outfit' }] } }, { fontFamilies: ['Outfit'] });
   assert.deepEqual(refused.errors.map(error => error.path), ['/boxes/0/font', '/boxes/0/other']);
