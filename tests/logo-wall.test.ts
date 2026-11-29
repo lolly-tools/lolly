@@ -85,6 +85,16 @@ async function mount(values: Record<string, unknown>, logs: string[] = []) {
 
 const near = (a: number, b: number, msg: string) => assert.ok(Math.abs(a - b) < 0.02, `${msg}: ${a} vs ${b}`);
 
+test('default wall matches the captured SVG byte for byte', { skip: SKIP }, async () => {
+  const source = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><rect width="200" height="100" fill="black"/></svg>';
+  const logos = ['your-logo', 'partner-name'].map(name => ({ logo: {
+    source: 'user', id: name, type: 'vector', format: 'svg',
+    url: 'data:image/svg+xml;base64,' + Buffer.from(source).toString('base64'), meta: { baked: true, name },
+  } }));
+  const expected = await readFile(new URL('./fixtures/logo-wall/default-wall.svg', import.meta.url), 'utf8');
+  assert.equal(await mount({ logos }), expected);
+});
+
 test('the wall is one <svg> at the canvas size, so it exports with no browser', { skip: SKIP }, async () => {
   assert.equal(tool.manifest.render.width, 1280);
   assert.equal(tool.manifest.render.height, 720);

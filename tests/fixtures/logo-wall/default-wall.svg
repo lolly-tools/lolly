@@ -1,0 +1,8 @@
+<svg class="lw-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-canvas-input="columns">
+  
+  
+  <g>
+    <image class="lw-logo" data-canvas-input="logos:0" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMTAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iYmxhY2siLz48L3N2Zz4&#x3D;" x="48" y="48" width="272" height="624" preserveAspectRatio="xMidYMid meet" aria-label="your-logo"/>
+    <image class="lw-logo" data-canvas-input="logos:1" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMTAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iYmxhY2siLz48L3N2Zz4&#x3D;" x="352" y="48" width="272" height="624" preserveAspectRatio="xMidYMid meet" aria-label="partner-name"/>
+  </g>
+</svg>

@@ -9,6 +9,8 @@
 export { loadTool, ToolLoadError, applyManifestI18n } from './loader.ts';
 export type { LoadedTool, ToolManifest, LoadToolOpts, ToolIntegrityOpts } from './loader.ts';
 export { resolveChartTheme, validateChartSpec, inspectChartSpec } from './chart-spec.ts';
+export { solveLockup } from './lockup.ts';
+export type { LockupKind, LockupMember, LockupArrangement, LockupBox, LockupMeasure, LockupPlacement, LockupMinimumFailure, LockupResult } from './lockup.ts';
 export { CHART_SPEC_VERSION } from '@lolly-tools/core';
 export type {
   ChartValue, ChartFieldType, ChartFieldRole, ChartFieldFormat, ChartDimension, ChartExportFidelity, ChartMark,

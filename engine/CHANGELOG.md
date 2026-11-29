@@ -6,6 +6,11 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.373.0
+
+- A pure lockup solver places ordered marks with supplied proportions, relative heights, clear space, gaps and divider dimensions. Rows, stacks and strips scale their geometry together and refuse marks below their stated minimum height.
+- Pixel and millimetre minima use caller-supplied measurements. Arrangement kinds choose no colours or relative heights. HostV1 is unchanged.
+
 ## 1.372.0
 
 - Token documents can carry ordered size sets. The reader reports invalid entries by path, the design brief lists the sets, and intents expand a requested set against the supplied token document.
