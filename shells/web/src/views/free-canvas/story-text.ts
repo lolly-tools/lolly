@@ -96,7 +96,7 @@ export function start(fc: FcCtx, id: string, options: { selectAll?: boolean; poi
     changed: () => { controls?.refresh(); position(fc); fc.canvasEl.dispatchEvent(new Event('lolly:text-selection-change')); }, error: error => report(fc, error),
   });
   controls = mountTextControls(fc.fmtbar, editor, {
-    fonts: fc.fontOptions, family: value => {
+    fonts: fc.helpers.fontChoices(), family: value => {
       const probe = document.createElement('span'); probe.style.fontFamily = fc.helpers.fontStackFor(value); el.append(probe);
       const family = getComputedStyle(probe).fontFamily; probe.remove(); return family;
     },

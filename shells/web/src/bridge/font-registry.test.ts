@@ -212,3 +212,25 @@ test('a face added to the page after the registry was built starts a new generat
     g.document = saved;
   }
 });
+
+test('pack families shadow platform faces and personal families shadow the whole pack family', async () => {
+  const { fontFacesFromAssets, selectFontFaces } = await import('../../../../engine/src/font-assets.ts');
+  const { registryWithPackFonts } = await import('./font-registry.ts');
+  const { faces } = fontFacesFromAssets([{
+    id: 'demo/font/northwind', type: 'font',
+    formats: [{ format: 'ttf', url: '/catalog/fonts/northwind.ttf', checksum: 'sha256-fixture' }],
+    meta: { family: 'Northwind', weight: '100 900', style: 'normal' },
+  }]);
+  const platform = { northwind: [face({ staticUrl: '/fonts/platform.ttf', assetId: '' })] };
+  const system = new Map([['northwind', [face({ assetId: 'user/fonts/northwind' })]]]);
+  const packed = registryWithPackFonts(platform, new Map(), faces, false).get('northwind')!;
+  assert.equal(packed[0]!.pack?.id, 'demo/font/northwind');
+  assert.deepEqual(pickFaces(packed, { fontWeight: '650' }, 'Aa')[0]!.variations, ['wght=650']);
+  const personal = registryWithPackFonts(platform, system, faces, false).get('northwind')!;
+  assert.deepEqual(personal.map(item => item.assetId), ['user/fonts/northwind']);
+  const managed = registryWithPackFonts(platform, system, faces, true).get('northwind')!;
+  assert.equal(managed[0]!.pack?.id, 'demo/font/northwind');
+  const release = [face({ assetId: 'release/font/northwind' })];
+  assert.deepEqual(selectFontFaces({ release, platform: managed }), release);
+  assert.deepEqual(registryWithPackFonts(platform, new Map(), [], false).get('northwind'), platform.northwind);
+});

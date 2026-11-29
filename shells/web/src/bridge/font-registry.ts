@@ -10,12 +10,13 @@
  * recipient's machine probably doesn't have. This module closes that hole: it
  * resolves a computed `font-family` stack to a fetchable sfnt URL, in order:
  *
- *   1. SUSE / SUSE Mono   → the brand catalog's static TTFs (text-svg.ts, unchanged)
- *   2. a USER font        → the woff2 faces stored by user-fonts.ts, decompressed
- *   3. the platform face  → SUSE (upright + italic), shell-served as variable TTFs;
- *                           Outfit too, for anything that still names it
+ *   1. a pinned release
+ *   2. the active system's own faces, unless the system is locked
+ *   3. the active pack's font table
+ *   4. platform faces
  *
- * Two problems make (2) more than a lookup:
+ * A pack with no font rows keeps the existing catalog file lookup.
+ * Uploaded font files need more than a lookup:
  *
  * **woff2 is not sfnt.** HarfBuzz cannot read it - feeding it a wOF2 blob yields
  * .notdef for every glyph (a silently blank export). Google Fonts serves woff2
@@ -41,6 +42,9 @@
  * Anything unresolvable returns null, and the caller keeps its existing fallback.
  */
 
+import { selectFontFaces, type AssetFontFace } from '../../../../engine/src/font-assets.ts';
+import { packFontFaces, packFontBytes, packFontsLocked, packFontsRevision } from '../lib/register-pack-fonts.ts';
+import { instanceFetch } from '../lib/instance.ts';
 import { openDB } from './db.ts';
 // Static and safe: register-user-fonts only reaches THIS module through a dynamic
 // import, so there is no evaluation cycle, and the boot graph stays as it was.
@@ -90,7 +94,8 @@ export interface VectorFont {
 }
 
 /** One stored face as the registry models it. */
-interface RegistryFace {
+export interface RegistryFace {
+  pack?: AssetFontFace;
   /** Asset id for a user face; '' for a platform / discovered face. */
   assetId: string;
   /** Static URL for a platform face; '' when the bytes come from IndexedDB / a src URL. */
@@ -184,8 +189,7 @@ const sfntUrls = new Map<string, string>();
 const sfntPending = new Map<string, Promise<string>>();
 
 async function buildRegistry(): Promise<Map<string, RegistryFace[]>> {
-  const byFamily = new Map<string, RegistryFace[]>();
-  for (const [family, faces] of Object.entries(PLATFORM_FACES)) byFamily.set(family, [...faces]);
+  const systemFaces = new Map<string, RegistryFace[]>();
   try {
     const db = await openDB();
     const records = await db.getAll('user-assets') as Array<{
@@ -209,7 +213,7 @@ async function buildRegistry(): Promise<Map<string, RegistryFace[]>> {
       if (!family) continue;
       const key = family.toLowerCase();
       // A user font SHADOWS a platform face of the same name - they installed it.
-      const list = byFamily.get(key)?.filter(f => f.assetId) ?? [];
+      const list = systemFaces.get(key) ?? [];
       list.push({
         assetId: r.id,
         staticUrl: '',
@@ -217,9 +221,11 @@ async function buildRegistry(): Promise<Map<string, RegistryFace[]>> {
         style: String(r.meta?.style ?? 'normal'),
         unicodeRange: String(r.meta?.unicodeRange ?? ''),
       });
-      byFamily.set(key, list);
+      systemFaces.set(key, list);
     }
   } catch { /* IDB unavailable - platform faces still resolve */ }
+
+  const byFamily = registryWithPackFonts(PLATFORM_FACES, systemFaces, packFontFaces(), packFontsLocked());
 
   // Discover arbitrary @font-face families in the live document (brand fonts, system
   // webfonts, embedded data: faces) so they vectorise too - not just SUSE/user/Outfit.
@@ -234,12 +240,25 @@ async function buildRegistry(): Promise<Map<string, RegistryFace[]>> {
     // it deliberately.) The bytes-backed precedence check still lets a real
     // static win.
     const existing = byFamily.get(f.family);
-    if (existing?.some((e) => e.assetId || e.staticUrl)) continue;
+    if (existing?.some((e) => e.assetId || e.staticUrl || e.pack)) continue;
     const list = existing ?? [];
     list.push({ assetId: '', staticUrl: '', srcUrl: f.srcUrl, weight: f.weight, style: f.style, unicodeRange: f.unicodeRange });
     byFamily.set(f.family, list);
   }
   return byFamily;
+}
+
+/** Combine whole families using the engine's source order. */
+export function registryWithPackFonts(platform: Record<string, RegistryFace[]>, system: ReadonlyMap<string, RegistryFace[]>, pack: readonly AssetFontFace[], locked: boolean): Map<string, RegistryFace[]> {
+  const packByFamily = new Map<string, RegistryFace[]>();
+  for (const row of pack) {
+    const key = row.family.toLowerCase();
+    const list = packByFamily.get(key) ?? [];
+    list.push({ pack: row, assetId: '', staticUrl: '', weight: row.weight, style: row.style, unicodeRange: '' });
+    packByFamily.set(key, list);
+  }
+  const keys = new Set([...Object.keys(platform), ...system.keys(), ...packByFamily.keys()]);
+  return new Map([...keys].map(key => [key, [...selectFontFaces({ system: system.get(key), pack: packByFamily.get(key), platform: platform[key] }, locked)]]));
 }
 
 /** url → "these bytes are actually a font". A dev/dist server's SPA fallback
@@ -274,12 +293,12 @@ export async function fontUrlUsable(url: string): Promise<boolean> {
  * mixed-script line, which needs the fallbacks to carry faces as well.
  */
 function describeFace(family: string, face: RegistryFace): VectorFontFace {
-  const file = face.staticUrl || face.srcUrl || '';
+  const file = face.pack?.url || face.staticUrl || face.srcUrl || '';
   return {
     family,
     weight: face.weight,
     style: face.style,
-    source: face.assetId ? 'user' : file.includes('/catalog/') ? 'catalog' : 'platform',
+    source: face.pack ? 'catalog' : face.assetId ? 'user' : file.includes('/catalog/') ? 'catalog' : 'platform',
     ...(file ? { file } : {}),
     ...(face.assetId ? { assetId: face.assetId } : {}),
   };
@@ -295,13 +314,13 @@ function describeFace(family: string, face: RegistryFace): VectorFontFace {
  */
 export async function faceSourceBytes(face: VectorFontFace): Promise<Uint8Array | null> {
   try {
-    if (face.assetId) {
+    if (face.source === 'user' && face.assetId) {
       const db = await openDB();
       const rec = await db.get('user-assets', face.assetId) as { blob?: Blob } | undefined;
       return rec?.blob ? new Uint8Array(await rec.blob.arrayBuffer()) : null;
     }
     if (!face.file) return null;
-    const resp = await fetch(face.file);
+    const resp = await instanceFetch(face.file);
     if (!resp.ok) return null;
     return new Uint8Array(await resp.arrayBuffer());
   } catch { return null; }
@@ -331,7 +350,7 @@ export function bustFontRegistry(): void {
 async function faceUrl(face: RegistryFace): Promise<string> {
   if (face.staticUrl) return face.staticUrl;
   // A user face is keyed by its asset id; a discovered @font-face by its src URL.
-  const cacheKey = face.assetId || (face.srcUrl ? `src:${face.srcUrl}` : '');
+  const cacheKey = (face.pack ? `pack:${JSON.stringify(face.pack)}` : '') || face.assetId || (face.srcUrl ? `src:${face.srcUrl}` : '');
   if (!cacheKey) throw new Error('font-registry: face has no bytes source');
   const cached = sfntUrls.get(cacheKey);
   if (cached) return cached;
@@ -340,7 +359,9 @@ async function faceUrl(face: RegistryFace): Promise<string> {
 
   const job = (async () => {
     let bytes: Uint8Array;
-    if (face.assetId) {
+    if (face.pack) {
+      bytes = new Uint8Array(await packFontBytes(face.pack));
+    } else if (face.assetId) {
       const db = await openDB();
       const rec = await db.get('user-assets', face.assetId) as { blob?: Blob } | undefined;
       if (!rec?.blob) throw new Error(`font-registry: no bytes for ${face.assetId}`);
@@ -431,6 +452,7 @@ export function documentFontsKey(fonts: Iterable<{ family: string; weight: strin
   return key;
 }
 let registryFontsKey = '';
+let registryPackRevision = -1;
 
 /**
  * The registry, built once per generation; an unreadable store answers with no faces.
@@ -442,7 +464,8 @@ let registryFontsKey = '';
 async function registryFaces(): Promise<Map<string, RegistryFace[]>> {
   let key = '';
   try { key = documentFontsKey((globalThis as { document?: { fonts?: Iterable<FontFace> } }).document?.fonts); } catch { key = ''; }
-  if (key !== registryFontsKey) {
+  if (key !== registryFontsKey || registryPackRevision !== packFontsRevision()) {
+    registryPackRevision = packFontsRevision();
     registryFontsKey = key;
     refreshFontRegistry();
   }
@@ -459,7 +482,9 @@ export async function resolveFamilyChain(family: string, style: FontStyleSlice, 
 /** One family's chain for `text`, or null when this registry holds no face that can draw the text. */
 async function tryFamily(family: string, style: FontStyleSlice, text: string, faces: Map<string, RegistryFace[]>): Promise<VectorFont | null> {
   const key = family.toLowerCase();
-  if (key === 'suse' || key === 'suse mono') {
+  const list = selectFontFaces({ release: releaseFaces.get(key), platform: faces.get(key) });
+  const hasTableSource = list.some(face => face.pack || face.assetId) || releaseFaces.has(key);
+  if (!hasTableSource && (key === 'suse' || key === 'suse mono')) {
     // The catalog statics only exist under a brand that ships them; elsewhere
     // the path SPA-falls-back to an HTML page, so probe before trusting it and
     // otherwise fall THROUGH to the registry (the shell-served SUSEMono woff2
@@ -471,9 +496,8 @@ async function tryFamily(family: string, style: FontStyleSlice, text: string, fa
       return { url, face: { family, weight, style: style.fontStyle ?? 'normal', source: 'catalog', file: url } };
     }
   }
-  const list = releaseFaces.get(key) ?? faces.get(key);
   if (!list?.length) return null;
-  const chain = pickFaces(list, style, text);
+  const chain = pickFaces([...list], style, text);
   if (!chain.length) {
     if (releaseFaces.has(key)) throw new Error('The pinned release has no face for this text and slant.');
     return null;
@@ -531,8 +555,7 @@ export function brandRoleStack(role: 'sans' | 'mono'): string[] {
 
 /** All subsets of the requested family instance, without adding fallback families. */
 export async function characterFontFiles(family: string, weight = 400): Promise<string[]> {
-  registryPromise ??= buildRegistry();
-  const faces = (await registryPromise).get(family.toLowerCase()) ?? [];
+  const faces = selectFontFaces({ release: releaseFaces.get(family.toLowerCase()), platform: (await registryFaces()).get(family.toLowerCase()) });
   const upright = faces.filter(face => face.style !== 'italic');
   const variable = upright.filter(face => weightRange(face.weight));
   const nearest = upright.reduce<RegistryFace | null>((a, b) => !a || Math.abs(parseInt(b.weight, 10) - weight) < Math.abs(parseInt(a.weight, 10) - weight) ? b : a, null);

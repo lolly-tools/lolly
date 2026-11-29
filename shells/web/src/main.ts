@@ -1815,7 +1815,11 @@ async function boot(): Promise<void> {
   // the catalog lands, so they appear in the galleries/pickers and pass the tool view's
   // existence check. Part of catalogReady so the first gallery paint already includes them.
   //
-  const catalogReady = earlyCatalog ?? startBootCatalog(host, coldGallery, signInRequired);
+  const catalogReady = (earlyCatalog ?? startBootCatalog(host, coldGallery, signInRequired)).then(async result => {
+    const { registerUserFonts } = await import('./lib/register-user-fonts.ts');
+    await registerUserFonts(host as unknown as Parameters<typeof registerUserFonts>[0]);
+    return result;
+  });
   // A first visit can paint a tool before its catalog arrives; the fallback fonts wait for the sync.
   noteCatalogSync(catalogReady);
   // Core-asset warming: 32 fetches / ~787 KB, fire-and-forget, and nothing on screen

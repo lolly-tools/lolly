@@ -12,7 +12,7 @@ import { t } from '../../i18n.ts';
 import { designColorValue, designStopColorValue } from '../../lib/design-color.ts';
 import type { ColorFieldValue, ColorChangeDetail } from '../../components/color-field.ts';
 import { FONT_STACK, WEIGHT_CHOICES } from './shared.ts';
-import type { Canvas, ImportMode } from './shared.ts';
+import type { Canvas, ImportMode, FontOption } from './shared.ts';
 import { bindOp, type FcCtx } from './context.ts';
  // mirrors the Save icon's unsaved cue (see buildToolbar/actions)
 // The artboard is resizable, so read its CURRENT declared size (not the mount-time
@@ -57,8 +57,12 @@ export const fontStackFor = (fc: FcCtx, v: any): string => {
     ? stackOf(fc, s)
     : stackOf(fc, defaultFont);
 };
+export const fontChoices = (fc: FcCtx): FontOption[] => [
+  ...fc.fontOptions,
+  ...brandFontFamilies().filter(family => !fc.fontOptions.some(option => option.value === family)).map(family => ({ value: family, label: family })),
+];
 export const fontOptionsHtml = (fc: FcCtx, cur?: any): string =>
-  { const { fontOptions } = fc; return fontOptions
+  { return fontChoices(fc)
     .map(
       (o) =>
         `<option value="${fc.keys.escapeHtml(o.value)}"${String(cur) === o.value ? ' selected' : ''}>${fc.keys.escapeHtml(o.label)}</option>`
@@ -89,6 +93,7 @@ export function helpersOps(fc: FcCtx) {
     weightChoicesFor: bindOp(fc, weightChoicesFor),
     stackOf: bindOp(fc, stackOf),
     fontStackFor: bindOp(fc, fontStackFor),
+    fontChoices: bindOp(fc, fontChoices),
     fontOptionsHtml: bindOp(fc, fontOptionsHtml),
     importHint: bindOp(fc, importHint),
     defaultImportMode: bindOp(fc, defaultImportMode),

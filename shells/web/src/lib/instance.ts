@@ -528,17 +528,17 @@ interface TauriInternals {
   invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T>;
 }
 
-function hasTauriInternals(): boolean {
+export function hasTauriInternals(): boolean {
   return typeof window !== 'undefined'
     && typeof (window as { __TAURI_INTERNALS__?: TauriInternals }).__TAURI_INTERNALS__?.invoke === 'function';
 }
 
-function isCrossOrigin(url: string): boolean {
+export function isCrossOrigin(url: string, pageUrl?: string): boolean {
   // Resolved against the page, so a scheme-relative (`//host/...`) or backslashed URL,
   // which fetch would send to another origin, counts as cross-origin and never carries
   // this tab's headers.
   try {
-    const page = new URL(location.href ?? location.origin);
+    const page = new URL(pageUrl ?? location.href ?? location.origin);
     return new URL(url, page).origin !== page.origin;
   } catch {
     return false;

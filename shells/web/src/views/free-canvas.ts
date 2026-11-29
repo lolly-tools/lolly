@@ -2270,7 +2270,7 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
         }
       : {}),
     fonts: {
-      options: () => fontOptions.map((o) => [o.value, o.label] as [string, string]),
+      options: () => fc.helpers.fontChoices().map((o) => [o.value, o.label] as [string, string]),
       weights: (font: string) =>
         fc.helpers.weightChoicesFor(font).map(([v, l]) => [v, t(l)] as [string, string]),
     },

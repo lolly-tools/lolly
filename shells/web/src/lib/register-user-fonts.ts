@@ -24,6 +24,7 @@
  * boot populated the other copy, and removeUserFont would fail to unload faces.
  */
 
+import { packFontFamilies, refreshPackFonts, setPackFontOverrides } from './register-pack-fonts.ts';
 import { designMaterialOf } from '../../../../engine/src/design-system.ts';
 import { selectAdoptionFonts } from './design-system/adoption-fonts.ts';
 
@@ -41,6 +42,7 @@ export interface RegisterFontsHost {
     _exportUserAssets: () => Promise<Array<{ id: string; type: string; blob?: Blob; meta?: Record<string, unknown>; trashedAt?: string }>>;
   };
   designSystems?: { active(): Promise<{ id: string; importedFonts?: string[] }> };
+  tokens?: { isLocked?(): Promise<boolean> };
 }
 
 /** True when `id` is a font row of the design system `systemId` - or, with no
@@ -59,11 +61,19 @@ export function isFontOf(id: string, systemId: string | null): boolean {
 // to react (mounted tools re-read it on their next render regardless).
 let brandFontFamilyCache: string[] = [];
 /** The installed brand-font family names (a copy - safe to mutate). */
-export function brandFontFamilies(): string[] { return brandFontFamilyCache.slice(); }
+export function brandFontFamilies(): string[] {
+  const seen = new Set<string>();
+  return [...brandFontFamilyCache, ...packFontFamilies()].filter(family => {
+    const key = family.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key); return true;
+  });
+}
 export function setBrandFontFamilyCache(families: string[]): void {
   const next = [...new Set(families.filter(Boolean))];
   const changed = next.length !== brandFontFamilyCache.length || next.some((f, i) => f !== brandFontFamilyCache[i]);
   brandFontFamilyCache = next;
+  setPackFontOverrides(next);
   if (changed && typeof document !== 'undefined') document.dispatchEvent(new Event('lolly:brand-fonts'));
 }
 
@@ -124,8 +134,11 @@ export async function registerUserFonts(host: RegisterFontsHost): Promise<void> 
   // and backup import; one store read for both.
   // A face in the Trash (plan 277 P3) stays stored but is not installed, so the
   // unregister pass below unloads it and a restore's call here loads it back.
-  const wanted = selectAdoptionFonts(records.filter(r => r.type === 'font' && isFontOf(r.id, systemId) && !r.trashedAt), importedFonts);
-  setBrandFontFamilyCache(wanted.map(r => String(r.meta?.family ?? r.meta?.name ?? '')));
+  const isLocked = await host.tokens?.isLocked?.() ?? false;
+  const wanted = isLocked ? [] : selectAdoptionFonts(records.filter(r => r.type === 'font' && isFontOf(r.id, systemId) && !r.trashedAt), importedFonts);
+  const families = wanted.map(r => String(r.meta?.family ?? r.meta?.name ?? ''));
+  await refreshPackFonts(host, families).catch(() => { /* An unavailable catalog keeps its current table. */ });
+  setBrandFontFamilyCache(families);
   // The unregister pass: a face loaded for another design system (or one whose
   // row is gone) leaves document.fonts, or the CSS font matcher would keep
   // answering with the outgoing system's bytes for a family name both share.

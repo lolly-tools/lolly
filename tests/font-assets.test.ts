@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: MPL-2.0
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import Ajv from 'ajv/dist/2020.js';
+import { fontFacesFromAssets, selectFontFaces } from '../engine/src/font-assets.ts';
+
+const row = (id = 'demo/font/northwind', meta: Record<string, unknown> = {}) => ({
+  id, type: 'font', version: '1.0.0', tier: 'catalog', license: 'OFL-1.1',
+  formats: [{ format: 'ttf', url: '/catalog/fonts/northwind.ttf', checksum: 'sha256-fixture' }],
+  meta: { family: 'Northwind', weight: '100 900', style: 'normal', licenceFile: '/catalog/fonts/LICENSE.txt', ...meta },
+});
+
+test('font rows produce a deterministic table without changing the input', () => {
+  const rows = [row('demo/font/northwind-bold', { weight: 700 }), row(), row('demo/font/harbour', { family: 'Harbour' })];
+  const before = structuredClone(rows);
+  const result = fontFacesFromAssets(rows);
+  assert.deepEqual(result.refused, []);
+  assert.deepEqual(result.faces.map(face => face.id), ['demo/font/harbour', 'demo/font/northwind', 'demo/font/northwind-bold']);
+  assert.equal(result.faces[2]!.weight, '700');
+  assert.equal(result.faces[0]!.license, 'OFL-1.1');
+  assert.equal(result.faces[0]!.licenceFile, '/catalog/fonts/LICENSE.txt');
+  assert.deepEqual(result, fontFacesFromAssets([...rows].reverse()));
+  assert.deepEqual(rows, before);
+});
+
+test('one invalid row is reported without losing valid siblings or accepting unsafe family names', () => {
+  for (const [meta, reason] of [
+    [{ family: "Northwind';color:red" }, 'family'], [{ family: 'x'.repeat(65) }, 'family'],
+    [{ weight: '900 100' }, 'weight'], [{ weight: '0' }, 'weight'], [{ weight: '1001' }, 'weight'],
+    [{ weight: '400bold' }, 'weight'], [{ weight: null }, 'weight'], [{ style: 'upright' }, 'style'],
+    [{ licenceFile: '' }, 'licenceFile'],
+  ] as const) {
+    const bad = row('demo/font/bad', meta);
+    const result = fontFacesFromAssets([null, { type: 'palette' }, bad, row()]);
+    assert.equal(result.faces.length, 1);
+    assert.deepEqual(result.refused, [{ row: bad, reason }]);
+  }
+});
+
+test('each id holds one supported face file with a URL and checksum', () => {
+  for (const format of ['ttf', 'otf', 'woff2']) {
+    const value = row(); value.formats[0]!.format = format;
+    assert.equal(fontFacesFromAssets([value]).faces[0]?.format, format);
+  }
+  for (const formats of [[], [...row().formats, ...row().formats], [{ ...row().formats[0]!, format: 'woff' }]]) {
+    assert.equal(fontFacesFromAssets([{ ...row(), formats }]).refused[0]?.reason, 'formats');
+  }
+  for (const field of ['url', 'checksum'] as const) {
+    const value = row(); value.formats[0]![field] = '';
+    assert.equal(fontFacesFromAssets([value]).refused[0]?.reason, field);
+  }
+});
+
+test('the shell supplies active and shared ownership; other systems stay out', () => {
+  const rows = [row(), row('companion/font/harbour', { family: 'Harbour' })];
+  const result = fontFacesFromAssets(rows, new Set(['demo/font/northwind']));
+  assert.equal(result.faces.length, 1);
+  assert.equal(result.refused[0]?.reason, 'inactive-system');
+  assert.equal(fontFacesFromAssets(rows, new Set()).faces.length, 0);
+});
+
+test('source order is release, system, pack, platform; a locked system excludes personal overrides', () => {
+  const sources = { release: ['release'], system: ['system'], pack: ['pack'], platform: ['platform'] };
+  assert.deepEqual(selectFontFaces(sources), ['release']);
+  assert.deepEqual(selectFontFaces({ ...sources, release: [] }), ['system']);
+  assert.deepEqual(selectFontFaces({ ...sources, release: [], system: [] }), ['pack']);
+  assert.deepEqual(selectFontFaces({ platform: ['platform'] }), ['platform']);
+  assert.deepEqual(selectFontFaces(sources, true), ['release']);
+  assert.deepEqual(selectFontFaces({ ...sources, release: [] }, true), ['pack']);
+  assert.deepEqual(selectFontFaces({ system: ['system'] }, true), []);
+});
+
+const schema = JSON.parse(readFileSync(new URL('../schemas/asset.schema.json', import.meta.url), 'utf8'));
+const validate = new Ajv({ strict: false }).compile(schema);
+test('the font schema checks metadata and file formats while other asset types keep their shape', () => {
+  assert.equal(validate(row()), true, JSON.stringify(validate.errors));
+  for (const meta of [{ family: '' }, { family: 'A;B' }, { weight: 'bold' }, { weight: 1001 }, { style: 'upright' }]) {
+    assert.equal(validate(row('demo/font/bad', meta)), false, JSON.stringify(meta));
+  }
+  const { meta: _meta, ...noMeta } = row();
+  assert.equal(validate(noMeta), false);
+  assert.equal(validate({ ...row(), formats: [...row().formats, ...row().formats] }), false);
+  assert.equal(validate({ ...row(), formats: [{ ...row().formats[0], format: 'woff' }] }), false);
+  assert.equal(validate({ ...noMeta, type: 'vector', formats: [{ format: 'svg', url: '/catalog/logo.svg', checksum: 'sha256-fixture' }] }), true);
+});
+
+test('two declarations cannot assign different files to the same permanent id', () => {
+  const result = fontFacesFromAssets([row(), row('demo/font/northwind', { weight: 700 })]);
+  assert.deepEqual(result.faces, []);
+  assert.deepEqual(result.refused.map(item => item.reason), ['duplicate-id', 'duplicate-id']);
+});

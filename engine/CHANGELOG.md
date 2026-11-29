@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.363.0
+
+- `fontFacesFromAssets` reads catalog font rows into a sorted face table and reports refused rows. `selectFontFaces` chooses release, active system, pack, then platform faces, with user overrides excluded for a locked system. Both rules are pure. No bridge method changed.
+
 ## 1.362.0
 
 - `brandSystemReading(value)` reports an absent, readable or unreadable brand record. An unreadable record is refused whole, with field pointers, supplied values and accepted enum values or reference ids. The nullable `readBrandSystem` and `brandSystemOf` signatures stay unchanged.

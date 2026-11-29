@@ -6,6 +6,83 @@
   "type": "object",
   "required": ["id", "type", "version", "tier", "formats"],
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "font"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "required": [
+          "meta"
+        ],
+        "properties": {
+          "formats": {
+            "maxItems": 1,
+            "items": {
+              "properties": {
+                "format": {
+                  "enum": [
+                    "ttf",
+                    "otf",
+                    "woff2"
+                  ]
+                },
+                "url": {
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            }
+          },
+          "meta": {
+            "required": [
+              "family",
+              "weight",
+              "style"
+            ],
+            "properties": {
+              "family": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$"
+              },
+              "weight": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(?:[1-9][0-9]{0,2}|1000)(?: (?:[1-9][0-9]{0,2}|1000))?$"
+                  }
+                ]
+              },
+              "style": {
+                "enum": [
+                  "normal",
+                  "italic",
+                  "oblique"
+                ]
+              },
+              "licenceFile": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "properties": {
     "id": {
       "type": "string",
@@ -141,7 +218,7 @@
     "meta": {
       "type": "object",
       "additionalProperties": true,
-      "description": "Type-specific facts a shell needs before it downloads the bytes, such as an emoji pack's pin and glyph count. Not validated beyond being an object."
+      "description": "Type-specific facts a shell needs before it downloads the bytes, such as an emoji pack's pin and glyph count. Font declarations are validated by the font branch."
     },
     "rights": {
       "type": "object",

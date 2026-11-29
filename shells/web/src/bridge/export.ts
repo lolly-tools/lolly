@@ -145,6 +145,7 @@ export function createExportAPI(host: WebHost) {
     },
     async render(node: Element, format: string, opts: ExportOpts = {}): Promise<Blob> {
       assertExportReady(node);
+      await (await import('../lib/register-pack-fonts.ts')).ensurePackFonts(node);
       // Wait for the brand webfont before ANY format reads the live node's layout.
       // render() rasterises (renderRaster/renderBitmap) or walks (renderSvg/pdf) the
       // LIVE node, so an export fired before the font has loaded would capture the
