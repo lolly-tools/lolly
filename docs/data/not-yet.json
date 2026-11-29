@@ -1,0 +1,370 @@
+{
+  "format": "docs-not-yet-v1",
+  "lines": [
+    {
+      "id": "division-colourway",
+      "page": "brand-architectures",
+      "sentence": "an organisation cannot set a division's colourway for the people in the division.",
+      "retiredBy": [
+        "Group settings must seed the division colourway for new work."
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/web/src/lib/colourway-seed.ts",
+        "has": "const choice = await personalColourway(host);"
+      },
+      "review": "shells/web/src/lib/colourway-seed.ts reads only the personal colourway and the active token snapshot."
+    },
+    {
+      "id": "colourway-logo-lockup",
+      "page": "brand-architectures",
+      "sentence": "a colourway cannot choose its logo identity, and tools draw the main logo set. Lolly does not generate the masterbrand-above-product lockup.",
+      "retiredBy": [
+        "plan 381 M6",
+        "plan 388 M3"
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "engine/src/surface-variant.ts reads literal logo-surface lists without a colourway identity; Design has no generated lockup."
+    },
+    {
+      "id": "series-colourways",
+      "page": "brand-architectures",
+      "sentence": "no series, batch or copy flow picks colourways by a rule, and the batch grid has no control for a row's colourway.",
+      "retiredBy": [
+        "Series, batch and copy flows must apply the colourway rule and expose the row choice."
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "engine/src/colourway.ts offers scripted choices; shells/web/src/pro/batch.ts accepts row values without a colourway rule or control."
+    },
+    {
+      "id": "parent-brand-updates",
+      "page": "brand-architectures",
+      "sentence": "a copy does not stay linked to the parent, so a change to the parent does not reach the businesses by itself. Tailoring by audience beyond colour is not built.",
+      "retiredBy": [
+        "Copies must follow parent updates and support audience-specific changes beyond colour."
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "shells/web/src/lib/design-system/registry.ts stores separate heads and sources, with no parent update subscription."
+    },
+    {
+      "id": "endorsement-lockup-term",
+      "page": "brand-architectures",
+      "sentence": "Lolly does not generate an endorsement lockup from the two marks, and a design system cannot carry the date an endorsement ends.",
+      "retiredBy": [
+        "plan 388 M3",
+        "plan 387 M1"
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "Design has no generated endorsement lockup. packages/core/src/rights-v1.ts can store a grant expiry, but the design system has no endorsement term."
+    },
+    {
+      "id": "shared-brand-updates",
+      "page": "brand-architectures",
+      "sentence": "copies drift apart. Nothing keeps the shared type, grid and motion in step as the shared start changes.",
+      "retiredBy": [
+        "Related brands must receive changes to their shared type, grid and motion."
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "shells/web/src/lib/design-system/registry.ts stores independent heads; updates still require an explicit review."
+    },
+    {
+      "id": "brand-relationships",
+      "page": "brand-architectures",
+      "sentence": "Lolly does not record that the brands are related.",
+      "retiredBy": [
+        "Design systems must store relationships between brands."
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "engine/src/design-system.ts stores an id and label; shells/web/src/lib/design-system/registry.ts records source provenance, not brand relationships."
+    },
+    {
+      "id": "per-piece-design-system",
+      "page": "brand-architectures",
+      "sentence": "an artefact does not own its design system, so two brands cannot be open side by side, and a workspace cannot supply a different design system to different groups of people.",
+      "retiredBy": [
+        "Each piece must keep its own design system and a workspace must select systems per group."
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/web/src/lib/design-system/switch.ts",
+        "has": "await registry.setActive(id);"
+      },
+      "review": "shells/web/src/lib/design-system/registry.ts keeps one active system; shells/web/src/views/design-document-context.ts selects document themes within that system."
+    },
+    {
+      "id": "partner-rules-lockup",
+      "page": "brand-architectures",
+      "sentence": "outside a Lolly Work partner programme, the app does not hold or check the partner's rules, and Lolly does not generate a lockup from two marks.",
+      "retiredBy": [
+        "plan 388 M1",
+        "plan 388 M3"
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/web/src/lib/partner-kit.ts",
+        "has": "const res = await fetchImpl(kitVersionPath(attachment));"
+      },
+      "review": "shells/web/src/lib/partner-kit.ts loads kits through the instance catalog version route. Design has no generated lockup."
+    },
+    {
+      "id": "client-material-separation",
+      "page": "brand-architectures",
+      "sentence": "nothing keeps one client's material out of another client's work automatically. Lolly runs on your device, so the missing piece is a guardrail against mixing material, not access control: anyone at the device can switch.",
+      "retiredBy": [
+        "A client context must prevent accidental use of another client's material."
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "shells/web/src/lib/design-system/active.ts scopes new material to the active system; it does not prevent selecting other device assets."
+    },
+    {
+      "id": "campaign-window",
+      "page": "brand-architectures",
+      "sentence": "nothing applies the window to new work or schedules a campaign.",
+      "retiredBy": [
+        "plan 386 M7"
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/web/src/lib/colourway-seed.ts",
+        "has": "return colourwaySeed(snapshot?.document, choice, tokenAxes);"
+      },
+      "review": "shells/web/src/lib/colourway-seed.ts seeds a personal choice; engine/src/token-selection.ts resolves stored choices without applying campaign dates."
+    },
+    {
+      "id": "terminal-system-browser-render",
+      "page": "cli",
+      "sentence": "a tool that needs a paint engine, such as a page layout as PNG or PDF, draws in the paint engine's own design system, not the terminal one.",
+      "retiredBy": [
+        "plan 378 M9"
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/cli/src/run.ts",
+        "has": "if (toolId !== 'design') return { runDesignSystem: null, pageDesignSystem: null };"
+      },
+      "review": "shells/cli/src/run.ts: designSystemForRun returns no pageDesignSystem for other tools, so the browser tier uses its own system."
+    },
+    {
+      "id": "campaign-dates",
+      "page": "kinds-of-communication",
+      "sentence": "nothing applies a campaign's dates to new work.",
+      "retiredBy": [
+        "plan 386 M7"
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "shells/web/src/lib/colourway-seed.ts uses a personal choice; engine/src/token-selection.ts does not apply date windows."
+    },
+    {
+      "id": "companion-fields",
+      "page": "kinds-of-communication",
+      "sentence": "a rule cannot tie two fields together, such as dates whenever a price is filled in.",
+      "retiredBy": [
+        "plan 386 M3"
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "packages/core/src/design-tool-v1.ts declares independent fields; engine/src/design-tool/policy.ts has no conditional companion rule."
+    },
+    {
+      "id": "required-lines",
+      "page": "kinds-of-communication",
+      "sentence": "a rule cannot require a line on a kind of piece, such as a contact line on every notice.",
+      "retiredBy": [
+        "plan 386 M2"
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "engine/src/design-house-rules.ts",
+        "has": "'text-weight', 'text-align', 'text-case', 'color-pairing', 'stroke-on-rounded', 'dash-reserved', 'logo-surface',"
+      },
+      "review": "engine/src/design-house-rules.ts supports style and logo-surface rules, with no required-line evaluator."
+    },
+    {
+      "id": "branch-details",
+      "page": "kinds-of-communication",
+      "sentence": "a design cannot fill a branch's own details, such as its address, from a stored list.",
+      "retiredBy": [
+        "plan 387 M6"
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "shells/web/src/org/index.ts binds partner company fields; it has no branch list or unit binding. Named design fields alone do not supply a stored branch record."
+    },
+    {
+      "id": "partner-rules",
+      "page": "kinds-of-communication",
+      "sentence": "outside a Lolly Work partner programme, Lolly does not hold a partner's rules or check a partner's clear space.",
+      "retiredBy": [
+        "plan 388 M1"
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/web/src/lib/partner-kit.ts",
+        "has": "const res = await fetchImpl(kitVersionPath(attachment));"
+      },
+      "review": "shells/web/src/lib/partner-kit.ts reads kit bytes from the instance version route, with no local kit import."
+    },
+    {
+      "id": "marks-by-kind",
+      "page": "kinds-of-communication",
+      "sentence": "a design system cannot keep a mark to some kinds of communication.",
+      "retiredBy": [
+        "plan 386 M2"
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "engine/src/design-house-rules.ts has no mark-use evaluator or communication selector in its check options."
+    },
+    {
+      "id": "external-form-record",
+      "page": "kinds-of-communication",
+      "sentence": "a design system can record such a form as a kind, with the name of the body that issues the form, in its token file. The app has no place to choose that kind, and nothing acts on one.",
+      "retiredBy": [
+        "plan 386 M5"
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "packages/core/src/brand-system-v1.ts: CommunicationV1 has issuer.name and a piece keeps its kind (plan 386 M1). No control in the app sets a kind, and no rule reads issuer."
+    },
+    {
+      "id": "kind-picker-rules",
+      "page": "kinds-of-communication",
+      "sentence": "the app has no place to choose a kind, and nothing acts on one.",
+      "retiredBy": [
+        "plan 386 M2",
+        "plan 386 M3"
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "engine/src/communications.ts reads metadata and warns on unknown kinds. shells/web/src/views/design-document-context.ts offers theme choices, with no kind picker."
+    },
+    {
+      "id": "unpack-library-file",
+      "page": "onboard-a-brand",
+      "sentence": "Unpack does not open a file straight from the library.",
+      "retiredBy": [
+        "plan 387 M2"
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/web/src/views/assets/actions.ts",
+        "has": "if (ref.type !== 'audio' || ref.format !== LOFI_TUNE_FORMAT) return [];"
+      },
+      "review": "shells/web/src/views/assets/actions.ts: routeChoices only offers the music editor; the library has no Unpack route."
+    },
+    {
+      "id": "library-logo-reference",
+      "page": "onboard-a-brand",
+      "sentence": "a logo slot keeps a copy of the mark, not a link to the library's file.",
+      "retiredBy": [
+        "plan 387 M7"
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "shells/web/src/lib/brand-logos.ts uploads logo bytes into a system-owned asset and stores that id, without a library source binding."
+    },
+    {
+      "id": "unpack-page-range",
+      "page": "onboard-a-brand",
+      "sentence": "Unpack has no page range of its own.",
+      "retiredBy": [
+        "plan 380 M3"
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/web/src/views/pdf-extract.ts",
+        "has": "vectors = await handle.listVectors?.({ maxPages: Math.min(count, 40) }) ?? [];"
+      },
+      "review": "shells/web/src/views/pdf-extract.ts always requests vectors from the first pages, capped at 40, without a range control."
+    },
+    {
+      "id": "unpack-clean-mark",
+      "page": "onboard-a-brand",
+      "sentence": "Unpack does not clean a lifted mark.",
+      "retiredBy": [
+        "plan 380 M3"
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "shells/web/src/views/pdf-import.ts: listVectors takes vectorsOnPage output as extracted. Unpack offers no cleanup operation for a lifted mark."
+    },
+    {
+      "id": "unpack-refusal-reason",
+      "page": "onboard-a-brand",
+      "sentence": "the message for a file Unpack cannot read does not always give the true reason.",
+      "retiredBy": [
+        "plan 380 M6"
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/web/src/views/unpack-open.ts",
+        "has": "That file could not be opened as a PDF. If it is password-protected, remove the password first."
+      },
+      "review": "shells/web/src/views/unpack-open.ts wraps a PDF open failure with a generic password suggestion."
+    },
+    {
+      "id": "unpack-pdf-palette",
+      "page": "onboard-a-brand",
+      "sentence": "a PDF has no **Palette** tab in Unpack.",
+      "retiredBy": [
+        "plan 380 M5"
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/web/src/views/pdf-import.ts",
+        "has": "the PDF interpreter does not implement it"
+      },
+      "review": "shells/web/src/views/pdf-import.ts: makeHandle has no listPalette implementation. pdf-extract.ts only shows the tab when the handle returns colours."
+    },
+    {
+      "id": "unpack-standard-colours",
+      "page": "onboard-a-brand",
+      "sentence": "**Send to Design System Setup** offers the colours the marks paint with, not the colours the standards print.",
+      "retiredBy": [
+        "plan 380 M7"
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/web/src/views/pdf-extract.ts",
+        "has": "const census = pdfScanToCensus({ vectors: markList.map(({ v }) => v), fonts: x.fonts }, stem(x.fileName));"
+      },
+      "review": "shells/web/src/views/pdf-extract.ts: sendToStudio builds its census from mark vectors and fonts, without reading a standards colour table."
+    },
+    {
+      "id": "brand-room-derivation",
+      "page": "onboard-a-brand",
+      "sentence": "Lolly does not work the room out from the brand's own ground and ink.",
+      "retiredBy": [
+        "plan 384 M2"
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/web/src/lib/brand-chrome.ts",
+        "has": "if (!raw.page || !page) return null;"
+      },
+      "review": "shells/web/src/lib/brand-chrome.ts resolves color.chrome slots and requires a page value; semantic ground and ink do not supply the room."
+    },
+    {
+      "id": "missing-font-report",
+      "page": "onboard-a-brand",
+      "sentence": "when Lolly has no font file for the brand face, a PDF draws that text in another face, and nothing says so.",
+      "retiredBy": [
+        "plan 383 M2"
+      ],
+      "shipped": false,
+      "stillTrue": {
+        "file": "shells/web/src/bridge/export-pdf-doc.ts",
+        "has": "this.activeFont = this.fonts.get(fontKey(name, style)) ?? this.standardFont(name, style);"
+      },
+      "review": "shells/web/src/bridge/export-pdf-doc.ts: setFont falls back to standardFont without reporting the absent family. Registering pack fonts does not report a family whose file is missing."
+    }
+  ]
+}

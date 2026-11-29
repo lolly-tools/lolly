@@ -128,7 +128,7 @@ A form that another body publishes under its own name and layout, which you fill
 1. Drop the form's PDF into Lolly Design and choose **Share with rules**, or rebuild the form in Lolly Design ([Bring the design](/info/create-a-tool.html#bring-the-design)).
 2. Open only the form's own fields. The shared file carries the form's colours, fonts and images, so your design system does not restyle the fixed artwork.
 
-**Not yet:** Lolly does not record that a piece is in another body's form. **Until then:** name the template after the form and the body that publishes the form.
+**Not yet:** a design system can record such a form as a kind, with the name of the body that issues the form, in its token file. The app has no place to choose that kind, and nothing acts on one. **Until then:** name the template after the form and the body that publishes the form.
 
 <!--i:eti-table-->
 ## What is fixed and what varies
