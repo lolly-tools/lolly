@@ -127,7 +127,7 @@ test('byte rows load in the background and unload their faces and blob rules', a
   const fetchMock = t.mock.method(globalThis, 'fetch', () => response);
   const revoked: string[] = [];
   const revoke = URL.revokeObjectURL;
-  t.mock.method(URL, 'revokeObjectURL', url => { revoked.push(url); revoke(url); });
+  t.mock.method(URL, 'revokeObjectURL', (url: string) => { revoked.push(url); revoke(url); });
   const local = row('Harbour', 'demo/font/harbour'); local.formats[0]!.url = '/catalog/fonts/harbour.ttf';
   try {
     assert.deepEqual(registerPackFonts([local, row()]), []);
