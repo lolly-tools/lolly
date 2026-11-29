@@ -1,0 +1,302 @@
+{
+  "3d": {
+    "demo": 1,
+    "northwind": 1
+  },
+  "3d-studio": {
+    "demo": 2,
+    "northwind": 3
+  },
+  "agenda": {
+    "demo": 14,
+    "northwind": 9
+  },
+  "annotate": {
+    "demo": 0,
+    "northwind": 1
+  },
+  "asset-export": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "audiogram": {
+    "demo": 5,
+    "northwind": 5
+  },
+  "backdrop": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "battlecards": {
+    "demo": 5,
+    "northwind": 5
+  },
+  "booth-studio": {
+    "demo": 3,
+    "northwind": 3
+  },
+  "brief": {
+    "demo": 5,
+    "northwind": 5
+  },
+  "calendar-ics": {
+    "demo": 5,
+    "northwind": 5
+  },
+  "captions": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "certificate": {
+    "demo": 3,
+    "northwind": 4
+  },
+  "chart": {
+    "demo": 29,
+    "northwind": 18
+  },
+  "claim": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "clean": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "color-palette": {
+    "demo": 34,
+    "northwind": 35
+  },
+  "compress-pdf": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "contrast-check": {
+    "demo": 5,
+    "northwind": 10
+  },
+  "convert-image": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "countdown-timer": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "darkroom": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "deck-studio": {
+    "demo": 6,
+    "northwind": 5
+  },
+  "design": {
+    "demo": 3,
+    "northwind": 4
+  },
+  "diagram-builder": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "doc-studio": {
+    "demo": 5,
+    "northwind": 4
+  },
+  "email": {
+    "demo": 5,
+    "northwind": 5
+  },
+  "filter": {
+    "demo": 2,
+    "northwind": 2
+  },
+  "finish-preview": {
+    "demo": 2,
+    "northwind": 2
+  },
+  "flythrough": {
+    "demo": 1,
+    "northwind": 1
+  },
+  "font-convert": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "frame": {
+    "demo": 2,
+    "northwind": 2
+  },
+  "gradient": {
+    "demo": 6,
+    "northwind": 6
+  },
+  "growth": {
+    "demo": 1,
+    "northwind": 1
+  },
+  "icon": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "jump": {
+    "demo": 13,
+    "northwind": 14
+  },
+  "link-card": {
+    "demo": 7,
+    "northwind": 8
+  },
+  "logo-wall": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "lottie-digi-ad": {
+    "demo": 1,
+    "northwind": 2
+  },
+  "meeting-planner": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "multi-page-pdf": {
+    "demo": 3,
+    "northwind": 2
+  },
+  "org-chart": {
+    "demo": 3,
+    "northwind": 4
+  },
+  "pages": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "pricing-table": {
+    "demo": 10,
+    "northwind": 11
+  },
+  "print-sheet": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "prompt-card": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "qr-code": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "quote": {
+    "demo": 5,
+    "northwind": 5
+  },
+  "quote-card": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "rebrand-deck": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "record": {
+    "demo": 4,
+    "northwind": 6
+  },
+  "redact": {
+    "demo": 1,
+    "northwind": 2
+  },
+  "rondocode": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "sandbox": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "scan-code": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "scorecard": {
+    "demo": 5,
+    "northwind": 5
+  },
+  "screencap": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "sign": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "signature": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "snippet": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "spatial-photo": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "stationery": {
+    "demo": 7,
+    "northwind": 7
+  },
+  "street-map": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "strip-data": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "synth": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "text-helper": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "timezone": {
+    "demo": 18,
+    "northwind": 8
+  },
+  "trim": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "url-shot": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "voice-recorder": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "wayfinding-signage": {
+    "demo": 9,
+    "northwind": 8
+  },
+  "week": {
+    "demo": 5,
+    "northwind": 5
+  },
+  "wordmark": {
+    "demo": 0,
+    "northwind": 0
+  },
+  "work-avatar": {
+    "demo": 28,
+    "northwind": 1
+  },
+  "write": {
+    "demo": 0,
+    "northwind": 0
+  }
+}
