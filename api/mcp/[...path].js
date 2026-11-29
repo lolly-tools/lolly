@@ -3328,7 +3328,7 @@ var init_asset_schema = __esm({
         description: { type: "string" },
         type: {
           type: "string",
-          enum: ["vector", "raster", "video", "audio", "lottie", "model", "lut", "palette", "tokens", "font", "profile", "ratecard", "text", "data", "skill"]
+          enum: ["vector", "raster", "video", "audio", "lottie", "model", "lut", "palette", "tokens", "font", "profile", "ratecard", "text", "data", "skill", "partner-kit"]
         },
         version: {
           type: "string",
@@ -5716,7 +5716,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.367.0";
+    ENGINE_VERSION = "1.368.0";
   }
 });
 
@@ -40020,7 +40020,7 @@ var init_partner_kit_v1 = __esm({
     PARTNER_KIT_MAX_COLOUR_NAME = 60;
     PARTNER_KIT_MAX_ASSET_ID = 200;
     PARTNER_KIT_MAX_LOGO_VERSION = 1e6;
-    PARTNER_KIT_LOGO_SURFACES = ["light", "dark", "mark"];
+    PARTNER_KIT_LOGO_SURFACES = ["light", "dark", "mark", "mono"];
     PARTNER_KIT_ASSET_ID_PATTERN = "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9_-]+){0,7}$";
   }
 });
@@ -140846,6 +140846,27 @@ var init_partner_kit_v1_schema = __esm({
                   maximum: 1e6
                 }
               }
+            },
+            mono: {
+              type: "object",
+              additionalProperties: false,
+              required: [
+                "id",
+                "version"
+              ],
+              properties: {
+                id: {
+                  type: "string",
+                  minLength: 1,
+                  maxLength: 200,
+                  pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9_-]+){0,7}$"
+                },
+                version: {
+                  type: "integer",
+                  minimum: 1,
+                  maximum: 1e6
+                }
+              }
             }
           }
         },
@@ -140961,13 +140982,43 @@ var init_partner_kit_v1_schema = __esm({
                 "tokens",
                 "lolly",
                 "logos",
-                "manual"
+                "manual",
+                "brand-page"
               ]
             },
             reference: {
               type: "string",
               minLength: 1,
               maxLength: 200
+            },
+            revision: {
+              type: "string",
+              minLength: 1,
+              maxLength: 256
+            }
+          }
+        },
+        short: {
+          type: "string",
+          minLength: 1,
+          maxLength: 120
+        },
+        usage: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            statement: {
+              type: "string",
+              maxLength: 8e3
+            },
+            contact: {
+              type: "string",
+              maxLength: 400
+            },
+            url: {
+              type: "string",
+              pattern: "^https?://",
+              maxLength: 2e3
             }
           }
         }
@@ -141101,6 +141152,35 @@ function partnerKitColoursFromTokens(doc) {
     }
   }
   return out;
+}
+function partnerKitFromBrandPage(page3, logos, tokens3, reference3) {
+  const colours2 = [];
+  const light = lightThemeName(tokens3);
+  const set = createTokenSet(tokens3, light ? { theme: light } : {});
+  const paths = [
+    ...TOKEN_SLOT_PATHS,
+    ["text", ["color.semantic.text"]],
+    ["surface", ["color.semantic.surface"]]
+  ];
+  for (const [role, candidates2] of paths) {
+    for (const path of candidates2) {
+      const entry2 = set.get(path);
+      if (entry2?.type !== "color") continue;
+      const value2 = opaqueHex(toSwatch(entry2).value);
+      if (!value2) continue;
+      colours2.push({ role, name: (namedElsewhere(set, value2) ?? ROLE_WORD[role]).slice(0, PARTNER_KIT_MAX_COLOUR_NAME), value: value2 });
+      break;
+    }
+  }
+  return checkPartnerKit({
+    schemaVersion: 1,
+    id: page3.id,
+    label: page3.name,
+    logos,
+    colours: colours2,
+    ...page3.usage === void 0 ? {} : { usage: page3.usage },
+    source: { kind: "brand-page", reference: reference3, revision: page3.revision }
+  });
 }
 function partnerKitColoursFromInks(colours2) {
   const out = [];
@@ -141528,6 +141608,7 @@ function checkGuestMarks(boxes2, kit, measure3 = {}) {
   const rules = kit.rules ?? {};
   const company = typeof kit.label === "string" && kit.label ? kit.label : "The partner";
   const logos = new Set(partnerKitLogoIds(kit));
+  const guestLogos = /* @__PURE__ */ new Set([...logos, ...measure3.guestLogoIds ?? []]);
   const unit2 = typeof measure3.unit === "string" && isUnit(measure3.unit) ? measure3.unit : "px";
   const physical = unit2 !== "px";
   const dpi = num14(measure3.dpi, 300) > 0 ? num14(measure3.dpi, 300) : 300;
@@ -141546,6 +141627,7 @@ function checkGuestMarks(boxes2, kit, measure3 = {}) {
   const layers = drawnLayers(rows3.slice(0, MAX_ROWS3), measure3, said);
   if (rows3.length > MAX_ROWS3) said.push({ code: "layer-limit", limit: MAX_ROWS3 });
   const isMark = (l) => l.kind !== "frame" && !NOT_ON_PAGE.has(l.kind) && !!l.image && logos.has(stripAssetModifiers(l.image));
+  const isGuestMark = (l) => l.kind !== "frame" && !NOT_ON_PAGE.has(l.kind) && !!l.image && guestLogos.has(stripAssetModifiers(l.image));
   const marks = layers.filter(isMark);
   const findings = [];
   let dropped = 0;
@@ -141609,7 +141691,7 @@ function checkGuestMarks(boxes2, kit, measure3 = {}) {
       else if (!afford(layers.length)) overBudget2 = true;
       else {
         const band = inflate2(region, rules.clearSpace.value * placed2.visibleH);
-        const background = (l) => !isMark(l) && l.reach !== "anywhere" && l.solid && beneath(l, mark) && outlineHolds(l.row, boxOf3(l.row), region);
+        const background = (l) => !isGuestMark(l) && l.reach !== "anywhere" && l.solid && beneath(l, mark) && outlineHolds(l.row, boxOf3(l.row), region);
         const near2 = layers.filter((l) => neighbour(l, mark) && l.kind !== "frame" && !NOT_ON_PAGE.has(l.kind) && l.kind !== "group" && l.paints && (l.reach === "anywhere" || overlaps2(inflate2(l.rect, l.margin), band)) && !background(l));
         const exact = near2.filter((l) => l.reach === "exact");
         if (exact.length && placed2.exact) {
@@ -141652,7 +141734,7 @@ function checkGuestMarks(boxes2, kit, measure3 = {}) {
   }
   function groundOf3(mark, region) {
     if (!afford(layers.length)) return "budget";
-    const under = layers.filter((l) => neighbour(l, mark) && !isMark(l) && !NOT_ON_PAGE.has(l.kind === "frame" ? "" : l.kind) && l.kind !== "group" && l.cover !== 0 && beneath(l, mark) && (l.reach === "anywhere" || overlaps2(l.rect, region))).sort((a, b) => (a.kind === "frame" ? 1 : 0) - (b.kind === "frame" ? 1 : 0) || b.order - a.order);
+    const under = layers.filter((l) => neighbour(l, mark) && !isGuestMark(l) && !NOT_ON_PAGE.has(l.kind === "frame" ? "" : l.kind) && l.kind !== "group" && l.cover !== 0 && beneath(l, mark) && (l.reach === "anywhere" || overlaps2(l.rect, region))).sort((a, b) => (a.kind === "frame" ? 1 : 0) - (b.kind === "frame" ? 1 : 0) || b.order - a.order);
     if (under.some((l) => l.reach === "anywhere")) return { doubt: true, unmodelled: true };
     const times = [.../* @__PURE__ */ new Set([mark.start, ...under.flatMap((l) => [l.start, l.end])])].filter((t) => t >= mark.start && t < mark.end).sort((a, b) => a - b);
     if (!afford(times.length * under.length)) return "budget";
@@ -161133,6 +161215,7 @@ __export(src_exports, {
   partnerFactWords: () => partnerFactWords,
   partnerKitColoursFromInks: () => partnerKitColoursFromInks,
   partnerKitColoursFromTokens: () => partnerKitColoursFromTokens,
+  partnerKitFromBrandPage: () => partnerKitFromBrandPage,
   partnerKitLogoIds: () => partnerKitLogoIds,
   partnerRecord: () => partnerRecord,
   partnerWords: () => partnerWords,
@@ -175604,6 +175687,66 @@ var init_production_browser = __esm({
   }
 });
 
+// packages/node-shell/src/render-startup.ts
+function webGpuTimeout(configured = process.env.LOLLY_WEBGPU_TIMEOUT) {
+  const seconds3 = Number(configured);
+  return Number.isFinite(seconds3) && seconds3 > 30 && seconds3 <= 2147453 ? seconds3 * 1e3 : 3e4;
+}
+function isRenderTierStartup(error2) {
+  return !!error2 && typeof error2 === "object" && "code" in error2 && error2.code === "RENDER_TIER_STARTUP";
+}
+async function withRenderPage(context, render2, budgetMs = webGpuTimeout(), keepPage = false) {
+  for (let attempt2 = 1; ; attempt2++) {
+    const page3 = await context.newPage();
+    let failStartup = () => {
+    };
+    const startup = new Promise((_resolve, reject) => {
+      failStartup = reject;
+    });
+    void startup.catch(() => {
+    });
+    const failed2 = (message2) => {
+      if (message2.text().startsWith("[lolly] WebGPU is required and unavailable:")) {
+        failStartup(new RenderTierStartupError(budgetMs, attempt2, new Error(message2.text())));
+      }
+    };
+    let complete = false;
+    page3.on("console", failed2);
+    try {
+      await page3.addInitScript((budget3) => {
+        globalThis.__lollyWebGpuTimeoutMs = budget3;
+      }, budgetMs);
+      const result = await Promise.race([render2(page3), startup]);
+      complete = true;
+      return result;
+    } catch (error2) {
+      if (!isRenderTierStartup(error2)) throw error2;
+      if (attempt2 === 2) throw new RenderTierStartupError(budgetMs, attempt2, error2);
+    } finally {
+      page3.off("console", failed2);
+      if (!complete || !keepPage) await page3.close().catch(() => {
+      });
+    }
+  }
+}
+var RenderTierStartupError;
+var init_render_startup = __esm({
+  "packages/node-shell/src/render-startup.ts"() {
+    "use strict";
+    RenderTierStartupError = class extends Error {
+      code = "RENDER_TIER_STARTUP";
+      budgetMs;
+      attempts;
+      constructor(budgetMs, attempts = 1, cause) {
+        super(`The browser render tier is installed and did not start in ${budgetMs / 1e3} s. The machine may be busy.${attempts === 2 ? " Tried twice." : ""}`, { cause });
+        this.name = "RenderTierStartupError";
+        this.budgetMs = budgetMs;
+        this.attempts = attempts;
+      }
+    };
+  }
+});
+
 // packages/node-shell/src/export-wait.ts
 function exportIdleTimeout(format, configured = process.env.LOLLY_EXPORT_IDLE_TIMEOUT) {
   const seconds3 = Number(configured);
@@ -175666,9 +175809,9 @@ async function waitForExport(page3, format, idleMs = exportIdleTimeout(format)) 
     cleanup();
     rejectWait(error2);
   };
-  const touch = () => {
+  const touch = (timeout = idleMs) => {
     clearTimeout(timer);
-    timer = setTimeout(() => fail6(new Error(`No export progress or download for ${idleMs / 1e3}s. Set LOLLY_EXPORT_IDLE_TIMEOUT (seconds) for slower preparation or frames.`)), idleMs);
+    timer = setTimeout(() => fail6(new Error(`No export progress or download for ${idleMs / 1e3}s. Set LOLLY_EXPORT_IDLE_TIMEOUT (seconds) for slower preparation or frames.`)), timeout);
   };
   const downloaded = (download) => {
     if (settled) return;
@@ -175689,20 +175832,22 @@ async function waitForExport(page3, format, idleMs = exportIdleTimeout(format)) 
       } catch {
       }
     }
-    if (/^(?:(?:\[warn\] )?Auto-export (?:failed|did not start)|\[lolly\] WebGPU is required and unavailable):/.test(text14)) fail6(new Error(text14));
+    if (text14.startsWith("[lolly] WebGPU is required and unavailable:")) fail6(new RenderTierStartupError(webGpuTimeout(), 1, new Error(text14)));
+    else if (/^(?:\[warn\] )?Auto-export (?:failed|did not start):/.test(text14)) fail6(new Error(text14));
   };
   sink.current = onProgress;
   page3.on("console", exportError);
   page3.on("download", downloaded);
   page3.on("close", closed);
   page3.on("crash", crashed);
-  touch();
+  touch(Math.max(idleMs, webGpuTimeout() > 3e4 ? webGpuTimeout() + 3e4 : 0));
   return { result, droppedAssets, dispose: () => fail6(new Error("The export wait was cancelled.")) };
 }
 var MOTION_FORMATS2, progressSinks;
 var init_export_wait = __esm({
   "packages/node-shell/src/export-wait.ts"() {
     "use strict";
+    init_render_startup();
     MOTION_FORMATS2 = /* @__PURE__ */ new Set(["mp4", "webm", "gif", "apng", "webp-anim"]);
     progressSinks = /* @__PURE__ */ new WeakMap();
   }
@@ -180239,7 +180384,8 @@ async function getBrowser({ graphics = "software" } = {}) {
         const msg3 = err.message || "";
         if (/executable doesn't exist|Executable doesn't exist|please run|not been downloaded/i.test(msg3)) {
           throw new BrowserError(
-            "Raster/PDF/video export needs a headless browser. Run `lolly install-browser` (or `pnpm run install:browser` in shells/cli - downloads Chromium once, ~150 MB), or set LOLLY_BROWSER_CHANNEL=chrome to use an already-installed Chrome/Edge with no download. (svg and data formats need no browser.)"
+            "Raster/PDF/video export needs a headless browser. Run `lolly install-browser` (or `pnpm run install:browser` in shells/cli - downloads Chromium once, ~150 MB), or set LOLLY_BROWSER_CHANNEL=chrome to use an already-installed Chrome/Edge with no download. (svg and data formats need no browser.)",
+            "BROWSER_TIER_MISSING"
           );
         }
         throw err;
@@ -180265,6 +180411,11 @@ var init_browsers = __esm({
     INSTALL_BROWSERS_DIR = join20(repoRoot(), ".browsers");
     SIBLING_BROWSERS_DIR = join20(repoRoot(), "services", "mcp", ".browsers");
     BrowserError = class extends Error {
+      code;
+      constructor(message2, code) {
+        super(message2);
+        if (code) this.code = code;
+      }
     };
     browserPromise = null;
   }
@@ -187396,7 +187547,7 @@ var init_production2 = __esm({
 });
 
 // packages/node-shell/src/shell-startup.ts
-async function waitForShellStartup(page3, timeout = SHELL_STARTUP_TIMEOUT_MS) {
+async function waitForShellStartup(page3, timeout = Math.max(SHELL_STARTUP_TIMEOUT_MS, webGpuTimeout() + 3e4)) {
   const settled = await page3.waitForFunction(
     () => {
       const state = document.documentElement.dataset.webgpu;
@@ -187411,6 +187562,7 @@ var SHELL_STARTUP_TIMEOUT_MS;
 var init_shell_startup = __esm({
   "packages/node-shell/src/shell-startup.ts"() {
     "use strict";
+    init_render_startup();
     SHELL_STARTUP_TIMEOUT_MS = 6e4;
   }
 });
@@ -187642,6 +187794,7 @@ function withDebugLog(err, label5, debug) {
   return err;
 }
 function noFileError(toolId, format, debug, reason2) {
+  if (isRenderTierStartup(reason2)) return reason2;
   const where = debug.where();
   const log = debug.write(`${toolId}.${format}`, `no "${format}" file (${where || "download wait"})`);
   return new BrowserError(
@@ -187782,50 +187935,54 @@ async function renderViaChromiumShell(toolId, query2, format, dims = {}) {
   debug.step("launch the browser");
   const browser = await getBrowser();
   const ctx = await browser.newContext({ serviceWorkers: "block", acceptDownloads: true });
-  let waiting;
   let clearPassword = () => {
   };
   try {
     clearPassword = await exposeExportPassword(ctx, dims.password);
-    const page3 = await ctx.newPage();
-    const route = forwardedExportRoute();
-    if (route) await page3.addInitScript(([key2, value2]) => {
+    return await withRenderPage(ctx, async (page3) => {
+      let waiting;
       try {
-        localStorage.setItem(key2, value2);
-      } catch {
-      }
-    }, ["lolly.exportRoute", route]);
-    const observeInputs = await observeProductionInputs(page3, toolId, dims.productionInputIds ?? []);
-    debug.attach(page3);
-    page3.on("console", (message2) => {
-      const line2 = sessionExportNote(message2.type(), message2.text());
-      if (line2 && (PICTURE_NOTES.some((note2) => message2.text().startsWith(note2)) || message2.text().startsWith(FILL_NOTE))) process.stderr.write(`Note: ${line2}
+        const route = forwardedExportRoute();
+        if (route) await page3.addInitScript(([key2, value2]) => {
+          try {
+            localStorage.setItem(key2, value2);
+          } catch {
+          }
+        }, ["lolly.exportRoute", route]);
+        const observeInputs = await observeProductionInputs(page3, toolId, dims.productionInputIds ?? []);
+        debug.attach(page3);
+        page3.on("console", (message2) => {
+          const line2 = sessionExportNote(message2.type(), message2.text());
+          if (line2 && (PICTURE_NOTES.some((note2) => message2.text().startsWith(note2)) || message2.text().startsWith(FILL_NOTE))) process.stderr.write(`Note: ${line2}
 `);
+        });
+        waiting = await waitForExport(page3, format);
+        const downloadP = waiting.result;
+        debug.step("open the tool page");
+        await page3.goto(url, { waitUntil: "commit", timeout: 3e4 });
+        debug.step(`wait for the ${format} download`);
+        let download;
+        try {
+          download = await downloadP;
+        } catch (error2) {
+          throw noFileError(toolId, format, debug, error2);
+        }
+        debug.step("read the downloaded bytes");
+        const path = await download.path();
+        if (!path) throw new BrowserError(`Download for "${toolId}" yielded no file.`);
+        const bytes2 = new Uint8Array(await readFile31(path));
+        await download.delete().catch(() => {
+        });
+        checkBrowserAssets(waiting, format, bytes2, dims.onDroppedAssets);
+        dims.onProductionInputs?.(observeInputs(bytes2));
+        return { bytes: bytes2, mime: MIME4[extname3(download.suggestedFilename()).toLowerCase()] ?? MIME4["." + format.toLowerCase()] ?? "application/octet-stream" };
+      } finally {
+        waiting?.dispose();
+      }
     });
-    waiting = await waitForExport(page3, format);
-    const downloadP = waiting.result;
-    debug.step("open the tool page");
-    await page3.goto(url, { waitUntil: "commit", timeout: 3e4 });
-    debug.step(`wait for the ${format} download`);
-    let download;
-    try {
-      download = await downloadP;
-    } catch (error2) {
-      throw noFileError(toolId, format, debug, error2);
-    }
-    debug.step("read the downloaded bytes");
-    const path = await download.path();
-    if (!path) throw new BrowserError(`Download for "${toolId}" yielded no file.`);
-    const bytes2 = new Uint8Array(await readFile31(path));
-    await download.delete().catch(() => {
-    });
-    checkBrowserAssets(waiting, format, bytes2, dims.onDroppedAssets);
-    dims.onProductionInputs?.(observeInputs(bytes2));
-    return { bytes: bytes2, mime: MIME4[extname3(download.suggestedFilename()).toLowerCase()] ?? MIME4["." + format.toLowerCase()] ?? "application/octet-stream" };
   } catch (err) {
     throw withDebugLog(err, `${toolId}.${format}`, debug);
   } finally {
-    waiting?.dispose();
     clearPassword();
     await ctx.close();
   }
@@ -187867,39 +188024,43 @@ async function renderVideoViaScreenshot(toolId, query2, format, dims = {}) {
     deviceScaleFactor: 1,
     viewport: { width: vw, height: vh }
   });
-  let waiting;
   try {
-    const page3 = await ctx.newPage();
-    await page3.exposeFunction("__lollyCaptureScreenshot", async () => {
-      const handle = await page3.$("#tool-canvas");
-      if (!handle) return null;
-      const buf = await handle.screenshot({ type: "png" });
-      return buf.toString("base64");
+    return await withRenderPage(ctx, async (page3) => {
+      let waiting;
+      try {
+        await page3.exposeFunction("__lollyCaptureScreenshot", async () => {
+          const handle = await page3.$("#tool-canvas");
+          if (!handle) return null;
+          const buf = await handle.screenshot({ type: "png" });
+          return buf.toString("base64");
+        });
+        debug.attach(page3);
+        waiting = await waitForExport(page3, format);
+        const downloadP = waiting.result;
+        debug.step("open the tool page");
+        await page3.goto(url, { waitUntil: "commit", timeout: 3e4 });
+        debug.step(`wait for the ${format} download`);
+        let download;
+        try {
+          download = await downloadP;
+        } catch (error2) {
+          throw noFileError(toolId, format, debug, error2);
+        }
+        debug.step("read the downloaded bytes");
+        const path = await download.path();
+        if (!path) throw new BrowserError(`Download for "${toolId}" yielded no file.`);
+        const bytes2 = new Uint8Array(await readFile31(path));
+        await download.delete().catch(() => {
+        });
+        checkBrowserAssets(waiting, format, bytes2, dims.onDroppedAssets);
+        return { bytes: bytes2, mime: MIME4["." + format.toLowerCase()] ?? "application/octet-stream" };
+      } finally {
+        waiting?.dispose();
+      }
     });
-    debug.attach(page3);
-    waiting = await waitForExport(page3, format);
-    const downloadP = waiting.result;
-    debug.step("open the tool page");
-    await page3.goto(url, { waitUntil: "commit", timeout: 3e4 });
-    debug.step(`wait for the ${format} download`);
-    let download;
-    try {
-      download = await downloadP;
-    } catch (error2) {
-      throw noFileError(toolId, format, debug, error2);
-    }
-    debug.step("read the downloaded bytes");
-    const path = await download.path();
-    if (!path) throw new BrowserError(`Download for "${toolId}" yielded no file.`);
-    const bytes2 = new Uint8Array(await readFile31(path));
-    await download.delete().catch(() => {
-    });
-    checkBrowserAssets(waiting, format, bytes2, dims.onDroppedAssets);
-    return { bytes: bytes2, mime: MIME4["." + format.toLowerCase()] ?? "application/octet-stream" };
   } catch (err) {
     throw withDebugLog(err, `${toolId}.${format}`, debug);
   } finally {
-    waiting?.dispose();
     await ctx.close();
   }
 }
@@ -188009,16 +188170,17 @@ async function openLollyViaWebShell(bytes2, opts) {
     });
   };
   try {
-    const page3 = await ctx.newPage();
-    debug.attach(page3);
-    await seedPageDesignSystem(page3, opts.designSystem);
-    const opened = await openSessionInPage(page3, base, bytes2, opts.name, {
-      ...opts.timeoutMs !== void 0 ? { timeoutMs: opts.timeoutMs } : {},
-      step: (name) => debug.step(name)
-    }).catch((error2) => {
-      throw error2 instanceof OpenSessionError ? new BrowserError(error2.message) : error2;
-    });
-    return { ...opened, base, page: page3, close };
+    return await withRenderPage(ctx, async (page3) => {
+      debug.attach(page3);
+      await seedPageDesignSystem(page3, opts.designSystem);
+      const opened = await openSessionInPage(page3, base, bytes2, opts.name, {
+        timeoutMs: Math.max(opts.timeoutMs ?? 12e4, webGpuTimeout() + 3e4),
+        step: (name) => debug.step(name)
+      }).catch((error2) => {
+        throw error2 instanceof OpenSessionError ? new BrowserError(error2.message) : error2;
+      });
+      return { ...opened, base, page: page3, close };
+    }, void 0, true);
   } catch (err) {
     await close();
     throw withDebugLog(err, `open ${opts.name}`, debug);
@@ -188075,21 +188237,32 @@ async function exportDesignSessionViaWebShell(bytes2, opts) {
 }
 async function exportDesignSessionThemesViaWebShell(bytes2, opts) {
   const format = opts.format === "jpeg" ? "jpg" : opts.format;
-  const opened = await openLollyViaWebShell(bytes2, { name: opts.name, base: opts.base, timeoutMs: opts.timeoutMs, designSystem: opts.designSystem });
+  const refusal3 = openRouteRefusal(bytes2);
+  if (refusal3) throw new BrowserError(`${opts.name} ${refusal3}. Open it in the app instead.`);
+  const base = (opts.base ?? await webShellBase2()).replace(/\/$/, "");
+  const browser = await getBrowser();
+  const ctx = await browser.newContext({ serviceWorkers: "block", acceptDownloads: true, viewport: { width: 1600, height: 1e3 } });
   const debug = startDebug();
   try {
-    if (opened.toolId !== "design") throw new BrowserError(`${opts.name} is a ${opened.toolId} session; this export takes a Design session.`);
-    debug.attach(opened.page);
-    const out = [];
-    const selections2 = opts.tokenSelections?.length ? opts.tokenSelections : [void 0];
-    for (const selection of selections2) {
-      out.push(await exportOpenedSession(opened.page, opened.base, sessionExportQuery(opened.slot, selection), format, sessionDims(opts), debug, opts.name));
-    }
-    return out;
+    return await withRenderPage(ctx, async (page3) => {
+      debug.attach(page3);
+      await seedPageDesignSystem(page3, opts.designSystem);
+      const opened = await openSessionInPage(page3, base, bytes2, opts.name, {
+        timeoutMs: Math.max(opts.timeoutMs ?? 12e4, webGpuTimeout() + 3e4),
+        step: (name) => debug.step(name)
+      });
+      if (opened.toolId !== "design") throw new BrowserError(`${opts.name} is a ${opened.toolId} session; this export takes a Design session.`);
+      const out = [];
+      const selections2 = opts.tokenSelections?.length ? opts.tokenSelections : [void 0];
+      for (const selection of selections2) {
+        out.push(await exportOpenedSession(page3, base, sessionExportQuery(opened.slot, selection), format, sessionDims(opts), debug, opts.name));
+      }
+      return out;
+    });
   } catch (err) {
     throw withDebugLog(err, `design.${format}`, debug);
   } finally {
-    await opened.close();
+    await ctx.close();
   }
 }
 function fitsDesktopRequest(toolUrl) {
@@ -188167,23 +188340,24 @@ async function renderDesignSessionInChromium(values, format, dims, opts, notes) 
     const browser = await getBrowser();
     const ctx = await browser.newContext({ serviceWorkers: "block", acceptDownloads: true, viewport: { width: 1600, height: 1e3 } });
     try {
-      const page3 = await ctx.newPage();
-      const observeInputs = await observeProductionInputs(page3, "design", dims.productionInputIds ?? []);
-      debug.attach(page3);
-      await seedPageDesignSystem(page3, opts.designSystem);
-      const opened = await openSessionInPage(page3, base, packed.bytes, `${label5}.lolly`, {
-        ...opts.timeoutMs !== void 0 ? { timeoutMs: opts.timeoutMs } : {},
-        step: (name) => debug.step(name)
-      }).catch((error2) => {
-        throw error2 instanceof OpenSessionError ? new BrowserError(error2.message) : error2;
+      return await withRenderPage(ctx, async (page3) => {
+        const observeInputs = await observeProductionInputs(page3, "design", dims.productionInputIds ?? []);
+        debug.attach(page3);
+        await seedPageDesignSystem(page3, opts.designSystem);
+        const opened = await openSessionInPage(page3, base, packed.bytes, `${label5}.lolly`, {
+          timeoutMs: Math.max(opts.timeoutMs ?? 12e4, webGpuTimeout() + 3e4),
+          step: (name) => debug.step(name)
+        }).catch((error2) => {
+          throw error2 instanceof OpenSessionError ? new BrowserError(error2.message) : error2;
+        });
+        if (opened.toolId !== "design") throw new BrowserError(`The packaged document opened in ${opened.toolId}, not Design.`);
+        const extra = new URLSearchParams(opts.emoji ?? {}).toString();
+        const result = await exportOpenedSession(page3, base, sessionExportQuery(opened.slot, opts.tokenSelection, extra), fmt6, dims, debug, label5);
+        dims.onProductionInputs?.(observeInputs(result.bytes));
+        notes.push(...result.notes ?? []);
+        const mime2 = MIME4[extname3(result.filename).toLowerCase()] ?? MIME4["." + fmt6] ?? "application/octet-stream";
+        return { bytes: result.bytes, mime: mime2, ...notes.length ? { notes } : {} };
       });
-      if (opened.toolId !== "design") throw new BrowserError(`The packaged document opened in ${opened.toolId}, not Design.`);
-      const extra = new URLSearchParams(opts.emoji ?? {}).toString();
-      const result = await exportOpenedSession(page3, base, sessionExportQuery(opened.slot, opts.tokenSelection, extra), fmt6, dims, debug, label5);
-      dims.onProductionInputs?.(observeInputs(result.bytes));
-      notes.push(...result.notes ?? []);
-      const mime2 = MIME4[extname3(result.filename).toLowerCase()] ?? MIME4["." + fmt6] ?? "application/octet-stream";
-      return { bytes: result.bytes, mime: mime2, ...notes.length ? { notes } : {} };
     } finally {
       await ctx.close().catch(() => {
       });
@@ -188241,6 +188415,7 @@ var init_webshell_render = __esm({
     init_desktop_renderer();
     init_repo_root();
     init_content_roots();
+    init_render_startup();
     init_export_wait();
     init_export_lock();
     init_shell_startup();
@@ -189574,7 +189749,7 @@ function themeNamesOf(doc) {
     return [];
   }
 }
-function partnerKitFindings(doc, partnerKit, lookup4, catalog, themes) {
+function partnerKitFindings(doc, partnerKit, lookup4, catalog, themes, guestLogoIds) {
   const unit2 = typeof doc.values.documentUnit === "string" ? doc.values.documentUnit : "px";
   const rawDpi = doc.values.documentDpi;
   const dpi = typeof rawDpi === "number" ? rawDpi : typeof rawDpi === "string" && rawDpi.trim() !== "" ? Number(rawDpi) : Number.NaN;
@@ -189582,6 +189757,7 @@ function partnerKitFindings(doc, partnerKit, lookup4, catalog, themes) {
   const runs2 = themes.map(({ theme, boxes: boxes2, resolveColor: resolveColor4 }) => ({
     theme,
     report: checkGuestMarks(boxes2, partnerKit, {
+      guestLogoIds,
       unit: unit2,
       ...Number.isFinite(dpi) && dpi > 0 ? { dpi } : {},
       recolour,
@@ -189675,13 +189851,19 @@ async function checkFile(bytes2, name, asked = {}) {
         families2.structure.reason = `${families2.structure.reason} ${pictures.unread === 1 ? "One picture layer has" : `${pictures.unread} picture layers have`} no picture bytes to read here, so ${pictures.unread === 1 ? "its" : "their"} resolution was not checked.`;
     }
     designSystem2 = ds ? { origin: ds.origin, ...ds.profile ? { profile: ds.profile } : {}, ...ds.tokensAsset ? { tokensAsset: ds.tokensAsset } : {} } : null;
-    const kitRun = opts.partnerKit ? await guarded(opts.signal, async () => partnerKitFindings(
-      doc,
-      opts.partnerKit,
-      lookup4,
-      withColourwayLooks(opts.catalog, ds?.doc),
-      checkThemes.map((theme) => ({ theme, boxes: inTheme(theme), resolveColor: colourResolver(ds?.doc, theme) }))
-    )) : null;
+    const partnerKits = [...opts.partnerKit ? [opts.partnerKit] : [], ...opts.partnerKits ?? []];
+    const guestLogoIds = partnerKits.flatMap(partnerKitLogoIds);
+    const kitRun = partnerKits.length ? await guarded(opts.signal, async () => {
+      const runs2 = partnerKits.map((partnerKit) => partnerKitFindings(
+        doc,
+        partnerKit,
+        lookup4,
+        withColourwayLooks(opts.catalog, ds?.doc),
+        checkThemes.map((theme) => ({ theme, boxes: inTheme(theme), resolveColor: colourResolver(ds?.doc, theme) })),
+        guestLogoIds
+      ));
+      return { findings: runs2.flatMap((run3) => run3.findings), note: runs2.map((run3) => run3.note).join(" ") };
+    }) : null;
     const kitFailed = kitRun && isFailed(kitRun) ? kitRun.failed : null;
     const kit = kitRun && !isFailed(kitRun) ? kitRun : null;
     if (kitFailed) {
@@ -189702,7 +189884,7 @@ async function checkFile(bytes2, name, asked = {}) {
             // Every theme and treatment id that resolves: the colourway looks, then the palettes'.
             ...brandCheckCatalog(opts.catalog ? withColourwayLooks(opts.catalog, ds.doc) : null),
             // The partner kit's colours and logos are the guest's own, not off-brand values.
-            ...opts.partnerKit ? { guest: { colours: opts.partnerKit.colours.map((c) => c.value), assets: partnerKitLogoIds(opts.partnerKit) } } : {}
+            ...partnerKits.length ? { guest: { colours: partnerKits.flatMap((kit2) => kit2.colours.map((c) => c.value)), assets: partnerKits.flatMap(partnerKitLogoIds) } } : {}
           });
           const rules = checkDesignHouseRules(boxes2, brandSystemOf(ds.doc)?.rules ?? [], ds.doc, {
             ...theme ? { theme } : {},
