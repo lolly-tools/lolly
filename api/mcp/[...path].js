@@ -5716,7 +5716,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.376.0";
+    ENGINE_VERSION = "1.377.0";
   }
 });
 
@@ -167947,11 +167947,11 @@ function readSimplePng(bytes2) {
   }
   return { data, width, height };
 }
-async function pdfVectorsOnPage(page3, pageIndex, idBase, render2) {
+async function pdfVectorsOnPage(page3, pageIndex, idBase, render2, limit3 = PDF_MAX_VECTORS) {
   const { nodes, width, height } = page3;
   const marks = findVectorArtwork(nodes, { width, height });
   const out = [];
-  for (let m2 = 0; m2 < marks.length && idBase + out.length < PDF_MAX_VECTORS; m2++) {
+  for (let m2 = 0; m2 < marks.length && idBase + out.length < limit3; m2++) {
     const mark = marks[m2];
     const x = Math.max(0, mark.rect.x - PDF_VECTOR_PAD);
     const y = Math.max(0, mark.rect.y - PDF_VECTOR_PAD);
