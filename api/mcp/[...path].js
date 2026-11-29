@@ -4717,6 +4717,33 @@ function inspectDesignV1(boxes2, opts = {}) {
         id3 ? { layerId: id3 } : {}
       );
     }
+    const image = assetId(row.image);
+    const localImage = image && (/^(?:file:|\.{1,2}[\\/]|[A-Za-z]:[\\/]|\\\\|\/(?!\/|catalog\/|tools\/))/.test(image) || !/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(image) && /\.(?:svg|png|jpe?g|webp|gif|avif|tiff?|bmp)$/i.test(image));
+    const embedded = row.image && typeof row.image === "object" && "url" in row.image && String(row.image.url).startsWith("data:");
+    if (localImage && !embedded) {
+      finding(
+        findings,
+        "design.image.local-path",
+        "warn",
+        `${path}/image`,
+        `Image uses a local path: ${image}. Use an available asset id or embedded picture.`,
+        id3 ? { layerId: id3 } : {}
+      );
+    }
+    const gradient2 = text2(row.grad).trim().split("_").filter(Boolean);
+    if (/^(?:lin(?:ear)?|rad(?:ial)?|con(?:ic)?)(?:\.|$)/i.test(gradient2[0] ?? "")) {
+      const stops = gradient2.slice(/^[+-]?\d+(?:\.\d+)?$/.test(gradient2[1] ?? "") ? 2 : 1);
+      if (stops.length > DESIGN_MAX_GRADIENT_STOPS) {
+        finding(
+          findings,
+          "design.gradient.stops-cut",
+          "warn",
+          `${path}/grad`,
+          `Gradient has ${stops.length} stops. At most ${DESIGN_MAX_GRADIENT_STOPS} stops are drawn.`,
+          id3 ? { layerId: id3 } : {}
+        );
+      }
+    }
     if (kind === "web" && !text2(row.web).trim()) {
       finding(findings, "design.web.empty", "warn", `${path}/web`, "Web page layer has no link.", id3 ? { layerId: id3 } : {});
     } else if (kind === "web" && !assetId(row.image)) {
@@ -4827,11 +4854,12 @@ function finish(layers, artboards, findings, opts, looseLayerIds = []) {
     requiresMount: REQUIRES_MOUNT
   };
 }
-var DESIGN_DOCUMENT_VERSION, DESIGN_LAYER_KINDS, KINDS, REQUIRES_MOUNT;
+var DESIGN_DOCUMENT_VERSION, DESIGN_MAX_GRADIENT_STOPS, DESIGN_LAYER_KINDS, KINDS, REQUIRES_MOUNT;
 var init_design_v1 = __esm({
   "packages/core/src/design-v1.ts"() {
     "use strict";
     DESIGN_DOCUMENT_VERSION = 1;
+    DESIGN_MAX_GRADIENT_STOPS = 12;
     DESIGN_LAYER_KINDS = [
       "box",
       "text",
@@ -5688,7 +5716,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.366.0";
+    ENGINE_VERSION = "1.367.0";
   }
 });
 
@@ -8112,9 +8140,10 @@ var init_gradient_spec = __esm({
   "engine/src/gradient-spec.ts"() {
     "use strict";
     init_css_color();
+    init_design_v1();
     GRADIENT_KINDS = ["linear", "radial", "conic"];
     DEFAULT_GRADIENT_SPACE = "oklab";
-    MAX_GRADIENT_STOPS = 12;
+    MAX_GRADIENT_STOPS = DESIGN_MAX_GRADIENT_STOPS;
     KIND_TOKENS = {
       lin: "linear",
       linear: "linear",
@@ -59502,7 +59531,7 @@ function serializeUrlState(model2, opts = {}) {
       params2.set(input.id, String(input.value.url));
       continue;
     }
-    const str11 = coerceToString(input, input.value, opts.keepUserIds === true);
+    const str11 = coerceToString(input, input.value, opts.keepUserIds === true, opts.inlineBakedAssets === true);
     if (input.type === "asset" && opts.keepUserIds !== true && str11.startsWith("user/")) continue;
     params2.set(input.id, str11);
   }
@@ -59589,7 +59618,7 @@ function coerceFromString(input, raw) {
       return raw;
   }
 }
-function coerceToString(input, value2, keepUserIds = false) {
+function coerceToString(input, value2, keepUserIds = false, inlineBakedAssets = false) {
   if (input.type === "boolean") return value2 ? "1" : "0";
   if (input.type === "asset" && value2 && typeof value2 === "object") {
     const ref2 = value2;
@@ -59597,7 +59626,7 @@ function coerceToString(input, value2, keepUserIds = false) {
   }
   if (isTokenValue(value2)) return value2.ref;
   if (input.type === "blocks") {
-    const compact = encodeBlocksCompact(value2, input.fields ?? [], { keepUserIds });
+    const compact = encodeBlocksCompact(value2, input.fields ?? [], { keepUserIds, inlineBakedAssets });
     return compact ?? JSON.stringify(blocksForUrl(value2) ?? []);
   }
   if (input.type === "table") return encodeTableCompact(normalizeTableValue(value2));
@@ -59635,6 +59664,9 @@ function encodeBlocksCompact(items2, fields2, opts = {}) {
     const vals = fields2.map((f) => {
       const raw = row[f.id] !== void 0 ? row[f.id] : f.default;
       if (f.type === "asset") {
+        if (opts.inlineBakedAssets && isBakedRef(raw) && String(raw.url ?? "").startsWith("data:")) {
+          return cell2(String(raw.url));
+        }
         const id3 = raw && typeof raw === "object" ? assetIdForUrl(raw) : typeof raw === "string" ? raw : "";
         return cell2(id3 && (opts.keepUserIds || !String(id3).startsWith("user/")) ? String(id3) : "");
       }
@@ -64009,7 +64041,7 @@ function validateDocument(target2, opts = {}) {
       if (input.required) errors.push({ path: `/${input.id}`, message: "is required" });
       continue;
     }
-    validateInputValue(input, value2, `/${input.id}`, errors, opts.fontFamilies ?? []);
+    validateInputValue(input, value2, `/${input.id}`, errors, opts.fontFamilies);
   }
   return { ok: !errors.length, errors, warnings: [] };
 }
@@ -64046,12 +64078,13 @@ function validateInputValue(input, value2, path, errors, fontFamilies) {
   if (value2 === "" && input.default === "" && (input.type === "number" || input.type === "boolean")) return;
   const object5 = Boolean(value2 && typeof value2 === "object" && !Array.isArray(value2));
   const expected = input.type === "number" ? "number" : input.type === "boolean" ? "boolean" : input.type === "blocks" ? "array" : input.type === "table" || input.type === "vector" ? "object" : input.type === "asset" ? "asset" : input.type === "file" ? "file" : input.type === "color" ? "color" : "string";
-  const matches3 = expected === "array" ? Array.isArray(value2) : expected === "object" ? object5 : expected === "asset" ? value2 === null || typeof value2 === "string" || object5 : expected === "file" ? value2 === null || object5 || input.multiple === true && Array.isArray(value2) : expected === "color" ? typeof value2 === "string" || object5 : typeof value2 === expected;
+  const matches3 = expected === "array" ? Array.isArray(value2) : input.type === "select" ? ["string", "number", "boolean"].includes(typeof value2) : expected === "object" ? object5 : expected === "asset" ? value2 === null || typeof value2 === "string" || object5 : expected === "file" ? value2 === null || object5 || input.multiple === true && Array.isArray(value2) : expected === "color" ? typeof value2 === "string" || object5 : typeof value2 === expected;
   if (!matches3) {
     errors.push({ path, message: `must be ${expected}` });
     return;
   }
   if (typeof value2 === "number") {
+    if (!Number.isFinite(value2)) errors.push({ path, message: "must be a finite number" });
     if (input.min !== void 0 && value2 < input.min) errors.push({ path, message: `must be >= ${input.min}` });
     if (input.max !== void 0 && value2 > input.max) errors.push({ path, message: `must be <= ${input.max}` });
   }
@@ -64065,7 +64098,10 @@ function validateInputValue(input, value2, path, errors, fontFamilies) {
         errors.push({ path, message: "manifest pattern is invalid" });
       }
     }
-    if (input.options?.length && !input.options.some((option) => option.value === value2) && !(input.brandFonts && fontFamilies.some((family) => family.toLowerCase() === value2.toLowerCase()))) errors.push({ path, message: "must be one of the declared options" });
+  }
+  const heldFamily = input.brandFonts === true && (fontFamilies === void 0 || fontFamilies.some((family) => family.toLowerCase() === String(value2).toLowerCase()));
+  if (input.type === "select" && input.options?.length && !heldFamily && !input.options.some((option) => String(option.value) === String(value2))) {
+    errors.push({ path, message: `${JSON.stringify(value2)} is not an option. Options: ${input.options.map((option) => String(option.value)).join(", ")}.` });
   }
   if (input.type === "blocks" && Array.isArray(value2)) {
     const fields2 = new Map((input.fields ?? []).map((field3) => [field3.id, { ...field3, type: field3.type ?? "text" }]));
@@ -159674,6 +159710,7 @@ __export(src_exports, {
   DESIGN_HIERARCHY_LIMITS: () => DESIGN_HIERARCHY_LIMITS,
   DESIGN_HOUSE_RULE_KINDS: () => DESIGN_HOUSE_RULE_KINDS,
   DESIGN_LINE_HEIGHT: () => DESIGN_LINE_HEIGHT,
+  DESIGN_MAX_GRADIENT_STOPS: () => DESIGN_MAX_GRADIENT_STOPS,
   DESIGN_SYSTEM_ID_MAX: () => DESIGN_SYSTEM_ID_MAX,
   DESIGN_SYSTEM_ID_RE: () => DESIGN_SYSTEM_ID_RE,
   DESIGN_TEXT_DEFAULTS: () => DESIGN_TEXT_DEFAULTS,
@@ -162143,6 +162180,7 @@ var init_src2 = __esm({
     init_enrollment();
     init_font_assets();
     init_draft();
+    init_design_v1();
   }
 });
 
@@ -173079,6 +173117,91 @@ var init_schema = __esm({
   }
 });
 
+// packages/node-shell/src/render-integrity.ts
+function inputFindingMessage(message2, typed = true) {
+  return typed ? `${message2}
+${INPUT_CHANGE_NOTICE}` : message2;
+}
+function missingAssetMessage(asset2) {
+  return `--${asset2.inputId}: ${JSON.stringify(asset2.id)} could not be found. Use an available asset id, picture URL or readable local picture path.`;
+}
+function assertRenderOk({ hookErrors, droppedAssets, onDroppedAssets, format, bytes: bytes2 }) {
+  if (hookErrors && hookErrors.length) {
+    const detail = hookErrors.map((e) => `${e.hook} failed: ${e.message}`).join("; ");
+    throw new RenderIntegrityError(
+      "hook-failed",
+      `render produced no usable output - ${detail}. No file was written.`,
+      hookErrors
+    );
+  }
+  if (isSvgFormat(format) && isDegenerateSvg(bytes2)) {
+    throw new RenderIntegrityError(
+      "degenerate-svg",
+      "render produced no usable output - the SVG has no size and no drawable content (the tool likely failed to render). No file was written."
+    );
+  }
+  if (droppedAssets?.length) {
+    if (onDroppedAssets) onDroppedAssets(droppedAssets);
+    else throw new RenderIntegrityError("asset-not-found", droppedAssets.map(missingAssetMessage).join("\n"));
+  }
+}
+function isSvgFormat(format) {
+  return format.toLowerCase() === "svg";
+}
+function isDegenerateSvg(bytes2) {
+  const s = utf83(bytes2);
+  const open3 = s.match(/<svg\b[^>]*>/i);
+  if (!open3) return false;
+  const tag3 = open3[0];
+  const vb = tag3.match(/viewBox\s*=\s*["']([^"']*)["']/i);
+  let positiveViewBox = false;
+  if (vb) {
+    const nums = (vb[1].trim().match(/-?\d*\.?\d+(?:e[+-]?\d+)?/gi) ?? []).map(Number);
+    positiveViewBox = nums.length === 4 && Number.isFinite(nums[2]) && Number.isFinite(nums[3]) && nums[2] > 0 && nums[3] > 0;
+  }
+  if (positiveViewBox) return false;
+  const w = attrNum(tag3, "width");
+  const h = attrNum(tag3, "height");
+  if (w > 0 && h > 0) return false;
+  const body = s.slice((open3.index ?? 0) + tag3.length).replace(/<\/svg>[\s\S]*$/i, "");
+  const stripped = body.replace(NON_DRAWING, "");
+  const hasDrawable = /<[a-zA-Z]/.test(stripped);
+  return !hasDrawable;
+}
+function attrNum(tag3, name) {
+  const m2 = tag3.match(new RegExp(`${name}\\s*=\\s*["']([^"']*)["']`, "i"));
+  if (!m2) return NaN;
+  const n7 = parseFloat(m2[1]);
+  return Number.isFinite(n7) ? n7 : NaN;
+}
+function utf83(bytes2) {
+  return Buffer.from(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength).toString("utf8");
+}
+var INPUT_CHANGE_NOTICE, RenderIntegrityError, NON_DRAWING;
+var init_render_integrity = __esm({
+  "packages/node-shell/src/render-integrity.ts"() {
+    "use strict";
+    INPUT_CHANGE_NOTICE = "From Lolly 1.5 this stops the run.";
+    RenderIntegrityError = class extends Error {
+      reason;
+      hookErrors;
+      exit;
+      kind;
+      constructor(reason2, message2, hookErrors = []) {
+        super(message2);
+        this.name = "RenderIntegrityError";
+        this.reason = reason2;
+        this.hookErrors = hookErrors;
+        if (reason2 === "asset-not-found") {
+          this.exit = 2;
+          this.kind = "ASSET_NOT_FOUND";
+        }
+      }
+    };
+    NON_DRAWING = /<(?:title|desc|metadata|style|script|defs)\b[\s\S]*?<\/(?:title|desc|metadata|style|script|defs)>/gi;
+  }
+});
+
 // engine/src/exr.ts
 function zipPreprocess(raw) {
   const n7 = raw.length;
@@ -175515,6 +175638,7 @@ async function waitForExport(page3, format, idleMs = exportIdleTimeout(format)) 
     });
   }
   const advanced = advancingProgress();
+  const droppedAssets = [];
   let timer;
   let settled = false;
   let rejectWait;
@@ -175556,6 +175680,15 @@ async function waitForExport(page3, format, idleMs = exportIdleTimeout(format)) 
   const crashed = () => fail6(new Error("The export page crashed before producing a file."));
   const exportError = (message2) => {
     const text14 = message2.text();
+    if (text14.startsWith("[lolly:assets] ")) {
+      try {
+        const value2 = JSON.parse(text14.slice("[lolly:assets] ".length));
+        if (Array.isArray(value2)) {
+          droppedAssets.splice(0, droppedAssets.length, ...value2.filter((asset2) => !!asset2 && typeof asset2 === "object" && typeof asset2.inputId === "string" && typeof asset2.id === "string"));
+        }
+      } catch {
+      }
+    }
     if (/^(?:(?:\[warn\] )?Auto-export (?:failed|did not start)|\[lolly\] WebGPU is required and unavailable):/.test(text14)) fail6(new Error(text14));
   };
   sink.current = onProgress;
@@ -175564,7 +175697,7 @@ async function waitForExport(page3, format, idleMs = exportIdleTimeout(format)) 
   page3.on("close", closed);
   page3.on("crash", crashed);
   touch();
-  return { result, dispose: () => fail6(new Error("The export wait was cancelled.")) };
+  return { result, droppedAssets, dispose: () => fail6(new Error("The export wait was cancelled.")) };
 }
 var MOTION_FORMATS2, progressSinks;
 var init_export_wait = __esm({
@@ -187686,6 +187819,7 @@ async function renderViaChromiumShell(toolId, query2, format, dims = {}) {
     const bytes2 = new Uint8Array(await readFile31(path));
     await download.delete().catch(() => {
     });
+    checkBrowserAssets(waiting, format, bytes2, dims.onDroppedAssets);
     dims.onProductionInputs?.(observeInputs(bytes2));
     return { bytes: bytes2, mime: MIME4[extname3(download.suggestedFilename()).toLowerCase()] ?? MIME4["." + format.toLowerCase()] ?? "application/octet-stream" };
   } catch (err) {
@@ -187760,6 +187894,7 @@ async function renderVideoViaScreenshot(toolId, query2, format, dims = {}) {
     const bytes2 = new Uint8Array(await readFile31(path));
     await download.delete().catch(() => {
     });
+    checkBrowserAssets(waiting, format, bytes2, dims.onDroppedAssets);
     return { bytes: bytes2, mime: MIME4["." + format.toLowerCase()] ?? "application/octet-stream" };
   } catch (err) {
     throw withDebugLog(err, `${toolId}.${format}`, debug);
@@ -187803,6 +187938,7 @@ async function renderToolPackageViaWebShell(bytes2, toolId, query2, format, prod
     const path = await download.path();
     if (!path) throw new BrowserError("The tool produced no output file.");
     const rendered = new Uint8Array(await readFile31(path));
+    checkBrowserAssets(waiting, format, rendered);
     production.onProductionInputs?.(observeInputs(rendered));
     return rendered;
   } finally {
@@ -187912,6 +188048,7 @@ async function exportOpenedSession(page3, base, query2, format, dims, debug, lab
     const filename = download.suggestedFilename();
     await download.delete().catch(() => {
     });
+    checkBrowserAssets(waiting, format, out, dims.onDroppedAssets);
     return { bytes: out, filename, ...notes.length ? { notes } : {} };
   } finally {
     page3.off("console", onConsole);
@@ -188081,10 +188218,22 @@ async function designChecksViaSession(bytes2, opts = {}) {
     throw withDebugLog(err instanceof OpenSessionError ? new BrowserError(err.message) : err, "design.check", debug);
   }
 }
+function checkBrowserAssets(waiting, format, bytes2, onDroppedAssets) {
+  assertRenderOk({
+    format,
+    bytes: bytes2,
+    droppedAssets: waiting.droppedAssets,
+    onDroppedAssets: onDroppedAssets ?? ((assets) => {
+      for (const asset2 of assets) process.stderr.write(`Warning: ${inputFindingMessage(missingAssetMessage(asset2))}
+`);
+    })
+  });
+}
 var MIME4, served2, EXPORT_URL_RESERVED2, tierBDebugConfig, DEBUG_MAX_LINES, NO_DEBUG, PAGE_DESIGN_SYSTEM_GLOBAL, PICTURE_NOTES, FILL_NOTE, DESKTOP_REQUEST_MAX_BYTES, DESKTOP_REQUEST_MARGIN;
 var init_webshell_render = __esm({
   "packages/node-shell/src/webshell-render.ts"() {
     "use strict";
+    init_render_integrity();
     init_export_route();
     init_production_browser();
     init_motion_sampling();
@@ -191235,69 +191384,7 @@ init_schema();
 // services/mcp/src/render.ts
 init_src2();
 init_runtime();
-
-// packages/node-shell/src/render-integrity.ts
-var RenderIntegrityError = class extends Error {
-  reason;
-  hookErrors;
-  constructor(reason2, message2, hookErrors = []) {
-    super(message2);
-    this.name = "RenderIntegrityError";
-    this.reason = reason2;
-    this.hookErrors = hookErrors;
-  }
-};
-function assertRenderOk({ hookErrors, format, bytes: bytes2 }) {
-  if (hookErrors && hookErrors.length) {
-    const detail = hookErrors.map((e) => `${e.hook} failed: ${e.message}`).join("; ");
-    throw new RenderIntegrityError(
-      "hook-failed",
-      `render produced no usable output - ${detail}. No file was written.`,
-      hookErrors
-    );
-  }
-  if (isSvgFormat(format) && isDegenerateSvg(bytes2)) {
-    throw new RenderIntegrityError(
-      "degenerate-svg",
-      "render produced no usable output - the SVG has no size and no drawable content (the tool likely failed to render). No file was written."
-    );
-  }
-}
-function isSvgFormat(format) {
-  return format.toLowerCase() === "svg";
-}
-var NON_DRAWING = /<(?:title|desc|metadata|style|script|defs)\b[\s\S]*?<\/(?:title|desc|metadata|style|script|defs)>/gi;
-function isDegenerateSvg(bytes2) {
-  const s = utf83(bytes2);
-  const open3 = s.match(/<svg\b[^>]*>/i);
-  if (!open3) return false;
-  const tag3 = open3[0];
-  const vb = tag3.match(/viewBox\s*=\s*["']([^"']*)["']/i);
-  let positiveViewBox = false;
-  if (vb) {
-    const nums = (vb[1].trim().match(/-?\d*\.?\d+(?:e[+-]?\d+)?/gi) ?? []).map(Number);
-    positiveViewBox = nums.length === 4 && Number.isFinite(nums[2]) && Number.isFinite(nums[3]) && nums[2] > 0 && nums[3] > 0;
-  }
-  if (positiveViewBox) return false;
-  const w = attrNum(tag3, "width");
-  const h = attrNum(tag3, "height");
-  if (w > 0 && h > 0) return false;
-  const body = s.slice((open3.index ?? 0) + tag3.length).replace(/<\/svg>[\s\S]*$/i, "");
-  const stripped = body.replace(NON_DRAWING, "");
-  const hasDrawable = /<[a-zA-Z]/.test(stripped);
-  return !hasDrawable;
-}
-function attrNum(tag3, name) {
-  const m2 = tag3.match(new RegExp(`${name}\\s*=\\s*["']([^"']*)["']`, "i"));
-  if (!m2) return NaN;
-  const n7 = parseFloat(m2[1]);
-  return Number.isFinite(n7) ? n7 : NaN;
-}
-function utf83(bytes2) {
-  return Buffer.from(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength).toString("utf8");
-}
-
-// services/mcp/src/render.ts
+init_render_integrity();
 init_raster3();
 init_resvg_admission();
 init_canvas();
@@ -198542,7 +198629,7 @@ async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, producti
     }
     const bytes2 = new Uint8Array(await blob.arrayBuffer());
     try {
-      assertRenderOk({ hookErrors: runtime.hookErrors, format: fmt6, bytes: bytes2 });
+      assertRenderOk({ hookErrors: runtime.hookErrors, droppedAssets: runtime.droppedAssets, onDroppedAssets: (assets) => warnings2.push(...assets.map((asset2) => inputFindingMessage(missingAssetMessage(asset2)))), format: fmt6, bytes: bytes2 });
     } catch (e) {
       if (e instanceof RenderIntegrityError) throw new RenderError(e.message);
       throw e;
@@ -198746,7 +198833,7 @@ function exportUrl(base, toolId, query2, fmt6, o) {
   const tmpl = process.env.LOLLY_TOOL_URL_TEMPLATE || `${base}/#/tool/{id}?{query}`;
   return tmpl.replace("{id}", encodeURIComponent(toolId)).replace("{query}", q);
 }
-async function renderTierB(toolId, query2, fmt6, o) {
+async function renderTierB(toolId, query2, fmt6, o, warnings2) {
   return withBrowserJob(async () => {
     const base = await webShellBase();
     const url = exportUrl(base, toolId, query2, fmt6, o);
@@ -198790,6 +198877,7 @@ async function renderTierB(toolId, query2, fmt6, o) {
       const path = await download.path();
       if (!path) throw new RenderError(`Tier-B download for "${toolId}" yielded no file.`);
       const bytes2 = await readBoundedDownload(path);
+      assertRenderOk({ format: fmt6, bytes: bytes2, droppedAssets: waiting.droppedAssets, onDroppedAssets: (assets) => warnings2.push(...assets.map((asset2) => inputFindingMessage(missingAssetMessage(asset2)))) });
       await download.delete().catch(() => {
       });
       return { bytes: bytes2, mime: mimeForFormat2(fmt6), productionInputs: observeInputs(bytes2) };
@@ -198979,7 +199067,7 @@ async function renderCandidateBytes(toolId, query2, o = {}) {
   const floatScene = needsFloatScene(toolId, values.editingRange, exportFmt, merged.hdr);
   if (floatScene && o.noBrowser) throw new RenderError("HDR Design composition requires the browser render tier.");
   if (sampled || st.motionBlur || st.sequenceRange) {
-    out = { ...await renderTierB(toolId, q, exportFmt, merged), mime: mimeForFormat2(deliveredFormat), tier: "B" };
+    out = { ...await renderTierB(toolId, q, exportFmt, merged, warnings2), mime: mimeForFormat2(deliveredFormat), tier: "B" };
   } else if (TIER_A.has(exportFmt) && !floatScene) {
     try {
       const r5 = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile2, emoji, productionContract, st.tokenSelection, { canvas: canvasSize }, st.communication);
@@ -198995,7 +199083,7 @@ async function renderCandidateBytes(toolId, query2, o = {}) {
       placed2 = [];
       drawn2 = null;
       evaluation = null;
-      out = { ...await renderTierB(toolId, q, exportFmt, merged), tier: "B" };
+      out = { ...await renderTierB(toolId, q, exportFmt, merged, warnings2), tier: "B" };
     }
   } else if (exportFmt === "png" && formats.includes("svg") && !floatScene && values.editingRange !== "hdr") {
     try {
@@ -199026,13 +199114,13 @@ async function renderCandidateBytes(toolId, query2, o = {}) {
       warnings2.push(`SVG\u2192PNG fast path unavailable (${e.message}); trying the browser tier.`);
       placed2 = [];
       evaluation = null;
-      out = { ...await renderTierB(toolId, q, exportFmt, merged), tier: "B" };
+      out = { ...await renderTierB(toolId, q, exportFmt, merged, warnings2), tier: "B" };
     }
   } else {
     if (o.noBrowser) {
       throw new RenderError(`Format "${fmt6}" needs the browser render tier, which is not available for this request.`);
     }
-    out = { ...await renderTierB(toolId, q, exportFmt, merged), tier: "B" };
+    out = { ...await renderTierB(toolId, q, exportFmt, merged, warnings2), tier: "B" };
   }
   if (out.tier.startsWith("B")) {
     try {
