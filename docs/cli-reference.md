@@ -32,6 +32,14 @@ Every command returns one code per outcome, so a pipeline can branch on the code
 
 Messages go to stderr; `--verbose` (or `DEBUG=1`) adds stack traces. An input that fails validation lists each field at fault. When a command takes a list of files, the exit code is the worst file's.
 
+A value you typed that an input does not accept, or a picture you gave that cannot be found, is reported before anything is drawn, one line for each with what is accepted:
+
+```
+--certKind: "participation" is not an option. Options: completion, achievement, award, appreciation.
+```
+
+The run then goes on, and the message ends "From Lolly 1.5 this stops the run." With `--strict` the run stops there with exit `2` and writes no file. Only a value you supplied is checked: a field you left out takes its default.
+
 <!--i:eti-code-->
 ## The --json envelope
 
