@@ -877,10 +877,10 @@
     "shells/web/src/lib/matter.test.ts": {
       "info/lint/complexity/useLiteralKeys": 4
     },
-    "shells/web/src/lib/pdf-objects.ts": {
+    "packages/node-shell/src/pdf-unpack/pdf-objects.ts": {
       "info/lint/style/useExponentiationOperator": 2
     },
-    "shells/web/src/lib/pdf-ps-calc.ts": {
+    "packages/node-shell/src/pdf-unpack/pdf-ps-calc.ts": {
       "info/lint/style/useExponentiationOperator": 1,
       "warning/lint/suspicious/noGlobalIsFinite": 4,
       "warning/lint/complexity/useOptionalChain": 1,
@@ -956,7 +956,7 @@
     "shells/web/src/lib/shutter.ts": {
       "info/lint/style/useExponentiationOperator": 3
     },
-    "shells/web/src/lib/pdf-shading.ts": {
+    "packages/node-shell/src/pdf-unpack/pdf-shading.ts": {
       "warning/lint/suspicious/noGlobalIsFinite": 3
     },
     "shells/web/src/lib/pdf-vector-shot.ts": {
@@ -1361,8 +1361,14 @@
     "shells/web/src/views/outline-text.ts": {
       "warning/lint/complexity/useOptionalChain": 1
     },
+    "packages/node-shell/src/pdf-unpack.ts": {
+      "warning/lint/complexity/useOptionalChain": 1
+    },
+    "packages/node-shell/src/pdf-unpack/resources.ts": {
+      "warning/lint/complexity/useOptionalChain": 1
+    },
     "shells/web/src/views/pdf-import.ts": {
-      "warning/lint/complexity/useOptionalChain": 3,
+      "warning/lint/complexity/useOptionalChain": 1,
       "error/lint/suspicious/useIterableCallbackReturn": 2
     },
     "shells/web/src/views/penpot-import.ts": {

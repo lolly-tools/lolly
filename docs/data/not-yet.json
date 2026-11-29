@@ -290,7 +290,7 @@
       ],
       "shipped": false,
       "stillTrue": null,
-      "review": "shells/web/src/views/pdf-import.ts: listVectors takes vectorsOnPage output as extracted. Unpack offers no cleanup operation for a lifted mark."
+      "review": "packages/node-shell/src/pdf-unpack.ts: listVectors takes vectorsOnPage output as extracted. Unpack offers no cleanup operation for a lifted mark."
     },
     {
       "id": "unpack-refusal-reason",
@@ -315,10 +315,10 @@
       ],
       "shipped": false,
       "stillTrue": {
-        "file": "shells/web/src/views/pdf-import.ts",
+        "file": "packages/node-shell/src/pdf-unpack.ts",
         "has": "the PDF interpreter does not implement it"
       },
-      "review": "shells/web/src/views/pdf-import.ts: makeHandle has no listPalette implementation. pdf-extract.ts only shows the tab when the handle returns colours."
+      "review": "packages/node-shell/src/pdf-unpack.ts: makeHandle has no listPalette implementation. pdf-extract.ts only shows the tab when the handle returns colours."
     },
     {
       "id": "unpack-standard-colours",
