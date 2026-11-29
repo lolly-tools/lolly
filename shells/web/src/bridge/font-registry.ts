@@ -458,7 +458,7 @@ export function documentFontsKey(fonts: Iterable<{ family: string; weight: strin
   return key;
 }
 let registryFontsKey = '';
-let registryPackRevision = -1;
+let registryPackRevision: number | undefined;
 
 /**
  * The registry, built once per generation; an unreadable store answers with no faces.
@@ -470,8 +470,12 @@ let registryPackRevision = -1;
 async function registryFaces(): Promise<Map<string, RegistryFace[]>> {
   let key = '';
   try { key = documentFontsKey((globalThis as { document?: { fonts?: Iterable<FontFace> } }).document?.fonts); } catch { key = ''; }
-  if (key !== registryFontsKey || registryPackRevision !== packFontsRevision()) {
-    registryPackRevision = packFontsRevision();
+  // The first read of the pack's font table is not a change to the table: the registry is
+  // built from what the table holds now. Only a later change starts a new generation.
+  const packRevision = packFontsRevision();
+  registryPackRevision ??= packRevision;
+  if (key !== registryFontsKey || registryPackRevision !== packRevision) {
+    registryPackRevision = packRevision;
     registryFontsKey = key;
     refreshFontRegistry();
   }

@@ -9,6 +9,7 @@ Moved verbatim from the comment block that used to live in `src/index.ts`.
 ## 1.379.0
 
 - Adds the optional export text report callback and a deterministic face counter. Vector writers report the faces they emitted, including stand-ins, without changing text modes or adding hidden text.
+- Adds `designHasTimeline`. A size on a Design document with a timeline is the output's size again, with the composition scaled to fit, as before 1.378.0; artboards are resized only on a document with no timeline.
 
 ## 1.378.0
 

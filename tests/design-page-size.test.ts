@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { designExportSizeNote, designPageExportSize, designPaperSizeFindings } from '../engine/src/design-page-size.ts';
+import { designExportSizeNote, designHasTimeline, designPageExportSize, designPaperSizeFindings } from '../engine/src/design-page-size.ts';
 import { parseDimension, toPixels } from '../engine/src/units.ts';
 
 const frame = (w: number, h: number) => [{ id: 'page', kind: 'frame', name: 'Lolly Demo', w, h }];
@@ -42,4 +42,17 @@ test('saved export size keys are compared but never become the artboard size', (
   assert.equal(designExportSizeNote({}, boxes), null);
   assert.equal(designExportSizeNote({ __export_dpi: 600, __export_format: 'png' }, boxes), null);
   assert.equal(boxes[0]!.w, 793.7);
+});
+
+test('a document has a timeline when a shown layer has a start or sits on the sequence lane', () => {
+  const board = { id: 'board', kind: 'frame', w: 1080, h: 1080 };
+  assert.equal(designHasTimeline([board, { id: 'a', kind: 'text', frame: 'board' }]), false, 'still layers only');
+  assert.equal(designHasTimeline([board, { id: 'a', kind: 'box', frame: 'board', lane: 'seq' }]), true, 'on the sequence lane');
+  assert.equal(designHasTimeline([board, { id: 'a', kind: 'text', frame: 'board', start: 0, dur: 5, lane: '' }]), true, 'a start of 0 is a start');
+  assert.equal(designHasTimeline([board, { id: 'a', kind: 'text', frame: 'board', start: '2.5' }]), true, 'a link carries numbers as text');
+  assert.equal(designHasTimeline([board, { id: 'a', kind: 'text', frame: 'board', start: '' }]), false, 'an empty start is no start');
+  // A hidden or ignored layer does not make a timeline, as in Design's own template.
+  assert.equal(designHasTimeline([board, { id: 'a', kind: 'box', frame: 'board', lane: 'seq', hidden: true }]), false);
+  assert.equal(designHasTimeline([board, { id: 'a', kind: 'box', frame: 'board', start: 1, ignored: 'true' }]), false);
+  assert.equal(designHasTimeline(undefined), false);
 });

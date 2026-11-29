@@ -37,6 +37,9 @@ interface OpenOpts {
   hasTouch?: boolean;
   sel?: string;
   lang?: string;
+  /** Leave the size out of the link. A link's size resizes a document's artboard, so a test
+   *  whose document has an artboard of its own size opens without one. */
+  noSize?: boolean;
 }
 
 /** The artboard is 880 x 720 so a 1280 x 800 stage shows it near 0.77, which puts a
@@ -59,7 +62,7 @@ async function open(browser: Browser, rows: Row[], o: OpenOpts = {}): Promise<{ 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const params = new URLSearchParams({
-    boxes: JSON.stringify(rows), c2pa: '0', imprint: '0', ...CANVAS,
+    boxes: JSON.stringify(rows), c2pa: '0', imprint: '0', ...(o.noSize ? {} : CANVAS),
     ...(o.sel ? { _sel: o.sel } : {}), ...(o.lang ? { lang: o.lang } : {}),
   });
   await page.goto(`${origin}/t/design?${params}`, { waitUntil: 'networkidle' });
@@ -531,7 +534,7 @@ test('Scale on a flex layout container scales its children, spacing and text and
       { id: 't', kind: 'text', x: 0, y: 0, w: 120, h: 50, layoutOwner: 'root', frame: '', layoutOrder: 2, text: 'Flow', fontSize: 30, fg: '#111111' },
       { id: 'abs', kind: 'box', x: 300, y: 150, w: 40, h: 40, layoutOwner: 'root', frame: '', layoutAbsolute: true, layoutX: 300, layoutY: 150, bg: '#f0a0a0' },
     ];
-    const { page, errors } = await open(browser, rows, { sel: 'root' });
+    const { page, errors } = await open(browser, rows, { sel: 'root', noSize: true });
     const handle = async (name: string): Promise<Pt> => page.locator(`.fc-chrome .fc-h-${name}`).evaluate((h) => {
       const r = h.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
     });

@@ -10,7 +10,7 @@ import { textReportLines, textReportMissingFiles } from '@lolly/engine';
  * CLI is just a different transport, not a different render engine.
  */
 
-import { resizeDesignArtboards, designPageExportSize, designPaperSizeFindings, designExportSizeNote } from '@lolly/engine';
+import { resizeDesignArtboards, designHasTimeline, designPageExportSize, designPaperSizeFindings, designExportSizeNote } from '@lolly/engine';
 import { shareUrlState, personalShareFields } from '../../../engine/src/share-privacy.ts';
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { resolve, basename, dirname, extname } from 'node:path';
@@ -743,7 +743,9 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
   } : undefined);
   const stagedDocument = params.document !== undefined ? await applyDesignDocument(params.document, tool.manifest, values as Record<string, unknown>, params, params.file, documentSize, host) : undefined;
   const fixedDesign = tool.manifest.id === 'design' && !stagedDocument?.responsive;
-  const fixedArtboards = fixedDesign && !requestedSize && Array.isArray(values.boxes) && values.boxes.some(row => row && typeof row === 'object' && 'kind' in row && row.kind === 'frame');
+  // A document with a timeline is left as it was: there a size is the output's size and the
+  // composition is scaled to fit, which is what a draft movie at a smaller size asks for.
+  const fixedArtboards = fixedDesign && !requestedSize && Array.isArray(values.boxes) && !designHasTimeline(values.boxes) && values.boxes.some(row => row && typeof row === 'object' && 'kind' in row && row.kind === 'frame');
   if (fixedArtboards) {
     try { values.boxes = resizeDesignArtboards(values.boxes, { width, height, unit, slide }) as InputValue; }
     catch (error) { throw usageError((error as Error).message, 'BAD_FLAG_VALUE'); }
@@ -1433,7 +1435,10 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
     // web shell produces for the same link. An address that names nothing throws
     // (pickFramePage) rather than writing the wrong artefact under the right name.
     let exportNode: Element = canvas;
-    const exportSlide = slide || (tool.manifest.id === 'design' && frameFilterApplies(targetFormat) && canvas.querySelectorAll('[data-pdf-page]').length === 1 ? '1' : null);
+    // A single fixed artboard is addressed as its page, so a still is the page at its own
+    // size. A document with a timeline stays the whole composition: its still is the frame
+    // at the playhead, and timeline samples need the timeline.
+    const exportSlide = slide || (tool.manifest.id === 'design' && !designHasTimeline(values.boxes) && frameFilterApplies(targetFormat) && canvas.querySelectorAll('[data-pdf-page]').length === 1 ? '1' : null);
     if (exportSlide) {
       if (!frameFilterApplies(targetFormat)) {
         warn('SLIDE_FILTER_IGNORED',

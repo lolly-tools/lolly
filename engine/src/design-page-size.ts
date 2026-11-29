@@ -17,6 +17,17 @@ export function artboardLengthPx(value: number, unit = 'px'): number {
   return Math.round(toCssPx({ value, unit }) * 100) / 100;
 }
 
+/**
+ * A document with a timeline: a shown layer that has a start time or sits on the sequence
+ * lane, which is the rule Design's own template applies. A size on such a document is the
+ * output's size, and the composition is scaled to fit, so its artboards are not resized.
+ */
+export function designHasTimeline(boxes: unknown): boolean {
+  const finite = (value: unknown): boolean =>
+    value != null && value !== '' && Number.isFinite(typeof value === 'number' ? value : Number.parseFloat(String(value)));
+  return rowsOf(boxes).some(row => !on(row.hidden) && !on(row.ignored) && (row.lane === 'seq' || finite(row.start)));
+}
+
 /** A size request selects one addressed artboard or every equally sized artboard. */
 export function designSizeTargets(boxes: unknown, slide?: string | null): Row[] {
   const frames = framesOf(boxes);

@@ -42,8 +42,13 @@ test('a link export reads its size like the export bar, then settles, then expor
   const quiet = body.indexOf('waitForQuiescence(tview.contentEl), tview.brandVarsReady');
   const size = body.indexOf('const size = linkExportSizeFor(tview);');
   // Lolly Design's artboards are its size, so a document with artboards is never told a
-  // canvas size: the size in the link resizes the artboard at mount instead.
-  assert.match(body, /const designFrames = tview\.toolId === 'design' && tview\.exportSourceNode\?\.querySelector\('\[data-pdf-page\]'\);/);
+  // canvas size: the size in the link resizes the artboard at mount instead. A document
+  // with a timeline is the exception: its composition is scaled to the asked size.
+  assert.match(body, /const timedDesign = tview\.toolId === 'design' && designHasTimeline\(/);
+  assert.match(body, /const designFrames = tview\.toolId === 'design' && !timedDesign && tview\.exportSourceNode\?\.querySelector\('\[data-pdf-page\]'\);/);
+  // A sized link that does not say which artboard it means stops before anything is settled.
+  const asks = body.indexOf('designSizeTargets(sized.boxes, tview.presentAddress)');
+  assert.ok(asks > 0 && asks < body.indexOf('await settleLinkExport('), 'the artboard is asked for before the export settles');
   const settle = body.indexOf('await settleLinkExport(tview, designFrames ? null : size.canvas);');
   const opts = body.indexOf('width: size.width,');
   const exported = body.indexOf('runtime.export(');

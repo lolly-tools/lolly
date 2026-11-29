@@ -15,7 +15,7 @@ import { collabHistoryStamp } from '../../lib/collab-undo.ts';
  * a value (an event listener), goes through `tview.<module>.<fn>`. Extracted verbatim
  * from mountTool() by scripts/split-closure.ts.
  */
-import { annotateTemplate, canvasSizeOf, resizeDesignArtboards, hasDesignResponsive, diffDocuments, expandQuery, hasEncryptedState, inspectDocument, measureDocument, parseUrlState } from '@lolly/engine';
+import { annotateTemplate, canvasSizeOf, resizeDesignArtboards, designHasTimeline, hasDesignResponsive, diffDocuments, expandQuery, hasEncryptedState, inspectDocument, measureDocument, parseUrlState } from '@lolly/engine';
 import type { Profile } from '@lolly-tools/core/host-v1';
 import type { InputValue, InputWriteOptions } from '../../../../../engine/src/inputs.js';
 import { buildInputModel, tokenRestoreRefsOf } from '../../../../../engine/src/inputs.ts';
@@ -824,10 +824,16 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
   // that follows the size opens at that shape instead of laying out twice. The bar's
   // own value (a size select, a remembered export) arrives through refreshCanvasPreview.
   const sizeFields = tview.tool.manifest.render.dims !== false && !tview.tool.manifest.designTool;
-  const fixedDesignFrames = toolId === 'design' && !hasDesignResponsive(tview.initialValues) && Array.isArray(tview.initialValues.boxes) && tview.initialValues.boxes.some(row => row && typeof row === 'object' && 'kind' in row && row.kind === 'frame');
+  // A document with a timeline keeps a size as the output's size: the composition is scaled.
+  const fixedDesignFrames = toolId === 'design' && !hasDesignResponsive(tview.initialValues) && Array.isArray(tview.initialValues.boxes) && !designHasTimeline(tview.initialValues.boxes) && tview.initialValues.boxes.some(row => row && typeof row === 'object' && 'kind' in row && row.kind === 'frame');
   if (fixedDesignFrames) {
-    tview.initialValues.boxes = resizeDesignArtboards(tview.initialValues.boxes, { width: tview.urlWidth, height: tview.urlHeight, unit: tview.urlUnit, slide: tview.presentAddress }) as InputValue;
-    if (tview.urlUnit && tview.urlUnit !== 'pc') tview.initialValues.documentUnit = tview.urlUnit;
+    // A link must open. When its artboards differ in size and none is addressed, or the
+    // size cannot be read, the artboards stay as authored. An export from such a link
+    // stops and asks for the address (linkExport in ./exporting.ts).
+    try {
+      tview.initialValues.boxes = resizeDesignArtboards(tview.initialValues.boxes, { width: tview.urlWidth, height: tview.urlHeight, unit: tview.urlUnit, slide: tview.presentAddress }) as InputValue;
+      if (tview.urlUnit && tview.urlUnit !== 'pc') tview.initialValues.documentUnit = tview.urlUnit;
+    } catch { /* left as authored */ }
   }
   const canvasSize = sizeFields ? canvasSizeOf(
     (fixedDesignFrames ? 0 : tview.urlWidth) || Number(tview.initialValues.__export_width) || undefined,

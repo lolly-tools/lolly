@@ -1020,7 +1020,7 @@ const EXPECTED: readonly string[] = [
   'fontMetainfo',
   'formatZzfxmRef',
   'frameFilterApplies',
-  'artboardLengthPx', 'designSizeTargets', 'resizeDesignArtboards', 'designPageExportSize', 'designPaperSizeFindings', 'designExportSizeNote', 'DesignSizeRequest',
+  'artboardLengthPx', 'designHasTimeline', 'designSizeTargets', 'resizeDesignArtboards', 'designPageExportSize', 'designPaperSizeFindings', 'designExportSizeNote', 'DesignSizeRequest',
   'gamutSolid',
   'gamutSolidToSvg',
   'gamutTier',

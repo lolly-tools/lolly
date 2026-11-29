@@ -161043,6 +161043,10 @@ function artboardLengthPx(value2, unit2 = "px") {
   if (!isUnit(unit2) || !Number.isFinite(value2) || value2 <= 0) throw new Error("Artboard dimensions must be positive lengths.");
   return Math.round(toCssPx({ value: value2, unit: unit2 }) * 100) / 100;
 }
+function designHasTimeline(boxes2) {
+  const finite9 = (value2) => value2 != null && value2 !== "" && Number.isFinite(typeof value2 === "number" ? value2 : Number.parseFloat(String(value2)));
+  return rowsOf3(boxes2).some((row) => !on4(row.hidden) && !on4(row.ignored) && (row.lane === "seq" || finite9(row.start)));
+}
 function designSizeTargets(boxes2, slide) {
   const frames = framesOf(boxes2);
   if (!frames.length) return [];
@@ -162006,6 +162010,7 @@ __export(src_exports, {
   designExportSize: () => designExportSize,
   designExportSizeNote: () => designExportSizeNote,
   designForensicPages: () => designForensicPages,
+  designHasTimeline: () => designHasTimeline,
   designHierarchyAncestors: () => designHierarchyAncestors,
   designHierarchyBounds: () => designHierarchyBounds,
   designHierarchyDescendants: () => designHierarchyDescendants,

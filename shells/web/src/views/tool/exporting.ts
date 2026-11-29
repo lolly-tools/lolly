@@ -8,7 +8,7 @@ import { holdUpdateWork } from '../../lib/update-work-state.ts';
  * a value (an event listener), goes through `tview.<module>.<fn>`. Extracted verbatim
  * from mountTool() by scripts/split-closure.ts.
  */
-import { C2PA_FORMATS, DEFAULT_CMYK_CONDITION, VIDEO_CODEC_STRINGS, hasVideoParams, designPaperSizeFindings } from '@lolly/engine';
+import { C2PA_FORMATS, DEFAULT_CMYK_CONDITION, VIDEO_CODEC_STRINGS, hasVideoParams, designHasTimeline, designPaperSizeFindings, designSizeTargets, hasDesignResponsive } from '@lolly/engine';
 import { mergeExportPrefs } from '../../lib/export-prefs.ts';
 import { automationPasswordExpected } from '../../lib/automation-export-secret.ts';
 import { LinkPasswordRefused, linkPasswordRefusal } from '../../lib/export-password.ts';
@@ -316,7 +316,19 @@ export async function linkExport(tview: ToolViewCtx): Promise<void> {
   // E4): a tool that could not draw is a logged reason the link export did not run.
   const [, , palette] = await Promise.all([waitForQuiescence(tview.contentEl), tview.brandVarsReady, livePalette(tview.host)]);
   const size = linkExportSizeFor(tview);
-  const designFrames = tview.toolId === 'design' && tview.exportSourceNode?.querySelector('[data-pdf-page]');
+  // Fixed artboards own their size. A document with a timeline is told the asked size, as
+  // every other tool is, because its composition is scaled to the output.
+  const timedDesign = tview.toolId === 'design' && designHasTimeline(tview.runtime.getModel().find(input => input.id === 'boxes')?.value);
+  const designFrames = tview.toolId === 'design' && !timedDesign && tview.exportSourceNode?.querySelector('[data-pdf-page]');
+  // A link that gives a size and does not say which artboard the size is for stops here and
+  // asks, as a terminal run does. Opened to edit, the same link keeps its artboards (./setup.ts).
+  if (designFrames && ((tview.urlWidth ?? 0) > 0 || (tview.urlHeight ?? 0) > 0)) {
+    const sized = Object.fromEntries(tview.runtime.getModel().map(input => [input.id, input.value]));
+    if (!hasDesignResponsive(sized)) {
+      try { designSizeTargets(sized.boxes, tview.presentAddress); }
+      catch (error) { throw new Error((error as Error).message.replace(/--s\b/g, 's')); }
+    }
+  }
   await settleLinkExport(tview, designFrames ? null : size.canvas);
   const { urlBleed, urlC2pa, urlDepth, urlDurable, urlFilename, urlHdr, urlHeight, urlImprint, urlMarks, urlNostage, urlProfile, urlVideo, urlWidth } = tview;
   if (tview.toolId === 'design') {
@@ -444,7 +456,7 @@ export async function linkExport(tview: ToolViewCtx): Promise<void> {
       try {
         const exportSourceNode = documentExport?.canvas ?? tview.exportSourceNode;
         const runtime = documentExport?.runtime ?? tview.runtime;
-        const page = addressedFramePage(exportSourceNode, fmt, tview.presentAddress || (tview.toolId === 'design' && ['png', 'jpg', 'webp'].includes(fmt) && exportSourceNode?.querySelectorAll('[data-pdf-page]').length === 1 ? '1' : null));
+        const page = addressedFramePage(exportSourceNode, fmt, tview.presentAddress || (tview.toolId === 'design' && !designHasTimeline(runtime.getModel().find(input => input.id === 'boxes')?.value) && ['png', 'jpg', 'webp'].includes(fmt) && exportSourceNode?.querySelectorAll('[data-pdf-page]').length === 1 ? '1' : null));
         if (page) {
           if (!((urlWidth ?? 0) > 0)) expOpts.width = page.offsetWidth;
           if (!((urlHeight ?? 0) > 0)) expOpts.height = page.offsetHeight;

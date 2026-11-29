@@ -2,7 +2,7 @@
 
 Scripts and agents look up exit codes, the `--json` envelope, global flags, environment variables, file verification, the document and picture verbs, where local state lives and shell completion here. Start at the [lolly CLI](/info/cli.html) page.
 
-For a fixed Lolly Design document, `--width=210 --height=297 --unit=mm` resizes the target artboard to A4 at 96 CSS px per inch. Use `--s=<id or position>` to choose an artboard; without `--s`, all artboards must share one size and all are resized. The flags keep the children at their existing positions. A document with `$responsive` keeps its staging path, including `--size=WIDTHxHEIGHT`.
+For a fixed Lolly Design document, `--width=210 --height=297 --unit=mm` resizes the target artboard to A4 at 96 CSS px per inch. Use `--s=<id or position>` to choose an artboard; without `--s`, all artboards must share one size and all are resized. The flags keep the children at their existing positions. A document with a timeline is the exception: there the flags set the size of the output, and the composition is scaled to fit, so a movie can be drafted at a smaller size. A document with `$responsive` keeps its staging path, including `--size=WIDTHxHEIGHT`.
 
 Design artboard PNG, JPEG and WebP exports use `documentDpi` when `documentUnit` is mm, cm, in or pt. `--dpi` overrides that density for one run. Pixel documents keep their pixel size. PDF pages use the artboard at 0.75 pt per px. Saved `__export_*` keys do not set the terminal export size; a conflicting saved size produces a note with the way to change the artboard.
 
