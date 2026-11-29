@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+/** Builds a rules draft from Design layers: one input per bound property, and artboard choices. Shared by the app and by document fields. */
 import type { DesignToolDraftV1, ArtboardVariantV1, DesignInputV1 } from '@lolly-tools/core/design-tool-v1';
 import { hasDesignLayout } from '../design-layout.ts';
 import { parseTextDocument } from '../text-story-document.ts';

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+/** Named fields in a Design authoring document: `$fields`, `$field` and `$text`, lowered to the rules input model and filled from supplied values. */
 import type { ArtboardVariantV1, DesignInputV1, DesignTextRecipeV1, DesignToolDraftV1 } from '@lolly-tools/core/design-tool-v1';
 import { designToolPolicy, isDesignToolInputId, validateDesignValues, writeDesignValue } from '@lolly-tools/core/design-tool-v1';
 import { makeDesignInput } from './design-tool/draft.ts';

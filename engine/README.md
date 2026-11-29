@@ -236,6 +236,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `deflate.ts` | Raw DEFLATE compressor + zlib wrapper - the byte-emitting half the engine was missing. | yes | `tests/deflate.test.ts` | – |
 | `der-read.ts` | DER/ASN.1 read-side authority - the bounds-checked TLV walker plus the ECDSA signature-shape conversions and the EC named-curve table, shared by the certificate/signature modules (c2pa-verify.ts, x509.ts, seal.ts). | no | `tests/der-read.test.ts` | yes |
 | `derived-formats.ts` | Derived export formats - the ones that are a trivial, lossless transform of a format a tool already declares, so a tool that can emit the parent can emit the child for free. | yes | `tests/derived-formats.test.ts` | – |
+| `design-authoring-fields.ts` | Named fields in a Design authoring document: `$fields`, `$field` and `$text`, lowered to the rules input model and filled from supplied values. | no | none | – |
 | `design-authoring.ts` | Design authoring keys lowered to stored rows (plan 291 W5, contract `@lolly-tools/core` design-authoring-v1). | yes | `tests/design-authoring.test.ts` | – |
 | `design-brief.ts` | The design brief (plan 291 W3): everything an agent needs to compose on brand, as one JSON document per design system. | yes | `tests/design-brief.test.ts` | – |
 | `design-check.ts` | One finding shape for every Design checker (plan 291, W1). | yes | `tests/design-check.test.ts` | – |
@@ -272,6 +273,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-text-style.ts` | Named text styles for Design authoring (plan 291 W5). | yes | indirect | – |
 | `design-text.ts` | Formatted source text to Design's text subset and back (plan 275 section 7.2). | yes | `tests/design-text.test.ts` | – |
 | `design-tool/compiler.ts` |  | yes | indirect | – |
+| `design-tool/draft.ts` | Builds a rules draft from Design layers: one input per bound property, and artboard choices. | yes | indirect | – |
 | `design-tool/layout-preflight.ts` | Worker receipts are checked by the runtime that owns the exported DOM. | no | none | – |
 | `design-tool/policy.ts` |  | yes | indirect | – |
 | `design-tool/session-compiler.ts` | Compile a captured tool session without replacing its renderer. | yes | indirect | – |
