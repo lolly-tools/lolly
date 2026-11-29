@@ -154,7 +154,7 @@ function assetQueryTypes(): string[] {
   const src = readFileSync(join(ROOT, 'packages/core/src/host-v1/assets.ts'), 'utf8');
   const m = /interface AssetQuery \{\s*type\?:\s*([^;]+);/.exec(src);
   assert.ok(m, 'could not find AssetQuery.type union');
-  return [...m![1]!.matchAll(/'([a-z]+)'/g)].map((x) => x[1]!);
+  return [...m![1]!.matchAll(/'([a-z][a-z-]*)'/g)].map((x) => x[1]!);
 }
 
 test('the two asset schema copies declare the identical type enum', () => {

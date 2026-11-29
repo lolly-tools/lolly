@@ -297,6 +297,8 @@ export function settleLinkExport(tview: ToolViewCtx, canvas: LinkExportSize['can
  * writes for the same document, at the same size and with the same artwork.
  */
 export async function linkExport(tview: ToolViewCtx): Promise<void> {
+  // A scripted export reads this line to learn which pictures the page could not resolve.
+  console.info('[lolly:assets] ' + JSON.stringify(tview.runtime.droppedAssets));
   const fmt = tview.urlFormat || tview.tool.manifest.render.formats[0]!;
   // The password comes in the link or, from automation, over the one-time binding, and the
   // two travel the same way from here. A request this file cannot honour stops here, before

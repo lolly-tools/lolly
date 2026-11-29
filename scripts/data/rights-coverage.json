@@ -1078,6 +1078,14 @@
       "status": "not-assessed",
       "code": ["engine/src/design-components.ts", "shells/web/src/lib/user-templates.ts"],
       "note": "A placed component's or template's own sources do not reach the rights evaluation."
+    },
+    {
+      "id": "delivery.partner-kit-folder",
+      "kind": "delivery",
+      "title": "lolly kit add: another organisation's marks read from its published brand page into a kit folder",
+      "status": "not-assessed",
+      "code": ["shells/cli/src/kit.ts"],
+      "note": "The marks are copied byte for byte, with the owner's usage statement and the page's address and revision beside them. No licence is interpreted, no open licence or own-work record is written, and no credit file is made. What a piece that places a kit's mark carries is not assessed."
     }
   ],
   "exportFormats": {

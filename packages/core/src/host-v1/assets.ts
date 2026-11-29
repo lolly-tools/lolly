@@ -190,7 +190,8 @@ export interface AssetQuery {
     | 'ratecard'
     | 'text'
     | 'data'
-    | 'skill';
+    | 'skill'
+    | 'partner-kit';
   namespace?: string; // e.g. 'suse/logo' matches everything under it
   tags?: string[]; // AND across tags
   includeDeprecated?: boolean; // default false

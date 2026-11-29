@@ -80,7 +80,7 @@
     "AssetQuery": {
       "module": "assets.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "5167762c7e147cabd88ce9d0fe82ff43e32f52794b8284f0c5d30742895dee95"
+      "sha256": "17d74f7d8d0f24fbc58e53d4f5a975761c06b8f050d92d21db15223e56dc0c45"
     },
     "AssetPickerOpts": {
       "module": "assets.ts",

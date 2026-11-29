@@ -199,7 +199,7 @@ interface PickerOpts extends Omit<AssetPickerOpts, 'type'> {
     | 'profile'
     | 'ratecard'
     | 'text'
-    | 'data' | 'skill'
+    | 'data' | 'skill' | 'partner-kit'
     | 'image';
   namespace?: string;
   tags?: string[];

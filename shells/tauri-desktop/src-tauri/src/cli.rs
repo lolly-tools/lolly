@@ -93,6 +93,7 @@ fn is_sidecar_verb(value: &str) -> bool {
         value,
         "start"
             | "intent"
+            | "kit"
             | "system"
             | "list"
             | "describe"
