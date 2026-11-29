@@ -365,7 +365,7 @@
     {
       "id": "tool-defaults-and-size-sets-control",
       "page": "design-tokens",
-      "sentence": "the app sets one tool default, the colour treatment, with **Tools start on** in the Colours room. No control sets the others, or a size set.",
+      "sentence": "the app sets one tool default, the colour treatment, with **Tools start on** in the Colours room. No control sets the others, or writes a size set.",
       "retiredBy": [
         "plan 378 M3",
         "plan 377 M3"

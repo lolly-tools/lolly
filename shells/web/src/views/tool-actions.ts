@@ -28,6 +28,7 @@ import { refreshOps } from './tool-actions/refresh.ts';
 import { dimsOps } from './tool-actions/dims.ts';
 import { preflightOps } from './tool-actions/preflight.ts';
 import { videoOps } from './tool-actions/video.ts';
+import { brandSizesOps } from './tool-actions/brand-sizes.ts';
 import { copyingOps } from './tool-actions/copying.ts';
 import { markupOps } from './tool-actions/markup.ts';
 import { learningOps } from './tool-actions/learning.ts';
@@ -89,6 +90,7 @@ function renderActions(
   ta.dims = dimsOps(ta);
   ta.preflight = preflightOps(ta);
   ta.video = videoOps(ta);
+  ta.brandSizes = brandSizesOps(ta);
   ta.copying = copyingOps(ta);
   ta.markup = markupOps(ta);
   ta.rights = rightsOps(ta);
@@ -408,6 +410,8 @@ function renderActions(
   ta.wiring.wireCostRows();
 
   ta.dims.wireUnitSelect();
+  // The design system's own sizes, offered above the fields when it lists any.
+  ta.brandSizes.wireBrandSizes();
 
   ta.wiring.wireApprovalAndActions();
   ta.learning.wire();

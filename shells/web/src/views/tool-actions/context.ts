@@ -26,6 +26,7 @@ import type { refreshOps } from './refresh.ts';
 import type { dimsOps } from './dims.ts';
 import type { preflightOps } from './preflight.ts';
 import type { videoOps } from './video.ts';
+import type { brandSizesOps } from './brand-sizes.ts';
 import type { copyingOps } from './copying.ts';
 import type { markupOps } from './markup.ts';
 import type { learningOps } from './learning.ts';
@@ -283,6 +284,7 @@ export interface ActionsCtx {
   dims: ReturnType<typeof dimsOps>;
   preflight: ReturnType<typeof preflightOps>;
   video: ReturnType<typeof videoOps>;
+  brandSizes: ReturnType<typeof brandSizesOps>;
   copying: ReturnType<typeof copyingOps>;
   markup: ReturnType<typeof markupOps>;
   rights: ReturnType<typeof rightsOps>;

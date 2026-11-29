@@ -69,6 +69,12 @@ export function buildFormatOptions(ta: ActionsCtx): void {
   const dimsRow =
     manifest.render.dims !== false
       ? `
+      <label class="export-sizes" data-brand-sizes hidden>
+        <span class="export-sizes-label">${t('Sizes')}</span>
+        <select class="field-select field-select--sm" data-action="export-brand-size" aria-label="${t('Sizes from the design system')}">
+          <option value="">${t('Choose a size')}</option>
+        </select>
+      </label>
       <div class="export-dims">
         <div class="dim-field">
           ${ICON_W}

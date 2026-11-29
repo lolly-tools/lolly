@@ -240,6 +240,16 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
 /* Tier 2 - dimensions. The headline sizing control: both fields share the full
    width and sit taller than the other inputs. Each field carries a directional
    icon (↔ width, ↕ height) tucked inside on the left. */
+.export-sizes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: var(--fs-sm);
+  color: hsl(var(--muted-foreground));
+}
+.export-sizes[hidden] { display: none; }
+.export-sizes .field-select { flex: 1; min-width: 0; }
 .export-dims {
   display: flex;
   align-items: center;
