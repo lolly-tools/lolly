@@ -160,7 +160,68 @@
     "default": []
   },
   {
+    "id": "arrangement",
+    "section": "Layout",
+    "label": "Arrangement",
+    "type": "select",
+    "default": "wall",
+    "options": [
+      {
+        "value": "wall",
+        "label": "Wall"
+      },
+      {
+        "value": "pair",
+        "label": "Pair"
+      },
+      {
+        "value": "strip",
+        "label": "Strip"
+      }
+    ]
+  },
+  {
+    "id": "divider",
+    "section": "Layout",
+    "label": "Divider",
+    "type": "select",
+    "default": "rule",
+    "showIf": {
+      "arrangement": [
+        "pair",
+        "strip"
+      ]
+    },
+    "options": [
+      {
+        "value": "rule",
+        "label": "Rule"
+      },
+      {
+        "value": "none",
+        "label": "None"
+      }
+    ]
+  },
+  {
+    "id": "caption",
+    "section": "Layout",
+    "label": "Caption",
+    "type": "text",
+    "default": "",
+    "maxLength": 80,
+    "showIf": {
+      "arrangement": [
+        "pair",
+        "strip"
+      ]
+    }
+  },
+  {
     "id": "columns",
+    "showIf": {
+      "arrangement": "wall"
+    },
     "section": "Layout",
     "label": "Columns",
     "type": "number",
@@ -185,6 +246,12 @@
   },
   {
     "id": "gapY",
+    "showIf": {
+      "arrangement": [
+        "wall",
+        "strip"
+      ]
+    },
     "section": "Layout",
     "label": "Vertical spacing",
     "type": "number",
@@ -221,6 +288,9 @@
   },
   {
     "id": "tierHeadings",
+    "showIf": {
+      "arrangement": "wall"
+    },
     "section": "Tiers",
     "label": "Tier headings",
     "type": "boolean",
@@ -229,6 +299,9 @@
   },
   {
     "id": "tierSizing",
+    "showIf": {
+      "arrangement": "wall"
+    },
     "section": "Tiers",
     "label": "Tier sizes",
     "type": "select",
@@ -248,6 +321,9 @@
   },
   {
     "id": "headingColor",
+    "showIf": {
+      "arrangement": "wall"
+    },
     "section": "Tiers",
     "label": "Heading colour",
     "type": "color",
@@ -344,6 +420,9 @@
   },
   {
     "id": "repeat",
+    "showIf": {
+      "arrangement": "wall"
+    },
     "label": "Repeat",
     "type": "select",
     "default": "off",
@@ -380,6 +459,7 @@
     "default": 6,
     "section": "Step & repeat",
     "showIf": {
+      "arrangement": "wall",
       "repeat": [
         "grid",
         "brick",

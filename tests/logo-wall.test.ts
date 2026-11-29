@@ -38,6 +38,9 @@ import { JSDOM } from 'jsdom';
 import { loadTool } from '../engine/src/loader.ts';
 import { createRuntime } from '../engine/src/runtime.ts';
 import type { InputValue } from '../engine/src/inputs.ts';
+import { matchesShowIf } from '../engine/src/inputs.ts';
+import { buildLogoWallLockup } from '../scripts/build-logo-wall-lockup.ts';
+import { createNodeTextAPI } from '../packages/node-shell/src/text.ts';
 import { baseHost } from './helpers/host.ts';
 
 const COMMUNITY = join(dirname(fileURLToPath(import.meta.url)), '..', 'community');
@@ -93,6 +96,291 @@ test('default wall matches the captured SVG byte for byte', { skip: SKIP }, asyn
   } }));
   const expected = await readFile(new URL('./fixtures/logo-wall/default-wall.svg', import.meta.url), 'utf8');
   assert.equal(await mount({ logos }), expected);
+});
+
+test('the shipped lockup solver matches the engine source', { skip: SKIP }, async () => {
+  assert.equal(await fetchFile('logo-wall/hooks.js'), await buildLogoWallLockup());
+});
+
+const pairLogos = [
+  { logo: svgLogo('Lolly Demo', 225, 100) },
+  { logo: svgLogo('Partner', 200, 100) },
+];
+
+function lockupParts(html: string) {
+  const dom = new JSDOM(html);
+  const rules = [...dom.window.document.querySelectorAll('.lw-rule')].map(el => ({
+    x: Number(el.getAttribute('x')), y: Number(el.getAttribute('y')),
+    w: Number(el.getAttribute('width')), h: Number(el.getAttribute('height')), fill: el.getAttribute('fill'),
+  }));
+  const text = dom.window.document.querySelector('.lw-caption');
+  const caption = text ? {
+    x: Number(text.getAttribute('x')), y: Number(text.getAttribute('y')),
+    size: Number(text.getAttribute('font-size')), text: text.textContent, fill: text.getAttribute('fill'),
+    font: text.getAttribute('font-family'),
+  } : null;
+  dom.window.close();
+  return { marks: images(html), rules, caption };
+}
+
+for (const [width, height, direction] of [[1200, 628, 'row'], [1080, 1080, 'either'], [1080, 1920, 'stack']] as const) {
+  test(`pair fits ${width} by ${height} with a clear rule and caption`, { skip: SKIP }, async () => {
+    const values = { logos: pairLogos, arrangement: 'pair', caption: 'In partnership', trim: false };
+    const live = await exportAt(values, { width, height }, { width, height });
+    const restaged = await exportAt(values, { width, height });
+    const { marks, rules, caption } = lockupParts(live.written);
+    assert.deepEqual(lockupParts(restaged.written), lockupParts(live.written));
+    assert.equal(live.before, live.after);
+    assert.equal(restaged.before, restaged.after);
+    assert.ok(restaged.kept);
+    assert.equal(marks.length, 2);
+    assert.equal(rules.length, 1);
+    assert.ok(caption);
+    const [a, b] = marks as [Box, Box];
+    const rule = rules[0]!;
+    near(a.h, b.h, 'parity');
+    near(a.w / a.h, 2.25, 'first mark proportion');
+    near(b.w / b.h, 2, 'second mark proportion');
+    const row = rule.h > rule.w;
+    if (direction !== 'either') assert.equal(row, direction === 'row');
+    for (const mark of marks) {
+      assert.ok(mark.x >= 48 - 0.02);
+      assert.ok(mark.x + mark.w <= width - 48 + 0.02);
+      assert.ok(mark.y >= 48 && mark.y + mark.h <= height - 48);
+    }
+    if (row) {
+      near(rule.h, a.h, 'row rule length');
+      near(rule.x - a.x - a.w, a.h / 2, 'first clear space');
+      near(b.x - rule.x - rule.w, b.h / 2, 'second clear space');
+      near(rule.w, Math.max(1, a.h / 160), 'rule thickness');
+    } else {
+      near(rule.w, Math.max(a.w, b.w) * 0.4, 'stack rule length');
+      near(rule.y - a.y - a.h, a.h / 2, 'first clear space');
+      near(b.y - rule.y - rule.h, b.h / 2, 'second clear space');
+      near(rule.h, Math.max(1, a.h / 160), 'rule thickness');
+    }
+    near(caption.size, Math.max(12, a.h * 0.22), 'caption size');
+    near(caption.x, width / 2, 'caption centred');
+    near(caption.y - caption.size - Math.max(a.y + a.h, b.y + b.h), a.h / 2, 'caption gap');
+    near((Math.min(a.y, b.y) + caption.y + caption.size * 0.2) / 2, height / 2, 'lockup and caption line box centred');
+    const drawnWidth = Math.max(...marks.map(m => m.x + m.w)) - Math.min(...marks.map(m => m.x));
+    const drawnHeight = caption.y + caption.size * 0.2 - Math.min(...marks.map(m => m.y));
+    assert.ok(Math.abs(drawnWidth - (width - 96)) < 0.02 || Math.abs(drawnHeight - (height - 96)) < 0.02, 'fills the limiting dimension inside padding');
+    assert.equal(caption.fill, rule.fill);
+  });
+}
+
+for (const [arrangement, count, width, height] of [
+  ['pair', 2, 1200, 628], ['pair', 2, 1080, 1080], ['pair', 2, 1080, 1920], ['strip', 6, 1920, 400],
+] as const) {
+  test(`${arrangement} marks, rules and caption line box stay inside padding at ${width} by ${height}`, { skip: SKIP }, async () => {
+    const logos = Array.from({ length: count }, (_, index) => pairLogos[index % 2]!);
+    const { written } = await exportAt({ logos, arrangement, divider: 'rule', caption: 'In partnership', trim: false }, { width, height });
+    const { marks, rules, caption } = lockupParts(written);
+    assert.equal(marks.length, count);
+    assert.ok(rules.length);
+    assert.ok(caption);
+    const text = createNodeTextAPI({ repoRoot: dirname(COMMUNITY) });
+    const family = caption.font!.split(',')[0]!.replace(/^'|'$/g, '');
+    const font = await text.fontUrl!(family);
+    assert.ok(font, 'the caption face resolves to a real font');
+    const shaped = await text.toPath({ text: caption.text!, fontUrl: font.url, fontSize: caption.size, variations: font.variations });
+    const line = { x: caption.x - shaped.advanceWidth / 2, y: caption.y - caption.size, w: shaped.advanceWidth, h: caption.size * 1.2 };
+    const inside = (box: Pick<Box, 'x' | 'y' | 'w' | 'h'>, label: string) => {
+      assert.ok(box.x >= 48 - 0.02 && box.x + box.w <= width - 48 + 0.02, `${label}: horizontal padding`);
+      assert.ok(box.y >= 48 - 0.02 && box.y + box.h <= height - 48 + 0.02, `${label}: vertical padding (${box.y} + ${box.h})`);
+    };
+    for (const [index, mark] of marks.entries()) inside(mark, `mark ${index}`);
+    for (const [index, rule] of rules.entries()) inside(rule, `rule ${index}`);
+    inside(line, 'caption line box');
+    assert.ok(shaped.bbox);
+    inside({ x: line.x + shaped.bbox.x1, y: caption.y + shaped.bbox.y1,
+      w: shaped.bbox.x2 - shaped.bbox.x1, h: shaped.bbox.y2 - shaped.bbox.y1 }, 'caption glyphs');
+    const bottom = Math.max(...[...marks, ...rules].map(box => box.y + box.h));
+    near(line.y - bottom, Math.max(...marks.map(mark => mark.h)) / 2, 'gap above the whole line box');
+    near((Math.min(...[...marks, ...rules].map(box => box.y)) + line.y + line.h) / 2, height / 2, 'whole group centred');
+  });
+}
+
+test('presence alone sets pair heights; strip ignores presence, and its rule keeps a quarter of the height clear', { skip: SKIP }, async () => {
+  const logos = pairLogos.map((row, i) => ({ ...row, presence: i ? 'small' : 'hero', scale: i ? 300 : 25, tier: 'Guest' }));
+  const pair = lockupParts(await mount({ logos, arrangement: 'pair', trim: false }));
+  near(pair.marks[0]!.h / pair.marks[1]!.h, 1.6 / 0.72, 'presence ratio');
+  const strip = await exportAt({ logos: [...logos, ...logos, ...logos], arrangement: 'strip', gap: 32, trim: false, repeat: 'brick' }, { width: 600, height: 400 });
+  const { marks, rules } = lockupParts(strip.written);
+  assert.equal(marks.length, 6);
+  assert.deepEqual(marks.map(m => m.index), [0, 1, 2, 3, 4, 5]);
+  const rows = new Set(marks.map(m => m.y));
+  assert.ok(rows.size > 1);
+  assert.equal(rules.length, marks.length - rows.size);
+  for (const mark of marks) {
+    near(mark.h, marks[0]!.h, 'strip height');
+    assert.ok(mark.x >= 48 - 0.02 && mark.x + mark.w <= 552 + 0.02);
+    assert.ok(mark.y >= 48 - 0.02 && mark.y + mark.h <= 352 + 0.02);
+  }
+  for (const rule of rules) {
+    // Each side of a rule keeps the larger of half the Gap input and a quarter of the mark's height.
+    const clearance = Math.max((32 - rule.w) / 2, marks[0]!.h / 4);
+    const left = marks.find(m => Math.abs(m.y - rule.y) < 0.02 && Math.abs(rule.x - m.x - m.w - clearance) < 0.02);
+    const right = marks.find(m => Math.abs(m.y - rule.y) < 0.02 && Math.abs(m.x - rule.x - rule.w - clearance) < 0.02);
+    assert.ok(left && right, 'rule sits between neighbours on its line');
+    near(right.x - left.x - left.w, 2 * clearance + rule.w, 'space between marks');
+    near(rule.h, left.h, 'strip rule height');
+    near(rule.w, Math.max(1, left.h / 160), 'strip rule thickness');
+  }
+  // With no rule, the Gap input alone spaces a strip, as in the wall.
+  const plain = lockupParts((await exportAt({ logos: [...logos, ...logos, ...logos], arrangement: 'strip', divider: 'none', gap: 32, trim: false }, { width: 600, height: 400 })).written);
+  assert.equal(plain.rules.length, 0);
+  const line = plain.marks.filter(m => Math.abs(m.y - plain.marks[0]!.y) < 0.02).sort((a, b) => a.x - b.x);
+  assert.ok(line.length > 1);
+  near(line[1]!.x - line[0]!.x - line[0]!.w, 32, 'gap between marks with no rule');
+});
+
+for (const [count, width, expectedRows] of [[6, 1920, [3, 3]], [6, 600, [2, 2, 2]], [7, 1920, [4, 3]]] as const) {
+  test(`strip draws ${count} marks at ${width} by 400 in balanced centred rows`, { skip: SKIP }, async () => {
+    const logos = Array.from({ length: count }, (_, index) => pairLogos[index % 2]!);
+    const { written } = await exportAt({ logos, arrangement: 'strip', gap: 32, gapY: 40, trim: false }, { width, height: 400 });
+    const { marks, rules } = lockupParts(written);
+    const rows = [...new Set(marks.map(mark => mark.y))].map(y => marks.filter(mark => mark.y === y));
+    assert.deepEqual(rows.map(row => row.length), expectedRows);
+    assert.deepEqual(marks.map(mark => mark.index), Array.from({ length: count }, (_, i) => i));
+    assert.equal(rules.length, count - rows.length);
+    for (const [index, row] of rows.entries()) {
+      near((row[0]!.x + row.at(-1)!.x + row.at(-1)!.w) / 2, width / 2, 'row centred');
+      if (index) near(row[0]!.y - rows[index - 1]![0]!.y - row[0]!.h, 40, 'vertical input gap');
+      for (const mark of row) near(mark.h, marks[0]!.h, 'common height');
+    }
+    const candidates = Array.from({ length: count }, (_, i) => {
+      const lines = i + 1;
+      let start = 0;
+      const widths = Array.from({ length: lines }, (_, line) => {
+        const length = Math.floor(count / lines) + (line < count % lines ? 1 : 0);
+        const proportions = Array.from({ length }, (_, j) => (start + j) % 2 ? 2 : 2.25);
+        start += length;
+        return (width - 96 - (length - 1) * 32) / proportions.reduce((sum, p) => sum + p, 0);
+      });
+      return Math.min(...widths, (304 - (lines - 1) * 40) / lines);
+    });
+    near(marks[0]!.h, Math.max(...candidates), 'largest feasible height');
+  });
+}
+
+test('pair without a divider or caption uses the padding box', { skip: SKIP }, async () => {
+  for (const [width, height] of [[1080, 1080], [1080, 1920]] as const) {
+    const { written } = await exportAt({ logos: pairLogos, arrangement: 'pair', divider: 'none', trim: false }, { width, height });
+    const { marks, rules, caption } = lockupParts(written);
+    assert.deepEqual(rules, []);
+    assert.equal(caption, null);
+    const [a, b] = marks as [Box, Box];
+    near(b.y - a.y - a.h, a.h / 2, 'clear space between marks');
+    const drawnWidth = Math.max(a.x + a.w, b.x + b.w) - Math.min(a.x, b.x);
+    const drawnHeight = b.y + b.h - a.y;
+    assert.ok(Math.abs(drawnWidth - (width - 96)) < 0.02 || Math.abs(drawnHeight - (height - 96)) < 0.02);
+  }
+});
+
+test('empty captions keep no band; none removes the rule; captions use escaped brand text', { skip: SKIP }, async () => {
+  const host = baseHost({ tokens: { resolve: async (ref: string) => ref === '{font.brand}' ? 'Harbour Sans' : ref === '{font.display}' ? 'Harbour Display' : null } });
+  const rt = await createRuntime(tool, host, { logos: pairLogos, arrangement: 'pair', trim: false, caption: '<Guest & "Partner">' } as Record<string, InputValue>);
+  const html = rt.getHydrated() as string;
+  assert.match(html, /&lt;Guest &amp; &quot;Partner&quot;&gt;/);
+  assert.match(lockupParts(html).caption!.font!, /^'Harbour Sans', /);
+  assert.doesNotMatch(lockupParts(html).caption!.font!, /Harbour Display/);
+  const css = await fetchFile('logo-wall/styles.css');
+  assert.match(css, /\.lw-svg text\.lw-caption\s*\{\s*font-family: var\(--font-brand,/);
+  await rt.setInput('caption', '');
+  await rt.setInput('divider', 'none');
+  const plain = lockupParts(rt.getHydrated() as string);
+  assert.equal(plain.caption, null);
+  assert.deepEqual(plain.rules, []);
+  const top = Math.min(...plain.marks.map(m => m.y));
+  const bottom = Math.max(...plain.marks.map(m => m.y + m.h));
+  near((top + bottom) / 2, 360, 'no caption band');
+  rt.destroy();
+});
+
+test('pair resizing changes orientation and wall-only inputs do not affect the result', { skip: SKIP }, async () => {
+  const rt = await createRuntime(tool, baseHost(), { logos: pairLogos, arrangement: 'pair', trim: false } as Record<string, InputValue>, { canvasSize: { width: 1200, height: 628 } });
+  const wide = rt.getHydrated() as string;
+  await rt.setInput('columns', 1);
+  await rt.setInput('gapY', 160);
+  await rt.setInput('tierSizing', 'even');
+  await rt.setInput('repeat', 'brick');
+  assert.equal(rt.getHydrated(), wide);
+  await rt.setCanvasSize({ width: 1080, height: 1920 });
+  const tall = lockupParts(rt.getHydrated() as string);
+  assert.ok(tall.rules[0]!.w > tall.rules[0]!.h);
+  await rt.setCanvasSize({ width: 1200, height: 628 });
+  assert.equal(rt.getHydrated(), wide);
+  rt.destroy();
+});
+
+test('a third logo gives the specified notice and switching away clears it', { skip: SKIP }, async () => {
+  const rt = await createRuntime(tool, baseHost(), { logos: [...pairLogos, { logo: svgLogo('Third') }], arrangement: 'pair', trim: false } as Record<string, InputValue>);
+  assert.deepEqual(images(rt.getHydrated() as string).map(m => m.label), ['Lolly Demo', 'Partner']);
+  assert.deepEqual(rt.getNotices().arrangement, { tone: 'info', text: 'A pair draws the first two logos.' });
+  await rt.setCanvasSize({ width: 110, height: 110 });
+  assert.equal(rt.getNotices().arrangement?.tone, 'warning');
+  await rt.setCanvasSize({ width: 1200, height: 628 });
+  assert.deepEqual(rt.getNotices().arrangement, { tone: 'info', text: 'A pair draws the first two logos.' });
+  await rt.setInput('arrangement', 'wall');
+  assert.equal(rt.getNotices().arrangement, undefined);
+  assert.equal(images(rt.getHydrated() as string).length, 3);
+  const model = rt.getModel();
+  for (const id of ['columns', 'tierHeadings', 'tierSizing', 'headingColor', 'repeat', 'repeatRows']) {
+    const input = model.find(i => i.id === id)!;
+    assert.equal(matchesShowIf(input.showIf, { arrangement: 'wall', repeat: 'grid' }), true, id);
+    for (const arrangement of ['pair', 'strip']) assert.equal(matchesShowIf(input.showIf, { arrangement, repeat: 'grid' }), false, id);
+  }
+  const gapY = model.find(i => i.id === 'gapY')!;
+  assert.equal(matchesShowIf(gapY.showIf, { arrangement: 'pair' }), false);
+  for (const arrangement of ['wall', 'strip']) assert.equal(matchesShowIf(gapY.showIf, { arrangement }), true);
+  for (const id of ['divider', 'caption']) {
+    const input = model.find(i => i.id === id)!;
+    assert.equal(matchesShowIf(input.showIf, { arrangement: 'wall' }), false);
+    for (const arrangement of ['pair', 'strip']) assert.equal(matchesShowIf(input.showIf, { arrangement }), true);
+  }
+  assert.equal(model.find(i => i.id === 'caption')!.maxLength, 80);
+  rt.destroy();
+});
+
+test('minimum notice preserves other input notices and clears on recovery', { skip: SKIP }, async () => {
+  const host = baseHost({ tokens: { resolve: async () => '#888888' } });
+  const values = { logos: pairLogos, arrangement: 'pair', trim: false, ground: 'surface', background: '#888888', headingColor: '#888888', inkColor: '#888888' };
+  const rt = await createRuntime(tool, host, values as Record<string, InputValue>, { canvasSize: { width: 110, height: 110 } });
+  const warning = { tone: 'warning', text: 'A logo would be too small to read at this size. Use a larger size or fewer logos.' };
+  assert.deepEqual(rt.getNotices().arrangement, warning);
+  const { arrangement: _arrangement, ...other } = rt.getNotices();
+  assert.ok(other.ground, 'surface notice survives');
+  assert.equal(images(rt.getHydrated() as string).length, 0);
+  await rt.setCanvasSize({ width: 1200, height: 628 });
+  assert.deepEqual(rt.getNotices(), other);
+  await rt.setCanvasSize({ width: 110, height: 110 });
+  await rt.setInput('arrangement', 'strip');
+  assert.deepEqual(rt.getNotices().arrangement, warning);
+  await rt.setCanvasSize({ width: 114, height: 114 });
+  assert.deepEqual(rt.getNotices().arrangement, warning);
+  await rt.setInput('logos', [pairLogos[0]!] as InputValue);
+  assert.deepEqual(rt.getNotices(), other);
+  await rt.setCanvasSize({ width: 100, height: 100 });
+  assert.deepEqual(rt.getNotices().arrangement, warning);
+  await rt.setInput('arrangement', 'wall');
+  assert.deepEqual(rt.getNotices(), other);
+  rt.destroy();
+});
+
+test('small marks refuse exports at the actual size, and a larger export can recover', { skip: SKIP }, async () => {
+  const values = { logos: pairLogos, arrangement: 'pair', trim: false };
+  await assert.rejects(exportAt(values, { width: 110, height: 110 }), /Lolly Demo's mark would be drawn [\d.]+ px tall\. That is too small to read\. Use a larger size or fewer logos\./);
+  await assert.rejects(exportAt(values, {}, { width: 110, height: 110 }), /That is too small to read/);
+  const recovered = await exportAt({ ...values, logos: pairLogos.map(row => ({ ...row, filter: 'grayscale' })) }, { width: 1200, height: 628 }, { width: 110, height: 110 });
+  assert.equal(images(recovered.written).length, 2);
+  assert.match(recovered.written, /id="lw-grey"/);
+  assert.equal([...recovered.written.matchAll(/filter="url\(#lw-grey\)"/g)].length, 2);
+  assert.equal(recovered.after, recovered.before);
+  const small = lockupParts((await exportAt({ ...values, caption: 'Partner' }, { width: 200, height: 200 })).written);
+  assert.equal(small.rules[0]!.h > small.rules[0]!.w ? small.rules[0]!.w : small.rules[0]!.h, 1);
+  assert.equal(small.caption!.size, 12);
 });
 
 test('the wall is one <svg> at the canvas size, so it exports with no browser', { skip: SKIP }, async () => {

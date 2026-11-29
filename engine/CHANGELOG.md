@@ -6,6 +6,11 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.374.0
+
+- Lockup clear space separates marks and dividers without adding to the caller's outer padding. Strip placement compares balanced rows and chooses the largest common height, with fewer rows on a tie.
+- Strip row spacing can be supplied separately through `gapY`. HostV1 is unchanged.
+
 ## 1.373.0
 
 - A pure lockup solver places ordered marks with supplied proportions, relative heights, clear space, gaps and divider dimensions. Rows, stacks and strips scale their geometry together and refuse marks below their stated minimum height.

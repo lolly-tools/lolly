@@ -9,8 +9,8 @@
   {{#each wallHeadings}}
   <text class="lw-heading" x="{{x}}" y="{{y}}" text-anchor="middle" font-family="{{@root.wallFont}}" font-size="{{size}}" font-weight="600" fill="{{@root.surfaceInk}}">{{text}}</text>
   {{/each}}
-</svg>
-{{#unless wallCells}}
+{{{wallDecoration}}}</svg>
+{{#unless wallHasLogos}}
 <div class="lw-empty-layer" data-export-hide>
   <div class="lw-empty" data-file-pick role="button" tabindex="0">Drop your logos here - or click to choose files - to build your wall. Add as many as you like.</div>
 </div>

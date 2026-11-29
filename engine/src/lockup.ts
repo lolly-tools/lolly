@@ -7,7 +7,7 @@ export interface LockupMember {
   /** Width divided by height of the mark's drawn bounds. */
   proportion: number;
   relativeHeight: number;
-  /** Clear space on every side, in this member's drawn heights. */
+  /** Clear space from other marks and dividers, in this member's drawn heights. */
   clearSpace: number;
   /** Minimum drawn height. When both are supplied, both must be met. */
   minSize?: { px?: number; mm?: number };
@@ -17,6 +17,8 @@ export interface LockupArrangement {
   kind: LockupKind;
   /** In units of the common height before relative heights are applied. */
   gap: number;
+  /** Space between strip rows, in common heights. Defaults to gap. */
+  gapY?: number;
   /** Dimensions in the same units as gap. No paint or text is selected here. */
   divider?: { thickness: number; length: number };
   /** Auto compares a row with a stack. Strip always considers consecutive rows. */
@@ -54,6 +56,7 @@ interface Run {
   dividers: LockupBox[];
   width: number;
   height: number;
+  clearSpace: number;
 }
 
 function nonnegative(value: number, path: string): void {
@@ -65,13 +68,13 @@ function positive(value: number, path: string): void {
   if (value === 0) throw new RangeError(`${path} must be positive`);
 }
 
-/** One row or stack at unit scale, including the marks' outside clear space. */
+/** One row or stack at unit scale. Only the caller's box sets the outer edges. */
 function run(members: readonly LockupMember[], arrangement: LockupArrangement, stack: boolean, offset = 0): Run {
   const marks: LockupPlacement[] = [];
   const dividers: LockupBox[] = [];
   const clear = Math.max(...members.map(m => m.clearSpace * m.relativeHeight));
   const cross = Math.max(...members.map(m => stack ? m.proportion * m.relativeHeight : m.relativeHeight), arrangement.divider?.length ?? 0);
-  let along = clear;
+  let along = 0;
   for (const [i, member] of members.entries()) {
     const width = member.proportion * member.relativeHeight;
     const height = member.relativeHeight;
@@ -82,62 +85,51 @@ function run(members: readonly LockupMember[], arrangement: LockupArrangement, s
       if (arrangement.divider) {
         const { length, thickness } = arrangement.divider;
         dividers.push(stack
-          ? { x: clear + (cross - length) / 2, y: along, width: length, height: thickness }
-          : { x: along, y: clear + (cross - length) / 2, width: thickness, height: length });
+          ? { x: (cross - length) / 2, y: along, width: length, height: thickness }
+          : { x: along, y: (cross - length) / 2, width: thickness, height: length });
         along += thickness + gap;
       }
     }
     marks.push({ id: member.id, index: offset + i, width, height,
-      x: stack ? clear + (cross - width) / 2 : along,
-      y: stack ? along : clear + (cross - height) / 2 });
+      x: stack ? (cross - width) / 2 : along,
+      y: stack ? along : (cross - height) / 2 });
     along += stack ? height : width;
   }
-  along += clear;
-  const width = stack ? cross + 2 * clear : along;
-  const height = stack ? along : cross + 2 * clear;
+  const width = stack ? cross : along;
+  const height = stack ? along : cross;
   positive(width, 'layout.width'); positive(height, 'layout.height');
-  return { marks, dividers, width, height };
+  return { marks, dividers, width, height, clearSpace: clear };
 }
 
 function fit(run: Run, box: LockupBox): number {
   return Math.min(box.width / run.width, box.height / run.height);
 }
 
-/** The shortest partition at a given scale, retaining every member's input order. */
-function stripRows(runs: Run[][], count: number, width: number, scale: number, gap: number): Run[] | null {
-  const heights = new Array<number>(count + 1).fill(Infinity);
-  const previous = new Array<number>(count + 1).fill(-1);
-  heights[0] = 0;
-  for (let end = 1; end <= count; end++) {
-    for (let start = 0; start < end; start++) {
-      const row = runs[start]![end - start - 1]!;
-      if (row.width * scale > width) continue;
-      // Each row retains its outside clear space, including beside a different row.
-      const height = heights[start]! + row.height + (start ? gap : 0);
-      if (height < heights[end]!) { heights[end] = height; previous[end] = start; }
-    }
-  }
-  if (!Number.isFinite(heights[count])) return null;
+/** Balanced consecutive rows, with any extra marks on the earlier rows. */
+function stripRows(members: readonly LockupMember[], arrangement: LockupArrangement, count: number): Run[] {
   const rows: Run[] = [];
-  for (let end = count; end > 0;) {
-    const start = previous[end]!;
-    rows.push(runs[start]![end - start - 1]!);
-    end = start;
+  const perRow = Math.floor(members.length / count);
+  const extra = members.length % count;
+  let start = 0;
+  for (let row = 0; row < count; row++) {
+    const end = start + perRow + (row < extra ? 1 : 0);
+    rows.push(run(members.slice(start, end), arrangement, false, start));
+    start = end;
   }
-  return rows.reverse();
+  return rows;
 }
 
 function combineRows(rows: Run[], gap: number): Run {
   const width = Math.max(...rows.map(row => row.width));
-  const result: Run = { width, height: 0, marks: [], dividers: [] };
-  for (const row of rows) {
+  const result: Run = { width, height: 0, marks: [], dividers: [], clearSpace: 0 };
+  for (const [index, row] of rows.entries()) {
+    if (index) result.height += Math.max(gap, rows[index - 1]!.clearSpace, row.clearSpace);
     const x = (width - row.width) / 2;
     const y = result.height;
     result.marks.push(...row.marks.map(mark => ({ ...mark, x: mark.x + x, y: mark.y + y })));
     result.dividers.push(...row.dividers.map(divider => ({ ...divider, x: divider.x + x, y: divider.y + y })));
-    result.height += row.height + gap;
+    result.height += row.height;
   }
-  result.height -= gap;
   return result;
 }
 
@@ -154,6 +146,7 @@ export function solveLockup(
   nonnegative(box.width, 'box.width'); nonnegative(box.height, 'box.height');
   if (!Number.isFinite(box.x + box.width) || !Number.isFinite(box.y + box.height)) throw new RangeError('Lockup bounds must be finite');
   nonnegative(arrangement.gap, 'arrangement.gap');
+  if (arrangement.gapY !== undefined) nonnegative(arrangement.gapY, 'arrangement.gapY');
   positive(measure.pixelsPerUnit, 'measure.pixelsPerUnit');
   if (measure.millimetresPerUnit !== undefined) positive(measure.millimetresPerUnit, 'measure.millimetresPerUnit');
   if (arrangement.divider) {
@@ -177,20 +170,11 @@ export function solveLockup(
   let scale = fit(layout, box);
   let direction: 'row' | 'stack' | 'rows' = 'row';
   if (arrangement.kind === 'strip') {
-    const runs = members.map((_, start) => members.slice(start).map((__, end) => run(members.slice(start, start + end + 1), arrangement, false, start)));
-    let low = 0;
-    let high = Math.min(...members.map((_, i) => fit(runs[i]![0]!, box)));
-    let rows = runs.map(row => row[0]!);
-    for (let step = 0; step < 64; step++) {
-      const candidate = (low + high) / 2;
-      const next = stripRows(runs, members.length, box.width, candidate, arrangement.gap);
-      if (next && combineRows(next, arrangement.gap).height * candidate <= box.height) {
-        low = candidate; rows = next;
-      } else high = candidate;
+    for (let count = 2; count <= members.length; count++) {
+      const candidate = combineRows(stripRows(members, arrangement, count), arrangement.gapY ?? arrangement.gap);
+      const candidateScale = fit(candidate, box);
+      if (candidateScale > scale) { layout = candidate; scale = candidateScale; direction = 'rows'; }
     }
-    layout = combineRows(rows, arrangement.gap);
-    scale = fit(layout, box);
-    direction = rows.length === 1 ? 'row' : 'rows';
   } else if (arrangement.direction !== 'row') {
     const stack = run(members, arrangement, true);
     const stackScale = fit(stack, box);

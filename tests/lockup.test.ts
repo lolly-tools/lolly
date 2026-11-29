@@ -21,11 +21,6 @@ function assertInside(result: LockupResult, box: LockupBox, input: LockupMember[
     const member = input[index]!;
     near(mark.width / mark.height, member.proportion);
     near(mark.height / member.relativeHeight, result.scale);
-    const clear = member.clearSpace * mark.height;
-    assert.ok(mark.x - clear >= box.x - 1e-7);
-    assert.ok(mark.y - clear >= box.y - 1e-7);
-    assert.ok(mark.x + mark.width + clear <= box.x + box.width + 1e-7);
-    assert.ok(mark.y + mark.height + clear <= box.y + box.height + 1e-7);
   }
   for (const item of [...result.marks, ...result.dividers]) {
     for (const value of [item.x, item.y, item.width, item.height]) assert.ok(Number.isFinite(value));
@@ -62,6 +57,28 @@ test('auto chooses the larger marks, while an explicit direction is retained', (
     assert.equal(stack.direction, 'stack');
     assert.equal(auto.scale, Math.max(row.scale, stack.scale));
   }
+});
+
+test('clear space separates marks without reducing the outer box', () => {
+  const input = members.map(member => ({ ...member, relativeHeight: 1, clearSpace: 0.5 }));
+  for (const direction of ['row', 'stack'] as const) {
+    const box = { x: 48, y: 48, width: 984, height: 1824 };
+    const result = solveLockup(input, { kind: 'co-brand', direction, gap: 0 }, box, measure);
+    assertInside(result, box, input);
+    const [a, b] = result.marks;
+    if (direction === 'row') {
+      near(a!.x, box.x);
+      near(b!.x + b!.width, box.x + box.width);
+      near(b!.x - a!.x - a!.width, result.scale / 2);
+    } else {
+      near(a!.x, box.x);
+      near(a!.width, box.width);
+      near(b!.y - a!.y - a!.height, result.scale / 2);
+    }
+  }
+  const only = solveLockup([input[0]!], { kind: 'co-brand', gap: 0 }, { x: 0, y: 0, width: 200, height: 100 }, measure);
+  assert.ok(only.ok);
+  assert.deepEqual(only.marks[0], { id: 'lolly-demo', index: 0, x: 0, y: 0, width: 200, height: 100 });
 });
 
 test('both neighbours clear the rule by the larger need or the supplied gap', () => {
@@ -122,6 +139,57 @@ test('strip takes more rows to keep the minimum, retaining relative heights and 
   assert.ok(strip.marks.every(mark => mark.height >= 80));
 });
 
+for (const [count, width, height, expectedRows] of [
+  [6, 1920, 400, [3, 3]], [6, 600, 400, [2, 2, 2]],
+  [7, 1920, 400, [4, 3]], [6, 1920, 250, [6]],
+] as const) {
+  test(`strip balances ${count} marks at ${width} by ${height} and maximises their height`, () => {
+    const input = Array.from({ length: count }, (_, index) => ({
+      id: `guest-${index}`, proportion: index % 2 ? 2 : 2.25, relativeHeight: 1, clearSpace: 0,
+    }));
+    const box = { x: 48, y: 48, width: width - 96, height: height - 96 };
+    const result = solveLockup(input, { kind: 'strip', gap: 0.2, gapY: 0.25 }, box, measure);
+    assertInside(result, box, input);
+    const rows = [...new Set(result.marks.map(mark => mark.y))].map(y => result.marks.filter(mark => mark.y === y));
+    assert.deepEqual(rows.map(row => row.length), expectedRows);
+    for (const [index, row] of rows.entries()) {
+      near((row[0]!.x + row.at(-1)!.x + row.at(-1)!.width) / 2, width / 2);
+      if (index) near(row[0]!.y - rows[index - 1]![0]!.y - result.scale, result.scale * 0.25);
+    }
+    // Independently compare the width and height limits for every row count.
+    const heights = Array.from({ length: count }, (_, i) => {
+      const lines = i + 1;
+      let start = 0;
+      const widths = Array.from({ length: lines }, (_, line) => {
+        const length = Math.floor(count / lines) + (line < count % lines ? 1 : 0);
+        const row = input.slice(start, start + length);
+        start += length;
+        return row.reduce((sum, mark) => sum + mark.proportion, 0) + (length - 1) * 0.2;
+      });
+      return Math.min(box.width / Math.max(...widths), box.height / (lines + (lines - 1) * 0.25));
+    });
+    near(result.scale, Math.max(...heights));
+  });
+}
+
+test('strip ties choose fewer rows, including a single row', () => {
+  for (const [count, width, height, rowCount] of [[4, 4, 2, 1], [6, 6, 6, 2]] as const) {
+    const input = Array.from({ length: count }, (_, index) => ({ id: String(index), proportion: 1, relativeHeight: 1, clearSpace: 0 }));
+    const result = solveLockup(input, { kind: 'strip', gap: 0 }, { x: 0, y: 0, width, height }, measure);
+    assert.ok(result.ok);
+    assert.equal(new Set(result.marks.map(mark => mark.y)).size, rowCount);
+  }
+});
+
+test('strip row clearance respects the marks and the separate row gap', () => {
+  const input = Array.from({ length: 4 }, (_, index) => ({ id: String(index), proportion: 2, relativeHeight: 1, clearSpace: 0.5 }));
+  for (const gapY of [0.1, 0.8]) {
+    const result = solveLockup(input, { kind: 'strip', gap: 0.1, gapY }, { x: 0, y: 0, width: 400, height: 300 }, measure);
+    assert.ok(result.ok);
+    near(result.marks[2]!.y - result.marks[0]!.y - result.scale, result.scale * Math.max(0.5, gapY));
+  }
+});
+
 test('empty and invalid inputs are deterministic', () => {
   const box = { x: 0, y: 0, width: 100, height: 100 };
   const arrangement: LockupArrangement = { kind: 'co-brand', gap: 0 };
@@ -130,6 +198,7 @@ test('empty and invalid inputs are deterministic', () => {
     assert.throws(() => solveLockup([{ ...members[0]!, proportion }], arrangement, box, measure), RangeError);
   }
   assert.throws(() => solveLockup(members, arrangement, box, { pixelsPerUnit: 0 }), RangeError);
+  assert.throws(() => solveLockup(members, { ...arrangement, gapY: -1 }, box, measure), RangeError);
   assert.throws(() => solveLockup(members, { ...arrangement, divider: { thickness: 0, length: 1 } }, box, measure), RangeError);
   assert.throws(() => solveLockup([{ ...members[0]!, proportion: 1e308, relativeHeight: 1e308 }], arrangement, box, measure), RangeError);
 });
@@ -152,8 +221,9 @@ test('seeded fuzz keeps finite boxes, clearance, order and minimum refusals', ()
     assertInside(result, box, input);
     for (const [i, a] of result.marks.entries()) {
       assert.ok(a.height >= input[i]!.minSize!.px!);
+      const clear = input[i]!.clearSpace * a.height;
       for (const b of [...result.marks.slice(i + 1), ...result.dividers]) {
-        assert.ok(a.x + a.width <= b.x + 1e-7 || b.x + b.width <= a.x + 1e-7 || a.y + a.height <= b.y + 1e-7 || b.y + b.height <= a.y + 1e-7);
+        assert.ok(a.x + a.width + clear <= b.x + 1e-7 || b.x + b.width + clear <= a.x + 1e-7 || a.y + a.height + clear <= b.y + 1e-7 || b.y + b.height + clear <= a.y + 1e-7);
       }
     }
   }

@@ -1357,6 +1357,7 @@ function layoutTiers(groups, o, F) {
 // are never taller than wide, so a count that rounds up can leave the stack short
 // of the frame's height. The manifest's own frame takes the counts as set.
 function wallLayout(s, F) {
+  if (s.arrangement !== 'wall') return lockupLayout(s, F);
   var o = s.o, rowsN = s.rowsN, ideal = o.cols;
   if (F.W !== WALL_W || F.H !== WALL_H) {
     var k = Math.sqrt((F.W / F.H) / (WALL_W / WALL_H));
@@ -1383,11 +1384,92 @@ function clipRect(o, F) {
   return { x: f2(o.padX), y: f2(o.padY), w: f2(Math.max(0, F.W - 2 * o.padX)), h: f2(Math.max(0, F.H - 2 * o.padY)) };
 }
 
+// Read the same bounds the image or inline vector will draw, after trimming.
+async function markProportion(it) {
+  if (it.vec) return it.vec.vb.w / it.vec.vb.h;
+  if (it.isSvg) {
+    var box = svgRootBox(await getSvgText(it.displayUrl || it.url));
+    if (box) return box.w / box.h;
+  }
+  var img = await getImage(it.displayUrl || it.url);
+  return (img.naturalWidth || img.width) / (img.naturalHeight || img.height);
+}
+
+// The solver owns placement. Search the common height to express a pixel gap,
+// a one-pixel rule floor and the caption band in its proportional units.
+function solveMarks(s, F, direction) {
+  var pair = s.arrangement === 'pair';
+  var members = s.visible.map(function (it) {
+    // A pair keeps half a mark's height clear. A strip's rule keeps a quarter on each side;
+    // with no rule, the Gap input alone spaces a strip, as in the wall.
+    return { id: String(it.index), proportion: it.proportion, relativeHeight: pair ? it.pmul : 1, clearSpace: pair ? 0.5 : (s.divider ? 0.25 : 0) };
+  });
+  var tallest = Math.max.apply(null, members.map(function (m) { return m.relativeHeight; }));
+  var widest = Math.max.apply(null, members.map(function (m) { return m.proportion * m.relativeHeight; }));
+  var innerW = Math.max(0, F.W - 2 * s.o.padX), innerH = Math.max(0, F.H - 2 * s.o.padY);
+  function solve(height, minimum) {
+    var tall = height * tallest;
+    // The caption line keeps one em above its baseline and 0.2 em below.
+    var band = s.caption ? tall * 0.5 + Math.max(12, tall * 0.22) * 1.2 : 0;
+    var arrangement = { kind: pair ? 'co-brand' : 'strip', direction: direction, gap: pair ? 0 : s.o.gapX / height };
+    if (!pair) arrangement.gapY = s.o.gapY / height;
+    if (s.divider) arrangement.divider = {
+      thickness: Math.max(tallest / 160, 1 / height),
+      length: direction === 'stack' ? widest * 0.4 : tallest,
+    };
+    if (!pair && arrangement.divider) arrangement.gap = Math.max(0, (s.o.gapX / height - arrangement.divider.thickness) / 2);
+    return LollyLockup.solveLockup(members.map(function (m) {
+      return Object.assign({}, m, { minSize: { px: minimum } });
+    }), arrangement, { x: s.o.padX, y: s.o.padY, width: innerW, height: Math.max(0, innerH - band) }, { pixelsPerUnit: 1 });
+  }
+  var low = 0, high = innerH / tallest;
+  for (var step = 0; step < 40; step++) {
+    var mid = (low + high) / 2;
+    var trial = solve(Math.max(mid, 1e-9), 0);
+    if (trial.scale >= mid) low = mid; else high = mid;
+  }
+  var result = solve(Math.max(low, 1e-9), 8);
+  return { result: result, height: low };
+}
+
+function lockupLayout(s, F) {
+  if (!s.visible.length) return { placed: [], headings: [], decoration: '' };
+  var solved = solveMarks(s, F, 'row');
+  if (s.arrangement === 'pair') {
+    var stack = solveMarks(s, F, 'stack');
+    if (stack.height > solved.height) solved = stack;
+  }
+  var result = solved.result;
+  if (!result.ok) {
+    var failure = result.failures[0];
+    var it = s.visible[failure.index];
+    return { placed: [], headings: [], decoration: '', failure: it.name + "'s mark would be drawn " + f2(failure.drawnHeight)
+      + ' px tall. That is too small to read. Use a larger size or fewer logos.' };
+  }
+  var decoration = result.dividers.map(function (rule) {
+    return '<rect class="lw-rule" x="' + f2(rule.x) + '" y="' + f2(rule.y) + '" width="' + f2(rule.width)
+      + '" height="' + f2(rule.height) + '" fill="' + esc(s.ink) + '"/>';
+  }).join('');
+  if (s.caption) {
+    var tall = Math.max.apply(null, result.marks.map(function (m) { return m.height; }));
+    var bottom = Math.max.apply(null, result.marks.map(function (m) { return m.y + m.height; }));
+    var size = Math.max(12, tall * 0.22);
+    decoration += '<text class="lw-caption" x="' + f2(F.W / 2) + '" y="' + f2(bottom + tall * 0.5 + size)
+      + '" text-anchor="middle" font-family="' + esc(s.font) + '" font-size="' + f2(size) + '" style="line-height:1.2" fill="' + esc(s.ink) + '">'
+      + esc(s.caption) + '</text>';
+  }
+  return {
+    placed: result.marks.map(function (m) {
+      return { it: s.visible[m.index], box: { x: m.x, y: m.y, w: m.width, h: m.height } };
+    }), headings: [], decoration: '<g class="lw-lockup">' + decoration + '</g>',
+  };
+}
+
 // One placed logo for the template. An image: href + box, the template fits it
 // with "meet". A vector: the nested one-ink <svg>, built here because its box
 // differs per copy on a repeated wall.
 function placeCell(p) {
-  var it = p.it, box = logoBox(it, p.cell);
+  var it = p.it, box = p.box || logoBox(it, p.cell);
   var cell = {
     index: it.index,
     name: it.name,
@@ -1411,11 +1493,12 @@ function placeCell(p) {
 
 async function compute(model, canvasSize) {
   var inputs = inputsFrom(model);
+  var arrangement = inputs.arrangement === 'pair' || inputs.arrangement === 'strip' ? inputs.arrangement : 'wall';
   _transparent = Boolean(inputs.transparentBg);
   var palette = await toolSurface(inputs, { ink: 'headingColor', accent: 'inkColor' }, model);
   inputs = Object.assign({}, inputs, { background: palette.surfacePaper, headingColor: palette.surfaceInk, inkColor: palette.surfaceAccent });
   _bg = palette.surfacePaper;
-  var balance = inputs.balance !== false;         // optical-weight balancing, default on
+  var balance = arrangement === 'wall' && inputs.balance !== false; // optical weight applies to the wall
   var trim = inputs.trim !== false;               // content-box margin trim, default on
   var vectorizeAll = inputs.vectorizeAll === true; // wall-wide "Render all as vector"
 
@@ -1448,6 +1531,13 @@ async function compute(model, canvasSize) {
   // Only blocks with an image occupy a cell (each keeps its original index for
   // canvas click-to-focus), so an imageless block never leaves a gap.
   var visible = items.filter(function (it) { return it.url; });
+  if (arrangement === 'pair' && visible.length > 2) {
+    palette.inputNotices.arrangement = { tone: 'info', text: 'A pair draws the first two logos.' };
+    visible = visible.slice(0, 2);
+  }
+  if (arrangement !== 'wall') {
+    await Promise.all(visible.map(async function (it) { it.proportion = await markProportion(it); }));
+  }
 
   var o = {
     cols: clamp(Math.round(num(inputs.columns, 4)), 1, 10),
@@ -1461,15 +1551,20 @@ async function compute(model, canvasSize) {
   };
   // Step & repeat ignores tiers: a backdrop cycles the whole set in its own order.
   var mode = typeof inputs.repeat === 'string' ? inputs.repeat : 'off';
-  var doRepeat = (mode === 'grid' || mode === 'brick' || mode === 'checker') && visible.length > 0;
+  var doRepeat = arrangement === 'wall' && (mode === 'grid' || mode === 'brick' || mode === 'checker') && visible.length > 0;
   var state = {
+    arrangement: arrangement, divider: inputs.divider !== 'none', caption: tierName(inputs.caption),
+    ink: palette.surfaceInk, font: arrangement !== 'wall' && inputs.caption ? await headingFont(['brand']) : '',
     visible: visible, o: o, mode: mode, doRepeat: doRepeat,
     rowsN: clamp(Math.round(num(inputs.repeatRows, 6)), 2, 16),
     groups: doRepeat ? null : tierGroups(visible),
   };
   // The canvas's frame: the manifest's, or one of the canvas's shape.
-  var F = canvasFrame(canvasSize);
+  var F = arrangement === 'wall' ? canvasFrame(canvasSize) : lockupFrame(canvasSize);
   var lay = wallLayout(state, F);
+  if (lay.failure) {
+    palette.inputNotices.arrangement = { tone: 'warning', text: 'A logo would be too small to read at this size. Use a larger size or fewer logos.' };
+  }
   var headings = lay.headings;
 
   var cells = lay.placed.map(placeCell);
@@ -1477,7 +1572,7 @@ async function compute(model, canvasSize) {
   // frame they filled, and which logo each drawn cell is, in drawing order.
   _last = { state: state, frame: F, cellIndex: cells.map(function (c) { return c.index; }), headings: headings.length };
   var defs = '';
-  if (cells.some(function (c) { return c.grey; })) {
+  if (cells.some(function (c) { return c.grey; }) || (arrangement !== 'wall' && visible.some(function (it) { return it.filter === 'grayscale' && !it.vec; }))) {
     // CSS grayscale(1) as an SVG filter: the same luminance weights, in sRGB.
     defs += '<filter id="lw-grey" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/></filter>';
   }
@@ -1495,6 +1590,8 @@ async function compute(model, canvasSize) {
     surfaceGround: palette.surfaceGround, surfaceInk: palette.surfaceInk,
     wallBg: _transparent ? '' : (/^\s*(transparent|none)?\s*$/i.test(String(inputs.background || '')) ? '' : _bg),
     wallCells: cells,
+    wallHasLogos: visible.length > 0,
+    wallDecoration: lay.decoration || '',
     wallHeadings: headings,
     wallFont: headings.length ? await headingFont() : '',
     wallDefs: defs ? '<defs>' + defs + '</defs>' : '',
@@ -1511,7 +1608,7 @@ async function compute(model, canvasSize) {
 // stays live. The generic family is only the last entry, never the whole list.
 var FAMILY_NAME = /^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$/;   // the shell's brand-vars.ts rule
 var GENERIC_FAMILY = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-(sans-serif|serif|monospace|rounded)|emoji|math|fangsong)$/i;
-async function headingFont() {
+async function headingFont(roles) {
   var faces = [];
   function add(name) {
     var n = String(name).trim().replace(/^['"]+|['"]+$/g, '').trim();
@@ -1520,7 +1617,7 @@ async function headingFont() {
     faces.push(n);
   }
   if (host.tokens && host.tokens.resolve) {
-    for (var role of ['display', 'brand']) {
+    for (var role of roles || ['display', 'brand']) {
       try {
         var v = await host.tokens.resolve('{font.' + role + '}');
         var list = Array.isArray(v) ? v : (typeof v === 'string' && v.charAt(0) !== '{' ? v.split(',') : []);
@@ -1570,6 +1667,16 @@ function canvasFrame(size) {
   return size ? frameFor(Number(size.width), Number(size.height)) : CANVAS_FRAME;
 }
 
+function lockupFrame(size) {
+  return size && size.width > 0 && size.height > 0 ? { W: Number(size.width), H: Number(size.height) } : CANVAS_FRAME;
+}
+
+function lockupExportFrame(opts, current) {
+  if (!opts || opts.thumbnail) return current;
+  var w = cssPx(opts.width), h = cssPx(opts.height);
+  return { W: w || (h ? h * current.W / current.H : current.W), H: h || (w ? w * current.H / current.W : current.H) };
+}
+
 // The frame an export lays out in, or null when it is the frame the canvas was
 // drawn in (`current`). A size that gives only one side keeps the canvas's shape.
 function exportFrame(opts, current) {
@@ -1594,7 +1701,11 @@ function childElements(el, tag) {
 // bindings, filters, the vector ink) travels unchanged. Anything that does not
 // match the last layout (a wall drawn by another render) is left as it is.
 function restage(ctx) {
-  var F = _last ? exportFrame(ctx.opts, _last.frame) : null;
+  var isLockup = _last && _last.state.arrangement !== 'wall';
+  var F = _last ? (isLockup ? lockupExportFrame(ctx.opts, _last.frame) : exportFrame(ctx.opts, _last.frame)) : null;
+  var lay = F && _last ? wallLayout(_last.state, F) : null;
+  if (lay && lay.failure) throw new Error(lay.failure);
+  if (isLockup && F.W === _last.frame.W && F.H === _last.frame.H) return;
   var node = ctx.node;
   if (!F || !_last || !node || !node.querySelector) return;
   var svg = node.matches && node.matches('svg.lw-svg') ? node : node.querySelector('svg.lw-svg');
@@ -1606,7 +1717,6 @@ function restage(ctx) {
   var first = {};
   _last.cellIndex.forEach(function (index, i) { if (!(index in first)) first[index] = drawn[i]; });
 
-  var lay = wallLayout(_last.state, F);
   var staged = { svg: svg, group: group, nodes: Array.prototype.slice.call(group.childNodes), attrs: [], node: null };
   function set(el, name, value) {
     staged.attrs.push([el, name, el.getAttribute(name)]);
@@ -1628,9 +1738,24 @@ function restage(ctx) {
 
   var copies = lay.placed.map(function (p) {
     var tpl = first[p.it.index];
-    if (!tpl) return null;
-    var el = tpl.cloneNode(true);
-    var box = logoBox(p.it, p.cell);
+    if (!tpl && !isLockup) return null;
+    var el;
+    if (tpl) el = tpl.cloneNode(true);
+    else {
+      var cell = placeCell(p);
+      el = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', cell.cellSvg ? 'g' : 'image');
+      el.setAttribute('class', cell.cellSvg ? 'lw-logo lw-vec' : 'lw-logo');
+      el.setAttribute('data-canvas-input', 'logos:' + cell.index);
+      if (cell.dim) el.setAttribute('opacity', cell.opacity);
+      if (cell.cellSvg) el.innerHTML = cell.cellSvg;
+      else {
+        el.setAttribute('href', cell.href);
+        el.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        el.setAttribute('aria-label', cell.name);
+        if (cell.grey) el.setAttribute('filter', 'url(#lw-grey)');
+      }
+    }
+    var box = p.box || logoBox(p.it, p.cell);
     var target = el.tagName.toLowerCase() === 'image' ? el : el.querySelector('svg');
     if (target) {
       target.setAttribute('x', f2(box.x));
@@ -1642,6 +1767,19 @@ function restage(ctx) {
   });
   while (group.firstChild) group.removeChild(group.firstChild);
   copies.forEach(function (el) { if (el) group.appendChild(el); });
+  if (isLockup) {
+    var decoration = svg.querySelector('.lw-lockup');
+    if (decoration) {
+      staged.decoration = { node: decoration, html: decoration.innerHTML };
+      decoration.innerHTML = lay.decoration.replace(/^<g class="lw-lockup">|<\/g>$/g, '');
+    } else if (lay.decoration) {
+      decoration = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
+      decoration.setAttribute('class', 'lw-lockup');
+      decoration.innerHTML = lay.decoration.replace(/^<g class="lw-lockup">|<\/g>$/g, '');
+      svg.appendChild(decoration);
+      staged.addedDecoration = decoration;
+    }
+  }
 
   // A raster export draws the node's own box, scaled to the export's width: give
   // it the frame's shape for the export, so the picture fills the file. Only a
@@ -1659,6 +1797,8 @@ function unstage() {
   var s = _staged;
   _staged = null;
   if (!s) return;
+  if (s.addedDecoration) s.addedDecoration.remove();
+  if (s.decoration) s.decoration.node.innerHTML = s.decoration.html;
   if (s.node) { s.node.el.style.width = s.node.width; s.node.el.style.height = s.node.height; }
   while (s.group.firstChild) s.group.removeChild(s.group.firstChild);
   s.nodes.forEach(function (n) { s.group.appendChild(n); });
@@ -1847,3 +1987,8 @@ async function toolSurface(values, aliases, model, pageGround) {
   return result;
 }
 // === /lolly:shared tool-surface ===
+
+// BEGIN GENERATED LOCKUP SOLVER
+// Generated from engine/src/lockup.ts by node scripts/build-logo-wall-lockup.ts.
+"use strict";var LollyLockup=(()=>{var v=Object.defineProperty;var R=Object.getOwnPropertyDescriptor;var b=Object.getOwnPropertyNames;var M=Object.prototype.hasOwnProperty;var H=(e,i)=>{for(var t in i)v(e,t,{get:i[t],enumerable:!0})},P=(e,i,t,c)=>{if(i&&typeof i=="object"||typeof i=="function")for(let d of b(i))!M.call(e,d)&&d!==t&&v(e,d,{get:()=>i[d],enumerable:!(c=R(i,d))||c.enumerable});return e};var U=e=>P(v({},"__esModule",{value:!0}),e);var $={};H($,{solveLockup:()=>F});function l(e,i){if(!Number.isFinite(e)||e<0)throw new RangeError(`${i} must be finite and nonnegative`)}function m(e,i){if(l(e,i),e===0)throw new RangeError(`${i} must be positive`)}function S(e,i,t,c=0){let d=[],u=[],r=Math.max(...e.map(h=>h.clearSpace*h.relativeHeight)),p=Math.max(...e.map(h=>t?h.proportion*h.relativeHeight:h.relativeHeight),i.divider?.length??0),o=0;for(let[h,n]of e.entries()){let s=n.proportion*n.relativeHeight,a=n.relativeHeight;if(h>0){let f=e[h-1],y=Math.max(i.gap,f.clearSpace*f.relativeHeight,n.clearSpace*n.relativeHeight);if(o+=y,i.divider){let{length:w,thickness:x}=i.divider;u.push(t?{x:(p-w)/2,y:o,width:w,height:x}:{x:o,y:(p-w)/2,width:x,height:w}),o+=x+y}}d.push({id:n.id,index:c+h,width:s,height:a,x:t?(p-s)/2:o,y:t?o:(p-a)/2}),o+=t?a:s}let g=t?p:o,k=t?o:p;return m(g,"layout.width"),m(k,"layout.height"),{marks:d,dividers:u,width:g,height:k,clearSpace:r}}function L(e,i){return Math.min(i.width/e.width,i.height/e.height)}function z(e,i,t){let c=[],d=Math.floor(e.length/t),u=e.length%t,r=0;for(let p=0;p<t;p++){let o=r+d+(p<u?1:0);c.push(S(e.slice(r,o),i,!1,r)),r=o}return c}function B(e,i){let t=Math.max(...e.map(d=>d.width)),c={width:t,height:0,marks:[],dividers:[],clearSpace:0};for(let[d,u]of e.entries()){d&&(c.height+=Math.max(i,e[d-1].clearSpace,u.clearSpace));let r=(t-u.width)/2,p=c.height;c.marks.push(...u.marks.map(o=>({...o,x:o.x+r,y:o.y+p}))),c.dividers.push(...u.dividers.map(o=>({...o,x:o.x+r,y:o.y+p}))),c.height+=u.height}return c}function F(e,i,t,c){if(!["co-brand","endorse","expanded","versus","strip"].includes(i.kind))throw new RangeError("Unknown lockup arrangement");if(i.direction!==void 0&&!["auto","row","stack"].includes(i.direction))throw new RangeError("Unknown lockup direction");if(!Number.isFinite(t.x)||!Number.isFinite(t.y))throw new RangeError("Lockup position must be finite");if(l(t.width,"box.width"),l(t.height,"box.height"),!Number.isFinite(t.x+t.width)||!Number.isFinite(t.y+t.height))throw new RangeError("Lockup bounds must be finite");l(i.gap,"arrangement.gap"),i.gapY!==void 0&&l(i.gapY,"arrangement.gapY"),m(c.pixelsPerUnit,"measure.pixelsPerUnit"),c.millimetresPerUnit!==void 0&&m(c.millimetresPerUnit,"measure.millimetresPerUnit"),i.divider&&(m(i.divider.length,"divider.length"),m(i.divider.thickness,"divider.thickness"));let d=e.map((n,s)=>{if(m(n.proportion,`members[${s}].proportion`),m(n.relativeHeight,`members[${s}].relativeHeight`),l(n.clearSpace,`members[${s}].clearSpace`),n.minSize?.px!==void 0&&l(n.minSize.px,`members[${s}].minSize.px`),n.minSize?.mm!==void 0&&(l(n.minSize.mm,`members[${s}].minSize.mm`),c.millimetresPerUnit===void 0))throw new RangeError(`${n.id}: a minimum in mm needs measure.millimetresPerUnit`);return Math.max((n.minSize?.px??0)/c.pixelsPerUnit,(n.minSize?.mm??0)/(c.millimetresPerUnit??1))});if(!e.length)return{ok:!0,direction:"row",scale:0,marks:[],dividers:[]};let u=S(e,i,!1),r=L(u,t),p="row";if(i.kind==="strip")for(let n=2;n<=e.length;n++){let s=B(z(e,i,n),i.gapY??i.gap),a=L(s,t);a>r&&(u=s,r=a,p="rows")}else if(i.direction!=="row"){let n=S(e,i,!0),s=L(n,t);(i.direction==="stack"||s>r)&&(u=n,r=s,p="stack")}l(r,"layout.scale");let o=e.flatMap((n,s)=>{let a=r*n.relativeHeight,f=d[s];return a<f?[{id:n.id,index:s,drawnHeight:a,minimumHeight:f,minSize:{...n.minSize}}]:[]});if(o.length)return{ok:!1,code:"lockup.minimum",failures:o};let g=t.x+(t.width-u.width*r)/2,k=t.y+(t.height-u.height*r)/2,h=n=>({...n,x:g+n.x*r,y:k+n.y*r,width:n.width*r,height:n.height*r});return{ok:!0,direction:p,scale:r,marks:u.marks.map(h),dividers:u.dividers.map(h)}}return U($);})();
+// END GENERATED LOCKUP SOLVER

@@ -21,6 +21,10 @@
   font-family: var(--font-display, var(--font-brand, 'SUSE', ui-sans-serif, system-ui, sans-serif));
 }
 
+.lw-svg text.lw-caption {
+  font-family: var(--font-brand, system-ui, sans-serif);
+}
+
 .lw-empty-layer {
   position: absolute;
   inset: 0;
