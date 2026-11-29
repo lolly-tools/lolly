@@ -3,6 +3,8 @@
 import type { ConsoleMessage, Download, Page } from 'playwright-core';
 import type { DroppedAssetLike } from './render-integrity.ts';
 
+import { RenderTierStartupError, webGpuTimeout } from './render-startup.ts';
+
 const MOTION_FORMATS = new Set(['mp4', 'webm', 'gif', 'apng', 'webp-anim']);
 
 export function exportIdleTimeout(format: string, configured = process.env.LOLLY_EXPORT_IDLE_TIMEOUT): number {
@@ -65,9 +67,9 @@ export async function waitForExport(page: Page, format: string, idleMs = exportI
     page.off('console', exportError); page.off('download', downloaded); page.off('close', closed); page.off('crash', crashed);
   };
   const fail = (error: Error) => { if (settled) return; settled = true; cleanup(); rejectWait(error); };
-  const touch = () => {
+  const touch = (timeout = idleMs) => {
     clearTimeout(timer);
-    timer = setTimeout(() => fail(new Error(`No export progress or download for ${idleMs / 1000}s. Set LOLLY_EXPORT_IDLE_TIMEOUT (seconds) for slower preparation or frames.`)), idleMs);
+    timer = setTimeout(() => fail(new Error(`No export progress or download for ${idleMs / 1000}s. Set LOLLY_EXPORT_IDLE_TIMEOUT (seconds) for slower preparation or frames.`)), timeout);
   };
   const downloaded = (download: Download) => { if (settled) return; settled = true; cleanup(); resolveWait(download); };
   const closed = () => fail(new Error('The export page closed before producing a file.'));
@@ -86,10 +88,11 @@ export async function waitForExport(page: Page, format: string, idleMs = exportI
     // The shell also says so when its WebGPU startup check fails (plan 295): it then
     // mounts no tool, so no export will ever start and waiting out the idle limit
     // would only hide the reason.
-    if (/^(?:(?:\[warn\] )?Auto-export (?:failed|did not start)|\[lolly\] WebGPU is required and unavailable):/.test(text)) fail(new Error(text));
+    if (text.startsWith('[lolly] WebGPU is required and unavailable:')) fail(new RenderTierStartupError(webGpuTimeout(), 1, new Error(text)));
+    else if (/^(?:\[warn\] )?Auto-export (?:failed|did not start):/.test(text)) fail(new Error(text));
   };
   sink.current = onProgress;
   page.on('console', exportError); page.on('download', downloaded); page.on('close', closed); page.on('crash', crashed);
-  touch();
+  touch(Math.max(idleMs, webGpuTimeout() > 30_000 ? webGpuTimeout() + 30_000 : 0));
   return { result, droppedAssets, dispose: () => fail(new Error('The export wait was cancelled.')) };
 }

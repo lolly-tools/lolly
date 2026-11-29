@@ -55,14 +55,15 @@ import { createCliBridge, applyBrandVars, CLI_CAPABILITIES } from './bridge.ts';
 // The `s=` still-export frame filter (plan 112 section 10) - the engine resolves the
 // address, this reads the rendered pages. Same meaning as the web shell's fan-out.
 import { pickFramePage, wholeCanvasNote } from './frame-page.ts';
-import { isOn, rightsMode } from './args.ts';
+import { isRenderTierStartup } from '@lolly-tools/node-shell/render-startup';
+import { isOn, rightsMode, textMode } from './args.ts';
 import type { HostV1, Profile, ExportOpts, IngredientCredential } from '@lolly-tools/core/host-v1';
 import { DESIGN_STILL_RASTER_FORMATS, type DesignExportRouteRecord } from '../../../engine/src/design-export-route.ts';
 import { note, warn, writeOut, isStrict } from './output.ts';
 import { checkRunInputs, reportMissingAssets } from './input-findings.ts';
 import { settleThemeChoices } from './token-axes-report.ts';
 import { EXIT, usageError, unavailableHere, refused, authError } from './exit-codes.ts';
-import { themeRuns, themedOutputPath, themesPlan } from './themes.ts';
+import { themeRuns, themedOutputPath, themesPlan, singleThemeChoice, runAllThemes } from './themes.ts';
 
 /**
  * LOLLY_HOOK_WORKER=1 runs every tool's hooks.js in a `worker_threads` Worker
@@ -80,6 +81,8 @@ function hookExecutorOpts(): { hookExecutor?: ReturnType<typeof createNodeHookEx
 
 interface RunToolCliArgs {
   inputValues?: Record<string, unknown>;
+  /** Original argv flags, including flags consumed by the entry point. */
+  cliFlags?: Record<string, string>;
   toolId: string;
   params: Record<string, string>;
   /** Flags that appeared MORE THAN ONCE on the command line, with every value - how a
@@ -331,7 +334,15 @@ export async function runToolCli(args: RunToolCliArgs): Promise<void> {
   // `--themes=light,dark` (plan 291 M4, E24): one export per theme, each the run below
   // with that theme's `_themes` choice, written to <stem>-<theme>.<ext>.
   const themes = themesPlan(args.params, args.outputPath);
+  const one = singleThemeChoice(args.params, themes !== null);
   if (themes !== null) return runToolCliThemes(args, themes);
+  if (one.theme !== undefined) {
+    const { briefSource } = await import('./system.ts');
+    const system = await briefSource(args.params.file ? { file: args.params.file } : {});
+    const selection = themeRuns(system.doc ?? null, one.theme)[0]!.selection;
+    args = { ...args, params: { ...args.params, _themes: JSON.stringify(selection) } };
+    delete args.params.theme;
+  }
   const path = args.params['production-repairs'];
   if (!path) return runToolCliCandidate(args);
   if (!args.params.production || args.share) throw new Error('Production repairs require --production and rendered output.');
@@ -375,13 +386,13 @@ async function runToolCliThemes(args: RunToolCliArgs, spec: string): Promise<voi
   // and hand every run the same bytes, still one read per run.
   const replay = takesStdin(args) ? await readStdin() : null;
   try {
-    for (const run of runs) {
+    await runAllThemes(runs, async run => {
       const { themes: _spec, ...rest } = args.params;
       const params: Record<string, string> = { ...rest, _themes: JSON.stringify(run.selection) };
       if (rest['export-report'] && rest['export-report'] !== '-') params['export-report'] = themedOutputPath(rest['export-report'], run.theme);
       if (replay) stdinReplay = { bytes: replay, used: false };
       await runToolCli({ ...args, params, outputPath: themedOutputPath(args.outputPath!, run.theme) });
-    }
+    });
   } finally {
     stdinReplay = null;
   }
@@ -428,7 +439,7 @@ export async function designSystemForRun(
   return { runDesignSystem: null, pageDesignSystem: doc };
 }
 
-async function runToolCliCandidate({ toolId, inputValues, params, repeated = {}, outputPath, format, share, verify, htmlFallback, text, rejectUnknown = false, toleratedUnknown, linkParams, fetchFile: fetchFileOverride, browserTier = true, files = [], intentRecord = null }: RunToolCliArgs, capture?: (value: { bytes: Uint8Array; contract: import('@lolly/engine').ProductionSpec; report: import('@lolly/engine').ProductionReport }) => void): Promise<void> {
+async function runToolCliCandidate({ toolId, inputValues, cliFlags = {}, params, repeated = {}, outputPath, format, share, verify, htmlFallback, text, rejectUnknown = false, toleratedUnknown, linkParams, fetchFile: fetchFileOverride, browserTier = true, files = [], intentRecord = null }: RunToolCliArgs, capture?: (value: { bytes: Uint8Array; contract: import('@lolly/engine').ProductionSpec; report: import('@lolly/engine').ProductionReport }) => void): Promise<void> {
   if ((params.fields !== undefined || Object.keys(params).some(key => key.startsWith('field.'))) && (toolId !== 'design' || params.document === undefined))
     throw usageError('--fields and --field.<id> require run design --document=<design.json|->.', 'UNSUPPORTED_FLAG');
   const productionPath = params.production, productionReference = params['production-reference'], productionReport = params['production-report'];
@@ -487,21 +498,13 @@ async function runToolCliCandidate({ toolId, inputValues, params, repeated = {},
 
   // Reserved params this shell cannot honour: refuse the ones whose absence would
   // change the physical artefact, warn about the rest (contract B6).
-  checkReservedParams(params);
-  // A reserved flag that shadows one of THIS tool's declared inputs never reaches the
-  // input - report it, and name the escape hatch (contract B7).
-  warnShadowedInputs(params, tool.manifest);
+  text = checkRunFlags({ ...cliFlags, ...params }, tool.manifest, { reject: rejectUnknown, tolerated: toleratedUnknown }) ?? text;
 
   // --user-profile=path.json pre-fills bindToProfile inputs from the user's profile
   // (the bridge serves it via host.profile.get). Note the NAME: `--profile` is the
   // press condition, matching URL mode's reserved `profile` param exactly (contract
   // B1) - one word cannot mean two things.
   const profile = await readProfile(params['user-profile']);
-
-  // Warn about flags this tool has no use for. The docs promise flags are validated
-  // against the manifest; they were simply swallowed, so a typo (`--urll=…`) rendered
-  // defaults with no hint that the value went nowhere.
-  warnUnknownFlags(params, tool.manifest, { reject: rejectUnknown, tolerated: toleratedUnknown });
 
   // `--rate-card=path.json`: load + validate the printer's own card and confirm it in
   // one line. Warn-and-continue on any problem - the card is not required to render, and
@@ -519,10 +522,11 @@ async function runToolCliCandidate({ toolId, inputValues, params, repeated = {},
   // only the last, so append the full list from `repeated` for those keys instead.
   const usp = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
-    if (repeated[k]) continue; // appended below with every value
+    if (repeated[k] || (CLI_FLAGS.has(k) && !linkParams?.has(k))) continue;
     usp.append(k, v);
   }
   for (const [k, vs] of Object.entries(repeated)) {
+    if (CLI_FLAGS.has(k) && !linkParams?.has(k)) continue;
     for (const v of vs) usp.append(k, v);
   }
   let rawQuery = usp.toString();
@@ -2040,7 +2044,7 @@ const VECTOR_ESCALATABLE = new Set(['svg', 'svgz', 'emf', 'eps', 'eps-cmyk', 'dx
  * something true and actionable, and each is worded to survive being handled by name
  * rather than by phrase (see render-integrity.ts and raster.ts's deepSourceRefusal).
  */
-const REAL_RENDER_FAILURES = new Set(['CliError', 'RenderIntegrityError', 'ExportHookError', 'PdfFinishingError', 'DeepSourceError', 'FormatMismatchError']);
+const REAL_RENDER_FAILURES = new Set(['CliError', 'RenderIntegrityError', 'ExportHookError', 'PdfFinishingError', 'DeepSourceError', 'FormatMismatchError', 'RenderTierStartupError']);
 
 const firstLine = (s: string): string => String(s ?? '').split('\n')[0]!.trim();
 
@@ -2066,11 +2070,12 @@ export async function readStdin(): Promise<Buffer> {
  * webshell-render.ts - so they are quoted rather than paraphrased.
  */
 export function exportFailure(format: string, failure: Error, domFreeError: Error | null): Error {
+  if (isRenderTierStartup(failure)) return failure;
   const parts = [`Cannot export "${format}".`];
   if (domFreeError) parts.push(`No browser-free path: ${firstLine(domFreeError.message)}`);
   parts.push(`${domFreeError ? 'And the full render tier is unavailable' : 'Reason'}: ${firstLine(failure.message)}`);
   // A job the browser-free route refused: the way forward (resvg-admission.ts noBrowserAdvice).
-  if (domFreeError && isResvgRefusal(domFreeError)) parts.push(noBrowserAdvice(domFreeError.refusals));
+  if (domFreeError && isResvgRefusal(domFreeError)) parts.push(noBrowserAdvice(domFreeError.refusals, failure));
   parts.push('No file was written. Pass --html-fallback if an HTML artifact under a .html name is genuinely useful to you.');
   // A TYPED marker, not prose: `lolly smoke` (browser-free by budget rule) uses it to tell
   // "this tool needs the render tier I am not allowed to launch" from a real render bug,
@@ -2114,7 +2119,7 @@ export const CLI_FLAGS = new Set([
   // document, authoring keys lowered, read by applyDesignDocument above.
   'document', 'fields',
   // `--themes=<a,b|all>` (plan 291 M4): one export per theme, read by runToolCli.
-  'themes',
+  'themes', 'theme',
   // `lolly run design --file=<tokens.json>` (plan 291 M4): the design system the
   // document renders in, read by designSystemForRun.
   'file',
@@ -2232,7 +2237,38 @@ export function shadowedInputs(
 ): string[] {
   const declared = new Set<string>();
   for (const i of manifest.inputs ?? []) { declared.add(i.id); if (i.urlKey) declared.add(i.urlKey); }
-  return Object.keys(params).filter(k => RESERVED.has(k) && declared.has(k));
+  return Object.keys(params).filter(k => isRunFlag(k) && declared.has(k));
+}
+
+/** Whether a spelling is consumed by the shell before tool inputs. */
+export function isRunFlag(id: string): boolean {
+  return RESERVED.has(id) || CLI_FLAGS.has(id);
+}
+
+function inputFlagId(input: { id: string; urlKey?: string }): string {
+  return isRunFlag(input.id) || (input.urlKey && isRunFlag(input.urlKey)) ? `input.${input.id}` : input.id;
+}
+
+function shellValue(value: string): string {
+  return /^[a-zA-Z0-9_./:#=-]+$/.test(value) ? value : "'" + value.replaceAll("'", "'\\''") + "'";
+}
+
+/** The flag checks shared by rendering and describe sample verification. */
+export function checkRunFlags(
+  params: Record<string, string>, manifest: Parameters<typeof warnUnknownFlags>[1],
+  opts: Parameters<typeof warnUnknownFlags>[2] = {},
+): 'outline' | 'live' | undefined {
+  checkReservedParams(params);
+  let mode: 'outline' | 'live' | undefined;
+  try { mode = textMode(opts.tolerated?.has('text') ? undefined : params.text); }
+  catch (error) {
+    if (!manifest.inputs?.some(input => input.id === 'text' || input.urlKey === 'text')) throw error;
+    const input = manifest.inputs.find(input => input.id === 'text' || input.urlKey === 'text')!;
+    throw usageError(`${(error as Error).message} Use lolly ${manifest.id} --input.${input.id}=${shellValue(params.text!)} to set the input.`, 'BAD_FLAG_VALUE');
+  }
+  warnShadowedInputs(Object.fromEntries(Object.entries(params).filter(([key]) => !opts.tolerated?.has(key))), manifest);
+  warnUnknownFlags(params, manifest, opts);
+  return mode;
 }
 
 /**
@@ -2275,7 +2311,7 @@ async function applyDesignDocument(
 function warnShadowedInputs(params: Record<string, string>, manifest: { id: string; inputs?: Array<{ id: string; urlKey?: string }> }): void {
   for (const k of shadowedInputs(params, manifest)) {
     warn('INPUT_SHADOWED',
-      `--${k} is a reserved export flag AND an input of "${manifest.id}". The value went to the export, not to the input. ` +
+      `--${k} is a reserved ${CLI_FLAGS.has(k) ? 'CLI' : 'export'} flag AND an input of "${manifest.id}". The value went to the ${CLI_FLAGS.has(k) ? 'CLI' : 'export'}, not to the input. ` +
       `Use --input.${k}=<value> to set the input.`);
   }
 }
@@ -2765,7 +2801,7 @@ export async function showToolInputsCli(toolId: string, opts: { lang?: Lang; jso
             : String(exampleInput.default || 'Hello')
     : '';
   const exampleFlag = exampleInput
-    ? ` --${RESERVED.has(exampleInput.id) ? `input.${exampleInput.id}` : exampleInput.id}=${/\s/.test(exampleValue) ? JSON.stringify(exampleValue) : exampleValue}`
+    ? ` --${inputFlagId(exampleInput)}=${shellValue(exampleValue)}`
     : '';
   const format = tool.manifest.render.formats.includes('svg') ? 'svg' : tool.manifest.render.formats[0];
   // A tool that takes dropped pictures is tried with pictures (block-files.ts).
@@ -2790,7 +2826,7 @@ export async function showToolInputsCli(toolId: string, opts: { lang?: Lang; jso
   for (const i of shown) {
     const req = i.required ? ' [required]' : '';
     const def = i.default !== undefined ? ` (default: ${JSON.stringify(i.default)})` : '';
-    process.stdout.write(`  --${i.id}=<${i.type}>${req}${def}\n`);
+    process.stdout.write(`  --${inputFlagId(i)}=<${i.type}>${req}${def}\n`);
     if (i.help) process.stdout.write(`      ${i.help}\n`);
     const hint = syntaxHint(i.id, i.type, (i as { dropToAdd?: unknown }).dropToAdd);
     if (hint) process.stdout.write(`      ↳ ${hint}\n`);
@@ -2831,7 +2867,7 @@ interface DescribableManifest {
 async function describeToolJson(manifest: DescribableManifest): Promise<void> {
   const unmet = unmetCapabilities(manifest);
   const inputs = (manifest.inputs ?? []).map(i => {
-    const shadowed = RESERVED.has(i.id) || (i.urlKey ? RESERVED.has(i.urlKey) : false);
+    const shadowed = isRunFlag(i.id) || (i.urlKey ? isRunFlag(i.urlKey) : false);
     const syntax = syntaxHint(i.id, i.type, (i as { dropToAdd?: unknown }).dropToAdd);
     return {
       ...i,

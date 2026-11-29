@@ -27,6 +27,7 @@ import {
 } from './desktop-renderer.ts';
 import { repoRoot } from './repo-root.ts';
 import { catalogFile, readAssetIndex, toolFile } from './content-roots.ts';
+import { withRenderPage, isRenderTierStartup, webGpuTimeout } from './render-startup.ts';
 import { waitForExport, type ExportWait } from './export-wait.ts';
 import { exposeExportPassword } from './export-lock.ts';
 import { waitForShellStartup } from './shell-startup.ts';
@@ -336,7 +337,8 @@ function withDebugLog(err: unknown, label: string, debug: DebugRecorder): unknow
 }
 
 /** The download-timeout sentence, with the debug log's evidence when it is on. */
-function noFileError(toolId: string, format: string, debug: DebugRecorder, reason: unknown): BrowserError {
+function noFileError(toolId: string, format: string, debug: DebugRecorder, reason: unknown): Error {
+  if (isRenderTierStartup(reason)) return reason;
   const where = debug.where();
   const log = debug.write(`${toolId}.${format}`, `no "${format}" file (${where || 'download wait'})`);
   return new BrowserError(
@@ -617,43 +619,45 @@ async function renderViaChromiumShell(
   debug.step('launch the browser');
   const browser = await getBrowser();
   const ctx = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true });
-  let waiting: ExportWait | undefined;
   let clearPassword = (): void => {};
   try {
     clearPassword = await exposeExportPassword(ctx, dims.password);
-    const page = await ctx.newPage();
-    // The internal export route override travels to the page, which routes Design stills itself (plan 326).
-    const route = forwardedExportRoute();
-    if (route) await page.addInitScript(([key, value]: string[]) => { try { localStorage.setItem(key!, value!); } catch { /* storage blocked */ } }, ['lolly.exportRoute', route]);
-    const observeInputs = await observeProductionInputs(page, toolId, dims.productionInputIds ?? []);
-    debug.attach(page);
-    page.on('console', (message: ConsoleMessage) => {
-      const line = sessionExportNote(message.type(), message.text());
-      if (line && (PICTURE_NOTES.some((note) => message.text().startsWith(note)) || message.text().startsWith(FILL_NOTE))) process.stderr.write(`Note: ${line}\n`);
+    return await withRenderPage(ctx, async page => {
+      let waiting: ExportWait | undefined;
+      try {
+        // The internal export route override travels to the page, which routes Design stills itself (plan 326).
+        const route = forwardedExportRoute();
+        if (route) await page.addInitScript(([key, value]: string[]) => { try { localStorage.setItem(key!, value!); } catch { /* storage blocked */ } }, ['lolly.exportRoute', route]);
+        const observeInputs = await observeProductionInputs(page, toolId, dims.productionInputIds ?? []);
+        debug.attach(page);
+        page.on('console', (message: ConsoleMessage) => {
+          const line = sessionExportNote(message.type(), message.text());
+          if (line && (PICTURE_NOTES.some((note) => message.text().startsWith(note)) || message.text().startsWith(FILL_NOTE))) process.stderr.write(`Note: ${line}\n`);
+        });
+        waiting = await waitForExport(page, format);
+        const downloadP = waiting.result;
+        debug.step('open the tool page');
+        await page.goto(url, { waitUntil: 'commit', timeout: 30_000 });
+        debug.step(`wait for the ${format} download`);
+        let download: Awaited<typeof downloadP>;
+        try {
+          download = await downloadP;
+        } catch (error) {
+          throw noFileError(toolId, format, debug, error);
+        }
+        debug.step('read the downloaded bytes');
+        const path = await download.path();
+        if (!path) throw new BrowserError(`Download for "${toolId}" yielded no file.`);
+        const bytes = new Uint8Array(await readFile(path));
+        await download.delete().catch(() => {});
+        checkBrowserAssets(waiting, format, bytes, dims.onDroppedAssets);
+        dims.onProductionInputs?.(observeInputs(bytes));
+        return { bytes, mime: MIME[extname(download.suggestedFilename()).toLowerCase()] ?? MIME['.' + format.toLowerCase()] ?? 'application/octet-stream' };
+      } finally { waiting?.dispose(); }
     });
-    waiting = await waitForExport(page, format);
-    const downloadP = waiting.result;
-    debug.step('open the tool page');
-    await page.goto(url, { waitUntil: 'commit', timeout: 30_000 });
-    debug.step(`wait for the ${format} download`);
-    let download: Awaited<typeof downloadP>;
-    try {
-      download = await downloadP;
-    } catch (error) {
-      throw noFileError(toolId, format, debug, error);
-    }
-    debug.step('read the downloaded bytes');
-    const path = await download.path();
-    if (!path) throw new BrowserError(`Download for "${toolId}" yielded no file.`);
-    const bytes = new Uint8Array(await readFile(path));
-    await download.delete().catch(() => {});
-    checkBrowserAssets(waiting, format, bytes, dims.onDroppedAssets);
-    dims.onProductionInputs?.(observeInputs(bytes));
-    return { bytes, mime: MIME[extname(download.suggestedFilename()).toLowerCase()] ?? MIME['.' + format.toLowerCase()] ?? 'application/octet-stream' };
   } catch (err) {
     throw withDebugLog(err, `${toolId}.${format}`, debug);
   } finally {
-    waiting?.dispose();
     clearPassword();
     await ctx.close();
   }
@@ -750,40 +754,42 @@ export async function renderVideoViaScreenshot(
     serviceWorkers: 'block', acceptDownloads: true, deviceScaleFactor: 1,
     viewport: { width: vw, height: vh },
   });
-  let waiting: ExportWait | undefined;
   try {
-    const page = await ctx.newPage();
-    // Exposed before navigation. The binding survives the goto() below and every
-    // frame() call for the life of this page.
-    await page.exposeFunction('__lollyCaptureScreenshot', async (): Promise<string | null> => {
-      const handle = await page.$('#tool-canvas');
-      if (!handle) return null;
-      const buf = await handle.screenshot({ type: 'png' });
-      return buf.toString('base64');
+    return await withRenderPage(ctx, async page => {
+      let waiting: ExportWait | undefined;
+      try {
+        // Exposed before navigation. The binding survives the goto() below and every
+        // frame() call for the life of this page.
+        await page.exposeFunction('__lollyCaptureScreenshot', async (): Promise<string | null> => {
+          const handle = await page.$('#tool-canvas');
+          if (!handle) return null;
+          const buf = await handle.screenshot({ type: 'png' });
+          return buf.toString('base64');
+        });
+        debug.attach(page);
+        waiting = await waitForExport(page, format);
+        const downloadP = waiting.result;
+        debug.step('open the tool page');
+        await page.goto(url, { waitUntil: 'commit', timeout: 30_000 });
+        debug.step(`wait for the ${format} download`);
+        let download: Awaited<typeof downloadP>;
+        try {
+          download = await downloadP;
+        } catch (error) {
+          throw noFileError(toolId, format, debug, error);
+        }
+        debug.step('read the downloaded bytes');
+        const path = await download.path();
+        if (!path) throw new BrowserError(`Download for "${toolId}" yielded no file.`);
+        const bytes = new Uint8Array(await readFile(path));
+        await download.delete().catch(() => {});
+        checkBrowserAssets(waiting, format, bytes, dims.onDroppedAssets);
+        return { bytes, mime: MIME['.' + format.toLowerCase()] ?? 'application/octet-stream' };
+      } finally { waiting?.dispose(); }
     });
-    debug.attach(page);
-    waiting = await waitForExport(page, format);
-    const downloadP = waiting.result;
-    debug.step('open the tool page');
-    await page.goto(url, { waitUntil: 'commit', timeout: 30_000 });
-    debug.step(`wait for the ${format} download`);
-    let download: Awaited<typeof downloadP>;
-    try {
-      download = await downloadP;
-    } catch (error) {
-      throw noFileError(toolId, format, debug, error);
-    }
-    debug.step('read the downloaded bytes');
-    const path = await download.path();
-    if (!path) throw new BrowserError(`Download for "${toolId}" yielded no file.`);
-    const bytes = new Uint8Array(await readFile(path));
-    await download.delete().catch(() => {});
-    checkBrowserAssets(waiting, format, bytes, dims.onDroppedAssets);
-    return { bytes, mime: MIME['.' + format.toLowerCase()] ?? 'application/octet-stream' };
   } catch (err) {
     throw withDebugLog(err, `${toolId}.${format}`, debug);
   } finally {
-    waiting?.dispose();
     await ctx.close();
   }
 }
@@ -988,14 +994,15 @@ export async function openLollyViaWebShell(bytes: Uint8Array, opts: OpenLollyVia
   const ctx = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, viewport: { width: 1600, height: 1000 } });
   const close = async (): Promise<void> => { await ctx.close().catch(() => {}); };
   try {
-    const page = await ctx.newPage();
-    debug.attach(page);
-    await seedPageDesignSystem(page, opts.designSystem);
-    const opened = await openSessionInPage(page, base, bytes, opts.name, {
-      ...(opts.timeoutMs !== undefined ? { timeoutMs: opts.timeoutMs } : {}),
-      step: (name) => debug.step(name),
-    }).catch((error: unknown) => { throw error instanceof OpenSessionError ? new BrowserError(error.message) : error; });
-    return { ...opened, base, page, close };
+    return await withRenderPage(ctx, async page => {
+      debug.attach(page);
+      await seedPageDesignSystem(page, opts.designSystem);
+      const opened = await openSessionInPage(page, base, bytes, opts.name, {
+        timeoutMs: Math.max(opts.timeoutMs ?? 120_000, webGpuTimeout() + 30_000),
+        step: (name) => debug.step(name),
+      }).catch((error: unknown) => { throw error instanceof OpenSessionError ? new BrowserError(error.message) : error; });
+      return { ...opened, base, page, close };
+    }, undefined, true);
   } catch (err) {
     await close();
     throw withDebugLog(err, `open ${opts.name}`, debug);
@@ -1119,21 +1126,32 @@ export async function exportDesignSessionThemesViaWebShell(
   bytes: Uint8Array, opts: ExportDesignSessionOptions,
 ): Promise<Array<{ bytes: Uint8Array; filename: string; notes?: string[] }>> {
   const format = opts.format === 'jpeg' ? 'jpg' : opts.format;
-  const opened = await openLollyViaWebShell(bytes, { name: opts.name, base: opts.base, timeoutMs: opts.timeoutMs, designSystem: opts.designSystem });
+  const refusal = openRouteRefusal(bytes);
+  if (refusal) throw new BrowserError(`${opts.name} ${refusal}. Open it in the app instead.`);
+  const base = (opts.base ?? await webShellBase()).replace(/\/$/, '');
+  const browser = await getBrowser();
+  const ctx = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, viewport: { width: 1600, height: 1000 } });
   const debug = startDebug();
   try {
-    if (opened.toolId !== 'design') throw new BrowserError(`${opts.name} is a ${opened.toolId} session; this export takes a Design session.`);
-    debug.attach(opened.page);
-    const out: Array<{ bytes: Uint8Array; filename: string; notes?: string[] }> = [];
-    const selections = opts.tokenSelections?.length ? opts.tokenSelections : [undefined];
-    for (const selection of selections) {
-      out.push(await exportOpenedSession(opened.page, opened.base, sessionExportQuery(opened.slot, selection), format, sessionDims(opts), debug, opts.name));
-    }
-    return out;
+    return await withRenderPage(ctx, async page => {
+      debug.attach(page);
+      await seedPageDesignSystem(page, opts.designSystem);
+      const opened = await openSessionInPage(page, base, bytes, opts.name, {
+        timeoutMs: Math.max(opts.timeoutMs ?? 120_000, webGpuTimeout() + 30_000),
+        step: name => debug.step(name),
+      });
+      if (opened.toolId !== 'design') throw new BrowserError(`${opts.name} is a ${opened.toolId} session; this export takes a Design session.`);
+      const out: Array<{ bytes: Uint8Array; filename: string; notes?: string[] }> = [];
+      const selections = opts.tokenSelections?.length ? opts.tokenSelections : [undefined];
+      for (const selection of selections) {
+        out.push(await exportOpenedSession(page, base, sessionExportQuery(opened.slot, selection), format, sessionDims(opts), debug, opts.name));
+      }
+      return out;
+    });
   } catch (err) {
     throw withDebugLog(err, `design.${format}`, debug);
   } finally {
-    await opened.close();
+    await ctx.close();
   }
 }
 
@@ -1290,22 +1308,23 @@ async function renderDesignSessionInChromium(
     const browser = await getBrowser();
     const ctx = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, viewport: { width: 1600, height: 1000 } });
     try {
-      const page = await ctx.newPage();
-      // Before the first navigation: the observer's init script runs on a new document only.
-      const observeInputs = await observeProductionInputs(page, 'design', dims.productionInputIds ?? []);
-      debug.attach(page);
-      await seedPageDesignSystem(page, opts.designSystem);
-      const opened = await openSessionInPage(page, base, packed.bytes, `${label}.lolly`, {
-        ...(opts.timeoutMs !== undefined ? { timeoutMs: opts.timeoutMs } : {}),
-        step: (name) => debug.step(name),
-      }).catch((error: unknown) => { throw error instanceof OpenSessionError ? new BrowserError(error.message) : error; });
-      if (opened.toolId !== 'design') throw new BrowserError(`The packaged document opened in ${opened.toolId}, not Design.`);
-      const extra = new URLSearchParams(opts.emoji ?? {}).toString();
-      const result = await exportOpenedSession(page, base, sessionExportQuery(opened.slot, opts.tokenSelection, extra), fmt, dims, debug, label);
-      dims.onProductionInputs?.(observeInputs(result.bytes));
-      notes.push(...(result.notes ?? []));
-      const mime = MIME[extname(result.filename).toLowerCase()] ?? MIME['.' + fmt] ?? 'application/octet-stream';
-      return { bytes: result.bytes, mime, ...(notes.length ? { notes } : {}) };
+      return await withRenderPage(ctx, async page => {
+        // Before the first navigation: the observer's init script runs on a new document only.
+        const observeInputs = await observeProductionInputs(page, 'design', dims.productionInputIds ?? []);
+        debug.attach(page);
+        await seedPageDesignSystem(page, opts.designSystem);
+        const opened = await openSessionInPage(page, base, packed.bytes, `${label}.lolly`, {
+          timeoutMs: Math.max(opts.timeoutMs ?? 120_000, webGpuTimeout() + 30_000),
+          step: (name) => debug.step(name),
+        }).catch((error: unknown) => { throw error instanceof OpenSessionError ? new BrowserError(error.message) : error; });
+        if (opened.toolId !== 'design') throw new BrowserError(`The packaged document opened in ${opened.toolId}, not Design.`);
+        const extra = new URLSearchParams(opts.emoji ?? {}).toString();
+        const result = await exportOpenedSession(page, base, sessionExportQuery(opened.slot, opts.tokenSelection, extra), fmt, dims, debug, label);
+        dims.onProductionInputs?.(observeInputs(result.bytes));
+        notes.push(...(result.notes ?? []));
+        const mime = MIME[extname(result.filename).toLowerCase()] ?? MIME['.' + fmt] ?? 'application/octet-stream';
+        return { bytes: result.bytes, mime, ...(notes.length ? { notes } : {}) };
+      });
     } finally {
       await ctx.close().catch(() => {});
     }

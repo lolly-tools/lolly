@@ -201,7 +201,8 @@ export function handedToBrowser(what: string, refusals: readonly (ResvgRefusal |
  * The way forward when no browser tier could take a refused job, in one sentence: install
  * one, or (only when every reason may differ) accept a browser-free picture that may differ.
  */
-export function noBrowserAdvice(refusals: readonly ResvgRefusal[]): string {
+export function noBrowserAdvice(refusals: readonly ResvgRefusal[], failure?: unknown): string {
+  if (failure !== undefined && (!failure || typeof failure !== 'object' || !('code' in failure) || failure.code !== 'BROWSER_TIER_MISSING')) return '';
   const install = 'install a browser render tier (`lolly install-browser`, or the Lolly desktop app)';
   return refusals.length && refusals.every((r) => REFUSAL_EFFECT[r.code] === 'may-differ')
     ? `To go on, ${install} for the app's own render, or pass --${BROWSER_FREE_FLAG} to accept a browser-free render that may differ.`

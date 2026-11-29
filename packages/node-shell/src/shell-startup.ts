@@ -16,6 +16,7 @@
  * reload starts it again.
  */
 import type { Page } from 'playwright-core';
+import { webGpuTimeout } from './render-startup.ts';
 
 /** Longer than the shell's own 30 s device budget under automation, so the check settles first. */
 export const SHELL_STARTUP_TIMEOUT_MS = 60_000;
@@ -24,7 +25,7 @@ export const SHELL_STARTUP_TIMEOUT_MS = 60_000;
 export type ShellStartup = 'ready' | 'unsupported';
 
 /** Resolve once the startup check has settled and no loading card is open. */
-export async function waitForShellStartup(page: Page, timeout = SHELL_STARTUP_TIMEOUT_MS): Promise<ShellStartup> {
+export async function waitForShellStartup(page: Page, timeout = Math.max(SHELL_STARTUP_TIMEOUT_MS, webGpuTimeout() + 30_000)): Promise<ShellStartup> {
   const settled = await page.waitForFunction(
     () => {
       const state = document.documentElement.dataset.webgpu;

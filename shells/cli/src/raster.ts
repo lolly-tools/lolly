@@ -24,6 +24,7 @@ import type { RenderDims } from '@lolly-tools/node-shell/webshell-render';
 import type { SlideMasterFileV1, SlideMasterV1 } from '@lolly-tools/core';
 import { pickFramePage } from './frame-page.ts';
 import { note, warn } from './output.ts';
+import { isRenderTierStartup } from '@lolly-tools/node-shell/render-startup';
 
 interface Runtime {
   /** The theme choice per token group this runtime renders in (url-mode `_themes`). */
@@ -201,8 +202,9 @@ export async function renderRaster(opts: {
  * may differ), then why the browser tier could not run.
  */
 function withRefusal(e: unknown, refusals: readonly ResvgRefusal[]): Error {
+  if (isRenderTierStartup(e)) return e;
   const message = (e as Error)?.message ?? String(e);
-  const err = new Error(`${resvgRefusalSentence(refusals)} ${noBrowserAdvice(refusals)} The browser render tier could not run: ${message.split('\n')[0]}`) as Error & { code?: unknown; cause?: unknown };
+  const err = new Error(`${resvgRefusalSentence(refusals)} ${noBrowserAdvice(refusals, e)} The browser render tier could not run: ${message.split('\n')[0]}`) as Error & { code?: unknown; cause?: unknown };
   err.cause = e;
   if ((e as { code?: unknown })?.code !== undefined) err.code = (e as { code?: unknown }).code;
   return err;

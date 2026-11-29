@@ -9,7 +9,8 @@
  */
 import { basename, dirname, extname, join } from 'node:path';
 import { resolveTokenSelection } from '@lolly/engine';
-import { usageError } from './exit-codes.ts';
+import { usageError, exitCodeFor, errorKind, CliError } from './exit-codes.ts';
+import { strictExitCode } from './output.ts';
 
 /** One export of a `--themes` run: the name the file is called by, and the choice it renders in. */
 export interface ThemeRun {
@@ -101,4 +102,40 @@ export function themesPlan(flags: Record<string, string>, outputPath: string | u
     throw usageError('--themes writes one file per theme, named <stem>-<theme>.<ext> after --output, so it needs --output=<file>. Nothing was written.', 'MISSING_ARGUMENT');
   }
   return spec;
+}
+
+/**
+ * One theme for one file (`--theme=<name>` or `--_themes=<json>`), written to --output as
+ * given or to stdout. `--themes` is the many-files form and gives each file its theme's
+ * name, so `--themes=light --output=light.pptx` writes light-light.pptx; `--theme=light`
+ * writes light.pptx.
+ */
+export function singleThemeChoice(flags: Record<string, string>, many: boolean): { theme?: string; selection?: Record<string, string> } {
+  const theme = flags.theme?.trim();
+  const json = flags._themes;
+  if (theme === undefined && json === undefined) return {};
+  if (many) throw usageError(`--themes writes one file per theme; --${theme !== undefined ? 'theme' : '_themes'} picks the theme of one file. Use one of them.`, 'CONFLICTING_FLAGS');
+  if (theme !== undefined && json !== undefined) throw usageError('--theme and --_themes both choose the theme. Use --theme=<name>, or --_themes=<json> for a choice per token group.', 'CONFLICTING_FLAGS');
+  if (theme !== undefined) {
+    if (!theme || theme === 'all' || theme.includes(',')) throw usageError(`--theme takes one theme name (got "${flags.theme}"). For a file per theme, use --themes=<a,b|all> with --output.`, 'BAD_FLAG_VALUE');
+    return { theme };
+  }
+  let parsed: unknown;
+  try { parsed = JSON.parse(json!); } catch { parsed = null; }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || Object.values(parsed).some((v) => typeof v !== 'string')) {
+    throw usageError(`--_themes takes a JSON object of token group to theme id, such as {"":"dark"} (got ${json}).`, 'BAD_FLAG_VALUE');
+  }
+  return { selection: parsed as Record<string, string> };
+}
+
+/** Finish every theme, then report all failures with the worst exit code. */
+export async function runAllThemes<T extends { theme: string }>(runs: readonly T[], run: (item: T) => Promise<void>): Promise<void> {
+  const failures: Array<{ theme: string; error: unknown }> = [];
+  for (const item of runs) {
+    try { await run(item); } catch (error) { failures.push({ theme: item.theme, error }); }
+  }
+  if (!failures.length) return;
+  const worst = failures.reduce((a, b) => exitCodeFor(a.error) >= exitCodeFor(b.error) ? a : b);
+  throw new CliError(failures.map(({ theme, error }) => `${theme}: ${error instanceof Error ? error.message : String(error)}`).join('\n'),
+    Math.max(exitCodeFor(worst.error), strictExitCode() ?? 0), errorKind(worst.error));
 }

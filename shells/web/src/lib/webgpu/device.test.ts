@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createWebGpuDeviceService, webGpuFailureText, WebGpuError } from './device.ts';
+import { automationBudget, createWebGpuDeviceService, webGpuFailureText, WebGpuError } from './device.ts';
 
 function fakeDevice() {
   let destroyCount = 0;
@@ -175,4 +175,10 @@ test('every failure the card can show is translated, with the Reload label, in e
   }
   assert.deepEqual(missing, []);
   assert.equal(webGpuFailureText(new WebGpuError('WEBGPU_UNAVAILABLE', 'something else'), source => source), null, 'an unknown message shows as written');
+});
+
+
+test('automation accepts a raised finite startup budget only', () => {
+  assert.equal(automationBudget(75_000), 75_000);
+  for (const value of [undefined, '75000', 0, -1, 10_000, Infinity, 3_000_000_000]) assert.equal(automationBudget(value), 30_000);
 });

@@ -48,6 +48,7 @@
     "./webshell-render": "./src/webshell-render.ts",
     "./open-session": "./src/open-session.ts",
     "./motion-inspect": "./src/motion-inspect.ts",
+    "./render-startup": "./src/render-startup.ts",
     "./export-wait": "./src/export-wait.ts",
     "./raster": "./src/raster.ts",
     "./resvg-admission": "./src/resvg-admission.ts",

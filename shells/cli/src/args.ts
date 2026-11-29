@@ -85,7 +85,7 @@ export const VALUE_FLAGS = new Set([
   'rights',
   // `--themes=light,dark` lists the themes to export (plan 291 M4). A bare form parsing
   // to "1" would name a theme no design system declares.
-  'themes',
+  'themes', 'theme',
 ]);
 
 /** Subcommand words a tool id may never take (contract section 1.1). `completion` is reserved

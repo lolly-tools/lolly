@@ -45,7 +45,10 @@ export function playwrightUserCacheDir(env: NodeJS.ProcessEnv = process.env, pla
 }
 
 /** Raised for a caller-facing render problem (browser missing, navigation failed). */
-export class BrowserError extends Error {}
+export class BrowserError extends Error {
+  readonly code?: string;
+  constructor(message: string, code?: string) { super(message); if (code) this.code = code; }
+}
 
 /** The browsers dir Chromium is loaded from (env override › shell install › sibling reuse › user cache). */
 export function resolveBrowsersDir(): string {
@@ -130,6 +133,7 @@ export async function getBrowser({ graphics = 'software' }: { graphics?: 'softwa
             '(or `pnpm run install:browser` in shells/cli - downloads Chromium once, ~150 MB), ' +
             'or set LOLLY_BROWSER_CHANNEL=chrome to use an already-installed Chrome/Edge with ' +
             'no download. (svg and data formats need no browser.)',
+            'BROWSER_TIER_MISSING',
           );
         }
         throw err;

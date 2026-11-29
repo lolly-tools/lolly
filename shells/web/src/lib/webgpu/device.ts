@@ -202,7 +202,14 @@ export function createWebGpuDeviceService(readGpu: () => WebGpuProvider | undefi
   return { get, reset, check, adapterFacts };
 }
 
-const devices = createWebGpuDeviceService(() => globalThis.navigator?.gpu, globalThis.navigator?.webdriver ? AUTOMATION_BUDGET_MS : ACQUISITION_BUDGET_MS);
+/** The terminal may raise the startup budget before the automated page loads. */
+export function automationBudget(configured: unknown): number {
+  return typeof configured === 'number' && Number.isFinite(configured) && configured > AUTOMATION_BUDGET_MS && configured <= 2_147_453_000
+    ? configured : AUTOMATION_BUDGET_MS;
+}
+
+const devices = createWebGpuDeviceService(() => globalThis.navigator?.gpu, globalThis.navigator?.webdriver
+  ? automationBudget((globalThis as Record<string, unknown>).__lollyWebGpuTimeoutMs) : ACQUISITION_BUDGET_MS);
 export const requireWebGpu = devices.get;
 export const resetWebGpuDevice = devices.reset;
 

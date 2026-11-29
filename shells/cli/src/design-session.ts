@@ -20,7 +20,7 @@ import { readLollyFile, type LollyFileContents } from '@lolly-tools/node-shell/l
 import { recordedDesignInFile } from '@lolly-tools/node-shell/c2pa-opts';
 import { reportMissingAssets } from './input-findings.ts';
 import { exportDesignSessionThemesViaWebShell, closeWebShell, type DesignSessionExportFormat } from '@lolly-tools/node-shell/webshell-render';
-import { themeRuns, themedOutputPath, themesPlan, type ThemeRun } from './themes.ts';
+import { themeRuns, themedOutputPath, themesPlan, singleThemeChoice, runAllThemes, type ThemeRun } from './themes.ts';
 import { closeBrowser } from '@lolly-tools/node-shell/browsers';
 import { isOn } from './args.ts';
 import { note, writeOut } from './output.ts';
@@ -135,7 +135,7 @@ export function designSessionRunPlan(flags: Record<string, string>): { format: D
   // turns off: it carries no timestamp, so it never costs a byte-identical render.
   if (isOn(flags['no-madewith']) || (flags._madewith !== undefined && !isOn(flags._madewith))) provenance.madeWith = false;
   const themes = themesPlan(flags, flags.output);
-  const one = sessionThemeChoice(flags, themes !== null);
+  const one = singleThemeChoice(flags, themes !== null);
   return {
     format: format as DesignSessionExportFormat,
     ...(themes !== null ? { themes } : {}),
@@ -159,30 +159,6 @@ export async function sessionOutputFolderCheck(plan: { output?: string }): Promi
   if (target?.isDirectory()) throw usageError(`${plan.output} is a folder; --output takes a file. Nothing was written.`, 'BAD_FLAG_VALUE');
   const folder = await stat(dirname(plan.output)).catch(() => null);
   if (!folder?.isDirectory()) throw usageError(`The folder for ${plan.output} does not exist; make it first. Nothing was written.`, 'BAD_FLAG_VALUE');
-}
-
-/**
- * One theme for one file (`--theme=<name>` or `--_themes=<json>`), written to --output as
- * given or to stdout. `--themes` is the many-files form and gives each file its theme's
- * name, so `--themes=light --output=light.pptx` writes light-light.pptx; `--theme=light`
- * writes light.pptx.
- */
-function sessionThemeChoice(flags: Record<string, string>, many: boolean): { theme?: string; selection?: Record<string, string> } {
-  const theme = flags.theme?.trim();
-  const json = flags._themes;
-  if (theme === undefined && json === undefined) return {};
-  if (many) throw usageError(`--themes writes one file per theme; --${theme !== undefined ? 'theme' : '_themes'} picks the theme of one file. Use one of them.`, 'CONFLICTING_FLAGS');
-  if (theme !== undefined && json !== undefined) throw usageError('--theme and --_themes both choose the theme. Use --theme=<name>, or --_themes=<json> for a choice per token group.', 'CONFLICTING_FLAGS');
-  if (theme !== undefined) {
-    if (!theme || theme === 'all' || theme.includes(',')) throw usageError(`--theme takes one theme name (got "${flags.theme}"). For a file per theme, use --themes=<a,b|all> with --output.`, 'BAD_FLAG_VALUE');
-    return { theme };
-  }
-  let parsed: unknown;
-  try { parsed = JSON.parse(json!); } catch { parsed = null; }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || Object.values(parsed).some((v) => typeof v !== 'string')) {
-    throw usageError(`--_themes takes a JSON object of token group to theme id, such as {"":"dark"} (got ${json}).`, 'BAD_FLAG_VALUE');
-  }
-  return { selection: parsed as Record<string, string> };
 }
 
 /** A saved session's `__tokenSelection`, when it is a plain map of strings. */
@@ -240,37 +216,26 @@ export async function runDesignSession(
     else selection = themeRuns(doc, plan.theme!, saved)[0]!.selection;
   }
   try {
-    const results = await exportThemes(bytes, {
-      dims: { onDroppedAssets: assets => reportMissingAssets(assets, () => true) },
-      name, format: plan.format, ...(choice.frame ? { frame: choice.frame } : {}), ...(plan.provenance ?? {}),
-      ...(designSystem !== undefined ? { designSystem } : {}),
-      ...(runs ? { tokenSelections: runs.map((run) => run.selection) } : selection ? { tokenSelections: [selection] } : {}),
-    });
     if (choice.note) note(choice.note);
-    // The exporter's own notes (what a PowerPoint export could not keep), once each.
-    for (const line of new Set(results.flatMap((r) => r.notes ?? []))) note(line);
-    // The design-system record is approved on the condition that it is visible at the
-    // moment of export, so each file's record is printed, read back from its bytes:
-    // each --themes file is drawn in its own colourway and reports that.
-    const recordNote = async (out: Uint8Array): Promise<void> => {
-      const line = await sessionRecordLine(out, plan.format);
+    const reported = new Set<string>();
+    const render = async (tokenSelection: Record<string, string> | undefined, output: string | undefined, theme?: string): Promise<void> => {
+      const results = await exportThemes(bytes, {
+        dims: { onDroppedAssets: assets => reportMissingAssets(assets, () => true) },
+        name, format: plan.format, ...(choice.frame ? { frame: choice.frame } : {}), ...(plan.provenance ?? {}),
+        ...(designSystem !== undefined ? { designSystem } : {}),
+        ...(tokenSelection ? { tokenSelections: [tokenSelection] } : {}),
+      });
+      const result = results[0]!;
+      for (const line of result.notes ?? []) if (!reported.has(line)) { reported.add(line); note(line); }
+      const line = await sessionRecordLine(result.bytes, plan.format);
       if (line) note(line);
+      if (output) {
+        await writeFile(output, result.bytes);
+        note(`✓ Wrote ${result.bytes.length} bytes to ${output}${theme ? ` (theme ${theme})` : ''}`);
+      } else await writeOut(Buffer.from(result.bytes));
     };
-    if (runs) {
-      for (const [i, run] of runs.entries()) {
-        const out = themedOutputPath(plan.output!, run.theme);
-        await recordNote(results[i]!.bytes);
-        await writeFile(out, results[i]!.bytes);
-        note(`✓ Wrote ${results[i]!.bytes.length} bytes to ${out} (theme ${run.theme})`);
-      }
-    } else if (plan.output) {
-      await recordNote(results[0]!.bytes);
-      await writeFile(plan.output, results[0]!.bytes);
-      note(`✓ Wrote ${results[0]!.bytes.length} bytes to ${plan.output}`);
-    } else {
-      await recordNote(results[0]!.bytes);
-      await writeOut(Buffer.from(results[0]!.bytes));
-    }
+    if (runs) await runAllThemes(runs, run => render(run.selection, themedOutputPath(plan.output!, run.theme), run.theme));
+    else await render(selection, plan.output);
   } finally {
     await closeBrowser();
     await closeWebShell();

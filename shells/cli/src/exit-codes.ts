@@ -106,7 +106,9 @@ export function exitCodeFor(err: unknown): number {
   // not staged (packages/node-shell/src/speech.ts). Same class as a missing
   // browser: the request was fine, this installation cannot serve it yet, and the
   // refusal already names the `lolly models fetch <family>` command that fixes it.
-  if (code === 'FORMAT_UNAVAILABLE' || code === 'NEEDS_BROWSER' || code === 'CAPABILITY_UNAVAILABLE'
+  // The render tier is installed and did not start in time: this installation could not serve
+  // the request now, and the same command may work on a quieter machine.
+  if (code === 'FORMAT_UNAVAILABLE' || code === 'NEEDS_BROWSER' || code === 'CAPABILITY_UNAVAILABLE' || code === 'RENDER_TIER_STARTUP'
       || e.needsBrowser === true || typeof e.modelMissing === 'string' || name === 'BrowserError') {
     return EXIT.UNAVAILABLE_HERE;
   }

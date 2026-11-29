@@ -104,7 +104,7 @@ test('the web host warning prefix preserves an auto-export refusal and cleans up
 test('a shell that cannot start WebGPU fails the wait at once with its reason (plan 295)', async () => {
   const page = new FakePage(), waiting = await waitForExport(page.asPage(), 'png');
   page.emit('console', { text: () => '[lolly] WebGPU is required and unavailable: Lolly requires WebGPU. Use an up-to-date browser or app with graphics acceleration enabled.' });
-  await assert.rejects(waiting.result, /WebGPU is required and unavailable: Lolly requires WebGPU/);
+  await assert.rejects(waiting.result, { code: 'RENDER_TIER_STARTUP', budgetMs: 30_000, attempts: 1 });
   assert.equal(page.eventNames().length, 0);
 });
 
@@ -132,4 +132,25 @@ test('one page runs several export waits: the progress binding is exposed once a
   page.emit('download', download);
   assert.equal(await second.result, download);
   assert.equal(exposed, 1);
+});
+
+
+test('a raised startup budget is not cut off by the ordinary idle limit', async context => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  const previous = process.env.LOLLY_WEBGPU_TIMEOUT;
+  process.env.LOLLY_WEBGPU_TIMEOUT = '120';
+  try {
+    const page = new FakePage(), waiting = await waitForExport(page.asPage(), 'png', 60_000);
+    let failed = false;
+    void waiting.result.catch(() => { failed = true; });
+    context.mock.timers.tick(100_000);
+    await Promise.resolve();
+    assert.equal(failed, false);
+    page.report({ phase: 'start' });
+    context.mock.timers.tick(60_000);
+    await assert.rejects(waiting.result, /No export progress or download for 60s/);
+  } finally {
+    if (previous === undefined) delete process.env.LOLLY_WEBGPU_TIMEOUT;
+    else process.env.LOLLY_WEBGPU_TIMEOUT = previous;
+  }
 });

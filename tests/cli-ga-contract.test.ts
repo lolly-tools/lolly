@@ -87,6 +87,9 @@ await writeFile(
 
 const TOOLS: Array<[string, string, string]> = [
   ['vec-tool', VEC_TEMPLATE, manifest('vec-tool')],
+  ['flag-tool', '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><desc>{{text}}:{{quiet}}</desc></svg>', manifest('flag-tool', {
+    inputs: [{ id: 'text', type: 'text', label: 'Text', default: 'Northwind' }, { id: 'quiet', type: 'boolean', label: 'Quiet', default: true }],
+  })],
   ['text-tool', TEXT_TEMPLATE, manifest('text-tool')],
   ['nofont-tool', NOFONT_TEMPLATE, manifest('nofont-tool')],
   // A tool gated on a capability this shell cannot provide (contract B11).
@@ -1030,4 +1033,22 @@ test('section 12 O2: a default PNG carries a REAL Lolly Imprint, embedded withou
   const off = detectWatermark(miss.data, { width: miss.width, height: miss.height });
   assert.equal(on.present, true, `the default render carried no detectable Imprint (score ${on.score})`);
   assert.equal(off.present, false, `--no-provenance left a mark behind (score ${off.score})`);
+});
+
+
+test('the binary checks --text after loading the tool and keeps CLI flags out of inputs', async () => {
+  const out = outPath('svg');
+  const refused = await cli(['flag-tool', '--text=Label', `--output=${out}`]);
+  assert.equal(refused.code, 2);
+  assert.match(refused.stderr, /lolly flag-tool --input.text=Label/);
+  assert.equal(existsSync(out), false);
+  const unknown = await cli(['no-such-tool', '--text=Label', `--output=${out}`]);
+  assert.doesNotMatch(unknown.stderr, /--text must/);
+  const accepted = await cli(['flag-tool', '--text=live', '--input.text=Label', '--input.quiet=false', '--quiet', '--no-provenance', `--output=${out}`]);
+  assert.equal(accepted.code, 0, accepted.stderr);
+  assert.match(await readFile(out, 'utf8'), /Label:false/);
+  const defaults = outPath('svg');
+  const quiet = await cli(['flag-tool', '--quiet', '--text=live', '--no-provenance', `--output=${defaults}`]);
+  assert.equal(quiet.code, 0, quiet.stderr);
+  assert.match(await readFile(defaults, 'utf8'), /Northwind:true/);
 });

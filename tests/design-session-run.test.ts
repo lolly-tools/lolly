@@ -209,10 +209,11 @@ test('lolly run <session.lolly> prints the design-system record each file carrie
     stderr = '';
     let madeWith: unknown;
     process.stderr.write = ((chunk: string | Uint8Array) => { stderr += String(chunk); return true; }) as typeof process.stderr.write;
+    let fileIndex = 0;
     try {
       await runDesignSession(join(dir, 'session.lolly'), await sessionFile(), flags, undefined, (async (_bytes: Uint8Array, opts: { madeWith?: boolean }) => {
         madeWith = opts.madeWith;
-        return files.map((bytes, i) => ({ bytes: bytes ?? strToU8('PK not an image'), filename: `f${i}` }));
+        return [{ bytes: files[fileIndex++] ?? strToU8('PK not an image'), filename: `f${fileIndex}` }];
       }) as never);
     } finally {
       process.stderr.write = write;

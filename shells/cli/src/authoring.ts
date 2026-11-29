@@ -49,7 +49,7 @@ export async function lowerDesignDocument(
   try {
     return expandDesignAuthoringDocument(doc, { brief, fields: opts.fields, ...(opts.theme ? { theme: opts.theme } : {}) });
   } catch (err) {
-    throw refused(`${opts.what ? `${opts.what}: ` : ''}${err instanceof Error ? err.message : String(err)}`, 'AUTHORING_INVALID');
+    throw refused(`${opts.what ? `${opts.what}: ` : ''}${(err instanceof Error ? err.message : String(err)).replaceAll(' The full value has been kept.', '')}`, 'AUTHORING_INVALID');
   }
 }
 
