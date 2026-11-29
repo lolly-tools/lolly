@@ -47,9 +47,9 @@ test('a declared variable file resolves every weight without a filename conventi
     assert.equal(result.notdef ?? 0, 0);
   }
   assert.equal(await host.fontUrl!('Outfit', { italic: true }), null);
-  const dom = new JSDOM('<svg xmlns="http://www.w3.org/2000/svg"><text font-family="Outfit" font-weight="650" font-size="32" x="0" y="40">Harbour</text></svg>', { contentType: 'image/svg+xml' });
+  const dom = new JSDOM('<!DOCTYPE html><body><svg xmlns="http://www.w3.org/2000/svg"><text font-family="Outfit" font-weight="650" font-size="32" x="0" y="40">Harbour</text></svg></body>');
   t.after(() => dom.window.close());
-  const result = await outlineSvgText(dom.window.document.documentElement, { text: host } as Parameters<typeof outlineSvgText>[1]);
+  const result = await outlineSvgText(dom.window.document.querySelector('svg')!, { text: host } as Parameters<typeof outlineSvgText>[1]);
   assert.equal(result.outlined, 1);
   assert.equal(result.fallbacks.length, 0);
   assert.equal(dom.window.document.querySelectorAll('text').length, 0);
