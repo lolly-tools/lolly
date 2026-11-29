@@ -157,7 +157,7 @@ test('real shaping: a Japanese document draws its kanji with Noto Sans JP', asyn
   const document = { textContent: '最高の道具は直角に置く。' };
   // A heading of kanji only, in a document whose body has kana: no lang anywhere.
   const fill = await nodeFillChain(characters, [{ fontUrl: SUSE }], [], '直角', { weight: 700, italic: false, place: { document } });
-  assert.deepEqual(fill?.fallbacks, [{ fontUrl: byForm('ja').url, variations: ['wght=700'], fill: true }]);
+  assert.deepEqual(fill?.fallbacks, [{ face: { family: 'Noto Sans JP' }, fontUrl: byForm('ja').url, variations: ['wght=700'], fill: true }]);
   assert.deepEqual(fill?.uses, [{ label: 'Japanese', family: 'Noto Sans JP' }]);
   const shaped = await api.toPath({ text: '直角', fontUrl: SUSE, fontSize: 64, fallbackFonts: fill!.fallbacks });
   assert.equal(shaped.notdef ?? 0, 0);

@@ -169,6 +169,7 @@ test('nodeFillChain adds the pack only for what the brand lacks, and names it', 
   assert.equal(await nodeFillChain(characters, chain, [], 'Café déjà vu', { weight: 400, italic: false }), null, 'SUSE covers it');
   const ar = await nodeFillChain(characters, chain, [], 'مرحبا 2024', { weight: 700, italic: false });
   assert.deepEqual(ar?.uses, [{ label: 'Arabic', family: 'Noto Sans Arabic' }]);
-  assert.deepEqual(ar?.fallbacks, [{ fontUrl: pack('Arabic').url, variations: ['wght=700'], fill: true }]);
+  // The entry carries the pack's family, so the export's text report can say which face drew the words.
+  assert.deepEqual(ar?.fallbacks, [{ face: { family: 'Noto Sans Arabic' }, fontUrl: pack('Arabic').url, variations: ['wght=700'], fill: true }]);
   assert.equal(await nodeFillChain(characters, chain, [], 'தமிழ்', { weight: 400, italic: false }), null, 'no pack for Tamil yet');
 });

@@ -243,11 +243,13 @@ test('the PNG carries the browser\'s chunks, in its order: profile, XMP, text, p
 });
 
 
-test('install advice is reserved for an absent browser tier', async () => {
+test('the ways forward are left out only for a tier known to be installed that did not start', async () => {
   const { noBrowserAdvice } = await import('../src/resvg-admission.ts');
   const refusals = [{ code: 'unmeasured' as const, reason: 'this tool has no measured browser-free render' }];
-  assert.match(noBrowserAdvice(refusals, { code: 'BROWSER_TIER_MISSING' }), /install a browser render tier/);
-  for (const error of [{ code: 'RENDER_TIER_STARTUP' }, new Error('The installed browser crashed.')]) {
-    assert.equal(noBrowserAdvice(refusals, error), '');
+  assert.equal(noBrowserAdvice(refusals, { code: 'RENDER_TIER_STARTUP' }), '');
+  // No tier, no built web shell, or a failure this shell cannot tell apart: both ways forward,
+  // as before. tests/allow-browser-free.test.ts pins the sentence a person reads.
+  for (const error of [{ code: 'BROWSER_TIER_MISSING' }, new Error('No built web shell at /nowhere.'), undefined]) {
+    assert.match(noBrowserAdvice(refusals, error), /install a browser render tier .* or pass --allow-browser-free/);
   }
 });

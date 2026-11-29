@@ -202,9 +202,13 @@ export function handedToBrowser(what: string, refusals: readonly (ResvgRefusal |
  * one, or (only when every reason may differ) accept a browser-free picture that may differ.
  */
 export function noBrowserAdvice(refusals: readonly ResvgRefusal[], failure?: unknown): string {
-  if (failure !== undefined && (!failure || typeof failure !== 'object' || !('code' in failure) || failure.code !== 'BROWSER_TIER_MISSING')) return '';
+  const mayDiffer = refusals.length > 0 && refusals.every((r) => REFUSAL_EFFECT[r.code] === 'may-differ');
+  // A tier known to be installed that did not start is not mended by installing one, and its
+  // own message says what to do. Every other failure (no tier, no built web shell, a reason
+  // this shell cannot tell) keeps the ways forward, as it always has.
+  if (failure && typeof failure === 'object' && 'code' in failure && failure.code === 'RENDER_TIER_STARTUP') return '';
   const install = 'install a browser render tier (`lolly install-browser`, or the Lolly desktop app)';
-  return refusals.length && refusals.every((r) => REFUSAL_EFFECT[r.code] === 'may-differ')
+  return mayDiffer
     ? `To go on, ${install} for the app's own render, or pass --${BROWSER_FREE_FLAG} to accept a browser-free render that may differ.`
     : `To go on, ${install}: drawn without a browser, this picture would be wrong, not just different.`;
 }

@@ -147,8 +147,14 @@ test('a Design frame\'s PNG is drawn the same whether it holds a shape or only t
     assert.equal(shape.alpha, text.alpha, 'the frame with a shape is drawn the same way');
     const tallShape = await framePng(shapeRows, dir, 'tall-shape', 400, 800);
     const tallText = await framePng(textRows, dir, 'tall-text', 400, 800);
-    assert.match(tallText.handedOn ?? '', /changes the page's proportions/);
-    assert.equal(tallShape.handedOn, tallText.handedOn, 'a size of other proportions goes to the browser tier for both');
+    // A size of other proportions resizes the artboard, as the export bar does: the page is
+    // reframed at that size, never scaled or letterboxed, and both frames take the same route.
+    // Before, such a size was handed to the browser tier as a change of proportions.
+    assert.deepEqual(tallText.size, [400, 800]);
+    assert.deepEqual(tallShape.size, [400, 800]);
+    assert.doesNotMatch(tallText.handedOn ?? '', /changes the page's proportions/);
+    assert.equal(tallShape.handedOn, tallText.handedOn, 'a size of other proportions takes the same route for both');
+    assert.equal(tallText.alpha, 255, 'the reframed page fills the requested size');
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
