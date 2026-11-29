@@ -5716,7 +5716,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.368.0";
+    ENGINE_VERSION = "1.369.0";
   }
 });
 
@@ -12862,13 +12862,13 @@ function validateDesignTool(d, reserved = []) {
   const choiceOwners = /* @__PURE__ */ new Map();
   const defaultOwners = /* @__PURE__ */ new Map();
   const checkTarget = (t, owner3, type) => {
-    if (!own(propertyTypes, t.property)) {
+    if (!own(DESIGN_PROPERTY_INPUT_TYPES, t.property)) {
       add4("property", "This property cannot be made editable.", owner3, t.layerId);
       return;
     }
     const layer = variants.get(t.variantId)?.boxes.find((b) => b.id === t.layerId);
     if (!layer) add4("missing-layer", "The linked object was removed. Relink this input.", owner3, t.layerId);
-    if (type && !propertyTypes[t.property].includes(type)) add4("type", "The input type does not match its property.", owner3, t.layerId);
+    if (type && !DESIGN_PROPERTY_INPUT_TYPES[t.property].includes(type)) add4("type", "The input type does not match its property.", owner3, t.layerId);
     const prior = owners.get(keyOf(t));
     if (prior && prior !== owner3) add4("ownership", "Two controls change the same property. Choose one owner.", owner3, t.layerId);
     owners.set(keyOf(t), owner3);
@@ -12980,7 +12980,9 @@ function validateDesignValues(p, values, required = false) {
       if (typeof v !== "boolean") bad("choose on or off.");
     } else if (i.type === "number") {
       const n7 = Number(v);
-      if (!Number.isFinite(n7) || n7 < Number(i.min) || n7 > Number(i.max) || Math.abs((n7 - Number(i.min)) / Number(i.step) - Math.round((n7 - Number(i.min)) / Number(i.step))) > 1e-7) bad(`use ${i.min} to ${i.max}, in steps of ${i.step}.`);
+      const origin = i.min ?? 0;
+      if (!["number", "string"].includes(typeof v) || !Number.isFinite(n7) || i.min !== void 0 && n7 < i.min || i.max !== void 0 && n7 > i.max || i.step !== void 0 && Math.abs((n7 - origin) / i.step - Math.round((n7 - origin) / i.step)) > 1e-7)
+        bad(`use a number${i.min === void 0 ? "" : ` from ${i.min}`}${i.max === void 0 ? "" : ` up to ${i.max}`}${i.step === void 0 ? "" : `, in steps of ${i.step}`}.`);
     } else if (i.type === "select" && !i.options?.some((o) => o.value === v)) bad("choose an approved option.");
     else if (i.type === "color" && (typeof v !== "string" || !/^#[\da-f]{3,8}$/i.test(v))) bad("choose a valid colour.");
     else if (i.type === "asset" && typeof v === "object" && "type" in v && (!["raster", "vector"].includes(String(v.type)) || "format" in v && ["gif", "apng", "html"].includes(String(v.format)))) bad("choose a still image.");
@@ -13000,18 +13002,18 @@ function validateDesignValues(p, values, required = false) {
 function writeDesignValue(variant, target2, value2) {
   if (target2.variantId !== variant.id) return;
   const box4 = variant.boxes.find((b) => b.id === target2.layerId);
-  if (box4 && own(propertyTypes, target2.property)) {
+  if (box4 && own(DESIGN_PROPERTY_INPUT_TYPES, target2.property)) {
     if (box4.textStory && variant.textDocument && writeDesignText(variant.textDocument, box4, target2.property, value2)) return;
     box4[target2.property] = value2;
     if (target2.property === "text") box4.plainText = true;
   }
 }
-var propertyTypes, badKeys, internal, idPattern, own, keyOf;
+var DESIGN_PROPERTY_INPUT_TYPES, badKeys, internal, idPattern, own, keyOf;
 var init_design_tool_v1 = __esm({
   "packages/core/src/design-tool-v1.ts"() {
     "use strict";
     init_design_tool_text();
-    propertyTypes = {
+    DESIGN_PROPERTY_INPUT_TYPES = {
       text: ["text", "longtext", "select"],
       image: ["asset"],
       fontSize: ["number"],
@@ -77718,7 +77720,7 @@ function csvCell(value2) {
   const s = value2 == null ? "" : String(value2);
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
-function parseDelimited(text14, delim = ",") {
+function parseDelimited(text14, delim = ",", opts = {}) {
   const rows3 = [];
   let row = [];
   let field3 = "";
@@ -77774,7 +77776,7 @@ function parseDelimited(text14, delim = ",") {
     i++;
   }
   if (field3 !== "" || row.length) endRow();
-  return rows3.filter((r5) => !(r5.length === 1 && r5[0] === ""));
+  return opts.keepEmptyRows ? rows3 : rows3.filter((r5) => !(r5.length === 1 && r5[0] === ""));
 }
 function detectDelimiter(text14) {
   const firstLine2 = text14.slice(0, text14.indexOf("\n") >= 0 ? text14.indexOf("\n") : text14.length);
@@ -77785,21 +77787,32 @@ function detectDelimiter(text14) {
   if (semis > commas && semis > tabs) return ";";
   return ",";
 }
-function parseBatchCsv(text14) {
-  const grid = parseDelimited(text14, detectDelimiter(text14));
+function parseBatchCsv(text14, source) {
+  const grid = parseDelimited(text14, detectDelimiter(text14), { keepEmptyRows: !!source });
   if (grid.length < 2) return [];
   const header = grid[0].map((h) => h.trim());
+  if (source && (header.some((key2) => !key2) || new Set(header).size !== header.length)) throw new Error("Field columns must have distinct, non-empty ids.");
   const out = [];
   for (let r5 = 1; r5 < grid.length; r5++) {
     const cells = grid[r5];
-    const row = { toolId: "", params: {} };
+    if (source && cells.length > header.length) throw new Error(`row ${r5}: more cells than columns.`);
+    const row = { toolId: source?.toolId ?? "", params: source ? /* @__PURE__ */ Object.create(null) : {} };
     header.forEach((h, c) => {
-      const raw = (cells[c] ?? "").trim();
+      const cell2 = cells[c] ?? "";
+      if (source && (source.fieldIds.includes(h) || !Object.hasOwn(RESERVED_HEADERS, h.toLowerCase()))) {
+        row.params[h] = cell2;
+        return;
+      }
+      if (source && ["tool", "toolid"].includes(h.toLowerCase())) throw new Error(`row ${r5}: ${h} is not a field.`);
+      const raw = cell2.trim();
       if (!h || raw === "") return;
       const reserved = RESERVED_HEADERS[h.toLowerCase()];
-      if (reserved === "toolId") row.toolId = raw;
-      else if (reserved === "width" || reserved === "height" || reserved === "dpi") {
+      if (reserved === "toolId") {
+        if (source) throw new Error(`row ${r5}: ${h} is not a field.`);
+        row.toolId = raw;
+      } else if (reserved === "width" || reserved === "height" || reserved === "dpi") {
         const num23 = Number(raw);
+        if (source && (!Number.isFinite(num23) || num23 <= 0)) throw new Error(`row ${r5}: ${h} needs a positive number.`);
         if (Number.isFinite(num23) && num23 > 0) row[reserved] = num23;
       } else if (reserved) row[reserved] = raw;
       else row.params[h] = raw;
@@ -91677,19 +91690,38 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
     const path = `${opts.path}/${segment(id3)}`;
     if (!isDesignToolInputId(id3)) throw new Error(`${path}: use a valid field id.`);
     if (!record16(declaration)) throw new Error(`${path}: expected a field declaration.`);
-    for (const key2 of Object.keys(declaration)) if (!["label", "type", "max", "required"].includes(key2)) throw new Error(`${path}/${segment(key2)}: unknown field setting.`);
+    const kind = declaration.type;
+    if (!["text", "image", "colour", "number", "choice"].includes(String(kind))) throw new Error(`${path}/type: expected text, image, colour, number or choice.`);
+    const settings = ["label", "type", "required", ...kind === "text" ? ["max"] : kind === "number" ? ["min", "max", "step"] : kind === "choice" ? ["options"] : []];
+    for (const key2 of Object.keys(declaration)) if (!settings.includes(key2)) throw new Error(`${path}/${segment(key2)}: unknown field setting.`);
     if (typeof declaration.label !== "string" || !declaration.label.trim()) throw new Error(`${path}/label: expected a field label.`);
-    if (!["text", "image"].includes(String(declaration.type))) throw new Error(`${path}/type: expected text or image.`);
     if (declaration.required !== void 0 && typeof declaration.required !== "boolean") throw new Error(`${path}/required: expected true or false.`);
-    if (declaration.max !== void 0 && (declaration.type !== "text" || !Number.isInteger(declaration.max) || Number(declaration.max) < 1))
+    if (kind === "text" && declaration.max !== void 0 && (!Number.isInteger(declaration.max) || Number(declaration.max) < 1))
       throw new Error(`${path}/max: expected a positive text length.`);
+    if (kind === "number") {
+      for (const key2 of ["min", "max", "step"]) if (declaration[key2] !== void 0 && (typeof declaration[key2] !== "number" || !Number.isFinite(declaration[key2]) || key2 === "step" && Number(declaration[key2]) <= 0))
+        throw new Error(`${path}/${key2}: expected a finite ${key2 === "step" ? "positive " : ""}number.`);
+      if (declaration.min !== void 0 && declaration.max !== void 0 && Number(declaration.min) > Number(declaration.max)) throw new Error(`${path}/max: maximum must be at least the minimum.`);
+    }
+    let options2;
+    if (kind === "choice") {
+      if (!Array.isArray(declaration.options) || !declaration.options.length) throw new Error(`${path}/options: expected labelled options.`);
+      options2 = declaration.options.map((option, index2) => {
+        if (!record16(option) || typeof option.value !== "string" || !option.value || typeof option.label !== "string" || !option.label.trim() || Object.keys(option).some((key2) => !["value", "label"].includes(key2)))
+          throw new Error(`${path}/options/${index2}: expected a value and a label.`);
+        return { value: option.value, label: option.label };
+      });
+      if (new Set(options2.map((option) => option.value)).size !== options2.length) throw new Error(`${path}/options: option values must be unique.`);
+    }
     const field3 = {
       input: {
         id: id3,
         label: declaration.label,
-        type: declaration.type === "image" ? "asset" : "text",
-        ...declaration.type === "image" ? { assetType: "image", allowUpload: true } : {},
-        ...declaration.max !== void 0 ? { maxLength: Number(declaration.max) } : {},
+        type: kind === "image" ? "asset" : kind === "colour" ? "color" : kind === "number" ? "number" : kind === "choice" ? "select" : "text",
+        ...kind === "image" ? { assetType: "image", allowUpload: true } : {},
+        ...kind === "text" && declaration.max !== void 0 ? { maxLength: Number(declaration.max) } : {},
+        ...kind === "number" ? Object.fromEntries(["min", "max", "step"].filter((key2) => declaration[key2] !== void 0).map((key2) => [key2, declaration[key2]])) : {},
+        ...options2 ? { options: options2 } : {},
         ...declaration.required !== void 0 ? { required: declaration.required } : {}
       },
       targets: []
@@ -91734,13 +91766,26 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
     if (typeof row.id !== "string" || !row.id || rows3.filter((other) => other.id === row.id).length !== 1)
       throw new Error(`${path}/id: a field layer needs a unique id.`);
     if (id3 === void 0) continue;
-    const field3 = fieldAt(id3, `${path}/$field`);
-    const property4 = field3.input.type === "asset" ? "image" : "text";
-    if (row.kind !== property4) throw new Error(`${path}/$field: field "${String(id3)}" needs a ${property4} layer.`);
-    if (binding.text !== void 0) throw new Error(`${path}/$text: use either $field or $text on a text layer.`);
-    const built = makeDesignInput({ ...draft, inputs: [] }, row.id, property4);
-    setSample(field3.input.id, row.textStory ? built.input.default : source[property4] ?? built.input.default, `${path}/$field`);
-    field3.targets.push(...built.targets);
+    if (typeof id3 !== "string" && (!record16(id3) || !Object.keys(id3).length)) throw new Error(`${path}/$field: expected a field id or property bindings.`);
+    const properties2 = typeof id3 === "string" ? [[row.kind === "image" ? "image" : "text", id3]] : Object.entries(id3);
+    for (const [key2, fieldId] of properties2) {
+      const at2 = typeof id3 === "string" ? `${path}/$field` : `${path}/$field/${segment(String(key2))}`;
+      const field3 = fieldAt(fieldId, at2);
+      if (!Object.hasOwn(DESIGN_PROPERTY_INPUT_TYPES, String(key2))) throw new Error(`${at2}: unknown property.`);
+      const property4 = key2;
+      const kinds2 = property4 === "fill" ? ["box", "path"] : ["image", "fit", "imageFraming"].includes(property4) ? ["image"] : ["text"];
+      if (!kinds2.includes(String(row.kind))) throw new Error(`${at2}: field "${field3.input.id}" cannot set ${property4} on a ${String(row.kind)} layer.`);
+      if (!DESIGN_PROPERTY_INPUT_TYPES[property4].includes(field3.input.type)) throw new Error(`${at2}: field "${field3.input.id}" has the wrong type for ${property4}; expected ${DESIGN_PROPERTY_INPUT_TYPES[property4].join(" or ")}.`);
+      if (binding.text !== void 0 && property4 === "text") throw new Error(`${path}/$text: use either $field or $text on a text layer.`);
+      const built = ["text", "image", "fg", "fill"].includes(property4) ? makeDesignInput({ ...draft, inputs: [] }, row.id, property4) : null;
+      const story = variant.textDocument?.stories.find((story2) => story2.id === row.textStory);
+      const character = story ? textStyleResolver(variant.textDocument).character(story, story.paragraphs[0], 0) : void 0;
+      const storyValue = property4 === "text" ? story?.source : property4 === "fontSize" ? character?.size : property4 === "fg" ? character?.color : property4 === "font" ? character?.font : property4 === "weight" ? character?.weight : void 0;
+      const sample = storyValue ?? source[property4] ?? row[property4] ?? built?.input.default;
+      if (sample === void 0) throw new Error(`${at2}: field "${field3.input.id}" needs an authored sample.`);
+      setSample(field3.input.id, sample, at2);
+      field3.targets.push({ variantId: variant.id, layerId: row.id, property: property4 });
+    }
   }
   for (const { row, source, text: text14, path } of bindings) {
     if (text14 === void 0) continue;
@@ -91766,6 +91811,8 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
   for (const values2 of [{}, supplied]) {
     for (const field3 of inputs) {
       const value2 = Object.hasOwn(values2, field3.input.id) ? values2[field3.input.id] : field3.input.default;
+      if (field3.input.type === "number" && (typeof value2 !== "number" || !Number.isFinite(value2)))
+        throw new Error(`/fields/${segment(field3.input.id)}: expected a finite number.`);
       if (field3.input.type === "asset" && value2 !== null && typeof value2 !== "string" && !record16(value2))
         throw new Error(`/fields/${segment(field3.input.id)}: expected an image reference.`);
     }
@@ -91799,6 +91846,7 @@ var init_design_authoring_fields = __esm({
     init_design_tool_v1();
     init_draft();
     init_text_story_document();
+    init_text_styles();
     record16 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     segment = (id3) => id3.replace(/~/g, "~0").replace(/\//g, "~1");
   }
@@ -203909,7 +203957,7 @@ function checkToolDef(p) {
   };
 }
 var record46 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-var DESIGN_ARGS = ["toolId", "inputs", "templateId", "presetId", "motionTiming", "layerOperations", "layerPatches"];
+var DESIGN_ARGS = ["toolId", "inputs", "templateId", "presetId", "motionTiming", "layerOperations", "layerPatches", "fields"];
 var KNOWN_ARGS = /* @__PURE__ */ new Set(["file", "document", "source", "inventory", "edits", "strict", "theme", "themes", "browser", "pageCap", ...DESIGN_ARGS]);
 var MIME_EXT3 = {
   "application/json": "json",
@@ -206794,7 +206842,7 @@ function packageToolDef(p) {
   };
 }
 var record51 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-var DESIGN_ARGS2 = ["toolId", "inputs", "templateId", "presetId", "motionTiming", "layerOperations", "layerPatches"];
+var DESIGN_ARGS2 = ["toolId", "inputs", "templateId", "presetId", "motionTiming", "layerOperations", "layerPatches", "fields"];
 var KNOWN_ARGS2 = /* @__PURE__ */ new Set(["document", "assets", "source", "label", "theme", "allowMissingMedia", ...DESIGN_ARGS2]);
 var MCP_HINTS = {
   asset: "give each placeholder a picture in assets as {key, base64}",
@@ -207109,6 +207157,7 @@ var RENDER_ARGS = {
   dpi: { type: "number", description: "Raster DPI for physical units (default 300)." }
 };
 var TEMPLATE_ARGS = {
+  fields: { type: "object", additionalProperties: true, description: "Design field ids and values, checked against the document declarations before layer patches." },
   motionTiming: { type: "object", description: "Design version-1 tempo, named cues and bindings. Compile previews affected layers and returns editable ordinary fields; build_url/render apply the same compilation." },
   templateId: { type: "string", description: "Start from this built-in template id (listed by lolly_describe_tool)." },
   presetId: { type: "string", description: "Apply this preset from the selected template. Requires templateId." }
@@ -207516,6 +207565,7 @@ function inputObject(value2) {
   return value2;
 }
 async function resolveInputs(toolId, manifest, args) {
+  if (args.fields !== void 0 && toolId !== "design") throw new Error("fields requires Design.");
   const explicit = inputObject(args.inputs);
   const templateId = args.templateId;
   const presetId = args.presetId;
@@ -207524,7 +207574,7 @@ async function resolveInputs(toolId, manifest, args) {
   const brief2 = authored ? profileBriefForAuthoring() : null;
   const notes = [];
   const finish3 = (raw) => {
-    const lowered = authored ? lowerAuthoredInputs(raw, brief2) : { base: raw, options: {} };
+    const lowered = toolId === "design" && (authored || hasDesignAuthoring(raw) || args.fields !== void 0) ? lowerAuthoredInputs(raw, brief2 ?? profileBriefForAuthoring(), args.fields) : { base: raw, options: {} };
     notes.push(...lowered.notes ?? []);
     const inputs2 = applyDesignLayerPatches(
       toolId,
@@ -207566,7 +207616,7 @@ function profileBriefForAuthoring() {
     return null;
   }
 }
-function lowerAuthoredInputs(raw, brief2) {
+function lowerAuthoredInputs(raw, brief2, fields2) {
   const { $styles, $theme, ...rest2 } = raw;
   let boxes2 = rest2.boxes;
   if (typeof boxes2 === "string" && boxes2.includes('"$')) {
@@ -207577,15 +207627,15 @@ function lowerAuthoredInputs(raw, brief2) {
     }
   }
   const lowered = expandDesignAuthoringDocument(
-    { boxes: Array.isArray(boxes2) ? boxes2 : [], ...$styles !== void 0 ? { $styles } : {}, ...$theme !== void 0 ? { $theme } : {} },
-    { brief: brief2 }
+    { ...raw, boxes: Array.isArray(boxes2) ? boxes2 : [] },
+    { brief: brief2, fields: fields2 }
   );
   const options2 = {
     brief: brief2,
     ...$styles !== void 0 ? { styles: $styles } : {},
     ...typeof $theme === "string" ? { theme: $theme } : {}
   };
-  return { base: Array.isArray(boxes2) ? { ...rest2, boxes: lowered.rows } : rest2, options: options2, notes: lowered.notes };
+  return { base: Array.isArray(boxes2) ? lowered.values : rest2, options: options2, notes: lowered.notes };
 }
 function designRows(manifest, inputs, argName) {
   const boxesInput = manifest.inputs?.find((input) => input.id === "boxes" && input.type === "blocks");
@@ -207811,6 +207861,14 @@ var resolveDesignForCheck = async (args) => {
 };
 async function callTool(name, args, holdResult) {
   try {
+    if (args.fields !== void 0 && args.document !== void 0) {
+      const document2 = inputObject(args.document);
+      if (document2.toolId !== void 0 && document2.toolId !== "design") throw new Error("fields requires Design.");
+      const lowered = expandDesignAuthoringDocument(args.document, { brief: profileBriefForAuthoring(), fields: args.fields });
+      const { fields: _fields, ...rest2 } = args;
+      args = name === "lolly_compile" ? { ...rest2, document: void 0, toolId: "design", inputs: lowered.values } : { ...rest2, document: { ...inputObject(args.document), values: lowered.values } };
+    }
+    if (args.fields !== void 0 && args.file !== void 0) throw new Error("fields requires a Design document or Design inputs.");
     switch (name) {
       case "lolly_compile":
       case "lolly_inspect":
