@@ -6,6 +6,11 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.368.0
+
+- Partner kits accept a short name, a one-colour mark, usage text and a brand-page source revision. The asset schema admits `partner-kit` files.
+- Brand-page kit import preserves the supplied mark bytes and terms. CLI checks accept several kits. Existing kit attachments and export records are unchanged. HostV1 is unchanged.
+
 ## 1.367.0
 
 - Input validation accepts design-system font selects and compares select values as text, with accepted values in each invalid-option finding. Typed CLI input and missing-picture findings warn by default, with an exit 2 refusal before writing under `--strict`.

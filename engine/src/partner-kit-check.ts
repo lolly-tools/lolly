@@ -58,6 +58,8 @@ import { designHierarchyIndex } from './design-hierarchy.ts';
 
 /** How the document's CSS pixels become export pixels and millimetres. */
 export interface GuestMarkMeasure {
+  /** Marks from every kit on the piece. A guest mark never counts as another mark's background. */
+  guestLogoIds?: readonly string[];
   /** The document's unit (`px`, `mm`, `cm`, `in`, `pt`, `pc`). Default `px`. */
   unit?: string;
   /** Raster resolution for a physical unit. Default 300. */
@@ -683,6 +685,7 @@ export function checkGuestMarks(boxes: unknown, kit: Pick<PartnerKitV1, 'label' 
   const rules = kit.rules ?? {};
   const company = typeof kit.label === 'string' && kit.label ? kit.label : 'The partner';
   const logos = new Set(partnerKitLogoIds(kit));
+  const guestLogos = new Set([...logos, ...(measure.guestLogoIds ?? [])]);
   const unit = typeof measure.unit === 'string' && isUnit(measure.unit) ? measure.unit : 'px';
   const physical = unit !== 'px';
   const dpi = num(measure.dpi, 300) > 0 ? num(measure.dpi, 300) : 300;
@@ -704,6 +707,7 @@ export function checkGuestMarks(boxes: unknown, kit: Pick<PartnerKitV1, 'label' 
   if (rows.length > MAX_ROWS) said.push({ code: 'layer-limit', limit: MAX_ROWS });
 
   const isMark = (l: Layer): boolean => l.kind !== 'frame' && !NOT_ON_PAGE.has(l.kind) && !!l.image && logos.has(stripAssetModifiers(l.image));
+  const isGuestMark = (l: Layer): boolean => l.kind !== 'frame' && !NOT_ON_PAGE.has(l.kind) && !!l.image && guestLogos.has(stripAssetModifiers(l.image));
   const marks = layers.filter(isMark);
   const findings: BrandFinding[] = [];
   let dropped = 0;
@@ -761,7 +765,7 @@ export function checkGuestMarks(boxes: unknown, kit: Pick<PartnerKitV1, 'label' 
         const band = inflate(region, rules.clearSpace.value * placed.visibleH);
         // A layer beneath the mark whose own outline holds the whole mark is its background.
         // Another kit mark is never a background.
-        const background = (l: Layer): boolean => !isMark(l) && l.reach !== 'anywhere' && l.solid && beneath(l, mark) && outlineHolds(l.row, boxOf(l.row), region);
+        const background = (l: Layer): boolean => !isGuestMark(l) && l.reach !== 'anywhere' && l.solid && beneath(l, mark) && outlineHolds(l.row, boxOf(l.row), region);
         const near = layers.filter((l) => neighbour(l, mark) && l.kind !== 'frame' && !NOT_ON_PAGE.has(l.kind) && l.kind !== 'group' && l.paints
           && (l.reach === 'anywhere' || overlaps(inflate(l.rect, l.margin), band)) && !background(l));
         const exact = near.filter((l) => l.reach === 'exact');
@@ -817,7 +821,7 @@ export function checkGuestMarks(boxes: unknown, kit: Pick<PartnerKitV1, 'label' 
   function groundOf(mark: Layer, region: Rect): { photo?: Layer; doubt: boolean; unmodelled: boolean } | 'budget' {
     if (!afford(layers.length)) return 'budget';
     const under = layers
-      .filter((l) => neighbour(l, mark) && !isMark(l) && !NOT_ON_PAGE.has(l.kind === 'frame' ? '' : l.kind) && l.kind !== 'group' && l.cover !== 0 && beneath(l, mark)
+      .filter((l) => neighbour(l, mark) && !isGuestMark(l) && !NOT_ON_PAGE.has(l.kind === 'frame' ? '' : l.kind) && l.kind !== 'group' && l.cover !== 0 && beneath(l, mark)
         && (l.reach === 'anywhere' || overlaps(l.rect, region)))
       .sort((a, b) => (a.kind === 'frame' ? 1 : 0) - (b.kind === 'frame' ? 1 : 0) || b.order - a.order);
     // A layer beneath that moves or floats could come under the mark at any time.

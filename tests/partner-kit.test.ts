@@ -13,6 +13,7 @@ import {
   readPartnerKit,
   partnerKitLogoIds,
   partnerKitColoursFromTokens,
+  partnerKitFromBrandPage,
   partnerKitColoursFromInks,
 } from '../engine/src/partner-kit.ts';
 import { createTokenSet } from '../engine/src/tokens.ts';
@@ -182,6 +183,40 @@ test('partner kit: the SDK exports the format as a subpath', () => {
   const pkg = JSON.parse(read('packages/core/package.json'));
   assert.equal(pkg.exports['./partner-kit-v1'], './src/partner-kit-v1.ts');
   assert.equal(pkg.exports['./schema/partner-kit-v1.schema.json'], './schema/partner-kit-v1.schema.json');
+});
+
+test('partner kit: the new fields are optional, closed and preserved without rewriting usage', () => {
+  const old = readPartnerKit(northwind())!;
+  const before = JSON.stringify(old);
+  assert.equal(JSON.stringify(readPartnerKit(before)), before);
+  const source = {
+    ...old, short: 'NW', logos: { ...old.logos, mono: { id: 'guests/northwind/mono', version: 1 } },
+    usage: { statement: '  Show unchanged.\nAsk before other use.  ', contact: 'marks@example.test', url: 'https://example.test/terms' },
+    source: { kind: 'brand-page', reference: 'https://example.test/northwind/', revision: '7' },
+  };
+  assert.deepEqual(readPartnerKit(source), source);
+  assert.deepEqual(partnerKitLogoIds(readPartnerKit(source)!).slice(-1), ['guests/northwind/mono']);
+  for (const patch of [{ short: '' }, { short: 'x'.repeat(121) }, { usage: { statement: 1 } }, { usage: { permission: true } }, { source: { kind: 'brand-page', revision: 7 } }]) {
+    assert.equal(checkPartnerKit({ ...source, ...patch }).ok, false);
+  }
+  assert.equal(checkPartnerKit({ ...source, logos: { ...source.logos, mono: old.logos.light } }).ok, false);
+});
+
+test('partner kit: a page supplies colours and usage without guessed placement rules', () => {
+  const result = partnerKitFromBrandPage({ id: 'northwind', name: 'Northwind', revision: '7', usage: { statement: 'Show unchanged.' } },
+    { mono: { id: 'guests/northwind/mono', version: 1 } },
+    { color: { $type: 'color', semantic: { primary: { $value: '#123456' }, secondary: { $value: '#123456' }, text: { $value: '#222222' }, surface: { $value: '#ffffff' } } } },
+    'https://example.test/northwind/');
+  assert.ok(result.ok);
+  assert.deepEqual(result.kit.colours.map(c => c.role), ['primary', 'secondary', 'text', 'surface']);
+  assert.equal(result.kit.rules, undefined);
+  assert.equal(result.kit.short, undefined);
+});
+
+test('partner kit: catalog assets admit kits and the asset schema mirror agrees', () => {
+  const schema = read('schemas/asset.schema.json');
+  assert.equal(read('packages/core/schema/asset.schema.json'), schema);
+  assert.ok(JSON.parse(schema).properties.type.enum.includes(PARTNER_KIT_ASSET_TYPE));
 });
 
 test('partner kit: proposes the light look\'s primary and secondary from the Lolly Demo tokens', () => {

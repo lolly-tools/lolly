@@ -157,6 +157,8 @@ export interface CheckFileOptionsV1 {
    * (`brand.mark.<rule>`, warn), never an error. Runs without a design system too.
    */
   partnerKit?: PartnerKitV1 | null;
+  /** Additional guest kits, checked independently in the same run. */
+  partnerKits?: readonly PartnerKitV1[];
   /** The token theme the document is composed in. */
   theme?: string;
   /**
@@ -1204,6 +1206,7 @@ function partnerKitFindings(
   lookup: ReturnType<typeof designLayerLookup>,
   catalog: DesignBriefCatalogV1 | null | undefined,
   themes: ReadonlyArray<{ theme: string | undefined; boxes: unknown; resolveColor?: ((value: string) => string | null) | undefined }>,
+  guestLogoIds: readonly string[],
 ): { findings: CheckFindingV1[]; note: string } {
   const unit = typeof doc.values.documentUnit === 'string' ? doc.values.documentUnit : 'px';
   // A finite number, or a string of one: anything else in the file is read as absent.
@@ -1214,6 +1217,7 @@ function partnerKitFindings(
   const runs = themes.map(({ theme, boxes, resolveColor }) => ({
     theme,
     report: checkGuestMarks(boxes, partnerKit, {
+      guestLogoIds,
       unit,
       ...(Number.isFinite(dpi) && dpi > 0 ? { dpi } : {}),
       recolour,
@@ -1326,11 +1330,16 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
     // Partner marks against the kit's rules (plans/82 M8), in every theme checked, since a
     // linked fill beneath a mark paints each theme's colour. Inside the family's guard, like
     // every other check: a crash is said, not thrown.
-    const kitRun = opts.partnerKit
+    const partnerKits = [...(opts.partnerKit ? [opts.partnerKit] : []), ...(opts.partnerKits ?? [])];
+    const guestLogoIds = partnerKits.flatMap(partnerKitLogoIds);
+    const kitRun = partnerKits.length
       // The catalog with the system's colourway looks in front, so a mark recoloured with one
       // is judged by its colours; the palettes' older ids still resolve after them.
-      ? await guarded(opts.signal, async () => partnerKitFindings(doc, opts.partnerKit!, lookup, withColourwayLooks(opts.catalog, ds?.doc),
-        checkThemes.map((theme) => ({ theme, boxes: inTheme(theme), resolveColor: colourResolver(ds?.doc, theme) }))))
+      ? await guarded(opts.signal, async () => {
+        const runs = partnerKits.map(partnerKit => partnerKitFindings(doc, partnerKit, lookup, withColourwayLooks(opts.catalog, ds?.doc),
+          checkThemes.map((theme) => ({ theme, boxes: inTheme(theme), resolveColor: colourResolver(ds?.doc, theme) })), guestLogoIds));
+        return { findings: runs.flatMap(run => run.findings), note: runs.map(run => run.note).join(' ') };
+      })
       : null;
     const kitFailed = kitRun && isFailed(kitRun) ? kitRun.failed : null;
     const kit = kitRun && !isFailed(kitRun) ? kitRun : null;
@@ -1352,7 +1361,7 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
             // Every theme and treatment id that resolves: the colourway looks, then the palettes'.
             ...brandCheckCatalog(opts.catalog ? withColourwayLooks(opts.catalog, ds.doc) : null),
             // The partner kit's colours and logos are the guest's own, not off-brand values.
-            ...(opts.partnerKit ? { guest: { colours: opts.partnerKit.colours.map((c) => c.value), assets: partnerKitLogoIds(opts.partnerKit) } } : {}),
+            ...(partnerKits.length ? { guest: { colours: partnerKits.flatMap(kit => kit.colours.map(c => c.value)), assets: partnerKits.flatMap(partnerKitLogoIds) } } : {}),
           });
           const rules = checkDesignHouseRules(boxes, brandSystemOf(ds.doc)?.rules ?? [], ds.doc, {
             ...(theme ? { theme } : {}),

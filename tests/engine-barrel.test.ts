@@ -20,7 +20,7 @@ const EXPECTED: readonly string[] = [
   'AUDIO_STRIP_FORMATS', 'AudioInspection', 'AudioMetadataItem', 'AudioStripFormat', 'audioMetadataResidual',
   'inspectAudioMetadata', 'sniffAudioFormat', 'stripAudioMetadata',
   // Additive partner kits (plans/82 M8): the kit reader and its two colour proposers.
-  'PartnerKitReadResult', 'checkPartnerKit', 'partnerKitColoursFromInks', 'partnerKitColoursFromTokens', 'partnerKitLogoIds', 'readPartnerKit',
+  'PartnerKitReadResult', 'checkPartnerKit', 'partnerKitColoursFromInks', 'partnerKitColoursFromTokens', 'partnerKitFromBrandPage', 'partnerKitLogoIds', 'readPartnerKit',
   // Additive guest-mark checks (plans/82 M8): partner marks against their kit's rules.
   'GuestMarkMeasure', 'GuestMarkReport', 'GuestMarkUnmeasured', 'GuestMarkUnmeasuredCode', 'checkGuestMarks', 'guestRecolourFrom', 'guestUnmeasuredText', 'BrandCheckGuestOpts',
   // Additive `_kit` (plans/82 M8): a piece's partner kit attachment in a link and a saved session.

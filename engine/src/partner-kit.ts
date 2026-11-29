@@ -30,6 +30,7 @@ import {
 import { colorToHex, createTokenSet, toSwatch } from './tokens.ts';
 import { colorToHexString, parseColor } from './css-color.ts';
 import { hexToOklch } from './brand-derive.ts';
+import type { BrandPageV1 } from '@lolly-tools/core/brand-page-v1';
 
 let validator: ValidateFunction<PartnerKitV1> | undefined;
 function schemaValidator(): ValidateFunction<PartnerKitV1> {
@@ -102,7 +103,7 @@ export function readPartnerKit(input: unknown): PartnerKitV1 | null {
   return result.ok ? result.kit : null;
 }
 
-/** The catalog asset ids a kit's logos name, in surface order (light, dark, mark). */
+/** The catalog asset ids a kit's logos use, in surface order (light, dark, mark, mono). */
 export function partnerKitLogoIds(kit: Pick<PartnerKitV1, 'logos'>): string[] {
   const ids: string[] = [];
   for (const surface of PARTNER_KIT_LOGO_SURFACES) {
@@ -213,6 +214,36 @@ export function partnerKitColoursFromTokens(doc: unknown): PartnerKitColourV1[] 
     }
   }
   return out;
+}
+
+/** Make a kit from a page's stated values and the caller's pinned mark references. No placement rule is inferred. */
+export function partnerKitFromBrandPage(
+  page: Pick<BrandPageV1, 'id' | 'name' | 'usage' | 'revision'>,
+  logos: PartnerKitV1['logos'],
+  tokens: unknown,
+  reference: string,
+): PartnerKitReadResult {
+  const colours: PartnerKitColourV1[] = [];
+  const light = lightThemeName(tokens);
+  const set = createTokenSet(tokens, light ? { theme: light } : {});
+  const paths: ReadonlyArray<[PartnerKitColourRoleV1, readonly string[]]> = [
+    ...TOKEN_SLOT_PATHS, ['text', ['color.semantic.text']], ['surface', ['color.semantic.surface']],
+  ];
+  for (const [role, candidates] of paths) {
+    for (const path of candidates) {
+      const entry = set.get(path);
+      if (entry?.type !== 'color') continue;
+      const value = opaqueHex(toSwatch(entry).value);
+      if (!value) continue;
+      colours.push({ role, name: (namedElsewhere(set, value) ?? ROLE_WORD[role]).slice(0, PARTNER_KIT_MAX_COLOUR_NAME), value });
+      break;
+    }
+  }
+  return checkPartnerKit({
+    schemaVersion: 1, id: page.id, label: page.name, logos, colours,
+    ...(page.usage === undefined ? {} : { usage: page.usage }),
+    source: { kind: 'brand-page', reference, revision: page.revision },
+  });
 }
 
 /** A colour no darker than this, with almost no chroma, is a knockout and not an ink. */

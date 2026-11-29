@@ -18,10 +18,12 @@ import { lstat, readFile, realpath } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 
 import type { BrandPageFileV1, BrandPageLogoV1, BrandPageV1 } from '@lolly-tools/core/brand-page-v1';
+import type { PartnerKitLogoSurfaceV1, PartnerKitV1 } from '@lolly-tools/core/partner-kit-v1';
 
 import { brandPageDigest, brandPageSvgProblem } from '../../../engine/src/brand-page.ts';
 import { bytesToHex, sha256 } from '../../../engine/src/bytes.ts';
 import { createNetAPI } from './net.ts';
+import { partnerKitFromBrandPage } from '../../../engine/src/partner-kit.ts';
 
 const MAX_MANIFEST_BYTES = 4 * 1024 * 1024;
 const MAX_FILE_BYTES = 32 * 1024 * 1024;
@@ -46,7 +48,7 @@ export interface ReadBrandPage {
   /** A file's bytes, once they match the manifest. */
   file(path: string): Promise<Uint8Array>;
   /** The page's current logo for a surface. Null when it lists none. */
-  logo(surface: 'light' | 'dark'): BrandPageLogoV1 | null;
+  logo(surface: 'light' | 'dark' | 'mono'): BrandPageLogoV1 | null;
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -152,6 +154,7 @@ export async function readBrandPage(source: string, opts: ReadBrandPageOptions =
       return bytes;
     },
     logo(surface) {
+      if (surface === 'mono') return [...logos].filter(l => l.mono === true).sort((a, b) => a.id.localeCompare(b.id))[0] ?? null;
       // The logo the brand leads with on this surface, then one drawn for it, then one for any surface. Colour before mono in each.
       const rank = (l: BrandPageLogoV1): number => (l.surface === surface ? (l.primary === true ? 0 : 2) : l.surface === 'any' ? 4 : 6) + (l.mono ? 1 : 0);
       return [...logos].sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1))[0] ?? null;
@@ -167,4 +170,43 @@ export async function readBrandPageLogo(page: ReadBrandPage, logo: BrandPageLogo
     if (problem) throw new BrandPageReadError('BRAND_PAGE_INVALID', `${logo.path}: ${problem}`);
   }
   return bytes;
+}
+
+export interface BrandPageKitMark {
+  surface: PartnerKitLogoSurfaceV1;
+  logo: BrandPageLogoV1;
+  bytes: Uint8Array;
+  source: string;
+}
+
+/** Read only published marks and colours, retaining the page's words and each file's source. */
+export async function readBrandPageKit(source: string, rootName: string, opts: ReadBrandPageOptions = {}): Promise<{ kit: PartnerKitV1; marks: BrandPageKitMark[] }> {
+  if (!/^[a-z0-9]+$/.test(rootName)) throw new BrandPageReadError('KIT_ROOT_INVALID', 'The asset root name must contain lowercase letters and digits.');
+  const page = await readBrandPage(source, opts);
+  const reference = /^[a-z][a-z0-9+.-]*:\/\//i.test(source) ? source : resolve(source);
+  const logos: PartnerKitV1['logos'] = {};
+  const marks: BrandPageKitMark[] = [];
+  for (const surface of ['light', 'dark', 'mono'] as const) {
+    const logo = page.logo(surface);
+    // The legacy single-logo reader may fall back to the opposite ground. A kit must not label that fallback as an approved variant.
+    if (!logo || (surface !== 'mono' && logo.surface !== surface && logo.surface !== 'any')) continue;
+    const bytes = await readBrandPageLogo(page, logo);
+    const fileSource = /^https?:\/\//i.test(reference)
+      ? new URL(logo.path, reference.endsWith('/') ? reference : `${reference}/`).href
+      : join(reference, ...logo.path.split('/'));
+    logos[surface] = { id: `${rootName}/${page.manifest.id}/${surface}`, version: 1 };
+    marks.push({ surface, logo, bytes, source: fileSource });
+  }
+  const tokenFile = page.manifest.files.find(file => file.role === 'tokens');
+  let tokens: unknown = {};
+  if (tokenFile) {
+    try { tokens = JSON.parse(new TextDecoder().decode(await page.file(tokenFile.path))); }
+    catch (error) {
+      if (error instanceof BrandPageReadError) throw error;
+      throw new BrandPageReadError('BRAND_PAGE_INVALID', `${tokenFile.path} is not JSON`);
+    }
+  }
+  const result = partnerKitFromBrandPage(page.manifest, logos, tokens, reference);
+  if (!result.ok) throw new BrandPageReadError('KIT_INVALID', result.issues[0]!.message);
+  return { kit: result.kit, marks };
 }

@@ -90,6 +90,27 @@
               "maximum": 1000000
             }
           }
+        },
+        "mono": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "version"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9_-]+){0,7}$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
         }
       }
     },
@@ -205,13 +226,43 @@
             "tokens",
             "lolly",
             "logos",
-            "manual"
+            "manual",
+            "brand-page"
           ]
         },
         "reference": {
           "type": "string",
           "minLength": 1,
           "maxLength": 200
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "short": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "statement": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "contact": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://",
+          "maxLength": 2000
         }
       }
     }

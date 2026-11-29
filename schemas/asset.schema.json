@@ -93,7 +93,7 @@
     "description": { "type": "string" },
     "type": {
       "type": "string",
-      "enum": ["vector", "raster", "video", "audio", "lottie", "model", "lut", "palette", "tokens", "font", "profile", "ratecard", "text", "data", "skill"]
+      "enum": ["vector", "raster", "video", "audio", "lottie", "model", "lut", "palette", "tokens", "font", "profile", "ratecard", "text", "data", "skill", "partner-kit"]
     },
     "version": {
       "type": "string",

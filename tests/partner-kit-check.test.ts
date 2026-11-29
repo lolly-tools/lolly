@@ -32,6 +32,31 @@ function kit(rules: PartnerKitV1['rules']): PartnerKitV1 {
 const SIZE = kit({ minSize: { px: 96, mm: 20 } });
 const SPACE = kit({ clearSpace: { value: 0.5, unit: 'mark-height' } });
 
+test('guest marks: mono references are checked like the other surfaces', () => {
+  const mono = { ...SIZE, logos: { mono: { id: LOGO, version: 1 } } };
+  assert.deepEqual(checkGuestMarks([markBox()], mono), checkGuestMarks([markBox()], SIZE));
+});
+
+test('guest marks: one check measures every supplied kit and retains the singular option', async () => {
+  const second: PartnerKitV1 = { ...SIZE, id: 'harbour', label: 'Harbour Shire Water', logos: { mono: { id: 'guests/harbour/mono', version: 1 } } };
+  const boxes = [markBox(), markBox({ id: 'other', image: second.logos.mono!.id, x: 500 })];
+  const bytes = new TextEncoder().encode(JSON.stringify(boxes));
+  const report = await checkFile(bytes, 'guests.json', { partnerKit: SIZE, partnerKits: [second], designSystem: null, browser: 'off', textMeasure: false });
+  const findings = report.findings.filter(f => f.code === 'brand.mark.min-size');
+  assert.equal(findings.length, 2, JSON.stringify(report.findings));
+  assert.match(report.families.brand.reason!, /Northwind IT/);
+  assert.match(report.families.brand.reason!, /Harbour Shire Water/);
+});
+
+test('guest marks: a mark from another supplied kit cannot become the background', async () => {
+  const second: PartnerKitV1 = { ...SPACE, id: 'harbour', label: 'Harbour Shire Water', logos: { mono: { id: 'guests/harbour/mono', version: 1 } } };
+  const boxes = [markBox({ id: 'under', image: second.logos.mono!.id }), markBox()];
+  const report = await checkFile(new TextEncoder().encode(JSON.stringify(boxes)), 'guests.json', {
+    partnerKits: [SPACE, second], designSystem: null, browser: 'off', textMeasure: false,
+  });
+  assert.equal(report.findings.filter(f => f.code === 'brand.mark.clear-space').length, 2);
+});
+
 // A mark drawn to fill its box, so it is placed exactly without the logo's proportions;
 // the tests of a contained logo say `fit: 'contain'`.
 const markBox = (extra: Record<string, unknown> = {}): Record<string, unknown> =>

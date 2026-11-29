@@ -46,6 +46,7 @@ import { readStdin } from './run.ts';
 export interface CheckCliOptions {
   json?: boolean;
   strict?: boolean;
+  kits?: readonly string[];
 }
 
 const BROWSER_MODES = ['auto', 'off', 'require'] as const;
@@ -203,6 +204,10 @@ export async function checkCli(positionals: string[], flags: Record<string, stri
     if (!Number.isInteger(pageCap) || pageCap < 1 || pageCap > 100)
       throw usageError(`--page-cap must be a whole number from 1 to 100 (got "${flags['page-cap']}").`, 'BAD_FLAG_VALUE');
   }
+  const kitPaths = opts.kits ?? (flags.kit === undefined ? [] : [flags.kit]);
+  if (kitPaths.some(path => !path)) throw usageError('--kit needs a value.', 'MISSING_FLAG_VALUE');
+  if (kitPaths.filter(path => path === '-').length + (positionals[0] === '-' ? 1 : 0) > 1)
+    throw usageError('Standard input can supply only one file per check.', 'BAD_FLAG_VALUE');
   const { bytes, name } = await readInput(positionals[0] ?? '');
 
   const checkOpts: CheckFileOptionsV1 = {
@@ -219,7 +224,12 @@ export async function checkCli(positionals: string[], flags: Record<string, stri
     checkOpts.source = source;
   }
   if (flags.edits !== undefined) checkOpts.edits = await readEdits(flags.edits, flags.source);
-  if (flags.kit !== undefined) checkOpts.partnerKit = await readKit(flags.kit);
+  if (kitPaths.length === 1) checkOpts.partnerKit = await readKit(kitPaths[0]!);
+  else if (kitPaths.length) {
+    const kits: NonNullable<CheckFileOptionsV1['partnerKit']>[] = [];
+    for (const path of kitPaths) kits.push(await readKit(path));
+    checkOpts.partnerKits = kits;
+  }
   // The brand family needs a design system for a document, and for a .pptx, whose
   // painted colours it reads (plan 291 M4); any other export skips that family.
   if (/\.(json|lolly|pptx)$/i.test(name)) {

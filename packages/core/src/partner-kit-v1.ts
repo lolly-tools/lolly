@@ -46,8 +46,8 @@ export const PARTNER_KIT_MAX_SKILLS = 16;
 /** The longest source reference, in characters. */
 export const PARTNER_KIT_MAX_SOURCE_REFERENCE = 200;
 
-/** The logos a kit can pin: for light surfaces, for dark surfaces and the square mark. */
-export const PARTNER_KIT_LOGO_SURFACES = ['light', 'dark', 'mark'] as const;
+/** The logos a kit can pin: for light surfaces, for dark surfaces, the square mark and a one-colour mark. */
+export const PARTNER_KIT_LOGO_SURFACES = ['light', 'dark', 'mark', 'mono'] as const;
 export type PartnerKitLogoSurfaceV1 = (typeof PARTNER_KIT_LOGO_SURFACES)[number];
 
 /** Closed: what a colour picker groups by and what a lockup generator will read later. */
@@ -63,7 +63,7 @@ export const PARTNER_KIT_CLEAR_SPACE_UNITS = ['mark-height'] as const;
 export type PartnerKitClearSpaceUnitV1 = (typeof PARTNER_KIT_CLEAR_SPACE_UNITS)[number];
 
 /** Where a kit came from, for the line that says so. Never bytes and never a fetched URL. */
-export const PARTNER_KIT_SOURCE_KINDS = ['tokens', 'lolly', 'logos', 'manual'] as const;
+export const PARTNER_KIT_SOURCE_KINDS = ['tokens', 'lolly', 'logos', 'manual', 'brand-page'] as const;
 export type PartnerKitSourceKindV1 = (typeof PARTNER_KIT_SOURCE_KINDS)[number];
 
 /** A kit id: the company id, lowercase letters, digits and hyphens. */
@@ -104,12 +104,14 @@ export interface PartnerKitV1 {
   id: string;
   /** The company's name when the kit was saved. */
   label: string;
+  short?: string;
+  usage?: { statement?: string; contact?: string; url?: string };
   logos: Partial<Record<PartnerKitLogoSurfaceV1, PartnerKitLogoV1>>;
   colours: PartnerKitColourV1[];
   rules?: PartnerKitRulesV1;
   /** Reserved for skills per kit. Nothing reads the field yet. */
   skills?: string[];
-  source?: { kind: PartnerKitSourceKindV1; reference?: string };
+  source?: { kind: PartnerKitSourceKindV1; reference?: string; revision?: string };
 }
 
 /**

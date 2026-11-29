@@ -16,7 +16,8 @@ import { fileURLToPath } from 'node:url';
 
 import { brandPageDigest, buildBrandPage, type BrandPageInputV1 } from '../engine/src/brand-page.ts';
 import { sha256Hex } from '../engine/src/bytes.ts';
-import { readBrandPage, readBrandPageLogo } from '../packages/node-shell/src/brand-page-read.ts';
+import { readBrandPage, readBrandPageLogo, readBrandPageKit } from '../packages/node-shell/src/brand-page-read.ts';
+import { lollyDemoPageInput } from './fixtures/brand-page/lolly-demo.ts';
 import { terminalSafe } from '../shells/cli/src/block-files.ts';
 
 const BIN = fileURLToPath(new URL('../shells/cli/bin/lolly.ts', import.meta.url));
@@ -96,6 +97,30 @@ test('a folder reads, with the logo for each surface', async () => {
   assert.equal(logos.length, 4, 'the manifest lists its logos');
   for (const logo of logos) assert.ok(page.manifest.files.some(f => f.path === logo.path), `${logo.path} is a listed file`);
   assert.equal(new TextDecoder().decode(await readBrandPageLogo(page, page.logo('light')!)).includes('<svg'), true);
+});
+
+test('Lolly Demo reads as a kit from its published address, preserving each file and the usage text', async () => {
+  const built = await buildBrandPage(lollyDemoPageInput());
+  const files = new Map(built.files.map(file => [file.path, file.bytes]));
+  const asked: string[] = [];
+  const fetchImpl: typeof fetch = async input => {
+    const address = String(input);
+    asked.push(address);
+    const bytes = files.get(new URL(address).pathname.slice('/brand/'.length));
+    return bytes ? new Response(new Uint8Array(bytes).buffer) : new Response(null, { status: 404 });
+  };
+  const { kit, marks } = await readBrandPageKit('https://example.test/brand/', 'guests', { fetchImpl });
+  assert.equal(kit.label, 'Lolly Demo');
+  assert.deepEqual(kit.usage, built.manifest.usage);
+  assert.deepEqual(kit.source, { kind: 'brand-page', reference: 'https://example.test/brand/', revision: built.manifest.revision });
+  assert.deepEqual(Object.keys(kit.logos), ['light', 'dark', 'mono']);
+  for (const mark of marks) {
+    assert.deepEqual(mark.bytes, new Uint8Array(files.get(mark.logo.path)!));
+    assert.equal(mark.source, `https://example.test/brand/${mark.logo.path}`);
+  }
+  assert.ok(kit.colours.some(colour => colour.role === 'primary'));
+  assert.equal(kit.rules, undefined);
+  assert.ok(asked.every(url => url.startsWith('https://example.test/brand/')));
 });
 
 test('the logo a brand leads with on a surface wins, ahead of another name or a mono, and an old page has none', async () => {
