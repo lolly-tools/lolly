@@ -93,9 +93,13 @@ test('surface treatment keeps explicit colours and transparent exports', async (
   const rt = await createRuntime(tool, host(), { ground: 'surface', background: '#123456', ink: '#ffffff', accent: '#ffff00' });
   assert.equal(rt.getHydratedString('{{surfacePaper}}'), '#123456');
   assert.equal(rt.getHydratedString('{{surfaceInk}}'), '#ffffff');
+  // The Lead ground is the design system's lead colour. A colour the person set for the accent
+  // stays the accent: it colours shapes, and no longer recolours the ground (plan 378 M2).
   await rt.setInput('ground', 'lead');
-  assert.equal(rt.getHydratedString('{{surfacePaper}}'), '#ffff00');
-  assert.ok(makeColorApi().contrast(rt.getHydratedString('{{surfaceInk}}'), '#ffff00') >= 4.5);
+  const lead = createTokenSet(doc).resolve('{color.semantic.primary}') as string;
+  assert.equal(rt.getHydratedString('{{surfacePaper}}').toLowerCase(), lead.toLowerCase());
+  assert.equal(rt.getHydratedString('{{surfaceAccent}}'), '#ffff00');
+  assert.ok(makeColorApi().contrast(rt.getHydratedString('{{surfaceInk}}'), lead) >= 4.5);
   rt.destroy();
   const card = await loadTool('link-card', fetchTool);
   const transparent = await createRuntime(card, host(), { ground: 'lead', transparentBg: true });
