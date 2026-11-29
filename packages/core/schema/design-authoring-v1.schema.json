@@ -33,7 +33,8 @@
         "$tint",
         "$field",
         "$text",
-        "$line"
+        "$line",
+        "$when"
       ],
       "description": "The authoring keys a single row may carry. Any other key starting with $ is refused."
     },
@@ -71,7 +72,8 @@
         "$tint",
         "$field",
         "$text",
-        "$line"
+        "$line",
+        "$when"
       ],
       "description": "The authoring keys a macro template or item value may carry; the macro row holds $in."
     },
@@ -89,7 +91,8 @@
         "$theme",
         "$themes",
         "$fields",
-        "$communication"
+        "$communication",
+        "$responsive"
       ],
       "description": "Top-level inputs beside boxes, stripped before validation."
     },
@@ -182,6 +185,49 @@
       ],
       "description": "The codes an expansion note carries."
     },
+    "responsive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "minType", "serves"],
+      "properties": {
+        "reference": { "$ref": "#/$defs/positivePair" },
+        "minType": { "type": "string", "pattern": "^[0-9]*\\.?[0-9]+(px|pt|pc|mm|cm|in)$" },
+        "serves": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["aspect", "shortSide"],
+          "properties": {
+            "aspect": { "$ref": "#/$defs/positivePair" },
+            "shortSide": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    },
+    "positivePair": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "when": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "portrait": { "$ref": "#/$defs/orientationAlternate" },
+        "square": { "$ref": "#/$defs/orientationAlternate" },
+        "landscape": { "$ref": "#/$defs/orientationAlternate" }
+      }
+    },
+    "orientationAlternate": {
+      "type": "object",
+      "propertyNames": {
+        "enum": ["layoutGapX", "layoutGapY", "layoutPadTop", "layoutPadRight", "layoutPadBottom", "layoutPadLeft", "layoutMarginTop", "layoutMarginRight", "layoutMarginBottom", "layoutMarginLeft", "layoutMinW", "layoutMinH", "layoutMaxW", "layoutMaxH", "layoutX", "layoutY", "layout", "layoutDirection", "layoutWrap", "layoutAlign", "layoutAlignContent", "layoutJustify", "layoutJustifyItems", "layoutW", "layoutH", "layoutOrder", "layoutAbsolute", "layoutSelf", "layoutJustifySelf", "layoutRow", "layoutColumn", "layoutRowSpan", "layoutColumnSpan", "layoutArea", "layoutAngle", "hidden", "$style", "align", "valign"]
+      },
+      "properties": {
+        "$style": { "type": "string", "minLength": 1 },
+        "hidden": { "type": "boolean" }
+      }
+    },
     "number": {
       "oneOf": [
         {
@@ -215,6 +261,13 @@
         }
       }
     },
+    "length": {
+      "oneOf": [
+        { "$ref": "#/$defs/number" },
+        { "type": "string", "pattern": "^-?[0-9]*\\.?[0-9]+(px|pt|pc|mm|cm|in)$" }
+      ],
+      "description": "An explicit unit is held during responsive staging."
+    },
     "textStyle": {
       "type": "object",
       "additionalProperties": false,
@@ -225,7 +278,7 @@
           "minLength": 1
         },
         "fontSize": {
-          "$ref": "#/$defs/number"
+          "$ref": "#/$defs/length"
         },
         "weight": {
           "oneOf": [
@@ -259,7 +312,7 @@
           "$ref": "#/$defs/valign"
         },
         "pad": {
-          "$ref": "#/$defs/number"
+          "$ref": "#/$defs/length"
         },
         "fg": {
           "type": "string",
@@ -432,7 +485,8 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 160
-        }
+        },
+        "$when": { "$ref": "#/$defs/when" }
       },
       "not": {
         "required": [
@@ -593,7 +647,8 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 160
-        }
+        },
+        "$when": { "$ref": "#/$defs/when" }
       },
       "not": {
         "anyOf": [
@@ -1267,6 +1322,7 @@
         "$fields": {
           "$ref": "#/$defs/fields"
         },
+        "$responsive": { "$ref": "#/$defs/responsive" },
         "$communication": {
           "type": "string",
           "minLength": 1,

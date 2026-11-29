@@ -1,0 +1,27 @@
+{
+  "$fields": {
+    "place": { "label": "Place", "type": "text", "max": 40, "required": true },
+    "date": { "label": "Date", "type": "text", "max": 24 },
+    "photo": { "label": "Photo", "type": "image" }
+  },
+  "$responsive": { "reference": [1080, 1080], "minType": "7pt", "serves": { "aspect": [0.5, 2], "shortSide": 240 } },
+  "boxes": [
+    { "id": "card", "$artboard": true, "w": 1080, "h": 1080, "bg": "{color.semantic.surface}",
+      "layout": "flex", "layoutDirection": "column", "layoutGapX": 40, "layoutGapY": 40,
+      "layoutPadTop": 64, "layoutPadRight": 64, "layoutPadBottom": 64, "layoutPadLeft": 64,
+      "$when": { "landscape": { "layoutDirection": "row" } } },
+    { "id": "photo", "$in": "card", "kind": "image", "layoutW": "fill", "layoutH": "fill", "fit": "cover", "shape": "rounded", "radius": 24,
+      "image": "lolly/demo/lolly-spin", "$field": "photo" },
+    { "id": "words", "$in": "card", "kind": "box", "bg": "transparent",
+      "layout": "flex", "layoutDirection": "column", "layoutGapY": 24, "layoutW": "fill", "layoutH": "hug",
+      "$when": { "landscape": { "layoutH": "fill", "layoutJustify": "center" } } },
+    { "id": "place", "layoutOwner": "words", "$style": "title", "layoutW": "fill", "layoutH": "hug",
+      "fontSize": 96, "lineHeight": 1.05, "weight": 700,
+      "text": "Harbour hall", "$field": "place" },
+    { "id": "when", "layoutOwner": "words", "$style": "body", "layoutW": "fill", "layoutH": "hug",
+      "fontSize": 40, "lineHeight": 1.25,
+      "text": "Open day, Saturday 14 March", "$text": "Open day, {{date}}" },
+    { "id": "code", "layoutOwner": "words", "kind": "image", "w": "25mm", "h": "25mm", "layoutSelf": "start",
+      "image": "https://lolly.tools/tool/qr-code.svg?url=https%3A%2F%2Fexample.com" }
+  ]
+}

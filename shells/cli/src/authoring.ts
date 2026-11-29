@@ -11,7 +11,8 @@
  * read only when the document carries an authoring key, so a stored document costs
  * nothing extra and comes back as it was.
  */
-import { designBrief, expandDesignAuthoringDocument, hasDesignAuthoring, type DesignAuthoringNote } from '@lolly/engine';
+import { designBrief, expandDesignAuthoringDocument, hasDesignAuthoring, hasDesignResponsive, stageDesignDocument, createDesignLayoutEvaluator, createDesignLayoutMeasurer, measureDesignText, textMeasureSpecOfRow, type DesignAuthoringNote } from '@lolly/engine';
+import type { ResolvedSizeEntryV1 } from '@lolly-tools/core/size-sets-v1';
 import type { DesignInputV1, DesignTextRecipeV1 } from '@lolly-tools/core/design-tool-v1';
 import { readFile } from 'node:fs/promises';
 import { refused } from './exit-codes.ts';
@@ -43,10 +44,23 @@ export async function authoringBrief(flags: { file?: string; theme?: string }): 
  */
 export async function lowerDesignDocument(
   doc: unknown,
-  opts: { file?: string; theme?: string; what?: string; fields?: Record<string, unknown> } = {},
+  opts: { file?: string; theme?: string; what?: string; fields?: Record<string, unknown>; size?: ResolvedSizeEntryV1; samplesOnly?: boolean } = {},
 ): Promise<LoweredDocumentV1> {
   const brief = hasDesignAuthoring(doc) ? await authoringBrief(opts) : null;
   try {
+    if (hasDesignResponsive(doc)) {
+      const { loadLayoutKernel } = await import('@lolly-tools/node-shell/layout-kernel-node');
+      const { createNodeTextShaper, measureFontsFromBrief } = await import('@lolly-tools/node-shell/text-measure');
+      const fonts = measureFontsFromBrief(brief), shaper = createNodeTextShaper();
+      const evaluate = createDesignLayoutEvaluator(await loadLayoutKernel(), createDesignLayoutMeasurer(shaper, fonts, JSON.stringify(fonts), undefined, true));
+      const result = await stageDesignDocument(doc, opts.size, {
+        brief, fields: opts.fields, ...(opts.theme ? { theme: opts.theme } : {}),
+        layout: { evaluate: request => evaluate(request.boxes, request.tracks) },
+        measure: row => measureDesignText(textMeasureSpecOfRow(row, fonts), shaper),
+      });
+      if (result.findings.length && !opts.samplesOnly) throw refused(result.findings.map(finding => `Size ${finding.size}, layer ${finding.id}, ${finding.code}: ${finding.message}`).join('\n'), 'SIZE_REFUSED');
+      return result;
+    }
     return expandDesignAuthoringDocument(doc, { brief, fields: opts.fields, ...(opts.theme ? { theme: opts.theme } : {}) });
   } catch (err) {
     throw refused(`${opts.what ? `${opts.what}: ` : ''}${authoringErrorMessage(err)}`, 'AUTHORING_INVALID');

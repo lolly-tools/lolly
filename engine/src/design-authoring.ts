@@ -377,6 +377,7 @@ interface Placement { offset: Point; at: 'item' | 'artboard'; defaultW?: number 
  * given, points at each of its keys (a macro row takes its keys from a template and an item).
  */
 function lowerRow(ctx: Ctx, row: Rec, pointer: string, placed: Placement | null, keyAt?: (key: string) => string): Rec {
+  if (row.$when !== undefined) throw new Error(`${pointer}/$when: use stageDesignDocument with a $responsive document.`);
   const at = keyAt ?? ((key: string): string => `${pointer}/${seg(key)}`);
   for (const key of dollarKeys(row)) {
     if (!ROW_KEYS.has(key)) {
@@ -982,6 +983,7 @@ export function expandDesignAuthoringDocument(
   }
   if (!record(doc)) throw new Error('/: a Design document is a rows array, an object with boxes, or Design input values.');
   const holder = record(doc.values) ? doc.values : doc;
+  if (holder.$responsive !== undefined || doc.$responsive !== undefined) throw new Error('/$responsive: use stageDesignDocument to resolve responsive authoring.');
   const at = holder === doc ? '' : '/values';
   let boxes: unknown = holder.boxes;
   if (typeof boxes === 'string') {

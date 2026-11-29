@@ -16,6 +16,7 @@ const MAX_LAYOUT_TRACKS_PER_AXIS = 1024; // Tracks and one-based grid cell indic
 const MAX_LAYOUT_GRID_CELLS = 65536; // Grid cells and auto-placement candidates per container.
 const MAX_LAYOUT_GRID_WORK = 262144; // Occupancy and candidate visits per request.
 const MAX_LAYOUT_PASSES = 16; // Nested reflow passes per evaluation.
+const LAYOUT_SETTLE_TOLERANCE = 0.001; // Pixels. Two repeating states this close are one layout.
 const MAX_LAYOUT_REFLOW_WORK = 320000; // Aggregate member and descendant visits per evaluation.
 const MAX_LAYOUT_SOLVER_CACHE_ENTRIES = 8; // Request results per container.
 const MAX_LAYOUT_SOLVER_CACHE_BYTES = 16 * 1024 * 1024; // Aggregate UTF-16 key bytes.
@@ -701,8 +702,11 @@ export function createDesignLayoutEvaluator(solve: LayoutSolver, measure?: Layou
         memo.delete(k);
       }
     try {
+      // Geometry two passes back, to recognise two states that repeat.
+      let earlier: string[] | undefined;
       for (; passes < MAX_LAYOUT_PASSES; passes++) {
         const before = boxes.map((r) => [r.x, r.y, r.w, r.h, r.rot].join(','));
+        const beforeValues = boxes.map((r) => [r.x, r.y, r.w, r.h, r.rot]);
         for (const group of intrinsicGroups) {
           const n = byId.get(id(group))!;
           boxes[n] = measureGroupBounds(boxes[n]!, boxes, children, visit);
@@ -877,6 +881,26 @@ export function createDesignLayoutEvaluator(solve: LayoutSolver, measure?: Layou
           }
         }
         if (boxes.every((r, n) => before[n] === [r.x, r.y, r.w, r.h, r.rot].join(','))) break;
+        // A container solved from inside and again as a member can trade the last bits of a
+        // number on every pass. Two states that repeat exactly and sit within the tolerance
+        // are one layout. A wider swing, such as a line that wraps and unwraps, is still refused.
+        if (
+          earlier &&
+          boxes.every((r, n) => earlier![n] === [r.x, r.y, r.w, r.h, r.rot].join(',')) &&
+          boxes.every((r, n) =>
+            [r.x, r.y, r.w, r.h, r.rot].every((value, k) => {
+              const was = beforeValues[n]![k];
+              return (
+                value === was ||
+                (typeof value === 'number' &&
+                  typeof was === 'number' &&
+                  Math.abs(value - was) < LAYOUT_SETTLE_TOLERANCE)
+              );
+            })
+          )
+        )
+          break;
+        earlier = before;
       }
       if (passes === 16)
         throw new Error(

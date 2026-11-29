@@ -93,7 +93,14 @@ export type DesignFindingIdV1 =
   | 'design.artboard.unnamed'
   | 'design.artboard.empty'
   | 'design.image.local-path'
-  | 'design.gradient.stops-cut';
+  | 'design.gradient.stops-cut'
+  | 'responsive.serves.aspect'
+  | 'responsive.serves.shortSide'
+  | 'responsive.minType'
+  | 'responsive.text'
+  | 'responsive.held'
+  | 'responsive.minimum'
+  | 'responsive.bounds';
 
 export interface DesignFindingV1 {
   id: DesignFindingIdV1;

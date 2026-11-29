@@ -46,7 +46,8 @@ export function createDesignLayoutMeasurer(
   shaper: TextShaperV1,
   fonts: TextMeasureFontsV1,
   resourceRevision: string,
-  keyByteBudget = 4 * 1024 * 1024
+  keyByteBudget = 4 * 1024 * 1024,
+  includeInk = false,
 ): LayoutMeasure {
   const cache = new Map<string, { width: number; height: number }>();
   let keyBytes = 0;
@@ -62,7 +63,7 @@ export function createDesignLayoutMeasurer(
       throw new Error(`The layout font cannot draw ${measured.uncovered.join(', ')}.`);
     const result = {
       width: Math.max(0, ...measured.lines.map((line) => line.width)) + 2 * measured.pad,
-      height: measured.height,
+      height: includeInk ? Math.max(measured.height, measured.scrollHeight) + 2 * (spec.strokeW ?? 0) : measured.height,
     };
     const concurrent = cache.get(key);
     if (concurrent) return concurrent;

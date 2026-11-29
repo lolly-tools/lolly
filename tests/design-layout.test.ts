@@ -304,3 +304,25 @@ test('materialized static frame members follow outer layout movement without sca
       }
     }
 });
+test('two repeating states within a thousandth of a pixel are one layout; a wider swing is refused', async () => {
+  // A solver whose answer for the first member depends on the width it was asked about, so the
+  // evaluation alternates between two states for ever.
+  const swinging = (amount: number) =>
+    createDesignLayoutEvaluator((request) => {
+      const answer = solve(request);
+      const wide = request.items[0]!.bounds[2]! - request.items[0]!.bounds[0]! > 100 + amount / 2;
+      const member = [...answer.bounds[1]!];
+      const right = member[0]! + 100 + (wide ? 0 : amount);
+      member[2] = right;
+      member[4] = right;
+      return { ...answer, bounds: [answer.bounds[0]!, member, ...answer.bounds.slice(2)] };
+    });
+  const rows = [root(), child('a'), child('b')];
+  const close = await swinging(0.0000001)(rows);
+  assert.deepEqual(close.findings, []);
+  assert.ok(close.passes < 16, `${close.passes} passes`);
+  near(close.boxes[1]!.w, 100);
+  const far = await swinging(5)(rows);
+  assert.equal(far.findings[0]?.code, 'layout.evaluation');
+  assert.match(far.findings[0]!.message, /did not settle within 16 passes/);
+});

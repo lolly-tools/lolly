@@ -25,6 +25,12 @@ export function sizeParams(size: ResolvedSizeEntryV1): Record<string, string> {
   return { width: String(size.width), height: String(size.height), unit: size.unit, dpi: String(size.dpi ?? 300) };
 }
 
+export function requestedSingleSize(value: string): ResolvedSizeEntryV1 {
+  const match = /^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/.exec(value);
+  if (!match || !(Number(match[1]) > 0 && Number(match[2]) > 0)) throw usageError('--size needs WIDTHxHEIGHT in px.', 'BAD_FLAG_VALUE');
+  return { id: value, width: Number(match[1]), height: Number(match[2]), unit: 'px' };
+}
+
 export function sizeOutputPath(path: string, size: ResolvedSizeEntryV1, format: string): string {
   const extension = extname(path);
   return join(dirname(path), `${basename(path, extension)}-${size.id}.${format}`);

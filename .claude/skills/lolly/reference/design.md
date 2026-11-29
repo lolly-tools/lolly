@@ -117,7 +117,7 @@ stored, and a layer with no `$` key passes through unchanged, so a stored docume
 lowers to itself. Any other `$` key is an error. The contract is
 `design-authoring-v1` (`https://lolly.tools/schemas/design-authoring-v1.schema.json`).
 
-The keys are accepted wherever a Design document goes in:
+Except for responsive staging below, the keys are accepted wherever a Design document goes in:
 
 - MCP: in `inputs.boxes` (with `$styles` and `$theme` beside `boxes` in `inputs`),
   in an `add` operation's `layer` and in a patch's `set`, on every tool that takes
@@ -131,6 +131,98 @@ The keys are accepted wherever a Design document goes in:
   `lolly measure <file> --text-layers` and `lolly package <file>`. Text styles take
   their sizes and colours from the design system `lolly check` uses (`--file`, then
   the terminal's active system, then the content profile).
+
+### One artboard at several sizes: `$responsive` and `$when`
+
+For a template that must change size, start with one artboard whose `layout` is
+`flex` or `grid`. Members use `layoutW` and `layoutH`: `fill` takes the available
+space, `hug` measures content, and `fixed` keeps the scaled dimension. Text that
+hugs wraps at its new width and pushes the following members. Grid `fr` and `%`
+tracks divide the new space through the same layout solver the app uses.
+
+Put `$responsive` beside `boxes`:
+
+```json
+{
+  "reference": [1080, 1080],
+  "minType": "7pt",
+  "serves": { "aspect": [0.5, 2], "shortSide": 240 }
+}
+```
+
+`reference` is the authored artboard's width and height in px. `serves.aspect`
+is an inclusive width-to-height range; `serves.shortSide` is the minimum shorter
+dimension in layout px at 96 per inch. `minType` is a held type floor, compared
+in points after converting layout px at 96 per inch. The scale factor is the
+square root of requested area divided by reference area. Numeric type sizes,
+gaps, padding, radii, strokes, fixed dimensions and offsets take that factor.
+Named styles keep their existing sizes at the reference aspect. A length with
+an explicit unit, such as `"25mm"`, `"0.25pt"` or `"12px"`, stays held. Print
+lengths and artboard dimensions convert to layout px at 96 per inch. The size
+entry's DPI controls raster export resolution and never changes staged geometry.
+An absolute member keeps its scaled offset from the nearest of the artboard's
+nine anchors, chosen by the member's centre.
+
+This card puts its picture above a nested words container, or beside the words
+in landscape. The artboard uses the design system surface token.
+
+```json
+{
+  "$fields": {
+    "place": { "label": "Place", "type": "text", "max": 40, "required": true },
+    "date": { "label": "Date", "type": "text", "max": 24 },
+    "photo": { "label": "Photo", "type": "image" }
+  },
+  "$responsive": { "reference": [1080, 1080], "minType": "7pt", "serves": { "aspect": [0.5, 2], "shortSide": 240 } },
+  "boxes": [
+    { "id": "card", "$artboard": true, "w": 1080, "h": 1080, "bg": "{color.semantic.surface}",
+      "layout": "flex", "layoutDirection": "column", "layoutGapX": 40, "layoutGapY": 40,
+      "layoutPadTop": 64, "layoutPadRight": 64, "layoutPadBottom": 64, "layoutPadLeft": 64,
+      "$when": { "landscape": { "layoutDirection": "row" } } },
+    { "id": "photo", "$in": "card", "kind": "image", "layoutW": "fill", "layoutH": "fill", "fit": "cover", "shape": "rounded", "radius": 24,
+      "image": "lolly/demo/lolly-spin", "$field": "photo" },
+    { "id": "words", "$in": "card", "kind": "box", "bg": "transparent",
+      "layout": "flex", "layoutDirection": "column", "layoutGapY": 24, "layoutW": "fill", "layoutH": "hug",
+      "$when": { "landscape": { "layoutH": "fill", "layoutJustify": "center" } } },
+    { "id": "place", "layoutOwner": "words", "$style": "title", "layoutW": "fill", "layoutH": "hug",
+      "fontSize": 96, "lineHeight": 1.05, "weight": 700,
+      "text": "Harbour hall", "$field": "place" },
+    { "id": "when", "layoutOwner": "words", "$style": "body", "layoutW": "fill", "layoutH": "hug",
+      "fontSize": 40, "lineHeight": 1.25,
+      "text": "Open day, Saturday 14 March", "$text": "Open day, {{date}}" },
+    { "id": "code", "layoutOwner": "words", "kind": "image", "w": "25mm", "h": "25mm", "layoutSelf": "start",
+      "image": "https://lolly.tools/tool/qr-code.svg?url=https%3A%2F%2Fexample.com" }
+  ]
+}
+```
+
+Artboard children use `$in`; children of `words` use `layoutOwner`. `$in` only
+accepts an artboard. Background is `bg`; rounded corners need `shape: "rounded"`
+with `radius`. Gaps are
+`layoutGapX` and `layoutGapY`, and padding has four `layoutPad*` fields.
+`layoutSelf: "start"` aligns the held code; `layoutJustify: "center"` centres
+the words container's children along its column in landscape.
+
+An artboard or member may carry an alternate such as
+`"$when": { "landscape": { "layoutDirection": "row" } }`. These are the first
+fixed `layouts` from plan 191: `portrait` has aspect below 0.9, `square` spans
+0.9 through 1.1, and `landscape` is above 1.1. Missing alternates use the base.
+An alternate can set layout fields, `hidden`, a `$style` id, `align` or `valign`.
+Content and ownership cannot change in an alternate.
+
+`lolly run design --document=card.json --size=1080x1350 --text=live --output=card.svg`
+stages one size. Use `--sizes=notice --file=tokens.json` for a token document's
+size set, with one `<name>-<size id>.svg` per accepted size in set order. A refusal
+reports size, layer and rule, exits 4 and writes no file for that size. The other
+sizes are still attempted. Refusals cover `serves`, type below `minType`, text
+overflow, a held member without room, minimum dimensions and artboard bounds.
+A 728 by 90 strip is outside this example's aspect and short-side ranges.
+
+Responsive staging is available through this CLI run and the engine's
+`stageDesignDocument`. It is not an app control or a `check --sizes` feature.
+Documents without `$responsive` keep their existing lowering and exports; a
+size set selects an existing matching artboard there. Staged results contain
+stored geometry, with the authoring keys and solved layout fields removed.
 
 ### The keys on a layer
 

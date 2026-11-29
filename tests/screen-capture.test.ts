@@ -78,7 +78,7 @@ test('the sensor capabilities still validate (screen is additive, not a replacem
 
 // ─── version ─────────────────────────────────────────────────────────────────
 
-test('ENGINE_VERSION is 1.374.0', () => {
+test('ENGINE_VERSION is 1.375.0', () => {
   // A literal pin: the screencap surface shipped at 1.54, and tools declare
   // ^1.54.0 to require it. session-record only checks the stamp equals whatever
   // ENGINE_VERSION happens to be (tautological) - this catches an errant bump.
@@ -645,7 +645,8 @@ test('ENGINE_VERSION is 1.374.0', () => {
   // 1.372.0 reads a design system's size sets. Capture is unchanged.
   // 1.373.0 adds pure lockup placement. Capture is unchanged.
   // 1.374.0 corrects lockup clearance and strip rows. Capture is unchanged.
-  assert.equal(ENGINE_VERSION, '1.374.0');
+  // 1.375.0 one Design template staged for any size it serves
+  assert.equal(ENGINE_VERSION, '1.375.0');
 });
 
 // ─── loadTool: a ^1.54.0 tool loads against this engine ───────────────────────

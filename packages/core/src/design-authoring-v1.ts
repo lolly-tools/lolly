@@ -51,7 +51,7 @@ export const DESIGN_AUTHORING_FORMAT = 'lolly/design-authoring-v1' as const;
 export const DESIGN_AUTHORING_MAX_ROWS = 5000 as const;
 
 /** The authoring keys a single row may carry. */
-export const DESIGN_AUTHORING_ROW_KEYS = ['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint', '$field', '$text', '$line'] as const;
+export const DESIGN_AUTHORING_ROW_KEYS = ['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint', '$field', '$text', '$line', '$when'] as const;
 export type DesignAuthoringRowKeyV1 = (typeof DESIGN_AUTHORING_ROW_KEYS)[number];
 
 /** The path keys, read by kind `path` rows only. */
@@ -67,7 +67,7 @@ export const DESIGN_AUTHORING_MACROS = ['$stack', '$grid', '$table'] as const;
 export type DesignAuthoringMacroV1 = (typeof DESIGN_AUTHORING_MACROS)[number];
 
 /** Top-level inputs beside `boxes`, stripped before validation. */
-export const DESIGN_AUTHORING_DOCUMENT_KEYS = ['$styles', '$theme', '$themes', '$fields', '$communication'] as const;
+export const DESIGN_AUTHORING_DOCUMENT_KEYS = ['$styles', '$theme', '$themes', '$fields', '$communication', '$responsive'] as const;
 export type DesignAuthoringDocumentKeyV1 = (typeof DESIGN_AUTHORING_DOCUMENT_KEYS)[number];
 
 /**
@@ -158,6 +158,8 @@ export type DesignAuthoringPointV1 = readonly [number, number];
 
 /** The authoring keys of one row. Any other key is a Design row field and is kept as written. */
 export interface DesignAuthoringKeysV1 {
+  /** The fixed orientation classes, the first layouts from plan 191. */
+  $when?: Partial<Record<'portrait' | 'square' | 'landscape', Record<string, unknown>>>;
   /** A content field, or property-to-field bindings, with authored values as samples. */
   $field?: string | Partial<Record<DesignPropertyV1, string>>;
   /** A text recipe whose {{field}} parts name declared text fields. */
@@ -290,6 +292,12 @@ export interface DesignAuthoringMacroRowV1 {
 
 /** A document's top-level authoring inputs, beside `boxes`. */
 export interface DesignAuthoringDocumentV1 {
+  /** One layout artboard, staged at each requested size. */
+  $responsive?: {
+    reference: [number, number];
+    minType: string;
+    serves: { aspect: [number, number]; shortSide: number };
+  };
   /** Lowered to the session's __communication metadata. */
   $communication?: string;
   $fields?: DesignAuthoringFieldsV1;

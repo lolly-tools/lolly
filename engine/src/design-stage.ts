@@ -1,0 +1,224 @@
+// SPDX-License-Identifier: MPL-2.0
+/** Responsive authoring lowered through the existing Design layout evaluator. */
+import type { LayoutAPI } from '@lolly-tools/core/host-v1';
+import type { ResolvedSizeEntryV1 } from '@lolly-tools/core/size-sets-v1';
+import type { TextMeasureV1 } from '@lolly-tools/core/text-measure-v1';
+import type { DesignFindingIdV1 } from '@lolly-tools/core/design-v1';
+import { expandDesignAuthoringDocument } from './design-authoring.ts';
+import { parseDimension, toCssPx, toPoints } from './units.ts';
+import { textStylesFromBrief } from './design-text-style.ts';
+
+type Row = Record<string, unknown>;
+type Lowered = ReturnType<typeof expandDesignAuthoringDocument>;
+export interface DesignStageFinding { size: string; id: string; code: DesignFindingIdV1 | `layout.${string}`; message: string }
+export interface DesignStageOptions extends NonNullable<Parameters<typeof expandDesignAuthoringDocument>[1]> {
+  layout?: LayoutAPI;
+  measure?: (row: Row) => Promise<TextMeasureV1>;
+}
+export interface DesignStageResult extends Lowered {
+  findings: DesignStageFinding[];
+  orientation?: 'portrait' | 'square' | 'landscape';
+}
+
+const record = (value: unknown): value is Row => !!value && typeof value === 'object' && !Array.isArray(value);
+const on = (value: unknown): boolean => value === true || value === 'true' || value === 1 || value === '1';
+const positive = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
+const lengths = new Set([
+  'x', 'y', 'w', 'h', 'fontSize', 'pad', 'radius', 'strokeW', 'strokeTop', 'strokeRight', 'strokeBottom', 'strokeLeft', 'rx', 'ry', 'shadowX', 'shadowY',
+  'layoutGapX', 'layoutGapY', 'layoutPadTop', 'layoutPadRight', 'layoutPadBottom', 'layoutPadLeft',
+  'layoutMarginTop', 'layoutMarginRight', 'layoutMarginBottom', 'layoutMarginLeft',
+  'layoutMinW', 'layoutMinH', 'layoutMaxW', 'layoutMaxH', 'layoutX', 'layoutY',
+]);
+const alternateKeys = new Set([
+  ...[...lengths].filter(key => key.startsWith('layout')),
+  'layout', 'layoutDirection', 'layoutWrap', 'layoutAlign', 'layoutAlignContent', 'layoutJustify',
+  'layoutJustifyItems', 'layoutW', 'layoutH', 'layoutOrder', 'layoutAbsolute', 'layoutSelf',
+  'layoutJustifySelf', 'layoutRow', 'layoutColumn', 'layoutRowSpan', 'layoutColumnSpan', 'layoutArea',
+  'layoutAngle', 'hidden', '$style', 'align', 'valign',
+]);
+const unitLength = /^(-?)(\d+(?:\.\d*)?|\.\d+)\s*(px|pt|pc|mm|cm|in)$/;
+
+/** Presence includes malformed declarations, so they cannot fall through as fixed artwork. */
+export function hasDesignResponsive(doc: unknown): boolean {
+  return record(doc) && (Object.hasOwn(doc, '$responsive') || (record(doc.values) && Object.hasOwn(doc.values, '$responsive')));
+}
+
+function held(value: string): number {
+  const match = unitLength.exec(value.trim());
+  if (!match) throw new Error(`Invalid held length "${value}".`);
+  if (Number(match[2]) === 0) return 0;
+  const dimension = parseDimension(`${match[2]}${match[3]}`)!;
+  return (match[1] ? -1 : 1) * toCssPx(dimension);
+}
+
+function closed(value: Row, keys: readonly string[], path: string): void {
+  for (const key of Object.keys(value)) if (!keys.includes(key)) throw new Error(`${path}/${key}: unknown setting.`);
+}
+
+function responsive(value: unknown): { reference: [number, number]; minType: string; serves: { aspect: [number, number]; shortSide: number } } {
+  if (!record(value)) throw new Error('/$responsive: expected a record.');
+  closed(value, ['reference', 'minType', 'serves'], '/$responsive');
+  const pair = (value: unknown): value is [number, number] => Array.isArray(value) && value.length === 2 && value.every(positive);
+  if (!pair(value.reference)) throw new Error('/$responsive/reference: expected two positive lengths in px.');
+  if (typeof value.minType !== 'string' || !unitLength.test(value.minType.trim()) || held(value.minType) <= 0)
+    throw new Error('/$responsive/minType: expected a positive length with a unit.');
+  if (!record(value.serves)) throw new Error('/$responsive/serves: expected aspect and shortSide.');
+  closed(value.serves, ['aspect', 'shortSide'], '/$responsive/serves');
+  if (!pair(value.serves.aspect) || value.serves.aspect[0] > value.serves.aspect[1])
+    throw new Error('/$responsive/serves/aspect: expected an increasing pair of positive ratios.');
+  if (!positive(value.serves.shortSide)) throw new Error('/$responsive/serves/shortSide: expected a positive length in px.');
+  return { reference: value.reference, minType: value.minType, serves: { aspect: value.serves.aspect, shortSide: value.serves.shortSide } };
+}
+
+/** Staging is disposable. The caller exports only a result with no findings. */
+export async function stageDesignDocument(doc: unknown, size?: ResolvedSizeEntryV1, opts: DesignStageOptions = {}): Promise<DesignStageResult> {
+  if (!hasDesignResponsive(doc)) return { ...expandDesignAuthoringDocument(doc, opts), findings: [] };
+  const source = doc as Row;
+  const holder = record(source.values) ? source.values : source;
+  const config = responsive(holder.$responsive ?? source.$responsive);
+  const dpi = size?.dpi ?? (size && size.unit !== 'px' ? 300 : 96);
+  if (!positive(dpi)) throw new Error('The staging DPI must be positive.');
+  const dimension = (value: number, unit: string): number => {
+    const dim = parseDimension(`${value}${unit}`);
+    if (!dim) throw new Error('The staging size must contain positive lengths.');
+    return toCssPx(dim);
+  };
+  const width = size ? dimension(size.width, size.unit) : config.reference[0];
+  const height = size ? dimension(size.height, size.unit) : config.reference[1];
+  if (!(width > 0 && height > 0 && width <= 1e7 && height <= 1e7)) throw new Error('The staging size exceeds the layout limits.');
+  const aspect = width / height;
+  const orientation = aspect < 0.9 ? 'portrait' : aspect > 1.1 ? 'landscape' : 'square';
+  const k = Math.sqrt(width * height / (config.reference[0] * config.reference[1]));
+  const label = size?.id ?? `${width}x${height}`;
+  const findings: DesignStageFinding[] = [];
+  const add = (id: unknown, code: DesignStageFinding['code'], message: string): void => { findings.push({ size: label, id: String(id ?? ''), code, message }); };
+  const raw: unknown = typeof holder.boxes === 'string' ? JSON.parse(holder.boxes) : holder.boxes;
+  if (!Array.isArray(raw) || !raw.every(record)) throw new Error('/boxes: expected rows.');
+  const frames = raw.filter(row => row.$artboard === true || row.kind === 'frame');
+  if (frames.length !== 1 || !['flex', 'grid'].includes(String(frames[0]!.layout)))
+    throw new Error('/$responsive: expected one artboard with flex or grid layout.');
+  const frame = frames[0]!;
+  if (Number(frame.w) !== config.reference[0] || Number(frame.h) !== config.reference[1])
+    throw new Error('/$responsive/reference: must match the authored artboard size.');
+  if (aspect < config.serves.aspect[0] || aspect > config.serves.aspect[1]) add(frame.id, 'responsive.serves.aspect', `Aspect ${aspect} is outside ${config.serves.aspect.join(' to ')}.`);
+  if (Math.min(width, height) < config.serves.shortSide) add(frame.id, 'responsive.serves.shortSide', `Short side ${Math.min(width, height)} is below ${config.serves.shortSide}px.`);
+
+  // Convert held values before style resolution; undo the later area multiplication.
+  const convert = (row: Row): Row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key,
+    lengths.has(key) && typeof value === 'string' && unitLength.test(value.trim()) ? held(value) / k : value,
+  ]));
+  const heldBoxes = new Map<string, Set<string>>();
+  const authored = new Map<string, Row>();
+  const rows = raw.map((base, index) => {
+    const row = { ...base };
+    if (base === frame) { row.x ??= 0; row.y ??= 0; }
+    if (row.$when !== undefined) {
+      if (!record(row.$when)) throw new Error(`/boxes/${index}/$when: expected orientation alternates.`);
+      closed(row.$when, ['portrait', 'square', 'landscape'], `/boxes/${index}/$when`);
+      for (const [name, alternate] of Object.entries(row.$when)) {
+        if (!record(alternate)) throw new Error(`/boxes/${index}/$when/${name}: expected a record.`);
+        closed(alternate, [...alternateKeys], `/boxes/${index}/$when/${name}`);
+        if (alternate.$style !== undefined && (typeof alternate.$style !== 'string' || !alternate.$style))
+          throw new Error(`/boxes/${index}/$when/${name}/$style: expected a style id.`);
+      }
+      Object.assign(row, row.$when[orientation]);
+      delete row.$when;
+    }
+    heldBoxes.set(String(row.id), new Set(['w', 'h'].filter(key => typeof row[key] === 'string' && unitLength.test(String(row[key]).trim()))));
+    authored.set(String(row.id), { ...row });
+    if (record(row.$style)) row.$style = convert(row.$style);
+    return convert(row);
+  });
+  const prepared: Row = { ...source, ...holder, boxes: rows };
+  delete prepared.values;
+  delete prepared.$responsive;
+  const styles = holder.$styles ?? source.$styles;
+  if (record(styles)) prepared.$styles = Object.fromEntries(Object.entries(styles).map(([id, style]) => [id, record(style) ? convert(style) : style]));
+  const defaults = textStylesFromBrief(record(opts.brief) ? opts.brief : null, {
+    width: config.reference[0] * k, height: config.reference[1] * k,
+    theme: opts.theme ?? (typeof prepared.$theme === 'string' ? prepared.$theme : undefined),
+  });
+  for (const style of Object.values(defaults)) if (style.fontSize !== undefined) style.fontSize /= k;
+  const lowered = expandDesignAuthoringDocument(prepared, { ...opts, styles: { ...defaults, ...opts.styles } });
+  const result = (): DesignStageResult => ({ ...lowered, findings, orientation });
+  if (findings.length) return result();
+  const original = new Map(lowered.rows.map(row => [String(row.id), row]));
+  const referenceFrame = original.get(String(frame.id))!;
+  const originX = Number(referenceFrame.x ?? 0), originY = Number(referenceFrame.y ?? 0);
+  const scaled = lowered.rows.map(row => {
+    const next = { ...row };
+    for (const key of lengths) if (next[key] !== undefined && next[key] !== '') {
+      const n = Number(next[key]);
+      if (!Number.isFinite(n)) throw new Error(`Layer ${row.id}: ${key} must be a number or a held length.`);
+      next[key] = n * k;
+    }
+    next.x = (Number(row.x ?? 0) - originX) * k;
+    next.y = (Number(row.y ?? 0) - originY) * k;
+    if (row.id === frame.id) Object.assign(next, { x: 0, y: 0, w: width, h: height, layoutW: 'fixed', layoutH: 'fixed' });
+    else {
+      const owner = original.get(String(row.layoutOwner || row.frame || ''));
+      if (on(row.layoutAbsolute) || !owner || !['flex', 'grid'].includes(String(owner.layout))) {
+        // The nearest artboard anchor is chosen by the member's centre.
+        for (const [axis, extent, asked, origin] of [['x', 'w', width, originX], ['y', 'h', height, originY]] as const) {
+          const ref = config.reference[axis === 'x' ? 0 : 1];
+          const base = authored.get(String(row.id));
+          const value = base?.[extent];
+          const referenceExtent = typeof value === 'string' && unitLength.test(value.trim()) ? held(value) : Number(row[extent] ?? 0);
+          const center = Number(row[axis] ?? 0) - origin + referenceExtent / 2;
+          const anchor = Math.max(0, Math.min(2, Math.round(center / ref * 2))) / 2;
+          next[axis] = anchor * asked + (center - anchor * ref) * k - Number(next[extent] ?? 0) / 2;
+        }
+        if (on(row.layoutAbsolute)) { delete next.layoutX; delete next.layoutY; }
+      }
+    }
+    return next;
+  });
+  const tracks = Array.isArray(lowered.values.layoutTracks) ? lowered.values.layoutTracks as Row[] : [];
+  const stagedTracks = tracks.map(track => ({ ...track, ...(typeof track.track === 'number' ? { track: `${track.track * k}px` } :
+    typeof track.track === 'string' && unitLength.test(track.track.trim()) ? { track: `${held(track.track)}px` } : {}) }));
+  if (!opts.layout) throw new Error('Responsive staging needs the Design layout evaluator.');
+  const evaluated = await opts.layout.evaluate({ boxes: scaled, tracks: stagedTracks });
+  for (const finding of evaluated.findings) add(finding.id || frame.id, finding.code.startsWith('layout.') ? finding.code as `layout.${string}` : 'layout.evaluation', finding.message);
+  if (findings.length) return result();
+  // Layout pixels are 1/96 inch, independently of the export resolution.
+  const points = (px: number): number => toPoints({ value: px, unit: 'px' });
+  const floor = points(held(config.minType));
+  for (const row of evaluated.boxes) {
+    if (on(row.hidden) || row.id === frame.id) continue;
+    const w = Number(row.w ?? 0), h = Number(row.h ?? 0);
+    const expected = scaled.find(candidate => candidate.id === row.id)!;
+    for (const [axis, extent] of [['W', w], ['H', h]] as const) {
+      if (extent + 0.02 < Number(expected[`layoutMin${axis}`] ?? 0)) add(row.id, 'responsive.minimum', `${axis} is below layoutMin${axis}.`);
+      const key = axis.toLowerCase();
+      if (heldBoxes.get(String(row.id))?.has(key) && Math.abs(extent - Number(expected[key])) > 0.02)
+        add(row.id, 'responsive.held', `The held ${key} has no room.`);
+    }
+    const angle = Number(row.rot ?? 0) * Math.PI / 180;
+    const halfW = (Math.abs(w * Math.cos(angle)) + Math.abs(h * Math.sin(angle))) / 2;
+    const halfH = (Math.abs(w * Math.sin(angle)) + Math.abs(h * Math.cos(angle))) / 2;
+    const cx = Number(row.x ?? 0) + w / 2, cy = Number(row.y ?? 0) + h / 2;
+    if (cx - halfW < -0.02 || cy - halfH < -0.02 || cx + halfW > width + 0.02 || cy + halfH > height + 0.02) {
+      add(row.id, heldBoxes.get(String(row.id))?.size ? 'responsive.held' : 'responsive.bounds', 'Content extends outside the artboard.');
+      if (Number(expected.layoutMinW ?? 0) > 0 || Number(expected.layoutMinH ?? 0) > 0)
+        add(row.id, 'responsive.minimum', 'The member minimum has no room inside the artboard.');
+    }
+    if (row.kind === 'text' && String(row.text ?? '')) {
+      const typePoints = points(Number(row.fontSize));
+      if (typePoints + 0.001 < floor) add(row.id, 'responsive.minType', `Type ${typePoints}pt is below ${config.minType} (${floor}pt).`);
+      if (!opts.measure) throw new Error('Responsive staging needs text measurement.');
+      if (!(w > 0 && h > 0)) { add(row.id, 'responsive.text', 'Text has no room.'); continue; }
+      try {
+        const measured = await opts.measure(row);
+        if (points(measured.size) + 0.001 < floor && typePoints + 0.001 >= floor)
+          add(row.id, 'responsive.minType', `Rendered type ${points(measured.size)}pt is below ${config.minType} (${floor}pt).`);
+        if (measured.uncovered?.length) add(row.id, 'responsive.text', 'The font cannot draw every character.');
+        if (measured.overflow?.clipped || measured.height > h + 1 || measured.lines.some(line => line.width > w - 2 * measured.pad + 1))
+          add(row.id, 'responsive.text', 'Text exceeds its available lines or width.');
+      } catch (error) { add(row.id, 'responsive.text', (error as Error).message); }
+    }
+  }
+  // Materialise solved geometry so later mounts do not solve with rounded input defaults.
+  lowered.rows = evaluated.boxes.map(row => Object.fromEntries(Object.entries(row).filter(([key]) => !key.startsWith('layout'))));
+  lowered.values = { ...lowered.values, boxes: lowered.rows, layoutTracks: [] };
+  return result();
+}

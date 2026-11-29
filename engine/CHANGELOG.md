@@ -6,6 +6,13 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.375.0
+
+- Responsive Design authoring stages one layout artboard at each requested size. Area scaling, held lengths and fixed portrait, square and landscape alternates reuse the existing layout evaluator.
+- Staging reports the size, layer and rule for unsupported sizes, text floors, overflow, held members and minimum dimensions. Ordinary authoring keeps its existing path. HostV1 is unchanged.
+- The layout evaluator accepts two states that repeat exactly and differ by less than a thousandth of a pixel as one layout. A nested container solved from inside and again as a member could trade the last bits of a number on every pass, and was refused after 16 passes. A wider swing is still refused, and a layout that settled before keeps its numbers.
+- Physical artboards, held lengths, grid tracks and short-side checks use layout pixels at 96 per inch. Type floors compare points at that same scale; export DPI never changes staged geometry.
+
 ## 1.374.0
 
 - Lockup clear space separates marks and dividers without adding to the caller's outer padding. Strip placement compares balanced rows and chooses the largest common height, with fewer rows on a tie.

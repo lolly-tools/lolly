@@ -332,6 +332,14 @@ export async function runToolCli(args: RunToolCliArgs): Promise<void> {
     args = { ...args, params, inputValues: value as Record<string, unknown> };
   }
   refuseLinkPaths(args.linkParams);
+  if (args.toolId === 'design' && args.params.size !== undefined) {
+    if (args.params.sizes !== undefined || ['width', 'height', 'w', 'h', 'unit', 'dpi'].some(key => args.params[key] !== undefined)) throw usageError('--size cannot combine with --sizes or explicit dimensions.', 'CONFLICTING_FLAGS');
+    const { requestedSingleSize, sizeParams } = await import('./size-sets.ts');
+    const size = requestedSingleSize(args.params.size);
+    const { size: _size, ...params } = args.params;
+    const { size: _flag, ...cliFlags } = args.cliFlags ?? {};
+    args = { ...args, params: { ...params, ...sizeParams(size) }, cliFlags, requestedSize: size };
+  }
   if (args.params.sizes !== undefined) return runToolCliSizes(args);
   // `--themes=light,dark` (plan 291 M4, E24): one export per theme, each the run below
   // with that theme's `_themes` choice, written to <stem>-<theme>.<ext>.
@@ -722,7 +730,12 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
   // `lolly check` reads (a rows array, {boxes}, {values: {boxes}}, a saved session), its
   // authoring keys lowered to stored rows here, before the values reach a runtime or a
   // URL. Inputs given as their own flags keep their values.
-  if (params.document !== undefined) await applyDesignDocument(params.document, tool.manifest, values as Record<string, unknown>, params, params.file);
+  const documentSize = requestedSize ?? (width !== null && height !== null ? {
+    id: `${width}x${height}${unit ?? 'px'}`, width: unit === 'pc' ? width * 12 : width,
+    height: unit === 'pc' ? height * 12 : height, unit: unit === 'pc' ? 'pt' as const : unit ?? 'px' as const,
+    ...(dpi !== null ? { dpi } : {}),
+  } : undefined);
+  const stagedDocument = params.document !== undefined && await applyDesignDocument(params.document, tool.manifest, values as Record<string, unknown>, params, params.file, documentSize, host);
 
   // An `asset` input can also take the user's OWN local image (--logo=./brand.png), not
   // just a catalog id or a lolly.tools URL. When the ref's id resolves to a real file on
@@ -1103,7 +1116,7 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
 
   // The runtime resolves asset refs (catalog ids → AssetRefs with a `format`), which
   // the matchExportFormat default below reads - so it's created before format resolution.
-  if (requestedSize) {
+  if (requestedSize && !stagedDocument) {
     const { sizeFrame } = await import('./size-sets.ts');
     slide = sizeFrame(tool.manifest, values as Record<string, unknown>, requestedSize, format ?? paramFormat ?? formatFromOutput(outputPath ?? '', tool.manifest.render.formats) ?? tool.manifest.render.formats[0]!, slide);
   }
@@ -2321,7 +2334,9 @@ async function applyDesignDocument(
   values: Record<string, unknown>,
   params: Record<string, string>,
   designSystemFile?: string,
-): Promise<void> {
+  requestedSize?: import('@lolly-tools/core/size-sets-v1').ResolvedSizeEntryV1,
+  host?: HostV1,
+): Promise<boolean> {
   if (manifest.id !== 'design') throw usageError(`--document takes a Design document; "${manifest.id}" takes its inputs as flags.`, 'UNSUPPORTED_FLAG');
   if (!path) throw usageError('--document needs a value: write --document=<design.json|->.', 'MISSING_FLAG_VALUE');
   if (values.boxes !== undefined || params['boxes-data'] !== undefined) throw usageError('--document carries the layers; leave out --boxes and --boxes-data.', 'CONFLICTING_FLAGS');
@@ -2338,15 +2353,30 @@ async function applyDesignDocument(
   let doc: unknown;
   try { doc = JSON.parse(text); } catch { throw usageError(`--document: ${path === '-' ? 'stdin' : path} is not JSON.`, 'BAD_FLAG_VALUE'); }
   const { lowerDesignDocument, authoringNoteLines, designFieldValues } = await import('./authoring.ts');
-  const samples = await lowerDesignDocument(doc, { what: '--document', file: designSystemFile });
+  const samples = await lowerDesignDocument(doc, { what: '--document', file: designSystemFile, samplesOnly: true, size: requestedSize });
   const fields = await designFieldValues(params, samples.inputs);
-  const lowered = fields === undefined ? samples : await lowerDesignDocument(doc, { what: '--document', fields, file: designSystemFile });
+  const { hasDesignResponsive } = await import('@lolly/engine');
+  const responsive = hasDesignResponsive(doc);
+  if (responsive && !requestedSize && ['width', 'height', 'w', 'h'].some(key => params[key] !== undefined))
+    throw usageError('A responsive document needs both width and height.', 'BAD_FLAG_VALUE');
+  const lowered = fields === undefined && !responsive ? samples : await lowerDesignDocument(doc, { what: '--document', fields, file: designSystemFile, size: requestedSize });
+  if (responsive) {
+    const { isToolUrl } = await import('@lolly/engine');
+    for (const row of lowered.rows) {
+      const image = typeof row.image === 'string' ? row.image : row.image && typeof row.image === 'object' ? (row.image as { id?: unknown }).id : undefined;
+      if (typeof image !== 'string' || !isToolUrl(image)) continue;
+      const rendered = await host?.compose?.renderUrl?.(image, { _stack: ['design'] });
+      if (!rendered?.url?.startsWith('data:')) throw refused(`Layer ${row.id}: the tool image could not be rendered.`, 'SIZE_REFUSED');
+      row.image = rendered.url;
+    }
+  }
   const declared = new Set((manifest.inputs ?? []).map(i => i.id));
   for (const [id, value] of Object.entries(lowered.values)) {
     if (declared.has(id) && values[id] === undefined) values[id] = value;
   }
   for (const line of authoringNoteLines(lowered.notes)) note(line);
   note(`✓ Read ${lowered.rows.length} layer${lowered.rows.length === 1 ? '' : 's'} from ${path === '-' ? 'stdin' : path}${lowered.expanded ? ', authoring keys lowered' : ''}`);
+  return responsive;
 }
 
 function warnShadowedInputs(params: Record<string, string>, manifest: { id: string; inputs?: Array<{ id: string; urlKey?: string }> }): void {
