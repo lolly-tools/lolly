@@ -93,8 +93,8 @@ export function collectColours(value: unknown, path = '$'): ColourUse[] {
         try { visit(JSON.parse(raw), at); return; } catch { /* May be a CSS block. */ }
       }
       if (/<[a-z][\s\S]*>/i.test(raw)) {
-        const fragment = JSDOM.fragment(raw);
-        for (const element of fragment.querySelectorAll('*')) {
+        const body = new JSDOM(`<body>${raw}</body>`).window.document.body;
+        for (const element of body.querySelectorAll('*')) {
           for (const attribute of element.attributes) {
             if (attribute.name === 'style') css(attribute.value, at);
             else if (/^(?:fill|stroke|stop-color|flood-color|lighting-color|color|bgcolor)$/i.test(attribute.name)) {
