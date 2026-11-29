@@ -36,7 +36,7 @@ export const REPEATABLE = new Set(['trust-anchor']);
  * inputs are NOT here: a bare `--dark` meaning true is the documented boolean form.
  */
 export const VALUE_FLAGS = new Set([
-  'root', 'jobs', 'journal', 'rows', 'expect-plan', 'input-format',
+  'root', 'jobs', 'journal', 'pages', 'max-marks', 'rows', 'expect-plan', 'input-format',
   'output', 'export', 'format', 'width', 'height', 'unit', 'dpi', 'depth',
   'bleed', 'marks', 'cuts', 'samples', 'sampletimes', 'motionblur', 'seqrange', 'lang', 'filename', 'slot', 'z', 'zx',
   // `s` is the deck STATE ADDRESS (plan 112): `--s=2` / `--s=slide1` renders that one
@@ -91,7 +91,7 @@ export const VALUE_FLAGS = new Set([
 /** Subcommand words a tool id may never take (contract section 1.1). `completion` is reserved
  *  now so the deferred `lolly completion <shell>` can land additively later. */
 export const RESERVED_SUBCOMMANDS = [
-  'learning', 'prepare', 'files', 'start', 'system', 'kit', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'assets', 'batch', 'smoke', 'validate', 'preflight',
+  'learning', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'assets', 'batch', 'smoke', 'validate', 'preflight',
   'install-browser', 'completion', 'help', 'version',
   // `intent` answers what a piece has to do with a tool per surface (plan 350 W4).
   'intent',

@@ -63,6 +63,8 @@
     "./rendition-v1": "./src/rendition-v1.ts",
     "./check-v1": "./src/check-v1.ts",
     "./schema/check-report-v1.schema.json": "./schema/check-report-v1.schema.json",
+    "./unpack-report-v1": "./src/unpack-report-v1.ts",
+    "./schema/unpack-report-v1.schema.json": "./schema/unpack-report-v1.schema.json",
     "./content-inventory-v1": "./src/content-inventory-v1.ts",
     "./schema/content-inventory-v1.schema.json": "./schema/content-inventory-v1.schema.json",
     "./read-extract-v1": "./src/read-extract-v1.ts",

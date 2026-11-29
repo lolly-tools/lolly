@@ -199,10 +199,10 @@ function collectEmbeddedFonts(doc: PDFDocument): EmbeddedFont[] {
  * nested `<svg>` on export, where ids do NOT scope.
  */
 async function vectorsOnPage(
-  handle: PdfHandle, doc: PDFDocument, pageIndex: number, idBase: number,
+  handle: PdfHandle, doc: PDFDocument, pageIndex: number, idBase: number, limit = PDF_MAX_VECTORS,
 ): Promise<ExtractedVector[]> {
   return pdfVectorsOnPage(interpretPage(doc, pageIndex), pageIndex, idBase,
-    async (cull, idPrefix) => (await handle.pageToSvg(pageIndex, { cull, idPrefix })).svg);
+    async (cull, idPrefix) => (await handle.pageToSvg(pageIndex, { cull, idPrefix })).svg, limit);
 }
 
 // ── embedded rasters ──────────────────────────────────────────────────────────
@@ -237,7 +237,7 @@ export interface EmbeddedImageScan {
  * the original. Deduped by stream, so a header image repeated on every page is
  * one image.
  */
-async function collectEmbeddedImages(doc: PDFDocument, max: number, codec: PdfImageCodec): Promise<EmbeddedImageScan> {
+async function collectEmbeddedImages(doc: PDFDocument, max: number, codec: PdfImageCodec, pages?: readonly number[]): Promise<EmbeddedImageScan> {
   const ctx = doc.context;
   const images: EmbeddedImage[] = [];
   const skippedFilters = new Set<string>();
@@ -245,7 +245,8 @@ async function collectEmbeddedImages(doc: PDFDocument, max: number, codec: PdfIm
   const seen = new Set<PDFRawStream>();
   const pageCount = doc.getPageCount();
 
-  for (let p = 0; p < pageCount && images.length < max; p++) {
+  for (const p of pages ?? Array.from({ length: pageCount }, (_, i) => i)) {
+    if (images.length >= max) break;
     const streams = new Map<string, ImageDesc>();
     try {
       const node = doc.getPage(p).node;
@@ -427,7 +428,7 @@ export interface PdfHandle {
    */
   listFonts?(): EmbeddedFont[];
   /** Every raster the document embeds, at its STORED resolution. */
-  listImages?(opts?: { max?: number }): Promise<EmbeddedImageScan>;
+  listImages?(opts?: { max?: number; pages?: readonly number[] }): Promise<EmbeddedImageScan>;
   /**
    * Vector artwork (logos, icons, marks) as standalone SVG, cropped to itself.
    *
@@ -468,8 +469,8 @@ export function makeHandle(doc: PDFDocument, codec: PdfUnpackCodec): PdfHandle {
     listFonts(): EmbeddedFont[] {
       return collectEmbeddedFonts(doc);
     },
-    listImages({ max = 200 }: { max?: number } = {}): Promise<EmbeddedImageScan> {
-      return collectEmbeddedImages(doc, max, codec);
+    listImages({ max = 200, pages }: { max?: number; pages?: readonly number[] } = {}): Promise<EmbeddedImageScan> {
+      return collectEmbeddedImages(doc, max, codec, pages);
     },
     async listVectors({ maxPages }: { maxPages?: number } = {}): Promise<ExtractedVector[]> {
       const total = doc.getPageCount();
@@ -613,3 +614,25 @@ export function tileSize(dim: number): number {
   return Math.min(192, Math.max(32, 2 ** Math.ceil(Math.log2(n))));
 }
 
+/** A bounded terminal listing with one extra candidate to locate the first omitted mark. */
+export async function scanUnpackVectors(
+  doc: PDFDocument, handle: PdfHandle, pages: readonly number[], max: number,
+): Promise<{ vectors: ExtractedVector[]; moreMarksFrom: number | null; unreadPages: number[] }> {
+  const vectors: ExtractedVector[] = [];
+  // One-based numbers of the pages whose marks could not be read, for the caller to say.
+  const unreadPages: number[] = [];
+  const seen = new Set<string>();
+  const bound = Math.max(1, Math.min(PDF_MAX_VECTORS, Math.floor(max) || PDF_MAX_VECTORS));
+  for (const page of pages) {
+    try {
+      for (const vector of await vectorsOnPage(handle, doc, page, 0, PDF_MAX_VECTORS + 1)) {
+        const key = `${vector.width}x${vector.height}|${vector.shapes}|${vector.fills.join(',')}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (vectors.length === bound) return { vectors, moreMarksFrom: page + 1, unreadPages };
+        vectors.push(vector);
+      }
+    } catch { unreadPages.push(page + 1); } // Keep the other pages when one page cannot be read.
+  }
+  return { vectors, moreMarksFrom: null, unreadPages };
+}

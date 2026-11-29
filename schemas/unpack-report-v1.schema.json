@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lolly.tools/schemas/unpack-report-v1.schema.json",
+  "title": "Unpack report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "source", "scanned", "marks", "fonts", "notices"],
+  "properties": {
+    "format": { "const": "unpack-report-v1" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "sha256", "kind", "pages"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "kind": { "$ref": "#/$defs/sourceKind" },
+        "pages": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string" }
+      }
+    },
+    "scanned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pages", "moreMarksFrom"],
+      "properties": {
+        "pages": { "type": "string", "pattern": "^[1-9][0-9]*(-[1-9][0-9]*)?(,[1-9][0-9]*(-[1-9][0-9]*)?)*$" },
+        "moreMarksFrom": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+    "marks": { "type": "array", "items": { "$ref": "#/$defs/mark" } },
+    "fonts": { "type": "array", "items": { "$ref": "#/$defs/font" } },
+    "notices": { "type": "array", "items": { "$ref": "#/$defs/notice" } },
+    "swatches": { "type": "array", "items": { "$ref": "#/$defs/swatch" } }
+  },
+  "$defs": {
+    "sourceKind": { "enum": ["pdf", "ai", "svg"] },
+    "markKind": { "enum": ["logo", "table", "outlined-text", "panel", "drawing"] },
+    "hexOrigin": { "enum": ["stated", "from-rgb", "drawn"] },
+    "fontFormat": { "enum": ["ttf", "otf", "cff", "pfb", "woff", "woff2"] },
+    "fontPermission": { "enum": ["installable", "restricted", "preview-print", "editable", "unknown"] },
+    "hex": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$" },
+    "paint": {
+      "type": "object", "additionalProperties": false, "required": ["space", "values"],
+      "properties": {
+        "space": { "type": "string", "minLength": 1 },
+        "values": { "type": "array", "items": { "type": "number" }, "minItems": 1 }
+      }
+    },
+    "fill": {
+      "type": "object", "additionalProperties": false, "required": ["hex"],
+      "properties": { "hex": { "$ref": "#/$defs/hex" }, "source": { "$ref": "#/$defs/paint" } }
+    },
+    "mark": {
+      "type": "object", "additionalProperties": false, "required": ["file", "page", "fills"],
+      "properties": {
+        "file": { "type": "string", "pattern": "^marks/[a-zA-Z0-9_-]+\\.svg$" },
+        "page": { "type": "integer", "minimum": 1 },
+        "fills": { "type": "array", "items": { "$ref": "#/$defs/fill" } },
+        "kind": { "$ref": "#/$defs/markKind" },
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "why": { "type": "string" },
+        "ground": { "$ref": "#/$defs/hex" },
+        "dropped": {
+          "type": "object", "additionalProperties": false, "required": ["text", "background", "pictures"],
+          "properties": {
+            "text": { "type": "integer", "minimum": 0 },
+            "background": { "type": "integer", "minimum": 0 },
+            "pictures": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "font": {
+      "type": "object", "additionalProperties": false, "required": ["family"],
+      "properties": {
+        "family": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "ext": { "$ref": "#/$defs/fontFormat" },
+        "subset": { "type": "boolean" },
+        "installable": { "type": "boolean" },
+        "embedding": { "$ref": "#/$defs/embedding" },
+        "share": { "type": "number", "minimum": 0, "maximum": 1 },
+        "system": { "type": "boolean" }
+      }
+    },
+    "embedding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["permission", "noSubsetting", "bitmapOnly", "fsType"],
+      "properties": {
+        "permission": { "$ref": "#/$defs/fontPermission" },
+        "noSubsetting": { "type": "boolean" },
+        "bitmapOnly": { "type": "boolean" },
+        "fsType": { "type": ["integer", "null"], "minimum": 0, "maximum": 65535 }
+      }
+    },
+    "notice": {
+      "type": "object", "additionalProperties": false, "required": ["code"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "pages": { "type": "integer", "minimum": 0 },
+        "message": { "type": "string" }
+      }
+    },
+    "swatch": {
+      "type": "object", "additionalProperties": false, "required": ["name", "hex", "hexFrom", "page"],
+      "properties": {
+        "name": { "type": "string" },
+        "hex": { "$ref": "#/$defs/hex" },
+        "hexFrom": { "$ref": "#/$defs/hexOrigin" },
+        "page": { "type": "integer", "minimum": 1 },
+        "cmyk": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number", "minimum": 0, "maximum": 100 } },
+        "spot": { "type": "string" },
+        "drawn": { "$ref": "#/$defs/paint" },
+        "agrees": { "type": "boolean" },
+        "evidence": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

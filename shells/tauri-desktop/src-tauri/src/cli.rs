@@ -94,6 +94,7 @@ fn is_sidecar_verb(value: &str) -> bool {
         "start"
             | "intent"
             | "kit"
+            | "unpack"
             | "system"
             | "list"
             | "describe"
@@ -621,7 +622,7 @@ mod tests {
     fn every_reserved_cli_verb_has_a_home() {
         let answered_here = ["run", "help", "version"];
         let reserved = [
-            "start", "system", "list", "describe", "run", "compile", "schema", "inspect", "diff",
+            "start", "system", "unpack", "list", "describe", "run", "compile", "schema", "inspect", "diff",
             "measure", "optimize", "package", "assets", "batch", "smoke", "validate", "preflight",
             "install-browser", "completion", "help", "version", "models", "speak", "transcribe",
             "mix", "upscale", "matte", "ocr", "detect-ai", "reword", "depth", "icons", "pack",

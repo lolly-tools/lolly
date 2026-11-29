@@ -1714,12 +1714,13 @@ export async function pdfVectorsOnPage(
   pageIndex: number,
   idBase: number,
   render: (window: CullWindow, idPrefix: string) => Promise<string>,
+  limit = PDF_MAX_VECTORS,
 ): Promise<ExtractedVector[]> {
   const { nodes, width, height } = page;
   const marks = findVectorArtwork(nodes, { width, height });
   const out: ExtractedVector[] = [];
 
-  for (let m = 0; m < marks.length && idBase + out.length < PDF_MAX_VECTORS; m++) {
+  for (let m = 0; m < marks.length && idBase + out.length < limit; m++) {
     const mark = marks[m]!;
     const x = Math.max(0, mark.rect.x - PDF_VECTOR_PAD);
     const y = Math.max(0, mark.rect.y - PDF_VECTOR_PAD);

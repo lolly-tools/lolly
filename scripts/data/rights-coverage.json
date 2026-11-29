@@ -1080,6 +1080,14 @@
       "note": "A placed component's or template's own sources do not reach the rights evaluation."
     },
     {
+      "id": "delivery.unpack-folder",
+      "kind": "delivery",
+      "title": "lolly unpack: marks, pictures, text and embedded font facts from a local document",
+      "status": "not-assessed",
+      "code": ["shells/cli/src/unpack.ts"],
+      "note": "The report records the source hash and each mark's page. No licence is assigned. Lifted files carry no credential or imprint. Font programs are not written."
+    },
+    {
       "id": "delivery.partner-kit-folder",
       "kind": "delivery",
       "title": "lolly kit add: another organisation's marks read from its published brand page into a kit folder",

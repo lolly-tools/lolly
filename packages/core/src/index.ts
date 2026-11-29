@@ -328,3 +328,9 @@ export type {
   DesignComposeSpecV1, ComposeFitV1, ComposeReportSlideV1, ComposeReportNoteV1, ComposeReportV1, ComposeEditV1,
   ComposeArchetypeSlotV1, ComposeArchetypeV1,
 } from './design-compose-v1.ts';
+
+export {
+  UNPACK_REPORT_FORMAT, UNPACK_SOURCE_KINDS, UNPACK_MARK_KINDS, UNPACK_HEX_ORIGINS,
+  UNPACK_FONT_FORMATS, UNPACK_FONT_PERMISSIONS,
+} from './unpack-report-v1.ts';
+export type { UnpackReportV1, UnpackMarkV1, UnpackFontV1, UnpackPaintV1, UnpackSwatchV1 } from './unpack-report-v1.ts';

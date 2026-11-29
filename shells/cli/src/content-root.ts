@@ -34,7 +34,7 @@ import { unavailableHere } from './exit-codes.ts';
  * is a deny list rather than an allow list of verbs.
  */
 export const CONTENT_FREE_COMMANDS: ReadonlySet<string> = new Set([
-  'reports', 'tui', 'projects', 'learning', 'prepare', 'files', 'start', 'system', 'kit', 'completion', 'install-browser', 'help', 'version',
+  'reports', 'tui', 'projects', 'learning', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'completion', 'install-browser', 'help', 'version',
   'adobe', 'affinity', 'dxf', 'import',
   // File-in file-out: `validate` reads Content Credentials out of bytes you already
   // have, the ML and speech commands run a local model, `mix` mixes audio sources,

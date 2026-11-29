@@ -40,7 +40,7 @@ You need each mark the standards show, such as the horizontal and the stacked ma
 3. Find the organisation's logo. A guidelines file holds many marks: diagrams, icons and other organisations' logos shown as examples.
 4. Press **Download SVG** on its tile, or **Send to Logos** to hand the mark to Design System Setup.
 
-Unpack looks for marks on the first 40 pages of a PDF and takes 40 at most. When the logo pages come later, cut the file down first. Open [Lolly Pages](/t/pages), drop the PDF, choose **Extract** under **Operation**, type the logo pages under **Pages**, such as `4-6`, and download the smaller file. Then drop that file on Unpack.
+Unpack looks for marks on the first 40 pages of a PDF and takes 40 at most. When the logo pages come later, cut the file down first. Open [Lolly Pages](/t/pages), drop the PDF, choose **Extract** under **Operation**, type the logo pages under **Pages**, such as `4-6`, and download the smaller file. Then drop that file on Unpack. A terminal can read a page range directly with `lolly unpack guidelines.pdf --out-dir=out --pages=4-6`.
 
 **Not yet:** Unpack has no page range of its own. **Until then:** cut the file down with Lolly Pages, as above.
 

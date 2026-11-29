@@ -260,6 +260,25 @@ A logical asset input such as `image://brand/logo`, `catalog://lolly/logo/primar
 `measure` and `package` also take a Lolly Design document directly, and `inspect --forensic` reports located AI clues and their coverage ([AI evidence in Lolly Verify](/info/verify-ai-evidence.html)). [Rebuild a deck from the terminal](/info/cli-decks.html) covers the Lolly Design forms.
 
 <!--i:eti-pin-->
+## Take a document apart (lolly unpack)
+
+`lolly unpack` reads a local PDF, an Illustrator file saved with PDF content (`.ai`), or an SVG. No catalog, design system, browser or network is needed. Linked pictures and fonts are never fetched.
+
+```sh
+lolly unpack guidelines.pdf --out-dir=out --pages=4-6,9
+lolly unpack guidelines.pdf --out-dir=out --max-marks=12 --json --force
+```
+
+The output folder contains `report.json`, `text.md`, `fonts.json`, `marks/` with one SVG per mark, and `images/` with embedded pictures. Text follows the app's **Download .md** form, page after page. Font facts cover the document's embedded programs and retain the family, subset and embedding facts the reader found. Font programs are not written because a font lifted from a document is somebody's licensed file.
+
+The report uses `unpack-report-v1`. Its source holds the file name, SHA-256, kind, page count and title when present. Each mark records its file, one-based source page and fills under that source hash. No licence is assigned, and lifted files carry no credential or imprint. Marks retain the current reader's extraction; cleanup and classification come later.
+
+Files are limited to 120 MiB. Without `--pages`, the first 400 pages are read; a range such as `4-6,9` reads those pages in source order, at most 400 per run. An out-of-bounds range is refused with the document's page count. `--max-marks` defaults to 40 and accepts 1 to 40. When the listing stops early, `scanned.moreMarksFrom` gives the first omitted mark's page; read from that page with `--pages`, allowing for repeated marks on that page. A complete listing reports `null`.
+
+An existing nonempty folder is refused unless `--force` is given. That flag replaces generated files within the folder and leaves unrelated files alone. Output links that could lead outside the folder are refused. A file kind that is not read or an invalid range returns exit 2; a folder or limit refusal returns exit 4; an encrypted PDF returns exit 6; an unreadable document returns exit 1.
+
+Without `--json`, standard output carries a few sentences with the counts and destination. With `--json`, standard output carries the report itself as one JSON document, and standard error carries the sentences. This success result is the report rather than the general CLI envelope; failures retain the CLI error envelope.
+
 ## Start from what the piece has to do
 
 `lolly intent` takes a JSON file, or `-` for standard input, that says what a piece has to do, where it will be seen and what it has to say. It answers with the tool for each surface, the input values, what is missing and why. `--render` makes a file for each ready surface and writes the answer next to the files as `intent-resolution.json`. [Start from what the piece has to do](/info/visual-intent.html) has the format.

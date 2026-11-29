@@ -105,6 +105,7 @@
     "./rebrand/source-psd": "./src/rebrand/source-psd.ts",
     "./rebrand/flattened": "./src/rebrand/flattened.ts",
     "./pdf-read": "./src/pdf-read.ts",
+    "./svg-unpack": "./src/svg-unpack.ts",
     "./pdf-unpack": "./src/pdf-unpack.ts",
     "./pdf-unpack/resources": "./src/pdf-unpack/resources.ts",
     "./pdf-unpack/pdf-objects": "./src/pdf-unpack/pdf-objects.ts",
