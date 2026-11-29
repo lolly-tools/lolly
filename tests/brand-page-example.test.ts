@@ -58,11 +58,12 @@ test('every font travels on its recorded licence, with the text beside it', () =
   const manifest = JSON.parse(readFileSync(join(page, 'brand.json'), 'utf8'));
   assert.ok(!manifest.held.some((h: { item: string }) => /^Font /.test(h.item)), 'no font is held back');
   const html = readFileSync(join(page, 'index.html'), 'utf8');
-  for (const family of ['outfit', 'suse', 'suse-mono']) {
+  // SUSE Mono's variable file holds weights 100 to 800, and its row says so.
+  for (const [family, range] of [['outfit', '100-900'], ['suse', '100-900'], ['suse-mono', '100-800']] as const) {
     assert.ok(existsSync(join(page, `fonts/${family}-licence.txt`)), family);
     assert.match(readFileSync(join(page, `fonts/${family}-licence.txt`), 'utf8'), /SIL OPEN FONT LICENSE/i);
     assert.ok(html.includes(`fonts/${family}-licence.txt`), `the page links to the ${family} licence`);
-    assert.ok(html.includes(`fonts/${family}-100-900-normal.ttf`), `the ${family} font link names the upright file`);
+    assert.ok(html.includes(`fonts/${family}-${range}-normal.ttf`), `the ${family} font link names the upright file`);
   }
 });
 
