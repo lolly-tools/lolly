@@ -308,7 +308,7 @@ export type {
   DesignTextStyleV1, DesignTextStyleTableV1, DesignAuthoringNoteV1, DesignAuthoringPointV1, DesignAuthoringKeysV1,
   DesignAuthoringRowV1, DesignMacroTemplateV1, DesignMacroSlotValueV1, DesignMacroItemV1, DesignMacroDividerV1,
   DesignStackV1, DesignGridV1, DesignTableColumnV1, DesignTableRowV1, DesignTableV1, DesignAuthoringMacroRowV1,
-  DesignAuthoringDocumentV1,
+  DesignAuthoringDocumentV1, DesignAuthoringFieldV1, DesignAuthoringFieldsV1,
 } from './design-authoring-v1.ts';
 
 // design-compose-v1 - plan 291 W6: a deck spec written as slide-master archetypes and slot

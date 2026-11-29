@@ -1,0 +1,12 @@
+{
+  "$fields": {
+    "place": { "label": "Place", "type": "text", "max": 40, "required": true },
+    "date": { "label": "Date", "type": "text", "max": 24 }
+  },
+  "boxes": [
+    { "id": "card", "$artboard": true, "x": 0, "y": 0, "w": 600, "h": 300, "bg": "#ffffff", "fitText": false },
+    { "id": "title", "$in": "card", "$style": "title", "x": 24, "y": 24, "w": 552, "h": 80, "text": "North hall", "$field": "place", "plainText": true, "fitText": false },
+    { "id": "when", "$in": "card", "$style": "body", "x": 24, "y": 120, "w": 552, "h": 80, "text": "Open day, Saturday 14 March", "$text": "Open day, {{date}}", "plainText": true, "fitText": false },
+    { "id": "name", "$in": "card", "kind": "text", "x": 24, "y": 224, "w": 552, "h": 40, "text": "Lolly Demo", "plainText": true, "fitText": false }
+  ]
+}

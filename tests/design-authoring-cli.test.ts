@@ -129,3 +129,77 @@ test('run design --document --share links the lowered rows', () => withDocs(asyn
   assert.match(url, /^https:\/\/lolly\.tools\/#\/tool\/design\?/);
   assert.ok(!decodeURIComponent(url).includes('$'), 'no authoring key reaches the link');
 }));
+
+const FIELDS = new URL('./fixtures/author/fields.json', import.meta.url).pathname;
+
+test('lolly schema on a Design document prints typed fields with samples and limits', () => withDocs(async ({ state }) => {
+  const run = lolly(['schema', FIELDS], state);
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(Object.keys(run.json.properties), ['place', 'date']);
+  assert.equal(run.json.properties.place.type, 'string');
+  assert.equal(run.json.properties.place.default, 'North hall');
+  assert.equal(run.json.properties.place.maxLength, 40);
+  assert.deepEqual(run.json.required, ['place']);
+  assert.equal(run.json.additionalProperties, false);
+  const existing = lolly(['schema', 'qr-code'], state);
+  assert.equal(existing.status, 0, existing.stderr);
+  assert.ok(existing.json.properties.url);
+}));
+
+test('field flags and a JSON row fill the document before share serialization', () => withDocs(async ({ state }) => {
+  const { parseUrlState } = await import('../engine/src/url-mode.ts');
+  const manifest = JSON.parse(readFileSync(new URL('../community/design/tool.json', import.meta.url), 'utf8'));
+  const row = join(state, '..', 'values.json');
+  await writeFile(row, JSON.stringify({ place: 'West hall', date: 'Sunday 15 March' }));
+  const run = lolly(['run', 'design', `--document=${FIELDS}`, `--fields=${row}`, '--field.place=East hall', '--share'], state);
+  assert.equal(run.status, 0, run.stderr);
+  const query = new URL(run.stdout.trim()).hash.split('?')[1]!;
+  const values = parseUrlState(query, manifest).values;
+  const boxes = values.boxes as Array<Record<string, unknown>>;
+  assert.equal(boxes.find(box => box.id === 'title')!.text, 'East hall');
+  assert.equal(boxes.find(box => box.id === 'when')!.text, 'Open day, Sunday 15 March');
+  assert.ok(!JSON.stringify(values).includes('$field'));
+  assert.ok(!query.includes('field.') && !query.includes('fields='));
+}));
+
+test('invalid document field values refuse with the field and write no export', () => withDocs(async ({ state }) => {
+  const { existsSync } = await import('node:fs');
+  const output = join(state, '..', 'refused.svg');
+  for (const [flag, field] of [['--field.unknown=x', 'unknown'], ['--field.place=', 'place'], [`--field.place=${'x'.repeat(41)}`, 'place']]) {
+    const run = lolly(['run', 'design', `--document=${FIELDS}`, flag!, '--export=svg', `--output=${output}`], state);
+    assert.equal(run.status, 4, run.stderr);
+    assert.match(run.stderr, new RegExp(`/fields/${field}:`));
+    assert.equal(existsSync(output), false);
+  }
+  const row = join(state, '..', 'bad-values.json');
+  for (const value of [[], { place: 12 }, { unknown: 'x' }]) {
+    await writeFile(row, JSON.stringify(value));
+    const run = lolly(['run', 'design', `--document=${FIELDS}`, `--fields=${row}`, '--export=svg', `--output=${output}`], state);
+    assert.equal(run.status, 4, run.stderr);
+    assert.match(run.stderr, /--fields:|\/fields\/(place|unknown):/);
+    assert.equal(existsSync(output), false);
+  }
+}));
+
+test('field flags require values and a Design document', () => withDocs(async ({ state }) => {
+  for (const flag of ['--field.place', '--fields']) {
+    const run = lolly(['run', 'design', `--document=${FIELDS}`, flag, '--share'], state);
+    assert.equal(run.status, 2, run.stderr);
+    assert.match(run.stderr, /needs a value/);
+  }
+  for (const args of [['run', 'design', '--field.place=East hall', '--share'], ['run', 'qr-code', `--document=${FIELDS}`, '--field.place=East hall', '--share']]) {
+    const run = lolly(args, state);
+    assert.equal(run.status, 2, run.stderr);
+    assert.match(run.stderr, /require run design --document/);
+  }
+}));
+
+test('a named field produces an SVG card containing the supplied text', () => withDocs(async ({ state }) => {
+  const output = join(state, '..', 'filled.svg');
+  const run = lolly(['run', 'design', `--document=${FIELDS}`, '--field.place=East hall', '--export=svg', '--s=card', '--text=live', '--no-provenance', `--output=${output}`], state);
+  assert.equal(run.status, 0, run.stderr);
+  const svg = readFileSync(output, 'utf8');
+  assert.match(svg, /<svg/);
+  assert.match(svg, /East hall/);
+  assert.doesNotMatch(svg, /North hall/);
+}));

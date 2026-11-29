@@ -57,7 +57,7 @@ export const VALUE_FLAGS = new Set([
   // `--out-dir` for a directory of them. Leaving `out` here also made a bare `--out`
   // a usage error on EVERY command, so a tool declaring a boolean input `out` could
   // never be set with the documented bare-flag form.
-  'out-dir', 'only', 'type', 'require', 'template', 'password', 'inputs', 'q', 'limit',
+  'out-dir', 'only', 'type', 'require', 'template', 'password', 'inputs', 'fields', 'q', 'limit',
   // The video export controls (url-mode `fps`/`seconds`/`wait`/`codec`/`vq`): a bare
   // `--fps` parsing to "1" would ask for a one-frame-per-second clip nobody meant.
   'fps', 'seconds', 'wait', 'codec', 'vq',
@@ -255,7 +255,7 @@ export function parseArgs(argv: readonly string[], opts: { strictValues?: boolea
     if (!m) { positionals.push(a); continue; }
     const key = m[1]!;
     const value = m[2];
-    if (opts.strictValues !== false && value === undefined && VALUE_FLAGS.has(key)) {
+    if (opts.strictValues !== false && value === undefined && (VALUE_FLAGS.has(key) || key.startsWith('field.'))) {
       throw usageError(
         `--${key} needs a value: write --${key}=<value>. A bare --${key} used to parse as the string "1" ` +
         `(which is how --output alone wrote a file called "1").`,

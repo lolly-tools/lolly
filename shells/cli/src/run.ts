@@ -428,6 +428,8 @@ export async function designSystemForRun(
 }
 
 async function runToolCliCandidate({ toolId, inputValues, params, repeated = {}, outputPath, format, share, verify, htmlFallback, text, rejectUnknown = false, toleratedUnknown, linkParams, fetchFile: fetchFileOverride, browserTier = true, files = [], intentRecord = null }: RunToolCliArgs, capture?: (value: { bytes: Uint8Array; contract: import('@lolly/engine').ProductionSpec; report: import('@lolly/engine').ProductionReport }) => void): Promise<void> {
+  if ((params.fields !== undefined || Object.keys(params).some(key => key.startsWith('field.'))) && (toolId !== 'design' || params.document === undefined))
+    throw usageError('--fields and --field.<id> require run design --document=<design.json|->.', 'UNSUPPORTED_FLAG');
   const productionPath = params.production, productionReference = params['production-reference'], productionReport = params['production-report'];
   if (productionPath && share) throw new Error('Production verification requires rendered bytes.');
   if (!productionPath && (productionReference || productionReport)) throw new Error('Production options require --production.');
@@ -2070,7 +2072,7 @@ export const CLI_FLAGS = new Set([
   'rights',
   // `lolly run design --document=<design.json|->` (plan 291 W5): a whole Design
   // document, authoring keys lowered, read by applyDesignDocument above.
-  'document',
+  'document', 'fields',
   // `--themes=<a,b|all>` (plan 291 M4): one export per theme, read by runToolCli.
   'themes',
   // `lolly run design --file=<tokens.json>` (plan 291 M4): the design system the
@@ -2220,8 +2222,8 @@ async function applyDesignDocument(
   }
   let doc: unknown;
   try { doc = JSON.parse(text); } catch { throw usageError(`--document: ${path === '-' ? 'stdin' : path} is not JSON.`, 'BAD_FLAG_VALUE'); }
-  const { lowerDesignDocument, authoringNoteLines } = await import('./authoring.ts');
-  const lowered = await lowerDesignDocument(doc, { what: '--document', ...(designSystemFile ? { file: designSystemFile } : {}) });
+  const { lowerDesignDocument, authoringNoteLines, designFieldValues } = await import('./authoring.ts');
+  const lowered = await lowerDesignDocument(doc, { what: '--document', fields: await designFieldValues(params), ...(designSystemFile ? { file: designSystemFile } : {}) });
   const declared = new Set((manifest.inputs ?? []).map(i => i.id));
   for (const [id, value] of Object.entries(lowered.values)) {
     if (declared.has(id) && values[id] === undefined) values[id] = value;
@@ -2320,7 +2322,7 @@ export function unknownFlags(
     k => !known.has(k) && !RESERVED.has(k) && !CLI_FLAGS.has(k) && !prefixes.some(p => k.startsWith(p))
       // --input.<id>= is the explicit input namespace; explicitInputValues reports the
       // ones that name nothing, with a message that fits what was actually asked for.
-      && !k.startsWith('input.'),
+      && !k.startsWith('input.') && !k.startsWith('field.'),
   );
 }
 

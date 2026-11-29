@@ -29,6 +29,17 @@
  * Types and constants only: no runtime, no DOM, no I/O.
  */
 
+import type { InputSpec } from './manifest.ts';
+
+/** A document declaration lowers to the existing Design input model. */
+export type DesignAuthoringFieldV1 = Pick<InputSpec, 'required'> & {
+  label: string;
+  type: 'text' | 'image';
+  /** Maximum text length. The layer's authored value supplies the default. */
+  max?: number;
+};
+export type DesignAuthoringFieldsV1 = Record<string, DesignAuthoringFieldV1>;
+
 /** The contract's name, for a document that wants to say which keys it speaks. */
 export const DESIGN_AUTHORING_FORMAT = 'lolly/design-authoring-v1' as const;
 
@@ -36,7 +47,7 @@ export const DESIGN_AUTHORING_FORMAT = 'lolly/design-authoring-v1' as const;
 export const DESIGN_AUTHORING_MAX_ROWS = 5000 as const;
 
 /** The authoring keys a single row may carry. */
-export const DESIGN_AUTHORING_ROW_KEYS = ['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint'] as const;
+export const DESIGN_AUTHORING_ROW_KEYS = ['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint', '$field', '$text'] as const;
 export type DesignAuthoringRowKeyV1 = (typeof DESIGN_AUTHORING_ROW_KEYS)[number];
 
 /** The path keys, read by kind `path` rows only. */
@@ -52,7 +63,7 @@ export const DESIGN_AUTHORING_MACROS = ['$stack', '$grid', '$table'] as const;
 export type DesignAuthoringMacroV1 = (typeof DESIGN_AUTHORING_MACROS)[number];
 
 /** Top-level inputs beside `boxes`, stripped before validation. */
-export const DESIGN_AUTHORING_DOCUMENT_KEYS = ['$styles', '$theme', '$themes'] as const;
+export const DESIGN_AUTHORING_DOCUMENT_KEYS = ['$styles', '$theme', '$themes', '$fields'] as const;
 export type DesignAuthoringDocumentKeyV1 = (typeof DESIGN_AUTHORING_DOCUMENT_KEYS)[number];
 
 /**
@@ -143,6 +154,10 @@ export type DesignAuthoringPointV1 = readonly [number, number];
 
 /** The authoring keys of one row. Any other key is a Design row field and is kept as written. */
 export interface DesignAuthoringKeysV1 {
+  /** A declared text or image field, with this layer's value as its sample. */
+  $field?: string;
+  /** A text recipe whose {{field}} parts name declared text fields. */
+  $text?: string;
   /** Artboard id: coordinates become relative to its top-left, and `frame` takes the same id. */
   $in?: string;
   /** A style id from the table, or an inline style. Text rows only. */
@@ -269,6 +284,7 @@ export interface DesignAuthoringMacroRowV1 {
 
 /** A document's top-level authoring inputs, beside `boxes`. */
 export interface DesignAuthoringDocumentV1 {
+  $fields?: DesignAuthoringFieldsV1;
   boxes: Array<DesignAuthoringRowV1 | DesignAuthoringMacroRowV1 | Record<string, unknown>>;
   $styles?: DesignTextStyleTableV1;
   /** The brief theme whose semantic colours the styles take. */

@@ -12,6 +12,8 @@
  * nothing extra and comes back as it was.
  */
 import { designBrief, expandDesignAuthoringDocument, hasDesignAuthoring, type DesignAuthoringNote } from '@lolly/engine';
+import type { DesignInputV1, DesignTextRecipeV1 } from '@lolly-tools/core/design-tool-v1';
+import { readFile } from 'node:fs/promises';
 import { refused } from './exit-codes.ts';
 
 export interface LoweredDocumentV1 {
@@ -21,6 +23,8 @@ export interface LoweredDocumentV1 {
   notes: DesignAuthoringNote[];
   /** False when the document carried no authoring key: `values` is then the document's own. */
   expanded: boolean;
+  inputs: DesignInputV1[];
+  recipes: DesignTextRecipeV1[];
 }
 
 /** The design brief authored text styles resolve in, or null when no design system is found. */
@@ -39,14 +43,29 @@ async function authoringBrief(flags: { file?: string; theme?: string }): Promise
  */
 export async function lowerDesignDocument(
   doc: unknown,
-  opts: { file?: string; theme?: string; what?: string } = {},
+  opts: { file?: string; theme?: string; what?: string; fields?: Record<string, unknown> } = {},
 ): Promise<LoweredDocumentV1> {
   const brief = hasDesignAuthoring(doc) ? await authoringBrief(opts) : null;
   try {
-    return expandDesignAuthoringDocument(doc, { brief, ...(opts.theme ? { theme: opts.theme } : {}) });
+    return expandDesignAuthoringDocument(doc, { brief, fields: opts.fields, ...(opts.theme ? { theme: opts.theme } : {}) });
   } catch (err) {
     throw refused(`${opts.what ? `${opts.what}: ` : ''}${err instanceof Error ? err.message : String(err)}`, 'AUTHORING_INVALID');
   }
+}
+
+/** Explicit field flags override values from the JSON row, before validation. */
+export async function designFieldValues(flags: Record<string, string>): Promise<Record<string, unknown> | undefined> {
+  const pairs = Object.entries(flags).filter(([key]) => key.startsWith('field.'));
+  if (flags.fields === undefined && !pairs.length) return undefined;
+  let values: Record<string, unknown> = {};
+  if (flags.fields !== undefined) {
+    let parsed: unknown;
+    try { parsed = JSON.parse(await readFile(flags.fields, 'utf8')); }
+    catch (error) { throw refused(`--fields: ${error instanceof Error ? error.message : String(error)}`, 'AUTHORING_INVALID'); }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw refused('--fields: expected an object of field values.', 'AUTHORING_INVALID');
+    values = { ...parsed };
+  }
+  return Object.fromEntries([...Object.entries(values), ...pairs.map(([key, value]) => [key.slice('field.'.length), value])]);
 }
 
 /** One line per authoring note, for stderr. */

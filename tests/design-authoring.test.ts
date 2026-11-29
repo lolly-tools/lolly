@@ -525,3 +525,120 @@ test('the delivered Sleepwalking documents are their own expansion', { skip: del
     assert.deepEqual(designRowsProblems(boxes, boxes), [], `${name} compares equal to itself`);
   }
 });
+
+test('document fields lower to rules inputs with authored samples and separate recipes', () => {
+  const doc = readJson<Row>('tests/fixtures/author/fields.json');
+  const original = JSON.stringify(doc);
+  const lowered = expandDesignAuthoringDocument(doc);
+  assert.deepEqual(lowered.inputs.map(field => [field.input.id, field.input.type, field.input.default, field.input.maxLength]), [
+    ['place', 'text', 'North hall', 40], ['date', 'text', 'Saturday 14 March', 24],
+  ]);
+  assert.equal(lowered.inputs[0]!.input.required, true);
+  assert.deepEqual(lowered.inputs[0]!.targets, [{ variantId: 'document', layerId: 'title', property: 'text' }]);
+  assert.deepEqual(lowered.recipes[0]!.parts, [{ literal: 'Open day, ' }, { inputId: 'date' }]);
+  assert.deepEqual(Object.keys(lowered.values), ['boxes']);
+  assert.ok(lowered.rows.every(row => Object.keys(row).every(key => !key.startsWith('$'))));
+  assert.equal(byId(lowered.rows, 'when').text, 'Open day, Saturday 14 March');
+  const filled = expandDesignAuthoringDocument(doc, { fields: { place: '**South hall** <tag>', date: 'Sunday 15 March' } });
+  assert.equal(byId(filled.rows, 'title').text, '**South hall** <tag>');
+  assert.equal(byId(filled.rows, 'title').plainText, true);
+  assert.equal(byId(filled.rows, 'when').text, 'Open day, Sunday 15 March');
+  assert.equal(JSON.stringify(doc), original);
+  assert.deepEqual(filled, expandDesignAuthoringDocument(doc, { fields: { date: 'Sunday 15 March', place: '**South hall** <tag>' } }));
+});
+
+test('document fields reject unknown, missing, overlong and wrong-type values without changing the document', () => {
+  const doc = readJson<Row>('tests/fixtures/author/fields.json');
+  const original = JSON.stringify(doc);
+  for (const [fields, id] of [
+    [{ unknown: 'x' }, 'unknown'], [{ place: '' }, 'place'], [{ place: null }, 'place'],
+    [{ place: 'x'.repeat(41) }, 'place'], [{ place: 23 }, 'place'], [{ date: [] }, 'date'],
+  ] as Array<[Record<string, unknown>, string]>) {
+    assert.throws(() => expandDesignAuthoringDocument(doc, { fields }), new RegExp(`/fields/${id}:`));
+    assert.equal(JSON.stringify(doc), original);
+  }
+  assert.throws(() => expandDesignAuthoringDocument({ boxes: [] }, { fields: { place: 'x' } }), /unknown field "place"/);
+  const missing = structuredClone(doc);
+  (missing.boxes as Row[])[1]!.text = '';
+  assert.throws(() => expandDesignAuthoringDocument(missing), /\/fields\/place:.*add a value/);
+});
+
+test('image declarations reuse asset inputs and one field can fill several layers', () => {
+  const doc = {
+    $fields: { photo: { label: 'Photo', type: 'image' } },
+    boxes: [
+      { id: 'first', kind: 'image', image: 'lolly/demo/lolly-spin', $field: 'photo' },
+      { id: 'second', kind: 'image', image: 'lolly/demo/lolly-spin', $field: 'photo' },
+    ],
+  };
+  const lowered = expandDesignAuthoringDocument(doc);
+  assert.equal(lowered.inputs[0]!.input.type, 'asset');
+  assert.equal(lowered.inputs[0]!.input.assetType, 'image');
+  assert.equal(lowered.inputs[0]!.targets.length, 2);
+  const image = { id: 'lolly/demo/another-picture', type: 'raster', format: 'png' };
+  assert.deepEqual(expandDesignAuthoringDocument(doc, { fields: { photo: image } }).rows.map(row => row.image), [image, image]);
+  for (const photo of [7, false, [], { type: 'video' }, { type: 'raster', format: 'gif' }])
+    assert.throws(() => expandDesignAuthoringDocument(doc, { fields: { photo } }), /\/fields\/photo:/);
+  doc.boxes[1]!.image = 'different';
+  assert.throws(() => expandDesignAuthoringDocument(doc), /field "photo" has conflicting samples/);
+});
+
+test('field declarations work under values and leave documents without fields unchanged', () => {
+  const doc = readJson<Row>('tests/fixtures/author/fields.json');
+  const nested = expandDesignAuthoringDocument({ values: { boxes: JSON.stringify(doc.boxes) }, $fields: doc.$fields }, { fields: { place: 'West hall' } });
+  assert.equal(byId(nested.rows, 'title').text, 'West hall');
+  assert.equal(nested.values.$fields, undefined);
+  const stored = { boxes: [{ id: 'old', kind: 'text', text: '**Sample**', fitText: true }] };
+  const lowered = expandDesignAuthoringDocument(stored);
+  assert.equal(JSON.stringify(lowered.values), JSON.stringify(stored));
+  assert.equal(lowered.rows[0], stored.boxes[0]);
+  assert.deepEqual(lowered.inputs, []);
+  assert.deepEqual(lowered.recipes, []);
+});
+
+test('invalid declarations and ambiguous text samples are refused at the authored field', () => {
+  const field = { label: 'Place', type: 'text', max: 40 };
+  const layer = { id: 'title', text: 'North hall', $field: 'place' };
+  for (const [declaration, path] of [[{ ...field, max: 0 }, '/max'], [{ ...field, required: 'yes' }, '/required'], [{ ...field, type: 'number' }, '/type'], [{ ...field, typo: true }, '/typo']] as Array<[Row, string]>)
+    throwsAt(() => expandDesignAuthoringDocument({ $fields: { place: declaration }, boxes: [layer] }), `/$fields/place${path}`);
+  assert.throws(() => expandDesignAuthoringDocument({ boxes: [layer] }), /unknown field "place"/);
+  assert.throws(() => expandDesignAuthoringDocument({ $fields: { place: field }, boxes: [] }), /field "place" needs/);
+  assert.throws(() => expandDesignAuthoringDocument({ $fields: { place: field }, boxes: [layer, layer] }), /already|also|unique/);
+  assert.throws(() => expandDesignAuthoringDocument({ $fields: { place: field }, boxes: [{ ...layer, $text: '{{place}}' }] }), /either \$field or \$text/);
+  assert.throws(() => expandDesignAuthoringDocument({ $fields: { place: field }, boxes: [{ id: 'title', text: 'North', $text: '{{unknown}}' }] }), /unknown field "unknown"/);
+  assert.throws(() => expandDesignAuthoringDocument({ $fields: { first: field, last: field }, boxes: [{ id: 'title', text: 'North hall', $text: '{{first}}{{last}}' }] }), /field "first" needs a sample/);
+});
+
+test('text recipes can repeat fields and use several samples separated by literal text', () => {
+  const doc = {
+    $fields: { place: { label: 'Place', type: 'text' }, date: { label: 'Date', type: 'text' } },
+    boxes: [{ id: 'title', text: 'North hall on Sunday (North hall)', $text: '{{place}} on {{date}} ({{place}})' }],
+  };
+  const filled = expandDesignAuthoringDocument(doc, { fields: { place: 'East hall' } });
+  assert.equal(filled.rows[0]!.text, 'East hall on Sunday (East hall)');
+  assert.deepEqual(filled.inputs.map(field => field.input.default), ['North hall', 'Sunday']);
+});
+
+test('field samples come from authored text before an italic style is lowered', () => {
+  const doc = {
+    $fields: { place: { label: 'Place', type: 'text' }, date: { label: 'Date', type: 'text' } },
+    boxes: [
+      { id: 'title', text: 'North hall', $field: 'place', $style: { italic: true } },
+      { id: 'when', text: 'Open on Sunday', $text: 'Open on {{date}}', $style: { italic: true } },
+    ],
+  };
+  const lowered = expandDesignAuthoringDocument(doc);
+  assert.deepEqual(lowered.inputs.map(field => field.input.default), ['North hall', 'Sunday']);
+  assert.equal(lowered.rows[0]!.text, '*North hall*');
+  assert.equal(lowered.rows[1]!.text, '*Open on Sunday*');
+});
+
+test('a field in a fixed macro template binds each lowered layer', () => {
+  const doc = {
+    $fields: { place: { label: 'Place', type: 'text' } },
+    boxes: [{ id: 'list', $stack: { pitch: 40, item: [{ slot: 'title', kind: 'text', text: 'North hall', $field: 'place' }], items: [{}, {}] } }],
+  };
+  const result = expandDesignAuthoringDocument(doc, { fields: { place: 'East hall' } });
+  assert.equal(result.inputs[0]!.targets.length, 2);
+  assert.deepEqual(result.rows.map(row => [row.id, row.text]), [['list-title0', 'East hall'], ['list-title1', 'East hall']]);
+});

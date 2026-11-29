@@ -66,8 +66,8 @@ test('every exported vocabulary matches its schema enum element by element', () 
   assert.deepEqual(exportedArrays, PINNED.map(([n]) => n).sort(), 'every exported array has a schema home in this table');
   assert.equal(DEFS.format!.const, authoring.DESIGN_AUTHORING_FORMAT);
   assert.equal(DEFS.maxRows!.const, authoring.DESIGN_AUTHORING_MAX_ROWS);
-  const templateKeys = authoring.DESIGN_AUTHORING_PATCH_KEYS.filter((k) => k !== '$in');
-  assert.deepEqual(DEFS.templateKey!.enum, templateKeys, 'a template takes the patch keys but $in');
+  const templateKeys = authoring.DESIGN_AUTHORING_ROW_KEYS.filter((k) => k !== '$in' && k !== '$artboard');
+  assert.deepEqual(DEFS.templateKey!.enum, templateKeys, 'a template takes row keys except artboard ownership');
   const styleProps = Object.keys((DEFS.textStyle!.properties as Json));
   assert.deepEqual(styleProps, [...authoring.DESIGN_TEXT_STYLE_FIELDS], 'the text style object lists the style fields in order');
   const rowProps = Object.keys(DEFS.authoredRow!.properties as Json);
@@ -81,6 +81,7 @@ test('the engine and the contract agree on the style ids', () => {
 test('the public fixture and its expansion validate', () => {
   const input = readJson('tests/fixtures/author/input.json');
   ok(input, 'fixture input');
+  ok(readJson('tests/fixtures/author/fields.json'), 'named fields');
   const out = expandDesignAuthoringDocument(input);
   ok(out.values, 'expanded values');
   ok(out.rows, 'expanded rows as a bare array');

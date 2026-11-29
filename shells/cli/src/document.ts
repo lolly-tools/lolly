@@ -43,7 +43,12 @@ export async function documentCli(command: string, positionals: string[], flags:
     value = await compile(positionals[0], flags.inputs, flags['user-profile']);
   } else if (command === 'schema') {
     if (!positionals[0]) throw new Error('usage: lolly schema <tool-id>');
-    value = documentSchema(await loadToolOrThrow(positionals[0], readToolFile));
+    if (positionals[0].toLowerCase().endsWith('.json')) {
+      const { lowerDesignDocument } = await import('./authoring.ts');
+      const lowered = await lowerDesignDocument(await jsonFile(positionals[0]), { what: 'schema', file: flags.file });
+      const tool = await loadToolOrThrow('design', readToolFile);
+      value = documentSchema({ ...tool.manifest, inputs: lowered.inputs.map(field => field.input) as typeof tool.manifest.inputs });
+    } else value = documentSchema(await loadToolOrThrow(positionals[0], readToolFile));
   } else if (command === 'diff') {
     if (!positionals[0] || !positionals[1]) throw new Error('usage: lolly diff <a.json> <b.json>');
     value = diffDocuments(await jsonFile(positionals[0]), await jsonFile(positionals[1]));

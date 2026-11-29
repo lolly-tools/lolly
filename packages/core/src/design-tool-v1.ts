@@ -282,6 +282,17 @@ export function validateDesignValues(p: DesignToolPolicyV1, values: Record<strin
   return result;
 }
 
+/** Write one bound property in a cloned variant, shared by rules and document fields. */
+export function writeDesignValue(variant: ArtboardVariantV1, target: DesignTargetV1, value: unknown): void {
+  if (target.variantId !== variant.id) return;
+  const box = variant.boxes.find(b => b.id === target.layerId);
+  if (box && own(propertyTypes, target.property)) {
+    if(box.textStory&&variant.textDocument&&writeDesignText(variant.textDocument,box,target.property,value))return;
+    box[target.property] = value;
+    if (target.property === 'text') box.plainText = true;
+  }
+}
+
 export function evaluateDesignTool(d: DesignToolDraftV1, supplied: Record<string, unknown>): { variant: ArtboardVariantV1; values: Record<string, unknown>; findings: DesignToolFindingV1[]; textRules: Record<string, DesignTextRuleV1>; inputMap: Record<string, string>; framingMap: Record<string, string>; fitGroups: Record<string, string>; imageRules: Record<string, DesignImageRuleV1> } {
   const policy = designToolPolicy(d);
   const selection = designSelection(policy, supplied);
@@ -296,15 +307,7 @@ export function evaluateDesignTool(d: DesignToolDraftV1, supplied: Record<string
   const imageRules: Record<string, DesignImageRuleV1> = {};
   const findings = validateDesignValues(policy, supplied, true);
   const invalid = new Set(findings.map(f => f.inputId));
-  const write = (target: DesignTargetV1, value: unknown): void => {
-    if (target.variantId !== variant.id) return;
-    const box = variant.boxes.find(b => b.id === target.layerId);
-    if (box && own(propertyTypes, target.property)) {
-      if(box.textStory&&variant.textDocument&&writeDesignText(variant.textDocument,box,target.property,value))return;
-      box[target.property] = value;
-      if (target.property === 'text') box.plainText = true;
-    }
-  };
+  const write = (target: DesignTargetV1, value: unknown): void => writeDesignValue(variant, target, value);
   for (const f of d.inputs) {
     const i = f.input;
     const value = !invalid.has(i.id) && own(supplied, i.id) ? supplied[i.id] : own(selection.defaults, i.id) ? selection.defaults[i.id] : i.default;

@@ -30,7 +30,9 @@
         "$closed",
         "$curve",
         "$tension",
-        "$tint"
+        "$tint",
+        "$field",
+        "$text"
       ],
       "description": "The authoring keys a single row may carry. Any other key starting with $ is refused."
     },
@@ -65,7 +67,9 @@
         "$closed",
         "$curve",
         "$tension",
-        "$tint"
+        "$tint",
+        "$field",
+        "$text"
       ],
       "description": "The authoring keys a macro template or item value may carry; the macro row holds $in."
     },
@@ -81,7 +85,8 @@
       "enum": [
         "$styles",
         "$theme",
-        "$themes"
+        "$themes",
+        "$fields"
       ],
       "description": "Top-level inputs beside boxes, stripped before validation."
     },
@@ -362,6 +367,16 @@
           "type": "string",
           "pattern": "^\\{?[^{}\\s]+\\}?$",
           "description": "A colour token ({path} or path) that recolours every stop of the row's linear grad and keeps each stop's alpha; stored as a tint link, so the gradient follows the theme."
+        },
+        "$field": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A declared text or image field; the authored value is its sample."
+        },
+        "$text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Mixed text with declared {{field}} names; the authored text is its sample."
         }
       },
       "not": {
@@ -461,6 +476,16 @@
           "type": "string",
           "pattern": "^\\{?[^{}\\s]+\\}?$",
           "description": "A colour token ({path} or path) that recolours every stop of the row's linear grad and keeps each stop's alpha; stored as a tint link, so the gradient follows the theme."
+        },
+        "$field": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A declared text or image field; the authored value is its sample."
+        },
+        "$text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Mixed text with declared {{field}} names; the authored text is its sample."
         }
       },
       "not": {
@@ -1131,6 +1156,9 @@
         },
         "values": {
           "$ref": "#/$defs/document"
+        },
+        "$fields": {
+          "$ref": "#/$defs/fields"
         }
       },
       "anyOf": [
@@ -1145,6 +1173,58 @@
           ]
         }
       ]
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "type"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "text",
+            "image"
+          ]
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "image"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "max"
+          ]
+        }
+      }
+    },
+    "fields": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/field"
+      }
     }
   }
 }

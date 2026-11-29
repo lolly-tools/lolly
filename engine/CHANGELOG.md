@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.364.0
+
+- Design authoring documents declare text and image fields with `$fields`, bind a sample layer with `$field`, and join text with `$text`. Lowering returns `DesignInputV1` bindings and text recipes separately from stored values. Optional supplied field values use the rules model's validation and shared property writer; unknown fields, invalid values and conflicting samples are refused with the field path.
+- The Design rules draft builder now lives in the engine. The web shell re-exports the same functions. Existing rules tools keep their sizing behavior, and documents without fields keep their lowering behavior.
+- The CLI accepts `--field.<id>=value` and `--fields=row.json` with `run design --document`. `lolly schema design.json` prints the declared field schema. No bridge member changed.
+
 ## 1.363.0
 
 - `fontFacesFromAssets` reads catalog font rows into a sorted face table and reports refused rows. `selectFontFaces` chooses release, active system, pack, then platform faces, with user overrides excluded for a locked system. Both rules are pure. No bridge method changed.

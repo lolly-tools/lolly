@@ -91,6 +91,7 @@ Usage:
                                            (default: as system context)
                                            lolly run <session.lolly> --help for more
   lolly run design --document=<design.json|-> [--export=png] [--output=file]
+                   [--field.<id>=value] [--fields=row.json]
                                            render a Design document; its authoring
                                            keys ($in, $style, $stack and the rest) are
                                            lowered to stored layers first
@@ -98,7 +99,7 @@ Usage:
                                            the design system it is lowered, resolved
                                            and exported in
   lolly compile <tool-id> [--inputs=x.json] compile a hydrated document (JSON)
-  lolly schema <tool-id>                    print its typed input JSON Schema
+  lolly schema <tool-id|design.json>        print its typed input JSON Schema
   lolly inspect|measure <document.json>     inspect without rasterising
   lolly measure --text=<text|-> --width=<px> [--height=<px>]
                                            where a text layer's lines break and how

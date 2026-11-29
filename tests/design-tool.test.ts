@@ -233,3 +233,27 @@ test('Preview translates private font choices back to authored values', async()=
   assert.equal(designPreviewValue(draft,inputs,'typeface','mono',true),'LollyFontB');
   assert.equal(designPreviewValue(draft,inputs,'firstname','Original',false),'Original');
 });
+
+test('document fields and evaluateDesignTool write the same boxes for the same values', async () => {
+  const { expandDesignAuthoringDocument } = await import('../engine/src/design-authoring.ts');
+  const { newDesignToolDraft } = await import('../engine/src/design-tool/draft.ts');
+  const doc = JSON.parse(await readFile('tests/fixtures/author/fields.json', 'utf8'));
+  const lowered = expandDesignAuthoringDocument(doc);
+  const draft = newDesignToolDraft([{ id: 'document', label: 'Lolly Demo', width: 600, height: 300, background: '#ffffff', boxes: lowered.rows }], 'Lolly Demo');
+  draft.inputs = lowered.inputs;
+  draft.recipes = lowered.recipes;
+  assert.deepEqual(validateDesignTool(draft), []);
+  for (const fields of [{ place: 'South hall', date: 'Sunday 15 March' }, { place: '<literal> **text**' }]) {
+    const filled = expandDesignAuthoringDocument(doc, { fields });
+    const evaluated = evaluateDesignTool(draft, fields);
+    assert.deepEqual(evaluated.findings, []);
+    assert.deepEqual(filled.rows, evaluated.variant.boxes);
+  }
+});
+
+test('the web rules builder re-exports the engine builder', async () => {
+  const engine = await import('../engine/src/design-tool/draft.ts');
+  const web = await import('../shells/web/src/lib/design-tool-draft.ts');
+  for (const key of ['designVariants', 'newDesignToolDraft', 'makeDesignInput', 'addArtboardChoice'] as const)
+    assert.equal(web[key], engine[key]);
+});

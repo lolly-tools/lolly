@@ -35,6 +35,8 @@
  *
  * Pure and synchronous: rows in, rows out.
  */
+import type { DesignInputV1, DesignTextRecipeV1 } from '@lolly-tools/core/design-tool-v1';
+import { lowerDesignFields, type DesignFieldBinding } from './design-authoring-fields.ts';
 import type { DesignTextStyleV1 } from '@lolly-tools/core';
 import { applyLayerOperations, applyLayerPatches } from './design-layer-ops.ts';
 import { designPathPlacement } from './design-path-author.ts';
@@ -88,12 +90,12 @@ export interface DesignAuthoringResult {
 }
 
 const MAX_ROWS = 5000;
-const ROW_KEYS: ReadonlySet<string> = new Set(['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint']);
+const ROW_KEYS: ReadonlySet<string> = new Set(['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint', '$field', '$text']);
 const PATH_KEYS = ['$points', '$d', '$closed', '$curve', '$tension'] as const;
 const PATCH_KEYS: ReadonlySet<string> = new Set(['$in', '$style', ...PATH_KEYS, '$tint']);
 const MACRO_KEYS = ['$stack', '$grid', '$table'] as const;
 type MacroKey = (typeof MACRO_KEYS)[number];
-const DOC_KEYS = ['$styles', '$theme', '$themes'] as const;
+const DOC_KEYS = ['$styles', '$theme', '$themes', '$fields'] as const;
 /** The Design row fields a colour reference may be written into. */
 const COLOUR_FIELDS = ['bg', 'fg', 'stroke', 'shadowColor'] as const;
 /** The order a text colour's brief slot is looked for when it is linked (plan 291 W4). */
@@ -157,6 +159,7 @@ const inkOn = (ground: number): string => (contrast(ground, 0) >= contrast(groun
 // ─── context ─────────────────────────────────────────────────────────────────
 
 interface Ctx {
+  fieldBindings?: DesignFieldBinding[];
   frames: Map<string, Rec>;
   brief: unknown | null;
   theme: string | undefined;
@@ -436,7 +439,12 @@ function lowerRow(ctx: Ctx, row: Rec, pointer: string, placed: Placement | null,
     if (row.fg === undefined && !styleSetsColour(ctx, row.$style, tableFor(ctx, frame))) out.fg = linkedStyleColour(ctx, out.fg);
   }
   if (row.$tint !== undefined) tintRow(ctx, out, row.$tint, at);
-  return lowerColours(ctx, out, at);
+  const result = lowerColours(ctx, out, at);
+  if (row.$field !== undefined || row.$text !== undefined) {
+    if (!ctx.fieldBindings) throw new Error(`${pointer}: $field and $text need a document with $fields.`);
+    ctx.fieldBindings.push({ row: result, source: row, field: row.$field, text: row.$text, path: pointer });
+  }
+  return result;
 }
 
 /**
@@ -872,7 +880,7 @@ function finishNotes(ctx: Ctx): DesignAuthoringNote[] {
  * With `shared`, the context of a call that expands piece by piece: its frames are
  * refreshed here, and its notes are left for the caller to finish once.
  */
-function expandRows(rows: readonly unknown[], opts: DesignAuthoringOptions, base: string, pointerOf: (index: number) => string, before = 0, shared?: Ctx): DesignAuthoringResult {
+function expandRows(rows: readonly unknown[], opts: DesignAuthoringOptions, base: string, pointerOf: (index: number) => string, before = 0, shared?: Ctx, fieldBindings?: DesignFieldBinding[]): DesignAuthoringResult {
   const max = opts.maxRows ?? MAX_ROWS;
   const over = (pointer: string): Error => new Error(before
     ? `${pointer}: the expansion takes the call past the cap of ${max} rows (the document already holds ${before}).`
@@ -885,6 +893,7 @@ function expandRows(rows: readonly unknown[], opts: DesignAuthoringOptions, base
   }
   if (shared) shared.frames = collectFrames(rows, opts.existing);
   const ctx = shared ?? makeCtx(rows, opts, themePointerFor(base));
+  if (fieldBindings) ctx.fieldBindings = fieldBindings;
   const out: Rec[] = [];
   // Each authored row with the pointers of the row and of the key its id came from.
   const authored = new Map<Rec, { row: string; id: string }>();
@@ -943,18 +952,22 @@ export function expandDesignAuthoring(rows: readonly unknown[], opts: DesignAuth
 
 /**
  * The accepted document shapes (a rows array, `{boxes}`, `{values:{boxes}}`, a saved
- * session) plus the top-level authoring inputs `$styles` and `$theme`, which are
- * stripped. `values` keeps every other input as it was, with `boxes` expanded. An
+ * session) plus the top-level authoring inputs, which are stripped. `values` keeps
+ * every other input as it was, with `boxes` expanded. Named fields and text recipes
+ * are returned separately, targeting the global rows under variant id `document`.
+ * `opts.fields` supplies raw values for validation and filling; when absent, the
+ * authored samples remain on their layers. An
  * explicit `opts.theme` wins over the document's `$theme`; the document's `$styles`
  * win over `opts.styles` id by id.
  */
 export function expandDesignAuthoringDocument(
   doc: unknown,
-  opts: Omit<DesignAuthoringOptions, 'styles' | 'theme'> & { styles?: Record<string, DesignTextStyleV1>; theme?: string } = {},
-): { values: Record<string, unknown>; rows: Record<string, unknown>[]; notes: DesignAuthoringNote[]; expanded: boolean } {
+  opts: Omit<DesignAuthoringOptions, 'styles' | 'theme'> & { styles?: Record<string, DesignTextStyleV1>; theme?: string; fields?: Record<string, unknown> } = {},
+): { values: Record<string, unknown>; rows: Record<string, unknown>[]; notes: DesignAuthoringNote[]; expanded: boolean; inputs: DesignInputV1[]; recipes: DesignTextRecipeV1[] } {
   if (Array.isArray(doc)) {
     const r = expandDesignAuthoring(doc, { ...opts, pointer: opts.pointer ?? '' });
-    return { values: { boxes: r.rows }, ...r };
+    const fields = lowerDesignFields(r.rows, undefined, [], { path: '/$fields', values: opts.fields });
+    return { values: { boxes: r.rows }, ...r, inputs: fields.inputs, recipes: fields.recipes };
   }
   if (!record(doc)) throw new Error('/: a Design document is a rows array, an object with boxes, or Design input values.');
   const holder = record(doc.values) ? doc.values : doc;
@@ -981,18 +994,22 @@ export function expandDesignAuthoringDocument(
     for (const [id, style] of Object.entries(styles.value)) docStyles[id] = assertTextStyle(style, `${styles.pointer}/${seg(id)}`);
   }
   if (theme.value !== undefined && (typeof theme.value !== 'string' || !theme.value)) throw new Error(`${theme.pointer}: expected a theme name.`);
-  const r = expandDesignAuthoring(boxes, {
+  const bindings: DesignFieldBinding[] = [];
+  const r = expandRows(boxes, {
     ...opts,
     styles: { ...(opts.styles ?? {}), ...docStyles },
     ...(opts.theme !== undefined ? { theme: opts.theme } : theme.value !== undefined ? { theme: theme.value as string } : {}),
     ...(opts.themes === undefined && themes.value !== undefined ? { themes: themes.value as string[] | 'all' } : {}),
     pointer: `${at}/boxes`,
-  });
+  }, `${at}/boxes`, index => `${at}/boxes/${index}`, 0, undefined, bindings);
+  const declaration = pick('$fields');
+  const fields = lowerDesignFields(r.rows, declaration.value, bindings, { path: declaration.pointer, values: opts.fields, textDocument: holder.textDocument });
   const values: Rec = {};
   for (const [key, value] of Object.entries(holder)) if (!(DOC_KEYS as readonly string[]).includes(key)) values[key] = value;
-  values.boxes = r.rows;
+  values.boxes = fields.rows;
+  if (fields.textDocument) values.textDocument = fields.textDocument;
   const stripped = DOC_KEYS.some((k) => holder[k] !== undefined || doc[k] !== undefined);
-  return { values, rows: r.rows, notes: r.notes, expanded: r.expanded || stripped };
+  return { values, rows: fields.rows, notes: r.notes, expanded: r.expanded || stripped, inputs: fields.inputs, recipes: fields.recipes };
 }
 
 /** Rewrites the pointer `applyLayerOperations` / `applyLayerPatches` gave for a one-op call. */
