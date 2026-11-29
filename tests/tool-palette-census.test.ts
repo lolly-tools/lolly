@@ -330,7 +330,7 @@ test('strict grounds never blend when every unset accent candidate fails', async
   color.mix = (first, second, amount) => {
     assert.equal(first, second, 'normalization can only mix a colour with itself');
     assert.equal(amount, 0);
-    return mix(first, second, amount);
+    return mix!(first, second, amount);
   };
   const surface = surfaceFor({ ...surfaceHost(), color });
   for (const ground of STRICT_GROUNDS) {

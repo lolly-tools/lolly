@@ -402,7 +402,7 @@ test('browser-bound block rows carry baked bytes while share links keep their ex
     { logo: { id: 'baked/northwind', source: 'user', type: 'raster', url, meta: { baked: true } } },
   ] }];
   const query = serializeUrlState(model, { inlineBakedAssets: true });
-  const parsed = parseUrlState(query, { inputs: model }).values.logos as Array<{ logo: { id: string } }>;
+  const parsed = parseUrlState(query, { inputs: model } as unknown as Parameters<typeof parseUrlState>[1]).values.logos as Array<{ logo: { id: string } }>;
   assert.equal(parsed[0]!.logo.id, url);
   assert.doesNotMatch(decodeURIComponent(serializeUrlState(model)), /data:image/);
 });

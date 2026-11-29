@@ -2,17 +2,17 @@
   "version": 1,
   "tool": {
     "id": "signature",
-    "version": "1.0.1",
-    "digest": "3e66036ee3b3d048da5e15cdd98448a3aa91ff958eb842f40da2a9fc58d11293"
+    "version": "1.0.2",
+    "digest": "6b5908ebfadf8a363fea13dacdc170f07eb0e124a042ebd79c3cf8e3d45b5212"
   },
   "verdict": "resvg",
   "measured": {
-    "date": "2026-11-20",
+    "date": "2026-11-29",
     "profile": "lolly-demo",
-    "webShell": "b7977cd6fa",
+    "webShell": "7f19fae7fb2e96cc4b2c6a0a1b9339c9500c97d2",
     "renderers": {
       "resvg": "2.6.2",
-      "engine": "1.348.0",
+      "engine": "1.367.0",
       "chromium": "153.0.8010.12"
     },
     "bands": {
