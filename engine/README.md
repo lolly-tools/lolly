@@ -252,7 +252,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-draw-penpot.ts` | Penpot's existing flat-primitive and gradient reading, separate from Design's CSS geometry. | no | `tests/design-draw-penpot.test.ts` | – |
 | `design-draw-pptx.ts` | The native deck's primitive, linear-gradient and single-path reading, distinct from Design's CSS geometry. | no | `tests/design-draw-pptx.test.ts` | – |
 | `design-draw-raster.ts` | Internal P3f admission. | no | `tests/design-draw-raster.test.ts` | – |
-| `design-draw-svg.ts` | Drawing operations written as SVG (plan 295, phase 3, P3a). | no | indirect | – |
+| `design-draw-svg.ts` |  | no | indirect | – |
 | `design-draw.ts` | Authored Design rows compiled into drawing operations (plan 295, phase 3, P3a). | no | `tests/design-draw.test.ts` | – |
 | `design-export-route.ts` | Which renderer draws a Design export (plan 326). | no | none | – |
 | `design-hierarchy.ts` | Document ownership is independent of geometry and the active editor canvas. | yes | `tests/design-hierarchy.test.ts` | – |
@@ -267,7 +267,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-map.ts` | Design-file → Design boxes (pure mapper). | yes | `tests/design-map.test.ts` | – |
 | `design-md.ts` | DESIGN.md in and out (`google-labs-code/design.md`, version `alpha`). | yes | `tests/design-md.test.ts` | yes |
 | `design-page-size.ts` | Artboard sizing shared by terminal, links and the export bar. | yes | `tests/design-page-size.test.ts` | – |
-| `design-page-svg.ts` | A Design page exported as SVG from drawing operations (plan 295, phase 3, P3d). | no | `tests/design-page-svg.test.ts` | – |
+| `design-page-svg.ts` |  | no | `tests/design-page-svg.test.ts` | – |
 | `design-path-author.ts` | Absolute path geometry to a stored Design path row (plan 291 W5). | yes | `tests/design-path-author.test.ts` | – |
 | `design-premiere.ts` | Authored media clips into a Premiere XML package with original media bytes. | no | indirect | – |
 | `design-scene.ts` | The Design scene grammar - what a `kind:'3d'` box's `scene` field holds, and the only place that grammar lives (plan 265 milestone 3, decision Q17). | yes | indirect | – |
@@ -322,6 +322,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `eps.ts` | EPS (Encapsulated PostScript) emitter - pure, DOM-free, platform-agnostic. | yes | `tests/eps.test.ts` | – |
 | `epub-read.ts` | epub-read.ts - READ an EPUB back to titled chapters of markdown text. | yes | `tests/epub-read.test.ts` | yes |
 | `epub.ts` | EPUB 3 writer - pure, DOM-free, platform-agnostic. | yes | `tests/epub.test.ts` | – |
+| `export-text-report.ts` | Counts decisions made by text emitters, without reading or measuring a document. | yes | `tests/export-text-report.test.ts` | – |
 | `exr.ts` | OpenEXR encoder - scanline, HALF (float16) or FLOAT (32-bit), NONE/ZIPS/ZIP. | no | `tests/exr.test.ts` | – |
 | `file-data.ts` | Table conversion shared by browser and Node file operations. | yes | `tests/file-data.test.ts` | – |
 | `file-metadata.ts` | Embedded-metadata reader | yes | `tests/file-metadata.test.ts` | yes |
