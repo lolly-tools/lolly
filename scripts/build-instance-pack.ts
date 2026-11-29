@@ -53,6 +53,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zipSync, strToU8 } from 'fflate';
 
+import { fontFacesFromAssets } from '../engine/src/font-assets.ts';
+import { validatePackFonts } from './lib/pack-font-assets.ts';
 import { CATALOG_SIG_ALG, jwkThumbprint } from '../engine/src/catalog-integrity.ts';
 import { pemToDer } from '../engine/src/x509.ts';
 import { ENGINE_VERSION } from '../engine/src/version.ts';
@@ -106,7 +108,7 @@ interface PackRecipe {
   tokensAsset: string;
   /** `license`: one licence file, carried as fonts/LICENSE.txt, or a list of them (one per
    *  family, say), each carried under its own file name in fonts/. */
-  fonts: { dir: string; families: string[]; license?: string | string[] };
+  fonts?: { dir: string; families: string[]; license?: string | string[] };
   logos: Record<string, string>;
   includeAssetFamilies: string[];
   excludeAssetFamilies: string[];
@@ -234,58 +236,87 @@ async function main(): Promise<void> {
 
   // ── fonts (brand-transfer FontRow shape → the existing importer) ──────────
   const fontRows: FontRow[] = [];
-  const fontDir = join(brandDir, recipe.fonts.dir);
-  const fontFiles = readdirSync(fontDir).sort().filter(f => /\.(woff2?|ttf|otf)$/i.test(f));
-  let unparsedFonts = fontFiles.length;
-  for (const family of recipe.fonts.families) {
-    let fontIdx = 0;
-    for (const file of fontFiles) {
-      const parsed = parseFontFile(file, family);
-      if (!parsed) continue;
-      unparsedFonts--;
-      const zipPath = `fonts/${file.toLowerCase()}`;
-      const bytes = readFileSync(join(fontDir, file));
-      put(zipPath, new Uint8Array(bytes));
-      // A variable face is stored with its whole `wght` axis ("100 900"), as an upload
-      // of the same file is (user-fonts.ts installFontFromBytes); a static face keeps
-      // the weight its file name states.
-      const ext = file.slice(file.lastIndexOf('.') + 1).toLowerCase();
-      const weight = parsed.variable ? variableWeightRange(await sfntOf(bytes, ext)) : String(parsed.weight);
-      if (!weight) throw new Error(`${file} is named as a variable face but has no readable wght axis`);
-      fontRows.push({
-        id: `user/fonts/${family.toLowerCase().replace(/\s+/g, '-')}/${fontIdx++}`,
-        format: ext,
-        version: recipe.version,
-        meta: {
-          name: `${family}${!parsed.variable && parsed.weight !== 400 ? ` ${parsed.weight}` : ''}${parsed.style === 'italic' ? ' italic' : ''}`,
-          family,
-          style: parsed.style,
-          weight,
-          source: 'brand-pack',
-          tags: ['font'],
-        },
-        file: zipPath,
-        mime: FONT_MIME[ext] ?? 'font/woff2',
-      });
+  let unparsedFonts = 0;
+  const declared = fontFacesFromAssets(assetIndex.assets);
+  if (declared.refused.length) throw new Error(`font row: ${declared.refused[0]!.reason}`);
+  if (declared.faces.length) {
+    const checked = await validatePackFonts(assetIndex.assets, { profile: args.brand, catalogRoot: catalogDir, toolRoots: [], assetRoots: [], exclude: new Set(), unlist: new Set() });
+    if (checked.errors.length) throw new Error(checked.errors.join('\n'));
+    const familyIndexes = new Map<string, number>();
+    for (const face of declared.faces) {
+      if (!recipe.includeAssetFamilies.some(prefix => face.id.startsWith(prefix))) continue;
+      const file = `fonts/${face.id.replace(/\//g, '-')}.${face.format}`;
+      if (!face.url.startsWith('/catalog/')) throw new Error(`${face.id} formats[0].url: expected /catalog/`);
+      put(file, new Uint8Array(readFileSync(join(brandDir, face.url.slice(1)))));
+      const index = familyIndexes.get(face.family) ?? 0;
+      familyIndexes.set(face.family, index + 1);
+      fontRows.push({ id: `user/fonts/${face.family.toLowerCase().replace(/\s+/g, '-')}/${index}`,
+        format: face.format, version: recipe.version, file, mime: FONT_MIME[face.format]!,
+        meta: { family: face.family, weight: face.weight, style: face.style, source: 'brand-pack', tags: ['font'],
+          ...(face.license ? { license: face.license } : {}) } });
+      if (face.licenceFile) {
+        const notice = new Uint8Array(readFileSync(join(brandDir, face.licenceFile.slice(1))));
+        const noticePath = `fonts/${face.licenceFile.slice(face.licenceFile.lastIndexOf('/') + 1)}`;
+        const previous = entries[noticePath];
+        if (previous && (!(previous instanceof Uint8Array) || sriSha256(previous) !== sriSha256(notice))) throw new Error(`${face.id} meta.licenceFile: conflicting notice at ${noticePath}`);
+        put(noticePath, notice);
+        put(face.licenceFile.slice(1), notice);
+      }
     }
-    if (!fontIdx) throw new Error(`no static faces parsed for "${family}" in ${recipe.fonts.dir} - the fonts are a MUST`);
+  } else if (recipe.fonts) {
+    const fontDir = join(brandDir, recipe.fonts.dir);
+    const fontFiles = readdirSync(fontDir).sort().filter(f => /\.(woff2?|ttf|otf)$/i.test(f));
+    unparsedFonts = fontFiles.length;
+    for (const family of recipe.fonts.families) {
+      let fontIdx = 0;
+      for (const file of fontFiles) {
+        const parsed = parseFontFile(file, family);
+        if (!parsed) continue;
+        unparsedFonts--;
+        const zipPath = `fonts/${file.toLowerCase()}`;
+        const bytes = readFileSync(join(fontDir, file));
+        put(zipPath, new Uint8Array(bytes));
+        // A variable face is stored with its whole `wght` axis ("100 900"), as an upload
+        // of the same file is (user-fonts.ts installFontFromBytes); a static face keeps
+        // the weight its file name states.
+        const ext = file.slice(file.lastIndexOf('.') + 1).toLowerCase();
+        const weight = parsed.variable ? variableWeightRange(await sfntOf(bytes, ext)) : String(parsed.weight);
+        if (!weight) throw new Error(`${file} is named as a variable face but has no readable wght axis`);
+        fontRows.push({
+          id: `user/fonts/${family.toLowerCase().replace(/\s+/g, '-')}/${fontIdx++}`,
+          format: ext,
+          version: recipe.version,
+          meta: {
+            name: `${family}${!parsed.variable && parsed.weight !== 400 ? ` ${parsed.weight}` : ''}${parsed.style === 'italic' ? ' italic' : ''}`,
+            family,
+            style: parsed.style,
+            weight,
+            source: 'brand-pack',
+            tags: ['font'],
+          },
+          file: zipPath,
+          mime: FONT_MIME[ext] ?? 'font/woff2',
+        });
+      }
+      if (!fontIdx) throw new Error(`no static faces parsed for "${family}" in ${recipe.fonts.dir} - the fonts are a MUST`);
+    }
+    if (typeof recipe.fonts.license === 'string') {
+      if (existsSync(join(brandDir, recipe.fonts.license))) {
+        entries['fonts/LICENSE.txt'] = new Uint8Array(readFileSync(join(brandDir, recipe.fonts.license)));
+      }
+    } else if (Array.isArray(recipe.fonts.license)) {
+      // Each family's own licence text travels beside its faces; a listed licence that
+      // is not there fails the build rather than shipping fonts without their terms.
+      for (const rel of recipe.fonts.license) {
+        const path = join(brandDir, rel);
+        if (!existsSync(path)) throw new Error(`font licence ${rel} is listed in pack.json but missing`);
+        const zipPath = `fonts/${rel.slice(rel.lastIndexOf('/') + 1)}`;
+        if (entries[zipPath]) throw new Error(`two font licences would both be packed as ${zipPath}`);
+        entries[zipPath] = new Uint8Array(readFileSync(path));
+      }
+    }
   }
   entries['fonts.json'] = strToU8(JSON.stringify(fontRows, null, 2));
-  if (typeof recipe.fonts.license === 'string') {
-    if (existsSync(join(brandDir, recipe.fonts.license))) {
-      entries['fonts/LICENSE.txt'] = new Uint8Array(readFileSync(join(brandDir, recipe.fonts.license)));
-    }
-  } else if (Array.isArray(recipe.fonts.license)) {
-    // Each family's own licence text travels beside its faces; a listed licence that
-    // is not there fails the build rather than shipping fonts without their terms.
-    for (const rel of recipe.fonts.license) {
-      const path = join(brandDir, rel);
-      if (!existsSync(path)) throw new Error(`font licence ${rel} is listed in pack.json but missing`);
-      const zipPath = `fonts/${rel.slice(rel.lastIndexOf('/') + 1)}`;
-      if (entries[zipPath]) throw new Error(`two font licences would both be packed as ${zipPath}`);
-      entries[zipPath] = new Uint8Array(readFileSync(path));
-    }
-  }
 
   // ── logos (canonical variant slots → the existing importer) ───────────────
   const logoRows: Array<FontRow & { type?: string }> = [];
@@ -491,7 +522,7 @@ async function main(): Promise<void> {
     "[ What's inside ]",
     '',
     `🎨 Design tokens   included`,
-    `🔤 Font faces      ${fontRows.length} (${recipe.fonts.families.join(', ')})`,
+    `🔤 Font faces      ${fontRows.length} (${[...new Set(fontRows.map(row => row.meta.family))].join(', ')})`,
     `🖼  Logo marks      ${logoRows.length}`,
     `🧰 Tools           ${toolIds.length}`,
     `🗂  Catalog assets  ${kept.length}`,

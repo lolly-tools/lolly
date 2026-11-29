@@ -32,7 +32,8 @@ export interface BrandFinding {
 }
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const valueText = (v: unknown): string => typeof v === 'string' ? v : record(v) && typeof v.ref === 'string' ? v.ref : '';
-const family = (v: string): string => v.split(',')[0]!.replace(/["']/g, '').trim().toLowerCase();
+const families = (v: unknown): string[] => (Array.isArray(v) ? v : [v]).flatMap(value =>
+  typeof value === 'string' ? value.split(',').map(name => name.replace(/["']/g, '').trim().toLowerCase()).filter(Boolean) : []);
 
 /**
  * Catalog facts a check may add (plan 291 W3): the pack's asset ids, so a catalog icon or
@@ -64,7 +65,7 @@ export function checkBrandDesign(boxes: unknown, doc: unknown, opts: { theme?: s
   // nudged to, and its distance to any opaque colour is NaN, which used to win the
   // nearest search and flag every colour in a document, exact brand values included.
   const palette = context.colors.filter(c => { const parsed = parseColor(c.value); return !!parsed && parsed.alpha > 0; });
-  const allowedFonts = new Set(context.fonts.map(f => family(f.value)));
+  const allowedFonts = new Set(context.fonts.flatMap(f => families(f.value)));
   const allowedAssets = new Set(context.assets.map(a => a.id));
   const catalogAssets = new Set(Array.isArray(opts.assets) ? opts.assets.filter(id => typeof id === 'string') : []);
   const guestColours = new Set((Array.isArray(opts.guest?.colours) ? opts.guest.colours : []).map(c => { const p = parseColor(String(c)); return p && p.alpha > 0 ? colorToHexString({ ...p, alpha: 1 }).toLowerCase() : ''; }).filter(Boolean));
@@ -126,10 +127,11 @@ export function checkBrandDesign(boxes: unknown, doc: unknown, opts: { theme?: s
       const role = ({ sans: 'font.brand', display: 'font.display', mono: 'font.mono' } as Record<string, string>)[font];
       const path = aliasPath(font) ?? role;
       const resolved = path ? tokens.resolve(path) : font;
-      if (!allowedFonts.size || typeof resolved !== 'string' || (path && !tokens.has(path))) add('font', 'font', 'unknown', font);
+      const resolvedFamilies = families(resolved);
+      if (!allowedFonts.size || !resolvedFamilies.length || (path && !tokens.has(path))) add('font', 'font', 'unknown', font);
       else {
         checked.fonts++;
-        if (!allowedFonts.has(family(resolved))) add('font', 'font', 'review', font, context.fonts[0]?.value, tokens.has('font.brand') ? 'sans' : undefined);
+        if (resolvedFamilies.some(name => !allowedFonts.has(name))) add('font', 'font', 'review', font, context.fonts[0]?.value, tokens.has('font.brand') ? 'sans' : undefined);
       }
     }
     const image = valueText(row.image) || (record(row.image) && typeof row.image.id === 'string' ? row.image.id : '');

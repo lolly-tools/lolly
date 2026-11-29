@@ -9,11 +9,15 @@
  * discarded: a mixed bag of fonts, marks and references can arrive in any order.
  */
 import { createHash, randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { storeZip } from '@lolly/engine';
 import { resolveStateDir } from './state-dir.ts';
 import { settleBrandPageWrite, withoutRecordedBrandPage } from '../../../engine/src/brand-page-address.ts';
+import { pathToFileURL } from 'node:url';
+import type { AssetFontFace } from '../../../engine/src/font-assets.ts';
+import { fontMetadata } from './font-metadata.ts';
 
 const FORMAT = 1;
 const INDEX_FILE = 'design-systems.json';
@@ -23,6 +27,8 @@ export interface NodeDesignResource {
   file: string;
   bytes: number;
   addedAt: string;
+  font?: Awaited<ReturnType<typeof fontMetadata>>;
+  checksum?: string;
 }
 
 export interface NodeDesignSystem {
@@ -103,6 +109,24 @@ export async function readActiveDesignSystemTokens(): Promise<unknown | null> {
   catch { return null; }
 }
 
+/** Older retained resources are inspected too, so an existing system gains its faces. */
+export async function nodeDesignSystemFonts(system: NodeDesignSystem): Promise<AssetFontFace[]> {
+  const faces: AssetFontFace[] = [];
+  for (const resource of system.resources) {
+    if (!resource.font && !/\.(ttf|otf|woff2)$/i.test(resource.name)) continue;
+    const file = join(resolveStateDir().dir, resource.file);
+    if (!existsSync(file)) continue;
+    try {
+      const bytes = resource.font && resource.checksum ? undefined : new Uint8Array(await readFile(file));
+      const meta = resource.font ?? await fontMetadata(bytes!);
+      faces.push({ id: `user/font/${createHash('sha256').update(resource.file).digest('hex').slice(0, 16)}`,
+        ...meta, url: pathToFileURL(file).href,
+        checksum: resource.checksum ?? `sha256-${createHash('sha256').update(bytes!).digest('base64')}` });
+    } catch { /* Unreadable retained material is not a font face. */ }
+  }
+  return faces;
+}
+
 /** A portable, web-readable brand pack for the active Node-side system.
  * Unknown source material also travels in an additive `resources/` part; Node
  * readers restore it, while older/web readers still load the token head. */
@@ -117,10 +141,19 @@ export async function exportActiveDesignSystem(): Promise<{
   if (!tokens) throw new Error('This system only has staged resources. Add a colour or import tokens before exporting it.');
 
   const encode = (value: unknown): Uint8Array => new TextEncoder().encode(JSON.stringify(value, null, 2) + '\n');
+  const faces = await nodeDesignSystemFonts(system);
+  const fontUrls = new Set(faces.map(face => face.url));
+  const fontRows = faces.map((face, index) => ({
+    id: `user/fonts/${face.family.toLowerCase().replace(/[^a-z0-9]+/g, '-')}/${index}`,
+    format: face.format,
+    file: `fonts/${system.resources.find(resource => pathToFileURL(join(resolveStateDir().dir, resource.file)).href === face.url)!.name}`,
+    mime: `font/${face.format}`,
+    meta: { family: face.family, weight: face.weight, style: face.style, source: 'brand-pack' },
+  }));
   const entries: Array<{ name: string; bytes: Uint8Array }> = [
     // The setting behind a recorded brand page address stays with this machine (plan 351 B5).
     { name: 'tokens.json', bytes: encode(withoutRecordedBrandPage(tokens)) },
-    { name: 'fonts.json', bytes: encode([]) },
+    { name: 'fonts.json', bytes: encode(fontRows) },
     { name: 'logos.json', bytes: encode([]) },
     { name: 'prefs.json', bytes: encode({}) },
   ];
@@ -128,7 +161,8 @@ export async function exportActiveDesignSystem(): Promise<{
   for (const resource of system.resources) {
     try {
       const bytes = new Uint8Array(await readFile(join(resolveStateDir().dir, resource.file)));
-      const archiveFile = `resources/${resource.name}`;
+      const isFont = fontUrls.has(pathToFileURL(join(resolveStateDir().dir, resource.file)).href);
+      const archiveFile = `${isFont ? 'fonts' : 'resources'}/${resource.name}`;
       entries.push({ name: archiveFile, bytes });
       resourceRows.push({ ...resource, archiveFile });
     } catch { /* a missing staged file cannot make the token pack unexportable */ }
@@ -142,7 +176,7 @@ export async function exportActiveDesignSystem(): Promise<{
   const manifestEntry = { name: 'manifest.json', bytes: encode({
     format: 'lolly-brand', formatVersion: 3, minReader: 1, app: 'lolly-cli',
     exportedAt: new Date().toISOString(), label: system.label,
-    counts: { tokens: true, fontFamilies: 0, fontFiles: 0, logos: 0, prefs: 0, versions: 0, frozen: 0, resources: resourceRows.length },
+    counts: { tokens: true, fontFamilies: new Set(faces.map(face => face.family)).size, fontFiles: faces.length, logos: 0, prefs: 0, versions: 0, frozen: 0, resources: resourceRows.length },
     integrity,
   }) };
   const readmeEntry = { name: 'lolly.txt', bytes: new TextEncoder().encode(
@@ -242,7 +276,12 @@ export async function addNodeDesignResources(
     }
     const rel = `design-systems/${record.id}/resources/${name}`;
     await writeFile(join(resolveStateDir().dir, rel), resource.bytes, { mode: 0o600 });
-    record.resources.push({ name, file: rel, bytes: resource.bytes.byteLength, addedAt: new Date().toISOString() });
+    let font: NodeDesignResource['font'];
+    if (/\.(ttf|otf|woff2)$/i.test(name)) {
+      try { font = await fontMetadata(resource.bytes); } catch { /* Keep unsupported files as resources. */ }
+    }
+    record.resources.push({ name, file: rel, bytes: resource.bytes.byteLength, addedAt: new Date().toISOString(),
+      ...(font ? { font, checksum: `sha256-${createHash('sha256').update(resource.bytes).digest('base64')}` } : {}) });
   }
   record.updatedAt = new Date().toISOString();
   await writeRegistry(registry);

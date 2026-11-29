@@ -729,10 +729,12 @@ export async function renderDesignPptx(req: DesignPptxRequest): Promise<Uint8Arr
     await import('@lolly-tools/node-shell/design-pptx');
   const { slideMasterForExport, tokenColorsFromStyle } = await import('@lolly-tools/node-shell/design-pptx');
   const { STATIC_FACE_DIR, withBrandFonts } = await import('@lolly-tools/node-shell/pptx-deck');
-  const { contentUrlFileExact } = await import('@lolly-tools/node-shell/content-roots');
+  const { contentUrlFileExact, contentRoots } = await import('@lolly-tools/node-shell/content-roots');
+  const { packStaticFace, readNodeFontTable } = await import('@lolly-tools/node-shell/pack-fonts');
   const script = req.canvas.querySelector?.('[data-penpot-doc]');
   const doc = parseDesignDoc(script?.textContent);
   if (!doc) return null;
+  const terminalFonts = await readNodeFontTable();
   // THE SAME GATE THE WEB SHELL APPLIES (export-pptx.ts renderPptx). A document with no
   // slide-master binding keeps to the deck model on both shells, which is the lowering
   // that carries per-element animation and the document-level transition. Taking Tier A
@@ -800,7 +802,7 @@ export async function renderDesignPptx(req: DesignPptxRequest): Promise<Uint8Arr
     // static Medium face when the active pack ships that file, and keeps its family when
     // it does not. The canvas's brand faces stand in for a run with no family.
     // Matched letter for letter, so a Mac and a Linux host write the same deck.
-    shipsFace: (file: string) => contentUrlFileExact(STATIC_FACE_DIR + file) !== null,
+    shipsFace: (file: string) => packStaticFace(file, contentRoots(), terminalFonts.system) ?? (contentUrlFileExact(STATIC_FACE_DIR + file) !== null),
     faceFonts: withBrandFonts(undefined, req.brandVar)?.fonts,
   });
   for (const line of result.notes) note(`pptx: ${line}.`);

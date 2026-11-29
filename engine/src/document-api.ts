@@ -29,7 +29,7 @@ export async function compileDocument(tool: LoadedTool, inputs: Record<string, I
 
 export type ValidationTarget = { kind: 'manifest'; value: unknown } | { kind: 'inputs'; manifest: ToolManifest; value: Record<string, unknown> } | { kind: 'recipe'; manifest: ToolManifest; value: string } | { kind: 'document'; value: unknown };
 export interface DocumentValidationResult { ok: boolean; errors: ValidationIssue[]; warnings: ValidationIssue[] }
-export function validateDocument(target: ValidationTarget): DocumentValidationResult {
+export function validateDocument(target: ValidationTarget, opts: { fontFamilies?: readonly string[] } = {}): DocumentValidationResult {
   if (target.kind === 'manifest') { const r = validateManifest(target.value); return { ok: r.valid, errors: r.errors, warnings: [] }; }
   if (target.kind === 'recipe') { try { parseUrlState(target.value, target.manifest); return valid(); } catch (e) { return invalid('/', e); } }
   if (target.kind === 'document') {
@@ -46,7 +46,7 @@ export function validateDocument(target: ValidationTarget): DocumentValidationRe
       if ((input as InputSpec & { required?: boolean }).required) errors.push({ path: `/${input.id}`, message: 'is required' });
       continue;
     }
-    validateInputValue(input, value, `/${input.id}`, errors);
+    validateInputValue(input, value, `/${input.id}`, errors, opts.fontFamilies ?? []);
   }
   return { ok: !errors.length, errors, warnings: [] };
 }
@@ -80,7 +80,7 @@ function inputSchema(input: InputSpec): Record<string, unknown> {
   return { ...base, type: 'string', ...(input.default !== undefined ? { default: input.default } : {}), ...(input.minLength !== undefined ? { minLength: input.minLength } : {}), ...(input.maxLength !== undefined ? { maxLength: input.maxLength } : {}), ...(input.pattern ? { pattern: input.pattern } : {}), ...(input.options?.length ? { enum: input.options.map((o) => o.value) } : {}) };
 }
 
-function validateInputValue(input: InputSpec, value: unknown, path: string, errors: ValidationIssue[]): void {
+function validateInputValue(input: InputSpec, value: unknown, path: string, errors: ValidationIssue[], fontFamilies: readonly string[]): void {
   // Canvas manifests use an explicit empty-string default for optional numbers and
   // booleans (`start`, `dur`, `build`, `varispeed`): it means "not authored", not a
   // malformed scalar. Admit that sentinel only when the manifest itself declares it;
@@ -103,7 +103,8 @@ function validateInputValue(input: InputSpec, value: unknown, path: string, erro
     if (input.minLength !== undefined && value.length < input.minLength) errors.push({ path, message: `must contain at least ${input.minLength} characters` });
     if (input.maxLength !== undefined && value.length > input.maxLength) errors.push({ path, message: `must contain at most ${input.maxLength} characters` });
     if (input.pattern) { try { if (!new RegExp(input.pattern).test(value)) errors.push({ path, message: `must match ${input.pattern}` }); } catch { errors.push({ path, message: 'manifest pattern is invalid' }); } }
-    if (input.options?.length && !input.options.some((option) => option.value === value)) errors.push({ path, message: 'must be one of the declared options' });
+    if (input.options?.length && !input.options.some((option) => option.value === value)
+      && !(input.brandFonts && fontFamilies.some(family => family.toLowerCase() === value.toLowerCase()))) errors.push({ path, message: 'must be one of the declared options' });
   }
   if (input.type === 'blocks' && Array.isArray(value)) {
     const fields = new Map((input.fields ?? []).map((field) => [field.id, { ...field, type: field.type ?? 'text' } as InputSpec]));
@@ -112,7 +113,7 @@ function validateInputValue(input: InputSpec, value: unknown, path: string, erro
       for (const [key, item] of Object.entries(row)) {
         const field = fields.get(key);
         if (!field) errors.push({ path: `${path}/${index}/${key}`, message: 'unknown field' });
-        else validateInputValue(field, item, `${path}/${index}/${key}`, errors);
+        else validateInputValue(field, item, `${path}/${index}/${key}`, errors, fontFamilies);
       }
     });
   }

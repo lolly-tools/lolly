@@ -1,3 +1,4 @@
+import { packStaticFace } from '../pack-fonts.ts';
 // SPDX-License-Identifier: MPL-2.0
 /**
  * The renovation pipeline for a terminal, a script or a test (plan 274 sections
@@ -1553,7 +1554,8 @@ export function catalogAssetBytes(ref: string, roots?: ContentRoots): PipelineMe
 export function catalogStaticFace(file: string, roots?: ContentRoots): boolean {
   try {
     // Exact case: a Mac would otherwise ship `suse-Medium.ttf` and Linux would not.
-    return contentUrlFileExact(STATIC_FACE_DIR + file, roots ?? contentRoots()) !== null;
+    const active = roots ?? contentRoots();
+    return packStaticFace(file, active) ?? (contentUrlFileExact(STATIC_FACE_DIR + file, active) !== null);
   } catch {
     return false;
   }

@@ -23,12 +23,15 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createHostTextShaper, createTokenSet, measureDesignText, sfntVerticalMetrics, TextMeasureError, TEXT_MEASURE_DEFAULT_FONTS, textMeasureSpecOfRow } from '@lolly/engine';
 import type { TextFontMetricsV1, TextShaperV1 } from '@lolly/engine';
 import type { TextMeasureFontsV1, TextMeasureSpecV1, TextMeasureV1 } from '@lolly-tools/core/text-measure-v1';
 import { contentRoots, contentUrlFile } from './content-roots.ts';
 import { repoRoot as defaultRepoRoot } from './repo-root.ts';
 import { createNodeTextAPI } from './text.ts';
+import { readNodeFontTable, tableFont } from './pack-fonts.ts';
+import { fontSfnt } from './font-metadata.ts';
 
 export { TextMeasureError };
 
@@ -87,7 +90,8 @@ export function measureFontsFromTokens(doc: unknown, theme?: string): TextMeasur
     } catch {
       continue;
     }
-    const family = typeof value === 'string' && !value.startsWith('{') ? firstFamily(value) : undefined;
+    const first = Array.isArray(value) ? value[0] : value;
+    const family = typeof first === 'string' && !first.startsWith('{') ? firstFamily(first) : undefined;
     if (family) fonts[slot] = family;
   }
   return fonts;
@@ -115,6 +119,7 @@ function variableFaces(root: string): VariableFace[] {
 
 /** A font URL in host.text's form, to its file on disk. */
 function fontFile(url: string, root: string): string | null {
+  if (url.startsWith('file:')) return fileURLToPath(url);
   if (url.startsWith('/fonts/')) return join(root, 'shells', 'web', 'public', url.slice(1));
   if (url.startsWith('/catalog/')) {
     try {
@@ -130,13 +135,13 @@ const metricsCache = new Map<string, TextFontMetricsV1 | null>();
 
 export { sfntVerticalMetrics };
 
-function metricsOf(url: string, root: string): TextFontMetricsV1 | undefined {
+async function metricsOf(url: string, root: string): Promise<TextFontMetricsV1 | undefined> {
   const key = `${root}\u0000${url}`;
   if (!metricsCache.has(key)) {
     const file = fontFile(url, root);
     let metrics: TextFontMetricsV1 | null = null;
     try {
-      if (file) metrics = sfntVerticalMetrics(new Uint8Array(readFileSync(file)));
+      if (file) metrics = sfntVerticalMetrics(await fontSfnt(new Uint8Array(readFileSync(file))));
     } catch {
       metrics = null;
     }
@@ -152,11 +157,15 @@ function metricsOf(url: string, root: string): TextFontMetricsV1 | undefined {
 export function createNodeTextShaper(opts: { repoRoot?: string; onNote?: (note: string) => void } = {}): TextShaperV1 {
   const root = opts.repoRoot ?? defaultRepoRoot();
   const host = createNodeTextAPI({ repoRoot: root });
-  return createHostTextShaper({
+  let table: ReturnType<typeof readNodeFontTable> | undefined;
+  const shaper = createHostTextShaper({
     toPath: (o) => host.toPath(o),
     ...(host.characters ? { characters: (url: string) => host.characters!(url) } : {}),
-    // The content roots' variable faces first, then whatever face file the host knows by name.
+    // Declared faces first; the legacy platform variable face keeps its existing metrics.
     face: async (family, weight, italic) => {
+      table ??= readNodeFontTable(root);
+      const declared = tableFont(await table, family, { weight, italic });
+      if (declared !== undefined) return declared;
       const variable = variableFaces(root).find((f) => f.family === normFamily(family) && f.italic === italic);
       if (variable) return { url: variable.url, variations: [`wght=${weight}`] };
       return (await host.fontUrl?.(family, { weight, italic })) ?? null;
@@ -164,6 +173,17 @@ export function createNodeTextShaper(opts: { repoRoot?: string; onNote?: (note: 
     metrics: async (url) => metricsOf(url, root),
     ...(opts.onNote ? { onNote: opts.onNote } : {}),
   });
+  return async run => {
+    try { return await shaper(run); }
+    catch (error) {
+      if (error instanceof TextMeasureError && error.code === 'font.unavailable') {
+        table ??= readNodeFontTable(root);
+        const read = await table;
+        throw new TextMeasureError(error.code, `${error.message} Roots read: ${read.roots.join(', ')}`);
+      }
+      throw error;
+    }
+  };
 }
 
 /**

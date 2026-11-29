@@ -7,8 +7,8 @@
  *
  * Run as:
  *   pnpm run ingest:brand <source> --name <brand> [--label "Label"]
- *   node scripts/ingest-brand.ts <source> --name <brand> [--label "Label"]
- *        [--out brands/<brand>] [--register] [--activate] [--force]
+ *   node scripts/ingest-brand.ts [<source>] --name <brand> [--label "Label"]
+ *        [--out brands/<brand>] [--register] [--activate] [--force] [--font <file>]
  *
  * <source> is any of the containers Penpot/Tokens Studio/Lolly export the same
  * token document in (engine/src/brand-import.ts owns the reassembly):
@@ -49,6 +49,7 @@
  *             for that profile, propagating the first failure.
  */
 
+import { ingestPackFonts } from './lib/pack-font-assets.ts';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import {
@@ -71,7 +72,7 @@ import type { VersionIndex } from '../engine/src/design-version.ts';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const USAGE = `Usage:
-  node scripts/ingest-brand.ts <source> --name <brand> [--label "Label"] [--out brands/<brand>] [--register] [--activate] [--force]
+  node scripts/ingest-brand.ts [<source>] --name <brand> [--label "Label"] [--out brands/<brand>] [--register] [--activate] [--force] [--font <file>]
 
   <source>      a monolithic tokens .json (Tokens Studio or plain DTCG),
                 a DIRECTORY of per-set token files ($metadata.json/$themes.json + <set>.json),
@@ -132,7 +133,7 @@ interface Args {
   /** Asset-id namespace: `name` with hyphens stripped - asset.schema.json's id
    * pattern (`^[a-z0-9]+(/…)+$`) forbids '-' in the first segment. */
   ns: string;
-  register: boolean; activate: boolean; force: boolean;
+  register: boolean; activate: boolean; force: boolean; fonts: string[];
 }
 
 function parseArgs(argv: string[]): Args {
@@ -142,18 +143,20 @@ function parseArgs(argv: string[]): Args {
   }
   const flags: Record<string, string | boolean> = {};
   const positional: string[] = [];
+  const fonts: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (!a.startsWith('--')) { positional.push(a); continue; }
     const eq = a.indexOf('=');
     const key = eq === -1 ? a.slice(2) : a.slice(2, eq);
     if (['register', 'activate', 'force'].includes(key)) { flags[key] = true; continue; }
-    if (!['name', 'label', 'out'].includes(key)) fail(`unknown flag --${key}\n\n${USAGE}`);
+    if (!['name', 'label', 'out', 'font'].includes(key)) fail(`unknown flag --${key}\n\n${USAGE}`);
     const value = eq === -1 ? argv[++i] : a.slice(eq + 1);
     if (value === undefined) fail(`--${key} needs a value`);
-    flags[key] = value;
+    if (key === 'font') fonts.push(value);
+    else flags[key] = value;
   }
-  if (positional.length !== 1) fail(`expected exactly one <source>, got ${positional.length}\n\n${USAGE}`);
+  if (positional.length !== 1 && !(positional.length === 0 && fonts.length)) fail(`expected exactly one <source>, got ${positional.length}\n\n${USAGE}`);
   const name = typeof flags.name === 'string' ? flags.name : fail('--name is required');
   if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) {
     fail(`--name "${name}" is invalid - lowercase [a-z0-9-], starting alphanumeric`);
@@ -175,7 +178,7 @@ function parseArgs(argv: string[]): Args {
   }
 
   return {
-    source: positional[0]!,
+    source: positional[0] ?? '', fonts,
     name,
     ns: name.replace(/-/g, ''),
     label: typeof flags.label === 'string' ? flags.label : name.charAt(0).toUpperCase() + name.slice(1),
@@ -677,9 +680,15 @@ function activateProfile(name: string): void {
   console.log(`  run under it with: LOLLY_PROFILE=${name} pnpm run dev:web`);
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   if (args.register) readProfilesFile(); // pre-flight: fail before the pack is written
+  if (!args.source) {
+    await ingestPackFonts(resolve(ROOT, args.out), args.ns, args.fonts);
+    if (args.register) registerProfile(args);
+    if (args.activate) activateProfile(args.name);
+    return;
+  }
   const { extraction, containerLabel, notes, versions = [], frozen = [] } = extract(args.source, args.ns);
 
   // Extraction never throws - problems land here, and they matter: a partially
@@ -709,8 +718,9 @@ function main(): void {
   for (const n of notes) console.log(`· ${n}`);
 
   emitPack(args, extraction.doc, containerLabel, summary, { versions, frozen });
+  await ingestPackFonts(resolve(ROOT, args.out), args.ns, args.fonts);
   if (args.register) registerProfile(args);
   if (args.activate) activateProfile(args.name);
 }
 
-main();
+main().catch(error => fail(error instanceof Error ? error.message : String(error)));

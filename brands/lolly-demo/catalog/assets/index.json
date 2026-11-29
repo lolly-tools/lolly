@@ -3554,7 +3554,7 @@
       "attribution": "Copyright 2025 The SUSE Project Authors (https://github.com/SUSE/suse-font)",
       "meta": {
         "family": "SUSE Mono",
-        "weight": "100 900",
+        "weight": "100 800",
         "style": "normal",
         "licenceFile": "/catalog/fonts/OFL-SUSE-Mono.txt",
         "source": "https://github.com/SUSE/suse-font"
@@ -3583,7 +3583,7 @@
       "attribution": "Copyright 2025 The SUSE Project Authors (https://github.com/SUSE/suse-font)",
       "meta": {
         "family": "SUSE Mono",
-        "weight": "100 900",
+        "weight": "100 800",
         "style": "italic",
         "licenceFile": "/catalog/fonts/OFL-SUSE-Mono.txt",
         "source": "https://github.com/SUSE/suse-font"

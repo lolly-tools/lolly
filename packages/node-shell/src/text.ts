@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { catalogFile, contentRoots, contentUrlFile } from './content-roots.ts';
 import { shapingSegments } from './text-bidi.ts';
 import { fillSegments } from './fallback-fonts.ts';
+import { readNodeFontTable, tableFont } from './pack-fonts.ts';
 
 import type { AssetsAPI, TextAPI, TextPathCluster } from '@lolly-tools/core/host-v1';
 import { createTextCompositionAPI } from './text-composition.ts';
@@ -336,6 +337,7 @@ function clustersFrom(
 }
 
 export function createNodeTextAPI({ repoRoot, assets, parseXml }: { repoRoot: string; assets?: AssetsAPI; parseXml?: (source: string) => Document }): TextAPI {
+  let table: ReturnType<typeof readNodeFontTable> | undefined;
   // Every WOFF2 decode in this process, including page-text's and text-fonts', gets a
   // worker thread with its own decoder instance.
   useNodeWoff2Runner();
@@ -463,6 +465,9 @@ export function createNodeTextAPI({ repoRoot, assets, parseXml }: { repoRoot: st
      */
     async fontUrl(family, opts) {
       if (typeof family !== 'string' || !family.trim()) return null;
+      table ??= readNodeFontTable(repoRoot);
+      const declared = tableFont(await table, family, opts);
+      if (declared !== undefined) return declared;
       const want = normFamily(family);
       const weight = Math.min(900, Math.max(100, Number(opts?.weight) || 400));
       const italic = Boolean(opts?.italic);

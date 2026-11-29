@@ -57,6 +57,7 @@ import type { ToolManifest } from '../engine/src/loader.ts';
  */
 
 import { readFileSync, readdirSync, realpathSync, statSync, existsSync } from 'node:fs';
+import { validatePackFonts } from './lib/pack-font-assets.ts';
 import { analyseRequires } from './tool-requires.ts';
 import {
   catalogFile, contentRoots, contentUrlFile, readBrandAssetIndex, toolDirs as resolveToolDirs, toolFile,
@@ -2242,6 +2243,10 @@ if (existsSync(catalogFile('previews/covers.json')) && existsSync(catalogFile('t
   const stale = (listed.tools ?? []).filter((t) => baked.covers?.[t.id] && baked.covers[t.id]!.version !== t.version).map((t) => t.id);
   if (stale.length) warnings.push(`catalog/previews/covers.json: ${stale.length} baked covers are stale (${stale.slice(0, 6).join(', ')}) - run \`${bake}\``);
 }
+
+const fontValidation = await validatePackFonts([...assetsIndex.assets, ...sharedRootAssets], contentRoots());
+errors.push(...fontValidation.errors);
+warnings.push(...fontValidation.warnings);
 
 if (warnings.length) {
   console.warn(`\nWarnings (${warnings.length}):`);

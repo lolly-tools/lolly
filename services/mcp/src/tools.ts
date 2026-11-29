@@ -11,6 +11,7 @@
 import { compileMotionCues, buildInputModel, serializeUrlState, parseUrlState, parseSpots, expandQuery, buildEmbedUrl, ENGINE_VERSION, verifyC2pa, resolveVerdict, defaultTrustAnchors, extractFileMetadata, HDR_DEFAULTS, compileDocument, inspectDocument, diffDocuments, measureDocument, validateDocument } from '@lolly/engine';
 import type { C2paVerdict } from '@lolly/engine';
 import { applyAuthoredLayerOperations, applyAuthoredLayerPatches, designBrief, expandDesignAuthoringDocument, hasDesignAuthoring, type DesignAuthoringNote, type DesignAuthoringOptions } from '@lolly/engine';
+import { readNodeFontTable } from '@lolly-tools/node-shell/pack-fonts';
 import { readProfileBriefCatalog, readProfileTokenDocument } from '@lolly-tools/node-shell/design-brief';
 import { listProfileBrandSkills, readProfileBrandSkill } from '@lolly-tools/node-shell/brand-skills';
 import { inspectDesignV1 } from '@lolly-tools/core';
@@ -720,8 +721,9 @@ function applyDesignLayerPatches(
   return { ...inputs, boxes: applied.rows };
 }
 
-function validateToolInputs(manifest: ToolManifest, inputs: Record<string, unknown>): InputValidationReport {
-  const base = validateDocument({ kind: 'inputs', manifest, value: inputs });
+async function validateToolInputs(manifest: ToolManifest, inputs: Record<string, unknown>): Promise<InputValidationReport> {
+  const fonts = await readNodeFontTable();
+  const base = validateDocument({ kind: 'inputs', manifest, value: inputs }, { fontFamilies: [...fonts.system, ...fonts.pack].map(face => face.family) });
   const errors: InputValidationIssue[] = [...base.errors];
   const warnings: InputValidationIssue[] = [...base.warnings];
   const info: InputValidationIssue[] = [];
@@ -961,7 +963,7 @@ const renderForLook: LookRender = async (args) => {
   const tool = await loadToolCached(toolId).catch(() => null);
   if (!tool) return { error: `Tool not found: ${toolId}. Use lolly_list_tools.` };
   const resolved = await resolveInputs(toolId, tool.manifest, args);
-  const validation = validateToolInputs(tool.manifest, resolved.inputs);
+  const validation = await validateToolInputs(tool.manifest, resolved.inputs);
   if (!validation.ok) return { error: `Invalid inputs: ${validation.errors.map(e => `${e.path}: ${e.message}`).join('; ')}` };
   const formats = (tool.manifest.render.formats ?? []).map(f => f.toLowerCase());
   const format = formats.includes('svg') ? 'svg' : formats.find(f => ['png', 'jpg', 'jpeg', 'webp'].includes(f));
@@ -1011,7 +1013,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
           const tool = await loadToolCached(toolId).catch(() => null);
           if (!tool) return errorResult(`Tool not found: ${toolId}.`);
           const resolved = await resolveInputs(toolId, tool.manifest, args);
-          const validation = validateToolInputs(tool.manifest, resolved.inputs);
+          const validation = await validateToolInputs(tool.manifest, resolved.inputs);
           if (!validation.ok) return invalidInputs(validation);
           const compiled = await withHost({}, async (_dom, host) => compileDocument(tool, resolved.inputs as Record<string, never>, { host }));
           if (name === 'lolly_compile') return textOnly(JSON.stringify({ ...compiled, validation, ...(resolved.motion ? { motion: { times: resolved.motion.times, changes: resolved.motion.changes, detached: resolved.motion.detached } } : {}), ...(resolved.template ? { template: resolved.template } : {}), ...(resolved.authoring ? { authoring: resolved.authoring } : {}) }, null, 2));
@@ -1026,7 +1028,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
         const tool = await loadToolCached(toolId).catch(() => null);
         if (!tool) return errorResult(`Tool not found: ${toolId}.`);
         const resolved = await resolveInputs(toolId, tool.manifest, args);
-        const validation = validateToolInputs(tool.manifest, resolved.inputs);
+        const validation = await validateToolInputs(tool.manifest, resolved.inputs);
         return textOnly(JSON.stringify({ ...validation, ...(resolved.template ? { template: resolved.template } : {}), ...(resolved.authoring ? { authoring: resolved.authoring } : {}) }, null, 2));
       }
 
@@ -1092,7 +1094,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
         if (!tool) return errorResult(`Tool not found: ${toolId}.`);
         const resolved = await resolveInputs(toolId, tool.manifest, args);
         const inputs = resolved.inputs;
-        const validation = validateToolInputs(tool.manifest, inputs);
+        const validation = await validateToolInputs(tool.manifest, inputs);
         if (!validation.ok) return invalidInputs(validation);
         // Read through the same door lolly_render uses, so a link built here
         // and a file rendered there from the same arguments agree - the chosen
@@ -1122,7 +1124,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
         if (!tool) return errorResult(`Tool not found: ${toolId}. Use lolly_list_tools.`);
         const resolved = await resolveInputs(toolId, tool.manifest, args);
         const inputs = resolved.inputs;
-        const validation = validateToolInputs(tool.manifest, inputs);
+        const validation = await validateToolInputs(tool.manifest, inputs);
         if (!validation.ok) return invalidInputs(validation);
         // Resolved before anything renders, so an unknown skill is a usage error and
         // the record only ever lists a skill this server could have handed over.

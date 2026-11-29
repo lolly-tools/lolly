@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.366.0
+
+- Document input validation accepts supplied catalog families on `brandFonts` fields. Brand checks compare every family in array-valued font tokens. HostV1 is unchanged.
+
 ## 1.365.0
 
 - Design systems may state up to 64 communication kinds beside their brand system record. The context and design brief list the organisation's own words; no kinds are supplied by Lolly.

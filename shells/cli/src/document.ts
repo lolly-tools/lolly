@@ -5,6 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { compileDocument, diffDocuments, documentSchema, inspectDocument, measureDocument, optimizeDocument, packageDocument, validateDocument } from '@lolly/engine';
 import { createCliBridge } from './bridge.ts';
 import { loadToolOrThrow, readProfile, readToolFile } from './run.ts';
+import { readNodeFontTable } from '@lolly-tools/node-shell/pack-fonts';
 import { inspectPath } from '@lolly-tools/node-shell/inspect';
 
 const jsonFile = async (path: string): Promise<any> => JSON.parse(await readFile(path, 'utf8'));
@@ -58,7 +59,8 @@ export async function documentCli(command: string, positionals: string[], flags:
       value = validateDocument({ kind: 'document', value: await jsonFile(positionals[0]) });
     } else {
       const tool = await loadToolOrThrow(positionals[0], readToolFile);
-      value = validateDocument({ kind: 'inputs', manifest: tool.manifest, value: await toolInputs(positionals[0], flags.inputs) });
+      const fonts = await readNodeFontTable();
+      value = validateDocument({ kind: 'inputs', manifest: tool.manifest, value: await toolInputs(positionals[0], flags.inputs) }, { fontFamilies: [...fonts.system, ...fonts.pack].map(face => face.family) });
     }
   } else {
     if (!positionals[0]) throw new Error(`usage: lolly ${command} <document.json>`);
