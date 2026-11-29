@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.362.0
+
+- `brandSystemReading(value)` reports an absent, readable or unreadable brand record. An unreadable record is refused whole, with field pointers, supplied values and accepted enum values or reference ids. The nullable `readBrandSystem` and `brandSystemOf` signatures stay unchanged.
+- A design brief adds `brandRecord` only for an unreadable record, with its problems and the sections not applied. Valid packs keep their brief shape and rendering behaviour. `lolly check`, catalog validation and brand ingest fail on unreadable records; the Usage room shows the same field messages through its existing error area.
+- No method of the bridge changed.
+
 ## 1.361.0
 
 - A Design still drawn from the drawing operations shows the timed rows the browser shows at the still's instant. `compileDesignDraw` leaves out a row on the sequence lane, or with a start, that the sequence clock does not show at `at` (seconds, the new `DesignDrawCompileOpts.at`), read the way the browser reads the times: a half-open span from the played start, set-aside clips closed up, an open-ended row running to the end of the whole document's sequence (`timeline`), whose length counts only the rows on the stage. Before, every row was drawn, so the resvg and lolly-render routes drew the video template's `cta` line at 0 s, where the browser shows none.

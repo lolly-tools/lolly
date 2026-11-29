@@ -78,7 +78,7 @@ test('the sensor capabilities still validate (screen is additive, not a replacem
 
 // ─── version ─────────────────────────────────────────────────────────────────
 
-test('ENGINE_VERSION is 1.361.0', () => {
+test('ENGINE_VERSION is 1.362.0', () => {
   // A literal pin: the screencap surface shipped at 1.54, and tools declare
   // ^1.54.0 to require it. session-record only checks the stamp equals whatever
   // ENGINE_VERSION happens to be (tautological) - this catches an errant bump.
@@ -634,7 +634,8 @@ test('ENGINE_VERSION is 1.361.0', () => {
   // 1.359.0 lets a 3D Studio camera leg follow a design system curve or spring. Capture is unchanged.
   // 1.360.0 lets host.pdf.stamp save a classic cross-reference table for a credential (Sign). Capture is unchanged.
   // 1.361.0 draws a Design still's timed rows as the sequence shows them at its instant. Capture is unchanged.
-  assert.equal(ENGINE_VERSION, '1.361.0');
+  // 1.362.0 reports unreadable brand records by field. Capture is unchanged.
+  assert.equal(ENGINE_VERSION, '1.362.0');
 });
 
 // ─── loadTool: a ^1.54.0 tool loads against this engine ───────────────────────

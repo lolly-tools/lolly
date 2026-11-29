@@ -41,7 +41,7 @@ import type { BrandSkillIndexEntryV1 } from '@lolly-tools/core/brand-skill-v1';
 import type { SlideMasterV1 } from '@lolly-tools/core';
 import { roleFontSize } from '@lolly-tools/core';
 import { brandContext } from './brand-context.ts';
-import { brandSystemOf } from './brand-system.ts';
+import { brandSystemReadingOf } from './brand-system.ts';
 import { createTokenSet, TOKEN_EXT } from './tokens.ts';
 import { readTokenAxes, axisOfKind, modeAxis } from './token-axes.ts';
 import { contrastRatio } from './logo-variant.ts';
@@ -415,7 +415,8 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
   const combinations = combinationSection(doc, opts.theme, themes);
   const masterDeclared = facts.master ?? null;
   const master = masterDeclared ?? neutralSlideMaster();
-  const houseRules = designHouseRules(brandSystemOf(doc)?.rules);
+  const brandRecord = brandSystemReadingOf(doc);
+  const houseRules = designHouseRules(brandRecord.system?.rules);
   const icons = iconSection(doc, facts, assets, themes);
   const media = mediaSection(doc, facts, assets);
   const logos = logoSection(facts, assets, context.assets.filter((a) => a.path.startsWith('asset.logo')), houseRules);
@@ -424,7 +425,7 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
   // The text styles a Design `$style` resolves to, at the master size, so an agent sizes
   // authored text from the same numbers the expansion writes.
   const styles = textStylesFromBrief({ type, themes, houseRules, theme: opts.theme ?? null }, { width: master.size.width, height: master.size.height });
-  const colourRoles = colourRolesBrief(doc);
+  const colourRoles = brandRecord.state === 'unreadable' ? null : colourRolesBrief(doc);
   const colourways = colourwaySection(doc, colourRoles?.roles.map((role) => role.id));
   const skills = brandSkillsSection(assets.filter((a) => a.type === 'skill' && a.skill).map((a) => a.skill!), context.name);
   return {
@@ -439,6 +440,7 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
     media,
     master: masterSection(master, resolve, masterDeclared ? facts.masterAsset : undefined),
     houseRules,
+    ...(brandRecord.state === 'unreadable' ? { brandRecord: { state: brandRecord.state, problems: brandRecord.problems, notApplied: ['houseRules', 'roles', 'logoOrder'] } } : {}),
     skills,
     ...(leftOut.length ? { leftOut } : {}),
     coverage: {

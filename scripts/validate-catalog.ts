@@ -93,6 +93,7 @@ import { BROWSER_FREE_FILE, browserFreeStatus, parseBrowserFreeRecord, readBrows
 // rather than re-stated: if the validator's idea of "this is a version asset" drifts
 // from the shells', it either passes a pack that cannot resolve or fails one that can.
 import { isVersionAssetId, readVersionIndex, DESIGN_VERSION_LATEST } from '../engine/src/design-version.ts';
+import { brandSystemReadingOf } from '../engine/src/brand-system.ts';
 import { tokensHeadProblems } from './lib/tokens-head.ts';
 import { assetPathProblems, renditionSourceProblems, withRenditionFormats } from './lib/catalog-asset-paths.ts';
 import { parseRateCard, isRateCardError } from '../engine/src/rate-card.ts';
@@ -1450,6 +1451,9 @@ for (const asset of assetsIndex.assets) {
         try { doc = JSON.parse(bytes.toString('utf8')); } catch {
           errors.push(`[asset ${asset.id}] tokens doc "${fmt.url}" is not valid JSON`);
           continue;
+        }
+        for (const problem of brandSystemReadingOf(doc).problems) {
+          errors.push(`[asset ${asset.id}] brandSystem: ${problem.message}`);
         }
         if (!validateTokens(doc)) {
           for (const err of validateTokens.errors ?? []) {

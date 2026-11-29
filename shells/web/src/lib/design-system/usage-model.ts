@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { BrandSystemV1, BrandRuleV1 } from '@lolly-tools/core/brand-system-v1';
-import { brandSystemOf, readBrandSystem } from '../../../../../engine/src/brand-system.ts';
+import { brandSystemReadingOf, readBrandSystem } from '../../../../../engine/src/brand-system.ts';
 import { TOKEN_EXT } from '../../../../../engine/src/token-ext.ts';
 import { brandResourceAssetIds } from '../../../../../engine/src/brand-resources.ts';
 import { collectAssetTokens } from '../../../../../engine/src/design-version.ts';
@@ -12,10 +12,14 @@ import type { WebTokensAPI } from '../../bridge/tokens.ts';
 export type UsageHost = Awaited<ReturnType<typeof createBridge>> & { tokens: NonNullable<Awaited<ReturnType<typeof createBridge>>['tokens']> };
 
 export function usageSystem(doc: unknown, label: string): BrandSystemV1 {
-  const system = brandSystemOf(doc);
-  const raw = (doc as { $extensions?: Record<string, { brandSystem?: unknown }> } | null)?.$extensions?.[TOKEN_EXT]?.brandSystem;
-  if (!system && raw !== undefined) throw new Error('This guide needs a newer Lolly build or a corrected source. The original guide has been kept.');
-  return system ?? { schemaVersion: 1, id: 'local-brand', label, roles: [], bindings: [], rules: [] };
+  const reading = brandSystemReadingOf(doc);
+  if (reading.state === 'unreadable') {
+    // The room shows this as one line of text: the first few fields, then what happened to the guide.
+    const shown = reading.problems.slice(0, 3).map(problem => problem.message);
+    const more = reading.problems.length - shown.length;
+    throw new Error([...shown, ...(more > 0 ? [`${more} more ${more === 1 ? 'field needs' : 'fields need'} correcting.`] : []), 'The original guide has been kept.'].join(' '));
+  }
+  return reading.system ?? { schemaVersion: 1, id: 'local-brand', label, roles: [], bindings: [], rules: [] };
 }
 
 /** Preserve the source document and opaque extensions when changing the guide. */

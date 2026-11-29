@@ -59,6 +59,7 @@ import { unzipSync } from 'fflate';
 import {
   assembleTokenSetFiles, coerceTokensDoc, extractPenpotProject, summarizeTokensDoc,
 } from '../engine/src/brand-import.ts';
+import { brandSystemReadingOf } from '../engine/src/brand-system.ts';
 import type { TokensExtraction } from '../engine/src/brand-import.ts';
 // The version ledger (plans/97 section 6a) is read and rewritten through the ONE shared
 // model, never by hand: a pack's published versions have to mean the same thing
@@ -688,6 +689,11 @@ function main(): void {
   if (!extraction.doc) {
     fail(`no usable token document in ${args.source} - see warnings above`);
   }
+  const problems = [
+    ...brandSystemReadingOf(extraction.doc).problems.map(problem => problem.message),
+    ...versions.flatMap(version => brandSystemReadingOf(version.doc).problems.map(problem => `${version.slug}: ${problem.message}`)),
+  ];
+  if (problems.length) fail(problems.join('\n'));
   const summary = summarizeTokensDoc(extraction.doc);
   if (summary.colorCount === 0) {
     fail(`extracted ${summary.tokenCount} tokens but ZERO resolvable colors - a brand pack without colors is almost certainly the wrong source (${containerLabel}: ${args.source})`);

@@ -93,7 +93,7 @@ import type {
   CheckReportV1,
 } from '@lolly-tools/core/check-v1';
 import type { ContentInventoryV1 } from '@lolly-tools/core/content-inventory-v1';
-import { brandSystemOf } from '../../../engine/src/brand-system.ts';
+import { brandSystemOf, brandSystemReadingOf } from '../../../engine/src/brand-system.ts';
 
 /** Read a deliberate-edits list (`--edits`, the MCP `edits` argument); every problem is listed. */
 export { parseFidelityEdits } from '@lolly/engine';
@@ -1554,6 +1554,12 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
     } else families.fidelity = familyState('skipped', source ? 'A picture has no text frames to compare with a source.' : words.noSource);
   }
 
+  const brandRecord = brandSystemReadingOf(designSystem ? opts.designSystem?.doc : undefined);
+  for (const problem of brandRecord.problems) findings.push({
+    code: 'brand.record-unreadable', family: 'brand', severity: 'error',
+    message: problem.message, path: problem.pointer,
+    origin: { checker: 'brand-check', id: 'record-unreadable' },
+  });
   for (const f of findings) families[f.family][f.severity] += 1;
   const summary = {
     error: findings.filter((f) => f.severity === 'error').length,

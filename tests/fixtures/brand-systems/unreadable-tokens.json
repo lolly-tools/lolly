@@ -1,0 +1,16 @@
+{
+  "color": { "ink": { "$type": "color", "$value": "#375a6f" } },
+  "$extensions": {
+    "com.suse.lolly": {
+      "brandSystem": {
+        "schemaVersion": 1, "id": "northwind", "label": "Northwind",
+        "roles": [], "bindings": [],
+        "rules": [
+          { "id": "first", "label": "First", "kind": "future-rule", "roleIds": [], "parameters": {}, "requirement": "advisory", "origin": { "kind": "manual", "author": "Northwind studio" }, "review": { "state": "draft" } },
+          { "id": "second", "label": "Second", "kind": "future-rule", "roleIds": [], "parameters": {}, "requirement": "advisory", "origin": { "kind": "manual", "author": "Northwind studio" }, "review": { "state": "draft" } },
+          { "id": "third", "label": "Third", "kind": "future-rule", "roleIds": [], "parameters": {}, "requirement": "required", "origin": { "kind": "manual", "author": "Northwind studio" }, "review": { "state": "proposed" } }
+        ]
+      }
+    }
+  }
+}

@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import Ajv from 'ajv/dist/2020.js';
 
+import { TOKEN_EXT } from '../engine/src/token-ext.ts';
 import { brandContext } from '../engine/src/brand-context.ts';
 import { checkBrandDesign } from '../engine/src/brand-check.ts';
 import { brandCheckCatalog, designBrief } from '../engine/src/design-brief.ts';
@@ -157,4 +158,38 @@ test('a token document carrying a brand system at the document level is valid DT
   const schema = JSON.parse(readFileSync(new URL('../schemas/tokens.schema.json', import.meta.url), 'utf8'));
   const validate = new Ajv({ strict: false }).compile(schema);
   assert.ok(validate(doc), JSON.stringify(validate.errors));
+});
+
+test('an unreadable record reports the bad field and applies none of its rules', () => {
+  const source = JSON.parse(readFileSync(new URL('./fixtures/brand-systems/unreadable-tokens.json', import.meta.url), 'utf8'));
+  const before = structuredClone(source);
+  const brief = designBrief(source);
+  assert.deepEqual(brief.houseRules, []);
+  assert.deepEqual(brief.brandRecord, {
+    state: 'unreadable',
+    problems: [{ pointer: '/rules/2/review/state', found: 'proposed', allowed: ['draft', 'approved'], message: 'rules[2].review.state is "proposed". It takes draft or approved.' }],
+    notApplied: ['houseRules', 'roles', 'logoOrder'],
+  });
+  assert.equal(brief.colourRoles, undefined);
+  assert.deepEqual(source, before);
+});
+
+test('readable and absent records add no brandRecord key to the brief', () => {
+  assert.equal(Object.hasOwn(designBrief(doc, catalog), 'brandRecord'), false);
+  assert.equal(Object.hasOwn(designBrief({}), 'brandRecord'), false);
+});
+
+
+test('one bad field withholds otherwise usable house rules and declared colour roles', () => {
+  const source = structuredClone(doc);
+  const system = source.$extensions[TOKEN_EXT].brandSystem;
+  system.roles.push({ id: 'primary', label: 'Lead', group: 'colourway', resources: [{ type: 'token', path: 'color.semantic.primary' }] });
+  const readable = designBrief(source, catalog);
+  assert.ok(readable.houseRules.length > 0);
+  assert.ok(readable.colourRoles?.roles.some(role => role.id === 'primary'));
+  system.rules[0].review.state = 'proposed';
+  const unreadable = designBrief(source, catalog);
+  assert.equal(unreadable.brandRecord?.state, 'unreadable');
+  assert.deepEqual(unreadable.houseRules, []);
+  assert.equal(unreadable.colourRoles, undefined);
 });

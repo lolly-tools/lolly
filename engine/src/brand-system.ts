@@ -1,34 +1,151 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Reads portable brand vocabulary and rule records without claiming enforcement. */
-import Ajv, { type ValidateFunction } from 'ajv';
+import Ajv, { type ErrorObject, type ValidateFunction } from 'ajv';
 import schema from '@lolly-tools/core/schema/brand-system-v1.schema.json' with { type: 'json' };
 import type { BrandSystemV1 } from '@lolly-tools/core/brand-system-v1';
 import { TOKEN_EXT } from './token-ext.ts';
 
+export interface BrandSystemProblem {
+  pointer: string;
+  found: unknown;
+  allowed?: readonly unknown[];
+  message: string;
+}
+export type BrandSystemReading =
+  | { state: 'absent'; system: null; problems: [] }
+  | { state: 'readable'; system: BrandSystemV1; problems: [] }
+  | { state: 'unreadable'; system: null; problems: BrandSystemProblem[] };
+
+type Rec = Record<string, unknown>;
+const record = (value: unknown): value is Rec => !!value && typeof value === 'object' && !Array.isArray(value);
+const rows = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
+const escapePointer = (key: string): string => key.replace(/~/g, '~0').replace(/\//g, '~1');
+const at = (value: unknown, pointer: string): unknown => pointer.split('/').slice(1).reduce<unknown>((node, key) => {
+  const decoded = key.replace(/~1/g, '/').replace(/~0/g, '~');
+  return record(node) || Array.isArray(node) ? (node as Rec)[decoded] : undefined;
+}, value);
+const field = (pointer: string): string => pointer.split('/').slice(1).reduce((path, key) => {
+  const decoded = key.replace(/~1/g, '/').replace(/~0/g, '~');
+  return /^\d+$/.test(decoded) ? `${path}[${decoded}]` : `${path ? `${path}.` : ''}${decoded}`;
+}, '') || 'brandSystem';
+
+/** A record can hold hundreds of rows, so a reading stops listing problems here. */
+const MAX_PROBLEMS = 50;
+
 let validator: ValidateFunction<BrandSystemV1> | undefined;
 function schemaValidator(): ValidateFunction<BrandSystemV1> {
-  if (!validator) validator = new Ajv({ allErrors: false }).compile<BrandSystemV1>(schema);
+  if (!validator) validator = new Ajv({ allErrors: true }).compile<BrandSystemV1>(schema);
   return validator;
 }
-/** Checks structure and local references only. No rule kind is enforced by this reader. */
-export function readBrandSystem(value: unknown): BrandSystemV1 | null {
+
+/** Keep errors from the selected union member, rather than an unrelated alternative. */
+function selectedBranch(error: ErrorObject, value: unknown): boolean {
+  const rule = /^#\/properties\/rules\/items\/properties\/(origin|review)\/oneOf\/(\d+)/.exec(error.schemaPath);
+  const resource = /^#\/properties\/roles\/items\/properties\/resources\/items\/oneOf\/(\d+)/.exec(error.schemaPath);
+  if (rule) {
+    const base = /^\/rules\/\d+/.exec(error.instancePath)?.[0];
+    const key = rule[1] === 'origin' ? 'kind' : 'state';
+    const choices = rule[1] === 'origin' ? ['manual', 'source'] : ['draft', 'approved'];
+    const selected = choices.indexOf(at(value, `${base}/${rule[1]}/${key}`) as string);
+    return selected < 0 || selected === Number(rule[2]);
+  }
+  if (resource) {
+    const base = /^\/roles\/\d+\/resources\/\d+/.exec(error.instancePath)?.[0];
+    const selected = ['token', 'asset'].indexOf(at(value, `${base}/type`) as string);
+    return selected < 0 || selected === Number(resource[1]);
+  }
+  return error.keyword !== 'oneOf';
+}
+
+/** Checks structure and local references only. An unreadable record is refused whole. */
+export function brandSystemReading(value: unknown): BrandSystemReading {
+  if (value === undefined) return { state: 'absent', system: null, problems: [] };
+  const problems: BrandSystemProblem[] = [];
+  const takes = (pointer: string, accepted: string, allowed?: readonly unknown[]): void => {
+    const found = at(value, pointer);
+    problems.push({ pointer, found, ...(allowed ? { allowed } : {}), message: `${field(pointer)} is ${JSON.stringify(found) ?? 'undefined'}. It takes ${accepted}.` });
+  };
+  const enumeration = (pointer: string, allowed: readonly string[]): void => {
+    if (!allowed.includes(at(value, pointer) as string)) takes(pointer, allowed.join(' or '), allowed);
+  };
+  // A record of another version cannot be judged field by field, so only the version is reported.
+  if (record(value) && value.schemaVersion !== 1) {
+    takes('/schemaVersion', '1', [1]);
+    return { state: 'unreadable', system: null, problems };
+  }
+  if (record(value)) {
+    rows(value.rules).forEach((rule, i) => {
+      if (!record(rule)) return;
+      enumeration(`/rules/${i}/requirement`, ['advisory', 'required']);
+      if (record(rule.origin)) enumeration(`/rules/${i}/origin/kind`, ['manual', 'source']);
+      if (record(rule.review)) enumeration(`/rules/${i}/review/state`, ['draft', 'approved']);
+    });
+    rows(value.roles).forEach((role, i) => {
+      if (record(role)) rows(role.resources).forEach((resource, j) => {
+        if (record(resource)) enumeration(`/roles/${i}/resources/${j}/type`, ['token', 'asset']);
+      });
+    });
+    const ids = (items: unknown): string[] => rows(items).flatMap(item => record(item) && typeof item.id === 'string' ? [item.id] : []);
+    const roles = ids(value.roles), rules = ids(value.rules);
+    const reference = (pointer: string, allowed: string[], collection: string): void => {
+      if (!allowed.includes(at(value, pointer) as string)) takes(pointer, allowed.length ? allowed.join(' or ') : `an id from ${collection}`, allowed);
+    };
+    const references = (items: unknown, pointer: string, allowed: string[], collection: string): void => {
+      rows(items).forEach((_, i) => { reference(`${pointer}/${i}`, allowed, collection); });
+    };
+    rows(value.bindings).forEach((binding, i) => {
+      if (record(binding)) reference(`/bindings/${i}/roleId`, roles, 'roles');
+    });
+    rows(value.rules).forEach((rule, i) => {
+      if (record(rule)) references(rule.roleIds, `/rules/${i}/roleIds`, roles, 'roles');
+    });
+    const groups = record(value.guide) ? value.guide.groups : undefined;
+    rows(groups).forEach((group, i) => {
+      if (!record(group)) return;
+      references(group.roleIds, `/guide/groups/${i}/roleIds`, roles, 'roles');
+      references(group.ruleIds, `/guide/groups/${i}/ruleIds`, rules, 'rules');
+    });
+    for (const [pointer, items] of [['/roles', value.roles], ['/bindings', value.bindings], ['/rules', value.rules], ['/guide/groups', groups]] as const) {
+      const seen = new Set<string>();
+      rows(items).forEach((item, i) => {
+        if (!record(item) || typeof item.id !== 'string') return;
+        if (seen.has(item.id)) takes(`${pointer}/${i}/id`, 'a unique id');
+        seen.add(item.id);
+      });
+    }
+  }
+  if (problems.length) return { state: 'unreadable', system: null, problems: problems.slice(0, MAX_PROBLEMS) };
   const validate = schemaValidator();
-  if (!validate(value)) return null;
-  const unique = (items: { id: string }[]): boolean => new Set(items.map(v => v.id)).size === items.length;
-  if (![value.roles, value.bindings, value.rules, value.guide?.groups ?? []].every(unique)) return null;
-  const roles = new Set(value.roles.map(v => v.id));
-  const rules = new Set(value.rules.map(v => v.id));
-  if (value.bindings.some(v => !roles.has(v.roleId)) || value.rules.some(v => v.roleIds.some(id => !roles.has(id)))) return null;
-  if (value.guide?.groups.some(v => v.roleIds.some(id => !roles.has(id)) || v.ruleIds.some(id => !rules.has(id)))) return null;
-  return structuredClone(value);
+  if (!validate(value)) {
+    for (const error of validate.errors ?? []) {
+      if (!selectedBranch(error, value)) continue;
+      const key = error.keyword === 'required' ? error.params.missingProperty : error.keyword === 'additionalProperties' ? error.params.additionalProperty : undefined;
+      const pointer = error.instancePath + (typeof key === 'string' ? `/${escapePointer(key)}` : '');
+      if (error.keyword === 'const') takes(pointer, JSON.stringify(error.params.allowedValue), [error.params.allowedValue]);
+      else {
+        const message = error.keyword === 'required' ? `${field(pointer)} is missing.`
+          : error.keyword === 'additionalProperties' ? `${field(pointer)} is not a field this record takes.`
+          : `${field(pointer)} ${error.message}.`;
+        if (!problems.some(problem => problem.pointer === pointer && problem.message === message)) problems.push({ pointer, found: at(value, pointer), message });
+      }
+    }
+    return { state: 'unreadable', system: null, problems: problems.slice(0, MAX_PROBLEMS) };
+  }
+  return { state: 'readable', system: structuredClone(value), problems: [] };
+}
+
+/** The document's optional record, read through the same validation as a standalone value. */
+export function brandSystemReadingOf(doc: unknown): BrandSystemReading {
+  const ext = record(doc) && record(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : undefined;
+  return brandSystemReading(record(ext) ? ext.brandSystem : undefined);
+}
+
+/** Existing callers keep the nullable reader and receive no part of an invalid record. */
+export function readBrandSystem(value: unknown): BrandSystemV1 | null {
+  return brandSystemReading(value).system;
 }
 
 /** Additive extension: old token/context/package readers can retain the raw payload. */
 export function brandSystemOf(doc: unknown): BrandSystemV1 | null {
-  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return null;
-  const ext = (doc as Record<string, unknown>).$extensions;
-  if (!ext || typeof ext !== 'object') return null;
-  const vendor = (ext as Record<string, unknown>)[TOKEN_EXT];
-  if (!vendor || typeof vendor !== 'object') return null;
-  return readBrandSystem((vendor as Record<string, unknown>).brandSystem);
+  return brandSystemReadingOf(doc).system;
 }

@@ -151,6 +151,8 @@ const EXPECTED: readonly string[] = [
   'DecontaminateOptions', 'HealFrame', 'HealMode', 'HealOptions', 'MatteRefineOptions', 'boxMean', 'guidedFilter',
   'healCoverageBounds', 'healFrame', 'decontaminateEdgeColour', 'refineMatte', 'resizeMask', 'spotHealPremultiplied',
   // 1.244 (plan 291 W3): the design brief, the Design house rules and the brand check's catalog options.
+  'BrandSystemProblem',
+  'BrandSystemReading',
   'BrandCheckCatalogOpts',
   'DESIGN_HOUSE_RULE_KINDS',
   'DesignBriefAssetV1',
@@ -540,6 +542,7 @@ const EXPECTED: readonly string[] = [
   'BrandStyleProperty',
   'BrandStyleValue',
   'applyBrandFix',
+  'brandSystemReading',
   'brandContext',
   'checkBrandDesign',
   'contextTokens',
