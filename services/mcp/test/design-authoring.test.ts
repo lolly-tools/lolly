@@ -136,7 +136,7 @@ test('MCP fields fill before layer patches and never become tool inputs', async 
   assert.equal(compiled.document.values.$fields, undefined);
   assert.equal(compiled.document.values.fields, undefined);
   const linked = await call('lolly_build_url', { toolId: 'design', inputs: FIELD_INPUTS, fields: { place: 'East hall' } });
-  assert.ok(!linked.isError, linked.content[0]?.text);
+  assert.ok(!linked.isError, String(linked.content[0]?.text ?? ''));
   assert.ok(!decodeURIComponent(linked.content[0]!.text!).includes('$field'));
 });
 
@@ -157,7 +157,7 @@ test('MCP document arguments accept fields and report invalid values before chec
   const compiled = json(await call('lolly_compile', { document: FIELD_INPUTS, fields: { place: 'East hall' } }));
   assert.equal(compiled.document.values.boxes[0].text, 'East hall');
   const checked = await call('lolly_check', { document: FIELD_INPUTS, fields: { place: 'East hall' }, browser: 'off' });
-  assert.ok(!checked.isError, checked.content[0]?.text);
+  assert.ok(!checked.isError, String(checked.content[0]?.text ?? ''));
   const bad = await call('lolly_check', { document: FIELD_INPUTS, fields: { place: '' }, browser: 'off' });
   assert.equal(bad.isError, true);
   assert.match(bad.content[0]!.text!, /\/fields\/place/);

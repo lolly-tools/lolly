@@ -64,20 +64,21 @@ export async function loadBatchSource(options: BatchSourceOptions): Promise<Batc
       throw refused(`/fields/${input.id}: add a value.`, 'AUTHORING_INVALID');
     return values;
   };
+  const formats = packaged?.tool.manifest.render.formats ?? ['svg', 'png', 'pdf'];
   return {
     receipt, toolId: packaged?.id ?? 'design', inputs, package: packaged, renderFlags,
-    formats: packaged?.tool.manifest.render.formats ?? ['svg', 'png', 'pdf'],
+    formats,
     validate(row) {
       const values = fieldsOf(row);
       try {
         if (packaged) {
           const finding = validateDesignValues(packaged.tool.manifest.designTool!, values, true)[0];
           if (finding) throw new Error(`/fields/${finding.inputId}: ${finding.message}`);
-          designExportSize(packaged.tool.manifest.designTool!, values, row.format ?? this.formats[0]!, row.width, row.height);
+          designExportSize(packaged.tool.manifest.designTool!, values, row.format ?? formats[0]!, row.width, row.height);
         } else {
           expandDesignAuthoringDocument(document, { brief, fields: values });
         }
-        if (row.format && !this.formats.includes(row.format)) throw new Error(`/format: unsupported format "${row.format}".`);
+        if (row.format && !formats.includes(row.format)) throw new Error(`/format: unsupported format "${row.format}".`);
       } catch (error) { throw refused(authoringErrorMessage(error), 'AUTHORING_INVALID'); }
     },
     params(row) {

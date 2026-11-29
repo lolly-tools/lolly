@@ -335,7 +335,7 @@ test('rules tool batches require trust and refuse field errors before browser re
   await writeFile(rows, 'place\nHall\nFar too long\n');
   for (const [flags, code, pattern] of [[[], 2, /trust-tool/], [['--trust-tool'], 4, /\/fields\/place/], [['--trust-tool', '--jobs=2'], 4, /\/fields\/place/]] as Array<[string[], number, RegExp]>) {
     await assert.rejects(exec(process.execPath, [entry, 'batch', rows, `--tool=${tool}`, `--out-dir=${out}`, '--json', ...flags], { env, timeout: 45000 }), (error: Error & { code?: number; stdout?: string; stderr?: string }) => {
-      assert.equal(error.code, code, error.stderr);
+      assert.equal(error.code, code, String(error.stderr ?? ''));
       assert.match((error.stdout ?? '') + (error.stderr ?? ''), pattern);
       return true;
     });
