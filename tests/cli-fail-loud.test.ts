@@ -45,6 +45,7 @@ import { join } from 'node:path';
 
 import { configureOutput, resetOutput, recordedWarnings, strictExitCode } from '../shells/cli/src/output.ts';
 import { exitCodeFor } from '../shells/cli/src/exit-codes.ts';
+import { checkRunInputs } from '../shells/cli/src/input-findings.ts';
 import { validateDocument } from '../engine/src/document-api.ts';
 import type { ToolManifest } from '../engine/src/loader.ts';
 import { packQuery } from '../engine/src/url-pack.ts';
@@ -747,3 +748,27 @@ test('typed findings print one complete field message per line and one warning c
     assert.equal(existsSync(out), false);
   } finally { resetOutput(); }
 });
+
+test('a field a free-canvas layer carries beyond the manifest list is not a finding, plain or strict', () => {
+  // A Design layer has many more fields than the manifest lists for the sidebar.
+  const manifest = { id: 'design', inputs: [{ id: 'boxes', type: 'blocks', canvas: { idField: 'id' }, fields: [{ id: 'text', type: 'text' }] }] } as unknown as ToolManifest;
+  const values = { boxes: [{ text: 'North hall', fill: '#123456', radius: 8 }] };
+  for (const strict of [false, true]) {
+    resetOutput();
+    try {
+      configureOutput({ strict });
+      assert.doesNotThrow(() => checkRunInputs(manifest, values, () => false));
+      assert.equal(recordedWarnings().filter(item => item.code === 'INPUT_VALUE_UNKNOWN').length, 0);
+    } finally { resetOutput(); }
+  }
+  // A wrong value in a field the manifest does list is still a finding, and so is an undeclared
+  // field in a blocks input that is not a layer list.
+  const closed = { id: 'wall', inputs: [{ id: 'rows', type: 'blocks', fields: [{ id: 'text', type: 'text' }] }] } as unknown as ToolManifest;
+  resetOutput();
+  try {
+    configureOutput({ strict: true });
+    assert.throws(() => checkRunInputs(manifest, { boxes: [{ text: 7 }] }, () => false), /boxes\.0\.text/);
+    assert.throws(() => checkRunInputs(closed, { rows: [{ text: 'a', colour: 'red' }] }, () => false), /rows\.0\.colour: unknown field/);
+  } finally { resetOutput(); }
+});
+

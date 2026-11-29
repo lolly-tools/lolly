@@ -39,7 +39,12 @@ export function checkRunInputs(manifest: ToolManifest, values: Record<string, un
   for (const input of manifest.inputs) {
     if (Object.hasOwn(values, input.id)) validationValues[input.id] = suppliedValue(input, values[input.id]);
   }
-  const findings = validateDocument({ kind: 'inputs', manifest: supplied, value: validationValues }).errors;
+  // A free-canvas layer list (a blocks input with `canvas`, as Design's is) carries fields the
+  // manifest's list does not declare. Such a field was accepted before this check existed, so the
+  // check does not report one there. In any other blocks input an undeclared field is a typing slip.
+  const openRows = new Set(manifest.inputs.filter(input => input.type === 'blocks' && (input as { canvas?: unknown }).canvas).map(input => input.id));
+  const findings = validateDocument({ kind: 'inputs', manifest: supplied, value: validationValues }).errors
+    .filter(issue => !(issue.message === 'unknown field' && openRows.has(issue.path.split('/')[1] ?? '')));
   const typed = findings.filter(issue => !fromLink(issue.path.split('/')[1] ?? ''));
   if (typed.length) {
     const messages = typed.map(issue => {
