@@ -91,7 +91,9 @@ export type DesignFindingIdV1 =
   | 'design.web.empty'
   | 'design.web.no-poster'
   | 'design.artboard.unnamed'
-  | 'design.artboard.empty';
+  | 'design.artboard.empty'
+  | 'design.image.local-path'
+  | 'design.gradient.stops-cut';
 
 export interface DesignFindingV1 {
   id: DesignFindingIdV1;
