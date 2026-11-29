@@ -24,7 +24,7 @@
  * boot populated the other copy, and removeUserFont would fail to unload faces.
  */
 
-import { packFontFamilies, refreshPackFonts, setPackFontOverrides } from './register-pack-fonts.ts';
+import { packFontFamilies, packFontsLocked, packFontsRevision, refreshPackFonts, setPackFontOverrides } from './register-pack-fonts.ts';
 import { designMaterialOf } from '../../../../engine/src/design-system.ts';
 import { selectAdoptionFonts } from './design-system/adoption-fonts.ts';
 
@@ -102,6 +102,19 @@ async function registerFace(
 }
 
 /**
+ * A pack's font rows arrive with the catalog sync, after boot has registered the person's
+ * own fonts. Read the table again, off the paint path. The person's fonts are registered
+ * again only when a locked system's pack now holds one of their families.
+ */
+export async function refreshFontsAfterCatalog(host: RegisterFontsHost): Promise<void> {
+  const before = packFontsRevision();
+  await refreshPackFonts(host, brandFontFamilyCache).catch(() => { /* An unavailable catalog keeps its current table. */ });
+  if (packFontsRevision() === before || !packFontsLocked()) return;
+  const pack = new Set(packFontFamilies().map(family => family.toLowerCase()));
+  if (brandFontFamilyCache.some(family => pack.has(family.toLowerCase()))) await registerUserFonts(host);
+}
+
+/**
  * Load every stored user font into document.fonts. Call at boot (before the
  * brand vars land there's nothing to render in the face yet - it's async and
  * best-effort) and after a backup import. Idempotent per document.
@@ -135,9 +148,14 @@ export async function registerUserFonts(host: RegisterFontsHost): Promise<void> 
   // A face in the Trash (plan 277 P3) stays stored but is not installed, so the
   // unregister pass below unloads it and a restore's call here loads it back.
   const isLocked = await host.tokens?.isLocked?.() ?? false;
-  const wanted = isLocked ? [] : selectAdoptionFonts(records.filter(r => r.type === 'font' && isFontOf(r.id, systemId) && !r.trashedAt), importedFonts);
-  const families = wanted.map(r => String(r.meta?.family ?? r.meta?.name ?? ''));
-  await refreshPackFonts(host, families).catch(() => { /* An unavailable catalog keeps its current table. */ });
+  const familyOf = (r: { meta?: Record<string, unknown> }): string => String(r.meta?.family ?? r.meta?.name ?? '');
+  const stored = selectAdoptionFonts(records.filter(r => r.type === 'font' && isFontOf(r.id, systemId) && !r.trashedAt), importedFonts);
+  await refreshPackFonts(host, stored.map(familyOf)).catch(() => { /* An unavailable catalog keeps its current table. */ });
+  // A locked design system's own face wins over a person's cut of the same family. Their
+  // other fonts stay registered: a document that uses one keeps drawing in that face.
+  const packFamilies = new Set(isLocked ? packFontFamilies().map(family => family.toLowerCase()) : []);
+  const wanted = stored.filter(r => !packFamilies.has(familyOf(r).toLowerCase()));
+  const families = wanted.map(familyOf);
   setBrandFontFamilyCache(families);
   // The unregister pass: a face loaded for another design system (or one whose
   // row is gone) leaves document.fonts, or the CSS font matcher would keep
