@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { colorToHexString, parseColor } from '../../engine/src/css-color.ts';
+import type { InputValue } from '../../engine/src/inputs.ts';
 import { loadTool } from '../../engine/src/loader.ts';
 import {
   createRuntime,
@@ -140,6 +141,8 @@ export interface CensusRow {
   warnings: string[];
   init: boolean;
   returned: boolean;
+  hydrated: string;
+  notices: ReturnType<Runtime['getNotices']>;
 }
 
 const TRACE = 'palette-census:shared';
@@ -170,12 +173,12 @@ if (typeof cvdGreyscaleHex === 'function') {
 }
 `;
 
-/** Smoke's loadTool -> CLI bridge -> createRuntime mount, with no input seed.
+/** Smoke's loadTool -> CLI bridge -> createRuntime mount, with an optional input seed.
  * A wrapper observes patches without changing them. The in-memory copies of
  * shared colour helpers are wrapped, to attribute colours in returned CSS strings.
  * Assets, network and AI are empty so the census depends only on repository data.
  */
-export async function censusTool(id: string, system: SystemId, traceShared = true): Promise<CensusRow> {
+export async function censusTool(id: string, system: SystemId, traceShared = true, initial: Record<string, InputValue> = {}, source = COMMUNITY, inspect?: (runtime: Runtime) => Promise<void>, tokensDocument = SYSTEMS[system]): Promise<CensusRow> {
   const dom = new JSDOM('<!DOCTYPE html><html><body><div id="canvas"></div></body></html>', {
     virtualConsole: new VirtualConsole(),
   });
@@ -190,11 +193,11 @@ export async function censusTool(id: string, system: SystemId, traceShared = tru
     saved.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
   }
-  const row: CensusRow = { id, system, outside: [], errors: [], warnings: [], init: false, returned: false };
+  const row: CensusRow = { id, system, outside: [], errors: [], warnings: [], init: false, returned: false, hydrated: '', notices: {} };
   let runtime: Runtime | undefined;
   try {
-    const tool = await loadTool(id, async (path) => readFileSync(new URL(path, COMMUNITY), 'utf8'));
-    const host = await createCliBridge({ dom: dom as never, profile: {}, tokensDocument: SYSTEMS[system], catalogAssets: [], networkAllowlist: [], aiEnabled: false, geometryBackend: 'typescript' });
+    const tool = await loadTool(id, async (path) => readFileSync(new URL(path, source), 'utf8'));
+    const host = await createCliBridge({ dom: dom as never, profile: {}, tokensDocument, catalogAssets: [], networkAllowlist: [], aiEnabled: false, geometryBackend: 'typescript' });
     const patches: ColourUse[] = [];
     const shared = new Map<string, string>();
     host.log = (level, message, context) => {
@@ -219,9 +222,12 @@ export async function censusTool(id: string, system: SystemId, traceShared = tru
       };
       return hooks;
     };
-    runtime = await createRuntime(tool, host, {}, { hookExecutor: executor });
+    runtime = await createRuntime(tool, host, initial, { hookExecutor: executor });
+    if (inspect) await inspect(runtime);
+    row.hydrated = runtime.getHydrated();
+    row.notices = runtime.getNotices();
     row.errors = runtime.hookErrors.map(({ hook, message }) => `${hook}: ${message}`);
-    const palette = paletteOf(SYSTEMS[system]);
+    const palette = paletteOf(tokensDocument);
     const otherShared = [...(tool.hooksSource ?? '').matchAll(/lolly:shared ([\w-]+) -/g)]
       .some((match) => ![
         'tool-surface', 'cvd', 'brand-logo', 'brandFonts', 'certificate-i18n',

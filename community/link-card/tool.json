@@ -3,8 +3,8 @@
   "name": "Link Card",
   "description": "Paste a link, get a social card in your design system - title, description, site chip and a thumbnail, at Open Graph, square or summary size.",
   "a11yLabel": "Link card for {{siteLabel}}: {{headingLabel}}",
-  "version": "1.1.0",
-  "engineVersion": "^1.343.0",
+  "version": "1.2.0",
+  "engineVersion": "^1.358.0",
   "status": "community",
   "category": "everyone",
   "tags": [

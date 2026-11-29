@@ -65,7 +65,7 @@
   .doc-ul > li { position: relative; }
   .doc-ul > li::before { content: ""; position: absolute; left: -1em; top: .62em; width: .34em; height: .34em; border-radius: 50%; background: var(--accent); }
   .doc-ol { list-style: decimal; }
-  .doc-ol > li::marker { color: var(--accent); font-weight: 700; }
+  .doc-ol > li::marker { color: {{#if surfaceAccentText}}var(--content-accent-text, var(--accent)){{else}}var(--accent){{/if}}; font-weight: 700; }
   .doc-body li { margin: 0 0 .2em; }
   .doc-li-p { margin: 0; }
 

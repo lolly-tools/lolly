@@ -25,8 +25,8 @@
  *     sizes the info-modal preview to, so a card tool declaring an A4 portrait
  *     canvas lies in both places.
  *  6. The regressions this suite was extended for: a brand colour carrying
- *     alpha survives, the ink on the card's accent field is the higher-contrast
- *     of the two, an opposite-polarity lockup is refused, and a letter pasted
+ *     alpha survives, the ink on the card's lead field has the highest contrast
+ *     among the palette candidates, an opposite-polarity lockup is refused, and a letter pasted
  *     with CRLF line endings sets exactly as the same letter with LF.
  *
  * Run with: node --test tests/stationery.test.ts
@@ -183,15 +183,19 @@ test('a declared brand logo replaces the wordmark and follows the surface', { sk
   assert.equal(resolved.at(-1), '{asset.logo.horizontal-mono-reverse}');
 });
 
-test('the card back takes the brand pairing for its ink, when that pairing reads', { skip: SKIP }, async () => {
-  const host = baseHost({
-    tokens: { resolve: async (ref: string) => (ref === '{color.semantic.on-primary}' ? '#0c322c' : ref) },
-  });
-  const paired = await createRuntime(tool, host, { piece: 'business-card-back', accent: '#30ba78' });
-  assert.equal(paired.getHydratedString('{{inkColor}}'), '#0c322c');
-  // A dark accent the person chose: pine on it would not read, so the measured ink stands.
-  const chosen = await createRuntime(tool, host, { piece: 'business-card-back', accent: '#14181b' });
-  assert.equal(chosen.getHydratedString('{{inkColor}}'), '#ffffff');
+test('the card back uses the lead slot and the strongest palette ink', { skip: SKIP }, async () => {
+  const slots: Record<string, string> = {
+    '{color.semantic.primary}': '#24364b', '{color.semantic.on-primary}': '#657f99',
+    '{color.semantic.surface}': '#f2e8cf', '{color.semantic.text}': '#24364b',
+  };
+  const host = baseHost({ tokens: { resolve: async (ref: string) => slots[ref] } });
+  for (const accent of ['#657f99', '#24364b']) {
+    const rt = await createRuntime(tool, host, { piece: 'business-card-back', accent });
+    assert.equal(rt.getHydratedString('{{paperColor}}'), '#24364b');
+    assert.equal(rt.getHydratedString('{{inkColor}}'), '#f2e8cf');
+    assert.equal(rt.getHydratedString('{{surfaceAccent}}'), accent);
+    rt.destroy();
+  }
 });
 
 // WCAG contrast of two opaque #rrggbb colours - the measure the card back's ink
@@ -208,20 +212,19 @@ function contrast(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
-test('the ink on the card back is whichever of the two reads on the accent', { skip: SKIP }, async () => {
-  // The back prints on the accent field, so the ink is chosen, not given. It used
-  // to be a luminance threshold at 0.5, which is nowhere near where white stops
-  // beating near-black (about 0.19): every mid tone got white at ~2.8:1. The rule
-  // pinned here is the outcome, not the number - the chosen ink must be the one
-  // with the higher measured contrast.
-  const accents = ['#999999', '#b0b0b0', '#6699cc', '#7fd1b9', '#ffd400', '#1f5f52', '#8a5a2b', '#14181b', '#ffffff', '#000000'];
-  for (const accent of accents) {
-    const { rt } = await mount({ piece: 'business-card-back', accent });
+test('the card back chooses the best of on-primary, surface and text without adding an ink', { skip: SKIP }, async () => {
+  const choices = ['#657f99', '#f2e8cf', '#24364b'];
+  for (const lead of ['#657f99', '#f2e8cf', '#24364b']) {
+    const slots: Record<string, string> = {
+      '{color.semantic.primary}': lead, '{color.semantic.on-primary}': choices[0]!,
+      '{color.semantic.surface}': choices[1]!, '{color.semantic.text}': choices[2]!,
+    };
+    const host = baseHost({ tokens: { resolve: async (ref: string) => slots[ref] } });
+    const rt = await createRuntime(tool, host, { piece: 'business-card-back', accent: '#657f99' });
     const ink = rt.getHydratedString('{{inkColor}}');
-    const other = ink === '#ffffff' ? '#111417' : '#ffffff';
-    assert.ok(contrast(ink, accent) >= contrast(other, accent),
-      `accent ${accent}: picked ${ink} at ${contrast(ink, accent).toFixed(2)}:1 over ${other} at ${contrast(other, accent).toFixed(2)}:1`);
-    assert.ok(contrast(ink, accent) >= 4.5, `accent ${accent}: best ink is only ${contrast(ink, accent).toFixed(2)}:1`);
+    assert.ok(choices.includes(ink));
+    for (const candidate of choices) assert.ok(contrast(ink, lead) >= contrast(candidate, lead));
+    rt.destroy();
   }
 });
 
@@ -244,7 +247,8 @@ test('a brand colour that carries alpha keeps its hue', { skip: SKIP }, async ()
   assert.equal(rt.getHydratedString('{{paperColor}}'), '#fffdf7');
   // An 8-digit value typed straight into the input takes the same road.
   const direct = await mount({ piece: 'business-card-front', color: '#AABBCCDD', ground: 'surface', background: '#111111' });
-  assert.equal(direct.rt.getHydratedString('{{inkColor}}'), '#aabbcc');
+  assert.equal(String(direct.rt.getModel().find((input) => input.id === 'color')?.value).toLowerCase(), '#aabbccdd');
+  assert.equal(direct.rt.getHydratedString('{{inkColor}}'), '#ffffff');
 });
 
 test('logo tokens define the surface; a missing slot does not borrow catalogue artwork', { skip: SKIP }, async () => {

@@ -2,8 +2,8 @@
   "id": "stationery",
   "name": "Stationery",
   "description": "Business cards, letterhead and compliments slips from the design system, each piece sized to its real print trim, ready as a print PDF.",
-  "version": "1.1.0",
-  "engineVersion": "^1.0.0",
+  "version": "1.2.0",
+  "engineVersion": "^1.358.0",
   "status": "community",
   "category": "everyone",
   "tags": [

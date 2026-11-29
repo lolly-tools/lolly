@@ -304,4 +304,10 @@
 
   </div>
   {{/each}}
-</div>
+</div>{{#if surfaceAccentText}}<style>
+  .mpdf-page--cover { --accent: var(--cover-accent); --content-accent-text: var(--cover-accent-text); --edge: var(--cover-edge); }
+  .mpdf-page--back { --accent: var(--back-accent); --content-accent-text: var(--back-accent-text); --edge: var(--back-edge); }
+  .mpdf-cover-subtitle,
+  :is(.mpdf-cell-body, .mpdf-cover-text, .mpdf-back-text, .mpdf-back-about-text) :is(.md-index, .md-table th) { color: var(--content-accent-text); }
+  :is(.mpdf-cell-body, .mpdf-cover-text, .mpdf-back-text, .mpdf-back-about-text) .md-table td { border-bottom-color: var(--edge); }
+</style>{{/if}}

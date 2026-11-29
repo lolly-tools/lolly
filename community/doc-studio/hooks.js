@@ -337,7 +337,7 @@ async function compute(model) {
 
   var palette = await toolSurface(Object.assign({}, inputs, {
     ground: inputs.theme === 'dark' ? 'ink' : inputs.theme === 'light' ? 'surface' : inputs.ground,
-  }));
+  }), {}, model);
   var marginX = Math.round(W * 0.085 * Number(palette.surfaceSpacing));
   var marginY = Math.round(H * 0.075 * Number(palette.surfaceSpacing));
   var footerH = Math.round(H * 0.03);
@@ -460,8 +460,9 @@ async function compute(model) {
     '--doc-font:' + docFont,
     '--cols:' + cols, '--col-gap:' + colGap + 'px',
   ].join(';');
+  if (palette.surfaceAccentText) docStyle += ';--content-accent-text:' + palette.surfaceAccentText;
 
-  return { pages: out, docStyle: docStyle, pageCount: total, mdSource: docToMarkdown(d) };
+  return { inputNotices: palette.inputNotices, surfaceAccentText: palette.surfaceAccentText, pages: out, docStyle: docStyle, pageCount: total, mdSource: docToMarkdown(d) };
 }
 
 function onInit(ctx) { return compute(ctx.model); }
@@ -519,7 +520,13 @@ function surfaceReadable(preferred, ground, alternatives) {
   }, preferred);
 }
 
-async function toolSurface(values, aliases) {
+function surfaceInk(ground, choices) {
+  return choices.reduce(function (best, colour) {
+    return surfaceContrast(colour, ground) > surfaceContrast(best, ground) ? colour : best;
+  });
+}
+
+async function toolSurface(values, aliases, model, pageGround) {
   aliases = aliases || {};
   async function readToken(path) {
     try {
@@ -538,19 +545,51 @@ async function toolSurface(values, aliases) {
     readToken('color.semantic.surface'), readToken('color.semantic.text'),
   ]);
   colours = colours.map(function (c, i) { return surfaceHex(c, ['#2563eb', '#ffffff', '#f6f7f9', '#17232b'][i]); });
-  var primary = surfaceHex(values[aliases.accent || 'accent'], colours[0]);
+  var accentId = aliases.accent || 'accent';
+  var primary = surfaceHex(values[accentId], colours[0]);
   var paper = surfaceHex(values[aliases.background || 'background'], colours[2]);
   var text = surfaceHex(values[aliases.ink || 'ink'], colours[3]);
   var ground = values.ground || 'tint';
-  var fill = ground === 'lead' ? primary : ground === 'ink' ? text
+  var strict = ground === 'surface' || ground === 'lead' || ground === 'ink';
+  var fill = ground === 'lead' ? colours[0] : ground === 'ink' ? text
     : ground === 'surface' ? paper : surfaceMix(paper, primary, 0.1);
+  if (strict && pageGround) fill = surfaceHex(pageGround, fill);
   var ink = ground === 'lead' ? colours[1] : ground === 'ink' ? paper : text;
-  ink = surfaceReadable(ink, fill, [text, paper, colours[1]]);
   var accent = primary;
-  for (var amount = 0.1; surfaceContrast(accent, fill) < 4.5 && amount <= 1.01; amount += 0.1) {
-    accent = surfaceMix(primary, ink, Math.min(1, amount));
+  var muted, edge, onAccent;
+  var notices = {};
+  if (strict) {
+    var inkChoices = [colours[1], paper, text];
+    ink = surfaceInk(fill, inkChoices);
+    if (surfaceContrast(ink, fill) < 4.5) {
+      notices.ground = { tone: 'warning', text: 'No colour in this design system reads well as text on this background.' };
+    }
+    var slots = await Promise.all([
+      readToken('color.semantic.secondary'), readToken('color.semantic.muted'), readToken('color.semantic.edge'),
+    ]);
+    var accentInput = model && model.find(function (input) { return input.id === accentId; });
+    var accentSet = accentInput ? accentInput.isDirty : surfaceHex(values[accentId], null) !== null;
+    if (!accentSet) {
+      var candidates = [surfaceHex(slots[0], null), colours[0], text];
+      var candidate = candidates.find(function (colour) { return colour && surfaceContrast(colour, fill) >= 3; });
+      accent = candidate || ink;
+    }
+    muted = surfaceHex(slots[1], ink);
+    if (surfaceContrast(muted, fill) < 4.5) muted = ink;
+    edge = surfaceHex(slots[2], ink);
+    onAccent = surfaceInk(accent, inkChoices);
+    if (surfaceContrast(accent, fill) < 3 || surfaceContrast(onAccent, accent) < 4.5) {
+      var noticeId = !model || accentInput ? accentId : 'ground';
+      // One notice an input. Where both would sit under the same input, the ink warning is kept: unreadable text matters more.
+      if (!notices[noticeId]) notices[noticeId] = { tone: 'warning', text: 'This accent is hard to see on this background. Shapes keep the colour and text uses the ink.' };
+    }
+  } else {
+    ink = surfaceReadable(ink, fill, [text, paper, colours[1]]);
+    for (var amount = 0.1; surfaceContrast(accent, fill) < 4.5 && amount <= 1.01; amount += 0.1) {
+      accent = surfaceMix(primary, ink, Math.min(1, amount));
+    }
+    onAccent = surfaceReadable(colours[1], accent, [fill, text, paper]);
   }
-  var onAccent = surfaceReadable(colours[1], accent, [fill, text, paper]);
   var density = values.density || 'auto';
   var chars = JSON.stringify(['body', 'heading', 'subheading', 'quote', 'criteria', 'events', 'data',
     'directions', 'blocks', 'content', 'company', 'firstname', 'lastname', 'description', 'title']
@@ -569,19 +608,22 @@ async function toolSurface(values, aliases) {
   var curve = await readToken('motion.curve.emphasised');
   if (!Array.isArray(curve) || curve.length !== 4 || !curve.every(Number.isFinite)
       || curve[0] < 0 || curve[0] > 1 || curve[2] < 0 || curve[2] > 1) curve = [0.2, 0, 0, 1];
-  return {
+  var result = {
+    inputNotices: notices,
     surfaceGround: values.transparentBg === true || values.transparentBg === 'true' ? 'transparent' : fill,
     surfacePaper: fill,
     surfaceInk: ink,
     surfaceAccent: accent,
     surfaceOnAccent: onAccent,
-    surfaceMuted: surfaceMix(ink, fill, 0.22),
-    surfaceEdge: surfaceMix(fill, ink, 0.2),
-    surfacePanel: surfaceMix(fill, ink, 0.045),
-    surfaceTint: surfaceMix(fill, accent, 0.12),
+    surfaceMuted: strict ? muted : surfaceMix(ink, fill, 0.22),
+    surfaceEdge: strict ? edge : surfaceMix(fill, ink, 0.2),
+    surfacePanel: strict ? fill : surfaceMix(fill, ink, 0.045),
+    surfaceTint: strict ? fill : surfaceMix(fill, accent, 0.12),
     surfaceSpacing: String(spacing),
     surfaceEnterSeconds: String(Math.max(0, Math.min(3000, ms)) / 1000),
     surfaceCurve: curve.join(','),
   };
+  result.surfaceAccentText = strict ? (surfaceContrast(accent, fill) >= 4.5 ? accent : ink) : '';
+  return result;
 }
 // === /lolly:shared tool-surface ===

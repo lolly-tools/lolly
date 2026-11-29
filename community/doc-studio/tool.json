@@ -3,8 +3,8 @@
   "name": "Doc Studio",
   "description": "Write a multi-page document on the canvas - rich text, headings, tables and inserted Lolly renders that flow onto pages and export as a PDF.",
   "a11yLabel": "{{default docTitle \"Untitled\"}} - multi-page document",
-  "version": "1.4.0",
-  "engineVersion": "^1.0.0",
+  "version": "1.5.0",
+  "engineVersion": "^1.358.0",
   "status": "official",
   "category": "designer",
   "tags": [

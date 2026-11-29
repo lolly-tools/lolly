@@ -1,5 +1,5 @@
 <div class="bc-card {{#if (eq orientation "portrait")}}is-portrait{{/if}}"
-     data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" style="--content-space:{{surfaceSpacing}};--bc-accent: {{surfaceAccent}}; --bc-bg: {{surfaceGround}}; --bc-ink: {{surfaceInk}};">
+     data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" style="{{#if surfaceAccentText}}--content-accent-text:{{surfaceAccentText}};{{/if}}--content-space:{{surfaceSpacing}};--bc-accent: {{surfaceAccent}}; --bc-bg: {{surfaceGround}}; --bc-ink: {{surfaceInk}};">
   <div class="bc-inner">
     <header class="bc-head">
       <span class="bc-deck">{{default title "Battlecards"}}</span>
@@ -148,4 +148,4 @@
     } catch (e) { /* no font-loading API - the first pass stands */ }
   })();
   </script>
-</div>
+</div>{{#if surfaceAccentText}}<style>.bc-deck, .bc-field-label, .bc-field-value a { color: var(--content-accent-text, var(--bc-accent)); }</style>{{/if}}

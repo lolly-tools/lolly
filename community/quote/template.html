@@ -1,4 +1,4 @@
-<div class="qt-page" data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" style="--content-space:{{surfaceSpacing}}; --qt-on-accent:{{surfaceOnAccent}}; --qt-accent: {{surfaceAccent}}; --qt-bg: {{surfaceGround}}; --qt-ink: {{surfaceInk}};">
+<div class="qt-page" data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" style="{{#if surfaceAccentText}}--content-accent-text:{{surfaceAccentText}};{{/if}}--content-space:{{surfaceSpacing}}; --qt-on-accent:{{surfaceOnAccent}}; --qt-accent: {{surfaceAccent}}; --qt-bg: {{surfaceGround}}; --qt-ink: {{surfaceInk}};">
   <div class="qt-sheet" data-content-fit>
     <header class="qt-head">
       <div class="qt-who">
@@ -42,4 +42,5 @@
 
     {{#if notes}}<footer class="qt-notes">{{notes}}</footer>{{/if}}
   </div>
-</div>
+</div>{{#if surfaceAccentText}}<style>.qt-kicker, .qt-line.is-picked .qt-qty, .qt-line.is-pending .qt-qty,
+.qt-line.is-pending .qt-total { color: var(--content-accent-text, var(--qt-accent)); }</style>{{/if}}

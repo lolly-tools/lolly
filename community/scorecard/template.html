@@ -1,4 +1,4 @@
-<div class="qs-page" data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" data-enter-seconds="{{surfaceEnterSeconds}}" data-curve="{{surfaceCurve}}" style="--content-space:{{surfaceSpacing}}; --qs-on-accent:{{surfaceOnAccent}}; --qs-accent: {{surfaceAccent}}; --qs-bg: {{surfaceGround}}; --qs-ink: {{surfaceInk}}; --qs-per-col: {{default perColumn "4"}};">
+<div class="qs-page" data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" data-enter-seconds="{{surfaceEnterSeconds}}" data-curve="{{surfaceCurve}}" style="{{#if surfaceAccentText}}--content-accent-text:{{surfaceAccentText}};{{/if}}--content-space:{{surfaceSpacing}}; --qs-on-accent:{{surfaceOnAccent}}; --qs-accent: {{surfaceAccent}}; --qs-bg: {{surfaceGround}}; --qs-ink: {{surfaceInk}}; --qs-per-col: {{default perColumn "4"}};">
   <div class="qs-sheet" data-content-fit>
     <header class="qs-head" data-reveal>
       <div class="qs-titles">
@@ -33,4 +33,4 @@
   {{#unless (eq motion "none")}}<button type="button" data-content-play data-export-hide>Play motion</button>{{/unless}}
   <p data-content-fit-warning data-export-hide hidden role="status">This content needs more room. Choose a larger size, fewer columns or shorter text.</p>
   <canvas data-content-clock width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"></canvas>
-</div>
+</div>{{#if surfaceAccentText}}<style>.qs-kicker, .qs-overall-value, .is-unknown .qs-initial { color: var(--content-accent-text, var(--qs-accent)); }</style>{{/if}}

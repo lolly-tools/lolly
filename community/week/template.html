@@ -1,4 +1,4 @@
-<div class="qw-page" data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" data-enter-seconds="{{surfaceEnterSeconds}}" data-curve="{{surfaceCurve}}" style="--content-space:{{surfaceSpacing}}; --qw-on-accent:{{surfaceOnAccent}}; --qw-accent: {{surfaceAccent}}; --qw-bg: {{surfaceGround}}; --qw-ink: {{surfaceInk}}; --qw-days: {{default dayCount "5"}};">
+<div class="qw-page" data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" data-enter-seconds="{{surfaceEnterSeconds}}" data-curve="{{surfaceCurve}}" style="{{#if surfaceAccentText}}--content-accent-text:{{surfaceAccentText}};{{/if}}--content-space:{{surfaceSpacing}}; --qw-on-accent:{{surfaceOnAccent}}; --qw-accent: {{surfaceAccent}}; --qw-bg: {{surfaceGround}}; --qw-ink: {{surfaceInk}}; --qw-days: {{default dayCount "5"}};">
   <div class="qw-sheet" data-content-fit>
     <header class="qw-head" data-reveal>
       <div>
@@ -48,4 +48,4 @@
   {{#unless (eq motion "none")}}<button type="button" data-content-play data-export-hide>Play motion</button>{{/unless}}
   <p data-content-fit-warning data-export-hide hidden role="status">This content needs more room. Choose a larger size, fewer columns or shorter text.</p>
   <canvas data-content-clock width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"></canvas>
-</div>
+</div>{{#if surfaceAccentText}}<style>.qw-kicker { color: var(--content-accent-text, var(--qw-accent)); }</style>{{/if}}

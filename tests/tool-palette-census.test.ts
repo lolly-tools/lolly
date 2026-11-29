@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
-/** Plan 378. Manifest-default hook colours only; no export or product changes.
+/** Plan 378. Hook colours at manifest defaults and on the strict grounds.
  * Baseline counts are distinct colours per tool and system, after the allowlist.
  * Lower the stored count when a tool improves. Never raise a count to pass.
  * The report is opt-in: LOLLY_PALETTE_CENSUS_REPORT=1 node --test "tests/tool-palette-census.test.ts"
  */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { JSDOM } from 'jsdom';
 import { makeColorApi } from '../engine/src/color-tools.ts';
 import { createTokenSet } from '../engine/src/tokens.ts';
 import {
@@ -166,7 +168,11 @@ test('observing shared returns preserves the colours returned by real hooks', as
   }
 });
 
-type Surface = Record<string, string>;
+type Surface = Record<'surfaceGround' | 'surfacePaper' | 'surfaceInk' | 'surfaceAccent' | 'surfaceOnAccent' |
+  'surfaceMuted' | 'surfaceEdge' | 'surfacePanel' | 'surfaceTint' | 'surfaceSpacing' |
+  'surfaceEnterSeconds' | 'surfaceCurve' | 'surfaceAccentText', string> & {
+  inputNotices: Record<string, { tone: string; text: string }>;
+};
 type SurfaceHost = {
   color?: ReturnType<typeof makeColorApi>;
   tokens?: { resolve?: (path: string) => Promise<unknown>; get?: () => Promise<ReturnType<typeof createTokenSet>> };
@@ -174,7 +180,7 @@ type SurfaceHost = {
 function surfaceFor(host: SurfaceHost) {
   const source = readFileSync(new URL('_shared/tool-surface.js', COMMUNITY), 'utf8');
   return new Function('host', `${source}; return toolSurface;`)(host) as (
-    values: Record<string, unknown>, aliases?: Record<string, string>
+    values: Record<string, unknown>, aliases?: Record<string, string>, model?: { id: string; isDirty: boolean }[]
   ) => Promise<Surface>;
 }
 const surfaceHost = (): SurfaceHost => ({
@@ -184,6 +190,7 @@ const surfaceHost = (): SurfaceHost => ({
 
 test('toolSurface: current Brand tint output is pinned independently of the tools', async () => {
   assert.deepEqual(await surfaceFor(surfaceHost())({}), {
+    inputNotices: {}, surfaceAccentText: '',
     surfaceGround: '#dbd5c1', surfacePaper: '#dbd5c1', surfaceInk: '#24364b',
     surfaceAccent: '#24364b', surfaceOnAccent: '#f2e8cf', surfaceMuted: '#485664',
     surfaceEdge: '#b3b3a9', surfacePanel: '#d2cdbb', surfaceTint: '#c3c0b2',
@@ -244,4 +251,246 @@ test('every community tool stays within its palette census baseline', { timeout:
     mkdirSync(destination, { recursive: true });
     writeFileSync(new URL('378-census.md', destination), report(rows));
   }
+});
+
+const SURFACE_IDS = TOOL_IDS.filter((id) => {
+  try { return readFileSync(new URL(`${id}/hooks.js`, COMMUNITY), 'utf8').includes('lolly:shared tool-surface'); }
+  catch { return false; }
+});
+const STRICT_GROUNDS = ['surface', 'lead', 'ink'] as const;
+const ACCENT_NOTICE = 'This accent is hard to see on this background. Shapes keep the colour and text uses the ink.';
+const INK_NOTICE = 'No colour in this design system reads well as text on this background.';
+
+test('Brand tint hydrated bytes match the pre-change goldens for three tools', async () => {
+  const goldens = JSON.parse(readFileSync(new URL('./fixtures/tool-surface-tint.json', import.meta.url), 'utf8')) as Record<string, string>;
+  assert.equal(Object.keys(goldens).length, 3);
+  for (const [id, sha256] of Object.entries(goldens)) {
+    const row = await censusTool(id, 'demo', false, { ground: 'tint' });
+    assert.deepEqual(row.errors, []);
+    assert.equal(row.returned, true);
+    assert.equal(createHash('sha256').update(row.hydrated).digest('hex'), sha256, id);
+  }
+});
+
+test('strict grounds use palette slots, strongest ink, unchanged shape accent and separate text accent', async () => {
+  const slots: Record<string, string> = {
+    primary: '#24364b', 'on-primary': '#f2e8cf', surface: '#f2e8cf', text: '#24364b',
+    secondary: '#657f99', muted: '#657f99', edge: '#657f99',
+  };
+  const surface = surfaceFor({ tokens: { resolve: async (path) => slots[path.replace(/^\{color.semantic\.|\}$/g, '')] } });
+  const low = await surface({ ground: 'surface', accent: '#f2e8cf' });
+  assert.equal(low.surfaceGround, slots.surface);
+  assert.equal(low.surfaceAccent, slots.surface);
+  assert.equal(low.surfaceAccentText, slots.text);
+  assert.equal(low.surfaceInk, slots.text);
+  assert.equal(low.surfaceMuted, slots.text);
+  assert.equal(low.surfaceEdge, slots.edge);
+  assert.equal(low.surfacePanel, slots.surface);
+  assert.equal(low.surfaceTint, slots.surface);
+  assert.deepEqual(low.inputNotices, { accent: { tone: 'warning', text: ACCENT_NOTICE } });
+  const middle = await surface({ ground: 'surface', accent: slots.secondary });
+  assert.ok(makeColorApi().contrast(slots.secondary!, slots.surface!) >= 3);
+  assert.ok(makeColorApi().contrast(slots.secondary!, slots.surface!) < 4.5);
+  assert.equal(middle.surfaceAccent, slots.secondary);
+  assert.equal(middle.surfaceAccentText, slots.text);
+  assert.ok(makeColorApi().contrast(middle.surfaceOnAccent, slots.secondary!) < 4.5);
+  assert.deepEqual(middle.inputNotices, { accent: { tone: 'warning', text: ACCENT_NOTICE } });
+  const high = await surface({ ground: 'surface', accent: slots.primary });
+  assert.equal(high.surfaceAccentText, slots.primary);
+  assert.deepEqual(high.inputNotices, {});
+  slots.muted = slots.text!;
+  assert.equal((await surface({ ground: 'surface' })).surfaceMuted, slots.text);
+  delete slots.edge;
+  assert.equal((await surface({ ground: 'surface' })).surfaceEdge, slots.text);
+  const lead = await surface({ ground: 'lead', accent: '#657f99' });
+  assert.equal(lead.surfacePaper, slots.primary, 'an accent choice does not replace the lead slot');
+  slots['on-primary'] = '#657f99';
+  assert.equal((await surface({ ground: 'lead', accent: '#657f99' })).surfaceInk, slots.surface);
+});
+
+test('unset accents try secondary, primary and text in order; explicit equal colours remain chosen', async () => {
+  const slots: Record<string, string> = {
+    primary: '#24364b', secondary: '#657f99', text: '#24364b', surface: '#f2e8cf', 'on-primary': '#f2e8cf',
+  };
+  const surface = surfaceFor({ tokens: { resolve: async (path) => slots[path.replace(/^\{color.semantic\.|\}$/g, '')] } });
+  const values = { ground: 'surface', accent: '#24364b' };
+  assert.equal((await surface(values, {}, [{ id: 'accent', isDirty: false }])).surfaceAccent, slots.secondary);
+  assert.equal((await surface(values, {}, [{ id: 'accent', isDirty: true }])).surfaceAccent, slots.primary);
+  slots.secondary = slots.surface!;
+  assert.equal((await surface({ ground: 'surface' })).surfaceAccent, slots.primary);
+  slots.primary = slots.surface!;
+  assert.equal((await surface({ ground: 'surface' })).surfaceAccent, slots.text);
+  const aliased = await surface({ ground: 'surface', spot: slots.surface }, { accent: 'spot' });
+  assert.deepEqual(aliased.inputNotices, { spot: { tone: 'warning', text: ACCENT_NOTICE } });
+});
+
+test('strict grounds never blend when every unset accent candidate fails', async () => {
+  const color = makeColorApi();
+  const mix = color.mix;
+  color.mix = (first, second, amount) => {
+    assert.equal(first, second, 'normalization can only mix a colour with itself');
+    assert.equal(amount, 0);
+    return mix(first, second, amount);
+  };
+  const surface = surfaceFor({ ...surfaceHost(), color });
+  for (const ground of STRICT_GROUNDS) {
+    const result = await surface({ ground });
+    const dark = ground === 'surface' ? '#24364b' : '#f2e8cf';
+    assert.equal(result.surfaceAccent, dark);
+    assert.equal(result.surfaceAccentText, dark);
+    assert.equal(result.surfaceInk, dark);
+    assert.equal(result.surfaceOnAccent, ground === 'surface' ? '#f2e8cf' : '#24364b');
+    assert.deepEqual(result.inputNotices, {});
+  }
+});
+
+test('text on an accent fill uses the strongest palette ink even when the preferred ink passes', async () => {
+  const slots: Record<string, string> = {
+    primary: '#24364b', 'on-primary': '#d5d5d5', surface: '#f2e8cf', text: '#24364b',
+  };
+  const surface = surfaceFor({ tokens: { resolve: async (path) => slots[path.replace(/^\{color.semantic\.|\}$/g, '')] } });
+  for (const ground of STRICT_GROUNDS) {
+    const result = await surface({ ground, accent: slots.primary });
+    assert.ok(makeColorApi().contrast(slots['on-primary']!, slots.primary!) >= 4.5);
+    assert.equal(result.surfaceOnAccent, slots.surface);
+  }
+});
+
+const LOW_CONTRAST = {
+  color: { semantic: Object.fromEntries(
+    ['primary', 'on-primary', 'secondary', 'surface', 'text', 'muted', 'edge']
+      .map((slot) => [slot, { $type: 'color', $value: '#777777' }])
+  ) },
+};
+
+test('low-contrast ink and accent warnings are returned together and clear on Brand tint', async () => {
+  for (const id of SURFACE_IDS.filter((id) => id !== 'calendar-ics')) {
+    const accent = id === 'logo-wall' ? 'inkColor' : 'accent';
+    for (const ground of STRICT_GROUNDS) {
+      const row = await censusTool(id, 'northwind', false, { ground }, COMMUNITY, async (runtime) => {
+        assert.deepEqual(runtime.getNotices(), {
+          ground: { tone: 'warning', text: INK_NOTICE },
+          [accent]: { tone: 'warning', text: ACCENT_NOTICE },
+        }, `${id}/${ground}`);
+        assert.ok(!runtime.getHydrated().includes(INK_NOTICE));
+        assert.ok(!runtime.getHydrated().includes(ACCENT_NOTICE));
+        await runtime.setInput(accent, '#000000');
+        assert.deepEqual(runtime.getNotices(), { ground: { tone: 'warning', text: INK_NOTICE } },
+          'repairing the accent preserves the current ink warning');
+        await runtime.setInput('ground', 'tint');
+        assert.deepEqual(runtime.getNotices(), {}, `${id}: tint clears both notices`);
+      }, LOW_CONTRAST);
+      assert.deepEqual(row.errors, [], `${id}/${ground}`);
+      assert.deepEqual(row.warnings.filter((message) => /notice/i.test(message)), [], id);
+    }
+  }
+});
+
+test('Calendar puts an accent-fill warning under ground and clears it on Brand tint', async () => {
+  const slots = {
+    primary: '#24364b', secondary: '#657f99', 'on-primary': '#f2e8cf', surface: '#f2e8cf',
+    text: '#24364b', muted: '#24364b', edge: '#24364b',
+  };
+  const tokens = { color: { semantic: Object.fromEntries(Object.entries(slots)
+    .map(([slot, value]) => [slot, { $type: 'color', $value: value }])) } };
+  const row = await censusTool('calendar-ics', 'northwind', false, { ground: 'surface' }, COMMUNITY, async (runtime) => {
+    assert.deepEqual(runtime.getNotices(), { ground: { tone: 'warning', text: ACCENT_NOTICE } });
+    await runtime.setInput('ground', 'tint');
+    assert.deepEqual(runtime.getNotices(), {});
+  }, tokens);
+  assert.deepEqual(row.errors, []);
+  assert.deepEqual(row.outside, []);
+  assert.deepEqual(row.warnings, []);
+});
+
+test('Calendar keeps the ink warning when both warnings would sit under ground', async () => {
+  const row = await censusTool('calendar-ics', 'northwind', false, { ground: 'surface' }, COMMUNITY, undefined, LOW_CONTRAST);
+  assert.deepEqual(row.errors, []);
+  // An input shows one notice. Unreadable text matters more than a faint accent.
+  assert.equal(row.notices.ground?.text, INK_NOTICE);
+});
+
+test('Booklet chooses colours independently for content, cover and back', async () => {
+  for (const ground of STRICT_GROUNDS) {
+    const row = await censusTool('multi-page-pdf', 'northwind', false, {
+      ground, coverBg: '#24364b', backBg: '#f2e8cf',
+    });
+    assert.deepEqual(row.errors, []);
+    assert.deepEqual(row.outside, []);
+    const dom = new JSDOM(row.hydrated);
+    try {
+      const style = dom.window.document.querySelector<HTMLElement>('.mpdf-doc')!.style;
+      assert.equal(style.getPropertyValue('--cover-ink'), '#f2e8cf');
+      assert.equal(style.getPropertyValue('--cover-accent'), '#f2e8cf');
+      assert.equal(style.getPropertyValue('--cover-accent-text'), '#f2e8cf');
+      assert.equal(style.getPropertyValue('--back-ink'), '#24364b');
+      assert.equal(style.getPropertyValue('--back-muted'), '#24364b');
+      assert.equal(style.getPropertyValue('--back-accent'), '#24364b');
+      assert.equal(style.getPropertyValue('--back-accent-text'), '#24364b');
+      assert.equal(style.getPropertyValue('--accent'), ground === 'surface' ? '#24364b' : '#f2e8cf');
+      assert.match(row.hydrated, /\.mpdf-page--cover \{ --accent: var\(--cover-accent\)/);
+      assert.match(row.hydrated, /\.mpdf-page--back \{ --accent: var\(--back-accent\)/);
+    } finally { dom.window.close(); }
+  }
+});
+
+test('Booklet keeps notices from either page and clears them only after both are repaired', async () => {
+  const row = await censusTool('multi-page-pdf', 'northwind', false, {
+    ground: 'surface', accent: '#24364b', coverBg: '#24364b', backBg: '#24364b',
+  }, COMMUNITY, async (runtime) => {
+    const notice = { accent: { tone: 'warning', text: ACCENT_NOTICE } };
+    assert.deepEqual(runtime.getNotices(), notice);
+    await runtime.setInput('coverBg', '#f2e8cf');
+    assert.deepEqual(runtime.getNotices(), notice, 'back warning survives a repaired cover');
+    await runtime.setInput('backBg', '#f2e8cf');
+    assert.deepEqual(runtime.getNotices(), {});
+    await runtime.setInput('coverBg', '#24364b');
+    assert.deepEqual(runtime.getNotices(), notice, 'cover warning survives a readable back');
+  });
+  assert.deepEqual(row.errors, []);
+});
+
+test('the Accent notice reaches each declared control and clears after repair or Brand tint', async () => {
+  for (const id of SURFACE_IDS.filter((id) => id !== 'calendar-ics')) {
+    const accent = id === 'logo-wall' ? 'inkColor' : 'accent';
+    const row = await censusTool(id, 'northwind', false, { ground: 'surface', [accent]: '#f2e8cf' }, COMMUNITY, async (runtime) => {
+      assert.deepEqual(runtime.getNotices(), { [accent]: { tone: 'warning', text: ACCENT_NOTICE } }, id);
+      assert.ok(!runtime.getHydrated().includes(ACCENT_NOTICE), 'notices stay out of artwork');
+      await runtime.setInput(accent, '#24364b');
+      assert.deepEqual(runtime.getNotices(), {}, `${id}: repaired`);
+      await runtime.setInput(accent, '#f2e8cf');
+      assert.equal(runtime.getNotices()[accent]?.text, ACCENT_NOTICE);
+      await runtime.setInput('ground', 'tint');
+      assert.deepEqual(runtime.getNotices(), {}, `${id}: tint`);
+    });
+    assert.deepEqual(row.errors, [], id);
+    assert.deepEqual(row.warnings.filter((message) => /notice/i.test(message)), [], id);
+  }
+});
+
+interface StrictAllowance {
+  id: string;
+  system: SystemId;
+  ground: typeof STRICT_GROUNDS[number];
+  colour: string;
+  paths: string[];
+  reason: string;
+}
+const STRICT_ALLOWLIST = JSON.parse(readFileSync(new URL('./fixtures/tool-surface-allowlist.json', import.meta.url), 'utf8')) as StrictAllowance[];
+
+test('all 14 tools have zero unallowlisted hook colours on Surface, Lead and Ink', async () => {
+  assert.equal(SURFACE_IDS.length, 14);
+  const used = new Set<StrictAllowance>();
+  for (const id of SURFACE_IDS) for (const ground of STRICT_GROUNDS) for (const system of Object.keys(SYSTEMS) as SystemId[]) {
+    const row = await censusTool(id, system, true, { ground });
+    assert.deepEqual(row.errors, [], `${id}/${ground}/${system}`);
+    assert.equal(row.returned, true);
+    const remaining = row.outside.filter((use) => {
+      const entry = STRICT_ALLOWLIST.find((entry) => entry.id === id && entry.system === system && entry.ground === ground && entry.colour === use.colour && entry.paths.includes(use.path));
+      if (entry) { assert.ok(entry.reason.trim()); used.add(entry); }
+      return !entry;
+    });
+    assert.deepEqual(remaining, [], `${id}/${ground}/${system}`);
+  }
+  assert.equal(used.size, STRICT_ALLOWLIST.length, 'remove stale colour allowances');
 });
