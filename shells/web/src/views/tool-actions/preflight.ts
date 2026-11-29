@@ -119,6 +119,8 @@ export async function refreshDesignAudit(ta: ActionsCtx): Promise<void> {
     snapshot: async () => ta.host.tokens?.snapshot?.(),
     // Asset names, read once per audit, so a logo finding gives each logo's catalog name.
     catalog: () => hostAssetNames(ta.host as BrandCatalogHost),
+    // The kind the piece states, so a required line and a mark kept to some kinds are checked.
+    communication: () => runtime.communication,
   }));
   if (!ta.designAuditOpen || generation !== ta.designAuditGeneration) return;
   ta.designAuditRows = [

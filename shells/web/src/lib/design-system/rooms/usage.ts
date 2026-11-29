@@ -4,6 +4,7 @@ import { BRAND_EXAMPLES, BRAND_RULE_KINDS, type BrandExample } from '../../../..
 import { createTokenSet } from '../../../../../../engine/src/tokens.ts';
 import { resolveTokenSelection } from '../../../../../../engine/src/token-selection.ts';
 import { DESIGN_HOUSE_RULE_KINDS } from '../../../../../../engine/src/design-house-rules.ts';
+import { markUseParameters, requiredLineParameters } from '../../../../../../engine/src/communication-rules.ts';
 
 import { mountModal, type ModalHandle } from '../../../components/modal.ts';
 import { t } from '../../../i18n.ts';
@@ -11,6 +12,7 @@ import { icon } from '../../icons.ts';
 import { escape as e } from '../../../utils.ts';
 import { brandExample, EXAMPLE_LABELS, EXAMPLE_TEXT, type ExampleText } from '../brand-examples.ts';
 import { usageRevision, usageSystem, withUsageSystem, usageDependencies, removeUsageRule } from '../usage-model.ts';
+import { communicationKinds, kindLabels, ruleKinds, type KindsView } from '../communication-kinds.ts';
 import { editUsageRule, RULE_LABELS } from '../usage-editor.ts';
 import type { BrandExampleProof } from '../example-proof.ts';
 import type { StudioState } from '../studio-state.ts';
@@ -33,6 +35,8 @@ const houseRuleLabel = (kind: string): string => ({
   'stroke-on-rounded': t('Borders on rounded shapes'),
   'dash-reserved': t('Dashed borders'),
   'logo-surface': t('Logo per surface'),
+  'required-line': t('Required line'),
+  'mark-use': t('A mark kept to some kinds'),
 } as Record<string, string>)[kind] ?? kind;
 const isHouseRule = (kind: string): boolean => (DESIGN_HOUSE_RULE_KINDS as readonly string[]).includes(kind);
 
@@ -58,6 +62,38 @@ export function defaultModeName(doc: unknown): string {
     }).filter(Boolean);
     return names.join(' · ');
   } catch { return ''; }
+}
+
+/** A rule written for kinds of communication is checked only on a piece that states its kind. */
+const isKindRule = (kind: string): boolean => kind === 'required-line' || kind === 'mark-use';
+
+/** What a kind rule holds, in sentences, for its Rule details. Escaped here. */
+function kindRuleFacts(rule: BrandSystemV1['rules'][number], view: KindsView): string {
+  const line = rule.kind === 'required-line' ? requiredLineParameters(rule.parameters) : null;
+  const mark = rule.kind === 'mark-use' ? markUseParameters(rule.parameters) : null;
+  if (line) return `<p>${e(t('On: {kinds}', { kinds: kindLabels(line.communications, view).join(', ') }))}</p><p>${e(t('The line: “{text}”', { text: line.text }))}</p><p>${e(t('At least {pt} pt in print and {px} px on screen.', { pt: String(line.minSize.pt), px: String(line.minSize.px) }))}</p>`;
+  if (mark) return `<p>${e(t('Only on: {kinds}', { kinds: kindLabels(mark.only, view).join(', ') || t('no kind') }))}</p><ul>${mark.marks.map(id => `<li><code>${e(id)}</code></li>`).join('')}</ul>`;
+  return '';
+}
+
+/**
+ * The design system's kinds of communication, each with the rules written for that kind.
+ * Nothing is drawn when the design system states no kinds, so a system without them
+ * shows the room it always has.
+ */
+function kindsHtml(view: KindsView): string {
+  if (view.state === 'absent' || (view.state === 'readable' && !view.kinds.length)) return '';
+  const head = `<header class="usage-head usage-kinds-head"><div><h2>${t('Kinds of communication')}</h2><p>${t('What this design system makes, and the rules written for each kind.')}</p></div></header>`;
+  if (view.state === 'unreadable') return `${head}<p class="usage-message" data-usage-kinds-unreadable>${e(t('The kinds of communication in this design system could not be read.'))} ${e(view.problem)}</p>`;
+  const rows = view.kinds.map(kind => {
+    const rules = [
+      ...kind.lines.map(line => `<li>${e(line.rule)}<span class="usage-hint">“${e(line.text)}”</span></li>`),
+      ...kind.marks.map(rule => `<li>${e(rule)}</li>`),
+    ];
+    return `<article class="usage-rule usage-kind" data-usage-kind="${e(kind.id)}"><div class="usage-rule-icon" aria-hidden="true">${icon('document', { size: 20 })}</div><div class="usage-rule-copy"><h3>${e(kind.label)}</h3>${kind.description ? `<p>${e(kind.description)}</p>` : ''}${kind.issuer ? `<p class="usage-hint">${e(t('Issued by {name}', { name: kind.issuer }))}</p>` : ''}${!kind.made && kind.reason ? `<p class="usage-hint">${e(kind.reason)}</p>` : ''}${rules.length ? `<ul class="usage-kind-rules">${rules.join('')}</ul>` : ''}</div>${kind.made ? '' : `<div class="usage-rule-meta"><span class="usage-badge">${t('Not made in Lolly')}</span></div>`}</article>`;
+  }).join('');
+  const unlisted = view.unlisted.length ? `<p class="usage-hint usage-kinds-unlisted" data-usage-kinds-unlisted>${e(t('A rule is written for a kind this design system does not list: {ids}', { ids: view.unlisted.join(', ') }))}</p>` : '';
+  return `${head}<section class="usage-rules usage-kinds" aria-label="${e(t('Kinds of communication'))}">${rows}</section>${unlisted}`;
 }
 
 export function mountUsageRoom(el: HTMLElement, opts: { host: UsageHost; readonly?: boolean; studio?: StudioState; changed?(): void }) {
@@ -98,6 +134,7 @@ export function mountUsageRoom(el: HTMLElement, opts: { host: UsageHost; readonl
     const modeLabel = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
     const defaultMode = defaultModeName(doc);
     const groupFor = (id: string): string => system.guide?.groups.find(group => group.ruleIds.includes(id))?.label ?? '';
+    const kinds = communicationKinds(doc, system.rules);
     el.innerHTML = `<header class="usage-head"><div><p class="start-eyebrow">${e(activeLabel || system.label)}</p><h2>${t('Rules')}</h2><p>${t('Put your design system’s choices to work. See what people can change, what stays fixed and what Lolly can check.')}</p></div>${opts.readonly ? `<span class="usage-badge">${t('Read-only')}</span>` : system.rules.length ? `<button class="btn btn--primary" type="button" data-add>${icon('plus', { size: 16 })} ${t('Add rule')}</button>` : ''}</header>
       <section class="usage-rules" aria-label="${e(t('Brand rules'))}">${system.rules.length ? system.rules.map(rule => {
         const supported = (BRAND_RULE_KINDS as readonly string[]).includes(rule.kind);
@@ -105,9 +142,11 @@ export function mountUsageRoom(el: HTMLElement, opts: { host: UsageHost; readonl
         const editable = supported && Object.keys(rule.parameters).every(key => (rule.kind === 'text-length' ? ['slot', 'max'] : ['slot']).includes(key)) && rule.roleIds.length <= 1 && rule.scope?.tools?.length === 1 && rule.scope.outputs?.length === 1 && rule.scope.outputs[0] === 'png' && (!rule.scope.modes || rule.scope.modes.length <= 1);
         const names = rule.roleIds.map(id => system.roles.find(role => role.id === id)?.label ?? id);
         // A house rule is scoped to the Design tool by its id, which reads as the tool's name here.
-        const scope = rule.scope?.tools?.map(id => id === 'design' ? t('Design') : EXAMPLE_LABELS[id as BrandExample] ?? id).join(', ') || t('Any tool');
-        return `<article class="usage-rule"><div class="usage-rule-icon" aria-hidden="true">${icon(rule.kind === 'font-choices' ? 'font' : rule.kind === 'color-choices' ? 'palette' : 'document', { size: 20 })}</div><div class="usage-rule-copy">${groupFor(rule.id) ? `<p class="start-eyebrow">${e(groupFor(rule.id))}</p>` : ''}<h3>${e(rule.label)}</h3><p>${e(names.join(' · ') || (houseRule ? houseRuleLabel(rule.kind) : t(RULE_LABELS[rule.kind] ?? rule.kind)))}</p><p class="usage-hint">${e(scope)} · ${e(rule.scope?.modes?.join(', ') || t('Every mode'))} · ${e(rule.scope?.outputs?.join(', ').toUpperCase() || t('Any format'))}</p><details class="usage-details"><summary>${t('Rule details')}</summary><p>${e(rule.description ?? '')}</p><p>${e(t(supported ? rule.kind === 'color-choices' ? 'This role sets the poster heading colour, slide accent line or chart palette seed, according to the selected example. Other colours are outside this rule.' : rule.kind === 'font-choices' ? 'The text uses a font family from this role. Font files and glyph coverage are checked separately.' : rule.kind === 'fixed-artwork' ? 'This artwork is included in the example and has no editable input in the reusable poster.' : 'The text field must fit the saved length limit. Visual fit is checked separately.' : houseRule ? 'Design checks this rule layer by layer in its export checks, and lolly check does the same for a saved document. The examples below are not checked against this rule.' : 'This rule is retained as supplied. This build has no checker for it.'))}</p><ul>${rule.roleIds.flatMap(id => system.roles.find(role => role.id === id)?.resources ?? []).map(ref => `<li><code>${e(ref.type === 'token' ? ref.path : ref.id)}</code></li>`).join('')}</ul>${rule.kind === 'text-length' ? `<p>${t('Maximum')}: ${e(String(rule.parameters.max))} · ${e(String(rule.parameters.slot))}</p>` : ''}<p>${e(rule.origin.kind === 'manual' ? t('Recorded by {name}', { name: rule.origin.author }) : `${rule.origin.reference}${rule.origin.locator ? ` · ${rule.origin.locator}` : ''}`)}</p>${rule.review.state === 'approved' ? `<p>${e(t('Approved by {name}', { name: rule.review.authority }))}</p>` : ''}${!opts.readonly ? `<button class="btn btn--sm" type="button" data-remove="${e(rule.id)}">${t('Remove rule')}</button>` : ''}</details></div><div class="usage-rule-meta">${houseRule ? `<span class="usage-badge" data-checker="design">${t('Checked in Design')}</span>` : ''}<span class="usage-badge">${t(!supported && !houseRule ? 'Unchecked' : rule.review.state === 'draft' ? 'Draft rule' : rule.requirement === 'required' ? 'Required' : 'Advisory')}</span>${!opts.readonly && editable ? `<button class="btn btn--sm" type="button" data-edit="${e(rule.id)}">${t('Edit')}</button>` : ''}</div></article>`;
-      }).join('') : `<div class="usage-empty">${icon('document', { size: 28 })}<h3>${t(opts.readonly ? 'No rules published yet' : 'Start with one useful rule')}</h3><p>${t(opts.readonly ? 'The examples below use this design system’s current tokens. Published rules will appear here when the source includes them.' : 'A named colour choice, a font, fixed artwork or a text limit. You choose the terminology and the example it applies to.')}</p>${!opts.readonly ? `<button class="btn btn--primary" type="button" data-add>${t('Add your first rule')}</button>` : ''}</div>`}</section>
+        // A rule written for kinds says which kinds where another rule says which tool.
+        const forKinds = isKindRule(rule.kind) ? kindLabels(ruleKinds(rule), kinds).join(', ') : '';
+        const scope = forKinds || rule.scope?.tools?.map(id => id === 'design' ? t('Design') : EXAMPLE_LABELS[id as BrandExample] ?? id).join(', ') || t('Any tool');
+        return `<article class="usage-rule"><div class="usage-rule-icon" aria-hidden="true">${icon(rule.kind === 'font-choices' ? 'font' : rule.kind === 'color-choices' ? 'palette' : 'document', { size: 20 })}</div><div class="usage-rule-copy">${groupFor(rule.id) ? `<p class="start-eyebrow">${e(groupFor(rule.id))}</p>` : ''}<h3>${e(rule.label)}</h3><p>${e(names.join(' · ') || (houseRule ? houseRuleLabel(rule.kind) : t(RULE_LABELS[rule.kind] ?? rule.kind)))}</p><p class="usage-hint">${e(scope)} · ${e(rule.scope?.modes?.join(', ') || t('Every mode'))} · ${e(rule.scope?.outputs?.join(', ').toUpperCase() || t('Any format'))}</p><details class="usage-details"><summary>${t('Rule details')}</summary><p>${e(rule.description ?? '')}</p><p>${e(t(supported ? rule.kind === 'color-choices' ? 'This role sets the poster heading colour, slide accent line or chart palette seed, according to the selected example. Other colours are outside this rule.' : rule.kind === 'font-choices' ? 'The text uses a font family from this role. Font files and glyph coverage are checked separately.' : rule.kind === 'fixed-artwork' ? 'This artwork is included in the example and has no editable input in the reusable poster.' : 'The text field must fit the saved length limit. Visual fit is checked separately.' : isKindRule(rule.kind) ? 'Lolly checks this rule on a piece that states its kind, in Design’s export checks and in lolly check. The examples below are not checked against this rule.' : houseRule ? 'Design checks this rule layer by layer in its export checks, and lolly check does the same for a saved document. The examples below are not checked against this rule.' : 'This rule is retained as supplied. This build has no checker for it.'))}</p><ul>${rule.roleIds.flatMap(id => system.roles.find(role => role.id === id)?.resources ?? []).map(ref => `<li><code>${e(ref.type === 'token' ? ref.path : ref.id)}</code></li>`).join('')}</ul>${rule.kind === 'text-length' ? `<p>${t('Maximum')}: ${e(String(rule.parameters.max))} · ${e(String(rule.parameters.slot))}</p>` : ''}${isKindRule(rule.kind) ? kindRuleFacts(rule, kinds) : ''}<p>${e(rule.origin.kind === 'manual' ? t('Recorded by {name}', { name: rule.origin.author }) : `${rule.origin.reference}${rule.origin.locator ? ` · ${rule.origin.locator}` : ''}`)}</p>${rule.review.state === 'approved' ? `<p>${e(t('Approved by {name}', { name: rule.review.authority }))}</p>` : ''}${!opts.readonly ? `<button class="btn btn--sm" type="button" data-remove="${e(rule.id)}">${t('Remove rule')}</button>` : ''}</details></div><div class="usage-rule-meta">${houseRule ? `<span class="usage-badge" data-checker="design">${t('Checked in Design')}</span>` : ''}<span class="usage-badge">${t(!supported && !houseRule ? 'Unchecked' : rule.review.state === 'draft' ? 'Draft rule' : rule.requirement === 'required' ? 'Required' : 'Advisory')}</span>${!opts.readonly && editable ? `<button class="btn btn--sm" type="button" data-edit="${e(rule.id)}">${t('Edit')}</button>` : ''}</div></article>`;
+      }).join('') : `<div class="usage-empty">${icon('document', { size: 28 })}<h3>${t(opts.readonly ? 'No rules published yet' : 'Start with one useful rule')}</h3><p>${t(opts.readonly ? 'The examples below use this design system’s current tokens. Published rules will appear here when the source includes them.' : 'A named colour choice, a font, fixed artwork or a text limit. You choose the terminology and the example it applies to.')}</p>${!opts.readonly ? `<button class="btn btn--primary" type="button" data-add>${t('Add your first rule')}</button>` : ''}</div>`}</section>${kindsHtml(kinds)}
       <section class="usage-proof"><header class="usage-head"><div><h2>${t('Try your design system in use')}</h2><p>${t('Render four examples from this revision. Checks apply to these PNGs and their source facts only.')}</p></div><button type="button" class="btn" data-run>${t('Render & check examples')}</button></header>
       <div class="usage-proof-controls">${themes.length ? `<label>${t('Mode')}<select class="field-select" data-mode><option value="">${defaultMode ? e(t('{mode} (default)', { mode: modeLabel(defaultMode) })) : t('Default')}</option>${themes.map(theme => `<option value="${e(theme.name)}"${mode === theme.name ? ' selected' : ''}>${e(modeLabel(theme.name))}</option>`).join('')}</select></label>` : ''}<details class="usage-details"><summary>${t('Try your own text')}</summary><div class="usage-sample-fields"><label>${t('Heading')}<input class="field-input" data-text="heading" maxlength="1000" value="${e(text.heading)}"></label><label>${t('Supporting text')}<textarea class="field-input" data-text="body" maxlength="4000" rows="2">${e(text.body)}</textarea></label><label>${t('Content slide text')}<textarea class="field-input" data-text="dense" maxlength="10000" rows="5">${e(text.dense)}</textarea></label></div></details></div><p data-usage-status class="usage-message" role="status" aria-live="polite">${t('Examples are local. Nothing is published or approved by running a check.')}</p><div class="usage-examples" data-examples></div></section>`;
     paintExamples();

@@ -350,6 +350,8 @@ A use is a moment the sound plays in: **Explain**, **Demonstrate** and **Play** 
 
 Approval records your own decision on this device. Approved required rules constrain the reusable poster, and checks cover the example PNGs only; they change no other tool.
 
+**Kinds of communication.** When a design system states the kinds of communication it makes, **Rules** lists them under the rules. Each kind is in the design system's own words, with the body that issues the kind where another body does, and the rules written for that kind: a line every piece of the kind must carry, with its words, and a mark kept to the kind. A kind the design system does not make in Lolly says so. A rule written for a kind is checked on a piece that states its kind, in Lolly Design's **Before you export** and in `lolly check`. The kinds are written in the token file ([One brand, several kinds of communication](/info/kinds-of-communication.html)).
+
 Rules in a design system's token file, such as approved colour pairings, text weight and alignment or a logo per surface, are listed here as **Checked in Design**. Lolly Design checks them layer by layer in the export panel's **Before you export** card, and `lolly check` does the same for a saved Lolly Design document ([Before you export](/info/design.html#before-you-export)). A rule this build has no checker for is kept as supplied and marked **Unchecked**.
 
 Lolly Demo brings four approved house rules. Headlines are never set in capitals: that rule is required, so `lolly check` reports a headline in capitals as an error. The other three are advisory. Body text is left-aligned. Primary marks sit on light surfaces and reverse marks on dark ones. Dashed lines mean drop here.

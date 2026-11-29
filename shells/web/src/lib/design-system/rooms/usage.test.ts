@@ -115,3 +115,67 @@ test('"Checked in Design" stays true: the export panel runs the house rules thro
   // ...and that report checks the design system's house rules layer by layer.
   assert.match(read('../../../../../../engine/src/creation-feedback.ts'), /checkDesignHouseRules\(boxes, designRules, doc,/);
 });
+
+test('kinds of communication: each kind in the design system\'s words, with the rules written for that kind', async () => {
+  const { harbourTokens } = await import('../../../../../../tests/fixtures/communication-lines.ts');
+  const doc = structuredClone(harbourTokens) as { $extensions: { 'com.suse.lolly': { communications: Record<string, unknown>[] } } };
+  doc.$extensions['com.suse.lolly'].communications.push(
+    { id: 'contract', label: 'Customer contract', issuer: { name: 'Harbour Shire Pricing Tribunal' } },
+    { id: 'account-message', label: 'Account message', description: 'Bills and reminders.', made: false, reason: 'Sent from the billing system.' },
+  );
+  const el = document.createElement('div'); document.body.append(el);
+  const kindsHost = { tokens: { raw: async () => doc, snapshot: async () => ({ document: doc }), active: async () => ({ label: 'Harbour Shire Water' }) } } as unknown as UsageHost;
+  const room = mountUsageRoom(el, { host: kindsHost, readonly: true });
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const kinds = [...el.querySelectorAll<HTMLElement>('[data-usage-kind]')];
+  assert.deepEqual(kinds.map(k => k.querySelector('h3')!.textContent), ['Service notice', 'Community campaign', 'Customer contract', 'Account message']);
+  const text = (id: string): string => el.querySelector(`[data-usage-kind="${id}"]`)!.textContent ?? '';
+  assert.match(text('service-notice'), /Every notice carries the interpreter line/);
+  assert.match(text('service-notice'), /“Need an interpreter\? Call \{phone\}\.”/);
+  assert.match(text('community-campaign'), /The campaign mark is for community work/);
+  assert.match(text('contract'), /Issued by Harbour Shire Pricing Tribunal/);
+  assert.match(text('account-message'), /Not made in Lolly/);
+  assert.match(text('account-message'), /Sent from the billing system\./);
+  assert.equal(el.querySelector('[data-usage-kinds-unlisted]'), null);
+  // The two rules' own rows say what they hold, in the kinds' labels.
+  const rows = [...el.querySelectorAll<HTMLElement>('.usage-rules:not(.usage-kinds) .usage-rule')];
+  const line = rows.find(r => /interpreter line/.test(r.querySelector('h3')!.textContent ?? ''))!;
+  assert.match(line.querySelector('.usage-rule-copy p')!.textContent ?? '', /^Required line$/);
+  assert.match(line.textContent ?? '', /On: Service notice/);
+  assert.match(line.querySelector('.usage-hint')!.textContent ?? '', /^Service notice · /, 'the row says which kinds without opening its details');
+  assert.match(line.textContent ?? '', /At least 7 pt in print and 14 px on screen\./);
+  assert.match(line.textContent ?? '', /on a piece that states its kind/);
+  const mark = rows.find(r => /campaign mark/.test(r.querySelector('h3')!.textContent ?? ''))!;
+  assert.match(mark.querySelector('.usage-rule-copy p')!.textContent ?? '', /^A mark kept to some kinds$/);
+  assert.match(mark.textContent ?? '', /Only on: Community campaign/);
+  assert.match(mark.textContent ?? '', /harbour\/logo\/community-campaign\*/);
+  room.teardown();
+  el.remove();
+});
+
+test('kinds of communication: nothing is drawn when none are stated, a rule for an unlisted kind is said, and a bad record gives its reason', async () => {
+  const rooms: Array<{ teardown(): void }> = [];
+  const mount = async (doc: unknown): Promise<HTMLElement> => {
+    const el = document.createElement('div'); document.body.append(el);
+    const room = mountUsageRoom(el, { host: { tokens: { raw: async () => doc, snapshot: async () => ({ document: doc }), active: async () => ({ label: 'Test brand' }) } } as unknown as UsageHost, readonly: true });
+    await new Promise(resolve => setTimeout(resolve, 20));
+    rooms.push(room);
+    return el;
+  };
+  const none = await mount(DOC);
+  assert.equal(none.querySelector('.usage-kinds'), null);
+  assert.doesNotMatch(none.textContent ?? '', /Kinds of communication/);
+  const { harbourTokens } = await import('../../../../../../tests/fixtures/communication-lines.ts');
+  const fewer = structuredClone(harbourTokens) as { $extensions: { 'com.suse.lolly': { communications: unknown } } };
+  fewer.$extensions['com.suse.lolly'].communications = [{ id: 'community-campaign', label: 'Community campaign' }];
+  const unlisted = await mount(fewer);
+  assert.match(unlisted.querySelector('[data-usage-kinds-unlisted]')!.textContent ?? '', /does not list: service-notice$/);
+  const bad = structuredClone(harbourTokens) as { $extensions: { 'com.suse.lolly': { communications: unknown } } };
+  bad.$extensions['com.suse.lolly'].communications = [{ id: 'a', label: 'A' }, { id: 'a', label: 'Again' }];
+  const unreadable = await mount(bad);
+  assert.equal(unreadable.querySelector('[data-usage-kind]'), null);
+  assert.match(unreadable.querySelector('[data-usage-kinds-unreadable]')!.textContent ?? '', /could not be read\. A communication id must be unique\./);
+  assert.ok(unreadable.querySelector('.usage-rules .usage-rule'), 'the rules are still listed');
+  for (const room of rooms) room.teardown();
+  for (const el of [none, unlisted, unreadable]) el.remove();
+});

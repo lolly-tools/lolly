@@ -7,6 +7,8 @@ export interface SiteToolSource {
   tool: LoadedTool;
   host: HostV1;
   model(): InputModelItem[];
+  /** The kind of communication the piece states, when it states one. */
+  communication?(): string | undefined;
   slot(): string | undefined;
   folder(): string | null;
   readOnly(): boolean;

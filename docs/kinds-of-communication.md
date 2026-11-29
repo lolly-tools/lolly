@@ -78,7 +78,7 @@ A notice whose wording, order of information, mark and colours stay fixed, such 
 2. Share the notice with rules and open only the named fields ([Choose the inputs](/info/create-a-tool.html#choose-the-inputs)).
 3. On Lolly Work, lock or hide every other input for the groups who fill the notice in. If you want a review before a file goes out, set an approval chain and the watermark until approval.
 
-A design system's rules can require a line on a kind of piece, such as a contact line on every notice, and `lolly check` reports a piece of that kind without the line. **Not yet:** the app does not show that check or offer the line. **Until then:** keep the line as fixed artwork in each notice, so nobody filling the notice in can remove the line.
+A design system's rules can require a line on a kind of piece, such as a contact line on every notice. `lolly check` and Lolly Design's **Before you export** report a piece of that kind without the line, and **Rules** in Design System Setup lists the line beside its kind. **Not yet:** Lolly Design does not offer the line to insert. **Until then:** keep the line as fixed artwork in each notice, so nobody filling the notice in can remove the line.
 
 <!--i:eti-map-pin-->
 ## Local and branch pieces

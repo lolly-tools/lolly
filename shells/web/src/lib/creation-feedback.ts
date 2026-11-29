@@ -23,6 +23,11 @@ export interface CreationFeedbackSource {
   snapshot?(): Promise<TokensSnapshot | undefined> | TokensSnapshot | undefined;
   /** Catalog facts: a logo finding's message gives each logo's display name from them, and the ids without them. */
   catalog?(): Promise<Pick<DesignBriefCatalogV1, 'assets'> | undefined> | Pick<DesignBriefCatalogV1, 'assets'> | undefined;
+  /**
+   * The kind of communication the piece states (`runtime.communication`). Rules written
+   * for kinds, a required line and a mark kept to some kinds, are checked only with one.
+   */
+  communication?(): string | null | undefined;
 }
 
 export interface CreationFeedbackRead {
@@ -77,11 +82,14 @@ export async function readCreationFeedback(source: CreationFeedbackSource): Prom
   let catalog: Pick<DesignBriefCatalogV1, 'assets'> | undefined;
   try { catalog = await source.catalog?.(); } catch { catalog = undefined; }
   const doc = snapshot?.document;
+  let communication: string | null | undefined;
+  try { communication = source.communication?.(); } catch { communication = undefined; }
   const opts = {
     ...(textDocument !== undefined ? { textDocument } : {}),
     ...(background !== undefined ? { background } : {}),
     ...(snapshot?.selection?.theme ? { theme: snapshot.selection.theme } : {}),
     ...(catalog ? { catalog } : {}),
+    ...(communication ? { communication } : {}),
   };
   const report = creationFeedback(boxes, undefined, doc ?? null, opts);
   const names = new Map<string, string>();

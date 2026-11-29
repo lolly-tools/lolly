@@ -176,13 +176,13 @@
     {
       "id": "required-lines",
       "page": "kinds-of-communication",
-      "sentence": "the app does not show that check or offer the line.",
+      "sentence": "Lolly Design does not offer the line to insert.",
       "retiredBy": [
         "plan 386 M2"
       ],
       "shipped": false,
       "stillTrue": null,
-      "review": "Reworded 2026-11-29 when plan 386 M2's engine and terminal part shipped: lolly check reports the rule; the app's control is not built."
+      "review": "Reworded 2026-11-29: lolly check and the web shell's Before you export (views/tool-actions/preflight.ts passes runtime.communication) report the rule on a piece that states its kind, and the Rules room lists the line; Insert line in Lolly Design is not built."
     },
     {
       "id": "branch-details",

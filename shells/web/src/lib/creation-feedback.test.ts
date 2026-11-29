@@ -149,3 +149,16 @@ test('the host asset names keep each id and its display name, and a host that ca
   assert.equal(await hostAssetNames({ assets: {} }), undefined);
   assert.equal(await hostAssetNames(undefined), undefined);
 });
+
+test('a rule written for a kind is checked when the piece states its kind, and only then', async () => {
+  const { harbourTokens } = await import('../../../../tests/fixtures/communication-lines.ts');
+  const boxes = board({ id: 'body', name: 'Body copy', text: 'Water will be off on Mill Lane from 9 am.' });
+  const stated: CreationFeedbackSource = { ...source(boxes, harbourTokens), communication: () => 'service-notice' };
+  const messages = async (from: CreationFeedbackSource): Promise<string[]> => (await readCreationFeedback(from)).report.houseRules.findings.map(f => f.message);
+  assert.ok((await messages(stated)).includes('This notice needs the interpreter line.'), JSON.stringify(await messages(stated)));
+  assert.ok(!(await messages(source(boxes, harbourTokens))).includes('This notice needs the interpreter line.'), 'no kind stated, so the rule is not checked');
+  assert.ok(!(await messages({ ...source(boxes, harbourTokens), communication: () => 'community-campaign' })).includes('This notice needs the interpreter line.'), 'the rule is for notices');
+  // A source whose kind cannot be read is checked as a piece with no kind.
+  const throwing: CreationFeedbackSource = { ...source(boxes, harbourTokens), communication: () => { throw new Error('gone'); } };
+  assert.ok(!(await messages(throwing)).includes('This notice needs the interpreter line.'));
+});

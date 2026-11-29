@@ -463,7 +463,7 @@ async function mountToolInto(
   if (tview.openDocument.stopped()) { releaseTeamSessionOrigin(); return tview.openDocument.abandon(); }
   const { mountRulesEntrypoints } = await import('../lib/rules-entrypoints.ts');
   tview.mountLifecycle.add('site tool context', publishSiteTool({ tool: tview.tool, host: tview.host,
-    model: () => tview.runtime.getModel(), slot: () => tview.slot, folder: () => tview.fileIntoFolder,
+    model: () => tview.runtime.getModel(), communication: () => tview.runtime.communication, slot: () => tview.slot, folder: () => tview.fileIntoFolder,
     readOnly: () => tview.collabHandle?.role === 'observer', current: () => !tview.mountLifecycle.disposed && !tview.openDocument.stopped(),
   }));
   tview.mountLifecycle.add('rules entry points', mountRulesEntrypoints(tview.runtime, tview.viewEl.querySelector('#tool-inputs'), () => tview.actionsApi?.sessionState?.() || {}, tview.host, tview.session.markUserDirty));

@@ -15,7 +15,7 @@ import type { SiteToolSource } from './site-tools-context.ts';
 export async function siteCreationFeedback(tool: SiteToolSource | null): Promise<CreationFeedbackReportV1 | null> {
   if (tool?.tool.manifest.id !== 'design') return null;
   // The asset names let the logo finding name logos the way the export card does.
-  const { report } = await readCreationFeedback({ model: () => tool.model(), snapshot: () => tool.host.tokens?.snapshot?.(), catalog: () => hostAssetNames(tool.host) });
+  const { report } = await readCreationFeedback({ model: () => tool.model(), snapshot: () => tool.host.tokens?.snapshot?.(), catalog: () => hostAssetNames(tool.host), communication: () => tool.communication?.() });
   return report;
 }
 
