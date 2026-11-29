@@ -5716,7 +5716,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.375.0";
+    ENGINE_VERSION = "1.376.0";
   }
 });
 
@@ -10578,6 +10578,25 @@ var init_token_selection = __esm({
 });
 
 // engine/src/token-composite.ts
+function canonicalCompositeValue(value2, type, budget3 = { nodes: 0 }, depth = 0) {
+  if (++budget3.nodes > 4096 || depth > 32) return value2;
+  if (type !== "typography" && type !== "shadow") return value2;
+  if (Array.isArray(value2)) return value2.map((v) => canonicalCompositeValue(v, type, budget3, depth + 1));
+  if (!value2 || typeof value2 !== "object") return value2;
+  const source = value2;
+  const keys2 = type === "typography" ? { fontFamilies: "fontFamily", fontWeights: "fontWeight", fontSizes: "fontSize", lineHeights: "lineHeight" } : { x: "offsetX", y: "offsetY" };
+  const out = {};
+  for (const [key2, v] of Object.entries(source)) {
+    const next2 = Object.hasOwn(keys2, key2) ? keys2[key2] : key2;
+    if (next2 !== key2 && Object.hasOwn(source, next2)) continue;
+    Object.defineProperty(out, next2, { value: v, enumerable: true, configurable: true, writable: true });
+  }
+  if (type === "shadow" && (source.type === "innerShadow" || source.type === "dropShadow") && !Object.hasOwn(source, "inset")) {
+    out.inset = source.type === "innerShadow";
+    delete out.type;
+  }
+  return out;
+}
 function tokenReferenceUses(value2, type) {
   const refs = [];
   let nodes = 0;
@@ -10592,7 +10611,7 @@ function tokenReferenceUses(value2, type) {
   walk4(value2, type, 0);
   return refs;
 }
-var TOKEN_COMPOSITE_FIELDS, compositeElementType;
+var TOKEN_COMPOSITE_FIELDS, compositeElementType, STUDIO_TYPES, canonicalTokenType;
 var init_token_composite = __esm({
   "engine/src/token-composite.ts"() {
     "use strict";
@@ -10605,6 +10624,168 @@ var init_token_composite = __esm({
       strokeStyle: { dashArray: "dimension", lineCap: "string" }
     };
     compositeElementType = (type) => type === "gradient" ? "gradientStop" : type;
+    STUDIO_TYPES = {
+      fontFamilies: "fontFamily",
+      fontWeights: "fontWeight",
+      fontSizes: "dimension",
+      lineHeights: "number",
+      letterSpacing: "dimension",
+      borderRadius: "dimension",
+      spacing: "dimension",
+      sizing: "dimension",
+      boxShadow: "shadow",
+      paragraphSpacing: "dimension",
+      borderWidth: "dimension",
+      opacity: "number"
+    };
+    canonicalTokenType = (type) => type && Object.hasOwn(STUDIO_TYPES, type) ? STUDIO_TYPES[type] : type;
+  }
+});
+
+// engine/src/token-math.ts
+function isTokenMath(value2, type) {
+  if (typeof value2 !== "string" || !numeric(type)) return false;
+  const outside = value2.replace(/\{[^{}]+\}/g, "");
+  if (!/[+*/-]/.test(outside)) return false;
+  if (type !== null) return true;
+  return outside !== value2 && !/[^\d\s.+*/()%-]/.test(outside.replace(/px|rem|em/g, ""));
+}
+function readTokenMath(value2, lookup4 = () => void 0) {
+  let operands = 0;
+  let reason2;
+  const active = /* @__PURE__ */ new Set();
+  const fail6 = (why) => {
+    reason2 ??= why;
+    return null;
+  };
+  const operand = () => ++operands <= TOKEN_MATH_LIMITS.operands;
+  const finite9 = (q) => Number.isFinite(q.n) ? q : fail6("non-finite");
+  function read(raw, aliasDepth, nesting) {
+    if (typeof raw === "number") return operand() ? finite9({ n: raw, unit: "" }) : fail6("operands");
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      const dim = raw;
+      if (typeof dim.value === "number" && ["px", "rem", "em", "%"].includes(String(dim.unit))) {
+        return operand() ? finite9({ n: dim.value, unit: dim.unit }) : fail6("operands");
+      }
+    }
+    if (typeof raw !== "string") return fail6("syntax");
+    if (raw.length > TOKEN_MATH_LIMITS.length) return fail6("length");
+    const expression = raw;
+    let pos = 0;
+    const space = () => {
+      while (pos < expression.length && !expression[pos].trim()) pos++;
+    };
+    const digit = () => pos < expression.length && expression[pos] >= "0" && expression[pos] <= "9";
+    function primary(depth) {
+      if (depth > TOKEN_MATH_LIMITS.nesting) return fail6("nesting");
+      space();
+      const ch = expression[pos];
+      if (ch === "+" || ch === "-") {
+        pos++;
+        const q = primary(depth + 1);
+        return q ? { ...q, n: ch === "-" ? -q.n : q.n } : null;
+      }
+      if (ch === "(") {
+        pos++;
+        const q = sum(depth + 1);
+        space();
+        if (expression[pos++] !== ")") return fail6("syntax");
+        return q;
+      }
+      if (!operand()) return fail6("operands");
+      if (ch === "{") {
+        const start2 = ++pos;
+        while (pos < expression.length && expression[pos] !== "}" && expression[pos] !== "{") pos++;
+        if (expression[pos] !== "}" || pos === start2) return fail6("syntax");
+        const path = expression.slice(start2, pos++);
+        if (active.has(path)) return fail6("cycle");
+        if (aliasDepth >= TOKEN_MATH_LIMITS.aliases) return fail6("alias-depth");
+        const target2 = lookup4(path);
+        if (!target2) return fail6("missing-alias");
+        if (!numeric(target2.type)) return fail6("non-numeric-alias");
+        active.add(path);
+        const result3 = read(target2.value, aliasDepth + 1, depth);
+        active.delete(path);
+        return result3;
+      }
+      const start = pos;
+      while (digit()) pos++;
+      if (expression[pos] === ".") {
+        pos++;
+        while (digit()) pos++;
+      }
+      if (pos === start || pos === start + 1 && expression[start] === ".") return fail6("syntax");
+      if (expression[pos] === "e" || expression[pos] === "E") {
+        if (expression[pos + 1] !== "m") {
+          pos++;
+          if (expression[pos] === "+" || expression[pos] === "-") pos++;
+          if (!digit()) return fail6("syntax");
+          while (digit()) pos++;
+        }
+      }
+      const n7 = Number(expression.slice(start, pos));
+      let unit2 = "";
+      for (const candidate of ["px", "rem", "em", "%"]) {
+        if (expression.startsWith(candidate, pos)) {
+          unit2 = candidate;
+          pos += candidate.length;
+          break;
+        }
+      }
+      return finite9({ n: n7, unit: unit2 });
+    }
+    function combine3(a, b, op) {
+      if (op === "+" || op === "-") {
+        if (a.unit !== b.unit) return fail6("mixed-units");
+        return finite9({ n: op === "+" ? a.n + b.n : a.n - b.n, unit: a.unit });
+      }
+      if (op === "*") {
+        if (a.unit && b.unit) return fail6("mixed-units");
+        return finite9({ n: a.n * b.n, unit: a.unit || b.unit });
+      }
+      if (b.n === 0) return fail6("division-by-zero");
+      if (b.unit && a.unit !== b.unit) return fail6("mixed-units");
+      return finite9({ n: a.n / b.n, unit: b.unit ? "" : a.unit });
+    }
+    function product(depth) {
+      let left = primary(depth);
+      while (left) {
+        space();
+        const op = expression[pos];
+        if (op !== "*" && op !== "/") break;
+        pos++;
+        const right = primary(depth);
+        if (!right) return null;
+        left = combine3(left, right, op);
+      }
+      return left;
+    }
+    function sum(depth) {
+      let left = product(depth);
+      while (left) {
+        space();
+        const op = expression[pos];
+        if (op !== "+" && op !== "-") break;
+        pos++;
+        const right = product(depth);
+        if (!right) return null;
+        left = combine3(left, right, op);
+      }
+      return left;
+    }
+    const result2 = sum(nesting);
+    space();
+    return pos === expression.length ? result2 : fail6("syntax");
+  }
+  const result = read(value2, 0, 0);
+  return result && !reason2 ? { ok: true, value: result.unit ? `${result.n}${result.unit}` : result.n } : { ok: false, reason: reason2 ?? "syntax" };
+}
+var TOKEN_MATH_LIMITS, numeric;
+var init_token_math = __esm({
+  "engine/src/token-math.ts"() {
+    "use strict";
+    TOKEN_MATH_LIMITS = Object.freeze({ length: 4096, nesting: 32, operands: 128, aliases: 32 });
+    numeric = (type) => type === null || type === "number" || type === "dimension" || type === "fontWeight";
   }
 });
 
@@ -10629,7 +10810,7 @@ function flattenGroup(node, inheritedType, prefix, out, budget3 = { nodes: 0 }, 
     if ("$value" in child2) {
       out.set(path, {
         path,
-        type: strOrNull(child2.$type) ?? inheritedType,
+        type: canonicalTokenType(strOrNull(child2.$type) ?? inheritedType),
         value: child2.$value,
         description: strOrNull(child2.$description),
         extensions: isRecord(child2.$extensions) ? child2.$extensions : null
@@ -10652,7 +10833,15 @@ function buildMergedMap(doc, opts) {
   }
   return out;
 }
-function resolveAliases(map) {
+function resolveAliases(map, problems = /* @__PURE__ */ new Map()) {
+  const authored = new Map([...map].map(([path, entry2]) => [path, { ...entry2 }]));
+  const maths = (value2, type, path) => {
+    if (!isTokenMath(value2, type)) return value2;
+    const result = readTokenMath(value2, (ref2) => authored.get(ref2));
+    if (result.ok) return result.value;
+    problems.set(path, result.reason);
+    return value2;
+  };
   const resolving = /* @__PURE__ */ new Set();
   function resolve8(path) {
     const e = map.get(path);
@@ -10660,12 +10849,17 @@ function resolveAliases(map) {
     if (e._done) return e.value;
     if (resolving.size >= 128 || resolving.has(path)) return e.value;
     resolving.add(path);
-    if (isAlias(e.value)) {
+    const calculated = maths(e.value, e.type, path);
+    if (calculated !== e.value) {
+      e.value = calculated;
+    } else if (problems.has(path)) {
+    } else if (isAlias(e.value)) {
       const target2 = aliasPath(e.value);
       if (target2 != null) {
         const tv = resolve8(target2);
         if (tv !== void 0) {
           e.value = tv;
+          if (problems.has(target2)) problems.set(path, problems.get(target2));
           const inherited4 = map.get(target2)?.extensions?.[TOKEN_EXT];
           const own5 = e.extensions?.[TOKEN_EXT];
           if (isRecord(inherited4) && inherited4.faces && (!isRecord(own5) || !own5.faces)) {
@@ -10681,11 +10875,13 @@ function resolveAliases(map) {
       let nodes = 0;
       const nested = (value2, expected = e.type, depth = 0) => {
         if (++nodes > 4096 || depth > 32) return value2;
+        if (expected && isTokenMath(value2, expected)) return maths(value2, expected, path);
         if (isAlias(value2)) {
           if (!expected) return value2;
           const target2 = aliasPath(value2);
           const resolved2 = resolve8(target2);
           const actual = map.get(target2)?.type;
+          if (problems.has(target2)) problems.set(path, problems.get(target2));
           if (actual && actual !== expected) return value2;
           return resolved2 === void 0 || isAlias(resolved2) ? value2 : resolved2;
         }
@@ -10693,7 +10889,7 @@ function resolveAliases(map) {
         if (isRecord(value2)) return Object.fromEntries(Object.entries(value2).map(([k, v]) => [k, nested(v, TOKEN_COMPOSITE_FIELDS[expected ?? ""]?.[k] ?? null, depth + 1)]));
         return value2;
       };
-      e.value = nested(e.value);
+      e.value = nested(canonicalCompositeValue(e.value, e.type));
     }
     e._done = true;
     resolving.delete(path);
@@ -10900,6 +11096,7 @@ var init_tokens2 = __esm({
     init_token_composite();
     init_token_ext();
     init_token_ext();
+    init_token_math();
     init_token_selection();
     ALIAS_RE = /^\{([^{}]+)\}$/;
     isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -77787,9 +77984,9 @@ function autoPoints(options2, context) {
     const route = start <= end ? places.slice(start, end + 1) : places.slice(end, start + 1).reverse();
     if (route.length) return route.map((stop) => ({ depth: stop.depth, y: null, stopIndex: stop.index }));
   }
-  const numeric = from.y !== null && to.y !== null;
-  const direction2 = numeric && to.y < from.y ? -1 : 1;
-  const between = numeric ? stops.filter((stop) => stop.y !== null && (direction2 === 1 ? stop.y >= from.y && stop.y <= to.y : stop.y <= from.y && stop.y >= to.y)) : stops;
+  const numeric2 = from.y !== null && to.y !== null;
+  const direction2 = numeric2 && to.y < from.y ? -1 : 1;
+  const between = numeric2 ? stops.filter((stop) => stop.y !== null && (direction2 === 1 ? stop.y >= from.y && stop.y <= to.y : stop.y <= from.y && stop.y >= to.y)) : stops;
   const points = [from];
   for (const stop of between) {
     const previous2 = points.at(-1);
@@ -115860,16 +116057,60 @@ function stableStringify2(v) {
   }
   return JSON.stringify(v) ?? "undefined";
 }
-function fromOlderTokenFormat(node, count4, depth = 0) {
+function hasDollarValue(value2) {
+  const stack = [value2];
+  const seen = /* @__PURE__ */ new WeakSet();
+  let nodes = 0;
+  while (stack.length) {
+    const next2 = stack.pop();
+    if (++nodes > BRAND_IMPORT_MAX_NODES) return true;
+    if (!next2 || typeof next2 !== "object" || seen.has(next2)) continue;
+    seen.add(next2);
+    if (Object.hasOwn(next2, "$value")) return true;
+    for (const child2 of Object.values(next2)) stack.push(child2);
+  }
+  return false;
+}
+function flatTokensDoc(rows3) {
+  if (!rows3.length || structureIssue(rows3, { nodes: 0 })) return null;
+  const doc = /* @__PURE__ */ Object.create(null);
+  for (const row of rows3) {
+    if (!isRecord3(row) || typeof row.name !== "string" || typeof row.type !== "string" || !Object.hasOwn(row, "value")) return null;
+    const parts = row.name.split(/[./]/);
+    if (parts.length > BRAND_IMPORT_MAX_DEPTH || parts.some((p) => !p || p.startsWith("$"))) return null;
+    let group = doc;
+    for (const part of parts.slice(0, -1)) {
+      if (!Object.hasOwn(group, part)) group[part] = /* @__PURE__ */ Object.create(null);
+      const child2 = group[part];
+      if (!isRecord3(child2) || Object.hasOwn(child2, "$value")) return null;
+      group = child2;
+    }
+    const leaf = parts.at(-1);
+    if (Object.hasOwn(group, leaf)) return null;
+    const token2 = { $value: row.value, $type: row.type };
+    for (const [key2, value2] of Object.entries(row)) {
+      if (key2 === "name" || key2 === "value" || key2 === "type" || Object.hasOwn(token2, key2)) continue;
+      Object.defineProperty(token2, key2 === "description" ? "$description" : key2, { value: value2, enumerable: true });
+    }
+    group[leaf] = token2;
+  }
+  return doc;
+}
+function fromOlderTokenFormat(node, count4, depth = 0, untyped = !hasDollarValue(node), inheritedType) {
   if (!isRecord3(node) || depth > 64) return node;
   const put = (obj3, key2, value2) => {
     Object.defineProperty(obj3, key2, { value: value2, enumerable: true, writable: true, configurable: true });
   };
-  if (!Object.hasOwn(node, "$value") && Object.hasOwn(node, "value") && typeof node.type === "string") {
+  if (!Object.hasOwn(node, "$value") && Object.hasOwn(node, "value") && (typeof node.type === "string" || untyped && !Object.hasOwn(node, "type") && isValueLeaf(node.value))) {
     const out = {};
     for (const [key2, value2] of Object.entries(node)) {
       const renamed = key2 === "value" || key2 === "type" || key2 === "description" ? `$${key2}` : key2;
       if (!Object.hasOwn(out, renamed)) put(out, renamed, value2);
+    }
+    if (!Object.hasOwn(node, "type")) count4.untyped = (count4.untyped ?? 0) + 1;
+    if (!Object.hasOwn(out, "$type") && untyped && !inheritedType) {
+      if (colorToHex(node.value)) put(out, "$type", "color");
+      else if (typeof node.value === "number") put(out, "$type", "number");
     }
     count4.n++;
     return out;
@@ -115877,7 +116118,7 @@ function fromOlderTokenFormat(node, count4, depth = 0) {
   let copy = null;
   for (const [key2, child2] of Object.entries(node)) {
     if (key2.startsWith("$")) continue;
-    const next2 = fromOlderTokenFormat(child2, count4, depth + 1);
+    const next2 = fromOlderTokenFormat(child2, count4, depth + 1, untyped, typeof node.$type === "string" ? node.$type : inheritedType);
     if (next2 !== child2) {
       copy ??= { ...node };
       put(copy, key2, next2);
@@ -115885,10 +116126,18 @@ function fromOlderTokenFormat(node, count4, depth = 0) {
   }
   return copy ?? node;
 }
-function olderFormatWarning(n7) {
-  return n7 ? [`${n7} token${n7 === 1 ? "" : "s"} in the older Tokens Studio format (value and type) read as $value and $type`] : [];
+function olderFormatWarning(n7, untyped = 0) {
+  const typed = n7 - untyped;
+  return [
+    ...typed ? [`${typed} token${typed === 1 ? "" : "s"} in the older Tokens Studio format (value and type) read as $value and $type`] : [],
+    ...untyped ? [`${untyped} tokens using value without type read as $value`] : []
+  ];
 }
 function coerceTokensDoc(json) {
+  if (Array.isArray(json)) {
+    const doc2 = flatTokensDoc(json);
+    return doc2 ? coerceTokensDoc(doc2) : { doc: null, warnings: ["tokens document is an array, expected a flat list of named values and types"], source: "dtcg" };
+  }
   if (!isRecord3(json)) {
     return {
       doc: null,
@@ -115899,10 +116148,10 @@ function coerceTokensDoc(json) {
   const studio = "$themes" in json || "$metadata" in json;
   const issue2 = topLevelSetIssue(json) ?? structureIssue(json, { nodes: 0 });
   if (issue2) return { doc: null, warnings: [issue2], source: studio ? "tokens-studio" : "dtcg" };
-  const older = { n: 0 };
+  const older = { n: 0, untyped: 0 };
   const { doc, leftOut } = leaveOutScopedTokenText(fromOlderTokenFormat(json, older));
   const restored = restoreColourRoleWords(doc);
-  return { doc: restored.doc, warnings: [...olderFormatWarning(older.n), ...scopedTokenTextWarnings(leftOut), ...restored.warnings], source: studio ? "tokens-studio" : "dtcg" };
+  return { doc: restored.doc, warnings: [...olderFormatWarning(older.n, older.untyped), ...scopedTokenTextWarnings(leftOut), ...restored.warnings], source: studio ? "tokens-studio" : "dtcg" };
 }
 function assembleTokenSetFiles(files) {
   const warnings2 = [];
@@ -115921,7 +116170,12 @@ function assembleTokenSetFiles(files) {
   }
   const doc = /* @__PURE__ */ Object.create(null);
   const structure = { nodes: 0 };
-  const older = { n: 0 };
+  let untyped = false;
+  try {
+    untyped = !hasDollarValue(files);
+  } catch {
+  }
+  const older = { n: 0, untyped: 0 };
   let setCount = 0;
   for (const path of paths) {
     let body;
@@ -115964,10 +116218,10 @@ function assembleTokenSetFiles(files) {
         source: "token-set-files"
       };
     }
-    doc[path.slice(0, -".json".length)] = fromOlderTokenFormat(body, older);
+    doc[path.slice(0, -".json".length)] = fromOlderTokenFormat(body, older, 0, untyped);
     setCount++;
   }
-  warnings2.push(...olderFormatWarning(older.n));
+  warnings2.push(...olderFormatWarning(older.n, older.untyped));
   if (!setCount) {
     warnings2.push("no token set files found");
     return { doc: null, warnings: warnings2, source: "token-set-files" };
@@ -116281,9 +116535,12 @@ function scanPenpotAppliedTokens(entries) {
 function summarizeTokensDoc(doc) {
   const sets = tokenSetNames(doc) ?? [];
   const ts = createTokenSet(doc);
-  return { sets, themes: ts.themes(), tokenCount: ts.size, colorCount: ts.colors().length };
+  return { sets, themes: ts.themes(), tokenCount: ts.size, colorCount: ts.colors().filter((color6) => color6.value !== "").length };
 }
-var isRecord3, BRAND_IMPORT_MAX_PART_BYTES, BRAND_IMPORT_MAX_PART_CHARS, BRAND_IMPORT_MAX_JSON_UNITS, BRAND_IMPORT_MAX_ENTRIES, BRAND_IMPORT_MAX_PAGE_PARTS, BRAND_IMPORT_MAX_TOKEN_DOCS, BRAND_IMPORT_MAX_SET_FILES, BRAND_IMPORT_MAX_TOKEN_SETS, BRAND_IMPORT_MAX_NODES, BRAND_IMPORT_MAX_DEPTH, newParseBudget, decoder4, asText2, HEX6_RE, normHex3, numOr3, kebabOf, TYPE_ATTRS, GEOMETRY_ATTRS;
+function tokenColourImportProblem(summary) {
+  return summary.colorCount ? null : `Read ${summary.tokenCount} tokens but no colours; the file needs at least one resolvable colour in DTCG JSON, value JSON or a flat list of name, value and type entries.`;
+}
+var isRecord3, BRAND_IMPORT_MAX_PART_BYTES, BRAND_IMPORT_MAX_PART_CHARS, BRAND_IMPORT_MAX_JSON_UNITS, BRAND_IMPORT_MAX_ENTRIES, BRAND_IMPORT_MAX_PAGE_PARTS, BRAND_IMPORT_MAX_TOKEN_DOCS, BRAND_IMPORT_MAX_SET_FILES, BRAND_IMPORT_MAX_TOKEN_SETS, BRAND_IMPORT_MAX_NODES, BRAND_IMPORT_MAX_DEPTH, newParseBudget, isValueLeaf, decoder4, asText2, HEX6_RE, normHex3, numOr3, kebabOf, TYPE_ATTRS, GEOMETRY_ATTRS;
 var init_brand_import = __esm({
   "engine/src/brand-import.ts"() {
     "use strict";
@@ -116303,6 +116560,16 @@ var init_brand_import = __esm({
     BRAND_IMPORT_MAX_NODES = 1e6;
     BRAND_IMPORT_MAX_DEPTH = 64;
     newParseBudget = () => ({ units: 0, structure: { nodes: 0 }, refused: false });
+    isValueLeaf = (value2) => {
+      const stack = isRecord3(value2) ? Object.values(value2) : [];
+      while (stack.length) {
+        const child2 = stack.pop();
+        if (!isRecord3(child2)) continue;
+        if (Object.hasOwn(child2, "value") || Object.hasOwn(child2, "$value")) return false;
+        for (const nested of Object.values(child2)) stack.push(nested);
+      }
+      return true;
+    };
     decoder4 = /* lazily shared; TextDecoder is a web+node global */
     new TextDecoder();
     asText2 = (v) => typeof v === "string" ? v : decoder4.decode(v);
@@ -129322,18 +129589,18 @@ function paintsStroke(v) {
 }
 function textMeasureSpecOfRow(row, fonts) {
   const spec = { text: String(row.text ?? ""), width: specNum(row.w) };
-  const numeric = (key2, v) => {
+  const numeric2 = (key2, v) => {
     if (!given(v)) return;
     const n7 = specNum(v);
     if (Number.isFinite(n7)) spec[key2] = n7;
   };
-  numeric("height", row.h);
+  numeric2("height", row.h);
   if (given(row.font)) spec.font = String(row.font);
   if (given(row.weight)) spec.weight = row.weight;
-  numeric("size", row.fontSize);
-  numeric("lineHeight", row.lineHeight);
-  numeric("pad", row.pad);
-  numeric("tracking", row.tracking);
+  numeric2("size", row.fontSize);
+  numeric2("lineHeight", row.lineHeight);
+  numeric2("pad", row.pad);
+  numeric2("tracking", row.tracking);
   if (!specFlag(row.ligatures, true)) spec.ligatures = false;
   if (specFlag(row.alternates, false)) spec.alternates = true;
   if (specFlag(row.plainText, false)) spec.plain = true;
@@ -156616,7 +156883,7 @@ function forensicFeatures(report4) {
 }
 async function applyForensicCalibration(report4, calibration) {
   const { sha256: sha2563, ...body } = calibration, e = calibration.evaluation, g2 = calibration.gates;
-  const numeric = [
+  const numeric2 = [
     e.documents,
     e.humanDocuments,
     e.aiDocuments,
@@ -156632,7 +156899,7 @@ async function applyForensicCalibration(report4, calibration) {
     g2.minRecall,
     g2.maxBrier
   ];
-  const eligible = numeric.every(Number.isFinite) && sha2563 === await productionDigest(body) && calibration.rulesVersion === FORENSIC_VERSION && report4.version === FORENSIC_VERSION && calibration.formats.includes(report4.format) && calibration.target === "substantive-generative-contribution" && /^[a-f0-9]{64}$/.test(g2.preregistrationSha256) && /^[a-f0-9]{64}$/.test(e.holdoutSha256) && e.released && e.documents >= g2.minDocuments && e.humanDocuments >= 100 && e.aiDocuments >= 100 && e.ece <= g2.maxEce && e.falsePositiveUpper95 <= g2.maxFalsePositiveUpper95 && e.recall >= g2.minRecall && e.brier <= g2.maxBrier && calibration.prior > 0 && calibration.prior < 1 && calibration.population.length > 0 && calibration.modalities.length > 0 && calibration.features.length > 0 && calibration.features.length <= 256 && calibration.features.length === calibration.weights.length && Number.isFinite(calibration.intercept) && calibration.weights.every(Number.isFinite) && report4.pages.length > 0 && report4.pages.every(
+  const eligible = numeric2.every(Number.isFinite) && sha2563 === await productionDigest(body) && calibration.rulesVersion === FORENSIC_VERSION && report4.version === FORENSIC_VERSION && calibration.formats.includes(report4.format) && calibration.target === "substantive-generative-contribution" && /^[a-f0-9]{64}$/.test(g2.preregistrationSha256) && /^[a-f0-9]{64}$/.test(e.holdoutSha256) && e.released && e.documents >= g2.minDocuments && e.humanDocuments >= 100 && e.aiDocuments >= 100 && e.ece <= g2.maxEce && e.falsePositiveUpper95 <= g2.maxFalsePositiveUpper95 && e.recall >= g2.minRecall && e.brier <= g2.maxBrier && calibration.prior > 0 && calibration.prior < 1 && calibration.population.length > 0 && calibration.modalities.length > 0 && calibration.features.length > 0 && calibration.features.length <= 256 && calibration.features.length === calibration.weights.length && Number.isFinite(calibration.intercept) && calibration.weights.every(Number.isFinite) && report4.pages.length > 0 && report4.pages.every(
     (p) => p.complete && calibration.sources.includes(p.source) && (!calibration.modalities.includes("text") || forensicLanguage(p.text) === "english")
   ) && report4.models.every(
     (m2) => m2.complete && calibration.modelIds.includes(m2.model) && calibration.modelVersions.includes(m2.version)
@@ -162750,6 +163017,7 @@ __export(src_exports, {
   toU8Srgb: () => toU8Srgb,
   toUnicodeDecoder: () => toUnicodeDecoder,
   toUnit: () => toUnit,
+  tokenColourImportProblem: () => tokenColourImportProblem,
   tokenRestoreRefsOf: () => tokenRestoreRefsOf,
   tokenSelectionKey: () => tokenSelectionKey,
   tokenSetNames: () => tokenSetNames,
@@ -163093,6 +163361,7 @@ var init_src2 = __esm({
     init_color_curve();
     init_color_vision();
     init_brand_map();
+    init_brand_import();
     init_brand_import();
     init_penpot_file();
     init_app_surface();
@@ -164470,7 +164739,7 @@ async function readActiveDesignSystemTokens() {
   const active = await activeNodeDesignSystem();
   if (!active?.tokensFile) return null;
   try {
-    return JSON.parse(await readFile3(join5(resolveStateDir().dir, active.tokensFile), "utf8"));
+    return coerceTokensDoc(JSON.parse(await readFile3(join5(resolveStateDir().dir, active.tokensFile), "utf8"))).doc;
   } catch {
     return null;
   }
@@ -164499,6 +164768,7 @@ var FORMAT, INDEX_FILE, emptyRegistry, indexPath;
 var init_design_systems = __esm({
   "packages/node-shell/src/design-systems.ts"() {
     "use strict";
+    init_src2();
     init_state_dir();
     init_font_metadata();
     FORMAT = 1;
@@ -171740,9 +172010,9 @@ function readRels(parts, part, parseXml) {
   }
 }
 function slidePartsInOrder(parts, parseXml) {
-  const numeric = Object.keys(parts).filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name)).sort((a, b) => Number(a.match(/(\d+)/)?.[1] ?? 0) - Number(b.match(/(\d+)/)?.[1] ?? 0));
+  const numeric2 = Object.keys(parts).filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name)).sort((a, b) => Number(a.match(/(\d+)/)?.[1] ?? 0) - Number(b.match(/(\d+)/)?.[1] ?? 0));
   const xml3 = textOf10(parts, "ppt/presentation.xml");
-  if (!xml3) return numeric;
+  if (!xml3) return numeric2;
   try {
     const doc = parseXml(xml3);
     const rels = new Map(readRels(parts, "ppt/presentation.xml", parseXml).map((r5) => [r5.id, r5]));
@@ -171753,9 +172023,9 @@ function slidePartsInOrder(parts, parseXml) {
       const rel = rid ? rels.get(rid) : void 0;
       if (rel && !rel.external) ordered.push(resolveTarget4("ppt/presentation.xml", rel.target));
     }
-    return ordered.length > 0 ? ordered : numeric;
+    return ordered.length > 0 ? ordered : numeric2;
   } catch {
-    return numeric;
+    return numeric2;
   }
 }
 function lineageParts(parts, slidePart, parseXml) {
