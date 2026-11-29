@@ -5716,7 +5716,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.377.0";
+    ENGINE_VERSION = "1.378.0";
   }
 });
 
@@ -6634,8 +6634,8 @@ function pickOnPrimary(primaryHex, primaryRamp2, floor) {
 function anchorPair(pRamp, anchor, tie, floor) {
   for (const s of stepsByDistance(anchor, tie, pRamp.length)) {
     const v = pRamp[s - 1];
-    const on4 = pickOnPrimary(emitHex(v), pRamp, floor);
-    if (on4) return { primary: { step: s, value: v }, onPrimary: on4 };
+    const on5 = pickOnPrimary(emitHex(v), pRamp, floor);
+    if (on5) return { primary: { step: s, value: v }, onPrimary: on5 };
   }
   return null;
 }
@@ -6662,10 +6662,10 @@ function buildSemantic(spec, ramps, p, F, high, foreground) {
     for (let s = at2(0.625); s <= N2 && !primary; s++) {
       const v = pRamp[s - 1];
       if (contrastRatio(emitHex(v), surfaceHex) < F.muted) continue;
-      const on4 = pickOnPrimary(emitHex(v), pRamp, F.onPrimary);
-      if (on4) {
+      const on5 = pickOnPrimary(emitHex(v), pRamp, F.onPrimary);
+      if (on5) {
         primary = { step: s, value: v };
-        onPrimary = on4;
+        onPrimary = on5;
       }
     }
   } else {
@@ -56842,8 +56842,8 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       declaredLicence = outputLicenceId(id5);
     },
     outputLicence: () => declaredLicence,
-    setMadeWith(on4) {
-      madeWithOn = on4 !== false;
+    setMadeWith(on5) {
+      madeWithOn = on5 !== false;
     },
     madeWith: () => madeWithOn,
     setPartner(next2) {
@@ -56854,11 +56854,11 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       if (tool.manifest.privacy === "on-device") return null;
       const snapshot = await recordSnapshot();
       if (!snapshot && !partnerFacts) return null;
-      const on4 = await buildExportMeta(host, tool.manifest, profile2, model2, { ...snapshot ? { snapshot } : {}, ...partnerFacts ? { partner: partnerFacts } : {} });
-      const record56 = designRecordFrom(on4);
+      const on5 = await buildExportMeta(host, tool.manifest, profile2, model2, { ...snapshot ? { snapshot } : {}, ...partnerFacts ? { partner: partnerFacts } : {} });
+      const record56 = designRecordFrom(on5);
       if (isEmptyDesignRecord(record56)) return null;
       const off = await buildExportMeta(host, tool.manifest, profile2, model2);
-      return { record: record56, description: on4.description, plainDescription: off.description };
+      return { record: record56, description: on5.description, plainDescription: off.description };
     },
     get lastExportMeta() {
       return lastExportMeta ? structuredClone(lastExportMeta) : null;
@@ -72324,10 +72324,10 @@ function addColourRole(doc, opts) {
         if (!slotLeaf) continue;
         writeLeaf(edit, set, look3.id, id5, structuredClone(slotLeaf));
         if (opts.fills === "primary") {
-          const on4 = nodeAt(next2[set], colourwayPath(look3.id, "on-primary"));
-          if (on4 && !colourwayLinkOf(on4.$value)) {
-            const node = structuredClone(on4);
-            setColourRoleMark(node, isDerivedOnColourValue(on4.$value) ? { derived: true } : null);
+          const on5 = nodeAt(next2[set], colourwayPath(look3.id, "on-primary"));
+          if (on5 && !colourwayLinkOf(on5.$value)) {
+            const node = structuredClone(on5);
+            setColourRoleMark(node, isDerivedOnColourValue(on5.$value) ? { derived: true } : null);
             writeLeaf(edit, set, look3.id, onColourId(id5), node);
           }
         }
@@ -72391,9 +72391,9 @@ function writeBinding(edit, system, slot, roleId) {
         if (leaf) leaf.$value = alias;
         else writeLeaf(edit, set, look3.id, slot, { $value: alias });
         if (slot !== "primary") continue;
-        const on4 = nodeAt(next2[set], colourwayPath(look3.id, "on-primary"));
-        const onLink = colourwayLinkOf(on4?.$value);
-        if (on4 && (isDerivedOnColourValue(on4.$value) || onLink?.role.startsWith("on-"))) on4.$value = `{${colourwayPath(look3.id, onColourId(roleId))}}`;
+        const on5 = nodeAt(next2[set], colourwayPath(look3.id, "on-primary"));
+        const onLink = colourwayLinkOf(on5?.$value);
+        if (on5 && (isDerivedOnColourValue(on5.$value) || onLink?.role.startsWith("on-"))) on5.$value = `{${colourwayPath(look3.id, onColourId(roleId))}}`;
       }
     }
   }
@@ -72579,11 +72579,11 @@ function setRoleValue(doc, opts) {
   leaf.$value = opts.value;
   setColourRoleMark(leaf, null);
   dropFaces(leaf);
-  const on4 = nodeAt(next2[set], colourwayPath(opts.mode, onColourId(opts.roleId)));
-  if (on4 && colourRoleMarkOf(on4)?.derived && colourwayLinkOf(on4.$value)) {
+  const on5 = nodeAt(next2[set], colourwayPath(opts.mode, onColourId(opts.roleId)));
+  if (on5 && colourRoleMarkOf(on5)?.derived && colourwayLinkOf(on5.$value)) {
     const hex4 = colorToHex(createTokenSet(next2, { selection: { [edit.mode.group]: opts.mode, [edit.axis.group]: colourway } }).resolve(path));
     const picked = typeof hex4 === "string" ? deriveOnColour(hex4) : null;
-    if (picked) on4.$value = picked;
+    if (picked) on5.$value = picked;
   }
   repickOnColour(edit, opts.roleId, set, colourway);
   return closeValueEdit(edit, colourway);
@@ -72600,8 +72600,8 @@ function setRoleSameAsLight(doc, opts) {
   setColourRoleMark(leaf, null);
   dropFaces(leaf);
   const onId = opts.roleId === "primary" ? "on-primary" : onColourId(opts.roleId);
-  const on4 = nodeAt(next2[set], colourwayPath(opts.mode, onId));
-  if (on4 && (colourRoleMarkOf(on4)?.derived || opts.roleId === "primary" && isDerivedOnColourValue(on4.$value))) on4.$value = `{${colourwayPath(from, onId)}}`;
+  const on5 = nodeAt(next2[set], colourwayPath(opts.mode, onId));
+  if (on5 && (colourRoleMarkOf(on5)?.derived || opts.roleId === "primary" && isDerivedOnColourValue(on5.$value))) on5.$value = `{${colourwayPath(from, onId)}}`;
   return closeValueEdit(edit, colourway);
 }
 function beginRoleValueEdit(doc, opts) {
@@ -72628,15 +72628,15 @@ function beginRoleValueEdit(doc, opts) {
 function repickOnColour(edit, roleId, set, colourway) {
   if (roleId === "primary") {
     for (const look3 of edit.mode.options) {
-      const on4 = nodeAt(edit.next[set], colourwayPath(look3.id, "on-primary"));
-      if (!on4 || !isDerivedOnColourValue(on4.$value)) continue;
+      const on5 = nodeAt(edit.next[set], colourwayPath(look3.id, "on-primary"));
+      if (!on5 || !isDerivedOnColourValue(on5.$value)) continue;
       const tokens3 = createTokenSet(edit.next, { selection: { [edit.mode.group]: look3.id, [edit.axis.group]: colourway } });
       const lead = colorToHex(tokens3.resolve(colourwayPath(look3.id, "primary")));
       const ink = colorToHex(tokens3.resolve(colourwayPath(look3.id, "on-primary")));
       if (typeof lead !== "string") continue;
       if (typeof ink === "string" && contrastRatio(ink, lead) >= onColourFloor()) continue;
       const value2 = deriveOnColour(lead);
-      if (value2) on4.$value = value2;
+      if (value2) on5.$value = value2;
     }
     return;
   }
@@ -74423,13 +74423,13 @@ function readText(block, pixels3, notes) {
 function strokeOf(vstk) {
   const s = vstk ? readVersionedDescriptor(vstk)?.value ?? null : null;
   if (!s) return { fill: null, stroke: null, unreadable: false };
-  const on4 = descBool(s, "strokeEnabled") ?? false;
+  const on5 = descBool(s, "strokeEnabled") ?? false;
   const color6 = descColor(descChild(descChild(s, "strokeStyleContent"), "Clr "));
   const width = descNumber(s, "strokeStyleLineWidth") ?? 1;
   const capKey = descEnum(s, "strokeStyleLineCapType") ?? "", joinKey = descEnum(s, "strokeStyleLineJoinType") ?? "";
   const alignKey = descEnum(s, "strokeStyleLineAlignment") ?? "";
   const set = (descList(s, "strokeStyleLineDashSet") ?? []).slice(0, 32).filter((v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 1e3);
-  const stroke = on4 && color6 && width > 0 && width < 1e4 ? {
+  const stroke = on5 && color6 && width > 0 && width < 1e4 ? {
     color: color6,
     width: r2(width),
     cap: Object.hasOwn(CAPS, capKey) ? CAPS[capKey] : "butt",
@@ -74440,7 +74440,7 @@ function strokeOf(vstk) {
   return {
     fill: descBool(s, "fillEnabled"),
     stroke,
-    unreadable: on4 && !color6
+    unreadable: on5 && !color6
   };
 }
 function vectorFill(vscg) {
@@ -74453,15 +74453,15 @@ function effectsOn(block) {
   const root3 = block.length > 8 ? readDescriptor(block, 8)?.value ?? null : null;
   if (!root3) return null;
   if (descBool(root3, "masterFXSwitch") === false) return [];
-  const on4 = /* @__PURE__ */ new Set();
+  const on5 = /* @__PURE__ */ new Set();
   for (const key2 of Object.keys(root3)) {
     const name = Object.hasOwn(EFFECT_NAMES, key2) ? EFFECT_NAMES[key2] : null;
     if (!name) continue;
     const child2 = descChild(root3, key2);
     const items2 = child2 ? [child2] : (descList(root3, key2) ?? []).filter((v) => !!v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Uint8Array));
-    if (items2.some((fx) => descBool(fx, "enab") === true)) on4.add(name);
+    if (items2.some((fx) => descBool(fx, "enab") === true)) on5.add(name);
   }
-  return [...on4];
+  return [...on5];
 }
 function originShape(vogk, notes) {
   if (vogk.length < 8) return null;
@@ -83162,7 +83162,7 @@ function echo(req) {
     out.dpi = isNum(req.size.dpi) ? req.size.dpi : null;
   }
   if (req.bleed !== void 0) out.bleed = isDim2(req.bleed) ? `${req.bleed.value}${req.bleed.unit}` : null;
-  if (req.marks !== void 0) out.marks = req.marks ? Object.entries(req.marks).filter(([, on4]) => on4).map(([k]) => k).sort().join(",") : null;
+  if (req.marks !== void 0) out.marks = req.marks ? Object.entries(req.marks).filter(([, on5]) => on5).map(([k]) => k).sort().join(",") : null;
   for (const key2 of ["pages", "durationMs", "maxBytes", "boards"]) if (isNum(req[key2])) out[key2] = req[key2];
   for (const key2 of ["credential", "password", "hdr", "archive"]) if (typeof req[key2] === "boolean") out[key2] = req[key2];
   if (req.alpha === "transparent" || req.alpha === "opaque") out.alpha = req.alpha;
@@ -88495,8 +88495,8 @@ function parseMidi(bytes2) {
           } else {
             const stack = active.get(key2);
             if (stack && stack.length) {
-              const on4 = stack.shift();
-              notes.push({ start: on4.tick, end: tick, midi: note2, velocity: on4.vel });
+              const on5 = stack.shift();
+              notes.push({ start: on5.tick, end: tick, midi: note2, velocity: on5.vel });
             }
           }
         } else if (hi === 192 || hi === 208) {
@@ -117128,8 +117128,8 @@ function withSlideLayoutComponents(master, ids3) {
   }
   return { ...master, archetypes, furniture };
 }
-function flowArchetype(id5, recipe, on4, master, labelWeight, furniture) {
-  const { base, title, body } = on4;
+function flowArchetype(id5, recipe, on5, master, labelWeight, furniture) {
+  const { base, title, body } = on5;
   const { count: count4, columns, kind } = recipe;
   const rows3 = Math.ceil(count4 / columns);
   const cells = slideGridCells(count4, columns, body.box);
@@ -128308,7 +128308,7 @@ function compileRenovated(input) {
       const meets = ranked.find((one) => one.ratio >= floor);
       const layout2 = build2.archetype.replace(/-/g, " ");
       const what = layerNoun(row, furnitureKinds);
-      const on4 = grounds.join(" and ");
+      const on5 = grounds.join(" and ");
       const key2 = `${build2.archetype}:${rowStr(row, "name")}`;
       const pick = meets ?? (grounds.length > 1 ? void 0 : ranked[0]);
       if (!pick) {
@@ -128316,7 +128316,7 @@ function compileRenovated(input) {
         reportedGuard.add(key2);
         addEntry(report4, {
           code: "colour.contrast-below-minimum",
-          message: `The ${what} in the ${layout2} layout runs across ${grounds.length} grounds, ${on4}, and no ink of the design system reaches ${floor} to 1 on all of them, so the slide master's ink ${fg} stands. The master should keep the row on one ground.`,
+          message: `The ${what} in the ${layout2} layout runs across ${grounds.length} grounds, ${on5}, and no ink of the design system reaches ${floor} to 1 on all of them, so the slide master's ink ${fg} stands. The master should keep the row on one ground.`,
           slideId: build2.sourceSlideId,
           layerId: rowStr(row, "id"),
           reason: "no-ink-meets-every-ground"
@@ -128329,7 +128329,7 @@ function compileRenovated(input) {
       reportedGuard.add(key2);
       addEntry(report4, {
         code: "colour.contrast-below-minimum",
-        message: `The ${what} ink ${fg} on ${on4} in the ${layout2} layout is ${round23(ratio)} to 1, under ${floor} to 1, so ${pick.hex} stands in. The slide master states that ink.`,
+        message: `The ${what} ink ${fg} on ${on5} in the ${layout2} layout is ${round23(ratio)} to 1, under ${floor} to 1, so ${pick.hex} stands in. The slide master states that ink.`,
         slideId: build2.sourceSlideId,
         layerId: rowStr(row, "id"),
         reason: "master-ink-below-floor"
@@ -143971,9 +143971,9 @@ function writeDesignMd(input) {
   for (const key2 of colors.keys()) {
     if (key2 === "surface" && components.has("page") || key2 === "on-surface" && components.has("page") || key2 === "primary" || key2 === "on-primary" && components.has("primary")) continue;
     if (onOf.has(key2)) continue;
-    const on4 = `on-${key2}`;
-    if (onOf.get(on4) === key2) {
-      addComponent(`colour-${key2}`, { backgroundColor: `{colors.${key2}}`, textColor: `{colors.${on4}}` });
+    const on5 = `on-${key2}`;
+    if (onOf.get(on5) === key2) {
+      addComponent(`colour-${key2}`, { backgroundColor: `{colors.${key2}}`, textColor: `{colors.${on5}}` });
       continue;
     }
     addComponent(`colour-${key2}`, ["muted", "on-surface", "on-primary"].includes(key2) ? { textColor: `{colors.${key2}}` } : { backgroundColor: `{colors.${key2}}` });
@@ -153657,12 +153657,12 @@ function colourStats(pass, box4, counter) {
   }
   return { samples, dominantShare: samples ? near2 / samples : 0, distinct: counts.size, ink, otherShare: samples ? other / samples : 0 };
 }
-function label4(on4, gw, gh, eight) {
+function label4(on5, gw, gh, eight) {
   const labels = new Int32Array(gw * gh).fill(-1);
   const stack = new Int32Array(gw * gh);
   const boxes2 = [];
-  for (let start = 0; start < on4.length; start++) {
-    if (!on4[start] || (labels[start] ?? 0) >= 0) continue;
+  for (let start = 0; start < on5.length; start++) {
+    if (!on5[start] || (labels[start] ?? 0) >= 0) continue;
     const id5 = boxes2.length;
     const box4 = { x0: gw, y0: gh, x1: -1, y1: -1, cells: 0 };
     let top = 0;
@@ -153686,7 +153686,7 @@ function label4(on4, gw, gh, eight) {
           const nx = cx2 + dx;
           if (nx < 0 || nx >= gw) continue;
           const n7 = ny * gw + nx;
-          if (on4[n7] && (labels[n7] ?? 0) < 0) {
+          if (on5[n7] && (labels[n7] ?? 0) < 0) {
             labels[n7] = id5;
             stack[top++] = n7;
           }
@@ -153697,7 +153697,7 @@ function label4(on4, gw, gh, eight) {
   }
   return { labels, boxes: boxes2 };
 }
-function ruleCells(on4, count4, gw, gh, minRun, thick, horizontal) {
+function ruleCells(on5, count4, gw, gh, minRun, thick, horizontal) {
   const cand = new Uint8Array(gw * gh);
   const along2 = horizontal ? gw : gh;
   const across = horizontal ? gh : gw;
@@ -153705,14 +153705,14 @@ function ruleCells(on4, count4, gw, gh, minRun, thick, horizontal) {
   for (let b = 0; b < across; b++) {
     let a = 0;
     while (a < along2) {
-      if (!on4[idx(a, b)]) {
+      if (!on5[idx(a, b)]) {
         a++;
         continue;
       }
       const start = a;
       let sum = 0;
       let sq = 0;
-      while (a < along2 && on4[idx(a, b)]) {
+      while (a < along2 && on5[idx(a, b)]) {
         const v = count4[idx(a, b)] ?? 0;
         sum += v;
         sq += v * v;
@@ -153759,14 +153759,14 @@ function evenAlong(labels, id5, count4, b, gw, horizontal) {
   const variance = sums.reduce((s, v) => s + (v - mean) * (v - mean), 0) / sums.length;
   return Math.sqrt(variance) / mean <= RULE_MAX_CV;
 }
-function dilate(on4, gw, gh, rx, ry) {
+function dilate(on5, gw, gh, rx, ry) {
   const mid3 = new Uint8Array(gw * gh);
   for (let y = 0; y < gh; y++) {
     let run4 = 0;
-    for (let x = 0; x < Math.min(gw, rx); x++) run4 += on4[y * gw + x] ?? 0;
+    for (let x = 0; x < Math.min(gw, rx); x++) run4 += on5[y * gw + x] ?? 0;
     for (let x = 0; x < gw; x++) {
-      if (x + rx < gw) run4 += on4[y * gw + x + rx] ?? 0;
-      if (x - rx - 1 >= 0) run4 -= on4[y * gw + x - rx - 1] ?? 0;
+      if (x + rx < gw) run4 += on5[y * gw + x + rx] ?? 0;
+      if (x - rx - 1 >= 0) run4 -= on5[y * gw + x - rx - 1] ?? 0;
       mid3[y * gw + x] = run4 > 0 ? 1 : 0;
     }
   }
@@ -153829,15 +153829,15 @@ function runPass(pass, page3, maxCandidates) {
     }
   }
   const minCount = Math.max(1, Math.ceil(cell2 * cell2 / 8));
-  const on4 = new Uint8Array(gw * gh);
-  for (let c = 0; c < on4.length; c++) on4[c] = (count4[c] ?? 0) >= minCount ? 1 : 0;
+  const on5 = new Uint8Array(gw * gh);
+  for (let c = 0; c < on5.length; c++) on5[c] = (count4[c] ?? 0) >= minCount ? 1 : 0;
   const hMin = Math.max(8, Math.round(RULE_MIN_SHARE * page3.w / cell2));
   const vMin = Math.max(8, Math.round(RULE_MIN_SHARE * page3.h / cell2));
   const thick = Math.max(2, Math.ceil(RULE_MAX_THICK_SHARE * page3.h / cell2));
   const hRule = new Uint8Array(gw * gh);
   const vRule = new Uint8Array(gw * gh);
   const sparse = new Uint8Array(gw * gh);
-  const pre = label4(on4, gw, gh, true);
+  const pre = label4(on5, gw, gh, true);
   pre.boxes.forEach((b, id5) => {
     const bw = b.x1 - b.x0 + 1;
     const bh = b.y1 - b.y0 + 1;
@@ -153852,10 +153852,10 @@ function runPass(pass, page3, maxCandidates) {
   });
   const hGrid = ruleCells(sparse, count4, gw, gh, hMin, thick, true);
   const vGrid = ruleCells(sparse, count4, gw, gh, vMin, thick, false);
-  for (let c = 0; c < on4.length; c++) {
+  for (let c = 0; c < on5.length; c++) {
     if (hGrid[c]) hRule[c] = 1;
     if (vGrid[c]) vRule[c] = 1;
-    if (hRule[c] || vRule[c]) on4[c] = 0;
+    if (hRule[c] || vRule[c]) on5[c] = 0;
   }
   cellsSeen += 4 * gw * gh;
   const counter = { reads: 0 };
@@ -153891,10 +153891,10 @@ function runPass(pass, page3, maxCandidates) {
       });
     });
   }
-  const raw = label4(on4, gw, gh, true);
+  const raw = label4(on5, gw, gh, true);
   const rx = Math.max(1, Math.ceil(BLUR_X_SHARE * page3.w / cell2));
   const ry = Math.max(1, Math.ceil(BLUR_Y_SHARE * page3.h / cell2));
-  const blurred = dilate(on4, gw, gh, rx, ry);
+  const blurred = dilate(on5, gw, gh, rx, ry);
   const merged = label4(blurred, gw, gh, false);
   let cells = cellsSeen + gw * gh * 4;
   if (merged.boxes.length > maxCandidates) {
@@ -153902,7 +153902,7 @@ function runPass(pass, page3, maxCandidates) {
   }
   const members = merged.boxes.map(() => []);
   const rawInk = new Float64Array(raw.boxes.length);
-  for (let c = 0; c < on4.length; c++) {
+  for (let c = 0; c < on5.length; c++) {
     const r5 = raw.labels[c] ?? -1;
     if (r5 >= 0) rawInk[r5] = (rawInk[r5] ?? 0) + (count4[c] ?? 0);
   }
@@ -154184,7 +154184,7 @@ function mergeCandidates(list4) {
 }
 function fillMasked(image, boxes2) {
   const { width: w, height: h } = image;
-  const on4 = new Uint8Array(w * h);
+  const on5 = new Uint8Array(w * h);
   let marked = false;
   for (const b of boxes2) {
     if (!Number.isFinite(b.x) || !Number.isFinite(b.y) || !Number.isFinite(b.w) || !Number.isFinite(b.h)) continue;
@@ -154194,7 +154194,7 @@ function fillMasked(image, boxes2) {
     const y1 = Math.min(h, Math.ceil(b.y + b.h));
     if (x1 <= x0 || y1 <= y0) continue;
     marked = true;
-    for (let y = y0; y < y1; y++) on4.fill(1, y * w + x0, y * w + x1);
+    for (let y = y0; y < y1; y++) on5.fill(1, y * w + x0, y * w + x1);
   }
   const data = new Uint8ClampedArray(image.data);
   if (!marked) return { image: { width: w, height: h, data }, reads: 0 };
@@ -154212,12 +154212,12 @@ function fillMasked(image, boxes2) {
   for (let y = 0; y < h; y++) {
     let x = 0;
     while (x < w) {
-      if (!on4[y * w + x]) {
+      if (!on5[y * w + x]) {
         x++;
         continue;
       }
       const start = x;
-      while (x < w && on4[y * w + x]) x++;
+      while (x < w && on5[y * w + x]) x++;
       for (let k = start; k < x; k++) {
         reads++;
         if (start > 0) add4(y * w + k, y * w + start - 1, k - start + 1);
@@ -154228,12 +154228,12 @@ function fillMasked(image, boxes2) {
   for (let x = 0; x < w; x++) {
     let y = 0;
     while (y < h) {
-      if (!on4[y * w + x]) {
+      if (!on5[y * w + x]) {
         y++;
         continue;
       }
       const start = y;
-      while (y < h && on4[y * w + x]) y++;
+      while (y < h && on5[y * w + x]) y++;
       for (let k = start; k < y; k++) {
         reads++;
         if (start > 0) add4(k * w + x, (start - 1) * w + x, k - start + 1);
@@ -154242,7 +154242,7 @@ function fillMasked(image, boxes2) {
     }
   }
   for (let p = 0; p < w * h; p++) {
-    if (!on4[p]) continue;
+    if (!on5[p]) continue;
     const k = weight[p] ?? 0;
     data[p * 4] = k > 0 ? (sum[p * 3] ?? 0) / k : 255;
     data[p * 4 + 1] = k > 0 ? (sum[p * 3 + 1] ?? 0) / k : 255;
@@ -154779,11 +154779,11 @@ function inkAbove(image, area2, under, lineHeight, threshold, maxLines) {
       count4[c] = (count4[c] ?? 0) + 1;
     }
   }
-  const on4 = new Uint8Array(gw * gh);
+  const on5 = new Uint8Array(gw * gh);
   const minCount = Math.max(1, Math.ceil(cell2 * cell2 / 8));
-  for (let c = 0; c < on4.length; c++) on4[c] = (count4[c] ?? 0) >= minCount ? 1 : 0;
+  for (let c = 0; c < on5.length; c++) on5[c] = (count4[c] ?? 0) >= minCount ? 1 : 0;
   const reach2 = Math.max(1, Math.round(lineHeight / 2 / cell2));
-  const { labels, boxes: boxes2 } = label4(dilate(on4, gw, gh, reach2, reach2), gw, gh, true);
+  const { labels, boxes: boxes2 } = label4(dilate(on5, gw, gh, reach2, reach2), gw, gh, true);
   let best = null;
   for (const [id5, b] of boxes2.entries()) {
     let bx0 = gw;
@@ -154793,7 +154793,7 @@ function inkAbove(image, area2, under, lineHeight, threshold, maxLines) {
     for (let cy3 = b.y0; cy3 <= b.y1; cy3++) {
       for (let cx2 = b.x0; cx2 <= b.x1; cx2++) {
         const c = cy3 * gw + cx2;
-        if (labels[c] !== id5 || !on4[c]) continue;
+        if (labels[c] !== id5 || !on5[c]) continue;
         bx0 = Math.min(bx0, cx2);
         by0 = Math.min(by0, cy3);
         bx1 = Math.max(bx1, cx2);
@@ -155113,8 +155113,8 @@ function lineGlyphsOf(image, box4, text14) {
     for (let r5 = top; r5 <= bottom; r5++) {
       let length2 = 0;
       for (let c = Math.max(0, a); c <= Math.min(cols - 1, b) + 1; c++) {
-        const on4 = c <= Math.min(cols - 1, b) && (dist2[c * h + r5] ?? 0) >= half;
-        if (on4) length2 += stride;
+        const on5 = c <= Math.min(cols - 1, b) && (dist2[c * h + r5] ?? 0) >= half;
+        if (on5) length2 += stride;
         else if (length2) {
           runs2.push(length2);
           length2 = 0;
@@ -160992,6 +160992,94 @@ var init_design_stage = __esm({
   }
 });
 
+// engine/src/design-page-size.ts
+function artboardLengthPx(value2, unit2 = "px") {
+  if (!isUnit(unit2) || !Number.isFinite(value2) || value2 <= 0) throw new Error("Artboard dimensions must be positive lengths.");
+  return Math.round(toCssPx({ value: value2, unit: unit2 }) * 100) / 100;
+}
+function designSizeTargets(boxes2, slide) {
+  const frames = framesOf(boxes2);
+  if (!frames.length) return [];
+  const pick = selectFramePage(frames.map((row) => String(row.id)), slide);
+  const list4 = frames.map((row) => row.name && String(row.name) !== String(row.id) ? `${String(row.id)} (${String(row.name)})` : String(row.id)).join(", ");
+  if (pick.kind === "page") return [frames[pick.index]];
+  if (pick.kind === "unmatched") throw new Error(`No artboard matches --s=${slide}. Use an id or a position counted from 1. Artboards: ${list4}.`);
+  if (frames.some((row) => Number(row.w) !== Number(frames[0].w) || Number(row.h) !== Number(frames[0].h)))
+    throw new Error(`The artboards have different sizes. Use --s with an id or a position counted from 1 to choose one: ${list4}.`);
+  return frames;
+}
+function resizeDesignArtboards(boxes2, request3) {
+  const rows3 = rowsOf3(boxes2);
+  if (request3.width == null && request3.height == null && !request3.unit) return rows3;
+  const targets = new Set(designSizeTargets(rows3, request3.slide));
+  const width = request3.width == null ? void 0 : artboardLengthPx(request3.width, request3.unit ?? "px");
+  const height = request3.height == null ? void 0 : artboardLengthPx(request3.height, request3.unit ?? "px");
+  if ([width, height].some((value2) => value2 !== void 0 && (!Number.isFinite(value2) || value2 < 1)))
+    throw new Error("Artboard dimensions must be at least one CSS pixel.");
+  return rows3.map((row) => targets.has(row) ? {
+    ...row,
+    ...width === void 0 ? {} : { w: width },
+    ...height === void 0 ? {} : { h: height }
+  } : row);
+}
+function designPageExportSize(width, height, values, format, dpi) {
+  const unit2 = String(values.documentUnit ?? "px");
+  if (!["png", "jpg", "jpeg", "webp"].includes(format) || !["mm", "cm", "in", "pt"].includes(unit2)) return { width, height };
+  const density = Number(dpi ?? values.documentDpi ?? 300);
+  return { width: `${width / 96}in`, height: `${height / 96}in`, dpi: Number.isFinite(density) && density > 0 ? density : 300 };
+}
+function designPaperSizeFindings(boxes2, documentUnit = "px") {
+  if (documentUnit && documentUnit !== "px") return [];
+  const rows3 = rowsOf3(boxes2);
+  return framesOf(rows3).flatMap((row) => {
+    const w = Number(row.w), h = Number(row.h);
+    const paper = papers.find(([, pw, ph]) => [150, 200, 300].some((dpi) => [[pw, ph], [ph, pw]].some(([a, b]) => Math.abs(w - Math.round(a / 25.4 * dpi)) <= 1 && Math.abs(h - Math.round(b / 25.4 * dpi)) <= 1)));
+    if (!paper) return [];
+    return [{
+      id: "design.artboard.print-pixels",
+      severity: "info",
+      path: `/boxes/${rows3.indexOf(row)}`,
+      layerId: String(row.id),
+      artboardId: String(row.id),
+      message: `This page is ${w} by ${h} px, which prints ${Math.round(w / 96 * 25.4)} by ${Math.round(h / 96 * 25.4)} mm. For ${paper[0]} set the document unit to mm.`
+    }];
+  });
+}
+function designExportSizeNote(values, boxes2, slide) {
+  if (!["__export_width", "__export_height", "__export_unit"].some((key2) => values[key2] != null)) return null;
+  const frames = framesOf(boxes2);
+  const pick = selectFramePage(frames.map((row) => String(row.id)), slide);
+  const targets = pick.kind === "page" ? [frames[pick.index]] : frames;
+  const unit2 = String(values.__export_unit ?? "px");
+  const differs = targets.some((row) => ["width", "height"].some((axis, index2) => {
+    const hint = values[`__export_${axis}`];
+    if (hint == null) return false;
+    return !isUnit(unit2) || !Number.isFinite(Number(hint)) || Math.abs(toCssPx({ value: Number(hint), unit: unit2 }) - Number(row[index2 ? "h" : "w"])) > 0.01;
+  }) || values.__export_unit != null && unit2 !== String(values.documentUnit ?? "px"));
+  return differs ? "The artboard is the size; change its dimensions in the export bar or use --width, --height and --unit with --s to choose an artboard." : null;
+}
+var on4, rowsOf3, framesOf, papers;
+var init_design_page_size = __esm({
+  "engine/src/design-page-size.ts"() {
+    "use strict";
+    init_frame_address();
+    init_units();
+    on4 = (value2) => value2 === true || value2 === "true" || value2 === 1 || value2 === "1";
+    rowsOf3 = (boxes2) => Array.isArray(boxes2) ? boxes2.filter((row) => !!row && typeof row === "object" && !Array.isArray(row)) : [];
+    framesOf = (boxes2) => rowsOf3(boxes2).filter((row) => row.kind === "frame" && !on4(row.hidden)).sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0) || Number(a.x ?? 0) - Number(b.x ?? 0));
+    papers = [
+      ["A6", 105, 148],
+      ["A5", 148, 210],
+      ["A4", 210, 297],
+      ["A3", 297, 420],
+      ["A2", 420, 594],
+      ["Letter", 215.9, 279.4],
+      ["Legal", 215.9, 355.6],
+      ["85 by 55 mm card", 85, 55]
+    ];
+  }
+});
+
 // engine/src/index.ts
 var src_exports = {};
 __export(src_exports, {
@@ -161559,6 +161647,7 @@ __export(src_exports, {
   archetypeIdFor: () => archetypeIdFor,
   archetypePlaceholders: () => archetypePlaceholders,
   archetypeSlots: () => archetypeSlots,
+  artboardLengthPx: () => artboardLengthPx,
   artworkUnchanged: () => artworkUnchanged,
   assembleSealMessage: () => assembleSealMessage,
   assembleTokenSetFiles: () => assembleTokenSetFiles,
@@ -161868,6 +161957,7 @@ __export(src_exports, {
   designBrief: () => designBrief,
   designCornerRadius: () => designCornerRadius,
   designExportSize: () => designExportSize,
+  designExportSizeNote: () => designExportSizeNote,
   designForensicPages: () => designForensicPages,
   designHierarchyAncestors: () => designHierarchyAncestors,
   designHierarchyBounds: () => designHierarchyBounds,
@@ -161880,6 +161970,8 @@ __export(src_exports, {
   designLayoutDescendants: () => designLayoutDescendants,
   designLayoutSourceEdit: () => designLayoutSourceEdit,
   designMaterialOf: () => designMaterialOf,
+  designPageExportSize: () => designPageExportSize,
+  designPaperSizeFindings: () => designPaperSizeFindings,
   designPathPlacement: () => designPathPlacement,
   designRecordCarrier: () => designRecordCarrier,
   designRecordEnvironment: () => designRecordEnvironment,
@@ -161888,6 +161980,7 @@ __export(src_exports, {
   designSceneAssetIds: () => designSceneAssetIds,
   designSceneDecode: () => designSceneDecode,
   designSceneEncode: () => designSceneEncode,
+  designSizeTargets: () => designSizeTargets,
   designStrokeAlign: () => designStrokeAlign,
   designStrokeOutset: () => designStrokeOutset,
   designStrokeSides: () => designStrokeSides,
@@ -162709,6 +162802,7 @@ __export(src_exports, {
   resamplePcm: () => resamplePcm,
   resetFrame: () => resetFrame,
   resetSlideDecisions: () => resetSlideDecisions,
+  resizeDesignArtboards: () => resizeDesignArtboards,
   resizeDesignTextFrames: () => resizeDesignTextFrames,
   resizeMask: () => resizeMask,
   resolveBlockTokenBindings: () => resolveBlockTokenBindings,
@@ -163571,6 +163665,7 @@ var init_src2 = __esm({
     init_design_v1();
     init_size_sets();
     init_design_stage();
+    init_design_page_size();
   }
 });
 
@@ -179114,8 +179209,8 @@ async function openSessionInPage(page3, base, bytes2, name, opts = {}) {
       page3.waitForFunction(() => {
         const slotted = (q) => new URLSearchParams(q).has("slot");
         const hashed = /^#\/tool\/[^?/]+\?(.*)$/.exec(location.hash);
-        const on4 = hashed ? slotted(hashed[1]) : /^\/(?:t\/[^/]+|design)$/.test(location.pathname) && slotted(location.search.slice(1));
-        return on4 ? location.href : false;
+        const on5 = hashed ? slotted(hashed[1]) : /^\/(?:t\/[^/]+|design)$/.test(location.pathname) && slotted(location.search.slice(1));
+        return on5 ? location.href : false;
       }, void 0, { timeout, polling: 100 }).then(async (handle) => ({ kind: "opened", href: String(await handle.jsonValue()) })),
       page3.locator('[data-open-route="failed"]').waitFor({ state: "visible", timeout }).then(async () => ({ kind: "failed", message: (await page3.locator('[data-open-route="failed"] p').innerText().catch(() => "")).trim() })).catch(never),
       page3.locator('[data-dialog-tag="lolly-intake"]').waitFor({ state: "visible", timeout }).then(() => ({ kind: "asks" })).catch(never)
@@ -185559,6 +185654,16 @@ function viewBoxSize(svg) {
   const width = m2 ? Number(m2[1]) : NaN, height = m2 ? Number(m2[2]) : NaN;
   return width > 0 && height > 0 ? { width, height } : null;
 }
+function documentStillSize(req, page3) {
+  const id5 = req.page?.getAttribute("data-frame-id");
+  const row = req.rows?.find((row2) => !!row2 && typeof row2 === "object" && "id" in row2 && String(row2.id) === id5);
+  const dims = designPageExportSize(Number(row?.w) || page3.width, Number(row?.h) || page3.height, req.document ?? {}, "png", req.dims.dpi);
+  if (!dims.dpi) return designStillSize(page3, req.dims);
+  const width = toPixels(parseDimension(dims.width), dims.dpi), height = toPixels(parseDimension(dims.height), dims.dpi);
+  if (!(width > 0 && height > 0) || !Number.isFinite(width) || !Number.isFinite(height) || width > MAX_SIDE3 || height > MAX_SIDE3)
+    return { reason: `the requested size is over ${MAX_SIDE3} px a side` };
+  return { width, height, dpi: dims.dpi };
+}
 async function drawDesignStill(req) {
   const refuse4 = (refusals) => ({ refused: refusals.map((r5) => r5.reason), refusals });
   const reasons = [];
@@ -185596,7 +185701,7 @@ async function drawWithLollyRender(req, page3) {
     return { refusals: [{ code: "export", id: "", detail: /\bbecause (.+)$/s.exec(message2)?.[1]?.replace(/\.$/, "") ?? message2 }] };
   }
   if (!drawing) return { refusals: [{ code: "export", id: "", detail: "the export compiled no drawing operations for the page" }] };
-  const size = designStillSize({ width: drawing.frame.width, height: drawing.frame.height }, req.dims);
+  const size = documentStillSize(req, { width: drawing.frame.width, height: drawing.frame.height });
   if ("reason" in size) return { refusals: [{ code: "output-size", id: "", detail: size.reason }] };
   const drawn2 = await renderDesignPageRgba(lollyRenderEnvelope(drawing, size));
   if (!drawn2.ok) return { refusals: drawn2.refusals };
@@ -185638,7 +185743,7 @@ async function drawWithResvg(req, node, frameId) {
   if (drawnFrom?.route !== "operations") return refuse4([...accepted, { code: "request", reason: "the page was not written from the drawing operations" }]);
   const page3 = viewBoxSize(svg);
   if (!page3) return refuse4([...accepted, { code: "unreadable", reason: "the page SVG declares no size" }]);
-  const size = designStillSize(page3, req.dims);
+  const size = documentStillSize(req, page3);
   if ("reason" in size) return refuse4([...accepted, { code: "size", reason: size.reason }]);
   const limits = weigh(designSvgRefusals(svg));
   if (limits) return limits;
@@ -188998,7 +189103,7 @@ function exportUrl2(base, toolId, query2, fmt6, dims) {
   if (unit2 !== "px") {
     p.set("unit", unit2);
     p.set("dpi", String(dims.dpi || 300));
-  }
+  } else if (toolId === "design" && dims.dpi) p.set("dpi", String(dims.dpi));
   if (dims.bleed) p.set("bleed", dims.bleed);
   if (dims.marks) p.set("marks", dims.marks);
   if (dims.imprint === false) p.set("imprint", "0");
@@ -191147,7 +191252,7 @@ async function checkFile(bytes2, name, asked = {}) {
     take(
       "structure",
       familyState("ran", `Inspected ${plural8(structure.layers.length, "layer")} on ${plural8(structure.artboards.length, "artboard")}.${authored}${savedNote}`),
-      [...lowered.notes.map(authoringNoteFinding), ...structure.findings.map(checkFindingFromDesign)]
+      [...lowered.notes.map(authoringNoteFinding), ...structure.findings.map(checkFindingFromDesign), ...designPaperSizeFindings(doc.boxes, doc.values.documentUnit).map(checkFindingFromDesign)]
     );
     const pictures = await guarded(opts.signal, () => imageResolutionFindings(doc, opts, lookup4));
     if (isFailed(pictures)) families2.structure.reason = `${families2.structure.reason} Picture resolution could not be checked: ${pictures.failed}`;
@@ -191438,6 +191543,7 @@ var EXIT2, FAMILIES, CHECK_MAX_INPUT_BYTES, SURFACE_WORDS, CheckInputError, reco
 var init_check = __esm({
   "packages/node-shell/src/check.ts"() {
     "use strict";
+    init_src2();
     init_src2();
     init_src();
     init_brand_system();
@@ -200131,8 +200237,8 @@ async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, producti
         onExportRoute: (record56) => {
           drawn2.route = record56;
         },
-        ...resvg ? { onDraftMark: (on4) => {
-          resvg.facts.draftMark = on4;
+        ...resvg ? { onDraftMark: (on5) => {
+          resvg.facts.draftMark = on5;
         }, onFillNotice: () => {
           resvg.facts.fallbackFaces = true;
         } } : {}

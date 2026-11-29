@@ -266,6 +266,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-map-bannerbear.ts` | A Bannerbear V5 image template mapped to Design rows. | no | `tests/design-map-bannerbear.test.ts` | – |
 | `design-map.ts` | Design-file → Design boxes (pure mapper). | yes | `tests/design-map.test.ts` | – |
 | `design-md.ts` | DESIGN.md in and out (`google-labs-code/design.md`, version `alpha`). | yes | `tests/design-md.test.ts` | yes |
+| `design-page-size.ts` | Artboard sizing shared by terminal, links and the export bar. | yes | `tests/design-page-size.test.ts` | – |
 | `design-page-svg.ts` | A Design page exported as SVG from drawing operations (plan 295, phase 3, P3d). | no | `tests/design-page-svg.test.ts` | – |
 | `design-path-author.ts` | Absolute path geometry to a stored Design path row (plan 291 W5). | yes | `tests/design-path-author.test.ts` | – |
 | `design-premiere.ts` | Authored media clips into a Premiere XML package with original media bytes. | no | indirect | – |
