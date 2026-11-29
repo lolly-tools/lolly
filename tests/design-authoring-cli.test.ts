@@ -170,6 +170,7 @@ test('invalid document field values refuse with the field and write no export', 
     assert.equal(run.status, 4, run.stderr);
     assert.match(run.stderr, new RegExp(`/fields/${field}:`));
     assert.equal(existsSync(output), false);
+    assert.doesNotMatch(run.stderr + run.stdout, /The full value has been kept/);
   }
   const row = join(state, '..', 'bad-values.json');
   for (const value of [[], { place: 12 }, { unknown: 'x' }]) {
@@ -202,4 +203,39 @@ test('a named field produces an SVG card containing the supplied text', () => wi
   assert.match(svg, /<svg/);
   assert.match(svg, /East hall/);
   assert.doesNotMatch(svg, /North hall/);
+}));
+
+test('a document with one artboard renders it without a frame flag', () => withDocs(async ({ state }) => {
+  const output = join(state, '..', 'sole.svg');
+  const run = lolly(['run', 'design', `--document=${FIELDS}`, '--field.place=East hall', '--format=svg', '--text=live', '--no-provenance', `--output=${output}`], state);
+  assert.equal(run.status, 0, run.stderr);
+  const svg = readFileSync(output, 'utf8');
+  assert.match(svg, /East hall/);
+  assert.match(svg, /width="600(?:px)?"/);
+  assert.match(svg, /height="300(?:px)?"/);
+}));
+
+const PROPERTIES = new URL('./fixtures/author/field-properties.json', import.meta.url).pathname;
+test('schema lists numeric limits and labelled choices, and CLI flags fill typed numbers', () => withDocs(async ({ state }) => {
+  const schema = lolly(['schema', PROPERTIES], state);
+  assert.equal(schema.status, 0, schema.stderr);
+  assert.deepEqual([schema.json.properties.size.minimum, schema.json.properties.size.maximum, schema.json.properties.size.step], [10, 50, 2]);
+  assert.deepEqual(schema.json.properties.face.oneOf, [{ const: 'sans', title: 'Sans' }, { const: 'serif', title: 'Serif' }]);
+  const run = lolly(['run', 'design', `--document=${PROPERTIES}`, '--field.size=30', '--field.face=serif', '--field.ink=#654321', '--share'], state);
+  assert.equal(run.status, 0, run.stderr);
+  const { parseUrlState } = await import('../engine/src/url-mode.ts');
+  const manifest = JSON.parse(readFileSync(new URL('../community/design/tool.json', import.meta.url), 'utf8'));
+  const values = parseUrlState(new URL(run.stdout.trim()).hash.split('?')[1]!, manifest).values;
+  const title = (values.boxes as Array<Record<string, unknown>>).find(box => box.id === 'title')!;
+  assert.equal(Number(title.fontSize), 30);
+  assert.equal(title.font, 'serif');
+  assert.equal(title.fg, '#654321');
+  const { existsSync } = await import('node:fs');
+  const output = join(state, '..', 'bad-property.svg');
+  for (const flag of ['--field.size=31', '--field.size=60', '--field.size=big', '--field.face=other', '--field.ink=invalid']) {
+    const rejected = lolly(['run', 'design', `--document=${PROPERTIES}`, flag, '--export=svg', `--output=${output}`], state);
+    assert.equal(rejected.status, 4, rejected.stderr);
+    assert.match(rejected.stderr, /\/fields\/(size|face|ink):/);
+    assert.equal(existsSync(output), false);
+  }
 }));

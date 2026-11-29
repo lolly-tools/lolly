@@ -77,6 +77,7 @@ const RENDER_ARGS = {
 };
 
 const TEMPLATE_ARGS = {
+  fields: { type: 'object', additionalProperties: true, description: 'Design field ids and values, checked against the document declarations before layer patches.' },
   motionTiming: { type: 'object', description: 'Design version-1 tempo, named cues and bindings. Compile previews affected layers and returns editable ordinary fields; build_url/render apply the same compilation.' },
   templateId: { type: 'string', description: 'Start from this built-in template id (listed by lolly_describe_tool).' },
   presetId: { type: 'string', description: 'Apply this preset from the selected template. Requires templateId.' },
@@ -579,6 +580,7 @@ async function resolveInputs(
   manifest: ToolManifest,
   args: Record<string, unknown>,
 ): Promise<{ inputs: Record<string, unknown>; motion?: ReturnType<typeof compileMotionCues>; template?: { id: string; name: string; preset?: string }; authoring?: { notes: DesignAuthoringNote[] } }> {
+  if (args.fields !== undefined && toolId !== 'design') throw new Error('fields requires Design.');
   const explicit = inputObject(args.inputs);
   const templateId = args.templateId;
   const presetId = args.presetId;
@@ -589,7 +591,7 @@ async function resolveInputs(
   const brief = authored ? profileBriefForAuthoring() : null;
   const notes: DesignAuthoringNote[] = [];
   const finish = (raw: Record<string, unknown>): Record<string, unknown> => {
-    const lowered = authored ? lowerAuthoredInputs(raw, brief) : { base: raw, options: {} };
+    const lowered = toolId === 'design' && (authored || hasDesignAuthoring(raw) || args.fields !== undefined) ? lowerAuthoredInputs(raw, brief ?? profileBriefForAuthoring(), args.fields) : { base: raw, options: {} };
     notes.push(...(lowered.notes ?? []));
     const inputs = applyDesignLayerPatches(
       toolId,
@@ -646,6 +648,7 @@ function profileBriefForAuthoring(): unknown | null {
 function lowerAuthoredInputs(
   raw: Record<string, unknown>,
   brief: unknown | null,
+  fields?: unknown,
 ): { base: Record<string, unknown>; options: DesignAuthoringOptions; notes?: DesignAuthoringNote[] } {
   const { $styles, $theme, ...rest } = raw;
   let boxes = rest.boxes;
@@ -658,15 +661,15 @@ function lowerAuthoredInputs(
     }
   }
   const lowered = expandDesignAuthoringDocument(
-    { boxes: Array.isArray(boxes) ? boxes : [], ...($styles !== undefined ? { $styles } : {}), ...($theme !== undefined ? { $theme } : {}) },
-    { brief },
+    { ...raw, boxes: Array.isArray(boxes) ? boxes : [] },
+    { brief, fields: fields as Record<string, unknown> | undefined },
   );
   const options: DesignAuthoringOptions = {
     brief,
     ...($styles !== undefined ? { styles: $styles as DesignAuthoringOptions['styles'] } : {}),
     ...(typeof $theme === 'string' ? { theme: $theme } : {}),
   };
-  return { base: Array.isArray(boxes) ? { ...rest, boxes: lowered.rows } : rest, options, notes: lowered.notes };
+  return { base: Array.isArray(boxes) ? lowered.values : rest, options, notes: lowered.notes };
 }
 
 function designRows(
@@ -989,6 +992,14 @@ const resolveDesignForCheck: CheckDesignResolver = async (args) => {
 
 export async function callTool(name: string, args: Record<string, unknown>, holdResult?: HoldResult): Promise<ToolCallResult> {
   try {
+    if (args.fields !== undefined && args.document !== undefined) {
+      const document = inputObject(args.document);
+      if (document.toolId !== undefined && document.toolId !== 'design') throw new Error('fields requires Design.');
+      const lowered = expandDesignAuthoringDocument(args.document, { brief: profileBriefForAuthoring(), fields: args.fields as Record<string, unknown> });
+      const { fields: _fields, ...rest } = args;
+      args = name === 'lolly_compile' ? { ...rest, document: undefined, toolId: 'design', inputs: lowered.values } : { ...rest, document: { ...inputObject(args.document), values: lowered.values } };
+    }
+    if (args.fields !== undefined && args.file !== undefined) throw new Error('fields requires a Design document or Design inputs.');
     switch (name) {
       case 'lolly_compile':
       case 'lolly_inspect':

@@ -49,6 +49,12 @@ export async function documentCli(command: string, positionals: string[], flags:
       const lowered = await lowerDesignDocument(await jsonFile(positionals[0]), { what: 'schema', file: flags.file });
       const tool = await loadToolOrThrow('design', readToolFile);
       value = documentSchema({ ...tool.manifest, inputs: lowered.inputs.map(field => field.input) as typeof tool.manifest.inputs });
+      const properties = (value as { properties: Record<string, Record<string, unknown>> }).properties;
+      for (const { input } of lowered.inputs) {
+        const property = properties[input.id]!;
+        if (input.step !== undefined) property.step = input.step;
+        if (input.options) property.oneOf = input.options.map(option => ({ const: option.value, title: option.label }));
+      }
     } else value = documentSchema(await loadToolOrThrow(positionals[0], readToolFile));
   } else if (command === 'diff') {
     if (!positionals[0] || !positionals[1]) throw new Error('usage: lolly diff <a.json> <b.json>');

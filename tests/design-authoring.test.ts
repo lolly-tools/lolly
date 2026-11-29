@@ -599,7 +599,7 @@ test('field declarations work under values and leave documents without fields un
 test('invalid declarations and ambiguous text samples are refused at the authored field', () => {
   const field = { label: 'Place', type: 'text', max: 40 };
   const layer = { id: 'title', text: 'North hall', $field: 'place' };
-  for (const [declaration, path] of [[{ ...field, max: 0 }, '/max'], [{ ...field, required: 'yes' }, '/required'], [{ ...field, type: 'number' }, '/type'], [{ ...field, typo: true }, '/typo']] as Array<[Row, string]>)
+  for (const [declaration, path] of [[{ ...field, max: 0 }, '/max'], [{ ...field, required: 'yes' }, '/required'], [{ ...field, type: 'other' }, '/type'], [{ ...field, typo: true }, '/typo']] as Array<[Row, string]>)
     throwsAt(() => expandDesignAuthoringDocument({ $fields: { place: declaration }, boxes: [layer] }), `/$fields/place${path}`);
   assert.throws(() => expandDesignAuthoringDocument({ boxes: [layer] }), /unknown field "place"/);
   assert.throws(() => expandDesignAuthoringDocument({ $fields: { place: field }, boxes: [] }), /field "place" needs/);
@@ -660,4 +660,94 @@ test('$communication lowers into session metadata and unknown ids give notes', (
   assert.throws(() => expandDesignAuthoringDocument({ boxes, $communication: 7 }), /communication/);
   assert.equal(expandDesignAuthoringDocument({ boxes, $communication: 'service-notice' }).notes.some(note => note.code === 'communication.unchecked'), true);
   assert.equal(hasDesignAuthoring({ boxes, $communication: 'service-notice' }), true);
+});
+
+test('property bindings lower colours, numbers and choices with the authored samples', async () => {
+  const doc = readJson<Row>('tests/fixtures/author/field-properties.json');
+  const before = structuredClone(doc);
+  const base = expandDesignAuthoringDocument(doc);
+  assert.deepEqual(base.inputs.map(field => field.input.type), ['text', 'color', 'number', 'select', 'number', 'select', 'asset']);
+  const values = { place: 'East hall', ink: '#654321', size: 30, face: 'serif', boldness: 700, fitting: 'contain' };
+  const filled = expandDesignAuthoringDocument(doc, { fields: values });
+  assert.equal(byId(filled.rows, 'title').fontSize, 30);
+  assert.equal(byId(filled.rows, 'title').font, 'serif');
+  assert.equal(byId(filled.rows, 'title').weight, 700);
+  assert.equal(byId(filled.rows, 'title').fg, '#654321');
+  assert.equal(byId(filled.rows, 'tile').fill, '#654321');
+  assert.equal(byId(filled.rows, 'photo').fit, 'contain');
+  const { evaluateDesignTool } = await import('@lolly-tools/core/design-tool-v1');
+  const { newDesignToolDraft } = await import('../engine/src/design-tool/draft.ts');
+  const draft = newDesignToolDraft([{ id: 'document', label: 'Document', width: 300, height: 200, background: '', boxes: base.rows }]);
+  draft.inputs = base.inputs;
+  const evaluated = evaluateDesignTool(draft, values);
+  assert.deepEqual(evaluated.findings, []);
+  for (const field of base.inputs) for (const target of field.targets)
+    assert.deepEqual(byId(filled.rows, target.layerId)[target.property], byId(evaluated.variant.boxes, target.layerId)[target.property]);
+  assert.deepEqual(doc, before);
+});
+
+test('property bindings refuse incompatible kinds, conflicting samples and invalid values', () => {
+  const doc = readJson<Row>('tests/fixtures/author/field-properties.json');
+  for (const fields of [{ size: 31 }, { size: 60 }, { size: true }, { size: '30' }, { size: [] }, { ink: 'blue' }, { face: 'other' }, { boldness: NaN }])
+    assert.throws(() => expandDesignAuthoringDocument(doc, { fields }), new RegExp(`/fields/${Object.keys(fields)[0]}:`));
+  const changed = structuredClone(doc) as { boxes: Row[] };
+  changed.boxes[1]!.fill = '#ffffff';
+  assert.throws(() => expandDesignAuthoringDocument(changed), /field "ink" has conflicting samples/);
+  changed.boxes[1]!.$field = { fg: 'ink' };
+  assert.throws(() => expandDesignAuthoringDocument(changed), /\/boxes\/1\/\$field\/fg:.*cannot set/);
+  changed.boxes[1]!.$field = { fill: 'size' };
+  assert.throws(() => expandDesignAuthoringDocument(changed), /\/boxes\/1\/\$field\/fill:.*wrong type/);
+  changed.boxes[1]!.$field = { fill: 'unknown' };
+  assert.throws(() => expandDesignAuthoringDocument(changed), /\/boxes\/1\/\$field\/fill:.*unknown field/);
+  changed.boxes[1]!.$field = {};
+  assert.throws(() => expandDesignAuthoringDocument(changed), /\/boxes\/1\/\$field:/);
+});
+
+test('numeric declarations and labelled options validate at their own paths', () => {
+  for (const [declaration, key] of [
+    [{ type: 'number', min: '10' }, 'min'], [{ type: 'number', step: 0 }, 'step'],
+    [{ type: 'number', min: 5, max: 3 }, 'max'], [{ type: 'choice' }, 'options'],
+    [{ type: 'choice', options: [{ value: 'a', label: '' }] }, 'options/0'],
+    [{ type: 'choice', options: [{ value: 'a', label: 'A' }, { value: 'a', label: 'Again' }] }, 'options'],
+  ] as Array<[Row, string]>) throwsAt(() => expandDesignAuthoringDocument({ $fields: { size: { label: 'Size', ...declaration } }, boxes: [] }), `/$fields/size/${key}`);
+  const doc = { $fields: { ink: { label: 'Ink', type: 'colour' }, place: { label: 'Place', type: 'text' } }, boxes: [{ id: 'title', text: 'At North hall', fg: '#123456', $text: 'At {{place}}', $field: { fg: 'ink' } }] };
+  const row = expandDesignAuthoringDocument(doc, { fields: { ink: '#654321', place: 'East hall' } }).rows[0]!;
+  assert.equal(row.text, 'At East hall');
+  assert.equal(row.fg, '#654321');
+});
+
+test('the mirrored authoring schema accepts property fields and refuses invalid settings', async () => {
+  const { default: Ajv } = await import('ajv/dist/2020.js');
+  type Validator = ((value: unknown) => boolean) & { errors?: unknown };
+  const Ctor = Ajv as unknown as new (options: unknown) => { compile(schema: unknown): Validator };
+  const schema = readJson<Row>('schemas/design-authoring-v1.schema.json');
+  assert.deepEqual(schema, readJson<Row>('packages/core/schema/design-authoring-v1.schema.json'));
+  const validate = new Ctor({ strict: false }).compile(schema);
+  const doc = readJson<Row>('tests/fixtures/author/field-properties.json');
+  assert.ok(validate(doc), JSON.stringify(validate.errors));
+  const declarations = (doc.$fields as Record<string, Row>);
+  declarations.size!.step = 0;
+  assert.equal(validate(doc), false);
+  declarations.size!.step = 2;
+  declarations.photo!.options = [{ value: 'a', label: 'A' }];
+  assert.equal(validate(doc), false);
+});
+
+test('field CSV parsing keeps empty cells and field ids that match export columns', async () => {
+  const { parseBatchCsv } = await import('../engine/src/batch.ts');
+  const rows = parseBatchCsv('place,width,filename\n,30,first\n" Hall ",40,second\n', { toolId: 'design', fieldIds: ['place', 'width'] });
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0]!.toolId, 'design');
+  assert.deepEqual({ ...rows[0]!.params }, { place: '', width: '30' });
+  assert.equal(rows[0]!.width, undefined);
+  assert.equal(rows[1]!.params.place, ' Hall ');
+  assert.equal(rows[1]!.filename, 'second');
+  assert.throws(() => parseBatchCsv('place,place\na,b\n', { toolId: 'design', fieldIds: ['place'] }), /distinct/);
+  assert.throws(() => parseBatchCsv('place,width\na,bad\n', { toolId: 'design', fieldIds: ['place'] }), /width needs a positive number/);
+  const empty = parseBatchCsv('place\n""\n', { toolId: 'design', fieldIds: ['place'] });
+  assert.equal(empty.length, 1);
+  assert.equal(empty[0]!.params.place, '');
+  const unknown = parseBatchCsv('__proto__,place\n,Hall\n', { toolId: 'design', fieldIds: ['place'] });
+  assert.ok(Object.hasOwn(unknown[0]!.params, '__proto__'));
+  assert.deepEqual(parseBatchCsv('toolId,place,width\ndesign,Hall,200\n,Ignored,100\n'), [{ toolId: 'design', params: { place: 'Hall' }, width: 200 }]);
 });

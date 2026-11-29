@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.369.0
+
+- Design authoring fields bind text, images, colours, sizes, faces, weights and fits through the existing rules inputs. Numeric limits and labelled choices are checked before filling.
+- Batch CSV parsing accepts a fixed document or rules tool source, retaining empty field cells for validation. CLI batches validate every row before rendering and record the template digest in receipts. MCP Design verbs accept named fields.
+- Image framing still needs an authoring declaration for the existing vector input. No bridge member changed.
+
 ## 1.368.0
 
 - Partner kits accept a short name, a one-colour mark, usage text and a brand-page source revision. The asset schema admits `partner-kit` files.

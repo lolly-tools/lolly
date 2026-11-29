@@ -299,17 +299,27 @@ number`); notes, such as a colour chosen by contrast, come back beside the resul
 ### Named fields: `$fields`, `$field` and `$text`
 
 A document that will be filled many times declares its fields once. `"$fields"`
-at the top of the document lists them, each with a `label`, a `type` (`text` or
-`image`), an optional `max` length for text and an optional `required`. A layer
-takes a field in one of two ways:
+at the top of the document lists them, each with a `label`, a `type` and an
+optional `required`. The types are `text` (optional `max` length), `image`,
+`colour`, `number` (optional `min`, `max` and positive `step`) and `choice`
+(`options`, each with a string `value` and a `label`). Numeric steps start at
+`min`, or zero when no minimum is given. A layer takes fields in two ways:
 
 - **`"$field"`** on a text layer or an image layer: the field supplies the whole
-  text, or the picture.
+  text, or the picture. An object binds properties to field ids, for example
+  `"$field": { "text": "place", "fg": "ink" }`. Text layers take `text`,
+  `fontSize`, `font`, `weight` and `fg`; image layers take `image` and `fit`;
+  box and path layers take `fill`. `fontSize` takes a number, `font` and `fit`
+  take choices, `weight` takes a number or choice, and `fg` and `fill` take a
+  colour or choice. Text can also take a choice. `imageFraming` uses a vector
+  in the rules model and has no field declaration spelling yet.
 - **`"$text"`** on a text layer: a line that mixes fixed words with fields, such
-  as `"Open day, {{date}}"`. A layer takes one or the other.
+  as `"Open day, {{date}}"`. A text recipe cannot share its text property with
+  a field binding; other properties may be bound on the same layer.
 
 The authored value is the sample, so the file is a finished picture with nothing
-supplied. A field layer needs an `id` that no other layer has.
+supplied. One field may fill several layers if their samples agree. A field
+layer needs an `id` that no other layer has.
 
 ```json
 {
@@ -340,8 +350,25 @@ beside it wins for that field. A field the document does not declare, an empty
 required field or text over its limit is refused with the field shown, exit 4,
 and no file is written. Field values are never written into a share link.
 
-**Not yet:** a field cannot set a colour, a size or a fit, MCP takes no field
-values, and one run fills one row.
+A wrong value type, a number outside its limits or step, and a choice outside
+its options are refused before export. `lolly schema card.json` includes the
+numeric limits and step and each choice's value and label.
+
+`lolly batch rows.csv --document=card.json --out-dir=out` fills one document per
+row. `lolly batch rows.csv --tool=card.lolly --trust-tool --out-dir=out` fills a
+reviewed rules tool. Columns are field ids, with the existing batch output
+columns available when no field uses that id. Every row is checked before any
+render: unknown columns and missing required values are refused with the row
+and field. Files follow row order and use `filename` or the row number, then
+the format extension. The receipt records the source digest. A batch adds no
+provenance unless a row requests `c2pa`, `imprint` or `durable`; field values
+and row keys are not embedded as metadata.
+
+MCP Design verbs take a `fields` object beside `inputs` and `layerPatches`.
+Fields are filled before layer operations and patches. `lolly_check` and
+`lolly_package` also accept `fields` with a Design `document`.
+
+**Not yet:** `$field` for `imageFraming`.
 
 ### The document's kind of communication: `$communication`
 

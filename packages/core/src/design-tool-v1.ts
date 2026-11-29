@@ -105,7 +105,7 @@ export interface DesignToolPolicyV1 {
   sourceTool?: DesignSourceToolV1;
 }
 
-const propertyTypes: Record<DesignPropertyV1, string[]> = {
+export const DESIGN_PROPERTY_INPUT_TYPES: Record<DesignPropertyV1, string[]> = {
   text: ['text', 'longtext', 'select'], image: ['asset'], fontSize: ['number'], font: ['select'],
   weight: ['select', 'number'], fg: ['color', 'select'], fill: ['color', 'select'],
   fit: ['select'], imageFraming: ['vector'],
@@ -152,10 +152,10 @@ export function validateDesignTool(d: DesignToolDraftV1, reserved: readonly stri
   const choiceOwners = new Map<string, string>();
   const defaultOwners = new Map<string, string>();
   const checkTarget = (t: DesignTargetV1, owner: string, type?: string): void => {
-    if (!own(propertyTypes, t.property)) { add('property', 'This property cannot be made editable.', owner, t.layerId); return; }
+    if (!own(DESIGN_PROPERTY_INPUT_TYPES, t.property)) { add('property', 'This property cannot be made editable.', owner, t.layerId); return; }
     const layer = variants.get(t.variantId)?.boxes.find(b => b.id === t.layerId);
     if (!layer) add('missing-layer', 'The linked object was removed. Relink this input.', owner, t.layerId);
-    if (type && !propertyTypes[t.property].includes(type)) add('type', 'The input type does not match its property.', owner, t.layerId);
+    if (type && !DESIGN_PROPERTY_INPUT_TYPES[t.property].includes(type)) add('type', 'The input type does not match its property.', owner, t.layerId);
     const prior = owners.get(keyOf(t));
     if (prior && prior !== owner) add('ownership', 'Two controls change the same property. Choose one owner.', owner, t.layerId);
     owners.set(keyOf(t), owner);
@@ -264,7 +264,11 @@ export function validateDesignValues(p: DesignToolPolicyV1, values: Record<strin
     } else if(i.type === 'boolean') { if(typeof v!=='boolean') bad('choose on or off.');
     } else if (i.type === 'number') {
       const n = Number(v);
-      if (!Number.isFinite(n) || n < Number(i.min) || n > Number(i.max) || Math.abs((n - Number(i.min)) / Number(i.step) - Math.round((n - Number(i.min)) / Number(i.step))) > 1e-7) bad(`use ${i.min} to ${i.max}, in steps of ${i.step}.`);
+      const origin = i.min ?? 0;
+      if (!['number', 'string'].includes(typeof v) || !Number.isFinite(n) ||
+        (i.min !== undefined && n < i.min) || (i.max !== undefined && n > i.max) ||
+        (i.step !== undefined && Math.abs((n - origin) / i.step - Math.round((n - origin) / i.step)) > 1e-7))
+        bad(`use a number${i.min === undefined ? '' : ` from ${i.min}`}${i.max === undefined ? '' : ` up to ${i.max}`}${i.step === undefined ? '' : `, in steps of ${i.step}`}.`);
     } else if (i.type === 'select' && !i.options?.some(o => o.value === v)) bad('choose an approved option.');
     else if (i.type === 'color' && (typeof v !== 'string' || !/^#[\da-f]{3,8}$/i.test(v))) bad('choose a valid colour.');
     else if (i.type === 'asset' && typeof v === 'object' && 'type' in v && (!['raster', 'vector'].includes(String(v.type)) || 'format' in v && ['gif', 'apng', 'html'].includes(String(v.format)))) bad('choose a still image.');
@@ -286,7 +290,7 @@ export function validateDesignValues(p: DesignToolPolicyV1, values: Record<strin
 export function writeDesignValue(variant: ArtboardVariantV1, target: DesignTargetV1, value: unknown): void {
   if (target.variantId !== variant.id) return;
   const box = variant.boxes.find(b => b.id === target.layerId);
-  if (box && own(propertyTypes, target.property)) {
+  if (box && own(DESIGN_PROPERTY_INPUT_TYPES, target.property)) {
     if(box.textStory&&variant.textDocument&&writeDesignText(variant.textDocument,box,target.property,value))return;
     box[target.property] = value;
     if (target.property === 'text') box.plainText = true;

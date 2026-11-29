@@ -18,13 +18,15 @@
  * comes from the `filename` column or the input file and the extension from the bytes
  * the tool produced. A `filename` with its own extension is used as written.
  */
-import { readFile, mkdir, rename } from 'node:fs/promises';
+import { readFile, mkdir, rename, writeFile } from 'node:fs/promises';
 import { basename, extname, join, resolve } from 'node:path';
-import { parseBatchCsv, batchCsvTemplateWithNotes, loadTool } from '@lolly/engine';
+import { batchCsvTemplateWithNotes, loadTool } from '@lolly/engine';
 import { readToolFile, runToolCli } from './run.ts';
 import { checkTransformOutput, transformOutputKind } from './transform-output.ts';
 import { EXIT, exitCodeFor, usageError } from './exit-codes.ts';
 import { warn } from './output.ts';
+import { loadBatchSource, sourceBatchRows, sourceBatchFilename, type BatchSourceOptions } from './batch-source.ts';
+import { runDesignToolPackage } from './design-tool.ts';
 import { isFileTransform } from '@lolly-tools/node-shell/transform-tool';
 
 // The one tool reader this shell has (run.ts), not a second path join of its own.
@@ -93,14 +95,15 @@ export interface BatchRowRecord {
   error?: string;
 }
 
-export async function runBatchCli(csvPath: string, opts: { outDir: string; keepGoing?: boolean; json?: boolean }): Promise<number> {
+export async function runBatchCli(csvPath: string, opts: BatchSourceOptions & { outDir: string; keepGoing?: boolean; json?: boolean; receipt?: boolean }): Promise<number> {
   let text: string;
   try {
     text = await readFile(resolve(process.cwd(), csvPath), 'utf8');
   } catch (e) {
     throw usageError(`Cannot read the batch file "${csvPath}" (${(e as Error).message}).`, 'INPUT_UNREADABLE');
   }
-  const rows = parseBatchCsv(text);
+  const source = await loadBatchSource(opts);
+  const rows = sourceBatchRows(text, source);
   if (!rows.length) {
     const message = 'No batch rows found. Expected a header row with a `toolId` column, then one row per render.';
     process.stderr.write(message + '\n');
@@ -111,7 +114,7 @@ export async function runBatchCli(csvPath: string, opts: { outDir: string; keepG
     return EXIT.USAGE;
   }
   const outDir = resolve(process.cwd(), opts.outDir);
-  await mkdir(outDir, { recursive: true });
+
   const pad = Math.max(2, String(rows.length).length);
   /** What a row needs to know about its tool: the default render format, and for a
    *  transform the id of its file input (null when it has none) and the selects that
@@ -142,10 +145,15 @@ export async function runBatchCli(csvPath: string, opts: { outDir: string; keepG
   const records: BatchRowRecord[] = [];
   /** Emit the envelope for however far the batch got (used on abort AND on completion). */
   const finish = async (worstCode: number): Promise<number> => {
+    if (source && opts.receipt !== false) {
+      await mkdir(outDir, { recursive: true });
+      await writeFile(join(outDir, '.lolly-batch.json'), JSON.stringify({ version: 1, template: source.receipt, rows: records }, null, 2) + '\n');
+    }
     if (opts.json) {
       const { emitResult } = await import('./envelope.ts');
       await emitResult({
         rows: records,
+        ...(source ? { template: source.receipt } : {}),
         summary: { total: rows.length, ok, failed, rendered: ok, aborted: records.length < rows.length },
         outDir,
       }, worstCode);
@@ -160,11 +168,30 @@ export async function runBatchCli(csvPath: string, opts: { outDir: string; keepG
     const code = exitCodeFor(e);
     if (SEVERITY.indexOf(code) > SEVERITY.indexOf(worst)) worst = code;
   };
+  if (source) {
+    const names = new Set<string>();
+    for (const [index, row] of rows.entries()) {
+      const format = row.format ?? source.formats[0]!;
+      try {
+        source.validate(row);
+        const name = sourceBatchFilename(row, index + 1, format);
+        if (names.has(name)) throw Object.assign(new Error(`/filename: duplicate output "${name}".`), { exit: EXIT.REFUSED });
+        names.add(name);
+      } catch (error) {
+        failed++;
+        record(error);
+        records.push({ row: index + 1, toolId: row.toolId, ok: false, format, exit: exitCodeFor(error), error: (error as Error).message });
+        process.stderr.write(`row ${index + 1}: ${(error as Error).message}\n`);
+      }
+    }
+    if (failed) return finish(worst);
+  }
+  await mkdir(outDir, { recursive: true });
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i]!;
     // Per-row output settings ride in `params` as reserved keys - parseUrlState reads
     // them exactly as it would from a URL (`?width=…`), so there's one contract.
-    const params = { ...row.params };
+    const params = source ? source.params(row) : { ...row.params };
     if (row.width) params.width = String(row.width);
     if (row.height) params.height = String(row.height);
     if (row.unit) params.unit = row.unit;
@@ -176,9 +203,10 @@ export async function runBatchCli(csvPath: string, opts: { outDir: string; keepG
     // from its predecessor in every file. A row opts back in with a `c2pa` (or
     // `imprint`/`durable`) column, which parseUrlState reads exactly as `?c2pa=` does.
     if (params.c2pa === undefined && params.imprint === undefined && params.durable === undefined) {
-      params['no-provenance'] = '1';
+      if (source?.package) { params.c2pa = 'off'; params.imprint = 'off'; params.durable = 'off'; }
+      else params['no-provenance'] = '1';
     }
-    const tool = await rowTool(row.toolId);
+    const tool = source ? { format: source.formats[0]!, transform: false, formats: source.formats, fileInput: null, containerChoices: [] } : await rowTool(row.toolId);
     const seq = String(i + 1).padStart(pad, '0');
     if (tool.transform) {
       const done = await runTransformRow(row, params, tool, { outDir, seq, index: i + 1 });
@@ -195,9 +223,10 @@ export async function runBatchCli(csvPath: string, opts: { outDir: string; keepG
     }
     const fmt = row.format ?? tool.format;
     const base = row.filename ? batchSlug(row.filename.replace(/\.[^.]+$/, '')) : batchSlug(row.toolId);
-    const outputPath = join(outDir, `${seq}-${base}.${fmt}`);
+    const outputPath = join(outDir, source ? sourceBatchFilename(row, i + 1, fmt) : `${seq}-${base}.${fmt}`);
     try {
-      await runToolCli({ toolId: row.toolId, params, outputPath, format: row.format ?? fmt });
+      if (source?.package) await runDesignToolPackage(source.receipt.path, { ...params, output: outputPath, export: fmt, 'trust-tool': '1' }, source.package);
+      else await runToolCli({ toolId: row.toolId, params, inputValues: source?.inputValues(row), outputPath, format: row.format ?? fmt });
       ok++;
       records.push({ row: i + 1, toolId: row.toolId, ok: true, output: outputPath, format: fmt, exit: EXIT.OK });
     } catch (e) {

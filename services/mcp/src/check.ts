@@ -205,7 +205,7 @@ export function checkToolDef(p: CheckSchemaParts) {
 
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
-const DESIGN_ARGS = ['toolId', 'inputs', 'templateId', 'presetId', 'motionTiming', 'layerOperations', 'layerPatches'] as const;
+const DESIGN_ARGS = ['toolId', 'inputs', 'templateId', 'presetId', 'motionTiming', 'layerOperations', 'layerPatches', 'fields'] as const;
 const KNOWN_ARGS = new Set<string>(['file', 'document', 'source', 'inventory', 'edits', 'strict', 'theme', 'themes', 'browser', 'pageCap', ...DESIGN_ARGS]);
 
 const MIME_EXT: Record<string, string> = {

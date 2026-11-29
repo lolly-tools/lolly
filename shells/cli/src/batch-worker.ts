@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 import { readFile } from 'node:fs/promises';
-import { parseBatchCsv } from '@lolly/engine';
 import { runBatchCli } from './batch.ts';
 import { keepConsoleOffStdout, configureOutput, strictExitCode } from './output.ts';
-import { beginCommand } from './envelope.ts';
+import { loadBatchSource, sourceBatchRows } from './batch-source.ts';
+import { emitResult, beginCommand } from './envelope.ts';
 import { closeBrowser } from '@lolly-tools/node-shell/browsers';
 import { closeWebShell } from '@lolly-tools/node-shell/webshell-render';
 
@@ -16,9 +16,17 @@ process.once('SIGTERM', () => {
 keepConsoleOffStdout();
 configureOutput({ strict: process.argv.includes('--strict') });
 try {
+  const renderFlags = process.argv.find(arg => arg.startsWith('--render-flags='))?.slice('--render-flags='.length);
+  const options = { document: process.argv.find(arg => arg.startsWith('--document='))?.slice(11), tool: process.argv.find(arg => arg.startsWith('--tool='))?.slice(7), trustTool: process.argv.includes('--trust-tool'), renderFlags: renderFlags ? JSON.parse(renderFlags) as Record<string, string> : undefined };
   if (process.argv[4] === '--preflight') {
     beginCommand('preflight', true);
-    const row = parseBatchCsv(await readFile(process.argv[2]!, 'utf8'))[0]!;
+    const source = await loadBatchSource(options);
+    const row = sourceBatchRows(await readFile(process.argv[2]!, 'utf8'), source)[0]!;
+    if (source) {
+      source.validate(row);
+      await emitResult({ ok: true, template: source.receipt });
+      process.exitCode = 0;
+    } else {
     const flags: Record<string, string> = {
       ...row.params,
       json: '1',
@@ -31,9 +39,11 @@ try {
       flags['no-provenance'] = '1';
     const { preflightCli } = await import('./preflight.ts');
     process.exitCode = await preflightCli([row.toolId], flags);
+    }
   } else {
     beginCommand('batch', true);
     process.exitCode = await runBatchCli(process.argv[2]!, {
+      ...options, receipt: false,
       outDir: process.argv[3]!,
       json: true,
     });

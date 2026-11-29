@@ -30,13 +30,17 @@
  */
 
 import type { InputSpec } from './manifest.ts';
+import type { DesignPropertyV1 } from './design-tool-v1.ts';
 
 /** A document declaration lowers to the existing Design input model. */
 export type DesignAuthoringFieldV1 = Pick<InputSpec, 'required'> & {
   label: string;
-  type: 'text' | 'image';
-  /** Maximum text length. The layer's authored value supplies the default. */
+  type: 'text' | 'image' | 'colour' | 'number' | 'choice';
+  /* Text length or numeric maximum. The authored value supplies the default. */
   max?: number;
+  min?: number;
+  step?: number;
+  options?: Array<{ value: string; label: string }>;
 };
 export type DesignAuthoringFieldsV1 = Record<string, DesignAuthoringFieldV1>;
 
@@ -154,8 +158,8 @@ export type DesignAuthoringPointV1 = readonly [number, number];
 
 /** The authoring keys of one row. Any other key is a Design row field and is kept as written. */
 export interface DesignAuthoringKeysV1 {
-  /** A declared text or image field, with this layer's value as its sample. */
-  $field?: string;
+  /** A content field, or property-to-field bindings, with authored values as samples. */
+  $field?: string | Partial<Record<DesignPropertyV1, string>>;
   /** A text recipe whose {{field}} parts name declared text fields. */
   $text?: string;
   /** Artboard id: coordinates become relative to its top-left, and `frame` takes the same id. */

@@ -13,10 +13,10 @@ import {
   open,
   realpath,
 } from 'node:fs/promises';
-import { basename, dirname, join, resolve, relative, isAbsolute, sep } from 'node:path';
+import { basename, dirname, extname, join, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { ENGINE_VERSION, parseBatchCsv, toCSV } from '@lolly/engine';
+import { ENGINE_VERSION, toCSV } from '@lolly/engine';
 import { contentRoots } from '@lolly-tools/node-shell/content-roots';
 import { repoRoot } from '@lolly-tools/node-shell/repo-root';
 import { resolveStateDir } from '@lolly-tools/node-shell/state-dir';
@@ -26,8 +26,9 @@ import { emitResult } from './envelope.ts';
 import { usageError, EXIT, exitCodeFor } from './exit-codes.ts';
 import { batchSlug } from './batch.ts';
 import type { BatchRowRecord } from './batch.ts';
+import { loadBatchSource, sourceBatchRows, sourceBatchFilename, type BatchSourceOptions, type BatchSource } from './batch-source.ts';
 
-export interface ProductionBatchOptions {
+export interface ProductionBatchOptions extends BatchSourceOptions {
   outDir: string;
   jobs?: number;
   rows?: number[];
@@ -76,6 +77,7 @@ interface Snapshot {
   contentHash: string;
   renderer: string;
   source: { path: string; sha256: string };
+  template?: BatchSource['receipt'];
 }
 interface Journal {
   version: 1;
@@ -124,7 +126,8 @@ export async function planProductionBatch(
   options: ProductionBatchOptions
 ): Promise<{ jobs: Job[]; context: string; snapshot: Snapshot }> {
   const csvText = await readFile(path, 'utf8');
-  const rows = parseBatchCsv(csvText);
+  const source = await loadBatchSource(options);
+  const rows = sourceBatchRows(csvText, source);
   if (!rows.length) throw usageError('The batch has no data rows.', 'EMPTY_BATCH');
   const roots = contentRoots();
   const environment = await describeEnvironment();
@@ -174,16 +177,19 @@ export async function planProductionBatch(
     contentHash,
     renderer: environment.renderer,
     source: { path: resolve(path), sha256: digest(csvText) },
+    ...(source ? { template: source.receipt } : {}),
   };
   const pad = Math.max(2, String(rows.length).length);
   const jobs: Job[] = [];
+  const outputNames = new Set<string>();
   for (const [index, row] of rows.entries()) {
-    const files: string[] = [];
+    const files: string[] = source ? [source.receipt.path] : [];
     try {
-      const tool = await loadToolOrThrow(row.toolId, readToolFile);
+      source?.validate(row);
+      const tool = source?.package?.tool ?? await loadToolOrThrow(row.toolId, readToolFile);
       const cells: Record<string, unknown> = {
         ...row.params,
-        toolId: row.toolId,
+        ...(!source ? { toolId: row.toolId } : {}),
         ...(row.format ? { format: row.format } : {}),
         ...(row.filename ? { filename: row.filename } : {}),
         ...(row.width ? { width: row.width } : {}),
@@ -191,7 +197,7 @@ export async function planProductionBatch(
         ...(row.unit ? { unit: row.unit } : {}),
         ...(row.dpi ? { dpi: row.dpi } : {}),
       };
-      const external: string[] = [];
+      const external: string[] = source ? [source.receipt.sha256] : [];
       for (const input of tool.manifest.inputs) {
         if (input.type !== 'file') continue;
         const keys = [input.id, `input.${input.id}`, ...(input.urlKey ? [input.urlKey] : [])];
@@ -222,7 +228,10 @@ export async function planProductionBatch(
           external.push(await fileHash(resolve(value)));
         }
       }
-      const format = row.format ?? tool.manifest.render.formats[0] ?? 'svg';
+      const format = row.format ?? source?.formats[0] ?? tool.manifest.render.formats[0] ?? 'svg';
+      const sourceName = source ? sourceBatchFilename(row, index + 1, format) : undefined;
+      if (sourceName && outputNames.has(sourceName)) throw Object.assign(new Error(`/filename: duplicate output "${sourceName}".`), { exit: EXIT.REFUSED });
+      if (sourceName) outputNames.add(sourceName);
       const requires = tool.manifest.requires ?? [];
       // Network, live media, models and composition can depend on facts outside this snapshot.
       const qualifiedFormat =
@@ -246,6 +255,7 @@ export async function planProductionBatch(
         process.env.LOLLY_SIGN_CERT;
       const structured = row.params.inputs !== undefined || row.params.document !== undefined;
       const reusable =
+        !source &&
         qualifiedFormat &&
         !externalAssets &&
         !signing &&
@@ -257,6 +267,7 @@ export async function planProductionBatch(
           ['camera', 'microphone', 'screen', 'capture'].includes(cap)
         ) &&
         requires.every((api) => ['tokens', 'text', 'images', 'pdf'].includes(api));
+      const provenance = source ? source.params(row) : row.params;
       jobs.push({
         row: index + 1,
         toolId: row.toolId,
@@ -267,17 +278,17 @@ export async function planProductionBatch(
           : 'External services, structured assets, signing identity or renderer dependencies are not fully captured; this row is rerun.',
         provenance: {
           policy: 'bare-unless-requested',
-          c2pa: row.params.c2pa ?? null,
-          imprint: row.params.imprint ?? null,
-          durable: row.params.durable ?? null,
+          c2pa: provenance.c2pa ?? null,
+          imprint: provenance.imprint ?? null,
+          durable: provenance.durable ?? null,
         },
         prefix: String(index + 1).padStart(pad, '0'),
         outputPattern: join(
           resolve(options.outDir),
-          `${String(index + 1).padStart(pad, '0')}-${row.filename ? batchSlug(row.filename.replace(/\.[^.]+$/, '')) : tool.manifest.hooks?.exportFile ? '*' : batchSlug(row.toolId)}.${tool.manifest.hooks?.exportFile ? '*' : format}`
+          sourceName ?? `${String(index + 1).padStart(pad, '0')}-${row.filename ? batchSlug(row.filename.replace(/\.[^.]+$/, '')) : tool.manifest.hooks?.exportFile ? '*' : batchSlug(row.toolId)}.${tool.manifest.hooks?.exportFile ? '*' : format}`
         ),
         csv: toCSV(Object.keys(cells), [cells]),
-        fingerprint: digest(JSON.stringify({ context, cells, external })),
+        fingerprint: digest(JSON.stringify({ context, cells, external, renderFlags: source?.renderFlags })),
         reusable,
         files,
         readiness: formatReadiness([format], environment),
@@ -526,9 +537,10 @@ export async function productionBatchCli(
           snapshot: planned.snapshot,
           planId,
         };
-        if (options.json) await emitResult(result);
+        const exit = planned.snapshot.template && planned.jobs.some(job => job.error) ? EXIT.REFUSED : EXIT.OK;
+        if (options.json) await emitResult(result, exit);
         else process.stdout.write(JSON.stringify(result, null, 2) + '\n');
-        return 0;
+        return exit;
       }
       await mkdir(outDir, { recursive: true });
       if (!lock) {
@@ -571,6 +583,15 @@ export async function productionBatchCli(
         sourceChanged: false,
       };
       const stage = await mkdtemp(join(outDir, '.lolly-batch-'));
+      let sourcePath: string | undefined;
+      if (planned.snapshot.template) {
+        try {
+          const bytes = await readFile(planned.snapshot.template.path);
+          if (createHash('sha256').update(bytes).digest('hex') !== planned.snapshot.template.sha256) throw usageError('The batch source changed after validation.', 'PLAN_CHANGED');
+          sourcePath = join(stage, `source${extname(planned.snapshot.template.path)}`);
+          await writeFile(sourcePath, bytes, { mode: 0o600 });
+        } catch (error) { await rm(stage, { recursive: true, force: true }); throw error; }
+      }
       let cursor = 0,
         failed = false,
         fatal = false;
@@ -626,6 +647,10 @@ export async function productionBatchCli(
             dir,
             ...(options.preflight ? ['--preflight'] : []),
             ...(options.strict ? ['--strict'] : []),
+            ...(options.document ? [`--document=${sourcePath ?? resolve(options.document)}`] : []),
+            ...(options.tool ? [`--tool=${sourcePath ?? resolve(options.tool)}`] : []),
+            ...(options.trustTool ? ['--trust-tool'] : []),
+            ...(options.renderFlags ? [`--render-flags=${JSON.stringify(options.renderFlags)}`] : []),
           ],
           { stdio: ['ignore', 'pipe', 'pipe'] }
         );
@@ -680,7 +705,7 @@ export async function productionBatchCli(
           };
           if (row.ok && row.output) {
             const name = `${job.prefix}-${basename(row.output).replace(/^\d+-/, '')}`;
-            const output = join(outDir, name);
+            const output = planned.snapshot.template ? job.outputPattern : join(outDir, name);
             if (!within(dir, row.output))
               throw new Error('Worker output is outside its staging directory.');
             await rename(row.output, output);
@@ -704,6 +729,13 @@ export async function productionBatchCli(
         await persist();
       }
       try {
+        if (planned.snapshot.template && planned.jobs.some(job => job.error)) {
+          for (const job of planned.jobs.filter(job => job.error)) {
+            process.stderr.write(`row ${job.row}: ${job.error}\n`);
+            await runJob(job);
+          }
+          cursor = planned.jobs.length;
+        }
         const settled = await Promise.allSettled(
           Array.from({ length: Math.min(jobsCount, planned.jobs.length) }, async () => {
             while (!signalCode && !fatal && (!failed || options.keepGoing)) {

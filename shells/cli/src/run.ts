@@ -1357,13 +1357,14 @@ async function runToolCliCandidate({ toolId, inputValues, cliFlags = {}, params,
     // web shell produces for the same link. An address that names nothing throws
     // (pickFramePage) rather than writing the wrong artefact under the right name.
     let exportNode: Element = canvas;
-    if (slide) {
+    const exportSlide = slide || (tool.manifest.id === 'design' && frameFilterApplies(targetFormat) && canvas.querySelectorAll('[data-pdf-page]').length === 1 ? '1' : null);
+    if (exportSlide) {
       if (!frameFilterApplies(targetFormat)) {
         warn('SLIDE_FILTER_IGNORED',
-          `--s=${slide} names one slide, but "${targetFormat}" carries every slide in one file ` +
+          `--s=${exportSlide} names one slide, but "${targetFormat}" carries every slide in one file ` +
           '(or is a motion format, where time selects the frame). The whole document was rendered.');
       } else {
-        const picked = pickFramePage(canvas, slide);
+        const picked = pickFramePage(canvas, exportSlide);
         if (picked) {
           exportNode = picked.node;
           // The page's own authored size wins unless the caller asked for a size - the
@@ -1375,7 +1376,7 @@ async function runToolCliCandidate({ toolId, inputValues, cliFlags = {}, params,
             if (exportOpts.width === undefined && picked.width) exportOpts.width = picked.width;
             if (exportOpts.height === undefined && picked.height) exportOpts.height = picked.height;
           }
-          note(`Rendering slide ${picked.index + 1} of ${picked.total} (--s=${slide}).`);
+          note(`Rendering slide ${picked.index + 1} of ${picked.total} (--s=${exportSlide}).`);
         }
       }
     } else {
@@ -1493,7 +1494,7 @@ async function runToolCliCandidate({ toolId, inputValues, cliFlags = {}, params,
       // filter the web shell applies to `?s=`. Carried whenever it was given: a format the
       // filter skips is skipped there too (frameFilterApplies is the shared rule), so this
       // can never mean something different from the run that produced it.
-      ...(slide ? { slide } : {}),
+      ...(exportSlide ? { slide: exportSlide } : {}),
       // The HDR request and the depth request, for the two HDR STILL writers in
       // raster.ts (16-bit PQ PNG, ISO 21496-1 gain-map JPEG). Deliberately not
       // forwarded to the browser tier: the encode happens in Node over whichever
@@ -2299,7 +2300,9 @@ async function applyDesignDocument(
   let doc: unknown;
   try { doc = JSON.parse(text); } catch { throw usageError(`--document: ${path === '-' ? 'stdin' : path} is not JSON.`, 'BAD_FLAG_VALUE'); }
   const { lowerDesignDocument, authoringNoteLines, designFieldValues } = await import('./authoring.ts');
-  const lowered = await lowerDesignDocument(doc, { what: '--document', fields: await designFieldValues(params), ...(designSystemFile ? { file: designSystemFile } : {}) });
+  const samples = await lowerDesignDocument(doc, { what: '--document', file: designSystemFile });
+  const fields = await designFieldValues(params, samples.inputs);
+  const lowered = fields === undefined ? samples : await lowerDesignDocument(doc, { what: '--document', fields, file: designSystemFile });
   const declared = new Set((manifest.inputs ?? []).map(i => i.id));
   for (const [id, value] of Object.entries(lowered.values)) {
     if (declared.has(id) && values[id] === undefined) values[id] = value;

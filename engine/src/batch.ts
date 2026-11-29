@@ -39,7 +39,7 @@ function csvCell(value: unknown): string {
  * Parse delimited text into a 2D array of string fields. Default delimiter is comma;
  * pass '\t' for spreadsheet paste. Trailing blank lines are dropped.
  */
-export function parseDelimited(text: string, delim = ','): string[][] {
+export function parseDelimited(text: string, delim = ',', opts: { keepEmptyRows?: boolean } = {}): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -66,7 +66,7 @@ export function parseDelimited(text: string, delim = ','): string[][] {
     field += ch; i++;
   }
   if (field !== '' || row.length) endRow();
-  return rows.filter(r => !(r.length === 1 && r[0] === ''));
+  return opts.keepEmptyRows ? rows : rows.filter(r => !(r.length === 1 && r[0] === ''));
 }
 
 /** Guess the delimiter of a pasted/loaded blob from its first line. */
@@ -112,21 +112,30 @@ const RESERVED_HEADERS: Record<string, keyof Omit<BatchRow, 'params'>> = {
  * output settings; every other column is a tool input id whose cell becomes a raw
  * param string. Blank cells are skipped. Rows with no toolId are dropped.
  */
-export function parseBatchCsv(text: string): BatchRow[] {
-  const grid = parseDelimited(text, detectDelimiter(text));
+export function parseBatchCsv(text: string, source?: { toolId: string; fieldIds: string[] }): BatchRow[] {
+  const grid = parseDelimited(text, detectDelimiter(text), { keepEmptyRows: !!source });
   if (grid.length < 2) return [];
   const header = grid[0]!.map(h => h.trim());
+  if (source && (header.some(key => !key) || new Set(header).size !== header.length)) throw new Error('Field columns must have distinct, non-empty ids.');
   const out: BatchRow[] = [];
   for (let r = 1; r < grid.length; r++) {
     const cells = grid[r]!;
-    const row: BatchRow = { toolId: '', params: {} };
+    if (source && cells.length > header.length) throw new Error(`row ${r}: more cells than columns.`);
+    const row: BatchRow = { toolId: source?.toolId ?? '', params: source ? Object.create(null) as Record<string, string> : {} };
     header.forEach((h, c) => {
-      const raw = (cells[c] ?? '').trim();
+      const cell = cells[c] ?? '';
+      if (source && (source.fieldIds.includes(h) || !Object.hasOwn(RESERVED_HEADERS, h.toLowerCase()))) { row.params[h] = cell; return; }
+      if (source && ['tool', 'toolid'].includes(h.toLowerCase())) throw new Error(`row ${r}: ${h} is not a field.`);
+      const raw = cell.trim();
       if (!h || raw === '') return;
       const reserved = RESERVED_HEADERS[h.toLowerCase()];
-      if (reserved === 'toolId') row.toolId = raw;
+      if (reserved === 'toolId') {
+        if (source) throw new Error(`row ${r}: ${h} is not a field.`);
+        row.toolId = raw;
+      }
       else if (reserved === 'width' || reserved === 'height' || reserved === 'dpi') {
         const num = Number(raw);
+        if (source && (!Number.isFinite(num) || num <= 0)) throw new Error(`row ${r}: ${h} needs a positive number.`);
         if (Number.isFinite(num) && num > 0) row[reserved] = num;
       } else if (reserved) row[reserved] = raw as never;
       else row.params[h] = raw;   // a tool input

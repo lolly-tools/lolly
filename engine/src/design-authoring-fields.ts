@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Named fields in a Design authoring document: `$fields`, `$field` and `$text`, lowered to the rules input model and filled from supplied values. */
-import type { ArtboardVariantV1, DesignInputV1, DesignTextRecipeV1, DesignToolDraftV1 } from '@lolly-tools/core/design-tool-v1';
-import { designToolPolicy, isDesignToolInputId, validateDesignValues, writeDesignValue } from '@lolly-tools/core/design-tool-v1';
+import type { ArtboardVariantV1, DesignPropertyV1, DesignInputV1, DesignTextRecipeV1, DesignToolDraftV1 } from '@lolly-tools/core/design-tool-v1';
+import { DESIGN_PROPERTY_INPUT_TYPES, designToolPolicy, isDesignToolInputId, validateDesignValues, writeDesignValue } from '@lolly-tools/core/design-tool-v1';
 import { makeDesignInput } from './design-tool/draft.ts';
 import { parseTextDocument } from './text-story-document.ts';
+import { textStyleResolver } from './text-styles.ts';
 
 type Row = Record<string, unknown>;
 export interface DesignFieldBinding {
@@ -71,17 +72,37 @@ export function lowerDesignFields(
     const path = `${opts.path}/${segment(id)}`;
     if (!isDesignToolInputId(id)) throw new Error(`${path}: use a valid field id.`);
     if (!record(declaration)) throw new Error(`${path}: expected a field declaration.`);
-    for (const key of Object.keys(declaration)) if (!['label', 'type', 'max', 'required'].includes(key)) throw new Error(`${path}/${segment(key)}: unknown field setting.`);
+    const kind = declaration.type;
+    if (!['text', 'image', 'colour', 'number', 'choice'].includes(String(kind))) throw new Error(`${path}/type: expected text, image, colour, number or choice.`);
+    const settings = ['label', 'type', 'required', ...(kind === 'text' ? ['max'] : kind === 'number' ? ['min', 'max', 'step'] : kind === 'choice' ? ['options'] : [])];
+    for (const key of Object.keys(declaration)) if (!settings.includes(key)) throw new Error(`${path}/${segment(key)}: unknown field setting.`);
     if (typeof declaration.label !== 'string' || !declaration.label.trim()) throw new Error(`${path}/label: expected a field label.`);
-    if (!['text', 'image'].includes(String(declaration.type))) throw new Error(`${path}/type: expected text or image.`);
     if (declaration.required !== undefined && typeof declaration.required !== 'boolean') throw new Error(`${path}/required: expected true or false.`);
-    if (declaration.max !== undefined && (declaration.type !== 'text' || !Number.isInteger(declaration.max) || Number(declaration.max) < 1))
+    if (kind === 'text' && declaration.max !== undefined && (!Number.isInteger(declaration.max) || Number(declaration.max) < 1))
       throw new Error(`${path}/max: expected a positive text length.`);
+    if (kind === 'number') {
+      for (const key of ['min', 'max', 'step']) if (declaration[key] !== undefined && (typeof declaration[key] !== 'number' || !Number.isFinite(declaration[key]) || key === 'step' && Number(declaration[key]) <= 0))
+        throw new Error(`${path}/${key}: expected a finite ${key === 'step' ? 'positive ' : ''}number.`);
+      if (declaration.min !== undefined && declaration.max !== undefined && Number(declaration.min) > Number(declaration.max)) throw new Error(`${path}/max: maximum must be at least the minimum.`);
+    }
+    let options: Array<{ value: string; label: string }> | undefined;
+    if (kind === 'choice') {
+      if (!Array.isArray(declaration.options) || !declaration.options.length) throw new Error(`${path}/options: expected labelled options.`);
+      options = declaration.options.map((option: unknown, index: number) => {
+        if (!record(option) || typeof option.value !== 'string' || !option.value || typeof option.label !== 'string' || !option.label.trim() || Object.keys(option).some(key => !['value', 'label'].includes(key)))
+          throw new Error(`${path}/options/${index}: expected a value and a label.`);
+        return { value: option.value, label: option.label };
+      });
+      if (new Set(options.map(option => option.value)).size !== options.length) throw new Error(`${path}/options: option values must be unique.`);
+    }
     const field: DesignInputV1 = {
       input: {
-        id, label: declaration.label, type: declaration.type === 'image' ? 'asset' : 'text',
-        ...(declaration.type === 'image' ? { assetType: 'image' as const, allowUpload: true } : {}),
-        ...(declaration.max !== undefined ? { maxLength: Number(declaration.max) } : {}),
+        id, label: declaration.label,
+        type: kind === 'image' ? 'asset' : kind === 'colour' ? 'color' : kind === 'number' ? 'number' : kind === 'choice' ? 'select' : 'text',
+        ...(kind === 'image' ? { assetType: 'image' as const, allowUpload: true } : {}),
+        ...(kind === 'text' && declaration.max !== undefined ? { maxLength: Number(declaration.max) } : {}),
+        ...(kind === 'number' ? Object.fromEntries(['min', 'max', 'step'].filter(key => declaration[key] !== undefined).map(key => [key, declaration[key]])) : {}),
+        ...(options ? { options } : {}),
         ...(declaration.required !== undefined ? { required: declaration.required as boolean } : {}),
       },
       targets: [],
@@ -112,14 +133,28 @@ export function lowerDesignFields(
     if (typeof row.id !== 'string' || !row.id || rows.filter(other => other.id === row.id).length !== 1)
       throw new Error(`${path}/id: a field layer needs a unique id.`);
     if (id === undefined) continue;
-    const field = fieldAt(id, `${path}/$field`);
-    const property = field.input.type === 'asset' ? 'image' : 'text';
-    if (row.kind !== property) throw new Error(`${path}/$field: field "${String(id)}" needs a ${property} layer.`);
-    if (binding.text !== undefined) throw new Error(`${path}/$text: use either $field or $text on a text layer.`);
-    const built = makeDesignInput({ ...draft, inputs: [] }, row.id, property)!;
-    setSample(field.input.id, row.textStory ? built.input.default : source[property] ?? built.input.default, `${path}/$field`);
-    field.targets.push(...built.targets);
+    if (typeof id !== 'string' && (!record(id) || !Object.keys(id).length)) throw new Error(`${path}/$field: expected a field id or property bindings.`);
+    const properties = typeof id === 'string' ? [[row.kind === 'image' ? 'image' : 'text', id]] : Object.entries(id);
+    for (const [key, fieldId] of properties) {
+      const at = typeof id === 'string' ? `${path}/$field` : `${path}/$field/${segment(String(key))}`;
+      const field = fieldAt(fieldId, at);
+      if (!Object.hasOwn(DESIGN_PROPERTY_INPUT_TYPES, String(key))) throw new Error(`${at}: unknown property.`);
+      const property = key as DesignPropertyV1;
+      const kinds = property === 'fill' ? ['box', 'path'] : ['image', 'fit', 'imageFraming'].includes(property) ? ['image'] : ['text'];
+      if (!kinds.includes(String(row.kind))) throw new Error(`${at}: field "${field.input.id}" cannot set ${property} on a ${String(row.kind)} layer.`);
+      if (!DESIGN_PROPERTY_INPUT_TYPES[property].includes(field.input.type)) throw new Error(`${at}: field "${field.input.id}" has the wrong type for ${property}; expected ${DESIGN_PROPERTY_INPUT_TYPES[property].join(' or ')}.`);
+      if (binding.text !== undefined && property === 'text') throw new Error(`${path}/$text: use either $field or $text on a text layer.`);
+      const built = ['text', 'image', 'fg', 'fill'].includes(property) ? makeDesignInput({ ...draft, inputs: [] }, row.id, property as 'text' | 'image' | 'fg' | 'fill') : null;
+      const story = variant.textDocument?.stories.find(story => story.id === row.textStory);
+      const character = story ? textStyleResolver(variant.textDocument!).character(story, story.paragraphs[0]!, 0) : undefined;
+      const storyValue = property === 'text' ? story?.source : property === 'fontSize' ? character?.size : property === 'fg' ? character?.color : property === 'font' ? character?.font : property === 'weight' ? character?.weight : undefined;
+      const sample = storyValue ?? source[property] ?? row[property] ?? built?.input.default;
+      if (sample === undefined) throw new Error(`${at}: field "${field.input.id}" needs an authored sample.`);
+      setSample(field.input.id, sample, at);
+      field.targets.push({ variantId: variant.id, layerId: row.id, property });
+    }
   }
+
   for (const { row, source, text, path } of bindings) {
     if (text === undefined) continue;
     if (row.kind !== 'text') throw new Error(`${path}/$text: only text layers take a text recipe.`);
@@ -144,6 +179,8 @@ export function lowerDesignFields(
   for (const values of [{}, supplied]) {
     for (const field of inputs) {
       const value = Object.hasOwn(values, field.input.id) ? values[field.input.id] : field.input.default;
+      if (field.input.type === 'number' && (typeof value !== 'number' || !Number.isFinite(value)))
+        throw new Error(`/fields/${segment(field.input.id)}: expected a finite number.`);
       if (field.input.type === 'asset' && value !== null && typeof value !== 'string' && !record(value))
         throw new Error(`/fields/${segment(field.input.id)}: expected an image reference.`);
     }

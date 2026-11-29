@@ -945,6 +945,10 @@ async function main(): Promise<void> {
       // (contract B13). A batch has many outputs; one path cannot name them.
       throw usageError('batch writes one file per row into a directory - use --out-dir=<dir>, not --output.', 'CONFLICTING_FLAGS');
     }
+    if (flags.document !== undefined && flags.tool !== undefined) throw usageError('Choose --document or --tool.', 'CONFLICTING_FLAGS');
+    if (flags.template !== undefined && (flags.document !== undefined || flags.tool !== undefined)) throw usageError('--template cannot be combined with --document or --tool.', 'CONFLICTING_FLAGS');
+    const source = { document: flags.document, tool: flags.tool, trustTool: isOn(flags['trust-tool']),
+      renderFlags: flags.document ? Object.fromEntries(Object.entries(flags).filter(([key]) => ['s', 'text', 'width', 'height', 'unit', 'dpi', 'no-provenance', 'format'].includes(key))) : undefined };
     if (flags.template !== undefined) {
       const { batchTemplateCli } = await import('../src/batch.ts');
       await batchTemplateCli((flags.template === '1' ? '' : flags.template).split(','), { json: g.json });
@@ -955,10 +959,10 @@ async function main(): Promise<void> {
     const { runBatchCli } = await import('../src/batch.ts');
     if (flags.rows !== undefined || flags['expect-plan'] !== undefined || isOn(flags.preflight) || isOn(flags['dry-run']) || isOn(flags.resume) || isOn(flags.watch) || flags.jobs !== undefined || flags.journal !== undefined) {
       const { productionBatchCli } = await import('../src/batch-production.ts');
-      process.exitCode = await productionBatchCli(csv, { outDir: flags['out-dir'] || './out', keepGoing: isOn(flags['keep-going']), json: g.json,
+      process.exitCode = await productionBatchCli(csv, { ...source, outDir: flags['out-dir'] || './out', keepGoing: isOn(flags['keep-going']), json: g.json,
         jobs: flags.jobs === undefined ? undefined : Number(flags.jobs), strict: g.strict, rows: flags.rows?.split(',').map(Number), expectedPlan: flags['expect-plan'], dryRun: isOn(flags['dry-run']), preflight: isOn(flags.preflight), resume: isOn(flags.resume), watch: isOn(flags.watch), journal: flags.journal });
     } else {
-      process.exitCode = await runBatchCli(csv, { outDir: flags['out-dir'] || './out', keepGoing: isOn(flags['keep-going']), json: g.json });
+      process.exitCode = await runBatchCli(csv, { ...source, outDir: flags['out-dir'] || './out', keepGoing: isOn(flags['keep-going']), json: g.json });
     }
     return;
   }

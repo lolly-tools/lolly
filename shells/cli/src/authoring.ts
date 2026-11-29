@@ -28,7 +28,7 @@ export interface LoweredDocumentV1 {
 }
 
 /** The design brief authored text styles resolve in, or null when no design system is found. */
-async function authoringBrief(flags: { file?: string; theme?: string }): Promise<unknown | null> {
+export async function authoringBrief(flags: { file?: string; theme?: string }): Promise<unknown | null> {
   const { briefSource } = await import('./system.ts');
   const { readBriefCatalogFor } = await import('@lolly-tools/node-shell/design-brief');
   const { doc, origin } = await briefSource(flags as never);
@@ -49,12 +49,17 @@ export async function lowerDesignDocument(
   try {
     return expandDesignAuthoringDocument(doc, { brief, fields: opts.fields, ...(opts.theme ? { theme: opts.theme } : {}) });
   } catch (err) {
-    throw refused(`${opts.what ? `${opts.what}: ` : ''}${(err instanceof Error ? err.message : String(err)).replaceAll(' The full value has been kept.', '')}`, 'AUTHORING_INVALID');
+    throw refused(`${opts.what ? `${opts.what}: ` : ''}${authoringErrorMessage(err)}`, 'AUTHORING_INVALID');
   }
 }
 
+/** Keep the app's retained-value notice out of terminal refusals. */
+export function authoringErrorMessage(error: unknown): string {
+  return (error instanceof Error ? error.message : String(error)).replace(/ The full value has been kept\./g, '');
+}
+
 /** Explicit field flags override values from the JSON row, before validation. */
-export async function designFieldValues(flags: Record<string, string>): Promise<Record<string, unknown> | undefined> {
+export async function designFieldValues(flags: Record<string, string>, inputs: DesignInputV1[] = []): Promise<Record<string, unknown> | undefined> {
   const pairs = Object.entries(flags).filter(([key]) => key.startsWith('field.'));
   if (flags.fields === undefined && !pairs.length) return undefined;
   let values: Record<string, unknown> = {};
@@ -65,7 +70,7 @@ export async function designFieldValues(flags: Record<string, string>): Promise<
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw refused('--fields: expected an object of field values.', 'AUTHORING_INVALID');
     values = { ...parsed };
   }
-  return Object.fromEntries([...Object.entries(values), ...pairs.map(([key, value]) => [key.slice('field.'.length), value])]);
+  return Object.fromEntries([...Object.entries(values), ...pairs.map(([key, value]) => [key.slice('field.'.length), inputs.some(field => field.input.id === key.slice('field.'.length) && field.input.type === 'number') && value.trim() !== '' ? Number(value) : value])]);
 }
 
 /** One line per authoring note, for stderr. */

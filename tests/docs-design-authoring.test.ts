@@ -450,3 +450,15 @@ test('the hand-over shows how to write one theme\'s file under its exact name', 
   const plan = designSessionRunPlan({ theme: 'dark', export: 'pptx', output: 'deck-dark.pptx' });
   assert.equal(plan.themes, undefined, '--theme writes one file under the name given');
 });
+
+test('the field reference covers declaration settings and property bindings', () => {
+  const schema = JSON.parse(read('schemas/design-authoring-v1.schema.json')) as { $defs: Record<string, { properties: Record<string, unknown> }> };
+  const design = read('skills/lolly/reference/design.md').split('### Named fields:')[1]!.split('\n### ')[0]!;
+  for (const key of Object.keys(schema.$defs.field!.properties)) assert.ok(design.includes(`\`${key}\``), `Missing field setting ${key}`);
+  for (const kind of ['text', 'image', 'colour', 'number', 'choice']) assert.ok(design.includes(`\`${kind}\``), `Missing field kind ${kind}`);
+  for (const property of ['text', 'image', 'fontSize', 'font', 'weight', 'fg', 'fill', 'fit', 'imageFraming']) assert.ok(design.includes(`\`${property}\``), `Missing property ${property}`);
+  assert.match(design, /lolly batch rows.csv --document/);
+  assert.match(design, /--tool=card.lolly --trust-tool/);
+  assert.match(design, /MCP Design verbs take a `fields` object/);
+  assert.match(design, /\*\*Not yet:\*\* `\$field` for `imageFraming`\./);
+});

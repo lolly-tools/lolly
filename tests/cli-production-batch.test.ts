@@ -37,6 +37,17 @@ async function run(flags: string[] = []) {
   };
 }
 
+const fieldsFixture = fileURLToPath(new URL('./fixtures/author/fields.json', import.meta.url));
+const designEnv = { ...env, LOLLY_ROOT: fileURLToPath(new URL('..', import.meta.url)), LOLLY_PROFILE: 'lolly-demo' };
+const document = join(root, 'card.json');
+await writeFile(document, JSON.stringify({
+  $fields: { place: { label: 'Place', type: 'text', max: 40, required: true }, size: { label: 'Size', type: 'number', min: 10, max: 50, step: 2 } },
+  boxes: [
+    { id: 'card', $artboard: true, x: 0, y: 0, w: 600, h: 300, bg: '#ffffff' },
+    { id: 'title', $in: 'card', kind: 'text', x: 24, y: 24, w: 552, h: 80, text: 'North hall', fontSize: 24, plainText: true, fitText: false, $field: { text: 'place', fontSize: 'size' } },
+  ],
+}));
+
 test('production plans, isolated renders, verified resume, invalidation and preflight', async () => {
   const dry = await run(['--dry-run']);
   assert.ok(!existsSync(output), 'dry run must not create an output directory');
@@ -204,4 +215,151 @@ test('cancelling active workers writes a resumable receipt and clears staging an
       await finished;
     }
   }
+});
+
+
+async function fieldBatch(text: string, name: string, flags: string[] = [], source = document) {
+  const csvPath = join(root, `${name}.csv`), out = join(root, name);
+  await writeFile(csvPath, text);
+  try {
+    const result = await exec(process.execPath, [entry, 'batch', csvPath, `--out-dir=${out}`, '--json', `--document=${source}`, '--format=svg', '--text=live', ...flags], { env: designEnv, timeout: 120000, maxBuffer: 8 * 1024 * 1024 });
+    return { code: 0, stdout: result.stdout, stderr: result.stderr, out };
+  } catch (error) {
+    const result = error as Error & { code: number; stdout: string; stderr: string };
+    return { code: result.code, stdout: result.stdout, stderr: result.stderr, out };
+  }
+}
+
+test('a document CSV renders 300 ordered files and records its digest without embedding row metadata', async () => {
+  const result = await fieldBatch('filename,place,size,c2pa,imprint,durable\n' + Array.from({ length: 300 }, (_, index) => `card-${index + 1},Hall ${index + 1},30,,,\n`).join(''), 'document-300');
+  assert.equal(result.code, 0, result.stderr);
+  const envelope = JSON.parse(result.stdout);
+  assert.equal(envelope.result.summary.rendered, 300);
+  assert.equal(envelope.result.rows.length, 300);
+  assert.equal((await readdir(result.out)).filter(name => name.endsWith('.svg')).length, 300);
+  for (let row = 1; row <= 300; row++) assert.match(await readFile(join(result.out, `card-${row}.svg`), 'utf8'), new RegExp(`Hall ${row}</tspan>`));
+  const svg = await readFile(join(result.out, 'card-300.svg'), 'utf8');
+  assert.match(svg, /Hall 300/);
+  assert.doesNotMatch(svg, /North hall|card-300|\$field|field\.|c2pa|lolly:imprint/i);
+  assert.doesNotMatch(svg.match(/<metadata>[\s\S]*?<\/metadata>/)?.[0] ?? '', /Hall 300|place|size/);
+  const { createHash } = await import('node:crypto');
+  const receipt = JSON.parse(await readFile(join(result.out, '.lolly-batch.json'), 'utf8'));
+  assert.equal(receipt.template.sha256, createHash('sha256').update(await readFile(document)).digest('hex'));
+  assert.ok(receipt.rows.every((row: { row: number }, index: number) => row.row === index + 1));
+});
+
+test('document rows render the frame from a flag, an overriding s column, or the sole artboard', async () => {
+  const cells = ['South hall,Sunday 15 March', 'East wing,Monday 16 March'];
+  for (const workers of [[], ['--jobs=2']]) {
+    for (const mode of ['flag', 'column', 'sole']) {
+      const text = mode === 'column' ? `place,date,s\n${cells.map(row => `${row},card`).join('\n')}\n` : `place,date\n${cells.join('\n')}\n`;
+      const flags = mode === 'flag' ? ['--s=card'] : mode === 'column' ? ['--s=missing'] : [];
+      const result = await fieldBatch(text, `artboard-${mode}-${workers.length}`, [...flags, '--no-provenance', ...workers], fieldsFixture);
+      assert.equal(result.code, 0, result.stderr);
+      for (const [index, cell] of cells.entries()) {
+        const svg = await readFile(join(result.out, `${index + 1}.svg`), 'utf8');
+        for (const words of cell.split(',')) assert.ok(svg.includes(words), words);
+        assert.match(svg, /<text/);
+        assert.doesNotMatch(svg, /North hall|Saturday 14 March|c2pa|lolly:imprint/i);
+      }
+    }
+  }
+});
+
+test('document batch render dimensions match a single run and reach workers', async () => {
+  const flags = ['--s=card', '--text=live', '--width=148', '--height=74', '--unit=mm', '--dpi=144', '--no-provenance', '--format=svg'];
+  const single = join(root, 'single.svg');
+  await exec(process.execPath, [entry, 'run', 'design', `--document=${fieldsFixture}`, '--field.place=South hall', '--field.date=Sunday 15 March', `--output=${single}`, ...flags], { env: designEnv, timeout: 45000 });
+  const expected = await readFile(single, 'utf8');
+  assert.match(expected, /width="148mm"/);
+  assert.match(expected, /height="74mm"/);
+  for (const workers of [[], ['--jobs=2']]) {
+    const result = await fieldBatch('place,date\nSouth hall,Sunday 15 March\n', `dimensions-${workers.length}`, [...flags, ...workers], fieldsFixture);
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(await readFile(join(result.out, '1.svg'), 'utf8'), expected);
+  }
+});
+
+test('overlong document rows give only the terminal length refusal before rendering', async () => {
+  for (const flags of [[], ['--jobs=2']]) {
+    const result = await fieldBatch(`place\nSouth hall\nEast wing\n${'x'.repeat(41)}\n`, `length-${flags.length}`, flags);
+    assert.equal(result.code, 4, result.stderr);
+    assert.ok(result.stderr.split('\n').includes('row 3: /fields/place: Place: use up to 40 characters.'), result.stderr);
+    assert.doesNotMatch(result.stderr + result.stdout, /The full value has been kept/);
+    assert.equal(JSON.parse(result.stdout).result.summary.rendered, 0);
+  }
+});
+
+test('all bad document rows are listed before any render, including blank and missing required cells', async () => {
+  for (const flags of [[], ['--jobs=2']]) {
+    const suffix = flags.length ? 'workers' : 'simple';
+    const result = await fieldBatch('place,size\nGood,30\n,30\nToo big,90\n', `bad-fields-${suffix}`, flags);
+    assert.equal(result.code, 4, result.stderr);
+    const envelope = JSON.parse(result.stdout);
+    assert.deepEqual(envelope.result.rows.map((row: { row: number }) => row.row), [2, 3]);
+    assert.match(envelope.result.rows[0].error, /\/fields\/place/);
+    assert.match(envelope.result.rows[1].error, /\/fields\/size/);
+    assert.equal(envelope.result.summary.rendered, 0);
+    assert.equal((await readdir(result.out)).filter(name => name.endsWith('.svg')).length, 0);
+  }
+  for (const [header, row, field] of [['size', '30', 'place'], ['place,typo', 'Hall,', 'typo']]) {
+    const result = await fieldBatch(`${header}\n${row}\n`, `bad-${field}`);
+    assert.equal(result.code, 4, result.stderr);
+    assert.match(result.stderr, new RegExp(`/fields/${field}`));
+  }
+  const duplicates = await fieldBatch('filename,place\nsame,First\nsame,Second\n', 'duplicate-output');
+  assert.equal(duplicates.code, 4, duplicates.stderr);
+  assert.match(duplicates.stderr, /duplicate output/);
+});
+
+test('production document workers retain names, row numbers and source digest', async () => {
+  const result = await fieldBatch('place\nFirst\nSecond\n', 'document-workers', ['--jobs=2']);
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(await readFile(join(result.out, '1.svg'), 'utf8'), /First/);
+  assert.match(await readFile(join(result.out, '2.svg'), 'utf8'), /Second/);
+  const receipt = JSON.parse(await readFile(join(result.out, '.lolly-batch.json'), 'utf8'));
+  assert.match(receipt.snapshot.template.sha256, /^[0-9a-f]{64}$/);
+  assert.deepEqual(receipt.rows.map((row: { row: number }) => row.row), [1, 2]);
+});
+
+test('rules tool batches require trust and refuse field errors before browser rendering', async () => {
+  const { compileDesignTool } = await import('../engine/src/design-tool/compiler.ts');
+  const { newDesignToolDraft } = await import('../engine/src/design-tool/draft.ts');
+  const { buildLollyFile } = await import('../shells/web/src/lib/lolly-pack.ts');
+  const draft = newDesignToolDraft([{ id: 'card', label: 'Card', width: 200, height: 60, background: '#ffffff', boxes: [{ id: 'title', kind: 'text', text: 'Sample' }] }], 'Lolly Demo card');
+  draft.inputs = [{ input: { id: 'place', label: 'Place', type: 'text', maxLength: 8, required: true, default: 'Hall' }, targets: [{ variantId: 'card', layerId: 'title', property: 'text' }] }];
+  const compiled = compileDesignTool({ ...draft, compilerVersion: 1, rendererDigest: 'fixture', css: '', dependencies: [] }, { source: '', styles: '' });
+  const packed = await buildLollyFile({ kind: 'tool', session: null, toolId: draft.id, toolVersion: draft.version, name: draft.name, userAssets: [], tool: { id: draft.id, version: draft.version, trust: 'custom', files: Object.fromEntries(Object.entries(compiled.files).map(([path, value]) => [path, typeof value === 'string' ? new TextEncoder().encode(value) : value])) } });
+  const tool = join(root, 'card.lolly'), rows = join(root, 'rules.csv'), out = join(root, 'rules-output');
+  await writeFile(tool, new Uint8Array(await packed.blob.arrayBuffer()));
+  await writeFile(rows, 'place\nHall\nFar too long\n');
+  for (const [flags, code, pattern] of [[[], 2, /trust-tool/], [['--trust-tool'], 4, /\/fields\/place/], [['--trust-tool', '--jobs=2'], 4, /\/fields\/place/]] as Array<[string[], number, RegExp]>) {
+    await assert.rejects(exec(process.execPath, [entry, 'batch', rows, `--tool=${tool}`, `--out-dir=${out}`, '--json', ...flags], { env, timeout: 45000 }), (error: Error & { code?: number; stdout?: string; stderr?: string }) => {
+      assert.equal(error.code, code, error.stderr);
+      assert.match((error.stdout ?? '') + (error.stderr ?? ''), pattern);
+      return true;
+    });
+    if (existsSync(out)) assert.equal((await readdir(out)).filter(name => /\.(png|svg|pdf)$/.test(name)).length, 0);
+  }
+  await writeFile(rows, 'place\nHall\n');
+  const planned = await exec(process.execPath, [entry, 'batch', rows, `--tool=${tool}`, '--trust-tool', '--dry-run', '--json', `--out-dir=${out}`], { env, timeout: 45000 });
+  const plan = JSON.parse(planned.stdout).result;
+  assert.match(plan.snapshot.template.sha256, /^[0-9a-f]{64}$/);
+  assert.equal(plan.jobs[0].error, undefined);
+});
+
+test('field rows use the validated source snapshot after the source file changes', async () => {
+  const { loadBatchSource, sourceBatchRows } = await import('../shells/cli/src/batch-source.ts');
+  const path = join(root, 'snapshot.json');
+  await writeFile(path, await readFile(document));
+  const source = await loadBatchSource({ document: path });
+  assert.ok(source);
+  const changed = JSON.parse(await readFile(path, 'utf8'));
+  changed.boxes.find((box: { id: string }) => box.id === 'title').fontSize = 48;
+  await writeFile(path, JSON.stringify(changed));
+  const row = sourceBatchRows('place\nEast hall\n', source)[0]!;
+  source.validate(row);
+  const values = source.inputValues(row)!;
+  assert.equal((values.boxes as Array<Record<string, unknown>>).find(box => box.id === 'title')!.fontSize, 24);
+  assert.equal(source.params(row).document, undefined);
 });

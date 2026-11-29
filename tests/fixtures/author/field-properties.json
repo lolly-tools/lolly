@@ -1,0 +1,97 @@
+{
+  "$fields": {
+    "place": {
+      "label": "Place",
+      "type": "text",
+      "max": 40,
+      "required": true
+    },
+    "ink": {
+      "label": "Ink",
+      "type": "colour"
+    },
+    "size": {
+      "label": "Size",
+      "type": "number",
+      "min": 10,
+      "max": 50,
+      "step": 2
+    },
+    "face": {
+      "label": "Face",
+      "type": "choice",
+      "options": [
+        {
+          "value": "sans",
+          "label": "Sans"
+        },
+        {
+          "value": "serif",
+          "label": "Serif"
+        }
+      ]
+    },
+    "boldness": {
+      "label": "Weight",
+      "type": "number"
+    },
+    "fitting": {
+      "label": "Fit",
+      "type": "choice",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "contain",
+          "label": "Contain"
+        }
+      ]
+    },
+    "photo": {
+      "label": "Photo",
+      "type": "image"
+    }
+  },
+  "boxes": [
+    {
+      "id": "title",
+      "kind": "text",
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 60,
+      "text": "North hall",
+      "fontSize": 24,
+      "font": "sans",
+      "weight": 400,
+      "fg": "#123456",
+      "$field": {
+        "text": "place",
+        "fg": "ink",
+        "fontSize": "size",
+        "font": "face",
+        "weight": "boldness"
+      }
+    },
+    {
+      "id": "tile",
+      "kind": "box",
+      "fill": "#123456",
+      "$field": {
+        "fill": "ink"
+      }
+    },
+    {
+      "id": "photo",
+      "kind": "image",
+      "image": "",
+      "fit": "cover",
+      "$field": {
+        "image": "photo",
+        "fit": "fitting"
+      }
+    }
+  ]
+}

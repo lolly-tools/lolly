@@ -179,7 +179,7 @@ export function packageToolDef(p: PackageSchemaParts) {
 // ─── the call ────────────────────────────────────────────────────────────────
 
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
-const DESIGN_ARGS = ['toolId', 'inputs', 'templateId', 'presetId', 'motionTiming', 'layerOperations', 'layerPatches'] as const;
+const DESIGN_ARGS = ['toolId', 'inputs', 'templateId', 'presetId', 'motionTiming', 'layerOperations', 'layerPatches', 'fields'] as const;
 const KNOWN_ARGS = new Set<string>(['document', 'assets', 'source', 'label', 'theme', 'allowMissingMedia', ...DESIGN_ARGS]);
 
 /** The refusal remedies in this tool's argument names; it has no folder argument. */

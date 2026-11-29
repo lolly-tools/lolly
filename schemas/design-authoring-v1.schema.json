@@ -370,9 +370,56 @@
           "description": "A colour token ({path} or path) that recolours every stop of the row's linear grad and keeps each stop's alpha; stored as a tint link, so the gradient follows the theme."
         },
         "$field": {
-          "type": "string",
-          "minLength": 1,
-          "description": "A declared text or image field; the authored value is its sample."
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "image": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fontSize": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "font": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "weight": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fg": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fill": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "imageFraming": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ],
+          "description": "A content field or property-to-field bindings; authored values supply the samples."
         },
         "$text": {
           "type": "string",
@@ -479,9 +526,56 @@
           "description": "A colour token ({path} or path) that recolours every stop of the row's linear grad and keeps each stop's alpha; stored as a tint link, so the gradient follows the theme."
         },
         "$field": {
-          "type": "string",
-          "minLength": 1,
-          "description": "A declared text or image field; the authored value is its sample."
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "image": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fontSize": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "font": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "weight": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fg": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fill": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "imageFraming": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ],
+          "description": "A content field or property-to-field bindings; authored values supply the samples."
         },
         "$text": {
           "type": "string",
@@ -1196,31 +1290,209 @@
         "type": {
           "enum": [
             "text",
-            "image"
+            "image",
+            "colour",
+            "number",
+            "choice"
           ]
         },
         "max": {
-          "type": "integer",
-          "minimum": 1
+          "type": "number"
         },
         "required": {
           "type": "boolean"
-        }
-      },
-      "if": {
-        "properties": {
-          "type": {
-            "const": "image"
+        },
+        "min": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "label"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
           }
         }
       },
-      "then": {
-        "not": {
-          "required": [
-            "max"
-          ]
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "min"
+                  ]
+                },
+                {
+                  "required": [
+                    "step"
+                  ]
+                },
+                {
+                  "required": [
+                    "options"
+                  ]
+                }
+              ]
+            },
+            "properties": {
+              "max": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "image"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "min"
+                  ]
+                },
+                {
+                  "required": [
+                    "max"
+                  ]
+                },
+                {
+                  "required": [
+                    "step"
+                  ]
+                },
+                {
+                  "required": [
+                    "options"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "colour"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "min"
+                  ]
+                },
+                {
+                  "required": [
+                    "max"
+                  ]
+                },
+                {
+                  "required": [
+                    "step"
+                  ]
+                },
+                {
+                  "required": [
+                    "options"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "number"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "options"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "choice"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "min"
+                  ]
+                },
+                {
+                  "required": [
+                    "max"
+                  ]
+                },
+                {
+                  "required": [
+                    "step"
+                  ]
+                }
+              ]
+            },
+            "required": [
+              "options"
+            ]
+          }
         }
-      }
+      ]
     },
     "fields": {
       "type": "object",

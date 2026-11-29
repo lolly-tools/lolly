@@ -113,3 +113,61 @@ test('an editable link carries the lowered rows and no authoring key', async () 
   const url = /https?:\/\/\S+/.exec(result.content[0]!.text!)![0];
   assert.ok(!decodeURIComponent(url).includes('$'), 'no $ key reaches the URL');
 });
+
+const FIELD_INPUTS = {
+  $fields: {
+    place: { label: 'Place', type: 'text', max: 16, required: true },
+    ink: { label: 'Ink', type: 'colour' },
+    size: { label: 'Size', type: 'number', min: 10, max: 50, step: 2 },
+  },
+  boxes: [{ id: 'title', kind: 'text', x: 0, y: 0, w: 300, h: 100, text: 'North hall', fg: '#123456', fontSize: 24, $field: { text: 'place', fg: 'ink', fontSize: 'size' } }],
+};
+
+test('MCP fields fill before layer patches and never become tool inputs', async () => {
+  const compiled = json(await call('lolly_compile', {
+    toolId: 'design', inputs: FIELD_INPUTS,
+    fields: { place: 'East hall', ink: '#654321', size: 30 },
+    layerPatches: [{ id: 'title', set: { text: 'After fields' } }],
+  }));
+  const title = compiled.document.values.boxes[0];
+  assert.equal(title.text, 'After fields');
+  assert.equal(title.fg, '#654321');
+  assert.equal(Number(title.fontSize), 30);
+  assert.equal(compiled.document.values.$fields, undefined);
+  assert.equal(compiled.document.values.fields, undefined);
+  const linked = await call('lolly_build_url', { toolId: 'design', inputs: FIELD_INPUTS, fields: { place: 'East hall' } });
+  assert.ok(!linked.isError, linked.content[0]?.text);
+  assert.ok(!decodeURIComponent(linked.content[0]!.text!).includes('$field'));
+});
+
+test('MCP Design verbs refuse invalid fields at their field paths', async () => {
+  for (const verb of ['lolly_compile', 'lolly_validate', 'lolly_build_url', 'lolly_render', 'lolly_check', 'lolly_package']) {
+    for (const fields of [{ place: 'a'.repeat(17) }, { unknown: 'value' }, { size: 31 }, { size: '30' }, { ink: 'invalid' }]) {
+      const result = await call(verb, { toolId: 'design', inputs: FIELD_INPUTS, fields });
+      assert.equal(result.isError, true, `${verb}: ${result.content[0]?.text}`);
+      assert.match(result.content[0]!.text!, new RegExp(`/fields/${Object.keys(fields)[0]}`));
+    }
+  }
+  const other = await call('lolly_validate', { toolId: 'qr-code', inputs: {}, fields: { place: 'East' } });
+  assert.equal(other.isError, true);
+  assert.match(other.content[0]!.text!, /fields requires Design/);
+});
+
+test('MCP document arguments accept fields and report invalid values before checking', async () => {
+  const compiled = json(await call('lolly_compile', { document: FIELD_INPUTS, fields: { place: 'East hall' } }));
+  assert.equal(compiled.document.values.boxes[0].text, 'East hall');
+  const checked = await call('lolly_check', { document: FIELD_INPUTS, fields: { place: 'East hall' }, browser: 'off' });
+  assert.ok(!checked.isError, checked.content[0]?.text);
+  const bad = await call('lolly_check', { document: FIELD_INPUTS, fields: { place: '' }, browser: 'off' });
+  assert.equal(bad.isError, true);
+  assert.match(bad.content[0]!.text!, /\/fields\/place/);
+});
+
+test('MCP schemas expose fields on every Design verb that resolves named inputs', async () => {
+  const response = await dispatch({ jsonrpc: '2.0', id: nextId++, method: 'tools/list' }) as JsonRpcResponse;
+  const tools = (response.result as { tools: Array<{ name: string; inputSchema: { properties?: Record<string, unknown> } }> }).tools;
+  for (const name of ['lolly_compile', 'lolly_validate', 'lolly_build_url', 'lolly_render', 'lolly_check', 'lolly_look', 'lolly_package']) {
+    const tool = tools.find(tool => tool.name === name);
+    assert.ok(tool?.inputSchema.properties?.fields, `${name} declares fields`);
+  }
+});
