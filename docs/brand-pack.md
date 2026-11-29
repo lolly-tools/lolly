@@ -138,7 +138,7 @@ Put each mark under `catalog/assets/<ns>/logo/` and give it an index entry:
 - **Tags.** Give each mark its orientation (`horizontal` or `vertical`), its treatment (`primary` or `reverse`) and its ground (`on-light` or `on-dark`). The brief picks a mark for each ground from these tags.
 - **Checksum.** Leave `sha256-PLACEHOLDER` and `0`. `build:catalog` fills both in.
 - **Terms.** A mark is its owner's. When your organisation owns the mark, record the owner and your terms as in [Publish your own marks](/info/brand-page.html#publish-your-own-marks). For someone else's mark, record the terms its owner states. Never record an open licence or an `own-work` grant for a mark that is not yours.
-- **Fonts.** The platform faces (SUSE, SUSE Mono and Outfit) and the fonts a person installs in the **Type** room draw in the app and in every export. A face the pack lists as a `font` row in the asset index draws in the app as well ([Fonts](/info/authoring-assets.html#fonts)). The terminal finds a file in `catalog/fonts/ttf/` by its file name.
+- **Fonts.** The platform faces (SUSE, SUSE Mono and Outfit) and the fonts a person installs in the **Type** room draw in the app and in every export. A face the pack lists as a `font` row in the asset index draws in the app as well, and the terminal reads the same rows ([Fonts](/info/authoring-assets.html#fonts)). `pnpm run ingest:brand --name harbour --out brands/harbour --font <file>` adds a face and writes its row.
 
 <!--i:eti-package-->
 ## Build, validate and serve
@@ -216,5 +216,4 @@ Lolly Work mounts a pack as its instance pack: a folder with `profiles.json`, su
 - `validate:catalog` does not check that a logo slot points at an asset in the index. Check the logos in the brief.
 - One rule with a field Lolly cannot read refuses the whole `brandSystem` record. The brief, `lolly check` and `validate:catalog` name the field and what the field takes.
 - The brief does not list a colour's print values.
-- The terminal does not read a pack's `font` rows, and no command writes one. Add each row by hand.
 - Lolly does not work out token maths, and nothing applies a campaign's dates to new work.

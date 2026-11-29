@@ -162,5 +162,5 @@ Lolly works beside the systems your organisation already has.
 <!--i:eti-hammer-->
 ## What Lolly does not do yet
 
-- Lolly does not record what kind of communication a piece is. Keep one template per kind, named after the kind.
+- A design system can list its own kinds in the token file, and a link can carry a piece's kind in `_comm` ([URL parameters](/info/url-parameters.html)). **Not yet:** the app has no place to choose a kind, and nothing acts on one. **Until then:** keep one template per kind, named after the kind.
 - Lolly does not turn a standards document into rules. Write the rules Lolly checks into the token file ([What the tokens can say](/info/brand-pack.html#what-the-tokens-can-say)), and the rest into a brand skill.

@@ -343,6 +343,17 @@ and no file is written. Field values are never written into a share link.
 **Not yet:** a field cannot set a colour, a size or a fit, MCP takes no field
 values, and one run fills one row.
 
+### The document's kind of communication: `$communication`
+
+`"$communication"` at the top of a document states which kind of communication
+the piece is, as an id from the design system's own list, such as
+`"$communication": "community-campaign"`. The id is kept as written and saved
+with the session. `_comm=<id>` states the same on any tool's link or run. A kind
+the design system does not list gives a warning and still draws.
+
+**Not yet:** nothing acts on a kind. Required lines and marks kept to a kind are
+not built.
+
 ### Measure, package and check
 
 - **Measure before you place.** `lolly_measure_text` (or `lolly measure
