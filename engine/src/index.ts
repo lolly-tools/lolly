@@ -894,7 +894,7 @@ export type { CvdType, Rgb } from './color-vision.ts';
 export { nearestBrandColor, mapPaletteToBrand, mapFontsToBrand, suggestRebrandTheme } from './brand-map.ts';
 export type { BrandSwatch, BrandFonts } from './brand-map.ts';
 export {
-  coerceTokensDoc, assembleTokenSetFiles, extractPenpotProject, summarizeTokensDoc, scanPenpotUsage,
+  coerceTokensDoc, readStoredTokensDoc, assembleTokenSetFiles, extractPenpotProject, summarizeTokensDoc, scanPenpotUsage,
   scanPenpotAppliedTokens,
 } from './brand-import.ts';
 export { tokenColourImportProblem } from './brand-import.ts';

@@ -11,7 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import test from 'node:test';
@@ -115,7 +115,26 @@ test('lolly system import leaves a JSON file\'s flagged text out, says so and ke
     const context = lolly('system', 'context', '--json');
     assert.doesNotMatch(context, TOKEN_MARKERS);
     assert.match(context, /The quiet accent for charts/, 'an ordinary description still reaches the brief');
+    // The head document in the store is the one the import made. The source bytes are kept as
+    // the head only when an import changed nothing but spellings, since here they would put the
+    // text back. The original file is still kept as a resource, as before.
+    const heads = (readdirSync(join(dir, 'state'), { recursive: true }) as string[]).filter(name => name.endsWith('tokens.json') && !name.includes('resources'));
+    assert.equal(heads.length, 1, heads.join(', '));
+    assert.doesNotMatch(readFileSync(join(dir, 'state', heads[0]!), 'utf8'), TOKEN_MARKERS);
+    assert.doesNotMatch(context, /"leftOut"/, 'nothing is left for the brief to leave out');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a stored document is read for its spellings only: nothing is left out and nothing is restored', async () => {
+  const { readStoredTokensDoc, coerceTokensDoc } = await import('../engine/src/brand-import.ts');
+  const read = JSON.stringify(readStoredTokensDoc(HOSTILE_TOKENS));
+  assert.match(read, TOKEN_MARKERS, 'the stored words are still there for the brief to leave out and report');
+  assert.doesNotMatch(JSON.stringify(coerceTokensDoc(HOSTILE_TOKENS).doc), TOKEN_MARKERS, 'an import leaves them out');
+  // The spellings an import reads are read from the store too.
+  const dtcg = '{"color":{"ink":{"$value":"#11141f","$type":"color"}}}';
+  assert.equal(JSON.stringify(readStoredTokensDoc({ color: { ink: { value: '#11141f' } } })), dtcg);
+  assert.equal(JSON.stringify(readStoredTokensDoc([{ name: 'color.ink', value: '#11141f', type: 'color' }])), dtcg);
+  for (const other of [null, 7, 'text']) assert.equal(readStoredTokensDoc(other), other);
 });
 
 test('a document already on disk: the brief leaves the words out and the file keeps them', async () => {

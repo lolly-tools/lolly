@@ -12,7 +12,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { storeZip, coerceTokensDoc, canonicalJson } from '@lolly/engine';
+import { storeZip, readStoredTokensDoc, canonicalJson } from '@lolly/engine';
 import { resolveStateDir } from './state-dir.ts';
 import { settleBrandPageWrite, withoutRecordedBrandPage } from '../../../engine/src/brand-page-address.ts';
 import { pathToFileURL } from 'node:url';
@@ -105,7 +105,8 @@ export async function activeNodeDesignSystem(): Promise<NodeDesignSystem | null>
 export async function readActiveDesignSystemTokens(): Promise<unknown | null> {
   const active = await activeNodeDesignSystem();
   if (!active?.tokensFile) return null;
-  try { return coerceTokensDoc(JSON.parse(await readFile(join(resolveStateDir().dir, active.tokensFile), 'utf8'))).doc; }
+  // Spellings only. The design brief and a brand page leave flagged text out and say where.
+  try { return readStoredTokensDoc(JSON.parse(await readFile(join(resolveStateDir().dir, active.tokensFile), 'utf8'))); }
   catch { return null; }
 }
 
@@ -193,12 +194,16 @@ export async function exportActiveDesignSystem(): Promise<{
   };
 }
 
-/** Keep accepted JSON bytes when their read projection matches the requested head. */
+/**
+ * Keep the source bytes when the import changed nothing but spellings. An import that
+ * left flagged text out, or restored words, stores the document it made: the source
+ * bytes would put that text back.
+ */
 function storedTokenBytes(tokens: unknown, bytes?: Uint8Array): string | Uint8Array {
   if (bytes) {
     const source: unknown = JSON.parse(new TextDecoder().decode(bytes));
     if (canonicalJson(source) === canonicalJson(withoutRecordedBrandPage(source)) &&
-      canonicalJson(coerceTokensDoc(source).doc) === canonicalJson(tokens)) return bytes;
+      canonicalJson(readStoredTokensDoc(source)) === canonicalJson(tokens)) return bytes;
   }
   return JSON.stringify(tokens, null, 2) + '\n';
 }

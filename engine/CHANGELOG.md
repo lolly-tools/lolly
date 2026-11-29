@@ -11,6 +11,7 @@ Moved verbatim from the comment block that used to live in `src/index.ts`.
 - Token reads accept untyped value leaves in files without $value, flat named lists and documented Tokens Studio type and composite spellings.
 - Bounded number and dimension arithmetic resolves on read. Unsupported expressions retain their source text and report the reason. Stored source bytes stay unchanged. HostV1 is unchanged.
 - Terminal import and inspection report compatibility; imports without a readable colour are refused before writing.
+- `readStoredTokensDoc` reads a stored token document for its spellings only. Reading the store no longer runs the step an import takes, which left flagged text out before the design brief could say where it had left text out. The source bytes are kept as the stored head only when an import changed nothing but spellings.
 
 ## 1.375.0
 

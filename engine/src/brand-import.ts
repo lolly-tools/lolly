@@ -261,6 +261,20 @@ function olderFormatWarning(n: number, untyped = 0): string[] {
  * (top-level keys are sets), plain 'dtcg' otherwise (one implicit set).
  * Plain objects and flat named lists are accepted; other shapes give a warning.
  */
+/**
+ * A stored token document in the form the reader walks, and nothing more: a flat list
+ * becomes a tree and the older `value` spelling is read. Unlike `coerceTokensDoc`, the
+ * step an import takes, this leaves no text out and restores no words. A stored document
+ * keeps what it holds, and whatever reads it for an agent (the design brief, a brand
+ * page) leaves flagged text out there and says where.
+ * Anything that is not a list or an object comes back as given.
+ */
+export function readStoredTokensDoc(json: unknown): unknown {
+  const tree = Array.isArray(json) ? flatTokensDoc(json) : json;
+  if (!isRecord(tree)) return json;
+  return fromOlderTokenFormat(tree, { n: 0, untyped: 0 });
+}
+
 export function coerceTokensDoc(json: unknown): TokensExtraction {
   if (Array.isArray(json)) {
     const doc = flatTokensDoc(json);

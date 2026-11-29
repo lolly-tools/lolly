@@ -292,7 +292,8 @@ test('kitchen sink: a themeless Penpot doc is still LAYERED - set names must not
   assert.equal(ts.get('brand.surface')?.value, '#151035');
   assert.equal(ts.get('Global.brand.primary'), undefined, 'the set name is NOT part of the path');
   const type = ts.get('type.brand')!;
-  assert.equal(type.type, 'fontFamilies');
+  // The plural type a Penpot file writes is read as its DTCG form. The stored file keeps the plural.
+  assert.equal(type.type, 'fontFamily');
   assert.deepEqual(type.value, ['Work Sans']);
 
   const s = summarizeTokensDoc(doc);

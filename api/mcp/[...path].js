@@ -116133,6 +116133,11 @@ function olderFormatWarning(n7, untyped = 0) {
     ...untyped ? [`${untyped} tokens using value without type read as $value`] : []
   ];
 }
+function readStoredTokensDoc(json) {
+  const tree = Array.isArray(json) ? flatTokensDoc(json) : json;
+  if (!isRecord3(tree)) return json;
+  return fromOlderTokenFormat(tree, { n: 0, untyped: 0 });
+}
 function coerceTokensDoc(json) {
   if (Array.isArray(json)) {
     const doc2 = flatTokensDoc(json);
@@ -162657,6 +162662,7 @@ __export(src_exports, {
   readRecordedBrandPage: () => readRecordedBrandPage,
   readSlideStructure: () => readSlideStructure,
   readSmf: () => readSmf,
+  readStoredTokensDoc: () => readStoredTokensDoc,
   readTar: () => readTar,
   readTarGz: () => readTarGz,
   readTimeline: () => readTimeline,
@@ -164739,7 +164745,7 @@ async function readActiveDesignSystemTokens() {
   const active = await activeNodeDesignSystem();
   if (!active?.tokensFile) return null;
   try {
-    return coerceTokensDoc(JSON.parse(await readFile3(join5(resolveStateDir().dir, active.tokensFile), "utf8"))).doc;
+    return readStoredTokensDoc(JSON.parse(await readFile3(join5(resolveStateDir().dir, active.tokensFile), "utf8")));
   } catch {
     return null;
   }
