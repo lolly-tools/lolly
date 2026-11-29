@@ -160,7 +160,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `brand-rules.ts` | Bounded predicates for named example slots. | no | `tests/brand-rules.test.ts` | – |
 | `brand-schemes.ts` | Brand scheme accents. | yes | `tests/brand-schemes.test.ts` | – |
 | `brand-skill.ts` | Brand skills (plan 323): reading, admitting, mapping and exporting a brand's standards when they arrive as Agent Skills. | yes | `tests/brand-skill.test.ts` | – |
-| `brand-system.ts` | Reads portable brand vocabulary and rule records without claiming enforcement. | no | `tests/brand-system.test.ts` | – |
+| `brand-system.ts` | Reads portable brand vocabulary and rule records without claiming enforcement. | yes | `tests/brand-system.test.ts` | – |
 | `brand-treatments.ts` | Brand-derived photo treatments + icon duo themes. | yes | `tests/brand-treatments.test.ts` | – |
 | `bridge/host-v1.ts` | Capability Bridge - v1 (re-export). | no | indirect | – |
 | `bytes.ts` | Shared byte-level primitives for the engine's binary/crypto format modules (c2pa, c2pa-verify, seal, x509, zip-crypto, pdf-crypto-r6, …). | yes | indirect | – |
@@ -318,6 +318,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `exr.ts` | OpenEXR encoder - scanline, HALF (float16) or FLOAT (32-bit), NONE/ZIPS/ZIP. | no | `tests/exr.test.ts` | – |
 | `file-data.ts` | Table conversion shared by browser and Node file operations. | yes | `tests/file-data.test.ts` | – |
 | `file-metadata.ts` | Embedded-metadata reader | yes | `tests/file-metadata.test.ts` | yes |
+| `font-assets.ts` | Catalog font declarations, independent of storage and font loading. | yes | `tests/font-assets.test.ts` | – |
 | `font-convert.ts` | Font container interconversion - TTF/OTF ⇄ WOFF1, DOM-free and synchronous. | yes | `tests/font-convert.test.ts` | – |
 | `font-inspect.ts` | Font file inspection and verified subsetting to chosen text, DOM-free. | yes | `tests/font-inspect.test.ts` | yes |
 | `font-subset-policy.ts` | Whether a font's own tables permit glyph subsetting, read straight off the sfnt directory with no imports, so the Skera worker runtime can enforce it too. | no | indirect | – |
