@@ -188,11 +188,25 @@ You can also write a Lolly Design document by hand, or edit the one compose wrot
 - `$in` writes a layer's position relative to its artboard;
 - `$style` sets its text by a named style from the design brief or the document's own `$styles`;
 - `$points` and `$d` draw a path in px;
-- `$stack`, `$grid` and `$table` lay out repeated rows.
+- `$stack`, `$grid` and `$table` lay out repeated rows;
+- `$responsive` and `$when` let one artboard lay itself out at each size the template serves ([One template, any size](#one-template-any-size)).
 
 Before anything else reads the document, these keys are lowered to ordinary layers in canvas coordinates, with every text field written out. They are never stored. Text styles take their sizes and colours from the design system the command uses. A key that cannot be lowered is refused with exit `4` and the JSON pointer of the key, and `lolly check` reports it as `design.authoring.invalid`. The keys, the style rules and the layouts are in the agent skill's [Lolly Design reference](/info/skills/lolly/reference/design.md); the schema is `schemas/design-authoring-v1.schema.json`.
 
 Every verb here accepts an authoring document: `run design --document=<file|->`, `compile design --inputs=<file>`, `validate design --inputs=<file> --document`, `check`, `measure --text-layers` and `package`.
+
+### One template, any size
+
+A document whose artboard is a layout, and which carries a `$responsive` record beside `boxes`, lays itself out for the size you ask for:
+
+```bash
+lolly run design --document=card.json --size=1080x1350 --output=card.svg
+lolly run design --document=card.json --sizes=notice --file=tokens.json --output=card.svg
+```
+
+The record gives the size the template was drawn at, the smallest type allowed and the sizes the template serves. Lengths scale with the area of the canvas. A length written in millimetres, such as a 25 mm code, keeps its physical size. A layer's `$when` gives its arrangement for a portrait, a square or a landscape canvas, so a column can become a row. Nothing is stretched.
+
+A size the template does not serve is refused with the size, the layer and the rule, and the other sizes of a set are still drawn. So is type that would fall under the smallest size allowed, and content that no longer fits. A document with no `$responsive` record draws only the sizes its own artboards have.
 
 ::: note A placeholder picture has no bytes until you package
 A placeholder picture such as `photo:title` gets its bytes only when `lolly package --asset` writes the `.lolly`. Before that, `run design --document` draws the slide without the picture and warns `Asset not in catalog: photo:title`, `--asset` is refused there and `check` lists it as a `brand.asset.review` finding, because it is not one of the design system's asset ids. To preview or check a document with its pictures, package it first and run or check the `.lolly`.

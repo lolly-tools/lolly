@@ -270,6 +270,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-path-author.ts` | Absolute path geometry to a stored Design path row (plan 291 W5). | yes | `tests/design-path-author.test.ts` | – |
 | `design-premiere.ts` | Authored media clips into a Premiere XML package with original media bytes. | no | indirect | – |
 | `design-scene.ts` | The Design scene grammar - what a `kind:'3d'` box's `scene` field holds, and the only place that grammar lives (plan 265 milestone 3, decision Q17). | yes | indirect | – |
+| `design-stage.ts` | Responsive authoring lowered through the existing Design layout evaluator. | yes | `tests/design-stage.test.ts` | – |
 | `design-stroke.ts` | Stroke position and per-side stroke widths for Design rows. | yes | indirect | – |
 | `design-system.ts` | design-system.ts - the identity and namespace rules for holding SEVERAL design systems on one device (plans/186 section 6). | yes | `tests/design-system.test.ts` | – |
 | `design-text-measure.ts` | Measure a plain Design text layer before it is drawn (plan 291, W5): where its lines break, how tall the text is, and whether its box clips the text. | yes | `tests/design-text-measure.test.ts` | – |
@@ -415,6 +416,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `learning/progress.ts` |  | yes | indirect | – |
 | `linux-pack.ts` | linux-pack.ts - the content-aware layer over `rpm.ts`. | yes | `tests/linux-pack.test.ts` | – |
 | `loader.ts` | Tool loader. | yes | indirect | – |
+| `lockup.ts` | Pure mark placement. | yes | `tests/lockup.test.ts` | – |
 | `lofi-arnhem.test.ts` |  | no | none | – |
 | `lofi-arnhem.ts` | Arnhem Land: the region's band music today, the parts of the Arnhem Land style that lib/lofi-compose.ts's dance path hands to this module. | no | none | – |
 | `lofi-botanica.test.ts` | Botanica's composer (lofi-botanica.ts), through composeLofiTune. | no | none | – |

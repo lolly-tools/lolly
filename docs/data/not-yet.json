@@ -25,7 +25,7 @@
       ],
       "shipped": false,
       "stillTrue": null,
-      "review": "engine/src/surface-variant.ts reads literal logo-surface lists without a colourway identity; Design has no generated lockup."
+      "review": "engine/src/surface-variant.ts reads literal logo-surface lists without a colourway identity; Design has no generated lockup; Logo Wall's Pair arrangement sets two marks with a rule."
     },
     {
       "id": "series-colourways",
@@ -100,7 +100,7 @@
     {
       "id": "partner-rules-lockup",
       "page": "brand-architectures",
-      "sentence": "outside a Lolly Work partner programme, the app does not hold or check the partner's rules, and Lolly does not generate a lockup from two marks.",
+      "sentence": "outside a Lolly Work partner programme, the app does not hold or check the partner's rules, and Lolly Design does not arrange two marks as a lockup.",
       "retiredBy": [
         "plan 388 M1",
         "plan 388 M3"
@@ -110,7 +110,7 @@
         "file": "shells/web/src/lib/partner-kit.ts",
         "has": "const res = await fetchImpl(kitVersionPath(attachment));"
       },
-      "review": "shells/web/src/lib/partner-kit.ts loads kits through the instance catalog version route. Design has no generated lockup."
+      "review": "shells/web/src/lib/partner-kit.ts loads kits through the instance catalog version route. Design has no generated lockup; Logo Wall's Pair arrangement sets two marks with a rule."
     },
     {
       "id": "client-material-separation",
@@ -373,17 +373,6 @@
       "shipped": false,
       "stillTrue": null,
       "review": "engine/src/tool-defaults.ts and engine/src/size-sets.ts read the records; no control in the app writes them."
-    },
-    {
-      "id": "fixed-artboard-other-size",
-      "page": "design-tokens",
-      "sentence": "a Lolly Design document with one fixed artboard does not lay itself out for another size.",
-      "retiredBy": [
-        "plan 377 M4"
-      ],
-      "shipped": false,
-      "stillTrue": null,
-      "review": "shells/cli size-set run refuses a document with no artboard of the size asked for."
     }
   ]
 }

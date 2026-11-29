@@ -185,7 +185,7 @@ From a terminal, `lolly run logo-wall --sizes=notice --output=wall.svg` writes o
 
 **Not yet:** the app has no control for either record. **Until then:** write both in the token file.
 
-**Not yet:** a Lolly Design document with one fixed artboard does not lay itself out for another size. **Until then:** a size set draws tools that follow the canvas size, and a document needs an artboard of each size asked for.
+A Lolly Design document that carries a `$responsive` record lays itself out for each size in the set, and a size the template does not serve is refused with the reason ([One template, any size](/info/cli-decks.html#one-template-any-size)). A document without the record needs an artboard of each size asked for.
 
 ## Round-trip with Penpot
 

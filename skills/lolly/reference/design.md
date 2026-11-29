@@ -204,8 +204,8 @@ with `radius`. Gaps are
 the words container's children along its column in landscape.
 
 An artboard or member may carry an alternate such as
-`"$when": { "landscape": { "layoutDirection": "row" } }`. These are the first
-fixed `layouts` from plan 191: `portrait` has aspect below 0.9, `square` spans
+`"$when": { "landscape": { "layoutDirection": "row" } }`. The three
+arrangements are fixed: `portrait` has aspect below 0.9, `square` spans
 0.9 through 1.1, and `landscape` is above 1.1. Missing alternates use the base.
 An alternate can set layout fields, `hidden`, a `$style` id, `align` or `valign`.
 Content and ownership cannot change in an alternate.
