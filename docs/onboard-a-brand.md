@@ -102,7 +102,7 @@ A website's stylesheet can state the colours too. **Add from…** reads a websit
 3. In the **Type** room, choose the face for each role: Primary, Headings, Code and Italic. Drop a font file you are licensed to use, or pick a Google Font ([Type](/info/brand-studio.html#type)).
 4. Where the standards state a fallback face, such as Arial for people without the brand face, write the role as a stack in the token file, such as `["Harbour Sans", "Arial"]` ([Design Tokens](/info/design-tokens.html#the-format-a-dtcg-profile)).
 
-**Not yet:** a brand pack's own font files do not draw in the app. **Until then:** each person drops the face into the **Type** room.
+A design system that comes as a brand pack can bring its font files with it: a face the pack lists draws in the app with nothing to install ([Marks and fonts](/info/brand-pack.html#marks-and-fonts)).
 
 <!--i:eti-checklist-->
 ## Rules
