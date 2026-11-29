@@ -41,7 +41,10 @@ test('a link export reads its size like the export bar, then settles, then expor
   const body = functionBody(read('views/tool/exporting.ts'), 'linkExport');
   const quiet = body.indexOf('waitForQuiescence(tview.contentEl), tview.brandVarsReady');
   const size = body.indexOf('const size = linkExportSizeFor(tview);');
-  const settle = body.indexOf('await settleLinkExport(tview, size.canvas);');
+  // Lolly Design's artboards are its size, so a document with artboards is never told a
+  // canvas size: the size in the link resizes the artboard at mount instead.
+  assert.match(body, /const designFrames = tview\.toolId === 'design' && tview\.exportSourceNode\?\.querySelector\('\[data-pdf-page\]'\);/);
+  const settle = body.indexOf('await settleLinkExport(tview, designFrames ? null : size.canvas);');
   const opts = body.indexOf('width: size.width,');
   const exported = body.indexOf('runtime.export(');
   assert.ok(quiet >= 0 && quiet < size && size < settle && settle < opts && opts < exported, 'quiet, size, settle, options, export - in that order');
