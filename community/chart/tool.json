@@ -2,7 +2,7 @@
   "id": "chart",
   "name": "Chart",
   "description": "Charts from first paste to advanced visualisation - 35 vector families, 3-D scenes, flights, motion and styles from the design system.",
-  "version": "1.31.0",
+  "version": "1.31.1",
   "engineVersion": "^1.348.0",
   "status": "official",
   "category": "designer",

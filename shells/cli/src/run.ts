@@ -1007,6 +1007,8 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
     const runtime = await createRuntime(tool, host, values, { ...hookExecutorOpts(), tokenSelection: parsedUrl.tokenSelection, communication: parsedUrl.communication });
     settleThemeChoices(host, runtime, parsedUrl.tokenSelection, tool.manifest.name);
     const fileIn = (tool.manifest.inputs ?? []).find(i => i.type === 'file');
+    const reportedNotices = new Set<string>();
+    reportInputNotices(runtime, reportedNotices);
     let tier = 'node';
     let bytes: Uint8Array;
     let suggestedName: string | undefined;
@@ -1056,6 +1058,7 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
       tier = 'browser';
       usedTransformBrowser = true;
     }
+    reportInputNotices(runtime, reportedNotices);
     // Copy the VIEW (not `.buffer`): the browser tier hands back a Uint8Array whose
     // backing buffer may be larger than the file, and `.buffer` would write the slack.
     let buf = Buffer.from(bytes);
@@ -1137,6 +1140,8 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
   const runtime = await createRuntime(tool, host, values, {
     ...hookExecutorOpts(), tokenSelection: parsedUrl.tokenSelection, communication: parsedUrl.communication, canvasSize: fixedArtboards ? null : canvasSizeOf(width, height, unit ?? 'px'),
   });
+  const reportedNotices = new Set<string>();
+  reportInputNotices(runtime, reportedNotices);
   // A `--_themes` choice the tool's `tokenAxes` ignores is said, never dropped silently,
   // and from here on the bridge reads in the option the tool renders in.
   settleThemeChoices(host, runtime, parsedUrl.tokenSelection, tool.manifest.name);
@@ -1363,6 +1368,9 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
     canvas.innerHTML = runtime.getHydrated();
     if (sampled && !canvas.querySelector('[data-sequence]')) {
       throw unavailableHere('Timeline samples need a timed composition.', 'SAMPLES_UNAVAILABLE');
+    }
+    if (!sampled && ['png', 'jpg', 'jpeg', 'webp', 'svg', 'pdf'].includes(targetFormat) && canvas.querySelector('[data-sequence]')) {
+      warn('STILL_AT_START', 'This document moves. This still is its first frame. Use --sampletimes=0,1,2 to write stills at chosen times in seconds.');
     }
     // Draw every emoji from the chosen set BEFORE the slide filter picks a page:
     // the filter exports one node out of the canvas, and runtime.export would then
@@ -1964,6 +1972,7 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
     for (const f of report.findings) if (f.severity !== 'info') warn('EXPORT_REPORT_DIFFERS', f.message, 'gate');
   }
 
+  reportInputNotices(runtime, reportedNotices);
   if (productionPath) {
     try {
       const { inspectProductionBytes, productionFile } = await import('@lolly-tools/node-shell/production');
@@ -1989,13 +1998,6 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
   const recordLine = designRecordWords(await recordedDesignInFile(new Uint8Array(buf), finalFormat, runtime.lastExportMeta));
   if (recordLine) note(`Recorded the design system: ${recordLine}. Pass --no-madewith to leave the record out.`);
 
-  // What the tool's hooks say about its inputs (engine 1.358), one line per input on
-  // stderr, so piped bytes stay clean. A note, not a warning: the tool drew the file
-  // as asked, and --strict does not fail on these.
-  for (const [inputId, notice] of Object.entries(runtime.getNotices())) {
-    note(`Notice for --${inputId} (${notice.tone}): ${notice.text}`);
-  }
-
   // `--filename=<name>` names the file when no --output was given (contract B6). It is
   // resolved against the working directory, never against the tool or the catalog.
   const destPath = outputPath ?? (filenameFlag ? resolve(process.cwd(), filenameFlag) : null);
@@ -2012,6 +2014,21 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
   // single-shot, so tear them down (the bin's explicit exit() would kill them anyway;
   // this keeps a programmatic caller from leaking a browser + open port).
   if (usedBrowser) await teardownTierB();
+}
+
+/** Input errors are gate warnings; strict runs stop before delivering bytes. */
+function reportInputNotices(runtime: Awaited<ReturnType<typeof createRuntime>>, reported: Set<string>): void {
+  let hasError = false;
+  for (const [inputId, notice] of Object.entries(runtime.getNotices())) {
+    if (notice.tone === 'error') hasError = true;
+    const key = JSON.stringify([inputId, notice.tone, notice.text]);
+    if (reported.has(key)) continue;
+    reported.add(key);
+    const message = `Notice for --${inputId} (${notice.tone}): ${notice.text}`;
+    if (notice.tone === 'error') warn('INPUT_NOTICE_ERROR', message, 'gate');
+    else note(message);
+  }
+  if (hasError && isStrict()) throw refused('A tool input has an error notice. No file was written.', 'INPUT_NOTICE_ERROR');
 }
 
 /**

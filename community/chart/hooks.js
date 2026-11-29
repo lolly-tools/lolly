@@ -380,17 +380,18 @@ function buildModel(text, opts) {
       note: appendNote(note, 'Charted a single value column with row numbers as labels.') };
   }
 
-  // Diagnostics - turn silent mis-parses into a nudge the user can act on.
+  // Input errors stay with their controls and leave the plot empty.
+  let inputError = null;
   if (!series.length && !numericCols.length) {
-    note = appendNote(note, 'No numeric columns found - is the first row a header, and are the values numbers?');
+    inputError = { id: 'data', text: 'No numeric columns found - is the first row a header, and are the values numbers?' };
   } else if (!series.length) {
-    note = appendNote(note, 'The only numeric column is the label - pick a Series column, or add data columns.');
+    inputError = { id: 'seriesColumns', text: 'The only numeric column is the label - pick a Series column, or add data columns.' };
   } else if (opts.hasHeader && headerLooksNumeric(header, numericFlag)) {
     note = appendNote(note, 'First row looks like data - turn off “First row is a header” if a row is missing.');
   } else if (!opts.hasHeader && firstRowLooksLikeHeader(body, numericFlag)) {
     note = appendNote(note, 'First row looks like column names - turn on “First row is a header”.');
   }
-  return { categories, categoryField: header[labelIdx], series, numericCols, errorValues, note };
+  return { categories, categoryField: header[labelIdx], series, numericCols, errorValues, note, ...(inputError ? { inputError } : {}) };
 }
 
 function range(n) { const a = []; for (let i = 0; i < n; i++) a.push(i); return a; }
@@ -3663,13 +3664,14 @@ function compute(model, inputPatch) {
     findings,
   };
   return {
+    inputNotices: data.inputError ? { [data.inputError.id]: { tone: 'error', text: data.inputError.text } } : {},
     _state:  safeJson({ data, cfg, spec, report, scene: scenePlan }),
     _bgFill: scenePlan ? (scenePlan.transparent ? 'none' : scenePlan.stage.colours.backdrop) : cfg.transparent ? 'none' : cfg.background,
     _useThree: useThree,
     _usePlot: usePlot,
-    _threeFallback: scenePlan ? sceneVectorSvg(scenePlan, cfg) : '',
-    _threeOverlay: scenePlan ? sceneOverlaySvg(scenePlan, scenePlan.placed, scenePlan.uid + 'o') : '',
-    _plotFallback: usePlot ? plotFallbackSvg(data, cfg) : '',
+    _threeFallback: scenePlan && !data.inputError ? sceneVectorSvg(scenePlan, cfg) : '',
+    _threeOverlay: scenePlan && !data.inputError ? sceneOverlaySvg(scenePlan, scenePlan.placed, scenePlan.uid + 'o') : '',
+    _plotFallback: usePlot && !data.inputError ? plotFallbackSvg(data, cfg) : '',
     _chartTitle: spec.accessibility.title,
     _chartDescription: spec.accessibility.description,
     _a11yTable: chartA11yHtml(spec),

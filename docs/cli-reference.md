@@ -44,6 +44,12 @@ A value you typed that an input does not accept, or a picture you gave that cann
 
 The run then goes on, and the message ends "From Lolly 1.5 this stops the run." With `--strict` the run stops there with exit `2` and writes no file. Only a value you supplied is checked: a field you left out takes its default.
 
+A still of a timed document keeps its first frame. For PNG, JPEG, WebP, SVG and PDF, `STILL_AT_START` warns on stderr that the document moves. Use `--sampletimes=0,1,2` for stills at chosen times in seconds, before the timeline ends. Several samples produce a ZIP, or pages in a PDF. A still with no sampling keeps its bytes and exits `2` under `--strict`.
+
+A hook's input notice with tone `error` produces the gate warning `INPUT_NOTICE_ERROR` on stderr. With `--strict`, the export is refused with exit `4` before the output is written. Other notice tones remain notes.
+
+`lolly system import` requires at least one readable colour, including with `--dry-run`. A file with no readable colour exits `2` with `NO_COLOUR`; no design system is created or activated. A dry run reports the colour and token counts. Its JSON result includes `counts.colours` and `counts.tokens` for an accepted file; a refused file reports the counts in the error message.
+
 <!--i:eti-code-->
 ## The --json envelope
 
@@ -147,6 +153,8 @@ lolly validate ./poster.svg --no-default-anchors    # trust only what you pinned
 The summary says whether the file was made with Lolly and is unchanged since. The exit code is `0` when the file matches what was signed, even with an expired certificate. Lolly signs with short-lived on-device certificates, so any other rule would fail every gate on Lolly's own correct output within a month. The code is `4` when a credential is present and the bytes no longer match the credential, `5` when there is no credential and `2` when the path could not be read. `--strict` makes an expired certificate exit `4`. `--require=none` turns off verdict-based exit codes ("just tell me what is in this file").
 
 ### The six findings
+
+Validation does not check the painted page, contrast, house rules or text that overflows. The final lines point to `lolly check` for those checks. With `--json`, `result.notChecked` lists `painted-page`, `contrast`, `house-rules` and `text-overflow`.
 
 Under the verdict, every report prints six lines in one fixed order. They are the same six answers the app's Verify view gives, in the same words:
 
@@ -258,6 +266,8 @@ lolly package document.json --output=session.lolly
 ```
 
 `compile` emits the hydrated, typed document plus warnings, and `schema` emits its JSON Schema. `inspect`, `measure` and `diff` read meaning, not pixels. `optimize` reports the fixed stages it ran when writing a file, and `package` writes an `application/vnd.lolly+zip` share envelope.
+
+`validate --document` checks structure and prints one JSON document on standard output, as before. The document has a `notChecked` list: `painted-page`, `contrast`, `house-rules`, `text-overflow`. Standard error says the same in two sentences and points to `lolly check`. Validating an exported file prints sentences, or one JSON document with `--json`.
 
 A logical asset input such as `image://brand/logo`, `catalog://lolly/logo/primary` or `library://user/upload/…` resolves through the same host bridge as an ordinary render. A CLI run on a device does not resolve credentialled `cms://` or governed `net://` references; those need Lolly Work.
 

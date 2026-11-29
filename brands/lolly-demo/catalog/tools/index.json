@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-11-29T07:36:15.401Z",
+  "generatedAt": "2026-11-29T11:17:25.809Z",
   "tools": [
     {
       "id": "3d",
@@ -2100,7 +2100,7 @@
       "id": "chart",
       "name": "Chart",
       "description": "Charts from first paste to advanced visualisation - 35 vector families, 3-D scenes, flights, motion and styles from the design system.",
-      "version": "1.31.0",
+      "version": "1.31.1",
       "status": "official",
       "category": "designer",
       "tags": [

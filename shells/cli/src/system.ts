@@ -414,11 +414,13 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
     // Validate resolution now; accepting an object that cannot become a token set
     // only moves the error to the first render, where it is much harder to connect.
     const compatibility = tokenCompatibility(imported.doc);
-    const problem = tokenColourImportProblem(summarizeTokensDoc(imported.doc));
+    const summary = summarizeTokensDoc(imported.doc);
+    const problem = tokenColourImportProblem(summary);
     if (problem) throw usageError(problem, 'NO_COLOUR');
     if (flags['dry-run'] === '1') {
-      const human = `${tokenCompatibilityText(compatibility)}Read ${basename(path)} as ${imported.kind}. Nothing was changed.${imported.warnings.length ? `\n${imported.warnings.map(w => `Note: ${w}`).join('\n')}` : ''}\n`;
-      await emit({ dryRun: true, compatibility, importedAs: imported.kind, warnings: imported.warnings, label: imported.label ?? null, tokens: imported.doc },
+      const counts = { colours: summary.colorCount, tokens: summary.tokenCount };
+      const human = `Read ${counts.colours} colours and ${counts.tokens} tokens.\n${tokenCompatibilityText(compatibility)}Read ${basename(path)} as ${imported.kind}. Nothing was changed.${imported.warnings.length ? `\n${imported.warnings.map(w => `Note: ${w}`).join('\n')}` : ''}\n`;
+      await emit({ dryRun: true, counts, compatibility, importedAs: imported.kind, warnings: imported.warnings, label: imported.label ?? null, tokens: imported.doc },
         human, json);
       if (json) note(human);
       return;

@@ -87,6 +87,13 @@ await writeFile(
 
 const TOOLS: Array<[string, string, string]> = [
   ['vec-tool', VEC_TEMPLATE, manifest('vec-tool')],
+  ['notice-tool', VEC_TEMPLATE, manifest('notice-tool', {
+    hooks: { onInit: true },
+    inputs: [
+      { id: 'label', type: 'text', label: 'Label', default: 'Northwind' },
+      { id: 'tone', type: 'select', label: 'Tone', default: 'error', options: ['error', 'warning', 'info'].map(value => ({ value, label: value })) },
+    ],
+  })],
   ['flag-tool', '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><desc>{{text}}:{{quiet}}</desc></svg>', manifest('flag-tool', {
     inputs: [{ id: 'text', type: 'text', label: 'Text', default: 'Northwind' }, { id: 'quiet', type: 'boolean', label: 'Quiet', default: true }],
   })],
@@ -143,6 +150,11 @@ for (const [id, template, json] of TOOLS) {
   await writeFile(join(root, 'tools', id, 'template.html'), template);
 }
 await writeFile(join(root, 'tools', 'data-tool', 'template.csv'), 'item\n{{csvCell item}}\n');
+await writeFile(join(root, 'tools', 'notice-tool', 'hooks.js'), `
+  function onInit({ model }) {
+    return { inputNotices: { label: { tone: model.find(i => i.id === 'tone').value, text: 'Check this label.' } } };
+  }
+`);
 // The transform hook: uppercases the bytes it was given, so the output is verifiable.
 await writeFile(join(root, 'tools', 'xform-tool', 'hooks.js'),
   'function exportFile({ model }) {\n' +
@@ -346,6 +358,51 @@ test('an unparseable --user-profile file is a usage error too', async () => {
 });
 
 // ── B6: reserved params stop being silent ────────────────────────────────────
+
+test('error input notices warn once and refuse strict export; other tones remain notes', async () => {
+  const args = ['run', 'notice-tool', '--export=svg', '--no-provenance'];
+  const normal = await cli(args);
+  assert.equal(normal.code, EXIT.OK, normal.stderr);
+  assert.match(normal.stdout.toString(), /<svg/);
+  assert.equal(normal.stderr.split('Warning: Notice for --label (error): Check this label.').length - 1, 1);
+  const destination = outPath('svg');
+  const strict = await cli([...args, '--strict', `--output=${destination}`]);
+  assert.equal(strict.code, EXIT.REFUSED, strict.stderr);
+  assert.equal(strict.stdout.length, 0);
+  assert.equal(existsSync(destination), false);
+  for (const tone of ['warning', 'info']) {
+    const note = await cli([...args, `--tone=${tone}`, '--strict']);
+    assert.equal(note.code, EXIT.OK, note.stderr);
+    assert.match(note.stderr, /Notice for --label/);
+    assert.doesNotMatch(note.stderr, /Warning:/);
+  }
+  await run({ toolId: 'notice-tool', format: 'svg', params: { 'no-provenance': '1' }, outputPath: outPath('svg') });
+  assert.deepEqual(recordedWarnings().map(({ code, kind }) => ({ code, kind })), [{ code: 'INPUT_NOTICE_ERROR', kind: 'gate' }]);
+});
+
+test('validation says what it did not check: stable codes in its JSON, sentences for a person', async () => {
+  const path = join(root, 'compiled.json');
+  await writeFile(path, '{"toolId":"vec-tool","model":[],"hydrated":"<svg></svg>"}');
+  const args = ['validate', path, '--document'];
+  // A document's validation has always printed one JSON document on standard output, with
+  // or without --json, and scripts read that. The sentences go to standard error.
+  const expected = { ok: true, errors: [], warnings: [], notChecked: ['painted-page', 'contrast', 'house-rules', 'text-overflow'] };
+  const human = await cli(args);
+  assert.equal(human.code, EXIT.OK, human.stderr);
+  assert.deepEqual(JSON.parse(human.stdout.toString()), expected);
+  assert.match(human.stderr.toString(), /Validation does not check the painted page, contrast, house rules or text that overflows\.\nUse lolly check for those checks\.\n/);
+  const json = await cli([...args, '--json']);
+  assert.equal(json.code, EXIT.OK, json.stderr);
+  assert.deepEqual(JSON.parse(json.stdout.toString()), expected);
+  const svg = join(root, 'plain.svg');
+  await writeFile(svg, '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>');
+  const credential = await cli(['validate', svg, '--require=none']);
+  assert.equal(credential.code, EXIT.OK, credential.stderr);
+  assert.match(credential.stdout.toString(), /Validation does not check the painted page, contrast, house rules or text that overflows\.\nUse lolly check for those checks\.\n$/);
+  const credentialJson = await cli(['validate', svg, '--require=none', '--json']);
+  assert.equal(credentialJson.code, EXIT.OK, credentialJson.stderr);
+  assert.deepEqual(JSON.parse(credentialJson.stdout.toString()).result.notChecked, ['painted-page', 'contrast', 'house-rules', 'text-overflow']);
+});
 
 test('--cuts refuses a tool without a timeline rather than rendering one frame (B6)', async () => {
   const out = outPath('svg');

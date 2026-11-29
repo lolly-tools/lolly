@@ -25,11 +25,23 @@ const body = (stdout: string): Record<string, unknown> => {
 
 test('empty import fails before any state write, including dry run', async () => {
   const state = join(root, 'empty-state');
-  for (const extra of [[], ['--json'], ['--dry-run']]) {
-    const result = run(['system', 'import', fixture('empty'), ...extra], state);
-    assert.equal(result.status, 2, result.stderr + result.stdout);
-    assert.match(result.stderr + result.stdout, /no colours/);
-    assert.match(result.stderr + result.stdout, /at least one resolvable colour/);
+  const zero = join(root, 'zero.json');
+  await writeFile(zero, '{}');
+  for (const [path, tokens] of [[zero, 0], [fixture('empty'), 2]] as const) {
+    for (const extra of [[], ['--json'], ['--dry-run'], ['--dry-run', '--json']]) {
+      const result = run(['system', 'import', path, ...extra], state);
+      assert.equal(result.status, 2, result.stderr + result.stdout);
+      assert.match(result.stderr + result.stdout, /at least one resolvable colour/);
+      assert.ok(result.stderr.includes(`Read ${tokens} tokens but no colours`), result.stderr);
+      if (extra.includes('--json')) assert.equal(JSON.parse(result.stdout).error.kind, 'NO_COLOUR');
+      await assert.rejects(readdir(state), { code: 'ENOENT' });
+    }
+  }
+  for (const extra of [[], ['--json']]) {
+    const result = run(['system', 'import', fixture('style-dictionary'), '--dry-run', ...extra], state);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(extra.length ? result.stderr : result.stdout, /Read 3 colours and 4 tokens\./);
+    if (extra.length) assert.deepEqual(body(result.stdout).counts, { colours: 3, tokens: 4 });
     await assert.rejects(readdir(state), { code: 'ENOENT' });
   }
 });

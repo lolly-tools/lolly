@@ -7,6 +7,8 @@ import { createCliBridge } from './bridge.ts';
 import { loadToolOrThrow, readProfile, readToolFile } from './run.ts';
 import { readNodeFontTable } from '@lolly-tools/node-shell/pack-fonts';
 import { inspectPath } from '@lolly-tools/node-shell/inspect';
+import { note } from './output.ts';
+import { VALIDATION_NOT_CHECKED, VALIDATION_SCOPE } from './validation-scope.ts';
 
 const jsonFile = async (path: string): Promise<any> => JSON.parse(await readFile(path, 'utf8'));
 
@@ -61,13 +63,18 @@ export async function documentCli(command: string, positionals: string[], flags:
     value = diffDocuments(await jsonFile(positionals[0]), await jsonFile(positionals[1]));
   } else if (command === 'validate') {
     if (!positionals[0]) throw new Error('usage: lolly validate <document.json|tool-id> --document [--inputs=file.json]');
+    let result: ReturnType<typeof validateDocument>;
     if (positionals[0].toLowerCase().endsWith('.json') && !flags.inputs) {
-      value = validateDocument({ kind: 'document', value: await jsonFile(positionals[0]) });
+      result = validateDocument({ kind: 'document', value: await jsonFile(positionals[0]) });
     } else {
       const tool = await loadToolOrThrow(positionals[0], readToolFile);
       const fonts = await readNodeFontTable();
-      value = validateDocument({ kind: 'inputs', manifest: tool.manifest, value: await toolInputs(positionals[0], flags.inputs) }, { fontFamilies: [...fonts.system, ...fonts.pack].map(face => face.family) });
+      result = validateDocument({ kind: 'inputs', manifest: tool.manifest, value: await toolInputs(positionals[0], flags.inputs) }, { fontFamilies: [...fonts.system, ...fonts.pack].map(face => face.family) });
     }
+    // Standard output is the JSON document it has always been, with what was not checked
+    // added. The same facts go to standard error as sentences for a person reading along.
+    value = { ...result, notChecked: VALIDATION_NOT_CHECKED };
+    note(VALIDATION_SCOPE);
   } else {
     if (!positionals[0]) throw new Error(`usage: lolly ${command} <document.json>`);
     const isJsonDocument = positionals[0].toLowerCase().endsWith('.json');

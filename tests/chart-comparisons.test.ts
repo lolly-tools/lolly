@@ -14,23 +14,51 @@ const template = Handlebars.compile(readFileSync(new URL('template.html', dir), 
 const d3 = readFileSync(new URL('lib/d3.min.js', dir), 'utf8');
 const schema = new (Ajv as any)({ strict: false }).compile(JSON.parse(readFileSync(new URL('../schemas/chart-v1.schema.json', import.meta.url), 'utf8')));
 
-async function render(values: Record<string, unknown>) {
+async function render(values: Record<string, unknown>, validSpec = true) {
   const hooks = new Function('host', source + ';return {onInit};')({});
   const inputs = Object.fromEntries(manifest.inputs.map((i: any) => [i.id, i.default]));
   Object.assign(inputs, values);
   const model = manifest.inputs.map((i: any) => ({ ...i, value: inputs[i.id], isDirty: Object.hasOwn(values, i.id) }));
   const extras = await hooks.onInit({ model });
   const state = JSON.parse(extras._state);
-  assert.equal(schema(state.spec), true, JSON.stringify(schema.errors));
-  assert.equal(validateChartSpec(state.spec).ok, true);
+  assert.equal(schema(state.spec), validSpec, JSON.stringify(schema.errors));
+  assert.equal(validateChartSpec(state.spec).ok, validSpec);
   const dom = new JSDOM('<!doctype html><body>' + template({ ...inputs, ...extras }) + '</body>', { runScripts: 'outside-only', pretendToBeVisual: true } as any);
   // Text measuring is the only canvas dependency of the vector renderer.
   (dom.window.HTMLCanvasElement.prototype as any).getContext = () => ({ measureText: (s: string) => ({ width: String(s).length * 7 }) });
   dom.window.eval(d3);
   for (const script of dom.window.document.querySelectorAll('script:not([type="application/json"])')) dom.window.eval(script.textContent || '');
   await new Promise<void>((resolve) => setImmediate(resolve));
-  return { dom, state, document: dom.window.document };
+  return { dom, state, extras, document: dom.window.document };
 }
+
+test('data and series errors are input notices and leave the exported SVG plot empty', async () => {
+  for (const [values, input, message] of [
+    [{ data: 'Category,Label\nA,word\nB,more' }, 'data', 'No numeric columns found - is the first row a header, and are the values numbers?'],
+    [{ data: 'Category,Value\nA,2\nB,3', seriesColumns: 'Category' }, 'seriesColumns', 'The only numeric column is the label - pick a Series column, or add data columns.'],
+  ] as const) {
+    const { dom, document, extras } = await render(values, false);
+    try {
+      assert.deepEqual(extras.inputNotices, { [input]: { tone: 'error', text: message } });
+      const svg = document.querySelector('svg');
+      assert.ok(svg);
+      // The canvas carries one line of authoring guidance, so a phone with the sidebar out of
+      // sight is not left with a blank plot. Every export walker removes such a group.
+      const plot = document.querySelector('#d3-plot')!;
+      assert.deepEqual([...plot.children].map(el => [el.getAttribute('data-export-hide'), el.getAttribute('role')]), [['', 'status']]);
+      assert.match(plot.textContent ?? '', new RegExp(message.slice(0, 24).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      for (const el of svg.querySelectorAll('[data-export-hide]')) el.remove();
+      const exported = new dom.window.XMLSerializer().serializeToString(svg);
+      assert.doesNotMatch(exported, /No numeric columns found|The only numeric column is the label/);
+      assert.equal(plot.childElementCount, 0);
+    } finally { dom.window.close(); }
+  }
+  const fixed = await render({ data: 'Category,Value\nA,2\nB,3' });
+  try {
+    assert.deepEqual(fixed.extras.inputNotices, {});
+    assert.ok(fixed.document.querySelector('#d3-plot')?.childElementCount);
+  } finally { fixed.dom.window.close(); }
+});
 
 test('Pareto ranks actual rows and shares cumulative meaning with the SVG and accessible table', async () => {
   const { dom, document, state } = await render({ chartType: 'pareto', data: 'Cause,Count\nSmall,2\nLarge,6\nSmall,2\nMissing,', paretoThreshold: 70 });

@@ -51,6 +51,31 @@ test('CLI flags resize fixed px and mm artboards before creating the share link'
   }
 });
 
+test('timed layers and artboards keep frame zero and warn once for a still', async t => {
+  for (const boxes of [
+    doc('px', 400, 300).boxes.map(box => box.id === 'fill' ? { ...box, start: 1, dur: 2 } : box),
+    [...doc('px', 400, 300).boxes.map(box => box.id === 'page' ? { ...box, start: 0, dur: 1, lane: 'seq' } : box),
+      { id: 'second', kind: 'frame', x: 500, y: 0, w: 400, h: 300, start: 1, dur: 1, lane: 'seq', bg: '#ffffff' }],
+  ]) {
+    const { dir, file } = await fixture(t, { boxes });
+    const args = ['run', 'design', `--document=${file}`, '--s=page', '--export=svg', '--no-provenance'];
+    const normal = await run(dir, args);
+    assert.equal(normal.code, 0, normal.stderr);
+    assert.equal(normal.stderr.split('This document moves.').length - 1, 1);
+    assert.match(normal.stderr, /This still is its first frame\. Use --sampletimes=0,1,2/);
+    assert.match(normal.stdout, /<svg/);
+    const strict = await run(dir, [...args, '--strict']);
+    assert.equal(strict.code, 2, strict.stderr);
+    assert.equal(strict.stdout, normal.stdout);
+    const sampled = await run(dir, [...args, '--sampletimes=0,1']);
+    assert.doesNotMatch(sampled.stderr, /This document moves/);
+  }
+  const { dir, file } = await fixture(t, doc('px', 400, 300));
+  const still = await run(dir, ['run', 'design', `--document=${file}`, '--s=page', '--export=svg', '--strict', '--no-provenance']);
+  assert.equal(still.code, 0, still.stderr);
+  assert.doesNotMatch(still.stderr, /Warning:/);
+});
+
 test('CLI refuses mixed sizes with exit 2 and lists what --s accepts: each id, with its name', async t => {
   const document = doc();
   (document.boxes as Record<string, unknown>[]).push({ ...document.boxes[0]!, id: 'second', name: 'Northwind', w: 800 });

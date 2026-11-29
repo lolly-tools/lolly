@@ -5,7 +5,7 @@ description: "Operate the Lolly Chart tool (chart) using its declared inputs and
 
 # Chart
 
-Tool ID: `chart`. Tool version: `1.31.0`. Engine range: `^1.348.0`.
+Tool ID: `chart`. Tool version: `1.31.1`. Engine range: `^1.348.0`.
 
 Charts from first paste to advanced visualisation - 35 vector families, 3-D scenes, flights, motion and styles from the design system.
 

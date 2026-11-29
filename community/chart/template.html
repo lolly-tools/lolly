@@ -48,6 +48,8 @@
     try { document.dispatchEvent(new CustomEvent('tool:ready')); } catch (e) {}
   }
 
+  if (state.data.inputError) { fireReady(); return; }
+
   if (ROOT.__lollyChart3d && typeof ROOT.__lollyChart3d.dispose === 'function') {
     try { ROOT.__lollyChart3d.dispose(); } catch (e) {}
     ROOT.__lollyChart3d = null;
@@ -124,6 +126,7 @@
     if (ready) return; ready = true;
     try { document.dispatchEvent(new CustomEvent('tool:ready')); } catch (e) {}
   }
+  if (state.data.inputError) { fireReady(); return; }
   function loadOnce(name, src, present) {
     if (present()) return Promise.resolve();
     window[name] = window[name] || new Promise(function (resolve, reject) {
@@ -490,6 +493,18 @@
     svg.attr('viewBox', '0 0 '+W+' '+H).attr('width', W).attr('height', H);
     d3.select(bgEl).attr('width', W).attr('height', H).attr('fill', cfg.transparent ? 'none' : (isHex(cfg.background) ? cfg.background : '#ffffff'));
     var root = d3.select(plotEl); root.selectAll('*').remove();
+    if (data.inputError) {
+      /* The reason sits under its input in the sidebar. On a phone the sidebar is out of
+         sight, so the canvas says why the plot is empty too. Authoring guidance, never
+         chart content: every export walker removes the group. */
+      var hintSize = clamp(W / 44, 13, 20);
+      var hintInk = isHex(cfg.textColor) ? cfg.textColor : autoInk(cfg.transparent ? '#ffffff' : cfg.background);
+      var hint = root.append('g').attr('data-export-hide', '').attr('role', 'status');
+      drawTextLines(hint, wrapToWidth(data.inputError.text, Math.max(80, W - 96), hintSize, 400, 6), W / 2, H / 2, 'middle', hintSize, 400, hintInk, 0.6, 'center');
+      /* Measuring the line left its words in the hidden measuring node, which is exported. */
+      clearMeasure();
+      return;
+    }
 
     var cats = (data.categories || []).slice();
     var series = (data.series || []).map(function (s) { return { name: s.name, values: (s.values||[]).slice() }; });

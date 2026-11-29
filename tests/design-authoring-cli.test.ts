@@ -88,7 +88,7 @@ test('compile and validate --inputs lower authoring for Design', () => withDocs(
   assert.equal(rows.length, 51);
   assert.ok(rows.every((row) => Object.keys(row).every((k) => !k.startsWith('$'))));
   assert.equal(compiled.json.document.values.$styles, undefined);
-  const valid = lolly(['validate', 'design', '--document', `--inputs=${good}`], state);
+  const valid = lolly(['validate', 'design', '--document', '--json', `--inputs=${good}`], state);
   assert.equal(valid.status, 0, valid.stderr);
   assert.equal(valid.json.ok, true, JSON.stringify(valid.json.errors));
   const refused = lolly(['validate', 'design', '--document', `--inputs=${broken}`], state);
