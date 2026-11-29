@@ -75,6 +75,8 @@
       "properties": {
         "id": { "type": "string" },
         "named": { "type": "boolean" },
+        "sizeSet": { "type": "string" },
+        "dpi": { "type": "number", "exclusiveMinimum": 0 },
         "width": { "type": "number" },
         "height": { "type": "number" },
         "unit": { "$ref": "#/$defs/unit" },
@@ -96,7 +98,7 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["width", "height", "unit"],
-          "properties": { "width": { "type": "number" }, "height": { "type": "number" }, "unit": { "$ref": "#/$defs/unit" } }
+          "properties": { "width": { "type": "number" }, "height": { "type": "number" }, "unit": { "$ref": "#/$defs/unit" }, "dpi": { "type": "number", "exclusiveMinimum": 0 } }
         },
         "sizeSetBy": { "enum": ["input", "export"], "description": "input: an input in `inputs` sets the size, so pass no export size. export: pass exportDims as width, height and unit." },
         "gaps": {

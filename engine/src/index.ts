@@ -1392,3 +1392,6 @@ export type { AssetFontFace, RefusedFontAsset } from './font-assets.ts';
 export { designVariants, newDesignToolDraft, makeDesignInput, addArtboardChoice } from './design-tool/draft.ts';
 
 export { DESIGN_MAX_GRADIENT_STOPS } from '@lolly-tools/core/design-v1';
+
+export { sizeSetsReading, sizeSetsReadingOf } from './size-sets.ts';
+export type { SizeSetsReading, SizeSetProblem } from './size-sets.ts';

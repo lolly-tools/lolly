@@ -8,9 +8,10 @@ import { validateDesignValues, designSelection, type DesignInputV1 } from '@loll
 import { authoringBrief, authoringErrorMessage } from './authoring.ts';
 import { loadDesignToolPackage } from './design-tool.ts';
 import { designExportSize } from '../../../engine/src/design-tool/policy.ts';
+import type { SizeOptions, SizedBatchRow } from './size-sets.ts';
 import { refused, usageError } from './exit-codes.ts';
 
-export interface BatchSourceOptions { document?: string; tool?: string; trustTool?: boolean; renderFlags?: Record<string, string> }
+export interface BatchSourceOptions extends SizeOptions { document?: string; tool?: string; trustTool?: boolean; renderFlags?: Record<string, string> }
 export interface BatchSource {
   receipt: { kind: 'document' | 'tool'; path: string; sha256: string };
   toolId: string;
@@ -36,7 +37,7 @@ export async function loadBatchSource(options: BatchSourceOptions): Promise<Batc
   let document: unknown;
   try { if (options.document) document = JSON.parse(bytes.toString('utf8')); }
   catch { throw refused('--document: expected a JSON document.', 'AUTHORING_INVALID'); }
-  const brief = options.document ? await authoringBrief({}) : undefined;
+  const brief = options.document ? await authoringBrief(options.renderFlags?.file ? { file: options.renderFlags.file } : {}) : undefined;
   let lowered: ReturnType<typeof expandDesignAuthoringDocument> | undefined;
   try { if (options.document) lowered = expandDesignAuthoringDocument(document, { brief }); }
   catch (error) { throw refused(authoringErrorMessage(error), 'AUTHORING_INVALID'); }
@@ -102,7 +103,7 @@ export function sourceBatchRows(text: string, source?: BatchSource): BatchRow[] 
   catch (error) { throw refused(error instanceof Error ? error.message : String(error), 'AUTHORING_INVALID'); }
 }
 
-export function sourceBatchFilename(row: BatchRow, index: number, format: string): string {
+export function sourceBatchFilename(row: SizedBatchRow, index: number, format: string): string {
   const name = row.filename?.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return `${name || index}.${format}`;
+  return `${name || row.sourceRow || index}${row.size ? `-${row.size.id}` : ''}.${format}`;
 }

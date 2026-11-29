@@ -26,6 +26,7 @@ import { checkTransformOutput, transformOutputKind } from './transform-output.ts
 import { EXIT, exitCodeFor, usageError } from './exit-codes.ts';
 import { warn } from './output.ts';
 import { loadBatchSource, sourceBatchRows, sourceBatchFilename, type BatchSourceOptions } from './batch-source.ts';
+import { sizeBatchRows, sizeParams } from './size-sets.ts';
 import { runDesignToolPackage } from './design-tool.ts';
 import { isFileTransform } from '@lolly-tools/node-shell/transform-tool';
 
@@ -85,6 +86,7 @@ export async function batchTemplateCli(toolIds: string[], opts: { json?: boolean
  */
 export interface BatchRowRecord {
   row: number;
+  size?: string;
   toolId: string;
   ok: boolean;
   /** Where the file was written (present only when the row succeeded). */
@@ -103,7 +105,7 @@ export async function runBatchCli(csvPath: string, opts: BatchSourceOptions & { 
     throw usageError(`Cannot read the batch file "${csvPath}" (${(e as Error).message}).`, 'INPUT_UNREADABLE');
   }
   const source = await loadBatchSource(opts);
-  const rows = sourceBatchRows(text, source);
+  const rows = await sizeBatchRows(sourceBatchRows(text, source), opts);
   if (!rows.length) {
     const message = 'No batch rows found. Expected a header row with a `toolId` column, then one row per render.';
     process.stderr.write(message + '\n');
@@ -168,19 +170,19 @@ export async function runBatchCli(csvPath: string, opts: BatchSourceOptions & { 
     const code = exitCodeFor(e);
     if (SEVERITY.indexOf(code) > SEVERITY.indexOf(worst)) worst = code;
   };
-  if (source) {
+  if (source || opts.sizes || opts.sizeEntry) {
     const names = new Set<string>();
     for (const [index, row] of rows.entries()) {
-      const format = row.format ?? source.formats[0]!;
+      const format = row.format ?? source?.formats[0] ?? (await rowTool(row.toolId)).format;
       try {
-        source.validate(row);
+        source?.validate(row);
         const name = sourceBatchFilename(row, index + 1, format);
         if (names.has(name)) throw Object.assign(new Error(`/filename: duplicate output "${name}".`), { exit: EXIT.REFUSED });
         names.add(name);
       } catch (error) {
         failed++;
         record(error);
-        records.push({ row: index + 1, toolId: row.toolId, ok: false, format, exit: exitCodeFor(error), error: (error as Error).message });
+        records.push({ row: row.sourceRow ?? index + 1, ...(row.size ? { size: row.size.id } : {}), toolId: row.toolId, ok: false, format, exit: exitCodeFor(error), error: (error as Error).message });
         process.stderr.write(`row ${index + 1}: ${(error as Error).message}\n`);
       }
     }
@@ -191,7 +193,8 @@ export async function runBatchCli(csvPath: string, opts: BatchSourceOptions & { 
     const row = rows[i]!;
     // Per-row output settings ride in `params` as reserved keys - parseUrlState reads
     // them exactly as it would from a URL (`?width=…`), so there's one contract.
-    const params = source ? source.params(row) : { ...row.params };
+    const params = source ? source.params(row) : { ...opts.renderFlags, ...row.params };
+    if (row.size) Object.assign(params, sizeParams(row.size));
     if (row.width) params.width = String(row.width);
     if (row.height) params.height = String(row.height);
     if (row.unit) params.unit = row.unit;
@@ -208,7 +211,7 @@ export async function runBatchCli(csvPath: string, opts: BatchSourceOptions & { 
     }
     const tool = source ? { format: source.formats[0]!, transform: false, formats: source.formats, fileInput: null, containerChoices: [] } : await rowTool(row.toolId);
     const seq = String(i + 1).padStart(pad, '0');
-    if (tool.transform) {
+    if (tool.transform && !row.size) {
       const done = await runTransformRow(row, params, tool, { outDir, seq, index: i + 1 });
       records.push(done.record);
       if (done.record.ok) { ok++; continue; }
@@ -223,17 +226,18 @@ export async function runBatchCli(csvPath: string, opts: BatchSourceOptions & { 
     }
     const fmt = row.format ?? tool.format;
     const base = row.filename ? batchSlug(row.filename.replace(/\.[^.]+$/, '')) : batchSlug(row.toolId);
-    const outputPath = join(outDir, source ? sourceBatchFilename(row, i + 1, fmt) : `${seq}-${base}.${fmt}`);
+    const outputPath = join(outDir, source || row.size ? sourceBatchFilename(row, i + 1, fmt) : `${seq}-${base}.${fmt}`);
     try {
+      if (source?.package && row.size) throw Object.assign(new Error(`Size ${row.size.id}: this rules tool does not follow the canvas size.`), { exit: EXIT.REFUSED });
       if (source?.package) await runDesignToolPackage(source.receipt.path, { ...params, output: outputPath, export: fmt, 'trust-tool': '1' }, source.package);
-      else await runToolCli({ toolId: row.toolId, params, inputValues: source?.inputValues(row), outputPath, format: row.format ?? fmt });
+      else await runToolCli({ toolId: row.toolId, params, requestedSize: row.size, inputValues: source?.inputValues(row), outputPath, format: row.format ?? fmt });
       ok++;
-      records.push({ row: i + 1, toolId: row.toolId, ok: true, output: outputPath, format: fmt, exit: EXIT.OK });
+      records.push({ row: row.sourceRow ?? i + 1, ...(row.size ? { size: row.size.id } : {}), toolId: row.toolId, ok: true, output: outputPath, format: fmt, exit: EXIT.OK });
     } catch (e) {
       failed++;
       record(e);
       records.push({
-        row: i + 1, toolId: row.toolId, ok: false, format: fmt,
+        row: row.sourceRow ?? i + 1, ...(row.size ? { size: row.size.id } : {}), toolId: row.toolId, ok: false, format: fmt,
         exit: exitCodeFor(e), error: (e as Error).message,
       });
       process.stderr.write(`✗ row ${i + 1} (${row.toolId}): ${(e as Error).message}\n`);

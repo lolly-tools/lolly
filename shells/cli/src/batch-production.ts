@@ -24,6 +24,8 @@ import { readToolFile, loadToolOrThrow } from './run.ts';
 import { describeEnvironment, formatReadiness } from './environment.ts';
 import { emitResult } from './envelope.ts';
 import { usageError, EXIT, exitCodeFor } from './exit-codes.ts';
+import { sizeBatchRows, sizeFrame } from './size-sets.ts';
+import type { ResolvedSizeEntryV1 } from '@lolly-tools/core/size-sets-v1';
 import { batchSlug } from './batch.ts';
 import type { BatchRowRecord } from './batch.ts';
 import { loadBatchSource, sourceBatchRows, sourceBatchFilename, type BatchSourceOptions, type BatchSource } from './batch-source.ts';
@@ -43,6 +45,7 @@ export interface ProductionBatchOptions extends BatchSourceOptions {
   json?: boolean;
 }
 interface Job {
+  size?: ResolvedSizeEntryV1;
   row: number;
   toolId: string;
   toolVersion: string;
@@ -127,12 +130,13 @@ export async function planProductionBatch(
 ): Promise<{ jobs: Job[]; context: string; snapshot: Snapshot }> {
   const csvText = await readFile(path, 'utf8');
   const source = await loadBatchSource(options);
-  const rows = sourceBatchRows(csvText, source);
+  const rows = await sizeBatchRows(sourceBatchRows(csvText, source), options);
   if (!rows.length) throw usageError('The batch has no data rows.', 'EMPTY_BATCH');
   const roots = contentRoots();
   const environment = await describeEnvironment();
   for (const source of [
     ...roots.toolRoots,
+    ...(options.renderFlags?.file ? [resolve(options.renderFlags.file)] : []),
     roots.catalogRoot,
     ...roots.assetRoots.map((root) => root.dir),
   ]) {
@@ -145,6 +149,7 @@ export async function planProductionBatch(
   const root = repoRoot();
   const contentHash = await treeHash([
     ...roots.toolRoots,
+    ...(options.renderFlags?.file ? [resolve(options.renderFlags.file)] : []),
     roots.catalogRoot,
     ...roots.assetRoots.map((root) => root.dir),
     join(resolveStateDir().dir, 'design-systems'),
@@ -183,7 +188,7 @@ export async function planProductionBatch(
   const jobs: Job[] = [];
   const outputNames = new Set<string>();
   for (const [index, row] of rows.entries()) {
-    const files: string[] = source ? [source.receipt.path] : [];
+    const files: string[] = [...(source ? [source.receipt.path] : []), ...(options.renderFlags?.file ? [resolve(options.renderFlags.file)] : [])];
     try {
       source?.validate(row);
       const tool = source?.package?.tool ?? await loadToolOrThrow(row.toolId, readToolFile);
@@ -191,7 +196,7 @@ export async function planProductionBatch(
         ...row.params,
         ...(!source ? { toolId: row.toolId } : {}),
         ...(row.format ? { format: row.format } : {}),
-        ...(row.filename ? { filename: row.filename } : {}),
+        ...(row.filename ? { filename: row.filename } : row.size ? { filename: String(row.sourceRow) } : {}),
         ...(row.width ? { width: row.width } : {}),
         ...(row.height ? { height: row.height } : {}),
         ...(row.unit ? { unit: row.unit } : {}),
@@ -229,7 +234,8 @@ export async function planProductionBatch(
         }
       }
       const format = row.format ?? source?.formats[0] ?? tool.manifest.render.formats[0] ?? 'svg';
-      const sourceName = source ? sourceBatchFilename(row, index + 1, format) : undefined;
+      if (row.size && (source || tool.manifest.id !== 'design')) sizeFrame(tool.manifest, source?.inputValues(row) ?? {}, row.size, format, source?.params(row).s);
+      const sourceName = source || row.size ? sourceBatchFilename(row, index + 1, format) : undefined;
       if (sourceName && outputNames.has(sourceName)) throw Object.assign(new Error(`/filename: duplicate output "${sourceName}".`), { exit: EXIT.REFUSED });
       if (sourceName) outputNames.add(sourceName);
       const requires = tool.manifest.requires ?? [];
@@ -269,7 +275,8 @@ export async function planProductionBatch(
         requires.every((api) => ['tokens', 'text', 'images', 'pdf'].includes(api));
       const provenance = source ? source.params(row) : row.params;
       jobs.push({
-        row: index + 1,
+        row: row.sourceRow ?? index + 1,
+        ...(row.size ? { size: row.size } : {}),
         toolId: row.toolId,
         toolVersion: tool.manifest.version,
         format,
@@ -288,7 +295,7 @@ export async function planProductionBatch(
           sourceName ?? `${String(index + 1).padStart(pad, '0')}-${row.filename ? batchSlug(row.filename.replace(/\.[^.]+$/, '')) : tool.manifest.hooks?.exportFile ? '*' : batchSlug(row.toolId)}.${tool.manifest.hooks?.exportFile ? '*' : format}`
         ),
         csv: toCSV(Object.keys(cells), [cells]),
-        fingerprint: digest(JSON.stringify({ context, cells, external, renderFlags: source?.renderFlags })),
+        fingerprint: digest(JSON.stringify({ context, cells, external, renderFlags: options.renderFlags, size: row.size })),
         reusable,
         files,
         readiness: formatReadiness([format], environment),
@@ -296,7 +303,8 @@ export async function planProductionBatch(
     } catch (error) {
       const format = row.format ?? 'svg';
       jobs.push({
-        row: index + 1,
+        row: row.sourceRow ?? index + 1,
+        ...(row.size ? { size: row.size } : {}),
         toolId: row.toolId,
         toolVersion: 'unknown',
         format,
@@ -521,7 +529,7 @@ export async function productionBatchCli(
         if (
           !selected.size ||
           [...selected].some(
-            (row) => !Number.isInteger(row) || row < 1 || row > planned.jobs.length
+            (row) => !Number.isInteger(row) || row < 1 || row > Math.max(...planned.jobs.map(job => job.row))
           )
         )
           throw usageError('--rows must name valid 1-based row numbers.', 'BAD_INPUT');
@@ -537,7 +545,7 @@ export async function productionBatchCli(
           snapshot: planned.snapshot,
           planId,
         };
-        const exit = planned.snapshot.template && planned.jobs.some(job => job.error) ? EXIT.REFUSED : EXIT.OK;
+        const exit = (planned.snapshot.template || options.sizes) && planned.jobs.some(job => job.error) ? EXIT.REFUSED : EXIT.OK;
         if (options.json) await emitResult(result, exit);
         else process.stdout.write(JSON.stringify(result, null, 2) + '\n');
         return exit;
@@ -604,6 +612,7 @@ export async function productionBatchCli(
         if (job.error) {
           journal.rows.push({
             row: job.row,
+            ...(job.size ? { size: job.size.id } : {}),
             toolId: job.toolId,
             format: job.format,
             fingerprint: job.fingerprint,
@@ -650,6 +659,7 @@ export async function productionBatchCli(
             ...(options.document ? [`--document=${sourcePath ?? resolve(options.document)}`] : []),
             ...(options.tool ? [`--tool=${sourcePath ?? resolve(options.tool)}`] : []),
             ...(options.trustTool ? ['--trust-tool'] : []),
+            ...(job.size ? [`--size-entry=${JSON.stringify(job.size)}`] : []),
             ...(options.renderFlags ? [`--render-flags=${JSON.stringify(options.renderFlags)}`] : []),
           ],
           { stdio: ['ignore', 'pipe', 'pipe'] }
@@ -705,7 +715,7 @@ export async function productionBatchCli(
           };
           if (row.ok && row.output) {
             const name = `${job.prefix}-${basename(row.output).replace(/^\d+-/, '')}`;
-            const output = planned.snapshot.template ? job.outputPattern : join(outDir, name);
+            const output = planned.snapshot.template || job.size ? job.outputPattern : join(outDir, name);
             if (!within(dir, row.output))
               throw new Error('Worker output is outside its staging directory.');
             await rename(row.output, output);
@@ -715,6 +725,7 @@ export async function productionBatchCli(
         } catch (error) {
           row = {
             row: job.row,
+            ...(job.size ? { size: job.size.id } : {}),
             toolId: job.toolId,
             format: job.format,
             ok: false,
@@ -777,7 +788,8 @@ export async function productionBatchCli(
           }
         }
         journal.cancelled = !!signalCode;
-        journal.rows.sort((a, b) => a.row - b.row);
+        const order = new Map(planned.jobs.map((job, index) => [job.fingerprint, index]));
+        journal.rows.sort((a, b) => a.row - b.row || (order.get(a.fingerprint) ?? 0) - (order.get(b.fingerprint) ?? 0));
         await persist();
       } finally {
         await rm(stage, { recursive: true, force: true });

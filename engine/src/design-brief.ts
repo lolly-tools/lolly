@@ -42,6 +42,7 @@ import type { SlideMasterV1 } from '@lolly-tools/core';
 import { roleFontSize } from '@lolly-tools/core';
 import { communicationIssues, readCommunication } from './communications.ts';
 import { brandContext } from './brand-context.ts';
+import { sizeSetsReadingOf } from './size-sets.ts';
 import { brandSystemReadingOf } from './brand-system.ts';
 import { createTokenSet, TOKEN_EXT } from './tokens.ts';
 import { readTokenAxes, axisOfKind, modeAxis } from './token-axes.ts';
@@ -417,6 +418,7 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
   const masterDeclared = facts.master ?? null;
   const master = masterDeclared ?? neutralSlideMaster();
   const brandRecord = brandSystemReadingOf(doc);
+  const sizeRecord = sizeSetsReadingOf(doc);
   const houseRules = designHouseRules(brandRecord.system?.rules);
   const icons = iconSection(doc, facts, assets, themes);
   const media = mediaSection(doc, facts, assets);
@@ -443,6 +445,8 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
     media,
     master: masterSection(master, resolve, masterDeclared ? facts.masterAsset : undefined),
     houseRules,
+    ...(sizeRecord.state === 'readable' ? { sizeSets: sizeRecord.sets } : {}),
+    ...(sizeRecord.state === 'unreadable' ? { sizeSetsProblems: sizeRecord.problems } : {}),
     ...(brandRecord.state === 'unreadable' ? { brandRecord: { state: brandRecord.state, problems: brandRecord.problems, notApplied: ['houseRules', 'roles', 'logoOrder'] } } : {}),
     skills,
     ...(leftOut.length ? { leftOut } : {}),

@@ -6,6 +6,11 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.372.0
+
+- Token documents can carry ordered size sets. The reader reports invalid entries by path, the design brief lists the sets, and intents expand a requested set against the supplied token document.
+- CLI runs and batches export one file per size through the existing canvas size signal. Fixed Design documents select a matching artboard or refuse the size. HostV1 is unchanged.
+
 ## 1.371.0
 
 - Communication rules check required lines and permitted marks on pieces with a stated kind. Lines compare normalised text and named field values, with screen and physical minimum sizes. The terminal supplies text measurements for clipping checks.

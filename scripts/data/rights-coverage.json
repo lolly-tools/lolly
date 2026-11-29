@@ -546,7 +546,7 @@
       "kind": "delivery",
       "title": "CLI batch: many renders from one CSV or TSV into a directory",
       "status": "not-assessed",
-      "code": ["shells/cli/src/batch.ts", "shells/cli/src/batch-production.ts"],
+      "code": ["shells/cli/src/batch.ts", "shells/cli/src/batch-production.ts", "shells/cli/src/size-sets.ts"],
       "note": "Each row runs the single CLI render, so a row carries what that route carries, including in the planned batch jobs with receipts and resume. The directory holds no credits index binding each file to its sources (plan 253, section 7.3)."
     },
     {

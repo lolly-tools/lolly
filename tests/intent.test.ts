@@ -78,7 +78,7 @@ test('the schemas name the same purposes, roles and surfaces as the constants', 
   const request = json('schemas/visual-intent-v1.schema.json');
   assert.deepEqual(request.properties.purpose.enum, [...INTENT_PURPOSES]);
   assert.deepEqual(request.properties.content.propertyNames.enum, Object.keys(INTENT_ROLES));
-  assert.deepEqual(request.$defs.surface.oneOf[0].properties.id.enum, INTENT_SURFACES.map((s) => s.id));
+  assert.deepEqual(request.$defs.surface.oneOf[1].properties.id.enum, INTENT_SURFACES.map((s) => s.id));
   assert.equal(request.properties.prompt.maxLength, INTENT_LIMITS.promptChars);
   const sidecar = json('schemas/tool-intents-v1.schema.json');
   assert.deepEqual(sidecar.$defs.intent.properties.purpose.enum, [...INTENT_PURPOSES]);
@@ -577,4 +577,34 @@ test('an intent carries its communication id without changing purpose or tool se
   const opaque = await resolveIntent(ask({ communication: 'another-system/kind' }), tools);
   assert.equal(opaque.communication, 'another-system/kind');
   assert.equal(opaque.outcome, plain.outcome);
+});
+
+test('intent size sets expand in order, carry dpi and require canvas followers or declared surfaces', async () => {
+  const { TOKEN_EXT } = await import('../engine/src/token-ext.ts');
+  const tokenDocument = { $extensions: { [TOKEN_EXT]: { sizeSets: [{ id: 'notice', label: 'Notice', sizes: [
+    { id: 'door-card', label: 'Door card', width: 148, height: 210, unit: 'mm', dpi: 300 },
+    { id: 'social-square' },
+    { id: 'side-panel', label: 'Side panel', width: 300, height: 250, unit: 'px' },
+  ] }] } } };
+  const request = ask({ surfaces: [{ set: 'notice', format: 'png' }] });
+  assert.ok(validRequest(request), JSON.stringify(validRequest.errors));
+  const follower = tool({ id: 'following', render: { followsCanvasSize: true, formats: ['png'] } });
+  const answer = await resolveIntent(request, [follower], { tokenDocument });
+  assert.ok(validAnswer(answer), JSON.stringify(validAnswer.errors));
+  assert.deepEqual(answer.surfaces.map(row => row.surface.id), ['door-card', 'social-square', 'side-panel']);
+  assert.deepEqual(answer.surfaces.map(row => row.chosen?.sizeSetBy), ['export', 'export', 'export']);
+  assert.equal(answer.surfaces[0]!.chosen!.exportDims.dpi, 300);
+  assert.deepEqual(answer, await resolveIntent(request, [follower], { tokenDocument }));
+  const fixed = await resolveIntent(request, [tool({ id: 'fixed' })], { tokenDocument });
+  assert.ok(fixed.surfaces.every(row => row.status === 'refused'));
+  const declared = await resolveIntent(request, [tool({ id: 'fixed', intents: [{ purpose: 'promote', surfaces: { 'social-square': {} } }] })], { tokenDocument });
+  assert.equal(declared.surfaces[1]!.chosen?.toolId, 'fixed');
+  assert.equal(parseVisualIntent(request).ok, false);
+  const duplicate = parseVisualIntent(ask({ surfaces: [{ set: 'notice' }, { id: 'social-square' }] }), { tokenDocument });
+  assert.equal(duplicate.ok, false);
+  const changed = structuredClone(tokenDocument);
+  changed.$extensions[TOKEN_EXT]!.sizeSets[0]!.sizes[0]!.width = 149;
+  assert.notEqual(answer.intentDigest, (await resolveIntent(request, [follower], { tokenDocument: changed })).intentDigest);
+  changed.$extensions[TOKEN_EXT]!.sizeSets[0]!.sizes[0]!.width = 1e10;
+  assert.equal(parseVisualIntent(request, { tokenDocument: changed }).ok, false);
 });

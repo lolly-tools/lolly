@@ -62,7 +62,7 @@ import { DESIGN_STILL_RASTER_FORMATS, type DesignExportRouteRecord } from '../..
 import { note, warn, writeOut, isStrict } from './output.ts';
 import { checkRunInputs, reportMissingAssets } from './input-findings.ts';
 import { settleThemeChoices } from './token-axes-report.ts';
-import { EXIT, usageError, unavailableHere, refused, authError } from './exit-codes.ts';
+import { EXIT, exitCodeFor, usageError, unavailableHere, refused, authError } from './exit-codes.ts';
 import { themeRuns, themedOutputPath, themesPlan, singleThemeChoice, runAllThemes } from './themes.ts';
 
 /**
@@ -80,6 +80,7 @@ function hookExecutorOpts(): { hookExecutor?: ReturnType<typeof createNodeHookEx
 }
 
 interface RunToolCliArgs {
+  requestedSize?: import('@lolly-tools/core/size-sets-v1').ResolvedSizeEntryV1;
   inputValues?: Record<string, unknown>;
   /** Original argv flags, including flags consumed by the entry point. */
   cliFlags?: Record<string, string>;
@@ -331,6 +332,7 @@ export async function runToolCli(args: RunToolCliArgs): Promise<void> {
     args = { ...args, params, inputValues: value as Record<string, unknown> };
   }
   refuseLinkPaths(args.linkParams);
+  if (args.params.sizes !== undefined) return runToolCliSizes(args);
   // `--themes=light,dark` (plan 291 M4, E24): one export per theme, each the run below
   // with that theme's `_themes` choice, written to <stem>-<theme>.<ext>.
   const themes = themesPlan(args.params, args.outputPath);
@@ -372,6 +374,33 @@ export async function runToolCli(args: RunToolCliArgs): Promise<void> {
   } else process.stderr.write(JSON.stringify({ report: last.report, attempts: run.attempts.map(a => a.report) }) + '\n');
   try { await requireProduction(last.report, last.bytes, contract); } catch (error) { throw refused((error as Error).message, 'PRODUCTION_VERIFICATION_FAILED'); }
   if (args.outputPath) await writeFile(args.outputPath, last.bytes); else await writeOut(Buffer.from(last.bytes));
+}
+
+/** Each requested size uses the same single-render path. */
+async function runToolCliSizes(args: RunToolCliArgs): Promise<void> {
+  if (args.outputPath === '-') throw usageError('--sizes writes one file per size and cannot write to stdout.', 'CONFLICTING_FLAGS');
+  if (args.share || args.params.themes || args.params['production-repairs'] || ['width', 'height', 'unit', 'dpi'].some(key => args.params[key] !== undefined))
+    throw usageError('--sizes cannot combine with --share, --themes, --production-repairs or explicit dimensions.', 'CONFLICTING_FLAGS');
+  const { requestedSizes, sizeParams, sizeOutputPath } = await import('./size-sets.ts');
+  const sizes = await requestedSizes(args.params.sizes!, args.params.file);
+  const tool = await loadToolOrThrow(args.toolId, args.fetchFile ?? readToolFile);
+  const output = args.outputPath ?? args.params.filename ?? '1';
+  const format = args.format ?? args.params.format ?? formatFromOutput(output, tool.manifest.render.formats) ?? tool.manifest.render.formats[0]!;
+  const replay = takesStdin(args) ? await readStdin() : null;
+  const { sizes: _set, ...rest } = args.params;
+  let failure: unknown;
+  try {
+    for (const size of sizes) {
+      if (replay) stdinReplay = { bytes: replay, used: false };
+      try {
+        await runToolCli({ ...args, params: { ...rest, ...sizeParams(size) }, requestedSize: size, format, outputPath: sizeOutputPath(output, size, format) });
+      } catch (error) {
+        process.stderr.write(`Size ${size.id}: ${(error as Error).message}\n`);
+        if (!failure || exitCodeFor(error) > exitCodeFor(failure)) failure = error;
+      }
+    }
+  } finally { stdinReplay = null; }
+  if (failure) throw failure;
 }
 
 /** `runToolCli` once per theme of a `--themes` value, against the active design system's themes. */
@@ -439,7 +468,7 @@ export async function designSystemForRun(
   return { runDesignSystem: null, pageDesignSystem: doc };
 }
 
-async function runToolCliCandidate({ toolId, inputValues, cliFlags = {}, params, repeated = {}, outputPath, format, share, verify, htmlFallback, text, rejectUnknown = false, toleratedUnknown, linkParams, fetchFile: fetchFileOverride, browserTier = true, files = [], intentRecord = null }: RunToolCliArgs, capture?: (value: { bytes: Uint8Array; contract: import('@lolly/engine').ProductionSpec; report: import('@lolly/engine').ProductionReport }) => void): Promise<void> {
+async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlags = {}, params, repeated = {}, outputPath, format, share, verify, htmlFallback, text, rejectUnknown = false, toleratedUnknown, linkParams, fetchFile: fetchFileOverride, browserTier = true, files = [], intentRecord = null }: RunToolCliArgs, capture?: (value: { bytes: Uint8Array; contract: import('@lolly/engine').ProductionSpec; report: import('@lolly/engine').ProductionReport }) => void): Promise<void> {
   if ((params.fields !== undefined || Object.keys(params).some(key => key.startsWith('field.'))) && (toolId !== 'design' || params.document === undefined))
     throw usageError('--fields and --field.<id> require run design --document=<design.json|->.', 'UNSUPPORTED_FLAG');
   const productionPath = params.production, productionReference = params['production-reference'], productionReport = params['production-report'];
@@ -478,6 +507,10 @@ async function runToolCliCandidate({ toolId, inputValues, cliFlags = {}, params,
   // directly rather than through parseUrlState (which treats it as reserved
   // and never surfaces it in `values`).
   const tool = await loadToolOrThrow(toolId, fetchFile, { lang: normalizeLang(params.lang) ?? undefined });
+  if (requestedSize && tool.manifest.id !== 'design') {
+    const { sizeFrame } = await import('./size-sets.ts');
+    sizeFrame(tool.manifest, {}, requestedSize, format ?? tool.manifest.render.formats[0]!);
+  }
   // Whether the browser-free route may draw this tool, judged on the files as loaded,
   // before the annotation below changes the template.
   const resvgTool = toolAdmission(tool);
@@ -557,13 +590,14 @@ async function runToolCliCandidate({ toolId, inputValues, cliFlags = {}, params,
     catch (error) { throw usageError((error as Error).message, 'SAMPLES_INVALID'); }
   })();
   if (inputValues) parsedUrl.values = { ...inputValues, ...parsedUrl.values } as typeof parsedUrl.values;
-  const { values, format: paramFormat, width, height, unit, dpi, password, c2pa, bleed, imprint, durable, depth, hdr, filename, cuts, sampleTimes, motionBlur, sequenceRange, profile: pressProfileParam, designVersion: designvParam, slide, video, emoji: emojiParam, emojiFx: emojiFxParam, emojiStyle: emojiStyleParam, licence: licenceParam } = parsedUrl;
+  const { values, format: paramFormat, width, height, unit, dpi, password, c2pa, bleed, imprint, durable, depth, hdr, filename, cuts, sampleTimes, motionBlur, sequenceRange, profile: pressProfileParam, designVersion: designvParam, slide: requestedSlide, video, emoji: emojiParam, emojiFx: emojiFxParam, emojiStyle: emojiStyleParam, licence: licenceParam } = parsedUrl;
+  let slide = requestedSlide;
 
   // `lolly run design --file=<tokens.json>` (plan 291 M4): the design system the document
   // is lowered, resolved and exported in, the way `lolly package --file` and
   // `lolly check --file` read the flag. With no --file, an active terminal system travels to
   // the browser tier below, so the web shell resolves links where this runtime does.
-  const { runDesignSystem, pageDesignSystem } = await designSystemForRun(tool.manifest.id, params.file, share);
+  const { runDesignSystem, pageDesignSystem } = await designSystemForRun(requestedSize ? 'design' : tool.manifest.id, params.file, share);
 
   // The host is built HERE, after the query is decrypted, expanded and parsed,
   // because `--designv=` is a render param like any other: the design-system
@@ -1069,6 +1103,10 @@ async function runToolCliCandidate({ toolId, inputValues, cliFlags = {}, params,
 
   // The runtime resolves asset refs (catalog ids → AssetRefs with a `format`), which
   // the matchExportFormat default below reads - so it's created before format resolution.
+  if (requestedSize) {
+    const { sizeFrame } = await import('./size-sets.ts');
+    slide = sizeFrame(tool.manifest, values as Record<string, unknown>, requestedSize, format ?? paramFormat ?? formatFromOutput(outputPath ?? '', tool.manifest.render.formats) ?? tool.manifest.render.formats[0]!, slide);
+  }
   // `--width`/`--height`/`--unit` are the canvas size the hooks lay out for (engine
   // 1.293), the same CSS pixels the web shell hands a tool for that size.
   const runtime = await createRuntime(tool, host, values, {
@@ -2118,7 +2156,7 @@ export const CLI_FLAGS = new Set([
   'rights',
   // `lolly run design --document=<design.json|->` (plan 291 W5): a whole Design
   // document, authoring keys lowered, read by applyDesignDocument above.
-  'document', 'fields',
+  'document', 'fields', 'sizes',
   // `--themes=<a,b|all>` (plan 291 M4): one export per theme, read by runToolCli.
   'themes', 'theme',
   // `lolly run design --file=<tokens.json>` (plan 291 M4): the design system the

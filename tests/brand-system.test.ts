@@ -184,3 +184,47 @@ test('communication schema mirrors and the token document enforce the same struc
   assert.equal(validate({ $extensions: { [TOKEN_EXT]: { communications: [{ id: 'service-notice' }] } } }), false);
   assert.equal(validate({ $extensions: { 'foreign.vendor': { retained: true } } }), true);
 });
+
+test('size sets preserve order, resolve named surfaces and refuse invalid entries by path', async () => {
+  const { sizeSetsReading, sizeSetsReadingOf } = await import('../engine/src/size-sets.ts');
+  const value = [{ id: 'notice', label: 'Notice', sizes: [
+    { id: 'door-card', label: 'Door card', width: 148, height: 210, unit: 'mm', dpi: 300 },
+    { id: 'social-square' },
+    { id: 'side-panel', label: 'Side panel', width: 300, height: 250, unit: 'px' },
+  ] }];
+  const doc = { $extensions: { [TOKEN_EXT]: { sizeSets: value } } };
+  const before = structuredClone(doc);
+  const reading = sizeSetsReadingOf(doc);
+  assert.equal(reading.state, 'readable');
+  assert.deepEqual(reading.sets[0]!.sizes.map(size => size.id), ['door-card', 'social-square', 'side-panel']);
+  assert.deepEqual(reading.sets[0]!.sizes[1], { id: 'social-square', width: 1080, height: 1080, unit: 'px' });
+  reading.sets[0]!.sizes[0]!.width = 1;
+  assert.deepEqual(doc, before);
+  assert.deepEqual(contextTokens(brandContext(doc)), doc);
+  assert.equal(sizeSetsReadingOf({}).state, 'absent');
+  for (const [sizes, pointer] of [
+    [[{ id: 'unknown' }], '/sizeSets/0/sizes/0/id'],
+    [[{ id: 'social-square' }, { id: 'social-square' }], '/sizeSets/0/sizes/1/id'],
+    [[{ ...value[0]!.sizes[0], width: 0 }], '/sizeSets/0/sizes/0/width'],
+    [[{ ...value[0]!.sizes[0], dpi: -1 }], '/sizeSets/0/sizes/0/dpi'],
+    [[{ ...value[0]!.sizes[0], unit: 'yards' }], '/sizeSets/0/sizes/0/unit'],
+  ] as const) {
+    const bad = sizeSetsReading([{ ...value[0], sizes }]);
+    assert.equal(bad.state, 'unreadable');
+    assert.deepEqual(bad.sets, []);
+    assert.ok(bad.problems.some(problem => problem.pointer === pointer));
+  }
+  assert.equal(sizeSetsReading([value[0], value[0]]).state, 'unreadable');
+  const { default: Ajv } = await import('ajv/dist/2020.js');
+  const validate = new Ajv({ strict: false }).compile(JSON.parse(readFileSync(new URL('../schemas/tokens.schema.json', import.meta.url), 'utf8')));
+  assert.ok(validate(doc));
+  assert.equal(validate({ $extensions: { [TOKEN_EXT]: { sizeSets: [{ ...value[0], sizes: [{ id: 'unknown' }] }] } } }), false);
+});
+
+test('adding size sets leaves the gallery cover context signature unchanged', async () => {
+  const { createTokenSet } = await import('../engine/src/tokens.ts');
+  const { previewContextSignature } = await import('../shells/web/src/lib/preview-recipe.ts');
+  const base = { color: { ink: { $type: 'color', $value: '#123456' } } };
+  const signature = (doc: unknown) => previewContextSignature({ tokens: { get: async () => createTokenSet(doc) } } as Parameters<typeof previewContextSignature>[0]);
+  assert.equal(await signature(base), await signature({ ...base, $extensions: { [TOKEN_EXT]: { sizeSets: [{ id: 'notice', label: 'Notice', sizes: [{ id: 'social-square' }] }] } } }));
+});

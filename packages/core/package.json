@@ -54,6 +54,7 @@
     "./brand-page-v1": "./src/brand-page-v1.ts",
     "./schema/brand-page-v1.schema.json": "./schema/brand-page-v1.schema.json",
     "./schema/communications-v1.schema.json": "./schema/communications-v1.schema.json",
+    "./size-sets-v1": "./src/size-sets-v1.ts",
     "./brand-system-v1": "./src/brand-system-v1.ts",
     "./schema/brand-system-v1.schema.json": "./schema/brand-system-v1.schema.json",
     "./partner-kit-v1": "./src/partner-kit-v1.ts",

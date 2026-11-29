@@ -140,6 +140,7 @@ export async function renderResolvedSurface(
         ...(choice.sizeSetBy === 'export'
           ? { width: String(choice.exportDims.width), height: String(choice.exportDims.height), unit: choice.exportDims.unit }
           : {}),
+        ...(choice.exportDims.dpi !== undefined ? { dpi: String(choice.exportDims.dpi) } : {}),
         ...(recording.c2pa !== undefined ? { c2pa: recording.c2pa } : {}),
       },
       outputPath: path,
@@ -217,7 +218,8 @@ export async function intentCli(positionals: readonly string[], flags: IntentCli
   const request = await readRequest(path);
   let resolution: IntentResolutionV1;
   try {
-    resolution = await resolveIntent(request, await intentTools());
+    const { briefSource } = await import('./system.ts');
+    resolution = await resolveIntent(request, await intentTools(), { tokenDocument: (await briefSource({})).doc });
   } catch (err) {
     if (err instanceof IntentInvalidError) {
       throw new CliError(err.message, EXIT.REFUSED, 'INTENT_INVALID', JSON.stringify(err.errors));

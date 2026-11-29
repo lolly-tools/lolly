@@ -186,6 +186,7 @@ export interface IntentFreeTextV1 {
 
 /** Where a piece will be seen: a named surface, or a size. `format` asks for one output format. */
 export type IntentSurfaceRequestV1 =
+  | { set: string; format?: string }
   | { id: string; format?: string }
   | { width: number; height: number; unit?: IntentSurfaceUnitV1; format?: string };
 
@@ -354,6 +355,8 @@ export interface IntentResolvedSurfaceV1 {
   height: number;
   unit: IntentSurfaceUnitV1;
   medium: IntentMediumV1;
+  sizeSet?: string;
+  dpi?: number;
   format?: string;
 }
 
@@ -384,6 +387,7 @@ export interface IntentNoteV1 {
 
 /** The size to ask the render path for. */
 export interface IntentExportDimsV1 {
+  dpi?: number;
   width: number;
   height: number;
   unit: IntentSurfaceUnitV1;

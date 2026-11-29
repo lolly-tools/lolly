@@ -11,6 +11,7 @@
  * chooses and calls again. It renders by calling `lolly_render` with what comes back.
  * Errors carry a stable code (`INTENT_TOOL_CODES`); the call never throws.
  */
+import { readProfileTokenDocument } from '@lolly-tools/node-shell/design-brief';
 import { TOOL_INTENTS_FILE, type IntentToolFactsV1 } from '@lolly-tools/core/intent-v1';
 import { INTENT_RECORD_CODES, IntentInvalidError, intentRecordFor, intentRecordWords, loadIntentTools, resolveIntent } from '@lolly/engine';
 import type { C2paIntentRecord, IntentRecordOutcome } from '@lolly/engine';
@@ -133,7 +134,7 @@ export async function intentRenderSettings(args: Record<string, unknown>, toolId
   if (recordIntent === false && recordPrompt === true) return { error: { code: 'request.invalid', message: 'recordPrompt needs recordIntent: choose one.' } };
   let resolution: Awaited<ReturnType<typeof resolveIntent>>;
   try {
-    resolution = await resolveIntent(intent, await intentTools());
+    resolution = await resolveIntent(intent, await intentTools(), { tokenDocument: readProfileTokenDocument()?.doc });
   } catch (err) {
     if (err instanceof IntentInvalidError) return { error: { code: 'intent.invalid', message: err.message } };
     throw err;
@@ -171,7 +172,7 @@ export async function callResolveIntent(
     const extra = Object.keys(args).find((key) => key !== 'intent');
     if (extra) throw new ToolCodeError<IntentToolCodeV1>('request.invalid', `lolly_resolve_intent takes intent, not ${extra}.`);
     if (args.intent === undefined) throw new ToolCodeError<IntentToolCodeV1>('request.invalid', 'intent is required.');
-    const answer = await resolveIntent(args.intent, await intentTools());
+    const answer = await resolveIntent(args.intent, await intentTools(), { tokenDocument: readProfileTokenDocument()?.doc });
     const sentence = answer.purposeNeeded
       ? `${answer.purposeNeeded.code}: ${answer.purposeNeeded.message}`
       : `Intent ${answer.outcome}: ${answer.surfaces.map((s) => `${s.surface.id} ${s.status}${s.chosen ? ` (${s.chosen.toolId})` : ''}`).join(', ')}.`;

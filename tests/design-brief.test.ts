@@ -214,3 +214,16 @@ test('the brief lists only declared communication kinds and warns on an unknown 
   assert.equal('communications' in malformed, false);
   assert.equal(malformed.communicationRecord?.state, 'unreadable');
 });
+
+test('the brief lists resolved size sets and reports unreadable sizes without changing other sections', () => {
+  const base = designBrief(doc, catalog);
+  const withSets = structuredClone(doc);
+  withSets.$extensions[TOKEN_EXT].sizeSets = [{ id: 'notice', label: 'Notice', sizes: [{ id: 'social-square' }] }];
+  const brief = designBrief(withSets, catalog);
+  assert.deepEqual(brief.sizeSets, [{ id: 'notice', label: 'Notice', sizes: [{ id: 'social-square', width: 1080, height: 1080, unit: 'px' }] }]);
+  assert.deepEqual(brief.type, base.type);
+  withSets.$extensions[TOKEN_EXT].sizeSets[0].sizes[0].id = 'missing';
+  const bad = designBrief(withSets, catalog);
+  assert.equal(bad.sizeSets, undefined);
+  assert.equal(bad.sizeSetsProblems?.[0]?.pointer, '/sizeSets/0/sizes/0/id');
+});

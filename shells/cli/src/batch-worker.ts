@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { runBatchCli } from './batch.ts';
 import { keepConsoleOffStdout, configureOutput, strictExitCode } from './output.ts';
+import { sizeParams } from './size-sets.ts';
 import { loadBatchSource, sourceBatchRows } from './batch-source.ts';
 import { emitResult, beginCommand } from './envelope.ts';
 import { closeBrowser } from '@lolly-tools/node-shell/browsers';
@@ -17,7 +18,8 @@ keepConsoleOffStdout();
 configureOutput({ strict: process.argv.includes('--strict') });
 try {
   const renderFlags = process.argv.find(arg => arg.startsWith('--render-flags='))?.slice('--render-flags='.length);
-  const options = { document: process.argv.find(arg => arg.startsWith('--document='))?.slice(11), tool: process.argv.find(arg => arg.startsWith('--tool='))?.slice(7), trustTool: process.argv.includes('--trust-tool'), renderFlags: renderFlags ? JSON.parse(renderFlags) as Record<string, string> : undefined };
+  const sizeJson = process.argv.find(arg => arg.startsWith('--size-entry='))?.slice('--size-entry='.length);
+  const options = { sizeEntry: sizeJson ? JSON.parse(sizeJson) as import('@lolly-tools/core/size-sets-v1').ResolvedSizeEntryV1 : undefined, document: process.argv.find(arg => arg.startsWith('--document='))?.slice(11), tool: process.argv.find(arg => arg.startsWith('--tool='))?.slice(7), trustTool: process.argv.includes('--trust-tool'), renderFlags: renderFlags ? JSON.parse(renderFlags) as Record<string, string> : undefined };
   if (process.argv[4] === '--preflight') {
     beginCommand('preflight', true);
     const source = await loadBatchSource(options);
@@ -28,7 +30,8 @@ try {
       process.exitCode = 0;
     } else {
     const flags: Record<string, string> = {
-      ...row.params,
+      ...options.renderFlags, ...row.params,
+      ...(options.sizeEntry ? sizeParams(options.sizeEntry) : {}),
       json: '1',
       ...(process.argv.includes('--strict') ? { strict: '1' } : {}),
     };
