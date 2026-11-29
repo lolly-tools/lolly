@@ -365,14 +365,14 @@
     {
       "id": "tool-defaults-and-size-sets-control",
       "page": "design-tokens",
-      "sentence": "the app has no control for either record.",
+      "sentence": "the app sets one tool default, the colour treatment, with **Tools start on** in the Colours room. No control sets the others, or a size set.",
       "retiredBy": [
         "plan 378 M3",
         "plan 377 M3"
       ],
       "shipped": false,
       "stillTrue": null,
-      "review": "engine/src/tool-defaults.ts and engine/src/size-sets.ts read the records; no control in the app writes them."
+      "review": "engine/src/tool-defaults.ts and engine/src/size-sets.ts read the records; the Colours room's Tools start on (shells/web/src/lib/brand-editor/tool-start.ts) writes toolDefaults.all.ground and nothing else."
     }
   ]
 }

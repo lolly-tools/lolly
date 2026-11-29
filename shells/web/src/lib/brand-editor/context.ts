@@ -35,6 +35,7 @@ import type { addColorOps } from './add-color.ts';
 import type { rolesOps } from './roles.ts';
 import type { colourwaysOps } from './colourways.ts';
 import type { colourRolesOps } from './colour-roles.ts';
+import type { toolStartOps } from './tool-start.ts';
 import type { ColourRolesRoomHandle } from '../design-system/rooms/colour-roles.ts';
 import type { typeOps } from './type.ts';
 import type { compareStageOps } from './compare-stage.ts';
@@ -290,6 +291,7 @@ export interface BrandEditorCtx {
   roles: ReturnType<typeof rolesOps>;
   colourways: ReturnType<typeof colourwaysOps>;
   colourRoles: ReturnType<typeof colourRolesOps>;
+  toolStart: ReturnType<typeof toolStartOps>;
   type: ReturnType<typeof typeOps>;
   compareStage: ReturnType<typeof compareStageOps>;
   logos: ReturnType<typeof logosOps>;

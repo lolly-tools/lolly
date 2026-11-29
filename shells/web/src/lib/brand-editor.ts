@@ -94,6 +94,7 @@ import { addColorOps } from './brand-editor/add-color.ts';
 import { rolesOps } from './brand-editor/roles.ts';
 import { colourwaysOps } from './brand-editor/colourways.ts';
 import { colourRolesOps } from './brand-editor/colour-roles.ts';
+import { toolStartOps } from './brand-editor/tool-start.ts';
 import { typeOps } from './brand-editor/type.ts';
 import { compareStageOps } from './brand-editor/compare-stage.ts';
 import { logosOps } from './brand-editor/logos.ts';
@@ -204,6 +205,7 @@ export async function mountBrandEditor(root: HTMLElement, host: EditorHost, opts
   bedit.roles = rolesOps(bedit);
   bedit.colourways = colourwaysOps(bedit);
   bedit.colourRoles = colourRolesOps(bedit);
+  bedit.toolStart = toolStartOps(bedit);
   bedit.rolesRoom = null;
   bedit.type = typeOps(bedit);
   bedit.compareStage = compareStageOps(bedit);
@@ -550,6 +552,8 @@ export async function mountBrandEditor(root: HTMLElement, host: EditorHost, opts
   bedit.colourways.wireColourways();
   // The vocabulary those colourways hold values for (plans/352).
   bedit.colourRoles.wireColourRoles();
+  // What a new piece starts on in the tools, under the role table.
+  bedit.toolStart.wireToolStart();
 
   await bedit.roles.wireUseAs();
 

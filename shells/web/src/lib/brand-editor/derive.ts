@@ -247,6 +247,8 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
   const { CONTRAST_LOCK_PRESETS, contrastLockBg, root } = bedit;
   const initialDraft = deriveSafe({ primary: bedit.primary, scheme: bedit.scheme, surface: bedit.surface, contrast: bedit.contrast, steps: bedit.steps, foreground: bedit.foreground }); bedit.initialDraft = initialDraft as BrandEditorCtx['initialDraft'];
 
+  // The tip beside Tools start on, in the Colour roles wing.
+  const toolStartTip = helpTip(t('The colour treatment a new piece starts with, in the tools that offer one. Anyone can still change it in the tool, and saved work keeps its own.'));
   // The Logos room's lead was six lines of taxonomy before anyone had added a
   // single mark (plan 137 C4). The whole of it is still here, one tap away in
   // the shared help tip, and the room opens on the one sentence that says what
@@ -295,6 +297,20 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
           <div class="be-wing-body">
             <div class="be-leads" data-be-leads></div>
             <div data-be-role-table></div>
+            ${/* What a new piece starts on in the tools (lib/brand-editor/tool-start.ts). The
+                 options are the tools' own words for their Colour treatment input. */''}
+            <div class="be-toolstart help-tip-host" data-be-toolstart>
+              <span class="be-useas-label" id="be-toolstart-label">${t('Tools start on')}</span>
+              <select class="field-select field-select--auto field-select--sm" data-be-toolstart-select aria-label="${escapeText(t('Tools start on'))}">
+                <option value="">${t('Each tool’s own choice')}</option>
+                <option value="tint">${t('Brand tint')}</option>
+                <option value="lead">${t('Lead colour')}</option>
+                <option value="ink">${t('Ink')}</option>
+                <option value="surface">${t('Surface')}</option>
+              </select>
+              ${toolStartTip.button}${toolStartTip.pop}
+              <p class="be-lead-note" data-be-toolstart-note hidden>${t('This design system states its tool defaults in a form this version of Lolly does not edit.')}</p>
+            </div>
             ${/* Under 1100px the preview is far down the page, so this button goes there. */''}
             <button type="button" class="be-btn be-btn--sm be-roles-preview" data-be-roles-preview>${t('See this in context')}</button>
             <details class="be-subst-details be-roles-all">

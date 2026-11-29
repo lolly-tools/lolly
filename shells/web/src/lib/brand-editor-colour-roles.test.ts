@@ -543,3 +543,43 @@ test('a read-only view draws the table with no controls beyond choosing a colour
     h.restore();
   }
 });
+
+const toolDefaults = (doc: Rec): unknown => ((doc.$extensions as Rec | undefined)?.['com.suse.lolly'] as Rec | undefined)?.toolDefaults;
+
+test('Tools start on: nothing stated at first, a choice is saved, and undo takes the statement away', async () => {
+  await withRoom(demo(), async (h) => {
+    const select = h.$<HTMLSelectElement>('[data-be-toolstart-select]');
+    assert.equal(select.value, '', 'each tool starts on its own choice until the design system says otherwise');
+    assert.deepEqual([...select.options].map(o => o.textContent), ['Each tool’s own choice', 'Brand tint', 'Lead colour', 'Ink', 'Surface'], 'the tools\' own words, in the tools\' order');
+    assert.equal(select.getAttribute('aria-label'), 'Tools start on');
+    assert.equal(h.$('[data-be-toolstart-note]').hidden, true);
+    assert.equal(h.state.writes, 0, 'drawing the row writes nothing');
+    h.choose('[data-be-toolstart-select]', 'surface');
+    await h.settle(() => toolDefaults(h.state.installed) !== undefined);
+    assert.deepEqual(toolDefaults(h.state.installed), { schemaVersion: 1, all: { ground: 'surface' } });
+    // Choosing what is already stated is not an edit.
+    const writes = h.state.writes;
+    h.choose('[data-be-toolstart-select]', 'surface');
+    await h.settle();
+    assert.equal(h.state.writes, writes);
+    h.click('[data-be-undo]');
+    await h.settle(() => toolDefaults(h.state.installed) === undefined);
+    assert.equal(toolDefaults(h.state.installed), undefined);
+    assert.equal(select.value, '', 'the select follows the document after an undo');
+  });
+});
+
+test('Tools start on: a block this version does not read is shown as a note, and nothing can overwrite it', async () => {
+  const doc = demo();
+  const extensions = (doc.$extensions ?? {}) as Rec;
+  doc.$extensions = extensions;
+  extensions['com.suse.lolly'] = { ...((extensions['com.suse.lolly'] as Rec | undefined) ?? {}), toolDefaults: { schemaVersion: 2, all: { ground: 'ink' } } };
+  await withRoom(doc, async (h) => {
+    assert.equal(h.$<HTMLSelectElement>('[data-be-toolstart-select]').hidden, true);
+    assert.equal(h.$('[data-be-toolstart-note]').hidden, false);
+    assert.match(h.$('[data-be-toolstart-note]').textContent ?? '', /does not edit/);
+    h.choose('[data-be-toolstart-select]', 'lead');
+    await h.settle();
+    assert.equal(h.state.writes, 0);
+  });
+});

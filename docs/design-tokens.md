@@ -183,7 +183,7 @@ A value a tool's input does not take is refused with its path, and the rest appl
 
 From a terminal, `lolly run logo-wall --sizes=notice --output=wall.svg` writes one file a size, named `wall-door-card.svg` and `wall-social-square.svg`.
 
-**Not yet:** the app has no control for either record. **Until then:** write both in the token file.
+**Not yet:** the app sets one tool default, the colour treatment, with **Tools start on** in the Colours room. No control sets the others, or a size set. **Until then:** write those in the token file.
 
 A Lolly Design document that carries a `$responsive` record lays itself out for each size in the set, and a size the template does not serve is refused with the reason ([One template, any size](/info/cli-decks.html#one-template-any-size)). A document without the record needs an artboard of each size asked for.
 
