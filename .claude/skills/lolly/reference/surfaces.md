@@ -270,6 +270,10 @@ Export flags:
   format); `--filename=<name>` names the file in the working directory.
 - `--width` / `--height` / `--unit` / `--dpi` size the output, exactly as the URL
   params. On `measure --text`, `--width` and `--height` are the text box in px.
+- `--input.<id>=<value>` sets a tool input whose id is also a CLI flag, such as
+  `width`, `height`, `format` or `text`: `lolly run wordmark --input.text=Harbour`.
+  Without it the value goes to the flag, so `--text=Harbour` is refused (`--text`
+  takes `outline` or `live`).
 - `--c2pa` and `--imprint` are on by default. **`--no-provenance` is the
   deterministic-bytes switch**: no credential, no imprint, no durable mark, so the
   render is byte-identical run to run (both marks embed a fresh timestamp

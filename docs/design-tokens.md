@@ -4,7 +4,7 @@ A design token is one named brand value, such as a colour, a radius or a typefac
 
 ![One colour token feeds a tool's render, the swatches in the colour picker and a Penpot export, so a single edit reaches all three.](/info/diagrams/concepts/token-three-places.svg)
 
-Lolly stores tokens in the [W3C Design Tokens (DTCG)](https://www.designtokens.org/TR/drafts/format/) format, which [Penpot imports and exports](https://help.penpot.app/user-guide/design-systems/design-tokens/). A brand defined in Lolly round-trips with Penpot and Tokens Studio. A token file carries the brand's values. A finished Figma or Penpot file comes in through Lolly Design's [Import a design](/info/design-import.html) instead.
+Lolly stores tokens in the [W3C Design Tokens (DTCG)](https://www.designtokens.org/TR/drafts/format/) format, which [Penpot imports and exports](https://help.penpot.app/user-guide/design-systems/design-tokens/). Lolly keeps a Penpot or Tokens Studio file whole. It reads the file's colours, links, sets and themes, but it does not work out token maths such as `{scale.base}*1.5`, and a value reaches the tools only under a name Lolly reads, such as `color.semantic.primary` or `font.brand`. A token file carries the brand's values. A finished Figma or Penpot file comes in through Lolly Design's [Import a design](/info/design-import.html) instead.
 
 <!--i:eti-package-->
 ## Where your tokens come from
@@ -40,7 +40,9 @@ A token document is DTCG JSON. A **token** is an object with `$value` (required)
       "spearmint": {
         "$value": "#033633",
         "$description": "Spearmint",
-        "$extensions": { "com.suse.lolly": { "cmyk": [100, 31, 59, 79] } }
+        "$extensions": { "com.suse.lolly": {
+          "cmyk": [100, 31, 59, 79],
+          "spot": { "name": "H190_L020_C020", "book": "freieFarbe HLC Colour Atlas XL" } } }
       }
     },
     "semantic": {
@@ -53,7 +55,9 @@ A token document is DTCG JSON. A **token** is an object with `$value` (required)
 Two choices keep Lolly compatible with Penpot while serving print:
 
 - **Colours: read every form, store perceptually, resolve to hex.** Lolly parses DTCG's newer colour object (`{colorSpace, components, alpha, hex}`) and every CSS Color 4 string: `#hex`, `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()` and `color(<space> …)` across 14 colour spaces (`engine/src/css-color.ts`). That covers everything Penpot writes and more. For rendering, a value resolves to a hex string (`#rrggbb`, `#rrggbbaa` or `transparent`). A bare colour keyword comes back as written. Storage is a separate choice. A derived brand writes `oklch()` into `$value`, and a swatch's **Stored as** control can pin `lch` (the default), hex, `rgb()` or `hsl()` instead. Penpot reads all of these.
-- **CMYK rides in `$extensions`.** Print anchors live under the vendor key `com.suse.lolly`. DTCG reserves `$extensions` for this use, and Penpot passes the key through untouched. A colour stays right for print without breaking compatibility. The key uses DTCG's reverse-domain form. Token files already carry the key, so the key does not change.
+- **Print values ride in `$extensions`.** A colour's CMYK build (`cmyk`) and its named spot ink (`spot`, with a `name`, an optional `book` and an optional `finish`) live under the vendor key `com.suse.lolly`. A token may carry either, both or neither. Put a Pantone or other ink reference in `spot`, not in `$description`, because Lolly shows `$description` as the colour's name. DTCG reserves `$extensions` for this use, and Penpot passes the key through untouched. A colour stays right for print without breaking compatibility. The key uses DTCG's reverse-domain form. Token files already carry the key, so the key does not change.
+
+A `fontFamily` token holds one family or an array. An array is a stack in order of preference: `["Harbour Sans", "Arial"]` draws in Harbour Sans where that face is available and in Arial where it is not, and Lolly's own face ends every stack. The type roles are `font.brand`, `font.display`, `font.mono` and `font.italic`.
 
 ### Sets and themes
 
@@ -161,7 +165,7 @@ The link behind the next picture holds no colour values. Its three colour parame
 
 ![The Tokens room's download tools: the format menu, Download, Copy CSS and Add from…, which carry the same colours back out as DTCG JSON](/t/url-shot?url=%2F%23%2Fstart%3Ftab%3Dtokens&width=1440&height=900&dpi=192&waitMs=1800&cropSelector=.tk-head&format=svg&walker=1&dark=1&filename=bs-palette-download)
 
-CMYK survives Lolly-to-Lolly round trips through `$extensions`. Penpot ignores CMYK, as the standard intends. Two more paths go beyond the token file. Once Penpot is connected under **Settings → Connected services**, Lolly can send a finished render into a Penpot project as an image. The Lolly bridge plugin for Penpot, installed by URL from a Lolly instance, can place a working Lolly session on the Penpot canvas as editable shapes.
+CMYK builds and spot inks survive Lolly-to-Lolly round trips through `$extensions`. Penpot ignores both, as the standard intends. Two more paths go beyond the token file. Once Penpot is connected under **Settings → Connected services**, Lolly can send a finished render into a Penpot project as an image. The Lolly bridge plugin for Penpot, installed by URL from a Lolly instance, can place a working Lolly session on the Penpot canvas as editable shapes.
 
 <!--i:eti-file-->
 ## DESIGN.md

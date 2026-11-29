@@ -17,7 +17,7 @@ Every flag is a URL parameter: `--url=https://example.com` is `?url=https://exam
 - <!--i:eti-download--> **[Install](#install)** The desktop app, or a checkout that runs `pnpm run cli` in place of `lolly`.
 - <!--i:eti-file-plus--> **[Make your first file](#make-your-first-file)** One command writes `qr.svg`, or streams the bytes to stdout.
 - <!--i:eti-search--> **[Find tools, inputs and assets](#find-tools-inputs-and-assets)** `list`, `describe` and `assets` show what you can use.
-- <!--i:eti-palette--> **[Bring your design system](#bring-your-design-system)** The colours, type and logos every render then uses.
+- <!--i:eti-palette--> **[Bring your design system](#bring-your-design-system)** The colours, type and logos for Lolly Design and for the files the CLI draws without a browser.
 :::
 
 <!--i:eti-download-->
@@ -136,7 +136,9 @@ Design-system commands: lolly system status | list | use | import | add | export
 
 Piped into another program, the same bare `lolly` lists the tools instead.
 
-A terminal design system sets the colours, type and logos every render uses. Build one from a single colour with `system init`, or bring one in with `system import`: a `.lolly` pack, a tokens file, a Penpot file, a token zip or an SVG. `system add` keeps fonts, logos and other source material with the system. `system status` shows the active system, its colour roles in its own words and what Lolly reads each role as. `system use <id>` switches systems. `system export` writes the active system as a portable `.lolly` pack.
+A terminal design system sets the colours, type and logos of every Lolly Design render, and of any other tool's file the CLI writes without a paint engine, such as a QR code as SVG ([What the CLI can render](/info/cli-rendering.html#what-the-cli-can-render)). Build one from a single colour with `system init`, or bring one in with `system import`: a `.lolly` pack, a tokens file, a Penpot file, a token zip or an SVG. `system add` keeps fonts, logos and other source material with the system. `system status` shows the active system, its colour roles in its own words and what Lolly reads each role as. `system use <id>` switches systems. `system export` writes the active system as a portable `.lolly` pack.
+
+**Not yet:** a tool that needs a paint engine, such as a page layout as PNG or PDF, draws in the paint engine's own design system, not the terminal one. **Until then:** make that piece in Lolly Design.
 
 The CLI and the TUI share one store, so a system set up in one is active in the other. [Where saved sessions live](/info/cli-reference.html#where-saved-sessions-live) says which directory holds the store. [Token workflows](/info/token-workflows.html) covers `system inspect`, `diff`, `generate` and `sync`.
 

@@ -221,6 +221,8 @@ The **Before you export** card checks your document before you send the file. Th
 
 The card reads the saved layer structure, then checks the settled canvas for clipped text and flat-colour contrast. The card asks the font registry used for SVG and PDF outlining whether each text run has font bytes that can be embedded. Text that a [fallback font](/info/fallback-fonts.html) draws in the export counts as covered. A script with no fallback font, or a Chinese, Japanese or Korean character outside the sets those fonts hold, is still reported. Image and gradient backgrounds are listed as visual checks, with no made-up contrast score.
 
+**Print size.** A document measured in pixels exports a PDF page at 0.75 pt per pixel, which is 96 pixels to the inch. For a print piece, set **Units** under **Dimensions** in the Inspector's **Canvas** tab to `mm`, then set the size, and the PDF page comes out at that size ([Size and print units](/info/exporting.html#size-and-print-units)).
+
 ### Check a composition against the design system
 
 The export panel's card also compares the composition with your design system, at the same design-system version the render uses. It checks authored colours, token aliases, font choices and image asset ids. A custom value may be intentional, and an image outside the declared brand assets is a review item, not a banned image.

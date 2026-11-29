@@ -71,7 +71,7 @@ pnpm run ingest:brand <source> --name <brand> [--label "Label"] [--register|--ac
 - Ingest also derives the pack's photo-treatment and icon-theme palette documents under `catalog/assets/<ns>/palette/`, so uploaded photos get on-brand washes and themable icons get colour pairings from the start. Icon themes are skipped when the palette has no accent.
 - `--register` adds the pack to `profiles.json`. `--activate` also builds and validates its catalog and prints the `LOLLY_PROFILE=<brand>` line that selects the pack; nothing is switched globally. `--out` picks another destination and `--force` overwrites an existing pack.
 
-[Design Tokens](/info/design-tokens.html) covers the token model. People set up their own design system in the app with [Lolly Design System Setup](/info/brand-studio.html).
+[Design Tokens](/info/design-tokens.html) covers the token model. People set up their own design system in the app with [Lolly Design System Setup](/info/brand-studio.html). [Build a brand pack](/info/brand-pack.html) takes a pack from its token document to a checked render, including a pack kept in a folder outside the checkout.
 
 ### Brand lock
 

@@ -369,11 +369,13 @@ A build that ships with a fixed brand shows the same rules and examples read-onl
 **Add from…** in the bar opens a picker that asks what you have, not what format it is:
 
 - **Design tokens or a design file**: DTCG or Tokens Studio JSON, a Penpot project, a zip of token sets, a Lolly design system pack, an SVG, a `DESIGN.md` or a brand page folder.
-- **PDF**: a deck or a guidelines file, read on this device for its colours, marks and embedded typefaces.
+- **PDF**: a deck or a guidelines file, read on this device for the marks on its first 30 pages, the colours those marks paint with and its embedded typefaces. The colour values printed in the file's text are not read: type them into **Colours** ([From brand guidelines to a design system](/info/onboard-a-brand.html#colours)).
 - **Logo or screenshot**: an image becomes a suggested palette, read on this device. It reads colours, not the typeface or layout.
 - **Saved web page**: one HTML file and its CSS files, or pasted HTML or CSS, up to 20 files and 2 MB. Only the text you supply is read: linked resources are not fetched and scripts do not run.
 - **Font file**: TTF, OTF or WOFF. Opens the Type room, where the face installs.
 - **Website**: one page, read for its colours and type. This tile appears only on a device that can read a page, and says which reader it uses: the app on this device, or the browser extension in a background tab, signed in as you. Typing a URL only fills in the field; pressing fetch is the consent.
+
+For an identity that already exists, [From brand guidelines to a design system](/info/onboard-a-brand.html) takes each part from its standards into these rooms.
 
 Choose the design-file source and the next card lists the accepted formats as icon tiles. The card is one drop target. You can also drop a file onto the studio.
 

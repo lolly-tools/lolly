@@ -42,10 +42,12 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Templates | [templates.md](templates.md) |
 | Lolly Batch and Lolly Multi-edit | [batch.md](batch.md) |
 | Lolly Design System Setup | [brand-studio.md](brand-studio.md) |
+| From brand guidelines to a design system | [onboard-a-brand.md](onboard-a-brand.md) |
 | Brand architectures | [brand-architectures.md](brand-architectures.md) |
-| Brand pages | [brand-page.md](brand-page.md) |
+| One brand, several kinds of communication | [kinds-of-communication.md](kinds-of-communication.md) |
 | Colourways | [colourways.md](colourways.md) |
 | Working with partners | [partners.md](partners.md) |
+| Brand pages | [brand-page.md](brand-page.md) |
 | Lolly 3D Studio | [3d-studio.md](3d-studio.md) |
 | Lolly Chart | [chart.md](chart.md) |
 | Find and recover your work | [find-your-work.md](find-your-work.md) |
@@ -105,6 +107,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Lolly architecture | [overview.md](overview.md) |
 | Design Tokens | [design-tokens.md](design-tokens.md) |
 | Token workflows | [token-workflows.md](token-workflows.md) |
+| Build a brand pack | [brand-pack.md](brand-pack.md) |
 | Brand skills | [brand-skills.md](brand-skills.md) |
 | Start from what the piece has to do | [visual-intent.md](visual-intent.md) |
 | Document model draft | [document-model.md](document-model.md) |

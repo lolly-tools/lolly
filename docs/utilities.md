@@ -208,7 +208,7 @@ A names-only font row cannot be downloaded, because the file holds no font bytes
 
 **The tabs** sit in a strip pinned to the top of the report, and each appears only when a pass found something:
 
-- **Palette:** the distinct colours the file paints with, each with a copy button.
+- **Palette:** the distinct colours the file paints with, each with a copy button. A PDF has no Palette tab yet: each mark on the **Logos** tab shows the colours it paints with.
 - **Logos:** vector marks, downloadable as SVG and sharp at any size.
 - **Images:** embedded rasters. Images that cannot be decoded or are linked from elsewhere are counted, not hidden. A linked image's pixels are never fetched.
 - **Fonts:** each with its embedding caveats stated: a subset is called a subset, a names-only face carries no bytes and "no embedding restriction" is not called a licence.
@@ -218,7 +218,7 @@ A names-only font row cannot be downloaded, because the file holds no font bytes
 
 **Three hand-offs go straight into your design system:** a font row installs its face, a mark goes to the Logos room of [Lolly Design System Setup](/info/brand-studio.html) and the bar sends the whole scan there. None of them re-reads the document; each uses what the passes already extracted.
 
-Lolly Unpack reads up to 400 pages and 120 MB. Beyond that it reads what it can and says the rest is too long. A single mark over 4 MB is not sent to Lolly Design System Setup: download the SVG instead.
+Lolly Unpack reads up to 400 pages and 120 MB. Beyond that it reads what it can and says the rest is too long. In a PDF it looks for marks on the first 40 pages only, and takes 40 vector pictures at most. To reach a mark further in, cut the file down to its logo pages with [Lolly Pages](#pdf-pages) first. A single mark over 4 MB is not sent to Lolly Design System Setup: download the SVG instead. [From brand guidelines to a design system](/info/onboard-a-brand.html#marks) shows how to take marks, colours and typefaces out of a guidelines PDF.
 
 ### Read and extract
 

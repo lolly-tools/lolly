@@ -192,7 +192,8 @@ field. Each value comes from the first of these that sets the field:
 2. an inline `$style` object;
 3. the named style, then its `basedOn` chain;
 4. the style table: the document's `$styles`, then the styles derived from the
-   design brief (a `$styles` entry with a brief style's id extends that style);
+   design brief (a `$styles` entry with a brief style's id and no `basedOn`
+   extends that style; one whose `basedOn` is its own id is refused as a loop);
 5. the base: left, top, padding 0, font `sans`, line height 1.2, weight 400, 24 px.
 
 A text layer with no `$style` takes the `body` style. A `$style` takes the place

@@ -491,8 +491,20 @@
       "icon": "palette",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
-      "group": "Design and templates",
+      "group": "Design systems",
       "description": "Make the design system yours at #/start: logo, colours, type, tokens, files and usage rules, then export it, move it between devices."
+    },
+    {
+      "slug": "onboard-a-brand",
+      "title": "From brand guidelines to a design system",
+      "src": "onboard-a-brand.md",
+      "description": "Take an organisation's marks, colours, typefaces and rules from its standards into a Lolly design system, and check the result on a real piece.",
+      "section": "create",
+      "path": "create/onboard-a-brand",
+      "icon": "upload",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Design systems"
     },
     {
       "slug": "brand-architectures",
@@ -503,20 +515,23 @@
       "icon": "layers",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
-      "group": "Design and templates",
+      "group": "Design systems",
       "description": "How masterbrands, divisions, products, endorsed brands, clients and seasons map onto design systems, colourways and logo identities in Lolly."
     },
     {
-      "slug": "brand-page",
-      "title": "Brand pages",
-      "src": "brand-page.md",
-      "description": "Publish one folder that works as a press kit and an agent kit: logos, colours, type, rules and examples, with a list of what the rights on record hold back.",
+      "slug": "kinds-of-communication",
+      "title": "One brand, several kinds of communication",
+      "src": "kinds-of-communication.md",
+      "description": "Campaigns, offers, notices, local and partner pieces under one master brand: what each keeps fixed, what Lolly holds today and what it does not do yet.",
       "section": "create",
-      "path": "create/brand-page",
-      "icon": "document",
+      "path": "create/kinds-of-communication",
+      "icon": "layers",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
-      "group": "Design and templates"
+      "group": "Design systems",
+      "secondarySections": [
+        "manage"
+      ]
     },
     {
       "slug": "colourways",
@@ -528,7 +543,7 @@
       "icon": "palette",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
-      "group": "Design and templates"
+      "group": "Design systems"
     },
     {
       "slug": "partners",
@@ -542,8 +557,20 @@
         "logo-wall#sponsor-and-event-logo-walls"
       ],
       "contentLicense": "CC-BY-SA-4.0",
-      "group": "Design and templates",
+      "group": "Design systems",
       "description": "Share your brand with a partner, work in a brand you were given, place a partner's logo and build a sponsor wall in Lolly, with what it does not do yet."
+    },
+    {
+      "slug": "brand-page",
+      "title": "Brand pages",
+      "src": "brand-page.md",
+      "description": "Publish one folder that works as a press kit and an agent kit: logos, colours, type, rules and examples, with a list of what the rights on record hold back.",
+      "section": "create",
+      "path": "create/brand-page",
+      "icon": "document",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Design systems"
     },
     {
       "slug": "3d-studio",
@@ -1132,6 +1159,18 @@
       "section": "build",
       "path": "build/token-workflows",
       "icon": "hash",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Author tools and design systems"
+    },
+    {
+      "slug": "brand-pack",
+      "title": "Build a brand pack",
+      "src": "brand-pack.md",
+      "description": "Write the token document, add marks with their terms, then build, validate and serve a brand pack from a source checkout, with what a new pack lacks.",
+      "section": "build",
+      "path": "build/brand-pack",
+      "icon": "box",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "Author tools and design systems"

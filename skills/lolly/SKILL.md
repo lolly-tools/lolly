@@ -245,8 +245,10 @@ an existing piece, review the affected interval rather than repeating the brief.
 ## Three rules an agent must not break
 
 1. **Never invent an input id.** Name every input exactly as the manifest declares
-   it (id or `urlKey`). An unknown key is silently dropped, so a typo renders
-   defaults with no error and no warning. Describe or validate first.
+   it (id or `urlKey`). The CLI refuses a typed flag the tool does not declare, and
+   `lolly_render` refuses an unknown input. In a link an unknown key is silently
+   dropped, so a typo renders defaults with no error and no warning. Describe or
+   validate first.
 2. **Always validate a document before rendering it.** A chart spec, a Design
    `boxes` array and a deck are documents, not fields. `lolly_validate` and
    `lolly_inspect` catch a missing id, a layer outside its artboard, or an

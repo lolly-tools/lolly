@@ -205,10 +205,10 @@ An icon tagged `themable` is an SVG that sets its two colours only through class
 `font` is a valid asset type, but most fonts do not go through the asset index:
 
 - **Platform faces.** The shell serves SUSE and SUSE Mono (variable, upright and italic, SIL OFL 1.1) and Outfit from `/fonts/` on every brand pack (`shells/web/src/styles/fonts.css`). They are the defaults when a design system sets no font.
-- **A design system's fonts.** The tokens document gives the families in `font.brand` and `font.mono`. The app and the community tools follow them through `var(--font-brand)` and `var(--font-mono)`. A brand pack can also ship font files under `catalog/fonts/`, beside `catalog/assets/`. These are plain static files: `index.json` does not version or checksum them.
+- **A design system's fonts.** The tokens document gives the families in `font.brand` and `font.mono`. The app and the community tools follow them through `var(--font-brand)` and `var(--font-mono)`. A brand pack can also ship font files under `catalog/fonts/`, beside `catalog/assets/`. These are plain static files: `index.json` does not version or checksum them. **Not yet:** the app does not draw a pack's own font files, and no render reads a `font` row in the index. The terminal finds a file in `catalog/fonts/ttf/` by its file name, such as `HarbourSans-Bold.ttf`, when it measures or outlines text. **Until then:** give people the font file to drop into the **Type** room, where the face draws in the app, the tools and every export.
 - **A person's own fonts.** Font files dropped into the **Type** room in Lolly Design System Setup, and Google Fonts fetched once, stay on the device as user font assets.
 
-When a vector export outlines its text (`host.text`), the shell looks for a font file in this order: the brand pack's own files, then the person's fonts, then the platform faces.
+When a vector export in the app outlines its text (`host.text`), the shell looks for a font file in this order: the faces a pinned version of the design system holds, the person's own fonts, the platform faces, then any face the page loads with `@font-face`. A person's font takes the place of a platform face with the same name. The terminal looks in the pack's `catalog/fonts/ttf/` first, then the platform faces.
 
 ### Saved tunes
 
