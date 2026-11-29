@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { ExportTextReport } from '@lolly-tools/core/host-v1';
+import { readTextReportMessage } from '@lolly-tools/node-shell/text-report-transport';
 /**
  * The render core - the boundary that makes deployment topology a deploy-time
  * choice (plans/77-mcp-server.md section 5). Two tiers, mirroring the engine/shell split:
@@ -186,6 +188,7 @@ export interface RenderResult {
   /** Which render tier produced the bytes: 'A', 'A(resvg)', or 'B'. */
   tier: string;
   warnings: string[];
+  textReport?: ExportTextReport;
   rights?: RenderRightsResult;
   /** Every rondocode song this render ran: its execution class and its silent parts. */
   audio?: ComputedAudioRun[];
@@ -653,7 +656,7 @@ async function renderTierA(
   tokenSelection?: Record<string, string>,
   size: TierASize = {},
   communication?: string | null,
-): Promise<{ bytes: Uint8Array; mime: string; ingredients: C2paSourceIngredient[]; drawn: DrawnHere; rights: RightsEvaluationV1; warnings: string[]; productionInputs?: Record<string, string>; meta: ExportMeta | null; svgSized: boolean; resvg?: { facts: ResvgRouteFacts; placement: SvgPlacement } }> {
+): Promise<{ textReport?: ExportTextReport; bytes: Uint8Array; mime: string; ingredients: C2paSourceIngredient[]; drawn: DrawnHere; rights: RightsEvaluationV1; warnings: string[]; productionInputs?: Record<string, string>; meta: ExportMeta | null; svgSized: boolean; resvg?: { facts: ResvgRouteFacts; placement: SvgPlacement } }> {
   return withHost(profile, async (dom, host, run) => {
     const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication);
     // The PNG route's admission (resvg-admission.ts), read off this DOM before the export
@@ -688,11 +691,13 @@ async function renderTierA(
         const result = await render(...args); productionInputs = await inputs; return result;
       };
     }
+    const textReports: ExportTextReport[] = [];
     let blob: Blob;
     // The bridge hands back what it drew from the operations, for the stamp at the end of `render`.
     const drawn: DrawnHere = { pictures: [], route: null };
     try {
       blob = await runtime.export(canvas as unknown as Element, fmt as ExportFormat, {
+        onTextReport: (report: ExportTextReport) => textReports.push(report),
         ...sized, ingredientSink: drawn.pictures, onExportRoute: (record: DesignExportRouteRecord) => { drawn.route = record; },
         ...(resvg ? { onDraftMark: (on: boolean) => { resvg!.facts.draftMark = on; }, onFillNotice: () => { resvg!.facts.fallbackFaces = true; } } : {}),
       } as ExportOpts);
@@ -726,6 +731,7 @@ async function renderTierA(
       ...(productionInputs ? { productionInputs } : {}),
       bytes,
       mime: blob.type || mimeForFormat(fmt),
+      ...(textReports.length ? { textReport: textReports.at(-1)! } : {}),
       ingredients: runtime.emojiIngredients(),
       drawn,
       // The same evaluation the CLI and the app make, from the same rules, over
@@ -1059,7 +1065,7 @@ async function renderTierB(
   fmt: string,
   o: RenderOpts,
   warnings: string[],
-): Promise<{ bytes: Uint8Array; mime: string; productionInputs?: Record<string, string> }> {
+): Promise<{ textReport?: ExportTextReport; bytes: Uint8Array; mime: string; productionInputs?: Record<string, string> }> {
   return withBrowserJob(async () => {
   const base = await webShellBase();
   const url = exportUrl(base, toolId, query, fmt, o);
@@ -1080,6 +1086,8 @@ async function renderTierB(
     });
     clearPassword = await exposeExportPassword(ctx, o.password);
     const page = await ctx.newPage();
+    const textReports: ExportTextReport[] = [];
+    page.on('console', message => { const report = readTextReportMessage(message.text()); if (report) textReports.push(report); });
     const inputIds = o.production === undefined ? [] : parseProductionSpec(o.production).requirements.filter(r => r.kind === 'input').map(r => r.location);
     const observeInputs = await observeProductionInputs(page, toolId, inputIds);
     await installBrowserEgressPolicy(page, base);
@@ -1108,7 +1116,7 @@ async function renderTierB(
     const bytes = await readBoundedDownload(path);
     assertRenderOk({ format: fmt, bytes, droppedAssets: waiting.droppedAssets, onDroppedAssets: assets => warnings.push(...assets.map(asset => inputFindingMessage(missingAssetMessage(asset)))) });
     await download.delete().catch(() => {});
-    return { bytes, mime: mimeForFormat(fmt), productionInputs: observeInputs(bytes) };
+    return { bytes, mime: mimeForFormat(fmt), productionInputs: observeInputs(bytes), ...(textReports.length ? { textReport: textReports.at(-1)! } : {}) };
   } finally {
     waiting?.dispose();
     clearPassword();
@@ -1281,7 +1289,7 @@ export async function render(toolId: string, query: string, o: RenderOpts = {}):
   const last = run.attempts.at(-1)!;
   try { await requireProduction(last.report, last.bytes, contract); }
   catch (error) { if (error instanceof Error) Object.assign(error, { attempts: run.attempts.map(a => a.report) }); throw error; }
-  return { bytes: last.bytes, mime: last.mime, format: last.format, tier: last.tier, warnings: last.warnings, ...(last.rights ? { rights: last.rights } : {}), ...(last.audio ? { audio: last.audio } : {}), ...(last.audioFailures ? { audioFailures: last.audioFailures } : {}), ...(last.songs ? { songs: last.songs } : {}), ...(last.designRecord ? { designRecord: last.designRecord } : {}), ...(last.intentRecord ? { intentRecord: last.intentRecord } : {}), ...(last.credential ? { credential: last.credential } : {}), ...(last.lock ? { lock: last.lock } : {}), production: last.report, productionAttempts: run.attempts.map(a => a.report) };
+  return { ...(last.textReport ? { textReport: last.textReport } : {}), bytes: last.bytes, mime: last.mime, format: last.format, tier: last.tier, warnings: last.warnings, ...(last.rights ? { rights: last.rights } : {}), ...(last.audio ? { audio: last.audio } : {}), ...(last.audioFailures ? { audioFailures: last.audioFailures } : {}), ...(last.songs ? { songs: last.songs } : {}), ...(last.designRecord ? { designRecord: last.designRecord } : {}), ...(last.intentRecord ? { intentRecord: last.intentRecord } : {}), ...(last.credential ? { credential: last.credential } : {}), ...(last.lock ? { lock: last.lock } : {}), production: last.report, productionAttempts: run.attempts.map(a => a.report) };
 }
 
 /** One candidate render as one request scope: its songs share the caps and one time budget. */
@@ -1353,7 +1361,7 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
     if (refusal) throw new RenderError(refusal);
   }
   const productionContract = o.production === undefined ? undefined : parseProductionSpec(o.production);
-  let out: { bytes: Uint8Array; mime: string; tier: string; productionInputs?: Record<string, string> };
+  let out: { textReport?: ExportTextReport; bytes: Uint8Array; mime: string; tier: string; productionInputs?: Record<string, string> };
   // The emoji artwork a browser-free render placed. Tier B stamps inside the web
   // shell, which records its own, so this stays empty there.
   let placed: C2paSourceIngredient[] = [];
@@ -1376,7 +1384,7 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
       evaluation = r.rights;
       recorded = r.meta;
       warnings.push(...r.warnings);
-      out = { bytes: r.bytes, mime: r.mime, tier: 'A', productionInputs: r.productionInputs };
+      out = { bytes: r.bytes, mime: r.mime, tier: 'A', productionInputs: r.productionInputs, ...(r.textReport ? { textReport: r.textReport } : {}) };
     } catch (e) {
       // Same decision the CLI runner and the png fast path below already made:
       // on a browser-capable host, escalate ANY browser-free failure rather than
@@ -1501,7 +1509,7 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
   }
   return {
     ...(production ? { production } : {}),
-    bytes, mime: out.mime, format: deliveredFormat, tier: out.tier, warnings,
+    bytes, mime: out.mime, format: deliveredFormat, tier: out.tier, warnings, ...(out.textReport ? { textReport: out.textReport } : {}),
     ...(evaluation ? { rights: await rightsResult(evaluation, bytes) } : {}),
     ...(songs ? { songs } : {}),
     ...(designRecord ? { designRecord } : {}),

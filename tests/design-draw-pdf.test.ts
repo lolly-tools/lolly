@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Drawing operations written as PDF (plan 295, P3d): a well-formed, byte-stable file, and what it refuses. */
+import { createTextReport } from '../engine/src/export-text-report.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
@@ -95,4 +96,13 @@ test('what PDF cannot carry without rasterising is a finding', async () => {
   const pictures = new Map([['pics/gif', { bytes: Uint8Array.from([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]), mime: 'image/gif' }]]);
   assert.deepEqual(designDrawPdfFindings(draw, pictures).map((f) => `${f.feature} (${f.id})`),
     ['pdf-shadow (shadowed)', 'pdf-blur (blurred)', 'pdf-image-format (gif)', 'pdf-live-text (live)']);
+});
+
+test('operation PDF text counts at emission without changing bytes', async () => {
+  const { draw, pictures } = await page();
+  const pages = [{ page: draw, pictures, size: { w: 300, h: 225 } }];
+  const report = createTextReport('outline');
+  assert.deepEqual(designDrawPdf(pages, {}, report), designDrawPdf(pages));
+  assert.equal(report.report().faces.reduce((n, f) => n + f.runs, 0), 1);
+  assert.equal(report.report().faces[0]!.how, 'outlined');
 });

@@ -176,7 +176,24 @@ export type ExportFormat =
   | 'ogg'
   | 'flac';
 
+/** The faces actually emitted by one vector export. */
+export interface ExportTextReport {
+  textReport: 1;
+  mode: 'embed' | 'outline' | 'live';
+  hiddenText: boolean;
+  tagged: boolean;
+  faces: Array<{
+    asked: string;
+    drawn: string;
+    how: 'embedded' | 'outlined' | 'stand-in' | 'pictured' | 'live';
+    why?: 'no-file' | 'no-glyph';
+    runs: number;
+  }>;
+}
+
 export interface ExportOpts {
+  /** Called once after an SVG, PDF, PDF (CMYK) or EMF export has emitted its text. */
+  onTextReport?(report: ExportTextReport): void;
   /** Uniform timeline still count. One retains the current playhead. */
   cuts?: number;
   /** Exact authored timeline seconds. One returns a still; several return a ZIP or paged PDF. */

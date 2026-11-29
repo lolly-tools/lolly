@@ -14,6 +14,8 @@ import { canCarryWatermark, parseDropShadowFilter, splitCssArgs, parseConicGradi
 import type { Mat2D } from '@lolly/engine';
 import { textStrokeAttrs, canVectoriseText, textBaselineY, applyTextTransform } from './text-svg.ts';
 import { hasRtlText } from '@lolly-tools/node-shell/text-bidi';
+import { recordTextEmission } from './export-text-report.ts';
+import type { TextReportBuilder } from '@lolly/engine';
 import { createInlineTextContext, emitInlineTextSvg, isReplaced } from './export-text.ts';
 import { keepRootFrame, liveOrigin, originNow, type Origin } from './export-origin.ts';
 import type { InlineTextContext } from './export-text.ts';
@@ -787,6 +789,7 @@ export async function renderSvgFromHtml(node: Element, opts: ExportOpts): Promis
   // Capture once before shaping yields; other bridge instances may replace _host.
   const host = _host;
   const textContext = createInlineTextContext({
+    textReport: opts._textReport,
     text: opts.convertPaths !== false ? host?.text ?? null : null,
     log: host?.log?.bind(host), resolveFont: resolveExportFont, fontMetrics: fontMetricsPx,
     flatTree: opts.shadowSlots === true,
@@ -1904,7 +1907,7 @@ async function renderHtmlSvg(node: Element, opts: ExportOpts, textContext: Inlin
       // than mispairing. The PDF walker needs no mirror - it already resolves
       // paints per node from the live DOM (computedPaint); this converges the
       // two walkers.
-      bakeNestedSvgPaint(el, clone);
+      bakeNestedSvgPaint(el, clone, opts._textReport);
       // `currentColor` inside the svg resolves against the inherited CSS `color`
       // on screen, but the emitted file is a STANDALONE svg with no HTML
       // ancestors, so there it falls back to the initial value - black. The
@@ -2311,7 +2314,7 @@ async function renderHtmlSvg(node: Element, opts: ExportOpts, textContext: Inlin
     // stacking mode each one therefore gets its own <g> and is placed like any
     // other positioned child, which stops a marker from hiding under a later
     // sibling's background.
-    await svgPseudoContent(NS, contentG, rootRect, el, vectorText, defs, () => ++uid,
+    await svgPseudoContent(NS, contentG, rootRect, el, vectorText, defs, () => ++uid, opts._textReport,
       stackingOrder && childCtx.frame
         ? (z: number) => {
             const pg = document.createElementNS(NS, 'g');
@@ -2763,7 +2766,7 @@ async function emitBackgroundLayers(
 // label buried under its scene wash this way).
 async function svgPseudoContent(
   NS: string, parentG: Element, rootRect: Origin, el: Element, vectorText: boolean,
-  defs: Element, nextId: () => number,
+  defs: Element, nextId: () => number, textReport?: TextReportBuilder,
   defer?: (z: number) => Element, negInsert?: (pg: Element) => void,
 ): Promise<void> {
   for (const name of ['::before', '::after']) {
@@ -2821,8 +2824,10 @@ async function svgPseudoContent(
     let placed = false;
     if (vectorText && canVectoriseText(ds.ps, fontUrl, Boolean(_host?.text))) {
       try {
-        const { d, notdef, advanceWidth } = await _host!.text!.toPath({ text: ds.text, fontUrl: fontUrl!, fontSize: fontSizePx, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...(ordered ? { direction: rtl ? 'rtl' as const : 'ltr' as const } : {}) });
+        const shaped = await _host!.text!.toPath({ text: ds.text, fontUrl: fontUrl!, fontSize: fontSizePx, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...(ordered ? { direction: rtl ? 'rtl' as const : 'ltr' as const } : {}) });
+        const { d, notdef, advanceWidth } = shaped;
         if (d && !notdef) {
+          recordTextEmission(textReport, ds.ps.fontFamily, 'outlined', vf, shaped);
           const { ascent, descent } = fontMetricsPx(ds.ps, fontSizePx);
           const by = textBaselineY(y, lineH, ascent, descent);
           const p = document.createElementNS(NS, 'path');
@@ -2846,6 +2851,7 @@ async function svgPseudoContent(
       t.setAttribute('font-weight',       ds.ps.fontWeight);
       t.setAttribute('font-style',        ds.ps.fontStyle);
       t.setAttribute('font-family',       exportFontFamily(ds.ps.fontFamily));
+      recordTextEmission(textReport, ds.ps.fontFamily, 'live');
       if (fillAttr)  t.setAttribute('fill',         fillAttr);
       if (alphaAttr) t.setAttribute('fill-opacity', alphaAttr);
       for (const [k, v] of strokeAttrs) t.setAttribute(k, v);

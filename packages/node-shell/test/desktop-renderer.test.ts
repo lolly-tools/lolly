@@ -313,14 +313,16 @@ function mockRenderServer(
 
 test('a render job travels as one framed request and the bytes come back in the reply', async () => {
   const payload = Buffer.from('<svg>desktop</svg>', 'utf8');
+  const textReport = { textReport: 1, mode: 'outline', hiddenText: false, tagged: false, faces: [] };
   const mock = await mockRenderServer(() => ({
-    ok: true, size: payload.length, filename: 'qr-code.svg', bytes: payload.toString('base64'),
+    ok: true, size: payload.length, filename: 'qr-code.svg', bytes: payload.toString('base64'), textReport,
   }));
   try {
     const url = 'https://lolly.tools/#/tool/qr-code?url=x&format=svg&export=1';
     const result = await renderViaRenderServer(mock.descriptor, { toolUrl: url, format: 'svg' });
     assert.equal(new TextDecoder().decode(result.bytes), '<svg>desktop</svg>');
     assert.equal(result.mime, 'image/svg+xml');
+    assert.deepEqual(result.textReport, textReport);
     assert.equal(mock.seen.length, 1);
     assert.equal(mock.seen[0]!.toolUrl, url, 'the exact export URL reaches the app, unrewritten');
     assert.equal(mock.seen[0]!.op, 'render');

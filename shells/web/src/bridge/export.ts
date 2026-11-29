@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
+import { TEXT_REPORT_PREFIX } from '@lolly-tools/node-shell/text-report-transport';
+import { createTextReport, textReportLines } from '@lolly/engine';
+import { attachPdfTextReport, pdfTextReport, recordTextEmission } from './export-text-report.ts';
 import { anchorSave } from './anchor-save.ts';
 import { sequenceExportRequest } from './export-sequence-request.ts';
 import { snapshotMotion } from './export-motion-snapshot.ts';
@@ -357,6 +360,17 @@ async function renderFormat(node: Element, format: string, opts: ExportOpts = {}
 }
 
 async function renderPreparedFormat(node: Element, format: string, opts: ExportOpts = {}): Promise<Blob> {
+  const textReport = ['svg', 'pdf', 'pdf-cmyk', 'emf'].includes(format)
+    ? createTextReport(format === 'emf' ? opts.text === 'outline' ? 'outline' : 'live'
+      : opts.convertPaths === false ? format.startsWith('pdf') ? 'embed' : 'live' : 'outline') : undefined;
+  opts = { ...opts, _textReport: textReport };
+  const finishTextReport = (): void => {
+    if (!textReport) return;
+    const report = textReport.report();
+    opts.onTextReport?.(report);
+    console.info(TEXT_REPORT_PREFIX + JSON.stringify(report));
+    for (const line of textReportLines(report)) _exportNotice(line);
+  };
   // Fresh imprint sink per format render (so each zip member - which re-enters
   // here - starts with applied=false; a marked earlier member can't make a later
   // pure-vector one over-claim). Created BEFORE dispatch so the container render
@@ -394,11 +408,13 @@ async function renderPreparedFormat(node: Element, format: string, opts: ExportO
     foldIngredientSinks(opts);
     const stamped = await stampC2pa(blob, key, opts, dimensions);
     await reportRightsReceipt(stamped, opts);
+    finishTextReport();
     return stamped;
   }
   // A route with no credential still owes an honest answer: the readback below
   // finds nothing and the receipt says so, rather than the promise being dropped.
   if (!['lottie', 'idml', 'premiere-xml'].includes(format)) await reportRightsReceipt(blob, opts);
+  finishTextReport();
   return blob;
 }
 
@@ -1450,7 +1466,7 @@ async function renderSvg(node: Element, opts: ExportOpts = {}): Promise<Blob> {
   // so a standalone file (where --font-brand is undefined) renders in the SUSE
   // fallback, selectable, in the wrong font. Outline the runs into <path> shaped in
   // the run's computed (brand-resolved) font before serialising.
-  await outlineSvgTextRuns(svg!, clone, opts.convertPaths !== false);
+  await outlineSvgTextRuns(svg!, clone, opts.convertPaths !== false, opts._textReport);
   // Apply the requested size in its native unit (e.g. "210mm") - SVG is
   // resolution-independent. Ensure a viewBox so the original coordinates scale
   // into the new physical size.
@@ -1703,6 +1719,7 @@ async function renderArtworkPdf(node: Element, opts: ExportOpts, geo: PrintGeome
   const pdf = await createPdfDoc({ format: [pageW, pageH], orientation, encryption,
     fontSubset: async (bytes, glyphs) => (await import('./font-subset.ts')).subsetFont(bytes, glyphs, opts.signal),
   });
+  attachPdfTextReport(pdf, opts._textReport);
   applyPdfMeta(pdf, opts.meta);
 
   // SVG-rooted canvas (the node IS an <svg>, or its only meaningful child is) →
@@ -2208,6 +2225,7 @@ async function renderMultiPagePdf(pageEls: Element[], opts: ExportOpts, prepare?
   const pdf = await createPdfDoc({ format: [p0w, p0h], orientation: orientOf(p0w, p0h), encryption,
     fontSubset: async (bytes, glyphs) => (await import('./font-subset.ts')).subsetFont(bytes, glyphs, opts.signal),
   });
+  attachPdfTextReport(pdf, opts._textReport);
   applyPdfMeta(pdf, opts.meta);
 
   for (let i = 0; i < pageEls.length; i++) {
@@ -3226,7 +3244,7 @@ async function renderInlineContent(
         && (convertPaths || (hasResolvedFont && !embedUrl));
       // Set the font for the pdf.text path (live text, and the notdef fallback):
       // the embeddable user font when we have one, else SUSE/Helvetica.
-      await applyPdfTextStyle(pdf, nodeStyle, cssToPt, registeredFonts, embedUrl);
+      const liveFamily = await applyPdfTextStyle(pdf, nodeStyle, cssToPt, registeredFonts, embedUrl, vf);
       const letterSpacing = letterSpacingPx(nodeStyle.letterSpacing);
       const features = featureSettingsToHb(nodeStyle.fontFeatureSettings);
       // The run's own fill, and a background-clip: text background under the run.
@@ -3298,6 +3316,7 @@ async function renderInlineContent(
               if (!pic) throw undrawableTextError(shown);
               pdf.addImage(pic.src, 'PNG', x - pic.pad * cssToPt, (r.top - at.top) * scaleY - pic.pad * cssToPt, (pic.w + 2 * pic.pad) * cssToPt, (pic.h + 2 * pic.pad) * cssToPt);
               notePicturedText(pdf, shown);
+              recordTextEmission(pdfTextReport(pdf), nodeStyle.fontFamily, 'pictured');
             }
 
             // ── text-shadow, back-to-front (CSS paints the first-listed on top) ──
@@ -3352,7 +3371,8 @@ async function renderInlineContent(
               try {
                 // A glyph the face lacks (notdef) would print as tofu - fall through
                 // to pdf.text, which at least renders through an embedded/base font.
-                const { d, notdef, advanceWidth } = await _host!.text!.toPath({ text: shown, fontUrl: fontUrl!, fontSize: fontSizePx, features: features as string[], letterSpacing, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...direct });
+                const shaped = await _host!.text!.toPath({ text: shown, fontUrl: fontUrl!, fontSize: fontSizePx, features: features as string[], letterSpacing, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...direct });
+                const { d, notdef, advanceWidth } = shaped;
                 if (d && !notdef) {
                   const left = rtl ? (r.right - at.left) * scaleX - advanceWidth * cssToPt : x;
                   // Fill, text stroke and any background-clip: text background (export-pdf-text-paint.ts).
@@ -3360,13 +3380,17 @@ async function renderInlineContent(
                   // separate alpha states); add withPdfAlpha around the stroke pass if a
                   // translucent text stroke shows up in a fixture.
                   paintOutlinedRun(pdf, d, (sx: number) => left + sx * cssToPt, (sy: number) => baselinePt + sy * cssToPt, nodeStyle, cssToPt, paint);
+                  recordTextEmission(pdfTextReport(pdf), nodeStyle.fontFamily, 'outlined', vf, shaped);
                   drawn = true;
                 }
               } catch (e) {
                 _host?.log?.('warn', `pdf: text-to-path failed, using embedded text - ${(e as Error).message}`);
               }
             }
-            if (!drawn) paintLiveRun(pdf, shown, x, baselinePt, paint);
+            if (!drawn) {
+              paintLiveRun(pdf, shown, x, baselinePt, paint);
+              recordTextEmission(pdfTextReport(pdf), nodeStyle.fontFamily, pdf.textFontIsEmbedded() ? 'embedded' : 'live', { face: { family: liveFamily } });
+            }
 
             // Underline / strikethrough bars in the run's colour (text-decoration is
             // otherwise dropped by the vector walk). Positioned relative to the baseline;

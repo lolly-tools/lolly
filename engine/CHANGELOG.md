@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.379.0
+
+- Adds the optional export text report callback and a deterministic face counter. Vector writers report the faces they emitted, including stand-ins, without changing text modes or adding hidden text.
+
 ## 1.378.0
 
 - Fixed Design artboards share the export bar sizing rule with terminal flags and links. Physical stills use the document DPI. Pixel pages that resemble print sizes receive an informational finding. HostV1 and the PDF writers are unchanged.

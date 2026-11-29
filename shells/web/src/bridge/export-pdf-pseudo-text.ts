@@ -9,7 +9,9 @@ import { hasRtlText } from '@lolly-tools/node-shell/text-bidi';
 import { embedResolvedFont } from './export-font-data.ts';
 import { parseCssColor } from './export-css.ts';
 import type { PdfDoc } from './export-pdf-doc.ts';
-import { embedSuseFont, pdfFontEmbed, suseFontName } from './export-pdf-fonts.ts';
+import { recordTextEmission, pdfTextReport } from './export-text-report.ts';
+import type { VectorFont } from './font-registry.ts';
+import { embedSuseFont, pdfFontEmbed } from './export-pdf-fonts.ts';
 import { clipsBackgroundToText } from './export-pdf-text-paint.ts';
 import { TEXT_PICTURE_DPI, liveTextWouldGarble, notePicturedText, textPicture, undrawableTextError } from './export-pdf-text-picture.ts';
 import { drawSvgPathToPdf, pdfRoundedRect } from './export-pdf-vector.ts';
@@ -83,8 +85,10 @@ export async function pdfPseudoContent(pdf: PdfDoc, el: Element, rootRect: Origi
     // Outline in convert-paths mode, or for a user font live text can't carry faithfully.
     if (canVectoriseText(ds.ps, fontUrl, Boolean(_host?.text)) && (convertPaths || (hasResolvedFont && !embedUrl) || garbled || extendsChain(vf))) {
       try {
-        const { d, notdef, advanceWidth } = await _host!.text!.toPath({ text: ds.text, fontUrl: fontUrl!, fontSize: fontSizePx, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...(ordered ? { direction: rtl ? 'rtl' as const : 'ltr' as const } : {}) });
+        const shaped = await _host!.text!.toPath({ text: ds.text, fontUrl: fontUrl!, fontSize: fontSizePx, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...(ordered ? { direction: rtl ? 'rtl' as const : 'ltr' as const } : {}) });
+        const { d, notdef, advanceWidth } = shaped;
         if (d && !notdef) {
+          recordTextEmission(pdfTextReport(pdf), ds.ps.fontFamily, 'outlined', vf, shaped);
           const left = rtl ? x + ds.w * scaleX - advanceWidth * cssToPt : x;
           pdf.setFillColor(textRgb[0], textRgb[1], textRgb[2]);
           drawSvgPathToPdf(pdf, d, (sx: number) => left + sx * cssToPt, (sy: number) => baselinePt + sy * cssToPt);
@@ -94,13 +98,17 @@ export async function pdfPseudoContent(pdf: PdfDoc, el: Element, rootRect: Origi
       } catch (e) { _host?.log?.('warn', `pdf: pseudo text-to-path failed - ${(e as Error).message}`); }
     }
     if (!drawn) {
-      await applyPdfTextStyle(pdf, ds.ps, cssToPt, registeredFonts, embedUrl);
+      const liveFamily = await applyPdfTextStyle(pdf, ds.ps, cssToPt, registeredFonts, embedUrl, vf);
       if (garbled || !pdf.canSetText(ds.text)) {
         const pic = rasterFallback ? await textPicture({ text: ds.text, style: ds.ps, direction: rtl ? 'rtl' : 'ltr', box: { w: ds.w, h: lineHPx }, scale: (TEXT_PICTURE_DPI / 72) * cssToPt }) : null;
         if (!pic) throw undrawableTextError(ds.text);
         pdf.addImage(pic.src, 'PNG', x - pic.pad * cssToPt, y - pic.pad * cssToPt, (pic.w + 2 * pic.pad) * cssToPt, (pic.h + 2 * pic.pad) * cssToPt);
         notePicturedText(pdf, ds.text);
-      } else pdf.text(ds.text, x, baselinePt, { baseline: 'alphabetic' });
+        recordTextEmission(pdfTextReport(pdf), ds.ps.fontFamily, 'pictured');
+      } else {
+        pdf.text(ds.text, x, baselinePt, { baseline: 'alphabetic' });
+        recordTextEmission(pdfTextReport(pdf), ds.ps.fontFamily, pdf.textFontIsEmbedded() ? 'embedded' : 'live', { face: { family: liveFamily } });
+      }
     }
   }
 }
@@ -109,23 +117,20 @@ export async function pdfPseudoContent(pdf: PdfDoc, el: Element, rootRect: Origi
 // font is chosen in order: a faithfully-embeddable user font (its sfnt URL,
 // pre-decided by pdfFontEmbed) → the SUSE static for the weight/style →
 // Helvetica. Embeds whichever it picks into the PDF (once) as a side effect.
-export async function applyPdfTextStyle(pdf: PdfDoc, style: CSSStyleDeclaration, cssToPt: number, registeredFonts: Set<unknown>, userEmbedUrl: string | null = null): Promise<void> {
+export async function applyPdfTextStyle(pdf: PdfDoc, style: CSSStyleDeclaration, cssToPt: number, registeredFonts: Set<unknown>, userEmbedUrl: string | null = null, vf: VectorFont | null = null): Promise<string> {
   const textRgb = parseCssColor(style.color) || ([0, 0, 0] as Rgb);
   pdf.setTextColor(textRgb[0], textRgb[1], textRgb[2]);
   const pdfSize = parseFloat(style.fontSize) * cssToPt;
   pdf.setFontSize(pdfSize);
   const weight = parseInt(style.fontWeight, 10) || 400;
   const italic  = style.fontStyle === 'italic' || style.fontStyle === 'oblique';
-  const family  = (style.fontFamily || '').toLowerCase();
   if (userEmbedUrl) {
     const name = await embedResolvedFont(pdf, registeredFonts, userEmbedUrl);
-    if (name) { pdf.setFont(name, 'normal'); return; }
+    if (name) { pdf.setFont(name, 'normal'); return pdf.textFontIsEmbedded() ? vf?.face?.family ?? style.fontFamily : 'Helvetica'; }
   }
-  if (family.includes('suse')) {
-    const mono = family.includes('mono');
-    const suseStyle = await embedSuseFont(pdf, registeredFonts, weight, italic, mono);
-    if (suseStyle) { pdf.setFont(suseFontName(mono), suseStyle); return; }
-  }
+  const registered = await embedSuseFont(pdf, registeredFonts, weight, italic, vf, style);
+  if (registered) { pdf.setFont(registered.name, registered.style); return pdf.textFontIsEmbedded() ? registered.family : 'Helvetica'; }
   const fallback = weight >= 600 ? (italic ? 'bolditalic' : 'bold') : (italic ? 'italic' : 'normal');
   pdf.setFont('helvetica', fallback);
+  return 'Helvetica';
 }

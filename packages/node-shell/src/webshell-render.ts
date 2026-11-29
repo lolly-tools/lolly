@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { readTextReportMessage } from './text-report-transport.ts';
 import { assertRenderOk, inputFindingMessage, missingAssetMessage, type DroppedAssetLike } from './render-integrity.ts';
 import { forwardedExportRoute } from './export-route.ts';
 import { observeProductionInputs, type ProductionBrowserOptions } from './production-browser.ts';
@@ -350,6 +351,7 @@ function noFileError(toolId: string, format: string, debug: DebugRecorder, reaso
 }
 
 export interface RenderDims extends ProductionBrowserOptions {
+  onTextReport?: import('@lolly-tools/core/host-v1').ExportOpts['onTextReport'];
   onDroppedAssets?: (assets: readonly DroppedAssetLike[]) => void;
   cuts?: number;
   motionBlur?: import('../../../engine/src/motion-sampling.ts').MotionBlur;
@@ -632,6 +634,8 @@ async function renderViaChromiumShell(
         const observeInputs = await observeProductionInputs(page, toolId, dims.productionInputIds ?? []);
         debug.attach(page);
         page.on('console', (message: ConsoleMessage) => {
+          const report = readTextReportMessage(message.text());
+          if (report) dims.onTextReport?.(report);
           const line = sessionExportNote(message.type(), message.text());
           if (line && (PICTURE_NOTES.some((note) => message.text().startsWith(note)) || message.text().startsWith(FILL_NOTE))) process.stderr.write(`Note: ${line}\n`);
         });
@@ -702,7 +706,11 @@ export async function renderViaWebShell(
     runningServer: () => readRenderServer(),
     installed: () => desktopInstalled(),
     launchServer: () => launchRenderServer(),
-    renderOnServer: (server) => renderViaRenderServer(server, { toolUrl, format }),
+    renderOnServer: async (server) => {
+      const result = await renderViaRenderServer(server, { toolUrl, format });
+      if (result.textReport) dims.onTextReport?.(result.textReport);
+      return result;
+    },
     renderOnChromium: () => renderViaChromiumShell(toolId, query, format, dims),
     onFallback: (rung, reason) => {
       process.stderr.write(`lolly: the ${rung} renderer could not do this job (${reason.message}) - trying the next one.\n`);
@@ -1053,6 +1061,8 @@ async function exportOpenedSession(
   // lines in the page; they are read back here so the caller prints them too.
   const notes: string[] = [];
   const onConsole = (message: ConsoleMessage): void => {
+    const report = readTextReportMessage(message.text());
+    if (report) dims.onTextReport?.(report);
     const line = sessionExportNote(message.type(), message.text());
     if (line && !notes.includes(line)) notes.push(line);
   };
@@ -1259,7 +1269,11 @@ export async function renderDesignViaSession(
     runningServer: () => readRenderServer(),
     installed: () => desktopInstalled(),
     launchServer: () => launchRenderServer(),
-    renderOnServer: (server) => renderViaRenderServer(server, { toolUrl, format }),
+    renderOnServer: async (server) => {
+      const result = await renderViaRenderServer(server, { toolUrl, format });
+      if (result.textReport) dims.onTextReport?.(result.textReport);
+      return result;
+    },
     renderOnChromium: async () => {
       const out = await renderDesignSessionInChromium(values, format, dims, opts, []);
       chromiumNotes = out.notes;

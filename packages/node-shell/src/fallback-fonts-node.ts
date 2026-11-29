@@ -47,7 +47,7 @@ const hanEvidenceOf = new WeakMap<object, HanEvidence>();
 export interface FillPlace { at?: LangElement | null; document?: { readonly textContent: string | null } | null }
 
 /** A face in the shape toPath takes. */
-export interface FillFace { fontUrl: string; variations?: string[] }
+export interface FillFace { face?: { family: string }; fontUrl: string; variations?: string[] }
 
 /**
  * The faces to add to a run's chain so it draws whole: first the later families of its
@@ -88,7 +88,7 @@ export async function nodeFillChain(
     }
     const han = hanForms({ lang: runLang(opts.place?.at), text, document: evidence }, packs);
     for (const pack of choosePacks(found, packs, opts.italic, han).packs) {
-      add.push({ fontUrl: pack.url, variations: packVariations(pack, opts.weight), fill: true });
+      add.push({ face: { family: pack.family }, fontUrl: pack.url, variations: packVariations(pack, opts.weight), fill: true });
       uses.push({ label: pack.label, family: pack.family });
     }
   }

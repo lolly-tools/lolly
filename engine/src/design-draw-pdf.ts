@@ -18,6 +18,7 @@
  *
  * Pure: no DOM, no clock, no network, no filesystem, no randomness.
  */
+import type { TextReportBuilder } from './export-text-report.ts';
 import { unzlibSync, zlibSync } from 'fflate';
 
 import { paddingArea, pictureRect, type DesignDrawPage, type DrawArea, type DrawBox, type DrawFinding, type DrawOp, type DrawPaint, type DrawPicture, type DrawShape, type DrawShapeOp, type DrawStop, type DrawStroke } from './design-draw.ts';
@@ -320,7 +321,7 @@ function stopsFunction(stops: readonly DrawStop[], value: (s: DrawStop) => numbe
  * its artwork box; a page with findings (see `designDrawPdfFindings`) draws what it can
  * and leaves the rest out, so a caller checks the findings first.
  */
-export function designDrawPdf(pages: readonly DesignPdfPage[], info: DesignPdfInfo = {}): Uint8Array {
+export function designDrawPdf(pages: readonly DesignPdfPage[], info: DesignPdfInfo = {}, textReport?: TextReportBuilder): Uint8Array {
   const objects = new PdfObjects();
   const catalog = objects.reserve(), pagesNum = objects.reserve();
   const kids: number[] = [];
@@ -476,6 +477,7 @@ export function designDrawPdf(pages: readonly DesignPdfPage[], info: DesignPdfIn
       for (const [li, line] of layout.lines.entries()) {
         for (const [ri, run] of line.runs.entries()) {
           const d = words.outlines?.[li]?.[ri];
+          if (d && run.text.trim()) textReport?.add({ asked: run.face.family, drawn: run.face.family, how: 'outlined' });
           if (d === undefined || d === null) continue;
           const ink = run.color && /^#[0-9a-fA-F]{3,8}$/.test(run.color) ? run.color : words.ink;
           const strike = words.strikes?.[li]?.[ri];

@@ -974,7 +974,7 @@ const renderForLook: LookRender = async (args) => {
   const opts: RenderOpts = { format, maxRasterPixels: maxRasterPixelsFor(process.env, isHostedServer()) };
   const links = buildLinks(tool.manifest, resolved.inputs, opts);
   const result = await render(toolId, links.query, opts);
-  return { bytes: result.bytes, mime: result.mime, format: result.format, warnings: result.warnings };
+  return { bytes: result.bytes, mime: result.mime, format: result.format, warnings: result.warnings, ...(result.textReport ? { textReport: result.textReport } : {}) };
 };
 
 /**
@@ -1192,6 +1192,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
           : '';
 
         const header = [
+          ...(result.textReport ? [`Text report: ${JSON.stringify(result.textReport)}`] : []),
           ...(result.production ? [`Production checks: ${JSON.stringify({ report: result.production, attempts: result.productionAttempts })}`] : []),
           `Rendered ${toolId} → ${result.format} (${result.bytes.length} bytes, tier ${result.tier}).`,
           args.link === false ? '' : `Edit: ${links.editUrl}`,

@@ -349,20 +349,6 @@
       "review": "shells/web/src/lib/brand-chrome.ts resolves color.chrome slots and requires a page value; semantic ground and ink do not supply the room."
     },
     {
-      "id": "missing-font-report",
-      "page": "onboard-a-brand",
-      "sentence": "when Lolly has no font file for the brand face, a PDF draws that text in another face, and nothing says so.",
-      "retiredBy": [
-        "plan 383 M2"
-      ],
-      "shipped": false,
-      "stillTrue": {
-        "file": "shells/web/src/bridge/export-pdf-doc.ts",
-        "has": "this.activeFont = this.fonts.get(fontKey(name, style)) ?? this.standardFont(name, style);"
-      },
-      "review": "shells/web/src/bridge/export-pdf-doc.ts: setFont falls back to standardFont without reporting the absent family. Registering pack fonts does not report a family whose file is missing."
-    },
-    {
       "id": "tool-defaults-and-size-sets-control",
       "page": "design-tokens",
       "sentence": "the app sets one tool default, the colour treatment, with **Tools start on** in the Colours room. No control sets the others, or writes a size set.",

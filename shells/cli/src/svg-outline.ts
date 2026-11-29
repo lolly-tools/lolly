@@ -26,6 +26,8 @@
  * about IndexedDB user fonts, neither of which exists in this process.
  */
 
+import { recordTextEmission } from '@lolly-tools/node-shell/text-report-emission';
+import type { TextReportBuilder } from '@lolly/engine';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { physicalTextAnchor } from '@lolly-tools/node-shell/text-svg';
 import { firstStrongDirection, hasRtlText, type TextRunDirection } from '@lolly-tools/node-shell/text-bidi';
@@ -145,7 +147,7 @@ export function unplaceableReason(el: Element): string | null {
 export async function outlineSvgText(
   svg: Element,
   host: HostV1,
-  opts: { getComputedStyle?: ((e: Element) => CSSStyleDeclaration | null) | null } = {},
+  opts: { textReport?: TextReportBuilder; liveOnly?: boolean; getComputedStyle?: ((e: Element) => CSSStyleDeclaration | null) | null } = {},
 ): Promise<OutlineResult> {
   const result: OutlineResult = { outlined: 0, fallbacks: [], filled: [] };
   const text = host.text;
@@ -160,13 +162,16 @@ export async function outlineSvgText(
     const raw = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
     if (!raw) continue;
 
+    const asked = prop(el, 'font-family', getComputed) ?? '';
+    const kept = () => recordTextEmission(opts.textReport, asked, 'live');
+    if (opts.liveOnly) { kept(); continue; }
     const direction = textDirection(el, raw, getComputed);
     const rtl = direction === 'rtl';
     // A kept run stands alone in the file, and a direction set around the <svg> does not travel.
     if (rtl) el.setAttribute('direction', 'rtl');
 
     const blocked = unplaceableReason(el);
-    if (blocked) { result.fallbacks.push({ text: raw, reason: blocked }); continue; }
+    if (blocked) { kept(); result.fallbacks.push({ text: raw, reason: blocked }); continue; }
 
     const fontSize = parseFloat(prop(el, 'font-size', getComputed) ?? '16') || 16;
     const families = familyStack(prop(el, 'font-family', getComputed));
@@ -188,18 +193,19 @@ export async function outlineSvgText(
     // live <text> preserves the author's intent for every recipient who does have the
     // font, and the warning tells the exporter which ones those are.
     if (!font) {
-      result.fallbacks.push({ text: raw, reason: `no font file for "${families.join(', ') || 'the inherited family'}"` });
+      kept(); result.fallbacks.push({ text: raw, reason: `no font file for "${families.join(', ') || 'the inherited family'}"` });
       continue;
     }
 
     // Characters this family cannot draw take the later families of the stack, then the
     // fallback font for their script (fallback-fonts.ts), as the web export does.
+    const faceByUrl = new Map<string, string>([[font.url, named[at]!]]);
     let fill: Awaited<ReturnType<typeof nodeFillChain>> = null;
     if (text.characters && !/^\p{ASCII}*$/u.test(raw)) {
-      const later: Array<{ fontUrl: string; variations?: string[] }> = [];
+      const later: Array<{ face?: { family: string }; fontUrl: string; variations?: string[] }> = [];
       for (const family of named.slice(at + 1)) {
         const f = (await text.fontUrl?.(family, { weight, italic })) ?? null;
-        if (f) later.push({ fontUrl: f.url, ...(f.variations ? { variations: f.variations } : {}) });
+        if (f) { faceByUrl.set(f.url, family); later.push({ face: { family }, fontUrl: f.url, ...(f.variations ? { variations: f.variations } : {}) }); }
       }
       const place = { at: el, document: doc.body ?? doc.documentElement };
       fill = await nodeFillChain((url) => text.characters!(url), [{ fontUrl: font.url, ...(font.variations ? { variations: font.variations } : {}) }], later, raw, { weight, italic, place });
@@ -217,13 +223,13 @@ export async function outlineSvgText(
         ...(rtl || hasRtlText(raw) ? { direction } : {}),
       });
     } catch (e) {
-      result.fallbacks.push({ text: raw, reason: `shaping failed - ${(e as Error).message}` });
+      kept(); result.fallbacks.push({ text: raw, reason: `shaping failed - ${(e as Error).message}` });
       continue;
     }
-    if (!shaped?.d) { result.fallbacks.push({ text: raw, reason: 'the font produced no glyph outlines' }); continue; }
+    if (!shaped?.d) { kept(); result.fallbacks.push({ text: raw, reason: 'the font produced no glyph outlines' }); continue; }
     // An outline of a glyph the face does not have is a row of boxes. Live text can still
     // reach a font that has it, on the machine that opens the file.
-    if (shaped.notdef) { result.fallbacks.push({ text: raw, reason: `the font has no glyph for ${shaped.notdef} character${shaped.notdef === 1 ? '' : 's'} in this run` }); continue; }
+    if (shaped.notdef) { kept(); result.fallbacks.push({ text: raw, reason: `the font has no glyph for ${shaped.notdef} character${shaped.notdef === 1 ? '' : 's'} in this run` }); continue; }
 
     const anchor = physicalTextAnchor(prop(el, 'text-anchor', getComputed), direction);
     const x = coord(el.getAttribute('x')) + coord(el.getAttribute('dx'));
@@ -243,6 +249,8 @@ export async function outlineSvgText(
     path.setAttribute('transform', `${own ? own + ' ' : ''}translate(${round(tx)} ${round(y)})`);
     el.replaceWith(path);
     result.outlined++;
+    recordTextEmission(opts.textReport, asked, 'outlined', { face: { family: named[at]! },
+      fallbacks: fill?.fallbacks.map(f => ({ face: { family: f.face?.family ?? faceByUrl.get(f.fontUrl) ?? named[at]! } })) }, shaped);
     if (fill) result.filled.push(...fill.uses);
   }
   return result;

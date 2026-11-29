@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { createTextReport } from '@lolly/engine';
 /**
  * CLI implementation of the v1 capability bridge.
  *
@@ -152,16 +153,17 @@ function cliResolveFont(host: HostV1, onFill?: (uses: FillUse[]) => void): (styl
       if (!font) continue;
       // Characters the family cannot draw take the later families of the stack, then a
       // fallback font for the script, so these formats can outline them too.
-      if (!text.characters) return font;
-      const later = async function* () { for (const fam of families.slice(i + 1)) { const f = await text.fontUrl!(fam, { weight, italic }); if (f) yield { fontUrl: f.url, ...(f.variations ? { variations: f.variations } : {}) }; } };
-      const laterFaces: Array<{ fontUrl: string; variations?: string[] }> = [];
+      const face = { family: families[i]! };
+      if (!text.characters) return { ...font, face };
+      const later = async function* () { for (const fam of families.slice(i + 1)) { const f = await text.fontUrl!(fam, { weight, italic }); if (f) yield { face: { family: fam }, fontUrl: f.url, ...(f.variations ? { variations: f.variations } : {}) }; } };
+      const laterFaces: Array<{ fontUrl: string; variations?: string[]; face?: { family: string } }> = [];
       if (!/^\p{ASCII}*$/u.test(runText)) for await (const f of later()) laterFaces.push(f);
       // The run's element and its document choose between the Chinese, Japanese and Korean fonts.
       const place = { at: at ?? null, document: at?.ownerDocument?.body ?? at?.ownerDocument?.documentElement ?? null };
       const fill = await nodeFillChain((url) => text.characters!(url), [{ fontUrl: font.url, ...(font.variations ? { variations: font.variations } : {}) }], laterFaces, runText, { weight, italic, place });
-      if (!fill) return font;
+      if (!fill) return { ...font, face };
       onFill?.(fill.uses);
-      return { ...font, fallbacks: fill.fallbacks };
+      return { ...font, face, fallbacks: fill.fallbacks.map(f => ({ ...f, face: f.face ?? laterFaces.find(l => l.fontUrl === f.fontUrl)?.face })) };
     }
     return null;
   };
@@ -1211,6 +1213,9 @@ async function noteDesignOps(opts: object, ingredients: readonly import('@lolly-
 
   host.export = {
     async render(node: Element, format: string, opts: CliExportRenderOpts = {}): Promise<Blob> {
+      const textReport = ['svg', 'pdf', 'pdf-cmyk', 'emf'].includes(format)
+        ? createTextReport(format === 'emf' ? opts.text === 'outline' ? 'outline' : 'live' : opts.text === 'live' ? 'live' : 'outline') : undefined;
+      const reportText = () => { if (textReport) opts.onTextReport?.(textReport.report()); };
       // What fallback fonts drew in this export's outlined text, said once as a note.
       const fillUses: FillUse[] = [];
       const collectFill = (uses: FillUse[]): void => { fillUses.push(...uses); };
@@ -1230,8 +1235,9 @@ async function noteDesignOps(opts: object, ingredients: readonly import('@lolly-
         const thorough = !opts.allowBrowserFree && early.length > 0 && !(await import('@lolly-tools/node-shell/design-still')).browserTierState().available;
         if (earlyStop(early, { accept: opts.allowBrowserFree, thorough })) throw new ResvgRefusedError(early, format);
         let fallbackFaces = false;
-        if (opts.text !== 'live') {
+        {
           const res = await outlineSvgText(svg, host, {
+            textReport, liveOnly: opts.text === 'live',
             getComputedStyle: w.getComputedStyle ? (el: Element) => { try { return w.getComputedStyle(el); } catch { return null; } } : null,
           });
           for (const f of res.fallbacks) opts.onTextFallback?.(f);
@@ -1359,8 +1365,9 @@ async function noteDesignOps(opts: object, ingredients: readonly import('@lolly-
         // editable SVG; a run whose font cannot be resolved keeps its <text> and warns,
         // because unlike EMF, SVG can represent live text and a hard failure on the
         // everyday format would be worse than a warned fallback.
-        if (opts.text !== 'live') {
+        {
           const res = await outlineSvgText(svg, host, {
+            textReport, liveOnly: opts.text === 'live',
             getComputedStyle: w.getComputedStyle ? (el: Element) => { try { return w.getComputedStyle(el); } catch { return null; } } : null,
           });
           for (const f of res.fallbacks) opts.onTextFallback?.(f);
@@ -1378,6 +1385,7 @@ async function noteDesignOps(opts: object, ingredients: readonly import('@lolly-
           const gz = gzip(new TextEncoder().encode(full));
           return new Blob([gz as BlobPart], { type: 'image/svg+xml' });
         }
+        reportText();
         return new Blob([full], { type: 'image/svg+xml' });
       }
       if (format === 'emf') {
@@ -1393,11 +1401,12 @@ async function noteDesignOps(opts: object, ingredients: readonly import('@lolly-
         // renderer: the walk stops with NEEDS_BROWSER and the browser tier draws the file.
         const svg = rootSvgOf(node);
         if (!svg) throw new Error('EMF export requires an <svg> in the template (HTML-layout tools need a browser engine - use the desktop app)');
-        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, textMode: opts.text === 'outline' ? 'outline' : 'live', uncoveredText: 'picture' });
+        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, textMode: opts.text === 'outline' ? 'outline' : 'live', uncoveredText: 'picture', textReport });
         reportFill();
         const bytes = emitEmf(ir, { width: opts.width, height: opts.height, unit: opts.unit, dpi: opts.dpi });
         // application/x-msmetafile, not RFC 7903 image/emf - Google Drive only
         // opens metafiles in Google Drawings/Slides under the legacy type.
+        reportText();
         return new Blob([bytes as BlobPart], { type: 'application/x-msmetafile' });
       }
       if (format === 'penpot') {

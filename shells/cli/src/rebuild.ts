@@ -69,6 +69,7 @@ export interface RebuildReason {
 }
 
 export interface RebuildReport {
+  textReport?: import('@lolly-tools/core/host-v1').ExportTextReport;
   artifact: string;
   session: string;
   format: string;
@@ -174,9 +175,11 @@ export async function rebuildSession(artifactPath: string, lollyPath: string): P
 
   const dir = await mkdtemp(join(tmpdir(), 'lolly-rebuild-'));
   let rebuilt: Uint8Array;
+  let textReport: import('@lolly-tools/core/host-v1').ExportTextReport | undefined;
   try {
     const out = join(dir, `rebuild.${format}`);
     await runToolCli({
+      onTextReport: report => { textReport = report; },
       toolId,
       // no-provenance is the whole reason this comparison can exist: a credential and the
       // imprint both embed a fresh timestamp.
@@ -205,6 +208,7 @@ export async function rebuildSession(artifactPath: string, lollyPath: string): P
   const reasons = identical ? [] : await collectReasons(artifact, pack, tool.manifest, left, right, firstDiff, format, recorded, readFileDesignRecord(rebuilt));
 
   return {
+    ...(textReport ? { textReport } : {}),
     artifact: artifactPath,
     session: lollyPath,
     format,

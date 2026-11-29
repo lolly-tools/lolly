@@ -522,10 +522,15 @@
       "kind": "TypeAliasDeclaration",
       "sha256": "a0c120b4e463a42f8764fc28c08b4d1e53b29ece0f44155131c3e0290b3854b9"
     },
+    "ExportTextReport": {
+      "module": "export.ts",
+      "kind": "InterfaceDeclaration",
+      "sha256": "fb7c2f3c455a344f3a4b223988eb99674abc0ec799b35adae4c63e7eb190e6fc"
+    },
     "ExportOpts": {
       "module": "export.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "6c665dfcaaf24292a1d0e7c03289c28d0b5ab6a2deabb34b68923f8c80c36338"
+      "sha256": "28686bc6451c9b59579c383ea8b363ddedfb09fcde3fc93e26aecc132a5fff50"
     },
     "ExportMeta": {
       "module": "export.ts",

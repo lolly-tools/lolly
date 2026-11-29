@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { TextReportBuilder } from './export-text-report.ts';
 /**
  * Drawing operations written as SVG (plan 295, phase 3, P3a).
  *
@@ -17,6 +18,7 @@ import { toSvgPathData } from './geom/path.ts';
 import { outlineAreaContour, strokeCentreArea, strokeRing, strokeRingContours } from './design-stroke.ts';
 
 export interface DesignDrawSvgOpts {
+  textReport?: TextReportBuilder;
   /** Turns an image reference into something an `image` element can draw. */
   assetHref: (ref: string) => string | undefined;
   /** The family a text block draws in, from its authored font (a slot, a family or empty). */
@@ -347,7 +349,7 @@ function textSvg(op: DrawTextOp, opts: DesignDrawSvgOpts): string {
  * border inside), so the words are clipped to the box less its border, following the
  * corner radius. A `text` shadow (CSS text-shadow, sigma half the blur) follows the words only.
  */
-function wordsSvg(op: DrawOp, words: DrawWords): string {
+function wordsSvg(op: DrawOp, words: DrawWords, opts: DesignDrawSvgOpts): string {
   const layout = words.layout;
   if (!layout?.lines.length) return '';
   const m = layout.measure;
@@ -369,6 +371,7 @@ function wordsSvg(op: DrawOp, words: DrawWords): string {
   layout.lines.forEach((line, li) => {
     line.runs.forEach((run, ri) => {
       const outline = words.outlines?.[li]?.[ri];
+      if (run.text.trim()) opts.textReport?.add({ asked: run.face.family, drawn: run.face.family, how: outline != null ? 'outlined' : 'live' });
       if (outline !== undefined && outline !== null) {
         const ink = run.color && /^#[0-9a-fA-F]{3,8}$/.test(run.color) ? run.color : words.ink;
         // CSS paints an underline before its run's glyphs and a strike after them. A hanging
@@ -449,7 +452,7 @@ function pictureSvg(op: DrawOp, picture: DrawPicture, opts: DesignDrawSvgOpts): 
 
 /** The markup of one operation, without its opacity and pose group. */
 export function designDrawOpBody(op: DrawOp, opts: DesignDrawSvgOpts): string {
-  const words = op.words ? wordsSvg(op, op.words) : '';
+  const words = op.words ? wordsSvg(op, op.words, opts) : '';
   const picture = op.picture ? pictureSvg(op, op.picture, opts) : '';
   if (op.op === 'image') return imageSvg(op, opts) + picture + words;
   if (op.op === 'text') return textSvg(op, opts) + picture + words;

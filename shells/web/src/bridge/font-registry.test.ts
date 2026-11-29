@@ -234,3 +234,28 @@ test('pack families shadow platform faces and personal families shadow the whole
   assert.deepEqual(selectFontFaces({ release, platform: managed }), release);
   assert.deepEqual(registryWithPackFonts(platform, new Map(), [], false).get('northwind'), platform.northwind);
 });
+
+test('a later registered family reports the missing first family without substring matching', async () => {
+  const { PLATFORM_FACES, bustFontRegistry, resolveVectorFont } = await import('./font-registry.ts');
+  PLATFORM_FACES.northwind = [face({ assetId: '', staticUrl: '/fonts/northwind.ttf' })];
+  bustFontRegistry();
+  try {
+    const resolved = await resolveVectorFont({ fontFamily: 'Absent, Northwind', fontWeight: '400' }, 'Harbour');
+    assert.equal(resolved?.face?.family, 'Northwind');
+    assert.equal(resolved?.url, '/fonts/northwind.ttf');
+    assert.equal(resolved?.reportWhy, 'no-file');
+    assert.equal(await resolveVectorFont({ fontFamily: 'Northwindish' }, 'Harbour'), null);
+  } finally { delete PLATFORM_FACES.northwind; bustFontRegistry(); }
+});
+
+test('a family outside its declared character range reports no-glyph', async () => {
+  const { PLATFORM_FACES, bustFontRegistry, resolveVectorFont } = await import('./font-registry.ts');
+  PLATFORM_FACES.northwind = [face({ assetId: '', staticUrl: '/fonts/northwind.ttf', unicodeRange: 'U+0000-00FF' })];
+  PLATFORM_FACES.harbour = [face({ assetId: '', staticUrl: '/fonts/harbour.ttf' })];
+  bustFontRegistry();
+  try {
+    const resolved = await resolveVectorFont({ fontFamily: 'Northwind, Harbour', fontWeight: '400' }, '漢');
+    assert.equal(resolved?.face?.family, 'Harbour');
+    assert.equal(resolved?.reportWhy, 'no-glyph');
+  } finally { delete PLATFORM_FACES.northwind; delete PLATFORM_FACES.harbour; bustFontRegistry(); }
+});

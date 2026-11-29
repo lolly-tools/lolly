@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { ExportTextReport } from '@lolly-tools/core/host-v1';
+import { textReportLines, textReportMissingFiles } from '@lolly/engine';
+import { emitResult } from './envelope.ts';
 /**
  * CLI runner - the working implementation.
  *
@@ -81,6 +84,7 @@ function hookExecutorOpts(): { hookExecutor?: ReturnType<typeof createNodeHookEx
 }
 
 interface RunToolCliArgs {
+  onTextReport?: (report: ExportTextReport) => void;
   requestedSize?: import('@lolly-tools/core/size-sets-v1').ResolvedSizeEntryV1;
   inputValues?: Record<string, unknown>;
   /** Original argv flags, including flags consumed by the entry point. */
@@ -477,7 +481,7 @@ export async function designSystemForRun(
   return { runDesignSystem: null, pageDesignSystem: doc };
 }
 
-async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlags = {}, params, repeated = {}, outputPath, format, share, verify, htmlFallback, text, rejectUnknown = false, toleratedUnknown, linkParams, fetchFile: fetchFileOverride, browserTier = true, files = [], intentRecord = null }: RunToolCliArgs, capture?: (value: { bytes: Uint8Array; contract: import('@lolly/engine').ProductionSpec; report: import('@lolly/engine').ProductionReport }) => void): Promise<void> {
+async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputValues, cliFlags = {}, params, repeated = {}, outputPath, format, share, verify, htmlFallback, text, rejectUnknown = false, toleratedUnknown, linkParams, fetchFile: fetchFileOverride, browserTier = true, files = [], intentRecord = null }: RunToolCliArgs, capture?: (value: { bytes: Uint8Array; contract: import('@lolly/engine').ProductionSpec; report: import('@lolly/engine').ProductionReport }) => void): Promise<void> {
   if ((params.fields !== undefined || Object.keys(params).some(key => key.startsWith('field.'))) && (toolId !== 'design' || params.document === undefined))
     throw usageError('--fields and --field.<id> require run design --document=<design.json|->.', 'UNSUPPORTED_FLAG');
   const productionPath = params.production, productionReference = params['production-reference'], productionReport = params['production-report'];
@@ -655,6 +659,9 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
 
   // --output=- means stdout, explicitly (contract B10). Normalised here so every
   // downstream branch sees "no path" and streams, exactly as an omitted --output does.
+  const renderJson = isOn(cliFlags.json);
+  const reports: { current?: ExportTextReport } = {};
+  const receiveTextReport = (report: ExportTextReport): void => { reports.current = report; onTextReport?.(report); };
   if (outputPath === '-') outputPath = undefined;
   // `--filename=<name>` names the output file, written into the working directory, when
   // --output is absent (contract B6: it used to be accepted, ignored, and produce
@@ -1383,7 +1390,7 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
     // default. (e.g. --width=210 --height=297 --unit=mm --export=svg → A4.)
     const u = unit || 'px';
     const qual = (v: number | null | undefined): string | number | undefined => (typeof v === 'number' && v > 0 ? (u !== 'px' ? `${v}${u}` : v) : undefined);
-    const exportOpts: CliExportOpts = { width: qual(width), height: qual(height) };
+    const exportOpts: CliExportOpts = { width: qual(width), height: qual(height), onTextReport: receiveTextReport };
     // The browser-free raster formats (BMP, JPEG XL, EXR, HDR) read the drawing's layout with the tool's stylesheet.
     if (['bmp', 'jxl', 'jxl-lossless', 'exr', 'hdr'].includes(targetFormat.toLowerCase())) {
       Object.assign(exportOpts, {
@@ -1525,6 +1532,7 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
     // Where this shell's identity or intent credential takes the place of one the web shell writes first.
     const stampsOverBrowser = C2PA_FORMATS.includes(targetFormat) && !sampled && !/tiff$/i.test(targetFormat);
     const dims = {
+      onTextReport: receiveTextReport,
       onDroppedAssets,
       productionInputIds: productionContract?.requirements.filter(r => r.kind === 'input').map(r => r.location),
       onProductionInputs: (inputs: Record<string, string> | undefined) => { browserProductionInputs = inputs; },
@@ -1812,6 +1820,19 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
         'The file is the same as one exported without the flag.');
     }
 
+    const textReport = reports.current;
+    if (textReport) {
+      for (const line of textReportLines(textReport)) note(line);
+      // A strict run refuses a face with no font file. A line handed to the next face for
+      // a character the first lacks is reported above and is not refused.
+      const missing = textReportMissingFiles(textReport);
+      if (isStrict() && missing.length) {
+        if (usedBrowser) { await teardownTierB(); usedBrowser = false; }
+        if (renderJson) await emitResult({ format: finalFormat, textReport }, 4);
+        throw refused(textReportLines({ ...textReport, faces: missing }).join(' '), 'TEXT_STAND_IN');
+      }
+    }
+
     // Fallback fonts that drew what the design system's fonts do not cover: the same
     // sentence the web export card shows (fallback-fonts.ts fillNotice).
     for (const notice of fillNotices) note(`Note: ${notice}`);
@@ -2004,11 +2025,15 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
   if (destPath) {
     await writeFile(destPath, buf);
     note(`✓ Wrote ${buf.length} bytes to ${destPath}`);
-  } else {
+  } else if (!renderJson) {
     // AWAITED (contract B3): process.exit() right after a pipe write discards whatever
     // has not been flushed, which is how a 638 KB PNG arrived as 65536 bytes.
     await writeOut(buf);
   }
+
+  const textReport = reports.current;
+  if (renderJson) await emitResult({ format: finalFormat, bytes: buf.length, output: destPath,
+    ...(textReport ? { textReport } : {}), ...(!destPath ? { base64: buf.toString('base64') } : {}) });
 
   // Tier B launches a pooled Chromium + a localhost dist server. This CLI run is
   // single-shot, so tear them down (the bin's explicit exit() would kill them anyway;

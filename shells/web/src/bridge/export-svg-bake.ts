@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { TextReportBuilder } from '@lolly/engine';
+import { recordTextEmission } from './export-text-report.ts';
 /**
  * The nested-SVG paint bake of the DOM -> SVG walker, moved out of
  * export-svg-walker.ts (plans/328) so the walker's one long function can stay inside its
@@ -35,7 +37,7 @@ const TEXT = [
 const STOP = [['stop-color', 'rgb(0, 0, 0)'], ['stop-opacity', '1']] as const;
 const TEXT_TAGS = new Set(['text', 'tspan', 'textPath']);
 
-export function bakeNestedSvgPaint(el: Element, clone: Element): void {
+export function bakeNestedSvgPaint(el: Element, clone: Element, textReport?: TextReportBuilder): void {
   const srcEls = el.querySelectorAll('*');
   const cloneEls = clone.querySelectorAll('*');
   if (srcEls.length !== cloneEls.length) return;
@@ -56,6 +58,9 @@ export function bakeNestedSvgPaint(el: Element, clone: Element): void {
     };
     if (s.localName === 'stop') { bake(STOP); continue; }
     bake(PAINT);
-    if (TEXT_TAGS.has(s.localName)) bake(TEXT);
+    if (TEXT_TAGS.has(s.localName)) {
+      bake(TEXT);
+      if ([...s.childNodes].some(n => n.nodeType === 3 && n.textContent?.trim())) recordTextEmission(textReport, cs.fontFamily, 'live');
+    }
   }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { rememberTextFaces } from '@lolly-tools/node-shell/text-report-facts';
 import { base64ToBytes } from '../../../../engine/src/bytes.ts';
 /**
  * host.text - text-to-path bridge primitive (HarfBuzz WASM backed).
@@ -250,7 +251,9 @@ export function createTextAPI(assets?: AssetsAPI): TextAPI {
       // UTF-16 start in `text` (HarfBuzz cluster values are segment-relative).
       const pieces = wantClusters ? new Map<number, { d: string; x: number; advance: number }>() : null;
 
+      const usedFaces = new Set<number>();
       for (const seg of shapingSegments(text, direction, split)) {
+        if (seg.text.trim()) usedFaces.add(seg.face);
         const { font, upem } = chain[seg.face]!;
         const scale = fontSize / upem;
         // letter-spacing is given in px; convert to font units to add to the pen advance.
@@ -316,13 +319,13 @@ export function createTextAPI(assets?: AssetsAPI): TextAPI {
 
       // A run drawn whole with a fallback chain the export resolved (font-fill.ts).
       if (!notdef) noteShapedChain(fallbackFonts);
-      return {
+      return rememberTextFaces({
         d,
         advanceWidth: penPx,
         bbox: x1 !== Infinity ? { x1, y1, x2, y2 } : null,
         notdef,
         ...(pieces ? { clusters: clustersFrom(pieces, text.length) } : {}),
-      };
+      }, usedFaces);
     },
 
     /** Warm the font cache without doing any shaping. Call fire-and-forget. */

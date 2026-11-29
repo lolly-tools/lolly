@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { createTextReport } from '../engine/src/export-text-report.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { designFrames, designPageSvg, type DesignPageSvgHost } from '../engine/src/design-page-svg.ts';
@@ -54,4 +55,13 @@ test('a page reports what its operations do not carry, and outlines its words wh
   assert.deepEqual(second.findings, [{ id: 'clip', feature: 'image-motion' }], 'a video is reported, not drawn as a still');
   const outlined = await designPageSvg(doc, 'first', host({ toPath: async ({ text }) => ({ d: `M0 0H${text.length}` }) }));
   assert.ok(outlined.svg.includes('d="M0 0H5"') && !outlined.svg.includes('<tspan'), 'outlined words need no font');
+});
+
+test('operation SVG text counts at emission without changing bytes', async () => {
+  const use = host({ toPath: async ({ text }) => ({ d: `M0 0H${text.length}` }) });
+  const plain = await designPageSvg(doc, 'first', use);
+  const report = createTextReport('outline');
+  const counted = await designPageSvg(doc, 'first', use, { textReport: report });
+  assert.equal(counted.svg, plain.svg);
+  assert.equal(report.report().faces.reduce((n, f) => n + f.runs, 0), 1);
 });

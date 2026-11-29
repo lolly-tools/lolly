@@ -760,6 +760,9 @@ export class PdfDoc {
     return this;
   }
 
+  /** Whether the current text font has a program in this PDF. */
+  textFontIsEmbedded(): boolean { return this.activeFont.sfnt !== null; }
+
   getFontSize(): number {
     return this.fontSize;
   }

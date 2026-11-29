@@ -993,6 +993,8 @@ export type {
 
 // Per-minor contract changelog: engine/CHANGELOG.md (one entry per ENGINE_VERSION
 // minor, moved out of this barrel so prose edits stop conflicting with exports).
+export { createTextReport, textReportLines, textReportMissingFiles } from './export-text-report.ts';
+export type { TextReportBuilder, ExportTextFace } from './export-text-report.ts';
 export { ENGINE_VERSION } from './version.ts';
 export { base64ToBytes } from './bytes.ts';
 export { createTruePeakLimiter, activitySpans } from './audio-dynamics.ts';

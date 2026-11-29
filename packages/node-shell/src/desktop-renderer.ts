@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { ExportTextReport } from '@lolly-tools/core/host-v1';
 /**
  * The installed desktop app as the Node shells' full-fidelity renderer
  * (plans/202 WP2.2).
@@ -382,6 +383,7 @@ export interface RenderJob {
 }
 
 interface ServerReply {
+  textReport?: ExportTextReport;
   ok?: boolean;
   error?: string;
   bytes?: string;
@@ -485,7 +487,7 @@ export async function pingRenderServer(server: RenderServer, timeoutMs = 1_500):
 /** Run one job on a render endpoint and return the bytes it produced. */
 export async function renderViaRenderServer(
   server: RenderServer, job: RenderJob,
-): Promise<{ bytes: Uint8Array; mime: string }> {
+): Promise<RenderedBytes> {
   const format = job.format || 'png';
   const reply = await call(server.port, { token: server.token, op: 'render', ...job }, renderTimeout(format));
   if (reply.ok !== true) {
@@ -494,7 +496,7 @@ export async function renderViaRenderServer(
   if (typeof reply.bytes !== 'string') {
     throw new DesktopRendererError('The desktop renderer reported success but returned no bytes.');
   }
-  return { bytes: new Uint8Array(Buffer.from(reply.bytes, 'base64')), mime: mimeForFormat(format) };
+  return { bytes: new Uint8Array(Buffer.from(reply.bytes, 'base64')), mime: mimeForFormat(format), ...(reply.textReport ? { textReport: reply.textReport } : {}) };
 }
 
 // ── starting an installed app ────────────────────────────────────────────────
@@ -587,7 +589,7 @@ export async function launchRenderServer(
 
 // ── the rung walk ────────────────────────────────────────────────────────────
 
-export interface RenderedBytes { bytes: Uint8Array; mime: string }
+export interface RenderedBytes { bytes: Uint8Array; mime: string; textReport?: ExportTextReport }
 
 /** Everything the walk needs, injected so a test can pin the order with no app. */
 export interface RendererDrivers {

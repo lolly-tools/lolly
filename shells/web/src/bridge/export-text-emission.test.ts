@@ -84,7 +84,7 @@ async function bundle(): Promise<string> {
       // The `emits a <path>` test is the canary for exactly that mistake.
       contents: `import { renderSvgFromHtml, renderSvg, createExportAPI } from ${JSON.stringify(EXPORT_MODULE)};
                  import { createTextAPI } from ${JSON.stringify(join(HERE, 'text.ts'))};
-                 window.__setup = (overrides = {}) => createExportAPI({ text: createTextAPI(), log: () => {}, ...overrides });
+                 window.__setup = (overrides = {}) => window.__api = createExportAPI({ text: createTextAPI(), log: () => {}, ...overrides });
                  window.__makeText = createTextAPI;
                  window.__render = renderSvgFromHtml;
                  window.__renderFormat = renderSvg;`,
@@ -981,4 +981,72 @@ test('left-to-right text asks the shaper nothing new', { skip: SKIP }, async () 
   });
   assert.ok(keys.length >= 1);
   for (const list of keys) assert.ok(!list.includes('direction'), 'no direction key on a purely left-to-right run');
+});
+
+test('vector reports count emitted lines once and leave SVG bytes unchanged', { skip: SKIP }, async () => {
+  await render('<p style="font:20px Outfit">Harbour notice</p>');
+  const pg = await page();
+  const result = await pg.evaluate(async () => {
+    const api = (window as unknown as { __api: ReturnType<typeof import('./export.ts').createExportAPI> }).__api;
+    const root = document.getElementById('root')!;
+    const reports: import('@lolly-tools/core/host-v1').ExportTextReport[] = [];
+    const a = await api.render(root, 'svg', { convertPaths: true, c2pa: false, imprint: false });
+    const b = await api.render(root, 'svg', { convertPaths: true, c2pa: false, imprint: false, onTextReport: r => reports.push(r) });
+    return { a: await a.text(), b: await b.text(), reports };
+  });
+  assert.equal(result.a, result.b);
+  assert.equal(result.reports.length, 1);
+  assert.deepEqual(result.reports[0].faces, [{ asked: 'Outfit', drawn: 'Outfit', how: 'outlined', runs: 1 }]);
+});
+
+test('SVG, PDF, CMYK PDF and EMF return exactly one face report for a stand-in', { skip: SKIP }, async () => {
+  await render('<div style="font:20px Absent,Outfit">' + Array.from({ length: 14 }, () => '<div>Harbour notice</div>').join('') + '</div>');
+  const pg = await page();
+  for (const format of ['svg', 'pdf', 'pdf-cmyk', 'emf']) {
+    const reports = await pg.evaluate(async (format: string) => {
+      const api = (window as unknown as { __api: ReturnType<typeof import('./export.ts').createExportAPI> }).__api;
+      const reports: import('@lolly-tools/core/host-v1').ExportTextReport[] = [];
+      await api.render(document.getElementById('root')!, format, { convertPaths: true, text: 'outline', c2pa: false, imprint: false, colorProfile: 'none', onTextReport: r => reports.push(r) });
+      return reports;
+    }, format);
+    assert.equal(reports.length, 1, format);
+    assert.equal(reports[0].hiddenText, false);
+    assert.equal(reports[0].tagged, false);
+    assert.deepEqual(reports[0].faces, [{ asked: 'Absent', drawn: 'Outfit', how: 'stand-in', why: 'no-file', runs: 14 }], format);
+  }
+});
+
+test('the report says what the file holds: a PDF run is embedded only when a font is in the file, and SVG stays live', { skip: SKIP }, async () => {
+  await render('<div style="font:400 20px Outfit">Harbour notice</div>');
+  const pg = await page();
+  for (const format of ['pdf', 'svg']) {
+    const { reports, fontInFile } = await pg.evaluate(async (format: string) => {
+      const api = (window as unknown as { __api: ReturnType<typeof import('./export.ts').createExportAPI> }).__api;
+      const reports: import('@lolly-tools/core/host-v1').ExportTextReport[] = [];
+      const file = await api.render(document.getElementById('root')!, format, { convertPaths: false, c2pa: false, imprint: false, colorProfile: 'none', onTextReport: r => reports.push(r) });
+      const bytes = new TextDecoder('latin1').decode(await (file as Blob).arrayBuffer());
+      return { reports, fontInFile: bytes.includes('/FontFile') };
+    }, format);
+    assert.equal(reports.length, 1);
+    assert.equal(reports[0].mode, format === 'pdf' ? 'embed' : 'live');
+    // The report says what the file holds. A PDF asked to embed still outlines a face the
+    // writer cannot embed, such as a variable font, and the report must say outlined then.
+    assert.equal(reports[0].faces[0].how, format === 'pdf' ? (fontInFile ? 'embedded' : 'outlined') : 'live');
+  }
+});
+
+test('glyph fallback is reported only on the line that used the later face', { skip: SKIP }, async () => {
+  await render('<div style="font:400 20px Outfit,Arabic"><div>Harbour</div><div>مرحبا</div></div>');
+  const pg = await page();
+  const reports = await pg.evaluate(async () => {
+    const api = (window as unknown as { __api: ReturnType<typeof import('./export.ts').createExportAPI> }).__api;
+    const reports: import('@lolly-tools/core/host-v1').ExportTextReport[] = [];
+    await api.render(document.getElementById('root')!, 'svg', { convertPaths: true, c2pa: false, imprint: false, onTextReport: r => reports.push(r) });
+    return reports;
+  });
+  assert.equal(reports.length, 1);
+  assert.deepEqual(reports[0].faces, [
+    { asked: 'Outfit', drawn: 'Arabic', how: 'stand-in', why: 'no-glyph', runs: 1 },
+    { asked: 'Outfit', drawn: 'Outfit', how: 'outlined', runs: 1 },
+  ]);
 });

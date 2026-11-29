@@ -291,12 +291,14 @@ test('a warning is carried IN the envelope, not only printed', async () => {
   assert.match(env.result.csv, /^toolId,/);
 });
 
-test('--json on a render is a usage error, not a silently ignored flag', async () => {
-  const r = await cli(['run', 'vec-tool', '--label=x', '--json']);
-  assert.equal(r.code, 2);
+test('--json on a render carries bytes and the text report', async () => {
+  const r = await cli(['run', 'vec-tool', '--label=x', '--json', '--no-provenance']);
+  assert.equal(r.code, 0, r.stderr);
   const env = envelope(r);
   assert.equal(env.command, 'run');
-  assert.equal(env.error.kind, 'UNSUPPORTED_FLAG');
+  assert.equal(env.error, null);
+  assert.equal(env.result.textReport.textReport, 1);
+  assert.ok(env.result.base64);
 });
 
 // ── section 5.1 the exit taxonomy ───────────────────────────────────────────────────

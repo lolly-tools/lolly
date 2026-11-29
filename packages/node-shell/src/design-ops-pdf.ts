@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Outlined RGB Design pages from authored drawing operations, with the shared PDF finishing pass. */
-import { parseDimension, pdfKeywords, toPoints } from '@lolly/engine';
+import { createTextReport, parseDimension, pdfKeywords, toPoints } from '@lolly/engine';
 import type { HostV1, IngredientCredential } from '@lolly-tools/core/host-v1';
 import { designPagesPdf } from '../../../engine/src/design-page-svg.ts';
 import type { PrintGeometry } from '../../../engine/src/print-marks.ts';
@@ -20,7 +20,7 @@ class PdfFinishingError extends Error {
   }
 }
 
-export async function designOpsPdfNode(node: Element | null | undefined, opts: PdfFinishingOpts & { text?: string }, host: HostV1,
+export async function designOpsPdfNode(node: Element | null | undefined, opts: PdfFinishingOpts & { text?: string; onTextReport?: import('@lolly-tools/core/host-v1').ExportOpts['onTextReport'] }, host: HostV1,
   ctx: { repoRoot: string }): Promise<{ pdf: Blob; ingredients: IngredientCredential[] } | { reason: string } | null> {
   const doc = opts.sourceDocument;
   if (doc?.toolId !== 'design') return null;
@@ -39,9 +39,11 @@ export async function designOpsPdfNode(node: Element | null | undefined, opts: P
   const geos: (PrintGeometry | null)[] = [];
   const m = opts.meta;
   const creator = m?.software || 'Lolly';
+  const textReport = createTextReport('outline');
   let out: Awaited<ReturnType<typeof designPagesPdf>>;
   try {
     out = await designPagesPdf(doc.values, ids as string[], use.drawing, {
+      textReport,
       ...(opts.dpi && opts.dpi > 0 ? { dpi: opts.dpi } : {}),
       info: {
         creator, author: m?.author || creator,
@@ -79,6 +81,7 @@ export async function designOpsPdfNode(node: Element | null | undefined, opts: P
     // Encryption is last. The caller must skip its C2PA update on encrypted bytes.
     const pdf = opts.strongPassword ? await encryptPdfStrong(finished, opts.strongPassword) : finished;
     host.log?.('info', `Design PDF export: ${ids.length} pages drawn from the drawing operations without a browser.`);
+    opts.onTextReport?.(textReport.report());
     return { pdf, ingredients };
   } catch (error) {
     throw new PdfFinishingError(error);

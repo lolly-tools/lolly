@@ -6,35 +6,35 @@
  */
 import { loadFontBase64 } from './export-font-data.ts';
 import { canEmbedPdfSubset } from './pdf-font-policy.ts';
-import { suseFontFile, SUSE_FONT_DIR } from './text-svg.ts';
+import { suseFontFile } from './text-svg.ts';
+import type { FontStyleSlice } from './text-svg.ts';
 import { _host } from './export-shared.ts';
-import type { VectorFont } from './font-registry.ts';
+import { resolveVectorFont, type VectorFont } from './font-registry.ts';
 import type { PdfDoc } from './export-pdf-doc.ts';
 
 /** The family name the SUSE statics are registered under. */
 export const suseFontName = (mono: boolean): string => (mono ? 'SUSEMono' : 'SUSE');
 
-/**
- * Embed a SUSE weight and style into the document once, and return the style key to
- * use with pdf.setFont(suseFontName(mono), key). `registeredFonts` is the per-PDF set
- * that avoids registering a face twice. The file naming is shared with the SVG path
- * emitter (text-svg.ts) so both exports resolve a weight to the same file.
- */
-export async function embedSuseFont(pdf: Pick<PdfDoc, 'addFileToVFS' | 'addFont'>, registeredFonts: Set<unknown>, weight: number, italic: boolean, mono = false): Promise<string | null> {
+/** Keep the existing static-font registration keys when the registry supplies that file. */
+export async function embedSuseFont(pdf: Pick<PdfDoc, 'addFileToVFS' | 'addFont'>, registeredFonts: Set<unknown>, weight: number, italic: boolean, vf: VectorFont | null, asked: FontStyleSlice): Promise<{ name: string; style: string; family: string } | null> {
+  if (!vf) {
+    try { vf = await resolveVectorFont(asked, ' '); } catch { return null; }
+  }
+  const family = vf?.face?.family.toLowerCase();
+  if (!vf || (family !== 'suse' && family !== 'suse mono')) return null;
+  const mono = family === 'suse mono';
+  const file = suseFontFile(weight, italic, mono);
+  if (vf.variations?.length || vf.fallbacks?.length) return null;
   const style = (mono ? 'm' : '') + (italic ? `wi${weight}` : `w${weight}`);
   if (!registeredFonts.has(style)) {
-    const file = suseFontFile(weight, italic, mono);
-    const url = SUSE_FONT_DIR + file;
     try {
-      const b64 = await loadFontBase64(url);
+      const b64 = await loadFontBase64(vf.url);
       pdf.addFileToVFS(file, b64);
       pdf.addFont(file, suseFontName(mono), style);
       registeredFonts.add(style);
-    } catch {
-      return null; // fetch failed; caller falls back to helvetica
-    }
+    } catch { return null; }
   }
-  return style;
+  return { name: suseFontName(mono), style, family: vf.face!.family };
 }
 
 /**

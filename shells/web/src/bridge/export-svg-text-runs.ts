@@ -6,6 +6,8 @@
  * lived inside export.ts until 2026-09-16 and was moved verbatim. export.ts imports
  * from here; this file never imports export.ts, only the leaf modules both use.
  */
+import { recordTextEmission } from './export-text-report.ts';
+import type { TextReportBuilder } from '@lolly/engine';
 import { resolveExportFont } from './font-fill.ts';
 import type { VectorFont } from './font-registry.ts';
 import { letterSpacingPx, featureSettingsToHb, applyTextTransform, physicalTextAnchor } from './text-svg.ts';
@@ -34,7 +36,7 @@ import { n2 } from './export-css.ts';
 // A run's direction comes from the page around the <svg>, which the standalone file does
 // not have. A right-to-left run states its direction on a kept <text>, and an outlined
 // one reads `text-anchor` against it, so `start` stays the right edge as it was on screen.
-export async function outlineSvgTextRuns(liveSvg: Element, clone: Element, outline: boolean): Promise<void> {
+export async function outlineSvgTextRuns(liveSvg: Element, clone: Element, outline: boolean, textReport?: TextReportBuilder): Promise<void> {
   const liveTexts = liveSvg.querySelectorAll('text');
   const cloneTexts = clone.querySelectorAll('text');
   // A deep clone keeps a 1:1, same-order <text> list; a mismatch means something
@@ -50,7 +52,7 @@ export async function outlineSvgTextRuns(liveSvg: Element, clone: Element, outli
 
   // Shape one run in `cs`'s font. Null when the face can't be resolved, shaping
   // fails, or a glyph is missing - the caller then keeps the run as <text>.
-  const shapeRun = async (raw: string, cs: CSSStyleDeclaration, at: Element): Promise<{ d: string; adv: number } | null> => {
+  const shapeRun = async (raw: string, cs: CSSStyleDeclaration, at: Element): Promise<{ d: string; adv: number; record: () => void } | null> => {
     const fontSizePx = parseFloat(cs.fontSize) || 16;
     const styleSlice = { fontFamily: cs.fontFamily, fontWeight: cs.fontWeight, fontStyle: cs.fontStyle };
     let vf: VectorFont | null = null;
@@ -61,7 +63,7 @@ export async function outlineSvgTextRuns(liveSvg: Element, clone: Element, outli
     try {
       const rtl = cs.direction === 'rtl';
       const r = await textApi.toPath({ text: raw, fontUrl: vf.url, fontSize: fontSizePx, features: features as string[], letterSpacing, variations: vf.variations, fallbackFonts: vf.fallbacks, ...(rtl || hasRtlText(raw) ? { direction: rtl ? 'rtl' as const : 'ltr' as const } : {}) });
-      return r.d && !(r.notdef ?? 0) ? { d: r.d, adv: r.advanceWidth || 0 } : null;
+      return r.d && !(r.notdef ?? 0) ? { d: r.d, adv: r.advanceWidth || 0, record: () => recordTextEmission(textReport, cs.fontFamily, 'outlined', vf, r) } : null;
     } catch (e) {
       _host?.log?.('warn', `svg: SVG-text outline failed, keeping <text> - ${(e as Error).message}`);
       return null;
@@ -111,12 +113,18 @@ export async function outlineSvgTextRuns(liveSvg: Element, clone: Element, outli
     // var fallback. No-op cost on a run we go on to replace with a <path>. A tool
     // rule may name tspans directly, so each kept tspan gets its own resolved family.
     const bakeFamily = () => {
+      if ([...live.childNodes].some(n => n.nodeType === 3 && n.textContent?.trim())) recordTextEmission(textReport, cs.fontFamily, 'live');
       cl.style.fontFamily = cs.fontFamily;
       if (cs.direction === 'rtl' && !cl.getAttribute('direction')) cl.setAttribute('direction', 'rtl');
       const liveSpans = live.querySelectorAll('tspan');
       const cloneSpans = cl.querySelectorAll('tspan');
       if (liveSpans.length === cloneSpans.length) {
-        cloneSpans.forEach((span, k) => { (span as SVGElement).style.fontFamily = window.getComputedStyle(liveSpans[k]!).fontFamily; });
+        cloneSpans.forEach((span, k) => {
+          const source = liveSpans[k]!;
+          const family = window.getComputedStyle(source).fontFamily;
+          (span as SVGElement).style.fontFamily = family;
+          if ([...source.childNodes].some(n => n.nodeType === 3 && n.textContent?.trim())) recordTextEmission(textReport, family, 'live');
+        });
       }
     };
 
@@ -142,6 +150,7 @@ export async function outlineSvgTextRuns(liveSvg: Element, clone: Element, outli
       if (adv <= 0) { try { adv = live.getComputedTextLength(); } catch { adv = 0; } }
       const side = physicalTextAnchor(anchor, cs.direction);
       const xAdj = side === 'middle' ? x - adv / 2 : side === 'end' ? x - adv : x;
+      shaped.record();
       cl.replaceWith(runPath(shaped.d, `${own ? own + ' ' : ''}translate(${n2(xAdj)},${n2(y)})`, live, cs, true));
       continue;
     }
@@ -153,6 +162,7 @@ export async function outlineSvgTextRuns(liveSvg: Element, clone: Element, outli
     let penY = num(live.getAttribute('y')) + rel(live.getAttribute('dy'), fontSizePx);
     const shift = baselineShift(live, cs, fontSizePx);
     const paths: SVGPathElement[] = [];
+    const records: Array<() => void> = [];
     let failed = false;
     for (const span of live.querySelectorAll('tspan')) {
       const scs = window.getComputedStyle(span);
@@ -169,6 +179,7 @@ export async function outlineSvgTextRuns(liveSvg: Element, clone: Element, outli
       if (adv <= 0) { try { adv = (span as SVGTextContentElement).getComputedTextLength(); } catch { adv = 0; } }
       const spanAnchor = physicalTextAnchor(span.getAttribute('text-anchor') || anchor, scs.direction);
       const xAdj = spanAnchor === 'middle' ? penX - adv / 2 : spanAnchor === 'end' ? penX - adv : penX;
+      records.push(shaped.record);
       paths.push(runPath(shaped.d, `translate(${n2(xAdj)},${n2(penY + shift)})`, span, scs, true));
       // Right-to-left runs follow each other leftwards.
       penX = scs.direction === 'rtl' ? xAdj : xAdj + adv;
@@ -180,5 +191,6 @@ export async function outlineSvgTextRuns(liveSvg: Element, clone: Element, outli
     if (groupOpacity != null && parseFloat(groupOpacity) < 1) group.setAttribute('opacity', groupOpacity);
     for (const path of paths) group.appendChild(path);
     cl.replaceWith(group);
+    for (const record of records) record();
   }
 }

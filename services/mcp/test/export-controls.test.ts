@@ -175,6 +175,7 @@ test('a render says what the delivered file records about its design system, and
   const svg = (bytes: Uint8Array): string => new TextDecoder().decode(bytes);
 
   const on = await render('qr-code', 'url=https%3A%2F%2Flolly.tools', { format: 'svg', noBrowser: true, c2pa: { on: false, days: null } });
+  assert.deepEqual(on.textReport, { textReport: 1, mode: 'outline', hiddenText: false, tagged: false, faces: [] });
   const inFile = readDesignRecordXml(svg(on.bytes));
   assert.ok(inFile?.designSystem, 'the catalog design system is recorded in the SVG metadata');
   assert.deepEqual(on.designRecord, inFile, 'the result names what the file holds, read back from it');

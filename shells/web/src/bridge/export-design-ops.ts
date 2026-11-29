@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { createTextReport } from '@lolly/engine';
 /**
  * A Design frame exported as SVG from the engine's drawing operations (plan 295, P3d).
  *
@@ -183,9 +184,11 @@ export async function designOpsSvg(node: Element, opts: ExportOpts): Promise<Blo
   if ('reason' in instant) return walkerBecause(opts, instant.reason);
   const d = exportDims(node, opts);
   const { designPageSvg } = await import('../../../../engine/src/design-page-svg.ts');
+  const textReport = createTextReport(opts.convertPaths === false ? 'live' : 'outline');
   let page: DesignPageSvg;
   try {
     page = await designPageSvg(doc.values, frameId, pageHost(node, opts, text, _host.assets), {
+      textReport,
       at: instant.at,
       dpi: d.dpi,
       size: { width: toCssLength(d.w), height: toCssLength(d.h), px: { w: toCssPx(d.w), h: toCssPx(d.h) } },
@@ -195,6 +198,7 @@ export async function designOpsSvg(node: Element, opts: ExportOpts): Promise<Blo
     return walkerBecause(opts, `the drawing could not be compiled (${error instanceof Error ? error.message : String(error)})`);
   }
   if (page.findings.length) return walkerBecause(opts, `the page holds features the drawing operations do not carry yet: ${findingList(page.findings)}`);
+  for (const face of textReport.report().faces) opts._textReport?.add(face, face.runs);
   recordRoute(opts, 'operations');
   log(`Design SVG export: frame ${frameId} drawn from the drawing operations.`);
   return new Blob([page.svg], { type: 'image/svg+xml' });
@@ -224,6 +228,7 @@ export async function designOpsPdf(pageEls: readonly Element[], opts: ExportOpts
   let out: { pdf: Uint8Array | null; findings: ReadonlyArray<{ feature: string; id: string }> };
   try {
     out = await designPagesPdf(doc.values, ids as string[], pageHost(pageEls[0]!, opts, text, _host.assets), {
+      textReport: opts._textReport,
       at: instant.at,
       ...((opts.dpi as number) > 0 ? { dpi: opts.dpi as number } : {}),
       // The document information the walker's PDF carries (applyPdfMeta).

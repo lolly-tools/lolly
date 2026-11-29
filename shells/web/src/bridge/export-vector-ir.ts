@@ -43,6 +43,11 @@ export async function vectorSvgRoot(node: Element, opts: ExportOpts, convertPath
  */
 export async function vectorIr(node: Element, opts: ExportOpts, label: 'EMF' | 'WMF' | 'EPS' | 'DXF', textMode: 'outline' | 'live' = 'outline'): Promise<{ ir: VectorIrResult; notify: () => void }> {
   const pictured = {};
+  const sink = opts._textReport;
+  const outlined = sink && textMode === 'outline' ? {
+    report: () => sink.report(),
+    add: ((face, runs) => { if (face.how !== 'live') sink.add(face, runs); }) as typeof sink.add,
+  } : undefined;
   const uncovered: Pick<SvgIrContext, 'uncoveredText' | 'pictureText' | 'onPicturedText'> = label === 'DXF'
     ? { uncoveredText: 'refuse' }
     : {
@@ -50,7 +55,8 @@ export async function vectorIr(node: Element, opts: ExportOpts, label: 'EMF' | '
       pictureText: async (run) => (await import('./export-text-stencil.ts')).pictureTextRun(run),
       onPicturedText: (text) => notePicturedText(pictured, text),
     };
-  const ir = await svgDomToIr(await vectorSvgRoot(node, opts, textMode === 'outline'), {
+  const ir = await svgDomToIr(await vectorSvgRoot(node, { ...opts, _textReport: outlined }, textMode === 'outline'), {
+    textReport: opts._textReport,
     host: _host,
     getComputedStyle: (el: Element) => window.getComputedStyle(el),
     background: opts.background,

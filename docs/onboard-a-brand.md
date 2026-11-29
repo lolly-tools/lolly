@@ -155,7 +155,7 @@ The page, the panels, the menus and their text stay in Lolly's own room until th
 4. **Compare a PDF with its PNG.** Export the same piece in both formats and put the two side by side.
 5. **Check a composition.** In Lolly Design, the **Before you export** card checks a piece against the house rules ([Before you export](/info/design.html#before-you-export)).
 
-**Not yet:** when Lolly has no font file for the brand face, a PDF draws that text in another face, and nothing says so. **Until then:** install the face in the **Type** room before you export a PDF, and compare the PDF with the PNG.
+After a PDF or outlined SVG export, the export notes say when another face drew the words, and how many lines: "Harbour Sans has no font file in this design system. 14 lines were drawn in SUSE." Install the face in the **Type** room, then export again.
 
 <!--i:eti-layers-->
 ## More than one brand, campaign or look

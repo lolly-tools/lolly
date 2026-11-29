@@ -81,6 +81,7 @@ export interface VectorFontFace {
 
 /** A face resolved for one run: the sfnt to shape with, plus its axis settings. */
 export interface VectorFont {
+  reportWhy?: 'no-file' | 'no-glyph';
   url: string;
   /** HarfBuzz variation strings for a variable face, e.g. `['wght=700']`. */
   variations?: string[];
@@ -409,9 +410,14 @@ async function faceUrl(face: RegistryFace): Promise<string> {
 export async function resolveVectorFont(style: FontStyleSlice, text: string): Promise<VectorFont | null> {
   const families = parseFontFamilies(style.fontFamily);
   const faces = await registryFaces();
-  for (const family of families) {
+  let reportWhy: 'no-file' | 'no-glyph' = 'no-file';
+  for (const [i, family] of families.entries()) {
     const resolved = await tryFamily(family, style, text, faces);
-    if (resolved) return resolved;
+    if (resolved) return i ? { ...resolved, reportWhy } : resolved;
+    if (i === 0) {
+      const list = selectFontFaces({ release: releaseFaces.get(family.toLowerCase()), platform: faces.get(family.toLowerCase()) });
+      if (list.some(face => face.style === (style.fontStyle === 'italic' || style.fontStyle === 'oblique' ? 'italic' : 'normal')) && !pickFaces([...list], style, text).length) reportWhy = 'no-glyph';
+    }
   }
   // Owner rule (Andy, 2026-08-24): tool text renders in the ACTIVE BRAND's
   // faces, never anything else. A stack that reaches its generic tail with

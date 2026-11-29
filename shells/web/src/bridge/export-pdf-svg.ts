@@ -39,7 +39,8 @@ import { _host, blobToDataUrl } from './export-shared.ts';
 import { drawSvgPathToPdf } from './export-pdf-vector.ts';
 import { resolveExportFont, extendsChain } from './font-fill.ts';
 import { embedResolvedFont } from './export-font-data.ts';
-import { embedSuseFont, pdfFontEmbed, suseFontName } from './export-pdf-fonts.ts';
+import { recordTextEmission, pdfTextReport } from './export-text-report.ts';
+import { embedSuseFont, pdfFontEmbed } from './export-pdf-fonts.ts';
 import { TEXT_PICTURE_DPI, liveTextWouldGarble, notePicturedText, textPicture, undrawableTextError } from './export-pdf-text-picture.ts';
 import { hasRtlText } from '@lolly-tools/node-shell/text-bidi';
 import { physicalTextAnchor } from './text-svg.ts';
@@ -1033,6 +1034,7 @@ async function drawText(el: Element, ctx: Ctx, alpha: number): Promise<void> {
               pdf.fill(fill);
             });
             noteDrawn(ctx, pathPointsBox(shaped.d, tx, ty));
+            recordTextEmission(pdfTextReport(pdf), familyRaw, 'outlined', vf, shaped);
           }
           return adv;
         }
@@ -1042,16 +1044,15 @@ async function drawText(el: Element, ctx: Ctx, alpha: number): Promise<void> {
     }
     pdf.setFontSize(Math.max(0.01, size));
     let fontSet = false;
+    let liveFamily = vf?.face?.family ?? familyRaw;
     const fonts = ctx.opts.registeredFonts;
     if (embedUrl && fonts) {
       const name = await embedResolvedFont(pdf, fonts, embedUrl);
       if (name) { pdf.setFont(name, 'normal'); fontSet = true; }
     }
-    const family = familyRaw.toLowerCase();
-    if (!fontSet && family.includes('suse') && fonts) {
-      const mono = family.includes('mono');
-      const suseStyle = await embedSuseFont(pdf, fonts, weight, italic, mono);
-      if (suseStyle) { pdf.setFont(suseFontName(mono), suseStyle); fontSet = true; }
+    if (!fontSet && fonts) {
+      const registered = await embedSuseFont(pdf, fonts, weight, italic, vf, { fontFamily: familyRaw, fontWeight: String(weight), fontStyle });
+      if (registered) { pdf.setFont(registered.name, registered.style); fontSet = true; liveFamily = registered.family; }
     }
     if (!fontSet) pdf.setFont('helvetica', weight >= 600 ? (italic ? 'bolditalic' : 'bold') : (italic ? 'italic' : 'normal'));
     // No face here can set the words as they read, so they go in as a picture.
@@ -1070,6 +1071,7 @@ async function drawText(el: Element, ctx: Ctx, alpha: number): Promise<void> {
         withAlpha(ctx, a, () => { pdf.addImage(pic.src, 'PNG', left - pic.pad, by - ascent - pic.pad, pic.w + 2 * pic.pad, pic.h + 2 * pic.pad); });
         noteDrawn(ctx, { x: left - pic.pad, y: by - ascent - pic.pad, w: pic.w + 2 * pic.pad, h: pic.h + 2 * pic.pad });
         notePicturedText(pdf, t);
+        recordTextEmission(pdfTextReport(pdf), familyRaw, 'pictured');
       }
       return browserLength ?? w;
     }
@@ -1084,6 +1086,7 @@ async function drawText(el: Element, ctx: Ctx, alpha: number): Promise<void> {
         try { pdf.text(t, x, by, { align: anchor === 'middle' ? 'center' : anchor === 'end' ? 'right' : 'left' }); }
         finally { if (gradient) pdf.setTextFill(null); }
       });
+      recordTextEmission(pdfTextReport(pdf), familyRaw, pdf.textFontIsEmbedded() ? 'embedded' : 'live', { face: { family: pdf.textFontIsEmbedded() ? liveFamily : 'Helvetica' } });
       // The glyphs' extent, with room for accents, descenders and an italic overhang.
       const left = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : x;
       noteDrawn(ctx, { x: left - size * 0.3, y: by - size * 1.3, w: width + size * 0.6, h: size * 1.9 });

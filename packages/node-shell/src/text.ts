@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { rememberTextFaces } from './text-report-facts.ts';
 import { base64ToBytes } from '../../../engine/src/bytes.ts';
 /**
  * host.text (Node): text-to-path bridge primitive for the CLI + TUI.
@@ -373,7 +374,9 @@ export function createNodeTextAPI({ repoRoot, assets, parseXml }: { repoRoot: st
       let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
       const pieces = wantClusters ? new Map<number, { d: string; x: number; advance: number }>() : null;
 
+      const usedFaces = new Set<number>();
       for (const seg of shapingSegments(text, direction, split)) {
+        if (seg.text.trim()) usedFaces.add(seg.face);
         const { font, upem } = chain[seg.face]!;
         const scale = fontSize / upem;
         const lsUnits = Number.isFinite(letterSpacing) && letterSpacing ? letterSpacing / scale : 0;
@@ -430,13 +433,13 @@ export function createNodeTextAPI({ repoRoot, assets, parseXml }: { repoRoot: st
         penPx += penX * scale;
       }
 
-      return {
+      return rememberTextFaces({
         d,
         advanceWidth: penPx,
         bbox: x1 !== Infinity ? { x1, y1, x2, y2 } : null,
         notdef,
         ...(pieces ? { clusters: clustersFrom(pieces, text.length) } : {}),
-      };
+      }, usedFaces);
     },
 
     /** Warm the font cache without shaping. Call fire-and-forget. */

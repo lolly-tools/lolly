@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { recordTextEmission } from './text-report-emission.ts';
+import type { TextReportBuilder } from '@lolly/engine';
 /**
  * SVG DOM → EMF intermediate representation (IR).
  *
@@ -225,13 +227,14 @@ interface LeafTextGeometry {
  * here reads, so that resolver passes straight in.
  */
 export interface SvgIrFont {
+  face?: { family: string };
   /** The font file host.text.toPath shapes with. */
   url: string;
   /** HarfBuzz variation strings for a variable face, e.g. `['wght=700']`. */
   variations?: string[];
   /** Sibling subsets of the same family, for characters `url` doesn't cover; a `fill`
    *  face draws only what the faces before it cannot (fallback-fonts.ts). */
-  fallbacks?: Array<{ fontUrl: string; variations?: string[]; fill?: boolean }>;
+  fallbacks?: Array<{ fontUrl: string; variations?: string[]; fill?: boolean; face?: { family: string } }>;
 }
 
 /** A run no font can draw, as the walk asks the host for a picture of the run. Lengths
@@ -268,6 +271,7 @@ export interface TextPictureResult {
 
 /** Context the caller provides to resolve host services + environment. */
 export interface SvgIrContext {
+  textReport?: TextReportBuilder;
   host?: HostV1 | null;
   getComputedStyle?: (el: Element) => CSSStyleDeclaration;
   background?: string;
@@ -771,7 +775,10 @@ export async function svgDomToIr(svgEl: Element, ctx: SvgIrContext = {}): Promis
     const keepLive = (): boolean => {
       if (!liveText) return false;
       const live = liveTextPrim(el, style, m, { raw, rgb, family, weight, italic, fontSize, letterSpacingCss, cs });
-      if (live) prims.push(live);
+      if (live) {
+        prims.push(live);
+        recordTextEmission(ctx.textReport, family, 'live', { face: { family: live.fontFamily || family } });
+      }
       return Boolean(live);
     };
     if (!ordered && keepLive()) return;
@@ -813,6 +820,7 @@ export async function svgDomToIr(svgEl: Element, ctx: SvgIrContext = {}): Promis
         pxW: pic.pxW, pxH: pic.pxH, bits: stencilBits(pic.alpha, pic.pxW, pic.pxH), fill: rgbObj(ink),
       });
       ctx.onPicturedText?.(raw);
+      recordTextEmission(ctx.textReport, family, 'pictured');
     };
 
     const fontStyleObj = { fontFamily: family, fontWeight: weight, fontStyle: italic ? 'italic' : 'normal',
@@ -859,6 +867,7 @@ export async function svgDomToIr(svgEl: Element, ctx: SvgIrContext = {}): Promis
       segments: sub.segments.map(seg => mapSeg(seg, place)),
     }));
     if (!subpaths.length) return;
+    recordTextEmission(ctx.textReport, family, 'outlined', vf, result);
 
     // Capture text stroke (outline) just like regular paths do.
     const strokeStr = prop(el, style, 'stroke', null);

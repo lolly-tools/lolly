@@ -418,3 +418,5 @@ lolly completion fish > ~/.config/fish/completions/lolly.fish
 ::: note The tool list is a snapshot
 The list is taken when the script is generated, so run `lolly completion <shell>` again after installing new tools.
 :::
+
+After an SVG, PDF, PDF (CMYK) or EMF export, the terminal says when another face drew the words, on standard error: "Arial has no font file in this design system. 14 lines were drawn in SUSE." A face that lacks a character, such as a second script, is reported the same way: "SUSE does not have every character this line uses. 1 line was drawn in Noto Sans Arabic." The text report lists each face asked for, the face that drew the words, how they were drawn and the number of lines. `--json` returns the report as `result.textReport`. `--strict` refuses a face with no font file, exit 4, before the output file is written. A line drawn by the next face for a missing character is reported and not refused. The rebuild receipt carries the report too.

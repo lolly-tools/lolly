@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { TextReportBuilder } from './export-text-report.ts';
 /**
  * A Design page exported as SVG from drawing operations (plan 295, phase 3, P3d).
  *
@@ -120,6 +121,7 @@ function oversize(op: DrawOp, dpi: number): boolean {
 }
 
 export interface DesignPageSvgOptions {
+  textReport?: TextReportBuilder;
   title?: string;
   /** The export's resolution (96 when absent), which sets how large a picture may be before it is reported as oversize. */
   dpi?: number;
@@ -201,6 +203,7 @@ export async function designPageSvg(values: Record<string, unknown>, frameId: st
     family: (font) => font || 'sans-serif',
     mono: 'monospace',
     title: opts.title || frame.name || frame.id,
+    textReport: opts.textReport,
   });
   const size = opts.size;
   if (size) {
@@ -222,7 +225,7 @@ export type DesignPdfPlacement = (frame: { width: number; height: number }) => {
  * caller hands the document to another renderer whole.
  */
 export async function designPagesPdf(values: Record<string, unknown>, frameIds: readonly string[] | undefined, host: DesignPageSvgHost,
-  opts: { dpi?: number; at?: number | null; info?: DesignPdfInfo; place?: DesignPdfPlacement } = {}): Promise<{ pdf: Uint8Array | null; findings: DrawFinding[] }> {
+  opts: { textReport?: TextReportBuilder; dpi?: number; at?: number | null; info?: DesignPdfInfo; place?: DesignPdfPlacement } = {}): Promise<{ pdf: Uint8Array | null; findings: DrawFinding[] }> {
   const ids = frameIds ?? designFrames(values).map((f) => f.id);
   if (!ids.length) throw new Error('This document has no frame to export as a page.');
   const pages: DesignPdfPage[] = [];
@@ -237,5 +240,5 @@ export async function designPagesPdf(values: Record<string, unknown>, frameIds: 
     pages.push({ page: drawing.page, pictures: drawing.pictures, size: placed.size, ...(placed.artwork ? { artwork: placed.artwork } : {}) });
   }
   if (findings.length) return { pdf: null, findings };
-  return { pdf: designDrawPdf(pages, opts.info ?? {}), findings };
+  return { pdf: designDrawPdf(pages, opts.info ?? {}, opts.textReport), findings };
 }

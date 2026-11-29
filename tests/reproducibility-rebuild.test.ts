@@ -96,6 +96,7 @@ test('an untouched artifact and its session rebuild IDENTICAL (svg)', async () =
   assert.deepEqual(report.reasons, []);
   assert.equal(report.firstDiff, -1);
   assert.equal(report.tool.id, TOOL_ID);
+  assert.deepEqual(report.textReport, { textReport: 1, mode: 'outline', hiddenText: false, tagged: false, faces: [] });
   // Non-vacuity: the comparison ran on real bytes, not on two empty buffers.
   assert.ok(report.bytes.artifact > 200 && report.bytes.rebuilt === report.bytes.artifact);
 });

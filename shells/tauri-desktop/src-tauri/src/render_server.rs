@@ -76,7 +76,7 @@ fn now_ms() -> u64 {
 /// What a finished render produced.
 pub enum Outcome {
     /// No `outPath` was given, so the bytes travel in the reply.
-    Bytes { bytes: Vec<u8>, filename: Option<String> },
+    Bytes { bytes: Vec<u8>, filename: Option<String>, text_report: Option<serde_json::Value> },
     /// An `outPath` was given and the bytes were written there.
     Wrote { path: String, size: usize },
     /// The render failed. The sentence is the caller's whole explanation.
@@ -88,6 +88,7 @@ struct ActiveJob {
     output: Option<String>,
     bytes: Option<Vec<u8>>,
     filename: Option<String>,
+    text_report: Option<serde_json::Value>,
     written: Option<(String, usize)>,
     tx: Sender<Outcome>,
     /// True once an outcome has been sent, so a late second `cli_done` is dropped.
@@ -123,11 +124,12 @@ fn finish(slot: &RenderSlot, outcome: Outcome) {
 /// Receive the finished export bytes. With an `outPath` they are written straight
 /// there; without one they are held for the reply frame.
 #[tauri::command]
-fn cli_write(slot: tauri::State<'_, RenderSlot>, bytes: Vec<u8>, filename: Option<String>) -> Result<(), String> {
+fn cli_write(slot: tauri::State<'_, RenderSlot>, bytes: Vec<u8>, filename: Option<String>, text_report: Option<serde_json::Value>) -> Result<(), String> {
     let mut guard = slot.active.lock().map_err(|_| "render slot unavailable".to_string())?;
     let Some(job) = guard.as_mut() else {
         return Err("no render job is active".into());
     };
+    job.text_report = text_report;
     match job.output.clone() {
         Some(path) => {
             let n = bytes.len();
@@ -150,7 +152,7 @@ fn cli_done(slot: tauri::State<'_, RenderSlot>) {
         let Some(job) = guard.as_mut() else { return };
         match (job.written.take(), job.bytes.take()) {
             (Some((path, size)), _) => Outcome::Wrote { path, size },
-            (None, Some(bytes)) => Outcome::Bytes { bytes, filename: job.filename.take() },
+            (None, Some(bytes)) => Outcome::Bytes { bytes, filename: job.filename.take(), text_report: job.text_report.take() },
             (None, None) => Outcome::Failed("the render finished without producing any bytes".into()),
         }
     };
@@ -352,8 +354,8 @@ pub fn answer(
         return error_reply("a render job cannot write to stdout");
     }
     match render(job) {
-        Outcome::Bytes { bytes, filename } => json_reply(&serde_json::json!({
-            "ok": true, "size": bytes.len(), "filename": filename, "bytes": base64(&bytes),
+        Outcome::Bytes { bytes, filename, text_report } => json_reply(&serde_json::json!({
+            "ok": true, "size": bytes.len(), "filename": filename, "bytes": base64(&bytes), "textReport": text_report,
         })),
         Outcome::Wrote { path, size } => json_reply(&serde_json::json!({
             "ok": true, "size": size, "path": path,
@@ -419,6 +421,7 @@ fn run_job(app: &AppHandle, job: crate::cli::CliJob) -> Outcome {
         *guard = Some(ActiveJob {
             output: job.output.clone(),
             bytes: None,
+            text_report: None,
             filename: None,
             written: None,
             tx,
@@ -785,6 +788,7 @@ mod tests {
                 let mut render = |job: crate::cli::CliJob| Outcome::Bytes {
                     bytes: format!("rendered {}", job.tool_id).into_bytes(),
                     filename: Some(format!("{}.svg", job.tool_id)),
+                    text_report: Some(serde_json::json!({"textReport": 1, "mode": "outline", "hiddenText": false, "tagged": false, "faces": []})),
                 };
                 let reply = answer(&frame, "s3cret", "1.0.6", &mut render);
                 write_frame(&mut stream, &reply).unwrap();
@@ -804,6 +808,7 @@ mod tests {
             "token": "s3cret", "toolId": "qr-code", "query": "url=x", "format": "svg",
         }));
         assert_eq!(rendered["ok"], serde_json::json!(true));
+        assert_eq!(rendered["textReport"]["textReport"], 1);
         assert_eq!(rendered["bytes"], serde_json::json!(base64(b"rendered qr-code")));
         assert_eq!(rendered["filename"], serde_json::json!("qr-code.svg"));
 

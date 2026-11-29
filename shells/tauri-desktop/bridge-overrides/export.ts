@@ -31,6 +31,7 @@
  * where, and (when the native side accepted the path) how to show the file. Without that
  * the line could only say the download was requested (plans/277, P9).
  */
+import type { ExportTextReport } from '@lolly-tools/core/host-v1';
 import { createExportAPI as createWebExportAPI } from '../../web/src/bridge/export.ts';
 import { writeFile, mkdir, exists, BaseDirectory } from '@tauri-apps/plugin-fs';
 import { save } from '@tauri-apps/plugin-dialog';
@@ -228,10 +229,12 @@ async function saveToDownloads(blob: Blob, filename: string | undefined, host: E
  * disk. Bytes cross as a plain number[] (Tauri serialises it to Vec<u8>); fine for
  * the KB–few-MB exports a single CLI render produces.
  */
+const textReports = new WeakMap<Blob, ExportTextReport>();
+
 async function deliverCli(blob: Blob, filename: string): Promise<void> {
   try {
     const bytes = Array.from(new Uint8Array(await blob.arrayBuffer()));
-    await invoke('cli_write', { bytes, filename });
+    await invoke('cli_write', { bytes, filename, textReport: textReports.get(blob) ?? null });
     await invoke('cli_done');
   } catch (err) {
     // cli_write rejected (e.g. unwritable --output). Report and exit non-zero.
@@ -243,6 +246,15 @@ export function createExportAPI(host: ExportHost): WebExportAPI {
   const web = createWebExportAPI(host);
   return {
     ...web,
+    async render(node, format, opts = {}) {
+      const reports: ExportTextReport[] = [];
+      const blob = await web.render(node, format, { ...opts, onTextReport: report => {
+        reports.push(report); opts.onTextReport?.(report);
+      } });
+      const report = reports.at(-1);
+      if (report) textReports.set(blob, report);
+      return blob;
+    },
     // A headless CLI job reports 'requested', as before: deliverCli ends the process
     // and never throws, so it cannot vouch for the write.
     download: reportingDownload(async (blob: Blob, filename: string): Promise<DeliveryReport> => {

@@ -2,6 +2,8 @@
 /** HTML inline text emission. Capabilities and filter IDs belong to one render;
  * DOM ranges and computed styles remain browser-shell concerns. */
 import { parseTextShadow } from '@lolly/engine';
+import { recordTextEmission } from './export-text-report.ts';
+import type { TextReportBuilder } from '@lolly/engine';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { textStrokeAttrs, canVectoriseText, letterSpacingPx, featureSettingsToHb, textBaselineY, applyTextTransform } from './text-svg.ts';
 import type { FontStyleSlice } from './text-svg.ts';
@@ -13,6 +15,7 @@ import { firstStrongDirection, hasRtlText, type TextRunDirection } from '@lolly-
 import { originNow, type Origin } from './export-origin.ts';
 
 export interface InlineTextContext {
+  readonly textReport?: TextReportBuilder;
   readonly text: Pick<NonNullable<HostV1['text']>, 'toPath'> | null;
   readonly log: HostV1['log'] | undefined;
   /** `at` is the run's element, whose `lang` the fallback fonts read (font-fill.ts). */
@@ -152,7 +155,8 @@ export async function emitInlineTextSvg(
           try {
             // `notdef` > 0 means this face has no glyph for something in the run - 
             // outlining would draw tofu, so keep the <text> fallback instead.
-            const { d, notdef, advanceWidth } = await textApi!.toPath({ text: lineText, fontUrl: fontUrl!, fontSize: fontSizePx, features: features as string[], letterSpacing, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...(ordered ? { direction } : {}) });
+            const shaped = await textApi!.toPath({ text: lineText, fontUrl: fontUrl!, fontSize: fontSizePx, features: features as string[], letterSpacing, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...(ordered ? { direction } : {}) });
+            const { d, notdef, advanceWidth } = shaped;
             if (d && !notdef) {
               const { ascent, descent } = ctx.fontMetrics(nodeStyle, fontSizePx);
               const by = textBaselineY(top, r.height, ascent, descent);
@@ -163,6 +167,7 @@ export async function emitInlineTextSvg(
               if (alphaAttr) p.setAttribute('fill-opacity', alphaAttr);
               for (const [k, v] of strokeAttrs) p.setAttribute(k, v);
               appendWithShadows(p);
+              recordTextEmission(ctx.textReport, nodeStyle.fontFamily, 'outlined', vf, shaped);
               return;
             }
           } catch (e) {
@@ -190,6 +195,7 @@ export async function emitInlineTextSvg(
         for (const [k, v] of strokeAttrs) t.setAttribute(k, v);
         t.textContent = lineText;
         appendWithShadows(t);
+        recordTextEmission(ctx.textReport, nodeStyle.fontFamily, 'live');
       };
 
       // Draw underline / strikethrough as filled rects spanning the line box, in the

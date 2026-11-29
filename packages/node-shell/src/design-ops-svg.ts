@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { createTextReport } from '@lolly/engine';
 /**
  * A Design frame exported as SVG from the engine's drawing operations, in Node (plan
  * 295, P3d): the CLI's browser-free page export.
@@ -53,9 +54,11 @@ export async function designOpsSvgNode(node: Element | null | undefined, opts: E
   const frame = designFrames(values).find((f) => f.id === frameId);
   if (!frame) return { reason: `there is no visible frame "${frameId}"` };
   const w = width ?? { value: frame.width, unit: 'px' as const }, h = height ?? { value: frame.height, unit: 'px' as const };
+  const textReport = createTextReport((opts as { convertPaths?: boolean }).convertPaths === false ? 'live' : 'outline');
   let page: DesignPageSvg;
   try {
     page = await designPageSvg(values, frameId, use.drawing, {
+      textReport,
       dpi,
       size: { width: toCssLength(w), height: toCssLength(h), px: { w: toCssPx(w), h: toCssPx(h) } },
       ...(opts.meta ? { meta: opts.meta } : {}),
@@ -66,6 +69,7 @@ export async function designOpsSvgNode(node: Element | null | undefined, opts: E
   if (page.findings.length) return findingsReason(page.findings);
   // Every credentialed picture the document places rides the export's credential as an
   // ingredient, the pictures on other pages too, as on the web shell.
+  opts.onTextReport?.(textReport.report());
   return { svg: page.svg, ingredients: await use.ingredients(values) };
 }
 
