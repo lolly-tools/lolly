@@ -32,7 +32,8 @@
         "$tension",
         "$tint",
         "$field",
-        "$text"
+        "$text",
+        "$line"
       ],
       "description": "The authoring keys a single row may carry. Any other key starting with $ is refused."
     },
@@ -69,7 +70,8 @@
         "$tension",
         "$tint",
         "$field",
-        "$text"
+        "$text",
+        "$line"
       ],
       "description": "The authoring keys a macro template or item value may carry; the macro row holds $in."
     },
@@ -425,6 +427,11 @@
           "type": "string",
           "minLength": 1,
           "description": "Mixed text with declared {{field}} names; the authored text is its sample."
+        },
+        "$line": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
         }
       },
       "not": {
@@ -581,6 +588,11 @@
           "type": "string",
           "minLength": 1,
           "description": "Mixed text with declared {{field}} names; the authored text is its sample."
+        },
+        "$line": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
         }
       },
       "not": {

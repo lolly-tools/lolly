@@ -15,6 +15,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { harbourTokens, notice, interpreterRule } from './fixtures/communication-lines.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,6 +50,45 @@ const nodesOf = (row: Row): number[][] => decodeAuthoredPaths(String(row.path))!
   p.nodes.map((n) => [Number(row.x) + n.x * Number(row.w), Number(row.y) + n.y * Number(row.h)]));
 const near = (actual: number, expected: number, label: string): void =>
   assert.ok(Math.abs(actual - expected) < 1e-6, `${label}: ${actual} vs ${expected}`);
+
+test('$line lowers to a marker with filled slot values and never adds a layer', async () => {
+  const { designBrief } = await import('../engine/src/design-brief.ts');
+  const brief = designBrief(harbourTokens);
+  const before = notice();
+  const snapshot = JSON.stringify(before);
+  const result = expandDesignAuthoringDocument(before, { brief, fields: { phone: '555 0181' } });
+  assert.equal(result.rows.length, 3);
+  assert.equal(result.rows[2]!.line, 'interpreter');
+  assert.equal(result.rows[2]!.text, 'Need an interpreter? Call 555 0181.');
+  assert.deepEqual(result.rows[2]!.lineFields, { phone: '555 0181' });
+  assert.equal('$line' in result.rows[2]!, false);
+  assert.equal(JSON.stringify(before), snapshot);
+  assert.equal(expandDesignAuthoringDocument(notice(false), { brief }).rows.length, 2);
+  assert.equal(JSON.stringify(expandDesignAuthoringDocument(result.values).rows), JSON.stringify(result.rows));
+});
+
+test('$line can place current literal words, preserves authored wording, and refuses editable whole lines', () => {
+  const brief = { houseRules: [{ ...interpreterRule, parameters: { ...interpreterRule.parameters, text: 'Interpreter service available.' } }] };
+  const row = { id: 'line', kind: 'text', x: 0, y: 0, w: 400, h: 80, $line: 'interpreter' };
+  assert.equal(expandDesignAuthoring([row], { brief }).rows[0]!.text, 'Interpreter service available.');
+  assert.equal(expandDesignAuthoring([{ ...row, text: 'Authored words.' }], { brief }).rows[0]!.text, 'Authored words.');
+  assert.throws(() => expandDesignAuthoring([{ ...row, $field: 'phone' }], { brief }), /required line cannot be an editable field/);
+  assert.throws(() => expandDesignAuthoring([{ ...row, kind: 'image' }], { brief }), /required-line id on a text layer/);
+  assert.throws(() => expandDesignAuthoring([{ ...row, $line: 'x'.repeat(161) }], { brief }), /required-line id/);
+  assert.equal(hasDesignAuthoring([row]), true);
+});
+
+test('a required line and its slot values survive the Design URL round-trip', async () => {
+  const { buildInputModel } = await import('../engine/src/inputs.ts');
+  const { parseUrlState, serializeUrlState } = await import('../engine/src/url-mode.ts');
+  const { designBrief } = await import('../engine/src/design-brief.ts');
+  const manifest = readJson<import('../engine/src/loader.ts').ToolManifest>('community/design/tool.json');
+  const document = expandDesignAuthoringDocument(notice(), { brief: designBrief(harbourTokens) }).values;
+  const model = buildInputModel(manifest, { initial: document as Record<string, import('../engine/src/inputs.ts').InputValue> });
+  const url = serializeUrlState(model);
+  const parsed = parseUrlState(url, manifest);
+  assert.deepEqual(parsed.values.boxes, document.boxes);
+});
 
 // ─── identity ────────────────────────────────────────────────────────────────
 

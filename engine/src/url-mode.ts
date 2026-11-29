@@ -1167,6 +1167,8 @@ export function encodeBlocksCompact(
   opts: { keepUserIds?: boolean; inlineBakedAssets?: boolean } = {},
 ): string | null {
   if (!Array.isArray(items) || !items.length || !fields.length) return null;
+  // Required-line metadata has no positional input fields; the JSON form keeps the marker and its slots.
+  if (items.some(item => item && typeof item === 'object' && !Array.isArray(item) && (Object.hasOwn(item, 'line') || Object.hasOwn(item, 'lineFields')))) return null;
   const cell = (s: string): string => encodeURIComponent(s).replace(/~/g, '%7E');
   return items.map(item => {
     const row = (item && typeof item === 'object' ? item : {}) as Record<string, InputValue | undefined>;

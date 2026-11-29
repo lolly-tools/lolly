@@ -33,9 +33,9 @@
  * artboards past the page cap are a `verify.pages-capped` warning, with
  * `input.pages` the document's own page count.
  *
- * House rules: a broken rule is an error only when the brand approved it and marked
- * it required, the same line `brand-rules.ts` draws for what is enforced. A draft
- * rule's findings are warnings, with the review state in the evidence.
+ * House rules: an approved required rule's findings are errors. A missing required
+ * line is also an error while its rule is a draft. Other draft rules give warnings,
+ * with the review state in the evidence. This checker never controls an export.
  *
  * The writing score: a document's verify family also carries one
  * `verify.writing-score` finding, the score Verify shows for the text the document
@@ -75,6 +75,7 @@ import {
   verifyDesignDocument,
   designWritingScore,
   WRITING_SCORE_CODE,
+  savedCommunication,
 } from '@lolly/engine';
 import type { DesignAuthoringNote, DesignBriefCatalogV1, ForensicCoverage } from '@lolly/engine';
 import { inspectDesignV1 } from '@lolly-tools/core';
@@ -307,12 +308,12 @@ function designFromJson(bytes: Uint8Array): DesignInput {
   if (!Array.isArray(values.boxes))
     throw new CheckInputError('input.unsupported', 'Supply a Design document: a boxes array, an object with boxes, or Design input values.');
   // The authoring inputs may sit beside `values` as well as inside it (design-authoring-v1).
-  for (const key of ['$styles', '$theme']) if (values[key] === undefined && top[key] !== undefined) values[key] = top[key];
+  for (const key of ['$styles', '$theme', '$themes', '$fields', '$communication']) if (values[key] === undefined && top[key] !== undefined) values[key] = top[key];
   const tokenSelection = savedTokenSelection(values.__tokenSelection ?? top.__tokenSelection);
   return {
     boxes: values.boxes,
     ...(values.textDocument !== undefined ? { textDocument: values.textDocument } : {}),
-    values: Object.fromEntries(Object.entries(values).filter(([k]) => !k.startsWith('__'))),
+    values: Object.fromEntries(Object.entries(values).filter(([k]) => !k.startsWith('__') || k === '__communication')),
     media: new Map(),
     ...(tokenSelection ? { tokenSelection } : {}),
   };
@@ -349,7 +350,7 @@ async function designFromLolly(bytes: Uint8Array): Promise<DesignInput> {
   return {
     boxes: session.boxes,
     ...(session.textDocument !== undefined ? { textDocument: session.textDocument } : {}),
-    values: Object.fromEntries(Object.entries(session).filter(([k]) => !k.startsWith('__'))),
+    values: Object.fromEntries(Object.entries(session).filter(([k]) => !k.startsWith('__') || k === '__communication')),
     media,
     lolly: bytes,
     ...(tokenSelection ? { tokenSelection } : {}),
@@ -477,13 +478,13 @@ function coverageNote(coverage: readonly ForensicCoverage[]): string {
     .join(' ');
 }
 
-/** A house rule finding is an error only for a rule the brand approved and marked required. */
+/** Required lines remain errors; other draft house rules give warnings. */
 function enforceHouseRules(findings: CheckFindingV1[], doc: unknown): CheckFindingV1[] {
   const rules = new Map((brandSystemOf(doc)?.rules ?? []).map((r) => [r.id, r]));
   return findings.map((f) => {
     if (f.origin.checker !== 'house-rules' || f.severity !== 'error') return f;
     const rule = rules.get(f.origin.id);
-    if (rule?.review.state === 'approved') return f;
+    if (rule?.review.state === 'approved' || rule?.kind === 'required-line') return f;
     return { ...f, severity: 'warn', evidence: { ...f.evidence, review: rule?.review.state ?? 'unknown' } };
   });
 }
@@ -1363,7 +1364,33 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
             // The partner kit's colours and logos are the guest's own, not off-brand values.
             ...(partnerKits.length ? { guest: { colours: partnerKits.flatMap(kit => kit.colours.map(c => c.value)), assets: partnerKits.flatMap(partnerKitLogoIds) } } : {}),
           });
-          const rules = checkDesignHouseRules(boxes, brandSystemOf(ds.doc)?.rules ?? [], ds.doc, {
+          const houseRules = brandSystemOf(ds.doc)?.rules ?? [];
+          let ruleBoxes = boxes;
+          let textMeasurements: Map<string, { size: number; clipped: boolean }> | undefined;
+          if (savedCommunication(lowered.doc.values) && houseRules.some(rule => rule.kind === 'required-line')) {
+            const { measureDesignRowsReport, measureFontsFromTokens } = await import('./text-measure.ts');
+            const rows = Array.isArray(boxes) ? boxes.filter(record) : [];
+            const { hasDesignLayout } = await import('../../../engine/src/design-layout.ts');
+            let layoutReadable = true;
+            if (hasDesignLayout(rows)) {
+              const { createNodeLayout } = await import('./layout-host-node.ts');
+              const tokens = createTokenSet(ds.doc, { theme });
+              const layout = await createNodeLayout({ get: async () => tokens, resolve: async ref => tokens.resolve(ref), colors: async () => tokens.colors(), themes: async () => [] });
+              const result = await layout.evaluate({ boxes: rows, tracks: Array.isArray(lowered.doc.values.layoutTracks) ? lowered.doc.values.layoutTracks : [] });
+              ruleBoxes = result.boxes;
+              layoutReadable = result.findings.length === 0;
+            }
+            const measured = await measureDesignRowsReport(Array.isArray(ruleBoxes) ? ruleBoxes : [], {
+              fonts: measureFontsFromTokens(ds.doc, theme), maxUnits: TEXT_MEASURE_CHECK_MAX_UNITS,
+              ...(opts.signal ? { signal: opts.signal } : {}),
+            });
+            textMeasurements = new Map(measured.measured.filter(row => layoutReadable && !row.measure.uncovered?.length && !row.measure.notes.some(note => note.includes('fitText')))
+              .map(row => [row.layerId, { size: row.measure.size, clipped: row.measure.overflow?.clipped === true }]));
+          }
+          const rules = checkDesignHouseRules(ruleBoxes, houseRules, ds.doc, {
+            communication: savedCommunication(lowered.doc.values),
+            documentUnit: typeof lowered.doc.values.documentUnit === 'string' ? lowered.doc.values.documentUnit : 'px',
+            ...(textMeasurements ? { textMeasurements } : {}),
             ...(theme ? { theme } : {}),
             ...(opts.catalog ? { catalog: opts.catalog } : {}),
             // A document with no frames sits on its canvas background (Design's default

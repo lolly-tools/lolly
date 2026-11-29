@@ -78,7 +78,7 @@ test('the sensor capabilities still validate (screen is additive, not a replacem
 
 // ─── version ─────────────────────────────────────────────────────────────────
 
-test('ENGINE_VERSION is 1.370.0', () => {
+test('ENGINE_VERSION is 1.371.0', () => {
   // A literal pin: the screencap surface shipped at 1.54, and tools declare
   // ^1.54.0 to require it. session-record only checks the stamp equals whatever
   // ENGINE_VERSION happens to be (tautological) - this catches an errant bump.
@@ -641,7 +641,8 @@ test('ENGINE_VERSION is 1.370.0', () => {
   // 1.367.0 checks typed inputs and missing pictures in the CLI. Capture is unchanged.
   // 1.368.0 adds brand-page kits and checks several kits. Capture is unchanged.
   // 1.370.0 reads design-system tool defaults for new work. Capture is unchanged.
-  assert.equal(ENGINE_VERSION, '1.370.0');
+  // 1.371.0 checks required lines and marks kept to a kind. Capture is unchanged.
+  assert.equal(ENGINE_VERSION, '1.371.0');
 });
 
 // ─── loadTool: a ^1.54.0 tool loads against this engine ───────────────────────

@@ -274,7 +274,7 @@ export function checkFindingFromHouseRule(
     message: finding.message,
     needs: 'review',
     ...(place ? { path: finding.field ? `/boxes/${place.index}/${finding.field}` : `/boxes/${place.index}` } : {}),
-    layerId: finding.layerId,
+    ...(finding.layerId ? { layerId: finding.layerId } : {}),
     ...(artboardId ? { artboardId } : {}),
     ...(place ? { box: place.box } : {}),
     evidence,

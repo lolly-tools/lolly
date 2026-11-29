@@ -32,10 +32,13 @@ import { AUTO_ASSET_THEME, parseThemedAssetId } from './icon-theme.ts';
 import { buildSurfaceVariantTable, pickSurfaceVariant, surfaceColourResolver, surfaceUnderDesignLayer, type SurfaceVariantTableV1 } from './surface-variant.ts';
 import { parseDesignText } from './design-text.ts';
 import { designHierarchyIndex } from './design-hierarchy.ts';
+import { readCommunication } from './communication-state.ts';
+import { markUseParameters, normaliseRequiredLine, requiredLineMessage, requiredLineParameters, requiredLineText } from './communication-rules.ts';
 
 /** The layer-level rule kinds this module checks. */
 export const DESIGN_HOUSE_RULE_KINDS = [
   'text-weight', 'text-align', 'text-case', 'color-pairing', 'stroke-on-rounded', 'dash-reserved', 'logo-surface',
+  'required-line', 'mark-use',
 ] as const;
 export type DesignHouseRuleKind = (typeof DESIGN_HOUSE_RULE_KINDS)[number];
 
@@ -54,6 +57,12 @@ export interface HouseRuleFinding {
 }
 
 export interface DesignHouseRuleOpts {
+  /** The piece's stated communication kind. Absent: communication rules do not apply. */
+  communication?: string | null;
+  /** Geometry is CSS pixels; physical document sizes read the minimum in points. */
+  documentUnit?: string;
+  /** Measured text facts from the shell, indexed by layer id. */
+  textMeasurements?: ReadonlyMap<string, { size: number; clipped: boolean }>;
   /** The token theme the document is composed in, for alias colours. */
   theme?: string;
   /** A choice per token group, for a document composed in one colourway and mode. */
@@ -349,7 +358,7 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
         ruleId: rule.id, kind: rule.kind, layerId: String(row.id),
         ...(artboardId && artboardId !== row.id ? { artboardId } : {}),
         ...(field ? { field } : {}), ...(value !== undefined ? { value } : {}), ...(expected !== undefined ? { expected } : {}),
-        message: `${rule.label}. ${detail}`, requirement,
+        message: detail ? `${rule.label}. ${detail}` : `${rule.label.replace(/[.]$/, '')}.`, requirement,
       });
     };
     const exemptRoles = strings(p.exemptRoles);
@@ -365,7 +374,63 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
       return true;
     };
 
-    if (rule.kind === 'text-weight') {
+    if (rule.kind === 'required-line' || rule.kind === 'mark-use') {
+      const communication = readCommunication(opts.communication);
+      if (!communication) continue;
+      if (rule.kind === 'mark-use') {
+        const params = markUseParameters(p);
+        if (!params) { unknown.push(rule.id); continue; }
+        checked++;
+        if (params.only.includes(communication)) continue;
+        for (const { row } of layers) {
+          const raw = valueText(row.image) || (record(row.image) && typeof row.image.id === 'string' ? row.image.id : '');
+          const resolved = aliasPath(raw) ? layout.tokens.resolve(aliasPath(raw)!) : raw;
+          if (typeof resolved !== 'string') continue;
+          const id = stripAssetModifiers(resolved);
+          if (params.marks.some(pattern => matches(pattern, id))) add(row, 'image', id, params.only.join(', '), '');
+        }
+        continue;
+      }
+      const params = requiredLineParameters(p);
+      if (!params) { unknown.push(rule.id); continue; }
+      if (!params.communications.includes(communication)) continue;
+      const peers = rules.filter(candidate => candidate.kind === 'required-line'
+        && requiredLineParameters(candidate.parameters)?.communications.includes(communication));
+      if (peers.length > 16 || peers.filter(candidate => candidate.parameters.line === params.line).length > 1) {
+        unknown.push(rule.id); continue;
+      }
+      checked++;
+      const frames = [...layout.frames.values()].filter(frame => !layout.hidden(frame));
+      const boards: Row[] = layout.frames.size ? frames : [{ id: '', kind: 'frame' }];
+      for (const frame of boards) {
+        const candidates = texts.filter(({ row }) => row.line === params.line && (artboardOf(row) ?? '') === frame.id);
+        let fits = false;
+        let unread = false;
+        for (const { row } of candidates) {
+          const expected = requiredLineText(params.text, row.lineFields);
+          if (expected === null) { unread = true; continue; }
+          const drawn = row.plainText === true || row.plainText === 'true' ? textOf(row)
+            : parseDesignText(textOf(row)).map(line => line.runs.map(run => run.text).join('')).join('\n');
+          if (normaliseRequiredLine(drawn) !== expected || num(row.opacity, 1) <= 0) continue;
+          const measure = opts.textMeasurements?.get(String(row.id));
+          if (opts.textMeasurements && !measure) { unread = true; continue; }
+          const size = measure?.size ?? Math.max(1, Math.round(num(row.fontSize, 48)));
+          const physical = ['mm', 'cm', 'in', 'pt'].includes(opts.documentUnit ?? 'px');
+          if ((physical ? size * 72 / 96 < params.minSize.pt : size < params.minSize.px) || measure?.clipped) continue;
+          const x = Math.round(num(row.x, 0)), y = Math.round(num(row.y, 0)), w = Math.round(num(row.w, 0)), h = Math.round(num(row.h, 0));
+          if (w <= 0 || h <= 0 || frame.id && (x < Math.round(num(frame.x, 0)) || y < Math.round(num(frame.y, 0))
+            || x + w > Math.round(num(frame.x, 0)) + Math.round(num(frame.w, 0)) || y + h > Math.round(num(frame.y, 0)) + Math.round(num(frame.h, 0)))) continue;
+          fits = true;
+          break;
+        }
+        if (!fits) {
+          if (unread) { if (!unknown.includes(rule.id)) unknown.push(rule.id); }
+          else findings.push({ ruleId: rule.id, kind: rule.kind, layerId: String(frame.id),
+            ...(frame.id ? { artboardId: String(frame.id), value: `${num(frame.w, 0)}x${num(frame.h, 0)} CSS px` } : {}), field: 'line', expected: params.line,
+            message: requiredLineMessage(rule), requirement: 'required' });
+        }
+      }
+    } else if (rule.kind === 'text-weight') {
       const allowed = strings(p.weights).map(String);
       if (!allowed.length) { unknown.push(rule.id); continue; }
       checked++;

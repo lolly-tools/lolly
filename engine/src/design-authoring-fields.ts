@@ -161,7 +161,7 @@ export function lowerDesignFields(
     const parts = textParts(text, `${path}/$text`);
     for (const part of parts) if ('inputId' in part && fieldAt(part.inputId, `${path}/$text`).input.type !== 'text')
       throw new Error(`${path}/$text: field "${part.inputId}" must be text.`);
-    const built = makeDesignInput({ ...draft, inputs: [] }, String(row.id), 'text')!;
+    const built = makeDesignInput({ ...draft, inputs: [] }, String(row.id), 'text', { recipe: true })!;
     const sample = row.textStory ? built.input.default : source.text;
     if (typeof sample !== 'string') throw new Error(`${path}/text: expected sample text.`);
     recipeSamples(parts, sample, samples, `${path}/$text`);

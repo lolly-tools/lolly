@@ -151,6 +151,8 @@ export interface CreationFeedbackReportV1 {
 }
 
 export interface CreationFeedbackOpts extends DesignVisibleTextOpts {
+  communication?: string | null;
+  documentUnit?: string;
   /** The token theme the document is composed in, for alias colours. */
   theme?: string;
   /** Catalog facts (`DesignBriefCatalogV1`): the logo set a logo rule falls back to, and each asset's display name for a logo finding's message. */
@@ -382,6 +384,8 @@ export function creationFeedback(boxes: unknown, rules: readonly BrandRuleV1[] |
   else {
     // The checker leaves out what Design does not draw, hidden artboards and groups included.
     const result = checkDesignHouseRules(boxes, designRules, doc, {
+      ...(opts.communication ? { communication: opts.communication } : {}),
+      ...(opts.documentUnit ? { documentUnit: opts.documentUnit } : {}),
       ...(opts.theme ? { theme: opts.theme } : {}),
       ...(opts.catalog !== undefined ? { catalog: opts.catalog } : {}),
       ...(opts.background !== undefined ? { background: opts.background } : {}),

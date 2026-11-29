@@ -25,12 +25,13 @@ export function designVariants(boxes: Array<Record<string, unknown>>, width: num
 export function newDesignToolDraft(variants: ArtboardVariantV1[], name = 'Untitled tool'): DesignToolDraftV1 {
   return { schemaVersion: 1, id: `design-${crypto.randomUUID().slice(0, 12)}`, name, version: '1.0.0', presentation: 'sidebar', formats: ['png', 'svg', 'pdf'], inputs: [], variants, defaultVariant: variants[0]!.id, choices: [], recipes: [] };
 }
-export function makeDesignInput(draft: DesignToolDraftV1, layerId: string, property: 'text' | 'image' | 'fg' | 'fill'): DesignInputV1 | null {
-  const existing = draft.inputs.find(f => f.targets.some(t => t.layerId === layerId && t.property === property));
-  if (existing) return existing;
+export function makeDesignInput(draft: DesignToolDraftV1, layerId: string, property: 'text' | 'image' | 'fg' | 'fill', opts: { recipe?: boolean } = {}): DesignInputV1 | null {
   const v = draft.variants.find(v => v.boxes.some(b => b.id === layerId));
   const b = v?.boxes.find(b => b.id === layerId);
   if (!v || !b) return null;
+  if (typeof b.line === 'string' && b.line && !opts.recipe) return null;
+  const existing = draft.inputs.find(f => f.targets.some(t => t.layerId === layerId && t.property === property));
+  if (existing) return existing;
   const colour = property === 'fg' || property === 'fill';
   const base = String(b.name || (property === 'text' ? 'Text' : property === 'image' ? 'Image' : 'Object')) + (colour ? ' colour' : '');
   let id = base.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^\d|_$/g, '') || 'content';

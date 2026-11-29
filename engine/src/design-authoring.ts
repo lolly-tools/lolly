@@ -47,6 +47,7 @@ import type { TokenSet } from './bridge/host-v1.ts';
 import type { InputValue } from './inputs.ts';
 import { hasDesignColourRefs, normaliseDesignColourRefs, readBlockRunBindings, readBlockTokenBindings, tintGradientSpec, type DesignColourRefIssue } from './token-block-bindings.ts';
 import { aliasPath, isAlias } from './tokens.ts';
+import { requiredLineParameters } from './communication-rules.ts';
 import { canonicalJson } from './canonical-json.ts';
 
 type Rec = Record<string, unknown>;
@@ -91,7 +92,7 @@ export interface DesignAuthoringResult {
 }
 
 const MAX_ROWS = 5000;
-const ROW_KEYS: ReadonlySet<string> = new Set(['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint', '$field', '$text']);
+const ROW_KEYS: ReadonlySet<string> = new Set(['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint', '$field', '$text', '$line']);
 const PATH_KEYS = ['$points', '$d', '$closed', '$curve', '$tension'] as const;
 const PATCH_KEYS: ReadonlySet<string> = new Set(['$in', '$style', ...PATH_KEYS, '$tint']);
 const MACRO_KEYS = ['$stack', '$grid', '$table'] as const;
@@ -438,6 +439,15 @@ function lowerRow(ctx: Ctx, row: Rec, pointer: string, placed: Placement | null,
     // Any colour the row did not state itself (a brief style, a $styles entry, the theme's text) is checked.
     if (row.fg === undefined) checkContrast(ctx, out.fg, frame, out.bg, pointer);
     if (row.fg === undefined && !styleSetsColour(ctx, row.$style, tableFor(ctx, frame))) out.fg = linkedStyleColour(ctx, out.fg);
+  }
+  if (row.$line !== undefined) {
+    if (kind !== 'text' || !readCommunication(row.$line)) throw new Error(`${at('$line')}: expected a required-line id on a text layer.`);
+    if (row.$field !== undefined) throw new Error(`${at('$field')}: a required line cannot be an editable field.`);
+    out.line = row.$line;
+    const rules = record(ctx.brief) && Array.isArray(ctx.brief.houseRules) ? ctx.brief.houseRules : [];
+    const lines = rules.filter(record).filter(rule => rule.kind === 'required-line')
+      .map(rule => requiredLineParameters(rule.parameters)).filter(line => line?.line === row.$line);
+    if (out.text === undefined && lines.length === 1 && !/[{}]/.test(lines[0]!.text)) out.text = lines[0]!.text;
   }
   if (row.$tint !== undefined) tintRow(ctx, out, row.$tint, at);
   const result = lowerColours(ctx, out, at);
@@ -1008,6 +1018,17 @@ export function expandDesignAuthoringDocument(
   }, `${at}/boxes`, index => `${at}/boxes/${index}`, 0, undefined, bindings);
   const declaration = pick('$fields');
   const fields = lowerDesignFields(r.rows, declaration.value, bindings, { path: declaration.pointer, values: opts.fields, textDocument: holder.textDocument });
+  for (const row of fields.rows) {
+    if (typeof row.line !== 'string') continue;
+    const recipe = fields.recipes.find(recipe => recipe.target.layerId === row.id);
+    if (!recipe) continue;
+    const lineFields: Rec = {};
+    for (const part of recipe.parts) if ('inputId' in part) {
+      const input = fields.inputs.find(input => input.input.id === part.inputId);
+      lineFields[part.inputId] = opts.fields && Object.hasOwn(opts.fields, part.inputId) ? opts.fields[part.inputId] : input?.input.default;
+    }
+    row.lineFields = lineFields;
+  }
   const values: Rec = {};
   for (const [key, value] of Object.entries(holder)) if (!(DOC_KEYS as readonly string[]).includes(key)) values[key] = value;
   values.boxes = fields.rows;

@@ -51,7 +51,7 @@ export const DESIGN_AUTHORING_FORMAT = 'lolly/design-authoring-v1' as const;
 export const DESIGN_AUTHORING_MAX_ROWS = 5000 as const;
 
 /** The authoring keys a single row may carry. */
-export const DESIGN_AUTHORING_ROW_KEYS = ['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint', '$field', '$text'] as const;
+export const DESIGN_AUTHORING_ROW_KEYS = ['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint', '$field', '$text', '$line'] as const;
 export type DesignAuthoringRowKeyV1 = (typeof DESIGN_AUTHORING_ROW_KEYS)[number];
 
 /** The path keys, read by kind `path` rows only. */
@@ -162,6 +162,8 @@ export interface DesignAuthoringKeysV1 {
   $field?: string | Partial<Record<DesignPropertyV1, string>>;
   /** A text recipe whose {{field}} parts name declared text fields. */
   $text?: string;
+  /** The required-line id carried by this text layer; stored as line. */
+  $line?: string;
   /** Artboard id: coordinates become relative to its top-left, and `frame` takes the same id. */
   $in?: string;
   /** A style id from the table, or an inline style. Text rows only. */

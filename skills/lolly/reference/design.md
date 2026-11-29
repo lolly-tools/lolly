@@ -384,6 +384,32 @@ Fields are filled before layer operations and patches. `lolly_check` and
 
 **Not yet:** `$field` for `imageFraming`.
 
+### Required lines: `$line`
+
+`"$line": "interpreter"` marks a text layer as carrying the line whose
+`required-line` rule has `parameters.line: "interpreter"`. The layer stays in
+its authored container. Nothing appends a footer. With a design brief and no
+text or slots, the layer takes the rule's current words. A supplied text stays
+as written, so the check can report changed wording.
+
+For a rule such as `"Need an interpreter? Call {phone}."`, declare a text
+field `phone` and use `"$text": "Need an interpreter? Call {{phone}}."` with
+an authored sample. The lowered layer keeps `line` and `lineFields` beside
+its text. The check compares the filled words after Unicode normalisation
+and collapsed spaces. Hidden layers do not count. A required line cannot
+be exposed as a whole editable field; its named slots use the existing
+text recipes.
+
+A `required-line` rule gives `communications`, `line`, `text` and
+`minSize: { "px": 14, "pt": 7 }`. A `mark-use` rule gives `marks` (asset ids
+or prefixes ending in `*`) and `only` (allowed communication ids). Both
+are ordinary brand rules. Pieces without a stated kind keep their existing
+behaviour. `lolly check` reports a missing required line as an error,
+including when the rule is a draft. The app and `lolly run` keep exporting.
+Geometry stays in CSS pixels; physical document units compare the font size
+in points. The terminal measures wrapping and clipping with the existing
+text measurement path.
+
 ### The document's kind of communication: `$communication`
 
 `"$communication"` at the top of a document states which kind of communication
@@ -392,8 +418,7 @@ the piece is, as an id from the design system's own list, such as
 with the session. `_comm=<id>` states the same on any tool's link or run. A kind
 the design system does not list gives a warning and still draws.
 
-**Not yet:** nothing acts on a kind. Required lines and marks kept to a kind are
-not built.
+The check reads required lines and mark-use rules for a stated kind.
 
 ### Measure, package and check
 

@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.371.0
+
+- Communication rules check required lines and permitted marks on pieces with a stated kind. Lines compare normalised text and named field values, with screen and physical minimum sizes. The terminal supplies text measurements for clipping checks.
+- Design authoring accepts `$line`, stored on the text layer with its filled recipe fields and retained in share links. Rules inputs cannot expose a required line as a field. Missing lines are errors in `lolly check`, including draft rules; exports remain available.
+- HostV1 is unchanged.
+
 ## 1.370.0
 
 - New work reads validated tool defaults from the token document, after manifest defaults and before profile bindings and supplied values. Shared canonical inputs apply first, then per-tool inputs; invalid values are refused individually with their paths.

@@ -155,6 +155,7 @@ export function validateDesignTool(d: DesignToolDraftV1, reserved: readonly stri
     if (!own(DESIGN_PROPERTY_INPUT_TYPES, t.property)) { add('property', 'This property cannot be made editable.', owner, t.layerId); return; }
     const layer = variants.get(t.variantId)?.boxes.find(b => b.id === t.layerId);
     if (!layer) add('missing-layer', 'The linked object was removed. Relink this input.', owner, t.layerId);
+    if (typeof layer?.line === 'string' && layer.line && !owner.startsWith('recipe:')) add('required-line', 'A required line cannot be an editable field.', owner, t.layerId);
     if (type && !DESIGN_PROPERTY_INPUT_TYPES[t.property].includes(type)) add('type', 'The input type does not match its property.', owner, t.layerId);
     const prior = owners.get(keyOf(t));
     if (prior && prior !== owner) add('ownership', 'Two controls change the same property. Choose one owner.', owner, t.layerId);
@@ -331,6 +332,8 @@ export function evaluateDesignTool(d: DesignToolDraftV1, supplied: Record<string
   for (const recipe of d.recipes) {
     write(recipe.target, recipe.parts.map(p => 'literal' in p ? p.literal : String(values[p.inputId] ?? '')).join(''));
     if (recipe.target.variantId === variant.id) {
+      const line = variant.boxes.find(box => box.id === recipe.target.layerId);
+      if (typeof line?.line === 'string' && line.line) line.lineFields = Object.fromEntries(recipe.parts.flatMap(part => 'inputId' in part ? [[part.inputId, values[part.inputId]]] : []));
       const first = recipe.parts.find(p => 'inputId' in p);
       if (first && 'inputId' in first) inputMap[recipe.target.layerId] = first.inputId;
       if (recipe.text) textRules[recipe.target.layerId] = recipe.text;

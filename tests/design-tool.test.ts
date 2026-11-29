@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { createMockHost } from '@lolly-tools/core';
 import { evaluateDesignTool, validateDesignTool, type DesignToolDefinitionV1 } from '@lolly-tools/core/design-tool-v1';
 import { compileDesignTool } from '../engine/src/design-tool/compiler.ts';
+import { makeDesignInput } from '../engine/src/design-tool/draft.ts';
 import { designExportSize } from '../engine/src/design-tool/policy.ts';
 import { loadTool } from '../engine/src/loader.ts';
 import { createRuntime } from '../engine/src/runtime.ts';
@@ -36,6 +37,18 @@ test('rules reject conflicting ownership and keep common text across artboards',
   assert.ok(validateDesignTool(d).some(i => i.code === 'ownership'));
   d.choices[0]!.options[1]!.fixedInputs = ['firstname'];
   assert.equal(evaluateDesignTool(d, { theme: 'dark', firstname: 'Bypass' }).variant.boxes[0]!.text, 'Theme text');
+});
+
+test('required-line layers cannot be direct editable targets', () => {
+  const draft = rulesFixture();
+  draft.variants[0]!.boxes[0]!.line = 'interpreter';
+  assert.equal(makeDesignInput(draft, 'title', 'text'), null);
+  assert.ok(validateDesignTool(draft).some(finding => finding.code === 'required-line' && finding.layerId === 'title'));
+  draft.inputs[1]!.targets = [];
+  draft.recipes = [{ target: { variantId: 'light', layerId: 'title', property: 'text' }, parts: [{ literal: 'Call ' }, { inputId: 'firstname' }] }];
+  assert.ok(!validateDesignTool(draft).some(finding => finding.code === 'required-line'));
+  const result = evaluateDesignTool(draft, { firstname: '555 0142' });
+  assert.deepEqual(result.variant.boxes[0]!.lineFields, { firstname: '555 0142' });
 });
 
 test('compiler mounts the ordinary runtime with literal inputs and no editor payload', async () => {

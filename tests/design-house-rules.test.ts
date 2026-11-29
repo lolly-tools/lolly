@@ -11,6 +11,10 @@ import { brandSystemOf } from '../engine/src/brand-system.ts';
 import {
   DESIGN_HOUSE_RULE_KINDS, checkDesignHouseRules, combinationPolicy, designHouseRules,
 } from '../engine/src/design-house-rules.ts';
+import { interpreterRule, campaignMarkRule, harbourTokens, notice } from './fixtures/communication-lines.ts';
+import { expandDesignAuthoringDocument } from '../engine/src/design-authoring.ts';
+import { designBrief } from '../engine/src/design-brief.ts';
+import { brandSystemReadingOf } from '../engine/src/brand-system.ts';
 import { BRAND_RULE_KINDS } from '../engine/src/brand-rules.ts';
 
 const doc = JSON.parse(readFileSync(new URL('./fixtures/design-brief/tokens.json', import.meta.url), 'utf8'));
@@ -27,7 +31,7 @@ const ids = (boxes: unknown[]) => run(boxes).findings.map((f) => `${f.ruleId}:${
 
 test('the fixture brand system is valid and carries every house-rule kind', () => {
   assert.ok(system, 'readBrandSystem accepts the fixture');
-  for (const kind of DESIGN_HOUSE_RULE_KINDS) assert.ok(rules.some((r) => r.kind === kind), kind);
+  for (const kind of DESIGN_HOUSE_RULE_KINDS) assert.ok([...rules, interpreterRule, campaignMarkRule].some((r) => r.kind === kind), kind);
   // The layer kinds stay out of the console-shared example registry.
   for (const kind of DESIGN_HOUSE_RULE_KINDS) assert.ok(!(BRAND_RULE_KINDS as readonly string[]).includes(kind), kind);
   assert.deepEqual(designHouseRules(rules).map((r) => r.id).includes('clear-space'), false);
@@ -273,4 +277,147 @@ test('the combination policy names colours relative to the background token grou
   assert.deepEqual(policy.names.get('#2fb8ac'), ['reef']);
   // The ramp shade is outside the named group, so it carries no name.
   assert.equal(policy.names.get('#d9d9d9'), undefined);
+});
+
+const lineRows = () => expandDesignAuthoringDocument(notice(), { brief: designBrief(harbourTokens) }).rows;
+const communicationRules = [interpreterRule, campaignMarkRule];
+const noticeCheck = (rows: unknown, communication: string | null = 'service-notice') =>
+  checkDesignHouseRules(rows, communicationRules, harbourTokens, { communication });
+
+test('communication rules apply only to a stated kind and a line is checked per artboard', () => {
+  assert.equal(brandSystemReadingOf(harbourTokens).state, 'readable');
+  assert.deepEqual(noticeCheck([], null), { findings: [], checked: 0, unknown: [] });
+  assert.deepEqual(noticeCheck([], 'community-campaign').findings, []);
+  assert.deepEqual(noticeCheck(lineRows()).findings, []);
+  const missing = noticeCheck(lineRows().filter(row => row.id !== 'interpreter'));
+  assert.equal(missing.findings[0]?.message, 'This notice needs the interpreter line.');
+  const rows = lineRows();
+  rows.push({ id: 'second', kind: 'frame', x: 700, y: 0, w: 600, h: 300 });
+  assert.deepEqual(noticeCheck(rows).findings.map(f => f.artboardId), ['second']);
+  rows.at(-1)!.hidden = true;
+  assert.deepEqual(noticeCheck(rows).findings, []);
+});
+
+test('required lines compare drawn normalised text and declared slot values', () => {
+  const rows = lineRows();
+  rows[2]!.text = 'Need an **interpreter**?\n  Call 555   0142.';
+  assert.deepEqual(noticeCheck(rows).findings, []);
+  rows[2]!.plainText = true;
+  assert.equal(noticeCheck(rows).findings.length, 1);
+  rows[2]!.plainText = false;
+  rows[2]!.text = 'Need an interpreter? Call 555 0199.';
+  assert.equal(noticeCheck(rows).findings.length, 1);
+  rows[2]!.lineFields = undefined;
+  assert.deepEqual(noticeCheck(rows).unknown, ['interpreter-line']);
+  const accents = { ...interpreterRule, parameters: { ...interpreterRule.parameters, text: 'Caf\u00e9 service.' } };
+  rows[2]!.text = 'Cafe\u0301 service.';
+  assert.deepEqual(checkDesignHouseRules(rows, [accents], harbourTokens, { communication: 'service-notice' }).findings, []);
+});
+
+test('a hidden, transparent, undersized or out-of-frame required line cannot satisfy the notice', () => {
+  for (const patch of [{ hidden: true }, { opacity: 0 }, { fontSize: 13 }, { x: 590 }, { text: '' }, { line: '' }]) {
+    const rows = lineRows();
+    Object.assign(rows[2]!, patch);
+    assert.equal(noticeCheck(rows).findings.length, 1, JSON.stringify(patch));
+  }
+  const rows = lineRows();
+  rows.push({ id: 'group', kind: 'group', frame: 'notice', hidden: true });
+  rows[2]!.group = 'group';
+  assert.equal(noticeCheck(rows).findings.length, 1);
+});
+
+test('physical sizes use points while screen sizes use pixels', () => {
+  const rows = lineRows();
+  rows[2]!.fontSize = 10;
+  assert.equal(noticeCheck(rows).findings.length, 1);
+  for (const documentUnit of ['mm', 'cm', 'in', 'pt']) {
+    assert.deepEqual(checkDesignHouseRules(rows, [interpreterRule], harbourTokens, { communication: 'service-notice', documentUnit }).findings, []);
+  }
+  rows[2]!.fontSize = 9;
+  assert.equal(checkDesignHouseRules(rows, [interpreterRule], harbourTokens, { communication: 'service-notice', documentUnit: 'pt' }).findings.length, 1);
+});
+
+test('only visible artboards require lines, and unmeasured text remains unchecked', () => {
+  const rows = lineRows();
+  rows[0]!.hidden = true;
+  assert.deepEqual(noticeCheck(rows).findings, []);
+  rows[0]!.hidden = false;
+  const result = checkDesignHouseRules(rows, [interpreterRule], harbourTokens, { communication: 'service-notice', textMeasurements: new Map() });
+  assert.deepEqual(result.unknown, ['interpreter-line']);
+});
+
+test('mark-use reads asset references, modifiers and aliases, with no-kind and hidden exemptions', () => {
+  for (const image of ['harbour/logo/community-campaign?theme=light', { id: 'harbour/logo/community-campaign-wide' }]) {
+    const rows = [...lineRows(), { id: 'campaign', kind: 'image', frame: 'notice', x: 60, y: 10, w: 50, h: 50, image }];
+    assert.equal(noticeCheck(rows).findings[0]?.kind, 'mark-use');
+    assert.deepEqual(noticeCheck(rows, 'community-campaign').findings, []);
+    assert.deepEqual(noticeCheck(rows, null).findings, []);
+    Object.assign(rows.at(-1)!, { hidden: true });
+    assert.deepEqual(noticeCheck(rows).findings, []);
+  }
+  const tokens = { ...harbourTokens, asset: { campaign: { $type: 'asset', $value: 'harbour/logo/community-campaign' } } };
+  const result = checkDesignHouseRules([{ id: 'mark', kind: 'image', image: '{asset.campaign}' }], [campaignMarkRule], tokens, { communication: 'service-notice' });
+  assert.equal(result.findings.length, 1);
+});
+
+test('communication parameters and per-kind line limits are bounded, with future rule kinds retained', () => {
+  for (const parameters of [
+    { ...interpreterRule.parameters, text: 'x'.repeat(501) },
+    { ...interpreterRule.parameters, communications: Array.from({ length: 65 }, (_, i) => `kind-${i}`) },
+    { ...interpreterRule.parameters, minSize: { px: 0, pt: 7 } },
+  ]) {
+    const tokens = structuredClone(harbourTokens);
+    tokens.$extensions['com.suse.lolly'].brandSystem.rules = [{ ...interpreterRule, parameters }];
+    assert.equal(brandSystemReadingOf(tokens).state, 'unreadable');
+    assert.deepEqual(checkDesignHouseRules([], [{ ...interpreterRule, parameters }], tokens, { communication: 'service-notice' }).unknown, ['interpreter-line']);
+  }
+  const tokens = structuredClone(harbourTokens);
+  tokens.$extensions['com.suse.lolly'].brandSystem.rules = Array.from({ length: 17 }, (_, i) => ({ ...interpreterRule, id: `line-${i}`, parameters: { ...interpreterRule.parameters, line: `line-${i}` } }));
+  assert.equal(brandSystemReadingOf(tokens).state, 'unreadable');
+  tokens.$extensions['com.suse.lolly'].brandSystem.rules.pop();
+  assert.equal(brandSystemReadingOf(tokens).state, 'readable');
+  assert.deepEqual(checkDesignHouseRules([], [{ ...interpreterRule, kind: 'future-rule' }], tokens).unknown, ['interpreter-line']);
+});
+
+test('lolly check keeps authored and saved kinds and reports a missing draft line as an error', async () => {
+  const { checkFile } = await import('../packages/node-shell/src/check.ts');
+  for (const wrapped of [notice(false), { values: notice(false) }, { values: { ...notice(false), $communication: undefined, __communication: 'service-notice' } }]) {
+    const result = await checkFile(new TextEncoder().encode(JSON.stringify(wrapped)), 'notice.json', { designSystem: { doc: harbourTokens, origin: 'file' }, browser: 'off', textMeasure: false });
+    assert.equal(result.exitCode, 4);
+    assert.equal(result.findings.find(f => f.code === 'brand.rule.required-line')?.severity, 'error');
+  }
+  const clean = await checkFile(new TextEncoder().encode(JSON.stringify(notice())), 'notice.json', { designSystem: { doc: harbourTokens, origin: 'file' }, browser: 'off' });
+  assert.equal(clean.exitCode, 0, JSON.stringify(clean.findings));
+});
+
+test('lolly check measures the existing dynamic layout before checking a required line', async () => {
+  const { checkFile } = await import('../packages/node-shell/src/check.ts');
+  const document = expandDesignAuthoringDocument(notice(), { brief: designBrief(harbourTokens) }).values;
+  const rows = document.boxes as Record<string, unknown>[];
+  rows.splice(1, 1);
+  Object.assign(rows[0]!, { layout: 'flex', layoutDirection: 'column' });
+  Object.assign(rows[1]!, { layoutH: 'hug', layoutW: 'fill', h: 1 });
+  const report = await checkFile(new TextEncoder().encode(JSON.stringify(document)), 'notice.json', { designSystem: { doc: harbourTokens, origin: 'file' }, browser: 'off', textMeasure: false });
+  assert.equal(report.exitCode, 0, JSON.stringify(report));
+  assert.ok(!report.findings.some(finding => finding.code === 'brand.rule.unknown' || finding.code === 'brand.rule.required-line'));
+});
+
+for (const [name, width, height, size, unit] of [
+  ['screen landscape', 600, 300, 14, 'px'], ['screen portrait', 300, 600, 14, 'px'],
+  ['physical landscape', 600, 300, 10, 'pt'], ['physical portrait', 300, 600, 10, 'pt'],
+] as const) test(`measure required line: ${name}`, async () => {
+  const { measureDesignRowsReport } = await import('../packages/node-shell/src/text-measure.ts');
+  const rows = expandDesignAuthoringDocument(notice(true, width, height), { brief: designBrief(harbourTokens) }).rows;
+  rows[2]!.fontSize = size;
+  rows[2]!.w = 140;
+  const measured = await measureDesignRowsReport(rows);
+  const line = measured.measured.find(row => row.layerId === 'interpreter')!.measure;
+  assert.ok(line.lineCount > 1);
+  const facts = new Map([['interpreter', { size: line.size, clipped: line.overflow?.clipped === true }]]);
+  assert.deepEqual(checkDesignHouseRules(rows, [interpreterRule], harbourTokens, { communication: 'service-notice', documentUnit: unit, textMeasurements: facts }).findings, []);
+  rows[2]!.h = 5;
+  const clipped = (await measureDesignRowsReport(rows)).measured.find(row => row.layerId === 'interpreter')!.measure;
+  assert.equal(clipped.overflow?.clipped, true);
+  facts.set('interpreter', { size: clipped.size, clipped: true });
+  assert.equal(checkDesignHouseRules(rows, [interpreterRule], harbourTokens, { communication: 'service-notice', documentUnit: unit, textMeasurements: facts }).findings[0]?.artboardId, 'notice');
 });

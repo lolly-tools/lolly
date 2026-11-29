@@ -173,6 +173,45 @@
           "origin",
           "review"
         ],
+        "allOf": [
+          {
+            "if": { "properties": { "kind": { "const": "required-line" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "parameters": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["communications", "line", "text", "minSize"],
+                  "properties": {
+                    "communications": { "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 160 } },
+                    "line": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+                    "minSize": {
+                      "type": "object", "additionalProperties": false, "required": ["px", "pt"],
+                      "properties": { "px": { "type": "number", "exclusiveMinimum": 0 }, "pt": { "type": "number", "exclusiveMinimum": 0 } }
+                    },
+                    "quote": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "mark-use" } }, "required": ["kind"] },
+            "then": {
+              "properties": {
+                "parameters": {
+                  "type": "object", "additionalProperties": false, "required": ["marks", "only"],
+                  "properties": {
+                    "marks": { "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^*]+[*]?$" } },
+                    "only": { "type": "array", "maxItems": 64, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 160 } },
+                    "quote": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "id": {
             "type": "string",
