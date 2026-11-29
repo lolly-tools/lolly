@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.378.0
+
+- Fixed Design artboards share the export bar sizing rule with terminal flags and links. Physical stills use the document DPI. Pixel pages that resemble print sizes receive an informational finding. HostV1 and the PDF writers are unchanged.
+
 ## 1.377.0
 
 - Adds the unpack-report-v1 schema and SDK types for facts read from PDF, PDF-compatible AI and SVG files by the terminal. HostV1 and render bytes are unchanged.

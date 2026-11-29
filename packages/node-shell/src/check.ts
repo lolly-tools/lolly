@@ -44,6 +44,7 @@
  * out, so it never changes the outcome or the exit code, `strict` included. The
  * family counts and the summary still count it, since it is in the findings list.
  */
+import { designPaperSizeFindings } from '@lolly/engine';
 import { createHash } from 'node:crypto';
 import {
   brandCheckCatalog,
@@ -1313,7 +1314,7 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
     take(
       'structure',
       familyState('ran', `Inspected ${plural(structure.layers.length, 'layer')} on ${plural(structure.artboards.length, 'artboard')}.${authored}${savedNote}`),
-      [...lowered.notes.map(authoringNoteFinding), ...structure.findings.map(checkFindingFromDesign)],
+      [...lowered.notes.map(authoringNoteFinding), ...structure.findings.map(checkFindingFromDesign), ...designPaperSizeFindings(doc.boxes, doc.values.documentUnit).map(checkFindingFromDesign)],
     );
     // Pictures drawn past their pixel size (plan 291 M3b). A crash here is said in the
     // structure reason and leaves the family's other findings standing.

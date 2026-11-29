@@ -67,3 +67,43 @@ test("a paged document's page keeps the panel's size, unit and DPI; a frame keep
   assert.deepEqual(pageExportSize({ offsetWidth: 1123, offsetHeight: 794 }, panel, paged), { width: '297.127mm', height: '210.079mm', dpi: 300 });
   assert.deepEqual(pageExportSize({ offsetWidth: 600, offsetHeight: 400 }, { width: 1200, height: 900 }, paged), { width: 600, height: 400 });
 });
+
+test('size flags target the addressed artboard or every equally sized artboard', async () => {
+  const { resizeDesignArtboards } = await import('../../../../engine/src/design-page-size.ts');
+  const rows = [
+    { id: 'a', name: 'First', kind: 'frame', x: 0, w: 800, h: 600 },
+    { id: 'b', name: 'Second', kind: 'frame', x: 900, w: 800, h: 600 },
+    { id: 'child', kind: 'box', frame: 'a', x: 30, y: 20, w: 100, h: 80 },
+  ];
+  const request = { width: 210, height: 297, unit: 'mm' };
+  const all = resizeDesignArtboards(rows, request);
+  assert.equal(all[0]!.w, 793.7);
+  assert.equal(all[1]!.h, 1122.52);
+  assert.equal(all[2], rows[2], 'children keep their geometry');
+  assert.equal(rows[0]!.w, 800, 'source document is unchanged');
+  for (const slide of ['b', '2', '2.3']) {
+    const one = resizeDesignArtboards(rows, { ...request, slide });
+    assert.equal(one[0], rows[0]);
+    assert.equal(one[1]!.w, 793.7);
+  }
+  const mixed = [rows[0]!, { ...rows[1], w: 1000 }];
+  // The refusal lists what --s accepts: each id, with the artboard's name beside the id.
+  assert.throws(() => resizeDesignArtboards(mixed, request), /different sizes.*--s.*a \(First\), b \(Second\)/);
+  assert.throws(() => resizeDesignArtboards(mixed, { ...request, slide: 'missing' }), /No artboard matches --s=missing\. Use an id or a position counted from 1\. Artboards: a \(First\), b \(Second\)\./);
+  assert.equal(resizeDesignArtboards(rows, { width: 300, slide: 'a' })[0]!.h, 600);
+  assert.equal(resizeDesignArtboards(rows, { unit: 'mm' })[0]!.w, 800);
+  assert.deepEqual(resizeDesignArtboards(mixed, {}), mixed);
+});
+
+test('a physical Design still keeps fractional artboard dimensions and its document density', async () => {
+  const { designFrameExportSize } = await import('./export-target.ts');
+  const page = { offsetWidth: 794, offsetHeight: 1123, getAttribute: () => 'page' } as unknown as HTMLElement;
+  const values = { documentUnit: 'mm', documentDpi: 200, boxes: [{ id: 'page', w: 793.7, h: 1122.52 }] };
+  const out = designFrameExportSize(page, values, 'png');
+  assert.equal(out.width, `${793.7 / 96}in`);
+  assert.equal(out.height, `${1122.52 / 96}in`);
+  assert.equal(out.dpi, 200);
+  assert.equal(designFrameExportSize(page, values, 'png', 300).dpi, 300);
+  assert.deepEqual(designFrameExportSize(page, values, 'svg'), { width: 794, height: 1123 });
+  assert.deepEqual(designFrameExportSize(page, { ...values, documentUnit: 'px' }, 'png'), { width: 794, height: 1123 });
+});

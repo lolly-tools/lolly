@@ -81,3 +81,12 @@ test('EMF text as outlines travels to the browser tier only as the request', () 
   // The tool's own `text` input is untouched.
   assert.equal(params(exportUrl(BASE, 'wordmark', 'text=Hi', 'emf', { textOutline: true })).get('text'), 'Hi');
 });
+
+test('Design forwards a standalone DPI override without a second size request', () => {
+  const p = params(exportUrl(BASE, 'design', 'documentUnit=mm&documentDpi=300', 'png', { dpi: 150 }));
+  assert.equal(p.get('dpi'), '150');
+  assert.equal(p.get('width'), null);
+  assert.equal(p.get('height'), null);
+  assert.equal(p.get('unit'), null);
+  assert.equal(p.get('documentUnit'), 'mm');
+});

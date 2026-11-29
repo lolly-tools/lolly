@@ -15,7 +15,7 @@ import { collabHistoryStamp } from '../../lib/collab-undo.ts';
  * a value (an event listener), goes through `tview.<module>.<fn>`. Extracted verbatim
  * from mountTool() by scripts/split-closure.ts.
  */
-import { annotateTemplate, canvasSizeOf, diffDocuments, expandQuery, hasEncryptedState, inspectDocument, measureDocument, parseUrlState } from '@lolly/engine';
+import { annotateTemplate, canvasSizeOf, resizeDesignArtboards, hasDesignResponsive, diffDocuments, expandQuery, hasEncryptedState, inspectDocument, measureDocument, parseUrlState } from '@lolly/engine';
 import type { Profile } from '@lolly-tools/core/host-v1';
 import type { InputValue, InputWriteOptions } from '../../../../../engine/src/inputs.js';
 import { buildInputModel, tokenRestoreRefsOf } from '../../../../../engine/src/inputs.ts';
@@ -824,9 +824,14 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
   // that follows the size opens at that shape instead of laying out twice. The bar's
   // own value (a size select, a remembered export) arrives through refreshCanvasPreview.
   const sizeFields = tview.tool.manifest.render.dims !== false && !tview.tool.manifest.designTool;
+  const fixedDesignFrames = toolId === 'design' && !hasDesignResponsive(tview.initialValues) && Array.isArray(tview.initialValues.boxes) && tview.initialValues.boxes.some(row => row && typeof row === 'object' && 'kind' in row && row.kind === 'frame');
+  if (fixedDesignFrames) {
+    tview.initialValues.boxes = resizeDesignArtboards(tview.initialValues.boxes, { width: tview.urlWidth, height: tview.urlHeight, unit: tview.urlUnit, slide: tview.presentAddress }) as InputValue;
+    if (tview.urlUnit && tview.urlUnit !== 'pc') tview.initialValues.documentUnit = tview.urlUnit;
+  }
   const canvasSize = sizeFields ? canvasSizeOf(
-    tview.urlWidth || Number(tview.initialValues.__export_width) || undefined,
-    tview.urlHeight || Number(tview.initialValues.__export_height) || undefined,
+    (fixedDesignFrames ? 0 : tview.urlWidth) || Number(tview.initialValues.__export_width) || undefined,
+    (fixedDesignFrames ? 0 : tview.urlHeight) || Number(tview.initialValues.__export_height) || undefined,
     tview.urlUnit || (tview.initialValues.__export_unit as string | undefined) || 'px',
   ) : null;
   const runtime: ToolRuntime = await createRuntime(tview.tool, tview.host, tview.initialValues, {

@@ -37,7 +37,7 @@ import { designStrokeSides } from '../../../engine/src/design-stroke.ts';
 import { browserInstalled } from './browsers.ts';
 import { desktopInstalled, readRenderServer, rendererPreference } from './desktop-renderer.ts';
 import { cleanJpeg } from './pdf-images.ts';
-import { jpegSegmentBody, scanJpegSegments } from '@lolly/engine';
+import { designPageExportSize, parseDimension, toPixels, jpegSegmentBody, scanJpegSegments } from '@lolly/engine';
 import { rasterizeSvgToRgba } from './raster.ts';
 import { acceptRefusals, BROWSER_FREE_FLAG, dedupeRefusals, REFUSAL_EFFECT, resvgPackageVersion, vectorPictureFindings, type ResvgRefusal } from './resvg-admission.ts';
 import { acceptedRoute } from './export-route.ts';
@@ -565,6 +565,8 @@ export interface DesignStillRequest {
   /** The document's rows (the `boxes` input), to find the ones laid out after the page is read. */
   rows?: readonly unknown[];
   dims: DesignStillDims & { imprint?: boolean | null; durable?: boolean; depth?: unknown };
+  /** Document units and density for physical artboard stills. */
+  document?: Record<string, unknown>;
   /** The user's `--allow-browser-free`: draw a page whose every refusal only may differ. */
   accept?: boolean;
   /**
@@ -575,6 +577,18 @@ export interface DesignStillRequest {
   thorough?: boolean;
   /** `DesignStillDecision.lollyRender`: try the crate first, then go on as `next` says. */
   lollyRender?: { next: 'resvg' | 'browser' };
+}
+
+/** Physical pages round each output dimension independently at their document density. */
+function documentStillSize(req: DesignStillRequest, page: { width: number; height: number }): DesignStillSize | { reason: string } {
+  const id = req.page?.getAttribute('data-frame-id');
+  const row = req.rows?.find((row): row is Record<string, unknown> => !!row && typeof row === 'object' && 'id' in row && String(row.id) === id);
+  const dims = designPageExportSize(Number(row?.w) || page.width, Number(row?.h) || page.height, req.document ?? {}, 'png', req.dims.dpi);
+  if (!dims.dpi) return designStillSize(page, req.dims);
+  const width = toPixels(parseDimension(dims.width)!, dims.dpi), height = toPixels(parseDimension(dims.height)!, dims.dpi);
+  if (!(width > 0 && height > 0) || !Number.isFinite(width) || !Number.isFinite(height) || width > MAX_SIDE || height > MAX_SIDE)
+    return { reason: `the requested size is over ${MAX_SIDE} px a side` };
+  return { width, height, dpi: dims.dpi };
 }
 
 /** Errors that say the render itself is broken, which no other renderer may launder. */
@@ -629,7 +643,7 @@ async function drawWithLollyRender(req: DesignStillRequest, page: Element): Prom
     return { refusals: [{ code: 'export', id: '', detail: /\bbecause (.+)$/s.exec(message)?.[1]?.replace(/\.$/, '') ?? message }] };
   }
   if (!drawing) return { refusals: [{ code: 'export', id: '', detail: 'the export compiled no drawing operations for the page' }] };
-  const size = designStillSize({ width: drawing.frame.width, height: drawing.frame.height }, req.dims);
+  const size = documentStillSize(req, { width: drawing.frame.width, height: drawing.frame.height });
   if ('reason' in size) return { refusals: [{ code: 'output-size', id: '', detail: size.reason }] };
   const drawn = await renderDesignPageRgba(lollyRenderEnvelope(drawing, size));
   if (!drawn.ok) return { refusals: drawn.refusals };
@@ -679,7 +693,7 @@ async function drawWithResvg(req: DesignStillRequest, node: Element, frameId: st
   if (drawnFrom?.route !== 'operations') return refuse([...accepted, { code: 'request', reason: 'the page was not written from the drawing operations' }]);
   const page = viewBoxSize(svg);
   if (!page) return refuse([...accepted, { code: 'unreadable', reason: 'the page SVG declares no size' }]);
-  const size = designStillSize(page, req.dims);
+  const size = documentStillSize(req, page);
   if ('reason' in size) return refuse([...accepted, { code: 'size', reason: size.reason }]);
   const limits = weigh(designSvgRefusals(svg));
   if (limits) return limits;

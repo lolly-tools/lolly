@@ -8,7 +8,7 @@ import { holdUpdateWork } from '../../lib/update-work-state.ts';
  * a value (an event listener), goes through `tview.<module>.<fn>`. Extracted verbatim
  * from mountTool() by scripts/split-closure.ts.
  */
-import { C2PA_FORMATS, DEFAULT_CMYK_CONDITION, VIDEO_CODEC_STRINGS, hasVideoParams } from '@lolly/engine';
+import { C2PA_FORMATS, DEFAULT_CMYK_CONDITION, VIDEO_CODEC_STRINGS, hasVideoParams, designPaperSizeFindings } from '@lolly/engine';
 import { mergeExportPrefs } from '../../lib/export-prefs.ts';
 import { automationPasswordExpected } from '../../lib/automation-export-secret.ts';
 import { LinkPasswordRefused, linkPasswordRefusal } from '../../lib/export-password.ts';
@@ -19,7 +19,7 @@ import { withStudioExport } from '../../lib/studio-export-guard.ts';
 import { settleForExport } from '../../lib/export-settle.ts';
 import { livePalette } from '../../lib/live-palette.ts';
 import { waitForQuiescence } from '../../lib/render-lifecycle.ts';
-import { addressedFramePage } from '../../lib/export-target.ts';
+import { addressedFramePage, designFrameExportSize } from '../../lib/export-target.ts';
 import { waitForInitialViewport } from '../tool-initial-viewport.ts';
 import { c2paDefaultOn, exportTargetNode, extFor, isCmykFmt, isPrintFmt } from '../tool-actions.ts';
 import { exportPixelSize } from '../export-dimension-fields.ts';
@@ -165,8 +165,8 @@ export function resolveExportFormat(tview: ToolViewCtx): void {
       width: urlWidth || Number(tview.initialValues.__export_width) || sizeDims?.width || undefined,
       height: urlHeight || Number(tview.initialValues.__export_height) || sizeDims?.height || undefined,
       unit:
-        urlUnit || (tview.initialValues.__export_unit as string | undefined) || sizeDims?.unit || 'px',
-      dpi: urlDpi || Number(tview.initialValues.__export_dpi) || 300,
+        urlUnit || (tview.initialValues.__export_unit as string | undefined) || (toolId === 'design' ? String(tview.initialValues.documentUnit || 'px') : sizeDims?.unit) || 'px',
+      dpi: urlDpi || Number(tview.initialValues.__export_dpi) || (toolId === 'design' ? Number(tview.initialValues.documentDpi) : 0) || 300,
       profile: urlProfile || (tview.initialValues.__export_profile as string | undefined) || undefined,
       // Spot inks as process from ?_spots=process. Link-only, like `password`: a saved
       // session does not record it, so only a link that asks ticks the box.
@@ -316,8 +316,13 @@ export async function linkExport(tview: ToolViewCtx): Promise<void> {
   // E4): a tool that could not draw is a logged reason the link export did not run.
   const [, , palette] = await Promise.all([waitForQuiescence(tview.contentEl), tview.brandVarsReady, livePalette(tview.host)]);
   const size = linkExportSizeFor(tview);
-  await settleLinkExport(tview, size.canvas);
+  const designFrames = tview.toolId === 'design' && tview.exportSourceNode?.querySelector('[data-pdf-page]');
+  await settleLinkExport(tview, designFrames ? null : size.canvas);
   const { urlBleed, urlC2pa, urlDepth, urlDurable, urlFilename, urlHdr, urlHeight, urlImprint, urlMarks, urlNostage, urlProfile, urlVideo, urlWidth } = tview;
+  if (tview.toolId === 'design') {
+    const values = Object.fromEntries(tview.runtime.getModel().map(input => [input.id, input.value]));
+    for (const finding of designPaperSizeFindings(values.boxes, values.documentUnit)) tview.host.log('info', finding.message);
+  }
   const name = urlFilename || tview.tool.manifest.id;
   const expOpts: RunExportOpts = {
     width: size.width,
@@ -439,11 +444,12 @@ export async function linkExport(tview: ToolViewCtx): Promise<void> {
       try {
         const exportSourceNode = documentExport?.canvas ?? tview.exportSourceNode;
         const runtime = documentExport?.runtime ?? tview.runtime;
-        const page = addressedFramePage(exportSourceNode, fmt, tview.presentAddress);
+        const page = addressedFramePage(exportSourceNode, fmt, tview.presentAddress || (tview.toolId === 'design' && ['png', 'jpg', 'webp'].includes(fmt) && exportSourceNode?.querySelectorAll('[data-pdf-page]').length === 1 ? '1' : null));
         if (page) {
           if (!((urlWidth ?? 0) > 0)) expOpts.width = page.offsetWidth;
           if (!((urlHeight ?? 0) > 0)) expOpts.height = page.offsetHeight;
         }
+        if (page && tview.toolId === 'design') Object.assign(expOpts, designFrameExportSize(page, Object.fromEntries(runtime.getModel().map(input => [input.id, input.value])), fmt, tview.urlDpi));
         const blob = await runtime.export(page ?? exportTargetNode(exportSourceNode), fmt, expOpts);
         await tview.host.export.download(blob, `${name}.${extFor(fmt, blob)}`);
       } finally { documentExport?.destroy(); }

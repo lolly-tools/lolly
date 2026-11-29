@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { frameFilterApplies, parseDimension, selectFramePage, toCssPx, toUnit } from '@lolly/engine';
+import { designPageExportSize, frameFilterApplies, parseDimension, selectFramePage, toCssPx, toUnit } from '@lolly/engine';
 // Export-target opt-in (plan: sandbox render). A tool whose exported output is
 // NOT its whole canvas - e.g. a code sandbox whose rendered preview is transplanted
 // into a same-origin mirror node - marks that node with `data-export-root`; the
@@ -96,4 +96,12 @@ export function pageExportSize(page: { offsetWidth: number; offsetHeight: number
   if (w.unit === 'px') return own;
   const inUnit = (px: number): string => `${+toUnit({ value: px, unit: 'px' }, w.unit).toFixed(3)}${w.unit}`;
   return { width: inUnit(own.width), height: inUnit(own.height), ...dpi };
+}
+
+/** Read fractional authored dimensions, since offsetWidth rounds a physical page to whole pixels. */
+export function designFrameExportSize(page: HTMLElement, values: Record<string, unknown>, format: string, dpi?: number | null): PanelDims {
+  const rows = Array.isArray(values.boxes) ? values.boxes as Record<string, unknown>[] : [];
+  const frame = rows.find(row => String(row.id) === page.getAttribute('data-frame-id'));
+  if (!['png', 'jpg', 'jpeg', 'webp'].includes(format) || !['mm', 'cm', 'in', 'pt'].includes(String(values.documentUnit))) return { width: page.offsetWidth, height: page.offsetHeight };
+  return designPageExportSize(Number(frame?.w) || page.offsetWidth, Number(frame?.h) || page.offsetHeight, values, format, dpi);
 }

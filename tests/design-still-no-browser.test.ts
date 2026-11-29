@@ -244,10 +244,9 @@ test('a page the route does not draw goes to the browser tier with its reason, a
   try {
     const cases: Array<{ args: string[]; reason: RegExp }> = [
       { args: [`--boxes=${JSON.stringify(boxes.map((b) => (b.id === 'title' ? { ...b, fitText: true } : b)))}`, '--s=cover'], reason: /fit-text \(title\)/ },
-      { args: [`--boxes=${JSON.stringify(boxes)}`], reason: /not a single frame/ },
+      { args: [`--boxes=${JSON.stringify([...boxes, { ...boxes[0], id: 'second', x: 720 }])}`], reason: /not a single frame/ },
       { args: [`--boxes=${JSON.stringify(boxes.map((b) => (b.id === 'cover' ? { ...b, layout: 'flex' } : b)))}`, '--s=cover'], reason: /lays out cover with flex or grid/ },
       { args: [`--boxes=${JSON.stringify([...boxes.map((b) => (b.id === 'cover' ? { ...b, shape: 'rounded', radius: 48 } : b)), { id: 'corner', kind: 'box', x: -30, y: 300, w: 200, h: 140, bg: '#f76707', frame: 'cover' }])}`, '--s=cover'], reason: /rounded edge clips corner/ },
-      { args: [`--boxes=${JSON.stringify(boxes)}`, '--s=cover', '--width=400', '--height=800'], reason: /changes the page's proportions/ },
       { args: [`--boxes=${JSON.stringify(boxes)}`, '--s=cover', '--durable'], reason: /durable credential/ },
     ];
     for (const { args, reason } of cases) {
@@ -283,4 +282,16 @@ test('with a browser tier present the page stays there unless LOLLY_DESIGN_RASTE
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('CLI size flags reframe a fixed artboard before the no-browser PNG route', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'lolly-design-still-resize-'));
+  try {
+    const out = join(dir, 'resized.png');
+    const run = cli(dir, [`--boxes=${JSON.stringify(boxes)}`, '--s=cover', '--width=400', '--height=800', `--output=${out}`]);
+    assert.equal(run.status, 0, run.stderr);
+    const bytes = await readFile(out);
+    assert.equal(bytes.readUInt32BE(16), 400);
+    assert.equal(bytes.readUInt32BE(20), 800);
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });

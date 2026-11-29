@@ -92,6 +92,7 @@ export type DesignFindingIdV1 =
   | 'design.web.no-poster'
   | 'design.artboard.unnamed'
   | 'design.artboard.empty'
+  | 'design.artboard.print-pixels'
   | 'design.image.local-path'
   | 'design.gradient.stops-cut'
   | 'responsive.serves.aspect'

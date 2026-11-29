@@ -8,6 +8,7 @@
  * CLI is just a different transport, not a different render engine.
  */
 
+import { resizeDesignArtboards, designPageExportSize, designPaperSizeFindings, designExportSizeNote } from '@lolly/engine';
 import { shareUrlState, personalShareFields } from '../../../engine/src/share-privacy.ts';
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { resolve, basename, dirname, extname } from 'node:path';
@@ -735,7 +736,19 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
     height: unit === 'pc' ? height * 12 : height, unit: unit === 'pc' ? 'pt' as const : unit ?? 'px' as const,
     ...(dpi !== null ? { dpi } : {}),
   } : undefined);
-  const stagedDocument = params.document !== undefined && await applyDesignDocument(params.document, tool.manifest, values as Record<string, unknown>, params, params.file, documentSize, host);
+  const stagedDocument = params.document !== undefined ? await applyDesignDocument(params.document, tool.manifest, values as Record<string, unknown>, params, params.file, documentSize, host) : undefined;
+  const fixedDesign = tool.manifest.id === 'design' && !stagedDocument?.responsive;
+  const fixedArtboards = fixedDesign && !requestedSize && Array.isArray(values.boxes) && values.boxes.some(row => row && typeof row === 'object' && 'kind' in row && row.kind === 'frame');
+  if (fixedArtboards) {
+    try { values.boxes = resizeDesignArtboards(values.boxes, { width, height, unit, slide }) as InputValue; }
+    catch (error) { throw usageError((error as Error).message, 'BAD_FLAG_VALUE'); }
+    if (unit && unit !== 'pc') values.documentUnit = unit;
+  }
+  if (tool.manifest.id === 'design') {
+    const sizeNote = designExportSizeNote({ ...(stagedDocument?.storedValues ?? values), documentUnit: values.documentUnit }, values.boxes, slide);
+    if (sizeNote) note(sizeNote);
+    for (const finding of designPaperSizeFindings(values.boxes, values.documentUnit)) note(finding.message);
+  }
 
   // An `asset` input can also take the user's OWN local image (--logo=./brand.png), not
   // just a catalog id or a lolly.tools URL. When the ref's id resolves to a real file on
@@ -1116,14 +1129,13 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
 
   // The runtime resolves asset refs (catalog ids → AssetRefs with a `format`), which
   // the matchExportFormat default below reads - so it's created before format resolution.
-  if (requestedSize && !stagedDocument) {
+  if (requestedSize && !stagedDocument?.responsive) {
     const { sizeFrame } = await import('./size-sets.ts');
     slide = sizeFrame(tool.manifest, values as Record<string, unknown>, requestedSize, format ?? paramFormat ?? formatFromOutput(outputPath ?? '', tool.manifest.render.formats) ?? tool.manifest.render.formats[0]!, slide);
   }
-  // `--width`/`--height`/`--unit` are the canvas size the hooks lay out for (engine
-  // 1.293), the same CSS pixels the web shell hands a tool for that size.
+  // Fixed artboards own their size. Other tools receive the requested canvas in CSS pixels.
   const runtime = await createRuntime(tool, host, values, {
-    ...hookExecutorOpts(), tokenSelection: parsedUrl.tokenSelection, communication: parsedUrl.communication, canvasSize: canvasSizeOf(width, height, unit ?? 'px'),
+    ...hookExecutorOpts(), tokenSelection: parsedUrl.tokenSelection, communication: parsedUrl.communication, canvasSize: fixedArtboards ? null : canvasSizeOf(width, height, unit ?? 'px'),
   });
   // A `--_themes` choice the tool's `tokenAxes` ignores is said, never dropped silently,
   // and from here on the bridge reads in the option the tool renders in.
@@ -1436,6 +1448,12 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
       if (pagesNote) note(pagesNote);
     }
     if (u !== 'px') exportOpts.dpi = dpi || 300;
+    if (tool.manifest.id === 'design' && ['png', 'jpg', 'jpeg', 'webp'].includes(targetFormat) && ['mm', 'cm', 'in', 'pt'].includes(String(values.documentUnit)) && exportNode.matches('[data-pdf-page]')) {
+      const frameId = exportNode.getAttribute('data-frame-id');
+      const rows = runtime.getModel().find(input => input.id === 'boxes')?.value;
+      const frame = Array.isArray(rows) ? rows.find(row => row && typeof row === 'object' && 'id' in row && String(row.id) === frameId) as Record<string, unknown> | undefined : undefined;
+      if (frame) Object.assign(exportOpts, designPageExportSize(Number(frame.w), Number(frame.h), Object.fromEntries(runtime.getModel().map(input => [input.id, input.value])), targetFormat, dpi));
+    }
     // --depth=8|16|float requests the export's bits per channel (--depth=auto, the
     // default, carries nothing). A request, not a promise: depth follows provenance,
     // so the writer emits deep bits only where the pipeline produced them.
@@ -1504,7 +1522,7 @@ async function runToolCliCandidate({ requestedSize, toolId, inputValues, cliFlag
       onProductionInputs: (inputs: Record<string, string> | undefined) => { browserProductionInputs = inputs; },
       cuts, sampleTimes, motionBlur, sequenceRange,
       lang: normalizeLang(params.lang) ?? profile.lang,
-      width: width ?? undefined, height: height ?? undefined, unit: unit ?? undefined, dpi: dpi ?? undefined,
+      width: fixedArtboards ? undefined : width ?? undefined, height: fixedArtboards ? undefined : height ?? undefined, unit: fixedArtboards ? undefined : unit ?? undefined, dpi: dpi ?? undefined,
       ...(password ? { password } : {}),
       ...(bleed ? { bleed } : {}),
       ...(marksRaw ? { marks: marksRaw } : {}),
@@ -2336,7 +2354,7 @@ async function applyDesignDocument(
   designSystemFile?: string,
   requestedSize?: import('@lolly-tools/core/size-sets-v1').ResolvedSizeEntryV1,
   host?: HostV1,
-): Promise<boolean> {
+): Promise<{ responsive: boolean; storedValues: Record<string, unknown> }> {
   if (manifest.id !== 'design') throw usageError(`--document takes a Design document; "${manifest.id}" takes its inputs as flags.`, 'UNSUPPORTED_FLAG');
   if (!path) throw usageError('--document needs a value: write --document=<design.json|->.', 'MISSING_FLAG_VALUE');
   if (values.boxes !== undefined || params['boxes-data'] !== undefined) throw usageError('--document carries the layers; leave out --boxes and --boxes-data.', 'CONFLICTING_FLAGS');
@@ -2376,7 +2394,7 @@ async function applyDesignDocument(
   }
   for (const line of authoringNoteLines(lowered.notes)) note(line);
   note(`✓ Read ${lowered.rows.length} layer${lowered.rows.length === 1 ? '' : 's'} from ${path === '-' ? 'stdin' : path}${lowered.expanded ? ', authoring keys lowered' : ''}`);
-  return responsive;
+  return { responsive, storedValues: lowered.values };
 }
 
 function warnShadowedInputs(params: Record<string, string>, manifest: { id: string; inputs?: Array<{ id: string; urlKey?: string }> }): void {

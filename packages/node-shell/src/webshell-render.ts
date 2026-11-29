@@ -154,6 +154,7 @@ export function exportUrl(base: string, toolId: string, query: string, fmt: stri
   if (dims.width && dims.width > 0) p.set('width', String(dims.width));
   if (dims.height && dims.height > 0) p.set('height', String(dims.height));
   if (unit !== 'px') { p.set('unit', unit); p.set('dpi', String(dims.dpi || 300)); }
+  else if (toolId === 'design' && dims.dpi) p.set('dpi', String(dims.dpi));
   // The export password is never written here: an address reaches logs, command lines and
   // error messages. renderViaChromiumShell hands it over on a one-time browser binding.
   // Print prep + provenance controls the web auto-export already honours (tool.ts reads

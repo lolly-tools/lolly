@@ -7,7 +7,7 @@
  * a value (an event listener), goes through `ta.<module>.<fn>`. Extracted verbatim
  * from renderActions() by scripts/split-closure.ts.
  */
-import { computeCost, isRateCardError, parseRateCard, preflight, validateRateCard } from '@lolly/engine';
+import { designPaperSizeFindings, computeCost, isRateCardError, parseRateCard, preflight, validateRateCard } from '@lolly/engine';
 import type { CostWorking, Count, Fact, PreflightInput, PreflightJob, PreflightManifest, StageFacts } from '@lolly/engine';
 import type { MoneyContext } from '@lolly-tools/core';
 import type { Unit } from '../../../../../engine/src/units.js';
@@ -290,7 +290,7 @@ export function refreshPreflight(ta: ActionsCtx): void {
       formatLabel: fmt ? fmtLabel(fmt) : '',
       sizeText,
       bleedText,
-      additionalRows: ta.designAuditRows,
+      additionalRows: [...ta.designAuditRows, ...(ta.manifest.id === 'design' ? designPaperSizeFindings(ta.runtime.getModel().find(input => input.id === 'boxes')?.value, ta.runtime.getModel().find(input => input.id === 'documentUnit')?.value).map(finding => ({ id: finding.id, tone: 'note' as const, text: finding.message })) : [])],
     })
   );
   // The cost pass consumes the SAME counts. Async (it reads stored cards), so it is

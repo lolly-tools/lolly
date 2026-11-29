@@ -277,6 +277,7 @@ async function renderDesignStill(runtime: Runtime, dom: JSDOM, dims: RenderDims 
     meta: () => runtime.lastExportMeta ?? null,
     page: picked?.node ?? null,
     rows: (runtime.getModel() as ModelItem[]).find((item) => item.id === 'boxes')?.value as unknown[] | undefined,
+    document: Object.fromEntries((runtime.getModel() as ModelItem[]).map((item) => [item.id, item.value])),
     dims,
     accept,
     thorough: !!decision.noBrowser,

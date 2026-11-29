@@ -1400,3 +1400,6 @@ export { sizeSetsReading, sizeSetsReadingOf } from './size-sets.ts';
 export { hasDesignResponsive, stageDesignDocument } from './design-stage.ts';
 export type { DesignStageOptions, DesignStageResult, DesignStageFinding } from './design-stage.ts';
 export type { SizeSetsReading, SizeSetProblem } from './size-sets.ts';
+
+export { artboardLengthPx, designSizeTargets, resizeDesignArtboards, designPageExportSize, designPaperSizeFindings, designExportSizeNote } from './design-page-size.ts';
+export type { DesignSizeRequest } from './design-page-size.ts';

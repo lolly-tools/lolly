@@ -10,7 +10,7 @@
 import { readMotionControls } from '../../lib/motion-export-controls.ts';
 import type { InputValue } from '../../../../../engine/src/inputs.js';
 import { runTemplateScripts } from '../../lib/render-lifecycle.ts';
-import { convertLength, roundIn } from '../../lib/unit-steps.ts';
+import { artboardLengthPx } from '@lolly/engine';
 import { formatOptionsHtml } from '../export-depth.ts';
 import { applyExportDimensionFields } from '../export-dimension-fields.ts';
 import type { ExportDimensionUpdate } from '../export-dimension-fields.ts';
@@ -181,7 +181,7 @@ export function resizeArtboardFromDims(ta: ActionsCtx): void {
   // stays A4. A field still showing the stored size as the bar rounds it keeps that
   // size to the decimal, so editing the height never re-rounds the width.
   const toPx = (v: number, cur: number, shown: string | undefined): number =>
-    shown === ta.dims.dispDim(cur) ? cur : roundIn(convertLength(v, unit, 'px'), 'px');
+    shown === ta.dims.dispDim(cur) ? cur : artboardLengthPx(v, unit);
   const pxW = toPx(w, tgt.w, wEl?.value);
   const pxH = toPx(h, tgt.h, hEl?.value);
   if (pxW < 1 || pxH < 1) return;
