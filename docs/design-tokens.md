@@ -154,6 +154,39 @@ The link behind the next picture holds no colour values. Its three colour parame
 ![A mesh gradient whose green, turquoise and gold all arrived as token references in the link rather than as hex values](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D3%26color1%3D%257Bcolor.spectrum.green-apple%257D%26color2%3D%257Bcolor.spectrum.reef%257D%26color3%3D%257Bcolor.spectrum.honey%257D%26full&width=880&height=560&dpi=96&waitMs=2400&walker=1&format=svg&dark=1&filename=at2-token-refs-in-url)
 
 <!--i:eti-repeat-->
+### How tools start, and the sizes a brand uses
+
+Two records sit beside the tokens, under `$extensions["com.suse.lolly"]`. Both travel with the token file.
+
+**`toolDefaults`** says how tools open on this design system. `all` sets an input every tool shares, such as `ground`. `tools.<id>` sets any input that one tool declares, and wins over `all`.
+
+```json
+"toolDefaults": {
+  "schemaVersion": 1,
+  "all": { "ground": "surface" },
+  "tools": { "stationery": { "ground": "ink" } }
+}
+```
+
+A value a tool's input does not take is refused with its path, and the rest apply. Saved work opens as saved, and a value typed or carried in a link wins.
+
+**`sizeSets`** lists the sizes the brand uses, in order. A size has an id, a label, a width, a height, a unit and a resolution, or is only the id of a size Lolly already knows.
+
+```json
+"sizeSets": [
+  { "id": "notice", "label": "Notice", "sizes": [
+    { "id": "door-card", "label": "Door card", "width": 148, "height": 210, "unit": "mm", "dpi": 300 },
+    { "id": "social-square" }
+  ] }
+]
+```
+
+From a terminal, `lolly run logo-wall --sizes=notice --output=wall.svg` writes one file a size, named `wall-door-card.svg` and `wall-social-square.svg`.
+
+**Not yet:** the app has no control for either record. **Until then:** write both in the token file.
+
+**Not yet:** a Lolly Design document with one fixed artboard does not lay itself out for another size. **Until then:** a size set draws tools that follow the canvas size, and a document needs an artboard of each size asked for.
+
 ## Round-trip with Penpot
 
 ::: timeline

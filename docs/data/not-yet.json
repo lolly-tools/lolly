@@ -176,16 +176,13 @@
     {
       "id": "required-lines",
       "page": "kinds-of-communication",
-      "sentence": "a rule cannot require a line on a kind of piece, such as a contact line on every notice.",
+      "sentence": "the app does not show that check or offer the line.",
       "retiredBy": [
         "plan 386 M2"
       ],
       "shipped": false,
-      "stillTrue": {
-        "file": "engine/src/design-house-rules.ts",
-        "has": "'text-weight', 'text-align', 'text-case', 'color-pairing', 'stroke-on-rounded', 'dash-reserved', 'logo-surface',"
-      },
-      "review": "engine/src/design-house-rules.ts supports style and logo-surface rules, with no required-line evaluator."
+      "stillTrue": null,
+      "review": "Reworded 2026-11-29 when plan 386 M2's engine and terminal part shipped: lolly check reports the rule; the app's control is not built."
     },
     {
       "id": "branch-details",
@@ -215,13 +212,13 @@
     {
       "id": "marks-by-kind",
       "page": "kinds-of-communication",
-      "sentence": "a design system cannot keep a mark to some kinds of communication.",
+      "sentence": "the app's logo picker does not follow that rule.",
       "retiredBy": [
         "plan 386 M2"
       ],
       "shipped": false,
       "stillTrue": null,
-      "review": "engine/src/design-house-rules.ts has no mark-use evaluator or communication selector in its check options."
+      "review": "Reworded 2026-11-29 when plan 386 M2's engine and terminal part shipped: lolly check reports the rule; the app's control is not built."
     },
     {
       "id": "external-form-record",
@@ -237,14 +234,13 @@
     {
       "id": "kind-picker-rules",
       "page": "kinds-of-communication",
-      "sentence": "the app has no place to choose a kind, and nothing acts on one.",
+      "sentence": "the app has no place to choose a kind.",
       "retiredBy": [
-        "plan 386 M2",
-        "plan 386 M3"
+        "plan 386 M6"
       ],
       "shipped": false,
       "stillTrue": null,
-      "review": "engine/src/communications.ts reads metadata and warns on unknown kinds. shells/web/src/views/design-document-context.ts offers theme choices, with no kind picker."
+      "review": "Reworded 2026-11-29 when plan 386 M2's engine and terminal part shipped: lolly check reports the rule; the app's control is not built."
     },
     {
       "id": "unpack-library-file",
@@ -365,6 +361,29 @@
         "has": "this.activeFont = this.fonts.get(fontKey(name, style)) ?? this.standardFont(name, style);"
       },
       "review": "shells/web/src/bridge/export-pdf-doc.ts: setFont falls back to standardFont without reporting the absent family. Registering pack fonts does not report a family whose file is missing."
+    },
+    {
+      "id": "tool-defaults-and-size-sets-control",
+      "page": "design-tokens",
+      "sentence": "the app has no control for either record.",
+      "retiredBy": [
+        "plan 378 M3",
+        "plan 377 M3"
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "engine/src/tool-defaults.ts and engine/src/size-sets.ts read the records; no control in the app writes them."
+    },
+    {
+      "id": "fixed-artboard-other-size",
+      "page": "design-tokens",
+      "sentence": "a Lolly Design document with one fixed artboard does not lay itself out for another size.",
+      "retiredBy": [
+        "plan 377 M4"
+      ],
+      "shipped": false,
+      "stillTrue": null,
+      "review": "shells/cli size-set run refuses a document with no artboard of the size asked for."
     }
   ]
 }

@@ -197,6 +197,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `colour-role-portable.ts` | Colour roles in other formats (plans/352 R4): what a role's words become when a design system leaves Lolly, and how they come back. | yes | indirect | – |
 | `colour-roles.ts` | Colour roles: a design system's colours in its own words (plans/352). | yes | `tests/colour-roles.test.ts` | – |
 | `colourway.ts` | Colourways: several lead colours in one design system (plans/319). | yes | `tests/colourway.test.ts` | – |
+| `communication-rules.ts` | Bounded parameters and text for communication rules. | no | none | – |
 | `communication-state.ts` | An opaque id: kept verbatim, never inferred from a label or a purpose. | no | none | – |
 | `communications.ts` | The design system's own communication kinds, carried without enforcing rules. | yes | indirect | – |
 | `compare-alignment.ts` | Unique-key matching keeps the longest common order instead of moving every later item. | no | none | – |
@@ -392,6 +393,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `image-meta.ts` | Image-metadata byte stampers and the metadata-carry core - DOM-free, shared by the web export bridge and the Node shells. | yes | indirect | – |
 | `image-trace.ts` | image-trace.ts - a traced picture as Design paths (plan 342, K5). | no | `tests/image-trace.test.ts` | yes |
 | `inpaint.ts` | Telea inpainting: fill a brushed-out region of an RGBA frame from the pixels around it, by fast marching inward from the region boundary. | yes | `tests/inpaint.test.ts` | yes |
+| `input-schema.ts` | JSON Schema for one declared tool input, shared by document and default readers. | no | none | – |
 | `inputs.ts` | Builds a runtime input model from a tool manifest. | yes | indirect | – |
 | `intent-record.ts` | From a resolved intent to the record a file carries (plan 350 W4b). | yes | indirect | – |
 | `intent.ts` | Visual intent: a caller states what a piece has to do, and this module chooses the tool for each surface, fills its inputs from the content given and says why (plan 350 W4). | yes | `tests/intent.test.ts` | yes |
@@ -565,6 +567,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `session-record.ts` | Saved-session record envelope - the version stamps a shell's state bridge writes for one saved tool session, and the migrate-or-warn branch it runs on load. | yes | `tests/session-record.test.ts` | – |
 | `share-privacy.ts` | Share-link privacy partition shared by the web and terminal shells. | no | none | – |
 | `show-if.test.ts` | matchesShowIf - the one visibility predicate for inputs and select options. | no | none | – |
+| `size-sets.ts` | Read ordered size sets without changing the document or its tokens. | yes | indirect | – |
 | `slide-composition.test.ts` |  | no | none | – |
 | `slide-composition.ts` | Markdown groups and bounded compositions, shared by slide tools and shells. | no | indirect | – |
 | `slide-layout-components.ts` | Content-sized slide components shared by import and authoring paths. | yes | `tests/slide-layout-components.test.ts` | – |
@@ -683,6 +686,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `token-workflows.test.ts` | Token workflow contracts across resolution, binding, recipes, pinned fonts and the shared token fixtures. | no | none | – |
 | `tokens.ts` | Design tokens: a platform-agnostic DTCG model. | yes | `tests/tokens.test.ts` | – |
 | `tone-curve.ts` | tone-curve.ts - a photo tone curve: control points on the 0..255 scale, the text form an input stores them in, and the curve drawn through them. | no | indirect | – |
+| `tool-defaults.ts` | Read a design system's starting values without changing supplied work. | yes | `tests/tool-defaults.test.ts` | – |
 | `tool-token-axes.ts` | A tool's opt-out from a kind of theme group (plans/319, manifest `tokenAxes`). | yes | `tests/tool-token-axes.test.ts` | – |
 | `tool-url.ts` | Lolly tool-URL recognition. | yes | `tests/tool-url.test.ts` | – |
 | `trusted-sites.ts` | Trusted sites (plan 288 section 5.3): the entries a person, a brand or an organisation lists as "may be contacted without asking", and the one matcher every consumer shares (the Sandbox's fetch-and-inline, a Design web… | no | `tests/trusted-sites.test.ts` | – |
