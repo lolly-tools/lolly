@@ -14,7 +14,7 @@
     "display": "slider",
     "default": 1,
     "min": 0.25,
-    "max": 7,
+    "max": 18,
     "step": 0.25,
     "urlKey": "pw",
     "help": "Stroke thickness, in the 1200 × 400 drawing frame."

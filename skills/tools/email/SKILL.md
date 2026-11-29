@@ -5,7 +5,7 @@ description: "Operate the Lolly Email tool (email) using its declared inputs and
 
 # Email
 
-Tool ID: `email`. Tool version: `1.1.0`. Engine range: `^1.343.0`.
+Tool ID: `email`. Tool version: `1.2.0`. Engine range: `^1.358.0`.
 
 An email as it shows in a mail app: sender, recipients, subject, a Markdown body and attachments. For mock-ups, slides and walkthroughs.
 

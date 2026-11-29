@@ -5,7 +5,7 @@ description: "Operate the Lolly Doc Studio tool (doc-studio) using its declared 
 
 # Doc Studio
 
-Tool ID: `doc-studio`. Tool version: `1.4.0`. Engine range: `^1.0.0`.
+Tool ID: `doc-studio`. Tool version: `1.5.0`. Engine range: `^1.358.0`.
 
 Write a multi-page document on the canvas - rich text, headings, tables and inserted Lolly renders that flow onto pages and export as a PDF.
 

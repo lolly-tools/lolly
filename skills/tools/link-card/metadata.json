@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "link-card",
-  "toolVersion": "1.1.0",
-  "toolVersionRange": "1.1.0",
+  "toolVersion": "1.2.0",
+  "toolVersionRange": "1.2.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -11,7 +11,7 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "4ba7fea5d01de02181e7ab5060e22c7e33a498fb2831a17035b33bb912d593f1",
+      "sha256": "d57eca4315bae41361af1d0e78f41005c28bf2f1675a74944e8d65898a470114",
       "bytes": 2020
     },
     "reference/inputs.json": {

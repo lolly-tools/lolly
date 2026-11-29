@@ -5,7 +5,7 @@ description: "Operate the Lolly Week tool (week) using its declared inputs and s
 
 # Week
 
-Tool ID: `week`. Tool version: `1.1.0`. Engine range: `^1.343.0`.
+Tool ID: `week`. Tool version: `1.2.0`. Engine range: `^1.358.0`.
 
 A week of a calendar: busy time, the slots you proposed, the ones declined and the meeting that's booked, for a slide or a walkthrough.
 

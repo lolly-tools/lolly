@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "brief",
-  "toolVersion": "1.1.0",
-  "toolVersionRange": "1.1.0",
+  "toolVersion": "1.2.0",
+  "toolVersionRange": "1.2.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -10,7 +10,7 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "3125548b10bc094f71b2445d23f02f937d50cc83b43a3a9bbfd05c33d8f890f9",
+      "sha256": "d19df7bcd9d37bee3ea23bccb207aad0c5e9be34f84aba025f2a4120ba907422",
       "bytes": 1732
     },
     "reference/inputs.json": {

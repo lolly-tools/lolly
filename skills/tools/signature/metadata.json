@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "signature",
-  "toolVersion": "1.0.1",
-  "toolVersionRange": "1.0.1",
+  "toolVersion": "1.0.2",
+  "toolVersionRange": "1.0.2",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -11,12 +11,12 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "ea3b4677ef36235e717a19850005d2634f1384b4b0fc8f4836305666f5fd95a6",
+      "sha256": "74a9cf1a84335d2359f3d03c53fc08e3b4fb4591f87edafc9c59f6044cdda5a0",
       "bytes": 1749
     },
     "reference/inputs.json": {
-      "sha256": "c44a9a6c5f93b5e3a49554bbd0451d0ddf44823a8823efa9f4d8d83c4db7f97e",
-      "bytes": 1773
+      "sha256": "b195563687b7710fa562bf38bd7cb0556ebf04aa7fc9ade940e00161cdbee321",
+      "bytes": 1774
     },
     "reference/examples.json": {
       "sha256": "504e51369f7aea2c8ce79c9d01e00ec6b4b0ecff85e9297b74fb74a85752dbad",

@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "pricing-table",
-  "toolVersion": "1.2.0",
-  "toolVersionRange": "1.2.0",
+  "toolVersion": "1.3.0",
+  "toolVersionRange": "1.3.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -11,7 +11,7 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "3712523c3223fbcfbe1971ec4e7172b22d70bcf3e49324261cd20eb7c8f1c811",
+      "sha256": "7665faa85d37da1818a21cfad4d5d5bda798b6568937839fed8d07f1c5076b34",
       "bytes": 1922
     },
     "reference/inputs.json": {

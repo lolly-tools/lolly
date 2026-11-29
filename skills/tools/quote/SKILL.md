@@ -5,7 +5,7 @@ description: "Operate the Lolly Sales Quote tool (quote) using its declared inpu
 
 # Sales Quote
 
-Tool ID: `quote`. Tool version: `1.1.0`. Engine range: `^1.82.0`.
+Tool ID: `quote`. Tool version: `1.2.0`. Engine range: `^1.358.0`.
 
 A sales quote from a table of line items: each line's total, the subtotal, a discount, tax and the amount due, worked out as you type.
 

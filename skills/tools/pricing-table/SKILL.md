@@ -5,7 +5,7 @@ description: "Operate the Lolly Pricing tool (pricing-table) using its declared 
 
 # Pricing
 
-Tool ID: `pricing-table`. Tool version: `1.2.0`. Engine range: `^1.343.0`.
+Tool ID: `pricing-table`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
 
 Plans as columns, features as rows, ticks and crosses, and one plan picked out as the recommended one.
 

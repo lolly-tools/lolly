@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "battlecards",
-  "toolVersion": "1.4.0",
-  "toolVersionRange": "1.4.0",
+  "toolVersion": "1.5.0",
+  "toolVersionRange": "1.5.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -10,8 +10,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "476117a7fc584f858414940eca1697823f14f87fc617603249183196a9e63448",
-      "bytes": 1785
+      "sha256": "5432d11d66b46577db0ab9b0d2efc91720a4033dc2b847dfdc900537b1ccae0a",
+      "bytes": 1786
     },
     "reference/inputs.json": {
       "sha256": "5badda4f27116ab87f84cea58daf94ad4134b5c768f9a473906450e3705404f4",

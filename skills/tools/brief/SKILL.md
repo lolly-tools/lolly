@@ -5,7 +5,7 @@ description: "Operate the Lolly Brief tool (brief) using its declared inputs and
 
 # Brief
 
-Tool ID: `brief`. Tool version: `1.1.0`. Engine range: `^1.343.0`.
+Tool ID: `brief`. Tool version: `1.2.0`. Engine range: `^1.358.0`.
 
 A one-page brief from Markdown: a title line, labelled points and notes. Paste what an assistant wrote, or write your own.
 

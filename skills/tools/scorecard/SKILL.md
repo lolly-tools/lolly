@@ -5,7 +5,7 @@ description: "Operate the Lolly Scorecard tool (scorecard) using its declared in
 
 # Scorecard
 
-Tool ID: `scorecard`. Tool version: `1.1.0`. Engine range: `^1.343.0`.
+Tool ID: `scorecard`. Tool version: `1.2.0`. Engine range: `^1.358.0`.
 
 Score a deal, a vendor or a plan against your criteria: each with a bar, a score and the evidence, and an overall score.
 
