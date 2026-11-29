@@ -394,14 +394,16 @@ test('validation says what it did not check: stable codes in its JSON, sentences
   const json = await cli([...args, '--json']);
   assert.equal(json.code, EXIT.OK, json.stderr);
   assert.deepEqual(JSON.parse(json.stdout.toString()), expected);
+  // Checking a finished file's credential is a different job. It reads the file and not a
+  // document's structure, so it carries no list of document checks it left out.
   const svg = join(root, 'plain.svg');
   await writeFile(svg, '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>');
   const credential = await cli(['validate', svg, '--require=none']);
   assert.equal(credential.code, EXIT.OK, credential.stderr);
-  assert.match(credential.stdout.toString(), /Validation does not check the painted page, contrast, house rules or text that overflows\.\nUse lolly check for those checks\.\n$/);
+  assert.doesNotMatch(credential.stdout.toString() + credential.stderr.toString(), /painted page|Use lolly check/);
   const credentialJson = await cli(['validate', svg, '--require=none', '--json']);
   assert.equal(credentialJson.code, EXIT.OK, credentialJson.stderr);
-  assert.deepEqual(JSON.parse(credentialJson.stdout.toString()).result.notChecked, ['painted-page', 'contrast', 'house-rules', 'text-overflow']);
+  assert.equal(JSON.parse(credentialJson.stdout.toString()).result.notChecked, undefined);
 });
 
 test('--cuts refuses a tool without a timeline rather than rendering one frame (B6)', async () => {

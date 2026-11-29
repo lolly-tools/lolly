@@ -1081,6 +1081,15 @@ async function render(
   files: readonly string[] = [],
   linkParams?: ReadonlySet<string>,
 ): Promise<void> {
+  if (isOn(flags.json)) {
+    // `--json` on a render is deliberately absent at GA (contract section 3): run's stdout IS
+    // the artefact. Accepting and ignoring the flag is the silent class this shell has
+    // spent its whole life removing.
+    throw usageError(
+      '--json is not available on a render: stdout carries the exported bytes. It is supported on list, describe, assets, validate, smoke and batch.',
+      'UNSUPPORTED_FLAG',
+    );
+  }
   const {
     output, export: fmt, share, link, verify, 'html-fallback': htmlFallback,
     json: _json, quiet: _quiet, verbose: _verbose, strict: _strict,

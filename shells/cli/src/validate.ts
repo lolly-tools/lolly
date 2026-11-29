@@ -61,8 +61,7 @@ import { verdictSlug } from '@lolly-tools/node-shell/verdict-slugs';
 import { cleanControlChars, verdictHeadline, verdictFacts, verdictChecks, verdictApproval, verdictBrandPage, verdictIntent, verdictSources, verdictFindings, verdictMetadata, findingLine, findingMarks } from '@lolly-tools/node-shell/verdict-report';
 import { expandHome, splitAnchorList, describeAnchorSet } from '@lolly-tools/node-shell/trust-anchors';
 import { EXIT, usageError } from './exit-codes.ts';
-import { useColor, writeOut } from './output.ts';
-import { VALIDATION_NOT_CHECKED, VALIDATION_SCOPE } from './validation-scope.ts';
+import { useColor } from './output.ts';
 
 const GREEN = '\x1b[32m', RED = '\x1b[31m', DIM = '\x1b[2m', BOLD = '\x1b[1m', YELLOW = '\x1b[33m', RESET = '\x1b[0m';
 // NO_COLOR is honoured in addition to the isTTY check (contract section 1.5).
@@ -127,8 +126,8 @@ export async function validateFilesCli(files: string[], opts: ValidateOpts = {})
     // record keeps the section 5.2 shape ({ verdict, resolved, report, metadata }); wrapping it
     // in `files[]` even for a single file means a consumer never branches on arity.
     const { emitResult } = await import('./envelope.ts');
-    await emitResult({ files: records, notChecked: VALIDATION_NOT_CHECKED }, worst);
-  } else await writeOut(VALIDATION_SCOPE);
+    await emitResult({ files: records }, worst);
+  }
   return worst;
 }
 

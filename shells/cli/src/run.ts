@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { ExportTextReport } from '@lolly-tools/core/host-v1';
 import { textReportLines, textReportMissingFiles } from '@lolly/engine';
-import { emitResult } from './envelope.ts';
 /**
  * CLI runner - the working implementation.
  *
@@ -659,7 +658,6 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
 
   // --output=- means stdout, explicitly (contract B10). Normalised here so every
   // downstream branch sees "no path" and streams, exactly as an omitted --output does.
-  const renderJson = isOn(cliFlags.json);
   const reports: { current?: ExportTextReport } = {};
   const receiveTextReport = (report: ExportTextReport): void => { reports.current = report; onTextReport?.(report); };
   if (outputPath === '-') outputPath = undefined;
@@ -1828,7 +1826,6 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
       const missing = textReportMissingFiles(textReport);
       if (isStrict() && missing.length) {
         if (usedBrowser) { await teardownTierB(); usedBrowser = false; }
-        if (renderJson) await emitResult({ format: finalFormat, textReport }, 4);
         throw refused(textReportLines({ ...textReport, faces: missing }).join(' '), 'TEXT_STAND_IN');
       }
     }
@@ -2025,15 +2022,11 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
   if (destPath) {
     await writeFile(destPath, buf);
     note(`✓ Wrote ${buf.length} bytes to ${destPath}`);
-  } else if (!renderJson) {
+  } else {
     // AWAITED (contract B3): process.exit() right after a pipe write discards whatever
     // has not been flushed, which is how a 638 KB PNG arrived as 65536 bytes.
     await writeOut(buf);
   }
-
-  const textReport = reports.current;
-  if (renderJson) await emitResult({ format: finalFormat, bytes: buf.length, output: destPath,
-    ...(textReport ? { textReport } : {}), ...(!destPath ? { base64: buf.toString('base64') } : {}) });
 
   // Tier B launches a pooled Chromium + a localhost dist server. This CLI run is
   // single-shot, so tear them down (the bin's explicit exit() would kill them anyway;

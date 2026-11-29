@@ -34,32 +34,36 @@ function cli(...args: string[]) {
   });
 }
 
-test('CLI vector envelope carries the report and prints the shared sentence', () => {
-  const r = cli('--json', '--export=svg');
+const SENTENCE = /Absent has no font file in this design system\. 14 lines were drawn in Northwind\./;
+
+test('a vector export says on standard error which face drew the words, and standard output is still the file', () => {
+  const r = cli('--export=svg');
   assert.equal(r.status, 0, r.stderr);
-  const env = JSON.parse(r.stdout);
-  assert.equal(env.ok, true);
-  assert.deepEqual(env.result.textReport, { textReport: 1, mode: 'outline', hiddenText: false, tagged: false,
-    faces: [{ asked: 'Absent', drawn: 'Northwind', how: 'stand-in', why: 'no-file', runs: 14 }] });
-  assert.match(r.stderr, /Absent has no font file in this design system\. 14 lines were drawn in Northwind\./);
-  assert.match(Buffer.from(env.result.base64, 'base64').toString(), /<path/);
+  assert.match(r.stderr, SENTENCE);
+  assert.match(r.stdout, /<svg[\s\S]*<path/, 'standard output carries the exported file');
+  assert.match(r.stdout.trimEnd(), /<\/svg>$/, 'and nothing after the file');
+  assert.doesNotMatch(r.stdout, /font file/);
 });
 
-test('strict refuses a stand-in with its report and writes no file', async () => {
+test('strict refuses a face with no font file, says why and writes no file', async () => {
   const output = join(root, 'refused.svg');
-  const r = cli('--json', '--strict', '--export=svg', `--output=${output}`);
+  const r = cli('--strict', '--export=svg', `--output=${output}`);
   assert.equal(r.status, 4, r.stderr);
-  assert.equal(JSON.parse(r.stdout).result.textReport.faces[0].how, 'stand-in');
+  assert.match(r.stderr, SENTENCE);
   await assert.rejects(access(output));
 });
 
-test('EMF live and outline report the actual emitted mode', () => {
-  for (const mode of ['live', 'outline']) {
-    const r = cli('--json', '--export=emf', `--text=${mode}`);
-    assert.equal(r.status, 0, r.stderr);
-    const report = JSON.parse(r.stdout).result.textReport;
-    assert.equal(report.mode, mode);
-    assert.equal(report.faces[0].runs, 14);
-    assert.equal(report.faces[0].how, mode === 'live' ? 'live' : 'stand-in');
-  }
+test('EMF: live text is the reader\'s to draw and is not reported; outlined text is', () => {
+  const live = cli('--export=emf', '--text=live', `--output=${join(root, 'live.emf')}`);
+  assert.equal(live.status, 0, live.stderr);
+  assert.doesNotMatch(live.stderr, /font file/);
+  const outline = cli('--export=emf', '--text=outline', `--output=${join(root, 'outline.emf')}`);
+  assert.equal(outline.status, 0, outline.stderr);
+  assert.match(outline.stderr, SENTENCE);
+});
+
+test('--json on a render is still refused: standard output is the file', () => {
+  const r = cli('--json', '--export=svg');
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.stderr, /--json is not available on a render/);
 });
