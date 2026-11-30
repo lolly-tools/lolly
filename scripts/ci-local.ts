@@ -100,7 +100,9 @@ const skipCheck = (name: string): Step => ({
 
 const BROWSER_PARTITIONS = 8;
 const browserSteps = (): Step[] => [
-  { name: 'WebGPU conformance', cmd: 'pnpm run test:webgpu', requires: ['chromium', 'webgpu'],
+  // This step is what confirms an adapter, so it asks only for the browser. Asking for
+  // 'webgpu' here made the step wait on its own result, and the lane could never run.
+  { name: 'WebGPU conformance', cmd: 'pnpm run test:webgpu', requires: ['chromium'],
     env: { LOLLY_WEBGPU_TEST_ADAPTER: 'swiftshader', LOLLY_WEBGPU_REQUIRED: '1' } },
   { name: 'Geometry conformance', cmd: 'pnpm run test:geometry', requires: ['chromium', 'webgpu'] },
   { name: 'One geometry answer in Chromium, Firefox and WebKit', cmd: 'pnpm run test:geometry:engines --output=artifacts/geometry-engines',
@@ -111,7 +113,9 @@ const browserSteps = (): Step[] => [
     cmd: `pnpm run test:browser --partition=${i + 1}/${BROWSER_PARTITIONS}`,
     ci: `pnpm run "test:${X('matrix.shard')}" ${X("matrix.partition && format('--partition={0}', matrix.partition) || ''")}`,
     requires: ['chromium', 'webgpu', 'ffmpeg', 'qpdf', 'journey-shell'],
-    env: { LOLLY_SKIP_REPORT: SKIP_REPORT, LOLLY_WEBGPU_TEST_ADAPTER: 'swiftshader', LOLLY_BROWSER_CHANNEL: 'chromium', LOLLY_TEST_CONCURRENCY: '1' },
+    // A partition refuses to start without both report paths (scripts/run-test-suite.ts).
+    env: { LOLLY_SKIP_REPORT: SKIP_REPORT, LOLLY_TEST_COVERAGE_REPORT: `artifacts/ci-local/browser-coverage-${i + 1}.json`,
+      LOLLY_WEBGPU_TEST_ADAPTER: 'swiftshader', LOLLY_BROWSER_CHANNEL: 'chromium', LOLLY_TEST_CONCURRENCY: '1' },
   })),
 ];
 

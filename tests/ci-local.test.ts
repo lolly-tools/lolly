@@ -105,6 +105,15 @@ test('a missing browser or WebGPU adapter is reported as not run, never as passe
     (step) => { ran.push(step.cmd); return { status: step.cmd === 'pnpm run test:webgpu' ? 1 : 0 }; });
   assert.notEqual(failing.status, 'passed');
   assert.ok(failing.steps.some(s => s.status === 'not run'));
+  // The conformance step is the one that confirms an adapter, so it runs before one is confirmed.
+  assert.equal(ran[0], 'pnpm run test:webgpu', 'the conformance step ran');
+  const needsAdapter = new Set(lane.steps.filter(s => s.requires?.includes('webgpu')).map(s => s.cmd));
+  assert.deepEqual(ran.filter(cmd => needsAdapter.has(cmd)), [], 'no step that needs an adapter ran after it failed');
+  // Each partition is given both report paths, which a partition needs before it starts.
+  const partitions = lane.steps.filter(s => s.cmd.includes('--partition='));
+  assert.equal(partitions.length, 8);
+  assert.ok(partitions.every(s => s.env?.LOLLY_SKIP_REPORT && s.env?.LOLLY_TEST_COVERAGE_REPORT));
+  assert.equal(new Set(partitions.map(s => s.env?.LOLLY_TEST_COVERAGE_REPORT)).size, 8, 'one coverage report a partition');
 });
 
 test('a lane passes only when every step ran and passed', () => {
