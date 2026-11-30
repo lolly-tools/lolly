@@ -81,7 +81,7 @@ export function packFontBytes(row: AssetFontFace): Promise<ArrayBuffer> {
   record.bytes ??= instanceFetch(row.url).then(async response => {
     if (!response.ok) throw new Error(`Pack font fetch failed: ${row.id} (${response.status})`);
     const blob = await response.blob();
-    const { verifyAssetChecksum } = await import('../bridge/assets.ts');
+    const { verifyAssetChecksum } = await import('../bridge/asset-checksum.ts');
     await verifyAssetChecksum(blob, row);
     return blob.arrayBuffer();
   }).catch(error => { record.bytes = undefined; throw error; });

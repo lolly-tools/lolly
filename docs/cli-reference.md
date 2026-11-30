@@ -267,7 +267,7 @@ lolly package document.json --output=session.lolly
 
 `compile` emits the hydrated, typed document plus warnings, and `schema` emits its JSON Schema. `inspect`, `measure` and `diff` read meaning, not pixels. `optimize` reports the fixed stages it ran when writing a file, and `package` writes an `application/vnd.lolly+zip` share envelope.
 
-`validate --document` checks structure and prints one JSON document on standard output, as before. The document has a `notChecked` list: `painted-page`, `contrast`, `house-rules`, `text-overflow`. Standard error says the same in two sentences and points to `lolly check`. Checking a finished file's credential (`lolly validate <file>`, `lolly verify`) is unchanged.
+`validate --document` checks structure and prints one JSON document on standard output, as before. The document has a `notChecked` list: `painted-page`, `contrast`, `house-rules`, `text-overflow`. Standard error says the same in two sentences and points to `lolly check`. Checking a finished file's credential (`lolly validate <file>`) is unchanged.
 
 A logical asset input such as `image://brand/logo`, `catalog://lolly/logo/primary` or `library://user/upload/…` resolves through the same host bridge as an ordinary render. A CLI run on a device does not resolve credentialled `cms://` or governed `net://` references; those need Lolly Work.
 

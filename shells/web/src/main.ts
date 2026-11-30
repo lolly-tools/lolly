@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { RegisterFontsHost } from './lib/register-user-fonts.ts';
 import { installToolByteVerification } from './catalog/tool-bytes.ts';
 import { installVerifiedToolElements } from './catalog/tool-elements.ts';
 import { installVerifiedPreviews } from './lib/preview-media.ts';
@@ -1410,6 +1411,8 @@ async function boot(): Promise<void> {
   const earlyAssets = !isTauriShell() && coldGallery && firstRoute === 'gallery'
     ? prepareAssetCatalogFetch(signInRequired) : undefined;
   const host = await hostReady;
+  // The font modules read a few host members. One cast serves both of the boot's calls.
+  const fontsHost = host as unknown as RegisterFontsHost;
   // Web can sync while profile and chrome initialize. Tauri starts later (see above).
   const earlyCatalog = !isTauriShell() ? startBootCatalog(host, coldGallery, signInRequired, earlyAssets) : null;
   trackVisualViewport();
@@ -1574,7 +1577,7 @@ async function boot(): Promise<void> {
   // locally-stored --font-brand face applying a beat later is the same tolerated swap.
   void import('./lib/register-user-fonts.ts')
     .then(async ({ registerUserFonts }) => {
-      await registerUserFonts(host as unknown as Parameters<typeof registerUserFonts>[0]);
+      await registerUserFonts(fontsHost);
       const { loadUserFonts } = await import('./lib/load-user-fonts.ts');
       await loadUserFonts(host);
     })
@@ -1820,7 +1823,7 @@ async function boot(): Promise<void> {
   // paint path: the first gallery paint never waits for a font table.
   void catalogReady.then(async () => {
     const { refreshFontsAfterCatalog } = await import('./lib/register-user-fonts.ts');
-    await refreshFontsAfterCatalog(host as unknown as Parameters<typeof refreshFontsAfterCatalog>[0]);
+    await refreshFontsAfterCatalog(fontsHost);
   }).catch(() => { /* Fonts are best-effort at boot. */ });
   // A first visit can paint a tool before its catalog arrives; the fallback fonts wait for the sync.
   noteCatalogSync(catalogReady);

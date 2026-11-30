@@ -112,6 +112,15 @@ const ALLOWED_PACKAGES = new Set([
   '@lolly-tools/core/content-inventory-v1',
   // Manifest guidance only; optional file reads are injected by the shell loader.
   '@lolly-tools/core/tool-skill-v1',
+  // The Design document's own types, finding ids and limits (design-stage.ts,
+  // design-page-size.ts, gradient-spec.ts). Types and constants only.
+  '@lolly-tools/core/design-v1',
+  // A design system's size sets and one measured line of text, as records
+  // (size-sets.ts, design-stage.ts). Types only.
+  '@lolly-tools/core/size-sets-v1',
+  '@lolly-tools/core/text-measure-v1',
+  // Kinds of communication: the static schema a design system's list is read against.
+  '@lolly-tools/core/schema/communications-v1.schema.json',
   // engine/package.json dep (declared 2026-08-05, allowlist missed at the time).
   // Pure JS zip/gzip codec, no DOM/fs/network - same platform-agnostic bar as
   // handlebars/ajv above. Used directly by epub.ts (zipSync), font-convert.ts
@@ -142,6 +151,8 @@ const ALLOWED_PACKAGES = new Set([
 /** Relative imports that leave engine/src and are nonetheless legal, repo-relative. */
 const ALLOWED_ESCAPES = new Set([
   'schemas/tool.schema.json',
+  // The list of canonical inputs a tool default may be stated for (tool-defaults.ts). Static data.
+  'schemas/canonical-inputs.json',
   'schemas/asset.schema.json',
   'schemas/asset-ref.schema.json',
   'schemas/emoji-pack-v1.schema.json',

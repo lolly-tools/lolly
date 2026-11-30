@@ -254,7 +254,7 @@ A sponsor's or partner's mark on your event poster, a reseller's offer under the
 
 **Partner kits.** A partner kit is a light pack that holds a partner's logos, colours and rules (clear space, minimum size, allowed treatments) for use inside another brand's work. In a Lolly Work [partner programme](/info/manage/partner-programmes.html#partner-kits), each company can have one: its people's new work starts with the kit attached, and Lolly Design points out a mark that breaks the kit's rules. The partner's mark stays a picture inside the artwork, and the kit is never a design system of its own. `lolly check --kit=<file>` measures a Lolly Design document's partner marks against a kit from a terminal ([Check the recreation](/info/cli-decks.html#check-the-recreation)).
 
-**Not yet:** outside a Lolly Work partner programme, the app does not hold or check the partner's rules, and Lolly Design does not arrange two marks as a lockup. **Until then:** check the partner's mark against the partner's own guidelines before you export, and leave the clear space their guidelines ask for around the frame you place the mark in. For two marks side by side, use **Pair** in Lolly Logo Wall ([A pair or a strip](/info/partners.html#a-pair-or-a-strip)).
+**Not yet:** outside a Lolly Work partner programme, the app does not hold or check the partner's rules, and Lolly Design does not arrange two marks as a lockup. **Until then:** check the partner's mark against the partner's own guidelines before you export, and leave the clear space their guidelines ask for around the frame you place the mark in. For two marks side by side, use **Pair** in Lolly Logo Wall ([A pair or a strip](/info/partners.html#sponsor-and-event-logo-walls)).
 
 ### White label
 

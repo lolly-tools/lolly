@@ -120,9 +120,7 @@ The [Lolly Logo Wall](/#/tool/logo-wall) tool arranges logos into an even grid f
 7. For a one-colour wall, turn on **Render all as vector** and choose the **Ink colour**, or set one logo's **Filter** to **Greyscale**. Use a one-colour version only where each sponsor's guidelines allow one.
 8. For a press backdrop, choose **Grid**, **Brick** or **Checker** under **Step & repeat**, and set the number of **Rows**.
 
-### A pair or a strip
-
-**Arrangement**, under **Layout**, has two more choices beside **Wall**.
+**A pair or a strip.** **Arrangement**, under **Layout**, has two more choices beside **Wall**.
 
 - **Pair** sets two logos side by side with a thin rule between them, for a piece you make with one partner. A square or tall canvas stacks the two. **Presence** sets their heights against each other, and each logo keeps half its height clear of the rule. **Caption** adds a line beneath, such as "In partnership".
 - **Strip** sets every logo at one height in a line, for the foot of a poster or a page. When one line would draw the logos too small, the strip takes two or more even lines.

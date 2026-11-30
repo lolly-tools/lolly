@@ -11,9 +11,9 @@ export function designVariants(boxes: Array<Record<string, unknown>>, width: num
     // Keep the authored ownership tree, including layout-bearing artboards.
     return [{id:'layout-document',label:'Layout document',width,height,background,boxes:structuredClone(boxes),layoutTracks:structuredClone(tracks),...(textDocument?{textDocument:parseTextDocument(textDocument)}:{})}];
   }
-  const document=textDocument?parseTextDocument(textDocument):undefined;
-  const attach=(variant:ArtboardVariantV1):ArtboardVariantV1=>{if(!document)return variant;const ids=new Set(variant.boxes.map(box=>String(box.id))),stories=document.stories.filter(story=>story.frameIds.some(id=>ids.has(id)));return {...variant,textDocument:{...structuredClone(document),stories:structuredClone(stories)}};};
-  const linkedArtboards=document?.stories.some(story=>new Set(story.frameIds.map(id=>boxes.find(box=>box.id===id)?.frame??'')).size>1);
+  const parsed=textDocument?parseTextDocument(textDocument):undefined;
+  const attach=(variant:ArtboardVariantV1):ArtboardVariantV1=>{if(!parsed)return variant;const ids=new Set(variant.boxes.map(box=>String(box.id))),stories=parsed.stories.filter(story=>story.frameIds.some(id=>ids.has(id)));return {...variant,textDocument:{...structuredClone(parsed),stories:structuredClone(stories)}};};
+  const linkedArtboards=parsed?.stories.some(story=>new Set(story.frameIds.map(id=>boxes.find(box=>box.id===id)?.frame??'')).size>1);
   if(linkedArtboards)return [attach({id:'linked-artboards',label:'Linked artboards',width:Math.max(width,...boxes.map(box=>Number(box.x||0)+Number(box.w||0))),height:Math.max(height,...boxes.map(box=>Number(box.y||0)+Number(box.h||0))),background,boxes:structuredClone(boxes)})];
   const frames = boxes.filter(b => b.kind === 'frame' && !b.hidden);
   if (!frames.length) return [attach({ id: 'artboard', label: 'Artboard', width, height, background, boxes: structuredClone(boxes) })];
