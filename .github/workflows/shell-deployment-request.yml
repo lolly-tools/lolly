@@ -33,7 +33,7 @@ permissions:
 jobs:
   request:
     if: github.ref == 'refs/heads/main'
-    uses: lolly-tools/lolly-work/.github/workflows/shell-deployment-request.yml@c652c767efdb889c5d3552cbdf10cee21814729b
+    uses: lolly-tools/lolly-work/.github/workflows/shell-deployment-request.yml@940b4667a21949f7252cff1fffd41311ecd77cce
     with:
       source: ${{ inputs.source }}
       ci_run: ${{ inputs.ci_run }}
