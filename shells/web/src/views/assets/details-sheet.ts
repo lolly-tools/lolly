@@ -52,8 +52,10 @@ import { attachAudioMeter } from '../../lib/audio-meter.ts';
 import { applySuggestion, buildThemedAssetId, buildTreatedAssetId, extractC2paStore, humanizeText, restyleIconTheme, rewordCandidates, verifyC2pa } from '@lolly/engine';
 import type { RewordCandidate, } from '@lolly/engine';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
+import { tuneLicencePick, tuneVersionsText } from './details-rights.ts';
 import { licenceLabel, ownerPublished, readAssetRightsRecord, type AssetRightsMeta } from '../../lib/asset-rights.ts';
-import { readTuneRecord, tuneLicence, tuneLicenceChoices, withTuneLicence } from '../../lib/tune-provenance.ts';
+import { assetPermissionRows } from '../../lib/asset-permissions.ts';
+import { readTuneRecord, tuneLicence, withTuneLicence } from '../../lib/tune-provenance.ts';
 import { lollyBadge } from '../../lib/lolly-badge.ts';
 import { projectRefSubject } from '../../org/project-catalog-submit.ts';
 import { openCatalogSubmit, uploadSubject } from '../../lib/catalog-submit.ts';
@@ -66,24 +68,7 @@ import { mountAssetPreviewStatus } from '../../lib/asset-preview-status.ts';
 import { appPathname } from '../../lib/any-site.ts';
 import { mountAssetFileList } from '../../components/asset-file-list.ts';
 
-/**
- * The rights rows of the details sheet (plan 253, section 7.1): who is credited,
- * under what licence, the exact credit to paste, and what using the work asks of
- * you. Reads the optional structured `rights` record when the catalog carries one
- * and falls back to the legacy `license`/`attribution` strings, so an asset that
- * has only ever had those keeps the rows it had.
- *
- * Two things it deliberately does not do. It never prints a publisher name this
- * build does not actually hold - the old row said "SUSE catalog" on every profile,
- * including a public clone that has no SUSE pack at all. And it never reports a
- * missing licence as permission: absent reads as not recorded.
- *
- * A saved tune says where it was made instead of "Your upload". A tune made in the
- * music generator also shows who made it and the versions that made it, as the tune
- * records them, and its licence is a menu: CC BY 4.0 for a tune saved since
- * 2026-11-15 (lib/tune-provenance.ts tuneLicenceRecord), not recorded for an older one
- * until its maker sets one.
- */
+/** The existing source, licence and credit rows, plus recorded permissions. */
 export function assetRightsRows(ref: AssetRef, isUser: boolean): string {
   const meta = (ref.meta ?? {}) as AssetRightsMeta;
   const tune = isUser ? readTuneRecord(ref) : null;
@@ -144,33 +129,8 @@ export function assetRightsRows(ref: AssetRef, isUser: boolean): string {
     + (tune?.maker ? metaRow('maker', t('Made by'), escapeText(tune.maker)) : '')
     + (tune?.versions ? metaRow('madeWith', t('Made with'), escapeText(tuneVersionsText(tune.versions))) : '')
     + metaRow('licence', t('Licence'), licenceCell)
-    + creditRow
+    + creditRow + assetPermissionRows(meta)
     + metaRow('using', t('Using this work'), escapeText(using));
-}
-
-/** The versions a saved tune records, in one line: "Lolly 1.2.0, engine 1.300.0". */
-function tuneVersionsText(v: { lolly?: string; engine?: string }): string {
-  if (v.lolly && v.engine) return tRaw('Lolly {lolly}, engine {engine}', { lolly: v.lolly, engine: v.engine });
-  return v.lolly ? tRaw('Lolly {lolly}', { lolly: v.lolly }) : tRaw('engine {engine}', { engine: v.engine ?? '' });
-}
-
-/**
- * The licence menu for a tune its maker made in the music generator: "Not recorded"
- * first (selected only for a tune with no licence recorded, as one saved before
- * 2026-11-15 has none), then the licences a person can declare for their own work. A declaration the menu does not list (one that arrived some
- * other way) stays shown and selected, so the menu never reads as a change.
- */
-function tuneLicencePick(label: ReturnType<typeof licenceLabel>): string {
-  const choices = tuneLicenceChoices();
-  const current = label?.declared ?? '';
-  const listed = choices.some(c => c.id === current);
-  const option = (value: string, text: string): string =>
-    `<option value="${escapeText(value)}"${value === current ? ' selected' : ''}>${escapeText(text)}</option>`;
-  return `<select class="field-select field-select--sm field-select--auto cat-tune-licence" data-tune-licence aria-label="${escapeText(t('Licence for this tune'))}">`
-    + option('', t('Not recorded'))
-    + (current && !listed ? option(current, label?.full ?? current) : '')
-    + choices.map(c => option(c.id, c.name)).join('')
-    + '</select>';
 }
 
 /**

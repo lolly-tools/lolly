@@ -5716,7 +5716,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.379.0";
+    ENGINE_VERSION = "1.380.0";
   }
 });
 
@@ -103097,8 +103097,58 @@ function readAssetRightsRecord(value2) {
     // kept only in the shape the credential writer accepts.
     ...typeof record56.revision === "string" && record56.revision.length <= 256 ? { revision: record56.revision } : {},
     ...typeof record56.sourceHash === "string" && SOURCE_HASH.test(record56.sourceHash) ? { sourceHash: record56.sourceHash } : {},
-    rights
+    rights,
+    ...Array.isArray(record56.grants) ? { grants: readGrants(record56.grants) } : {}
   };
+}
+function readGrants(values) {
+  const grants = [];
+  const words4 = (value2) => Array.isArray(value2) ? value2.slice(0, 32).filter((item2) => typeof item2 === "string").map((item2) => item2.slice(0, 256)) : void 0;
+  for (const value2 of values.slice(0, 16)) {
+    if (!value2 || typeof value2 !== "object" || Array.isArray(value2)) continue;
+    const row = value2;
+    if (row.kind !== "public-licence" && row.kind !== "dedication" && row.kind !== "specific-permission" && row.kind !== "own-work") continue;
+    if (typeof row.scope !== "string" || typeof row.asserted !== "boolean") continue;
+    const purposes = words4(row.purposes), recipients = words4(row.recipients);
+    grants.push({
+      kind: row.kind,
+      scope: row.scope.slice(0, 1024),
+      asserted: row.asserted,
+      ...typeof row.licence === "string" ? { licence: row.licence.slice(0, 256) } : {},
+      ...typeof row.territory === "string" ? { territory: row.territory.slice(0, 256) } : {},
+      ...typeof row.expires === "string" ? { expires: row.expires.slice(0, 64) } : {},
+      ...purposes ? { purposes } : {},
+      ...recipients ? { recipients } : {}
+    });
+  }
+  return grants;
+}
+function instant(value2, end) {
+  const match = /^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2}))?$/.exec(value2);
+  if (!match) return null;
+  const day = Date.parse(`${match[1]}T00:00:00.000Z`);
+  if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== match[1]) return null;
+  const stamp3 = value2.length === 10 ? day + (end ? 86399999 : 0) : Date.parse(value2);
+  return Number.isFinite(stamp3) ? stamp3 : null;
+}
+function assetUse(meta, { at: at2 } = {}) {
+  const now2 = typeof at2 === "string" ? instant(at2, false) : null;
+  if (now2 === null) return { usable: true, judged: false };
+  const record56 = readAssetRightsRecord(meta?.rights);
+  const terms2 = (record56?.grants ?? []).filter((grant) => grant.kind === "specific-permission" || grant.kind === "own-work").flatMap((grant) => {
+    const stamp3 = grant.expires === void 0 ? null : instant(grant.expires, true);
+    return stamp3 === null ? [] : [{ until: grant.expires, stamp: stamp3 }];
+  }).sort((a, b) => a.stamp - b.stamp || a.until.localeCompare(b.until));
+  const term = terms2[0];
+  const holder = record56?.creators.find((party) => party.role === "owner" && party.name.trim())?.name.trim().slice(0, 256);
+  if (term) return {
+    usable: meta?.expired !== true && now2 <= term.stamp,
+    judged: true,
+    kind: meta?.expired === true && now2 <= term.stamp ? "expired" : "term",
+    until: term.until,
+    ...holder ? { holder } : {}
+  };
+  return meta?.expired === true ? { usable: false, judged: true, kind: "expired" } : { usable: true, judged: false };
 }
 function assetLicenceDeclaration(meta) {
   const legacy = typeof meta?.license === "string" ? meta.license.trim() : "";
@@ -131919,8 +131969,8 @@ function compileDesignDraw(rows3, size, opts = {}) {
   const design = opts.semantics !== "preview";
   const hidden5 = (row) => design ? designFlag(row, "hidden") : rowFlag(row, "hidden");
   if (framed && design && hidden5(head2)) return page3;
-  const instant = design && opts.at !== null ? designRowInstants(opts.timeline ?? rows3, opts.at ?? 0) : null;
-  if (framed && instant && instant(head2) !== "shown") page3.findings.push({ id: rowStr2(head2, "id"), feature: "timed-frame" });
+  const instant2 = design && opts.at !== null ? designRowInstants(opts.timeline ?? rows3, opts.at ?? 0) : null;
+  if (framed && instant2 && instant2(head2) !== "shown") page3.findings.push({ id: rowStr2(head2, "id"), feature: "timed-frame" });
   if (framed && design) {
     framePaint(head2, page3, opts);
     const dashed = rowStr2(head2, "stroke") && strokeWidest(head2) > 0 && /^(dashed|dotted)$/.test(rowStr2(head2, "strokeDash"));
@@ -131936,7 +131986,7 @@ function compileDesignDraw(rows3, size, opts = {}) {
       continue;
     }
     if (kind === "frame" || hidden5(row)) continue;
-    const when = instant?.(row) ?? "shown";
+    const when = instant2?.(row) ?? "shown";
     if (when === "off") continue;
     if (design && (kind === "audio" || kind === "camera")) continue;
     if (when === "moving") page3.findings.push({ id: rowStr2(row, "id"), feature: "timed-transition" });
@@ -161711,6 +161761,7 @@ __export(src_exports, {
   assetIdForUrl: () => assetIdForUrl,
   assetLicenceDeclaration: () => assetLicenceDeclaration,
   assetRightsNotices: () => assetRightsNotices,
+  assetUse: () => assetUse,
   assetVersionPin: () => assetVersionPin,
   assignColors: () => assignColors,
   assignColorsByGround: () => assignColorsByGround,

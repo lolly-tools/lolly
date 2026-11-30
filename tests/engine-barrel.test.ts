@@ -45,9 +45,9 @@ const EXPECTED: readonly string[] = [
   'COLOURWAY_LOOK_PREFIX', 'ColourwayInks', 'ON_DARK_SUFFIX', 'colourwayIconThemes', 'colourwayInks', 'colourwayPhotoTreatments', 'colourwaySurfaceIconThemes', 'isColourwayLookId', 'withColourwayLooks',
   // Additive 1.330: the asset rights reader, the `.lolly` credits text and the package credits
   // readback, for a Lolly Work server that gates what partners receive.
-  'AssetRightsMeta', 'OWNER_PUBLISHED', 'OwnerPublishedV1', 'PackCreditEntry', 'PackHoldEntry', 'Redistribution',
+  'AssetRightsMeta', 'AssetUse', 'OWNER_PUBLISHED', 'OwnerPublishedV1', 'PackCreditEntry', 'PackHoldEntry', 'Redistribution',
   'assetLicenceDeclaration', 'assetRightsNotices', 'checkCompanionReadback', 'ownerPublished', 'packCreditsText',
-  'readAssetRightsRecord', 'redistribution',
+  'readAssetRightsRecord', 'redistribution', 'assetUse',
   // Additive 1.325: a server credential keeps the pictures the browser's credential recorded.
   'PlacedPictures', 'pdfWithoutCredential', 'placedPicturesOf',
   // Additive 1.304 approval record in Content Credentials.

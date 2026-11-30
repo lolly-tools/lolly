@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.380.0
+
+- Reads bounded permission grants without private evidence pointers. Adds `assetUse` to check recorded terms at a caller-supplied date, independently of public licences and redistribution. HostV1, rights rules and export bytes are unchanged.
+
 ## 1.379.0
 
 - Adds the optional export text report callback and a deterministic face counter. Vector writers report the faces they emitted, including stand-ins, without changing text modes or adding hidden text.

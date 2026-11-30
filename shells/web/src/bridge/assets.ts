@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { withoutReservedMeta, catalogRightsMeta } from './asset-catalog-meta.ts';
+export { withoutReservedMeta };
 /**
  * AssetsAPI - global catalog + user uploads, presented as one surface.
  *
@@ -84,6 +86,7 @@ export interface AssetMetaRecord {
   version?: string;
   tier?: string;
   deprecated?: boolean;
+  expired?: boolean;
   /** Generative-AI provenance disclosure (authored on the catalog entry): 'full' =
    *  wholly AI-generated, 'partial' = contains AI-generated elements. Rides the index
    *  entry through _syncFromIndex and surfaces on AssetRef.meta.aiGenerated. */
@@ -262,25 +265,6 @@ let duplicateSeq = 0;
  * from, and leads with the wall clock + a padded counter so copies sort
  * newest-first (id descending, as _listUserAssets orders) without ever clashing.
  */
-/**
- * Keys a catalog entry's free-form `meta` blob may never answer. `name`, `tags`
- * and the rights keys are validated top-level fields of the entry, and the blob
- * beside them is validated no further than "is an object", so a blob that
- * carried its own `license` could state a licence nothing checked and disagree
- * with the same asset's resolved ref. Every one of these is written from the
- * entry's own field, after this.
- */
-const RESERVED_META_KEYS: ReadonlySet<string> = new Set(['name', 'tags', 'license', 'attribution', 'rights', 'brandLock', 'renditions', 'originalChecksum']);
-
-export function withoutReservedMeta(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-  const out: Record<string, unknown> = {};
-  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
-    if (!RESERVED_META_KEYS.has(key)) out[key] = entry;
-  }
-  return out;
-}
-
 function mintDuplicateId(srcId: string): string {
   const kind = srcId.split('/')[1] || 'upload';
   const seq = String(duplicateSeq++).padStart(4, '0');
@@ -653,7 +637,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
         ...(meta.brandLock ? { brandLock: true } : {}),
         ...((meta as { license?: string }).license ? { license: (meta as { license?: string }).license } : {}),
         ...((meta as { attribution?: string }).attribution ? { attribution: (meta as { attribution?: string }).attribution } : {}),
-        ...((meta as { rights?: unknown }).rights ? { rights: (meta as { rights?: unknown }).rights } : {}),
+        ...catalogRightsMeta(meta),
         ...(durationMs != null ? { durationMs } : {}),
       };
 
@@ -1784,7 +1768,7 @@ export function catalogMetadataRef(m: AssetMetaRecord): AssetRef {
       ...(m.added ? { added: m.added } : {}),
       ...(m.license ? { license: m.license } : {}),
       ...(m.attribution ? { attribution: m.attribution } : {}),
-      ...(m.rights ? { rights: m.rights } : {}),
+      ...catalogRightsMeta(m),
     },
   };
 }
