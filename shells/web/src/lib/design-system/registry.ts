@@ -70,6 +70,8 @@ export type DesignSystemSource =
     }
   | {
       kind: 'hosted';
+      /** Catalog face declarations; permitted files are stored in this system's namespace. */
+      fontAssets?: unknown[];
       instance: string;
       packUrl: string | null;
       publisher?: string;

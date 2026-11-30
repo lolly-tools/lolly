@@ -160767,6 +160767,14 @@ var init_design_layout_resources = __esm({
 });
 
 // engine/src/font-assets.ts
+function fontRedistribution(row) {
+  const result = redistribution(row);
+  if (result.unrecorded && (row.license !== void 0 && typeof row.license !== "string" || row.attribution !== void 0 && typeof row.attribution !== "string")) {
+    const { unrecorded: _unrecorded, ...held2 } = result;
+    return { ...held2, reason: "licence record could not be read" };
+  }
+  return result;
+}
 function fontFacesFromAssets(rows3, owned) {
   const faces2 = [];
   const refused2 = [];
@@ -160806,6 +160814,7 @@ function fontFacesFromAssets(rows3, owned) {
       format: file.format,
       url: file.url,
       checksum: file.checksum,
+      redistribution: fontRedistribution(entry2),
       ...typeof entry2.license === "string" ? { license: entry2.license } : {},
       ...typeof meta.licenceFile === "string" ? { licenceFile: meta.licenceFile } : {}
     });
@@ -160820,6 +160829,7 @@ var object4, compare;
 var init_font_assets = __esm({
   "engine/src/font-assets.ts"() {
     "use strict";
+    init_asset_rights();
     object4 = (value2) => value2 !== null && typeof value2 === "object" && !Array.isArray(value2) ? value2 : null;
     compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
   }
@@ -162221,6 +162231,7 @@ __export(src_exports, {
   fontConversionTargets: () => fontConversionTargets,
   fontFacesFromAssets: () => fontFacesFromAssets,
   fontMetainfo: () => fontMetainfo,
+  fontRedistribution: () => fontRedistribution,
   forensicChunkScores: () => forensicChunkScores,
   forensicChunkSpans: () => forensicChunkSpans,
   forensicFeatures: () => forensicFeatures,
@@ -163843,6 +163854,7 @@ import {
   writeFileSync
 } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { basename, dirname as dirname2, join as join2, relative, resolve as resolve2 } from "node:path";
 function loadProfiles(root3) {
   const path = join2(root3, "profiles.json");
@@ -164409,6 +164421,12 @@ function materializeInto(dest, r5) {
       mkdirSync(join2(to, ".."), { recursive: true });
       copyTree(from, to);
     }
+  }
+  const fontIndex = join2(catalogOut, "assets/index.json");
+  const fontRows = existsSync2(fontIndex) ? JSON.parse(readFileSync(fontIndex, "utf8")).assets : [];
+  if (fontRows?.some((row) => row.type === "font")) {
+    const { holdPublicFonts } = createRequire(import.meta.url)("./materialize-fonts.ts");
+    holdPublicFonts(dest, roots2.assetRoots.map((root3) => root3.name));
   }
 }
 var BASE_PACK, BASE_PACK_DATA_DIRS, PHYSICAL_TOOL_DIRECTORY, MATERIALIZED, PACKS_DIR, cache4, plans, rootOf, companionFileMemo;
@@ -172940,7 +172958,7 @@ __export(session_exports, {
   tensorFloats: () => tensorFloats,
   transformersSessionOptions: () => transformersSessionOptions
 });
-import { createRequire } from "node:module";
+import { createRequire as createRequire2 } from "node:module";
 import { existsSync as existsSync8, statSync as statSync3 } from "node:fs";
 import { join as join8 } from "node:path";
 function resolveModelsDir2(env = process.env) {
@@ -173161,7 +173179,7 @@ var init_session = __esm({
         this.approxBytes = approxBytes;
       }
     };
-    require_ = createRequire(import.meta.url);
+    require_ = createRequire2(import.meta.url);
     probeOverrides = null;
     ortModule = null;
     sessions = /* @__PURE__ */ new Map();
@@ -175805,7 +175823,7 @@ var init_browser_free_record = __esm({
 
 // packages/node-shell/src/resvg-admission.ts
 import { readFileSync as readFileSync7 } from "node:fs";
-import { createRequire as createRequire2 } from "node:module";
+import { createRequire as createRequire3 } from "node:module";
 function toolAdmission(tool) {
   const id5 = tool.manifest.id;
   const untrusted = tool.trustClass === "sideloaded-consented" || tool.trustClass === "remote-untrusted";
@@ -175838,7 +175856,7 @@ function loadedFromResolver(id5, tool) {
 function resvgPackageVersion() {
   if (resvgVersionCache === null) {
     try {
-      const pkg = createRequire2(import.meta.url)("@resvg/resvg-js/package.json");
+      const pkg = createRequire3(import.meta.url)("@resvg/resvg-js/package.json");
       resvgVersionCache = typeof pkg.version === "string" && pkg.version ? pkg.version : "unknown";
     } catch {
       resvgVersionCache = "unknown";
@@ -176649,7 +176667,7 @@ __export(canvas_exports, {
   sniffImageMime: () => sniffImageMime
 });
 import { createHash as createHash6 } from "node:crypto";
-import { createRequire as createRequire3 } from "node:module";
+import { createRequire as createRequire4 } from "node:module";
 function registerCatalogFonts(mod) {
   if (fontsRegistered) return;
   fontsRegistered = true;
@@ -176660,7 +176678,7 @@ function registerCatalogFonts(mod) {
 }
 function isCanvasAvailable() {
   try {
-    createRequire3(import.meta.url).resolve("@napi-rs/canvas");
+    createRequire4(import.meta.url).resolve("@napi-rs/canvas");
     return true;
   } catch {
     return false;
@@ -185317,7 +185335,7 @@ var init_desktop_renderer = __esm({
 
 // packages/node-shell/src/lolly-render.ts
 import { existsSync as existsSync20 } from "node:fs";
-import { createRequire as createRequire7 } from "node:module";
+import { createRequire as createRequire8 } from "node:module";
 import { join as join31 } from "node:path";
 function cargoLibrary() {
   if (process.platform === "win32") return "lolly_render_node.dll";
@@ -185358,7 +185376,7 @@ function find(env) {
     const tried = [];
     found = { reason: "" };
     try {
-      const result = asBinding(createRequire7(import.meta.url)("@lolly-tools/render"), "@lolly-tools/render");
+      const result = asBinding(createRequire8(import.meta.url)("@lolly-tools/render"), "@lolly-tools/render");
       if ("binding" in result) found = { ...result, from: "@lolly-tools/render" };
       else tried.push(result.reason);
     } catch (error2) {
@@ -188551,9 +188569,9 @@ __export(raster_child_exports, {
   rasterInChild: () => rasterInChild
 });
 import { spawn as spawn3 } from "node:child_process";
-import { createRequire as createRequire8 } from "node:module";
+import { createRequire as createRequire9 } from "node:module";
 function resolveResvg() {
-  resvgPath ??= createRequire8(import.meta.url).resolve("@resvg/resvg-js");
+  resvgPath ??= createRequire9(import.meta.url).resolve("@resvg/resvg-js");
   return resvgPath;
 }
 function rasterInChild(job) {
@@ -195868,7 +195886,7 @@ init_media_sniff();
 init_png();
 init_jxl2();
 init_src2();
-import { createRequire as createRequire4 } from "node:module";
+import { createRequire as createRequire5 } from "node:module";
 var MIME = {
   jpeg: "image/jpeg",
   jpg: "image/jpeg",
@@ -195884,7 +195902,7 @@ var MIME = {
 };
 function isImagesAvailable() {
   try {
-    createRequire4(import.meta.url).resolve("sharp");
+    createRequire5(import.meta.url).resolve("sharp");
     return true;
   } catch {
     return false;
@@ -197240,7 +197258,7 @@ init_session();
 init_src2();
 import { readFileSync as readFileSync8 } from "node:fs";
 import { readFile as readFile16 } from "node:fs/promises";
-import { createRequire as createRequire5 } from "node:module";
+import { createRequire as createRequire6 } from "node:module";
 import { isAbsolute as isAbsolute2, join as join22 } from "node:path";
 import { fileURLToPath as fileURLToPath10 } from "node:url";
 
@@ -197588,7 +197606,7 @@ function downmix2(channels) {
 }
 var RUNTIME_SPECIFIERS = ["@huggingface/transformers", "onnxruntime-node"];
 function isSpeechRuntimeAvailable(resolve8) {
-  const r5 = resolve8 ?? createRequire5(import.meta.url).resolve;
+  const r5 = resolve8 ?? createRequire6(import.meta.url).resolve;
   try {
     for (const spec of RUNTIME_SPECIFIERS) r5(spec);
     return true;
@@ -197597,7 +197615,7 @@ function isSpeechRuntimeAvailable(resolve8) {
   }
 }
 function isPhonemizerAvailable(resolve8) {
-  const r5 = resolve8 ?? createRequire5(import.meta.url).resolve;
+  const r5 = resolve8 ?? createRequire6(import.meta.url).resolve;
   try {
     r5("phonemizer");
     return true;
@@ -197819,7 +197837,7 @@ function createNodeSpeechAPI(opts = {}) {
 
 // packages/node-shell/src/scan.ts
 import { readFile as readFile17 } from "node:fs/promises";
-import { createRequire as createRequire6 } from "node:module";
+import { createRequire as createRequire7 } from "node:module";
 import { readBarcodes, prepareZXingModule } from "zxing-wasm/reader";
 var ZXING_TO_BD = {
   QRCode: "qr_code",
@@ -197857,7 +197875,7 @@ var prepared2 = null;
 function ensureModule() {
   if (!prepared2) {
     prepared2 = (async () => {
-      const require2 = createRequire6(import.meta.url);
+      const require2 = createRequire7(import.meta.url);
       const wasmPath = require2.resolve("zxing-wasm/reader/zxing_reader.wasm");
       const bytes2 = await readFile17(wasmPath);
       prepareZXingModule({ overrides: { wasmBinary: bytes2.buffer.slice(bytes2.byteOffset, bytes2.byteOffset + bytes2.byteLength) } });

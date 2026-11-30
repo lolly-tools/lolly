@@ -1015,6 +1015,7 @@ const EXPECTED: readonly string[] = [
   'AssetFontFace',
   'RefusedFontAsset',
   'fontFacesFromAssets',
+  'fontRedistribution',
   'selectFontFaces',
   'fontConversionTargets',
   'fontMetainfo',

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import Ajv from 'ajv/dist/2020.js';
-import { fontFacesFromAssets, selectFontFaces } from '../engine/src/font-assets.ts';
+import { fontFacesFromAssets, fontRedistribution, selectFontFaces } from '../engine/src/font-assets.ts';
 
 const row = (id = 'demo/font/northwind', meta: Record<string, unknown> = {}) => ({
   id, type: 'font', version: '1.0.0', tier: 'catalog', license: 'OFL-1.1',
@@ -89,4 +89,31 @@ test('two declarations cannot assign different files to the same permanent id', 
   const result = fontFacesFromAssets([row(), row('demo/font/northwind', { weight: 700 })]);
   assert.deepEqual(result.faces, []);
   assert.deepEqual(result.refused.map(item => item.reason), ['duplicate-id', 'duplicate-id']);
+});
+
+test('font delivery distinguishes open, restricted and entirely unrecorded rights without refusing drawing', () => {
+  const { license: _license, ...unrecorded } = row('demo/font/unrecorded');
+  const rows = [row('demo/font/open'), { ...row('demo/font/house'), license: 'Authorised users only' }, unrecorded];
+  const result = fontFacesFromAssets(rows);
+  assert.equal(result.faces.length, 3);
+  assert.deepEqual(result.refused, []);
+  const gates = new Map(result.faces.map(face => [face.id, face.redistribution!]));
+  assert.equal(gates.get('demo/font/open')!.travels, true);
+  assert.equal(gates.get('demo/font/house')!.travels, false);
+  assert.equal(gates.get('demo/font/house')!.unrecorded, undefined);
+  assert.match(gates.get('demo/font/house')!.reason, /not recognised/);
+  assert.equal(gates.get('demo/font/unrecorded')!.unrecorded, true);
+});
+
+test('unreadable or partial font rights are held, and structured declarations retain their notices', () => {
+  for (const facts of [{ license: 42 }, { license: {} }, { license: null }, { rights: {} }, { rights: 'unreadable' }, { attribution: 'Northwind' }]) {
+    const gate = fontRedistribution(facts);
+    assert.equal(gate.travels, false);
+    assert.equal(gate.unrecorded, undefined, JSON.stringify(facts));
+  }
+  const facts = { rights: { id: 'demo/font/northwind', rights: [{ declaration: 'OFL-1.1', status: 'parsed', notices: ['Northwind notice'] }] } };
+  const gate = fontRedistribution(facts);
+  assert.equal(gate.travels, true);
+  assert.deepEqual(gate.notices, ['Northwind notice']);
+  assert.equal(fontRedistribution({ ...facts, brandLock: true }).kind, 'policy');
 });

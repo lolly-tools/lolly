@@ -1392,7 +1392,7 @@ export type { DesignPage, DesignHierarchyRow, DesignHierarchyFinding, DesignHier
 export { createEnrollmentCsr, enrollmentProofMessage, verifyEnrollmentRequest, validateEnrollmentChain, validateEnrollmentCrl, parseEnrollmentTrustBundle, validateManagedCredential, revocationProofMessage } from './enrollment.ts';
 export type { EnrollmentPolicy, EnrollmentTrustBundle, EnrollmentProviderPolicy, VerifiedCrl } from './enrollment.ts';
 
-export { fontFacesFromAssets, selectFontFaces } from './font-assets.ts';
+export { fontFacesFromAssets, fontRedistribution, selectFontFaces } from './font-assets.ts';
 export type { AssetFontFace, RefusedFontAsset } from './font-assets.ts';
 export { designVariants, newDesignToolDraft, makeDesignInput, addArtboardChoice } from './design-tool/draft.ts';
 

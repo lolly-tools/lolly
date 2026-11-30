@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.381.0
+
+- Font face rows carry the existing redistribution rule's answer. Public builds hold recorded restrictions and unreadable rights back, and carry entirely unrecorded faces with a warning. Hosted systems keep permitted font files and their notices on the device and read other faces online. HostV1 and open-font render bytes are unchanged.
+
 ## 1.380.0
 
 - Reads bounded permission grants without private evidence pointers. Adds `assetUse` to check recorded terms at a caller-supplied date, independently of public licences and redistribution. HostV1, rights rules and export bytes are unchanged.

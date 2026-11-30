@@ -7,9 +7,9 @@
  * again. Adding one reads the instance manifest (`GET <base>/api/v1/instance`,
  * unauthenticated), then either downloads the pack the manifest advertises and
  * imports it into a fresh namespace, or - for a deployment that hosts no pack -
- * builds the core from the catalog index: the tokens document and the logo
- * assets it names, re-keyed into the namespace so the system renders with no
- * network at all. Everything else the instance serves stays online: while the
+ * builds the core from the catalog index: the tokens document, its logos and
+ * font files whose recorded licence permits a copy, re-keyed into the namespace.
+ * Other faces stay online. While the
  * hosted system is active its instance is the base, and the picker and tool
  * loads go through the instance overlay as they do for any connected instance.
  *
@@ -30,6 +30,8 @@ import { withDesignSystemIdentity } from '../../../../../engine/src/design-syste
 import { installUserTokens } from '../../bridge/tokens.ts';
 import type { DesignSystemRecord, DesignSystemRegistry, PackSignature } from './registry.ts';
 import { createDesignSystem, uniqueDesignSystemId } from './manage.ts';
+import { copyHostedFonts } from './hosted-fonts.ts';
+import { assetInScope, readCompanionAssets } from './asset-scope.ts';
 
 /** What this module reads off `GET <base>/api/v1/instance`. Every field is optional
  *  on the wire (an older deployment carries fewer); the shape is tolerant. */
@@ -130,13 +132,14 @@ function unreachableMessage(base: string, e: unknown): string {
 interface CatalogCore {
   tokens: { id: string; name?: string; brandLock?: boolean; checksum?: string; bytes?: string; url: string; version?: string };
   assets: Array<{ id: string; type: string; version?: string; formats: Array<{ format: string; url: string; checksum?: string }> }>;
+  fontRows: unknown[];
 }
 
 async function readCatalogCore(base: string): Promise<CatalogCore> {
   const resp = await instanceFetch(`${base}/catalog/assets/index.json?paged=1`, { cache: 'no-cache' });
   if (resp.status === 401 || resp.status === 403) throw new InstanceSignInNeeded(base, base.replace(/^https?:\/\//, ''));
   if (!resp.ok) throw new Error(`${base} hosts no catalog (${resp.status}).`);
-  const idx = await resp.json() as { brandTokens?: string | null; assets?: CatalogCore['assets'] };
+  const idx = await resp.json() as { brandTokens?: string | null; assets?: CatalogCore['assets']; companionDesignSystems?: unknown };
   const assets = idx.assets ?? [];
   const tokensEntries = assets.filter(a => a.type === 'tokens');
   const headId = 'brandTokens' in idx ? idx.brandTokens : pickHeadAssetId(tokensEntries.map(a => a.id));
@@ -147,6 +150,7 @@ async function readCatalogCore(base: string): Promise<CatalogCore> {
   return {
     tokens: { id: head.id, name: head.name, brandLock: head.brandLock, checksum: head.checksum ?? fmt.checksum, bytes: fmt.checksum, url: fmt.url, version: head.version },
     assets,
+    fontRows: assets.filter(asset => assetInScope(asset.id, { companions: readCompanionAssets(idx.companionDesignSystems), shippedNamespace: '', active: null })),
   };
 }
 
@@ -167,7 +171,7 @@ function rewriteAssetLeaves(doc: unknown, fn: (id: string) => string): unknown {
  * document with its identity written in, and each logo asset it names as a
  * user row under `${ns}logo/<slot>`. Returns the checksum the record should hold.
  */
-async function synthesiseFromCatalog(host: HostedHost, base: string, record: DesignSystemRecord): Promise<string | null> {
+async function synthesiseFromCatalog(host: HostedHost, base: string, record: DesignSystemRecord): Promise<{ checksum: string | null; fontAssets: unknown[] }> {
   const core = await readCatalogCore(base);
   const docResp = await instanceFetch(core.tokens.url.startsWith('http') ? core.tokens.url : `${base}${core.tokens.url}`, { cache: 'no-cache' });
   if (!docResp.ok) throw new Error(`Could not read ${base}'s design tokens (${docResp.status}).`);
@@ -185,6 +189,7 @@ async function synthesiseFromCatalog(host: HostedHost, base: string, record: Des
   rewriteAssetLeaves(doc, (id) => { if (byId.has(id) && !wanted.includes(id)) wanted.push(id); return id; });
   for (const id of wanted) {
     const asset = byId.get(id)!;
+    if (asset.type === 'font') continue;
     const fmt = asset.formats.find(f => f.format === 'svg') ?? asset.formats[0];
     if (!fmt) continue;
     try {
@@ -205,7 +210,8 @@ async function synthesiseFromCatalog(host: HostedHost, base: string, record: Des
   }
   const local = withDesignSystemIdentity(rewriteAssetLeaves(doc, id => rekeyed.get(id) ?? id), { id: record.id, label: record.label });
   await installUserTokens(host as unknown as Parameters<typeof installUserTokens>[0], local, { system: record.id, label: record.label, brandPage: 'manager' });
-  return core.tokens.checksum ?? null;
+  const fontAssets = await copyHostedFonts(host, base, record, core.fontRows, instanceFetch);
+  return { checksum: core.tokens.checksum ?? null, fontAssets };
 }
 
 async function sriOf(bytes: Uint8Array): Promise<string> {
@@ -272,13 +278,16 @@ async function syncInto(host: HostedHost, record: DesignSystemRecord, manifest: 
   let checksum: string | null = manifest.brand?.checksum ?? null;
   let signature: PackSignature = record.source.signature;
   let theme: 'light' | 'dark' | 'brand' | undefined;
+  let fontAssets: unknown[] | undefined;
   if (manifest.packUrl) {
     const r = await importPack(host, record, manifest.packUrl);
     signature = r.signature;
     theme = r.theme;
     checksum = checksum ?? r.etag?.replace(/^W\//, '').replace(/^"|"$/g, '') ?? null;
   } else {
-    checksum = (await synthesiseFromCatalog(host, base, record)) ?? checksum;
+    const core = await synthesiseFromCatalog(host, base, record);
+    checksum = core.checksum ?? checksum;
+    fontAssets = core.fontAssets;
     // Nothing signed this material, whatever a pack said earlier.
     signature = 'unsigned';
   }
@@ -289,6 +298,7 @@ async function syncInto(host: HostedHost, record: DesignSystemRecord, manifest: 
     ...(theme ? { appearance: { ...(record.appearance ?? {}), theme } } : {}),
     source: {
       kind: 'hosted', instance: base, packUrl: manifest.packUrl, signature,
+      ...(fontAssets ? { fontAssets } : {}),
       ...(manifest.brand?.version ? { version: manifest.brand.version } : {}),
       ...(checksum ? { checksum } : {}),
       lastCheckedAt: now, lastSyncedAt: now, stale: false,

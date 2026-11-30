@@ -26,6 +26,7 @@ interface RegisteredPackFace {
   transport: 'stylesheet' | 'bytes';
   /** False when the page's own stylesheets already serve this family: no second download. */
   display: boolean;
+  local?: Blob;
   bytes?: Promise<ArrayBuffer>;
   loading?: Promise<void>;
   face?: FontFace;
@@ -35,6 +36,7 @@ const registered = new Map<string, RegisteredPackFace>();
 let table: readonly AssetFontFace[] = [];
 let locked = false;
 let systemFamilies: readonly string[] = [];
+let localFaces: ReadonlyMap<string, Blob> = new Map();
 let revision = 0;
 let sheet: HTMLStyleElement | undefined;
 const keyOf = (face: AssetFontFace): string => JSON.stringify(face);
@@ -78,7 +80,7 @@ export function packFontBytes(row: AssetFontFace): Promise<ArrayBuffer> {
   const key = keyOf(row);
   const record = registered.get(key);
   if (!record) return Promise.reject(new Error(`Pack font is no longer active: ${row.id}`));
-  record.bytes ??= instanceFetch(row.url).then(async response => {
+  record.bytes ??= (record.local ? Promise.resolve(new Response(record.local)) : instanceFetch(row.url, row.redistribution?.travels === false && !row.redistribution.unrecorded ? { cache: 'no-store' } : undefined)).then(async response => {
     if (!response.ok) throw new Error(`Pack font fetch failed: ${row.id} (${response.status})`);
     const blob = await response.blob();
     const { verifyAssetChecksum } = await import('../bridge/asset-checksum.ts');
@@ -129,14 +131,15 @@ function updateStylesheet(): void {
 
 /** Replace the active table, start required byte loads and unload outgoing faces. */
 export function registerPackFonts(rows: readonly unknown[], owned?: ReadonlySet<string>, options: {
-  locked?: boolean; systemFamilies?: readonly string[];
+  locked?: boolean; systemFamilies?: readonly string[]; local?: ReadonlyMap<string, Blob>;
 } = {}): readonly RefusedFontAsset[] {
   const result = fontFacesFromAssets(rows, owned);
-  const previous = JSON.stringify([table, locked, systemFamilies]);
+  const previous = JSON.stringify([table, locked, systemFamilies, [...localFaces.keys()]]);
   table = result.faces;
   locked = options.locked === true;
   systemFamilies = options.systemFamilies ?? [];
-  const changed = JSON.stringify([table, locked, systemFamilies]) !== previous;
+  localFaces = options.local ?? new Map();
+  const changed = JSON.stringify([table, locked, systemFamilies, [...localFaces.keys()]]) !== previous;
   if (changed) revision++;
   reconcileFaces();
   if (typeof document !== 'undefined') {
@@ -157,9 +160,9 @@ function reconcileFaces(): void {
   const shadowed = new Set((locked ? [] : systemFamilies).map(family => family.toLowerCase()));
   const wanted = table.filter(face => !shadowed.has(face.family.toLowerCase()));
   const env = { tauri: hasTauriInternals(), packActive: packActive(), pageUrl: typeof location === 'undefined' ? '' : location.href ?? location.origin };
-  const keep = new Map(wanted.map(row => [keyOf(row), packFontTransport(row.url, env)]));
+  const keep = new Map<string, 'bytes' | 'stylesheet'>(wanted.map(row => [keyOf(row), localFaces.has(row.id) || (row.redistribution?.travels === false && !row.redistribution.unrecorded) ? 'bytes' : packFontTransport(row.url, env)]));
   for (const [key, record] of registered) {
-    if (keep.get(key) === record.transport) continue;
+    if (keep.get(key) === record.transport && !!record.local === localFaces.has(record.row.id)) continue;
     if (record.face && typeof document !== 'undefined') document.fonts.delete(record.face);
     if (record.url) URL.revokeObjectURL(record.url);
     registered.delete(key);
@@ -170,7 +173,7 @@ function reconcileFaces(): void {
     const display = !served.has(row.family.toLowerCase());
     const record = registered.get(key);
     if (record) record.display = display;
-    else registered.set(key, { row, transport: keep.get(key)!, display });
+    else registered.set(key, { row, transport: keep.get(key)!, display, local: localFaces.get(row.id) });
   }
   updateStylesheet();
   if (typeof document !== 'undefined') {
@@ -185,9 +188,11 @@ let refresh = 0;
 export async function refreshPackFonts(host: { tokens?: { isLocked?(): Promise<boolean> } }, systemFamilies: readonly string[]): Promise<void> {
   const generation = ++refresh;
   const db = await openDB();
+  const { hostedPackFonts } = await import('./design-system/hosted-fonts.ts');
+  const hosted = await hostedPackFonts(db);
   const [rows, scope, isLocked] = await Promise.all([db.getAll('asset-meta'), readAssetScope(db), host.tokens?.isLocked?.() ?? false]);
   if (generation !== refresh) return;
   const owned = new Set(rows.filter(row => assetInScope(row.id, scope)).map(row => row.id));
-  const refused = registerPackFonts(rows, owned, { locked: isLocked, systemFamilies });
+  const refused = registerPackFonts(hosted?.rows ?? rows, hosted ? undefined : owned, { locked: isLocked, systemFamilies, local: hosted?.local });
   for (const refusal of refused) if (refusal.reason !== 'inactive-system') console.warn('Pack font row refused', refusal.reason, refusal.row);
 }
