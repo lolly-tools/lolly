@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.382.0
+
+- Shares colour-role and font proposals between shells. Referenced numbered steps under role words and unannotated Light/Dark groups can be proposed for review.
+- Terminal token imports offer an editable mapping through `--dry-run --json`, `--map=<file>` and `--map=suggested`. Fonts can alias the file's family tokens into `font.brand` and `font.display`.
+- Mapping is opt-in. Stored source bytes are unchanged by reads; HostV1 and render paths are unchanged.
+
 ## 1.381.0
 
 - Font face rows carry the existing redistribution rule's answer. Public builds hold recorded restrictions and unreadable rights back, and carry entirely unrecorded faces with a warning. Hosted systems keep permitted font files and their notices on the device and read other faces online. HostV1 and open-font render bytes are unchanged.

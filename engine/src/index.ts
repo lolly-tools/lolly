@@ -1405,3 +1405,8 @@ export type { SizeSetsReading, SizeSetProblem } from './size-sets.ts';
 
 export { artboardLengthPx, designHasTimeline, designSizeTargets, resizeDesignArtboards, designPageExportSize, designPaperSizeFindings, designExportSizeNote } from './design-page-size.ts';
 export type { DesignSizeRequest } from './design-page-size.ts';
+
+export { proposeColourRoles, colourRoleSpecs, proposeFontsFromTokens, proposeTokenMode } from './brand-propose.ts';
+export type { BrandUsageFonts, ColourRoleReading, ColourRoleProposalRow, ColourRoleProposal, ColourRoleChoice } from './brand-propose.ts';
+export { proposeTokenMapping, applyTokenMapping, readTokenMapping } from './token-mapping.ts';
+export type { TokenMappingProposal, TokenMappingResult } from './token-mapping.ts';

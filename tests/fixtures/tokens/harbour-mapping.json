@@ -1,0 +1,46 @@
+{
+  "$metadata": { "tokenSetOrder": ["core", "day", "night"] },
+  "$themes": [
+    { "id": "day", "name": "Light", "group": "Color mode", "selectedTokenSets": { "core": "enabled", "day": "enabled" } },
+    { "id": "night", "name": "Dark", "group": "Color mode", "selectedTokenSets": { "core": "enabled", "night": "enabled" } }
+  ],
+  "core": {
+    "color": {
+      "$type": "color",
+      "main": { "$value": "#29475b" },
+      "accent": {
+        "100": { "$value": "#ede5f6" },
+        "600": { "$value": "#8463b2" },
+        "900": { "$value": "#38244d" }
+      }
+    },
+    "uses": {
+      "$type": "color",
+      "button": { "$value": "{color.accent.600}" },
+      "badge": { "$value": "{color.accent.600}" },
+      "line": { "$value": "{color.accent.900}" }
+    },
+    "type": {
+      "body": { "$type": "fontFamilies", "$value": ["Harbour Sans", "sans-serif"] },
+      "heading": { "$type": "fontFamilies", "$value": "Harbour Display" }
+    }
+  },
+  "day": {
+    "color": {
+      "$type": "color",
+      "paper": { "$value": "#f8f5f1" },
+      "foreground": { "$value": "#203546" },
+      "quiet": { "$value": "#586976" },
+      "border": { "$value": "#c3cbd1" }
+    }
+  },
+  "night": {
+    "color": {
+      "$type": "color",
+      "paper": { "$value": "#192937" },
+      "foreground": { "$value": "#f8f5f1" },
+      "quiet": { "$value": "#a3b4bf" },
+      "border": { "$value": "#506576" }
+    }
+  }
+}

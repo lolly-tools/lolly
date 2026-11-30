@@ -1,0 +1,15 @@
+{
+  "color": {
+    "$type": "color",
+    "semantic": {
+      "primary": { "$value": "#29475b" },
+      "surface": { "$value": "#f8f5f1" },
+      "text": { "$value": "#203546" }
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "brand": { "$value": ["Harbour Sans", "sans-serif"] },
+    "display": { "$value": "Harbour Display" }
+  }
+}

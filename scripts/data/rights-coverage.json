@@ -622,7 +622,7 @@
       "kind": "delivery",
       "title": "lolly system: design system export, token candidates and design context files",
       "status": "not-assessed",
-      "code": ["shells/cli/src/system.ts"],
+      "code": ["shells/cli/src/system.ts", "shells/cli/src/system-mapping.ts"],
       "note": "system export packs the active terminal design system, with its fonts, logos and tokens, into one file. Not traced for rights: no credits file and no licence check (delivery.brand-pack-export is the app's route). The same command saves token candidates and design context reports."
     },
     {

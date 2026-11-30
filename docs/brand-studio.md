@@ -402,7 +402,16 @@ Lolly reads a brand page from files you supply. It does not fetch another site's
 
 A token file or a `DESIGN.md` can use its own words for its colours, such as main, accent, supporting and tertiary. When Lolly finds such words, the review lists each word before anything applies: the word, its colour in each look, the token it came from and Lolly's suggested reading. Lolly suggests readings from the words alone, against a short list, with no model. A word off the list arrives as the brand's own, **By name only**. You can rename any word, say what it is for, give it another reading or untick it to keep it as a named colour.
 
-**Install with these roles** writes the roles; **Install without roles** installs the file as it came. A file with no such words skips this step. A file that states its own roles, such as one Lolly wrote, shows them as written and installs them unchanged; you can edit them later in the Colours room. The terminal has no review: `lolly system import` keeps a stated record and leaves other files' words as named colours.
+**Install with these roles** writes the roles; **Install without roles** installs the file as it came. A file with no such words skips this step. A file that states its own roles, such as one Lolly wrote, shows them as written and installs them unchanged; you can edit them later in the Colours room. The terminal offers the same proposals: `lolly system import` leaves the file's roles unchanged until you apply a mapping.
+
+Save a proposal, review the `result.mapping` choices in the JSON file, then import with those choices:
+
+```bash
+lolly system import harbour-tokens.json --dry-run --json > harbour-map.json
+lolly system import harbour-tokens.json --map=harbour-map.json
+```
+
+`--map=suggested` applies the proposal as offered, including any suggested mode group and font slots.
 
 ### Review a reference
 

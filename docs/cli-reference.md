@@ -50,6 +50,9 @@ A hook's input notice with tone `error` produces the gate warning `INPUT_NOTICE_
 
 `lolly system import` requires at least one readable colour, including with `--dry-run`. A file with no readable colour exits `2` with `NO_COLOUR`; no design system is created or activated. A dry run reports the colour and token counts. Its JSON result includes `counts.colours` and `counts.tokens` for an accepted file; a refused file reports the counts in the error message.
 
+- `--dry-run --json` returns proposed colour roles, a mode group and font slots in `result.mapping` when the file has choices to review, without storing or activating a design system.
+- `--map=<file>` applies the reviewed JSON from a dry run. `--map=suggested` applies the proposal as offered. Without `--map`, import leaves the file's roles unchanged and reports how many mappings are proposed.
+
 <!--i:eti-code-->
 ## The --json envelope
 
