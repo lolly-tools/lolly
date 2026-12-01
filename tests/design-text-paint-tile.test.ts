@@ -32,6 +32,7 @@ interface Renderer {
   textCss(b: object): string;
   textGradCssFor(b: object): string;
   textPaintCss(b: object, grad: string): string;
+  textUnderHtml(b: object, grad: string, shade: string): string;
   mediaHtmlFor(b: object): string;
   deckInexpressible(b: object, byId: object): boolean;
   computePlaced(model: unknown): { textStyle: string[]; mediaHtml: string[]; boxStyle: string[] };
@@ -41,7 +42,7 @@ interface Renderer {
 async function renderer(): Promise<Renderer> {
   const source = await readFile(join(ROOT, 'community', 'design', 'hooks.js'), 'utf8');
   const host = { color: makeColorApi(), log: () => {} };
-  return new Function('host', `${source}\nreturn { textCss, textGradCssFor, textPaintCss, mediaHtmlFor, deckInexpressible, computePlaced };`)(host) as Renderer;
+  return new Function('host', `${source}\nreturn { textCss, textGradCssFor, textPaintCss, textUnderHtml, mediaHtmlFor, deckInexpressible, computePlaced };`)(host) as Renderer;
 }
 
 /** The input model the hook is handed: one entry per input. */
@@ -84,14 +85,37 @@ test('gradient words are the text block\'s background shown through the letters'
   assert.ok(plain.endsWith('text-shadow:8px 6px 10px #00e5ff;'), 'a flat text layer keeps its text shadow');
 });
 
-test('a text outline is outside by default, centred on request, and centred on gradient words', async () => {
+test('a text outline on flat words is outside by default and centred on request', async () => {
   const r = await renderer();
   const row = { ...text, textStroke: '#e63946', textStrokeW: 6 };
   assert.equal(r.textPaintCss(row, ''), '-webkit-text-stroke:12px #e63946;paint-order:stroke fill;', 'outside: twice the width, under the fill');
   assert.equal(r.textPaintCss({ ...row, textStrokeAlign: 'center' }, ''), '-webkit-text-stroke:6px #e63946;');
-  assert.ok(r.textPaintCss(row, 'linear-gradient(90deg, #000 0%, #fff 100%)').endsWith('-webkit-text-stroke:6px #e63946;'), 'every stroke paints over a background, so gradient words are outlined centred');
   assert.equal(r.textPaintCss({ ...row, textStrokeW: 0 }, ''), '');
   assert.equal(r.textPaintCss({ ...row, textStroke: 'red;position:fixed' }, ''), '', 'a colour that is not a colour draws no outline');
+});
+
+test('gradient words draw their outline as an inert copy under the fill, so no stroke crosses the fill', async () => {
+  const r = await renderer();
+  const grad = 'linear-gradient(90deg, #000 0%, #fff 100%)';
+  const row = { ...text, textGrad: 'lin_180_ffe14d-0_ff3d9a-100', textStroke: '#000000', textStrokeW: 6, shadow: 'text', shadowColor: '#00e5ff', shadowX: 8, shadowY: 8, shadowBlur: 0 };
+  assert.ok(!r.textPaintCss(row, grad).includes('text-stroke'), 'the filled copy carries no stroke');
+  const placed = r.computePlaced(model([row]));
+  assert.ok(!/text-stroke|filter|text-shadow/.test(placed.textStyle[0]!), String(placed.textStyle[0]));
+  const under = placed.mediaHtml[0]!;
+  assert.match(under, /^<div class="lolly-box-under" aria-hidden="true" data-text-under="1" style="position:absolute;inset:0;display:flex;justify-content:center;align-items:center;pointer-events:none;-webkit-user-select:none;user-select:none;">/);
+  assert.ok(under.includes('-webkit-text-fill-color:#000000;-webkit-text-stroke:12px #000000;filter:drop-shadow(8px 8px 0px #00e5ff);">NORTHWIND</div></div>'), under);
+  assert.ok(!under.includes('lolly-box-text'), 'the copy is not a text block, so the fit pass, the editor and the checks never find the copy');
+  assert.ok(under.includes(r.textCss(row)), 'the copy is set in the same type as the words');
+  // Centre is not offered on gradient words: the row draws outside all the same.
+  assert.equal(r.computePlaced(model([{ ...row, textStrokeAlign: 'center' }])).mediaHtml[0], under);
+  // No gradient, no outline or no words: no copy.
+  assert.equal(r.computePlaced(model([{ ...row, textGrad: '' }])).mediaHtml[0], '');
+  assert.equal(r.computePlaced(model([{ ...row, textStrokeW: 0 }])).mediaHtml[0], '');
+  assert.equal(r.textUnderHtml({ ...row, text: '' }, grad, ''), '');
+  // Text that arrives a unit at a time cannot keep a still copy under moving letters: one centred stroke.
+  const split = r.computePlaced(model([{ ...row, lane: 'seq', start: 0, dur: 2, split: 'word' }]));
+  assert.equal(split.mediaHtml[0], '');
+  assert.ok(split.textStyle[0]!.includes('-webkit-text-stroke:6px #000000;'), String(split.textStyle[0]));
 });
 
 test('a tiled picture is a repeating background at the stated size, anchor and direction', async () => {
@@ -158,8 +182,11 @@ test('the drawing operations draw the outline under the fill for outside and ove
   assert.match(designDrawSvg(outside, emit), /<path d="(M[^"]+)" fill="none" stroke="#e63946" stroke-width="12"\/><path d="\1" fill="#102030"\/>/);
   const centre = await drawn([{ ...text, textStroke: '#e63946', textStrokeW: 6, textStrokeAlign: 'center' }]);
   assert.match(designDrawSvg(centre, emit), /<path d="M[^"]+" fill="#102030" stroke="#e63946" stroke-width="6"\/>/);
-  const both = await drawn([{ ...text, textStroke: '#e63946', textStrokeW: 6, textGrad: 'lin_90_000000-0_ffffff-100' }]);
-  assert.equal(both.ops[0]!.words!.stroke!.outside, false, 'gradient words are outlined centred, as the canvas draws them');
+  const both = await drawn([{ ...text, textStroke: '#e63946', textStrokeW: 6, textStrokeAlign: 'center', textGrad: 'lin_90_000000-0_ffffff-100' }]);
+  assert.equal(both.ops[0]!.words!.stroke!.outside, true, 'gradient words are outlined outside, as the canvas draws its copy under the fill');
+  assert.match(designDrawSvg(both, emit), /<path d="(M[^"]+)" fill="none" stroke="#e63946" stroke-width="12"\/><path d="\1" fill="url\(#lg[a-z0-9]+\)"\/>/, 'the stroke is drawn first and the gradient over the stroke');
+  const moving = await drawn([{ ...text, textStroke: '#e63946', textStrokeW: 6, textGrad: 'lin_90_000000-0_ffffff-100', lane: 'seq', start: 0, dur: 2, split: 'word' }]);
+  assert.equal(moving.ops[0]?.words?.stroke?.outside ?? false, false, 'split text keeps one centred stroke, as on the canvas');
   assert.equal((await drawn([text])).ops[0]!.words!.stroke, undefined);
 });
 

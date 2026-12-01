@@ -1424,6 +1424,11 @@ html[data-a11y-motion="reduce"] .fc-toolbar .fc-btn { transition: none; }
   border-radius: 0 !important;
   clip-path: none !important;
 }
+/* Gradient words draw their outline as a still copy of the text under the filled words
+   (the Design renderer's textUnderHtml). While the words are edited they move and rewrap
+   under the caret and the copy does not, so the copy is hidden until the edit commits
+   and the box is drawn again. */
+.lolly-box.fc-box-editing > .lolly-box-under { display: none !important; } /* over the inline display the copy is laid out by */
 /* Gentle placeholder in an empty text box being edited (editor-only: the class is
    removed before export, so it never leaks into output). */
 .lolly-box-text.fc-editing:empty::before {

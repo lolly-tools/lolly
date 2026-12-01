@@ -140,6 +140,17 @@ test('the host decides what it is editing, and the pass leaves it alone', async 
   assert.deepEqual(asked, ['DIV', 'busy', 'P']);
 });
 
+test('a decorative under-copy of a layer\'s words is left alone, so each emoji is placed and counted once', async () => {
+  // Lolly Design draws the outline of gradient text as a second copy of the text under the filled copy.
+  const input = await fixture('twemoji');
+  const view = page(`<div data-text-under="1"><div>${GRIN}</div></div><p>${GRIN}</p>`);
+  const result = await applyEmojiToDom(view.root, style(input.lock.pin), [input.pack], loader('twemoji'));
+  assert.equal(result.replaced, 1);
+  assert.equal(view.element.querySelector('[data-text-under] .lolly-emoji'), null);
+  assert.equal(view.element.querySelector('[data-text-under]')!.textContent!.includes(GRIN), true, 'the copy keeps its own characters');
+  assert.equal(view.element.querySelector('p .lolly-emoji') !== null, true);
+});
+
 test('two copies of one glyph never share a gradient or clip path', async () => {
   const input = await fixture('noto');
   const view = page(`<p>${GRIN}${GRIN}</p>`);

@@ -444,6 +444,13 @@ test('scaleBoxContent scales every content length by k and leaves the rest alone
   assert.equal(box.fontSize, 48, 'the input row is not mutated');
 });
 
+test('a Scale scales a text outline and a tiled picture\'s repeat with the object', () => {
+  const out = scaleBoxContent({ id: 't', textStrokeW: 6, tileW: 60 }, 2, DESIGN);
+  assert.deepEqual([out.textStrokeW, out.tileW], [12, 120]);
+  // A tile width of 0 is the picture's own size, which a Scale leaves as 0.
+  assert.equal(scaleBoxContent({ id: 't', tileW: 0 }, 2, DESIGN).tileW, 0);
+});
+
 test('scaleBoxContent writes only present, non-empty, finite values and never creates a field', () => {
   const box: Box = { fontSize: '48', layoutMarginTop: '', layoutMinW: null, strokeW: 0, pad: 'wide', radius: Number.NaN };
   const out = scaleBoxContent(box, 2, DESIGN);

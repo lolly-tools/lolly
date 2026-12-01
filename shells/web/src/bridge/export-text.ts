@@ -2,7 +2,7 @@
 /** HTML inline text emission. Capabilities and filter IDs belong to one render;
  * DOM ranges and computed styles remain browser-shell concerns. */
 import { parseTextShadow } from '@lolly/engine';
-import { recordTextEmission } from './export-text-report.ts';
+import { isTextUnder, recordTextEmission } from './export-text-report.ts';
 import type { TextReportBuilder } from '@lolly/engine';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { textStrokeAttrs, canVectoriseText, letterSpacingPx, featureSettingsToHb, textBaselineY, applyTextTransform } from './text-svg.ts';
@@ -84,6 +84,9 @@ export async function emitInlineTextSvg(
       // A box that shows its gradient through its letters (export-text-clip.ts): the
       // run is filled with the box's gradient, worked out once from the first line read.
       const clipHost = textClipHost(node.parentElement, blockEl);
+      // A decorative under-copy of the words is drawn, and counted as text by nobody.
+      const under = isTextUnder(node.parentElement);
+      const report = under ? undefined : ctx.textReport;
       let clipPaint: TextClipPaint | null | undefined;
       const gradientFill = (at: Origin): TextClipPaint | null => {
         if (!clipHost) return null;
@@ -182,7 +185,7 @@ export async function emitInlineTextSvg(
               if (alphaAttr && !ramp) p.setAttribute('fill-opacity', alphaAttr);
               for (const [k, v] of strokeAttrs) p.setAttribute(k, v);
               appendWithShadows(p);
-              recordTextEmission(ctx.textReport, nodeStyle.fontFamily, 'outlined', vf, shaped);
+              recordTextEmission(report, nodeStyle.fontFamily, 'outlined', vf, shaped);
               return;
             }
           } catch (e) {
@@ -212,7 +215,8 @@ export async function emitInlineTextSvg(
         for (const [k, v] of strokeAttrs) t.setAttribute(k, v);
         t.textContent = lineText;
         appendWithShadows(t);
-        recordTextEmission(ctx.textReport, nodeStyle.fontFamily, 'live');
+        if (under) t.setAttribute('aria-hidden', 'true');
+        recordTextEmission(report, nodeStyle.fontFamily, 'live');
       };
 
       // Draw underline / strikethrough as filled rects spanning the line box, in the

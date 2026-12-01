@@ -37,9 +37,9 @@ const boxes = [
   { id: 'tiles', kind: 'image', frame: 'page', x: 20, y: 200, w: 240, h: 120, rot: 0, shape: 'rect', bg: '#ffffff', image: 'lolly/logo/primary', fit: 'tile', tileW: 60, imgpos: 'left top' },
 ];
 
-async function pagePng(): Promise<{ at(x: number, y: number): number[]; width: number; height: number }> {
+async function pagePng(rows: object[] = boxes, width = 640, height = 360): Promise<{ at(x: number, y: number): number[]; width: number; height: number }> {
   const { bytes } = await buildDesignLolly({
-    session: { values: { boxes, __toolId: 'design', __label: 'Northwind paint', __export_filename: 'northwind-paint', __export_width: '640', __export_height: '360', __export_unit: 'px' }, mediaRefs: [] },
+    session: { values: { boxes: rows, __toolId: 'design', __label: 'Northwind paint', __export_filename: 'northwind-paint', __export_width: String(width), __export_height: String(height), __export_unit: 'px' }, mediaRefs: [] },
     media: new Map(), name: 'Northwind paint', exportedAt: '2026-12-01T00:00:00.000Z',
   });
   const out = await exportDesignSessionViaWebShell(bytes, { name: 'northwind-paint.lolly', format: 'png', frame: 'page', base: origin, c2pa: false, imprint: false });
@@ -89,6 +89,61 @@ test('a gradient-filled word and a tiled picture draw in the PNG', { skip, timeo
     let inked = 0;
     for (let y = 204; y < 256; y += 2) if (far(png.at(230, y), [255, 255, 255]) > 30) inked++;
     assert.ok(inked > 3, 'the last column of repeats is drawn');
+  } finally {
+    await closeWebShell();
+    await closeBrowser();
+  }
+});
+
+/**
+ * Gradient words with an outline: the outline is drawn under the fill, so no stroke
+ * crosses the fill. The brand face is a variable font whose letters are built from
+ * overlapping contours (an H is two stems and a bar). A stroke over the fill draws every
+ * one of those inner edges as a line of the outline's colour inside the letter, which is
+ * what a single element with a text stroke and `background-clip: text` shows.
+ *
+ * The outline is blue and the ground is light, so the three are told apart by channel:
+ * the ink is red-full, the outline blue with no red, the ground light all through. The
+ * deep inside of each letter is every pixel more than 9 px from the ground, which a 6 px
+ * outline cannot reach from the letter's edge: the stems of the H, the L and the D and
+ * the bowls of the O and the D. No pixel there may be the outline's colour.
+ */
+test('gradient words with an outline show no outline colour inside a letter', { skip, timeout: 600_000 }, async () => {
+  const W = 900, H = 300, REACH = 9;
+  const rows = [
+    { id: 'page', kind: 'frame', name: 'Northwind', x: 0, y: 0, w: W, h: H, rot: 0, shape: 'rect', bg: '#f4f4f4', order: 0 },
+    { id: 'word', kind: 'text', frame: 'page', x: 10, y: 10, w: W - 20, h: H - 20, rot: 0, text: 'HOLD', fontSize: 190, weight: '900', tracking: 28, fg: '#00ff00', align: 'center', valign: 'middle', pad: 8,
+      textGrad: 'lin_180_ffe14d-0_ff3d9a-100', textStroke: '#0000ff', textStrokeW: 6 },
+  ];
+  try {
+    const png = await pagePng(rows, W, H);
+    assert.deepEqual([png.width, png.height], [W, H]);
+    const kind = new Uint8Array(W * H); // 0 ground, 1 ink, 2 outline
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const [r, g, b] = png.at(x, y) as [number, number, number];
+      kind[y * W + x] = r > 200 && !(g > 225 && b > 225) ? 1 : r < 120 && b > 150 ? 2 : 0;
+    }
+    // How many ground pixels lie in the square of REACH around each pixel, from a summed table.
+    const sum = new Uint32Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      sum[(y + 1) * (W + 1) + x + 1] = (kind[y * W + x] === 0 ? 1 : 0) + sum[y * (W + 1) + x + 1]! + sum[(y + 1) * (W + 1) + x]! - sum[y * (W + 1) + x]!;
+    }
+    const groundNear = (x: number, y: number): number => {
+      const x0 = Math.max(0, x - REACH), y0 = Math.max(0, y - REACH), x1 = Math.min(W, x + REACH + 1), y1 = Math.min(H, y + REACH + 1);
+      return sum[y1 * (W + 1) + x1]! - sum[y0 * (W + 1) + x1]! - sum[y1 * (W + 1) + x0]! + sum[y0 * (W + 1) + x0]!;
+    };
+    let deep = 0, outlineInside = 0, outline = 0;
+    const where: string[] = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const k = kind[y * W + x]!;
+      if (k === 2) outline++;
+      if (k === 0 || groundNear(x, y) > 0) continue;
+      deep++;
+      if (k === 2) { outlineInside++; if (where.length < 8) where.push(`${x},${y}`); }
+    }
+    assert.ok(outline > 2000, `the outline is drawn around the letters (${outline} px)`);
+    assert.ok(deep > 8000, `the letters have a deep inside to read (${deep} px)`);
+    assert.equal(outlineInside, 0, `outline colour inside a letter at ${where.join(' ')}`);
   } finally {
     await closeWebShell();
     await closeBrowser();

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { attachPdfTextReport, beginTextReport, pdfTextReport, recordTextEmission } from './export-text-report.ts';
+import { attachPdfTextReport, beginTextReport, pdfTextReport, recordTextEmission, withTextUnder } from './export-text-report.ts';
 import { renderMarkdown } from './export-markdown.ts';
 import { anchorSave } from './anchor-save.ts';
 import { sequenceExportRequest } from './export-sequence-request.ts';
@@ -3184,7 +3184,7 @@ async function drawHtmlVectors(pdf: any, node: Element, ox: number, oy: number, 
             && child.tagName.toLowerCase() !== 'svg') continue;
         await visit(child);
       }
-      await renderInlineContent(pdf, el, style, rootRect, scaleX, scaleY, cssToPt, registeredFonts, visit, convertPaths, imprint, rasterFallback);
+      await withTextUnder(pdf, el, (under) => renderInlineContent(pdf, el, style, rootRect, scaleX, scaleY, cssToPt, registeredFonts, visit, convertPaths || under, imprint, rasterFallback));
       await pdfPseudoContent(pdf, el, rootRect, scaleX, scaleY, cssToPt, registeredFonts, convertPaths, rasterFallback);
     };
     if (clipsOverflow && (hasRadius || spillsBox)) await withPdfRoundedClip(pdf, x, y, w, h, radii, uniform, drawContent);

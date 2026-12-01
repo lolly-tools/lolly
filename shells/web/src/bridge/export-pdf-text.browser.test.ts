@@ -450,3 +450,19 @@ for (const [name, [inner, opts]] of Object.entries(LTR)) {
     assert.equal(hash, committed[name], `the bytes of ${name} moved`);
   });
 }
+
+// Last in the file: the byte goldens above are taken in the order the file has always run them.
+test('a decorative under-copy of the words is drawn but is never live text, so the words are found once', { skip: SKIP }, async () => {
+  // Lolly Design draws the outline of gradient text as a copy of the text under the filled copy.
+  // The copy here has no stroke, so that nothing but the mark keeps the copy from being live text.
+  const type = `font-family:'No Such Family',serif;font-size:40px;margin:0;padding:8px`;
+  // The copy sits a line lower, because a reader of the PDF may fold two runs at one place into one.
+  const both = `<div style="position:relative;width:600px;height:120px">`
+    + `<div aria-hidden="true" data-text-under="1" style="position:absolute;left:0;top:56px;width:100%"><div style="${type};color:#000">Neon sign</div></div>`
+    + `<div style="position:relative;${type};color:#c00">Neon sign</div></div>`;
+  const r = await exportPdf(both, { convertPaths: false });
+  assert.equal(r.text.match(/Neon sign/g)?.length, 1, `the words are live text once: ${JSON.stringify(r.text)}`);
+  // Without the mark, the same copy is a second run of live text: the mark is what keeps the copy out.
+  const unmarked = await exportPdf(both.replace(' data-text-under="1"', ''), { convertPaths: false });
+  assert.equal(unmarked.text.match(/Neon sign/g)?.length, 2);
+});

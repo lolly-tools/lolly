@@ -1574,9 +1574,15 @@ function textGradCssFor(b) {
 // words of a gradient layer is a drop shadow of the block instead (see compute).
 //
 // The outline is the browser's text stroke, which is centred on the letter's edge.
-// Outside, the default, is a stroke twice as wide painted under the fill. A gradient
-// fill is a background, which every stroke paints over, so on a gradient layer the
-// outline is always centred, here and in every export.
+// Outside, the default, is a stroke twice as wide painted under the fill.
+//
+// A gradient fill is a background, which every stroke of the same element paints over.
+// So gradient words draw their outline as a second copy of the text UNDER the filled
+// copy (textUnderHtml): the under-copy carries the double-width stroke and the filled
+// copy carries none, so no stroke crosses the fill. Gradient words are therefore always
+// outlined outside. Text that arrives a unit at a time (a split tier on a timed box)
+// cannot keep a still copy under moving letters, so there the outline stays one centred
+// stroke over the fill.
 var TEXT_STROKE_MAX = 200;
 function textStrokeOf(b) {
   var color = safeColor(b.textStroke, '');
@@ -1584,15 +1590,40 @@ function textStrokeOf(b) {
   if (!color || !(w > 0)) return null;
   return { color: color, width: w, outside: String(b.textStrokeAlign) !== 'center' };
 }
+// The outline of gradient words that is drawn as a copy under the fill, or null.
+function textUnderOf(b, grad) {
+  var stroke = grad ? textStrokeOf(b) : null;
+  return stroke && !splitTierFor(b) ? stroke : null;
+}
 function textPaintCss(b, grad) {
   var css = '';
   if (grad) css += 'background-image:' + grad + ';-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;';
-  var stroke = textStrokeOf(b);
+  var stroke = textUnderOf(b, grad) ? null : textStrokeOf(b);
   if (stroke) {
     var under = stroke.outside && !grad;
     css += '-webkit-text-stroke:' + f2(under ? stroke.width * 2 : stroke.width) + 'px ' + stroke.color + ';' + (under ? 'paint-order:stroke fill;' : '');
   }
   return css;
+}
+// The under-copy of gradient words: the same text, laid out as the box lays out its own
+// text block (the box is a flex row that places the block by the two alignments, and the
+// block is as wide as the box), filled and stroked in the outline's colour. `shade` is
+// the words' shadow as a filter, which follows the outlined letters from here.
+//
+// The copy is decoration and nothing else: hidden from assistive technology, never a
+// pointer or selection target, and marked `data-text-under` so everything that reads a
+// layer's words (the emoji pass, the export text report, live PDF text) leaves the copy
+// out. Its class is not the text block's, so the fit pass, the editor and the checks,
+// which all find the block by `.lolly-box-text`, never meet the copy.
+function textUnderHtml(b, grad, shade) {
+  var stroke = textUnderOf(b, grad);
+  if (!stroke || !b.text) return '';
+  return '<div class="lolly-box-under" aria-hidden="true" data-text-under="1" style="position:absolute;inset:0;display:flex;' +
+    'justify-content:' + (H_JUSTIFY[b.align] || 'center') + ';align-items:' + (V_ALIGN[b.valign] || 'center') + ';' +
+    'pointer-events:none;-webkit-user-select:none;user-select:none;">' +
+    '<div style="position:relative;width:100%;margin:0;box-sizing:border-box;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;' +
+    textCss(b) + '-webkit-text-fill-color:' + stroke.color + ';-webkit-text-stroke:' + f2(stroke.width * 2) + 'px ' + stroke.color + ';' +
+    (shade ? 'filter:' + shade + ';' : '') + '">' + textHtmlFor(b) + '</div></div>';
 }
 
 function textCss(b) {
@@ -3952,10 +3983,17 @@ function computePlaced(model, composed, report, view) {
     if (composed && composed[b.id]) return 'position:absolute;inset:0;display:block;padding:0;line-height:0;overflow:visible;';
     var tgrad = isBareBox(b) ? '' : textGradCssFor(b || {});
     var shade = tgrad && shadows[i].textDrop ? 'filter:' + shadows[i].textDrop + ';' : shadows[i].text;
+    // With an under-copy the shadow follows the outlined letters, so the copy carries the shadow.
+    if (!isBareBox(b) && textUnderOf(b || {}, tgrad)) shade = '';
     return textCss(b || {}) + (isBareBox(b) ? '' : textPaintCss(b || {}, tgrad)) + shade;
   });
   var textHtml = boxes.map(function (b) { return composed && composed[b.id] ? composed[b.id].svg : isBareBox(b) ? '' : textHtmlFor(b); });
-  var mediaHtml = boxes.map(function (b) { return mediaHtmlFor(b || {}); });
+  // The under-copy of gradient words rides with the media, which the template writes
+  // before the text block: so the copy is painted first and the filled words over the copy.
+  var mediaHtml = boxes.map(function (b, i) {
+    var under = isBareBox(b) || (composed && composed[b.id]) ? '' : textUnderHtml(b || {}, textGradCssFor(b || {}), shadows[i].textDrop || '');
+    return mediaHtmlFor(b || {}) + under;
+  });
   var pathHtml = boxes.map(function (b) { return pathHtmlFor(b || {}); });
   // Which boxes opted into shrink-to-fit ("1" marks a fit root for the template's fit
   // pass; "" is ignored). Off by default so grow-to-fit (the editor's box-grows-to-text

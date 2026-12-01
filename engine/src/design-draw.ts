@@ -173,7 +173,7 @@ export interface DrawWords {
   block?: DrawBox;
   /**
    * The row's text outline. `outside` draws it around the letter, under the fill; otherwise
-   * it is centred on the letter's edge, over the fill. Gradient words are outlined centred.
+   * it is centred on the letter's edge, over the fill. Gradient words are outlined outside.
    */
   stroke?: { color: string; opacity?: number; width: number; outside: boolean };
   layout?: DesignTextDrawV1;
@@ -409,6 +409,12 @@ function pathContours(row: DesignBoxRowV1, box: DrawBox, thumbScale?: number): C
     }
   }
   return contours;
+}
+
+/** The renderer's `splitTierFor`: text that arrives a unit at a time on the canvas (a split tier on a timed row that is not a frame). */
+function splitsOnCanvas(row: DesignBoxRowV1): boolean {
+  const timed = rowStr(row, 'lane') === 'seq' || (row.start !== null && row.start !== undefined && row.start !== '' && Number.isFinite(typeof row.start === 'number' ? row.start : Number.parseFloat(String(row.start))));
+  return timed && rowStr(row, 'kind') !== 'frame' && ['word', 'line', 'letter'].includes(rowStr(row, 'split')) && rowStr(row, 'text') !== '';
 }
 
 const NON_STATIC = new Set(['audio', 'camera', '3d', 'web']);
@@ -820,15 +826,17 @@ export function compileDesignRow(row: DesignBoxRowV1, offset: { x: number; y: nu
       ink: ink.color,
       ...(ink.opacity !== undefined ? { inkOpacity: ink.opacity } : {}),
     };
-    // The renderer's `textPaintCss`: a gradient in place of the ink, and an outline that
-    // is outside unless the row asks for centre or the words carry a gradient.
+    // The renderer's `textPaintCss` and `textUnderHtml`: a gradient in place of the ink,
+    // and an outline that is outside unless the row asks for centre. Gradient words are
+    // always outlined outside, as a copy under the fill, except where the text arrives a
+    // unit at a time (a split tier on a timed row), which keeps one centred stroke.
     const gradient = rowStr(row, 'textGrad').trim();
     const drawn = gradient ? parseGradientSpec(gradient) : null;
     if (drawn && drawn.kind !== 'conic') (base as DrawOpBase).words!.gradient = gradient;
     const outline = color(rowStr(row, 'textStroke'));
     const outlineWidth = clampTo(rowNum(row, 'textStrokeW'), 0, 200);
     if (outline && outlineWidth > 0) {
-      (base as DrawOpBase).words!.stroke = { ...outline, width: Math.round(outlineWidth * 100) / 100, outside: rowStr(row, 'textStrokeAlign') !== 'center' && !(drawn && drawn.kind !== 'conic') };
+      (base as DrawOpBase).words!.stroke = { ...outline, width: Math.round(outlineWidth * 100) / 100, outside: drawn ? !splitsOnCanvas(row) : rowStr(row, 'textStrokeAlign') !== 'center' };
     }
   }
   if (kind === 'image' && !design) {

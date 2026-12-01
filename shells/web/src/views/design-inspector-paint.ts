@@ -42,7 +42,9 @@ export const textGradientButton = (ui: PaintRowsUi): string =>
 export function textOutlineRows(ui: PaintRowsUi, b: Row): string {
   if (!ui.has(TEXT_STROKE_FIELD) || !ui.has('textStrokeW')) return '';
   const width = ui.numCell('', 'textStrokeW', numOf(b.textStrokeW, 0, 200), { name: t('Outline width'), min: 0, max: 200, step: 0.5, precision: 2, unit: 'px' });
-  const place = ui.optionsOf('textStrokeAlign');
+  // Gradient words are always outlined outside (the outline is drawn under the fill), so
+  // the position is offered only for a flat colour.
+  const place = String(b.textGrad ?? '').trim() ? [] : ui.optionsOf('textStrokeAlign');
   return ui.colorRow(t('Outline'), TEXT_STROKE_TRIGGER, b[TEXT_STROKE_FIELD], width)
     + (place.length ? ui.selectRow(t('Outline position'), 'textStrokeAlign', place, b.textStrokeAlign ?? '') : '');
 }
@@ -59,8 +61,8 @@ export function tileRows(ui: PaintRowsUi, b: Row, fitField: string | undefined, 
  * The Image fit control's choices: the tool's own options, each with its glyph where the
  * Inspector has one, or the three fits every picture box takes when the tool lists none.
  */
-export function imageFitChoices(options: Array<[string, string]>, glyphs: { fitContain: string; fitCover: string; fitFill: string }): Array<[string, string, string?]> {
-  const glyph: Record<string, string> = { contain: glyphs.fitContain, cover: glyphs.fitCover, fill: glyphs.fitFill };
+export function imageFitChoices(options: Array<[string, string]>, glyphs: { fitContain: string; fitCover: string; fitFill: string; fitTile: string }): Array<[string, string, string?]> {
+  const glyph: Record<string, string> = { contain: glyphs.fitContain, cover: glyphs.fitCover, fill: glyphs.fitFill, tile: glyphs.fitTile };
   return options.length
     ? options.map(([v, l]) => [v, l, glyph[v]])
     : [['contain', t('Contain'), glyphs.fitContain], ['cover', t('Cover (crop)'), glyphs.fitCover], ['fill', t('Stretch'), glyphs.fitFill]];

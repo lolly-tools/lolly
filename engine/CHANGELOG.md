@@ -8,7 +8,8 @@ Moved verbatim from the comment block that used to live in `src/index.ts`.
 
 ## 1.385.0
 
-- Design drawing operations carry a text layer's gradient fill (`textGrad`, over the text block), its outline (`textStroke`, `textStrokeW`, `textStrokeAlign`: outside under the fill or centred over the fill, and centred on gradient words) and a tiled picture (`fit: tile`, `tileW`, `tileAxis`). The SVG writer draws a gradient on outlined paths and a pattern; the PDF writer clips a shading to the glyphs and places each repeat. The pixel compiler refuses gradient or outlined words (`raster-text-paint`).
+- Design drawing operations carry a text layer's gradient fill (`textGrad`, over the text block), its outline (`textStroke`, `textStrokeW`, `textStrokeAlign`: outside under the fill or centred over the fill; gradient words are always outlined outside, except text that arrives a unit at a time, which keeps a centred stroke) and a tiled picture (`fit: tile`, `tileW`, `tileAxis`). The SVG writer draws a gradient on outlined paths and a pattern; the PDF writer clips a shading to the glyphs and places each repeat. The pixel compiler refuses gradient or outlined words (`raster-text-paint`).
+- The emoji pass leaves an element marked `data-text-under` alone: a decorative copy of a layer's words, which Design draws under gradient text for its outline.
 - The Design inspection reports a text gradient with too many stops. A row that sets none of the fields compiles and draws as before. HostV1 is unchanged.
 
 ## 1.384.0

@@ -132,6 +132,9 @@ function skipElement(element: EmojiDomElement, options: EmojiDomOptions): boolea
   if (SKIP_TAGS.has(element.nodeName.toUpperCase())) return true;
   const editable = element.getAttribute('contenteditable');
   if (editable !== null && editable !== 'false') return true;
+  // A decorative copy of a layer's words (Lolly Design draws an outline under gradient
+  // text this way): the words are placed once, in the copy the reader sees filled.
+  if (element.getAttribute('data-text-under') !== null) return true;
   return options.skip?.(element) === true;
 }
 
