@@ -2,7 +2,7 @@
 
 Scripts and agents look up exit codes, the `--json` envelope, global flags, environment variables, file verification, the document and picture verbs, where local state lives and shell completion here. Start at the [lolly CLI](/info/cli.html) page.
 
-For a fixed Lolly Design document, `--width=210 --height=297 --unit=mm` resizes the target artboard to A4 at 96 CSS px per inch. Use `--s=<id or position>` to choose an artboard; without `--s`, all artboards must share one size and all are resized. The flags keep the children at their existing positions. A document with a timeline is the exception: there the flags set the size of the output, and the composition is scaled to fit, so a movie can be drafted at a smaller size. A document with `$responsive` keeps its staging path, including `--size=WIDTHxHEIGHT`.
+For a fixed Lolly Design document, `--width=210 --height=297 --unit=mm` resizes the target artboard to A4 at 96 CSS px per inch. Use `--s=<id or position>` to choose an artboard; without `--s`, all artboards must share one size and all are resized. The flags keep the children at their existing positions. A document with a timeline is the exception: there the flags set the size of the output, and the composition is scaled to fit, so a movie can be drafted at a smaller size. A document with `$responsive` keeps its staging path, including `--size=WIDTHxHEIGHT`. `lolly check` takes the same `--size`, or `--sizes=<size set>`, stages the document at each size and says in every finding which size the finding is for; with neither flag the document is checked at the size the template was drawn at.
 
 Design artboard PNG, JPEG and WebP exports use `documentDpi` when `documentUnit` is mm, cm, in or pt. `--dpi` overrides that density for one run. Pixel documents keep their pixel size. PDF pages use the artboard at 0.75 pt per px. Saved `__export_*` keys do not set the terminal export size; a conflicting saved size produces a note with the way to change the artboard.
 
@@ -270,7 +270,7 @@ lolly package document.json --output=session.lolly
 
 `compile` emits the hydrated, typed document plus warnings, and `schema` emits its JSON Schema. `inspect`, `measure` and `diff` read meaning, not pixels. `optimize` reports the fixed stages it ran when writing a file, and `package` writes an `application/vnd.lolly+zip` share envelope.
 
-`validate --document` checks structure and prints one JSON document on standard output, as before. The document has a `notChecked` list: `painted-page`, `contrast`, `house-rules`, `text-overflow`. Standard error says the same in two sentences and points to `lolly check`. Checking a finished file's credential (`lolly validate <file>`) is unchanged.
+`validate --document` checks structure and prints one JSON document on standard output, as before. The document has a `notChecked` list: `painted-page`, `contrast`, `house-rules`, `text-overflow`. Standard error says the same in two sentences and points to `lolly check`. A Lolly Design layer whose opacity is greater than 0 and less than 1 gets a warning in `warnings`: opacity runs from 0 to 100, so a fraction draws almost nothing. Checking a finished file's credential (`lolly validate <file>`) is unchanged.
 
 A logical asset input such as `image://brand/logo`, `catalog://lolly/logo/primary` or `library://user/upload/…` resolves through the same host bridge as an ordinary render. A CLI run on a device does not resolve credentialled `cms://` or governed `net://` references; those need Lolly Work.
 

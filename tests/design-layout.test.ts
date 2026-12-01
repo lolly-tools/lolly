@@ -326,3 +326,55 @@ test('two repeating states within a thousandth of a pixel are one layout; a wide
   assert.equal(far.findings[0]?.code, 'layout.evaluation');
   assert.match(far.findings[0]!.message, /did not settle within 16 passes/);
 });
+
+// A fill member of a container that is not yet wide enough was given a negative
+// extent by the solver. Read back as a rectangle, that became a half turn.
+const tight = () => [
+  box('art', { kind: 'frame', w: 1080, h: 1080, layout: 'flex', layoutDirection: 'column' }),
+  box('body', { layoutOwner: 'art', w: 100, h: 100, layout: 'flex', layoutDirection: 'column', layoutW: 'fill', layoutH: 'fill',
+    layoutPadTop: 72, layoutPadRight: 72, layoutPadBottom: 36, layoutPadLeft: 72 }),
+  box('head', { layoutOwner: 'body', w: 100, h: 100, layout: 'flex', layoutDirection: 'row', layoutJustify: 'space-between', layoutW: 'fill', layoutH: 'hug' }),
+  box('mark', { layoutOwner: 'head', w: 380, h: 56 }),
+  box('tag', { layoutOwner: 'head', w: 120, h: 40 }),
+  box('fill', { layoutOwner: 'body', layoutW: 'fill', layoutH: 'fill' }),
+];
+test('a fill container stored smaller than its padding keeps its members upright and in order', async () => {
+  const r = await good(tight());
+  assert.deepEqual(r.findings, []);
+  for (const row of r.boxes) assert.equal(row.rot, 0, `${row.id} was turned`);
+  const at = (name: string) => r.boxes.find(row => row.id === name)!;
+  near(at('body').w, 1080); near(at('body').h, 1080);
+  near(at('head').x, 72); near(at('head').w, 936);
+  near(at('mark').x, 72);
+  near(at('tag').x, 72 + 936 - 120);
+  near(at('fill').w, 936); near(at('fill').h, 1080 - 72 - 36 - 56);
+  // The stored size plays no part: the same layers stored at full size solve the same.
+  const roomy = await good(tight().map(row => row.id === 'body' ? { ...row, w: 1080, h: 1080 } : row.id === 'head' ? { ...row, w: 936, h: 56 } : row));
+  for (const row of roomy.boxes) for (const key of ['x', 'y', 'w', 'h']) near(at(String(row.id))[key], Number(row[key]));
+});
+test('a fill member with no room at all is refused by layer, never drawn turned', async () => {
+  const r = await good([
+    root({ w: 100, h: 100, layoutDirection: 'column', layoutPadLeft: 72, layoutPadRight: 72 }),
+    child('a', { layoutW: 'fill' }),
+  ]);
+  assert.equal(r.findings.length, 1);
+  assert.equal(r.findings[0]!.code, 'layout.no-room');
+  assert.equal(r.findings[0]!.id, 'a');
+  assert.match(r.findings[0]!.message, /no room/);
+});
+
+// The solver treats a resize within a thousandth of the member's size as no resize,
+// so a fill member stored a hair off its space kept the stored size.
+test('a fill member stored within a thousandth of its space still fills the space', async () => {
+  for (const [w, h] of [[794.33, 1122.53], [793.5, 1123.4], [794, 1123]] as const) {
+    const r = await good([
+      box('art', { kind: 'frame', w: 794, h: 1123, layout: 'flex', layoutDirection: 'column' }),
+      box('body', { layoutOwner: 'art', w, h, layout: 'flex', layoutDirection: 'column', layoutW: 'fill', layoutH: 'fill', layoutPadLeft: 60, layoutPadRight: 60 }),
+      box('line', { layoutOwner: 'body', w: w - 120, h: 40, layoutW: 'fill' }),
+    ]);
+    assert.deepEqual(r.findings, []);
+    const at = (name: string) => r.boxes.find(row => row.id === name)!;
+    near(at('body').w, 794); near(at('body').h, 1123);
+    near(at('line').x, 60); near(at('line').w, 674);
+  }
+});

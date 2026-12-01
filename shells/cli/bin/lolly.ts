@@ -221,6 +221,9 @@ Usage:
                         [--themes=<a,b|all>]
                                            check in each theme: linked colours resolve
                                            per theme, findings say which
+                        [--size=<w>x<h> | --sizes=<size set>]
+                                           the sizes a responsive document is staged
+                                           and checked at (default: its own size)
                         [--browser=auto|off|require]
                                            the render family needs a browser; require
                                            exits 3 without one

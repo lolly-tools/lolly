@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.384.0
+
+- Design layout no longer turns a member upside down. A fill member of a container that was stored smaller than its padding got a negative size from the solver, which was read back as a half turn that then stayed. Such a member is now held at one pixel until a later pass gives its container room, and a member that never gets room is refused with the new finding `layout.no-room`, which carries the layer id.
+- A fill member stored within a thousandth of its space now fills the space exactly. The solver treats so small a resize as none, so a member that fills a responsive artboard could miss the edge by up to a pixel in every thousand and be refused as outside the artboard at A4 or A3. The evaluator solves once more when a fill axis comes back untouched and keeps the first answer wherever the two agree within a hundredth of a pixel, so settled layouts keep their numbers.
+- `validateDocument` warns when a Lolly Design layer's opacity is written as a fraction (greater than 0 and less than 1). The stored scale stays 0 to 100. HostV1 is unchanged.
+
 ## 1.383.0
 
 - A colour input or a document field bound to a box's or a path's fill now sets `bg`, the row field the fill is drawn from, and takes its default from the authored `bg`. Before, the value went to a `fill` key that nothing draws, so the layer kept its authored colour. A `$field` on the wrong kind of layer is refused with the kinds that property can drive.

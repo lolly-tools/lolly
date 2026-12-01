@@ -324,13 +324,38 @@ function corners(r: Row): number[] {
     i % 2 ? cy + arr[i - 1]! * s + arr[i]! * c : cx + arr[i]! * c - arr[i + 1]! * s
   );
 }
-function fromCorners(r: Row, b: number[]): Row {
+/** Raised when the settled layout leaves a member less than no room. */
+class LayoutNoRoom extends Error {
+  readonly layer: string;
+  constructor(layer: string) {
+    super(`Layer "${layer}" has no room: its container is smaller than its padding and other members.`);
+    this.layer = layer;
+  }
+}
+/**
+ * The solver's corners as a stored rectangle. A fill member of a container that is
+ * too small gets a negative extent, which read as a rectangle is a half turn or a
+ * mirror image. Such an axis collapses to one pixel (the solver refuses a container
+ * its own arithmetic rounds below a hundredth), keeps the layer's own
+ * rotation and is reported through `collapsed`: a later pass that gives the container
+ * its real size lays the member out again, and one that never does is refused.
+ */
+function fromCorners(r: Row, b: number[], collapsed?: Set<string>): Row {
+  const original = number(r.rot);
+  const turn = (original * Math.PI) / 180, ux = cos(turn), uy = sin(turn);
+  const alongW = (b[2]! - b[0]!) * ux + (b[3]! - b[1]!) * uy,
+    alongH = (b[6]! - b[0]!) * -uy + (b[7]! - b[1]!) * ux;
+  if (collapsed && (alongW < 0 || alongH < 0)) {
+    const w = alongW < 0 ? 1 : hypot(b[2]! - b[0]!, b[3]! - b[1]!),
+      h = alongH < 0 ? 1 : hypot(b[6]! - b[0]!, b[7]! - b[1]!);
+    collapsed.add(id(r));
+    return { ...r, x: (b[0]! + b[4]!) / 2 - w / 2, y: (b[1]! + b[5]!) / 2 - h / 2, w, h, rot: original };
+  }
   const w = hypot(b[2]! - b[0]!, b[3]! - b[1]!),
     h = hypot(b[6]! - b[0]!, b[7]! - b[1]!);
   const x = (b[0]! + b[4]!) / 2 - w / 2,
     y = (b[1]! + b[5]!) / 2 - h / 2;
   const rot = (atan2(b[3]! - b[1]!, b[2]! - b[0]!) * 180) / Math.PI;
-  const original = number(r.rot);
   const dot = (b[2]! - b[0]!) * (b[6]! - b[0]!) + (b[3]! - b[1]!) * (b[7]! - b[1]!);
   if (Math.abs(dot) > Math.max(0.01, w * h * 0.0001))
     throw new Error('This layout produced a skewed rectangle that Design cannot represent.');
@@ -342,6 +367,38 @@ function fromCorners(r: Row, b: number[]): Row {
     h,
     rot: Math.abs(rot - original) < 0.0001 ? original : Math.abs(rot) < 0.0001 ? 0 : rot,
   };
+}
+/**
+ * The solver leaves a member alone when the resize it worked out is within a
+ * thousandth of the member's size, so a fill member stored a hair off its space
+ * kept the stored size: up to a pixel in every thousand. When a fill axis of a
+ * fixed container comes back untouched, the request is solved once more with that
+ * extent a hundredth smaller, which no thousandth can hide. An answer that agrees
+ * within a hundredth of a pixel keeps the first answer, bit for bit.
+ */
+function settleFillMembers(req: LayoutRequest, answer: LayoutSolverOutput, solve: LayoutSolver): LayoutSolverOutput {
+  if (answer.bounds.length !== req.items.length + 1) return answer;
+  let nudged = false;
+  const items = req.items.map((item, n) => {
+    if (item.hidden || item.absolute) return item;
+    const was = item.bounds, now = answer.bounds[n + 1]!;
+    if (now.length !== 8) return item;
+    const b = [...was];
+    // Width runs from the first corner to the second, height from the first to the last.
+    for (const [axis, far] of [[0, 2], [1, 6]] as const) {
+      if (item.sizing[axis] !== 'fill' || req.sizing[axis] !== 'fixed') continue;
+      const extent = (c: number[]) => hypot(c[far]! - c[0]!, c[far + 1]! - c[1]!);
+      if (extent(was) < 1 || Math.abs(extent(now) - extent(was)) > extent(was) * 1e-6) continue;
+      const dx = (was[far]! - was[0]!) * 0.01, dy = (was[far + 1]! - was[1]!) * 0.01;
+      for (const corner of axis === 0 ? [2, 4] : [4, 6]) { b[corner] = b[corner]! - dx; b[corner + 1] = b[corner + 1]! - dy; }
+      nudged = true;
+    }
+    return { ...item, bounds: b };
+  });
+  if (!nudged) return answer;
+  const second = solve({ ...req, items });
+  if (second.bounds.length !== answer.bounds.length || second.bounds.some(b => b.length !== 8 || b.some(n => !Number.isFinite(n)))) return answer;
+  return second.bounds.some((b, n) => b.some((value, k) => Math.abs(value - answer.bounds[n]![k]!) > 0.01)) ? second : answer;
 }
 function checkedGroupGeometry(row: Row): Row {
   if (['x', 'y', 'w', 'h', 'rot'].some(field => !Number.isFinite(number(row[field])) || Math.abs(number(row[field])) > MAX_LAYOUT_SCALAR))
@@ -704,7 +761,10 @@ export function createDesignLayoutEvaluator(solve: LayoutSolver, measure?: Layou
     try {
       // Geometry two passes back, to recognise two states that repeat.
       let earlier: string[] | undefined;
+      // Members the solver left less than no room in the pass just run.
+      const collapsed = new Set<string>();
       for (; passes < MAX_LAYOUT_PASSES; passes++) {
+        collapsed.clear();
         const before = boxes.map((r) => [r.x, r.y, r.w, r.h, r.rot].join(','));
         const beforeValues = boxes.map((r) => [r.x, r.y, r.w, r.h, r.rot]);
         for (const group of intrinsicGroups) {
@@ -812,7 +872,7 @@ export function createDesignLayoutEvaluator(solve: LayoutSolver, measure?: Layou
           }
           let answer = entries.get(key);
           if (!answer) {
-            answer = solve(req);
+            answer = settleFillMembers(req, solve(req), solve);
             solved++;
             if (entries.size >= MAX_LAYOUT_SOLVER_CACHE_ENTRIES) {
               const first = entries.keys().next().value!;
@@ -853,11 +913,11 @@ export function createDesignLayoutEvaluator(solve: LayoutSolver, measure?: Layou
             result.some((b) => b.length !== 8 || b.some((n) => !Number.isFinite(n)))
           )
             throw new Error('Layout solver returned invalid bounds.');
-          const next = fromCorners(container, result[0]!);
+          const next = fromCorners(container, result[0]!, collapsed);
           boxes[index] = next;
           for (const [i, n] of members.entries()) {
             const old = boxes[n]!;
-            const answerChild = fromCorners(old, result[i + 1]!);
+            const answerChild = fromCorners(old, result[i + 1]!, collapsed);
             const nextChild = old.kind === 'group' ? settleGroupGeometry(old, answerChild) : answerChild;
             boxes[n] = nextChild;
             if (old.kind === 'group') carryGroupGeometry(old, nextChild, boxes, children, visit);
@@ -906,6 +966,7 @@ export function createDesignLayoutEvaluator(solve: LayoutSolver, measure?: Layou
         throw new Error(
           'Layout did not settle within 16 passes. Check content and fill sizing dependencies.'
         );
+      for (const layer of collapsed) throw new LayoutNoRoom(layer);
       // Existing renderers receive artboard membership as a derived projection.
       for (const r of boxes)
         if (r.layoutOwner || boxes[byId.get(String(r.group))!]?.kind === 'group') {
@@ -942,7 +1003,9 @@ export function createDesignLayoutEvaluator(solve: LayoutSolver, measure?: Layou
     } catch (e) {
       return {
         boxes: source as Row[],
-        findings: [{ id: '', code: 'layout.evaluation', message: (e as Error).message }],
+        findings: [e instanceof LayoutNoRoom
+          ? { id: e.layer, code: 'layout.no-room', message: e.message }
+          : { id: '', code: 'layout.evaluation', message: (e as Error).message }],
         passes,
         solved,
         grids: [],

@@ -138,3 +138,21 @@ test('Design inspection accepts stable group records without changing source own
   assert.equal(report.layers[0]!.kind,'group');
   assert.deepEqual(rows,before);
 });
+
+test('an opacity written as a fraction is found, because the scale is 0 to 100', () => {
+  const rows = [
+    { id: 'art', kind: 'frame', name: 'Card', x: 0, y: 0, w: 400, h: 300 },
+    { id: 'faint', kind: 'box', frame: 'art', x: 10, y: 10, w: 100, h: 100, opacity: 0.45 },
+    { id: 'text', kind: 'box', frame: 'art', x: 120, y: 10, w: 100, h: 100, opacity: '0.5' },
+    { id: 'clear', kind: 'box', frame: 'art', x: 10, y: 120, w: 100, h: 100, opacity: 0 },
+    { id: 'one', kind: 'box', frame: 'art', x: 120, y: 120, w: 100, h: 100, opacity: 1 },
+    { id: 'half', kind: 'box', frame: 'art', x: 230, y: 10, w: 100, h: 100, opacity: 50 },
+    { id: 'plain', kind: 'box', frame: 'art', x: 230, y: 120, w: 100, h: 100 },
+  ];
+  const found = inspectDesignV1(rows).findings.filter((finding) => finding.id === 'design.layer.opacity-fraction');
+  assert.deepEqual(found.map((finding) => [finding.layerId, finding.path, finding.severity]), [
+    ['faint', '/boxes/1/opacity', 'warn'],
+    ['text', '/boxes/2/opacity', 'warn'],
+  ]);
+  assert.equal(found[0]!.message, 'Opacity 0.45 is under 1 percent, so the layer draws almost nothing. Opacity runs from 0 to 100: write 45 for 45 percent.');
+});

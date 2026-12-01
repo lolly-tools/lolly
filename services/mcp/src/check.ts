@@ -39,6 +39,7 @@
 
 import type { ContentInventoryV1 } from '@lolly-tools/core';
 import { CheckInputError, checkFile, checkInputKind, parseFidelityEdits, unwrapContentInventory, type CheckFileOptionsV1, type CheckInputErrorCode } from '@lolly-tools/node-shell/check';
+import { sizeSetsReadingOf } from '@lolly/engine';
 import { readProfileBriefCatalog, readProfileTokenDocument } from '@lolly-tools/node-shell/design-brief';
 // Imported, not read from disk: the bundled Vercel function carries no schemas/ directory.
 import reportSchema from '../../../schemas/check-report-v1.schema.json' with { type: 'json' };
@@ -146,6 +147,7 @@ export function checkToolDef(p: CheckSchemaParts) {
       "brand (this server's design system and the house rules its brand pack declares; read lolly://design-context first), " +
       'Verify (layout clues from the layers, or from the file for an export; no OCR), and fidelity to a source deck or a lolly_read inventory. ' +
       'Each finding has a stable code, a severity, the layer id where there is one, the message the app shows and a fix where one is safe. ' +
+      'A responsive document ($responsive) is staged before the check: at size, at each size of sizes, or at the size the template was drawn at. Each finding then carries size, and a size the template refuses is an error for that size. ' +
       "For a document, Verify also carries the writing score of its visible text (verify.writing-score, the score Verify shows for text: info below the strong band, warn at it, never error); the score is a signal, not a verdict, and never changes exitCode. " +
       'Read the house-rule findings and the writing score as creation feedback: revise the layers they name, then check again. They inform and never block. ' +
       `exitCode is the code lolly check exits with: 0 clean, 5 to review, 4 refused, 3 no browser under browser: "require" (a document only; an export has no render family), 1 a family failed or nothing could be decoded. ` +
@@ -188,6 +190,15 @@ export function checkToolDef(p: CheckSchemaParts) {
             { type: 'array', items: { type: 'string', minLength: 1 }, minItems: 1, maxItems: 16 },
           ],
         },
+        size: {
+          type: 'string',
+          pattern: '^\\d+(\\.\\d+)?x\\d+(\\.\\d+)?$',
+          description: 'For a responsive document ($responsive): the size in px to stage and check the document at, as "1080x1350". Without size or sizes the document is checked at the size the template was drawn at. Each finding carries its size.',
+        },
+        sizes: {
+          type: 'string',
+          description: "For a responsive document: the id of a size set this server's design system declares. The document is staged and checked at every size in the set, and each finding carries its size.",
+        },
         browser: {
           type: 'string',
           enum: [...CHECK_BROWSER_MODES],
@@ -206,7 +217,7 @@ export function checkToolDef(p: CheckSchemaParts) {
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 const DESIGN_ARGS = ['toolId', 'inputs', 'templateId', 'presetId', 'motionTiming', 'layerOperations', 'layerPatches', 'fields'] as const;
-const KNOWN_ARGS = new Set<string>(['file', 'document', 'source', 'inventory', 'edits', 'strict', 'theme', 'themes', 'browser', 'pageCap', ...DESIGN_ARGS]);
+const KNOWN_ARGS = new Set<string>(['file', 'document', 'source', 'inventory', 'edits', 'strict', 'theme', 'themes', 'size', 'sizes', 'browser', 'pageCap', ...DESIGN_ARGS]);
 
 const MIME_EXT: Record<string, string> = {
   'application/json': 'json',
@@ -401,6 +412,22 @@ function editsOf(args: Record<string, unknown>): CheckFileOptionsV1['edits'] {
   return edits;
 }
 
+/** The sizes a responsive document is staged at: one size in px, or a size set of the server's design system. */
+function sizesOf(args: Record<string, unknown>): CheckFileOptionsV1['sizes'] {
+  if (args.size === undefined && args.sizes === undefined) return undefined;
+  if (args.size !== undefined && args.sizes !== undefined) throw new ToolCodeError('request.invalid', 'Give size or sizes, not both.');
+  if (args.size !== undefined) {
+    const match = typeof args.size === 'string' ? /^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/.exec(args.size) : null;
+    if (!match || !(Number(match[1]) > 0 && Number(match[2]) > 0)) throw new ToolCodeError('request.invalid', 'size is a width and a height in px, as "1080x1350".');
+    return [{ id: args.size as string, width: Number(match[1]), height: Number(match[2]), unit: 'px' }];
+  }
+  if (typeof args.sizes !== 'string' || !args.sizes) throw new ToolCodeError('request.invalid', 'sizes is the id of a size set.');
+  const reading = sizeSetsReadingOf(profileDesignSystem().designSystem?.doc);
+  const set = reading.sets.find(candidate => candidate.id === args.sizes);
+  if (!set) throw new ToolCodeError('request.invalid', `This server's design system declares no size set "${args.sizes}"${reading.sets.length ? `; its size sets are ${reading.sets.map(s => s.id).join(', ')}` : ''}.`);
+  return set.sizes;
+}
+
 function familiesLine(families: Record<string, { state: string }>): string {
   return Object.entries(families).map(([name, f]) => `${name} ${f.state}`).join(', ');
 }
@@ -442,7 +469,9 @@ export async function callCheck(
     let manifest = input.manifest;
     if (isDocument && manifest === undefined && browser !== 'off') manifest = (await loadToolCached('design').catch(() => null))?.manifest;
 
+    const sizes = sizesOf(args);
     const result = await checkFile(input.bytes, input.name, {
+      ...(sizes ? { sizes } : {}),
       ...(isDocument || kind === 'pptx' ? profileDesignSystem() : {}),
       ...(typeof args.theme === 'string' ? { theme: args.theme } : {}),
       ...(args.themes !== undefined ? { themes: args.themes as string[] | 'all' } : {}),

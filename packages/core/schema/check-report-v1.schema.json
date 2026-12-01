@@ -284,6 +284,11 @@
           "minLength": 1,
           "description": "The token theme the finding was found in, when one report checks a document in more than one theme (plan 291 W4)."
         },
+        "size": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The size a responsive document was staged at when the finding was found: a size id, or width x height in px."
+        },
         "origin": {
           "$ref": "#/$defs/origin"
         }

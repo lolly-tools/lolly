@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Stable, transport-neutral document/compiler verbs. */
+import { designOpacityFractionMessage } from '@lolly-tools/core/design-v1';
 import type { HostV1 } from './bridge/host-v1.ts';
 import type { InputModelItem, InputSpec, InputValue } from './inputs.ts';
 import { modelToValues } from './inputs.ts';
@@ -49,7 +50,15 @@ export function validateDocument(target: ValidationTarget, opts: { fontFamilies?
     }
     validateInputValue(input, value, `/${input.id}`, errors, opts.fontFamilies);
   }
-  return { ok: !errors.length, errors, warnings: [] };
+  // Lolly Design stores opacity from 0 to 100. A fraction is in range, so only a warning can say what was probably meant.
+  const warnings: ValidationIssue[] = [];
+  if (target.manifest.id === 'design' && Array.isArray(target.value.boxes)) {
+    target.value.boxes.forEach((row: unknown, index: number) => {
+      const message = row && typeof row === 'object' ? designOpacityFractionMessage((row as Record<string, unknown>).opacity) : null;
+      if (message) warnings.push({ path: `/boxes/${index}/opacity`, message });
+    });
+  }
+  return { ok: !errors.length, errors, warnings };
 }
 const valid = (): DocumentValidationResult => ({ ok: true, errors: [], warnings: [] });
 const invalid = (path: string, e: unknown): DocumentValidationResult => ({ ok: false, errors: [{ path, message: e instanceof Error ? e.message : String(e) }], warnings: [] });

@@ -340,3 +340,17 @@ test('creation feedback: the writing score is in the report, never changes exitC
   const generic = await getPrompt('create-branded-asset', { brief: 'a slide' });
   assert.match((generic!.messages[0]!.content as { text: string }).text, /call lolly_check and read the house-rule findings and the writing score/);
 });
+
+test('a responsive document is staged and checked, at its own size or at the size asked for', async () => {
+  const card = JSON.parse(readFileSync(new URL('../../../tests/fixtures/design-stage-card.json', import.meta.url), 'utf8')) as Record<string, unknown>;
+  const own = reportOf(await check({ document: card, browser: 'off' }));
+  assert.ok(!own.findings.some((f) => f.code === 'design.authoring.invalid'), JSON.stringify(own.findings));
+  assert.equal(own.families.structure.state, 'ran');
+  assert.ok(own.findings.every((f) => f.size === '1080x1080'));
+  const strip = reportOf(await check({ document: card, size: '728x90', browser: 'off' }));
+  assert.equal(strip.exitCode, 4);
+  assert.ok(strip.findings.some((f) => f.code === 'design.responsive.serves.aspect' && f.size === '728x90'));
+  refusedWith((await check({ document: card, size: '728', browser: 'off' })) as Result, 'request.invalid');
+  refusedWith((await check({ document: card, size: '728x90', sizes: 'social', browser: 'off' })) as Result, 'request.invalid');
+  refusedWith((await check({ document: card, sizes: 'no-such-set', browser: 'off' })) as Result, 'request.invalid');
+});

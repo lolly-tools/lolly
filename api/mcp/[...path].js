@@ -4606,6 +4606,12 @@ function contains(outer, inner) {
 function finding(findings, id5, severity, path, message2, refs = {}) {
   findings.push({ id: id5, severity, path, message: message2, ...refs });
 }
+function designOpacityFractionMessage(value2) {
+  const n7 = typeof value2 === "number" ? value2 : typeof value2 === "string" && value2.trim() !== "" ? Number(value2) : Number.NaN;
+  if (!(n7 > 0 && n7 < 1)) return null;
+  const percent3 = Math.round(n7 * 1e4) / 100;
+  return `Opacity ${n7} is under 1 percent, so the layer draws almost nothing. Opacity runs from 0 to 100: write ${percent3} for ${percent3} percent.`;
+}
 function inspectDesignV1(boxes2, opts = {}) {
   const findings = [];
   if (!Array.isArray(boxes2)) {
@@ -4667,6 +4673,9 @@ function inspectDesignV1(boxes2, opts = {}) {
         id5 ? { layerId: id5 } : {}
       );
     }
+    const fraction = designOpacityFractionMessage(row.opacity);
+    if (fraction)
+      finding(findings, "design.layer.opacity-fraction", "warn", `${path}/opacity`, fraction, id5 ? { layerId: id5 } : {});
     const start = finite(row.start);
     const duration = finite(row.dur);
     const timed = row.start !== void 0 || row.dur !== void 0 || text2(row.lane) !== "";
@@ -5214,11 +5223,11 @@ function canonicalJson(value2) {
   if (Array.isArray(value2)) {
     return "[" + value2.map((v) => canonicalJson(v)).join(",") + "]";
   }
-  const record57 = value2;
+  const record58 = value2;
   const parts = [];
-  for (const key2 of Object.keys(record57).sort()) {
-    if (record57[key2] === void 0) continue;
-    parts.push(JSON.stringify(key2) + ":" + canonicalJson(record57[key2]));
+  for (const key2 of Object.keys(record58).sort()) {
+    if (record58[key2] === void 0) continue;
+    parts.push(JSON.stringify(key2) + ":" + canonicalJson(record58[key2]));
   }
   return "{" + parts.join(",") + "}";
 }
@@ -13427,9 +13436,9 @@ function parseDesignExportRouteChoice(value2) {
   const v = typeof value2 === "string" ? value2.trim().toLowerCase() : "";
   return v === "auto" || v === "ops" || v === "legacy" ? v : null;
 }
-function designExportRouteFields(record57) {
-  if (!record57?.route || !record57.renderer) return {};
-  return { route: record57.route, renderer: String(record57.renderer).slice(0, 200) };
+function designExportRouteFields(record58) {
+  if (!record58?.route || !record58.renderer) return {};
+  return { route: record58.route, renderer: String(record58.renderer).slice(0, 200) };
 }
 var DESIGN_STILL_RASTER_FORMATS, DESIGN_GPU_FORMATS, designOperationsRenderer;
 var init_design_export_route = __esm({
@@ -36857,24 +36866,24 @@ async function readEmojiPack(bytes2, expected) {
   return { ok: true, pack };
 }
 function inspectEmojiPack(pack) {
-  const record57 = admitted.get(pack);
-  return record57 ? clone(record57.manifest) : null;
+  const record58 = admitted.get(pack);
+  return record58 ? clone(record58.manifest) : null;
 }
 function emojiPackNotices(pack) {
   return clone(admitted.get(pack)?.manifest.notices ?? []);
 }
 function describeEmojiPack(pack) {
-  const record57 = admitted.get(pack);
-  return record57 ? { id: record57.manifest.id, version: record57.manifest.version, family: record57.manifest.family, style: record57.manifest.style } : null;
+  const record58 = admitted.get(pack);
+  return record58 ? { id: record58.manifest.id, version: record58.manifest.version, family: record58.manifest.family, style: record58.manifest.style } : null;
 }
 function matchesEmojiPack(pack, pin) {
-  const record57 = admitted.get(pack);
-  return !!record57 && emojiPackPinKey(record57.pin) === emojiPackPinKey(pin);
+  const record58 = admitted.get(pack);
+  return !!record58 && emojiPackPinKey(record58.pin) === emojiPackPinKey(pin);
 }
 function findEmojiGlyph(pack, meaning) {
-  const record57 = admitted.get(pack);
-  const glyph = record57?.glyphs.get(meaningKey(meaning));
-  return record57 && glyph ? clone({ glyph, metrics: glyph.metrics ?? record57.manifest.metrics }) : null;
+  const record58 = admitted.get(pack);
+  const glyph = record58?.glyphs.get(meaningKey(meaning));
+  return record58 && glyph ? clone({ glyph, metrics: glyph.metrics ?? record58.manifest.metrics }) : null;
 }
 async function verifyEmojiArtwork(pack, meaning, bytes2) {
   if (!admitted.has(pack)) return failure("invalid-pack", "Emoji pack has not been validated.");
@@ -37215,20 +37224,20 @@ async function prepareEmojiSvg(pack, meaning, bytes2, parseXml) {
   const entry2 = findEmojiGlyph(pack, meaning);
   try {
     const source = new TextDecoder("utf-8", { fatal: true }).decode(verified.bytes);
-    const record57 = normalize(source, entry2.glyph.viewBox, parseXml);
-    if (matchesEmojiPack(pack, FLUENT_HIGH_CONTRAST)) record57.textInk = FLUENT_HIGH_CONTRAST_INK;
-    const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(serialize(record57.tree, "emoji")))}`;
+    const record58 = normalize(source, entry2.glyph.viewBox, parseXml);
+    if (matchesEmojiPack(pack, FLUENT_HIGH_CONTRAST)) record58.textInk = FLUENT_HIGH_CONTRAST_INK;
+    const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(serialize(record58.tree, "emoji")))}`;
     const svg = Object.freeze({ checksum, sourceChecksum: entry2.glyph.asset.checksum, normalizer: EMOJI_SVG_VERSION });
-    prepared.set(svg, record57);
+    prepared.set(svg, record58);
     return { ok: true, svg };
   } catch (error2) {
     return { ok: false, message: error2 instanceof Error ? error2.message : "SVG admission failed." };
   }
 }
 function emojiSvgMarkup(svg, prefix = "emoji") {
-  const record57 = prepared.get(svg);
-  if (!record57 || !idPattern2.test(prefix)) throw new Error("Invalid prepared SVG or placement prefix.");
-  return serialize(record57.tree, prefix);
+  const record58 = prepared.get(svg);
+  if (!record58 || !idPattern2.test(prefix)) throw new Error("Invalid prepared SVG or placement prefix.");
+  return serialize(record58.tree, prefix);
 }
 function recolor(node, map) {
   const attributes2 = { ...node.attributes };
@@ -37242,10 +37251,10 @@ function recolor(node, map) {
   return { tag: node.tag, attributes: attributes2, children: node.children.map((child2) => recolor(child2, map)) };
 }
 async function recolorPreparedEmojiSvg(svg, map, change) {
-  const record57 = prepared.get(svg);
-  if (!record57) throw new Error("SVG has not been admitted.");
-  const tree = recolor(record57.tree, map);
-  const changes = [.../* @__PURE__ */ new Set([...record57.changes, change])];
+  const record58 = prepared.get(svg);
+  if (!record58) throw new Error("SVG has not been admitted.");
+  const tree = recolor(record58.tree, map);
+  const changes = [.../* @__PURE__ */ new Set([...record58.changes, change])];
   const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(serialize(tree, "emoji")))}`;
   const treated = Object.freeze({ checksum, sourceChecksum: svg.sourceChecksum, normalizer: EMOJI_TREATED_SVG_VERSION });
   prepared.set(treated, { tree, changes });
@@ -37271,21 +37280,21 @@ function inkTree(node, counted, textInk2 = []) {
   return { tag: node.tag, attributes: attributes2, children: node.children.map((child2) => inkTree(child2, counted, textInk2)) };
 }
 async function inkPreparedEmojiSvg(svg) {
-  const record57 = prepared.get(svg);
-  if (!record57) throw new Error("SVG has not been admitted.");
-  if (!singleInk(record57.tree, record57.textInk)) return svg;
+  const record58 = prepared.get(svg);
+  if (!record58) throw new Error("SVG has not been admitted.");
+  if (!singleInk(record58.tree, record58.textInk)) return svg;
   const counted = { value: 0 };
-  const tree = inkTree(record57.tree, counted, record57.textInk);
+  const tree = inkTree(record58.tree, counted, record58.textInk);
   if (!counted.value) return svg;
-  const changes = [.../* @__PURE__ */ new Set([...record57.changes, EMOJI_SINGLE_INK_CHANGE])];
+  const changes = [.../* @__PURE__ */ new Set([...record58.changes, EMOJI_SINGLE_INK_CHANGE])];
   const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(serialize(tree, "emoji")))}`;
   const inked = Object.freeze({ checksum, sourceChecksum: svg.sourceChecksum, normalizer: EMOJI_INK_SVG_VERSION });
   prepared.set(inked, { tree, changes });
   return inked;
 }
 function visitPreparedEmojiPaints(svg, visit2) {
-  const record57 = prepared.get(svg);
-  if (!record57) throw new Error("SVG has not been admitted.");
+  const record58 = prepared.get(svg);
+  if (!record58) throw new Error("SVG has not been admitted.");
   const walk4 = (node) => {
     for (const name of paintNames) {
       const value2 = node.attributes[name];
@@ -37294,12 +37303,12 @@ function visitPreparedEmojiPaints(svg, visit2) {
     }
     for (const child2 of node.children) walk4(child2);
   };
-  walk4(record57.tree);
+  walk4(record58.tree);
 }
 function emojiSvgChanges(svg) {
-  const record57 = prepared.get(svg);
-  if (!record57) throw new Error("SVG has not been admitted.");
-  return [...record57.changes];
+  const record58 = prepared.get(svg);
+  if (!record58) throw new Error("SVG has not been admitted.");
+  return [...record58.changes];
 }
 var EMOJI_SVG_VERSION, EMOJI_TREATED_SVG_VERSION, EMOJI_INK_SVG_VERSION, prepared, FLUENT_HIGH_CONTRAST, FLUENT_HIGH_CONTRAST_INK, namespace, idPattern2, tags, xlinkNamespace, shapes, referenceOnly, presentation, inert, units, nonnegative2, choices, referenceTargets, localId, paintNames, hexPaint, EMOJI_SINGLE_INK_CHANGE, BLACK_PAINT, WHITE_PAINT;
 var init_emoji_svg = __esm({
@@ -39287,12 +39296,12 @@ function withoutUndefined(value2) {
 function checkAttributionReadback(expected, report4, outputHash, fingerprint2) {
   const valid2 = report4.found && report4.state === "valid";
   const activeLabel = report4.claim?.manifestLabel ?? "";
-  const ingredients = (report4.ingredients ?? []).filter((record57) => Boolean(activeLabel) && record57.manifest === activeLabel);
+  const ingredients = (report4.ingredients ?? []).filter((record58) => Boolean(activeLabel) && record58.manifest === activeLabel);
   const observed = [];
   const missing = [];
   const licenceGaps = [];
   for (const notice of expected.required) {
-    const found = valid2 ? ingredients.find((record57) => matches(notice, record57)) : void 0;
+    const found = valid2 ? ingredients.find((record58) => matches(notice, record58)) : void 0;
     if (!found) {
       missing.push(notice);
       continue;
@@ -39351,10 +39360,10 @@ function checkAttributionReadback(expected, report4, outputHash, fingerprint2) {
   if (outputHash) receipt.outputHash = outputHash;
   return receipt;
 }
-function matches(notice, record57) {
-  const url = ingredientSourceUrl(record57);
+function matches(notice, record58) {
+  const url = ingredientSourceUrl(record58);
   if (notice.sourceUrl && url) return notice.sourceUrl === url;
-  const instance = record57.instanceId?.split("@")[0];
+  const instance = record58.instanceId?.split("@")[0];
   return Boolean(instance && instance === notice.work);
 }
 var CHECKSUM2, byString2, EXTENSION_FORMATS, ROLE_RELATIONSHIP, ingredientSourceUrl;
@@ -39382,7 +39391,7 @@ var init_rights_attribution = __esm({
       woff2: "font/woff2"
     }));
     ROLE_RELATIONSHIP = /* @__PURE__ */ new Map([["incorporated", "componentOf"]]);
-    ingredientSourceUrl = (record57) => record57.rights?.sourceUrl || record57.data?.url;
+    ingredientSourceUrl = (record58) => record58.rights?.sourceUrl || record58.data?.url;
   }
 });
 
@@ -40154,14 +40163,14 @@ function brandPageHost(value2) {
 function readRecordedBrandPage(doc) {
   if (!isRec2(doc) || !isRec2(doc.$extensions)) return null;
   const vendor = doc.$extensions[TOKEN_EXT];
-  const record57 = isRec2(vendor) ? vendor.exportRecord : null;
-  return isRec2(record57) ? brandPageAddress(record57.brandPage) : null;
+  const record58 = isRec2(vendor) ? vendor.exportRecord : null;
+  return isRec2(record58) ? brandPageAddress(record58.brandPage) : null;
 }
 function carriesRecordedBrandPage(doc) {
   if (!isRec2(doc) || !isRec2(doc.$extensions)) return false;
   const vendor = doc.$extensions[TOKEN_EXT];
-  const record57 = isRec2(vendor) ? vendor.exportRecord : null;
-  return isRec2(record57) && "brandPage" in record57;
+  const record58 = isRec2(vendor) ? vendor.exportRecord : null;
+  return isRec2(record58) && "brandPage" in record58;
 }
 function withoutRecordedBrandPage(doc) {
   return carriesRecordedBrandPage(doc) ? withRecordedBrandPage(doc, null) : doc;
@@ -40179,9 +40188,9 @@ function withRecordedBrandPage(doc, address) {
   const vendor = ext && isRec2(ext[TOKEN_EXT]) ? ext[TOKEN_EXT] : null;
   if (address === null) {
     if (!ext || !vendor) return next2;
-    const record57 = isRec2(vendor.exportRecord) ? vendor.exportRecord : null;
-    if (record57) delete record57.brandPage;
-    if (record57 && Object.keys(record57).length === 0) delete vendor.exportRecord;
+    const record58 = isRec2(vendor.exportRecord) ? vendor.exportRecord : null;
+    if (record58) delete record58.brandPage;
+    if (record58 && Object.keys(record58).length === 0) delete vendor.exportRecord;
     if (Object.keys(vendor).length === 0) delete ext[TOKEN_EXT];
     if (Object.keys(ext).length === 0) delete next2.$extensions;
     return next2;
@@ -40641,10 +40650,10 @@ async function buildExportMeta(host, manifest, profile2, inputs, opts) {
   const tool = clean2(manifest?.name) || clean2(manifest?.id);
   const toolId = clean2(manifest?.id);
   const toolVersion = clean2(manifest?.version);
-  const record57 = opts?.snapshot ? designRecordOf(opts.snapshot, manifest) : {};
+  const record58 = opts?.snapshot ? designRecordOf(opts.snapshot, manifest) : {};
   const brandSkills = brandSkillRecords(opts?.brandSkills);
   const partner = partnerRecord(opts?.partner);
-  const description = ["Made with https://lolly.tools", tool && `: ${toolCredit({ tool, ...record57 })}`, author && `by ${author}`].filter(Boolean).join(" ");
+  const description = ["Made with https://lolly.tools", tool && `: ${toolCredit({ tool, ...record58 })}`, author && `by ${author}`].filter(Boolean).join(" ");
   const meta = {
     software: "Lolly",
     // The tool's own page in the canonical share form (/t/<id>, engine/src/tool-url.ts)
@@ -40658,7 +40667,7 @@ async function buildExportMeta(host, manifest, profile2, inputs, opts) {
     contact,
     // '' if none
     description,
-    ...record57,
+    ...record58,
     // Beside the design-system record, never in the description: the description
     // is the one-line credit, and the skills are a record of guidance.
     ...brandSkills.length ? { brandSkills } : {},
@@ -40735,8 +40744,8 @@ function designRecordFrom(meta) {
     ...meta.partner ? { partner: structuredClone(meta.partner) } : {}
   };
 }
-function isEmptyDesignRecord(record57) {
-  return !record57 || !record57.designSystem && !record57.designVersion && !record57.themes?.length && !record57.brandSkills?.length && !record57.brandPage && !record57.partner;
+function isEmptyDesignRecord(record58) {
+  return !record58 || !record58.designSystem && !record58.designVersion && !record58.themes?.length && !record58.brandSkills?.length && !record58.brandPage && !record58.partner;
 }
 function recordedColourway(meta) {
   return meta?.themes?.find((t) => t.kind === "colourway");
@@ -40747,15 +40756,15 @@ function toolCredit(meta) {
   const colourway = recordedColourway(meta);
   return colourway ? `${tool} (${colourway.name} colourway)` : tool;
 }
-function designRecordWords(record57, opts = {}) {
-  if (!record57) return "";
+function designRecordWords(record58, opts = {}) {
+  if (!record58) return "";
   const parts = [];
-  if (record57.designSystem) parts.push(record57.designSystem.label);
-  if (record57.designVersion) parts.push(`Version ${record57.designVersion}`);
-  for (const t of record57.themes ?? []) parts.push(`${themeChoiceLabel(t)}: ${t.name}`);
-  const guided = opts.skills === false ? "" : guidedByWords(record57.brandSkills);
-  if (record57.brandPage && opts.page !== false) parts.push(`Brand page: ${record57.brandPage}`);
-  const partner = opts.partner === false ? "" : partnerWords(record57.partner);
+  if (record58.designSystem) parts.push(record58.designSystem.label);
+  if (record58.designVersion) parts.push(`Version ${record58.designVersion}`);
+  for (const t of record58.themes ?? []) parts.push(`${themeChoiceLabel(t)}: ${t.name}`);
+  const guided = opts.skills === false ? "" : guidedByWords(record58.brandSkills);
+  if (record58.brandPage && opts.page !== false) parts.push(`Brand page: ${record58.brandPage}`);
+  const partner = opts.partner === false ? "" : partnerWords(record58.partner);
   if (partner) parts.push(partner);
   if (guided) parts.push(`Guided by: ${guided}`);
   return parts.join(" \xB7 ");
@@ -44202,15 +44211,15 @@ async function prepareEmojiText(text14, style, packs, io, options2 = {}) {
       continue;
     }
     const value2 = resolution2.value;
-    const record57 = await artworkFor(value2, treatment, packs, io, cache5);
-    if ("reason" in record57) {
-      segments.push({ kind: "unresolved", text: span.text, label: value2.glyph.label, reason: record57.reason });
+    const record58 = await artworkFor(value2, treatment, packs, io, cache5);
+    if ("reason" in record58) {
+      segments.push({ kind: "unresolved", text: span.text, label: value2.glyph.label, reason: record58.reason });
       continue;
     }
     const key2 = cacheKey(value2.pack, value2.meaning, treatment);
     let source = used.get(key2);
     if (!source) {
-      source = { ...structuredClone(record57.base), occurrences: [] };
+      source = { ...structuredClone(record58.base), occurrences: [] };
       used.set(key2, source);
       census.push(source);
     }
@@ -44218,10 +44227,10 @@ async function prepareEmojiText(text14, style, packs, io, options2 = {}) {
     segments.push({
       kind: "emoji",
       text: span.text,
-      key: record57.key,
-      label: record57.label,
-      markup: emojiSvgMarkup(record57.svg, `${prefix}-${placement2++}`),
-      metrics: record57.metrics,
+      key: record58.key,
+      label: record58.label,
+      markup: emojiSvgMarkup(record58.svg, `${prefix}-${placement2++}`),
+      metrics: record58.metrics,
       source
     });
   }
@@ -44249,7 +44258,7 @@ async function artworkFor(value2, treatment, packs, io, cache5) {
   } catch {
     return { reason: "unsupported-metrics" };
   }
-  const record57 = {
+  const record58 = {
     svg,
     metrics,
     label: value2.glyph.label,
@@ -44270,8 +44279,8 @@ async function artworkFor(value2, treatment, packs, io, cache5) {
       changes: emojiSvgChanges(svg)
     }
   };
-  cache5.set(key2, record57);
-  return record57;
+  cache5.set(key2, record58);
+  return record58;
 }
 var em, meaningKey2, cacheKey;
 var init_emoji_inline = __esm({
@@ -46363,8 +46372,8 @@ __export(layout_preflight_exports, {
   checkDesignLayoutReceipt: () => checkDesignLayoutReceipt
 });
 function checkDesignLayoutReceipt(receipt, values, node) {
-  const record57 = receipt;
-  if (JSON.stringify(record57.values) !== JSON.stringify(
+  const record58 = receipt;
+  if (JSON.stringify(record58.values) !== JSON.stringify(
     Object.keys(values).sort().map((id5) => [id5, values[id5]])
   )) {
     throw new Error(
@@ -46374,7 +46383,7 @@ function checkDesignLayoutReceipt(receipt, values, node) {
   const root3 = node;
   const nodes = root3?.querySelectorAll ? Array.from(root3.querySelectorAll("[data-layout-receipt]")) : [];
   if (root3?.matches?.("[data-layout-receipt]")) nodes.push(root3);
-  if (!nodes.length || nodes.some((n7) => n7.getAttribute("data-layout-receipt") !== record57.stamp)) {
+  if (!nodes.length || nodes.some((n7) => n7.getAttribute("data-layout-receipt") !== record58.stamp)) {
     throw new Error(
       "Layout is still changing. Wait for the current layout to appear, then export again."
     );
@@ -46393,15 +46402,15 @@ __export(text_preflight_exports, {
 });
 function checkDesignTextReceipt(receipt, values, node) {
   if (!receipt) return;
-  const record57 = receipt;
-  if (record57.issues.length) throw new Error(`Text export needs attention: ${record57.issues.join(" ")}`);
-  if (JSON.stringify(record57.values) !== JSON.stringify(Object.keys(values).sort().map((id5) => [id5, values[id5]]))) {
+  const record58 = receipt;
+  if (record58.issues.length) throw new Error(`Text export needs attention: ${record58.issues.join(" ")}`);
+  if (JSON.stringify(record58.values) !== JSON.stringify(Object.keys(values).sort().map((id5) => [id5, values[id5]]))) {
     throw new Error("Text layout is still changing. Wait for the current text to appear, then export again.");
   }
   const root3 = node;
   const nodes = root3?.querySelectorAll ? Array.from(root3.querySelectorAll("[data-text-frame]")) : [];
   if (root3?.matches?.("[data-text-frame]")) nodes.push(root3);
-  for (const frame of record57.frames) {
+  for (const frame of record58.frames) {
     const copies = nodes.filter((node2) => node2.getAttribute("data-text-frame") === frame.id);
     if (!copies.length || copies.some((node2) => node2.getAttribute("data-text-layout") !== frame.stamp)) {
       throw new Error("Text layout is still changing. Wait for the current text to appear, then export again.");
@@ -54057,16 +54066,16 @@ function collectIngredientRecords(store) {
         } else if (RIGHTS_LABEL.test(ab.label)) {
           try {
             const map = decodeCbor(contentOf(store, ab));
-            if (map instanceof Map) for (const [label6, record57] of rightsEntries(map)) rights.set(label6, record57);
+            if (map instanceof Map) for (const [label6, record58] of rightsEntries(map)) rights.set(label6, record58);
           } catch {
           }
         }
       }
     }
-    for (const record57 of records) {
-      const bound = rights.get(record57.label);
-      if (bound) record57.rights = bound;
-      out.push(record57);
+    for (const record58 of records) {
+      const bound = rights.get(record58.label);
+      if (bound) record58.rights = bound;
+      out.push(record58);
     }
   }
   return out;
@@ -54180,37 +54189,37 @@ function readParentManifest(store, active) {
 }
 function ingredientRecord(manifest, label6, map) {
   const active = map.get("activeManifest") ?? map.get("c2pa_manifest");
-  const record57 = { manifest, label: label6, credentialed: active instanceof Map };
+  const record58 = { manifest, label: label6, credentialed: active instanceof Map };
   const activeUrl = active instanceof Map ? asText(active.get("url")) : void 0;
-  if (activeUrl) record57.activeManifest = activeUrl;
+  if (activeUrl) record58.activeManifest = activeUrl;
   const relationship = asText(map.get("relationship"));
-  if (relationship) record57.relationship = relationship;
+  if (relationship) record58.relationship = relationship;
   const title = asText(map.get("dc:title"));
-  if (title) record57.title = title;
+  if (title) record58.title = title;
   const format = asText(map.get("dc:format"));
-  if (format) record57.format = format;
+  if (format) record58.format = format;
   const instanceId = asText(map.get("instanceID"));
-  if (instanceId) record57.instanceId = instanceId;
+  if (instanceId) record58.instanceId = instanceId;
   const description = asText(map.get("description"));
-  if (description) record57.description = description;
+  if (description) record58.description = description;
   const informationalUri = asText(map.get("informationalURI"));
-  if (informationalUri) record57.informationalUri = informationalUri;
+  if (informationalUri) record58.informationalUri = informationalUri;
   const digitalSourceType = asText(map.get("digitalSourceType"));
-  if (digitalSourceType) record57.digitalSourceType = digitalSourceType;
+  if (digitalSourceType) record58.digitalSourceType = digitalSourceType;
   const data = map.get("data");
   const dataUrl2 = data instanceof Map ? asText(data.get("url")) : void 0;
   if (data instanceof Map && dataUrl2) {
-    record57.data = { url: dataUrl2 };
+    record58.data = { url: dataUrl2 };
     const alg = asText(data.get("alg"));
-    if (alg) record57.data.alg = alg;
+    if (alg) record58.data.alg = alg;
     const hash = data.get("hash");
-    if (hash instanceof Uint8Array) record57.data.hash = bytesToHex(hash);
+    if (hash instanceof Uint8Array) record58.data.hash = bytesToHex(hash);
     const dataFormat = asText(data.get("dc:format"));
-    if (dataFormat) record57.data.format = dataFormat;
+    if (dataFormat) record58.data.format = dataFormat;
     const size = data.get("size");
-    if (typeof size === "number" && Number.isInteger(size) && size >= 0) record57.data.size = size;
+    if (typeof size === "number" && Number.isInteger(size) && size >= 0) record58.data.size = size;
   }
-  return record57;
+  return record58;
 }
 function rightsEntries(map) {
   const sources = map.get("sources");
@@ -54222,7 +54231,7 @@ function rightsEntries(map) {
     const url = ingredient instanceof Map ? asText(ingredient.get("url")) : void 0;
     if (!url?.startsWith("self#jumbf=c2pa.assertions/")) continue;
     const modifications = source.get("modifications");
-    const record57 = {
+    const record58 = {
       creator: asText(source.get("creator")) ?? "",
       license: asText(source.get("license")) ?? "",
       licenseUrl: asText(source.get("licenseUrl")) ?? "",
@@ -54232,10 +54241,10 @@ function rightsEntries(map) {
       sourceHash: asText(source.get("sourceHash")) ?? ""
     };
     const revision = asText(source.get("revision"));
-    if (revision) record57.revision = revision;
+    if (revision) record58.revision = revision;
     const usedHash = asText(source.get("usedHash"));
-    if (usedHash) record57.usedHash = usedHash;
-    out.push([url.slice("self#jumbf=c2pa.assertions/".length), record57]);
+    if (usedHash) record58.usedHash = usedHash;
+    out.push([url.slice("self#jumbf=c2pa.assertions/".length), record58]);
   }
   return out;
 }
@@ -55118,8 +55127,8 @@ function readIntentRecord(content2) {
   if (!(map instanceof Map) || map.get("version") !== 1) return null;
   const { version: _version, ...fields2 } = Object.fromEntries(map);
   try {
-    const record57 = checkedIntentRecord(fields2);
-    return record57.prompt !== void 0 ? { ...record57, promptNote: INTENT_PROMPT_NOTE } : record57;
+    const record58 = checkedIntentRecord(fields2);
+    return record58.prompt !== void 0 ? { ...record58, promptNote: INTENT_PROMPT_NOTE } : record58;
   } catch {
     return null;
   }
@@ -56623,7 +56632,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     }
     const track = opts2.track !== false;
     const nothing = { replaced: 0, unresolved: 0, census: [] };
-    const record57 = (result2) => {
+    const record58 = (result2) => {
       const geometrySources = root3.querySelectorAll?.("[data-emoji-tool-source]");
       const combined = [...result2.census, ...portable, ...toolEmoji?.censusFor(Array.from(geometrySources ?? []).filter((element) => !element.closest?.("[data-export-hide]")).map((element) => element.getAttribute("data-emoji-tool-source") ?? "")) ?? []];
       const distinct = /* @__PURE__ */ new Map();
@@ -56651,7 +56660,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
         emojiTextChecked = text14;
       }
       if (!emojiTextDraws) {
-        record57(nothing);
+        record58(nothing);
         return { present: true, ...nothing };
       }
     }
@@ -56659,7 +56668,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     if (!style) {
       await loadEmojiSets();
       if (!emojiSets2?.length) {
-        record57(nothing);
+        record58(nothing);
         return { present: true, ...nothing };
       }
     }
@@ -56692,7 +56701,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       if (prior) prior.occurrences.push(...source.occurrences);
       else result.census.push(source);
     }
-    record57(result);
+    record58(result);
     if (!emojiSets2 && (style || result.replaced || result.unresolved)) void loadEmojiSets();
     return { present: true, ...result };
   }
@@ -56856,10 +56865,10 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       const snapshot = await recordSnapshot();
       if (!snapshot && !partnerFacts) return null;
       const on5 = await buildExportMeta(host, tool.manifest, profile2, model2, { ...snapshot ? { snapshot } : {}, ...partnerFacts ? { partner: partnerFacts } : {} });
-      const record57 = designRecordFrom(on5);
-      if (isEmptyDesignRecord(record57)) return null;
+      const record58 = designRecordFrom(on5);
+      if (isEmptyDesignRecord(record58)) return null;
       const off = await buildExportMeta(host, tool.manifest, profile2, model2);
-      return { record: record57, description: on5.description, plainDescription: off.description };
+      return { record: record58, description: on5.description, plainDescription: off.description };
     },
     get lastExportMeta() {
       return lastExportMeta ? structuredClone(lastExportMeta) : null;
@@ -61774,13 +61783,13 @@ function readXmp(text14, out) {
   if (creator && !out.fields.some((f) => f.label === "Creator")) out.fields.push({ label: "Creator", value: creator, group: "authorship", sensitive: true });
   const rights = grab(/<dc:rights>[\s\S]*?<rdf:li[^>]*>([\s\S]*?)<\/rdf:li>/i) || grab(/<dc:rights>([\s\S]*?)<\/dc:rights>/i);
   if (rights && !out.fields.some((f) => f.label === "Rights")) out.fields.push({ label: "Rights", value: rights, group: "authorship" });
-  const record57 = readDesignRecordXml(text14);
-  if (record57 && !out.fields.some((f) => f.source?.startsWith("XMP lolly:"))) {
-    if (record57.designSystem) out.fields.push({ label: "Design system", value: clip2(record57.designSystem.label), group: "software", source: "XMP lolly:DesignSystemLabel" });
-    if (record57.designVersion) out.fields.push({ label: "Design version", value: clip2(record57.designVersion), group: "software", source: "XMP lolly:DesignVersion" });
-    for (const t of record57.themes ?? []) out.fields.push({ label: themeChoiceLabel(t), value: clip2(t.name), group: "software", source: "XMP lolly:Themes" });
-    for (const s of record57.brandSkills ?? []) out.fields.push({ label: "Guided by", value: clip2(brandSkillLabel(s)), group: "software", source: "XMP lolly:BrandSkills" });
-    if (record57.brandPage) out.fields.push({ label: "Brand page", value: clip2(record57.brandPage), group: "software", source: "XMP lolly:BrandPage" });
+  const record58 = readDesignRecordXml(text14);
+  if (record58 && !out.fields.some((f) => f.source?.startsWith("XMP lolly:"))) {
+    if (record58.designSystem) out.fields.push({ label: "Design system", value: clip2(record58.designSystem.label), group: "software", source: "XMP lolly:DesignSystemLabel" });
+    if (record58.designVersion) out.fields.push({ label: "Design version", value: clip2(record58.designVersion), group: "software", source: "XMP lolly:DesignVersion" });
+    for (const t of record58.themes ?? []) out.fields.push({ label: themeChoiceLabel(t), value: clip2(t.name), group: "software", source: "XMP lolly:Themes" });
+    for (const s of record58.brandSkills ?? []) out.fields.push({ label: "Guided by", value: clip2(brandSkillLabel(s)), group: "software", source: "XMP lolly:BrandSkills" });
+    if (record58.brandPage) out.fields.push({ label: "Brand page", value: clip2(record58.brandPage), group: "software", source: "XMP lolly:BrandPage" });
   }
   const subject = /<dc:subject>([\s\S]*?)<\/dc:subject>/i.exec(text14)?.[1];
   if (subject && !out.fields.some((f) => f.label === "Keywords")) {
@@ -64635,7 +64644,14 @@ function validateDocument(target2, opts = {}) {
     }
     validateInputValue(input, value2, `/${input.id}`, errors, opts.fontFamilies);
   }
-  return { ok: !errors.length, errors, warnings: [] };
+  const warnings2 = [];
+  if (target2.manifest.id === "design" && Array.isArray(target2.value.boxes)) {
+    target2.value.boxes.forEach((row, index2) => {
+      const message2 = row && typeof row === "object" ? designOpacityFractionMessage(row.opacity) : null;
+      if (message2) warnings2.push({ path: `/boxes/${index2}/opacity`, message: message2 });
+    });
+  }
+  return { ok: !errors.length, errors, warnings: warnings2 };
 }
 function documentSchema(tool) {
   const manifest = "manifest" in tool ? tool.manifest : tool;
@@ -64729,8 +64745,8 @@ function tokenValuesFromModel(model2) {
 function semanticJson(value2) {
   if (value2 === null || typeof value2 !== "object") return JSON.stringify(value2) ?? "null";
   if (Array.isArray(value2)) return `[${value2.map(semanticJson).join(",")}]`;
-  const record57 = value2;
-  return `{${Object.keys(record57).sort().filter((key2) => record57[key2] !== void 0).map((key2) => `${JSON.stringify(key2)}:${semanticJson(record57[key2])}`).join(",")}}`;
+  const record58 = value2;
+  return `{${Object.keys(record58).sort().filter((key2) => record58[key2] !== void 0).map((key2) => `${JSON.stringify(key2)}:${semanticJson(record58[key2])}`).join(",")}}`;
 }
 function diffRecords(a, b) {
   const ak = new Set(Object.keys(a));
@@ -64809,6 +64825,7 @@ var DOCUMENT_API_VERSION, valid, invalid, empty, params, ids, asSet, tokenValues
 var init_document_api = __esm({
   "engine/src/document-api.ts"() {
     "use strict";
+    init_design_v1();
     init_inputs();
     init_input_schema();
     init_runtime();
@@ -79215,11 +79232,11 @@ function svgMetaBlock(meta) {
   if (rights) lines.push(`<dc:rights>${xmlEsc2(rights)}</dc:rights>`);
   lines.push(`<dc:publisher>${xmlEsc2(meta.software)}</dc:publisher>`);
   lines.push(`<dc:source>${xmlEsc2(meta.source)}</dc:source>`);
-  const record57 = designRecordXml(meta);
-  if (record57.length) {
+  const record58 = designRecordXml(meta);
+  if (record58.length) {
     const rdf = lines.findIndex((l) => l.startsWith("<rdf:RDF "));
     lines[rdf] = lines[rdf].replace(/>$/, ` xmlns:lolly="${LOLLY_XMP_NS}">`);
-    lines.push(...record57);
+    lines.push(...record58);
   }
   lines.push("</rdf:Description>", "</rdf:RDF>", "</metadata>");
   return lines.join("\n");
@@ -79543,8 +79560,8 @@ function carryIntoWebp(bytes2, tiff, xmp) {
 function buildExportXmp(meta) {
   if (!meta) return null;
   const rights = [meta.copyright].filter(Boolean).join(" \xB7 ");
-  const record57 = designRecordXml(meta);
-  if (!meta.author && !rights && !meta.license && !meta.software && !record57.length) return null;
+  const record58 = designRecordXml(meta);
+  if (!meta.author && !rights && !meta.license && !meta.software && !record58.length) return null;
   const li = (s) => `<rdf:li>${xmlEsc2(s)}</rdf:li>`;
   const parts = [];
   if (meta.software) parts.push(`<xmp:CreatorTool>${xmlEsc2(meta.software)}</xmp:CreatorTool>`);
@@ -79555,8 +79572,8 @@ function buildExportXmp(meta) {
     parts.push(`<photoshop:Credit>${xmlEsc2(meta.author)}</photoshop:Credit>`);
     parts.push(`<plus:Licensor><rdf:Seq><rdf:li rdf:parseType="Resource"><plus:LicensorName>${xmlEsc2(meta.author)}</plus:LicensorName></rdf:li></rdf:Seq></plus:Licensor>`);
   }
-  parts.push(...record57);
-  return '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"' + (record57.length ? ` xmlns:lolly="${LOLLY_XMP_NS}"` : "") + ">" + parts.join("") + "</rdf:Description></rdf:RDF></x:xmpmeta>";
+  parts.push(...record58);
+  return '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"' + (record58.length ? ` xmlns:lolly="${LOLLY_XMP_NS}"` : "") + ">" + parts.join("") + "</rdf:Description></rdf:RDF></x:xmpmeta>";
 }
 function insertPngXmp(png, meta) {
   try {
@@ -89734,8 +89751,8 @@ function rondoSongIngredient(args) {
     digitalSourceType: rondoDigitalSourceType(facts2)
   };
 }
-function isRondoSongIngredient(record57) {
-  return record57.informationalUri === RONDOCODE_URL && /^sha256:[0-9a-f]{64}$/.test(record57.instanceId ?? "") && (record57.description ?? "").startsWith("A rondocode song");
+function isRondoSongIngredient(record58) {
+  return record58.informationalUri === RONDOCODE_URL && /^sha256:[0-9a-f]{64}$/.test(record58.instanceId ?? "") && (record58.description ?? "").startsWith("A rondocode song");
 }
 function uniqueRondoIngredients(ingredients) {
   const seen = /* @__PURE__ */ new Set();
@@ -91670,11 +91687,18 @@ function corners(r5) {
     (_, i, arr) => i % 2 ? cy3 + arr[i - 1] * s + arr[i] * c : cx2 + arr[i] * c - arr[i + 1] * s
   );
 }
-function fromCorners(r5, b) {
+function fromCorners(r5, b, collapsed) {
+  const original = number2(r5.rot);
+  const turn2 = original * Math.PI / 180, ux = cos(turn2), uy = sin(turn2);
+  const alongW = (b[2] - b[0]) * ux + (b[3] - b[1]) * uy, alongH = (b[6] - b[0]) * -uy + (b[7] - b[1]) * ux;
+  if (collapsed && (alongW < 0 || alongH < 0)) {
+    const w2 = alongW < 0 ? 1 : hypot(b[2] - b[0], b[3] - b[1]), h2 = alongH < 0 ? 1 : hypot(b[6] - b[0], b[7] - b[1]);
+    collapsed.add(id2(r5));
+    return { ...r5, x: (b[0] + b[4]) / 2 - w2 / 2, y: (b[1] + b[5]) / 2 - h2 / 2, w: w2, h: h2, rot: original };
+  }
   const w = hypot(b[2] - b[0], b[3] - b[1]), h = hypot(b[6] - b[0], b[7] - b[1]);
   const x = (b[0] + b[4]) / 2 - w / 2, y = (b[1] + b[5]) / 2 - h / 2;
   const rot = atan2(b[3] - b[1], b[2] - b[0]) * 180 / Math.PI;
-  const original = number2(r5.rot);
   const dot = (b[2] - b[0]) * (b[6] - b[0]) + (b[3] - b[1]) * (b[7] - b[1]);
   if (Math.abs(dot) > Math.max(0.01, w * h * 1e-4))
     throw new Error("This layout produced a skewed rectangle that Design cannot represent.");
@@ -91686,6 +91710,32 @@ function fromCorners(r5, b) {
     h,
     rot: Math.abs(rot - original) < 1e-4 ? original : Math.abs(rot) < 1e-4 ? 0 : rot
   };
+}
+function settleFillMembers(req, answer, solve3) {
+  if (answer.bounds.length !== req.items.length + 1) return answer;
+  let nudged2 = false;
+  const items2 = req.items.map((item2, n7) => {
+    if (item2.hidden || item2.absolute) return item2;
+    const was = item2.bounds, now2 = answer.bounds[n7 + 1];
+    if (now2.length !== 8) return item2;
+    const b = [...was];
+    for (const [axis, far] of [[0, 2], [1, 6]]) {
+      if (item2.sizing[axis] !== "fill" || req.sizing[axis] !== "fixed") continue;
+      const extent2 = (c) => hypot(c[far] - c[0], c[far + 1] - c[1]);
+      if (extent2(was) < 1 || Math.abs(extent2(now2) - extent2(was)) > extent2(was) * 1e-6) continue;
+      const dx = (was[far] - was[0]) * 0.01, dy = (was[far + 1] - was[1]) * 0.01;
+      for (const corner of axis === 0 ? [2, 4] : [4, 6]) {
+        b[corner] = b[corner] - dx;
+        b[corner + 1] = b[corner + 1] - dy;
+      }
+      nudged2 = true;
+    }
+    return { ...item2, bounds: b };
+  });
+  if (!nudged2) return answer;
+  const second = solve3({ ...req, items: items2 });
+  if (second.bounds.length !== answer.bounds.length || second.bounds.some((b) => b.length !== 8 || b.some((n7) => !Number.isFinite(n7)))) return answer;
+  return second.bounds.some((b, n7) => b.some((value2, k) => Math.abs(value2 - answer.bounds[n7][k]) > 0.01)) ? second : answer;
 }
 function checkedGroupGeometry(row) {
   if (["x", "y", "w", "h", "rot"].some((field3) => !Number.isFinite(number2(row[field3])) || Math.abs(number2(row[field3])) > MAX_LAYOUT_SCALAR))
@@ -91991,7 +92041,9 @@ function createDesignLayoutEvaluator(solve3, measure3) {
       }
     try {
       let earlier;
+      const collapsed = /* @__PURE__ */ new Set();
       for (; passes2 < MAX_LAYOUT_PASSES; passes2++) {
+        collapsed.clear();
         const before = boxes2.map((r5) => [r5.x, r5.y, r5.w, r5.h, r5.rot].join(","));
         const beforeValues = boxes2.map((r5) => [r5.x, r5.y, r5.w, r5.h, r5.rot]);
         for (const group of intrinsicGroups) {
@@ -92060,7 +92112,7 @@ function createDesignLayoutEvaluator(solve3, measure3) {
           }
           let answer = entries.get(key2);
           if (!answer) {
-            answer = solve3(req);
+            answer = settleFillMembers(req, solve3(req), solve3);
             solved++;
             if (entries.size >= MAX_LAYOUT_SOLVER_CACHE_ENTRIES) {
               const first = entries.keys().next().value;
@@ -92096,11 +92148,11 @@ function createDesignLayoutEvaluator(solve3, measure3) {
             });
           if (result.length !== members.length + 1 || result.some((b) => b.length !== 8 || b.some((n7) => !Number.isFinite(n7))))
             throw new Error("Layout solver returned invalid bounds.");
-          const next2 = fromCorners(container, result[0]);
+          const next2 = fromCorners(container, result[0], collapsed);
           boxes2[index2] = next2;
           for (const [i, n7] of members.entries()) {
             const old = boxes2[n7];
-            const answerChild = fromCorners(old, result[i + 1]);
+            const answerChild = fromCorners(old, result[i + 1], collapsed);
             const nextChild = old.kind === "group" ? settleGroupGeometry(old, answerChild) : answerChild;
             boxes2[n7] = nextChild;
             if (old.kind === "group") carryGroupGeometry(old, nextChild, boxes2, children2, visit2);
@@ -92131,6 +92183,7 @@ function createDesignLayoutEvaluator(solve3, measure3) {
         throw new Error(
           "Layout did not settle within 16 passes. Check content and fill sizing dependencies."
         );
+      for (const layer of collapsed) throw new LayoutNoRoom(layer);
       for (const r5 of boxes2)
         if (r5.layoutOwner || boxes2[byId.get(String(r5.group))]?.kind === "group") {
           let o = owner3(r5);
@@ -92166,7 +92219,7 @@ function createDesignLayoutEvaluator(solve3, measure3) {
     } catch (e) {
       return {
         boxes: source,
-        findings: [{ id: "", code: "layout.evaluation", message: e.message }],
+        findings: [e instanceof LayoutNoRoom ? { id: e.layer, code: "layout.no-room", message: e.message } : { id: "", code: "layout.evaluation", message: e.message }],
         passes: passes2,
         solved,
         grids: []
@@ -92221,7 +92274,7 @@ function remapDesignLayout(rows3, tracks, copies) {
     tracks: tracks.filter((t) => copies.has(String(t.container))).map((t) => ({ ...t, container: copies.get(String(t.container)) }))
   };
 }
-var MAX_LAYOUT_LAYERS, MAX_LAYOUT_TRACKS, MAX_LAYOUT_OWNER_RECORDS, MAX_LAYOUT_SCALAR, MAX_LAYOUT_TEXT_LAYER_CHARS, MAX_LAYOUT_TEXT_DOCUMENT_CHARS, MAX_LAYOUT_TRACKS_PER_AXIS, MAX_LAYOUT_GRID_CELLS, MAX_LAYOUT_GRID_WORK, MAX_LAYOUT_PASSES, LAYOUT_SETTLE_TOLERANCE, MAX_LAYOUT_REFLOW_WORK, MAX_LAYOUT_SOLVER_CACHE_ENTRIES, MAX_LAYOUT_SOLVER_CACHE_BYTES, MAX_LAYOUT_PROJECTION_KEY_CHARS, MAX_LAYOUT_PROJECTIONS, hasDesignLayout, on2, number2, mode, owner, hierarchyOwner, id2, isText, inFlow, TIMING_FIELDS, withoutTiming, sides, limit2;
+var MAX_LAYOUT_LAYERS, MAX_LAYOUT_TRACKS, MAX_LAYOUT_OWNER_RECORDS, MAX_LAYOUT_SCALAR, MAX_LAYOUT_TEXT_LAYER_CHARS, MAX_LAYOUT_TEXT_DOCUMENT_CHARS, MAX_LAYOUT_TRACKS_PER_AXIS, MAX_LAYOUT_GRID_CELLS, MAX_LAYOUT_GRID_WORK, MAX_LAYOUT_PASSES, LAYOUT_SETTLE_TOLERANCE, MAX_LAYOUT_REFLOW_WORK, MAX_LAYOUT_SOLVER_CACHE_ENTRIES, MAX_LAYOUT_SOLVER_CACHE_BYTES, MAX_LAYOUT_PROJECTION_KEY_CHARS, MAX_LAYOUT_PROJECTIONS, hasDesignLayout, on2, number2, mode, owner, hierarchyOwner, id2, isText, inFlow, TIMING_FIELDS, withoutTiming, LayoutNoRoom, sides, limit2;
 var init_design_layout = __esm({
   "engine/src/design-layout.ts"() {
     "use strict";
@@ -92267,6 +92320,13 @@ var init_design_layout = __esm({
       "kf"
     ]);
     withoutTiming = (r5) => Object.fromEntries(Object.entries(r5).filter(([k]) => !TIMING_FIELDS.has(k)));
+    LayoutNoRoom = class extends Error {
+      layer;
+      constructor(layer) {
+        super(`Layer "${layer}" has no room: its container is smaller than its padding and other members.`);
+        this.layer = layer;
+      }
+    };
     sides = (r5, prefix) => ["Top", "Right", "Bottom", "Left"].map((k) => number2(r5[prefix + k]));
     limit2 = (r5, k) => r5[k] === "" || r5[k] == null ? null : Number(r5[k]);
   }
@@ -92562,9 +92622,9 @@ function rowAt(rows3, id5, path) {
     throw new Error(`${path}: layer "${id5}" ${matches3.length ? "is duplicated" : "does not exist"}.`);
   return matches3[0];
 }
-function anchorOf(record57, path) {
-  const before = record57.beforeId;
-  const after = record57.afterId;
+function anchorOf(record58, path) {
+  const before = record58.beforeId;
+  const after = record58.afterId;
   if (before !== void 0 && (typeof before !== "string" || !before.trim()))
     throw new Error(`${path}/beforeId: a stable layer id is required.`);
   if (after !== void 0 && (typeof after !== "string" || !after.trim()))
@@ -92573,9 +92633,9 @@ function anchorOf(record57, path) {
     throw new Error(`${path}: provide exactly one of beforeId or afterId.`);
   return before !== void 0 ? { side: "before", id: before } : { side: "after", id: after };
 }
-function optionalAnchorOf(record57, path) {
-  if (record57.beforeId === void 0 && record57.afterId === void 0) return null;
-  return anchorOf(record57, path);
+function optionalAnchorOf(record58, path) {
+  if (record58.beforeId === void 0 && record58.afterId === void 0) return null;
+  return anchorOf(record58, path);
 }
 function assertNewDesignId(rows3, value2, path) {
   if (typeof value2 !== "string" || !value2.trim())
@@ -92650,28 +92710,28 @@ function reorderDesignRow(rows3, id5, anchor, path, pages) {
   }
   rows3.splice(anchorNow + (anchor.side === "after" ? 1 : 0), 0, ...moving);
 }
-function reparentLayerRows(rows3, record57, path, options2) {
-  const target2 = rowAt(rows3, record57.id, `${path}/id`);
+function reparentLayerRows(rows3, record58, path, options2) {
+  const target2 = rowAt(rows3, record58.id, `${path}/id`);
   if (target2.row.kind === "frame")
     throw new Error(`${path}/id: artboards cannot be reparented.`);
   const graph = hierarchyOf(rows3, options2.pages);
-  const explicit = record57.parentId !== void 0;
-  if (explicit && record57.artboardId !== void 0) throw new Error(`${path}: choose parentId or artboardId.`);
-  const parentId = explicit ? record57.parentId : record57.artboardId;
+  const explicit = record58.parentId !== void 0;
+  if (explicit && record58.artboardId !== void 0) throw new Error(`${path}: choose parentId or artboardId.`);
+  const parentId = explicit ? record58.parentId : record58.artboardId;
   if (parentId !== null && (typeof parentId !== "string" || !parentId.trim())) throw new Error(`${path}/${explicit ? "parentId" : "artboardId"}: expected a stable parent id or null for the pasteboard.`);
   const destination = typeof parentId === "string" ? rowAt(rows3, parentId, `${path}/${explicit ? "parentId" : "artboardId"}`).row : null;
   if (destination && (!explicit && destination.kind !== "frame" || explicit && destination.kind !== "frame" && destination.kind !== "group" && destination.layout !== "flex" && destination.layout !== "grid")) throw new Error(`${path}/${explicit ? "parentId" : "artboardId"}: layer "${String(parentId)}" is not an ${explicit ? "owning container" : "artboard"}.`);
   const scope2 = designHierarchyDescendants(graph, /* @__PURE__ */ new Set([String(target2.row.id)]));
   if (scope2.has(String(parentId))) throw new Error(`${path}/parentId: a layer cannot be moved into its own subtree.`);
-  const pageId = record57.pageId === void 0 ? destination ? graph.pageById.get(String(destination.id)) : graph.pageById.get(String(target2.row.id)) : record57.pageId;
+  const pageId = record58.pageId === void 0 ? destination ? graph.pageById.get(String(destination.id)) : graph.pageById.get(String(target2.row.id)) : record58.pageId;
   if (typeof pageId !== "string" || !graph.pages.some((page3) => page3.id === pageId)) throw new Error(`${path}/pageId: choose an existing page.`);
-  if (options2.pages || rows3.some((row) => isRow(row) && row.pageId) || record57.pageId !== void 0) {
+  if (options2.pages || rows3.some((row) => isRow(row) && row.pageId) || record58.pageId !== void 0) {
     for (const row of rows3) if (isRow(row) && scope2.has(String(row.id))) row.pageId = pageId;
   }
   target2.row.group = destination?.kind === "group" ? parentId : "";
   target2.row.layoutOwner = destination && (destination.layout === "flex" || destination.layout === "grid") ? parentId : "";
   target2.row.frame = destination?.kind === "frame" && !target2.row.layoutOwner ? parentId : "";
-  const anchor = optionalAnchorOf(record57, path);
+  const anchor = optionalAnchorOf(record58, path);
   if (anchor) {
     reorderDesignRow(rows3, String(target2.row.id), anchor, path, options2.pages);
   } else {
@@ -92694,17 +92754,17 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
     const operation = value2[index2];
     if (!operation || typeof operation !== "object" || Array.isArray(operation))
       throw new Error(`${path}: operation must be an object.`);
-    const record57 = operation;
-    const op = record57.op;
+    const record58 = operation;
+    const op = record58.op;
     if (op !== "add" && op !== "duplicate" && op !== "remove" && op !== "reparent" && op !== "reorder")
       throw new Error(`${path}/op: expected add, duplicate, remove, reparent or reorder.`);
     const allowed = new Set(
       op === "add" ? ["op", "layer", "beforeId", "afterId"] : op === "duplicate" ? ["op", "id", "newId", "childIds", "beforeId", "afterId"] : op === "remove" ? ["op", "id", "cascade"] : op === "reparent" ? ["op", "id", "artboardId", "parentId", "pageId", "beforeId", "afterId"] : ["op", "id", "beforeId", "afterId"]
     );
-    const extra = Object.keys(record57).find((key2) => !allowed.has(key2));
+    const extra = Object.keys(record58).find((key2) => !allowed.has(key2));
     if (extra) throw new Error(`${path}/${extra}: unknown ${op} field.`);
     if (op === "add") {
-      const valueLayer = record57.layer;
+      const valueLayer = record58.layer;
       if (!valueLayer || typeof valueLayer !== "object" || Array.isArray(valueLayer))
         throw new Error(`${path}/layer: a layer object is required.`);
       const supplied = valueLayer;
@@ -92720,10 +92780,10 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
         h: fieldDefault("h", 200),
         ...supplied
       };
-      const hasAnchor = record57.beforeId !== void 0 || record57.afterId !== void 0;
+      const hasAnchor = record58.beforeId !== void 0 || record58.afterId !== void 0;
       if (!hasAnchor) rows3.push(layer);
       else {
-        const anchor = anchorOf(record57, path);
+        const anchor = anchorOf(record58, path);
         const relative2 = rowAt(rows3, anchor.id, `${path}/${anchor.side}Id`);
         if (!sameReorderDomain(layer, relative2.row, hierarchyOf([...rows3, layer], options2.pages)))
           throw new Error(`${path}: an added layer and its anchor must be siblings or two artboards.`);
@@ -92733,9 +92793,9 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
       continue;
     }
     if (op === "duplicate") {
-      const source = rowAt(rows3, record57.id, `${path}/id`);
-      const newId = assertNewDesignId(rows3, record57.newId, `${path}/newId`);
-      const anchor = optionalAnchorOf(record57, path) ?? {
+      const source = rowAt(rows3, record58.id, `${path}/id`);
+      const newId = assertNewDesignId(rows3, record58.newId, `${path}/newId`);
+      const anchor = optionalAnchorOf(record58, path) ?? {
         side: "after",
         id: String(source.row.id)
       };
@@ -92743,7 +92803,7 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
       const children2 = subtreeRows(rows3, String(source.row.id), options2.pages);
       const isContainer = isFrame2 || source.row.kind === "group" || source.row.layout === "flex" || source.row.layout === "grid";
       if ([source.row, ...children2].some((row) => row.textStory || row.layout === "grid")) throw new Error(`${path}: duplicating linked stories or grids requires copying their document metadata. Use the canvas duplicate action.`);
-      const childIdsValue = record57.childIds;
+      const childIdsValue = record58.childIds;
       if (!isContainer && childIdsValue !== void 0)
         throw new Error(`${path}/childIds: only a container duplicate may supply child ids.`);
       if (childIdsValue !== void 0 && (!childIdsValue || typeof childIdsValue !== "object" || Array.isArray(childIdsValue)))
@@ -92782,9 +92842,9 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
       continue;
     }
     if (op === "remove") {
-      const target2 = rowAt(rows3, record57.id, `${path}/id`);
+      const target2 = rowAt(rows3, record58.id, `${path}/id`);
       const children2 = subtreeRows(rows3, String(target2.row.id), options2.pages);
-      if (children2.length && record57.cascade !== true)
+      if (children2.length && record58.cascade !== true)
         throw new Error(`${path}/cascade: artboard "${String(target2.row.id)}" has ${children2.length} child layer${children2.length === 1 ? "" : "s"}; pass cascade:true to remove them.`);
       const removeIds = /* @__PURE__ */ new Set([target2.row.id, ...children2.map((row) => row.id)]);
       for (let rowIndex2 = rows3.length - 1; rowIndex2 >= 0; rowIndex2--) {
@@ -92794,12 +92854,12 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
       continue;
     }
     if (op === "reparent") {
-      reparentLayerRows(rows3, record57, path, options2);
+      reparentLayerRows(rows3, record58, path, options2);
       continue;
     }
-    const id5 = record57.id;
+    const id5 = record58.id;
     if (typeof id5 !== "string" || !id5.trim()) throw new Error(`${path}/id: a stable layer id is required.`);
-    reorderDesignRow(rows3, id5, anchorOf(record57, path), path, options2.pages);
+    reorderDesignRow(rows3, id5, anchorOf(record58, path), path, options2.pages);
   }
   if (rows3.some((row) => isRow(row) && (row.kind === "group" || row.pageId))) {
     const finding4 = hierarchyOf(rows3, options2.pages).findings[0];
@@ -92814,12 +92874,12 @@ function applyLayerPatches(sourceRows, value2, options2 = {}) {
     const patch = value2[index2];
     if (!patch || typeof patch !== "object" || Array.isArray(patch))
       throw new Error(`/layerPatches/${index2}: patch must be an object.`);
-    const record57 = patch;
-    const extra = Object.keys(record57).find((key2) => key2 !== "id" && key2 !== "set");
+    const record58 = patch;
+    const extra = Object.keys(record58).find((key2) => key2 !== "id" && key2 !== "set");
     if (extra) throw new Error(`/layerPatches/${index2}/${extra}: unknown patch field.`);
-    const id5 = record57.id;
+    const id5 = record58.id;
     if (typeof id5 !== "string" || !id5) throw new Error(`/layerPatches/${index2}/id: a stable layer id is required.`);
-    const set = record57.set;
+    const set = record58.set;
     if (!set || typeof set !== "object" || Array.isArray(set)) throw new Error(`/layerPatches/${index2}/set: fields must be an object.`);
     if (Object.hasOwn(set, "id")) throw new Error(`/layerPatches/${index2}/set/id: a stable layer id cannot be changed.`);
     const match = rowAt(rows3, id5, `/layerPatches/${index2}/id`);
@@ -102894,7 +102954,7 @@ async function recordApprovalInCredential(reviewed, format, opts) {
   if (!APPROVAL_RECORD_FORMATS.includes(fmt6) || sniffFormat(reviewed) !== (fmt6 === "jpg" ? "jpeg" : fmt6)) return { status: "not-recorded", reason: "no-route" };
   const ingredient = prepareC2paIngredient(reviewed);
   if (!ingredient) return { status: "not-recorded", reason: "no-credential" };
-  const record57 = { approvalId: opts.approvalId, decidedAt: opts.decidedAt, reviewedSha256: `sha256:${await sha256Hex3(reviewed)}` };
+  const record58 = { approvalId: opts.approvalId, decidedAt: opts.decidedAt, reviewedSha256: `sha256:${await sha256Hex3(reviewed)}` };
   let bytes2;
   try {
     bytes2 = await embedC2pa(reviewed, fmt6, {
@@ -102905,18 +102965,18 @@ async function recordApprovalInCredential(reviewed, format, opts) {
       authorship: "delivered",
       actions: [{ action: "c2pa.published" }],
       ingredients: [{ ...ingredient, relationship: "parentOf" }],
-      approval: record57
+      approval: record58
     });
   } catch (error2) {
     return { status: "not-recorded", reason: "write-failed", detail: error2.message };
   }
   const readback = await verifyC2pa(bytes2);
   const read = readback.approval;
-  if (readback.state !== "valid" || !read || read.approvalId !== record57.approvalId || read.decidedAt !== record57.decidedAt || read.reviewedSha256 !== record57.reviewedSha256) {
+  if (readback.state !== "valid" || !read || read.approvalId !== record58.approvalId || read.decidedAt !== record58.decidedAt || read.reviewedSha256 !== record58.reviewedSha256) {
     return { status: "not-recorded", reason: "readback-failed", detail: readback.reason ?? readback.checks.filter((c) => !c.ok).map((c) => c.code).join(", ") };
   }
   if (!artworkUnchanged(reviewed, bytes2, fmt6)) return { status: "not-recorded", reason: "artwork-changed" };
-  return { status: "recorded", bytes: bytes2, sha256: await sha256Hex3(bytes2), record: record57 };
+  return { status: "recorded", bytes: bytes2, sha256: await sha256Hex3(bytes2), record: record58 };
 }
 var APPROVAL_RECORD_FORMATS, hex3, sameBytes, normalise4;
 var init_c2pa_approval = __esm({
@@ -102989,22 +103049,22 @@ function creditFor(source) {
   pieces.push(changes.length ? `changes: ${changes.join(", ")}` : "unchanged");
   return `${pieces.join(", ")}.`;
 }
-function sourceFrom(record57) {
-  const rights = record57.rights;
+function sourceFrom(record58) {
+  const rights = record58.rights;
   const partial = {
-    title: record57.title,
+    title: record58.title,
     creator: rights?.creator,
     licence: rights?.license,
     licenceUrl: rights?.licenseUrl,
-    sourceUrl: rights?.sourceUrl ?? record57.data?.url,
+    sourceUrl: rights?.sourceUrl ?? record58.data?.url,
     modifications: rights?.modifications ? [...rights.modifications] : [],
     // A credentialed ingredient carries its own signed manifest, so the source
     // spoke for itself. A source ingredient was described by this exporter, and
     // saying so is the difference between a record and a signature.
-    assertedBy: record57.credentialed ? "source" : "exporter",
+    assertedBy: record58.credentialed ? "source" : "exporter",
     carried: {
       ingredient: true,
-      credentialed: record57.credentialed,
+      credentialed: record58.credentialed,
       // Nothing in a credential says whether a readable credit travels beside
       // the file, so this stays unknown rather than being assumed either way.
       readableCredit: "unknown"
@@ -103055,16 +103115,16 @@ function summaryFor2(report4, recorded2, credentialed) {
 function evaluateReuse(report4, context, options2 = {}) {
   const works = [];
   const uses = [];
-  for (const [index2, record57] of (report4.ingredients ?? []).entries()) {
-    const rights = record57.rights;
-    const id5 = record57.instanceId ?? rights?.sourceUrl ?? record57.data?.url ?? `ingredient-${index2 + 1}`;
+  for (const [index2, record58] of (report4.ingredients ?? []).entries()) {
+    const rights = record58.rights;
+    const id5 = record58.instanceId ?? rights?.sourceUrl ?? record58.data?.url ?? `ingredient-${index2 + 1}`;
     const work = {
       id: id5,
       creators: rights?.creator ? [{ name: rights.creator, role: "creator" }] : [],
-      rights: rights?.license ? [{ declaration: rights.license, url: rights.licenseUrl, assertedBy: record57.credentialed ? "source" : "exporter", evidence: "native-metadata", status: "parsed" }] : [{ declaration: "", assertedBy: "exporter", evidence: "native-metadata", status: "missing" }]
+      rights: rights?.license ? [{ declaration: rights.license, url: rights.licenseUrl, assertedBy: record58.credentialed ? "source" : "exporter", evidence: "native-metadata", status: "parsed" }] : [{ declaration: "", assertedBy: "exporter", evidence: "native-metadata", status: "missing" }]
     };
-    if (record57.title) work.title = record57.title;
-    const sourceUrl = rights?.sourceUrl ?? record57.data?.url;
+    if (record58.title) work.title = record58.title;
+    const sourceUrl = rights?.sourceUrl ?? record58.data?.url;
     if (sourceUrl) work.sourceUrl = sourceUrl;
     if (rights?.revision) work.revision = rights.revision;
     if (rights?.sourceHash) work.sourceHash = rights.sourceHash;
@@ -103086,21 +103146,21 @@ function readAssetRightsRecord(value2) {
   if (!value2 || typeof value2 !== "object" || Array.isArray(value2)) return null;
   const works = value2.works;
   if (Array.isArray(works)) return works.length ? readAssetRightsRecord(works[0]) : null;
-  const record57 = value2;
-  if (typeof record57.id !== "string") return null;
-  const creators = Array.isArray(record57.creators) ? record57.creators.filter((party) => !!party && typeof party === "object" && typeof party.name === "string").slice(0, 32) : [];
-  const rights = Array.isArray(record57.rights) ? record57.rights.filter((evidence) => !!evidence && typeof evidence === "object" && typeof evidence.declaration === "string").slice(0, 16) : [];
+  const record58 = value2;
+  if (typeof record58.id !== "string") return null;
+  const creators = Array.isArray(record58.creators) ? record58.creators.filter((party) => !!party && typeof party === "object" && typeof party.name === "string").slice(0, 32) : [];
+  const rights = Array.isArray(record58.rights) ? record58.rights.filter((evidence) => !!evidence && typeof evidence === "object" && typeof evidence.declaration === "string").slice(0, 16) : [];
   return {
-    id: record57.id,
-    ...typeof record57.title === "string" ? { title: record57.title } : {},
+    id: record58.id,
+    ...typeof record58.title === "string" ? { title: record58.title } : {},
     creators,
-    ...typeof record57.sourceUrl === "string" ? { sourceUrl: record57.sourceUrl } : {},
+    ...typeof record58.sourceUrl === "string" ? { sourceUrl: record58.sourceUrl } : {},
     // The two fields a derived file needs to bind the source's exact bytes,
     // kept only in the shape the credential writer accepts.
-    ...typeof record57.revision === "string" && record57.revision.length <= 256 ? { revision: record57.revision } : {},
-    ...typeof record57.sourceHash === "string" && SOURCE_HASH.test(record57.sourceHash) ? { sourceHash: record57.sourceHash } : {},
+    ...typeof record58.revision === "string" && record58.revision.length <= 256 ? { revision: record58.revision } : {},
+    ...typeof record58.sourceHash === "string" && SOURCE_HASH.test(record58.sourceHash) ? { sourceHash: record58.sourceHash } : {},
     rights,
-    ...Array.isArray(record57.grants) ? { grants: readGrants(record57.grants) } : {}
+    ...Array.isArray(record58.grants) ? { grants: readGrants(record58.grants) } : {}
   };
 }
 function readGrants(values) {
@@ -103136,13 +103196,13 @@ function instant(value2, end) {
 function assetUse(meta, { at: at2 } = {}) {
   const now2 = typeof at2 === "string" ? instant(at2, false) : null;
   if (now2 === null) return { usable: true, judged: false };
-  const record57 = readAssetRightsRecord(meta?.rights);
-  const terms2 = (record57?.grants ?? []).filter((grant) => grant.kind === "specific-permission" || grant.kind === "own-work").flatMap((grant) => {
+  const record58 = readAssetRightsRecord(meta?.rights);
+  const terms2 = (record58?.grants ?? []).filter((grant) => grant.kind === "specific-permission" || grant.kind === "own-work").flatMap((grant) => {
     const stamp3 = grant.expires === void 0 ? null : instant(grant.expires, true);
     return stamp3 === null ? [] : [{ until: grant.expires, stamp: stamp3 }];
   }).sort((a, b) => a.stamp - b.stamp || a.until.localeCompare(b.until));
   const term = terms2[0];
-  const holder = record57?.creators.find((party) => party.role === "owner" && party.name.trim())?.name.trim().slice(0, 256);
+  const holder = record58?.creators.find((party) => party.role === "owner" && party.name.trim())?.name.trim().slice(0, 256);
   if (term) return {
     usable: meta?.expired !== true && now2 <= term.stamp,
     judged: true,
@@ -103155,8 +103215,8 @@ function assetUse(meta, { at: at2 } = {}) {
 function assetLicenceDeclaration(meta) {
   const legacy = typeof meta?.license === "string" ? meta.license.trim() : "";
   if (legacy) return legacy;
-  const record57 = readAssetRightsRecord(meta?.rights);
-  const found = record57?.rights.find((evidence) => evidence.status !== "missing" && evidence.status !== "not-applicable" && evidence.declaration.trim());
+  const record58 = readAssetRightsRecord(meta?.rights);
+  const found = record58?.rights.find((evidence) => evidence.status !== "missing" && evidence.status !== "not-applicable" && evidence.declaration.trim());
   return found?.declaration.trim() ?? "";
 }
 function assetRightsNotices(value2) {
@@ -107625,24 +107685,24 @@ var init_data_import = __esm({
 
 // engine/src/file-data.ts
 function readDataOptions(raw) {
-  const record57 = raw;
+  const record58 = raw;
   const out = {};
   for (const [key2, allowed] of Object.entries(KNOWN_OPTIONS)) {
-    const value2 = record57[key2];
+    const value2 = record58[key2];
     if (value2 === void 0) continue;
     if (typeof value2 !== "string" || !allowed.includes(value2)) {
       throw new Error(`Unknown ${key2} choice. Use one of: ${allowed.join(", ")}.`);
     }
     out[key2] = value2;
   }
-  const sheet = record57.sheet;
+  const sheet = record58.sheet;
   if (sheet !== void 0) {
     const index2 = typeof sheet === "number" && Number.isSafeInteger(sheet) && sheet >= 0;
     const name = typeof sheet === "string" && sheet.length > 0 && sheet.length <= 255;
     if (!index2 && !name) throw new Error("Choose a worksheet by its position (0 for the first) or its exact name.");
     out.sheet = sheet;
   }
-  const all = record57.allSheets;
+  const all = record58.allSheets;
   if (all !== void 0) {
     if (typeof all !== "boolean") throw new Error("The all-worksheets choice must be true or false.");
     if (all && out.sheet !== void 0) throw new Error("Choose one worksheet or all worksheets, not both.");
@@ -109372,8 +109432,8 @@ function designSceneAssetIds(query2, manifest) {
     if (!Array.isArray(rows3)) continue;
     for (const row of rows3) {
       if (!row || typeof row !== "object" || Array.isArray(row)) continue;
-      const record57 = row;
-      for (const field3 of assetFields) add4(idOf2(record57[field3.id]));
+      const record58 = row;
+      for (const field3 of assetFields) add4(idOf2(record58[field3.id]));
     }
   }
   return out;
@@ -120553,14 +120613,14 @@ function swatchesFromColors(colors) {
     return [swatch];
   });
 }
-function withoutRoleTokens(record57) {
-  return Object.fromEntries(Object.entries(record57 ?? {}).filter(([path]) => !path.startsWith("color.role.") && !path.startsWith("color.chrome.")));
+function withoutRoleTokens(record58) {
+  return Object.fromEntries(Object.entries(record58 ?? {}).filter(([path]) => !path.startsWith("color.role.") && !path.startsWith("color.chrome.")));
 }
-function sortedRecord(record57) {
+function sortedRecord(record58) {
   const out = {};
-  if (!record57) return out;
-  for (const key2 of Object.keys(record57).sort(compareCodeUnits)) {
-    const value2 = record57[key2];
+  if (!record58) return out;
+  for (const key2 of Object.keys(record58).sort(compareCodeUnits)) {
+    const value2 = record58[key2];
     if (typeof value2 === "string") out[key2] = value2;
   }
   return out;
@@ -120643,10 +120703,10 @@ function themeKey(theme, look3) {
   const lookColors = look3 && theme.id === "look" && look3.id === theme.lookId ? sortedRecord(look3.colors) : null;
   return JSON.stringify([theme.id, theme.mode ?? null, theme.remap.map((row) => [row.from, row.to]), theme.lookId ?? null, theme.flipDark === true, lookColors]);
 }
-function hexRecord(record57) {
+function hexRecord(record58) {
   const out = {};
-  for (const key2 of Object.keys(record57).sort(compareCodeUnits)) {
-    const value2 = record57[key2];
+  for (const key2 of Object.keys(record58).sort(compareCodeUnits)) {
+    const value2 = record58[key2];
     if (typeof value2 === "string" && /^#?[0-9a-fA-F]{3,8}$/.test(value2.trim())) out[key2] = value2;
   }
   return out;
@@ -122051,7 +122111,7 @@ function carryForward(previous2, source, census) {
   const usedMemory = /* @__PURE__ */ new Set();
   const claimed = /* @__PURE__ */ new Set();
   const recorded2 = /* @__PURE__ */ new Set();
-  const record57 = (objectId, row, carriedBy) => {
+  const record58 = (objectId, row, carriedBy) => {
     if (recorded2.has(objectId)) return;
     recorded2.add(objectId);
     const entry2 = {
@@ -122108,7 +122168,7 @@ function carryForward(previous2, source, census) {
         usedMemory.add(found.index);
         carried.add(same.object.id);
         claimed.add(same.object.id);
-        record57(same.object.id, object5, "exact");
+        record58(same.object.id, object5, "exact");
         out.push({ ...found.memory, carriedBy: "exact" });
         continue;
       }
@@ -122117,7 +122177,7 @@ function carryForward(previous2, source, census) {
         usedMemory.add(moved.index);
         carried.add(same.object.id);
         claimed.add(same.object.id);
-        record57(same.object.id, object5, "exact");
+        record58(same.object.id, object5, "exact");
         out.push({ ...moved.memory, fingerprint: same.object.fingerprint, carriedBy: "exact" });
         continue;
       }
@@ -122131,7 +122191,7 @@ function carryForward(previous2, source, census) {
           usedMemory.add(byMemory.index);
           carried.add(only.object.id);
           claimed.add(only.object.id);
-          record57(only.object.id, object5, "fingerprint");
+          record58(only.object.id, object5, "fingerprint");
           out.push({ ...byMemory.memory, carriedBy: "fingerprint" });
           continue;
         }
@@ -122143,7 +122203,7 @@ function carryForward(previous2, source, census) {
         for (const id5 of members2) {
           carried.add(id5);
           claimed.add(id5);
-          record57(id5, object5, "group");
+          record58(id5, object5, "group");
         }
         out.push({ ...byMemory.memory, carriedBy: "group" });
         continue;
@@ -122159,7 +122219,7 @@ function carryForward(previous2, source, census) {
       for (const id5 of members) {
         carried.add(id5);
         claimed.add(id5);
-        record57(id5, object5, "group");
+        record58(id5, object5, "group");
       }
       continue;
     }
@@ -135658,10 +135718,10 @@ function withPreviewLink(text14, slot, ref2) {
   const slots = [...kept2.map((entry2) => [entry2.slot, entry2.ref]), [slot, plain]].slice(-PREVIEW_LINK_ENTRIES);
   return JSON.stringify({ v: 1, slots });
 }
-function mayHaveLostPicture(record57) {
-  if (!record57 || readPreviewRef(record57.preview)) return false;
-  if (typeof record57.thumb === "string" && record57.thumb) return false;
-  return typeof record57.formatVersion !== "number" || record57.formatVersion < 5;
+function mayHaveLostPicture(record58) {
+  if (!record58 || readPreviewRef(record58.preview)) return false;
+  if (typeof record58.thumb === "string" && record58.thumb) return false;
+  return typeof record58.formatVersion !== "number" || record58.formatVersion < 5;
 }
 var PREVIEW_TYPES, PREVIEW_ROUTES, PREVIEW_MAX_BYTES, MAX_SIDE, HEX32, PREVIEW_LINK_ENTRIES;
 var init_session_preview = __esm({
@@ -135681,8 +135741,8 @@ var init_session_preview = __esm({
 function sessionVersionStamp() {
   return { formatVersion: SESSION_FORMAT_VERSION, engineVersion: ENGINE_VERSION };
 }
-function sessionRightsDecisions(record57) {
-  const raw = record57?.rightsDecisions;
+function sessionRightsDecisions(record58) {
+  const raw = record58?.rightsDecisions;
   if (!Array.isArray(raw)) return null;
   const out = /* @__PURE__ */ new Map();
   for (const entry2 of raw.slice(0, 200)) {
@@ -135699,25 +135759,25 @@ function sessionRightsDecisions(record57) {
   }
   return out.size ? [...out.values()] : null;
 }
-function sessionEmojiStamp(record57) {
-  const stamp3 = record57?.emoji;
+function sessionEmojiStamp(record58) {
+  const stamp3 = record58?.emoji;
   if (!stamp3 || typeof stamp3 !== "object") return null;
   const { emoji, emojifx, emojistyle } = stamp3;
   if (typeof emoji !== "string" || !emoji.trim()) return null;
   return { emoji: emoji.trim(), emojifx: typeof emojifx === "string" ? emojifx.trim() : "", ...typeof emojistyle === "string" ? { emojistyle } : {} };
 }
-function sessionPreviewRef(record57) {
-  return readPreviewRef(record57?.preview);
+function sessionPreviewRef(record58) {
+  return readPreviewRef(record58?.preview);
 }
-function migrateSessionRecord(record57, log) {
-  if (!record57 || typeof record57 !== "object") return null;
-  const data = record57.data;
+function migrateSessionRecord(record58, log) {
+  if (!record58 || typeof record58 !== "object") return null;
+  const data = record58.data;
   if (data == null || typeof data !== "object") return null;
-  const raw = record57.formatVersion;
+  const raw = record58.formatVersion;
   const fromVersion = typeof raw === "number" && Number.isFinite(raw) ? raw : 0;
   if (fromVersion > SESSION_READER_VERSION) {
     log?.("warn", "saved session was written by a newer version of the app - reading it as-is", {
-      slot: record57.slot,
+      slot: record58.slot,
       recordFormatVersion: fromVersion,
       readerFormatVersion: SESSION_READER_VERSION
     });
@@ -139250,11 +139310,11 @@ function learningLinkAllowed(href) {
 }
 function validLearningRichText(value2) {
   let count4 = 0, size = 0;
-  const record57 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const record58 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   const keys2 = (v, allowed) => Object.keys(v).every((k) => allowed.includes(k));
   const blocks = ["paragraph", "heading", "bulletList", "orderedList", "blockquote"];
   const visit2 = (v, parent, depth) => {
-    if (!record57(v) || ++count4 > 1e4 || depth > 12 || !keys2(v, ["type", "attrs", "content", "marks", "text"]))
+    if (!record58(v) || ++count4 > 1e4 || depth > 12 || !keys2(v, ["type", "attrs", "content", "marks", "text"]))
       return false;
     const type = String(v.type);
     const allowed = parent === "" ? ["doc"] : ["paragraph", "heading"].includes(parent) ? ["text", "hardBreak"] : ["bulletList", "orderedList"].includes(parent) ? ["listItem"] : blocks;
@@ -139266,7 +139326,7 @@ function validLearningRichText(value2) {
       if (size > 1e5) return false;
     }
     if (v.attrs !== void 0) {
-      if (!record57(v.attrs)) return false;
+      if (!record58(v.attrs)) return false;
       if (type === "heading") {
         if (!keys2(v.attrs, ["level"]) || v.attrs.level !== 2 && v.attrs.level !== 3) return false;
       } else if (type === "orderedList") {
@@ -139279,16 +139339,16 @@ function validLearningRichText(value2) {
         return false;
       const seen = /* @__PURE__ */ new Set();
       for (const mark of v.marks) {
-        if (!record57(mark) || !keys2(mark, ["type", "attrs"]) || !["bold", "italic", "underline", "code", "link"].includes(String(mark.type)) || seen.has(mark.type))
+        if (!record58(mark) || !keys2(mark, ["type", "attrs"]) || !["bold", "italic", "underline", "code", "link"].includes(String(mark.type)) || seen.has(mark.type))
           return false;
         seen.add(mark.type);
         if (mark.type === "link") {
-          if (!record57(mark.attrs) || !keys2(mark.attrs, ["href", "target", "rel", "class"]) || typeof mark.attrs.href !== "string" || !learningLinkAllowed(mark.attrs.href))
+          if (!record58(mark.attrs) || !keys2(mark.attrs, ["href", "target", "rel", "class"]) || typeof mark.attrs.href !== "string" || !learningLinkAllowed(mark.attrs.href))
             return false;
           for (const k of ["target", "rel", "class"])
             if (mark.attrs[k] !== void 0 && mark.attrs[k] !== null && typeof mark.attrs[k] !== "string")
               return false;
-        } else if (mark.attrs !== void 0 && (!record57(mark.attrs) || Object.keys(mark.attrs).length))
+        } else if (mark.attrs !== void 0 && (!record58(mark.attrs) || Object.keys(mark.attrs).length))
           return false;
       }
     }
@@ -156659,10 +156719,10 @@ async function proposeProductionPatch(inputs, report4, plan) {
   }
   return null;
 }
-async function verifyProductionAcceptance(record57, report4, bytes2, contract2) {
-  if (record57.authority.kind !== "local-person") throw new Error("Governed decisions require the Work authority adapter.");
-  const expected = await acceptProduction(report4, bytes2, contract2, record57.authority, record57.exceptions);
-  if (productionJson(expected) !== productionJson(record57)) throw new Error("Acceptance is stale.");
+async function verifyProductionAcceptance(record58, report4, bytes2, contract2) {
+  if (record58.authority.kind !== "local-person") throw new Error("Governed decisions require the Work authority adapter.");
+  const expected = await acceptProduction(report4, bytes2, contract2, record58.authority, record58.exceptions);
+  if (productionJson(expected) !== productionJson(record58)) throw new Error("Acceptance is stale.");
 }
 var init_repair = __esm({
   "engine/src/production/repair.ts"() {
@@ -165003,8 +165063,8 @@ function checkOffsetTable(view, at2, what) {
   let end = at2 + 12 + 16 * count4;
   if (end > view.byteLength) throw new Woff2Error("bad-output", `The decoded ${what} has an incomplete table directory.`);
   for (let i = 0; i < count4; i++) {
-    const record57 = at2 + 12 + 16 * i;
-    const tableEnd = view.getUint32(record57 + 8) + view.getUint32(record57 + 12);
+    const record58 = at2 + 12 + 16 * i;
+    const tableEnd = view.getUint32(record58 + 8) + view.getUint32(record58 + 12);
     if (tableEnd > view.byteLength) throw new Woff2Error("bad-output", `A table in the decoded ${what} lies outside the file.`);
     end = Math.max(end, tableEnd);
   }
@@ -176166,14 +176226,14 @@ function readBrowserFreeText(path) {
     closeSync(fd);
   }
 }
-function browserFreeStatus(record57, tool) {
-  if (record57.tool.id !== tool.id) return { admitted: false, stale: `the record is for the ${record57.tool.id} tool` };
-  if (record57.verdict !== "resvg") return { admitted: false };
-  if (!record57.cases.some((c) => c.result === "inside") || record57.cases.some((c) => c.result === "outside" || c.result === "error")) {
+function browserFreeStatus(record58, tool) {
+  if (record58.tool.id !== tool.id) return { admitted: false, stale: `the record is for the ${record58.tool.id} tool` };
+  if (record58.verdict !== "resvg") return { admitted: false };
+  if (!record58.cases.some((c) => c.result === "inside") || record58.cases.some((c) => c.result === "outside" || c.result === "error")) {
     return { admitted: false, stale: "the record's cases do not support its verdict" };
   }
-  if (record57.tool.version !== tool.version) return { admitted: false, stale: `the record was measured on version ${record57.tool.version}, and the tool is now ${tool.version}` };
-  if (record57.tool.digest !== tool.digest) return { admitted: false, stale: "the tool's files changed since the record was measured" };
+  if (record58.tool.version !== tool.version) return { admitted: false, stale: `the record was measured on version ${record58.tool.version}, and the tool is now ${tool.version}` };
+  if (record58.tool.digest !== tool.digest) return { admitted: false, stale: "the tool's files changed since the record was measured" };
   return { admitted: true };
 }
 function readBrowserFreeRecord(id5) {
@@ -177090,12 +177150,12 @@ async function nodeCanvas() {
 function hostedDecodeLimits() {
   return { maxPixels: HOSTED_DECODE_MAX_PIXELS, budgetPixels: HOSTED_DECODE_BUDGET_PIXELS, used: 0, refusals: [], refused: [] };
 }
-function refuse3(limits, pic, record57, message2) {
+function refuse3(limits, pic, record58, message2) {
   limits.refusals?.push(message2);
   if (limits.refused) {
     const key2 = createHash6("sha256").update(pic.bytes).digest("hex");
-    const seen = limits.refused.find((r5) => r5.key === key2 && r5.limit === record57.limit);
-    if (!seen) limits.refused.push({ ...record57, key: key2, ...pic.source ? { source: pic.source } : {} });
+    const seen = limits.refused.find((r5) => r5.key === key2 && r5.limit === record58.limit);
+    if (!seen) limits.refused.push({ ...record58, key: key2, ...pic.source ? { source: pic.source } : {} });
     else if (!seen.source && pic.source) seen.source = pic.source;
   }
   throw new ImagePixelLimitError(message2);
@@ -177535,10 +177595,10 @@ __export(export_route_exports, {
 function nodeExportRouteChoice(env = process.env) {
   return parseDesignExportRouteChoice(env.LOLLY_EXPORT_ROUTE) ?? "auto";
 }
-function nodeRouteEnvironment(record57) {
-  if (!record57) return {};
-  const accepted = record57.accepted === BROWSER_FREE_ACCEPTED;
-  const base = record57.route ? designExportRouteFields(record57) : accepted && record57.renderer ? { renderer: String(record57.renderer).slice(0, 200) } : {};
+function nodeRouteEnvironment(record58) {
+  if (!record58) return {};
+  const accepted = record58.accepted === BROWSER_FREE_ACCEPTED;
+  const base = record58.route ? designExportRouteFields(record58) : accepted && record58.renderer ? { renderer: String(record58.renderer).slice(0, 200) } : {};
   return accepted ? { ...base, accepted: BROWSER_FREE_ACCEPTED } : base;
 }
 function nodeRasterRoute(format) {
@@ -177555,7 +177615,7 @@ var init_export_route = __esm({
     init_design_draw();
     nodeOperationsRoute = () => ({ route: "operations", renderer: designOperationsRenderer(DESIGN_DRAW_VERSION) });
     BROWSER_FREE_ACCEPTED = "browser-free render outside the measured set";
-    acceptedRoute = (record57) => ({ ...record57, accepted: BROWSER_FREE_ACCEPTED });
+    acceptedRoute = (record58) => ({ ...record58, accepted: BROWSER_FREE_ACCEPTED });
   }
 });
 
@@ -184449,19 +184509,19 @@ function createOffsetFitWorkspace(api) {
         const result = new DataView(api.memory.buffer);
         const pieces = [];
         for (let i = 0; i < length2; i++) {
-          const record57 = Array.from(
+          const record58 = Array.from(
             { length: 14 },
             (_, j) => result.getFloat64(output + i * 112 + j * 8, true)
           );
-          if (record57.some((v) => !Number.isFinite(v)) || ![0, 1].includes(record57[8]) || ![0, 1].includes(record57[11]))
+          if (record58.some((v) => !Number.isFinite(v)) || ![0, 1].includes(record58[8]) || ![0, 1].includes(record58[11]))
             throw new GeometryKernelError(
               "internal",
               "The fitting kernel returned invalid controls or source directions."
             );
           pieces.push({
-            curve: record57.slice(0, 8),
-            dirStart: record57[8] ? { x: record57[9], y: record57[10] } : null,
-            dirEnd: record57[11] ? { x: record57[12], y: record57[13] } : null
+            curve: record58.slice(0, 8),
+            dirStart: record58[8] ? { x: record58[9], y: record58[10] } : null,
+            dirEnd: record58[11] ? { x: record58[12], y: record58[13] } : null
           });
         }
         return pieces;
@@ -185003,6 +185063,10 @@ var init_layout_kernel = __esm({
 });
 
 // packages/node-shell/src/layout-kernel-node.ts
+var layout_kernel_node_exports = {};
+__export(layout_kernel_node_exports, {
+  loadLayoutKernel: () => loadLayoutKernel
+});
 import { existsSync as existsSync18 } from "node:fs";
 import { readFile as readFile22 } from "node:fs/promises";
 import { dirname as dirname8, join as join29 } from "node:path";
@@ -186278,8 +186342,8 @@ async function drawWithResvg(req, node, frameId) {
     const blob = await req.exportSvg(node, {
       convertPaths: true,
       ingredientSink: ingredients,
-      onExportRoute: (record57) => {
-        drawnFrom = record57;
+      onExportRoute: (record58) => {
+        drawnFrom = record58;
       }
     });
     svg = await blob.text();
@@ -189519,6 +189583,148 @@ var init_production2 = __esm({
   }
 });
 
+// packages/node-shell/src/check-sizes.ts
+function responsiveDocumentOf(bytes2) {
+  let text14;
+  try {
+    text14 = new TextDecoder().decode(bytes2);
+  } catch {
+    return null;
+  }
+  if (!text14.includes("$responsive")) return null;
+  let doc;
+  try {
+    doc = JSON.parse(text14);
+  } catch {
+    return null;
+  }
+  return record50(doc) && hasDesignResponsive(doc) ? doc : null;
+}
+function referenceLabel(doc) {
+  const holder = record50(doc.values) ? doc.values : doc;
+  const responsive2 = record50(holder.$responsive) ? holder.$responsive : record50(doc.$responsive) ? doc.$responsive : {};
+  const reference3 = Array.isArray(responsive2.reference) ? responsive2.reference : [];
+  return `${Number(reference3[0])}x${Number(reference3[1])}`;
+}
+function stagedBytes(doc, values) {
+  const holder = record50(doc.values) ? doc.values : doc;
+  const selection = holder.__tokenSelection ?? doc.__tokenSelection;
+  return new TextEncoder().encode(JSON.stringify({ values: { ...selection !== void 0 ? { __tokenSelection: selection } : {}, ...values } }));
+}
+async function checkResponsiveDocument(doc, bytes2, name, opts, check2, sha2563) {
+  const { sizes: _sizes, ...rest2 } = opts;
+  const ds = opts.designSystem ?? null;
+  const firstTheme = opts.theme ?? (Array.isArray(opts.themes) ? opts.themes[0] : void 0);
+  let brief2 = null;
+  let tokens3 = null;
+  if (ds) {
+    try {
+      brief2 = designBrief(ds.doc, opts.catalog ?? null, firstTheme ? { theme: firstTheme } : {});
+    } catch {
+      brief2 = null;
+    }
+    try {
+      tokens3 = createTokenSet(ds.doc, firstTheme ? { theme: firstTheme } : {});
+    } catch {
+      tokens3 = null;
+    }
+  }
+  const { loadLayoutKernel: loadLayoutKernel2 } = await Promise.resolve().then(() => (init_layout_kernel_node(), layout_kernel_node_exports));
+  const { createNodeTextShaper: createNodeTextShaper2, measureFontsFromBrief: measureFontsFromBrief2 } = await Promise.resolve().then(() => (init_text_measure(), text_measure_exports));
+  const fonts = measureFontsFromBrief2(brief2), shaper = createNodeTextShaper2();
+  const evaluate = createDesignLayoutEvaluator(await loadLayoutKernel2(), createDesignLayoutMeasurer(shaper, fonts, JSON.stringify(fonts), void 0, true));
+  const asked = opts.sizes?.length ? [...opts.sizes] : [void 0];
+  const runs2 = [];
+  for (const size of asked) {
+    const label6 = size?.id ?? referenceLabel(doc);
+    let staged;
+    try {
+      staged = await stageDesignDocument(doc, size, {
+        brief: brief2,
+        ...firstTheme ? { theme: firstTheme } : {},
+        ...tokens3 ? { tokens: tokens3 } : {},
+        ...opts.themes !== void 0 ? { themes: opts.themes } : {},
+        layout: { evaluate: (request3) => evaluate(request3.boxes, request3.tracks) },
+        measure: (row) => measureDesignText(textMeasureSpecOfRow(row, fonts), shaper)
+      });
+    } catch (error2) {
+      return check2(bytes2, name, { ...rest2, stagingError: error2 instanceof Error ? error2.message : String(error2) });
+    }
+    if (staged.findings.length) {
+      runs2.push({
+        label: label6,
+        refused: staged.findings.map((finding4) => ({
+          code: `design.${kebab(finding4.code)}`,
+          family: "structure",
+          severity: "error",
+          message: finding4.message,
+          ...finding4.id ? { layerId: finding4.id } : {},
+          size: label6,
+          suggestion: "Change the template so the layer has room at this size, or leave the size out of what the template serves.",
+          origin: { checker: "design-authoring", id: kebab(finding4.code) }
+        }))
+      });
+      continue;
+    }
+    const report4 = await check2(stagedBytes(doc, staged.values), name, rest2);
+    const notes = staged.notes.map((note2) => ({
+      code: `design.${note2.code}`,
+      family: "structure",
+      severity: "info",
+      message: note2.message,
+      path: note2.path.replace(/^\/values(?=\/|$)/, "") || "/",
+      origin: { checker: "design-authoring", id: note2.code }
+    }));
+    runs2.push({ label: label6, report: { ...report4, findings: [...notes, ...report4.findings].map((finding4) => ({ ...finding4, size: label6 })) } });
+  }
+  const findings = runs2.flatMap((run4) => run4.refused ?? run4.report.findings);
+  const families2 = {};
+  for (const family of FAMILIES) {
+    const states = runs2.map((run4) => run4.report?.families[family]);
+    const ran = states.filter((state2) => !!state2);
+    const state = ran.find((s) => s.state === "failed")?.state ?? ran.find((s) => s.state === "ran")?.state ?? ran[0]?.state ?? (family === "structure" ? "ran" : "skipped");
+    const reason2 = runs2.map((run4, index2) => {
+      const own5 = states[index2];
+      if (!own5) return `At ${run4.label}: ${family === "structure" ? "the template could not be staged." : "not checked, because the template could not be staged at this size."}`;
+      return `At ${run4.label}: ${own5.reason ?? own5.state}`;
+    }).join(" ");
+    const count4 = (severity) => findings.filter((f) => f.family === family && f.severity === severity).length;
+    families2[family] = { state, reason: reason2, error: count4("error"), warn: count4("warn"), info: count4("info") };
+  }
+  const outcomes = runs2.map((run4) => run4.report ? { outcome: run4.report.outcome, exitCode: run4.report.exitCode } : { outcome: "refused", exitCode: 4 });
+  const worst = WORST_FIRST.map((code) => outcomes.find((o) => o.exitCode === code)).find(Boolean) ?? outcomes[0];
+  const first = runs2.find((run4) => run4.report)?.report;
+  const summary = {
+    error: findings.filter((f) => f.severity === "error").length,
+    warn: findings.filter((f) => f.severity === "warn").length,
+    info: findings.filter((f) => f.severity === "info").length
+  };
+  return {
+    format: "lolly-check",
+    version: 1,
+    input: { ...first?.input ?? { kind: "design", name }, sha256: sha2563(bytes2) },
+    outcome: worst.outcome,
+    exitCode: worst.exitCode,
+    strict: opts.strict === true,
+    families: families2,
+    summary,
+    findings,
+    ...first?.fidelity ? { fidelity: first.fidelity } : {},
+    ...first && first.designSystem !== void 0 ? { designSystem: first.designSystem } : { designSystem: ds ? { origin: ds.origin, ...ds.profile ? { profile: ds.profile } : {}, ...ds.tokensAsset ? { tokensAsset: ds.tokensAsset } : {} } : null }
+  };
+}
+var record50, FAMILIES, WORST_FIRST, kebab;
+var init_check_sizes = __esm({
+  "packages/node-shell/src/check-sizes.ts"() {
+    "use strict";
+    init_src2();
+    record50 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    FAMILIES = ["structure", "render", "brand", "verify", "fidelity"];
+    WORST_FIRST = [1, 3, 4, 5, 0];
+    kebab = (code) => code.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+  }
+});
+
 // packages/node-shell/src/shell-startup.ts
 async function waitForShellStartup(page3, timeout = Math.max(SHELL_STARTUP_TIMEOUT_MS, webGpuTimeout() + 3e4)) {
   const settled = await page3.waitForFunction(
@@ -191047,7 +191253,7 @@ function checkInputKind(name) {
   return null;
 }
 function savedTokenSelection(value2) {
-  if (!record50(value2)) return void 0;
+  if (!record51(value2)) return void 0;
   const entries = Object.entries(value2);
   if (!entries.length || entries.length > 64 || !entries.every(([, v]) => typeof v === "string")) return void 0;
   return Object.fromEntries(entries);
@@ -191071,8 +191277,8 @@ function designFromJson(bytes2) {
     throw new CheckInputError("input.unreadable", "This JSON could not be parsed.");
   }
   if (Array.isArray(raw)) return { boxes: raw, values: { boxes: raw }, media: /* @__PURE__ */ new Map() };
-  const top = record50(raw) ? raw : {};
-  const values = record50(top.values) ? top.values : top;
+  const top = record51(raw) ? raw : {};
+  const values = record51(top.values) ? top.values : top;
   if (!Array.isArray(values.boxes))
     throw new CheckInputError("input.unsupported", "Supply a Design document: a boxes array, an object with boxes, or Design input values.");
   for (const key2 of ["$styles", "$theme", "$themes", "$fields", "$communication"]) if (values[key2] === void 0 && top[key2] !== void 0) values[key2] = top[key2];
@@ -191130,6 +191336,7 @@ function lowerDesignAuthoring(doc, ds, opts) {
     }
   }
   try {
+    if (opts.stagingError !== void 0) throw new Error(opts.stagingError);
     const firstTheme = opts.theme ?? (Array.isArray(opts.themes) ? opts.themes[0] : void 0);
     let tokens3 = null;
     if (ds) {
@@ -191162,7 +191369,7 @@ function lowerDesignAuthoring(doc, ds, opts) {
 function authoringInvalid(invalid4, boxes2) {
   const index2 = /^\/boxes\/(\d+)(?:\/|$)/.exec(invalid4.path);
   const row = index2 && Array.isArray(boxes2) ? boxes2[Number(index2[1])] : void 0;
-  const layerId = record50(row) && typeof row.id === "string" && row.id ? row.id : void 0;
+  const layerId = record51(row) && typeof row.id === "string" && row.id ? row.id : void 0;
   return {
     code: "design.authoring.invalid",
     family: "structure",
@@ -191189,9 +191396,9 @@ function assetIdsOf(boxes2) {
   const out = [];
   if (!Array.isArray(boxes2)) return out;
   for (const row of boxes2) {
-    if (!record50(row) || row.hidden === true || row.hidden === "true") continue;
+    if (!record51(row) || row.hidden === true || row.hidden === "true") continue;
     for (const value2 of Object.values(row)) {
-      const id5 = typeof value2 === "string" ? value2 : record50(value2) && typeof value2.id === "string" ? value2.id : "";
+      const id5 = typeof value2 === "string" ? value2 : record51(value2) && typeof value2.id === "string" ? value2.id : "";
       if (id5.startsWith("user/") || id5.startsWith("data:")) out.push(id5.startsWith("data:") ? "data:" : id5);
     }
   }
@@ -191233,9 +191440,9 @@ function colourResolver(doc, theme) {
   };
 }
 function unwrapContentInventory(raw) {
-  if (!record50(raw) || raw.version === "lolly/content-inventory-v1") return raw;
-  if (raw.command === "read" && record50(raw.result)) return raw.result;
-  if (record50(raw.inventory) && (raw.inventoryDelivery !== void 0 || raw.counts !== void 0)) return raw.inventory;
+  if (!record51(raw) || raw.version === "lolly/content-inventory-v1") return raw;
+  if (raw.command === "read" && record51(raw.result)) return raw.result;
+  if (record51(raw.inventory) && (raw.inventoryDelivery !== void 0 || raw.counts !== void 0)) return raw.inventory;
   return raw;
 }
 function contentInventoryProblems(value2) {
@@ -191245,10 +191452,10 @@ function contentInventoryProblems(value2) {
     return ok3;
   };
   const isStr = (v) => typeof v === "string";
-  if (!need(record50(value2), "/", "must be an object")) return out;
+  if (!need(record51(value2), "/", "must be an object")) return out;
   const inv = value2;
   need(inv.version === "lolly/content-inventory-v1", "/version", 'must be "lolly/content-inventory-v1"');
-  if (need(record50(inv.source), "/source", "must be an object")) {
+  if (need(record51(inv.source), "/source", "must be an object")) {
     const src = inv.source;
     need(isStr(src.name), "/source/name", "must be a string");
     for (const key2 of ["width", "height", "slides"]) need(typeof src[key2] === "number", `/source/${key2}`, "must be a number");
@@ -191257,34 +191464,34 @@ function contentInventoryProblems(value2) {
   if (need(Array.isArray(inv.slides), "/slides", "must be an array"))
     inv.slides.forEach((item2, i) => {
       const at2 = `/slides/${i}`;
-      if (!need(record50(item2), at2, "must be an object")) return;
+      if (!need(record51(item2), at2, "must be an object")) return;
       const slide = item2;
       need(Number.isInteger(slide.number), `${at2}/number`, "must be an integer");
       if (need(Array.isArray(slide.text), `${at2}/text`, "must be an array"))
         slide.text.forEach((entry2, j) => {
           const t = `${at2}/text/${j}`;
-          if (!need(record50(entry2), t, "must be an object")) return;
+          if (!need(record51(entry2), t, "must be an object")) return;
           const frame = entry2;
           for (const key2 of ["objectId", "role", "class", "plain"]) need(isStr(frame[key2]), `${t}/${key2}`, "must be a string");
           if (frame.readingIndex !== void 0) need(Number.isInteger(frame.readingIndex), `${t}/readingIndex`, "must be an integer");
           const box4 = frame.box;
-          if (need(record50(box4), `${t}/box`, "must be an object"))
+          if (need(record51(box4), `${t}/box`, "must be an object"))
             for (const key2 of ["x", "y", "width", "height"]) need(typeof box4[key2] === "number", `${t}/box/${key2}`, "must be a number");
         });
       if (need(Array.isArray(slide.tables), `${at2}/tables`, "must be an array"))
         slide.tables.forEach((table, j) => {
           need(
-            record50(table) && isStr(table.objectId) && Array.isArray(table.rows) && table.rows.every((r5) => Array.isArray(r5) && r5.every(isStr)),
+            record51(table) && isStr(table.objectId) && Array.isArray(table.rows) && table.rows.every((r5) => Array.isArray(r5) && r5.every(isStr)),
             `${at2}/tables/${j}`,
             "must have an objectId and rows of strings"
           );
         });
       const notes = slide.notes;
-      if (notes !== null && need(record50(notes), `${at2}/notes`, "must be null or an object")) {
+      if (notes !== null && need(record51(notes), `${at2}/notes`, "must be null or an object")) {
         const n7 = notes;
         need(isStr(n7.text), `${at2}/notes/text`, "must be a string");
         need(
-          Array.isArray(n7.paragraphs) && n7.paragraphs.every((p) => record50(p) && Array.isArray(p.lines) && p.lines.every(isStr)),
+          Array.isArray(n7.paragraphs) && n7.paragraphs.every((p) => record51(p) && Array.isArray(p.lines) && p.lines.every(isStr)),
           `${at2}/notes/paragraphs`,
           "must be paragraphs of string lines"
         );
@@ -191417,12 +191624,12 @@ async function renderFamily(input, opts, lookup4, layers, name, ds) {
   }
   if (answer.kind === "no-hook") return tierMissing(answer.reason);
   const value2 = answer.value;
-  if (!record50(value2) || value2.format !== "lolly-design-check-page" || value2.version !== 1 || !record50(value2.mounted) || !Array.isArray(value2.mounted.findings))
+  if (!record51(value2) || value2.format !== "lolly-design-check-page" || value2.version !== 1 || !record51(value2.mounted) || !Array.isArray(value2.mounted.findings))
     return tierMissing("The web shell did not open this document in the Design editor.");
   const mounted = value2.mounted;
   const missing = uncarriedPictures(input.boxes, lookup4, new Set(input.media.keys()));
-  const findings = mounted.findings.filter(record50).map((f) => checkFindingFromMounted(overMissingPicture(f, missing, lookup4), lookup4));
-  const checked2 = record50(mounted.checked) ? mounted.checked : {};
+  const findings = mounted.findings.filter(record51).map((f) => checkFindingFromMounted(overMissingPicture(f, missing, lookup4), lookup4));
+  const checked2 = record51(mounted.checked) ? mounted.checked : {};
   const notes = [
     `Checked ${plural8(Number(checked2.overflow) || 0, "text layer")} for clipping, ${Number(checked2.contrast) || 0} for contrast and ${Number(checked2.fonts) || 0} for font coverage.`
   ];
@@ -191500,13 +191707,13 @@ async function catalogPictureReader(profile2) {
   let byId;
   try {
     roots2 = contentRoots2(profile2 ? { profile: profile2 } : {});
-    byId = new Map(readAssetIndex2(roots2).assets.filter(record50).map((a) => [String(a.id), a]));
+    byId = new Map(readAssetIndex2(roots2).assets.filter(record51).map((a) => [String(a.id), a]));
   } catch {
     return () => null;
   }
   return (id5) => {
     const formats = byId.get(id5)?.formats;
-    const file = Array.isArray(formats) ? formats.find((f) => record50(f) && typeof f.url === "string" && RASTER_FORMATS2.has(String(f.format).toLowerCase())) : void 0;
+    const file = Array.isArray(formats) ? formats.find((f) => record51(f) && typeof f.url === "string" && RASTER_FORMATS2.has(String(f.format).toLowerCase())) : void 0;
     const path = file ? contentUrlFile2(String(file.url), roots2) : null;
     if (!path) return null;
     try {
@@ -191539,8 +191746,8 @@ async function imageResolutionFindings(input, opts, lookup4) {
   let measured = 0;
   let unread = 0;
   for (const [index2, row] of input.boxes.entries()) {
-    if (!record50(row) || typeof row.id !== "string" || row.hidden === true || row.hidden === "true") continue;
-    const raw = typeof row.image === "string" ? row.image : record50(row.image) && typeof row.image.id === "string" ? row.image.id : "";
+    if (!record51(row) || typeof row.id !== "string" || row.hidden === true || row.hidden === "true") continue;
+    const raw = typeof row.image === "string" ? row.image : record51(row.image) && typeof row.image.id === "string" ? row.image.id : "";
     if (!raw || /^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith("{") || raw.startsWith("/")) continue;
     const ref2 = stripAssetModifiers(raw);
     const w = finite8(row.w);
@@ -191555,7 +191762,7 @@ async function imageResolutionFindings(input, opts, lookup4) {
     const fit2 = row.fit === "cover" || row.fit === "fill" || row.fit === "none" || row.fit === "scale-down" ? row.fit : "contain";
     const sx = w / size.w;
     const sy = h / size.h;
-    const framing = record50(row.imageFraming) ? row.imageFraming : null;
+    const framing = record51(row.imageFraming) ? row.imageFraming : null;
     const zoom = framing ? Math.max(1, finite8(framing.zoom, 100)) / 100 : 1;
     const fitted = fit2 === "none" ? 1 : fit2 === "scale-down" ? Math.min(1, sx, sy) : fit2 === "contain" ? Math.min(sx, sy) : Math.max(sx, sy);
     const scale = fitted * zoom;
@@ -191593,8 +191800,8 @@ function uncarriedPictures(boxes2, lookup4, carried = /* @__PURE__ */ new Set())
   if (!Array.isArray(boxes2)) return [];
   const out = [];
   for (const row of boxes2) {
-    if (!record50(row) || typeof row.id !== "string" || row.hidden === true || row.hidden === "true") continue;
-    const ref2 = typeof row.image === "string" ? row.image : record50(row.image) && typeof row.image.id === "string" ? row.image.id : "";
+    if (!record51(row) || typeof row.id !== "string" || row.hidden === true || row.hidden === "true") continue;
+    const ref2 = typeof row.image === "string" ? row.image : record51(row.image) && typeof row.image.id === "string" ? row.image.id : "";
     if (!ref2.startsWith("user/") || carried.has(stripAssetModifiers(ref2))) continue;
     const place2 = lookup4.get(row.id);
     if (place2) out.push(place2);
@@ -191624,7 +191831,7 @@ function writingNote(writing) {
   return `Writing score ${writing.score}/100 (${writing.band}) over ${plural8(writing.textLayers, "text layer")}; it informs and does not change the exit code.${partial}${hidden5}`;
 }
 function verdict(families2, findings, strict, requiredTierMissing) {
-  if (FAMILIES.some((f) => families2[f].state === "failed")) return { outcome: "failed", exitCode: EXIT2.failed };
+  if (FAMILIES2.some((f) => families2[f].state === "failed")) return { outcome: "failed", exitCode: EXIT2.failed };
   if (requiredTierMissing) return { outcome: "failed", exitCode: EXIT2.unavailable };
   const counted = findings.filter((f) => !INFORM_ONLY_CODES.has(f.code));
   const errors = counted.some((f) => f.severity === "error");
@@ -191672,7 +191879,7 @@ function undecodable(report4) {
 function boxesInTheme(boxes2, doc, theme) {
   if (!Array.isArray(boxes2)) return boxes2;
   const rows3 = boxes2;
-  const linked = rows3.some((row) => record50(row) && typeof row.tokenLinks === "string" && row.tokenLinks.length > 2);
+  const linked = rows3.some((row) => record51(row) && typeof row.tokenLinks === "string" && row.tokenLinks.length > 2);
   if (!linked && !hasDesignColourRefs(rows3, LINKED_COLOUR_FIELDS.map((f) => f.id))) return boxes2;
   let set;
   try {
@@ -191686,7 +191893,7 @@ function tokenLinkFindings(boxes2, lookup4, theme) {
   if (!Array.isArray(boxes2)) return [];
   const out = [];
   boxes2.forEach((row, index2) => {
-    if (!record50(row)) return;
+    if (!record51(row)) return;
     const bad = [];
     for (const [field3, link] of Object.entries(readBlockTokenBindings(row.tokenLinks))) {
       if (!link.custom && (link.status === "unresolved" || link.status === "incompatible")) bad.push(`${field3} ${link.ref}`);
@@ -191785,6 +191992,10 @@ async function checkFile(bytes2, name, asked = {}) {
   const words4 = SURFACE_WORDS[opts.surface ?? "cli"];
   const strict = opts.strict === true;
   const isDocument = kind === "design" || kind === "lolly";
+  const responsive2 = kind === "design" && opts.stagingError === void 0 ? responsiveDocumentOf(bytes2) : null;
+  if (opts.sizes?.length && !responsive2)
+    throw new CheckInputError("input.unsupported", "A size applies to a responsive Design document (one with $responsive); this input has fixed artboards.");
+  if (responsive2) return checkResponsiveDocument(responsive2, bytes2, name, opts, checkFile, sha2562);
   const ds = isDocument ? opts.designSystem ?? null : null;
   if (ds && opts.theme) {
     const themes = themeNamesOf(ds.doc);
@@ -191792,7 +192003,7 @@ async function checkFile(bytes2, name, asked = {}) {
       throw new CheckInputError("input.unsupported", `The design system has no theme "${opts.theme}"; its themes are ${themes.join(", ")}.`);
   }
   if (isDocument) themesToCheck(ds, opts);
-  const families2 = Object.fromEntries(FAMILIES.map((f) => [f, familyState("skipped")]));
+  const families2 = Object.fromEntries(FAMILIES2.map((f) => [f, familyState("skipped")]));
   const findings = [];
   const input = { kind, name, sha256: sha2562(bytes2) };
   let fidelity;
@@ -191877,7 +192088,7 @@ async function checkFile(bytes2, name, asked = {}) {
           let textMeasurements;
           if (savedCommunication(lowered.doc.values) && houseRules.some((rule) => rule.kind === "required-line")) {
             const { measureDesignRowsReport: measureDesignRowsReport2, measureFontsFromTokens: measureFontsFromTokens2 } = await Promise.resolve().then(() => (init_text_measure(), text_measure_exports));
-            const rows3 = Array.isArray(boxes2) ? boxes2.filter(record50) : [];
+            const rows3 = Array.isArray(boxes2) ? boxes2.filter(record51) : [];
             const { hasDesignLayout: hasDesignLayout2 } = await Promise.resolve().then(() => (init_design_layout(), design_layout_exports));
             let layoutReadable = true;
             if (hasDesignLayout2(rows3)) {
@@ -192112,17 +192323,18 @@ async function checkFile(bytes2, name, asked = {}) {
     ...designSystem2 !== void 0 ? { designSystem: designSystem2 } : {}
   };
 }
-var EXIT2, FAMILIES, CHECK_MAX_INPUT_BYTES, SURFACE_WORDS, CheckInputError, record50, plural8, finite8, sha2562, zero, familyState, tierMissing, TEXT_MEASURE_CHECK_MAX_UNITS, IMAGE_MAX_UPSCALE, IMAGE_RESOLUTION_MAX_PICTURES, RASTER_FORMATS2, INFORM_ONLY_CODES, isFailed, LAYOUT_COLLECTORS, LINKED_COLOUR_FIELDS, DESIGN_CANVAS_BACKGROUND;
+var EXIT2, FAMILIES2, CHECK_MAX_INPUT_BYTES, SURFACE_WORDS, CheckInputError, record51, plural8, finite8, sha2562, zero, familyState, tierMissing, TEXT_MEASURE_CHECK_MAX_UNITS, IMAGE_MAX_UPSCALE, IMAGE_RESOLUTION_MAX_PICTURES, RASTER_FORMATS2, INFORM_ONLY_CODES, isFailed, LAYOUT_COLLECTORS, LINKED_COLOUR_FIELDS, DESIGN_CANVAS_BACKGROUND;
 var init_check = __esm({
   "packages/node-shell/src/check.ts"() {
     "use strict";
     init_src2();
     init_src2();
     init_src();
+    init_check_sizes();
     init_brand_system();
     init_src2();
     EXIT2 = { clean: 0, failed: 1, usage: 2, unavailable: 3, refused: 4, review: 5 };
-    FAMILIES = ["structure", "render", "brand", "verify", "fidelity"];
+    FAMILIES2 = ["structure", "render", "brand", "verify", "fidelity"];
     CHECK_MAX_INPUT_BYTES = 64e6;
     SURFACE_WORDS = {
       cli: {
@@ -192144,7 +192356,7 @@ var init_check = __esm({
         this.code = code;
       }
     };
-    record50 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record51 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     plural8 = (n7, one, many = `${one}s`) => `${n7} ${n7 === 1 ? one : many}`;
     finite8 = (v, fallback = 0) => {
       const n7 = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
@@ -192163,7 +192375,7 @@ var init_check = __esm({
     IMAGE_RESOLUTION_MAX_PICTURES = 500;
     RASTER_FORMATS2 = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "webp", "gif"]);
     INFORM_ONLY_CODES = /* @__PURE__ */ new Set([WRITING_SCORE_CODE]);
-    isFailed = (v) => record50(v) && typeof v.failed === "string" && Object.keys(v).length === 1;
+    isFailed = (v) => record51(v) && typeof v.failed === "string" && Object.keys(v).length === 1;
     LAYOUT_COLLECTORS = /* @__PURE__ */ new Set(["pixel-layout", "source-layout"]);
     LINKED_COLOUR_FIELDS = ["bg", "fg", "stroke", "shadowColor"].map((id5) => ({ id: id5, type: "color" }));
     DESIGN_CANVAS_BACKGROUND = "{color.semantic.surface}";
@@ -192239,7 +192451,7 @@ function rowSvg(row, bytesOf4, slideIndex, n7, opts) {
   const turn2 = Number.isFinite(rot) && rot % 360 !== 0 ? ` transform="rotate(${rot} ${box4.x + box4.w / 2} ${box4.y + box4.h / 2})"` : "";
   const group = (inner) => opacity < 1 || turn2 ? `<g${opacity < 1 ? ` opacity="${opacity}"` : ""}${turn2}>${inner}</g>` : inner;
   if (row.kind === "image" || row.kind === void 0 && typeof row.image === "string") {
-    const key2 = typeof row.image === "string" ? row.image : record53(row.image) && typeof row.image.id === "string" ? row.image.id : "";
+    const key2 = typeof row.image === "string" ? row.image : record54(row.image) && typeof row.image.id === "string" ? row.image.id : "";
     if (!key2) return { svg: "", picture: null };
     if (parseTreatedAssetId(key2).treatment) return { refused: `its picture ${key2} carries a photo look, which this measurement does not bake` };
     const bytes2 = bytesOf4(key2);
@@ -192317,14 +192529,14 @@ async function markInks(id5) {
   }
 }
 async function measureComposePhotos(spec, size, bytesOf4, marks, opts = {}) {
-  const slides = record53(spec) && Array.isArray(spec.slides) ? spec.slides : [];
+  const slides = record54(spec) && Array.isArray(spec.slides) ? spec.slides : [];
   const measured = /* @__PURE__ */ new Map();
   const { rasterizeSvgToRgba: rasterizeSvgToRgba2 } = await Promise.resolve().then(() => (init_raster3(), raster_exports));
   for (let index2 = 0; index2 < slides.length; index2 += 1) {
     const slide = slides[index2];
-    if (!record53(slide) || !Array.isArray(slide.under)) continue;
-    const deckFurniture = record53(spec) && record53(spec.furniture) ? spec.furniture : {};
-    const furniture = record53(slide.furniture) ? slide.furniture : {};
+    if (!record54(slide) || !Array.isArray(slide.under)) continue;
+    const deckFurniture = record54(spec) && record54(spec.furniture) ? spec.furniture : {};
+    const furniture = record54(slide.furniture) ? slide.furniture : {};
     const logoMode = furniture.logo ?? deckFurniture.logo ?? "auto";
     const omitted = [deckFurniture.omit, furniture.omit].some((list4) => Array.isArray(list4) && list4.includes("logo"));
     const tell = logoMode === "auto" && !omitted;
@@ -192332,7 +192544,7 @@ async function measureComposePhotos(spec, size, bytesOf4, marks, opts = {}) {
     let refused2 = null;
     const parts = [];
     for (const [n7, row] of slide.under.entries()) {
-      if (!record53(row)) continue;
+      if (!record54(row)) continue;
       const drawn3 = rowSvg(row, bytesOf4, index2, n7, opts);
       const box4 = boxOf6(row);
       const isPicture = row.kind === "image" || row.kind === void 0 && row.image !== void 0;
@@ -192378,12 +192590,12 @@ async function measureComposePhotos(spec, size, bytesOf4, marks, opts = {}) {
     inks
   };
 }
-var record53, PHOTO_COVER2, SCALE, ALIGN2, esc5, isRef3, hiddenRow;
+var record54, PHOTO_COVER2, SCALE, ALIGN2, esc5, isRef3, hiddenRow;
 var init_compose_photo_surface = __esm({
   "packages/node-shell/src/compose-photo-surface.ts"() {
     "use strict";
     init_src2();
-    record53 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record54 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     PHOTO_COVER2 = 0.9;
     SCALE = 0.25;
     ALIGN2 = {
@@ -192450,7 +192662,7 @@ async function designSystemOf(opts) {
   return { doc: profile2.doc, origin: "profile", ...profile2.label ? { name: profile2.label } : {} };
 }
 function masterFromFile(value2, path) {
-  const candidate = record54(value2) && Array.isArray(value2.masters) ? value2.masters[0] : value2;
+  const candidate = record55(value2) && Array.isArray(value2.masters) ? value2.masters[0] : value2;
   if (!isUsableMaster(candidate))
     throw new DesignComposeError("master.unreadable", `${path} holds no slide master this build can use: a masters.json ({version: 1, masters: [...]}) or one master with id, size, archetypes, furniture, typeScale and logo.`);
   return candidate;
@@ -192583,7 +192795,7 @@ function assetsOf2(rows3, read) {
   const needed = [];
   const seen = /* @__PURE__ */ new Set();
   for (const row of rows3) {
-    if (!record54(row) || !("image" in row)) continue;
+    if (!record55(row) || !("image" in row)) continue;
     const key2 = parseTreatedAssetId(imageId3(row.image)).baseId;
     if (!key2 || seen.has(key2)) continue;
     seen.add(key2);
@@ -192609,9 +192821,9 @@ function pictureBytes(key2, read, given2) {
 }
 function logoMarks(logos, brief2) {
   const out = Object.values(logos).filter((v) => typeof v === "string" && !!v);
-  const rules = record54(brief2) && record54(brief2.logos) && Array.isArray(brief2.logos.rules) ? brief2.logos.rules : [];
+  const rules = record55(brief2) && record55(brief2.logos) && Array.isArray(brief2.logos.rules) ? brief2.logos.rules : [];
   for (const rule of rules) {
-    const params2 = record54(rule) && record54(rule.parameters) ? rule.parameters : {};
+    const params2 = record55(rule) && record55(rule.parameters) ? rule.parameters : {};
     for (const key2 of ["photo", "dark", "light"]) if (Array.isArray(params2[key2])) out.push(...params2[key2].filter((v) => typeof v === "string"));
   }
   return [...new Set(out)];
@@ -192701,7 +192913,7 @@ async function fitDocument(rows3, report4, master, brief2, mode3, maxUnits) {
 }
 function specOf(raw, opts) {
   const spec = Array.isArray(raw) ? { slides: raw } : raw;
-  if (!record54(spec) || !Array.isArray(spec.slides))
+  if (!record55(spec) || !Array.isArray(spec.slides))
     throw new DesignComposeError("spec.invalid", 'A compose spec is an object with a slides array (or the slides array itself): {"slides": [{"archetype": "title", "slots": {"title": "..."}}]}.');
   if (!spec.slides.length) throw new DesignComposeError("spec.invalid", "/slides: name at least one slide.");
   const out = { ...spec };
@@ -192730,7 +192942,7 @@ async function composeDesign(spec, opts = {}) {
     ...resolved2.logos ? { logos: resolved2.logos } : {},
     inventory: read.inventory,
     brief: resolved2.brief,
-    ...record54(composeSpec.$styles) ? { styles: composeSpec.$styles } : {}
+    ...record55(composeSpec.$styles) ? { styles: composeSpec.$styles } : {}
   };
   const unmeasuredPhotos = [];
   const logos = resolved2.logos;
@@ -192797,7 +193009,7 @@ async function composeArchetypeListing(opts = {}) {
 async function listComposeArchetypes(opts = {}) {
   return (await composeArchetypeListing(opts)).archetypes;
 }
-var DesignComposeError, COMPOSE_DEFAULT_SIZE, COMPOSE_MAX_SIDE, record54, imageId3, clips;
+var DesignComposeError, COMPOSE_DEFAULT_SIZE, COMPOSE_MAX_SIDE, record55, imageId3, clips;
 var init_design_compose2 = __esm({
   "packages/node-shell/src/design-compose.ts"() {
     "use strict";
@@ -192820,8 +193032,8 @@ var init_design_compose2 = __esm({
     };
     COMPOSE_DEFAULT_SIZE = Object.freeze({ width: 1920, height: 1080 });
     COMPOSE_MAX_SIDE = 16384;
-    record54 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-    imageId3 = (value2) => typeof value2 === "string" ? value2 : record54(value2) && typeof value2.id === "string" ? value2.id : "";
+    record55 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    imageId3 = (value2) => typeof value2 === "string" ? value2 : record55(value2) && typeof value2.id === "string" ? value2.id : "";
     clips = (m2) => m2.overflow?.clipped === true;
   }
 });
@@ -198348,21 +198560,21 @@ function sessionFilePath(stateDir2, slot) {
 async function readSessionRecord(stateDir2, slot) {
   try {
     const raw = JSON.parse(await readFile18(sessionFilePath(stateDir2, slot), "utf8"));
-    const record57 = normalise5(raw);
-    return record57 ? withFoundPicture(stateDir2, record57) : null;
+    const record58 = normalise5(raw);
+    return record58 ? withFoundPicture(stateDir2, record58) : null;
   } catch {
     return null;
   }
 }
 var linkFile = (stateDir2, workKey) => join23(sessionsDir(stateDir2), "previews", previewLinkName(workKey));
-async function withFoundPicture(stateDir2, record57) {
-  if (!mayHaveLostPicture(record57)) return record57;
+async function withFoundPicture(stateDir2, record58) {
+  if (!mayHaveLostPicture(record58)) return record58;
   try {
-    const ref2 = readPreviewLink(await readFile18(linkFile(stateDir2, await sessionWorkKey(record57.data)), "utf8"), record57.slot);
-    if (ref2 && (await stat3(sessionPicturePath(stateDir2, ref2))).isFile()) return { ...record57, thumb: null, preview: ref2 };
+    const ref2 = readPreviewLink(await readFile18(linkFile(stateDir2, await sessionWorkKey(record58.data)), "utf8"), record58.slot);
+    if (ref2 && (await stat3(sessionPicturePath(stateDir2, ref2))).isFile()) return { ...record58, thumb: null, preview: ref2 };
   } catch {
   }
-  return record57;
+  return record58;
 }
 async function writeLink(stateDir2, slot, data, ref2) {
   try {
@@ -198418,7 +198630,7 @@ async function writeSessionRecord(stateDir2, write) {
   const prior = await readSessionRecord(stateDir2, write.slot);
   if (write.expectedUpdatedAt !== void 0 && (prior?.updatedAt ?? null) !== write.expectedUpdatedAt) throw new SessionConflictError();
   const now2 = new Date(Math.max(Date.now(), Date.parse(prior?.updatedAt ?? "") + 1 || 0)).toISOString();
-  const record57 = {
+  const record58 = {
     slot: write.slot,
     toolId: write.toolId ?? write.data.__toolId,
     toolVersion: write.toolVersion ?? write.data.__toolVersion,
@@ -198436,7 +198648,7 @@ async function writeSessionRecord(stateDir2, write) {
   const path = sessionFilePath(stateDir2, write.slot);
   const temp = `${path}.${randomUUID3()}.tmp`;
   try {
-    await writeFile3(temp, JSON.stringify(record57, null, 2), { mode: 384, flag: "wx" });
+    await writeFile3(temp, JSON.stringify(record58, null, 2), { mode: 384, flag: "wx" });
     if (write.expectedUpdatedAt !== void 0) {
       const latest = await readSessionRecord(stateDir2, write.slot);
       if ((latest?.updatedAt ?? null) !== write.expectedUpdatedAt) throw new SessionConflictError();
@@ -198445,8 +198657,8 @@ async function writeSessionRecord(stateDir2, write) {
   } finally {
     await rm2(temp, { force: true });
   }
-  if (record57.preview) await writeLink(stateDir2, record57.slot, record57.data, record57.preview);
-  return record57;
+  if (record58.preview) await writeLink(stateDir2, record58.slot, record58.data, record58.preview);
+  return record58;
 }
 async function deleteSessionRecord(stateDir2, slot) {
   try {
@@ -200602,13 +200814,13 @@ function credentialText(readback) {
   if (days !== asked) return `Content Credentials: in this file, but the certificate runs ${days} days, not the ${asked} asked for.`;
   return `Content Credentials: in this file, ${selfSigned ? "self-signed, " : ""}valid for ${days} days.`;
 }
-function designRecordText(record57) {
-  const words4 = designRecordWords(record57, { skills: false, page: false });
-  const guided = guidedByWords(record57?.brandSkills);
+function designRecordText(record58) {
+  const words4 = designRecordWords(record58, { skills: false, page: false });
+  const guided = guidedByWords(record58?.brandSkills);
   const said = [
     words4 && `Recorded the design system: ${words4}.`,
     guided && `Recorded as guided by: ${guided}.`,
-    record57?.brandPage && `Recorded the brand page address: ${record57.brandPage}.`
+    record58?.brandPage && `Recorded the brand page address: ${record58.brandPage}.`
   ].filter(Boolean);
   return said.length ? `${said.join(" ")} Pass madeWith: false to leave the record out.` : "";
 }
@@ -200870,8 +201082,8 @@ async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, producti
         onTextReport: (report4) => textReports.push(report4),
         ...sized,
         ingredientSink: drawn3.pictures,
-        onExportRoute: (record57) => {
-          drawn3.route = record57;
+        onExportRoute: (record58) => {
+          drawn3.route = record58;
         },
         ...resvg ? { onDraftMark: (on5) => {
           resvg.facts.draftMark = on5;
@@ -201184,7 +201396,7 @@ async function credentialAndRecord(out, o) {
   let bytes2 = out.bytes;
   const inFile = out.tier.startsWith("B") ? await recordedDesignInFile(out.bytes, o.exportFmt) : o.recorded;
   const skills = out.tier.startsWith("B") && o.merged.madeWith !== false ? o.merged.brandSkills ?? [] : [];
-  const record57 = skills.length ? { ...inFile ?? {}, brandSkills: skills } : inFile;
+  const record58 = skills.length ? { ...inFile ?? {}, brandSkills: skills } : inFile;
   let stamped = false;
   if (!o.sampled && o.merged.c2pa?.on && C2PA_FORMATS.includes(o.exportFmt) && !(o.exportFmt === "pdf" && o.merged.password)) {
     let carried = null;
@@ -201197,7 +201409,7 @@ async function credentialAndRecord(out, o) {
     } catch {
     }
     try {
-      bytes2 = await stampC2pa(bytes2, o.exportFmt, o.manifest, o.values, o.merged, o.placed, record57, out.tier.startsWith("B") ? null : o.drawn ?? null, carried);
+      bytes2 = await stampC2pa(bytes2, o.exportFmt, o.manifest, o.values, o.merged, o.placed, record58, out.tier.startsWith("B") ? null : o.drawn ?? null, carried);
       stamped = true;
     } catch (e) {
       o.warnings.push(`Content Credentials not attached - ${e.message}`);
@@ -205294,6 +205506,7 @@ async function callRead(args, env = process.env, limits = structuredLimitsFor(en
 
 // services/mcp/src/check.ts
 init_check();
+init_src2();
 init_design_brief2();
 
 // schemas/check-report-v1.schema.json
@@ -205582,6 +205795,11 @@ var check_report_v1_schema_default = {
           type: "string",
           minLength: 1,
           description: "The token theme the finding was found in, when one report checks a document in more than one theme (plan 291 W4)."
+        },
+        size: {
+          type: "string",
+          minLength: 1,
+          description: "The size a responsive document was staged at when the finding was found: a size id, or width x height in px."
         },
         origin: {
           $ref: "#/$defs/origin"
@@ -205942,7 +206160,7 @@ var fileArg = (description, name) => ({
 function checkToolDef(p) {
   return {
     name: "lolly_check",
-    description: `Check a Design document, a .lolly or an export (.pdf, .pptx, .png, .jpg, .webp, .svg) with every check Lolly has, in one findings list: structure, render (clipping, contrast and font coverage in the painted editor; unavailable on a server with no browser), brand (this server's design system and the house rules its brand pack declares; read lolly://design-context first), Verify (layout clues from the layers, or from the file for an export; no OCR), and fidelity to a source deck or a lolly_read inventory. Each finding has a stable code, a severity, the layer id where there is one, the message the app shows and a fix where one is safe. For a document, Verify also carries the writing score of its visible text (verify.writing-score, the score Verify shows for text: info below the strong band, warn at it, never error); the score is a signal, not a verdict, and never changes exitCode. Read the house-rule findings and the writing score as creation feedback: revise the layers they name, then check again. They inform and never block. exitCode is the code lolly check exits with: 0 clean, 5 to review, 4 refused, 3 no browser under browser: "require" (a document only; an export has no render family), 1 a family failed or nothing could be decoded. Files ${FILE_SIZE_NOTE}, and up to 100 slides or PDF pages per file on a hosted server; on a hosted server the file and the source travel in one request, so pass inventory rather than the source deck there.`,
+    description: `Check a Design document, a .lolly or an export (.pdf, .pptx, .png, .jpg, .webp, .svg) with every check Lolly has, in one findings list: structure, render (clipping, contrast and font coverage in the painted editor; unavailable on a server with no browser), brand (this server's design system and the house rules its brand pack declares; read lolly://design-context first), Verify (layout clues from the layers, or from the file for an export; no OCR), and fidelity to a source deck or a lolly_read inventory. Each finding has a stable code, a severity, the layer id where there is one, the message the app shows and a fix where one is safe. A responsive document ($responsive) is staged before the check: at size, at each size of sizes, or at the size the template was drawn at. Each finding then carries size, and a size the template refuses is an error for that size. For a document, Verify also carries the writing score of its visible text (verify.writing-score, the score Verify shows for text: info below the strong band, warn at it, never error); the score is a signal, not a verdict, and never changes exitCode. Read the house-rule findings and the writing score as creation feedback: revise the layers they name, then check again. They inform and never block. exitCode is the code lolly check exits with: 0 clean, 5 to review, 4 refused, 3 no browser under browser: "require" (a document only; an export has no render family), 1 a family failed or nothing could be decoded. Files ${FILE_SIZE_NOTE}, and up to 100 slides or PDF pages per file on a hosted server; on a hosted server the file and the source travel in one request, so pass inventory rather than the source deck there.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -205979,6 +206197,15 @@ function checkToolDef(p) {
             { type: "array", items: { type: "string", minLength: 1 }, minItems: 1, maxItems: 16 }
           ]
         },
+        size: {
+          type: "string",
+          pattern: "^\\d+(\\.\\d+)?x\\d+(\\.\\d+)?$",
+          description: 'For a responsive document ($responsive): the size in px to stage and check the document at, as "1080x1350". Without size or sizes the document is checked at the size the template was drawn at. Each finding carries its size.'
+        },
+        sizes: {
+          type: "string",
+          description: "For a responsive document: the id of a size set this server's design system declares. The document is staged and checked at every size in the set, and each finding carries its size."
+        },
         browser: {
           type: "string",
           enum: [...CHECK_BROWSER_MODES],
@@ -205991,9 +206218,9 @@ function checkToolDef(p) {
     outputSchema: CHECK_OUTPUT_SCHEMA
   };
 }
-var record51 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+var record52 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var DESIGN_ARGS = ["toolId", "inputs", "templateId", "presetId", "motionTiming", "layerOperations", "layerPatches", "fields"];
-var KNOWN_ARGS = /* @__PURE__ */ new Set(["file", "document", "source", "inventory", "edits", "strict", "theme", "themes", "browser", "pageCap", ...DESIGN_ARGS]);
+var KNOWN_ARGS = /* @__PURE__ */ new Set(["file", "document", "source", "inventory", "edits", "strict", "theme", "themes", "size", "sizes", "browser", "pageCap", ...DESIGN_ARGS]);
 var MIME_EXT3 = {
   "application/json": "json",
   "application/vnd.lolly+zip": "lolly",
@@ -206101,10 +206328,10 @@ async function inputOf2(args, resolveDesign, ctx) {
     return { bytes: new TextEncoder().encode(JSON.stringify({ values: resolved2.values })), name: "design.json", manifest: resolved2.manifest };
   }
   const document2 = args.document;
-  if (!record51(document2)) throw new ToolCodeError("request.invalid", "document must be a compiled Design document (an object), as lolly_compile returns it.");
+  if (!record52(document2)) throw new ToolCodeError("request.invalid", "document must be a compiled Design document (an object), as lolly_compile returns it.");
   if (document2.toolId !== void 0 && document2.toolId !== "design")
     throw new ToolCodeError("input.unsupported", `This document was compiled by ${JSON.stringify(document2.toolId)}; lolly_check reads Design documents.`);
-  const values = record51(document2.values) ? document2.values : document2;
+  const values = record52(document2.values) ? document2.values : document2;
   return { bytes: new TextEncoder().encode(JSON.stringify({ values })), name: "document.json" };
 }
 async function sourceOf(args, ctx) {
@@ -206147,6 +206374,20 @@ function editsOf(args) {
   if (problems.length) throw new ToolCodeError("request.invalid", `edits: ${problems.slice(0, 3).join(" ")}`);
   return edits;
 }
+function sizesOf(args) {
+  if (args.size === void 0 && args.sizes === void 0) return void 0;
+  if (args.size !== void 0 && args.sizes !== void 0) throw new ToolCodeError("request.invalid", "Give size or sizes, not both.");
+  if (args.size !== void 0) {
+    const match = typeof args.size === "string" ? /^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/.exec(args.size) : null;
+    if (!match || !(Number(match[1]) > 0 && Number(match[2]) > 0)) throw new ToolCodeError("request.invalid", 'size is a width and a height in px, as "1080x1350".');
+    return [{ id: args.size, width: Number(match[1]), height: Number(match[2]), unit: "px" }];
+  }
+  if (typeof args.sizes !== "string" || !args.sizes) throw new ToolCodeError("request.invalid", "sizes is the id of a size set.");
+  const reading = sizeSetsReadingOf(profileDesignSystem().designSystem?.doc);
+  const set = reading.sets.find((candidate) => candidate.id === args.sizes);
+  if (!set) throw new ToolCodeError("request.invalid", `This server's design system declares no size set "${args.sizes}"${reading.sets.length ? `; its size sets are ${reading.sets.map((s) => s.id).join(", ")}` : ""}.`);
+  return set.sizes;
+}
 function familiesLine(families2) {
   return Object.entries(families2).map(([name, f]) => `${name} ${f.state}`).join(", ");
 }
@@ -206176,7 +206417,9 @@ async function callCheck(args, resolveDesign, env = process.env, limits = struct
     const isDocument = kind === "design" || kind === "lolly";
     let manifest = input.manifest;
     if (isDocument && manifest === void 0 && browser !== "off") manifest = (await loadToolCached("design").catch(() => null))?.manifest;
+    const sizes = sizesOf(args);
     const result = await checkFile(input.bytes, input.name, {
+      ...sizes ? { sizes } : {},
       ...isDocument || kind === "pptx" ? profileDesignSystem() : {},
       ...typeof args.theme === "string" ? { theme: args.theme } : {},
       ...args.themes !== void 0 ? { themes: args.themes } : {},
@@ -206686,7 +206929,7 @@ var MEASURE_TEXT_TOOL_DEF = {
   inputSchema: { type: "object", properties: ARGS, additionalProperties: false },
   outputSchema: MEASURE_TEXT_OUTPUT_SCHEMA
 };
-var record52 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+var record53 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 function numberArg(args, key2, opts = {}) {
   const raw = args[key2];
   if (raw === void 0 || raw === null) return void 0;
@@ -206764,8 +207007,8 @@ async function boxSpec(args, brief2) {
   return { spec, ...sized ? { note: sized } : {} };
 }
 function documentRows(doc) {
-  const top = record52(doc) ? doc : {};
-  const values = record52(top.values) ? top.values : top;
+  const top = record53(doc) ? doc : {};
+  const values = record53(top.values) ? top.values : top;
   const boxes2 = Array.isArray(doc) ? doc : values.boxes;
   if (!Array.isArray(boxes2)) throw new ToolCodeError("request.invalid", "document must be a Design document: a boxes array, {boxes}, or Design input values.");
   if (boxes2.length > MEASURE_TEXT_MAX_LAYERS * 4)
@@ -207935,7 +208178,7 @@ var COMPOSE_TOOL_DEF = {
   inputSchema: { type: "object", properties: ARGS2, additionalProperties: false },
   outputSchema: COMPOSE_OUTPUT_SCHEMA
 };
-var record55 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+var record56 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var NODE_CODE = {
   "spec.invalid": "spec.invalid",
   "inventory.invalid": "inventory.invalid",
@@ -207950,7 +208193,7 @@ function asComposeError2(err) {
 }
 function sizeArg(value2, parse2) {
   if (value2 === void 0 || value2 === null) return void 0;
-  const parsed = typeof value2 === "string" ? parse2(value2) : record55(value2) ? parse2(`${String(value2.width)}x${String(value2.height)}`) : null;
+  const parsed = typeof value2 === "string" ? parse2(value2) : record56(value2) ? parse2(`${String(value2.width)}x${String(value2.height)}`) : null;
   if (!parsed) throw new ToolCodeError("request.invalid", 'size is the artboard size in px: "1920x1080" or {width, height}.');
   return parsed;
 }
@@ -207972,7 +208215,7 @@ async function callCompose(args, env = process.env, limits = structuredLimitsFor
     const max = maxSlides(ctx);
     const sources = {};
     if (args.inventory !== void 0) {
-      if (!record55(args.inventory)) throw new ToolCodeError("inventory.invalid", "inventory is the content inventory lolly_read returns, as an object.");
+      if (!record56(args.inventory)) throw new ToolCodeError("inventory.invalid", "inventory is the content inventory lolly_read returns, as an object.");
       sources.inventory = args.inventory;
       const slides2 = args.inventory.slides ?? args.inventory.inventory?.slides;
       if (Array.isArray(slides2) && slides2.length > max) throw new ToolCodeError("request.invalid", `The inventory has ${slides2.length} slides; this server composes up to ${max} in one call.`);
@@ -208000,7 +208243,7 @@ async function callCompose(args, env = process.env, limits = structuredLimitsFor
       const sentence2 = `Suggested ${plural7(suggested.spec.slides.length, "slide")} on ${suggested.master.id} (${suggested.master.origin}); edit the spec, then call lolly_compose with it.`;
       return success2(sentence2, structured2, [], ctx, "output.too-large", "pass fewer slides.");
     }
-    if (!record55(args.spec) && !Array.isArray(args.spec)) throw new ToolCodeError("spec.invalid", "spec is required: {slides: [{archetype, slots}]}. Call with mode list for the archetypes.");
+    if (!record56(args.spec) && !Array.isArray(args.spec)) throw new ToolCodeError("spec.invalid", "spec is required: {slides: [{archetype, slots}]}. Call with mode list for the archetypes.");
     const slides = Array.isArray(args.spec) ? args.spec : args.spec.slides;
     if (Array.isArray(slides) && slides.length > max) throw new ToolCodeError("request.invalid", `The spec has ${slides.length} slides; this server composes up to ${max} in one call.`);
     if (args.theme !== void 0 && args.theme !== "light" && args.theme !== "dark") throw new ToolCodeError("request.invalid", "theme must be light or dark.");
@@ -208888,7 +209131,7 @@ function packageToolDef(p) {
     outputSchema: PACKAGE_OUTPUT_SCHEMA
   };
 }
-var record56 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+var record57 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var DESIGN_ARGS2 = ["toolId", "inputs", "templateId", "presetId", "motionTiming", "layerOperations", "layerPatches", "fields"];
 var KNOWN_ARGS2 = /* @__PURE__ */ new Set(["document", "assets", "source", "label", "theme", "allowMissingMedia", ...DESIGN_ARGS2]);
 var MCP_HINTS = {
@@ -208920,7 +209163,7 @@ function assetsOf3(args, ctx) {
   if (args.assets === void 0) return [];
   if (!Array.isArray(args.assets)) throw new ToolCodeError("request.invalid", "assets is a list of {key, base64, name?}.");
   return args.assets.map((value2, i) => {
-    if (!record56(value2) || typeof value2.key !== "string" || !value2.key) throw new ToolCodeError("asset.invalid", `assets[${i}] needs a key: the image value the rows name the picture by.`);
+    if (!record57(value2) || typeof value2.key !== "string" || !value2.key) throw new ToolCodeError("asset.invalid", `assets[${i}] needs a key: the image value the rows name the picture by.`);
     const file = readFileArg2(value2, {
       max: maxFileBytes(ctx),
       what: `assets[${i}] (${value2.key})`,
@@ -209728,8 +209971,11 @@ async function validateToolInputs(manifest, inputs) {
         ...item2.artboardId ? { artboardId: item2.artboardId } : {}
       };
       if (item2.severity === "error") errors.push(issue2);
-      else if (item2.severity === "warn") warnings2.push(issue2);
-      else info.push(issue2);
+      else if (item2.severity === "warn") {
+        const same = warnings2.findIndex((w) => w.path === issue2.path && w.message === issue2.message);
+        if (same >= 0) warnings2.splice(same, 1, issue2);
+        else warnings2.push(issue2);
+      } else info.push(issue2);
     }
   }
   return { ok: errors.length === 0, errors, warnings: warnings2, info, ...design ? { design } : {} };

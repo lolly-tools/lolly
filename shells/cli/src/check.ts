@@ -6,6 +6,7 @@
  *   lolly check <design.json|file.lolly|export.pdf|.pptx|.png|.jpg|.webp|.svg>
  *               [--source=<deck.pptx|deck.pdf|inventory.json>] [--file=<tokens.json>]
  *               [--theme=<name> | --themes=<a,b|all>] [--kit=<partner-kit.json>]
+ *               [--size=<width>x<height> | --sizes=<size set>]
  *               [--browser=auto|off|require]
  *               [--page-cap=N] [--ocr]
  *               [--edits=<edits.json>] [--strict] [--json]
@@ -17,6 +18,10 @@
  *
  * `-` reads a Design document (JSON) from standard input; anything else is read from
  * its path, and the kind of input comes from the file name.
+ *
+ * A responsive document (`$responsive`) is staged before the families read the
+ * layers: at `--size`, at every size of the `--sizes` set, else at its reference size.
+ * Each finding says which size (`size` in the report).
  *
  * The design system for the brand family follows `system context`: `--file`, then the
  * active terminal system, then the active content profile's head tokens asset. With
@@ -90,7 +95,7 @@ const clean = cleanControlChars;
 
 function findingLine(f: CheckFindingV1): string {
   const where = [f.artboardId, f.layerId].filter(Boolean).join('/') || f.page && `page ${f.page}` || '';
-  return `  ${SEVERITY_WORD[f.severity] ?? f.severity}  ${clean(f.code)}${where ? `  [${clean(where)}]` : ''}${f.theme ? `  (${clean(f.theme)})` : ''}  ${clean(f.message)}`;
+  return `  ${SEVERITY_WORD[f.severity] ?? f.severity}  ${clean(f.code)}${where ? `  [${clean(where)}]` : ''}${f.theme ? `  (${clean(f.theme)})` : ''}${f.size ? `  (size ${clean(f.size)})` : ''}  ${clean(f.message)}`;
 }
 
 /** The human report: the verdict, a line per family, then the findings by family. */
@@ -219,6 +224,11 @@ export async function checkCli(positionals: string[], flags: Record<string, stri
     ...(flags.themes ? { themes: flags.themes.trim() === 'all' ? 'all' as const : flags.themes.split(',').map((n) => n.trim()).filter(Boolean) } : {}),
     ...(flags.ocr !== undefined && !/^(0|false|off|no)$/i.test(flags.ocr) ? { ocr: true } : {}),
   };
+  if (flags.size !== undefined && flags.sizes !== undefined) throw usageError('Give --size or --sizes, not both.', 'CONFLICTING_FLAGS');
+  if (flags.size !== undefined || flags.sizes !== undefined) {
+    const { requestedSingleSize, requestedSizes } = await import('./size-sets.ts');
+    checkOpts.sizes = flags.size !== undefined ? [requestedSingleSize(flags.size)] : await requestedSizes(flags.sizes!, flags.file);
+  }
   if (flags.source) {
     const source = await readInput(flags.source);
     checkOpts.source = source;
