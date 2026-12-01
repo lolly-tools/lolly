@@ -2194,12 +2194,12 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
       const audio = fc.contextBar.selectionAllKinds(boxes, fc.select.selIndices(boxes), new Set(['audio']));
       void fc.objects.pickImage(audio ? { pickType: 'audio' } : undefined);
     },
-    openGradient: (ids) => {
+    openGradient: (ids, target) => {
       if (ids.length) {
         fc.selection = new Set(ids);
         fc.chromeSync.renderChrome();
       }
-      fc.gradient.toggleGradEdit(ctxbar); // the anchor is unused - the panel re-anchors on the rebuilt button
+      fc.gradient.toggleGradEdit(ctxbar, target); // the anchor is unused - the panel re-anchors on the rebuilt button
     },
     arrange: fc.editorState.runArrange,
     // The Inspector's Scale % always scales content (plan 311 amendment 9), whatever the pointer mode is, and the mode is only read synchronously inside the commit.

@@ -347,11 +347,13 @@ export function inspectDesignV1(
       finding(findings, 'design.image.local-path', 'warn', `${path}/image`,
         `Image uses a local path: ${image}. Use an available asset id or embedded picture.`, id ? { layerId: id } : {});
     }
-    const gradient = text(row.grad).trim().split('_').filter(Boolean);
-    if (/^(?:lin(?:ear)?|rad(?:ial)?|con(?:ic)?)(?:\.|$)/i.test(gradient[0] ?? '')) {
+    // A box's fill gradient and a text layer's gradient hold the same spec.
+    for (const field of ['grad', 'textGrad'] as const) {
+      const gradient = text(row[field]).trim().split('_').filter(Boolean);
+      if (!/^(?:lin(?:ear)?|rad(?:ial)?|con(?:ic)?)(?:\.|$)/i.test(gradient[0] ?? '')) continue;
       const stops = gradient.slice(/^[+-]?\d+(?:\.\d+)?$/.test(gradient[1] ?? '') ? 2 : 1);
       if (stops.length > DESIGN_MAX_GRADIENT_STOPS) {
-        finding(findings, 'design.gradient.stops-cut', 'warn', `${path}/grad`,
+        finding(findings, 'design.gradient.stops-cut', 'warn', `${path}/${field}`,
           `Gradient has ${stops.length} stops. At most ${DESIGN_MAX_GRADIENT_STOPS} stops are drawn.`, id ? { layerId: id } : {});
       }
     }

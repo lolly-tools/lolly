@@ -195,7 +195,8 @@ export interface InspectorActions {
   styleWholeText?(ids: string[], flag: 'b' | 'i' | 'u'): void;
   openDocumentSize?(anchor: HTMLElement): void;
   pickImage(ids: string[]): void;
-  openGradient(ids: string[]): void;
+  /** `text` opens the editor on a text layer's gradient (its words); otherwise on the fill's. */
+  openGradient(ids: string[], target?: 'fill' | 'text'): void;
   /** Align / distribute / z-order verbs, by the overlay's existing op names. */
   arrange(op: string): void;
   /** Scale the selection by `k` about its centre, content included, as one undo step (the Scale popover's commit). False when nothing was written. */

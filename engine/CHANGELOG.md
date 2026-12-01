@@ -6,6 +6,11 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.385.0
+
+- Design drawing operations carry a text layer's gradient fill (`textGrad`, over the text block), its outline (`textStroke`, `textStrokeW`, `textStrokeAlign`: outside under the fill or centred over the fill, and centred on gradient words) and a tiled picture (`fit: tile`, `tileW`, `tileAxis`). The SVG writer draws a gradient on outlined paths and a pattern; the PDF writer clips a shading to the glyphs and places each repeat. The pixel compiler refuses gradient or outlined words (`raster-text-paint`).
+- The Design inspection reports a text gradient with too many stops. A row that sets none of the fields compiles and draws as before. HostV1 is unchanged.
+
 ## 1.384.0
 
 - Design layout no longer turns a member upside down. A fill member of a container that was stored smaller than its padding got a negative size from the solver, which was read back as a half turn that then stayed. Such a member is now held at one pixel until a later pass gives its container room, and a member that never gets room is refused with the new finding `layout.no-room`, which carries the layer id.

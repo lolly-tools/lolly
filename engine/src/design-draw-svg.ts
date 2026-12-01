@@ -13,8 +13,9 @@ import type { TextReportBuilder } from './export-text-report.ts';
  */
 import { AVERAGE_GLYPH_EM } from './deck-compile.ts';
 import type { DesignTextRunV1 } from './design-text.ts';
-import { paddingArea, pictureRect, type DesignDrawPage, type DrawArea, type DrawBox, type DrawClip, type DrawImageOp, type DrawOp, type DrawPaint, type DrawPicture, type DrawPose, type DrawShadow, type DrawShape, type DrawShapeOp, type DrawStroke, type DrawTextOp, type DrawWords } from './design-draw.ts';
+import { paddingArea, pictureRect, pictureTile, type DesignDrawPage, type DrawArea, type DrawBox, type DrawClip, type DrawImageOp, type DrawOp, type DrawPaint, type DrawPicture, type DrawPose, type DrawShadow, type DrawShape, type DrawShapeOp, type DrawStroke, type DrawTextOp, type DrawWords } from './design-draw.ts';
 import { toSvgPathData } from './geom/path.ts';
+import { translateTextPath } from './text-spacing.ts';
 import { outlineAreaContour, strokeCentreArea, strokeRing, strokeRingContours } from './design-stroke.ts';
 
 export interface DesignDrawSvgOpts {
@@ -208,6 +209,21 @@ function gradient(paint: Exclude<DrawPaint, { kind: 'color' }>): { defs: string;
   return { defs: `<defs>${body.replace(`<${tag} `, `<${tag} id="${id}" `)}</defs>`, paint: `url(#${id})` };
 }
 
+/**
+ * A gradient over words, in page coordinates, so every run of the block shares one ramp.
+ * A box's radial form is written in the units of the shape it fills, which for words
+ * would be each run's own bounds; here the same ellipse is placed on the text block.
+ */
+function wordsGradient(paint: Exclude<DrawPaint, { kind: 'color' }>, block: DrawBox): { defs: string; paint: string } {
+  if (paint.kind === 'linear') return gradient(paint);
+  const stops = paint.stops.map((s) => `<stop offset="${round4(s.offset)}" stop-color="${s.color}"`
+    + (s.opacity < 1 ? ` stop-opacity="${round4(s.opacity)}"` : '') + '/>').join('');
+  const body = `<radialGradient gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"`
+    + ` gradientTransform="translate(${round2(block.x + block.w / 2)} ${round2(block.y + block.h / 2)}) scale(${round4(block.w * FARTHEST_CORNER)} ${round4(block.h * FARTHEST_CORNER)})">${stops}</radialGradient>`;
+  const id = `lg${contentId(body)}`;
+  return { defs: `<defs>${body.replace('<radialGradient ', `<radialGradient id="${id}" `)}</defs>`, paint: `url(#${id})` };
+}
+
 function strokeAttrs(stroke: DrawStroke | undefined): string {
   if (!stroke) return '';
   let out = `${colorPaint('stroke', stroke.color, stroke.opacity)} stroke-width="${round2(stroke.width)}"`;
@@ -368,6 +384,13 @@ function wordsSvg(op: DrawOp, words: DrawWords, opts: DesignDrawSvgOpts): string
   const style = `white-space:pre${features.length ? `;font-feature-settings:${features.join(', ')}` : ''}`;
   let text = `<text font-size="${round2(m.size)}" style="${svgEscape(style)}"${m.tracking ? ` letter-spacing="${round2(m.tracking)}"` : ''}>`;
   let shapes = '', live = false;
+  // A gradient fills every run, underline and strike in place of its ink, as the canvas
+  // shows its text block's background through them. The outline is the browser's text
+  // stroke: outside, a stroke twice as wide under the fill; centred, the stroke over the fill.
+  const ramp = words.paint && words.block ? wordsGradient(words.paint, words.block) : null;
+  const inkPaint = (ink: string): string => (ramp ? ` fill="${ramp.paint}"` : colorPaint('fill', ink, ink === words.ink ? words.inkOpacity : undefined));
+  const edge = words.stroke;
+  const edgeAttrs = edge ? `${colorPaint('stroke', edge.color, edge.opacity)} stroke-width="${round2(edge.outside ? edge.width * 2 : edge.width)}"` : '';
   layout.lines.forEach((line, li) => {
     line.runs.forEach((run, ri) => {
       const outline = words.outlines?.[li]?.[ri];
@@ -380,15 +403,20 @@ function wordsSvg(op: DrawOp, words: DrawWords, opts: DesignDrawSvgOpts): string
         const under = (own: boolean) => {
           if (underline) for (const span of underline.spans) {
             const paint = span.ink ?? ink;
-            if (span.width > 0 && (span.ink === undefined) === own) shapes += `<rect x="${round2(box.x + line.x + run.x + span.x)}" y="${round2(box.y + line.baseline + underline.y)}" width="${round2(span.width)}" height="${round2(underline.height)}"${colorPaint('fill', paint, paint === words.ink ? words.inkOpacity : undefined)}/>`;
+            if (span.width > 0 && (span.ink === undefined) === own) shapes += `<rect x="${round2(box.x + line.x + run.x + span.x)}" y="${round2(box.y + line.baseline + underline.y)}" width="${round2(span.width)}" height="${round2(underline.height)}"${inkPaint(paint)}/>`;
           }
         };
         under(true);
-        if (outline) {
+        if (outline && (ramp || edge)) {
+          // In page coordinates, so the gradient is the block's and not the run's own.
+          const d = svgEscape(translateTextPath(outline, round2(box.x + line.x + run.x), round2(box.y + line.baseline)));
+          if (edge?.outside) shapes += `<path d="${d}" fill="none"${edgeAttrs}/><path d="${d}"${inkPaint(ink)}/>`;
+          else shapes += `<path d="${d}"${inkPaint(ink)}${edgeAttrs}/>`;
+        } else if (outline) {
           shapes += `<path transform="translate(${round2(box.x + line.x + run.x)} ${round2(box.y + line.baseline)})" d="${svgEscape(outline)}"${colorPaint('fill', ink, ink === words.ink ? words.inkOpacity : undefined)}/>`;
         }
         const strike = words.strikes?.[li]?.[ri];
-        if (strike && strike.width > 0) shapes += `<rect x="${round2(box.x + line.x + run.x)}" y="${round2(box.y + line.baseline + strike.y)}" width="${round2(strike.width)}" height="${round2(strike.height)}"${colorPaint('fill', ink, ink === words.ink ? words.inkOpacity : undefined)}/>`;
+        if (strike && strike.width > 0) shapes += `<rect x="${round2(box.x + line.x + run.x)}" y="${round2(box.y + line.baseline + strike.y)}" width="${round2(strike.width)}" height="${round2(strike.height)}"${inkPaint(ink)}/>`;
         under(false);
         return;
       }
@@ -397,11 +425,11 @@ function wordsSvg(op: DrawOp, words: DrawWords, opts: DesignDrawSvgOpts): string
       const deco = [run.underline ? 'underline' : '', run.strike ? 'line-through' : ''].filter(Boolean).join(' ');
       const ink = run.color && /^#[0-9a-fA-F]{3,8}$/.test(run.color) ? run.color : words.ink;
       text += `<tspan x="${round2(box.x + line.x + run.x)}" y="${round2(box.y + line.baseline)}" font-family="${svgEscape(run.face.family)}"`
-        + ` font-weight="${run.face.weight}"${run.face.italic ? ' font-style="italic"' : ''}${colorPaint('fill', ink, ink === words.ink ? words.inkOpacity : undefined)}`
+        + ` font-weight="${run.face.weight}"${run.face.italic ? ' font-style="italic"' : ''}${inkPaint(ink)}${edgeAttrs}${edge?.outside ? ' paint-order="stroke"' : ''}`
         + `${deco ? ` text-decoration="${deco}"` : ''}>${svgEscape(run.text)}</tspan>`;
     });
   });
-  text = shapes + (live ? `${text}</text>` : '');
+  text = (ramp ? ramp.defs : '') + shapes + (live ? `${text}</text>` : '');
   const defs: string[] = [];
   const shadow = op.shadow?.target === 'text' ? op.shadow : undefined;
   if (shadow) {
@@ -433,7 +461,19 @@ function pictureSvg(op: DrawOp, picture: DrawPicture, opts: DesignDrawSvgOpts): 
   const href = opts.assetHref(picture.ref);
   if (!href) return opts.missingImage?.({ id: op.id, box: picture.area, opacity: 100, op: 'image', ref: picture.ref, fit: picture.fit, label: picture.label }) ?? '';
   let image: string;
-  if (picture.natural) {
+  if (picture.tile) {
+    // A real pattern: one repeat of the picture, stepped along the axes it repeats on.
+    // Along an axis it does not repeat on, the cell is as long as the area, so the next
+    // copy falls outside the area. The picture is embedded as it came, so a vector one stays vector.
+    if (!picture.natural) return '';
+    const t = pictureTile(picture, picture.natural), a = picture.area;
+    const pattern = `<pattern patternUnits="userSpaceOnUse" x="${round2(t.rect.x)}" y="${round2(t.rect.y)}"`
+      + ` width="${round2(t.repeatX ? t.rect.w : Math.max(t.rect.w, a.w))}" height="${round2(t.repeatY ? t.rect.h : Math.max(t.rect.h, a.h))}">`
+      + `<image x="0" y="0" width="${round2(t.rect.w)}" height="${round2(t.rect.h)}" href="${svgEscape(href)}" preserveAspectRatio="none"/></pattern>`;
+    const id = `pt${contentId(pattern)}`;
+    image = `<defs>${pattern.replace('<pattern ', `<pattern id="${id}" `)}</defs>`
+      + `<rect x="${round2(a.x)}" y="${round2(a.y)}" width="${round2(a.w)}" height="${round2(a.h)}" fill="url(#${id})"/>`;
+  } else if (picture.natural) {
     const r = pictureRect(picture, picture.natural);
     image = `<image x="${round2(r.x)}" y="${round2(r.y)}" width="${round2(r.w)}" height="${round2(r.h)}" href="${svgEscape(href)}" preserveAspectRatio="none"/>`;
   } else {

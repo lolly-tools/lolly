@@ -524,7 +524,7 @@ export function paintChrome(fc: FcCtx, boxes: Box[], liveRects: Map<number, Rect
   // a pending request to open the gradient panel, anchored on the live button.
   if (fc.gradPanelPending && fc.gradEdit != null) {
     fc.gradPanelPending = false;
-    const btn = ctxbar.querySelector<HTMLElement>('[data-cx="grad"]');
+    const btn = ctxbar.querySelector<HTMLElement>(fc.gradient.gradOnText() ? '[data-cx="textgrad"]' : '[data-cx="grad"]');
     if (btn) fc.gradient.openGradPanel(btn);
   }
   // A view-only sync that found the held set stale has just done the full work above,

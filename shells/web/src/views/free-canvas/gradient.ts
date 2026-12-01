@@ -22,9 +22,22 @@ import type { Metrics } from './shared.ts';
 import { mountEditorPanel, placeEditorPanel } from '../free-canvas-popover.ts';
 import { bindOp, type FcCtx } from './context.ts';
 
+/**
+ * The editors that are on a text layer's gradient (its words) and not on a box's fill.
+ * One editor, one set of handles and one panel serve both: only the field they read
+ * and write differs, so the choice is kept here beside the functions that read the field.
+ */
+const onText = new WeakSet<FcCtx>();
+/** A text layer's gradient fill, where the tool's boxes declare the field (as the flip fields are found). */
+const TEXT_GRAD_FIELD = 'textGrad';
+export const textGradField = (fc: FcCtx): string | undefined => (fc.declaredBoxFields.has(TEXT_GRAD_FIELD) ? TEXT_GRAD_FIELD : undefined);
+/** Whether the gradient being edited fills the words. */
+export const gradOnText = (fc: FcCtx): boolean => onText.has(fc);
+/** The field the gradient editor reads and writes: the text gradient while a text layer's words are edited, else the fill gradient. */
+export const gradFieldOf = (fc: FcCtx): string | undefined => (onText.has(fc) ? textGradField(fc) : fc.cfg.gradField);
 /** The parsed spec on a box, or null when it has no (readable) gradient. */
 export const gradSpecOf = (fc: FcCtx, b: Box | undefined): GradientSpec | null =>
-  { const { cfg } = fc; return b && cfg.gradField ? parseGradientSpec(String(b[cfg.gradField] ?? '')) : null; };
+  { const field = gradFieldOf(fc); return b && field ? parseGradientSpec(String(b[field] ?? '')) : null; };
 /** Index of the box being gradient-edited, or -1 (it may have been deleted). */
 export function gradIndex(fc: FcCtx, boxes: Box[]): number {
   if (fc.gradEdit == null) return -1;
@@ -35,6 +48,7 @@ export function exitGradEdit(fc: FcCtx): void {
   const { gradChrome, gradLayer } = fc;
   if (fc.gradEdit == null) return;
   fc.gradEdit = null;
+  onText.delete(fc);
   fc.gradStopIdx = 0;
   fc.gradPanelPending = false;
   fc.gradLive = null;
@@ -53,7 +67,8 @@ export function exitGradEdit(fc: FcCtx): void {
  */
 export function seedGradSpec(fc: FcCtx, b: Box): GradientSpec {
   const { cfg } = fc;
-  const fill = cfg.fillField ? String(b[cfg.fillField] ?? '') : '';
+  const from = onText.has(fc) ? cfg.textColorField : cfg.fillField;
+  const fill = from ? String(b[from] ?? '') : '';
   const base = parseColor(fill) ? fill : '#30ba78';
   const light = colorToHexString(
     interpolateColor(parseColor(base)!, parseColor('#ffffff')!, 0.7)
@@ -61,12 +76,14 @@ export function seedGradSpec(fc: FcCtx, b: Box): GradientSpec {
   return parseGradientSpec(`lin_90_${base.replace('#', '')}-0_${light.replace('#', '')}-100`)!;
 }
 /** Enter/leave gradient mode for the current selection. */
-export function toggleGradEdit(fc: FcCtx, anchor: HTMLElement): void {
+export function toggleGradEdit(fc: FcCtx, anchor: HTMLElement, target: 'fill' | 'text' = 'fill'): void {
   const { cfg } = fc;
-  if (!cfg.gradField) return;
+  if (!(target === 'text' ? textGradField(fc) : cfg.gradField)) return;
   if (fc.gradEdit != null) {
+    // The same button again leaves the mode; the other one moves the editor to its gradient.
+    const same = onText.has(fc) === (target === 'text');
     exitGradEdit(fc);
-    return;
+    if (same) return;
   }
   const boxes = fc.select.getBoxes();
   const idx = fc.select.selIndices(boxes);
@@ -76,6 +93,7 @@ export function toggleGradEdit(fc: FcCtx, anchor: HTMLElement): void {
   }
   const b = boxes[idx[0]!]!;
   fc.gradEdit = fc.select.idOf(b, idx[0]!);
+  if (target === 'text') onText.add(fc);
   fc.gradStopIdx = 0;
   // A box with no gradient yet gets one, in the same step that opens the editor -
   // otherwise the handles would have nothing to sit on.
@@ -92,8 +110,8 @@ export function toggleGradEdit(fc: FcCtx, anchor: HTMLElement): void {
  * step through the model.
  */
 export function writeGradSpec(fc: FcCtx, spec: GradientSpec, live: boolean): void {
-  const { cfg } = fc;
-  if (!cfg.gradField || fc.gradEdit == null) return;
+  const field = gradFieldOf(fc);
+  if (!field || fc.gradEdit == null) return;
   const value = formatGradientSpec(spec);
   if (live) {
     fc.gradLive = spec;
@@ -101,7 +119,9 @@ export function writeGradSpec(fc: FcCtx, spec: GradientSpec, live: boolean): voi
     // (`.lolly-frame-page[data-frame-id]`), so the plain query answered null and the
     // whole live write was skipped - the handles tracked the pointer while the board's
     // fill sat still until the commit re-rendered (plan 179 A3).
-    const el = fc.stage.liveBoxEl(fc.gradEdit);
+    const box = fc.stage.liveBoxEl(fc.gradEdit);
+    // A text gradient is the background of the box's text block, shown through the letters.
+    const el = onText.has(fc) ? box?.querySelector<HTMLElement>('.lolly-box-text') ?? null : box;
     if (el) el.style.backgroundImage = gradientSpecToCss(spec) || '';
     return;
   }
@@ -109,7 +129,7 @@ export function writeGradSpec(fc: FcCtx, spec: GradientSpec, live: boolean): voi
   const boxes = fc.select.getBoxes();
   const i = gradIndex(fc, boxes);
   if (i < 0) return;
-  fc.select.commit(boxes.map((b, j) => (j === i ? { ...b, [cfg.gradField]: value } : b)));
+  fc.select.commit(boxes.map((b, j) => (j === i ? { ...b, [field]: value } : b)));
 }
 /** The selected stop's colour, for the ctx bar's Fill field. */
 export function gradStopColor(fc: FcCtx, b: Box | undefined): string | null {
@@ -330,7 +350,7 @@ export function onGradDirDown(fc: FcCtx, e: PointerEvent): void {
  * one in both places.
  */
 export function openGradPanel(fc: FcCtx, anchor: HTMLElement): void {
-  const { cfg, stageEl } = fc;
+  const { stageEl } = fc;
   fc.document.closeMorePanel();
   const boxes = fc.select.getBoxes();
   const i = gradIndex(fc, boxes);
@@ -420,7 +440,7 @@ export function openGradPanel(fc: FcCtx, anchor: HTMLElement): void {
       } else if (btn.dataset.gp === 'del') {
         deleteGradStop(fc);
       } else {
-        fc.fieldPanels.setField(cfg.gradField, '');
+        fc.fieldPanels.setField(gradFieldOf(fc)!, '');
         exitGradEdit(fc);
         fc.document.closeMorePanel();
         return;
@@ -442,6 +462,8 @@ export function openGradPanel(fc: FcCtx, anchor: HTMLElement): void {
 export function gradientOps(fc: FcCtx) {
   return {
     gradSpecOf: bindOp(fc, gradSpecOf),
+    gradOnText: bindOp(fc, gradOnText),
+    textGradField: bindOp(fc, textGradField),
     gradIndex: bindOp(fc, gradIndex),
     exitGradEdit: bindOp(fc, exitGradEdit),
     seedGradSpec: bindOp(fc, seedGradSpec),

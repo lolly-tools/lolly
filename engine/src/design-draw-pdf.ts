@@ -21,7 +21,7 @@
 import type { TextReportBuilder } from './export-text-report.ts';
 import { unzlibSync, zlibSync } from 'fflate';
 
-import { paddingArea, pictureRect, type DesignDrawPage, type DrawArea, type DrawBox, type DrawFinding, type DrawOp, type DrawPaint, type DrawPicture, type DrawShape, type DrawShapeOp, type DrawStop, type DrawStroke } from './design-draw.ts';
+import { paddingArea, pictureRect, pictureTile, type DesignDrawPage, type DrawArea, type DrawBox, type DrawFinding, type DrawOp, type DrawPaint, type DrawPicture, type DrawShape, type DrawShapeOp, type DrawStop, type DrawStroke } from './design-draw.ts';
 import type { Contour } from './geom/path.ts';
 import { outlineAreaContour, strokeCentreArea, strokeRing, strokeRingContours } from './design-stroke.ts';
 import { unfilterPng } from './png-unfilter.ts';
@@ -189,6 +189,25 @@ const BLEND: Record<string, string> = {
   hue: 'Hue', saturation: 'Saturation', color: 'Color', luminosity: 'Luminosity',
 };
 
+/** The most repeats of one tiled picture this writer places; a finer tile goes to a writer that has patterns. */
+const PDF_MAX_TILE_REPEATS = 2500;
+
+/** The box of every repeat of a tiled picture that touches its area, in page coordinates. */
+function tileRepeats(picture: DrawPicture, natural: { width: number; height: number }): DrawBox[] {
+  const t = pictureTile(picture, natural), a = picture.area, r = t.rect;
+  if (!(r.w > 0) || !(r.h > 0)) return [];
+  const span = (from: number, size: number, lo: number, hi: number, repeat: boolean): number[] => {
+    if (!repeat) return from + size > lo && from < hi ? [from] : [];
+    const out: number[] = [];
+    const first = from - Math.ceil((from - lo) / size) * size;
+    for (let at = first; at < hi && out.length <= PDF_MAX_TILE_REPEATS; at += size) out.push(at);
+    return out;
+  };
+  const xs = span(r.x, r.w, a.x, a.x + a.w, t.repeatX), ys = span(r.y, r.h, a.y, a.y + a.h, t.repeatY);
+  if (xs.length * ys.length > PDF_MAX_TILE_REPEATS) return new Array<DrawBox>(PDF_MAX_TILE_REPEATS + 1).fill(r);
+  return ys.flatMap((y) => xs.map((x) => ({ x, y, w: r.w, h: r.h })));
+}
+
 /** The features of a compiled page that PDF cannot carry without rasterising; none means the page writes as vectors. */
 export function designDrawPdfFindings(page: DesignDrawPage, pictures: ReadonlyMap<string, { bytes: Uint8Array; mime: string }>): DrawFinding[] {
   const out: DrawFinding[] = [];
@@ -199,6 +218,10 @@ export function designDrawPdfFindings(page: DesignDrawPage, pictures: ReadonlyMa
     if (op.words?.layout?.lines.some((line, l) => line.runs.some((run, r) => run.text.trim() && !op.words!.outlines?.[l]?.[r]))) {
       out.push({ id: op.id, feature: 'pdf-live-text' });
     }
+    // Gradient words whose block was never laid out have no ramp to write.
+    if (op.words?.gradient && !(op.words.paint && op.words.block)) out.push({ id: op.id, feature: 'pdf-text-paint' });
+    // A tiled picture is written as one placement per repeat, up to a ceiling.
+    if (op.picture?.tile && op.picture.natural && tileRepeats(op.picture, op.picture.natural).length > PDF_MAX_TILE_REPEATS) out.push({ id: op.id, feature: 'pdf-image-tile' });
     if (op.picture) {
       const picture = pictures.get(op.picture.ref);
       if (!picture || !op.picture.natural || !pdfImage(picture.bytes, picture.mime)) out.push({ id: op.id, feature: 'pdf-image-format' });
@@ -458,6 +481,12 @@ export function designDrawPdf(pages: readonly DesignPdfPage[], info: DesignPdfIn
       const num = bytes && picture.natural ? imageObject(bytes) : null;
       if (!num || !picture.natural) return '';
       const name = res.name('xobject', `i ${num}`, () => num);
+      if (picture.tile) {
+        // One placement per repeat, clipped to the area the picture fills and to the box.
+        const a = picture.area;
+        const draws = tileRepeats(picture, picture.natural).map((r) => `q ${n(r.w)} 0 0 ${n(-r.h)} ${n(r.x)} ${n(r.y + r.h)} cm /${name} Do Q\n`).join('');
+        return `q\n${picture.clip ? clipTo(picture.clip) : ''}${n(a.x)} ${n(a.y)} ${n(a.w)} ${n(a.h)} re W n\n${draws}Q\n`;
+      }
       const r = pictureRect(picture, picture.natural);
       const square = picture.element.shape.kind === 'rect' && picture.element.shape.radius === 0;
       const own = picture.clip && square && picture.zoom >= 1 ? '' : clipTo(picture.element);
@@ -486,6 +515,22 @@ export function designDrawPdf(pages: readonly DesignPdfPage[], info: DesignPdfIn
           const rect = (s: { x: number; width: number }) => `${n(s.x)} ${n(underline?.y ?? 0)} ${n(s.width)} ${n(underline?.height ?? 0)} re`;
           const under = pieces.filter((s) => s.ink === undefined).map(rect).join(' ');
           const origin = `1 0 0 1 ${n(box.x + line.x + run.x)} ${n(box.y + line.baseline)} cm\n`;
+          if (words.stroke || (words.paint && words.block)) {
+            // A gradient is painted through the run's shapes as a clip, on the text block, and
+            // an outline is the run's glyphs stroked: under the fill for outside, over the fill for centred.
+            const edge = words.stroke;
+            const glyphs = d ? svgPath(d) : '';
+            const marks = `${under ? `${under} ` : ''}${glyphs}${strike && strike.width > 0 ? `0 ${n(strike.y)} ${n(strike.width)} ${n(strike.height)} re ` : ''}`;
+            const fill = !marks ? '' : words.paint && words.block
+              ? `q\n${origin}${marks}W n\n1 0 0 1 ${n(-(box.x + line.x + run.x))} ${n(-(box.y + line.baseline))} cm\n${gradientFill(words.paint, words.block)}Q\n`
+              : `q ${opacityGs(ink === words.ink ? words.inkOpacity : undefined)}${color(ink, 'rg')} ${origin}${marks}f\nQ\n`;
+            const line2 = edge && glyphs ? `q ${opacityGs(undefined, edge.opacity)}${color(edge.color, 'RG')} ${n(edge.outside ? edge.width * 2 : edge.width)} w 0 j 4 M ${origin}${glyphs}S\nQ\n` : '';
+            out += edge?.outside ? line2 + fill : fill + line2;
+            for (const s of pieces) {
+              if (s.ink !== undefined) out += `q ${opacityGs(s.ink === words.ink ? words.inkOpacity : undefined)}${color(s.ink, 'rg')} ${origin}${rect(s)} f\nQ\n`;
+            }
+            continue;
+          }
           // As in CSS: the underline under the glyphs, the strike over them.
           if (d || strike || under) out += `q ${opacityGs(ink === words.ink ? words.inkOpacity : undefined)}${color(ink, 'rg')} ${origin}${under ? `${under} f\n` : ''}${d ? `${svgPath(d)}f\n` : ''}${strike && strike.width > 0 ? `0 ${n(strike.y)} ${n(strike.width)} ${n(strike.height)} re f\n` : ''}Q\n`;
           // A hanging space in another ink is a later fragment with its own paint.

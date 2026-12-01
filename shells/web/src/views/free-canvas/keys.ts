@@ -771,7 +771,7 @@ export const onDocDown = (fc: FcCtx, e: PointerEvent): void => {
   // swatch. None of those are an "outside click" - treating the handles as one closed
   // the panel the instant you selected a stop.
   const companion = t.closest?.(
-    '[data-cx="more"],[data-cx="text"],[data-cx="grad"],.color-popover,[data-color-field],.fc-grad-stop,.fc-grad-dir'
+    '[data-cx="more"],[data-cx="text"],[data-cx="grad"],[data-cx="textgrad"],.color-popover,[data-color-field],.fc-grad-stop,.fc-grad-dir'
   );
   if (fc.morePanel && !fc.morePanel.contains(e.target as Node) && !companion) fc.document.closeMorePanel();
 };

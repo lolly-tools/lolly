@@ -77,8 +77,8 @@
       "typeEscapes": 68
     },
     "shells/web/src/views/design-inspector.ts": {
-      "lines": 1551,
-      "largestFunctionLines": 2006,
+      "lines": 1548,
+      "largestFunctionLines": 2002,
       "importFanIn": 1,
       "importFanOut": 34,
       "typeEscapes": 0

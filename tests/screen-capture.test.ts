@@ -78,7 +78,7 @@ test('the sensor capabilities still validate (screen is additive, not a replacem
 
 // ─── version ─────────────────────────────────────────────────────────────────
 
-test('ENGINE_VERSION is 1.384.0', () => {
+test('ENGINE_VERSION is 1.385.0', () => {
   // A literal pin: the screencap surface shipped at 1.54, and tools declare
   // ^1.54.0 to require it. session-record only checks the stamp equals whatever
   // ENGINE_VERSION happens to be (tautological) - this catches an errant bump.
@@ -654,7 +654,8 @@ test('ENGINE_VERSION is 1.384.0', () => {
   // 1.382.0 proposes and applies token role mappings. Capture is unchanged.
   // 1.383.0 draws a fill bound to a colour input. Capture is unchanged.
   // 1.384.0 stages a resizable template before a check and settles filling members. Capture is unchanged.
-  assert.equal(ENGINE_VERSION, '1.384.0');
+  // 1.385.0 adds gradient text, a text outline and a tiled picture to Design. Capture is unchanged.
+  assert.equal(ENGINE_VERSION, '1.385.0');
 });
 
 // ─── loadTool: a ^1.54.0 tool loads against this engine ───────────────────────

@@ -174,6 +174,28 @@ A box, a picture, a board and a pen path can each carry a stroke: a colour, a wi
 
 A translucent centred stroke shows the page through its inner half, not the fill, on the canvas and in every export. An imported Penpot file keeps each stroke's alignment and widths per side. A Figma file's `strokeAlign` and individual stroke weights come across too.
 
+## Gradient text, text outlines and tiled pictures
+
+**Gradient text.** A text layer's colour can be a gradient. Select the layer and press **Gradient** beside **Colour** in the Inspector's **Text** section. The gradient editor that a box's fill uses opens on the words: drag the stops on the canvas, and choose linear or radial, the blend and the stops in the panel. **No gradient** returns the layer to its flat colour. The gradient runs across the text block, which is as wide as the box and as tall as the lines with their padding, so a top-to-bottom gradient spans the lines exactly.
+
+**Text outline.** **Outline** in the same section takes a colour and a width. **Outline position** places the outline **Outside** the letter, so the whole letter stays visible, or on the **Centre** of the letter's edge. Gradient text is always outlined on the centre, on the canvas and in every export. For an outside outline around gradient words, put a second text layer with the outline under the gradient layer.
+
+A shadow on the words of a gradient layer is drawn behind the letters, as on a flat layer.
+
+**Tiled pictures.** **Image fit** has a fourth choice, **Tile**. The picture repeats across its box in place of being fitted. **Tile width** is the width of one repeat in px, and 0 uses the picture at its own size. **Tile direction** repeats the picture both ways, across only or down only. **Image position** places one repeat on that anchor and the others repeat from there. A video, a Lottie animation or an animated SVG does not tile and is contained.
+
+:::: details How each format carries them
+| Format | Gradient text and outline | Tiled picture |
+|---|---|---|
+| PNG and the other pictures | As on the canvas. | As on the canvas. |
+| SVG | A real linear or radial gradient on the outlined letters. The outline is a stroke on the same paths. With **Convert paths** off the words stay live text with the same paint. | A real pattern holding the picture once. A vector picture stays vector. |
+| PDF | The gradient is a vector shading clipped to the letters, and the outline is a vector stroke. | Each repeat is placed on the page. A vector picture is placed as a picture, as other pictures in a PDF are. |
+| PowerPoint | A deck text run is one flat colour, so the layer is not written as a native deck element, as a box with a radial gradient is not. | Not written as a native deck element. |
+| A terminal with no browser | The SVG above, drawn by the built-in renderer. | The SVG above. |
+:::
+
+A conic gradient on text is drawn on the canvas and in PNG. SVG draws the words in the layer's flat colour and the export log says so.
+
 <!--i:eti-box-->
 ## 3D scenes and tools inside a design
 

@@ -2,7 +2,7 @@
   "id": "design",
   "name": "Design",
   "description": "An open canvas for free arrangement - text, images, shapes and live renders from your other Lolly tools, all held to your design system.",
-  "version": "1.52.4",
+  "version": "1.53.0",
   "engineVersion": "^1.263.0",
   "status": "community",
   "category": "designer",
@@ -818,6 +818,10 @@
             {
               "value": "fill",
               "label": "Stretch"
+            },
+            {
+              "value": "tile",
+              "label": "Tile (repeat)"
             }
           ]
         },
@@ -2996,6 +3000,79 @@
             ]
           },
           "help": "The stroke width on the left side of a rectangle, rounded box, pill or board, in px. Empty uses the stroke width; 0 hides that side. Colour, position and style stay shared by all four sides."
+        },
+        {
+          "id": "textGrad",
+          "type": "text",
+          "label": "Text gradient",
+          "default": "",
+          "description": "Gradient fill for the words, as a Lolly gradient spec (the form the Gradient field takes, e.g. lin_90_30ba78-0_efefef-100). The gradient runs across the text block and shows only through the letters, in place of the text colour. Empty means the text colour."
+        },
+        {
+          "id": "textStroke",
+          "type": "color",
+          "label": "Text outline",
+          "default": ""
+        },
+        {
+          "id": "textStrokeW",
+          "type": "number",
+          "label": "Text outline width",
+          "default": 0,
+          "min": 0,
+          "max": 200
+        },
+        {
+          "id": "textStrokeAlign",
+          "type": "select",
+          "label": "Text outline position",
+          "default": "",
+          "help": "Outside keeps the whole letter and draws the outline around the letter. Centre draws the outline half over the letter. Gradient text is always outlined centred.",
+          "options": [
+            {
+              "value": "",
+              "label": "Outside"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ]
+        },
+        {
+          "id": "tileW",
+          "type": "number",
+          "label": "Tile width",
+          "default": 0,
+          "min": 0,
+          "max": 100000,
+          "showFor": [
+            "image"
+          ],
+          "help": "How wide each repeat of a tiled picture is, in px. The height follows the picture. 0 uses the picture at its own size."
+        },
+        {
+          "id": "tileAxis",
+          "type": "select",
+          "label": "Tile direction",
+          "default": "",
+          "showFor": [
+            "image"
+          ],
+          "options": [
+            {
+              "value": "",
+              "label": "Both ways"
+            },
+            {
+              "value": "x",
+              "label": "Across"
+            },
+            {
+              "value": "y",
+              "label": "Down"
+            }
+          ]
         }
       ],
       "default": [

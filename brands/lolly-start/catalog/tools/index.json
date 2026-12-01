@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-01T14:08:07.129Z",
+  "generatedAt": "2026-12-01T14:08:54.536Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -3743,7 +3743,7 @@
       "id": "design",
       "name": "Design",
       "description": "An open canvas for free arrangement - text, images, shapes and live renders from your other Lolly tools, all held to your design system.",
-      "version": "1.52.4",
+      "version": "1.53.0",
       "status": "community",
       "category": "designer",
       "tags": [

@@ -658,6 +658,33 @@ function boxCss(b, grad) {
   return css;
 }
 
+// A tiled picture: the picture repeats at its own size, or at `tileW` px wide with its
+// height following its shape, from the anchor the box's image position gives it (a tile
+// sits on that anchor and the rest repeat outwards), on both axes or along one. A CSS
+// background, because that is how CSS repeats a picture: the canvas, the raster exports
+// and the SVG and PDF walkers all read the same four declarations, and the SVG walker
+// writes them as a real <pattern>. Still pictures only: a video, a Lottie or an animated
+// SVG reads `tile` as the default fit.
+var TILE_AXES = { x: 'repeat-x', y: 'repeat-y' };
+function isTileFit(b) { return !!b && String(b.fit) === 'tile'; }
+function tileCss(b, url) {
+  var at = 'center';
+  if (b.imageFraming && typeof b.imageFraming === 'object') {
+    at = f2(clamp(num(b.imageFraming.x, 50), 0, 100)) + '% ' + f2(clamp(num(b.imageFraming.y, 50), 0, 100)) + '%';
+  } else {
+    var pos = String(b.imgpos == null ? '' : b.imgpos).trim();
+    if (OBJPOS[pos]) at = pos;
+  }
+  var w = clamp(num(b.tileW, 0), 0, 100000);
+  // The address sits inside a quoted CSS url(), so the characters that could end
+  // the string or the declaration are percent-encoded before esc() covers the attribute.
+  var safe = String(url).replace(/["\\\n\r]/g, function (c) { return '%' + ('0' + c.charCodeAt(0).toString(16)).slice(-2).toUpperCase(); });
+  return 'background-image:url("' + safe + '");' +
+    'background-repeat:' + (TILE_AXES[String(b.tileAxis)] || 'repeat') + ';' +
+    'background-size:' + (w > 0 ? f2(w) + 'px auto' : 'auto') + ';' +
+    'background-position:' + at + ';';
+}
+
 function imgCss(b) {
   var fit = FITS[String(b.fit)] ? String(b.fit) : 'contain';
   if (b.imageFraming && typeof b.imageFraming === 'object') {
@@ -824,6 +851,7 @@ function mediaHtmlFor(b) {
       '" data-anim-fit="' + afit + '" style="' + style + '"><img class="lolly-box-anim-poster" src="' + esc(url) +
       '" style="' + imgCss(b) + '" alt="" draggable="false"></div>';
   }
+  if (isTileFit(b)) return '<div class="lolly-box-img lolly-box-tile" style="' + esc(tileCss(b, url)) + '"></div>';
   return '<img class="lolly-box-img" data-deep-source="' + esc(JSON.stringify(img)) + '" src="' + esc(url) + '" style="' + style + '" alt="" draggable="false">';
 }
 
@@ -1534,7 +1562,9 @@ function shadowCss(b) {
   var y = Math.round(clamp(num(b.shadowY, 0), -300, 300));
   var bl = Math.round(clamp(num(b.shadowBlur, 10), 0, 300));
   var off = x + 'px ' + y + 'px ' + bl + 'px ';
-  if (tgt === 'text') return { box: '', text: 'text-shadow:' + off + col + ';', filterFn: '' };
+  // `textDrop` is the same shadow as a drop shadow, for a gradient text layer (see
+  // textPaintCss). CSS blurs a text shadow by half its length and a drop shadow by all of it.
+  if (tgt === 'text') return { box: '', text: 'text-shadow:' + off + col + ';', filterFn: '', textDrop: 'drop-shadow(' + x + 'px ' + y + 'px ' + f2(bl / 2) + 'px ' + col + ')' };
   if (tgt === 'box') return { box: 'box-shadow:' + off + col + ';', text: '', filterFn: '' };
   return { box: '', text: '', filterFn: 'drop-shadow(' + off + col + ')' };
 }
@@ -1563,6 +1593,54 @@ function typeFeatureCss(b) {
     (track ? 'letter-spacing:' + f2(track) + 'px;' : '') +
     (feat.length ? 'font-feature-settings:' + feat.join(', ') + ';' : '')
   );
+}
+
+// A text layer's GRADIENT fill as CSS, or '' for none. The same spec a box's `grad`
+// holds, read through the same bridge method (see gradCssFor), in a field of its own
+// (`textGrad`), because a box's `grad` already paints behind the words.
+function textGradCssFor(b) {
+  if (!b || String(b.kind) === 'path' || isBareBox(b)) return '';
+  var spec = b.textGrad == null ? '' : String(b.textGrad).trim();
+  if (!spec) return '';
+  var api = typeof host !== 'undefined' && host && host.color ? host.color : null;
+  if (!api || typeof api.gradientCss !== 'function') return '';
+  try {
+    return api.gradientCss(spec) || '';
+  } catch (e) {
+    pathWarn('text gradient spec could not be rendered: ' + spec);
+    return '';
+  }
+}
+
+// A text layer's fill and outline, beyond its flat colour. Empty for a layer that sets
+// neither, so its style is the one that shipped.
+//
+// The gradient is the text block's own background, shown only through the letters
+// (background-clip: text) with the letters' own fill made clear. So the gradient runs
+// across the block the words sit in: the box's width, and the height of the lines with
+// their padding. A browser paints a text shadow over that background, so a shadow on the
+// words of a gradient layer is a drop shadow of the block instead (see compute).
+//
+// The outline is the browser's text stroke, which is centred on the letter's edge.
+// Outside, the default, is a stroke twice as wide painted under the fill. A gradient
+// fill is a background, which every stroke paints over, so on a gradient layer the
+// outline is always centred, here and in every export.
+var TEXT_STROKE_MAX = 200;
+function textStrokeOf(b) {
+  var color = safeColor(b.textStroke, '');
+  var w = clamp(num(b.textStrokeW, 0), 0, TEXT_STROKE_MAX);
+  if (!color || !(w > 0)) return null;
+  return { color: color, width: w, outside: String(b.textStrokeAlign) !== 'center' };
+}
+function textPaintCss(b, grad) {
+  var css = '';
+  if (grad) css += 'background-image:' + grad + ';-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;';
+  var stroke = textStrokeOf(b);
+  if (stroke) {
+    var under = stroke.outside && !grad;
+    css += '-webkit-text-stroke:' + f2(under ? stroke.width * 2 : stroke.width) + 'px ' + stroke.color + ';' + (under ? 'paint-order:stroke fill;' : '');
+  }
+  return css;
 }
 
 function textCss(b) {
@@ -2958,6 +3036,11 @@ function deckInexpressible(b, byId) {
   // A linear gradient on a flat, unturned box is a native gradFill (plan 291 M4: a scrim
   // over a photo); radial and conic, and a gradient on anything but a box, are skipped.
   if (b.grad != null && String(b.grad).trim() !== '' && !deckLinearGrad(b)) return true;
+  // A deck text run is one flat colour with no outline, and a deck picture is fitted, never
+  // repeated: gradient words, a text outline and a tiled picture are skipped native, as a
+  // radial gradient is.
+  if (b.text && ((b.textGrad != null && String(b.textGrad).trim() !== '') || textStrokeOf(b))) return true;
+  if (isTileFit(b) && b.image) return true;
   if (num(b.blur, 0) > 0 || num(b.bgBlur, 0) > 0) return true;
   if (Object.prototype.hasOwnProperty.call(BLENDS, String(b.blend))) return true;
   // Every shadow target, 'depth' included: a .pptx element carries no filter, so a
@@ -3913,7 +3996,12 @@ function computePlaced(model, composed, report, view) {
     return boxCss(b || {}, bare ? '' : gradCssFor(b || {})) + composedSize + (bare ? '' : clipCss(b || {}, byId)) + shadows[i].box +
       (fx.length ? 'filter:' + fx.join(' ') + ';' : '');
   });
-  var textStyle = boxes.map(function (b, i) { return composed && composed[b.id] ? 'position:absolute;inset:0;display:block;padding:0;line-height:0;overflow:visible;' : textCss(b || {}) + shadows[i].text; });
+  var textStyle = boxes.map(function (b, i) {
+    if (composed && composed[b.id]) return 'position:absolute;inset:0;display:block;padding:0;line-height:0;overflow:visible;';
+    var tgrad = isBareBox(b) ? '' : textGradCssFor(b || {});
+    var shade = tgrad && shadows[i].textDrop ? 'filter:' + shadows[i].textDrop + ';' : shadows[i].text;
+    return textCss(b || {}) + (isBareBox(b) ? '' : textPaintCss(b || {}, tgrad)) + shade;
+  });
   var textHtml = boxes.map(function (b) { return composed && composed[b.id] ? composed[b.id].svg : isBareBox(b) ? '' : textHtmlFor(b); });
   var mediaHtml = boxes.map(function (b) { return mediaHtmlFor(b || {}); });
   var pathHtml = boxes.map(function (b) { return pathHtmlFor(b || {}); });
