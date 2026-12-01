@@ -1,7 +1,7 @@
 {
   "version": 1,
   "toolId": "design",
-  "toolVersion": "1.52.3",
+  "toolVersion": "1.53.1",
   "toolVersionRange": "^1.50.0",
   "skillRevision": "1.0.0",
   "origin": "authored",
@@ -16,8 +16,8 @@
       "bytes": 1088
     },
     "reference/inputs.json": {
-      "sha256": "db29f1eb983057567cbe53b4722ad40783373942b8d620552ab7354d9d0e0710",
-      "bytes": 84535
+      "sha256": "e97098b1145e14f96d5745095a037d7a712431f92c2c5c645153ff2fbc88502c",
+      "bytes": 86634
     },
     "reference/examples.json": {
       "sha256": "67a30a640dd968188a19806c339d7274747807aa6536217a7f31dca6d695f101",

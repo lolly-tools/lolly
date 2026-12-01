@@ -1066,7 +1066,7 @@ are timing. Generated from the `boxes` block.
 | `bg` | - | color | `""` | Fill | - |
 | `opacity` | - | number | 100 | Opacity | - |
 | `image` | - | asset | - | Image, animation or video | - |
-| `fit` | - | select | `contain` | Image fit | `"contain"`, `"cover"`, `"fill"` |
+| `fit` | - | select | `contain` | Image fit | `"contain"`, `"cover"`, `"fill"`, `"tile"` |
 | `blend` | - | select | `normal` | Blend mode | `"normal"`, `"multiply"`, `"screen"`, `"overlay"`, `"darken"`, `"lighten"`, `"color-dodge"`, `"color-burn"`, `"hard-light"`, `"soft-light"`, `"difference"`, `"exclusion"`, `"hue"`, `"saturation"`, `"color"`, `"luminosity"` |
 | `text` | - | text | `""` | Text | - |
 | `fg` | - | color | `{color.semantic.text}` | Text colour | - |
@@ -1217,4 +1217,10 @@ are timing. Generated from the `boxes` block.
 | `strokeRight` | - | number | `""` | Right stroke width | - |
 | `strokeBottom` | - | number | `""` | Bottom stroke width | - |
 | `strokeLeft` | - | number | `""` | Left stroke width | - |
+| `textGrad` | - | text | `""` | Text gradient | - |
+| `textStroke` | - | color | `""` | Text outline | - |
+| `textStrokeW` | - | number | 0 | Text outline width | - |
+| `textStrokeAlign` | - | select | `""` | Text outline position | `""`, `"center"` |
+| `tileW` | - | number | 0 | Tile width | - |
+| `tileAxis` | - | select | `""` | Tile direction | `""`, `"x"`, `"y"` |
 <!-- /GEN:design-boxes -->

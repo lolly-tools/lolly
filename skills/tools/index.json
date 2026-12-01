@@ -570,7 +570,7 @@
     {
       "version": 1,
       "toolId": "design",
-      "toolVersion": "1.52.3",
+      "toolVersion": "1.53.1",
       "toolVersionRange": "^1.50.0",
       "skillRevision": "1.0.0",
       "origin": "authored",
@@ -585,8 +585,8 @@
           "bytes": 1088
         },
         "reference/inputs.json": {
-          "sha256": "db29f1eb983057567cbe53b4722ad40783373942b8d620552ab7354d9d0e0710",
-          "bytes": 84535
+          "sha256": "e97098b1145e14f96d5745095a037d7a712431f92c2c5c645153ff2fbc88502c",
+          "bytes": 86634
         },
         "reference/examples.json": {
           "sha256": "67a30a640dd968188a19806c339d7274747807aa6536217a7f31dca6d695f101",
@@ -933,8 +933,8 @@
     {
       "version": 1,
       "toolId": "logo-wall",
-      "toolVersion": "1.11.0",
-      "toolVersionRange": "1.11.0",
+      "toolVersion": "1.12.0",
+      "toolVersionRange": "1.12.0",
       "skillRevision": "1",
       "origin": "generated",
       "references": [
@@ -943,12 +943,12 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "e72971fe2fa66c884b37a13441f0aed33fa52e343cc61d722c5d2899f4a4435a",
-          "bytes": 2234
+          "sha256": "797a9eb5e0ff7d4aba2ccfeb80f7e604e7dd770acc14ac76c946b5879ca0f5ba",
+          "bytes": 2265
         },
         "reference/inputs.json": {
-          "sha256": "dbed686236698ede563d199435beee3f0a60085a0d7738b870ae576be489a22f",
-          "bytes": 12326
+          "sha256": "ec851226b1aa661df985220a7323a0f70d3d45113049a56e764c83a1542ca6f3",
+          "bytes": 12683
         },
         "reference/examples.json": {
           "sha256": "571070ba28cc5d80bf5929d2c2b97f73126c0701def32bb72c3a8a2fc87166ee",

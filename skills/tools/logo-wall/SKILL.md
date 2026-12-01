@@ -5,7 +5,7 @@ description: "Operate the Lolly Logo Wall tool (logo-wall) using its declared in
 
 # Logo Wall
 
-Tool ID: `logo-wall`. Tool version: `1.11.0`. Engine range: `^1.358.0`.
+Tool ID: `logo-wall`. Tool version: `1.12.0`. Engine range: `^1.358.0`.
 
 Arrange a pile of logos into a clean, even sponsor grid - the “NASCAR” wall.
 
@@ -44,6 +44,7 @@ Required host APIs: none. Device capabilities: none.
 | repeat | select |  |
 | repeatRows | number |  |
 | ground | select |  |
+| transparentBg | boolean |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
 
