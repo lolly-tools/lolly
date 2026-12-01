@@ -48,9 +48,9 @@ const STATE = {
   general: { audience: 'restricted', role: 'viewer' },
   grants: [
     { principal: { kind: 'group', name: 'brand' }, role: 'editor' },
-    { principal: { kind: 'custom-group', id: 'sg_1', name: 'Agency reviewers', memberCount: 3 }, role: 'commenter', expiresAt: '2026-12-01T00:00:00.000Z' },
+    { principal: { kind: 'custom-group', id: 'sg_1', name: 'Agency reviewers', memberCount: 3 }, role: 'commenter', expiresAt: '2999-12-01T00:00:00.000Z' },
   ],
-  expiries: { u2: '2026-12-01T00:00:00.000Z' },
+  expiries: { u2: '2999-12-01T00:00:00.000Z' },
   settings: { viewersCanComment: true, viewersCanExport: true, editorsCanShare: false },
   policy: { audiences: ['restricted', 'instance'], instanceMaxRole: 'commenter', roles: ['viewer', 'commenter', 'editor', 'manager'], customGroups: true },
   canManage: true,
