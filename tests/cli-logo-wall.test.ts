@@ -427,3 +427,84 @@ test('Chromium Logo Wall PNG contains the local pictures in block rows', { skip:
   }
   assert.ok(pixels > 100, `the local logo supplied ${pixels} coloured pixels`);
 });
+
+/** The top-left pixel of a PNG in the run folder, as [r, g, b, a]. */
+async function cornerPixel(name: string): Promise<number[]> {
+  const { default: sharp } = await import('sharp');
+  const { data } = await sharp(join(root, 'logos', name)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return [...data.subarray(0, 4)];
+}
+/** The fill of the full-size ground rectangle in an exported SVG, or null when the wall has no ground. */
+const groundFill = (text: string) => /<rect x="0" y="0" width="\d+" height="\d+" fill="(#[\da-f]{6})"/i.exec(text)?.[1]?.toLowerCase() ?? null;
+const rgbOf = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+// Untrimmed and unbalanced SVG logos keep the PNG on the browser-free route.
+const PLAIN = ['--trim=false', '--balance=false', '--no-provenance'];
+const DEMO = { LOLLY_PROFILE: 'lolly-demo' };
+
+test('a chosen colour treatment is the ground of the PNG and the SVG, in every arrangement', { skip: SKIP }, async () => {
+  const manifest = JSON.parse(await readFile(join(ROOT, 'community', 'logo-wall', 'tool.json'), 'utf8')) as { inputs: Array<{ id: string; options?: Array<{ value: string }> }> };
+  const grounds = manifest.inputs.find((i) => i.id === 'ground')!.options!.map((o) => o.value);
+  assert.deepEqual(grounds, ['tint', 'lead', 'ink', 'surface'], 'every colour treatment the tool offers is rendered below');
+  const seen = new Map<string, string>();
+  for (const arrangement of ['wall', 'pair', 'strip']) {
+    for (const ground of grounds) {
+      const base = ['run', 'logo-wall', 'a.svg', 'b.svg', `--arrangement=${arrangement}`, `--ground=${ground}`, ...PLAIN];
+      const name = `ground-${arrangement}-${ground}`;
+      const vector = await cli([...base, `--output=${name}.svg`], undefined, DEMO);
+      ok(vector);
+      const fill = groundFill(await readFile(join(root, 'logos', `${name}.svg`), 'utf8'));
+      assert.ok(fill, `${arrangement}, ${ground}: the SVG has a ground rectangle`);
+      const raster = await cli([...base, `--output=${name}.png`], undefined, DEMO);
+      ok(raster);
+      assert.deepEqual(await cornerPixel(`${name}.png`), [...rgbOf(fill!), 255], `${arrangement}, ${ground}: the PNG corner is the ground ${fill}`);
+      if (arrangement === 'wall') seen.set(ground, fill!);
+      else assert.equal(fill, seen.get(ground), `${arrangement}, ${ground}: the same ground as the wall`);
+    }
+  }
+  assert.equal(new Set(seen.values()).size, grounds.length, `each colour treatment draws its own ground: ${[...seen].join(' ')}`);
+});
+
+test('a chosen background colour is the ground, and a wall nobody gave a ground stays clear', { skip: SKIP }, async () => {
+  for (const arrangement of ['wall', 'pair', 'strip']) {
+    const base = ['run', 'logo-wall', 'a.svg', 'b.svg', `--arrangement=${arrangement}`, ...PLAIN];
+    // Surface draws the background colour as chosen.
+    const yellow = await cli([...base, '--ground=surface', '--background=#ffcc00', `--output=yellow-${arrangement}.png`], undefined, DEMO);
+    ok(yellow);
+    assert.deepEqual(await cornerPixel(`yellow-${arrangement}.png`), [255, 204, 0, 255], `${arrangement}: the chosen yellow`);
+    // A background alone is a ground too: the default treatment tints that colour.
+    const alone = await cli([...base, '--background=#ffcc00', `--output=alone-${arrangement}.svg`], undefined, DEMO);
+    ok(alone);
+    const tinted = groundFill(await readFile(join(root, 'logos', `alone-${arrangement}.svg`), 'utf8'));
+    assert.ok(tinted, `${arrangement}: a background alone paints a ground`);
+    const [r, g, b] = rgbOf(tinted!);
+    assert.ok(r! > 200 && g! > 160 && b! < 80, `${arrangement}: the ground ${tinted} is the chosen yellow, tinted`);
+    const alonePng = await cli([...base, '--background=#ffcc00', `--output=alone-${arrangement}.png`], undefined, DEMO);
+    ok(alonePng);
+    assert.deepEqual(await cornerPixel(`alone-${arrangement}.png`), [r, g, b, 255]);
+    // Nothing asked for: the file is clear, as before.
+    const clear = await cli([...base, `--output=clear-${arrangement}.png`], undefined, DEMO);
+    ok(clear);
+    assert.equal((await cornerPixel(`clear-${arrangement}.png`))[3], 0, `${arrangement}: no ground asked for, so the PNG is clear`);
+    const clearSvg = await cli([...base, `--output=clear-${arrangement}.svg`], undefined, DEMO);
+    ok(clearSvg);
+    assert.equal(groundFill(await readFile(join(root, 'logos', `clear-${arrangement}.svg`), 'utf8')), null);
+  }
+  // Transparent background set by hand wins over a chosen ground.
+  const kept = await cli(['run', 'logo-wall', 'a.svg', 'b.svg', '--ground=ink', '--transparentBg=true', ...PLAIN, '--output=kept-clear.png'], undefined, DEMO);
+  ok(kept);
+  assert.equal((await cornerPixel('kept-clear.png'))[3], 0, 'Transparent background set by hand is kept');
+});
+
+test('a background the colour treatment does not draw is said, and describe lists Transparent background', { skip: SKIP }, async () => {
+  const unused = await cli(['run', 'logo-wall', 'a.svg', 'b.svg', '--ground=ink', '--background=#ffcc00', ...PLAIN, '--output=unused.svg'], undefined, DEMO);
+  ok(unused);
+  assert.match(unused.stderr, /This colour is not drawn/);
+  const fill = groundFill(await readFile(join(root, 'logos', 'unused.svg'), 'utf8'));
+  assert.ok(fill && fill !== '#ffcc00', 'Ink draws the design system ink');
+  const used = await cli(['run', 'logo-wall', 'a.svg', 'b.svg', '--ground=surface', '--background=#ffcc00', ...PLAIN, '--output=used.svg'], undefined, DEMO);
+  ok(used);
+  assert.doesNotMatch(used.stderr, /This colour is not drawn/);
+  const described = await cli(['describe', 'logo-wall', '--all'], undefined, DEMO);
+  assert.equal(described.code, 0, described.stderr);
+  assert.match(described.stdout.toString('utf8'), /--transparentBg=<boolean> \(default: true\)\n\s+On, the file has no ground/);
+});

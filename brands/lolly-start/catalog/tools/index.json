@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-11-29T11:17:24.962Z",
+  "generatedAt": "2026-12-01T13:21:54.560Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -11145,7 +11145,7 @@
       "id": "logo-wall",
       "name": "Logo Wall",
       "description": "Arrange a pile of logos into a clean, even sponsor grid - the “NASCAR” wall.",
-      "version": "1.11.0",
+      "version": "1.12.0",
       "status": "official",
       "category": "designer",
       "tags": [

@@ -2,17 +2,17 @@
   "version": 1,
   "tool": {
     "id": "logo-wall",
-    "version": "1.11.0",
-    "digest": "77891e25217f2a285c14041a9ecaa14fc459e627eba689b70b9f1b6f5833b73a"
+    "version": "1.12.0",
+    "digest": "e077f2c0be9f381ff89f87f53048bb939df7687fef45149b9d0b27a4d4dfb6da"
   },
   "verdict": "resvg",
   "measured": {
-    "date": "2026-11-29",
+    "date": "2026-12-01",
     "profile": "lolly-demo",
-    "webShell": "25716ad20ad687b6e56e4a3ba888070e1bd2f88f",
+    "webShell": "00a2d85c662eb9f5075100b9e7db516497f42ee0",
     "renderers": {
       "resvg": "2.6.2",
-      "engine": "1.375.0",
+      "engine": "1.382.0",
       "chromium": "153.0.8010.12"
     },
     "bands": {
@@ -58,6 +58,17 @@
       ],
       "result": "refused",
       "detail": "the tool computed part of the picture with a 2D canvas, which this shell emulates and the browser draws natively"
+    },
+    {
+      "name": "logo-wall-ground-pair",
+      "args": [
+        "--arrangement=pair",
+        "--logos=[{\"logo\":\"/tools/logo-wall/assets/your-logo.svg\"},{\"logo\":\"/tools/logo-wall/assets/company.svg\"}]",
+        "--trim=false",
+        "--balance=false",
+        "--ground=ink"
+      ],
+      "result": "inside"
     }
   ]
 }
