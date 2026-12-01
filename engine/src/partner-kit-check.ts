@@ -251,7 +251,7 @@ export const GUEST_MARK_FIELDS: ReadonlySet<string> = new Set([
   'layoutH', 'layoutMinW', 'layoutMaxW', 'layoutMinH', 'layoutMaxH', 'layoutMarginTop', 'layoutMarginRight', 'layoutMarginBottom',
   'layoutMarginLeft', 'layoutAbsolute', 'layoutSelf', 'layoutJustifySelf', 'layoutRow', 'layoutColumn', 'layoutRowSpan',
   'layoutColumnSpan', 'layoutArea', 'layoutX', 'layoutY', 'layoutAngle', 'pageId', 'strokeAlign', 'strokeTop', 'strokeRight',
-  'strokeBottom', 'strokeLeft', 'imageFraming',
+  'strokeBottom', 'strokeLeft', 'imageFraming', 'textGrad', 'textStroke', 'textStrokeW', 'textStrokeAlign', 'tileW', 'tileAxis',
 ]);
 
 const record = (v: unknown): v is Row => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -338,9 +338,10 @@ function reachOf(row: Row, kind: string, ancestors: Row[], floats: (row: Row) =>
   if (kind === 'frame') return { reach: 'exact', margin: 0 };
   if (floats(row) || ancestors.some((a) => a.kind !== 'frame' && floats(a))) return { reach: 'anywhere', margin: 0 };
   const margin = (stroked(row) ? Math.max(...strokeWidths(row)) : 0)
+    + (typeof row.text === 'string' && row.text.trim() && isSet(row.textStroke) ? clamp(num(row.textStrokeW), 0, 200) : 0)
     + (shadowed(row) ? Math.abs(num(row.shadowX)) + Math.abs(num(row.shadowY)) + 3 * Math.max(0, num(row.shadowBlur, 10)) : 0)
     + 3 * Math.max(0, num(row.blur));
-  const local = margin > 0 || turnedRow(row) || shapeOf(row) !== 'rect' || isSet(row.clip) || kind === 'path' || isSet(row.path) || !MODELLED_KINDS.has(kind);
+  const local = margin > 0 || row.fit === 'tile' || turnedRow(row) || shapeOf(row) !== 'rect' || isSet(row.clip) || kind === 'path' || isSet(row.path) || !MODELLED_KINDS.has(kind);
   return { reach: local ? 'local' : 'exact', margin };
 }
 
@@ -369,7 +370,7 @@ function gradientCover(value: unknown): number {
  * pen shape, which does not fill its bounding box, a blend or a backdrop blur cannot be read.
  */
 function paintCover(row: Row, kind: string, image: string, resolve: GuestMarkMeasure['resolveColor']): number {
-  if (image) return 1;
+  if (image) return row.fit === 'tile' ? Number.NaN : 1;
   if (kind === 'frame') {
     const drawn = typeof row.bg === 'string' && row.bg.trim() ? resolveDrawColor(row.bg, resolve) : null;
     return drawn ? clamp(drawn.opacity, 0, 1) : 1;
@@ -667,7 +668,7 @@ function drawnLayers(capped: Row[], measure: GuestMarkMeasure, unmeasured: Guest
     layers.push({
       row, id, order: Number.isFinite(order[index]!) ? order[index]! : capped.length + index, rect: boundsOf(row), label: layerLabel(row, id), kind, image,
       ...time, frame, page, cover, paints, reach, margin,
-      solid: !turnedRow(row) && !isSet(row.clip) && !(num(row.blur) > 0),
+      solid: row.fit !== 'tile' && !turnedRow(row) && !isSet(row.clip) && !(num(row.blur) > 0),
       unknownPaint: !MODELLED_KINDS.has(kind) && kind !== 'path',
       blend,
     });
@@ -737,7 +738,8 @@ export function checkGuestMarks(boxes: unknown, kit: Pick<PartnerKitV1, 'label' 
     const placed = placeMark(mark.row, base, measure);
     if (!placed) { note('not-drawn'); continue; }
     // A mark that moves or is placed by a layout is followed nowhere, so nothing about its place is measured.
-    const adrift = mark.reach === 'anywhere';
+    // A tiled mark has several copies, so one picture rectangle cannot measure the mark.
+    const adrift = mark.reach === 'anywhere' || mark.row.fit === 'tile';
     const region = placed.region;
     let overBudget = false;
     if (rules.minSize) {

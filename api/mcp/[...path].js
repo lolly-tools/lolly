@@ -5726,7 +5726,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.385.0";
+    ENGINE_VERSION = "1.386.0";
   }
 });
 
@@ -142496,8 +142496,8 @@ function movesOrFloats(row, styled) {
 function reachOf(row, kind, ancestors, floats) {
   if (kind === "frame") return { reach: "exact", margin: 0 };
   if (floats(row) || ancestors.some((a) => a.kind !== "frame" && floats(a))) return { reach: "anywhere", margin: 0 };
-  const margin = (stroked(row) ? Math.max(...strokeWidths(row)) : 0) + (shadowed(row) ? Math.abs(num14(row.shadowX)) + Math.abs(num14(row.shadowY)) + 3 * Math.max(0, num14(row.shadowBlur, 10)) : 0) + 3 * Math.max(0, num14(row.blur));
-  const local2 = margin > 0 || turnedRow(row) || shapeOf(row) !== "rect" || isSet(row.clip) || kind === "path" || isSet(row.path) || !MODELLED_KINDS.has(kind);
+  const margin = (stroked(row) ? Math.max(...strokeWidths(row)) : 0) + (typeof row.text === "string" && row.text.trim() && isSet(row.textStroke) ? clamp7(num14(row.textStrokeW), 0, 200) : 0) + (shadowed(row) ? Math.abs(num14(row.shadowX)) + Math.abs(num14(row.shadowY)) + 3 * Math.max(0, num14(row.shadowBlur, 10)) : 0) + 3 * Math.max(0, num14(row.blur));
+  const local2 = margin > 0 || row.fit === "tile" || turnedRow(row) || shapeOf(row) !== "rect" || isSet(row.clip) || kind === "path" || isSet(row.path) || !MODELLED_KINDS.has(kind);
   return { reach: local2 ? "local" : "exact", margin };
 }
 function colourCover(value2, resolve8) {
@@ -142516,7 +142516,7 @@ function gradientCover(value2) {
   return stops.every((s) => s.color.alpha >= 1) ? 1 : Number.NaN;
 }
 function paintCover(row, kind, image, resolve8) {
-  if (image) return 1;
+  if (image) return row.fit === "tile" ? Number.NaN : 1;
   if (kind === "frame") {
     const drawn3 = typeof row.bg === "string" && row.bg.trim() ? resolveDrawColor(row.bg, resolve8) : null;
     return drawn3 ? clamp7(drawn3.opacity, 0, 1) : 1;
@@ -142758,7 +142758,7 @@ function drawnLayers(capped, measure3, unmeasured) {
       paints: paints2,
       reach: reach2,
       margin,
-      solid: !turnedRow(row) && !isSet(row.clip) && !(num14(row.blur) > 0),
+      solid: row.fit !== "tile" && !turnedRow(row) && !isSet(row.clip) && !(num14(row.blur) > 0),
       unknownPaint: !MODELLED_KINDS.has(kind) && kind !== "path",
       blend: blend2
     });
@@ -142829,7 +142829,7 @@ function checkGuestMarks(boxes2, kit, measure3 = {}) {
       note2("not-drawn");
       continue;
     }
-    const adrift = mark.reach === "anywhere";
+    const adrift = mark.reach === "anywhere" || mark.row.fit === "tile";
     const region = placed2.region;
     let overBudget2 = false;
     if (rules.minSize) {
@@ -143114,7 +143114,13 @@ var init_partner_kit_check = __esm({
       "strokeRight",
       "strokeBottom",
       "strokeLeft",
-      "imageFraming"
+      "imageFraming",
+      "textGrad",
+      "textStroke",
+      "textStrokeW",
+      "textStrokeAlign",
+      "tileW",
+      "tileAxis"
     ]);
     record35 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     designNum = (v, fallback) => {

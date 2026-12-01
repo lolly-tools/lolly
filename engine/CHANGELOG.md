@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.386.0
+
+- Guest-mark checks recognise Design's text-paint and picture-tile fields. A text outline extends the neighbour region by its stroke width; a distant styled layer no longer makes every mark unmeasurable. Tiled marks report their size and clear space as unmeasured because one picture rectangle cannot describe repeated copies. Tiled backgrounds do not claim full coverage. HostV1 is unchanged.
+
 ## 1.385.0
 
 - Design drawing operations carry a text layer's gradient fill (`textGrad`, over the text block), its outline (`textStroke`, `textStrokeW`, `textStrokeAlign`: outside under the fill or centred over the fill; gradient words are always outlined outside, except text that arrives a unit at a time, which keeps a centred stroke) and a tiled picture (`fit: tile`, `tileW`, `tileAxis`). The SVG writer draws a gradient on outlined paths and a pattern; the PDF writer clips a shading to the glyphs and places each repeat. The pixel compiler refuses gradient or outlined words (`raster-text-paint`).
