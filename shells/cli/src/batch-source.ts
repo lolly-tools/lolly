@@ -10,6 +10,7 @@ import { loadDesignToolPackage } from './design-tool.ts';
 import { designExportSize } from '../../../engine/src/design-tool/policy.ts';
 import type { SizeOptions, SizedBatchRow } from './size-sets.ts';
 import { refused, usageError } from './exit-codes.ts';
+import { BATCH_THEME_KEYS } from './batch-themes.ts';
 
 export interface BatchSourceOptions extends SizeOptions { document?: string; tool?: string; trustTool?: boolean; renderFlags?: Record<string, string> }
 export interface BatchSource {
@@ -18,6 +19,8 @@ export interface BatchSource {
   inputs: DesignInputV1[];
   formats: string[];
   renderFlags?: Record<string, string>;
+  /** The format the command states for every row; a row's own format cell wins. */
+  format?: string;
   package?: Awaited<ReturnType<typeof loadDesignToolPackage>>;
   validate(row: BatchRow): void;
   params(row: BatchRow): Record<string, string>;
@@ -43,14 +46,15 @@ export async function loadBatchSource(options: BatchSourceOptions): Promise<Batc
   catch (error) { throw refused(authoringErrorMessage(error), 'AUTHORING_INVALID'); }
   const inputs = lowered?.inputs ?? packaged!.tool.manifest.designTool!.inputs;
   const renderFlags = options.document ? options.renderFlags : undefined;
-  const outputParams = new Set([...OUTPUT_PARAMS, ...(options.document ? ['s'] : [])]);
+  const outputParams = new Set([...OUTPUT_PARAMS, ...(options.document ? ['s', ...BATCH_THEME_KEYS] : [])]);
   const fieldsOf = (row: BatchRow): Record<string, unknown> => {
     const values: Record<string, unknown> = {};
     for (const [id, raw] of Object.entries(row.params)) {
       if (options.document && id === 's') continue;
       const input = inputs.find(field => field.input.id === id)?.input;
       if (!input) {
-        if (OUTPUT_PARAMS.has(id)) continue;
+        // A `theme` or `_themes` column is the row's design system choice, not a field.
+        if (OUTPUT_PARAMS.has(id) || options.document && BATCH_THEME_KEYS.includes(id)) continue;
         throw refused(`/fields/${id}: unknown field "${id}".`, 'AUTHORING_INVALID');
       }
       let value: unknown = raw;
@@ -67,7 +71,7 @@ export async function loadBatchSource(options: BatchSourceOptions): Promise<Batc
   };
   const formats = packaged?.tool.manifest.render.formats ?? ['svg', 'png', 'pdf'];
   return {
-    receipt, toolId: packaged?.id ?? 'design', inputs, package: packaged, renderFlags,
+    receipt, toolId: packaged?.id ?? 'design', inputs, package: packaged, renderFlags, format: options.renderFlags?.format,
     formats,
     validate(row) {
       const values = fieldsOf(row);
@@ -89,7 +93,11 @@ export async function loadBatchSource(options: BatchSourceOptions): Promise<Batc
       return params;
     },
     inputValues(row) {
-      return packaged ? undefined : expandDesignAuthoringDocument(document, { brief, fields: fieldsOf(row) }).values;
+      if (packaged) return undefined;
+      // The stated kind of communication is document metadata, not a Design input, so it
+      // stays out of the input values, as `lolly run design --document` leaves it out.
+      const { __communication: _kind, ...values } = expandDesignAuthoringDocument(document, { brief, fields: fieldsOf(row) }).values;
+      return values;
     },
   };
 }
@@ -97,7 +105,7 @@ export async function loadBatchSource(options: BatchSourceOptions): Promise<Batc
 export function sourceBatchRows(text: string, source?: BatchSource): BatchRow[] {
   try {
     const rows = parseBatchCsv(text, source ? { toolId: source.toolId, fieldIds: source.inputs.map(field => field.input.id) } : undefined);
-    if (source?.renderFlags?.format) for (const row of rows) row.format ??= source.renderFlags.format;
+    if (source?.format) for (const row of rows) row.format ??= source.format;
     return rows;
   }
   catch (error) { throw refused(error instanceof Error ? error.message : String(error), 'AUTHORING_INVALID'); }

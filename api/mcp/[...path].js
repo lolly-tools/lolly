@@ -5716,7 +5716,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.382.0";
+    ENGINE_VERSION = "1.383.0";
   }
 });
 
@@ -13371,6 +13371,7 @@ function writeDesignValue(variant, target2, value2) {
   if (box4 && own(DESIGN_PROPERTY_INPUT_TYPES, target2.property)) {
     if (box4.textStory && variant.textDocument && writeDesignText(variant.textDocument, box4, target2.property, value2)) return;
     box4[target2.property] = value2;
+    if (target2.property === "fill") box4.bg = value2;
     if (target2.property === "text") box4.plainText = true;
   }
 }
@@ -92314,7 +92315,7 @@ function makeDesignInput(draft, layerId, property4, opts = {}) {
   while (ids3.has(id5)) id5 += "_2";
   const story = v.textDocument?.stories.find((story2) => story2.id === b.textStory), character = story ? textStyleResolver(v.textDocument).character(story, story.paragraphs[0], 0) : void 0;
   const size = character?.size ?? (Number(b.fontSize) || 32);
-  const value2 = property4 === "text" && story ? story.source : b[property4] ?? (colour ? "#000000" : "");
+  const value2 = property4 === "text" && story ? story.source : (property4 === "fill" ? b.bg : void 0) ?? b[property4] ?? (colour ? "#000000" : "");
   const multiline = property4 === "text" && (String(value2).includes("\n") || String(value2).length > 100);
   const f = {
     input: { id: id5, label: base, type: colour ? "color" : property4 === "text" ? multiline ? "longtext" : "text" : "asset", default: value2, ...property4 === "image" ? { assetType: "image", allowUpload: true } : property4 === "text" ? { maxLength: Math.max(200, String(value2).length), ...multiline ? { rows: 3 } : {} } : {} },
@@ -92471,14 +92472,15 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
       if (!Object.hasOwn(DESIGN_PROPERTY_INPUT_TYPES, String(key2))) throw new Error(`${at2}: unknown property.`);
       const property4 = key2;
       const kinds2 = property4 === "fill" ? ["box", "path"] : ["image", "fit", "imageFraming"].includes(property4) ? ["image"] : ["text"];
-      if (!kinds2.includes(String(row.kind))) throw new Error(`${at2}: field "${field3.input.id}" cannot set ${property4} on a ${String(row.kind)} layer.`);
+      if (!kinds2.includes(String(row.kind))) throw new Error(`${at2}: field "${field3.input.id}" cannot set ${property4} on a ${String(row.kind)} layer; ${property4} is for ${kinds2.length > 1 ? `a ${kinds2.join(" or a ")}` : `${/^[aeiou]/.test(kinds2[0]) ? "an" : "a"} ${kinds2[0]}`} layer.`);
       if (!DESIGN_PROPERTY_INPUT_TYPES[property4].includes(field3.input.type)) throw new Error(`${at2}: field "${field3.input.id}" has the wrong type for ${property4}; expected ${DESIGN_PROPERTY_INPUT_TYPES[property4].join(" or ")}.`);
       if (binding.text !== void 0 && property4 === "text") throw new Error(`${path}/$text: use either $field or $text on a text layer.`);
       const built = ["text", "image", "fg", "fill"].includes(property4) ? makeDesignInput({ ...draft, inputs: [] }, row.id, property4) : null;
       const story = variant.textDocument?.stories.find((story2) => story2.id === row.textStory);
       const character = story ? textStyleResolver(variant.textDocument).character(story, story.paragraphs[0], 0) : void 0;
       const storyValue = property4 === "text" ? story?.source : property4 === "fontSize" ? character?.size : property4 === "fg" ? character?.color : property4 === "font" ? character?.font : property4 === "weight" ? character?.weight : void 0;
-      const sample = storyValue ?? source[property4] ?? row[property4] ?? built?.input.default;
+      const stored = property4 === "fill" ? "bg" : property4;
+      const sample = storyValue ?? source[stored] ?? row[stored] ?? built?.input.default;
       if (sample === void 0) throw new Error(`${at2}: field "${field3.input.id}" needs an authored sample.`);
       setSample(field3.input.id, sample, at2);
       field3.targets.push({ variantId: variant.id, layerId: row.id, property: property4 });

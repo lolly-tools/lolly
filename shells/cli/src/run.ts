@@ -66,7 +66,7 @@ import { note, warn, writeOut, isStrict } from './output.ts';
 import { checkRunInputs, reportMissingAssets } from './input-findings.ts';
 import { settleThemeChoices } from './token-axes-report.ts';
 import { EXIT, exitCodeFor, usageError, unavailableHere, refused, authError } from './exit-codes.ts';
-import { themeRuns, themedOutputPath, themesPlan, singleThemeChoice, runAllThemes } from './themes.ts';
+import { themeRuns, themedOutputPath, themeFlags, runAllThemes } from './themes.ts';
 
 /**
  * LOLLY_HOOK_WORKER=1 runs every tool's hooks.js in a `worker_threads` Worker
@@ -347,9 +347,8 @@ export async function runToolCli(args: RunToolCliArgs): Promise<void> {
   if (args.params.sizes !== undefined) return runToolCliSizes(args);
   // `--themes=light,dark` (plan 291 M4, E24): one export per theme, each the run below
   // with that theme's `_themes` choice, written to <stem>-<theme>.<ext>.
-  const themes = themesPlan(args.params, args.outputPath);
-  const one = singleThemeChoice(args.params, themes !== null);
-  if (themes !== null) return runToolCliThemes(args, themes);
+  const { themes, held, one } = themeFlags(args.params, args.outputPath);
+  if (themes !== null) return runToolCliThemes(args, themes, held);
   if (one.theme !== undefined) {
     const { briefSource } = await import('./system.ts');
     const system = await briefSource(args.params.file ? { file: args.params.file } : {});
@@ -416,19 +415,19 @@ async function runToolCliSizes(args: RunToolCliArgs): Promise<void> {
 }
 
 /** `runToolCli` once per theme of a `--themes` value, against the active design system's themes. */
-async function runToolCliThemes(args: RunToolCliArgs, spec: string): Promise<void> {
+async function runToolCliThemes(args: RunToolCliArgs, spec: string, held?: string): Promise<void> {
   if (args.share) throw usageError('--themes writes files; --share prints one link. Use --_themes=<json> with --share for a link in one theme.', 'CONFLICTING_FLAGS');
   if (args.params['production-repairs']) throw usageError('--themes cannot be combined with --production-repairs. Run the repair once per theme with --_themes=<json>.', 'CONFLICTING_FLAGS');
   // The themes of the system the run resolves in: --file, the terminal system, the profile's.
   const { briefSource } = await import('./system.ts');
-  const runs = themeRuns((await briefSource(args.params.file ? { file: args.params.file } : {})).doc ?? null, spec);
+  const runs = themeRuns((await briefSource(args.params.file ? { file: args.params.file } : {})).doc ?? null, spec, undefined, held);
   // Stdin drains once, and each theme is a whole run: an input given as `-` (--document=-,
   // --<file input>=-) would find stdin empty from the second theme on. Read it once here
   // and hand every run the same bytes, still one read per run.
   const replay = takesStdin(args) ? await readStdin() : null;
   try {
     await runAllThemes(runs, async run => {
-      const { themes: _spec, ...rest } = args.params;
+      const { themes: _spec, theme: _held, ...rest } = args.params;
       const params: Record<string, string> = { ...rest, _themes: JSON.stringify(run.selection) };
       if (rest['export-report'] && rest['export-report'] !== '-') params['export-report'] = themedOutputPath(rest['export-report'], run.theme);
       if (replay) stdinReplay = { bytes: replay, used: false };

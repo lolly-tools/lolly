@@ -316,6 +316,10 @@ export const BATCH_HELP = `lolly batch: produce files from CSV/TSV rows.
 
 Usage: lolly batch <rows.csv> --out-dir=./out [options]
   --template=<tool,tool>  print a starter CSV
+  --document=<file>      fill a Lolly Design template's fields, one row per file
+  --export=<format>      format of every --document or --tool row; a format cell wins
+  --theme=<name>         colourway or theme of every row; a row's theme cell is laid over
+  --_themes=<json>       the same choice as JSON, one id per theme group
   --dry-run              inspect planned outputs and dependency readiness
   --preflight            check row content without exporting assets
   --jobs=1..8            isolated worker processes

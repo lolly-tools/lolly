@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.383.0
+
+- A colour input or a document field bound to a box's or a path's fill now sets `bg`, the row field the fill is drawn from, and takes its default from the authored `bg`. Before, the value went to a `fill` key that nothing draws, so the layer kept its authored colour. A `$field` on the wrong kind of layer is refused with the kinds that property can drive.
+
 ## 1.382.0
 
 - Shares colour-role and font proposals between shells. Referenced numbered steps under role words and unannotated Light/Dark groups can be proposed for review.

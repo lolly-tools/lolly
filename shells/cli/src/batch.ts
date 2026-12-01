@@ -27,6 +27,7 @@ import { EXIT, exitCodeFor, usageError } from './exit-codes.ts';
 import { warn } from './output.ts';
 import { loadBatchSource, sourceBatchRows, sourceBatchFilename, type BatchSourceOptions } from './batch-source.ts';
 import { sizeBatchRows, sizeParams } from './size-sets.ts';
+import { batchThemeParams, checkBatchTheme } from './batch-themes.ts';
 import { runDesignToolPackage } from './design-tool.ts';
 import { isFileTransform } from '@lolly-tools/node-shell/transform-tool';
 
@@ -170,12 +171,19 @@ export async function runBatchCli(csvPath: string, opts: BatchSourceOptions & { 
     const code = exitCodeFor(e);
     if (SEVERITY.indexOf(code) > SEVERITY.indexOf(worst)) worst = code;
   };
+  // The run's design system choice with the row's own laid over, as one `_themes` value.
+  // A cell under a column that is one of the document's fields is that field's value.
+  const rowParams = (row: (typeof rows)[number]): Promise<Record<string, string>> => batchThemeParams(
+    source ? source.params(row) : { ...opts.renderFlags, ...row.params }, opts.renderFlags,
+    source ? Object.fromEntries(Object.entries(row.params).filter(([id]) => !source.inputs.some(field => field.input.id === id))) : row.params,
+  );
   if (source || opts.sizes || opts.sizeEntry) {
     const names = new Set<string>();
     for (const [index, row] of rows.entries()) {
       const format = row.format ?? source?.formats[0] ?? (await rowTool(row.toolId)).format;
       try {
         source?.validate(row);
+        await checkBatchTheme(await rowParams(row));
         const name = sourceBatchFilename(row, index + 1, format);
         if (names.has(name)) throw Object.assign(new Error(`/filename: duplicate output "${name}".`), { exit: EXIT.REFUSED });
         names.add(name);
@@ -193,7 +201,19 @@ export async function runBatchCli(csvPath: string, opts: BatchSourceOptions & { 
     const row = rows[i]!;
     // Per-row output settings ride in `params` as reserved keys - parseUrlState reads
     // them exactly as it would from a URL (`?width=…`), so there's one contract.
-    const params = source ? source.params(row) : { ...opts.renderFlags, ...row.params };
+    let params: Record<string, string>;
+    try { params = await rowParams(row); }
+    catch (e) {
+      failed++;
+      record(e);
+      records.push({ row: row.sourceRow ?? i + 1, ...(row.size ? { size: row.size.id } : {}), toolId: row.toolId, ok: false, format: row.format ?? '-', exit: exitCodeFor(e), error: (e as Error).message });
+      process.stderr.write(`✗ row ${i + 1} (${row.toolId}): ${(e as Error).message}\n`);
+      if (!opts.keepGoing) {
+        process.stderr.write('Aborting - use --keep-going to render the rest.\n');
+        return finish(worst);
+      }
+      continue;
+    }
     if (row.size) Object.assign(params, sizeParams(row.size));
     if (row.width) params.width = String(row.width);
     if (row.height) params.height = String(row.height);

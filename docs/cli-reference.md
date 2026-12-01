@@ -274,6 +274,10 @@ lolly package document.json --output=session.lolly
 
 A logical asset input such as `image://brand/logo`, `catalog://lolly/logo/primary` or `library://user/upload/…` resolves through the same host bridge as an ordinary render. A CLI run on a device does not resolve credentialled `cms://` or governed `net://` references; those need Lolly Work.
 
+`lolly batch rows.csv --document=<design.json>` fills a Lolly Design template's named fields from each row and writes one file per row. `--export` or `--format` sets the format of every row, and a row's `format` cell wins. `--theme=<name>` or `--_themes=<json>` sets the colourway, light or dark and any other theme group for every row, spelled as on `lolly run`. A `theme` or `_themes` column sets them for one row and is laid over the command's choice group by group. A batch refuses `--themes`, and a tool CSV with no `--document` or `--tool` refuses `--export` and `--format`, because its rows state their format in a `format` column.
+
+On `lolly run`, `--theme=<name>` can stay beside `--themes=<a,b>` when the two pick from different groups, and every file then keeps the held theme: `--theme=beach --themes=light,dark` writes a light file and a dark file, both in Beach. Two flags that pick from one group are refused, and the refusal gives the `--_themes` value to type for one file. A saved session (`lolly run <file.lolly>`) still refuses the pair. In a template, a colour field bound with `"$field": {"fill": "<id>"}` sets the fill of a box or a path and `"$field": {"fg": "<id>"}` sets a text layer's colour. A binding on another kind of layer is refused with the kinds that property can drive.
+
 `measure` and `package` also take a Lolly Design document directly, and `inspect --forensic` reports located AI clues and their coverage ([AI evidence in Lolly Verify](/info/verify-ai-evidence.html)). [Rebuild a deck from the terminal](/info/cli-decks.html) covers the Lolly Design forms.
 
 <!--i:eti-pin-->

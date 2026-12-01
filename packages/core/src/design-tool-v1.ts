@@ -294,6 +294,8 @@ export function writeDesignValue(variant: ArtboardVariantV1, target: DesignTarge
   if (box && own(DESIGN_PROPERTY_INPUT_TYPES, target.property)) {
     if(box.textStory&&variant.textDocument&&writeDesignText(variant.textDocument,box,target.property,value))return;
     box[target.property] = value;
+    // A box or a path draws its fill from `bg`, so a fill target sets that field too.
+    if (target.property === 'fill') box.bg = value;
     if (target.property === 'text') box.plainText = true;
   }
 }
