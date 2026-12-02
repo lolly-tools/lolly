@@ -8,7 +8,7 @@ import {
 import { tauriCspMeta, TAURI_CSP } from '../tauri-shared/vite-csp.mjs';
 import { webGpuProductProbe } from '../tauri-shared/webgpu-product-probe.mjs';
 // Borrowed from the web shell's config, which owns the format. See the plugin list.
-import { precacheManifest, APP_ASSETS_DIR } from '../web/vite.config.js';
+import { precacheManifest, ortWasmFromPublic, APP_ASSETS_DIR } from '../web/vite.config.js';
 
 const webShell  = resolve(__dirname, '../web');
 const repoRoot  = resolve(__dirname, '../..');
@@ -97,6 +97,7 @@ export default defineConfig({
     tauriCspMeta(),
     webGpuProductProbe({ root: repoRoot }),
     injectModelsBase(MODELS_HOST),
+    ortWasmFromPublic(),
     jsToTsFallback(),
     overrideBridgeModules({
       'state': resolve(__dirname, 'bridge-overrides/state.ts'),
@@ -130,7 +131,7 @@ export default defineConfig({
   // options object by hand - so every such setting has to be repeated here. The
   // worker build needs injectModelsBase too (top-level `define`/plugins are not
   // forwarded to worker bundles) or the speech workers 404 for /models/.
-  worker: { format: 'es', plugins: () => [injectModelsBase(MODELS_HOST)] },
+  worker: { format: 'es', plugins: () => [injectModelsBase(MODELS_HOST), ortWasmFromPublic()] },
   // Tells the shared web code it runs in the mobile app (isTauriMobileShell in
   // shells/web/src/lib/instance-choice.ts), where some desktop-only paths, such as
   // the loopback sign-in, cannot work.
