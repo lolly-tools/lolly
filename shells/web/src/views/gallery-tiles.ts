@@ -21,7 +21,7 @@ import { resolveExamples } from '../components/featured-row.ts';
 import { coverFormats, displayFormatOf } from '../lib/featured-render.ts';
 import { selectToggle } from '../folder-tiles.ts';
 import { isProgrammeMember } from '../lib/workspace-templates.ts';
-import { carouselDotsMarkup, carouselNavMarkup } from './gallery-carousel.ts';
+import { carouselDotsMarkup } from './gallery-carousel.ts';
 import type { StateEntry } from '@lolly-tools/core/host-v1';
 import type { FeaturedVariant } from '../components/featured-row.ts';
 import type { GalleryTool, UtilityView } from './gallery.ts';
@@ -279,18 +279,16 @@ export function cardMarkup(
          </a>
          ${v.motion && v.templateId ? `<button type="button" class="btn btn--sm gcar-motion-play" data-motion-play aria-pressed="false">${escapeHtml(t('Preview animation'))}</button><span class="gcar-motion-label">${escapeHtml(v.label ?? '')}</span>` : ''}
        </li>`).join('');
-    // Nav + dots come from the look COUNT, which the manifest knows before the first
+    // Dots come from the look COUNT, which the manifest knows before the first
     // render starts - so a cold tile says how many looks are coming and which one it is
     // on, instead of reading as empty until the art arrives (plans/246). Each dot starts
     // pending and clears as its look loads or gives up; see views/gallery-carousel.ts.
     const slideCount = exampleLooks.length;
     const dots = carouselDotsMarkup(slideCount);
-    const nav = carouselNavMarkup(slideCount);
     visual = `
       <div class="gcar" data-tool="${escapeHtml(tool.id)}">
         ${iconBackdrop(tool.icon)}
         <ol class="gcar-track">${exSlides}</ol>
-        ${nav}
         ${dots}
         ${statusBadge}
       </div>`;

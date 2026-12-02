@@ -7,7 +7,7 @@
  * that window - no dots, arrows only on hover - so a tile read as "nothing here yet"
  * and a dot jump could park it on an empty pane (plans/246).
  *
- * The fix is one invariant, and these tests are its teeth: the nav and the dot row come
+ * The fix is one invariant, and these tests are its teeth: the dot row comes
  * from the look COUNT (known from the manifest before the first render starts), every
  * dot starts pending, and pending clears in the SAME place the look's `load` handler
  * runs - or in its error path, so a dead look never breathes forever. Nothing may step
@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { JSDOM } from 'jsdom';
 import {
-  CAR_FAILED_ATTR, CAR_INERT_ATTR, CAR_PENDING_ATTR, CAR_WANTED_ATTR, advanceCarousel, carouselDotsMarkup, carouselNavMarkup,
+  CAR_FAILED_ATTR, CAR_PENDING_ATTR, CAR_WANTED_ATTR, advanceCarousel, carouselDotsMarkup,
   markLookFailed, markLookReady, readyCarIndices, setCarDot, stripCarouselNav, syncCarState, wantLooks, wireCarousel, wireLookInterest,
 } from './gallery-carousel.ts';
 import { LOOK_PENDING_ATTR } from '../lib/capture-neutral.ts';
@@ -38,7 +38,7 @@ const SLIDE_W = 300;
 
 /**
  * A wired strip of `count` example looks, exactly as `cardMarkup` composes it: the
- * track of skeleton slides, then the nav and the dots the module builds from the count.
+ * track of skeleton slides, then the dots the module builds from the count.
  * jsdom has no layout and no scrolling, so the track's width and `scrollTo` are modelled
  * - the real carousel reads both.
  */
@@ -51,7 +51,7 @@ function strip(t: TestContext, count: number) {
     `<li class="gcar-slide gcar-slide--ex" data-ex-index="${i}"><a class="gcar-open" href="#/tool/demo"><img class="gcar-img" alt=""></a></li>`).join('');
   win.document.querySelector('.tool-masonry')!.innerHTML =
     `<article class="gtile"><div class="gcar" data-tool="demo">`
-    + `<ol class="gcar-track">${slides}</ol>${carouselNavMarkup(count)}${carouselDotsMarkup(count)}`
+    + `<ol class="gcar-track">${slides}</ol>${carouselDotsMarkup(count)}`
     + `</div></article>`;
   const gcar = win.document.querySelector<HTMLElement>('.gcar')!;
   const track = gcar.querySelector<HTMLElement>('.gcar-track')!;
@@ -78,23 +78,19 @@ function strip(t: TestContext, count: number) {
   };
 }
 
-test('the nav and the dot row come from the look COUNT, before a single look renders', (t) => {
+test('the dot row comes from the look COUNT, before a single look renders', (t) => {
   const s = strip(t, 3);
   assert.equal(s.dots().length, 3, 'three looks ⇒ three dots in the first paint');
-  assert.equal(s.nav().length, 2, 'both arrows are mounted with the strip');
-  // Nothing has rendered: every dot says so, and the arrows advertise that there is
-  // nowhere to step yet rather than appearing later out of nowhere.
+  assert.equal(s.nav().length, 0, 'cards have no previous or next buttons');
+  // Nothing has rendered: every dot is pending.
   assert.equal(s.pending(), 3);
-  assert.deepEqual(s.nav().map((b) => b.hasAttribute(CAR_INERT_ATTR)), [true, true]);
   assert.deepEqual(s.slides().map((sl) => sl.classList.contains('is-loaded')), [false, false, false]);
   assert.ok(s.dots()[0]!.classList.contains('is-active'), 'the first dot is the position indicator from the start');
 });
 
 test('one look gets no dots and no arrows - there is nowhere to step', () => {
   assert.equal(carouselDotsMarkup(1), '');
-  assert.equal(carouselNavMarkup(1), '');
   assert.equal(carouselDotsMarkup(0), '');
-  assert.equal(carouselNavMarkup(0), '');
 });
 
 test('a dot leaves the pending state when its look loads, and the node count never moves', (t) => {
@@ -152,39 +148,15 @@ test('advance steps only READY looks, skipping the panes still rendering', (t) =
   assert.equal(s.at(), 3);
 });
 
-test('with only the cover ready the arrows are inert: marked, and no hop', (t) => {
+test('a newly loaded look does not move the strip until its dot is chosen', (t) => {
   const s = strip(t, 3);
   markLookReady(s.gcar, s.slides()[0]!);
-  assert.deepEqual(s.nav().map((b) => b.hasAttribute(CAR_INERT_ATTR)), [true, true]);
-  s.click('.gcar-next');
-  assert.equal(s.at(), 0, 'a click on a disabled arrow moves nothing yet');
-  // A second look decodes: the same arrows become live controls, and the press that
-  // came too early takes its step (extra looks are drawn on interest, so that press
-  // is how many people will first ask for one).
+  advanceCarousel(s.gcar, 1, true);
+  assert.equal(s.at(), 0);
   markLookReady(s.gcar, s.slides()[2]!);
-  assert.deepEqual(s.nav().map((b) => b.hasAttribute(CAR_INERT_ATTR)), [false, false]);
-  assert.equal(s.at(), 2, 'the owed step lands on the look that arrived');
-  s.click('.gcar-next');
-  assert.equal(s.at(), 0, 'and the arrows step as usual from there');
-});
-
-test('an early press is owed one step only, and not for long', (t) => {
-  const s = strip(t, 3);
-  markLookReady(s.gcar, s.slides()[0]!);
-  s.click('.gcar-next');
-  markLookReady(s.gcar, s.slides()[1]!);
-  assert.equal(s.at(), 1);
-  markLookReady(s.gcar, s.slides()[2]!);
-  assert.equal(s.at(), 1, 'a later look does not move the strip again');
-
-  const late = strip(t, 3);
-  markLookReady(late.gcar, late.slides()[0]!);
-  const now = performance.now.bind(performance);
-  t.after(() => { performance.now = now; });
-  late.click('.gcar-prev');
-  performance.now = () => now() + 60_000;
-  markLookReady(late.gcar, late.slides()[1]!);
-  assert.equal(late.at(), 0, 'a look that took a minute arrives without moving the strip');
+  assert.equal(s.at(), 0);
+  s.click('.gcar-dot[data-i="2"]');
+  assert.equal(s.at(), 2);
 });
 
 test('a dot for a look with no art is inert - a jump there would park on an empty pane', (t) => {
@@ -208,7 +180,7 @@ test('a lead frame ships real art, so wiring already finds it ready', (t) => {
   assert.deepEqual(readyCarIndices(s.track), [0]);
 });
 
-test('syncCarState is idempotent and the single writer of the dots and arrows', (t) => {
+test('syncCarState is idempotent and the single writer of the dots', (t) => {
   const s = strip(t, 3);
   markLookReady(s.gcar, s.slides()[0]!);
   markLookReady(s.gcar, s.slides()[1]!);
@@ -230,9 +202,9 @@ test('a strip that will never rotate drops its nav and dots entirely', (t) => {
 
 // ── The surrounding contracts: the view, the sheet, the capture pin ──────────
 
-test('the view builds its nav and dots from the count, and clears pending where the look arrives', () => {
+test('the view builds its dots from the count, and clears pending where the look arrives', () => {
   assert.match(VIEW, /const dots = carouselDotsMarkup\(slideCount\);/);
-  assert.match(VIEW, /const nav = carouselNavMarkup\(slideCount\);/);
+  assert.doesNotMatch(VIEW, /carouselNavMarkup|gcar-nav/);
   assert.match(VIEW, /await loadGalleryLook\(gcar, slide,/);
   // A strip with no renders coming loses its nav rather than sitting pending forever.
   assert.match(VIEW, /if \(perfUiOn\(\)\) \{ gcar\.classList\.add\('has-art'\); stripCarouselNav\(gcar\); return; \}/);
@@ -300,7 +272,6 @@ test('the waiting outline is a solid line, never dashes', () => {
 test('the dots live INSIDE .gcar, which is what hide-previews mode already hides', (t) => {
   const s = strip(t, 3);
   assert.ok(s.gcar.querySelector('.gcar-dots')?.parentElement === s.gcar, 'the dot row is a child of the strip');
-  assert.ok(s.gcar.querySelector('.gcar-nav')?.parentElement === s.gcar);
   // "Hide colourful previews" collapses a tile to icon + text by dropping the whole
   // strip - so the new dots must not need a rule of their own to stay hidden.
   assert.match(CSS, /html\[data-a11y-previews="hidden"\] \.tool-masonry \.gcar \{ display: none; \}/);
@@ -324,24 +295,22 @@ test('the pending and failed dot states are styled, and only the pulse is motion
   assert.equal(/animation/.test(block![1]!), false);
   assert.match(CSS, /\.gcar-dot\[data-look-pending\] \{ animation: gcar-dot-wait [^}]*\}/);
   assert.match(CSS, /@keyframes gcar-dot-wait/);
-  // An inert arrow is visibly inert and does not light up under the pointer.
-  assert.match(CSS, /\.gcar-nav\[data-nav-inert\] \{ cursor: default; \}/);
-  assert.match(CSS, /\.gcar-nav\[data-nav-inert\]:hover \{ background: rgba\(0, 0, 0, \.42\); \}/);
 });
 
 test('the example controls are named and expose their availability to assistive technology', (t) => {
   const s = strip(t, 3);
-  for (const button of s.nav()) {
+  for (const button of s.dots()) {
     assert.equal(button.hasAttribute('aria-hidden'), false);
     assert.ok(button.getAttribute('aria-label'));
-    assert.equal(button.tabIndex, 0);
+    assert.equal(button.tabIndex, -1);
     assert.equal(button.getAttribute('aria-disabled'), 'true');
   }
   markLookReady(s.gcar, s.slides()[0]!);
   markLookReady(s.gcar, s.slides()[2]!);
-  assert.equal(s.nav()[0]!.getAttribute('aria-disabled'), 'false');
+  assert.equal(s.dots()[0]!.getAttribute('aria-disabled'), 'false');
+  assert.deepEqual(s.dots().map(dot => dot.tabIndex), [0, -1, 0]);
   assert.equal(s.dots()[1]!.getAttribute('aria-disabled'), 'true');
-  s.click('.gcar-next');
+  s.click('.gcar-dot[data-i="2"]');
   assert.equal(s.at(), 2);
   assert.equal(s.dots()[2]!.getAttribute('aria-current'), 'true');
 });
@@ -362,7 +331,7 @@ test('manual example navigation respects the app reduce-motion preference', (t) 
   const calls: ScrollToOptions[] = [];
   s.track.scrollTo = ((options: ScrollToOptions) => calls.push(options)) as typeof s.track.scrollTo;
   s.win.document.documentElement.dataset.a11yMotion = 'reduce';
-  s.click('.gcar-next');
+  s.click('.gcar-dot[data-i="1"]');
   assert.equal(calls[0]?.behavior, 'instant');
 });
 
