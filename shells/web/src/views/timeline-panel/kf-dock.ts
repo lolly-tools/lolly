@@ -292,6 +292,7 @@ export function buildKeyframes(tp: TpCtx,
     tp.groupPopHost?.querySelector<HTMLElement>('.tl-units-seg[aria-checked="true"]')?.focus();
   }));
   body.appendChild(head);
+  const motionControls = tp.motion.keyControls(id, track);
   const list = document.createElement('div');
   list.className = 'tl-kf-list';
   list.setAttribute('role', 'group');
@@ -337,7 +338,7 @@ export function buildKeyframes(tp: TpCtx,
     const del = tp.helpers.btn('tl-kf-del', t('Delete keyframe at {t}', { t: at }), icon('trash'));
     del.addEventListener('click', () => tp.keyframes.deleteKeyframe(id, k.t));
 
-    row.append(time, ease, dup, del);
+    row.append(tp.motion.keyCheckbox(id, k.t, at), time, ease, dup, del);
     const holds = groupsOf(k);
     if (holds.length < full.size) {
       const props = document.createElement('span');
@@ -349,7 +350,7 @@ export function buildKeyframes(tp: TpCtx,
     tp.kfPath.positionRow(row, id, box, k, at);
     list.appendChild(row);
   }
-  body.appendChild(list);
+  body.append(list, motionControls);
 
   // ── the way out ───────────────────────────────────────────────────────────
   // Destructive, named with its own count, and one commit - so ⌘Z brings the whole

@@ -533,6 +533,8 @@ export function setOpen(tp: TpCtx, next: boolean): void {
     tp.guideMenu.close();
     tp.layout.close();
     tp.staggerPop.close();
+    tp.motion.close();
+    tp.previewLoop.close();
     addMenu.close();
     ctxMenu.close();
     onionMenu.close();
@@ -583,6 +585,9 @@ export function destroy(tp: TpCtx): void {
   tp.gestures.endGesture(tp.gesture);
   tp.crossfade.destroy();
   tp.rangePreview.destroy();
+  tp.motion.destroy();
+  tp.previewLoop.destroy();
+  tp.stagger.close();
   tp.cues.destroy();
   tp.markerMenu?.close();
   // Body-mounted: these outlive root.remove() unless they are closed explicitly.

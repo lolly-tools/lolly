@@ -69,6 +69,7 @@ export function sync(tp: TpCtx): void {
   // get no thumbnail shot to ride the shot-settle reapply) would leave every element on
   // screen until the next scrub. `reapply()` is one class/style pass and is exactly the
   // "canvas was rebuilt" entry point (sequence-clock.ts).
+  tp.previewLoop.sync();
   clock.reapply();
 }
 // ── gestures ────────────────────────────────────────────────────────────────

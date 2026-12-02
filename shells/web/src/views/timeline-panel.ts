@@ -51,7 +51,7 @@ import { mountEasingEditor } from '../components/easing-editor.ts';
 import { authoredStyleOf, borrowAuthoredPose, createSequenceClock } from './sequence-clock.ts';
 import type { SequenceClock } from './sequence-clock.ts';
 import { resetAppearMemory } from '../lib/motion-model.ts';
-import { ONION_MAX_STEPS, boxTiming, indexOfId, isTimed, kfBoxTrack, kfKeyAt, packSeq, seqBoxes, staggerOverlays } from './timeline-math.ts';
+import { ONION_MAX_STEPS, boxTiming, indexOfId, isTimed, kfBoxTrack, kfKeyAt, packSeq, seqBoxes } from './timeline-math.ts';
 import type { Box, TimeCfg } from './timeline-math.ts';
 import { DEFAULT_PANEL_H, KF_TILT_CONTROL, KF_Z_SLIDER, SEAM_PX, ZOOM_STEP, finite } from './timeline-config.ts';
 import { ONION_DEFAULT, ONION_KEY } from './timeline-panel/shared.ts';
@@ -80,6 +80,9 @@ import { toolbarOps } from './timeline-panel/toolbar.ts';
 import { selectionActionsOps } from './timeline-panel/selection-actions.ts';
 import { layoutOps } from './timeline-panel/layout.ts';
 import { cueTimingOps } from './timeline-panel/cues.ts';
+import { motionActionsOps } from './timeline-panel/motion-actions.ts';
+import { previewLoopOps } from './timeline-panel/preview-loop.ts';
+import { staggerOps } from './timeline-panel/stagger.ts';
 import { marksOps } from './timeline-panel/marks.ts';
 import { rangePreviewOps } from './timeline-panel/range-preview.ts';
 import { lottieOps } from './timeline-panel/lottie.ts';
@@ -356,6 +359,9 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
   tp.selectionActions = selectionActionsOps(tp);
   tp.layout = layoutOps(tp);
   tp.crossfade = crossfadeOps(tp);
+  tp.motion = motionActionsOps(tp);
+  tp.previewLoop = previewLoopOps(tp);
+  tp.stagger = staggerOps(tp);
   tp.marks = marksOps(tp);
   tp.cues = cueTimingOps(tp);
   tp.rangePreview = rangePreviewOps(tp);
@@ -860,44 +866,11 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
   tp.lastStaggerMs = 200;
   const staggerPop = mountBodyPopover(
     staggerPoint,
-    (el) => {
-      el.textContent = '';
-      const label = document.createElement('label');
-      label.className = 'tl-stagger-label';
-      const caption = document.createElement('span');
-      caption.textContent = t('Gap between starts (ms)');
-      const input = document.createElement('input');
-      input.type = 'number';
-      input.className = 'field-input tl-num';
-      input.min = '0';
-      input.step = '50';
-      input.value = String(tp.lastStaggerMs);
-      label.append(caption, input);
-      const apply = document.createElement('button');
-      apply.type = 'button';
-      apply.className = 'btn tl-stagger-apply';
-      // "Stagger" was a word for the gesture, not for what it does (plans/179 M4's
-      // vocabulary pass): the card deals each selected clip a later start, so it says so.
-      apply.textContent = t('Offset starts by');
-      const go = (): void => {
-        const ms = Math.max(0, Math.round(finite(input.value, tp.lastStaggerMs)));
-        tp.lastStaggerMs = ms;
-        const before = getBoxes();
-        const next = staggerOverlays(before, cfg, tp.staggerIds, ms / 1000);
-        if (tp.edit.timingSig(next) !== tp.edit.timingSig(before)) tp.helpers.write(next);
-        staggerPop.close(true);
-      };
-      apply.addEventListener('click', go);
-      input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          go();
-        }
-      });
-      el.append(label, apply);
-      return input;
-    },
+    tp.stagger.render,
     {
+      role: 'dialog',
+      trackSize: true,
+      onClose: tp.stagger.close,
       className: 'folder-menu tl-menu tl-stagger-pop',
       ariaLabel: t('Offset starts by'),
       position: tp.menus.menuPosition,
@@ -1064,6 +1037,9 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
       // anchor the input, so a scenery chip (no bar) does not offer it.
       // Download: the clip's own source file, wherever the clip carries one - a bar, a
       // scenery chip, an audio box alike (Andy, 2026-09-03).
+      tp.motion.menuItems([tp.ctxId], (label, glyph, run, sub) => {
+        el.append(tp.menus.menuItem(label, glyph, act(run), { sub }));
+      });
       if (tp.clips.canDownload(tp.ctxId))
         el.appendChild(
           tp.menus.menuItem(
@@ -1139,6 +1115,8 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
           act(() => tp.keyframes.openKeyframeAt(tp.kfCtxId, tp.kfCtxT))
         )
       );
+      el.appendChild(tp.menus.menuItem(t('Copy curve'), 'clipboard', act(() => tp.motion.copyCurve(key.ease))));
+      if (tp.motion.hasCurve()) el.appendChild(tp.menus.menuItem(t('Apply copied curve'), 'clipboard', act(() => tp.motion.pasteKeys([tp.kfCtxId], [tp.kfCtxT]))));
       el.appendChild(
         tp.menus.menuItem(
           t('Duplicate keyframe'),
@@ -1598,6 +1576,7 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
   scriptBtn.hidden = !tp.recording.canScriptVoiceover();
   tp.toolbar.wire();
   tp.marks.wire();
+  tp.previewLoop.wire();
   tp.cues.wire();
   tp.layout.wire();
   tp.crossfade.wire();
@@ -1701,6 +1680,7 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
     tp.rows.restyle(getBoxes());
     tp.toolbar.sync();
     tp.lottie.sync();
+    tp.previewLoop.sync();
   }); tp.unsubSelection = unsubSelection;
   /**
    * `tl-time` - the panel→canvas half of the one rule's seam (free-canvas.ts's header).

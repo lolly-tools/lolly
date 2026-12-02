@@ -989,6 +989,21 @@ export function rescaleKfTrack(track: KfTrack, targetMs: number): KfKey[] {
   return track.map((k) => ({ ...k, t: Math.round(k.t * scale) }));
 }
 
+/** Fit selected keys from their first key, preserving other keys and spatial handles.
+ * Refuse collisions or clipped results instead of silently losing a pose. */
+export function fitKfSelection(track: KfTrack, times: readonly number[], targetMs: number, limitMs = KF_MAX_TIME_MS): KfKey[] | null {
+  const selected = new Set(times);
+  const keys = track.filter(k => selected.has(k.t));
+  if (keys.length < 2 || !Number.isFinite(targetMs) || targetMs < 1) return null;
+  const first = keys[0]!.t;
+  const span = keys[keys.length - 1]!.t - first;
+  if (span <= 0 || first + Math.round(targetMs) > Math.min(limitMs, KF_MAX_TIME_MS)) return null;
+  const scaled = rescaleKfTrack(keys.map(k => ({ ...k, t: k.t - first })), Math.round(targetMs));
+  const next = [...track.filter(k => !selected.has(k.t)), ...scaled.map(k => ({ ...k, t: k.t + first }))];
+  if (new Set(next.map(k => k.t)).size !== next.length) return null;
+  return next.sort((a, b) => a.t - b.t);
+}
+
 /**
  * Where a DUPLICATE of the keyframe at `atMs` lands when nobody dragged it there - 
  * the CRUD row's Duplicate button, which has no pointer position to read.
@@ -1596,7 +1611,7 @@ export function moveOverlays(boxes: Box[], cfg: TimeCfg, ids: readonly string[],
  * no-op, and identity is preserved per unchanged box so a dealt board that
  * already matches costs no undo step.
  */
-export function staggerOverlays(boxes: Box[], cfg: TimeCfg, ids: readonly string[], gapSec: number): Box[] {
+export function staggerOverlays(boxes: Box[], cfg: TimeCfg, ids: readonly string[], gapSec: number, orderIds?: readonly string[]): Box[] {
   const rows = Array.isArray(boxes) ? boxes : [];
   const set = new Set(Array.from(ids, String));
   const eligible = rows
@@ -1607,6 +1622,10 @@ export function staggerOverlays(boxes: Box[], cfg: TimeCfg, ids: readonly string
   const dealt = [...eligible].sort((a, z) =>
     (boxTiming(a.b, cfg).start ?? 0) - (boxTiming(z.b, cfg).start ?? 0) || a.i - z.i);
   const base = boxTiming(dealt[0]!.b, cfg).start ?? 0;
+  if (orderIds) {
+    const ranks = new Map(orderIds.map((id, i) => [id, i]));
+    dealt.sort((a, b) => (ranks.get(String(a.b[cfg.idField])) ?? Infinity) - (ranks.get(String(b.b[cfg.idField])) ?? Infinity));
+  }
   const starts = new Map<number, number>();
   dealt.forEach(({ i }, rank) => starts.set(i, clamp(r3(base + rank * gap), 0, MAX_TIME_S)));
   return rows.map((b, i) => {
