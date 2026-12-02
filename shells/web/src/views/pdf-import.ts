@@ -41,6 +41,8 @@ import { pdfFontMetrics } from '../lib/pdf-font-metrics.ts';
 import { pdfDesignNodes, type PdfDesignNotice } from '../lib/pdf-design-nodes.ts';
 import { setDesignImportReport, type DesignImportFinding } from '../lib/design-import-report.ts';
 import { setRulesSourcePages } from '../lib/design-tool-source.ts';
+import { openProgress } from '../components/open-progress.ts';
+import { t } from '../i18n.ts';
 
 // ── document loading + per-page interpretation (shared by both surfaces) ────────
 
@@ -151,17 +153,36 @@ export async function parsePdfPages(
   const findings: DesignImportFinding[] = [];
   setDesignImportReport(file, findings);
   const caches = newImportCaches();
-  for (const p of picked) {
-    if (picked.length > 1) warn(`Reading page ${p + 1} of ${pageCount}…`);
-    try {
-      const { boxes, width, height, findings: pageFindings } = await pageToBoxes(doc, p, host, warn, map, caches);
-      findings.push(...pageFindings);
-      importedPages.push(p);
-      frames.push({ name: `Page ${p + 1}`, width, height, boxes });
-    } catch (err) {
-      warn(`Skipped page ${p + 1} (${msg(err)}).`);
-      findings.push({page:p,kind:'review',message:`This page could not be imported: ${msg(err)}`});
+  const progress = interactive ? openProgress({ name: (file as File).name, progressLabel: t('Preparing the pages') }) : null;
+  progress?.phase('pages');
+  progress?.progress(0, picked.length);
+  const left = (): void => progress?.left();
+  const checkStopped = (): void => {
+    if (progress?.stop()) throw new DOMException('Import cancelled.', 'AbortError');
+  };
+  if (progress) for (const event of NAV_EVENTS) window.addEventListener(event, left);
+  try {
+    for (const [index, p] of picked.entries()) {
+      // Let the progress card paint and Cancel run between page conversions.
+      if (progress) await new Promise<void>(resolve => setTimeout(resolve, 0));
+      checkStopped();
+      if (picked.length > 1) warn(`Reading page ${p + 1} of ${pageCount}…`);
+      try {
+        const { boxes, width, height, findings: pageFindings } = await pageToBoxes(doc, p, host, warn, map, caches);
+        checkStopped();
+        findings.push(...pageFindings);
+        importedPages.push(p);
+        frames.push({ name: `Page ${p + 1}`, width, height, boxes });
+      } catch (err) {
+        checkStopped();
+        warn(`Skipped page ${p + 1} (${msg(err)}).`);
+        findings.push({page:p,kind:'review',message:`This page could not be imported: ${msg(err)}`});
+      }
+      progress?.progress(index + 1, picked.length);
     }
+  } finally {
+    if (progress) for (const event of NAV_EVENTS) window.removeEventListener(event, left);
+    progress?.close();
   }
   if (!frames.length) throw new Error('Couldn’t find any importable artwork in that document.');
   setRulesSourcePages(file, importedPages);

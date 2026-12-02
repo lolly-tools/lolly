@@ -6,6 +6,11 @@ import { JSDOM } from 'jsdom';
 const dom = new JSDOM('<main></main>', { url: 'https://lolly.tools/' });
 Object.assign(globalThis, { window: dom.window, document: dom.window.document });
 Object.defineProperty(globalThis, 'location', { configurable: true, value: dom.window.location });
+for (const key of ['HTMLElement', 'Element', 'Node', 'Event', 'history'] as const) {
+  (globalThis as Record<string, unknown>)[key] = dom.window[key];
+}
+dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; };
 const { consumeUrlFileOpening, fetchUrlFileOpening, cancelUrlFileOpening, stageUrlFileOpening } = await import('./open-file-url.ts');
 
 test('pretty and hash routes consume nested signed URLs exactly once and remove automatic actions', () => {
@@ -67,6 +72,26 @@ test('navigation cancels an in-flight fetch and removes its status', async () =>
     await rejected;
     assert.equal(document.querySelector('[role=status]'), null);
   } finally { globalThis.fetch = saved; }
+});
+
+test('a slow download uses the shared progress card and Cancel aborts the request', async () => {
+  const saved = globalThis.fetch;
+  globalThis.fetch = ((_url, options) => new Promise((_resolve, reject) => {
+    options?.signal?.addEventListener('abort', () => reject(options.signal?.reason), { once: true });
+  })) as typeof fetch;
+  try {
+    const pending = fetchUrlFileOpening({ source: 'https://files.example/art.pdf?token=private', target: 'design' }, document.querySelector('main')!);
+    const rejected = assert.rejects(pending, { name: 'AbortError' });
+    await new Promise(resolve => setTimeout(resolve, 450));
+    const card = document.querySelector<HTMLDialogElement>('dialog.open-progress');
+    assert.ok(card?.open);
+    assert.equal(card.querySelector('[role=status]')?.textContent, 'Fetching the file…');
+    assert.ok(card.querySelector('[role=progressbar]'));
+    assert.doesNotMatch(card.textContent ?? '', /token|private/);
+    card.querySelector<HTMLButtonElement>('[data-act=cancel]')!.click();
+    await rejected;
+    assert.equal(document.querySelector('dialog.open-progress'), null);
+  } finally { globalThis.fetch = saved; cancelUrlFileOpening(); }
 });
 
 test('untrusted source schemes and credentials are refused before fetching', async () => {
