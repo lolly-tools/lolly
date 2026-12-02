@@ -11,20 +11,20 @@ const { consumeUrlFileOpening, fetchUrlFileOpening, cancelUrlFileOpening, stageU
 test('pretty and hash routes consume nested signed URLs exactly once and remove automatic actions', () => {
   const source = 'https://files.example/report.pdf?q=a+b%25&signature=abc%2Bdef#page=2';
   for (const prefix of ['https://lolly.tools/design', 'https://lolly.tools/#/design']) {
-    const params = new URLSearchParams({ edit: source, export: 'png', copy: '1', template: 'old', s: 'old', ds: 'starter' });
+    const params = new URLSearchParams({ open: source, export: 'png', copy: '1', template: 'old', s: 'old', ds: 'starter' });
     const route = { name: 'tool', toolId: 'design', params: params.toString() };
     const result = consumeUrlFileOpening(route, `${prefix}?${params}`, 'fresh')!;
     assert.equal(result.opening.source, source);
     assert.equal(result.opening.target, 'design');
     assert.equal(new URLSearchParams(route.params).get('slot'), 'url-fresh');
     assert.equal(new URLSearchParams(route.params).get('ds'), 'starter');
-    assert.doesNotMatch(result.address, /signature|export=|copy=|template=|edit=/);
+    assert.doesNotMatch(result.address, /signature|export=|copy=|template=|open=/);
     assert.equal(consumeUrlFileOpening(route, result.address, 'another'), null);
   }
 });
 
 test('Unpack alias targets its native file intake', () => {
-  const route = { name: 'pdf', params: new URLSearchParams({ edit: 'https://files.example/art.pdf' }).toString() };
+  const route = { name: 'pdf', params: new URLSearchParams({ open: 'https://files.example/art.pdf' }).toString() };
   assert.equal(consumeUrlFileOpening(route, `https://lolly.tools/#/pdf?${route.params}`, 'fresh')!.opening.target, 'unpack');
 });
 

@@ -35,7 +35,7 @@ test('URL files reach Design, Verify and Unpack through their native import flow
       const downloads: string[] = [];
       page.on('download', download => downloads.push(download.suggestedFilename()));
       try {
-        await page.goto(`${origin}${path}?${new URLSearchParams({ edit: source, export: 'png' })}`, { timeout: 120_000 });
+        await page.goto(`${origin}${path}?${new URLSearchParams({ open: source, export: 'png' })}`, { timeout: 120_000 });
         if (destination === 'design') {
           await page.waitForFunction(() => {
             const canvas = document.getElementById('tool-canvas') as HTMLElement & { __lollyModel?: () => Array<{ id: string; value: unknown }> } | null;
@@ -48,7 +48,7 @@ test('URL files reach Design, Verify and Unpack through their native import flow
           await page.getByText('source.png', { exact: false }).first().waitFor({ timeout: 120_000 });
         }
         assert.equal(fetches, 1, `${destination} imports once: ${page.url()} ${errors.join('; ')} ${(await page.locator('body').innerText()).slice(-1400)}`);
-        assert.doesNotMatch(page.url(), /edit=|signed=|export=/);
+        assert.doesNotMatch(page.url(), /open=|signed=|export=/);
         assert.deepEqual(downloads, []);
       } finally { await context.close(); }
     }

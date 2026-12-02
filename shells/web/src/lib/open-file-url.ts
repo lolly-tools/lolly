@@ -10,10 +10,10 @@ export function cancelUrlFileOpening(): void { active?.abort(); active = null; c
 
 export function consumeUrlFileOpening(route: FileRoute, address: string, freshId: string): { opening: UrlFileOpening; address: string } | null {
   const params = new URLSearchParams(route.params ?? '');
-  if (!params.has('edit')) return null;
-  const source = params.get('edit') ?? '';
+  if (!params.has('open')) return null;
+  const source = params.get('open') ?? '';
   const target = route.name === 'tool' ? route.toolId ?? '' : route.name === 'pdf' ? 'unpack' : route.name;
-  const intakeKeys = ['edit', 'export', 'copy', 'iframe', 'template', 'preset', 's', 'z', 'zx', 'designv', 'src', 'asset', 'check'];
+  const intakeKeys = ['open', 'export', 'copy', 'iframe', 'template', 'preset', 's', 'z', 'zx', 'designv', 'src', 'asset', 'check'];
   for (const key of intakeKeys) params.delete(key);
   if (route.name === 'tool') params.set('slot', `url-${freshId}`);
   route.params = params.toString();

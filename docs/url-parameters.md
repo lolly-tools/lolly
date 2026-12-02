@@ -15,7 +15,7 @@ Rules for every table:
 
 | Param | Where | What it does |
 |---|---|---|
-| `edit` | web only | Fetch a file URL and open it through the destination’s file import. Design, Verify, Unpack, Prepare, Convert and tools with a file input accept this parameter. |
+| `open` | web only | Fetch a file URL and open it through the destination’s file import. Design, Verify, Unpack, Prepare, Convert and tools with a file input accept this parameter. |
 | `export` | web + CLI | Download the file as soon as the tool finishes rendering. [How to use](/info/url-export.html#download-a-file) |
 | `copy` | web only | Ready the Copy button. The copy runs on your first click, because a browser allows clipboard writes only after a gesture. [How to use](/info/url-export.html#copy-to-the-clipboard) |
 | `full` | web only | Open with the sidebar collapsed, so the canvas fills the window. [How to use](/info/url-export.html#open-clean-embed-or-publish) |
@@ -46,17 +46,17 @@ Rules for every table:
 <!--i:eti-file-->
 ### Open a file from another system
 
-Add `edit` to a destination address to open a remote file with the same import controls as a
-local file. For example, `new URLSearchParams({ edit: fileUrl })` preserves the source address's
+Add `open` to a destination address to open a remote file with the same import controls as a
+local file. For example, `new URLSearchParams({ open: fileUrl })` preserves the source address's
 own query and signature as one value:
 
 ```text
-https://lolly.tools/design?edit=https%3A%2F%2Fexample.com%2Fbrochure.pdf
-https://lolly.tools/verify?edit=https%3A%2F%2Fexample.com%2Fimage.png
-https://lolly.tools/unpack?edit=https%3A%2F%2Fexample.com%2Fpresentation.pptx
+https://lolly.tools/design?open=https%3A%2F%2Fexample.com%2Fbrochure.pdf
+https://lolly.tools/verify?open=https%3A%2F%2Fexample.com%2Fimage.png
+https://lolly.tools/unpack?open=https%3A%2F%2Fexample.com%2Fpresentation.pptx
 ```
 
-Hash routes such as `/#/verify?edit=...` work too. Design keeps its existing page and layer
+Hash routes such as `/#/verify?open=...` work too. Design keeps its existing page and layer
 import choices. Verify checks the downloaded bytes; Unpack offers its normal extraction
 choices. Prepare, Convert and tools with a file input also accept the parameter.
 
