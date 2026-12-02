@@ -17,14 +17,17 @@ import { isTauriShell } from './instance-choice.ts';
 
 export interface VerifyHandoff {
   files: File[];
+  /** Kept in memory for relative credential references. */
+  sourceUrl?: string;
   /** Optional context banner shown above the report (e.g. re-encoded-on-import caveat). */
   note?: string;
 }
 
 let pending: VerifyHandoff | null = null;
 
-export function setPendingVerify(handoff: VerifyHandoff): void {
+export function setPendingVerify(handoff: VerifyHandoff): () => void {
   pending = handoff;
+  return () => { if (pending === handoff) pending = null; };
 }
 
 /** What Verify says when a `#/verify?asset=<id>` link points at an asset that is

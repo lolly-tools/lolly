@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { cancelUrlFileOpening, consumeUrlFileOpening, fetchUrlFileOpening, stageUrlFileOpening } from './lib/open-file-url.ts';
 import type { RegisterFontsHost } from './lib/register-user-fonts.ts';
 import { installToolByteVerification } from './catalog/tool-bytes.ts';
 import { installVerifiedToolElements } from './catalog/tool-elements.ts';
@@ -498,7 +499,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
   applyTheme(appearance ?? localStorage.getItem('theme') ?? 'light', false, false);
   // Hash and popstate can both report one navigation; own writes acknowledge
   // their state synchronously through lolly:url-state.
-  const routeSig = routeSignature(route);
+  let routeSig = routeSignature(route);
   // The URL this navigation left (hashchange oldURL / navigateTo's capture) - 
   // consumed on EVERY navigate, even a deduped one, so a stale stash can't
   // leak into a later record. popstate leaves no stash; recordLeave() then
@@ -520,6 +521,12 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
     }
   }
   if (outgoing?._beforeLeave && !await outgoing._beforeLeave()) return;
+  cancelUrlFileOpening();
+  const urlOpening = consumeUrlFileOpening(route, location.href, crypto.randomUUID());
+  if (urlOpening) {
+    history.replaceState(history.state, '', urlOpening.address);
+    routeSig = routeSignature(route);
+  }
   const navigation = ++navigationSeq;
   clearSiteToolSources({ name: route.name,
     ...(route.name === 'projects' ? { folderId: route.folderId, projectId: new URLSearchParams(route.params ?? '').get('team') || undefined } : {}),
@@ -702,6 +709,24 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
     // mountedRouteSig: a view's own address update (lolly:url-state) moves that too,
     // and the outgoing view's cleanup above may have just written one.
     if (navigation !== navigationSeq) { fade?.commit(); return; }
+  }
+  if (urlOpening) {
+    loading?.close();
+    try {
+      const supported = route.name === 'tool' || ['verify', 'pdf', 'prepare', 'convert'].includes(route.name);
+      if (!supported) throw new Error('This view cannot open a file from a URL. Use Design, Verify or Unpack.');
+      const file = await fetchUrlFileOpening(urlOpening.opening, view);
+      if (navigation !== navigationSeq) return;
+      await stageUrlFileOpening(urlOpening.opening, file, () => navigation === navigationSeq);
+      if (navigation !== navigationSeq) return;
+    } catch (error) {
+      if (navigation !== navigationSeq) return;
+      const message = (error as Error)?.name === 'AbortError' ? 'File opening cancelled.' : `${(error as Error).message} Download the file and choose it here instead.`;
+      announce(message, { assertive: true });
+      const notice = document.createElement('p'); notice.className = 'url-file-error'; notice.setAttribute('role', 'alert'); notice.textContent = message;
+      view.before(notice);
+      window.setTimeout(() => notice.remove(), 15_000);
+    }
   }
   switch (route.name) {
     case 'tool': {

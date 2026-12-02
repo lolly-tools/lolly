@@ -15,6 +15,7 @@ Rules for every table:
 
 | Param | Where | What it does |
 |---|---|---|
+| `edit` | web only | Fetch a file URL and open it through the destination’s file import. Design, Verify, Unpack, Prepare, Convert and tools with a file input accept this parameter. |
 | `export` | web + CLI | Download the file as soon as the tool finishes rendering. [How to use](/info/url-export.html#download-a-file) |
 | `copy` | web only | Ready the Copy button. The copy runs on your first click, because a browser allows clipboard writes only after a gesture. [How to use](/info/url-export.html#copy-to-the-clipboard) |
 | `full` | web only | Open with the sidebar collapsed, so the canvas fills the window. [How to use](/info/url-export.html#open-clean-embed-or-publish) |
@@ -43,6 +44,35 @@ Rules for every table:
 :::
 
 <!--i:eti-file-->
+### Open a file from another system
+
+Add `edit` to a destination address to open a remote file with the same import controls as a
+local file. For example, `new URLSearchParams({ edit: fileUrl })` preserves the source address's
+own query and signature as one value:
+
+```text
+https://lolly.tools/design?edit=https%3A%2F%2Fexample.com%2Fbrochure.pdf
+https://lolly.tools/verify?edit=https%3A%2F%2Fexample.com%2Fimage.png
+https://lolly.tools/unpack?edit=https%3A%2F%2Fexample.com%2Fpresentation.pptx
+```
+
+Hash routes such as `/#/verify?edit=...` work too. Design keeps its existing page and layer
+import choices. Verify checks the downloaded bytes; Unpack offers its normal extraction
+choices. Prepare, Convert and tools with a file input also accept the parameter.
+
+Use an HTTPS source that can be fetched without sending credentials to another site.
+Same-origin files can use the current signed-in session. A file that needs another service's
+login or a password must first be downloaded there and opened locally. URL imports are limited
+to 25 MiB and a 20-second fetch; the hosted file proxy refuses private network addresses,
+including redirects to them. The image-only proxy retains its existing limits.
+
+Lolly removes the import address from the current URL before opening the file and does not
+carry the address into ordinary saved or shared tool state. Verify keeps the source address
+in memory while checking relative credential references. Short-lived signed source URLs
+still grant their holder access: share an Open in Lolly link only with its intended recipient.
+A URL import starts a fresh tool session, can be cancelled, and ignores automatic export and
+copy parameters. Navigating away cancels the fetch.
+
 ## The file
 
 | Param | Where | What it does |

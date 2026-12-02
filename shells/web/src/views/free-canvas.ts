@@ -2018,6 +2018,13 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
     void (async () => {
       announce(t('Importing…'));
       try {
+        if (pendingImport.media) {
+          const { storeUserUpload } = await import('./picker.ts');
+          const ref = await storeUserUpload(fc.host as Parameters<typeof storeUserUpload>[0], pendingImport.file, { batch: true });
+          const size = fc.helpers.canvasWH();
+          if (ref && !fc.disposed) fc.fileDrop.placeRefs([ref], { x: size.w / 2, y: size.h / 2 }, 0);
+          return;
+        }
         if (pendingImport.animation) { await fc.timeline.importAnimation(pendingImport.file); return; }
         let mode: ImportMode = pendingImport.rules && importArtboardCapable ? 'artboards' : pendingImport.scenes && importSceneCapable ? 'scenes' : 'board';
         if (mode === 'board' && (importArtboardCapable || importSceneCapable)) {

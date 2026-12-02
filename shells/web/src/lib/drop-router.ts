@@ -123,7 +123,7 @@ export const TOKENS_SNIFF_MAX_BYTES = 4 * 1024 * 1024;
 
 // ── one-shot handoff stashes (the verify-handoff pattern) ──────────────────────
 
-let pendingDesign: { file: File; scenes: boolean; rules?: boolean; animation?: boolean } | null = null;
+let pendingDesign: { file: File; scenes: boolean; rules?: boolean; animation?: boolean; media?: boolean } | null = null;
 
 /** Is a design file waiting for Design to consume it? A PEEK, not a take: the tool
  *  view asks this before opening its launch-time template chooser, because a file
@@ -138,7 +138,7 @@ export function hasPendingDesignImport(): boolean {
  *  cleared on read. free-canvas checks this on mount. `scenes` carries the
  *  "as timed scenes vs replace the board" choice the drop door offered
  *  (plans/104 section 337): the "Make a video from its frames" door sets it true. */
-export function takePendingDesignImport(): { file: File; scenes: boolean; rules?: boolean; animation?: boolean } | null {
+export function takePendingDesignImport(): { file: File; scenes: boolean; rules?: boolean; animation?: boolean; media?: boolean } | null {
   const d = pendingDesign;
   pendingDesign = null;
   return d;
@@ -237,6 +237,21 @@ export function takePendingConvertFile(): File | null {
   const f = pendingConvertFile;
   pendingConvertFile = null;
   return f;
+}
+
+/** Stage bytes without navigating; URL intake owns the fresh destination route. */
+export function stageUrlFile(target: string, file: File): () => void {
+  if (target === 'design') {
+    const media = /^(?:image|video|audio)\//i.test(file.type) && !/\.(?:svg|svgz|psd|psb|xcf)$/i.test(file.name)
+      || /\.(?:png|jpe?g|webp|avif|gif|mp4|webm|mov|mp3|wav|ogg|flac|m4a)$/i.test(file.name);
+    pendingDesign = { file, scenes: false, media };
+  } else if (target === 'convert') pendingConvertFile = file;
+  else pendingToolFile = { toolId: target, file };
+  return () => {
+    if (target === 'design' && pendingDesign?.file === file) pendingDesign = null;
+    if (target === 'convert' && pendingConvertFile === file) pendingConvertFile = null;
+    if (pendingToolFile?.toolId === target && pendingToolFile.file === file) pendingToolFile = null;
+  };
 }
 
 export type NativeUtilityTarget = 'strip-data' | 'convert' | 'redact';

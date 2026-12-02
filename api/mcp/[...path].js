@@ -60333,7 +60333,7 @@ var init_url_mode = __esm({
       av1: "av1",
       av01: "av1"
     });
-    RESERVED = /* @__PURE__ */ new Set(["format", "export", "copy", "slot", "output", "filename", "_v", "width", "height", "w", "h", "unit", "dpi", "profile", "password", "bleed", "marks", "c2pa", "imprint", "durable", "meta", "hdr", "depth", "cuts", "sampletimes", "motionblur", "seqrange", "lang", "designv", "ds", "full", "iframe", "options", "nostage", "template", "preset", "present", "s", "kiosk", "z", "zx", "fps", "seconds", "wait", "codec", "vq", "emoji", "emojifx", "emojistyle", "licence", "_themes", "_madewith", "_spots", "_text", "_kit", "_comm"]);
+    RESERVED = /* @__PURE__ */ new Set(["edit", "format", "export", "copy", "slot", "output", "filename", "_v", "width", "height", "w", "h", "unit", "dpi", "profile", "password", "bleed", "marks", "c2pa", "imprint", "durable", "meta", "hdr", "depth", "cuts", "sampletimes", "motionblur", "seqrange", "lang", "designv", "ds", "full", "iframe", "options", "nostage", "template", "preset", "present", "s", "kiosk", "z", "zx", "fps", "seconds", "wait", "codec", "vq", "emoji", "emojifx", "emojistyle", "licence", "_themes", "_madewith", "_spots", "_text", "_kit", "_comm"]);
     CUTS_MAX = 64;
     HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
   }
@@ -211519,12 +211519,42 @@ function renderFailure(e) {
 // services/mcp/src/image-proxy.ts
 import { createHash as createHash21 } from "node:crypto";
 init_delivery_v1();
-var PATH_RE2 = /\/fetch-image$/;
+var PATH_RE2 = /\/fetch-(?:image|file)$/;
 function matchImageProxyPath(path) {
   return PATH_RE2.test(path);
 }
 var MAX_URL_LEN = 2048;
 var MAX_IMAGE_BYTES = 25 * 1024 * 1024;
+var FILE_TYPES = /* @__PURE__ */ new Set([
+  ...PUBLIC_IMAGE_TYPES,
+  "application/pdf",
+  "application/postscript",
+  "application/zip",
+  "application/octet-stream",
+  "application/json",
+  "text/plain",
+  "text/csv",
+  "text/tab-separated-values",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+  "video/x-matroska",
+  "audio/mpeg",
+  "audio/mp4",
+  "audio/wav",
+  "audio/x-wav",
+  "audio/ogg",
+  "audio/flac",
+  "audio/aac",
+  "audio/webm",
+  "font/ttf",
+  "font/otf",
+  "font/woff",
+  "font/woff2"
+]);
 var OVERALL_TIMEOUT_MS = 2e4;
 var RL_WINDOW_MS2 = 6e4;
 var DEFAULT_RPM2 = 60;
@@ -211556,9 +211586,10 @@ function upstreamImagePolicy(url, headers) {
 }
 async function proxyImage(reqUrl, opts) {
   const env = opts.env ?? process.env;
-  if (env.LOLLY_DISABLE_IMAGE_PROXY === "1") return errorResponse2(404, "not_found");
+  const fileMode = reqUrl.pathname.endsWith("/fetch-file");
+  if (env.LOLLY_DISABLE_IMAGE_PROXY === "1" || fileMode && env.LOLLY_DISABLE_FILE_PROXY === "1") return errorResponse2(404, "not_found");
   const target2 = reqUrl.searchParams.get("url");
-  if (!target2) return errorResponse2(400, "Pass ?url=<image URL>.");
+  if (!target2) return errorResponse2(400, "Pass ?url=<file URL>.");
   if (target2.length > MAX_URL_LEN) return errorResponse2(400, `URL too long (max ${MAX_URL_LEN} characters).`);
   let parsed;
   try {
@@ -211587,17 +211618,17 @@ async function proxyImage(reqUrl, opts) {
     if (!(e instanceof RateLimitUnavailableError)) throw e;
     return errorResponse2(503, "Image fetching is temporarily unavailable.", { "retry-after": "5" });
   }
-  let privateResponse = false;
+  let privateResponse = fileMode;
   let cacheAge = 3600;
-  const maxBytes = isHostedServer(env) ? hostedMaxImageBytes(env) : MAX_IMAGE_BYTES;
+  const maxBytes = fileMode ? MAX_IMAGE_BYTES : isHostedServer(env) ? hostedMaxImageBytes(env) : MAX_IMAGE_BYTES;
   let bytes2;
   let rawType;
   try {
     const result = await fetchPublicBytes(parsed, {
       maxBytes,
       timeoutMs: OVERALL_TIMEOUT_MS,
-      allowedTypes: PUBLIC_IMAGE_TYPES,
-      headers: { accept: "image/*" },
+      allowedTypes: fileMode ? FILE_TYPES : PUBLIC_IMAGE_TYPES,
+      headers: { accept: fileMode ? "*/*" : "image/*" },
       ...opts.resolver ? { resolver: opts.resolver } : {},
       ...opts.fetchImpl ? { request: (url, options2) => opts.fetchImpl(url.toString(), {
         redirect: "manual",
@@ -211616,15 +211647,16 @@ async function proxyImage(reqUrl, opts) {
     await opts.budget?.record(0);
     if (e instanceof PublicHttpError) {
       if (e.code === "refused") return errorResponse2(422, e.message);
-      if (e.code === "type") return errorResponse2(415, "That URL is not an image.");
-      if (e.code === "size") return errorResponse2(413, `That image is larger than the ${Math.round(maxBytes / 1024 / 1024)} MB limit.`);
+      if (e.code === "type") return errorResponse2(415, fileMode ? "That URL does not provide a supported document or media file." : "That URL is not an image.");
+      if (e.code === "size") return errorResponse2(413, `That ${fileMode ? "file" : "image"} is larger than the ${Math.round(maxBytes / 1024 / 1024)} MB limit.`);
       if (e.code === "timeout") return errorResponse2(504, e.message);
       return errorResponse2(502, e.message);
     }
     const name = e?.name;
     if (name === "TimeoutError" || name === "AbortError") return errorResponse2(504, "That address took too long to answer.");
-    return errorResponse2(502, `Couldn't fetch that URL: ${e.message}`);
+    return errorResponse2(502, "That address could not be reached.");
   }
+  if (fileMode && /^(?:<!doctype\s+html|<html\b|<head\b|<body\b)/i.test(new TextDecoder().decode(bytes2.subarray(0, 1024)).trimStart())) return errorResponse2(415, "That address returned a web page instead of a file.");
   const etag = `"${createHash21("sha256").update(bytes2).digest("hex")}"`;
   const headers = {
     "content-type": rawType,
@@ -211634,7 +211666,7 @@ async function proxyImage(reqUrl, opts) {
     ...!privateResponse ? { "cache-tag": renderTags([tag("x", "public-bounded"), tag("u", createHash21("sha256").update(parsed.toString()).digest("hex").slice(0, 12))], "comma") } : {},
     "content-security-policy": "sandbox",
     "x-content-type-options": "nosniff",
-    "content-disposition": "inline",
+    "content-disposition": fileMode ? "attachment" : "inline",
     "x-robots-tag": "noindex"
   };
   const notModified = opts.ifNoneMatch?.split(",").some((value2) => value2.trim() === "*" || value2.trim().replace(/^W\//, "") === etag);

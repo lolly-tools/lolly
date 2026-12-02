@@ -3651,6 +3651,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
   };
   const handoff = takePendingVerify();
   if (handoff?.files.length) {
+    pendingSourceUrl = handoff.sourceUrl ?? null;
     await handle(handoff.files);
     showHandoffNote(handoff.note);
   } else {

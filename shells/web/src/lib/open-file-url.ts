@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: MPL-2.0
+/** URL files use the local-file intake and leave the source address out of saved state. */
+import { fetchImageUrlAsFile } from './add-via-url.ts';
+
+interface FileRoute { name: string; toolId?: string; params?: string }
+export interface UrlFileOpening { source: string; target: string }
+let active: AbortController | null = null;
+let clearStaged: (() => void) | null = null;
+export function cancelUrlFileOpening(): void { active?.abort(); active = null; clearStaged?.(); clearStaged = null; }
+
+export function consumeUrlFileOpening(route: FileRoute, address: string, freshId: string): { opening: UrlFileOpening; address: string } | null {
+  const params = new URLSearchParams(route.params ?? '');
+  if (!params.has('edit')) return null;
+  const source = params.get('edit') ?? '';
+  const target = route.name === 'tool' ? route.toolId ?? '' : route.name === 'pdf' ? 'unpack' : route.name;
+  const intakeKeys = ['edit', 'export', 'copy', 'iframe', 'template', 'preset', 's', 'z', 'zx', 'designv', 'src', 'asset', 'check'];
+  for (const key of intakeKeys) params.delete(key);
+  if (route.name === 'tool') params.set('slot', `url-${freshId}`);
+  route.params = params.toString();
+  const url = new URL(address);
+  if (url.hash.startsWith('#/')) url.hash = `${url.hash.split('?')[0]}${route.params ? `?${route.params}` : ''}`;
+  else url.search = route.params;
+  // A hash destination may have inherited the original query at boot.
+  for (const key of intakeKeys) url.searchParams.delete(key);
+  return { opening: { source, target }, address: url.href };
+}
+
+export async function fetchUrlFileOpening(opening: UrlFileOpening, view: HTMLElement): Promise<File> {
+  cancelUrlFileOpening();
+  const controller = new AbortController(); active = controller;
+  const url = new URL(opening.source);
+  if (url.username || url.password || (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.origin === location.origin))) throw new Error('Use an HTTPS file address without a username or password.');
+  const status = document.createElement('div'); status.className = 'card'; status.setAttribute('role', 'status');
+  const message = document.createElement('p'); message.textContent = 'Fetching the file…';
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel';
+  cancel.addEventListener('click', () => controller.abort());
+  status.append(message, cancel); view.replaceChildren(status);
+  try { return await fetchImageUrlAsFile(url.href, { anyType: true, signal: controller.signal }); }
+  finally { if (active === controller) active = null; status.remove(); }
+}
+
+export async function stageUrlFileOpening(opening: UrlFileOpening, file: File, isCurrent: () => boolean): Promise<void> {
+  if (opening.target === 'verify') {
+    const { setPendingVerify } = await import('./verify-handoff.ts');
+    if (isCurrent()) clearStaged = setPendingVerify({ files: [file], sourceUrl: opening.source });
+  } else if (opening.target === 'unpack' || opening.target === 'prepare') {
+    const { setPendingUtility } = await import('./utility-handoff.ts');
+    if (isCurrent()) clearStaged = setPendingUtility(opening.target, file);
+  } else {
+    const { stageUrlFile } = await import('./drop-router.ts');
+    if (isCurrent()) clearStaged = stageUrlFile(opening.target, file);
+  }
+}

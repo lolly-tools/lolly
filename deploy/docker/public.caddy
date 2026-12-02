@@ -80,7 +80,7 @@
 			}
 			import public_proxy 8891
 		}
-		@mcp path /api/mcp /api/mcp/* /api/fetch-image /.well-known/oauth-authorization-server /.well-known/oauth-authorization-server/* /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/*
+		@mcp path /api/mcp /api/mcp/* /api/fetch-image /api/fetch-file /.well-known/oauth-authorization-server /.well-known/oauth-authorization-server/* /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/*
 		handle @mcp {
 			request_body {
 				max_size 33554432
