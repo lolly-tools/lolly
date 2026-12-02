@@ -25,7 +25,7 @@ test('URL files reach Design, Verify and Unpack through their native import flow
         assert.equal(route.request().url(), source);
         await route.fulfill({ status: 200, contentType: format === 'png' ? 'image/png' : 'application/pdf', headers: { 'access-control-allow-origin': '*' }, body: format === 'png' ? png : pdf });
       });
-      await context.route('**/api/fetch-file?**', async route => {
+      await context.route('**/api/mcp/fetch-file?**', async route => {
         fetches++;
         assert.equal(new URL(route.request().url()).searchParams.get('url'), source);
         await route.fulfill({ status: 200, contentType: format === 'png' ? 'image/png' : 'application/pdf', body: format === 'png' ? png : pdf });

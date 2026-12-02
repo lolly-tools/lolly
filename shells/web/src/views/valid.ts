@@ -79,7 +79,7 @@ import { metadataValueHtml, metadataLinkHtml, metadataUrl, wireMetadataLinks, vi
 import { wireVerifyActions } from './valid-actions.ts';
 import { depthSwitchHtml, evidenceFileHtml, wireReportParts } from './valid-evidence.ts';
 import { stageHtml } from './valid-stage.ts'; import { lollyBlockHtml } from './valid-lolly.ts'; import { licenceBandHtml } from './valid-licence.ts'; import { offerDeepScan, reportBodyHtml } from './valid-layout.ts';
-import { intakeAltsHtml, wireIntakeAlts } from './valid-intake-alts.ts';
+import { intakeAltsHtml, showHandoffNote, wireIntakeAlts } from './valid-intake-alts.ts';
 // The C2PA 2.4 text-binding models - same pure-module rule as valid-verdict.ts.
 // The copy for every carrier state, the snippet cap, and the ONE url gate both
 // the paste path and the external-manifest fetch go through, all testable
@@ -3642,18 +3642,11 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
 
   // Arrived here from the catalog's "Check credentials" link? Verify that asset straight
   // away, and surface the handoff note (e.g. re-encoded-on-import caveat) above the report.
-  const showHandoffNote = (note: string | undefined): void => {
-    if (!note) return;
-    reportEl.querySelector('.valid-reports-list')?.insertAdjacentHTML(
-      'afterbegin',
-      `<p class="valid-handoff-note">${escape(note)}</p>`,
-    );
-  };
   const handoff = takePendingVerify();
   if (handoff?.files.length) {
     pendingSourceUrl = handoff.sourceUrl ?? null;
     await handle(handoff.files);
-    showHandoffNote(handoff.note);
+    showHandoffNote(reportEl, handoff.note);
   } else {
     // `#/verify?asset=<id>` (plan 171) - the shareable form of that same handoff:
     // resolve the asset on THIS device and run the identical preparation (heal +
@@ -3668,7 +3661,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
       const prep = ref ? await prepareAssetForVerify(host, ref) : null;
       if (prep?.files.length) {
         await handle(prep.files);
-        showHandoffNote(prep.note);
+        showHandoffNote(reportEl, prep.note);
       } else {
         sayVerifyProblem(missingVerifyAssetText());
       }

@@ -3,6 +3,34 @@
 Links open a tool, a shelf of Assets, a Projects folder, a room of Lolly Design System Setup or one card in Settings. Use them in a launcher, a bookmark, a bug report or an automation that must open the app in a known state. Every screenshot in these docs is a Lolly link handed to `url-shot`.
 
 <!--i:eti-link-->
+## Choose the right link
+
+| What the recipient should open | Link form | Where the content comes from |
+|---|---|---|
+| A file in Lolly Design | `/design?open=<encoded-https-file-url>` | The file URL, fetched once into the existing importer. |
+| A file to take apart | `/unpack?open=<encoded-https-file-url>` | The same bytes, passed to Lolly Unpack. |
+| A file to inspect | `/verify?open=<encoded-https-file-url>` | The same bytes, passed to Lolly Verify. Opening a file makes no claim about its authenticity. |
+| An asset already in the library | `/assets?asset=<encoded-asset-id>` | The recipient's current catalog and access. An id is not a file URL. |
+| A library asset in Verify | `/verify?asset=<encoded-asset-id>` | The existing catalog lookup. |
+| A tool with values filled in | `/t/qr-code?url=https%3A%2F%2Fexample.com` | The tool's inputs in the link. Asset inputs can name library ids or another tool's render. |
+| A saved template | `/t/design?template=<encoded-template-id>` | A template the recipient can access. |
+| Work saved on this device | `/t/design?slot=<encoded-session-id>` | Local storage on this device. Use Share or a `.lolly` file to move work to someone else. |
+| A Projects folder | `/#/p/<folder-id>` | A folder available on this device or through its connected instance. |
+
+Use **Share** for a portable content link and **Copy link** where the asset or view offers one.
+The [Getting Started examples](/info/quickstart.html#open-a-file-from-a-link) include working
+badges and copyable HTML for **Edit in Lolly**, **Unpack in Lolly** and **Verify with Lolly**.
+
+These links can sit beside a DAM download, in a CMS asset panel, on a review checklist or in a
+partner portal. Use a direct file URL for `open`, rather than a web page that describes the file.
+For a Work public or password share, keep the share's existing access flow; named-user and group
+shares still require sign-in. A public fetch service cannot supply another site's session.
+
+The destination stays explicit: `open` does not select a utility from the file's extension or
+turn a bare catalog id into a URL. Multi-file opening, a return-to-source button and a shared
+action menu for DAMs are possible extensions; they are not supported parameters.
+
+<!--i:eti-link-->
 ## The `lolly://` scheme
 
 The installed apps register the `lolly://` URL scheme. Anything that can open a URL can then open Lolly at an exact place: a launcher's "open URL" action (Raycast, Alfred, PowerToys Run), a macOS Shortcut, a `.desktop` Action, a GNOME Shell or KRunner result, a link in a note, a QR code on a slide or a terminal.

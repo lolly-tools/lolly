@@ -242,8 +242,8 @@ export function takePendingConvertFile(): File | null {
 /** Stage bytes without navigating; URL intake owns the fresh destination route. */
 export function stageUrlFile(target: string, file: File): () => void {
   if (target === 'design') {
-    const media = /^(?:image|video|audio)\//i.test(file.type) && !/\.(?:svg|svgz|psd|psb|xcf)$/i.test(file.name)
-      || /\.(?:png|jpe?g|webp|avif|gif|mp4|webm|mov|mp3|wav|ogg|flac|m4a)$/i.test(file.name);
+    const media = /^(?:image|video|audio)\//i.test(file.type) && !/\.(svg|svgz|psd|psb|xcf)$/i.test(file.name)
+      || /\.(png|jpe?g|webp|avif|gif|mp4|webm|mov|mp3|wav|ogg|flac|m4a)$/i.test(file.name);
     pendingDesign = { file, scenes: false, media };
   } else if (target === 'convert') pendingConvertFile = file;
   else pendingToolFile = { toolId: target, file };

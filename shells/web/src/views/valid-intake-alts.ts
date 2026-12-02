@@ -17,6 +17,15 @@ import { classifyPastedUrl } from './valid-text.ts';
 /** The same glyph weight valid.ts uses for its intake buttons. */
 const svgIcon = (name: IconName): string => glyph(name, { strokeWidth: 1.9 });
 
+/** Keep an intake caveat beside the report that received the file. */
+export function showHandoffNote(report: HTMLElement, note: string | undefined): void {
+  if (!note) return;
+  const paragraph = report.ownerDocument.createElement('p');
+  paragraph.className = 'valid-handoff-note';
+  paragraph.textContent = note;
+  report.querySelector('.valid-reports-list')?.prepend(paragraph);
+}
+
 /** The `.valid-paste` block under the drop zone: both open buttons and both panels. */
 export function intakeAltsHtml(): string {
   // "Add from URL" is a form, so Enter submits. It uses the same fetcher as the asset
