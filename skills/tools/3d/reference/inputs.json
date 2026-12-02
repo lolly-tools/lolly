@@ -3,16 +3,12 @@
     "id": "model",
     "label": "Model",
     "type": "select",
-    "default": "duck",
-    "help": "A bundled sample model. Upload your own below to override.",
+    "default": "",
+    "help": "Upload your own model below.",
     "options": [
       {
-        "value": "duck",
-        "label": "Duck"
-      },
-      {
-        "value": "cat",
-        "label": "Cat"
+        "value": "",
+        "label": "Upload a model"
       }
     ]
   },
@@ -27,7 +23,7 @@
       "model/gltf+json"
     ],
     "maxSize": 33554432,
-    "help": "A .glb file (recommended) replaces the sample. It is read on your device and never uploaded."
+    "help": "Choose a .glb file (recommended). It is read on your device and never uploaded."
   },
   {
     "id": "scene",

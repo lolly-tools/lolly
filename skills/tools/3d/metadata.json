@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "3d",
-  "toolVersion": "1.3.4",
-  "toolVersionRange": "1.3.4",
+  "toolVersion": "1.3.5",
+  "toolVersionRange": "1.3.5",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -10,12 +10,12 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "3b4ad9845f02caee71b4895026c9cea183192c75869e03ddefe6bf516ae57641",
+      "sha256": "5a2374d12b0c9cd4c127d93c4046d3ac8eff43897abf4473e4c23590b8d7a585",
       "bytes": 2063
     },
     "reference/inputs.json": {
-      "sha256": "e10cd9265ee2e5afe9015c99b1fd7530d554009cc40e198f38162e2daf5844f9",
-      "bytes": 10447
+      "sha256": "257f98c275e2e54909cb5592969a48f004840548e6602e8a3b76c9a7266c6ef5",
+      "bytes": 10342
     }
   }
 }
