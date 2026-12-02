@@ -13,6 +13,7 @@
 		3130E0F09303CF4E53DD4688 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D25CBC3ECABCCE6171D4E289 /* WebKit.framework */; };
 		4D0052D208E76562341435E8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 57473C84B7F420BD434F3697 /* PrivacyInfo.xcprivacy */; };
 		55612FABC8B96C89F27FE3B0 /* MenuBar.mm in Sources */ = {isa = PBXBuildFile; fileRef = F3B3A01B45D57B2DC95A6D66 /* MenuBar.mm */; };
+		22DA63E814AC4C969D713001 /* SceneLinks.mm in Sources */ = {isa = PBXBuildFile; fileRef = 22DA63E814AC4C969D713002 /* SceneLinks.mm */; };
 		5E7FC298982A4F23C39E12BB /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 06A668C3B4CEDC5EE6EFC282 /* UIKit.framework */; };
 		5E8957380617369A97A64AEC /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 108DC69D6F77FC78B32AFCBC /* main.mm */; };
 		6D43E07FA54E0F1D0DCEE2D1 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 23DEA0E8DDBC3C338CCED608 /* libapp.a */; };
@@ -47,6 +48,7 @@
 		D87AAD41A088A5D9B5C1B29C /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
 		E86C945D91C9B0FBAD3F0546 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		F3B3A01B45D57B2DC95A6D66 /* MenuBar.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MenuBar.mm; sourceTree = "<group>"; };
+		22DA63E814AC4C969D713002 /* SceneLinks.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = SceneLinks.mm; sourceTree = "<group>"; };
 		F4810B61F2780999EC73BD6A /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -87,6 +89,7 @@
 			children = (
 				108DC69D6F77FC78B32AFCBC /* main.mm */,
 				F3B3A01B45D57B2DC95A6D66 /* MenuBar.mm */,
+				22DA63E814AC4C969D713002 /* SceneLinks.mm */,
 				936FDFF16EDA2A891EB62858 /* bindings */,
 			);
 			path = "lolly-mobile";
@@ -279,6 +282,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				55612FABC8B96C89F27FE3B0 /* MenuBar.mm in Sources */,
+				22DA63E814AC4C969D713001 /* SceneLinks.mm in Sources */,
 				5E8957380617369A97A64AEC /* main.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
