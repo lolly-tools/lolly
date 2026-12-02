@@ -62,7 +62,7 @@ html[data-a11y-contrast="high"] :is(.docs-content, .docs-landing) { --eti-accent
    glow of the same colour under the line. The colour is the icons' accent above
    (--eti-accent), so the divider follows the loaded design system, its theme and its
    colourway on /info and in the app, and matches the detail of the icon that follows.
-   The page title and icon headings close on this line and glow. */
+   The page title closes on this line and glow; an icon section opens with it. */
 .docs-content {
   --docs-rule-line: color-mix(in oklab, var(--eti-accent) 75%, transparent);
   --docs-rule-glow: color-mix(in oklab, var(--eti-accent) 20%, transparent);
@@ -547,25 +547,28 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
    scanned by its pictures as well as its headings. Space opens the section,
    with the icon and heading sharing the same centre. */
 .docs-content .md-section-icon {
+  position: relative;
   display: flex;
   justify-content: center;
   margin: 4.5rem 0 1.25rem;
+  padding-block-start: 2.5rem;
 }
 .docs-content .md-section-icon svg { width: 3.5rem; height: 3.5rem; flex: none; }
 .docs-content .md-section-icon + :is(h2, h3) { margin-block-start: 0; margin-block-end: 2rem; padding-block-start: 0; border-block-start: 0; text-align: center; text-wrap: balance; }
-/* A quiet horizon closes the heading, below both the icon and the words. */
-.docs-content .md-section-icon + :is(h2, h3)::after {
+/* A quiet horizon separates the previous section from this icon and heading. */
+.docs-content .md-section-icon::before {
   content: "";
-  display: block;
-  block-size: 1.5rem;
-  margin-block-start: 1.5rem;
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 2.5rem;
   background: var(--docs-rule);
   opacity: .3;
   pointer-events: none;
 }
-html[data-a11y-contrast="high"] .docs-content .md-section-icon + :is(h2, h3)::after { opacity: 1; }
+html[data-a11y-contrast="high"] .docs-content .md-section-icon::before { opacity: 1; }
 @media print, (forced-colors: active) {
-  .docs-content .md-section-icon + :is(h2, h3)::after { background: none; border-block-start: 1px solid var(--ui-color-border-default); block-size: 0; opacity: 1; }
+  .docs-content .md-section-icon::before { background: none; border-block-start: 1px solid var(--ui-color-border-default); block-size: 0; opacity: 1; }
 }
 
 /* ── Picture list: a bulleted list whose every item opens with a picture ──────
