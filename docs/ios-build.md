@@ -143,6 +143,26 @@ pnpm run build:ios --export-method app-store-connect
 
 Device builds, IPA export, TestFlight and App Store distribution also need a provisioning profile whose App ID matches `tools.lolly.mobile`. A free Apple ID gives 7-day provisioning on a device; TestFlight and the App Store need the paid Apple Developer Program.
 
+## Measuring and reducing app size
+
+Measure the frontend, the native archive and the delivered app separately. Tauri embeds the frontend in the native executable, so an IPA with one large executable can still owe much of its size to HTML, pictures and WebAssembly. An old IPA or an uncompressed `dist/` total is not a measurement of the next App Store download.
+
+Start with a fresh mobile frontend build using the same content profile and embed mode as the release. List files under `shells/tauri-mobile/dist/` by size, and compare hashes before treating similar names as duplicates. Keep the inventory with the source commit and build settings.
+
+The mobile Vite configuration uses the web shell's `ortWasmFromPublic()` plugin in both the main and worker builds. This keeps ONNX Runtime's WebAssembly at `/ort/` and `/ort-hf/<version>/`, where the runtime loads it, instead of also embedding copies under `/_app/`. The two public runtime versions are intentionally separate: exchanging their binaries can break their loaders. Confirm that a finished build has no `/_app/ort-wasm-*` files and still contains the public runtime files.
+
+For the delivered size, use App Store Connect's size report or export an archive for all compatible device variants and inspect `AppThinningSizeReport.txt`. Apple's [app-size guidance](https://developer.apple.com/documentation/xcode/reducing-your-app-s-size) distinguishes compressed download size from installed size. Retain the dSYMs needed for crash reports when comparing native compiler settings.
+
+Further candidates need their own measurements:
+
+- **Emoji packs.** Shared catalog packs can dominate the embedded catalog. Loading optional packs on demand could save space, but the first-run offline picker must still work.
+- **Offline documentation.** Screenshots and generated pages are substantial. A smaller offline guide or smaller screenshots would save space at the cost of some offline reference material.
+- **Unused runtime variants.** Each ONNX Runtime ships several WebAssembly variants. Trace the providers and browser features the supported iOS versions use before removing any fallback.
+- **Server compression files.** Native bundles do not need web-server compression sidecars. Remove one only after confirming its uncompressed original is present and it is not a user-facing catalog asset.
+- **Rust release settings.** Compare link-time optimisation, size optimisation and symbol stripping with the current archive, including startup and rendering performance. [Tauri's size guide](https://v2.tauri.app/concept/size/) gives candidate settings; a smaller executable is not enough if the change makes the app slower or loses useful crash diagnostics.
+
+Models, info-site social-preview images and translated info pages already have native-build pruning. Count what remains in the completed build before assigning further savings to those paths.
+
 <!--i:eti-upload-->
 ## The App Store release workflow
 

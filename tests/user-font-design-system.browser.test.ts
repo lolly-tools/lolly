@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inflateSync } from 'node:zlib';
+import { PDFDocument, PDFName, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import { decodeWoff2 } from '../packages/node-shell/src/woff2.ts';
 import { useNodeWoff2Runner } from '../packages/node-shell/src/woff2-node.ts';
 
@@ -42,21 +42,17 @@ interface CaseResult { activeBefore: string; activeAfter: string; assetIds: stri
 /** Every `d` attribute of an SVG, in order. */
 const pathData = (svg: string): string[] => [...svg.matchAll(/\bd="([^"]+)"/g)].map((m) => m[1]!);
 
-/** The PDF's streams, inflated where they are compressed, leaving out the XMP packet
- *  (its dates and document ids differ on every export): the page drawing is among them. */
-function pdfStreams(base64: string): string[] {
-  const bytes = Buffer.from(base64, 'base64');
-  const text = bytes.toString('latin1');
+/** Drawing and resource streams, excluding metadata and PDF storage structures. */
+async function pdfDrawingStreams(base64: string): Promise<string[]> {
+  const pdf = await PDFDocument.load(Buffer.from(base64, 'base64'));
   const out: string[] = [];
-  for (const match of text.matchAll(/(?<!end)stream\r?\n/g)) {
-    const start = match.index! + match[0].length;
-    const end = text.indexOf('endstream', start);
-    if (end < 0) break;
-    const raw = bytes.subarray(start, end);
-    let data: string;
-    try { data = inflateSync(raw).toString('latin1'); } catch { data = raw.toString('latin1'); }
-    if (!data.includes('<x:xmpmeta')) out.push(data);
+  for (const [, object] of pdf.context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFRawStream)) continue;
+    const type = object.dict.get(PDFName.of('Type'))?.toString();
+    if (type === '/Metadata' || type === '/ObjStm' || type === '/XRef') continue;
+    out.push(Buffer.from(decodePDFRawStream(object).decode()).toString('latin1'));
   }
+  assert.ok(out.length > 0, 'the PDF contains drawing streams');
   return out;
 }
 
@@ -147,7 +143,7 @@ test('an uploaded font outlines in SVG and PDF exports under the shipped and a p
 
           assert.doesNotMatch(result.uploaded.svg, /<text\b/, 'no <text> fallback in the SVG');
           assert.deepEqual(pathData(result.uploaded.svg), pathData(result.reference.svg), 'the SVG outlines are the uploaded face\'s');
-          assert.deepEqual(pdfStreams(result.uploaded.pdf), pdfStreams(result.reference.pdf), 'the PDF draws the run in the uploaded face');
+          assert.deepEqual(await pdfDrawingStreams(result.uploaded.pdf), await pdfDrawingStreams(result.reference.pdf), 'the PDF draws the run in the uploaded face');
 
           if (system === 'shipped') {
             // An upload is an edit, and an edit under the shipped system starts the person's copy.
