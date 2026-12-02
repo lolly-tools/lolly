@@ -50,7 +50,7 @@ test('3D Studio imports, reopens a portable model and exports through editor and
     await upload.setInputFiles({
       name: 'duck.glb',
       mimeType: 'model/gltf-binary',
-      buffer: await readFile('community/3d/assets/duck.glb'),
+      buffer: await readFile('tests/fixtures/studio3d/duck.glb'),
     });
     // The SUSE overlay opens on Geeko, so "ready" alone is satisfied before the upload
     // arrives; wait for the uploaded model to be the one in the scene.
@@ -622,7 +622,7 @@ test('3D Studio arranges several objects: click selects, drags move with no mode
     assert.equal(await list.locator('[data-block-asset="objects:0:asset"]').count(), 0, 'a sample shape has no file');
     await list.locator('input[type="file"][multiple]').setInputFiles([
       { name: 'lock icon.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path fill="#30ba78" d="M20 1a19 19 0 1 1 0 38a19 19 0 1 1 0-38M20 6a14 14 0 1 0 0 28a14 14 0 1 0 0-28"/><path fill="#0c322c" d="M21 8L11 24h7v9l12-17h-9z"/></svg>') },
-      { name: 'duck.glb', mimeType: 'model/gltf-binary', buffer: await readFile('community/3d/assets/duck.glb') },
+      { name: 'duck.glb', mimeType: 'model/gltf-binary', buffer: await readFile('tests/fixtures/studio3d/duck.glb') },
     ]);
     await page.waitForFunction(() => {
       const marker = document.querySelector<HTMLElement>('[data-lolly-studio]');

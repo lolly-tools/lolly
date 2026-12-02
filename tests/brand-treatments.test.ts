@@ -124,11 +124,10 @@ function runIngest(t: { after: (fn: () => void) => void }, tokens: unknown, name
   return out;
 }
 
-/** The brand-neutral LUTs and 3D models every ingested pack inherits from
+/** The brand-neutral LUTs every ingested pack inherits from
  *  brands/lolly-start (scripts/ingest-brand.ts copies them, 2026-09-06), in the
  *  order the lolly-start index lists them. They follow the tokens document. */
 const NEUTRAL_COPIED = [
-  'lolly/3d/duck', 'lolly/3d/cat',
   'lolly/luts/slide-standard', 'lolly/luts/slide-vivid', 'lolly/luts/chrome-muted', 'lolly/luts/mono-fine',
 ];
 
