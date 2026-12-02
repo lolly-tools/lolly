@@ -4073,10 +4073,9 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
    makes it an event, not colour. Sized in px rather than em: this row belongs to the
    PAGE's rhythm, not to the type around it, and every block should be the same size
    on every page. */
-.doc-logo-block{display:flex;justify-content:center;align-items:center;gap:1.5rem;margin:2.5rem 0 1.75rem;padding-top:2.5rem;border-top:1px solid var(--border);color:var(--muted)}
+.doc-logo-block{display:flex;justify-content:center;align-items:center;gap:1.5rem;margin:2.5rem 0 1.75rem;padding-top:2.5rem;color:var(--muted)}
 .doc-logo-block>.doc-logo-mark{opacity:.55}
-/* The row opens its section, so the section's rule sits above the row, not between
-   the row and the heading it introduces. */
+/* The row opens its section, with the heading directly beneath it. */
 .docs-content .doc-logo-block+h2{border-top:0;padding-top:0;margin-top:0}
 .doc-logo-mark{display:block;width:44px;height:44px}
 .doc-logo-mark svg{width:100%;height:100%;display:block}
@@ -4122,9 +4121,9 @@ html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast=
 /* ::: cards: an icon list drawn as cards on a pale panel, the way the banked figures
    lay out their parts. A card whose text opens with a bold link IS that link: the
    link's ::after covers the card, so the whole card is one target with one name. */
-.md-cards{margin:1.75rem 0 2.25rem;padding:12px;border-radius:26px;background:var(--pale)}
-.docs-content .md-cards ul.icon-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14.5rem),1fr));gap:10px;margin:0}
-.docs-content .md-cards ul.icon-list>li.ic{position:relative;flex-direction:column;gap:.7rem;margin:0;padding:1.05rem 1.1rem 1.15rem;border-radius:14px;background:hsl(var(--card));box-shadow:0 0 0 1px var(--border);color:var(--muted);font-size:.9375rem;line-height:1.5;transition:box-shadow var(--dur-2) ease,transform var(--dur-2) ease}
+.md-cards{margin:2.25rem 0 3rem;padding:16px;border-radius:26px;background:var(--pale)}
+.docs-content .md-cards ul.icon-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14.5rem),1fr));gap:16px;margin:0}
+.docs-content .md-cards ul.icon-list>li.ic{position:relative;flex-direction:column;gap:.7rem;margin:0;padding:1.5rem;border-radius:14px;background:hsl(var(--card));box-shadow:none;color:var(--muted);font-size:.9375rem;line-height:1.5;transition:box-shadow var(--dur-2) ease,transform var(--dur-2) ease}
 .md-cards li.ic .li-icon{width:2.25rem;height:2.25rem;margin:0}
 .md-cards li.ic>span:not(.li-icon)>strong:first-child{display:block;margin-bottom:.25rem;color:var(--text);font-size:1.0625rem;font-weight:600;line-height:1.3}
 .md-cards li.ic>span:not(.li-icon)>strong:first-child>a{color:inherit;text-decoration:none}
@@ -4132,13 +4131,13 @@ html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast=
 .md-cards li.ic>span:not(.li-icon)>strong:first-child>a:focus-visible{outline:none}
 .md-cards li.ic>span:not(.li-icon)>strong:first-child:has(>a)::after{content:'\\2192';display:inline-block;margin-inline-start:.35em;color:var(--green)}
 [dir="rtl"] .md-cards li.ic>span:not(.li-icon)>strong:first-child:has(>a)::after{transform:scaleX(-1)}
-.docs-content .md-cards ul.icon-list>li.ic:has(>span>strong:first-child>a):hover{box-shadow:0 0 0 1.5px var(--green),0 8px 22px hsl(var(--foreground) / .08);transform:translateY(-1px)}
+.docs-content .md-cards ul.icon-list>li.ic:has(>span>strong:first-child>a):hover{box-shadow:0 8px 22px hsl(var(--foreground) / .08);transform:translateY(-1px)}
 .docs-content .md-cards ul.icon-list>li.ic:has(>span>strong:first-child>a:focus-visible){outline:2px solid hsl(var(--ring));outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.docs-content .md-cards ul.icon-list>li.ic{transition:none}.docs-content .md-cards ul.icon-list>li.ic:hover{transform:none}}
 html[data-a11y-motion="reduce"] .docs-content .md-cards ul.icon-list>li.ic{transition:none}
 html[data-a11y-motion="reduce"] .docs-content .md-cards ul.icon-list>li.ic:hover{transform:none}
-/* One column on a phone: the icon moves beside the words, so six cards stay a short list. */
-@media(max-width:600px){.md-cards{padding:8px;border-radius:22px}.docs-content .md-cards ul.icon-list{gap:8px}.docs-content .md-cards ul.icon-list>li.ic{flex-direction:row;gap:.85rem;padding:.85rem .95rem}.md-cards li.ic .li-icon{width:1.9rem;height:1.9rem;margin-top:.1rem}}
+/* Keep the icon above the words on phones as well. */
+@media(max-width:600px){.md-cards{padding:12px;border-radius:22px}.docs-content .md-cards ul.icon-list{gap:12px}.docs-content .md-cards ul.icon-list>li.ic{gap:1rem;padding:1.5rem}.md-cards li.ic .li-icon{width:1.9rem;height:1.9rem;margin-top:.1rem}}
 /* ::: intro <icon>: a subject page's opening paragraph, led by the subject's icon. */
 .md-intro{display:flex;gap:1.1rem;align-items:flex-start;margin:0 0 2rem}
 .docs-content>.md-intro{max-width:68ch}
@@ -4148,7 +4147,7 @@ html[data-a11y-motion="reduce"] .docs-content .md-cards ul.icon-list>li.ic:hover
 .docs-content .md-intro-body>p{margin:0;color:var(--text);font-size:1.125rem;line-height:1.6}
 .docs-content .md-intro-body>p+p{margin-top:.75rem}
 @media(max-width:600px){.md-intro{gap:.85rem}.md-intro-icon{width:2.75rem;height:2.75rem;border-radius:14px}.md-intro-icon svg{width:1.7rem;height:1.7rem}.docs-content .md-intro-body>p{font-size:1.0625rem}}
-.docs-content{padding:2.75rem 3.5rem 6rem;min-width:0}
+.docs-content{padding:3.5rem 3.5rem 8rem;min-width:0}
 /* No band (a page with no h1 at all): the column clears the fixed bar by itself. */
 .docs-content.no-mast{padding-top:calc(var(--site-bar-h) + 2.25rem)}
 /* ── Article masthead (docsMasthead) ──────────────────────────────────────────
@@ -4710,7 +4709,7 @@ main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-w
    the article's own box at every size, so the same margins put its words on the
    same left edge as the text under it. */
 .docs-masthead .docs-mast-inner>*,.docs-strip-band .docs-mast-inner>*{margin-inline:max(0px,calc((100% - var(--measure)) / 2))}
-.docs-content h2{font-size:calc(1.75rem * var(--a11y-fs));font-weight:350;letter-spacing:normal;text-transform:none;border-top:1px solid var(--border);padding-top:2rem;margin-top:2.5rem;margin-bottom:1rem;color:var(--dark)}
+.docs-content h2{font-size:calc(1.75rem * var(--a11y-fs));font-weight:350;letter-spacing:normal;text-transform:none;border:0;padding-top:0;margin-top:4.5rem;margin-bottom:1.5rem;color:var(--dark)}
 .docs-content h2:first-of-type{border-top:none;padding-top:0;margin-top:0}
 .docs-content h3{font-size:calc(1.15rem * var(--a11y-fs));margin-top:1.75rem;margin-bottom:.5rem;color:var(--dark)}
 .docs-content h4{font-size:calc(1rem * var(--a11y-fs));margin-top:1.25rem;margin-bottom:.35rem;color:var(--muted)}
@@ -4740,7 +4739,7 @@ main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-w
   .doc-pagebar+.docs-masthead{padding-bottom:1rem}
   .doc-pagebar+.docs-masthead .docs-mast-inner{gap:0}
   .doc-pagebar+.docs-masthead h1{font-size:calc(2.1rem * var(--a11y-fs))}
-  .doc-pagebar~.docs-wrap .docs-content{padding-top:1.25rem}
+  .doc-pagebar~.docs-wrap .docs-content{padding-top:2rem}
 }
 @media(min-width:1100px){
   .doc-pagebar{display:none}
@@ -4817,7 +4816,7 @@ footer .founded-badge{margin-top:.5rem}
   .docs-sidebar{display:none}
   /* Top padding must still clear the FIXED bar - collapsing it with the side
      padding slid every page's h1 underneath the bar on phones. */
-  .docs-content{padding:1.75rem 1rem 1.5rem}
+  .docs-content{padding:2rem 1.5rem 4rem}
   .docs-content.no-mast{padding-top:calc(var(--site-bar-h) + 1.5rem)}
   .audience-card{
     --aud-card-display:flex;

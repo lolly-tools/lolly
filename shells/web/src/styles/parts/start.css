@@ -127,7 +127,7 @@ html[dir="rtl"] .start-back-row {
    full tint, never an edge rail, as the studio's other cards are. */
 .start-ds-ask {
   display: grid; gap: .45rem; margin: .6rem 0 0; padding: .75rem .9rem; max-width: 40rem;
-  border: 1px solid hsl(var(--border)); border-radius: var(--radius);
+  border: 0; border-radius: var(--radius);
   background: hsl(var(--primary) / .06);
 }
 .start-ds-ask-q { font-size: var(--fs-sm); font-weight: 650; color: hsl(var(--foreground)); }
@@ -595,7 +595,7 @@ html[data-layout="split"] .start--studio .ds-main > .ds-live {
   gap: 4px;
   min-width: 108px;
   padding: 12px 14px 10px;
-  border: 1px solid hsl(var(--border));
+  border: 0;
   border-radius: calc(var(--radius) * 0.7);
   background: hsl(var(--card));
 }

@@ -114,7 +114,7 @@
   gap: var(--sp-6);
   background: hsl(var(--card));
   color: hsl(var(--card-foreground));
-  border: 1px solid hsl(var(--border));
+  border: 0;
   border-radius: calc(var(--radius) * 1.4);
   box-shadow: 0 14px 36px hsl(0 0% 0% / 0.26);
 }
