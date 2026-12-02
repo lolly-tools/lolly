@@ -205,7 +205,6 @@ html[data-a11y-motion="reduce"] .site-fab:active { transform: none; }
   box-sizing: border-box;
   /* The side terms keep the bar's buttons inside a side the system holds. */
   padding: var(--sp-3) var(--safe-right) var(--sp-3) var(--safe-left);
-  /* Holds the hairline's place, so the bar keeps its height; ::before draws the line. */
   border-bottom: 1px solid transparent;
 }
 .doc-pagebar::before {
@@ -217,7 +216,7 @@ html[data-a11y-motion="reduce"] .site-fab:active { transform: none; }
   background: color-mix(in srgb, var(--ui-color-surface-canvas) 92%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--ui-color-border-default);
+  border: 0;
 }
 .doc-pagebar-btn {
   display: flex;
@@ -227,7 +226,7 @@ html[data-a11y-motion="reduce"] .site-fab:active { transform: none; }
   width: 100%;
   min-height: var(--ui-size-target);
   padding: 0 var(--sp-6);
-  border: 1px solid var(--ui-color-border-default);
+  border: 0;
   border-radius: var(--radius-pill);
   background: var(--ui-color-surface-raised);
   color: var(--ui-color-text-default);

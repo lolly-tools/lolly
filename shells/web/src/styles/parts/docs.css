@@ -484,10 +484,10 @@
 .docs-sidebar-slot svg, .docs-sidebar-slot img,
 .docs-toc-slot svg, .docs-toc-slot img,
 .docs-sitemap-slot svg, .docs-sitemap-slot img { width: 1.05em; height: 1.05em; max-width: 1.25em; max-height: 1.25em; flex: none; }
+.docs-sidebar-slot svg { opacity: .33; }
 
 /* The section pathways strip, adopted from the built page (lib/docs-nav.ts
-   extractPathways). Its tabs are docs-chrome.css's, shared with /info; here it sits
-   in its slot over a divider. */
+   extractPathways). Its tabs are docs-chrome.css's, shared with /info. */
 /* Row 2: the sections, sticky under the app's top row once the page moves, on the same
    quiet ground, so the way to another section stays one press away (plan 354). */
 .docs-pathways-slot {
@@ -501,7 +501,7 @@
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
-.docs-pathways-slot .docs-pathways { padding: 0 0 0.75rem; border-bottom: 1px solid hsl(var(--border)); }
+.docs-pathways-slot .docs-pathways { padding: 0 0 0.75rem; border: 0; }
 
 /* Check this page (views/docs.ts): the page's text-signal score as a labelled line at
    the end of the article, pressing through to the full verify report for this served
@@ -570,7 +570,7 @@
 html[data-a11y-motion="reduce"] .docs-sidebar-slot .sidebar-chev { transition: none; }
 .docs-sidebar-slot { position: sticky; top: calc(var(--docs-chrome-clear, 4.75rem) + var(--chrome-top, 0.75rem) + 2.9rem); align-self: start; max-height: calc(100vh - var(--docs-chrome-clear, 4.75rem) - var(--chrome-top, 0.75rem) - 7.4rem); overflow-y: auto; font-size: calc(.9rem * var(--a11y-fs, 1)); }
 .docs-sidebar-slot :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
-.docs-sidebar-slot a { display: flex; align-items: center; gap: .55rem; color: hsl(var(--muted-foreground)); text-decoration: none; padding: .32rem .55rem; border-radius: 7px; line-height: 1.35; }
+.docs-sidebar-slot a { display: flex; align-items: center; gap: .55rem; color: hsl(var(--muted-foreground)); text-decoration: none; padding: .6em; border-radius: 7px; line-height: 1.35; }
 .docs-sidebar-slot a:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
 .docs-sidebar-slot a.active { color: hsl(var(--primary-text)); font-weight: 600; background: hsl(var(--primary) / .09); }
 .docs-sidebar-slot :is(.docs-sidebar-group, h2, h3, .sidebar-head) { font: 700 calc(.68rem * var(--a11y-fs, 1))/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--muted-foreground)); margin: 1.1rem 0 .4rem .55rem; }
