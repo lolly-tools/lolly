@@ -147,7 +147,7 @@
   border-radius: var(--ui-radius-control);
 }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile > .gcar .gcar-track { overflow: hidden; }
-.tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gcar :is(.gcar-nav, .gcar-dots, .gcar-motion-play, .gcar-motion-label),
+.tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gcar :is(.gcar-dots, .gcar-motion-play, .gcar-motion-label),
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gcar > .badge,
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile > .gtile-tile { display: none; }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gcar-slide.is-failed::after { content: none; }

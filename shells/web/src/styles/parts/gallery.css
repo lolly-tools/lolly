@@ -1321,42 +1321,6 @@ html[data-perf-ui] .gcar .gtile-iconfill-base svg { width: 36%; height: 36%; }
   border-radius: var(--radius);
   padding: 4px;
 }
-.gcar-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-  /* Labelless overlay control - the arrow IS the affordance, so it takes the type
-     multiplier like the rest of the chrome. */
-  width: calc(26px * var(--a11y-fs));
-  height: calc(26px * var(--a11y-fs));
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: rgba(0, 0, 0, .42);
-  cursor: pointer;
-  opacity: .65;
-  transition: opacity var(--dur-1), background var(--dur-1);
-}
-.gcar-nav svg { width: calc(15px * var(--a11y-fs)); height: calc(15px * var(--a11y-fs)); }
-.gcar-prev { left: 6px; }
-.gcar-next { right: 6px; }
-.gcar:hover .gcar-nav, .gcar:focus-within .gcar-nav { opacity: .92; }
-.gcar-nav:hover { background: rgba(0, 0, 0, .62); }
-/* Fewer than two looks have landed, so there is nowhere to step: the arrow is still
-   THERE (the affordance a cold tile needs) but dimmed, unlit on hover and inert - the
-   click handler refuses to move too (views/gallery-carousel.ts). It becomes a live
-   control the moment a second look decodes. The matching aria-disabled state
-   reports the same availability to assistive technology. */
-.gcar:hover .gcar-nav[data-nav-inert], .gcar:focus-within .gcar-nav[data-nav-inert] { opacity: .42; }
-.gcar-nav[data-nav-inert] { cursor: default; }
-.gcar-nav[data-nav-inert] { opacity: .42; }
-.gcar-nav[data-nav-inert]:hover { background: rgba(0, 0, 0, .42); }
-@media (hover: none) { .gcar-nav { width: 44px; height: 44px; } }
-
 /* Dot position indicator - bottom-centre, above the art. */
 .gcar-dots {
   position: absolute;
@@ -1561,14 +1525,13 @@ a.gtile-name:focus-visible::after {
 }
 
 /* A small Grid card (the smaller card-size steps, or Compact on a phone) keeps the
-   picture, the name and the count. The caption icon, the carousel arrows and the
+   picture, the name and the count. The caption icon and the
    status badge on the picture give way, and the name steps down a size. Swipe and the
    dots still move between looks, and the caption still announces the status. Each
    card is its own size container, so this follows the card, not the window. */
 @container (max-width: 200px) {
   .tool-masonry:not([data-browse-layout]) .gtile:not(.gtile--utility) .gtile-cap { gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
   .tool-masonry:not([data-browse-layout]) .gtile:not(.gtile--utility) .gtile-cap > .tool-card-icon,
-  .tool-masonry:not([data-browse-layout]) .gcar-nav,
   .tool-masonry:not([data-browse-layout]) :is(.gcar, .gtile-tile--iconled) > .badge { display: none; }
   .tool-masonry:not([data-browse-layout]) .gtile:not(.gtile--utility) .gtile-name { font-size: var(--fs-md) !important; }
   .tool-masonry:not([data-browse-layout]) .gtile-tpl { padding: var(--sp-1) var(--sp-3); }

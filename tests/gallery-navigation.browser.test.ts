@@ -24,7 +24,7 @@ test('gallery controls support keyboard and native scrolling past pending previe
         // native gestures can reach a still-pending pane without racing rendering.
         await page.evaluate(async (mobile) => {
           const path = '/src/views/gallery-carousel.ts';
-          const { carouselDotsMarkup, carouselNavMarkup, wireCarousel, markLookReady } = await import(path);
+          const { carouselDotsMarkup, wireCarousel, markLookReady } = await import(path);
           document.documentElement.dataset.theme = mobile ? 'dark' : 'light';
           document.documentElement.dataset.a11yText = 'large';
           if (mobile) document.documentElement.dataset.a11yMotion = 'reduce';
@@ -32,7 +32,7 @@ test('gallery controls support keyboard and native scrolling past pending previe
           stage.id = 'carousel-acceptance';
           stage.className = 'tool-masonry';
           stage.style.cssText = 'position:fixed;inset:70px 12px auto;z-index:10000;max-width:330px;display:block';
-          stage.innerHTML = `<div class="gtile"><div class="gcar"><div class="gcar-track">${[0, 1, 2].map(i => `<div class="gcar-slide" data-ex-index="${i}"><a class="gcar-open" href="#/tool/qr-code?example=${i}" aria-label="Open example ${i + 1}"><img class="gcar-img" alt=""></a></div>`).join('')}</div>${carouselDotsMarkup(3)}${carouselNavMarkup(3)}</div></div>`;
+          stage.innerHTML = `<div class="gtile"><div class="gcar"><div class="gcar-track">${[0, 1, 2].map(i => `<div class="gcar-slide" data-ex-index="${i}"><a class="gcar-open" href="#/tool/qr-code?example=${i}" aria-label="Open example ${i + 1}"><img class="gcar-img" alt=""></a></div>`).join('')}</div>${carouselDotsMarkup(3)}</div></div>`;
           document.body.append(stage);
           const car = stage.querySelector('.gcar')!;
           wireCarousel(car);
@@ -47,12 +47,14 @@ test('gallery controls support keyboard and native scrolling past pending previe
           track.addEventListener('scroll', () => { if (track.scrollLeft > 20) track.setAttribute('data-did-scroll', '1'); });
         }, mobile);
         const stage = page.locator('#carousel-acceptance');
-        const next = stage.getByRole('button', { name: 'Next example' });
+        const first = stage.getByRole('button', { name: 'Example 1', exact: true });
+        const next = stage.getByRole('button', { name: 'Example 3', exact: true });
+        assert.equal(await stage.locator('.gcar-nav').count(), 0);
         assert.equal(await next.isVisible(), true);
         assert.ok(await next.evaluate(el => Number(getComputedStyle(el).opacity)) > 0);
         await stage.getByRole('link', { name: 'Open example 1' }).focus();
         await page.keyboard.press('Tab');
-        assert.equal(await stage.getByRole('button', { name: 'Previous example' }).evaluate(el => el === document.activeElement), true);
+        assert.equal(await first.evaluate(el => el === document.activeElement), true);
         await page.keyboard.press('Tab');
         assert.equal(await next.evaluate(el => el === document.activeElement), true);
         await page.keyboard.press('Enter');
@@ -63,6 +65,7 @@ test('gallery controls support keyboard and native scrolling past pending previe
         assert.equal(await pending.evaluate(el => (el as HTMLElement).inert), true);
         await pending.locator('a').evaluate(el => el.focus());
         assert.equal(await next.evaluate(el => el === document.activeElement), true, 'a pending link cannot steal keyboard focus');
+        await first.focus();
         await page.keyboard.press('Enter');
         assert.equal(await track.evaluate(el => Math.round(el.scrollLeft / el.clientWidth)), 0);
         await track.evaluate(el => el.removeAttribute('data-did-scroll'));
@@ -71,7 +74,7 @@ test('gallery controls support keyboard and native scrolling past pending previe
         ctx.diagnostic(`${mobile ? 'Touch' : 'Wheel'} navigation at ${mobile ? '390' : '1440'}px with large text and reduced motion`);
         if (mobile) {
           const cdp = await context.newCDPSession(page);
-          // Start above the overlay arrows so the contact reaches the scroller.
+          // Start inside the preview so the contact reaches the scroller.
           const y = box.y + box.height * .3;
           assert.equal(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.gcar-track'), { x: box.x + box.width * .85, y }), true);
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width * .85, y }] });
