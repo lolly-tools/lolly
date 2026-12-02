@@ -113,9 +113,20 @@ document.querySelector('#open-in-lolly').href = destination.href;
 
 Use `/unpack` or `/verify` for the other actions. A text link works just as well as a badge.
 The file must be accessible to the recipient; a link does not grant access to a private library.
-Public remote files may pass through Lolly's fetch service, then import and inspection run on
-the device. Files over 25 MiB or sources that need a separate login can be downloaded and
+On the web, public remote files may pass through Lolly's fetch service, then import and
+inspection run on the device. The installed iPhone, iPad and desktop apps download the file directly. Files over 25 MiB or sources that need a separate login can be downloaded and
 opened with the file picker. A PDF keeps the importer's existing page, text and image choices.
+
+For the installed app, use a `lolly://` link with the same `open` parameter:
+
+```html
+<a href="lolly://design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf">Edit in the Lolly app</a>
+<a href="lolly://unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf">Unpack in the Lolly app</a>
+<a href="lolly://verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf">Verify with the Lolly app</a>
+```
+
+These links need Lolly installed. Offer the corresponding `https://lolly.tools/` link as a
+web option. A native file download uses no website cookies or saved Lolly Work session.
 
 [App links and deep links](/info/url-app-links.html#choose-the-right-link) covers library assets,
 templates, saved work and installed apps. [File-opening parameters](/info/url-parameters.html#open-a-file-from-another-system)

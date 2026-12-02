@@ -116,3 +116,59 @@ test('a credentialed source is refused before a fetch', async () => {
   await assert.rejects(fetchImageUrlAsFile('https://name:secret@elsewhere.example/file.pdf', { anyType: true }), /valid web address/);
   assert.equal(calls.length, 0);
 });
+
+test('native URL imports preserve signed URLs, enforce budgets and omit the instance session', async () => {
+  reset();
+  const { _setBaseForTests, setInstanceSession } = await import('./instance.ts');
+  _setBaseForTests('https://files.example');
+  await setInstanceSession('lw_session=private');
+  const source = 'https://files.example/report.pdf?signature=a%2Bb&expires=123';
+  const native: Array<{ command: string; request: { url: string; headers: [string, string][]; timeoutMs: number; maxResponseBytes: number } }> = [];
+  (window as unknown as { __TAURI_INTERNALS__: unknown }).__TAURI_INTERNALS__ = {
+    invoke: async (command: string, { request }: { request: typeof native[number]['request'] }) => {
+      native.push({ command, request });
+      return { status: 200, statusText: 'OK', url: source, headers: [['content-type', 'application/pdf']], body: [37, 80, 68, 70] };
+    },
+  };
+  try {
+    const file = await fetchImageUrlAsFile(source, { anyType: true });
+    assert.equal(await file.text(), '%PDF');
+    assert.equal(native.length, 1);
+    assert.equal(native[0]!.command, 'remote_fetch');
+    assert.equal(native[0]!.request.url, source);
+    assert.equal(native[0]!.request.timeoutMs, 20_000);
+    assert.equal(native[0]!.request.maxResponseBytes, 25 * 1024 * 1024);
+    assert.equal(new Headers(native[0]!.request.headers).get('cookie'), null);
+    assert.equal(calls.length, 0, 'the webview and proxy are not used');
+  } finally { await setInstanceSession(null); _setBaseForTests(''); reset(); }
+});
+
+test('native failures do not forward a signed source to a web proxy', async () => {
+  reset();
+  (window as unknown as { __TAURI_INTERNALS__: unknown }).__TAURI_INTERNALS__ = {
+    invoke: async () => { throw new Error('public network only'); },
+  };
+  try {
+    await assert.rejects(fetchImageUrlAsFile('https://files.example/report.pdf?signature=private', { anyType: true }), /could not be reached/);
+    assert.equal(calls.length, 0);
+  } finally { reset(); }
+});
+
+test('cancelling a native import discards its eventual response', async () => {
+  reset();
+  let answer!: (value: unknown) => void;
+  let started!: () => void;
+  const ready = new Promise<void>(resolve => { started = resolve; });
+  (window as unknown as { __TAURI_INTERNALS__: unknown }).__TAURI_INTERNALS__ = {
+    invoke: () => new Promise(resolve => { answer = resolve; started(); }),
+  };
+  const abort = new AbortController();
+  try {
+    const pending = fetchImageUrlAsFile('https://files.example/report.pdf', { anyType: true, signal: abort.signal });
+    await ready;
+    abort.abort();
+    await assert.rejects(pending, { name: 'AbortError' });
+    answer({ status: 200, statusText: 'OK', url: 'https://files.example/report.pdf', headers: [], body: [1] });
+    assert.equal(calls.length, 0);
+  } finally { reset(); }
+});

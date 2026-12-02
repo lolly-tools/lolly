@@ -614,6 +614,11 @@ export async function nativeConnectorFetch(request: Request, allowedOrigins: rea
   }, allowedOrigins);
 }
 
+/** Public URL imports use the native public-network checks without an instance session. */
+export function nativeFileFetch(url: string, signal: AbortSignal, limits: InstanceFetchLimits): Promise<Response> {
+  return tauriRemoteFetch(url, { method: 'GET', credentials: 'omit', signal }, undefined, limits);
+}
+
 /** `pending`, or a rejection with the signal's reason as soon as it aborts. */
 function untilAborted<T>(pending: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -638,7 +643,7 @@ async function tauriRemoteFetch(url: string, init?: RequestInit, allowedOrigins?
   const nativeHeaders = Array.from(req.headers.entries());
   /** The session pair this request carries, when it carries one. */
   let carried: string | null = null;
-  if (!allowedOrigins && instanceSession && instanceSession.origin === instanceOrigin()
+  if (init?.credentials !== 'omit' && !allowedOrigins && instanceSession && instanceSession.origin === instanceOrigin()
     && isInstanceOrigin(url) && !nativeHeaders.some(([name]) => name.toLowerCase() === 'cookie')) {
     nativeHeaders.push(['cookie', instanceSession.cookiePair]);
     carried = instanceSession.cookiePair;

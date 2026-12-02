@@ -81,6 +81,19 @@ The mobile shell's capability list is the web app's list plus `filesystem`, minu
 
 Camera and microphone are gated twice. The capability flag lets the tool load. The WebView's `getUserMedia` then asks for the operating system's permission, which needs the usage strings below. Android behaves the same way.
 
+## Open files from links
+
+An installed app accepts `lolly://design?open=<encoded-https-file-url>`,
+`lolly://unpack?open=...` and `lolly://verify?open=...`. iOS queues the link until
+the interface is ready, including a cold launch. The file then follows the same
+import flow as a picked file. [Getting Started](/info/quickstart.html#open-a-file-from-a-link)
+has copyable examples.
+
+The app uses its native downloader, so the source does not need browser CORS headers.
+Each download is limited to 25 MiB and 20 seconds. Native public-address and redirect
+checks still apply. Website cookies and a saved Lolly Work session are not sent.
+Cancelling or navigating away discards the result; the native request ends at its time limit.
+
 <!--i:eti-lock-->
 ## The Xcode project and its permissions
 
