@@ -2084,7 +2084,7 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
         if (pendingImport.rules) { await fc.rules?.rememberSource(pendingImport.file); fc.rules?.open(); }
       } catch (err) {
         if (!fc.disposed)
-          announce((err as Error)?.message || t('Import failed.'), { assertive: true });
+          fc.stage.flash((err as Error)?.message || t('Import failed.'));
       }
     })();
   }
