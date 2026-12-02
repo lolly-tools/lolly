@@ -17,7 +17,7 @@ export interface ImageProxyResponse {
 
 // Matched as a path SUFFIX so it works whether the platform hands us
 // `/api/fetch-image` or the rewritten `/api/mcp/fetch-image`.
-const PATH_RE = /\/fetch-image$/;
+const PATH_RE = /\/fetch-(?:image|file)$/;
 
 /** Recognise an image-proxy path. The gateway routes GET/HEAD here when true. */
 export function matchImageProxyPath(path: string): boolean {
@@ -29,6 +29,16 @@ const MAX_URL_LEN = 2048;
 // `LOLLY_MCP_MAX_IMAGE_BYTES` (4 MiB unless set, hosted.ts), so a public endpoint's
 // memory and daily transfer budget are not spent on one large picture.
 const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
+const FILE_TYPES = new Set([...PUBLIC_IMAGE_TYPES,
+  'application/pdf', 'application/postscript', 'application/zip', 'application/octet-stream',
+  'application/json', 'text/plain', 'text/csv', 'text/tab-separated-values',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska',
+  'audio/mpeg', 'audio/mp4', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/flac', 'audio/aac', 'audio/webm',
+  'font/ttf', 'font/otf', 'font/woff', 'font/woff2',
+]);
 // One deadline covers the whole request (every redirect hop plus the body read),
 // so a chain of slow hops cannot hold a request open past that deadline.
 const OVERALL_TIMEOUT_MS = 20_000;
@@ -88,10 +98,11 @@ export function upstreamImagePolicy(url: URL, headers: Headers): { private: bool
  */
 export async function proxyImage(reqUrl: URL, opts: ImageProxyOpts): Promise<ImageProxyResponse> {
   const env = opts.env ?? process.env;
-  if (env.LOLLY_DISABLE_IMAGE_PROXY === '1') return errorResponse(404, 'not_found');
+  const fileMode = reqUrl.pathname.endsWith('/fetch-file');
+  if (env.LOLLY_DISABLE_IMAGE_PROXY === '1' || fileMode && env.LOLLY_DISABLE_FILE_PROXY === '1') return errorResponse(404, 'not_found');
 
   const target = reqUrl.searchParams.get('url');
-  if (!target) return errorResponse(400, 'Pass ?url=<image URL>.');
+  if (!target) return errorResponse(400, 'Pass ?url=<file URL>.');
   if (target.length > MAX_URL_LEN) return errorResponse(400, `URL too long (max ${MAX_URL_LEN} characters).`);
   let parsed: URL;
   try { parsed = new URL(target); }
@@ -118,15 +129,15 @@ export async function proxyImage(reqUrl: URL, opts: ImageProxyOpts): Promise<Ima
     return errorResponse(503, 'Image fetching is temporarily unavailable.', { 'retry-after': '5' });
   }
 
-  let privateResponse = false;
+  let privateResponse = fileMode;
   let cacheAge = 3600;
-  const maxBytes = isHostedServer(env) ? hostedMaxImageBytes(env) : MAX_IMAGE_BYTES;
+  const maxBytes = fileMode ? MAX_IMAGE_BYTES : isHostedServer(env) ? hostedMaxImageBytes(env) : MAX_IMAGE_BYTES;
   let bytes: Uint8Array;
   let rawType: string;
   try {
     const result = await fetchPublicBytes(parsed, {
-      maxBytes, timeoutMs: OVERALL_TIMEOUT_MS, allowedTypes: PUBLIC_IMAGE_TYPES,
-      headers: { accept: 'image/*' },
+      maxBytes, timeoutMs: OVERALL_TIMEOUT_MS, allowedTypes: fileMode ? FILE_TYPES : PUBLIC_IMAGE_TYPES,
+      headers: { accept: fileMode ? '*/*' : 'image/*' },
       ...(opts.resolver ? { resolver: opts.resolver } : {}),
       ...(opts.fetchImpl ? { request: (url, options) => opts.fetchImpl!(url.toString(), {
         redirect: 'manual', signal: options.signal, headers: options.headers,
@@ -143,15 +154,16 @@ export async function proxyImage(reqUrl: URL, opts: ImageProxyOpts): Promise<Ima
     await opts.budget?.record(0);
     if (e instanceof PublicHttpError) {
       if (e.code === 'refused') return errorResponse(422, e.message);
-      if (e.code === 'type') return errorResponse(415, 'That URL is not an image.');
-      if (e.code === 'size') return errorResponse(413, `That image is larger than the ${Math.round(maxBytes / 1024 / 1024)} MB limit.`);
+      if (e.code === 'type') return errorResponse(415, fileMode ? 'That URL does not provide a supported document or media file.' : 'That URL is not an image.');
+      if (e.code === 'size') return errorResponse(413, `That ${fileMode ? 'file' : 'image'} is larger than the ${Math.round(maxBytes / 1024 / 1024)} MB limit.`);
       if (e.code === 'timeout') return errorResponse(504, e.message);
       return errorResponse(502, e.message);
     }
     const name = (e as Error)?.name;
     if (name === 'TimeoutError' || name === 'AbortError') return errorResponse(504, 'That address took too long to answer.');
-    return errorResponse(502, `Couldn't fetch that URL: ${(e as Error).message}`);
+    return errorResponse(502, 'That address could not be reached.');
   }
+  if (fileMode && /^(?:<!doctype\s+html|<html\b|<head\b|<body\b)/i.test(new TextDecoder().decode(bytes.subarray(0, 1024)).trimStart())) return errorResponse(415, 'That address returned a web page instead of a file.');
   const etag = `"${createHash('sha256').update(bytes).digest('hex')}"`;
   const headers = {
       'content-type': rawType,
@@ -161,7 +173,7 @@ export async function proxyImage(reqUrl: URL, opts: ImageProxyOpts): Promise<Ima
       ...(!privateResponse ? { 'cache-tag': renderTags([tag('x', 'public-bounded'), tag('u', createHash('sha256').update(parsed.toString()).digest('hex').slice(0, 12))], 'comma') } : {}),
       'content-security-policy': 'sandbox',
       'x-content-type-options': 'nosniff',
-      'content-disposition': 'inline',
+      'content-disposition': fileMode ? 'attachment' : 'inline',
       'x-robots-tag': 'noindex',
   };
   const notModified = opts.ifNoneMatch?.split(',').some(value => value.trim() === '*' || value.trim().replace(/^W\//, '') === etag);

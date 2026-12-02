@@ -3,8 +3,10 @@
 export type FileUtility = 'unpack' | 'prepare';
 let pending: { target: FileUtility; file: File } | null = null;
 
-export function setPendingUtility(target: FileUtility, file: File): void {
-  pending = { target, file };
+export function setPendingUtility(target: FileUtility, file: File): () => void {
+  const handoff = { target, file };
+  pending = handoff;
+  return () => { if (pending === handoff) pending = null; };
 }
 
 export function takePendingUtility(target: FileUtility): File | null {
