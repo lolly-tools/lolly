@@ -71,7 +71,9 @@ The file is the raw request body, and the declared metadata travels as query par
 asset, its checksum and the state it arrived in.
 
 ::: note Open to authors by default
-Anyone holding `catalog.submit` can submit, and the asset is live the moment it is stored. To
+A standard library upload from a staff author can go live when stored. Contributions with a
+sharing audience, proposed variations and partner programme uploads require review unless
+the contributor holds `catalog.submit.direct`. To
 require review, set `policy.submit.chain` to an approval chain. A submission then waits in state
 `submitted`, invisible in the feed, unservable at `/catalog/*` and not linkable, until an approver
 publishes the asset. If `policy.submit.chain` gives a chain this instance does not have (a rename,
@@ -79,6 +81,43 @@ a deletion, a first boot in the wrong order), submissions are refused with
 `503 SUBMIT_CHAIN_MISSING`, giving the chain to fix. Lolly Work never falls back to publishing
 without review.
 :::
+
+### Partner contributions and sharing audiences
+
+In **Assets**, choose **Submit an asset**, select a file and choose its sharing audience.
+The request keeps the file, metadata and audience together until a reviewer approves or returns
+the request. These details cannot be changed during review; withdraw and submit again to change
+the request. Pending files remain unavailable through the catalog and share links.
+
+| Audience | Who can open a link |
+|---|---|
+| Anyone with the link | Any recipient, without signing in |
+| Link and password | Anyone who also knows the link password |
+| Selected people or groups | A signed-in, active account named in the audience or currently in a named group |
+
+The API accepts a JSON `sharing` query value, encoded with `URLSearchParams`:
+`{"mode":"public"}`, `{"mode":"password"}`, or
+`{"mode":"restricted","users":["alex@example.com"],"groups":["design"]}`.
+Emails resolve to an existing active account; API callers can also supply account ids.
+Choose the password when creating a share link, after publication. Passwords never belong in
+submission URLs or review records. Library visibility continues to follow the asset's groups.
+
+Choose **Propose variation** on an asset to contribute a separate file related to that source.
+The API takes `variationOf=<asset-id>`. The request records the source id, version and checksum;
+the original keeps its id and file. A variation cannot broaden its source's approved audience.
+Existing curator operations for replacing a version retain their separate `catalog.edit` permission.
+
+After approval, **Share asset** creates a link with the approved audience or a narrower audience.
+`POST /api/v1/links` accepts `audience` with the same shape, and a `password` in the JSON body
+when needed. Restricted links check the recipient's current account, group membership and
+catalog access for every file, collection member and ZIP request. A replacement file requires a
+new review before links governed by the earlier review can serve those new bytes.
+
+An administrator can grant `catalog.submit.direct` to a person or group through **Grants**.
+This permission is separate from `catalog.submit`, is absent from every default role, and
+publishes a contribution immediately with an audit record. An explicit deny wins. The server
+checks the grant again after processing the upload. Review configuration is still required for
+contributors who do not hold that permission.
 
 What happens to the file, in order:
 
