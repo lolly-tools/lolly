@@ -374,7 +374,7 @@ test('choosing a model turns its animation on, and opening an old document does 
     onInput(ctx: { model: Input[]; id: string }): Promise<Patch>;
   };
   const model = (values: Record<string, unknown>): Input[] =>
-    Object.entries({ source: 'model', modelAsset: 'lolly/3d/duck', playClip: false, ...values }).map(([id, value]) => ({ id, value }));
+    Object.entries({ source: 'model', modelAsset: 'fixture/model', playClip: false, ...values }).map(([id, value]) => ({ id, value }));
   const chosen = await hooks.onInput({ model: model({}), id: 'modelAsset' });
   assert.equal(chosen.playClip, true, 'a model chosen now plays');
   assert.equal(JSON.parse(String(chosen._studioState)).values.playClip, true, 'and the recipe it hands on says so');

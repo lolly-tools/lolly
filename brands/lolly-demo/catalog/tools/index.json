@@ -1,12 +1,12 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-02T08:34:30.625Z",
+  "generatedAt": "2026-12-02T12:23:11.017Z",
   "tools": [
     {
       "id": "3d",
       "name": "3D",
       "description": "Load a 3D model into a lit scene, orbit and pose the camera, and render a still or a turntable animation.",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "status": "official",
       "category": "designer",
       "listed": false,
