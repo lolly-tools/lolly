@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** URL files use the local-file intake and leave the source address out of saved state. */
 import { fetchImageUrlAsFile } from './add-via-url.ts';
+import { openProgress } from '../components/open-progress.ts';
 
 interface FileRoute { name: string; toolId?: string; params?: string }
 export interface UrlFileOpening { source: string; target: string }
@@ -30,13 +31,20 @@ export async function fetchUrlFileOpening(opening: UrlFileOpening, view: HTMLEle
   const controller = new AbortController(); active = controller;
   const url = new URL(opening.source);
   if (url.username || url.password || (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.origin === location.origin))) throw new Error('Use an HTTPS file address without a username or password.');
-  const status = document.createElement('div'); status.className = 'card'; status.setAttribute('role', 'status');
-  const message = document.createElement('p'); message.textContent = 'Fetching the file…';
-  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel';
-  cancel.addEventListener('click', () => controller.abort());
-  status.append(message, cancel); view.replaceChildren(status);
+  let name = url.pathname.split('/').pop() ?? '';
+  try { name = decodeURIComponent(name); } catch { /* Keep a literal malformed escape. */ }
+  view.replaceChildren();
+  const progress = openProgress({ name });
+  progress.phase('fetch');
+  void progress.stopped.then(() => controller.abort());
+  const left = (): void => progress.left();
+  controller.signal.addEventListener('abort', left, { once: true });
   try { return await fetchImageUrlAsFile(url.href, { anyType: true, signal: controller.signal }); }
-  finally { if (active === controller) active = null; status.remove(); }
+  finally {
+    if (active === controller) active = null;
+    controller.signal.removeEventListener('abort', left);
+    progress.close();
+  }
 }
 
 export async function stageUrlFileOpening(opening: UrlFileOpening, file: File, isCurrent: () => boolean): Promise<void> {

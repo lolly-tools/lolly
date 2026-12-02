@@ -54,3 +54,34 @@ test('URL files reach Design, Verify and Unpack through their native import flow
     }
   } finally { await browser.close(); }
 });
+
+test('a linked multi-page PDF commits every selected artboard after the page picker', { skip: !origin, timeout: 180_000 }, async () => {
+  const sourceDoc = await PDFDocument.create();
+  for (let i = 1; i <= 38; i++) sourceDoc.addPage().drawText(`Import page ${i}`, { x: 20, y: 200, size: 18 });
+  const bytes = Buffer.from(await sourceDoc.save());
+  const browser = await chromium.launch({ args: webGpuLaunchArgs() });
+  try {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    let fetches = 0;
+    const respond = async (route: import('playwright').Route): Promise<void> => {
+      fetches++;
+      await route.fulfill({ status: 200, contentType: 'application/pdf', headers: { 'access-control-allow-origin': '*' }, body: bytes });
+    };
+    await context.route('https://files.example/**', respond);
+    await context.route('**/api/mcp/fetch-file?**', respond);
+    await page.goto(`${origin}/design?${new URLSearchParams({ open: 'https://files.example/pages.pdf' })}`, { timeout: 120_000 });
+    await page.locator('[data-import-mode="artboards"]').click({ timeout: 90_000 });
+    await page.locator('.pdfpick-add').waitFor({ timeout: 60_000 });
+    assert.match(await page.locator('.pdfpick-add').innerText(), /38 pages/);
+    await page.locator('.pdfpick-add').click();
+    await page.waitForFunction(() => {
+      const canvas = document.getElementById('tool-canvas') as HTMLElement & { __lollyModel?: () => Array<{ id: string; value: unknown }> } | null;
+      const boxes = canvas?.__lollyModel?.().find(row => row.id === 'boxes')?.value;
+      return Array.isArray(boxes) && boxes.filter(box => box.kind === 'frame').length === 38;
+    }, undefined, { timeout: 90_000 });
+    assert.equal(fetches, 1);
+    assert.equal(await page.locator('.pdfpick-add, .open-progress').count(), 0);
+    assert.doesNotMatch(page.url(), /open=/);
+  } finally { await browser.close(); }
+});

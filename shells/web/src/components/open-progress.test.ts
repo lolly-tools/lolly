@@ -70,6 +70,18 @@ test('no name reads as a document, and only an image the page made is drawn', as
   }
 });
 
+test('page preparation reports its count without describing text layout', async () => {
+  const p = openProgress({ name: 'Deck.pdf', progressLabel: 'Preparing the pages', delayMs: 0 });
+  p.phase('pages');
+  p.progress(2, 38);
+  await sleep(5);
+  try {
+    assert.equal(text('.open-progress-step'), 'Preparing the pages');
+    assert.equal(text('.open-progress-count'), '2 of 38');
+    assert.equal(card()!.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow'), '2');
+  } finally { p.close(); }
+});
+
 test('Cancel stops the open, says so, and stays up until the mount lets go', async () => {
   const p = openProgress({ name: 'Deck', delayMs: 0 });
   await sleep(5);

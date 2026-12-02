@@ -46,7 +46,7 @@
  *                open(name). nodePaths defaults to this checkout's node_modules folders, so
  *                an extracted tree outside the repo still resolves `three`.
  *
- * Default routes: /bundle.js, /fixture.svg, /duck.glb (community/3d/assets), /bad.glb,
+ * Default routes: /bundle.js, /fixture.svg, /duck.glb (tests/fixtures/studio3d), /bad.glb,
  * /tetra.stl, /binary.stl, /light.hdr, /light.exr, /icons/<file> (the twelve public icon
  * fixtures, see studio3d-icons.ts) and /favicon.ico (204). With STUDIO_SUSE set,
  * /geeko/<id> and /suse/<id> serve the private SUSE models and icons.
@@ -481,7 +481,7 @@ function segment(path: string, prefix: string): string {
 function defaultRoutes(): Record<string, StudioRoute> {
   const routes: Record<string, StudioRoute> = {
     '/fixture.svg': fixtureSvg,
-    '/duck.glb': () => readFile(join(root, 'community/3d/assets/duck.glb')),
+    '/duck.glb': () => readFile(join(root, 'tests/fixtures/studio3d/duck.glb')),
     '/bad.glb': 'not a model',
     '/tetra.stl': tetraStl,
     '/binary.stl': tetraBinaryStl,

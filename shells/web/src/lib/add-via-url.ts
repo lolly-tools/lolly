@@ -8,8 +8,8 @@
  * The reach differs by shell because of the web PWA's CSP (img-src/connect-src
  * 'self', vercel.json):
  *  - a `data:` URI and a SAME-ORIGIN URL fetch straight off (CSP admits both);
- *  - the Tauri shells (no CSP, tauri-plugin-http) and a localhost dev build (no
- *    CSP headers) fetch any origin directly;
+ *  - the Tauri shells use the bounded native transport for public HTTPS files;
+ *  - a localhost dev build fetches remote origins when the server permits CORS;
  *  - the hosted web PWA cannot fetch or display an arbitrary remote image, so it
  *    routes it through the app's OWN same-origin proxy (services/mcp
  *    image-proxy.ts, /api/fetch-image), which returns the bytes from 'self'.
@@ -37,7 +37,11 @@ export class AddViaUrlError extends Error {
 
 /** The window as the Tauri shells extend it: their runtime marker is a global that a
  *  browser never defines. */
-type TauriWindow = Window & { __TAURI_INTERNALS__?: unknown };
+type TauriWindow = Window & { __TAURI_INTERNALS__?: { invoke?: unknown } };
+
+function hasNativeFetch(): boolean {
+  return typeof window !== 'undefined' && typeof (window as TauriWindow).__TAURI_INTERNALS__?.invoke === 'function';
+}
 
 /** Tauri (no CSP) or a localhost dev build (no CSP headers) can fetch any origin
  *  directly; a deployed web PWA cannot and must use the proxy. */
@@ -73,9 +77,15 @@ export interface FetchUrlOpts {
 /** Fetch one URL and turn an image response into a File; throw on anything else. */
 async function fetchToImageFile(fetchUrl: string, srcUrl: string, opts: FetchUrlOpts = {}): Promise<File> {
   opts.signal?.throwIfAborted();
+  const signal = opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(FETCH_TIMEOUT_MS)]) : AbortSignal.timeout(FETCH_TIMEOUT_MS);
   let res: Response;
   try {
-    res = await fetch(fetchUrl, { signal: opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(FETCH_TIMEOUT_MS)]) : AbortSignal.timeout(FETCH_TIMEOUT_MS), credentials: 'same-origin', referrerPolicy: 'no-referrer' });
+    if (hasNativeFetch() && /^https:\/\//i.test(fetchUrl)) {
+      const { nativeFileFetch } = await import('./instance.ts');
+      res = await nativeFileFetch(fetchUrl, signal, { timeoutMs: FETCH_TIMEOUT_MS, maxResponseBytes: opts.maxBytes ?? URL_FILE_MAX_BYTES });
+    } else {
+      res = await fetch(fetchUrl, { signal, credentials: 'same-origin', referrerPolicy: 'no-referrer' });
+    }
   } catch (e) {
     if (opts.signal?.aborted) throw opts.signal.reason;
     const name = (e as Error)?.name;
@@ -131,6 +141,8 @@ export async function fetchImageUrlAsFile(rawUrl: string, opts: FetchUrlOpts = {
     sameOrigin = parsed.origin === location.origin;
   }
   catch { throw new AddViaUrlError(t("That doesn't look like a valid web address.")); }
+
+  if (hasNativeFetch()) return fetchToImageFile(url, url, opts);
 
   // Direct where it can work; the same-origin proxy otherwise. A Tauri/dev direct
   // attempt that a host's CORS refuses still falls through to the proxy.

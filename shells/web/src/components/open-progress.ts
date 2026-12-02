@@ -32,7 +32,7 @@ import { escapeHtml } from '../lib/util/escape.ts';
 import { mountModal, type ModalHandle } from './modal.ts';
 
 /** The steps of an open after the tool itself has loaded, in order. */
-export type OpenPhase = 'document' | 'pages' | 'editor' | 'layout';
+export type OpenPhase = 'fetch' | 'document' | 'pages' | 'editor' | 'layout';
 
 /** Why an open stopped before it finished. */
 export type OpenStop = 'cancel' | 'left';
@@ -44,6 +44,8 @@ export interface OpenProgressOpts {
   thumb?: string | null;
   /** How long an open may take before the card appears. */
   delayMs?: number;
+  /** The work counted by progress(), when it is not text layout. */
+  progressLabel?: string;
   /** Runs once when the card closes for good, however the open ended. */
   onClose?: () => void;
 }
@@ -51,8 +53,8 @@ export interface OpenProgressOpts {
 export interface OpenProgress {
   /** Show the step now running. */
   phase(p: OpenPhase): void;
-  /** Text layout progress: `done` of `total` stories composed. While it runs, the card
-   *  shows the count and a filling bar in place of the step name. */
+  /** Counted work: `done` of `total` items prepared. While it runs, the card
+   *  shows the count, progressLabel and a filling bar in place of the step name. */
   progress(done: number, total: number): void;
   /** Settles when the open is stopped: Cancel or Escape (`cancel`), or the router
    *  leaving the view (`left`). Never settles for an open that finishes. */
@@ -70,6 +72,7 @@ export const OPEN_PROGRESS_DELAY_MS = 400;
 
 function phaseText(p: OpenPhase): string {
   switch (p) {
+    case 'fetch': return t('Fetching the file…');
     case 'document': return t('Reading the document');
     case 'pages': return t('Preparing the pages');
     case 'editor': return t('Building the editor');
@@ -104,7 +107,7 @@ export function openProgress(opts: OpenProgressOpts = {}): OpenProgress {
     if (!modal) return;
     const step = stepEl(), count = modal.el.querySelector<HTMLElement>('.open-progress-count');
     const bar = modal.el.querySelector<HTMLElement>('.job-bar'), fill = modal.el.querySelector<HTMLElement>('.job-bar-fill');
-    const text = stopped ? t('Stopping…') : laying() ? t('Laying out text') : phaseText(current);
+    const text = stopped ? t('Stopping…') : laying() ? opts.progressLabel ?? t('Laying out text') : phaseText(current);
     if (step && step.textContent !== text) step.textContent = text;
     if (count) {
       count.hidden = stopped !== null || !laying();

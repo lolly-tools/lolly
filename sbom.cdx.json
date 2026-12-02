@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:592e55b7-453d-4c4a-89de-d20ec71d81f2",
+  "serialNumber": "urn:uuid:0065d4ad-25eb-47a3-8c85-557e3f64ff73",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-02T12:33:06.994Z",
+    "timestamp": "2026-12-02T13:17:17.476Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -8914,10 +8914,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/lolly-desktop@1.2.2",
+      "bom-ref": "pkg:cargo/lolly-desktop@1.2.3",
       "name": "lolly-desktop",
-      "version": "1.2.2",
-      "purl": "pkg:cargo/lolly-desktop@1.2.2",
+      "version": "1.2.3",
+      "purl": "pkg:cargo/lolly-desktop@1.2.3",
       "scope": "required",
       "licenses": [
         {
@@ -9061,10 +9061,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/lolly-mobile@1.2.2",
+      "bom-ref": "pkg:cargo/lolly-mobile@1.2.3",
       "name": "lolly-mobile",
-      "version": "1.2.2",
-      "purl": "pkg:cargo/lolly-mobile@1.2.2",
+      "version": "1.2.3",
+      "purl": "pkg:cargo/lolly-mobile@1.2.3",
       "scope": "required",
       "licenses": [
         {

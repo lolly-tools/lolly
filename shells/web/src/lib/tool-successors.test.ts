@@ -129,10 +129,10 @@ const threeD = (over: Record<string, unknown> = {}): Record<string, unknown> => 
 const studio = (over: Record<string, unknown> = {}) => threeDToStudio(threeD(over));
 const keysOf = (carried: Record<string, unknown>) => carried.cameraKeys as Record<string, number>[];
 
-test('3D into 3D Studio: the sample model becomes a model source from the library', () => {
-  assert.deepEqual([studio().source, studio().modelAsset], ['model', 'lolly/3d/duck']);
-  assert.equal(studio({ model: 'cat' }).modelAsset, 'lolly/3d/cat');
-  assert.equal(studio({ model: 'something-else' }).modelAsset, 'lolly/3d/duck', '3D fell back to the duck too');
+test('3D into 3D Studio: available samples open from the library and removed samples need a selection', () => {
+  assert.deepEqual([studio().source, studio().modelAsset], ['model', '']);
+  assert.equal(studio({ model: 'cat' }).modelAsset, '');
+  assert.equal(studio({ model: 'something-else' }).modelAsset, '', 'an unknown model needs a new selection');
   assert.equal(studio({ model: 'geeko-sitting' }).modelAsset, 'suse/model/geeko-sitting', "a brand's sample opens that brand's catalog model");
   assert.equal(studio({ model: 'geeko' })['target.y'], 0.84, 'and the camera aims at its middle');
   // An upload lived in memory and is not a value, so nothing of the upload travels.
@@ -189,9 +189,9 @@ test('3D into 3D Studio: the camera stands where it stood', () => {
   // A close view runs out of zoom: 3D Studio stops at 3.
   assert.equal(studio({ camera: { fov: 90, rotation: 0, tilt: 0, zoom: 2.5, pan: 0 } })['camera.zoom'], 3);
   // The target is the middle of the model, which stands on the floor in 3D Studio.
-  assert.deepEqual([carried['target.x'], carried['target.y'], carried['target.z']], [0, 1.455, 0]);
-  assert.equal(studio({ model: 'cat' })['target.y'], 0.925);
-  assert.equal(studio({ modelScale: { scale: 2 } })['target.y'], 2.91, 'a bigger model has a higher middle');
+  assert.deepEqual([carried['target.x'], carried['target.y'], carried['target.z']], [0, 1.625, 0]);
+  assert.equal(studio({ model: 'cat' })['target.y'], 1.625);
+  assert.equal(studio({ modelScale: { scale: 2 } })['target.y'], 3.25, 'a bigger model has a higher middle');
 });
 
 test('3D into 3D Studio: the model pose keeps its turn, its place and its size', () => {
@@ -238,7 +238,7 @@ test('3D into 3D Studio: Arc is 45 degrees each way, as keys', () => {
   assert.deepEqual([once.cameraEase, once.cameraLoop], ['smooth', false]);
   assert.deepEqual(keysOf(once).map((k) => [k.at, k.azimuth]), [[0, -10], [100, 80]]);
   // Every other part of the view is the camera's own.
-  for (const k of keysOf(loop)) assert.deepEqual([k.elevation, k.fov, k.zoom, k.panX, k.panY, k.panZ, k.focusDistance], [12, 45, 2.34, 0, 1.455, 0, 0]);
+  for (const k of keysOf(loop)) assert.deepEqual([k.elevation, k.fov, k.zoom, k.panX, k.panY, k.panZ, k.focusDistance], [12, 45, 2.34, 0, 1.625, 0, 0]);
 });
 
 test('3D into 3D Studio: the dollies and Push in keep their start and end distances', () => {
@@ -337,7 +337,7 @@ test('3D into 3D Studio: the address is one 3D Studio own manifest reads back', 
     const got = field ? (read[input!] as Record<string, unknown> | undefined)?.[field] : read[input!];
     assert.deepEqual(got ?? defaultOf(manifest, input!, field), value, id);
   }
-  assert.deepEqual((read.modelAsset as { id: string }).id, 'lolly/3d/duck');
+  assert.equal(read.modelAsset, null, 'removed samples leave the asset picker empty');
 });
 
 /** A value equal to the input's default is left out of what a link parser returns. */
