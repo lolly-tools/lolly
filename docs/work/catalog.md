@@ -104,7 +104,8 @@ submission URLs or review records. Library visibility continues to follow the as
 
 Choose **Propose variation** on an asset to contribute a separate file related to that source.
 The API takes `variationOf=<asset-id>`. The request records the source id, version and checksum;
-the original keeps its id and file. A variation cannot broaden its source's approved audience.
+the original keeps its id and file. A variation keeps the source's asset type, library visibility and
+recorded licence and attribution. A variation cannot broaden its source's approved audience.
 Existing curator operations for replacing a version retain their separate `catalog.edit` permission.
 
 After approval, **Share asset** creates a link with the approved audience or a narrower audience.
