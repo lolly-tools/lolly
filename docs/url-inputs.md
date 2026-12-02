@@ -160,6 +160,11 @@ lolly strip-data --source=./photo.jpg --output=clean.jpg
 
 In the web shell, a link that references a `file` input resolves as blank, and the recipient picks their own file.
 
+To fetch a remote file into a tool that accepts files, use the shell's separate
+[`open` parameter](/info/url-parameters.html#open-a-file-from-another-system), such as
+`/t/strip-data?open=<encoded-https-file-url>`. The link points at a source; the file's bytes still
+stay outside the tool's URL state.
+
 ### Table
 
 A `table` input (a user-defined grid of column headings and rows, such as `agenda`) is always **one compact param**. The header row comes first, then one `~`-separated segment per data row. Cells are `,`-separated and percent-escaped, so commas inside a cell survive:

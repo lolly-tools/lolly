@@ -226,3 +226,29 @@ test('the proxy returns exact source bytes with a byte digest, validator and opa
   const b = await proxyImage(proxyReq('https://good.example/a.png'), { ...options, ifNoneMatch: a.headers.etag });
   assert.equal(b.status, 304); assert.equal(b.body, undefined); assert.equal(b.headers.etag, a.headers.etag);
 });
+
+test('file proxy returns document bytes privately while the image endpoint stays image-only', async () => {
+  const bytes = new TextEncoder().encode('%PDF-1.7');
+  const { impl } = fakeFetch(() => imageResponse(bytes, 'application/pdf'));
+  const request = proxyReq('https://good.example/report.pdf'); request.pathname = '/api/fetch-file';
+  const response = await proxyImage(request, { ip: ip(), env, resolver, fetchImpl: impl });
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body, bytes);
+  assert.match(response.headers['cache-control']!, /no-store/);
+  assert.equal(response.headers['content-disposition'], 'attachment');
+  assert.equal((await proxyImage(proxyReq('https://good.example/report.pdf'), { ip: ip(), env, resolver, fetchImpl: impl })).status, 415);
+  assert.equal(matchImageProxyPath('/api/mcp/fetch-file'), true);
+});
+
+test('file proxy refuses inward redirects, oversized streams and disguised login pages', async () => {
+  const request = proxyReq('https://good.example/report.pdf'); request.pathname = '/api/fetch-file';
+  for (const [response, status] of [
+    [new Response(null, { status: 302, headers: { location: 'http://127.0.0.1/private' } }), 422],
+    [imageResponse(new Uint8Array(26 * 1024 * 1024), 'application/pdf'), 413],
+    [imageResponse(new TextEncoder().encode('<html>Sign in</html>'), 'application/octet-stream'), 415],
+  ] as const) {
+    const { impl, calls } = fakeFetch(() => response);
+    assert.equal((await proxyImage(request, { ip: ip(), env, resolver, fetchImpl: impl })).status, status);
+    assert.equal(calls.length, 1);
+  }
+});

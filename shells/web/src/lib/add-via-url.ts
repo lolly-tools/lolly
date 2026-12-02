@@ -3,7 +3,7 @@
  * "Add from URL" - turn a pasted address into an image File, wherever the shell
  * can reach that address. Shared by the asset picker, the catalogue's upload dropzone and
  * Verify (which passes `anyType`, since a PDF or a video is as checkable as an
- * image - though the web proxy still only relays images).
+ * image).
  *
  * The reach differs by shell because of the web PWA's CSP (img-src/connect-src
  * 'self', vercel.json):
@@ -25,6 +25,8 @@ import { t } from '../i18n.ts';
 
 /** The same-origin proxy the deployed web shell falls back to (gateway route). */
 export const IMAGE_PROXY_PATH = '/api/fetch-image';
+export const FILE_PROXY_PATH = '/api/mcp/fetch-file';
+export const URL_FILE_MAX_BYTES = 25 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 20_000;
 const IMAGE_MIME = /^image\//i;
 
@@ -49,9 +51,9 @@ function canFetchAnyOrigin(): boolean {
 
 /** A plausible filename for the stored asset, from the URL or the mime type. */
 function fileNameFor(url: string, mime: string): string {
-  const base = /^data:/i.test(url)
-    ? `pasted-${Date.now()}`
-    : (url.split(/[?#]/)[0]!.split('/').pop() || `image-${Date.now()}`);
+  let base = /^data:/i.test(url) ? `pasted-${Date.now()}` : new URL(url).pathname.split('/').pop() || 'file';
+  try { base = decodeURIComponent(base); } catch { /* Keep a literal malformed escape. */ }
+  base = Array.from(base, c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 || c === '/' || c === '\\' ? '_' : c).join('').slice(0, 180) || 'file';
   if (/\.[a-z0-9]{2,5}$/i.test(base)) return base;
   // An image type supplies the extension; anything else keeps the bare name,
   // and Verify sniffs the bytes rather than trusting the name.
@@ -62,16 +64,20 @@ function fileNameFor(url: string, mime: string): string {
 }
 
 export interface FetchUrlOpts {
-  /** Accept any content type, not only `image/*`. The proxy path stays images-only. */
+  /** Accept any content type, not only `image/*`. The file proxy also accepts documents and media. */
   anyType?: boolean;
+  signal?: AbortSignal;
+  maxBytes?: number;
 }
 
 /** Fetch one URL and turn an image response into a File; throw on anything else. */
 async function fetchToImageFile(fetchUrl: string, srcUrl: string, opts: FetchUrlOpts = {}): Promise<File> {
+  opts.signal?.throwIfAborted();
   let res: Response;
   try {
-    res = await fetch(fetchUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    res = await fetch(fetchUrl, { signal: opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(FETCH_TIMEOUT_MS)]) : AbortSignal.timeout(FETCH_TIMEOUT_MS), credentials: 'same-origin', referrerPolicy: 'no-referrer' });
   } catch (e) {
+    if (opts.signal?.aborted) throw opts.signal.reason;
     const name = (e as Error)?.name;
     throw new AddViaUrlError(name === 'TimeoutError'
       ? t('That address took too long to answer.')
@@ -84,8 +90,26 @@ async function fetchToImageFile(fetchUrl: string, srcUrl: string, opts: FetchUrl
     try { msg = String(((await res.clone().json()) as { error?: unknown })?.error ?? ''); } catch { /* not JSON */ }
     throw new AddViaUrlError(msg || t('That address answered with an error ({status}).', { status: String(res.status) }));
   }
-  const blob = await res.blob();
+  const maxBytes = opts.maxBytes ?? URL_FILE_MAX_BYTES;
+  if (Number(res.headers.get('content-length')) > maxBytes) { await res.body?.cancel(); throw new AddViaUrlError(t('That file exceeds the 25 MB URL import limit.')); }
+  const reader = res.body?.getReader();
+  if (!reader) throw new AddViaUrlError(t('That address returned no file.'));
+  const parts: Uint8Array<ArrayBuffer>[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      opts.signal?.throwIfAborted();
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) throw new AddViaUrlError(t('That file exceeds the 25 MB URL import limit.'));
+      parts.push(new Uint8Array(value));
+    }
+  } catch (error) { await reader.cancel().catch(() => {}); throw error; }
+  if (!size) throw new AddViaUrlError(t('That address returned an empty file.'));
+  const blob = new Blob(parts, { type: res.headers.get('content-type') || '' });
   const mime = (blob.type || '').toLowerCase();
+  if (opts.anyType && (/^(?:text\/html|application\/xhtml\+xml)/.test(mime) || /^(?:<!doctype\s+html|<html\b|<head\b|<body\b)/i.test((await blob.slice(0, 1024).text()).trimStart()))) throw new AddViaUrlError(t('That address returned a web page instead of a file. Sign in at the source and download the file first.'));
   if (!opts.anyType && !IMAGE_MIME.test(mime)) throw new AddViaUrlError(t('That URL is not an image.'));
   return new File([blob], fileNameFor(srcUrl, mime), { type: blob.type || (opts.anyType ? '' : 'image/png') });
 }
@@ -101,16 +125,20 @@ export async function fetchImageUrlAsFile(rawUrl: string, opts: FetchUrlOpts = {
   if (!/^https?:\/\//i.test(url)) throw new AddViaUrlError(t('Enter an image address that starts with https://'));
 
   let sameOrigin = false;
-  try { sameOrigin = new URL(url).origin === location.origin; }
+  try {
+    const parsed = new URL(url);
+    if (parsed.username || parsed.password) throw new Error('credentials');
+    sameOrigin = parsed.origin === location.origin;
+  }
   catch { throw new AddViaUrlError(t("That doesn't look like a valid web address.")); }
 
   // Direct where it can work; the same-origin proxy otherwise. A Tauri/dev direct
   // attempt that a host's CORS refuses still falls through to the proxy.
   if (sameOrigin || canFetchAnyOrigin()) {
     try { return await fetchToImageFile(url, url, opts); }
-    catch (e) { if (sameOrigin) throw e; /* else try the proxy */ }
+    catch (e) { if (sameOrigin || opts.signal?.aborted || e instanceof AddViaUrlError && !/could not|couldn't|failed to fetch|network|CORS/i.test(e.message)) throw e; /* else try the proxy */ }
   }
-  return fetchToImageFile(`${IMAGE_PROXY_PATH}?url=${encodeURIComponent(url)}`, url);
+  return fetchToImageFile(`${opts.anyType ? FILE_PROXY_PATH : IMAGE_PROXY_PATH}?url=${encodeURIComponent(url)}`, url, opts);
 }
 
 /** True for a string worth treating as a fetchable image address (not a search). */

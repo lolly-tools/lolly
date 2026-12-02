@@ -21,7 +21,7 @@ globalThis.window = dom.window as unknown as typeof globalThis.window;
 globalThis.document = dom.window.document;
 Object.defineProperty(globalThis, 'location', { value: dom.window.location, configurable: true });
 
-const { fetchImageUrlAsFile, looksLikeImageUrl, AddViaUrlError, IMAGE_PROXY_PATH } = await import('./add-via-url.ts');
+const { fetchImageUrlAsFile, looksLikeImageUrl, AddViaUrlError, IMAGE_PROXY_PATH, FILE_PROXY_PATH } = await import('./add-via-url.ts');
 
 type Plan = (url: string) => Response;
 let plan: Plan = () => new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'content-type': 'image/png' } });
@@ -95,8 +95,24 @@ test('anyType (Verify) accepts a non-image file where the shell fetches directly
   assert.equal(calls[0], 'https://lolly.tools/docs/report.pdf');
 });
 
-test('anyType still routes a remote address through the image proxy on the deployed web', async () => {
-  reset(() => new Response(JSON.stringify({ error: 'Only images can be fetched.' }), { status: 415, headers: { 'content-type': 'application/json' } }));
-  await assert.rejects(fetchImageUrlAsFile('https://elsewhere.example/a.pdf', { anyType: true }), (e: unknown) => e instanceof AddViaUrlError && /only images/i.test((e as Error).message));
-  assert.ok(calls[0]!.startsWith(`${IMAGE_PROXY_PATH}?url=`));
+test('remote documents use the bounded file proxy and retain their original bytes', async () => {
+  const bytes = new TextEncoder().encode('%PDF-1.7');
+  reset(() => new Response(bytes, { headers: { 'content-type': 'application/pdf' } }));
+  const file = await fetchImageUrlAsFile('https://elsewhere.example/a.pdf', { anyType: true });
+  assert.ok(calls[0]!.startsWith(`${FILE_PROXY_PATH}?url=`));
+  assert.equal(file.type, 'application/pdf');
+  assert.deepEqual(new Uint8Array(await file.arrayBuffer()), bytes);
+});
+
+test('streamed files over the limit are cancelled without an import', async () => {
+  let cancelled = false;
+  reset(() => new Response(new ReadableStream({ pull(c) { c.enqueue(new Uint8Array(8)); }, cancel() { cancelled = true; } }), { headers: { 'content-type': 'application/pdf' } }));
+  await assert.rejects(fetchImageUrlAsFile('https://lolly.tools/file.pdf', { anyType: true, maxBytes: 4 }), /limit/);
+  assert.equal(cancelled, true);
+});
+
+test('a credentialed source is refused before a fetch', async () => {
+  reset();
+  await assert.rejects(fetchImageUrlAsFile('https://name:secret@elsewhere.example/file.pdf', { anyType: true }), /valid web address/);
+  assert.equal(calls.length, 0);
 });

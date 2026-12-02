@@ -61,6 +61,65 @@ pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 
 **Data.** Paste or drop a CSV or JSON table to fill a tool's repeating fields. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) makes one finished file per row.
 
+### Open a file from a link
+
+A website, asset library or partner portal can send a file straight to the right place in Lolly.
+Add `?open=` and the encoded HTTPS address of the file to **Design**, **Unpack** or **Verify**.
+The file opens once, using the same controls as a file you chose on your device.
+
+Try these buttons with a small public sample PDF. **Edit** opens its page in Lolly Design,
+**Unpack** extracts its contents, and **Verify** examines the file. This sample has no signed
+Content Credential; Verify reports that absence.
+
+[![Edit in Lolly](/brand/badges/edit-in-lolly.svg)](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
+
+[![Unpack in Lolly](/brand/badges/unpack-in-lolly.svg)](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
+
+[![Verify with Lolly](/brand/badges/verify-with-lolly.svg)](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
+
+The badges are ordinary links. Copy one onto a website or an asset detail page:
+
+```html
+<a href="https://lolly.tools/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf">
+  <img src="https://lolly.tools/brand/badges/edit-in-lolly.svg"
+       alt="Edit in Lolly" width="232" height="48">
+</a>
+```
+
+```html
+<a href="https://lolly.tools/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf">
+  <img src="https://lolly.tools/brand/badges/unpack-in-lolly.svg"
+       alt="Unpack in Lolly" width="232" height="48">
+</a>
+```
+
+```html
+<a href="https://lolly.tools/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf">
+  <img src="https://lolly.tools/brand/badges/verify-with-lolly.svg"
+       alt="Verify with Lolly" width="232" height="48">
+</a>
+```
+
+For your own file, build the address with `URLSearchParams`. This keeps the file's own query
+parameters and signature together:
+
+```js
+const fileUrl = 'https://assets.example.com/brochure.pdf';
+const destination = new URL('/design', 'https://lolly.tools');
+destination.search = new URLSearchParams({ open: fileUrl }).toString();
+document.querySelector('#open-in-lolly').href = destination.href;
+```
+
+Use `/unpack` or `/verify` for the other actions. A text link works just as well as a badge.
+The file must be accessible to the recipient; a link does not grant access to a private library.
+Public remote files may pass through Lolly's fetch service, then import and inspection run on
+the device. Files over 25 MiB or sources that need a separate login can be downloaded and
+opened with the file picker. A PDF keeps the importer's existing page, text and image choices.
+
+[App links and deep links](/info/url-app-links.html#choose-the-right-link) covers library assets,
+templates, saved work and installed apps. [File-opening parameters](/info/url-parameters.html#open-a-file-from-another-system)
+has the integration details.
+
 ### From a one-off to a template
 
 An imported layout is an ordinary Lolly Design session. **Share with rules** turns the session into a tool. You choose which parts other people may change, and they fill in only those.

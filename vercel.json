@@ -147,6 +147,7 @@
     { "source": "/api/penpot/:path*", "destination": "/api/penpot/[...path]" },
     { "source": "/api/mcp", "destination": "/api/mcp/[...path]" },
     { "source": "/api/mcp/:path*", "destination": "/api/mcp/[...path]" },
+    { "source": "/api/fetch-file", "destination": "/api/mcp/[...path]" },
     { "source": "/api/fetch-image", "destination": "/api/mcp/[...path]" },
     { "source": "/.well-known/oauth-authorization-server", "destination": "/api/mcp/[...path]" },
     { "source": "/.well-known/oauth-authorization-server/:path*", "destination": "/api/mcp/[...path]" },

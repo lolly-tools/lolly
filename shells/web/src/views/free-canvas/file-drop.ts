@@ -186,4 +186,4 @@ export function wire(fc: FcCtx, store?: StoreFile): () => void {
   };
 }
 
-export const fileDropOps = (fc: FcCtx) => ({ wire: bindOp(fc, wire) });
+export const fileDropOps = (fc: FcCtx) => ({ wire: bindOp(fc, wire), placeRefs: bindOp(fc, placeRefs) });

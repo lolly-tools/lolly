@@ -386,7 +386,7 @@ export interface FcCtx {
   mo: MutationObserver;
   timelineAutoOpened: boolean;
   unsub: undefined | (() => void);
-  pendingImport: { file: File; scenes: boolean; rules?: boolean; animation?: boolean; } | null;
+  pendingImport: { file: File; scenes: boolean; rules?: boolean; animation?: boolean; media?: boolean; } | null;
   portCfg: BoxFieldConfig;
   modelPort: ModelPort;
   artboardPort: ArtboardPort;

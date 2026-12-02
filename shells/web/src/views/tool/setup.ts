@@ -324,6 +324,7 @@ export async function seedDirect(tview: ToolViewCtx): Promise<void> {
     // The handed-over file meets the cap the sidebar picker applies, before any read.
     const directFile = takePendingToolFile(toolId);
     const directInput = tview.tool.manifest.inputs?.find((i) => i.type === 'file');
+    if (directFile && !directInput) announce(t('This tool has no file input. Open the file in Design, Verify or Unpack.'), { assertive: true });
     const ref = directFile && directInput ? await cappedFileRef(directFile, directInput) : null;
     if (directFile && directInput && !ref) {
       announce(t('That file is too large (max {size}).', { size: fmtBytes(fileInputCap(directInput)) }), { assertive: true });

@@ -39,7 +39,7 @@ spec:
           {{- $backendName := $fullName }}
           {{- $backendPort := $svcPort }}
           {{- if eq $name "web" }}
-          {{- if and $.Values.mcp.enabled (or (eq .path "/tool") (hasPrefix "/tool/" .path) (eq .path "/api/mcp") (hasPrefix "/api/mcp/" .path) (eq .path "/api/fetch-image")) }}
+          {{- if and $.Values.mcp.enabled (or (eq .path "/tool") (hasPrefix "/tool/" .path) (eq .path "/api/mcp") (hasPrefix "/api/mcp/" .path) (eq .path "/api/fetch-image") (eq .path "/api/fetch-file")) }}
           {{- $backendName = include "lolly.componentFullname" (dict "root" $ "name" "mcp") }}
           {{- $backendPort = $.Values.mcp.service.port }}
           {{- else if and $.Values.ca.enabled (or (eq .path "/api/ca") (hasPrefix "/api/ca/" .path)) }}
@@ -57,7 +57,7 @@ spec:
           {{- end }}
           {{- if eq $name "web" }}
           {{- if $.Values.mcp.enabled }}
-          {{- range $path := list "/tool" "/api/mcp" "/api/fetch-image" }}
+          {{- range $path := list "/tool" "/api/mcp" "/api/fetch-image" "/api/fetch-file" }}
           {{- if not (hasKey $configured $path) }}
           - path: {{ $path }}
             pathType: Prefix

@@ -89,7 +89,7 @@
 	# 1. The OSS project's own functions, which the shell calls on its own
 	#    origin. The instance cookie is stripped; Authorization is kept for the
 	#    Penpot proxy, which forwards it as the user's own Penpot token.
-	@shell_functions path_regexp shell_functions (?i)^/(api/(?:ca|penpot|mcp)(?:/.*)?|api/fetch-image)$
+	@shell_functions path_regexp shell_functions (?i)^/(api/(?:ca|penpot|mcp)(?:/.*)?|api/fetch-(?:image|file))$
 	handle @shell_functions {
 		@private_ca path /api/ca /api/ca/*
 		handle @private_ca {
