@@ -11,9 +11,14 @@
  *
  * Run directly:  node --test shells/web/src/org/share-access-panel.test.ts
  */
-import test from 'node:test';
+import test, { afterEach, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
+
+beforeEach(() => {
+  mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-01T12:00:00Z') });
+});
+afterEach(() => mock.timers.reset());
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://instance.test/#/p', pretendToBeVisual: true });
 globalThis.window = dom.window as unknown as typeof globalThis.window;
