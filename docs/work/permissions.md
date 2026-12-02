@@ -183,6 +183,14 @@ lets a team contribute while everyone else reads:
 lw grants add group:design catalog.submit '*' --effect allow
 ```
 
+`catalog.submit.direct` allows a contributor to publish a new asset or variation without
+waiting for review. No role includes this permission by default. Grant the permission only
+to the people or groups who should publish directly; they still need `catalog.submit`.
+
+```bash
+lw grants add group:trusted-contributors catalog.submit.direct '*' --effect allow
+```
+
 There is no separate action for deciding a submission. When `policy.submit.chain` sets a
 chain, the decision is an ordinary approval: eligibility is membership of the step's approver
 groups plus separation of duties ([approvals](approvals.md)). How the review queue works is on
