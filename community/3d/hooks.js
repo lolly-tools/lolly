@@ -20,13 +20,9 @@ function compute(model) {
   var inp = {};
   for (var i = 0; i < model.length; i++) inp[model[i].id] = model[i].value;
 
-  // Model URL: an uploaded file (in-memory blob URL) wins over the bundled sample.
-  // A `file` value is a FileRef {__file, url, ...}; tool-local samples live at
-  // /tools/3d/assets/<id>.glb (served as a static tool file, no {{asset}} needed).
+  // A file input supplies an in-memory URL for the person's model.
   var up = inp.modelUpload;
-  var modelUrl = (up && typeof up === 'object' && up.url)
-    ? up.url
-    : '/tools/3d/assets/' + (inp.model || 'duck') + '.glb';
+  var modelUrl = (up && typeof up === 'object' && up.url) ? up.url : '';
 
   var cam = (inp.camera && typeof inp.camera === 'object') ? inp.camera : {};
   var rot = (inp.modelRotate && typeof inp.modelRotate === 'object') ? inp.modelRotate : {};
@@ -35,6 +31,7 @@ function compute(model) {
 
   var cfg = {
     modelUrl: modelUrl,
+    modelError: modelUrl ? '' : 'Upload a .glb model to continue.',
     width: Math.round(num(inp.width, 1280)),
     height: Math.round(num(inp.height, 1280)),
     scene: inp.scene || 'natural',

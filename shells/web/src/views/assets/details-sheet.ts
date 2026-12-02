@@ -1467,9 +1467,7 @@ export function wireSheetEvents(dt: DetailsCtx): void {
     }
     // The remaining actions leave this asset's detail context, so close first.
     cat.sections.closeDetails();
-    // A 3-D model opens in the 3D tool; a LUT opens in the Darkroom, preselected.
-    // Each maps the asset id's tail to the tool's own preset key (lolly/3d/duck →
-    // model=duck; lolly/luts/suse7-slog3-heavy → lutPreset=suse7-slog3-heavy).
+    // A model opens in 3D Studio by asset id; a LUT opens in Darkroom by preset key.
     if (act === 'open-3d') {
       window.location.hash = `#/tool/3d-studio?source=model&modelAsset=${encodeURIComponent(ref.id)}&modelFormat=${encodeURIComponent(ref.format || 'auto')}`;
       return;

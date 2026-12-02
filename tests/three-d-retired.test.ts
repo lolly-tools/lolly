@@ -49,7 +49,7 @@ test('3D is retired into 3D Studio and no longer offered', { skip: SKIP }, async
   assert.equal(manifest.featured, undefined, 'an unlisted tool holds no featured tile');
 });
 
-test('an old 3D link still opens and draws with the 3D tool own template', { skip: SKIP }, async () => {
+test('an old 3D sample link opens with an upload prompt in the original template', { skip: SKIP }, async () => {
   const tool = await load('3d');
   const { values } = parseUrlState('model=cat&scene=plain&cameraMove=arc&playClip=false&clipIndex=2', tool.manifest as never);
   const runtime = await createRuntime(tool as never, baseHost(), values as never);
@@ -57,7 +57,8 @@ test('an old 3D link still opens and draws with the 3D tool own template', { ski
   assert.match(html, /id="lolly3d-canvas"/, 'the older tool draws on its own canvas');
   assert.doesNotMatch(html, /data-lolly-studio/, 'and not through 3D Studio');
   const state = JSON.parse(/id="lolly3d-state">([\s\S]*?)<\/script>/.exec(html)![1]!) as Record<string, unknown>;
-  assert.equal(state.modelUrl, '/tools/3d/assets/cat.glb');
+  assert.equal(state.modelUrl, '');
+  assert.equal(state.modelError, 'Upload a .glb model to continue.');
   assert.deepEqual([state.scene, state.cameraMove, state.playClip, state.clipIndex], ['plain', 'arc', false, 2]);
 });
 
@@ -80,7 +81,7 @@ test('the address a default 3D document opens at is one 3D Studio reads back who
   assert.equal(typeof read.camera, 'object');
   assert.equal(typeof read.target, 'object');
   assert.equal(read.playClip, true, 'a 3D document played its clip unless told otherwise');
-  const scene = buildStudioScene({ version: 1, values: { ...read, modelAsset: { id: 'lolly/3d/duck', url: '/duck.glb' } } });
+  const scene = buildStudioScene({ version: 1, values: { ...read, modelAsset: { id: 'fixture/model', url: '/model.glb' } } });
   assert.equal(scene.source.kind, 'glb');
   assert.deepEqual(scene.source.clip, { index: 0 });
   assert.equal(scene.stage.output, 'object-shadow', '3D drew on transparency with a contact shadow by default');

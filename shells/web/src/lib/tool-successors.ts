@@ -189,14 +189,11 @@ const STUDIO_DISTANCE = 11.3;
  * floor and aims at a height, so the height is what places the target.
  */
 export const THREE_D_SAMPLE_HEIGHT: Record<string, number> = {
-  duck: 0.8954, cat: 0.5691,
-  // The samples a brand's own copy of 3D offered in place of the duck.
   geeko: 0.5169, 'geeko-branch': 0.7756, 'geeko-sitting': 0.7958,
 };
 
 /** Each 3D sample as the catalog model 3D Studio opens. A brand's samples are in that brand's catalog. */
 export const THREE_D_SAMPLE_ASSET: Record<string, string> = {
-  duck: 'lolly/3d/duck', cat: 'lolly/3d/cat',
   geeko: 'suse/model/geeko', 'geeko-branch': 'suse/model/geeko-branch', 'geeko-sitting': 'suse/model/geeko-sitting',
 };
 
@@ -248,7 +245,7 @@ export function threeDRotation(pitch: number, yaw: number, roll: number): { x: n
  * (`THREE_D_SCENES`). Pure, exported for tests.
  */
 export function threeDToStudio(values: Values): Values {
-  const sample = Object.hasOwn(THREE_D_SAMPLE_ASSET, text(values.model)) ? text(values.model) : 'duck';
+  const sample = Object.hasOwn(THREE_D_SAMPLE_ASSET, text(values.model)) ? text(values.model) : '';
   const cam = record(values.camera), rot = record(values.modelRotate), mov = record(values.modelTranslate);
   const scale = clamp(num(record(values.modelScale).scale, 1), 0.1, 5);
   const baseFov = clamp(num(cam.fov, 45), 20, 90);
@@ -257,7 +254,7 @@ export function threeDToStudio(values: Values): Values {
   const zoomOf = (zoom: number): number =>
     round3(clamp((STUDIO_DISTANCE * Math.tan(radians(baseFov) / 2) * Math.max(0.1, zoom)) / (0.8 * STUDIO_SPAN), 0.05, 3));
   const panOf = (pan: number): number => round3(clamp(pan, -1, 1) * STUDIO_SPAN * 0.5);
-  const targetY = round3((STUDIO_SPAN * THREE_D_SAMPLE_HEIGHT[sample]! * scale) / 2);
+  const targetY = round3((STUDIO_SPAN * (THREE_D_SAMPLE_HEIGHT[sample] ?? 1) * scale) / 2);
   const base = {
     azimuth: fold180(num(cam.rotation, 35)),
     elevation: round3(clamp(num(cam.tilt, 12), -60, 80)),
@@ -338,7 +335,7 @@ export function threeDToStudio(values: Values): Values {
   const tinted = flag(values.applyTint, false) && text(values.tint);
   return {
     source: 'model',
-    modelAsset: THREE_D_SAMPLE_ASSET[sample]!,
+    modelAsset: THREE_D_SAMPLE_ASSET[sample] ?? '',
     ...(THREE_D_SCENES[scene] ?? THREE_D_SCENES['soft-glow']),
     // Both tools' own starting strengths are taken as the same light: 1 in 3D, 0.4 here.
     environmentIntensity: round3(clamp(num(values.envIntensity, 1) * 0.4, 0, 3)),
