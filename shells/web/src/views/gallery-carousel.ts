@@ -7,8 +7,7 @@
  * (views/gallery.ts's preview queue), and only once the person shows interest in that
  * tile (`data-looks-wanted`). So a strip can hold skeleton panes for a while.
  * The strip still has to say what it IS in that window: how many looks are
- * coming, which one you are on, and that it can be stepped. So the nav and the dot
- * row are built from the look COUNT, which the manifest knows before a single
+ * coming and which one you are on. The dot row is built from the look COUNT, which the manifest knows before a single
  * render starts, and each dot carries its look's state:
  *
  *   - `data-look-pending`  no render has arrived yet. The dot is dim and small; under
@@ -23,11 +22,10 @@
  *
  *   1. nothing steps onto a pane that has no art. `advanceCarousel` walks the READY
  *      set only, and a dot click on a pending or failed look is dropped. With fewer
- *      than two ready looks the arrows carry `data-nav-inert` and hold still - the
- *      affordance is visible, it just does not lie about what is behind it.
+ *      than two ready looks, advancing leaves the current look in place.
  *   2. `syncCarState` derives the whole surface from the slides' own classes, so it
  *      is idempotent: call it after a load, after a failure, or on wiring, and the
- *      dots and arrows tell the truth about that instant.
+ *      dots describe that instant.
  *
  * `data-look-pending` is also read by lib/capture-neutral.ts: a docs capture waits for
  * the strips to stop being pending before it stamps the frame final, so a baseline
@@ -42,7 +40,6 @@
 
 import { escape as esc } from '../utils.ts';
 import { t } from '../i18n.ts';
-import { icon } from '../lib/icons.ts';
 import { LOOK_PENDING_ATTR, captureNeutralPinned } from '../lib/capture-neutral.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 
@@ -51,36 +48,18 @@ import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 export const CAR_PENDING_ATTR = LOOK_PENDING_ATTR;
 /** Attribute a dot carries once its look's render or image load failed. */
 export const CAR_FAILED_ATTR = 'data-failed';
-/** Styling hook for an arrow with fewer than two ready examples. */
-export const CAR_INERT_ATTR = 'data-nav-inert';
-
-const CHEVRON_LEFT = icon('chevronLeft', { strokeWidth: 2.4 });
-const CHEVRON_RIGHT = icon('chevronRight', { strokeWidth: 2.4 });
-
 /**
  * The dot row for a strip of `count` looks - built from the count, so it is in the
  * first paint of the tile. Every dot starts pending; `syncCarState` corrects each dot
  * already showing art (a lead frame) the moment the strip is wired.
  *
- * One look needs no position indicator, so the row is empty below two - matching
- * the arrows, which would have nowhere to go.
+ * One look needs no position indicator, so the row is empty below two.
  */
 export function carouselDotsMarkup(count: number): string {
   if (count < 2) return '';
   const dots = Array.from({ length: count }, (_, k) =>
     `<button class="gcar-dot${k === 0 ? ' is-active' : ''}" type="button" data-i="${k}" ${CAR_PENDING_ATTR} tabindex="-1" aria-label="${esc(t('Example {n}', { n: k + 1 }))}" aria-disabled="true"></button>`).join('');
   return `<div class="gcar-dots">${dots}</div>`;
-}
-
-/**
- * The prev/next arrows for a strip of `count` looks. Both start inert: on a cold tile
- * nothing has rendered, so there is nowhere to step yet (the CSS dims an inert arrow
- * and drops its hover state).
- */
-export function carouselNavMarkup(count: number): string {
-  if (count < 2) return '';
-  return `<button class="gcar-nav gcar-prev" type="button" ${CAR_INERT_ATTR} aria-disabled="true" aria-label="${esc(t('Previous example'))}" title="${esc(t('Previous example'))}">${CHEVRON_LEFT}</button>`
-    + `<button class="gcar-nav gcar-next" type="button" ${CAR_INERT_ATTR} aria-disabled="true" aria-label="${esc(t('Next example'))}" title="${esc(t('Next example'))}">${CHEVRON_RIGHT}</button>`;
 }
 
 /** Is this slide showing real art - a lead frame (real src from the start) or a
@@ -114,8 +93,7 @@ export function setCarDot(gcar: HTMLElement, idx: number): void {
 }
 
 /**
- * Repaint the dots and the arrows from the slides' own state. Idempotent and the
- * single writer of both, so every caller (a load, a failure, wiring) agrees.
+ * Repaint the dots from the slides' own state after a load, failure or wiring.
  */
 export function syncCarState(gcar: HTMLElement): void {
   const track = gcar.querySelector<HTMLElement>('.gcar-track');
@@ -127,13 +105,7 @@ export function syncCarState(gcar: HTMLElement): void {
     dot.toggleAttribute(CAR_PENDING_ATTR, !ready && !failed);
     dot.toggleAttribute(CAR_FAILED_ATTR, !ready && failed);
     dot.setAttribute('aria-disabled', String(!ready));
-  });
-  // Fewer than two ready looks ⇒ there is no second pane to step to. The arrows stay
-  // in place and report it, rather than vanishing and reappearing as the strip fills.
-  const inert = slides.filter(isSlideReady).length < 2;
-  gcar.querySelectorAll<HTMLElement>('.gcar-nav').forEach(b => {
-    b.toggleAttribute(CAR_INERT_ATTR, inert);
-    b.setAttribute('aria-disabled', String(inert));
+    dot.tabIndex = ready ? 0 : -1;
   });
   if (track) setCarDot(gcar, Math.round(track.scrollLeft / (track.clientWidth || 1)));
 }
@@ -147,13 +119,6 @@ export function markLookReady(gcar: HTMLElement, slide: HTMLElement): void {
   slide.classList.add('is-loaded');
   gcar.classList.add('has-art');
   syncCarState(gcar);
-  // An arrow pressed a moment ago, before a second look existed, takes its step now.
-  const owed = owedSteps.get(gcar);
-  const track = gcar.querySelector<HTMLElement>('.gcar-track');
-  if (owed && track && readyCarIndices(track).length > 1) {
-    owedSteps.delete(gcar);
-    if (performance.now() - owed.at <= OWED_STEP_MS) advanceCarousel(gcar, owed.dir, true);
-  }
 }
 
 /** Attribute a strip carries once the person has shown interest in its other looks. */
@@ -180,20 +145,6 @@ export function wireLookInterest(grid: HTMLElement, onWanted: () => void): () =>
   return () => { for (const type of types) grid.removeEventListener(type, interest); };
 }
 
-/**
- * Extra looks are drawn on interest, so a press can land on an arrow before there is a
- * second look to show. The press is kept for a few seconds and the step is taken when
- * that look arrives. A look that takes longer arrives without moving the strip: by then
- * the person has stopped expecting the press to do anything.
- */
-const OWED_STEP_MS = 4000;
-const owedSteps = new WeakMap<HTMLElement, { dir: number; at: number }>();
-function stepOrOwe(gcar: HTMLElement, dir: number): void {
-  const track = gcar.querySelector<HTMLElement>('.gcar-track');
-  if (track && readyCarIndices(track).length < 2) { owedSteps.set(gcar, { dir, at: performance.now() }); return; }
-  advanceCarousel(gcar, dir, true);
-}
-
 /** A look will not arrive (render threw, image errored, or the look is gone). The
  *  dot leaves the pending state either way - a dead look must not breathe forever. */
 export function markLookFailed(gcar: HTMLElement, slide: HTMLElement): void {
@@ -207,13 +158,13 @@ export function markLookFailed(gcar: HTMLElement, slide: HTMLElement): void {
 }
 
 /**
- * Drop the nav and the dots for good: this strip will never rotate. Two callers -
+ * Drop the dots for good: this strip will never rotate. Two callers -
  * a paged document rebuilt as a static deck, and the perf-ui flag, which skips the
  * live renders altogether. Both are permanent states, so a position indicator for
  * panes that are never coming is worse than none.
  */
 export function stripCarouselNav(gcar: HTMLElement): void {
-  gcar.querySelectorAll('.gcar-nav, .gcar-dots').forEach(el => { el.remove(); });
+  gcar.querySelectorAll('.gcar-dots').forEach(el => { el.remove(); });
 }
 
 /** Move to a given slide by index. Smooth native scroll, so touch, trackpad and
@@ -228,7 +179,7 @@ export function scrollCarTo(gcar: HTMLElement, idx: number): void {
 }
 
 /** Step the strip by ±1 READY look (wrapping when asked). A no-op while fewer than
- *  two looks have arrived, which is the state the arrows advertise as inert. */
+ *  two looks have arrived. */
 export function advanceCarousel(gcar: HTMLElement, dir: number, wrap: boolean): void {
   const track = gcar.querySelector<HTMLElement>('.gcar-track');
   if (!track?.clientWidth) return;
@@ -249,22 +200,13 @@ export function advanceCarousel(gcar: HTMLElement, dir: number, wrap: boolean): 
 export function wireCarousel(gcar: HTMLElement): void {
   const track = gcar.querySelector<HTMLElement>('.gcar-track');
   if (!track) return;
-  // Delegated nav/dot clicks off the .gcar root, so the paged path can rebuild the
-  // dots/arrows (unknown page count) with no re-wiring. A click on a slide link (not a
-  // nav/dot) falls through untouched, so it still opens the tool.
+  // Delegation keeps the dots working when a paged preview rebuilds them.
   gcar.addEventListener('click', (e) => {
-    const el = e.target as HTMLElement;
-    if (el.closest('.gcar-prev')) { e.preventDefault(); stepOrOwe(gcar, -1); }
-    else if (el.closest('.gcar-next')) { e.preventDefault(); stepOrOwe(gcar, 1); }
-    else {
-      const dot = el.closest<HTMLElement>('.gcar-dot');
-      if (!dot) return;
-      e.preventDefault();
-      // A dot for a look with no art is inert (the CSS also takes it out of the hit
-      // test): jumping there would park the strip on an empty pane.
-      if (dot.hasAttribute(CAR_PENDING_ATTR) || dot.hasAttribute(CAR_FAILED_ATTR)) return;
-      scrollCarTo(gcar, Number(dot.dataset.i));
-    }
+    const dot = (e.target as HTMLElement).closest<HTMLElement>('.gcar-dot');
+    if (!dot) return;
+    e.preventDefault();
+    if (dot.hasAttribute(CAR_PENDING_ATTR) || dot.hasAttribute(CAR_FAILED_ATTR)) return;
+    scrollCarTo(gcar, Number(dot.dataset.i));
   });
   // pointer/wheel/touch = the user; NOT the programmatic scrollTo above (which emits no
   // such event), so auto-advance can't pause itself. Sync the dots on every scroll.
