@@ -93,3 +93,14 @@ test('History, Learning and long tool-page links reach the app route', () => {
   assert.equal(deepLinkToHash(link), `#/tool/design?bx=${'a'.repeat(5000)}`);
   for (const path of ['api', 'info', 'fonts', 'models']) assert.equal(deepLinkToHash(`lolly://${path}`), null);
 });
+
+
+test('installed-app file links keep their complete signed source for Design, Unpack and Verify', () => {
+  const source = 'https://files.example/report.pdf?signature=a%2Bb&expires=123';
+  for (const route of ['design', 'unpack', 'verify']) {
+    const query = `open=${encodeURIComponent(source)}`;
+    const hash = deepLinkToHash(`lolly://${route}?${query}`)!;
+    assert.equal(new URLSearchParams(hash.split('?')[1]).get('open'), source);
+    assert.equal(toLollyAppLink(`https://lolly.tools/${route}?${query}`), `lolly://${route}?${query}`);
+  }
+});
