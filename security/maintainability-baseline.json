@@ -100,7 +100,7 @@
     "shells/web/src/views/picker.ts": {
       "lines": 2389,
       "largestFunctionLines": 2040,
-      "importFanIn": 34,
+      "importFanIn": 35,
       "importFanOut": 73,
       "typeEscapes": 3
     },
@@ -122,7 +122,7 @@
       "lines": 2776,
       "largestFunctionLines": 2036,
       "importFanIn": 8,
-      "importFanOut": 47,
+      "importFanOut": 48,
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {
@@ -133,8 +133,8 @@
       "typeEscapes": 10
     },
     "shells/web/src/views/valid.ts": {
-      "lines": 2490,
-      "largestFunctionLines": 1901,
+      "lines": 2484,
+      "largestFunctionLines": 1895,
       "importFanIn": 3,
       "importFanOut": 63,
       "typeEscapes": 1

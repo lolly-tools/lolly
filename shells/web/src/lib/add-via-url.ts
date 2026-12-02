@@ -25,7 +25,7 @@ import { t } from '../i18n.ts';
 
 /** The same-origin proxy the deployed web shell falls back to (gateway route). */
 export const IMAGE_PROXY_PATH = '/api/fetch-image';
-export const FILE_PROXY_PATH = '/api/fetch-file';
+export const FILE_PROXY_PATH = '/api/mcp/fetch-file';
 export const URL_FILE_MAX_BYTES = 25 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 20_000;
 const IMAGE_MIME = /^image\//i;
