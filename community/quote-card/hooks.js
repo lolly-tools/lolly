@@ -27,6 +27,38 @@ function esc(s) {
 }
 // === /lolly:shared esc ===
 
+// === lolly:shared brand-logo - generated from community/_shared/brand-logo.js; edit there and run pnpm run sync:shared ===
+// Resolve only slots declared by the active design system. Catalogue tags describe
+// available artwork; they do not say which identity the person selected.
+async function resolveBrandLogo(dark, mono) {
+  if (!host.tokens || !host.tokens.resolve || !host.assets || !host.assets.get) return null;
+  var suffix = dark ? '-reverse' : '';
+  var treatments = mono ? ['mono', 'primary'] : ['primary', 'mono'];
+  for (var t = 0; t < treatments.length; t++) {
+    for (var o = 0; o < 2; o++) {
+      var variant = (o ? 'vertical-' : 'horizontal-') + treatments[t] + suffix;
+      try {
+        var id = await host.tokens.resolve('{asset.logo.' + variant + '}');
+        if (typeof id !== 'string' || !id.trim() || id.indexOf('{') !== -1) continue;
+        var asset = await host.assets.get(id);
+        if (asset && typeof asset.url === 'string' && asset.url) return asset;
+      } catch { /* Try another declared slot on the same background. */ }
+    }
+  }
+  return null;
+}
+
+var _lastBrandLogoWarning = '';
+function brandLogoWarning(missing) {
+  var message = missing
+    ? 'A logo for this background is unavailable in the active design system. Add a matching mark in Logos, or turn off the logo.'
+    : '';
+  if (message && message !== _lastBrandLogoWarning && host.log) host.log('warn', message);
+  _lastBrandLogoWarning = message;
+  return message;
+}
+// === /lolly:shared brand-logo ===
+
 const GROUNDS = { lead: 1, ink: 1, paper: 1 };
 const MOTIONS = { none: 1, word: 1, line: 1, sweep: 1, draw: 1 };
 // How far a layout may grow its type to fill the frame. The two original layouts
@@ -105,7 +137,7 @@ function mixedDirection(text) {
 // followed each one, so `dis[appear]s` stays one word on the page.
 function pieces(text) {
   const list = [];
-  for (const m of text.matchAll(/(\S+)(\s*)/g)) list.push({ text: m[1], space: !!m[2] });
+  for (const m of text.matchAll(/(\S+)(\s*)/g)) list.push({ text: m[1], space: m[2] });
   return { leading: /^\s/.test(text), list };
 }
 
@@ -154,7 +186,7 @@ function quoteMarkup(quote, phrase, opts) {
       return;
     }
     const p = pieces(st.text);
-    if (p.leading) html += ' ';
+    if (p.leading) html += esc(st.text.match(/^\s+/)[0]);
     p.list.forEach((piece) => {
       runUnits(piece.text).forEach((u) => {
         units++;
@@ -163,7 +195,7 @@ function quoteMarkup(quote, phrase, opts) {
           + (st.em && opts.marker ? '<span class="qc-hlbg" aria-hidden="true"></span>' : '')
           + esc(u) + '</span>';
       });
-      if (piece.space) html += ' ';
+      if (piece.space) html += esc(piece.space);
     });
   });
   return {
@@ -361,9 +393,15 @@ async function compute(model) {
   const built = quoteMarkup(quote, phrase, { split: wantsSplit, marker: marker });
   const src = sourceLines(v);
   const moving = motion !== 'none';
-  const theme = (isNew || moving || phrase) ? await readTheme() : null;
+  const theme = (isNew || moving || phrase || v.brandLogo) ? await readTheme() : null;
+  let logo = null;
+  if (v.brandLogo && theme) {
+    const bg = ground === 'lead' ? theme.lead : ground === 'ink' ? theme.text : theme.surface;
+    if (bg) logo = await resolveBrandLogo(luminance(bg) < 0.179, ground === 'lead');
+  }
+  brandLogoWarning(v.brandLogo && !logo);
 
-  const classes = isNew && RTL_RE.test(quote) ? 'qc-rtl' : '';
+  const classes = [isNew && RTL_RE.test(quote) ? 'qc-rtl' : '', findPhrase(quote, phrase) && !marker ? 'qc-emphasis' : ''].filter(Boolean).join(' ');
 
   const words = wordCount(quote);
   const unitMs = theme?.unitMs || UNIT_MS;
@@ -372,6 +410,7 @@ async function compute(model) {
 
   return {
     quoteHtml: built.html,
+    brandLogoUrl: logo ? logo.url : '',
     sourceHtml: src.sourceHtml,
     refHtml: layout === 'citation' ? src.refHtml : '',
     linkHtml: src.linkHtml,

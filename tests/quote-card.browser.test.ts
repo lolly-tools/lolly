@@ -134,6 +134,50 @@ describe('Quote in the web shell', { skip }, () => {
     assert.deepEqual(bad, []);
   });
 
+  test('tall cards stack pictures, preserve paragraphs and reserve room for an optional logo', { timeout: 180_000 }, async () => {
+    const bad = await page.evaluate(async () => {
+      const paths = ['/src/pro/render-export.ts', '/src/lib/host-ref.ts', '/src/lib/mount-runtime.ts', '/src/bridge/tool-loader.ts'];
+      const [exports, hosts, runtimes, loader] = await Promise.all(paths.map(path => import(path)));
+      const base = hosts.getHostRef();
+      const image = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="70"><rect width="240" height="70" fill="black"/></svg>');
+      const host = { ...base, tokens: { ...base.tokens, resolve: async (ref: string, opts: unknown) => ref.startsWith('{asset.logo.') ? 'fixture/logo' : base.tokens.resolve(ref, opts) }, assets: { ...base.assets, get: async (id: string) => id.startsWith('fixture/') ? { id, url: image, width: 240, height: 70 } : base.assets.get(id) } };
+      const tool = await loader.getTool('quote-card');
+      const bad: string[] = [];
+      const quote = 'Make room for ideas.\n\nGood work takes care, attention and enough space to find the next step.';
+      for (const layout of ['beside', 'centred', 'type', 'glyph', 'pull', 'citation', 'portrait', 'marker']) {
+        for (const [width, height] of [[800, 1000], [720, 1280], [1600, 900]] as const) {
+          const source = await runtimes.createToolRuntime(tool, host, { quote, layout, phrase: 'Good work', name: 'Example', role: 'Editor', brandLogo: true, ...(['beside', 'portrait'].includes(layout) ? { headshot: 'fixture/photo' } : {}) });
+          const mounted = await exports.mountDocumentExport(tool, host, source, { width, height });
+          try {
+            await document.fonts.ready;
+            const root = mounted.canvas.querySelector('.qc');
+            const frame = root.getBoundingClientRect();
+            const logo = root.querySelector('.qc-logo');
+            if (!logo || !(logo as HTMLImageElement).naturalWidth) bad.push(`${layout}: logo missing`);
+            const q = root.querySelector('.qc-quote');
+            if (q.textContent !== quote) bad.push(`${layout}: quote changed`);
+            const parts = [...root.querySelectorAll('.qc-quote, [data-qc-meta]')];
+            let bottom = frame.top;
+            for (const el of parts) {
+              const range = document.createRange(); range.selectNodeContents(el);
+              const box = el.tagName === 'IMG' ? el.getBoundingClientRect() : range.getBoundingClientRect();
+              if (Math.max(frame.left - box.left, box.right - frame.right, frame.top - box.top, box.bottom - frame.bottom) > 1) bad.push(`${layout} ${width}x${height}: ${el.className} clipped`);
+              if (box.top < bottom - 1) bad.push(`${layout} ${width}x${height}: ${el.className} overlaps`);
+              bottom = box.bottom;
+            }
+            if (layout === 'beside' && height > width) {
+              const photo = root.querySelector('.qc-photo').getBoundingClientRect();
+              if (photo.bottom > q.getBoundingClientRect().top) bad.push('tall picture overlaps quote');
+              if (photo.width < width - 1) bad.push('tall picture did not take its own row');
+            }
+          } finally { mounted.destroy(); source.destroy(); }
+        }
+      }
+      return bad;
+    });
+    assert.deepEqual(bad, []);
+  });
+
   test('a citation link breaks at a separator, and an Arabic card keeps it on the same edge', { timeout: 180_000 }, async () => {
     const SKETCH = 'https://en.wikisource.org/wiki/Scientific_Memoirs/3/Sketch_of_the_Analytical_Engine';
     const arabic = { quote: 'أفضل الأدوات تختفي، حتى يتحدث العمل عن نفسه.', name: 'مايا ليندكفيست', role: 'رئيسة المنتج', source: 'كتاب الأدوات' };

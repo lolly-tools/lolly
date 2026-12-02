@@ -40,6 +40,7 @@
 .qc-words {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -59,6 +60,7 @@
   font-weight: 400;
   line-height: 1.12;
   text-wrap: balance;
+  white-space: pre-line;
 }
 .qc-name,
 .qc-role { margin: 0; font-size: calc(3.5cqmin * var(--qc-meta-fit, 1)); line-height: 1.3; overflow-wrap: anywhere; }
@@ -271,3 +273,38 @@
 @keyframes qc-fade { from { opacity: 0; } }
 @keyframes qc-wipe { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -10% -10% -10%); } }
 @keyframes qc-wipe-rtl { from { clip-path: inset(-10% 0 -10% 100%); } to { clip-path: inset(-10% -10% -10% -10%); } }
+
+/* A tall card gives the picture its own row and keeps a full column for the words. */
+.qc-beside {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  grid-template-rows: 30% 70%;
+}
+.qc-beside .qc-photo { grid-area: 1 / 1 / 3 / 2; }
+.qc-beside .qc-words { grid-area: 1 / 2 / 3 / 3; }
+.qc-beside:not(.qc-has-photo) .qc-words { grid-area: 1 / 1 / 3 / 3; }
+@container (max-aspect-ratio: 1/1) {
+  .qc-beside .qc-photo { grid-area: 1 / 1 / 2 / 3; }
+  .qc-beside.qc-has-photo .qc-words { grid-area: 2 / 1 / 3 / 3; padding: 6cqmin 8cqmin; }
+  .qc-words { padding-block: 12cqmin; }
+  .qc-type .qc-words { padding: 9cqmin 8cqmin; }
+  .qc-type .qc-quote { flex: none; margin-block: auto; padding-bottom: 8cqmin; }
+  .qc[data-qc-grow] .qc-name { margin-top: 4cqmin; }
+}
+
+/* Type and space carry emphasis even when both inks have the same colour. */
+.qc-emphasis .qc-quote { font-weight: 400; }
+.qc-emphasis .qc-em { font-size: 1.12em; font-weight: 500; }
+
+/* The logo occupies real space in the fit, including its separation from the source. */
+.qc-logo {
+  display: block;
+  flex: none;
+  width: 24cqmin;
+  height: 7cqmin;
+  margin-top: 6cqmin;
+  object-fit: contain;
+  object-position: left center;
+}
+.qc-centred .qc-logo { object-position: center; }
+.qc-rtl .qc-logo { object-position: right center; }

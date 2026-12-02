@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-11-29T11:17:25.809Z",
+  "generatedAt": "2026-12-02T08:34:30.625Z",
   "tools": [
     {
       "id": "3d",
@@ -13914,7 +13914,7 @@
       "id": "quote-card",
       "name": "Quote",
       "description": "A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "community",
       "category": "everyone",
       "tags": [

@@ -361,5 +361,42 @@ test('the hooks touch nothing a Worker lacks', () => {
   const { clean, realmBound } = analyseIsolation(hooksSource);
   assert.ok(clean, JSON.stringify(realmBound));
   assert.equal(tool.manifest.isolate, true);
-  assert.doesNotMatch(hooksSource, /\bhost\.(?!tokens\b)/, 'the only host API it reads is tokens, guarded, so requires stays empty');
+  assert.doesNotMatch(hooksSource, /\bhost\.(?!(?:tokens|assets|log)\b)/, 'optional tokens are guarded; assets and log are required bridge APIs');
+});
+
+
+test('the brand logo is opt-in and uses only the selected identity and background', async () => {
+  const requested: string[] = [];
+  const tokens = {
+    resolve: async (ref: string) => ({
+      '{color.semantic.primary}': '#00aa66',
+      '{color.semantic.on-primary}': '#111111',
+      '{color.semantic.surface}': '#ffffff',
+      '{color.semantic.text}': '#112222',
+      '{asset.logo.horizontal-primary}': 'selected/logo/colour',
+      '{asset.logo.horizontal-primary-reverse}': 'selected/logo/reverse',
+      '{asset.logo.horizontal-mono}': 'selected/logo/mono',
+    } as Record<string, string>)[ref] ?? '',
+    get: async () => ({}), colors: async () => [],
+  };
+  const host = baseHost({ tokens, assets: { get: async (id: string) => {
+    requested.push(id); return { id, url: 'asset:' + id };
+  } } });
+  assert.doesNotMatch(normal(await hydrate({ quote: 'Q' }, host)), /class="qc-logo"/);
+  assert.deepEqual(requested, []);
+  for (const [ground, mark] of [['paper', 'colour'], ['ink', 'reverse'], ['lead', 'mono']] as const) {
+    const html = normal(await hydrate({ quote: 'Q', ground, brandLogo: true }, host));
+    assert.match(html, new RegExp(`class="qc-logo" src="asset:selected/logo/${mark}"`));
+  }
+  assert.deepEqual(requested, ['selected/logo/colour', 'selected/logo/reverse', 'selected/logo/mono']);
+  assert.doesNotMatch(normal(await hydrate({ quote: 'Q', brandLogo: true })), /class="qc-logo"/, 'missing slots leave no broken image');
+});
+
+test('paragraph breaks survive phrase emphasis and motion', async () => {
+  const quote = 'Take a breath.\n\nMake the next move.';
+  for (const layout of ['type', 'marker']) for (const motion of ['none', 'word', 'line']) {
+    const html = await hydrate({ quote, phrase: 'Make the next move.', layout, motion });
+    const body = /<p class="qc-quote"[^>]*>([\s\S]*?)<\/p>/.exec(html)![1]!;
+    assert.equal(body.replace(/<[^>]*>/g, ''), quote, `${layout} ${motion}`);
+  }
 });

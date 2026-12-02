@@ -3,7 +3,7 @@
   "name": "Quote",
   "description": "A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design.",
   "a11yLabel": "Quotation{{#if name}} from {{name}}{{/if}}: {{quote}}",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "engineVersion": "^1.0.0",
   "status": "community",
   "category": "everyone",
@@ -67,7 +67,7 @@
       "label": "Phrase to emphasise",
       "type": "text",
       "default": "",
-      "help": "Copy a few words from the quote. Marker draws across them; other layouts set them in a stronger colour."
+      "help": "Copy a few words from the quote. Marker draws across them; other layouts use stronger type and colour."
     },
     {
       "id": "name",
@@ -109,6 +109,13 @@
           "label": "Paper"
         }
       ]
+    },
+    {
+      "id": "brandLogo",
+      "label": "Brand logo",
+      "type": "boolean",
+      "default": false,
+      "help": "Include the active design system’s logo, using a version suited to the background."
     },
     {
       "id": "layout",
