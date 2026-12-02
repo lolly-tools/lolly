@@ -119,6 +119,9 @@ test('one to four steps keep the row they had', { skip }, async () => {
     assert.deepEqual(await rows(p), want, `${n} steps`);
     await p.context().close();
   }
+  const paired = await open(1440, page(720, steps(4)));
+  assert.deepEqual(await rows(paired), [2, 2], 'four cards stay paired at the reading width');
+  await paired.context().close();
   const p = await open(390, page(390, steps(5)));
   assert.deepEqual(await rows(p), [1, 1, 1, 1, 1], 'a phone keeps one column');
   await p.context().close();

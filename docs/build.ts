@@ -4075,8 +4075,7 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
    on every page. */
 .doc-logo-block{display:flex;justify-content:center;align-items:center;gap:1.5rem;margin:2.5rem 0 1.75rem;padding-top:2.5rem;color:var(--muted)}
 .doc-logo-block>.doc-logo-mark{opacity:.55}
-/* The row opens its section, so the section's rule sits above the row, not between
-   the row and the heading it introduces. */
+/* The row opens its section, with the heading directly beneath it. */
 .docs-content .doc-logo-block+h2{border-top:0;padding-top:0;margin-top:0}
 .doc-logo-mark{display:block;width:44px;height:44px}
 .doc-logo-mark svg{width:100%;height:100%;display:block}
