@@ -96,7 +96,8 @@ test('five steps lie three and two at the reading width, never four and one', { 
     const p = await open(1440, page(width, steps(5)));
     assert.deepEqual(await rows(p), [3, 2], `five steps at ${width}px`);
     const [a, b] = await p.evaluate(() => [...document.querySelectorAll('.md-steps li.ic')].slice(3).map((li) => li.getBoundingClientRect()));
-    assert.ok(Math.abs(a!.left + a!.width + 10 - b!.left) < 1.5, 'the second row is the two cards side by side, filling it');
+    const gap = await p.locator('.md-steps > ol').evaluate((ol) => parseFloat(getComputedStyle(ol).columnGap));
+    assert.ok(Math.abs(a!.left + a!.width + gap - b!.left) < 1.5, 'the second row is the two cards side by side, filling it');
     await p.context().close();
   }
 });

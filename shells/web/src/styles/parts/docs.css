@@ -123,7 +123,7 @@
 /* ── Body: the rehosted .docs-content fragment ──────────────────────────────── */
 .docs-content {
   min-width: 0;
-  padding: 2.75rem 0 5rem;
+  padding: 3.5rem 0 6rem;
   color: var(--text);
   /* Reading text rides the a11y type multiplier (iOS Dynamic Type / largeText):
      docs prose is exactly what the OS setting is for, and unlike tool canvases
@@ -142,8 +142,8 @@
 }
 .docs-content h2 {
   font-size: calc(1.75rem * var(--a11y-fs, 1)); font-weight: 350; color: var(--dark);
-  border-top: 1px solid var(--border); padding-top: 2rem;
-  margin-top: 2.5rem; margin-bottom: 0.75rem;
+  border: 0; padding-top: 0;
+  margin-top: 4.5rem; margin-bottom: 1.5rem;
 }
 /* The page title the reader lifts out of the built page's masthead band (see
    views/docs.ts). It opens the article, after the section label when there is one,
@@ -233,7 +233,7 @@
 /* App screenshots (docs/shots captures) read at full column width, framed like a window. */
 .docs-content img[src*="/info/shots/"] {
   max-width: 100%; min-width: 50%; border-radius: 1.2em;
-  border: 1px solid var(--border); box-shadow: 0 6px 24px #0002;
+  box-shadow: 0 6px 24px #0002;
   background-color: color-mix(in oklab, var(--ui-color-surface-muted) 60%, var(--ui-color-surface-canvas));
 }
 
@@ -404,7 +404,7 @@
   vertical-align: -0.18em; margin-inline-end: 0.3em; opacity: 0.85;
 }
 .docs-content .doc-logo svg { width: 100%; height: 100%; display: block; }
-.docs-content .doc-logo-block { display: flex; justify-content: center; align-items: center; gap: 1.1rem; margin: 2.5rem 0 1.5rem; padding-top: 2.25rem; border-top: 1px solid var(--border); color: var(--muted); }
+.docs-content .doc-logo-block { display: flex; justify-content: center; align-items: center; gap: 1.1rem; margin: 2.5rem 0 1.5rem; padding-top: 2.25rem; color: var(--muted); }
 .docs-content .doc-logo-block > .doc-logo-mark { opacity: 0.55; }
 /* The row opens its section, so the section's rule sits above the row (as on /info). */
 .docs-content .doc-logo-block + h2 { border-top: 0; padding-top: 0; margin-top: 0; }
