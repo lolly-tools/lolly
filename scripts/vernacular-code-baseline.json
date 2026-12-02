@@ -1220,7 +1220,7 @@
   "shells/web/src/views/free-canvas/text-edit.ts": 1,
   "shells/web/src/views/free-canvas/timeline.ts": 4,
   "shells/web/src/views/free-canvas/toolbox.ts": 3,
-  "shells/web/src/views/gallery-carousel.ts": 3,
+  "shells/web/src/views/gallery-carousel.ts": 1,
   "shells/web/src/views/gallery-strip-menu.ts": 1,
   "shells/web/src/views/gallery.ts": 12,
   "shells/web/src/views/glyph-split-mount.ts": 2,
