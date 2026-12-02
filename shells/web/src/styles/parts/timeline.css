@@ -1880,11 +1880,10 @@ html[data-a11y-motion="reduce"] .tl-always-on { transition: none; }
 
 }
 
-/* Stagger-starts card (plans/175 WP-C): one labelled gap input + apply, anchored at
-   the right-click point exactly like the context menu it opens from. */
+/* Start order and gap share the same preview as the committed timing. */
 .tl-stagger-pop {
-  display: flex;
-  align-items: flex-end;
+  display: grid;
+  width: min(340px, calc(100vw - 24px));
   gap: 8px;
   padding: 10px 12px;
 }
@@ -1896,8 +1895,24 @@ html[data-a11y-motion="reduce"] .tl-always-on { transition: none; }
   font-size: var(--fs-xs);
 }
 .tl-stagger-label .tl-num { width: 9ch; }
+.tl-stagger-preview { margin: 0; padding: 0; list-style: none; max-height: 180px; overflow: auto; }
+.tl-stagger-preview li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 8px; border-radius: var(--ui-radius-control); color: var(--ui-color-text-muted); font-size: var(--fs-xs); }
+.tl-stagger-preview li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-stagger-preview li span:last-child { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.tl-stagger-preview li.is-active { background: var(--ui-color-selection-surface); color: var(--ui-color-text-default); }
 
 @layer views {
+.tl-stagger-pop .tl-stagger-play[aria-pressed="true"],
+.tl-stagger-pop .tl-stagger-play[aria-pressed="true"]:hover { background: var(--ui-color-selection-surface); color: var(--ui-color-text-default); }
+.tl-motion-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-block: 6px; border-block: 1px solid var(--ui-color-border-default); }
+.tl-motion-actions > .tl-menu-sub { flex-basis: 100%; margin: 0; }
+.tl-motion-actions .tl-action-label, .tl-motion-fit .tl-action-label { white-space: normal; text-align: start; }
+.tl-motion-duration { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); }
+.tl-motion-duration .tl-num { width: 9ch; }
+.tl-motion-fit { display: flex; flex-direction: column; gap: 8px; width: min(340px, calc(100vw - 24px)); }
+.tl-kf-select { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; accent-color: var(--ui-color-action-primary); }
+.tl-kf-row:has(.tl-kf-select:checked) { background: var(--ui-color-selection-surface); }
+.tl-loop.is-active { background: var(--ui-color-selection-surface); color: var(--ui-color-text-accent); }
 /* Project markers occupy the ruler; the range band never catches a scrub. */
 .tl-marks { position: absolute; inset: 0; pointer-events: none; }
 .tl-marker { position: absolute; top: 0; width: 22px; height: 18px; padding: 0; font-size: 14px; line-height: 18px; transform: translateX(-50%); border: 0; background: transparent; cursor: pointer; pointer-events: auto; z-index: 2; }

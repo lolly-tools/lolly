@@ -237,6 +237,8 @@ export interface SequenceClock {
   play(): void;
   pause(): void;
   playing(): boolean;
+  /** Preview only. A half-open range in milliseconds; null restores normal playback. */
+  setLoopRange?(range: { fromMs: number; toMs: number } | null): void;
   /** Re-assert the current time after the canvas innerHTML was rebuilt. */
   reapply(): void;
   /** Subscribe to applied frames (play or scrub). Returns an unsubscribe. */
@@ -592,6 +594,7 @@ export function createSequenceClock(opts: SequenceClockOpts): SequenceClock {
   let frame = 0;            // pending apply frame
   let loop = 0;             // pending playback frame
   let isPlaying = false;
+  let loopRange: { fromMs: number; toMs: number } | null = null;
   let ctx: AudioContext | null = null;
   let t0 = 0;               // ctx.currentTime at playhead 0 (audio timebase)
   let wall0 = 0;            // nowMs() at playhead 0 (fallback timebase)
@@ -940,7 +943,7 @@ export function createSequenceClock(opts: SequenceClockOpts): SequenceClock {
   /** A box's end on the timeline, seconds - its own window, capped by the sequence. */
   function audioEndSec(timing: Timing, seq: number): number {
     const end = endOf(timing, seq);
-    return (seq > 0 ? Math.min(end, seq) : end) / 1000;
+    return Math.min(seq > 0 ? Math.min(end, seq) : end, validLoopRange()?.toMs ?? Infinity) / 1000;
   }
 
   /**
@@ -1473,6 +1476,14 @@ export function createSequenceClock(opts: SequenceClockOpts): SequenceClock {
     const dur = duration();
     let next = tMs;
     try { next = elapsedMs(); } catch { /* a dying context must not strand playback */ }
+    const range = validLoopRange();
+    if (range && (next >= range.toMs || next < range.fromMs)) {
+      next = range.fromMs + Math.max(0, next - range.fromMs) % (range.toMs - range.fromMs);
+      jumped = true;
+      stopAllAudio();
+      if (ctx) t0 = ctx.currentTime - next / 1000;
+      wall0 = nowMs() - next;
+    }
     if (dur > 0 && next >= dur) {
       tMs = dur;
       applyNow();
@@ -1502,6 +1513,12 @@ export function createSequenceClock(opts: SequenceClockOpts): SequenceClock {
 
   function duration(): number { return seqMs(); }
 
+  function validLoopRange(): { fromMs: number; toMs: number } | null {
+    if (!loopRange) return null;
+    const toMs = Math.min(loopRange.toMs, duration());
+    return toMs > loopRange.fromMs ? { fromMs: loopRange.fromMs, toMs } : null;
+  }
+
   function onVisibility(): void {
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') pause();
   }
@@ -1514,6 +1531,15 @@ export function createSequenceClock(opts: SequenceClockOpts): SequenceClock {
   const clock: SequenceClock = {
     t: () => tMs,
     duration,
+    setLoopRange(range) {
+      const previous = loopRange;
+      loopRange = range && Number.isFinite(range.fromMs) && Number.isFinite(range.toMs)
+        && range.fromMs >= 0 && range.toMs > range.fromMs ? { ...range } : null;
+      if (previous?.fromMs !== loopRange?.fromMs || previous?.toMs !== loopRange?.toMs) {
+        stopAllAudio();
+        if (isPlaying) schedule();
+      }
+    },
     seek(next, o) {
       if (dead) return;
       const dur = duration();
@@ -1551,7 +1577,9 @@ export function createSequenceClock(opts: SequenceClockOpts): SequenceClock {
       // forever (tick's end-of-sequence ceiling needs dur > 0) while the canvas
       // never changed.
       if (dur <= 0) return;
-      if (tMs >= dur) tMs = 0;                 // at the end: Space replays from the top
+      const range = validLoopRange();
+      if (range && (tMs < range.fromMs || tMs >= range.toMs)) tMs = range.fromMs;
+      else if (tMs >= dur) tMs = 0;
       const c = audioCtx();
       if (c) { try { void c.resume?.(); } catch { /* resume is best-effort */ } }
       t0 = c ? c.currentTime - tMs / 1000 : 0;

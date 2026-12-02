@@ -38,10 +38,16 @@ import type { layoutOps } from './layout.ts';
 import type { crossfadeOps, RampDrag, XfadeDrag } from './crossfade.ts';
 
 import type { cueTimingOps } from './cues.ts';
+import type { motionActionsOps } from './motion-actions.ts';
+import type { previewLoopOps } from './preview-loop.ts';
+import type { staggerOps } from './stagger.ts';
 import type { marksOps } from './marks.ts';
 import type { rangePreviewOps } from './range-preview.ts';
 import type { lottieOps, TimelineLottieState } from './lottie.ts';
 export interface TpCtx {
+  motion: ReturnType<typeof motionActionsOps>;
+  previewLoop: ReturnType<typeof previewLoopOps>;
+  stagger: ReturnType<typeof staggerOps>;
   lottie: ReturnType<typeof lottieOps>;
   lottieState?: TimelineLottieState;
   markerMenu?: BodyPopoverHandle;

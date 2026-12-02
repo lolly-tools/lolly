@@ -127,6 +127,18 @@ A clip with speech offers two on-device actions in its right-click menu, and **G
 - **Generate subtitles** listens to the clip and writes timed caption boxes. The first run downloads the speech model once and shows its size.
 - **Edit transcript** opens the transcript as flowing text: click a word to move the playhead there, or select and cut a sentence. A clip with no transcript gets one in the background first, and the editor opens when the transcript is ready.
 
+## Preview staggered starts
+
+Select two or more timed clips outside the main sequence row, then choose **Edit → Offset starts by…**. Set the gap and choose **Forward**, **Reverse**, **Centre outward** or **Random**. Forward, reverse and centre orders use the clips' current timing, with ties in layer order. Random is repeatable for that selection, including after you apply the timing.
+
+The list shows each clip's proposed start. **Preview start order** highlights the starts without editing the document. With reduced motion enabled, the list remains still. **Offset starts by** applies the order and gap in one Undo step, anchored at the earliest selected start; clip lengths stay unchanged.
+
+## Loop a preview
+
+Use the **Loop** button beside Play to choose **Loop selected clips** or **Loop in/out range**, then press Play. A selection loops from its earliest start to its latest end, including gaps between clips. The range option uses the project's in and out points. Selection or range changes update the loop; clearing the selection or range turns that mode off.
+
+Playback returns to the loop start with audio and video following the playhead. **Loop off** restores ordinary playback. Closing the timeline also turns looping off. Looping is a preview preference and does not change the document, export range or exported duration.
+
 <!--i:eti-pin-->
 ## Markers, ranges and frame rate
 

@@ -58,7 +58,7 @@ The **Keyframes** panel holds every control for one track:
 - the pose fields: **Depth**, **Tilt X**, **Tilt Y**, **Scale**, **Opacity** and **Blur** (position, rotation and size are set on the canvas instead);
 - the appearance fields the box has: **Fill**, **Stroke**, **Stroke width**, **Corner radius**, **Trim start** and **Trim end**;
 - a diamond at the end of every field, which keys that one property (see below);
-- one row per keyframe: its time, its curve, **Duplicate** and **Delete**. A keyframe that holds only some of the box's properties lists them, such as **Fill · Corner radius**. A keyframe that sets a position also has **X** and **Y** fields and **Curve the path** (see [Edit the motion path](#edit-the-motion-path));
+- one row per keyframe: a selection checkbox, its time, its curve, **Duplicate** and **Delete**. A keyframe that holds only some of the box's properties lists them, such as **Fill · Corner radius**. A keyframe that sets a position also has **X** and **Y** fields and **Curve the path** (see [Edit the motion path](#edit-the-motion-path));
 - **Remove N keyframes**, which un-animates the box;
 - the curve editor, docked at the bottom.
 
@@ -70,11 +70,23 @@ Each keyframe's curve list has up to three groups:
 
 Drag a handle on the docked plot and the row switches to **Custom** with the curve you drew. A curve shapes movement. A fade always ramps evenly, whatever the keyframe's curve.
 
-Clicking a diamond selects that keyframe and opens this panel on the keyframe. Dragging a diamond moves the keyframe in time. Alt-dragging drops a copy and leaves the original in place. Right-clicking a diamond offers **Keyframe curve**, **Duplicate keyframe** and **Delete keyframe**.
+Clicking a diamond selects that keyframe and opens this panel on the keyframe. Dragging a diamond moves the keyframe in time. Alt-dragging drops a copy and leaves the original in place. Right-clicking a diamond offers **Keyframe curve**, **Copy curve**, **Duplicate keyframe** and **Delete keyframe**. After copying, **Apply copied curve** is also available.
 
 The keyframe rows give the keyboard and screen readers every diamond action as a labelled button. Everything a diamond can do by pointer is a labelled button in that list.
 
 ![The Keyframes popup on a choreographed swatch: its diamonds listed with their times, the curve between two of them, and the pose fields for the one the playhead is parked on](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZjNj5pAFMD_Gi8mkjdvPjn0sKLuoWnT7qFJTwR1mpooNMAm6l_f-QBFdLMkLWQPiAwz7803v7w3j_XxUwETjNbZ0aQE4ZIic6nL2zvPXtOt3jqNFUUUMbK1wWrNf5OlZbJLTS7N8kOy99IJcjnfZPssDwp9SNJytwlKfSytfGH0TNmmOi11bjKH3Xa71ybDXa9FkhZ2iIBgNYsyf7XqX8m-0PUAke1iq_-Uv20l9-O8qu_WA80hbpuCm2561nlWlWjdymv09cHcnHx624vbm8azMXh934xYreK2-7te68qExzqLjzOCGHAen2aEsICq-GxeVFyQOIN4LaYlwVCYYgDITEExHh8hPkF89pVIvIY3RmnIGjpyV1tcF0ImclmQCzisOzgU5k9SjeAMAI704IBFBvGOF8orXmwhhP55wQsvsjsvyDhdrUZehjA0MnTAvGdomAAHDgmnJQKEvYNDWx7Kb8074KyWMqIjOEOAg_ziokJHQgsYTr2lIcICo_q3NKzlmToBs1zZawRmAGCosSq1a0J2x4sgofdMyvBChOqdF97yTJ14ISGCxJGXAXhhFCvP9NC-SEI9L9TwggJ750W0HJJQXRwSr3Zu5KVvXjhTtzHTGycZhQ1DQ2X_hka2HFMncJYcCV-O4AwAjmCsdkyPQqYQuefFnnyZZL3zolqOqRMvks6fkI-8DBFiGz6aIdNjO2OCJOK54VN7WIa-uQHyhayQ_fzx_WUBavXtmYoFRJ9fvj7b7U4OOk9an_uoj8XhgpTelFYpJh_pK1_1Ov4JpKvs42AEtdExTMxMdJ2bfH6CaUnNOq-wVOL_yMpf%26w%3D1100%26h%3D1040%26_sel%3Ds4%26_t%3D1.1&width=1440&height=1000&dpi=192&waitMs=5000&waitSelector=.tl-clip&css=.tl-panel%7Bheight%3A320px%21important%7D&drive=click%3A.tl-group%5Bdata-group%3D%22keyframes%22%5D%20.tl-group-head%3Bwait%3A600&cropSelector=.tl-group-pop-body&walker=1&format=svg&dark=1&filename=anim-keyframes-popup)
+
+### Reuse a curve
+
+In **Keyframes**, select one checkbox and choose **Copy curve**. Select the destination keyframes and choose **Apply copied curve to selected keys**. You can switch to another clip before applying. The curve keeps its spring parameters, custom Bezier handles or design-system reference.
+
+To update whole clips, select them and choose **Edit → Apply copied curve to keyframes**. Every keyframe in the selected animated clips gets the curve; clips without keyframes stay unchanged. **Copy first keyframe curve** provides a shortcut in Edit. An authored entrance or exit curve can also be copied there. Compatible curves can be applied to the entrance or exit of all selected clips.
+
+### Fit keyframes to a duration
+
+Select at least two checkboxes in **Keyframes**, enter **Duration (seconds)** and choose **Fit keyframes to duration**, or press Enter in the duration field. The first selected keyframe stays in place. The others spread proportionally over the requested duration, keeping their values, curves and motion-path handles. Unselected keyframes stay in place. A duration that would put two keys at the same millisecond or cross the clip end is refused.
+
+For several clips, choose **Edit → Fit keyframes to duration…**. Each animated clip keeps its own first keyframe and fits its remaining keys to the duration. Copying a curve makes no edit; applying a curve or fitting timing takes one Undo step for the whole selection.
 
 ### Springs
 

@@ -99,6 +99,7 @@ export function sync(tp: TpCtx): void {
   }
   tp.rulerInner.append(layer);
   tp.cues?.sync();
+  tp.previewLoop.sync();
 }
 export function wire(tp: TpCtx): void {
   if (!tp.opts.projectTime) return;

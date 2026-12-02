@@ -98,6 +98,7 @@ export function render(tp: TpCtx, el: HTMLDivElement, pop: BodyPopoverHandle, an
       if (tp.clips.partnerOf(id, rows)) add(t('Re-attach audio'), 'volumeOn', () => tp.clips.reattachAudioAt(id));
       else if (tp.clips.canDetach(id)) add(t('Detach audio'), 'volumeOff', () => tp.clips.detachAudioAt(id), t('Edit the sound on its own track.'));
     }
+    tp.motion.menuItems(ids, add, anchor);
     add(ids.length > 1 ? t('Delete {n} items', { n: String(ids.length) }) : t('Delete'), 'trash', () => tp.edit.deleteBox(), t('Clips on the main track close the gap.'), true);
   }
   if (rows.some(b => isTimed(b, tp.cfg) && !wanted.has(String(b[tp.cfg.idField] ?? '')))) {

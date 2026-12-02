@@ -1756,3 +1756,76 @@ test('audio spans: a main-row crossfade extends the outgoing decoded window', as
     } finally { clock.destroy(); canvas.remove(); }
   });
 });
+
+test('preview loop wraps overshoot, seeks video and stops normally after disabling', async () => {
+  const { canvas, els } = stage(6000, [{ start: 0, dur: 6000 }]);
+  const video = stubVideo(els[0]!);
+  const q = frameQueue();
+  let wall = 0;
+  const clock = createSequenceClock({ canvasEl: canvas, raf: q.raf, caf: q.caf, now: () => wall });
+  try {
+    clock.setLoopRange!({ fromMs: 1000, toMs: 2000 });
+    clock.play();
+    assert.equal(clock.t(), 1000);
+    video.node.dispatchEvent(new dom.window.Event('seeked')); await settle();
+    wall = 1250; q.flush();
+    assert.equal(clock.t(), 1250, 'keeps the 250 ms elapsed past the loop end');
+    assert.equal(video.currentTime, 1.25, 'video seeks to the wrapped time');
+    assert.equal(clock.playing(), true);
+    wall = 4450; q.flush();
+    assert.equal(clock.t(), 1450, 'a delayed frame can cross several loops');
+    clock.pause();
+    const held = clock.t(); wall += 1000; q.flush();
+    assert.equal(clock.t(), held);
+    clock.setLoopRange!(null); clock.play(); wall += 7000; q.flush();
+    assert.equal(clock.t(), 6000);
+    assert.equal(clock.playing(), false);
+    assert.equal(canvas.querySelector('.artboard')!.getAttribute('data-seq-ms'), '6000');
+  } finally { clock.destroy(); canvas.remove(); }
+});
+
+test('preview loop rejects invalid bounds and clamps to a shortened sequence', () => {
+  for (const range of [{ fromMs: 0, toMs: 0 }, { fromMs: -1, toMs: 2000 }, { fromMs: NaN, toMs: 1000 }, { fromMs: 0, toMs: Infinity }]) {
+    const { canvas } = stage(3000, [{ start: 0, dur: 3000 }]);
+    const q = frameQueue(); let wall = 0;
+    const clock = createSequenceClock({ canvasEl: canvas, raf: q.raf, caf: q.caf, now: () => wall });
+    clock.setLoopRange!(range); clock.play(); wall = 4000; q.flush();
+    assert.equal(clock.playing(), false);
+    clock.destroy(); canvas.remove();
+  }
+  const { canvas } = stage(6000, [{ start: 0, dur: 6000 }]);
+  const q = frameQueue(); let wall = 0;
+  const clock = createSequenceClock({ canvasEl: canvas, raf: q.raf, caf: q.caf, now: () => wall });
+  try {
+    clock.setLoopRange!({ fromMs: 1000, toMs: 5000 }); clock.play();
+    canvas.querySelector('.artboard')!.setAttribute('data-seq-ms', '2500');
+    wall = 1500; q.flush();
+    assert.equal(clock.t(), 1000);
+    canvas.querySelector('.artboard')!.setAttribute('data-seq-ms', '500');
+    wall += 1000; q.flush();
+    assert.equal(clock.t(), 500);
+    assert.equal(clock.playing(), false);
+  } finally { clock.destroy(); canvas.remove(); }
+});
+
+test('preview loop caps audio at out, replaces sources on wrap and reuses decoded buffers', async () => {
+  await withAudioCtx(async a => {
+    const { canvas } = stage(8000, [{ start: 0, dur: 8000, clipIn: 500, audio: true }]);
+    const q = frameQueue(); let loads = 0;
+    const clock = createSequenceClock({ canvasEl: canvas, raf: q.raf, caf: q.caf, now: () => a.ctx.currentTime * 1000, loadAudio: async () => { loads++; return fakeBuffer(); } });
+    try {
+      clock.setLoopRange!({ fromMs: 2000, toMs: 4000 }); clock.play(); await settle();
+      assert.deepEqual(a.live()[0]!.started, { when: 0, offset: 2.5, dur: 2 });
+      const first = a.live()[0]!;
+      clock.setLoopRange!({ fromMs: 2000, toMs: 4000 });
+      assert.equal(first.stops, 0, 'unchanged range does not interrupt audio');
+      a.ctx.currentTime = 2.25; q.flush(); await settle();
+      assert.equal(clock.t(), 2250);
+      assert.equal(first.stops, 1);
+      assert.equal(a.live().length, 1);
+      assert.deepEqual(a.live()[0]!.started, { when: 2.25, offset: 2.75, dur: 1.75 });
+      assert.equal(loads, 1);
+      clock.pause(); assert.equal(a.live().length, 0);
+    } finally { clock.destroy(); canvas.remove(); }
+  });
+});

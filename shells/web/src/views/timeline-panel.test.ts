@@ -5675,9 +5675,9 @@ test('a diamond right-click offers curve / duplicate / delete, and each is the S
     const menu = dom.window.document.querySelector('.tl-menu[aria-label="Keyframe actions"]');
     assert.ok(menu, 'a menu of its own, not the clip menu');
     const labels = Array.from(menu!.querySelectorAll('.tl-menu-label')).map((n) => n.textContent);
-    assert.deepEqual(labels, ['Keyframe curve', 'Duplicate keyframe', 'Delete keyframe']);
+    assert.deepEqual(labels, ['Keyframe curve', 'Copy curve', 'Duplicate keyframe', 'Delete keyframe']);
 
-    (menu!.querySelectorAll('.folder-menu-item')[2] as HTMLButtonElement).click();
+    (menu!.querySelectorAll('.folder-menu-item')[3] as HTMLButtonElement).click();
     assert.equal(h.commits.length, 1, 'one commit');
     assert.deepEqual(parse(kfOf(h, 'a')).map((k) => k.t), [0]);
   } finally { closeOverlays(); h.teardown(); }
@@ -7271,12 +7271,12 @@ test('Offset starts opened from Edit uses its button as anchor and closes on pan
     assert.equal(pop.style.left, '300px');
     const input = pop.querySelector('input')!;
     input.value = '500';
-    click(pop.querySelector('button')!);
+    click(pop.querySelector('.tl-stagger-apply')!);
     assert.equal(h.commits.length, 1);
     assert.equal(h.boxes.find(b => b.id === 'sound')!.start, 1.5);
     assert.equal(document.activeElement, edit);
     editAction(h, 'Offset starts by…');
-    click(openMenu('.tl-stagger-pop')!.querySelector('button')!);
+    click(openMenu('.tl-stagger-pop')!.querySelector('.tl-stagger-apply')!);
     assert.equal(h.commits.length, 1, 'the same spacing does not add an undo entry');
     editAction(h, 'Offset starts by…');
     h.panel.setOpen(false);
@@ -7753,5 +7753,105 @@ test('cue timing waits for the grouped write, reports refusals and rejects a sta
     preview(); apply.click();
     await new Promise(resolve => setTimeout(resolve, 0));
     assert.equal(writes, 2); assert.equal(dialog.isConnected, false);
+  } finally { closeOverlays(); h.teardown(); }
+});
+
+test('selected keyframes reuse spring and token curves across clips in one undo entry', () => {
+  for (const curve of ['esp(600)(15)(1)', 'et(motion.curve.focus)eo', 'eb(0.2)(0.9)(0.8)(0.1)']) {
+    const h = mount([{ ...clip('a', 0, 3), kf: `t0_${curve}_x0*t1000_x10` }, { ...clip('b', 3, 3), kf: 't0_x10_y10_ho(20)(30)*t1500_x50_y20' }, clip('plain', 6, 1)], 40, ADD_KINDS, KF_CFG);
+    try {
+      h.select(['a']); setGroup(h.root, 'keyframes', true);
+      inspAll<HTMLInputElement>('.tl-kf-select')[0]!.click();
+      inspEl<HTMLButtonElement>('.tl-copy-curve')!.click();
+      assert.equal(h.commits.length, 0);
+      setGroup(h.root, 'keyframes', false);
+      h.select(['b', 'plain']);
+      const before = parse(kfOf(h, 'b'));
+      editAction(h, 'Apply copied curve to keyframes');
+      const after = parse(kfOf(h, 'b'));
+      assert.equal(h.commits.length, 1);
+      assert.deepEqual(after.map(k => k.ease), [curve, curve]);
+      assert.deepEqual(after.map(k => ({ ...k, ease: '' })), before.map(k => ({ ...k, ease: '' })));
+      assert.equal(h.boxes.find(b => b.id === 'plain')!.kf, undefined);
+      assert.equal(parse(kfOf(h, 'a'))[1]!.ease, 'eio');
+    } finally { closeOverlays(); h.teardown(); }
+  }
+});
+
+test('keyframe checkboxes fit only selected times with Enter and refuse collisions without a write', () => {
+  const h = mount(kfScene({ ...clip('a', 0, 3), kf: 't0_x0*t500_eo_x10_y10_ho(10)(20)*t1000_x30_y40*t2000_x80' }), 40, ADD_KINDS, KF_CFG);
+  try {
+    h.select(['a']); setGroup(h.root, 'keyframes', true);
+    const checks = inspAll<HTMLInputElement>('.tl-kf-select'); checks[1]!.click(); checks[2]!.click();
+    const duration = inspEl<HTMLInputElement>('.tl-motion-duration input')!;
+    duration.value = '1.5'; press(duration, 'Enter');
+    assert.equal(h.commits.length, 0, 'selected last key would collide with the unselected 2 second key');
+    assert.match(inspEl('.tl-motion-actions')!.textContent!, /different time/);
+    duration.value = '1'; press(duration, 'Enter');
+    assert.equal(h.commits.length, 1);
+    assert.deepEqual(parse(kfOf(h, 'a')).map(k => k.t), [0, 500, 1500, 2000]);
+    assert.deepEqual(parse(kfOf(h, 'a'))[1]!.ho, [10, 20]);
+  } finally { closeOverlays(); h.teardown(); }
+});
+
+test('fit all selected clips validates every duration before one shared commit', () => {
+  const h = mount([{ ...clip('a', 0, 3), kf: 't100_x0*t1100_x40' }, { ...clip('b', 3, 1), kf: 't100_x0*t500_x40' }], 40, ADD_KINDS, KF_CFG);
+  try {
+    h.select(['a', 'b']); editAction(h, 'Fit keyframes to duration…');
+    const pop = document.querySelector('.tl-motion-fit')!;
+    const duration = pop.querySelector<HTMLInputElement>('input')!;
+    duration.value = '2'; press(duration, 'Enter');
+    assert.equal(h.commits.length, 0, 'short second clip refuses the whole operation');
+    duration.value = '0.8'; press(duration, 'Enter');
+    assert.equal(h.commits.length, 1);
+    assert.deepEqual(parse(kfOf(h, 'a')).map(k => k.t), [100, 900]);
+    assert.deepEqual(parse(kfOf(h, 'b')).map(k => k.t), [100, 900]);
+    assert.equal(document.querySelector('.tl-motion-fit'), null);
+  } finally { closeOverlays(); h.teardown(); }
+});
+
+test('stagger preview uses the selected order, writes only on Apply and honours reduced motion', () => {
+  const h = mount([clip('a', 0, 5), overlay('one', 1, 1), overlay('two', 2, 1), overlay('three', 3, 1)]);
+  try {
+    h.select(['one', 'two', 'three']); editAction(h, 'Offset starts by…');
+    const pop = document.querySelector('.tl-stagger-pop')!;
+    const order = pop.querySelector('select')!; order.value = 'reverse'; order.dispatchEvent(new dom.window.Event('change'));
+    const input = pop.querySelector('input')!; input.value = '250'; input.dispatchEvent(new dom.window.Event('input'));
+    assert.deepEqual([...pop.querySelectorAll<HTMLElement>('li')].map(li => li.dataset.id), ['three', 'two', 'one']);
+    assert.equal(h.commits.length, 0);
+    pop.querySelector<HTMLButtonElement>('.tl-stagger-play')!.click();
+    assert.equal(h.commits.length, 0);
+    document.documentElement.dataset.a11yMotion = 'reduce'; input.dispatchEvent(new dom.window.Event('input'));
+    assert.equal(pop.querySelector<HTMLButtonElement>('.tl-stagger-play')!.disabled, true);
+    pop.querySelector<HTMLButtonElement>('.tl-stagger-apply')!.click();
+    assert.equal(h.commits.length, 1);
+    assert.deepEqual(h.boxes.slice(1).map(b => b.start), [1.5, 1.25, 1]);
+  } finally { delete document.documentElement.dataset.a11yMotion; closeOverlays(); h.teardown(); }
+});
+
+test('loop menu follows live selection and in/out marks without writing document or export settings', async () => {
+  let wire = 'v1|i,1000|o,4000';
+  const h = mount([clip('a', 0, 3), clip('b', 3, 2)], 40, ADD_KINDS, { projectTime: { rate: () => 30, marks: () => wire, writeMarks: next => { wire = next; } } });
+  h.canvasEl.innerHTML = '<div class="artboard" data-sequence data-seq-ms="5000"></div>';
+  try {
+    const button = h.root.querySelector<HTMLButtonElement>('.tl-loop')!;
+    const choose = (label: string) => {
+      button.click();
+      const menu = document.querySelector('[aria-label="Preview loop"]')!;
+      const item = [...menu.querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent?.includes(label))!;
+      assert.equal(item.disabled, false); item.click();
+    };
+    h.select(['b']); choose('Loop selected clips');
+    assert.equal(button.getAttribute('aria-pressed'), 'true');
+    h.root.querySelector<HTMLButtonElement>('.tl-play')!.click();
+    assert.match(h.root.querySelector('.tl-time')?.textContent ?? '', /0:03/, 'play starts inside selected clip');
+    h.root.querySelector<HTMLButtonElement>('.tl-play')!.click();
+    h.select([]);
+    assert.equal(button.getAttribute('aria-pressed'), 'false');
+    choose('Loop in/out range');
+    assert.equal(button.getAttribute('aria-pressed'), 'true');
+    wire = ''; h.notify(); await frames(3);
+    assert.equal(button.getAttribute('aria-pressed'), 'false');
+    assert.equal(h.commits.length, 0);
   } finally { closeOverlays(); h.teardown(); }
 });
