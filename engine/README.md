@@ -176,6 +176,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `calc.ts` | calc.ts - the formula engine's request and answer shapes, for any shell. | yes | indirect | – |
 | `camera-raw-preset.ts` | Explicit Camera Raw settings mapped to Darkroom's existing input values. | yes | indirect | – |
 | `canonical-json.ts` | Deterministic JSON with sorted object keys and preserved array order. | no | none | – |
+| `canvas-fonts.ts` | A colourway's face on the canvas (plan 381). | yes | indirect | – |
 | `captions-scc.ts` | SCC (Scenarist Closed Caption) pop-on captions, read and written as pure functions. | yes | indirect | yes |
 | `captions-ttml.ts` | TTML2 and IMSC1.1 Text Profile captions, read and written as pure functions. | yes | indirect | yes |
 | `captions.ts` | Captions - spoken-word timings in, subtitle cues out. | yes | `tests/captions.test.ts` | – |
