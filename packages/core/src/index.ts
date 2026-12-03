@@ -305,7 +305,7 @@ export type {
   DesignAuthoringRowKeyV1, DesignAuthoringPathKeyV1, DesignAuthoringPatchKeyV1, DesignAuthoringMacroV1,
   DesignAuthoringDocumentKeyV1, DesignTextStyleIdV1, DesignTextStyleFieldV1, DesignTextAlignV1, DesignTextValignV1,
   DesignPathCurveV1, DesignStackAxisV1, DesignGridOrderV1, DesignTemplateAnchorV1, DesignAuthoringNoteCodeV1,
-  DesignTextStyleV1, DesignTextStyleTableV1, DesignAuthoringNoteV1, DesignAuthoringPointV1, DesignAuthoringKeysV1,
+  DesignTextStyleV1, DesignTextStyleTableV1, DesignPricePartV1, DesignPriceRuleV1, DesignAuthoringNoteV1, DesignAuthoringPointV1, DesignAuthoringKeysV1,
   DesignAuthoringRowV1, DesignMacroTemplateV1, DesignMacroSlotValueV1, DesignMacroItemV1, DesignMacroDividerV1,
   DesignStackV1, DesignGridV1, DesignTableColumnV1, DesignTableRowV1, DesignTableV1, DesignAuthoringMacroRowV1,
   DesignAuthoringDocumentV1, DesignAuthoringFieldV1, DesignAuthoringFieldsV1,

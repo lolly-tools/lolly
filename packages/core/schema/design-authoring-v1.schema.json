@@ -123,7 +123,8 @@
         "valign",
         "pad",
         "fg",
-        "italic"
+        "italic",
+        "price"
       ],
       "description": "The fields a text style may set."
     },
@@ -323,6 +324,44 @@
         },
         "italic": {
           "type": "boolean"
+        },
+        "price": {
+          "$ref": "#/$defs/priceRule"
+        }
+      }
+    },
+    "pricePart": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 4
+        },
+        "shift": {
+          "enum": [
+            "sup",
+            "sub"
+          ]
+        }
+      }
+    },
+    "priceRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "symbol": {
+          "$ref": "#/$defs/pricePart"
+        },
+        "minor": {
+          "$ref": "#/$defs/pricePart"
+        },
+        "separator": {
+          "enum": [
+            "keep",
+            "hide"
+          ]
         }
       }
     },

@@ -33,6 +33,10 @@ const EXPECTED: readonly string[] = [
   'hasDesignResponsive', 'stageDesignDocument', 'DesignStageOptions', 'DesignStageResult', 'DesignStageFinding',
   // Additive 1.388: page flow, a `$flow` grid across pages (plan 377).
   'hasDesignFlow', 'designFlowItemsFromTable',
+  // Additive 1.397 (plan 381): type styles, inline run scale/shift and price runs.
+  'parseDesignRunScale', 'formatDesignRuns', 'formatDesignLine', 'formatDesignText',
+  'readTypeStyles', 'priceRuns', 'MAX_TYPE_STYLES', 'TYPE_STYLE_KEY', 'RUN_SCALE_MIN', 'RUN_SCALE_MAX',
+  'TypeStyleProblem', 'DeclaredTypeStyleV1', 'TypeStylesReading',
   // Additive 1.397: a flow's slots, longest field values, the size sweep and the proof sheet (plan 377).
   'designFlowSlots', 'designFieldLongestValues', 'designSweepSizes', 'designProofSheet', 'DesignProofEntryV1', 'DesignProofFindingV1',
   'readCommunication', 'savedCommunication', 'communicationsReading', 'communicationsOf', 'communicationIssues',

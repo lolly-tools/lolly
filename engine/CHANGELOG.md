@@ -6,6 +6,13 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.397.0
+
+- Type styles, inline runs and prices (plan 381). `readTypeStyles` reads W3C DTCG `$type: "typography"` tokens at `type.style.<id>` with `$extensions["com.suse.lolly"]` (`at.width` artboard reference width and `price` rules for `symbol`, `minor` and `separator`), field by field with JSON-pointer diagnostics on bad fields. Declared built-in ids (`title`, `subtitle`, `body`, `caption`, `label`, `quote`, `number`, `attribution`) replace the master tally in `textStylesFromBrief` and `designBrief`, and extra ids such as `price` or `standfirst` are added to the style table with `fontSize` scaled from `at.width`.
+- `priceRuns` splits an integer minor-unit amount via `Intl.NumberFormat(...).formatToParts` into one Design text layer string with `xN` (`0.1` to `4`) and `sup`/`sub` runs per locale and currency.
+- Design inline attribute runs (`design-text`, `community/design`, `design-text-measure`, `design-draw`, `penpot-file`, PPTX and IDML lowerings) gain `xN` (`0.1` to `4`), `sup` and `sub`, plus `parseDesignRunScale`, `formatDesignRuns`, `formatDesignLine` and `formatDesignText` for round-trip formatting and opt-in `carryRuns` in `designTextOf`.
+- Design context and brief surface explicit vendor `$extensions["com.suse.lolly"].name`, colour `cmyk` and `spot` print values, and font `fallbacks` when declared, leaving un-renamed tokens and packs without print values unchanged. HostV1 is unchanged.
+
 ## 1.396.0
 
 - Check and proof (plan 377). `designFieldLongestValues` gives each field of a document its longest allowed value: a text field its sample's words repeated to exactly its `max` characters, a number field its `max`. A field with no `max` is listed as unbounded; a picture, a colour or a choice keeps its sample. `designSweepSizes` gives six aspects, evenly by ratio from 9:16 to 3:1, at the smallest and the largest area of the sizes asked (the reference size when none is), leaving out an aspect the template does not serve and enlarging a size whose short side is under `shortSide`. `designProofSheet` lays every staging of a check on one artboard, each page drawn at its own size with an outline, the size and its findings beside it, as an authoring document for the caller to lower and export. `readDesignResponsive` reads a document's `$responsive` record.

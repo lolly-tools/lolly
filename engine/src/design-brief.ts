@@ -62,6 +62,7 @@ import { brandSkillsSection } from './brand-skill.ts';
 import { colourRolesBrief } from './colour-roles.ts';
 import { leaveOutScopedTokenText } from './token-scope.ts';
 import { readMarkRules, type MarkRulesReading } from './mark-rules.ts';
+import { readTypeStyles } from './type-styles.ts';
 
 /** One catalog asset, with only the fields the brief reads. */
 export interface DesignBriefAssetV1 {
@@ -433,9 +434,10 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
   const logos = logoSection(facts, assets, context.assets.filter((a) => a.path.startsWith('asset.logo')), houseRules, readMarkRules(doc));
   const mediaCount = Object.values(media.families).reduce((n, f) => n + f.count, 0);
   const type = typeSection(master, context.fonts, houseRules);
+  const typeStyles = readTypeStyles(doc, { theme: opts.theme });
   // The text styles a Design `$style` resolves to, at the master size, so an agent sizes
   // authored text from the same numbers the expansion writes.
-  const styles = textStylesFromBrief({ type, themes, houseRules, theme: opts.theme ?? null }, { width: master.size.width, height: master.size.height });
+  const styles = textStylesFromBrief({ type, themes, houseRules, theme: opts.theme ?? null, tokens: doc }, { width: master.size.width, height: master.size.height });
   const colourRoles = brandRecord.state === 'unreadable' ? null : colourRolesBrief(doc);
   const colourways = colourwaySection(doc, colourRoles?.roles.map((role) => role.id));
   const skills = brandSkillsSection(assets.filter((a) => a.type === 'skill' && a.skill).map((a) => a.skill!), context.name);
@@ -447,7 +449,7 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
     ...(colourways ? { colourways } : {}),
     ...(colourRoles ? { colourRoles } : {}),
     combinations,
-    type: { ...type, styles },
+    type: { ...type, styles, ...(typeStyles.problems.length ? { styleProblems: typeStyles.problems } : {}) },
     logos,
     icons,
     media,
@@ -462,7 +464,7 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
       ...context.coverage,
       themes: (themes.length ? 'declared' : 'unavailable') as Coverage,
       combinations: combinations.from,
-      type: (masterDeclared ? 'declared' : 'neutral') as Coverage,
+      type: (masterDeclared || Object.keys(typeStyles.styles).length ? 'declared' : 'neutral') as Coverage,
       logos: (logos.variants.length ? 'declared' : 'unavailable') as Coverage,
       icons: (icons.count ? 'declared' : 'unavailable') as Coverage,
       iconThemes: icons.themesFrom,

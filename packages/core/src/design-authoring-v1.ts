@@ -77,8 +77,8 @@ export type DesignAuthoringDocumentKeyV1 = (typeof DESIGN_AUTHORING_DOCUMENT_KEY
 export const DESIGN_TEXT_STYLE_IDS = ['title', 'subtitle', 'body', 'caption', 'label', 'quote', 'number', 'attribution'] as const;
 export type DesignTextStyleIdV1 = (typeof DESIGN_TEXT_STYLE_IDS)[number];
 
-/** The fields a text style may set. Every one but `basedOn` and `italic` is a Design row field of the same name. */
-export const DESIGN_TEXT_STYLE_FIELDS = ['basedOn', 'fontSize', 'weight', 'lineHeight', 'tracking', 'font', 'align', 'valign', 'pad', 'fg', 'italic'] as const;
+/** The fields a text style may set. Every one but `basedOn`, `italic` and `price` is a Design row field of the same name. */
+export const DESIGN_TEXT_STYLE_FIELDS = ['basedOn', 'fontSize', 'weight', 'lineHeight', 'tracking', 'font', 'align', 'valign', 'pad', 'fg', 'italic', 'price'] as const;
 export type DesignTextStyleFieldV1 = (typeof DESIGN_TEXT_STYLE_FIELDS)[number];
 
 /** Horizontal alignment a style may ask for. */
@@ -119,6 +119,21 @@ export const DESIGN_AUTHORING_NOTE_CODES = [
 ] as const;
 export type DesignAuthoringNoteCodeV1 = (typeof DESIGN_AUTHORING_NOTE_CODES)[number];
 
+/** Run formatting for one part of a price (`symbol` or `minor`). */
+export interface DesignPricePartV1 {
+  /** Relative font size (`xN` run factor, bounded `0.1` to `4`). */
+  scale?: number;
+  /** Baseline shift (`sup` or `sub`). */
+  shift?: 'sup' | 'sub';
+}
+
+/** How a price text style formats its currency symbol, minor digits and decimal separator (plan 381). */
+export interface DesignPriceRuleV1 {
+  symbol?: DesignPricePartV1;
+  minor?: DesignPricePartV1;
+  separator?: 'keep' | 'hide';
+}
+
 /**
  * A named text style. Resolution, lowest first: the agent base (left, top, pad
  * 0, font sans, line height 1.2, weight 400, size 24), the style table (styles
@@ -141,6 +156,7 @@ export interface DesignTextStyleV1 {
   pad?: number;
   fg?: string;
   italic?: boolean;
+  price?: DesignPriceRuleV1;
 }
 
 /** Style id to style. */

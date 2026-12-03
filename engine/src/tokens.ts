@@ -308,10 +308,11 @@ export function toSwatch(e: TokenEntry): ColorSwatch {
   const leaf = segs[segs.length - 1] ?? '';
   const extRaw = e.extensions ? e.extensions[TOKEN_EXT] : null;
   const ext = isRecord(extRaw) ? extRaw : null;
+  const vendorName = ext ? printableText(ext.name) : '';
   return {
     ref: `{${e.path}}`,
     path: e.path,
-    name: e.description || prettify(leaf),
+    name: (vendorName && vendorName.length <= 80 ? vendorName : '') || e.description || prettify(leaf),
     group: (ext ? strOrNull(ext.group) : null) ??
       (segs.length > 1 ? prettify(segs[segs.length - 2] ?? '') : null),
     // toSwatch is only called on e.type === 'color' (see swatches()), so colorToHex

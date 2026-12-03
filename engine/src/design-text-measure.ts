@@ -154,9 +154,11 @@ interface Face {
   family: string;
   weight: number;
   italic: boolean;
+  scale?: number;
 }
 
-const faceKey = (f: Face): string => `${f.family}\u0000${f.weight}\u0000${f.italic ? 1 : 0}`;
+const faceKey = (f: Face): string => `${f.family}\u0000${f.weight}\u0000${f.italic ? 1 : 0}${f.scale !== undefined ? `\u0000${f.scale}` : ''}`;
+const baseFaceKey = (f: Face): string => `${f.family}\u0000${f.weight}\u0000${f.italic ? 1 : 0}`;
 
 /** The family for a font token, resolved the way `fontFamily` and the shell's font variables resolve tokens. */
 function familyOf(token: string, fonts: TextMeasureFontsV1): string {
@@ -248,6 +250,7 @@ function segmentsOf(line: ReturnType<typeof parseDesignText>[number], s: ReturnT
         : { token: 'italic', family: italicFamily, weight, italic: true };
     } else if (run.font) face = { token: run.font, family: familyOf(run.font, s.fonts), weight, italic: false };
     else face = { ...base, weight };
+    if (run.scale !== undefined && run.scale !== 1) face = { ...face, scale: run.scale };
     out.push({ text: run.text, face, run });
   }
   return out;
@@ -445,6 +448,8 @@ export interface DesignTextDrawRunV1 {
   color?: string;
   underline?: boolean;
   strike?: boolean;
+  scale?: number;
+  shift?: 'sup' | 'sub';
 }
 /**
  * One drawn line, in the box's own coordinates: the baseline and the line's left edge after alignment.
@@ -498,7 +503,8 @@ async function measureCore(spec: TextMeasureSpecV1, shaper: TextShaperV1, draw: 
   const notes: string[] = [];
   const shaped = new Map<string, ShapedFace>();
   const shape = async (text: string, face: Face): Promise<TextShapeResultV1> => {
-    const result = await shaper({ text, family: face.family, weight: face.weight, italic: face.italic, size: s.size, tracking: s.tracking, features: s.features });
+    const size = face.scale !== undefined ? round2(s.size * face.scale) : s.size;
+    const result = await shaper({ text, family: face.family, weight: face.weight, italic: face.italic, size, tracking: s.tracking, features: s.features });
     if (!shaped.has(faceKey(face))) shaped.set(faceKey(face), { file: result.font.file, ...(result.font.variations ? { variations: result.font.variations } : {}), ...(result.font.metrics ? { metrics: result.font.metrics } : {}) });
     return result;
   };
@@ -698,8 +704,8 @@ async function measureCore(spec: TextMeasureSpecV1, shaper: TextShaperV1, draw: 
       ...(got?.variations ? { variations: got.variations } : {}),
     };
   };
-  const used = new Map<string, Face>([[faceKey(base), base]]);
-  for (const faces of lineFaces) for (const f of faces) used.set(faceKey(f), f);
+  const used = new Map<string, Face>([[baseFaceKey(base), base]]);
+  for (const faces of lineFaces) for (const f of faces) if (!used.has(baseFaceKey(f))) used.set(baseFaceKey(f), f);
 
   const result: TextMeasureV1 = {
     format: 'lolly-text-measure',
@@ -747,6 +753,8 @@ async function measureCore(spec: TextMeasureSpecV1, shaper: TextShaperV1, draw: 
     ...(run.seg.run?.color ? { color: run.seg.run.color } : {}),
     ...(run.seg.run?.underline ? { underline: true } : {}),
     ...(run.seg.run?.strike ? { strike: true } : {}),
+    ...(run.seg.run?.scale !== undefined ? { scale: run.seg.run.scale } : {}),
+    ...(run.seg.run?.shift ? { shift: run.seg.run.shift } : {}),
   });
   const drawnLines = pendingRuns.map((line, i) => {
     const hanging = line.hanging.filter((run) => run.seg.run?.underline || run.seg.run?.strike);
