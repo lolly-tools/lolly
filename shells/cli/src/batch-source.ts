@@ -79,7 +79,7 @@ export async function loadBatchSource(options: BatchSourceOptions): Promise<Batc
         if (packaged) {
           const finding = validateDesignValues(packaged.tool.manifest.designTool!, values, true)[0];
           if (finding) throw new Error(`/fields/${finding.inputId}: ${finding.message}`);
-          designExportSize(packaged.tool.manifest.designTool!, values, row.format ?? formats[0]!, row.width, row.height);
+          designExportSize(packaged.tool.manifest.designTool!, values, row.format ?? formats[0]!, row.width, row.height, row.unit ?? 'px');
         } else {
           expandDesignAuthoringDocument(document, { brief, fields: values });
         }

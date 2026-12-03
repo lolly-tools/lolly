@@ -6,6 +6,11 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.398.0
+
+- One file, both doors (plan 377). `DesignToolDraftV1` and `DesignToolPolicyV1` carry an optional `responsive` record (`reference`, `minType`, `serves`), so a Design template or saved session carries named fields and responsive rules through `__designTool` and opens cleanly in both Design and Rules. `prepareDesignTemplateValues` and `designDraftFromDocument` lower a template or authoring document into editor-ready rows and a rules draft while preserving `$when` alternates and held unit lengths (`responsiveHeld`).
+- `compileDesignTool` compiles a responsive rules tool with `followsCanvasSize: true` and `requires: ['layout']` so the tool takes any size served by `responsive.serves` and stages each size through `prepareResponsiveVariant` and `checkResponsiveVariant`, while non-responsive `.lolly` rules tools stay byte-compatible. `designExportSize` accepts an optional `unit` and checks `policy.responsive.serves` when present. `expandDesignAuthoringDocument` reads fields from `__designTool` when `$fields` is absent, and `stageDesignDocument` reads `__designTool.responsive` when `$responsive` is absent and exempts `bleed` rows from the artboard bounds check. HostV1 is unchanged.
+
 ## 1.397.0
 
 - Type styles, inline runs and prices (plan 381). `readTypeStyles` reads W3C DTCG `$type: "typography"` tokens at `type.style.<id>` with `$extensions["com.suse.lolly"]` (`at.width` artboard reference width and `price` rules for `symbol`, `minor` and `separator`), field by field with JSON-pointer diagnostics on bad fields. Declared built-in ids (`title`, `subtitle`, `body`, `caption`, `label`, `quote`, `number`, `attribution`) replace the master tally in `textStylesFromBrief` and `designBrief`, and extra ids such as `price` or `standfirst` are added to the style table with `fontSize` scaled from `at.width`.

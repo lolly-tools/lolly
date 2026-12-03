@@ -160,7 +160,7 @@ const requestedFormat = (ta: ActionsCtx): string => {
 function barSettings(ta: ActionsCtx): BarSettings {
   const { manifest } = ta;
   const format = requestedFormat(ta);
-  if (manifest.designTool || manifest.render.dims === false) return { format, physical: false };
+  if ((manifest.designTool && !manifest.designTool.responsive) || manifest.render.dims === false) return { format, physical: false };
   const dims = ta.dims.exportDims();
   return { format, ...recordedFileSize(dims, format), physical: typeof dims.width === 'string' || typeof dims.height === 'string' };
 }

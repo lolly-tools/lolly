@@ -29,10 +29,18 @@ export const FILE_PROXY_PATH = '/api/mcp/fetch-file';
 export const URL_FILE_MAX_BYTES = 25 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 20_000;
 const IMAGE_MIME = /^image\//i;
+const IMAGE_URL_EXT = /\.(?:png|jpe?g|webp|gif|avif|svg|bmp|ico|heic|heif|jxl)(?:$|[?#])/i;
 
 /** A user-ready failure - its message is safe to show verbatim. */
 export class AddViaUrlError extends Error {
   constructor(message: string) { super(message); this.name = 'AddViaUrlError'; }
+}
+
+class ProxyUnavailableError extends AddViaUrlError {
+  constructor() {
+    super(t('This site cannot fetch cross-origin files directly. Download the file and open it from your device.'));
+    this.name = 'ProxyUnavailableError';
+  }
 }
 
 /** The window as the Tauri shells extend it: their runtime marker is a global that a
@@ -75,7 +83,7 @@ export interface FetchUrlOpts {
 }
 
 /** Fetch one URL and turn an image response into a File; throw on anything else. */
-async function fetchToImageFile(fetchUrl: string, srcUrl: string, opts: FetchUrlOpts = {}): Promise<File> {
+async function fetchToImageFile(fetchUrl: string, srcUrl: string, opts: FetchUrlOpts = {}, viaProxy = false): Promise<File> {
   opts.signal?.throwIfAborted();
   const signal = opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(FETCH_TIMEOUT_MS)]) : AbortSignal.timeout(FETCH_TIMEOUT_MS);
   let res: Response;
@@ -94,6 +102,9 @@ async function fetchToImageFile(fetchUrl: string, srcUrl: string, opts: FetchUrl
       : t('That address could not be reached from this browser.'));
   }
   if (!res.ok) {
+    // Upstream failures come back from the proxy as 502; a 404 from the proxy route
+    // itself means this origin has no file proxy (static-only build or disabled route).
+    if (viaProxy && res.status === 404) throw new ProxyUnavailableError();
     // The proxy answers a JSON {error} we can surface verbatim (SSRF refusal,
     // "not an image", rate limit, and so on); a same-origin failure may not.
     let msg = '';
@@ -150,7 +161,18 @@ export async function fetchImageUrlAsFile(rawUrl: string, opts: FetchUrlOpts = {
     try { return await fetchToImageFile(url, url, opts); }
     catch (e) { if (sameOrigin || opts.signal?.aborted || e instanceof AddViaUrlError && !/could not|couldn't|failed to fetch|network|CORS/i.test(e.message)) throw e; /* else try the proxy */ }
   }
-  return fetchToImageFile(`${opts.anyType ? FILE_PROXY_PATH : IMAGE_PROXY_PATH}?url=${encodeURIComponent(url)}`, url, opts);
+  const encoded = encodeURIComponent(url);
+  if (opts.anyType) {
+    try {
+      return await fetchToImageFile(`${FILE_PROXY_PATH}?url=${encoded}`, url, opts, true);
+    } catch (error) {
+      if (error instanceof ProxyUnavailableError && IMAGE_URL_EXT.test(url)) {
+        return fetchToImageFile(`${IMAGE_PROXY_PATH}?url=${encoded}`, url, opts, true);
+      }
+      throw error;
+    }
+  }
+  return fetchToImageFile(`${IMAGE_PROXY_PATH}?url=${encoded}`, url, opts, true);
 }
 
 /** True for a string worth treating as a fetchable image address (not a search). */

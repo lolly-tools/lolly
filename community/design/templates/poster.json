@@ -3,6 +3,27 @@
   "name": "Poster",
   "category": "Posters",
   "description": "Type as the image, with one large bleed of colour.",
+  "$fields": {
+    "title": {
+      "label": "Headline",
+      "type": "text",
+      "required": true,
+      "max": 80
+    },
+    "body": {
+      "label": "Details",
+      "type": "text",
+      "max": 120
+    }
+  },
+  "$responsive": {
+    "reference": [1920, 1080],
+    "minType": "10pt",
+    "serves": {
+      "aspect": [0.5, 2.5],
+      "shortSide": 400
+    }
+  },
   "values": {
     "boxes": [
       {
@@ -16,7 +37,29 @@
         "shape": "rect",
         "bg": "var(--brand-surface, #ffffff)",
         "clipChildren": true,
-        "name": "Poster"
+        "name": "Poster",
+        "layout": "flex",
+        "layoutDirection": "column",
+        "layoutJustify": "space-between",
+        "layoutAlign": "start",
+        "layoutPadTop": 110,
+        "layoutPadRight": 110,
+        "layoutPadBottom": 90,
+        "layoutPadLeft": 110,
+        "$when": {
+          "square": {
+            "layoutPadTop": 96,
+            "layoutPadRight": 96,
+            "layoutPadBottom": 80,
+            "layoutPadLeft": 96
+          },
+          "portrait": {
+            "layoutPadTop": 140,
+            "layoutPadRight": 80,
+            "layoutPadBottom": 120,
+            "layoutPadLeft": 80
+          }
+        }
       },
       {
         "id": "disc",
@@ -28,7 +71,21 @@
         "rot": 0,
         "shape": "ellipse",
         "bg": "var(--brand-primary, #1e293b)",
-        "frame": "frame"
+        "frame": "frame",
+        "bleed": true,
+        "layoutAbsolute": true,
+        "layoutX": 1180,
+        "layoutY": 240,
+        "$when": {
+          "square": {
+            "layoutX": 540,
+            "layoutY": 440
+          },
+          "portrait": {
+            "layoutX": -180,
+            "layoutY": 1020
+          }
+        }
       },
       {
         "id": "dot",
@@ -40,7 +97,21 @@
         "rot": 0,
         "shape": "ellipse",
         "bg": "var(--brand-secondary, #94a3b8)",
-        "frame": "frame"
+        "frame": "frame",
+        "bleed": true,
+        "layoutAbsolute": true,
+        "layoutX": 1040,
+        "layoutY": 660,
+        "$when": {
+          "square": {
+            "layoutX": 400,
+            "layoutY": 720
+          },
+          "portrait": {
+            "layoutX": 680,
+            "layoutY": 820
+          }
+        }
       },
       {
         "id": "title",
@@ -48,19 +119,22 @@
         "x": 110,
         "y": 110,
         "w": 1320,
-        "h": 560,
+        "h": 500,
         "rot": 0,
         "shape": "rect",
         "text": "Bright ideas\nneed room.",
         "fg": "var(--brand-text, #0f172a)",
-        "fontSize": 196,
+        "fontSize": 168,
         "align": "left",
         "valign": "top",
         "weight": "500",
         "font": "display",
         "lineHeight": 1.04,
         "pad": 0,
-        "frame": "frame"
+        "frame": "frame",
+        "layoutW": "fill",
+        "layoutH": "fixed",
+        "$field": "title"
       },
       {
         "id": "body",
@@ -78,9 +152,12 @@
         "valign": "top",
         "weight": "400",
         "font": "sans",
-        "lineHeight": 1.04,
+        "lineHeight": 1.15,
         "pad": 0,
-        "frame": "frame"
+        "frame": "frame",
+        "layoutW": "fill",
+        "layoutH": "fixed",
+        "$field": "body"
       }
     ]
   },
@@ -90,85 +167,9 @@
       "name": "Square",
       "description": "A 1080 square for feeds.",
       "values": {
-        "boxes": [
-          {
-            "id": "frame",
-            "kind": "frame",
-            "x": 0,
-            "y": 0,
-            "w": 1080,
-            "h": 1080,
-            "rot": 0,
-            "shape": "rect",
-            "bg": "var(--brand-surface, #ffffff)",
-            "clipChildren": true,
-            "name": "Poster"
-          },
-          {
-            "id": "disc",
-            "kind": "box",
-            "x": 460,
-            "y": 420,
-            "w": 860,
-            "h": 860,
-            "rot": 0,
-            "shape": "ellipse",
-            "bg": "var(--brand-primary, #1e293b)",
-            "frame": "frame"
-          },
-          {
-            "id": "dot",
-            "kind": "box",
-            "x": 330,
-            "y": 700,
-            "w": 240,
-            "h": 240,
-            "rot": 0,
-            "shape": "ellipse",
-            "bg": "var(--brand-secondary, #94a3b8)",
-            "frame": "frame"
-          },
-          {
-            "id": "title",
-            "kind": "text",
-            "x": 72,
-            "y": 72,
-            "w": 940,
-            "h": 460,
-            "rot": 0,
-            "shape": "rect",
-            "text": "Bright ideas\nneed room.",
-            "fg": "var(--brand-text, #0f172a)",
-            "fontSize": 128,
-            "align": "left",
-            "valign": "top",
-            "weight": "500",
-            "font": "display",
-            "lineHeight": 1.04,
-            "pad": 0,
-            "frame": "frame"
-          },
-          {
-            "id": "body",
-            "kind": "text",
-            "x": 72,
-            "y": 960,
-            "w": 560,
-            "h": 60,
-            "rot": 0,
-            "shape": "rect",
-            "text": "Northwind Summit, 14 to 16 October",
-            "fg": "var(--brand-text, #0f172a)",
-            "fontSize": 30,
-            "align": "left",
-            "valign": "top",
-            "weight": "400",
-            "font": "sans",
-            "lineHeight": 1.04,
-            "pad": 0,
-            "frame": "frame"
-          }
-        ]
+        "__export_width": "1080",
+        "__export_height": "1080",
+        "__export_unit": "px"
       },
       "kind": "size"
     },
@@ -177,85 +178,9 @@
       "name": "Story",
       "description": "9:16 for social stories.",
       "values": {
-        "boxes": [
-          {
-            "id": "frame",
-            "kind": "frame",
-            "x": 0,
-            "y": 0,
-            "w": 1080,
-            "h": 1920,
-            "rot": 0,
-            "shape": "rect",
-            "bg": "var(--brand-surface, #ffffff)",
-            "clipChildren": true,
-            "name": "Poster"
-          },
-          {
-            "id": "disc",
-            "kind": "box",
-            "x": -240,
-            "y": 980,
-            "w": 1320,
-            "h": 1320,
-            "rot": 0,
-            "shape": "ellipse",
-            "bg": "var(--brand-primary, #1e293b)",
-            "frame": "frame"
-          },
-          {
-            "id": "dot",
-            "kind": "box",
-            "x": 700,
-            "y": 800,
-            "w": 300,
-            "h": 300,
-            "rot": 0,
-            "shape": "ellipse",
-            "bg": "var(--brand-secondary, #94a3b8)",
-            "frame": "frame"
-          },
-          {
-            "id": "title",
-            "kind": "text",
-            "x": 80,
-            "y": 180,
-            "w": 920,
-            "h": 620,
-            "rot": 0,
-            "shape": "rect",
-            "text": "Bright\nideas need\nroom.",
-            "fg": "var(--brand-text, #0f172a)",
-            "fontSize": 176,
-            "align": "left",
-            "valign": "top",
-            "weight": "500",
-            "font": "display",
-            "lineHeight": 1.04,
-            "pad": 0,
-            "frame": "frame"
-          },
-          {
-            "id": "body",
-            "kind": "text",
-            "x": 80,
-            "y": 1680,
-            "w": 860,
-            "h": 120,
-            "rot": 0,
-            "shape": "rect",
-            "text": "Northwind Summit, 14 to 16 October",
-            "fg": "var(--brand-on-primary, #ffffff)",
-            "fontSize": 44,
-            "align": "left",
-            "valign": "top",
-            "weight": "400",
-            "font": "sans",
-            "lineHeight": 1.04,
-            "pad": 0,
-            "frame": "frame"
-          }
-        ]
+        "__export_width": "1080",
+        "__export_height": "1920",
+        "__export_unit": "px"
       },
       "kind": "size"
     }

@@ -65,6 +65,7 @@ import { mountZoomHud } from '../components/zoom-hud.ts';
 import { startBatchExport } from '../lib/batch-job.ts';
 import { MULTI_EDIT_MIN, MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
 import { memberSaveValues, applySharedEdit, memberSelection, runtimeSaveValues, sessionSaveData, sessionSeedValues } from '../lib/multi-edit-lazy.ts';
+import { applySharedDesignFieldEdit, findSharedDesignFields, sharedDesignFieldModel } from '../lib/multi-edit-design-fields.ts';
 import { createSinglePreviewer } from '../lib/multi-edit-single.ts';
 import { printSheetCellUrl } from '../lib/print-sheet-cell.ts';
 import { setupMobileSheet } from '../lib/mobile-sheet.ts';
@@ -260,6 +261,8 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
   }
   const sharedMembersOf = (id: string): Member[] =>
     members.filter(m => (m.tool.manifest.inputs ?? []).some(i => i.id === id));
+  const sharedDesign = findSharedDesignFields(members, new Set(shared.map(s => s.id)));
+  const sharedCount = shared.length + sharedDesign.length;
 
   // ── Markup ──────────────────────────────────────────────────────────────────
   const cellHtml = (m: Member, i: number): string => {
@@ -339,8 +342,8 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
           <div class="me-search">
             <input type="search" placeholder="${escape(t('Filter inputs…'))}" aria-label="${escape(t('Filter inputs'))}" data-me-search>
           </div>
-          <details class="me-card me-card--shared" data-me-shared-card ${shared.length ? 'open' : ''} ${shared.length ? '' : 'hidden'}>
-            <summary><span class="me-card-title">${t('Shared')}</span><span class="me-card-count">${tn('1 input · applies to every design', '{n} inputs · applies to every design', { n: shared.length })}</span></summary>
+          <details class="me-card me-card--shared" data-me-shared-card ${sharedCount ? 'open' : ''} ${sharedCount ? '' : 'hidden'}>
+            <summary><span class="me-card-title">${t('Shared')}</span><span class="me-card-count">${tn('1 input · applies to every design', '{n} inputs · applies to every design', { n: sharedCount })}</span></summary>
             <div class="tool-inputs me-inputs" data-me-shared-panel></div>
           </details>
           ${members.map((m, i) => `
@@ -745,18 +748,27 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
   // setInput writes to every session that declares the input.
   const sharedPanel = viewEl.querySelector<PanelEl>('[data-me-shared-panel]');
   let sharedModelPrev: InputModelItem[] | null = null;
-  const sharedModel = (): InputModelItem[] =>
-    shared.flatMap(({ id, lead }) => {
+  const sharedModel = (): InputModelItem[] => [
+    ...shared.flatMap(({ id, lead }) => {
       // Lead runtimes are created up front, but createRuntime is async - a first
       // syncSidebar can run before it resolves. Skip until it does; ensureRuntime
       // re-runs scheduleSidebar on completion, so the item appears a frame later.
       const item = lead.runtime?.getModel().find(it => it.id === id);
       // showIf deps may live outside the shared set - always show shared items.
       return item ? [{ ...item, showIf: undefined }] : [];
-    });
+    }),
+    ...sharedDesignFieldModel(members, sharedDesign),
+  ];
   const fanRuntime = {
     manifest: members[0]?.tool.manifest,
     async setInput(id: string, value: InputValue): Promise<void> {
+      const designField = sharedDesign.find(f => f.id === id);
+      if (designField) {
+        const res = await applySharedDesignFieldEdit(members, designField, value);
+        if (!res.ok && res.error) announce(res.error, { assertive: true });
+        scheduleSidebar();
+        return;
+      }
       // A live cell applies the edit through its runtime (re-render → paint if near); a
       // still-frozen cell buffers it into m.values, so createRuntime seeds it when the
       // cell is finally built (lib/multi-edit-lazy.applySharedEdit, unit-tested).
@@ -777,7 +789,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
 
   function syncSidebar(): void {
     sidebarRaf = 0;
-    if (sharedPanel && shared.length) {
+    if (sharedPanel && sharedCount) {
       syncGuarded(() => { sharedModelPrev = syncInputs(sharedPanel, sharedModel(), sharedModelPrev, fanRuntime, host, () => { /* dirty set in fan-out */ }, sharedToolId); });
     }
     members.forEach((m, i) => {

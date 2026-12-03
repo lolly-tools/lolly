@@ -2394,8 +2394,20 @@ export async function createRuntime(
           if(captured?.background!==undefined)opts={...opts,background:captured.background};
         }
         if (pendingDesignIssues.size) throw new Error([...pendingDesignIssues.values()].join('\n'));
-        const size = designExportSize(tool.manifest.designTool, modelToValues(model), format, opts.width === undefined ? undefined : Number(opts.width), opts.height === undefined ? undefined : Number(opts.height));
-        opts = { ...opts, ...size };
+        const hookIssues = Array.isArray(extras.designIssues)
+          ? (extras.designIssues as Array<{ message?: unknown }>).map(i => String(i?.message ?? '')).filter(Boolean)
+          : [];
+        if (hookIssues.length) throw new Error(hookIssues.join('\n'));
+        const size = designExportSize(
+          tool.manifest.designTool,
+          modelToValues(model),
+          format,
+          opts.width,
+          opts.height,
+        );
+        if (!tool.manifest.designTool.responsive || (typeof opts.width !== 'string' && typeof opts.height !== 'string')) {
+          opts = { ...opts, ...size };
+        }
         if (!host.export.checkLayout) throw Object.assign(new Error('This tool needs a browser for text layout checks before export.'), { code: 'NEEDS_BROWSER' });
         if (extras.__lollyLayoutPreflight) {
           const { checkDesignLayoutReceipt } = await import('./design-tool/layout-preflight.ts');

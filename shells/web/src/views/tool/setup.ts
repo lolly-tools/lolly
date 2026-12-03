@@ -15,7 +15,7 @@ import { collabHistoryStamp } from '../../lib/collab-undo.ts';
  * a value (an event listener), goes through `tview.<module>.<fn>`. Extracted verbatim
  * from mountTool() by scripts/split-closure.ts.
  */
-import { annotateTemplate, canvasSizeOf, resizeDesignArtboards, designHasTimeline, hasDesignResponsive, diffDocuments, expandQuery, hasEncryptedState, inspectDocument, measureDocument, parseUrlState } from '@lolly/engine';
+import { annotateTemplate, canvasSizeOf, resizeDesignArtboards, designHasTimeline, hasDesignResponsive, readDesignResponsive, stageDesignDocument, prepareDesignTemplateValues, diffDocuments, expandQuery, hasEncryptedState, inspectDocument, measureDocument, parseUrlState } from '@lolly/engine';
 import type { Profile } from '@lolly-tools/core/host-v1';
 import type { InputValue, InputWriteOptions } from '../../../../../engine/src/inputs.js';
 import { buildInputModel, tokenRestoreRefsOf } from '../../../../../engine/src/inputs.ts';
@@ -825,7 +825,35 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
   // session's export size, in the same precedence the export bar seeds from, so a tool
   // that follows the size opens at that shape instead of laying out twice. The bar's
   // own value (a size select, a remembered export) arrives through refreshCanvasPreview.
-  const sizeFields = tview.tool.manifest.render.dims !== false && !tview.tool.manifest.designTool;
+  const sizeFields = tview.tool.manifest.render.dims !== false && (!tview.tool.manifest.designTool || !!tview.tool.manifest.designTool.responsive);
+  if (toolId === 'design' && (Object.hasOwn(tview.initialValues, '$fields') || Object.hasOwn(tview.initialValues, '$responsive') || Object.hasOwn(tview.initialValues, '__designTool'))) {
+    try {
+      const prepared = prepareDesignTemplateValues(tview.initialValues);
+      tview.initialValues = { ...tview.initialValues, ...(prepared.values as Record<string, InputValue>) };
+    } catch { /* keep raw values when malformed */ }
+  }
+  if (toolId === 'design' && hasDesignResponsive(tview.initialValues)) {
+    const reqW = tview.urlWidth || Number(tview.initialValues.__export_width) || 0;
+    const reqH = tview.urlHeight || Number(tview.initialValues.__export_height) || 0;
+    const rawUnit = tview.urlUnit || (tview.initialValues.__export_unit as string | undefined) || 'px';
+    if (reqW > 0 && reqH > 0) {
+      try {
+        const resp = readDesignResponsive(tview.initialValues);
+        const reqPx = canvasSizeOf(reqW, reqH, rawUnit);
+        if (resp && reqPx && (Math.abs(reqPx.width - resp.reference[0]) > 0.5 || Math.abs(reqPx.height - resp.reference[1]) > 0.5)) {
+          const stageUnit = (['px', 'mm', 'cm', 'in', 'pt'].includes(rawUnit) ? rawUnit : 'px') as 'px' | 'mm' | 'cm' | 'in' | 'pt';
+          const stageW = stageUnit === rawUnit ? reqW : reqPx.width;
+          const stageH = stageUnit === rawUnit ? reqH : reqPx.height;
+          const staged = await stageDesignDocument(
+            tview.initialValues,
+            { id: 'open', label: 'Open', width: stageW, height: stageH, unit: stageUnit, dpi: tview.urlDpi || (stageUnit === 'px' ? 96 : 300) },
+            { layout: tview.host.layout, solved: true },
+          );
+          tview.initialValues.boxes = staged.values.boxes as InputValue;
+        }
+      } catch { /* fall back to reference geometry */ }
+    }
+  }
   // A document with a timeline keeps a size as the output's size: the composition is scaled.
   const fixedDesignFrames = toolId === 'design' && !hasDesignResponsive(tview.initialValues) && Array.isArray(tview.initialValues.boxes) && !designHasTimeline(tview.initialValues.boxes) && tview.initialValues.boxes.some(row => row && typeof row === 'object' && 'kind' in row && row.kind === 'frame');
   if (fixedDesignFrames) {
