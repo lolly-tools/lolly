@@ -20,6 +20,8 @@ const EXPECTED: readonly string[] = [
   'hasDesignResponsive', 'stageDesignDocument', 'DesignStageOptions', 'DesignStageResult', 'DesignStageFinding',
   // Additive 1.388: page flow, a `$flow` grid across pages (plan 377).
   'hasDesignFlow', 'designFlowItemsFromTable',
+  // Additive 1.397: a flow's slots, longest field values, the size sweep and the proof sheet (plan 377).
+  'designFlowSlots', 'designFieldLongestValues', 'designSweepSizes', 'designProofSheet', 'DesignProofEntryV1', 'DesignProofFindingV1',
   'readCommunication', 'savedCommunication', 'communicationsReading', 'communicationsOf', 'communicationIssues',
   'CommunicationsReading', 'CommunicationProblem', 'CommunicationIssue', 'CommunicationV1',
   // Additive 1.357: baked animation clips in 3D Studio (clip time and the bounds sample times).

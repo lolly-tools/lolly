@@ -71,7 +71,8 @@ Usage:
               [--source=<deck.pptx|deck.pdf|inventory.json>] [--edits=<edits.json>]
               [--file=<tokens.json>] [--theme=<name> | --themes=<a,b|all>]
               [--kit=<partner-kit.json>]
-              [--size=<width>x<height> | --sizes=<size set>]
+              [--size=<width>x<height> | --sizes=<size set>] [--limits] [--sweep]
+              [--proof=<proof.pdf|.svg|.png>]
               [--browser=auto|off|require] [--page-cap=N] [--ocr] [--strict] [--json]
 
 Input:
@@ -103,6 +104,12 @@ Options:
                      and then checked. Default: the size the template was drawn at
   --sizes=<size set> stage and check at every size of a size set the design system
                      declares. Each finding says which size
+  --limits           stage each size again with every field at its longest allowed
+                     value (its max); those findings say fieldValues "longest"
+  --sweep            also check six aspects from 9:16 to 3:1 at the smallest and
+                     largest area checked, each one the template serves
+  --proof=<file>     draw every staged size on one sheet, findings beside each:
+                     .pdf, .svg or .png
   --browser=auto|off|require
                      the render family opens the document in the web shell. auto uses
                      it when it is there, off skips it, require exits 3 without it

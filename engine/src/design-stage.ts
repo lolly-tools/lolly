@@ -77,6 +77,14 @@ function responsive(value: unknown): { reference: [number, number]; minType: str
   return { reference: value.reference, minType: value.minType, serves: { aspect: value.serves.aspect, shortSide: value.serves.shortSide } };
 }
 
+/** A document's `$responsive` record, read and checked; null when the document has none. */
+export function readDesignResponsive(doc: unknown): { reference: [number, number]; minType: string; serves: { aspect: [number, number]; shortSide: number } } | null {
+  if (!hasDesignResponsive(doc)) return null;
+  const source = doc as Row;
+  const holder = record(source.values) ? source.values : source;
+  return responsive(holder.$responsive ?? source.$responsive);
+}
+
 /**
  * Staging is disposable. The caller exports only a result with no findings. A document
  * with a `$flow` grid is staged a page at a time (design-flow.ts), with or without

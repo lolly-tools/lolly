@@ -215,6 +215,19 @@ function readFlow(doc: unknown): Flow {
 }
 
 /**
+ * The slots a document's `$flow` fills, each with the kind of layer its value fills, and
+ * the span fields an item may give. Null for a document with no `$flow`.
+ */
+export function designFlowSlots(doc: unknown): { grid: string; slots: Array<{ slot: string; kind: string }>; spans: string[] } | null {
+  if (!hasDesignFlow(doc)) return null;
+  const flow = readFlow(doc);
+  const slots = flow.cell.flatMap(template => (typeof template.slot === 'string'
+    ? [{ slot: template.slot, kind: typeof template.kind === 'string' && template.kind ? template.kind : template.$style !== undefined || template.text !== undefined ? 'text' : template.image !== undefined ? 'image' : template.$d !== undefined || template.$points !== undefined ? 'path' : 'box' }]
+    : []));
+  return { grid: flow.grid, slots, spans: [...SPANS] };
+}
+
+/**
  * Items for a document's `$flow` from a table whose first row lists the slots, as a
  * CSV of rows reads. A column may also be `layoutColumnSpan` or `layoutRowSpan`. An
  * empty cell leaves that slot's layer out of the item; a slot with no column keeps the

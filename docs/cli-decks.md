@@ -215,9 +215,15 @@ A grid in the template can carry `$flow`, a cell repeated for each row of a CSV 
 lolly run design --document=offers.json --rows=offers.csv --width=210 --height=297 --unit=mm --export=pdf --output=offers.pdf
 ```
 
-The page size sets the columns and rows, from the room the grid has over the smallest cell the flow gives, so thirteen offers make two A4 pages or one A3 page from one document. The file's first row lists the cell's slots, and an empty cell leaves that layer out. A row with no room starts a copy of the artboard, whose layers take ids ending `-p2`, `-p3` and so on.
+The page size sets the columns and rows, from the room the grid has over the smallest cell the flow gives, so thirteen offers make two A4 pages or one A3 page from one document. The file's first row lists the cell's slots, and an empty cell leaves that layer out; `lolly schema offers.json` lists the slots. A row with no room starts a copy of the artboard, whose layers take ids ending `-p2`, `-p3` and so on.
 
 `lolly check card.json` stages the document and then runs every family on the staged layers. It checks at `--size=<width>x<height>`, at every size of `--sizes=<size set>`, or at the size the template was drawn at when you give neither. Each finding carries `size`, and a size the template refuses appears as an error for that size while the other sizes are still checked. A document with no `$responsive` record draws only the sizes its own artboards have.
+
+`--limits` stages every size a second time with each field at its longest allowed value, and those findings carry `fieldValues: "longest"`. `--sweep` adds six aspects from 9:16 to 3:1 at the smallest and largest area of the sizes checked, each one the template serves. `--proof=proof.pdf` draws every staged size on one sheet, at its own size, with its findings beside it, so a person can read the whole check on one page:
+
+```bash
+lolly check card.json --sizes=notice --file=tokens.json --limits --sweep --proof=proof.pdf
+```
 
 ::: note A placeholder picture has no bytes until you package
 A placeholder picture such as `photo:title` gets its bytes only when `lolly package --asset` writes the `.lolly`. Before that, `run design --document` draws the slide without the picture and warns `Asset not in catalog: photo:title`, `--asset` is refused there and `check` lists it as a `brand.asset.review` finding, because it is not one of the design system's asset ids. To preview or check a document with its pictures, package it first and run or check the `.lolly`.
@@ -318,6 +324,7 @@ A check never reports clean on what it did not read. An export page with no text
 - `--theme=<name>` is the token theme the document is checked in; a theme the design system does not declare is a usage error.
 - `--themes=<a,b|all>` checks in several themes in one report. The render, brand and Lolly Verify families run once per theme and each finding carries `theme`. Structure and fidelity run once. A link that does not resolve in a theme is `brand.token-link.unresolved`. `--theme` and `--themes` together are refused.
 - `--size=<width>x<height>` and `--sizes=<size set>` choose the sizes a responsive document is staged and checked at ([One template, any size](#one-template-any-size)). On a document with fixed artboards either flag is a usage error.
+- `--limits` stages each size a second time with every field at its longest allowed value, `--sweep` adds six aspects from 9:16 to 3:1, and `--proof=proof.pdf` draws every staged size on one sheet with its findings beside it ([One template, any size](#one-template-any-size)).
 - `--page-cap=<n>` limits how many artboards or pages Lolly Verify reads (1 to 100).
 - `--kit=<partner-kit.json>` measures the document's partner marks against a partner kit: its minimum size, clear space and treatments. Each finding is a brand review (`brand.mark.min-size`, `brand.mark.clear-space` or `brand.mark.treatment`) and never an error. The CLI does not know the proportions of the partner's logo, so a logo contained in its box is placed only roughly: a box under the minimum size is still a finding, and a clear space or ground the check cannot settle is listed as not measured in the brand family's reason. A kit that does not read as `partner-kit-v1` is a usage error.
 - On a standalone CLI with no design system, the brand family is `unavailable`. With `--kit` the brand family still runs, on the partner kit alone.

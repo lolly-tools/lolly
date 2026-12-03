@@ -218,11 +218,27 @@ sizes are still attempted. Refusals cover `serves`, type below `minType`, text
 overflow, a held member without room, minimum dimensions and artboard bounds.
 A 728 by 90 strip is outside this example's aspect and short-side ranges.
 
-Responsive staging is available through this CLI run and the engine's
-`stageDesignDocument`. It is not an app control or a `check --sizes` feature.
+Responsive staging is available through this CLI run, `lolly check` and the
+engine's `stageDesignDocument`. It is not an app control.
 Documents without `$responsive` or `$flow` keep their existing lowering and
 exports; a size set selects an existing matching artboard there. Staged results contain
 stored geometry, with the authoring keys and solved layout fields removed.
+
+`lolly check card.json --sizes=notice --file=tokens.json --limits --sweep --proof=proof.pdf`
+checks the sizes nobody looked at. `--limits` stages every size a second time with
+each field at its longest allowed value: a text field gets its sample's words
+repeated to exactly its `max` characters, a number field its `max`. Those findings
+carry `fieldValues: "longest"` and the others `"samples"`, and a field with no
+`max` is listed once as `design.field.unbounded`. `--sweep` adds six aspects,
+evenly by ratio from 9:16 to 3:1, at the smallest and the largest area of the sizes
+checked; an aspect the template does not serve is left out and listed as
+`design.sweep.unserved`, and a sweep size is named by its width and height in px.
+`--proof` writes one sheet (PDF, SVG or PNG by the file's extension) with every
+staging drawn at its own size and its findings beside it; a staging that stopped
+before a layout is drawn as an outline of its size. The proof exports through the
+same path as `lolly run design`, so a picture that path cannot draw without a
+browser stops a PDF proof there too. MCP's `lolly_check` takes `limits` and
+`sweep`, and `lolly_look` takes `size` or `sizes` and looks at each staged size.
 
 ### Rows across pages: `$flow`
 
@@ -258,7 +274,8 @@ are `$field`, `$text` and `$line`. `items` are a `$grid`'s items, and an item
 object may also give `layoutColumnSpan` and `layoutRowSpan`.
 
 Items are placed first-fit in reading order, so a later, narrower item may
-fill a gap an earlier, wider one left on its page. An item with no room starts
+fill a gap an earlier, wider one left on its page; otherwise the items keep their
+order. An item with no room starts
 the next page: a copy of the artboard to the right of the last one, whose
 layers take ids ending `-p2`, `-p3` and on. A cell keeps the ids of its item's
 number on every page (`offers-cell9`, `offers-name9`). Each page is staged on
@@ -273,7 +290,8 @@ size.
 `lolly run design --document=offers.json --rows=offers.csv --width=210 --height=297 --unit=mm --export=pdf --output=offers.pdf`
 takes the items from a CSV or TSV file whose first row lists the slots, in
 place of `items`. An empty cell leaves that slot's layer out of its item, and a
-column that is not a slot is refused before anything is drawn. Thirteen rows
+column that is not a slot is refused before anything is drawn. `lolly schema offers.json`
+lists the slots as the schema's `rows` definition. Thirteen rows
 give two A4 pages of nine and four, and one A3 page. The terminal prints a
 note with the number of pages, columns and rows.
 

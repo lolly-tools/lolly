@@ -16,6 +16,8 @@ import {
   createDesignLayoutMeasurer,
   createTokenSet,
   designBrief,
+  designFieldLongestValues,
+  designSweepSizes,
   hasDesignFlow,
   hasDesignResponsive,
   measureDesignText,
@@ -73,18 +75,13 @@ function stagedBytes(doc: Row, values: Row): Uint8Array {
 }
 
 /**
- * Check a responsive document at each size. `check` is `checkFile` itself, called on
- * each staged document with no sizes.
+ * Stages a responsive or flowing document at a size, in the design system and theme a
+ * check reads, as `lolly check` does: shared with the MCP looking tools.
  */
-export async function checkResponsiveDocument(
+export async function designStager(
   doc: Row,
-  bytes: Uint8Array,
-  name: string,
-  opts: CheckFileOptionsV1,
-  check: (bytes: Uint8Array, name: string, opts: CheckFileOptionsV1) => Promise<CheckReportV1>,
-  sha256: (bytes: Uint8Array) => string,
-): Promise<CheckReportV1> {
-  const { sizes: _sizes, ...rest } = opts;
+  opts: Pick<CheckFileOptionsV1, 'designSystem' | 'catalog' | 'theme' | 'themes'>,
+): Promise<(size: ResolvedSizeEntryV1 | undefined, fields?: Record<string, unknown>) => ReturnType<typeof stageDesignDocument>> {
   const ds = opts.designSystem ?? null;
   const firstTheme = opts.theme ?? (Array.isArray(opts.themes) ? opts.themes[0] : undefined);
   let brief: unknown = null;
@@ -97,49 +94,108 @@ export async function checkResponsiveDocument(
   const { createNodeTextShaper, measureFontsFromBrief } = await import('./text-measure.ts');
   const fonts = measureFontsFromBrief(brief), shaper = createNodeTextShaper();
   const evaluate = createDesignLayoutEvaluator(await loadLayoutKernel(), createDesignLayoutMeasurer(shaper, fonts, JSON.stringify(fonts), undefined, true));
-  const asked: Array<ResolvedSizeEntryV1 | undefined> = opts.sizes?.length ? [...opts.sizes] : [undefined];
+  return (size, fields) => stageDesignDocument(doc, size, {
+    brief,
+    ...(firstTheme ? { theme: firstTheme } : {}),
+    ...(tokens ? { tokens } : {}),
+    ...(opts.themes !== undefined ? { themes: opts.themes } : {}),
+    ...(fields ? { fields } : {}),
+    layout: { evaluate: request => evaluate(request.boxes, request.tracks) },
+    measure: row => measureDesignText(textMeasureSpecOfRow(row, fonts), shaper),
+  });
+}
+
+/**
+ * Check a responsive document at each size. `check` is `checkFile` itself, called on
+ * each staged document with no sizes.
+ */
+export async function checkResponsiveDocument(
+  doc: Row,
+  bytes: Uint8Array,
+  name: string,
+  opts: CheckFileOptionsV1,
+  check: (bytes: Uint8Array, name: string, opts: CheckFileOptionsV1) => Promise<CheckReportV1>,
+  sha256: (bytes: Uint8Array) => string,
+): Promise<CheckReportV1> {
+  const { sizes: _sizes, limits: _limits, sweep: _sweep, onStaged: _onStaged, ...rest } = opts;
+  const ds = opts.designSystem ?? null;
+  const stage = await designStager(doc, opts);
+  // Plan 377: the sweep's sizes follow the sizes asked, and `--limits` stages each size twice.
+  const sweep = opts.sweep ? designSweepSizes(doc, opts.sizes ?? []) : null;
+  const asked: Array<ResolvedSizeEntryV1 | undefined> = [...(opts.sizes?.length ? opts.sizes : [undefined]), ...(sweep?.sizes ?? [])];
+  const marked = (fieldValues: 'samples' | 'longest') => (finding: CheckFindingV1): CheckFindingV1 => (opts.limits ? { ...finding, fieldValues } : finding);
+  const refusals = (findings: Awaited<ReturnType<typeof stage>>['findings'], label: string, fieldValues: 'samples' | 'longest'): CheckFindingV1[] =>
+    findings.map((finding): CheckFindingV1 => marked(fieldValues)({
+      code: `design.${kebab(finding.code)}`,
+      family: 'structure',
+      severity: 'error',
+      message: finding.message,
+      ...(finding.id ? { layerId: finding.id } : {}),
+      size: label,
+      suggestion: fieldValues === 'longest'
+        ? 'Change the template so the layer has room for the longest value its field allows, or lower the field\'s max.'
+        : 'Change the template so the layer has room at this size, or leave the size out of what the template serves.',
+      origin: { checker: 'design-authoring', id: kebab(finding.code) },
+    }));
   const runs: SizedReport[] = [];
-  for (const size of asked) {
+  const extra: CheckFindingV1[] = [];
+  if (sweep?.unserved.length) {
+    extra.push({
+      code: 'design.sweep.unserved', family: 'structure', severity: 'info',
+      message: `The sweep left out ${sweep.unserved.map(aspect => `${Math.round(aspect * 100) / 100}:1`).join(' and ')}, which this template does not serve.`,
+      origin: { checker: 'design-authoring', id: 'sweep.unserved' },
+    });
+  }
+  for (const [index, size] of asked.entries()) {
     const label = size?.id ?? referenceLabel(doc);
-    let staged: Awaited<ReturnType<typeof stageDesignDocument>>;
+    let staged: Awaited<ReturnType<typeof stage>>;
     try {
-      staged = await stageDesignDocument(doc, size, {
-        brief,
-        ...(firstTheme ? { theme: firstTheme } : {}),
-        ...(tokens ? { tokens } : {}),
-        ...(opts.themes !== undefined ? { themes: opts.themes } : {}),
-        layout: { evaluate: request => evaluate(request.boxes, request.tracks) },
-        measure: row => measureDesignText(textMeasureSpecOfRow(row, fonts), shaper),
-      });
+      staged = await stage(size);
     } catch (error) {
       // Keys that cannot be read are the same at every size: the plain check reports their path once.
       return check(bytes, name, { ...rest, stagingError: error instanceof Error ? error.message : String(error) });
     }
+    const longest = opts.limits ? designFieldLongestValues(staged.inputs) : null;
+    if (longest && index === 0) {
+      for (const id of longest.unbounded) extra.push(marked('longest')({
+        code: 'design.field.unbounded', family: 'structure', severity: 'info',
+        message: `Field "${id}" has no max, so it has no longest value; it was checked with its sample only.`,
+        suggestion: 'Give the field a max in $fields, so a check can stage its longest value.',
+        origin: { checker: 'design-authoring', id: 'field.unbounded' },
+      }));
+    }
     if (staged.findings.length) {
-      runs.push({
-        label,
-        refused: staged.findings.map((finding): CheckFindingV1 => ({
-          code: `design.${kebab(finding.code)}`,
-          family: 'structure',
-          severity: 'error',
-          message: finding.message,
-          ...(finding.id ? { layerId: finding.id } : {}),
-          size: label,
-          suggestion: 'Change the template so the layer has room at this size, or leave the size out of what the template serves.',
-          origin: { checker: 'design-authoring', id: kebab(finding.code) },
-        })),
-      });
+      const refused = refusals(staged.findings, label, 'samples');
+      runs.push({ label, refused });
+      opts.onStaged?.({ label, ...(size ? { size } : {}), fieldValues: 'samples', values: staged.values, findings: refused });
+    } else {
+      const report = await check(stagedBytes(doc, staged.values), name, rest);
+      const notes = staged.notes.map((note): CheckFindingV1 => ({
+        code: `design.${note.code}`, family: 'structure', severity: 'info', message: note.message,
+        path: note.path.replace(/^\/values(?=\/|$)/, '') || '/', origin: { checker: 'design-authoring', id: note.code },
+      }));
+      const findings = [...notes, ...report.findings].map(finding => marked('samples')({ ...finding, size: label }));
+      runs.push({ label, report: { ...report, findings } });
+      opts.onStaged?.({ label, ...(size ? { size } : {}), fieldValues: 'samples', values: staged.values, findings });
+    }
+    // A size the template does not serve is refused the same way with any values.
+    if (!longest || !Object.keys(longest.values).length || staged.findings.some(finding => finding.code.startsWith('responsive.serves'))) continue;
+    let filled: Awaited<ReturnType<typeof stage>>;
+    try {
+      filled = await stage(size, longest.values);
+    } catch (error) {
+      extra.push(marked('longest')({
+        code: 'design.authoring.invalid', family: 'structure', severity: 'error', size: label,
+        message: error instanceof Error ? error.message : String(error), origin: { checker: 'design-authoring', id: 'authoring.invalid' },
+      }));
       continue;
     }
-    const report = await check(stagedBytes(doc, staged.values), name, rest);
-    const notes = staged.notes.map((note): CheckFindingV1 => ({
-      code: `design.${note.code}`, family: 'structure', severity: 'info', message: note.message,
-      path: note.path.replace(/^\/values(?=\/|$)/, '') || '/', origin: { checker: 'design-authoring', id: note.code },
-    }));
-    runs.push({ label, report: { ...report, findings: [...notes, ...report.findings].map(finding => ({ ...finding, size: label })) } });
+    const found = refusals(filled.findings, label, 'longest');
+    extra.push(...found);
+    opts.onStaged?.({ label, ...(size ? { size } : {}), fieldValues: 'longest', values: filled.values, findings: found });
   }
 
-  const findings = runs.flatMap(run => run.refused ?? run.report!.findings);
+  const findings = [...runs.flatMap(run => run.refused ?? run.report!.findings), ...extra];
   const families = {} as Record<CheckFamily, CheckFamilyStateV1>;
   for (const family of FAMILIES) {
     const states = runs.map(run => run.report?.families[family]);
@@ -157,6 +213,8 @@ export async function checkResponsiveDocument(
   }
   const outcomes: Array<{ outcome: CheckOutcomeV1; exitCode: CheckExitCodeV1 }> = runs.map(run =>
     run.report ? { outcome: run.report.outcome, exitCode: run.report.exitCode } : { outcome: 'refused', exitCode: 4 });
+  // A longest value that has no room refuses the template as a size would.
+  if (extra.some(finding => finding.severity === 'error')) outcomes.push({ outcome: 'refused', exitCode: 4 });
   const worst = WORST_FIRST.map(code => outcomes.find(o => o.exitCode === code)).find(Boolean) ?? outcomes[0]!;
   const first = runs.find(run => run.report)?.report;
   const summary = {

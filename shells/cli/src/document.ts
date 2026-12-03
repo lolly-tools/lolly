@@ -48,7 +48,8 @@ export async function documentCli(command: string, positionals: string[], flags:
     if (!positionals[0]) throw new Error('usage: lolly schema <tool-id>');
     if (positionals[0].toLowerCase().endsWith('.json')) {
       const { lowerDesignDocument } = await import('./authoring.ts');
-      const lowered = await lowerDesignDocument(await jsonFile(positionals[0]), { what: 'schema', file: flags.file });
+      const doc = await jsonFile(positionals[0]);
+      const lowered = await lowerDesignDocument(doc, { what: 'schema', file: flags.file });
       const tool = await loadToolOrThrow('design', readToolFile);
       value = documentSchema({ ...tool.manifest, inputs: lowered.inputs.map(field => field.input) as typeof tool.manifest.inputs });
       const properties = (value as { properties: Record<string, Record<string, unknown>> }).properties;
@@ -56,6 +57,27 @@ export async function documentCli(command: string, positionals: string[], flags:
         const property = properties[input.id]!;
         if (input.step !== undefined) property.step = input.step;
         if (input.options) property.oneOf = input.options.map(option => ({ const: option.value, title: option.label }));
+      }
+      // Plan 377: the rows a `$flow` grid takes (`--rows`), one object a row, keyed by slot.
+      const { designFlowSlots } = await import('@lolly/engine');
+      const flow = designFlowSlots(doc);
+      if (flow) {
+        const schema = value as Record<string, unknown>;
+        schema.$defs = {
+          ...(schema.$defs && typeof schema.$defs === 'object' ? schema.$defs : {}),
+          rows: {
+            type: 'array',
+            description: `The rows --rows reads into the $flow grid "${flow.grid}": a CSV or TSV whose first row lists these slots. An empty cell leaves that layer out.`,
+            items: {
+              type: 'object',
+              properties: {
+                ...Object.fromEntries(flow.slots.map(({ slot, kind }) => [slot, { type: ['string', 'null'], description: `Fills the ${kind} layer.` }])),
+                ...Object.fromEntries(flow.spans.map(span => [span, { type: 'integer', minimum: 1 }])),
+              },
+              additionalProperties: false,
+            },
+          },
+        };
       }
     } else value = documentSchema(await loadToolOrThrow(positionals[0], readToolFile));
   } else if (command === 'diff') {

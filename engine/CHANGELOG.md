@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.397.0
+
+- Check and proof (plan 377). `designFieldLongestValues` gives each field of a document its longest allowed value: a text field its sample's words repeated to exactly its `max` characters, a number field its `max`. A field with no `max` is listed as unbounded; a picture, a colour or a choice keeps its sample. `designSweepSizes` gives six aspects, evenly by ratio from 9:16 to 3:1, at the smallest and the largest area of the sizes asked (the reference size when none is), leaving out an aspect the template does not serve and enlarging a size whose short side is under `shortSide`. `designProofSheet` lays every staging of a check on one artboard, each page drawn at its own size with an outline, the size and its findings beside it, as an authoring document for the caller to lower and export. `readDesignResponsive` reads a document's `$responsive` record.
+- `designFlowSlots` lists the slots a document's `$flow` fills, for `lolly schema`.
+- The SDK's `CheckFindingV1` gains the optional `fieldValues` (`samples` or `longest`), set when a check stages each size twice; the report schema carries it. Reports of every existing check are unchanged. HostV1 is unchanged.
+
 ## 1.388.0
 
 - Page flow (plan 377). A Design grid container takes `$flow`: a cell box and cell templates, the smallest cell (`minCell`, px that scale with a `$responsive` page or held lengths such as `"60mm"`), the items, and `overflow: "pages"`. Staging solves the grid empty at the asked size, and its room inside its padding over the smallest cell gives a page's columns and rows, so one document answers A4 and A3 with different column counts. Items are placed first-fit in reading order with their own `layoutColumnSpan` and `layoutRowSpan`; an item with no room starts a copy of the artboard, laid to the right, whose layers take ids ending `-p2`, `-p3` and on, while each cell keeps the ids of its item's number. Each page is staged on its own, so every staging check holds on every page, and a field drives its layer on every page. A document with no `$responsive` flows at its artboard's own size and leaves stored geometry. The row cap holds over every page.
