@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { catalogFile, contentRoots, contentUrlFile } from './content-roots.ts';
 import { shapingSegments } from './text-bidi.ts';
 import { fillSegments } from './fallback-fonts.ts';
-import { readNodeFontTable, tableFont } from './pack-fonts.ts';
+import { readNodeFontTable, tableFont, tableStandIn } from './pack-fonts.ts';
 
 import type { AssetsAPI, TextAPI, TextPathCluster } from '@lolly-tools/core/host-v1';
 import { createTextCompositionAPI } from './text-composition.ts';
@@ -475,7 +475,9 @@ export function createNodeTextAPI({ repoRoot, assets, parseXml }: { repoRoot: st
       const weight = Math.min(900, Math.max(100, Number(opts?.weight) || 400));
       const italic = Boolean(opts?.italic);
       const matches = (await scanDiskFaces(repoRoot)).filter(f => f.family === want && f.italic === italic);
-      if (!matches.length) return null;
+      // No file anywhere: a font row may give a stand-in for the family (plan 376). The
+      // result carries the stand-in's family as `standIn`, read with `fontStandInOf`.
+      if (!matches.length) return (await scanDiskFaces(repoRoot)).some(f => f.family === want) ? null : tableStandIn(await table, family, opts) ?? null;
       // Faces scan in fontDirs() order, so the first match's dir is the highest-
       // precedence one carrying this family. The catalog's brand faces shadow
       // a same-named platform face. Within that dir a variable face covers

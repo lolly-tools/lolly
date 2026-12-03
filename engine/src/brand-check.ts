@@ -6,6 +6,7 @@ import { colorToHexString, parseColor } from './css-color.ts';
 import { brandContext } from './brand-context.ts';
 import { parseTreatedAssetId, stripAssetModifiers } from './photo-treatment.ts';
 import { AUTO_ASSET_THEME, parseThemedAssetId } from './icon-theme.ts';
+import { fontStandInNotice } from './font-assets.ts';
 
 export interface BrandFix { layerId: string; field: string; before: unknown; after: string }
 export interface BrandFinding {
@@ -29,6 +30,8 @@ export interface BrandFinding {
   company?: string;
   /** Other layers a `mark` finding names: those inside the clear space, or the photo beneath. */
   related?: string[];
+  /** A `font` finding about the file a family is drawn from (plan 376); `message` holds its sentence. */
+  fontFile?: 'no-file' | 'stand-in';
 }
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const valueText = (v: unknown): string => typeof v === 'string' ? v : record(v) && typeof v.ref === 'string' ? v.ref : '';
@@ -56,7 +59,45 @@ export interface BrandCheckGuestOpts {
   guest?: { colours?: readonly string[]; assets?: readonly string[] };
 }
 
-export function checkBrandDesign(boxes: unknown, doc: unknown, opts: { theme?: string } & BrandCheckCatalogOpts & BrandCheckGuestOpts = {}) {
+/**
+ * What the host draws each family with (plan 376), keyed by the family in lower case: its
+ * own font file (`{}`), a stand-in a font row gives (`{ standIn }`, with `shared` when the
+ * row is in a shared root, which Lolly supplies), or no file at all (`null`). A family left
+ * out is not judged. `brandCheckFontFamilies` lists the families a document asks for, so a
+ * host can answer for each before the check runs.
+ */
+export interface BrandCheckFontOpts {
+  fontFiles?: ReadonlyMap<string, { standIn?: string; shared?: boolean } | null>;
+}
+
+/** CSS generic families and keywords a host maps to a face of its own choosing. */
+const GENERIC_FAMILY = /^(?:serif|sans-serif|monospace|cursive|fantasy|system-ui|math|emoji|fangsong|ui-[a-z-]+|inherit|initial|unset|-.*)$/i;
+
+/** The family a text layer asks for first, as written, after its font role or token resolves. */
+function askedFamily(row: Record<string, unknown>, tokens: ReturnType<typeof createTokenSet>): string | undefined {
+  const font = valueText(row.font) || 'sans';
+  const role = ({ sans: 'font.brand', display: 'font.display', mono: 'font.mono' } as Record<string, string>)[font];
+  const path = aliasPath(font) ?? role;
+  if (path && !tokens.has(path)) return undefined;
+  const resolved = path ? tokens.resolve(path) : font;
+  const first = (Array.isArray(resolved) ? resolved : [resolved]).flatMap(value =>
+    typeof value === 'string' ? value.split(',').map(name => name.replace(/["']/g, '').trim()).filter(Boolean) : [])[0];
+  return first && !GENERIC_FAMILY.test(first) ? first : undefined;
+}
+
+/** The families a document's visible text layers ask for first, once each, in layer order. */
+export function brandCheckFontFamilies(boxes: unknown, doc: unknown, opts: { theme?: string } = {}): string[] {
+  const tokens = createTokenSet(doc, opts);
+  const out = new Map<string, string>();
+  for (const row of (Array.isArray(boxes) ? boxes.filter(record) : []).slice(0, 5000)) {
+    if (row.hidden === true || row.hidden === 'true' || !row.text) continue;
+    const family = askedFamily(row, tokens);
+    if (family && !out.has(family.toLowerCase())) out.set(family.toLowerCase(), family);
+  }
+  return [...out.values()];
+}
+
+export function checkBrandDesign(boxes: unknown, doc: unknown, opts: { theme?: string } & BrandCheckCatalogOpts & BrandCheckGuestOpts & BrandCheckFontOpts = {}) {
   const context = brandContext(doc, opts);
   const tokens = createTokenSet(doc, opts);
   const findings: BrandFinding[] = [];
@@ -71,6 +112,7 @@ export function checkBrandDesign(boxes: unknown, doc: unknown, opts: { theme?: s
   const guestColours = new Set((Array.isArray(opts.guest?.colours) ? opts.guest.colours : []).map(c => { const p = parseColor(String(c)); return p && p.alpha > 0 ? colorToHexString({ ...p, alpha: 1 }).toLowerCase() : ''; }).filter(Boolean));
   const guestAssets = new Set((Array.isArray(opts.guest?.assets) ? opts.guest.assets : []).filter(id => typeof id === 'string'));
   let uploads = 0;
+  const fontFilesSaid = new Set<string>();
   const nearest = new Map<string, { path: string; value: string; distance: number }>();
   const rows = Array.isArray(boxes) ? boxes.filter(record) : [];
   if (!Array.isArray(boxes)) findings.push({ id: 'brand.document', kind: 'coverage', status: 'unknown', label: 'No readable composition.' });
@@ -132,6 +174,16 @@ export function checkBrandDesign(boxes: unknown, doc: unknown, opts: { theme?: s
       else {
         checked.fonts++;
         if (resolvedFamilies.some(name => !allowedFonts.has(name))) add('font', 'font', 'review', font, context.fonts[0]?.value, tokens.has('font.brand') ? 'sans' : undefined);
+      }
+      // Whether the family has a file to draw from: once for each family, at its first layer.
+      const asked = opts.fontFiles ? askedFamily(row, tokens) : undefined;
+      const file = asked && opts.fontFiles ? opts.fontFiles.get(asked.toLowerCase()) : undefined;
+      if (asked && file !== undefined && (file === null || file.standIn) && !fontFilesSaid.has(asked.toLowerCase())) {
+        fontFilesSaid.add(asked.toLowerCase());
+        const fontFile = file === null ? 'no-file' as const : 'stand-in' as const;
+        findings.push({ id: `brand.font.${id}.${fontFile}`, layerId: id, label, field: 'font', kind: 'font', fontFile,
+          status: fontFile === 'no-file' ? 'review' : 'unknown', value: asked,
+          message: file === null ? `${asked} has no font file in this design system.` : fontStandInNotice(asked, file.standIn!, file.shared === true) });
       }
     }
     const image = valueText(row.image) || (record(row.image) && typeof row.image.id === 'string' ? row.image.id : '');

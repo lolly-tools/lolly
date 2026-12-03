@@ -8,6 +8,7 @@ import { designOpsNodeHost } from './design-ops-host.ts';
 import { finishPdfX, printGeometryForSize, provenanceLabels, encryptPdfStrong, labelsBeyondStandardFont } from './pdf-finishing.ts';
 import type { PdfFinishingOpts } from './pdf-finishing.ts';
 import { nodeExportRouteChoice } from './export-route.ts';
+import { reportWithStandIns } from './text-report-emission.ts';
 
 /** A declared admission failure can use the browser tier; finishing/security errors cannot. */
 export const DESIGN_PDF_BROWSER_REQUIRED = 'DESIGN_PDF_BROWSER_REQUIRED';
@@ -81,7 +82,7 @@ export async function designOpsPdfNode(node: Element | null | undefined, opts: P
     // Encryption is last. The caller must skip its C2PA update on encrypted bytes.
     const pdf = opts.strongPassword ? await encryptPdfStrong(finished, opts.strongPassword) : finished;
     host.log?.('info', `Design PDF export: ${ids.length} pages drawn from the drawing operations without a browser.`);
-    opts.onTextReport?.(textReport.report());
+    opts.onTextReport?.(await reportWithStandIns(textReport.report(), host.text));
     return { pdf, ingredients };
   } catch (error) {
     throw new PdfFinishingError(error);

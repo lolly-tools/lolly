@@ -993,8 +993,8 @@ export type {
 
 // Per-minor contract changelog: engine/CHANGELOG.md (one entry per ENGINE_VERSION
 // minor, moved out of this barrel so prose edits stop conflicting with exports).
-export { createTextReport, textReportLines, textReportMissingFiles } from './export-text-report.ts';
-export type { TextReportBuilder, ExportTextFace } from './export-text-report.ts';
+export { createTextReport, textReportLines, textReportMissingFiles, textReportStandInLines, textReportWithStandIns } from './export-text-report.ts';
+export type { TextReportBuilder, ExportTextFace, StandInFromLolly } from './export-text-report.ts';
 export { ENGINE_VERSION } from './version.ts';
 export { base64ToBytes } from './bytes.ts';
 export { createTruePeakLimiter, activitySpans } from './audio-dynamics.ts';
@@ -1082,8 +1082,8 @@ export type { CommunicationV1 } from '@lolly-tools/core/brand-system-v1';
 export { brandSystemReading } from './brand-system.ts';
 export type { BrandSystemReading, BrandSystemProblem } from './brand-system.ts';
 export { brandContext, contextTokens } from './brand-context.ts';
-export { checkBrandDesign, applyBrandFix } from './brand-check.ts';
-export type { BrandCheckCatalogOpts, BrandCheckGuestOpts, BrandFinding, BrandFix } from './brand-check.ts';
+export { checkBrandDesign, applyBrandFix, brandCheckFontFamilies } from './brand-check.ts';
+export type { BrandCheckCatalogOpts, BrandCheckFontOpts, BrandCheckGuestOpts, BrandFinding, BrandFix } from './brand-check.ts';
 // Partner kits (Lolly Work plan 82 M8): a partner company's logos, colours and placement
 // rules as a guest in the lead brand's work. One reader for the app, the CLI and the server.
 export { checkPartnerKit, readPartnerKit, partnerKitLogoIds, partnerKitColoursFromTokens, partnerKitFromBrandPage, partnerKitColoursFromInks } from './partner-kit.ts';
@@ -1392,8 +1392,8 @@ export type { DesignPage, DesignHierarchyRow, DesignHierarchyFinding, DesignHier
 export { createEnrollmentCsr, enrollmentProofMessage, verifyEnrollmentRequest, validateEnrollmentChain, validateEnrollmentCrl, parseEnrollmentTrustBundle, validateManagedCredential, revocationProofMessage } from './enrollment.ts';
 export type { EnrollmentPolicy, EnrollmentTrustBundle, EnrollmentProviderPolicy, VerifiedCrl } from './enrollment.ts';
 
-export { fontFacesFromAssets, fontRedistribution, selectFontFaces } from './font-assets.ts';
-export type { AssetFontFace, RefusedFontAsset } from './font-assets.ts';
+export { fontFacesFromAssets, fontRedistribution, selectFontFaces, fontStandIn, fontStandIns, fontStandInNotice } from './font-assets.ts';
+export type { AssetFontFace, RefusedFontAsset, FontStandIn } from './font-assets.ts';
 export { designVariants, newDesignToolDraft, makeDesignInput, addArtboardChoice } from './design-tool/draft.ts';
 
 export { DESIGN_MAX_GRADIENT_STOPS } from '@lolly-tools/core/design-v1';

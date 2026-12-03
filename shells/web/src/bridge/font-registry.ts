@@ -42,8 +42,8 @@
  * Anything unresolvable returns null, and the caller keeps its existing fallback.
  */
 
-import { selectFontFaces, type AssetFontFace } from '../../../../engine/src/font-assets.ts';
-import { packFontFaces, packFontBytes, packFontsLocked, packFontsRevision } from '../lib/register-pack-fonts.ts';
+import { selectFontFaces, type AssetFontFace, type FontStandIn } from '../../../../engine/src/font-assets.ts';
+import { packFontFaces, packFontBytes, packFontStandIns, packFontsLocked, packFontsRevision } from '../lib/register-pack-fonts.ts';
 import { instanceFetch } from '../lib/instance.ts';
 import { openDB } from './db.ts';
 // Static and safe: register-user-fonts only reaches THIS module through a dynamic
@@ -82,6 +82,8 @@ export interface VectorFontFace {
 /** A face resolved for one run: the sfnt to shape with, plus its axis settings. */
 export interface VectorFont {
   reportWhy?: 'no-file' | 'no-glyph';
+  /** The family that draws in place of the asked one, which has no file, as a font row gives (plan 376). */
+  standIn?: string;
   url: string;
   /** HarfBuzz variation strings for a variable face, e.g. `['wght=700']`. */
   variations?: string[];
@@ -97,6 +99,8 @@ export interface VectorFont {
 /** One stored face as the registry models it. */
 export interface RegistryFace {
   pack?: AssetFontFace;
+  /** Set when this pack face draws a family with no file of its own: the face's own family. */
+  standIn?: string;
   /** Asset id for a user face; '' for a platform / discovered face. */
   assetId: string;
   /** Static URL for a platform face; '' when the bytes come from IndexedDB / a src URL. */
@@ -226,7 +230,9 @@ async function buildRegistry(): Promise<Map<string, RegistryFace[]>> {
     }
   } catch { /* IDB unavailable - platform faces still resolve */ }
 
-  const byFamily = registryWithPackFonts(PLATFORM_FACES, systemFaces, packFontFaces(), packFontsLocked());
+  // Stand-ins join before the page's faces are read: the page's own rule for a stand-in
+  // gives the family it stands in for, and must not read as that family's file.
+  const byFamily = withStandInFaces(registryWithPackFonts(PLATFORM_FACES, systemFaces, packFontFaces(), packFontsLocked()), packFontStandIns());
 
   // Discover arbitrary @font-face families in the live document (brand fonts, system
   // webfonts, embedded data: faces) so they vectorise too - not just SUSE/user/Outfit.
@@ -245,6 +251,20 @@ async function buildRegistry(): Promise<Map<string, RegistryFace[]>> {
     const list = existing ?? [];
     list.push({ assetId: '', staticUrl: '', srcUrl: f.srcUrl, weight: f.weight, style: f.style, unicodeRange: f.unicodeRange });
     byFamily.set(f.family, list);
+  }
+  return byFamily;
+}
+
+/**
+ * A family no source has a face for takes the faces a pack row gives as its stand-in
+ * (plan 376). The shell passes the page registration's own choice (`packFontStandIns`),
+ * so outlines and the preview draw the same letters.
+ */
+export function withStandInFaces(byFamily: Map<string, RegistryFace[]>, standIns: readonly FontStandIn[]): Map<string, RegistryFace[]> {
+  for (const item of standIns) {
+    const key = item.asked.toLowerCase();
+    if (byFamily.get(key)?.length) continue;
+    byFamily.set(key, item.faces.map(row => ({ pack: row, standIn: item.family, assetId: '', staticUrl: '', weight: row.weight, style: row.style, unicodeRange: '' })));
   }
   return byFamily;
 }
@@ -517,7 +537,9 @@ async function tryFamily(family: string, style: FontStyleSlice, text: string, fa
     // family can't be trusted to draw the run, so try the next one.
     const urls = await Promise.all(chain.map(c => faceUrl(c.face)));
     const [primary, ...rest] = chain.map((c, i) => ({ fontUrl: urls[i]!, variations: c.variations, face: describeFace(family, c.face) }));
+    const standIn = chain[0]!.face.standIn;
     return {
+      ...(standIn ? { standIn } : {}),
       url: primary!.fontUrl,
       ...(primary!.variations ? { variations: primary!.variations } : {}),
       ...(rest.length ? { fallbacks: rest } : {}),

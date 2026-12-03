@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.389.0
+
+- A font row may list `meta.standsInFor`, the families it draws when no font file for them is found anywhere (plan 376). `fontFacesFromAssets` carries the list on each face and refuses a row whose list cannot be read (`standsInFor`). `fontStandIns` and `fontStandIn` choose one stand-in per family: the design system's own rows before a shared asset root's, then families in name order. `fontStandInNotice` gives the one export notice: "Arial is drawn with Example Sans, the stand-in this design system gives.", or, for a face from a shared root, "Arial is drawn with Arimo, a stand-in Lolly supplies." `textReportLines` and `textReportStandInLines` take an optional `StandInFromLolly` answer for that choice.
+- The text report records a face drawn by its stand-in, outlined or embedded, with the way it drew and the stand-in as `drawn`. Live text keeps the asked family, since the reader's machine draws those words. `textReportLines` says the notice once for each pair, before the existing lines; `textReportStandInLines` gives the notices alone, for a raster export; `textReportWithStandIns` gives the stand-in in a report whose emitter wrote the asked family as the one that drew. `textReportMissingFiles` is unchanged, so `--strict` refuses a face with no file and accepts a stand-in.
+- `checkBrandDesign` takes `fontFiles`, what the host draws each family with, and reports `brand.font.no-file` (a warning) and `brand.font.stand-in` (information) once for each family. `brandCheckFontFamilies` lists the families a document's text layers ask for. Without `fontFiles` the check is unchanged. HostV1 is unchanged.
+
 ## 1.386.0
 
 - Rebrand leaves a colourway's restated roles (`color.colourway.*`) out of a design system's swatches, as it already leaves `color.role.*` and `color.chrome.*` out. A pack with colourways gave three generic inks, and a deck's body text could take the wrong one. The design system fingerprint of such a pack changes.

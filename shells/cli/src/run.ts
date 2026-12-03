@@ -1824,7 +1824,10 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
 
     const textReport = reports.current;
     if (textReport) {
-      for (const line of textReportLines(textReport)) note(line);
+      // A stand-in from a shared root is one Lolly supplies, and the notice says so (plan 376).
+      const fromLolly = textReport.faces.some(f => f.how !== 'stand-in' && f.asked.toLowerCase() !== f.drawn.toLowerCase())
+        ? await (await import('@lolly-tools/node-shell/pack-fonts')).nodeStandInFromLolly() : undefined;
+      for (const line of textReportLines(textReport, fromLolly)) note(line);
       // A strict run refuses a face with no font file. A line handed to the next face for
       // a character the first lacks is reported above and is not refused.
       const missing = textReportMissingFiles(textReport);

@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fontFacesFromAssets, selectFontFaces, type AssetFontFace } from '../../../engine/src/font-assets.ts';
+import { fontFacesFromAssets, fontStandIn, selectFontFaces, type AssetFontFace } from '../../../engine/src/font-assets.ts';
 import { contentRoots, contentUrlFileExact, readAssetIndex, type ContentRoots } from './content-roots.ts';
 import { activeNodeDesignSystem, nodeDesignSystemFonts } from './design-systems.ts';
 import { resolveStateDir } from './state-dir.ts';
@@ -44,6 +44,35 @@ export function tableFont(table: NodeFontTable, family: string, opts: { weight?:
   const same = (face: AssetFontFace): boolean => face.family.toLowerCase() === family.trim().toLowerCase();
   const faces = selectFontFaces({ system: table.system.filter(same), pack: table.pack.filter(same) });
   if (!faces.length) return undefined;
+  return nearestFace(faces, opts);
+}
+
+/**
+ * The stand-in a font row gives for a family that has no file (plan 376), with the
+ * stand-in's family as `standIn`. Ask only after every other lookup found no file: a
+ * family the table, the content root's folders or the platform faces hold draws its own.
+ * Null when the stand-in has no face in the requested slant. `fontStandInOf`
+ * (text-report-emission.ts) reads `standIn` back from a `host.text.fontUrl` answer.
+ */
+export function tableStandIn(table: NodeFontTable, family: string, opts: { weight?: number; italic?: boolean } = {}):
+  { url: string; variations?: string[]; standIn: string } | null | undefined {
+  // The active system's own rows give a stand-in before the pack's, as they give a family's file.
+  const standIn = fontStandIn(table.system, family) ?? fontStandIn(table.pack, family);
+  if (!standIn) return undefined;
+  const face = nearestFace(standIn.faces, opts);
+  return face && { ...face, standIn: standIn.family };
+}
+
+/**
+ * Whether the stand-in this terminal draws for `asked` comes from a shared root, which Lolly
+ * supplies, rather than from the design system (plan 376). For the export notice.
+ */
+export async function nodeStandInFromLolly(root = repoRoot()): Promise<(asked: string) => boolean> {
+  const table = await readNodeFontTable(root);
+  return asked => (fontStandIn(table.system, asked) ?? fontStandIn(table.pack, asked))?.shared === true;
+}
+
+function nearestFace(faces: readonly AssetFontFace[], opts: { weight?: number; italic?: boolean }): { url: string; variations?: string[] } | null {
   const slanted = !!opts.italic;
   const pool = faces.filter(face => (face.style !== 'normal') === slanted);
   if (!pool.length) return null;

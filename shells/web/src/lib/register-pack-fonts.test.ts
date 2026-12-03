@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { registerPackFonts, packFontFaces, packFontBytes, ensurePackFonts, packFontTransport, packFontRule } from './register-pack-fonts.ts';
+import { registerPackFonts, packFontFaces, packFontBytes, ensurePackFonts, packFontTransport, packFontRule, packFontStandIn, packFontStandIns } from './register-pack-fonts.ts';
 import { brandFontFamilies, setBrandFontFamilyCache } from './register-user-fonts.ts';
 
 const bytes = new Uint8Array([0, 1, 0, 0]);
@@ -303,3 +303,89 @@ test('a family the page already serves gets no second rule, and its pack file st
   assert.equal(fetched.length, 1);
 });
 
+
+// Plan 376 M5: a face with no file. Harbour Sans stands in for Arial and Helvetica.
+const standInRow = (url = 'https://instance.invalid/catalog/fonts/harbour.ttf', id = 'demo/font/harbour-sans', family = 'Harbour Sans') => {
+  const value = row(family, id);
+  value.formats[0]!.url = url;
+  (value.meta as Record<string, unknown>).standsInFor = ['Arial', 'Helvetica'];
+  return value;
+};
+
+test('a stand-in registers under each family it draws, except one with a file of its own', t => {
+  const { document } = installDocument(t);
+  try {
+    registerPackFonts([standInRow(), row('Helvetica', 'demo/font/helvetica')]);
+    const rules = document.head.querySelector('style[data-pack-fonts]')!.textContent!.split('\n');
+    assert.deepEqual(rules.filter(rule => rule.includes('harbour.ttf')).map(rule => /font-family:"([^"]+)"/.exec(rule)![1]).sort(), ['Arial', 'Harbour Sans']);
+    assert.equal(packFontStandIn('arial')?.family, 'Harbour Sans');
+    assert.equal(packFontStandIn('Helvetica'), undefined, 'the table has a Helvetica file');
+    assert.equal(packFontStandIn('Georgia'), undefined, 'no file and no stand-in');
+    assert.deepEqual(packFontStandIns().map(item => item.asked), ['Arial']);
+    // A person's own Arial draws Arial: the stand-in steps aside, locked or not.
+    registerPackFonts([standInRow()], undefined, { systemFamilies: ['Arial'], locked: true });
+    assert.deepEqual(packFontStandIns().map(item => item.asked), ['Helvetica']);
+    assert.doesNotMatch(document.head.querySelector('style[data-pack-fonts]')!.textContent!, /font-family:"Arial"/);
+  } finally { registerPackFonts([]); }
+});
+
+test('a shared root\'s faces stand in for others and are not offered as the design system\'s families', t => {
+  installDocument(t);
+  try {
+    const shared = standInRow('/catalog/packs/stand-in-fonts/arimo.woff2', 'community/font/arimo', 'Arimo');
+    shared.formats[0]!.format = 'woff2';
+    registerPackFonts([row(), shared]);
+    assert.deepEqual(brandFontFamilies(), ['Northwind']);
+    assert.deepEqual(packFontStandIns().map(item => [item.asked, item.family, item.shared]), [['Arial', 'Arimo', true], ['Helvetica', 'Arimo', true]]);
+    // The design system's own stand-in comes first.
+    registerPackFonts([row(), shared, standInRow()]);
+    assert.deepEqual(packFontStandIns().map(item => [item.asked, item.family]), [['Arial', 'Harbour Sans'], ['Helvetica', 'Harbour Sans']]);
+  } finally { registerPackFonts([]); }
+});
+
+test('a stand-in loaded from bytes is a face under each family it draws, made again when that list changes', async t => {
+  const { document, fonts, faces } = installDocument(t, { pageUrl: 'https://app.invalid/' });
+  t.mock.method(globalThis, 'fetch', async () => new Response(bytes));
+  try {
+    registerPackFonts([standInRow()]);
+    await ensurePackFonts(document.body);
+    assert.deepEqual(faces.map(face => face.family).sort(), ['Arial', 'Harbour Sans', 'Helvetica']);
+    assert.equal(fonts.size, 3);
+    registerPackFonts([standInRow(), row('Helvetica', 'demo/font/helvetica')]);
+    await ensurePackFonts(document.body);
+    assert.deepEqual([...fonts].map(face => faces.find(made => made === face)).length, fonts.size);
+    assert.deepEqual(faces.slice(3).map(face => face.family).sort(), ['Arial', 'Harbour Sans', 'Helvetica'], 'the stand-in face is made again without Helvetica, and Helvetica\'s own face loads');
+    assert.equal(fonts.size, 3);
+  } finally { registerPackFonts([]); }
+});
+
+test('a shared root\'s face on the bytes route is fetched the first time text uses a family it draws, never before', async t => {
+  const { document } = installDocument(t, { pageUrl: 'https://app.invalid/' });
+  // A font set that reports load failures, as a browser's does, and faces that keep their names.
+  const listeners: Array<(event: Event) => void> = [];
+  const fonts = Object.assign(new Set<unknown>(), { addEventListener: (_type: string, fn: (event: Event) => void) => { listeners.push(fn); } });
+  Object.assign(document, { fonts });
+  const faces: Array<{ family: string; source: unknown }> = [];
+  Object.defineProperty(globalThis, 'FontFace', { configurable: true, value: class {
+    family: string; source: unknown;
+    constructor(family: string, source: unknown) { this.family = family; this.source = source; faces.push(this); }
+    async load() { return this; }
+  } });
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response(bytes));
+  const shared = standInRow('https://instance.invalid/catalog/packs/stand-in-fonts/arimo.woff2', 'community/font/arimo', 'Arimo');
+  try {
+    registerPackFonts([shared]);
+    await ensurePackFonts(document.body);
+    assert.equal(fetchMock.mock.callCount(), 0, 'registration fetches nothing');
+    assert.deepEqual(faces.map(face => [face.family, typeof face.source]).sort(), [['Arial', 'string'], ['Arimo', 'string'], ['Helvetica', 'string']], 'one empty face for each name the row draws');
+    const arial = faces.find(face => face.family === 'Arial' && fonts.has(face));
+    assert.ok(arial);
+    // Text first asks for Arial: the browser tries the empty face and it fails.
+    for (const listener of listeners) listener(Object.assign(new Event('loadingerror'), { fontfaces: [arial] }));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    await ensurePackFonts(document.body);
+    assert.equal(fetchMock.mock.callCount(), 1, 'the file is fetched once, on first use');
+    assert.deepEqual(faces.filter(face => typeof face.source !== 'string').map(face => face.family).sort(), ['Arial', 'Arimo', 'Helvetica']);
+    assert.deepEqual([...fonts].map(face => typeof (face as { source: unknown }).source), ['object', 'object', 'object'], 'the empty faces have left the font set');
+  } finally { registerPackFonts([]); }
+});

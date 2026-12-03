@@ -21,6 +21,7 @@ import { exportProfileBrandSkill, listProfileBrandSkills } from './brand-skills.
 import { readProfileBriefCatalog, readProfileTokenDocument } from './design-brief.ts';
 import { activeNodeDesignSystem } from './design-systems.ts';
 import { assetsOf } from './rebrand/design-system.ts';
+import { fontFromSharedRoot } from '../../../engine/src/font-assets.ts';
 import { resolveStateDir } from './state-dir.ts';
 import { createNodeTextShaper, measureFontsFromTokens } from './text-measure.ts';
 import { measureDesignText, textMeasureSpecOfRow } from '../../../engine/src/design-text-measure.ts';
@@ -74,7 +75,8 @@ export async function readProfileBrandPageSources(opts: { profile?: string; root
       const file = pickFormat(asset, FONT_FORMATS);
       const path = file ? contentUrlFile(file.url, roots) : null;
       const family = typeof asset.meta?.family === 'string' ? asset.meta.family : asset.name;
-      if (!file || !path || !family) continue;
+      // A shared root's stand-in faces (plan 376) are not the design system's typefaces.
+      if (!file || !path || !family || fontFromSharedRoot(file)) continue;
       const licenceUrl = typeof asset.meta?.licenceFile === 'string' ? asset.meta.licenceFile : null;
       const licencePath = licenceUrl ? contentUrlFile(licenceUrl, roots) : null;
       fonts.push({

@@ -259,3 +259,80 @@ test('a family outside its declared character range reports no-glyph', async () 
     assert.equal(resolved?.reportWhy, 'no-glyph');
   } finally { delete PLATFORM_FACES.northwind; delete PLATFORM_FACES.harbour; bustFontRegistry(); }
 });
+
+// Plan 376 M5: a face with no file. Harbour Sans (the platform Outfit file under an
+// invented name) is the stand-in a pack gives for Arial.
+test('the vector registry draws a family with no file from its stand-in, keeps a family\'s own file, and finds nothing for neither', async t => {
+  const { readFileSync } = await import('node:fs');
+  const { createHash } = await import('node:crypto');
+  const { registerPackFonts } = await import('../lib/register-pack-fonts.ts');
+  const { fontStandIns, fontFacesFromAssets } = await import('../../../../engine/src/font-assets.ts');
+  const { withStandInFaces, PLATFORM_FACES, bustFontRegistry, resolveVectorFont } = await import('./font-registry.ts');
+  const { createTextReport, textReportLines } = await import('../../../../engine/src/export-text-report.ts');
+  const { recordTextEmission } = await import('./export-text-report.ts');
+  const bytes = readFileSync(new URL('../../public/fonts/Outfit[wght].ttf', import.meta.url));
+  const rows = [{
+    id: 'demo/font/harbour-sans', type: 'font',
+    formats: [{ format: 'ttf', url: 'https://instance.invalid/catalog/fonts/harbour.ttf', checksum: `sha256-${createHash('sha256').update(bytes).digest('base64')}` }],
+    meta: { family: 'Harbour Sans', weight: '100 900', style: 'normal', standsInFor: ['Arial', 'Northwind'] },
+  }];
+  // The pure merge: an own face anywhere wins, the stand-in fills only an empty family.
+  const standIns = fontStandIns(fontFacesFromAssets(rows).faces);
+  const merged = withStandInFaces(new Map([['northwind', [face({ assetId: '', staticUrl: '/fonts/northwind.ttf' })]]]), standIns);
+  assert.equal(merged.get('northwind')![0]!.staticUrl, '/fonts/northwind.ttf');
+  assert.equal(merged.get('arial')![0]!.standIn, 'Harbour Sans');
+  assert.equal(merged.get('arial')![0]!.pack?.id, 'demo/font/harbour-sans');
+  assert.equal(merged.has('georgia'), false);
+
+  t.mock.method(globalThis, 'fetch', async () => new Response(bytes, { headers: { 'content-type': 'font/ttf' } }));
+  PLATFORM_FACES.northwind = [face({ assetId: '', staticUrl: '/fonts/northwind.ttf' })];
+  registerPackFonts(rows);
+  bustFontRegistry();
+  try {
+    const arial = await resolveVectorFont({ fontFamily: 'Arial, sans-serif', fontWeight: '650', fontStyle: 'normal' }, 'Harbour');
+    assert.equal(arial?.standIn, 'Harbour Sans');
+    assert.equal(arial?.face?.family, 'Arial', 'the receipt keeps the family the design asked for');
+    assert.equal(arial?.face?.file, rows[0]!.formats[0]!.url);
+    assert.deepEqual(arial?.variations, ['wght=650']);
+    const own = await resolveVectorFont({ fontFamily: 'Northwind', fontWeight: '400', fontStyle: 'normal' }, 'Harbour');
+    assert.equal(own?.url, '/fonts/northwind.ttf');
+    assert.equal(own?.standIn, undefined, 'a family with a file of its own draws it');
+    assert.equal(await resolveVectorFont({ fontFamily: 'Georgia', fontWeight: '400', fontStyle: 'normal' }, 'Harbour'), null, 'no file and no stand-in keeps the caller\'s fallback');
+    const report = createTextReport('outline');
+    recordTextEmission(report, 'Arial, sans-serif', 'outlined', arial);
+    recordTextEmission(report, 'Northwind', 'outlined', own);
+    assert.deepEqual(textReportLines(report.report()), ['Arial is drawn with Harbour Sans, the stand-in this design system gives.']);
+  } finally { delete PLATFORM_FACES.northwind; registerPackFonts([]); bustFontRegistry(); }
+});
+
+test('a raster export says the stand-in notice for each family its shown text asks for', async t => {
+  const { JSDOM } = await import('jsdom');
+  const { registerPackFonts } = await import('../lib/register-pack-fonts.ts');
+  const { standInNotices } = await import('./export-stand-in-notice.ts');
+  const dom = new JSDOM(`<!doctype html><body><div id="root">
+    <p style="font-family: Arial, sans-serif">Harbour</p>
+    <p style="font-family: 'Arial'">Shire</p>
+    <p style="font-family: Northwind">Water</p>
+    <p style="font-family: Georgia">Northwind</p>
+    <p style="font-family: Helvetica"> </p>
+  </div></body>`);
+  const g = globalThis as Record<string, unknown>;
+  const saved = g.getComputedStyle;
+  g.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
+  // jsdom lays nothing out: every element reads as shown.
+  t.mock.method(dom.window.HTMLElement.prototype, 'getClientRects', () => [{}]);
+  registerPackFonts([{
+    id: 'demo/font/harbour-sans', type: 'font',
+    formats: [{ format: 'ttf', url: '/catalog/fonts/harbour.ttf', checksum: 'sha256-fixture' }],
+    meta: { family: 'Harbour Sans', weight: '100 900', style: 'normal', standsInFor: ['Arial', 'Helvetica'] },
+  }, {
+    id: 'demo/font/northwind', type: 'font',
+    formats: [{ format: 'ttf', url: '/catalog/fonts/northwind.ttf', checksum: 'sha256-fixture' }],
+    meta: { family: 'Northwind', weight: '400', style: 'normal' },
+  }]);
+  try {
+    assert.deepEqual(standInNotices(dom.window.document.getElementById('root')!), ['Arial is drawn with Harbour Sans, the stand-in this design system gives.']);
+    registerPackFonts([]);
+    assert.deepEqual(standInNotices(dom.window.document.getElementById('root')!), [], 'a page with no stand-ins reads no styles');
+  } finally { registerPackFonts([]); g.getComputedStyle = saved; dom.window.close(); }
+});
