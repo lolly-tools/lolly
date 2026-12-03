@@ -27,6 +27,7 @@
  * which is what keeps this module DOM-free.
  */
 import { makeColorApi } from './color-tools.ts';
+import { makeConnectorsApi } from './connectors.ts';
 import { makeGeomApi } from './geom-api.ts';
 import { inspectTokenDocument } from './token-inspect.ts';
 import { tokenSelectionKey } from './token-selection.ts';
@@ -170,7 +171,7 @@ export function lockDownAmbientCapabilities(scope: Record<string, unknown>, extr
 // ── Bucket policy ────────────────────────────────────────────────────────────
 // Which host namespaces are co-located (never proxied), and which methods are
 // seeded / omitted rather than turned into an RPC stub.
-const COLOCATED_NS = new Set(['color', 'geom', 'tokens', 'raster']); // raster: only canRaster is local (below)
+const COLOCATED_NS = new Set(['color', 'geom', 'connectors', 'tokens', 'raster']); // raster: only canRaster is local (below)
 // Sync feature-detects that MUST come from a seed (they read worker-absent globals).
 const SEED_METHODS = new Set([
   'media.isAvailable', 'recorder.isAvailable', 'audio.isAvailable', 'viz.isAvailable',
@@ -260,9 +261,9 @@ interface Run {
   setTokens?: (doc: unknown, excluded: string[]) => void;
 }
 
-/** Build the singleton color/geom once (shared across all runs in this worker). */
+/** Build the singleton color/geom/connectors once (shared across all runs in this worker). */
 function makeColocatedApis(geom?: HostV1['geom']) {
-  return { color: makeColorApi(), geom: geom ?? makeGeomApi() };
+  return { color: makeColorApi(), geom: geom ?? makeGeomApi(), connectors: makeConnectorsApi() };
 }
 
 /** The time an isolated hook has left to run. See `createHookBudget`. */
@@ -401,6 +402,7 @@ export function createHookWorkerCore(port: HookWorkerPort, opts: HookWorkerCoreO
       },
       color: apis.color,
       geom: apis.geom,
+      ...(msg.hostShape.connectors ? { connectors: apis.connectors } : {}),
     };
     if (msg.tokenDoc != null) {
       const made = makeTokens(msg.tokenDoc, msg.tokenExcluded, msg.hostShape.tokens ?? []);

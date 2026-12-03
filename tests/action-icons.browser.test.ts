@@ -24,8 +24,14 @@ test('Comments dock controls and dialog actions keep token-sized icons at enlarg
       document.querySelector('.modal-actions').append(actionButton('Cancel', 'close'), actionButton('Move', 'move', true));
     ` }, bundle: true, write: false, platform: 'browser', format: 'iife', loader: { '.css': 'empty' }, logLevel: 'silent',
   });
-  const css = ['styles/tokens.css', 'styles/parts/base.css', 'styles/parts/buttons.css', 'styles/parts/collab.css']
-    .map(file => readFileSync(new URL(`../shells/web/src/${file}`, import.meta.url), 'utf8')).join('\n');
+  const readSheet = (file: string) => readFileSync(new URL(`../shells/web/src/${file}`, import.meta.url), 'utf8');
+  const css = [
+    '@layer perf, vendor, base, primitives, components, chrome, views, overrides, a11y;',
+    readSheet('styles/tokens.css'),
+    `@layer base {\n${readSheet('styles/parts/base.css')}\n}`,
+    `@layer primitives {\n${readSheet('styles/parts/buttons.css')}\n}`,
+    readSheet('styles/parts/collab.css'),
+  ].join('\n');
   const browser = await chromium.launch(); t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
   await page.setContent(`<style>${css}</style><aside class="collab-comments-panel"><header class="collab-comment-head"><h2>Comments</h2></header><div class="collab-comment-actions"></div></aside><div class="modal-actions"></div>`);

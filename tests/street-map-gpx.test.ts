@@ -221,7 +221,7 @@ test('a watch-sized track is thinned, keeping both ends', { skip: SKIP }, async 
  * it is the shipped maths and not a copy) and checks the two agree.
  */
 test('the route projects exactly where the roads do', { skip: SKIP }, async () => {
-  const d3src = readFileSync(join(TOOL_DIR, 'lib', 'd3.min.js'), 'utf8');
+  const d3src = readFileSync(join(TOOL_DIR, '..', 'chart', 'lib', 'd3.min.js'), 'utf8');
   const d3: any = {};
   new Function('exports', 'module', d3src)(d3, { exports: d3 });
 

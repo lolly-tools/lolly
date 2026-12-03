@@ -65046,6 +65046,556 @@ var init_document_api = __esm({
   }
 });
 
+// engine/src/dash-fit.ts
+function parseDashArray(text14) {
+  if (typeof text14 !== "string") return null;
+  const t = text14.trim().replace(/^[,\s]+/, "").replace(/[,\s]+$/, "");
+  if (!t || t.length > MAX_TEXT) return null;
+  const parts = t.split(/[\s,]+/);
+  if (parts.length > MAX_ENTRIES) return null;
+  const out = [];
+  for (const p of parts) {
+    if (!DASH_NUM_RE.test(p)) return null;
+    const n7 = Number(p);
+    if (!Number.isFinite(n7) || n7 < 0 || n7 > MAX_VALUE2) return null;
+    out.push(n7);
+  }
+  if (!out.length || !out.some((v) => v > 0)) return null;
+  if (out.length % 2 === 1) out.push(...out.slice());
+  return out;
+}
+function normPattern(pattern) {
+  if (!Array.isArray(pattern) || pattern.length === 0) return null;
+  const out = pattern.slice(0, MAX_PATTERN).map((v) => {
+    const n7 = Number(v);
+    return Number.isFinite(n7) && n7 > 0 ? Math.min(n7, MAX_VALUE2) : 0;
+  });
+  if (out.length % 2 === 1) out.push(...out.slice());
+  let sum = 0;
+  for (const v of out) sum += v;
+  return sum > EPS2 ? out : null;
+}
+function planSpan(L, pat, cycle, minScale, maxScale, budget3) {
+  const k = pat.length, d0 = pat[0];
+  const n7 = Math.max(1, Math.round(L / cycle));
+  const s = L / (n7 * cycle);
+  if (s >= minScale && s <= maxScale && n7 * k + 1 <= budget3) {
+    const runs3 = [d0 * s / 2];
+    for (let c = 0; c < n7; c++) {
+      if (c > 0) runs3.push(d0 * s);
+      for (let i2 = 1; i2 < k; i2++) runs3.push(pat[i2] * s);
+    }
+    runs3.push(d0 * s / 2);
+    return { runs: runs3, covered: L };
+  }
+  const runs2 = [];
+  let pos = 0, i = 0;
+  while (pos < L - EPS2 && runs2.length < budget3) {
+    const seg6 = Math.min(pat[i % k], L - pos);
+    runs2.push(seg6);
+    pos += seg6;
+    i++;
+  }
+  return { runs: runs2, covered: pos };
+}
+function appendRuns(out, runs2) {
+  if (!runs2.length) return;
+  if (out.length % 2 === 1) {
+    out[out.length - 1] += runs2[0];
+    for (let i = 1; i < runs2.length; i++) out.push(runs2[i]);
+    return;
+  }
+  for (const r5 of runs2) out.push(r5);
+}
+function quantise(runs2) {
+  const out = [];
+  let pos = 0, prev = 0;
+  for (const r5 of runs2) {
+    pos += r5;
+    const p = r2(pos);
+    out.push(r2(p - prev));
+    prev = p;
+  }
+  return out;
+}
+function fitRuns(spanLengths, pattern, opts) {
+  const spans = (Array.isArray(spanLengths) ? spanLengths : []).map((v) => {
+    const n7 = Number(v);
+    return Number.isFinite(n7) && n7 > 0 ? n7 : 0;
+  });
+  let total = 0;
+  for (const L of spans) total += L;
+  if (!(total > EPS2)) return [];
+  const pat = normPattern(pattern);
+  if (!pat) return [r2(total), 0];
+  let cycle = 0;
+  for (const v of pat) cycle += v;
+  const minScale = clamp(numOr(opts?.minScale, 0.66), 0.01, 1);
+  const maxScale = clamp(numOr(opts?.maxScale, 1.5), 1, 16);
+  const out = [];
+  let covered = 0;
+  const budget3 = MAX_RUNS - 2;
+  for (const L of spans) {
+    if (!(L > EPS2)) continue;
+    if (out.length >= budget3) break;
+    const span = planSpan(L, pat, cycle, minScale, maxScale, budget3 - out.length);
+    appendRuns(out, span.runs);
+    covered += span.covered;
+    if (span.covered < L - EPS2) break;
+  }
+  const rest2 = total - covered;
+  if (rest2 > EPS2) {
+    if (out.length % 2 === 0) out.push(0);
+    out.push(rest2);
+  }
+  if (out.length % 2 === 1) out.push(0);
+  return quantise(out);
+}
+function cornerFitDashArray(spanLengths, pattern, opts) {
+  return fitRuns(spanLengths, pattern, opts);
+}
+function dashSegments(spanLengths, pattern, opts) {
+  const runs2 = fitRuns(spanLengths, pattern, opts);
+  const out = [];
+  let pos = 0;
+  for (let i = 0; i < runs2.length; i++) {
+    const len2 = runs2[i];
+    if (i % 2 === 0 && len2 > EPS2) out.push({ start: r2(pos), end: r2(pos + len2) });
+    pos = r2(pos + len2);
+  }
+  return out;
+}
+var MAX_ENTRIES, MAX_VALUE2, MAX_TEXT, MAX_PATTERN, MAX_RUNS, EPS2, r2, numOr, DASH_NUM_RE;
+var init_dash_fit = __esm({
+  "engine/src/dash-fit.ts"() {
+    "use strict";
+    init_clamp();
+    MAX_ENTRIES = 16;
+    MAX_VALUE2 = 1e3;
+    MAX_TEXT = 200;
+    MAX_PATTERN = 32;
+    MAX_RUNS = 4096;
+    EPS2 = 1e-9;
+    r2 = (v) => Math.round(v * 100) / 100;
+    numOr = (v, d) => {
+      const n7 = Number(v);
+      return Number.isFinite(n7) ? n7 : d;
+    };
+    DASH_NUM_RE = /^(?:\d+(?:\.\d+)?|\.\d+)$/;
+  }
+});
+
+// engine/src/connectors.ts
+function isEdgePoint(v) {
+  return typeof v === "string" && EDGE_POINT_RE.test(v);
+}
+function parseEdgePoint(v) {
+  if (typeof v !== "string") return null;
+  const m2 = EDGE_POINT_RE.exec(v);
+  return m2 ? { x: parseFloat(m2[1]), y: parseFloat(m2[2]) } : null;
+}
+function formatEdgePoint(x, y) {
+  return `@${ef2(x)},${ef2(y)}`;
+}
+function edgeEndRect(v, rectById) {
+  const p = parseEdgePoint(v);
+  if (p) return { x: p.x, y: p.y, w: 0, h: 0 };
+  return rectById.get(v) ?? null;
+}
+function edgeAnchor(r5) {
+  return { cx: r5.x + r5.w / 2, cy: r5.y + r5.h / 2, hw: r5.w / 2, hh: r5.h / 2 };
+}
+function edgeBorderPt(a, tx, ty) {
+  const dx = tx - a.cx, dy = ty - a.cy;
+  if (dx === 0 && dy === 0) return { x: a.cx, y: a.cy };
+  const sx = dx !== 0 ? a.hw / Math.abs(dx) : Infinity;
+  const sy = dy !== 0 ? a.hh / Math.abs(dy) : Infinity;
+  const t = Math.min(sx, sy);
+  return { x: a.cx + dx * t, y: a.cy + dy * t };
+}
+function isConnectorRouteStyle(v) {
+  return typeof v === "string" && Object.prototype.hasOwnProperty.call(ROUTE_SET, v);
+}
+function pathRouteStyle(kind, override, nodeCount2) {
+  if (isConnectorRouteStyle(override)) return String(override);
+  const k = String(kind ?? "");
+  if (k === "line") return (Number(nodeCount2) || 0) >= 3 ? "elbow" : "straight";
+  if (k === "spiro") return "arc";
+  if (k === "cubic" || k === "hyperbezier" || k === "catmull-rom" || k === "bspline") return "curved";
+  return "straight";
+}
+function connectorRoute(a, b, style) {
+  const ca = edgeAnchor(a), cb = edgeAnchor(b);
+  if (style === "straight") {
+    const p1 = edgeBorderPt(ca, cb.cx, cb.cy), p2 = edgeBorderPt(cb, ca.cx, ca.cy);
+    const len2 = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+    return { pts: [p1, p2], tux: (p2.x - p1.x) / len2, tuy: (p2.y - p1.y) / len2 };
+  }
+  const av = ARC_VARIANTS[style];
+  if (av) {
+    const pa = edgeBorderPt(ca, cb.cx, cb.cy), pb = edgeBorderPt(cb, ca.cx, ca.cy);
+    const ax = pb.x - pa.x, ay = pb.y - pa.y, al = Math.hypot(ax, ay) || 1;
+    const nx = -ay / al, ny = ax / al, bow = Math.min(av[2], al * av[0]) * av[1];
+    const cpt = { x: (pa.x + pb.x) / 2 + nx * bow, y: (pa.y + pb.y) / 2 + ny * bow };
+    const ex = pb.x - cpt.x, ey = pb.y - cpt.y, el = Math.hypot(ex, ey) || 1;
+    return { pts: [pa, pb], tux: ex / el, tuy: ey / el, arc: true, cpt };
+  }
+  const dx = cb.cx - ca.cx, dy = cb.cy - ca.cy;
+  const curved = style.slice(0, 6) === "curved";
+  const frac = elbowFrac(style);
+  const useV = style === "elbow-v" || style === "curved-v" ? true : style === "elbow-h" || style === "curved-h" ? false : Math.abs(dy) >= Math.abs(dx);
+  if (useV) {
+    const down = dy >= 0;
+    const s = { x: ca.cx, y: down ? a.y + a.h : a.y };
+    const t = { x: cb.cx, y: down ? b.y : b.y + b.h };
+    const cy3 = s.y + frac * (t.y - s.y);
+    return { pts: [s, { x: s.x, y: cy3 }, { x: t.x, y: cy3 }, t], tux: 0, tuy: down ? 1 : -1, curved, orient: "v" };
+  }
+  const right = dx >= 0;
+  const s2 = { x: right ? a.x + a.w : a.x, y: ca.cy };
+  const t2 = { x: right ? b.x : b.x + b.w, y: cb.cy };
+  const cx2 = s2.x + frac * (t2.x - s2.x);
+  return { pts: [s2, { x: cx2, y: s2.y }, { x: cx2, y: t2.y }, t2], tux: right ? 1 : -1, tuy: 0, curved, orient: "h" };
+}
+function sampleQuad(pa, cpt, pb, n7 = 14) {
+  const out = [];
+  for (let i = 0; i <= n7; i++) {
+    const t = i / n7, u = 1 - t;
+    out.push({ x: u * u * pa.x + 2 * u * t * cpt.x + t * t * pb.x, y: u * u * pa.y + 2 * u * t * cpt.y + t * t * pb.y });
+  }
+  return out;
+}
+function edgeWaypoints(a, b, style) {
+  const r5 = connectorRoute(a, b, style);
+  if (r5.arc && r5.cpt) return sampleQuad(r5.pts[0], r5.cpt, r5.pts[r5.pts.length - 1]);
+  return r5.pts;
+}
+function edgeNested(a, b) {
+  const inside2 = (o, i) => o.x <= i.x + 0.5 && i.x + i.w <= o.x + o.w + 0.5 && o.y <= i.y + 0.5 && i.y + i.h <= o.y + o.h + 0.5;
+  return inside2(a, b) || inside2(b, a);
+}
+function roundedEdgePath(pts, r5) {
+  if (pts.length < 2) return "";
+  const D = (p) => `${ef2(p.x)} ${ef2(p.y)}`;
+  if (pts.length === 2) return `M${D(pts[0])}L${D(pts[1])}`;
+  let d = `M${D(pts[0])}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const prev = pts[i - 1], cur = pts[i], next2 = pts[i + 1];
+    const rr = Math.min(r5, dist(prev, cur) / 2, dist(cur, next2) / 2);
+    d += `L${D(along(cur, prev, rr))}Q${ef2(cur.x)} ${ef2(cur.y)} ${D(along(cur, next2, rr))}`;
+  }
+  return d + `L${D(pts[pts.length - 1])}`;
+}
+function smoothEdgePath(pts, orient) {
+  if (pts.length < 3) return roundedEdgePath(pts, 0);
+  const s = pts[0], t = pts[pts.length - 1];
+  const vert = orient ? orient === "v" : Math.abs(t.y - s.y) >= Math.abs(t.x - s.x);
+  if (vert) {
+    const my = (s.y + t.y) / 2;
+    return `M${ef2(s.x)} ${ef2(s.y)}C${ef2(s.x)} ${ef2(my)} ${ef2(t.x)} ${ef2(my)} ${ef2(t.x)} ${ef2(t.y)}`;
+  }
+  const mx = (s.x + t.x) / 2;
+  return `M${ef2(s.x)} ${ef2(s.y)}C${ef2(mx)} ${ef2(s.y)} ${ef2(mx)} ${ef2(t.y)} ${ef2(t.x)} ${ef2(t.y)}`;
+}
+function arcPath(s, t, cpt) {
+  return `M${ef2(s.x)} ${ef2(s.y)}Q${ef2(cpt.x)} ${ef2(cpt.y)} ${ef2(t.x)} ${ef2(t.y)}`;
+}
+function dashRun(x1, y1, x2, y2, style, col, width) {
+  const len2 = Math.hypot(x2 - x1, y2 - y1);
+  if (len2 < 0.5) return "";
+  const ux = (x2 - x1) / len2, uy = (y2 - y1) / len2;
+  const dash = style === "dotted" ? Math.max(width, 1.4) : 9;
+  const gap = style === "dotted" ? width * 2 + 2 : 6;
+  const cap = style === "dotted" ? ' stroke-linecap="round"' : "";
+  let out = "", pos = 0;
+  while (pos < len2) {
+    const aa = pos, bb = Math.min(pos + dash, len2);
+    out += `<line x1="${ef2(x1 + ux * aa)}" y1="${ef2(y1 + uy * aa)}" x2="${ef2(x1 + ux * bb)}" y2="${ef2(y1 + uy * bb)}" stroke="${col}" stroke-width="${ef2(width)}"${cap}/>`;
+    pos += dash + gap;
+  }
+  return out;
+}
+function circleEdgePath(cx2, cy3, r5) {
+  const k = 0.5523 * r5;
+  return `M${ef2(cx2 + r5)} ${ef2(cy3)}C${ef2(cx2 + r5)} ${ef2(cy3 + k)} ${ef2(cx2 + k)} ${ef2(cy3 + r5)} ${ef2(cx2)} ${ef2(cy3 + r5)}C${ef2(cx2 - k)} ${ef2(cy3 + r5)} ${ef2(cx2 - r5)} ${ef2(cy3 + k)} ${ef2(cx2 - r5)} ${ef2(cy3)}C${ef2(cx2 - r5)} ${ef2(cy3 - k)} ${ef2(cx2 - k)} ${ef2(cy3 - r5)} ${ef2(cx2)} ${ef2(cy3 - r5)}C${ef2(cx2 + k)} ${ef2(cy3 - r5)} ${ef2(cx2 + r5)} ${ef2(cy3 - k)} ${ef2(cx2 + r5)} ${ef2(cy3)}Z`;
+}
+function edgeHeadInset(kind, s) {
+  if (kind === "none" || kind === "open" || kind === "bar") return 0;
+  if (kind === "diamond") return 2 * s;
+  if (kind === "circle") return 2 * (0.42 * s);
+  return s * 0.9;
+}
+function edgeArrowHead(tip, ux, uy, s, fill2, kind) {
+  if (kind === "none") return "";
+  const px3 = -uy, py = ux, hw = s * 0.52, B = { x: tip.x - ux * s, y: tip.y - uy * s };
+  const col = escAttr(fill2);
+  if (kind === "open") {
+    const sw = Math.max(1.6, s * 0.22), a = s * 0.72;
+    const e1x = tip.x - ux * a + px3 * a, e1y = tip.y - uy * a + py * a;
+    const e2x = tip.x - ux * a - px3 * a, e2y = tip.y - uy * a - py * a;
+    return `<line x1="${ef2(e1x)}" y1="${ef2(e1y)}" x2="${ef2(tip.x)}" y2="${ef2(tip.y)}" stroke="${col}" stroke-width="${ef2(sw)}" stroke-linecap="round"/><line x1="${ef2(e2x)}" y1="${ef2(e2y)}" x2="${ef2(tip.x)}" y2="${ef2(tip.y)}" stroke="${col}" stroke-width="${ef2(sw)}" stroke-linecap="round"/>`;
+  }
+  if (kind === "diamond") {
+    const M2 = { x: tip.x - ux * s, y: tip.y - uy * s }, Bk = { x: tip.x - ux * 2 * s, y: tip.y - uy * 2 * s };
+    return `<path d="M${ef2(tip.x)} ${ef2(tip.y)}L${ef2(M2.x + px3 * hw)} ${ef2(M2.y + py * hw)}L${ef2(Bk.x)} ${ef2(Bk.y)}L${ef2(M2.x - px3 * hw)} ${ef2(M2.y - py * hw)}Z" fill="${col}"/>`;
+  }
+  if (kind === "circle") {
+    const r5 = 0.42 * s, C = { x: tip.x - ux * r5, y: tip.y - uy * r5 };
+    return `<path d="${circleEdgePath(C.x, C.y, r5)}" fill="${col}"/>`;
+  }
+  if (kind === "bar") {
+    const bw = s * 0.62, sw2 = Math.max(1.6, s * 0.22);
+    return `<line x1="${ef2(tip.x + px3 * bw)}" y1="${ef2(tip.y + py * bw)}" x2="${ef2(tip.x - px3 * bw)}" y2="${ef2(tip.y - py * bw)}" stroke="${col}" stroke-width="${ef2(sw2)}"/>`;
+  }
+  return `<path d="M${ef2(tip.x)} ${ef2(tip.y)}L${ef2(B.x + px3 * hw)} ${ef2(B.y + py * hw)}L${ef2(B.x - px3 * hw)} ${ef2(B.y - py * hw)}Z" fill="${col}"/>`;
+}
+function pathHeadSize(width) {
+  return Math.max(9, clamp(numOr2(width, 2.5), 0.5, 20) * 4);
+}
+function pathHeadSvg(o) {
+  const kind = String(o?.head ?? "none");
+  if (!kind || kind === "none") return "";
+  const a = numOr2(o?.angle, 0);
+  return edgeArrowHead(
+    { x: numOr2(o?.tipX, 0), y: numOr2(o?.tipY, 0) },
+    Math.cos(a),
+    Math.sin(a),
+    pathHeadSize(o?.width),
+    String(o?.color ?? "#000"),
+    kind
+  );
+}
+function pathHeadInset(head2, width) {
+  const kind = String(head2 ?? "none");
+  return kind === "none" ? 0 : edgeHeadInset(kind, pathHeadSize(width));
+}
+function routePolyline(route, pts) {
+  if (route.arc && route.cpt) return { pts: sampleQuad(pts[0], route.cpt, pts[pts.length - 1], 48), corners: false };
+  if (route.curved && pts.length >= 3) {
+    const s = pts[0], t = pts[pts.length - 1];
+    const vert = route.orient ? route.orient === "v" : Math.abs(t.y - s.y) >= Math.abs(t.x - s.x);
+    const c1 = vert ? { x: s.x, y: (s.y + t.y) / 2 } : { x: (s.x + t.x) / 2, y: s.y };
+    const c2 = vert ? { x: t.x, y: (s.y + t.y) / 2 } : { x: (s.x + t.x) / 2, y: t.y };
+    const out = [];
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, m2 = 1 - u;
+      out.push({
+        x: m2 * m2 * m2 * s.x + 3 * m2 * m2 * u * c1.x + 3 * m2 * u * u * c2.x + u * u * u * t.x,
+        y: m2 * m2 * m2 * s.y + 3 * m2 * m2 * u * c1.y + 3 * m2 * u * u * c2.y + u * u * u * t.y
+      });
+    }
+    return { pts: out, corners: false };
+  }
+  return { pts, corners: true };
+}
+function dashArrayRun(poly, corners3, pattern, fit2, col, width) {
+  if (poly.length < 2) return "";
+  const segLen = [];
+  let total = 0;
+  for (let i = 0; i < poly.length - 1; i++) {
+    const L = dist(poly[i], poly[i + 1]);
+    segLen.push(L);
+    total += L;
+  }
+  if (!(total > 0.5)) return "";
+  const spans = corners3 && fit2 ? segLen.filter((L) => L > 0) : [total];
+  const runs2 = dashSegments(spans, pattern.slice());
+  let out = "";
+  for (const seg6 of runs2) {
+    let acc = 0;
+    for (let i = 0; i < segLen.length; i++) {
+      const L = segLen[i];
+      const a0 = Math.max(seg6.start, acc), b0 = Math.min(seg6.end, acc + L);
+      if (b0 > a0 + 1e-6 && L > 0) {
+        const p = poly[i], q = poly[i + 1];
+        const t0 = (a0 - acc) / L, t1 = (b0 - acc) / L;
+        out += `<line x1="${ef2(p.x + (q.x - p.x) * t0)}" y1="${ef2(p.y + (q.y - p.y) * t0)}" x2="${ef2(p.x + (q.x - p.x) * t1)}" y2="${ef2(p.y + (q.y - p.y) * t1)}" stroke="${col}" stroke-width="${ef2(width)}" stroke-linecap="butt"/>`;
+      }
+      acc += L;
+      if (acc >= seg6.end) break;
+    }
+  }
+  return out;
+}
+function routedLineSvg(a, b, decor) {
+  const route = connectorRoute(a, b, decor.style);
+  const pts = route.pts.map((p) => ({ x: p.x, y: p.y }));
+  const n7 = pts.length;
+  if (n7 < 2) return "";
+  const col = decor.color;
+  const width = clamp(numOr2(decor.width, 2.5), 0.5, 20);
+  const headStart = String(decor.headStart || "none");
+  const headEnd = String(decor.headEnd || "none");
+  const headSize = pathHeadSize(width);
+  const gap = Math.max(8, headSize * 0.8);
+  const last = { x: pts[n7 - 1].x, y: pts[n7 - 1].y }, first = { x: pts[0].x, y: pts[0].y };
+  const lastNbr = pts[n7 - 2], firstNbr = pts[1];
+  let endTip = last, startTip = first;
+  if (headEnd !== "none") {
+    const ge = Math.min(gap, dist(last, lastNbr) * 0.55);
+    endTip = along(last, lastNbr, ge);
+    pts[n7 - 1] = along(last, lastNbr, Math.min(ge + edgeHeadInset(headEnd, headSize), dist(last, lastNbr) * 0.9));
+  }
+  if (headStart !== "none") {
+    const gs = Math.min(gap, dist(first, firstNbr) * 0.55);
+    startTip = along(first, firstNbr, gs);
+    pts[0] = along(first, firstNbr, Math.min(gs + edgeHeadInset(headStart, headSize), dist(first, firstNbr) * 0.9));
+  }
+  const dash = String(decor.dash || "solid");
+  const pattern = decor.dashArray && decor.dashArray.length ? decor.dashArray : null;
+  let line2 = "";
+  if (pattern) {
+    const poly = routePolyline(route, pts);
+    line2 = dashArrayRun(poly.pts, poly.corners, pattern, decor.dashFit !== false, col, width);
+  } else if (dash === "dashed" || dash === "dotted") {
+    for (let i = 0; i < pts.length - 1; i++) line2 += dashRun(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, dash, col, width);
+  } else if (route.arc && route.cpt) {
+    line2 = `<path d="${arcPath(pts[0], pts[pts.length - 1], route.cpt)}" fill="none" stroke="${col}" stroke-width="${ef2(width)}" stroke-linecap="round"/>`;
+  } else if (route.curved) {
+    line2 = `<path d="${smoothEdgePath(pts, route.orient)}" fill="none" stroke="${col}" stroke-width="${ef2(width)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  } else {
+    line2 = `<path d="${roundedEdgePath(pts, Math.min(16, width * 4 + 6))}" fill="none" stroke="${col}" stroke-width="${ef2(width)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  let heads = "";
+  if (headEnd !== "none") heads += edgeArrowHead(endTip, route.tux, route.tuy, headSize, col, headEnd);
+  if (headStart !== "none") {
+    const seg6 = pts[1], L = dist(startTip, seg6) || 1;
+    heads += edgeArrowHead(startTip, (startTip.x - seg6.x) / L, (startTip.y - seg6.y) / L, headSize, col, headStart);
+  }
+  return line2 + heads;
+}
+function rowDashArray(v) {
+  if (Array.isArray(v)) {
+    const out = v.map((x) => numOr2(x, -1));
+    return out.length && out.every((x) => x >= 0) && out.some((x) => x > 0) ? out : null;
+  }
+  return typeof v === "string" ? parseDashArray(v) : null;
+}
+function decorFromRow(e, o) {
+  const style = String(e[o.styleField] ?? o.defaultStyle);
+  const col = escAttr(String(e[o.colorField] ?? o.defaultColor).trim() || o.defaultColor);
+  const width = clamp(numOr2(e[o.widthField], o.defaultWidth), 0.5, 20);
+  const dash = String(e[o.dashField] ?? "solid");
+  const dashArray = o.dashArrayField ? rowDashArray(e[o.dashArrayField]) : null;
+  const dashFit = o.dashFitField ? e[o.dashFitField] !== false && String(e[o.dashFitField]) !== "false" : true;
+  if (o.headStartField || o.headEndField) {
+    return {
+      style,
+      dash,
+      dashArray,
+      dashFit,
+      color: col,
+      width,
+      headStart: o.headStartField ? String(e[o.headStartField] ?? "none") : "none",
+      headEnd: o.headEndField ? String(e[o.headEndField] ?? "none") : "none"
+    };
+  }
+  const arrow = String(e[o.arrowField] ?? o.defaultArrow);
+  const head2 = String(e[o.headField] ?? o.defaultHead);
+  return {
+    style,
+    dash,
+    dashArray,
+    dashFit,
+    color: col,
+    width,
+    headStart: arrow === "both" ? head2 : "none",
+    headEnd: arrow === "end" || arrow === "both" ? head2 : "none"
+  };
+}
+function buildConnectorSvg(edges, rectById, opts) {
+  const o = {
+    fromField: opts.fromField ?? "from",
+    toField: opts.toField ?? "to",
+    styleField: opts.styleField ?? "style",
+    arrowField: opts.arrowField ?? "arrow",
+    headField: opts.headField ?? "head",
+    colorField: opts.colorField ?? "color",
+    dashField: opts.dashField ?? "dash",
+    widthField: opts.widthField ?? "width",
+    headStartField: opts.headStartField,
+    headEndField: opts.headEndField,
+    dashArrayField: opts.dashArrayField,
+    dashFitField: opts.dashFitField,
+    defaultStyle: opts.defaultStyle ?? "straight",
+    defaultArrow: opts.defaultArrow ?? "end",
+    defaultHead: opts.defaultHead ?? "triangle",
+    defaultColor: opts.defaultColor ?? "#94a3b8",
+    defaultWidth: opts.defaultWidth ?? 2.5
+  };
+  let body = "";
+  for (const e of edges || []) {
+    if (!e) continue;
+    const fromV = String(e[o.fromField] ?? "");
+    const toV = String(e[o.toField] ?? "");
+    const a = edgeEndRect(fromV, rectById);
+    const b = edgeEndRect(toV, rectById);
+    if (!a || !b) continue;
+    if (!isEdgePoint(fromV) && !isEdgePoint(toV) && edgeNested(a, b)) continue;
+    body += routedLineSvg(a, b, decorFromRow(e, o));
+  }
+  const cls = opts.layerClass ?? "lolly-connectors";
+  return `<svg class="${escAttr(cls)}" width="${opts.width}" height="${opts.height}" viewBox="0 0 ${opts.width} ${opts.height}" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
+}
+function makeConnectorsApi() {
+  return {
+    build: buildConnectorSvg,
+    // v1.110 - the unified path primitive's decoration + dash maths (plan 96).
+    pathHeadSvg,
+    pathHeadInset,
+    dashFit: { parse: parseDashArray, cornerFitDashArray, dashSegments },
+    // v1.111 - a BOUND path is routed by its own spline kind (plan 96 P3), and a pack hook
+    // has to agree with the editor about which route that is, so the mapping is the
+    // engine's rather than each surface's.
+    routeStyleForKind: pathRouteStyle,
+    routeStyles: CONNECTOR_ROUTE_STYLES.slice()
+  };
+}
+var ef2, escAttr, numOr2, EDGE_POINT_RE, CONNECTOR_ROUTE_STYLES, ROUTE_SET, ARC_VARIANTS, elbowFrac, dist, along;
+var init_connectors2 = __esm({
+  "engine/src/connectors.ts"() {
+    "use strict";
+    init_dash_fit();
+    init_clamp();
+    ef2 = (v) => Math.round(v * 100) / 100;
+    escAttr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    numOr2 = (v, d) => {
+      const n7 = Number(v);
+      return Number.isFinite(n7) ? n7 : d;
+    };
+    EDGE_POINT_RE = /^@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/;
+    CONNECTOR_ROUTE_STYLES = [
+      "straight",
+      "elbow",
+      "elbow-v",
+      "elbow-h",
+      "elbow-src",
+      "elbow-tgt",
+      "curved",
+      "curved-v",
+      "curved-h",
+      "arc",
+      "arc-wide",
+      "arc-flip",
+      "arc-flip-wide"
+    ];
+    ROUTE_SET = /* @__PURE__ */ Object.create(null);
+    for (const s of CONNECTOR_ROUTE_STYLES) ROUTE_SET[s] = 1;
+    ARC_VARIANTS = {
+      arc: [0.22, 1, 70],
+      "arc-wide": [0.42, 1, 220],
+      "arc-flip": [0.22, -1, 70],
+      "arc-flip-wide": [0.42, -1, 220]
+    };
+    elbowFrac = (style) => style === "elbow-src" ? 0.18 : style === "elbow-tgt" ? 0.82 : 0.5;
+    dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+    along = (from, toward, d) => {
+      const L = dist(from, toward) || 1;
+      return { x: from.x + (toward.x - from.x) / L * d, y: from.y + (toward.y - from.y) / L * d };
+    };
+  }
+});
+
 // engine/src/geom/intersect.ts
 function intersectSegments(ax0, ay0, ax1, ay1, bx0, by0, bx1, by1) {
   const rx = ax1 - ax0, ry = ay1 - ay0;
@@ -65169,7 +65719,7 @@ function dedupeRoots(ts, sg, dirs) {
   }
   return out;
 }
-function intersectLineCubic(x0, y0, x1, y1, c, tol = EPS2, clamp12 = true) {
+function intersectLineCubic(x0, y0, x1, y1, c, tol = EPS3, clamp12 = true) {
   const dx = x1 - x0, dy = y1 - y0;
   const len2 = hypot(dx, dy);
   if (len2 < 1e-12) return [];
@@ -65642,7 +66192,7 @@ function chordFractionToParam(c, u) {
   }
   return best;
 }
-function intersectCubics(c1, c2, tol = EPS2) {
+function intersectCubics(c1, c2, tol = EPS3) {
   if (!boxesOverlap(boundsCubic(c1), boundsCubic(c2), tol)) return [];
   const l1 = isLineCubic(c1, tol), l2 = isLineCubic(c2, tol);
   if (l1 && l2) {
@@ -66240,13 +66790,13 @@ function touchPoint(scan2, samples) {
   if (fd && size(fd) < size(best)) best = fd;
   return hypot(best.px - best.qx, best.py - best.qy) > tol ? null : best;
 }
-var EPS2, T_EPS, ROOT_SNAP, FLOOR_MIN_SIZE, POLISH_STEPS, POLISH_STEP_MIN, POLISH_PATIENCE, MAX_DEPTH, BOX_SLACK, POINT_OFF_SLACK, SHALLOW, CLIP_BUDGET, CLIP_COUNTS, TWIN_BAND, TWIN_TURN, TWIN_BEND, TWIN_REACH, TWIN_RUN_DEPTH, BINOM, ONES_6, OVERRUN_BUDGET, MAX_HITS, SCAN_LIMITS, SAMPLES_PER_PIECE, MAX_STRETCH_SAMPLES, MIN_STRETCH_SAMPLES, GAP_BUDGET, LOOK_OUT_STEPS, END_NEAR, TOUCH, TOUCH_MERGE, TOUCH_JOIN_SAMPLES, STRETCH_REACH, side, readable, FOOT_SPEED, FOOT_SHARE, RUN_MIN_REL, RUN_END_STEPS, RUN_END_SHARE, CLOSEST_STEPS, TOUCH_STEPS;
+var EPS3, T_EPS, ROOT_SNAP, FLOOR_MIN_SIZE, POLISH_STEPS, POLISH_STEP_MIN, POLISH_PATIENCE, MAX_DEPTH, BOX_SLACK, POINT_OFF_SLACK, SHALLOW, CLIP_BUDGET, CLIP_COUNTS, TWIN_BAND, TWIN_TURN, TWIN_BEND, TWIN_REACH, TWIN_RUN_DEPTH, BINOM, ONES_6, OVERRUN_BUDGET, MAX_HITS, SCAN_LIMITS, SAMPLES_PER_PIECE, MAX_STRETCH_SAMPLES, MIN_STRETCH_SAMPLES, GAP_BUDGET, LOOK_OUT_STEPS, END_NEAR, TOUCH, TOUCH_MERGE, TOUCH_JOIN_SAMPLES, STRETCH_REACH, side, readable, FOOT_SPEED, FOOT_SHARE, RUN_MIN_REL, RUN_END_STEPS, RUN_END_SHARE, CLOSEST_STEPS, TOUCH_STEPS;
 var init_intersect = __esm({
   "engine/src/geom/intersect.ts"() {
     "use strict";
     init_bezier();
     init_portable_math();
-    EPS2 = 1e-9;
+    EPS3 = 1e-9;
     T_EPS = 1e-9;
     ROOT_SNAP = 32;
     FLOOR_MIN_SIZE = 16;
@@ -66301,7 +66851,7 @@ var init_intersect = __esm({
 });
 
 // engine/src/geom/operations.ts
-function intersectWithOperations(a, b, tolerance = EPS2, operations) {
+function intersectWithOperations(a, b, tolerance = EPS3, operations) {
   if (!operations?.clipping) return intersectCubics(a, b, tolerance);
   const result = operations.clipping(a, b, tolerance, {
     initial: CLIP_BUDGET.maxNodes,
@@ -66483,7 +67033,7 @@ function newBudget() {
   return { splits: MAX_SPLITS, pairs: MAX_PAIRS, work: MAX_WORK };
 }
 function usableTol(tol) {
-  return typeof tol === "number" && Number.isFinite(tol) && tol > 0 ? tol : EPS2;
+  return typeof tol === "number" && Number.isFinite(tol) && tol > 0 ? tol : EPS3;
 }
 function booleanPath(a, b, op, opts = {}) {
   const tol = usableTol(opts.tol);
@@ -66613,7 +67163,7 @@ function windingNumber(p, x, y) {
   const box4 = idx.box;
   if (!box4 || !idx.curves.length) return 0;
   const span = Math.max(box4.x1 - box4.x0, box4.y1 - box4.y0, 1);
-  const near2 = Math.max(EPS2, JOIN_EPS) * span * 0.01;
+  const near2 = Math.max(EPS3, JOIN_EPS) * span * 0.01;
   const budget3 = newBudget();
   let last = 0;
   for (const d2 of RAY_DIRS) {
@@ -73773,7 +74323,7 @@ function gatherHostSeeds(host) {
   };
 }
 function makeColocatedApis(geom) {
-  return { color: makeColorApi(), geom: geom ?? makeGeomApi() };
+  return { color: makeColorApi(), geom: geom ?? makeGeomApi(), connectors: makeConnectorsApi() };
 }
 function createHookBudget(ms, onExpire) {
   let left = ms;
@@ -73875,7 +74425,8 @@ function createHookWorkerCore(port, opts = {}) {
         scheduleFlush(runId, r5);
       },
       color: apis.color,
-      geom: apis.geom
+      geom: apis.geom,
+      ...msg3.hostShape.connectors ? { connectors: apis.connectors } : {}
     };
     if (msg3.tokenDoc != null) {
       const made = makeTokens(msg3.tokenDoc, msg3.tokenExcluded, msg3.hostShape.tokens ?? []);
@@ -74003,6 +74554,7 @@ var init_hook_worker_core = __esm({
   "engine/src/hook-worker-core.ts"() {
     "use strict";
     init_color_tools();
+    init_connectors2();
     init_geom_api();
     init_token_inspect();
     init_token_selection();
@@ -74042,7 +74594,7 @@ var init_hook_worker_core = __esm({
       "serial",
       "bluetooth"
     ];
-    COLOCATED_NS = /* @__PURE__ */ new Set(["color", "geom", "tokens", "raster"]);
+    COLOCATED_NS = /* @__PURE__ */ new Set(["color", "geom", "connectors", "tokens", "raster"]);
     SEED_METHODS = /* @__PURE__ */ new Set([
       "media.isAvailable",
       "recorder.isAvailable",
@@ -74967,10 +75519,10 @@ function readText(block, pixels3, notes) {
   const first = styles[0];
   const { sheet, postScriptName, family, weight, italic, size, color: color6 } = first;
   const trackingThousandths = engineNumber(engineWalk(sheet, "Tracking")) ?? 0;
-  const tracking = r2(Math.max(-100, Math.min(400, trackingThousandths * size / 1e3)));
+  const tracking = r22(Math.max(-100, Math.min(400, trackingThousandths * size / 1e3)));
   const auto = engineBool(engineWalk(sheet, "AutoLeading")) ?? true;
   const leadingPts = engineNumber(engineWalk(sheet, "Leading"));
-  const lineHeight = !auto && leadingPts && leadingPts > 0 ? r2(Math.max(0.5, Math.min(4, leadingPts * place2.scale / size))) : 1.2;
+  const lineHeight = !auto && leadingPts && leadingPts > 0 ? r22(Math.max(0.5, Math.min(4, leadingPts * place2.scale / size))) : 1.2;
   if (styles.some((s) => spacingSignature(s.sheet) !== spacingSignature(sheet))) {
     notes.push("The text mixes sizes or spacing. All of the text uses the first size and spacing.");
   }
@@ -74994,22 +75546,22 @@ function readText(block, pixels3, notes) {
     const w = (bounds.right - bounds.left) * place2.scale, h = (bounds.bottom - bounds.top) * place2.scale;
     const cx2 = (bounds.left + bounds.right) / 2, cy3 = (bounds.top + bounds.bottom) / 2;
     const ccx = xx * cx2 + xy * cy3 + tx, ccy = yx * cx2 + yy * cy3 + ty;
-    box4 = { x: r2(ccx - w / 2), y: r2(ccy - h / 2), w: r2(w), h: r2(h) };
+    box4 = { x: r22(ccx - w / 2), y: r22(ccy - h / 2), w: r22(w), h: r22(h) };
   } else if (pixels3.w > 0 && pixels3.h > 0) {
     let w = pixels3.w;
     if (sin2 > 0.01) w = cos2 > 0.3 ? (pixels3.w - textH * sin2) / cos2 : (pixels3.h - textH * cos2) / sin2;
     w = Math.max(size, w) * 1.06 + size * 0.2;
     const cx2 = pixels3.x + pixels3.w / 2, cy3 = pixels3.y + pixels3.h / 2;
-    box4 = { x: r2(cx2 - w / 2), y: r2(cy3 - textH / 2), w: r2(w), h: r2(textH) };
+    box4 = { x: r22(cx2 - w / 2), y: r22(cy3 - textH / 2), w: r22(w), h: r22(textH) };
     if (sin2 <= 0.01) {
-      if (align === "left") box4.x = r2(pixels3.x - size * 0.05);
-      else if (align === "right") box4.x = r2(pixels3.x + pixels3.w + size * 0.05 - box4.w);
+      if (align === "left") box4.x = r22(pixels3.x - size * 0.05);
+      else if (align === "right") box4.x = r22(pixels3.x + pixels3.w + size * 0.05 - box4.w);
     }
   } else {
     const w = Math.max(size * 2, content2.length * size * 0.6);
     const top = ty - size * (0.5 * lineHeight + 0.3);
     const x = align === "left" ? tx : align === "right" ? tx - w : tx - w / 2;
-    box4 = { x: r2(x), y: r2(top), w: r2(w), h: r2(textH) };
+    box4 = { x: r22(x), y: r22(top), w: r22(w), h: r22(textH) };
   }
   return {
     text: content2,
@@ -75017,15 +75569,15 @@ function readText(block, pixels3, notes) {
     family,
     weight,
     italic,
-    size: r2(size),
+    size: r22(size),
     color: color6,
     tracking,
     lineHeight,
     align,
     box: box4,
     paragraph,
-    rotation: r2(place2.rotation),
-    runs: runs2.map((r5) => ({ ...r5, size: r2(r5.size) }))
+    rotation: r22(place2.rotation),
+    runs: runs2.map((r5) => ({ ...r5, size: r22(r5.size) }))
   };
 }
 function strokeOf(vstk) {
@@ -75039,11 +75591,11 @@ function strokeOf(vstk) {
   const set = (descList(s, "strokeStyleLineDashSet") ?? []).slice(0, 32).filter((v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 1e3);
   const stroke = on5 && color6 && width > 0 && width < 1e4 ? {
     color: color6,
-    width: r2(width),
+    width: r22(width),
     cap: Object.hasOwn(CAPS, capKey) ? CAPS[capKey] : "butt",
     join: Object.hasOwn(JOINS, joinKey) ? JOINS[joinKey] : "miter",
     align: Object.hasOwn(ALIGNS, alignKey) ? ALIGNS[alignKey] : "center",
-    ...set.some((v) => v > 0) ? { dash: set.map((v) => r2(v * width)) } : {}
+    ...set.some((v) => v > 0) ? { dash: set.map((v) => r22(v * width)) } : {}
   } : null;
   return {
     fill: descBool(s, "fillEnabled"),
@@ -75081,7 +75633,7 @@ function originShape(vogk, notes) {
   if (type !== 1 && type !== 2 && type !== 5) return null;
   const b = descRect(descChild(shape, "keyOriginShapeBBox"));
   if (!b || b.right - b.left < 1 || b.bottom - b.top < 1) return null;
-  const box4 = { x: r2(b.left), y: r2(b.top), w: r2(b.right - b.left), h: r2(b.bottom - b.top) };
+  const box4 = { x: r22(b.left), y: r22(b.top), w: r22(b.right - b.left), h: r22(b.bottom - b.top) };
   if (type === 5) return { kind: "ellipse", box: box4, radius: 0 };
   let radius = 0;
   const radii2 = descChild(shape, "keyOriginRRectRadii");
@@ -75093,7 +75645,7 @@ function originShape(vogk, notes) {
       radius = Math.max(0, hi);
     }
   }
-  return { kind: radius > 0 ? "rounded" : "rect", box: box4, radius: r2(radius) };
+  return { kind: radius > 0 ? "rounded" : "rect", box: box4, radius: r22(radius) };
 }
 function readVectorPath(mask, canvasW, canvasH) {
   const dv = new DataView(mask.buffer, mask.byteOffset, mask.byteLength);
@@ -75115,7 +75667,7 @@ function readVectorPath(mask, canvasW, canvasH) {
     if (cur.knots.length >= 2e4) continue;
     const pt = (k) => [fx(dv.getInt32(o + 2 + k * 8 + 4)) * canvasW, fx(dv.getInt32(o + 2 + k * 8)) * canvasH];
     const [ix, iy] = pt(0), [ax, ay] = pt(1), [ox, oy] = pt(2);
-    cur.knots.push({ x: r2(ax), y: r2(ay), inX: r2(ix), inY: r2(iy), outX: r2(ox), outY: r2(oy) });
+    cur.knots.push({ x: r22(ax), y: r22(ay), inX: r22(ix), inY: r22(iy), outX: r22(ox), outY: r22(oy) });
   }
   return out.filter((s) => s.knots.length >= 2);
 }
@@ -75167,7 +75719,7 @@ function readLayerSemantics(blocks, pixels3, canvas) {
     out.fill = fill2;
   }
   const iOpa = get4("iOpa");
-  if (iOpa && iOpa.length >= 1 && iOpa[0] < 255) out.fillOpacity = r2(iOpa[0] / 255);
+  if (iOpa && iOpa.length >= 1 && iOpa[0] < 255) out.fillOpacity = r22(iOpa[0] / 255);
   for (const [k, name] of Object.entries(ADJUSTMENTS)) {
     if (get4(k)) {
       out.adjustment = name;
@@ -75184,7 +75736,7 @@ function readLayerSemantics(blocks, pixels3, canvas) {
   if (get4("SoLd") || get4("PlLd") || get4("SoLE")) notes.push("Smart object kept as pixels.");
   return out.text || out.shape || out.path || out.fill || out.fillOpacity != null || out.adjustment || notes.length ? out : null;
 }
-var CAPS, JOINS, ALIGNS, ADJUSTMENTS, SEMANTIC_BLOCK_KEYS, r2, WEIGHTS, ITALIC, STYLE_WORDS, sameStyle2, EFFECT_NAMES;
+var CAPS, JOINS, ALIGNS, ADJUSTMENTS, SEMANTIC_BLOCK_KEYS, r22, WEIGHTS, ITALIC, STYLE_WORDS, sameStyle2, EFFECT_NAMES;
 var init_psd_layer_semantics = __esm({
   "engine/src/psd-layer-semantics.ts"() {
     "use strict";
@@ -75233,7 +75785,7 @@ var init_psd_layer_semantics = __esm({
       "CgEd",
       ...Object.keys(ADJUSTMENTS)
     ]);
-    r2 = (v) => Math.round(v * 100) / 100;
+    r22 = (v) => Math.round(v * 100) / 100;
     WEIGHTS = [
       [/(thin|hairline)/i, 100],
       [/(extra|ultra)\s*light/i, 200],
@@ -91070,556 +91622,6 @@ var init_authored_frame = __esm({
     init_spline();
     init_portable_math();
     SAME_POINT = 1e-9;
-  }
-});
-
-// engine/src/dash-fit.ts
-function parseDashArray(text14) {
-  if (typeof text14 !== "string") return null;
-  const t = text14.trim().replace(/^[,\s]+/, "").replace(/[,\s]+$/, "");
-  if (!t || t.length > MAX_TEXT) return null;
-  const parts = t.split(/[\s,]+/);
-  if (parts.length > MAX_ENTRIES) return null;
-  const out = [];
-  for (const p of parts) {
-    if (!DASH_NUM_RE.test(p)) return null;
-    const n7 = Number(p);
-    if (!Number.isFinite(n7) || n7 < 0 || n7 > MAX_VALUE2) return null;
-    out.push(n7);
-  }
-  if (!out.length || !out.some((v) => v > 0)) return null;
-  if (out.length % 2 === 1) out.push(...out.slice());
-  return out;
-}
-function normPattern(pattern) {
-  if (!Array.isArray(pattern) || pattern.length === 0) return null;
-  const out = pattern.slice(0, MAX_PATTERN).map((v) => {
-    const n7 = Number(v);
-    return Number.isFinite(n7) && n7 > 0 ? Math.min(n7, MAX_VALUE2) : 0;
-  });
-  if (out.length % 2 === 1) out.push(...out.slice());
-  let sum = 0;
-  for (const v of out) sum += v;
-  return sum > EPS3 ? out : null;
-}
-function planSpan(L, pat, cycle, minScale, maxScale, budget3) {
-  const k = pat.length, d0 = pat[0];
-  const n7 = Math.max(1, Math.round(L / cycle));
-  const s = L / (n7 * cycle);
-  if (s >= minScale && s <= maxScale && n7 * k + 1 <= budget3) {
-    const runs3 = [d0 * s / 2];
-    for (let c = 0; c < n7; c++) {
-      if (c > 0) runs3.push(d0 * s);
-      for (let i2 = 1; i2 < k; i2++) runs3.push(pat[i2] * s);
-    }
-    runs3.push(d0 * s / 2);
-    return { runs: runs3, covered: L };
-  }
-  const runs2 = [];
-  let pos = 0, i = 0;
-  while (pos < L - EPS3 && runs2.length < budget3) {
-    const seg6 = Math.min(pat[i % k], L - pos);
-    runs2.push(seg6);
-    pos += seg6;
-    i++;
-  }
-  return { runs: runs2, covered: pos };
-}
-function appendRuns(out, runs2) {
-  if (!runs2.length) return;
-  if (out.length % 2 === 1) {
-    out[out.length - 1] += runs2[0];
-    for (let i = 1; i < runs2.length; i++) out.push(runs2[i]);
-    return;
-  }
-  for (const r5 of runs2) out.push(r5);
-}
-function quantise(runs2) {
-  const out = [];
-  let pos = 0, prev = 0;
-  for (const r5 of runs2) {
-    pos += r5;
-    const p = r22(pos);
-    out.push(r22(p - prev));
-    prev = p;
-  }
-  return out;
-}
-function fitRuns(spanLengths, pattern, opts) {
-  const spans = (Array.isArray(spanLengths) ? spanLengths : []).map((v) => {
-    const n7 = Number(v);
-    return Number.isFinite(n7) && n7 > 0 ? n7 : 0;
-  });
-  let total = 0;
-  for (const L of spans) total += L;
-  if (!(total > EPS3)) return [];
-  const pat = normPattern(pattern);
-  if (!pat) return [r22(total), 0];
-  let cycle = 0;
-  for (const v of pat) cycle += v;
-  const minScale = clamp(numOr(opts?.minScale, 0.66), 0.01, 1);
-  const maxScale = clamp(numOr(opts?.maxScale, 1.5), 1, 16);
-  const out = [];
-  let covered = 0;
-  const budget3 = MAX_RUNS - 2;
-  for (const L of spans) {
-    if (!(L > EPS3)) continue;
-    if (out.length >= budget3) break;
-    const span = planSpan(L, pat, cycle, minScale, maxScale, budget3 - out.length);
-    appendRuns(out, span.runs);
-    covered += span.covered;
-    if (span.covered < L - EPS3) break;
-  }
-  const rest2 = total - covered;
-  if (rest2 > EPS3) {
-    if (out.length % 2 === 0) out.push(0);
-    out.push(rest2);
-  }
-  if (out.length % 2 === 1) out.push(0);
-  return quantise(out);
-}
-function cornerFitDashArray(spanLengths, pattern, opts) {
-  return fitRuns(spanLengths, pattern, opts);
-}
-function dashSegments(spanLengths, pattern, opts) {
-  const runs2 = fitRuns(spanLengths, pattern, opts);
-  const out = [];
-  let pos = 0;
-  for (let i = 0; i < runs2.length; i++) {
-    const len2 = runs2[i];
-    if (i % 2 === 0 && len2 > EPS3) out.push({ start: r22(pos), end: r22(pos + len2) });
-    pos = r22(pos + len2);
-  }
-  return out;
-}
-var MAX_ENTRIES, MAX_VALUE2, MAX_TEXT, MAX_PATTERN, MAX_RUNS, EPS3, r22, numOr, DASH_NUM_RE;
-var init_dash_fit = __esm({
-  "engine/src/dash-fit.ts"() {
-    "use strict";
-    init_clamp();
-    MAX_ENTRIES = 16;
-    MAX_VALUE2 = 1e3;
-    MAX_TEXT = 200;
-    MAX_PATTERN = 32;
-    MAX_RUNS = 4096;
-    EPS3 = 1e-9;
-    r22 = (v) => Math.round(v * 100) / 100;
-    numOr = (v, d) => {
-      const n7 = Number(v);
-      return Number.isFinite(n7) ? n7 : d;
-    };
-    DASH_NUM_RE = /^(?:\d+(?:\.\d+)?|\.\d+)$/;
-  }
-});
-
-// engine/src/connectors.ts
-function isEdgePoint(v) {
-  return typeof v === "string" && EDGE_POINT_RE.test(v);
-}
-function parseEdgePoint(v) {
-  if (typeof v !== "string") return null;
-  const m2 = EDGE_POINT_RE.exec(v);
-  return m2 ? { x: parseFloat(m2[1]), y: parseFloat(m2[2]) } : null;
-}
-function formatEdgePoint(x, y) {
-  return `@${ef2(x)},${ef2(y)}`;
-}
-function edgeEndRect(v, rectById) {
-  const p = parseEdgePoint(v);
-  if (p) return { x: p.x, y: p.y, w: 0, h: 0 };
-  return rectById.get(v) ?? null;
-}
-function edgeAnchor(r5) {
-  return { cx: r5.x + r5.w / 2, cy: r5.y + r5.h / 2, hw: r5.w / 2, hh: r5.h / 2 };
-}
-function edgeBorderPt(a, tx, ty) {
-  const dx = tx - a.cx, dy = ty - a.cy;
-  if (dx === 0 && dy === 0) return { x: a.cx, y: a.cy };
-  const sx = dx !== 0 ? a.hw / Math.abs(dx) : Infinity;
-  const sy = dy !== 0 ? a.hh / Math.abs(dy) : Infinity;
-  const t = Math.min(sx, sy);
-  return { x: a.cx + dx * t, y: a.cy + dy * t };
-}
-function isConnectorRouteStyle(v) {
-  return typeof v === "string" && Object.prototype.hasOwnProperty.call(ROUTE_SET, v);
-}
-function pathRouteStyle(kind, override, nodeCount2) {
-  if (isConnectorRouteStyle(override)) return String(override);
-  const k = String(kind ?? "");
-  if (k === "line") return (Number(nodeCount2) || 0) >= 3 ? "elbow" : "straight";
-  if (k === "spiro") return "arc";
-  if (k === "cubic" || k === "hyperbezier" || k === "catmull-rom" || k === "bspline") return "curved";
-  return "straight";
-}
-function connectorRoute(a, b, style) {
-  const ca = edgeAnchor(a), cb = edgeAnchor(b);
-  if (style === "straight") {
-    const p1 = edgeBorderPt(ca, cb.cx, cb.cy), p2 = edgeBorderPt(cb, ca.cx, ca.cy);
-    const len2 = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
-    return { pts: [p1, p2], tux: (p2.x - p1.x) / len2, tuy: (p2.y - p1.y) / len2 };
-  }
-  const av = ARC_VARIANTS[style];
-  if (av) {
-    const pa = edgeBorderPt(ca, cb.cx, cb.cy), pb = edgeBorderPt(cb, ca.cx, ca.cy);
-    const ax = pb.x - pa.x, ay = pb.y - pa.y, al = Math.hypot(ax, ay) || 1;
-    const nx = -ay / al, ny = ax / al, bow = Math.min(av[2], al * av[0]) * av[1];
-    const cpt = { x: (pa.x + pb.x) / 2 + nx * bow, y: (pa.y + pb.y) / 2 + ny * bow };
-    const ex = pb.x - cpt.x, ey = pb.y - cpt.y, el = Math.hypot(ex, ey) || 1;
-    return { pts: [pa, pb], tux: ex / el, tuy: ey / el, arc: true, cpt };
-  }
-  const dx = cb.cx - ca.cx, dy = cb.cy - ca.cy;
-  const curved = style.slice(0, 6) === "curved";
-  const frac = elbowFrac(style);
-  const useV = style === "elbow-v" || style === "curved-v" ? true : style === "elbow-h" || style === "curved-h" ? false : Math.abs(dy) >= Math.abs(dx);
-  if (useV) {
-    const down = dy >= 0;
-    const s = { x: ca.cx, y: down ? a.y + a.h : a.y };
-    const t = { x: cb.cx, y: down ? b.y : b.y + b.h };
-    const cy3 = s.y + frac * (t.y - s.y);
-    return { pts: [s, { x: s.x, y: cy3 }, { x: t.x, y: cy3 }, t], tux: 0, tuy: down ? 1 : -1, curved, orient: "v" };
-  }
-  const right = dx >= 0;
-  const s2 = { x: right ? a.x + a.w : a.x, y: ca.cy };
-  const t2 = { x: right ? b.x : b.x + b.w, y: cb.cy };
-  const cx2 = s2.x + frac * (t2.x - s2.x);
-  return { pts: [s2, { x: cx2, y: s2.y }, { x: cx2, y: t2.y }, t2], tux: right ? 1 : -1, tuy: 0, curved, orient: "h" };
-}
-function sampleQuad(pa, cpt, pb, n7 = 14) {
-  const out = [];
-  for (let i = 0; i <= n7; i++) {
-    const t = i / n7, u = 1 - t;
-    out.push({ x: u * u * pa.x + 2 * u * t * cpt.x + t * t * pb.x, y: u * u * pa.y + 2 * u * t * cpt.y + t * t * pb.y });
-  }
-  return out;
-}
-function edgeWaypoints(a, b, style) {
-  const r5 = connectorRoute(a, b, style);
-  if (r5.arc && r5.cpt) return sampleQuad(r5.pts[0], r5.cpt, r5.pts[r5.pts.length - 1]);
-  return r5.pts;
-}
-function edgeNested(a, b) {
-  const inside2 = (o, i) => o.x <= i.x + 0.5 && i.x + i.w <= o.x + o.w + 0.5 && o.y <= i.y + 0.5 && i.y + i.h <= o.y + o.h + 0.5;
-  return inside2(a, b) || inside2(b, a);
-}
-function roundedEdgePath(pts, r5) {
-  if (pts.length < 2) return "";
-  const D = (p) => `${ef2(p.x)} ${ef2(p.y)}`;
-  if (pts.length === 2) return `M${D(pts[0])}L${D(pts[1])}`;
-  let d = `M${D(pts[0])}`;
-  for (let i = 1; i < pts.length - 1; i++) {
-    const prev = pts[i - 1], cur = pts[i], next2 = pts[i + 1];
-    const rr = Math.min(r5, dist(prev, cur) / 2, dist(cur, next2) / 2);
-    d += `L${D(along(cur, prev, rr))}Q${ef2(cur.x)} ${ef2(cur.y)} ${D(along(cur, next2, rr))}`;
-  }
-  return d + `L${D(pts[pts.length - 1])}`;
-}
-function smoothEdgePath(pts, orient) {
-  if (pts.length < 3) return roundedEdgePath(pts, 0);
-  const s = pts[0], t = pts[pts.length - 1];
-  const vert = orient ? orient === "v" : Math.abs(t.y - s.y) >= Math.abs(t.x - s.x);
-  if (vert) {
-    const my = (s.y + t.y) / 2;
-    return `M${ef2(s.x)} ${ef2(s.y)}C${ef2(s.x)} ${ef2(my)} ${ef2(t.x)} ${ef2(my)} ${ef2(t.x)} ${ef2(t.y)}`;
-  }
-  const mx = (s.x + t.x) / 2;
-  return `M${ef2(s.x)} ${ef2(s.y)}C${ef2(mx)} ${ef2(s.y)} ${ef2(mx)} ${ef2(t.y)} ${ef2(t.x)} ${ef2(t.y)}`;
-}
-function arcPath(s, t, cpt) {
-  return `M${ef2(s.x)} ${ef2(s.y)}Q${ef2(cpt.x)} ${ef2(cpt.y)} ${ef2(t.x)} ${ef2(t.y)}`;
-}
-function dashRun(x1, y1, x2, y2, style, col, width) {
-  const len2 = Math.hypot(x2 - x1, y2 - y1);
-  if (len2 < 0.5) return "";
-  const ux = (x2 - x1) / len2, uy = (y2 - y1) / len2;
-  const dash = style === "dotted" ? Math.max(width, 1.4) : 9;
-  const gap = style === "dotted" ? width * 2 + 2 : 6;
-  const cap = style === "dotted" ? ' stroke-linecap="round"' : "";
-  let out = "", pos = 0;
-  while (pos < len2) {
-    const aa = pos, bb = Math.min(pos + dash, len2);
-    out += `<line x1="${ef2(x1 + ux * aa)}" y1="${ef2(y1 + uy * aa)}" x2="${ef2(x1 + ux * bb)}" y2="${ef2(y1 + uy * bb)}" stroke="${col}" stroke-width="${ef2(width)}"${cap}/>`;
-    pos += dash + gap;
-  }
-  return out;
-}
-function circleEdgePath(cx2, cy3, r5) {
-  const k = 0.5523 * r5;
-  return `M${ef2(cx2 + r5)} ${ef2(cy3)}C${ef2(cx2 + r5)} ${ef2(cy3 + k)} ${ef2(cx2 + k)} ${ef2(cy3 + r5)} ${ef2(cx2)} ${ef2(cy3 + r5)}C${ef2(cx2 - k)} ${ef2(cy3 + r5)} ${ef2(cx2 - r5)} ${ef2(cy3 + k)} ${ef2(cx2 - r5)} ${ef2(cy3)}C${ef2(cx2 - r5)} ${ef2(cy3 - k)} ${ef2(cx2 - k)} ${ef2(cy3 - r5)} ${ef2(cx2)} ${ef2(cy3 - r5)}C${ef2(cx2 + k)} ${ef2(cy3 - r5)} ${ef2(cx2 + r5)} ${ef2(cy3 - k)} ${ef2(cx2 + r5)} ${ef2(cy3)}Z`;
-}
-function edgeHeadInset(kind, s) {
-  if (kind === "none" || kind === "open" || kind === "bar") return 0;
-  if (kind === "diamond") return 2 * s;
-  if (kind === "circle") return 2 * (0.42 * s);
-  return s * 0.9;
-}
-function edgeArrowHead(tip, ux, uy, s, fill2, kind) {
-  if (kind === "none") return "";
-  const px3 = -uy, py = ux, hw = s * 0.52, B = { x: tip.x - ux * s, y: tip.y - uy * s };
-  const col = escAttr(fill2);
-  if (kind === "open") {
-    const sw = Math.max(1.6, s * 0.22), a = s * 0.72;
-    const e1x = tip.x - ux * a + px3 * a, e1y = tip.y - uy * a + py * a;
-    const e2x = tip.x - ux * a - px3 * a, e2y = tip.y - uy * a - py * a;
-    return `<line x1="${ef2(e1x)}" y1="${ef2(e1y)}" x2="${ef2(tip.x)}" y2="${ef2(tip.y)}" stroke="${col}" stroke-width="${ef2(sw)}" stroke-linecap="round"/><line x1="${ef2(e2x)}" y1="${ef2(e2y)}" x2="${ef2(tip.x)}" y2="${ef2(tip.y)}" stroke="${col}" stroke-width="${ef2(sw)}" stroke-linecap="round"/>`;
-  }
-  if (kind === "diamond") {
-    const M2 = { x: tip.x - ux * s, y: tip.y - uy * s }, Bk = { x: tip.x - ux * 2 * s, y: tip.y - uy * 2 * s };
-    return `<path d="M${ef2(tip.x)} ${ef2(tip.y)}L${ef2(M2.x + px3 * hw)} ${ef2(M2.y + py * hw)}L${ef2(Bk.x)} ${ef2(Bk.y)}L${ef2(M2.x - px3 * hw)} ${ef2(M2.y - py * hw)}Z" fill="${col}"/>`;
-  }
-  if (kind === "circle") {
-    const r5 = 0.42 * s, C = { x: tip.x - ux * r5, y: tip.y - uy * r5 };
-    return `<path d="${circleEdgePath(C.x, C.y, r5)}" fill="${col}"/>`;
-  }
-  if (kind === "bar") {
-    const bw = s * 0.62, sw2 = Math.max(1.6, s * 0.22);
-    return `<line x1="${ef2(tip.x + px3 * bw)}" y1="${ef2(tip.y + py * bw)}" x2="${ef2(tip.x - px3 * bw)}" y2="${ef2(tip.y - py * bw)}" stroke="${col}" stroke-width="${ef2(sw2)}"/>`;
-  }
-  return `<path d="M${ef2(tip.x)} ${ef2(tip.y)}L${ef2(B.x + px3 * hw)} ${ef2(B.y + py * hw)}L${ef2(B.x - px3 * hw)} ${ef2(B.y - py * hw)}Z" fill="${col}"/>`;
-}
-function pathHeadSize(width) {
-  return Math.max(9, clamp(numOr2(width, 2.5), 0.5, 20) * 4);
-}
-function pathHeadSvg(o) {
-  const kind = String(o?.head ?? "none");
-  if (!kind || kind === "none") return "";
-  const a = numOr2(o?.angle, 0);
-  return edgeArrowHead(
-    { x: numOr2(o?.tipX, 0), y: numOr2(o?.tipY, 0) },
-    Math.cos(a),
-    Math.sin(a),
-    pathHeadSize(o?.width),
-    String(o?.color ?? "#000"),
-    kind
-  );
-}
-function pathHeadInset(head2, width) {
-  const kind = String(head2 ?? "none");
-  return kind === "none" ? 0 : edgeHeadInset(kind, pathHeadSize(width));
-}
-function routePolyline(route, pts) {
-  if (route.arc && route.cpt) return { pts: sampleQuad(pts[0], route.cpt, pts[pts.length - 1], 48), corners: false };
-  if (route.curved && pts.length >= 3) {
-    const s = pts[0], t = pts[pts.length - 1];
-    const vert = route.orient ? route.orient === "v" : Math.abs(t.y - s.y) >= Math.abs(t.x - s.x);
-    const c1 = vert ? { x: s.x, y: (s.y + t.y) / 2 } : { x: (s.x + t.x) / 2, y: s.y };
-    const c2 = vert ? { x: t.x, y: (s.y + t.y) / 2 } : { x: (s.x + t.x) / 2, y: t.y };
-    const out = [];
-    for (let i = 0; i <= 48; i++) {
-      const u = i / 48, m2 = 1 - u;
-      out.push({
-        x: m2 * m2 * m2 * s.x + 3 * m2 * m2 * u * c1.x + 3 * m2 * u * u * c2.x + u * u * u * t.x,
-        y: m2 * m2 * m2 * s.y + 3 * m2 * m2 * u * c1.y + 3 * m2 * u * u * c2.y + u * u * u * t.y
-      });
-    }
-    return { pts: out, corners: false };
-  }
-  return { pts, corners: true };
-}
-function dashArrayRun(poly, corners3, pattern, fit2, col, width) {
-  if (poly.length < 2) return "";
-  const segLen = [];
-  let total = 0;
-  for (let i = 0; i < poly.length - 1; i++) {
-    const L = dist(poly[i], poly[i + 1]);
-    segLen.push(L);
-    total += L;
-  }
-  if (!(total > 0.5)) return "";
-  const spans = corners3 && fit2 ? segLen.filter((L) => L > 0) : [total];
-  const runs2 = dashSegments(spans, pattern.slice());
-  let out = "";
-  for (const seg6 of runs2) {
-    let acc = 0;
-    for (let i = 0; i < segLen.length; i++) {
-      const L = segLen[i];
-      const a0 = Math.max(seg6.start, acc), b0 = Math.min(seg6.end, acc + L);
-      if (b0 > a0 + 1e-6 && L > 0) {
-        const p = poly[i], q = poly[i + 1];
-        const t0 = (a0 - acc) / L, t1 = (b0 - acc) / L;
-        out += `<line x1="${ef2(p.x + (q.x - p.x) * t0)}" y1="${ef2(p.y + (q.y - p.y) * t0)}" x2="${ef2(p.x + (q.x - p.x) * t1)}" y2="${ef2(p.y + (q.y - p.y) * t1)}" stroke="${col}" stroke-width="${ef2(width)}" stroke-linecap="butt"/>`;
-      }
-      acc += L;
-      if (acc >= seg6.end) break;
-    }
-  }
-  return out;
-}
-function routedLineSvg(a, b, decor) {
-  const route = connectorRoute(a, b, decor.style);
-  const pts = route.pts.map((p) => ({ x: p.x, y: p.y }));
-  const n7 = pts.length;
-  if (n7 < 2) return "";
-  const col = decor.color;
-  const width = clamp(numOr2(decor.width, 2.5), 0.5, 20);
-  const headStart = String(decor.headStart || "none");
-  const headEnd = String(decor.headEnd || "none");
-  const headSize = pathHeadSize(width);
-  const gap = Math.max(8, headSize * 0.8);
-  const last = { x: pts[n7 - 1].x, y: pts[n7 - 1].y }, first = { x: pts[0].x, y: pts[0].y };
-  const lastNbr = pts[n7 - 2], firstNbr = pts[1];
-  let endTip = last, startTip = first;
-  if (headEnd !== "none") {
-    const ge = Math.min(gap, dist(last, lastNbr) * 0.55);
-    endTip = along(last, lastNbr, ge);
-    pts[n7 - 1] = along(last, lastNbr, Math.min(ge + edgeHeadInset(headEnd, headSize), dist(last, lastNbr) * 0.9));
-  }
-  if (headStart !== "none") {
-    const gs = Math.min(gap, dist(first, firstNbr) * 0.55);
-    startTip = along(first, firstNbr, gs);
-    pts[0] = along(first, firstNbr, Math.min(gs + edgeHeadInset(headStart, headSize), dist(first, firstNbr) * 0.9));
-  }
-  const dash = String(decor.dash || "solid");
-  const pattern = decor.dashArray && decor.dashArray.length ? decor.dashArray : null;
-  let line2 = "";
-  if (pattern) {
-    const poly = routePolyline(route, pts);
-    line2 = dashArrayRun(poly.pts, poly.corners, pattern, decor.dashFit !== false, col, width);
-  } else if (dash === "dashed" || dash === "dotted") {
-    for (let i = 0; i < pts.length - 1; i++) line2 += dashRun(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, dash, col, width);
-  } else if (route.arc && route.cpt) {
-    line2 = `<path d="${arcPath(pts[0], pts[pts.length - 1], route.cpt)}" fill="none" stroke="${col}" stroke-width="${ef2(width)}" stroke-linecap="round"/>`;
-  } else if (route.curved) {
-    line2 = `<path d="${smoothEdgePath(pts, route.orient)}" fill="none" stroke="${col}" stroke-width="${ef2(width)}" stroke-linejoin="round" stroke-linecap="round"/>`;
-  } else {
-    line2 = `<path d="${roundedEdgePath(pts, Math.min(16, width * 4 + 6))}" fill="none" stroke="${col}" stroke-width="${ef2(width)}" stroke-linejoin="round" stroke-linecap="round"/>`;
-  }
-  let heads = "";
-  if (headEnd !== "none") heads += edgeArrowHead(endTip, route.tux, route.tuy, headSize, col, headEnd);
-  if (headStart !== "none") {
-    const seg6 = pts[1], L = dist(startTip, seg6) || 1;
-    heads += edgeArrowHead(startTip, (startTip.x - seg6.x) / L, (startTip.y - seg6.y) / L, headSize, col, headStart);
-  }
-  return line2 + heads;
-}
-function rowDashArray(v) {
-  if (Array.isArray(v)) {
-    const out = v.map((x) => numOr2(x, -1));
-    return out.length && out.every((x) => x >= 0) && out.some((x) => x > 0) ? out : null;
-  }
-  return typeof v === "string" ? parseDashArray(v) : null;
-}
-function decorFromRow(e, o) {
-  const style = String(e[o.styleField] ?? o.defaultStyle);
-  const col = escAttr(String(e[o.colorField] ?? o.defaultColor).trim() || o.defaultColor);
-  const width = clamp(numOr2(e[o.widthField], o.defaultWidth), 0.5, 20);
-  const dash = String(e[o.dashField] ?? "solid");
-  const dashArray = o.dashArrayField ? rowDashArray(e[o.dashArrayField]) : null;
-  const dashFit = o.dashFitField ? e[o.dashFitField] !== false && String(e[o.dashFitField]) !== "false" : true;
-  if (o.headStartField || o.headEndField) {
-    return {
-      style,
-      dash,
-      dashArray,
-      dashFit,
-      color: col,
-      width,
-      headStart: o.headStartField ? String(e[o.headStartField] ?? "none") : "none",
-      headEnd: o.headEndField ? String(e[o.headEndField] ?? "none") : "none"
-    };
-  }
-  const arrow = String(e[o.arrowField] ?? o.defaultArrow);
-  const head2 = String(e[o.headField] ?? o.defaultHead);
-  return {
-    style,
-    dash,
-    dashArray,
-    dashFit,
-    color: col,
-    width,
-    headStart: arrow === "both" ? head2 : "none",
-    headEnd: arrow === "end" || arrow === "both" ? head2 : "none"
-  };
-}
-function buildConnectorSvg(edges, rectById, opts) {
-  const o = {
-    fromField: opts.fromField ?? "from",
-    toField: opts.toField ?? "to",
-    styleField: opts.styleField ?? "style",
-    arrowField: opts.arrowField ?? "arrow",
-    headField: opts.headField ?? "head",
-    colorField: opts.colorField ?? "color",
-    dashField: opts.dashField ?? "dash",
-    widthField: opts.widthField ?? "width",
-    headStartField: opts.headStartField,
-    headEndField: opts.headEndField,
-    dashArrayField: opts.dashArrayField,
-    dashFitField: opts.dashFitField,
-    defaultStyle: opts.defaultStyle ?? "straight",
-    defaultArrow: opts.defaultArrow ?? "end",
-    defaultHead: opts.defaultHead ?? "triangle",
-    defaultColor: opts.defaultColor ?? "#94a3b8",
-    defaultWidth: opts.defaultWidth ?? 2.5
-  };
-  let body = "";
-  for (const e of edges || []) {
-    if (!e) continue;
-    const fromV = String(e[o.fromField] ?? "");
-    const toV = String(e[o.toField] ?? "");
-    const a = edgeEndRect(fromV, rectById);
-    const b = edgeEndRect(toV, rectById);
-    if (!a || !b) continue;
-    if (!isEdgePoint(fromV) && !isEdgePoint(toV) && edgeNested(a, b)) continue;
-    body += routedLineSvg(a, b, decorFromRow(e, o));
-  }
-  const cls = opts.layerClass ?? "lolly-connectors";
-  return `<svg class="${escAttr(cls)}" width="${opts.width}" height="${opts.height}" viewBox="0 0 ${opts.width} ${opts.height}" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
-}
-function makeConnectorsApi() {
-  return {
-    build: buildConnectorSvg,
-    // v1.110 - the unified path primitive's decoration + dash maths (plan 96).
-    pathHeadSvg,
-    pathHeadInset,
-    dashFit: { parse: parseDashArray, cornerFitDashArray, dashSegments },
-    // v1.111 - a BOUND path is routed by its own spline kind (plan 96 P3), and a pack hook
-    // has to agree with the editor about which route that is, so the mapping is the
-    // engine's rather than each surface's.
-    routeStyleForKind: pathRouteStyle,
-    routeStyles: CONNECTOR_ROUTE_STYLES.slice()
-  };
-}
-var ef2, escAttr, numOr2, EDGE_POINT_RE, CONNECTOR_ROUTE_STYLES, ROUTE_SET, ARC_VARIANTS, elbowFrac, dist, along;
-var init_connectors2 = __esm({
-  "engine/src/connectors.ts"() {
-    "use strict";
-    init_dash_fit();
-    init_clamp();
-    ef2 = (v) => Math.round(v * 100) / 100;
-    escAttr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    numOr2 = (v, d) => {
-      const n7 = Number(v);
-      return Number.isFinite(n7) ? n7 : d;
-    };
-    EDGE_POINT_RE = /^@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/;
-    CONNECTOR_ROUTE_STYLES = [
-      "straight",
-      "elbow",
-      "elbow-v",
-      "elbow-h",
-      "elbow-src",
-      "elbow-tgt",
-      "curved",
-      "curved-v",
-      "curved-h",
-      "arc",
-      "arc-wide",
-      "arc-flip",
-      "arc-flip-wide"
-    ];
-    ROUTE_SET = /* @__PURE__ */ Object.create(null);
-    for (const s of CONNECTOR_ROUTE_STYLES) ROUTE_SET[s] = 1;
-    ARC_VARIANTS = {
-      arc: [0.22, 1, 70],
-      "arc-wide": [0.42, 1, 220],
-      "arc-flip": [0.22, -1, 70],
-      "arc-flip-wide": [0.42, -1, 220]
-    };
-    elbowFrac = (style) => style === "elbow-src" ? 0.18 : style === "elbow-tgt" ? 0.82 : 0.5;
-    dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
-    along = (from, toward, d) => {
-      const L = dist(from, toward) || 1;
-      return { x: from.x + (toward.x - from.x) / L * d, y: from.y + (toward.y - from.y) / L * d };
-    };
   }
 });
 
@@ -164531,7 +164533,7 @@ __export(src_exports, {
   GAMUT_PROBE_START: () => GAMUT_PROBE_START,
   GAMUT_TIER_LADDER: () => GAMUT_TIER_LADDER,
   GENERATED_SOURCE_TYPE: () => GENERATED_SOURCE_TYPE,
-  GEOM_EPS: () => EPS2,
+  GEOM_EPS: () => EPS3,
   GRADIENT_KINDS: () => GRADIENT_KINDS,
   GRAIN_REF_LONG_EDGE: () => GRAIN_REF_LONG_EDGE,
   GRID_GUTTER_SHARE: () => GRID_GUTTER_SHARE,

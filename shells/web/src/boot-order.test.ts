@@ -28,6 +28,7 @@ test('the gallery code starts at the top of boot, for the routes that show the g
 test('only the gallery and the dashboard paint before the catalog, and a slim paint still mounts again when the catalog arrives', () => {
   const fast = boot.slice(boot.indexOf('const fastPath ='), boot.indexOf(';', boot.indexOf('const fastPath =')));
   assert.match(fast, /\(\(routeName === 'gallery'\) && \(haveFullIndex \|\| slimPainted\)\) \|\|\s*routeName === 'dashboard'/);
-  assert.match(boot, /if \(!slimPainted && !toolIndexChanged\(\)\) return;/);
-  assert.match(boot, /if \(now === 'gallery'\) \{[\s\S]*?refreshMountedView\(\);/);
+  assert.match(boot, /const needsUpgrade = \(slimPainted && !upgradedFromIdb\) \|\| toolIndexChanged\(\);\s*if \(!needsUpgrade\) return;/);
+  assert.match(boot, /const upgradeOrRefreshGallery = \(\): void => \{[\s\S]*?if \(!upgradeMountedGallery\([\s\S]*?\)\) refreshMountedView\(\);/);
+  assert.match(boot, /if \(now === 'gallery'\) \{\s*upgradeOrRefreshGallery\(\);/);
 });

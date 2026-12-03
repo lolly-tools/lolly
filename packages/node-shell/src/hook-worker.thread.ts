@@ -18,6 +18,19 @@ import { createHookWorkerCore, lockDownAmbientCapabilities, type HookWorkerIn } 
 // thread loses here is the CommonJS loader and every ambient network channel.
 const NODE_AMBIENT = ['require', 'module'] as const;
 
+if (typeof workerData?.frozenNow === 'number') {
+  const RealDate = Date;
+  const fixed = workerData.frozenNow;
+  class FrozenDate extends RealDate {
+    constructor(...args: unknown[]) {
+      if (args.length === 0) super(fixed);
+      else super(...(args as [number]));
+    }
+    static override now(): number { return fixed; }
+  }
+  globalThis.Date = FrozenDate as DateConstructor;
+}
+
 if (parentPort) {
   const port = parentPort;
   async function prepare() {

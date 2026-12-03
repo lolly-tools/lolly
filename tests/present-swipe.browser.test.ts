@@ -9,6 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
 import { chromium, type Browser, type BrowserContext, type CDPSession, type Page } from 'playwright';
@@ -65,10 +66,11 @@ async function fixture(page: Page, initial = 'a', opts: { deck?: string; transit
     return `<link rel="stylesheet" href="${href.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}">`;
   }).join('');
   assert.ok(stylesheets, 'the shell supplies its stylesheet');
+  const presentCss = readFileSync(new URL('../shells/web/src/styles/parts/present.css', import.meta.url), 'utf8');
   const server = createServer(async (request, response) => {
     if (request.url === '/swipe-fixture') {
       response.setHeader('Content-Type', 'text/html');
-      response.end(`<!doctype html><html data-theme="dark"><head><meta name="viewport" content="width=device-width, initial-scale=1">${stylesheets}<style>#tool-canvas .lolly-box{position:absolute}.fixture-source{position:absolute;left:-10000px}</style></head><body><main id="tool-canvas" class="fixture-source"></main></body></html>`);
+      response.end(`<!doctype html><html data-theme="dark"><head><meta name="viewport" content="width=device-width, initial-scale=1">${stylesheets}<style>${presentCss}\n#tool-canvas .lolly-box{position:absolute}.fixture-source{position:absolute;left:-10000px}</style></head><body><main id="tool-canvas" class="fixture-source"></main></body></html>`);
     } else if (request.url === '/swipe-demo.html') {
       response.setHeader('Content-Type', 'text/html');
       response.end('<!doctype html><html><body style="margin:0;font:24px system-ui;background:#0b2922;color:#fff"><section style="height:1600px;padding:32px">A live page</section></body></html>');

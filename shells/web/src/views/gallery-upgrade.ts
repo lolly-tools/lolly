@@ -158,6 +158,7 @@ function runGalleryUpgrade(ctx: GalleryUpgradeContext): boolean {
     ctx.armCarousels();
     ctx.armMotion();
   }
+  ctx.masonry.removeAttribute('data-slim-paint');
   ctx.refreshFeatured();
   ctx.onUpgraded();
   return true;

@@ -361,6 +361,15 @@ test('setInput is unchanged: still one paint per call, and still a second emit f
   );
   const hookedEmits = emitCounter(hooked);
   await hooked.setInput('title', 'a');
-  assert.equal(hookedEmits.n, 2, 'setInput still paints the keystroke first, then re-emits with the patch');
+  assert.equal(hookedEmits.n, 1, 'sync onInput merges its patch before emitting so the keystroke hydrates once');
   assert.equal(hooked.getHydrated(), '<b>a</b><i>1</i><u>false</u><e></e><s>seen:a</s>');
+
+  const asyncHooked = await createRuntime(
+    toolDouble(`async function onInput({ value }) { await Promise.resolve(); return { note: 'async:' + value }; }`),
+    host, {},
+  );
+  const asyncEmits = emitCounter(asyncHooked);
+  await asyncHooked.setInput('title', 'b');
+  assert.equal(asyncEmits.n, 2, 'async onInput still paints the keystroke first, then re-emits with the patch');
+  assert.equal(asyncHooked.getHydrated(), '<b>b</b><i>1</i><u>false</u><e></e><s>async:b</s>');
 });

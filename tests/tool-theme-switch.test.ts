@@ -68,7 +68,7 @@ async function mountCommunity(id: string, doc: Rec, opts: { selection?: Selectio
   const tool = await loadTool(id, fetchCommunity as never);
   const runtime = await createRuntime(tool, host, {}, {
     ...(opts.selection ? { tokenSelection: opts.selection } : {}),
-    ...(opts.worker ? { hookExecutor: createNodeHookExecutor({ allowInRealmFallback: false }) } : {}),
+    ...(opts.worker ? { hookExecutor: createNodeHookExecutor({ allowInRealmFallback: false, frozenNow: Date.now() }) } : {}),
   });
   runtimes.push(runtime);
   return { runtime, warnings, tool };

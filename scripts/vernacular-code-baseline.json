@@ -1314,7 +1314,7 @@
   "shells/web/src/views/script-studio.ts": 3,
   "shells/web/src/views/sequence-clock.test.ts": 10,
   "shells/web/src/views/sequence-clock.ts": 25,
-  "shells/web/src/views/start.ts": 12,
+  "shells/web/src/views/start.ts": 10,
   "shells/web/src/views/start/brand.ts": 1,
   "shells/web/src/views/start/candidates.ts": 3,
   "shells/web/src/views/start/feedback.ts": 1,

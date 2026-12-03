@@ -369,6 +369,17 @@ export async function mountStart(viewEl: HTMLElement, host: StartHost, params = 
   start.editor = null as StartCtx['editor'];
   start.overview = null as StartCtx['overview'];
   start.versions = null as StartCtx['versions'];
+  start.worthExporting = false;
+  start.versionsOffered = false;
+  start.headDoc = null as StartCtx['headDoc'];
+  start.instanceEdit = active?.instanceEdit ? active : null;
+
+  // Wire the top bar, More menu and recovery door synchronously right after
+  // renderShell() so [data-ds-more] is never clickable before its listener attaches.
+  start.bar.wireBar();
+  start.bar.syncStrip(true);
+  start.brand.wireRecoveryAndVersions();
+  start.rooms.refreshFurnished();
 
   let importReady!: () => void;
   start.importReady = new Promise<void>(resolve => { importReady = resolve; });
@@ -402,31 +413,7 @@ export async function mountStart(viewEl: HTMLElement, host: StartHost, params = 
   // until this answers true, after which nothing here reads again. That window
   // is a handful of user-paced gestures wide, which is what it buys: the rail
   // grows its power actions when the system does, not on the first colour.
-  start.worthExporting = false;
-  // Whether the foot's Versions entry is offered at all. Two ways in: something
-  // has actually been published (the version index, read once below), or the panel was
-  // asked for by name - a `?area=versions` link must never land on a control that
-  // is not there. A system that merely EXISTS is deliberately not enough: that
-  // rule put publishing on the face of a studio one colour old (plans/137 B2).
-  //
-  // Once shown it STAYS shown for the session. Hiding it again the moment the
-  // user opens another room made the deep link one-way: the panel's own empty
-  // state invites you to go and add colours first, `selectRoom` replaceStates the
-  // URL so Back cannot recover it either, and the way home was to retype the
-  // link. A latch is cheaper than a second door, and it cannot make the entry
-  // appear for somebody who never asked for it.
-  start.versionsOffered = false;
-  /** Mount-on-first-open, then refresh. Reassigned once the panel's context
-   *  exists further down; until then opening the area is simply a no-op panel,
-   *  which is what the very first selectRoom() call needs. The laziness is the
-   *  point: reading the ledger, hashing the pinned assets and measuring storage
-   *  are the panel's costs, and a studio that never opens it must never pay them. */
-  start.openVersions = () => {
-    /* wired below */
-  };
-
   start.rooms.wireRooms();
-  start.bar.wireBar();
   start.bar.syncStrip(true);
 
   // Deep-link: `#/start?area=color&wheel` opens the OKLCH Colour chart on mount -
@@ -448,15 +435,12 @@ export async function mountStart(viewEl: HTMLElement, host: StartHost, params = 
   // is only ever safe to READ from: the Colours room edits its own live copy and
   // installs it, so writing into a snapshot and installing that reverts every
   // edit made since it was taken. Adds go through `editor.addColors`.
-  start.headDoc = null as StartCtx['headDoc'];
   await start.exporting.refreshHead();
 
   start.exporting.wireTokensExport();
 
   start.exporting.wireFontsExport();
 
-  start.instanceEdit = active?.instanceEdit ? active : null;
-  start.brand.wireRecoveryAndVersions();
   start.brand.wireInstanceEditLine();
 
   start.unsubTray = null as StartCtx['unsubTray'];

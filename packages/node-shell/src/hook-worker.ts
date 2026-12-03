@@ -64,6 +64,8 @@ export interface NodeHookExecutorOpts {
   allowInRealmFallback?: boolean;
   /** Override the thread entry (tests). */
   threadUrl?: URL;
+  /** Freeze Date/Date.now inside the worker thread to a fixed epoch ms (tests). */
+  frozenNow?: number;
 }
 
 interface Mount {
@@ -125,7 +127,7 @@ export function createNodeHookExecutor(opts: NodeHookExecutorOpts = {}): HookExe
     // (`--import` registrations): a second thread spawned under a shared
     // customization hook never finishes linking on Node 22, and hooks.js needs
     // nothing from them. Type stripping is a default, not a flag.
-    const worker = new Worker(threadUrl, { env: {}, stdout: false, stderr: false, execArgv: [], workerData: { geometryBackend: geometryBackendOf(host.geom), geometryStrict: geometrySelectionIsStrict(host.geom) } });
+    const worker = new Worker(threadUrl, { env: {}, stdout: false, stderr: false, execArgv: [], workerData: { geometryBackend: geometryBackendOf(host.geom), geometryStrict: geometrySelectionIsStrict(host.geom), ...(opts.frozenNow !== undefined ? { frozenNow: opts.frozenNow } : {}) } });
     const mount: Mount = { host, allowedRpc: new Set(), worker, invokes: new Map() };
     const hostShape: HostShape = introspectHost(host);
     if (strict) delete hostShape.capture;

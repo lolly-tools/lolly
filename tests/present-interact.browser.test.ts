@@ -2,6 +2,7 @@
 /** Presenter component acceptance with the running shell's actual stylesheets. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { build } from 'esbuild';
@@ -52,6 +53,7 @@ async function fixture(page: Page, opts: string, extra = '', denyFullscreen = fa
   assert.ok(stylesheets, 'the shell supplies its production or development stylesheet');
   // Real HTTP also verifies popup resources; intercepted blank-popup requests can stall
   // in Chromium's debugger target before Playwright has attached the popup page.
+  const presentCss = readFileSync(new URL('../shells/web/src/styles/parts/present.css', import.meta.url), 'utf8');
   const server = createServer(async (request, response) => {
     for (const [key, value] of Object.entries(fixtureHeaders)) response.setHeader(key, value);
     if (request.url?.startsWith('/info/present-interact-demo.html')) {
@@ -59,7 +61,7 @@ async function fixture(page: Page, opts: string, extra = '', denyFullscreen = fa
       response.end(`<!doctype html><html><head><style>body{margin:0;font:24px system-ui;background:#0b2922;color:white}section{height:700px;padding:32px;box-sizing:border-box}input{font:inherit}#target{background:#145a48}</style></head><body><section><h1>Live product demo</h1><input id="typing" placeholder="Try a message"><p>This page stays loaded while the slide focuses and zooms.</p></section><section id="target"><h2>Explore the next part</h2></section><section>Last part</section><script>window.boot=crypto.randomUUID();window.heard=[];document.addEventListener('keydown',event=>{heard.push(event.key);if(event.key==='ArrowDown'&&location.search.includes('keys'))event.preventDefault()});</script></body></html>`);
     } else if (request.url === '/present-interact-fixture') {
       response.setHeader('Content-Type', 'text/html');
-      response.end(`<!doctype html><html data-theme="dark"><head>${stylesheets}<style>#tool-canvas .lolly-box{position:absolute}#tool-canvas .lolly-box-web{width:100%;height:100%;overflow:hidden;position:relative}#tool-canvas .lolly-box-web iframe{border:0;position:absolute;top:0;left:0;transform-origin:0 0}#tool-canvas .lolly-box-web-card{height:100%;display:grid;place-items:center;background:#123e33;color:#fff}.fixture-source{position:absolute;left:-10000px}</style></head><body><main id="tool-canvas" class="fixture-source"></main></body></html>`);
+      response.end(`<!doctype html><html data-theme="dark"><head>${stylesheets}<style>${presentCss}\n#tool-canvas .lolly-box{position:absolute}#tool-canvas .lolly-box-web{width:100%;height:100%;overflow:hidden;position:relative}#tool-canvas .lolly-box-web iframe{border:0;position:absolute;top:0;left:0;transform-origin:0 0}#tool-canvas .lolly-box-web-card{height:100%;display:grid;place-items:center;background:#123e33;color:#fff}.fixture-source{position:absolute;left:-10000px}</style></head><body><main id="tool-canvas" class="fixture-source"></main></body></html>`);
     } else {
       try {
         const upstream = await fetch(new URL(request.url ?? '/', origin!));
