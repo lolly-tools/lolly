@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-03T08:30:02.343Z",
+  "generatedAt": "2026-12-03T14:34:12.694Z",
   "tools": [
     {
       "id": "3d",
@@ -8372,7 +8372,7 @@
     {
       "id": "multi-page-pdf",
       "name": "Booklet",
-      "description": "Build a multi-page PDF - a cover, flowing content blocks, and a back page.",
+      "description": "Build a multi-page PDF - a cover, flowing content blocks, and a back page. Use Doc Studio for rich document editing.",
       "version": "1.3.0",
       "status": "official",
       "category": "designer",

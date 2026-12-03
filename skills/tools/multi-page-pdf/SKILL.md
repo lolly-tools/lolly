@@ -7,7 +7,7 @@ description: "Operate the Lolly Booklet tool (multi-page-pdf) using its declared
 
 Tool ID: `multi-page-pdf`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
 
-Build a multi-page PDF - a cover, flowing content blocks, and a back page.
+Build a multi-page PDF - a cover, flowing content blocks, and a back page. Use Doc Studio for rich document editing.
 
 Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
 

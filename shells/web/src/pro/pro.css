@@ -499,7 +499,7 @@ body.pro-col-resizing, body.pro-col-resizing * { cursor: col-resize !important; 
 /* The `td.` qualifier matches the specificity of `td:focus` above so this WINS on
    source order - otherwise the focused cell's own :focus rule erases its ring and
    you can't see where focus is. A faint fill makes the active cell unmistakable. */
-.pro-grid td.pro-cell--focused { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; background: hsl(var(--ring) / .07); }
+.pro-grid td.pro-cell--focused { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; background-color: color-mix(in oklab, hsl(var(--ring)) 7%, hsl(var(--card))); }
 .pro-grid td.pro-cell--editing { outline: 2px solid hsl(var(--primary)); outline-offset: -2px; box-shadow: inset 0 0 0 1px hsl(var(--primary)); }
 .pro-grid .pro-cell--editing .pro-control,
 .pro-grid .pro-cell--editing .pro-template-select { cursor: text; }
