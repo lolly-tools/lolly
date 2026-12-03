@@ -11,6 +11,7 @@
  * disabled with a plain reason on an instance that does not have the route yet.
  * Built with DOM APIs and textContent: file and session names come from the instance.
  */
+import '../styles/parts/team-projects.css';
 import { tRaw } from '../i18n.ts';
 import { promptDialog } from '../components/confirm-dialog.ts';
 import { renameTeamFile, teamFileRenameAvailable } from './team-folders.ts';

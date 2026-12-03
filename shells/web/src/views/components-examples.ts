@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Real component renderers with local sample data. No profile writes or media. */
+import '../styles/parts/asset-shared.css';
 import { createAudioDock } from '../../../../packages/audio-dock/src/index.ts';
 import { sessionTile, folderTile, CHECK_ICON } from '../folder-tiles.ts';
 import { bulkBarHtml, syncBulkBar } from '../lib/bulk-bar.ts';

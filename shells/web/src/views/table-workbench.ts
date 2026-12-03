@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import '../components/token-workspace.css';
 import type { InputModelItem, TableValue } from '../../../../engine/src/inputs.ts';
 import { parseTableText } from '../../../../engine/src/table-text.ts';
 import {

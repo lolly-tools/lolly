@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import '../styles/parts/team-projects.css';
 import { getSessionSource, readSourceProjects } from '../lib/session-source.ts';
 import { getInstanceBase } from '../lib/instance.ts';
 import { announce } from '../a11y.ts';

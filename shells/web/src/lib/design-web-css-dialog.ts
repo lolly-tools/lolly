@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import '../styles/parts/css-editor.css';
 import { mountModal } from '../components/modal.ts';
 import { t } from '../i18n.ts';
 import { mountCssEditor } from './css-code-editor.ts';

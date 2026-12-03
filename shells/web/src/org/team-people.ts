@@ -37,6 +37,7 @@
  * the instance's refusal reasons) reaches the page through textContent. Errors show
  * inline, never alert().
  */
+import '../styles/parts/team-projects.css';
 import { getSessionSource, type TeamRole } from '../lib/session-source.ts';
 import { confirmDialog } from '../components/confirm-dialog.ts';
 import { announce } from '../a11y.ts';

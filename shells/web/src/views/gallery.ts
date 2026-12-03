@@ -37,6 +37,8 @@ import { createUserTemplateStore, type UserTemplate } from '../lib/user-template
 import { galleryTemplates, templateChip, templateSearchTerms, templateMotionPreviews, infoTemplates, NO_INFO_TEMPLATES, type InfoTemplates } from './gallery-templates.ts';
 import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, wantLooks, wireCarousel, wireLookInterest } from './gallery-carousel.ts';
 import { cardMarkup, catLabel, fmtLabel, galleryExampleLooks, statusLabel, viewCardMarkup, viewFavKey, type SavedEntry } from './gallery-tiles.ts';
+import { registerGalleryUpgrader, upgradeMountedGallery } from './gallery-upgrade.ts';
+export { upgradeMountedGallery };
 import { matchesGalleryFilter } from './gallery-filter.ts';
 import { pinTool, unpinTool, pinnedToolIds, pinnedRenderLayouts } from '../lib/offline-pins.ts';
 import { getInjectedTools } from '../lib/injected-tools.ts';
@@ -324,14 +326,8 @@ const REVEAL_STEP_MS = 30;  // delay between tiles within one reveal batch
 // Reading order: top-to-bottom, then left-to-right within a row - a gentle wave that
 // reads left-to-right regardless of the column-major order the masonry packs the DOM
 // into. The 8px top-bucket tolerates sub-pixel row misalignment between columns.
-// Each tile's geometry key is read ONCE (getBoundingClientRect forces layout), then we
-// sort on the cached keys - a comparator that measured inside itself would re-read both
-// operands O(n log n) times, thrashing layout for no reason.
-function sortByReadingOrder<T extends Element>(els: T[]): T[] {
-  return orderByRects(els.map(el => ({ el, rect: el.getBoundingClientRect() })));
-}
-// The same ordering from rects the caller already has (an IntersectionObserver entry
-// carries its target's box), so nothing is measured here.
+// Ordered from rects the IntersectionObserver already computed, so nothing forces a
+// synchronous layout read here.
 function orderByRects<T extends Element>(items: { el: T; rect: { top: number; left: number } }[]): T[] {
   const keyed = items.map(({ el, rect }) => ({ el, top: Math.round(rect.top / 8), left: rect.left }));
   keyed.sort((a, b) => (a.top - b.top) || (a.left - b.left));
@@ -355,6 +351,7 @@ function reveal(el: HTMLElement, i: number): void {
 // one-shot either way. WeakRef so a session that never returns to the gallery doesn't hold
 // a detached tile tree (with its decoded preview art) for the rest of its life.
 let slimPaintedGrid: WeakRef<HTMLElement> | null = null;
+
 function revealCards(masonry: HTMLElement, animate: boolean): IntersectionObserver | null {
   // Not animating - returning from a tool, reduced motion, or no IO support:
   // leave tiles un-armed so the CSS renders them at full opacity immediately.
@@ -362,37 +359,24 @@ function revealCards(masonry: HTMLElement, animate: boolean): IntersectionObserv
     masonry.classList.remove('reveal-armed');
     return null;
   }
-  masonry.classList.add('reveal-armed');
   const all = [...masonry.querySelectorAll<HTMLElement>('.gtile')];
-
-  // First screen: reveal every currently-visible tile in ONE deterministic,
-  // geometry-ordered pass. The old code leaned on the IntersectionObserver to deliver
-  // the whole above-the-fold set in a single callback and sorted *that* - but on a cold
-  // load the preview images decode and reflow the column masonry, so the set arrived
-  // split across several callbacks, each restarting the stagger at 0. The top-right
-  // cards (late in the column-major DOM order) landed in a later batch and animated
-  // last. Ordering the visible set ourselves, up front, makes the left-to-right cascade
-  // reliable and works even before the IO would have fired (e.g. a backgrounded tab).
-  const vh = window.innerHeight || document.documentElement.clientHeight;
-  const inView: HTMLElement[] = [], below: HTMLElement[] = [];
-  for (const el of all) {
-    const r = el.getBoundingClientRect();
-    (r.top < vh && r.bottom > 0 ? inView : below).push(el);
+  if (!all.length) {
+    masonry.classList.remove('reveal-armed');
+    return null;
   }
-  sortByReadingOrder(inView).forEach(reveal);
-
-  // Below the fold: fade in per tile as it scrolls into view. Each batch re-starts the
-  // stagger at 0 so a late scroll never inherits a big delay.
-  if (!below.length) return null;
-  // Ordered by each entry's own boundingClientRect, taken when the observer computed the
-  // intersection, rather than by measuring every target again before the reveal writes.
+  masonry.classList.add('reveal-armed');
+  // Observe every tile through a single IntersectionObserver instead of calling
+  // getBoundingClientRect() synchronously right after masonry.innerHTML. The
+  // observer delivers each entry's boundingClientRect after the browser's own
+  // layout pass, so orderByRects sorts each visible batch top-to-bottom,
+  // left-to-right with zero forced synchronous layout.
   const io = new IntersectionObserver((entries, obs) => {
     orderByRects(entries.filter(e => e.isIntersecting).map(e => ({ el: e.target as HTMLElement, rect: e.boundingClientRect })))
       .forEach((el, i) => { reveal(el, i); obs.unobserve(el); });
   // Pull the trigger up a touch from the bottom edge so scroll reveals read as
   // "fades in as it arrives" rather than only once fully on-screen.
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.02 });
-  below.forEach(el => io.observe(el));
+  all.forEach(el => io.observe(el));
   return io;
 }
 
@@ -2202,7 +2186,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     if (act === 'hide') { await hideOne(ref); }
   }
 
-  cleanups.push(observeGalleryTheme(theme, refreshFeatured, render));
+  cleanups.push(observeGalleryTheme(theme, refreshFeatured, render), registerGalleryUpgrader(viewEl, { masonry, only: opts.only, host, theme, index, toolById, nameById, orderById, grouped, hidden, visibleCats, unavailableIds, allTools, searchFields, tileById, gtpl, hadFeatured: featuredEntries.length > 0, featuredCountNow: () => featuredEntriesNow().length, latestByTool, primaryFmt, prefetchTool, armCarousels, armMotion, refreshFeatured, onUpgraded: () => { slimPaintedGrid = null; if (query || sortKey === 'format' || sortKey === 'az' || sortKey === 'za') { tileOrderDirty = true; sortedOrderKey = ''; applyView(); } } }));
 
   // Restore the gallery dialog named by this address. Unknown tool ids open nothing.
   const deepLink = new URLSearchParams(opts.params || '');

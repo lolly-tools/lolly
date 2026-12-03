@@ -33,6 +33,7 @@
  * however long the answer took. Sign-in links return to the whole address, so the
  * thread survives signing in.
  */
+import '../styles/parts/team-projects.css';
 import { commentId } from '@lolly-tools/core/canvas-review-v1';
 import { getSessionSource } from '../lib/session-source.ts';
 import { currentAddress } from '../lib/url-state.ts';

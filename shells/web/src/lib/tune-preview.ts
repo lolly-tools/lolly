@@ -17,6 +17,7 @@
  * music generator plays from a bar. A pause holds the tune where it is; the end of the
  * tune stops it and puts it back at the top.
  */
+import '../styles/parts/asset-shared.css';
 import { lofiTuneFromUrl, type LofiTuneRecipe } from './lofi-tune.ts';
 import { nearestBar, stationPosition, trackTimeline, tuneTimeline, type LofiTimeline } from './neurospicy-lofi.ts';
 import { positionWords } from './neuro-position.ts';

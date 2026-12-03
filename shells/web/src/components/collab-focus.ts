@@ -67,6 +67,7 @@
  * can know: the outline's measured rect and the per-collaborator `--collab-color`.
  */
 
+import '../styles/parts/collab.css';
 import { injectStyleOnce } from '../lib/inject-style.ts';
 import { announce as defaultAnnounce } from '../a11y.ts';
 import { currentLang, loadNamespace, tRaw } from '../i18n.ts';

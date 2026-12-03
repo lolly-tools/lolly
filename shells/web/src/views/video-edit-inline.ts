@@ -42,6 +42,7 @@
  * Nothing here waits on an encode.
  */
 
+import '../styles/parts/asset-shared.css';
 import { escapeHtml } from '../lib/html.ts';
 import { t, tRaw } from '../i18n.ts';
 import { applyGrainVignette, applyLutFrame, GRAIN_REF_LONG_EDGE, parseLutText, type GradeLut } from '@lolly/engine';

@@ -19,6 +19,7 @@
  * Pure string builders - every interpolated value is escape()d; the strip
  * renders through the views' existing reviewed sinks.
  */
+import '../styles/parts/guide.css';
 import { escape } from '../utils.ts';
 import { t } from '../i18n.ts';
 

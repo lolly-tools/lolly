@@ -18,6 +18,7 @@
  * `.tsig-facts*` in styles/parts/valid.css (parts load globally, so the
  * catalog uses the same classes).
  */
+import '../styles/parts/guide.css';
 import { t, tRaw } from '../i18n.ts';
 import { escape } from '../utils.ts';
 import type { TextFacts } from '@lolly/engine';

@@ -38,7 +38,6 @@
 
 @import './fonts.css';
 @import './tokens.css';
-@import '../components/token-workspace.css';
 /* Every @import must sit below the @layer line:
  * one placed above it makes postcss-import drop every @import after that line. */
 
@@ -58,27 +57,18 @@
 @import './parts/topbar.css'       layer(chrome);
 @import './parts/view-as.css'      layer(overrides);
 @import './parts/folders.css'      layer(chrome);
-@import './parts/team-projects.css' layer(chrome);
-@import './parts/collab.css'       layer(chrome); /* the Projects live-collab tile badge (plan 100 section 4.6) - sits beside folders.css/projects.css, which it decorates; the rest of the presence chrome is self-styled components (see the file's own header) */
 @import './parts/projects.css'     layer(chrome);
 @import './parts/browse-layout.css' layer(chrome); /* Grid, Card and List, and the Comfortable | Compact density, for the views that browse items (components/browse-layout.ts). After the sheets whose tiles it lays out */
-@import './parts/asset-shared.css' layer(chrome); /* asset tiles, groups, bulk bar, transport, zoom HUD and inline edit modes that modules outside the Assets view render too. The view-only rules are parts/assets.css, loaded by views/assets.ts */
-@import './parts/guide.css'        layer(chrome); /* The guidance grammar + trust lamps + shared census (verify AND catalog render these) */
 @import './parts/components.css'   layer(chrome);
-@import './parts/color-field.css'  layer(chrome); /* colour picker - split out of components.css; same layer, so host overrides keep winning */
 @import './parts/dialogs.css'      layer(chrome);
 @import './parts/fauna.css'        layer(chrome); /* Fauna line drawings in the blank rooms (components/fauna-art.ts) */
 @import './parts/lolly-spin.css'   layer(chrome); /* Lolly's spin at the register (components/lolly-spin.ts) */
-@import './parts/present.css'      layer(chrome); /* presentation mode fullscreen deck (plan 112) - body-level fixed overlay, above every view */
 @import './parts/sequence.css'     layer(views);  /* `.seq-off` - the sequence applier's ONE visibility rule. In the views layer (where it lived inside timeline.css) but EAGER: the presenter and the still export both apply the class without ever mounting the timeline panel, so it cannot ride that panel's lazy chunk. See the file's own header. */
 @import './parts/webgpu-gate.css' layer(views);  /* the unsupported-environment card from lib/boot-error.ts; eager, because the gate shows before any view mounts */
-@import './parts/job-toast.css'    layer(chrome); /* global async-job progress toast (plan 124 WP-F) - body-level fixed, outside #view, below modals */
-@import './parts/css-editor.css'   layer(chrome); /* shared CSS code editor (plan 112 M4) - highlight overlay + autocomplete */
 @import './parts/saved-list.css'   layer(chrome); /* saved-session rows - history modal + drawer + /profile */
 @import './parts/notfound.css'     layer(chrome);
 @import './parts/overrides.css'    layer(overrides); /* cross-cutting overrides (top-right FAB/profile cluster) */
 @import './parts/iframe-mode.css'  layer(overrides); /* ?iframe: a framed tool draws its output only (lib/iframe-mode.ts) */
-@import './parts/split.css'; /* the two-pane layout for foldables (lib/split-panes.ts). Imported UNLAYERED because its blocks name their own layers: the layout in overrides, and three declarations in chrome that undo a phone !important. Every rule is gated on html[data-layout="split"], absent everywhere else */
 @import './parts/native-titlebar.css'; /* macOS desktop app: the web top row shares the band with the window buttons. UNLAYERED, because the Design bar's sheet is unlayered and a layered rule can never beat it. Gated on html[data-native-titlebar], absent everywhere else */
 @import './parts/a11y.css'         layer(a11y);
 @import './parts/rtl.css'          layer(a11y); /* RTL correctness rules (Arabic) - accessibility layer, wins over views */

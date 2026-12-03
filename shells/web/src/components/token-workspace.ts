@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import './token-workspace.css';
 import type { HostV1, TokenInspection, TokenResolveOptions } from '@lolly-tools/core/host-v1';
 import { inspectTokenDocument, diffTokenDocuments } from '../../../../engine/src/token-inspect.ts';
 import { generateTokenRecipe, readTokenRecipes, type TokenRecipe } from '../../../../engine/src/token-recipes.ts';

@@ -37,6 +37,7 @@
  * row per person with [Invite], and "Sent. <name> gets a message in the inbox."
  */
 
+import '../styles/parts/collab.css';
 import { instanceFetch, instancePath } from '../lib/instance.ts';
 import { mountModal } from '../components/modal.ts';
 import { canStartCollab } from '../lib/collab-availability.ts';

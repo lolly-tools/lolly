@@ -654,12 +654,13 @@ export function mountFeaturedRow(
 
   function tick(ts: number): void {
     if (destroyed) { raf = 0; return; }             // stop rescheduling once torn down
-    if (!onScreen) { raf = 0; return; }             // parked off-screen - the observer restarts us
+    if (!onScreen || !visible || document.hidden) { raf = 0; return; }
     if (coverflow) { raf = 0; coverflowFrame(ts); return; }
+    if (reduced) { raf = 0; return; }
     raf = requestAnimationFrame(tick);
     const dt = lastTs ? ts - lastTs : 0;
     lastTs = ts;
-    if (!visible || document.hidden || dt <= 0 || dt > 200) return; // skip huge gaps
+    if (dt <= 0 || dt > 200) return; // skip huge gaps
     // (1) pointer owns scrollLeft while dragging.
     if (dragging) return;
 
@@ -954,7 +955,8 @@ export function mountFeaturedRow(
       // Plan the glide now: the cover nearest the throw's projected end, one spring.
       cfMotion.release(cfGesture.release(e.timeStamp, cancelled || !dragMoved, reduced), e.timeStamp, cfGrid(), reduced);
       if (reduced) writeCoverflow();
-      startRaf();
+      if (cfMotion.active) startRaf();
+      else coverflowSettled();
     } else if (cancelled || reduced || performance.now() - lastMoveTs > 80) velocity = 0;
     if (cancelled) { pressLink = null; suppressNextClick = true; return; }
     // As on Docs, take focus on release so a mouse/trackpad grab can be
@@ -1101,12 +1103,28 @@ export function mountFeaturedRow(
   // Initial layout can shift as the committed preview images decode (they change tile
   // heights only, but a late web-font / reflow can nudge widths); establish the loop
   // now and once more after a beat.
-  const startRaf = (): void => { if (!raf && !destroyed && (coverflow || !reduced)) raf = requestAnimationFrame(tick); };
+  // Cover Flow settles to 0 rAF ticks at rest: only schedule frames while dragging or
+  // gliding. Gallery strip only schedules while visible, on-screen and not reduced.
+  const startRaf = (): void => {
+    if (raf || destroyed || !visible || !onScreen || document.hidden) return;
+    if (coverflow) {
+      if (dragging || cfMotion.active) raf = requestAnimationFrame(tick);
+      return;
+    }
+    if (!reduced) raf = requestAnimationFrame(tick);
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (coverflow) coverflowSettled();
+    } else {
+      lastTs = 0;
+      startRaf();
+    }
+  }, { signal });
   setupLoop();
   const relayout = setTimeout(setupLoop, 600);
-  // Gallery needs the loop for drift/inertia (skipped under reduced motion); Cover Flow
-  // always needs it for its snap + live transforms.
-  if (coverflow || !reduced) startRaf();
+  if (!coverflow && !reduced) startRaf();
 
   // Resume hook for the progressive-variant queue below - assigned once its jobs exist,
   // called by the vizObserver when the row scrolls back into view. No-op until then.
@@ -1341,10 +1359,16 @@ export function mountFeaturedRow(
     setVisible(v: boolean) {
       visible = v;
       opts.previewQueue?.wake();
+      if (!v) {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        return;
+      }
       // Re-measure when re-shown: the row may have been laid out (or the window
       // resized) while hidden, so the loop's overflow decision can be stale. A glide
       // that was under way when the row hid carries on from where its clock is now.
-      if (v) { setupLoop(); if (coverflow && cfMotion.active) startRaf(); }
+      setupLoop();
+      lastTs = 0;
+      startRaf();
     },
     setViewMode(mode: FeaturedViewMode) {
       requestedViewMode = mode;

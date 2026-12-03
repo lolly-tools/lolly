@@ -5,6 +5,7 @@
  * opens this door. Shared folders mount inside Projects; their forms and previews
  * load on demand. Opening a session remembers its origin without creating a local slot.
  */
+import '../styles/parts/team-projects.css';
 import type { AssetRef, HostV1 } from '@lolly-tools/core/host-v1';
 import { mountAssetPreview } from './asset-preview.ts';
 import { getSessionSource, readSourceProjects, takeSourceProjectRequest } from '../lib/session-source.ts';

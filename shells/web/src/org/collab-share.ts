@@ -50,6 +50,7 @@
  * field at all.
  */
 
+import '../styles/parts/collab.css';
 import type { ShareSectionContext } from '../lib/share-sections.ts';
 import { canJoinCollab } from './collab-config.ts';
 import { activeTeamSessionOrigin, teamOriginGeneration, teamSessionLive } from './team-session-origin.ts';

@@ -1,3 +1,4 @@
+@layer chrome {
 /* Cascade layer: declared in app.css's import (chrome). The GUIDANCE GRAMMAR -
    one visual language for every piece of trust guidance the app gives, so a
    user learns once what each voice means and it never varies by surface:
@@ -121,3 +122,4 @@
   border: 1px solid hsl(0 72% 51% / 0.4);
 }
 .tsig-facts-cap { margin: 0.4rem 0 0; color: hsl(var(--muted-foreground)); font-size: calc(0.7rem * var(--a11y-fs)); }
+}

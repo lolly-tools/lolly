@@ -21,6 +21,7 @@
  * without a re-render.
  */
 
+import '../styles/parts/asset-shared.css';
 import { closeButtonHtml } from './close-button.ts';
 import { t, tn } from '../i18n.ts';
 import { escape } from '../utils.ts';

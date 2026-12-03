@@ -11,6 +11,7 @@
  * dropdown are theme CSS vars (styles/parts/css-editor.css), so it follows the app theme.
  */
 
+import '../styles/parts/css-editor.css';
 import { escapeHtml } from './util/escape.ts';
 
 // ── Highlighting ─────────────────────────────────────────────────────────────────────

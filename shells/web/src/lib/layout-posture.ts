@@ -240,7 +240,14 @@ interface PostureNavigator { devicePosture?: EventTarget & { type?: string } }
 
 let current: LayoutState | null = null;
 let running: (() => void) | null = null;
+let splitSheetRequested = false;
 const listeners = new Set<Listener>();
+
+function ensureSplitSheet(): void {
+  if (splitSheetRequested) return;
+  splitSheetRequested = true;
+  void import('../styles/parts/split.css');
+}
 
 /** Read every signal the window offers right now. */
 export function readSignals(win: Window = window): LayoutSignals {
@@ -357,6 +364,7 @@ export function startLayoutPosture(win: Window = window): () => void {
     const prev = current ?? NONE;
     if (current && sameState(prev, next)) return;
     current = next;
+    if (next.layout === 'split') ensureSplitSheet();
     applyLayoutState(next, win.document);
     for (const fn of [...listeners]) {
       try { fn(next, prev); } catch { /* one listener must not stop the rest */ }

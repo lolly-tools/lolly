@@ -16,6 +16,7 @@
  *
  * Every string reaches the page through textContent.
  */
+import '../styles/parts/team-projects.css';
 import { instancePath } from '../lib/instance.ts';
 import { currentAddress } from '../lib/url-state.ts';
 import { announce } from '../a11y.ts';

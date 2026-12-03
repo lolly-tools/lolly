@@ -31,6 +31,7 @@
  * hears the fix. Save as new clip sits beside it for a deliberate fork.
  */
 
+import '../styles/parts/asset-shared.css';
 import '../styles/script-audio.css';          // the shared progress track + preview row
 import '../styles/parts/script-studio.css';   // this view's own layout (lazy chunk)
 import {

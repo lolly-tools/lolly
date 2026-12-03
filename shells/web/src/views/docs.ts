@@ -36,6 +36,7 @@
  */
 // The chrome both readers share (the round top-row button, the pathways strip, the
 // compact navigation lists), ahead of docs.css so the reader's own placement wins.
+import '../styles/parts/guide.css';
 import { updateRouteParams } from '../lib/url-state.ts';
 import '../styles/parts/docs-chrome.css';
 import '../styles/parts/docs.css';

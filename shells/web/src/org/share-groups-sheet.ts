@@ -9,6 +9,7 @@
  * an exact address typed in full; the instance never returns an address, and nothing
  * here shows one.
  */
+import '../styles/parts/team-projects.css';
 import type { ShareGroupDetail, ShareGroupSummary } from '@lolly-tools/core/sharing-v1';
 import { SHARE_GROUP_NAME_MAX } from '@lolly-tools/core/sharing-v1';
 import { announce } from '../a11y.ts';

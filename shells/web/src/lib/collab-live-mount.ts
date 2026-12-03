@@ -117,6 +117,7 @@
  * never for an ephemeral one.
  */
 
+import '../styles/parts/collab.css';
 import { getCollabMount, registerCollabMount, takeParked } from './collab-mount.ts';
 import { registerCollabSessionSource } from './collab-session-source.ts';
 import type { CollabConnection, CollabSeed } from './collab-mount.ts';

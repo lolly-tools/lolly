@@ -37,6 +37,7 @@
  *     `window.__lollyNotify` (the desktop app's notification plugin) gets that;
  *     everything else uses the web Notification API. See shellNotify().
  */
+import '../styles/parts/job-toast.css';
 import { closeButtonHtml } from './close-button.ts';
 import { subscribe, jobsSnapshot, cancelJob, type Job, type JobStatus } from './jobs.ts';
 import { getFloatCluster } from './float-cluster.ts';

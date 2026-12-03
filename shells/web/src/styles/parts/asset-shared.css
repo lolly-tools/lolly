@@ -1,3 +1,4 @@
+@layer chrome {
 /* ─── Asset styles shared beyond the Assets view (eager) ──────────────────────
    Loaded by styles/app.css in the `chrome` layer, in the slot the old catalog.css
    held. The Assets view (views/assets.ts, route #/a) was the only user of most of
@@ -1004,3 +1005,4 @@ mark.cat-hl--t5 { background: hsl(0 92% 55% / 0.48); }
 .asset-file-thumb img { width: 100%; height: 100%; object-fit: contain; }
 .asset-file-thumb svg { width: var(--ui-size-icon-lg); height: var(--ui-size-icon-lg); }
 .asset-file-info { display: grid; gap: var(--sp-1); min-width: 0; overflow-wrap: anywhere; }
+}

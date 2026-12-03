@@ -42,6 +42,7 @@
  * because both sinks are text (`setAttribute`, and the `title` property), where an
  * escaped `{n}` or an apostrophe in a name would be read out as an entity.
  */
+import '../styles/parts/collab.css';
 import { tRaw } from '../i18n.ts';
 
 /** One collaborator as a session tile's badge needs to know them - a small

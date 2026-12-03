@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import '../styles/parts/present.css';
 import { t } from '../i18n.ts';
 import { escape as esc } from '../utils.ts';
 

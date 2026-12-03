@@ -63,6 +63,7 @@
  * - a render must stay byte-identical whether or not anyone is watching (section 4.6, section 8).
  */
 
+import '../styles/parts/collab.css';
 import { injectStyleOnce } from '../lib/inject-style.ts';
 import { announce as announceLive } from '../a11y.ts';
 // `tRaw` throughout, not `t`: every string in this file lands in `textContent`, an

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Shared projects are folder screens inside Projects, with ordinary cards and routes. */
+import '../styles/parts/team-projects.css';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { getSessionSource, readSourceProjects, readSourceSessions } from '../lib/session-source.ts';
 import { folderTile, sessionTile } from '../folder-tiles.ts';

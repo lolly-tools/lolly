@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import '../styles/parts/collab.css';
 import { injectStyleOnce } from '../lib/inject-style.ts';
 import type { AgentChange, AgentChangeTarget } from '@lolly-tools/core/agent-presence-v1';
 import type { CollabSessionState } from '../lib/collab-session.ts';

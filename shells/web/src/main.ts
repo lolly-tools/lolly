@@ -23,7 +23,8 @@ import { createBridge } from './bridge/index.ts';
 import { noteCatalogSync } from './bridge/fallback-font-source.ts';
 import { setSceneManifestLoader, SCENE_TOOL_ID } from './bridge/scene-manifest.ts';
 import type { Profile } from '@lolly-tools/core/host-v1';
-import { prepareAssetCatalogFetch, syncCatalog, syncCorePrefetch, defaultFavouriteAssetIds, toolIndexChanged, localizeToolIndex, loadSlimToolIndex } from './catalog/sync.ts';
+import { prepareAssetCatalogFetch, syncCatalog, syncCorePrefetch, defaultFavouriteAssetIds, toolIndexChanged, localizeToolIndex, loadSlimToolIndex, primeFullToolIndexFromCache } from './catalog/sync.ts';
+import { primeToolIndexSync } from './catalog/tool-index-cache.ts';
 import { mergeInstalledToolsIntoIndex } from './lib/installed-tools.ts';
 import { saveFavouriteAssets } from './lib/asset-favourites.ts';
 import { settingsRoute } from './views/settings-route.ts';
@@ -1365,38 +1366,28 @@ async function boot(): Promise<void> {
   void startWebGpuCheck()
     .then(() => { document.documentElement.dataset.webgpu = 'ready'; }, stopForWebGpu)
     .finally(() => { document.documentElement.removeAttribute(STARTUP_PENDING_ATTRIBUTE); });
-  // Prime the in-memory tool index from the last cached copy so the gallery can
-  // paint immediately, before the network catalog sync resolves. syncCatalog
-  // overwrites window.__toolIndex with fresh data when it lands. (Mirrors the
-  // 'sbt-tool-index' fallback key written by catalog/sync.js.) localizeToolIndex
-  // overlays the active language's names/descriptions - a no-op while the locale
-  // catalog is still in flight (Task 3.7 stopped awaiting it), which is why the
-  // continuation after the first navigate re-runs it once the locale resolves.
+  // Prime the in-memory tool index synchronously from the compact slim cache in
+  // localStorage (migrating and deleting any legacy full 'sbt-tool-index' entry),
+  // then hydrate the full ~692 KB index asynchronously from IndexedDB in parallel
+  // with bridge startup so the main thread never blocks on a giant localStorage
+  // read. syncCatalog overwrites window.__toolIndex with fresh data when it lands.
   if (!window.__toolIndex) {
-    try {
-      const cached = localStorage.getItem('sbt-tool-index');
-      if (cached) {
-        const primed = JSON.parse(cached);
-        localizeToolIndex(primed);
-        window.__toolIndex = primed;
-      }
-    } catch { /* ignore corrupt/oversized cache */ }
+    const primed = primeToolIndexSync();
+    if (primed.full) {
+      localizeToolIndex(primed.full);
+      window.__toolIndex = primed.full;
+    } else if (primed.slim && !window.__toolIndexSlim) {
+      window.__toolIndexSlim = primed.slim;
+    }
   }
+  const idbToolIndexReady = !window.__toolIndex ? primeFullToolIndexFromCache() : null;
 
-  // No cached index = a genuinely cold visit, and the ONE case where the first
-  // gallery paint has nothing to draw until the network answers. The slim index
-  // (plans/155 Task 3.8) is ~19 KB gz against the full index's 168, already in flight
-  // from index.html's preload, and the race below paints from whichever of the two
-  // answers first. Skipped entirely for everyone who has a cache, so no repeat visitor
-  // pays for a fetch they won't read.
-  //
-  // WHEN it starts follows the same rule as the org probe below: on web/PWA here,
-  // overlapping the probe, which is the whole point of the slim index; on Tauri at
-  // the later point in boot where the shell used to wait for its first-run instance
-  // sheet. That sheet raced initInstanceBase() with a setInstanceBase() write. It is
-  // retired (plan 320 D2), so the base now has one source on every shell and Tauri
-  // could start here too; the move waits for a measured Tauri boot.
-  const coldGallery = !window.__toolIndex;
+  // No cached index (neither full nor slim) = a genuinely cold visit, and the ONE
+  // case where the first gallery paint has nothing to draw until the network answers.
+  // The slim index (plans/155 Task 3.8) is ~19 KB gz against the full index's 168,
+  // already in flight from index.html's warm fetch, and the race below paints from
+  // whichever answers first. Skipped whenever a cached slim/full index is present.
+  const coldGallery = !window.__toolIndex && !window.__toolIndexSlim;
   const firstRoute = bootRoute.name;
   if ((firstRoute === 'gallery' || firstRoute === 'utilities') && !isWelcomeDismissed()) expectWelcomeDecision();
   let slimIndexReady = coldGallery && !isTauriShell() ? loadSlimToolIndex() : null;
@@ -2029,10 +2020,15 @@ async function boot(): Promise<void> {
   // to cache) this can only ever be faster. When the full sync wins, slimPainted stays
   // false and the fastPath decision below is byte-identical to what it always was, so
   // we don't register a re-render for data that was already in hand at paint time.
-  const haveFullIndex = !!window.__toolIndex;
-  let slimPainted = false;
-  if (routeName === 'gallery' && !haveFullIndex && slimIndexReady) {
-    slimPainted = !!(await Promise.race([slimIndexReady, catalogReady.then(() => null)]));
+  let haveFullIndex = !!window.__toolIndex;
+  let slimPainted = !haveFullIndex && !!window.__toolIndexSlim;
+  if (routeName === 'gallery' && !haveFullIndex && !slimPainted && (slimIndexReady || idbToolIndexReady)) {
+    const contenders: Array<Promise<unknown>> = [catalogReady.then(() => null)];
+    if (slimIndexReady) contenders.push(slimIndexReady);
+    if (idbToolIndexReady) contenders.push(idbToolIndexReady);
+    await Promise.race(contenders);
+    haveFullIndex = !!window.__toolIndex;
+    slimPainted = !haveFullIndex && !!window.__toolIndexSlim;
   }
   const fastPath =
     ((routeName === 'gallery') && (haveFullIndex || slimPainted)) ||
@@ -2051,6 +2047,16 @@ async function boot(): Promise<void> {
       refreshQueued = false;
       return navigate(host, { force: true });
     }).catch(console.error);
+  };
+
+  // Patch the mounted gallery's tool metadata in place when the full index lands
+  // after a slim first paint (or a metadata-only catalog sync), falling back to
+  // refreshMountedView() only when the visible tool set changed structurally.
+  const upgradeOrRefreshGallery = (): void => {
+    void import('./views/gallery.ts').then(({ upgradeMountedGallery }) => {
+      if (parseRoute().name !== 'gallery') return;
+      if (!upgradeMountedGallery(document.getElementById('view'))) refreshMountedView();
+    }).catch(() => refreshMountedView());
   };
 
   // Which language the first paint actually rendered in - loadedLang(), the language
@@ -2072,19 +2078,23 @@ async function boot(): Promise<void> {
 
   if (fastPath) {
     await firstNavigate();
+    let upgradedFromIdb = false;
+    if (slimPainted && idbToolIndexReady) {
+      void idbToolIndexReady.then((full) => {
+        if (!full || parseRoute().name !== 'gallery') return;
+        upgradedFromIdb = true;
+        upgradeOrRefreshGallery();
+      });
+    }
     catalogReady.then(() => {
       const now = parseRoute().name;
       // A slim first paint ALWAYS has an upgrade waiting for it - descriptions,
-      // example strips, templates, translations - so it re-renders whatever the
-      // content compare says. (toolIndexChanged() can't stand in for that: it is
-      // false whenever localStorage is unreadable, which is exactly a session that
-      // had no cache to paint from either.)
-      if (!slimPainted && !toolIndexChanged()) return; // no-op sync - data is byte-identical to the cached copy
+      // example strips, templates, translations - unless the IDB full index already
+      // upgraded it and the network sync confirmed identical bytes.
+      const needsUpgrade = (slimPainted && !upgradedFromIdb) || toolIndexChanged();
+      if (!needsUpgrade) return; // no-op sync - data is byte-identical to the cached copy
       if (now === 'gallery') {
-        // Re-render from fresh data - the gallery's cascade only replays because
-        // the data actually changed (guarded above), not on every sync. force: the
-        // route is unchanged (gallery→gallery), so the dedup would otherwise skip it.
-        refreshMountedView();
+        upgradeOrRefreshGallery();
       } else if (now === 'dashboard') {
         // Patch the tool count in place. Re-navigating would replay the entrance
         // cascade just to update a number - the exact jitter we're removing. The

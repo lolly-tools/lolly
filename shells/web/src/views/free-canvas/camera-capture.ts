@@ -12,8 +12,9 @@ type Camera = { id: string; marker: HTMLElement; video: HTMLVideoElement | null;
 
 export function cameraCaptureOps(fc: FcCtx) {
   const cameras = new Map<string, Camera>();
-  let observer: MutationObserver | null = null, controls: HTMLElement | null = null;
-  let raf = 0, closed = false, lastState = '', lastBounds = '';
+  let observer: MutationObserver | null = null, resizeObserver: ResizeObserver | null = null, controls: HTMLElement | null = null;
+  let cleanups: Array<() => void> = [];
+  let raf = 0, closed = false, pointerActive = false, lastState = '', lastBounds = '';
   const supported = () => typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
   const available = () => Boolean(fc.designChrome && fc.addKinds.some(kind => kind.id === 'webcam') && supported());
   const current = (camera: Camera, generation: number) => !closed && !fc.disposed && cameras.get(camera.id) === camera && camera.generation === generation
@@ -27,6 +28,7 @@ export function cameraCaptureOps(fc: FcCtx) {
     camera.stream?.getTracks().forEach(track => { track.stop(); }); camera.stream = null;
     if (camera.video) { camera.video.srcObject = null; camera.video.remove(); camera.video = null; }
     camera.marker.dataset.cameraState = 'stopped';
+    schedulePaint();
   }
 
   function attach(camera: Camera): void {
@@ -64,11 +66,13 @@ export function cameraCaptureOps(fc: FcCtx) {
         if (current(camera, generation)) stop(camera);
       }, { once: true });
       attach(camera);
+      schedulePaint();
     } catch (error) {
       if (!current(camera, generation)) return;
       camera.pending = false;
       camera.error = (error as Error)?.name === 'NotAllowedError' ? t('Camera access was declined. Try again to allow camera access.') : t('Couldn’t start this camera.');
       attach(camera);
+      schedulePaint();
     }
   }
 
@@ -77,6 +81,7 @@ export function cameraCaptureOps(fc: FcCtx) {
     if (!video?.videoWidth || !video.videoHeight || camera.capturing || fc.opts.canEdit?.() === false) return;
     const generation = camera.generation;
     camera.capturing = true;
+    schedulePaint();
     try {
       const canvas = video.ownerDocument.createElement('canvas');
       canvas.width = video.videoWidth; canvas.height = video.videoHeight;
@@ -96,7 +101,7 @@ export function cameraCaptureOps(fc: FcCtx) {
       fc.select.commit(boxes.map((box, i) => i === index ? { ...box, [fc.cfg.imageField!]: ref } : box));
     } catch (error) {
       if (current(camera, generation)) camera.error = error instanceof Error ? error.message : t('Couldn’t capture the frame.');
-    } finally { if (camera.generation === generation) camera.capturing = false; }
+    } finally { if (camera.generation === generation) { camera.capturing = false; schedulePaint(); } }
   }
 
   function action(label: string, symbol: 'camera' | 'close' | 'image', run: () => void): HTMLButtonElement {
@@ -139,7 +144,10 @@ export function cameraCaptureOps(fc: FcCtx) {
     if (geometry !== lastBounds) { lastBounds = geometry; positionEditorPopover(controls, camera.marker, fc.stageEl); }
   }
 
-  function tick(): void { raf = 0; paintControls(); if (!closed && cameras.size) raf = requestAnimationFrame(tick); }
+  function schedulePaint(): void {
+    if (closed || raf || !cameras.size) return;
+    raf = requestAnimationFrame(() => { raf = 0; paintControls(); });
+  }
   function refresh(): void {
     if (closed) return;
     const markers = new Map([...fc.canvasEl.querySelectorAll<HTMLElement>('[data-live-camera]')].map(marker => [marker.dataset.liveCamera!, marker]));
@@ -153,8 +161,7 @@ export function cameraCaptureOps(fc: FcCtx) {
       attach(camera);
     }
     paintControls();
-    if (cameras.size && !raf) raf = requestAnimationFrame(tick);
-    else if (!cameras.size && raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (!cameras.size && raf) { cancelAnimationFrame(raf); raf = 0; }
   }
 
   return {
@@ -165,10 +172,35 @@ export function cameraCaptureOps(fc: FcCtx) {
       controls = fc.canvasEl.ownerDocument.createElement('div'); controls.className = 'live-camera-controls'; controls.hidden = true;
       controls.setAttribute('role', 'toolbar'); controls.setAttribute('aria-label', t('Camera')); controls.setAttribute('data-export-hide', '');
       controls.addEventListener('pointerdown', event => event.stopPropagation()); fc.stageEl.append(controls);
+      const win = fc.canvasEl.ownerDocument.defaultView;
+      const on = (target: EventTarget | null | undefined, type: string, fn: EventListener, opts?: AddEventListenerOptions) => {
+        if (!target) return;
+        target.addEventListener(type, fn, opts);
+        cleanups.push(() => target.removeEventListener(type, fn, opts));
+      };
+      on(fc.stageEl, 'pointerdown', () => { pointerActive = true; schedulePaint(); }, { passive: true });
+      on(fc.stageEl, 'pointermove', () => { if (pointerActive) schedulePaint(); }, { passive: true });
+      const endPointer = () => { pointerActive = false; schedulePaint(); };
+      on(fc.stageEl, 'pointerup', endPointer, { passive: true });
+      on(fc.stageEl, 'pointercancel', endPointer, { passive: true });
+      on(fc.stageEl, 'click', schedulePaint, { passive: true });
+      on(fc.stageEl, 'scroll', schedulePaint, { passive: true });
+      on(win, 'resize', schedulePaint, { passive: true });
+      on(win, 'keydown', schedulePaint, { passive: true });
+      if (typeof ResizeObserver === 'function') {
+        resizeObserver = new ResizeObserver(schedulePaint);
+        resizeObserver.observe(fc.stageEl);
+      }
+      const unsub = fc.runtime?.subscribe?.(schedulePaint);
+      if (unsub) cleanups.push(unsub);
       observer = new MutationObserver(refresh); observer.observe(fc.canvasEl, { childList: true, subtree: true }); refresh();
     },
     destroy() {
-      closed = true; observer?.disconnect(); observer = null; if (raf) cancelAnimationFrame(raf); raf = 0;
+      closed = true; pointerActive = false;
+      observer?.disconnect(); observer = null;
+      resizeObserver?.disconnect(); resizeObserver = null;
+      for (const fn of cleanups.splice(0)) fn();
+      if (raf) cancelAnimationFrame(raf); raf = 0;
       for (const camera of cameras.values()) stop(camera); cameras.clear(); controls?.remove(); controls = null;
     },
   };

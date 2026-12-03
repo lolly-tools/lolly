@@ -1,3 +1,4 @@
+@layer chrome {
 /* SPDX-License-Identifier: MPL-2.0 */
 /*
  * Global job progress toast (lib/job-toast.ts) - the async-job foundation's
@@ -383,3 +384,4 @@ html[data-a11y-motion="reduce"] .undo-toast-bar { animation: none; }
 @keyframes drop-hold-note-in { from { opacity: 0; transform: translate(-50%, 6px); } }
 html[data-a11y-motion="reduce"] .drop-hold-note { animation: none; }
 @media (prefers-reduced-motion: reduce) { .drop-hold-note { animation: none; } }
+}

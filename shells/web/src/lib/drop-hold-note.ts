@@ -10,6 +10,7 @@
  * the waiting drop again. It is a status region, so a screen reader reads each change.
  * It rises in; under reduced motion it simply appears (styles/parts/job-toast.css).
  */
+import '../styles/parts/job-toast.css';
 import { getFloatCluster } from './float-cluster.ts';
 import { tRaw } from '../i18n.ts';
 import type { DropNote } from './drop-early.ts';

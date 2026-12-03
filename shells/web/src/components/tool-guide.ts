@@ -23,6 +23,7 @@
  * the tool has them and on their own when it does not. Each row opens the in-app
  * reader in place of this view, so one Back, or the reader's "← <tool>" pill, returns.
  */
+import '../styles/parts/guide.css';
 import type { ToolGuide, ToolGuideTrack } from '@lolly-tools/core/contract';
 import { escape } from '../utils.ts';
 import { t } from '../i18n.ts';

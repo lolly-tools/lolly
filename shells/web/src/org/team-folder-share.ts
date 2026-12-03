@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import '../styles/parts/team-projects.css';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { createFolderStore, descendantFolderIds, type Folder } from '../folders.ts';
 import type { FolderHost } from '../folders.ts';
