@@ -67,3 +67,29 @@ export function batchChrome(state: { format: string; unit: string; dpi: number }
     <details class="pro-results" open><summary>${t('Batch activity')}</summary><div class="pro-progress" id="pro-progress" hidden></div></details>
   </div>`;
 }
+
+/**
+ * The Sizes choice beside Unit and DPI (plan 377): `One size` (each row's own size,
+ * as before) and then each size set the design system states, by its label. Added to
+ * the toolbar only when there is at least one set, so a system without sizes keeps the
+ * toolbar it had; on a phone it sits in the collapsed Export settings menu with the rest.
+ * Built as elements, so a set's label is text and never markup.
+ */
+export function batchSizesField(doc: Document, sets: ReadonlyArray<{ id: string; label: string }>, current: string): HTMLLabelElement {
+  const field = doc.createElement('label');
+  field.className = 'pro-format';
+  field.id = 'pro-sizes-field';
+  const select = doc.createElement('select');
+  select.id = 'pro-sizes';
+  select.className = 'field-select field-select--auto field-select--sm';
+  select.setAttribute('aria-label', t('Sizes'));
+  for (const [value, label] of [['', t('One size')], ...sets.map(set => [set.id, set.label])] as Array<[string, string]>) {
+    const option = doc.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    option.selected = value === current;
+    select.append(option);
+  }
+  field.append(t('Sizes'), select);
+  return field;
+}

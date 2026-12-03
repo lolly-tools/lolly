@@ -15,7 +15,7 @@
  */
 import { basename, dirname } from 'node:path';
 import { stat, writeFile } from 'node:fs/promises';
-import { designRecordWords, frameFilterApplies, selectFramePage } from '@lolly/engine';
+import { designFramePages, designRecordWords, frameFilterApplies, selectFramePage } from '@lolly/engine';
 import { readLollyFile, type LollyFileContents } from '@lolly-tools/node-shell/lolly-file';
 import { recordedDesignInFile } from '@lolly-tools/node-shell/c2pa-opts';
 import { reportMissingAssets } from './input-findings.ts';
@@ -36,38 +36,12 @@ export const SESSION_RUN_FLAGS = new Set(['export', 'output', 's', 'c2pa', 'impr
  *  `madeWith: false` leaves the design-system record out (plans/319). */
 export interface SessionProvenance { c2pa?: boolean; imprint?: boolean; madeWith?: boolean }
 
-/** A number as Design's renderer reads one (community/design/hooks.js `num`). */
-function rendererNumber(value: unknown): number {
-  const n = typeof value === 'number' ? value : parseFloat(String(value));
-  return Number.isFinite(n) ? n : 0;
-}
-
-/** Whether Design's renderer hides a box (hooks.js `isHiddenBox`). */
-function rendererHidden(value: unknown): boolean {
-  if (value === true || value === false) return value;
-  return /^(true|1|yes|on)$/i.test(String(value ?? ''));
-}
-
 /**
  * The frame ids a saved session renders as pages, in page order. This is the rule
- * Design's renderer uses (hooks.js frameGroupsFor): every frame that is not hidden,
- * by `order` and then by x. A `--s` address is resolved against this list, the list
- * the web shell's per-slide export walks.
+ * Design's renderer uses (hooks.js frameGroupsFor), kept in the engine so the web
+ * app's Batch view resolves an `s` address against the same list (plan 377).
  */
-export function sessionFramePages(session: Record<string, unknown>): string[] {
-  let boxes: unknown = session.boxes;
-  if (typeof boxes === 'string') { try { boxes = JSON.parse(boxes); } catch { boxes = []; } }
-  if (!Array.isArray(boxes)) return [];
-  const frames: Array<{ id: string; order: number; x: number }> = [];
-  for (const box of boxes) {
-    if (!box || typeof box !== 'object') continue;
-    const row = box as Record<string, unknown>;
-    if (String(row.kind) !== 'frame' || rendererHidden(row.hidden)) continue;
-    frames.push({ id: String(row.id), order: rendererNumber(row.order), x: rendererNumber(row.x) });
-  }
-  frames.sort((a, b) => (a.order - b.order) || (a.x - b.x));
-  return frames.map((frame) => frame.id);
-}
+export const sessionFramePages: (session: Record<string, unknown>) => string[] = designFramePages;
 
 /**
  * Settle which frame the export takes, before a browser starts. An address that points

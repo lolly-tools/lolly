@@ -17,6 +17,8 @@ const EXPECTED: readonly string[] = [
   'tokenColourImportProblem',
   'readToolDefaults', 'ToolDefaultsReading',
   'sizeSetsReading', 'sizeSetsReadingOf', 'SizeSetsReading', 'SizeSetProblem',
+  // Additive 1.391: what one size draws, shared by the terminal and the web app's Batch view.
+  'sizeParams', 'sizeDescription', 'designFramePages', 'sizeFrame', 'SizeRefusal', 'SizeRefusalKind',
   'hasDesignResponsive', 'stageDesignDocument', 'DesignStageOptions', 'DesignStageResult', 'DesignStageFinding',
   'readCommunication', 'savedCommunication', 'communicationsReading', 'communicationsOf', 'communicationIssues',
   'CommunicationsReading', 'CommunicationProblem', 'CommunicationIssue', 'CommunicationV1',

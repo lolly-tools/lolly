@@ -14,7 +14,8 @@ import { shareUrlState } from '../lib/share-privacy.ts';
  * (scope-css.ts + render-lifecycle.ts) instead of being hand-copied here, so
  * the batch/compose path can no longer drift from the live view (finding #4).
  */
-import { canvasSizeOf, toCssPx, packQuery, isPackAvailable, PACK_PARAM, withTokenSelection } from '@lolly/engine';
+import { canvasSizeOf, frameFilterApplies, sizeFrame, toCssPx, packQuery, isPackAvailable, PACK_PARAM, withTokenSelection } from '@lolly/engine';
+import type { ResolvedSizeEntryV1 } from '@lolly-tools/core/size-sets-v1';
 import { createToolRuntime as createRuntime } from '../lib/mount-runtime.ts';
 import { csvToMarks } from '../lib/print-marks-csv.ts';
 import { type StudioExportHooks, withStudioExport } from '../lib/studio-export-guard.ts';
@@ -58,7 +59,8 @@ import { c2paDefaultOn } from '../lib/c2pa-policy.ts';
 import { MOTION_EXPORT_FORMATS } from './folder-rows.ts';
 import { batchCanRender } from './batch-render-format.ts';
 import { savedTokenSelection, withComposeSelection } from '../lib/theme-choices.ts';
-import { exportTargetNode } from '../lib/export-target.ts';
+import { addressedFramePage, exportTargetNode } from '../lib/export-target.ts';
+import { rowRenderValues } from './design-fields.ts';
 
 async function applySavedEmoji(runtime: Awaited<ReturnType<typeof createRuntime>>, host: HostV1, values: Record<string, InputValue> | undefined): Promise<void> {
   const saved = values?.__emoji;
@@ -184,6 +186,17 @@ interface RenderRowOpts {
    * that media time to decode, and a short settle would capture it blank.
    */
   settleMs?: number;
+  /**
+   * The page or artboard to draw (the reserved `s` parameter): an artboard id or a
+   * page number from 1. A format that holds the whole document draws it all.
+   */
+  page?: string;
+  /**
+   * The size of a size set this render draws (plan 377). `width`, `height`, `unit` and
+   * `dpi` carry its numbers; this chooses the page. Lolly Design draws the authored
+   * artboard of exactly that size, at its own layout (engine `sizeFrame`).
+   */
+  size?: ResolvedSizeEntryV1;
 }
 
 /**
@@ -419,30 +432,40 @@ export async function renderRowToBlob(row: BatchRow, host: HostV1, opts: RenderR
   try { return await renderRowToBlobOnce(row, host, opts); } finally { end?.(); }
 }
 
-async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width, height, unit = 'px', dpi, composeStack, watermark, embedMeta, thumbnail, previewPage, previewTimeMs, thumbAssets, strongPassword, c2pa, imprint, madeWith, settleMs, signal, observeInputs }: RenderRowOpts = {}): Promise<RenderRowResult> {
+async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width, height, unit = 'px', dpi, composeStack, watermark, embedMeta, thumbnail, previewPage, previewTimeMs, thumbAssets, strongPassword, c2pa, imprint, madeWith, settleMs, signal, observeInputs, page: statedPage, size }: RenderRowOpts = {}): Promise<RenderRowResult> {
   const tool = await getTool(row.toolId, row.artifactDigest);
   if (!isExportable(tool.manifest)) {
     throw new Error(`"${tool.manifest.name}" is render-only and cannot be exported.`);
   }
 
+  // A Design row with named fields draws with its field values written into its
+  // layers (plan 377); every other row's values are used as they are.
+  const values = rowRenderValues(row);
   const policy = tool.manifest.designTool;
-  const variant = policy?.variants.find(v => v.id === designSelection(policy, row.values || {}).variantId);
+  const variant = policy?.variants.find(v => v.id === designSelection(policy, values).variantId);
   const nativeW = variant?.width ?? tool.manifest.render.width;
   const nativeH = variant?.height ?? tool.manifest.render.height;
+  // The page a size draws, or the page the row states. A size Lolly Design has no
+  // artboard for is refused here too, though the pre-run check refuses it first.
+  const page = size ? sizeFrame(tool.manifest, values, size, chooseFormat(tool.manifest, format), statedPage) ?? undefined : statedPage;
+  // A Design artboard keeps its authored layout: the stage stays at the native size
+  // and the addressed page is exported at the asked size.
+  const fixedPage = !!page && tool.manifest.id === 'design';
 
   // Establish the requested ASPECT at canvas creation - not at export. When both
   // dimensions are given we render the (responsive) tool into a box of that
   // aspect, in CSS px, so its layout adapts correctly. The export then does a
   // uniform unit→medium scale (no squashing). Blank → the tool's native size.
   const bothGiven = width !== undefined && width > 0 && height !== undefined && height > 0;
-  const layoutW = bothGiven ? Math.max(1, Math.round(toCssPx({ value: width as number, unit }))) : nativeW;
-  const layoutH = bothGiven ? Math.max(1, Math.round(toCssPx({ value: height as number, unit }))) : nativeH;
+  const layoutBySize = bothGiven && !fixedPage;
+  const layoutW = layoutBySize ? Math.max(1, Math.round(toCssPx({ value: width as number, unit }))) : nativeW;
+  const layoutH = layoutBySize ? Math.max(1, Math.round(toCssPx({ value: height as number, unit }))) : nativeH;
 
   // Feed the layout size to a tool's width/height inputs (if it declares them),
   // so hook-driven responsive tools recompute - mirrors the single-tool preview.
-  const seeded: Record<string, InputValue> = { ...(row.values ?? {}) };
+  const seeded: Record<string, InputValue> = { ...values };
   const inputIds = new Set((tool.manifest.inputs ?? []).map(i => i.id));
-  if (bothGiven) {
+  if (layoutBySize) {
     if (inputIds.has('width')  && seeded.width  == null) seeded.width  = layoutW;
     if (inputIds.has('height') && seeded.height == null) seeded.height = layoutH;
   }
@@ -457,7 +480,7 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
   const runtime = await createRuntime(tool, hosts.runtime, seeded, {
     savedSession: row.savedSession,
     composeStack, ...(selection ? { tokenSelection: selection } : {}),
-    canvasSize: bothGiven ? canvasSizeOf(width, height, unit || 'px') : null,
+    canvasSize: layoutBySize ? canvasSizeOf(width, height, unit || 'px') : null,
   });
 
   // Export dimension qualified with the unit (px / mm / cm / in / pt) so the
@@ -469,7 +492,7 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
   let stage: ExportStage | undefined;
   let posterClock: ReturnType<typeof import('../bridge/sequence-dom.ts').createSequenceTime> | null = null;
   try {
-    await applySavedEmoji(runtime, host, row.values);
+    await applySavedEmoji(runtime, host, values);
     const mounted = await mountToolCanvas(tool.styles, runtime.getHydrated(), { layoutW, fixedHeight: layoutH, composeStack, host: hosts.canvas, settleMs, getModel: () => runtime.getModel(), mountEmoji: (el) => runtime.applyEmojiToDom(el), thumbnail });
     stage = mounted.stage;
     const canvas = mounted.canvas;
@@ -550,8 +573,14 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
     // that node with data-export-root, as the tool view's own export reads it; without the
     // same retarget a composed Sandbox (a Design web box's poster, plan 288) rendered its
     // off-screen mirror clipped away to nothing.
-    const target = previewPage ? canvas.querySelector<HTMLElement>('[data-pdf-page]') ?? canvas : exportTargetNode(canvas) ?? canvas;
-    if (target !== canvas) {
+    // A stated page (`s`) is resolved against the pages the render laid out, as the tool
+    // view resolves a link's address. A format that holds the whole document draws all of
+    // the pages, and a render with no pages draws its canvas.
+    const pageTarget = page && !previewPage ? addressedFramePage(canvas, fmt, page) : null;
+    if (page && !previewPage && !pageTarget && frameFilterApplies(fmt) && canvas.querySelector('[data-pdf-page]')) throw new Error(`There is no page ${page} in this document.`);
+    const target = pageTarget ?? (previewPage ? canvas.querySelector<HTMLElement>('[data-pdf-page]') ?? canvas : exportTargetNode(canvas) ?? canvas);
+    // A page drawn at an asked size keeps that size; any other target exports at its own box.
+    if (target !== canvas && !(pageTarget && bothGiven)) {
       const rect = target.getBoundingClientRect();
       exportOpts.width = rect.width;
       exportOpts.height = rect.height;
@@ -671,20 +700,21 @@ async function renderToolPagesOnce(row: BatchRow, host: HostV1, { format, width,
   if (!isExportable(tool.manifest)) {
     throw new Error(`"${tool.manifest.name}" is render-only and cannot be exported.`);
   }
-  const variant = tool.manifest.designTool?.variants.find(v => v.id === designSelection(tool.manifest.designTool!, row.values || {}).variantId);
+  const values = rowRenderValues(row);
+  const variant = tool.manifest.designTool?.variants.find(v => v.id === designSelection(tool.manifest.designTool!, values).variantId);
   const bothGiven = width !== undefined && width > 0 && height !== undefined && height > 0;
   const layoutW = bothGiven ? Math.max(1, Math.round(toCssPx({ value: width, unit }))) : variant?.width ?? tool.manifest.render.width;
   const layoutH = bothGiven ? Math.max(1, Math.round(toCssPx({ value: height, unit }))) : variant?.height ?? tool.manifest.render.height;
 
   const selection = rowTokenSelection(row);
   const hosts = documentHosts(withToolNet(thumbAssets ? withThumbAssets(host) : host, tool.manifest), selection);
-  const runtime = await createRuntime(tool, hosts.runtime, { ...(row.values ?? {}) }, { tokenSelection: selection, savedSession: row.savedSession });
+  const runtime = await createRuntime(tool, hosts.runtime, { ...values }, { tokenSelection: selection, savedSession: row.savedSession });
 
   // Paged documents grow to their content. Fixed canvases need a real containing
   // height, including Design's single artboard with absolutely positioned objects.
   let stage: ExportStage | undefined;
   try {
-    await applySavedEmoji(runtime, host, row.values);
+    await applySavedEmoji(runtime, host, values);
     const mounted = await mountToolCanvas(tool.styles, runtime.getHydrated(), { layoutW, fixedHeight: tool.manifest.render.paged ? undefined : layoutH, host: hosts.canvas, getModel: () => runtime.getModel(), mountEmoji: (el) => runtime.applyEmojiToDom(el) });
     stage = mounted.stage;
     const canvas = mounted.canvas;

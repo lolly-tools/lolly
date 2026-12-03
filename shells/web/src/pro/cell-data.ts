@@ -4,6 +4,7 @@ import { coerceCell } from './io.ts';
 import { UNITS, isTokenValue } from '@lolly/engine';
 import { flattenValue, type InputValue } from '../../../../engine/src/inputs.ts';
 import { writeStoredInput } from '../lib/token-bulk-link.ts';
+import { rowInputs } from './model.ts';
 
 interface CellRow {
   toolId: string; manifest: ToolManifest | null; values: Record<string, unknown>;
@@ -17,7 +18,7 @@ export function readCell(row: CellRow, key: string, defaults: { unit: string; dp
   if (key === '__height') return row.outHeight == null ? '' : String(row.outHeight);
   if (key === '__unit') return row.unit ?? defaults.unit;
   if (key === '__dpi') return String(row.dpi ?? defaults.dpi);
-  const input = row.manifest?.inputs.find(input => input.id === key);
+  const input = rowInputs(row).find(input => input.id === key);
   if (!input) return '';
   const value = row.values[key] ?? input.default;
   if (value == null) return '';
@@ -42,7 +43,7 @@ export function writeCell(row: CellRow, key: string, raw: string): boolean {
     if (raw.trim() && (!Number.isFinite(n) || n <= 0)) return false;
     row[numeric[key as keyof typeof numeric]] = raw.trim() ? n : undefined; return true;
   }
-  const input = row.manifest?.inputs.find(input => input.id === key);
+  const input = rowInputs(row).find(input => input.id === key);
   if (!input) return false;
   // Scalar writes follow the engine's restore rule: a value pasted over a token link records the link.
   if (raw === '') {
@@ -76,7 +77,7 @@ export function writeControlValue(row: Pick<CellRow, 'values'>, key: string, val
  * cells it cannot take are skipped. Returns how many values were written.
  */
 export function writeMappedRow(row: CellRow, cells: readonly string[], ids: readonly (string | null)[]): number {
-  const byId = new Map((row.manifest?.inputs ?? []).map(input => [input.id, input]));
+  const byId = new Map(rowInputs(row).map(input => [input.id, input]));
   let filled = 0;
   cells.forEach((raw, c) => {
     const id = ids[c];

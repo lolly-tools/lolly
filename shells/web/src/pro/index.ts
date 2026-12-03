@@ -14,7 +14,7 @@
  */
 import { closeButtonHtml } from '../lib/close-button.ts';
 import './pro.css';
-import { batchChrome } from './chrome.ts';
+import { batchChrome, batchSizesField } from './chrome.ts';
 import { batchFormats, mountBatchFormats } from './formats.ts';
 import { mountCellSelection } from './cell-selection.ts';
 import { readCell, writeCell, writeControlValue, writeMappedRow } from './cell-data.ts';
@@ -23,13 +23,15 @@ import { reorderRows } from './row-selection.ts';
 import { mountKitPanel, type KitPanel } from './kit-panel.ts';
 import { captureKitEdits, restoreKit, type KitState } from './kit-model.ts';
 import { isHiddenSlot, BATCH_SLOT_PREFIX } from '../lib/batch-slots.ts';
-import { CMYK_CONDITIONS, DEFAULT_CMYK_CONDITION } from '@lolly/engine';
+import { CMYK_CONDITIONS, DEFAULT_CMYK_CONDITION, sizeSetsReadingOf } from '@lolly/engine';
+import type { ResolvedSizeSetV1 } from '@lolly-tools/core/size-sets-v1';
 import { marksToCsv, csvToMarks } from '../lib/print-marks-csv.ts';
 
 // Output-dimension units the batch can target. px is the design canvas; the
 // rest are physical and convert per format at export time (engine/src/units.js).
 const UNIT_OPTIONS = ['px', 'mm', 'cm', 'in', 'pt'];
-import { deriveColumns, cellInput, bulkTargets } from './model.ts';
+import { deriveColumns, cellInput, bulkTargets, fieldIdOfKey, rowInputs } from './model.ts';
+import { documentTemplate, rowRenderValues } from './design-fields.ts';
 import { renderGridHtml, bodyRow } from './grid.ts';
 import { createGridNav } from './grid-nav.ts';
 import { attachResize } from './resize.ts';
@@ -47,11 +49,11 @@ import { escape } from '../utils.ts';
 import { fold, tokenize, scoreHaystack } from '../lib/search/match.ts';
 import { askExportLock } from '../lib/export-lock.ts';
 import { getTool, renderRowToBlob, isExportable } from './render-export.ts';
-import { planBatch, notesFromFindings } from './batch.ts';
-import { createBatchRowCheck, skippedFindings } from './preflight-rows.ts';
+import { planBatch, notesFromFindings, rowsAtSizes } from './batch.ts';
+import { blockingProblems, createBatchRowCheck, skippedFindings } from './preflight-rows.ts';
 import type { Finding } from '@lolly/engine';
 import { saveBlob } from './zip.ts';
-import { batchToCsv, csvToBatch } from './io.ts';
+import { batchToCsv, csvToBatch, themeChoiceOf } from './io.ts';
 import { createSessionStore, rowsFromSnapshot, snapshotFromState } from './sessions.ts';
 import { runBatchWithProgress } from './run-overlay.ts';
 import { startBatchExport, isBatchRunActive } from '../lib/batch-job.ts';
@@ -173,6 +175,8 @@ interface BatchState {
   profile: string;
   bleed: string;
   marks: string;
+  /** The size set every row is drawn at (plan 377); empty draws each row at its own size. */
+  sizeSet: string;
   running: boolean;
   cancelRequested: boolean;
   collapsed: Set<string>;
@@ -249,6 +253,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     profile: '',          // CMYK press condition - unset until the user picks one
     bleed: '',            // e.g. "3mm"; empty = trim-sized, no bleed
     marks: '',            // `marks` CSV; empty = no crop/registration/bleed marks
+    sizeSet: '',          // a size set of the design system; empty = One size
     running: false,
     cancelRequested: false,
     collapsed: new Set(['__width', '__height', '__unit', '__dpi']), // column keys hidden from the matrix (restorable via tags)
@@ -268,6 +273,19 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   const batchFormatPicker = mountBatchFormats(viewEl, tools, state, !!host.codec);
   const unitSel = viewEl.querySelector<HTMLSelectElement>('#pro-unit')!;
   const dpiInput = viewEl.querySelector<HTMLInputElement>('#pro-dpi')!;
+  // The design system's token document, read once: its size sets give the Sizes choice
+  // (shown only when it states at least one), and its themes read a CSV's `theme` column.
+  let tokenDoc: unknown;
+  let sizeSets: ResolvedSizeSetV1[] = [];
+  const tokensReady = (async () => {
+    try { tokenDoc = (await host.tokens?.snapshot?.())?.document; } catch { tokenDoc = undefined; }
+    const reading = sizeSetsReadingOf(tokenDoc);
+    sizeSets = reading.state === 'readable' ? reading.sets : [];
+    if (!sizeSets.length) return;
+    const field = batchSizesField(document, sizeSets, state.sizeSet);
+    viewEl.querySelector('#pro-dpi-field')?.after(field);
+    field.querySelector('select')!.addEventListener('change', (e) => { state.sizeSet = (e.target as HTMLSelectElement).value; });
+  })();
   const zipNameInput = viewEl.querySelector<HTMLInputElement>('#pro-zip-name')!;
   const printBtn = viewEl.querySelector<HTMLButtonElement>('#pro-print')!;
   // Declared HERE, not beside its open/close pair below: `syncPrintButton` is a
@@ -507,7 +525,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     if (!bar) return;
     const focused = gridHost.querySelector<HTMLElement>('.pro-cell--focused');
     const row = focused && state.rows.find(r => r.uid === focused.dataset.row);
-    const ids = new Set((row && row.manifest ? row.manifest.inputs ?? [] : []).map((i: any) => i.id));
+    const ids = new Set((row ? rowInputs(row) : []).map((i: any) => i.id));
     bar.querySelectorAll<HTMLElement>('.pro-collapsed-tag:not(.pro-collapsed-tag--export)').forEach(tag => {
       tag.classList.toggle('is-relevant', ids.has(tag.dataset.restoreCol));
     });
@@ -917,7 +935,8 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     const col = deriveColumns(rowActions.scope().filter(r => r.manifest)).find(c => c.key === key);
     if (!col || !col.members) return;
     const input = [...col.members.values()][0]; // representative declaration (fields are shared)
-    const targets = rowActions.scope().filter(r => r.toolId && col.members.has(r.toolId));
+    // A Design row with named fields offers none of Design's own block inputs.
+    const targets = rowActions.scope().filter(r => r.toolId && cellInput(col, r));
     if (!input || !targets.length) return;
     closeTemplatePicker(); closeBulkPopover(); closeSessions();
     // Preview the working value against the first target row, so a bulk edit still
@@ -1194,6 +1213,10 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     state.zipName = data.zipName ?? '';
     state.collapsed = new Set(data.collapsed ?? []);
     state.colWidths = data.colWidths ?? {};
+    await tokensReady;
+    state.sizeSet = sizeSets.some(set => set.id === data.sizeSet) ? data.sizeSet : '';
+    const sizesSel = viewEl.querySelector<HTMLSelectElement>('#pro-sizes');
+    if (sizesSel) sizesSel.value = state.sizeSet;
     formatSel.value = state.format;
     unitSel.value = state.unit;
     dpiInput.value = String(state.dpi);
@@ -1506,7 +1529,9 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     const cells: { art: { id: string } }[] = [];
     for (const row of rowActions.scope()) {
       if (!row.toolId || !row.manifest) continue;
-      const model = (row.manifest.inputs ?? []).map((i: any) => ({ ...i, value: row.values[i.id] ?? i.default }));
+      // A Design row draws with its named field values written into its layers.
+      const values = rowRenderValues(row);
+      const model = (row.manifest.inputs ?? []).map((i: any) => ({ ...i, value: values[i.id] ?? i.default }));
       // keepUserIds: a same-device embed identity (see picker.ts embedSession). The row's
       // theme choices (`__tokenSelection` among its values) ride in the link, so its cell
       // draws in the look the row renders in.
@@ -1552,7 +1577,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     try { tool = await getTool(row.toolId, row.artifactDigest); } catch { return; }
     // The row's values, format, theme choices and export size as a tool view route
     // (row-preview.ts), so the preview matches what the row renders.
-    const url = `${location.origin}${location.pathname}${rowPreviewRoute(row, tool.manifest, { format: state.format, unit: state.unit })}`;
+    const url = `${location.origin}${location.pathname}${rowPreviewRoute({ ...row, values: rowRenderValues(row) }, tool.manifest, { format: state.format, unit: state.unit })}`;
 
     // Open a real popup window (sized) rather than a tab, reused per row by name.
     const w = Math.min(1280, screen.availWidth - 40);
@@ -1574,7 +1599,10 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     let text;
     try { text = await file.text(); }
     catch { showProgress(`<p class="pro-progress-msg pro-log-err">Couldn't read that file.</p>`); return; }
-    const { rows, errors } = await csvToBatch(text, { getTool, makeRow: newRow });
+    await tokensReady;
+    // A file with no tool column fills the grid's one template with named fields, one row
+    // a line, as `lolly batch --document` reads it (plan 377).
+    const { rows, errors } = await csvToBatch(text, { getTool, makeRow: newRow, template: documentTemplate(state.rows), themeChoice: themeChoiceOf(tokenDoc) });
     if (!rows.length) {
       showProgress(`<p class="pro-progress-msg pro-log-err">${escape(errors[0] || 'No rows found in the file.')}</p>`);
       return;
@@ -1660,10 +1688,10 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   function routeMappedPaste(td: HTMLElement, grid: string[][]): boolean {
     const row = rowByUid(td.dataset.row);
     if (!row || !row.manifest) return false;
-    const inputs = (row.manifest.inputs ?? []) as { id: string; label?: string }[];
+    const inputs = rowInputs(row) as { id: string; label?: string }[];
     const norm = (s: unknown) => String(s ?? '').trim().toLowerCase();
     const byName = new Map<string, string>();
-    for (const i of inputs) { byName.set(norm(i.id), i.id); if (i.label) byName.set(norm(i.label), i.id); }
+    for (const i of inputs) { byName.set(norm(fieldIdOfKey(i.id) ?? i.id), i.id); if (i.label) byName.set(norm(i.label), i.id); }
 
     const head = grid[0] ?? [];
     const matched = head.map(h => byName.get(norm(h)) ?? null);
@@ -1786,8 +1814,13 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     // what is wrong with row 7 BEFORE 200 rows render. The run-level settings handed
     // in are the same four the run itself is given below, which is what makes the
     // findings about the settings the render will actually use.
-    const runRows = rowActions.scope().map(row => ({ ...row, values: structuredClone(row.values) }));
     const sourcePositions = new Map(state.rows.map((row, index) => [row.uid, index]));
+    // With a size set chosen, every row is drawn at each of its sizes (plan 377), and each
+    // copy keeps the grid's row number.
+    const sizes = state.sizeSet ? sizeSets.find(set => set.id === state.sizeSet)?.sizes ?? [] : [];
+    const scoped = rowActions.scope().map(row => ({ ...row, values: structuredClone(row.values) }));
+    const runRows = sizes.length ? rowsAtSizes(scoped, sizes) : scoped;
+    if (sizes.length) for (const row of scoped) for (const size of sizes) sourcePositions.set(`${row.uid}#${size.id}`, sourcePositions.get(row.uid)!);
     const runSettings = { format: state.format, unit: state.unit, dpi: state.dpi,
       profile: state.profile || undefined, bleed: state.bleed || undefined, marks: state.marks || undefined };
     const { check, runFindings } = await createBatchRowCheck(runRows, host, runSettings);
@@ -1797,6 +1830,13 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     for (const entry of skipped) entry.srcIndex = sourcePositions.get(runRows[entry.srcIndex]!.uid)!;
     if (renderable.length === 0) {
       showProgress(`<p class="pro-progress-msg">Nothing to render - pick at least one exportable template.</p>`);
+      return;
+    }
+    // A bad field value, a file name two rows share, a missing page or a size a row cannot
+    // be drawn at stops the run before the first file, with every such row listed.
+    const problems = blockingProblems(plan);
+    if (problems.length) {
+      showProgress(`<p class="pro-progress-msg pro-log-err">${escape(t('Fix these rows before rendering.'))}</p><ol class="pro-log">${problems.map(p => `<li class="pro-log-err">${escape(p)}</li>`).join('')}</ol>`);
       return;
     }
 

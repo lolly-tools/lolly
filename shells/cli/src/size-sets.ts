@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 import { basename, dirname, extname, join } from 'node:path';
-import { canvasSizeOf, frameFilterApplies, selectFramePage, sizeSetsReadingOf, type BatchRow } from '@lolly/engine';
+import { SizeRefusal, sizeFrame as engineSizeFrame, sizeParams, sizeSetsReadingOf, type BatchRow } from '@lolly/engine';
 import type { ResolvedSizeEntryV1 } from '@lolly-tools/core/size-sets-v1';
-import { sessionFramePages } from './design-session.ts';
 import { refused, usageError } from './exit-codes.ts';
+
+// The rule of what one size draws lives in the engine, so the web app's Batch view
+// gives the same answers (plan 377).
+export { sizeParams };
 
 export interface SizeOptions {
   sizes?: string;
@@ -19,10 +22,6 @@ export async function requestedSizes(id: string, file?: string): Promise<Resolve
   const set = reading.sets.find(set => set.id === id);
   if (!set) throw refused(`Unknown size set "${id}".`, 'SIZE_SET_UNKNOWN');
   return set.sizes;
-}
-
-export function sizeParams(size: ResolvedSizeEntryV1): Record<string, string> {
-  return { width: String(size.width), height: String(size.height), unit: size.unit, dpi: String(size.dpi ?? 300) };
 }
 
 export function requestedSingleSize(value: string): ResolvedSizeEntryV1 {
@@ -48,27 +47,14 @@ export async function sizeBatchRows(rows: BatchRow[], options: SizeOptions): Pro
   });
 }
 
-/** Choose an authored artboard; this milestone never changes its geometry. */
+/** Choose an authored artboard; never changes its geometry. A refusal exits 4. */
 export function sizeFrame(
   tool: { id: string; render: { followsCanvasSize?: boolean } },
   values: Record<string, unknown>, size: ResolvedSizeEntryV1, format: string, slide?: string | null,
 ): string | null {
-  if (tool.render.followsCanvasSize) return slide ?? null;
-  const description = `${size.id} (${size.width} x ${size.height} ${size.unit})`;
-  if (tool.id !== 'design') throw refused(`Size ${description}: "${tool.id}" does not follow the canvas size.`, 'SIZE_UNSUPPORTED');
-  const canvas = canvasSizeOf(size.width, size.height, size.unit)!;
-  const boxes = Array.isArray(values.boxes) ? values.boxes as Array<Record<string, unknown>> : [];
-  const frames = sessionFramePages(values).flatMap(id => {
-    const frame = boxes.find(box => String(box.id) === id);
-    return frame ? [frame] : [];
-  });
-  const same = (frame: Record<string, unknown>): boolean => Math.abs(Number(frame.w) - canvas.width) < 0.01 && Math.abs(Number(frame.h) - canvas.height) < 0.01;
-  const pick = slide ? selectFramePage(frames.map(frame => typeof frame.id === 'string' ? frame.id : null), slide) : null;
-  const index = pick?.kind === 'page' ? pick.index : slide ? -1 : frames.findIndex(same);
-  if (index < 0 || !same(frames[index]!)) throw refused(`Size ${description}: the document has no artboard of that size.`, 'SIZE_UNSUPPORTED');
-  if (!frameFilterApplies(format)) {
-    if (frames.length > 1) throw refused(`Size ${description}: "${format}" cannot select one artboard.`, 'SIZE_UNSUPPORTED');
-    return null;
+  try { return engineSizeFrame(tool, values, size, format, slide); }
+  catch (error) {
+    if (error instanceof SizeRefusal) throw refused(error.message, 'SIZE_UNSUPPORTED');
+    throw error;
   }
-  return String(index + 1);
 }

@@ -23,12 +23,25 @@
  *
  * Values are stored in their natural string form; assets as their asset id,
  * `blocks` as JSON. This keeps the file legible and hand-editable.
+ *
+ * The terminal's columns are read too (plan 377): `toolId` gives the tool as `tool`
+ * does, `filename` gives the row's file name, `theme` gives a design system theme for
+ * a tool without a `theme` input of its own, and `s` gives the page a row draws. A
+ * `filename` column is written only when some row has a file name.
+ *
+ * The terminal's `--document` shape: when every row is one Lolly Design template
+ * with named fields, the file has no tool column and one column per field id, one
+ * row a line. Export writes that shape, and import fills the grid's template from such
+ * a file. A blank text cell there is an empty value, as on the terminal, so a required
+ * field is caught before drawing; a blank cell of any other kind keeps the
+ * template's value.
  */
-import { deriveColumns } from './model.ts';
+import { deriveColumns, rowFieldColumns, rowInputs, PAGE_KEY, type FieldColumn } from './model.ts';
+import { documentTemplate } from './design-fields.ts';
 import { toCSV, parseDelimited, detectDelimiter } from './csv.ts';
 import { savedTokenSelection } from '../lib/theme-choices.ts';
 import { tRaw } from '../i18n.ts';
-import { UNITS, isTokenValue } from '@lolly/engine';
+import { UNITS, isTokenValue, resolveTokenSelection } from '@lolly/engine';
 import { flattenValue } from '../../../../engine/src/inputs.ts';
 import type { InputSpec, InputValue } from '../../../../engine/src/inputs.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
@@ -39,6 +52,7 @@ export interface IoRow {
   artifactDigest?: string;
   manifest: ToolManifest | null;
   values: Record<string, InputValue>;
+  filename?: string;
   format?: string;
   outWidth?: number;
   outHeight?: number;
@@ -55,8 +69,31 @@ const DPI_COL = 'dpi';
 // Named like the link parameter it mirrors. The leading underscore keeps it clear of
 // every input id, which starts with a letter.
 const THEMES_COL = '_themes';
-// 'template' is accepted as a tool alias; reserved columns aren't tool inputs.
-const RESERVED = new Set([TOOL_COL, FORMAT_COL, WIDTH_COL, HEIGHT_COL, UNIT_COL, DPI_COL, THEMES_COL, 'template']);
+const FILENAME_COL = 'filename';
+// The terminal's name for one theme of the design system (`--theme`).
+const THEME_COL = 'theme';
+// 'template' and the terminal's 'toolId' are accepted as tool aliases; reserved
+// columns aren't tool inputs.
+const RESERVED = new Set([TOOL_COL, FORMAT_COL, WIDTH_COL, HEIGHT_COL, UNIT_COL, DPI_COL, THEMES_COL, 'template', 'toolId', FILENAME_COL]);
+const isToolHeader = (h: string): boolean => h === TOOL_COL || h === 'template' || h.toLowerCase() === 'toolid';
+
+/** A theme name to the choices it makes, or null when the design system has no such theme. */
+export type ThemeChoice = (name: string) => Record<string, string> | null;
+
+/**
+ * Read a `theme` cell as the terminal's `--theme` reads it (shells/cli/src/themes.ts
+ * `themeRuns`): every group starts on its canonical option, then the named theme
+ * decides each group that declares that theme. A name the design system does not declare by
+ * id, name, `group/id` or `group/name` gives null.
+ */
+export function themeChoiceOf(doc: unknown): ThemeChoice {
+  return (name) => {
+    const { groups } = resolveTokenSelection(doc);
+    if (!groups.some(g => g.options.some(o => [o.id, o.name, `${g.id}/${o.id}`, `${g.id}/${o.name}`].includes(name)))) return null;
+    const start = Object.fromEntries(groups.map(g => [g.id, g.canonical ?? g.options[0]?.id ?? '']));
+    return resolveTokenSelection(doc, { theme: name, selection: start }).choices;
+  };
+}
 
 /** A `_themes` cell: the row's choices (`__tokenSelection` among its values) as JSON,
  *  or blank for none. */
@@ -123,10 +160,15 @@ interface CsvCol {
  */
 export function batchToCsv(rows: IoRow[], defaults: { unit?: string; dpi?: number } = {}): string {
   const usable = rows.filter(r => r.toolId && r.manifest);
+  const template = documentTemplate(usable);
+  if (template) return documentCsv(usable, rowFieldColumns(template.values));
   // A vector column becomes one "<id>.<field>" column per field (flat + legible);
   // every other column passes through unchanged.
   const csvCols: CsvCol[] = [];
-  for (const c of deriveColumns(usable)) {
+  // The page column is written only when a row states a page, so a file without any
+  // stays the file it was before the column existed.
+  const stated = usable.some(r => r.values[PAGE_KEY] !== undefined && r.values[PAGE_KEY] !== '');
+  for (const c of deriveColumns(usable).filter(c => c.key !== PAGE_KEY || stated)) {
     if (c.type === 'vector') {
       // Union the fields across every tool that shares this column, so a
       // same-named vector with differing fields (e.g. quotes {x,y} vs
@@ -140,19 +182,24 @@ export function batchToCsv(rows: IoRow[], defaults: { unit?: string; dpi?: numbe
         }
       }
     } else {
+      // A named field in a file of several tools keeps its grid key, which no tool input
+      // can share; a file of one template uses the field ids (documentCsv).
       csvCols.push({ header: c.key, key: c.key, fieldId: null });
     }
   }
   // The theme column appears only when a row carries choices: a file with no theme
   // choices stays byte-identical to the ones written before the column existed.
   const withThemes = usable.some(r => serializeThemes(r.values) !== '');
-  const columns = [TOOL_COL, FORMAT_COL, WIDTH_COL, HEIGHT_COL, UNIT_COL, DPI_COL, ...(withThemes ? [THEMES_COL] : []), ...csvCols.map(c => c.header)];
+  // Like the theme column, written only when a row has a file name.
+  const withFilename = usable.some(r => !!r.filename?.trim());
+  const columns = [TOOL_COL, ...(withFilename ? [FILENAME_COL] : []), FORMAT_COL, WIDTH_COL, HEIGHT_COL, UNIT_COL, DPI_COL, ...(withThemes ? [THEMES_COL] : []), ...csvCols.map(c => c.header)];
 
   const records = usable.map(r => {
-    const byId = new Map((r.manifest!.inputs ?? []).map(i => [i.id, i]));
+    const byId = new Map(rowInputs(r).map(i => [i.id, i]));
     const unit = r.unit ?? defaults.unit ?? 'px';
     const rec: Record<string, string | number> = {
       [TOOL_COL]: r.toolId,
+      ...(withFilename ? { [FILENAME_COL]: r.filename?.trim() ?? '' } : {}),
       [FORMAT_COL]: r.format ?? '',
       [WIDTH_COL]: r.outWidth ?? '',
       [HEIGHT_COL]: r.outHeight ?? '',
@@ -177,6 +224,65 @@ export function batchToCsv(rows: IoRow[], defaults: { unit?: string; dpi?: numbe
   return toCSV(columns, records);
 }
 
+/** A named field's cell in the document shape: an image as its id, a position as JSON. */
+function serializeField(input: InputSpec, value: InputValue | undefined): string {
+  if (value == null) return '';
+  if (isTokenValue(value)) value = flattenValue(value);
+  if (input.type === 'vector') return typeof value === 'object' ? JSON.stringify(value) : '';
+  if (input.type === 'asset') return typeof value === 'string' ? value : String((value as { id?: string }).id ?? '');
+  return String(value);
+}
+
+/**
+ * The terminal's `--document` shape: one line a row, the output columns any row
+ * uses, then one column per field id. Each cell is the value the row draws with:
+ * its own, else its session's.
+ */
+function documentCsv(rows: IoRow[], fields: FieldColumn[]): string {
+  const any = (read: (row: IoRow) => unknown): boolean => rows.some(row => { const v = read(row); return v !== undefined && v !== null && v !== ''; });
+  const sized = any(r => r.outWidth) || any(r => r.outHeight);
+  const columns = [
+    ...(any(r => r.filename?.trim()) ? [FILENAME_COL] : []),
+    ...(any(r => r.format) ? [FORMAT_COL] : []),
+    ...(sized ? [WIDTH_COL, HEIGHT_COL, UNIT_COL] : []),
+    ...(sized && rows.some(r => (r.unit ?? 'px') !== 'px') ? [DPI_COL] : []),
+    ...(any(r => r.values[PAGE_KEY]) ? [PAGE_KEY] : []),
+    ...(rows.some(r => serializeThemes(r.values) !== '') ? [THEMES_COL] : []),
+    ...fields.map(field => field.fieldId),
+  ];
+  const records = rows.map(r => {
+    const own = new Map(rowFieldColumns(r.values).map(field => [field.key, field.input]));
+    const rec: Record<string, string | number> = {
+      [FILENAME_COL]: r.filename?.trim() ?? '', [FORMAT_COL]: r.format ?? '',
+      [WIDTH_COL]: r.outWidth ?? '', [HEIGHT_COL]: r.outHeight ?? '', [UNIT_COL]: r.unit ?? 'px', [DPI_COL]: (r.unit ?? 'px') === 'px' ? '' : (r.dpi ?? ''),
+      [PAGE_KEY]: String(r.values[PAGE_KEY] ?? ''), [THEMES_COL]: serializeThemes(r.values),
+    };
+    for (const field of fields) {
+      const input = own.get(field.key) ?? field.input;
+      rec[field.fieldId] = serializeField(input, r.values[field.key] ?? (input.default as InputValue | undefined));
+    }
+    return rec;
+  });
+  return toCSV(columns, records);
+}
+
+/**
+ * A document-shape cell for one named field. Text keeps a blank as an empty value, as
+ * the terminal does, so a required field is caught before drawing; a blank of any
+ * other kind keeps the template's value (undefined). A position that is not JSON is
+ * reported by the caller.
+ */
+function parseField(input: InputSpec, raw: string | undefined): InputValue | undefined {
+  const cell = raw ?? '';
+  if (['text', 'longtext', 'url'].includes(input.type)) return cell;
+  const str = cell.trim();
+  if (str === '') return undefined;
+  if (input.type === 'number') { const n = Number(str); return Number.isFinite(n) ? n : str; }
+  if (input.type === 'asset') return { id: str };
+  if (input.type === 'vector') return JSON.parse(str) as InputValue;
+  return str;
+}
+
 /**
  * Parse CSV/TSV text into batch rows.
  * @param {string} text
@@ -187,16 +293,25 @@ export function batchToCsv(rows: IoRow[], defaults: { unit?: string; dpi?: numbe
  */
 export async function csvToBatch<R extends IoRow>(
   text: string,
-  { getTool, makeRow }: {
+  { getTool, makeRow, template, themeChoice }: {
     getTool: (id: string) => Promise<{ manifest: ToolManifest }>;
     makeRow: () => R;
+    /** The grid's one Design template with named fields, which a file with no tool column fills. */
+    template?: IoRow;
+    /** Resolve a `theme` cell against the design system. Without it the column is not read. */
+    themeChoice?: ThemeChoice;
   },
 ): Promise<{ rows: R[]; errors: string[] }> {
   const grid = parseDelimited(text, detectDelimiter(text));
   if (grid.length < 1) return { rows: [], errors: ['The file is empty.'] };
 
   const header = grid[0]!.map(h => h.trim());
-  const toolIdx = header.findIndex(h => h === TOOL_COL || h === 'template');
+  const toolIdx = header.findIndex(isToolHeader);
+  if (toolIdx < 0 && template && rowFieldColumns(template.values).length) {
+    // As on the terminal, a blank line is a row whose fields are all blank, so a required
+    // field on it is refused by name rather than the line vanishing.
+    return documentRows(parseDelimited(text, detectDelimiter(text), { keepEmptyRows: true }), header, { template, makeRow, themeChoice });
+  }
   if (toolIdx < 0) {
     return { rows: [], errors: [`No "tool" (or "template") column found. Header was: ${header.join(', ')}`] };
   }
@@ -206,6 +321,9 @@ export async function csvToBatch<R extends IoRow>(
   const unitIdx = header.findIndex(h => h === UNIT_COL);
   const dpiIdx = header.findIndex(h => h === DPI_COL);
   const themesIdx = header.indexOf(THEMES_COL);
+  const filenameIdx = header.indexOf(FILENAME_COL);
+  const themeIdx = header.indexOf(THEME_COL);
+  const pageIdx = header.indexOf(PAGE_KEY);
 
   const rows: R[] = [];
   const errors: string[] = [];
@@ -245,11 +363,19 @@ export async function csvToBatch<R extends IoRow>(
     if (heightIdx >= 0) { const n = parseFloat(cells[heightIdx]!); if (n > 0) row.outHeight = n; }
     if (unitIdx >= 0) { const u = (cells[unitIdx] ?? '').trim().toLowerCase(); if ((UNITS as readonly string[]).includes(u)) row.unit = u; }
     if (dpiIdx >= 0) { const n = parseInt(cells[dpiIdx]!, 10); if (n > 0) row.dpi = n; }
+    if (filenameIdx >= 0 && (cells[filenameIdx] ?? '').trim()) row.filename = cells[filenameIdx]!.trim();
+    // A page address: the reserved `s` parameter, which no tool takes as an input.
+    if (pageIdx >= 0 && (cells[pageIdx] ?? '').trim()) row.values[PAGE_KEY] = cells[pageIdx]!.trim();
+    // A tool with a `theme` input of its own keeps the column as that input.
+    if (themeIdx >= 0 && !(tool.manifest.inputs ?? []).some(i => i.id === THEME_COL)) {
+      const named = readTheme(cells[themeIdx], themeChoice, r + 1, errors);
+      if (named) row.values.__tokenSelection = named;
+    }
     if (themesIdx >= 0) {
       const themes = parseThemes(cells[themesIdx]);
       // Kept where a saved session keeps them, so the render, the preview and a saved
       // batch read them the same way (pro/folder-rows.ts).
-      if (themes.selection) row.values.__tokenSelection = themes.selection;
+      if (themes.selection) row.values.__tokenSelection = { ...savedTokenSelection(row.values.__tokenSelection), ...themes.selection };
       // Escaped where it is shown (pro/index.ts importCsvFile), so tRaw here.
       else if (themes.invalid) errors.push(tRaw("Row {n}: the _themes cell is not valid theme choices, so the row uses the design system's defaults.", { n: r + 1 }));
     }
@@ -257,7 +383,7 @@ export async function csvToBatch<R extends IoRow>(
     const byId = new Map((tool.manifest.inputs ?? []).map(i => [i.id, i]));
     for (let c = 0; c < header.length; c++) {
       const key = header[c]!;
-      if (RESERVED.has(key)) continue;
+      if (RESERVED.has(key) || c === toolIdx || key === PAGE_KEY) continue;
 
       // Vector sub-column "<inputId>.<fieldId>" → accumulate into the object.
       const dot = key.indexOf('.');
@@ -277,6 +403,71 @@ export async function csvToBatch<R extends IoRow>(
       const v = parseValue(input, cells[c]);
       if (v !== undefined) row.values[key] = v;
     }
+    rows.push(row);
+  }
+  return { rows, errors };
+}
+
+/** A `theme` cell: its choices, or nothing (reported) when the design system has no such theme. */
+function readTheme(raw: string | undefined, themeChoice: ThemeChoice | undefined, line: number, errors: string[]): Record<string, string> | undefined {
+  const name = (raw ?? '').trim();
+  if (!name || !themeChoice) return undefined;
+  const choice = themeChoice(name);
+  if (!choice) errors.push(tRaw("Row {n}: the design system has no theme called {name}, so the row uses the design system's defaults.", { n: line, name }));
+  return choice ?? undefined;
+}
+
+/**
+ * The terminal's `--document` shape: no tool column, one row a line, each filling the
+ * grid's template. The template row's layers and rules are copied; the values it states
+ * for its own fields are not, so a column left out of the file keeps the session's value.
+ */
+function documentRows<R extends IoRow>(
+  grid: string[][], header: string[],
+  { template, makeRow, themeChoice }: { template: IoRow; makeRow: () => R; themeChoice?: ThemeChoice },
+): { rows: R[]; errors: string[] } {
+  const fields = rowFieldColumns(template.values);
+  const byField = new Map(fields.map(field => [field.fieldId, field]));
+  const errors: string[] = [];
+  const known = new Set<string>([FILENAME_COL, FORMAT_COL, WIDTH_COL, HEIGHT_COL, UNIT_COL, DPI_COL, PAGE_KEY, THEMES_COL, THEME_COL]);
+  const seen = new Set<string>();
+  for (const h of header) {
+    if (seen.has(h)) errors.push(`Duplicate column "${h}" - later values overwrite earlier ones.`);
+    seen.add(h);
+    if (h && !byField.has(h) && !known.has(h)) errors.push(tRaw('Column {name} is not a field of this template, so it was left out.', { name: h }));
+  }
+  const at = (name: string): number => byField.has(name) ? -1 : header.indexOf(name);
+  const fieldKeys = new Set(fields.map(field => field.key));
+  const rows: R[] = [];
+  for (let r = 1; r < grid.length; r++) {
+    const cells = grid[r]!;
+    const cell = (name: string): string => { const i = at(name); return i < 0 ? '' : (cells[i] ?? '').trim(); };
+    const row = makeRow();
+    row.toolId = template.toolId;
+    row.manifest = template.manifest;
+    if (template.artifactDigest) row.artifactDigest = template.artifactDigest;
+    row.values = Object.fromEntries(Object.entries(structuredClone(template.values)).filter(([key]) => !fieldKeys.has(key) && key !== PAGE_KEY)) as Record<string, InputValue>;
+    if (cell(FILENAME_COL)) row.filename = cell(FILENAME_COL);
+    if (cell(FORMAT_COL)) row.format = cell(FORMAT_COL);
+    const width = parseFloat(cell(WIDTH_COL)), height = parseFloat(cell(HEIGHT_COL)), dpi = parseInt(cell(DPI_COL), 10);
+    if (width > 0) row.outWidth = width;
+    if (height > 0) row.outHeight = height;
+    if ((UNITS as readonly string[]).includes(cell(UNIT_COL).toLowerCase())) row.unit = cell(UNIT_COL).toLowerCase();
+    if (dpi > 0) row.dpi = dpi;
+    if (cell(PAGE_KEY)) row.values[PAGE_KEY] = cell(PAGE_KEY);
+    const named = readTheme(cell(THEME_COL), themeChoice, r + 1, errors);
+    if (named) row.values.__tokenSelection = named;
+    const themes = parseThemes(cell(THEMES_COL));
+    if (themes.selection) row.values.__tokenSelection = { ...savedTokenSelection(row.values.__tokenSelection), ...themes.selection };
+    else if (themes.invalid) errors.push(tRaw("Row {n}: the _themes cell is not valid theme choices, so the row uses the design system's defaults.", { n: r + 1 }));
+    header.forEach((h, c) => {
+      const field = byField.get(h);
+      if (!field) return;
+      try {
+        const value = parseField(field.input, cells[c]);
+        if (value !== undefined) row.values[field.key] = value;
+      } catch { errors.push(tRaw('Row {n}, {name}: expected image positioning as JSON.', { n: r + 1, name: field.input.label ?? field.fieldId })); }
+    });
     rows.push(row);
   }
   return { rows, errors };

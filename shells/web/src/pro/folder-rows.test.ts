@@ -281,3 +281,10 @@ test('a tune kept from the music generator is one audio row, named after its pro
   assert.equal(rows[0]!.uid, 'Launch::__music__:1');
   assert.equal(rowFromMusicProject({ __toolId: '__music__', __label: 'x' }), null, 'a record with no settings makes no row');
 });
+
+test('a Design session keeps its rules, so Batch can offer its named fields (plan 377)', () => {
+  const draft = { schemaVersion: 1, id: 'design-notice', inputs: [], variants: [], choices: [], recipes: [] };
+  const row = rowFromToolSession({ __toolId: 'design', boxes: [], __designTool: draft, __label: 'Notice' } as any);
+  assert.deepEqual(row.values.__designTool, draft);
+  assert.equal(row.values.__label, undefined);
+});

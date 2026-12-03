@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.391.0
+
+- What one size of a size set draws moves from the terminal into the engine (plan 377), so the web app's Batch view gives the terminal's answers: `sizeParams` (width, height, unit and dpi as URL-mode strings, 300 dpi when the size states none), `sizeDescription`, `designFramePages` (the frame ids a saved Design session renders as pages, in page order) and `sizeFrame`, which picks the page a size draws or throws a `SizeRefusal` with a `kind` (`fixed-size`, `no-artboard` or `format`). The terminal's messages and exit codes are unchanged. HostV1 is unchanged.
+
 ## 1.386.0
 
 - Rebrand leaves a colourway's restated roles (`color.colourway.*`) out of a design system's swatches, as it already leaves `color.role.*` and `color.chrome.*` out. A pack with colourways gave three generic inks, and a deck's body text could take the wrong one. The design system fingerprint of such a pack changes.

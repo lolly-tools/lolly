@@ -1398,10 +1398,10 @@ export { designVariants, newDesignToolDraft, makeDesignInput, addArtboardChoice 
 
 export { DESIGN_MAX_GRADIENT_STOPS } from '@lolly-tools/core/design-v1';
 
-export { sizeSetsReading, sizeSetsReadingOf } from './size-sets.ts';
+export { sizeSetsReading, sizeSetsReadingOf, sizeParams, sizeDescription, designFramePages, sizeFrame, SizeRefusal } from './size-sets.ts';
 export { hasDesignResponsive, stageDesignDocument } from './design-stage.ts';
 export type { DesignStageOptions, DesignStageResult, DesignStageFinding } from './design-stage.ts';
-export type { SizeSetsReading, SizeSetProblem } from './size-sets.ts';
+export type { SizeSetsReading, SizeSetProblem, SizeRefusalKind } from './size-sets.ts';
 
 export { artboardLengthPx, designHasTimeline, designSizeTargets, resizeDesignArtboards, designPageExportSize, designPaperSizeFindings, designExportSizeNote } from './design-page-size.ts';
 export type { DesignSizeRequest } from './design-page-size.ts';
