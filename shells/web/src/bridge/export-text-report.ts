@@ -30,3 +30,33 @@ export function attachPdfTextReport(pdf: object, sink: TextReportBuilder | undef
   if (sink) pdfReports.set(pdf, sink);
 }
 export function pdfTextReport(pdf: object): TextReportBuilder | undefined { return pdfReports.get(pdf); }
+
+/**
+ * Whether `el` is, or is inside, a decorative copy of a layer's words. Lolly Design draws
+ * the outline of gradient text as a second copy of the text under the filled copy
+ * (`data-text-under`). The walkers draw the copy as the page shows the copy, but never as
+ * words: always as outlines, never as live text, and never in the text report.
+ */
+export function isTextUnder(el: Element | null | undefined): boolean {
+  return !!el && typeof el.closest === 'function' && el.closest('[data-text-under]') !== null;
+}
+
+/**
+ * Draw `el`'s text as a decorative copy when `el` is one: the PDF's text report is set
+ * aside, so the words are reported once, from the copy a reader sees filled, and the
+ * writer sets no live text, so a search finds the words once. `draw` is told whether
+ * the text is a copy, and then draws outlines whatever the export asked for. A copy in
+ * a font with no file to outline from therefore draws nothing: the filled words stand
+ * without their outline, and are not doubled.
+ */
+export async function withTextUnder<T>(pdf: object, el: Element, draw: (under: boolean) => Promise<T>): Promise<T> {
+  if (!isTextUnder(el)) return draw(false);
+  const writer = pdf as { text: (...args: unknown[]) => unknown };
+  const sink = pdfReports.get(pdf), text = writer.text;
+  pdfReports.delete(pdf);
+  writer.text = () => pdf;
+  try { return await draw(true); } finally {
+    writer.text = text;
+    if (sink) pdfReports.set(pdf, sink);
+  }
+}

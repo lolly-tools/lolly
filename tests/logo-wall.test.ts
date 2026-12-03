@@ -748,3 +748,54 @@ test('the canvas and the web export read the heading face from the shell\'s font
   const rt = await createRuntime(tool, baseHost(), { logos: [{ logo: svgLogo('a.svg'), tier: 'Gold' }] } as Record<string, InputValue>);
   assert.ok(rt.getModel().some((i: { id: string }) => i.id === 'convertPaths'), 'the Convert paths export option is offered');
 });
+
+test('choosing a ground turns Transparent background off, and a hand-set one is kept', { skip: SKIP }, async () => {
+  const ground = (html: string) => /<rect x="0" y="0" width="1280" height="720" fill="(#[\da-f]{6})"/i.exec(html)?.[1] ?? null;
+  const clear = (rt: { getModel(): Array<{ id: string; value: unknown }> }) => rt.getModel().find((i) => i.id === 'transparentBg')!.value;
+  const logos = [{ logo: svgLogo('a.svg') }, { logo: svgLogo('b.svg') }];
+  for (const arrangement of ['wall', 'pair', 'strip']) {
+    // Nothing chosen: no ground, as every earlier version drew.
+    const plain = await createRuntime(tool, baseHost(), { logos, arrangement } as Record<string, InputValue>);
+    assert.equal(ground(plain.getHydrated() as string), null, `${arrangement}: no ground by default`);
+    assert.equal(clear(plain), true);
+    // A colour treatment chosen in the sidebar paints the ground and shows the switch off.
+    await plain.setInput('ground', 'ink');
+    assert.ok(ground(plain.getHydrated() as string), `${arrangement}: choosing a treatment paints the ground`);
+    assert.equal(clear(plain), false, 'the Transparent background control follows');
+    // Turning Transparent background on by hand is kept through a later ground change.
+    await plain.setInput('transparentBg', true);
+    assert.equal(ground(plain.getHydrated() as string), null);
+    await plain.setInput('ground', 'lead');
+    await plain.setInput('background', '#ffcc00');
+    assert.equal(ground(plain.getHydrated() as string), null, `${arrangement}: a hand-set clear ground stays clear`);
+    plain.destroy();
+
+    // A ground that arrives with the first values (a link, a terminal flag).
+    const chosen: Array<Record<string, InputValue>> = [{ ground: 'tint' }, { ground: 'lead' }, { ground: 'ink' }, { ground: 'surface' }, { background: '#ffcc00' }];
+    for (const values of chosen) {
+      const rt = await createRuntime(tool, baseHost(), { logos, arrangement, ...values } as Record<string, InputValue>);
+      assert.ok(ground(rt.getHydrated() as string), `${arrangement}: ${JSON.stringify(values)} paints a ground`);
+      assert.equal(clear(rt), false);
+      rt.destroy();
+    }
+    const exact = await createRuntime(tool, baseHost(), { logos, arrangement, ground: 'surface', background: '#ffcc00' } as Record<string, InputValue>);
+    assert.equal(ground(exact.getHydrated() as string), '#ffcc00', `${arrangement}: Surface draws the chosen colour`);
+    exact.destroy();
+    const kept = await createRuntime(tool, baseHost(), { logos, arrangement, ground: 'ink', transparentBg: true } as Record<string, InputValue>);
+    assert.equal(ground(kept.getHydrated() as string), null, `${arrangement}: both set, the clear ground is kept`);
+    kept.destroy();
+  }
+});
+
+test('a background the treatment does not draw carries a notice', { skip: SKIP }, async () => {
+  const logos = [{ logo: svgLogo('a.svg') }];
+  const rt = await createRuntime(tool, baseHost(), { logos, ground: 'ink', background: '#ffcc00' } as Record<string, InputValue>);
+  assert.equal(rt.getNotices().background?.tone, 'info');
+  assert.match(rt.getNotices().background!.text, /This colour is not drawn/);
+  await rt.setInput('ground', 'surface');
+  assert.equal(rt.getNotices().background, undefined, 'Surface draws the colour, so the notice goes');
+  rt.destroy();
+  const untouched = await createRuntime(tool, baseHost(), { logos, ground: 'ink' } as Record<string, InputValue>);
+  assert.equal(untouched.getNotices().background, undefined, 'no notice for a background nobody chose');
+  untouched.destroy();
+});

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { attachPdfTextReport, beginTextReport, pdfTextReport, recordTextEmission } from './export-text-report.ts';
+import { attachPdfTextReport, beginTextReport, pdfTextReport, recordTextEmission, withTextUnder } from './export-text-report.ts';
 import { renderMarkdown } from './export-markdown.ts';
 import { anchorSave } from './anchor-save.ts';
 import { sequenceExportRequest } from './export-sequence-request.ts';
@@ -26,7 +26,7 @@ import { resolveExportFont, extendsChain, withFallbackFonts } from './font-fill.
 import { bakeWebKitBoxShadows } from './webkit-shadow-bake.ts';
 import { newNeutraliseGuard, neutraliseTransform, pdfDrawsThroughMatrix } from './transform-neutralise.ts';
 import { isSvgRooted, vectorIr } from './export-vector-ir.ts';
-import { placeBackground } from './bg-layout.ts';
+import { placeBackgroundScaled } from './bg-layout.ts';
 import { unscopeStyleEls } from '../lib/scope-css.ts';
 import { tRaw } from '../i18n.ts';
 import { assembleAnimatedSvg } from '../lib/svg-anim-core.ts';
@@ -2921,9 +2921,9 @@ async function drawHtmlVectors(pdf: any, node: Element, ox: number, oy: number, 
             // every inline-SVG data-URI; now that those resolve, an auto-sized
             // 14px chevron on a 176x29 box would be drawn at 176x176 - a giant
             // smeared caret where there used to be nothing at all.
-            const pl = dims ? placeBackground(
+            const pl = dims ? placeBackgroundScaled(
               style.backgroundSize, style.backgroundPosition, style.backgroundRepeat,
-              { w, h }, { w: dims.w, h: dims.h },
+              { w, h }, { w: dims.w, h: dims.h }, scaleX, scaleY,
             ) : null;
             const draw = pl && pl.w > 0 && pl.h > 0
               ? () => {
@@ -3184,7 +3184,7 @@ async function drawHtmlVectors(pdf: any, node: Element, ox: number, oy: number, 
             && child.tagName.toLowerCase() !== 'svg') continue;
         await visit(child);
       }
-      await renderInlineContent(pdf, el, style, rootRect, scaleX, scaleY, cssToPt, registeredFonts, visit, convertPaths, imprint, rasterFallback);
+      await withTextUnder(pdf, el, (under) => renderInlineContent(pdf, el, style, rootRect, scaleX, scaleY, cssToPt, registeredFonts, visit, convertPaths || under, imprint, rasterFallback));
       await pdfPseudoContent(pdf, el, rootRect, scaleX, scaleY, cssToPt, registeredFonts, convertPaths, rasterFallback);
     };
     if (clipsOverflow && (hasRadius || spillsBox)) await withPdfRoundedClip(pdf, x, y, w, h, radii, uniform, drawContent);

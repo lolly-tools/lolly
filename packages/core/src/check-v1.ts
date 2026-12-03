@@ -155,6 +155,12 @@ export interface CheckFindingV1 {
    * a document in more than one theme (`--themes`); absent for a single-theme check.
    */
   theme?: string;
+  /**
+   * The size a responsive document (`$responsive`) was staged at when the finding was
+   * found: the id of a size set entry, or `<width>x<height>` in px. Absent for a
+   * document with fixed artboards and for an export.
+   */
+  size?: string;
   origin: CheckOriginV1;
 }
 

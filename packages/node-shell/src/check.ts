@@ -81,6 +81,8 @@ import {
 import type { DesignAuthoringNote, DesignBriefCatalogV1, ForensicCoverage } from '@lolly/engine';
 import { inspectDesignV1 } from '@lolly-tools/core';
 import type { PartnerKitV1 } from '@lolly-tools/core/partner-kit-v1';
+import type { ResolvedSizeEntryV1 } from '@lolly-tools/core/size-sets-v1';
+import { checkResponsiveDocument, responsiveDocumentOf } from './check-sizes.ts';
 import type {
   CheckDesignSystemV1,
   CheckExitCodeV1,
@@ -171,6 +173,14 @@ export interface CheckFileOptionsV1 {
    * name this is the same as `theme`.
    */
   themes?: readonly string[] | 'all';
+  /**
+   * The sizes a responsive document (`$responsive`) is staged and checked at
+   * (`--size`, `--sizes`). Absent: the document's own reference size. Each finding
+   * carries `size`. A document with fixed artboards takes no sizes.
+   */
+  sizes?: readonly ResolvedSizeEntryV1[];
+  /** Set by the responsive check alone: why the document could not be staged at any size. */
+  stagingError?: string;
   /** The deck the document recreates: an inventory already read, or the deck's bytes. */
   source?: ContentInventoryV1 | { bytes: Uint8Array; name: string };
   /**
@@ -378,6 +388,7 @@ function lowerDesignAuthoring(doc: DesignInput, ds: CheckDesignSystemInputV1 | n
     }
   }
   try {
+    if (opts.stagingError !== undefined) throw new Error(opts.stagingError);
     // The brand's tokens lower colour references (plan 291 W4); the first theme checked caches the literals.
     const firstTheme = opts.theme ?? (Array.isArray(opts.themes) ? opts.themes[0] : undefined);
     let tokens: ReturnType<typeof createTokenSet> | null = null;
@@ -1266,6 +1277,11 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
   const words = SURFACE_WORDS[opts.surface ?? 'cli'];
   const strict = opts.strict === true;
   const isDocument = kind === 'design' || kind === 'lolly';
+  // A responsive document has no stored layers until a size is chosen: stage, then check each.
+  const responsive = kind === 'design' && opts.stagingError === undefined ? responsiveDocumentOf(bytes) : null;
+  if (opts.sizes?.length && !responsive)
+    throw new CheckInputError('input.unsupported', 'A size applies to a responsive Design document (one with $responsive); this input has fixed artboards.');
+  if (responsive) return checkResponsiveDocument(responsive, bytes, name, opts, checkFile, sha256);
   const ds = isDocument ? (opts.designSystem ?? null) : null;
   if (ds && opts.theme) {
     const themes = themeNamesOf(ds.doc);

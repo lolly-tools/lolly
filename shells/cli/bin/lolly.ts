@@ -221,6 +221,9 @@ Usage:
                         [--themes=<a,b|all>]
                                            check in each theme: linked colours resolve
                                            per theme, findings say which
+                        [--size=<w>x<h> | --sizes=<size set>]
+                                           the sizes a responsive document is staged
+                                           and checked at (default: its own size)
                         [--browser=auto|off|require]
                                            the render family needs a browser; require
                                            exits 3 without one
@@ -953,8 +956,8 @@ async function main(): Promise<void> {
     }
     if (flags.document !== undefined && flags.tool !== undefined) throw usageError('Choose --document or --tool.', 'CONFLICTING_FLAGS');
     if (flags.template !== undefined && (flags.document !== undefined || flags.tool !== undefined)) throw usageError('--template cannot be combined with --document or --tool.', 'CONFLICTING_FLAGS');
-    const source = { sizes: flags.sizes, document: flags.document, tool: flags.tool, trustTool: isOn(flags['trust-tool']),
-      renderFlags: flags.document || flags.sizes ? Object.fromEntries(Object.entries(flags).filter(([key]) => ['s', 'text', 'width', 'height', 'unit', 'dpi', 'no-provenance', 'format', ...(flags.sizes !== undefined ? ['file'] : [])].includes(key))) : undefined };
+    const { batchRenderFlags } = await import('../src/batch-themes.ts');
+    const source = { sizes: flags.sizes, document: flags.document, tool: flags.tool, trustTool: isOn(flags['trust-tool']), renderFlags: batchRenderFlags(flags) };
     if (flags.template !== undefined) {
       const { batchTemplateCli } = await import('../src/batch.ts');
       await batchTemplateCli((flags.template === '1' ? '' : flags.template).split(','), { json: g.json });

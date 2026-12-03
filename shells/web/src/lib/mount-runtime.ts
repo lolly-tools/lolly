@@ -38,6 +38,7 @@
 import { createRuntime, inRealmHookExecutor } from '@lolly/engine';
 import type { HookExecutor } from '@lolly/engine';
 import { installToolApis } from '../bridge/index.ts';
+import { withAssetUseNotices } from './asset-use-export.ts';
 import { holdStillExports } from '../bridge/frame-clock.ts';
 import { getWorkerHookExecutor } from '../bridge/hook-worker.ts';
 import { webGpuChecked } from './webgpu/device.ts';
@@ -101,7 +102,8 @@ export const createToolRuntime: CreateRuntime = async (tool, host, initialState,
   // Rejects with the startup check's WebGpuError once it has failed, so no hook runs.
   await webGpuChecked();
   await installToolApis(host as Parameters<typeof installToolApis>[0]);
-  return holdStillExports(await createRuntime(tool, host, initialState, withHookPolicy(tool, opts, false)), tool);
+  const runtime = holdStillExports(await createRuntime(tool, host, initialState, withHookPolicy(tool, opts, false)), tool);
+  return withAssetUseNotices(runtime);
 };
 
 /**
@@ -115,7 +117,8 @@ export const createToolRuntime: CreateRuntime = async (tool, host, initialState,
 export const createInteractiveToolRuntime: CreateRuntime = async (tool, host, initialState, opts) => {
   await webGpuChecked();
   await installToolApis(host as Parameters<typeof installToolApis>[0]);
-  return holdStillExports(await createRuntime(tool, host, initialState, withHookTiming(withHookPolicy(tool, opts, true))), tool);
+  const runtime = holdStillExports(await createRuntime(tool, host, initialState, withHookTiming(withHookPolicy(tool, opts, true))), tool);
+  return withAssetUseNotices(runtime);
 };
 
 /**

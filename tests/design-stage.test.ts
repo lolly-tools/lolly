@@ -343,3 +343,63 @@ test('a refusal gives round numbers and says what the template serves', async ()
   assert.ok(messages.includes('A width to height ratio of 8.09 is outside the 0.5 to 2 this template serves.'), JSON.stringify(messages));
   assert.ok(messages.includes('A short side of 90px is below the 240px this template serves.'), JSON.stringify(messages));
 });
+
+// A poster for Harbour Shire Water: one filling body that holds a row and two lines.
+const poster = (container: Row = {}): { $responsive: Row; boxes: Row[] } => ({
+  $responsive: { reference: [1123, 1587], minType: '7pt', serves: { aspect: [0.6, 0.8], shortSide: 700 } },
+  boxes: [
+    { id: 'poster', $artboard: true, x: 0, y: 0, w: 1123, h: 1587, bg: '#ffffff', layout: 'flex', layoutDirection: 'column' },
+    { id: 'body', $in: 'poster', kind: 'box', bg: '#e8f4ff', layout: 'flex', layoutDirection: 'column', layoutGapY: 30,
+      layoutPadTop: 84, layoutPadRight: 84, layoutPadBottom: 48, layoutPadLeft: 84, layoutW: 'fill', layoutH: 'fill', ...container },
+    { id: 'head', layoutOwner: 'body', kind: 'box', bg: 'transparent', layout: 'flex', layoutDirection: 'row', layoutJustify: 'space-between',
+      layoutAlign: 'center', layoutW: 'fill', layoutH: 'hug', ...container },
+    { id: 'mark', layoutOwner: 'head', kind: 'box', bg: '#0b5cad', w: 380, h: 56 },
+    { id: 'tag', layoutOwner: 'head', kind: 'box', bg: '#0b5cad', w: 120, h: 40 },
+    { id: 'title', layoutOwner: 'body', kind: 'text', layoutW: 'fill', layoutH: 'hug', text: 'Water saving week', fontSize: 120, pad: 0 },
+    { id: 'detail', layoutOwner: 'body', kind: 'text', layoutW: 'fill', layoutH: 'hug', text: 'Harbour Shire Water, 14 to 20 March', fontSize: 40, pad: 0 },
+  ],
+});
+const paper = (id: string, width: number, height: number): ResolvedSizeEntryV1 => ({ id, width, height, unit: 'mm' });
+
+test('a nested flex container stored too small, or with no size, stages upright and in order', async () => {
+  for (const container of [{ w: 100, h: 100 }, {}, { w: 1123, h: 1587 }]) for (const asked of [size(1123, 1587), size(794, 1123), paper('a3', 297, 420)]) {
+    const result = await stageDesignDocument(poster(container), asked, options);
+    assert.deepEqual(result.findings, [], `${JSON.stringify(container)} at ${asked.id}`);
+    for (const row of result.rows) assert.equal(Number(row.rot ?? 0), 0, `${row.id} was turned at ${asked.id}`);
+    const at = (id: string) => get(result.rows, id);
+    assert.ok(Number(at('mark').x) < Number(at('tag').x), 'the row keeps its order');
+    assert.ok(Number(at('head').y) < Number(at('title').y) && Number(at('title').y) < Number(at('detail').y), 'the column keeps its order');
+  }
+});
+
+test('a member that fills the artboard fills it at paper sizes a fraction of a pixel off the reference shape', async () => {
+  const sizes = [size(794, 1123), size(794, 1122), size(1123, 1587), paper('a3', 297, 420), paper('a4', 210, 297), paper('a5', 148, 210)];
+  // Stored at the reference size, as a template drawn in the app is: a hair off each served size.
+  for (const asked of sizes) {
+    const doc = poster({ w: 1123, h: 1587 });
+    doc.$responsive.serves = { aspect: [0.6, 0.8], shortSide: 500 };
+    const result = await stageDesignDocument(doc, asked, options);
+    assert.deepEqual(result.findings, [], asked.id);
+    const width = toCssPx({ value: asked.width, unit: asked.unit }), height = toCssPx({ value: asked.height, unit: asked.unit });
+    const body = get(result.rows, 'body'), title = get(result.rows, 'title');
+    near(body.x, 0); near(body.y, 0); near(body.w, width); near(body.h, height);
+    // The members inside follow the body's real width, not the stored one scaled.
+    const pad = 84 * Math.sqrt(width * height / (1123 * 1587));
+    near(title.x, pad); near(title.w, width - 2 * pad);
+  }
+});
+
+test('content that really runs past the artboard is still refused', async () => {
+  const doc = poster();
+  doc.boxes.push({ id: 'rays', $in: 'poster', kind: 'box', bg: '#ffd100', layoutAbsolute: true, x: -40, y: -40, w: 1203, h: 1667 });
+  const result = await stageDesignDocument(doc, size(794, 1123), options);
+  assert.ok(result.findings.some(finding => finding.id === 'rays' && finding.code === 'responsive.bounds'), JSON.stringify(result.findings));
+});
+
+test('a container too small for its padding is refused by layer when nothing gives it room', async () => {
+  const doc = poster();
+  Object.assign(get(doc.boxes, 'body'), { layoutW: 'fixed', layoutH: 'fixed', w: 100, h: 900 });
+  const result = await stageDesignDocument(doc, size(1123, 1587), options);
+  assert.ok(result.findings.some(finding => finding.code === 'layout.no-room'), JSON.stringify(result.findings));
+  assert.ok(result.findings.every(finding => finding.id !== ''), 'the refusal says which layer');
+});

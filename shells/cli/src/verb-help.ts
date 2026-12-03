@@ -71,6 +71,7 @@ Usage:
               [--source=<deck.pptx|deck.pdf|inventory.json>] [--edits=<edits.json>]
               [--file=<tokens.json>] [--theme=<name> | --themes=<a,b|all>]
               [--kit=<partner-kit.json>]
+              [--size=<width>x<height> | --sizes=<size set>]
               [--browser=auto|off|require] [--page-cap=N] [--ocr] [--strict] [--json]
 
 Input:
@@ -97,6 +98,11 @@ Options:
                      the document's partner marks against the kit's minimum size,
                      clear space and treatments. Each is a finding to review, never
                      an error, and runs with no design system too
+  --size=<width>x<height>
+                     a responsive document ($responsive) is staged at this size in px
+                     and then checked. Default: the size the template was drawn at
+  --sizes=<size set> stage and check at every size of a size set the design system
+                     declares. Each finding says which size
   --browser=auto|off|require
                      the render family opens the document in the web shell. auto uses
                      it when it is there, off skips it, require exits 3 without it
@@ -316,6 +322,10 @@ export const BATCH_HELP = `lolly batch: produce files from CSV/TSV rows.
 
 Usage: lolly batch <rows.csv> --out-dir=./out [options]
   --template=<tool,tool>  print a starter CSV
+  --document=<file>      fill a Lolly Design template's fields, one row per file
+  --export=<format>      format of every --document or --tool row; a format cell wins
+  --theme=<name>         colourway or theme of every row; a row's theme cell is laid over
+  --_themes=<json>       the same choice as JSON, one id per theme group
   --dry-run              inspect planned outputs and dependency readiness
   --preflight            check row content without exporting assets
   --jobs=1..8            isolated worker processes

@@ -92,3 +92,14 @@ test('package emits a real .lolly zip envelope', async () => {
   assert.deepEqual([...packed.bytes.slice(0, 4)], [0x50, 0x4b, 0x03, 0x04]);
   assert.deepEqual(readZip(packed.bytes).map((entry) => entry.name).sort(), ['README.txt', 'manifest.json', 'session.json']);
 });
+
+test('validating Design inputs warns about an opacity written as a fraction and stays valid', () => {
+  const design = { ...manifest, id: 'design', inputs: [{ id: 'boxes', type: 'blocks', label: 'Layers', default: [], fields: [
+    { id: 'id', type: 'text', label: 'Id', default: '' }, { id: 'opacity', type: 'number', label: 'Opacity', default: 100, min: 0, max: 100 },
+  ] }] } as any;
+  const result = validateDocument({ kind: 'inputs', manifest: design, value: { boxes: [{ id: 'a', opacity: 0.45 }, { id: 'b', opacity: 45 }] } });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.warnings, [{ path: '/boxes/0/opacity', message: 'Opacity 0.45 is under 1 percent, so the layer draws almost nothing. Opacity runs from 0 to 100: write 45 for 45 percent.' }]);
+  // Another tool's number of the same name is that tool's own business.
+  assert.deepEqual(validateDocument({ kind: 'inputs', manifest: { ...design, id: 'card' }, value: { boxes: [{ id: 'a', opacity: 0.45 }] } }).warnings, []);
+});

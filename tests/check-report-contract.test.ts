@@ -62,6 +62,7 @@ const FULL_FINDING: CheckFindingV1 = {
   fix: { layerId: 'title-1', field: 'fontWeight', before: 700, after: 500 },
   // 1.244 (plan 291 W4): the theme a multi-theme check found it in.
   theme: 'dark',
+  size: '1080x1350',
   origin: { checker: 'house-rules', id: 'headline-weight', method: 'source-geometry', confidence: 1, contribution: 'specific-artifact' },
 };
 

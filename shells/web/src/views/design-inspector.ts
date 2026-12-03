@@ -118,6 +118,7 @@ import { designColorValue, designInputColorValue } from '../lib/design-color.ts'
 import { linkedColourWord } from '../lib/colour-role-words.ts';
 import { numField } from '../components/num-field.ts';
 import { areaRow, readRow, selectRow, textRow, toggleRow } from './design-inspector-rows.ts';
+import { TEXT_PAINT_FIELDS, TEXT_STROKE_FIELD, TEXT_STROKE_TRIGGER, TILE_FIELDS, imageFitChoices, textGradientButton, textOutlineRows, tileRows, type PaintRowsUi } from './design-inspector-paint.ts';
 import { createAspectLocks, sizeAndScaleRows, wireAspectLocks } from './design-inspector-aspect.ts';
 import { helpTip, wireHelpTips, unwireHelpTips, linkHelpDescriptions } from '../components/help-tip.ts';
 import type { NumFieldHandle } from '../components/num-field.ts';
@@ -431,13 +432,13 @@ const WATCHED: Record<InspectorSection, (c: Cfg, m: FlagFields) => Array<string 
   arrange: () => [],
   dynamicLayout: () => LAYOUT_FIELDS,
   text: (c) => [c.textField, c.fontField, c.fontSizeField, c.weightField, c.lineHeightField, c.trackingField,
-    c.ligaturesField, c.alternatesField, c.fitTextField, c.alignField, c.valignField, c.padField, c.textColorField],
-  image: (c) => [c.imageField, c.fitField, c.imgPosField],
+    c.ligaturesField, c.alternatesField, c.fitTextField, c.alignField, c.valignField, c.padField, c.textColorField, ...TEXT_PAINT_FIELDS],
+  image: (c) => [c.imageField, c.fitField, c.imgPosField, ...TILE_FIELDS],
   // A placed tool's picture is the image field, rewritten by its own settings panel on
   // every settled change. The rebuild that write triggers MOVES the live panel into the
   // fresh slot rather than remounting it (see mountToolPanel), so watching it costs
   // nothing and is how an undo of a tool edit reaches the panel.
-  tool: (c) => [c.imageField, c.fitField, c.imgPosField],
+  tool: (c) => [c.imageField, c.fitField, c.imgPosField, ...TILE_FIELDS],
   // The 3D scene box's one field (plan 265 milestone 3). Named literally, like `build`
   // and `lane` above: the Design manifest declares `scene` as a machine-written field
   // with no `canvas` key of its own, so there is no cfg name to read it through.
@@ -615,6 +616,7 @@ function colorTarget(cfg: Cfg, id: string): string | undefined {
   if (id === 'fc-insp-stroke') return cfg.strokeField;
   if (id === 'fc-insp-fg') return cfg.textColorField;
   if (id === 'fc-insp-shadow') return cfg.shadowColorField;
+  if (id === TEXT_STROKE_TRIGGER) return TEXT_STROKE_FIELD;
   return undefined;
 }
 
@@ -1067,6 +1069,8 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
 
   const colorRow = (label: string, id: string, raw: unknown, extra = '', mixed = false, word = ''): string =>
     `<div class="fc-row"><span>${label}</span><span class="fc-cfield">${colorField(id, raw, label, mixed, word)}</span>${extra}</div>`;
+  /** The row builders lent to the text outline and tile rows (design-inspector-paint.ts). */
+  const paintUi: PaintRowsUi = { has: (field) => fieldDefs.some((f) => f?.id === field), optionsOf, numCell, colorRow, selectRow, ctrlRow };
 
   /**
    * A row that opens another surface. FRAMED, with a trailing chevron, because
@@ -1554,7 +1558,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
         + `<button type="button" class="fc-cbtn" data-act="smaller" aria-label="${escape(t('Smaller text'))}">A-</button>`
         + numCell('', cfg.fontSizeField, num(cfg.fontSizeField, 48, 1, 2000), { name: t('Size'), min: 4, max: 2000, unit: 'px' })
         + `<button type="button" class="fc-cbtn" data-act="bigger" aria-label="${escape(t('Bigger text'))}">A+</button></div></div>` : '')
-      + (cfg.textColorField ? colorRow(t('Colour'), 'fc-insp-fg', fv(b, cfg.textColorField), '', mixed(cfg.textColorField), linkedColourWord(b, cfg.textColorField, fv(b, cfg.textColorField))) : '')
+      + (cfg.textColorField ? colorRow(t('Colour'), 'fc-insp-fg', fv(b, cfg.textColorField), rows.length === 1 ? textGradientButton(paintUi) : '', mixed(cfg.textColorField), linkedColourWord(b, cfg.textColorField, fv(b, cfg.textColorField))) : '') + (rows.length === 1 ? textOutlineRows(paintUi, b) : '')
       + (cfg.textColorField && actions.useAsInput ? doorBtn(t('Use colour as input'), 'input-fg', 'sliders') : '')
       + align
       // Vertical align sits WITH horizontal align, because that is the pair
@@ -1581,14 +1585,11 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
   }
 
   function imageBody(b: Box): string {
-    const fit = optionsOf(cfg.fitField);
-    const fitChoices: Array<[string, string, string?]> = fit.length
-      ? fit.map(([v, l]) => [v, l, ({ contain: FIELD_GLYPH.fitContain, cover: FIELD_GLYPH.fitCover, fill: FIELD_GLYPH.fitFill } as Record<string, string>)[v]])
-      : [['contain', t('Contain'), FIELD_GLYPH.fitContain], ['cover', t('Cover (crop)'), FIELD_GLYPH.fitCover], ['fill', t('Stretch'), FIELD_GLYPH.fitFill]];
+    const fitChoices = imageFitChoices(optionsOf(cfg.fitField), FIELD_GLYPH);
     const liveCamera = kindOf(b) === 'webcam';
     return (liveCamera ? '' : doorBtn(t('Set image'), 'pickimage', 'uploadImage'))
       + (!liveCamera && actions.useAsInput ? doorBtn(t('Use image as input'), 'input-image', 'sliders') : '')
-      + (cfg.fitField ? segRow(FIELD_GLYPH.fitContain, t('Image fit'), segHtml(cfg.fitField, String(fv(b, cfg.fitField) ?? 'contain'), fitChoices, t('Image fit'))) : '')
+      + (cfg.fitField ? segRow(FIELD_GLYPH.fitContain, t('Image fit'), segHtml(cfg.fitField, String(fv(b, cfg.fitField) ?? 'contain'), fitChoices, t('Image fit'))) : '') + tileRows(paintUi, b, cfg.fitField, FIELD_GLYPH.size)
       + (cfg.imgPosField ? segRow(FIELD_GLYPH.fitPos, t('Image position'), posGridHtml(cfg.imgPosField, String(fv(b, cfg.imgPosField) ?? 'center'), t('Image position'))) : '');
   }
 
@@ -1612,15 +1613,12 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
    * different tool or image.
    */
   function toolBody(b: Box): string {
-    const fit = optionsOf(cfg.fitField);
-    const fitChoices: Array<[string, string, string?]> = fit.length
-      ? fit.map(([v, l]) => [v, l, ({ contain: FIELD_GLYPH.fitContain, cover: FIELD_GLYPH.fitCover, fill: FIELD_GLYPH.fitFill } as Record<string, string>)[v]])
-      : [['contain', t('Contain'), FIELD_GLYPH.fitContain], ['cover', t('Cover (crop)'), FIELD_GLYPH.fitCover], ['fill', t('Stretch'), FIELD_GLYPH.fitFill]];
+    const fitChoices = imageFitChoices(optionsOf(cfg.fitField), FIELD_GLYPH);
     const img = cfg.imageField ? b[cfg.imageField] as { meta?: { name?: unknown } } | undefined : undefined;
     const name = typeof img?.meta?.name === 'string' ? img.meta.name : '';
     return (name ? readRow(t('Tool'), name) : '')
       + '<div class="fc-insp-toolset" data-tool-settings></div>'
-      + (cfg.fitField ? segRow(FIELD_GLYPH.fitContain, t('Image fit'), segHtml(cfg.fitField, String(fv(b, cfg.fitField) ?? 'contain'), fitChoices, t('Image fit'))) : '')
+      + (cfg.fitField ? segRow(FIELD_GLYPH.fitContain, t('Image fit'), segHtml(cfg.fitField, String(fv(b, cfg.fitField) ?? 'contain'), fitChoices, t('Image fit'))) : '') + tileRows(paintUi, b, cfg.fitField, FIELD_GLYPH.size)
       + (cfg.imgPosField ? segRow(FIELD_GLYPH.fitPos, t('Image position'), posGridHtml(cfg.imgPosField, String(fv(b, cfg.imgPosField) ?? 'center'), t('Image position'))) : '')
       + doorBtn(t('Replace with another tool or image'), 'replaceimage', 'uploadImage');
   }
@@ -2213,7 +2211,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
           case 'input-fill': actions.useAsInput?.(ids, 'fill'); break;
           case 'edittext': if (ids[0]) actions.editText?.(ids[0]); break;
           case 'delete-guide': if (renderedGuideId) opts.guides?.remove(renderedGuideId); break;
-          case 'gradient': actions.openGradient(ids); break;
+          case 'gradient': case 'textgradient': actions.openGradient(ids, btn.dataset.act === 'textgradient' ? 'text' : 'fill'); break;
           case 'pickimage': actions.pickImage(ids); break;
           case 'replaceimage': if (actions.replaceImage) actions.replaceImage(ids); else actions.pickImage(ids); break;
           // The scene editor opens on the rows this section was BUILT for, like every

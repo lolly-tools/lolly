@@ -61,7 +61,24 @@ function declaredThemes(doc: unknown): Array<{ name: string; id: string; group: 
  * A session saved in Persimmon therefore exports light and dark in Persimmon, and a
  * tool run exports them in the canonical colourway.
  */
-export function themeRuns(doc: unknown, spec: string, base?: Readonly<Record<string, string>>): ThemeRun[] {
+export function themeRuns(doc: unknown, spec: string, base?: Readonly<Record<string, string>>, held?: string): ThemeRun[] {
+  if (held !== undefined) {
+    // `--theme` beside `--themes`: the held theme decides its own group in every file,
+    // so the two flags must choose from different groups.
+    const groupsOf = (name: string): string[] => declaredThemes(doc).filter((t) => [t.name, t.id, `${t.group}/${t.name}`, `${t.group}/${t.id}`].includes(name)).map((t) => t.group);
+    const kept = themeRuns(doc, held, base)[0]!.selection;
+    const runs = themeRuns(doc, spec, kept);
+    const clash = runs.find((run) => groupsOf(run.theme).some((group) => groupsOf(held).includes(group)));
+    if (clash) {
+      throw usageError(
+        `--theme=${held} and --themes=${spec} both choose ${clash.theme === held ? `"${held}"` : `between "${held}" and "${clash.theme}"`}. Use one of them: ` +
+          `--themes=${spec} writes a file per theme, and --theme=${held} writes one file. ` +
+          `--theme can stay beside --themes when it picks from another group, such as a colourway beside light and dark. For one file with a choice in several groups, write --_themes='${JSON.stringify(kept)}' with the id you want in each group.`,
+        'CONFLICTING_FLAGS',
+      );
+    }
+    return runs;
+  }
   const declared = declaredThemes(doc);
   const groups = resolveTokenSelection(doc).groups;
   const colourwayGroups = new Set(groups.filter((g) => g.kind === 'colourway').map((g) => g.id));
@@ -102,6 +119,17 @@ export function themesPlan(flags: Record<string, string>, outputPath: string | u
     throw usageError('--themes writes one file per theme, named <stem>-<theme>.<ext> after --output, so it needs --output=<file>. Nothing was written.', 'MISSING_ARGUMENT');
   }
   return spec;
+}
+
+/**
+ * The theme flags of one run, read together. `--theme` beside `--themes` is the held
+ * theme: every file of the `--themes` run keeps that choice, and `themeRuns` refuses the
+ * pair when both pick from one group.
+ */
+export function themeFlags(flags: Record<string, string>, outputPath: string | undefined): { themes: string | null; held?: string; one: { theme?: string; selection?: Record<string, string> } } {
+  const themes = themesPlan(flags, outputPath);
+  if (themes !== null && flags.theme !== undefined) return { themes, held: singleThemeChoice({ theme: flags.theme }, false).theme!, one: {} };
+  return { themes, one: singleThemeChoice(flags, themes !== null) };
 }
 
 /**

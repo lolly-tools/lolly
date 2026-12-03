@@ -15,7 +15,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveBgSize, resolveBgPositionAxis, placeBackground, repeatAxes, splitTopLevel } from './bg-layout.ts';
+import { resolveBgSize, resolveBgPositionAxis, placeBackground, placeBackgroundScaled, repeatAxes, splitTopLevel } from './bg-layout.ts';
 
 const AREA = { w: 200, h: 100 };
 const ICON = { w: 24, h: 12 };   // 2:1, so a squashed axis is visible
@@ -162,4 +162,17 @@ test('the chevron lands correctly from the COMPUTED value, not the authored one'
 test('an unparseable calc contributes 0 rather than NaN', () => {
   assert.equal(resolveBgPositionAxis('calc(var(--x))', 200, 14), 0);
   assert.ok(Number.isFinite(resolveBgPositionAxis('calc()', 200, 14)));
+});
+
+test('a px tile on a page measured in points keeps its size on the page', () => {
+  // A 280 x 170 px box on a PDF page is 210 x 127.5 pt. Read against the box in points,
+  // `60px auto` came out 60 pt wide: a third larger than the canvas draws the tile.
+  const wrong = placeBackground('60px auto', 'left top', 'repeat', { w: 210, h: 127.5 }, { w: 40, h: 20 });
+  assert.equal(wrong.w, 60, 'the unscaled placement reads the length as the area\'s own unit');
+  const pl = placeBackgroundScaled('60px auto', 'left top', 'repeat', { w: 210, h: 127.5 }, { w: 40, h: 20 }, 0.75, 0.75);
+  assert.deepEqual([pl.w, pl.h, pl.x, pl.y, pl.repeatX, pl.repeatY], [45, 22.5, 0, 0, true, true]);
+  // A centred tile is placed as the canvas centres the tile: (280 - 60) / 2 px, in points.
+  assert.equal(placeBackgroundScaled('60px auto', 'center', 'repeat-x', { w: 210, h: 127.5 }, { w: 40, h: 20 }, 0.75, 0.75).x, 82.5);
+  // At one page unit per px nothing changes.
+  assert.deepEqual(placeBackgroundScaled('60px auto', 'center', 'repeat', { w: 280, h: 170 }, { w: 40, h: 20 }, 1, 1), placeBackground('60px auto', 'center', 'repeat', { w: 280, h: 170 }, { w: 40, h: 20 }));
 });

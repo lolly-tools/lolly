@@ -62,6 +62,7 @@ import {
   cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync,
 } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 
 import { isMaterializedRoot, repoRoot } from './repo-root.ts';
@@ -903,7 +904,7 @@ function copyTree(src: string, dst: string): void {
 
 /**
  * A copy of `isPublicBrandSkillAsset` (`@lolly-tools/core/brand-skill-v1`). This module
- * imports nothing outside node: and repo-root.ts, because release tooling copies the two
+ * has no static imports outside node: and repo-root.ts, because release tooling copies the two
  * files on their own (tests/webgpu-release-gate.test.ts), so the check is restated here
  * and tests/brand-skill.test.ts pins the two copies to the same answers.
  */
@@ -979,5 +980,13 @@ export function materializeInto(dest: string, r?: ContentRoots): void {
       mkdirSync(join(to, '..'), { recursive: true });
       copyTree(from, to);
     }
+  }
+  // Release probes copy this resolver alone. Only a catalog with font rows needs
+  // the delivery module and its engine rule.
+  const fontIndex = join(catalogOut, 'assets/index.json');
+  const fontRows = existsSync(fontIndex) ? (JSON.parse(readFileSync(fontIndex, 'utf8')) as { assets?: Array<{ type?: string }> }).assets : [];
+  if (fontRows?.some(row => row.type === 'font')) {
+    const { holdPublicFonts } = createRequire(import.meta.url)('./materialize-fonts.ts') as typeof import('./materialize-fonts.ts');
+    holdPublicFonts(dest, roots.assetRoots.map(root => root.name));
   }
 }

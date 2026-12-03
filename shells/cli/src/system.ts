@@ -29,6 +29,7 @@ import { note, writeOut } from './output.ts';
 import { usageError } from './exit-codes.ts';
 import { tokenCompatibility, type TokenCompatibility } from '../../../engine/src/token-compatibility.ts';
 import { tokenColourImportProblem } from '../../../engine/src/brand-import.ts';
+import { prepareSystemMapping } from './system-mapping.ts';
 
 export const START_TEXT = `Lolly
 
@@ -411,23 +412,24 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
     const path = positionals[1];
     if (!path) throw usageError('usage: lolly system import <brand.lolly|tokens.json|project.penpot|mark.svg|DESIGN.md> [--name=…] [--dry-run]', 'MISSING_ARGUMENT');
     const imported = await importSystemTokens(path);
+    const mapped = await prepareSystemMapping(imported.doc, flags.map);
     // Validate resolution now; accepting an object that cannot become a token set
     // only moves the error to the first render, where it is much harder to connect.
-    const compatibility = tokenCompatibility(imported.doc);
-    const summary = summarizeTokensDoc(imported.doc);
+    const compatibility = tokenCompatibility(mapped.doc);
+    const summary = summarizeTokensDoc(mapped.doc);
     const problem = tokenColourImportProblem(summary);
     if (problem) throw usageError(problem, 'NO_COLOUR');
     if (flags['dry-run'] === '1') {
       const counts = { colours: summary.colorCount, tokens: summary.tokenCount };
       const human = `Read ${counts.colours} colours and ${counts.tokens} tokens.\n${tokenCompatibilityText(compatibility)}Read ${basename(path)} as ${imported.kind}. Nothing was changed.${imported.warnings.length ? `\n${imported.warnings.map(w => `Note: ${w}`).join('\n')}` : ''}\n`;
-      await emit({ dryRun: true, counts, compatibility, importedAs: imported.kind, warnings: imported.warnings, label: imported.label ?? null, tokens: imported.doc },
+      await emit({ dryRun: true, counts, compatibility, importedAs: imported.kind, warnings: imported.warnings, label: imported.label ?? null, tokens: mapped.doc, ...(mapped.mapping ? { mapping: mapped.mapping } : {}) },
         human, json);
       if (json) note(human);
       return;
     }
     if (flags.name === '1') throw usageError('--name needs a value.', 'MISSING_FLAG_VALUE');
     const label = flags.name || imported.label || basename(path, extname(path));
-    const record = await createOrFill(label, imported.doc, { kind: 'file', name: basename(path) }, imported.tokenBytes);
+    const record = await createOrFill(label, mapped.doc, { kind: 'file', name: basename(path) }, imported.tokenBytes);
     // A Lolly pack can carry its original fonts/logos/staged references. Restore
     // those individually; a plain JSON/SVG/token zip keeps its source file so no
     // material disappears merely because it was also understood.
@@ -436,7 +438,7 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
       : [{ name: basename(path), bytes: imported.bytes }]);
     const result = await statusResult();
     const human = `${tokenCompatibilityText(compatibility)}Imported ${basename(path)} as ${record.label}. It is active now.${imported.warnings.length ? `\n${imported.warnings.map(w => `Note: ${w}`).join('\n')}` : ''}\n${humanStatus(result)}`;
-    await emit({ ...result, compatibility, importedAs: imported.kind, warnings: imported.warnings },
+    await emit({ ...result, compatibility, importedAs: imported.kind, warnings: imported.warnings, ...(mapped.mapping ? { mapping: mapped.mapping } : {}) },
       human, json);
     if (json) note(human);
     return;

@@ -1491,13 +1491,41 @@ function placeCell(p) {
 
 // ── lifecycle ────────────────────────────────────────────────────────────────
 
+// True when somebody chose a background that the colour treatment does not draw.
+function unusedBackground(model, ground) {
+  if (ground !== 'lead' && ground !== 'ink') return false;
+  var input = model.find(function (i) { return i.id === 'background'; });
+  return Boolean(input && input.isDirty && String(input.value) !== String(input.default));
+}
+
+// True when a ground was asked for while Transparent background still holds its
+// default. A value somebody set (a flag, a link, the sidebar) is marked dirty.
+function chosenGround(model) {
+  var byId = {};
+  model.forEach(function (i) { byId[i.id] = i; });
+  var clear = byId.transparentBg;
+  if (!clear || clear.isDirty || !flag(clear.value)) return false;
+  return ['ground', 'background'].some(function (id) { return byId[id] && byId[id].isDirty; });
+}
+
 async function compute(model, canvasSize) {
   var inputs = inputsFrom(model);
   var arrangement = inputs.arrangement === 'pair' || inputs.arrangement === 'strip' ? inputs.arrangement : 'wall';
-  _transparent = Boolean(inputs.transparentBg);
+  // The wall has no ground until someone asks for one. Choosing a colour treatment
+  // or a background is asking, so that choice turns Transparent background off,
+  // unless the person set Transparent background themselves. The switch is written
+  // back as a value so the sidebar, the link and the export all agree.
+  var paintChosen = chosenGround(model);
+  if (paintChosen) inputs.transparentBg = false;
+  _transparent = flag(inputs.transparentBg);
   var palette = await toolSurface(inputs, { ink: 'headingColor', accent: 'inkColor' }, model);
   inputs = Object.assign({}, inputs, { background: palette.surfacePaper, headingColor: palette.surfaceInk, inkColor: palette.surfaceAccent });
   _bg = palette.surfacePaper;
+  // Lead colour and Ink take the ground from the design system. A background
+  // somebody chose is then not drawn, and the wall says so under that input.
+  if (unusedBackground(model, inputs.ground) && !palette.inputNotices.background) {
+    palette.inputNotices.background = { tone: 'info', text: 'This colour is not drawn: the Lead colour and Ink treatments take the ground from the design system. Choose Surface to draw this colour.' };
+  }
   var balance = arrangement === 'wall' && inputs.balance !== false; // optical weight applies to the wall
   var trim = inputs.trim !== false;               // content-box margin trim, default on
   var vectorizeAll = inputs.vectorizeAll === true; // wall-wide "Render all as vector"
@@ -1587,6 +1615,7 @@ async function compute(model, canvasSize) {
     wallW: F.W,
     wallH: F.H,
     inputNotices: palette.inputNotices,
+    transparentBg: paintChosen ? false : undefined,
     surfaceGround: palette.surfaceGround, surfaceInk: palette.surfaceInk,
     wallBg: _transparent ? '' : (/^\s*(transparent|none)?\s*$/i.test(String(inputs.background || '')) ? '' : _bg),
     wallCells: cells,

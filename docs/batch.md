@@ -50,6 +50,8 @@ Each row keeps its own theme choices: light or dark, and a colourway when the de
 
 A CSV carries the choices in a `_themes` column after the size columns. The column has the same JSON as the `_themes` link parameter, for example `{"":"dark","colourway":"beach"}`. A blank cell, or `{}`, means the design system's defaults. The column is written only when some row has choices. On import, a cell that is not valid theme choices is listed as an issue and its row renders in the defaults.
 
+From a terminal, `lolly batch rows.csv --document=card.json` reads the same `_themes` column. A `theme` column takes one colourway or theme by name instead, such as `beach` or `dark`. `--theme=<name>` or `--_themes=<json>` on the command sets the choice for every row, and a row's own cell is laid over that choice group by group, so a run in one colourway can still have a dark row. A name the design system does not declare stops the batch before any file is written. `--themes` is refused there, because that flag writes a file per theme and a batch writes a file per row. `--export=<format>` or `--format=<format>` sets the format of every row, and a row's own `format` cell wins.
+
 ::: note Set a row's choices in the CSV
 The grid has no control for changing a row's choices yet, so set them in the CSV or in the saved session.
 :::

@@ -156,6 +156,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `brand-page-render.ts` | The text files of a brand page: the page for people, its markdown twin, the agent file and the agent index. | no | none | – |
 | `brand-page.ts` | A brand page: one published address that is a press kit and an agent kit. | no | `tests/brand-page.test.ts` | – |
 | `brand-policy.ts` | Shared managed-input projection and evidence checks. | no | `tests/brand-policy.test.ts` | – |
+| `brand-propose.ts` | Token mapping proposals shared by shells. | yes | `tests/brand-propose.test.ts` | – |
 | `brand-resources.ts` | Asset dependencies in brand vocabulary, independent of labels and rule prose. | no | indirect | – |
 | `brand-rules.ts` | Bounded predicates for named example slots. | no | `tests/brand-rules.test.ts` | – |
 | `brand-schemes.ts` | Brand scheme accents. | yes | `tests/brand-schemes.test.ts` | – |
@@ -326,7 +327,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `exr.ts` | OpenEXR encoder - scanline, HALF (float16) or FLOAT (32-bit), NONE/ZIPS/ZIP. | no | `tests/exr.test.ts` | – |
 | `file-data.ts` | Table conversion shared by browser and Node file operations. | yes | `tests/file-data.test.ts` | – |
 | `file-metadata.ts` | Embedded-metadata reader | yes | `tests/file-metadata.test.ts` | yes |
-| `font-assets.ts` | Catalog font declarations, independent of storage and font loading. | yes | `tests/font-assets.test.ts` | – |
+| `font-assets.ts` |  | yes | `tests/font-assets.test.ts` | – |
 | `font-convert.ts` | Font container interconversion - TTF/OTF ⇄ WOFF1, DOM-free and synchronous. | yes | `tests/font-convert.test.ts` | – |
 | `font-inspect.ts` | Font file inspection and verified subsetting to chosen text, DOM-free. | yes | `tests/font-inspect.test.ts` | yes |
 | `font-subset-policy.ts` | Whether a font's own tables permit glyph subsetting, read straight off the sfnt directory with no imports, so the Skera worker runtime can enforce it too. | no | indirect | – |
@@ -681,6 +682,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `token-ext.ts` | The DTCG vendor-extension namespace, alone in its own module. | no | indirect | – |
 | `token-font-pins.ts` | Release font identity, byte validation, face matching and render projections. | yes | indirect | – |
 | `token-inspect.ts` | Retained token provenance, reference diagnostics and semantic change impact. | yes | indirect | – |
+| `token-mapping.ts` | Reviewable token mappings. | yes | `tests/token-mapping.test.ts` | – |
 | `token-math.ts` | Bounded arithmetic over token values. | no | `tests/token-math.test.ts` | – |
 | `token-merge.ts` | Bounded three-way token source merges with explicit conflict decisions. | yes | none | – |
 | `token-recipes.ts` | Bounded colour, spacing and modular type recipes. | yes | none | – |

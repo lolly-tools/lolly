@@ -6,7 +6,7 @@
  *
  * Pure: no DOM, no storage, no network. Every field is untrusted input.
  */
-import type { CreativePartyV1, CreativeWorkRecordV1, RightsEvidenceV1 } from '@lolly-tools/core/rights-v1';
+import type { CreativePartyV1, CreativeWorkRecordV1, PermissionGrantV1, RightsEvidenceV1 } from '@lolly-tools/core/rights-v1';
 import { licenceProfile, normaliseLicence } from './rights-profiles.ts';
 
 /** The rights-bearing keys an asset ref's `meta` may carry, all optional and all untrusted. */
@@ -14,6 +14,7 @@ export interface AssetRightsMeta {
   license?: unknown;
   attribution?: unknown;
   rights?: unknown;
+  expired?: unknown;
 }
 
 const SOURCE_HASH = /^sha256:[0-9a-f]{64}$/;
@@ -51,7 +52,74 @@ export function readAssetRightsRecord(value: unknown): CreativeWorkRecordV1 | nu
     ...(typeof record.revision === 'string' && record.revision.length <= 256 ? { revision: record.revision } : {}),
     ...(typeof record.sourceHash === 'string' && SOURCE_HASH.test(record.sourceHash) ? { sourceHash: record.sourceHash } : {}),
     rights,
+    ...(Array.isArray(record.grants) ? { grants: readGrants(record.grants) } : {}),
   };
+}
+
+/** Public grant facts only. A private evidence pointer never follows a read record. */
+function readGrants(values: readonly unknown[]): PermissionGrantV1[] {
+  const grants: PermissionGrantV1[] = [];
+  const words = (value: unknown): string[] | undefined => Array.isArray(value)
+    ? value.slice(0, 32).filter((item): item is string => typeof item === 'string').map(item => item.slice(0, 256)) : undefined;
+  for (const value of values.slice(0, 16)) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    const row = value as Partial<PermissionGrantV1>;
+    if (row.kind !== 'public-licence' && row.kind !== 'dedication' && row.kind !== 'specific-permission' && row.kind !== 'own-work') continue;
+    if (typeof row.scope !== 'string' || typeof row.asserted !== 'boolean') continue;
+    const purposes = words(row.purposes), recipients = words(row.recipients);
+    grants.push({
+      kind: row.kind, scope: row.scope.slice(0, 1024), asserted: row.asserted,
+      ...(typeof row.licence === 'string' ? { licence: row.licence.slice(0, 256) } : {}),
+      ...(typeof row.territory === 'string' ? { territory: row.territory.slice(0, 256) } : {}),
+      ...(typeof row.expires === 'string' ? { expires: row.expires.slice(0, 64) } : {}),
+      ...(purposes ? { purposes } : {}), ...(recipients ? { recipients } : {}),
+    });
+  }
+  return grants;
+}
+
+/** A term check, never a claim about ownership or a licence for a particular use. */
+export interface AssetUse {
+  usable: boolean;
+  judged: boolean;
+  kind?: 'term' | 'expired';
+  until?: string;
+  holder?: string;
+}
+
+/** Strict ISO calendar date or zoned instant. Bare end dates include the whole UTC day. */
+function instant(value: string, end: boolean): number | null {
+  const match = /^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2}))?$/.exec(value);
+  if (!match) return null;
+  const day = Date.parse(`${match[1]}T00:00:00.000Z`);
+  if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== match[1]) return null;
+  const stamp = value.length === 10 ? day + (end ? 86_399_999 : 0) : Date.parse(value);
+  return Number.isFinite(stamp) ? stamp : null;
+}
+
+/**
+ * May this file be used at the supplied date? No clock is read here. Missing or
+ * unreadable dates leave the term unjudged. Recipients and scope are display text.
+ * A public licence is evaluated elsewhere; this check never widens redistribution.
+ */
+export function assetUse(meta: AssetRightsMeta | undefined, { at }: { at?: string } = {}): AssetUse {
+  const now = typeof at === 'string' ? instant(at, false) : null;
+  if (now === null) return { usable: true, judged: false };
+  const record = readAssetRightsRecord(meta?.rights);
+  const terms = (record?.grants ?? [])
+    .filter(grant => grant.kind === 'specific-permission' || grant.kind === 'own-work')
+    .flatMap(grant => {
+      const stamp = grant.expires === undefined ? null : instant(grant.expires, true);
+      return stamp === null ? [] : [{ until: grant.expires!, stamp }];
+    }).sort((a, b) => a.stamp - b.stamp || a.until.localeCompare(b.until));
+  const term = terms[0];
+  const holder = record?.creators.find(party => party.role === 'owner' && party.name.trim())?.name.trim().slice(0, 256);
+  if (term) return {
+    usable: meta?.expired !== true && now <= term.stamp, judged: true,
+    kind: meta?.expired === true && now <= term.stamp ? 'expired' : 'term', until: term.until,
+    ...(holder ? { holder } : {}),
+  };
+  return meta?.expired === true ? { usable: false, judged: true, kind: 'expired' } : { usable: true, judged: false };
 }
 
 /**

@@ -2,7 +2,7 @@
 
 Scripts and agents look up exit codes, the `--json` envelope, global flags, environment variables, file verification, the document and picture verbs, where local state lives and shell completion here. Start at the [lolly CLI](/info/cli.html) page.
 
-For a fixed Lolly Design document, `--width=210 --height=297 --unit=mm` resizes the target artboard to A4 at 96 CSS px per inch. Use `--s=<id or position>` to choose an artboard; without `--s`, all artboards must share one size and all are resized. The flags keep the children at their existing positions. A document with a timeline is the exception: there the flags set the size of the output, and the composition is scaled to fit, so a movie can be drafted at a smaller size. A document with `$responsive` keeps its staging path, including `--size=WIDTHxHEIGHT`.
+For a fixed Lolly Design document, `--width=210 --height=297 --unit=mm` resizes the target artboard to A4 at 96 CSS px per inch. Use `--s=<id or position>` to choose an artboard; without `--s`, all artboards must share one size and all are resized. The flags keep the children at their existing positions. A document with a timeline is the exception: there the flags set the size of the output, and the composition is scaled to fit, so a movie can be drafted at a smaller size. A document with `$responsive` keeps its staging path, including `--size=WIDTHxHEIGHT`. `lolly check` takes the same `--size`, or `--sizes=<size set>`, stages the document at each size and says in every finding which size the finding is for; with neither flag the document is checked at the size the template was drawn at.
 
 Design artboard PNG, JPEG and WebP exports use `documentDpi` when `documentUnit` is mm, cm, in or pt. `--dpi` overrides that density for one run. Pixel documents keep their pixel size. PDF pages use the artboard at 0.75 pt per px. Saved `__export_*` keys do not set the terminal export size; a conflicting saved size produces a note with the way to change the artboard.
 
@@ -49,6 +49,9 @@ A still of a timed document keeps its first frame. For PNG, JPEG, WebP, SVG and 
 A hook's input notice with tone `error` produces the gate warning `INPUT_NOTICE_ERROR` on stderr. With `--strict`, the export is refused with exit `4` before the output is written. Other notice tones remain notes.
 
 `lolly system import` requires at least one readable colour, including with `--dry-run`. A file with no readable colour exits `2` with `NO_COLOUR`; no design system is created or activated. A dry run reports the colour and token counts. Its JSON result includes `counts.colours` and `counts.tokens` for an accepted file; a refused file reports the counts in the error message.
+
+- `--dry-run --json` returns proposed colour roles, a mode group and font slots in `result.mapping` when the file has choices to review, without storing or activating a design system.
+- `--map=<file>` applies the reviewed JSON from a dry run. `--map=suggested` applies the proposal as offered. Without `--map`, import leaves the file's roles unchanged and reports how many mappings are proposed.
 
 <!--i:eti-code-->
 ## The --json envelope
@@ -267,9 +270,13 @@ lolly package document.json --output=session.lolly
 
 `compile` emits the hydrated, typed document plus warnings, and `schema` emits its JSON Schema. `inspect`, `measure` and `diff` read meaning, not pixels. `optimize` reports the fixed stages it ran when writing a file, and `package` writes an `application/vnd.lolly+zip` share envelope.
 
-`validate --document` checks structure and prints one JSON document on standard output, as before. The document has a `notChecked` list: `painted-page`, `contrast`, `house-rules`, `text-overflow`. Standard error says the same in two sentences and points to `lolly check`. Checking a finished file's credential (`lolly validate <file>`) is unchanged.
+`validate --document` checks structure and prints one JSON document on standard output, as before. The document has a `notChecked` list: `painted-page`, `contrast`, `house-rules`, `text-overflow`. Standard error says the same in two sentences and points to `lolly check`. A Lolly Design layer whose opacity is greater than 0 and less than 1 gets a warning in `warnings`: opacity runs from 0 to 100, so a fraction draws almost nothing. Checking a finished file's credential (`lolly validate <file>`) is unchanged.
 
 A logical asset input such as `image://brand/logo`, `catalog://lolly/logo/primary` or `library://user/upload/…` resolves through the same host bridge as an ordinary render. A CLI run on a device does not resolve credentialled `cms://` or governed `net://` references; those need Lolly Work.
+
+`lolly batch rows.csv --document=<design.json>` fills a Lolly Design template's named fields from each row and writes one file per row. `--export` or `--format` sets the format of every row, and a row's `format` cell wins. `--theme=<name>` or `--_themes=<json>` sets the colourway, light or dark and any other theme group for every row, spelled as on `lolly run`. A `theme` or `_themes` column sets them for one row and is laid over the command's choice group by group. A batch refuses `--themes`, and a tool CSV with no `--document` or `--tool` refuses `--export` and `--format`, because its rows state their format in a `format` column.
+
+On `lolly run`, `--theme=<name>` can stay beside `--themes=<a,b>` when the two pick from different groups, and every file then keeps the held theme: `--theme=beach --themes=light,dark` writes a light file and a dark file, both in Beach. Two flags that pick from one group are refused, and the refusal gives the `--_themes` value to type for one file. A saved session (`lolly run <file.lolly>`) still refuses the pair. In a template, a colour field bound with `"$field": {"fill": "<id>"}` sets the fill of a box or a path and `"$field": {"fg": "<id>"}` sets a text layer's colour. A binding on another kind of layer is refused with the kinds that property can drive.
 
 `measure` and `package` also take a Lolly Design document directly, and `inspect --forensic` reports located AI clues and their coverage ([AI evidence in Lolly Verify](/info/verify-ai-evidence.html)). [Rebuild a deck from the terminal](/info/cli-decks.html) covers the Lolly Design forms.
 

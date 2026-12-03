@@ -2,7 +2,7 @@
 /** HTML inline text emission. Capabilities and filter IDs belong to one render;
  * DOM ranges and computed styles remain browser-shell concerns. */
 import { parseTextShadow } from '@lolly/engine';
-import { recordTextEmission } from './export-text-report.ts';
+import { isTextUnder, recordTextEmission } from './export-text-report.ts';
 import type { TextReportBuilder } from '@lolly/engine';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { textStrokeAttrs, canVectoriseText, letterSpacingPx, featureSettingsToHb, textBaselineY, applyTextTransform } from './text-svg.ts';
@@ -13,6 +13,7 @@ import { n2, parseCssColorFull } from './export-css.ts';
 import { stylePaintsBox } from './export-pdf-leaf.ts';
 import { firstStrongDirection, hasRtlText, type TextRunDirection } from '@lolly-tools/node-shell/text-bidi';
 import { originNow, type Origin } from './export-origin.ts';
+import { textClipHost, textClipPaint, type TextClipPaint } from './export-text-clip.ts';
 
 export interface InlineTextContext {
   readonly textReport?: TextReportBuilder;
@@ -80,6 +81,21 @@ export async function emitInlineTextSvg(
       // Text stroke: CSS -webkit-text-stroke on HTML text, or SVG stroke inside inline
       // SVG, plus paint-order/linejoin so an outer stroke exports as painted.
       const strokeAttrs = textStrokeAttrs(nodeStyle, parseCssColorFull);
+      // A box that shows its gradient through its letters (export-text-clip.ts): the
+      // run is filled with the box's gradient, worked out once from the first line read.
+      const clipHost = textClipHost(node.parentElement, blockEl);
+      // A decorative under-copy of the words is drawn, and counted as text by nobody.
+      const under = isTextUnder(node.parentElement);
+      const report = under ? undefined : ctx.textReport;
+      let clipPaint: TextClipPaint | null | undefined;
+      const gradientFill = (at: Origin): TextClipPaint | null => {
+        if (!clipHost) return null;
+        if (clipPaint === undefined) {
+          clipPaint = textClipPaint(NS, clipHost, at, shadowDefs, ctx.nextShadowId);
+          if (!clipPaint) ctx.log?.('warn', 'svg: text shows a background this export cannot draw through letters; the text colour is used');
+        }
+        return clipPaint;
+      };
       const fontSizePx = parseFloat(nodeStyle.fontSize) || 16;
       // SUSE statics, a user's Google font (decompressed on demand) or the
       // platform face - whichever the family stack resolves to first.
@@ -163,11 +179,13 @@ export async function emitInlineTextSvg(
               const p = document.createElementNS(NS, 'path');
               p.setAttribute('d', d);
               p.setAttribute('transform', `translate(${n2(rtl ? r.right - at.left - advanceWidth : x)},${n2(by)})`);
-              if (fillAttr)  p.setAttribute('fill', fillAttr);
-              if (alphaAttr) p.setAttribute('fill-opacity', alphaAttr);
+              const ramp = gradientFill(at);
+              if (ramp) p.setAttribute('fill', ramp(rtl ? r.right - at.left - advanceWidth : x, by));
+              else if (fillAttr) p.setAttribute('fill', fillAttr);
+              if (alphaAttr && !ramp) p.setAttribute('fill-opacity', alphaAttr);
               for (const [k, v] of strokeAttrs) p.setAttribute(k, v);
               appendWithShadows(p);
-              recordTextEmission(ctx.textReport, nodeStyle.fontFamily, 'outlined', vf, shaped);
+              recordTextEmission(report, nodeStyle.fontFamily, 'outlined', vf, shaped);
               return;
             }
           } catch (e) {
@@ -190,12 +208,15 @@ export async function emitInlineTextSvg(
         if (nodeStyle.letterSpacing && nodeStyle.letterSpacing !== 'normal') {
           t.setAttribute('letter-spacing', nodeStyle.letterSpacing);
         }
-        if (fillAttr)  t.setAttribute('fill',         fillAttr);
-        if (alphaAttr) t.setAttribute('fill-opacity', alphaAttr);
+        const ramp = gradientFill(at);
+        if (ramp) t.setAttribute('fill', ramp());
+        else if (fillAttr) t.setAttribute('fill', fillAttr);
+        if (alphaAttr && !ramp) t.setAttribute('fill-opacity', alphaAttr);
         for (const [k, v] of strokeAttrs) t.setAttribute(k, v);
         t.textContent = lineText;
         appendWithShadows(t);
-        recordTextEmission(ctx.textReport, nodeStyle.fontFamily, 'live');
+        if (under) t.setAttribute('aria-hidden', 'true');
+        recordTextEmission(report, nodeStyle.fontFamily, 'live');
       };
 
       // Draw underline / strikethrough as filled rects spanning the line box, in the
@@ -213,8 +234,9 @@ export async function emitInlineTextSvg(
           rect.setAttribute('y', String(n2(yc - thick / 2)));
           rect.setAttribute('width', String(n2(r.width)));
           rect.setAttribute('height', String(n2(thick)));
-          rect.setAttribute('fill', fillAttr);
-          if (alphaAttr) rect.setAttribute('fill-opacity', alphaAttr);
+          const ramp = gradientFill(at);
+          rect.setAttribute('fill', ramp ? ramp() : fillAttr);
+          if (alphaAttr && !ramp) rect.setAttribute('fill-opacity', alphaAttr);
           parentG.appendChild(rect);
         };
         if (deco.u) bar(by + fontSizePx * 0.11);   // just below the baseline

@@ -26,7 +26,9 @@ The canvas works like a designer's pasteboard around the artboard:
 
 For print, set the document unit to mm. A Lolly Demo A5 notice is 148 by 210 mm, stored as CSS pixels at 96 px per inch. Each PDF page follows its artboard at 0.75 pt per px. An artboard is drawn in whole pixels, so an A4 page is 595.5 by 842.25 pt, within half a point of A4. PNG, JPEG and WebP artboard exports use the document DPI when the document unit is physical; pixel documents keep their pixel size.
 
-On fixed artboards, terminal `--width`, `--height` and `--unit`, or link `w`, `h` and `unit`, resize the artboard as the export bar does. Use `--s` (or link `s`) to choose one artboard. Without an address, all artboards must share one size and all are resized. Children keep their positions. A document with a timeline is the exception: there a size is the size of the output, and the composition is scaled to fit. Responsive documents keep their declared staging rules.
+On fixed artboards, terminal `--width`, `--height` and `--unit`, or link `w`, `h` and `unit`, resize the artboard as the export bar does. Use `--s` (or link `s`) to choose one artboard. Without an address, all artboards must share one size and all are resized. Children keep their positions. A document with a timeline is the exception: there a size is the size of the output, and the composition is scaled to fit. Responsive documents keep their declared staging rules. A member set to fill the artboard reaches every edge at each size the template serves, paper sizes in millimetres included. A layout container takes its size from the layout, so the width and height stored on the container make no difference to the picture. A member left with no room at all is refused with `layout.no-room` and the id of the layer. `lolly check` stages a responsive document before checking: at `--size`, at each size of `--sizes`, or at the size the template was drawn at.
+
+Opacity runs from 0 to 100. A layer with `opacity: 0.45` is under 1 percent and draws almost nothing, so `lolly validate` and `lolly check` report `design.layer.opacity-fraction` for a value greater than 0 and less than 1.
 
 ![The editing stage: the artboard front and centre, the tool rail on the left and the zoom HUD in the corner](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.fc-toolbar%7Bopacity%3A1!important%7D&format=svg&walker=1&chrome=1&dark=1&filename=seq-studio-stage)
 
@@ -171,6 +173,28 @@ A box, a picture, a board and a pen path can each carry a stroke: a colour, a wi
 :::
 
 A translucent centred stroke shows the page through its inner half, not the fill, on the canvas and in every export. An imported Penpot file keeps each stroke's alignment and widths per side. A Figma file's `strokeAlign` and individual stroke weights come across too.
+
+## Gradient text, text outlines and tiled pictures
+
+**Gradient text.** A text layer's colour can be a gradient. Select the layer and press **Gradient** beside **Colour** in the Inspector's **Text** section. The gradient editor that a box's fill uses opens on the words: drag the stops on the canvas, and choose linear or radial, the blend and the stops in the panel. **No gradient** returns the layer to its flat colour. The gradient runs across the text block, which is as wide as the box and as tall as the lines with their padding, so a top-to-bottom gradient spans the lines exactly.
+
+**Text outline.** **Outline** in the same section takes a colour and a width. **Outline position** places the outline **Outside** the letter, so the whole letter stays visible, or on the **Centre** of the letter's edge. Gradient text is always outlined outside, so the position is not offered there: the outline is drawn under the gradient and never crosses the letters. Gradient text that arrives a word, a line or a letter at a time on the timeline is the exception, and keeps one outline centred on the letter's edge.
+
+A shadow on the words of a gradient layer is drawn behind the letters and their outline. With **Scale** on, the outline width and the tile width grow and shrink with the object.
+
+**Tiled pictures.** **Image fit** has a fourth choice, **Tile**. The picture repeats across its box in place of being fitted. **Tile width** is the width of one repeat in px, and 0 uses the picture at its own size. **Tile direction** repeats the picture both ways, across only or down only. **Image position** places one repeat on that anchor and the others repeat from there. A video, a Lottie animation or an animated SVG does not tile and is contained.
+
+:::: details How each format carries them
+| Format | Gradient text and outline | Tiled picture |
+|---|---|---|
+| PNG and the other pictures | As on the canvas. | As on the canvas. |
+| SVG | A real linear or radial gradient on the outlined letters. The outline is a stroke on the same paths, drawn first and the gradient over the stroke. With **Convert paths** off the words stay live text with the same paint. | A real pattern holding the picture once. A vector picture stays vector. |
+| PDF | The gradient is a vector shading clipped to the letters, and the outline is a vector stroke. | Each repeat is placed on the page. A vector picture is placed as a picture, as other pictures in a PDF are. |
+| PowerPoint | A deck text run is one flat colour, so the layer is not written as a native deck element, as a box with a radial gradient is not. | Not written as a native deck element. |
+| A terminal with no browser | The SVG above, drawn by the built-in renderer. | The SVG above. |
+:::
+
+A conic gradient on text is drawn on the canvas and in PNG. SVG draws the words in the layer's flat colour and the export log says so.
 
 <!--i:eti-box-->
 ## 3D scenes and tools inside a design

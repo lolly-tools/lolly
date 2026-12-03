@@ -40,7 +40,7 @@ export function makeDesignInput(draft: DesignToolDraftV1, layerId: string, prope
   while (ids.has(id)) id += '_2';
   const story=v.textDocument?.stories.find(story=>story.id===b.textStory),character=story?textStyleResolver(v.textDocument!).character(story,story.paragraphs[0]!,0):undefined;
   const size = character?.size ?? (Number(b.fontSize) || 32);
-  const value = property === 'text' && story ? story.source : b[property] ?? (colour ? '#000000' : '');
+  const value = property === 'text' && story ? story.source : (property === 'fill' ? b.bg : undefined) ?? b[property] ?? (colour ? '#000000' : '');
   const multiline = property === 'text' && (String(value).includes('\n') || String(value).length > 100);
   const f: DesignInputV1 = {
     input: { id, label: base, type: colour ? 'color' : property === 'text' ? multiline ? 'longtext' : 'text' : 'asset', default: value, ...(property === 'image' ? { assetType: 'image', allowUpload: true } : property === 'text' ? { maxLength: Math.max(200, String(value).length), ...(multiline ? { rows: 3 } : {}) } : {}) },

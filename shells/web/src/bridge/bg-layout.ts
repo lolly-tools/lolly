@@ -214,3 +214,17 @@ export function repeatAxes(repeat: string): { x: boolean; y: boolean } {
   const tiles = (k: string) => k === 'repeat' || k === 'round' || k === 'space';
   return { x: tiles(t[0] ?? 'repeat'), y: tiles(t[1] ?? t[0] ?? 'repeat') };
 }
+
+/**
+ * `placeBackground` for an area given in another unit than CSS px (a PDF page's points):
+ * the placement is worked out in CSS px, where a length in `background-size` means what
+ * the page means by that length, and then scaled to the area's unit. Read against the
+ * area in points, a `60px` tile was drawn 60 pt wide.
+ */
+export function placeBackgroundScaled(
+  size: string, position: string, repeat: string, area: Size, intrinsic: Size | null, scaleX: number, scaleY: number
+): BgPlacement {
+  const kx = scaleX > 0 ? scaleX : 1, ky = scaleY > 0 ? scaleY : 1;
+  const css = placeBackground(size, position, repeat, { w: area.w / kx, h: area.h / ky }, intrinsic);
+  return { ...css, x: css.x * kx, y: css.y * ky, w: css.w * kx, h: css.h * ky };
+}

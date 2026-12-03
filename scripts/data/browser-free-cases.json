@@ -345,6 +345,18 @@
    ]
   },
   {
+   "name": "logo-wall-ground-pair",
+   "tool": "logo-wall",
+   "aim": "a chosen ground painted behind a pair, logos untrimmed",
+   "args": [
+    "--arrangement=pair",
+    "--logos=[{\"logo\":\"/tools/logo-wall/assets/your-logo.svg\"},{\"logo\":\"/tools/logo-wall/assets/company.svg\"}]",
+    "--trim=false",
+    "--balance=false",
+    "--ground=ink"
+   ]
+  },
+  {
    "name": "print-sheet-default",
    "tool": "print-sheet",
    "aim": "default (empty sheet, ticks)",

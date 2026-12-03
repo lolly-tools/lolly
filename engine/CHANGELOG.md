@@ -6,6 +6,40 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.386.0
+
+- Guest-mark checks recognise Design's text-paint and picture-tile fields. A text outline extends the neighbour region by its stroke width; a distant styled layer no longer makes every mark unmeasurable. Tiled marks report their size and clear space as unmeasured because one picture rectangle cannot describe repeated copies. Tiled backgrounds do not claim full coverage. HostV1 is unchanged.
+
+## 1.385.0
+
+- Design drawing operations carry a text layer's gradient fill (`textGrad`, over the text block), its outline (`textStroke`, `textStrokeW`, `textStrokeAlign`: outside under the fill or centred over the fill; gradient words are always outlined outside, except text that arrives a unit at a time, which keeps a centred stroke) and a tiled picture (`fit: tile`, `tileW`, `tileAxis`). The SVG writer draws a gradient on outlined paths and a pattern; the PDF writer clips a shading to the glyphs and places each repeat. The pixel compiler refuses gradient or outlined words (`raster-text-paint`).
+- The emoji pass leaves an element marked `data-text-under` alone: a decorative copy of a layer's words, which Design draws under gradient text for its outline.
+- The Design inspection reports a text gradient with too many stops. A row that sets none of the fields compiles and draws as before. HostV1 is unchanged.
+
+## 1.384.0
+
+- Design layout no longer turns a member upside down. A fill member of a container that was stored smaller than its padding got a negative size from the solver, which was read back as a half turn that then stayed. Such a member is now held at one pixel until a later pass gives its container room, and a member that never gets room is refused with the new finding `layout.no-room`, which carries the layer id.
+- A fill member stored within a thousandth of its space now fills the space exactly. The solver treats so small a resize as none, so a member that fills a responsive artboard could miss the edge by up to a pixel in every thousand and be refused as outside the artboard at A4 or A3. The evaluator solves once more when a fill axis comes back untouched and keeps the first answer wherever the two agree within a hundredth of a pixel, so settled layouts keep their numbers.
+- `validateDocument` warns when a Lolly Design layer's opacity is written as a fraction (greater than 0 and less than 1). The stored scale stays 0 to 100. HostV1 is unchanged.
+
+## 1.383.0
+
+- A colour input or a document field bound to a box's or a path's fill now sets `bg`, the row field the fill is drawn from, and takes its default from the authored `bg`. Before, the value went to a `fill` key that nothing draws, so the layer kept its authored colour. A `$field` on the wrong kind of layer is refused with the kinds that property can drive.
+
+## 1.382.0
+
+- Shares colour-role and font proposals between shells. Referenced numbered steps under role words and unannotated Light/Dark groups can be proposed for review.
+- Terminal token imports offer an editable mapping through `--dry-run --json`, `--map=<file>` and `--map=suggested`. Fonts can alias the file's family tokens into `font.brand` and `font.display`.
+- Mapping is opt-in. Stored source bytes are unchanged by reads; HostV1 and render paths are unchanged.
+
+## 1.381.0
+
+- Font face rows carry the existing redistribution rule's answer. Public builds hold recorded restrictions and unreadable rights back, and carry entirely unrecorded faces with a warning. Hosted systems keep permitted font files and their notices on the device and read other faces online. HostV1 and open-font render bytes are unchanged.
+
+## 1.380.0
+
+- Reads bounded permission grants without private evidence pointers. Adds `assetUse` to check recorded terms at a caller-supplied date, independently of public licences and redistribution. HostV1, rights rules and export bytes are unchanged.
+
 ## 1.379.0
 
 - Adds the optional export text report callback and a deterministic face counter. Vector writers report the faces they emitted, including stand-ins, without changing text modes or adding hidden text.

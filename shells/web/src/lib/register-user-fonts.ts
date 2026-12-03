@@ -41,7 +41,7 @@ export interface RegisterFontsHost {
   assets: {
     _exportUserAssets: () => Promise<Array<{ id: string; type: string; blob?: Blob; meta?: Record<string, unknown>; trashedAt?: string }>>;
   };
-  designSystems?: { active(): Promise<{ id: string; importedFonts?: string[] }> };
+  designSystems?: { active(): Promise<{ id: string; importedFonts?: string[]; source?: { kind: string; fontAssets?: unknown[] } }> };
   tokens?: { isLocked?(): Promise<boolean> };
 }
 
@@ -125,7 +125,11 @@ export async function registerUserFonts(host: RegisterFontsHost): Promise<void> 
   // and every previously loaded face is unloaded below.
   let systemId: string | null = null;
   let importedFonts: string[] = [];
-  try { const system = await host.designSystems?.active(); systemId = system?.id ?? null; importedFonts = system?.importedFonts ?? []; } catch { systemId = null; }
+  let hostedFonts = false;
+  try {
+    const system = await host.designSystems?.active(); systemId = system?.id ?? null; importedFonts = system?.importedFonts ?? [];
+    hostedFonts = system?.source?.kind === 'hosted' && Array.isArray(system.source.fontAssets);
+  } catch { systemId = null; }
   // The installed set may have just changed (install, brand pack, backup restore
   // - every path funnels through here), so the vector-export font registry must
   // re-read it rather than serve a stale family map. See bridge/font-registry.ts.
@@ -149,7 +153,7 @@ export async function registerUserFonts(host: RegisterFontsHost): Promise<void> 
   // unregister pass below unloads it and a restore's call here loads it back.
   const isLocked = await host.tokens?.isLocked?.() ?? false;
   const familyOf = (r: { meta?: Record<string, unknown> }): string => String(r.meta?.family ?? r.meta?.name ?? '');
-  const stored = selectAdoptionFonts(records.filter(r => r.type === 'font' && isFontOf(r.id, systemId) && !r.trashedAt), importedFonts);
+  const stored = selectAdoptionFonts(records.filter(r => r.type === 'font' && isFontOf(r.id, systemId) && !r.trashedAt && !(hostedFonts && r.meta?.source === 'hosted-font')), importedFonts);
   await refreshPackFonts(host, stored.map(familyOf)).catch(() => { /* An unavailable catalog keeps its current table. */ });
   // A locked design system's own face wins over a person's cut of the same family. Their
   // other fonts stay registered: a document that uses one keeps drawing in that face.

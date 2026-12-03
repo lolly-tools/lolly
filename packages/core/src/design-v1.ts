@@ -86,6 +86,7 @@ export type DesignFindingIdV1 =
   | 'design.layer.artboard-missing'
   | 'design.layer.outside-artboard'
   | 'design.layer.unassigned'
+  | 'design.layer.opacity-fraction'
   | 'design.text.empty'
   | 'design.image.empty'
   | 'design.web.empty'
@@ -196,6 +197,19 @@ function finding(
   findings.push({ id, severity, path, message, ...refs });
 }
 
+/**
+ * The message for an opacity written as a fraction (0.45 for 45 percent), or null.
+ * A stored opacity runs from 0 to 100, so a value between 0 and 1 is under 1 percent
+ * and the layer draws almost nothing. The stored number keeps its meaning; this only
+ * says what was probably meant.
+ */
+export function designOpacityFractionMessage(value: unknown): string | null {
+  const n = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : Number.NaN;
+  if (!(n > 0 && n < 1)) return null;
+  const percent = Math.round(n * 10000) / 100;
+  return `Opacity ${n} is under 1 percent, so the layer draws almost nothing. Opacity runs from 0 to 100: write ${percent} for ${percent} percent.`;
+}
+
 /** Inspect a Design `boxes` value without mounting or rendering it. */
 export function inspectDesignV1(
   boxes: unknown,
@@ -265,6 +279,9 @@ export function inspectDesignV1(
         id ? { layerId: id } : {}
       );
     }
+    const fraction = designOpacityFractionMessage(row.opacity);
+    if (fraction)
+      finding(findings, 'design.layer.opacity-fraction', 'warn', `${path}/opacity`, fraction, id ? { layerId: id } : {});
     const start = finite(row.start);
     const duration = finite(row.dur);
     const timed = row.start !== undefined || row.dur !== undefined || text(row.lane) !== '';
@@ -330,11 +347,13 @@ export function inspectDesignV1(
       finding(findings, 'design.image.local-path', 'warn', `${path}/image`,
         `Image uses a local path: ${image}. Use an available asset id or embedded picture.`, id ? { layerId: id } : {});
     }
-    const gradient = text(row.grad).trim().split('_').filter(Boolean);
-    if (/^(?:lin(?:ear)?|rad(?:ial)?|con(?:ic)?)(?:\.|$)/i.test(gradient[0] ?? '')) {
+    // A box's fill gradient and a text layer's gradient hold the same spec.
+    for (const field of ['grad', 'textGrad'] as const) {
+      const gradient = text(row[field]).trim().split('_').filter(Boolean);
+      if (!/^(?:lin(?:ear)?|rad(?:ial)?|con(?:ic)?)(?:\.|$)/i.test(gradient[0] ?? '')) continue;
       const stops = gradient.slice(/^[+-]?\d+(?:\.\d+)?$/.test(gradient[1] ?? '') ? 2 : 1);
       if (stops.length > DESIGN_MAX_GRADIENT_STOPS) {
-        finding(findings, 'design.gradient.stops-cut', 'warn', `${path}/grad`,
+        finding(findings, 'design.gradient.stops-cut', 'warn', `${path}/${field}`,
           `Gradient has ${stops.length} stops. At most ${DESIGN_MAX_GRADIENT_STOPS} stops are drawn.`, id ? { layerId: id } : {});
       }
     }

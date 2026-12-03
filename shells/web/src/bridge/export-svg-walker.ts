@@ -6,6 +6,7 @@
  * it can be read, tested and grown on its own. export.ts imports from here; this
  * file never imports export.ts.
  */
+import { clipsBackgroundToText } from './export-text-clip.ts';
 import { bakeNestedSvgPaint } from './export-svg-bake.ts';
 import { inlinePicture, isPaintSkipped } from './export-picture-credentials.ts';
 // export.ts reads the shared picture rule through the walker it already imports.
@@ -1729,8 +1730,8 @@ async function renderHtmlSvg(node: Element, opts: ExportOpts, textContext: Inlin
     // rasterising the whole node), sized/positioned per background-size/position and clipped
     // to the rounded box. Only when we CAN'T vectorise (conic, repeat, unresolvable) does the
     // escape-hatch above rasterise.
-    const bgImgAll = ownPaintRastered ? 'none' : style.backgroundImage;
-    const bgRgb = ownPaintRastered ? null : parseCssColorFull(style.backgroundColor);
+    const bgImgAll = ownPaintRastered || clipsBackgroundToText(style) ? 'none' : style.backgroundImage;
+    const bgRgb = ownPaintRastered || clipsBackgroundToText(style) ? null : parseCssColorFull(style.backgroundColor);
     if (bgRgb && !drawPaddingBoxFill(NS, g, style, { x, y, w, h }, radii, rgbaCss(bgRgb))) g.appendChild(makeRoundedFill(NS, x, y, w, h, radii, uniform, rgbaCss(bgRgb)));
     await emitBackgroundLayers(NS, g, defs, style, bgImgAll, x, y, w, h, radii, uniform, () => ++uid, opts.remoteCssImages === true);
 

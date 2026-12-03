@@ -1,12 +1,12 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-02T12:23:11.017Z",
+  "generatedAt": "2026-12-01T14:09:07.831Z",
   "tools": [
     {
       "id": "3d",
       "name": "3D",
       "description": "Load a 3D model into a lit scene, orbit and pose the camera, and render a still or a turntable animation.",
-      "version": "1.3.5",
+      "version": "1.3.4",
       "status": "official",
       "category": "designer",
       "listed": false,
@@ -4302,7 +4302,7 @@
       "id": "design",
       "name": "Design",
       "description": "An open canvas for free arrangement - text, images, shapes and live renders from your other Lolly tools, all held to your design system.",
-      "version": "1.52.3",
+      "version": "1.53.1",
       "status": "community",
       "category": "designer",
       "tags": [
@@ -7802,7 +7802,7 @@
       "id": "logo-wall",
       "name": "Logo Wall",
       "description": "Arrange a pile of logos into a clean, even sponsor grid - the “NASCAR” wall.",
-      "version": "1.11.0",
+      "version": "1.12.0",
       "status": "official",
       "category": "designer",
       "tags": [
@@ -13914,7 +13914,7 @@
       "id": "quote-card",
       "name": "Quote",
       "description": "A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design.",
-      "version": "1.2.0",
+      "version": "1.1.0",
       "status": "community",
       "category": "everyone",
       "tags": [

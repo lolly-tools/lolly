@@ -464,6 +464,7 @@ function wordFills(op: DrawOp, tolerance: number, findings: DesignRasterFinding[
   const reject = (feature: string): null => { findings.push({ id: op.id.slice(0, 256), feature }); return null; };
   if (!layout || !words.outlines) return reject('raster-live-text');
   if ([words.underlines, words.strikes].some(rows => rows?.some(row => row.some(Boolean)))) return reject('raster-decoration');
+  if (words.gradient || words.paint || words.stroke) return reject('raster-text-paint');
   const shape: Exclude<DrawShape, { kind: 'path' }> | null = op.op === 'shape' && op.shape.kind !== 'path' ? op.shape : op.op === 'shape' ? null : { kind: 'rect', radius: 0 };
   if (!shape) return reject('raster-words');
   if (op.opacity < 100 && op.op === 'shape' && op.fills.length) return reject('raster-group');

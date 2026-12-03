@@ -208,7 +208,7 @@ async function buildRegistry(): Promise<Map<string, RegistryFace[]>> {
       systemId = typeof stored === 'string' && stored ? stored : null;
     } catch { systemId = null; }
     const activeSystem = systemId ? await db.get('design-systems', systemId) : null;
-    const localFaces = records.filter(r => r.type === 'font' && isFontOf(r.id, systemId) && !r.trashedAt);
+    const localFaces = records.filter(r => r.type === 'font' && isFontOf(r.id, systemId) && !r.trashedAt && !(activeSystem?.source.kind === 'hosted' && activeSystem.source.fontAssets && r.meta?.source === 'hosted-font'));
     for (const r of selectAdoptionFonts(localFaces, activeSystem?.importedFonts)) {
       const family = String(r.meta?.family ?? '').trim();
       if (!family) continue;

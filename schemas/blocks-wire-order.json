@@ -203,7 +203,13 @@
       "strokeTop",
       "strokeRight",
       "strokeBottom",
-      "strokeLeft"
+      "strokeLeft",
+      "textGrad",
+      "textStroke",
+      "textStrokeW",
+      "textStrokeAlign",
+      "tileW",
+      "tileAxis"
     ],
     "diagram-builder:nodes": [
       "shape",

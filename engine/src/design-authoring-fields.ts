@@ -141,14 +141,16 @@ export function lowerDesignFields(
       if (!Object.hasOwn(DESIGN_PROPERTY_INPUT_TYPES, String(key))) throw new Error(`${at}: unknown property.`);
       const property = key as DesignPropertyV1;
       const kinds = property === 'fill' ? ['box', 'path'] : ['image', 'fit', 'imageFraming'].includes(property) ? ['image'] : ['text'];
-      if (!kinds.includes(String(row.kind))) throw new Error(`${at}: field "${field.input.id}" cannot set ${property} on a ${String(row.kind)} layer.`);
+      if (!kinds.includes(String(row.kind))) throw new Error(`${at}: field "${field.input.id}" cannot set ${property} on a ${String(row.kind)} layer; ${property} is for ${kinds.length > 1 ? `a ${kinds.join(' or a ')}` : `${/^[aeiou]/.test(kinds[0]!) ? 'an' : 'a'} ${kinds[0]}`} layer.`);
       if (!DESIGN_PROPERTY_INPUT_TYPES[property].includes(field.input.type)) throw new Error(`${at}: field "${field.input.id}" has the wrong type for ${property}; expected ${DESIGN_PROPERTY_INPUT_TYPES[property].join(' or ')}.`);
       if (binding.text !== undefined && property === 'text') throw new Error(`${path}/$text: use either $field or $text on a text layer.`);
       const built = ['text', 'image', 'fg', 'fill'].includes(property) ? makeDesignInput({ ...draft, inputs: [] }, row.id, property as 'text' | 'image' | 'fg' | 'fill') : null;
       const story = variant.textDocument?.stories.find(story => story.id === row.textStory);
       const character = story ? textStyleResolver(variant.textDocument!).character(story, story.paragraphs[0]!, 0) : undefined;
       const storyValue = property === 'text' ? story?.source : property === 'fontSize' ? character?.size : property === 'fg' ? character?.color : property === 'font' ? character?.font : property === 'weight' ? character?.weight : undefined;
-      const sample = storyValue ?? source[property] ?? row[property] ?? built?.input.default;
+      // A box or a path keeps its fill in `bg`, so that is the authored sample of a fill field.
+      const stored = property === 'fill' ? 'bg' : property;
+      const sample = storyValue ?? source[stored] ?? row[stored] ?? built?.input.default;
       if (sample === undefined) throw new Error(`${at}: field "${field.input.id}" needs an authored sample.`);
       setSample(field.input.id, sample, at);
       field.targets.push({ variantId: variant.id, layerId: row.id, property });

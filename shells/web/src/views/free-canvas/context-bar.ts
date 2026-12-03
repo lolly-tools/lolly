@@ -106,6 +106,7 @@ export function paintCtxHtml(fc: FcCtx, first: Box, allPaths: boolean, allStroke
   // selected stop's colour instead of the flat fill - so the brand swatch palette
   // (the whole reason to reuse this control) is one click from every stop.
   const gradOn = fc.gradEdit != null;
+  const textGradOn = gradOn && fc.gradient.gradOnText();
   const fillTitle = gradOn ? t('Gradient stop colour') : t('Fill');
   const fillShown = gradOn ? (fc.gradient.gradStopColor(first) ?? fillVal) : fillVal;
   return (
@@ -113,10 +114,13 @@ export function paintCtxHtml(fc: FcCtx, first: Box, allPaths: boolean, allStroke
       ? `<span class="fc-cfield" data-tip="${escapeText(fillTitle)}">${seededColorField(fc, 'fc-fill', fillShown, gradOn ? '' : linkedColourWord(first, cfg.fillField, fillVal))}</span>`
       : '') +
     (cfg.gradField && !allPaths
-      ? `<button type="button" class="fc-cbtn${gradOn ? ' is-on' : ''}" data-cx="grad" aria-pressed="${gradOn}" data-tip="${escapeText(t('Gradient - drag the stops on the canvas'))}" aria-label="${escapeText(t('Gradient fill'))}">${icon(SVG.gradIc)}</button>`
+      ? `<button type="button" class="fc-cbtn${gradOn && !textGradOn ? ' is-on' : ''}" data-cx="grad" aria-pressed="${gradOn && !textGradOn}" data-tip="${escapeText(t('Gradient - drag the stops on the canvas'))}" aria-label="${escapeText(t('Gradient fill'))}">${icon(SVG.gradIc)}</button>`
       : '') +
     (cfg.textColorField && !allPaths
       ? `<span class="fc-cfield" data-tip="${escapeText(t('Text colour'))}">${seededColorField(fc, 'fc-fg', fgVal, linkedColourWord(first, cfg.textColorField, fgVal))}</span>`
+      : '') +
+    (fc.gradient.textGradField() && cfg.textColorField && !allPaths
+      ? `<button type="button" class="fc-cbtn${textGradOn ? ' is-on' : ''}" data-cx="textgrad" aria-pressed="${textGradOn}" data-tip="${escapeText(t('Text gradient - drag the stops on the canvas'))}" aria-label="${escapeText(t('Gradient text'))}">${icon(SVG.gradIc)}</button>`
       : '') +
     (allStroked && cfg.strokeField
       ? `<span class="fc-cfield" data-tip="${escapeText(t('Stroke colour'))}">${seededColorField(fc, 'fc-stroke', strokeVal, linkedColourWord(first, cfg.strokeField, strokeVal))}</span>`
@@ -530,6 +534,7 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
         if (fc.inspectorPort) fc.inspectorPort.reveal('object');
         else fc.document.openMorePanel(b);
       } else if (cx === 'grad') fc.gradient.toggleGradEdit(b);
+      else if (cx === 'textgrad') fc.gradient.toggleGradEdit(b, 'text');
       else if (cx === 'multi') {
         fc.multiTapMode = !fc.multiTapMode;
         b.classList.toggle('is-on', fc.multiTapMode);

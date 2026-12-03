@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { redistribution, type Redistribution } from './asset-rights.ts';
+
 /** Catalog font declarations, independent of storage and font loading. */
 export interface AssetFontFace {
   id: string;
@@ -10,6 +12,19 @@ export interface AssetFontFace {
   checksum: string;
   license?: string;
   licenceFile?: string;
+  /** Delivery reads the recorded rights; drawing on the owner's device stays available. */
+  redistribution?: Redistribution;
+}
+
+/** An unreadable licence field is not an entirely unrecorded work. */
+export function fontRedistribution(row: Record<string, unknown>): Redistribution {
+  const result = redistribution(row);
+  if (result.unrecorded && ((row.license !== undefined && typeof row.license !== 'string')
+    || (row.attribution !== undefined && typeof row.attribution !== 'string'))) {
+    const { unrecorded: _unrecorded, ...held } = result;
+    return { ...held, reason: 'licence record could not be read' };
+  }
+  return result;
 }
 
 export interface RefusedFontAsset {
@@ -56,6 +71,7 @@ export function fontFacesFromAssets(rows: readonly unknown[], owned?: ReadonlySe
       id: entry.id as string, family: meta!.family as string, weight,
       style: meta!.style as AssetFontFace['style'], format: file!.format as AssetFontFace['format'],
       url: file!.url as string, checksum: file!.checksum as string,
+      redistribution: fontRedistribution(entry),
       ...(typeof entry.license === 'string' ? { license: entry.license } : {}),
       ...(typeof meta!.licenceFile === 'string' ? { licenceFile: meta!.licenceFile } : {}),
     });

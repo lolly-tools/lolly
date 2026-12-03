@@ -2,6 +2,7 @@
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { registerHooks } from 'node:module';
 import { JSDOM } from 'jsdom';
 import type { RegisterFontsHost } from './register-user-fonts.ts';
@@ -29,9 +30,12 @@ const row = (family: string) => ({ id: `demo/font/${family.toLowerCase()}`, type
 });
 function setup(t: TestContext, locked: boolean) {
   const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', { url: 'https://example.invalid/' });
+  const sheet = new dom.window.CSSStyleSheet();
+  sheet.insertRule('@font-face { font-family: Fixture; src: url("/font.ttf"); }', 0);
   const fonts = new Set<{ family: string }>();
   const values: Record<string, unknown> = {
     window: dom.window, document: Object.assign(dom.window.document, { fonts }), location: dom.window.location, Event: dom.window.Event,
+    CSSFontFaceRule: sheet.cssRules[0]!.constructor,
     FontFace: class { family: string; constructor(family: string) { this.family = family; } async load() { return this; } },
   };
   const previous = Object.keys(values).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
@@ -83,3 +87,45 @@ for (const locked of [false, true]) for (const overlaps of [false, true]) {
     assert.equal(env.userReads(), reads, 'an unchanged table does not register user fonts again');
   });
 }
+
+for (const locked of [false, true]) test(`a hosted snapshot registers copied and online weights together and unloads on a switch: locked=${locked}`, async t => {
+  const env = setup(t, locked);
+  const checksum = `sha256-${createHash('sha256').update(bytes).digest('base64')}`;
+  const face = (weight: string, license: string) => ({ ...row('Northwind'), id: `demo/font/northwind-${weight}`, license,
+    meta: { family: 'Northwind', weight, style: 'normal' },
+    formats: [{ format: 'ttf', url: `https://brand.example/catalog/fonts/${weight}.ttf`, checksum }],
+  });
+  const open = face('400', 'OFL-1.1'), restricted = face('700', 'House licence');
+  const system = { id: 'northwind', ns: 'user/ds/northwind/', source: { kind: 'hosted', fontAssets: [open, restricted] } };
+  const local = { id: `${system.ns}fonts/catalog/${open.id}`, type: 'font', blob: new Blob([bytes]), meta: { ...open.meta, source: 'hosted-font', checksum } };
+  let active = system.id;
+  const db = Reflect.get(globalThis, dbKey) as { get(store: string, key: string): Promise<unknown>; getAll(store: string): Promise<unknown[]> };
+  t.mock.method(db, 'getAll', async (store: string) => store === 'user-assets' ? [local] : []);
+  t.mock.method(db, 'get', async (store: string, key: string) => {
+    if (store === 'profile' && key === 'active-design-system') return active;
+    if (store === 'design-systems' && key === system.id) return system;
+    if (store === 'user-assets' && key === local.id) return local;
+    return undefined;
+  });
+  env.host.designSystems = { async active() { return active === system.id ? system : { id: active }; } };
+  env.host.assets._exportUserAssets = async () => [local];
+  const requests: string[] = [];
+  const nativeFetch = globalThis.fetch;
+  t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input).startsWith('blob:')) return nativeFetch(input, init);
+    requests.push(String(input)); assert.equal(init?.cache, 'no-store');
+    return new Response(bytes);
+  });
+  const { ensurePackFonts } = await import('./register-pack-fonts.ts');
+  await registerUserFonts(env.host);
+  await ensurePackFonts(document.body);
+  assert.equal(env.fonts.size, 2, 'the two weights share one pack family');
+  assert.equal(REGISTERED.size, 0, 'a copied face is not a personal override of its online siblings');
+  assert.deepEqual(requests, [restricted.formats[0]!.url]);
+  const { resolveVectorFont } = await import('../bridge/font-registry.ts');
+  assert.equal((await resolveVectorFont({ fontFamily: 'Northwind', fontWeight: '700' }, 'Harbour'))?.face?.file, restricted.formats[0]!.url);
+  active = 'shipped';
+  await registerUserFonts(env.host);
+  assert.equal(env.fonts.size, 0);
+  assert.deepEqual(packFontFamilies(), []);
+});

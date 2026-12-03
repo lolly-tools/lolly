@@ -619,6 +619,34 @@ test('guest marks: a box of no width is drawn one pixel wide, as Design draws it
   assert.deepEqual(report.findings.map((f) => f.value), ['50 px']);
 });
 
+test('guest marks: gradient words and unused tile settings do not make distant layers unmeasurable', () => {
+  const caption = { id: 'caption', kind: 'text', text: 'Northwind', x: 900, y: 900, w: 100, h: 20,
+    textGrad: 'lin_90_000000-0_ffffff-100', textStroke: '#000000', textStrokeW: 0, textStrokeAlign: 'outside',
+    tileW: 40, tileAxis: 'x' };
+  assert.deepEqual(codes(checkGuestMarks([markBox(), caption], CLEAR)), []);
+});
+
+test('guest marks: a text outline can reach clear space beyond the text box', () => {
+  const caption = { id: 'caption', kind: 'text', text: 'Northwind', x: 100, y: 200, w: 200, h: 20,
+    textStroke: '#000000', textStrokeW: 40, textStrokeAlign: 'outside' };
+  const near = checkGuestMarks([markBox(), caption], CLEAR);
+  assert.deepEqual([near.findings, codes(near)], [[], ['clear-space-unmodelled']]);
+  assert.deepEqual(codes(checkGuestMarks([markBox(), { ...caption, y: 900 }], CLEAR)), []);
+});
+
+test('guest marks: tiled marks have no single measured size or clear-space band', () => {
+  const tiled = checkGuestMarks([markBox({ fit: 'tile' })], kit({ minSize: { px: 96 }, clearSpace: { value: 0.5, unit: 'mark-height' } }), { logoSize: () => ({ width: 20, height: 10 }) });
+  assert.deepEqual(tiled.findings, []);
+  assert.deepEqual(codes(tiled), ['size-unmodelled', 'clear-space-unmodelled']);
+});
+
+test('guest marks: a picture tiled on one axis does not prove the whole ground is a photo', () => {
+  const background = { ...PHOTO, fit: 'tile', tileW: 20, tileAxis: 'x' };
+  const report = checkGuestMarks([background, markBox()], kit({ treatments: ['colour'] }));
+  assert.deepEqual(report.findings, []);
+  assert.ok(codes(report).includes('ground-unmodelled'));
+});
+
 test('guest marks: a layer that paints nothing is not a neighbour', () => {
   const report = checkGuestMarks([markBox(), { id: 'empty', kind: 'box', bg: 'transparent', x: 100, y: 160, w: 100, h: 20 }], CLEAR);
   assert.deepEqual([report.findings, codes(report)], [[], []]);

@@ -438,6 +438,8 @@ export const CONTENT_LENGTH_IDS: readonly string[] = [
   'layoutPadTop', 'layoutPadRight', 'layoutPadBottom', 'layoutPadLeft',
   'layoutMarginTop', 'layoutMarginRight', 'layoutMarginBottom', 'layoutMarginLeft',
   'layoutMinW', 'layoutMaxW', 'layoutMinH', 'layoutMaxH',
+  // A text outline's width and a tiled picture's repeat width (0, the picture's own size, stays 0).
+  'textStrokeW', 'tileW',
 ];
 
 /** Never scaled, whatever a tool maps onto them: line height is a multiplier,

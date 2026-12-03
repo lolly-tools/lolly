@@ -613,8 +613,8 @@ export type { AttributionCompanionV1, SourceDetailV1 } from './rights-attributio
 export { evaluateReuse, rightsReportFromC2pa } from './rights-report.ts';
 // One answer to "may these bytes be passed on?" and the `.lolly` credits text, so a
 // Lolly Work server, a `.lolly` pack and a brand page agree, plus the package credits readback.
-export { OWNER_PUBLISHED, assetLicenceDeclaration, assetRightsNotices, ownerPublished, packCreditsText, readAssetRightsRecord, redistribution } from './asset-rights.ts';
-export type { AssetRightsMeta, OwnerPublishedV1, PackCreditEntry, PackHoldEntry, Redistribution } from './asset-rights.ts';
+export { OWNER_PUBLISHED, assetLicenceDeclaration, assetRightsNotices, assetUse, ownerPublished, packCreditsText, readAssetRightsRecord, redistribution } from './asset-rights.ts';
+export type { AssetRightsMeta, AssetUse, OwnerPublishedV1, PackCreditEntry, PackHoldEntry, Redistribution } from './asset-rights.ts';
 export { checkCompanionReadback } from './rights-companion.ts';
 export {
   verifySeal, parseSealRecord, parseSealRecords, computeSealDigest, assembleSealMessage,
@@ -1392,7 +1392,7 @@ export type { DesignPage, DesignHierarchyRow, DesignHierarchyFinding, DesignHier
 export { createEnrollmentCsr, enrollmentProofMessage, verifyEnrollmentRequest, validateEnrollmentChain, validateEnrollmentCrl, parseEnrollmentTrustBundle, validateManagedCredential, revocationProofMessage } from './enrollment.ts';
 export type { EnrollmentPolicy, EnrollmentTrustBundle, EnrollmentProviderPolicy, VerifiedCrl } from './enrollment.ts';
 
-export { fontFacesFromAssets, selectFontFaces } from './font-assets.ts';
+export { fontFacesFromAssets, fontRedistribution, selectFontFaces } from './font-assets.ts';
 export type { AssetFontFace, RefusedFontAsset } from './font-assets.ts';
 export { designVariants, newDesignToolDraft, makeDesignInput, addArtboardChoice } from './design-tool/draft.ts';
 
@@ -1405,3 +1405,8 @@ export type { SizeSetsReading, SizeSetProblem } from './size-sets.ts';
 
 export { artboardLengthPx, designHasTimeline, designSizeTargets, resizeDesignArtboards, designPageExportSize, designPaperSizeFindings, designExportSizeNote } from './design-page-size.ts';
 export type { DesignSizeRequest } from './design-page-size.ts';
+
+export { proposeColourRoles, colourRoleSpecs, proposeFontsFromTokens, proposeTokenMode } from './brand-propose.ts';
+export type { BrandUsageFonts, ColourRoleReading, ColourRoleProposalRow, ColourRoleProposal, ColourRoleChoice } from './brand-propose.ts';
+export { proposeTokenMapping, applyTokenMapping, readTokenMapping } from './token-mapping.ts';
+export type { TokenMappingProposal, TokenMappingResult } from './token-mapping.ts';

@@ -493,5 +493,12 @@
     ],
     "help": "Follows this piece’s design system and colourway. Surface uses your background and text colours.",
     "section": "Treatment"
+  },
+  {
+    "id": "transparentBg",
+    "label": "Transparent background",
+    "type": "boolean",
+    "default": true,
+    "help": "On, the file has no ground, so the wall sits on whatever is behind. Choosing a colour treatment or a background colour turns this off so the file carries the ground you chose. Turn this back on for a clear PNG, WebP or SVG."
   }
 ]

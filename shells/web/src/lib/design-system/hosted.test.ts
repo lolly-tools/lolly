@@ -11,12 +11,17 @@
  */
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createAssetsAPI } from '../../bridge/assets.ts';
 import { withRecordedBrandPage } from '../../../../../engine/src/brand-page-address.ts';
 import { createTokensAPI } from '../../bridge/tokens.ts';
 import { createDesignSystemRegistry, type RegistryDb } from './registry.ts';
 import { InstanceSignInNeeded, addHostedDesignSystem, checkHostedDesignSystems, refreshHostedDesignSystem, shapeHostedManifest } from './hosted.ts';
 import { readDesignSystemIdentity } from '../../../../../engine/src/design-system.ts';
+import { assetRightsNotices } from '../../../../../engine/src/asset-rights.ts';
+import { hostedPackFonts } from './hosted-fonts.ts';
+import { packFontBytes, packFontFaces, registerPackFonts } from '../register-pack-fonts.ts';
 
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
@@ -79,6 +84,13 @@ function memDb() {
           get: (k: IDBValidKey) => db.get(s, k), put: (v: unknown, k?: IDBValidKey) => db.put(s, v, k), add: (v: unknown, k?: IDBValidKey) => db.put(s, v, k),
           delete: (k: IDBValidKey) => db.delete(s, k), getAll: () => db.getAll(s), getAllKeys: () => db.getAllKeys(s),
           clear: () => db.clear(s), count: () => db.count(s),
+          async openCursor() {
+            const values = [...of(s).values()];
+            let at = 0;
+            type Cursor = { value: unknown; continue(): Promise<Cursor | null> };
+            const next = (): Cursor | null => at < values.length ? { value: values[at], async continue() { at++; return next(); } } : null;
+            return next();
+          },
         }),
         store: null as unknown, done: Promise.resolve(),
       };
@@ -259,4 +271,95 @@ test('an instance that refuses its catalog with 401 needs sign-in too, whatever 
     (e: unknown) => e instanceof InstanceSignInNeeded,
   );
   assert.deepEqual((await r.registry.list()).map(x => x.id), ['shipped'], 'the record made for the attempt is taken back out');
+});
+
+const fontBytes = readFileSync(new URL('../../../public/fonts/Outfit[wght].ttf', import.meta.url));
+const fontChecksum = `sha256-${createHash('sha256').update(fontBytes).digest('base64')}`;
+const fontRow = (id: string, facts: Record<string, unknown>) => ({
+  id: `acme/font/${id}`, type: 'font', ...facts,
+  meta: { family: 'Northwind', weight: id === 'house' ? '700' : '400', style: 'normal', licenceFile: '/catalog/fonts/NOTICE.txt' },
+  formats: [{ format: 'ttf', url: `/catalog/fonts/${id}.ttf`, checksum: fontChecksum }],
+});
+function fontRoutes(rows: ReturnType<typeof fontRow>[], extra: Record<string, unknown> = {}) {
+  return routes({
+    [`${BASE}/catalog/assets/index.json`]: { ...INDEX, assets: [...INDEX.assets, ...rows] },
+    [`${BASE}/catalog/fonts/NOTICE.txt`]: new Blob(['Northwind notice']),
+    ...Object.fromEntries(rows.map(row => [`${BASE}${row.formats[0]!.url}`, new Blob([fontBytes])])),
+    ...extra,
+  });
+}
+
+test('a hosted system keeps open faces and notices offline, with restricted and unknown faces online only', async () => {
+  const r = await rig();
+  const rows = [fontRow('open', { license: 'OFL-1.1' }), fontRow('house', { license: 'Authorised users only' }), fontRow('missing', {}), fontRow('unreadable', { rights: {} })];
+  const requests: string[] = [];
+  stubFetch(fontRoutes(rows), requests);
+  const rec = await addHostedDesignSystem(r.host as unknown as Parameters<typeof addHostedDesignSystem>[0], BASE);
+  const stored = (await r.assets._exportUserAssets()).filter(asset => asset.type === 'font');
+  assert.equal(stored.length, 1);
+  assert.equal(stored[0]!.meta?.from, 'acme/font/open');
+  assert.deepEqual(Buffer.from(await stored[0]!.blob!.arrayBuffer()), fontBytes);
+  assert.ok(assetRightsNotices(stored[0]!.meta?.rights).includes('Northwind notice'));
+  assert.equal(requests.filter(url => /\/(house|missing|unreadable)\.ttf$/.test(url)).length, 0);
+  await r.registry.setActive(rec.id);
+  const hosted = (await hostedPackFonts(r.db))!;
+  assert.equal(hosted.rows.length, 4);
+  assert.equal(hosted.local.size, 1);
+  registerPackFonts(hosted.rows, undefined, { local: hosted.local, locked: true });
+  try {
+    stubFetch({});
+    const open = packFontFaces().find(face => face.id === 'acme/font/open')!;
+    assert.deepEqual(Buffer.from(await packFontBytes(open)), fontBytes);
+    const house = packFontFaces().find(face => face.id === 'acme/font/house')!;
+    await assert.rejects(packFontBytes(house), /fetch failed/);
+    stubFetch(fontRoutes(rows), requests);
+    assert.deepEqual(Buffer.from(await packFontBytes(house)), fontBytes);
+    assert.equal((await r.assets._exportUserAssets()).filter(asset => asset.type === 'font').length, 1);
+    await r.registry.setActive('shipped');
+    assert.equal(await hostedPackFonts(r.db), null);
+  } finally { registerPackFonts([]); }
+});
+
+test('a hosted refresh removes a formerly copied face when its recorded terms change', async () => {
+  const r = await rig();
+  stubFetch(fontRoutes([fontRow('open', { license: 'OFL-1.1' })]));
+  const rec = await addHostedDesignSystem(r.host as unknown as Parameters<typeof addHostedDesignSystem>[0], BASE);
+  stubFetch(fontRoutes([fontRow('open', { license: 'House licence' })], {
+    [`${BASE}/api/v1/instance`]: manifest({ brand: { ...manifest().brand, checksum: 'sha256-new' } }),
+  }));
+  assert.equal(await refreshHostedDesignSystem(r.host as unknown as Parameters<typeof refreshHostedDesignSystem>[0], rec.id, { force: true }), 'updated');
+  assert.equal((await r.assets._exportUserAssets()).filter(asset => asset.type === 'font').length, 0);
+  await r.registry.setActive(rec.id);
+  const hosted = (await hostedPackFonts(r.db))!;
+  assert.equal(hosted.rows.length, 1);
+  assert.equal(hosted.local.size, 0);
+});
+
+test('hosted fonts require matching checksums and a readable declared notice before a local copy is installed', async () => {
+  for (const extra of [
+    { [`${BASE}/catalog/fonts/open.ttf`]: new Blob(['wrong bytes']) },
+    { [`${BASE}/catalog/fonts/NOTICE.txt`]: () => new Response('', { status: 404 }) },
+  ]) {
+    const r = await rig();
+    stubFetch(fontRoutes([fontRow('open', { license: 'OFL-1.1' })], extra));
+    await assert.rejects(addHostedDesignSystem(r.host as unknown as Parameters<typeof addHostedDesignSystem>[0], BASE), /checksum mismatch|notice fetch failed/);
+    assert.equal((await r.assets._exportUserAssets()).filter(asset => asset.type === 'font').length, 0);
+    assert.deepEqual((await r.registry.list()).map(system => system.id), ['shipped']);
+  }
+});
+
+test('a hosted catalog does not copy a companion system font or a font referenced as a token asset', async () => {
+  const r = await rig();
+  const face = fontRow('house', { license: 'Authorised users only' });
+  const companion = { ...fontRow('open', { license: 'OFL-1.1' }), id: 'harbour/font/open' };
+  const requests: string[] = [];
+  stubFetch(fontRoutes([face, companion], {
+    [`${BASE}/catalog/assets/index.json`]: { ...INDEX, assets: [...INDEX.assets, face, companion], companionDesignSystems: [{ label: 'Harbour', tokens: 'harbour/tokens/brand', assets: ['harbour/'] }] },
+    [`${BASE}/catalog/assets/acme/tokens/brand.json`]: { ...TOKENS_DOC, face: { $type: 'asset', $value: face.id } },
+  }), requests);
+  const rec = await addHostedDesignSystem(r.host as unknown as Parameters<typeof addHostedDesignSystem>[0], BASE);
+  assert.equal((await r.assets._exportUserAssets()).filter(asset => asset.type === 'font').length, 0);
+  assert.equal(requests.filter(url => /\.ttf$/.test(url)).length, 0);
+  await r.registry.setActive(rec.id);
+  assert.equal((await hostedPackFonts(r.db))!.rows.length, 1);
 });

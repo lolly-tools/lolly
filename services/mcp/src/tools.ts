@@ -744,7 +744,12 @@ async function validateToolInputs(manifest: ToolManifest, inputs: Record<string,
         ...(item.artboardId ? { artboardId: item.artboardId } : {}),
       };
       if (item.severity === 'error') errors.push(issue);
-      else if (item.severity === 'warn') warnings.push(issue);
+      else if (item.severity === 'warn') {
+        // The input validation already gave this warning without its id; keep the one that carries the id.
+        const same = warnings.findIndex(w => w.path === issue.path && w.message === issue.message);
+        if (same >= 0) warnings.splice(same, 1, issue);
+        else warnings.push(issue);
+      }
       else info.push(issue);
     }
   }
