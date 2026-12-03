@@ -25,7 +25,7 @@ test('MCP includes compressed emoji packs without also forcing raw bundles into 
     'profiles.json', 'community/emoji-packs/index.json',
     'skills/lolly/SKILL.md', 'skills/lolly/reference/design-system.md',
     'community/agenda/tool.json', 'community/agenda/presentation.js',
-    'community/street-map/data/example.json', 'community/_shared/design-renderer.js',
+    'community/street-map/data/example.json', 'community/_shared/math.js',
     'brands/lolly-start/tools/voice-recorder/tool.json',
     'brands/lolly-start/catalog/assets/index.json', 'brands/lolly-start/catalog/fonts/ttf/example.ttf',
     'brands/lolly-start/catalog/tools/index.json', 'brands/lolly-start/catalog/previews/agenda.svg',

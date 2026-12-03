@@ -62,16 +62,16 @@ export function analyseIsolation(hooksSource: string | null | undefined): Isolat
   const src = codeOnly(hooksSource ?? '');
   const realmBound: { name: string; line: number }[] = [];
   for (const name of REALM_BOUND_GLOBALS) {
-    // A bare identifier, not a property (`host.window`, `foo.document`) and not
-    // a `typeof`-guarded probe on its own.
-    const re = new RegExp(`(?<![\\w$.])${name}(?![\\w$])`);
+    // A bare identifier, not a property (`host.window`, `foo.document`), not an
+    // object literal key (`{ screen: 1 }`), and not a `typeof`-guarded probe.
+    const re = new RegExp(`(?<![\\w$.])${name}(?![\\w$]|\\s*:(?!:))`);
     const m = re.exec(src);
     if (!m) continue;
     const before = src.slice(Math.max(0, m.index - 12), m.index);
     if (/typeof\s+$/.test(before)) {
       // `typeof document !== 'undefined'` alone is a guard; count it only when
       // the same name is also used unguarded elsewhere.
-      const again = new RegExp(`(?<![\\w$.])${name}(?![\\w$])`, 'g');
+      const again = new RegExp(`(?<![\\w$.])${name}(?![\\w$]|\\s*:(?!:))`, 'g');
       let unguarded = false;
       for (const mm of src.matchAll(again)) {
         if (!/typeof\s+$/.test(src.slice(Math.max(0, mm.index - 12), mm.index))) { unguarded = true; break; }

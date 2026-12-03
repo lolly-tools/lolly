@@ -79,3 +79,9 @@ test('every runtime the chokepoint makes holds its still exports from the first 
   assert.equal(made, 2, 'createToolRuntime and createInteractiveToolRuntime');
   assert.equal(held, made, 'each one is wrapped and handed the tool');
 });
+
+test('createToolRuntime routes isolate: true tools through withHookPolicy for off-main-thread renders', () => {
+  const src = readFileSync(path.join(srcDir, 'lib', 'mount-runtime.ts'), 'utf8');
+  assert.match(src, /createRuntime\(tool, host, initialState, withHookPolicy\(tool, opts\)\)/);
+  assert.doesNotMatch(src, /withHookPolicy\(tool, opts, false\)/);
+});

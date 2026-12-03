@@ -10,6 +10,7 @@
   "tags": ["audio", "video", "voice", "denoise", "noise", "hum", "de-ess", "click", "reverb", "repair", "normalize", "loudness", "lufs", "silence", "wav", "mp3", "m4a", "opus"],
   "a11yLabel": "Audio cleanup for {{fileName}}",
   "render": { "width": 820, "height": 620, "formats": ["wav", "mp3", "m4a", "opus", "mp4", "webm"], "export": false, "layout": "canvas", "actions": [] },
+  "isolate": true,
   "hooks": { "onInit": true, "onInput": true, "exportFile": true },
   "inputs": [
     { "id": "source", "label": "Audio or video", "type": "file", "accept": ["audio/*", "video/*", ".wav", ".mp3", ".m4a", ".opus", ".ogg", ".mp4", ".mov", ".webm"], "maxSize": 536870912, "help": "Decoded and processed locally. A video keeps its picture while its audio track is replaced." },

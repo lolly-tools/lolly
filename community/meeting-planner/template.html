@@ -715,7 +715,7 @@
 
   /* ── Load D3 → TopoJSON → world data → boot ─────────────────────────── */
   var LIB = '/tools/meeting-planner/lib/';
-  loadScript(LIB + 'd3.min.js', function() { return !!window.d3; })
+  loadScript('/tools/chart/lib/d3.min.js', function() { return !!window.d3; })
   .then(function() {
     return loadScript(LIB + 'topojson.min.js', function() { return !!window.topojson; });
   }).then(function() {

@@ -10,6 +10,7 @@
   "tags": ["video", "audio", "trim", "cut", "clip", "mp4", "webm", "gif", "extract audio", "mute", "rotate", "poster frame", "thumbnail", "contact sheet", "compress video", "share"],
   "a11yLabel": "Media trimmer for {{fileName}}",
   "render": { "width": 860, "height": 620, "formats": ["mp4", "webm", "gif", "m4a", "opus", "wav", "jpg", "png"], "export": false, "layout": "canvas", "actions": [] },
+  "isolate": true,
   "hooks": { "onInit": true, "onInput": true, "exportFile": true },
   "inputs": [
     { "id": "source", "label": "Audio or video", "type": "file", "accept": ["audio/*", "video/*", ".mp4", ".mov", ".webm", ".mkv", ".wav", ".mp3", ".m4a", ".ogg", ".opus"], "maxSize": 1073741824, "help": "Read and converted locally. Large files can take a while when the picture needs re-encoding." },

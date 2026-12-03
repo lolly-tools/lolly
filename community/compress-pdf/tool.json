@@ -20,6 +20,7 @@
     "layout": "canvas",
     "actions": []
   },
+  "isolate": true,
   "hooks": {
     "onInit": true,
     "onInput": true,

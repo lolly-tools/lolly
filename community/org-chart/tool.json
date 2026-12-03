@@ -23,6 +23,7 @@
     "transparentBg": true,
     "printMarks": false
   },
+  "isolate": true,
   "hooks": { "onInit": true, "onInput": true },
   "inputs": [
     {

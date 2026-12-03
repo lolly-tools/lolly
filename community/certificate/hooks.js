@@ -30,7 +30,6 @@ function brandLogoWarning(missing) {
 }
 // === /lolly:shared brand-logo ===
 
-// === lolly:shared certificate-i18n - generated from community/_shared/certificate-i18n.js; edit there and run pnpm run sync:shared ===
 // The words the Certificate prints, by language. Keys are the English source text;
 // a language or a string missing from the table prints in English, and the hook
 // then formats the date in English too, so a sheet is never half translated.
@@ -438,7 +437,6 @@ function ctText(text, lang) {
   var table = Object.prototype.hasOwnProperty.call(CT_TEXT, lang) ? CT_TEXT[lang] : null;
   return table && Object.prototype.hasOwnProperty.call(table, text) && table[text] ? table[text] : text;
 }
-// === /lolly:shared certificate-i18n ===
 
 /* global host */
 /**

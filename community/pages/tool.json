@@ -10,6 +10,7 @@
   "tags": ["pdf", "pages", "reorder", "rotate", "extract", "delete", "merge", "split", "images", "photos", "jpg", "png", "compress", "shrink", "optimize", "reduce", "size", "document", "scan", "image", "downsample", "privacy", "sign", "signature", "initials", "date", "credential", "lock", "password"],
   "a11yLabel": "{{default a11yName \"PDF page manager\"}} for {{fileName}}",
   "render": { "width": 820, "height": 650, "formats": ["pdf", "zip"], "export": false, "layout": "canvas", "actions": [] },
+  "isolate": true,
   "hooks": { "onInit": true, "onInput": true, "exportFile": true },
   "inputs": [
     { "id": "source", "label": "PDFs and images", "type": "file", "multiple": true,

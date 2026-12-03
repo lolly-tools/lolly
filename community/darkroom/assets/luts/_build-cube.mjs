@@ -63,7 +63,10 @@ function sample(raw, r, g, b) {
   }
   return out;
 }
-const f6 = (v) => (Math.round(Math.max(0, Math.min(1, v)) * 1e6) / 1e6).toFixed(6);
+const f4 = (v) => {
+  const r = Math.round(Math.max(0, Math.min(1, v)) * 1e4) / 1e4;
+  return r === 0 ? '0' : r === 1 ? '1' : String(r);
+};
 
 for (const { src, id, title } of MAP) {
   const raw = decodeRaw(join(SRC, `${src}.tif`));
@@ -78,7 +81,7 @@ for (const { src, id, title } of MAP) {
   ];
   for (let bi = 0; bi < N; bi++) for (let gi = 0; gi < N; gi++) for (let ri = 0; ri < N; ri++) {
     const [r, g, b] = sample(raw, ri / (N - 1), gi / (N - 1), bi / (N - 1));
-    lines.push(`${f6(r)} ${f6(g)} ${f6(b)}`);
+    lines.push(`${f4(r)} ${f4(g)} ${f4(b)}`);
   }
   writeFileSync(join(OUT, `${id}.cube`), lines.join('\n') + '\n');
   console.log(`wrote ${id}.cube  (from ${src}.tif)`);

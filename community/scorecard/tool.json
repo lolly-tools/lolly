@@ -17,6 +17,7 @@
     "actions": ["copy", "download", "save"],
     "sectionIcons": { "Treatment": "paintbrush", "Scores": "sliders", "Style": "palette" }
   },
+  "isolate": true,
   "hooks": { "onInit": true, "onInput": true },
   "inputs": [
     {

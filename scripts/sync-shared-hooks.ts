@@ -42,15 +42,17 @@ const SHARED_DIR = join(ROOT, 'community', '_shared');
 // file can collide with `// === lolly:shared`.
 const BEGIN_RE = /^\/\/ === lolly:shared (\S+)(?: - (.*))? ===$/;
 const END_RE = /^\/\/ === \/lolly:shared (\S+) ===$/;
-// Optional `generated from community/_shared/<file>` reference in a consumer's
+// Optional `generated from community/.../_shared/<file>` reference in a consumer's
 // begin-marker tail - when present it must name the region's actual source file.
-const SOURCE_REF_RE = /generated from community\/_shared\/([\w.-]+)/;
+const SOURCE_REF_RE = /generated from (community\/(?:[\w-]+\/)?_shared\/[\w.-]+)/;
 
 export interface SharedRegion {
   /** Region name (globally unique across all _shared files). */
   name: string;
-  /** Basename of the canonical file, e.g. "overlay.js". */
+  /** Basename of the canonical file, e.g. "math.js". */
   file: string;
+  /** Repo-relative path of the canonical file, e.g. "community/_shared/math.js". */
+  relPath: string;
   /** Region content: the lines BETWEEN the markers, joined with \n (no trailing \n). */
   content: string;
 }
@@ -107,20 +109,33 @@ function parseRegions(text: string, rel: string): ParsedRegion[] {
   return regions;
 }
 
-/** Load the canonical regions from community/_shared/*.js. Throws on duplicates. */
+/** Load the canonical regions from community/_shared/*.js and community/<tool>/_shared/*.js. Throws on duplicates. */
 export function loadSharedRegions(): Map<string, SharedRegion> {
   const out = new Map<string, SharedRegion>();
-  if (!existsSync(SHARED_DIR)) return out;
-  for (const file of readdirSync(SHARED_DIR).sort()) {
-    if (!file.endsWith('.js')) continue;
-    const rel = `community/_shared/${file}`;
-    const text = readFileSync(join(SHARED_DIR, file), 'utf8');
-    for (const region of parseRegions(text, rel)) {
-      const prev = out.get(region.name);
-      if (prev) {
-        throw new Error(`duplicate canonical region "${region.name}" in ${rel} (already defined in community/_shared/${prev.file})`);
+  const dirs: Array<{ abs: string; relPrefix: string }> = [];
+  if (existsSync(SHARED_DIR)) dirs.push({ abs: SHARED_DIR, relPrefix: 'community/_shared' });
+  const communityDir = join(ROOT, 'community');
+  if (existsSync(communityDir)) {
+    for (const entry of readdirSync(communityDir).sort()) {
+      if (entry.startsWith('.') || entry.startsWith('_') || entry === 'node_modules') continue;
+      const toolShared = join(communityDir, entry, '_shared');
+      if (existsSync(toolShared) && statSync(toolShared).isDirectory()) {
+        dirs.push({ abs: toolShared, relPrefix: `community/${entry}/_shared` });
       }
-      out.set(region.name, { name: region.name, file, content: region.content });
+    }
+  }
+  for (const { abs, relPrefix } of dirs) {
+    for (const file of readdirSync(abs).sort()) {
+      if (!file.endsWith('.js')) continue;
+      const rel = `${relPrefix}/${file}`;
+      const text = readFileSync(join(abs, file), 'utf8');
+      for (const region of parseRegions(text, rel)) {
+        const prev = out.get(region.name);
+        if (prev) {
+          throw new Error(`duplicate canonical region "${region.name}" in ${rel} (already defined in ${prev.relPath})`);
+        }
+        out.set(region.name, { name: region.name, file, relPath: rel, content: region.content });
+      }
     }
   }
   return out;
@@ -194,11 +209,11 @@ export function verifySharedRegions(): string[] {
         continue;
       }
       const ref = region.tail ? SOURCE_REF_RE.exec(region.tail) : null;
-      if (ref && ref[1] !== canon.file) {
-        errors.push(`${rel}:${region.beginLine + 1}: region "${region.name}" claims community/_shared/${ref[1]} but its canonical source is community/_shared/${canon.file}`);
+      if (ref && ref[1] !== canon.relPath) {
+        errors.push(`${rel}:${region.beginLine + 1}: region "${region.name}" claims ${ref[1]} but its canonical source is ${canon.relPath}`);
       }
       if (region.content !== canon.content) {
-        errors.push(`${rel}:${region.beginLine + 1}: region "${region.name}" drifted from community/_shared/${canon.file} - edit the canonical file and run \`pnpm run sync:shared\``);
+        errors.push(`${rel}:${region.beginLine + 1}: region "${region.name}" drifted from ${canon.relPath} - edit the canonical file and run \`pnpm run sync:shared\``);
       }
     }
   }
@@ -230,8 +245,8 @@ function sync(): void {
         throw new Error(`${rel}:${region.beginLine + 1}: region "${region.name}" has no canonical source in community/_shared/`);
       }
       const ref = region.tail ? SOURCE_REF_RE.exec(region.tail) : null;
-      if (ref && ref[1] !== canon.file) {
-        throw new Error(`${rel}:${region.beginLine + 1}: region "${region.name}" claims community/_shared/${ref[1]} but its canonical source is community/_shared/${canon.file}`);
+      if (ref && ref[1] !== canon.relPath) {
+        throw new Error(`${rel}:${region.beginLine + 1}: region "${region.name}" claims ${ref[1]} but its canonical source is ${canon.relPath}`);
       }
       consumersByRegion.set(region.name, (consumersByRegion.get(region.name) ?? 0) + 1);
       if (region.content === canon.content) continue;

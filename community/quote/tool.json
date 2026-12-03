@@ -15,6 +15,7 @@
     "actions": ["copy", "download", "save"],
     "sectionIcons": { "Treatment": "paintbrush", "Totals": "hash", "Style": "palette" }
   },
+  "isolate": true,
   "hooks": { "onInit": true, "onInput": true },
   "inputs": [
     {

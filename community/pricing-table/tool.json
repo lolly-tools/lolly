@@ -257,6 +257,7 @@
       "section": "Treatment"
     }
   ],
+  "isolate": true,
   "hooks": {
     "onInit": true,
     "onInput": true

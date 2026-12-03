@@ -39,9 +39,10 @@ test('mentions in comments, strings and property positions are not uses; a lone 
   assert.equal(b.clean, false, 'a guarded probe followed by a real use is a use');
 });
 
-test('every realm-bound name is a bare identifier check, so host.<name> never matches', () => {
+test('every realm-bound name is a bare identifier check, so host.<name> and object keys never match', () => {
   for (const name of REALM_BOUND_GLOBALS) {
     assert.equal(analyseIsolation(`function onInit({ host }) { return host.${name}; }`).clean, true, name);
+    assert.equal(analyseIsolation(`const map = { ${name}: 1 };`).clean, true, `${name} key`);
   }
 });
 

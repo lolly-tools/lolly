@@ -255,14 +255,14 @@ async function previews(host, fs, docs, v) {
   var windowStart = Math.min(Math.max(0, Math.round(Number(v.previewPage) || 1) - 1), Math.max(0, order.length - 1));
   var visible = order.slice(windowStart, windowStart + PREVIEW_PAGE_CAP), pages = [], unavailable = false;
   for (var d = 0; d < documents.length; d++) {
-    var document = documents[d];
-    var wanted = visible.filter(function (n) { return n > document.offset && n <= document.offset + document.total; })
-      .map(function (n) { return n - document.offset; }).filter(function (n) { return !document.cache.has(n); });
+    var item = documents[d];
+    var wanted = visible.filter(function (n) { return n > item.offset && n <= item.offset + item.total; })
+      .map(function (n) { return n - item.offset; }).filter(function (n) { return !item.cache.has(n); });
     if (wanted.length) {
       try {
         var rendered = await host.pdf.pages(docs[d].bytes, { maxPages: PREVIEW_PAGE_CAP, pageNumbers: wanted });
-        rendered.pages.forEach(function (p) { document.cache.set(p.page, p); });
-        while (document.cache.size > 90) document.cache.delete(document.cache.keys().next().value);
+        rendered.pages.forEach(function (p) { item.cache.set(p.page, p); });
+        while (item.cache.size > 90) item.cache.delete(item.cache.keys().next().value);
       } catch (e) { unavailable = true; }
     }
   }
