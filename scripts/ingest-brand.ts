@@ -61,6 +61,8 @@ import {
   assembleTokenSetFiles, coerceTokensDoc, extractPenpotProject, summarizeTokensDoc, tokenColourImportProblem,
 } from '../engine/src/brand-import.ts';
 import { brandSystemReadingOf } from '../engine/src/brand-system.ts';
+import { apcaContrast } from '../engine/src/color-tools.ts';
+import { interfaceRoomOf } from '../engine/src/interface-room.ts';
 import type { TokensExtraction } from '../engine/src/brand-import.ts';
 // The version ledger (plans/97 section 6a) is read and rewritten through the ONE shared
 // model, never by hand: a pack's published versions have to mean the same thing
@@ -703,6 +705,9 @@ async function main(): Promise<void> {
     ...versions.flatMap(version => brandSystemReadingOf(version.doc).problems.map(problem => `${version.slug}: ${problem.message}`)),
   ];
   if (problems.length) fail(problems.join('\n'));
+  for (const issue of interfaceRoomOf(extraction.doc, { lc: (t, g) => Math.abs(apcaContrast(t, g)) }).issues) {
+    console.warn(`⚠ interface room: ${issue}`);
+  }
   const summary = summarizeTokensDoc(extraction.doc);
   const colourProblem = tokenColourImportProblem(summary);
   if (colourProblem) fail(colourProblem);

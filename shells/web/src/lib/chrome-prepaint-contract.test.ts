@@ -43,21 +43,23 @@ interface Run {
   inserted: Array<{ el: FakeEl; ref: unknown }>;
   props: Map<string, string>;
   dataset: Record<string, string>;
+  attrs: Map<string, string>;
   meta: { content: string };
 }
 
-/** Run the theme script with `storage` as localStorage. */
-function run(storage: Record<string, string | undefined>): Run {
+/** Run the theme script with `storage` as localStorage, on an OS in dark mode with `osDark`. */
+function run(storage: Record<string, string | undefined>, opts: { osDark?: boolean } = {}): Run {
   const store = new Map(Object.entries(storage).filter((e): e is [string, string] => e[1] !== undefined));
   const props = new Map<string, string>();
   const dataset: Record<string, string> = { theme: 'light' }; // index.html ships data-theme="light"
   const inserted: Run['inserted'] = [];
+  const attrs = new Map<string, string>();
   const html = {
     dataset,
     lang: 'en',
     dir: 'ltr',
     style: { setProperty: (name: string, value: string) => { props.set(name, value); } },
-    setAttribute: () => { /* data-jelly-motion, data-perf-ui: not under test */ },
+    setAttribute: (name: string, value: string) => { attrs.set(name, value); },
     insertBefore: (el: FakeEl, ref: unknown) => { inserted.push({ el, ref }); return el; },
   };
   const head = { parentNode: html, nextSibling: null };
@@ -71,9 +73,9 @@ function run(storage: Record<string, string | undefined>): Run {
   };
   const localStorage = { getItem: (key: string) => store.get(key) ?? null };
   runInNewContext(THEME_SCRIPT, {
-    document, localStorage, matchMedia: () => ({ matches: false }), location: { hash: '', search: '' }, URLSearchParams,
+    document, localStorage, matchMedia: (q: string) => ({ matches: !!opts.osDark && q.includes('dark') }), location: { hash: '', search: '' }, URLSearchParams,
   });
-  return { inserted, props, dataset, meta };
+  return { inserted, props, dataset, attrs, meta };
 }
 
 /** The restored sheet's text, or null when nothing was restored. */
@@ -105,6 +107,17 @@ const VIOLET_CHROME: PackChrome = {
   issues: [],
 };
 
+/** An interface accent of its own in each theme over Lolly Start's primaries
+ *  (plan 384 M4): the sheet states it with selectors the script already lists. */
+const ACCENTED: PackChrome = { ...NEWSPRINT, accent: { light: '#0d7f73', dark: '#ffb547' } };
+/** A room derived from a design system's surface, text and muted (plan 384 M2). */
+const DERIVED: PackChrome = {
+  light: deriveChrome('light', { page: '#f4ecde', ink: '#2e2318', 'muted-ink': '#75614c' })!,
+  dark: deriveChrome('dark', { page: '#1e1813', ink: '#f3e9da', 'muted-ink': '#ad9a84' })!,
+  unsaved: {},
+  issues: [],
+};
+
 const OPAL = await (async () => {
   const doc = JSON.parse(readFileSync(new URL('../../../../tests/fixtures/pack-chrome/opal.json', import.meta.url), 'utf8'));
   const tokens = {
@@ -126,6 +139,8 @@ const SHEETS: Record<string, string> = {
   'opal with its own danger red': chromeBrandCss(OPAL.light, OPAL.dark, OPAL.chrome, '#a43427'),
   'violet with brand chrome': chromeBrandCss(VIOLET[0], VIOLET[1], VIOLET_CHROME),
   'amber, whose light accent needs repair': chromeBrandCss({ primary: '#eab308', onPrimary: null }, { primary: '#eab308', onPrimary: null }),
+  'violet with an interface accent of its own': chromeBrandCss(VIOLET[0], VIOLET[1], ACCENTED),
+  'a room derived from the surface': chromeBrandCss(VIOLET[0], VIOLET[1], DERIVED),
 };
 
 const selectorsOf = (css: string): string[] => [...css.matchAll(/^([^\s{}][^{}\n]*) \{$/gm)].map((m) => m[1]!);
@@ -238,4 +253,34 @@ test("the address bar takes the pack's page for the active theme, and only brand
   assert.equal(run({ [CHROME_CACHE_KEY]: violet, theme: 'brand' }).meta.content, hsl('#241c38'));
   // A sheet with no chrome for the active theme leaves the static colour alone.
   assert.equal(run({ [CHROME_CACHE_KEY]: SHEETS.suse }).meta.content, '#033633');
+});
+
+// ── 4. The opening mode and the depth (plan 384 M3, M4) ──────────────────────
+
+test("the opening theme is the person's choice, then the design system's mode, then the OS scheme", () => {
+  assert.equal(run({}).dataset.theme, 'light', 'nothing stored, a light OS');
+  assert.equal(run({}, { osDark: true }).dataset.theme, 'dark', 'nothing stored, a dark OS');
+  assert.equal(run({ 'brand-mode': 'dark' }).dataset.theme, 'dark', 'a dark-first design system on a light OS');
+  assert.equal(run({ 'brand-mode': 'light' }, { osDark: true }).dataset.theme, 'light', 'a stated mode beats the OS scheme (D8 a)');
+  assert.equal(run({ 'brand-mode': 'dark', theme: 'light' }).dataset.theme, 'light', "the person's choice beats the mode");
+  assert.equal(run({ 'brand-mode': 'brand' }).dataset.theme, 'light', 'a mode takes light or dark only');
+  assert.equal(run({ 'brand-mode': '<script>' }, { osDark: true }).dataset.theme, 'dark', 'a corrupt mirror falls through to the OS');
+});
+
+test('a stated depth is put on <html> before paint, and steps aside under High contrast', () => {
+  assert.equal(run({ 'brand-depth': 'flat' }).attrs.get('data-ui-depth'), 'flat');
+  assert.equal(run({ 'brand-depth': 'lit' }).attrs.get('data-ui-depth'), 'lit');
+  assert.equal(run({}).attrs.has('data-ui-depth'), false, 'absent unless stated');
+  assert.equal(run({ 'brand-depth': 'shadowless' }).attrs.has('data-ui-depth'), false, 'only the two words');
+  assert.equal(run({ 'brand-depth': 'flat', 'lolly-a11y': JSON.stringify({ highContrast: true }) }).attrs.has('data-ui-depth'), false);
+});
+
+test('an interface accent restates the semantic primary under High contrast light, so the accent steps aside', () => {
+  const css = SHEETS['violet with an interface accent of its own']!;
+  const light = css.split('\n}\n').find((b) => b.startsWith(':root, [data-theme="light"] {'))!;
+  assert.ok(light.includes(`--primary: ${hexToHslTriple('#0d7f73')};`), 'the light accent leads the chrome');
+  const hc = css.split('\n}\n').find((b) => b.startsWith('html[data-a11y-contrast="high"]:not([data-theme="dark"]):not([data-theme="brand"]) {'))!;
+  assert.ok(hc?.includes(`--primary: ${hexToHslTriple(VIOLET[0].primary)};`), hc);
+  const dark = css.split('\n}\n').find((b) => b.startsWith('[data-theme="dark"] {'))!;
+  assert.ok(dark.includes(`--primary: ${hexToHslTriple('#ffb547')};`), 'the dark accent leads the dark chrome');
 });

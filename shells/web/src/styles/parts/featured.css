@@ -102,6 +102,10 @@
    subtle wash from the base rule (its primary is the dark SUSE teal). */
 [data-theme="dark"] .featured-viewport { --spot: hsl(var(--primary) / .22); }
 [data-theme="brand"] .featured-viewport { --spot: hsl(var(--primary) / .18); }
+html[data-ui-depth="flat"] .featured-viewport { background-image: none; }
+html[data-ui-depth="flat"] .ftile-link { background: none; }
+html[data-ui-depth="flat"] .ftile-stage::after { display: none; }
+html[data-ui-depth="flat"] .ftile-img { filter: none; }
 .featured-viewport::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .featured-viewport[data-focus-by="pointer"]:focus-visible { outline: none; }
 .featured.is-grabbing .featured-viewport { cursor: grabbing; }

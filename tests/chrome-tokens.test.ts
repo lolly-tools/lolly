@@ -99,10 +99,10 @@ test('the radius scale is derived from the one brand shape source, including zer
   assert.match(block, /--radius-sm: calc\(var\(--radius\) \* \.5\);/);
   assert.match(block, /--radius-md: calc\(var\(--radius\) \* \.75\);/);
   assert.match(block, /--radius-lg: var\(--radius\);/);
-  // Crucially this cannot stay `999px`: when shape.radius is 0, pills and
-  // circles must collapse to straight corners with every other component.
+  // When shape.radius is 0, pills collapse to straight corners; round stays 999px
+  // so radio buttons and circular controls remain circular (plan 384, D6).
   assert.match(block, /--radius-pill: calc\(var\(--radius\) \* 999\);/);
-  assert.match(block, /--radius-round: calc\(var\(--radius\) \* 999\);/);
+  assert.match(block, /--radius-round: 999px;/);
 });
 
 test('the spacing scale is derived from one brand rhythm source', () => {

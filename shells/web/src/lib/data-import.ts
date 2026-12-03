@@ -19,7 +19,7 @@
 import '../styles/parts/storage.css';
 import { t, tRaw, tn } from '../i18n.ts';
 import { playSfx } from './sfx.ts';
-import { applyTheme } from '../theme.ts';
+import { applyTheme, hasStoredTheme, openingTheme } from '../theme.ts';
 import { registerUserFonts, type UserFontsHost } from '../user-fonts.ts';
 import { applyChromeBrandVars } from '../brand-vars.ts';
 import { backupImportLine } from './backup-summary.ts';
@@ -155,7 +155,7 @@ export async function refreshAfterDataImport(host: unknown): Promise<void> {
   h.tokens?.bust?.();
   await registerUserFonts(host as UserFontsHost).catch(() => { /* faces load at next boot */ });
   void applyChromeBrandVars(host as Parameters<typeof applyChromeBrandVars>[0]);
-  applyTheme(localStorage.getItem('theme') || 'light');
+  applyTheme(openingTheme(), true, hasStoredTheme());
 }
 
 /**

@@ -1,0 +1,199 @@
+{
+  "$description": "Nightjar Labs, an invented software studio, for the interface room fixtures (plan 384). The app opens dark (lolly.ui.mode), and the interface has an accent of its own in each theme beside the violet brand colour: teal in light, amber in dark.",
+  "$metadata": {
+    "tokenSetOrder": [
+      "base",
+      "light",
+      "dark"
+    ]
+  },
+  "$themes": [
+    {
+      "name": "light",
+      "selectedTokenSets": {
+        "base": "enabled",
+        "light": "enabled"
+      },
+      "$extensions": {
+        "com.suse.lolly": {
+          "axis": {
+            "kind": "mode"
+          }
+        }
+      }
+    },
+    {
+      "name": "dark",
+      "selectedTokenSets": {
+        "base": "enabled",
+        "dark": "enabled"
+      },
+      "$extensions": {
+        "com.suse.lolly": {
+          "axis": {
+            "kind": "mode"
+          }
+        }
+      }
+    }
+  ],
+  "base": {
+    "color": {
+      "$type": "color",
+      "brand": {
+        "violet": {
+          "$value": "#6a3df0",
+          "$description": "Violet"
+        },
+        "lilac": {
+          "$value": "#a68bff",
+          "$description": "Lilac"
+        },
+        "white": {
+          "$value": "#ffffff",
+          "$description": "White"
+        },
+        "ink": {
+          "$value": "#151826",
+          "$description": "Ink"
+        },
+        "mist": {
+          "$value": "#f6f7fb",
+          "$description": "Mist"
+        },
+        "slate": {
+          "$value": "#565c70",
+          "$description": "Slate"
+        },
+        "fog": {
+          "$value": "#d9dce6",
+          "$description": "Fog"
+        },
+        "teal": {
+          "$value": "#0d7f73",
+          "$description": "Teal"
+        },
+        "amber": {
+          "$value": "#ffb547",
+          "$description": "Amber"
+        },
+        "midnight": {
+          "$value": "#11131c",
+          "$description": "Midnight"
+        },
+        "moon": {
+          "$value": "#e8eaf4",
+          "$description": "Moon"
+        },
+        "pewter": {
+          "$value": "#8d93a8",
+          "$description": "Pewter"
+        },
+        "graphite": {
+          "$value": "#2a2e3d",
+          "$description": "Graphite"
+        }
+      }
+    },
+    "font": {
+      "$type": "fontFamily",
+      "brand": {
+        "$value": "SUSE"
+      }
+    },
+    "asset": {
+      "logo": {
+        "horizontal-primary": {
+          "$type": "asset",
+          "$value": "interface-rooms/dark-first/logo"
+        },
+        "horizontal-primary-reverse": {
+          "$type": "asset",
+          "$value": "interface-rooms/dark-first/logo-reverse"
+        }
+      }
+    },
+    "shape": {
+      "radius": {
+        "$type": "dimension",
+        "$value": "10px"
+      }
+    },
+    "lolly": {
+      "ui": {
+        "mode": {
+          "$type": "string",
+          "$value": "dark"
+        }
+      }
+    }
+  },
+  "light": {
+    "color": {
+      "$type": "color",
+      "semantic": {
+        "primary": {
+          "$value": "{color.brand.violet}"
+        },
+        "on-primary": {
+          "$value": "{color.brand.white}"
+        },
+        "secondary": {
+          "$value": "{color.brand.teal}"
+        },
+        "surface": {
+          "$value": "{color.brand.mist}"
+        },
+        "text": {
+          "$value": "{color.brand.ink}"
+        },
+        "muted": {
+          "$value": "{color.brand.slate}"
+        },
+        "edge": {
+          "$value": "{color.brand.fog}"
+        }
+      },
+      "chrome": {
+        "accent": {
+          "$value": "{color.brand.teal}",
+          "$description": "The interface's own accent in light: teal, the product colour."
+        }
+      }
+    }
+  },
+  "dark": {
+    "color": {
+      "$type": "color",
+      "semantic": {
+        "primary": {
+          "$value": "{color.brand.lilac}"
+        },
+        "on-primary": {
+          "$value": "{color.brand.ink}"
+        },
+        "secondary": {
+          "$value": "{color.brand.amber}"
+        },
+        "surface": {
+          "$value": "{color.brand.midnight}"
+        },
+        "text": {
+          "$value": "{color.brand.moon}"
+        },
+        "muted": {
+          "$value": "{color.brand.pewter}"
+        },
+        "edge": {
+          "$value": "{color.brand.graphite}"
+        }
+      },
+      "chrome": {
+        "accent": {
+          "$value": "{color.brand.amber}",
+          "$description": "The interface's own accent in dark: amber."
+        }
+      }
+    }
+  }
+}

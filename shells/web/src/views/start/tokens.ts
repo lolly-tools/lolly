@@ -28,7 +28,7 @@ import type { TokenRoleProposal } from '../../lib/brand-propose.ts';
 import { PAGE_FOLDER_MAX_BYTES, PAGE_FOLDER_MAX_FILES, readBrandPageFolder, readDesignMdSource } from '../../lib/design-system/sources/declared.ts';
 import { openLollyFile } from '../../lib/drop-router.ts';
 import { playSfx } from '../../lib/sfx.ts';
-import { applyTheme } from '../../theme.ts';
+import { applyTheme, hasStoredTheme, openingTheme } from '../../theme.ts';
 import { carryUserFontTokens, installGoogleFont } from '../../user-fonts.ts';
 import { escape as escapeText } from '../../utils.ts';
 import { FONT_NAME, IMAGE_NAME, PDF_NAME } from './shared.ts';
@@ -341,7 +341,7 @@ export async function handleImportFile(start: StartCtx, file: File): Promise<voi
       await start.editor.importPack(fileRoute.files);
       // The pack carries its own theme preference (prefs.json → localStorage);
       // apply it, same as the old wizard's pack path did.
-      applyTheme(localStorage.getItem('theme') || 'light');
+      applyTheme(openingTheme(), true, hasStoredTheme());
       markWelcomeDismissed();
       void start.exporting.refreshHead();
       if (!shell.isConnected) return;

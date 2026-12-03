@@ -407,6 +407,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `inputs.ts` | Builds a runtime input model from a tool manifest. | yes | indirect | – |
 | `intent-record.ts` | From a resolved intent to the record a file carries (plan 350 W4b). | yes | indirect | – |
 | `intent.ts` | Visual intent: a caller states what a piece has to do, and this module chooses the tool for each surface, fills its inputs from the content given and says why (plan 350 W4). | yes | `tests/intent.test.ts` | yes |
+| `interface-room.ts` | The interface room (plan 384): the surfaces and inks an app's own screens wear for one design system, worked out and checked without a document, a stylesheet or a browser, so the web shell, the CLI, a pack build and… | yes | `tests/interface-room.test.ts` | – |
 | `jpeg-segments.ts` | JPEG marker-segment walker and writer - one shared primitive, DOM-free. | yes | `tests/jpeg-segments.test.ts` | – |
 | `jxl-container.ts` | Bounded uncompressed metadata boxes. | no | indirect | – |
 | `jxl.ts` | JPEG XL identity and bounded operation policy. | no | `tests/jxl.test.ts` | yes |

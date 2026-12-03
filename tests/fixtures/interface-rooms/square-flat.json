@@ -1,0 +1,175 @@
+{
+  "$description": "Ruleworks, an invented engineering consultancy, for the interface room fixtures (plan 384). Square corners and a flat manner: hairlines in place of shadows (lolly.ui.depth flat) on a plain white ground.",
+  "$metadata": {
+    "tokenSetOrder": [
+      "base",
+      "light",
+      "dark"
+    ]
+  },
+  "$themes": [
+    {
+      "name": "light",
+      "selectedTokenSets": {
+        "base": "enabled",
+        "light": "enabled"
+      },
+      "$extensions": {
+        "com.suse.lolly": {
+          "axis": {
+            "kind": "mode"
+          }
+        }
+      }
+    },
+    {
+      "name": "dark",
+      "selectedTokenSets": {
+        "base": "enabled",
+        "dark": "enabled"
+      },
+      "$extensions": {
+        "com.suse.lolly": {
+          "axis": {
+            "kind": "mode"
+          }
+        }
+      }
+    }
+  ],
+  "base": {
+    "color": {
+      "$type": "color",
+      "brand": {
+        "white": {
+          "$value": "#ffffff",
+          "$description": "White"
+        },
+        "black": {
+          "$value": "#111111",
+          "$description": "Black"
+        },
+        "lead": {
+          "$value": "#595959",
+          "$description": "Lead"
+        },
+        "rule": {
+          "$value": "#d6d6d6",
+          "$description": "Rule"
+        },
+        "cobalt": {
+          "$value": "#1a3cff",
+          "$description": "Cobalt"
+        },
+        "sky": {
+          "$value": "#7d93ff",
+          "$description": "Sky"
+        },
+        "night": {
+          "$value": "#0b0b0b",
+          "$description": "Night"
+        },
+        "paper": {
+          "$value": "#f2f2f2",
+          "$description": "Paper"
+        },
+        "ash": {
+          "$value": "#a3a3a3",
+          "$description": "Ash"
+        },
+        "iron": {
+          "$value": "#333333",
+          "$description": "Iron"
+        }
+      }
+    },
+    "font": {
+      "$type": "fontFamily",
+      "brand": {
+        "$value": "SUSE"
+      }
+    },
+    "asset": {
+      "logo": {
+        "horizontal-primary": {
+          "$type": "asset",
+          "$value": "interface-rooms/square-flat/logo"
+        },
+        "horizontal-primary-reverse": {
+          "$type": "asset",
+          "$value": "interface-rooms/square-flat/logo-reverse"
+        }
+      }
+    },
+    "shape": {
+      "radius": {
+        "$type": "dimension",
+        "$value": "0px"
+      }
+    },
+    "lolly": {
+      "ui": {
+        "depth": {
+          "$type": "string",
+          "$value": "flat"
+        }
+      }
+    }
+  },
+  "light": {
+    "color": {
+      "$type": "color",
+      "semantic": {
+        "primary": {
+          "$value": "{color.brand.cobalt}"
+        },
+        "on-primary": {
+          "$value": "{color.brand.white}"
+        },
+        "secondary": {
+          "$value": "{color.brand.black}"
+        },
+        "surface": {
+          "$value": "{color.brand.white}"
+        },
+        "text": {
+          "$value": "{color.brand.black}"
+        },
+        "muted": {
+          "$value": "{color.brand.lead}"
+        },
+        "edge": {
+          "$value": "{color.brand.rule}"
+        }
+      }
+    }
+  },
+  "dark": {
+    "color": {
+      "$type": "color",
+      "semantic": {
+        "primary": {
+          "$value": "{color.brand.sky}"
+        },
+        "on-primary": {
+          "$value": "{color.brand.night}"
+        },
+        "secondary": {
+          "$value": "{color.brand.paper}"
+        },
+        "surface": {
+          "$value": "{color.brand.night}"
+        },
+        "text": {
+          "$value": "{color.brand.paper}"
+        },
+        "muted": {
+          "$value": "{color.brand.ash}"
+        },
+        "edge": {
+          "$value": "{color.brand.iron}"
+        }
+      }
+    }
+  }
+}

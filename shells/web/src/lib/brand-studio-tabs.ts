@@ -16,7 +16,7 @@
 import '../styles/parts/asset-shared.css';
 import { closeButtonHtml } from './close-button.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
-import { colorToHex, createTokenSet, isAlias, readColourRoles } from '@lolly/engine';
+import { colorToHex, createTokenSet, interfaceRoomOf, isAlias, readColourRoles } from '@lolly/engine';
 import {
   listStudioTokens, addStudioToken, setStudioTokenValue, deleteStudioToken,
   defaultValueFor, gradientCss, resolveStopHex, formatStudioValue,
@@ -44,7 +44,7 @@ import { isTauriShell } from './instance-choice.ts';
 import { escape } from '../utils.ts';
 import { announce } from '../a11y.ts';
 import { playSfx } from './sfx.ts';
-import { brandFontStack, brandRadiusValue, brandSpaceValue, uiTokenCssValue } from '../brand-vars.ts';
+import { apcaLcAbs, brandFontStack, brandRadiusValue, brandSpaceValue, uiTokenCssValue } from '../brand-vars.ts';
 import type { UiTokenKind } from '../brand-vars.ts';
 import { listLollyUiTokens, lollyUiOverride, lollyUiTokenDocument, removeLollyUiOverride, setLollyUiOverride } from './lolly-ui-tokens.ts';
 
@@ -503,9 +503,11 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
         <p class="be-err" data-tok-err hidden></p>
       </div>
     </section>
+    <div class="note note--warning tk-room-notes" data-tk-room-notes role="status" hidden></div>
     <details class="section-card tk-adv" data-tk-adv="ui">
       <summary class="section-card-summary"><span class="section-card-title">${t('App appearance (advanced)')}</span><span class="section-card-chev" aria-hidden="true">${icon('chevronRight', { size: 16 })}</span></summary>
       <p class="tk-adv-sub">${t('The colours, sizes and shadows Lolly’s own screens use. Change one only if the app chrome should follow your brand.')}</p>
+      <label class="field-toggle tk-adv-choice"><input type="checkbox" class="field-check" data-be-ui-buttons-corners> ${t('Buttons follow the corners')}</label>
       <div class="be-ui-starter" data-be-ui-starter></div>
     </details>
     <details class="section-card tk-adv" data-tk-adv="inspect">
@@ -523,6 +525,8 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
   const uiFold = $<HTMLDetailsElement>('[data-tk-adv="ui"]')!;
   const inspectFold = $<HTMLDetailsElement>('[data-tk-adv="inspect"]')!;
   const uiStarter = $('[data-be-ui-starter]');
+  const roomNotes = $('[data-tk-room-notes]');
+  const buttonsFollow = $<HTMLInputElement>('[data-be-ui-buttons-corners]');
   const showErr = (m: string): void => { if (err) { err.textContent = m; err.hidden = !m; } if (m) announce(m, { assertive: true }); };
   const showHeadErr = (m: string): void => { if (headErr) { headErr.textContent = m; headErr.hidden = !m; } if (m) announce(m, { assertive: true }); };
   const openGroups = new Set<string>();
@@ -1000,12 +1004,43 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
   };
   inspectFold.addEventListener('toggle', () => { if (inspectFold.open) ensureWorkspace(); });
 
+  const renderRoomNotes = (): void => {
+    if (!roomNotes) return;
+    const issues = interfaceRoomOf(ctx.doc(), { lc: apcaLcAbs }).issues;
+    roomNotes.hidden = !issues.length;
+    roomNotes.replaceChildren(...issues.map((line) => {
+      const p = document.createElement('p');
+      p.textContent = line;
+      return p;
+    }));
+  };
+  const syncButtonsFollow = (): void => {
+    if (!buttonsFollow) return;
+    const own = lollyUiOverride(ctx.doc(), ['radius', 'pill']);
+    const val = brandRadiusValue(own?.$value ?? own?.value);
+    buttonsFollow.checked = !!val && val !== '999px';
+  };
+  buttonsFollow?.addEventListener('change', () => {
+    ctx.pushUndo(t('Buttons follow the corners'));
+    if (buttonsFollow.checked) {
+      let corner: string | null = null;
+      try { corner = brandRadiusValue(leadTokenSet(ctx.doc(), 'light').resolve('shape.radius')); } catch { corner = null; }
+      setLollyUiOverride(ctx.doc(), ['radius', 'pill'], 'borderRadius', corner ?? '1rem');
+    } else {
+      removeLollyUiOverride(ctx.doc(), ['radius', 'pill']);
+    }
+    if (uiRendered) renderUiStarter();
+    ctx.persist(true); ctx.notify(); playSfx('click');
+  });
+
   const render = (): void => {
     model = tokensRoomModel(ctx.doc(), ctx.starterIds?.(), ctx.userFontFamilies?.());
     renderExample();
     renderMain();
     for (const d of dials) seedDial(d);
     renderMore();
+    renderRoomNotes();
+    syncButtonsFollow();
     if (uiRendered) renderUiStarter();
     workspace?.refresh();
   };

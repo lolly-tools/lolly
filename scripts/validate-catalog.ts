@@ -96,6 +96,8 @@ import { BROWSER_FREE_FILE, browserFreeStatus, parseBrowserFreeRecord, readBrows
 import { isVersionAssetId, readVersionIndex, DESIGN_VERSION_LATEST } from '../engine/src/design-version.ts';
 import { communicationsOf } from '../engine/src/communications.ts';
 import { brandSystemReadingOf } from '../engine/src/brand-system.ts';
+import { apcaContrast } from '../engine/src/color-tools.ts';
+import { interfaceRoomOf } from '../engine/src/interface-room.ts';
 import { tokensHeadProblems } from './lib/tokens-head.ts';
 import { assetPathProblems, renditionSourceProblems, withRenditionFormats } from './lib/catalog-asset-paths.ts';
 import { parseRateCard, isRateCardError } from '../engine/src/rate-card.ts';
@@ -1459,6 +1461,9 @@ for (const asset of assetsIndex.assets) {
         }
         for (const problem of brandSystemReadingOf(doc).problems) {
           errors.push(`[asset ${asset.id}] brandSystem: ${problem.message}`);
+        }
+        for (const issue of interfaceRoomOf(doc, { lc: (t, g) => Math.abs(apcaContrast(t, g)) }).issues) {
+          warnings.push(`[asset ${asset.id}] interface room: ${issue}`);
         }
         if (!validateTokens(doc)) {
           for (const err of validateTokens.errors ?? []) {

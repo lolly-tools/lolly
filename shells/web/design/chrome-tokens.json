@@ -271,7 +271,7 @@
     }
   },
   "radius": {
-    "$description": "Radius scale derived from the design system's shape.radius source (--radius). Zero makes every Lolly UI corner square; any non-zero base turns the high 999× step into a pill/round treatment.",
+    "$description": "Radius scale derived from the design system's shape.radius source (--radius). Zero makes corners and pills square; round stays 999px so circular controls stay circular.",
     "xs": {
       "$type": "dimension",
       "$value": "4px",
@@ -329,13 +329,6 @@
     },
     "round": {
       "$type": "dimension",
-      "$extensions": {
-        "tools.lolly": {
-          "css": "calc(var(--radius) * 999)",
-          "derivedFrom": "shape.radius",
-          "multiplier": 999
-        }
-      },
       "$value": "999px"
     }
   },

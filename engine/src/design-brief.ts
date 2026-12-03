@@ -62,6 +62,8 @@ import { brandSkillsSection } from './brand-skill.ts';
 import { colourRolesBrief } from './colour-roles.ts';
 import { leaveOutScopedTokenText } from './token-scope.ts';
 import { readMarkRules, type MarkRulesReading } from './mark-rules.ts';
+import { apcaContrast } from './color-tools.ts';
+import { interfaceRoomOf } from './interface-room.ts';
 
 /** One catalog asset, with only the fields the brief reads. */
 export interface DesignBriefAssetV1 {
@@ -440,6 +442,7 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
   const colourways = colourwaySection(doc, colourRoles?.roles.map((role) => role.id));
   const skills = brandSkillsSection(assets.filter((a) => a.type === 'skill' && a.skill).map((a) => a.skill!), context.name);
   const communication = readCommunication(opts.communication);
+  const roomReport = interfaceRoomOf(doc, { lc: (t, g) => Math.abs(apcaContrast(t, g)) });
   return {
     ...context,
     ...(communication ? { communication, communicationIssues: communicationIssues(doc, communication) } : {}),
@@ -456,6 +459,7 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
     ...(sizeRecord.state === 'readable' ? { sizeSets: sizeRecord.sets } : {}),
     ...(sizeRecord.state === 'unreadable' ? { sizeSetsProblems: sizeRecord.problems } : {}),
     ...(brandRecord.state === 'unreadable' ? { brandRecord: { state: brandRecord.state, problems: brandRecord.problems, notApplied: ['houseRules', 'roles', 'logoOrder'] } } : {}),
+    ...(roomReport.issues.length ? { interface: { room: roomReport } } : {}),
     skills,
     ...(leftOut.length ? { leftOut } : {}),
     coverage: {

@@ -32,7 +32,7 @@ import { registerUserFonts } from '../register-user-fonts.ts';
 import { getInstanceBase, setInstanceBase } from '../instance.ts';
 import { catalogRefused } from '../catalog-access.ts';
 import { applyChromeBrandVars } from '../../brand-vars.ts';
-import { applyTheme, currentTheme } from '../../theme.ts';
+import { applyTheme, currentTheme, hasStoredTheme } from '../../theme.ts';
 import { bustLivePalette } from '../live-palette.ts';
 import { invalidateVizPalette } from '../viz-palette.ts';
 import { invalidateVizSchemes } from '../viz-schemes.ts';
@@ -129,7 +129,9 @@ export async function switchDesignSystem(host: SwitchHost, id: string, opts: Swi
   await applyChromeBrandVars(host as unknown as Parameters<typeof applyChromeBrandVars>[0]).catch(() => { /* cosmetic */ });
   try {
     const theme = record.appearance?.theme;
-    if (typeof document !== 'undefined') applyTheme(theme ?? currentTheme(), false);
+    // A record's own theme is stored like a choice; without one the theme in force
+    // stays, unstored, so the next design system's opening mode can still lead.
+    if (typeof document !== 'undefined') applyTheme(theme ?? currentTheme(), false, !!theme || hasStoredTheme());
   } catch { /* no document */ }
 
   // 5. The session caches nothing else busts.

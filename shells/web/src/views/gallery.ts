@@ -55,6 +55,7 @@ import { armMotionPreviews, playMotionIn, stopMotionIn } from '../lib/preview-me
 import { galleryPreviewLooks, galleryLookHref, renderGalleryLook, storedGalleryLook, galleryPreviewPriority } from '../lib/gallery-preview.ts';
 import { holdWhileBusy } from '../lib/preview-queue.ts';
 import { galleryWelcomeStep, placeGalleryWelcome } from './gallery-welcome.ts';
+import { mountHomeMark } from '../lib/home-mark.ts';
 import { isProgrammeMember } from '../lib/workspace-templates.ts';
 import { createLookQueue, loadGalleryLook, lookTask, placeBakedCovers, readStoredLook, slideFinished, withHeldLook } from './gallery-look-loader.ts';
 import { hydratePaged } from './gallery-paged-deck.ts';
@@ -1008,8 +1009,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   const masonry    = viewEl.querySelector<HTMLElement>('.tool-masonry');
 
   const { cleanups, previewQueue } = createGalleryLifecycle(viewEl);
-  // False once this gallery is no longer the mounted view - a background job that
-  // outlives it (pinSelection) checks this before touching the bar.
+  if (!opts.only) { const g = viewEl.querySelector<HTMLElement>('.gallery'); if (g) cleanups.push(mountHomeMark(g, host)); }
+  // False once this gallery is no longer the mounted view (pinSelection checks before touching the bar).
   let mounted = true;
   cleanups.push(() => { mounted = false; });
 

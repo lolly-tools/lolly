@@ -1097,6 +1097,9 @@ export { readMarkRules, ownLogoSlots, MAX_MARK_IDENTITIES, DEFAULT_MARK_IDENTITY
 export type { MarkRulesV1, MarkRuleProblem, MarkRulesReading, OwnLogoSlot } from './mark-rules.ts';
 export { checkOwnMarks } from './own-marks.ts';
 export type { OwnMarkReport } from './own-marks.ts';
+// 1.397 (plan 384, plan 379 M7): the interface room, derived or stated, and its contrast check.
+export { ROOM_THEMES, ROOM_DERIVE_STEPS, ROOM_BANDS, LOLLY_ROOM_INKS, HC_BRAND_ROOM_INKS, ROOM_TEXT_RATIO, ROOM_EDGE_RATIO, ROOM_HC_TEXT_LC, ROOM_HC_PAGE_LC, DERIVED_PAGE_MAX_CHROMA, DERIVED_PAGE_BAND_REACH, deriveRoom, derivedPage, walkInk, checkRoom, readInterfaceRoom, roomRowSentence, roomFindings, interfaceRoomOf } from './interface-room.ts';
+export type { RoomTheme, RoomSurface, RoomSlot, Room, RoomPair, RoomRowOutcome, RoomRow, RoomReading, RoomCheckOptions, RoomSources, DocumentRoomReport, LcMeasure as RoomLcMeasure } from './interface-room.ts';
 // The design brief and the Design house rules (plan 291 W3): the context plus the pack's
 // pairings, type, logos, icons, media, master and machine-checkable rules.
 export { designBrief, brandCheckCatalog } from './design-brief.ts';

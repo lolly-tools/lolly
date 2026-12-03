@@ -1,0 +1,188 @@
+{
+  "$description": "Citrine Signal, an invented events company, for the interface room fixtures (plan 384). A bright orange lead with 4px corners, and buttons that follow the corners (lolly.ui.radius.pill). Its mark carries a minimum size of 32 pixels.",
+  "$metadata": {
+    "tokenSetOrder": [
+      "base",
+      "light",
+      "dark"
+    ]
+  },
+  "$themes": [
+    {
+      "name": "light",
+      "selectedTokenSets": {
+        "base": "enabled",
+        "light": "enabled"
+      },
+      "$extensions": {
+        "com.suse.lolly": {
+          "axis": {
+            "kind": "mode"
+          }
+        }
+      }
+    },
+    {
+      "name": "dark",
+      "selectedTokenSets": {
+        "base": "enabled",
+        "dark": "enabled"
+      },
+      "$extensions": {
+        "com.suse.lolly": {
+          "axis": {
+            "kind": "mode"
+          }
+        }
+      }
+    }
+  ],
+  "base": {
+    "color": {
+      "$type": "color",
+      "brand": {
+        "citrine": {
+          "$value": "#ff6b00",
+          "$description": "Citrine"
+        },
+        "flare": {
+          "$value": "#ff8a33",
+          "$description": "Flare"
+        },
+        "coal": {
+          "$value": "#1d1b18",
+          "$description": "Coal"
+        },
+        "linen": {
+          "$value": "#fffaf2",
+          "$description": "Linen"
+        },
+        "stone": {
+          "$value": "#77706a",
+          "$description": "Stone"
+        },
+        "sand": {
+          "$value": "#e8dfd2",
+          "$description": "Sand"
+        },
+        "soot": {
+          "$value": "#191714",
+          "$description": "Soot"
+        },
+        "chalk": {
+          "$value": "#f7f1e8",
+          "$description": "Chalk"
+        },
+        "pumice": {
+          "$value": "#b3aa9f",
+          "$description": "Pumice"
+        },
+        "flint": {
+          "$value": "#3b3631",
+          "$description": "Flint"
+        }
+      }
+    },
+    "font": {
+      "$type": "fontFamily",
+      "brand": {
+        "$value": "SUSE"
+      }
+    },
+    "asset": {
+      "logo": {
+        "horizontal-primary": {
+          "$type": "asset",
+          "$value": "interface-rooms/bright-lead/logo"
+        },
+        "horizontal-primary-reverse": {
+          "$type": "asset",
+          "$value": "interface-rooms/bright-lead/logo-reverse"
+        }
+      }
+    },
+    "shape": {
+      "radius": {
+        "$type": "dimension",
+        "$value": "4px"
+      }
+    },
+    "lolly": {
+      "ui": {
+        "radius": {
+          "pill": {
+            "$type": "dimension",
+            "$value": "4px"
+          }
+        }
+      }
+    }
+  },
+  "light": {
+    "color": {
+      "$type": "color",
+      "semantic": {
+        "primary": {
+          "$value": "{color.brand.citrine}"
+        },
+        "on-primary": {
+          "$value": "{color.brand.coal}"
+        },
+        "secondary": {
+          "$value": "{color.brand.flare}"
+        },
+        "surface": {
+          "$value": "{color.brand.linen}"
+        },
+        "text": {
+          "$value": "{color.brand.coal}"
+        },
+        "muted": {
+          "$value": "{color.brand.stone}"
+        },
+        "edge": {
+          "$value": "{color.brand.sand}"
+        }
+      }
+    }
+  },
+  "dark": {
+    "color": {
+      "$type": "color",
+      "semantic": {
+        "primary": {
+          "$value": "{color.brand.flare}"
+        },
+        "on-primary": {
+          "$value": "{color.brand.coal}"
+        },
+        "secondary": {
+          "$value": "{color.brand.citrine}"
+        },
+        "surface": {
+          "$value": "{color.brand.soot}"
+        },
+        "text": {
+          "$value": "{color.brand.chalk}"
+        },
+        "muted": {
+          "$value": "{color.brand.pumice}"
+        },
+        "edge": {
+          "$value": "{color.brand.flint}"
+        }
+      }
+    }
+  },
+  "$extensions": {
+    "com.suse.lolly": {
+      "marks": {
+        "default": {
+          "minSize": {
+            "px": 32
+          }
+        }
+      }
+    }
+  }
+}

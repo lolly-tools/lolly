@@ -31,7 +31,7 @@ import { settingsRoute } from './views/settings-route.ts';
 import { showGalleryWelcome } from './views/gallery-welcome.ts';
 import { openDropFilePicker } from './lib/drop-file-picker.ts';
 import { expectWelcomeDecision, isWelcomeDismissed, settleWelcomeDecision, welcomeSettled } from './lib/welcome-gate.ts';
-import { initTheme, applyTheme, urlThemeOverride } from './theme.ts';
+import { initTheme, applyTheme, openingTheme, urlThemeOverride } from './theme.ts';
 import { hydrateA11yPrefs, currentA11yPrefs, setA11yPref, prefersReducedMotion } from './lib/a11y-prefs.ts';
 import { hydrateHand } from './lib/hand-pref.ts';
 import { startLayoutPosture } from './lib/layout-posture.ts';
@@ -497,7 +497,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
   if (lateGate.stopped()) return;
   const route = parseRoute();
   const appearance = urlThemeOverride();
-  applyTheme(appearance ?? localStorage.getItem('theme') ?? 'light', false, false);
+  applyTheme(appearance ?? openingTheme(), false, false);
   // Hash and popstate can both report one navigation; own writes acknowledge
   // their state synchronously through lolly:url-state.
   let routeSig = routeSignature(route);

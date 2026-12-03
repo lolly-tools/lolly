@@ -14,7 +14,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createTokenSet } from '../../../../engine/src/tokens.ts';
-import { hexToOklch } from '../../../../engine/src/brand-derive.ts';
+import { contrastRatio, hexToOklch } from '../../../../engine/src/brand-derive.ts';
 import {
   CHROME_BANDS, CHROME_SLOTS, HC_BRAND_INKS, STATIC_INKS, chromeIssues, declaresUnsaved, deriveChrome, resolvePackChrome,
   type ChromeTokens,
@@ -46,6 +46,7 @@ function themedDoc(sets: { light?: object; dark?: object; brand?: object }): Rec
   };
 }
 const leaf = (value: string) => ({ $value: value });
+const chromeSurface = (room: import('./brand-chrome.ts').ChromeTheme, ground: string): string => (room as unknown as Record<string, string>)[ground]!;
 
 test('a page-only pack derives the other surfaces from its page', () => {
   assert.deepEqual(deriveChrome('light', { page: '#fcfaf6' }), {
@@ -65,16 +66,12 @@ test('a page-only pack derives the other surfaces from its page', () => {
   assert.equal(deriveChrome('light', { raised: '#ffffff' }), null);
 });
 
-test('each failing pair drops only its own theme and reports one issue for the pair', async () => {
+test('a surface outside its band drops only its own theme, with one sentence for the page', async () => {
   const lightOk = { page: leaf('#fcfaf6') };
   const darkOk = { page: leaf('#09141a') };
   const cases: Array<[string, Parameters<typeof themedDoc>[0], 'light' | 'dark' | 'brand', RegExp]> = [
-    ['a light page in the dark set', { light: lightOk, dark: { page: leaf('#fcfaf6') } }, 'dark', /^dark: page #fcfaf6 has OKLCH lightness 0\.986, outside 0 to 0\.4$/],
-    ['an ink under 4.5:1', { light: { page: leaf('#fcfaf6'), ink: leaf('#8a8a8a') }, dark: darkOk }, 'light', /^light: ink #8a8a8a on page #fcfaf6 reads 3\.31:1, under 4\.50:1$/],
-    ['a muted ink under 4.5:1 on the overlay',
-      { light: { page: leaf('#ffffff'), raised: leaf('#ffffff'), overlay: leaf('#e4e4e4'), 'muted-ink': leaf('#6b6b6b') }, dark: darkOk },
-      'light', /^light: muted ink #6b6b6b on overlay #e4e4e4 reads 4\.19:1, under 4\.50:1$/],
-    ['a brand page lighter than L .42', { light: lightOk, dark: darkOk, brand: { page: leaf('#7a6a8a') } }, 'brand', /^brand: page #7a6a8a has OKLCH lightness 0\.551, outside 0\.2 to 0\.42$/],
+    ['a light page in the dark set', { light: lightOk, dark: { page: leaf('#fcfaf6') } }, 'dark', /^Dark look: the page #fcfaf6 is too light for this look \(OKLCH lightness 0\.986, the look takes 0 to 0\.4\)\. The app keeps its own room in this look\.$/],
+    ['a brand page lighter than L .42', { light: lightOk, dark: darkOk, brand: { page: leaf('#7a6a8a') } }, 'brand', /^Brand look: the page #7a6a8a is too light for this look \(OKLCH lightness 0\.551, the look takes 0\.2 to 0\.42\)\./],
   ];
   for (const [name, sets, dropped, issue] of cases) {
     const chrome = await resolvePackChrome(hostFor(themedDoc(sets)), MEASURES);
@@ -82,16 +79,77 @@ test('each failing pair drops only its own theme and reports one issue for the p
     assert.match(chrome.issues[0]!, issue, name);
     assert.equal(chrome[dropped], undefined, `${name}: ${dropped} keeps Lolly's room`);
     for (const kept of ['light', 'dark'] as const) if (kept !== dropped) assert.ok(chrome[kept], `${name}: ${kept} still applies`);
+    const reading = chrome.rooms!.find((r) => r.theme === dropped)!;
+    assert.equal(reading.outcome, 'refused');
+    assert.ok(reading.rows.some((r) => r.ink === 'lightness' && r.ground === 'page' && r.outcome === 'refused'), name);
   }
 });
 
-test('a themeless document that declares a page applies to light only, because dark fails the band', async () => {
-  const doc = { color: { $type: 'color', chrome: { page: leaf('#fcfaf6') } } };
+test('a stated ink that does not read is walked and the room kept (plan 384, D3 b; plan 379 M7)', async () => {
+  const ink = await resolvePackChrome(hostFor(themedDoc({ light: { page: leaf('#fcfaf6'), ink: leaf('#8a8a8a') }, dark: { page: leaf('#09141a') } })), MEASURES);
+  assert.ok(ink.light, 'the light room stays');
+  assert.equal(ink.light.ink, '#6a6a6a', 'the ink is walked darker at its own hue');
+  assert.deepEqual(ink.issues, ['Light look: the ink #8a8a8a reads 2.87 to 1 on the hover surface, under 4.5 to 1. The app uses #6a6a6a instead.']);
+  const reading = ink.rooms!.find((r) => r.theme === 'light')!;
+  assert.equal(reading.outcome, 'repaired');
+  assert.equal(reading.source, 'stated');
+  // Every pair is a row of data, with the shape the plan gives.
+  assert.deepEqual(reading.rows[0], { theme: 'light', ink: 'ink', ground: 'page', stated: '#8a8a8a', measured: 3.31, needed: 4.5, outcome: 'repaired', used: '#6a6a6a' });
+  assert.equal(reading.rows.filter((r) => r.ink === 'ink').length, 5, 'the ink on every surface');
+  assert.equal(reading.rows.filter((r) => r.ink === 'muted-ink').length, 4, 'the muted ink on the resting surfaces');
+  assert.ok(reading.rows.filter((r) => r.ink === 'muted-ink').every((r) => r.outcome === 'passed' && r.used === '#4e5e74'), "Lolly's own muted ink reads and stays");
+  // A muted ink under 4.5:1 on one surface only is walked for every surface.
+  const muted = await resolvePackChrome(hostFor(themedDoc({
+    light: { page: leaf('#ffffff'), raised: leaf('#ffffff'), overlay: leaf('#e4e4e4'), 'muted-ink': leaf('#6b6b6b') }, dark: { page: leaf('#09141a') },
+  })), MEASURES);
+  assert.equal(muted.light?.mutedInk, '#666666');
+  assert.deepEqual(muted.issues, ['Light look: the muted ink #6b6b6b reads 4.19 to 1 on the menus, under 4.5 to 1. The app uses #666666 instead.']);
+  for (const r of muted.rooms!.find((x) => x.theme === 'light')!.rows.filter((x) => x.ink === 'muted-ink')) {
+    assert.ok(contrastRatio(r.used!, chromeSurface(muted.light!, r.ground)) >= 4.5, `${r.ground}: the walked ink reads`);
+  }
+});
+
+test('a theme with no stated page takes a room from its semantic surface, text and muted (plan 384 M2)', async () => {
+  const doc = {
+    $metadata: { tokenSetOrder: ['base', 'light', 'dark'] },
+    $themes: [
+      { name: 'light', selectedTokenSets: { base: 'enabled', light: 'enabled' } },
+      { name: 'dark', selectedTokenSets: { base: 'enabled', dark: 'enabled' } },
+    ],
+    base: {},
+    light: { color: { $type: 'color', semantic: { surface: leaf('#f5ecdc'), text: leaf('#2e2318'), muted: leaf('#8a7660') } } },
+    dark: { color: { $type: 'color', semantic: { surface: leaf('#1e1813'), text: leaf('#f3e9da'), muted: leaf('#9d8b75') } } },
+  };
   const chrome = await resolvePackChrome(hostFor(doc), MEASURES);
-  assert.equal(chrome.light?.page, '#fcfaf6');
-  assert.equal(chrome.dark, undefined);
-  assert.equal(chrome.brand, undefined);
-  assert.deepEqual(chrome.issues, ['dark: page #fcfaf6 has OKLCH lightness 0.986, outside 0 to 0.4']);
+  const light = chrome.rooms!.find((r) => r.theme === 'light')!;
+  assert.equal(light.source, 'derived');
+  // The page keeps the surface's hue at OKLCH chroma 0.02 or less, so a warm paper
+  // stays warm and low in chroma.
+  const page = hexToOklch(chrome.light!.page)!;
+  const surface = hexToOklch('#f5ecdc')!;
+  assert.ok(page.c <= 0.022, `chroma ${page.c} (0.02, give or take the rounding to #rrggbb)`);
+  assert.ok(Math.abs(page.h - surface.h) < 4, `hue ${page.h} against ${surface.h}`);
+  assert.equal(chrome.light!.ink, '#2e2318');
+  assert.equal(chrome.light!.mutedInk, '#75614c', 'the muted ink, built to 3:1, is walked to 4.5:1');
+  assert.equal(chrome.dark!.ink, '#f3e9da');
+  // A surface far outside a theme's band gives that theme no room and no sentence.
+  const far = { ...doc, dark: { color: { $type: 'color', semantic: { surface: leaf('#ffffff'), text: leaf('#111111') } } } };
+  const farChrome = await resolvePackChrome(hostFor(far), MEASURES);
+  assert.equal(farChrome.dark, undefined);
+  assert.ok(!farChrome.rooms!.some((r) => r.theme === 'dark'));
+  assert.ok(!farChrome.issues.some((i) => i.startsWith('Dark')));
+  // A stated page wins over the surface.
+  const stated = { ...doc, light: { color: { $type: 'color', semantic: doc.light.color.semantic, chrome: { page: leaf('#edf6e0') } } } };
+  const statedChrome = await resolvePackChrome(hostFor(stated), MEASURES);
+  assert.equal(statedChrome.light!.page, '#edf6e0');
+  assert.equal(statedChrome.rooms!.find((r) => r.theme === 'light')!.source, 'stated');
+});
+
+test('the interface accent is read per theme and stays out of the room (plan 384 M4)', async () => {
+  const doc = themedDoc({ light: { page: leaf('#fcfaf6'), accent: leaf('#0d7f73') }, dark: { page: leaf('#09141a'), accent: leaf('#ffb547') } });
+  const chrome = await resolvePackChrome(hostFor(doc), MEASURES);
+  assert.deepEqual(chrome.accent, { light: '#0d7f73', dark: '#ffb547' });
+  assert.equal((chrome.light as unknown as Record<string, unknown>).accent, undefined);
 });
 
 test('brand chrome is read only from a document that declares a theme called brand', async () => {
@@ -133,12 +191,12 @@ test('the Opal fixture resolves to its declared chrome, with Honey deep in light
 });
 
 test('a missing or broken tokens surface resolves to no chrome and never throws', async () => {
-  assert.deepEqual(await resolvePackChrome(undefined, MEASURES), { unsaved: {}, issues: [] });
+  assert.deepEqual(await resolvePackChrome(undefined, MEASURES), { unsaved: {}, accent: {}, rooms: [], issues: [] });
   const broken: ChromeTokens = {
     resolve: async () => { throw new Error('no document'); },
     themes: async () => { throw new Error('no document'); },
   };
-  assert.deepEqual(await resolvePackChrome(broken, MEASURES), { unsaved: {}, issues: [] });
+  assert.deepEqual(await resolvePackChrome(broken, MEASURES), { unsaved: {}, accent: {}, rooms: [], issues: [] });
   // A slot that is not a colour is absent, not an error.
   const odd = themedDoc({ light: { page: leaf('not a colour') }, dark: { page: leaf('#09141a'), ink: { $value: 12 } } });
   const chrome = await resolvePackChrome(hostFor(odd), MEASURES);

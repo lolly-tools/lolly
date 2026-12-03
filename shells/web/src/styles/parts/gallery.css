@@ -202,8 +202,8 @@ body:has(> .view-fade) .gallery-footer[data-persist-over-fade] {
   .gallery:not(.has-featured) .personalize-nudge:not([hidden]) ~ .tool-masonry { padding-top: 0; }
 }
 
-/* Subtle translucent-black wash so the cards read as raised on every theme. */
-/* Subtle page tint shared by the tools gallery and the Projects view. */
+/* A faint mix of the room's own ink into its page, shared by the tools gallery and
+   Projects, so cards read as raised while a warm or white room keeps its hue. */
 .gallery-view, .projects-view { background-color: color-mix(in oklab, hsl(var(--foreground)) 3%, hsl(var(--background))); }
 
 @media (min-width:756px) {
@@ -2243,6 +2243,54 @@ html[data-a11y-previews="hidden"] .tool-meta-dialog .meta-look-thumb { display: 
 }
 /* Neutralise the profile pill's own fixed positioning when it lives in the cluster. */
 .gallery-topright .profile-link { position: static; right: auto; top: auto; }
+
+/* ── The design system's mark at home (plan 384 M5, lib/home-mark.ts) ──────────
+   One slot at the top left of home, level with the top row and mirroring the
+   cluster on the right. The slot is a box of no height at the top of the gallery,
+   so nothing below moves; the mark hangs from that box and scrolls away with the
+   page, where the fixed controls stay. The module sets --home-mark-h, the drawn
+   height (28px, or the mark's stated minimum up to 56px), and the img carries the
+   same figure as its height attribute. The width follows the logo, capped so a
+   long lockup leaves room for the view tabs. Clear of the window buttons on the
+   macOS app, which sit where this corner starts (native-titlebar.css). */
+.home-mark { position: relative; height: 0; }
+.home-mark-img {
+  position: absolute;
+  top: max(var(--safe-top), calc(var(--chrome-top) + (var(--chrome-h) - var(--home-mark-h, 28px)) / 2));
+  left: max(var(--chrome-inset-left), var(--titlebar-inset, 0px));
+  display: block;
+  height: var(--home-mark-h, 28px);
+  width: auto;
+  max-width: 200px;
+  object-fit: contain;
+  object-position: left center;
+}
+/* Under 640px wide the top row is one bar of controls with no room to spare. */
+@media (max-width: 639px) {
+  .home-mark { display: none; }
+}
+/* Between 640px and 900px, and under the edge dock, the view tabs are already a
+   left-anchored box centred beside the cluster (topbar.css). With a mark, that box
+   starts after the mark instead, and becomes a container so its tabs tighten and
+   then drop to icons, the steps they take under the dock. The mark is capped
+   shorter here so the tabs keep room. --home-mark-w is the drawn width, measured
+   by the module; 140px stands in until the first measure. */
+@media (min-width: 640px) and (max-width: 900px) {
+  .gallery.has-home-mark .home-mark-img { max-width: 140px; }
+  .gallery.has-home-mark .gallery-topbar .view-toggle-wrap {
+    --home-mark-end: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--home-mark-w, 140px) + .75em);
+    left: var(--home-mark-end);
+    width: calc(100% - var(--home-mark-end) - 19em * var(--a11y-fs, 1));
+    container-type: inline-size;
+  }
+}
+@media (min-width: 640px) {
+  html[data-edge-dock] .gallery.has-home-mark .gallery-topbar .view-toggle-wrap {
+    --home-mark-end: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--home-mark-w, 140px) + .75em);
+    left: var(--home-mark-end);
+    width: calc(100% - var(--dock-w, 0px) - var(--home-mark-end) - 19em * var(--a11y-fs, 1));
+  }
+}
 
 /* ── Universal drop front door (lib/drop-router.ts) ─────────────────────────
    While a file drag hovers the view, the router toggles .is-file-drag on the

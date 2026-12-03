@@ -44,7 +44,7 @@ test('a person the workspace names a company with details for is not shown "Make
 
 /** A first visit on the shipped design system with nothing synced yet: the cold case. */
 const coldHost = () => ({
-  tokens: { isLocked: async () => false, activeRecord: async () => ({ source: { kind: 'shipped' }, label: 'Lolly' }) },
+  tokens: { isLocked: async () => false, activeRecord: async () => ({ source: { kind: 'shipped' }, label: 'Lolly Demo', headId: 'lolly/tokens/demo' }) },
   assets: { query: async () => [], _findMetaByType: async () => undefined },
 }) as never;
 
@@ -79,5 +79,25 @@ test('the wait for the company is bounded', async () => {
   assert.ok(Date.now() - started < 1000, 'resolves on its own when no answer comes');
   wt.settleWorkspaceCompany();
   await wt.workspaceCompanySettled();
+  wt._resetWorkspaceCompanyForTests();
+});
+
+test('"Make it yours" greets Lolly\'s own two packs only (plan 384, D1 a)', async () => {
+  const { welcomeAudienceForTokens, galleryWelcomeAudience } = await import('./gallery-welcome.ts');
+  assert.equal(welcomeAudienceForTokens('lolly/tokens/brand'), 'blank', 'the starter');
+  assert.equal(welcomeAudienceForTokens('lolly/tokens/demo'), 'demo', 'Lolly Demo');
+  for (const other of ['brands/marrow-press/tokens', 'suse/tokens/brand', 'lolly/tokens/opal-copy', '', null, undefined]) {
+    assert.equal(welcomeAudienceForTokens(other), null, `${String(other)} is somebody's brand`);
+  }
+  const wt = await import('../lib/workspace-templates.ts');
+  const shipped = (headId: string) => ({
+    tokens: { isLocked: async () => false, activeRecord: async () => ({ source: { kind: 'shipped' }, label: 'A pack', headId }) },
+    assets: { query: async () => [], _findMetaByType: async () => undefined },
+  }) as never;
+  wt._resetWorkspaceCompanyForTests();
+  wt.settleWorkspaceCompany(false);
+  assert.equal(await galleryWelcomeAudience(shipped('lolly/tokens/demo'), () => true), 'demo');
+  assert.equal(await galleryWelcomeAudience(shipped('lolly/tokens/brand'), () => true), 'blank');
+  assert.equal(await galleryWelcomeAudience(shipped('interface-rooms/warm-paper/tokens'), () => true), null, 'a brand pack opens with no greeting');
   wt._resetWorkspaceCompanyForTests();
 });

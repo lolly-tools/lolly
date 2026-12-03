@@ -12,6 +12,7 @@ import { adoptWelcomeHero, closeWelcomeHero, showWelcomeHero, welcomeHeroClosed,
 import type { GalleryHost } from './gallery.ts';
 import type { PickerHost } from './picker.ts';
 import type { OneColourHost } from '../lib/design-system/one-colour.ts';
+import { LOLLY_DEMO_TOKENS_ID, LOLLY_STARTER_TOKENS_ID } from '../lib/lolly-own-pack.ts';
 
 /**
  * Whether a connected workspace published a template this person can start from. Such a
@@ -40,13 +41,23 @@ export async function galleryNeedsWelcome(host: GalleryHost, isCurrent: () => bo
   return (await galleryWelcomeAudience(host, isCurrent)) !== null;
 }
 
-/** The placeholder brand an unbranded install (Lolly Start) runs on until someone makes it theirs. */
-const PLACEHOLDER_TOKENS_ID = 'lolly/tokens/brand';
+/**
+ * The greeting a shipped design system gets, by its tokens asset id: 'blank' on the
+ * placeholder brand an unbranded install (Lolly Start) runs on, 'demo' on Lolly Demo,
+ * and none on any other pack (plan 384, D1 a). "Make it yours" with Lolly's five
+ * swatches belongs to Lolly's own two: a brand pack is someone's already. Exported
+ * for tests.
+ */
+export function welcomeAudienceForTokens(tokensId: string | null | undefined): WelcomeAudience | null {
+  if (tokensId === LOLLY_STARTER_TOKENS_ID) return 'blank';
+  if (tokensId === LOLLY_DEMO_TOKENS_ID) return 'demo';
+  return null;
+}
 
 /**
- * Who this gallery visit's welcome is for, or null when none is due: 'demo' on a
- * shipped design system to try (Lolly Demo on lolly.tools), 'blank' on an install
- * still on the placeholder brand (Lolly Start). Exported for tests.
+ * Who this gallery visit's welcome is for, or null when none is due: 'demo' on
+ * Lolly Demo (lolly.tools), 'blank' on an install still on the placeholder brand
+ * (Lolly Start), and nothing on any other shipped pack. Exported for tests.
  */
 export async function galleryWelcomeAudience(host: GalleryHost, isCurrent: () => boolean): Promise<WelcomeAudience | null> {
   const due = await welcomeDue(host, isCurrent);
@@ -74,7 +85,7 @@ async function welcomeDue(host: GalleryHost, isCurrent: () => boolean): Promise<
         const response = await instanceFetch(instancePath('/catalog/assets/index.json?paged=1')).catch(() => null);
         if (response?.ok && hasPublishedTemplates(((await response.json()) as { assets?: Array<Partial<AssetRef>> }).assets)) return false;
       }
-      return record?.headId === PLACEHOLDER_TOKENS_ID ? 'blank' : 'demo';
+      return welcomeAudienceForTokens(record?.headId) ?? false;
     }
     let tokensId = (await host.assets._findMetaByType('tokens'))?.id;
     if (tokensId === undefined && isCurrent()) {
@@ -86,7 +97,7 @@ async function welcomeDue(host: GalleryHost, isCurrent: () => boolean): Promise<
         tokensId = index.assets?.find(asset => asset.type === 'tokens')?.id;
       }
     }
-    return tokensId === PLACEHOLDER_TOKENS_ID ? 'blank' : false;
+    return tokensId === LOLLY_STARTER_TOKENS_ID ? 'blank' : false;
   } catch { return false; }
 }
 

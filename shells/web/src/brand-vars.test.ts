@@ -1318,3 +1318,34 @@ test("a pack's chrome carries an accent for words that reads on the pack's own s
     }
   }
 });
+
+test('radius, space and lolly.ui lengths accept either DTCG spelling: string or { value, unit } (plan 384 M1)', () => {
+  assert.equal(brandRadiusValue('6px'), '6px');
+  assert.equal(brandRadiusValue({ value: 6, unit: 'px' }), '6px');
+  assert.equal(brandRadiusValue({ value: 0.5, unit: 'rem' }), '0.5rem');
+  assert.equal(brandRadiusValue({ value: 0, unit: 'px' }), '0px');
+  assert.equal(brandRadiusValue({ value: -4, unit: 'px' }), null, 'negative rejected');
+  assert.equal(brandRadiusValue({ value: 6, unit: 'vw' }), null, 'disallowed unit rejected');
+  assert.equal(brandRadiusValue({ value: Number.NaN, unit: 'px' }), null);
+
+  assert.equal(brandSpaceValue({ value: 8, unit: 'px' }), '8px');
+  assert.equal(brandSpaceValue({ value: 0.5, unit: 'rem' }), '0.5rem');
+  assert.equal(uiTokenCssValue('length', { value: 4, unit: 'px' }), '4px');
+  assert.equal(uiTokenCssValue('length', { value: 1.25, unit: 'rem' }), '1.25rem');
+  assert.equal(uiTokenCssValue('length', { value: 4, unit: 'px; color: red' }), null);
+});
+
+test('color.chrome.accent leads the interface accent per theme and steps aside under High contrast (plan 384 M4)', () => {
+  const light = { primary: '#6a3df0', onPrimary: '#ffffff' };
+  const dark = { primary: '#a68bff', onPrimary: '#151826' };
+  const chrome = { ...newsprint(), accent: { light: '#0d7f73', dark: '#ffb547' } };
+  const entries = sheetBlocks(chromeBrandCss(light, dark, chrome));
+  const find = (sel: string, key = 'primary') => entries.find(([s, d]) => s === sel && d.has(key))?.[1];
+  assert.equal(find(':root, [data-theme="light"]')?.get('primary'), hexToHslTriple('#0d7f73'));
+  assert.equal(find('[data-theme="dark"]')?.get('primary'), hexToHslTriple('#ffb547'));
+  // High contrast steps aside back to the semantic primary in both themes.
+  const hcLight = find('html[data-a11y-contrast="high"]:not([data-theme="dark"]):not([data-theme="brand"])');
+  assert.equal(hcLight?.get('primary'), hexToHslTriple('#6a3df0'));
+  const hcDark = find('html[data-a11y-contrast="high"][data-theme="dark"]');
+  assert.ok(hcDark?.get('primary') && hcDark.get('primary') !== hexToHslTriple('#ffb547'));
+});

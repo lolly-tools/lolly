@@ -35,6 +35,7 @@ import { chromeFollowsDesignSystem } from './lib/chrome-follow.ts';
 import { CHROME_SLOTS, CHROME_THEMES, declaresUnsaved, resolvePackChrome, type ChromeTheme, type ChromeThemeName, type PackChrome } from './lib/brand-chrome.ts';
 import { syncThemeColorMeta } from './lib/theme-color.ts';
 import { personalColourway, type ColourwayPrefHost } from './lib/colourway-pref.ts';
+import { applyUiDepth, applyUiMode, uiDepthValue, uiModeValue } from './lib/ui-manner.ts';
 
 /** The seven semantic slots (token leaf under `color.semantic`) → CSS var. */
 const SLOTS = [
@@ -220,6 +221,21 @@ const UI_DURATION_RE = /^\d+(?:\.\d+)?(?:ms|s)$/;
 const UI_HEX_RE = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i;
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/**
+ * A resolved DTCG dimension as text, in either spelling the format allows: the
+ * string `"6px"` or the object `{ "value": 6, "unit": "px" }` (plan 384 M1). The
+ * engine reads both (engine/src/token-binding.ts); the app read only the string,
+ * so a brand that wrote the object kept Lolly's corners. Null for anything else.
+ * The text still goes through each caller's own narrow grammar before CSSOM.
+ */
+export function dimensionText(value: unknown): string | null {
+  if (typeof value === 'string') return value.trim();
+  if (isRecord(value) && typeof value.value === 'number' && Number.isFinite(value.value) && typeof value.unit === 'string') {
+    return `${value.value}${value.unit.trim()}`;
+  }
+  return null;
+}
+
 function uiShadowValue(value: unknown): string | null {
   const one = (raw: unknown): string | null => {
     if (!isRecord(raw)) return null;
@@ -243,7 +259,10 @@ export function uiTokenCssValue(kind: UiTokenKind, value: unknown): string | nul
   if (isAlias(value)) return null;
   switch (kind) {
     case 'color': return tokenValueToHex(value);
-    case 'length': return typeof value === 'string' && UI_LENGTH_RE.test(value.trim()) ? value.trim() : null;
+    case 'length': {
+      const text = dimensionText(value);
+      return text && UI_LENGTH_RE.test(text) ? text : null;
+    }
     case 'shadow': return uiShadowValue(value);
     case 'font': return brandFontStack(value, 'ui-sans-serif, system-ui, sans-serif');
     case 'duration': return typeof value === 'string' && UI_DURATION_RE.test(value.trim()) ? value.trim() : null;
@@ -423,9 +442,10 @@ const SPACE_CACHE_KEY = 'brand-space';
 const RADIUS_RE = /^\d+(\.\d+)?(rem|px|em)$/;
 
 /** A resolved `shape.radius` token value → a safe CSS length, or null when it
- *  isn't one (missing slot, alias residue, or an unsafe/malformed string). */
+ *  isn't one (missing slot, alias residue, or an unsafe/malformed string). The
+ *  value may be a string or a DTCG dimension object (dimensionText). */
 export function brandRadiusValue(value: unknown): string | null {
-  const v = typeof value === 'string' ? value.trim() : '';
+  const v = dimensionText(value) ?? '';
   return v && !isAlias(v) && RADIUS_RE.test(v) ? v : null;
 }
 
@@ -433,7 +453,7 @@ export function brandRadiusValue(value: unknown): string | null {
  * radius deliberately share the narrow dimension grammar: both values reach
  * CSSOM, and imports must never turn a token string into an injection path. */
 export function brandSpaceValue(value: unknown): string | null {
-  const v = typeof value === 'string' ? value.trim() : '';
+  const v = dimensionText(value) ?? '';
   return v && !isAlias(v) && RADIUS_RE.test(v) ? v : null;
 }
 
@@ -451,6 +471,18 @@ async function applyBrandRadius(host: { tokens?: BrandTokens }): Promise<void> {
     document.documentElement.style.removeProperty('--radius');
     try { localStorage.removeItem(RADIUS_CACHE_KEY); } catch { /* storage unavailable */ }
   }
+}
+
+/** Resolve `lolly.ui.depth` and `lolly.ui.mode` and apply them (lib/ui-manner.ts):
+ *  the depth as an attribute on <html> when stated, the mode as the opening theme
+ *  when the person has chosen none. A missing or broken leaf clears its own. */
+async function applyUiManner(host: { tokens?: BrandTokens }): Promise<void> {
+  const read = async (path: string): Promise<unknown> => {
+    try { return await host.tokens?.resolve(`{lolly.ui.${path}}`); } catch { return undefined; }
+  };
+  const [depth, mode] = await Promise.all([read('depth'), read('mode')]);
+  applyUiDepth(uiDepthValue(depth));
+  applyUiMode(uiModeValue(mode));
 }
 
 /** Resolve `space.base` into the single spacing rhythm that drives `--sp-*`.
@@ -1451,19 +1483,26 @@ export function chromeBrandCss(
   chrome?: PackChrome | null,
   dangerRed?: string | null,
 ): string {
+  // The interface's own accent (`color.chrome.accent`, plan 384 D7) leads the
+  // chrome in each theme that declares one; a theme without one takes the
+  // semantic primary. The brand theme takes its own, else dark's. The accent
+  // steps aside under High contrast: the gated blocks below are judged on the
+  // semantic primaries, as before.
+  const accent = chrome?.accent ?? {};
+  const ui = { light: accent.light ?? light.primary, dark: accent.dark ?? dark.primary, brand: accent.brand ?? accent.dark ?? dark.primary };
   return [
-    accentBlock(':root, [data-theme="light"]', light.primary, 'light'),
-    accentBlock('[data-theme="dark"]', dark.primary, 'dark'),
+    accentBlock(':root, [data-theme="light"]', ui.light, 'light'),
+    accentBlock('[data-theme="dark"]', ui.dark, 'dark'),
     // The brand theme is CONSTRUCTED, not accent-patched: surfaces from the
     // light primary's hue, accent from the dark primary (see brandThemeCss).
-    light.primary && dark.primary ? brandThemeCss(light.primary, dark.primary) : '',
+    light.primary && ui.brand ? brandThemeCss(light.primary, ui.brand) : '',
     // Lolly's own mark follows the brand hue (identity, not verdict).
     lollyMarkCss(light.primary, dark.primary),
     // A pack's own chrome, after the constructed brand theme so brand chrome
     // wins over the construction, and before the High contrast blocks.
     ...CHROME_THEMES.map(theme => {
       const surfaces = chrome?.[theme];
-      return surfaces ? chromeSurfaceBlock(theme, surfaces, dangerRed ?? null, theme === 'light' ? light.primary : dark.primary) : '';
+      return surfaces ? chromeSurfaceBlock(theme, surfaces, dangerRed ?? null, ui[theme]) : '';
     }),
     chrome ? unsavedBlocks(chrome.unsaved) : '',
     // High contrast, per theme and gated on the attribute, so a user with no
@@ -1479,8 +1518,11 @@ export function chromeBrandCss(
     // there, because tokens.css's static value in the same gated shape would
     // otherwise win. Light and dark pack chrome steps aside under High
     // contrast, so those two measure against Lolly's High contrast surfaces.
+    // A light accent of the interface's own is restated away: tokens.css's light
+    // High contrast block sets no primary, so without this block the ungated
+    // accent would stay in force there.
     hcAccentBlock('html[data-a11y-contrast="high"]:not([data-theme="dark"]):not([data-theme="brand"])',
-      light.primary, light.onPrimary, false,
+      light.primary ?? (accent.light ? STATIC_PRIMARY.light : null), light.primary ? light.onPrimary : null, !!accent.light,
       surfaceHexes(THEME_SURFACES.lightHigh, ['background', 'card', 'popover']), [],
       (fill) => accentTextSurfaces('light', fill, true)),
     hcAccentBlock('html[data-a11y-contrast="high"][data-theme="dark"]', dark.primary, dark.onPrimary, true,
@@ -1682,14 +1724,21 @@ function mirrorAccent(hex: string | null): void {
  *  system's favicon (plans/186 section 3.4 step 5). */
 let paintGeneration = 0;
 
-/** Pack chrome issues already reported, so a repaint does not repeat a warning. */
+/** Room findings already reported, so a repaint does not repeat a warning. */
 const reportedChrome = new Set<string>();
 function reportChromeIssues(issues: readonly string[]): void {
   for (const issue of issues) {
     if (reportedChrome.has(issue)) continue;
     reportedChrome.add(issue);
-    console.warn(`Pack chrome: ${issue}. That theme keeps Lolly's own chrome.`);
+    console.warn(`Interface room: ${issue}`);
   }
+}
+
+/** The last room readings the app painted from (plan 379 M7): every pair of each
+ *  theme, for a surface that tells a builder what became of their room. */
+let lastRooms: PackChrome['rooms'] = [];
+export function interfaceRoomReadings(): NonNullable<PackChrome['rooms']> {
+  return lastRooms ?? [];
 }
 
 export async function applyChromeBrandVars(host: BrandVarsHost): Promise<void> {
@@ -1732,6 +1781,8 @@ export async function applyChromeBrandVars(host: BrandVarsHost): Promise<void> {
   await applyBrandFonts({ tokens: tk }).catch(() => { /* never breaks boot */ });
   await applyBrandRadius({ tokens: tk }).catch(() => { /* never breaks boot */ });
   await applyBrandSpace({ tokens: tk }).catch(() => { /* never breaks boot */ });
+  // Depth and the opening mode (plan 384) stay with the face and the corners.
+  await applyUiManner({ tokens: tk }).catch(() => { /* never breaks boot */ });
   if (stale()) return;
   // "Interface follows the design system" (plan 182 section 5.6), off: every
   // chrome COLOUR this function paints is removed and the app's own accent
@@ -1746,6 +1797,7 @@ export async function applyChromeBrandVars(host: BrandVarsHost): Promise<void> {
   if (!chromeFollowsDesignSystem()) {
     // Removes the sheet and, with it, the pre-paint mirror.
     mirrorChrome(applyChromeAccent({ primary: null, onPrimary: null }, { primary: null, onPrimary: null }));
+    lastRooms = [];
     root.removeProperty('--brand-primary');
     mirrorAccent(null);
     root.removeProperty('--brand-warn');
@@ -1783,6 +1835,7 @@ export async function applyChromeBrandVars(host: BrandVarsHost): Promise<void> {
       chrome.unsaved.dark ??= warn.hex;
     }
     reportChromeIssues(chrome.issues);
+    lastRooms = chrome.rooms ?? [];
     // The app's own paint is the one the next visit restores before boot.
     mirrorChrome(applyChromeAccent({ primary: lp, onPrimary: lop }, { primary: dp, onPrimary: dop }, chrome, dangerRed));
     if (warn && !ownsUnsaved) {

@@ -2,17 +2,21 @@
 /**
  * App chrome from a design pack: the model behind brand-vars.ts's pack chrome.
  *
- * A pack may set the colour that marks unsaved work and the app's own
- * surfaces, edges and inks with a `color.chrome.*` group inside each theme
- * set, beside its `color.semantic.*` slots. This module reads that group per
- * theme, derives the surfaces a pack leaves out from its page and checks that
- * the room it would paint still reads. It is pure: no DOM, no storage and no
- * import of brand-vars.ts, which turns the answer into CSS. The token-value
- * conversion and the APCA measure arrive as parameters, so no import cycle
- * forms.
+ * A pack may set the colour that marks unsaved work, the interface's own
+ * accent and the app's own surfaces, edges and inks with a `color.chrome.*`
+ * group inside each theme set, beside its `color.semantic.*` slots. This module
+ * reads that group and three semantic slots per theme and hands them to the
+ * engine's room model (engine/src/interface-room.ts, plan 384), which states or
+ * derives each theme's room and checks that it reads. It is pure: no DOM, no
+ * storage and no import of brand-vars.ts, which turns the answer into CSS. The
+ * token-value conversion and the APCA measure arrive as parameters, so no import
+ * cycle forms.
  *
- * Each theme is all or nothing. A theme whose pairs do not read keeps Lolly's
- * room (the static tokens.css blocks) and its first failing pair is reported.
+ * A theme with no `color.chrome.page` takes a room derived from its semantic
+ * surface, text and muted. An ink that does not read is walked until it does
+ * and the room is kept (plan 384, D3 b); a surface outside its band refuses the
+ * room, and the theme keeps Lolly's (the static tokens.css blocks). Every pair
+ * is kept as data, and each one that did not pass gives a sentence (plan 379 M7).
  * Light and dark chrome step aside under High contrast (brand-vars.ts's
  * selectors exclude the attribute), so Lolly's measured High contrast room is
  * what every pack shows there. Brand chrome is read only from a document whose
@@ -23,38 +27,38 @@
  * brand-vars.ts still takes against the brand room it builds from the primaries
  * (docs/design-tokens.md lists the limit).
  */
-import { contrastRatio, hexToOklch, oklchToHex } from '../../../../engine/src/brand-derive.ts';
+import {
+  HC_BRAND_ROOM_INKS, LOLLY_ROOM_INKS, ROOM_BANDS, ROOM_DERIVE_STEPS, ROOM_THEMES, checkRoom, deriveRoom, readInterfaceRoom, roomFindings,
+  type LcMeasure as RoomLcMeasure, type Room, type RoomReading, type RoomRow, type RoomSlot, type RoomTheme,
+} from '../../../../engine/src/interface-room.ts';
 
 /** A shell theme a pack can dress. */
-export type ChromeThemeName = 'light' | 'dark' | 'brand';
+export type ChromeThemeName = RoomTheme;
 
 /** The themes in emission order. */
-export const CHROME_THEMES: readonly ChromeThemeName[] = ['light', 'dark', 'brand'];
+export const CHROME_THEMES: readonly ChromeThemeName[] = ROOM_THEMES;
 
-/** A leaf of the `color.chrome` group. */
-export type ChromeSlot = 'page' | 'raised' | 'overlay' | 'muted' | 'hover' | 'edge' | 'ink' | 'muted-ink' | 'unsaved';
+/** A leaf of the `color.chrome` group that sets a surface, an ink or the unsaved colour. */
+export type ChromeSlot = RoomSlot | 'unsaved';
 
 /** One theme's resolved chrome, as #rrggbb. A null ink means the pack declares
  *  none, so Lolly's own ink for the theme stays in force. */
-export interface ChromeTheme {
-  page: string;
-  raised: string;
-  overlay: string;
-  muted: string;
-  hover: string;
-  edge: string;
-  ink: string | null;
-  mutedInk: string | null;
-}
+export type ChromeTheme = Room;
 
-/** A pack's chrome group, resolved: the themes whose checks all pass, the
- *  unsaved colour each theme declares and one line for each theme that keeps
- *  Lolly's room. */
+/** A pack's chrome group, resolved: the themes whose rooms apply (stated or
+ *  derived, inks walked where they had to be), the unsaved colour and the
+ *  interface's own accent each theme declares, every theme's reading (plan 384
+ *  and plan 379 M7) and one sentence for each pair that did not pass. */
 export interface PackChrome {
   light?: ChromeTheme;
   dark?: ChromeTheme;
   brand?: ChromeTheme;
   unsaved: Partial<Record<ChromeThemeName, string>>;
+  /** `color.chrome.accent` per theme: the interface's own accent (plan 384, D7).
+   *  A theme without one takes the semantic primary. */
+  accent?: Partial<Record<ChromeThemeName, string>>;
+  /** Every theme's room reading, one row for each pair. */
+  rooms?: RoomReading[];
   issues: string[];
 }
 
@@ -64,12 +68,14 @@ export type ChromeFill = 'required' | 'derived' | 'raised' | 'lolly' | 'warm';
 /**
  * The `color.chrome.*` slots, the static custom properties each one sets and
  * what stands in when a pack leaves the slot out: `required` (without a page a
- * theme has no surface chrome), `derived` (from the page, see deriveChrome),
- * `raised` (the raised surface), `lolly` (Lolly's own ink stays) or `warm`
- * (brand-vars.ts's nearestWarmHex pick, else the CSS fallback). Never set from
- * here: `--foreground-canvas`, `--primary`, `--ring`, the destructive fills,
- * `--store-*`, `--radius` and `--space`. The semantic primaries own the accent,
- * and the error-text red is recomputed per pack in brand-vars.ts.
+ * theme takes its room from the semantic surface, see engine/src/interface-room.ts),
+ * `derived` (from the page, see deriveChrome), `raised` (the raised surface),
+ * `lolly` (Lolly's own ink stays) or `warm` (brand-vars.ts's nearestWarmHex pick,
+ * else the CSS fallback). Never set from here: `--foreground-canvas`, `--primary`,
+ * `--ring`, the destructive fills, `--store-*`, `--radius` and `--space`. The
+ * accent (`color.chrome.accent`, else the semantic primary) reaches `--primary`
+ * through brand-vars.ts's accent blocks, and the error-text red is recomputed per
+ * pack there.
  */
 export const CHROME_SLOTS: ReadonlyArray<{ slot: ChromeSlot; key: keyof ChromeTheme | null; names: readonly string[]; fill: ChromeFill }> = [
   { slot: 'page', key: 'page', names: ['--background'], fill: 'required' },
@@ -83,119 +89,51 @@ export const CHROME_SLOTS: ReadonlyArray<{ slot: ChromeSlot; key: keyof ChromeTh
   { slot: 'unsaved', key: null, names: ['--brand-warn', '--brand-warn-ink'], fill: 'warm' },
 ];
 
-/** OKLCH lightness steps from the page to each surface derived from it: the
- *  steps between tokens.css's own light and dark surfaces. Brand takes dark's. */
-export const DERIVE_STEPS = {
-  light: { raised: -0.009, muted: -0.032, hover: -0.048, edge: -0.131 },
-  dark: { raised: 0.037, muted: 0.117, hover: 0.155, edge: 0.155 },
-} as const;
+/** OKLCH lightness steps from the page to each surface derived from that page
+ *  (engine/src/interface-room.ts). */
+export const DERIVE_STEPS = ROOM_DERIVE_STEPS;
 
-/** A derived edge's chroma: half as much again as the page's, at least 0.01 and
- *  at most 0.04, so a hairline carries the page's tint. A neutral page measures
- *  OKLCH hue 0, so its edge is a faint rose grey, like brandThemeCss's neutral room. */
-const edgeChroma = (c: number): number => Math.min(Math.max(c * 1.5, 0.01), 0.04);
-
-const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
-
-/**
- * One theme's chrome from the slots a pack declares (#rrggbb each, absent when
- * not declared), the undeclared surfaces derived from the page at its own hue
- * and chroma. Null without a page, because the other surfaces need one.
- */
+/** One theme's chrome from the slots a pack declares, the undeclared surfaces
+ *  derived from the page at its own hue and chroma. Null without a page. */
 export function deriveChrome(theme: ChromeThemeName, raw: Partial<Record<ChromeSlot, string>>): ChromeTheme | null {
-  const page = raw.page ? hexToOklch(raw.page) : null;
-  if (!raw.page || !page) return null;
-  const steps = DERIVE_STEPS[theme === 'light' ? 'light' : 'dark'];
-  const at = (dl: number, c = page.c): string => oklchToHex({ l: clamp01(page.l + dl), c, h: page.h });
-  const raised = raw.raised ?? at(steps.raised);
-  return {
-    page: raw.page,
-    raised,
-    overlay: raw.overlay ?? raised,
-    muted: raw.muted ?? at(steps.muted),
-    hover: raw.hover ?? at(steps.hover),
-    edge: raw.edge ?? at(steps.edge, edgeChroma(page.c)),
-    ink: raw.ink ?? null,
-    mutedInk: raw['muted-ink'] ?? null,
-  };
+  return deriveRoom(theme, raw);
 }
 
-/** The OKLCH lightness each theme's surfaces must keep: a light ground stays
- *  light, a dark one dark and the brand theme mid-dark, because the High
- *  contrast brand block's white inks assume a brand ground is never light
- *  (styles/tokens.css). */
-export const CHROME_BANDS: Readonly<Record<ChromeThemeName, readonly [number, number]>> = {
-  light: [0.85, 1],
-  dark: [0, 0.4],
-  brand: [0.2, 0.42],
-};
+/** The OKLCH lightness each theme's surfaces must keep (engine/src/interface-room.ts). */
+export const CHROME_BANDS = ROOM_BANDS;
 
 /** Lolly's own ink and muted ink per theme (styles/tokens.css, as hex), which a
- *  pack's surfaces are measured against when the pack declares no ink. The brand
- *  pair is the static block's; brandThemeCss builds its inks at about the same
- *  OKLCH lightness in the pack's hue. */
-export const STATIC_INKS: Readonly<Record<ChromeThemeName, { ink: string; mutedInk: string }>> = {
-  light: { ink: '#030711', mutedInk: '#4e5e74' },
-  dark: { ink: '#e1e7ef', mutedInk: '#b6c0ce' },
-  brand: { ink: '#e4f1ed', mutedInk: '#d5e2dd' },
-};
+ *  pack's surfaces are measured against when the pack declares no ink. */
+export const STATIC_INKS = LOLLY_ROOM_INKS;
 
-/** The High contrast brand block's inks and edge (styles/tokens.css). Brand
- *  chrome stays in force under High contrast and these win over the pack's own,
- *  so they have to read on the pack's brand surfaces too. */
-export const HC_BRAND_INKS = { ink: '#ffffff', mutedInk: '#e0e0e0', edge: '#b8b8b8' } as const;
-
-/** WCAG 2 ratio body text needs. */
-const TEXT_RATIO = 4.5;
-/** WCAG 2 ratio a hairline or a control's edge needs. */
-const EDGE_RATIO = 3;
-/** tokens.css's High contrast bars in APCA Lc: body text and the main ink on the page. */
-const HC_TEXT_LC = 75;
-const HC_PAGE_LC = 90;
-
-type Surface = 'page' | 'raised' | 'overlay' | 'muted' | 'hover';
-const SURFACES: readonly Surface[] = ['page', 'raised', 'overlay', 'muted', 'hover'];
-const RESTING: readonly Surface[] = ['page', 'raised', 'overlay', 'muted'];
+/** The High contrast brand block's inks and edge (styles/tokens.css). */
+export const HC_BRAND_INKS = HC_BRAND_ROOM_INKS;
 
 /** |APCA Lc| of text on a ground (brand-vars.ts's apcaLcAbs). */
-export type LcMeasure = (text: string, ground: string) => number;
+export type LcMeasure = RoomLcMeasure;
+
+const ISSUE_PAIR: Record<RoomRow['ink'], string> = {
+  ink: 'ink', 'muted-ink': 'muted ink', 'hc-ink': 'High contrast ink', 'hc-muted-ink': 'High contrast muted ink', 'hc-edge': 'High contrast edge', lightness: '',
+};
 
 /**
- * Every check one theme's chrome fails, in order, each line giving the theme,
- * the pair and the measurement; empty means apply. The surfaces keep the
- * theme's lightness band. The ink (the pack's, else Lolly's) reads 4.5:1 on
- * every surface and the muted ink on the resting ones. Under the brand theme
- * the High contrast block's inks clear its Lc bars and its edge reads 3:1.
+ * Every pair one theme's chrome fails, in order, as a short technical line (the
+ * theme, the pair and the measurement); empty means every pair reads as stated.
+ * The rows come from the engine's checkRoom, which walks a failing ink rather
+ * than refusing the room: a line here is a pair that did not read as stated,
+ * repaired or not.
  */
 export function chromeIssues(theme: ChromeThemeName, chrome: ChromeTheme, lc: LcMeasure, inks = STATIC_INKS[theme]): string[] {
-  const out: string[] = [];
-  const [lo, hi] = CHROME_BANDS[theme];
-  for (const s of SURFACES) {
-    const l = hexToOklch(chrome[s])?.l;
-    if (l === undefined || l < lo || l > hi) {
-      out.push(`${theme}: ${s} ${chrome[s]} has OKLCH lightness ${l === undefined ? 'unknown' : l.toFixed(3)}, outside ${lo} to ${hi}`);
-    }
-  }
   const ratio = (v: number): string => `${v.toFixed(2)}:1`;
   const apca = (v: number): string => `Lc ${v.toFixed(1)}`;
-  const check = (what: string, ink: string, on: readonly Surface[], measure: (ground: string) => number, bar: number, fmt: (v: number) => string): void => {
-    for (const s of on) {
-      const v = measure(chrome[s]);
-      if (!(v >= bar)) out.push(`${theme}: ${what} ${ink} on ${s} ${chrome[s]} reads ${fmt(v)}, under ${fmt(bar)}`);
+  return checkRoom(theme, chrome, { lc, inks }).rows.filter((row) => row.outcome !== 'passed').map((row) => {
+    if (row.ink === 'lightness') {
+      const [lo, hi] = CHROME_BANDS[theme];
+      return `${theme}: ${row.ground} ${row.stated} has OKLCH lightness ${Number.isFinite(row.measured) ? row.measured.toFixed(3) : 'unknown'}, outside ${lo} to ${hi}`;
     }
-  };
-  const ink = chrome.ink ?? inks.ink;
-  const mutedInk = chrome.mutedInk ?? inks.mutedInk;
-  check('ink', ink, SURFACES, (g) => contrastRatio(ink, g), TEXT_RATIO, ratio);
-  check('muted ink', mutedInk, RESTING, (g) => contrastRatio(mutedInk, g), TEXT_RATIO, ratio);
-  if (theme === 'brand') {
-    const hc = HC_BRAND_INKS;
-    check('High contrast ink', hc.ink, ['page'], (g) => lc(hc.ink, g), HC_PAGE_LC, apca);
-    check('High contrast ink', hc.ink, SURFACES, (g) => lc(hc.ink, g), HC_TEXT_LC, apca);
-    check('High contrast muted ink', hc.mutedInk, RESTING, (g) => lc(hc.mutedInk, g), HC_TEXT_LC, apca);
-    check('High contrast edge', hc.edge, ['page', 'raised', 'overlay'], (g) => contrastRatio(hc.edge, g), EDGE_RATIO, ratio);
-  }
-  return out;
+    const fmt = row.ink === 'hc-ink' || row.ink === 'hc-muted-ink' ? apca : ratio;
+    return `${theme}: ${ISSUE_PAIR[row.ink]} ${row.stated} on ${row.ground} ${chrome[row.ground]} reads ${fmt(row.measured)}, under ${fmt(row.needed)}`;
+  });
 }
 
 /** The tokens surface read here: brand-vars.ts's BrandTokens, which the web bridge answers. */
@@ -212,25 +150,47 @@ export interface ChromeMeasures {
   lc: LcMeasure;
 }
 
-/** One theme set's `color.chrome.*` slots, as lower-case #rrggbb. */
-async function readSlots(tokens: ChromeTokens, theme: ChromeThemeName, toHex: ChromeMeasures['toHex']): Promise<Partial<Record<ChromeSlot, string>>> {
-  const raw: Partial<Record<ChromeSlot, string>> = {};
-  await Promise.all(CHROME_SLOTS.map(async ({ slot }) => {
+/** The leaves read from each theme set: the chrome slots and the interface's own accent. */
+const READ_SLOTS: readonly string[] = [...CHROME_SLOTS.map(({ slot }) => slot), 'accent'];
+
+/** One theme set's `color.chrome.*` slots and accent, plus the three semantic
+ *  slots a derived room is made from, as lower-case #rrggbb. */
+async function readSlots(tokens: ChromeTokens, theme: ChromeThemeName, toHex: ChromeMeasures['toHex']): Promise<{
+  raw: Partial<Record<ChromeSlot | 'accent', string>>;
+  semantic: { surface?: string; text?: string; muted?: string };
+}> {
+  const raw: Partial<Record<ChromeSlot | 'accent', string>> = {};
+  const semantic: { surface?: string; text?: string; muted?: string } = {};
+  const read = async (ref: string): Promise<string | null> => {
     try {
-      const hex = toHex(await tokens.resolve(`{color.chrome.${slot}}`, { theme }));
-      if (hex) raw[slot] = hex.toLowerCase();
-    } catch { /* a slot that does not resolve is absent */ }
-  }));
-  return raw;
+      const hex = toHex(await tokens.resolve(ref, { theme }));
+      return hex ? hex.toLowerCase() : null;
+    } catch { return null; /* a slot that does not resolve is absent */ }
+  };
+  await Promise.all([
+    ...READ_SLOTS.map(async (slot) => {
+      const hex = await read(`{color.chrome.${slot}}`);
+      if (hex) raw[slot as ChromeSlot | 'accent'] = hex;
+    }),
+    ...(['surface', 'text', 'muted'] as const).map(async (slot) => {
+      const hex = await read(`{color.semantic.${slot}}`);
+      if (hex) semantic[slot] = hex;
+    }),
+  ]);
+  return { raw, semantic };
 }
 
 /**
- * Resolve a pack's chrome: the nine slots in the light and dark theme sets, and
- * in the brand set only when the document declares a theme called `brand`.
- * Never throws: a slot that does not resolve, or is not a colour, is absent.
+ * Resolve a pack's chrome: the slots in the light and dark theme sets, and in
+ * the brand set only when the document declares a theme called `brand`. Each
+ * theme's room is stated (`color.chrome.page`) or derived from its semantic
+ * surface, text and muted (engine/src/interface-room.ts), and every pair is
+ * kept as data on `rooms`, with one sentence on `issues` for each pair that did
+ * not pass. Never throws: a slot that does not resolve, or is not a colour, is
+ * absent.
  */
 export async function resolvePackChrome(tokens: ChromeTokens | undefined, measures: ChromeMeasures): Promise<PackChrome> {
-  const out: PackChrome = { unsaved: {}, issues: [] };
+  const out: PackChrome = { unsaved: {}, accent: {}, rooms: [], issues: [] };
   if (!tokens) return out;
   const themes: ChromeThemeName[] = ['light', 'dark'];
   try {
@@ -238,13 +198,15 @@ export async function resolvePackChrome(tokens: ChromeTokens | undefined, measur
   } catch { /* a document whose themes cannot be listed has no brand chrome */ }
   const read = await Promise.all(themes.map((theme) => readSlots(tokens, theme, measures.toHex)));
   themes.forEach((theme, i) => {
-    const raw = read[i] ?? {};
+    const { raw, semantic } = read[i] ?? { raw: {}, semantic: {} };
     if (raw.unsaved) out.unsaved[theme] = raw.unsaved;
-    const chrome = deriveChrome(theme, raw);
-    if (!chrome) return;
-    const issues = chromeIssues(theme, chrome, measures.lc);
-    if (issues[0]) out.issues.push(issues[0]);
-    else out[theme] = chrome;
+    if (raw.accent) out.accent![theme] = raw.accent;
+    const { accent: _accent, unsaved: _unsaved, ...slots } = raw;
+    const reading = readInterfaceRoom(theme, { chrome: slots, semantic }, { lc: measures.lc });
+    if (!reading) return;
+    out.rooms!.push(reading);
+    if (reading.source === 'stated' || reading.outcome === 'refused') out.issues.push(...roomFindings(reading));
+    if (reading.room) out[theme] = reading.room;
   });
   return out;
 }

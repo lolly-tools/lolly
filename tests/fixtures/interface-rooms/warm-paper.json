@@ -1,0 +1,174 @@
+{
+  "$description": "Marrow Press, an invented small publisher, for the interface room fixtures (plan 384). Warm paper and umber ink, with a muted ink a shade too pale for 4.5 to 1, so the derived room walks it. No color.chrome group: the app works the room out from the surface, text and muted. The corner radius is written as a DTCG object.",
+  "$metadata": {
+    "tokenSetOrder": [
+      "base",
+      "light",
+      "dark"
+    ]
+  },
+  "$themes": [
+    {
+      "name": "light",
+      "selectedTokenSets": {
+        "base": "enabled",
+        "light": "enabled"
+      },
+      "$extensions": {
+        "com.suse.lolly": {
+          "axis": {
+            "kind": "mode"
+          }
+        }
+      }
+    },
+    {
+      "name": "dark",
+      "selectedTokenSets": {
+        "base": "enabled",
+        "dark": "enabled"
+      },
+      "$extensions": {
+        "com.suse.lolly": {
+          "axis": {
+            "kind": "mode"
+          }
+        }
+      }
+    }
+  ],
+  "base": {
+    "color": {
+      "$type": "color",
+      "brand": {
+        "paper": {
+          "$value": "#f5ecdc",
+          "$description": "Paper"
+        },
+        "paper-deep": {
+          "$value": "#e9dcc5",
+          "$description": "Paper deep"
+        },
+        "umber": {
+          "$value": "#2e2318",
+          "$description": "Umber"
+        },
+        "bark": {
+          "$value": "#8a7660",
+          "$description": "Bark"
+        },
+        "terracotta": {
+          "$value": "#b5532c",
+          "$description": "Terracotta"
+        },
+        "cream": {
+          "$value": "#fff8ee",
+          "$description": "Cream"
+        },
+        "ochre": {
+          "$value": "#c8902e",
+          "$description": "Ochre"
+        },
+        "night": {
+          "$value": "#1e1813",
+          "$description": "Night"
+        },
+        "lamplight": {
+          "$value": "#f3e9da",
+          "$description": "Lamplight"
+        },
+        "dusk": {
+          "$value": "#9d8b75",
+          "$description": "Dusk"
+        },
+        "ember": {
+          "$value": "#e48a5c",
+          "$description": "Ember"
+        }
+      }
+    },
+    "font": {
+      "$type": "fontFamily",
+      "brand": {
+        "$value": "SUSE"
+      }
+    },
+    "asset": {
+      "logo": {
+        "horizontal-primary": {
+          "$type": "asset",
+          "$value": "interface-rooms/warm-paper/logo"
+        },
+        "horizontal-primary-reverse": {
+          "$type": "asset",
+          "$value": "interface-rooms/warm-paper/logo-reverse"
+        }
+      }
+    },
+    "shape": {
+      "radius": {
+        "$type": "dimension",
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "light": {
+    "color": {
+      "$type": "color",
+      "semantic": {
+        "primary": {
+          "$value": "{color.brand.terracotta}"
+        },
+        "on-primary": {
+          "$value": "{color.brand.cream}"
+        },
+        "secondary": {
+          "$value": "{color.brand.ochre}"
+        },
+        "surface": {
+          "$value": "{color.brand.paper}"
+        },
+        "text": {
+          "$value": "{color.brand.umber}"
+        },
+        "muted": {
+          "$value": "{color.brand.bark}"
+        },
+        "edge": {
+          "$value": "{color.brand.paper-deep}"
+        }
+      }
+    }
+  },
+  "dark": {
+    "color": {
+      "$type": "color",
+      "semantic": {
+        "primary": {
+          "$value": "{color.brand.ember}"
+        },
+        "on-primary": {
+          "$value": "{color.brand.night}"
+        },
+        "secondary": {
+          "$value": "{color.brand.ochre}"
+        },
+        "surface": {
+          "$value": "{color.brand.night}"
+        },
+        "text": {
+          "$value": "{color.brand.lamplight}"
+        },
+        "muted": {
+          "$value": "{color.brand.dusk}"
+        },
+        "edge": {
+          "$value": "{color.brand.bark}"
+        }
+      }
+    }
+  }
+}

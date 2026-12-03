@@ -95,6 +95,10 @@
   --wh-key-mix: 90%;
   --wh-fill-mix: 10%;
 }
+html[data-ui-depth="flat"] .welcome-hero-card {
+  background: var(--ui-color-surface-raised);
+  box-shadow: var(--edge);
+}
 
 /* The mark: top on the sentence's line, foot on the button's. */
 .welcome-hero-mark {

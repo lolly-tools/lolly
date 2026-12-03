@@ -139,9 +139,7 @@ Some of the brand reaches the app around your work with nothing more to do:
 - the app's text takes the brand face;
 - the app's corners follow the design system's corner radius.
 
-The page, the panels, the menus and their text stay in Lolly's own room until the token file states them, in a `color.chrome` group for light and for dark ([App chrome from a design pack](/info/design-tokens.html#app-chrome-from-a-design-pack)). When text on a stated room would be hard to read, Lolly keeps its own room for that look.
-
-**Not yet:** Lolly does not work the room out from the brand's own ground and ink. **Until then:** write the `color.chrome` group in the token file.
+When a token file states no `color.chrome` group, Lolly derives the page, panels, menus and inks from the brand's own `color.semantic.surface`, `text` and `muted` colours, walking an ink in lightness when contrast is under 4.5:1 ([App chrome from a design pack](/info/design-tokens.html#app-chrome-from-a-design-pack)). A stated `color.chrome` group still wins, and a surface outside its theme's lightness band keeps Lolly's own room for that look.
 
 <!--i:eti-badge-check-->
 ## Check the result

@@ -301,8 +301,10 @@ The supported roles are few: text, surface, action, selection, border and focus 
 
 Two foundation values help when you start from a token library:
 
-- `shape.radius` drives the derived radius scale. Set it to `0px` for square controls or high for round ones. The pill and round roles follow the same value.
+- `shape.radius` drives the derived radius scale, accepted as a string (`"6px"`) or a DTCG dimension object (`{ "value": 6, "unit": "px" }`). Set the value to `0px` for square controls or higher for rounder ones. Pill buttons follow `lolly.ui.radius.pill` (and **Buttons follow the corners** in **App appearance**), while circular controls (`--radius-round`, such as radio buttons) stay round (`999px`) even on `0px` corners.
 - `space.base` drives Lolly's spacing rhythm (`.25×`, `.5×`, `.75×`, `1×`, `1.25×`, `1.5×`, `2×`, `3×`), so a system's base unit reaches panels and controls without copying each gap.
+- `lolly.ui.depth` takes `"lit"` (the default) or `"flat"`. Flat replaces the five drop shadows with hairlines and removes decorative gradients while keeping focus rings and the dialog scrim, and steps aside under High contrast.
+- `lolly.ui.mode` takes `"light"` or `"dark"` and sets the opening theme when the person has not stored a choice of their own, ahead of the OS colour scheme.
 
 Choose **Download visible collection** in [Components](/#/components) to get the components on show as one `.penpot` archive of editable frames, with both token layers in its `tokens.json`. Each card's **Download as .penpot** takes one component, and **Download tokens.json** takes the tokens alone. The components hold sample data, not your sessions or content. A property Penpot cannot bind natively stays an editable resolved value and does not claim a live binding.
 
@@ -312,17 +314,20 @@ A design pack can set the app's room for each theme: the page, the cards and sid
 
 | Slot | Sets | For | Left out |
 |---|---|---|---|
-| `page` | `--background` | the page | the theme keeps Lolly's room, because the other surfaces need a page |
+| `page` | `--background` | the page | derived from `color.semantic.surface` at its own hue, lightness clamped into the theme's band and OKLCH chroma capped at `0.02` |
 | `raised` | `--card` | cards, side panels and the top bar | worked out from `page` |
 | `overlay` | `--popover` | menus, dialogs and popovers | the `raised` colour |
 | `muted` | `--muted` and `--secondary` | wells, tracks and quiet fills | worked out from `page` |
 | `hover` | `--accent` | hover and active surfaces | worked out from `page` |
 | `edge` | `--border` and `--input` | hairlines and field edges | worked out from `page` |
-| `ink` | `--foreground` and the card, popover, secondary and accent inks | body text on the chrome | Lolly's ink for the theme |
-| `muted-ink` | `--muted-foreground` | secondary text | Lolly's muted ink for the theme |
+| `ink` | `--foreground` and the card, popover, secondary and accent inks | body text on the chrome | `color.semantic.text` when derived, else Lolly's ink for the theme |
+| `muted-ink` | `--muted-foreground` | secondary text | `color.semantic.muted` when derived, else Lolly's muted ink for the theme |
+| `accent` | `--primary` and `--ring` | the interface's own accent, separate from the piece's primary | `color.semantic.primary` |
 | `unsaved` | `--brand-warn` | the colour that marks unsaved work | see "Unsaved work" below |
 
-The app reads its colours in the canonical option of every theme group other than light and dark. For the colourway group, the app reads the colourway the person chose in **Settings → Appearance**. A design system with [colourways](/info/colourways.html) keeps the app on the person's colourway, or on its canonical lead, while a piece on the canvas uses another. Lolly's blank starter brand states a warm newsprint room this way in its light and dark sets. A design system with no `color.chrome` group shows Lolly's own cool room.
+The app reads its colours in the canonical option of every theme group other than light and dark. For the colourway group, the app reads the colourway the person chose in **Settings → Appearance**. A design system with [colourways](/info/colourways.html) keeps the app on the person's colourway, or on its canonical lead, while a piece on the canvas uses another. Lolly's blank starter brand states a warm newsprint room this way in its light and dark sets. A design system with no `color.chrome.page` takes a room derived from its semantic surface, text and muted colours; a surface more than `0.1` OKLCH lightness outside the theme's band leaves that theme in Lolly's own room.
+
+**Product look, not marketing look.** The derived page always comes from the brand's surface at low chroma (`<= 0.02`), never from the lead colour. A strongly coloured ground tints every colour judged on the canvas beside the room. When a brand has both a marketing look and a product look, give the app the product look.
 
 Lolly Demo's dark set shows the group in place:
 
@@ -347,10 +352,9 @@ Lolly Demo's dark set shows the group in place:
 }
 ```
 
-The slots set the same properties Lolly's own `tokens.css` sets, so everything in the app that reads a surface follows the pack. Four things are never set from here:
+The slots set the same properties Lolly's own `tokens.css` sets, so everything in the app that reads a surface follows the pack. Three things are never set from here:
 
 - the ink of the render canvas (`--foreground-canvas`): the canvas and the export stages always take the theme's own ink back at their edge, whatever `ink` the pack states, so a pack's chrome cannot move a pixel of an export;
-- the accent (`--primary` and `--ring`), which the semantic primaries own;
 - the destructive fills;
 - the radius and spacing.
 
@@ -370,18 +374,18 @@ An `edge` also carries more of the page's tint than the other surfaces: one and 
 :::
 
 ::: details The checks a theme must pass
-Each theme is checked whole. If any check fails, that theme keeps Lolly's own room and the browser console reports the first pair that failed. The other theme is judged on its own, and a value that does not parse counts as left out.
+Each theme is checked pair by pair (`engine/src/interface-room.ts`). When an ink or muted ink reads under 4.5:1 on one of the room's surfaces, Lolly walks that ink in OKLCH lightness at its own hue until the ink reads 4.5:1 and keeps the room rather than dropping the theme. A surface outside its lightness band, or a failing High contrast brand pair, still leaves that theme in Lolly's own room. Findings for stated or refused rooms are shown in the studio, `lolly system context`, the pack build and the console. The other theme is judged on its own, and a value that does not parse counts as left out.
 
 1. Every surface keeps the theme's lightness band in OKLCH: 0.85 to 1 for light, 0 to 0.4 for dark and 0.2 to 0.42 for brand.
-2. The ink, yours or Lolly's, reads 4.5:1 or better on the page, `raised`, `overlay`, `muted` and `hover`.
-3. The muted ink reads 4.5:1 or better on the page, `raised`, `overlay` and `muted`.
+2. The ink, yours or Lolly's, reads 4.5:1 or better on the page, `raised`, `overlay`, `muted` and `hover` (walked if needed).
+3. The muted ink reads 4.5:1 or better on the page, `raised`, `overlay` and `muted` (walked if needed).
 4. For the brand theme only, the inks and edge of Lolly's High contrast brand room still clear their bars on your surfaces.
 
 Each applied theme also restates the error text colour, adjusted until it reads 4.5:1 on the pack's surfaces and on a danger wash over them.
 :::
 
 ::: details High contrast, the brand theme and unsaved work
-**High contrast.** While High contrast is on, the light and dark chrome is not applied, and Lolly's own High contrast room shows for every pack. That room is measured against Lolly's own page. A pack's page under that room would let cards sink into the page. The brand chrome stays in force. The High contrast brand inks and edge win over the pack's own, which is why the fourth check exists. The unsaved colour is not a surface, so it applies under High contrast too.
+**High contrast.** While High contrast is on, the light and dark chrome (stated or derived), `color.chrome.accent` and flat depth step aside, and Lolly's own High contrast room shows for every pack. That room is measured against Lolly's own page. A pack's page under that room would let cards sink into the page. The brand chrome stays in force. The High contrast brand inks and edge win over the pack's own, which is why the fourth check exists. The unsaved colour is not a surface, so it applies under High contrast too.
 
 **The brand theme.** Brand chrome is read only when the document's `$themes` declares a theme named `brand`, and then from that theme's set. Asking the token engine for a theme a document does not declare returns its default sets, which would give the brand theme the light values. Without a `brand` theme, the brand theme stays as Lolly builds it from the pack's primaries. Two High contrast measurements still use the brand room Lolly builds rather than a pack's brand chrome: the repair of the accent and the error text red. The checks above do not measure the accent in any theme either, because the semantic primaries own the accent. No shipped pack states brand chrome. A pack that does should check its accent and its error text in the brand theme with High contrast on.
 

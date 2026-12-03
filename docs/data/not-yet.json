@@ -324,20 +324,6 @@
       "review": "shells/web/src/views/pdf-extract.ts: sendToStudio builds its census from mark vectors and fonts, without reading a standards colour table."
     },
     {
-      "id": "brand-room-derivation",
-      "page": "onboard-a-brand",
-      "sentence": "Lolly does not work the room out from the brand's own ground and ink.",
-      "retiredBy": [
-        "plan 384 M2"
-      ],
-      "shipped": false,
-      "stillTrue": {
-        "file": "shells/web/src/lib/brand-chrome.ts",
-        "has": "if (!raw.page || !page) return null;"
-      },
-      "review": "shells/web/src/lib/brand-chrome.ts resolves color.chrome slots and requires a page value; semantic ground and ink do not supply the room."
-    },
-    {
       "id": "tool-defaults-and-size-sets-control",
       "page": "design-tokens",
       "sentence": "the app sets one tool default, the colour treatment, with **Tools start on** in the Colours room. No control sets the others, or writes a size set.",

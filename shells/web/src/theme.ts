@@ -134,13 +134,37 @@ export function urlThemeOverride(): Theme | null {
   return v && THEME_VALUES.has(v) ? (v as Theme) : null;
 }
 
+/** localStorage mirror of the active design system's opening mode (`lolly.ui.mode`,
+ *  plan 384 M4), written by lib/ui-manner.ts and read by index.html before paint. */
+export const BRAND_MODE_KEY = 'brand-mode';
+
+/** Has the person chosen a theme on this device? A seed from the OS scheme or the
+ *  design system's opening mode is not a choice and is never stored. */
+export function hasStoredTheme(): boolean {
+  try { return !!localStorage.getItem('theme'); } catch { return false; }
+}
+
+/**
+ * The theme the app opens in: the person's stored choice, then the design
+ * system's opening mode (plan 384, D8 a: a stated mode beats the OS scheme), then
+ * the OS colour scheme. index.html's pre-paint script mirrors this order.
+ */
+export function openingTheme(): string {
+  try {
+    const stored = localStorage.getItem('theme');
+    if (stored) return stored;
+    const mode = localStorage.getItem(BRAND_MODE_KEY);
+    if (mode === 'light' || mode === 'dark') return mode;
+  } catch { /* storage blocked: the OS scheme decides */ }
+  return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
 /** Called at module boot - applies the localStorage value before the profile loads. */
 export function initTheme(): void {
-  // No saved preference yet: seed from the OS colour scheme so a dark-OS visitor
-  // doesn't get a light flash. (A full "System" theme option is out of scope - 
-  // this only sets the initial value.) The inline FOUC script in index.html
-  // mirrors this seed so there's no flash before this module runs.
-  const saved = localStorage.getItem('theme')
-    ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  applyTheme(saved, false);
+  // No saved preference yet: open in the design system's mode, else seed from the OS
+  // colour scheme, so a dark-OS visitor doesn't get a light flash. (A full "System"
+  // theme option is out of scope - this only sets the initial value.) A seed is not
+  // stored: only the person's own choice is, so a design system's opening mode can
+  // still lead a later visit. The inline FOUC script in index.html mirrors this.
+  applyTheme(openingTheme(), false, hasStoredTheme());
 }

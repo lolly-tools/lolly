@@ -334,13 +334,13 @@
   /* focus rings */
   --ring-focus: 0 0 0 3px hsl(var(--ring) / .15);
   --ring-focus-strong: 0 0 0 2px hsl(var(--primary) / .35);
-  /* Radius scale derived from the design system's shape.radius source (--radius). Zero makes every Lolly UI corner square; any non-zero base turns the high 999× step into a pill/round treatment. */
+  /* Radius scale derived from the design system's shape.radius source (--radius). Zero makes corners and pills square; round stays 999px so circular controls stay circular. */
   --radius-xs: calc(var(--radius) * .25);
   --radius-sm: calc(var(--radius) * .5);
   --radius-md: calc(var(--radius) * .75);
   --radius-lg: var(--radius);
   --radius-pill: calc(var(--radius) * 999);
-  --radius-round: calc(var(--radius) * 999);
+  --radius-round: 999px;
   /* chrome type scale - pre-multiplied by --a11y-fs (the sanctioned home for the largeText multiplier: scaled once, at declaration) */
   --fs-2xs: calc(10px * var(--a11y-fs));
   --fs-xs: calc(11px * var(--a11y-fs));
@@ -893,4 +893,21 @@ html[data-a11y-contrast="high"][data-theme="brand"] {
   --primary-text:           147.3 100% 82.4%; /* #a5ffce - Jungle for words at Lc 75 on these surfaces and on a wash of the lifted fill */
 
   --store-other:            0 0% 68%;      /* was 171 16% 54% - the "not a category" neutral, now visibly neutral */
+}
+
+/* ── Depth: a quiet, flat manner (plan 384 M3, lib/ui-manner.ts) ──────────────
+   `lolly.ui.depth` sets `data-ui-depth` on <html> only when stated, and
+   lib/ui-manner.ts removes the attribute under High contrast, so nothing matches
+   for anyone else and High contrast keeps its own measured room. Flat points the
+   five drop shadows (plus the rail and sidebar drops) at the hairline and zeroes
+   the glass bevel; focus rings and the dialog scrim stay. */
+html[data-ui-depth="flat"] {
+  --shadow-1: var(--edge);
+  --shadow-2: var(--edge);
+  --shadow-3: var(--edge);
+  --shadow-4: var(--edge);
+  --shadow-5: var(--edge);
+  --shadow-rail: var(--edge);
+  --shadow-sidebar: var(--edge);
+  --bevel: 0 0 #0000;
 }

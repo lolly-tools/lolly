@@ -486,3 +486,40 @@ test('the empty Files room: the echidna beside the line, sniffing towards the dr
   panel.teardown?.();
   el.remove();
 });
+
+test('App appearance offers "Buttons follow the corners" and writes or clears lolly.ui.radius.pill (plan 384 M3)', async () => {
+  const { lollyUiOverride } = await import('./lolly-ui-tokens.ts');
+  const doc = colourOnly() as Record<string, unknown>;
+  doc.shape = { radius: { $type: 'dimension', $value: '4px' } };
+  const m = mount(doc);
+  try {
+    const box = m.$<HTMLInputElement>('[data-be-ui-buttons-corners]')!;
+    assert.ok(box, 'checkbox is present in App appearance');
+    assert.equal(box.checked, false);
+    box.checked = true;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+    assert.equal((lollyUiOverride(m.ctx.doc(), ['radius', 'pill']) as { $value?: unknown })?.$value, '4px');
+    box.checked = false;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+    assert.equal(lollyUiOverride(m.ctx.doc(), ['radius', 'pill']), null);
+  } finally { m.done(); }
+});
+
+test('Tokens room shows the room report sentence when a stated room is repaired or refused (plan 379 M7)', () => {
+  const doc = {
+    $metadata: { tokenSetOrder: ['base', 'light', 'dark'] },
+    $themes: [
+      { name: 'light', selectedTokenSets: { base: 'enabled', light: 'enabled' } },
+      { name: 'dark', selectedTokenSets: { base: 'enabled', dark: 'enabled' } },
+    ],
+    base: { color: { $type: 'color', brand: { ink: { $value: '#111111' } } } },
+    light: { color: { $type: 'color', chrome: { page: { $value: '#fcfaf6' }, 'muted-ink': { $value: '#8a8a8a' } } } },
+    dark: { color: { $type: 'color', chrome: { page: { $value: '#09141a' } } } },
+  };
+  const m = mount(doc);
+  try {
+    const notes = m.$<HTMLElement>('[data-tk-room-notes]')!;
+    assert.equal(notes.hidden, false);
+    assert.match(notes.textContent ?? '', /Light look: the muted ink #8a8a8a reads .* The app uses #[0-9a-f]{6} instead\./);
+  } finally { m.done(); }
+});
