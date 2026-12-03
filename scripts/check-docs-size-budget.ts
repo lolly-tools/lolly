@@ -21,9 +21,11 @@
  * the measured build from 177.7 MiB gzip to 153.8 MiB. Unifying 196 guides on
  * 2026-10-16 increased the measured build to 221.5 MiB, and the 1.2.0 guides (Lolly Work's
  * partner and release pages, the music and import guides) took it to 281.2 MiB by
- * 2026-11-09. The 300 MiB ceiling (Andy, 2026-11-09) leaves about 7% headroom for ordinary
- * content growth while retaining a meaningful guard against duplicated localized media and
- * inline chrome. Lower it after structural savings;
+ * 2026-11-09, when the ceiling was 300 MiB. The 1.2.3 release measured 294.1 MiB, and the
+ * design system guides that followed took the build to 345.9 MiB on 2026-12-03. The 400 MiB
+ * ceiling (Andy, 2026-12-03) leaves about 15% headroom for ordinary content growth while
+ * retaining a meaningful guard against duplicated localized media and inline chrome. Lower
+ * the ceiling after structural savings;
  * review measured growth before changing the ceiling. Override with LOLLY_DOCS_MAX_GZ_MB.
  */
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
@@ -34,11 +36,11 @@ import { gzipSync } from 'node:zlib';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const infoDir = path.join(root, 'shells/web/public/info');
 
-// 300 MiB (Andy, 2026-11-09): measured 281.2 MiB with the 1.2.0 guides; it was 221.5 MiB
+// 400 MiB (Andy, 2026-12-03): measured 345.9 MiB that day; 281.2 MiB with the 1.2.0 guides, 221.5 MiB
 // after unifying 196 guides in all 27 locales. Work adds its guides, their signed assets
 // and compatibility paths; shared chrome and media still ship once.
 // This is a ceiling, not a size target.
-const MAX_INFO_GZ = (Number(process.env.LOLLY_DOCS_MAX_GZ_MB) || 300.0) * 1024 * 1024;
+const MAX_INFO_GZ = (Number(process.env.LOLLY_DOCS_MAX_GZ_MB) || 400.0) * 1024 * 1024;
 
 function fail(msg: string): never {
   console.error(`✗ docs size budget FAILED: ${msg}`);

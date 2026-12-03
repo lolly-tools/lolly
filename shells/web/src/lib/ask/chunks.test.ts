@@ -71,6 +71,7 @@ const INFO = fileURLToPath(new URL('../../../public/info/', import.meta.url));
 // and justified - a page joining it silently would hide a real regression.
 const NON_MARKDOWN_PAGES = new Set<string>([
   'index', // the landing page (docs/build.ts buildLandingContent) - injected HTML, no twin body
+  'create/background-music', // its six genre group headings are drawn by the build from the music catalog, so the twin has none of them
 ]);
 
 test('drift guard: every markdown page fully aligns; the pinned exceptions do not', (t) => {
