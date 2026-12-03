@@ -295,8 +295,7 @@ function parseSvgTransform(raw: string | null): Matrix2D {
   if (!raw) return ID_MATRIX;
   let m: Matrix2D = ID_MATRIX;
   const re = /(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g;
-  let match: RegExpExecArray | null;
-  while ((match = re.exec(raw))) {
+  for (let match = re.exec(raw); match; match = re.exec(raw)) {
     const fn = match[1]!;
     const args = match[2]!.trim().split(/[\s,]+/).filter(Boolean).map(Number);
     if (args.some((n) => !Number.isFinite(n))) continue;
@@ -444,7 +443,7 @@ function nonPercentNumAttr(el: Element, name: string): number {
 
 function rootSvgMark(doc: Document): ExtractedVector | null {
   const root = doc.documentElement;
-  if (!root || root.localName !== 'svg') return null;
+  if (root?.localName !== 'svg') return null;
   const ownShapes = Array.from(root.querySelectorAll(DRAWABLE)).filter((el) => {
     if (el.closest(NON_DRAWN_ANCESTOR)) return false;
     if ((el.parentElement?.closest('svg') as unknown) !== root) return false;
@@ -509,7 +508,7 @@ function rootSvgMark(doc: Document): ExtractedVector | null {
   }
 
   const clone = root.cloneNode(true) as Element;
-  clone.querySelectorAll('script, foreignObject').forEach((n) => n.remove());
+  clone.querySelectorAll('script, foreignObject').forEach((n) => { n.remove(); });
   if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', SVG_NS);
   if (!vb) clone.setAttribute('viewBox', `${frame.x} ${frame.y} ${frame.w} ${frame.h}`);
   if (!nonPercentNumAttr(clone, 'width')) clone.setAttribute('width', String(Math.round(frame.w)));
@@ -517,7 +516,7 @@ function rootSvgMark(doc: Document): ExtractedVector | null {
 
   // Fills come from drawn content outside <defs>/<symbol> so unused gradients do not pollute the swatches.
   const paintClone = root.cloneNode(true) as Element;
-  paintClone.querySelectorAll('defs, symbol, svg svg').forEach((n) => n.remove());
+  paintClone.querySelectorAll('defs, symbol, svg svg').forEach((n) => { n.remove(); });
   const fills = extractSvgColors(paintClone.innerHTML).slice(0, 12);
 
   const svg = clone.outerHTML;

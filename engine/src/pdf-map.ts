@@ -1320,9 +1320,16 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
       }
     };
     const flushText = (): void => {
-      const cleaned = textUndecodable
-        ? textBuf.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd\uffff]+/g, '')
-        : textBuf;
+      let cleaned = textBuf;
+      if (textUndecodable) {
+        let out = '';
+        for (let ci = 0; ci < textBuf.length; ci++) {
+          const code = textBuf.charCodeAt(ci);
+          if ((code < 0x20 && code !== 0x09 && code !== 0x0a && code !== 0x0d) || code === 0xfffd || code === 0xffff) continue;
+          out += textBuf[ci]!;
+        }
+        cleaned = out;
+      }
       const txt = cleaned.replace(/[ \t]+\n/g, '\n').replace(/\s+$/g, '');
       if (originSet && (txt.trim() || textUndecodable) && sink.count < sink.max && textMask) {
         const size = Math.max(1, textSize);

@@ -6,6 +6,11 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.397.0
+
+- Unpack true answers and PSD template mapping (plan 380 M6, M7 and M8). `extractPageText` requires a real raster image (never a vector path) before marking a page as scanned, tracks undecodable font runs (`undecodable`) and states undecodable pages in `joinPageText`. `findVectorArtwork` offers a whole-page vector artwork page as one `logo` mark. `findHiddenText` flags near-black or near-white flat rectangle covers with `redactionLike` so Unpack folds decorative hidden-text notices to one line while keeping redaction alerts open.
+- New `engine/src/design-map-psd.ts`: pure Photoshop/layered-raster to Design mapper (`mapPsdToDesign`, `liveDesignNode`, `designNodeFromLayer`, `psdRunsToMarkup`, `strokeFields`, `designPathFromSubpaths`, `psdGroupPathOf`, `psdTextPage`) shared by the web shell and `lolly import template.psd --output=design.json --media=<dir>`. HostV1 is unchanged.
+
 ## 1.396.0
 
 - Check and proof (plan 377). `designFieldLongestValues` gives each field of a document its longest allowed value: a text field its sample's words repeated to exactly its `max` characters, a number field its `max`. A field with no `max` is listed as unbounded; a picture, a colour or a choice keeps its sample. `designSweepSizes` gives six aspects, evenly by ratio from 9:16 to 3:1, at the smallest and the largest area of the sizes asked (the reference size when none is), leaving out an aspect the template does not serve and enlarging a size whose short side is under `shortSide`. `designProofSheet` lays every staging of a check on one artboard, each page drawn at its own size with an outline, the size and its findings beside it, as an authoring document for the caller to lower and export. `readDesignResponsive` reads a document's `$responsive` record.

@@ -1737,6 +1737,11 @@ const EXPECTED: readonly string[] = [
   'InputNotice',
   'InputNotices',
   'InputNoticeTone',
+  // PSD-to-Design mapper (1.397): shared by web and CLI template import.
+  'LiveDesignNode',
+  'PsdDesignMapOptions',
+  'PsdDesignMapResult',
+  'PsdMappedImage',
 ];
 
 function barrelNames(): string[] {

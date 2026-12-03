@@ -64,6 +64,11 @@ export {
   PSD_BLEND_TO_CSS, CSS_TO_PSD_BLEND, XCF_MODE_TO_CSS, psdBlendToCss, xcfModeToCss,
 } from './raster-layers.ts';
 export type { CssBlendMode, RasterLayer, LayeredRasterDoc, InflateFn } from './raster-layers.ts';
+export {
+  designNodeFromLayer, psdRunsToMarkup, strokeFields, designPathFromSubpaths,
+  liveDesignNode, mapPsdToDesign, psdGroupPathOf, psdTextPage,
+} from './design-map-psd.ts';
+export type { LiveDesignNode, PsdDesignMapOptions, PsdDesignMapResult, PsdMappedImage } from './design-map-psd.ts';
 export { resolveRender, renderWhenMatches, RENDER_WHEN_KEYS } from './render-when.ts';
 export { buildInputModel, summarizeInputs, CREDENTIAL_READABLE_TYPES, normalizeTableValue, deriveExportFilename, matchesShowIf, tokenRestoreRefsOf, DEFAULT_FILE_MAX_BYTES } from './inputs.ts';
 export type { TableValue, TableColumnEditor, ShowIf, InputWriteOptions } from './inputs.ts';

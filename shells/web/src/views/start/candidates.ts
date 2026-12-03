@@ -131,7 +131,7 @@ export function wireTray(start: StartCtx): void {
       setName: async (name) => {
         const rec = await activeDesignSystemRecord(host).catch(() => null);
         if (!rec || rec.locked) return;
-        await renameDesignSystem(host as unknown as Parameters<typeof renameDesignSystem>[0], rec.id, name);
+        await renameDesignSystem(host, rec.id, name);
         await start.brand.refreshName();
       },
       placeLogo: (candidate) => {

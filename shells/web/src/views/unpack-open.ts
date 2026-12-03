@@ -82,7 +82,7 @@ function isIdml(files: Record<string, Uint8Array>): boolean {
 
 /** An OpenDocument archive (.odt, .odp, .ods, .odg, templates). */
 export function isOdfZip(files: Record<string, Uint8Array>, name?: unknown): boolean {
-  const mt = files['mimetype'];
+  const mt = files.mimetype;
   if (mt) {
     try {
       if (/^application\/vnd\.oasis\.opendocument\./i.test(strFromU8(mt).trim())) return true;

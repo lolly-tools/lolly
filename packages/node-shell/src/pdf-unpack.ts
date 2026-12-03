@@ -567,7 +567,12 @@ function cleanDocTitle(doc: PDFDocument): string | undefined {
   try {
     const raw = doc.getTitle();
     if (typeof raw !== 'string') return undefined;
-    const trimmed = raw.replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim();
+    let cleaned = '';
+    for (let i = 0; i < raw.length; i++) {
+      const c = raw.charCodeAt(i);
+      cleaned += c < 0x20 || c === 0x7f ? ' ' : raw[i]!;
+    }
+    const trimmed = cleaned.replace(/\s+/g, ' ').trim();
     return trimmed && trimmed.length <= 120 ? trimmed : undefined;
   } catch { return undefined; }
 }

@@ -29,7 +29,7 @@
 import type { PageText } from '@lolly/engine';
 import type { UnpackHandle } from './unpack-open.ts';
 import type { PdfPageSvg, EmbeddedImageScan, EmbeddedFont, ExtractedVector } from './pdf-import.ts';
-import { svgPalette, svgImages, svgTextContent, svgFonts, svgFontFamilies, svgFontShares, svgVectors } from '@lolly-tools/node-shell/svg-unpack';
+import { svgPalette, svgImages, svgTextContent, svgFonts, svgFontFamilies, svgVectors } from '@lolly-tools/node-shell/svg-unpack';
 export { parseDataUri, rasterSize, svgPalette, svgImages, svgTextContent, svgFonts, svgFontFamilies, svgFontShares, svgVectors } from '@lolly-tools/node-shell/svg-unpack';
 
 function numAttr(el: Element, name: string): number {

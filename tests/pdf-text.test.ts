@@ -424,7 +424,7 @@ test('direct structured text fan-out is capped before split allocation', () => {
 });
 
 test('vector paths are never misreported as a scanned raster page', () => {
-  const vec: PdfNode = { kind: 'image', x: 0, y: 0, w: 595, h: 842, rot: 0, _vectorPath: true };
+  const vec: PdfNode = { kind: 'image', x: 0, y: 0, w: 595, h: 842, rot: 0, _vectorPath: 'M0 0h595v842H0z' };
   const r = extractPageText([vec], { width: 595, height: 842 });
   assert.equal(r.scanned, false);
 });

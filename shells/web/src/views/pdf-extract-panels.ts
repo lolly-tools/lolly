@@ -5,7 +5,7 @@
  * panel with selection ticks for hand-off (plan 380 M6 & M7).
  */
 import type { HiddenTextFinding } from '@lolly/engine';
-import { escape } from '../utils.ts';
+import { escape as escapeHtml } from '../utils.ts';
 import { icon } from '../lib/icons.ts';
 import { t, tRaw, tn } from '../i18n.ts';
 import type { ColorSwatch, EmbeddedFont } from './pdf-import.ts';
@@ -36,16 +36,16 @@ export function hiddenNoticeMarkup(hidden: readonly HiddenTextFinding[]): string
   const pages = new Set(hidden.map((f) => f.page ?? 0)).size;
   const rows = hidden.map((f) => `
     <li class="pdfx-hidden-row">
-      <span class="pdfx-hidden-where">${escape(t('Page {n}', { n: (f.page ?? 0) + 1 }))}</span>
-      <code class="pdfx-hidden-text">${escape(f.text)}</code>
+      <span class="pdfx-hidden-where">${escapeHtml(t('Page {n}', { n: (f.page ?? 0) + 1 }))}</span>
+      <code class="pdfx-hidden-text">${escapeHtml(f.text)}</code>
     </li>`).join('');
-  const lede = escape(tRaw('{words} in {runs} are covered by opaque shapes on {pages}. They are still in the file, and any PDF reader can pull them back out, including this one below. If these were meant to be redacted, drawing boxes over them did not remove them.', {
+  const lede = escapeHtml(tRaw('{words} in {runs} are covered by opaque shapes on {pages}. They are still in the file, and any PDF reader can pull them back out, including this one below. If these were meant to be redacted, drawing boxes over them did not remove them.', {
     words: nWords(words), runs: nPlaces(hidden.length), pages: nPages(pages),
   }));
   const cta = `
       <p class="pdfx-hidden-cta">
         <a class="btn pdfx-hidden-redact" href="#/tool/redact">${t('Redact this properly')}</a>
-        <span class="pdfx-hidden-cta-note">${escape(t('The Redact tool rebuilds the file so covered text is destroyed, not hidden.'))}</span>
+        <span class="pdfx-hidden-cta-note">${escapeHtml(t('The Redact tool rebuilds the file so covered text is destroyed, not hidden.'))}</span>
       </p>`;
 
   if (hasRedactionLikeCover(hidden)) {
@@ -61,7 +61,7 @@ export function hiddenNoticeMarkup(hidden: readonly HiddenTextFinding[]): string
     </section>`;
   }
 
-  const summary = escape(tRaw('Text behind shapes: {words} on {pages}', {
+  const summary = escapeHtml(tRaw('Text behind shapes: {words} on {pages}', {
     words: nWords(words), pages: nPages(pages),
   }));
   return `
@@ -100,25 +100,25 @@ export function palettePanelMarkup(
       if (sw.page) meta.push(t('page {n}', { n: sw.page }));
       const picked = pickedSwatches.has(i);
       const tick = canEditSystem
-        ? `<button type="button" class="btn btn--ghost pdfx-pick${picked ? ' is-picked' : ''}" data-pick-swatch="${i}" aria-pressed="${picked}" aria-label="${escape(tRaw('Include {name}', { name: sw.name }))}">${picked ? '✓' : ''}</button>`
+        ? `<button type="button" class="btn btn--ghost pdfx-pick${picked ? ' is-picked' : ''}" data-pick-swatch="${i}" aria-pressed="${picked}" aria-label="${escapeHtml(tRaw('Include {name}', { name: sw.name }))}">${picked ? '✓' : ''}</button>`
         : '';
       return `
     <li class="pdfx-pal-row" data-swatch="${i}">
       ${tick}
-      <span class="pdfx-pal-chip" style="background:${escape(sw.hex)}" aria-hidden="true"></span>
-      <span class="pdfx-pal-name">${escape(sw.name)}</span>
-      <code class="pdfx-pal-hex">${escape(sw.hex)}</code>
-      ${meta.length ? `<span class="pdfx-pal-meta">${escape(meta.join(' · '))}</span>` : ''}
-      <button type="button" class="btn btn--ghost pdfx-pal-copy" data-copy-color="${escape(sw.hex)}">${t('Copy')}</button>
+      <span class="pdfx-pal-chip" style="background:${escapeHtml(sw.hex)}" aria-hidden="true"></span>
+      <span class="pdfx-pal-name">${escapeHtml(sw.name)}</span>
+      <code class="pdfx-pal-hex">${escapeHtml(sw.hex)}</code>
+      ${meta.length ? `<span class="pdfx-pal-meta">${escapeHtml(meta.join(' · '))}</span>` : ''}
+      <button type="button" class="btn btn--ghost pdfx-pal-copy" data-copy-color="${escapeHtml(sw.hex)}">${t('Copy')}</button>
     </li>`;
     }).join('');
     return `<div class="pdfx-panel" data-panel="palette" hidden><ul class="pdfx-palette">${rows}</ul></div>`;
   }
   const rows = palette.map((hex) => `
     <li class="pdfx-pal-row">
-      <span class="pdfx-pal-chip" style="background:${escape(hex)}" aria-hidden="true"></span>
-      <code class="pdfx-pal-hex">${escape(hex)}</code>
-      <button type="button" class="btn btn--ghost pdfx-pal-copy" data-copy-color="${escape(hex)}">${t('Copy')}</button>
+      <span class="pdfx-pal-chip" style="background:${escapeHtml(hex)}" aria-hidden="true"></span>
+      <code class="pdfx-pal-hex">${escapeHtml(hex)}</code>
+      <button type="button" class="btn btn--ghost pdfx-pal-copy" data-copy-color="${escapeHtml(hex)}">${t('Copy')}</button>
     </li>`).join('');
   return `<div class="pdfx-panel" data-panel="palette" hidden><ul class="pdfx-palette">${rows}</ul></div>`;
 }
@@ -169,14 +169,14 @@ export function fontsPanelMarkup(fonts: readonly EmbeddedFont[], canEditSystem: 
     ].filter(Boolean);
 
     return `
-      <li class="pdfx-font" data-font-family="${escape(f.family)}">
+      <li class="pdfx-font" data-font-family="${escapeHtml(f.family)}">
         <div class="pdfx-font-head">
-          <span class="pdfx-font-name">${escape(f.family)}</span>
+          <span class="pdfx-font-name">${escapeHtml(f.family)}</span>
           ${tags.join('')}
-          <span class="pdfx-font-sub">${escape(detailParts.join(' · '))}</span>
+          <span class="pdfx-font-sub">${escapeHtml(detailParts.join(' · '))}</span>
           <span class="pdfx-font-actions">${actions}</span>
         </div>
-        <p class="pdfx-font-caveat">${escape(caveats.join(' '))}</p>
+        <p class="pdfx-font-caveat">${escapeHtml(caveats.join(' '))}</p>
       </li>`;
   }).join('');
 

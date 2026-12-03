@@ -11,9 +11,8 @@ function cssVarSwatches(source: string): ColorSwatch[] {
   const out: ColorSwatch[] = [];
   const seen = new Set<string>();
   const re = /--([a-zA-Z0-9_-]{1,60})\s*:\s*([^;}{]{1,120})/g;
-  let m: RegExpExecArray | null;
   let guard = 0;
-  while (guard++ < 2_000 && (m = re.exec(source))) {
+  for (let m = re.exec(source); m && guard++ < 2_000; m = re.exec(source)) {
     const rgba = parseColorToSrgb8(m[2]!.trim());
     if (!rgba) continue;
     const hex = `#${hex2(rgba[0])}${hex2(rgba[1])}${hex2(rgba[2])}`;

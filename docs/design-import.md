@@ -169,7 +169,10 @@ To inspect a document, or to keep an untouched copy of its source bytes, use the
 ```sh
 lolly adobe psd-inspect original.psd
 lolly adobe psd-preserve original.psd --output=preserved.psd
+lolly import template.psd --output=design.json --media=media
 ```
+
+`lolly import` turns a Photoshop template into a Lolly Design JSON document with live text boxes, shapes, paths, fills and placeholder-keyed picture boxes (`photo:<sha12>`), writing each picture layer PNG into `--media` so `lolly package design.json --asset-dir=media` can pack a `.lolly` file.
 
 Lolly Darkroom also opens Photoshop and GIMP layers for grading; see [Lolly Darkroom](/info/darkroom.html).
 

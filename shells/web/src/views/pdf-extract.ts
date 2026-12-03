@@ -132,7 +132,6 @@ const wordCount = (p: PageText): number => (p.text.match(/\S+/g) ?? []).length;
 // not "{n}" glued to a noun that inflects differently at one.
 const nPages = (n: number): string => (tn('1 page', '{n} pages', { n }));
 const nWords = (n: number): string => (tn('1 word', '{n} words', { n }));
-const nPlaces = (n: number): string => (tn('1 place', '{n} places', { n }));
 
 // ── rendering ─────────────────────────────────────────────────────────────────
 
@@ -1112,7 +1111,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
 
   async function sendToStudio(btn: HTMLButtonElement): Promise<void> {
     const x = current;
-    if (!x || !x.canEditSystem || busy(btn)) return;
+    if (!x?.canEditSystem || busy(btn)) return;
     const was = btn.textContent;
     setBusy(btn, true);
     btn.textContent = t('Sending…');

@@ -6,7 +6,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PDFDocument, PDFName, PDFDict, PDFArray } from 'pdf-lib';
+import { PDFDocument, PDFName, type PDFDict, type PDFArray } from 'pdf-lib';
 import { zipSync } from 'fflate';
 import { openPdfFile } from '../shells/web/src/views/pdf-import.ts';
 import { groupFontsByFamily, isSystemFont } from '../packages/node-shell/src/pdf-unpack/fonts.ts';
@@ -138,7 +138,7 @@ test('Scribus-style font with glyph-index Differences flags undecodable page tex
   const bytes = await doc.save();
 
   const handle = await openPdfFile(fakeFile('scribus.pdf', bytes, 'application/pdf'));
-  const text = handle.pageToText(0);
+  const text = handle.pageToText!(0);
   assert.equal(text.blocks.length, 0);
   assert.ok((text.undecodable ?? 0) >= 1, 'Scribus-style glyph-index encoding reported as undecodable');
 });
@@ -151,7 +151,7 @@ test('font family grouping orders by text share with system faces last', () => {
     bytes: new Uint8Array([0, 1, 0, 0]),
     subset,
     installable: true,
-    embedding: { fsType: 0, permission: 'installable' as const },
+    embedding: { fsType: 0, permission: 'installable' as const, noSubsetting: false, bitmapOnly: false },
   });
   const grouped = groupFontsByFamily(
     [make('Helvetica'), make('Harbour Sans'), make('Harbour Sans-Bold'), make('Northwind Serif')],
