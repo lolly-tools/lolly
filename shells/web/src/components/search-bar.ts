@@ -463,6 +463,19 @@ function adoptHeldField(claim: SearchBarClaim, armed: boolean): void {
   }, 0);
 }
 
+/** True only on desktop-width fine-pointer viewports with no open modal dialog:
+ *  skips touch and mobile viewports so the keyboard does not pop or expand the
+ *  mobile search bar, and avoids pulling focus out of an open dialog. */
+function shouldAutoFocus(): boolean {
+  if (document.querySelector('dialog[open]')) return false;
+  const fine = window.matchMedia?.('(pointer: fine)').matches ?? false;
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  if (!fine || coarse) return false;
+  const narrowMedia = window.matchMedia?.('(max-width: 640px)').matches ?? false;
+  const narrowWidth = typeof window.innerWidth === 'number' && window.innerWidth > 0 && window.innerWidth <= 640;
+  return !narrowMedia && !narrowWidth;
+}
+
 /**
  * Claim the bar for the mounting view. Returns the release fn - chain it into
  * the view's _cleanup. A stale release (called after another view claimed) is a
@@ -481,7 +494,7 @@ export function claimSearchBar(claim: SearchBarClaim): () => void {
       if (input) input.value = claim.value ?? '';
       syncClear();
     }
-    if (claim.autoFocus && window.matchMedia?.('(pointer: fine)').matches) {
+    if (claim.autoFocus && shouldAutoFocus()) {
       inputEl()?.focus({ preventScroll: true });
     }
   }

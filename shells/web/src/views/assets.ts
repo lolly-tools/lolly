@@ -465,6 +465,8 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     placeholder: t('Search Assets…'),
     ariaLabel: t('Search Assets'),
     value: cat.query,
+    // Type-to-find on desktop fine-pointer viewports (skipped when opening a deep-linked asset/swatch sheet).
+    autoFocus: !linkedAsset && !cat.linkedSwatch,
     onQuery: (raw) => {
       if (!cat.mounted) return;
       const q = raw.trim().toLowerCase();
