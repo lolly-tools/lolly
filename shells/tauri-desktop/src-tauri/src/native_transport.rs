@@ -104,6 +104,7 @@ pub fn build_initiator() -> Result<HandshakeState, String> {
     let keypair = builder.generate_keypair().map_err(|e| format!("noise keypair: {e}"))?;
     Builder::new(NOISE_PARAMS.parse().map_err(|e| format!("noise params: {e}"))?)
         .local_private_key(&keypair.private)
+        .map_err(|e| format!("noise private key: {e}"))?
         .build_initiator()
         .map_err(|e| format!("noise initiator: {e}"))
 }
@@ -114,6 +115,7 @@ pub fn build_responder() -> Result<HandshakeState, String> {
     let keypair = builder.generate_keypair().map_err(|e| format!("noise keypair: {e}"))?;
     Builder::new(NOISE_PARAMS.parse().map_err(|e| format!("noise params: {e}"))?)
         .local_private_key(&keypair.private)
+        .map_err(|e| format!("noise private key: {e}"))?
         .build_responder()
         .map_err(|e| format!("noise responder: {e}"))
 }
@@ -259,7 +261,9 @@ fn run_initiator(mut stream: TcpStream) -> Result<NativeSession, String> {
     write_len_prefixed(&mut stream, &kp.public)?;
     let mut hs = Builder::new(noise_params()?)
         .prologue(&kp.public)
+        .map_err(|e| format!("noise prologue: {e}"))?
         .local_private_key(&kp.private)
+        .map_err(|e| format!("noise private key: {e}"))?
         .build_initiator()
         .map_err(|e| format!("initiator: {e}"))?;
     let mut buf = [0u8; 1024];
@@ -290,7 +294,9 @@ fn run_responder(mut stream: TcpStream) -> Result<NativeSession, String> {
     let kp = Builder::new(noise_params()?).generate_keypair().map_err(|e| format!("keypair: {e}"))?;
     let mut hs = Builder::new(noise_params()?)
         .prologue(&committed)
+        .map_err(|e| format!("noise prologue: {e}"))?
         .local_private_key(&kp.private)
+        .map_err(|e| format!("noise private key: {e}"))?
         .build_responder()
         .map_err(|e| format!("responder: {e}"))?;
     let mut buf = [0u8; 1024];
@@ -1040,7 +1046,9 @@ mod tests {
         // so the transcript agrees; only the authenticated static differs).
         let mut hs = Builder::new(noise_params().unwrap())
             .prologue(&kp_committed.public)
+            .unwrap()
             .local_private_key(&kp_actual.private)
+            .unwrap()
             .build_initiator()
             .unwrap();
         let mut buf = [0u8; 1024];
