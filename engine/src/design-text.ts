@@ -63,13 +63,36 @@ export function hugMarkers(text: string, open: string, close: string = open): st
 
 const HEX_TOKEN = /^#[0-9a-fA-F]{3,8}$/;
 const WEIGHT_TOKEN = /^w[1-9]00$/;
+const SCALE_TOKEN = /^x(\d+(?:\.\d+)?|\.\d+)$/;
+
+/** Read a bounded `xN` run scale (`0.1` to `4`), or null when outside the grammar. */
+export function parseDesignRunScale(tok: string): number | null {
+  const m = SCALE_TOKEN.exec(tok);
+  if (!m?.[1]) return null;
+  const n = Number(m[1]);
+  return Number.isFinite(n) && n >= 0.1 && n <= 4 ? n : null;
+}
+
+function formatRunScale(scale: number): string {
+  return String(Math.round(scale * 10000) / 10000);
+}
 
 /** Would Design read this attribute list as an attribute run? The rule of `inlineMd`. */
 function validAttrs(attrs: string): boolean {
   const toks = attrs.trim().split(/\s+/);
   if (toks.length === 0 || (toks.length === 1 && toks[0] === '')) return false;
   for (const tok of toks) {
-    if (HEX_TOKEN.test(tok) || WEIGHT_TOKEN.test(tok) || tok === 'mono' || tok === 'sans' || tok === 'u' || tok === 's') continue;
+    if (
+      HEX_TOKEN.test(tok)
+      || WEIGHT_TOKEN.test(tok)
+      || parseDesignRunScale(tok) !== null
+      || tok === 'sup'
+      || tok === 'sub'
+      || tok === 'mono'
+      || tok === 'sans'
+      || tok === 'u'
+      || tok === 's'
+    ) continue;
     return false;
   }
   return true;
@@ -106,6 +129,12 @@ export interface DesignTextOptsV1 {
    * them on nearly every object would bury the entries that matter.
    */
   masterSetsType?: boolean;
+  /**
+   * Write relative run scale (`xN`, bounded `0.1` to `4`) and baseline shift (`sup`
+   * and `sub`) from the source runs instead of dropping them. Off by default so
+   * master-slotted rebrand text keeps uniform placeholder sizing unless asked.
+   */
+  carryRuns?: boolean;
 }
 
 /** What `designTextOf` found and wrote. */
@@ -150,6 +179,8 @@ interface RunFormatV1 {
   underline: boolean;
   strike: boolean;
   color: string | null;
+  scale: number | null;
+  shift: 'sup' | 'sub' | null;
 }
 
 function hexOf(run: SourceRunV1): string | null {
@@ -199,6 +230,8 @@ function serialiseSegment(text: string, fmt: RunFormatV1, rowWeight: number, lin
   const weight = fmt.bold ? 700 : rowWeight;
   const attrs: string[] = [];
   if (fmt.color) attrs.push(fmt.color);
+  if (fmt.scale !== null) attrs.push(`x${formatRunScale(fmt.scale)}`);
+  if (fmt.shift) attrs.push(fmt.shift);
   if (fmt.underline) attrs.push('u');
   if (fmt.strike) attrs.push('s');
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(text);
@@ -250,7 +283,8 @@ function serialiseSegment(text: string, fmt: RunFormatV1, rowWeight: number, lin
 }
 
 function sameFormat(a: RunFormatV1, b: RunFormatV1): boolean {
-  return a.bold === b.bold && a.italic === b.italic && a.underline === b.underline && a.strike === b.strike && a.color === b.color;
+  return a.bold === b.bold && a.italic === b.italic && a.underline === b.underline
+    && a.strike === b.strike && a.color === b.color && a.scale === b.scale && a.shift === b.shift;
 }
 
 /**
@@ -306,8 +340,9 @@ export function designTextOf(paras: readonly SourceParaV1[], opts: DesignTextOpt
   const baseColour = weighted.every(({ run, weight }) => weight === 0 || hexOf(run) !== null)
     ? dominant(weighted.map(({ run, weight }) => ({ value: hexOf(run) ?? undefined, weight })))
     : undefined;
+  const baseSizePt = dominant(weighted.map(({ run, weight }) => ({ value: run.sizePt, weight })));
   const sizes = new Set(weighted.filter(({ weight }) => weight > 0).map(({ run }) => run.sizePt).filter((pt): pt is number => typeof pt === 'number'));
-  if (sizes.size > 1 && !masterSetsType) dropped.add('sizes');
+  if (sizes.size > 1 && !masterSetsType && !opts.carryRuns) dropped.add('sizes');
   // A paragraph that states no alignment is set left, which is the format's own default.
   const stated = paras.some((para) => para.align !== undefined);
   const align = stated
@@ -329,9 +364,20 @@ export function designTextOf(paras: readonly SourceParaV1[], opts: DesignTextOpt
         color = m?.[1] ? `#${m[1].toLowerCase()}` : null;
       }
     }
+    let scale: number | null = null;
+    let shift: 'sup' | 'sub' | null = null;
+    if (opts.carryRuns) {
+      if (typeof run.sizePt === 'number' && typeof baseSizePt === 'number' && baseSizePt > 0 && run.sizePt !== baseSizePt) {
+        const ratio = Math.round((run.sizePt / baseSizePt) * 10000) / 10000;
+        if (ratio >= 0.1 && ratio <= 4) scale = ratio;
+        else if (run.text.trim() && !masterSetsType) dropped.add('sizes');
+      }
+      if (run.baseline === 'super') shift = 'sup';
+      else if (run.baseline === 'sub') shift = 'sub';
+    }
     if (run.text.trim()) {
-      if (run.baseline === 'super') dropped.add('superscript');
-      if (run.baseline === 'sub') dropped.add('subscript');
+      if (run.baseline === 'super' && !opts.carryRuns) dropped.add('superscript');
+      if (run.baseline === 'sub' && !opts.carryRuns) dropped.add('subscript');
       if (run.case) dropped.add('letter case');
       if (run.href) dropped.add('links');
       if (run.underlineStyle) dropped.add('underline style');
@@ -342,6 +388,8 @@ export function designTextOf(paras: readonly SourceParaV1[], opts: DesignTextOpt
       underline: run.underline === true,
       strike: run.strike === true,
       color,
+      scale,
+      shift,
     };
   };
 
@@ -465,6 +513,10 @@ export interface DesignTextRunV1 {
    * sits inside the attribute run (`{mono|*x*}`), where the italic face wins.
    */
   fontInsideItalic?: boolean;
+  /** Relative font size (`xN` in an attribute run, bounded `0.1` to `4`). */
+  scale?: number;
+  /** Baseline shift (`sup` or `sub` in an attribute run). */
+  shift?: 'sup' | 'sub';
 }
 
 /**
@@ -507,6 +559,8 @@ interface SpanFormatV1 {
   color?: string;
   weight?: number;
   font?: 'mono' | 'sans';
+  scale?: number;
+  shift?: 'sup' | 'sub';
   underline?: boolean;
   strike?: boolean;
 }
@@ -519,8 +573,11 @@ function parseInline(source: string): DesignTextRunV1[] {
     if (!validAttrs(attrs)) return whole;
     const span: SpanFormatV1 = {};
     for (const tok of attrs.trim().split(/\s+/)) {
+      const sc = parseDesignRunScale(tok);
       if (HEX_TOKEN.test(tok)) span.color = tok;
       else if (WEIGHT_TOKEN.test(tok)) span.weight = Number(tok.slice(1));
+      else if (sc !== null) span.scale = sc;
+      else if (tok === 'sup' || tok === 'sub') span.shift = tok;
       else if (tok === 'mono' || tok === 'sans') span.font = tok;
       else if (tok === 'u') span.underline = true;
       else if (tok === 's') span.strike = true;
@@ -549,6 +606,8 @@ function parseInline(source: string): DesignTextRunV1[] {
     if (span?.color) run.color = span.color;
     if (span?.weight !== undefined) run.weight = span.weight;
     if (span?.font) run.font = span.font;
+    if (span?.scale !== undefined) run.scale = span.scale;
+    if (span?.shift) run.shift = span.shift;
     if (span?.font && italic > 0 && italic <= spanItalic) run.fontInsideItalic = true;
     const last = runs[runs.length - 1];
     if (last && JSON.stringify({ ...last, text: '' }) === JSON.stringify({ ...run, text: '' })) last.text += run.text;
@@ -609,4 +668,115 @@ export function hasDesignMarkup(text: string): boolean {
   if (/[*_\\]/.test(s)) return true;
   if (/\{[^|{}]+\|[^{}]*\}/.test(s)) return true;
   return s.split('\n').some((line) => BULLET_LINE.test(line) || NUMBER_LINE.test(line));
+}
+
+// ─── round-trip formatting from DesignTextLineV1 / DesignTextRunV1 ───────────
+
+function runAttrsOf(run: DesignTextRunV1): string[] {
+  const attrs: string[] = [];
+  if (run.color && HEX_TOKEN.test(run.color)) attrs.push(run.color);
+  if (run.weight !== undefined && Number.isFinite(run.weight) && WEIGHT_TOKEN.test(`w${run.weight}`)) attrs.push(`w${run.weight}`);
+  if (run.font === 'mono' || run.font === 'sans') attrs.push(run.font);
+  if (run.scale !== undefined && Number.isFinite(run.scale) && run.scale >= 0.1 && run.scale <= 4) attrs.push(`x${formatRunScale(run.scale)}`);
+  if (run.shift === 'sup' || run.shift === 'sub') attrs.push(run.shift);
+  if (run.underline) attrs.push('u');
+  if (run.strike) attrs.push('s');
+  return attrs;
+}
+
+function escapeLiteralAttrRuns(text: string): string {
+  return text.replace(ATTR_RUN, (whole: string, attrs: string, inner: string) =>
+    (validAttrs(attrs) ? `{${attrs}|{w400|}${inner}}` : whole));
+}
+
+function formatSingleRun(run: DesignTextRunV1, protectListStart: boolean): string {
+  if (!run.text) return '';
+  const attrs = runAttrsOf(run);
+  const bold = run.bold === true;
+  const italic = run.italic === true;
+  const innerItalic = italic && !!run.font && !run.fontInsideItalic && !run.text.endsWith('\\');
+  const outer = innerItalic
+    ? (bold ? '**' : '')
+    : (bold && italic ? '***' : bold ? '**' : italic ? '*' : '');
+
+  if (attrs.length === 0) {
+    let body = escapeLiteralAttrRuns(escapeMarkup(run.text, 'design'));
+    if (!outer && protectListStart) {
+      const bullet = /^(\s*[-*•])(\s)/.exec(body);
+      const number = /^(\s*\d{1,3})(\.\s)/.exec(body);
+      if (bullet?.[1]) body = `${bullet[1]}{w400|}${body.slice(bullet[1].length)}`;
+      else if (number?.[1]) body = `${number[1]}{w400|}${body.slice(number[1].length)}`;
+    } else if (outer && body.endsWith('\\')) {
+      body += '{w400|}';
+    }
+    return `${outer}${body}${outer}`;
+  }
+
+  const head = `{${attrs.join(' ')}|`;
+  let out = '';
+  for (const piece of run.text.split(/([{}])/)) {
+    if (!piece) continue;
+    if (piece === '{' || piece === '}') {
+      out += piece;
+      continue;
+    }
+    const escaped = escapeMarkup(piece, 'design');
+    out += innerItalic ? `${head}*${escaped}*}` : `${head}${escaped}}`;
+  }
+  return `${outer}${out}${outer}`;
+}
+
+/**
+ * Serialise parsed Design runs back into one line of Design's inline subset,
+ * preserving `scale` (`xN`), `shift` (`sup` / `sub`), emphasis, colours, weights,
+ * faces and decorations so `parseDesignLine` reads the same runs back.
+ */
+export function formatDesignRuns(runs: readonly DesignTextRunV1[], opts: { listLine?: boolean } = {}): string {
+  const mergedRuns: DesignTextRunV1[] = [];
+  for (const r of runs) {
+    if (!r.text) continue;
+    const clean = { ...r, text: r.text.replace(/\r?\n/g, ' ') };
+    const last = mergedRuns[mergedRuns.length - 1];
+    if (last && JSON.stringify({ ...last, text: '' }) === JSON.stringify({ ...clean, text: '' })) last.text += clean.text;
+    else mergedRuns.push(clean);
+  }
+  let out = '';
+  mergedRuns.forEach((run, index) => {
+    const piece = formatSingleRun(run, index === 0 && !opts.listLine);
+    if (!piece) return;
+    if ((piece.startsWith('*') && (out.endsWith('*') || out.endsWith('\\')))
+      || (piece.startsWith('_') && out.endsWith('\\'))) {
+      out += '{w400|}';
+    }
+    out += piece;
+  });
+  // If joining plain pieces produced a list-like start across a run boundary, break the marker.
+  if (!opts.listLine && mergedRuns[0] && runAttrsOf(mergedRuns[0]).length === 0 && !mergedRuns[0].bold && !mergedRuns[0].italic) {
+    const bullet = /^(\s*[-*•])(\s)/.exec(out);
+    const number = /^(\s*\d{1,3})(\.\s)/.exec(out);
+    if (bullet?.[1]) out = `${bullet[1]}{w400|}${out.slice(bullet[1].length)}`;
+    else if (number?.[1]) out = `${number[1]}{w400|}${out.slice(number[1].length)}`;
+  }
+  return out;
+}
+
+/** Serialise one `DesignTextLineV1` back into Design's subset. */
+export function formatDesignLine(line: DesignTextLineV1): string {
+  if (line.list === 'bullet') {
+    const indent = ' '.repeat(Math.max(0, line.indent));
+    return `${indent}- ${formatDesignRuns(line.runs, { listLine: true })}`;
+  }
+  if (line.list === 'number') {
+    const indent = ' '.repeat(Math.max(0, line.indent));
+    const n = typeof line.number === 'number' && Number.isFinite(line.number)
+      ? Math.max(1, Math.min(999, Math.trunc(line.number)))
+      : 1;
+    return `${indent}${n}. ${formatDesignRuns(line.runs, { listLine: true })}`;
+  }
+  return formatDesignRuns(line.runs, { listLine: false });
+}
+
+/** Serialise `DesignTextLineV1[]` back into Design's multi-line subset. */
+export function formatDesignText(lines: readonly DesignTextLineV1[]): string {
+  return lines.map(formatDesignLine).join('\n');
 }

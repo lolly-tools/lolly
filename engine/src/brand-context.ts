@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Portable facts and explicit rules derived from the selected token document. */
 import { communicationsOf } from './communications.ts';
-import { createTokenSet, TOKEN_EXT } from './tokens.ts';
+import { createTokenSet, TOKEN_EXT, typographyFamilies } from './tokens.ts';
 import { readDesignSystemIdentity } from './design-system.ts';
 import { readBrandStyleEvidence } from './brand-evidence.ts';
 
@@ -15,10 +15,16 @@ export function brandContext(doc: unknown, opts: { name?: string; theme?: string
   const vendor = record(extensions[TOKEN_EXT]) ? extensions[TOKEN_EXT] : {};
   const reference = record(vendor.reference) ? vendor.reference : {};
   const entries = tokens.query();
-  const colors = tokens.colors().map(c => ({ path: c.path, value: c.value, name: c.name }));
+  const colors = tokens.colors().map(c => ({
+    path: c.path, value: c.value, name: c.name,
+    ...(c.cmyk ? { cmyk: c.cmyk } : {}),
+    ...(c.spot ? { spot: c.spot } : {}),
+  }));
   const fonts = entries.filter(e => e.type === 'fontFamily').flatMap(e => {
     const value = Array.isArray(e.value) ? e.value.filter(v => typeof v === 'string').join(', ') : e.value;
-    return typeof value === 'string' ? [{ path: e.path, value }] : [];
+    if (typeof value !== 'string') return [];
+    const families = typographyFamilies(e.value);
+    return [{ path: e.path, value, ...(families.length > 1 ? { fallbacks: families.slice(1) } : {}) }];
   });
   const assets = entries.filter(e => e.path.startsWith('asset.') && typeof e.value === 'string' && !e.value.startsWith('{'))
     .map(e => ({ path: e.path, id: e.value as string }));

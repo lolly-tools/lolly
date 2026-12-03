@@ -15,8 +15,9 @@
  * `resolveTextStyle` follows `basedOn` chains through a style table, refusing a
  * cycle or an unknown id with the caller's JSON pointer. Pure: data in, data out.
  */
-import type { DesignTextStyleV1 } from '@lolly-tools/core';
+import type { DesignPricePartV1, DesignPriceRuleV1, DesignTextStyleV1 } from '@lolly-tools/core';
 import { parseColorToSrgb8 } from './css-color.ts';
+import { readTypeStyles, RUN_SCALE_MAX, RUN_SCALE_MIN } from './type-styles.ts';
 
 export type { DesignTextStyleV1 } from '@lolly-tools/core';
 
@@ -53,9 +54,9 @@ const MUTED: ReadonlySet<StyleId> = new Set(['subtitle', 'caption', 'attribution
 const HEADLINE_SCALE = 0.05;
 
 /** The fields a style may carry, and the type each must have. */
-const STYLE_FIELDS: Readonly<Record<keyof DesignTextStyleV1, 'string' | 'number' | 'weight' | 'boolean' | 'align' | 'valign'>> = {
+const STYLE_FIELDS: Readonly<Record<keyof DesignTextStyleV1, 'string' | 'number' | 'weight' | 'boolean' | 'align' | 'valign' | 'price'>> = {
   basedOn: 'string', fontSize: 'number', weight: 'weight', lineHeight: 'number', tracking: 'number', font: 'string',
-  align: 'align', valign: 'valign', pad: 'number', fg: 'string', italic: 'boolean',
+  align: 'align', valign: 'valign', pad: 'number', fg: 'string', italic: 'boolean', price: 'price',
 };
 const ALIGNS = ['left', 'center', 'right', 'justify'];
 const VALIGNS = ['top', 'middle', 'bottom'];
@@ -157,6 +158,57 @@ export function textStylesFromBrief(
     if (fg) style.fg = fg;
     out[id] = style;
   }
+  const declared = b && b.tokens !== undefined
+    ? readTypeStyles(b.tokens, { theme: opts.theme ?? (typeof b.theme === 'string' && b.theme ? b.theme : undefined) }).styles
+    : {};
+  for (const [id, entry] of Object.entries(declared)) {
+    const refWidth = entry.atWidth ?? master;
+    const scaled: DesignTextStyleV1 = { ...entry.style };
+    if (scaled.fontSize !== undefined) {
+      scaled.fontSize = Math.max(1, Math.round(scaled.fontSize * (width / refWidth)));
+    }
+    if (Object.hasOwn(out, id)) {
+      out[id] = { ...out[id], ...scaled };
+    } else {
+      const fg = scaled.fg ?? (slots ? hexOf(slots.text) : undefined);
+      out[id] = { ...scaled, ...(fg ? { fg } : {}) };
+    }
+  }
+  return out;
+}
+
+function assertPricePart(value: unknown, pointer: string): DesignPricePartV1 {
+  if (!record(value)) throw new Error(`${pointer}: expected an object with scale and/or shift.`);
+  const out: DesignPricePartV1 = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (k === 'scale') {
+      if (typeof v !== 'number' || !Number.isFinite(v) || v < RUN_SCALE_MIN || v > RUN_SCALE_MAX) {
+        throw new Error(`${pointer}/scale: expected a number from ${RUN_SCALE_MIN} to ${RUN_SCALE_MAX}.`);
+      }
+      out.scale = v;
+    } else if (k === 'shift') {
+      if (v !== 'sup' && v !== 'sub') throw new Error(`${pointer}/shift: expected sup or sub.`);
+      out.shift = v;
+    } else {
+      throw new Error(`${pointer}/${k}: unknown price part field (expected scale, shift).`);
+    }
+  }
+  return out;
+}
+
+function assertPriceRule(value: unknown, pointer: string): DesignPriceRuleV1 {
+  if (!record(value)) throw new Error(`${pointer}: expected a price rule object.`);
+  const out: DesignPriceRuleV1 = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (k === 'symbol') out.symbol = assertPricePart(v, `${pointer}/symbol`);
+    else if (k === 'minor') out.minor = assertPricePart(v, `${pointer}/minor`);
+    else if (k === 'separator') {
+      if (v !== 'keep' && v !== 'hide') throw new Error(`${pointer}/separator: expected keep or hide.`);
+      out.separator = v;
+    } else {
+      throw new Error(`${pointer}/${k}: unknown price rule field (expected symbol, minor, separator).`);
+    }
+  }
   return out;
 }
 
@@ -166,6 +218,10 @@ export function assertTextStyle(value: unknown, pointer: string): DesignTextStyl
   for (const [key, v] of Object.entries(value)) {
     const want = (STYLE_FIELDS as Record<string, string>)[key];
     if (!want) throw new Error(`${pointer}/${key}: unknown text style field (expected ${Object.keys(STYLE_FIELDS).join(', ')}).`);
+    if (want === 'price') {
+      assertPriceRule(v, `${pointer}/${key}`);
+      continue;
+    }
     const bad =
       want === 'string' ? typeof v !== 'string' || !v
         : want === 'number' ? !(typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)))
@@ -180,7 +236,8 @@ export function assertTextStyle(value: unknown, pointer: string): DesignTextStyl
   }
   const out: DesignTextStyleV1 = {};
   for (const [key, v] of Object.entries(value)) {
-    (out as Rec)[key] = STYLE_FIELDS[key as keyof DesignTextStyleV1] === 'number' ? Number(v) : v;
+    const want = STYLE_FIELDS[key as keyof DesignTextStyleV1];
+    (out as Rec)[key] = want === 'number' ? Number(v) : want === 'price' ? assertPriceRule(v, `${pointer}/${key}`) : v;
   }
   return out;
 }

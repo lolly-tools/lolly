@@ -1253,7 +1253,7 @@ export type { CoverageRoleV1 } from './rebrand-archetype.ts';
 // the picture grid a slot of several kept pictures is laid out with.
 export { openPendingIds, openPendingCounts } from './rebrand-review.ts';
 export { pictureGrid, MAX_GRID_PICTURES, GRID_GUTTER_SHARE } from './deck-compile.ts';
-export { designTextOf, designTextFromPlain, parseDesignText, parseDesignLine, plainOfDesignText, hasDesignMarkup, escapeMarkup, hugMarkers } from './design-text.ts';
+export { designTextOf, designTextFromPlain, parseDesignText, parseDesignLine, parseDesignRunScale, formatDesignRuns, formatDesignLine, formatDesignText, plainOfDesignText, hasDesignMarkup, escapeMarkup, hugMarkers } from './design-text.ts';
 export type { DesignTextOptsV1, DesignTextResultV1, DesignTextRunV1, DesignTextLineV1 } from './design-text.ts';
 export { archetypeIdFor, framePosition, FRAMES_PER_ROW, PICTURE_BOX_MIN_SHARE } from './deck-compile.ts';
 export { PPTX_FORMATTING_READER_SINCE, PPTX_READER_SINCE } from './pptx-read.ts';
@@ -1429,3 +1429,6 @@ export { readScales, nearestScaleStep, declareScales, declaresScales, SCALE_GROU
 export type { ScalesReading, ScaleIssue, NearestScaleStep, ScaleSpec, ScaleEdit } from './token-scales.ts';
 export { readColourAlternates, MAX_COLOUR_ALTERNATES } from './colour-alternates.ts';
 export type { ColourAlternate, ColourSecondValues, ColourValuesIssue } from './colour-alternates.ts';
+// 1.397 (plan 381): declared type styles, inline run scale/shift and price runs.
+export { readTypeStyles, priceRuns, MAX_TYPE_STYLES, TYPE_STYLE_KEY, RUN_SCALE_MIN, RUN_SCALE_MAX } from './type-styles.ts';
+export type { TypeStyleProblem, DeclaredTypeStyleV1, TypeStylesReading } from './type-styles.ts';

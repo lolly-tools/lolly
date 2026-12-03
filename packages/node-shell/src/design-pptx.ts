@@ -560,6 +560,8 @@ function parasOf(
       if (part.italic) out.italic = true;
       if (part.underline) out.underline = true;
       if (part.strike) out.strike = true;
+      if (part.scale !== undefined) out.sizePt = Math.round(run.sizePt * part.scale * 100) / 100;
+      if (part.shift) out.baseline = part.shift;
       const hex = part.color ? longHex(part.color) : undefined;
       if (hex) out.color = resolveColour?.(hex) ?? hex;
       runs.push(out);

@@ -424,7 +424,9 @@ function wordsSvg(op: DrawOp, words: DrawWords, opts: DesignDrawSvgOpts): string
       live = true;
       const deco = [run.underline ? 'underline' : '', run.strike ? 'line-through' : ''].filter(Boolean).join(' ');
       const ink = run.color && /^#[0-9a-fA-F]{3,8}$/.test(run.color) ? run.color : words.ink;
-      text += `<tspan x="${round2(box.x + line.x + run.x)}" y="${round2(box.y + line.baseline)}" font-family="${svgEscape(run.face.family)}"`
+      const shiftY = run.shift === 'sup' ? -0.35 * m.size : run.shift === 'sub' ? 0.2 * m.size : 0;
+      const runFontSize = run.scale !== undefined ? ` font-size="${round2(m.size * run.scale)}"` : '';
+      text += `<tspan x="${round2(box.x + line.x + run.x)}" y="${round2(box.y + line.baseline + shiftY)}"${runFontSize} font-family="${svgEscape(run.face.family)}"`
         + ` font-weight="${run.face.weight}"${run.face.italic ? ' font-style="italic"' : ''}${inkPaint(ink)}${edgeAttrs}${edge?.outside ? ' paint-order="stroke"' : ''}`
         + `${deco ? ` text-decoration="${deco}"` : ''}>${svgEscape(run.text)}</tspan>`;
     });

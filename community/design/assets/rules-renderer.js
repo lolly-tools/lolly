@@ -84,12 +84,20 @@ function inlineMd(s) {
     var toks = attrs.trim().split(/\s+/);
     for (var i = 0; i < toks.length; i++) {
       var tok = toks[i];
+      var sm = /^x(\d+(?:\.\d+)?|\.\d+)$/.exec(tok);
+      var sc = sm ? Number(sm[1]) : NaN;
       if (/^#[0-9a-fA-F]{3,8}$/.test(tok)) {
         var c = safeColor(tok, '');
         if (!c) return whole;
         styles.push('color:' + c);
       } else if (/^w[1-9]00$/.test(tok)) {
         styles.push('font-weight:' + tok.slice(1));
+      } else if (isFinite(sc) && sc >= 0.1 && sc <= 4) {
+        styles.push('font-size:' + sc + 'em');
+      } else if (tok === 'sup') {
+        styles.push('vertical-align:super;line-height:0');
+      } else if (tok === 'sub') {
+        styles.push('vertical-align:sub;line-height:0');
       } else if (tok === 'mono' || tok === 'sans') {
         styles.push('font-family:' + fontFamily(tok));
       } else if (tok === 'u') {
@@ -139,8 +147,12 @@ function richAttrs(attrs) {
   var span = {};
   for (var i = 0; i < toks.length; i++) {
     var tok = toks[i];
+    var sm = /^x(\d+(?:\.\d+)?|\.\d+)$/.exec(tok);
+    var sc = sm ? Number(sm[1]) : NaN;
     if (/^#[0-9a-fA-F]{3,8}$/.test(tok)) span.color = tok;
     else if (/^w[1-9]00$/.test(tok)) span.weight = Number(tok.slice(1));
+    else if (isFinite(sc) && sc >= 0.1 && sc <= 4) span.scale = sc;
+    else if (tok === 'sup' || tok === 'sub') span.shift = tok;
     else if (tok === 'mono' || tok === 'sans') span.font = tok;
     else if (tok === 'u') span.underline = true;
     else if (tok === 's') span.strike = true;
@@ -172,6 +184,8 @@ function richRuns(src) {
     if (span && span.color) run.color = span.color;
     if (span && span.weight != null) run.weight = span.weight;
     if (span && span.font) run.font = span.font;
+    if (span && span.scale != null) run.scale = span.scale;
+    if (span && span.shift) run.shift = span.shift;
     runs.push(run);
     text = '';
   }
@@ -3250,7 +3264,7 @@ function deckElementFor(cb, byId, lx, ly) {
         var runs = parts.map(function (r) {
           var out = {
             text: r.text,
-            sizePt: sizePt,
+            sizePt: r.scale != null ? f2(sizePt * r.scale) : sizePt,
             color: r.color ? safeColor(r.color, rowColor) : rowColor,
             bold: r.weight != null ? r.weight >= 600 : (r.bold === true || rowBold),
           };
@@ -3260,6 +3274,7 @@ function deckElementFor(cb, byId, lx, ly) {
           if (r.italic) out.italic = true;
           if (r.underline) out.underline = true;
           if (r.strike) out.strike = true;
+          if (r.shift) out.baseline = r.shift;
           var face = r.font ? deckFont({ font: r.font }) : fnt;
           if (face) out.font = face;
           return out;

@@ -79,9 +79,10 @@ function walk(node: unknown, path: readonly string[], leftOut: TokenTextLeftOutV
     const value = row[key];
     if (key === '$description' && typeof value !== 'string') { drop(key, 'scope.not-text'); continue; }
     if (typeof value === 'string') {
-      // A mark rule's quoted wording (plan 381) is the guide's own text, read like a description.
+      // A mark rule's quoted wording (plan 381) and a token's explicit vendor name are read like descriptions.
       const words = key === '$description' || key === 'description'
         || (inVendorExtension(path) && (key === 'label' || (key === 'name' && path.length === 2)))
+        || (path.at(-2) === '$extensions' && path.at(-1) === TOKEN_EXT && key === 'name')
         || (inVendorExtension(path) && key === 'wording' && path[2] === 'marks');
       const code = words ? hintOf(value) : null;
       if (!code) continue;
