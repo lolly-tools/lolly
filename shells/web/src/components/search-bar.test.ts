@@ -37,9 +37,9 @@ const dom = new JSDOM('<!doctype html><html><body><main id="view" class="app-vie
 globalThis.window = dom.window as unknown as typeof globalThis.window;
 globalThis.document = dom.window.document;
 globalThis.localStorage = dom.window.localStorage;
-// Fine pointer, so the autoFocus claim option is exercised.
-(globalThis.window as { matchMedia?: (q: string) => { matches: boolean } }).matchMedia =
-  () => ({ matches: true });
+// Desktop fine pointer by default, so the autoFocus claim option is exercised.
+const desktopMatchMedia = (q: string): { matches: boolean } => ({ matches: q.includes('pointer: fine') });
+(globalThis.window as { matchMedia?: (q: string) => { matches: boolean } }).matchMedia = desktopMatchMedia;
 
 const { initSearchBar, applySearchBarRoute, claimSearchBar, clearSearchBar, setSearchBarValue,
   registerSpotlightHook, currentSearchRoute, prepareSearchBarNavigation } = await import('./search-bar.ts');
@@ -489,4 +489,103 @@ test('mobile bottom bar tracks the active browse route and expands/compacts sear
   assert.equal(footer.hasAttribute('data-persist-over-fade'), false);
   applySearchBarRoute('search', 'utilities');
   assert.equal(footer.hasAttribute('data-persist-over-fade'), true);
+});
+
+test('autoFocus skips mobile widths, coarse pointers, and open modal dialogs', () => {
+  const savedMatchMedia = window.matchMedia;
+  const savedWidth = window.innerWidth;
+  try {
+    // Mobile viewport width (<= 640px) via media query: never auto-focus or expand mobile search.
+    input().blur();
+    (window as { matchMedia: (q: string) => { matches: boolean } }).matchMedia =
+      (q: string) => ({ matches: q.includes('pointer: fine') || q.includes('max-width: 640px') });
+    let release = claimSearchBar({ placeholder: 'Search Assets…', autoFocus: true });
+    assert.notEqual(document.activeElement, input(), 'narrow media skips autoFocus');
+    assert.equal(bar()!.classList.contains('is-search-open'), false, 'mobile search stays collapsed');
+    release();
+
+    // Narrow innerWidth (<= 640px) even with desktop media stub.
+    input().blur();
+    (window as { matchMedia: (q: string) => { matches: boolean } }).matchMedia = desktopMatchMedia;
+    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+    release = claimSearchBar({ placeholder: 'Search projects…', autoFocus: true });
+    assert.notEqual(document.activeElement, input(), 'narrow innerWidth skips autoFocus');
+    release();
+    Object.defineProperty(window, 'innerWidth', { value: savedWidth, configurable: true });
+
+    // Coarse pointer (touch): never auto-focus.
+    input().blur();
+    (window as { matchMedia: (q: string) => { matches: boolean } }).matchMedia =
+      (q: string) => ({ matches: q.includes('pointer: coarse') });
+    release = claimSearchBar({ placeholder: 'Search tools…', autoFocus: true });
+    assert.notEqual(document.activeElement, input(), 'coarse pointer skips autoFocus');
+    release();
+
+    // Open modal dialog on desktop: never steal focus from the dialog.
+    input().blur();
+    (window as { matchMedia: (q: string) => { matches: boolean } }).matchMedia = desktopMatchMedia;
+    const dlg = document.createElement('dialog');
+    dlg.setAttribute('open', '');
+    document.body.appendChild(dlg);
+    try {
+      release = claimSearchBar({ placeholder: 'Search Assets…', autoFocus: true });
+      assert.notEqual(document.activeElement, input(), 'open modal dialog blocks autoFocus');
+      release();
+    } finally {
+      dlg.remove();
+    }
+
+    // Loading card dialog.view-loading[open] on lazy routes: defers focus until it closes.
+    input().blur();
+    const loadingDlg = document.createElement('dialog');
+    loadingDlg.className = 'modal view-loading';
+    loadingDlg.setAttribute('open', '');
+    document.body.appendChild(loadingDlg);
+    try {
+      release = claimSearchBar({ placeholder: 'Search Assets…', autoFocus: true });
+      assert.equal(document.activeElement, input(), 'dialog.view-loading does not block desktop autoFocus');
+      release();
+    } finally {
+      loadingDlg.remove();
+    }
+  } finally {
+    (window as { matchMedia: typeof savedMatchMedia }).matchMedia = savedMatchMedia;
+    Object.defineProperty(window, 'innerWidth', { value: savedWidth, configurable: true });
+  }
+});
+
+test('autoFocus defers until beginViewLoading closes on lazy browse routes', async () => {
+  const { beginViewLoading } = await import('./view-loading.ts');
+  const g = globalThis as Record<string, unknown>;
+  const saved = {
+    MutationObserver: g.MutationObserver,
+    HTMLElement: g.HTMLElement,
+    Element: g.Element,
+    Node: g.Node,
+  };
+  g.MutationObserver = dom.window.MutationObserver;
+  g.HTMLElement = dom.window.HTMLElement;
+  g.Element = dom.window.Element;
+  g.Node = dom.window.Node;
+  // Polyfill dialog.showModal/close in jsdom so beginViewLoading mounts its real modal.
+  const proto = dom.window.HTMLDialogElement.prototype as HTMLDialogElement;
+  const origShowModal = proto.showModal;
+  const origClose = proto.close;
+  proto.showModal = function () { this.setAttribute('open', ''); };
+  proto.close = function () { this.removeAttribute('open'); this.dispatchEvent(new dom.window.Event('close')); };
+  try {
+    input().blur();
+    const loading = beginViewLoading(Infinity);
+    loading.show();
+    assert.ok(document.querySelector('dialog.view-loading[open]'), 'loading card is open');
+    const release = claimSearchBar({ placeholder: 'Search projects…', autoFocus: true });
+    assert.notEqual(document.activeElement, input(), 'focus waits while loading card is open');
+    loading.close();
+    assert.equal(document.activeElement, input(), 'focus lands on search as soon as loading card closes');
+    release();
+  } finally {
+    proto.showModal = origShowModal;
+    proto.close = origClose;
+    Object.assign(g, saved);
+  }
 });
