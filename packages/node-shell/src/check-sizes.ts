@@ -16,6 +16,7 @@ import {
   createDesignLayoutMeasurer,
   createTokenSet,
   designBrief,
+  hasDesignFlow,
   hasDesignResponsive,
   measureDesignText,
   stageDesignDocument,
@@ -31,20 +32,29 @@ const FAMILIES: readonly CheckFamily[] = ['structure', 'render', 'brand', 'verif
 /** The worst outcome first: a crash, a missing browser tier, a refusal, a review, clean. */
 const WORST_FIRST: readonly CheckExitCodeV1[] = [1, 3, 4, 5, 0];
 
-/** The document when the bytes are JSON that carries `$responsive`, else null. */
+/**
+ * The document when the bytes are JSON that carries `$responsive`, or a `$flow` grid
+ * (plan 377, whose pages are known only once it is staged), else null.
+ */
 export function responsiveDocumentOf(bytes: Uint8Array): Row | null {
   // Cheap refusal first: most documents checked are not responsive.
   let text: string;
   try { text = new TextDecoder().decode(bytes); } catch { return null; }
-  if (!text.includes('$responsive')) return null;
+  if (!text.includes('$responsive') && !text.includes('$flow')) return null;
   let doc: unknown;
   try { doc = JSON.parse(text); } catch { return null; }
-  return record(doc) && hasDesignResponsive(doc) ? doc : null;
+  return record(doc) && (hasDesignResponsive(doc) || hasDesignFlow(doc)) ? doc : null;
 }
 
 /** The label a size is reported under: its id, as a staging refusal gives. */
 function referenceLabel(doc: Row): string {
   const holder = record(doc.values) ? doc.values : doc;
+  if (!hasDesignResponsive(doc)) {
+    // A flowing document with no `$responsive` is checked at its artboard's own size.
+    const boxes = Array.isArray(holder.boxes) ? holder.boxes.filter(record) : [];
+    const frame: Row = boxes.find(row => row.$artboard === true || row.kind === 'frame') ?? {};
+    return `${Math.round(Number(frame.w) * 100) / 100}x${Math.round(Number(frame.h) * 100) / 100}`;
+  }
   const responsive = record(holder.$responsive) ? holder.$responsive : record(doc.$responsive) ? doc.$responsive : {};
   const reference = Array.isArray(responsive.reference) ? responsive.reference : [];
   return `${Number(reference[0])}x${Number(reference[1])}`;

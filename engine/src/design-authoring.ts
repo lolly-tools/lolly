@@ -370,7 +370,7 @@ function placePath(ctx: Ctx, source: Rec, origin: Point, paint: Rec, at: (key: s
 // ─── one row ─────────────────────────────────────────────────────────────────
 
 /** Where a macro put a row: its offset in the macro's space, and what `x` and `y` are relative to. */
-interface Placement { offset: Point; at: 'item' | 'artboard'; defaultW?: number }
+export interface Placement { offset: Point; at: 'item' | 'artboard'; defaultW?: number }
 
 /**
  * One authored row to a stored row. `pointer` points at the row; `keyAt(key)`, when
@@ -378,6 +378,7 @@ interface Placement { offset: Point; at: 'item' | 'artboard'; defaultW?: number 
  */
 function lowerRow(ctx: Ctx, row: Rec, pointer: string, placed: Placement | null, keyAt?: (key: string) => string): Rec {
   if (row.$when !== undefined) throw new Error(`${pointer}/$when: use stageDesignDocument with a $responsive document.`);
+  if (row.$flow !== undefined) throw new Error(`${pointer}/$flow: page flow is staged; use stageDesignDocument.`);
   const at = keyAt ?? ((key: string): string => `${pointer}/${seg(key)}`);
   for (const key of dollarKeys(row)) {
     if (!ROW_KEYS.has(key)) {
@@ -529,7 +530,7 @@ function lowerColours(ctx: Ctx, row: Rec, at: (key: string) => string): Rec {
 // ─── macros ──────────────────────────────────────────────────────────────────
 
 /** A row a macro made. `keyAt(key)` points at where each key was written: the item that said it, or the template. */
-interface Generated { row: Rec; pointer: string; placed: Placement; keyAt?: (key: string) => string }
+export interface Generated { row: Rec; pointer: string; placed: Placement; keyAt?: (key: string) => string }
 
 function macroKeyOf(row: Rec): MacroKey | null {
   const found = MACRO_KEYS.filter((k) => row[k] !== undefined);
@@ -548,7 +549,7 @@ function checkMacroRow(row: Rec, key: MacroKey, pointer: string): void {
 }
 
 /** Refuses what a template, an item override or a divider may not say. */
-function checkRowPart(part: Rec, pointer: string, what: string): void {
+export function checkRowPart(part: Rec, pointer: string, what: string): void {
   for (const k of ['$in', '$artboard', ...MACRO_KEYS]) {
     if (part[k] !== undefined) throw new Error(`${pointer}/${k}: ${what} takes the macro's $in and cannot hold ${k}.`);
   }
@@ -567,7 +568,7 @@ function checkTemplate(t: unknown, p: string): Rec {
   return t;
 }
 
-function templatesAt(value: unknown, pointer: string): Rec[] {
+export function templatesAt(value: unknown, pointer: string): Rec[] {
   if (!Array.isArray(value) || !value.length) throw new Error(`${pointer}: expected a non-empty array of row templates.`);
   const slots = new Set<string>();
   return value.map((t, i) => {
@@ -588,7 +589,7 @@ const fillId = (id: string, vars: Record<string, number>): string =>
  * about template k: undefined keeps the template, null leaves it out, a string fills
  * its content and an object overrides its fields.
  */
-function slotRows(
+export function slotRows(
   templates: Rec[], templatePointer: (k: number) => string, slotValueOf: (k: number) => { value: unknown; pointer: string } | undefined,
   vars: Record<string, number>, macroId: string | undefined, inId: unknown, offset: Point, defaultW: number | undefined,
 ): Generated[] {
@@ -637,7 +638,7 @@ function slotRows(
 }
 
 /** What an item says per template: a string fills the first text slot; an object maps slot names. */
-function itemValues(templates: Rec[], item: unknown, pointer: string): (k: number) => { value: unknown; pointer: string } | undefined {
+export function itemValues(templates: Rec[], item: unknown, pointer: string): (k: number) => { value: unknown; pointer: string } | undefined {
   if (typeof item === 'string') {
     const k = templates.findIndex((t) => kindOf(t) === 'text');
     if (k < 0) throw new Error(`${pointer}: a string item needs a text template to fill.`);

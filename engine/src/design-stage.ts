@@ -7,6 +7,7 @@ import type { DesignFindingIdV1 } from '@lolly-tools/core/design-v1';
 import { expandDesignAuthoringDocument } from './design-authoring.ts';
 import { parseDimension, toCssPx, toPoints } from './units.ts';
 import { textStylesFromBrief } from './design-text-style.ts';
+import { hasDesignFlow, stageDesignFlow } from './design-flow.ts';
 
 type Row = Record<string, unknown>;
 type Lowered = ReturnType<typeof expandDesignAuthoringDocument>;
@@ -14,11 +15,15 @@ export interface DesignStageFinding { size: string; id: string; code: DesignFind
 export interface DesignStageOptions extends NonNullable<Parameters<typeof expandDesignAuthoringDocument>[1]> {
   layout?: LayoutAPI;
   measure?: (row: Row) => Promise<TextMeasureV1>;
+  /** Items for the document's one `$flow`, in place of the items it carries (plan 377). */
+  flowItems?: readonly unknown[];
 }
 export interface DesignStageResult extends Lowered {
   findings: DesignStageFinding[];
   orientation?: 'portrait' | 'square' | 'landscape';
 }
+/** One staged page, with the factor its bare numbers took (1 for a document with no `$responsive`). */
+export type DesignStagedPage = DesignStageResult & { scale: number };
 
 const record = (value: unknown): value is Row => !!value && typeof value === 'object' && !Array.isArray(value);
 const on = (value: unknown): boolean => value === true || value === 'true' || value === 1 || value === '1';
@@ -72,9 +77,24 @@ function responsive(value: unknown): { reference: [number, number]; minType: str
   return { reference: value.reference, minType: value.minType, serves: { aspect: value.serves.aspect, shortSide: value.serves.shortSide } };
 }
 
-/** Staging is disposable. The caller exports only a result with no findings. */
+/**
+ * Staging is disposable. The caller exports only a result with no findings. A document
+ * with a `$flow` grid is staged a page at a time (design-flow.ts), with or without
+ * `$responsive`.
+ */
 export async function stageDesignDocument(doc: unknown, size?: ResolvedSizeEntryV1, opts: DesignStageOptions = {}): Promise<DesignStageResult> {
-  if (!hasDesignResponsive(doc)) return { ...expandDesignAuthoringDocument(doc, opts), findings: [] };
+  if (hasDesignFlow(doc)) return stageDesignFlow(doc, size, opts, stagePage);
+  if (opts.flowItems !== undefined) throw new Error('/boxes: flow items need a grid with $flow in the document.');
+  const { scale: _scale, ...result } = await stagePage(doc, size, opts);
+  return result;
+}
+
+/**
+ * One page. With `solved`, the result keeps the solver's layout fields and skips the
+ * checks, so page flow can read the room its grid has at this size.
+ */
+async function stagePage(doc: unknown, size: ResolvedSizeEntryV1 | undefined, opts: DesignStageOptions, solved = false): Promise<DesignStagedPage> {
+  if (!hasDesignResponsive(doc)) return { ...expandDesignAuthoringDocument(doc, opts), findings: [], scale: 1 };
   const source = doc as Row;
   const holder = record(source.values) ? source.values : source;
   const config = responsive(holder.$responsive ?? source.$responsive);
@@ -142,7 +162,7 @@ export async function stageDesignDocument(doc: unknown, size?: ResolvedSizeEntry
   });
   for (const style of Object.values(defaults)) if (style.fontSize !== undefined) style.fontSize /= k;
   const lowered = expandDesignAuthoringDocument(prepared, { ...opts, styles: { ...defaults, ...opts.styles } });
-  const result = (): DesignStageResult => ({ ...lowered, findings, orientation });
+  const result = (): DesignStagedPage => ({ ...lowered, findings, orientation, scale: k });
   if (findings.length) return result();
   const original = new Map(lowered.rows.map(row => [String(row.id), row]));
   const referenceFrame = original.get(String(frame.id))!;
@@ -182,6 +202,11 @@ export async function stageDesignDocument(doc: unknown, size?: ResolvedSizeEntry
   const evaluated = await opts.layout.evaluate({ boxes: scaled, tracks: stagedTracks });
   for (const finding of evaluated.findings) add(finding.id || frame.id, finding.code.startsWith('layout.') ? finding.code as `layout.${string}` : 'layout.evaluation', finding.message);
   if (findings.length) return result();
+  if (solved) {
+    lowered.rows = evaluated.boxes;
+    lowered.values = { ...lowered.values, boxes: lowered.rows, layoutTracks: stagedTracks };
+    return result();
+  }
   // Layout pixels are 1/96 inch, independently of the export resolution.
   const points = (px: number): number => toPoints({ value: px, unit: 'px' });
   const floor = points(held(config.minType));

@@ -1400,6 +1400,7 @@ export { DESIGN_MAX_GRADIENT_STOPS } from '@lolly-tools/core/design-v1';
 
 export { sizeSetsReading, sizeSetsReadingOf } from './size-sets.ts';
 export { hasDesignResponsive, stageDesignDocument } from './design-stage.ts';
+export { hasDesignFlow, designFlowItemsFromTable } from './design-flow.ts';
 export type { DesignStageOptions, DesignStageResult, DesignStageFinding } from './design-stage.ts';
 export type { SizeSetsReading, SizeSetProblem } from './size-sets.ts';
 

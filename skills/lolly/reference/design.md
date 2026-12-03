@@ -220,9 +220,62 @@ A 728 by 90 strip is outside this example's aspect and short-side ranges.
 
 Responsive staging is available through this CLI run and the engine's
 `stageDesignDocument`. It is not an app control or a `check --sizes` feature.
-Documents without `$responsive` keep their existing lowering and exports; a
-size set selects an existing matching artboard there. Staged results contain
+Documents without `$responsive` or `$flow` keep their existing lowering and
+exports; a size set selects an existing matching artboard there. Staged results contain
 stored geometry, with the authoring keys and solved layout fields removed.
+
+### Rows across pages: `$flow`
+
+A row whose `layout` is `grid` may carry `$flow`: one cell for each item, and
+copies of the artboard for the items one page has no room for. A catalogue of
+offers is the usual case.
+
+```json
+{ "id": "offers", "$in": "page", "kind": "box", "bg": "transparent",
+  "layout": "grid", "layoutW": "fill", "layoutH": "fill", "layoutGapX": 16, "layoutGapY": 16,
+  "$flow": {
+    "minCell": ["55mm", "70mm"],
+    "overflow": "pages",
+    "box": { "bg": "#f3efe7", "shape": "rounded", "radius": 12, "layoutGapY": 6,
+             "layoutPadTop": 14, "layoutPadRight": 14, "layoutPadBottom": 14, "layoutPadLeft": 14 },
+    "cell": [
+      { "slot": "name", "$style": "subtitle", "layoutW": "fill", "layoutH": "hug", "text": "Pears" },
+      { "slot": "price", "$style": "number", "layoutW": "fill", "layoutH": "hug", "text": "3.50" }
+    ],
+    "items": [{ "name": "Pears", "price": "3.50" }, { "name": "Apples", "price": "2.90", "layoutColumnSpan": 2 }]
+  } }
+```
+
+The page size sets the grid. Staging first solves the grid with no cells at
+the size asked for, and the grid's room inside its padding, over `minCell`,
+gives the columns and rows of a page, each track `1fr`. Give `minCell` as held
+lengths, such as `"55mm"`, so a larger page holds more cells; bare px scale with
+a `$responsive` page and keep the same count. `box` is each cell's own box, a
+flex column that fills its grid area unless it says otherwise; its `id`, when
+given, holds `{i}`. `cell` holds the cell's layers as a `$grid`'s cell
+templates, laid out by the box: `x`, `y` and `at` are refused there, and so
+are `$field`, `$text` and `$line`. `items` are a `$grid`'s items, and an item
+object may also give `layoutColumnSpan` and `layoutRowSpan`.
+
+Items are placed first-fit in reading order, so a later, narrower item may
+fill a gap an earlier, wider one left on its page. An item with no room starts
+the next page: a copy of the artboard to the right of the last one, whose
+layers take ids ending `-p2`, `-p3` and on. A cell keeps the ids of its item's
+number on every page (`offers-cell9`, `offers-name9`). Each page is staged on
+its own, so every refusal above holds on every page. Without `overflow`, items
+that need a second page are refused at that size with `flow.overflow`; an item
+wider or taller than a page, or a grid with no room for one cell, is refused
+with `flow.room`. A grid that hugs on either axis, a second `$flow` and a
+`layoutTracks` entry for the flowing grid are refused. The flow works with or
+without `$responsive`; without it the document flows at its artboard's own
+size.
+
+`lolly run design --document=offers.json --rows=offers.csv --width=210 --height=297 --unit=mm --export=pdf --output=offers.pdf`
+takes the items from a CSV or TSV file whose first row lists the slots, in
+place of `items`. An empty cell leaves that slot's layer out of its item, and a
+column that is not a slot is refused before anything is drawn. Thirteen rows
+give two A4 pages of nine and four, and one A3 page. The terminal prints a
+note with the number of pages, columns and rows.
 
 ### The keys on a layer
 

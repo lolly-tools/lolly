@@ -51,7 +51,7 @@ export const DESIGN_AUTHORING_FORMAT = 'lolly/design-authoring-v1' as const;
 export const DESIGN_AUTHORING_MAX_ROWS = 5000 as const;
 
 /** The authoring keys a single row may carry. */
-export const DESIGN_AUTHORING_ROW_KEYS = ['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint', '$field', '$text', '$line', '$when'] as const;
+export const DESIGN_AUTHORING_ROW_KEYS = ['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint', '$field', '$text', '$line', '$when', '$flow'] as const;
 export type DesignAuthoringRowKeyV1 = (typeof DESIGN_AUTHORING_ROW_KEYS)[number];
 
 /** The path keys, read by kind `path` rows only. */
@@ -115,6 +115,7 @@ export const DESIGN_AUTHORING_NOTE_CODES = [
   'authoring.frame.children',
   'authoring.colour.deferred',
   'authoring.themes.unused',
+  'authoring.flow',
 ] as const;
 export type DesignAuthoringNoteCodeV1 = (typeof DESIGN_AUTHORING_NOTE_CODES)[number];
 
@@ -156,8 +157,29 @@ export interface DesignAuthoringNoteV1 {
 /** A point in px, as `[x, y]`. */
 export type DesignAuthoringPointV1 = readonly [number, number];
 
+/**
+ * Page flow on a grid container (plan 377): one cell per item, placed first-fit in
+ * reading order. The page size sets the columns and rows: the grid's room inside its
+ * padding over `minCell`. With `overflow: "pages"` an item with no room starts a copy
+ * of the artboard, whose layers take ids ending `-p2`, `-p3` and on; without it, items
+ * that need a second page are refused at that size.
+ */
+export interface DesignFlowV1 {
+  /** The smallest cell, `[width, height]`: px that scale with a `$responsive` page, or held lengths such as `"60mm"`. */
+  minCell: [number | string, number | string];
+  overflow?: 'pages';
+  /** The cell's own box: row fields, laid out as a flex column filling its grid area unless it says otherwise. `id` holds `{i}`. */
+  box?: Record<string, unknown>;
+  /** The layers of a cell, as a `$grid`'s cell templates, laid out by the box rather than placed by x and y. */
+  cell: DesignMacroTemplateV1[];
+  /** As a `$grid`'s items. An object may also give `layoutColumnSpan` and `layoutRowSpan`. A caller may supply the items instead. */
+  items?: DesignMacroItemV1[];
+}
+
 /** The authoring keys of one row. Any other key is a Design row field and is kept as written. */
 export interface DesignAuthoringKeysV1 {
+  /** Page flow, on a row whose `layout` is `grid`. */
+  $flow?: DesignFlowV1;
   /** The fixed orientation classes, the first layouts from plan 191. */
   $when?: Partial<Record<'portrait' | 'square' | 'landscape', Record<string, unknown>>>;
   /** A content field, or property-to-field bindings, with authored values as samples. */

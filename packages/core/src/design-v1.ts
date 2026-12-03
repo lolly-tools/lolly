@@ -102,7 +102,9 @@ export type DesignFindingIdV1 =
   | 'responsive.text'
   | 'responsive.held'
   | 'responsive.minimum'
-  | 'responsive.bounds';
+  | 'responsive.bounds'
+  | 'flow.room'
+  | 'flow.overflow';
 
 export interface DesignFindingV1 {
   id: DesignFindingIdV1;

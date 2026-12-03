@@ -44,7 +44,7 @@
  * out, so it never changes the outcome or the exit code, `strict` included. The
  * family counts and the summary still count it, since it is in the findings list.
  */
-import { designPaperSizeFindings } from '@lolly/engine';
+import { designPaperSizeFindings, hasDesignResponsive } from '@lolly/engine';
 import { createHash } from 'node:crypto';
 import {
   brandCheckCatalog,
@@ -1279,7 +1279,7 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
   const isDocument = kind === 'design' || kind === 'lolly';
   // A responsive document has no stored layers until a size is chosen: stage, then check each.
   const responsive = kind === 'design' && opts.stagingError === undefined ? responsiveDocumentOf(bytes) : null;
-  if (opts.sizes?.length && !responsive)
+  if (opts.sizes?.length && !(responsive && hasDesignResponsive(responsive)))
     throw new CheckInputError('input.unsupported', 'A size applies to a responsive Design document (one with $responsive); this input has fixed artboards.');
   if (responsive) return checkResponsiveDocument(responsive, bytes, name, opts, checkFile, sha256);
   const ds = isDocument ? (opts.designSystem ?? null) : null;
