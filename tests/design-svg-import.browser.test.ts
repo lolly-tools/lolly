@@ -82,7 +82,7 @@ test('Open imports a file from the profile menu after a cold-start WebGPU check'
   const page = await context.newPage();
   // Every adapter request waits until the test releases it, then goes to the real
   // adapter. Until then the startup check is running, so the Projects view and its
-  // profile menu cannot mount. Hold the cold-start window open instead of timing it.
+  // profile menu cannot mount. The test releases the adapter when the shell starts waiting.
   await context.addInitScript(() => {
     for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack']) localStorage.setItem(key, '1');
     const w = window as unknown as { __releaseAdapter?: () => void };
