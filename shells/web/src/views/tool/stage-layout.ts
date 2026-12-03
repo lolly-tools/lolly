@@ -191,7 +191,7 @@ export function fitCanvas(tview: ToolViewCtx): void {
 // fitted view" contract is unchanged; a tool with no artboards cannot tell the
 // difference, since the content rect is then null and fit() is exactly what this was.
 export function resetView(tview: ToolViewCtx): void {
-  if (tview.stageZoom) tview.stageZoom.fit();
+  if (tview.stageZoom) tview.stageZoom.fit({ animate: false });
   else fitCanvas(tview);
 }
 // ── Multi-page document canvas (render.paged) ──────────────────────────────
@@ -297,7 +297,7 @@ export function syncStrip(tview: ToolViewCtx): void {
 // with no artboards cannot tell the difference: stageZoom.fit() is then reset() (a
 // no-op at Fit) plus the same fitCanvas call this always made.
 export function refitStage(tview: ToolViewCtx): void {
-  if (tview.stageZoom && !tview.stageZoom.isUserZoomed()) tview.stageZoom.fit();
+  if (tview.stageZoom && !tview.stageZoom.isUserZoomed()) tview.stageZoom.fit({ animate: false });
   else fitCanvas(tview);
 }
 /** Sidebar width, dropped lines and inputs. */

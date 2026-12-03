@@ -42,7 +42,7 @@ let backs = 0;
 
 const { mountModal } = await import('../components/modal.ts');
 const { mountBodyPopover } = await import('../components/body-popover.ts');
-const { updateRouteParams } = await import('./url-state.ts');
+const { updateRouteParams, replaceRouteUrl } = await import('./url-state.ts');
 const { overlayAbsorbsPopstate } = await import('./overlay-back.ts');
 
 /** The router's question, asked the way main.ts asks it: from a popstate listener added
@@ -194,6 +194,20 @@ test('closing a dialog preserves address edits on the view entry underneath', as
   assert.deepEqual(routerSaw, [true], 'the older address underneath does not mount the view again');
   assert.equal(new URLSearchParams(location.hash.split('?')[1]).get('view'), 'preview');
   assert.equal(new URLSearchParams(location.hash.split('?')[1]).get('sort'), 'name');
+});
+
+test('closing a dialog preserves the clean address of a tool opened through a hash link', async () => {
+  history.replaceState(null, '', '/#/tool/design');
+  const modal = mountModal('<p>Templates</p>', { className: 'modal' });
+  replaceRouteUrl('/design?boxes=chosen');
+  modal.close();
+  await settle();
+  history.replaceState(null, '', '/#/tool/design');
+  routerSaw.length = 0;
+  fire('popstate');
+  assert.deepEqual(routerSaw, [true]);
+  assert.equal(location.pathname + location.search, '/design?boxes=chosen');
+  assert.equal(location.hash, '');
 });
 
 test('a menu on a coarse pointer pushes exactly one entry per open', async () => {

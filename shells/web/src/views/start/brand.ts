@@ -117,7 +117,7 @@ function paintNameLine(start: StartCtx, rec: ActiveRecord): void {
   // The bar's title. Switching lives in the bar's More menu now (plan 336 P1).
   line.innerHTML = rec.locked
     ? `<span class="ds-bar-name-text">${escapeText(rec.label)}</span> <span class="start-ds-lock">${t('read-only')}</span>`
-    : `<input class="start-ds-name" data-start-ds-name value="${escapeText(rec.label)}" maxlength="80" autocomplete="off" spellcheck="false" aria-label="${escapeText(t('Design system name'))}" title="${escapeText(t('Design system name'))}">`;
+    : `<input class="field-input start-ds-name" data-start-ds-name value="${escapeText(rec.label)}" maxlength="80" autocomplete="off" spellcheck="false" aria-label="${escapeText(t('Design system name'))}" title="${escapeText(t('Design system name'))}">`;
   line.hidden = false;
   // The page heading carries the name too (navigation.ts): a field is no heading.
   const heading = viewEl.querySelector<HTMLElement>('[data-start-ds-heading]');

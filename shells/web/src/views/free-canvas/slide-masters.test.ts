@@ -678,7 +678,7 @@ test('the tile frame and its mark stay on chrome tokens, and the wireframe holds
   // strength on the selection tint, so the two differ at a glance.
   // Both rings are the effect roles tokens.css declares, read here as they resolve.
   const tokens = readFileSync(fileURLToPath(new URL('shells/web/src/styles/tokens.css', REPO)), 'utf8');
-  assert.match(tokens, /--ui-effect-selection-ring-hover: 0 0 0 2px color-mix\(in srgb, var\(--ui-color-selection-border\) 40%, transparent\);/u);
+  assert.match(tokens, /--ui-effect-selection-ring-hover: 0 0 0 2px color-mix\(in oklab, var\(--ui-color-selection-border\) 40%, transparent\);/u);
   assert.match(tokens, /--ui-effect-selection-ring: 0 0 0 2px var\(--ui-color-selection-border\);/u);
   const hover = rule('.arch-tile:hover');
   assert.match(hover, /box-shadow: var\(--ui-effect-selection-ring-hover\)/u, 'hover is the faint ring');

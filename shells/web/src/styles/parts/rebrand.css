@@ -58,7 +58,7 @@
     --rb-report-w: calc(420px * var(--a11y-fs));
     --rb-more-min: calc(120px * var(--a11y-fs));
     /* A veil in the page's own tone: it darkens a dark theme and lightens a light one. */
-    --rb-veil: color-mix(in srgb, var(--ui-color-surface-canvas) 62%, transparent);
+    --rb-veil: color-mix(in oklab, var(--ui-color-surface-canvas) 62%, transparent);
     /* On a phone, the least room the docked decision sheet keeps under the comparison:
        its head and the first section head. */
     --rb-peek-min: calc(120px * var(--a11y-fs));
@@ -216,7 +216,6 @@
   /* The stage is named through its parent so the rule outranks the phone layout of
      rebrand-compare.css, which shows `.rb-cmp` later in the cascade. */
   .rb[data-mode="keep-design"] :is(.rb-queue, .rb-decide, .rb-compare > .rb-cmp) { display: none; }
-}
 
 /* High contrast: the surfaces may converge, so the column hairlines come back (decision
    6), and the chip row the queue becomes on a narrower screen is ruled off from the
@@ -224,3 +223,4 @@
 html[data-a11y-contrast="high"] .rb:not([data-medium="true"]):not([data-narrow="true"]) .rb-queue { border-inline-end: 1px solid var(--ui-color-border-default); }
 html[data-a11y-contrast="high"] .rb:not([data-narrow="true"]) .rb-decide { border-inline-start: 1px solid var(--ui-color-border-default); }
 html[data-a11y-contrast="high"] .rb:is([data-medium="true"], [data-narrow="true"]) .rb-queue { border-bottom: 1px solid var(--ui-color-border-default); }
+}

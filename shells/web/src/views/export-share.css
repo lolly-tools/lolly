@@ -1,3 +1,4 @@
+@layer views {
 .export-share { display:flex; align-items:center; gap:var(--ui-space-control-block); margin-top:var(--ui-space-control-block); width:100%; }
 .export-share > span:first-child { display:flex; }
 .export-share-surface .share-dialog-body { padding:0; }
@@ -12,3 +13,4 @@
 .export-is-lolly [data-action="download"],
 .export-is-lolly [data-action="save-as"],
 .export-is-lolly [data-send-targets] { display: none !important; }
+}

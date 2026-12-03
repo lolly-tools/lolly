@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+@layer components {
 .catalog-workspace { display: flex; gap: var(--sp-5, 20px); align-items: flex-start; }
 .catalog-workspace > .catalog-body { flex: 1; min-width: 0; }
 /* The rail and its width grip share one sticky column, so the grip is always as tall as the
@@ -30,3 +31,4 @@ html[data-a11y-motion="reduce"] .asset-sources-grip::before { transition: none; 
 .asset-source-health { color: var(--ui-color-text-muted); font-size: var(--ui-type-caption, 11px); }
 .asset-source-actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
 @media (max-width: 700px) { .catalog-workspace { display: block; } .asset-sources-column { position: relative; top: auto; max-width: none; max-height: 55dvh; margin-bottom: 12px; } .asset-sources { flex: 1; width: auto; } .asset-sources-grip { display: none; } }
+}

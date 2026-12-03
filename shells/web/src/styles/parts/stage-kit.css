@@ -352,7 +352,7 @@
   top: 0;
   padding: 3px 7px;
   border-radius: var(--radius-xs);
-  background: color-mix(in srgb, var(--ui-color-surface-raised) 92%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 92%, transparent);
   color: var(--ui-color-text-default);
   box-shadow: var(--ui-elevation-floating), 0 0 0 1px var(--ui-color-border-default);
   font-family: var(--ui-type-ui-family);

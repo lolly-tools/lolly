@@ -79,7 +79,7 @@
 .prep-file {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--sp-3); align-items: start;
   padding: var(--sp-3) var(--sp-4); border-radius: var(--ui-radius-control);
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 45%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 45%, transparent);
 }
 .prep-file-icon { display: inline-flex; padding-block-start: 2px; color: var(--ui-color-text-muted); }
 .prep-file-icon svg { width: calc(18px * var(--a11y-fs)); height: calc(18px * var(--a11y-fs)); }
@@ -174,7 +174,7 @@
 
 /* Suggestion groups */
 .prep-groups { display: flex; flex-direction: column; gap: var(--sp-2); }
-.prep-group { padding: var(--sp-3); border-radius: var(--ui-radius-control); background: color-mix(in srgb, var(--ui-color-surface-muted) 45%, transparent); transition: opacity var(--ui-motion-feedback); }
+.prep-group { padding: var(--sp-3); border-radius: var(--ui-radius-control); background: color-mix(in oklab, var(--ui-color-surface-muted) 45%, transparent); transition: opacity var(--ui-motion-feedback); }
 .prep-group-row { display: flex; align-items: center; gap: var(--sp-2); cursor: pointer; }
 .prep-group-cat { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-md); font-weight: 600; }
 .prep-group-cat svg { flex: none; width: calc(14px * var(--a11y-fs)); height: calc(14px * var(--a11y-fs)); color: var(--ui-color-text-muted); }

@@ -45,8 +45,8 @@
     background:
       linear-gradient(var(--arch-surface, var(--ui-color-surface-raised)) 40%, transparent) top / 100% 14px no-repeat local,
       linear-gradient(transparent, var(--arch-surface, var(--ui-color-surface-raised)) 60%) bottom / 100% 14px no-repeat local,
-      linear-gradient(color-mix(in srgb, var(--ui-color-border-default) 85%, transparent), transparent) top / 100% 7px no-repeat scroll,
-      linear-gradient(transparent, color-mix(in srgb, var(--ui-color-border-default) 85%, transparent)) bottom / 100% 7px no-repeat scroll;
+      linear-gradient(color-mix(in oklab, var(--ui-color-border-default) 85%, transparent), transparent) top / 100% 7px no-repeat scroll,
+      linear-gradient(transparent, color-mix(in oklab, var(--ui-color-border-default) 85%, transparent)) bottom / 100% 7px no-repeat scroll;
   }
   .arch-band { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
   .arch-band-name {
@@ -126,7 +126,7 @@
     width: calc(18px * var(--a11y-fs));
     height: calc(18px * var(--a11y-fs));
     border-radius: var(--ui-radius-choice);
-    background: color-mix(in srgb, var(--ui-color-surface-raised) 92%, transparent);
+    background: color-mix(in oklab, var(--ui-color-surface-raised) 92%, transparent);
     box-shadow: var(--ui-edge-faint);
     color: var(--ui-color-text-muted);
   }

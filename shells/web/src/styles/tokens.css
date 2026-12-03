@@ -320,7 +320,7 @@
   --edge-faint: inset 0 0 0 1px hsl(var(--foreground) / .1);
   --edge-strong: inset 0 0 0 1px hsl(var(--foreground) / .18);
   /* elevation - control / raised / floating / drawer / modal */
-  --shadow-1: 0 1px 3px color-mix(in srgb, var(--ui-color-action-primary) 15%, transparent);
+  --shadow-1: 0 1px 3px color-mix(in oklab, var(--ui-color-action-primary) 15%, transparent);
   --shadow-2: 0 4px 14px hsl(0 0% 0% / .18);
   --shadow-3: 0 8px 28px hsl(0 0% 0% / .22);
   --shadow-4: 0 12px 36px hsl(0 0% 0% / .26);
@@ -440,7 +440,7 @@
   --ui-effect-selected: inset 0 0 0 1px hsl(var(--primary) / .20);
   --ui-effect-accent-ring: inset 0 0 0 1px hsl(var(--primary) / .20);
   --ui-effect-selection-ring: 0 0 0 2px var(--ui-color-selection-border);
-  --ui-effect-selection-ring-hover: 0 0 0 2px color-mix(in srgb, var(--ui-color-selection-border) 40%, transparent);
+  --ui-effect-selection-ring-hover: 0 0 0 2px color-mix(in oklab, var(--ui-color-selection-border) 40%, transparent);
   --ui-effect-input-well: var(--bevel-input-well);
   --ui-type-display: calc(64px * var(--a11y-fs));
   --ui-type-heading: calc(28px * var(--a11y-fs));

@@ -482,15 +482,17 @@ test('the menu opens from a right click, the More button and Shift+F10, and ever
       assert.equal(await page.locator('.ctx-menu .folder-menu-reason').first().textContent(), 'Nothing to reset on this slide.');
       await shot(page, 'strip-menu', theme, true);
       await page.keyboard.press('Escape');
-      await frames(page, 2);
+      await page.locator('.ctx-menu').waitFor({ state: 'detached' });
       assert.equal(await page.locator('.ctx-menu [data-act]').count(), 0, 'Esc closes the menu');
       await page.click(tile(ids[4]!), { button: 'right' });
       await page.waitForSelector('.ctx-menu [data-act="layout"]');
       await page.keyboard.press('Escape');
+      await page.locator('.ctx-menu').waitFor({ state: 'detached' });
       await page.focus(tile(ids[4]!));
       await page.keyboard.press('Shift+F10');
       await page.waitForSelector('.ctx-menu [data-act="layout"]', { timeout: 3000 });
       await page.keyboard.press('Escape');
+      await page.locator('.ctx-menu').waitFor({ state: 'detached' });
       await frames(page, 2);
       assert.equal(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.classList.contains('rb-thumb-pick')), true, 'focus goes back to the thumbnail');
       // A row that redraws the thumbnail (Leave out, Move later) leaves focus on it, not on the page.
@@ -499,6 +501,7 @@ test('the menu opens from a right click, the More button and Shift+F10, and ever
         await page.keyboard.press('Shift+F10');
         await page.waitForSelector(`.ctx-menu [data-act="${act}"]`, { timeout: 3000 });
         await page.click(`.ctx-menu [data-act="${act}"]`);
+        await page.locator('.ctx-menu').waitFor({ state: 'detached' });
         await frames(page, 3);
         const active = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement | null;

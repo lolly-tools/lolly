@@ -597,12 +597,12 @@ html[data-webgpu-pending] .featured:not(.featured--static) .ftile-img.is-active 
    selected" job the old outline did, but reads as real elevation rather than a border. */
 .featured--coverflow .ftile.is-centred .ftile-link {
   filter: none;
-  box-shadow:inset 0 0 1.5px  var(--ui-color-surface-raised), 0 .2rem 1rem -0.3rem color-mix(in srgb, var(--ui-color-selection-border) 50%, transparent);
+  box-shadow:inset 0 0 1.5px  var(--ui-color-surface-raised), 0 .2rem 1rem -0.3rem color-mix(in oklab, var(--ui-color-selection-border) 50%, transparent);
   /* Opaque. The picked cover is the nearest card, so it hides the covers behind it. As a
      30% veil its neighbours showed through both sides as blurred shapes beside its own
      picture. The colour is what that veil gave over the bare page, so the card keeps its
      tone in both themes. */
-  background-color: color-mix(in srgb, var(--ui-color-surface-raised) 30%, var(--ui-color-surface-canvas));
+  background-color: color-mix(in oklab, var(--ui-color-surface-raised) 30%, var(--ui-color-surface-canvas));
 }
 /* Nothing shows through an opaque card, so the frost has nothing left to do here. */
 .featured--coverflow .ftile.is-centred {
@@ -666,7 +666,7 @@ html[data-webgpu-pending] .featured:not(.featured--static) .ftile-img.is-active 
      the buttons in the bar below, so the cover art stays the one loud thing in
      the band. It was white on black, a third filled pill on the first screen. */
   color: var(--ui-color-text-default);
-  background: color-mix(in srgb, var(--ui-color-surface-raised) 82%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 82%, transparent);
   border: 0;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);

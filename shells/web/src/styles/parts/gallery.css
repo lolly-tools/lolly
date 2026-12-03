@@ -204,7 +204,7 @@ body:has(> .view-fade) .gallery-footer[data-persist-over-fade] {
 
 /* Subtle translucent-black wash so the cards read as raised on every theme. */
 /* Subtle page tint shared by the tools gallery and the Projects view. */
-.gallery-view, .projects-view { background-color: #00151910; }
+.gallery-view, .projects-view { background-color: color-mix(in oklab, hsl(var(--foreground)) 3%, hsl(var(--background))); }
 
 @media (min-width:756px) {
   .gallery-view {
@@ -281,13 +281,13 @@ body:has(> .view-fade) .gallery-footer[data-persist-over-fade] {
   color: hsl(var(--foreground));
   border: 0;
   border-radius: var(--radius);
-      box-shadow: var(--ui-effect-inset);
+  box-shadow: var(--ui-effect-inset);
   outline: none;
-  transition: border-color var(--dur-1);
+  transition: box-shadow var(--dur-1);
 }
 
 .gallery-search:focus {
-  border-color: hsl(var(--ring));
+  box-shadow: var(--ui-effect-inset), var(--ui-effect-focus-halo);
 }
 /* The clear button, shared by Tools and Catalogue: the shared close button
    (lib/close-button.ts) at its small size. Only its place in the field is set here. */
@@ -419,7 +419,7 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     min-width: 0;
     padding: 0;
     border-radius: var(--ui-radius-panel);
-    background: color-mix(in srgb, var(--ui-color-surface-muted) 65%, transparent);
+    background: color-mix(in oklab, var(--ui-color-surface-muted) 65%, transparent);
     box-shadow: inset 0 0 4px -.5px var(--ui-color-border-default), var(--shadow-2);
     color: transparent;
     caret-color: transparent;
@@ -795,7 +795,7 @@ stroke-width:.81;
   color: var(--ui-color-text-default);
   background: var(--ui-color-surface-canvas);
 }
-.view-seg-btn:hover { border-color: color-mix(in srgb, var(--ui-color-action-primary) 50%, transparent); }
+.view-seg-btn:hover { border-color: color-mix(in oklab, var(--ui-color-action-primary) 50%, transparent); }
 /* The pressed fill (background/color) is declared once in parts/buttons.css's
    `.btn--primary` alias list (component audit rec 2) - this rule keeps only the
    border delta, which that list doesn't restate. */
@@ -1828,7 +1828,7 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   margin-inline-start: auto;
   padding: var(--sp-2) var(--sp-4);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ui-color-text-default) 7%, transparent);
+  background: color-mix(in oklab, var(--ui-color-text-default) 7%, transparent);
   color: var(--ui-color-text-muted);
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -1851,7 +1851,7 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   margin: 5px 0 0;
   font-size: var(--fs-sm);
   line-height: 1.45;
-  color: color-mix(in srgb, var(--ui-color-surface-muted) 50%, var(--ui-color-text-default));
+  color: color-mix(in oklab, var(--ui-color-surface-muted) 50%, var(--ui-color-text-default));
   overflow: hidden;
 }
 /* Export-format chips - moved OFF the card into the info (i) dialog. Grouped into
@@ -2293,7 +2293,7 @@ html[data-a11y-previews="hidden"] .tool-meta-dialog .meta-look-thumb { display: 
      wrapped its actions early. Size to the content; wrap only at the real edge. */
   width: max-content; max-width: calc(100vw - 24px);
   padding: 8px 8px 8px 16px; border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ui-color-surface-raised), transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-raised), transparent);
   color: hsl(var(--popover-foreground));
   box-shadow: 0 .6rem 2rem #0006;
   backdrop-filter: blur(5px);

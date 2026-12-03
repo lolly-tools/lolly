@@ -46,7 +46,7 @@ import { closeButtonHtml } from '../lib/close-button.ts';
 import '../styles/template-chooser.css'; // async CSS chunk (lazy view - not on the landing)
 import { t, tRaw } from '../i18n.ts';
 import { escapeHtml } from '../lib/html.ts';
-import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
+import { mountModal, type ModalHandle } from '../components/modal.ts';
 import { icon } from '../lib/icons.ts';
 import type { InputValue } from '../../../../engine/src/inputs.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
@@ -246,8 +246,8 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
   return new Promise(resolve => {
     const root = document.createElement('div');
     root.className = 'tmpl-chooser-modal';
+    let modal: ModalHandle<Record<string, InputValue>> | null = null;
     let motionCleanup: (() => void) | undefined;
-    document.body.appendChild(root);
     let disposeOpenObservers = (): void => {};
     // The tile context menu is body-mounted and outlives a re-render of the grid, so it
     // is torn down on every exit path (a pick, Escape, the caller's force-close, a throw).
@@ -261,6 +261,7 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
       disposeOpenObservers();
       motionCleanup?.();
       ctxMenu?.destroy();
+      modal?.close({}, { immediate: true });
       try { root.remove(); } catch { /* already gone */ }
       console.warn('template chooser failed - resolving blank', e);
       resolve({});
@@ -466,11 +467,11 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
       entries.map(v => [v.id, v.name, v.description ?? '', v.category ?? '', v.own === true]),
     ]);
 
+    const dialogTitle = opts.title ?? tRaw('Start {tool}', { tool: opts.toolName });
     root.innerHTML = `
-      <div class="tmpl-chooser-backdrop" aria-hidden="true"></div>
-      <div class="tmpl-chooser-panel" role="dialog" aria-modal="true" aria-labelledby="tmpl-chooser-title">
+      <div class="tmpl-chooser-panel">
         <header class="tmpl-chooser-header">
-          <h2 id="tmpl-chooser-title">${escapeHtml(opts.title ?? tRaw('Start {tool}', { tool: opts.toolName }))}</h2>
+          <h2 id="tmpl-chooser-title">${escapeHtml(dialogTitle)}</h2>
           <input type="search" class="tmpl-chooser-search" placeholder="${escapeHtml(t('Search templates…'))}" autocomplete="off" spellcheck="false" aria-label="${escapeHtml(t('Search templates'))}">
           ${closeButtonHtml({ className: 'tmpl-chooser-close' })}
         </header>
@@ -487,8 +488,6 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
     let emptyEl = root.querySelector<HTMLElement>('.tmpl-chooser-empty')!;
     let emptyTermEl = root.querySelector<HTMLElement>('[data-empty-term]')!;
 
-    const opener = document.activeElement;
-    let trap: FocusTrap | undefined;
     let settled = false;
 
     const finish = (values: Record<string, InputValue>): void => {
@@ -497,19 +496,29 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
       disposeOpenObservers();
       motionCleanup?.();
       ctxMenu?.destroy();
-      trap?.release();
+      modal?.close(values);
       root.remove();
-      if (opener instanceof HTMLElement) opener.focus();
       resolve(values);
     };
 
+    modal = mountModal<Record<string, InputValue>>('', {
+      className: 'modal-overlay tmpl-chooser-dialog',
+      ariaLabel: dialogTitle,
+      dismissOnBackdrop: false,
+      onEscape: () => {
+        if (ctxMenu?.isOpen()) { ctxMenu.close(); focusAfter(''); return; }
+        finish({});
+      },
+      onClose: () => finish({}),
+    });
+    const dialogEl = modal.el;
+    dialogEl.appendChild(root);
+
     // On touch, seeding focus into the search input pops the soft keyboard over the
     // template grid before any intent to type (mirrors search-bar.ts's gate); the
-    // close button keeps the trap anchored without summoning a keyboard.
+    // close button keeps focus inside the dialog without summoning a keyboard.
     const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
-    trap = trapFocus(root, {
-      initialFocus: coarse ? root.querySelector<HTMLElement>('.tmpl-chooser-close') ?? searchInput : searchInput,
-    });
+    (coarse ? root.querySelector<HTMLElement>('.tmpl-chooser-close') ?? searchInput : searchInput).focus();
     // Hand the caller a close handle now - the modal is fully built (root is in the
     // document, `finish` closes over it) - so a navigate-away arriving any time from
     // here on has something to call. `finish` is itself idempotent (the `settled`
@@ -517,7 +526,7 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
     opts.onOpen?.(() => finish({}));
 
     root.querySelector('.tmpl-chooser-close')?.addEventListener('click', () => finish({}));
-    root.querySelector('.tmpl-chooser-backdrop')?.addEventListener('click', () => finish({}));
+    dialogEl.addEventListener('click', (e) => { if (e.target === dialogEl || e.target === root) finish({}); });
 
     panel.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;

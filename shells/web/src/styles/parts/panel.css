@@ -58,6 +58,7 @@
    Loaded unlayered from views/tool.ts beside tool.css and design-inspector.css,
    so it sits in the same cascade band as the sheets that consume it. */
 
+@layer components {
 .lp {
   container-type: inline-size;
   container-name: lp;
@@ -215,7 +216,7 @@ input.lp-head-name:focus {
   content: '';
   flex: 1 1 auto;
   height: 1px;
-  background: color-mix(in srgb, var(--ui-color-border-default) 80%, var(--ui-color-text-muted));
+  background: color-mix(in oklab, var(--ui-color-border-default) 80%, var(--ui-color-text-muted));
 }
 .lp-band:first-child > .lp-band-label { padding-top: var(--sp-3); }
 
@@ -276,7 +277,7 @@ input.lp-head-name:focus {
   white-space: nowrap;
 }
 .lp-band-head > .lp-caret { grid-column: 4; grid-row: 1; }
-.lp-band-head:hover { color: var(--ui-color-text-default); background: color-mix(in srgb, var(--ui-color-surface-muted) 55%, transparent); }
+.lp-band-head:hover { color: var(--ui-color-text-default); background: color-mix(in oklab, var(--ui-color-surface-muted) 55%, transparent); }
 .lp-band-head:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: -2px; }
 
 /* ── section ───────────────────────────────────────────────────────────────── */
@@ -819,4 +820,5 @@ html[data-a11y-text="large"] .lp-row--wide > .lp-control { grid-column: 1 / -1; 
     min-height: var(--ui-size-target);
   }
   .lp-band-head { min-height: var(--ui-size-target); }
+}
 }

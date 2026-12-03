@@ -13,7 +13,7 @@
  *   show the reason rather than silently doing nothing.
  */
 import { MAX_SOURCE_PIXELS, describeDecodeFailure } from '../bridge/image-resize.ts';
-import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
+import { mountModal } from './modal.ts';
 import { looksLikeHeic, decodeHeicBitmap } from '../bridge/heic-decode.ts';
 
 const OUT_SIZE = 512;   // saved avatar resolution (square)
@@ -48,29 +48,40 @@ export async function openHeadshotCropper(file: File): Promise<CroppedHeadshot |
 
   return new Promise<CroppedHeadshot | null>((resolve) => {
     const url = displayUrl;
-    const overlay = document.createElement('div');
-    overlay.className = 'cropper-overlay';
-    overlay.innerHTML = `
-      <div class="cropper" role="dialog" aria-modal="true" aria-label="Crop your headshot">
-        <h3 class="cropper-title">Position your headshot</h3>
-        <div class="cropper-stage" id="cropper-stage" tabindex="0" role="group" aria-label="Headshot preview. Drag, or use the arrow keys to pan and + or − to zoom.">
-          <img class="cropper-img" id="cropper-img" src="${url}" alt="Headshot being cropped" draggable="false" style="image-orientation:from-image">
-          <div class="cropper-mask" aria-hidden="true"></div>
-        </div>
-        <label class="cropper-zoom">
-          <span>Zoom</span>
-          <input type="range" class="field-range" id="cropper-zoom" min="1" max="${MAX_ZOOM}" step="0.01" value="1">
-        </label>
-        <div class="cropper-actions">
-          <button type="button" class="cropper-btn cropper-btn--secondary" id="cropper-cancel">Cancel</button>
-          <button type="button" class="cropper-btn cropper-btn--primary" id="cropper-save">Save</button>
-        </div>
+    const content = `
+      <h3 class="cropper-title">Position your headshot</h3>
+      <div class="cropper-stage" id="cropper-stage" tabindex="0" role="group" aria-label="Headshot preview. Drag, or use the arrow keys to pan and + or − to zoom.">
+        <img class="cropper-img" id="cropper-img" src="${url}" alt="Headshot being cropped" draggable="false" style="image-orientation:from-image">
+        <div class="cropper-mask" aria-hidden="true"></div>
+      </div>
+      <label class="cropper-zoom">
+        <span>Zoom</span>
+        <input type="range" class="field-range" id="cropper-zoom" min="1" max="${MAX_ZOOM}" step="0.01" value="1">
+      </label>
+      <div class="cropper-actions">
+        <button type="button" class="cropper-btn cropper-btn--secondary" id="cropper-cancel">Cancel</button>
+        <button type="button" class="cropper-btn cropper-btn--primary" id="cropper-save">Save</button>
       </div>`;
-    document.body.appendChild(overlay);
 
-    const img = overlay.querySelector<HTMLImageElement>('#cropper-img')!;
-    const stage = overlay.querySelector<HTMLDivElement>('#cropper-stage')!;
-    const zoomEl = overlay.querySelector<HTMLInputElement>('#cropper-zoom')!;
+    let settled = false;
+    const modal = mountModal<CroppedHeadshot | null>(content, {
+      className: 'cropper',
+      ariaLabel: 'Crop your headshot',
+      cancelValue: null,
+      initialFocus: (el) => el.querySelector<HTMLElement>('#cropper-zoom'),
+      onClose: (result) => {
+        if (settled) return;
+        settled = true;
+        URL.revokeObjectURL(url);
+        bitmap.close?.();
+        resolve(result ?? null);
+      },
+    });
+    const dlg = modal.el;
+
+    const img = dlg.querySelector<HTMLImageElement>('#cropper-img')!;
+    const stage = dlg.querySelector<HTMLDivElement>('#cropper-stage')!;
+    const zoomEl = dlg.querySelector<HTMLInputElement>('#cropper-zoom')!;
 
     // sMin = "cover": the shorter edge exactly fills the viewport.
     const sMin = STAGE / Math.min(iw, ih);
@@ -142,25 +153,11 @@ export async function openHeadshotCropper(file: File): Promise<CroppedHeadshot |
     stage.addEventListener('pointerup', endPointer);
     stage.addEventListener('pointercancel', endPointer);
 
-    // Move focus into the dialog (the zoom control), and return it to whatever
-    // opened the cropper on close.
-    const opener = document.activeElement;
-    let trap: FocusTrap | undefined;
-    const close = (result: CroppedHeadshot | null) => {
-      trap?.release();
-      document.removeEventListener('keydown', onKey);
-      URL.revokeObjectURL(url);
-      bitmap.close?.();
-      overlay.remove();
-      if (opener instanceof HTMLElement) opener.focus();
-      resolve(result);
-    };
     // Keyboard pan/zoom - the accessible peer of drag + wheel/slider (WCAG 2.1.1).
     // Arrows nudge the frame; Shift = coarse; + / − zoom about centre. The zoom
     // slider keeps its own native arrow keys when it's the focused element.
     const PAN_STEP = 24;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { close(null); return; }
+    dlg.addEventListener('keydown', (e) => {
       if (e.target === zoomEl) return;
       const step = e.shiftKey ? PAN_STEP * 3 : PAN_STEP;
       switch (e.key) {
@@ -174,14 +171,10 @@ export async function openHeadshotCropper(file: File): Promise<CroppedHeadshot |
       }
       apply();   // re-clamps tx/ty so the image keeps covering the viewport
       e.preventDefault();
-    };
-    document.addEventListener('keydown', onKey);
-    overlay.addEventListener('pointerdown', (e) => { if (e.target === overlay) close(null); });
-    overlay.querySelector('#cropper-cancel')!.addEventListener('click', () => close(null));
-    zoomEl.focus();
-    trap = trapFocus(overlay);   // Escape handled above; inert the page + wrap Tab
+    });
+    dlg.querySelector('#cropper-cancel')!.addEventListener('click', () => modal.close(null));
 
-    overlay.querySelector('#cropper-save')!.addEventListener('click', async (e) => {
+    dlg.querySelector('#cropper-save')!.addEventListener('click', async (e) => {
       (e.currentTarget as HTMLButtonElement).disabled = true;
       apply(); // re-clamp before sampling
       // Map the viewport back to source-image pixels.
@@ -192,7 +185,7 @@ export async function openHeadshotCropper(file: File): Promise<CroppedHeadshot |
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, OUT_SIZE, OUT_SIZE);
       const blob = await new Promise<Blob | null>(res => canvas.toBlob(res, 'image/webp', 0.85));
-      close(blob ? { blob, width: OUT_SIZE, height: OUT_SIZE } : null);
+      modal.close(blob ? { blob, width: OUT_SIZE, height: OUT_SIZE } : null);
     });
   });
 }

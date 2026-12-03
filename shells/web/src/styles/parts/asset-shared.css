@@ -93,7 +93,7 @@
   border-radius: var(--radius);
   color: hsl(var(--foreground));
 }
-.catalog .cat-group-head[aria-expanded="false"]{background-color:color-mix(in srgb, var(--ui-color-surface-muted) 65%, transparent) !important}
+.catalog .cat-group-head[aria-expanded="false"]{background-color:color-mix(in oklab, var(--ui-color-surface-muted) 65%, transparent) !important}
 
 .catalog .cat-group-chevron { display: inline-flex; transition: transform var(--dur-2) ease; color: hsl(var(--muted-foreground)); }
 /* Per-category glyph (lib/category-icons.ts) - sits between the chevron and title. */
@@ -151,15 +151,15 @@
    paper tones under a dark one. Both the grid and the details sheet carry the mark.
    A selected tile keeps its accent tint on either ground. */
 :is(.catalog, .cat-details)[data-ground-flipped] {
-  --asset-ground-a: color-mix(in srgb, var(--ui-color-text-default) 91%, var(--ui-color-surface-canvas));
-  --asset-ground-b: color-mix(in srgb, var(--ui-color-text-default) 86%, var(--ui-color-surface-canvas));
+  --asset-ground-a: color-mix(in oklab, var(--ui-color-text-default) 91%, var(--ui-color-surface-canvas));
+  --asset-ground-b: color-mix(in oklab, var(--ui-color-text-default) 86%, var(--ui-color-surface-canvas));
 }
 .catalog[data-ground-flipped] .cat-tile-fig:not(:has(.cat-thumb-emoji)),
 .cat-details[data-ground-flipped] .cat-details-preview:not(:has(.cat-thumb-emoji, .cat-thumb-audio, .cat-thumb-text, .cat-swatch-lab)) {
   background: repeating-conic-gradient(var(--asset-ground-a) 0% 25%, var(--asset-ground-b) 0% 50%) 50% / 16px 16px;
 }
 .catalog[data-ground-flipped] .cat-tile.is-selected .cat-tile-fig:not(:has(.cat-thumb-emoji)) {
-  background: repeating-conic-gradient(color-mix(in srgb, var(--asset-ground-a) 70%, var(--ui-color-action-primary)) 0% 25%, color-mix(in srgb, var(--asset-ground-b) 80%, var(--ui-color-action-primary)) 0% 50%) 50% / 16px 16px;
+  background: repeating-conic-gradient(color-mix(in oklab, var(--asset-ground-a) 70%, var(--ui-color-action-primary)) 0% 25%, color-mix(in oklab, var(--asset-ground-b) 80%, var(--ui-color-action-primary)) 0% 50%) 50% / 16px 16px;
 }
 .cat-thumb { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
 /* Fill the fixed 4/3 box absolutely. A percentage/max height can't resolve against the

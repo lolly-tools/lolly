@@ -8,6 +8,7 @@
    Tokens only, and no colour on an edge: a row is separated by a neutral hairline,
    and the one state worth calling out (a copied value) wears a tinted fill. */
 
+@layer views {
 .crt {
   height: auto;
   display: grid;
@@ -306,4 +307,5 @@ html[data-a11y-text="large"] .crt-look { display: inline; }
 @media (any-pointer: coarse) {
   .crt-name.field-input, .lp-swatch.crt-value, .crt-reads-pick.field-select, .crt-token-name { min-height: var(--ui-size-target); height: auto; }
   .crt-grip, .crt-remove { min-width: var(--ui-size-target); min-height: var(--ui-size-target); }
+}
 }

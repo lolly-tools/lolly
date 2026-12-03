@@ -34,7 +34,7 @@ export function renderShell(pv: ProfileViewCtx): void {
   const workspace = account?.workspace ?? '';
   viewEl.innerHTML = `
     ${backHomeHtml()}
-    <div class="gallery-topbar" style="justify-content:flex-end">
+    <div class="gallery-topbar profile-topbar">
       <div class="gallery-topright">
         ${langFabHtml()}
       </div>
@@ -45,7 +45,7 @@ export function renderShell(pv: ProfileViewCtx): void {
       <aside class="profile-nav" aria-label="${escapeText(t('Settings sections'))}">
         <div class="profile-nav-search">
           <span class="profile-nav-search-ic" aria-hidden="true">${icon('search', { size: 15 })}</span>
-          <input type="search" id="profile-nav-search" class="profile-nav-search-input" placeholder="${escapeText(t('Search settings'))}" aria-label="${escapeText(t('Search settings'))}" autocomplete="off" spellcheck="false">
+          <input type="search" id="profile-nav-search" class="field-input profile-nav-search-input" placeholder="${escapeText(t('Search settings'))}" aria-label="${escapeText(t('Search settings'))}" autocomplete="off" spellcheck="false">
         </div>
         <ul class="profile-nav-list" role="list">
           ${visibleProfileSections().map(s => `<li><button type="button" class="profile-nav-item" data-nav="${s.id}">${icon(s.icon, { size: 16, className: 'profile-nav-ic' })}<span class="profile-nav-text">${escapeText(t(s.label))}</span></button></li>`).join('')}
@@ -90,7 +90,7 @@ export function renderShell(pv: ProfileViewCtx): void {
                   // by …" note rides along as its tooltip (title + accessible
                   // label) so the row stays uncluttered. No note ⇒ nothing.
                   const note = pol?.mode === 'locked' && pol.note
-                    ? `<span class="profile-field-lock" tabindex="0" role="img" title="${escapeText(pol.note)}" aria-label="${escapeText(pol.note)}" style="margin-inline-start:.35rem;display:inline-flex;vertical-align:middle;color:hsl(var(--muted-foreground))">${icon('lock', { size: 13 })}</span>`
+                    ? `<span class="profile-field-lock" tabindex="0" role="img" title="${escapeText(pol.note)}" aria-label="${escapeText(pol.note)}">${icon('lock', { size: 13 })}</span>`
                     : '';
                   return `<label class="profile-field">
                   <span class="profile-field-label">${escapeText(t(FIELD_LABELS[f] ?? f))}${note}</span>
@@ -116,7 +116,7 @@ export function renderShell(pv: ProfileViewCtx): void {
                   ${closeButtonHtml({ size: 'sm', danger: true, solid: true, className: 'headshot-remove', label: t('Remove headshot'), attrs: { id: 'headshot-remove', title: t('Remove'), hidden: !pv.headshotUrl } })}
                   <input type="file" id="headshot-file" accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif,image/svg+xml" hidden>
                 </div>
-                <p class="profile-inline-error" id="headshot-error" style="color:hsl(var(--destructive-text));font-size:13px;margin:.4rem 0 0" hidden></p>
+                <p class="profile-inline-error" id="headshot-error" hidden></p>
               </div>
             </aside>
           </div>
@@ -188,7 +188,7 @@ export function renderShell(pv: ProfileViewCtx): void {
             One home for every stimulation control - visual prefs above, audio
             here. The Neurospicy row inside soundSwitchHtml stays governed by
             its (default-ON) flag, so managed instances keep their say. */''}
-        <div class="profile-field profile-field--sound" style="margin-top:.9rem">
+        <div class="profile-field profile-field--sound">
           ${soundSwitchHtml()}
         </div>
         </div>
@@ -277,7 +277,7 @@ export function renderShell(pv: ProfileViewCtx): void {
           ${/* A workspace served from this same address is not "bundled": it is where the
                 tools, projects and sign-in come from, so the row says which workspace. */ ''}
           <span class="store-manage-name" id="instance-name">${workspace ? t('Connected to {base}.', { base: workspace }) : escapeText(instanceBase || t('Bundled with this app'))}</span>
-          <span style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px">
+          <span class="profile-instance-actions">
             ${/* nosemgrep: lolly-href-escape-is-not-scheme-validation - orgAdminHref() returns the '/admin' literal or null; no control-plane value reaches it */ ''}
             <button type="button" class="btn" id="instance-design-systems">${t('Design-system source')}</button>
             ${adminHref ? `<a class="btn" id="instance-console-link" href="${escapeText(adminHref)}">${t('Instance console')}</a>` : ''}
@@ -296,11 +296,11 @@ export function renderShell(pv: ProfileViewCtx): void {
         ${accountRowHtml(account, signOut)}
         ${/* Sign out on every device, a row of its own below Sign out (plan 320 J11):
               it ends this account's sessions everywhere, this one included. */ ''}
-        ${pv.signOutEverywhere ? `<div class="store-manage--row" id="instance-everywhere-row" style="flex-wrap:wrap">
-          <span class="store-manage-name" style="min-width:0;overflow-wrap:anywhere;color:hsl(var(--muted-foreground))">${t('Signed in somewhere you no longer use? This ends every session on every device, this one included.')}</span>
-          <button type="button" class="btn" id="instance-signout-everywhere-btn" style="min-height:var(--ui-size-target)">${t('Sign out everywhere')}</button>
+        ${pv.signOutEverywhere ? `<div class="store-manage--row profile-instance-row" id="instance-everywhere-row">
+          <span class="store-manage-name profile-instance-note">${t('Signed in somewhere you no longer use? This ends every session on every device, this one included.')}</span>
+          <button type="button" class="btn profile-target-btn" id="instance-signout-everywhere-btn">${t('Sign out everywhere')}</button>
         </div>` : ''}
-        ${signOut || pv.signOutEverywhere ? `<p class="profile-inline-error" id="instance-signout-error" role="alert" style="color:hsl(var(--destructive-text));font-size:13px;margin:.4rem 0 0" hidden></p>` : ''}
+        ${signOut || pv.signOutEverywhere ? `<p class="profile-inline-error" id="instance-signout-error" role="alert" hidden></p>` : ''}
         ${/* App updates (plans/202 WP4.1) - the row and its wiring live in
               views/profile-updates.ts. */ ''}
         ${updatesRowHtml(hasShellUpdater)}
@@ -334,13 +334,13 @@ function accountRowHtml(account: ProfileViewCtx['account'], signOut: ProfileView
   const inbox = account?.member ? account.inbox : null;
   if (!who && !inbox && !signOut) return '';
   return `
-        <div class="store-manage--row" id="instance-account-row" style="flex-wrap:wrap">
-          <span class="store-manage-name" id="instance-signed-in" style="min-width:0;overflow-wrap:anywhere">${who}</span>
-          <span style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px">
-            ${inbox ? `<button type="button" class="btn" id="instance-inbox-btn" style="min-height:var(--ui-size-target)">${inboxLabel(inbox.count())}</button>` : ''}
-            ${account?.member && account.securityHref ? `<a class="btn" id="instance-security-link" href="${escapeText(account.securityHref)}" style="min-height:var(--ui-size-target);display:inline-flex;align-items:center;gap:var(--sp-2)">${icon('lock', { size: 16 })}<span>${t('Account security')}</span></a>` : ''}
+        <div class="store-manage--row profile-instance-row" id="instance-account-row">
+          <span class="store-manage-name profile-instance-who" id="instance-signed-in">${who}</span>
+          <span class="profile-instance-actions">
+            ${inbox ? `<button type="button" class="btn profile-target-btn" id="instance-inbox-btn">${inboxLabel(inbox.count())}</button>` : ''}
+            ${account?.member && account.securityHref ? `<a class="btn profile-target-btn profile-security-link" id="instance-security-link" href="${escapeText(account.securityHref)}">${icon('lock', { size: 16 })}<span>${t('Account security')}</span></a>` : ''}
             ${account?.providerLogoutHref ? `<a class="btn" id="instance-provider-signout" href="${escapeText(account.providerLogoutHref)}">${t('Sign out of identity provider')}</a>` : ''}
-            ${signOut ? `<button type="button" class="btn" id="instance-signout-btn" style="min-height:var(--ui-size-target)">${t('Sign out')}</button>` : ''}
+            ${signOut ? `<button type="button" class="btn profile-target-btn" id="instance-signout-btn">${t('Sign out')}</button>` : ''}
           </span>
         </div>`;
 }

@@ -89,6 +89,7 @@ test('shared Assets pages retain selections, exact filters, file choice and meta
     if (process.env.LOLLY_ASSETS_EVIDENCE) await page.screenshot({ path: `${process.env.LOLLY_ASSETS_EVIDENCE}/reviewed-text-mobile.png` });
     await page.setViewportSize({ width: 1360, height: 1000 });
     await page.keyboard.press('Escape');
+    await page.locator('.cat-details').waitFor({ state: 'detached' });
     await page.getByLabel('Search Assets', { exact: true }).fill('zephyr');
     await page.waitForFunction(() => document.querySelector('[data-shared-query]')?.textContent?.includes('zephyr'));
     await page.waitForTimeout(350);

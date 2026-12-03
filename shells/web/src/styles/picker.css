@@ -11,14 +11,6 @@
 
 .asset-picker-modal:empty { display: none; }
 
-.asset-picker-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  z-index: 1000;
-  backdrop-filter: blur(2px);
-}
-
 .asset-picker-panel {
   position: fixed;
   inset: 5vh 5vw;
@@ -49,18 +41,11 @@
 .asset-picker-search {
   flex: 1;
   min-width: 0;
+  width: auto;
   height: 30px;
   padding: 0 10px;
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
-  border: 1px solid hsl(var(--border));
-  border-radius: var(--radius);
-  font: inherit;
-  font-size: var(--fs-md);
-  outline: none;
-  transition: border-color var(--dur-1);
+  border-radius: var(--ui-radius-control);
 }
-.asset-picker-search:focus { border-color: hsl(var(--primary)); }
 .asset-picker-search::placeholder { color: hsl(var(--muted-foreground)); }
 
 /* ── Source tabs (Library / Saved creations / Tools) ─────────────────────── */
@@ -908,14 +893,7 @@
 .asset-picker-toolcard .cap-error { margin: 0; padding: 0; text-align: left; }
 
 /* ── Webcam capture dialog ─────────────────────────────────────────────────
-   Stacks above the picker panel (which is z 1001). Sibling on <body>. */
-.webcam-capture-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1100;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(2px);
-}
+   Native <dialog> via mountModal; scrim comes from .webcam-capture-dialog::backdrop. */
 .webcam-capture-panel {
   position: fixed;
   z-index: 1101;
@@ -1002,15 +980,7 @@
 
 /* ── PDF page picker (multi-page PDF/.ai → which page(s) become SVGs) ──────
    Opened by pdf-import.ts's pickPdfPages from the catalog drop area, the asset
-   picker's upload path, and the Design design import. Stacks above the
-   picker panel (z 1001) AND the webcam sheet (1100/1101). Sibling on <body>. */
-.pdfpick-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1150;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(2px);
-}
+   picker's upload path, and the Design design import. Native <dialog> via mountModal. */
 .pdfpick-panel {
   position: fixed;
   z-index: 1151;
@@ -1221,7 +1191,6 @@
 }
 .asset-picker-card-upscale svg,
 .asset-picker-card-matte svg { display: block; }
-}
 
 /* ── Phase-4 additions (plans/134) ──────────────────────────────────────────*/
 
@@ -1327,3 +1296,4 @@
   border-color: hsl(var(--primary) / 0.5);
 }
 .asset-picker-pane.hide-incompatible .asset-picker-card.is-incompatible { display: none; }
+}

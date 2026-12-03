@@ -99,7 +99,7 @@
     cursor: pointer;
     transition: border-color var(--ui-motion-feedback) var(--ui-motion-standard);
   }
-  .rb-theme-tile:hover { border-color: color-mix(in srgb, var(--ui-color-selection-border) 40%, transparent); }
+  .rb-theme-tile:hover { border-color: color-mix(in oklab, var(--ui-color-selection-border) 40%, transparent); }
   .rb-theme-tile:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 3px; }
   .rb-theme-tile[aria-pressed="true"],
   .rb-theme-tile[aria-pressed="true"]:hover {
@@ -165,7 +165,7 @@
     transition: border-color var(--ui-motion-feedback) var(--ui-motion-standard);
   }
   .rb-theme-hue > .rb-theme-sw { width: calc(18px * var(--a11y-fs)); height: calc(18px * var(--a11y-fs)); }
-  .rb-theme-hue:hover { border-color: color-mix(in srgb, var(--ui-color-selection-border) 40%, transparent); }
+  .rb-theme-hue:hover { border-color: color-mix(in oklab, var(--ui-color-selection-border) 40%, transparent); }
   .rb-theme-hue[aria-pressed="true"] { border-color: var(--ui-color-selection-border); }
   .rb-theme-hue:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 
@@ -205,7 +205,6 @@
   @media (any-pointer: coarse) {
     .rb-theme-hue { width: calc(44px * var(--a11y-fs)); height: calc(44px * var(--a11y-fs)); }
   }
-}
 
 /* Unlayered, so it outranks the unscoped `[aria-busy="true"]` rule in multi-edit.css,
    which would dim the whole popover and stop it taking the pointer. Applying: the
@@ -222,3 +221,4 @@ html[data-a11y-motion="reduce"] :is(.rb-theme-tile, .rb-theme-hue) { transition:
 
 /* Hide colourful previews: the wireframe goes, the three colours and the name stay. */
 html[data-a11y-previews="hidden"] .rb-theme-tile .rb-theme-thumb { display: none; }
+}

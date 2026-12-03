@@ -14,10 +14,9 @@
    280px, which is exactly how the editor ended up showing two right-hand
    columns at once - this panel inside the stage, the export dock beside it.
 
-   Imported from views/tool.ts beside editor.css and design-topbar.css, so it
-   rides the lazy tool CSS chunk and is UNLAYERED - which keeps it above the
-   `chrome`/`views` layers (editor.css's `.fc-row` primitives among them) without
-   an !important anywhere.
+   Imported from views/tool.ts beside editor.css and design-topbar.css in the
+   views layer. Compact layout rules qualify the editor layout to override its
+   general docking geometry.
 
    REUSE, NOT RESTATEMENT. The rows inside a section are the editor's OWN row
    markup - `.fc-row`, `.fc-seg`, `.fc-dims-f`, `.fc-stepper`, `.field-input` /
@@ -31,6 +30,7 @@
    high-contrast maps and every brand follow with no work here.
    ========================================================================== */
 
+@layer views {
 .fc-insp {
   position: relative;                /* the popovers inside it anchor to this, nothing more */
   box-sizing: border-box;
@@ -229,8 +229,8 @@
 .fc-insp-hint {
   margin: 0;
   padding: var(--sp-4) 0;
-  color: var(--ui-color-border-default);
-  font-size: calc(var(--fs-sm) * 0.8);
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-type-help);
 }
 
 /* A placed tool's own inputs in the Tool section (InspectorActions.mountToolSettings):
@@ -405,7 +405,7 @@
 
 .design-compact-actions {
   position: absolute; z-index: 85; inset-inline: 0; bottom: var(--design-viewport-inset, 0px);
-  height: calc(60px + var(--safe-bottom, 0px)); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 4px max(8px, env(safe-area-inset-right, 0px)) calc(4px + var(--safe-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  height: calc(60px + var(--safe-bottom, 0px)); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 4px max(8px, var(--safe-right)) calc(4px + var(--safe-bottom, 0px)) max(8px, var(--safe-left));
   background: var(--ui-color-surface-raised); border-top: 1px solid var(--ui-color-border-default);
 }
 .design-compact-actions[hidden] { display: none; }
@@ -421,7 +421,7 @@
   width: 100% !important; height: var(--design-nav-height); z-index: 80;
 }
 .tool-stage[data-design-layout="compact"] .fc-nav.is-collapsed { display: none; }
-.tool-stage[data-design-layout="compact"] .tl-panel { bottom: calc(var(--design-actions-h) + var(--design-viewport-inset, 0px)); }
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"] .tl-panel { bottom: calc(var(--design-actions-h) + var(--design-viewport-inset, 0px)); }
 .tool-stage[data-design-layout="compact"].is-text-editing .design-compact-actions button:not(.design-text-done) { display: none; }
 
 /* ── Design's inputs on a phone (views/design-phone-panel.ts) ─────────────────────
@@ -595,3 +595,4 @@
 .fc-kf-key:hover:not([aria-disabled="true"]) .fc-kf-key-glyph { opacity: 1; }
 .fc-kf-key:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 1px; }
 .fc-kf-key[aria-disabled="true"] { opacity: 0.35; cursor: not-allowed; }
+}

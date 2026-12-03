@@ -16,6 +16,14 @@ Object.assign(globalThis, {
   getComputedStyle: dom.window.getComputedStyle.bind(dom.window), MutationObserver: dom.window.MutationObserver,
   requestAnimationFrame: dom.window.requestAnimationFrame.bind(dom.window),
 });
+const dialogProto = dom.window.HTMLDialogElement.prototype as unknown as {
+  showModal?: () => void;
+  close?: () => void;
+};
+if (typeof dialogProto.showModal !== 'function') {
+  dialogProto.showModal = function showModal(this: HTMLDialogElement): void { this.open = true; };
+  dialogProto.close = function close(this: HTMLDialogElement): void { this.open = false; };
+}
 
 const { openAgentAsk } = await import('./agent-ask.ts');
 const { aiPolicy } = await import('../lib/ai-policy.ts');

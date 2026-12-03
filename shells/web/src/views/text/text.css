@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+@layer views {
 .text-workspace { box-sizing: border-box; width: 100%; max-width: 80rem; margin-inline: auto; padding: var(--ui-space-page); color: var(--ui-color-text-default); font: var(--ui-type-body)/1.5 var(--ui-type-ui-family,system-ui,sans-serif); }
 .text-workspace *, .text-action-dialog * { box-sizing: border-box; }
 .text-workspace [hidden], .text-action-dialog [hidden] { display: none !important; }
@@ -135,3 +136,4 @@
 
 .text-write-name { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-space-control-inline); font-size: var(--ui-type-caption); }
 .text-write-name input { width: 16rem; min-width: 0; }
+}

@@ -23,6 +23,7 @@
    and 105 in the app). Only the running text is capped: tables, code, figures,
    screenshots and the column layouts keep the full column. `ch` follows the
    element's own size, so the cap holds under Large text and browser zoom alike. */
+@layer views {
 .docs-content > :is(p, ul, ol, dl, blockquote, .doc-note, .doc-details) { max-width: 68ch; }
 /* A disclosure that holds code or a table is mostly that code or table, so it keeps the
    full column as they do; the prose inside it still stops at the measure. */
@@ -120,13 +121,13 @@ html[data-a11y-contrast="high"] .docs-content {
   font-size: calc(16px * var(--a11y-fs, 1));
   line-height: 1.55;
 }
-.docs-content .doc-note--check { background: color-mix(in srgb, var(--eti-accent) 14%, var(--ui-color-surface-muted)); }
+.docs-content .doc-note--check { background: color-mix(in oklab, var(--eti-accent) 14%, var(--ui-color-surface-muted)); }
 /* Tinted into the muted surface rather than the canvas, so the tint still reads on the
    dark grounds (Dark, Brand), where a tint into the canvas all but vanished. */
 .docs-content .doc-note--warning {
   --doc-note-tone: oklch(from var(--warn, var(--ui-color-status-danger)) max(l, .62) clamp(c, c * 2, .16) h);
   --eti-accent: var(--doc-note-tone);
-  background: color-mix(in srgb, var(--doc-note-tone) 16%, var(--ui-color-surface-muted));
+  background: color-mix(in oklab, var(--doc-note-tone) 16%, var(--ui-color-surface-muted));
 }
 html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-tone: var(--warn, var(--ui-color-status-danger)); }
 .docs-content .doc-note-glyph { display: flex; }
@@ -146,7 +147,7 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
 :is(.docs-content, .docs-compact-nav) .doc-details {
   margin: 12px 0;
   border-radius: var(--ui-radius-panel);
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 55%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 55%, transparent);
 }
 :is(.docs-content, .docs-compact-nav) .doc-details + .doc-details { margin-block-start: 8px; }
 :is(.docs-content, .docs-compact-nav) .doc-details > summary {
@@ -268,13 +269,13 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   margin-inline: -16px;
   padding-inline: 16px;
   text-indent: 0;
-  background: color-mix(in srgb, var(--ui-color-text-default) 6%, transparent);
+  background: color-mix(in oklab, var(--ui-color-text-default) 6%, transparent);
   color: var(--ui-color-text-muted);
 }
 /* The words of a placeholder stay in the ink, so the tint can never cost them contrast. */
 .docs-content .doc-code .sh-ph {
   border-radius: var(--radius-xs);
-  background: color-mix(in srgb, var(--ui-color-syntax-type) 16%, transparent);
+  background: color-mix(in oklab, var(--ui-color-syntax-type) 16%, transparent);
   color: var(--ui-color-syntax-string);
   font-style: italic;
 }
@@ -487,7 +488,7 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   flex: none;
   height: 136px;
   border-radius: calc(var(--ui-radius-card) - var(--md-pillar-pad) / 2);
-  background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--eti-accent) 16%, var(--ui-color-surface-raised)), var(--ui-color-surface-muted));
+  background: radial-gradient(120% 100% at 50% 0%, color-mix(in oklab, var(--eti-accent) 16%, var(--ui-color-surface-raised)), var(--ui-color-surface-muted));
 }
 .docs-content .md-pillar-pic,
 .docs-content .md-pillar-pic > svg { display: block; width: 100%; height: 100%; }
@@ -552,7 +553,7 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   position: relative;
   display: flex;
   justify-content: center;
-  margin: 4.5rem 0 1.25rem;
+  margin: 7rem 0 1.25rem;
   padding-block-start: 2.5rem;
 }
 .docs-content .md-section-icon svg { width: 3.5rem; height: 3.5rem; flex: none; }
@@ -726,7 +727,7 @@ html[data-a11y-motion="reduce"] .docs-content .md-steps > ol.icon-list > li.ic {
 .docs-crumbs a { color: inherit; text-decoration: none; border-radius: var(--radius-xs); }
 .docs-crumbs a:hover,
 .docs-crumbs a:focus-visible { color: var(--ui-color-text-default); text-decoration: underline; text-underline-offset: .2em; }
-.docs-content > .docs-crumbs { margin-bottom: var(--sp-4); }
+.docs-content > .docs-crumbs { margin-bottom: var(--sp-4); padding-left:0;}
 /* Below 1100 px the page bar above the article already gives the section and the page,
    and its sheet lists the groups, so the trail would only repeat the bar and push the
    first paragraph down (plan 354's phone layout). */
@@ -788,7 +789,7 @@ html[data-a11y-motion="reduce"] .docs-content .md-steps > ol.icon-list > li.ic {
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill, 999px);
-  background: color-mix(in srgb, var(--ui-color-surface-canvas) 88%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 88%, transparent);
   color: var(--ui-color-text-muted);
   box-shadow: 0 1px 3px #00000024, var(--ui-edge-faint, 0 0 0 0 transparent);
   -webkit-backdrop-filter: blur(6px);
@@ -842,7 +843,7 @@ dialog.doc-lightbox::backdrop { background: transparent; }
 .doc-lightbox-scrim {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--ui-color-surface-canvas) 96%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 96%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   opacity: calc(1 - var(--doc-lb-drag, 0) * 0.75);
@@ -886,14 +887,14 @@ dialog.doc-lightbox[data-dragging] .doc-lightbox-pic { cursor: grabbing; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+  padding: max(10px, var(--safe-top)) max(12px, var(--safe-right)) 10px max(12px, var(--safe-left));
   pointer-events: none;
 }
 .doc-lightbox-bar > * { pointer-events: auto; }
 .doc-lightbox-count {
   padding: 4px 10px;
   border-radius: var(--radius-pill, 999px);
-  background: color-mix(in srgb, var(--ui-color-surface-canvas) 85%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 85%, transparent);
   color: var(--ui-color-text-muted);
   font-size: calc(13px * var(--a11y-fs, 1));
   font-variant-numeric: tabular-nums;
@@ -913,7 +914,7 @@ dialog.doc-lightbox:not([data-many]) .doc-lightbox-count { visibility: hidden; }
   padding: 0;
   border: 1px solid var(--ui-color-border-default);
   border-radius: var(--radius-pill, 999px);
-  background: color-mix(in srgb, var(--ui-color-surface-canvas) 85%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 85%, transparent);
   color: var(--ui-color-text-default);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -926,7 +927,7 @@ dialog.doc-lightbox:not([data-many]) .doc-lightbox-count { visibility: hidden; }
 .doc-lightbox-btn:hover { background: var(--ui-color-surface-muted); }
 .doc-lightbox-btn:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 .doc-lightbox-btn[aria-disabled="true"] { opacity: 0.4; cursor: default; }
-.doc-lightbox-btn[aria-disabled="true"]:hover { background: color-mix(in srgb, var(--ui-color-surface-canvas) 85%, transparent); }
+.doc-lightbox-btn[aria-disabled="true"]:hover { background: color-mix(in oklab, var(--ui-color-surface-canvas) 85%, transparent); }
 .doc-lightbox-btn[hidden] { display: none; }
 /* Previous and next follow the reading direction. */
 [dir="rtl"] .doc-lightbox-nav svg { transform: scaleX(-1); }
@@ -941,7 +942,7 @@ dialog.doc-lightbox:not([data-many]) .doc-lightbox-count { visibility: hidden; }
   justify-content: center;
   align-items: center;
   min-height: calc(var(--ui-size-target, 44px) + 20px);
-  padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+  padding: 10px 16px max(12px, var(--safe-bottom));
   pointer-events: none;
 }
 .doc-lightbox-foot[hidden] { display: none; }
@@ -957,7 +958,7 @@ dialog.doc-lightbox[data-many] .doc-lightbox-foot { padding-inline: calc(var(--u
   touch-action: pan-y;
   pointer-events: auto;
   border-radius: var(--ui-radius-card, 10px);
-  background: color-mix(in srgb, var(--ui-color-surface-canvas) 85%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 85%, transparent);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   color: var(--ui-color-text-default);
@@ -971,7 +972,7 @@ dialog.doc-lightbox[data-many] .doc-lightbox-foot { padding-inline: calc(var(--u
 .doc-lightbox-caption:empty { display: none; }
 .doc-lightbox-nav {
   position: absolute;
-  inset-block-end: max(12px, env(safe-area-inset-bottom));
+  inset-block-end: max(12px, var(--safe-bottom));
 }
 .doc-lightbox-nav[data-lb="prev"] { inset-inline-start: 12px; }
 .doc-lightbox-nav[data-lb="next"] { inset-inline-end: 12px; }
@@ -999,3 +1000,4 @@ dialog.doc-lightbox[data-dragging] :is(.doc-lightbox-bar, .doc-lightbox-foot, .d
   dialog.doc-lightbox :is(.doc-lightbox-scrim, .doc-lightbox-bar, .doc-lightbox-foot, .doc-lightbox-nav, .doc-lightbox-btn) { transition: none; }
 }
 html[data-a11y-motion="reduce"] dialog.doc-lightbox :is(.doc-lightbox-scrim, .doc-lightbox-bar, .doc-lightbox-foot, .doc-lightbox-nav, .doc-lightbox-btn) { transition: none; }
+}

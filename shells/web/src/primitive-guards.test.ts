@@ -103,6 +103,18 @@ function checkRatchet(actual: Map<string, number[]>, allowed: Record<string, num
 
 const DIALOG_CREATE = /createElement\(\s*['"`]dialog['"`]\s*\)/;
 const SHOW_MODAL = /\.showModal\(/;
+const ARIA_MODAL_TRUE = /(?<!\[)aria-modal\s*=\s*["']true["']|setAttribute\(\s*['"`]aria-modal['"`]\s*,\s*['"`]true['"`]\s*\)/;
+
+const ARIA_MODAL_TRUE_ALLOWED: Record<string, number> = {
+  // Mobile bottom-sheet mode of the tile context menu (switched dynamically by viewport).
+  'lib/context-menu.ts': 1,
+  // Rebrand report drawer when presented as a modal sheet.
+  'views/rebrand/report.ts': 1,
+  // Deck editor load popover.
+  'views/deck-editor.ts': 1,
+  // Tool export popup whose modality switches between modal popover and docked rail by breakpoint.
+  'views/tool/stage-layout.ts': 1,
+};
 
 // Allowlist reasons (counts are exact - a second hit in an allowed file still fails):
 const DIALOG_CREATE_ALLOWED: Record<string, number> = {
@@ -141,16 +153,21 @@ const SHOW_MODAL_ALLOWED: Record<string, number> = {
 test('R1 (rec 4): the <dialog> lifecycle is minted only by components/modal.ts (mountModal)', () => {
   const creates = new Map<string, number[]>();
   const shows = new Map<string, number[]>();
+  const ariaModals = new Map<string, number[]>();
   for (const f of TS) {
     const c = hitLines(f.text, DIALOG_CREATE);
     if (c.length) creates.set(f.rel, c);
     const s = hitLines(f.text, SHOW_MODAL);
     if (s.length) shows.set(f.rel, s);
+    const a = hitLines(f.text, ARIA_MODAL_TRUE);
+    if (a.length) ariaModals.set(f.rel, a);
   }
   checkRatchet(creates, DIALOG_CREATE_ALLOWED,
     "Don't hand-roll a <dialog> - use mountModal(content, opts) from components/modal.ts (the one lifecycle: open/Escape/backdrop/focus/teardown).");
   checkRatchet(shows, SHOW_MODAL_ALLOWED,
     "Don't call showModal() yourself - mountModal (components/modal.ts) owns opening; for a confirm/notice/prompt use confirm-dialog.ts's wrappers.");
+  checkRatchet(ariaModals, ARIA_MODAL_TRUE_ALLOWED,
+    "Don't hand-roll a div modal with aria-modal=\"true\" - use mountModal(content, opts) from components/modal.ts so native <dialog> owns top-layer, backdrop, Escape, and focus.");
 });
 
 // ── R2 (rec 2 - one primary fill) ────────────────────────────────────────────
@@ -268,7 +285,6 @@ const INLINE_GLYPH_ALLOWED: Record<string, number> = {
   'views/picker.ts': 1,
   'views/record-control.ts': 1,
   'views/tool-actions/sequence.ts': 2,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
-  'views/tool-actions/markup.ts': 9,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   'views/tool-actions/format-rules.ts': 2,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   // Back to 6, 2026-08-15: the URL-budget gauge ring (briefly a 7th inline SVG)
   // moved out of views/tool.ts the same day it arrived.
@@ -850,7 +866,6 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   'components/data-grid.ts': 3,
   'components/featured-row.ts': 2,
   'components/fonts-manager.ts': 3,
-  'components/headshot-cropper.ts': 1,
   // homeFabEl()'s single icon-injection sink - the argument is a constant
   // lib/icons 'home' glyph, never user input (same shape as theme-toggle.ts /
   // sound-toggle.ts). The string form homeFabHtml() rides its host view's own
@@ -2098,7 +2113,9 @@ const R12_EXCLUDE = new Set([
   'styles/docs-landing.css', 'styles/parts/docs-landing.css', 'styles/parts/docs.css',
   'styles/vendor-flatpickr.css', 'styles/parts/perf-ui.css', 'styles/tokens.css',
 ]);
-const R12_CSS = CSS.filter(f => f.rel.startsWith('styles/') && !R12_EXCLUDE.has(f.rel));
+// Covers styles/, components/, lib/, pro/, and views/ so lazy feature sheets are
+// ratcheted under the same token rules as styles/ (plan 393 Wave 1.3).
+const R12_CSS = CSS.filter(f => !R12_EXCLUDE.has(f.rel));
 
 const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => number; fix: string }> = [
   {
@@ -2134,7 +2151,8 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // 243 to 242 (plan 346): the Board's colour chips wear the faint edge token.
     // 242 to 241: the shared progress bar lost its outline (Andy, 2026-11-14).
     // 241 to 240: Cover Flow's Open control wears the chrome's bevel and elevation.
-    pin: 238,
+    // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
+    pin: 284,
     count: (t) => [...t.matchAll(/box-shadow:\s*([^;}]+)/g)]
       .map(m => m[1]!.trim())
       .filter(v => v !== 'none' && !/var\(--(?:ui-(?:edge|elevation|effect)|shadow|edge|ring-focus|bevel)/.test(v)).length,
@@ -2152,7 +2170,8 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // 92 → 91 on 2026-09-30: the Storage card's big archive button became a plain .btn.
     // 91 to 90 on 2026-10-21: the ink ribbon's 8px row left the Design system tab.
     // 90 to 89 (plan 346): the Board's colour chips take --radius-xs.
-    pin: 87,
+    // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
+    pin: 105,
     count: (t) => (t.match(/border-radius:\s*\d+(?:\.\d+)?px\s*[;}!]/g) ?? []).length,
     fix: 'use var(--radius-xs|sm|md|lg) (derived from --radius) or var(--radius) for the base panel size',
   },
@@ -2183,7 +2202,8 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // rows in the report now, and their own type sizes went with them.
     // 385 to 384 (plan 393): the mobile bottom bar uses var(--fs-2xs) for its
     // view tab labels and retired the old 9px first-run footer label literal.
-    pin: 384,
+    // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
+    pin: 487,
     count: (t) => (t.match(/font-size:\s*calc\(\s*[\d.]+(?:px|rem)\s*\*\s*var\(--a11y-fs\)\s*\)/g) ?? []).length,
     fix: 'use var(--fs-2xs..xl) - the multiplier is inside the token, so the largeText contract holds by construction',
   },
@@ -2203,6 +2223,20 @@ test('R12 (plans/172): chrome-token literals only ever ratchet down', () => {
     assert.ok(n >= r.pin,
       `${r.what}: ${n} found, pin is ${r.pin} - migration progressed; ratchet the pin DOWN to ${n} in this test so the win is locked in`);
   }
+});
+
+test('R12 (plan 393): safe-area insets go through var(--safe-*) tokens, never raw env(safe-area-inset-*)', () => {
+  const hits: string[] = [];
+  for (const f of CSS) {
+    if (f.rel === 'styles/tokens.css') continue;
+    const lines = hitLines(f.text, /env\(\s*safe-area-inset-/);
+    if (lines.length) hits.push(`${f.rel}:${lines.join(',')}`);
+  }
+  assert.deepEqual(
+    hits,
+    [],
+    `Raw env(safe-area-inset-*) bypasses the --safe-* fallback tokens defined in styles/tokens.css: ${hits.join(', ')}`,
+  );
 });
 
 test('R12 (plans/188): app navigation reads semantic Lolly UI roles', () => {

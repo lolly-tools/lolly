@@ -55,7 +55,7 @@
   border: 1px solid var(--ui-color-border-default); border-radius: var(--ui-radius-control);
   background: var(--ui-color-surface-muted); transition: border-color var(--ui-motion-feedback), box-shadow var(--ui-motion-feedback);
 }
-.folder-export-tile:hover { border-color: color-mix(in srgb, var(--ui-color-action-primary) 60%, transparent); box-shadow: var(--ui-elevation-control); }
+.folder-export-tile:hover { border-color: color-mix(in oklab, var(--ui-color-action-primary) 60%, transparent); box-shadow: var(--ui-elevation-control); }
 .folder-export-tile img { height: 56px; width: auto; max-width: 120px; object-fit: cover; display: block; }
 /* A thumbless saved session in the recents dialog's rail (plans/142 W4): the
    caption IS the tile, sized to match its image siblings. */
@@ -134,7 +134,7 @@ a.tile-primary[data-open-team-session] > .tile-cover { pointer-events: none; }
   position: absolute; top: 6px; inset-inline-end: 6px; width: calc(26px * var(--a11y-fs)); height: calc(26px * var(--a11y-fs));
   display: inline-flex; align-items: center; justify-content: center; padding: 0;
   border: 1px solid var(--ui-color-border-default); border-radius: var(--ui-radius-choice-round);
-  background: color-mix(in srgb, var(--ui-color-surface-canvas) 85%, transparent); color: var(--ui-color-text-default);
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 85%, transparent); color: var(--ui-color-text-default);
   cursor: pointer; opacity: 0; transition: opacity var(--ui-motion-feedback), background var(--ui-motion-feedback);
 }
 .folder-tile:hover .tile-menu-btn, .tile-menu-btn:focus-visible { opacity: 1; }
@@ -214,7 +214,7 @@ a.tile-primary[data-open-team-session] > .tile-cover { pointer-events: none; }
 .ctx-sheet {
   position: relative; display: flex; flex-direction: column;
   inline-size: min(100%, 560px); max-block-size: 85%; margin-inline: auto;
-  padding-block: var(--sp-2) max(var(--sp-4), env(safe-area-inset-bottom));
+  padding-block: var(--sp-2) max(var(--sp-4), var(--safe-bottom));
   border-radius: var(--ui-radius-surface) var(--ui-radius-surface) 0 0;
   background: var(--ui-color-surface-overlay); color: var(--ui-color-text-default);
   box-shadow: var(--ui-elevation-sheet);

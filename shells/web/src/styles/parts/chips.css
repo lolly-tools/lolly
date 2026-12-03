@@ -87,7 +87,7 @@
   align-items: baseline;
   padding: .35rem .65rem;
   border-radius: var(--ui-radius-panel);
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 60%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, transparent);
   font-size: calc(.82rem * var(--a11y-fs));
 }
 

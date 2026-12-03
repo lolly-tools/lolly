@@ -715,14 +715,14 @@
 .cat-cred-lolly {
   align-self: stretch; display: flex; flex-direction: column; gap: var(--sp-2);
   padding: 12px 14px; border-radius: calc(var(--radius) * 1.1);
-  background: color-mix(in srgb, var(--lolly-mark, var(--lolly-tone)) 6%, transparent);
+  background: color-mix(in oklab, var(--lolly-mark, var(--lolly-tone)) 6%, transparent);
   border: 1px solid hsl(var(--border));
 }
 .cat-cred-lolly[hidden] { display: none; }
 /* The brand theme's cards are a mid-dark ground, so the wash stays lighter there:
    the large badge keeps 4.5:1 under a guest hue (SUSE's measured 4.48:1 at 6%). */
 [data-theme="brand"] .cat-cred-lolly {
-  background: color-mix(in srgb, var(--lolly-mark, var(--lolly-tone)) 4%, transparent);
+  background: color-mix(in oklab, var(--lolly-mark, var(--lolly-tone)) 4%, transparent);
 }
 .cat-cred-lolly-sub { font-size: var(--fs-sm); font-weight: 500; color: hsl(var(--muted-foreground)); }
 
@@ -1010,7 +1010,7 @@ html[data-a11y-motion="reduce"] .cat-crop-img { transition: none; }
   .catalog[data-browse-layout="list"] :is(.cat-tile-detail--size, .cat-tile-detail--modified, .cat-listhead-size, .cat-listhead-modified) { display: none; }
 }
 
-} /* @layer chrome */
+ /* @layer chrome */
 
 .asset-preview-status { position: absolute; left: 50%; bottom: var(--sp-6); transform: translateX(-50%); display: flex; align-items: center; gap: var(--sp-3); max-width: calc(100% - 48px); padding: var(--sp-3) var(--sp-4); border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); color: hsl(var(--foreground)); font-size: var(--fs-sm); box-shadow: var(--ui-elevation-control); z-index: 2; }
 .asset-preview-status[hidden] { display: none; }
@@ -1026,3 +1026,4 @@ html[data-a11y-motion="reduce"] .cat-crop-img { transition: none; }
 
 .cat-remote-controls label { display: inline-flex; align-items: center; gap: .5rem; }
 .cat-remote-controls .field-input { width: auto; min-height: 2.25rem; }
+}

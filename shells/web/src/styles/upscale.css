@@ -4,13 +4,7 @@
    module itself, so opening it pulls the sheet on demand. Stacks above the
    picker panel (z 1100/1101) like the webcam sheet and the Script-audio sheet.
    Sibling on <body>. */
-.upscale-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1100;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(2px);
-}
+@layer views {
 .upscale-panel {
   position: fixed;
   z-index: 1101;
@@ -98,9 +92,9 @@
   /* A caution, not an error - the same amber the unsaved-changes / Save warning
      uses (var(--brand-warn), #b28727), NOT the destructive red. --brand-warn is a
      full colour (hex), so tint/border go through color-mix rather than hsl(). */
-  border: 1px solid color-mix(in srgb, var(--brand-warn, #b28727) 50%, transparent);
+  border: 1px solid color-mix(in oklab, var(--brand-warn, #b28727) 50%, transparent);
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--brand-warn, #b28727) 10%, transparent);
+  background: color-mix(in oklab, var(--brand-warn, #b28727) 10%, transparent);
   color: var(--brand-warn, #b28727);
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -199,3 +193,4 @@
   cursor: pointer;
 }
 .upscale-actions .upscale-run:disabled { opacity: 0.5; cursor: not-allowed; }
+}

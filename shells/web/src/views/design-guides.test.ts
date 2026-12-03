@@ -850,10 +850,11 @@ test('native-order canvas click-away accepts a valid draft before selection clea
 test('horizontal guide exact entry is upright beside the left ruler and rotation returns when closed', () => {
   const f = guideFixture();
   const style = document.createElement('style');
+  // jsdom does not apply rules inside cascade layers; this fixture checks geometry.
   style.textContent = readFileSync(
     new URL('../styles/parts/design-guides.css', import.meta.url),
     'utf8'
-  );
+  ).replace(/^@layer views \{\n/m, '').replace(/\n\}\s*$/, '');
   document.head.append(style);
   try {
     const input = openGuideEditor(f, 'y0');

@@ -164,7 +164,7 @@
   margin: -8px 0 0 -8px;   /* centre the dot on its point */
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background:
     linear-gradient(var(--dot), var(--dot)),
     repeating-conic-gradient(hsl(0 0% 60% / 0.9) 0% 25%, hsl(0 0% 96%) 0% 50%) 50% / 6px 6px;
@@ -340,7 +340,7 @@
   flex: 1 1 auto;
   min-width: 0;
   height: var(--gsl-h, 1.35rem);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   /* The same faint rail the picker's tracks carry (--track-rail, styles/tokens.css).
      It used to be unnecessary because the ghost segments covered the full axis at a
      flat 13%; now the stretch beyond EVERY gamut paints nothing at all - the honest
@@ -354,7 +354,7 @@
 .gsl-track {
   position: absolute;
   inset: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 .gsl-seg {

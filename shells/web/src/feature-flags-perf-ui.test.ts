@@ -120,7 +120,7 @@ test('decorative panning stays paused on hover as well as at rest', () => {
 
 test('app.css reserves the first layer for the important Performance UI policy', () => {
   const declarations = APP_CSS.replace(/\/\*[\s\S]*?\*\//g, '').trimStart();
-  assert.match(declarations, /^@layer perf, vendor, base, primitives, chrome, views, overrides, a11y;/);
+  assert.match(declarations, /^@layer perf, vendor, base, primitives, components, chrome, views, overrides, a11y;/);
   const line = APP_CSS.split('\n').find(l => l.includes('perf-ui.css'));
   assert.ok(line, 'app.css imports perf-ui.css');
   assert.match(line, /layer\(perf\)/, 'important layer priority is reversed; the first layer wins');

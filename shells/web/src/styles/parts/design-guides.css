@@ -5,6 +5,7 @@
  * Copyright (c) KALEIDOS SUBSIDIARY SL */
 /* Design's export-hidden rulers and persistent authoring guides. */
 
+@layer views {
 .fc-authoring-guides {
   position: absolute;
   inset: 0;
@@ -24,7 +25,7 @@
   position: absolute;
   box-sizing: border-box;
   border: 0;
-  background:color-mix(in srgb, var(--ui-color-surface-muted) 60%, var(--ui-color-surface-raised));
+  background:color-mix(in oklab, var(--ui-color-surface-muted) 60%, var(--ui-color-surface-raised));
 
   border-bottom: 0;
   pointer-events: auto;
@@ -340,4 +341,5 @@
 .fc-guide-pill-y.is-editing input,
 .fc-guide-pill-angled.is-editing input {
   left: 36px;
+}
 }

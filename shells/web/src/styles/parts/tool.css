@@ -90,15 +90,15 @@
   color: var(--brand-warn-ink, #2a1c00);
   animation: renderSaveFlash 1.1s ease-in-out 1;
 }
-.render-pill-save.is-unsaved:hover { background: color-mix(in srgb, var(--brand-warn, #b28727) 85%, white 15%); }
+.render-pill-save.is-unsaved:hover { background: color-mix(in oklab, var(--brand-warn, #b28727) 85%, white 15%); }
 /* Two bright pulses, then settle on the brand's warm accent. Every edge (0%,
    100%) and the resting state share that colour, so a frozen/backgrounded tab
    or reduced-motion still shows the cue - the flash is pure enhancement. */
 @keyframes renderSaveFlash {
   0%   { background: var(--brand-warn, #b28727); }
-  14%  { background: color-mix(in srgb, var(--brand-warn, #b28727) 35%, white 65%); }
+  14%  { background: color-mix(in oklab, var(--brand-warn, #b28727) 35%, white 65%); }
   28%  { background: var(--brand-warn, #b28727); }
-  42%  { background: color-mix(in srgb, var(--brand-warn, #b28727) 35%, white 65%); }
+  42%  { background: color-mix(in oklab, var(--brand-warn, #b28727) 35%, white 65%); }
   100% { background: var(--brand-warn, #b28727); }
 }
 /* Brief confirmation after a save completes. */
@@ -158,7 +158,7 @@
     backdrop-filter: blur(.5em);
     display: flex;
     flex-direction: column;
-    background: color-mix(in srgb, var(--ui-color-surface-muted) 80%, transparent);
+    background: color-mix(in oklab, var(--ui-color-surface-muted) 80%, transparent);
     color: var(--ui-color-text-default);
     border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
     pointer-events: auto;
@@ -679,7 +679,7 @@
   flex-direction: column;
   gap: var(--sp-7);
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--ui-color-action-primary) 50%, var(--ui-color-surface-muted)) transparent;
+  scrollbar-color: color-mix(in oklab, var(--ui-color-action-primary) 50%, var(--ui-color-surface-muted)) transparent;
   transition: opacity var(--dur-1);
 }
 
@@ -1697,7 +1697,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
    sidebar-appropriate height. In a popped-out float panel it can breathe taller. */
 .table-vgrid .dg-viewport { height: min(400px, 46vh); }
 .floatp .table-vgrid .dg-viewport { height: min(70vh, 640px); }
-.table-grid { border-collapse: collapse; width: 100%;     background: color-mix(in srgb, var(--ui-color-surface-canvas) 50%, var(--ui-color-surface-overlay));}
+.table-grid { border-collapse: collapse; width: 100%;     background: color-mix(in oklab, var(--ui-color-surface-canvas) 50%, var(--ui-color-surface-overlay));}
 .table-grid th, .table-grid td { padding: 0; border: 0; }
 .table-grid th { position: relative; }
 .table-grid td + td, .table-grid th + th { border-left: 1px solid hsl(var(--border) / 0.6); }
@@ -3482,7 +3482,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
 .canvas-crop-box {
   position: absolute;
   outline: 1px dashed currentColor;
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  background: color-mix(in oklab, currentColor 12%, transparent);
   pointer-events: none;
 }
 
@@ -3884,7 +3884,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   position: absolute;
   z-index: 4;
   left: 50%;
-  bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  bottom: max(20px, calc(var(--safe-bottom) + 12px));
   transform: translateX(-50%);
   width: min(320px, calc(100% - 32px));
   box-sizing: border-box;
@@ -4305,7 +4305,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
     transform: translateX(-50%);
     width: 40px; height: 4px;
     border-radius: var(--ui-radius-pill);
-    background: color-mix(in srgb, var(--ui-color-text-muted) 40%, transparent);
+    background: color-mix(in oklab, var(--ui-color-text-muted) 40%, transparent);
   }
   .export-popup-head {
     display: flex;
@@ -4380,7 +4380,6 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
     animation-delay: calc(var(--enter-i, 0) * 0.05s);
   }
 }
-}
 
 /* A link-shaped action inside a notice (a switch, a reload) - plans/186. */
 .tool-notice-link {
@@ -4417,3 +4416,4 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
 }
 .collab-auto-status.is-failed { border-color: hsl(var(--destructive)); }
 .collab-auto-status button { min-width: 44px; min-height: 44px; }
+}

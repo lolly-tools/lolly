@@ -394,6 +394,7 @@ export function mountBodyPopover(
       !document.documentElement.hasAttribute('data-perf-ui');
 
     if (canAnimateExit) {
+      el.inert = true;
       el.style.pointerEvents = 'none';
       el.setAttribute('aria-hidden', 'true');
       let done = false;

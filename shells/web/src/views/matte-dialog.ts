@@ -142,7 +142,6 @@ export function openMatteDialog(host: MatteHost, opts: MatteDialogOpts = {}): Pr
     const overlay = document.createElement('div');
     overlay.className = 'matte-overlay';
     overlay.innerHTML = `
-      <div class="matte-backdrop" aria-hidden="true"></div>
       <div class="matte-panel">
         <header class="matte-head">
           <span>${t('Remove background')}</span>
@@ -204,7 +203,7 @@ export function openMatteDialog(host: MatteHost, opts: MatteDialogOpts = {}): Pr
         </footer>
       </div>`;
     const modal = mountModal('', {
-      className: 'modal-overlay asset-workflow-dialog', ariaLabel: t('Remove background'), onClose: () => done(),
+      className: 'modal-overlay asset-workflow-dialog', ariaLabel: t('Remove background'), dismissOnBackdrop: false, onClose: () => done(),
     });
     modal.el.appendChild(overlay);
 
@@ -267,7 +266,7 @@ export function openMatteDialog(host: MatteHost, opts: MatteDialogOpts = {}): Pr
     };
     let settled = false;
     const done = (): void => { if (settled) return; settled = true; cleanup(); resolve(); };
-    overlay.querySelector('.matte-backdrop')?.addEventListener('click', () => done());
+    modal.el.addEventListener('click', (e) => { if (e.target === modal.el || e.target === overlay) done(); });
     overlay.querySelector('.matte-close')?.addEventListener('click', () => done());
     overlay.querySelector('.matte-cancel')?.addEventListener('click', () => done());
     overlay.querySelector<HTMLElement>('.matte-cancel')?.focus();

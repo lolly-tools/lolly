@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+@layer views {
 .ds-reference-review {
   display: flex;
   flex-direction: column;
@@ -100,4 +101,5 @@
   .ds-role-headrow { display: grid; padding-block: var(--sp-2); font-size: var(--fs-xs); color: hsl(var(--muted-foreground)); }
   .ds-role-headrow + .ds-role-row { border-top: 1px solid hsl(var(--border)); }
   .ds-role-head { display: none; }
+}
 }

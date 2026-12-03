@@ -37,7 +37,7 @@
 /* fill (background/color) is aliased in ../styles/parts/buttons.css's .btn--primary list */
 .me-primary { border-color: transparent; }
 .me-primary:hover { background: hsl(var(--primary) / .88); }
-[aria-busy="true"] { opacity: .6; pointer-events: none; }
+[aria-busy="true"]:not(.lp-seg) { opacity: .6; pointer-events: none; }
 /* The phone header's More button and the action icons (multi-edit.ts) are drawn only
    in the phone block below; this wide header shows the labels alone, as it always has. */
 .me-more { display: none; }

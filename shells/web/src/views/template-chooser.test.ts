@@ -21,12 +21,11 @@ import { openTemplateChooser, parseTemplates, templateValuesById } from './templ
 import { shippedVariants, userVariants } from '../lib/template-ref.ts';
 import type { UserTemplate } from '../lib/user-templates.ts';
 
-test('template chooser modal layers above the portalled edge dock', () => {
-  const css = readFileSync(new URL('../styles/template-chooser.css', import.meta.url), 'utf8');
-  const backdrop = css.match(/\.tmpl-chooser-backdrop\s*\{[^}]*\}/)?.[0] ?? '';
-  const panel = css.match(/\.tmpl-chooser-panel\s*\{[^}]*\}/)?.[0] ?? '';
-  assert.match(backdrop, /z-index:\s*100001/, 'the scrim covers the dock and blocks its controls');
-  assert.match(panel, /z-index:\s*100002/, 'the dialog stays above its scrim');
+test('template chooser modal renders in the native top layer above the portalled edge dock', () => {
+  const src = readFileSync(new URL('./template-chooser.ts', import.meta.url), 'utf8');
+  const dialogsCss = readFileSync(new URL('../styles/parts/dialogs.css', import.meta.url), 'utf8');
+  assert.match(src, /mountModal[\s\S]*tmpl-chooser-dialog/, 'the chooser mounts via mountModal in the native top layer');
+  assert.match(dialogsCss, /\.tmpl-chooser-dialog::backdrop/, 'the scrim is rendered by the native dialog ::backdrop');
 });
 
 test('template preset chips remain legible and touch-sized on mobile', () => {

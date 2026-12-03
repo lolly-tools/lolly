@@ -30,7 +30,7 @@
 .dash-wheel-ring {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background:
     radial-gradient(circle, hsl(var(--card)) 0%, hsl(var(--card) / 0) 52%),
     conic-gradient(from 0deg,
@@ -44,7 +44,7 @@
 .dash-wheel-grid {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background:
     radial-gradient(circle, transparent 0 40.5%, hsl(var(--border)) 41% 41.6%, transparent 42%),
     radial-gradient(circle, transparent 0 27%, hsl(var(--border) / 0.6) 27.4% 28%, transparent 28.4%);
@@ -60,7 +60,7 @@
 .dash-wheel-rail-track {
   position: absolute;
   inset: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid hsl(var(--border));
   background: linear-gradient(to bottom, hsl(0 0% 100%), hsl(0 0% 0%));
   opacity: 0.22;

@@ -130,6 +130,20 @@ test('a wheel gesture cancels an in-flight camera glide immediately', () => {
   } finally { h.teardown(); raf.restore(); }
 });
 
+test('a layout refit cancels a glide and applies the new framing immediately', () => {
+  const raf = fakeRaf();
+  const h = mount();
+  try {
+    h.nav.zoomBy(2);
+    raf.tick(100);
+    raf.tick(195);
+    h.nav.fit({ animate: false });
+    assert.equal(h.outer.style.transform, '');
+    raf.tick(290);
+    assert.equal(h.outer.style.transform, '', 'the old glide cannot restore its destination');
+  } finally { h.teardown(); raf.restore(); }
+});
+
 test('reduced motion and perf-ui skip the glide and apply framing in one frame', () => {
   const raf = fakeRaf();
   const h = mount();

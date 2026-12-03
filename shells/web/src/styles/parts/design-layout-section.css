@@ -5,6 +5,7 @@
  * Copyright (c) KALEIDOS SUBSIDIARY SL
  * Adapted from Penpot's layout_container, layout_item and grid_cell styles.
  */
+@layer views {
 .dl-section {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -296,4 +297,5 @@
 }
 .dl-section [hidden] {
   display: none;
+}
 }

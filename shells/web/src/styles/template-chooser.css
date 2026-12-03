@@ -6,19 +6,6 @@
 
 .tmpl-chooser-modal:empty { display: none; }
 
-.tmpl-chooser-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  /* The right-edge dock is portalled to <body> at z-index:9400. A template
-     chooser is modal workflow, so its scrim must cover that dock as well as the
-     tool view; otherwise dock controls remain visible and clickable over the
-     picker. Keep it above ordinary shell chrome but below the browser top-layer
-     surfaces (present mode / native dialogs). */
-  z-index: 100001;
-  backdrop-filter: blur(2px);
-}
-
 .tmpl-chooser-panel {
   position: fixed;
   inset: 8vh 8vw;
@@ -26,7 +13,7 @@
   left: max(8vw, calc(var(--safe-left) + 8px));
   right: max(8vw, calc(var(--safe-right) + 8px));
   z-index: 100002;
-  background: color-mix(in srgb, var(--ui-color-surface-canvas) 70%, var(--ui-color-surface-raised));
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 70%, var(--ui-color-surface-raised));
   color: hsl(var(--popover-foreground));
   border: 1px solid hsl(var(--border));
   border-radius: calc(var(--radius) * 2);
@@ -135,7 +122,7 @@
   gap: 8px;
   padding: 14px;
   text-align: left;
-  background: color-mix(in srgb, var(--ui-color-surface-overlay) 50%, var(--ui-color-surface-canvas));
+  background: color-mix(in oklab, var(--ui-color-surface-overlay) 50%, var(--ui-color-surface-canvas));
   border:0;
   box-shadow: var(--ui-elevation-control);
   border-radius: calc(var(--radius) * 1.5);

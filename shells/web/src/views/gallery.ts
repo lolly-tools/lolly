@@ -2000,7 +2000,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     const rows = ids.map(id => `
       <li class="copies-row">
         <span class="copies-name">${escape(nameOf(id))}</span>
-        <input class="copies-count" type="number" inputmode="numeric" min="1" max="99" value="1"
+        <input class="field-input copies-count" type="number" inputmode="numeric" min="1" max="99" value="1"
           data-copy-id="${escape(id)}" aria-label="${t('Copies of {name}', { name: nameOf(id) })}">
       </li>`).join('');
     const content = `

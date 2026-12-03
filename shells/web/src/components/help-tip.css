@@ -40,7 +40,7 @@
 
   }
 
-    .help-tip-pop a{color: color-mix(in srgb, var(--ui-color-border-default) 70%, var(--ui-color-text-muted));}
+    .help-tip-pop a{color: color-mix(in oklab, var(--ui-color-border-default) 70%, var(--ui-color-text-muted));}
   .help-tip-pop {
     position: absolute;
     left: 0;

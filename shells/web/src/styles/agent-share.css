@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+@layer views {
 .share-agent .share-section-body { display:grid; gap:var(--sp-3); }
 .share-agent p { margin:0; font-size:var(--fs-sm); line-height:1.5; color:hsl(var(--muted-foreground)); }
 .share-agent label { display:grid; gap:var(--sp-2); font-size:var(--fs-sm); }
@@ -6,3 +7,4 @@
 .share-agent-actions .btn { display:inline-flex; align-items:center; gap:var(--sp-2); }
 .share-agent-setup {color:var(--ui-color-text-default); text-decoration:none; display:inline-flex; align-items:center; gap:var(--sp-2); width:fit-content; font-size:var(--fs-sm); }
 .share-agent [role="status"]:empty { display:none; }
+}

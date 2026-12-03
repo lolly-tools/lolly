@@ -1,3 +1,4 @@
+@layer components {
 .revision-history-entry:has(.revision-history-fidelity) { flex-wrap:wrap; }
 .revision-history-fidelity { flex-basis:100%; min-width:0; border-top:1px solid var(--ui-color-border-default); padding-block-start:var(--ui-space-control-block); display:flex; flex-direction:column; gap:var(--ui-space-control-block); }
 .revision-history-fidelity h3 { margin:0; font-size:var(--ui-type-label); }
@@ -8,3 +9,4 @@
 .revision-history-fidelity-choice { display:flex; align-items:flex-start; gap:var(--sp-2); }
 .revision-history-fidelity-choice input { flex-shrink:0; }
 .revision-history-fidelity .btn { white-space:normal; }
+}

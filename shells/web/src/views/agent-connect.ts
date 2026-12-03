@@ -19,8 +19,7 @@
 import { closeButton } from '../lib/close-button.ts';
 import '../styles/script-audio.css';
 import '../styles/agent-connect.css';
-import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
-import { NAV_EVENTS } from '../utils.ts';
+import { mountModal } from '../components/modal.ts';
 import { t, tRaw } from '../i18n.ts';
 import { announce } from '../a11y.ts';
 import { PairError, pairWithAgent, parsePairingCode, type AgentLink, type PairFailure } from '../lib/live-agent-connect.ts';
@@ -42,19 +41,13 @@ export const POLICY_OFF = (): string => t('Your organisation\'s policy does not 
 
 export interface DialogParts { body: HTMLElement; actions: HTMLElement; status: HTMLElement; close(): void; trap(initial: HTMLElement): void; onEnter(fn: () => void): void; onClose(fn: () => void): void }
 
-/** The shared overlay: header, body, footer, Escape and backdrop to close, focus trap.
+/** The shared overlay: header, body, footer, Escape and backdrop to close, native modal focus.
  *  Also used by Ask an agent (views/agent-ask.ts). */
 export function dialog(title: string): DialogParts {
-  let trap: FocusTrap | undefined;
   let enter: (() => void) | null = null;
   const closers: Array<() => void> = [];
   const overlay = el('div', 'script-audio-overlay');
-  const backdrop = el('div', 'script-audio-backdrop');
-  backdrop.setAttribute('aria-hidden', 'true');
   const panel = el('div', 'script-audio-panel agent-connect');
-  panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-modal', 'true');
-  panel.setAttribute('aria-label', title);
   const head = el('header', 'script-audio-head');
   head.appendChild(el('span', undefined, title));
   const closeBtn = closeButton({ className: 'script-audio-close' });
@@ -64,28 +57,37 @@ export function dialog(title: string): DialogParts {
   status.setAttribute('role', 'status');
   const actions = el('footer', 'script-audio-actions');
   panel.append(head, body, actions);
-  overlay.append(backdrop, panel);
-  document.body.appendChild(overlay);
-  const opener = document.activeElement;
-  const close = (): void => {
+  overlay.append(panel);
+  const runClosers = (): void => {
     for (const fn of closers.splice(0)) { try { fn(); } catch { /* a closer must not keep the dialog open */ } }
-    trap?.release();
-    document.removeEventListener('keydown', onKey);
-    for (const ev of NAV_EVENTS) window.removeEventListener(ev, close);
-    overlay.remove();
-    if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
   };
   const onKey = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape') { e.preventDefault(); close(); }
-    else if (e.key === 'Enter' && enter && document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'text') { e.preventDefault(); enter(); }
+    if (e.key === 'Enter' && enter && document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'text') {
+      e.preventDefault();
+      enter();
+    }
+  };
+  const modal = mountModal('', {
+    className: 'modal-overlay asset-workflow-dialog',
+    ariaLabel: title,
+    dismissOnBackdrop: false,
+    onClose: () => {
+      runClosers();
+      document.removeEventListener('keydown', onKey);
+    },
+  });
+  modal.el.appendChild(overlay);
+  const close = (): void => {
+    runClosers();
+    document.removeEventListener('keydown', onKey);
+    modal.close();
   };
   document.addEventListener('keydown', onKey);
-  for (const ev of NAV_EVENTS) window.addEventListener(ev, close);
-  backdrop.addEventListener('click', close);
+  modal.el.addEventListener('click', (e) => { if (e.target === modal.el || e.target === overlay) close(); });
   closeBtn.addEventListener('click', close);
   return {
     body, actions, status, close,
-    trap: (initial) => { body.append(status); trap = trapFocus(overlay, { initialFocus: initial }); },
+    trap: (initial) => { body.append(status); initial.focus(); },
     onEnter: (fn) => { enter = fn; },
     onClose: (fn) => { closers.push(fn); },
   };

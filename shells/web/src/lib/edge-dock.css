@@ -1,4 +1,5 @@
 /* Shared dock chrome. Kept unlayered to override the panels it hosts. */
+@layer components {
 .edge-dock {
   /* From the top of the viewport down to the timeline band: the editor publishes the
      band's height on <html> (--design-timeline-h), so the column stops ABOVE the
@@ -10,7 +11,7 @@
   position: fixed; inset-block: 0 var(--design-timeline-h, 0px); inset-inline-end: 0; z-index: 2;
   width: var(--dock-w, 340px);
   display: flex; flex-direction: column;
-  background-color: color-mix(in srgb, var(--ui-color-surface-muted) 60%, var(--ui-color-surface-raised));
+  background-color: color-mix(in oklab, var(--ui-color-surface-muted) 60%, var(--ui-color-surface-raised));
   box-shadow: var(--ui-elevation-panel);
   /* The column reaches the screen edge; its controls stand inside a side the system
      holds (a status column reported as a safe-area inset). The rules below say which
@@ -175,3 +176,4 @@ html[data-layout="split"][data-posture="tabletop"] .edge-dock {
 }
 /* Sequence open on a tabletop: the timeline is the deck, so the pane steps aside. */
 html[data-layout="split"][data-posture="tabletop"]:has(.tool-layout.is-editor .tl-panel:not([hidden])) .edge-dock { display: none; }
+}

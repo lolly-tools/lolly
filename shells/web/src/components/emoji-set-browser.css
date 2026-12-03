@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+@layer components {
 .cat-details-preview:has([data-emoji-browser]) {
   padding: 0; place-items: stretch; background: hsl(var(--card));
 }
@@ -76,4 +77,5 @@
   .emoji-set-scroll { padding-inline: 12px; }
   .emoji-set-controls { gap: 8px; }
   .emoji-set-size input { width: 64px; }
+}
 }
