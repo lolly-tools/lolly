@@ -363,7 +363,6 @@
   @media (prefers-reduced-motion: reduce) {
     :is(.rb-drop, .rb-read-frame, .rb-recent-open) { transition: none; }
   }
-}
 
 /* The app's own reduced-motion preference turns the same transitions off. Unlayered
    and led by html, as the other a11y gates are. */
@@ -373,3 +372,4 @@ html[data-a11y-motion="reduce"] :is(.rb-drop, .rb-read-frame, .rb-recent-open) {
    the intake's own spacing for its mode halves is stated outside them too, one step
    more specific. */
 .rb-intake .rb-intake-mode > button { flex: 1 1 auto; padding-inline: var(--sp-3); }
+}

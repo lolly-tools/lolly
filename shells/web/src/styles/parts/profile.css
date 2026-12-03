@@ -66,16 +66,8 @@
 .profile-view .profile-nav-search-input {
   width: 100%;
   padding: .5rem .6rem .5rem 2rem;
-  font: inherit;
   font-size: var(--fs-lg);
-  color: hsl(var(--foreground));
-  background: hsl(var(--card));
-  border: 1px solid hsl(var(--border));
   border-radius: calc(var(--radius) * 1.5);
-}
-.profile-view .profile-nav-search-input:focus-visible {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: 1px;
 }
 /* Silence the native search "×" clear (WebKit) - the input is short-lived scratch. */
 .profile-view .profile-nav-search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
@@ -174,11 +166,11 @@
   border-radius: calc(var(--radius) * 1.25);
   padding: 1.25rem 1.4rem;
   box-shadow: var(--ui-elevation-control);
-  background-color: color-mix(in srgb, var(--ui-color-surface-raised), var(--ui-color-surface-canvas));
+  background-color: color-mix(in oklab, var(--ui-color-surface-raised), var(--ui-color-surface-canvas));
 }
 .profile-view .profile-card[open] {
   box-shadow: var(--ui-elevation-panel);
-  background-color: color-mix(in srgb, var(--ui-color-surface-raised) 80%, var(--ui-color-surface-canvas));
+  background-color: color-mix(in oklab, var(--ui-color-surface-raised) 80%, var(--ui-color-surface-canvas));
 }
 
 /* A heading inside a card body. The card's own name is the collapsible card's
@@ -583,7 +575,7 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 }
 .profile-view .activity-stat {
   padding: .85rem .9rem; border-radius: var(--ui-radius-panel);
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 45%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 45%, transparent);
   border: 0;
 }
 .profile-view .activity-num { font-size: calc(1.75rem * var(--a11y-fs)); }
@@ -694,7 +686,7 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .profile-view .store-sort:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
 .profile-view .store-sess-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow: auto; }
 .profile-view .store-sess { display: flex; align-items: center; gap: .6rem; padding: .45rem 0; scroll-margin-block: 8px; }
-.profile-view .store-sess + .store-sess { border-top: 1px solid color-mix(in srgb, var(--ui-color-border-default) 60%, transparent); }
+.profile-view .store-sess + .store-sess { border-top: 1px solid color-mix(in oklab, var(--ui-color-border-default) 60%, transparent); }
 .profile-view .store-sess-thumb { width: 40px; height: 40px; border-radius: var(--ui-radius-control); object-fit: cover; flex: none; background: var(--ui-color-surface-muted); }
 .profile-view .store-sess-thumb.is-placeholder { display: inline-flex; align-items: center; justify-content: center; color: var(--ui-color-action-primary); }
 .profile-view .store-sess-thumb.is-placeholder svg { width: calc(20px * var(--a11y-fs)); height: calc(20px * var(--a11y-fs)); }
@@ -819,17 +811,15 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
   }
 }
 
-/* ─── Headshot cropper (body-mounted modal; own classes, no profile scoping) ── */
-.cropper-overlay {
-  position: fixed; inset: 0; z-index: 1000;
-  display: flex; align-items: center; justify-content: center;
-  padding: 1rem; background: rgba(0, 0, 0, .55);
-}
+/* ─── Headshot cropper (native <dialog> via mountModal; own classes, no profile scoping) ── */
 .cropper {
+  margin: auto;
   width: min(92vw, 360px);
+  background: hsl(var(--card)); color: hsl(var(--foreground));
   border: 1px solid hsl(var(--border)); border-radius: calc(var(--radius) * 1.25);
   box-shadow: 0 20px 60px rgba(0, 0, 0, .4); padding: 1.25rem;
 }
+.cropper::backdrop { background: hsl(0 0% 0% / 0.55); }
 .cropper-title { margin: 0 0 1rem; font-size: calc(1rem * var(--a11y-fs)); font-weight: 700; }
 .cropper-stage {
   position: relative; width: 300px; height: 300px; max-width: 100%;
@@ -909,9 +899,9 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .profile-view .profile-group-body { padding: 0 0 var(--sp-7); }
 .profile-view .profile-rows { border: 0; border-radius: var(--radius-md); overflow: hidden; }
 .profile-view .profile-row + .profile-row { border-top: 1px solid var(--ui-color-border-default); }
-.profile-view .profile-row[open] { background: color-mix(in srgb, var(--ui-color-surface-muted) 45%, transparent); }
+.profile-view .profile-row[open] { background: color-mix(in oklab, var(--ui-color-surface-muted) 45%, transparent); }
 .profile-view .profile-row-sum { gap: var(--sp-6); min-height: 48px; padding: 0 var(--sp-7); transition: background var(--dur-1); }
-.profile-view .profile-row-sum:hover { background: color-mix(in srgb, var(--ui-color-surface-muted) 60%, transparent); }
+.profile-view .profile-row-sum:hover { background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, transparent); }
 .profile-view .profile-mark { flex: none; display: inline-flex; width: var(--profile-mark-size); height: var(--profile-mark-size); color: hsl(var(--primary-text)); }
 .profile-view .profile-mark svg { width: 100%; height: 100%; }
 .profile-view .profile-row-name { flex: 1 1 auto; min-width: 0; font-size: var(--fs-lg); font-weight: 500; color: var(--ui-color-text-default); }
@@ -968,7 +958,6 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .profile-view .pconn-choice-state { flex: none; font-size: var(--fs-sm); color: var(--ui-color-text-muted); }
 .profile-view .pconn-choice[data-state="unavailable"] :is(.pconn-choice-text, .profile-mark) { opacity: .6; }
 
-}
 
 /* ── Design systems: compact index rows, each led by a cover in the system's
    own look (lib/design-system/cover.ts). The active row is a tinted fill with a
@@ -1084,3 +1073,37 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .profile-view #updates-row .field-select { max-width: 100%; }
 .profile-view #updates-reason { font-size: var(--fs-sm); color: var(--ui-color-text-muted); }
 .profile-view #updates-notes p { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.profile-view .profile-topbar { justify-content: flex-end; }
+.profile-view .profile-field-lock {
+  margin-inline-start: .35rem;
+  display: inline-flex;
+  vertical-align: middle;
+  color: hsl(var(--muted-foreground));
+}
+.profile-view .profile-inline-error {
+  color: hsl(var(--destructive-text));
+  font-size: var(--fs-md);
+  margin: .4rem 0 0;
+}
+.profile-view .profile-field--sound { margin-top: .9rem; }
+.profile-view .profile-instance-row { flex-wrap: wrap; }
+.profile-view .profile-instance-who { min-width: 0; overflow-wrap: anywhere; }
+.profile-view .profile-instance-note {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: hsl(var(--muted-foreground));
+}
+.profile-view .profile-instance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.profile-view .profile-target-btn { min-height: var(--ui-size-target); }
+.profile-view .profile-security-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+}

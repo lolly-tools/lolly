@@ -3,6 +3,7 @@
    scroll container; the header is sticky INSIDE it so it scrolls horizontally with
    the body and stays pinned vertically. Rows are absolutely positioned via a
    translateY on .dg-rows within a full-height .dg-canvas spacer. */
+@layer components {
 .data-grid {
   display: block;
   border: 1px solid hsl(var(--border));
@@ -88,7 +89,7 @@
 .dg-rows { position: absolute; inset: 0 auto auto 0; width: 100%; will-change: transform; }
 
 .dg-row { display: flex; }
-.dg-row:nth-child(even) .dg-cell { background: color-mix(in srgb, hsl(var(--muted)) 30%, transparent); }
+.dg-row:nth-child(even) .dg-cell { background: color-mix(in oklab, hsl(var(--muted)) 30%, transparent); }
 
 .dg-cell {
   box-sizing: border-box;
@@ -126,3 +127,4 @@
 .dg-cell[data-grid-selected] { background: hsl(var(--ring) / 0.1); }
 .dg-cell:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; }
 textarea.dg-editor { resize: none; white-space: pre-wrap; }
+}

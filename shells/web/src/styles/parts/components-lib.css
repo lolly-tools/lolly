@@ -276,7 +276,6 @@
   .cl-stage .view-toggle { flex-wrap: wrap; }
 }
 @media (forced-colors: active) { .cl-card, .cl-foundation { border-color: CanvasText; }.cl-kind--live::before { background: Highlight; } }
-}
 
 .cl-color-panel { width: 320px; max-width: 100%; }
 .cl-color-triggers { display: grid; gap: var(--ui-space-panel); width: 320px; max-width: 100%; }
@@ -292,3 +291,4 @@
 .cl-stage .audio-dock { position: relative; inset: auto; width: 320px; max-width: 100%; transform: none; }
 .cl-stage .gallery-topbar { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-panel); width: 100%; inset: auto; }
 .cl-stage :is(.gallery-topright, .view-toggle-wrap) { position: relative; inset: auto; transform: none; }
+}

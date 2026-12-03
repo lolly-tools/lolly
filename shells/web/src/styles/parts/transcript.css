@@ -6,6 +6,7 @@
  * mobile breakpoint, where edge docking is inert. Themes off the popover tokens.
  * views/transcript-panel.ts does `import '../styles/parts/transcript.css'`. */
 
+@layer views {
 .tr-panel {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 10000;
   /* The surface reaches the screen edge; the side term holds its controls inside a
@@ -190,4 +191,5 @@ html[data-a11y-motion="reduce"] .tr-panel { animation: none; }
 .tr-tip-ex {
   color: hsl(var(--muted-foreground)); font-size: var(--fs-xs);
   white-space: pre-wrap; overflow-wrap: anywhere;
+}
 }

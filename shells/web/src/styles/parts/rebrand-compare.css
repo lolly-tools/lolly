@@ -30,7 +30,7 @@
     --rb-cap-h: calc(32px * var(--a11y-fs));
     --rb-tray-row-h: calc(40px * var(--a11y-fs));
     --rb-tray-h: 0px;
-    --rb-hatch: color-mix(in srgb, var(--ui-color-text-muted) 22%, transparent);
+    --rb-hatch: color-mix(in oklab, var(--ui-color-text-muted) 22%, transparent);
   }
   /* The slide sits on the table, the columns are the furniture (decision 6). Keep the
      design draws its own work area into this region and keeps its own ground. */
@@ -433,10 +433,10 @@
       box-shadow: var(--ui-edge-default);
     }
   }
-  .rb-ov[data-hint] { outline-color: color-mix(in srgb, var(--ui-color-selection-border) 45%, transparent); }
+  .rb-ov[data-hint] { outline-color: color-mix(in oklab, var(--ui-color-selection-border) 45%, transparent); }
   @media (hover: hover) {
     .rb-ov:hover,
-    .rb-ph:hover { outline-color: color-mix(in srgb, var(--ui-color-selection-border) 45%, transparent); }
+    .rb-ph:hover { outline-color: color-mix(in oklab, var(--ui-color-selection-border) 45%, transparent); }
   }
   /* The full ring. A 1 px halo in the surface colour sits just outside it, never inside,
      so the ring reads over dark slide art in the light theme (where the selection colour
@@ -455,7 +455,7 @@
   .rb-ov:active,
   .rb-ph:active {
     outline-color: var(--ui-color-action-primary);
-    background: color-mix(in srgb, var(--ui-color-action-primary) 14%, transparent);
+    background: color-mix(in oklab, var(--ui-color-action-primary) 14%, transparent);
   }
   .rb-ov:focus-visible::before,
   .rb-ph:focus-visible::before {
@@ -481,7 +481,7 @@
     transform: translate(-50%, -50%) rotate(var(--r));
     pointer-events: none;
   }
-  .rb-outline[data-hint] { outline-color: color-mix(in srgb, var(--ui-color-selection-border) 45%, transparent); }
+  .rb-outline[data-hint] { outline-color: color-mix(in oklab, var(--ui-color-selection-border) 45%, transparent); }
 
   /* ── cut off ── a thin band in the danger colour on the clipped edge of each box
      whose text runs past it, and its count hung under that edge, outside the box, so
@@ -649,7 +649,6 @@
     .rb-pane, .rb-pane:not([data-on]), .rb-ov, .rb-ph, .rb-inset-art { transition: none; }
   }
   html[data-a11y-motion="reduce"] :is(.rb-pane, .rb-pane:not([data-on]), .rb-ov, .rb-ph, .rb-inset-art) { transition: none; }
-}
 
 /* Outside the layer: the panel primitive is unlayered, and the side segment's halves
    need more room than a segment in a narrow column. */
@@ -665,3 +664,4 @@
    and the slide's ground may converge. */
 html[data-a11y-contrast="high"] .rb-hero::after,
 html[data-a11y-contrast="high"] .rb-inset-art::after { box-shadow: var(--ui-edge-strong); }
+}

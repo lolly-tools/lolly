@@ -1,3 +1,4 @@
+@layer views {
 .kit-heading, .kit-actions { display: flex; align-items: center; gap: var(--space-3, 1rem); flex-wrap: wrap; justify-content: space-between; }
 #pro-kit-host { margin: 1rem; padding: 1.5rem; border: 1px solid hsl(var(--border)); border-radius: var(--radius); min-height: 0; overflow: auto; max-height: 50%; flex: 0 1 auto; }
 .kit-heading h2 { margin: 0; }
@@ -13,3 +14,4 @@
 .kit-hide-rows #pro-grid-host { display: none; }
 .kit-hide-rows #pro-kit-host { flex: 1; max-height: none; }
 @media (max-width: 720px) { #pro-kit-host { margin: .5rem; padding: 1rem; } }
+}

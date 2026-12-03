@@ -162,7 +162,7 @@
 
 .profile-menu-theme {
   display: flex; gap: 2px; padding: 3px; margin-bottom: 4px;
-  border: 1px solid var(--ui-color-border-default); border-radius: var(--ui-radius-pill); background: color-mix(in srgb, var(--ui-color-surface-muted) 50%, transparent);
+  border: 1px solid var(--ui-color-border-default); border-radius: var(--ui-radius-pill); background: color-mix(in oklab, var(--ui-color-surface-muted) 50%, transparent);
 }
 .profile-menu-seg {
   flex: 1; display: flex; align-items: center; justify-content: center;
@@ -361,7 +361,7 @@
    components.css); the menu's own padding/gap handles spacing beyond the 4px. */
 .lang-sort-tabs {
   display: flex; gap: 2px; padding: 3px; margin-bottom: 4px; flex: none;
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 50%, transparent); border-radius: var(--ui-radius-pill);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 50%, transparent); border-radius: var(--ui-radius-pill);
 }
 /* nowrap + auto basis (vs the colour tabs' 1 1 0) so a long translated
    "Speakers" widens its pill instead of wrapping or clipping. */

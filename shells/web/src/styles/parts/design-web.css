@@ -120,11 +120,11 @@
   .pwc-dialog .modal-actions { position: sticky; bottom: 0; padding-block-start: var(--sp-3); background: var(--ui-color-surface-raised); }
   .pwc-anysite { margin-top: 12px; display: grid; gap: 8px; justify-items: start; }
   .pwc-anysite-note { margin: 0; font-size: var(--fs-sm); color: var(--ui-color-text-muted); }
-}
 
 /* Inspector base rules are unlayered; owner guidance shares their cascade. */
 .fc-insp .fc-web-interact .fc-insp-hint {
   color: var(--ui-color-text-muted);
   font-size: var(--fs-sm);
   line-height: 1.5;
+}
 }

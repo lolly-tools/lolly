@@ -31,6 +31,7 @@
    not be one. (Never write a star followed by a slash in a CSS comment: it ends
    the comment there, and the rules that follow are eaten silently.) */
 
+@layer views {
 .dm-view {
   min-height: 100%;
   color: var(--ui-color-text-default);
@@ -443,4 +444,5 @@ html[data-a11y-motion="reduce"] .dm-hit { transition: none; }
   line-height: 1.4;
   letter-spacing: 0;
   white-space: nowrap;
+}
 }

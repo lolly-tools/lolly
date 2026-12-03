@@ -124,7 +124,7 @@ test('the job stripe falls back to the tone and the credential panel washes the 
   assert.match(tokens, /--job-candy-a:\s*oklch\(from var\(--job-candy-tone\) 0\.6 /);
   assert.match(tokens, /--job-candy-b:\s*oklch\(from var\(--job-candy-tone\) 0\.74 /);
   const panel = ruleBody(read('styles/parts/assets.css'), '.cat-cred-lolly') ?? '';
-  assert.ok(panel.includes(`color-mix(in srgb, ${READ} 6%, transparent)`), 'a 6% wash of the tone');
+  assert.ok(panel.includes(`color-mix(in oklab, ${READ} 6%, transparent)`), 'a 6% wash of the tone');
   // At rest a card wears the theme's neutral hairline and the tone stays in the wash (C3).
   assert.ok(panel.includes('border: 1px solid hsl(var(--border));'), 'a neutral hairline border');
   // Andy's rule: full wash and full border, never a one-sided rail on a radiused element.
@@ -132,7 +132,7 @@ test('the job stripe falls back to the tone and the credential panel washes the 
   // The brand theme's mid-dark cards take a 4% wash so the large badge holds 4.5:1
   // under a guest hue; only the wash changes, never the tone.
   const brandPanel = ruleBody(read('styles/parts/assets.css'), '[data-theme="brand"] .cat-cred-lolly') ?? '';
-  assert.equal(brandPanel.replace(/\s+/g, ' ').trim(), `background: color-mix(in srgb, ${READ} 4%, transparent);`);
+  assert.equal(brandPanel.replace(/\s+/g, ' ').trim(), `background: color-mix(in oklab, ${READ} 4%, transparent);`);
 });
 
 test('the export shutter and its flash use Lolly colours: Bunyapine for the mark, the tone for the flash fallback', () => {

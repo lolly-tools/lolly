@@ -1,3 +1,4 @@
+@layer components {
 .code-editor { position: relative; min-height: 20rem; overflow: hidden; background: var(--ui-color-surface-canvas); border: 1px solid var(--ui-color-border-default); border-radius: var(--ui-radius-control); color: var(--ui-color-text-default); }
 .code-editor:focus-within { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 .code-editor > pre, .code-editor > textarea { box-sizing: border-box; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: var(--ui-space-panel); border: 0; border-radius: inherit; font: var(--ui-type-body)/1.6 var(--font-mono, ui-monospace, monospace); letter-spacing: normal; tab-size: 2; white-space: pre; overflow: auto; background: transparent; }
@@ -16,3 +17,4 @@
 
 .code-editor--wrap > pre, .code-editor--wrap > textarea { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code-editor > textarea::placeholder { color: var(--ui-color-text-muted); -webkit-text-fill-color: var(--ui-color-text-muted); }
+}

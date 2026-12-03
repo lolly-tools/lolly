@@ -7,6 +7,7 @@
    module itself, so entering the mode pulls the sheet on demand. */
 
 /* The work fills the preview box; column layout: toolbar, stage, status. */
+@layer views {
 .rt-work {
   position: absolute;
   inset: 0;
@@ -169,3 +170,4 @@ html[data-a11y-motion="reduce"] .rt-progress-fill { transition: none; }
 }
 .rt-run:hover:not(:disabled) { filter: brightness(1.08); }
 .rt-run:disabled { opacity: 0.5; cursor: not-allowed; }
+}

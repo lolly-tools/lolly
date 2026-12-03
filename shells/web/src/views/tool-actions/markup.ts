@@ -106,7 +106,7 @@ export function buildFormatOptions(ta: ActionsCtx): void {
   // Editor-only aspect-ratio guard (manifest.render.aspectWarning). A hidden alert
   // beside the dimension controls, shown when the chosen page size falls outside the
   // tool's supported orientation band - see updateAspectWarning(). Never exported.
-  const ICON_WARN = `<svg class="aspect-warn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`; ta.ICON_WARN = ICON_WARN;
+  const ICON_WARN = icon('alert', { className: 'aspect-warn-icon' }); ta.ICON_WARN = ICON_WARN;
   const aspectWarnRow =
     manifest.render.aspectWarning && manifest.render.dims !== false
       ? `<div class="export-aspect-warning" data-aspect-warning role="alert" hidden>${ICON_WARN}<span data-aspect-warning-text></span></div>`
@@ -123,7 +123,7 @@ export function buildFormatOptions(ta: ActionsCtx): void {
   // in the PDF's OutputIntent. A self-contained card so this professional/print
   // setting reads as deliberate; revealed only when "Print PDF" (pdf-cmyk) is the
   // chosen format. Options come from the engine's CMYK_CONDITIONS registry.
-  const ICON_DROP = `<svg class="cmyk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7s6.5 7 6.5 11.8a6.5 6.5 0 0 1-13 0C5.5 9.7 12 2.7 12 2.7z"/></svg>`; ta.ICON_DROP = ICON_DROP;
+  const ICON_DROP = icon('droplet', { className: 'cmyk-icon' }); ta.ICON_DROP = ICON_DROP;
   const hasCmyk = formats.includes('pdf-cmyk') || formats.includes('cmyk-tiff'); ta.hasCmyk = hasCmyk;
   const initProfile =
     exportDefaults.profile && (CMYK_CONDITIONS as Record<string, unknown>)[exportDefaults.profile]
@@ -183,7 +183,7 @@ export function buildFormatOptions(ta: ActionsCtx): void {
   // Pre-opened when a value arrives (e.g. ?password=) so it's visible. Collapse is
   // purely visual: the input remains the source of truth, so a typed value still
   // applies on export and survives collapse/expand.
-  const ICON_LOCK = `<svg class="pdfpass-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`; ta.ICON_LOCK = ICON_LOCK;
+  const ICON_LOCK = icon('lock', { className: 'pdfpass-icon' }); ta.ICON_LOCK = ICON_LOCK;
   // The lock card serves both the PDF password tiers AND the ZIP bundle lock (the
   // engine's two-tier zip-crypto: standard ZipCrypto / strong AES-256). refreshLockTier
   // rewords the tier options + hint per format.
@@ -218,7 +218,7 @@ export function buildFormatOptions(ta: ActionsCtx): void {
   // bridge/export.js). For PDFs it is mutually exclusive with the
   // open-password: an encrypted document can't take the C2PA incremental
   // update (see refreshC2paUi). A tool pre-selects it via manifest render.c2pa.
-  const ICON_CRED = `<svg class="c2pa-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/></svg>`; ta.ICON_CRED = ICON_CRED;
+  const ICON_CRED = icon('shieldCheck', { className: 'c2pa-icon' }); ta.ICON_CRED = ICON_CRED;
   // c2paInitOn / c2paInitDays are hoisted above autoFilename (the "-lolly" name
   // suffix reads the same defaults before the checkboxes exist).
   const c2paFormats = formats.filter(isC2paFmt); ta.c2paFormats = c2paFormats;
@@ -352,7 +352,7 @@ export function buildHdrRow(ta: ActionsCtx): void {
   // (master checkbox) so ordinary output stays trim-sized; turning it on reveals a
   // bleed field (default 3mm) + the mark toggles at print-standard defaults. Mark
   // size, gap and stroke weight are fixed in the engine (see print-marks.js).
-  const ICON_CROP = `<svg class="print-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v16h16"/><path d="M2 6h16v16"/></svg>`; ta.ICON_CROP = ICON_CROP;
+  const ICON_CROP = icon('crop', { className: 'print-icon' }); ta.ICON_CROP = ICON_CROP;
   // Print finishing applies to a single trim-sized artwork; tools that emit
   // per-page boxes (multi-page PDF) opt out via render.printMarks:false so the
   // card isn't shown promising marks the multi-page export path doesn't apply.
@@ -621,7 +621,7 @@ export function buildPrintAndRows(ta: ActionsCtx): void {
           </label>`
               : ''
           }
-          ${runtime.hasFrameHook ? `<span class="vp-live-hint" style="flex-basis:100%;font-size:11px;opacity:.7;margin-top:2px">Records the live feed - start <strong>Go&nbsp;live</strong> on the canvas first.</span>` : ''}
+          ${runtime.hasFrameHook ? `<span class="vp-live-hint">Records the live feed - start <strong>Go&nbsp;live</strong> on the canvas first.</span>` : ''}
         </div>`
     : ''; ta.timingRow = timingRow;
   // Audio track card - webm/mp4 only. An optional catalog music bed (type:
@@ -629,9 +629,9 @@ export function buildPrintAndRows(ta: ActionsCtx): void {
   // duration, looping when the clip outlasts the track. Options are filled
   // async from host.assets.query once per mount (see below) - the selection is
   // popup-local like wait/duration, never serialized into URLs or share links.
-  const ICON_NOTE = `<svg class="audio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`; ta.ICON_NOTE = ICON_NOTE;
-  const ICON_PLAY = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.79-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z"/></svg>`; ta.ICON_PLAY = ICON_PLAY;
-  const ICON_PAUSE = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>`; ta.ICON_PAUSE = ICON_PAUSE;
+  const ICON_NOTE = icon('music', { className: 'audio-icon' }); ta.ICON_NOTE = ICON_NOTE;
+  const ICON_PLAY = icon('play', { filled: true }); ta.ICON_PLAY = ICON_PLAY;
+  const ICON_PAUSE = icon('pause', { filled: true }); ta.ICON_PAUSE = ICON_PAUSE;
   const hasVideo = formats.some(ta.formatRules.isVideoFmt); ta.hasVideo = hasVideo;
   // The "plays for the clip duration, loops as needed, WebM/MP4 only" note moves
   // behind the same inline (i) tip the sidebar's input helpers use, so the card
@@ -873,7 +873,7 @@ export function buildPrintAndRows(ta: ActionsCtx): void {
 
   // Tier 4 - actions. Copy · Save · Share share one equal-width row; Download is
   // the primary CTA, alone on its own full-width line at the very bottom.
-  const CLIPBOARD_SVG = `<svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>`; ta.CLIPBOARD_SVG = CLIPBOARD_SVG;
+  const CLIPBOARD_SVG = icon('clipboard', { className: 'copy-icon' }); ta.CLIPBOARD_SVG = CLIPBOARD_SVG;
   const copyBtn = actions.includes('copy')
     ? jellyActive()
       ? `<jelly-button variant="platinum" data-action="copy" class="copy-btn" title="Copy to clipboard" label="Copy">${CLIPBOARD_SVG}<span>Copy</span></jelly-button>`
@@ -927,7 +927,7 @@ export function buildPrintAndRows(ta: ActionsCtx): void {
   ); ta.saveAsBtn = saveAsBtn;
   const blockedNote =
     actions.includes('download') && affordance === 'blocked'
-      ? `<p class="export-blocked-note" role="status" style="margin:.2rem 0 0;color:hsl(var(--muted-foreground));font-size:12px;text-align:center">${escapeText(t('Downloading is turned off for this tool on this instance.'))}</p>`
+      ? `<p class="export-blocked-note" role="status">${escapeText(t('Downloading is turned off for this tool on this instance.'))}</p>`
       : ''; ta.blockedNote = blockedNote;
   // Tier 3.5 - "Before you export". LAST of the cards, below every setting and
   // immediately above the buttons: it is not a setting, it is a statement ABOUT
@@ -988,7 +988,7 @@ export function paintBar(ta: ActionsCtx): void {
       ${ta.affordance === 'request-approval' ? `<p class="export-approval-status" data-approval-status role="status" hidden></p>` : ''}
       ${secondaryRow}
       ${actions.includes('download') ? `<div class="export-song-note-slot" data-song-note role="status" hidden></div>` : ''}
-      ${actions.includes('download') ? `<p class="export-degraded-note" data-export-degraded role="status" hidden style="margin:.2rem 0 0;color:hsl(var(--muted-foreground));font-size:12px;text-align:center"></p>` : ''}
+      ${actions.includes('download') ? `<p class="export-degraded-note" data-export-degraded role="status" hidden></p>` : ''}
       ${actions.includes('download') ? `<p class="export-delivery" data-export-delivery role="status" hidden></p>` : ''}
     </div>
   `;

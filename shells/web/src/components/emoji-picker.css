@@ -16,6 +16,7 @@
    boxes. The family name is deliberately NOT 'Noto Color Emoji' - that is the
    name Android and most Linux desktops already have installed, and reusing it
    would make the fallback entry resolve to this same face. */
+@layer components {
 @font-face {
   font-family: 'Lolly Emoji';
   src: url('/fonts/NotoColorEmoji-COLRv1.woff2') format('woff2');
@@ -94,3 +95,4 @@ unicode-emoji-picker.emoji-browser { width: 100%; max-width: 100%; font-size: va
 .emoji-remember { display: flex; gap: 8px; align-items: start; margin: 12px 0; font-size: calc(12px * var(--a11y-fs, 1)); }
 .emoji-choice > button + button { margin-inline-start: 8px; }
 .emoji-change-set { margin: 6px; }
+}

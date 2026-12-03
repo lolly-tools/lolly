@@ -200,7 +200,7 @@
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: .22em;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
   transition: text-decoration-color var(--dur-1);
   cursor: pointer;
 }

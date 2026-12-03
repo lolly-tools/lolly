@@ -33,7 +33,7 @@
   .ms-page {
     --ms-ink: var(--ui-color-text-default);
     --ms-muted: var(--ui-color-text-muted);
-    --ms-line: color-mix(in srgb, var(--ui-color-text-muted) 14%, transparent);
+    --ms-line: color-mix(in oklab, var(--ui-color-text-muted) 14%, transparent);
     /* The ground a project's picture is drawn on (views/music-studio.ts, coverImage). */
     --ms-surface: var(--ui-color-surface-canvas);
     /* The shuffle button's size: the target and 12 pixels, an even number, so the bar's row
@@ -93,7 +93,7 @@
     background: var(--ui-color-action-primary);
     color: var(--ui-color-action-on-primary);
     /* The cap's rim, just inside the edge, and a lift off the bar. */
-    box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ui-color-action-on-primary) 22%, transparent), var(--ui-elevation-control);
+    box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--ui-color-action-on-primary) 22%, transparent), var(--ui-elevation-control);
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -342,8 +342,8 @@
     transition: background-color var(--ui-motion-feedback) var(--ui-motion-standard);
   }
   /* Washes in the fill's own ink, so they read in a theme whose action ink is dark. */
-  .ms-render:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-color-action-on-primary) 14%, var(--ui-color-action-primary)); }
-  .ms-render:active:not(:disabled) { background: color-mix(in srgb, var(--ui-color-action-on-primary) 28%, var(--ui-color-action-primary)); }
+  .ms-render:hover:not(:disabled) { background: color-mix(in oklab, var(--ui-color-action-on-primary) 14%, var(--ui-color-action-primary)); }
+  .ms-render:active:not(:disabled) { background: color-mix(in oklab, var(--ui-color-action-on-primary) 28%, var(--ui-color-action-primary)); }
   .ms-render:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
   .ms-render:disabled { cursor: progress; }
   /* The download's busy, done and failed states keep the fill's ink. */
@@ -472,7 +472,7 @@
     opacity: 0;
     border-radius: var(--ui-radius-card);
     overflow: hidden;
-    background: color-mix(in srgb, var(--ui-color-surface-muted) 60%, transparent);
+    background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, transparent);
   }
   .ms-page.has-audio:not(.viz-off) .ms-stage { display: block; height: var(--ms-stage-h, 96px); margin-block-end: 0; opacity: 1; }
   .ms-motion .ms-stage:not(.is-full) {
@@ -603,7 +603,7 @@
     cursor: pointer;
     pointer-events: auto;
   }
-  .ms-fx-moment:hover, .ms-fx-moment:focus-visible { background: color-mix(in srgb, var(--ui-color-text-default) 8%, transparent); }
+  .ms-fx-moment:hover, .ms-fx-moment:focus-visible { background: color-mix(in oklab, var(--ui-color-text-default) 8%, transparent); }
   .ms-fx-moment:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: -2px; }
   .ms-fx-moment::after {
     content: attr(data-name);
@@ -660,7 +660,7 @@
 
   /* The lane head (or the phone's row) whose instruments are open is marked in its track's
      colour, as the timeline lights up its lane or its kind of section behind the popup. */
-  .ms-lane-head.is-browsing, .ms-row.is-browsing { background: color-mix(in srgb, var(--ms-track, var(--ui-color-text-muted)) 14%, transparent); }
+  .ms-lane-head.is-browsing, .ms-row.is-browsing { background: color-mix(in oklab, var(--ms-track, var(--ui-color-text-muted)) 14%, transparent); }
   .ms-motion :is(.ms-lane-head, .ms-row) { transition: background-color var(--ui-motion-overlay) var(--ui-motion-standard); }
   /* A narrower monitor: the toolbar's end takes a row of its own before anything squeezes. */
   @media (min-width: 761px) and (max-width: 1180px) {
@@ -679,7 +679,7 @@
       /* The dock's buttons and its seek row. */
       --ms-dock-btn: calc(var(--ui-size-target) + var(--sp-1));
       --ms-seek-h: 32px;
-      padding-block-end: calc(var(--ms-dock) + var(--sp-3) + var(--sp-6) + env(safe-area-inset-bottom, 0px));
+      padding-block-end: calc(var(--ms-dock) + var(--sp-3) + var(--sp-6) + var(--safe-bottom));
     }
     .ms-bar { gap: var(--sp-2); padding: var(--sp-2); }
 
@@ -691,7 +691,7 @@
       position: fixed;
       z-index: var(--z-chrome);
       inset-inline: var(--sp-3);
-      inset-block-end: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+      inset-block-end: calc(var(--sp-3) + var(--safe-bottom));
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -792,7 +792,6 @@
     .ms-zoom .ms-icon { min-width: 24px; min-height: 24px; padding: 0; }
     .ms-zoom [data-viz-mode] { margin-inline: 0; }
   }
-}
 
 /* Render's progress card (views/music-studio.ts): the plain .modal card with the shared
    candy-stripe bar (parts/job-toast.css, which also stops the drift under reduced
@@ -844,4 +843,5 @@ html[data-a11y-motion="reduce"] .ms-choice-menu.is-entering { animation: none; }
   .ms-sound-text p { margin: var(--sp-1) 0 0; max-width: 75ch; color: var(--ui-color-text-muted); font-size: var(--fs-md); line-height: 1.45; }
   .ms-sound-notes summary { width: fit-content; margin-top: var(--sp-1); color: var(--ui-color-text-muted); font-size: var(--fs-md); cursor: pointer; }
   .ms-sound-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-inline-start: auto; }
+}
 }

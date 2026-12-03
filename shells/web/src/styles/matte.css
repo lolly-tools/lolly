@@ -4,13 +4,7 @@
    module itself, so opening it pulls the sheet on demand. Stacks above the
    picker panel (z 1100/1101) like the webcam sheet and the Script-audio sheet.
    Sibling on <body>. */
-.matte-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1100;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(2px);
-}
+@layer views {
 .matte-panel {
   position: fixed;
   z-index: 1101;
@@ -176,3 +170,4 @@
   cursor: pointer;
 }
 .matte-actions .matte-run:disabled { opacity: 0.5; cursor: not-allowed; }
+}

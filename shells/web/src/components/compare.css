@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+@layer components {
 .compare-page, .compare-panel { color: var(--ui-color-text-default); }
 /* The top margin clears the floating back row, which sits below the status bar. */
 .compare-page { max-width: 76rem; margin: calc(5rem + var(--safe-top)) auto 3rem; padding: 1rem; }
@@ -36,3 +37,4 @@
 .compare-toolbar label[hidden] { display: none; }
 @media (max-width: 640px) { .compare-visual-stage[data-layout="pair"] { grid-template-columns: minmax(0, 1fr); } .compare-modal { padding: 1rem; } }
 @media (pointer: coarse) { .compare-toolbar .btn, .compare-page > .btn, .compare-source > .btn, .compare-change summary { min-height: var(--ui-size-target); } }
+}

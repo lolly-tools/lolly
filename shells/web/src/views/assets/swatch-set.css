@@ -5,6 +5,7 @@
    sheet only shapes what a colour changes: in the grid layout the colour band is
    shorter than a photo's 4:3 and the cards run a quarter narrower, so a palette
    reads as a palette and not as a wall of images. */
+@layer views {
 .catalog:not([data-browse-layout])[data-card-size] .cat-grid.cat-swatch-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--cat-card-min) * var(--card-scale) * .75)), 1fr));
 }
@@ -33,3 +34,4 @@
   color: var(--ui-color-text-muted); font-size: var(--ui-type-caption); line-height: 1.45;
 }
 .cat-swatch-menu-note:first-of-type { margin-block-start: var(--sp-3); }
+}

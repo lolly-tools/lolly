@@ -288,8 +288,8 @@
     height: min(80dvh, 100%);
     border-radius: var(--ui-radius-surface) var(--ui-radius-surface) 0 0;
   }
-}
 
 /* A shut fold's caret points right, as the panel's section heads do. Outside the layer,
    since the caret's own rule in panel.css is unlayered. */
 :is(.rb-report-code, .rb-report-more)[aria-expanded="false"] .lp-caret::before { transform: rotate(-45deg); }
+}

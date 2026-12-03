@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+@layer views {
 .write-workspace .text-document-toolbar { flex-wrap: wrap; }
 .write-workspace .text-document-toolbar > .text-row { flex: 1; justify-content: flex-end; }
 .write-workspace [data-writer-view][aria-expanded="true"] { background: var(--ui-color-selection-surface); border-color: var(--ui-color-selection-border); }
@@ -42,4 +43,5 @@
 @media (max-width:600px) {
   .write-pane > [role="tabpanel"] { padding: var(--ui-space-control-inline); max-height: 30rem; }
   .write-pane-header { flex-wrap: wrap; }
+}
 }

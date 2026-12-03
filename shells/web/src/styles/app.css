@@ -23,6 +23,7 @@
  *   vendor     - third-party stylesheets (flatpickr…) so app CSS always overrides
  *   base       - element resets/defaults + low-priority helpers (base, utilities)
  *   primitives - shared .btn/.chip/.card/.section-card bases meant to be extended
+ *   components - lazy shared UI components (panels, grids, pickers, viewers)
  *   chrome     - the render-blocking landing/chrome sheets below
  *   views      - every lazy per-view chunk (each wraps itself in `@layer views`)
  *   overrides  - rare cross-cutting rules that must beat any view (overrides.css)
@@ -33,7 +34,7 @@
  * fonts.css + tokens.css stay UNLAYERED on purpose: @font-face + the design-token
  * variables are consumed everywhere and never competed over, and unlayered
  * normal declarations outrank every layer - exactly what tokens want. */
-@layer perf, vendor, base, primitives, chrome, views, overrides, a11y;
+@layer perf, vendor, base, primitives, components, chrome, views, overrides, a11y;
 
 @import './fonts.css';
 @import './tokens.css';

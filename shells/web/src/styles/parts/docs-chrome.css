@@ -23,6 +23,7 @@
 /* ── Round top-row button ───────────────────────────────────────────────────
    Language, Theme, GitHub, Search and Menu on /info. A glass circle on the canvas
    with one hairline, the glyph on the type multiplier. */
+@layer views {
 .site-fab {
   display: inline-flex;
   align-items: center;
@@ -34,7 +35,7 @@
   padding: 0;
   border: 1px solid var(--ui-color-border-default);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ui-color-surface-canvas) 85%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 85%, transparent);
   color: var(--ui-color-text-default);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -45,7 +46,7 @@
 }
 .site-fab:hover {
   background: var(--ui-color-surface-muted);
-  border-color: color-mix(in srgb, var(--ui-color-text-default) 25%, transparent);
+  border-color: color-mix(in oklab, var(--ui-color-text-default) 25%, transparent);
   text-decoration: none;
 }
 .site-fab:active { transform: scale(0.94); }
@@ -213,7 +214,7 @@ html[data-a11y-motion="reduce"] .site-fab:active { transform: none; }
   inset: 0 0 -1px;
   z-index: -1;
   pointer-events: none;
-  background: color-mix(in srgb, var(--ui-color-surface-canvas) 92%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 92%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border: 0;
@@ -382,4 +383,5 @@ html[data-a11y-motion="reduce"] .footer-sitemap .sitemap-chevron { transition: n
   .docs-pathway.active { border-bottom-color: Highlight; }
   .docs-compact-list a.active,
   .docs-compact-list a[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
 }

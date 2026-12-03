@@ -10,7 +10,7 @@
   display: flex;
   flex-direction: column;
   border-radius: var(--radius);
-    background: color-mix(in srgb, var(--ui-color-surface-canvas) 50%, var(--ui-color-surface-overlay));
+    background: color-mix(in oklab, var(--ui-color-surface-canvas) 50%, var(--ui-color-surface-overlay));
   box-shadow: 0 18px 48px hsl(0 0% 0% / 0.28), 0 0 0 1px hsl(var(--border));
   overflow: hidden;
 }
@@ -44,7 +44,7 @@
 .floatp-btn {
   width: 1.8rem; height: 1.8rem;
   display: inline-flex; align-items: center; justify-content: center;
-  border: none; border-radius: 999px;
+  border: none; border-radius: var(--radius-pill);
   background: none; color: hsl(var(--muted-foreground));
   font: inherit; font-size: calc(0.85rem * var(--a11y-fs)); line-height: 1;
   cursor: pointer;
@@ -84,7 +84,7 @@
   font-weight: 600;
   padding: 0.4rem 0.9rem;
   border: 1px solid hsl(var(--border));
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: hsl(var(--card));
   color: hsl(var(--foreground));
   cursor: pointer;

@@ -2497,7 +2497,6 @@ html[data-a11y-motion="reduce"] .be-ramp-curve { transition: none; }
 .be-hr-deg-field .be-field-label { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .be-hr-val { font-family: var(--font-mono); font-size: var(--fs-md); font-weight: 700; color: hsl(var(--foreground)); }
 .be-hr-slider { width: 100%; cursor: pointer; }
-}
 
 /* ── Palette multi-select (the catalogue/projects pattern) ────────────────────
       "Select" collects tiles into a set; one floating bar deletes the lot.
@@ -2722,4 +2721,5 @@ html[data-a11y-motion="reduce"] .be-ramp-curve { transition: none; }
 .be-journal-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .be-journal-actions .be-btn { min-height: 44px; }
 .be-journal-hint { margin: 0; font-size: var(--fs-xs); color: hsl(var(--muted-foreground)); }
+}
 }

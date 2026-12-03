@@ -13,8 +13,7 @@
 
 import { closeButton } from '../lib/close-button.ts';
 import '../styles/script-audio.css';   // the shared overlay/panel look (lazy chunk)
-import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
-import { NAV_EVENTS } from '../utils.ts';
+import { mountModal } from '../components/modal.ts';
 import { t } from '../i18n.ts';
 import { storeUserUpload, type PickerHost } from './picker.ts';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
@@ -53,16 +52,11 @@ function el<K extends keyof HTMLElementTagNameMap>(
  */
 export function openPasteTextDialog(host: PickerHost): Promise<AssetRef | null> {
   return new Promise((resolve) => {
-    let trap: FocusTrap | undefined;
     let saving = false;
+    let settled = false;
 
     const overlay = el('div', 'script-audio-overlay');
-    const backdrop = el('div', 'script-audio-backdrop');
-    backdrop.setAttribute('aria-hidden', 'true');
     const panel = el('div', 'script-audio-panel');
-    panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-modal', 'true');
-    panel.setAttribute('aria-label', t('Paste text'));
 
     const head = el('header', 'script-audio-head');
     head.appendChild(el('span', undefined, t('Paste text')));
@@ -94,23 +88,23 @@ export function openPasteTextDialog(host: PickerHost): Promise<AssetRef | null> 
     actions.append(cancelBtn, saveBtn);
 
     panel.append(head, body, actions);
-    overlay.append(backdrop, panel);
-    document.body.appendChild(overlay);
-    const opener = document.activeElement;
+    overlay.append(panel);
 
-    const cleanup = (): void => {
-      trap?.release();
-      document.removeEventListener('keydown', onKey);
-      NAV_EVENTS.forEach((ev) => window.removeEventListener(ev, onNav));
-      overlay.remove();
-      if (opener instanceof HTMLElement) opener.focus();
+    const modal = mountModal<AssetRef | null>('', {
+      className: 'modal-overlay asset-workflow-dialog',
+      ariaLabel: t('Paste text'),
+      dismissOnBackdrop: false,
+      onClose: () => done(null),
+    });
+    modal.el.appendChild(overlay);
+
+    const done = (val: AssetRef | null): void => {
+      if (settled) return;
+      settled = true;
+      modal.close(val);
+      resolve(val);
     };
-    const done = (val: AssetRef | null): void => { cleanup(); resolve(val); };
-    const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') { e.preventDefault(); done(null); } };
-    const onNav = (): void => done(null);
-    document.addEventListener('keydown', onKey);
-    NAV_EVENTS.forEach((ev) => window.addEventListener(ev, onNav));
-    backdrop.addEventListener('click', () => done(null));
+    modal.el.addEventListener('click', (e) => { if (e.target === modal.el || e.target === overlay) done(null); });
     closeBtn.addEventListener('click', () => done(null));
     cancelBtn.addEventListener('click', () => done(null));
     textarea.addEventListener('input', () => { saveBtn.disabled = textarea.value.trim().length === 0; });
@@ -136,6 +130,6 @@ export function openPasteTextDialog(host: PickerHost): Promise<AssetRef | null> 
       })();
     });
 
-    trap = trapFocus(overlay, { initialFocus: textarea });
+    textarea.focus();
   });
 }

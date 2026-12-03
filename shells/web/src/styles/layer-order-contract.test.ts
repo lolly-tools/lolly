@@ -15,17 +15,35 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const WEB_DIR = dirname(dirname(dirname(fileURLToPath(import.meta.url)))); // this file lives at src/styles/
+const SRC_DIR = join(WEB_DIR, 'src');
 
 const ORDER = /@layer\s+([\w-]+(?:\s*,\s*[\w-]+)+)\s*;/;
 const names = (statement: string): string[] => statement.split(',').map((name) => name.trim());
 
-const APP_CSS = readFileSync(join(WEB_DIR, 'src/styles/app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const APP_CSS = readFileSync(join(SRC_DIR, 'styles/app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const HTML = readFileSync(join(WEB_DIR, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+
+function walkCss(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === 'vendor') continue;
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) walkCss(p, out);
+    else if (entry.name.endsWith('.css')) out.push(p);
+  }
+  return out;
+}
+
+const UNLAYERED_EXEMPT = new Set([
+  'styles/app.css',
+  'styles/fonts.css',
+  'styles/tokens.css',
+  'styles/parts/native-titlebar.css',
+]);
 
 test('index.html states the same layer order as app.css', () => {
   const sheet = ORDER.exec(APP_CSS);
@@ -44,4 +62,65 @@ test('the statement comes before anything in the document that can name a layer'
   // <style> while the head parses, so the statement leads the head.
   const before = HTML.slice(HTML.indexOf('<head>'), HTML.lastIndexOf('<style', at));
   assert.doesNotMatch(before, /<script\b|<link\b|<style\b/, 'nothing that loads or runs sits between <head> and the statement');
+});
+
+test('every stylesheet is layered and uses only declared layer names', () => {
+  const sheet = ORDER.exec(APP_CSS);
+  assert.ok(sheet, 'styles/app.css declares the layer order');
+  const declared = new Set(names(sheet[1]!));
+
+  const appLayered = new Set<string>();
+  const undeclared: string[] = [];
+  for (const m of APP_CSS.matchAll(/@import\s+['"]([^'"]+)['"]([^;]*);/g)) {
+    const rel = relative(SRC_DIR, resolve(join(SRC_DIR, 'styles'), m[1]!)).split(sep).join('/');
+    const layerMatch = /\blayer\(\s*([\w-]+)\s*\)/.exec(m[2]!);
+    if (layerMatch) {
+      appLayered.add(rel);
+      if (!declared.has(layerMatch[1]!)) undeclared.push(`styles/app.css -> layer(${layerMatch[1]})`);
+    }
+  }
+
+  const unlayered: string[] = [];
+  for (const file of walkCss(SRC_DIR)) {
+    const rel = relative(SRC_DIR, file).split(sep).join('/');
+    if (UNLAYERED_EXEMPT.has(rel)) continue;
+    const text = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').trim();
+    const blockLayers = [...text.matchAll(/@layer\s+([\w-]+)\s*\{/g)].map(m => m[1]!);
+    const importLayers = [...text.matchAll(/@import\s+[^;]*\blayer\(\s*([\w-]+)\s*\)\s*;/g)].map(m => m[1]!);
+    for (const name of [...blockLayers, ...importLayers]) {
+      if (!declared.has(name)) undeclared.push(`${rel} -> @layer ${name}`);
+    }
+    if (appLayered.has(rel)) continue;
+    if (blockLayers.length === 0 && importLayers.length === 0) {
+      unlayered.push(rel);
+      continue;
+    }
+    // Check that no rule sits outside a top-level @layer block or @import.
+    let i = 0;
+    let outside = false;
+    while (i < text.length) {
+      while (i < text.length && /\s/.test(text[i]!)) i++;
+      if (i >= text.length) break;
+      const rest = text.slice(i);
+      const imp = /^@import\s+[^;]+;/.exec(rest);
+      if (imp) { i += imp[0].length; continue; }
+      const blk = /^@layer\s+[\w-]+\s*\{/.exec(rest);
+      if (!blk) { outside = true; break; }
+      i += blk[0].length;
+      let depth = 1;
+      let q = '';
+      while (i < text.length && depth > 0) {
+        const ch = text[i]!;
+        if (q) { if (ch === '\\') i++; else if (ch === q) q = ''; }
+        else if (ch === '"' || ch === "'") q = ch;
+        else if (ch === '{') depth++;
+        else if (ch === '}') depth--;
+        i++;
+      }
+    }
+    if (outside) unlayered.push(`${rel} (has rules outside @layer)`);
+  }
+
+  assert.deepEqual(unlayered, [], 'every non-exempt stylesheet must sit inside a cascade layer');
+  assert.deepEqual(undeclared, [], 'every stylesheet layer must be declared in styles/app.css');
 });

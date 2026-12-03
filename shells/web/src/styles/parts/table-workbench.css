@@ -1,3 +1,4 @@
+@layer views {
 .table-workbench {
   width: min(1200px, 96vw);
   max-width: 96vw;
@@ -119,4 +120,5 @@
   .tw-form {
     overflow: visible;
   }
+}
 }

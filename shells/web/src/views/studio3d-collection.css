@@ -1,3 +1,4 @@
+@layer views {
 .studio-collection-dialog {
   box-sizing: border-box;
   margin: auto;
@@ -32,7 +33,7 @@
   cursor: pointer;
   padding: 8px 12px;
   border: 1px solid var(--ui-color-border-default, #c8d2cb);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ui-color-surface-raised, #fff);
   color: inherit;
   font: inherit;
@@ -90,4 +91,5 @@
     flex-direction: column;
     align-items: start;
   }
+}
 }
