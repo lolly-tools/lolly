@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-@layer components {
+/* The inspector adapts shared asset and verification markup from chrome and views. */
+@layer overrides {
 .cat-inspector { display: flex; flex-direction: column; min-width: 0; min-height: 0; color: var(--ui-color-text-default); background: var(--ui-color-surface-canvas); }
 .cat-inspector-head { flex: none; padding: var(--ui-space-panel); padding-block-start: 18px; }
 .cat-inspector-title-row { display: flex; align-items: flex-start; gap: var(--sp-3); }
@@ -40,6 +41,25 @@
 .cat-inspector :is(input, select, textarea) { max-width: 100%; min-width: 0; }
 .cat-inspector-rail, .cat-inspector-grip { display: none; }
 
+/* The inline report follows the inspector width, including on a wide window. */
+.cat-inspector .valid-panel { min-width: 0; border: 0; padding: 0; box-shadow: none; border-radius: 0; background: transparent; }
+.cat-inspector .valid-panel-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--sp-3); min-height: 40px; }
+.cat-inspector .valid-panel-summary-title { font-size: var(--ui-type-label); }
+.cat-inspector .valid-panel-summary-title > span { min-width: 0; overflow-wrap: anywhere; }
+.cat-inspector .valid-panel-summary-meta { max-width: none; margin: 0; }
+.cat-inspector .valid-steps-list { max-height: none; overflow: visible; gap: var(--ui-space-panel); }
+.cat-inspector .valid-step { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); --rail-x: 1rem; }
+.cat-inspector .valid-step-agent { grid-row: auto; justify-self: start; max-width: 100%; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); overflow-wrap: anywhere; color: var(--ui-color-text-default); background: var(--ui-color-surface-muted); border-color: var(--ui-color-border-default); box-shadow: none; }
+.cat-inspector .valid-step-agent > span { min-width: 0; }
+.cat-inspector .valid-step-agent .valid-vendor-mark { width: 1.1rem; height: 1.1rem; flex: none; }
+.cat-inspector .valid-step-main { margin-inline-start: 1rem; padding-inline-start: var(--sp-4); gap: var(--sp-3); }
+.cat-inspector .valid-step-label { font-size: var(--ui-type-label); gap: var(--sp-2); }
+.cat-inspector .valid-step-meta { display: block; font-size: var(--ui-type-caption); line-height: 1.6; overflow-wrap: anywhere; }
+.cat-inspector .valid-step-meta, .cat-inspector .valid-step-src { padding-inline-start: 0; }
+.cat-inspector .valid-step-dot { margin-inline: .35em; }
+.cat-inspector .valid-origin-note { font-size: var(--ui-type-label); line-height: 1.5; }
+.cat-inspector .valid-meta-grid { grid-template-columns: minmax(0, 1fr); }
+
 @container asset-inspector (min-width: 360px) {
   .cat-inspector .cat-details-meta > div { grid-template-columns: minmax(calc(90px + var(--meta-glyph-indent)), .4fr) minmax(0, 1fr); gap: var(--sp-4); }
   .cat-inspector .cat-details-meta:has(.cat-meta-icon) dd { padding-inline-start: 0; }
@@ -75,26 +95,4 @@ html[data-layout="split"] .cat-details.is-split-pane .cat-inspector-collapse,
 html[data-layout="split"] .cat-details.is-split-pane .cat-inspector-rail { display: none; }
 html[data-layout="split"] .cat-details.is-split-pane .cat-inspector-head { display: block; }
 html[data-layout="split"] .cat-details.is-split-pane .cat-inspector-scroll { display: flex; }
-}
-
-@layer overrides {
-/* The inline report follows the inspector width, including on a wide window. */
-.cat-inspector .valid-panel { min-width: 0; border: 0; padding: 0; box-shadow: none; border-radius: 0; background: transparent; }
-.cat-inspector .valid-panel-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--sp-3); min-height: 40px; }
-.cat-inspector .valid-panel-summary-title { font-size: var(--ui-type-label); }
-.cat-inspector .valid-panel-summary-title > span { min-width: 0; overflow-wrap: anywhere; }
-.cat-inspector .valid-panel-summary-meta { max-width: none; margin: 0; }
-.cat-inspector .valid-steps-list { max-height: none; overflow: visible; gap: var(--ui-space-panel); }
-.cat-inspector .valid-step { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); --rail-x: 1rem; }
-.cat-inspector .valid-step-agent { grid-row: auto; justify-self: start; max-width: 100%; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); overflow-wrap: anywhere; color: var(--ui-color-text-default); background: var(--ui-color-surface-muted); border-color: var(--ui-color-border-default); box-shadow: none; }
-.cat-inspector .valid-step-agent > span { min-width: 0; }
-.cat-inspector .valid-step-agent .valid-vendor-mark { width: 1.1rem; height: 1.1rem; flex: none; }
-.cat-inspector .valid-step-main { margin-inline-start: 1rem; padding-inline-start: var(--sp-4); gap: var(--sp-3); }
-.cat-inspector .valid-step-label { font-size: var(--ui-type-label); gap: var(--sp-2); }
-.cat-inspector .valid-step-meta { display: block; font-size: var(--ui-type-caption); line-height: 1.6; overflow-wrap: anywhere; }
-.cat-inspector .valid-step-meta, .cat-inspector .valid-step-src { padding-inline-start: 0; }
-.cat-inspector .valid-step-dot { margin-inline: .35em; }
-.cat-inspector .valid-origin-note { font-size: var(--ui-type-label); line-height: 1.5; }
-.cat-inspector .valid-meta-grid { grid-template-columns: minmax(0, 1fr); }
-
 }

@@ -101,10 +101,12 @@ test('page appearance stays inside its object; external banners can be rejected 
   await page.locator('[data-web-css-apply]').click();
   assert.match(await page.locator('.web-css-error').innerText(), /without imports/);
   await page.locator('[data-web-css-cancel]').click();
+  await page.locator('dialog').waitFor({ state: 'detached' });
   assert.equal(await page.evaluate(() => (window as any).cssResult), null);
   await page.evaluate(() => { void (window as any).webTest.editWebCss('').then((v: string | null) => (window as any).cssResult = v); });
   await page.locator('dialog textarea').fill('h1 { color: green; }');
   await page.locator('[data-web-css-apply]').click();
+  await page.locator('dialog').waitFor({ state: 'detached' });
   assert.equal(await page.evaluate(() => (window as any).cssResult), 'h1 { color: green; }');
 
   await page.evaluate(() => {

@@ -414,7 +414,6 @@ async function publishedOnlyPick(tview: ToolViewCtx): Promise<Record<string, Inp
   const templates = await workspaceVariants(published, from, undefined, (tpl) => `${from} · ${tRaw('Version {n}', { n: tpl.version })}`);
   if (tview.templatePickTornDown) return {};
   return openTemplateChooser({
-    backStack: false,
     toolName: tview.tool.manifest.name,
     toolId: tview.toolId,
     templates,
@@ -672,7 +671,6 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
         }
         if (!templates.length) return {};
         return openTemplateChooser({
-          backStack: false,
           toolName: tview.tool.manifest.name,
           toolId,
           templates,

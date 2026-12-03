@@ -235,6 +235,7 @@ test('batch reuses the full format menu and copies and pastes rectangular cell r
     assert.equal(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[data-fmt-panel]'), overlap), true, 'format choices remain clickable above the job notification');
     await page.screenshot({ path: '/tmp/lolly-batch-formats-mobile.png' });
     await page.locator('[data-fmt-close]').click();
+    await page.locator('[data-fmt-panel]').waitFor({ state: 'detached' });
     assert.equal(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.job-toast'), overlap), true, 'closing formats restores access to the job notification');
     assert.deepEqual(errors, []);
   } finally { await context.close(); await closeBrowser(); }

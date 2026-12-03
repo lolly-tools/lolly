@@ -202,8 +202,6 @@ interface ChooserOpts {
    * (a pick, Escape, or an earlier call) is a no-op, same as any other post-settle path.
    */
   onOpen?: (close: () => void) => void;
-  /** A fresh tool mount still canonicalizes its address; its caller owns navigation teardown. */
-  backStack?: boolean;
   /** Reports the chosen starting point before its values are applied. The Design
    * shell uses this lightweight metadata to select outcome-aware chrome/export
    * defaults; the template seed itself remains ordinary input data. */
@@ -506,7 +504,6 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
     modal = mountModal<Record<string, InputValue>>('', {
       className: 'modal-overlay tmpl-chooser-dialog',
       ariaLabel: dialogTitle,
-      backStack: opts.backStack,
       dismissOnBackdrop: false,
       onEscape: () => {
         if (ctxMenu?.isOpen()) { ctxMenu.close(); focusAfter(''); return; }
