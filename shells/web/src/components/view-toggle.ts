@@ -177,12 +177,12 @@ export function syncViewToggleIndicator(
   };
 
   if (!activeOpt || !nextKey) {
-    pill.getAnimations?.().forEach(a => a.cancel());
+    pill.getAnimations?.().forEach(a => { a.cancel(); });
     pill.style.opacity = '0';
     nav.removeAttribute('data-pill-ready');
     lastKeyByScope.set(scope, null);
   } else {
-    pill.getAnimations?.().forEach(a => a.cancel());
+    pill.getAnimations?.().forEach(a => { a.cancel(); });
     const toRect = placePill(nav, pill, activeOpt);
     if (toRect) {
       if (!opts.instant && !prefersReducedMotion() && prevKey && prevKey !== nextKey) {

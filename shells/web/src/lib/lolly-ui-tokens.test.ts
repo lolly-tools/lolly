@@ -37,7 +37,10 @@ test('the Start studio can show every UI role without adding any of them to a br
   // colour in every theme, the failure the role exists to remove.
   // 82 to 83 (plan 368, W3): color.selection.handle, the white of a selection handle on a
   // picture. It is in UI_SLOTS, as the other selection colours are.
-  assert.equal(tokens.length, 83);
+  // Five motion roles cover pressing, stage moves, exits and the two springs.
+  assert.equal(tokens.length, 88);
+  for (const role of ['press', 'stage']) assert.equal(tokens.find(t => t.path.join('.') === `motion.${role}`)?.type, 'duration');
+  for (const role of ['exit', 'spring', 'spring-gentle']) assert.equal(tokens.find(t => t.path.join('.') === `motion.${role}`)?.type, 'cubicBezier');
   assert.equal(tokens.find(t => t.path.join('.') === 'color.selection.handle')?.type, 'color');
   assert.equal(tokens.find(t => t.path.join('.') === 'color.text.accent')?.type, 'color');
   for (const role of ['rail', 'sidebar']) assert.equal(tokens.find(t => t.path.join('.') === `elevation.${role}`)?.type, 'shadow');
