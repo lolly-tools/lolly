@@ -11,7 +11,7 @@
 import { compileMotionCues, buildInputModel, serializeUrlState, parseUrlState, parseSpots, expandQuery, buildEmbedUrl, ENGINE_VERSION, verifyC2pa, resolveVerdict, defaultTrustAnchors, extractFileMetadata, HDR_DEFAULTS, compileDocument, inspectDocument, diffDocuments, measureDocument, validateDocument } from '@lolly/engine';
 import type { C2paVerdict } from '@lolly/engine';
 import { applyAuthoredLayerOperations, applyAuthoredLayerPatches, designBrief, expandDesignAuthoringDocument, hasDesignAuthoring, type DesignAuthoringNote, type DesignAuthoringOptions } from '@lolly/engine';
-import { readNodeFontTable } from '@lolly-tools/node-shell/pack-fonts';
+import { declaredRunFontFamilies, readNodeFontTable } from '@lolly-tools/node-shell/pack-fonts';
 import { readProfileBriefCatalog, readProfileTokenDocument } from '@lolly-tools/node-shell/design-brief';
 import { listProfileBrandSkills, readProfileBrandSkill } from '@lolly-tools/node-shell/brand-skills';
 import { inspectDesignV1 } from '@lolly-tools/core';
@@ -726,7 +726,7 @@ function applyDesignLayerPatches(
 
 async function validateToolInputs(manifest: ToolManifest, inputs: Record<string, unknown>): Promise<InputValidationReport> {
   const fonts = await readNodeFontTable();
-  const base = validateDocument({ kind: 'inputs', manifest, value: inputs }, { fontFamilies: [...fonts.system, ...fonts.pack].map(face => face.family) });
+  const base = validateDocument({ kind: 'inputs', manifest, value: inputs }, { fontFamilies: [...[...fonts.system, ...fonts.pack].map(face => face.family), ...await declaredRunFontFamilies()] });
   const errors: InputValidationIssue[] = [...base.errors];
   const warnings: InputValidationIssue[] = [...base.warnings];
   const info: InputValidationIssue[] = [];

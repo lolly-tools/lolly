@@ -18,7 +18,7 @@
     {
       "id": "colourway-logo-lockup",
       "page": "brand-architectures",
-      "sentence": "a colourway cannot choose its logo identity, and tools draw the main logo set. Lolly does not generate the masterbrand-above-product lockup.",
+      "sentence": "a colourway can state its own logo in the token document, and the app has no control for writing one. Lolly does not generate the masterbrand-above-product lockup.",
       "retiredBy": [
         "plan 381 M6",
         "plan 388 M3"

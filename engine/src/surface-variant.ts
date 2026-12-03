@@ -49,6 +49,10 @@ import { parseColor, colorToSrgb8 } from './css-color.ts';
 import { parseGradientSpec } from './gradient-spec.ts';
 import { aliasPath, createTokenSet } from './tokens.ts';
 import { TOKEN_EXT } from './token-ext.ts';
+import { stripAssetModifiers } from './asset-modifiers.ts';
+import { modeAxis, readTokenAxes } from './token-axes.ts';
+import { resolveTokenSelection } from './token-selection.ts';
+import type { TokenResolveOptions } from './bridge/host-v1.ts';
 
 /** What a layer sits on, as far as a logo or icon variant is concerned. */
 export type DesignSurfaceV1 = 'light' | 'dark' | 'photo';
@@ -100,10 +104,20 @@ export interface SurfaceVariantTableV1 {
   logos: {
     /** Logo ids from the asset tokens. */
     members: Record<string, SurfaceLogoMemberV1>;
-    /** The `logo-surface` rule's ordered lists, when the brand states one. */
-    rule: { ruleId: string; light: string[]; dark: string[]; photo: string[] } | null;
+    /**
+     * The `logo-surface` rule's ordered lists, when the brand states one. An entry written
+     * as `{asset.logo.*}` is the id it resolves to in this selection (plan 381). `never`
+     * lists the grounds, as six-digit hex, a mark is not put on; present only when stated.
+     */
+    rule: { ruleId: string; light: string[]; dark: string[]; photo: string[]; never?: Array<{ id: string; on: string[] }> } | null;
     /** A master's logo set (its tags resolved), the last fallback. */
     set: LogoSetV1<string> | null;
+    /**
+     * Every mark a logo token holds in any set or colourway (plan 381), so a mark placed in
+     * one colourway is still a mark in another and takes that colourway's pick. Present only
+     * when given.
+     */
+    known?: string[];
   };
   icons: {
     /** The icon theme per surface, or null when none reads there. */
@@ -128,6 +142,13 @@ export interface SurfaceVariantTableInputV1 {
   logos?: LogoSetV1<string> | null;
   /** The light and dark semantic surfaces, for the icon contrast test. */
   surfaceColours?: { light?: string | null; dark?: string | null } | null;
+  /**
+   * The piece's look (plan 381), as the mode option's id and name, so a `logo-surface`
+   * rule scoped to other looks (`scope.modes`) is passed over. Unknown, every rule applies.
+   */
+  mode?: readonly string[] | null;
+  /** Every mark a logo token of the document holds (`documentLogoIds`), whatever the selection. */
+  knownLogos?: readonly string[] | null;
 }
 
 type Row = Record<string, unknown>;
@@ -321,6 +342,19 @@ export function surfaceUnderDesignLayer(
   canvas: DesignCanvasFields,
   resolveColour: (value: unknown) => string | null,
 ): DesignSurfaceV1 | null {
+  return groundUnderDesignLayer(rows, index, canvas, resolveColour)?.surface ?? null;
+}
+
+/**
+ * `surfaceUnderDesignLayer` with the ground's colour (plan 381): six-digit lowercase hex
+ * for a colour ground, null for a photograph. A `never` entry is matched on this colour.
+ */
+export function groundUnderDesignLayer(
+  rows: readonly Record<string, unknown>[],
+  index: number,
+  canvas: DesignCanvasFields,
+  resolveColour: (value: unknown) => string | null,
+): { surface: DesignSurfaceV1; colour: string | null } | null {
   const f = fieldsOf(canvas);
   const row = rows[index];
   if (!record(row)) return null;
@@ -363,25 +397,107 @@ export function surfaceUnderDesignLayer(
   };
   const under = resolveFrom(0);
   if (!under) return null;
-  if (under.kind === 'photo') return 'photo';
+  if (under.kind === 'photo') return { surface: 'photo', colour: null };
   const hex = '#' + under.rgb.map((n) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0')).join('');
-  return bgIsDark(hex) ? 'dark' : 'light';
+  return { surface: bgIsDark(hex) ? 'dark' : 'light', colour: hex };
 }
 
 // ── the variant table ────────────────────────────────────────────────────────
 
-/** The first `logo-surface` rule with readable lists, from a brand system's rules. */
-function logoSurfaceRule(rules: readonly BrandRuleV1[] | null | undefined): SurfaceVariantTableV1['logos']['rule'] {
+/** A list entry as a logo id: a `{asset.logo.*}` reference resolved in `tokens`, else the id as written. */
+function markIdOf(entry: string, tokens: TokenSet | null): string | null {
+  if (!aliasPath(entry)) return entry;
+  let value: unknown;
+  try { value = tokens?.resolve(entry); } catch { value = undefined; }
+  return typeof value === 'string' && value && !aliasPath(value) ? stripAssetModifiers(value) : null;
+}
+
+/** A ground as six-digit lowercase hex: a colour, or a token reference resolved in `tokens`. */
+function groundHexOf(entry: string, tokens: TokenSet | null): string | null {
+  let value: unknown = entry;
+  if (aliasPath(entry)) { try { value = tokens?.resolve(entry); } catch { value = undefined; } }
+  const parsed = typeof value === 'string' ? parseColor(value) : null;
+  if (!parsed || parsed.alpha <= 0) return null;
+  return '#' + colorToSrgb8(parsed).slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * The `logo-surface` lists of one rule's parameters, with `{asset.logo.*}` entries resolved
+ * in `tokens` (the piece's selection, so a colourway's own marks answer) and an entry that
+ * does not resolve left out. `never` gives, for a mark, the grounds it is not put on.
+ */
+export function logoSurfaceLists(parameters: unknown, tokens: TokenSet | null): { light: string[]; dark: string[]; photo: string[]; never: Array<{ id: string; on: string[] }> } {
+  const p = record(parameters) ? parameters : {};
+  const ids = (v: unknown): string[] => strings(v).flatMap((entry) => { const id = markIdOf(entry, tokens); return id ? [id] : []; });
+  const never: Array<{ id: string; on: string[] }> = [];
+  for (const entry of Array.isArray(p.never) ? p.never.slice(0, 64) : []) {
+    if (!record(entry) || typeof entry.mark !== 'string') continue;
+    const id = markIdOf(entry.mark, tokens);
+    const on = [...new Set(strings(entry.on).slice(0, 64).flatMap((ground) => { const hex = groundHexOf(ground, tokens); return hex ? [hex] : []; }))];
+    if (id && on.length) never.push({ id, on });
+  }
+  return { light: ids(p.light), dark: ids(p.dark), photo: ids(p.photo), never };
+}
+
+/**
+ * The first `logo-surface` rule with readable lists, from a brand system's rules. A rule
+ * scoped to other looks (`scope.modes`) is passed over when the piece's look is known.
+ */
+function logoSurfaceRule(rules: readonly BrandRuleV1[] | null | undefined, tokens: TokenSet | null = null, mode: readonly string[] | null = null): SurfaceVariantTableV1['logos']['rule'] {
   for (const rule of rules ?? []) {
     if (!record(rule) || rule.kind !== 'logo-surface' || !record(rule.parameters)) continue;
     if (record(rule.scope) && Array.isArray(rule.scope.tools) && !rule.scope.tools.includes('design')) continue;
-    const light = strings(rule.parameters.light);
-    const dark = strings(rule.parameters.dark);
-    const photo = strings(rule.parameters.photo);
+    if (!logoRuleInMode(rule, mode)) continue;
+    const { light, dark, photo, never } = logoSurfaceLists(rule.parameters, tokens);
     if (!light.length && !dark.length && !photo.length) continue;
-    return { ruleId: typeof rule.id === 'string' ? rule.id : 'logo-surface', light, dark, photo: photo.length ? photo : dark };
+    return { ruleId: typeof rule.id === 'string' ? rule.id : 'logo-surface', light, dark, photo: photo.length ? photo : dark, ...(never.length ? { never } : {}) };
   }
   return null;
+}
+
+/**
+ * Every asset id a token under `asset.logo` holds, in any set, so in any colourway (plan 381).
+ * References are left out: the mark they point at is listed where it is held.
+ */
+export function documentLogoIds(doc: unknown): string[] {
+  const out = new Set<string>();
+  let seen = 0;
+  const walk = (node: unknown, depth: number): void => {
+    if (!record(node) || depth > 8 || ++seen > 4096) return;
+    if (typeof node.$value === 'string') {
+      if (node.$value && !aliasPath(node.$value)) out.add(stripAssetModifiers(node.$value));
+      return;
+    }
+    for (const [key, child] of Object.entries(node)) if (!key.startsWith('$')) walk(child, depth + 1);
+  };
+  if (record(doc)) {
+    const roots = [doc, ...Object.values(doc).filter(record)];
+    for (const root of roots) {
+      const logo = record(root.asset) ? root.asset.logo : undefined;
+      if (record(logo)) walk(logo, 0);
+    }
+  }
+  return [...out];
+}
+
+/** False for a rule scoped to looks (`scope.modes`) that do not include the piece's, when that is known. */
+export function logoRuleInMode(rule: Pick<BrandRuleV1, 'scope'>, mode: readonly string[] | null | undefined): boolean {
+  const modes = record(rule.scope) && Array.isArray(rule.scope.modes) ? rule.scope.modes : null;
+  return !modes || !mode?.length || modes.some((m) => mode.includes(m));
+}
+
+/**
+ * The piece's look, as the mode option's id and name, from the read options a token set
+ * takes. Null when the document has no mode group.
+ */
+export function designModeOf(doc: unknown, opts: TokenResolveOptions = {}): string[] | null {
+  try {
+    const axis = modeAxis(readTokenAxes(doc).axes);
+    if (!axis) return null;
+    const chosen = resolveTokenSelection(doc, opts).choices[axis.group] ?? axis.canonical;
+    const option = axis.options.find((o) => o.id === chosen);
+    return option ? [...new Set([option.id, option.name])] : [chosen];
+  } catch { return null; }
 }
 
 /**
@@ -471,7 +587,10 @@ export function buildSurfaceVariantTable(input: SurfaceVariantTableInputV1): Sur
     format: 'lolly-surface-variants',
     version: 1,
     variesByBackground: input.master?.logo?.variantByBackground !== false,
-    logos: { members, rule: logoSurfaceRule(input.rules), set: input.logos ? { ...input.logos } : null },
+    logos: {
+      members, rule: logoSurfaceRule(input.rules, input.tokens ?? null, input.mode ?? null), set: input.logos ? { ...input.logos } : null,
+      ...(input.knownLogos?.length ? { known: [...input.knownLogos] } : {}),
+    },
     icons,
   };
 }
@@ -489,8 +608,8 @@ function setSides(set: LogoSetV1<string> | null): Map<string, { side: 'light' | 
 }
 
 function isLogo(base: string, table: SurfaceVariantTableV1): boolean {
-  const { members, rule, set } = table.logos;
-  if (Object.hasOwn(members, base)) return true;
+  const { members, rule, set, known } = table.logos;
+  if (Object.hasOwn(members, base) || known?.includes(base)) return true;
   if (rule && (rule.light.includes(base) || rule.dark.includes(base) || rule.photo.includes(base))) return true;
   return setSides(set).has(base);
 }
@@ -523,13 +642,15 @@ function flipped(base: string, dark: boolean, table: SurfaceVariantTableV1): str
   return null;
 }
 
-function pickLogo(base: string, surface: DesignSurfaceV1, table: SurfaceVariantTableV1): string | null {
+function pickLogo(base: string, surface: DesignSurfaceV1, table: SurfaceVariantTableV1, ground: string | null = null): string | null {
   const { rule, set } = table.logos;
   const mono = isMonoLogo(base, table);
+  // A mark the rule keeps off this ground gives way to the next one allowed (plan 381).
+  const kept = (id: string): boolean => !ground || !rule?.never?.some((n) => n.id === id && n.on.includes(ground));
   if (rule) {
     const list = surface === 'photo' ? rule.photo : surface === 'dark' ? rule.dark : rule.light;
     if (list.length) {
-      const oriented = list.filter((id) => sameOrientation(id, base, table));
+      const oriented = list.filter((id) => sameOrientation(id, base, table) && kept(id));
       if (mono) {
         const monoHit = oriented.find((id) => isMonoLogo(id, table));
         if (monoHit) return monoHit;
@@ -539,14 +660,14 @@ function pickLogo(base: string, surface: DesignSurfaceV1, table: SurfaceVariantT
   }
   const dark = surface !== 'light';
   const flip = flipped(base, dark, table);
-  if (flip) return flip;
+  if (flip && kept(flip)) return flip;
   if (set) {
     const sides = setSides(set);
     const wantMono = sides.get(base)?.mono ?? mono;
     const order = dark
       ? (wantMono ? [set.monoOnDark, set.onDark] : [set.onDark, set.monoOnDark])
       : (wantMono ? [set.monoOnLight, set.onLight] : [set.onLight, set.monoOnLight]);
-    const hit = order.find((v): v is string => typeof v === 'string' && v.length > 0);
+    const hit = order.find((v): v is string => typeof v === 'string' && v.length > 0 && kept(v));
     if (hit) return hit;
   }
   return null;
@@ -558,14 +679,14 @@ function pickLogo(base: string, surface: DesignSurfaceV1, table: SurfaceVariantT
  * member gets a sibling mark; anything else is treated as a themable icon and gets
  * `<base>?theme=<theme>`.
  */
-export function pickSurfaceVariant(baseId: string, surface: DesignSurfaceV1, table: SurfaceVariantTableV1): string | null {
+export function pickSurfaceVariant(baseId: string, surface: DesignSurfaceV1, table: SurfaceVariantTableV1, ground: string | null = null): string | null {
   if (typeof baseId !== 'string' || !baseId) return null;
   const parsed = parseThemedAssetId(baseId);
   const base = parsed.theme === AUTO_ASSET_THEME ? parsed.baseId : baseId;
   if (base.includes('?') || base.includes('://')) return null;
   if (isLogo(base, table)) {
     if (!table.variesByBackground) return base;
-    return pickLogo(base, surface, table);
+    return pickLogo(base, surface, table, ground);
   }
   const theme = table.icons[surface];
   return theme ? `${base}?theme=${theme}` : null;
@@ -632,8 +753,9 @@ export function planSurfaceVariants(
     if (!record(row)) return;
     const authored = designImageId(row[f.image]);
     if (!isSurfaceAutoId(authored)) return;
-    const surface = surfaceUnderDesignLayer(rows, index, canvas, resolveColour);
-    out.push({ index, authored, surface, id: surface ? pickSurfaceVariant(authored, surface, table) : null });
+    const ground = groundUnderDesignLayer(rows, index, canvas, resolveColour);
+    const surface = ground?.surface ?? null;
+    out.push({ index, authored, surface, id: ground ? pickSurfaceVariant(authored, ground.surface, table, ground.colour) : null });
   });
   return out;
 }

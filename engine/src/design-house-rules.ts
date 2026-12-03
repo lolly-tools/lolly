@@ -29,7 +29,7 @@ import { TOKEN_EXT } from './token-ext.ts';
 import { parseColor, parseColorToSrgb8 } from './css-color.ts';
 import { stripAssetModifiers } from './photo-treatment.ts';
 import { AUTO_ASSET_THEME, parseThemedAssetId } from './icon-theme.ts';
-import { buildSurfaceVariantTable, pickSurfaceVariant, surfaceColourResolver, surfaceUnderDesignLayer, type SurfaceVariantTableV1 } from './surface-variant.ts';
+import { buildSurfaceVariantTable, designModeOf, groundUnderDesignLayer, logoRuleInMode, logoSurfaceLists, pickSurfaceVariant, surfaceColourResolver, type SurfaceVariantTableV1 } from './surface-variant.ts';
 import { parseDesignText } from './design-text.ts';
 import { designHierarchyIndex } from './design-hierarchy.ts';
 import { readCommunication } from './communication-state.ts';
@@ -547,10 +547,15 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
         add(row, 'strokeDash', style, 'solid', `A ${style} border is reserved for ${meaning}.`);
       }
     } else if (rule.kind === 'logo-surface') {
+      // A rule scoped to other looks is not this piece's (plan 381).
+      if (!logoRuleInMode(rule, designModeOf(doc, { theme: opts.theme, ...(opts.selection ? { selection: opts.selection } : {}) }))) continue;
       const fromCatalog = (names: string[]): string[] => names.map((n) => catalogLogos[n]).filter((v): v is string => typeof v === 'string');
-      const light = strings(p.light).length ? strings(p.light) : fromCatalog(['onLight', 'monoOnLight']);
-      const dark = strings(p.dark).length ? strings(p.dark) : fromCatalog(['onDark', 'monoOnDark']);
-      const photo = strings(p.photo).length ? strings(p.photo) : dark;
+      // `{asset.logo.*}` entries read in this theme, so a colourway's own marks answer (plan 381).
+      const lists = logoSurfaceLists(p, layout.tokens);
+      const light = lists.light.length ? lists.light : fromCatalog(['onLight', 'monoOnLight']);
+      const dark = lists.dark.length ? lists.dark : fromCatalog(['onDark', 'monoOnDark']);
+      const photo = lists.photo.length ? lists.photo : dark;
+      const keptOff = (id: string, ground: string | null): boolean => !!ground && lists.never.some((n) => n.id === id && n.on.includes(ground));
       const all = new Set([...light, ...dark, ...photo]);
       if (!all.size) { unknown.push(rule.id); continue; }
       checked++;
@@ -572,19 +577,22 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
         if (typeof resolved !== 'string') continue;
         let id = stripAssetModifiers(resolved);
         if (!all.has(id)) continue;
-        const kind = surfaceUnderDesignLayer(layout.rows, index, opts.background !== undefined ? { background: opts.background } : {}, readColour);
-        if (!kind) continue;
+        const ground = groundUnderDesignLayer(layout.rows, index, opts.background !== undefined ? { background: opts.background } : {}, readColour);
+        if (!ground) continue;
+        const kind = ground.surface;
         if (parseThemedAssetId(resolved).theme === AUTO_ASSET_THEME) {
           table ??= buildSurfaceVariantTable({
             tokens: layout.tokens, rules: [rule],
             ...(record(opts.catalog) ? { iconThemes: opts.catalog.iconThemes } : {}),
             logos: catalogLogos as Record<string, string>,
           });
-          const pick = pickSurfaceVariant(resolved, kind, table);
+          const pick = pickSurfaceVariant(resolved, kind, table, ground.colour);
           if (pick) id = stripAssetModifiers(pick);
         }
-        const allowed = kind === 'photo' ? photo : kind === 'dark' ? dark : light;
-        if (allowed.length && !allowed.includes(id)) {
+        const listed = kind === 'photo' ? photo : kind === 'dark' ? dark : light;
+        // A mark the rule keeps off this ground is not allowed on it, and the others are offered.
+        const allowed = listed.filter((other) => !keptOff(other, ground.colour));
+        if (listed.length && allowed.length && !allowed.includes(id)) {
           const choices = [...new Set(allowed.map(logoName))];
           add(row, 'image', id, list(allowed), `The logo ${logoName(id)} sits on a ${kind === 'photo' ? 'photograph' : `${kind} surface`}; use ${orList(choices)}.`);
         }

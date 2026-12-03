@@ -2,6 +2,8 @@
 /** Brand findings share the export check panel and the tool's normal undo path. */
 import { applyBrandFix, checkBrandDesign, type BrandCheckCatalogOpts, type BrandFinding } from '../../../../engine/src/brand-check.ts';
 import { checkGuestMarks, type GuestMarkMeasure, type GuestMarkUnmeasured } from '../../../../engine/src/partner-kit-check.ts';
+import { checkOwnMarks } from '../../../../engine/src/own-marks.ts';
+import { ownLogoSlots } from '../../../../engine/src/mark-rules.ts';
 import { partnerKitLogoIds } from '../../../../engine/src/partner-kit.ts';
 import type { PartnerKitTreatmentV1, PartnerKitV1 } from '@lolly-tools/core/partner-kit-v1';
 import { brandCheckCatalog } from '../../../../engine/src/design-brief.ts';
@@ -41,6 +43,7 @@ function allowedWords(expected: string | undefined): string {
 /** A partner mark finding (`checkGuestMarks`, plans/82 M8) in the reader's language. */
 export function markFindingText(f: BrandFinding): string {
   const company = f.company ?? '';
+  if (f.own) return ownMarkFindingText(f, company);
   if (f.rule === 'min-size') {
     // A logo placed only roughly (its proportions unknown) is at most this high.
     const words = { company, value: f.value ?? '', expected: f.expected ?? '' };
@@ -61,15 +64,42 @@ export function markFindingText(f: BrandFinding): string {
   return f.message ?? '';
 }
 
+/** A design system's own mark finding (`checkOwnMarks`, plan 381), in the words the CLI gives. */
+function ownMarkFindingText(f: BrandFinding, company: string): string {
+  if (f.rule === 'min-size') {
+    const words = { company, value: f.value ?? '', expected: f.expected ?? '' };
+    return / is at most /.test(f.message ?? '')
+      ? tRaw('{company}’s mark is at most {value} high; the design system asks for at least {expected}.', words)
+      : tRaw('{company}’s mark is {value} high; the design system asks for at least {expected}.', words);
+  }
+  if (f.rule === 'clear-space') {
+    const others = Math.max(0, (f.related?.length ?? 1) - 1);
+    if (!others) return tRaw('“{name}” sits inside {company}’s clear space.', { name: f.value ?? '', company });
+    return others === 1
+      ? tRaw('“{name}” and 1 other layer sit inside {company}’s clear space.', { name: f.value ?? '', company })
+      : tRaw('“{name}” and {count} other layers sit inside {company}’s clear space.', { name: f.value ?? '', count: others, company });
+  }
+  if (f.rule === 'treatment' && f.value === 'recoloured') return tRaw('{company}’s mark is recoloured; the design system allows {allowed}.', { company, allowed: allowedWords(f.expected) });
+  if (f.rule === 'treatment' && f.value === 'on-photo') return tRaw('{company}’s mark sits on a photo; the design system allows {allowed}.', { company, allowed: allowedWords(f.expected) });
+  if (f.rule === 'treatment') return tRaw('{company}’s mark is drawn in {treatment}; the design system allows {allowed}.', { company, treatment: treatmentWord(f.value ?? ''), allowed: allowedWords(f.expected) });
+  return f.message ?? '';
+}
+
 /**
  * What the partner kit check could not measure (`unmeasured`, plans/82 M8), one sentence
  * per code in the reader's language. Each count is its own singular or plural sentence,
  * written as whole t() literals so the translation extractor sees both forms.
  */
-export function unmeasuredText(entry: GuestMarkUnmeasured, company: string): string {
+export function unmeasuredText(entry: GuestMarkUnmeasured, company: string, own = false): string {
   const count = entry.count ?? 1;
   const one = count === 1;
   const words = { company, count };
+  // A design system's own marks (plan 381) are held to its mark rules, not to a kit.
+  if (own && entry.code === 'layer-limit') return tRaw('Layers past the first {limit} were not measured against {company}’s mark rules.', { company, limit: entry.limit ?? 0 });
+  if (own && entry.code === 'custom-css') return tRaw('This piece’s own CSS can restyle any layer, and the check of {company}’s mark rules reads each layer without that CSS.', words);
+  if (own && entry.code === 'findings-limit') return one
+    ? tRaw('One more finding for {company}’s mark rules is not shown.', words)
+    : tRaw('{count} more findings for {company}’s mark rules are not shown.', words);
   switch (entry.code) {
     case 'reverse': return tRaw('Reversed use of {company}’s mark is not measured: the logo for dark surfaces is the reverse.', words);
     case 'mm-in-pixels': return tRaw('{company}’s minimum size in millimetres is not measured: this piece is measured in pixels.', words);
@@ -172,6 +202,8 @@ export async function brandCheckRows(options: {
   catalog?: () => Promise<BrandCheckCatalogOpts>;
   /** The partner kit the piece carries (plans/82 M8): its marks are measured, and its colours and logos are the guest's own. */
   partner?: () => { kit: PartnerKitV1; measure: GuestMarkMeasure } | null | Promise<{ kit: PartnerKitV1; measure: GuestMarkMeasure } | null>;
+  /** How the design system's own logos (by asset id) are measured against its mark rules (plan 381). Left out, by their boxes alone. */
+  ownMeasure?: (logoIds: string[]) => GuestMarkMeasure | Promise<GuestMarkMeasure>;
 }): Promise<PreflightRow[]> {
   let partner: { kit: PartnerKitV1; measure: GuestMarkMeasure } | null = null;
   try { partner = (await options.partner?.()) ?? null; } catch { partner = null; }
@@ -191,7 +223,18 @@ export async function brandCheckRows(options: {
     try { return (await options.catalog?.()) ?? {}; } catch { return {}; }
   };
   const catalog = await catalogFacts();
-  const report = checkBrandDesign(options.boxes(), doc, { theme: snapshot?.selection.theme ?? options.theme, ...catalog, ...guest });
+  // The design system's own marks against its own mark rules (plan 381), when it states any.
+  const theme = snapshot?.selection.theme ?? options.theme;
+  try {
+    const ids = [...new Set(ownLogoSlots(doc, theme ? { theme } : {}).map((slot) => slot.id))];
+    const measure = ids.length && options.ownMeasure ? await options.ownMeasure(ids) : {};
+    const own = ids.length ? checkOwnMarks(options.boxes(), doc, { ...measure, ...(theme ? { theme } : {}), guestLogoIds: partner ? partnerKitLogoIds(partner.kit) : [] }) : null;
+    if (own) {
+      markRows.push(...own.findings.slice(0, 60).map((f) => ({ id: f.id, tone: 'note' as const, text: markFindingText(f) })));
+      for (const entry of own.unmeasured) markRows.push({ id: `brand.mark.own.not-measured.${entry.code}`, tone: 'gap', text: unmeasuredText(entry, own.label, true) });
+    }
+  } catch { /* The mark rules are a review; the rest of the brand check stands without them. */ }
+  const report = checkBrandDesign(options.boxes(), doc, { theme, ...catalog, ...guest });
   const rows: PreflightRow[] = report.findings.slice(0, 60).map(f => ({
     id: f.id, tone: f.status === 'unknown' ? 'gap' : 'note', text: findingText(f),
     ...(f.fix ? { action: {

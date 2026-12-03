@@ -1,0 +1,85 @@
+{
+  "$metadata": { "tokenSetOrder": ["core", "light", "dark", "colourway/harbour", "colourway/coral"] },
+  "$themes": [
+    { "id": "light", "name": "Light", "group": "Look", "selectedTokenSets": { "core": "enabled", "light": "enabled" } },
+    { "id": "dark", "name": "Dark", "group": "Look", "selectedTokenSets": { "core": "enabled", "dark": "enabled" } },
+    { "id": "harbour", "name": "Harbour", "group": "Colourway", "selectedTokenSets": { "colourway/harbour": "enabled" } },
+    { "id": "coral", "name": "Coral", "group": "Colourway", "selectedTokenSets": { "colourway/coral": "enabled" } }
+  ],
+  "$extensions": {
+    "com.suse.lolly": {
+      "name": "Harbour Shire Water",
+      "themeAxes": { "Look": { "kind": "mode" }, "Colourway": { "kind": "colourway", "canonical": "harbour" } },
+      "brandSystem": {
+        "schemaVersion": 1,
+        "id": "harbour-shire-water",
+        "label": "Harbour Shire Water",
+        "roles": [],
+        "bindings": [],
+        "rules": [
+          {
+            "id": "marks-on-grounds",
+            "label": "Each colourway's mark on light and dark",
+            "kind": "logo-surface",
+            "roleIds": [],
+            "parameters": {
+              "light": ["{asset.logo.horizontal-primary}"],
+              "dark": ["{asset.logo.horizontal-primary-reverse}", "{asset.logo.horizontal-mono}"],
+              "never": [ { "mark": "{asset.logo.horizontal-primary-reverse}", "on": ["{color.brand.coral}"] } ]
+            },
+            "scope": { "tools": ["design"] },
+            "requirement": "advisory",
+            "origin": { "kind": "source", "reference": "Harbour Shire Water brand guide", "locator": "page 6" },
+            "review": { "state": "draft" }
+          }
+        ]
+      }
+    }
+  },
+  "core": {
+    "color": {
+      "$type": "color",
+      "brand": {
+        "navy": { "$value": "#29475b" },
+        "coral": { "$value": "#e8735a" }
+      }
+    },
+    "font": {
+      "$type": "fontFamily",
+      "brand": { "$value": ["Harbour Sans", "sans-serif"] },
+      "display": { "$value": "Harbour Display" }
+    },
+    "asset": {
+      "logo": {
+        "$type": "asset",
+        "horizontal-primary": { "$value": "lolly/logo/primary" },
+        "horizontal-primary-reverse": { "$value": "lolly/logo/reverse" },
+        "horizontal-mono": { "$value": "lolly/logo/mono" },
+        "coral": {
+          "horizontal-primary": { "$value": "lolly/logo/mono" },
+          "horizontal-primary-reverse": { "$value": "lolly/logo/mono-reverse" }
+        }
+      }
+    }
+  },
+  "light": {
+    "color": { "$type": "color", "semantic": { "primary": { "$value": "{color.brand.navy}" }, "surface": { "$value": "#f8f5f1" }, "text": { "$value": "#203546" } } }
+  },
+  "dark": {
+    "color": { "$type": "color", "semantic": { "primary": { "$value": "{color.brand.coral}" }, "surface": { "$value": "#192937" }, "text": { "$value": "#f8f5f1" } } }
+  },
+  "colourway/harbour": {},
+  "colourway/coral": {
+    "asset": {
+      "logo": {
+        "$type": "asset",
+        "horizontal-primary": { "$value": "{asset.logo.coral.horizontal-primary}" },
+        "horizontal-primary-reverse": { "$value": "{asset.logo.coral.horizontal-primary-reverse}" }
+      }
+    },
+    "font": {
+      "$type": "fontFamily",
+      "display": { "$value": "Coral Display" }
+    }
+  }
+}

@@ -727,6 +727,9 @@ export interface MarkSet {
 export function checkMarkSet(boxes: unknown, set: MarkSet, measure: GuestMarkMeasure = {}): GuestMarkReport {
   const company = set.label;
   const own = set.own === true;
+  // A design system's own sentences use the app's apostrophe, so the app and the CLI give
+  // the same words (plan 381); a kit's keep the sentences they always had.
+  const whose = own ? `${company}\u2019s` : `${company}'s`;
   const asks = own ? 'the design system asks' : 'the kit asks';
   const allows = own ? 'the design system allows' : 'the kit allows';
   const logos = new Set(set.logoIds);
@@ -762,7 +765,7 @@ export function checkMarkSet(boxes: unknown, set: MarkSet, measure: GuestMarkMea
     findings.push({
       id: `brand.mark.${mark.id}.${rule}${part ? `.${part}` : ''}`,
       kind: 'mark', status: 'review', layerId: mark.id, label: mark.label, field: rule === 'clear-space' ? undefined : 'image',
-      rule, message, company, ...extra,
+      rule, message, company, ...(own ? { own: true } : {}), ...extra,
     });
   };
   // Design paints in its stack order (see above): an artboard beneath what is drawn on the artboard.
@@ -799,8 +802,8 @@ export function checkMarkSet(boxes: unknown, set: MarkSet, measure: GuestMarkMea
         // Under the minimum for certain at the tallest it can be drawn; met for certain at the shortest.
         const atMost = short(placed.hi), atLeast = short(placed.lo);
         const prefix = placed.exact ? '' : 'at most ';
-        if (atMost.px) add(mark, 'min-size', 'px', `${company}'s mark is ${prefix}${pxText(exportPx(placed.hi))} px high; ${asks} for at least ${pxText(min.px!)} px.`, { value: `${pxText(exportPx(placed.hi))} px`, expected: `${pxText(min.px!)} px` });
-        if (atMost.mm) add(mark, 'min-size', 'mm', `${company}'s mark is ${prefix}${mmText(millimetres(placed.hi))} mm high; ${asks} for at least ${mmText(min.mm!)} mm.`, { value: `${mmText(millimetres(placed.hi))} mm`, expected: `${mmText(min.mm!)} mm` });
+        if (atMost.px) add(mark, 'min-size', 'px', `${whose} mark is ${prefix}${pxText(exportPx(placed.hi))} px high; ${asks} for at least ${pxText(min.px!)} px.`, { value: `${pxText(exportPx(placed.hi))} px`, expected: `${pxText(min.px!)} px` });
+        if (atMost.mm) add(mark, 'min-size', 'mm', `${whose} mark is ${prefix}${mmText(millimetres(placed.hi))} mm high; ${asks} for at least ${mmText(min.mm!)} mm.`, { value: `${mmText(millimetres(placed.hi))} mm`, expected: `${mmText(min.mm!)} mm` });
         if ((atLeast.px && !atMost.px) || (atLeast.mm && !atMost.mm)) note('size');
       }
     }
@@ -820,8 +823,8 @@ export function checkMarkSet(boxes: unknown, set: MarkSet, measure: GuestMarkMea
         if (exact.length && placed.exact) {
           const first = exact[0]!;
           const message = exact.length === 1
-            ? `“${first.label}” sits inside ${company}'s clear space.`
-            : `“${first.label}” and ${exact.length - 1} other ${exact.length === 2 ? 'layer sit' : 'layers sit'} inside ${company}'s clear space.`;
+            ? `“${first.label}” sits inside ${whose} clear space.`
+            : `“${first.label}” and ${exact.length - 1} other ${exact.length === 2 ? 'layer sit' : 'layers sit'} inside ${whose} clear space.`;
           add(mark, 'clear-space', '', message, { value: first.label, expected: `${rules.clearSpace.value} of the mark's height`, related: exact.map((l) => l.id).filter(Boolean) });
         } else if (near.some((l) => l.reach !== 'exact')) note('clear-space-unmodelled');
         else if (near.length) note('clear-space');
@@ -840,14 +843,14 @@ export function checkMarkSet(boxes: unknown, set: MarkSet, measure: GuestMarkMea
       else if (recolour === 'auto') note('surface');
       else if (recolour === null) note('treatment');
       else if (recolour === 'other') {
-        add(mark, 'treatment', 'recoloured', `${company}'s mark is recoloured; ${allows} ${orList(rest)}.`, { value: 'recoloured', expected: allowed.join(', ') });
+        add(mark, 'treatment', 'recoloured', `${whose} mark is recoloured; ${allows} ${orList(rest)}.`, { value: 'recoloured', expected: allowed.join(', ') });
       } else {
         // A colour modifier decides; else the logo's own slots, and a partner's logo is taken as full colour.
         // A reversed logo is not measured, as the `reverse` note says.
         const slots: PartnerKitTreatmentV1[] = recolour === 'mono' ? ['mono'] : (set.treatmentsOf?.(base) ?? ['colour']).filter((t) => t !== 'reverse');
         const drawnAs = slots[0];
         if (drawnAs && !slots.some((t) => allowed.includes(t))) {
-          add(mark, 'treatment', drawnAs, `${company}'s mark is drawn in ${TREATMENT_WORDS[drawnAs]}; ${allows} ${orList(rest)}.`, { value: drawnAs, expected: allowed.join(', ') });
+          add(mark, 'treatment', drawnAs, `${whose} mark is drawn in ${TREATMENT_WORDS[drawnAs]}; ${allows} ${orList(rest)}.`, { value: drawnAs, expected: allowed.join(', ') });
         }
       }
       if (!allowed.includes('on-photo')) {
@@ -856,7 +859,7 @@ export function checkMarkSet(boxes: unknown, set: MarkSet, measure: GuestMarkMea
           const ground = groundOf(mark, region);
           if (ground === 'budget') overBudget = true;
           else if (ground.photo) {
-            add(mark, 'treatment', 'on-photo', `${company}'s mark sits on a photo; ${allows} ${orList(rest)}.`, { value: 'on-photo', expected: allowed.join(', '), related: ground.photo.id ? [ground.photo.id] : [] });
+            add(mark, 'treatment', 'on-photo', `${whose} mark sits on a photo; ${allows} ${orList(rest)}.`, { value: 'on-photo', expected: allowed.join(', '), related: ground.photo.id ? [ground.photo.id] : [] });
           } else if (ground.doubt) note(ground.unmodelled ? 'ground-unmodelled' : 'ground');
         }
       }

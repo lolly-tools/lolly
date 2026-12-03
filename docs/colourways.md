@@ -160,6 +160,8 @@ A colourway id may not repeat any other theme id in the file, so `light` and `da
 A group can carry a `rotation` rule and each option a date `window` (`{ "from": "2026-12-01", "to": "2026-12-31" }`, inclusive ISO dates, read by `by-date`). [Design Tokens](/info/design-tokens.html#what-a-theme-group-means) lists every field.
 :::
 
+A colourway can carry its own mark and face. Its set re-points `asset.logo.<variant>` to an identity's marks (`"horizontal-primary": { "$value": "{asset.logo.coral.horizontal-primary}" }`) and can set `font.display` or another font slot. A `logo-surface` house rule may then list `{asset.logo.horizontal-primary}` rather than an asset id, and each piece reads the list in its own colourway, so one layout carries each colourway's mark. The rule's `never` list keeps a mark off a ground of a stated colour (`[{ "mark": "{asset.logo.horizontal-primary-reverse}", "on": ["{color.brand.coral}"] }]`), and the mark set to follow its surface takes the next mark the list allows. The rule's `scope.modes` limits it to the looks it names. A face a colourway sets is painted on the piece's canvas in the app and in the terminal, and draws once its font file is in the design system.
+
 Imported files often encode colourways another way, such as overriding the semantic slots in each colourway set. Choosing a colourway still works on such files, and so do the colourway helpers, which read the slots through the resolver. Only the shape above can be converted and edited by the engine's colourway functions.
 
 ::: details For tool and script authors: the engine's colourway functions

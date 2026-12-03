@@ -27,8 +27,10 @@ export interface BrandFinding {
   message?: string;
   /** What a `mark` finding's rule asks, beside `value`, what was measured. */
   expected?: string;
-  /** The company a `mark` finding's kit belongs to. */
+  /** The company a `mark` finding's kit belongs to, or the design system for its own mark. */
   company?: string;
+  /** A `mark` finding about the design system's own mark (plan 381), held to its own mark rules. */
+  own?: boolean;
   /** Other layers a `mark` finding names: those inside the clear space, or the photo beneath. */
   related?: string[];
   /** A `font` finding about the file a family is drawn from (plan 376); `message` holds its sentence. */

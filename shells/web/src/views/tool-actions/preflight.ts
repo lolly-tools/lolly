@@ -109,6 +109,8 @@ export async function refreshDesignAudit(ta: ActionsCtx): Promise<void> {
     catalog: () => hostBrandCatalog(ta.host as BrandCatalogHost),
     // The partner kit the piece carries: its marks measured, its colours and logos its own (plans/82 M8).
     partner: async () => (pieceKitData(runtime) ? (await import('../../lib/partner-kit.ts')).partnerCheckInput(runtime, ta.host) : null),
+    // The design system's own marks against its mark rules (plan 381), measured the same way.
+    ownMeasure: async (ids) => (await import('../../lib/partner-kit.ts')).ownMarkMeasure(runtime, ta.host, ids),
   });
   // Creation feedback: the design system's house rules, layer by layer, and the writing
   // score Verify shows. It informs and never gates Download. Loaded on first open, so a
