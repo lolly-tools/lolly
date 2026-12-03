@@ -423,10 +423,8 @@
    its OWN stagger ladder (densities differ); only the curve + duration unify.
    The curve is a gentle decel - long enough to read as a settle, not a
    single-frame pop. Theme-agnostic, so it lives here, not in tokens.css. */
-:root {
-  --enter-dur: 0.32s;
-  --enter-ease: cubic-bezier(.22, .61, .36, 1);
-}
+/* Shared entrance curve and duration live in tokens.css (--enter-dur, --enter-ease)
+   so components.css and lazy sheets resolve them even when gallery.css is absent. */
 
 /* GUARDRAIL for every card-in user: fill with `backwards`, not `both`/`forwards`.
    A persisted fill keeps a computed `translate: 0px` on the element after the

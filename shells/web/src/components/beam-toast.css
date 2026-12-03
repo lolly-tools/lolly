@@ -104,15 +104,19 @@
 .beam-toast-fill {
   display: block;
   height: 100%;
-  width: 0;
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--beam-pct, 0));
   background: hsl(var(--primary));
   border-radius: var(--radius);
-  transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform var(--dur-3) var(--ease-out);
 }
+[dir="rtl"] .beam-toast-fill { transform-origin: 100% 50%; }
 /* Total bytes is the secondary bar - dimmer than the current-item bar, so the
    two never read as equally weighted (mirrors run-overlay's shortest/slowest
    dim-vs-full-accent convention in its render-time chart). */
 .beam-toast-fill--total { background: hsl(var(--primary) / 0.55); }
+html[data-a11y-motion="reduce"] .beam-toast-fill { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .beam-toast-fill { transition: none; }
 }

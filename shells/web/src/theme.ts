@@ -16,6 +16,7 @@
 import { icon } from './lib/icons.ts';
 import { syncJellyMode } from './lib/jelly.ts';
 import { syncThemeColorMeta } from './lib/theme-color.ts';
+import { runViewTransition } from './lib/view-transition.ts';
 
 export type Theme = 'light' | 'dark' | 'brand';
 
@@ -57,14 +58,12 @@ export function currentTheme(): string {
   return document.documentElement.dataset.theme || localStorage.getItem('theme') || 'light';
 }
 
-// Handle for the transition-class cleanup timer. Module-scoped so rapid theme
-// switches clear the pending timeout instead of letting an earlier one fire early
-// and cut the current transition short.
-let themeTransitionTimer: ReturnType<typeof setTimeout> | undefined;
-
 /**
  * Apply a theme, persist it to localStorage (for FOUC prevention), and
- * optionally animate the colour transition.
+ * optionally cross-fade the viewport via the View Transitions API. Using
+ * startViewTransition snapshots two GPU textures instead of forcing style and
+ * transition recalculation across every node in the document or inside
+ * #tool-canvas.
  */
 export function applyTheme(theme: string, animate = true, persist = true): void {
   const html = document.documentElement;
@@ -72,32 +71,31 @@ export function applyTheme(theme: string, animate = true, persist = true): void 
   // old localStorage) - the CSS block and the cycle only know 'brand' now.
   if (theme === 'suse') theme = 'brand';
 
-  if (animate) {
-    html.classList.add('theme-transitioning');
-    clearTimeout(themeTransitionTimer);
-    themeTransitionTimer = setTimeout(() => html.classList.remove('theme-transitioning'), 220);
-  }
+  const commit = (): void => {
+    html.dataset.theme = theme;
+    if (persist) localStorage.setItem('theme', theme);
 
-  html.dataset.theme = theme;
-  if (persist) localStorage.setItem('theme', theme);
+    // Keep the browser/PWA chrome colour in step with the theme (lib/theme-color.ts),
+    // instead of pinning it to the SUSE dark-green.
+    syncThemeColorMeta();
 
-  // Keep the browser/PWA chrome colour in step with the theme (lib/theme-color.ts),
-  // instead of pinning it to the SUSE dark-green.
-  syncThemeColorMeta();
+    // Keep the browser-tab favicon in step with the app theme (dark/brand wear the
+    // reverse mark). Setting the href in JS follows the in-app toggle live - the
+    // <link media> pair this replaced only tracked the OS scheme and needed a reload.
+    const favicon = document.getElementById('favicon-svg') as HTMLLinkElement | null;
+    if (favicon) favicon.href = theme === 'light' ? '/icon.svg' : '/icon-reverse.svg';
 
-  // Keep the browser-tab favicon in step with the app theme (dark/brand wear the
-  // reverse mark). Setting the href in JS follows the in-app toggle live - the
-  // <link media> pair this replaced only tracked the OS scheme and needed a reload.
-  const favicon = document.getElementById('favicon-svg') as HTMLLinkElement | null;
-  if (favicon) favicon.href = theme === 'light' ? '/icon.svg' : '/icon-reverse.svg';
+    // Keep the Jelly effects controls (lib/jelly.ts) in step: pin their light/dark
+    // token defaults to the app theme rather than the OS scheme, and wake settled
+    // canvases - an idle jelly control only repaints on this event, so a theme swap
+    // would otherwise leave it painted in the old palette. Both are inert no-ops
+    // while the jelly bundle isn't loaded (attribute + unheard event).
+    syncJellyMode(theme);
+    window.dispatchEvent(new CustomEvent('jelly-theme-change'));
+  };
 
-  // Keep the Jelly effects controls (lib/jelly.ts) in step: pin their light/dark
-  // token defaults to the app theme rather than the OS scheme, and wake settled
-  // canvases - an idle jelly control only repaints on this event, so a theme swap
-  // would otherwise leave it painted in the old palette. Both are inert no-ops
-  // while the jelly bundle isn't loaded (attribute + unheard event).
-  syncJellyMode(theme);
-  window.dispatchEvent(new CustomEvent('jelly-theme-change'));
+  if (animate) runViewTransition(commit);
+  else commit();
 }
 
 // The values `?theme=` will honour. A Set, not an object lookup: an object answers

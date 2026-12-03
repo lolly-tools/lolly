@@ -464,6 +464,10 @@
   },
   "dur": {
     "$description": "motion",
+    "instant": {
+      "$type": "duration",
+      "$value": "75ms"
+    },
     "1": {
       "$type": "duration",
       "$value": "120ms"
@@ -475,6 +479,10 @@
     "3": {
       "$type": "duration",
       "$value": "300ms"
+    },
+    "4": {
+      "$type": "duration",
+      "$value": "420ms"
     }
   },
   "ease": {
@@ -487,6 +495,24 @@
         1
       ]
     },
+    "in": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.64,
+        0,
+        0.78,
+        0
+      ]
+    },
+    "in-out": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.65,
+        0,
+        0.35,
+        1
+      ]
+    },
     "spring": {
       "$type": "cubicBezier",
       "$value": [
@@ -495,6 +521,34 @@
         0.64,
         1
       ]
+    },
+    "spring-snappy": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.22,
+        1.25,
+        0.36,
+        1
+      ],
+      "$extensions": {
+        "tools.lolly": {
+          "css": "linear(0, .452 7.8%, .803 16.1%, 1.008 24.9%, 1.076 31.8%, 1.059 41.2%, 1.016 54.8%, .998 72%, 1)"
+        }
+      }
+    },
+    "spring-gentle": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.25,
+        1.12,
+        0.38,
+        1
+      ],
+      "$extensions": {
+        "tools.lolly": {
+          "css": "linear(0, .291 8.4%, .598 17.6%, .835 27.3%, .978 37.3%, 1.036 47.4%, 1.028 60.2%, 1.006 76.8%, 1)"
+        }
+      }
     }
   },
   "z": {

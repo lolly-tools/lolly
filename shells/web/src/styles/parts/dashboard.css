@@ -32,7 +32,6 @@
    (document order) and toggles .is-entering; the CSS owns the motion. Gated on
    no-preference so reduced motion renders instantly. Mirrors platform.css. */
 @media (prefers-reduced-motion: no-preference) {
-  .dashboard-view.is-entering .tools-home,
   .dashboard-view.is-entering .plat-header,
   .dashboard-view.is-entering .dash-tabs,
   .dashboard-view.is-entering .plat-section,

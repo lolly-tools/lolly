@@ -38,10 +38,14 @@
  * innermost overlay, so a menu opened over a dialog closes and the dialog stays. See
  * the pointer gate in `open()` for why a fine-pointer desktop pushes no entry.
  */
+import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
 import { registerOverlay, type OverlayEntry } from '../lib/overlay-back.ts';
 import { NAV_EVENTS } from '../utils.ts';
 import { wireMenuNavigation, type MenuNavigationOptions } from './menu-navigation.ts';
+
+const POPOVER_EXIT_MS = 90;
+const POPOVER_EXIT_EASE = 'cubic-bezier(.64, 0, .78, 0)';
 
 export interface BodyPopoverHandle {
   open(): void;
@@ -175,10 +179,18 @@ function defaultPosition(el: HTMLDivElement, anchor: PopoverAnchor): void {
   const vw = window.innerWidth, vh = window.innerHeight;
   const pw = el.offsetWidth, ph = el.offsetHeight;
   let top = r.bottom + M;
+  let flippedAbove = false;
   if (ph > 0 && top + ph > vh - M) {
     const above = r.top - ph - M;
-    top = above >= M ? above : Math.max(M, vh - ph - M);
+    if (above >= M) {
+      top = above;
+      flippedAbove = true;
+    } else {
+      top = Math.max(M, vh - ph - M);
+    }
   }
+  el.dataset.placement = flippedAbove ? 'above' : 'below';
+  el.style.transformOrigin = flippedAbove ? 'bottom right' : 'top right';
   // Horizontal clamp rides the `right` inset (the alignment 13 callers rely on):
   // hold the panel's own left edge at >= M, and pin flush right when it is wider
   // than the viewport can hold.
@@ -307,6 +319,7 @@ export function mountBodyPopover(
   const container = opts.container ?? document.body;
   const capture = opts.capture === true;
   let menu: HTMLDivElement | null = null;
+  let exiting: { el: HTMLDivElement; finish: () => void } | null = null;
   let outside: ((e: PointerEvent) => void) | null = null;
   let trap: FocusTrap | null = null;
   let sizeObserver: ResizeObserver | null = null;
@@ -340,7 +353,8 @@ export function mountBodyPopover(
   // must not be popped in either case - Back already consumed it, and a navigation
   // pushed its own entry on top of it. Reached twice on one event (the shared stack
   // and the NAV_EVENTS listener below both call it); close() is idempotent.
-  const onNavAway = (): void => { back?.disown(); close(); };
+  const flushExiting = (): void => { exiting?.finish(); };
+  const onNavAway = (): void => { back?.disown(); flushExiting(); close(false, true); };
   const onNavEvent = (event: Event): void => {
     // A nested dialog releases its own same-URL history entry when dismissed.
     // The Back stack owns those transitions; route changes still close the menu.
@@ -348,7 +362,7 @@ export function mountBodyPopover(
     onNavAway();
   };
 
-  function close(returnFocus = false): void {
+  function close(returnFocus = false, immediate = false): void {
     if (!menu) return;
     back?.release();
     back = null;
@@ -364,21 +378,66 @@ export function mountBodyPopover(
     outside = null;
     trap?.release();
     trap = null;
+    const el = menu;
     // BEFORE the element is detached, so a caller that lent this popover a live
     // element of its own can take it back rather than lose it with the removal.
     opts.onClose?.();
-    menu.remove();
     menu = null;
     anchor.setAttribute?.('aria-expanded', 'false');
     if (returnFocus) anchor.focus?.();
+
+    const canAnimateExit =
+      !immediate &&
+      el.childElementCount > 0 &&
+      typeof el.animate === 'function' &&
+      !prefersReducedMotion() &&
+      !document.documentElement.hasAttribute('data-perf-ui');
+
+    if (canAnimateExit) {
+      el.style.pointerEvents = 'none';
+      el.setAttribute('aria-hidden', 'true');
+      let done = false;
+      let anim: Animation | null = null;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const finish = (): void => {
+        if (done) return;
+        done = true;
+        if (exiting?.el === el) exiting = null;
+        if (timer !== null) { clearTimeout(timer); timer = null; }
+        try { anim?.cancel(); } catch { /* animation already settled */ }
+        el.remove();
+      };
+      exiting = { el, finish };
+      try {
+        anim = el.animate(
+          [
+            { opacity: 1, transform: 'none' },
+            { opacity: 0, transform: 'scale(.97)' },
+          ],
+          { duration: POPOVER_EXIT_MS, easing: POPOVER_EXIT_EASE, fill: 'forwards' },
+        );
+        timer = setTimeout(finish, POPOVER_EXIT_MS + 50);
+        if (anim.finished && typeof anim.finished.then === 'function') {
+          void anim.finished.then(finish, finish);
+        }
+        return;
+      } catch {
+        finish();
+        return;
+      }
+    }
+
+    el.remove();
   }
 
   function open(): void {
     if (menu) return;
+    flushExiting();
     const el = document.createElement('div');
     openedHref = window.location.href;
     menu = el;
     el.className = opts.className;
+    el.dataset.bodyPopover = '';
     el.setAttribute('role', opts.role ?? 'menu');
     if (opts.ariaLabel) el.setAttribute('aria-label', opts.ariaLabel);
     const initialFocus = render(el, handle);
@@ -427,6 +486,6 @@ export function mountBodyPopover(
     else trap = trapFocus(el, { initialFocus: initialFocus ?? null, inertBackground: false });
   }
 
-  const handle: BodyPopoverHandle = { open, close, isOpen: () => menu !== null };
+  const handle: BodyPopoverHandle = { open, close: (returnFocus) => close(returnFocus, false), isOpen: () => menu !== null };
   return handle;
 }

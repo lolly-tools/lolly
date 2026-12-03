@@ -304,6 +304,7 @@ export function openSwatch(cat: CatCtx, index: number): void {
   const modal = mountModal(sheetHtml(cat, f, nav), {
     className: 'cat-details cat-swatch-details',
     backStack: !cat.preview,
+    animateEntrance: !wasOpen,
     ariaLabel: entry.label,
     initialFocus: (el) => el.querySelector<HTMLElement>('.cat-details-close'),
     // Escape closes an open format menu first, then the sheet.
@@ -318,6 +319,7 @@ export function openSwatch(cat: CatCtx, index: number): void {
     },
   });
   const dlg = modal.el;
+  if (wasOpen) dlg.dataset.paging = 'swap';
   disposeDock = mountAssetInspectorDock(dlg);
   cat.detailsDialog = dlg;
   cat.detailsModal = modal;

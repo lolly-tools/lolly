@@ -70,6 +70,7 @@
   *:not(.tool-canvas, .tool-canvas *, #tool-content, #tool-content *, .pro-export-canvas, .pro-export-canvas *, .me-scale, .me-scale *, .me-canvas, .me-canvas *),
   *:not(.tool-canvas, .tool-canvas *, #tool-content, #tool-content *, .pro-export-canvas, .pro-export-canvas *, .me-scale, .me-scale *, .me-canvas, .me-canvas *)::before,
   *:not(.tool-canvas, .tool-canvas *, #tool-content, #tool-content *, .pro-export-canvas, .pro-export-canvas *, .me-scale, .me-scale *, .me-canvas, .me-canvas *)::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
@@ -94,6 +95,7 @@
 html[data-a11y-motion="reduce"] :not(.tool-canvas, .tool-canvas *, #tool-content, #tool-content *, .pro-export-canvas, .pro-export-canvas *, .me-scale, .me-scale *, .me-canvas, .me-canvas *),
 html[data-a11y-motion="reduce"] :not(.tool-canvas, .tool-canvas *, #tool-content, #tool-content *, .pro-export-canvas, .pro-export-canvas *, .me-scale, .me-scale *, .me-canvas, .me-canvas *)::before,
 html[data-a11y-motion="reduce"] :not(.tool-canvas, .tool-canvas *, #tool-content, #tool-content *, .pro-export-canvas, .pro-export-canvas *, .me-scale, .me-scale *, .me-canvas, .me-canvas *)::after {
+  animation-delay: 0s !important;
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   scroll-behavior: auto !important;
@@ -188,13 +190,14 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 h1, h2 { font-family: var(--font-display, var(--font-brand)); }
 em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
 
-/* Smooth colour transitions only when the theme changes (class set by JS). */
-.theme-transitioning,
-.theme-transitioning * {
-  transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    color 0.15s ease !important;
+/* Smooth GPU texture cross-fade when startViewTransition runs (theme switches,
+   room changes, intra-overlay folder drill-downs). Replaces the universal
+   .theme-transitioning * rule so #tool-canvas and large DOM trees never incur
+   per-node transition recalculation. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-2);
+  animation-timing-function: var(--ease-out);
 }
 
 /* Global focus ring - keyboard navigation only. */
@@ -305,6 +308,12 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
      applies there. */
   .view-fade--hold {
     --view-fade-dur: var(--dur-1);
+    --view-fade-ease: var(--ease-out);
+  }
+  /* Stepping back from a tool to a browse view uses a brisk cross-fade rather
+     than a 0ms cut or the full 480ms browse dissolve. */
+  .view-fade.tool-view {
+    --view-fade-dur: var(--dur-2);
     --view-fade-ease: var(--ease-out);
   }
   .view-fade--hold :not(.tool-canvas, .tool-canvas *, #tool-content, #tool-content *, .pro-export-canvas, .pro-export-canvas *, .me-scale, .me-scale *, .me-canvas, .me-canvas *),

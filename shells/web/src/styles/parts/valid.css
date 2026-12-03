@@ -745,12 +745,15 @@
   background: var(--ui-color-border-default);
 }
 .valid-deepscan-progress-fill {
-  display: block; height: 100%; width: 0%;
+  display: block; height: 100%; width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--deepscan-progress, 0));
   border-radius: var(--ui-radius-choice); background: var(--ui-color-text-default);
-  transition: width var(--ui-motion-overlay) ease-out;
+  transition: transform var(--ui-motion-overlay) var(--ease-out);
 }
+[dir="rtl"] .valid-deepscan-progress-fill { transform-origin: 100% 50%; }
 .valid-deepscan-progress.is-indeterminate .valid-deepscan-progress-fill {
-  width: 40% !important; transition: none;
+  width: 40% !important; transform: none; transition: none;
   animation: valid-deepscan-indeterminate 1.3s ease-in-out infinite;
 }
 @keyframes valid-deepscan-indeterminate {
@@ -759,6 +762,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .valid-deepscan-progress.is-indeterminate .valid-deepscan-progress-fill { animation: none; opacity: 0.5; }
+}
+html[data-a11y-motion="reduce"] .valid-deepscan-progress.is-indeterminate .valid-deepscan-progress-fill {
+  animation: none; opacity: 0.5;
 }
 
 /* In-pixel watermark signals live in the hero scorecard as pips, not as hero
@@ -1367,6 +1373,11 @@ box-shadow: var(--ui-elevation-control);
   .valid-check { opacity: 1; translate: none; }
   .valid-check::after { display: none; }
 }
+html[data-a11y-motion="reduce"] :is(.valid-hero-icon, .valid-hero-icon::after, .valid-score-pip, .valid-check, .valid-check::after) {
+  animation: none !important;
+}
+html[data-a11y-motion="reduce"] .valid-check { opacity: 1; translate: none; }
+html[data-a11y-motion="reduce"] .valid-check::after { display: none; }
 
 /* ── Claim / add-your-credentials - the embed write flow folded into /verify.
    A full-width action card (a sibling of .valid-panels, so masonry leaves it

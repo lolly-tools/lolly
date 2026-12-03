@@ -19,6 +19,7 @@ import { mountPaletteSheet } from '../../lib/design-system/palette-sheet.ts';
 import { bindOp, type StartCtx } from './context.ts';
 import { soundWashes } from './shared.ts';
 import { isSplitLayout } from '../../lib/layout-posture.ts';
+import { runViewTransition } from '../../lib/view-transition.ts';
 
 export const syncPaletteSheet = (start: StartCtx): void => {
   const { editorRoot, shell } = start;
@@ -123,6 +124,7 @@ export const selectRoom = (start: StartCtx, asked: StartArea, opts: { focus?: bo
   // change 15): the doors in one pane and the specimen in the other.
   const split = isSplitLayout();
   const area: StartArea = split && asked === 'overview' ? (start.lastRoom ?? 'overview') : asked;
+  const changedArea = start.activeArea !== area;
   if (area !== 'overview') start.lastRoom = area;
   start.activeArea = area;
   start.editor?.closeOverlays(); // a popover anchored in the outgoing room must not linger
@@ -135,29 +137,33 @@ export const selectRoom = (start: StartCtx, asked: StartArea, opts: { focus?: bo
     if (on && opts.focus) btn.focus();
   }
   start.bar.syncStrip();
-  overviewPanel.hidden = !split && area !== 'overview';
-  // The live column goes with the Board: beside it on a desk, under it on a
-  // phone, the other pane in two panes until a room takes that pane.
-  start.livePanel.hidden = area !== 'overview';
-  start.soundPanel.hidden = area !== 'sound';
-  if (area === 'sound') {
-    if (start.sound) void start.sound.refresh();
-    else start.sound = mountSoundRoom(start.soundPanel, { host: start.host, studio: start.studio, washes: soundWashes(start.host), changed: () => { start.rooms.refreshFurnished(); start.brand.wireRegistry(); } });
-  } else start.sound?.suspend();
-  start.usagePanel.hidden = area !== 'usage';
-  if (area === 'usage') {
-    if (start.usage) void start.usage.refresh();
-    else start.usage = mountUsageRoom(start.usagePanel, { host: start.host, studio: start.studio, changed: () => { start.rooms.refreshFurnished(); start.brand.wireRegistry(); } });
-  } else start.usage?.suspend();
-  // Skills (plan 323): mounted on first open, like Rules, so a studio that
-  // never opens the room never reads a skill.
-  start.skillsPanel.hidden = area !== 'skills';
-  if (area === 'skills') {
-    if (start.skills) void start.skills.refresh();
-    else start.skills = mountSkillsRoom(start.skillsPanel, { host: start.host });
-  } else start.skills?.suspend();
-  versionsPanel.hidden = area !== 'versions';
-  editorRoot?.setAttribute('data-active-tab', area);
+  const applyPanels = (): void => {
+    overviewPanel.hidden = !split && area !== 'overview';
+    // The live column goes with the Board: beside it on a desk, under it on a
+    // phone, the other pane in two panes until a room takes that pane.
+    start.livePanel.hidden = area !== 'overview';
+    start.soundPanel.hidden = area !== 'sound';
+    if (area === 'sound') {
+      if (start.sound) void start.sound.refresh();
+      else start.sound = mountSoundRoom(start.soundPanel, { host: start.host, studio: start.studio, washes: soundWashes(start.host), changed: () => { start.rooms.refreshFurnished(); start.brand.wireRegistry(); } });
+    } else start.sound?.suspend();
+    start.usagePanel.hidden = area !== 'usage';
+    if (area === 'usage') {
+      if (start.usage) void start.usage.refresh();
+      else start.usage = mountUsageRoom(start.usagePanel, { host: start.host, studio: start.studio, changed: () => { start.rooms.refreshFurnished(); start.brand.wireRegistry(); } });
+    } else start.usage?.suspend();
+    // Skills (plan 323): mounted on first open, like Rules, so a studio that
+    // never opens the room never reads a skill.
+    start.skillsPanel.hidden = area !== 'skills';
+    if (area === 'skills') {
+      if (start.skills) void start.skills.refresh();
+      else start.skills = mountSkillsRoom(start.skillsPanel, { host: start.host });
+    } else start.skills?.suspend();
+    versionsPanel.hidden = area !== 'versions';
+    editorRoot?.setAttribute('data-active-tab', area);
+  };
+  if (opts.sfx && changedArea) runViewTransition(applyPanels);
+  else applyPanels();
   if (area === 'overview' || split) start.overview?.refresh();
   if (area === 'versions') start.openVersions();
   syncPaletteSheet(start);

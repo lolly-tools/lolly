@@ -82,6 +82,7 @@ const DRAG_THRESHOLD = 4;
 
 function prefersReducedMotion(win: Window): boolean {
   try {
+    if (win.document?.documentElement?.dataset?.a11yMotion === 'reduce') return true;
     return typeof win.matchMedia === 'function'
       && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
   } catch {

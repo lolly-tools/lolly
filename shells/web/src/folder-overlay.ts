@@ -20,6 +20,7 @@ import { t, tRaw } from './i18n.ts';
 import { mountModal } from './components/modal.ts';
 import { confirmDialog } from './components/confirm-dialog.ts';
 import { mountBodyPopover } from './components/body-popover.ts';
+import { runViewTransition } from './lib/view-transition.ts';
 import { startBatchExport } from './lib/batch-job.ts';
 import type { BodyPopoverHandle } from './components/body-popover.ts';
 import { announce } from './a11y.ts';
@@ -230,11 +231,11 @@ export function openFolderOverlay(host: OverlayHost, opts: FolderOverlayOpts = {
     // The ✕ close button is re-rendered by every render() pass, so it's dismissed by
     // delegation here (a per-button listener would be lost on the next re-render).
     if (t.closest('.meta-dialog-close')) { modal.close(); return; }
-    if (t.closest('[data-back]')) { viewFolderId = null; render(); return; }
+    if (t.closest('[data-back]')) { viewFolderId = null; runViewTransition(() => render()); return; }
     if (t.closest('[data-new-folder]')) { await createFolder(); return; }
 
     const openFolder = t.closest<HTMLElement>('[data-open-folder]');
-    if (openFolder) { viewFolderId = openFolder.dataset.openFolder!; render(); return; }
+    if (openFolder) { viewFolderId = openFolder.dataset.openFolder!; runViewTransition(() => render()); return; }
 
     const openSession = t.closest<HTMLElement>('[data-open-session]');
     if (openSession) {

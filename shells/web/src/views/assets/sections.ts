@@ -443,7 +443,9 @@ export function rerender(cat: CatCtx): void {
   window.scrollTo(0, y);
 }
 export function closeDetails(cat: CatCtx): void {
-  cat.detailsModal?.close(); // cleanup (meter/lottie/wav dispose + nulling the refs) runs in its onClose
+  // Paging replaces an open dialog in the same tick; skip the exit fade so the
+  // old cleanup runs synchronously and the backdrop does not blink out.
+  cat.detailsModal?.close(undefined, cat.detailsOpening ? { immediate: true } : undefined);
 }
 /** Keep the address bar as shareable as the Share button: the open asset
  *  rides `?asset=` (the share link's exact shape) so copy/pasting the URL

@@ -2154,7 +2154,7 @@ html[data-a11y-motion="reduce"] .start:has(> .stu-sheet) .be-bulkbar { transitio
   border-radius: var(--radius);
 
   text-align: center;
-  transition: all var(--dur-1) ease;
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
 }
 
 .fonts-upload-drop.is-dragging .fonts-upload-area {
@@ -2250,7 +2250,7 @@ html[data-a11y-motion="reduce"] .start:has(> .stu-sheet) .be-bulkbar { transitio
   border-radius: calc(var(--radius) * .8);
   background-color: hsl(var(--card));
   position: relative;
-  transition: all var(--dur-1) ease;
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
 }
 
 .fonts-item:hover {
@@ -2275,7 +2275,7 @@ html[data-a11y-motion="reduce"] .start:has(> .stu-sheet) .be-bulkbar { transitio
   font-size: var(--fs-sm);
   font-weight: 500;
   cursor: pointer;
-  transition: all var(--dur-1) ease;
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
 }
 
 .fonts-item-btn:hover {

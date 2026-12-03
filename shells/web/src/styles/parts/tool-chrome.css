@@ -107,12 +107,13 @@ html:not([data-share-band]) .share-meter { display: none; }
 .share-meter::before {
   content: "";
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: calc(var(--share-link-fill, 0) * 100%);
+  inset: 0;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--share-link-fill, 0));
   background: hsl(var(--share-meter-ok) / 0.24);
-  transition: width var(--dur-3) ease, background var(--dur-3) ease;
+  transition: transform var(--dur-3) var(--ease-out), background var(--dur-3) var(--ease-out);
 }
+[dir="rtl"] .share-meter::before { transform-origin: 100% 50%; }
 html[data-share-band="warn"] .share-meter::before { background: hsl(var(--share-meter-warn) / 0.3); }
 html[data-share-band="over"] .share-meter::before { background: hsl(var(--share-meter-over) / 0.3); }
 /* Reduced motion (OS query OR the app pref): no fill glide - jump straight to the value. */

@@ -2323,7 +2323,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
       bar.setAttribute('aria-valuemin', '0');
       bar.setAttribute('aria-valuemax', String(total));
       bar.setAttribute('aria-valuenow', String(Math.min(done, total)));
-      fill.style.width = `${Math.min(100, (done / total) * 100)}%`;
+      fill.style.setProperty('--deepscan-progress', String(Math.min(1, Math.max(0, done / total))));
     } else {
       bar.classList.add('is-indeterminate');
       bar.removeAttribute('aria-valuenow');

@@ -19,6 +19,7 @@
  * whole extent, which lets a hand zoom out far enough to see all of a large page.
  */
 import { mountZoomHud } from '../components/zoom-hud.ts';
+import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { stageBottomReserve, stageSideReserve, toolPaletteAtFoot, toolRailOnEdge } from '../lib/design-panel-layout.ts';
 import type { ZoomHud } from '../components/zoom-hud.ts';
 import { deepActiveElement, isTypingTarget } from '../lib/typing-target.ts';
@@ -285,7 +286,12 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   // How far out the whole page may go before the floor stops it: until its model extent
   // fills half of the visible band, so a large document is seen whole with room to spare.
   const PAGE_MARGIN = 0.5;
+  const GLIDE_MS = 190;
+  interface CameraPose { scale: number; tx: number; ty: number }
   let scale = 1, tx = 0, ty = 0;
+  let glideRaf = 0, glideStart = -1;
+  let glideFrom: CameraPose | null = null;
+  let glideTarget: CameraPose | null = null;
   let suspensions = 0, pendingFit = false, pendingApply = false, destroyed = false;
   let originX = 0, originY = 0;   // outer's natural (untransformed) top-left, client coords
   const pts = new Map<number, Point>();          // pointerId -> { x, y }   (touch / pen)
@@ -402,17 +408,99 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     endCanvasCost('stage-view', started);
   }
 
-  function apply(): void {
-    if (suspensions) { pendingApply = true; return; }
+  function writeTransform(): void {
     outerEl.style.transform = (scale === 1 && tx === 0 && ty === 0)
       ? '' : `translate(${tx}px, ${ty}px) scale(${scale})`;
     syncHud();
-    if (!zoomNotifyPending) {
+  }
+
+  function apply(): void {
+    if (suspensions) { pendingApply = true; return; }
+    writeTransform();
+    if (!zoomNotifyPending && !glideRaf) {
       // No animation frames (a test harness, a detached document): tell them now.
       if (typeof requestAnimationFrame !== 'function') { notifyZoom(); return; }
       zoomNotifyPending = true;
       zoomNotifyRaf = requestAnimationFrame(notifyZoom);
     }
+  }
+
+  const shouldGlide = (): boolean =>
+    !suspensions &&
+    !destroyed &&
+    typeof requestAnimationFrame === 'function' &&
+    !prefersReducedMotion() &&
+    !(typeof document !== 'undefined' && document.documentElement.hasAttribute('data-perf-ui'));
+
+  function cancelGlide(endMotion = true): void {
+    if (!glideTarget) return;
+    if (glideRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(glideRaf);
+    glideRaf = 0;
+    glideStart = -1;
+    glideFrom = null;
+    glideTarget = null;
+    if (endMotion && !burstHeld && !mousePanPt && pts.size === 0) motionEnd();
+  }
+
+  function stepGlide(now?: number): void {
+    glideRaf = 0;
+    if (!glideFrom || !glideTarget || suspensions || destroyed) {
+      cancelGlide();
+      return;
+    }
+    let t: number;
+    if (typeof now !== 'number' || !Number.isFinite(now)) {
+      t = 1;
+    } else {
+      if (glideStart < 0) glideStart = now;
+      t = Math.min(1, Math.max(0, (now - glideStart) / GLIDE_MS));
+    }
+    if (t >= 1) {
+      scale = glideTarget.scale;
+      tx = glideTarget.tx;
+      ty = glideTarget.ty;
+      glideFrom = null;
+      glideTarget = null;
+      glideStart = -1;
+      writeTransform();
+      if (!burstHeld && !mousePanPt && pts.size === 0) motionEnd();
+      notifyZoom();
+      return;
+    }
+    const p = 1 - Math.pow(1 - t, 3);
+    scale = glideFrom.scale + (glideTarget.scale - glideFrom.scale) * p;
+    tx = glideFrom.tx + (glideTarget.tx - glideFrom.tx) * p;
+    ty = glideFrom.ty + (glideTarget.ty - glideFrom.ty) * p;
+    writeTransform();
+    notifyZoom();
+    glideRaf = requestAnimationFrame(stepGlide);
+  }
+
+  function startGlide(from: CameraPose, target: CameraPose): void {
+    const moved =
+      Math.abs(target.scale - from.scale) > 1e-4 ||
+      Math.abs(target.tx - from.tx) > 0.5 ||
+      Math.abs(target.ty - from.ty) > 0.5;
+    if (!moved || !shouldGlide()) {
+      cancelGlide();
+      scale = target.scale;
+      tx = target.tx;
+      ty = target.ty;
+      apply();
+      return;
+    }
+    if (zoomNotifyRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(zoomNotifyRaf);
+    zoomNotifyPending = false;
+    zoomNotifyRaf = 0;
+    glideFrom = { scale: from.scale, tx: from.tx, ty: from.ty };
+    glideTarget = { scale: target.scale, tx: target.tx, ty: target.ty };
+    glideStart = -1;
+    scale = from.scale;
+    tx = from.tx;
+    ty = from.ty;
+    writeTransform();
+    motionStart();
+    if (!glideRaf) glideRaf = requestAnimationFrame(stepGlide);
   }
 
   /**
@@ -584,14 +672,14 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
 
   function isZoomed(): boolean { return Math.abs(scale - 1) > 0.001 || tx !== 0 || ty !== 0; }
   function isUserZoomed(): boolean { return isZoomed() && !contentFit; }
-  function reset(): void { releaseBurstGeometry(); scale = 1; tx = 0; ty = 0; contentFit = false; contentFloor = 1; apply(); }
+  function reset(): void { cancelGlide(); releaseBurstGeometry(); scale = 1; tx = 0; ty = 0; contentFit = false; contentFloor = 1; apply(); }
 
   /**
    * Fit the WORK, not the canvas (plan 179 C5).
    *
    * `r` is the union of the document's artboard pages and loose layers in CLIENT coords,
    * measured at the plain fit that has just been applied. A slide deck lays its artboards
-   * out side by side on the pasteboard, so that union is several times the 1920×1080
+   * out side by side on the pasteboard, so that union is several times the 1920x1080
    * export box: Fit used to frame the box and leave slides 2 and 3 off-screen with nothing
    * saying they existed. Framing the union instead makes "every artboard is visible" the
    * thing Fit guarantees, and it cuts both ways - a document whose artboards are SMALLER
@@ -600,15 +688,16 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
    * Not applied when the answer is within FIT_SNAP of the plain fit: the overwhelmingly
    * common single-artboard-is-the-export-frame document keeps exactly the fit it had.
    */
-  function fitContent(r: StageRect): void {
+  function fitContent(r: StageRect, applyNow = true): void {
     const sr = stageBox();
     if (!(r.w > 0) || !(r.h > 0) || !(sr.width > 0) || !(sr.height > 0)) return;
     const want = FIT_MARGIN * Math.min(sr.width / r.w, sr.height / r.h);
     if (!(want > 0) || Math.abs(want - 1) <= FIT_SNAP) return;
     // Widen the zoom-out floor BEFORE focusRect clamps against it (see minScale).
     contentFloor = Math.min(1, Math.max(scale * want, hardFloor()));
-    focusRect(r.x, r.y, r.w, r.h, FIT_MARGIN);
+    focusRectTarget(r.x, r.y, r.w, r.h, FIT_MARGIN);
     contentFit = true;             // focusRect cleared it; this framing is a fit, not a gesture
+    if (applyNow) apply();
   }
 
   // "Fit" = clear any zoom/pan, then recompute the fit for the current layout
@@ -619,16 +708,27 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   // has always been.
   function fit(): void {
     if (suspensions) { pendingFit = true; return; }
-    reset();
+    const from: CameraPose = { scale, tx, ty };
+    const animate = shouldGlide();
+    cancelGlide(false);
+    releaseBurstGeometry();
+    scale = 1; tx = 0; ty = 0; contentFit = false; contentFloor = 1;
+    if (animate) writeTransform();
+    else apply();
     onFit?.();
     const r = (compactTouch() ? opts?.activeRect?.() : null) ?? opts?.contentRect?.();
-    if (r) fitContent(r);
+    if (r) fitContent(r, !animate);
+    if (animate) {
+      const target: CameraPose = { scale, tx, ty };
+      startGlide(from, target);
+    }
   }
 
   // Pan just enough to bring a client rect into a client viewport, keeping the zoom. A
   // caret that the soft keyboard would cover, and a selection a panel has just covered.
   function revealRect(rect: StageRect, viewport: StageRect): void {
     if (![rect.x, rect.y, rect.w, rect.h, viewport.x, viewport.y, viewport.w, viewport.h].every(Number.isFinite) || viewport.w <= 0 || viewport.h <= 0) return;
+    cancelGlide();
     const dx = rect.x < viewport.x ? viewport.x - rect.x : rect.x + rect.w > viewport.x + viewport.w ? viewport.x + viewport.w - rect.x - rect.w : 0;
     const dy = rect.y < viewport.y ? viewport.y - rect.y : rect.y + rect.h > viewport.y + viewport.h ? viewport.y + viewport.h - rect.y - rect.h : 0;
     if (Math.abs(dx) < .5 && Math.abs(dy) < .5) return;
@@ -667,18 +767,38 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
 
   // Zoom by `factor`, keeping the client point (fx, fy) pinned under the cursor.
   // Inside a held wheel burst the origin measured at its start still holds.
-  function zoomAbout(factor: number, fx: number, fy: number): void {
+  function zoomAbout(factor: number, fx: number, fy: number, animate = false): void {
+    if (!animate) {
+      cancelGlide(false);
+      if (!burstHeld) captureOrigin();
+      const next = Math.max(minScale(), Math.min(maxScale(), scale * factor));
+      if (next === scale) return;
+      const r = next / scale;
+      const lx = fx - originX, ly = fy - originY;
+      tx = lx - (lx - tx) * r;
+      ty = ly - (ly - ty) * r;
+      scale = next;
+      contentFit = false;   // a hand on the wheel/keys owns the view from here
+      clampPan();
+      apply();
+      return;
+    }
+    const from: CameraPose = { scale, tx, ty };
+    const base: CameraPose = glideTarget ?? from;
     if (!burstHeld) captureOrigin();
-    const next = Math.max(minScale(), Math.min(maxScale(), scale * factor));
-    if (next === scale) return;
-    const r = next / scale;
+    const minS = minScale();
+    const maxS = maxScale();
+    const next = Math.max(minS, Math.min(maxS, base.scale * factor));
+    if (next === base.scale) return;
+    const r = next / base.scale;
     const lx = fx - originX, ly = fy - originY;
-    tx = lx - (lx - tx) * r;
-    ty = ly - (ly - ty) * r;
     scale = next;
-    contentFit = false;   // a hand on the wheel/keys owns the view from here
+    tx = lx - (lx - base.tx) * r;
+    ty = ly - (ly - base.ty) * r;
+    contentFit = false;
     clampPan();
-    apply();
+    const target: CameraPose = { scale, tx, ty };
+    startGlide(from, target);
   }
 
   function stageCentre(): Point {
@@ -698,18 +818,18 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   }
 
   // Multiply the current zoom about the stage centre - the zoom buttons' verb, exported so
-  // a button (the Design top bar's ± pair) zooms about the centre rather than the pointer
+  // a button (the Design top bar's +/- pair) zooms about the centre rather than the pointer
   // resting on the button.
   function zoomBy(factor: number): void {
     const c = stageCentre();
-    zoomAbout(factor, c.x, c.y);
+    zoomAbout(factor, c.x, c.y, true);
   }
 
   // Zoom to an ABSOLUTE ratio of native pixels about the stage centre: the factor that
   // takes today's absScale() to `abs`. Clamped by zoomAbout like every other zoom, so a
   // menu offering 400% on a canvas that cannot reach it stops at the ceiling, not nowhere.
   function zoomTo(abs: number): void {
-    const cur = absScale();
+    const cur = glideTarget ? (fitWidth() * glideTarget.scale) / nativeW : absScale();
     if (!(cur > 0) || !(abs > 0)) return;
     zoomBy(abs / cur);
   }
@@ -717,15 +837,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   // Jump to true 100% (1 CSS px per export px) about the stage centre.
   function zoomActual(): void { zoomTo(1); }
 
-  // Zoom + pan so a CLIENT-space rect (an artboard's live on-screen box) fills `margin` of
-  // the stage, centred. The Artboards navigator reads the frame element's getBoundingClientRect
-  // and passes it through an `fc-focus-rect` event - client coords, deliberately, so this is
-  // immune to how the canvas is sized (a frames tool's canvas overflows its nominal width
-  // with pasteboard frames, so a native→screen scale derived from `nativeW` is wrong by the
-  // pasteboard ratio). Clamped to the same min/max as every other zoom; clampPan keeps it
-  // reachable.
-  function focusRect(cx: number, cy: number, cw: number, ch: number, margin = SEL_MARGIN): void {
-    if (!(cw > 0) || !(ch > 0)) return;
+  function focusRectTarget(cx: number, cy: number, cw: number, ch: number, margin: number): void {
     captureOrigin();
     const sr = stageBox();
     const fcx = cx + cw / 2;   // frame centre, client coords, at the CURRENT transform
@@ -734,7 +846,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     const want = margin * Math.min(sr.width / cw, sr.height / ch);
     const next = Math.max(minScale(), Math.min(maxScale(), scale * want));
     const r = next / scale;
-    // Zoom about the frame centre (pin it), exactly like zoomAbout…
+    // Zoom about the frame centre (pin it), exactly like zoomAbout.
     const lx = fcx - originX, ly = fcy - originY;
     tx = lx - (lx - tx) * r;
     ty = ly - (ly - ty) * r;
@@ -745,7 +857,22 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     const sc = stageCentre();
     tx += sc.x - fcx;
     ty += sc.y - fcy;
-    apply();
+  }
+
+  // Zoom + pan so a CLIENT-space rect (an artboard's live on-screen box) fills `margin` of
+  // the stage, centred. The Artboards navigator reads the frame element's getBoundingClientRect
+  // and passes it through an `fc-focus-rect` event - client coords, deliberately, so this is
+  // immune to how the canvas is sized (a frames tool's canvas overflows its nominal width
+  // with pasteboard frames, so a native->screen scale derived from `nativeW` is wrong by the
+  // pasteboard ratio). Clamped to the same min/max as every other zoom; clampPan keeps it
+  // reachable.
+  function focusRect(cx: number, cy: number, cw: number, ch: number, margin = SEL_MARGIN): void {
+    if (!(cw > 0) || !(ch > 0)) return;
+    const from: CameraPose = { scale, tx, ty };
+    cancelGlide(false);
+    focusRectTarget(cx, cy, cw, ch, margin);
+    const target: CameraPose = { scale, tx, ty };
+    startGlide(from, target);
   }
 
   // ── Touch / pen: pinch-zoom + drag-pan (mouse stays free for click-to-focus) ──
@@ -757,6 +884,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   /** A finger joins: two make a pinch, one a pan. `tapAt` is the press time the
    *  double-tap reads, or null for a finger handed over after its press. */
   const touchDown = (id: number, x: number, y: number, tapAt: number | null): void => {
+    cancelGlide();
     pts.set(id, { x, y });
     captureOrigin();
     if (pts.size === 2) {
@@ -925,8 +1053,8 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     else if (e.shiftKey && e.code === 'Digit0') zoomActual();                                    // 100%
     else if (e.key === '0')                  fit();                                              // Fit
     else if (e.key === '1')                  zoomActual();                                       // 100%
-    else if (e.key === '+' || e.key === '=') { const c = keyZoomPoint(); zoomAbout(1.25, c.x, c.y); }
-    else if (e.key === '-' || e.key === '_') { const c = keyZoomPoint(); zoomAbout(0.8,  c.x, c.y); }
+    else if (e.key === '+' || e.key === '=') { const c = keyZoomPoint(); zoomAbout(1.25, c.x, c.y, true); }
+    else if (e.key === '-' || e.key === '_') { const c = keyZoomPoint(); zoomAbout(0.8,  c.x, c.y, true); }
     else return;
     e.preventDefault();
   };
@@ -995,7 +1123,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
       // icon. True 100% still lives on the keyboard (`1`); double-tap still fits.
       noReadout: true,
       fitPosition: 'middle',
-      onZoom: (dir) => { const c = stageCentre(); zoomAbout(dir > 0 ? 1.25 : 0.8, c.x, c.y); },
+      onZoom: (dir) => { const c = stageCentre(); zoomAbout(dir > 0 ? 1.25 : 0.8, c.x, c.y, true); },
       onFit: fit,
       outAriaLabel: 'Zoom out',
       inAriaLabel: 'Zoom in',
@@ -1225,6 +1353,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         if (gesturing) return; // Safari's gesture events below are already zooming
+        cancelGlide(false);
         holdForWheel();
         const step = isNotchedWheel(e) ? notchLogZoom(e) : pinchLogZoom(pinch, e.deltaY, e.timeStamp);
         zoomAbout(Math.exp(step), e.clientX, e.clientY);
@@ -1234,6 +1363,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
         return;
       } else if (isZoomed() || opts?.editorLayout) {
         e.preventDefault();
+        cancelGlide(false);
         holdForWheel();
         contentFit = false;
         tx -= e.deltaX; ty -= e.deltaY;
@@ -1250,6 +1380,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     type PinchGesture = Event & { scale?: number; clientX?: number; clientY?: number };
     stageEl.addEventListener('gesturestart', e => {
       e.preventDefault();
+      cancelGlide();
       gesturing = pts.size < 2;
       gestureScale = 1;
     });
@@ -1273,6 +1404,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
       if (!(e.button === 1 || (e.button === 0 && spaceDown))) return;
       if (ownsStageGestures(e.target)) return;
       e.preventDefault();
+      cancelGlide();
       stageEl.setPointerCapture(e.pointerId);
       mousePanPt = { x: e.clientX, y: e.clientY };
       stageEl.classList.add('is-grabbing');
@@ -1310,7 +1442,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   }
 
   let textFocusView:{scale:number;tx:number;ty:number;contentFit:boolean;contentFloor:number}|undefined;
-  const onTextFocus=(event:Event)=>{const active=(event as CustomEvent<{active:boolean}>).detail?.active;if(active){textFocusView??={scale,tx,ty,contentFit,contentFloor};}else if(textFocusView){({scale,tx,ty,contentFit,contentFloor}=textFocusView);textFocusView=undefined;captureOrigin();apply();}};
+  const onTextFocus=(event:Event)=>{const active=(event as CustomEvent<{active:boolean}>).detail?.active;if(active){cancelGlide();textFocusView??={scale,tx,ty,contentFit,contentFloor};}else if(textFocusView){cancelGlide();({scale,tx,ty,contentFit,contentFloor}=textFocusView);textFocusView=undefined;captureOrigin();apply();}};
   stageEl.addEventListener('fc-text-focus',onTextFocus);
   stageEl.addEventListener('fc-reveal-selection', revealSelection);
   syncHud();
@@ -1324,6 +1456,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
 
   function destroy(): void {
     destroyed = true;
+    cancelGlide();
     stageEl.removeEventListener('fc-text-focus',onTextFocus);
     stageEl.removeEventListener('fc-reveal-selection', revealSelection);
     stageEl.removeEventListener('fc-touch-handoff', onTouchHandoff);
@@ -1349,6 +1482,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     viewState: () => ({ scale, x: tx, y: ty }),
     applyView(state) {
       if (![state.scale, state.x, state.y].every(Number.isFinite) || state.scale < .01 || state.scale > 1000 || Math.abs(state.x) > 1e7 || Math.abs(state.y) > 1e7) return;
+      cancelGlide();
       scale = state.scale; tx = state.x; ty = state.y; contentFit = false; apply();
     },
     preserveView() {
@@ -1364,6 +1498,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     },
     suspend() {
       suspensions++;
+      cancelGlide(false);
       motionEnd();   // a capture never runs with the stage marked as moving
       let released = false;
       return () => {
