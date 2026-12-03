@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:0065d4ad-25eb-47a3-8c85-557e3f64ff73",
+  "serialNumber": "urn:uuid:2cba6cb1-2f25-4179-8ecf-33f10fe4a986",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-03T14:14:56.046Z",
+    "timestamp": "2026-12-03T14:20:22.291Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -22698,7 +22698,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "34bebaaa6e6c4aa13f55840e27eb30edaaa2c104342ef68e85c68b3d02dd246c"
+          "content": "a685a273388fbaae7fee5cfbb9fd7cc079bab3415d6b7e830397ee7e267b6a0b"
         }
       ],
       "externalReferences": [

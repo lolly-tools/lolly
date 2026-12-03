@@ -56422,7 +56422,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       if (!outstandingSeq) flushSettled();
     }, 0);
   };
-  function runHook(name, invoke, onLate, honourReady = false) {
+  function invokeHook(name, invoke, onLate, honourReady = false) {
     const budget3 = HOOK_BUDGET_MS[name];
     const started = Date.now();
     const seq = onLate ? ++hookRunSeq : 0;
@@ -56450,7 +56450,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
         host.log("warn", `${name} ran ${elapsed2}ms synchronously (budget ${budget3}ms - sync hooks can't be preempted)`, { toolId: tool.manifest.id });
       }
       if (onLate) noteLanded(seq);
-      return Promise.resolve(out);
+      return { sync: true, value: out };
     }
     const p = Promise.resolve(out).then((patch) => {
       finished = true;
@@ -56460,7 +56460,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       throw error2;
     });
     if (onLate) void p.then(() => noteLanded(seq), () => noteLanded(seq));
-    if (!onLate) return withTimeout2(p, budget3, tool.manifest.id);
+    if (!onLate) return { sync: false, promise: withTimeout2(p, budget3, tool.manifest.id) };
     const applyWhenDone = () => {
       p.then((patch) => {
         if (seq !== hookRunSeq || !patch) return;
@@ -56469,7 +56469,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       }, () => {
       });
     };
-    return Promise.race([withTimeout2(p, budget3, tool.manifest.id), ready]).then((patch) => {
+    const promise = Promise.race([withTimeout2(p, budget3, tool.manifest.id), ready]).then((patch) => {
       if (patch !== "ready") return patch;
       applyWhenDone();
       return null;
@@ -56477,10 +56477,33 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       applyWhenDone();
       throw err;
     });
+    return { sync: false, promise };
+  }
+  function runHook(name, invoke, onLate, honourReady = false) {
+    const res = invokeHook(name, invoke, onLate, honourReady);
+    return res.sync ? Promise.resolve(res.value) : res.promise;
   }
   const listeners = /* @__PURE__ */ new Set();
+  const makeState = () => {
+    const snapModel = model2;
+    const snapExtras = extras;
+    const snapCanvasSize = canvasSize;
+    const snapNotices = notices;
+    let snapHydrated;
+    return {
+      model: snapModel,
+      notices: snapNotices,
+      get hydrated() {
+        if (snapHydrated === void 0) {
+          snapHydrated = snapModel === model2 && snapExtras === extras && snapCanvasSize === canvasSize ? getHydrated() : hydrateSnapshot(snapModel, snapExtras, snapCanvasSize);
+        }
+        return snapHydrated;
+      }
+    };
+  };
   const emit = () => {
-    const state = { model: model2, hydrated: getHydrated(), notices };
+    if (!listeners.size) return;
+    const state = makeState();
     listeners.forEach((fn) => fn(state));
   };
   const applyLatePatch = (patch) => {
@@ -56619,17 +56642,32 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
   function bindPaint(html) {
     return resolvePaintBindings(html, tokenBindingsOf(model2));
   }
-  function getHydrated() {
+  let hydratedCache = null;
+  let hydratedModel = null;
+  let hydratedExtras = null;
+  let hydratedCanvasSize = null;
+  function hydrateSnapshot(snapModel, snapExtras, snapCanvasSize) {
+    const ctx = snapModel === model2 && snapExtras === extras ? templateContext() : { ...modelToValues(snapModel), ...snapExtras };
+    const data = { canvasSize: snapCanvasSize };
     const pag = tool.manifest.render?.paginate;
-    const html = pag?.source ? hydratePaginated(pag.source) : bindPaint(hydrate(tool.template, templateContext(), { data: templateData() }));
+    const html = pag?.source ? hydratePaginatedFor(pag.source, snapModel, ctx, data) : resolvePaintBindings(hydrate(tool.template, ctx, { data }), tokenBindingsOf(snapModel));
     return tool.presentationSource && tool.trustClass !== "remote-untrusted" && tool.trustClass !== "sideloaded-consented" ? html + "<script data-tool-presentation>" + tool.presentationSource.replace(/<\/script/gi, "<\\/script") + "</script>" : html;
   }
-  function hydratePaginated(sourceId) {
-    const base = templateContext();
-    const t = normalizeTableValue(model2.find((i) => i.id === sourceId)?.value);
+  function getHydrated() {
+    if (hydratedCache === null || hydratedModel !== model2 || hydratedExtras !== extras || hydratedCanvasSize !== canvasSize) {
+      hydratedCache = hydrateSnapshot(model2, extras, canvasSize);
+      hydratedModel = model2;
+      hydratedExtras = extras;
+      hydratedCanvasSize = canvasSize;
+    }
+    return hydratedCache;
+  }
+  function hydratePaginatedFor(sourceId, snapModel, base, data) {
+    const t = normalizeTableValue(snapModel.find((i) => i.id === sourceId)?.value);
     const rows3 = t && t.rows.length ? t.rows : [[]];
     const columns = t?.columns ?? [];
     const count5 = rows3.length;
+    const bindings = tokenBindingsOf(snapModel);
     return rows3.map((row, index2) => {
       const cells = columns.map((column, i) => ({ column, value: row[i] ?? "", col: i }));
       const byColumn = /* @__PURE__ */ Object.create(null);
@@ -56646,7 +56684,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
         fields: cells.slice(1),
         byColumn
       };
-      const body = bindPaint(hydrate(tool.template, { ...base, page: page3 }, { data: templateData() }));
+      const body = resolvePaintBindings(hydrate(tool.template, { ...base, page: page3 }, { data }), bindings);
       return `<section data-pdf-page class="lolly-page" data-page-index="${index2}">${body}</section>`;
     }).join("");
   }
@@ -56664,8 +56702,13 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
   const emojiPacks = /* @__PURE__ */ new Map();
   const emojiListeners = /* @__PURE__ */ new Set();
   let emojiChain = Promise.resolve();
+  const NON_TEXT_INPUT_TYPES = /* @__PURE__ */ new Set(["number", "range", "boolean", "color", "vector"]);
+  const templateMayHoldEmoji = emojiTextTrigger(tool.template);
   let emojiTextChecked = null;
   let emojiTextDraws = false;
+  let emojiTextDirty = true;
+  let emojiCheckedNode = null;
+  let emojiCheckedExtras = null;
   let emojiAssets = [];
   let emojiStyleGeneration = 0;
   let emojiStyleSettled = 0;
@@ -56774,12 +56817,25 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       emojiCensusKnown = false;
     }
     if (!root3.querySelector?.("[data-emoji-tool-source]")) {
-      const text14 = root3.textContent ?? "";
-      if (text14 !== emojiTextChecked) {
-        emojiTextDraws = emojiTextTrigger(text14) && (await Promise.resolve().then(() => (init_emoji_segment(), emoji_segment_exports))).textHoldsEmoji(text14);
-        emojiTextChecked = text14;
+      let draws = emojiTextDraws;
+      if (track) {
+        const canReuseCheck = root3 === emojiCheckedNode && !emojiTextDirty && emojiCheckedExtras === extras && emojiTextChecked !== null;
+        if (!canReuseCheck) {
+          const text14 = root3.textContent ?? "";
+          if (text14 !== emojiTextChecked) {
+            emojiTextDraws = emojiTextTrigger(text14) && (await Promise.resolve().then(() => (init_emoji_segment(), emoji_segment_exports))).textHoldsEmoji(text14);
+            emojiTextChecked = text14;
+          }
+          emojiCheckedNode = root3;
+          emojiCheckedExtras = extras;
+          emojiTextDirty = false;
+        }
+        draws = emojiTextDraws;
+      } else {
+        const text14 = root3.textContent ?? "";
+        draws = emojiTextTrigger(text14) && (await Promise.resolve().then(() => (init_emoji_segment(), emoji_segment_exports))).textHoldsEmoji(text14);
       }
-      if (!emojiTextDraws) {
+      if (!draws) {
         record64(nothing);
         return { present: true, ...nothing };
       }
@@ -57130,19 +57186,29 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       model2 = updateInput(model2, id5, value2, writeOptionsFor(id5, value2, options2));
       if (id5 === tool.manifest.renditionOf?.input && pictureIdentity(model2.find((i) => i.id === id5)?.value) !== priorPicture) cameraOverPicture = false;
       if (liveResubscribe && id5 === tool.manifest.render?.liveMaxEdgeInput) liveResubscribe();
+      if (templateMayHoldEmoji || !priorType || !NON_TEXT_INPUT_TYPES.has(priorType)) emojiTextDirty = true;
       const seq = ++setInputSeq;
-      emit();
       const onInput = hooks?.onInput;
       if (onInput) {
         try {
-          const patch = await runHook("onInput", (report4) => onInput({ id: id5, value: flattenValue(value2), model: modelForHooks(model2), view: viewState, lang: hookLang, canvasSize, host, report: report4 }), applyLatePatch);
-          if (patch) {
-            ({ model: model2, extras } = mergePatch(model2, extras, patch, inputIds));
+          const run4 = invokeHook("onInput", (report4) => onInput({ id: id5, value: flattenValue(value2), model: modelForHooks(model2), view: viewState, lang: hookLang, canvasSize, host, report: report4 }), applyLatePatch);
+          if (run4.sync) {
+            if (run4.value) ({ model: model2, extras } = mergePatch(model2, extras, run4.value, inputIds));
             emit();
+          } else {
+            emit();
+            const patch = await run4.promise;
+            if (patch) {
+              ({ model: model2, extras } = mergePatch(model2, extras, patch, inputIds));
+              emit();
+            }
           }
         } catch (e) {
           host.log("warn", `onInput ${e.message}`, { toolId: tool.manifest.id });
+          emit();
         }
+      } else {
+        emit();
       }
       {
         const repicked = surfaceRepickApplies(model2, id5) ? await repickSurfaceRefs(model2, id5, host) : model2;
@@ -57215,6 +57281,9 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
         applied.push({ id: id5, value: flattenValue(after.value) });
       }
       if (!applied.length) return;
+      if (templateMayHoldEmoji || applied.some((a) => !NON_TEXT_INPUT_TYPES.has(model2.find((i) => i.id === a.id)?.type ?? ""))) {
+        emojiTextDirty = true;
+      }
       const liveEdgeInput = tool.manifest.render?.liveMaxEdgeInput;
       if (liveResubscribe && liveEdgeInput && applied.some((a) => a.id === liveEdgeInput)) liveResubscribe();
       const seq = ++setInputSeq;
@@ -57249,7 +57318,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     },
     subscribe(fn) {
       listeners.add(fn);
-      fn({ model: model2, hydrated: getHydrated(), notices });
+      fn(makeState());
       return () => listeners.delete(fn);
     },
     whenSettled() {
@@ -57839,6 +57908,9 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       outstandingSeq = 0;
       flushSettled();
       emojiNode = null;
+      emojiCheckedNode = null;
+      emojiCheckedExtras = null;
+      emojiTextDirty = true;
       emojiListeners.clear();
       emojiArtwork.clear();
       try {

@@ -6,7 +6,7 @@
       "version": "2026-07-21",
       "license": "MIT",
       "path": "shells/web/src/vendor/jelly/jelly.mjs",
-      "sha256": "34bebaaa6e6c4aa13f55840e27eb30edaaa2c104342ef68e85c68b3d02dd246c",
+      "sha256": "a685a273388fbaae7fee5cfbb9fd7cc079bab3415d6b7e830397ee7e267b6a0b",
       "repository": "https://github.com/jelly-org/ui",
       "source": "https://jelly-ui.com/dist/jelly.js",
       "localChanges": true
