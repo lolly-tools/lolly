@@ -8,13 +8,14 @@ import { rememberOverlayUrlState, routeBase } from './overlay-back.ts';
  * paint that ends with an address write still finishes.
  */
 export function replaceRouteUrl(url: string, state: unknown = window.history.state): boolean {
+  const previousHref = window.location.href;
   try {
     window.history.replaceState(state, '', url);
   } catch (error) {
     console.warn('[lolly] the browser refused an address write', error);
     return false;
   }
-  rememberOverlayUrlState();
+  rememberOverlayUrlState(previousHref);
   window.dispatchEvent(new window.Event('lolly:url-state'));
   return true;
 }

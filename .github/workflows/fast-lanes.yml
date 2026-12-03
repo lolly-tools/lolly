@@ -89,6 +89,8 @@ jobs:
         timeout-minutes: 5
         run: pnpm install --frozen-lockfile
       - name: Typecheck the web shell and its tests
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
         run: pnpm exec tsc -p shells/web && pnpm exec tsc -p shells/web/tsconfig.tests.json
       - name: No new first-party Biome diagnostics
         run: pnpm run lint:changed --all

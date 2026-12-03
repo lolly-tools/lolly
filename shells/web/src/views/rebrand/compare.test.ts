@@ -790,9 +790,9 @@ test('the overlay has no fill and no stroke at rest, a faint ring on hover, a fu
   assert.match(rest, /top: clamp\(12px, var\(--y\), 100% - 12px\);/);
   assert.match(rest, /min-width: 24px;/);
   // Hover only where a pointer hovers: on touch :hover sticks to the last object tapped.
-  assert.match(sheet, /@media \(hover: hover\) \{\s*\.rb-ov:hover,\s*\.rb-ph:hover \{ outline-color: color-mix\(in srgb, var\(--ui-color-selection-border\) 45%, transparent\); \}/);
+  assert.match(sheet, /@media \(hover: hover\) \{\s*\.rb-ov:hover,\s*\.rb-ph:hover \{ outline-color: color-mix\(in oklab, var\(--ui-color-selection-border\) 45%, transparent\); \}/);
   assert.equal((sheet.match(/\.rb-ov:hover/g) ?? []).length, 1, 'no unguarded hover rule');
-  assert.match(sheet, /\.rb-ov\[data-hint\] \{ outline-color: color-mix\(in srgb, var\(--ui-color-selection-border\) 45%/);
+  assert.match(sheet, /\.rb-ov\[data-hint\] \{ outline-color: color-mix\(in oklab, var\(--ui-color-selection-border\) 45%/);
   assert.match(sheet, /\.rb-ov\[aria-current="true"\],\s*\.rb-ph\[aria-current="true"\] \{ outline-color: var\(--ui-color-selection-border\); \}/, 'the full ring');
   // Its halo sits outside the ring only (inset -4px is the ring's outer edge), never inside it.
   assert.match(sheet, /\.rb-ov\[aria-current="true"\]::after,\s*\.rb-ph\[aria-current="true"\]::after \{[^}]*inset: -4px;[^}]*outline: 1px solid var\(--ui-color-surface-raised\);/);

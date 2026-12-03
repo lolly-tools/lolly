@@ -201,7 +201,7 @@ export interface StageNav {
   isUserZoomed(): boolean;
   sync(): void;
   /** Fit: the canvas, then the content union on top of it when the document has one. */
-  fit(): void;
+  fit(options?: { animate?: boolean }): void;
   /** Zoom to the current selection's AABB (Shift+2). No-op when nothing is selected. */
   fitSelection(): void;
   focusRect(x: number, y: number, w: number, h: number): void;
@@ -467,7 +467,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
       notifyZoom();
       return;
     }
-    const p = 1 - Math.pow(1 - t, 3);
+    const p = 1 - (1 - t) ** 3;
     scale = glideFrom.scale + (glideTarget.scale - glideFrom.scale) * p;
     tx = glideFrom.tx + (glideTarget.tx - glideFrom.tx) * p;
     ty = glideFrom.ty + (glideTarget.ty - glideFrom.ty) * p;
@@ -706,10 +706,10 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   // that HAS artboards, frame all of them (fitContent). No artboards - or no provider,
   // which is every tool but the canvas editors - and this is byte-for-byte what Fit
   // has always been.
-  function fit(): void {
+  function fit(options?: { animate?: boolean }): void {
     if (suspensions) { pendingFit = true; return; }
     const from: CameraPose = { scale, tx, ty };
-    const animate = shouldGlide();
+    const animate = options?.animate !== false && shouldGlide();
     cancelGlide(false);
     releaseBurstGeometry();
     scale = 1; tx = 0; ty = 0; contentFit = false; contentFloor = 1;

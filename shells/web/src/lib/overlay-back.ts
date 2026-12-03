@@ -73,12 +73,15 @@ let listening = false;
 /** Entries a closed overlay will pop on its deferred task and has not popped yet. */
 let pendingConsumes = 0;
 let workspaceHref: string | null = null;
+const workspaceRoutes = new Set<string>();
 const consumingEntries = new Set<StackEntry>();
 
 /** Keep address edits made over a dialog when its history entry is removed. */
-export function rememberOverlayUrlState(): void {
+export function rememberOverlayUrlState(previousHref?: string): void {
   if (!openStack.length && !pendingConsumes && !selfPops) return;
+  if (previousHref) workspaceRoutes.add(routeBase(previousHref));
   workspaceHref = window.location.href;
+  workspaceRoutes.add(routeBase(workspaceHref));
   for (const entry of [...openStack, ...consumingEntries]) entry.pushedHref = workspaceHref;
 }
 
@@ -90,7 +93,7 @@ export function routeBase(href: string): string {
 
 function restoreWorkspaceHref(): void {
   if (!workspaceHref) return;
-  if (routeBase(workspaceHref) !== routeBase(window.location.href)) { workspaceHref = null; return; }
+  if (!workspaceRoutes.has(routeBase(window.location.href))) { workspaceHref = null; workspaceRoutes.clear(); return; }
   window.history.replaceState(window.history.state, '', workspaceHref);
   window.dispatchEvent(new window.Event('lolly:url-state'));
 }
@@ -104,6 +107,7 @@ function notifySettled(): void {
   for (const resolve of [...settledWaiters]) resolve();
   if (openStack.length) return;
   workspaceHref = null;
+  workspaceRoutes.clear();
   for (const resolve of [...closedWaiters]) { closedWaiters.delete(resolve); resolve(); }
 }
 
@@ -173,6 +177,7 @@ const onNavEvent = (e: Event): void => {
     const entry = openStack[openStack.length - 1];
     if (!selfPops && entry && window.location.href !== entry.initialHref) {
       workspaceHref = null;
+      workspaceRoutes.clear();
       [...openStack].forEach(o => o.record.nav());
       return;
     }
@@ -185,6 +190,7 @@ const onNavEvent = (e: Event): void => {
     return;
   }
   workspaceHref = null;
+  workspaceRoutes.clear();
   // hashchange / lolly:navigate: the view underneath is being replaced, so every
   // body-mounted overlay goes with it. Snapshot the stack - each close splices
   // itself out of it, and a caller's onClose may open an overlay of its own.
@@ -206,7 +212,7 @@ export function overlayAbsorbsPopstate(): boolean {
   if (!listening) return false;
   const entry = openStack[openStack.length - 1];
   if (!selfPops && (!entry || window.location.href !== entry.initialHref)) return false;
-  return !workspaceHref || routeBase(workspaceHref) === routeBase(window.location.href);
+  return !workspaceHref || workspaceRoutes.has(routeBase(window.location.href));
 }
 
 /** Pop the entry this overlay pushed, so the next Back leaves the view rather than

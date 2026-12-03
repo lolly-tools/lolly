@@ -172,7 +172,7 @@ export function openProgress(opts: OpenProgressOpts = {}): OpenProgress {
     if (closed) return;
     closed = true;
     clearTimeout(timer);
-    modal?.close();
+    modal?.close(undefined, { immediate: true });
     modal = null;
     opts.onClose?.();
   };

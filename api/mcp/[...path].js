@@ -120616,7 +120616,7 @@ function swatchesFromColors(colors) {
   });
 }
 function withoutRoleTokens(record58) {
-  return Object.fromEntries(Object.entries(record58 ?? {}).filter(([path]) => !path.startsWith("color.role.") && !path.startsWith("color.chrome.")));
+  return Object.fromEntries(Object.entries(record58 ?? {}).filter(([path]) => !path.startsWith("color.role.") && !path.startsWith("color.colourway.") && !path.startsWith("color.chrome.")));
 }
 function sortedRecord(record58) {
   const out = {};

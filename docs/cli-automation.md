@@ -169,7 +169,7 @@ If your brand declares a spot ink that is a **finish** (a foil, an emboss, a spo
 `--spots=process` prints every spot **ink** with the four process inks, for one export. Each ink takes the CMYK build its design system gives it, so a CMYK PDF has only the cyan, magenta, yellow and black plates. Use the flag when a printer asks for a plain four-colour file from a design system that gives its colours spot inks, such as Lolly Demo:
 
 ```bash
-LOLLY_PROFILE=lolly-demo lolly run design --boxes-data=slides.json --export=pdf-cmyk --spots=process --output=four-colour.pdf
+LOLLY_PROFILE=lolly-demo lolly run design --boxes='[{"id":"page","kind":"frame","x":0,"y":0,"w":1200,"h":800,"bg":"#ffffff"}]' --export=pdf-cmyk --spots=process --output=four-colour.pdf
 ```
 
 A finish is not an ink, so it keeps its own plate with `--spots=process`. Printing a finish in process would put its black mask on the page. The CMYK TIFF and `eps-cmyk` already print every ink in process, so the flag does not change them. The flag is off by default. It is the same choice as `_spots=process` in a link and **Print spot inks as process** in the app. The file records nothing about the choice. Any value other than `process` is refused with exit `2`. `lolly preflight` takes the flag too, and then counts the four process plates and any finish plates, with no spot plates.
