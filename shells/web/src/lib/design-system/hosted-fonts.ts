@@ -31,7 +31,7 @@ export async function copyHostedFonts(host: HostedHost, base: string, system: De
     if (!resp.ok) throw new Error(`Pack font fetch failed: ${face.id} (${resp.status})`);
     const blob = await resp.blob();
     await verifyAssetChecksum(blob, face);
-    const notices = [...face.redistribution.notices];
+    const notices = [...(face.redistribution?.notices ?? [])];
     if (face.licenceFile) {
       const notice = await read(new URL(face.licenceFile, `${base}/`).href);
       if (!notice.ok) throw new Error(`Pack font notice fetch failed: ${face.id} (${notice.status})`);
