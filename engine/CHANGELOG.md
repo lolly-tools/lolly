@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.388.0
+
+- Page flow (plan 377). A Design grid container takes `$flow`: a cell box and cell templates, the smallest cell (`minCell`, px that scale with a `$responsive` page or held lengths such as `"60mm"`), the items, and `overflow: "pages"`. Staging solves the grid empty at the asked size, and its room inside its padding over the smallest cell gives a page's columns and rows, so one document answers A4 and A3 with different column counts. Items are placed first-fit in reading order with their own `layoutColumnSpan` and `layoutRowSpan`; an item with no room starts a copy of the artboard, laid to the right, whose layers take ids ending `-p2`, `-p3` and on, while each cell keeps the ids of its item's number. Each page is staged on its own, so every staging check holds on every page, and a field drives its layer on every page. A document with no `$responsive` flows at its artboard's own size and leaves stored geometry. The row cap holds over every page.
+- `stageDesignDocument` takes `flowItems` in place of a flow's own items, and `designFlowItemsFromTable` reads them from a table whose header lists the slots: an empty cell leaves that slot's layer out, and a column that is not a slot is refused. New exports `hasDesignFlow` and `designFlowItemsFromTable`.
+- New Design finding ids `flow.room` (an item, or one cell, has no room on a page at this size) and `flow.overflow` (the items need another page and the flow has no `overflow`), and the authoring note `authoring.flow`. `$flow` joins the design-authoring-v1 row keys and schema. Documents without `$flow` lower and stage as before; HostV1 is unchanged.
+
 ## 1.386.0
 
 - Rebrand leaves a colourway's restated roles (`color.colourway.*`) out of a design system's swatches, as it already leaves `color.role.*` and `color.chrome.*` out. A pack with colourways gave three generic inks, and a deck's body text could take the wrong one. The design system fingerprint of such a pack changes.

@@ -542,7 +542,13 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
 
   // Reserved params this shell cannot honour: refuse the ones whose absence would
   // change the physical artefact, warn about the rest (contract B6).
-  text = checkRunFlags({ ...cliFlags, ...params }, tool.manifest, { reject: rejectUnknown, tolerated: toleratedUnknown }) ?? text;
+  // `--rows=<file>` fills a Design document's `$flow` grid (plan 377); other tools keep their
+  // own `rows` input, and a link never chooses a file for the terminal to read.
+  const flowRows = tool.manifest.id === 'design' && params.rows !== undefined && !linkParams?.has('rows');
+  if (tool.manifest.id === 'design' && params.rows !== undefined && params.document !== undefined && linkParams?.has('rows'))
+    throw refused('--rows: the link sets this file, and a link cannot choose files for the CLI to read, so nothing was rendered. Type --rows=<path> after the link instead.', 'LINK_LOCAL_PATH');
+  if (flowRows && params.document === undefined) throw usageError('--rows fills the $flow grid of a Design document; add --document=<file>.', 'MISSING_FLAG');
+  text = checkRunFlags({ ...cliFlags, ...params }, tool.manifest, { reject: rejectUnknown, tolerated: flowRows ? new Set([...(toleratedUnknown ?? []), 'rows']) : toleratedUnknown }) ?? text;
 
   // --user-profile=path.json pre-fills bindToProfile inputs from the user's profile
   // (the bridge serves it via host.profile.get). Note the NAME: `--profile` is the
@@ -2410,13 +2416,15 @@ async function applyDesignDocument(
   let doc: unknown;
   try { doc = JSON.parse(text); } catch { throw usageError(`--document: ${path === '-' ? 'stdin' : path} is not JSON.`, 'BAD_FLAG_VALUE'); }
   const { lowerDesignDocument, authoringNoteLines, designFieldValues } = await import('./authoring.ts');
-  const samples = await lowerDesignDocument(doc, { what: '--document', file: designSystemFile, samplesOnly: true, size: requestedSize });
+  const flowItems = params.rows !== undefined ? await (await import('./flow-rows.ts')).readFlowRows(params.rows, doc) : undefined;
+  const samples = await lowerDesignDocument(doc, { what: '--document', file: designSystemFile, samplesOnly: true, size: requestedSize, ...(flowItems ? { flowItems } : {}) });
   const fields = await designFieldValues(params, samples.inputs);
-  const { hasDesignResponsive } = await import('@lolly/engine');
+  const { hasDesignFlow, hasDesignResponsive } = await import('@lolly/engine');
   const responsive = hasDesignResponsive(doc);
   if (responsive && !requestedSize && ['width', 'height', 'w', 'h'].some(key => params[key] !== undefined))
     throw usageError('A responsive document needs both width and height.', 'BAD_FLAG_VALUE');
-  const lowered = fields === undefined && !responsive ? samples : await lowerDesignDocument(doc, { what: '--document', fields, file: designSystemFile, size: requestedSize });
+  // A staged document is lowered again without samplesOnly, so its findings refuse the run.
+  const lowered = fields === undefined && !responsive && !hasDesignFlow(doc) ? samples : await lowerDesignDocument(doc, { what: '--document', fields, file: designSystemFile, size: requestedSize, ...(flowItems ? { flowItems } : {}) });
   if (responsive) {
     const { isToolUrl } = await import('@lolly/engine');
     for (const row of lowered.rows) {

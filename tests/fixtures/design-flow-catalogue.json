@@ -1,0 +1,35 @@
+{
+  "$responsive": { "reference": [794, 1123], "minType": "6pt", "serves": { "aspect": [0.6, 0.8], "shortSide": 500 } },
+  "boxes": [
+    { "id": "page", "$artboard": true, "w": 794, "h": 1123, "bg": "#ffffff",
+      "layout": "flex", "layoutDirection": "column", "layoutGapY": 24,
+      "layoutPadTop": 48, "layoutPadRight": 48, "layoutPadBottom": 48, "layoutPadLeft": 48 },
+    { "id": "heading", "$in": "page", "$style": "title", "layoutW": "fill", "layoutH": "hug",
+      "fontSize": 40, "lineHeight": 1.1, "weight": 700, "fg": "#1d2b36",
+      "text": "Northwind Pantry offers" },
+    { "id": "offers", "$in": "page", "kind": "box", "bg": "transparent",
+      "layout": "grid", "layoutW": "fill", "layoutH": "fill", "layoutGapX": 16, "layoutGapY": 16,
+      "$flow": {
+        "minCell": ["55mm", "70mm"],
+        "overflow": "pages",
+        "box": { "bg": "#f3efe7", "shape": "rounded", "radius": 12, "layoutGapY": 6,
+                 "layoutPadTop": 14, "layoutPadRight": 14, "layoutPadBottom": 14, "layoutPadLeft": 14 },
+        "cell": [
+          { "slot": "name", "$style": "subtitle", "layoutW": "fill", "layoutH": "hug",
+            "fontSize": 20, "lineHeight": 1.2, "weight": 700, "fg": "#1d2b36", "text": "Pears" },
+          { "slot": "price", "$style": "number", "layoutW": "fill", "layoutH": "hug",
+            "fontSize": 32, "lineHeight": 1.1, "weight": 700, "fg": "#a3392b", "text": "3.50" },
+          { "slot": "note", "$style": "caption", "layoutW": "fill", "layoutH": "hug",
+            "fontSize": 13, "lineHeight": 1.3, "fg": "#4a5560", "text": "per kilo" }
+        ],
+        "items": [
+          { "name": "Pears", "price": "3.50", "note": "per kilo" },
+          { "name": "Apples", "price": "2.90", "note": "per kilo" },
+          { "name": "Rolled oats", "price": "1.80", "note": "500 g bag" }
+        ]
+      } },
+    { "id": "footer", "$in": "page", "$style": "caption", "layoutW": "fill", "layoutH": "hug",
+      "fontSize": 13, "lineHeight": 1.3, "fg": "#4a5560",
+      "text": "Prices hold while stocks last." }
+  ]
+}

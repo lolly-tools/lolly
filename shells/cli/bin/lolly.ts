@@ -91,7 +91,7 @@ Usage:
                                            (default: as system context)
                                            lolly run <session.lolly> --help for more
   lolly run design --document=<design.json|-> [--export=png] [--output=file]
-                   [--field.<id>=value] [--fields=row.json]
+                   [--field.<id>=value] [--fields=row.json] [--rows=rows.csv]
                                            render a Design document; its authoring
                                            keys ($in, $style, $stack and the rest) are
                                            lowered to stored layers first

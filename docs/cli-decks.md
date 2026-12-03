@@ -190,6 +190,7 @@ You can also write a Lolly Design document by hand, or edit the one compose wrot
 - `$points` and `$d` draw a path in px;
 - `$stack`, `$grid` and `$table` lay out repeated rows;
 - `$responsive` and `$when` let one artboard lay itself out at each size the template serves ([One template, any size](#one-template-any-size)).
+- `$flow` repeats a cell for each row in a grid and carries the rows a page has no room for onto copies of the artboard.
 
 Before anything else reads the document, these keys are lowered to ordinary layers in canvas coordinates, with every text field written out. They are never stored. Text styles take their sizes and colours from the design system the command uses. A key that cannot be lowered is refused with exit `4` and the JSON pointer of the key, and `lolly check` reports it as `design.authoring.invalid`. The keys, the style rules and the layouts are in the agent skill's [Lolly Design reference](/info/skills/lolly/reference/design.md); the schema is `schemas/design-authoring-v1.schema.json`.
 
@@ -207,6 +208,14 @@ lolly run design --document=card.json --sizes=notice --file=tokens.json --output
 The record gives the size the template was drawn at, the smallest type allowed and the sizes the template serves. Lengths scale with the area of the canvas. A length written in millimetres, such as a 25 mm code, keeps its physical size. A layer's `$when` gives its arrangement for a portrait, a square or a landscape canvas, so a column can become a row. Nothing is stretched.
 
 A size the template does not serve is refused with the size, the layer and the rule, and the other sizes of a set are still drawn. So is type that would fall under the smallest size allowed, and content that no longer fits. A member set to fill the artboard fills it at every served size, so A4 and A3 in millimetres both pass from one template. A container takes its size from the layout, whatever width and height are stored on it, and a member left with no room at all is refused with `layout.no-room`.
+
+A grid in the template can carry `$flow`, a cell repeated for each row of a CSV file:
+
+```bash
+lolly run design --document=offers.json --rows=offers.csv --width=210 --height=297 --unit=mm --export=pdf --output=offers.pdf
+```
+
+The page size sets the columns and rows, from the room the grid has over the smallest cell the flow gives, so thirteen offers make two A4 pages or one A3 page from one document. The file's first row lists the cell's slots, and an empty cell leaves that layer out. A row with no room starts a copy of the artboard, whose layers take ids ending `-p2`, `-p3` and so on.
 
 `lolly check card.json` stages the document and then runs every family on the staged layers. It checks at `--size=<width>x<height>`, at every size of `--sizes=<size set>`, or at the size the template was drawn at when you give neither. Each finding carries `size`, and a size the template refuses appears as an error for that size while the other sizes are still checked. A document with no `$responsive` record draws only the sizes its own artboards have.
 

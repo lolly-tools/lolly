@@ -34,7 +34,8 @@
         "$field",
         "$text",
         "$line",
-        "$when"
+        "$when",
+        "$flow"
       ],
       "description": "The authoring keys a single row may carry. Any other key starting with $ is refused."
     },
@@ -73,7 +74,8 @@
         "$field",
         "$text",
         "$line",
-        "$when"
+        "$when",
+        "$flow"
       ],
       "description": "The authoring keys a macro template or item value may carry; the macro row holds $in."
     },
@@ -181,7 +183,8 @@
         "authoring.theme.unused",
         "authoring.frame.children",
         "authoring.colour.deferred",
-        "authoring.themes.unused"
+        "authoring.themes.unused",
+        "authoring.flow"
       ],
       "description": "The codes an expansion note carries."
     },
@@ -486,7 +489,8 @@
           "minLength": 1,
           "maxLength": 160
         },
-        "$when": { "$ref": "#/$defs/when" }
+        "$when": { "$ref": "#/$defs/when" },
+        "$flow": { "$ref": "#/$defs/flow" }
       },
       "not": {
         "required": [
@@ -648,7 +652,8 @@
           "minLength": 1,
           "maxLength": 160
         },
-        "$when": { "$ref": "#/$defs/when" }
+        "$when": { "$ref": "#/$defs/when" },
+        "$flow": { "not": {}, "description": "Page flow belongs on a grid row, never in a template." }
       },
       "not": {
         "anyOf": [
@@ -1042,6 +1047,55 @@
           }
         }
       }
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minCell", "cell"],
+      "description": "Page flow on a row whose layout is grid (plan 377): one cell per item, first-fit in reading order. The page size sets the columns and rows, the grid's room inside its padding over minCell. With overflow pages, an item with no room starts a copy of the artboard whose layers take ids ending -p2, -p3 and on.",
+      "properties": {
+        "minCell": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "oneOf": [
+              { "type": "number", "exclusiveMinimum": 0 },
+              { "type": "string", "pattern": "^\\s*(\\d+(\\.\\d*)?|\\.\\d+)\\s*(px|pt|pc|mm|cm|in)\\s*$" }
+            ]
+          },
+          "description": "The smallest cell as [width, height]: px that scale with a $responsive page, or held lengths such as 60mm."
+        },
+        "overflow": { "const": "pages" },
+        "box": {
+          "type": "object",
+          "propertyNames": { "anyOf": [{ "not": { "pattern": "^\\$" } }, { "const": "$when" }] },
+          "description": "The cell's own box: row fields and $when. A flex column filling its grid area unless it says otherwise; an id holds {i}."
+        },
+        "cell": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/template" },
+          "minItems": 1
+        },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/flowItem" }
+        }
+      }
+    },
+    "flowItem": {
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "properties": {
+            "layoutColumnSpan": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "string", "pattern": "^\\s*[1-9]\\d*\\s*$" }] },
+            "layoutRowSpan": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "string", "pattern": "^\\s*[1-9]\\d*\\s*$" }] }
+          },
+          "additionalProperties": { "$ref": "#/$defs/slotValue" }
+        }
+      ],
+      "description": "As a $grid item; an object may also give its cell's layoutColumnSpan and layoutRowSpan."
     },
     "tableColumn": {
       "oneOf": [

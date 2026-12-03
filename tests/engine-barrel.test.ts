@@ -18,6 +18,8 @@ const EXPECTED: readonly string[] = [
   'readToolDefaults', 'ToolDefaultsReading',
   'sizeSetsReading', 'sizeSetsReadingOf', 'SizeSetsReading', 'SizeSetProblem',
   'hasDesignResponsive', 'stageDesignDocument', 'DesignStageOptions', 'DesignStageResult', 'DesignStageFinding',
+  // Additive 1.388: page flow, a `$flow` grid across pages (plan 377).
+  'hasDesignFlow', 'designFlowItemsFromTable',
   'readCommunication', 'savedCommunication', 'communicationsReading', 'communicationsOf', 'communicationIssues',
   'CommunicationsReading', 'CommunicationProblem', 'CommunicationIssue', 'CommunicationV1',
   // Additive 1.357: baked animation clips in 3D Studio (clip time and the bounds sample times).
