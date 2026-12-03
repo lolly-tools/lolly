@@ -66,9 +66,6 @@ import { mountAssetPreviewStatus } from '../../lib/asset-preview-status.ts';
 import { appPathname } from '../../lib/any-site.ts';
 import { mountAssetFileList } from '../../components/asset-file-list.ts';
 
-/** Direction of an in-flight prev/next page turn, consumed on the next openDetails(). */
-let pendingPageDir: 'prev' | 'next' | null = null;
-
 /**
  * The rights rows of the details sheet (plan 253, section 7.1): who is credited,
  * under what licence, the exact credit to paste, and what using the work asks of
@@ -354,6 +351,9 @@ export function readAsset(dt: DetailsCtx): void {
   // outside click closes it; accepting an edit re-derives everything.
   dt.dCard = null;
 }
+
+/** Direction of an in-flight prev/next page turn, consumed on the next openDetails(). */
+let pendingPageDir: 'prev' | 'next' | null = null;
 
 /** The dialog's DOM, zoom state and controls. */
 export function buildSheet(dt: DetailsCtx): void {
