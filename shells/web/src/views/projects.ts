@@ -2850,9 +2850,7 @@ export async function mountProjects(
   // live tap claimed) exits results mode in place.
   releaseSearch = claimSearchBar({
     placeholder: searchPlaceholder(),
-    value: query,
-    // Type-to-find on desktop fine-pointer viewports (skipped when ?create=team opens the create form).
-    autoFocus: new URLSearchParams(opts.params || '').get('create') !== 'team',
+    value: query, autoFocus: new URLSearchParams(opts.params || '').get('create') !== 'team',
     // Live subtree filter (plans/133 WP-9, the catalog's dual pattern): typing
     // still feeds the spotlight overlay on top (ROUTE_DOMAIN projects is 'live'
     // now, same as catalog), and the grid behind live-filters through the SAME
