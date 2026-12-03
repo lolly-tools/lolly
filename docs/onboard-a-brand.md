@@ -46,16 +46,13 @@ Unpack looks for marks on the first 40 pages of a PDF and takes 40 at most. When
 
 ### Clean a lifted mark
 
-A mark lifted from a PDF is cropped to the mark, but the file can still hold parts of the page. Open the SVG in a vector editor before you place the mark, and look for these:
+A mark lifted from a PDF holds the mark's own shapes, any other shape wholly inside its box and any text set inside its box. Unpack leaves out the page's other text, the page background and any picture under the mark. Open the SVG in a vector editor before you place the mark, and look for these:
 
 | Look for | Why it is there | What to do |
 | --- | --- | --- |
-| Text | Words from the page around the mark | Delete the text |
-| A rectangle the size of the page | The page background | Delete the rectangle, so the mark sits on any ground |
-| A picture | A texture or photo from the page | Delete the picture. A mark that needs the picture is not a vector logo |
+| Text | Words set inside the mark's box, such as a trademark sign | Keep the text or delete the text, as the standards say |
+| A picture | A texture or photo inside the mark's box | Delete the picture. A mark that needs the picture is not a vector logo |
 | Colours a little off the standards | The PDF stores print colours, and Unpack converts them for the screen | Set each fill to the HEX value the standards give |
-
-**Not yet:** Unpack does not clean a lifted mark. **Until then:** clean each file by hand before you place the mark.
 
 ### Files Unpack does not read
 

@@ -36,6 +36,7 @@ import {
   type CullWindow, type PdfExtent,
 } from '../engine/src/pdf-svg.ts';
 import type { PdfNode } from '../engine/src/pdf-map.ts';
+import { cleanMarkNodes } from '../engine/src/pdf-artwork.ts';
 
 const PAGE = { width: 1000, height: 2000 };
 
@@ -1124,4 +1125,39 @@ test('fuzz: random windows over random nodes never throw and never invent nodes'
     for (const n of res.nodes) assert.ok(nodes.includes(n));
     assert.equal(res.total, nodes.length);
   }
+});
+
+// ── plan 380: a clean mark draws less than the window cut, never more ────────
+// A lifted mark used to be the window: every node the cull kept. It now draws its
+// members, shapes wholly inside its box and text anchored inside its box
+// (engine/src/pdf-artwork.ts cleanMarkNodes). The oracle above reads what the
+// serializer wrote, so it can say independently that a kept shape's ink stays
+// inside the box.
+
+test('oracle: a clean mark draws its members, and otherwise only what the window cut keeps and the box holds', () => {
+  const rnd = prng(0x380);
+  let inside = 0;
+  let anchored = 0;
+  for (let iter = 0; iter < 300; iter++) {
+    const nodes = Array.from({ length: 14 }, () => randomNode(rnd));
+    const win: CullWindow = { x: rnd() * PAGE.width, y: rnd() * PAGE.height, width: 10 + rnd() * 500, height: 10 + rnd() * 500 };
+    const wb = winBox(win);
+    const members = [0, ...Array.from({ length: 13 }, (_, i) => i + 1).filter(() => rnd() < 0.2)];
+    const clean = cleanMarkNodes(nodes, { indices: members, rect: wb }, wb);
+    const kept = new Set(cullPdfNodes(nodes, win).nodes);
+    assert.deepEqual(clean.draw, [...clean.draw].sort((a, b) => a - b), `iter ${iter}: paint order`);
+    for (const m of members) assert.ok(clean.draw.includes(m), `iter ${iter}: member ${m} must be drawn`);
+    for (const i of clean.draw) {
+      if (members.includes(i)) continue;
+      const n = nodes[i]!;
+      assert.ok(kept.has(n), `iter ${iter}: drew a node the window cut drops: ${JSON.stringify(n)}`);
+      if (n.kind === 'text') { anchored++; continue; }   // anchored inside; the run itself may carry on past the box
+      inside++;
+      const mb = markupBbox(n);
+      if (mb) assert.ok(contains(wb, mb), `iter ${iter}: kept ink ${JSON.stringify(mb)} outside the box ${JSON.stringify(wb)}`);
+    }
+    const left = nodes.length - clean.draw.length;
+    assert.ok(clean.dropped.text + clean.dropped.background + clean.dropped.pictures <= left, `iter ${iter}: counted more than was left out`);
+  }
+  assert.ok(inside > 20 && anchored > 5, `the corpus reaches both rules: ${inside} shapes inside, ${anchored} runs anchored`);
 });

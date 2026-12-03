@@ -93,6 +93,38 @@ test('Unpack ignores obsolete reads and exposes working keyboard tabs', async (s
       assert.equal(view.querySelector('[data-panel="vectors"]')!.querySelectorAll('[data-logos-vector]').length, 1);
     });
 
+    await suite.test('a PDF says which pages its marks came from, and More marks reads the rest of that window', async () => {
+      // Plan 380: two distinct marks on each of 45 pages. The listing reads the first
+      // 40 pages and stops at 40 marks, so the panel says so and offers More marks.
+      const { PDFDocument, rgb } = await import('pdf-lib');
+      const pdf = await PDFDocument.create();
+      for (let i = 0; i < 45; i++) {
+        const page = pdf.addPage([500, 500]);
+        for (const [x, y, blue] of [[100, 100, 0.5], [350, 350, 0.9]] as const) {
+          page.drawCircle({ x, y, size: 20 + i, color: rgb(0.1, 0.3, blue) });
+          page.drawCircle({ x: x + 15, y, size: 12, color: rgb(0.3, 0.5, 0.2) });
+        }
+      }
+      open(new File([await pdf.save()], 'harbour-shire.pdf', { type: 'application/pdf' }));
+      for (let i = 0; i < 400 && !/harbour-shire\.pdf/.test(view.querySelector('.pdfx-file')?.textContent ?? ''); i++) await tick();
+      const logos = view.querySelector<HTMLElement>('[data-panel="vectors"]')!;
+      const count = (): string | null | undefined => view.querySelector('[role="tab"][data-tab="vectors"] .pdfx-tab-n')?.textContent;
+      assert.equal(logos.querySelector('.pdfx-sum')?.textContent, 'Pages 1 to 40 of 45.');
+      assert.equal(count(), '40');
+      const more = logos.querySelector<HTMLButtonElement>('[data-more-marks]')!;
+      assert.equal(more.textContent, 'More marks');
+      assert.equal(more.parentElement, logos.querySelector('.pdfx-assets'), 'the button sits in the grid, after the last tile');
+      assert.equal(more.previousElementSibling?.getAttribute('data-vector'), '39');
+      more.click();
+      assert.equal(more.textContent, 'Reading…');
+      assert.equal(more.getAttribute('aria-disabled'), 'true');
+      for (let i = 0; i < 400 && count() !== '80'; i++) await tick();
+      assert.equal(count(), '80');
+      assert.equal(logos.querySelectorAll('[data-vector]').length, 80);
+      assert.equal(view.querySelector('[data-more-marks]'), null, 'the button goes when the window has no more marks');
+      assert.equal(logos.querySelector('.pdfx-sum')?.textContent, 'Pages 1 to 40 of 45.');
+    });
+
     await suite.test('unmount invalidates pending work and releases the result', async () => {
       const old = deferred('after-unmount.svg'); open(old.file); await old.started;
       view._cleanup?.(); old.release(); await tick(); await tick();

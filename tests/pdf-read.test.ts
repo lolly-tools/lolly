@@ -26,6 +26,7 @@ import {
   describePdfImageIssue,
   readPdfStructOrder,
   pdfVectorsOnPage,
+  pdfMarksOnPage,
   pdfTextLines,
   pdfPageScanned,
   markPdfArtifactSpans,
@@ -46,7 +47,7 @@ import { cullPdfNodes, pdfNodesToSvg } from '../engine/src/pdf-svg.ts';
 import { interpretPdfPage } from '../engine/src/pdf-map.ts';
 import { extractPageText } from '../engine/src/pdf-text.ts';
 import { zlibSync } from 'fflate';
-import { PDFDict, PDFDocument, PDFName, type PDFContext, type PDFObject } from 'pdf-lib';
+import { PDFDict, PDFDocument, PDFName, StandardFonts, rgb, type PDFContext, type PDFObject } from 'pdf-lib';
 import { buildProbePdf, type ProbeDict } from '../scripts/build-rebrand-pdf-fixtures.ts';
 import { buildShading } from '../shells/web/src/lib/pdf-objects.ts';
 
@@ -616,4 +617,155 @@ test('a line\'s runs join into the words the engine\'s text extraction reads', a
     const lines = pdfTextLines(page.nodes).map((line) => pdfLineRunTexts(line).join('')).join(' ');
     assert.equal(lines, engine, widthsOf ? 'measured' : 'estimated');
   }
+});
+
+// ─── clean marks and kinds (plan 380) ────────────────────────────────────────
+// One invented organisation's guidelines, a page a case: a mark beside body
+// text, on a page rectangle with a tinted member, over a photograph, then a table
+// and a paragraph set in outlines. The old cut kept every node that touched the
+// mark's window; a clean mark draws its own nodes and nothing else.
+
+const MARK_BACK = 'M 0 0 C 40 0 60 20 60 50 C 60 80 40 100 0 100 Z';
+const MARK_FRONT = 'M 10 10 C 40 10 50 30 50 50 C 50 70 40 90 10 90 Z';
+const BODY = 'Harbour Shire Water keeps the rivers clean and the taps running.';
+
+async function guidelinesPdf(): Promise<Uint8Array> {
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const png = await NODE_PDF_IMAGE_CODEC.encodePng({ width: 4, height: 4, data: new Uint8ClampedArray(64).fill(180) });
+  const photo = await pdf.embedPng(png!);
+  const navy = rgb(0.043, 0.239, 0.361);
+  const mark = (page: ReturnType<typeof pdf.addPage>, back: Parameters<typeof page.drawSvgPath>[1], front: Parameters<typeof page.drawSvgPath>[1]): void => {
+    page.drawSvgPath(MARK_BACK, { x: 40, y: 360, ...back });
+    page.drawSvgPath(MARK_FRONT, { x: 40, y: 360, ...front });
+  };
+  // 1. Beside body text, with a small caption that runs into the mark's box.
+  let page = pdf.addPage([600, 400]);
+  mark(page, { color: navy }, { color: rgb(0.2, 0.7, 0.55) });
+  for (let i = 0; i < 6; i++) page.drawText(BODY, { x: 110, y: 340 - i * 14, size: 11, font });
+  page.drawText('Primary mark', { x: 20, y: 253, size: 7, font });
+  // 2. A reverse mark on a page rectangle; its back shape is white at 40%.
+  page = pdf.addPage([600, 400]);
+  page.drawRectangle({ x: 0, y: 0, width: 600, height: 400, color: navy });
+  mark(page, { color: rgb(1, 1, 1), opacity: 0.4 }, { color: rgb(1, 1, 1) });
+  // 3. Over a photograph that fills the page.
+  page = pdf.addPage([600, 400]);
+  page.drawImage(photo, { x: 0, y: 0, width: 600, height: 400 });
+  mark(page, { color: navy }, { color: rgb(0.2, 0.7, 0.55) });
+  // 4. A table of coloured cells.
+  page = pdf.addPage([600, 400]);
+  const cells = [rgb(0.9, 0.2, 0.2), rgb(0.2, 0.6, 0.9), rgb(0.95, 0.8, 0.2)];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+    page.drawRectangle({ x: 40 + c * 60, y: 300 - r * 20, width: 58, height: 18, color: cells[(r + c) % 3]! });
+  }
+  // 5. A paragraph whose letters were turned into outlines.
+  page = pdf.addPage([600, 400]);
+  for (let row = 0; row < 3; row++) {
+    let x = 40;
+    for (let g = 0; g < 14; g++) {
+      const w = 3 + (g * 7) % 5;
+      page.drawSvgPath(`M 0 0 C ${w} 0 ${w} 10 0 10 Z`, { x, y: 300 - row * 14, color: rgb(0.1, 0.1, 0.1) });
+      x += w + 2;
+    }
+  }
+  return pdf.save();
+}
+
+/** Draw the page with only the chosen nodes, or with the old window cut when `draw` is ignored.
+ *  Every picture stands in as the same small data URI. */
+const drawOnly = (page: ReturnType<typeof interpretPdfDocPage>, honour = true) => {
+  const images = Object.fromEntries(page.nodes.filter((n) => n._imageXObject).map((n) => [n._imageXObject!, 'data:image/png;base64,AAAA']));
+  return async (cull: Parameters<typeof cullPdfNodes>[1], idPrefix: string, draw?: readonly number[]): Promise<string> =>
+    pdfNodesToSvg(honour && draw ? page.nodes.filter((_, i) => draw.includes(i)) : cullPdfNodes(page.nodes, cull).nodes,
+      { width: page.width, height: page.height, images, idPrefix });
+};
+
+test('a mark beside body text comes out with no text in the file', async () => {
+  const doc = await loadPdfDocument(await guidelinesPdf());
+  const page = interpretPdfDocPage(doc, 0);
+  const [old] = await pdfVectorsOnPage(page, 0, 0, drawOnly(page, false));
+  assert.match(old!.svg, /<text/, 'the window cut kept the paragraph level with the mark');
+  const [mark] = await pdfVectorsOnPage(page, 0, 0, drawOnly(page));
+  assert.doesNotMatch(mark!.svg, /<text/);
+  assert.equal((mark!.svg.match(/<path/g) ?? []).length, 2);
+  assert.equal(mark!.markKind, 'logo');
+  assert.deepEqual(mark!.dropped, { text: 1, background: 0, pictures: 0 }, 'the caption reached into the box');
+  assert.equal(mark!.ground, undefined, 'nothing is painted under the mark');
+});
+
+test('a mark on a page rectangle reports the ground, draws no rectangle and keeps its tint', async () => {
+  const doc = await loadPdfDocument(await guidelinesPdf());
+  const page = interpretPdfDocPage(doc, 1);
+  const [mark] = await pdfVectorsOnPage(page, 1, 0, drawOnly(page));
+  assert.doesNotMatch(mark!.svg, /<rect/);
+  assert.match(mark!.svg, /fill="#ffffff" opacity="0\.4"/, 'the tinted member keeps its opacity');
+  assert.equal(mark!.ground, '#0b3d5c');
+  assert.deepEqual(mark!.dropped, { text: 0, background: 1, pictures: 0 });
+});
+
+test('a mark over a photograph leaves the photograph out', async () => {
+  const doc = await loadPdfDocument(await guidelinesPdf());
+  const page = interpretPdfDocPage(doc, 2);
+  const [old] = await pdfVectorsOnPage(page, 2, 0, drawOnly(page, false));
+  assert.match(old!.svg, /<image/, 'the window cut carried the photograph');
+  const [mark] = await pdfVectorsOnPage(page, 2, 0, drawOnly(page));
+  assert.doesNotMatch(mark!.svg, /<image/);
+  assert.deepEqual(mark!.dropped, { text: 0, background: 0, pictures: 1 });
+  assert.equal(mark!.ground, undefined, 'a picture under the mark is not a colour');
+  assert.equal(mark!.pictures, 0);
+});
+
+test('a table and an outlined paragraph are listed as what they are, never as logos', async () => {
+  const doc = await loadPdfDocument(await guidelinesPdf());
+  const kinds: Array<string | undefined> = [];
+  for (const index of [3, 4]) {
+    const page = interpretPdfDocPage(doc, index);
+    const marks = await pdfVectorsOnPage(page, index, 0, drawOnly(page));
+    assert.equal(marks.length, 1);
+    kinds.push(marks[0]!.markKind);
+  }
+  assert.deepEqual(kinds, ['table', 'outlined-text']);
+});
+
+test('pdfMarksOnPage gives each mark its cut and a key that is equal for a repeat', async () => {
+  const doc = await loadPdfDocument(await guidelinesPdf());
+  const [first] = pdfMarksOnPage(interpretPdfDocPage(doc, 0));
+  const [again] = pdfMarksOnPage(interpretPdfDocPage(doc, 2));
+  assert.deepEqual(first!.window, { x: 38, y: 38, width: 64, height: 104 });
+  assert.equal(first!.key, again!.key, 'the same mark on another page keys the same');
+  assert.equal(first!.index, 0);
+});
+
+// ─── print values (plan 380) ─────────────────────────────────────────────────
+
+test('the walk reads /ColorSpace resources so a page keeps its CMYK, ICC and spot values', async () => {
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([200, 200]);
+  const ctx = pdf.context;
+  const icc = ctx.register(ctx.flateStream('a profile the reader does not need to parse', { N: 4 }));
+  const tint = ctx.register(ctx.obj({ FunctionType: 2, Domain: [0, 1], C0: [0, 0, 0, 0], C1: [1, 0.75, 0, 0], N: 1 }));
+  page.node.set(PDFName.of('Resources'), ctx.obj({
+    ColorSpace: {
+      CS0: [PDFName.of('ICCBased'), icc],
+      CS1: [PDFName.of('Separation'), PDFName.of('Lolly Demo Lake'), PDFName.of('DeviceCMYK'), tint],
+      CS2: [PDFName.of('DeviceN'), [PDFName.of('Cyan'), PDFName.of('Harbour Teal')], PDFName.of('DeviceCMYK'), tint],
+      CS3: [PDFName.of('Unheard'), 7],
+    },
+  }));
+  page.node.set(PDFName.of('Contents'), ctx.register(ctx.flateStream(
+    '1 0.75 0 0 k 10 10 50 50 re f /CS0 cs 0.72 0 0.55 0 scn 70 10 50 50 re f /CS1 cs 1 scn 130 10 50 50 re f 0.2 0.4 0.6 rg 10 70 50 50 re f')));
+  const doc = await loadPdfDocument(await pdf.save());
+  const read = interpretPdfDocPage(doc, 0);
+  assert.deepEqual(read.nodes.map((n) => n.fillSource ?? null), [
+    { space: 'DeviceCMYK', values: [1, 0.75, 0, 0] },
+    { space: 'ICCBased', values: [0.72, 0, 0.55, 0] },
+    { space: 'Separation', values: [1], spot: 'Lolly Demo Lake' },
+    null,
+  ]);
+  const resources = makePdfWalk(doc.context, new Map(), () => {}).resources(page.node.get(PDFName.of('Resources')), 0);
+  assert.deepEqual(resources.colorSpaces, {
+    CS0: { family: 'ICCBased', n: 4 },
+    CS1: { family: 'Separation', n: 1, spot: 'Lolly Demo Lake' },
+    CS2: { family: 'DeviceN', n: 2, spot: 'Harbour Teal' },
+  }, 'a space the reader does not know is left out');
 });

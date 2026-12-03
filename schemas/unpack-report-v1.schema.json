@@ -44,7 +44,8 @@
       "type": "object", "additionalProperties": false, "required": ["space", "values"],
       "properties": {
         "space": { "type": "string", "minLength": 1 },
-        "values": { "type": "array", "items": { "type": "number" }, "minItems": 1 }
+        "values": { "type": "array", "items": { "type": "number" }, "minItems": 1 },
+        "spot": { "type": "string", "minLength": 1 }
       }
     },
     "fill": {

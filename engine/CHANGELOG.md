@@ -6,6 +6,22 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.394.0
+
+- New `engine/src/color-table.ts` (plan 380): `readColorTable` reads the colour table a standards document prints from positioned lines of text and the filled rectangles beside them. A swatch is a name with stated values (`HEX #RRGGBB`, `R n G n B n`, `C n M n Y n K n`, `PMS` or `Pantone` with a code); `hexFrom` says whether the hex was stated, worked out from stated RGB or taken from the rectangle (`drawn`), a stated value winning. The rectangle's print colour rides along as `drawn`, with `agrees` when the two can be compared. The same name with other values on another page is a second row. Caps are named constants, the reader never throws, and a `color-table` fuzz target and a parser register entry cover it.
+- The shared PDF handle gains `listSwatches`, and `lolly unpack` writes the swatches into `unpack-report-v1` when the pages read hold a colour table. HostV1 is unchanged.
+
+## 1.393.0
+
+- The PDF interpreter tracks the colour space `cs` and `CS` choose (plan 380). A fill or stroke set in DeviceCMYK, a four-channel ICC space, a Separation or a DeviceN keeps the colour as the document stated it on the node, additively: `fillSource` and `strokeSource` (`PdfPaintSource`: the space, the operands and a spot colourant's name). Text keeps the fill it was set in. The page's `/ColorSpace` resources arrive through the new optional `PdfResources.colorSpaces` (`PdfColorSpace`). The hex every reader paints is unchanged; a Separation still paints as before until the profile conversion step (decision D3).
+- `findVectorArtwork` gives each fill its print colour beside it (`fillSources`). `unpack-report-v1` gains an optional `spot` on a paint, and `lolly unpack` writes a fill's `source` when the hex was converted from ink. HostV1 is unchanged.
+
+## 1.392.0
+
+- `findVectorArtwork` gives each cluster a `kind` (`logo`, `table`, `outlined-text`, `panel` or `drawing`), a `score` from 0 to 1, a plain `why` and whether body text runs into the cluster (plan 380). Which clusters are found, their members, boxes, fills and order are unchanged, so Rebrand's PDF source keeps its marks. `ARTWORK_KINDS`, `ARTWORK_LOGO_SCORE` and `ARTWORK_REPEAT_PAGES` name the vocabulary and the two thresholds.
+- `settleArtwork` counts the pages a cluster was found on: each further page adds to the score, up to three. A drawing on three pages or more is a logo; a table, outlined text and a panel keep their kind however often they repeat, so a running header stays what it is.
+- `cleanMarkNodes` chooses what a lifted mark draws: its members, every shape wholly inside its box and text anchored inside its box. It reports the flat colour under the mark as `ground` without drawing it, counts the text, background shapes and pictures it leaves out, and counts the pictures it keeps. Member opacity is kept. Unpack's marks and `lolly unpack`'s mark files change; `pageToSvg`, Design's PDF import and the docs-shot path are unchanged. HostV1 is unchanged.
+
 ## 1.391.0
 
 - What one size of a size set draws moves from the terminal into the engine (plan 377), so the web app's Batch view gives the terminal's answers: `sizeParams` (width, height, unit and dpi as URL-mode strings, 300 dpi when the size states none), `sizeDescription`, `designFramePages` (the frame ids a saved Design session renders as pages, in page order) and `sizeFrame`, which picks the page a size draws or throws a `SizeRefusal` with a `kind` (`fixed-size`, `no-artboard` or `format`). The terminal's messages and exit codes are unchanged. HostV1 is unchanged.

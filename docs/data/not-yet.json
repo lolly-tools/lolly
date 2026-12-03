@@ -282,17 +282,6 @@
       "review": "shells/web/src/views/pdf-extract.ts always requests vectors from the first pages, capped at 40, without a range control."
     },
     {
-      "id": "unpack-clean-mark",
-      "page": "onboard-a-brand",
-      "sentence": "Unpack does not clean a lifted mark.",
-      "retiredBy": [
-        "plan 380 M3"
-      ],
-      "shipped": false,
-      "stillTrue": null,
-      "review": "packages/node-shell/src/pdf-unpack.ts: listVectors takes vectorsOnPage output as extracted. Unpack offers no cleanup operation for a lifted mark."
-    },
-    {
       "id": "unpack-refusal-reason",
       "page": "onboard-a-brand",
       "sentence": "the message for a file Unpack cannot read does not always give the true reason.",

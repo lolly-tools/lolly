@@ -777,3 +777,55 @@ test('cap and join survive q/Q like the rest of the graphics state', () => {
   assert.equal(n[0]?._vectorStroke?.cap, 'square', 'inside q');
   assert.equal(n[1]?._vectorStroke?.cap, 'round', 'restored after Q');
 });
+
+// ── print values (plan 380) ───────────────────────────────────────────────────
+// The hex a screen gets from print ink is a conversion. The colour as the document
+// stated it rides on the node beside the hex: the space, the operands and a spot
+// colourant's name. The hex itself is unchanged until the profile step.
+
+const PRINT_SPACES: Partial<PdfPageInput> = {
+  colorSpaces: {
+    Press: { family: 'ICCBased', n: 4 },
+    Screen: { family: 'ICCBased', n: 3 },
+    Lake: { family: 'Separation', n: 1, spot: 'Lolly Demo Lake' },
+    Solo: { family: 'DeviceN', n: 1, spot: 'Lolly Demo Lake' },
+  },
+};
+
+test('a DeviceCMYK fill keeps its values beside the converted hex', () => {
+  const [box] = page('1 0.75 0 0 k 0 0 10 10 re f');
+  assert.equal(box.fill, '#0040ff', 'the hex is the same conversion as before');
+  assert.deepEqual(box.fillSource, { space: 'DeviceCMYK', values: [1, 0.75, 0, 0] });
+});
+
+test('a four-channel ICC space keeps its values; a three-channel one is a screen colour', () => {
+  const [press, screen] = page('/Press cs 0.72 0 0.55 0 scn 0 0 10 10 re f /Screen cs 0.2 0.4 0.6 scn 20 0 10 10 re f', PRINT_SPACES);
+  assert.deepEqual(press.fillSource, { space: 'ICCBased', values: [0.72, 0, 0.55, 0] });
+  assert.equal(screen.fill, '#336699');
+  assert.equal(screen.fillSource, undefined);
+});
+
+test('a spot colour keeps its colourant name and tint', () => {
+  const [spot, solo] = page('/Lake cs 0.4 scn 0 0 10 10 re f /Solo cs 0.5 scn 20 0 10 10 re f', PRINT_SPACES);
+  assert.deepEqual(spot.fillSource, { space: 'Separation', values: [0.4], spot: 'Lolly Demo Lake' });
+  assert.deepEqual(solo.fillSource, { space: 'DeviceN', values: [0.5], spot: 'Lolly Demo Lake' });
+});
+
+test('print values follow strokes, text, q and Q, and a form, and stop at a screen colour', () => {
+  const nodes = page('0 0 0 1 K 2 w 5 5 m 40 5 l S q 1 0 0 0 k BT /F1 12 Tf 10 100 Td (Ink) Tj ET Q 10 150 20 20 re f 0 0 1 rg 50 150 20 20 re f');
+  assert.deepEqual(nodes[0]._vectorStroke?.color && nodes[0].strokeSource, { space: 'DeviceCMYK', values: [0, 0, 0, 1] });
+  assert.deepEqual(nodes[1].fillSource, { space: 'DeviceCMYK', values: [1, 0, 0, 0] }, 'text keeps the fill it was set in');
+  assert.equal(nodes[2].fillSource, undefined, 'Q restores the default black, which is not ink');
+  assert.equal(nodes[3].fillSource, undefined);
+  const form = page('0.1 0.2 0.3 0.4 k /Fm0 Do', { xobjects: { Fm0: { kind: 'form', content: '0 0 10 10 re f' } } });
+  assert.deepEqual(form[0].fillSource, { space: 'DeviceCMYK', values: [0.1, 0.2, 0.3, 0.4] }, 'a form inherits the colour in force');
+});
+
+test('cs alone changes no paint, and an unknown space keeps no values', () => {
+  const [kept, unknown] = page('1 0 0 rg /Press cs 0 0 10 10 re f /Nowhere cs 0.5 scn 20 0 10 10 re f', PRINT_SPACES);
+  assert.equal(kept.fill, '#ff0000');
+  assert.equal(kept.fillSource, undefined);
+  assert.equal(unknown.fillSource, undefined);
+  const [proto] = page('/__proto__ cs 1 0 0 0 scn 0 0 10 10 re f', PRINT_SPACES);
+  assert.deepEqual(proto.fillSource, { space: 'DeviceCMYK', values: [1, 0, 0, 0] }, 'a name that is not a resource falls back to the operand count');
+});
