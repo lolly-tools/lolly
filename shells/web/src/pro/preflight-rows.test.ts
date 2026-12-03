@@ -19,11 +19,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { planBatch, printSettingsFor, type BatchRow } from './batch.ts';
+import { planBatch, printSettingsFor, rowsAtSizes, type BatchRow } from './batch.ts';
 import {
-  RUN_LEVEL_IDS, createBatchRowCheck, preflightJobForRow, preflightRow, rowSize,
-  skippedFindings, toPreflightManifest, type BatchPreflightEnv,
+  RUN_LEVEL_IDS, blockingProblems, createBatchRowCheck, preflightJobForRow, preflightRow, rowSize,
+  skippedFindings, statedOutputName, toPreflightManifest, type BatchPreflightEnv,
 } from './preflight-rows.ts';
+import { rowFieldColumns } from './model.ts';
+import { DESIGN_MANIFEST, noticeSession } from './__fixtures__/design-notice.ts';
 import { chooseFormat } from './render-export.ts';
 import { rowFromToolSession } from './folder-rows.ts';
 import { chooseFormat as chooseToolFormat } from '../bridge/tool-loader.ts';
@@ -416,4 +418,85 @@ test('a dropped row’s findings survive as an identity-keyed channel', async ()
   assert.equal(dropped[0]!.uid, 'r1');
   assert.equal(dropped[0]!.srcIndex, 0, 'the source position rides inside the finding itself');
   assert.equal(dropped[0]!.items[0]!.id, 'collect.row-not-rendered');
+});
+
+// ── Plan 377: problems that stop the run before the first file ────────────────
+
+const fieldKey = (values: Record<string, unknown>, id: string): string => rowFieldColumns(values).find(c => c.fieldId === id)!.key;
+
+/** Plan the rows as the grid does: check with the grid's row numbers, every tool exportable. */
+async function planned(rows: BatchRow[], manifests: Record<string, unknown>, run = { format: 'png' }, source?: Map<string, number>) {
+  const getTool = async (id: string) => ({ manifest: (manifests[id] ?? manifestOf()) as never });
+  const { check } = await createBatchRowCheck(rows, {}, run, { getTool });
+  return planBatch<Finding>(rows, {
+    check: (row, index, ctx) => check(row, index, { ...ctx, srcIndex: source?.get(row.uid!) ?? ctx.srcIndex }),
+    getTool, isExportable: () => true,
+  });
+}
+
+test('plan 377: every bad row is listed before drawing, with the row and the field', async () => {
+  const blank = noticeSession();
+  blank[fieldKey(blank, 'headline')] = '';
+  const rows: BatchRow[] = [
+    { uid: 'a', toolId: 'design', values: noticeSession(), filename: 'Notice' },
+    { uid: 'b', toolId: 'design', values: blank },
+    { uid: 'c', toolId: 'design', values: noticeSession(), filename: 'notice.png' },
+    { uid: 'd', toolId: 'design', values: { ...noticeSession(), s: '9' } },
+    { uid: 'e', toolId: 'design', values: { ...noticeSession(), s: 'strip' }, filename: 'notice', format: 'svg' },
+  ];
+  const plan = await planned(rows, { design: DESIGN_MANIFEST });
+  assert.deepEqual(blockingProblems(plan), [
+    'Row 1: another row is also saved as notice.png.',
+    'Row 2, Headline: needs a value.',
+    'Row 3: another row is also saved as notice.png.',
+    'Row 4, Page: this document has no page 9.',
+  ]);
+  assert.equal(plan.findings.flatMap(f => f.items).find(f => f.id === 'collect.field-value')!.severity, 'error');
+  // A grid with nothing wrong may start.
+  assert.deepEqual(blockingProblems(await planned([rows[0]!, rows[4]!], { design: DESIGN_MANIFEST })), []);
+});
+
+test('plan 377: a stated file name is compared as the run writes it', () => {
+  assert.equal(statedOutputName({ toolId: 'x', values: {}, filename: ' Spring Notice.PNG ' }, 'png'), 'spring-notice.png');
+  assert.equal(statedOutputName({ toolId: 'x', values: {}, filename: 'card', size: { id: 'door-card', width: 148, height: 210, unit: 'mm' } }, 'pdf-cmyk'), 'card-door-card.pdf');
+  assert.equal(statedOutputName({ toolId: 'x', values: {} }, 'png'), null);
+});
+
+test('plan 377: a size set draws every row at every size, and refuses a size by name', async () => {
+  const sizes = [
+    { id: 'social-square', width: 1080, height: 1080, unit: 'px' as const },
+    { id: 'banner', label: 'Banner', width: 1500, height: 500, unit: 'px' as const },
+    { id: 'door-card', label: 'Door card', width: 148, height: 210, unit: 'mm' as const, dpi: 300 },
+  ];
+  const source: BatchRow[] = [
+    { uid: 'a', toolId: 'design', values: noticeSession() },
+    { uid: 'b', toolId: 'demo', values: {} },
+    { uid: 'c', toolId: 'follows', values: {}, outWidth: 600 },
+    { uid: 'd', toolId: 'follows', values: {} },
+  ];
+  const rows = rowsAtSizes(source, sizes);
+  assert.equal(rows.length, 12);
+  assert.deepEqual(rows.slice(0, 3).map(r => [r.uid, r.outWidth, r.outHeight, r.unit, r.dpi]), [
+    ['a#social-square', 1080, 1080, 'px', 300], ['a#banner', 1500, 500, 'px', 300], ['a#door-card', 148, 210, 'mm', 300],
+  ]);
+  const positions = new Map(rows.map(r => [r.uid!, source.findIndex(s => r.uid!.startsWith(`${s.uid}#`))]));
+  const follows = manifestOf({ render: { width: 100, height: 50, formats: ['png'], followsCanvasSize: true } });
+  const plan = await planned(rows, { design: DESIGN_MANIFEST, follows }, { format: 'png' }, positions);
+  assert.deepEqual(blockingProblems(plan), [
+    'Row 1, Door card (148 × 210 mm): the document has no artboard of that size.',
+    'Row 2, Social square (1080 × 1080 px): this template keeps its own size.',
+    'Row 2, Banner (1500 × 500 px): this template keeps its own size.',
+    'Row 2, Door card (148 × 210 mm): this template keeps its own size.',
+    "Row 3, Social square (1080 × 1080 px): the size set gives the width and height. Clear this row's Width and Height, or choose One size.",
+    "Row 3, Banner (1500 × 500 px): the size set gives the width and height. Clear this row's Width and Height, or choose One size.",
+    "Row 3, Door card (148 × 210 mm): the size set gives the width and height. Clear this row's Width and Height, or choose One size.",
+  ]);
+  // A field a row gets wrong is said once, not once for each size.
+  const blank = noticeSession();
+  blank[fieldKey(blank, 'headline')] = '';
+  assert.deepEqual(blockingProblems(await planned(rowsAtSizes([{ uid: 'z', toolId: 'design', values: blank }], sizes.slice(0, 2)), { design: DESIGN_MANIFEST }, { format: 'png' }, new Map([['z#social-square', 0], ['z#banner', 0]]))),
+    ['Row 1, Headline: needs a value.']);
+  // A format that holds every artboard cannot draw one size of a document with several.
+  const pdf = await planned(rowsAtSizes([source[0]!], sizes.slice(0, 1)), { design: DESIGN_MANIFEST }, { format: 'pdf' });
+  assert.deepEqual(blockingProblems(pdf), ['Row 1, Social square (1080 × 1080 px): a PDF file holds every artboard. Choose a format that draws one page.']);
 });

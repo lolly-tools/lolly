@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
-/** Read ordered size sets without changing the document or its tokens. */
+/** Read ordered size sets, and decide what one size draws, without changing the document or its tokens. */
 import { INTENT_SURFACES, INTENT_SURFACE_UNITS, type IntentSurfaceUnitV1 } from '@lolly-tools/core/intent-v1';
 import type { ResolvedSizeEntryV1, ResolvedSizeSetV1 } from '@lolly-tools/core/size-sets-v1';
 import { TOKEN_EXT } from './token-ext.ts';
+import { canvasSizeOf } from './units.ts';
+import { frameFilterApplies, selectFramePage } from './frame-address.ts';
 
 export interface SizeSetProblem { pointer: string; message: string }
 export type SizeSetsReading =
@@ -63,4 +65,102 @@ export function sizeSetsReading(value: unknown): SizeSetsReading {
 export function sizeSetsReadingOf(doc: unknown): SizeSetsReading {
   const ext = record(doc) && record(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : undefined;
   return sizeSetsReading(record(ext) ? ext.sizeSets : undefined);
+}
+
+/**
+ * The render settings one size gives a run: width, height, unit and dpi, as URL-mode
+ * strings. A size that states no dpi draws at 300, the print default. The terminal and
+ * the web app's Batch view both draw a size from these, so they ask for the same file.
+ */
+export function sizeParams(size: ResolvedSizeEntryV1): Record<string, string> {
+  return { width: String(size.width), height: String(size.height), unit: size.unit, dpi: String(size.dpi ?? 300) };
+}
+
+/** "door-card (148 x 210 mm)": how a refusal writes a size. */
+export function sizeDescription(size: ResolvedSizeEntryV1): string {
+  return `${size.id} (${size.width} x ${size.height} ${size.unit})`;
+}
+
+/** A number as Design's renderer reads one (community/design/hooks.js `num`). */
+function rendererNumber(value: unknown): number {
+  const n = typeof value === 'number' ? value : parseFloat(String(value));
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** Whether Design's renderer hides a box (hooks.js `isHiddenBox`). */
+function rendererHidden(value: unknown): boolean {
+  if (value === true || value === false) return value;
+  return /^(true|1|yes|on)$/i.test(String(value ?? ''));
+}
+
+/**
+ * The frame ids a saved Design session renders as pages, in page order. This is the rule
+ * Design's renderer uses (hooks.js frameGroupsFor): every frame that is not hidden, by
+ * `order` and then by x. An `s` address is resolved against this list.
+ */
+export function designFramePages(session: Readonly<Record<string, unknown>>): string[] {
+  let boxes: unknown = session.boxes;
+  if (typeof boxes === 'string') { try { boxes = JSON.parse(boxes); } catch { boxes = []; } }
+  if (!Array.isArray(boxes)) return [];
+  const frames: Array<{ id: string; order: number; x: number }> = [];
+  for (const box of boxes) {
+    if (!box || typeof box !== 'object') continue;
+    const row = box as Record<string, unknown>;
+    if (String(row.kind) !== 'frame' || rendererHidden(row.hidden)) continue;
+    frames.push({ id: String(row.id), order: rendererNumber(row.order), x: rendererNumber(row.x) });
+  }
+  frames.sort((a, b) => (a.order - b.order) || (a.x - b.x));
+  return frames.map((frame) => frame.id);
+}
+
+/**
+ * Why a size cannot be drawn: the tool keeps its own canvas (`fixed-size`), the Design
+ * document has no artboard of that size (`no-artboard`), or the format holds every
+ * artboard and cannot draw one (`format`).
+ */
+export type SizeRefusalKind = 'fixed-size' | 'no-artboard' | 'format';
+
+/** A size a tool or a document cannot draw. The message gives the size and the reason. */
+export class SizeRefusal extends Error {
+  readonly kind: SizeRefusalKind;
+  readonly size: ResolvedSizeEntryV1;
+  constructor(kind: SizeRefusalKind, size: ResolvedSizeEntryV1, reason: string) {
+    super(`Size ${sizeDescription(size)}: ${reason}`);
+    this.name = 'SizeRefusal';
+    this.kind = kind;
+    this.size = size;
+  }
+}
+
+/**
+ * The page a size draws (plan 377). A tool that follows the canvas size draws any size
+ * and keeps the stated page. Lolly Design without a responsive record draws a size only
+ * from an authored artboard of exactly that size: the stated page when there is one,
+ * otherwise the first artboard of that size, as a 1-based page number. A format that
+ * holds the whole document draws no single page (null), and is refused when the document
+ * has several artboards. Any other tool is refused. Never changes an artboard's geometry.
+ */
+export function sizeFrame(
+  tool: { id: string; render: { followsCanvasSize?: boolean } },
+  values: Readonly<Record<string, unknown>>, size: ResolvedSizeEntryV1, format: string, slide?: string | null,
+): string | null {
+  if (tool.render.followsCanvasSize) return slide ?? null;
+  if (tool.id !== 'design') throw new SizeRefusal('fixed-size', size, `"${tool.id}" does not follow the canvas size.`);
+  const canvas = canvasSizeOf(size.width, size.height, size.unit)!;
+  let parsed: unknown = values.boxes;
+  if (typeof parsed === 'string') { try { parsed = JSON.parse(parsed); } catch { parsed = []; } }
+  const boxes = Array.isArray(parsed) ? parsed as Array<Record<string, unknown>> : [];
+  const frames = designFramePages(values).flatMap(id => {
+    const frame = boxes.find(box => box && String(box.id) === id);
+    return frame ? [frame] : [];
+  });
+  const same = (frame: Record<string, unknown>): boolean => Math.abs(Number(frame.w) - canvas.width) < 0.01 && Math.abs(Number(frame.h) - canvas.height) < 0.01;
+  const pick = slide ? selectFramePage(frames.map(frame => typeof frame.id === 'string' ? frame.id : null), slide) : null;
+  const index = pick?.kind === 'page' ? pick.index : slide ? -1 : frames.findIndex(same);
+  if (index < 0 || !same(frames[index]!)) throw new SizeRefusal('no-artboard', size, 'the document has no artboard of that size.');
+  if (!frameFilterApplies(format)) {
+    if (frames.length > 1) throw new SizeRefusal('format', size, `"${format}" cannot select one artboard.`);
+    return null;
+  }
+  return String(index + 1);
 }

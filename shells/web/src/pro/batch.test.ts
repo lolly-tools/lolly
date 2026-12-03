@@ -139,3 +139,25 @@ test('planBatch: a kept tune is renderable without a tool to load', async () => 
   assert.deepEqual(plan.skipped, []);
   assert.equal(asked, 1, 'only the tool row looked a tool up');
 });
+
+test('rowsAtSizes: each row at each size of a set, in row order then size order (plan 377)', async () => {
+  const { rowsAtSizes } = await import('./batch.ts');
+  const sizes = [
+    { id: 'social-square', width: 1080, height: 1080, unit: 'px' as const },
+    { id: 'door-card', label: 'Door card', width: 148, height: 210, unit: 'mm' as const },
+  ];
+  const input: BatchRow[] = [
+    { uid: 'a', toolId: 'design', values: {} },
+    { uid: 'b', toolId: '', values: {} },
+    { uid: 'c', toolId: 'design', values: {}, outHeight: 400 },
+  ];
+  const rows = rowsAtSizes(input, sizes);
+  assert.deepEqual(rows.map(r => r.uid), ['a#social-square', 'a#door-card', 'b', 'c#social-square', 'c#door-card']);
+  assert.deepEqual([rows[1]!.outWidth, rows[1]!.outHeight, rows[1]!.unit, rows[1]!.dpi], [148, 210, 'mm', 300]);
+  assert.equal(rows[1]!.size, sizes[1]);
+  // A row with no template stays as it is, and is skipped by the planner as before.
+  assert.equal(rows[2]!.size, undefined);
+  // A row that stated its own size is kept, marked, for the check to refuse by name.
+  assert.equal(rows[0]!.sizeConflict, undefined);
+  assert.equal(rows[3]!.sizeConflict, true);
+});

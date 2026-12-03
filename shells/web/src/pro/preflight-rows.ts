@@ -50,7 +50,7 @@
  * Counts and findings only, permanently. See `plans/65-preflight-and-cost.md` section 6, section 8.
  */
 
-import { buildInputModel, isUnit, parseDimension, preflight } from '@lolly/engine';
+import { buildInputModel, designFramePages, isUnit, parseDimension, preflight, selectFramePage, SizeRefusal, sizeFrame } from '@lolly/engine';
 import type {
   Fact, Finding, FindingId, PreflightInput, PreflightJob, PreflightManifest, PreflightSize,
   PreflightSource, PreflightSwatch,
@@ -62,6 +62,8 @@ import { RASTER_DEFAULT_SCALE, SUPERSAMPLED_EXPORT_FORMATS } from '../bridge/exp
 import { printSettingsFor, type BatchPlan, type BatchRow, type PrintSettings } from './batch.ts';
 import { chooseFormat, getTool } from './render-export.ts';
 import { batchCanRender } from './batch-render-format.ts';
+import { fieldProblems, rowPage } from './design-fields.ts';
+import { sizeName, sizeText } from '../lib/brand-sizes.ts';
 
 /**
  * The RUN-LEVEL settings a row inherits - the /pro toolbar's defaults, or the
@@ -488,6 +490,79 @@ export async function resolveBatchPalette(
   }
 }
 
+// ── Problems that stop the run (plan 377) ─────────────────────────────────────
+
+/**
+ * The findings that stop a run before the first file is drawn, as the terminal's batch
+ * stops: a named field's value its rules refuse, two rows saved under one file name, a
+ * page the document does not have, and a size a row cannot be drawn at. Each is an
+ * `error` worded with the row number the grid shows, so the list reads on its own.
+ */
+export const BLOCKING_IDS: ReadonlySet<FindingId> = new Set<FindingId>([
+  'collect.field-value',
+  'collect.filename-duplicate',
+  'collect.page-unknown',
+  'collect.size-refused',
+  'collect.size-conflict',
+]);
+
+/**
+ * Every message that stops the run, in row order, each once: a field a row gets wrong
+ * is said once, not once for each size the row is drawn at. Empty when the run may start.
+ */
+export function blockingProblems(plan: Pick<BatchPlan<Finding>, 'findings'>): string[] {
+  return [...new Set(plan.findings.flatMap(f => f.items).filter(f => BLOCKING_IDS.has(f.id)).map(f => f.message))];
+}
+
+/**
+ * The file a row names, as the run writes it without its sequence number: the stem it
+ * states, `-<size id>` for a copy at one size of a set, and the extension. Null for a
+ * row without a stated file name, whose name the run makes from its content and position.
+ */
+export function statedOutputName(row: BatchRow, format: string): string | null {
+  const stem = row.filename?.trim().replace(/\.[a-z0-9]{1,5}$/i, '');
+  if (!stem) return null;
+  const ext = format === 'jpeg' ? 'jpg' : format === 'pdf-cmyk' ? 'pdf' : format;
+  return `${stem}${row.size ? `-${row.size.id}` : ''}`.toLowerCase().replace(/[^\w./-]+/g, '-') + `.${ext}`;
+}
+
+/** How a size reads in a message: "Door card (148 × 210 mm)". */
+const sizeLabel = (size: NonNullable<BatchRow['size']>): string => `${size.label ?? sizeName(size.id)} (${sizeText(size)})`;
+
+/** The reason a size cannot be drawn, in the words a person reads. */
+function sizeReason(refusal: SizeRefusal, format: string): string {
+  if (refusal.kind === 'fixed-size') return 'this template keeps its own size.';
+  if (refusal.kind === 'format') return `a ${format.toUpperCase()} file holds every artboard. Choose a format that draws one page.`;
+  return 'the document has no artboard of that size.';
+}
+
+/** The problems that stop the run for one row, from its own values and the run's names. */
+function rowProblems(row: BatchRow, srcIndex: number, manifest: ToolManifest | undefined, format: string, names: ReadonlyMap<string, number>): Finding[] {
+  const n = srcIndex + 1;
+  const out: Finding[] = [];
+  const add = (id: FindingId, message: string, evidence: Record<string, string> = {}): void => {
+    out.push({ id, severity: 'error', message, rowIndex: srcIndex, evidence: { srcIndex, ...evidence } });
+  };
+  for (const problem of fieldProblems(row, n)) add('collect.field-value', problem.message, { field: problem.fieldId });
+  const name = statedOutputName(row, format);
+  if (name && (names.get(name) ?? 0) > 1) add('collect.filename-duplicate', `Row ${n}: another row is also saved as ${name}.`, { name });
+  const page = rowPage(row);
+  if (row.size) {
+    const label = sizeLabel(row.size);
+    if (row.sizeConflict) add('collect.size-conflict', `Row ${n}, ${label}: the size set gives the width and height. Clear this row's Width and Height, or choose One size.`, { size: row.size.id });
+    else if (manifest) {
+      try { sizeFrame(manifest, row.values, row.size, format, page); }
+      catch (error) {
+        if (!(error instanceof SizeRefusal)) throw error;
+        add('collect.size-refused', `Row ${n}, ${label}: ${sizeReason(error, format)}`, { size: row.size.id, kind: error.kind });
+      }
+    }
+  } else if (page && row.toolId === 'design' && selectFramePage(designFramePages(row.values), page).kind !== 'page') {
+    add('collect.page-unknown', `Row ${n}, Page: this document has no page ${page}.`, { page });
+  }
+  return out;
+}
+
 /** The host slice this collector reads. Both members are optional on `HostV1`. */
 export interface PreflightHost {
   tokens?: { colors?: () => Promise<unknown> };
@@ -554,12 +629,24 @@ export async function createBatchRowCheck(
   const load = deps.getTool ?? getTool;
   const ids = [...new Set(rows.map(r => r.toolId).filter((id): id is string => !!id))];
   const manifests = new Map<string, PreflightManifest>();
+  const tools = new Map<string, ToolManifest>();
   await Promise.all(ids.map(async (id) => {
     try {
       const tool = await load(id);
       manifests.set(id, toPreflightManifest(tool.manifest));
+      tools.set(id, tool.manifest);
     } catch { /* row will be skipped by planBatch; the caveat says so */ }
   }));
+  // The format each row renders as, and how many rows name each file (plan 377).
+  const formatOf = (row: BatchRow): string => {
+    const manifest = tools.get(row.toolId);
+    return manifest ? chooseFormat(manifest, row.format || run.format || null) : String(row.format || run.format || '');
+  };
+  const names = new Map<string, number>();
+  for (const row of rows) {
+    const name = row.toolId && tools.has(row.toolId) ? statedOutputName(row, formatOf(row)) : null;
+    if (name) names.set(name, (names.get(name) ?? 0) + 1);
+  }
 
   const palette = await resolveBatchPalette(host);
   let profile: unknown;
@@ -580,7 +667,9 @@ export async function createBatchRowCheck(
   };
   const check = (row: BatchRow, rowIndex: number, ctx: RowCheckCtx): Finding[] => {
     try {
-      return preflightRow(row, (row.toolId && manifests.get(row.toolId)) || null, rowIndex, ctx, env, onRunLevel);
+      const found = preflightRow(row, (row.toolId && manifests.get(row.toolId)) || null, rowIndex, ctx, env, onRunLevel);
+      if (ctx.skippedReason || !tools.has(row.toolId)) return found;
+      return [...found, ...rowProblems(row, ctx.srcIndex, tools.get(row.toolId), formatOf(row), names)];
     } catch (e) {
       // A collector that throws must not take the RUN down: the plan is what the
       // user asked for, the findings are commentary on it. Logged, then dropped.

@@ -14,7 +14,9 @@ import { renderRowToBlob, getTool, isExportable } from './render-export.ts';
 import { isMusicRow } from './folder-rows.ts';
 import { deriveExportFilename } from '@lolly/engine';
 import { playSfx } from '../lib/sfx.ts';
+import { rowPage } from './design-fields.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
+import type { ResolvedSizeEntryV1 } from '@lolly-tools/core/size-sets-v1';
 
 /** A batch row with the per-row export overrides the grid / CSV can set. */
 export interface BatchRow {
@@ -49,6 +51,30 @@ export interface BatchRow {
   bleed?: string;
   /** Print marks as the `marks` CSV - decoded by lib/print-marks-csv.ts. */
   marks?: string;
+  /**
+   * The size of a size set this copy of a row draws (plan 377, {@link rowsAtSizes}).
+   * Its width, height, unit and dpi are already on the row; its id ends the file name.
+   */
+  size?: ResolvedSizeEntryV1;
+  /** The row stated its own width or height, which a size set gives: the check refuses such a row. */
+  sizeConflict?: boolean;
+}
+
+/**
+ * Every row at every size of a size set (plan 377), in row order and then the set's
+ * order, as the terminal's `--sizes` expands a batch. Each copy takes its width,
+ * height, unit and dpi from the size, and its uid is the row's with `#<size id>`. A
+ * row that states its own width or height is marked `sizeConflict`, so the pre-run
+ * check refuses such a row by name. A row with no template, and a kept tune (audio has
+ * no size), stay as they are.
+ */
+export function rowsAtSizes<R extends BatchRow>(rows: readonly R[], sizes: readonly ResolvedSizeEntryV1[]): R[] {
+  return rows.flatMap(row => !row.toolId || isMusicRow(row) ? [row] : sizes.map(size => ({
+    ...row,
+    ...(row.uid ? { uid: `${row.uid}#${size.id}` } : {}),
+    size, outWidth: size.width, outHeight: size.height, unit: size.unit, dpi: size.dpi ?? 300,
+    ...(row.outWidth || row.outHeight ? { sizeConflict: true } : {}),
+  })));
 }
 
 /** A rendered output ready for packaging. */
@@ -348,14 +374,17 @@ export async function runBatch<F = unknown>(
         ? await (await import('../lib/music-render.ts')).renderMusicFile(host, String(row.values?.params ?? ''))
         : await renderRowToBlob(printed as Parameters<typeof renderRowToBlob>[0], host, {
           format: row.format || format, width: row.outWidth, height: row.outHeight, unit: rowUnit as NonNullable<Parameters<typeof renderRowToBlob>[2]>['unit'], dpi: rowDpi, strongPassword, imprint,
+          // The page this row draws (`s`), and the size it draws it at (plan 377).
+          page: rowPage(row), size: row.size,
         });
       const ms = Date.now() - t0; // render time, surfaced in the zip manifest
       // Per-row filename wins for the stem (extension stripped - we add the
       // format's); else the tool id. Either way it's prefixed with the row number
       // so files always sort the way the rows appeared in the table.
-      const stem = row.filename?.trim()
+      // A copy drawn at one size of a set ends `-<size id>`, like the terminal's file name.
+      const stem = (row.filename?.trim()
         ? row.filename.trim().replace(/\.[a-z0-9]{1,5}$/i, '')
-        : (await autoStem(row)) ?? row.toolId;
+        : (await autoStem(row)) ?? row.toolId) + (row.size ? `-${row.size.id}` : '');
       // The seq prefix goes on the basename only so files sort within their
       // folder when the stem carries a nested path (e.g. "event/badges/badge").
       const seq = String(i + 1).padStart(seqWidth, '0');

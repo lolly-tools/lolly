@@ -65,6 +65,8 @@ export interface SessionStateInput {
   profile?: string;
   bleed?: string;
   marks?: string;
+  /** The size set every row is drawn at (plan 377), or empty for each row's own size. */
+  sizeSet?: string;
   zipName?: string;
   collapsed: Iterable<string>;
   colWidths: Record<string, number>;
@@ -108,6 +110,8 @@ export interface BatchSnapshot {
   profile?: string;
   bleed?: string;
   marks?: string;
+  /** The size set every row is drawn at. Absent: each row at its own size. */
+  sizeSet?: string;
   zipName: string;
   collapsed: string[];
   colWidths: Record<string, number>;
@@ -147,6 +151,8 @@ export function snapshotFromState(state: SessionStateInput): BatchSnapshot {
     ...(state.profile ? { profile: state.profile } : {}),
     ...(state.bleed ? { bleed: state.bleed } : {}),
     ...(state.marks ? { marks: state.marks } : {}),
+    // Written only when set, like the print settings above.
+    ...(state.sizeSet ? { sizeSet: state.sizeSet } : {}),
     zipName: state.zipName ?? '',
     collapsed: [...state.collapsed],
     colWidths: { ...state.colWidths },

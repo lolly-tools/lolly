@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Pro / Batch mode - pure model logic (NO DOM, NO engine, NO host).
+ * Pro / Batch mode - pure model logic (NO DOM, NO runtime, NO host).
  *
  * This module derives the batch grid's columns from the set of selected tools
  * and decides, per column, whether it can be "bulk written" (one value applied
  * to every row at once) or must be edited cell-by-cell.
+ *
+ * A Design row whose session carries rules (`__designTool`) offers its named
+ * fields as its columns instead of Design's own inputs (plan 377): see
+ * {@link rowInputs}. The fields are read through lib/design-session-fields.ts.
  *
  * It is deliberately free of side effects so it can be unit-tested in isolation
  * (see model.test.js) and so the whole /pro feature can be reasoned about - and
@@ -17,6 +21,8 @@
  *   bulk - every member is compatible, so the column header is actionable.
  */
 import type { InputSpec, InputManifest, SelectOption } from '../../../../engine/src/inputs.ts';
+import { designSessionFields } from '../lib/design-session-fields.ts';
+import { designFramePages } from '../../../../engine/src/size-sets.ts';
 
 /** The union of concrete input types plus the mixed-column sentinel. */
 type ColumnType = InputSpec['type'] | 'mixed';
@@ -25,6 +31,8 @@ type ColumnType = InputSpec['type'] | 'mixed';
 interface BatchRow {
   toolId: string;
   manifest: InputManifest | null;
+  /** The row's values: a Design row's session, read for its named fields and pages. */
+  values?: Record<string, unknown>;
 }
 
 /** A derived grid column across the selected tools. */
@@ -185,11 +193,12 @@ export function deriveColumns(rows: BatchRow[]): Column[] {
 
   for (const row of rows) {
     if (!row || !row.manifest) continue;
-    for (const input of row.manifest.inputs ?? []) {
+    for (const input of rowInputs(row)) {
       if (!input || typeof input.id !== 'string') continue;
       // Reserved names (width/height/unit/dpi/filename/…) are owned by the grid
-      // chrome and the export-dimension feed - never their own column.
-      if (RESERVED_KEYS.has(input.id)) continue;
+      // chrome and the export-dimension feed - never their own column. The page
+      // column is the one reserved name a row offers itself (`s`).
+      if (RESERVED_KEYS.has(input.id) && input !== PAGE_INPUT) continue;
       // An input of a mode with nothing to export has no place in a table of exports.
       let skip = outside.get(row.manifest);
       if (!skip) {
@@ -248,11 +257,13 @@ function finalizeColumn(col: DraftColumn): Column {
 
 /**
  * The input declaration for a given (row, column) pair, or null if this row's
- * tool does not have that input (→ the cell is greyed out / disabled).
+ * tool does not have that input (→ the cell is greyed out / disabled). It is the
+ * row's own declaration, so two Design rows from different templates each answer
+ * for their own fields.
  */
 export function cellInput(column: Column, row: BatchRow): InputSpec | null {
-  if (!row || !row.manifest) return null;
-  return column.members.get(row.toolId) ?? null;
+  if (!row || !row.manifest || !column.members.has(row.toolId)) return null;
+  return rowInputs(row).find(input => input.id === column.key) ?? null;
 }
 
 /** Whether a specific cell can be edited inline (vs. read-only default). */
@@ -270,4 +281,102 @@ export function isCellEditable(column: Column, row: BatchRow, { assetPicker = fa
  */
 export function bulkTargets<R extends BatchRow>(column: Column, rows: R[], opts: CellOpts = {}): R[] {
   return rows.filter(r => isCellEditable(column, r, opts));
+}
+
+// ── Named fields and pages (plan 377) ──────────────────────────────────────────
+
+/** The column a row's page address (the reserved `s` parameter) is edited in. */
+export const PAGE_KEY = 's';
+/** The page column's input: an artboard id, or a page number counted from 1. */
+export const PAGE_INPUT: InputSpec = { id: PAGE_KEY, type: 'text', label: 'Page' };
+
+/** The prefix of a named-field column key, `field:<field id>:<constraint hash>`. */
+const FIELD_PREFIX = 'field:';
+
+/** One named field of a Design row, as a batch column. */
+export interface FieldColumn {
+  /** The grid key the row keeps this field's value under. */
+  key: string;
+  /** The field id: the rules draft's id, and the header of a terminal CSV column. */
+  fieldId: string;
+  /** The field's input with `id` set to {@link key} and `default` to the session's value. */
+  input: InputSpec;
+}
+
+/** FNV-1a, base 36: a short stable name for a constraint signature. */
+function shortHash(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(36);
+}
+
+/**
+ * The column key of a named field. Two rows share a column when their fields have
+ * the same id and the same constraints (type included), so rows made from one
+ * template line up, and a same-named field with other limits gets its own column.
+ * The prefix keeps a field apart from every Design input of the same name.
+ */
+export function fieldColumnKey(fieldId: string, input: InputSpec): string {
+  return `${FIELD_PREFIX}${fieldId}:${shortHash(constraintSignature(input))}`;
+}
+
+/** The field id a named-field column key holds, or null for any other key. */
+export function fieldIdOfKey(key: string): string | null {
+  if (!key.startsWith(FIELD_PREFIX)) return null;
+  const end = key.lastIndexOf(':');
+  return end > FIELD_PREFIX.length ? key.slice(FIELD_PREFIX.length, end) : null;
+}
+
+// Memoised by the draft object: the fields change only when the rules or the layers do.
+const fieldMemo = new WeakMap<object, { boxes: unknown; doc: unknown; columns: FieldColumn[] }>();
+
+/** The named fields of a Design row's session as columns, in draft order; none without rules. */
+export function rowFieldColumns(values: Readonly<Record<string, unknown>> | null | undefined): FieldColumn[] {
+  const draft = values?.__designTool;
+  if (!values || !draft || typeof draft !== 'object') return [];
+  const hit = fieldMemo.get(draft);
+  if (hit && hit.boxes === values.boxes && hit.doc === values.textDocument) return hit.columns;
+  const columns = designSessionFields(values).map(field => {
+    const spec = { ...field.input, label: field.input.label || field.id } as unknown as InputSpec;
+    const key = fieldColumnKey(field.id, spec);
+    return { key, fieldId: field.id, input: { ...spec, id: key, default: field.value as InputSpec['default'] } };
+  });
+  fieldMemo.set(draft, { boxes: values.boxes, doc: values.textDocument, columns });
+  return columns;
+}
+
+const pageMemo = new WeakMap<object, boolean>();
+
+/**
+ * Whether a row's tool has pages to choose from: a Design session with two or more
+ * artboards, or a tool that lays out pages (`render.pages`, `render.paged`).
+ */
+export function rowHasPages(row: BatchRow): boolean {
+  if (!row?.manifest) return false;
+  if (row.toolId === 'design') {
+    const boxes = row.values?.boxes;
+    if (boxes && typeof boxes === 'object') {
+      const hit = pageMemo.get(boxes);
+      if (hit !== undefined) return hit;
+      const paged = designFramePages(row.values!).length > 1;
+      pageMemo.set(boxes, paged);
+      return paged;
+    }
+    return !!row.values && designFramePages(row.values).length > 1;
+  }
+  const render = (row.manifest as { render?: { pages?: unknown; paged?: unknown } }).render;
+  return !!render?.pages || render?.paged === true;
+}
+
+/**
+ * The inputs a row offers as columns. A Design row with rules offers its named
+ * fields and nothing of Design's own (boxes, pages, guides, custom CSS and the
+ * like); any other row offers its tool's inputs. A row whose tool has pages also
+ * offers the page column.
+ */
+export function rowInputs(row: BatchRow): InputSpec[] {
+  if (!row?.manifest) return [];
+  const fields = row.toolId === 'design' ? rowFieldColumns(row.values) : [];
+  const inputs = fields.length ? fields.map(field => field.input) : (row.manifest.inputs ?? []);
+  return rowHasPages(row) ? [...inputs, PAGE_INPUT] : inputs;
 }

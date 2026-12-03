@@ -5,7 +5,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { batchToCsv, csvToBatch, type IoRow } from './io.ts';
+import { batchToCsv, csvToBatch, themeChoiceOf, type IoRow } from './io.ts';
+import { PAGE_KEY, rowFieldColumns } from './model.ts';
+import { parseDelimited } from './csv.ts';
+import { DESIGN_MANIFEST, noticeSession } from './__fixtures__/design-notice.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 
 const MANIFEST = { id: 'poster', name: 'Poster', inputs: [{ id: 'headline', type: 'text' }] } as unknown as ToolManifest;
@@ -51,4 +54,89 @@ test('an invalid unit in CSV is ignored (falls back to inherit)', async () => {
   const csv = 'tool,unit,dpi\nposter,furlong,300\n';
   const { rows: out } = await csvToBatch(csv, { getTool, makeRow });
   assert.equal(out[0]!.unit, undefined); // junk unit dropped
+});
+
+// ── Plan 377: the terminal's columns and its `--document` shape ─────────────────
+
+const MAP_MANIFEST = { id: 'map', name: 'Map', inputs: [{ id: 'theme', type: 'select', options: ['day', 'night'] }, { id: 'title', type: 'text' }] } as unknown as ToolManifest;
+const tools = async (id: string): Promise<{ manifest: ToolManifest }> => {
+  if (id === 'poster') return { manifest: MANIFEST };
+  if (id === 'map') return { manifest: MAP_MANIFEST };
+  if (id === 'design') return { manifest: DESIGN_MANIFEST };
+  throw new Error('unknown');
+};
+/** A design system with a light and a dark theme, light canonical. */
+const TOKENS = { $themes: [{ id: 'light', name: 'Light', group: 'mode' }, { id: 'dark', name: 'Dark', group: 'mode' }] };
+const fieldKey = (values: Record<string, unknown>, id: string): string => rowFieldColumns(values).find(c => c.fieldId === id)!.key;
+
+test('the terminal\'s toolId, filename, theme and s columns import', async () => {
+  const csv = 'toolId,filename,theme,s,headline\nposter,spring.png,dark,2,Hello\nmap,,night,,North hall\n';
+  const { rows, errors } = await csvToBatch(csv, { getTool: tools, makeRow, themeChoice: themeChoiceOf(TOKENS) });
+  assert.deepEqual(errors, []);
+  assert.equal(rows[0]!.toolId, 'poster');
+  assert.equal(rows[0]!.filename, 'spring.png');
+  assert.deepEqual(rows[0]!.values.__tokenSelection, { mode: 'dark' });
+  assert.equal(rows[0]!.values[PAGE_KEY], '2');
+  assert.equal(rows[0]!.values.headline, 'Hello');
+  // A tool with a `theme` input of its own keeps the column as that input.
+  assert.equal(rows[1]!.values.theme, 'night');
+  assert.equal(rows[1]!.values.__tokenSelection, undefined);
+  const unknown = await csvToBatch('tool,theme\nposter,sepia\n', { getTool: tools, makeRow, themeChoice: themeChoiceOf(TOKENS) });
+  assert.deepEqual(unknown.errors, ["Row 2: the design system has no theme called sepia, so the row uses the design system's defaults."]);
+  assert.equal(unknown.rows[0]!.values.__tokenSelection, undefined);
+});
+
+test('a filename column is written only when a row names its file', () => {
+  const plain: IoRow[] = [{ toolId: 'poster', manifest: MANIFEST, values: { headline: 'Hi' } }];
+  assert.ok(!batchToCsv(plain).split('\r\n')[0]!.includes('filename'));
+  const named = batchToCsv([{ ...plain[0]!, filename: 'spring' }]);
+  assert.equal(named.split('\r\n')[0], 'tool,filename,format,width,height,unit,dpi,headline');
+  assert.equal(named.split('\r\n')[1], 'poster,spring,,,,px,,Hi');
+});
+
+test('one template with named fields writes and reads the terminal\'s --document shape', async () => {
+  const a = noticeSession(), b = noticeSession();
+  a[fieldKey(a, 'headline')] = 'Road closed';
+  b[fieldKey(b, 'last')] = 'Northwind';
+  const grid: IoRow[] = [
+    { toolId: 'design', manifest: DESIGN_MANIFEST, values: a as IoRow['values'], filename: 'closure' },
+    { toolId: 'design', manifest: DESIGN_MANIFEST, values: b as IoRow['values'] },
+  ];
+  const csv = batchToCsv(grid);
+  const lines = csv.split('\r\n');
+  assert.equal(lines[0], 'filename,headline,photo,badge,first,last');
+  assert.equal(lines[1], 'closure,Road closed,lolly/demo/lolly-spin,#123456,Mia,Harbour');
+  assert.equal(lines[2], ',Water main works,lolly/demo/lolly-spin,#123456,Mia,Northwind');
+
+  const { rows, errors } = await csvToBatch('headline,last,colour\nOpen day,Northwind,red\n,Harbour,blue\n', { getTool: tools, makeRow, template: grid[0] });
+  assert.deepEqual(errors, ['Column colour is not a field of this template, so it was left out.']);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0]!.toolId, 'design');
+  assert.equal(rows[0]!.values[fieldKey(a, 'headline')], 'Open day');
+  assert.equal(rows[0]!.values[fieldKey(a, 'last')], 'Northwind');
+  // The template's own stated values are not copied; its layers and rules are.
+  assert.equal(rows[0]!.filename, undefined);
+  assert.ok(rows[0]!.values.__designTool);
+  assert.equal(rows[0]!.values[fieldKey(a, 'first')], undefined);
+  // A blank text cell is an empty value, so the required check catches it before drawing.
+  assert.equal(rows[1]!.values[fieldKey(a, 'headline')], '');
+  // A blank line is a row of blank fields, as on the terminal, not a line that vanishes.
+  const gap = await csvToBatch('headline\nOpen day\n\nRoad closed\n', { getTool: tools, makeRow, template: grid[0] });
+  assert.deepEqual(gap.rows.map(r => r.values[fieldKey(a, 'headline')]), ['Open day', '', 'Road closed']);
+  // Without a template, a file with no tool column is refused as before.
+  const none = await csvToBatch('headline\nHi\n', { getTool: tools, makeRow });
+  assert.equal(none.rows.length, 0);
+  assert.match(none.errors[0]!, /No "tool"/);
+});
+
+test('the page column is written only when a row states a page', () => {
+  const values = noticeSession();
+  delete values.__designTool;
+  const plain: IoRow[] = [{ toolId: 'design', manifest: DESIGN_MANIFEST, values: values as IoRow['values'] }];
+  assert.ok(!batchToCsv(plain).split('\r\n')[0]!.split(',').includes(PAGE_KEY));
+  const paged: IoRow[] = [{ ...plain[0]!, values: { ...plain[0]!.values, [PAGE_KEY]: 'strip' } }];
+  const [head, line] = parseDelimited(batchToCsv(paged));
+  const at = head!.indexOf(PAGE_KEY);
+  assert.ok(at > 0);
+  assert.equal(line![at], 'strip');
 });

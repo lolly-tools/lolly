@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.391.0
+
+- What one size of a size set draws moves from the terminal into the engine (plan 377), so the web app's Batch view gives the terminal's answers: `sizeParams` (width, height, unit and dpi as URL-mode strings, 300 dpi when the size states none), `sizeDescription`, `designFramePages` (the frame ids a saved Design session renders as pages, in page order) and `sizeFrame`, which picks the page a size draws or throws a `SizeRefusal` with a `kind` (`fixed-size`, `no-artboard` or `format`). The terminal's messages and exit codes are unchanged. HostV1 is unchanged.
+
 ## 1.390.0
 
 - A design system's own mark rules (plan 381). `$extensions["com.suse.lolly"].marks` holds, per logo identity (`default` is `asset.logo.<variant>`, another is `asset.logo.<identity>.<variant>`), a partner kit's three rules (`clearSpace` in mark heights, `minSize` in px and mm, `treatments`) with the kit's bounds, the `forms` that exist (each with the rules it changes) and a `source` (`reference`, `locator`, `wording`). `readMarkRules` reads the record field by field, at most 32 identities and 16 forms an identity; a field it drops is reported with its JSON pointer, in the reading and as `unsupported` in `host.tokens.inspect()`. `source.wording` passes the same scope hints as a description (`leaveOutScopedTokenText`).

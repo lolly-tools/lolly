@@ -118,9 +118,11 @@ interface FolderHost {
 
 // `__` keys are session meta, except the token context the runtime seeds from: theme
 // choices and the link each custom value replaced. A row keeps those, so it renders in
-// its own choices and a bulk token link in the grid can keep its overrides.
-const TOKEN_CONTEXT = new Set<string>(TOKEN_CONTEXT_KEYS);
-const META = (k: string) => k.startsWith('__') && !TOKEN_CONTEXT.has(k);
+// its own choices and a bulk token link in the grid can keep its overrides. A Design
+// session's rules (`__designTool`) stay too: Batch offers their named fields as the
+// row's columns (plan 377). The runtime reads none of these as inputs.
+const KEPT = new Set<string>([...TOKEN_CONTEXT_KEYS, '__designTool']);
+const META = (k: string) => k.startsWith('__') && !KEPT.has(k);
 
 /** Drop the extension from a filename stem; fall back to the tool id. */
 export function stemOf(filename: string | undefined, toolId: string | undefined): string {
@@ -161,7 +163,7 @@ const posNum = (v: string | undefined): number | undefined => { const n = parseF
  * A tool session stores its input values alongside `__`-prefixed export meta; the
  * row's `values` is the inputs plus the token context (every non-`__` key and
  * `__tokenSelection`/`__tokenLinks` - render-export seeds those straight into the
- * runtime), and `__export_*` maps 1:1 onto the row's
+ * runtime) and a Design session's rules (`__designTool`), and `__export_*` maps 1:1 onto the row's
  * format/filename/size fields. With `pathParts`, the filename becomes the nested
  * export path (`group/.../stem`).
  */
