@@ -66,6 +66,7 @@
       "Motion": "play"
     }
   },
+  "isolate": true,
   "hooks": {
     "onInit": true,
     "onInput": true

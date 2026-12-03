@@ -3,12 +3,34 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { loadSharedRegions } from './sync-shared-hooks.ts';
 
-const regions = loadSharedRegions();
+function extractRegions(source: string): Map<string, string> {
+  const regions = new Map<string, string>();
+  const lines = source.split('\n');
+  let open: { name: string; start: number } | null = null;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    const begin = /^\/\/ === lolly:design-renderer (\S+)(?: - .*)? ===$/.exec(line);
+    if (begin) {
+      open = { name: begin[1]!, start: i + 1 };
+      continue;
+    }
+    const end = /^\/\/ === \/lolly:design-renderer (\S+) ===$/.exec(line);
+    if (end && open && end[1] === open.name) {
+      regions.set(open.name, lines.slice(open.start, i).join('\n'));
+      open = null;
+    }
+  }
+  return regions;
+}
+
+const sharedRegions = loadSharedRegions();
+const hooksSource = await readFile('community/design/hooks.js', 'utf8');
+const localRegions = extractRegions(hooksSource);
 const order = JSON.parse(await readFile(new URL('./data/design-renderer-regions.json', import.meta.url), 'utf8')) as string[];
 const renderer = order.map(name => {
-  const region = regions.get(name);
-  if (!region) throw new Error(`Missing Design renderer region: ${name}`);
-  return region.content;
+  const content = localRegions.get(name) ?? sharedRegions.get(name)?.content;
+  if (content === undefined) throw new Error(`Missing Design renderer region: ${name}`);
+  return content;
 }).join('\n\n');
 const compiled = await build({
   entryPoints: ['packages/core/src/design-tool-v1.ts'], bundle: true, write: false,

@@ -95,6 +95,7 @@
   "requires": [
     "textTools"
   ],
+  "isolate": true,
   "hooks": {
     "onInit": true,
     "onInput": true,

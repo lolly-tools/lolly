@@ -57,6 +57,7 @@
     "export": false,
     "actions": []
   },
+  "isolate": true,
   "hooks": {
     "onInput": true,
     "exportFile": true

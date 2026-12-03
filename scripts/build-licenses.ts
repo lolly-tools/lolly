@@ -782,8 +782,7 @@ const MANIFEST: {
       version: '7.9.0',
       spdx: 'ISC',
       copyright: 'Copyright 2010-2023 Mike Bostock',
-      files:
-        'tools/street-map/lib/d3.min.js, tools/meeting-planner/lib/d3.min.js, tools/chart/lib/d3.min.js',
+      files: 'tools/chart/lib/d3.min.js',
       text: `Copyright 2010-2023 Mike Bostock\n\n${ISC_BODY}`,
       where: 'web',
     },

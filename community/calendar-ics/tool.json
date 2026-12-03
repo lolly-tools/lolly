@@ -17,6 +17,7 @@
     "formats": ["ics", "png", "svg", "penpot", "pdf", "jpg", "webp"],
     "actions": ["download", "copy", "save"]
   },
+  "isolate": true,
   "hooks": {
     "onInit": true,
     "onInput": true

@@ -8,7 +8,7 @@ import { loadTool } from '../engine/src/loader.ts';
 import { createRuntime } from '../engine/src/runtime.ts';
 import { baseHost } from './helpers/host.ts';
 import type { ExportOpts } from '../packages/core/src/host-v1.ts';
-const shared = await readFile(new URL('../community/_shared/agenda.js',import.meta.url),'utf8');
+const shared = await readFile(new URL('../community/agenda/_shared/agenda.js',import.meta.url),'utf8');
 const clock: any = vm.createContext({Intl,Date}); vm.runInContext(shared,clock);
 const fetchFile = (path: string) => readFile(new URL('../community/'+path,import.meta.url),'utf8');
 const tool = await loadTool('agenda',fetchFile);

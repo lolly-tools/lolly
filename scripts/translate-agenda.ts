@@ -107,7 +107,7 @@ const offline = process.argv.includes('--offline');
 const client = offline ? null : new Anthropic();
 const glossary = loadGlossary();
 const previousPortable = JSON.parse(
-  readFileSync('community/_shared/agenda-i18n.js', 'utf8').match(/var AG_TEXT = (.*);\n/)?.[1] ??
+  readFileSync('community/agenda/_shared/agenda-i18n.js', 'utf8').match(/var AG_TEXT = (.*);\n/)?.[1] ??
     '{}'
 );
 const overrides: Record<string, Record<string, string>> = JSON.parse(
@@ -166,7 +166,7 @@ for (const lang of langs) {
   console.log(`${lang}: ${unique.length} strings complete`);
 }
 writeFileSync(
-  'community/_shared/agenda-i18n.js',
+  'community/agenda/_shared/agenda-i18n.js',
   '// SPDX-License-Identifier: MPL-2.0\n// === lolly:shared agenda-i18n - canonical source; edit here and run pnpm run sync:shared ===\nvar AG_TEXT = ' +
     JSON.stringify(dictionaries) +
     ';\nfunction agText(text, lang) { return AG_TEXT[lang] && AG_TEXT[lang][text] || text; }\n// === /lolly:shared agenda-i18n ===\n'

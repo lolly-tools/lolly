@@ -176,10 +176,12 @@ async function pinFile(cache: Cache, url: string, required: boolean): Promise<nu
  *  from an online open. Computed paths (e.g. 3d's '…/assets/' + model + '.glb')
  *  can't be enumerated from the client, so those tools stay partially pinned. */
 export function localAssetPaths(toolId: string, sources: Array<string | null>): string[] {
-  const re = new RegExp(`/tools/${toolId}/(?:assets|lib)/[\\w./-]+`, 'g');
+  const ownRe = new RegExp(`/tools/${toolId}/(?:assets|lib)/[\\w./-]+`, 'g');
+  const sharedLibRe = /\/tools\/[a-z0-9-]+\/lib\/[\w./-]+/g;
   const found = new Set<string>();
   for (const src of sources) {
-    for (const m of src?.match(re) ?? []) found.add(m);
+    for (const m of src?.match(ownRe) ?? []) found.add(m);
+    for (const m of src?.match(sharedLibRe) ?? []) found.add(m);
   }
   return [...found];
 }

@@ -333,7 +333,7 @@
 
   /* ── Load d3 → city registry → road clip → draw ───────────────────────────── */
   var LIB = '/tools/street-map/lib/';
-  loadScript(LIB + 'd3.min.js', function () { return !!window.d3; })
+  loadScript('/tools/chart/lib/d3.min.js', function () { return !!window.d3; })
     .then(function () {
       window.__smCities = window.__smCities ||
         fetch(LIB + 'cities.json').then(function (r) {

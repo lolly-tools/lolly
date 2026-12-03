@@ -13,6 +13,7 @@
   "tags": ["pdf", "sign", "signature", "initials", "date", "credential", "lock", "password"],
   "a11yLabel": "PDF signing workspace for {{fileName}}",
   "render": { "width": 820, "height": 650, "formats": ["pdf"], "export": false, "layout": "canvas", "actions": [] },
+  "isolate": true,
   "hooks": { "onInit": true, "onInput": true, "exportFile": true },
   "inputs": [
     { "id": "source", "label": "PDF", "type": "file", "accept": ["application/pdf", ".pdf"], "maxSize": 104857600, "help": "The PDF stays on this device." },

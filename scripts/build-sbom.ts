@@ -216,8 +216,6 @@ const VENDORED_LIBS = [
     license: 'ISC',
     files: [
       'community/chart/lib/d3.min.js',
-      'community/meeting-planner/lib/d3.min.js',
-      'community/street-map/lib/d3.min.js',
     ],
   },
   {

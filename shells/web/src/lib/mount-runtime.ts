@@ -58,13 +58,12 @@ function needsStrictIsolation(tool: Parameters<CreateRuntime>[0]): boolean {
 function withHookPolicy(
   tool: Parameters<CreateRuntime>[0],
   opts: Parameters<CreateRuntime>[3] | undefined,
-  interactive: boolean,
 ): Parameters<CreateRuntime>[3] | undefined {
   if (needsStrictIsolation(tool)) {
     strictWorkerExecutor ??= getWorkerHookExecutor({ allowInRealmFallback: false });
     return { ...(opts ?? {}), hookExecutor: strictWorkerExecutor };
   }
-  if (interactive && typeof Worker !== 'undefined' && wantsWorkerHooks(tool.manifest.id, tool.manifest.isolate)) {
+  if (!opts?.hookExecutor && typeof Worker !== 'undefined' && wantsWorkerHooks(tool.manifest.id, tool.manifest.isolate)) {
     workerExecutor ??= getWorkerHookExecutor();
     return { ...(opts ?? {}), hookExecutor: workerExecutor };
   }
@@ -90,34 +89,30 @@ function wantsWorkerHooks(id: string, isolate: boolean | undefined): boolean {
  * their import failed, deliberately absent - tools feature-detect, and a failed
  * optional API must not block the mount).
  *
- * ALWAYS in-realm - the default for one-shot/non-interactive mounts (thumbnails,
- * previews, exports, session seeding). A one-shot render gains nothing from
- * Worker isolation (the sandbox matters for INTERACTIVE untrusted code, not a
- * trusted mount-render-drop), and routing it through the shared worker would add
- * spawn/RPC latency and leak a worker run per render (these callers drop the
- * runtime without a teardown). The interactive tool view uses
- * createInteractiveToolRuntime instead.
+ * Used for non-interactive mounts (thumbnails, previews, exports, session
+ * seeding). Tools declaring `isolate: true` also run their hooks in the Worker
+ * executor when `Worker` is available, keeping background gallery live-cover
+ * and preview renders off the main UI thread (falling back in-realm in Node /
+ * JSDOM where `Worker` is absent). Callers should call `runtime.destroy()` once
+ * the render settles so the worker run is disposed.
  */
 export const createToolRuntime: CreateRuntime = async (tool, host, initialState, opts) => {
   // Rejects with the startup check's WebGpuError once it has failed, so no hook runs.
   await webGpuChecked();
   await installToolApis(host as Parameters<typeof installToolApis>[0]);
-  const runtime = holdStillExports(await createRuntime(tool, host, initialState, withHookPolicy(tool, opts, false)), tool);
+  const runtime = holdStillExports(await createRuntime(tool, host, initialState, withHookPolicy(tool, opts)), tool);
   return withAssetUseNotices(runtime);
 };
 
 /**
- * Like createToolRuntime, but routes an opted-in tool's hooks through the
- * Worker-isolated executor (the manifest `isolate` flag or the `lolly.workerHooks`
- * dev override). Reserved for the LIVE, interactive tool view, which holds the
- * runtime across the session and calls `runtime.destroy()` on unmount - so the
- * worker run is disposed rather than leaked. Non-interactive callers must use
- * createToolRuntime (above), which never touches the worker.
+ * Like createToolRuntime, with optional interactive hook-cost timing for labs.
+ * Reserved for the live interactive tool view, which holds the runtime across
+ * the session and calls `runtime.destroy()` on unmount.
  */
 export const createInteractiveToolRuntime: CreateRuntime = async (tool, host, initialState, opts) => {
   await webGpuChecked();
   await installToolApis(host as Parameters<typeof installToolApis>[0]);
-  const runtime = holdStillExports(await createRuntime(tool, host, initialState, withHookTiming(withHookPolicy(tool, opts, true))), tool);
+  const runtime = holdStillExports(await createRuntime(tool, host, initialState, withHookTiming(withHookPolicy(tool, opts))), tool);
   return withAssetUseNotices(runtime);
 };
 
