@@ -51,6 +51,7 @@
  * route is live; it never preventDefaults a chord it isn't handling.
  */
 import { footerNav, gallerySearchBox } from './footer-nav.ts';
+import { activeViewToggleKeys, setViewToggleActive, syncViewToggleIndicator, type ViewToggleKey } from './view-toggle.ts';
 import { t } from '../i18n.ts';
 import { jellyActive } from '../lib/jelly.ts';
 import { SEARCH_DEBOUNCE_MS } from '../lib/search/match.ts';
@@ -91,6 +92,17 @@ export interface SpotlightHook {
 
 type FooterMode = 'search' | 'none';
 
+const ROUTE_TO_TAB: Partial<Record<string, ViewToggleKey>> = {
+  gallery: 'tools',
+  utilities: 'utilities',
+  catalog: 'catalog',
+  projects: 'projects',
+};
+
+function activeTabForRoute(name: string): ViewToggleKey | null {
+  return ROUTE_TO_TAB[name] ?? null;
+}
+
 let footerEl: HTMLElement | null = null;
 let mode: FooterMode = 'none';
 let routeName = '';
@@ -101,6 +113,7 @@ let spotlightListboxId = '';
 // changes, never while a view is mounted (see the module invariant above).
 let renderedJelly = false;
 let renderedPlaceholder = '';
+let renderedKeys = '';
 let debounce: ReturnType<typeof setTimeout> | undefined;
 // Set by prepareSearchBarNavigation(true) for one release → route → claim cycle of the
 // route named here. `undelivered` records a keystroke whose debounce had not fired
@@ -119,6 +132,19 @@ const viewEl = (): HTMLElement | null => document.getElementById('view');
 const inputEl = (): HTMLInputElement | null => footerEl?.querySelector<HTMLInputElement>('.gallery-search') ?? null;
 const clearBtn = (): HTMLButtonElement | null => footerEl?.querySelector<HTMLButtonElement>('.gallery-search-clear') ?? null;
 const kbdHintEl = (): HTMLElement | null => footerEl?.querySelector<HTMLElement>('.gallery-search-kbd') ?? null;
+const viewsNav = (): HTMLElement | null => footerEl?.querySelector<HTMLElement>('.gallery-footer-views') ?? null;
+
+/** Keep the mobile expandable search class in sync with focus and non-empty text. */
+function syncSearchOpen(focusedOverride?: boolean): void {
+  if (!footerEl) return;
+  const input = inputEl();
+  const wrap = footerEl.querySelector<HTMLElement>('.gallery-search-wrap');
+  const focused = focusedOverride ?? !!(wrap && document.activeElement && wrap.contains(document.activeElement));
+  const open = focused || !!input?.value;
+  const changed = footerEl.classList.contains('is-search-open') !== open;
+  footerEl.classList.toggle('is-search-open', open);
+  if (changed) syncViewToggleIndicator(viewsNav(), { scope: 'footer', instant: true });
+}
 
 /** The active placeholder/aria pair - the claim's, or the global default. */
 function labels(): { placeholder: string; ariaLabel: string } {
@@ -133,6 +159,7 @@ function syncClear(): void {
   const hasText = !!inputEl()?.value;
   clearBtn()?.toggleAttribute('hidden', !hasText);
   kbdHintEl()?.toggleAttribute('hidden', hasText);
+  syncSearchOpen();
 }
 
 /** ARIA combobox upgrade (plans/99 section 2d, the pro/index.ts pattern) - applied to
@@ -188,16 +215,32 @@ function restoreField(state: FieldState): void {
 function render(opts: { keepField?: boolean } = {}): void {
   const kept = opts.keepField ? fieldState() : null;
   const { placeholder, ariaLabel } = labels();
-  renderedJelly = jellyActive();
-  renderedPlaceholder = placeholder;
-  const tpl = document.createElement('template');
-  tpl.innerHTML = footerNav({
-    searchHtml: gallerySearchBox({
-      placeholder, ariaLabel, value: currentClaim?.value ?? '',
-      // Advertise ⌃␣ ONLY - ⌘Space stays bound but silent (plans/99 section 2f, locked).
-      kbdHint: { label: '⌃␣', title: t('Ctrl + Space') },
-    }),
+  const nextJelly = jellyActive();
+  const nextKeys = activeViewToggleKeys().join(',');
+  const searchHtml = gallerySearchBox({
+    placeholder, ariaLabel, value: currentClaim?.value ?? '',
+    // Advertise ⌃␣ ONLY - ⌘Space stays bound but silent (plans/99 section 2f, locked).
+    kbdHint: { label: '⌃␣', title: t('Ctrl + Space') },
   });
+  const existingWrap = footerEl?.querySelector<HTMLElement>('.gallery-search-wrap') ?? null;
+  // When only the search placeholder/value changed, swap just the search wrapper so
+  // the mobile bottom nav and its sliding indicator survive route claims uninterrupted.
+  const swapSearchOnly = !!(footerEl && existingWrap && nextJelly === renderedJelly && nextKeys === renderedKeys);
+  const tpl = document.createElement('template');
+  tpl.innerHTML = swapSearchOnly
+    ? searchHtml
+    : footerNav({ searchHtml, activeTab: activeTabForRoute(routeName) });
+  if (swapSearchOnly && existingWrap) {
+    renderedPlaceholder = placeholder;
+    existingWrap.replaceWith(tpl.content.firstElementChild as HTMLElement);
+    applyCombobox();
+    if (kept) restoreField(kept);
+    else syncSearchOpen();
+    return;
+  }
+  renderedJelly = nextJelly;
+  renderedPlaceholder = placeholder;
+  renderedKeys = nextKeys;
   const next = tpl.content.firstElementChild as HTMLElement;
   next.hidden = mode !== 'search';
   if (footerEl) footerEl.replaceWith(next);
@@ -206,6 +249,8 @@ function render(opts: { keepField?: boolean } = {}): void {
   wire(next);
   applyCombobox();
   if (kept) restoreField(kept);
+  syncViewToggleIndicator(viewsNav(), { scope: 'footer', instant: true });
+  syncSearchOpen();
 }
 
 function wire(footer: HTMLElement): void {
@@ -246,7 +291,21 @@ function wire(footer: HTMLElement): void {
     } else input?.blur();
   });
   footer.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('[data-search-clear]')) clearSearchBar({ focus: true });
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-search-clear]')) { clearSearchBar({ focus: true }); return; }
+    if (target.closest('.gallery-footer-views')) syncSearchOpen();
+  });
+  footer.addEventListener('focusin', (e) => {
+    if ((e.target as HTMLElement).closest('.gallery-search-wrap')) syncSearchOpen(true);
+  });
+  footer.addEventListener('focusout', (e) => {
+    if (!(e.target as HTMLElement).closest('.gallery-search-wrap')) return;
+    const next = e.relatedTarget as Node | null;
+    // Keep the search layout steady while tapping the clear button or a compacted
+    // mobile view tab so the tab does not shift under the user's finger before click.
+    if (next && footer.querySelector('.gallery-search-wrap')?.contains(next)) return;
+    if (next && 'closest' in next && (next as Element).closest('.gallery-footer-views')) return;
+    syncSearchOpen(false);
   });
 }
 
@@ -296,9 +355,11 @@ export function applySearchBarRoute(nextMode: FooterMode, nextRouteName: string)
     // The same view claims the bar again in a moment: leave the field, any armed
     // keystroke and the overlay exactly as they are.
     if (!footerEl) return;
-    if (jellyActive() !== renderedJelly) render({ keepField: true });
+    if (jellyActive() !== renderedJelly || activeViewToggleKeys().join(',') !== renderedKeys) render({ keepField: true });
     footerEl.hidden = mode !== 'search';
     viewEl()?.classList.toggle('has-search-footer', mode === 'search');
+    setViewToggleActive(viewsNav(), activeTabForRoute(nextRouteName), { scope: 'footer' });
+    syncSearchOpen();
     return;
   }
   // A route transition invalidates any in-flight keystroke: without this, a
@@ -316,9 +377,11 @@ export function applySearchBarRoute(nextMode: FooterMode, nextRouteName: string)
   }
   spotlightHook?.onRouteChanged(nextRouteName, nextMode);
   if (!footerEl) return;
-  if (jellyActive() !== renderedJelly) render();
+  if (jellyActive() !== renderedJelly || activeViewToggleKeys().join(',') !== renderedKeys) render();
   footerEl.hidden = mode !== 'search';
   viewEl()?.classList.toggle('has-search-footer', mode === 'search');
+  setViewToggleActive(viewsNav(), activeTabForRoute(nextRouteName), { scope: 'footer' });
+  syncSearchOpen();
 }
 
 /** The route currently owning the bar - ROUTE_DOMAIN's key for the overlay's

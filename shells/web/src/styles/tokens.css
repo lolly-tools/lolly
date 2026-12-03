@@ -248,6 +248,9 @@
   --track-tier-2: 14%;
   --track-tier-3: 8%;
   --track-tier-beyond: 0%;
+  /* Shared entrance cadence across gallery tiles, section reveals and platform views. */
+  --enter-dur: 0.32s;
+  --enter-ease: cubic-bezier(.22, .61, .36, 1);
 }
 /* Dark needs more of the colour for the SAME apparent hint. A 28% wash over a
    near-white rail lands as a pastel; over a near-black one it lands as a dark
@@ -358,8 +361,14 @@
   --dur-1: .12s;
   --dur-2: .18s;
   --dur-3: .3s;
+  --dur-4: .42s;
+  --dur-instant: .075s;
   --ease-out: cubic-bezier(.32, .72, 0, 1);
+  --ease-in: cubic-bezier(.64, 0, .78, 0);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-spring-snappy: linear(0, .452 7.8%, .803 16.1%, 1.008 24.9%, 1.076 31.8%, 1.059 41.2%, 1.016 54.8%, .998 72%, 1);
+  --ease-spring-gentle: linear(0, .291 8.4%, .598 17.6%, .835 27.3%, .978 37.3%, 1.036 47.4%, 1.028 60.2%, 1.006 76.8%, 1);
   /* stacking - names for what were magic numbers (99999/100000) */
   --z-chrome: 20;
   --z-overlay: 50;
@@ -450,10 +459,15 @@
   --ui-type-help: var(--fs-xs);
   --ui-type-weight-section: 600;
   --ui-type-weight-label: 600;
+  --ui-motion-press: var(--dur-instant);
   --ui-motion-feedback: var(--dur-1);
   --ui-motion-overlay: var(--dur-2);
   --ui-motion-navigation: var(--dur-3);
+  --ui-motion-stage: var(--dur-4);
   --ui-motion-standard: var(--ease-out);
+  --ui-motion-exit: var(--ease-in);
+  --ui-motion-spring: var(--ease-spring-snappy);
+  --ui-motion-spring-gentle: var(--ease-spring-gentle);
   --ui-layer-chrome: var(--z-chrome);
   --ui-layer-overlay: var(--z-overlay);
   --ui-layer-toast: var(--z-toast);

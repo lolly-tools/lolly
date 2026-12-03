@@ -617,6 +617,10 @@
         }
       },
       "motion": {
+        "press": {
+          "$type": "duration",
+          "$value": "{lolly.foundation.motion.duration.instant}"
+        },
         "feedback": {
           "$type": "duration",
           "$value": "{lolly.foundation.motion.duration.1}"
@@ -629,9 +633,25 @@
           "$type": "duration",
           "$value": "{lolly.foundation.motion.duration.3}"
         },
+        "stage": {
+          "$type": "duration",
+          "$value": "{lolly.foundation.motion.duration.4}"
+        },
         "standard": {
           "$type": "cubicBezier",
           "$value": "{lolly.foundation.motion.easing.out}"
+        },
+        "exit": {
+          "$type": "cubicBezier",
+          "$value": "{lolly.foundation.motion.easing.in}"
+        },
+        "spring": {
+          "$type": "cubicBezier",
+          "$value": "{lolly.foundation.motion.easing.spring-snappy}"
+        },
+        "spring-gentle": {
+          "$type": "cubicBezier",
+          "$value": "{lolly.foundation.motion.easing.spring-gentle}"
         }
       },
       "layer": {

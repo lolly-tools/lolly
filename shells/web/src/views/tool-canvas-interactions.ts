@@ -156,7 +156,9 @@ export function mountCanvasInteractions(runtime: object, handle: CollabSessionHa
         node.className = ghost ? 'collab-preview-ghost' : 'collab-selection-outline';
         node.setAttribute('data-collab-object', id);
         node.style.cssText = 'position:absolute;pointer-events:none;box-sizing:border-box;transform-origin:center;transition:inset 50ms linear,width 50ms linear,height 50ms linear,transform 50ms linear';
-        if (layer.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) node.style.transition = 'none';
+        const reducedMotion = layer.ownerDocument.documentElement.dataset.a11yMotion === 'reduce'
+          || Boolean(layer.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+        if (reducedMotion) node.style.transition = 'none';
         const label = root.ownerDocument.createElement('span'); label.className = 'collab-object-label';
         label.style.cssText = 'position:absolute;inset-inline-start:0;bottom:100%;font:12px system-ui;padding:2px 4px;white-space:nowrap;color:white';
         node.append(label); root.append(node); entry = { node }; nodes.set(key, entry);

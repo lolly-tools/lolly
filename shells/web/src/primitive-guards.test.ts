@@ -2181,7 +2181,9 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // shared close button (lib/close-button.ts), which sizes an icon.
     // 388 to 385 (2026-11-27): Verify's filled AI card and watermark banner are
     // rows in the report now, and their own type sizes went with them.
-    pin: 385,
+    // 385 to 384 (plan 393): the mobile bottom bar uses var(--fs-2xs) for its
+    // view tab labels and retired the old 9px first-run footer label literal.
+    pin: 384,
     count: (t) => (t.match(/font-size:\s*calc\(\s*[\d.]+(?:px|rem)\s*\*\s*var\(--a11y-fs\)\s*\)/g) ?? []).length,
     fix: 'use var(--fs-2xs..xl) - the multiplier is inside the token, so the largeText contract holds by construction',
   },

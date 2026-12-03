@@ -57,7 +57,7 @@ export function beginViewLoading(delayMs = VIEW_LOADING_DELAY_MS, options: ViewL
       clearTimeout(timer);
       observer?.disconnect();
       const wasShown = modal !== null;
-      modal?.close();
+      modal?.close(undefined, { immediate: true });
       modal = null;
       if (active === handle) active = null;
       if (!wasShown) return;

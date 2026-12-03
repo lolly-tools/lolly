@@ -145,7 +145,7 @@ test('the router keeps a loader in #view instead of fading or clearing it', asyn
   const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
   assert.match(main, /const holdingLoader = view\.querySelector\(':scope > p\.loading'\) !== null;/);
   // A tool open holds the snapshot (view-fade.ts); the loader guard is the same.
-  assert.match(main, /!returning && !holdingLoader\)\s*\n\s*\? beginViewFade\(view, holdTool \? \{ hold: true, source: prevSig \} : \{\}\)/);
+  assert.match(main, /!holdingLoader\)\s*\n\s*\? beginViewFade\(view, holdTool \? \{ hold: true, source: prevSig \} : \{\}\)/);
   assert.match(main, /route\.name !== prevRouteName && !holdingLoader\) view\.replaceChildren\(\);/);
 });
 

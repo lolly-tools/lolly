@@ -19,26 +19,24 @@
  */
 
 import { prefersReducedMotion } from './lib/a11y-prefs.ts';
+import { hasActiveViewFade } from './view-fade.ts';
 
 const STEP_MS = 50;  // matches the 0.05s ladder step in app.css
 const DUR_MS = 320;  // matches --enter-dur (0.32s)
 
-// DOM order from this selector is back-link → header → sections, which is the
-// reveal order we want (querySelectorAll returns document order).
-const ENTER_NODES = '.tools-home, .plat-header, .plat-section';
+// DOM order from this selector is header -> sections. Shared chrome (.tools-home)
+// stays out of the entrance cascade so it remains solid at opacity 1 across fades.
+const ENTER_NODES = '.plat-header, .plat-section';
 
 /** The wave's teardown timer rides on the view element itself, so a remount of
  *  the same element (fast view switching) can find and cancel it. */
 type EnterHost = HTMLElement & { _enterTimer?: ReturnType<typeof setTimeout> | 0 };
 
 export function armViewEnter(viewEl: EnterHost, selector: string = ENTER_NODES): void {
-  // Reduced motion: leave the view un-armed. Because the hidden `from` state and
-  // the animation only exist under `.is-entering`, content simply renders
-  // instantly - no animation-delay survives to hold a node invisible. That also
-  // means the app's own pref needs no CSS counterpart here: not arming is the
-  // whole off-switch, even though the keyframes sit behind a `no-preference`
-  // media query the attribute can't close.
-  if (prefersReducedMotion()) {
+  // Reduced motion or an active cross-view snapshot: leave the view un-armed.
+  // When beginViewFade is already dissolving the outgoing view over #view, the
+  // incoming view must sit underneath at full opacity rather than double-fading.
+  if (prefersReducedMotion() || hasActiveViewFade()) {
     return;
   }
 

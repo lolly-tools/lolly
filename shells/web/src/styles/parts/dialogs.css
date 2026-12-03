@@ -823,3 +823,72 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
 .neuro-share-link { width: 100%; font-size: var(--fs-sm); }
 .neuro-share-status { min-height: 1.4em; margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--ui-color-text-muted); }
 .neuro-share-reason { margin: 0 0 var(--sp-4); line-height: 1.5; }
+
+/* Dialog top-layer entrance choreography. Gated on reduced motion and perf-ui,
+   and skipped on view-loading (which has its own half-opaque entrance) or any
+   dialog mounted with data-no-enter (such as asset details paging). */
+@media (prefers-reduced-motion: no-preference) {
+  .modal[open]:not(.view-loading):not([data-no-enter]),
+  .share-dialog[open]:not([data-no-enter]),
+  .save-dialog[open]:not([data-no-enter]),
+  .unsaved-dialog[open]:not([data-no-enter]),
+  .tool-guide-dialog[open]:not([data-no-enter]),
+  .cat-details[open]:not([data-no-enter]) {
+    transition:
+      opacity var(--ui-motion-overlay) var(--ui-motion-standard),
+      transform var(--ui-motion-overlay) var(--ui-motion-standard);
+  }
+  .modal[open]:not(.view-loading):not([data-no-enter])::backdrop,
+  .share-dialog[open]:not([data-no-enter])::backdrop,
+  .save-dialog[open]:not([data-no-enter])::backdrop,
+  .unsaved-dialog[open]:not([data-no-enter])::backdrop,
+  .tool-guide-dialog[open]:not([data-no-enter])::backdrop,
+  .cat-details[open]:not([data-no-enter])::backdrop {
+    transition: opacity var(--ui-motion-overlay) var(--ui-motion-standard);
+  }
+  @starting-style {
+    .modal[open]:not(.view-loading):not([data-no-enter]),
+    .share-dialog[open]:not([data-no-enter]),
+    .save-dialog[open]:not([data-no-enter]),
+    .unsaved-dialog[open]:not([data-no-enter]),
+    .tool-guide-dialog[open]:not([data-no-enter]),
+    .cat-details[open]:not([data-no-enter]) {
+      opacity: 0;
+      transform: translateY(6px) scale(.98);
+    }
+    .modal[open]:not(.view-loading):not([data-no-enter])::backdrop,
+    .share-dialog[open]:not([data-no-enter])::backdrop,
+    .save-dialog[open]:not([data-no-enter])::backdrop,
+    .unsaved-dialog[open]:not([data-no-enter])::backdrop,
+    .tool-guide-dialog[open]:not([data-no-enter])::backdrop,
+    .cat-details[open]:not([data-no-enter])::backdrop {
+      opacity: 0;
+    }
+  }
+}
+html[data-a11y-motion="reduce"] .modal[open],
+html[data-a11y-motion="reduce"] .share-dialog[open],
+html[data-a11y-motion="reduce"] .save-dialog[open],
+html[data-a11y-motion="reduce"] .unsaved-dialog[open],
+html[data-a11y-motion="reduce"] .tool-guide-dialog[open],
+html[data-a11y-motion="reduce"] .cat-details[open],
+html[data-a11y-motion="reduce"] .modal[open]::backdrop,
+html[data-a11y-motion="reduce"] .share-dialog[open]::backdrop,
+html[data-a11y-motion="reduce"] .save-dialog[open]::backdrop,
+html[data-a11y-motion="reduce"] .unsaved-dialog[open]::backdrop,
+html[data-a11y-motion="reduce"] .tool-guide-dialog[open]::backdrop,
+html[data-a11y-motion="reduce"] .cat-details[open]::backdrop,
+html[data-perf-ui] .modal[open],
+html[data-perf-ui] .share-dialog[open],
+html[data-perf-ui] .save-dialog[open],
+html[data-perf-ui] .unsaved-dialog[open],
+html[data-perf-ui] .tool-guide-dialog[open],
+html[data-perf-ui] .cat-details[open],
+html[data-perf-ui] .modal[open]::backdrop,
+html[data-perf-ui] .share-dialog[open]::backdrop,
+html[data-perf-ui] .save-dialog[open]::backdrop,
+html[data-perf-ui] .unsaved-dialog[open]::backdrop,
+html[data-perf-ui] .tool-guide-dialog[open]::backdrop,
+html[data-perf-ui] .cat-details[open]::backdrop {
+  transition: none;
+}

@@ -629,7 +629,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
   // that snapshot back, so the view shows at once while it mounts again underneath.
   const reclaimed = holdingLoader ? null : reclaimViewFade(routeSig);
   const holdTool = route.name === 'tool';
-  const fade = reclaimed?.fade ?? ((prevRouteName && route.name !== prevRouteName && !returning && !holdingLoader)
+  const fade = reclaimed?.fade ?? ((prevRouteName && route.name !== prevRouteName && !holdingLoader)
     ? beginViewFade(view, holdTool ? { hold: true, source: prevSig } : {})
     : null);
   const heldFade = holdTool && !reclaimed ? fade : null;

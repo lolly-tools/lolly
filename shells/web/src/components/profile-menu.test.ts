@@ -69,7 +69,25 @@ test('click opens the menu with the consolidated rows', async () => {
   assert.ok(lang, 'Language row present');
   assert.ok(lang!.textContent!.includes('English'), 'current language named on the row');
   assert.equal(lang!.getAttribute('aria-haspopup'), 'menu');
+  const openBtn = el!.querySelector<HTMLButtonElement>('[data-act="open"]');
+  assert.ok(openBtn, 'Open row present');
+  assert.equal(openBtn!.hasAttribute('data-open-file'), true, 'Open wires into the document-level file picker hook');
+  const verify = el!.querySelector<HTMLAnchorElement>('[data-act="verify"]');
+  assert.ok(verify, 'Verify row present');
+  assert.equal(verify!.getAttribute('href'), '#/verify');
+  const docs = el!.querySelector<HTMLAnchorElement>('[data-act="docs"]');
+  assert.ok(docs, 'Docs row present');
+  assert.match(docs!.getAttribute('href') ?? '', /^#\/docs\/index/);
   assert.ok(el!.querySelector('[data-act="settings"]'), 'Settings row still present');
+  // Clicking Open closes the menu without stealing focus back to the trigger.
+  let openHookSaw = false;
+  const onCapture = (e: Event) => { if ((e.target as Element)?.closest('[data-open-file]')) openHookSaw = true; };
+  document.addEventListener('click', onCapture, true);
+  try {
+    openBtn!.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
+    assert.equal(openHookSaw, true, 'document capture listener sees [data-open-file]');
+    assert.equal(menu(), null, 'clicking Open closes the menu');
+  } finally { document.removeEventListener('click', onCapture, true); }
   detach();
   assert.equal(menu(), null, 'detach removes the popover');
 });

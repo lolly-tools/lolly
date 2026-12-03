@@ -36,7 +36,7 @@ export interface ModalHandle<T> {
   /** The mounted `<dialog>` element - wire content-specific listeners onto it. */
   el: HTMLDialogElement;
   /** Close (if not already closed/removed) and resolve `onClose` with `result`. Idempotent. */
-  close(result?: T): void;
+  close(result?: T, options?: { immediate?: boolean }): void;
   /**
    * Turn the same open dialog into a modal or a non-modal one, in place: the node,
    * its focus and its scroll stay (a fold that brings two panes in or out must not
@@ -78,41 +78,104 @@ export interface ModalOptions<T> {
    *  still closes the dialog. The two-pane layout opens an inspector this way beside the
    *  list it inspects. */
   modal?: boolean;
+  /** Play the CSS entrance transition on open. Default true. False suppresses
+   *  @starting-style entrance (for example when paging between assets in place). */
+  animateEntrance?: boolean;
 }
 
+import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { adoptFloatCluster, releaseFloatCluster } from '../lib/float-cluster.ts';
 import { registerOverlay, type OverlayEntry, type OverlayRecord } from '../lib/overlay-back.ts';
+import { NAV_EVENTS } from '../utils.ts';
+
+const MODAL_EXIT_MS = 120;
+const MODAL_EXIT_EASE = 'cubic-bezier(.64, 0, .78, 0)';
 
 export function mountModal<T = void>(content: string, opts: ModalOptions<T>): ModalHandle<T> {
   const dlg = document.createElement('dialog');
   dlg.className = opts.className;
   if (opts.ariaLabel) dlg.setAttribute('aria-label', opts.ariaLabel);
+  if (opts.animateEntrance === false) dlg.dataset.noEnter = '1';
   dlg.innerHTML = content;
   (opts.container ?? document.body).appendChild(dlg);
 
   let settled = false;
+  let finished = false;
+  let exitAnim: Animation | null = null;
+  let exitTimer: ReturnType<typeof setTimeout> | null = null;
+  let finishPendingClose: (() => void) | null = null;
   /** This dialog's place on the shared Back stack (lib/overlay-back.ts), set once
    *  the dialog is wired and about to open. */
   let back: OverlayEntry | null = null;
   const cancelResult = (): T | undefined =>
     typeof opts.cancelValue === 'function' ? (opts.cancelValue as (el: HTMLDialogElement) => T)(dlg) : opts.cancelValue;
 
-  const close = (result?: T): void => {
-    if (settled) return;
+  const canAnimateExit = (): boolean =>
+    typeof dlg.animate === 'function' &&
+    !prefersReducedMotion() &&
+    !document.documentElement.hasAttribute('data-perf-ui');
+
+  const close = (result?: T, closeOpts?: { immediate?: boolean }): void => {
+    if (settled) {
+      if (closeOpts?.immediate) finishPendingClose?.();
+      return;
+    }
     settled = true;
     back?.release(); // pops the entry this dialog pushed, unless a nav/Back disowned it
     releaseFloatCluster(dlg); // rescue the adopted floating cluster BEFORE the node goes away
-    if (dlg.open) dlg.close(); // runs the native dialog-closing steps (incl. focus restore)
-    dlg.remove();
-    opts.onClose?.(result);
+
+    let onNavDuringExit: (() => void) | null = null;
+    const finish = (): void => {
+      if (finished) return;
+      finished = true;
+      finishPendingClose = null;
+      if (onNavDuringExit) {
+        for (const ev of NAV_EVENTS) window.removeEventListener(ev, onNavDuringExit);
+        onNavDuringExit = null;
+      }
+      if (exitTimer !== null) { clearTimeout(exitTimer); exitTimer = null; }
+      try { exitAnim?.cancel(); } catch { /* animation already finished or detached */ }
+      exitAnim = null;
+      if (dlg.open) dlg.close(); // runs the native dialog-closing steps (incl. focus restore)
+      dlg.remove();
+      opts.onClose?.(result);
+    };
+
+    if (!closeOpts?.immediate && dlg.open && canAnimateExit()) {
+      dlg.dataset.closing = '1';
+      dlg.style.pointerEvents = 'none';
+      dlg.setAttribute('aria-hidden', 'true');
+      finishPendingClose = finish;
+      onNavDuringExit = finish;
+      for (const ev of NAV_EVENTS) window.addEventListener(ev, onNavDuringExit);
+      try {
+        exitAnim = dlg.animate(
+          [
+            { opacity: 1, transform: 'none' },
+            { opacity: 0, transform: 'translateY(4px) scale(.985)' },
+          ],
+          { duration: MODAL_EXIT_MS, easing: MODAL_EXIT_EASE, fill: 'forwards' },
+        );
+        exitTimer = setTimeout(finish, MODAL_EXIT_MS + 60);
+        if (exitAnim.finished && typeof exitAnim.finished.then === 'function') {
+          void exitAnim.finished.then(finish, finish);
+        }
+        return;
+      } catch {
+        finish();
+        return;
+      }
+    }
+
+    finish();
   };
 
   const record: OverlayRecord = {
     // Teardown, not a dismissal: resolve with `undefined` rather than cancelValue so
     // a caller can tell a route change from an Escape (welcome-dialog persists the
     // "seen" flag on one and not the other).
-    nav: () => { back?.disown(); close(); },
-    pop: () => { back?.disown(); close(cancelResult()); },
+    nav: () => { back?.disown(); close(undefined, { immediate: true }); },
+    pop: () => { back?.disown(); close(cancelResult(), { immediate: true }); },
   };
 
   dlg.addEventListener('cancel', (e) => { // Escape
@@ -128,7 +191,7 @@ export function mountModal<T = void>(content: string, opts: ModalOptions<T>): Mo
   // A modality switch closes the dialog natively and reopens it at once; the close
   // event it queues is not a dismissal, so it is counted out here.
   let switching = 0;
-  dlg.addEventListener('close', () => { if (switching > 0) { switching--; return; } close(); });
+  dlg.addEventListener('close', () => { if (switching > 0) { switching--; return; } close(undefined, { immediate: true }); });
   // A non-modal dialog gets no `cancel` on Escape, so its Escape is a key listener.
   dlg.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented || dlg.matches(':modal')) return;

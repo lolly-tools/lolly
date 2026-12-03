@@ -210,7 +210,41 @@ test('expanding popover content stays inside the viewport and stops tracking on 
     panel.h = 400;
     resize!();
     assert.equal(h.panel().style.top, '92px', 'the expanded chooser flips above its trigger');
+    assert.equal(h.panel().dataset.placement, 'above', 'placement updates when flipping above');
+    assert.equal(h.panel().style.transformOrigin, 'bottom right', 'origin tracks the anchor edge when flipped');
     h.close();
     assert.equal(disconnected, true);
   } finally { h.close(); globalThis.ResizeObserver = previous; }
+});
+
+test('defaultPosition marks placement and transformOrigin for below and above anchoring', () => {
+  const below = harness({ top: 100, bottom: 132, right: 370 }, { w: 220, h: 200 });
+  below.open();
+  assert.equal(below.panel().dataset.placement, 'below');
+  assert.equal(below.panel().style.transformOrigin, 'top right');
+  below.close();
+
+  const above = harness({ top: 700, bottom: 732, right: 370 }, { w: 220, h: 300 });
+  above.open();
+  assert.equal(above.panel().dataset.placement, 'above');
+  assert.equal(above.panel().style.transformOrigin, 'bottom right');
+  above.close();
+});
+
+test('popover exit animation keeps isOpen false and focus restore immediate', async () => {
+  const t = live({});
+  let resolveAnim!: () => void;
+  t.handle.open();
+  const pop = t.doc.querySelector<HTMLElement>('.test-pop')!;
+  (pop as unknown as { animate: (...args: unknown[]) => unknown }).animate = () => ({
+    finished: new Promise<void>(resolve => { resolveAnim = resolve; }),
+    cancel: () => {},
+  });
+  t.handle.close(true);
+  assert.equal(t.handle.isOpen(), false, 'isOpen flips immediately');
+  assert.equal(t.doc.activeElement, t.trigger, 'focus returns to trigger immediately');
+  assert.equal(t.trigger.getAttribute('aria-expanded'), 'false');
+  resolveAnim();
+  await t.tick();
+  assert.equal(t.doc.querySelector('.test-pop'), null, 'node is detached once exit finishes');
 });

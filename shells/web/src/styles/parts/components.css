@@ -263,7 +263,7 @@
    swatch panel: clipped by the section's overflow, painted under later sections). */
 @media (prefers-reduced-motion: no-preference) {
   .reveal-item {
-    animation: card-in var(--enter-dur, 3.32s) var(--enter-ease, cubic-bezier(.8, .1, .2, 1.2)) backwards;
+    animation: card-in var(--enter-dur) var(--enter-ease) backwards;
     animation-delay: var(--reveal-delay, 10ms);
   }
 }
@@ -556,4 +556,24 @@ html[data-a11y-contrast="high"] .swatch-name-tip {
   font-size: var(--fs-2xs); font-weight: 600; line-height: 1.4;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   pointer-events: none;
+}
+
+/* Body-mounted anchored popovers (components/body-popover.ts). Profile and
+   language menus already have their own entrance in topbar.css. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-body-popover]:not(.profile-menu, .lang-menu) {
+    transition:
+      opacity var(--ui-motion-feedback) var(--ui-motion-standard),
+      transform var(--ui-motion-feedback) var(--ui-motion-standard);
+  }
+  @starting-style {
+    [data-body-popover]:not(.profile-menu, .lang-menu) {
+      opacity: 0;
+      transform: scale(.97);
+    }
+  }
+}
+html[data-a11y-motion="reduce"] [data-body-popover],
+html[data-perf-ui] [data-body-popover] {
+  transition: none;
 }

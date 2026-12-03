@@ -26,7 +26,7 @@
  */
 import { escape } from '../utils.ts';
 import { t, LANG_ICON_SVG } from '../i18n.ts';
-import { viewToggle, type ViewToggleKey } from './view-toggle.ts';
+import { viewToggle, syncViewToggleIndicator, type ViewToggleKey } from './view-toggle.ts';
 import { LOLLY_MARK_SVG } from '../lib/lolly-mark.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 
@@ -80,6 +80,7 @@ export interface MountViewTopbarOpts {
 /** Wires the parts of the top bar that never vary between views: the language
  *  menu, the profile pill's mobile menu, and (optionally) a deferred avatar fetch. */
 export function mountViewTopbar(viewEl: HTMLElement, host: HostV1, opts: MountViewTopbarOpts = {}): void {
+  syncViewToggleIndicator(viewEl.querySelector<HTMLElement>('.gallery-topbar .view-toggle'), { scope: 'topbar' });
   // The profile pill's popover, lazy-loaded for the same reason as the language menu
   // below and on the same terms: the pill's markup (including its menu semantics) is
   // rendered above, and opening it is a gesture. attachProfileMenu's whole synchronous
