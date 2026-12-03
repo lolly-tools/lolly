@@ -105,7 +105,7 @@ test('Unpack ignores obsolete reads and exposes working keyboard tabs', async (s
           page.drawCircle({ x: x + 15, y, size: 12, color: rgb(0.3, 0.5, 0.2) });
         }
       }
-      open(new File([await pdf.save()], 'harbour-shire.pdf', { type: 'application/pdf' }));
+      open(new File([await pdf.save() as unknown as BlobPart], 'harbour-shire.pdf', { type: 'application/pdf' }));
       for (let i = 0; i < 400 && !/harbour-shire\.pdf/.test(view.querySelector('.pdfx-file')?.textContent ?? ''); i++) await tick();
       const logos = view.querySelector<HTMLElement>('[data-panel="vectors"]')!;
       const count = (): string | null | undefined => view.querySelector('[role="tab"][data-tab="vectors"] .pdfx-tab-n')?.textContent;

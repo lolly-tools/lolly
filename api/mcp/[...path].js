@@ -5737,7 +5737,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.391.0";
+    ENGINE_VERSION = "1.394.0";
   }
 });
 
@@ -10680,13 +10680,13 @@ function readTokenMath(value2, lookup4 = () => void 0) {
     return null;
   };
   const operand = () => ++operands <= TOKEN_MATH_LIMITS.operands;
-  const finite9 = (q) => Number.isFinite(q.n) ? q : fail6("non-finite");
+  const finite10 = (q) => Number.isFinite(q.n) ? q : fail6("non-finite");
   function read(raw, aliasDepth, nesting) {
-    if (typeof raw === "number") return operand() ? finite9({ n: raw, unit: "" }) : fail6("operands");
+    if (typeof raw === "number") return operand() ? finite10({ n: raw, unit: "" }) : fail6("operands");
     if (raw && typeof raw === "object" && !Array.isArray(raw)) {
       const dim = raw;
       if (typeof dim.value === "number" && ["px", "rem", "em", "%"].includes(String(dim.unit))) {
-        return operand() ? finite9({ n: dim.value, unit: dim.unit }) : fail6("operands");
+        return operand() ? finite10({ n: dim.value, unit: dim.unit }) : fail6("operands");
       }
     }
     if (typeof raw !== "string") return fail6("syntax");
@@ -10753,20 +10753,20 @@ function readTokenMath(value2, lookup4 = () => void 0) {
           break;
         }
       }
-      return finite9({ n: n7, unit: unit2 });
+      return finite10({ n: n7, unit: unit2 });
     }
     function combine3(a, b, op) {
       if (op === "+" || op === "-") {
         if (a.unit !== b.unit) return fail6("mixed-units");
-        return finite9({ n: op === "+" ? a.n + b.n : a.n - b.n, unit: a.unit });
+        return finite10({ n: op === "+" ? a.n + b.n : a.n - b.n, unit: a.unit });
       }
       if (op === "*") {
         if (a.unit && b.unit) return fail6("mixed-units");
-        return finite9({ n: a.n * b.n, unit: a.unit || b.unit });
+        return finite10({ n: a.n * b.n, unit: a.unit || b.unit });
       }
       if (b.n === 0) return fail6("division-by-zero");
       if (b.unit && a.unit !== b.unit) return fail6("mixed-units");
-      return finite9({ n: a.n / b.n, unit: b.unit ? "" : a.unit });
+      return finite10({ n: a.n / b.n, unit: b.unit ? "" : a.unit });
     }
     function product(depth) {
       let left = primary(depth);
@@ -96290,10 +96290,10 @@ function penpotGradientToSpec(g2, w, h, fillOpacity) {
   const fo = clamp(fillOpacity, 0, 1);
   for (const raw of stops.slice(0, MAX_PENPOT_GRADIENT_STOPS)) {
     const st = raw && typeof raw === "object" ? raw : null;
-    const hex62 = safeColor(String(st?.color ?? ""), "");
-    if (!hex62) return "";
+    const hex63 = safeColor(String(st?.color ?? ""), "");
+    if (!hex63) return "";
     const a = Math.round(clamp(num10(st?.opacity, 1), 0, 1) * fo * 255);
-    const hex4 = (hex62.replace(/^#/, "") + (a < 255 ? a.toString(16).padStart(2, "0") : "")).toLowerCase();
+    const hex4 = (hex63.replace(/^#/, "") + (a < 255 ? a.toString(16).padStart(2, "0") : "")).toLowerCase();
     const pos = clamp(Math.round(num10(st?.offset, 0) * 100), 0, 100);
     parts.push(`${hex4}-${pos}`);
   }
@@ -96793,10 +96793,10 @@ function applyPenpotShadow(sh, node) {
   if (!s) return;
   const x = Math.round(num10(s.offsetX, 0)), y = Math.round(num10(s.offsetY, 0)), blur2 = Math.round(num10(s.blur, 0));
   if (!x && !y && !blur2) return;
-  const hex62 = hexLong(safeColor(String(s.color?.color ?? ""), "#000000"));
+  const hex63 = hexLong(safeColor(String(s.color?.color ?? ""), "#000000"));
   const a = Math.round(clamp(num10(s.color?.opacity, 1), 0, 1) * 255);
   node.shadow = node.kind === "text" ? "text" : node.kind === "image" ? "content" : "box";
-  node.shadowColor = hex62 + (a < 255 && /^#[0-9a-fA-F]{6}$/.test(hex62) ? a.toString(16).padStart(2, "0") : "");
+  node.shadowColor = hex63 + (a < 255 && /^#[0-9a-fA-F]{6}$/.test(hex63) ? a.toString(16).padStart(2, "0") : "");
   node.shadowX = x;
   node.shadowY = y;
   node.shadowBlur = blur2;
@@ -110338,7 +110338,7 @@ function interpretPdfPage(page3) {
       ...inherit,
       ctm: baseCtm,
       clips: baseClips,
-      ...baseFill ? { fill: baseFill } : {},
+      ...baseFill ? { fill: baseFill, fillPrint: null } : {},
       font: "",
       fontSize: 0,
       leading: 0,
@@ -110350,6 +110350,10 @@ function interpretPdfPage(page3) {
       ctm: baseCtm,
       fill: baseFill,
       stroke: "",
+      fillSpace: null,
+      strokeSpace: null,
+      fillPrint: null,
+      strokePrint: null,
       fillAlpha: 1,
       strokeAlpha: 1,
       softMask: null,
@@ -110394,6 +110398,7 @@ function interpretPdfPage(page3) {
     let originSet = false;
     let origin = { x: 0, y: 0 };
     let textSize = 0, textRot = 0, textFill = "", textFont = "";
+    let textPrint = null;
     let textWidth = 0, textTracking = 0;
     let textEnd = { x: 0, y: 0 };
     let lastLineY = 0;
@@ -110450,6 +110455,7 @@ function interpretPdfPage(page3) {
         textRot = rotationOf(trm);
         textFill = s.fill;
         textFont = s.font;
+        textPrint = s.fillPrint;
         textWidth = 0;
         textTracking = s.charSpacing * scaleMag(trm) * s.horizontalScale;
         textEnd = p;
@@ -110614,6 +110620,7 @@ function interpretPdfPage(page3) {
           ...spaceAfter ? { spaceAfter: true } : {},
           rot: Math.abs(textRot) < 0.5 ? 0 : textRot,
           fg: safeColor(textFill, "#000000") || "#000000",
+          ...textPrint ? { fillSource: textPrint } : {},
           opacity: clamp(Math.round(textAlpha * 100 * textMask.scale), 0, 100),
           fontSize: size,
           fontFamily: res.fonts && res.fonts[textFont] && res.fonts[textFont].family || "",
@@ -110691,6 +110698,7 @@ function interpretPdfPage(page3) {
         return;
       }
       const clip4 = s.clips.length ? { _clips: s.clips } : {};
+      const fillSrc = fillCol && !grad && s.fillPrint ? { fillSource: s.fillPrint } : {};
       const subpaths = segs.reduce((c2, sg) => c2 + (sg.op === "m" ? 1 : 0), 0);
       if ((fillCol || grad) && mode3 !== "stroke" && !strokeCol && subpaths === 1) {
         const rect = asRectangle(segs);
@@ -110708,7 +110716,8 @@ function interpretPdfPage(page3) {
             _groupPath: gpath(),
             ...clip4,
             ...gradExtra,
-            ...maskExtra
+            ...maskExtra,
+            ...fillSrc
           });
           sink.count++;
           segs = [];
@@ -110729,7 +110738,8 @@ function interpretPdfPage(page3) {
             _groupPath: gpath(),
             ...clip4,
             ...gradExtra,
-            ...maskExtra
+            ...maskExtra,
+            ...fillSrc
           });
           sink.count++;
           segs = [];
@@ -110763,7 +110773,9 @@ function interpretPdfPage(page3) {
           ...clip4,
           ...evenOdd ? { _vectorFillRule: "evenodd" } : {},
           ...gradExtra,
-          ...maskExtra
+          ...maskExtra,
+          ...fillSrc,
+          ...strokeCol && s.strokePrint ? { strokeSource: s.strokePrint } : {}
         });
         sink.count++;
       }
@@ -110975,10 +110987,14 @@ function interpretPdfPage(page3) {
           s.fillMask = null;
           s.fillScale = 1;
           s.fillTileNodes = null;
+          s.fillSpace = DEVICE_SPACES.DeviceRGB;
+          s.fillPrint = null;
           break;
         case "RG":
           s.stroke = rgbHex(args[0], args[1], args[2]);
           s.strokePatternUnsupported = "";
+          s.strokeSpace = DEVICE_SPACES.DeviceRGB;
+          s.strokePrint = null;
           break;
         case "g":
           s.fill = rgbHex(args[0], args[0], args[0]);
@@ -110986,10 +111002,14 @@ function interpretPdfPage(page3) {
           s.fillMask = null;
           s.fillScale = 1;
           s.fillTileNodes = null;
+          s.fillSpace = DEVICE_SPACES.DeviceGray;
+          s.fillPrint = null;
           break;
         case "G":
           s.stroke = rgbHex(args[0], args[0], args[0]);
           s.strokePatternUnsupported = "";
+          s.strokeSpace = DEVICE_SPACES.DeviceGray;
+          s.strokePrint = null;
           break;
         case "k":
           warnCmyk();
@@ -110998,11 +111018,15 @@ function interpretPdfPage(page3) {
           s.fillMask = null;
           s.fillScale = 1;
           s.fillTileNodes = null;
+          s.fillSpace = DEVICE_SPACES.DeviceCMYK;
+          s.fillPrint = printSource(s.fillSpace, args);
           break;
         case "K":
           warnCmyk();
           s.stroke = cmykHex(args);
           s.strokePatternUnsupported = "";
+          s.strokeSpace = DEVICE_SPACES.DeviceCMYK;
+          s.strokePrint = printSource(s.strokeSpace, args);
           break;
         // sc/scn: numeric operands → a real colour; a pattern NAME → `applyPattern`
         // (see its comment for the fidelity ladder). A name we have NO pattern
@@ -111017,6 +111041,7 @@ function interpretPdfPage(page3) {
           const pat = nameArg && res.patterns ? res.patterns[nameArg] : void 0;
           if (pat) {
             applyPattern(pat, nameArg, scColor(args));
+            s.fillPrint = null;
           } else {
             const col = scColor(args);
             if (col) {
@@ -111025,12 +111050,14 @@ function interpretPdfPage(page3) {
               s.fillMask = null;
               s.fillScale = 1;
               s.fillTileNodes = null;
+              s.fillPrint = printSource(s.fillSpace, args);
             } else if (nameArg) {
               s.fill = "";
               s.fillGradient = null;
               s.fillMask = null;
               s.fillScale = 1;
               s.fillTileNodes = null;
+              s.fillPrint = null;
               onWarn("pattern.unsupported", nameArg);
             }
           }
@@ -111049,8 +111076,10 @@ function interpretPdfPage(page3) {
           if (col) {
             s.stroke = col;
             s.strokePatternUnsupported = "";
+            s.strokePrint = printSource(s.strokeSpace, args);
             break;
           }
+          s.strokePrint = null;
           if (!nameArg) break;
           const pat = res.patterns ? res.patterns[nameArg] : void 0;
           if (pat?.flat) {
@@ -111062,8 +111091,15 @@ function interpretPdfPage(page3) {
           }
           break;
         }
+        // A space is recorded for the print values only: the paint keeps whatever the
+        // next colour operator sets, as before (plan 380, before its conversion step).
         case "cs":
+          s.fillSpace = spaceOf(res, nameArg);
+          s.fillPrint = null;
+          break;
         case "CS":
+          s.strokeSpace = spaceOf(res, nameArg);
+          s.strokePrint = null;
           break;
         // `sh` paints a shading across the current clip. We only emit it when a clip
         // is in force (the normal case - Chromium clips a gradient to its element
@@ -111423,6 +111459,18 @@ function interpretPdfPage(page3) {
   }
   return nodes;
 }
+function spaceOf(res, name) {
+  if (Object.hasOwn(DEVICE_SPACES, name)) return DEVICE_SPACES[name];
+  const named = res.colorSpaces && Object.hasOwn(res.colorSpaces, name) ? res.colorSpaces[name] : void 0;
+  return named && typeof named.family === "string" && Number.isInteger(named.n) ? named : null;
+}
+function printSource(space, args) {
+  const values = args.map((v) => clamp(Number.isFinite(v) ? v : 0, 0, 1));
+  if (!space) return values.length === 4 ? { space: "DeviceCMYK", values } : null;
+  const print = PRINT_FAMILIES.has(space.family) || space.family === "ICCBased" && space.n === 4;
+  if (!print || values.length !== space.n) return null;
+  return { space: space.family, values, ...space.spot ? { spot: space.spot } : {} };
+}
 function cmykHex(a) {
   const c = a[0] || 0, m2 = a[1] || 0, y = a[2] || 0, k = a[3] || 0;
   return rgbHex((1 - c) * (1 - k), (1 - m2) * (1 - k), (1 - y) * (1 - k));
@@ -111629,7 +111677,7 @@ function toUnicodeDecoder(map, twoByte) {
     return out;
   };
 }
-var IDENTITY5, WS, DELIM, PDF_MAP_MAX_ARRAY_DEPTH, PDF_MAP_MAX_BF_RANGE, PDF_MAP_MAX_RUN_DEPTH, PDF_MAP_MAX_PAGE_NODES, PDF_MAP_MAX_GLYPH_NODES, PDF_MAP_MAX_PATTERN_NODES, PDF_MAP_MAX_PATTERN_EVALS, PDF_MAP_MAX_MASK_NODES, PDF_MAP_MAX_MASK_TOTAL_NODES, PDF_MAP_MAX_MASK_EVALS, PDF_MAP_MAX_TOKENS, PDF_MAP_MAX_CONTENT_CHARS, PDF_MAP_MAX_TOTAL_CONTENT_CHARS, WIN_ANSI_HIGH, PDF_WORD_GAP_EM, PDF_RUN_WORD_GAP_EM, PDF_UNSPACED_GAP_EM, PDF_MIXED_GAP_EM, CJK, CJK_END, CJK_START, PHRASE_SPACED, PHRASE_SPACED_END, PHRASE_SPACED_START, WIN_ANSI_BYTE;
+var IDENTITY5, WS, DELIM, PDF_MAP_MAX_ARRAY_DEPTH, PDF_MAP_MAX_BF_RANGE, PDF_MAP_MAX_RUN_DEPTH, PDF_MAP_MAX_PAGE_NODES, PDF_MAP_MAX_GLYPH_NODES, PDF_MAP_MAX_PATTERN_NODES, PDF_MAP_MAX_PATTERN_EVALS, PDF_MAP_MAX_MASK_NODES, PDF_MAP_MAX_MASK_TOTAL_NODES, PDF_MAP_MAX_MASK_EVALS, PDF_MAP_MAX_TOKENS, PDF_MAP_MAX_CONTENT_CHARS, PDF_MAP_MAX_TOTAL_CONTENT_CHARS, DEVICE_SPACES, PRINT_FAMILIES, WIN_ANSI_HIGH, PDF_WORD_GAP_EM, PDF_RUN_WORD_GAP_EM, PDF_UNSPACED_GAP_EM, PDF_MIXED_GAP_EM, CJK, CJK_END, CJK_START, PHRASE_SPACED, PHRASE_SPACED_END, PHRASE_SPACED_START, WIN_ANSI_BYTE;
 var init_pdf_map = __esm({
   "engine/src/pdf-map.ts"() {
     "use strict";
@@ -111652,6 +111700,16 @@ var init_pdf_map = __esm({
     PDF_MAP_MAX_TOKENS = 4e6;
     PDF_MAP_MAX_CONTENT_CHARS = 16 * 1024 * 1024;
     PDF_MAP_MAX_TOTAL_CONTENT_CHARS = 32 * 1024 * 1024;
+    DEVICE_SPACES = Object.freeze({
+      DeviceGray: { family: "DeviceGray", n: 1 },
+      G: { family: "DeviceGray", n: 1 },
+      DeviceRGB: { family: "DeviceRGB", n: 3 },
+      RGB: { family: "DeviceRGB", n: 3 },
+      DeviceCMYK: { family: "DeviceCMYK", n: 4 },
+      CMYK: { family: "DeviceCMYK", n: 4 },
+      Pattern: { family: "Pattern", n: 0 }
+    });
+    PRINT_FAMILIES = /* @__PURE__ */ new Set(["DeviceCMYK", "Separation", "DeviceN"]);
     WIN_ANSI_HIGH = {
       128: "\u20AC",
       130: "\u201A",
@@ -112330,8 +112388,11 @@ function findVectorArtwork(nodes, opts = {}) {
   const pageArea = Math.max(1, (opts.width ?? 0) * (opts.height ?? 0));
   const pageLong = Math.max(opts.width ?? 0, opts.height ?? 0);
   const items2 = [];
+  const texts = [];
   for (let i = 0; i < nodes.length && i < PDF_ARTWORK_MAX_NODES; i++) {
     const n7 = nodes[i];
+    const run4 = textRun2(n7);
+    if (run4) texts.push(run4);
     if (!isVectorPaint(n7)) continue;
     const e = pdfNodeExtent(n7);
     if (!e || !(e.w > 0) || !(e.h > 0)) continue;
@@ -112342,6 +112403,9 @@ function findVectorArtwork(nodes, opts = {}) {
     items2.push({ i, rect: { x: e.x, y: e.y, w: e.w, h: e.h }, group: String(n7.group ?? ""), plain: isPlainRect(n7) });
   }
   if (items2.length < MIN_SHAPES) return out;
+  const rectOf2 = new Map(items2.map((it) => [it.i, it.rect]));
+  const bodySize = commonestTextSize(texts);
+  const body = texts.filter((t) => t.words >= BODY_MIN_WORDS && bodySize > 0 && Math.abs(t.size - bodySize) <= bodySize * BODY_SIZE_TOLERANCE);
   for (const c of cluster(items2)) {
     if (out.length >= PDF_ARTWORK_MAX_CANDIDATES) break;
     const members = c.idx.map((i) => nodes[i]);
@@ -112359,6 +112423,7 @@ function findVectorArtwork(nodes, opts = {}) {
       if (f) fillCounts.set(f, (fillCounts.get(f) ?? 0) + 1);
     }
     const fills = [...fillCounts.entries()].sort((a, b) => b[1] - a[1]).map(([f]) => f);
+    const fillSources = fills.map((f) => members.find((n7) => n7.fillSource && fillOf(n7) === f)?.fillSource ?? null);
     const allRects = members.every(isPlainRect);
     let reason2;
     if (curved) reason2 = "curved shapes";
@@ -112366,19 +112431,192 @@ function findVectorArtwork(nodes, opts = {}) {
     else if (fills.length >= 3) reason2 = "a multi-colour arrangement of rectangles";
     else continue;
     if (c.group) reason2 += ", grouped in the document";
+    const indices = [...c.idx].sort((a, b) => a - b);
+    const touchesText = body.some((t) => overlaps(expand(rect, TOUCH_GAP), t.box));
+    let score2 = BASE_SCORE + (curved ? CURVED_BONUS : allRects ? 0 : ANGLED_BONUS) + (c.group ? GROUP_BONUS : 0);
+    if (touchesText) score2 -= BODY_TEXT_PENALTY;
+    if (pageArea > 1 && rect.w * rect.h / pageArea > LARGE_FRACTION) score2 -= LARGE_PENALTY;
+    if (members.length > MANY_SHAPES) score2 -= MANY_SHAPES_PENALTY;
+    if (fills.length > MANY_FILLS) score2 -= MANY_FILLS_PENALTY;
+    score2 = round23(score2);
+    const memberRects = indices.map((i) => rectOf2.get(i));
+    let kind;
+    let why;
+    if (allRects) {
+      kind = "table";
+      why = "rectangles only, in a multi-colour arrangement";
+    } else if (fills.length === 1 && isOutlinedText(indices.map((i) => nodes[i]), memberRects)) {
+      kind = "outlined-text";
+      why = "rows of outlined letters in one colour";
+    } else if (isPanel(indices.map((i) => nodes[i]), memberRects, rect, texts)) {
+      kind = "panel";
+      why = "one large shape around text";
+    } else {
+      kind = score2 >= ARTWORK_LOGO_SCORE ? "logo" : "drawing";
+      why = touchesText ? `${reason2}, touching body text` : reason2;
+    }
     out.push({
-      indices: [...c.idx].sort((a, b) => a - b),
-      // paint order
+      indices,
       rect,
       fills,
+      fillSources,
       ...c.group ? { group: c.group } : {},
-      reason: reason2
+      reason: reason2,
+      kind,
+      score: score2,
+      why,
+      touchesText
     });
   }
   out.sort((a, b) => b.rect.w * b.rect.h - a.rect.w * a.rect.h);
   return out;
 }
-var CLUSTER_GAP2, GAP_FACTOR2, MAX_CLUSTER_GAP2, GROUP_REACH, MIN_SHAPES, MIN_SIDE, MAX_PAGE_FRACTION, PANEL_FRACTION, BAR_SPAN, MAX_ASPECT, PDF_ARTWORK_MAX_NODES, PDF_ARTWORK_MAX_CANDIDATES, hasCurve, diagonal;
+function textRun2(n7) {
+  if (n7?.kind !== "text" || typeof n7.text !== "string") return null;
+  if (!finite3(n7.x) || !finite3(n7.y) || !finite3(n7.w) || !finite3(n7.h)) return null;
+  let words4 = 0;
+  const word = /\S+/g;
+  while (words4 < WORD_COUNT_CAP && word.exec(n7.text)) words4++;
+  if (!words4) return null;
+  const size = finite3(n7.fontSize) && n7.fontSize > 0 ? n7.fontSize : 12;
+  return {
+    box: { x: n7.x, y: n7.y, w: Math.max(0, n7.w), h: Math.max(0, n7.h, size) },
+    // pdf-svg places a run's first baseline at y + 0.8 of its size.
+    anchorX: n7.x,
+    anchorY: n7.y + size * 0.8,
+    size,
+    words: words4
+  };
+}
+function commonestTextSize(texts) {
+  const weight = /* @__PURE__ */ new Map();
+  for (const t of texts) {
+    const size = Math.round(t.size * 2) / 2;
+    weight.set(size, (weight.get(size) ?? 0) + t.words);
+  }
+  let best = 0;
+  let most = 0;
+  for (const [size, w] of weight) if (w > most || w === most && size < best) {
+    best = size;
+    most = w;
+  }
+  return best;
+}
+function outlineCount(n7) {
+  const d = String(n7._vectorPath ?? "");
+  let count5 = 0;
+  for (let i = 0; i < d.length && count5 < 1e4; i++) if (d.charCodeAt(i) === 77) count5++;
+  return Math.max(1, count5);
+}
+function isOutlinedText(members, rects) {
+  if (rects.length < ROW_MIN_GLYPHS * 2) return false;
+  const order = rects.map((r5, k) => ({ r: r5, k })).sort((a, b) => a.r.y - b.r.y || a.r.x - b.r.x);
+  const rows3 = [];
+  for (const { r: r5, k } of order) {
+    const mid3 = r5.y + r5.h / 2;
+    const row = rows3.find((w) => mid3 >= w.top && mid3 <= w.bottom);
+    const glyphs3 = outlineCount(members[k]);
+    if (row) {
+      row.top = Math.min(row.top, r5.y);
+      row.bottom = Math.max(row.bottom, r5.y + r5.h);
+      row.glyphs += glyphs3;
+    } else rows3.push({ top: r5.y, bottom: r5.y + r5.h, glyphs: glyphs3 });
+  }
+  if (rows3.length < 2) return false;
+  rows3.sort((a, b) => a.top - b.top);
+  const m2 = median2(rows3.map((w) => w.bottom - w.top));
+  if (!(m2 > 0)) return false;
+  let glyphs2 = 0;
+  for (let i = 0; i < rows3.length; i++) {
+    const row = rows3[i];
+    const h = row.bottom - row.top;
+    if (h < m2 * (1 - ROW_HEIGHT_TOLERANCE) || h > m2 * (1 + ROW_HEIGHT_TOLERANCE)) return false;
+    if (row.glyphs < ROW_MIN_GLYPHS) return false;
+    if (i > 0 && row.top - rows3[i - 1].bottom > m2 * ROW_GAP_FACTOR) return false;
+    glyphs2 += row.glyphs;
+  }
+  if (glyphs2 / rows3.length < ROW_AVG_GLYPHS) return false;
+  if (rects.some((r5) => r5.h > m2 * GLYPH_HEIGHT_FACTOR)) return false;
+  return new Set(rects.map((r5) => Math.round(r5.w * 2) / 2)).size >= MIN_GLYPH_WIDTHS;
+}
+function isPanel(members, rects, rect, texts) {
+  const big = rects[0];
+  const back = members[0];
+  if (!big || !back || big.w * big.h < PANEL_COVER * rect.w * rect.h) return false;
+  if (!(back._vectorPath ? back._vectorFill && back._vectorFill !== "none" : back.fill || back._gradient)) return false;
+  let words4 = 0;
+  for (const t of texts) {
+    if (!contains2(big, t.anchorX, t.anchorY)) continue;
+    words4 += t.words;
+    if (words4 >= PANEL_MIN_WORDS) return true;
+  }
+  return false;
+}
+function contains2(r5, x, y) {
+  return x >= r5.x && x <= r5.x + r5.w && y >= r5.y && y <= r5.y + r5.h;
+}
+function within(outer, inner) {
+  const e = 0.01;
+  return inner.x >= outer.x - e && inner.y >= outer.y - e && inner.x + inner.w <= outer.x + outer.w + e && inner.y + inner.h <= outer.y + outer.h + e;
+}
+function settleArtwork(art, pages = 1) {
+  const seen = finite3(pages) && pages > 1 ? Math.floor(pages) : 1;
+  const score2 = round23(art.score + REPEAT_STEP * Math.min(REPEAT_MAX_STEPS, seen - 1));
+  let kind = art.kind;
+  if (kind === "logo" || kind === "drawing") kind = score2 >= ARTWORK_LOGO_SCORE || seen >= ARTWORK_REPEAT_PAGES ? "logo" : "drawing";
+  return { kind, score: score2, why: seen > 1 ? `${art.why}, on ${seen} pages` : art.why };
+}
+function flatFill(n7) {
+  if (n7._gradient || n7._softMask) return void 0;
+  if (finite3(n7.opacity) && n7.opacity < 100) return void 0;
+  if (n7._vectorPath) return n7._vectorStroke && !n7._vectorFill ? void 0 : hex6(n7._vectorFill);
+  return n7.kind === "box" ? hex6(n7.fill) : void 0;
+}
+function hex6(c) {
+  const s = String(c ?? "").trim().toLowerCase();
+  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(s);
+  if (short) return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`;
+  if (/^#[0-9a-f]{6}$/.test(s)) return s;
+  return /^#[0-9a-f]{6}ff$/.test(s) ? s.slice(0, 7) : void 0;
+}
+function cleanMarkNodes(nodes, art, box4) {
+  const out = { draw: [], dropped: { text: 0, background: 0, pictures: 0 }, pictures: 0 };
+  if (!Array.isArray(nodes) || !Array.isArray(art?.indices) || !art.indices.length) return out;
+  const members = new Set(art.indices);
+  const first = art.indices.reduce((a, b) => Math.min(a, b), Number.POSITIVE_INFINITY);
+  let ground;
+  for (let i = 0; i < nodes.length && i < PDF_ARTWORK_MAX_NODES; i++) {
+    const n7 = nodes[i];
+    if (!n7 || typeof n7 !== "object") continue;
+    if (members.has(i)) {
+      out.draw.push(i);
+      continue;
+    }
+    if (n7.kind === "text") {
+      const run4 = textRun2(n7);
+      if (!run4) continue;
+      const ink = pdfNodeExtent(n7);
+      if (contains2(box4, run4.anchorX, run4.anchorY) && (!ink || overlaps(box4, ink))) out.draw.push(i);
+      else if (overlaps(box4, run4.box)) out.dropped.text++;
+      continue;
+    }
+    const e = pdfNodeExtent(n7);
+    if (e && !(e.w > 0 && e.h > 0)) continue;
+    const picture = n7.kind === "image" && !n7._vectorPath;
+    if (e && within(box4, e)) {
+      out.draw.push(i);
+      if (picture) out.pictures++;
+      continue;
+    }
+    if (e && !overlaps(box4, e)) continue;
+    if (picture) out.dropped.pictures++;
+    else out.dropped.background++;
+    if (i < first && e && within(e, art.rect)) ground = picture ? void 0 : flatFill(n7);
+  }
+  if (ground) out.ground = ground;
+  return out;
+}
+var CLUSTER_GAP2, GAP_FACTOR2, MAX_CLUSTER_GAP2, GROUP_REACH, MIN_SHAPES, MIN_SIDE, MAX_PAGE_FRACTION, PANEL_FRACTION, BAR_SPAN, MAX_ASPECT, PDF_ARTWORK_MAX_NODES, PDF_ARTWORK_MAX_CANDIDATES, ARTWORK_LOGO_SCORE, ARTWORK_REPEAT_PAGES, BASE_SCORE, CURVED_BONUS, ANGLED_BONUS, GROUP_BONUS, REPEAT_STEP, REPEAT_MAX_STEPS, BODY_TEXT_PENALTY, TOUCH_GAP, BODY_SIZE_TOLERANCE, BODY_MIN_WORDS, LARGE_FRACTION, LARGE_PENALTY, MANY_SHAPES, MANY_SHAPES_PENALTY, MANY_FILLS, MANY_FILLS_PENALTY, PANEL_COVER, PANEL_MIN_WORDS, ROW_HEIGHT_TOLERANCE, ROW_GAP_FACTOR, GLYPH_HEIGHT_FACTOR, ROW_MIN_GLYPHS, ROW_AVG_GLYPHS, MIN_GLYPH_WIDTHS, hasCurve, diagonal, WORD_COUNT_CAP, finite3, round23;
 var init_pdf_artwork = __esm({
   "engine/src/pdf-artwork.ts"() {
     "use strict";
@@ -112395,8 +112633,37 @@ var init_pdf_artwork = __esm({
     MAX_ASPECT = 12;
     PDF_ARTWORK_MAX_NODES = 4e3;
     PDF_ARTWORK_MAX_CANDIDATES = 60;
+    ARTWORK_LOGO_SCORE = 0.5;
+    ARTWORK_REPEAT_PAGES = 3;
+    BASE_SCORE = 0.6;
+    CURVED_BONUS = 0.15;
+    ANGLED_BONUS = 0.05;
+    GROUP_BONUS = 0.05;
+    REPEAT_STEP = 0.1;
+    REPEAT_MAX_STEPS = 3;
+    BODY_TEXT_PENALTY = 0.3;
+    TOUCH_GAP = 4;
+    BODY_SIZE_TOLERANCE = 0.2;
+    BODY_MIN_WORDS = 3;
+    LARGE_FRACTION = 0.25;
+    LARGE_PENALTY = 0.2;
+    MANY_SHAPES = 150;
+    MANY_SHAPES_PENALTY = 0.15;
+    MANY_FILLS = 6;
+    MANY_FILLS_PENALTY = 0.1;
+    PANEL_COVER = 0.8;
+    PANEL_MIN_WORDS = 4;
+    ROW_HEIGHT_TOLERANCE = 0.5;
+    ROW_GAP_FACTOR = 1.5;
+    GLYPH_HEIGHT_FACTOR = 1.6;
+    ROW_MIN_GLYPHS = 2;
+    ROW_AVG_GLYPHS = 3;
+    MIN_GLYPH_WIDTHS = 3;
     hasCurve = (n7) => /C/.test(String(n7._vectorPath ?? ""));
     diagonal = (r5) => Math.hypot(r5.w, r5.h);
+    WORD_COUNT_CAP = 64;
+    finite3 = (v) => typeof v === "number" && Number.isFinite(v);
+    round23 = (v) => Math.round(Math.min(1, Math.max(0, v)) * 100) / 100;
   }
 });
 
@@ -125257,10 +125524,10 @@ function vectorItemsToRows(items2, place2, opts) {
   const vb = items2.viewBox;
   if (!items2.items.length) return { refused: "empty" };
   if (items2.items.length > maxRows) return { refused: "cap-reached" };
-  const finite9 = [vb.x, vb.y, vb.w, vb.h, place2.x, place2.y, place2.w, place2.h].every(Number.isFinite);
+  const finite10 = [vb.x, vb.y, vb.w, vb.h, place2.x, place2.y, place2.w, place2.h].every(Number.isFinite);
   const spanX = vb.w > 0;
   const spanY = vb.h > 0;
-  if (!finite9 || vb.w < 0 || vb.h < 0 || place2.w < 0 || place2.h < 0 || !spanX && !spanY) return { refused: "unplaceable" };
+  if (!finite10 || vb.w < 0 || vb.h < 0 || place2.w < 0 || place2.h < 0 || !spanX && !spanY) return { refused: "unplaceable" };
   let sx = spanX ? place2.w / vb.w : 1;
   let sy = spanY ? place2.h / vb.h : 1;
   let ox = place2.x;
@@ -125623,7 +125890,7 @@ function formattingNotCarried(slideNumber, dropped) {
 function correctedWithout(slideNumber, lost) {
   return `The corrected text on slide ${slideNumber} is plain words, so the ${wordList(lost)} the source text carried did not travel.`;
 }
-function round23(n7) {
+function round24(n7) {
   return Number.isFinite(n7) ? Math.round(n7 * 100) / 100 : 0;
 }
 function rowId(row) {
@@ -125679,12 +125946,12 @@ function flipsOf(transform2) {
 function placeBox(object5, at2) {
   const box4 = object5.box;
   const row = {
-    x: round23(at2.ox + box4.x * at2.sx),
-    y: round23(at2.oy + box4.y * at2.sy),
-    w: round23(box4.w * at2.sx),
-    h: round23(box4.h * at2.sy)
+    x: round24(at2.ox + box4.x * at2.sx),
+    y: round24(at2.oy + box4.y * at2.sy),
+    w: round24(box4.w * at2.sx),
+    h: round24(box4.h * at2.sy)
   };
-  const posed = box4.rot ? { ...row, rot: round23(box4.rot) } : row;
+  const posed = box4.rot ? { ...row, rot: round24(box4.rot) } : row;
   const flips = flipsOf(object5.transform);
   return flips.flipH || flips.flipV ? { ...posed, ...flips } : posed;
 }
@@ -125799,7 +126066,7 @@ function holdOneLine(row, object5, frame) {
   const align = rowStr(row, "align");
   const wanted = align === "center" ? x - grow / 2 : align === "right" ? x - grow : x;
   const left = Math.min(Math.max(frame.x, wanted), frame.x + frame.w - need);
-  row.x = round23(left);
+  row.x = round24(left);
   row.w = need;
 }
 function compileFaithful(source, opts = {}) {
@@ -126014,10 +126281,10 @@ function compileFaithful(source, opts = {}) {
             const cell2 = {
               id: cellId,
               kind: "text",
-              x: round23(at2.ox + object5.box.x * at2.sx + c * cellW),
-              y: round23(at2.oy + object5.box.y * at2.sy + r5 * cellH),
-              w: round23(cellW),
-              h: round23(cellH),
+              x: round24(at2.ox + object5.box.x * at2.sx + c * cellW),
+              y: round24(at2.oy + object5.box.y * at2.sy + r5 * cellH),
+              w: round24(cellW),
+              h: round24(cellH),
               frame: frameId,
               order: order++,
               name: `${object5.id} r${r5}c${c}`,
@@ -126064,7 +126331,7 @@ function compileFaithful(source, opts = {}) {
         row.kind = "text";
         row.text = rich.text;
         const run4 = firstRun(object5);
-        if (run4?.sizePt) row.fontSize = round23(run4.sizePt * PT_TO_PX * at2.sy);
+        if (run4?.sizePt) row.fontSize = round24(run4.sizePt * PT_TO_PX * at2.sy);
         if (rich.baseColour) row.fg = rich.baseColour;
         row.weight = 400;
         if (rich.align && rich.align !== "justify") row.align = rich.align;
@@ -126079,7 +126346,7 @@ function compileFaithful(source, opts = {}) {
         if (object5.geom === "roundRect") row.shape = "rounded";
         paintSourceFill(row, object5);
         if (object5.line?.color?.hex) row.stroke = object5.line.color.hex;
-        if (object5.line?.widthPt) row.strokeW = round23(object5.line.widthPt * PT_TO_PX * at2.sy);
+        if (object5.line?.widthPt) row.strokeW = round24(object5.line.widthPt * PT_TO_PX * at2.sy);
       }
       layers.push(row);
       produced.push(layerId);
@@ -126249,7 +126516,7 @@ function designTextFit(row) {
   const words4 = layout2.lines.map((runs2) => runs2.map((run4) => run4.text).join("").split(/\s+/).filter(Boolean).length);
   const lines = layout2.lines.length;
   const line2 = size * DESIGN_LINE_HEIGHT;
-  const needed = round23(lines * line2 + pad * 2);
+  const needed = round24(lines * line2 + pad * 2);
   if (!text14.trim() || needed <= h + 0.5) return { lines, shown: lines, needed, wordsCut: 0 };
   const valign = rowStr(row, "valign");
   const inner = h - pad * 2;
@@ -126340,18 +126607,18 @@ function sizedMaster(master, size) {
   if (!size || !(size.width > 0) || !(size.height > 0)) return master;
   if (size.width === master.size.width && size.height === master.size.height) return master;
   const k = size.height / master.size.height;
-  const scaleStyle = (style) => style && typeof style.fontSize === "number" ? { ...style, fontSize: round23(style.fontSize * k) } : style;
+  const scaleStyle = (style) => style && typeof style.fontSize === "number" ? { ...style, fontSize: round24(style.fontSize * k) } : style;
   const scale = master.typeScale;
   return {
     ...master,
     size: { width: size.width, height: size.height },
     typeScale: {
-      title: round23(scale.title * k),
-      subtitle: round23(scale.subtitle * k),
-      body: round23(scale.body * k),
-      caption: round23(scale.caption * k),
-      number: round23(scale.number * k),
-      label: round23(scale.label * k)
+      title: round24(scale.title * k),
+      subtitle: round24(scale.subtitle * k),
+      body: round24(scale.body * k),
+      caption: round24(scale.caption * k),
+      number: round24(scale.number * k),
+      label: round24(scale.label * k)
     },
     archetypes: master.archetypes.map((archetype) => ({
       ...archetype,
@@ -126632,7 +126899,7 @@ function estimateTextHeight(text14, fontSize, width) {
   const perLine = Math.max(1, Math.floor(width / (fontSize * AVERAGE_GLYPH_EM)));
   let lines = 0;
   for (const line2 of text14.split("\n")) lines += Math.max(1, Math.ceil(line2.length / perLine));
-  return round23(lines * fontSize * ESTIMATE_LINE_HEIGHT);
+  return round24(lines * fontSize * ESTIMATE_LINE_HEIGHT);
 }
 function colourField(row, role) {
   const kind = rowStr(row, "kind");
@@ -127298,7 +127565,7 @@ function compileRenovated(input) {
   const vectorMade = /* @__PURE__ */ new Map();
   const vectorKept = /* @__PURE__ */ new Map();
   const layersOf = (build2) => [...build2.rows, ...build2.extras].flatMap((row) => swapped.get(row) ?? [row]);
-  const hex62 = (value2) => value2.trim().toLowerCase().replace(/^#/, "").slice(0, 6);
+  const hex63 = (value2) => value2.trim().toLowerCase().replace(/^#/, "").slice(0, 6);
   const objectSlide = /* @__PURE__ */ new Map();
   for (const slide of source.slides) for (const object5 of slide.objects) objectSlide.set(object5.id, slide.id);
   const groundOfObject = (objectId) => {
@@ -127308,11 +127575,11 @@ function compileRenovated(input) {
   const mappedFrom = /* @__PURE__ */ new Map();
   const mappedColour = (objectId, hex4) => {
     for (const mapping of plan.colors) {
-      if (!mapping.affects.includes(objectId) || hex62(mapping.from) !== hex62(hex4)) continue;
+      if (!mapping.affects.includes(objectId) || hex63(mapping.from) !== hex63(hex4)) continue;
       const target2 = colourTargetOf(mapping, groundOfObject(objectId), ds.tokens, theming.themed);
       if (target2 && /^#?[0-9a-fA-F]{6}/.test(target2.trim())) {
-        const written = `#${hex62(target2)}`;
-        if (!mappedFrom.has(`${objectId}|${written}`)) mappedFrom.set(`${objectId}|${written}`, `#${hex62(hex4)}`);
+        const written = `#${hex63(target2)}`;
+        if (!mappedFrom.has(`${objectId}|${written}`)) mappedFrom.set(`${objectId}|${written}`, `#${hex63(hex4)}`);
         return written;
       }
     }
@@ -127551,7 +127818,7 @@ function compileRenovated(input) {
       row.kind = "text";
       row.text = richOf(placement2);
       const run4 = firstRun(placement2.object);
-      if (run4?.sizePt) row.fontSize = round23(run4.sizePt * PT_TO_PX * at2.sy);
+      if (run4?.sizePt) row.fontSize = round24(run4.sizePt * PT_TO_PX * at2.sy);
       if (ink) row.fg = ink;
       return row;
     }
@@ -127765,10 +128032,10 @@ function compileRenovated(input) {
     const sw = slide.width > 0 ? slide.width : frameW;
     const sh = slide.height > 0 ? slide.height : frameH;
     const scale = Math.min(frameW / sw, frameH / sh);
-    const w = round23(sw * scale);
-    const h = round23(sh * scale);
-    const x = round23(rowNum(frameRow, "x") + (frameW - w) / 2);
-    const y = round23(rowNum(frameRow, "y") + (frameH - h) / 2);
+    const w = round24(sw * scale);
+    const h = round24(sh * scale);
+    const x = round24(rowNum(frameRow, "x") + (frameW - w) / 2);
+    const y = round24(rowNum(frameRow, "y") + (frameH - h) / 2);
     return { build: build2, at: { ox: x, oy: y, sx: scale, sy: scale }, area: { x, y, w, h } };
   };
   const settleArranged = (build2, content2) => {
@@ -127840,7 +128107,7 @@ function compileRenovated(input) {
         asItWas.add(`${frameId}.ground`);
       }
       for (const layer of layers) {
-        const row = { ...layer, x: round23(rowNum(layer, "x") + dx), y: round23(rowNum(layer, "y") + dy), frame: frameId, group };
+        const row = { ...layer, x: round24(rowNum(layer, "x") + dx), y: round24(rowNum(layer, "y") + dy), frame: frameId, group };
         delete row.order;
         content2.push(row);
         asItWas.add(rowId(row));
@@ -127963,7 +128230,7 @@ function compileRenovated(input) {
           row.text = richOf(placement2);
         }
         const run4 = firstRun(object5);
-        if (run4?.sizePt) row.fontSize = round23(run4.sizePt * PT_TO_PX * at2.sy);
+        if (run4?.sizePt) row.fontSize = round24(run4.sizePt * PT_TO_PX * at2.sy);
         if (object5.fill?.hex) row.bg = object5.fill.hex;
         content2.push(row);
         produced.push(layerId);
@@ -127973,7 +128240,7 @@ function compileRenovated(input) {
         if (object5.geom === "roundRect") row.shape = "rounded";
         if (object5.fill?.hex) row.bg = object5.fill.hex;
         if (object5.line?.color?.hex) row.stroke = object5.line.color.hex;
-        if (object5.line?.widthPt) row.strokeW = round23(object5.line.widthPt * PT_TO_PX * at2.sy);
+        if (object5.line?.widthPt) row.strokeW = round24(object5.line.widthPt * PT_TO_PX * at2.sy);
         content2.push(row);
         produced.push(layerId);
       }
@@ -128738,7 +129005,7 @@ function compileRenovated(input) {
       if (ox0 >= x1 || ox0 + rowNum(other, "w") <= x0) continue;
       limit3 = Math.min(limit3, top - growGap);
     }
-    return Math.max(0, round23(limit3 - bottom));
+    return Math.max(0, round24(limit3 - bottom));
   };
   const fitRow = (rows3, row) => {
     if (designTextFit(row).needed <= rowNum(row, "h") + 0.5) return;
@@ -128760,12 +129027,12 @@ function compileRenovated(input) {
       row.fontSize = one;
       const needed = designTextFit({ ...row, h: h + room }).needed;
       if (needed <= h + room + 0.5) {
-        row.h = round23(Math.max(h, needed));
+        row.h = round24(Math.max(h, needed));
         return;
       }
     }
     row.fontSize = sizes[sizes.length - 1] ?? size;
-    if (room > 0) row.h = round23(h + room);
+    if (room > 0) row.h = round24(h + room);
   };
   for (const build2 of builds) {
     const rows3 = layersOf(build2);
@@ -128936,7 +129203,7 @@ function compileRenovated(input) {
       reportedGuard.add(key2);
       addEntry(report4, {
         code: "colour.contrast-below-minimum",
-        message: `The ${what} ink ${fg} on ${on5} in the ${layout2} layout is ${round23(ratio)} to 1, under ${floor} to 1, so ${pick.hex} stands in. The slide master states that ink.`,
+        message: `The ${what} ink ${fg} on ${on5} in the ${layout2} layout is ${round24(ratio)} to 1, under ${floor} to 1, so ${pick.hex} stands in. The slide master states that ink.`,
         slideId: build2.sourceSlideId,
         layerId: rowStr(row, "id"),
         reason: "master-ink-below-floor"
@@ -128946,7 +129213,7 @@ function compileRenovated(input) {
   const palette = [...new Set([
     ...Object.values(themeSourceOf(input.designSystem)?.colors ?? {}),
     ...plan.colors.flatMap((mapping) => [mapping.to, ...Object.values(mapping.byGround ?? {}).map((entry2) => entry2?.to)])
-  ].filter((hex4) => typeof hex4 === "string" && /^#?[0-9a-fA-F]{6}$/.test(hex4.trim())).map((hex4) => `#${hex62(hex4)}`))].filter((hex4) => isChromatic(hex4)).sort(compareCodeUnits);
+  ].filter((hex4) => typeof hex4 === "string" && /^#?[0-9a-fA-F]{6}$/.test(hex4.trim())).map((hex4) => `#${hex63(hex4)}`))].filter((hex4) => isChromatic(hex4)).sort(compareCodeUnits);
   const madeOf = /* @__PURE__ */ new Map();
   for (const [objectId, layerIds] of producedBy) {
     for (const layerId of layerIds) madeOf.set(layerId, [...madeOf.get(layerId) ?? [], objectId]);
@@ -129051,10 +129318,10 @@ function compileRenovated(input) {
     const cut = Math.max(1, fit2.wordsCut);
     const role = rowStr(row, "role");
     const floor = rowStr(row, "furniture") ? void 0 : roleFloor.get(role === "visual" || role === "data" ? "body" : role);
-    const why = floor !== void 0 && rowNum(row, "fontSize") <= floor ? ` at ${round23(rowNum(row, "fontSize"))} px, the smallest size the slide master sets for it, with no room under it in the layout` : "";
+    const why = floor !== void 0 && rowNum(row, "fontSize") <= floor ? ` at ${round24(rowNum(row, "fontSize"))} px, the smallest size the slide master sets for it, with no room under it in the layout` : "";
     addEntry(report4, {
       code: "text.overflow",
-      message: `The ${layerNoun(row, furnitureKinds)}${overflowWhere(slideId, inTray)} does not fit its box${why}: ${cut === 1 ? "1 word is" : `${cut} words are`} cut. It needs ${round23(fit2.needed)} px and the box is ${round23(rowNum(row, "h"))} px. This is an estimate from an average glyph width, not shaped text.`,
+      message: `The ${layerNoun(row, furnitureKinds)}${overflowWhere(slideId, inTray)} does not fit its box${why}: ${cut === 1 ? "1 word is" : `${cut} words are`} cut. It needs ${round24(fit2.needed)} px and the box is ${round24(rowNum(row, "h"))} px. This is an estimate from an average glyph width, not shaped text.`,
       ...slideId ? { slideId } : {},
       layerId: rowStr(row, "id"),
       reason: "estimate"
@@ -129785,7 +130052,7 @@ function settle(spec) {
   if (spec.valign !== void 0 && !VALIGNS2.includes(spec.valign)) throw new TextMeasureError("input.invalid", "valign must be top, middle or bottom.");
   const fonts = spec.fonts && typeof spec.fonts.brand === "string" && spec.fonts.brand.trim() ? spec.fonts : TEXT_MEASURE_DEFAULT_FONTS;
   const token2 = typeof spec.font === "string" && spec.font.trim() ? spec.font.trim() : "sans";
-  const tracking = round24(clamp4(num12(spec.tracking, 0), -100, 400));
+  const tracking = round25(clamp4(num12(spec.tracking, 0), -100, 400));
   const ligatures = spec.ligatures !== false;
   const features = [];
   if (!ligatures || tracking !== 0) features.push("liga=0", "clig=0");
@@ -129944,8 +130211,8 @@ async function drawDesignText(spec, shaper, opts = {}) {
       const free = result.availableWidth - line2.width;
       const shift = align === "center" ? free / 2 : align === "right" ? free : 0;
       return {
-        baseline: round24(border + offset + line2.baseline),
-        x: round24(border + result.pad + shift),
+        baseline: round25(border + offset + line2.baseline),
+        x: round25(border + result.pad + shift),
         width: line2.width,
         runs: line2.runs,
         ...line2.hanging ? { hanging: line2.hanging } : {}
@@ -130054,8 +130321,8 @@ async function measureCore(spec, shaper, draw) {
         text: drawn3.slice(span.start, span.end),
         start: span.start,
         end: span.end,
-        width: round24(w),
-        slack: round24(slack),
+        width: round25(w),
+        slack: round25(slack),
         break: brk,
         nearEdge
       });
@@ -130078,7 +130345,7 @@ async function measureCore(spec, shaper, draw) {
           return out;
         };
         const runs2 = place2(span.start, z);
-        pendingRuns.push({ width: round24(w), runs: runs2, hanging: place2(z, span.end) });
+        pendingRuns.push({ width: round25(w), runs: runs2, hanging: place2(z, span.end) });
       }
     });
   }
@@ -130157,7 +130424,7 @@ async function measureCore(spec, shaper, draw) {
     height,
     scrollHeight,
     nearEdge: lines.some((l) => l.nearEdge),
-    tolerance: { widthPx: 0.5, lineEndPx: 3, nearEdgePx: round24(margin) },
+    tolerance: { widthPx: 0.5, lineEndPx: 3, nearEdgePx: round25(margin) },
     ...uncoveredChars.length ? { uncovered: uncoveredChars.slice(0, UNCOVERED_LIST_MAX) } : {},
     notes
   };
@@ -130173,8 +130440,8 @@ async function measureCore(spec, shaper, draw) {
   if (/\t/.test(s.text)) notes.push("Tabs are measured as the face draws the tab character, not as tab stops.");
   const drawRun = (run4) => ({
     text: run4.text,
-    x: round24(run4.x),
-    width: round24(run4.width),
+    x: round25(run4.x),
+    width: round25(run4.width),
     face: faceOf(run4.face),
     ...run4.seg.run?.color ? { color: run4.seg.run.color } : {},
     ...run4.seg.run?.underline ? { underline: true } : {},
@@ -130221,7 +130488,7 @@ function textMeasureSpecOfRow(row, fonts) {
   if (fonts) spec.fonts = fonts;
   return spec;
 }
-var TextMeasureError, TEXT_MEASURE_DEFAULT_FONTS, TEXT_MEASURE_DEFAULTS, TEXT_MEASURE_MAX_UNITS, EPSILON, VALIGNS2, HANGING, num12, clamp4, round24, bolder, faceKey, PAIR_WORD, ASCII_BREAK_AFTER, isPrintableAscii, isBreakableSpace, DICTIONARY_SCRIPT, RIGHT_TO_LEFT_SCRIPT, UNCOVERED_LIST_MAX, trimHanging, specNum, given;
+var TextMeasureError, TEXT_MEASURE_DEFAULT_FONTS, TEXT_MEASURE_DEFAULTS, TEXT_MEASURE_MAX_UNITS, EPSILON, VALIGNS2, HANGING, num12, clamp4, round25, bolder, faceKey, PAIR_WORD, ASCII_BREAK_AFTER, isPrintableAscii, isBreakableSpace, DICTIONARY_SCRIPT, RIGHT_TO_LEFT_SCRIPT, UNCOVERED_LIST_MAX, trimHanging, specNum, given;
 var init_design_text_measure = __esm({
   "engine/src/design-text-measure.ts"() {
     "use strict";
@@ -130247,7 +130514,7 @@ var init_design_text_measure = __esm({
       return Number.isFinite(n7) ? n7 : fallback;
     };
     clamp4 = (value2, lo, hi) => Math.min(hi, Math.max(lo, value2));
-    round24 = (value2) => Math.round(value2 * 100) / 100;
+    round25 = (value2) => Math.round(value2 * 100) / 100;
     bolder = (weight) => weight < 350 ? 400 : weight < 550 ? 700 : 900;
     faceKey = (f) => `${f.family}\0${f.weight}\0${f.italic ? 1 : 0}`;
     PAIR_WORD = "%&(*+-0123456789<=>@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\^_`abcdefghijklmnopqrstuvwxyz{|~";
@@ -135462,8 +135729,8 @@ function lookAmount(look3) {
   return typeof look3.amount === "number" && Number.isFinite(look3.amount) ? (look3.amount < 0 ? 0 : look3.amount > 100 ? 100 : look3.amount) / 100 : 1;
 }
 function lookGrade(look3) {
-  const finite9 = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
-  return gradeTables(finite9(look3.contrast), finite9(look3.lightness));
+  const finite10 = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
+  return gradeTables(finite10(look3.contrast), finite10(look3.lightness));
 }
 function duotoneRamp(look3) {
   return [look3.shadow ?? "#000000", ...look3.mid ? [look3.mid] : [], look3.highlight ?? "#ffffff"].map((c) => {
@@ -135561,9 +135828,9 @@ function photoLookPreviewTable(look3, count5 = 17) {
   if (stops.length < 2) return [];
   const tlut = photoLookToneTable(stops);
   const amount = lookAmount(look3);
-  const finite9 = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
-  const contrast3 = Math.max(-100, Math.min(100, finite9(look3.contrast)));
-  const light = Math.max(-100, Math.min(100, finite9(look3.lightness))) / 100;
+  const finite10 = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
+  const contrast3 = Math.max(-100, Math.min(100, finite10(look3.contrast)));
+  const light = Math.max(-100, Math.min(100, finite10(look3.lightness))) / 100;
   const cf = 259 * (contrast3 + 255) / (255 * (259 - contrast3));
   const graded = (s) => {
     let n7 = s * 255;
@@ -135794,14 +136061,14 @@ function label2(path) {
 function motionDurationMs(value2) {
   let n7 = null;
   let unit2 = "ms";
-  if (finite3(value2)) n7 = value2;
+  if (finite4(value2)) n7 = value2;
   else if (typeof value2 === "string") {
     const m2 = /^\s*(\d+(?:\.\d+)?|\.\d+)\s*(ms|s)\s*$/i.exec(value2);
     if (m2) {
       n7 = Number(m2[1]);
       unit2 = (m2[2] ?? "ms").toLowerCase();
     }
-  } else if (isRecord4(value2) && finite3(value2.value) && (value2.unit === "ms" || value2.unit === "s")) {
+  } else if (isRecord4(value2) && finite4(value2.value) && (value2.unit === "ms" || value2.unit === "s")) {
     n7 = value2.value;
     unit2 = value2.unit;
   }
@@ -135810,7 +136077,7 @@ function motionDurationMs(value2) {
   return Number.isFinite(ms) && ms <= 36e5 ? Math.round(ms * 100) / 100 : null;
 }
 function bezierEase(value2) {
-  if (!Array.isArray(value2) || value2.length !== 4 || !value2.every(finite3)) return null;
+  if (!Array.isArray(value2) || value2.length !== 4 || !value2.every(finite4)) return null;
   const [x1, y1, x2, y2] = value2;
   if (x1 < 0 || x1 > 1 || x2 < 0 || x2 > 1) return null;
   return kfEaseToken(`cubic-bezier(${x1},${y1},${x2},${y2})`);
@@ -135818,11 +136085,11 @@ function bezierEase(value2) {
 function springEase(ext) {
   const own5 = ext?.[TOKEN_EXT];
   const sp = isRecord4(own5) ? own5.spring : null;
-  if (!isRecord4(sp) || !finite3(sp.stiffness) || !(sp.stiffness > 0)) return null;
-  const mass = finite3(sp.mass) && sp.mass > 0 ? sp.mass : 1;
+  if (!isRecord4(sp) || !finite4(sp.stiffness) || !(sp.stiffness > 0)) return null;
+  const mass = finite4(sp.mass) && sp.mass > 0 ? sp.mass : 1;
   let damping = null;
-  if (finite3(sp.damping) && sp.damping >= 0) damping = sp.damping;
-  else if (finite3(sp.dampingRatio) && sp.dampingRatio >= 0) damping = sp.dampingRatio * 2 * Math.sqrt(sp.stiffness * mass);
+  if (finite4(sp.damping) && sp.damping >= 0) damping = sp.damping;
+  else if (finite4(sp.dampingRatio) && sp.dampingRatio >= 0) damping = sp.dampingRatio * 2 * Math.sqrt(sp.stiffness * mass);
   if (damping === null) return null;
   return kfSpringToken(kfSpring(sp.stiffness, damping, mass));
 }
@@ -135878,7 +136145,7 @@ async function readHostMotionTokens(host) {
     return EMPTY2();
   }
 }
-var EMPTY2, isRecord4, finite3;
+var EMPTY2, isRecord4, finite4;
 var init_motion_tokens = __esm({
   "engine/src/motion-tokens.ts"() {
     "use strict";
@@ -135887,7 +136154,7 @@ var init_motion_tokens = __esm({
     init_kf_spring();
     EMPTY2 = () => ({ curves: [], durations: [] });
     isRecord4 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-    finite3 = (v) => typeof v === "number" && Number.isFinite(v);
+    finite4 = (v) => typeof v === "number" && Number.isFinite(v);
   }
 });
 
@@ -144527,7 +144794,7 @@ function combinationSection(doc, theme, themes) {
     for (const bgSlot of ["surface", "primary", "secondary"]) {
       const bg = hexOf7(set.semantic[bgSlot]);
       if (!bg) continue;
-      const fgs = Object.entries(set.semantic).filter(([slot]) => slot !== bgSlot).map(([slot, value2]) => ({ slot, value: value2, contrast: round25(contrastRatio(String(value2), bg)) })).filter((f) => Number.isFinite(f.contrast));
+      const fgs = Object.entries(set.semantic).filter(([slot]) => slot !== bgSlot).map(([slot, value2]) => ({ slot, value: value2, contrast: round26(contrastRatio(String(value2), bg)) })).filter((f) => Number.isFinite(f.contrast));
       derived.push({
         theme: set.name || null,
         background: { slot: bgSlot, value: set.semantic[bgSlot] },
@@ -144815,7 +145082,7 @@ function brandCheckCatalog(catalog) {
     ...treatments.length ? { treatments } : {}
   };
 }
-var record41, tagsOf, hexOf7, round25, MEDIA_TYPES2;
+var record41, tagsOf, hexOf7, round26, MEDIA_TYPES2;
 var init_design_brief = __esm({
   "engine/src/design-brief.ts"() {
     "use strict";
@@ -144845,7 +145112,7 @@ var init_design_brief = __esm({
       const rgba2 = typeof value2 === "string" ? parseColorToSrgb8(value2) : null;
       return rgba2 && rgba2[3] >= 1 ? "#" + rgba2.slice(0, 3).map((n7) => n7.toString(16).padStart(2, "0")).join("") : null;
     };
-    round25 = (n7) => Math.round(n7 * 100) / 100;
+    round26 = (n7) => Math.round(n7 * 100) / 100;
     MEDIA_TYPES2 = /* @__PURE__ */ new Set(["raster", "vector", "lut", "lottie"]);
   }
 });
@@ -146349,7 +146616,7 @@ function designLayerLookup(boxes2) {
   const frames = /* @__PURE__ */ new Map();
   for (const row of boxes2)
     if (record44(row) && row.kind === "frame" && typeof row.id === "string" && !frames.has(row.id))
-      frames.set(row.id, { x: finite4(row.x), y: finite4(row.y) });
+      frames.set(row.id, { x: finite5(row.x), y: finite5(row.y) });
   boxes2.forEach((row, index2) => {
     if (!record44(row) || typeof row.id !== "string" || !row.id || out.has(row.id)) return;
     const frameId = row.kind === "frame" ? row.id : typeof row.frame === "string" ? row.frame : "";
@@ -146358,12 +146625,12 @@ function designLayerLookup(boxes2) {
       index: index2,
       ...origin ? { artboardId: frameId } : {},
       box: {
-        x: finite4(row.x) - (origin?.x ?? 0),
-        y: finite4(row.y) - (origin?.y ?? 0),
+        x: finite5(row.x) - (origin?.x ?? 0),
+        y: finite5(row.y) - (origin?.y ?? 0),
         // A negative size is the structure check's finding (design.layer.dimension-invalid);
         // here it is clamped, as designForensicPages does, so every box fits the report schema.
-        width: Math.max(0, finite4(row.w)),
-        height: Math.max(0, finite4(row.h))
+        width: Math.max(0, finite5(row.w)),
+        height: Math.max(0, finite5(row.h))
       }
     });
   });
@@ -146601,14 +146868,14 @@ async function verifyDesignDocument(boxes2, opts = {}) {
     coverage: report4.coverage
   };
 }
-var record44, finite4, placeOf, BRAND_FIELD_WORDS, WRITING_SCORE_CODE;
+var record44, finite5, placeOf, BRAND_FIELD_WORDS, WRITING_SCORE_CODE;
 var init_design_check = __esm({
   "engine/src/design-check.ts"() {
     "use strict";
     init_design();
     init_report();
     record44 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-    finite4 = (v, fallback = 0) => {
+    finite5 = (v, fallback = 0) => {
       const n7 = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
       return typeof n7 === "number" && Number.isFinite(n7) ? n7 : fallback;
     };
@@ -146751,15 +147018,15 @@ function resultArtboards(boxes2, textDocument2) {
   const stories = storiesOf2(textDocument2);
   const indexed = rows3.map((row, index2) => ({ row, index: index2 }));
   const frames = indexed.filter((r5) => r5.row.kind === "frame" && str9(r5.row.id)).sort(
-    (a, b) => finite5(a.row.order, a.index) - finite5(b.row.order, b.index) || finite5(a.row.x) - finite5(b.row.x) || str9(a.row.id).localeCompare(str9(b.row.id))
+    (a, b) => finite6(a.row.order, a.index) - finite6(b.row.order, b.index) || finite6(a.row.x) - finite6(b.row.x) || str9(a.row.id).localeCompare(str9(b.row.id))
   );
-  const reading = (row) => finite5(row.readingIndex, Number.MAX_SAFE_INTEGER);
+  const reading = (row) => finite6(row.readingIndex, Number.MAX_SAFE_INTEGER);
   let total = 0;
   let budget3 = FIDELITY_MAX_RESULT_LINES;
   let chars = MAX_RESULT_CHARS;
   const textOf11 = (members2) => {
     const lines = members2.filter((m2) => !truthy4(m2.row.hidden)).sort(
-      (a, b) => reading(a.row) - reading(b.row) || finite5(a.row.y) - finite5(b.row.y) || finite5(a.row.x) - finite5(b.row.x) || a.index - b.index
+      (a, b) => reading(a.row) - reading(b.row) || finite6(a.row.y) - finite6(b.row.y) || finite6(a.row.x) - finite6(b.row.x) || a.index - b.index
     ).flatMap((m2) => drawnText(m2.row, stories)).map(normaliseFidelityText).filter(Boolean);
     total += lines.length;
     const kept2 = [];
@@ -147285,7 +147552,7 @@ function checkFidelity(inventory2, boxes2, opts = {}) {
 function boardIndex(boxes2, id5) {
   return Array.isArray(boxes2) ? boxes2.findIndex((row) => record45(row) && row.kind === "frame" && row.id === id5) : -1;
 }
-var FIDELITY_IGNORED_CLASSES, FIDELITY_IGNORED_ROLES, FIDELITY_EDIT_SIMILARITY, FIDELITY_MAX_SOURCE_STRINGS, FIDELITY_MAX_RESULT_LINES, MAX_RESULT_CHARS, MAX_MATCH_WORK, FIDELITY_MAX_EDITS, MAX_EDIT_TEXT, record45, str9, truthy4, finite5, wordsIn, wordsOf2, meaningful, containsPhrase, wordsPresent, SEQUENCE_GAP_LINES, sameWords, slideRef, boardRef;
+var FIDELITY_IGNORED_CLASSES, FIDELITY_IGNORED_ROLES, FIDELITY_EDIT_SIMILARITY, FIDELITY_MAX_SOURCE_STRINGS, FIDELITY_MAX_RESULT_LINES, MAX_RESULT_CHARS, MAX_MATCH_WORK, FIDELITY_MAX_EDITS, MAX_EDIT_TEXT, record45, str9, truthy4, finite6, wordsIn, wordsOf2, meaningful, containsPhrase, wordsPresent, SEQUENCE_GAP_LINES, sameWords, slideRef, boardRef;
 var init_check_fidelity = __esm({
   "engine/src/check-fidelity.ts"() {
     "use strict";
@@ -147311,7 +147578,7 @@ var init_check_fidelity = __esm({
     record45 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     str9 = (v) => typeof v === "string" ? v : "";
     truthy4 = (v) => v === true || v === "true" || v === 1 || v === "1";
-    finite5 = (v, fallback = 0) => {
+    finite6 = (v, fallback = 0) => {
       const n7 = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
       return typeof n7 === "number" && Number.isFinite(n7) ? n7 : fallback;
     };
@@ -151459,7 +151726,7 @@ var init_rebrand_plan = __esm({
 function svgEscape(value2) {
   return value2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
-function round26(n7) {
+function round27(n7) {
   return Number.isFinite(n7) ? Math.round(n7 * 100) / 100 : 0;
 }
 function round42(n7) {
@@ -151471,17 +151738,17 @@ function aspect(fit2) {
   return "xMidYMid meet";
 }
 function anchorOf2(align, x, w) {
-  if (align === "center") return { anchor: "middle", x: round26(x + w / 2) };
-  if (align === "right") return { anchor: "end", x: round26(x + w) };
-  return { anchor: "start", x: round26(x) };
+  if (align === "center") return { anchor: "middle", x: round27(x + w / 2) };
+  if (align === "right") return { anchor: "end", x: round27(x + w) };
+  return { anchor: "start", x: round27(x) };
 }
 function firstBaseline(valign, y, h, fontSize, lines, lineHeight) {
   const line2 = fontSize * lineHeight;
   const block = lines * line2;
   const ascent = (line2 - fontSize) / 2 + fontSize * 0.8;
-  if (valign === "middle") return round26(y + (h - block) / 2 + ascent);
-  if (valign === "bottom") return round26(y + h - block + ascent);
-  return round26(y + ascent);
+  if (valign === "middle") return round27(y + (h - block) / 2 + ascent);
+  if (valign === "bottom") return round27(y + h - block + ascent);
+  return round27(y + ascent);
 }
 function contentId(text14) {
   let h = 2166136261;
@@ -151492,26 +151759,26 @@ function contentId(text14) {
   return h.toString(36);
 }
 function poseTransform(box4, rot, flipH, flipV) {
-  const cx2 = round26(box4.x + box4.w / 2);
-  const cy3 = round26(box4.y + box4.h / 2);
+  const cx2 = round27(box4.x + box4.w / 2);
+  const cy3 = round27(box4.y + box4.h / 2);
   const parts = [`translate(${cx2} ${cy3})`];
-  if (rot !== 0) parts.push(`rotate(${round26(rot)})`);
+  if (rot !== 0) parts.push(`rotate(${round27(rot)})`);
   if (flipH || flipV) parts.push(`scale(${flipH ? -1 : 1} ${flipV ? -1 : 1})`);
-  parts.push(`translate(${round26(-cx2)} ${round26(-cy3)})`);
+  parts.push(`translate(${round27(-cx2)} ${round27(-cy3)})`);
   return parts.join(" ");
 }
 function opacityAttr2(op) {
-  return op.opacity !== 100 ? ` opacity="${round26(Math.max(0, Math.min(100, op.opacity)) / 100)}"` : "";
+  return op.opacity !== 100 ? ` opacity="${round27(Math.max(0, Math.min(100, op.opacity)) / 100)}"` : "";
 }
 function outlineSvg(shape, box4, paint2) {
   if (shape.kind === "rect" && shape.corners) return `<path d="${toSvgPathData([outlineAreaContour({ box: box4, shape })], 2)}" ${paint2}/>`;
   if (shape.kind === "ellipse") {
-    return `<ellipse cx="${round26(box4.x + box4.w / 2)}" cy="${round26(box4.y + box4.h / 2)}" rx="${round26(box4.w / 2)}" ry="${round26(box4.h / 2)}" ${paint2}/>`;
+    return `<ellipse cx="${round27(box4.x + box4.w / 2)}" cy="${round27(box4.y + box4.h / 2)}" rx="${round27(box4.w / 2)}" ry="${round27(box4.h / 2)}" ${paint2}/>`;
   }
-  return `<rect x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}"` + (shape.radius > 0 ? ` rx="${round26(shape.radius)}"` : "") + ` ${paint2}/>`;
+  return `<rect x="${round27(box4.x)}" y="${round27(box4.y)}" width="${round27(box4.w)}" height="${round27(box4.h)}"` + (shape.radius > 0 ? ` rx="${round27(shape.radius)}"` : "") + ` ${paint2}/>`;
 }
 function colorPaint(prefix, color6, opacity) {
-  return ` ${prefix}${prefix === "flood" ? "-color" : ""}="${svgEscape(color6)}"` + (opacity !== void 0 && opacity < 1 ? ` ${prefix}-opacity="${round26(opacity)}"` : "");
+  return ` ${prefix}${prefix === "flood" ? "-color" : ""}="${svgEscape(color6)}"` + (opacity !== void 0 && opacity < 1 ? ` ${prefix}-opacity="${round27(opacity)}"` : "");
 }
 function wrapOp(op, inner) {
   if (!op.clip && !op.blend && !op.shadow && !op.blur) {
@@ -151525,8 +151792,8 @@ function wrapOp(op, inner) {
   if (shadow?.target === "box" && op.outline) {
     const sigma = shadow.blur / 2, reach2 = sigma * 3;
     const region = { x: Math.min(box4.x, box4.x + shadow.dx) - reach2, y: Math.min(box4.y, box4.y + shadow.dy) - reach2, w: box4.w + Math.abs(shadow.dx) + reach2 * 2, h: box4.h + Math.abs(shadow.dy) + reach2 * 2 };
-    const units2 = `x="${round26(region.x)}" y="${round26(region.y)}" width="${round26(region.w)}" height="${round26(region.h)}"`;
-    const blur2 = `<filter filterUnits="userSpaceOnUse" ${units2} color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${round26(sigma)}"/></filter>`;
+    const units2 = `x="${round27(region.x)}" y="${round27(region.y)}" width="${round27(region.w)}" height="${round27(region.h)}"`;
+    const blur2 = `<filter filterUnits="userSpaceOnUse" ${units2} color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${round27(sigma)}"/></filter>`;
     const blurId = `bs${contentId(blur2)}`;
     const mask = `<mask maskUnits="userSpaceOnUse" ${units2}><rect ${units2} fill="#ffffff"/>${outlineSvg(op.outline, box4, 'fill="#000000"')}</mask>`;
     const maskId = `bm${contentId(mask)}`;
@@ -151538,8 +151805,8 @@ function wrapOp(op, inner) {
   let filterAttr = "";
   if (drop || op.blur) {
     const reach2 = 3 * ((op.blur ?? 0) + (drop?.blur ?? 0)) + Math.max(Math.abs(drop?.dx ?? 0), Math.abs(drop?.dy ?? 0)) + 2;
-    const units2 = `x="${round26(box4.x - reach2)}" y="${round26(box4.y - reach2)}" width="${round26(box4.w + reach2 * 2)}" height="${round26(box4.h + reach2 * 2)}"`;
-    const steps = (op.blur ? `<feGaussianBlur in="SourceGraphic" stdDeviation="${round26(op.blur)}" result="blurred"/>` : "") + (drop ? `<feDropShadow${op.blur ? ' in="blurred"' : ""} dx="${round26(drop.dx)}" dy="${round26(drop.dy)}" stdDeviation="${round26(drop.blur)}"${colorPaint("flood", drop.color, drop.opacity)}/>` : "");
+    const units2 = `x="${round27(box4.x - reach2)}" y="${round27(box4.y - reach2)}" width="${round27(box4.w + reach2 * 2)}" height="${round27(box4.h + reach2 * 2)}"`;
+    const steps = (op.blur ? `<feGaussianBlur in="SourceGraphic" stdDeviation="${round27(op.blur)}" result="blurred"/>` : "") + (drop ? `<feDropShadow${op.blur ? ' in="blurred"' : ""} dx="${round27(drop.dx)}" dy="${round27(drop.dy)}" stdDeviation="${round27(drop.blur)}"${colorPaint("flood", drop.color, drop.opacity)}/>` : "");
     const filter = `<filter filterUnits="userSpaceOnUse" ${units2} color-interpolation-filters="sRGB">${steps}</filter>`;
     const id5 = `fx${contentId(filter)}`;
     defs.push(filter.replace("<filter ", `<filter id="${id5}" `));
@@ -151549,7 +151816,7 @@ function wrapOp(op, inner) {
   const posed = innerAttrs ? `<g${innerAttrs}>${body}</g>` : body;
   let clipAttr = "";
   if (op.clip) {
-    const clip4 = `<clipPath clipPathUnits="userSpaceOnUse"><polygon points="${op.clip.points.map(([x, y]) => `${round26(x)},${round26(y)}`).join(" ")}"/></clipPath>`;
+    const clip4 = `<clipPath clipPathUnits="userSpaceOnUse"><polygon points="${op.clip.points.map(([x, y]) => `${round27(x)},${round27(y)}`).join(" ")}"/></clipPath>`;
     const id5 = `cp${contentId(clip4)}`;
     defs.push(clip4.replace("<clipPath ", `<clipPath id="${id5}" `));
     clipAttr = ` clip-path="url(#${id5})"`;
@@ -151560,7 +151827,7 @@ function wrapOp(op, inner) {
 function gradient(paint2) {
   const stops = paint2.stops.map((s) => `<stop offset="${round42(s.offset)}" stop-color="${s.color}"` + (s.opacity < 1 ? ` stop-opacity="${round42(s.opacity)}"` : "") + "/>").join("");
   const tag3 = paint2.kind === "linear" ? "linearGradient" : "radialGradient";
-  const head2 = paint2.kind === "linear" ? `<linearGradient gradientUnits="userSpaceOnUse" x1="${round26(paint2.x1)}" y1="${round26(paint2.y1)}" x2="${round26(paint2.x2)}" y2="${round26(paint2.y2)}"` : `<radialGradient cx="0.5" cy="0.5" r="${FARTHEST_CORNER}"`;
+  const head2 = paint2.kind === "linear" ? `<linearGradient gradientUnits="userSpaceOnUse" x1="${round27(paint2.x1)}" y1="${round27(paint2.y1)}" x2="${round27(paint2.x2)}" y2="${round27(paint2.y2)}"` : `<radialGradient cx="0.5" cy="0.5" r="${FARTHEST_CORNER}"`;
   const body = `${head2}>${stops}</${tag3}>`;
   const id5 = `lg${contentId(body)}`;
   return { defs: `<defs>${body.replace(`<${tag3} `, `<${tag3} id="${id5}" `)}</defs>`, paint: `url(#${id5})` };
@@ -151568,22 +151835,22 @@ function gradient(paint2) {
 function wordsGradient(paint2, block) {
   if (paint2.kind === "linear") return gradient(paint2);
   const stops = paint2.stops.map((s) => `<stop offset="${round42(s.offset)}" stop-color="${s.color}"` + (s.opacity < 1 ? ` stop-opacity="${round42(s.opacity)}"` : "") + "/>").join("");
-  const body = `<radialGradient gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${round26(block.x + block.w / 2)} ${round26(block.y + block.h / 2)}) scale(${round42(block.w * FARTHEST_CORNER)} ${round42(block.h * FARTHEST_CORNER)})">${stops}</radialGradient>`;
+  const body = `<radialGradient gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${round27(block.x + block.w / 2)} ${round27(block.y + block.h / 2)}) scale(${round42(block.w * FARTHEST_CORNER)} ${round42(block.h * FARTHEST_CORNER)})">${stops}</radialGradient>`;
   const id5 = `lg${contentId(body)}`;
   return { defs: `<defs>${body.replace("<radialGradient ", `<radialGradient id="${id5}" `)}</defs>`, paint: `url(#${id5})` };
 }
 function strokeAttrs(stroke) {
   if (!stroke) return "";
-  let out = `${colorPaint("stroke", stroke.color, stroke.opacity)} stroke-width="${round26(stroke.width)}"`;
+  let out = `${colorPaint("stroke", stroke.color, stroke.opacity)} stroke-width="${round27(stroke.width)}"`;
   if (stroke.cap !== void 0) out += ` stroke-linecap="${svgEscape(stroke.cap)}"`;
   if (stroke.join !== void 0) out += ` stroke-linejoin="${svgEscape(stroke.join)}"`;
-  if (stroke.dash) out += ` stroke-dasharray="${round26(stroke.dash[0])} ${round26(stroke.dash[1])}"`;
+  if (stroke.dash) out += ` stroke-dasharray="${round27(stroke.dash[0])} ${round27(stroke.dash[1])}"`;
   return out;
 }
 function rectOrEllipse(op, fill2, stroke, fillOpacity) {
   const box4 = op.box;
   if (op.shape.kind !== "path" && (stroke?.sides || stroke?.align === "center" || stroke?.align === "outside")) {
-    const fillPaint = `fill="${fill2}"${fillOpacity !== void 0 && fillOpacity < 1 ? ` fill-opacity="${round26(fillOpacity)}"` : ""}`;
+    const fillPaint = `fill="${fill2}"${fillOpacity !== void 0 && fillOpacity < 1 ? ` fill-opacity="${round27(fillOpacity)}"` : ""}`;
     const area2 = stroke.align === "center" || stroke.align === "outside" ? paddingArea(box4, op.shape, stroke) : { box: box4, shape: op.shape };
     const under = fill2 === "none" || area2.box.w <= 0 || area2.box.h <= 0 ? "" : outlineSvg(area2.shape, area2.box, fillPaint);
     if (stroke.sides) {
@@ -151597,15 +151864,15 @@ function rectOrEllipse(op, fill2, stroke, fillOpacity) {
     const half = stroke.width / 2;
     const inner = { x: box4.x + half, y: box4.y + half, w: Math.max(0, box4.w - stroke.width), h: Math.max(0, box4.h - stroke.width) };
     const innerShape = op.shape.kind === "ellipse" ? op.shape : { kind: "rect", radius: Math.max(0, op.shape.radius - half) };
-    const under = fill2 === "none" ? "" : outlineSvg(op.shape, box4, `fill="${fill2}"${fillOpacity !== void 0 && fillOpacity < 1 ? ` fill-opacity="${round26(fillOpacity)}"` : ""}`);
+    const under = fill2 === "none" ? "" : outlineSvg(op.shape, box4, `fill="${fill2}"${fillOpacity !== void 0 && fillOpacity < 1 ? ` fill-opacity="${round27(fillOpacity)}"` : ""}`);
     return under + outlineSvg(innerShape, inner, `fill="none"${strokeAttrs(stroke)}`);
   }
-  const paint2 = `fill="${fill2}"${fillOpacity !== void 0 && fillOpacity < 1 ? ` fill-opacity="${round26(fillOpacity)}"` : ""}${strokeAttrs(stroke)}`;
+  const paint2 = `fill="${fill2}"${fillOpacity !== void 0 && fillOpacity < 1 ? ` fill-opacity="${round27(fillOpacity)}"` : ""}${strokeAttrs(stroke)}`;
   if (op.shape.kind === "ellipse") {
-    return `<ellipse cx="${round26(box4.x + box4.w / 2)}" cy="${round26(box4.y + box4.h / 2)}" rx="${round26(box4.w / 2)}" ry="${round26(box4.h / 2)}" ${paint2}/>`;
+    return `<ellipse cx="${round27(box4.x + box4.w / 2)}" cy="${round27(box4.y + box4.h / 2)}" rx="${round27(box4.w / 2)}" ry="${round27(box4.h / 2)}" ${paint2}/>`;
   }
   const rx = op.shape.kind === "rect" ? op.shape.radius : 0;
-  return `<rect x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}"` + (rx > 0 ? ` rx="${round26(rx)}"` : "") + ` ${paint2}/>`;
+  return `<rect x="${round27(box4.x)}" y="${round27(box4.y)}" width="${round27(box4.w)}" height="${round27(box4.h)}"` + (rx > 0 ? ` rx="${round27(rx)}"` : "") + ` ${paint2}/>`;
 }
 function shapeSvg(op, opts) {
   if (op.shape.kind === "path") {
@@ -151613,12 +151880,12 @@ function shapeSvg(op, opts) {
     const first = op.fills[0]?.kind === "color" ? op.fills[0] : void 0;
     const fill2 = first ? svgEscape(first.color) : "none";
     const rule = op.shape.evenOdd ? ' fill-rule="evenodd"' : "";
-    const fade = first?.opacity !== void 0 && first.opacity < 1 ? ` fill-opacity="${round26(first.opacity)}"` : "";
+    const fade = first?.opacity !== void 0 && first.opacity < 1 ? ` fill-opacity="${round27(first.opacity)}"` : "";
     const d = svgEscape(toSvgPathData(op.shape.contours, opts.pathDecimals ?? 2));
     const s = op.stroke;
     if (s && (s.align === "inside" || s.align === "outside")) {
       const b = op.box, m2 = Math.max(b.w, b.h) + s.width * 8 + 1;
-      const frame = `M${round26(b.x - m2)} ${round26(b.y - m2)}H${round26(b.x + b.w + m2)}V${round26(b.y + b.h + m2)}H${round26(b.x - m2)}Z `;
+      const frame = `M${round27(b.x - m2)} ${round27(b.y - m2)}H${round27(b.x + b.w + m2)}V${round27(b.y + b.h + m2)}H${round27(b.x - m2)}Z `;
       const clip4 = `<clipPath clipPathUnits="userSpaceOnUse"><path d="${s.align === "outside" ? frame + d : d}" clip-rule="${s.align === "outside" || op.shape.evenOdd ? "evenodd" : "nonzero"}"/></clipPath>`;
       const id5 = `sk${contentId(clip4)}`;
       return `<defs>${clip4.replace("<clipPath ", `<clipPath id="${id5}" `)}</defs><path d="${d}" fill="${fill2}"${fade}${rule}/><path d="${d}" fill="none"${strokeAttrs({ ...s, width: s.width * 2 })} clip-path="url(#${id5})"/>`;
@@ -151631,7 +151898,7 @@ function shapeSvg(op, opts) {
     const first = op.fills[0];
     const ringed2 = !!op.stroke && (!!op.stroke.sides || op.stroke.align === "center" || op.stroke.align === "outside");
     const area2 = ringed2 && (op.stroke.align === "center" || op.stroke.align === "outside") ? paddingArea(op.box, op.shape, op.stroke) : ringed2 ? { box: op.box, shape: op.shape } : null;
-    const under = op.fills.length > 1 && first?.kind === "color" ? area2 ? area2.box.w > 0 && area2.box.h > 0 ? outlineSvg(area2.shape, area2.box, `fill="${svgEscape(first.color)}"${first.opacity !== void 0 && first.opacity < 1 ? ` fill-opacity="${round26(first.opacity)}"` : ""}`) : "" : rectOrEllipse(op, svgEscape(first.color), void 0, first.opacity) : "";
+    const under = op.fills.length > 1 && first?.kind === "color" ? area2 ? area2.box.w > 0 && area2.box.h > 0 ? outlineSvg(area2.shape, area2.box, `fill="${svgEscape(first.color)}"${first.opacity !== void 0 && first.opacity < 1 ? ` fill-opacity="${round27(first.opacity)}"` : ""}`) : "" : rectOrEllipse(op, svgEscape(first.color), void 0, first.opacity) : "";
     return `${g2.defs}${under}${rectOrEllipse(op, g2.paint, op.stroke)}`;
   }
   return rectOrEllipse(op, last ? svgEscape(last.color) : "none", op.stroke, last?.opacity);
@@ -151640,12 +151907,12 @@ function imageSvg(op, opts) {
   const href = op.ref ? opts.assetHref(op.ref) : void 0;
   if (!href) return opts.missingImage?.(op) ?? "";
   const box4 = op.box;
-  return `<image x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}" href="${svgEscape(href)}" preserveAspectRatio="${aspect(op.fit)}"/>`;
+  return `<image x="${round27(box4.x)}" y="${round27(box4.y)}" width="${round27(box4.w)}" height="${round27(box4.h)}" href="${svgEscape(href)}" preserveAspectRatio="${aspect(op.fit)}"/>`;
 }
 function runSpan(run4, mono) {
   const attrs = [];
   const weight = run4.weight ?? (run4.bold ? 700 : void 0);
-  if (weight !== void 0) attrs.push(`font-weight="${round26(weight)}"`);
+  if (weight !== void 0) attrs.push(`font-weight="${round27(weight)}"`);
   if (run4.italic) attrs.push('font-style="italic"');
   const deco = [run4.underline ? "underline" : "", run4.strike ? "line-through" : ""].filter(Boolean).join(" ");
   if (deco) attrs.push(`text-decoration="${deco}"`);
@@ -151655,7 +151922,7 @@ function runSpan(run4, mono) {
 }
 function textSvg(op, opts) {
   const box4 = op.box;
-  const rect = (paint2) => `<rect x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}" fill="${paint2}"/>`;
+  const rect = (paint2) => `<rect x="${round27(box4.x)}" y="${round27(box4.y)}" width="${round27(box4.w)}" height="${round27(box4.h)}" fill="${paint2}"/>`;
   const lead = op.fills.map((fill2) => {
     if (fill2.kind === "color") return rect(svgEscape(fill2.color));
     const g2 = gradient(fill2);
@@ -151665,15 +151932,15 @@ function textSvg(op, opts) {
   if (!t) return lead;
   const { anchor, x } = anchorOf2(t.align, t.inner.x, t.inner.w);
   const baseline = firstBaseline(t.valign, t.inner.y, t.inner.h, t.size, t.lines.length, t.lineHeight);
-  let out = `<text x="${x}" y="${baseline}" font-family="${svgEscape(opts.family(t.font))}" font-size="${round26(t.size)}" fill="${svgEscape(t.ink)}" text-anchor="${anchor}"` + (t.weight > 0 ? ` font-weight="${round26(t.weight)}"` : "") + ">";
+  let out = `<text x="${x}" y="${baseline}" font-family="${svgEscape(opts.family(t.font))}" font-size="${round27(t.size)}" fill="${svgEscape(t.ink)}" text-anchor="${anchor}"` + (t.weight > 0 ? ` font-weight="${round27(t.weight)}"` : "") + ">";
   t.lines.forEach((runs2, i) => {
     const dx = (t.indents[i] ?? 0) * t.size * AVERAGE_GLYPH_EM;
-    out += `<tspan x="${x}"${dx > 0 ? ` dx="${round26(dx)}"` : ""}${i > 0 ? ` dy="${round26(t.size * t.lineHeight)}"` : ""}>`;
+    out += `<tspan x="${x}"${dx > 0 ? ` dx="${round27(dx)}"` : ""}${i > 0 ? ` dy="${round27(t.size * t.lineHeight)}"` : ""}>`;
     for (const run4 of runs2) out += runSpan(run4, opts.mono);
     out += "</tspan>";
   });
   out += "</text>";
-  const clip4 = `<svg x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}" viewBox="${round26(box4.x)} ${round26(box4.y)} ${round26(box4.w)} ${round26(box4.h)}" overflow="hidden">${out}</svg>`;
+  const clip4 = `<svg x="${round27(box4.x)}" y="${round27(box4.y)}" width="${round27(box4.w)}" height="${round27(box4.h)}" viewBox="${round27(box4.x)} ${round27(box4.y)} ${round27(box4.w)} ${round27(box4.h)}" overflow="hidden">${out}</svg>`;
   return `${lead}${clip4}`;
 }
 function wordsSvg(op, words4, opts) {
@@ -151692,12 +151959,12 @@ function wordsSvg(op, words4, opts) {
     ...words4.spec.alternates ? ['"salt" 1'] : []
   ];
   const style = `white-space:pre${features.length ? `;font-feature-settings:${features.join(", ")}` : ""}`;
-  let text14 = `<text font-size="${round26(m2.size)}" style="${svgEscape(style)}"${m2.tracking ? ` letter-spacing="${round26(m2.tracking)}"` : ""}>`;
+  let text14 = `<text font-size="${round27(m2.size)}" style="${svgEscape(style)}"${m2.tracking ? ` letter-spacing="${round27(m2.tracking)}"` : ""}>`;
   let shapes2 = "", live2 = false;
   const ramp = words4.paint && words4.block ? wordsGradient(words4.paint, words4.block) : null;
   const inkPaint = (ink) => ramp ? ` fill="${ramp.paint}"` : colorPaint("fill", ink, ink === words4.ink ? words4.inkOpacity : void 0);
   const edge = words4.stroke;
-  const edgeAttrs = edge ? `${colorPaint("stroke", edge.color, edge.opacity)} stroke-width="${round26(edge.outside ? edge.width * 2 : edge.width)}"` : "";
+  const edgeAttrs = edge ? `${colorPaint("stroke", edge.color, edge.opacity)} stroke-width="${round27(edge.outside ? edge.width * 2 : edge.width)}"` : "";
   layout2.lines.forEach((line2, li) => {
     line2.runs.forEach((run4, ri) => {
       const outline2 = words4.outlines?.[li]?.[ri];
@@ -151708,19 +151975,19 @@ function wordsSvg(op, words4, opts) {
         const under = (own5) => {
           if (underline) for (const span of underline.spans) {
             const paint2 = span.ink ?? ink2;
-            if (span.width > 0 && span.ink === void 0 === own5) shapes2 += `<rect x="${round26(box4.x + line2.x + run4.x + span.x)}" y="${round26(box4.y + line2.baseline + underline.y)}" width="${round26(span.width)}" height="${round26(underline.height)}"${inkPaint(paint2)}/>`;
+            if (span.width > 0 && span.ink === void 0 === own5) shapes2 += `<rect x="${round27(box4.x + line2.x + run4.x + span.x)}" y="${round27(box4.y + line2.baseline + underline.y)}" width="${round27(span.width)}" height="${round27(underline.height)}"${inkPaint(paint2)}/>`;
           }
         };
         under(true);
         if (outline2 && (ramp || edge)) {
-          const d = svgEscape(translateTextPath(outline2, round26(box4.x + line2.x + run4.x), round26(box4.y + line2.baseline)));
+          const d = svgEscape(translateTextPath(outline2, round27(box4.x + line2.x + run4.x), round27(box4.y + line2.baseline)));
           if (edge?.outside) shapes2 += `<path d="${d}" fill="none"${edgeAttrs}/><path d="${d}"${inkPaint(ink2)}/>`;
           else shapes2 += `<path d="${d}"${inkPaint(ink2)}${edgeAttrs}/>`;
         } else if (outline2) {
-          shapes2 += `<path transform="translate(${round26(box4.x + line2.x + run4.x)} ${round26(box4.y + line2.baseline)})" d="${svgEscape(outline2)}"${colorPaint("fill", ink2, ink2 === words4.ink ? words4.inkOpacity : void 0)}/>`;
+          shapes2 += `<path transform="translate(${round27(box4.x + line2.x + run4.x)} ${round27(box4.y + line2.baseline)})" d="${svgEscape(outline2)}"${colorPaint("fill", ink2, ink2 === words4.ink ? words4.inkOpacity : void 0)}/>`;
         }
         const strike = words4.strikes?.[li]?.[ri];
-        if (strike && strike.width > 0) shapes2 += `<rect x="${round26(box4.x + line2.x + run4.x)}" y="${round26(box4.y + line2.baseline + strike.y)}" width="${round26(strike.width)}" height="${round26(strike.height)}"${inkPaint(ink2)}/>`;
+        if (strike && strike.width > 0) shapes2 += `<rect x="${round27(box4.x + line2.x + run4.x)}" y="${round27(box4.y + line2.baseline + strike.y)}" width="${round27(strike.width)}" height="${round27(strike.height)}"${inkPaint(ink2)}/>`;
         under(false);
         return;
       }
@@ -151728,7 +151995,7 @@ function wordsSvg(op, words4, opts) {
       live2 = true;
       const deco = [run4.underline ? "underline" : "", run4.strike ? "line-through" : ""].filter(Boolean).join(" ");
       const ink = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
-      text14 += `<tspan x="${round26(box4.x + line2.x + run4.x)}" y="${round26(box4.y + line2.baseline)}" font-family="${svgEscape(run4.face.family)}" font-weight="${run4.face.weight}"${run4.face.italic ? ' font-style="italic"' : ""}${inkPaint(ink)}${edgeAttrs}${edge?.outside ? ' paint-order="stroke"' : ""}${deco ? ` text-decoration="${deco}"` : ""}>${svgEscape(run4.text)}</tspan>`;
+      text14 += `<tspan x="${round27(box4.x + line2.x + run4.x)}" y="${round27(box4.y + line2.baseline)}" font-family="${svgEscape(run4.face.family)}" font-weight="${run4.face.weight}"${run4.face.italic ? ' font-style="italic"' : ""}${inkPaint(ink)}${edgeAttrs}${edge?.outside ? ' paint-order="stroke"' : ""}${deco ? ` text-decoration="${deco}"` : ""}>${svgEscape(run4.text)}</tspan>`;
     });
   });
   text14 = (ramp ? ramp.defs : "") + shapes2 + (live2 ? `${text14}</text>` : "");
@@ -151736,7 +152003,7 @@ function wordsSvg(op, words4, opts) {
   const shadow = op.shadow?.target === "text" ? op.shadow : void 0;
   if (shadow) {
     const reach2 = 3 * (shadow.blur / 2) + Math.max(Math.abs(shadow.dx), Math.abs(shadow.dy)) + 2;
-    const filter = `<filter filterUnits="userSpaceOnUse" x="${round26(box4.x - reach2)}" y="${round26(box4.y - reach2)}" width="${round26(box4.w + reach2 * 2)}" height="${round26(box4.h + reach2 * 2)}" color-interpolation-filters="sRGB"><feDropShadow dx="${round26(shadow.dx)}" dy="${round26(shadow.dy)}" stdDeviation="${round26(shadow.blur / 2)}"${colorPaint("flood", shadow.color, shadow.opacity)}/></filter>`;
+    const filter = `<filter filterUnits="userSpaceOnUse" x="${round27(box4.x - reach2)}" y="${round27(box4.y - reach2)}" width="${round27(box4.w + reach2 * 2)}" height="${round27(box4.h + reach2 * 2)}" color-interpolation-filters="sRGB"><feDropShadow dx="${round27(shadow.dx)}" dy="${round27(shadow.dy)}" stdDeviation="${round27(shadow.blur / 2)}"${colorPaint("flood", shadow.color, shadow.opacity)}/></filter>`;
     const id5 = `ts${contentId(filter)}`;
     defs.push(filter.replace("<filter ", `<filter id="${id5}" `));
     text14 = `<g filter="url(#${id5})">${text14}</g>`;
@@ -151758,18 +152025,18 @@ function pictureSvg(op, picture, opts) {
   if (picture.tile) {
     if (!picture.natural) return "";
     const t = pictureTile(picture, picture.natural), a = picture.area;
-    const pattern = `<pattern patternUnits="userSpaceOnUse" x="${round26(t.rect.x)}" y="${round26(t.rect.y)}" width="${round26(t.repeatX ? t.rect.w : Math.max(t.rect.w, a.w))}" height="${round26(t.repeatY ? t.rect.h : Math.max(t.rect.h, a.h))}"><image x="0" y="0" width="${round26(t.rect.w)}" height="${round26(t.rect.h)}" href="${svgEscape(href)}" preserveAspectRatio="none"/></pattern>`;
+    const pattern = `<pattern patternUnits="userSpaceOnUse" x="${round27(t.rect.x)}" y="${round27(t.rect.y)}" width="${round27(t.repeatX ? t.rect.w : Math.max(t.rect.w, a.w))}" height="${round27(t.repeatY ? t.rect.h : Math.max(t.rect.h, a.h))}"><image x="0" y="0" width="${round27(t.rect.w)}" height="${round27(t.rect.h)}" href="${svgEscape(href)}" preserveAspectRatio="none"/></pattern>`;
     const id5 = `pt${contentId(pattern)}`;
-    image = `<defs>${pattern.replace("<pattern ", `<pattern id="${id5}" `)}</defs><rect x="${round26(a.x)}" y="${round26(a.y)}" width="${round26(a.w)}" height="${round26(a.h)}" fill="url(#${id5})"/>`;
+    image = `<defs>${pattern.replace("<pattern ", `<pattern id="${id5}" `)}</defs><rect x="${round27(a.x)}" y="${round27(a.y)}" width="${round27(a.w)}" height="${round27(a.h)}" fill="url(#${id5})"/>`;
   } else if (picture.natural) {
     const r5 = pictureRect(picture, picture.natural);
-    image = `<image x="${round26(r5.x)}" y="${round26(r5.y)}" width="${round26(r5.w)}" height="${round26(r5.h)}" href="${svgEscape(href)}" preserveAspectRatio="none"/>`;
+    image = `<image x="${round27(r5.x)}" y="${round27(r5.y)}" width="${round27(r5.w)}" height="${round27(r5.h)}" href="${svgEscape(href)}" preserveAspectRatio="none"/>`;
   } else {
     const a = picture.area, z = picture.zoom;
     const ox = a.x + a.w * picture.x / 100, oy = a.y + a.h * picture.y / 100;
     const at2 = (p) => p < 25 ? "Min" : p > 75 ? "Max" : "Mid";
     const ratio = picture.fit === "fill" ? "none" : `x${at2(picture.x)}Y${at2(picture.y)} ${picture.fit === "cover" ? "slice" : "meet"}`;
-    image = `<image x="${round26(ox + (a.x - ox) * z)}" y="${round26(oy + (a.y - oy) * z)}" width="${round26(a.w * z)}" height="${round26(a.h * z)}" href="${svgEscape(href)}" preserveAspectRatio="${ratio}"/>`;
+    image = `<image x="${round27(ox + (a.x - ox) * z)}" y="${round27(oy + (a.y - oy) * z)}" width="${round27(a.w * z)}" height="${round27(a.h * z)}" href="${svgEscape(href)}" preserveAspectRatio="${ratio}"/>`;
   }
   const square = picture.element.shape.kind === "rect" && picture.element.shape.radius === 0;
   const own5 = picture.clip && square && picture.zoom >= 1 ? image : areaClip(picture.element, image);
@@ -151786,10 +152053,10 @@ function designDrawOpSvg(op, opts) {
   return wrapOp(op, designDrawOpBody(op, opts));
 }
 function designDrawSvg(page3, opts) {
-  const body = [page3.frame ? designDrawOpSvg(page3.frame, opts) : `<rect x="0" y="0" width="${round26(page3.width)}" height="${round26(page3.height)}" fill="${page3.background ? svgEscape(page3.background) : "#ffffff"}"/>`];
+  const body = [page3.frame ? designDrawOpSvg(page3.frame, opts) : `<rect x="0" y="0" width="${round27(page3.width)}" height="${round27(page3.height)}" fill="${page3.background ? svgEscape(page3.background) : "#ffffff"}"/>`];
   const rows3 = page3.ops.map((op) => designDrawOpSvg(op, opts)).join("");
   body.push(page3.clip && rows3 ? areaClip(page3.clip, rows3) : rows3);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${round26(page3.width)}" height="${round26(page3.height)}" viewBox="0 0 ${round26(page3.width)} ${round26(page3.height)}" role="img" aria-label="${svgEscape(opts.title ?? "")}">${body.join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${round27(page3.width)}" height="${round27(page3.height)}" viewBox="0 0 ${round27(page3.width)} ${round27(page3.height)}" role="img" aria-label="${svgEscape(opts.title ?? "")}">${body.join("")}</svg>`;
 }
 var FARTHEST_CORNER;
 var init_design_draw_svg = __esm({
@@ -151806,7 +152073,7 @@ var init_design_draw_svg = __esm({
 
 // engine/src/frame-preview-svg.ts
 function hatchedBox(box4, flat) {
-  const rect = `<rect x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}" fill="${MUTED_FILL}" stroke="${MUTED_INK}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  const rect = `<rect x="${round27(box4.x)}" y="${round27(box4.y)}" width="${round27(box4.w)}" height="${round27(box4.h)}" fill="${MUTED_FILL}" stroke="${MUTED_INK}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
   if (flat || box4.w <= 0 || box4.h <= 0) return rect;
   const x0 = box4.x;
   const y0 = box4.y;
@@ -151861,13 +152128,13 @@ function emptySlot(row) {
 function drawMuted(box4, label6, ctx) {
   let out = hatchedBox(box4, ctx.thumbScale !== void 0);
   if (ctx.thumbScale !== void 0 || label6.trim() === "") return out;
-  const size = Math.max(10, Math.min(18, round26(box4.h / 4)));
+  const size = Math.max(10, Math.min(18, round27(box4.h / 4)));
   const lines = wrapByAverageWidth(label6, size, box4.w);
-  const x = round26(box4.x + box4.w / 2);
+  const x = round27(box4.x + box4.w / 2);
   const baseline = firstBaseline("middle", box4.y, box4.h, size, lines.length, ESTIMATE_LINE_HEIGHT);
   out += `<text x="${x}" y="${baseline}" font-family="${svgEscape(ctx.family)}" font-size="${size}" fill="${LABEL_INK}" text-anchor="middle">`;
   lines.forEach((line2, i) => {
-    out += `<tspan x="${x}"${i > 0 ? ` dy="${round26(size * ESTIMATE_LINE_HEIGHT)}"` : ""}>${svgEscape(line2)}</tspan>`;
+    out += `<tspan x="${x}"${i > 0 ? ` dy="${round27(size * ESTIMATE_LINE_HEIGHT)}"` : ""}>${svgEscape(line2)}</tspan>`;
   });
   return `${out}</text>`;
 }
@@ -151943,7 +152210,7 @@ function framePreviewSvg(frame, opts) {
   const body = [];
   const ground = head2 ? rowStr2(head2, "bg") : "";
   body.push(
-    `<rect x="0" y="0" width="${round26(frame.width)}" height="${round26(frame.height)}" fill="${ground ? svgEscape(ground) : "#ffffff"}"/>`
+    `<rect x="0" y="0" width="${round27(frame.width)}" height="${round27(frame.height)}" fill="${ground ? svgEscape(ground) : "#ffffff"}"/>`
   );
   for (const row of frame.layers) {
     if (rowStr2(row, "kind") === "frame") continue;
@@ -151952,7 +152219,7 @@ function framePreviewSvg(frame, opts) {
     if (isPlaceholder ? !showPlaceholders : !showEmptySlots && emptySlot(row)) continue;
     body.push(drawRow(row, offset, isPlaceholder, ctx));
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${round26(frame.width)}" height="${round26(frame.height)}" viewBox="0 0 ${round26(frame.width)} ${round26(frame.height)}" role="img" aria-label="${svgEscape(frame.name)}">${body.join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${round27(frame.width)}" height="${round27(frame.height)}" viewBox="0 0 ${round27(frame.width)} ${round27(frame.height)}" role="img" aria-label="${svgEscape(frame.name)}">${body.join("")}</svg>`;
 }
 var THUMBNAIL_LONG_EDGE, GLYPH_RUN_MAX_HEIGHT, GLYPH_RUN_MIN_CONTOURS, GLYPH_MAX_ASPECT, GLYPH_BAR_HEIGHT, GLYPH_BAR_OPACITY, MUTED_FILL, MUTED_INK, LABEL_INK, DEFAULT_FAMILY, DEFAULT_MONO, HATCH_STEP;
 var init_frame_preview_svg = __esm({
@@ -152187,7 +152454,7 @@ function lineEdits(before, after, reason2) {
   });
   return out;
 }
-function hex6(value2) {
+function hex62(value2) {
   const m2 = typeof value2 === "string" ? /^#?([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(value2.trim()) : null;
   return m2?.[1] ? `#${m2[1].toLowerCase()}` : null;
 }
@@ -152217,11 +152484,11 @@ function accentInk(brief2, ground, ink) {
   const combos = record46(brief2.combinations) ? brief2.combinations : {};
   const pairs2 = Array.isArray(combos.pairs) ? combos.pairs.filter(record46) : [];
   const declared = combos.from === "declared";
-  const pair = declared ? pairs2.find((one) => record46(one.background) && hex6(one.background.value) === ground) : void 0;
-  const pairInks = pair && Array.isArray(pair.text) ? pair.text.filter(record46).map((t) => hex6(t.value)).filter((h) => !!h) : [];
+  const pair = declared ? pairs2.find((one) => record46(one.background) && hex62(one.background.value) === ground) : void 0;
+  const pairInks = pair && Array.isArray(pair.text) ? pair.text.filter(record46).map((t) => hex62(t.value)).filter((h) => !!h) : [];
   const chroma = (hex4) => hexToOklch(hex4)?.c ?? 0;
   const candidates2 = [
-    ...["accent", "secondary", "primary"].map((slot) => hex6(semantic[slot])),
+    ...["accent", "secondary", "primary"].map((slot) => hex62(semantic[slot])),
     ...[...pairInks].sort((a, b) => chroma(b) - chroma(a))
   ].filter((h) => !!h);
   for (const hex4 of candidates2) {
@@ -152744,7 +153011,7 @@ function composeDesignSlides(spec, ctx) {
   return { document: document2, report: report4, edits };
 }
 function luminanceOf(hex4) {
-  const h = hex6(hex4);
+  const h = hex62(hex4);
   if (!h) return null;
   const lin = (i) => {
     const c = Number.parseInt(h.slice(i, i + 2), 16) / 255;
@@ -152782,7 +153049,7 @@ function photoTextCheck(rows3, origin, index2, p, ctx, notes) {
     notes.push({
       path: `${p}/slots/${seg4(seededKey(row, String(row.frame ?? "")) ?? row.role)}`,
       code: "compose.text.photo-contrast",
-      message: `Slide ${index2 + 1}: ${String(row.id ?? row.role)} (${row.role}) is set in ${hex6(row.fg)} over the photograph, whose light under it has a median relative luminance of ${mid3.toFixed(2)}: ${ratio.toFixed(2)}:1, short of ${need}:1. Put a scrim under the text (an under box with a linear grad and $tint), set the slot's fg, or compose the slide in the other theme.`
+      message: `Slide ${index2 + 1}: ${String(row.id ?? row.role)} (${row.role}) is set in ${hex62(row.fg)} over the photograph, whose light under it has a median relative luminance of ${mid3.toFixed(2)}: ${ratio.toFixed(2)}:1, short of ${need}:1. Put a scrim under the text (an under box with a linear grad and $tint), set the slot's fg, or compose the slide in the other theme.`
     });
   }
 }
@@ -152818,12 +153085,12 @@ function photoLogoCheck(layers, origin, index2, p, ctx, notes) {
 function groundUnder2(row, frame, layers) {
   const cx2 = Number(row.x) + Number(row.w) / 2;
   const cy3 = Number(row.y) + Number(row.h) / 2;
-  let ground = hex6(frame.bg);
+  let ground = hex62(frame.bg);
   for (const layer of layers) {
     if (layer === row) break;
     if (!layer.furniture || layer.kind !== "box" || typeof layer.bg !== "string" || !/^#?[0-9a-f]{6}$/i.test(layer.bg.trim())) continue;
     const [x, y, w, h] = [layer.x, layer.y, layer.w, layer.h].map(Number);
-    if (cx2 >= x && cx2 <= x + w && cy3 >= y && cy3 <= y + h) ground = hex6(layer.bg);
+    if (cx2 >= x && cx2 <= x + w && cy3 >= y && cy3 <= y + h) ground = hex62(layer.bg);
   }
   return ground;
 }
@@ -152925,7 +153192,7 @@ function emphasisFor(row, asked, pointer3, fx, hasEmphasis = true) {
   if (!hasEmphasis) return { mode: "bold", why: "" };
   const ground = fx.groundAt(row);
   const themed = fx.themeAccent?.(row) ?? null;
-  const accent = themed?.hex ?? (ground ? accentInk(fx.brief, ground, hex6(row.fg)) : null);
+  const accent = themed?.hex ?? (ground ? accentInk(fx.brief, ground, hex62(row.fg)) : null);
   if (!accent) {
     fx.notes.push({
       path: pointer3,
@@ -153132,7 +153399,7 @@ function themeFollowOf(cached2, names, byName, authored) {
 }
 function tokenColour(set, path) {
   const result = resolveTokenBinding(set.get(path), { type: "color", colorTarget: "srgb" });
-  return result.status === "linked" ? hex6(result.value) : null;
+  return result.status === "linked" ? hex62(result.value) : null;
 }
 function themeValues(f, path) {
   const out = [];
@@ -153153,7 +153420,7 @@ function rowColours(f, row, field3) {
   const path = typeof raw === "string" && /^\s*\{[^{}]+\}\s*$/.test(raw) ? aliasPath(raw.trim()) ?? null : linkedPath(row, field3);
   const linked = path ? themeValues(f, path) : null;
   if (linked) return linked;
-  const hex4 = hex6(raw);
+  const hex4 = hex62(raw);
   return hex4 ? f.sets.map(() => hex4) : null;
 }
 function setColourLink(row, field3, link) {
@@ -153188,7 +153455,7 @@ function groundRowUnder(row, frame, layers) {
   let ground = frame;
   for (const layer of layers) {
     if (layer === row) break;
-    if (!layer.furniture || layer.kind !== "box" || !hex6(layer.bg)) continue;
+    if (!layer.furniture || layer.kind !== "box" || !hex62(layer.bg)) continue;
     const [x, y, w, h] = [layer.x, layer.y, layer.w, layer.h].map(Number);
     if (cx2 >= x && cx2 <= x + w && cy3 >= y && cy3 <= y + h) ground = layer;
   }
@@ -153203,7 +153470,7 @@ function followTheme(f, archetype, frame, layers) {
         const path = linkedPath(row, field3);
         const values = path ? themeValues(f, path) : null;
         if (!path || !values || !varies(values)) continue;
-        const hex4 = hex6(f.authored?.(path)) ?? hex6(row[field3]);
+        const hex4 = hex62(f.authored?.(path)) ?? hex62(row[field3]);
         if (!hex4) continue;
         row[field3] = hex4;
         const constant = constantPathFor(f, hex4);
@@ -153218,7 +153485,7 @@ function followTheme(f, archetype, frame, layers) {
   if (archetype.background?.dark !== true) {
     const path = linkedPath(frame, "bg");
     const values = path ? themeValues(f, path) : null;
-    const hex4 = hex6(frame.bg);
+    const hex4 = hex62(frame.bg);
     if (path && values && !varies(values) && hex4 && typeof frame.bg === "string") {
       const surface = SURFACE_TOKENS.find((candidate) => {
         const v = themeValues(f, candidate);
@@ -153237,11 +153504,11 @@ function followTheme(f, archetype, frame, layers) {
     const path = linkedPath(row, "fg");
     const values = path ? themeValues(f, path) : null;
     const grounds = path && values ? rowColours(f, groundRowUnder(row, frame, layers), "bg") : null;
-    const ink = hex6(row.fg);
+    const ink = hex62(row.fg);
     if (!path || !values || !grounds || !ink) continue;
     if (varies(values)) {
       if (varies(grounds) || values.every((c, t) => contrastRatio(c, grounds[t]) >= THEME_INK_CONTRAST)) continue;
-      const hex4 = hex6(f.authored?.(path)) ?? ink;
+      const hex4 = hex62(f.authored?.(path)) ?? ink;
       if (contrastRatio(hex4, grounds[0]) < THEME_INK_CONTRAST) continue;
       row.fg = hex4;
       const constant = constantPathFor(f, hex4);
@@ -157090,15 +157357,15 @@ function parseMotionTiming(raw) {
   if (typeof raw === "string" && raw.length > 131072) throw new Error("Cue description exceeds 128 KiB.");
   const v = typeof raw === "string" ? JSON.parse(raw) : structuredClone(raw);
   if (v?.version !== 1 || !Array.isArray(v.cues) || v.cues.length > 256 || !Array.isArray(v.bindings) || v.bindings.length > 1024) throw new Error("Cue timing requires version 1, at most 256 cues and 1024 bindings.");
-  if (v.tempo && (!(v.tempo.bpm === null || finite6(v.tempo.bpm) && v.tempo.bpm >= 1 && v.tempo.bpm <= 400) || !finite6(v.tempo.offset) || Math.abs(v.tempo.offset) > 3600 || !Number.isInteger(v.tempo.beatsPerBar) || v.tempo.beatsPerBar < 1 || v.tempo.beatsPerBar > 32)) throw new Error("Tempo needs BPM 1-400 or null, a finite offset, and 1-32 beats per bar.");
+  if (v.tempo && (!(v.tempo.bpm === null || finite7(v.tempo.bpm) && v.tempo.bpm >= 1 && v.tempo.bpm <= 400) || !finite7(v.tempo.offset) || Math.abs(v.tempo.offset) > 3600 || !Number.isInteger(v.tempo.beatsPerBar) || v.tempo.beatsPerBar < 1 || v.tempo.beatsPerBar > 32)) throw new Error("Tempo needs BPM 1-400 or null, a finite offset, and 1-32 beats per bar.");
   const ids3 = /* @__PURE__ */ new Set(), targets = /* @__PURE__ */ new Set();
   for (const cue of v.cues) {
-    if (!idOk(cue?.id) || ids3.has(cue.id) || [cue.at, cue.beat, cue.after].filter((x) => x !== void 0).length !== 1 || cue.at !== void 0 && !finite6(cue.at) || cue.beat !== void 0 && !finite6(cue.beat) || cue.after !== void 0 && !idOk(cue.after) || cue.offset !== void 0 && !finite6(cue.offset)) throw new Error("Cues need unique ids and exactly one of at, beat or after.");
+    if (!idOk(cue?.id) || ids3.has(cue.id) || [cue.at, cue.beat, cue.after].filter((x) => x !== void 0).length !== 1 || cue.at !== void 0 && !finite7(cue.at) || cue.beat !== void 0 && !finite7(cue.beat) || cue.after !== void 0 && !idOk(cue.after) || cue.offset !== void 0 && !finite7(cue.offset)) throw new Error("Cues need unique ids and exactly one of at, beat or after.");
     ids3.add(cue.id);
   }
   for (const b of v.bindings) {
     const key2 = `${b?.layerId}:${b?.target}:${b?.keyIndex ?? ""}`;
-    if (!b || !idOk(b.layerId) || !ids3.has(b.cueId) || !["start", "enterEnd", "exitStart", "keyframe"].includes(b.target) || targets.has(key2) || b.offset !== void 0 && !finite6(b.offset) || b.target === "keyframe" && (!Number.isInteger(b.keyIndex) || b.keyIndex < 0)) throw new Error("Invalid or duplicate cue binding.");
+    if (!b || !idOk(b.layerId) || !ids3.has(b.cueId) || !["start", "enterEnd", "exitStart", "keyframe"].includes(b.target) || targets.has(key2) || b.offset !== void 0 && !finite7(b.offset) || b.target === "keyframe" && (!Number.isInteger(b.keyIndex) || b.keyIndex < 0)) throw new Error("Invalid or duplicate cue binding.");
     targets.add(key2);
   }
   resolveCues(v);
@@ -157120,7 +157387,7 @@ function resolveCues(timing) {
       at2 = timing.tempo.offset + cue.beat * 60 / timing.tempo.bpm;
     }
     at2 += cue.offset ?? 0;
-    if (!finite6(at2) || at2 < 0 || at2 > 3600) throw new Error(`Cue ${id5} is outside the one-hour timeline.`);
+    if (!finite7(at2) || at2 < 0 || at2 > 3600) throw new Error(`Cue ${id5} is outside the one-hour timeline.`);
     pending6.delete(id5);
     times[id5] = at2;
     return at2;
@@ -157157,12 +157424,12 @@ function compileMotionCues(source, raw) {
       key2.t = (absolute - start) * 1e3;
       continue;
     } else value2 = (binding.target === "enterEnd" ? absolute - start : start + Number(box4.dur) - absolute) * 1e3;
-    if (typeof value2 === "number" && (!finite6(value2) || value2 < 0 || value2 > (field3 === "start" ? 3600 : 36e5))) throw new Error(`Cue creates invalid ${field3} on ${binding.layerId}.`);
+    if (typeof value2 === "number" && (!finite7(value2) || value2 < 0 || value2 > (field3 === "start" ? 3600 : 36e5))) throw new Error(`Cue creates invalid ${field3} on ${binding.layerId}.`);
     box4[field3] = value2;
     if (before !== value2) changes.push({ layerId: binding.layerId, field: field3, before, after: value2 });
   }
   for (const [layerId, track] of tracks) {
-    if (track.some((key2, i) => !finite6(key2.t) || key2.t < 0 || i > 0 && key2.t <= track[i - 1].t)) throw new Error(`Cue reorders keyframes on ${layerId}.`);
+    if (track.some((key2, i) => !finite7(key2.t) || key2.t < 0 || i > 0 && key2.t <= track[i - 1].t)) throw new Error(`Cue reorders keyframes on ${layerId}.`);
     const box4 = byId.get(layerId), before = box4.kf, after = serialiseKf(track);
     box4.kf = after;
     if (before !== after) changes.push({ layerId, field: "kf", before, after });
@@ -157170,13 +157437,13 @@ function compileMotionCues(source, raw) {
   timing.bindings = bindings.map((binding) => ({ ...binding, applied: byId.get(binding.layerId)[fieldOf(binding.target)] }));
   return { boxes: boxes2, timing, times, changes, detached };
 }
-var idOk, finite6, fieldOf;
+var idOk, finite7, fieldOf;
 var init_motion_cues = __esm({
   "engine/src/motion-cues.ts"() {
     "use strict";
     init_keyframes2();
     idOk = (id5) => typeof id5 === "string" && /^[\w-]{1,80}$/.test(id5);
-    finite6 = (n7) => typeof n7 === "number" && Number.isFinite(n7);
+    finite7 = (n7) => typeof n7 === "number" && Number.isFinite(n7);
     fieldOf = (target2) => ({ start: "start", enterEnd: "enterMs", exitStart: "exitMs", keyframe: "kf" })[target2];
   }
 });
@@ -158296,20 +158563,20 @@ var init_token_font_pins = __esm({
 // engine/src/token-edit.ts
 function supportedValue(type, value2) {
   if (typeof value2 === "string" && /^\{[^{}]+\}$/.test(value2)) return true;
-  const finite9 = (v) => typeof v === "number" && Number.isFinite(v);
-  if (type === "number") return finite9(value2);
+  const finite10 = (v) => typeof v === "number" && Number.isFinite(v);
+  if (type === "number") return finite10(value2);
   if (type === "string") return typeof value2 === "string";
   if (type === "color") return !!colorToHex(value2);
   if (type === "fontFamily") return typeof value2 === "string" && !!value2.trim() || Array.isArray(value2) && !!value2.length && value2.every((v) => typeof v === "string" && !!v.trim());
-  if (type === "fontWeight") return finite9(value2) && value2 >= 1 && value2 <= 1e3 || typeof value2 === "string" && /^(?:[1-9]\d{0,2}|1000|thin|hairline|extra-light|ultra-light|light|normal|regular|book|medium|semi-bold|demi-bold|bold|extra-bold|ultra-bold|black|heavy|extra-black|ultra-black)$/.test(value2);
+  if (type === "fontWeight") return finite10(value2) && value2 >= 1 && value2 <= 1e3 || typeof value2 === "string" && /^(?:[1-9]\d{0,2}|1000|thin|hairline|extra-light|ultra-light|light|normal|regular|book|medium|semi-bold|demi-bold|bold|extra-bold|ultra-bold|black|heavy|extra-black|ultra-black)$/.test(value2);
   if (type === "dimension" || type === "duration") {
     const units2 = type === "duration" ? ["ms", "s"] : ["px", "rem", "em", "%", "vh", "vw", "mm", "cm", "in", "pt", "pc"];
     const match = typeof value2 === "string" ? /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))([a-z%]+)$/.exec(value2.trim()) : null;
     const number11 = match ? Number(match[1]) : record49(value2) ? value2.value : null;
     const unit2 = match ? match[2] : record49(value2) ? value2.unit : null;
-    return finite9(number11) && typeof unit2 === "string" && units2.includes(unit2) && (type !== "duration" || number11 >= 0);
+    return finite10(number11) && typeof unit2 === "string" && units2.includes(unit2) && (type !== "duration" || number11 >= 0);
   }
-  if (type === "cubicBezier") return Array.isArray(value2) && value2.length === 4 && value2.every(finite9) && value2[0] >= 0 && value2[0] <= 1 && value2[2] >= 0 && value2[2] <= 1;
+  if (type === "cubicBezier") return Array.isArray(value2) && value2.length === 4 && value2.every(finite10) && value2[0] >= 0 && value2[0] <= 1 && value2[2] >= 0 && value2[2] <= 1;
   if (type === "gradient") return Array.isArray(value2) && value2.length >= 2 && value2.length <= 32 && value2.every((v) => supportedValue("gradientStop", v));
   if (type === "shadow" && Array.isArray(value2)) return !!value2.length && value2.length <= 32 && value2.every((v) => supportedValue("shadow", v));
   if (type === "strokeStyle") return typeof value2 === "string" && ["solid", "dashed", "dotted", "double", "groove", "ridge", "outset", "inset"].includes(value2) || record49(value2) && Array.isArray(value2.dashArray) && value2.dashArray.every((v) => supportedValue("dimension", v)) && ["butt", "round", "square"].includes(String(value2.lineCap));
@@ -160657,7 +160924,7 @@ function itemChildProps(el) {
 function basedOnRef(value2) {
   return value2 ? value2.trim() : "";
 }
-function finite7(v, min, max) {
+function finite8(v, min, max) {
   if (v === void 0 || v === "") return void 0;
   const n7 = Number(v);
   return Number.isFinite(n7) ? Math.max(min, Math.min(max, n7)) : void 0;
@@ -160668,29 +160935,29 @@ function textAttrs(...bags) {
   const out = {};
   if (p.AppliedFont) out.font = p.AppliedFont;
   if (p.FontStyle) out.fontStyle = p.FontStyle;
-  const size = finite7(p.PointSize, 1, 2e3);
+  const size = finite8(p.PointSize, 1, 2e3);
   if (size !== void 0) out.size = size;
-  const tracking = finite7(p.Tracking, -1e3, 1e4);
+  const tracking = finite8(p.Tracking, -1e3, 1e4);
   if (tracking !== void 0) out.tracking = tracking;
   if (p.Leading !== void 0 && p.Leading !== "") {
-    const lead = p.Leading.toLowerCase() === "auto" ? void 0 : finite7(p.Leading, 0, 4e3);
+    const lead = p.Leading.toLowerCase() === "auto" ? void 0 : finite8(p.Leading, 0, 4e3);
     if (lead !== void 0 && lead > 0) out.leading = lead;
   }
-  const auto = finite7(p.AutoLeading, 1, 1e3);
+  const auto = finite8(p.AutoLeading, 1, 1e3);
   if (auto !== void 0) out.autoLeading = auto;
   if (p.FillColor) out.fill = p.FillColor;
-  const tint = finite7(p.FillTint, -1, 100);
+  const tint = finite8(p.FillTint, -1, 100);
   if (tint !== void 0 && tint >= 0) out.fillTint = tint;
   if (p.Justification) out.justification = p.Justification;
-  const before = finite7(p.SpaceBefore, 0, 4e3);
+  const before = finite8(p.SpaceBefore, 0, 4e3);
   if (before !== void 0) out.spaceBefore = before;
-  const after = finite7(p.SpaceAfter, 0, 4e3);
+  const after = finite8(p.SpaceAfter, 0, 4e3);
   if (after !== void 0) out.spaceAfter = after;
-  const left = finite7(p.LeftIndent, -4e3, 4e3);
+  const left = finite8(p.LeftIndent, -4e3, 4e3);
   if (left !== void 0) out.leftIndent = left;
-  const right = finite7(p.RightIndent, -4e3, 4e3);
+  const right = finite8(p.RightIndent, -4e3, 4e3);
   if (right !== void 0) out.rightIndent = right;
-  const first = finite7(p.FirstLineIndent, -4e3, 4e3);
+  const first = finite8(p.FirstLineIndent, -4e3, 4e3);
   if (first !== void 0) out.firstIndent = first;
   if (p.Underline !== void 0) out.underline = p.Underline === "true";
   if (p.StrikeThru !== void 0) out.strike = p.StrikeThru === "true";
@@ -160701,7 +160968,7 @@ function textAttrs(...bags) {
     const code = Number(p.BulletChar);
     if (Number.isInteger(code) && code > 31 && code < 1114111 && !(code >= 55296 && code <= 57343)) out.bulletChar = String.fromCodePoint(code);
   }
-  const scale = finite7(p.HorizontalScale, 1, 1e3), skew = finite7(p.Skew, -180, 180);
+  const scale = finite8(p.HorizontalScale, 1, 1e3), skew = finite8(p.Skew, -180, 180);
   if (scale !== void 0 && Math.abs(scale - 100) > 0.5 || skew !== void 0 && Math.abs(skew) > 0.5) out.distorted = true;
   return out;
 }
@@ -160711,7 +160978,7 @@ function tintHex(hex4, tint) {
   return "#" + [1, 3, 5].map((i) => channel5(i).toString(16).padStart(2, "0")).join("");
 }
 function numericAttr(v, min, max) {
-  return finite7(v ?? void 0, min, max);
+  return finite8(v ?? void 0, min, max);
 }
 function tally2(stats, feature, fate, n7 = 1) {
   if (!stats || n7 <= 0) return;
@@ -162397,8 +162664,8 @@ function artboardLengthPx(value2, unit2 = "px") {
   return Math.round(toCssPx({ value: value2, unit: unit2 }) * 100) / 100;
 }
 function designHasTimeline(boxes2) {
-  const finite9 = (value2) => value2 != null && value2 !== "" && Number.isFinite(typeof value2 === "number" ? value2 : Number.parseFloat(String(value2)));
-  return rowsOf3(boxes2).some((row) => !on4(row.hidden) && !on4(row.ignored) && (row.lane === "seq" || finite9(row.start)));
+  const finite10 = (value2) => value2 != null && value2 !== "" && Number.isFinite(typeof value2 === "number" ? value2 : Number.parseFloat(String(value2)));
+  return rowsOf3(boxes2).some((row) => !on4(row.hidden) && !on4(row.ignored) && (row.lane === "seq" || finite10(row.start)));
 }
 function designSizeTargets(boxes2, slide) {
   const frames = framesOf(boxes2);
@@ -168687,6 +168954,7 @@ __export(pdf_read_exports, {
   NODE_PDF_IMAGE_CODEC: () => NODE_PDF_IMAGE_CODEC,
   PDF_MAX_VECTORS: () => PDF_MAX_VECTORS,
   PDF_READ_FUNCTION_BUDGET: () => PDF_READ_FUNCTION_BUDGET,
+  PDF_READ_MAX_COLOR_SPACES: () => PDF_READ_MAX_COLOR_SPACES,
   PDF_READ_RESOURCE_BUDGET: () => PDF_READ_RESOURCE_BUDGET,
   PDF_READ_SAMPLE_BUDGET: () => PDF_READ_SAMPLE_BUDGET,
   PDF_VECTOR_PAD: () => PDF_VECTOR_PAD,
@@ -168700,11 +168968,14 @@ __export(pdf_read_exports, {
   makePdfWalk: () => makePdfWalk,
   markPdfArtifactSpans: () => markPdfArtifactSpans,
   markPdfInvisibleText: () => markPdfInvisibleText,
+  pdfColorSpaceOf: () => pdfColorSpaceOf,
+  pdfColorTablePage: () => pdfColorTablePage,
   pdfContentString: () => pdfContentString,
   pdfFlateSamples: () => pdfFlateSamples,
   pdfFontWidths: () => pdfFontWidths,
   pdfLatin1: () => pdfLatin1,
   pdfLineRunTexts: () => pdfLineRunTexts,
+  pdfMarksOnPage: () => pdfMarksOnPage,
   pdfPageScanned: () => pdfPageScanned,
   pdfPatternOf: () => pdfPatternOf,
   pdfShadingOf: () => pdfShadingOf,
@@ -168713,7 +168984,8 @@ __export(pdf_read_exports, {
   pdfVectorsOnPage: () => pdfVectorsOnPage,
   pdfWalkText: () => pdfWalkText,
   pdfWeightFromName: () => pdfWeightFromName,
-  readPdfStructOrder: () => readPdfStructOrder
+  readPdfStructOrder: () => readPdfStructOrder,
+  renderPdfMark: () => renderPdfMark
 });
 import {
   PDFDocument,
@@ -168965,7 +169237,66 @@ function fillResources(walk4, res, resDict, depth) {
     const pt = pattern(walk4, ref2, depth);
     if (pt) res.patterns[name] = pt;
   }
+  let spaces = 0;
+  for (const [name, ref2] of dictEntries2(ctx, getKey(ctx, resDict, "ColorSpace"))) {
+    if (spaces >= PDF_READ_MAX_COLOR_SPACES) break;
+    const cs = pdfColorSpaceOf(ctx, ref2);
+    if (!cs) continue;
+    res.colorSpaces = { ...res.colorSpaces, [name]: cs };
+    spaces++;
+  }
   return res;
+}
+function colorantName(ctx, o) {
+  const raw = nameOf(ctx, o);
+  if (!raw) return null;
+  return raw.replace(/#([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))).slice(0, MAX_COLORANT_CHARS);
+}
+function pdfColorSpaceOf(ctx, ref2) {
+  try {
+    const v = ctx.lookup(ref2);
+    const device = {
+      DeviceGray: { family: "DeviceGray", n: 1 },
+      DeviceRGB: { family: "DeviceRGB", n: 3 },
+      DeviceCMYK: { family: "DeviceCMYK", n: 4 },
+      Pattern: { family: "Pattern", n: 0 }
+    };
+    if (v instanceof PDFName) {
+      const name = nameOf(ctx, v) ?? "";
+      return Object.hasOwn(device, name) ? device[name] : null;
+    }
+    if (!(v instanceof PDFArray) || !v.size()) return null;
+    const family = nameOf(ctx, v.get(0)) ?? "";
+    switch (family) {
+      case "ICCBased": {
+        const n7 = numOf(ctx, dictOf(ctx, v.get(1))?.get(PDFName.of("N")));
+        return n7 === 1 || n7 === 3 || n7 === 4 ? { family, n: n7 } : null;
+      }
+      case "Separation": {
+        const spot = colorantName(ctx, v.get(1));
+        return { family, n: 1, ...spot && !PROCESS_COLORANTS.has(spot) ? { spot } : {} };
+      }
+      case "DeviceN": {
+        const names = ctx.lookup(v.get(1));
+        if (!(names instanceof PDFArray) || !names.size() || names.size() > 32) return null;
+        const colourants = names.asArray().map((o) => colorantName(ctx, o) ?? "");
+        const spots = colourants.filter((c) => c && !PROCESS_COLORANTS.has(c));
+        return { family, n: colourants.length, ...spots.length === 1 ? { spot: spots[0] } : {} };
+      }
+      case "Indexed":
+      case "CalGray":
+        return { family, n: 1 };
+      case "CalRGB":
+      case "Lab":
+        return { family, n: 3 };
+      case "Pattern":
+        return { family, n: 0 };
+      default:
+        return null;
+    }
+  } catch {
+    return null;
+  }
 }
 function makeImageDesc(ctx, ref2, depth = 0) {
   const desc = {
@@ -169433,6 +169764,7 @@ function interpretPdfDocPage(doc, pageIndex, opts = {}) {
     ocgs: resources.ocgs,
     shadings: resources.shadings,
     patterns: resources.patterns,
+    ...resources.colorSpaces ? { colorSpaces: resources.colorSpaces } : {},
     ...opts.glyphRuns ? { glyphRuns: true } : {},
     // The interpreter reports approximations and drops as (code, detail); the caller owns the wording.
     onWarn: (code, detail) => diag(detail ? `${code} (${detail})` : code)
@@ -169962,30 +170294,54 @@ function readSimplePng(bytes2) {
   }
   return { data, width, height };
 }
-async function pdfVectorsOnPage(page3, pageIndex, idBase, render2, limit3 = PDF_MAX_VECTORS) {
+function pdfMarksOnPage(page3) {
   const { nodes, width, height } = page3;
-  const marks = findVectorArtwork(nodes, { width, height });
   const out = [];
-  for (let m2 = 0; m2 < marks.length && idBase + out.length < limit3; m2++) {
-    const mark = marks[m2];
-    const x = Math.max(0, mark.rect.x - PDF_VECTOR_PAD);
-    const y = Math.max(0, mark.rect.y - PDF_VECTOR_PAD);
-    const w = Math.min(width - x, mark.rect.w + PDF_VECTOR_PAD * 2);
-    const h = Math.min(height - y, mark.rect.h + PDF_VECTOR_PAD * 2);
-    if (!(w > 0) || !(h > 0)) continue;
-    try {
-      const svg = windowPdfSvg(await render2({ x, y, width: w, height: h }, `v${idBase + out.length}`), { x, y, width: w, height: h });
-      out.push({
-        svg,
-        width: Math.max(1, Math.round(w)),
-        height: Math.max(1, Math.round(h)),
-        page: pageIndex,
-        fills: mark.fills,
-        shapes: mark.indices.length,
-        reason: mark.reason
-      });
-    } catch {
-    }
+  findVectorArtwork(nodes, { width, height }).forEach((art, index2) => {
+    const x = Math.max(0, art.rect.x - PDF_VECTOR_PAD);
+    const y = Math.max(0, art.rect.y - PDF_VECTOR_PAD);
+    const w = Math.min(width - x, art.rect.w + PDF_VECTOR_PAD * 2);
+    const h = Math.min(height - y, art.rect.h + PDF_VECTOR_PAD * 2);
+    if (!(w > 0) || !(h > 0)) return;
+    const W = Math.max(1, Math.round(w));
+    const H = Math.max(1, Math.round(h));
+    out.push({ index: index2, art, window: { x, y, width: w, height: h }, width: W, height: H, key: `${W}x${H}|${art.indices.length}|${art.fills.join(",")}` });
+  });
+  return out;
+}
+async function renderPdfMark(page3, mark, pageIndex, idPrefix, render2, seenOn = 1) {
+  const { art, window: window2 } = mark;
+  try {
+    const clean2 = cleanMarkNodes(page3.nodes, art, { x: window2.x, y: window2.y, w: window2.width, h: window2.height });
+    const settled = settleArtwork(art, seenOn);
+    const svg = windowPdfSvg(await render2(window2, idPrefix, clean2.draw), window2);
+    return {
+      svg,
+      width: mark.width,
+      height: mark.height,
+      page: pageIndex,
+      fills: art.fills,
+      ...art.fillSources.some(Boolean) ? { fillSources: art.fillSources } : {},
+      shapes: art.indices.length,
+      reason: art.reason,
+      markKind: settled.kind,
+      score: settled.score,
+      why: settled.why,
+      ...clean2.ground ? { ground: clean2.ground } : {},
+      dropped: clean2.dropped,
+      pictures: clean2.pictures,
+      index: mark.index
+    };
+  } catch {
+    return null;
+  }
+}
+async function pdfVectorsOnPage(page3, pageIndex, idBase, render2, limit3 = PDF_MAX_VECTORS) {
+  const out = [];
+  for (const mark of pdfMarksOnPage(page3)) {
+    if (idBase + out.length >= limit3) break;
+    const vector2 = await renderPdfMark(page3, mark, pageIndex, `v${idBase + out.length}`, render2);
+    if (vector2) out.push(vector2);
   }
   return out;
 }
@@ -170090,10 +170446,22 @@ function pdfLineRunTexts(line2) {
   }
   return out;
 }
+function pdfColorTablePage(nodes, width, height, page3) {
+  const lines = pdfTextLines(nodes).filter((l) => !l.rot).map((l) => ({ text: pdfLineRunTexts(l).join(""), x: l.x, y: l.y, w: l.w, h: l.h }));
+  const area2 = Math.max(1, width * height);
+  const fills = [];
+  for (const n7 of nodes) {
+    if (n7.kind === "text" || n7.rot || n7._gradient || n7._softMask || typeof n7.opacity === "number" && n7.opacity < 100) continue;
+    const hex4 = n7._vectorPath ? n7._vectorStroke ? "" : n7._vectorFill : n7.kind === "box" ? n7.fill : "";
+    if (!hex4 || !/^#[0-9a-fA-F]{6}$/.test(hex4) || !(n7.w > 0 && n7.h > 0) || n7.w * n7.h / area2 > CHIP_MAX_PAGE_FRACTION) continue;
+    fills.push({ x: n7.x, y: n7.y, w: n7.w, h: n7.h, hex: hex4.toLowerCase(), ...n7.fillSource ? { source: n7.fillSource } : {} });
+  }
+  return { page: page3, lines, fills };
+}
 function pdfPageScanned(nodes, width, height) {
   return extractPageText(nodes, { width, height }).scanned;
 }
-var PDF_READ_RESOURCE_BUDGET, MAX_RESOURCE_DEPTH, INFLATE_STEP, MAX_FUNCTION_DEPTH, PDF_READ_FUNCTION_BUDGET, MAX_SAMPLE_BYTES, PDF_READ_SAMPLE_BUDGET, FUNCTION_WORK, SHADING_SPACES, RAMP_STEPS2, PdfPageTooLargeError, PDF_WS2, PDF_DELIM2, INVISIBLE_MCID, ARTIFACT_MCID_BASE, ARTIFACT_MARKER_KEY, MAX_STRUCT_DEPTH, NODE_PDF_IMAGE_CODEC, PDF_MAX_VECTORS, PDF_VECTOR_PAD, LINE_BASELINE_TOLERANCE, LINE_GAP_SIZES, UPRIGHT_DEG, ESTIMATED_WORD_GAP_EM2;
+var PDF_READ_RESOURCE_BUDGET, MAX_RESOURCE_DEPTH, INFLATE_STEP, PDF_READ_MAX_COLOR_SPACES, MAX_COLORANT_CHARS, PROCESS_COLORANTS, MAX_FUNCTION_DEPTH, PDF_READ_FUNCTION_BUDGET, MAX_SAMPLE_BYTES, PDF_READ_SAMPLE_BUDGET, FUNCTION_WORK, SHADING_SPACES, RAMP_STEPS2, PdfPageTooLargeError, PDF_WS2, PDF_DELIM2, INVISIBLE_MCID, ARTIFACT_MCID_BASE, ARTIFACT_MARKER_KEY, MAX_STRUCT_DEPTH, NODE_PDF_IMAGE_CODEC, PDF_MAX_VECTORS, PDF_VECTOR_PAD, LINE_BASELINE_TOLERANCE, LINE_GAP_SIZES, UPRIGHT_DEG, ESTIMATED_WORD_GAP_EM2, CHIP_MAX_PAGE_FRACTION;
 var init_pdf_read = __esm({
   "packages/node-shell/src/pdf-read.ts"() {
     "use strict";
@@ -170107,6 +170475,9 @@ var init_pdf_read = __esm({
     PDF_READ_RESOURCE_BUDGET = 4096;
     MAX_RESOURCE_DEPTH = 8;
     INFLATE_STEP = 16 * 1024;
+    PDF_READ_MAX_COLOR_SPACES = 256;
+    MAX_COLORANT_CHARS = 127;
+    PROCESS_COLORANTS = /* @__PURE__ */ new Set(["Cyan", "Magenta", "Yellow", "Black", "None", "All"]);
     MAX_FUNCTION_DEPTH = 8;
     PDF_READ_FUNCTION_BUDGET = 4096;
     MAX_SAMPLE_BYTES = 1 << 20;
@@ -170145,6 +170516,7 @@ var init_pdf_read = __esm({
     LINE_GAP_SIZES = 2.5;
     UPRIGHT_DEG = 0.5;
     ESTIMATED_WORD_GAP_EM2 = 0.2;
+    CHIP_MAX_PAGE_FRACTION = 0.25;
   }
 });
 
@@ -170349,7 +170721,7 @@ var init_pptx3 = __esm({
 });
 
 // packages/node-shell/src/rebrand/flattened.ts
-function round27(n7) {
+function round28(n7) {
   return Math.round(n7 * 100) / 100;
 }
 function coverOf(box4, slide) {
@@ -170668,10 +171040,10 @@ async function reconstructFlattenedSlide(input) {
   const sx = pictureBox.w / Math.max(1, picture.width);
   const sy = pictureBox.h / Math.max(1, picture.height);
   const toSlide = (b) => ({
-    x: round27(pictureBox.x + b.x * sx),
-    y: round27(pictureBox.y + b.y * sy),
-    w: round27(b.w * sx),
-    h: round27(b.h * sy),
+    x: round28(pictureBox.x + b.x * sx),
+    y: round28(pictureBox.y + b.y * sy),
+    w: round28(b.w * sx),
+    h: round28(b.h * sy),
     rot: 0
   });
   const base = pic?.id ?? `${slide.id}.page`;
@@ -170684,8 +171056,8 @@ async function reconstructFlattenedSlide(input) {
     if (ocr.state === "not-run" || ocr.state === "unavailable") unread++;
     const box4 = clipBox(unclipped, picture) ?? { x: 0, y: 0, w: 1, h: 1 };
     const at3 = cropRgba(from, box4);
-    const within = paintOut.map((m2) => ({ x: m2.x - at3.x, y: m2.y - at3.y, w: m2.w, h: m2.h }));
-    const crop = paintOut.length ? smooth ? paintOutBoxes(at3, within) : maskedImageOf(at3, within) : at3;
+    const within2 = paintOut.map((m2) => ({ x: m2.x - at3.x, y: m2.y - at3.y, w: m2.w, h: m2.h }));
+    const crop = paintOut.length ? smooth ? paintOutBoxes(at3, within2) : maskedImageOf(at3, within2) : at3;
     const stored = await store(crop);
     const slideBox = toSlide(box4);
     const object5 = {
@@ -170794,7 +171166,7 @@ async function reconstructFlattenedSlide(input) {
     );
     const text14 = group.map((p) => p.text).join("");
     const ocr = { state: "text-found", lines: read };
-    ocr.textDensity = round27(text14.replace(/\s/g, "").length * 1e3 / Math.max(1, box4.w * box4.h));
+    ocr.textDensity = round28(text14.replace(/\s/g, "").length * 1e3 / Math.max(1, box4.w * box4.h));
     if (input.ocrModel) ocr.model = input.ocrModel;
     return ocr;
   };
@@ -171788,8 +172160,8 @@ async function readPage(picture, ocr, opts) {
       const hOverlap = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
       const centres = Math.abs(a.y + a.h / 2 - (b.y + b.h / 2));
       const oneRow = Math.max(a.h, b.h) / lo <= SAME_LINE_SIZE && vOverlap >= 0.6 * lo && centres <= SAME_LINE_CENTRES * lo && hOverlap > 0;
-      const within = vOverlap >= 0.8 * lo && hOverlap >= 0.8 * Math.min(a.w, b.w) && centres <= SAME_LINE_CENTRES * Math.max(a.h, b.h);
-      if (oneRow || within) parent[find2(j)] = find2(i);
+      const within2 = vOverlap >= 0.8 * lo && hOverlap >= 0.8 * Math.min(a.w, b.w) && centres <= SAME_LINE_CENTRES * Math.max(a.h, b.h);
+      if (oneRow || within2) parent[find2(j)] = find2(i);
     }
   }
   const groups = /* @__PURE__ */ new Map();
@@ -172108,7 +172480,7 @@ function carryTextLayer(layer, built) {
     const evidence = {
       state: "text-found",
       lines: own5.map((l) => ({ ...l, box: { ...l.box } })),
-      textDensity: round27(chars * 1e3 / Math.max(1, box4.w * box4.h))
+      textDensity: round28(chars * 1e3 / Math.max(1, box4.w * box4.h))
     };
     if (layer.model) evidence.model = layer.model;
     b.object.ocr = evidence;
@@ -172325,7 +172697,7 @@ var init_flattened = __esm({
 // packages/node-shell/src/rebrand/source-pdf.ts
 import { PDFArray as PDFArray2, PDFHexString, PDFString } from "pdf-lib";
 function boxOf4(x, y, w, h, rot = 0) {
-  return { x: px(x), y: px(y), w: px(w), h: px(h), rot: Math.abs(rot) < 0.5 ? 0 : round28(rot) };
+  return { x: px(x), y: px(y), w: px(w), h: px(h), rot: Math.abs(rot) < 0.5 ? 0 : round29(rot) };
 }
 function colorOf(value2, opacity) {
   const s = String(value2 ?? "").trim();
@@ -172341,7 +172713,7 @@ function colorOf(value2, opacity) {
   if (!hex4) return void 0;
   const out = { hex: hex4.toLowerCase() };
   const a = (alpha ?? 1) * (typeof opacity === "number" ? Math.max(0, Math.min(100, opacity)) / 100 : 1);
-  if (a < 1) out.alpha = round28(a);
+  if (a < 1) out.alpha = round29(a);
   return out;
 }
 async function fingerprintOf3(kind, box4, content2) {
@@ -172690,7 +173062,7 @@ async function sourceDeckFromPdf(bytes2, opts) {
       if (Math.abs(cb.x - mb2.x) > 0.5 || Math.abs(cb.y - mb2.y) > 0.5 || Math.abs(cb.width - mb2.width) > 0.5 || Math.abs(cb.height - mb2.height) > 0.5) {
         warnings2.push({
           code: "group-transform-approximated",
-          message: `${slideId} shows only part of its page (a crop box of ${round28(cb.width)} by ${round28(cb.height)} points); the whole page was read, so content outside the shown part is included.`
+          message: `${slideId} shows only part of its page (a crop box of ${round29(cb.width)} by ${round29(cb.height)} points); the whole page was read, so content outside the shown part is included.`
         });
       }
     } catch {
@@ -172949,14 +173321,14 @@ function ocrLayer(nodes, invisible, picture) {
     state: "text-found",
     model: "pdf-text-layer",
     lines: lines.map((line2, k) => ({ text: text14[k], confidence: 1, box: boxOf4(line2.x, line2.y, line2.w, line2.h, line2.rot) })),
-    textDensity: round28(chars / (areaPx / 1e3))
+    textDensity: round29(chars / (areaPx / 1e3))
   };
 }
 async function textObject(id5, line2, fontRuns) {
   const runs2 = [];
   const texts = pdfLineRunTexts(line2);
   for (const [k, run4] of line2.runs.entries()) {
-    const item2 = { text: texts[k] ?? run4.text, sizePt: round28(run4.size) };
+    const item2 = { text: texts[k] ?? run4.text, sizePt: round29(run4.size) };
     if (run4.bold) item2.bold = true;
     if (run4.italic) item2.italic = true;
     if (run4.font) {
@@ -173014,10 +173386,10 @@ async function shapeObject(id5, n7, artifact, clip4) {
 }
 async function vectorObject(id5, nodes, indices, extent2, width, height, artifacts, markFill) {
   const members = indices.map((i) => nodes[i]);
-  const x = round28(Math.max(0, extent2.x - PDF_VECTOR_PAD));
-  const y = round28(Math.max(0, extent2.y - PDF_VECTOR_PAD));
-  const w = round28(Math.max(1, Math.min(width - x, extent2.w + PDF_VECTOR_PAD * 2)));
-  const h = round28(Math.max(1, Math.min(height - y, extent2.h + PDF_VECTOR_PAD * 2)));
+  const x = round29(Math.max(0, extent2.x - PDF_VECTOR_PAD));
+  const y = round29(Math.max(0, extent2.y - PDF_VECTOR_PAD));
+  const w = round29(Math.max(1, Math.min(width - x, extent2.w + PDF_VECTOR_PAD * 2)));
+  const h = round29(Math.max(1, Math.min(height - y, extent2.h + PDF_VECTOR_PAD * 2)));
   const box4 = boxOf4(x, y, w, h);
   const allArtifact = indices.every((i) => artifacts[i]);
   const object5 = {
@@ -173050,13 +173422,13 @@ async function vectorObject(id5, nodes, indices, extent2, width, height, artifac
   const stroke = members.find((m2) => m2._vectorStroke)?._vectorStroke;
   if (stroke) {
     const color6 = colorOf(stroke.color);
-    object5.line = { widthPt: round28(stroke.width) };
+    object5.line = { widthPt: round29(stroke.width) };
     if (color6) object5.line.color = color6;
   }
   object5.fingerprint = await fingerprintOf3("vector", box4, vectorMaterial(members, extent2.x, extent2.y));
   return { object: object5, warnings: warnings2 };
 }
-var PX_PER_PT, SOURCE_PDF_DEFAULT_CAPS, MAX_VECTOR_CHARS, FLATTEN_MAX_OTHERS, FLATTEN_MAX_OTHER_AREA, FLATTEN_EDGE_BAND, MAX_OCR_LINES, round28, px, plural4, EDGE_EPS, GUTTER_SIZES2, MIN_COLUMN_LINES2, MIN_COLUMN_FILL2, MAX_COLUMNS2, MIN_TAGGED_SHARE, HEADING_SIZES, idCmp, FILL_NOT_PAINTED, FILL_EXACT, WORK_BUDGET, RESOURCES_REFUSED, YIELD_EVERY_MS;
+var PX_PER_PT, SOURCE_PDF_DEFAULT_CAPS, MAX_VECTOR_CHARS, FLATTEN_MAX_OTHERS, FLATTEN_MAX_OTHER_AREA, FLATTEN_EDGE_BAND, MAX_OCR_LINES, round29, px, plural4, EDGE_EPS, GUTTER_SIZES2, MIN_COLUMN_LINES2, MIN_COLUMN_FILL2, MAX_COLUMNS2, MIN_TAGGED_SHARE, HEADING_SIZES, idCmp, FILL_NOT_PAINTED, FILL_EXACT, WORK_BUDGET, RESOURCES_REFUSED, YIELD_EVERY_MS;
 var init_source_pdf = __esm({
   "packages/node-shell/src/rebrand/source-pdf.ts"() {
     "use strict";
@@ -173079,8 +173451,8 @@ var init_source_pdf = __esm({
     FLATTEN_MAX_OTHER_AREA = 0.05;
     FLATTEN_EDGE_BAND = 0.1;
     MAX_OCR_LINES = 4096;
-    round28 = (n7) => Math.round(n7 * 100) / 100;
-    px = (pt) => round28((Number.isFinite(pt) ? pt : 0) * PX_PER_PT);
+    round29 = (n7) => Math.round(n7 * 100) / 100;
+    px = (pt) => round29((Number.isFinite(pt) ? pt : 0) * PX_PER_PT);
     plural4 = (n7, one, many) => n7 === 1 ? one : many;
     EDGE_EPS = 0.01;
     GUTTER_SIZES2 = 1.8;
@@ -173160,12 +173532,12 @@ var init_psd_outline = __esm({
 
 // packages/node-shell/src/rebrand/source-psd.ts
 function box3(x, y, w, h, rot = 0) {
-  return { x: round29(x), y: round29(y), w: round29(w), h: round29(h), rot: Math.abs(rot) < 0.5 ? 0 : round29(rot) };
+  return { x: round210(x), y: round210(y), w: round210(w), h: round210(h), rot: Math.abs(rot) < 0.5 ? 0 : round210(rot) };
 }
 function color4(hex4, alpha = 1) {
   if (!hex4 || !/^#[0-9a-f]{6}$/i.test(hex4)) return void 0;
   const out = { hex: hex4.toLowerCase() };
-  if (alpha < 1) out.alpha = round29(Math.max(0, alpha));
+  if (alpha < 1) out.alpha = round210(Math.max(0, alpha));
   return out;
 }
 async function fingerprintOf4(kind, b, content2) {
@@ -173179,7 +173551,7 @@ function paragraphs(t, alpha, fonts) {
     r5.text.split("\n").forEach((piece, i) => {
       if (i > 0) paras.push({ runs: [], align: t.align });
       if (!piece) return;
-      const run4 = { text: piece, sizePt: round29(r5.size * PT_PER_PX2) };
+      const run4 = { text: piece, sizePt: round210(r5.size * PT_PER_PX2) };
       if (r5.weight >= 600) run4.bold = true;
       if (r5.italic) run4.italic = true;
       if (r5.underline) run4.underline = true;
@@ -173279,7 +173651,7 @@ async function sourceDeckFromPsd(bytes2, opts) {
         box: b,
         geom: sh.kind === "ellipse" ? "ellipse" : sh.kind === "rounded" ? "roundRect" : "rect",
         ...color4(sh.fill, alpha) ? { fill: color4(sh.fill, alpha) } : {},
-        ...sh.stroke ? { line: { color: color4(sh.stroke.color, l.opacity), widthPt: round29(sh.stroke.width * PT_PER_PX2) } } : {}
+        ...sh.stroke ? { line: { color: color4(sh.stroke.color, l.opacity), widthPt: round210(sh.stroke.width * PT_PER_PX2) } } : {}
       };
       object5.fingerprint = await fingerprintOf4("shape", b, `${sh.kind}|${sh.radius}|${sh.fill ?? ""}|${sh.stroke?.color ?? ""}`);
     } else if (s?.path) {
@@ -173297,7 +173669,7 @@ async function sourceDeckFromPsd(bytes2, opts) {
           fill: fill2 ?? { none: true },
           fillRule: "nonzero",
           ...stroke ? { stroke } : {},
-          ...l.opacity < 1 ? { opacity: round29(l.opacity) } : {}
+          ...l.opacity < 1 ? { opacity: round210(l.opacity) } : {}
         };
         object5 = { ...base, kind: "shape", box: b, geom: "custom", ...fill2 ? { fill: fill2 } : {}, vectorItems: { version: 1, viewBox: { x: b.x, y: b.y, w: b.w, h: b.h }, items: [item2] } };
         object5.fingerprint = await fingerprintOf4("shape", b, d);
@@ -173353,7 +173725,7 @@ async function sourceDeckFromPsd(bytes2, opts) {
     reader: { ...opts.reader }
   };
 }
-var PSD_SLIDE_ID, round29, PT_PER_PX2;
+var PSD_SLIDE_ID, round210, PT_PER_PX2;
 var init_source_psd = __esm({
   "packages/node-shell/src/rebrand/source-psd.ts"() {
     "use strict";
@@ -173362,7 +173734,7 @@ var init_source_psd = __esm({
     init_bytes();
     init_psd_outline();
     PSD_SLIDE_ID = "canvas";
-    round29 = (n7) => Math.round(n7 * 100) / 100;
+    round210 = (n7) => Math.round(n7 * 100) / 100;
     PT_PER_PX2 = 0.75;
   }
 });
@@ -188260,8 +188632,8 @@ async function exportDesignLottie(opts, host) {
   };
   const content2 = visible2.filter((box4) => box4.kind !== "frame" && !yes(box4.ignored) && (!frame || String(box4.frame) === String(frame.id)));
   const timed = content2.filter((box4) => box4.lane === "seq" || authoredTime(box4.start));
-  const finite9 = timed.filter((box4) => authoredTime(box4.dur));
-  const durationMs = finite9.length ? Math.max(...finite9.map((box4) => start(box4) + Math.round(clamp11(lottieCompatNumber(box4.dur), 0.1, 3600) * 1e3))) : 5e3;
+  const finite10 = timed.filter((box4) => authoredTime(box4.dur));
+  const durationMs = finite10.length ? Math.max(...finite10.map((box4) => start(box4) + Math.round(clamp11(lottieCompatNumber(box4.dur), 0.1, 3600) * 1e3))) : 5e3;
   const layers = [];
   const fps = lottieCompatNumber(opts.fps, lottieCompatNumber(values.projectFps, 30));
   const motion = await readHostMotionTokens(host);
@@ -193301,8 +193673,8 @@ async function imageResolutionFindings(input, opts, lookup4) {
     const raw = typeof row.image === "string" ? row.image : record56(row.image) && typeof row.image.id === "string" ? row.image.id : "";
     if (!raw || /^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith("{") || raw.startsWith("/")) continue;
     const ref2 = stripAssetModifiers(raw);
-    const w = finite8(row.w);
-    const h = finite8(row.h);
+    const w = finite9(row.w);
+    const h = finite9(row.h);
     if (w <= 0 || h <= 0) continue;
     const size = await sizeOf3(ref2);
     if (!size) {
@@ -193314,7 +193686,7 @@ async function imageResolutionFindings(input, opts, lookup4) {
     const sx = w / size.w;
     const sy = h / size.h;
     const framing = record56(row.imageFraming) ? row.imageFraming : null;
-    const zoom = framing ? Math.max(1, finite8(framing.zoom, 100)) / 100 : 1;
+    const zoom = framing ? Math.max(1, finite9(framing.zoom, 100)) / 100 : 1;
     const fitted = fit2 === "none" ? 1 : fit2 === "scale-down" ? Math.min(1, sx, sy) : fit2 === "contain" ? Math.min(sx, sy) : Math.max(sx, sy);
     const scale = fitted * zoom;
     if (!(scale > IMAGE_MAX_UPSCALE + 1e-9)) continue;
@@ -193860,7 +194232,7 @@ async function checkFile(bytes2, name, asked = {}) {
     ...designSystem2 !== void 0 ? { designSystem: designSystem2 } : {}
   };
 }
-var EXIT2, FAMILIES2, CHECK_MAX_INPUT_BYTES, SURFACE_WORDS, CheckInputError, record56, plural9, finite8, sha2562, zero, familyState, tierMissing, TEXT_MEASURE_CHECK_MAX_UNITS, IMAGE_MAX_UPSCALE, IMAGE_RESOLUTION_MAX_PICTURES, RASTER_FORMATS2, INFORM_ONLY_CODES, isFailed, LAYOUT_COLLECTORS, LINKED_COLOUR_FIELDS, DESIGN_CANVAS_BACKGROUND;
+var EXIT2, FAMILIES2, CHECK_MAX_INPUT_BYTES, SURFACE_WORDS, CheckInputError, record56, plural9, finite9, sha2562, zero, familyState, tierMissing, TEXT_MEASURE_CHECK_MAX_UNITS, IMAGE_MAX_UPSCALE, IMAGE_RESOLUTION_MAX_PICTURES, RASTER_FORMATS2, INFORM_ONLY_CODES, isFailed, LAYOUT_COLLECTORS, LINKED_COLOUR_FIELDS, DESIGN_CANVAS_BACKGROUND;
 var init_check = __esm({
   "packages/node-shell/src/check.ts"() {
     "use strict";
@@ -193896,7 +194268,7 @@ var init_check = __esm({
     };
     record56 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     plural9 = (n7, one, many = `${one}s`) => `${n7} ${n7 === 1 ? one : many}`;
-    finite8 = (v, fallback = 0) => {
+    finite9 = (v, fallback = 0) => {
       const n7 = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
       return typeof n7 === "number" && Number.isFinite(n7) ? n7 : fallback;
     };
@@ -197503,7 +197875,7 @@ function pageWalkScript() {
 \`),offset=0;for(let seg of segs){if(seg.trim().length>0){let sized=line=>line.rect.width>.5&&line.rect.height>.5;for(let{line:piece,at}of measuredLines(node,offset,offset+seg.length,bidi,rootRect,sized))await placeLine(piece.text,piece.rect,at),drawDeco(piece.rect,at)}offset+=seg.length+1}}else if(node.nodeType===1){let element=node;if(element.tagName.toLowerCase()==="br"||element.classList.contains("lolly-emoji-text"))return;let s=window.getComputedStyle(element);if(s.display==="none")return;if(ctx.flatTree&&element instanceof HTMLSlotElement&&s.display==="contents"){for(let child of flatTextChildren(element))await walk(child,s,mergeDeco(deco,decoFlags(s)));return}if(s.display!=="inline"||isReplaced(element))return;let cd=mergeDeco(deco,decoFlags(s)),kids=ctx.flatTree&&element.shadowRoot?element.shadowRoot.childNodes:node.childNodes;for(let child of kids)await walk(child,s,cd)}}let top=ctx.flatTree?flatTextChildren(blockEl):Array.from(blockEl.childNodes);for(let child of top)await walk(child,blockStyle,decoFlags(blockStyle))}function flatTextChildren(n){if(n instanceof Element&&n.shadowRoot)return[];if(n instanceof HTMLSlotElement){let assigned=n.assignedNodes({flatten:!0});return assigned.length?assigned:Array.from(n.childNodes)}return Array.from(n.childNodes)}var REPLACED=new Set(["img","svg","canvas","video","audio","iframe","object","embed","input","select","textarea","progress","meter"]);function isReplaced(el){return REPLACED.has(el.tagName.toLowerCase())}function runBidi(el){for(let cur=el;cur;cur=cur.parentElement??cur.getRootNode().host??null){let s=getComputedStyle(cur),ub=s.unicodeBidi||"normal";if(ub!=="normal"||s.display!=="inline"&&s.display!=="contents")return{direction:s.direction==="rtl"?"rtl":"ltr",override:ub.includes("override"),plaintext:ub==="plaintext"}}return{direction:"ltr",override:!1,plaintext:!1}}function lineDirection(bidi,text2){return bidi.plaintext?firstStrongDirection(text2):bidi.direction}function bidiPieces(node,line,bidi){if(lineDirection(bidi,line.text)!=="rtl"&&!hasRtlText(line.text))return[line];let probe=document.createRange();probe.setStart(node,line.start),probe.setEnd(node,line.end);let boxes=Array.from(probe.getClientRects()).filter(b=>b.width>0&&b.height>0).sort((a,b)=>a.left-b.left);if(!boxes.some((b,i2)=>i2>0&&b.left-boxes[i2-1].right>1))return[line];let spans=new Map,full=node.textContent;for(let at=line.start;at<line.end;){let next=at+String.fromCodePoint(full.codePointAt(at)).length;probe.setStart(node,at),probe.setEnd(node,next);let r=probe.getClientRects()[0],box2=r&&(boxes.find(b=>r.left+r.width/2>=b.left-.5&&r.left+r.width/2<=b.right+.5)??boxes[0]);if(box2){let span=spans.get(box2);span?span.end=next:spans.set(box2,{start:at,end:next})}at=next}let pieces=[];for(let span of spans.values()){let slice=full.slice(span.start,span.end),start=span.start+slice.length-slice.trimStart().length,end=span.end-(slice.length-slice.trimEnd().length);end<=start||(probe.setStart(node,start),probe.setEnd(node,end),pieces.push({text:full.slice(start,end),rect:probe.getBoundingClientRect(),start,end}))}return pieces.length?pieces:[line]}function measuredLines(node,start,end,bidi,origin,keep2){let pieces=visualLines(node,start,end).filter(line=>!keep2||keep2(line)).flatMap(line=>bidiPieces(node,line,bidi)),at=originNow(origin);return pieces.map(line=>({line,at}))}function visualLines(node,start,end){let probe=document.createRange(),breaks=[start],prevTop=null;for(let i2=start;i2<end;i2++){probe.setStart(node,i2),probe.setEnd(node,i2+1);let rects=probe.getClientRects();if(!rects.length)continue;let top=rects[rects.length-1].top;prevTop===null?prevTop=top:Math.abs(top-prevTop)>.5&&(breaks.push(i2),prevTop=top)}breaks.push(end);let full=node.textContent,out=[];for(let k=0;k+1<breaks.length;k++){let s=breaks[k],e=breaks[k+1],slice=full.slice(s,e);s+=slice.length-slice.replace(/^\\s+/,"").length,e-=slice.length-slice.replace(/\\s+$/,"").length,!(e<=s)&&(probe.setStart(node,s),probe.setEnd(node,e),out.push({text:full.slice(s,e),rect:probe.getBoundingClientRect(),start:s,end:e}))}return out}init_define_import_meta_env();var MOTION_ATTR="data-svg-motion",MOTION_REST_CSS='@media (scripting: none) { [style*="animation:"] { animation: none !important; } }',MOTION_RE=/^([a-z][a-z0-9-]{0,40}) (\\d{1,6}(?:\\.\\d{1,3})?)ms (linear|ease|ease-in|ease-out|ease-in-out|cubic-bezier\\(-?[\\d.]+,\\s*-?[\\d.]+,\\s*-?[\\d.]+,\\s*-?[\\d.]+\\)) (\\d{1,6}(?:\\.\\d{1,3})?)ms$/;function parseSvgMotion(value){let m=MOTION_RE.exec(String(value??"").trim());return m?{name:m[1],durMs:Number(m[2]),easing:m[3],delayMs:Number(m[4])}:null}function svgMotionStyle(motion,fontSizePx){return\`\${Number.isFinite(fontSizePx)&&fontSizePx>0?\`font-size:\${Math.round(fontSizePx*100)/100}px;\`:""}transform-box:fill-box;transform-origin:center;animation:\${motion.name} \${motion.durMs}ms \${motion.easing} \${motion.delayMs}ms both\`}function collectKeyframes(sheets,names3){let wanted=new Set(names3),found=new Map;for(let sheet of sheets){let rules2;try{rules2=sheet.cssRules}catch{continue}for(let rule of rules2){if(rule.type!==CSSRule.KEYFRAMES_RULE)continue;let name=rule.name;wanted.has(name)&&!found.has(name)&&found.set(name,rule.cssText)}}return[...wanted].flatMap(name=>found.get(name)??[]).join(\`
 \`)}function createMotionCarrier(doc){let names3=new Set,stamp=(el,g,fontSize)=>{let motion=parseSvgMotion(el.getAttribute(MOTION_ATTR));if(!motion)return;names3.add(motion.name);let prior=g.getAttribute("style");g.setAttribute("style",\`\${prior?\`\${prior};\`:""}\${svgMotionStyle(motion,parseFloat(fontSize))}\`)};return{stamp,finish(svgEl,defs,node){for(let part of Array.from(svgEl.querySelectorAll(\`[\${MOTION_ATTR}]\`)))stamp(part,part,"");if(!names3.size)return;let css=collectKeyframes(Array.from(doc.styleSheets),names3);if(css){let style=doc.createElementNS("http://www.w3.org/2000/svg","style");style.textContent=\`\${css}
 \${MOTION_REST_CSS}\`,defs.appendChild(style)}let stage=node.matches("[data-clip-ms]")?node:node.querySelector("[data-clip-ms]"),ms=Number(stage?.getAttribute("data-clip-ms"));ms>0&&svgEl.setAttribute("data-clip-ms",String(Math.round(ms)))}}}init_define_import_meta_env();init_define_import_meta_env();var FONT_KEY="lolly-font:";async function resolveVectorFont(style){let key={family:style.fontFamily??"",weight:style.fontWeight??"400",style:style.fontStyle??"normal",stretch:style.fontStretch??"normal",variationSettings:style.fontVariationSettings??"normal",opticalSizing:style.fontOpticalSizing??"auto"};return{url:FONT_KEY+encodeURIComponent(JSON.stringify(key))}}init_define_import_meta_env();function inlineIdKey(src,text2){return/^blob:/i.test(src)?text2:src}var srcHash=src=>{let h=5381;for(let i2=0;i2<src.length;i2++)h=(h<<5)+h+src.charCodeAt(i2)>>>0;return h.toString(36)};function namespaceInlinedSvgIds(svg,src){let withId=svg.querySelectorAll("[id]");if(!withId.length)return;let prefix=\`i\${srcHash(src)}-\`,ids=new Set;for(let el of withId)ids.add(el.getAttribute("id"));for(let el of withId)el.setAttribute("id",prefix+el.getAttribute("id"));let rewriteUrls=v=>v.replace(/url\\(\\s*(['"]?)#([^)'"\\s]+)\\1\\s*\\)/g,(m,q,id)=>ids.has(id)?\`url(\${q}#\${prefix}\${id}\${q})\`:m),all=[svg,...svg.querySelectorAll("*")];for(let el of all){for(let attr of[...el.attributes]){let v=attr.value;if((attr.name==="href"||attr.name==="xlink:href")&&v.startsWith("#")&&ids.has(v.slice(1)))el.setAttribute(attr.name,\`#\${prefix}\${v.slice(1)}\`);else if(v.includes("url(")&&v.includes("#")){let nv=rewriteUrls(v);nv!==v&&el.setAttribute(attr.name,nv)}}el.tagName&&el.tagName.toLowerCase()==="style"&&el.textContent&&el.textContent.includes("#")&&(el.textContent=rewriteUrls(el.textContent).replace(/(^|[\\s,{])#([A-Za-z_][\\w-]*)/g,(m,pre,id)=>ids.has(id)?\`\${pre}#\${prefix}\${id}\`:m))}}init_define_import_meta_env();init_define_import_meta_env();function pureRotationDeg(transform){if(!transform||transform==="none")return 0;let m=/matrix\\(([^)]+)\\)/.exec(transform);if(!m)return 0;let p=m[1].split(",").map(parseFloat);if(p.length<4)return 0;let[a,b,c,d]=p;if(Math.abs(a-d)>.001||Math.abs(b+c)>.001||Math.abs(a*d-b*c-1)>.01)return 0;let deg=Math.atan2(b,a)*180/Math.PI;return Math.abs(deg)<.001?0:deg}function borderDashArray(borderStyle,w){return w>0?borderStyle==="dotted"?{dash:[w,w],round:!0}:borderStyle==="dashed"?{dash:[w*3,w*2],round:!1}:null:null}function preserveAspectRatioAlign(objectPosition){let[px,py]=objectPositionFractions(objectPosition),xa=px<=.25?"xMin":px>=.75?"xMax":"xMid",ya=py<=.25?"YMin":py>=.75?"YMax":"YMid";return xa+ya}var newNeutraliseGuard=()=>({walking:new WeakSet,warned:!1});function wrapsInWalker(transform){if(!transform||transform==="none")return!1;if(pureRotationDeg(transform))return!0;let m=parseCssMatrix(transform);return m?!isAxisAlignedMat(m)||Math.abs(m.a-1)>1e-4||Math.abs(m.d-1)>1e-4:!1}var TRANSFORM_PROPS=new Set(["transform","webkitTransform","-webkit-transform"]);function animatesTransform(anim){let eff=anim.effect;if(eff&&typeof eff.pseudoElement=="string"&&eff.pseudoElement)return!1;let tp=anim.transitionProperty;if(typeof tp=="string")return TRANSFORM_PROPS.has(tp);if(!eff||typeof eff.getKeyframes!="function")return!1;try{for(let frame of eff.getKeyframes())for(let key of Object.keys(frame))if(TRANSFORM_PROPS.has(key))return!0}catch{}return!1}function stopTransformAnimations(el){let out=[],anims;try{anims=el.getAnimations?.({subtree:!1})??[]}catch{return out}for(let anim of anims){let state=anim.playState;if(state==="idle"||!animatesTransform(anim))continue;let time=null;try{time=typeof anim.currentTime=="number"?anim.currentTime:null}catch{}try{anim.cancel()}catch{continue}out.push({anim,time,paused:state==="paused"})}return out}function replayAnimations(stopped){for(let s of stopped)try{s.anim.play(),s.time!==null&&(s.anim.currentTime=s.time),s.paused&&s.anim.pause()}catch{}}function neutraliseTransform(el,guard,log){if(guard.walking.has(el))return null;let style=el.style;if(!style)return null;let prev=style.transform,prevPriority=style.getPropertyPriority?.("transform")??"",prevTrans=style.transitionProperty,prevTransPriority=style.getPropertyPriority?.("transition-property")??"",stopped=stopTransformAnimations(el);style.setProperty("transition-property","none","important"),style.transform="none",guard.walking.add(el);let restore=()=>{guard.walking.delete(el),prev?style.setProperty("transform",prev,prevPriority):style.removeProperty("transform");try{window.getComputedStyle(el).transform}catch{}prevTrans?style.setProperty("transition-property",prevTrans,prevTransPriority):style.removeProperty("transition-property"),replayAnimations(stopped)};return wrapsInWalker(window.getComputedStyle(el).transform)?(restore(),log&&!guard.warned&&(guard.warned=!0,log(\`transform: a running animation or !important rule on <\${el.tagName?.toLowerCase?.()??"?"}> could not be neutralised for the capture - that element is exported from its transformed bounding box instead of being walked untransformed\`)),null):restore}init_define_import_meta_env();function resolveBgSize(value,area,intrinsic){let v=(value||"auto").trim().toLowerCase(),nat=intrinsic&&intrinsic.w>0&&intrinsic.h>0?intrinsic:null,ratio=nat?nat.w/nat.h:0;if(v==="cover"||v==="contain"){if(!ratio)return{w:area.w,h:area.h};let areaRatio=area.h>0?area.w/area.h:0;return(v==="cover"?areaRatio<ratio:areaRatio>ratio)?{w:area.h*ratio,h:area.h}:{w:area.w,h:area.w/ratio}}let parts=v.split(/\\s+/).filter(Boolean),one=(token,basis)=>{if(!token||token==="auto")return null;if(token.endsWith("%"))return Number.parseFloat(token)/100*basis;let n=Number.parseFloat(token);return Number.isFinite(n)?n:null},w=one(parts[0],area.w),h=one(parts[1],area.h);return w===null&&h===null?nat?{w:nat.w,h:nat.h}:{w:area.w,h:area.h}:(w===null&&(w=ratio?h*ratio:area.w),h===null&&(h=ratio?w/ratio:area.h),{w,h})}function splitTopLevel2(value){let out=[],depth=0,cur="";for(let ch of value){if(ch==="("?depth++:ch===")"&&(depth=Math.max(0,depth-1)),/\\s/.test(ch)&&depth===0){cur&&(out.push(cur),cur="");continue}cur+=ch}return cur&&out.push(cur),out}function resolveBgPositionAxis(token,area,img){let t=(token||"0%").trim().toLowerCase(),v={left:"0%",top:"0%",center:"50%",right:"100%",bottom:"100%"}[t]??t,calc=/^calc\\((.*)\\)$/.exec(v),body=calc?calc[1]:v,total=0,re=/([+-]?)\\s*([\\d.]+)(%|[a-z]*)/g,m,seen=!1;for(;m=re.exec(body);){let sign=m[1]==="-"?-1:1,n=Number.parseFloat(m[2]);Number.isFinite(n)&&(seen=!0,total+=sign*(m[3]==="%"?(area-img)*n/100:n))}return seen?total:0}function placeBackground(size,position,repeat,area,intrinsic){let s=resolveBgSize(size,area,intrinsic),tokens=splitTopLevel2((position||"0% 0%").trim().toLowerCase()),VERT=["top","bottom"],HORIZ=["left","right"],xTok="50%",yTok="50%",xFromEnd=!1,yFromEnd=!1;if(tokens.length<=2){let[a,b]=tokens;if(tokens.length===1)a&&VERT.includes(a)?yTok=a:xTok=a??"0%";else if(a&&b){let swap=VERT.includes(a)||HORIZ.includes(b);xTok=swap?b:a,yTok=swap?a:b}}else{let isKw=t=>VERT.includes(t)||HORIZ.includes(t)||t==="center",parts=[];for(let t of tokens)isKw(t)||!parts.length?parts.push([t]):parts[parts.length-1].push(t);let[a,b]=parts;if(a&&b){let[xp,yp]=VERT.includes(a[0])?[b,a]:[a,b];xFromEnd=xp[0]==="right",yFromEnd=yp[0]==="bottom",xTok=xp.length>1?xp[1]:xp[0],yTok=yp.length>1?yp[1]:yp[0]}}let x2=xFromEnd?area.w-s.w-(Number.parseFloat(xTok)||0):resolveBgPositionAxis(xTok,area.w,s.w),y=yFromEnd?area.h-s.h-(Number.parseFloat(yTok)||0):resolveBgPositionAxis(yTok,area.h,s.h);Number.isFinite(x2)||(x2=0),Number.isFinite(y)||(y=0);let{x:repeatX,y:repeatY}=repeatAxes(repeat);return{x:x2,y,w:s.w,h:s.h,repeatX,repeatY}}function repeatAxes(repeat){let t=(repeat||"repeat").trim().toLowerCase().split(/\\s+/).filter(Boolean);if(t[0]==="repeat-x")return{x:!0,y:!1};if(t[0]==="repeat-y")return{x:!1,y:!0};let tiles=k=>k==="repeat"||k==="round"||k==="space";return{x:tiles(t[0]??"repeat"),y:tiles(t[1]??t[0]??"repeat")}}init_define_import_meta_env();function amount(raw,dflt){let t=(raw??"").trim();if(!t)return dflt;let n=Number.parseFloat(t);return Number.isFinite(n)?t.endsWith("%")?n/100:n:dflt}var LR=.2126,LG=.7152,LB=.0722;function saturateMatrix(s){return[LR+(1-LR)*s,LG-LG*s,LB-LB*s,0,0,LR-LR*s,LG+(1-LG)*s,LB-LB*s,0,0,LR-LR*s,LG-LG*s,LB+(1-LB)*s,0,0,0,0,0,1,0]}function sepiaMatrix(a){let mix=(from,to)=>from+(to-from)*a;return[mix(1,.393),mix(0,.769),mix(0,.189),0,0,mix(0,.349),mix(1,.686),mix(0,.168),0,0,mix(0,.272),mix(0,.534),mix(1,.131),0,0,0,0,0,1,0]}function parseCssFilter(value){let v=(value??"").trim();if(!v||v==="none")return[];let out=[],re=/([a-z-]+)\\(([^)]*)\\)/gi,m,consumed=0;for(;m=re.exec(v);){consumed=re.lastIndex;let fn=m[1].toLowerCase(),arg=m[2].trim();switch(fn){case"blur":out.push({kind:"blur",stdDeviation:Math.max(0,amount(arg,0))});break;case"grayscale":out.push({kind:"colorMatrix",values:saturateMatrix(1-Math.min(1,Math.max(0,amount(arg,1))))});break;case"saturate":out.push({kind:"colorMatrix",values:saturateMatrix(Math.max(0,amount(arg,1)))});break;case"sepia":out.push({kind:"colorMatrix",values:sepiaMatrix(Math.min(1,Math.max(0,amount(arg,1))))});break;case"hue-rotate":{let deg=/rad$/.test(arg)?Number.parseFloat(arg)*180/Math.PI:/turn$/.test(arg)?Number.parseFloat(arg)*360:Number.parseFloat(arg);out.push({kind:"hueRotate",deg:Number.isFinite(deg)?deg:0});break}case"invert":out.push({kind:"componentTransfer",mode:"invert",amount:Math.min(1,Math.max(0,amount(arg,1)))});break;case"brightness":out.push({kind:"componentTransfer",mode:"linear",slope:Math.max(0,amount(arg,1)),intercept:0});break;case"contrast":{let c=Math.max(0,amount(arg,1));out.push({kind:"componentTransfer",mode:"linear",slope:c,intercept:-(.5*c)+.5});break}case"opacity":out.push({kind:"componentTransfer",mode:"alpha",amount:Math.min(1,Math.max(0,amount(arg,1)))});break;case"drop-shadow":break;default:return null}}return v.replace(/\\s+/g,"").length>v.slice(0,consumed).replace(/\\s+/g,"").length?null:out}function isDropShadowOnly(value){let v=(value??"").trim();return!v||v==="none"?!1:/^(\\s*drop-shadow\\([^)]*\\)\\s*)+$/i.test(v)}init_define_import_meta_env();var TEXTUAL=new Set(["text","search","url","tel","email","password","number","date","time","datetime-local","month","week"]),WIDGET=new Set(["checkbox","radio","range","color","file","image","hidden"]),BUTTONISH={submit:"Submit",reset:"Reset",button:""};function controlText(d){let tag=d.tag.toLowerCase();if(tag==="textarea"){let v2=d.value??"";return v2?{text:v2,placeholder:!1,multiline:!0}:d.placeholder?{text:d.placeholder,placeholder:!0,multiline:!0}:null}if(tag==="select"){let labels=(d.selectedLabels??[]).filter(s=>s!=="");return labels.length?{text:labels.join(\`
-\`),placeholder:!1,multiline:labels.length>1}:null}if(tag!=="input")return null;let type=(d.type||"text").toLowerCase();if(WIDGET.has(type))return null;if(type in BUTTONISH){let label=d.value||BUTTONISH[type];return label?{text:label,placeholder:!1,multiline:!1}:null}if(!TEXTUAL.has(type))return null;let v=d.value??"";return v?type==="password"?{text:"\\u2022".repeat(Math.min(v.length,64)),placeholder:!1,multiline:!1}:{text:v,placeholder:!1,multiline:!1}:d.placeholder?{text:d.placeholder,placeholder:!0,multiline:!1}:null}function rangeFraction(d){let num=(s,dflt)=>{let n=Number.parseFloat(s??"");return Number.isFinite(n)?n:dflt},min=num(d.min,0),span=Math.max(num(d.max,100),min)-min,v=num(d.value,min+span/2);return span<=0?0:Math.min(1,Math.max(0,(v-min)/span))}function isWidgetControl(d){return d.tag.toLowerCase()==="input"&&WIDGET.has((d.type||"text").toLowerCase())}function describeControl(el){let tag=el.tagName.toLowerCase();if(tag!=="input"&&tag!=="select"&&tag!=="textarea")return null;let a=el;return{tag,type:tag==="input"?a.type:void 0,value:a.value,placeholder:tag==="select"?void 0:a.placeholder,selectedLabels:tag==="select"?Array.from(a.selectedOptions??[]).map(o=>o.label||o.text):void 0,checked:tag==="input"?a.checked:void 0,min:tag==="input"?a.min:void 0,max:tag==="input"?a.max:void 0}}init_define_import_meta_env();function set(v,initial="none"){if(v==null)return!1;let s=v.trim().toLowerCase();return s!==""&&s!==initial}var WILL_CHANGE_CREATORS=new Set(["opacity","transform","translate","rotate","scale","perspective","filter","backdrop-filter","mix-blend-mode","isolation","clip-path","mask","mask-image","mask-border","contain","content-visibility","view-transition-name","offset-path","offset"]),CONTAIN_CREATORS=["layout","paint","content","strict"];function stackingRole(s,parentDisplay="",isTopLayer2=!1){let position=(s.position||"static").trim().toLowerCase(),zRaw=(s.zIndex??"auto").trim().toLowerCase(),zAuto=zRaw==="auto"||zRaw==="",zNum=zAuto?0:Number.parseInt(zRaw,10)||0,order=Number.parseInt((s.order??"0").trim(),10)||0,pd=parentDisplay.trim().toLowerCase(),isFlexOrGridItem=!zAuto&&/(^|\\s)(inline-)?(flex|grid)$/.test(pd),positioned=position!=="static",reason="",claim=r=>(reason||(reason=r),!0);return{createsContext:isTopLayer2&&claim("top-layer")||(position==="fixed"||position==="sticky")&&claim(\`position:\${position}\`)||(position==="relative"||position==="absolute")&&!zAuto&&claim("position+z-index")||isFlexOrGridItem&&claim("flex/grid item + z-index")||Number.parseFloat(s.opacity??"1")<1&&claim("opacity")||set(s.transform)&&claim("transform")||set(s.translate)&&claim("translate")||set(s.rotate)&&claim("rotate")||set(s.scale)&&claim("scale")||set(s.perspective)&&claim("perspective")||set(s.transformStyle,"flat")&&claim("transform-style")||set(s.filter)&&claim("filter")||set(s.backdropFilter)&&claim("backdrop-filter")||set(s.mixBlendMode,"normal")&&claim("mix-blend-mode")||set(s.isolation,"auto")&&claim("isolation")||set(s.clipPath)&&claim("clip-path")||set(s.maskImage)&&claim("mask-image")||set(s.webkitMaskImage)&&claim("mask-image")||CONTAIN_CREATORS.some(k=>new RegExp(\`(^|\\\\s)\${k}(\\\\s|$)\`).test((s.contain||"").toLowerCase()))&&claim("contain")||/^(size|inline-size)/.test((s.containerType||"").trim().toLowerCase())&&claim("container-type")||/^(auto|hidden)$/.test((s.contentVisibility||"").trim().toLowerCase())&&claim("content-visibility")||(s.willChange||"").toLowerCase().split(",").some(p=>WILL_CHANGE_CREATORS.has(p.trim()))&&claim("will-change")||set(s.viewTransitionName)&&claim("view-transition-name"),reason,layer:paintLayer(position,positioned,zAuto,zNum,isFlexOrGridItem,s),z:zNum,order}}function paintLayer(position,positioned,zAuto,zNum,isFlexOrGridItem,s){return positioned?!zAuto&&zNum<0?2:!zAuto&&zNum>0?7:6:isFlexOrGridItem&&zNum<0?2:isFlexOrGridItem&&zNum>0?7:set(s.float,"none")?4:3}function sortUnits(items){return items.slice().sort((a,b)=>a.z-b.z)}function orderModifiedChildren(kids,order){let list=kids.slice();return list.every(k=>order(k)===0)?list:list.sort((a,b)=>order(a)-order(b))}function isFlexOrGridContainer(display){return/(^|\\s)(inline-)?(flex|grid)$/.test((display||"").trim().toLowerCase())}init_define_import_meta_env();var SCOPE_ATTR="data-lolly-scope",CONDITIONAL_GROUP=new Set(["media","supports","container","layer","document","scope"]),KEYFRAMES=new Set(["keyframes","-webkit-keyframes","-moz-keyframes","-o-keyframes"]);function scanQuoted(css,start){let quote=css[start],i2=start+1;for(;i2<css.length;){let c=css[i2];if(c==="\\\\"){i2+=2;continue}if(c===quote)return i2+1;i2++}return css.length}function scanTrivia(s,from){let i2=from;for(;i2<s.length;){let c=s[i2];if(c===" "||c==="	"||c===\`
+\`),placeholder:!1,multiline:labels.length>1}:null}if(tag!=="input")return null;let type=(d.type||"text").toLowerCase();if(WIDGET.has(type))return null;if(type in BUTTONISH){let label=d.value||BUTTONISH[type];return label?{text:label,placeholder:!1,multiline:!1}:null}if(!TEXTUAL.has(type))return null;let v=d.value??"";return v?type==="password"?{text:"\\u2022".repeat(Math.min(v.length,64)),placeholder:!1,multiline:!1}:{text:v,placeholder:!1,multiline:!1}:d.placeholder?{text:d.placeholder,placeholder:!0,multiline:!1}:null}function rangeFraction(d){let num=(s,dflt)=>{let n=Number.parseFloat(s??"");return Number.isFinite(n)?n:dflt},min=num(d.min,0),span=Math.max(num(d.max,100),min)-min,v=num(d.value,min+span/2);return span<=0?0:Math.min(1,Math.max(0,(v-min)/span))}function isWidgetControl(d){return d.tag.toLowerCase()==="input"&&WIDGET.has((d.type||"text").toLowerCase())}function describeControl(el){let tag=el.tagName.toLowerCase();if(tag!=="input"&&tag!=="select"&&tag!=="textarea")return null;let a=el;return{tag,type:tag==="input"?a.type:void 0,value:a.value,placeholder:tag==="select"?void 0:a.placeholder,selectedLabels:tag==="select"?Array.from(a.selectedOptions??[]).map(o=>o.label||o.text):void 0,checked:tag==="input"?a.checked:void 0,min:tag==="input"?a.min:void 0,max:tag==="input"?a.max:void 0}}init_define_import_meta_env();function set(v,initial="none"){if(v==null)return!1;let s=v.trim().toLowerCase();return s!==""&&s!==initial}var WILL_CHANGE_CREATORS=new Set(["opacity","transform","translate","rotate","scale","perspective","filter","backdrop-filter","mix-blend-mode","isolation","clip-path","mask","mask-image","mask-border","contain","content-visibility","view-transition-name","offset-path","offset"]),CONTAIN_CREATORS=["layout","paint","content","strict"];function stackingRole(s,parentDisplay="",isTopLayer2=!1){let position=(s.position||"static").trim().toLowerCase(),zRaw=(s.zIndex??"auto").trim().toLowerCase(),zAuto=zRaw==="auto"||zRaw==="",zNum=zAuto?0:Number.parseInt(zRaw,10)||0,order=Number.parseInt((s.order??"0").trim(),10)||0,pd=parentDisplay.trim().toLowerCase(),isFlexOrGridItem=!zAuto&&/(^|\\s)(inline-)?(flex|grid)$/.test(pd),positioned=position!=="static",reason="",claim=r=>(reason||(reason=r),!0);return{createsContext:isTopLayer2&&claim("top-layer")||(position==="fixed"||position==="sticky")&&claim(\`position:\${position}\`)||(position==="relative"||position==="absolute")&&!zAuto&&claim("position+z-index")||isFlexOrGridItem&&claim("flex/grid item + z-index")||Number.parseFloat(s.opacity??"1")<1&&claim("opacity")||set(s.transform)&&claim("transform")||set(s.translate)&&claim("translate")||set(s.rotate)&&claim("rotate")||set(s.scale)&&claim("scale")||set(s.perspective)&&claim("perspective")||set(s.transformStyle,"flat")&&claim("transform-style")||set(s.filter)&&claim("filter")||set(s.backdropFilter)&&claim("backdrop-filter")||set(s.mixBlendMode,"normal")&&claim("mix-blend-mode")||set(s.isolation,"auto")&&claim("isolation")||set(s.clipPath)&&claim("clip-path")||set(s.maskImage)&&claim("mask-image")||set(s.webkitMaskImage)&&claim("mask-image")||CONTAIN_CREATORS.some(k=>new RegExp(\`(^|\\\\s)\${k}(\\\\s|$)\`).test((s.contain||"").toLowerCase()))&&claim("contain")||/^(size|inline-size)/.test((s.containerType||"").trim().toLowerCase())&&claim("container-type")||/^(auto|hidden)$/.test((s.contentVisibility||"").trim().toLowerCase())&&claim("content-visibility")||(s.willChange||"").toLowerCase().split(",").some(p=>WILL_CHANGE_CREATORS.has(p.trim()))&&claim("will-change")||set(s.viewTransitionName)&&claim("view-transition-name"),reason,layer:paintLayer(position,positioned,zAuto,zNum,isFlexOrGridItem,s),z:zNum,order}}function paintLayer(position,positioned,zAuto,zNum,isFlexOrGridItem,s){return positioned?!zAuto&&zNum<0?2:!zAuto&&zNum>0?7:6:isFlexOrGridItem&&zNum<0?2:isFlexOrGridItem&&zNum>0?7:set(s.float,"none")?4:3}function sortUnits(items){return items.slice().sort((a,b)=>a.z-b.z)}function orderModifiedChildren(kids,order){let list=kids.slice();return list.every(k=>order(k)===0)?list:list.sort((a,b)=>order(a)-order(b))}function isFlexOrGridContainer(display){return/(^|\\s)(inline-)?(flex|grid)$/.test((display||"").trim().toLowerCase())}init_define_import_meta_env();init_define_import_meta_env();var SCOPE_ATTR="data-lolly-scope",CONDITIONAL_GROUP=new Set(["media","supports","container","layer","document","scope"]),KEYFRAMES=new Set(["keyframes","-webkit-keyframes","-moz-keyframes","-o-keyframes"]);function scanQuoted(css,start){let quote=css[start],i2=start+1;for(;i2<css.length;){let c=css[i2];if(c==="\\\\"){i2+=2;continue}if(c===quote)return i2+1;i2++}return css.length}function scanTrivia(s,from){let i2=from;for(;i2<s.length;){let c=s[i2];if(c===" "||c==="	"||c===\`
 \`||c==="\\r"||c==="\\f"){i2++;continue}if(c==="/"&&s[i2+1]==="*"){let e=s.indexOf("*/",i2+2);i2=e===-1?s.length:e+2;continue}break}return i2}function peelLeadingTrivia(s){let i2=scanTrivia(s,0);return[s.slice(0,i2),s.slice(i2)]}function atName(prelude){return/^@(-?[a-z][\\w-]*)/i.exec(prelude.trim())?.[1]?.toLowerCase()??null}function splitSelectorList(selectors){let parts=[],depth=0,start=0,i2=0,n=selectors.length;for(;i2<n;){let c=selectors[i2];if(c==="/"&&selectors[i2+1]==="*"){let e=selectors.indexOf("*/",i2+2);i2=e===-1?n:e+2;continue}if(c==='"'||c==="'"){i2=scanQuoted(selectors,i2);continue}if(c==="("||c==="["){depth++,i2++;continue}if(c===")"||c==="]"){depth>0&&depth--,i2++;continue}if(c===","&&depth===0){parts.push(selectors.slice(start,i2)),start=i2+1,i2++;continue}i2++}return parts.push(selectors.slice(start)),parts}function unscopeSelectorList(selectors,scope){let seen=new Set;return splitSelectorList(selectors).map(s=>s.trim()).filter(Boolean).map(s=>s===scope?":root":s.startsWith(\`\${scope} \`)?s.slice(scope.length+1):s).filter(s=>!seen.has(s)&&seen.add(s)).join(", ")}function unscopeCss(css,scope){return transformCss(css,scope,unscopeSelectorList)}function transformCss(css,scope,mapSelectors){if(!css)return"";let stack=["scope"],ctx=()=>stack[stack.length-1],out="",buf="",i2=0,n=css.length;for(;i2<n;){let c=css[i2];if(c==="/"&&css[i2+1]==="*"){let end=css.indexOf("*/",i2+2),j=end===-1?n:end+2;buf+=css.slice(i2,j),i2=j;continue}if(c==='"'||c==="'"){let j=scanQuoted(css,i2);buf+=css.slice(i2,j),i2=j;continue}if(c==="{"){let prelude=buf;buf="";let[lead,rest]=peelLeadingTrivia(prelude),trimmed=rest.trim();if(trimmed.startsWith("@")){let name=atName(trimmed);out+=prelude+"{",stack.push(name&&CONDITIONAL_GROUP.has(name)?ctx()==="scope"?"scope":"raw":name&&KEYFRAMES.has(name)?"keyframes":"raw")}else ctx()==="scope"&&trimmed?(out+=lead+mapSelectors(rest,scope)+" {",stack.push("raw")):(out+=prelude+"{",stack.push("raw"));i2++;continue}if(c==="}"){out+=buf+"}",buf="",stack.length>1&&stack.pop(),i2++;continue}if(c===";"&&ctx()!=="raw"){out+=buf+";",buf="",i2++;continue}buf+=c,i2++}return out+buf}function unscopeStyleEls(root){for(let el of root.querySelectorAll(\`style[\${SCOPE_ATTR}]\`)){let scope=el.getAttribute(SCOPE_ATTR),css=el.textContent;css&&(el.textContent=unscopeCss(css,scope)),el.removeAttribute(SCOPE_ATTR)}}init_define_import_meta_env();function parseSvgRoot(markup){if(typeof markup!="string"||!markup||markup.length>262144)return null;let doc;try{doc=new DOMParser().parseFromString(markup,"image/svg+xml")}catch{return null}if(doc.getElementsByTagName("parsererror").length)return null;let root=doc.documentElement;return!root||root.localName!=="svg"?null:root}var URL_REF=/url\\(\\s*(['"]?)#([^)'"\\s]+)\\1\\s*\\)/g,LOCAL_HREF=new Set(["href","xlink:href"]),ID_SELECTOR=/(^|[\\s,>+~{}])#([A-Za-z_][\\w-]*)/g,CLASS_SELECTOR=/(^|[\\s,>+~{}])\\.([A-Za-z_][\\w-]*)/g;function namespaceSvgRefs(root,prefix){if(!root||!prefix)return;let all=[root,...Array.from(root.querySelectorAll("*"))],defined=new Set;for(let el of all){let id=el.getAttribute("id");id&&defined.add(id)}let rename=id=>\`\${prefix}\${id}\`;for(let el of all){let id=el.getAttribute("id");id&&defined.has(id)&&el.setAttribute("id",rename(id));for(let attr of Array.from(el.attributes)){let v=attr.value;if(v){if(LOCAL_HREF.has(attr.localName)&&v.charCodeAt(0)===35){let target=v.slice(1);if(defined.has(target)){attr.value=\`#\${rename(target)}\`;continue}}if(attr.localName==="class"){attr.value=v.split(/\\s+/).filter(Boolean).map(c=>\`\${prefix}\${c}\`).join(" ");continue}v.includes("url(")&&(URL_REF.lastIndex=0,attr.value=v.replace(URL_REF,(whole,q,target)=>defined.has(target)?\`url(\${q}#\${rename(target)}\${q})\`:whole))}}el.localName==="style"&&el.textContent&&(URL_REF.lastIndex=0,el.textContent=el.textContent.replace(URL_REF,(whole,q,target)=>defined.has(target)?\`url(\${q}#\${rename(target)}\${q})\`:whole).replace(ID_SELECTOR,(whole,lead,target)=>defined.has(target)?\`\${lead}#\${rename(target)}\`:whole).replace(CLASS_SELECTOR,(_whole,lead,cls)=>\`\${lead}.\${prefix}\${cls}\`))}}init_define_import_meta_env();init_define_import_meta_env();function borderBandPath(x2,y,w,h,radii,widths){let[t,r,b,l]=widths.map(v=>Math.max(0,v));if(!(t>0||r>0||b>0||l>0))return"";let outer=roundedRectPath(x2,y,w,h,radii),inner=paddingBoxPath(x2,y,w,h,radii,[t,r,b,l]);return inner?\`\${outer} \${inner}\`:outer}function paddingBoxPath(x2,y,w,h,radii,widths){let[t,r,b,l]=widths.map(v=>Math.max(0,v)),iw=w-l-r,ih=h-t-b;if(!(iw>0&&ih>0))return null;let less=(p,across,down)=>[Math.max(0,p[0]-across),Math.max(0,p[1]-down)];return roundedRectPath(x2+l,y+t,iw,ih,{topLeft:less(radii.topLeft,l,t),topRight:less(radii.topRight,r,t),bottomRight:less(radii.bottomRight,r,b),bottomLeft:less(radii.bottomLeft,l,b)})}function oneSolidBorderColour(sides,same){let colour=null;for(let side of sides)if(side.width>0){if(side.style!=="solid"||!side.colour)return null;if(colour===null)colour=side.colour;else if(!same(colour,side.colour))return null}return colour}function borderSideLines(x2,y,w,h,widths){let[t,r,b,l]=widths.map(v=>Math.max(0,v)),out=[];return t>0&&out.push({x1:x2,y1:y+t/2,x2:x2+w,y2:y+t/2,width:t}),r>0&&out.push({x1:x2+w-r/2,y1:y,x2:x2+w-r/2,y2:y+h,width:r}),b>0&&out.push({x1:x2+w,y1:y+h-b/2,x2,y2:y+h-b/2,width:b}),l>0&&out.push({x1:x2+l/2,y1:y+h,x2:x2+l/2,y2:y,width:l}),out}function oneDashedBorder(sides,same){let colour=null,style="";for(let side of sides)if(side.width>0){if(side.style!=="dashed"&&side.style!=="dotted"||!side.colour)return null;if(colour===null)colour=side.colour,style=side.style;else if(!same(colour,side.colour)||style!==side.style)return null}return colour===null?null:{colour,style}}var sameRgba=(a,b)=>a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]&&a[3]===b[3],rgbStr=c=>\`rgb(\${c[0]},\${c[1]},\${c[2]})\`,BORDER_STYLES=["borderTopStyle","borderRightStyle","borderBottomStyle","borderLeftStyle"];function drawMixedBorder(NS5,g,style,b,radii,rounded,sides){let voters=sides.map((side,i2)=>({width:side.bw,style:String(style[BORDER_STYLES[i2]]??""),colour:side.rgb})),widths=[sides[0]?.bw??0,sides[1]?.bw??0,sides[2]?.bw??0,sides[3]?.bw??0],solid=oneSolidBorderColour(voters,sameRgba);if(solid&&(rounded||solid[3]<1&&sides.filter(side=>side.bw>0).length>=2)){let band=document.createElementNS(NS5,"path");return band.setAttribute("d",borderBandPath(b.x,b.y,b.w,b.h,radii,widths)),band.setAttribute("fill-rule","evenodd"),band.setAttribute("fill",rgbStr(solid)),solid[3]<1&&band.setAttribute("fill-opacity",String(solid[3])),g.appendChild(band),!0}let dashed=oneDashedBorder(voters,sameRgba);if(!dashed)return!1;for(let side of borderSideLines(b.x,b.y,b.w,b.h,widths)){let line=document.createElementNS(NS5,"line");for(let[k,v]of[["x1",side.x1],["y1",side.y1],["x2",side.x2],["y2",side.y2]])line.setAttribute(k,String(v));line.setAttribute("stroke",rgbStr(dashed.colour)),line.setAttribute("stroke-width",String(side.width)),dashed.colour[3]<1&&line.setAttribute("stroke-opacity",String(dashed.colour[3]));let dash=borderDashArray(dashed.style,side.width);dash&&(line.setAttribute("stroke-dasharray",dash.dash.join(" ")),dash.round&&line.setAttribute("stroke-linecap","round")),g.appendChild(line)}return!0}function drawPaddingBoxFill(NS5,g,style,b,radii,colour){if((style.backgroundClip||"").split(",").pop().trim()!=="padding-box")return!1;let px=side=>parseFloat(style.getPropertyValue(\`border-\${side}-width\`))||0,widths=[px("top"),px("right"),px("bottom"),px("left")],d=paddingBoxPath(b.x,b.y,b.w,b.h,radii,widths);if(d){let fill=document.createElementNS(NS5,"path");fill.setAttribute("d",d),fill.setAttribute("fill",colour),g.appendChild(fill)}return!0}init_define_import_meta_env();var PAINT2={fill:{opacity:"fill-opacity",inherited:!0},stroke:{opacity:"stroke-opacity",inherited:!0},"stop-color":{opacity:"stop-opacity",inherited:!1},"flood-color":{opacity:"flood-opacity",inherited:!1},"lighting-color":{opacity:null,inherited:!1}},SVG11_PAINT=/^(?:#[0-9a-f]{3}|#[0-9a-f]{6}|rgb\\(\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*\\)|rgb\\(\\s*\\d{1,3}(?:\\.\\d+)?%\\s*,\\s*\\d{1,3}(?:\\.\\d+)?%\\s*,\\s*\\d{1,3}(?:\\.\\d+)?%\\s*\\)|url\\(.*|[a-z-]+)$/i,fmtOpacity=v=>String(Math.round(Math.min(1,Math.max(0,v))*1e3)/1e3),hex2=n=>n.toString(16).padStart(2,"0");function portablePaint(prop,value){let v=value.trim();if(!/^transparent$/i.test(v)&&SVG11_PAINT.test(v))return null;let c=parseColor(v);if(!c)return null;if(c.alpha<=0)return prop==="fill"||prop==="stroke"?{paint:"none",alpha:1}:{paint:"#000000",alpha:0};let[r,g,b,a]=colorToSrgb8(c);return{paint:\`#\${hex2(r)}\${hex2(g)}\${hex2(b)}\`,alpha:a}}function styleDecl(style,prop){let m=new RegExp(\`(?:^|;)\\\\s*\${prop}\\\\s*:\\\\s*([^;]*)\`,"i").exec(style);return m?m[1].trim():null}function setStyleDecl(style,prop,value){let re=new RegExp(\`((?:^|;)\\\\s*\${prop}\\\\s*:\\\\s*)[^;]*\`,"i");if(re.test(style))return style.replace(re,\`$1\${value}\`);let base=style.trim().replace(/;\\s*$/,"");return(base?\`\${base}; \`:"")+\`\${prop}: \${value};\`}function liveOpacity(el,prop,inherited){for(let at=el;at;at=inherited?at.parentElement:null){let raw=styleDecl(at.getAttribute("style")??"",prop)??at.getAttribute(prop);if(raw?.trim()&&raw.trim()!=="inherit"){let n=raw.trim().endsWith("%")?parseFloat(raw)/100:parseFloat(raw);if(Number.isFinite(n))return n}}return 1}function portableSvgPaint(root){for(let el of[root,...root.querySelectorAll("*")])for(let[prop,pair]of Object.entries(PAINT2)){let style=el.getAttribute("style")??"",fromStyle=styleDecl(style,prop),fromAttr=el.getAttribute(prop);if(fromStyle==null&&fromAttr==null)continue;let base=pair.opacity?liveOpacity(el,pair.opacity,pair.inherited):1,live=fromStyle!=null?"style":"attr",opacity=null;if(fromAttr!=null){let p=portablePaint(prop,fromAttr);p&&(p.alpha>=1||pair.opacity)&&(el.setAttribute(prop,p.paint),live==="attr"&&p.alpha<1&&(opacity=base*p.alpha))}if(fromStyle!=null){let p=portablePaint(prop,fromStyle);p&&(p.alpha>=1||pair.opacity)&&(el.setAttribute("style",setStyleDecl(style,prop,p.paint)),p.alpha<1&&(opacity=base*p.alpha))}if(opacity==null||!pair.opacity)continue;let s=el.getAttribute("style")??"";styleDecl(s,pair.opacity)!=null?el.setAttribute("style",setStyleDecl(s,pair.opacity,fmtOpacity(opacity))):el.setAttribute(pair.opacity,fmtOpacity(opacity))}}var ARGC={m:2,l:2,h:1,v:1,c:6,s:4,q:4,t:2,z:0},PATH_TOKEN=/([MmLlHhVvCcSsQqTtZz])|([+-]?(?:\\d+\\.?\\d*|\\.\\d+))|([\\s,]+)|(.)/g;function compactPathData(d){let toks=[],places=0;for(let m of d.matchAll(PATH_TOKEN)){if(m[4]!==void 0)return d;if(m[1]!==void 0)toks.push(m[1]);else if(m[2]!==void 0){let dot=m[2].indexOf(".");dot>=0&&(places=Math.max(places,m[2].length-dot-1)),toks.push(Number(m[2]))}}if(places>4||!toks.length||typeof toks[0]!="string"||toks[0].toLowerCase()!=="m")return d;let k=10**places,q=v=>Math.round(v*k),fmt=n=>{if(n===0)return"0";let neg=n<0,a=Math.abs(n),s=String(Math.floor(a/k)),frac=a%k;return frac&&(s+="."+String(frac).padStart(places,"0").replace(/0+$/,"")),s.startsWith("0.")&&(s=s.slice(1)),(neg?"-":"")+s},out="",prevCmd="",prevNum="",emit=(cmd,nums)=>{cmd!=="m"&&cmd!=="z"&&(cmd===prevCmd||cmd==="l"&&prevCmd==="m")||(out+=cmd,prevNum="");for(let n of nums){let s=fmt(n);prevNum&&!s.startsWith("-")&&!(s.startsWith(".")&&prevNum.includes("."))&&(out+=" "),out+=s,prevNum=s}prevCmd=cmd==="m"?"m":cmd},cx=0,cy=0,sx=0,sy=0,i2=0;for(;i2<toks.length;){let letter=toks[i2++];if(typeof letter!="string")return d;let lower=letter.toLowerCase(),rel=letter!==letter.toUpperCase(),argc=ARGC[lower];if(argc===0){emit("z",[]),cx=sx,cy=sy;continue}let first=!0;do{let args=toks.slice(i2,i2+argc);if(args.length<argc||args.some(a=>typeof a=="string"))return d;i2+=argc;let n=args.map(q),ox=rel?cx:0,oy=rel?cy:0,cmd=lower==="m"&&!first?"l":lower;if(cmd==="h"){let x2=n[0]+ox;emit("h",[x2-cx]),cx=x2}else if(cmd==="v"){let y=n[0]+oy;emit("v",[y-cy]),cy=y}else{let abs=n.map((v,j)=>v+(j%2?oy:ox)),ex=abs[argc-2],ey=abs[argc-1],relNums=abs.map((v,j)=>v-(j%2?cy:cx));cmd==="l"&&relNums[1]===0?emit("h",[relNums[0]]):cmd==="l"&&relNums[0]===0?emit("v",[relNums[1]]):emit(cmd,relNums),cx=ex,cy=ey,cmd==="m"&&(sx=ex,sy=ey)}first=!1}while(i2<toks.length&&typeof toks[i2]!="string")}return out.length<d.length?out:d}function compactSvgPaths(root){for(let p of root.querySelectorAll("path")){if(p.parentElement?.closest("svg")!==root)continue;let d=p.getAttribute("d");if(d){let c=compactPathData(d);c!==d&&p.setAttribute("d",c)}}}init_define_import_meta_env();function shapesDisagree(rootW,rootH,pageW,pageH){return rootW>0&&rootH>0&&pageW>0&&pageH>0?Math.abs(pageW*rootH/(rootW*pageH)-1)>.01:!1}function imprintEmbedCanvas(canvas,imprint){imprint?.want&&canCarryWatermark(canvas.width,canvas.height)&&(imprintCanvas(canvas),imprint.applied=!0)}function stripCommentNodes(root){let walker=document.createTreeWalker(root,NodeFilter.SHOW_COMMENT),comments=[];for(;walker.nextNode();)comments.push(walker.currentNode);for(let c of comments)c.parentNode?.removeChild(c)}function parseBackdropBlurPx(bf){let m=/^\\s*blur\\(\\s*([\\d.]+)px\\s*\\)\\s*$/i.exec(bf||""),v=m?parseFloat(m[1]):NaN;return Number.isFinite(v)&&v>=0?v:null}function detectUnsupportedCss(el,s,vectorCaps){let tag=el.tagName.toLowerCase();if(tag==="img"||tag==="svg")return null;if(s.filter&&s.filter!=="none"&&!(vectorCaps?.dropShadow&&parseDropShadowFilter(s.filter))&&!(vectorCaps?.cssFilter&&parseCssFilter(s.filter)))return\`filter:\${s.filter}\`;let bf=s.backdropFilter||s.webkitBackdropFilter;if(bf&&bf!=="none"&&!(vectorCaps?.backdropBlur&&parseBackdropBlurPx(bf)!==null))return\`backdrop-filter:\${bf}\`;if(s.mixBlendMode&&s.mixBlendMode!=="normal"&&!vectorCaps?.blend)return\`mix-blend-mode:\${s.mixBlendMode}\`;let mask=s.maskImage||s.webkitMaskImage||(s.mask&&s.mask!=="none"&&s.mask!=="match-source"?s.mask:"");if(mask&&mask!=="none"&&!vectorCaps?.maskImage)return\`mask:\${mask}\`;let cp=s.clipPath||s.webkitClipPath;if(cp&&cp!=="none"){let isPolygon=cp.indexOf("polygon(")===0,isBasicShape=isPolygon||/^(circle|ellipse|inset)\\(/i.test(cp);if(!isPolygon&&!(isBasicShape&&vectorCaps?.clipBasicShapes))return\`clip-path:\${cp}\`}let bi=s.backgroundImage;if(bi&&bi!=="none"){let layers=splitCssArgs(bi).map(l=>l.trim()).filter(l=>l&&l!=="none");for(let layer of layers)if(layer.includes("conic-gradient")&&!(vectorCaps?.conic&&parseConicGradient(layer,100,100)))return"conic-gradient";if(bi.includes("url(")){let multiple=(bi.match(/url\\(/g)||[]).length>1,rep=(s.backgroundRepeat||"repeat").toLowerCase(),size=(s.backgroundSize||"auto").toLowerCase();if(multiple)return"background-image:url()"}}return null}function svgClipShapeEl(NS5,shape,ox,oy){if(shape.kind==="circle"){let c=document.createElementNS(NS5,"circle");return c.setAttribute("cx",String(n2(ox+shape.cx))),c.setAttribute("cy",String(n2(oy+shape.cy))),c.setAttribute("r",String(n2(shape.r))),c}if(shape.kind==="ellipse"){let e=document.createElementNS(NS5,"ellipse");return e.setAttribute("cx",String(n2(ox+shape.cx))),e.setAttribute("cy",String(n2(oy+shape.cy))),e.setAttribute("rx",String(n2(shape.rx))),e.setAttribute("ry",String(n2(shape.ry))),e}if(shape.kind==="inset"){let rect=document.createElementNS(NS5,"rect");return rect.setAttribute("x",String(n2(ox+shape.x))),rect.setAttribute("y",String(n2(oy+shape.y))),rect.setAttribute("width",String(n2(shape.w))),rect.setAttribute("height",String(n2(shape.h))),shape.r>0&&(rect.setAttribute("rx",String(n2(shape.r))),rect.setAttribute("ry",String(n2(shape.r)))),rect}if(shape.kind==="empty"){let none=document.createElementNS(NS5,"rect");return none.setAttribute("width","0"),none.setAttribute("height","0"),none}let poly=document.createElementNS(NS5,"polygon");return poly.setAttribute("points",shape.points.map(p=>\`\${n2(ox+p[0])},\${n2(oy+p[1])}\`).join(" ")),poly}function rotationPivot(style,unrotRect,rootRect){let o=(style.transformOrigin||"50% 50%").split(" ").map(parseFloat);return{x:unrotRect.left-rootRect.left+(o[0]||0),y:unrotRect.top-rootRect.top+(o[1]||0)}}function firstCssUrl(value){if(!value)return null;let m=String(value).match(/url\\(\\s*(?:"((?:[^"\\\\]|\\\\[\\s\\S])*)"|'((?:[^'\\\\]|\\\\[\\s\\S])*)'|([^)\\s"']([^)]*[^)\\s])?))\\s*\\)/);if(!m)return null;let quoted=m[1]??m[2];return(quoted!==void 0?unescapeCssString(quoted):m[3]??"").trim()||null}function unescapeCssString(s){return s.replace(/\\\\([0-9a-fA-F]{1,6})[ \\t\\n]?|\\\\([\\s\\S])/g,(_m,hex,ch)=>{if(hex){let cp=parseInt(hex,16);return cp>0&&cp<=1114111?String.fromCodePoint(cp):"\\uFFFD"}return ch===\`
 \`?"":ch})}async function cssUrlToHref(url){try{return url.startsWith("data:")?url:await blobToDataUrl(url)}catch{return null}}function paintInlineBox(NS5,g,el,rootRect){let style=window.getComputedStyle(el);if(style.visibility==="hidden"||!(parseFloat(style.opacity||"1")>0))return;let bg=parseCssColorFull(style.backgroundColor),side=k=>{let w=style.getPropertyValue(\`border-\${k}-style\`)==="solid"&&parseFloat(style.getPropertyValue(\`border-\${k}-width\`))||0;return{w,rgb:w>0?parseCssColorFull(style.getPropertyValue(\`border-\${k}-color\`)):null}},t=side("top"),r=side("right"),b=side("bottom"),l=side("left");if(!(bg&&bg[3]>0)&&!t.rgb&&!r.rgb&&!b.rgb&&!l.rgb)return;let frags=Array.from(el.getClientRects()).filter(f=>f.width>0&&f.height>0),at=originNow(rootRect),rtl=style.direction==="rtl",rgbStr2=c=>\`rgb(\${c[0]},\${c[1]},\${c[2]})\`;frags.forEach((f,i2)=>{let x2=f.left-at.left,y=f.top-at.top,opensLeft=rtl?i2===frags.length-1:i2===0,closesRight=rtl?i2===0:i2===frags.length-1;if(bg&&bg[3]>0){let{radii}=resolveRadii(style,f.width,f.height),cut=[0,0],sliced={topLeft:opensLeft?radii.topLeft:cut,bottomLeft:opensLeft?radii.bottomLeft:cut,topRight:closesRight?radii.topRight:cut,bottomRight:closesRight?radii.bottomRight:cut};g.appendChild(makeRoundedFill(NS5,x2,y,f.width,f.height,sliced,uniformRadius(sliced),rgbaCss(bg)))}let edge=(rgb,ex,ey,ew,eh)=>{if(!rgb||!(ew>0&&eh>0))return;let e=makeSvgRect(NS5,ex,ey,ew,eh,0,rgbStr2(rgb));rgb[3]<1&&e.setAttribute("fill-opacity",String(rgb[3])),g.appendChild(e)};edge(t.rgb,x2,y,f.width,t.w),edge(b.rgb,x2,y+f.height-b.w,f.width,b.w),opensLeft&&edge(l.rgb,x2,y,l.w,f.height),closesRight&&edge(r.rgb,x2+f.width-r.w,y,r.w,f.height)})}function emitWidgetControl(NS5,rootRect,_el,d,style,contentG,r){if((style.getPropertyValue("appearance")||style.getPropertyValue("-webkit-appearance")||"auto")==="none")return;let type=(d.type||"").toLowerCase(),x2=r.left-rootRect.left,y=r.top-rootRect.top,w=r.width,h=r.height,accent=parseCssColorFull(style.accentColor==="auto"?"":style.accentColor)??[26,115,232,1],acc=\`rgb(\${accent[0]},\${accent[1]},\${accent[2]})\`,add=e=>contentG.appendChild(e),rect=(rx,ry,rw,rh,fill,rad,stroke)=>{let q=document.createElementNS(NS5,"rect");return q.setAttribute("x",String(n2(rx))),q.setAttribute("y",String(n2(ry))),q.setAttribute("width",String(n2(rw))),q.setAttribute("height",String(n2(rh))),rad&&(q.setAttribute("rx",String(n2(rad))),q.setAttribute("ry",String(n2(rad)))),q.setAttribute("fill",fill),stroke&&(q.setAttribute("stroke",stroke),q.setAttribute("stroke-width","1")),q};if(type==="checkbox"||type==="radio"){let round=type==="radio"?Math.min(w,h)/2:Math.min(2,Math.min(w,h)/4);if(add(rect(x2,y,w,h,d.checked?acc:"#fff",round,d.checked?void 0:"#767676")),d.checked&&type==="checkbox"){let p=document.createElementNS(NS5,"path");p.setAttribute("d",\`M\${n2(x2+w*.22)} \${n2(y+h*.52)}L\${n2(x2+w*.42)} \${n2(y+h*.72)}L\${n2(x2+w*.78)} \${n2(y+h*.3)}\`),p.setAttribute("fill","none"),p.setAttribute("stroke","#fff"),p.setAttribute("stroke-width",String(n2(Math.max(1.5,Math.min(w,h)*.14)))),p.setAttribute("stroke-linecap","round"),p.setAttribute("stroke-linejoin","round"),add(p)}else if(d.checked){let c=document.createElementNS(NS5,"circle");c.setAttribute("cx",String(n2(x2+w/2))),c.setAttribute("cy",String(n2(y+h/2))),c.setAttribute("r",String(n2(Math.min(w,h)*.22))),c.setAttribute("fill","#fff"),add(c)}return}if(type==="range"){let frac=rangeFraction(d),th=Math.max(3,Math.min(4,h*.25)),ty=y+(h-th)/2;add(rect(x2,ty,w,th,"#c4c4c4",th/2)),frac>0&&add(rect(x2,ty,w*frac,th,acc,th/2));let rr=Math.min(h,14)/2,c=document.createElementNS(NS5,"circle");c.setAttribute("cx",String(n2(x2+rr+(w-2*rr)*frac))),c.setAttribute("cy",String(n2(y+h/2))),c.setAttribute("r",String(n2(rr))),c.setAttribute("fill",acc),add(c)}}function isTopLayer(el){try{return typeof el.matches=="function"&&el.matches(":modal, :popover-open")}catch{return!1}}function regionImageEl(NS5,href,x2,y,w,h){let im=document.createElementNS(NS5,"image");return im.setAttribute("href",href),im.setAttribute("x",String(n2(x2))),im.setAttribute("y",String(n2(y))),im.setAttribute("width",String(n2(w))),im.setAttribute("height",String(n2(h))),im.setAttribute("preserveAspectRatio","none"),im}function emitBackdrop(NS5,rootG,rootRect,el){let bs;try{bs=window.getComputedStyle(el,"::backdrop")}catch{return}bs.backdropFilter&&bs.backdropFilter!=="none"&&_host?.log?.("warn",\`svg: ::backdrop filter (\${bs.backdropFilter}) on <\${el.tagName.toLowerCase()}> is not reconstructed; its colour is\`);let col=parseCssColorFull(bs.backgroundColor);if(!col||col[3]<=0)return;let r=document.createElementNS(NS5,"rect");r.setAttribute("x",String(n2(-rootRect.left))),r.setAttribute("y",String(n2(-rootRect.top))),r.setAttribute("width",String(n2(document.documentElement.clientWidth||window.innerWidth))),r.setAttribute("height",String(n2(document.documentElement.clientHeight||window.innerHeight))),r.setAttribute("fill",rgbaCss(col)),rootG.appendChild(r)}function spilledChildren(el,style){let spills=style.overflowX==="visible"&&style.overflowY==="visible";return renderedChildren(el).filter(child=>hasOwnBox(child)&&(spills||window.getComputedStyle(child).position==="fixed"))}async function cssUrlToHrefOrRemote(url,remote){let href=await cssUrlToHref(url);return href?href.startsWith("data:")&&!/^data:image\\//i.test(href)?null:href:remote&&/^https?:/i.test(url)?url:null}async function emitMaskImage(NS5,g,defs,style,x2,y,w,h,nextId,remote){let prop=name=>style.getPropertyValue(name)||style.getPropertyValue(\`-webkit-\${name}\`),layers=splitCssArgs(prop("mask-image")).map(l=>l.trim()).filter(l=>l&&l!=="none");if(layers.length!==1||!/^url\\(/i.test(layers[0]))return!1;let url=firstCssUrl(layers[0]),href=url?await cssUrlToHrefOrRemote(url,remote):null;if(!href)return!1;let first=(v,fallback)=>splitCssArgs(v||"").map(p=>p.trim()).filter(Boolean)[0]??fallback,inset=box2=>{if(box2==="border-box")return{x:x2,y,w,h};let l=num2(style,"borderLeftWidth")+(box2==="content-box"?num2(style,"paddingLeft"):0),t=num2(style,"borderTopWidth")+(box2==="content-box"?num2(style,"paddingTop"):0),r=num2(style,"borderRightWidth")+(box2==="content-box"?num2(style,"paddingRight"):0),b=num2(style,"borderBottomWidth")+(box2==="content-box"?num2(style,"paddingBottom"):0);return{x:x2+l,y:y+t,w:Math.max(0,w-l-r),h:Math.max(0,h-t-b)}},origin=inset(first(prop("mask-origin"),"border-box")),clipBox=first(prop("mask-clip"),"border-box"),clip2=clipBox==="no-clip"?{x:x2-w,y:y-h,w:w*3,h:h*3}:inset(clipBox),pl=placeBackground(first(prop("mask-size"),"auto"),first(prop("mask-position"),"0% 0%"),first(prop("mask-repeat"),"repeat"),{w:origin.w,h:origin.h},await intrinsicSize(href));if(!(pl.w>0&&pl.h>0))return!1;let id=\`fcmask-\${nextId()}\`,mask=document.createElementNS(NS5,"mask");mask.setAttribute("id",id),mask.setAttribute("maskUnits","userSpaceOnUse"),mask.setAttribute("maskContentUnits","userSpaceOnUse"),mask.setAttribute("x",String(n2(clip2.x))),mask.setAttribute("y",String(n2(clip2.y))),mask.setAttribute("width",String(n2(clip2.w))),mask.setAttribute("height",String(n2(clip2.h))),first(style.getPropertyValue("mask-mode"),"match-source")!=="luminance"&&mask.setAttribute("style","mask-type:alpha");let image=(ix,iy)=>{let im=document.createElementNS(NS5,"image");return im.setAttribute("href",href),im.setAttribute("x",String(n2(ix))),im.setAttribute("y",String(n2(iy))),im.setAttribute("width",String(n2(pl.w))),im.setAttribute("height",String(n2(pl.h))),im.setAttribute("preserveAspectRatio","none"),im};if(pl.repeatX||pl.repeatY){let pid=\`fcmaskpat-\${nextId()}\`,pat=document.createElementNS(NS5,"pattern");pat.setAttribute("id",pid),pat.setAttribute("patternUnits","userSpaceOnUse"),pat.setAttribute("x",String(n2(origin.x+(pl.repeatX?pl.x%pl.w:pl.x)))),pat.setAttribute("y",String(n2(origin.y+(pl.repeatY?pl.y%pl.h:pl.y)))),pat.setAttribute("width",String(n2(pl.repeatX?pl.w:Math.max(pl.w,clip2.w)))),pat.setAttribute("height",String(n2(pl.repeatY?pl.h:Math.max(pl.h,clip2.h)))),pat.appendChild(image(0,0)),defs.appendChild(pat);let r=document.createElementNS(NS5,"rect");r.setAttribute("x",String(n2(clip2.x))),r.setAttribute("y",String(n2(clip2.y))),r.setAttribute("width",String(n2(clip2.w))),r.setAttribute("height",String(n2(clip2.h))),r.setAttribute("fill",\`url(#\${pid})\`),mask.appendChild(r)}else mask.appendChild(image(origin.x+pl.x,origin.y+pl.y));return defs.appendChild(mask),g.setAttribute("mask",\`url(#\${id})\`),!0}function filterPrimitiveEl(NS5,p){if(p.kind==="blur"){let e2=document.createElementNS(NS5,"feGaussianBlur");return e2.setAttribute("stdDeviation",String(Math.round(p.stdDeviation*1e3)/1e3)),e2}if(p.kind==="colorMatrix"){let e2=document.createElementNS(NS5,"feColorMatrix");return e2.setAttribute("type","matrix"),e2.setAttribute("values",p.values.map(n=>Math.round(n*1e4)/1e4).join(" ")),e2}if(p.kind==="hueRotate"){let e2=document.createElementNS(NS5,"feColorMatrix");return e2.setAttribute("type","hueRotate"),e2.setAttribute("values",String(Math.round(p.deg*1e3)/1e3)),e2}let e=document.createElementNS(NS5,"feComponentTransfer"),chan=name=>{let f=document.createElementNS(NS5,name);return p.mode==="linear"?(f.setAttribute("type","linear"),f.setAttribute("slope",String(Math.round((p.slope??1)*1e4)/1e4)),f.setAttribute("intercept",String(Math.round((p.intercept??0)*1e4)/1e4))):p.mode==="invert"?(f.setAttribute("type","table"),f.setAttribute("tableValues",\`\${p.amount??1} \${1-(p.amount??1)}\`)):(f.setAttribute("type","linear"),f.setAttribute("slope",String(p.amount??1)),f.setAttribute("intercept","0")),f};if(p.mode==="alpha")return e.appendChild(chan("feFuncA")),e;for(let c of["feFuncR","feFuncG","feFuncB"])e.appendChild(chan(c));return e}var FILTER_FN_RE=/[a-z-]+\\((?:[^()]|\\([^()]*\\))*\\)/gi;function effectSpillCss(style){let f=style.filter;if(!f||f==="none")return 0;let reach=0;for(let[fn]of f.matchAll(FILTER_FN_RE)){for(let sh of parseDropShadowFilter(fn)??[])reach=Math.max(reach,sh.blur*3+Math.max(Math.abs(sh.dx),Math.abs(sh.dy)));for(let p of parseCssFilter(fn)??[])p.kind==="blur"&&(reach=Math.max(reach,p.stdDeviation*3))}return Math.min(200,reach)}function num2(style,key){return Number.parseFloat(style[key]||"")||0}function exactFittedRect(style,natW,natH,x2,y,w,h){let fit=style.objectFit;if(fit!=="cover"&&fit!=="contain"||!(natW>0)||!(natH>0))return null;let[px,py]=objectPositionFractions(style.objectPosition),expressible=f=>f===0||f===.5||f===1;if(expressible(px)&&expressible(py))return null;let s=fit==="cover"?Math.max(w/natW,h/natH):Math.min(w/natW,h/natH),fw=natW*s,fh=natH*s;return{x:x2+(w-fw)*px,y:y+(h-fh)*py,w:fw,h:fh}}var intrinsicCache=new Map;function intrinsicSize(href){let p=intrinsicCache.get(href);return p||(p=new Promise(resolve2=>{let im=new Image,done=v=>resolve2(v);im.onload=()=>done(im.naturalWidth>0?{w:im.naturalWidth,h:im.naturalHeight}:null),im.onerror=()=>done(null),im.src=href,setTimeout(()=>done(null),3e3)}),intrinsicCache.set(href,p)),p}var twinDepth=0,TWIN_TIMEOUT_MS=2e3;async function vectorTwinEl(el,mintPrefix){let produce=el.__lollyVectorTwin;if(typeof produce!="function"||twinDepth!==0)return null;twinDepth++;try{let settled=!1,running=Promise.resolve(produce()).finally(()=>{settled=!0,twinDepth--}),markup=await Promise.race([running.catch(()=>null),new Promise(resolve2=>setTimeout(()=>resolve2(null),TWIN_TIMEOUT_MS))]);if(!settled||typeof markup!="string")return null;let parsed=parseSvgRoot(markup);if(!parsed)return null;let root=document.importNode(parsed,!0);return stripCommentNodes(root),unscopeStyleEls(root),await inlineBlobUrlsInEl(root),namespaceSvgRefs(root,mintPrefix()),root}catch(e){return _host?.log?.("warn",\`svg: <canvas> vector twin failed, falling back to raster - \${e.message}\`),null}}function createSvgRoot(NS5,d,vbW,vbH){let svgEl=document.createElementNS(NS5,"svg");return svgEl.setAttribute("xmlns",NS5),svgEl.setAttribute("width",toCssLength(d.w)),svgEl.setAttribute("height",toCssLength(d.h)),svgEl.setAttribute("viewBox",\`0 0 \${vbW} \${vbH}\`),svgEl}function createRootGroup(NS5,scaleX,scaleY){let rootG=document.createElementNS(NS5,"g");return(Math.abs(scaleX-1)>1e-4||Math.abs(scaleY-1)>1e-4)&&rootG.setAttribute("transform",\`scale(\${scaleX.toFixed(6)},\${scaleY.toFixed(6)})\`),rootG}async function renderSvgFromHtml(node,opts){let host=_host,textContext=createInlineTextContext({textReport:opts._textReport,text:opts.convertPaths!==!1?host?.text??null:null,log:host?.log?.bind(host),resolveFont:resolveVectorFont,fontMetrics:fontMetricsPx,flatTree:opts.shadowSlots===!0});return renderHtmlSvg(node,opts,textContext)}async function renderHtmlSvg(node,opts,textContext){let NS5="http://www.w3.org/2000/svg",vectorText=opts.convertPaths!==!1,{width:nodeW,height:nodeH}=node.getBoundingClientRect(),d=exportDims(node,opts),vbW=toCssPx(d.w),vbH=toCssPx(d.h),scaleX=vbW/nodeW,scaleY=shapesDisagree(nodeW,nodeH,vbW,vbH)?scaleX:vbH/nodeH,svgEl=createSvgRoot(NS5,d,vbW,vbH),defs=document.createElementNS(NS5,"defs");svgEl.appendChild(defs);let rootRect=liveOrigin(node),uid=0,neutralise=newNeutraliseGuard(),warnTransform=m=>{_host?.log?.("warn",\`svg: \${m}\`)},tiltedRasters=0,totalNodes=(node.querySelectorAll?.("*").length??0)+1,nodesWalked=0,YIELD_NODES=200,motion=opts.keepMotion?createMotionCarrier(document):null,rootG=createRootGroup(NS5,scaleX,scaleY);svgEl.appendChild(rootG);let emitClip=(cp,x2,y,w,h,g)=>{let shape=parseClipShape(cp,w,h);if(!shape)return"unsupported";if(shape.kind==="empty")return"empty";let cid=\`fcclip-\${++uid}\`,clip2=document.createElementNS(NS5,"clipPath");return clip2.setAttribute("id",cid),clip2.setAttribute("clipPathUnits","userSpaceOnUse"),clip2.appendChild(svgClipShapeEl(NS5,shape,x2,y)),defs.appendChild(clip2),g.setAttribute("clip-path",\`url(#\${cid})\`),"ok"},newBounds=()=>({minX:1/0,minY:1/0,maxX:-1/0,maxY:-1/0,any:!1}),expand=(b,x2,y,w,h)=>{b&&(b.minX=Math.min(b.minX,x2),b.minY=Math.min(b.minY,y),b.maxX=Math.max(b.maxX,x2+w),b.maxY=Math.max(b.maxY,y+h),b.any=!0)},intersectRect=(a,b)=>{if(!a)return b;let x2=Math.max(a.x,b.x),y=Math.max(a.y,b.y);return{x:x2,y,w:Math.min(a.x+a.w,b.x+b.w)-x2,h:Math.min(a.y+a.h,b.y+b.h)-y}},stackingOrder=opts.stackingOrder===!0,DOM_ORDER_ROLE={createsContext:!1,reason:"",layer:3,z:0,order:0},topLayerQueue=[],inTopLayerPass=new Set,place=(unit,role,ctx,parentG,direct)=>{if(direct||!ctx.frame||role.layer===3||role.layer===4)return parentG.appendChild(unit),null;let top=unit;for(let i2=ctx.clips.length-1;i2>=0;i2--){let wrap2=document.createElementNS(NS5,"g");wrap2.setAttribute("clip-path",\`url(#\${ctx.clips[i2]})\`),wrap2.appendChild(top),top=wrap2}let list=role.layer===2?ctx.frame.neg:role.layer===6?ctx.frame.z0:ctx.frame.pos,entry={z:role.z,g:top};return list.push(entry),{list,entry}};async function emitControlPaint(el,_tag,style,contentG){let d2=describeControl(el);if(!d2)return;let r=el.getBoundingClientRect(),at=originNow(rootRect);if(r.width<=0||r.height<=0)return;let num=k=>Number.parseFloat(style[k]||"")||0,insetL=num("borderLeftWidth")+num("paddingLeft"),insetT=num("borderTopWidth")+num("paddingTop"),insetR=num("borderRightWidth")+num("paddingRight"),insetB=num("borderBottomWidth")+num("paddingBottom"),cw=Math.max(0,r.width-insetL-insetR),ch=Math.max(0,r.height-insetT-insetB);if(cw<=0||ch<=0)return;let cx=r.left+insetL,cy=r.top+insetT;if(isWidgetControl(d2)){emitWidgetControl(NS5,at,el,d2,style,contentG,r);return}let ct=controlText(d2);if(!ct)return;let clipId=\`fcctl-\${++uid}\`,clip2=document.createElementNS(NS5,"clipPath");clip2.setAttribute("id",clipId),clip2.setAttribute("clipPathUnits","userSpaceOnUse");let cr=document.createElementNS(NS5,"rect");cr.setAttribute("x",String(n2(cx-at.left))),cr.setAttribute("y",String(n2(cy-at.top))),cr.setAttribute("width",String(n2(cw))),cr.setAttribute("height",String(n2(ch))),clip2.appendChild(cr),defs.appendChild(clip2);let cg=document.createElementNS(NS5,"g");cg.setAttribute("clip-path",\`url(#\${clipId})\`),contentG.appendChild(cg);let mirror=document.createElement("div"),ms=mirror.style;ms.position="fixed",ms.left=\`\${cx}px\`,ms.top=\`\${cy}px\`,ms.width=\`\${cw}px\`,ms.height=\`\${ch}px\`,ms.margin="0",ms.padding="0",ms.border="0",ms.pointerEvents="none",ms.zIndex="-2147483648",ms.opacity="0";for(let k of["fontFamily","fontSize","fontWeight","fontStyle","fontVariant","fontFeatureSettings","letterSpacing","wordSpacing","textTransform","textAlign","direction","lineHeight","fontStretch"])ms[k]=style[k]||"";let phColor=ct.placeholder&&window.getComputedStyle(el,"::placeholder").color||"";ms.color=phColor||style.color,ms.overflow="hidden";let inner=document.createElement("span");inner.style.display="block",ct.multiline?(inner.style.whiteSpace="pre-wrap",inner.style.wordBreak=style.wordBreak||"normal",inner.style.marginTop=\`\${-el.scrollTop}px\`):(ms.display="flex",ms.alignItems="center",inner.style.whiteSpace="pre",inner.style.marginLeft=\`\${-el.scrollLeft}px\`,inner.style.flex="1 1 auto"),inner.textContent=ct.text,mirror.appendChild(inner),document.body.appendChild(mirror);try{await emitInlineTextSvg(textContext,NS5,inner,window.getComputedStyle(inner),at,cg)}finally{mirror.remove()}cg.childNodes.length||cg.remove()}async function visitSvgNode(el,parentG,ctx,o){if(el.nodeType!==1)return;++nodesWalked%YIELD_NODES===0&&(opts.onProgress?.(Math.min(nodesWalked,totalNodes),totalNodes),opts.signal?.throwIfAborted(),await new Promise(r=>setTimeout(r)));let tag=el.tagName.toLowerCase();if(tag==="style"||tag==="script"||el.classList.contains("lolly-emoji-text"))return;let style=window.getComputedStyle(el);if(style.display==="none"||style.visibility==="hidden"||isPaintSkipped(el,style))return;let opacity=parseFloat(style.opacity??"1");if(opacity===0)return;if(stackingOrder&&el!==node&&!inTopLayerPass.has(el)&&isTopLayer(el)){topLayerQueue.push(el);return}if(style.display==="contents"){for(let child of renderedChildren(el))hasOwnBox(child)&&await visitSvgNode(child,parentG,ctx);return}let role=stackingOrder?stackingRole(style,style.zIndex&&style.zIndex!=="auto"&&el.parentElement?window.getComputedStyle(el.parentElement).display:"",isTopLayer(el)):DOM_ORDER_ROLE,createsCtx=stackingOrder&&(role.createsContext||el===node||o?.forceContext===!0),rotDeg=pureRotationDeg(style.transform);if(rotDeg){let restore=keepRootFrame(rootRect,el,()=>neutraliseTransform(el,neutralise,warnTransform));if(restore){try{let unrot=el.getBoundingClientRect(),pivot=rotationPivot(style,unrot,rootRect),gRot=document.createElementNS(NS5,"g");gRot.setAttribute("transform",\`rotate(\${rotDeg.toFixed(4)} \${pivot.x.toFixed(3)} \${pivot.y.toFixed(3)})\`),place(gRot,role,ctx,parentG),await visitSvgNode(el,gRot,{frame:ctx.frame,clips:ctx.clips},{forceContext:!0,placeDirect:!0})}finally{restore()}return}}let mtx=pureRotationDeg(style.transform)===0?parseCssMatrix(style.transform):null,scaled=!!(mtx&&isAxisAlignedMat(mtx)&&(Math.abs(mtx.a-1)>1e-4||Math.abs(mtx.d-1)>1e-4));if(mtx&&(!isAxisAlignedMat(mtx)||scaled)){let restore=keepRootFrame(rootRect,el,()=>neutraliseTransform(el,neutralise,warnTransform));if(restore){try{let unrot=el.getBoundingClientRect(),pivot=rotationPivot(style,unrot,rootRect),gM=document.createElementNS(NS5,"g");gM.setAttribute("transform",matToSvg(matAboutPivot(mtx,pivot.x,pivot.y))),place(gM,role,ctx,parentG),await visitSvgNode(el,gM,{frame:ctx.frame,clips:ctx.clips},{forceContext:!0,placeDirect:!0})}finally{restore()}return}}if(opts.rasterFallback!==!1&&isNonAffineTransform(style.transform)){let pxScale=scaleX*Math.max(1,d.dpi/96),posedShot=await rasterizePosedNodeToDataUrl(el,pxScale,opts._imprintSink,effectSpillCss(style),rootRect);if(posedShot){tiltedRasters++;let gT=document.createElementNS(NS5,"g");place(gT,role,ctx,parentG);let img=document.createElementNS(NS5,"image");img.setAttribute("href",posedShot.dataUrl),img.setAttribute("x",String(n2(posedShot.x))),img.setAttribute("y",String(n2(posedShot.y))),img.setAttribute("width",String(n2(posedShot.w))),img.setAttribute("height",String(n2(posedShot.h))),img.setAttribute("preserveAspectRatio","none"),gT.appendChild(img);return}_host?.log?.("warn",\`svg: tilted <\${tag}> could not be captured; falling back to its bounding box\`)}let rect=el.getBoundingClientRect();if(rect.width<.5||rect.height<.5){for(let child of spilledChildren(el,style))await visitSvgNode(child,parentG,ctx);return}let x2=rect.left-rootRect.left,y=rect.top-rootRect.top,w=rect.width,h=rect.height,cb=style.position==="absolute"||style.position==="fixed"?null:ctx.clipBox;if(cb&&(cb.w<=0||cb.h<=0||x2+w<=cb.x||y+h<=cb.y||x2>=cb.x+cb.w||y>=cb.y+cb.h))return;expand(ctx.bounds,x2,y,w,h);let g=document.createElementNS(NS5,"g");if(opts.layerIds){let boxId=el.getAttribute("data-box-id");boxId&&g.setAttribute("data-box-id",boxId)}opacity<.999&&g.setAttribute("opacity",opacity.toFixed(4));let placement=place(g,role,ctx,parentG,o?.placeDirect),clipHandled=!0,cp=style.clipPath||style.webkitClipPath;if(cp&&cp!=="none"){let clipRes=emitClip(cp,x2,y,w,h,g);if(clipRes==="empty"){if(placement){let i2=placement.list.indexOf(placement.entry);i2>=0&&placement.list.splice(i2,1)}else g.remove();return}clipHandled=clipRes==="ok"||cp.trim().indexOf("polygon(")===0}(style.mixBlendMode&&style.mixBlendMode!=="normal"||style.isolation==="isolate")&&g.setAttribute("style",[style.mixBlendMode&&style.mixBlendMode!=="normal"?\`mix-blend-mode:\${style.mixBlendMode}\`:"",style.isolation==="isolate"?"isolation:isolate":""].filter(Boolean).join(";")),motion?.stamp(el,g,style.fontSize);let dropShadows=tag!=="img"&&tag!=="svg"?parseDropShadowFilter(style.filter):null;if(dropShadows){let fId=\`fcds-\${++uid}\`;defs.appendChild(buildDropShadowFilterEl(NS5,dropShadows,fId,{x:x2,y,w,h})),g.setAttribute("filter",\`url(#\${fId})\`)}let{radii,uniform}=resolveRadii(style,w,h),hasRadius=uniform?uniform[0]>0||uniform[1]>0:!0;if(opts.noBoxShadow&&tag!=="img"&&tag!=="svg")for(let sh of parseBoxShadow(style.boxShadow).reverse()){if(sh.inset)continue;let col=parseCssColorFull(sh.color);if(!col)continue;let fillCol=\`rgb(\${col[0]},\${col[1]},\${col[2]})\`,shapeAt=t=>{let sw=Math.max(0,w+2*(sh.spread+t)),shh=Math.max(0,h+2*(sh.spread+t));return sw<=0||shh<=0?"":roundedRectPath(x2+sh.x-sh.spread-t,y+sh.y-sh.spread-t,sw,shh,insetCorners(radii,-(sh.spread+t)))},rings=gaussianShadowRings(sh.blur,col[3]);if(!rings.length){let d2=shapeAt(0);if(!d2)continue;let p=document.createElementNS(NS5,"path");p.setAttribute("d",d2),p.setAttribute("fill",fillCol),col[3]<1&&p.setAttribute("fill-opacity",String(col[3])),g.appendChild(p);continue}for(let ring of rings){let outer=shapeAt(ring.outer);if(!outer)continue;let inner=ring.inner===null?"":shapeAt(ring.inner),p=document.createElementNS(NS5,"path");p.setAttribute("d",outer+inner),inner&&p.setAttribute("fill-rule","evenodd"),p.setAttribute("fill",fillCol),p.setAttribute("fill-opacity",String(Math.round(ring.alpha*1e3)/1e3)),g.appendChild(p)}}if(!opts.noBoxShadow&&tag!=="img"&&tag!=="svg")for(let sh of parseBoxShadow(style.boxShadow).reverse()){if(sh.inset)continue;let col=parseCssColorFull(sh.color);if(!col)continue;let sw=Math.max(0,w+2*sh.spread),sh2=Math.max(0,h+2*sh.spread);if(sw<=0||sh2<=0)continue;let sRadii=insetCorners(radii,-sh.spread),fill=col[3]<1?\`rgba(\${col[0]},\${col[1]},\${col[2]},\${col[3]})\`:\`rgb(\${col[0]},\${col[1]},\${col[2]})\`,needsHole=(parseCssColorFull(style.backgroundColor)?.[3]??0)<.999,shape;if(!needsHole)shape=makeRoundedFill(NS5,x2+sh.x-sh.spread,y+sh.y-sh.spread,sw,sh2,sRadii,uniformRadius(sRadii),fill);else if(sh.blur<=0){let ring=document.createElementNS(NS5,"path");ring.setAttribute("d",roundedRectPath(x2+sh.x-sh.spread,y+sh.y-sh.spread,sw,sh2,sRadii)+roundedRectPath(x2,y,w,h,radii)),ring.setAttribute("fill-rule","evenodd"),ring.setAttribute("fill",fill),shape=ring}else{shape=makeRoundedFill(NS5,x2+sh.x-sh.spread,y+sh.y-sh.spread,sw,sh2,sRadii,uniformRadius(sRadii),fill);let holeId=\`fcshclip-\${++uid}\`,hole=document.createElementNS(NS5,"clipPath");hole.setAttribute("id",holeId),hole.setAttribute("clipPathUnits","userSpaceOnUse");let cut=document.createElementNS(NS5,"path"),cpad=sh.blur*3+Math.abs(sh.x)+Math.abs(sh.y)+Math.abs(sh.spread)+8;cut.setAttribute("d",\`M\${n2(x2-cpad)} \${n2(y-cpad)}H\${n2(x2+w+cpad)}V\${n2(y+h+cpad)}H\${n2(x2-cpad)}Z\`+roundedRectPath(x2,y,w,h,radii)),cut.setAttribute("clip-rule","evenodd"),hole.appendChild(cut),defs.appendChild(hole),shape.setAttribute("clip-path",\`url(#\${holeId})\`)}if(sh.blur>0){let fId=\`shadow-\${++uid}\`,filt=document.createElementNS(NS5,"filter");filt.setAttribute("id",fId);let pad=sh.blur*1.5+Math.abs(sh.spread)+8;filt.setAttribute("filterUnits","userSpaceOnUse"),filt.setAttribute("x",String(x2+sh.x-sh.spread-pad)),filt.setAttribute("y",String(y+sh.y-sh.spread-pad)),filt.setAttribute("width",String(sw+2*pad)),filt.setAttribute("height",String(sh2+2*pad));let fe=document.createElementNS(NS5,"feGaussianBlur");fe.setAttribute("in","SourceGraphic"),fe.setAttribute("stdDeviation",String(sh.blur/2)),filt.appendChild(fe),defs.appendChild(filt),shape.setAttribute("filter",\`url(#\${fId})\`)}g.appendChild(shape)}let ownPaintRastered=!1;if(!opts.noBoxShadow){let fv=style.filter||"";if(fv&&fv!=="none"&&!isDropShadowOnly(fv)){let prims=parseCssFilter(fv);if(prims?.length){let fId=\`fcflt-\${++uid}\`,filt=document.createElementNS(NS5,"filter");filt.setAttribute("id",fId);let pad=prims.reduce((n,p)=>p.kind==="blur"?Math.max(n,p.stdDeviation):n,0)*3+8;filt.setAttribute("filterUnits","userSpaceOnUse"),filt.setAttribute("x",String(n2(x2-pad))),filt.setAttribute("y",String(n2(y-pad))),filt.setAttribute("width",String(n2(w+2*pad))),filt.setAttribute("height",String(n2(h+2*pad))),filt.setAttribute("color-interpolation-filters","sRGB");for(let pr of prims)filt.appendChild(filterPrimitiveEl(NS5,pr));defs.appendChild(filt),g.setAttribute("filter",\`url(#\${fId})\`)}}}let maskHandled=opts.maskImage===!0&&await emitMaskImage(NS5,g,defs,style,x2,y,w,h,()=>++uid,opts.remoteCssImages===!0),bfRaw=opts.backdropBlur===!0&&(style.backdropFilter||style.webkitBackdropFilter)||"",bfPx=bfRaw?parseBackdropBlurPx(bfRaw):null,bfTransformed=!1;for(let a=g;a&&a!==rootG;a=a.parentElement)if(a.hasAttribute("transform")){bfTransformed=!0;break}let bfHandled=!1;if(bfPx!==null&&bfPx>0&&!bfTransformed&&rootG.firstChild){let backdropNodes=rootG.getElementsByTagName("*").length;if(backdropNodes<=BACKDROP_MAX_NODES){let bId=\`fcbd-\${++uid}\`,filt=document.createElementNS(NS5,"filter");filt.setAttribute("id",bId);let bpad=bfPx*2+4;filt.setAttribute("filterUnits","userSpaceOnUse"),filt.setAttribute("x",String(n2(x2-bpad))),filt.setAttribute("y",String(n2(y-bpad))),filt.setAttribute("width",String(n2(w+2*bpad))),filt.setAttribute("height",String(n2(h+2*bpad))),filt.setAttribute("color-interpolation-filters","sRGB");let fe=document.createElementNS(NS5,"feGaussianBlur");fe.setAttribute("stdDeviation",String(n2(bfPx/2))),filt.appendChild(fe),defs.appendChild(filt);let cId=\`fcbdclip-\${++uid}\`,cp2=document.createElementNS(NS5,"clipPath");cp2.setAttribute("id",cId),cp2.setAttribute("clipPathUnits","userSpaceOnUse"),cp2.appendChild(makeRoundedFill(NS5,x2,y,w,h,radii,uniform,"#fff")),defs.appendChild(cp2);let bd=document.createElementNS(NS5,"g");bd.setAttribute("clip-path",\`url(#\${cId})\`),bd.setAttribute("filter",\`url(#\${bId})\`);for(let child of Array.from(rootG.childNodes))bd.appendChild(child.cloneNode(!0));g.appendChild(bd),bfHandled=!0}else _host?.log?.("warn",\`svg: backdrop-filter blur skipped on <\${tag}> - \${backdropNodes} nodes behind it; the panel rasterises instead\`)}else bfRaw&&bfRaw!=="none"&&_host?.log?.("warn",\`svg: backdrop-filter not reconstructed on <\${tag}> (\${bfTransformed?"rotated":bfPx===null?"not a plain blur()":"nothing behind it"}); the panel rasterises instead\`);let rasterReason=opts.rasterFallback!==!1?detectUnsupportedCss(el,style,{blend:!0,clipBasicShapes:clipHandled,dropShadow:!!dropShadows,cssFilter:!0,backdropBlur:bfHandled,conic:!0,maskImage:maskHandled}):null;if(rasterReason){let pxScale=scaleX*Math.max(1,d.dpi/96),pxW=Math.max(2,Math.min(MAX_RASTER_PX,Math.round(w*pxScale))),pxH=Math.max(2,Math.min(MAX_RASTER_PX,Math.round(h*pxScale))),prevOpacity=el.style.opacity;el.style.opacity="1";let dataUrl=null,scoped=opts.elementScopedRaster===!0,region=opts.regionImage?.(el)??null;if(region)dataUrl=region,el.style.opacity=prevOpacity;else try{dataUrl=await rasterizeNodeToDataUrl(el,pxW,pxH,void 0,opts._imprintSink,scoped)}finally{el.style.opacity=prevOpacity}if(dataUrl){_host?.log?.("info",\`svg: rasterised <\${tag}> \${scoped?"own paint":"subtree"} (unsupported \${rasterReason})\`);let img=document.createElementNS(NS5,"image");if(img.setAttribute("href",dataUrl),img.setAttribute("x",String(n2(x2))),img.setAttribute("y",String(n2(y))),img.setAttribute("width",String(n2(w))),img.setAttribute("height",String(n2(h))),img.setAttribute("preserveAspectRatio","none"),g.appendChild(img),!scoped)return;ownPaintRastered=!0}}let bgImgAll=ownPaintRastered||clipsBackgroundToText(style)?"none":style.backgroundImage,bgRgb=ownPaintRastered||clipsBackgroundToText(style)?null:parseCssColorFull(style.backgroundColor);if(bgRgb&&!drawPaddingBoxFill(NS5,g,style,{x:x2,y,w,h},radii,rgbaCss(bgRgb))&&g.appendChild(makeRoundedFill(NS5,x2,y,w,h,radii,uniform,rgbaCss(bgRgb))),await emitBackgroundLayers(NS5,g,defs,style,bgImgAll,x2,y,w,h,radii,uniform,()=>++uid,opts.remoteCssImages===!0),opts.noBoxShadow&&!ownPaintRastered&&tag!=="img"&&tag!=="svg")for(let sh of parseBoxShadow(style.boxShadow).reverse()){if(!sh.inset)continue;let col=parseCssColorFull(sh.color);if(!col)continue;let shrunk=t=>{let iw=w-2*(sh.spread+t),ih=h-2*(sh.spread+t);return iw<=0||ih<=0?"":roundedRectPath(x2+sh.x+sh.spread+t,y+sh.y+sh.spread+t,iw,ih,insetCorners(radii,sh.spread+t))},boxPath=roundedRectPath(x2,y,w,h,radii),rings=gaussianShadowRings(sh.blur,col[3]),steps=rings.length?rings.map(r=>({outerD:r.inner===null?boxPath:shrunk(r.inner),innerD:shrunk(r.outer),alpha:r.alpha})):[{outerD:boxPath,innerD:shrunk(0),alpha:col[3]}],cid=\`fcinsetring-\${++uid}\`,clip2=document.createElementNS(NS5,"clipPath");clip2.setAttribute("id",cid),clip2.setAttribute("clipPathUnits","userSpaceOnUse"),clip2.appendChild(makeRoundedFill(NS5,x2,y,w,h,radii,uniform,"#fff")),defs.appendChild(clip2);let ringG=document.createElementNS(NS5,"g");ringG.setAttribute("clip-path",\`url(#\${cid})\`);for(let st of steps){if(!st.outerD)continue;let p=document.createElementNS(NS5,"path");p.setAttribute("d",st.outerD+st.innerD),st.innerD&&p.setAttribute("fill-rule","evenodd"),p.setAttribute("fill",\`rgb(\${col[0]},\${col[1]},\${col[2]})\`),p.setAttribute("fill-opacity",String(Math.round(st.alpha*1e3)/1e3)),ringG.appendChild(p)}ringG.childNodes.length&&g.appendChild(ringG)}if(!opts.noBoxShadow&&!ownPaintRastered&&tag!=="img"&&tag!=="svg")for(let sh of parseBoxShadow(style.boxShadow).reverse()){if(!sh.inset)continue;let col=parseCssColorFull(sh.color);if(!col)continue;let iw=Math.max(0,w-2*sh.spread),ih=Math.max(0,h-2*sh.spread),iRadii=insetCorners(radii,sh.spread),pad=sh.blur*3+Math.abs(sh.x)+Math.abs(sh.y)+Math.abs(sh.spread)+8,ring=document.createElementNS(NS5,"path");if(ring.setAttribute("d",\`M\${n2(x2-pad)} \${n2(y-pad)}H\${n2(x2+w+pad)}V\${n2(y+h+pad)}H\${n2(x2-pad)}Z\`+roundedRectPath(x2+sh.x+sh.spread,y+sh.y+sh.spread,iw,ih,iRadii)),ring.setAttribute("fill-rule","evenodd"),ring.setAttribute("fill",\`rgb(\${col[0]},\${col[1]},\${col[2]})\`),col[3]<1&&ring.setAttribute("fill-opacity",String(col[3])),sh.blur>0){let fId=\`fcinset-\${++uid}\`,filt=document.createElementNS(NS5,"filter");filt.setAttribute("id",fId),filt.setAttribute("filterUnits","userSpaceOnUse"),filt.setAttribute("x",String(n2(x2-pad))),filt.setAttribute("y",String(n2(y-pad))),filt.setAttribute("width",String(n2(w+2*pad))),filt.setAttribute("height",String(n2(h+2*pad))),filt.setAttribute("color-interpolation-filters","sRGB");let fe=document.createElementNS(NS5,"feGaussianBlur");fe.setAttribute("stdDeviation",String(n2(sh.blur/2))),filt.appendChild(fe),defs.appendChild(filt),ring.setAttribute("filter",\`url(#\${fId})\`)}let cid=\`fcinsetclip-\${++uid}\`,clip2=document.createElementNS(NS5,"clipPath");clip2.setAttribute("id",cid),clip2.setAttribute("clipPathUnits","userSpaceOnUse"),clip2.appendChild(makeRoundedFill(NS5,x2,y,w,h,radii,uniform,"#fff")),defs.appendChild(clip2),ring.setAttribute("clip-path",\`url(#\${cid})\`),g.appendChild(ring)}let bSide=(wKey,cKey)=>{if(ownPaintRastered)return{bw:0,rgb:null};let bw=parseFloat(style[wKey])||0;return{bw,rgb:bw>0?parseCssColorFull(style[cKey]):null}},bT=bSide("borderTopWidth","borderTopColor"),bR=bSide("borderRightWidth","borderRightColor"),bB=bSide("borderBottomWidth","borderBottomColor"),bL=bSide("borderLeftWidth","borderLeftColor"),eqRgb=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]&&a[3]===b[3],rgbStr2=c=>\`rgb(\${c[0]},\${c[1]},\${c[2]})\`;if(bT.rgb&&bT.bw===bR.bw&&bT.bw===bB.bw&&bT.bw===bL.bw&&eqRgb(bT.rgb,bR.rgb)&&eqRgb(bT.rgb,bB.rgb)&&eqRgb(bT.rgb,bL.rgb)){let lw=bT.bw,r=uniform?makeSvgRect(NS5,x2+lw/2,y+lw/2,Math.max(0,w-lw),Math.max(0,h-lw),Math.max(0,uniform[0]-lw/2),"none",Math.max(0,uniform[1]-lw/2)):(()=>{let p=document.createElementNS(NS5,"path");return p.setAttribute("d",roundedRectPath(x2+lw/2,y+lw/2,Math.max(0,w-lw),Math.max(0,h-lw),insetCorners(radii,lw/2))),p.setAttribute("fill","none"),p})();r.setAttribute("stroke",rgbStr2(bT.rgb)),r.setAttribute("stroke-width",String(lw)),bT.rgb[3]<1&&r.setAttribute("stroke-opacity",String(bT.rgb[3]));let dash=borderDashArray(style.borderTopStyle,lw);dash&&(r.setAttribute("stroke-dasharray",dash.dash.join(" ")),dash.round&&r.setAttribute("stroke-linecap","round")),g.appendChild(r)}else if(!drawMixedBorder(NS5,g,style,{x:x2,y,w,h},radii,hasRadius,[bT,bR,bB,bL])){let edge=rect2=>{rect2.rgb[3]<1&&rect2.el.setAttribute("fill-opacity",String(rect2.rgb[3])),g.appendChild(rect2.el)};bT.rgb&&edge({rgb:bT.rgb,el:makeSvgRect(NS5,x2,y,w,bT.bw,0,rgbStr2(bT.rgb))}),bB.rgb&&edge({rgb:bB.rgb,el:makeSvgRect(NS5,x2,y+h-bB.bw,w,bB.bw,0,rgbStr2(bB.rgb))}),bL.rgb&&edge({rgb:bL.rgb,el:makeSvgRect(NS5,x2,y,bL.bw,h,0,rgbStr2(bL.rgb))}),bR.rgb&&edge({rgb:bR.rgb,el:makeSvgRect(NS5,x2+w-bR.bw,y,bR.bw,h,0,rgbStr2(bR.rgb))})}if(tag==="svg"){let clone=el.cloneNode(!0);stripCommentNodes(clone),unscopeStyleEls(clone),bakeNestedSvgPaint(el,clone,opts._textReport),style.color&&clone.setAttribute("color",style.color),clone.setAttribute("x",String(x2)),clone.setAttribute("y",String(y)),clone.setAttribute("width",String(w)),clone.setAttribute("height",String(h)),await inlineBlobUrlsInEl(clone),g.appendChild(clone);return}if(tag==="img"){let src=el.src||el.getAttribute("src")||"";if(src&&w>0&&h>0){let inlineSvg=null;try{inlineSvg=await inlineSvgFromImg(src)}catch{inlineSvg=null}if(inlineSvg){if(await inlineBlobUrlsInEl(inlineSvg),!inlineSvg.getAttribute("viewBox")){let iw=parseFloat(inlineSvg.getAttribute("width")),ih=parseFloat(inlineSvg.getAttribute("height"));iw>0&&ih>0&&inlineSvg.setAttribute("viewBox",\`0 0 \${iw} \${ih}\`)}if(inlineSvg.setAttribute("x",String(x2)),inlineSvg.setAttribute("y",String(y)),inlineSvg.setAttribute("width",String(w)),inlineSvg.setAttribute("height",String(h)),!inlineSvg.getAttribute("preserveAspectRatio")){let vb=(inlineSvg.getAttribute("viewBox")||"").trim().split(/[\\s,]+/).map(Number),exact=vb.length===4&&vb[2]>0&&vb[3]>0?exactFittedRect(style,vb[2],vb[3],x2,y,w,h):null;if(exact){if(inlineSvg.setAttribute("x",String(exact.x)),inlineSvg.setAttribute("y",String(exact.y)),inlineSvg.setAttribute("width",String(exact.w)),inlineSvg.setAttribute("height",String(exact.h)),inlineSvg.setAttribute("preserveAspectRatio","none"),style.objectFit==="cover"){let clipId=\`svgfit-\${++uid}\`,cp2=document.createElementNS(NS5,"clipPath");cp2.setAttribute("id",clipId);let r=document.createElementNS(NS5,"rect");r.setAttribute("x",String(x2)),r.setAttribute("y",String(y)),r.setAttribute("width",String(w)),r.setAttribute("height",String(h)),cp2.appendChild(r),defs.appendChild(cp2),inlineSvg.setAttribute("clip-path",\`url(#\${clipId})\`)}}else{let meetSlice=style.objectFit==="cover"?"slice":"meet";inlineSvg.setAttribute("preserveAspectRatio",\`\${preserveAspectRatioAlign(style.objectPosition)} \${meetSlice}\`)}}g.appendChild(inlineSvg);return}try{let dataUrl0=await inlinePicture(src,opts._ingredientSink),dataUrlF=await bakeImageFilter(el,dataUrl0,style.filter),rOptIn=opts.rasterDpi>0,rDpi=rOptIn?opts.rasterDpi:d.dpi,dataUrl=await downscaleRasterForBox(el,dataUrlF,Math.max(w,h),rDpi,rOptIn?1:2,rOptIn?"auto":"png"),isCircle=Math.min(parseCssLen(style.borderTopLeftRadius,w),parseCssLen(style.borderTopRightRadius,w),parseCssLen(style.borderBottomLeftRadius,w),parseCssLen(style.borderBottomRightRadius,w))>=Math.min(w,h)*.45,img=document.createElementNS(NS5,"image");if(img.setAttribute("href",dataUrl),img.setAttribute("x",String(x2)),img.setAttribute("y",String(y)),img.setAttribute("width",String(w)),img.setAttribute("height",String(h)),isCircle){let clipId=\`imgclip-\${++uid}\`,cp2=document.createElementNS(NS5,"clipPath");cp2.setAttribute("id",clipId);let circle=document.createElementNS(NS5,"circle");circle.setAttribute("cx",String(x2+w/2)),circle.setAttribute("cy",String(y+h/2)),circle.setAttribute("r",String(Math.min(w,h)/2)),cp2.appendChild(circle),defs.appendChild(cp2),img.setAttribute("clip-path",\`url(#\${clipId})\`),img.setAttribute("preserveAspectRatio","xMidYMid slice")}else if(style.objectFit==="cover"||style.objectFit==="contain"){let exact=exactFittedRect(style,el.naturalWidth||0,el.naturalHeight||0,x2,y,w,h);if(exact){if(img.setAttribute("x",String(exact.x)),img.setAttribute("y",String(exact.y)),img.setAttribute("width",String(exact.w)),img.setAttribute("height",String(exact.h)),img.setAttribute("preserveAspectRatio","none"),style.objectFit==="cover"){let clipId=\`imgfit-\${++uid}\`,cp2=document.createElementNS(NS5,"clipPath");cp2.setAttribute("id",clipId);let r=document.createElementNS(NS5,"rect");r.setAttribute("x",String(x2)),r.setAttribute("y",String(y)),r.setAttribute("width",String(w)),r.setAttribute("height",String(h)),cp2.appendChild(r),defs.appendChild(cp2),img.setAttribute("clip-path",\`url(#\${clipId})\`)}}else style.objectFit==="cover"?img.setAttribute("preserveAspectRatio",\`\${preserveAspectRatioAlign(style.objectPosition)} slice\`):img.setAttribute("preserveAspectRatio",\`\${preserveAspectRatioAlign(style.objectPosition)} meet\`)}g.appendChild(img)}catch{}}return}let clipsOverflow=style.overflowX&&style.overflowX!=="visible"||style.overflowY&&style.overflowY!=="visible",spillsBox=(el.scrollWidth||0)>(el.clientWidth||0)+1||(el.scrollHeight||0)>(el.clientHeight||0)+1,contentG=g,ovClipId=null,ovBounds=null,clipCandidate=!!clipsOverflow&&(hasRadius||spillsBox);clipCandidate&&(ovClipId=\`fcovclip-\${++uid}\`,contentG=document.createElementNS(NS5,"g"),g.appendChild(contentG),ovBounds=newBounds());let finaliseOverflowClip=()=>{if(!ovClipId)return;let maxR=hasRadius?Math.max(radii.topLeft[0],radii.topLeft[1],radii.topRight[0],radii.topRight[1],radii.bottomRight[0],radii.bottomRight[1],radii.bottomLeft[0],radii.bottomLeft[1]):0,b=ovBounds,touchesEdge=b?.any?b.minX<x2+maxR||b.minY<y+maxR||b.maxX>x2+w-maxR||b.maxY>y+h-maxR:!1;if(spillsBox||hasRadius&&touchesEdge){let clip2=document.createElementNS(NS5,"clipPath");clip2.setAttribute("id",ovClipId),clip2.setAttribute("clipPathUnits","userSpaceOnUse"),clip2.appendChild(makeRoundedFill(NS5,x2,y,w,h,radii,uniform,"#fff")),defs.appendChild(clip2),contentG.setAttribute("clip-path",\`url(#\${ovClipId})\`);return}for(let ref of Array.from(rootG.querySelectorAll(\`[clip-path="url(#\${ovClipId})"]\`)))ref.removeAttribute("clip-path");if(contentG!==g&&contentG.parentNode===g){for(;contentG.firstChild;)g.insertBefore(contentG.firstChild,contentG);contentG.remove()}},ownFrame=null,childClipBox=clipCandidate?intersectRect(cb,{x:x2,y,w,h}):cb,childCtx={frame:ctx.frame,clips:ctx.clips,clipBox:childClipBox,bounds:ovBounds??ctx.bounds};stackingOrder&&(createsCtx?(ownFrame={content:contentG,anchor:contentG===g?g.lastChild:null,neg:[],z0:[],pos:[]},childCtx={frame:ownFrame,clips:[],clipBox:childClipBox,bounds:ovBounds??ctx.bounds}):childCtx={frame:ctx.frame,clips:ovClipId?ctx.clips.concat(ovClipId):ctx.clips,clipBox:childClipBox,bounds:ovBounds??ctx.bounds});let negCursor=contentG.lastChild,kids=stackingOrder&&isFlexOrGridContainer(style.display)?orderModifiedChildren(renderedChildren(el),c=>Number.parseInt(window.getComputedStyle(c).order||"0",10)||0):renderedChildren(el),visitThroughInline=async wrapper=>{opts.inlineDecorations===!0&&paintInlineBox(NS5,contentG,wrapper,rootRect);for(let c of renderedChildren(wrapper))hasOwnBox(c)?await visitSvgNode(c,contentG,childCtx):await visitThroughInline(c)};for(let child of kids)hasOwnBox(child)?await visitSvgNode(child,contentG,childCtx):await visitThroughInline(child);let sr=el.shadowRoot;if(sr&&await emitInlineTextSvg(textContext,NS5,sr,style,rootRect,contentG),await emitInlineTextSvg(textContext,NS5,el,style,rootRect,contentG),tag==="canvas"){let twin=typeof el.__lollyVectorTwin=="function"?await vectorTwinEl(el,()=>\`tw\${++uid}-\`):null,region=twin?null:opts.regionImage?.(el)??null;if(region)contentG.appendChild(regionImageEl(NS5,region,x2,y,w,h));else if(twin)twin.setAttribute("x",String(n2(x2))),twin.setAttribute("y",String(n2(y))),twin.setAttribute("width",String(n2(w))),twin.setAttribute("height",String(n2(h))),twin.setAttribute("preserveAspectRatio","none"),style.color&&twin.setAttribute("color",style.color),contentG.appendChild(twin);else try{let url=el.toDataURL("image/png");if(url&&url.length>30){let im=document.createElementNS(NS5,"image");im.setAttribute("href",url),im.setAttribute("x",String(n2(x2))),im.setAttribute("y",String(n2(y))),im.setAttribute("width",String(n2(w))),im.setAttribute("height",String(n2(h))),im.setAttribute("preserveAspectRatio","none"),contentG.appendChild(im)}}catch(e){_host?.log?.("warn",\`svg: <canvas> could not be read (tainted?) - \${e.message}\`)}}if(opts.regionImage&&(tag==="video"||tag==="iframe"||tag==="embed"||tag==="object")){let region=opts.regionImage(el);region&&contentG.appendChild(regionImageEl(NS5,region,x2,y,w,h))}if(await emitControlPaint(el,tag,style,contentG),await svgPseudoContent(NS5,contentG,rootRect,el,vectorText,defs,()=>++uid,opts._textReport,stackingOrder&&childCtx.frame?z=>{let pg=document.createElementNS(NS5,"g");return place(pg,{createsContext:!1,reason:"",layer:z<0?2:z>0?7:6,z,order:0},childCtx,contentG),pg}:void 0,pg=>{contentG.insertBefore(pg,negCursor?negCursor.nextSibling:contentG.firstChild),negCursor=pg}),ownFrame){let f=ownFrame,first=f.anchor?f.anchor.nextSibling:f.content.firstChild;for(let u of sortUnits(f.neg))f.content.insertBefore(u.g,first);for(let u of f.z0)f.content.appendChild(u.g);for(let u of sortUnits(f.pos))f.content.appendChild(u.g)}finaliseOverflowClip()}await visitSvgNode(node,rootG,{frame:null,clips:[]});for(let i2=0;i2<topLayerQueue.length;i2++){let el=topLayerQueue[i2];inTopLayerPass.add(el),emitBackdrop(NS5,rootG,rootRect,el),await visitSvgNode(el,rootG,{frame:null,clips:[]},{forceContext:!0})}tiltedRasters&&_host?.log?.("info",\`svg: \${tiltedRasters} tilted element\${tiltedRasters===1?"":"s"} embedded as images (SVG has no perspective transform; every untilted layer stayed vector)\`),portableSvgPaint(svgEl),opts.compactPaths&&compactSvgPaths(svgEl),motion?.finish(svgEl,defs,node);let xml=injectSvgMeta(new XMLSerializer().serializeToString(svgEl),opts.meta);try{let err2=new DOMParser().parseFromString(xml,"image/svg+xml").getElementsByTagName("parsererror")[0];if(err2){let detail=(err2.textContent||"").replace(/\\s+/g," ").trim().slice(0,300);throw new Error(\`renderSvgFromHtml produced XML that does not parse: \${detail}\`)}}catch(e){throw e instanceof Error?e:new Error(String(e))}return new Blob([\`<?xml version="1.0" standalone="no"?>
 \`+xml],{type:"image/svg+xml"})}function renderedChildren(el){let sr=el.shadowRoot;return sr?Array.from(sr.children):el.tagName.toLowerCase()==="slot"?el.assignedElements?.({flatten:!0})??[]:Array.from(el.children)}function hasOwnBox(child){return window.getComputedStyle(child).display!=="inline"||isReplaced(child)}function establishesAbsContainingBlock(cs){if(cs.position!=="static")return!0;let s=cs;if(cs.transform&&cs.transform!=="none")return!0;for(let k of["translate","rotate","scale"]){let v=s[k];if(v&&v!=="none")return!0}if(cs.perspective&&cs.perspective!=="none"||cs.filter&&cs.filter!=="none")return!0;let backdrop=s.backdropFilter??s.webkitBackdropFilter;if(backdrop&&backdrop!=="none"||/\\b(transform|perspective|filter|backdrop-filter|contain|translate|rotate|scale)\\b/.test(cs.willChange||"")||/\\b(paint|layout|strict|content)\\b/.test(cs.contain||""))return!0;let cv=s.contentVisibility;return cv==="auto"||cv==="hidden"}function pseudoDescriptor(el,name){let ps=window.getComputedStyle(el,name),content=ps.content;if(!content||content==="none"||content==="normal"||ps.position!=="absolute"||ps.display==="none"||ps.visibility==="hidden"||!(parseFloat(ps.opacity||"1")>0))return null;let w=parseFloat(ps.width)||0,h=parseFloat(ps.height)||0,bg=parseCssColorFull(ps.backgroundColor),bgImage=ps.backgroundImage&&ps.backgroundImage!=="none"?ps.backgroundImage:null,m=content.match(/^["'](.*)["']$/s),text2=applyTextTransform(m?m[1]:"",ps.textTransform);if(!text2.trim()&&!((bg||bgImage)&&w>.5&&h>.5))return null;let cb=el;for(;cb&&!establishesAbsContainingBlock(window.getComputedStyle(cb));)cb=cb.parentElement;cb=cb||el;let cbRect=cb.getBoundingClientRect(),cbStyle=window.getComputedStyle(cb),ox=cbRect.left+(parseFloat(cbStyle.borderLeftWidth)||0),oy=cbRect.top+(parseFloat(cbStyle.borderTopWidth)||0),left=parseFloat(ps.left),top=parseFloat(ps.top),{radii,uniform}=resolveRadii(ps,w,h),mat=parseCssMatrix(ps.transform),x2=ox+(Number.isFinite(left)?left:0)+(mat?mat.e:0),y=oy+(Number.isFinite(top)?top:0)+(mat?mat.f:0),linear=mat&&!(Math.abs(mat.a-1)<1e-6&&Math.abs(mat.b)<1e-6&&Math.abs(mat.c)<1e-6&&Math.abs(mat.d-1)<1e-6)?{a:mat.a,b:mat.b,c:mat.c,d:mat.d,e:0,f:0}:null;return{text:text2,bg,bgImage,radii,uniform,w,h,ps,x:x2,y,mat:linear}}async function emitBackgroundLayers(NS5,g,defs,style,bgImage,x2,y,w,h,radii,uniform,nextId,remote=!1){let bgLayers=(bgImage&&bgImage!=="none"?splitCssArgs(bgImage):[]).map((value,idx)=>({value:value.trim(),idx})).filter(l=>l.value&&l.value!=="none"),layerProp=(list,i2,fallback)=>{let parts=splitCssArgs(list||"").filter(p=>p!=="");return parts.length?parts[i2%parts.length]:fallback};for(let{value:bgImg,idx:layerIdx}of bgLayers.slice().reverse()){let bgSize=layerProp(style.backgroundSize,layerIdx,"auto"),bgPosition=layerProp(style.backgroundPosition,layerIdx,"0% 0%"),bgRepeat=layerProp(style.backgroundRepeat,layerIdx,"repeat"),gid=nextId(),area={w:Math.max(0,w-num2(style,"borderLeftWidth")-num2(style,"borderRightWidth")),h:Math.max(0,h-num2(style,"borderTopWidth")-num2(style,"borderBottomWidth"))},ax=x2+num2(style,"borderLeftWidth"),ay=y+num2(style,"borderTopWidth"),gradPl=placeBackground(bgSize,bgPosition,bgRepeat,area,null),gradTiles=!!(gradPl&&gradPl.w>.5&&gradPl.h>.5&&(gradPl.repeatX||gradPl.repeatY)&&(gradPl.w<area.w-.5||gradPl.h<area.h-.5)),gradEl=gradTiles?buildLinearGradientEl(NS5,bgImg,0,0,gradPl.w,gradPl.h,gid)||buildRadialGradientEl(NS5,bgImg,0,0,gradPl.w,gradPl.h,gid):buildLinearGradientEl(NS5,bgImg,x2,y,w,h,gid)||buildRadialGradientEl(NS5,bgImg,x2,y,w,h,gid),conicPl=gradEl?null:placeBackground(bgSize,bgPosition,bgRepeat,area,null),conicTiles=!!(conicPl&&conicPl.w>0&&conicPl.h>0&&(conicPl.repeatX||conicPl.repeatY)&&(conicPl.w<area.w-.5||conicPl.h<area.h-.5)),conic=gradEl?null:parseConicGradient(bgImg,conicTiles?conicPl.w:w,conicTiles?conicPl.h:h);if(gradEl&&gradTiles){let pid=\`fcgradpat-\${nextId()}\`,pat=document.createElementNS(NS5,"pattern");pat.setAttribute("id",pid),pat.setAttribute("patternUnits","userSpaceOnUse"),pat.setAttribute("x",String(n2(ax+(gradPl.repeatX?gradPl.x%gradPl.w:gradPl.x)))),pat.setAttribute("y",String(n2(ay+(gradPl.repeatY?gradPl.y%gradPl.h:gradPl.y)))),pat.setAttribute("width",String(n2(gradPl.repeatX?gradPl.w:Math.max(gradPl.w,area.w)))),pat.setAttribute("height",String(n2(gradPl.repeatY?gradPl.h:Math.max(gradPl.h,area.h))));let cell=document.createElementNS(NS5,"rect");cell.setAttribute("x","0"),cell.setAttribute("y","0"),cell.setAttribute("width",String(n2(gradPl.w))),cell.setAttribute("height",String(n2(gradPl.h))),cell.setAttribute("fill",\`url(#svggrad-\${gid})\`),defs.appendChild(gradEl),pat.appendChild(cell),defs.appendChild(pat),g.appendChild(makeRoundedFill(NS5,x2,y,w,h,radii,uniform,\`url(#\${pid})\`))}else if(gradEl)defs.appendChild(gradEl),g.appendChild(makeRoundedFill(NS5,x2,y,w,h,radii,uniform,\`url(#svggrad-\${gid})\`));else if(conic&&conicTiles&&conicPl){let tile=conicFanEl(NS5,conic,0,0,conicPl.w,conicPl.h,gid);if(tile){let pid=\`fcconicpat-\${nextId()}\`,pat=document.createElementNS(NS5,"pattern");pat.setAttribute("id",pid),pat.setAttribute("patternUnits","userSpaceOnUse"),pat.setAttribute("x",String(n2(ax+(conicPl.repeatX?conicPl.x%conicPl.w:conicPl.x)))),pat.setAttribute("y",String(n2(ay+(conicPl.repeatY?conicPl.y%conicPl.h:conicPl.y)))),pat.setAttribute("width",String(n2(conicPl.repeatX?conicPl.w:Math.max(conicPl.w,area.w)))),pat.setAttribute("height",String(n2(conicPl.repeatY?conicPl.h:Math.max(conicPl.h,area.h)))),pat.appendChild(tile),defs.appendChild(pat),g.appendChild(makeRoundedFill(NS5,x2,y,w,h,radii,uniform,\`url(#\${pid})\`))}}else if(conic){let fan=conicFanEl(NS5,conic,x2,y,w,h,gid);if(fan){let cid=\`fcconic-\${nextId()}\`,clip2=document.createElementNS(NS5,"clipPath");clip2.setAttribute("id",cid),clip2.setAttribute("clipPathUnits","userSpaceOnUse"),clip2.appendChild(makeRoundedFill(NS5,x2,y,w,h,radii,uniform,"#fff")),defs.appendChild(clip2),fan.setAttribute("clip-path",\`url(#\${cid})\`),g.appendChild(fan)}}else{let bgUrl=firstCssUrl(bgImg),href=bgUrl?await cssUrlToHrefOrRemote(bgUrl,remote):null;if(href){let pl=placeBackground(bgSize,bgPosition,bgRepeat,area,await intrinsicSize(href)),cid=\`fcbgclip-\${nextId()}\`,clip2=document.createElementNS(NS5,"clipPath");if(clip2.setAttribute("id",cid),clip2.setAttribute("clipPathUnits","userSpaceOnUse"),clip2.appendChild(makeRoundedFill(NS5,x2,y,w,h,radii,uniform,"#fff")),defs.appendChild(clip2),pl.w>0&&pl.h>0&&(pl.repeatX||pl.repeatY)){let pid=\`fcbgpat-\${nextId()}\`,pat=document.createElementNS(NS5,"pattern");pat.setAttribute("id",pid),pat.setAttribute("patternUnits","userSpaceOnUse"),pat.setAttribute("x",String(n2(ax+(pl.repeatX?pl.x%pl.w:pl.x)))),pat.setAttribute("y",String(n2(ay+(pl.repeatY?pl.y%pl.h:pl.y)))),pat.setAttribute("width",String(n2(pl.repeatX?pl.w:Math.max(pl.w,area.w)))),pat.setAttribute("height",String(n2(pl.repeatY?pl.h:Math.max(pl.h,area.h))));let pim=document.createElementNS(NS5,"image");pim.setAttribute("href",href),pim.setAttribute("x","0"),pim.setAttribute("y","0"),pim.setAttribute("width",String(n2(pl.w))),pim.setAttribute("height",String(n2(pl.h))),pim.setAttribute("preserveAspectRatio","none"),pat.appendChild(pim),defs.appendChild(pat);let fillRect=makeRoundedFill(NS5,x2,y,w,h,radii,uniform,\`url(#\${pid})\`);g.appendChild(fillRect)}else if(pl.w>0&&pl.h>0){let im=document.createElementNS(NS5,"image");im.setAttribute("href",href),im.setAttribute("x",String(n2(ax+pl.x))),im.setAttribute("y",String(n2(ay+pl.y))),im.setAttribute("width",String(n2(pl.w))),im.setAttribute("height",String(n2(pl.h))),im.setAttribute("preserveAspectRatio","none"),im.setAttribute("clip-path",\`url(#\${cid})\`),g.appendChild(im)}}}}}async function svgPseudoContent(NS5,parentG,rootRect,el,vectorText,defs,nextId,textReport,defer,negInsert){for(let name of["::before","::after"]){let ds=pseudoDescriptor(el,name);if(!ds)continue;let x2=ds.x-rootRect.left,y=ds.y-rootRect.top,zRaw=(ds.ps.zIndex||"auto").trim(),z=zRaw==="auto"?0:Number.parseInt(zRaw,10)||0,parentG_;if(defer?parentG_=defer(z):z<0&&negInsert?(parentG_=document.createElementNS(NS5,"g"),negInsert(parentG_)):parentG_=parentG,ds.mat){let o=String(ds.ps.transformOrigin||"").split(" ").map(parseFloat),pivotX=x2+(Number.isFinite(o[0])?o[0]:ds.w/2),pivotY=y+(Number.isFinite(o[1])?o[1]:ds.h/2),tg=document.createElementNS(NS5,"g");tg.setAttribute("transform",matToSvg(matAboutPivot(ds.mat,pivotX,pivotY))),parentG_.appendChild(tg),parentG_=tg}if(ds.bg&&ds.w>.5&&ds.h>.5){let f=ds.bg[3]<1?\`rgba(\${ds.bg[0]},\${ds.bg[1]},\${ds.bg[2]},\${ds.bg[3]})\`:\`rgb(\${ds.bg[0]},\${ds.bg[1]},\${ds.bg[2]})\`;parentG_.appendChild(makeRoundedFill(NS5,x2,y,ds.w,ds.h,ds.radii,ds.uniform,f))}if(ds.bgImage&&ds.w>.5&&ds.h>.5&&await emitBackgroundLayers(NS5,parentG_,defs,ds.ps,ds.bgImage,x2,y,ds.w,ds.h,ds.radii,ds.uniform,nextId),!ds.text.trim())continue;let fontSizePx=parseFloat(ds.ps.fontSize)||16,vf=vectorText&&_host?.text?await resolveVectorFont(ds.ps,ds.text,el):null,fontUrl=vf?.url??null,col=parseCssColorFull(ds.ps.color),fillAttr=col?\`rgb(\${col[0]},\${col[1]},\${col[2]})\`:null,alphaAttr=col&&col[3]<1?String(col[3]):null,lineH=parseFloat(ds.ps.lineHeight)||fontSizePx*1.2,strokeAttrs=textStrokeAttrs(ds.ps,parseCssColorFull),rtl=ds.ps.direction==="rtl",ordered=rtl||hasRtlText(ds.text),placed=!1;if(vectorText&&canVectoriseText(ds.ps,fontUrl,!!_host?.text))try{let shaped=await _host.text.toPath({text:ds.text,fontUrl,fontSize:fontSizePx,variations:vf.variations,fallbackFonts:vf.fallbacks,...ordered?{direction:rtl?"rtl":"ltr"}:{}}),{d,notdef,advanceWidth}=shaped;if(d&&!notdef){recordTextEmission(textReport,ds.ps.fontFamily,"outlined",vf,shaped);let{ascent,descent}=fontMetricsPx(ds.ps,fontSizePx),by=textBaselineY(y,lineH,ascent,descent),p=document.createElementNS(NS5,"path");p.setAttribute("d",d),p.setAttribute("transform",\`translate(\${n2(rtl?x2+ds.w-advanceWidth:x2)},\${n2(by)})\`),fillAttr&&p.setAttribute("fill",fillAttr),alphaAttr&&p.setAttribute("fill-opacity",alphaAttr);for(let[k,v]of strokeAttrs)p.setAttribute(k,v);parentG_.appendChild(p),placed=!0}}catch(e){_host?.log?.("warn",\`svg: pseudo text-to-path failed - \${e.message}\`)}if(!placed){let t=document.createElementNS(NS5,"text");t.setAttribute("x",String(n2(rtl?x2+ds.w:x2))),rtl&&t.setAttribute("direction","rtl"),t.setAttribute("y",String(n2(y))),t.setAttribute("dominant-baseline","text-before-edge"),t.setAttribute("font-size",ds.ps.fontSize),t.setAttribute("font-weight",ds.ps.fontWeight),t.setAttribute("font-style",ds.ps.fontStyle),t.setAttribute("font-family",exportFontFamily(ds.ps.fontFamily)),recordTextEmission(textReport,ds.ps.fontFamily,"live"),fillAttr&&t.setAttribute("fill",fillAttr),alphaAttr&&t.setAttribute("fill-opacity",alphaAttr);for(let[k,v]of strokeAttrs)t.setAttribute(k,v);t.textContent=ds.text,parentG_.appendChild(t)}}}function buildDropShadowFilterEl(NS5,shadows,id,box2){let filt=document.createElementNS(NS5,"filter");filt.setAttribute("id",id);let reach=shadows.reduce((n,sh)=>Math.max(n,sh.blur*3+Math.abs(sh.dx)+Math.abs(sh.dy)),0)+8;box2?(filt.setAttribute("filterUnits","userSpaceOnUse"),filt.setAttribute("x",String(n2(box2.x-reach))),filt.setAttribute("y",String(n2(box2.y-reach))),filt.setAttribute("width",String(n2(box2.w+2*reach))),filt.setAttribute("height",String(n2(box2.h+2*reach)))):(filt.setAttribute("x","-50%"),filt.setAttribute("y","-50%"),filt.setAttribute("width","200%"),filt.setAttribute("height","200%")),filt.setAttribute("color-interpolation-filters","sRGB");for(let sh of shadows){let fe=document.createElementNS(NS5,"feDropShadow");fe.setAttribute("dx",String(n2(sh.dx))),fe.setAttribute("dy",String(n2(sh.dy))),fe.setAttribute("stdDeviation",String(n2(sh.blur)));let col=parseCssColorFull(sh.color);col?(fe.setAttribute("flood-color",\`rgb(\${col[0]},\${col[1]},\${col[2]})\`),fe.setAttribute("flood-opacity",String(col[3]))):fe.setAttribute("flood-color",sh.color),filt.appendChild(fe)}return filt}var BACKDROP_MAX_NODES=400;async function rasterizeNodeToDataUrl(el,pxW,pxH,bg,imprint,ownPaintOnly,padPx=0){let r=el.getBoundingClientRect(),cssW=r.width,cssH=r.height;if(cssW<.5||cssH<.5||pxW<2||pxH<2)return null;let pad=Math.max(0,Math.round(padPx)),lib=await getDomToImage(),restore=await swapBlobUrls(el);try{let canvas=await lib.toCanvas(el,{width:pxW+2*pad,height:pxH+2*pad,...ownPaintOnly?{filter:n=>n===el}:{},style:{transform:\`translate(\${pad}px, \${pad}px) scale(\${pxW/cssW}, \${pxH/cssH})\`,transformOrigin:"top left",width:\`\${cssW}px\`,height:\`\${cssH}px\`,left:"0",top:"0",margin:"0",...bg?{background:bg}:{}}});return imprintEmbedCanvas(canvas,imprint),canvas.toDataURL("image/png")}catch(e){return _host?.log?.("warn",\`vector export: node rasterise fallback failed - \${e.message}\`),null}finally{restore()}}async function rasterizePosedNodeToDataUrl(el,scale,imprint,padCss=0,origin={left:0,top:0}){let aabb=el.getBoundingClientRect(),at=originNow(origin),cssW=el.offsetWidth||aabb.width,cssH=el.offsetHeight||aabb.height;if(!(cssW>.5&&cssH>.5)||!(aabb.width>.5&&aabb.height>.5))return null;let style=window.getComputedStyle(el),posed=posedLocalMatrix(style,cssW,cssH);if(!posed)return null;let pad=Math.max(0,Math.round(padCss*scale)),s=Math.max(.05,scale),outW=Math.min(MAX_RASTER_PX,Math.max(2,Math.round(posed.w*s))),outH=Math.min(MAX_RASTER_PX,Math.max(2,Math.round(posed.h*s))),lib=await getDomToImage(),restore=await swapBlobUrls(el);try{let canvas=await lib.toCanvas(el,{width:outW+2*pad,height:outH+2*pad,style:{transform:\`translate(\${(pad-posed.x*s).toFixed(3)}px, \${(pad-posed.y*s).toFixed(3)}px) scale(\${(outW/posed.w).toFixed(6)}, \${(outH/posed.h).toFixed(6)}) \${posed.css}\`,transformOrigin:"top left",width:\`\${cssW}px\`,height:\`\${cssH}px\`,left:"0",top:"0",margin:"0"}});return imprintEmbedCanvas(canvas,imprint),{dataUrl:canvas.toDataURL("image/png"),x:aabb.left-at.left-padCss,y:aabb.top-at.top-padCss,w:aabb.width+2*padCss,h:aabb.height+2*padCss}}catch(e){return _host?.log?.("warn",\`vector export: posed node rasterise failed - \${e.message}\`),null}finally{restore()}}function posedLocalMatrix(style,cssW,cssH){let raw=(style.transform||"").trim();if(!raw||raw==="none")return null;try{let[ox,oy]=transformOriginPx(style,cssW,cssH),M2=new DOMMatrix(raw),local=new DOMMatrix().translate(ox,oy).multiply(M2).translate(-ox,-oy),minX=1/0,minY=1/0,maxX=-1/0,maxY=-1/0;for(let[px,py]of[[0,0],[cssW,0],[0,cssH],[cssW,cssH]]){let p=local.transformPoint(new DOMPoint(px,py,0,1));if(!(p.w>1e-6))return null;let x2=p.x/p.w,y=p.y/p.w;x2<minX&&(minX=x2),x2>maxX&&(maxX=x2),y<minY&&(minY=y),y>maxY&&(maxY=y)}let w=maxX-minX,h=maxY-minY;return!(w>.5&&h>.5)||!Number.isFinite(w)||!Number.isFinite(h)?null:{css:local.toString(),x:minX,y:minY,w,h}}catch{return null}}function transformOriginPx(style,cssW,cssH){let parts=(style.transformOrigin||"50% 50%").trim().split(/\\s+/),one=(v,extent,fallback)=>{if(!v)return fallback;let n=parseFloat(v);return Number.isFinite(n)?v.endsWith("%")?n/100*extent:n:fallback};return[one(parts[0],cssW,cssW/2),one(parts[1],cssH,cssH/2)]}async function bakeImageFilter(imgEl,dataUrl,filterStr){if(!filterStr||filterStr==="none")return dataUrl;try{let img=imgEl&&imgEl.naturalWidth>0?imgEl:null;img||(img=await new Promise((res,rej)=>{let i2=new Image;i2.onload=()=>res(i2),i2.onerror=rej,i2.src=dataUrl}));let w=img.naturalWidth,h=img.naturalHeight;if(!(w>0&&h>0))return dataUrl;let canvas=document.createElement("canvas");canvas.width=w,canvas.height=h;let ctx=canvas.getContext("2d");return!ctx||!("filter"in ctx)?dataUrl:(ctx.filter=filterStr,ctx.drawImage(img,0,0,w,h),canvas.toDataURL("image/png"))}catch{return dataUrl}}async function downscaleRasterForBox(imgEl,dataUrl,boxLongCss,dpi,floor=2,embed="png"){if(!(boxLongCss>0)||dataUrl.startsWith("data:image/svg"))return dataUrl;try{let img=imgEl&&imgEl.naturalWidth>0?imgEl:null;img||(img=await new Promise((res,rej)=>{let i2=new Image;i2.onload=()=>res(i2),i2.onerror=rej,i2.src=dataUrl}));let nw=img.naturalWidth,nh=img.naturalHeight;if(!(nw>0&&nh>0))return dataUrl;let factor=Math.max(floor,(dpi>0?dpi:96)/96),capLong=Math.max(256,Math.ceil(boxLongCss*factor)),srcLong=Math.max(nw,nh);if(srcLong<=capLong*1.15)return dataUrl;let scale=capLong/srcLong,dw=Math.max(1,Math.round(nw*scale)),dh=Math.max(1,Math.round(nh*scale)),canvas=document.createElement("canvas");canvas.width=dw,canvas.height=dh;let ctx=canvas.getContext("2d");if(!ctx)return dataUrl;if(ctx.imageSmoothingEnabled=!0,ctx.imageSmoothingQuality="high",ctx.drawImage(img,0,0,dw,dh),embed==="auto"&&isCanvasOpaque(ctx,dw,dh)){let webp=canvas.toDataURL("image/webp",.85);if(webp.startsWith("data:image/webp"))return webp}return canvas.toDataURL("image/png")}catch{return dataUrl}}function isCanvasOpaque(ctx,w,h){try{let d=ctx.getImageData(0,0,w,h).data;for(let i2=3;i2<d.length;i2+=4)if(d[i2]!==255)return!1;return!0}catch{return!1}}async function inlineSvgFromImg(src){if(!src)return null;let text2=null;if(/^data:/i.test(src)){if(!/^data:(image\\/svg|text\\/|application\\/(xml|svg))/i.test(src))return null;let comma=src.indexOf(","),header=src.slice(0,comma),body=src.slice(comma+1);text2=/;base64/i.test(header)?new TextDecoder().decode(Uint8Array.from(atob(body),c=>c.charCodeAt(0))):decodeURIComponent(body)}else{let blob;try{let resp=await fetch(src);if(!resp.ok)return null;blob=await resp.blob()}catch{return null}if(/^image\\/(png|jpe?g|webp|gif|avif|bmp|x-icon|vnd)/i.test(blob.type||""))return null;try{text2=await blob.text()}catch{return null}}if(!text2||!/<svg[\\s>]/i.test(text2))return null;let svg=new DOMParser().parseFromString(text2,"image/svg+xml").documentElement;return svg?.tagName&&svg.tagName.toLowerCase()==="svg"?(namespaceInlinedSvgIds(svg,inlineIdKey(src,text2)),svg):null}async function inlineBlobUrlsInEl(el){let candidates=el.querySelectorAll("image, img");await Promise.all([...candidates].map(async img=>{for(let attr of["href","src"]){let url=img.getAttribute(attr);if(url?.startsWith("blob:"))try{img.setAttribute(attr,await blobToDataUrl(url))}catch{}}}))}init_define_import_meta_env();var NS3="http://www.w3.org/2000/svg",REGION="lolly-region:",n4=v=>Math.round(v*1e4)/1e4;async function finishPageVector(o){let shot=await loadImage(\`data:image/png;base64,\${o.shot}\`),sw=shot.naturalWidth/o.scale,sh=shot.naturalHeight/o.scale,doc=new DOMParser().parseFromString(o.svg,"image/svg+xml"),filled=0,dropped=0;for(let im of Array.from(doc.getElementsByTagNameNS(NS3,"image"))){let href=im.getAttribute("href")||"";if(!href.startsWith(REGION))continue;let[rx,ry,rw,rh]=href.slice(REGION.length).split(",").map(Number),x0=Math.max(0,rx),y0=Math.max(0,ry),x1=Math.min(sw,rx+rw),y1=Math.min(sh,ry+rh);if(!(x1-x0>=.5&&y1-y0>=.5)){im.remove(),dropped++;continue}let c=document.createElement("canvas");c.width=Math.max(1,Math.round((x1-x0)*o.scale)),c.height=Math.max(1,Math.round((y1-y0)*o.scale)),c.getContext("2d").drawImage(shot,x0*o.scale,y0*o.scale,(x1-x0)*o.scale,(y1-y0)*o.scale,0,0,c.width,c.height);let ix=Number(im.getAttribute("x"))||0,iy=Number(im.getAttribute("y"))||0;im.setAttribute("x",String(n4(ix+(x0-rx)))),im.setAttribute("y",String(n4(iy+(y0-ry)))),im.setAttribute("width",String(n4(x1-x0))),im.setAttribute("height",String(n4(y1-y0))),im.setAttribute("href",c.toDataURL("image/png")),filled++}let svg=new XMLSerializer().serializeToString(doc);return{svg,filled,dropped,...o.score?{distance:await vectorDistance(svg,shot)}:{}}}async function vectorDistance(svg,shot){let url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));try{let pic=await loadImage(url),CELL=8,vbw=shot.naturalWidth,vbh=shot.naturalHeight,cw=Math.max(1,Math.round(vbw/CELL)),ch=Math.max(1,Math.round(vbh/CELL)),cells=im=>{let c=document.createElement("canvas");c.width=cw,c.height=ch;let x2=c.getContext("2d");return x2.imageSmoothingEnabled=!0,x2.imageSmoothingQuality="high",x2.fillStyle="#fff",x2.fillRect(0,0,cw,ch),x2.drawImage(im,0,0,cw,ch),x2.getImageData(0,0,cw,ch).data},A=cells(shot),B=cells(pic),bad=0;for(let i2=0;i2<A.length;i2+=4)Math.abs(A[i2]-B[i2])+Math.abs(A[i2+1]-B[i2+1])+Math.abs(A[i2+2]-B[i2+2])>60&&bad++;return bad/(cw*ch)}finally{URL.revokeObjectURL(url)}}function loadImage(src){return new Promise((ok,fail)=>{let im=new Image;im.onload=()=>ok(im),im.onerror=()=>fail(new Error("An image in the capture did not decode.")),im.src=src})}init_define_import_meta_env();var TAG="lolly-pseudo",OFF="data-lolly-pseudo-off",NO_CHILDREN=new Set(["AREA","AUDIO","BASE","BR","CANVAS","COL","EMBED","HEAD","IFRAME","IMG","INPUT","LINK","META","NOSCRIPT","OBJECT","OPTION","PARAM","PICTURE","SCRIPT","SELECT","SOURCE","STYLE","TEMPLATE","TEXTAREA","TITLE","TRACK","VIDEO","WBR"]),SLOP=.5,MAX_STAND_INS=3e3,MAX_CHECKS=64;function contentText(content){let m=/^"((?:[^"\\\\]|\\\\[\\s\\S])*)"$/.exec(content.trim());return m?m[1].replace(/\\\\([0-9a-fA-F]{1,6})\\s?|\\\\([\\s\\S])/g,(_s,hex,ch)=>{if(hex){let cp=parseInt(hex,16);return cp>0&&cp<=1114111?String.fromCodePoint(cp):"\\uFFFD"}return ch===\`

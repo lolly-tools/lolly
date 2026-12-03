@@ -9,7 +9,7 @@ test('the signature follows type and limits, not label or default', () => {
   assert.equal(constraintSignature({ id: 'b', type: 'text', maxLength: 40, label: 'B' }), text);
   assert.notEqual(constraintSignature({ id: 'a', type: 'text', maxLength: 80 }), text);
   assert.notEqual(constraintSignature({ id: 'a', type: 'longtext', maxLength: 40 }), text);
-  const select = (options: Array<string | { value: string; label: string }>) => constraintSignature({ id: 's', type: 'select', options });
+  const select = (options: Array<string | { value: string; label: string }>) => constraintSignature({ id: 's', type: 'select', options: options as never });
   assert.equal(select(['day', 'night']), select([{ value: 'day', label: 'Day' }, { value: 'night', label: 'Night' }]));
   assert.equal(optionValue({ value: 'day', label: 'Day' }), 'day');
 });

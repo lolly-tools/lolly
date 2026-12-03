@@ -352,7 +352,7 @@ test('a held dispose stops the kit now and keeps the bar, its layers and the ban
   const { holdUntilGone, heldTeardownCount } = await import('./markup-leave.ts');
   const h = mount();
   let presses = 0;
-  h.kit.setBar([{ id: 'mode', label: 'Pointer mode', items: [{ id: 'go', label: 'Go', onPress() { presses++; } }] }, objectGroup]);
+  h.kit.setBar([{ id: 'mode', label: 'Pointer mode', items: [{ id: 'go', label: 'Go', icon: 'fitAll', onPress() { presses++; } }] }, objectGroup]);
   const layer = h.kit.layer();
   const host = h.stage.querySelector<HTMLElement>('.stage-kit-float')!;
   assert.equal(h.stage.style.getPropertyValue('--stage-reserve-top'), '60px');
