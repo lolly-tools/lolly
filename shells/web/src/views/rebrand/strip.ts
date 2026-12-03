@@ -1216,7 +1216,7 @@ function sheetHead(rb: RbCtx, slideId: string): ContextMenuSheetHead | null {
 async function thenFocus(rb: RbCtx, slideId: string, work: Promise<unknown>): Promise<void> {
   await work;
   const active = document.activeElement;
-  const lost = !(active instanceof HTMLElement) || active === document.body || !active.isConnected;
+  const lost = !(active instanceof HTMLElement) || active === document.body || !active.isConnected || !!active.closest('[inert]');
   if (lost && rb.viewEl.isConnected && rb.derived?.slides.some((slide) => slide.id === slideId)) focusSlide(rb, slideId);
 }
 

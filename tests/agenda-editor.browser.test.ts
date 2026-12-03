@@ -81,10 +81,12 @@ test('phone programme form keeps date controls and Done reachable', {
     await page.goto(`${origin}/t/agenda?template=conference-day`);
     await page.getByRole('button', { name: 'Edit programme', exact: true }).click();
     const root = page.locator('.table-workbench');
+    await root.evaluate(el => Promise.all(el.getAnimations({ subtree: true })
+      .filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => {}))));
     assert.equal(await root.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), true);
     assert.ok((await root.locator('input[type=date]').count()) > 0);
     const done = (await root.getByRole('button', { name: 'Done', exact: true }).boundingBox())!;
-    assert.ok(done.y >= 0 && done.y + done.height <= 844 && done.height >= 44);
+    assert.ok(done.y >= 0 && done.y + done.height <= 844 && done.height >= 44, JSON.stringify(done));
     await context.close();
   } finally {
     await closeBrowser();

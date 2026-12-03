@@ -70,9 +70,16 @@ for (const configuration of ['nginx.conf', 'public.nginx.conf']) {
       }); call.on('error', reject); call.end();
     });
     try {
-      for (let i = 0; i < 100; i++) {
-        try { await get('/healthz'); break; } catch { if (child.exitCode !== null) throw new Error(errors); await delay(20); }
+      let ready = false;
+      let startupError: unknown;
+      for (let i = 0; i < 200; i++) {
+        try { await get('/healthz'); ready = true; break; } catch (error) {
+          startupError = error;
+          if (child.exitCode !== null) throw new Error(errors);
+          await delay(50);
+        }
       }
+      assert.ok(ready, `nginx did not listen within 10 seconds: ${errors || String(startupError)}`);
       for (const row of rows) {
         const bytes = served.get(row.url)!, tag = `"${row.sha256}"`;
         const response = await get(row.url, { 'accept-encoding': 'gzip', origin: 'https://untrusted.example' });

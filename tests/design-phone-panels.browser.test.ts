@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { BrowserContext, CDPSession, Page } from 'playwright-core';
 import { getBrowser, closeBrowser } from '../packages/node-shell/src/browsers.ts';
+import { gotoSettled } from './helpers/shell-settled.ts';
 
 const origin = process.env.LOLLY_EXPORT_TEST_URL;
 const skip = origin ? false : 'set LOLLY_EXPORT_TEST_URL';
@@ -42,7 +43,7 @@ async function visit(page: Page, tool = 'design', query = DOC): Promise<void> {
   // A tool that starts by offering its templates (org-chart): pass on the offer.
   if (await page.locator('.tmpl-chooser-modal').count()) {
     await page.keyboard.press('Escape');
-    await page.locator('.tmpl-chooser-modal').waitFor({ state: 'detached' });
+    await page.locator('.tmpl-chooser-dialog').waitFor({ state: 'detached' });
   }
   if (query === DOC) await page.locator('#tool-canvas [data-box-id="disc"]').waitFor();
 }
@@ -252,13 +253,13 @@ test('the grip fills the free band in a tool view and covers nothing there', { s
       const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, hasTouch: true });
       try {
         const page = await context.newPage();
-        await page.goto(`${origin}/t/${tool}`);
+        await gotoSettled(page, `${origin}/t/${tool}`);
         await page.waitForSelector('#sheet-grip');
         await page.locator('dialog.view-loading[open]').waitFor({ state: 'hidden' });
         await page.waitForSelector('.stage-nav-profile');
         if (await page.locator('.tmpl-chooser-modal').count()) {
           await page.keyboard.press('Escape');
-          await page.locator('.tmpl-chooser-modal').waitFor({ state: 'detached' });
+          await page.locator('.tmpl-chooser-dialog').waitFor({ state: 'detached' });
         }
         // Measured at rest: the sheet, the grip and the HUD all ease into place at mount.
         await page.waitForFunction(() => ['.sidebar', '#sheet-grip', '.stage-nav', '.tool-stage']
@@ -277,6 +278,8 @@ test('the grip fills the free band in a tool view and covers nothing there', { s
             topIsGrip: hit(60, grip.top + 1) === g,
             bottomIsGrip: hit(chip.left + chip.width / 2, grip.bottom - 1) === g,
             hudBelow: !!hit(chip.left + chip.width / 2, grip.bottom + 1)?.closest('.stage-nav'),
+            hitTargets: [hit(60, grip.top - 1), hit(60, grip.top + 1), hit(chip.left + chip.width / 2, grip.bottom - 1), hit(chip.left + chip.width / 2, grip.bottom + 1)].map(el => el?.tagName + '.' + el?.className),
+            dialogs: [...document.querySelectorAll('dialog[open]')].map(el => el.className),
           };
         });
         // Sub-pixel layout puts the edges a fraction apart; the test is that they meet.

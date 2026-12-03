@@ -170,3 +170,12 @@ test('onClose runs once, however the card closes', async () => {
   p.close();
   assert.equal(closes, 1);
 });
+
+test('closing removes the modal before announcing that input is ready', async () => {
+  let remaining: HTMLDialogElement | null | undefined;
+  const p = openProgress({ delayMs: 0, onClose: () => { remaining = card(); } });
+  await sleep(5);
+  card()!.animate = (() => ({ finished: new Promise(() => {}) })) as unknown as typeof Element.prototype.animate;
+  p.close();
+  assert.equal(remaining, null);
+});
