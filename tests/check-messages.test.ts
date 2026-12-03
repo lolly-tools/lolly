@@ -74,3 +74,23 @@ test('brand findings read the same in the engine as in the app, for every kind a
   });
   assert.equal(brandFindingMessage(coverage), coverageRows.find((row) => row.id === coverage.id)?.text);
 });
+
+test('a colour painted in one of its second values reads the same in the engine as in the app (plan 381)', async () => {
+  const doc = {
+    color: { $type: 'color', brand: {
+      navy: { $value: '#29475b', $extensions: { 'com.suse.lolly': { name: 'Navy', alternates: [{ value: '#2a495e', source: 'Website stylesheet' }] } } },
+      sand: { $value: '#e9dfc9', $extensions: { 'com.suse.lolly': { alternates: [{ value: '#ebe1cb' }] } } },
+    } },
+  };
+  const boxes = [{ id: 'a', name: 'Band', bg: '#2a495e' }, { id: 'b', name: 'Strip', stroke: '#ebe1cb', bg: '#29475b' }];
+  const findings = checkBrandDesign(boxes, doc).findings;
+  assert.deepEqual(findings.map((f) => [f.layerId, f.alternateOf?.source ?? null]), [['a', 'Website stylesheet'], ['b', null]]);
+  const rows = await brandCheckRows({
+    boxes: () => boxes,
+    snapshot: async () => ({ document: doc, system: null, version: 'latest', selection: {} }),
+    write: () => undefined,
+  });
+  const byId = new Map(rows.map((row) => [row.id, row.text]));
+  for (const finding of findings) assert.equal(brandFindingMessage(finding), byId.get(finding.id), finding.id);
+  assert.equal(byId.get(findings[0]!.id), '“Band”: fill #2a495e is the “Website stylesheet” value of Navy. Suggested: #29475b.');
+});

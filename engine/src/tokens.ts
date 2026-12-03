@@ -75,7 +75,7 @@ const isSpotColor = (v: unknown): v is SpotColor => {
  * other extension a brand carries on its spot object still passes through
  * untouched.
  */
-const readSpotColor = (v: unknown): SpotColor | null => {
+export const readSpotColor = (v: unknown): SpotColor | null => {
   if (!isSpotColor(v)) return null;
   if (v.finish === undefined || typeof v.finish === 'string') return v;
   const { finish: _malformed, ...rest } = v as SpotColor & UnknownRecord;
@@ -368,6 +368,29 @@ function facesOf(ext: Record<string, unknown>): { faces?: Record<string, string 
 
 function prettify(slug: string): string {
   return String(slug).replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+const unprintable = (code: number): boolean => code < 0x20 || (code >= 0x7f && code <= 0x9f)
+  || (code >= 0x202a && code <= 0x202e) || (code >= 0x2066 && code <= 0x2069);
+/** Inert one-line text: control and direction characters become spaces. */
+export const printableText = (value: unknown): string => typeof value === 'string'
+  ? Array.from(value, ch => unprintable(ch.charCodeAt(0)) ? ' ' : ch).join('').replace(/\s+/g, ' ').trim()
+  : '';
+
+/**
+ * A colour's name under plan 381's rule: the vendor extension's `name`, else the
+ * description when it reads as a label (32 characters or fewer, with none of
+ * `. : ; ,`), else the last segment of the path made readable. Swatches still take
+ * their name from the description; this is the rule the brand check uses to name
+ * the colour an alternate value belongs to.
+ */
+export function colourNameOf(e: Pick<TokenEntry, 'path' | 'description' | 'extensions'>): string {
+  const ext = e.extensions ? e.extensions[TOKEN_EXT] : null;
+  const own = isRecord(ext) ? printableText(ext.name) : '';
+  if (own && own.length <= 80) return own;
+  const description = printableText(e.description);
+  if (description && description.length <= 32 && !/[.:;,]/.test(description)) return description;
+  return prettify(e.path.split('.').at(-1) ?? '');
 }
 
 /**

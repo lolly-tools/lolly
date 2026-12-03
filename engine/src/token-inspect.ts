@@ -1,25 +1,50 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Retained token provenance, reference diagnostics and semantic change impact. */
-import type { TokenInspection, TokenResolveOptions, TokenSource, TokenTrace } from './bridge/host-v1.ts';
+import type { TokenDiagnostic, TokenInspection, TokenResolveOptions, TokenSource, TokenTrace } from './bridge/host-v1.ts';
 import { aliasPath, createTokenSet, isAlias } from './tokens.ts';
 import { resolveTokenSelection, tokenSetNames } from './token-selection.ts';
 import { canonicalJson } from './canonical-json.ts';
 import { tokenReferenceUses } from './token-composite.ts';
 import { brandSystemOf } from './brand-system.ts';
 import { readColourRoles } from './colour-roles.ts';
+import { readColourAlternates } from './colour-alternates.ts';
+import { readScales } from './token-scales.ts';
+import { readMarkRules } from './mark-rules.ts';
+import { TOKEN_EXT } from './token-ext.ts';
 
 type Rec = Record<string, unknown>;
 const record = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
 const pointer = (s: string): string => s.replaceAll('~', '~0').replaceAll('/', '~1');
 export const TOKEN_INSPECTION_LIMIT = 20000;
+/** The most diagnostics the scale, second-value and mark rule readers add to one inspection. */
+const RECORD_DIAGNOSTIC_LIMIT = 200;
 
 /**
  * Sidecar evidence. Retained definitions are never rewritten to resolved values. The
  * answer carries the document's colour roles (`readColourRoles`), so a tool can read
- * the design system's own words and order through `host.tokens.inspect()`.
+ * the design system's own words and order through `host.tokens.inspect()`, and its
+ * declared scales (plan 381) when it has any. A scale step, a colour's second value or a
+ * mark rule that is left out is reported as `unsupported`, at its JSON pointer.
  */
 export function inspectTokenDocument(doc: unknown, opts: TokenResolveOptions = {}): TokenInspection {
-  return { ...traceTokenDocument(doc, opts), colourRoles: readColourRoles(doc) };
+  const trace = traceTokenDocument(doc, opts);
+  const { scales, issues } = readScales(doc, opts);
+  const extra: TokenDiagnostic[] = [...issues, ...readMarkRules(doc).problems].map(issue => ({ code: 'unsupported', path: issue.pointer, message: issue.message }));
+  for (const token of trace.tokens) {
+    if (extra.length >= RECORD_DIAGNOSTIC_LIMIT) break;
+    const source = token.source;
+    const ext = source?.extensions?.[TOKEN_EXT];
+    if (!source || token.type !== 'color' || !record(ext) || (ext.alternates === undefined && ext.source === undefined)) continue;
+    for (const issue of readColourAlternates(source.extensions, source.location).issues) {
+      extra.push({ code: 'unsupported', path: issue.pointer, message: issue.message });
+    }
+  }
+  return {
+    ...trace,
+    diagnostics: [...trace.diagnostics, ...extra.slice(0, RECORD_DIAGNOSTIC_LIMIT)],
+    colourRoles: readColourRoles(doc),
+    ...(scales.length ? { scales } : {}),
+  };
 }
 
 /** The traces alone. A diff compares values, so it skips the colour role reading. */

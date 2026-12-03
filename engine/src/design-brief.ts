@@ -13,7 +13,8 @@
  *                     derived from the semantic slots by contrast when none are declared;
  *   - `type`          families, the master's type scale and per-role sizes, weights and
  *                     alignments as the master's placeholders state them;
- *   - `logos`         the master's logo per surface and every logo variant with its surface;
+ *   - `logos`         the master's logo per surface and every logo variant with its surface,
+ *                     and the design system's own mark rules (`marks`, plan 381) when it states any;
  *   - `icons`         icon ids, the two-colour themes, the surfaces each theme suits and
  *                     the id form `<id>?theme=<themeId>`;
  *   - `media`         photography, illustration and background families plus treatments;
@@ -60,6 +61,7 @@ import type { BrandCheckCatalogOpts } from './brand-check.ts';
 import { brandSkillsSection } from './brand-skill.ts';
 import { colourRolesBrief } from './colour-roles.ts';
 import { leaveOutScopedTokenText } from './token-scope.ts';
+import { readMarkRules, type MarkRulesReading } from './mark-rules.ts';
 
 /** One catalog asset, with only the fields the brief reads. */
 export interface DesignBriefAssetV1 {
@@ -301,7 +303,7 @@ function surfaceFromTags(tags: string[]): 'light' | 'dark' | 'any' {
   return 'any';
 }
 
-function logoSection(catalog: DesignBriefCatalogV1, assets: DesignBriefAssetV1[], tokenLogos: Array<{ path: string; id: string }>, rules: BrandRuleV1[]) {
+function logoSection(catalog: DesignBriefCatalogV1, assets: DesignBriefAssetV1[], tokenLogos: Array<{ path: string; id: string }>, rules: BrandRuleV1[], markRules: MarkRulesReading) {
   const logos = catalog.logos ?? {};
   const byId = new Map<string, { id: string; name?: string; surface: 'light' | 'dark' | 'any'; mono: boolean; tags: string[]; tokenPaths: string[]; description?: string }>();
   for (const a of assets) {
@@ -324,6 +326,12 @@ function logoSection(catalog: DesignBriefCatalogV1, assets: DesignBriefAssetV1[]
     autoNote: 'Write any family member as <id>?theme=auto and the mark follows the surface under it in every theme: the logo-surface rule\'s first mark with the same orientation for light, dark or photography, else the reverse treatment on dark. A mono mark asks for a mono mark first, so write the colour mark (the light-surface one) to get the brand\'s first choice on every surface.',
     variants: [...byId.values()].sort((a, b) => a.id.localeCompare(b.id)),
     rules: surfaceRules,
+    // The design system's own mark rules (plan 381), by logo identity, when it states any.
+    ...(Object.keys(markRules.marks).length ? {
+      marks: markRules.marks,
+      marksNote: 'Rules for the design system\'s own marks, by logo identity (default is asset.logo.<variant>, another is asset.logo.<identity>.<variant>): clear space in mark heights, a minimum size, the treatments allowed and the forms that exist, each form with the rules it changes. A treatment or form a list leaves out is not part of this brand. lolly check measures the marks a document draws against these rules.',
+    } : {}),
+    ...(markRules.problems.length ? { marksProblems: markRules.problems } : {}),
   };
 }
 
@@ -422,7 +430,7 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
   const houseRules = designHouseRules(brandRecord.system?.rules);
   const icons = iconSection(doc, facts, assets, themes);
   const media = mediaSection(doc, facts, assets);
-  const logos = logoSection(facts, assets, context.assets.filter((a) => a.path.startsWith('asset.logo')), houseRules);
+  const logos = logoSection(facts, assets, context.assets.filter((a) => a.path.startsWith('asset.logo')), houseRules, readMarkRules(doc));
   const mediaCount = Object.values(media.families).reduce((n, f) => n + f.count, 0);
   const type = typeSection(master, context.fonts, houseRules);
   // The text styles a Design `$style` resolves to, at the master size, so an agent sizes

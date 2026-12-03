@@ -570,7 +570,7 @@ function recordRefusal(doc: unknown): Refusal | null {
 }
 
 /** The record to write into, created the way the Rules room creates one when the document has none. */
-function systemFor(next: Rec, label?: string): Rec {
+export function systemFor(next: Rec, label?: string): Rec {
   if (!Object.hasOwn(next, '$extensions') || !record(next.$extensions)) next.$extensions = {};
   const ext = next.$extensions as Rec;
   if (!Object.hasOwn(ext, TOKEN_EXT) || !record(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};

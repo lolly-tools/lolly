@@ -14,6 +14,14 @@ const EXPECTED: readonly string[] = [
   'BrandUsageFonts', 'ColourRoleReading', 'ColourRoleProposalRow', 'ColourRoleProposal', 'ColourRoleChoice',
   'proposeTokenMapping', 'applyTokenMapping', 'readTokenMapping', 'TokenMappingProposal', 'TokenMappingResult',
   'createTextReport', 'textReportLines', 'textReportMissingFiles', 'textReportStandInLines', 'textReportWithStandIns', 'TextReportBuilder', 'ExportTextFace', 'StandInFromLolly',
+  // Additive 1.390 (plan 381): declared scales and a colour's second values.
+  'proposeScales', 'ScaleProposal', 'readScales', 'nearestScaleStep', 'declareScales', 'declaresScales', 'SCALE_GROUP', 'MAX_SCALE_STEPS',
+  'ScalesReading', 'ScaleIssue', 'NearestScaleStep', 'ScaleSpec', 'ScaleEdit',
+  'readColourAlternates', 'MAX_COLOUR_ALTERNATES', 'ColourAlternate', 'ColourSecondValues', 'ColourValuesIssue',
+  // Additive 1.393 (plan 381): a design system's own mark rules.
+  'checkMarkSet', 'ownUnmeasuredText', 'MarkSet', 'readMarkRules', 'ownLogoSlots', 'MAX_MARK_IDENTITIES', 'DEFAULT_MARK_IDENTITY',
+  'MarkRulesV1', 'MarkRuleProblem', 'MarkRulesReading', 'OwnLogoSlot', 'checkOwnMarks', 'OwnMarkReport',
+  'createTextReport', 'textReportLines', 'textReportMissingFiles', 'TextReportBuilder', 'ExportTextFace',
   'tokenColourImportProblem',
   'readToolDefaults', 'ToolDefaultsReading',
   'sizeSetsReading', 'sizeSetsReadingOf', 'SizeSetsReading', 'SizeSetProblem',

@@ -192,7 +192,7 @@ export async function runHostConformance(host: unknown, opts: ConformanceOpts = 
       });
       // The plans/319 reads are optional; when present they answer lists, empty for
       // a design system with no theme groups or no colourway.
-      const tokens = h.tokens as { axes?: () => Promise<unknown>; family?: (role?: string) => Promise<unknown> };
+      const tokens = h.tokens as { axes?: () => Promise<unknown>; family?: (role?: string) => Promise<unknown>; inspect?: () => Promise<unknown> };
       if (typeof tokens.axes === 'function') {
         await smoke('tokens', 'axes', async () => {
           if (!Array.isArray(await tokens.axes!())) throw new Error('axes() must resolve to an array');
@@ -203,6 +203,27 @@ export async function runHostConformance(host: unknown, opts: ConformanceOpts = 
           const family = await tokens.family!('primary');
           if (!Array.isArray(family)) throw new Error('family() must resolve to an array');
           if (family.some((m) => !m || typeof (m as { id?: unknown }).id !== 'string' || typeof (m as { value?: unknown }).value !== 'string')) throw new Error('every family member must carry an id and a value');
+        });
+      }
+      // The inspection is optional too. Its `colourRoles` (plans/352) and `scales` (plan 381)
+      // are optional fields; when present they have the shapes the contract gives.
+      if (typeof tokens.inspect === 'function') {
+        await smoke('tokens', 'inspect', async () => {
+          const report = await tokens.inspect!();
+          if (!report || typeof report !== 'object') throw new Error('inspect() must resolve to an inspection');
+          const r = report as { tokens?: unknown; diagnostics?: unknown; colourRoles?: unknown; scales?: unknown };
+          if (!Array.isArray(r.tokens) || !Array.isArray(r.diagnostics)) throw new Error('inspect() must answer a tokens list and a diagnostics list');
+          if (r.colourRoles !== undefined && (!r.colourRoles || typeof r.colourRoles !== 'object' || !Array.isArray((r.colourRoles as { roles?: unknown }).roles))) {
+            throw new Error('inspect().colourRoles, when present, must carry a roles list');
+          }
+          if (r.scales === undefined) return;
+          if (!Array.isArray(r.scales)) throw new Error('inspect().scales, when present, must be an array');
+          const step = (s: unknown): boolean => !!s && typeof s === 'object' && typeof (s as { path?: unknown }).path === 'string' && 'value' in (s as object);
+          const scale = (s: unknown): boolean => {
+            const x = (s ?? {}) as { id?: unknown; label?: unknown; steps?: unknown };
+            return typeof x.id === 'string' && typeof x.label === 'string' && Array.isArray(x.steps) && x.steps.every(step);
+          };
+          if (!r.scales.every(scale)) throw new Error('every scale must carry an id, a label and steps that each carry a path and a value');
         });
       }
     }

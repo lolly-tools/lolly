@@ -53,7 +53,6 @@ import {
   checkDesignHouseRules,
   checkFidelity,
   checkGuestMarks,
-  guestRecolourFrom,
   partnerKitLogoIds,
   withColourwayLooks,
   checkFindingFromBrand,
@@ -84,6 +83,7 @@ import { inspectDesignV1 } from '@lolly-tools/core';
 import type { PartnerKitV1 } from '@lolly-tools/core/partner-kit-v1';
 import type { ResolvedSizeEntryV1 } from '@lolly-tools/core/size-sets-v1';
 import { checkResponsiveDocument, responsiveDocumentOf } from './check-sizes.ts';
+import { markMeasureOf, markRuleText, markRunFindings, ownMarkFindings } from './check-marks.ts';
 import type {
   CheckDesignSystemV1,
   CheckExitCodeV1,
@@ -1243,44 +1243,14 @@ function partnerKitFindings(
   themes: ReadonlyArray<{ theme: string | undefined; boxes: unknown; resolveColor?: ((value: string) => string | null) | undefined }>,
   guestLogoIds: readonly string[],
 ): { findings: CheckFindingV1[]; note: string } {
-  const unit = typeof doc.values.documentUnit === 'string' ? doc.values.documentUnit : 'px';
-  // A finite number, or a string of one: anything else in the file is read as absent.
-  const rawDpi = doc.values.documentDpi;
-  const dpi = typeof rawDpi === 'number' ? rawDpi : typeof rawDpi === 'string' && rawDpi.trim() !== '' ? Number(rawDpi) : Number.NaN;
-  // A recoloured mark is judged by the catalog's own theme and treatment colours.
-  const recolour = guestRecolourFrom(catalog ?? null);
+  const measure = markMeasureOf(doc.values, catalog, guestLogoIds);
   const runs = themes.map(({ theme, boxes, resolveColor }) => ({
     theme,
-    report: checkGuestMarks(boxes, partnerKit, {
-      guestLogoIds,
-      unit,
-      ...(Number.isFinite(dpi) && dpi > 0 ? { dpi } : {}),
-      recolour,
-      ...(resolveColor ? { resolveColor } : {}),
-      // The document's own CSS can restyle a layer, so the check is told the document has some.
-      ...(typeof doc.values.customCss === 'string' ? { customCss: doc.values.customCss } : {}),
-    }),
+    report: checkGuestMarks(boxes, partnerKit, { ...measure, ...(resolveColor ? { resolveColor } : {}) }),
   }));
   const first = runs[0]!.report;
-  const several = runs.length > 1;
-  const inEvery = (has: (report: typeof first) => boolean): boolean => runs.every((run) => has(run.report));
-  const findings: CheckFindingV1[] = [];
-  const notMeasured: string[] = [];
-  for (const [n, run] of runs.entries()) {
-    for (const f of run.report.findings) {
-      const shared = inEvery((r) => r.findings.some((g) => g.id === f.id));
-      if (!shared) findings.push(...inThemeFindings([checkFindingFromBrand(f, lookup)], several ? run.theme : undefined));
-      else if (n === 0) findings.push(checkFindingFromBrand(f, lookup));
-    }
-    for (const note of run.report.notMeasured) {
-      const shared = inEvery((r) => r.notMeasured.includes(note));
-      if (!shared) notMeasured.push(several && run.theme ? `in the ${run.theme} theme, ${note}` : note);
-      else if (n === 0) notMeasured.push(note);
-    }
-  }
-  const rules = first.checked.rules.map((r) => ({ 'min-size': 'minimum size', 'clear-space': 'clear space', treatment: 'treatments' })[r]);
-  const ruleText = rules.length ? ` against its ${rules.length > 1 ? `${rules.slice(0, -1).join(', ')} and ${rules[rules.length - 1]}` : rules[0]}` : ', which states no rules';
-  const notes = [`Partner kit ${partnerKit.label}: measured ${plural(first.checked.marks, 'partner mark')}${ruleText}.`];
+  const { findings, notMeasured } = markRunFindings(runs, lookup);
+  const notes = [`Partner kit ${partnerKit.label}: measured ${plural(first.checked.marks, 'partner mark')}${markRuleText(first.checked.rules)}.`];
   if (notMeasured.length) notes.push(`Not measured: ${notMeasured.join('; ')}.`);
   return { findings, note: notes.join(' ') };
 }
@@ -1383,6 +1353,14 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
       : null;
     const kitFailed = kitRun && isFailed(kitRun) ? kitRun.failed : null;
     const kit = kitRun && !isFailed(kitRun) ? kitRun : null;
+    // The design system's own marks against its own mark rules (plan 381), the same way.
+    // Null when the design system states none, so every other check reads as it did.
+    const ownRun = ds
+      ? await guarded(opts.signal, async () => ownMarkFindings(doc.values, ds.doc, lookup, withColourwayLooks(opts.catalog, ds.doc),
+        checkThemes.map((theme) => ({ theme, boxes: inTheme(theme), resolveColor: colourResolver(ds.doc, theme) })), guestLogoIds))
+      : null;
+    const ownFailed = ownRun && isFailed(ownRun) ? ownRun.failed : null;
+    const own = ownRun && !isFailed(ownRun) ? ownRun : null;
     if (kitFailed) {
       families.brand = familyState('failed', `The partner kit could not be checked: ${kitFailed}`);
     } else if (!ds && kit) {
@@ -1460,6 +1438,8 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
         reasons.push(multiTheme ? `In the ${theme} theme: ${brand.state.reason ?? ''}`.trim() : brand.state.reason ?? '');
       }
       if (failed !== null) families.brand = familyState('failed', failed);
+      else if (ownFailed !== null) families.brand = familyState('failed', `The design system's mark rules could not be checked: ${ownFailed}`);
+      else if (own) take('brand', familyState('ran', [reasons.join(' '), own.note, kit?.note ?? ''].filter(Boolean).join(' ')), [...lists, ...own.findings, ...(kit?.findings ?? [])]);
       else if (kit) take('brand', familyState('ran', `${reasons.join(' ')} ${kit.note}`.trim()), [...lists, ...kit.findings]);
       else take('brand', familyState('ran', reasons.join(' ')), lists);
     }

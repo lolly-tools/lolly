@@ -30,9 +30,12 @@ export async function prepareSystemMapping(doc: Record<string, unknown>, flag?: 
     if (!edit.ok) throw usageError(edit.reasons.join('\n'), 'BAD_TOKEN_MAP');
     return { doc: edit.doc, mapping };
   }
-  const count = proposal.colourRoles.length + (proposal.mode === null ? 0 : 1)
-    + Object.values(proposal.fonts).filter(path => path !== null).length;
-  if (!count) return { doc };
-  note(`${count} proposed mappings. Review with --dry-run --json; apply with --map=<file> or --map=suggested.`);
+  // The note counts the rows --map=suggested would apply. A scale is offered unkept (plan 381),
+  // so it is listed in the mapping and not counted.
+  const count = proposal.colourRoles.filter(row => row.keep).length + (proposal.mode === null ? 0 : 1)
+    + Object.values(proposal.fonts).filter(path => path !== null).length
+    + (proposal.scales ?? []).filter(scale => scale.keep).length;
+  if (!count && !proposal.scales?.length) return { doc };
+  if (count) note(`${count} proposed mappings. Review with --dry-run --json; apply with --map=<file> or --map=suggested.`);
   return { doc, mapping: proposal };
 }

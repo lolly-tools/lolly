@@ -129,3 +129,38 @@ test('the family and axes smokes run only when a host offers them, and catch an 
   assert.ok(report.issues.some((i) => i.api === 'tokens' && /axes\(\) must resolve to an array/.test(i.message)), formatConformance(report));
   assert.ok(report.issues.some((i) => i.api === 'tokens' && /carry an id and a value/.test(i.message)), formatConformance(report));
 });
+
+test('the inspect smoke runs only when a host offers it, and catches a malformed answer (plan 381)', async () => {
+  const tokens = (inspect: unknown) => ({
+    get: async () => ({ size: 0, resolve: () => undefined }),
+    colors: async () => [],
+    resolve: async () => undefined,
+    themes: async () => [],
+    inspect: async () => inspect,
+  });
+  const inspection = { selection: {}, tokens: [], diagnostics: [], truncated: false, scope: 'token-document' };
+  for (const answer of [
+    inspection,
+    { ...inspection, colourRoles: { state: 'default', record: 'absent', roles: [], slots: [], issues: [] } },
+    { ...inspection, scales: [{ id: 'tide', label: 'Tide', steps: [{ path: 'color.ramp.tide.1', type: 'color', value: '#e6f0f5' }, { path: 'gone', type: null, value: null }] }] },
+  ]) {
+    const host = createMockHost() as unknown as Record<string, unknown>;
+    host.tokens = tokens(answer);
+    const report = await runHostConformance(host);
+    assert.ok(report.ok, formatConformance(report));
+  }
+  for (const [answer, message] of [
+    [null, /must resolve to an inspection/],
+    [{ ...inspection, tokens: {} }, /tokens list and a diagnostics list/],
+    [{ ...inspection, colourRoles: { roles: 'none' } }, /colourRoles, when present/],
+    [{ ...inspection, scales: {} }, /scales, when present, must be an array/],
+    [{ ...inspection, scales: [{ id: 'tide', label: 'Tide', steps: [{ value: '#e6f0f5' }] }] }, /every scale must carry/],
+    [{ ...inspection, scales: [{ id: 7, label: 'Tide', steps: [] }] }, /every scale must carry/],
+  ] as const) {
+    const host = createMockHost() as unknown as Record<string, unknown>;
+    host.tokens = tokens(answer);
+    const report = await runHostConformance(host);
+    assert.equal(report.ok, false, JSON.stringify(answer));
+    assert.ok(report.issues.some((i) => i.api === 'tokens' && i.member === 'inspect' && message.test(i.message)), formatConformance(report));
+  }
+});

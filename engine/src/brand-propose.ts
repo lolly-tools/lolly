@@ -7,6 +7,8 @@ import { withColourwayKindRestored, type AdoptedColourRole } from './colour-role
 import { modeAxis, readTokenAxes } from './token-axes.ts';
 import { inspectTokenDocument } from './token-inspect.ts';
 import { tokenReferenceUses } from './token-composite.ts';
+import { brandSystemReadingOf } from './brand-system.ts';
+import { MAX_SCALE_STEPS, SCALE_GROUP, SCALE_ID } from './token-scales.ts';
 
 /** An unannotated Light/Dark group offered for confirmation, never a read-time edit. */
 export function proposeTokenMode(doc: unknown): string | null {
@@ -281,6 +283,75 @@ export function proposeColourRoles(doc: unknown): ColourRoleProposal {
     };
   });
   return { rows, left: found.length - kept.length, hasLead: slotDefined('primary') };
+}
+
+// ── Scales from numbered colours (plan 381) ──────────────────────────────────
+
+/** Groups whose numbered colours are uses, colourways or a chart's series order, never a scale. */
+const NOT_SCALE_GROUP = /^color\.(semantic|colourway|chrome|role|spectrum)(\.|$)/;
+const MAX_PROPOSED_SCALES = 32;
+
+/** A scale the mapping step can declare: a group of numbered colours, in number order. */
+export interface ScaleProposal {
+  /** The scale role's id, new to the record. */
+  id: string;
+  /** The group's last word, ready to edit. */
+  label: string;
+  /** The group the steps sit in. */
+  group: string;
+  /** The steps' token paths, lowest number first. */
+  steps: string[];
+  /** Each step's colour in the first look, for display. */
+  colours: string[];
+}
+
+/**
+ * A scale for each group of numbered colours (`color.ramp.tide.1` to `.5`, `color.accent.100`
+ * to `.900`): two to 64 steps whose last segment is a number, outside the groups that hold
+ * uses. A group a declared scale already lists is left out, and an id never repeats one the
+ * record, the colour roles or the colour role proposal already use. Empty for a document
+ * whose brand record does not validate.
+ */
+export function proposeScales(doc: unknown): ScaleProposal[] {
+  let roles: ColourRoleProposal;
+  let reading: ReturnType<typeof readColourRoles>;
+  try {
+    reading = readColourRoles(doc);
+    roles = proposeColourRoles(doc);
+  } catch { return []; }
+  const brand = brandSystemReadingOf(doc);
+  if (brand.state === 'unreadable') return [];
+  const declaredRoles = brand.system?.roles ?? [];
+  const declaredSteps = new Set(declaredRoles.filter(role => role.group === SCALE_GROUP)
+    .flatMap(role => role.resources.flatMap(resource => resource.type === 'token' ? [resource.path] : [])));
+  const taken = new Set<string>([
+    ...declaredRoles.map(role => role.id), ...reading.roles.map(role => role.id), ...roles.rows.map(row => row.id),
+  ]);
+  const groups = new Map<string, Array<{ path: string; n: number; leaf: string; hex: string }>>();
+  for (const colour of createTokenSet(doc).colors()) {
+    const match = /^(.+)\.(\d{1,6})$/.exec(colour.path);
+    const group = match?.[1];
+    const leaf = match?.[2];
+    if (!group || !leaf || NOT_SCALE_GROUP.test(colour.path) || !colour.value.startsWith('#')) continue;
+    const steps = groups.get(group) ?? [];
+    steps.push({ path: colour.path, n: Number(leaf), leaf, hex: colour.value.toLowerCase() });
+    groups.set(group, steps);
+  }
+  const out: ScaleProposal[] = [];
+  for (const [group, steps] of groups) {
+    if (out.length >= MAX_PROPOSED_SCALES) break;
+    if (steps.length < 2 || steps.length > MAX_SCALE_STEPS || steps.some(step => declaredSteps.has(step.path))) continue;
+    steps.sort((a, b) => (a.n - b.n) || (a.leaf < b.leaf ? -1 : a.leaf > b.leaf ? 1 : 0));
+    const word = group.split('.').at(-1) ?? '';
+    const slug = word.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    const base = /^[a-z]/.test(slug) ? slug : `scale-${slug}`.replace(/-+$/, '');
+    let id = taken.has(base) ? `${base}-scale` : base;
+    for (let i = 2; taken.has(id); i += 1) id = `${base}-scale-${i}`;
+    if (!SCALE_ID.test(id)) continue;
+    taken.add(id);
+    out.push({ id, label: wordLabel(word).slice(0, 80) || id, group, steps: steps.map(step => step.path), colours: steps.map(step => step.hex) });
+  }
+  return out;
 }
 
 /** One row after the person's edits. */

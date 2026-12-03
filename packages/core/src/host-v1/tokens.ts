@@ -134,6 +134,39 @@ export interface TokenInspection {
    * omits it, so a tool feature-detects the field.
    */
   colourRoles?: ColourRolesReadingV1;
+  /**
+   * The document's declared scales (v1.390, plan 381), in the record's order. Present
+   * only when the document declares one, so a tool reads a missing field as no scales;
+   * an older host omits it too. A step's value follows the read options, like
+   * `tokens[].resolved`.
+   */
+  scales?: TokenScale[];
+}
+
+/**
+ * A declared scale (v1.390, plan 381): a `brandSystem.roles[]` entry with
+ * `group: "scale"`, whose token resources are its steps in order. At most 64 steps
+ * are read; an asset resource, a repeated step and every step past the 64th are left
+ * out and reported in the inspection's diagnostics.
+ */
+export interface TokenScale {
+  id: string;
+  label: string;
+  description?: string;
+  steps: TokenScaleStep[];
+}
+
+/** One step of a declared scale. */
+export interface TokenScaleStep {
+  /** The step's token path. */
+  path: string;
+  /** The token's type, or null when the path has no token. */
+  type: string | null;
+  /**
+   * The value in this read's selection. A colour is a hex string, the form
+   * `colors()` gives. Null when the step does not resolve.
+   */
+  value: unknown;
 }
 
 export interface TokensAPI {

@@ -1090,6 +1090,13 @@ export { checkPartnerKit, readPartnerKit, partnerKitLogoIds, partnerKitColoursFr
 export type { PartnerKitReadResult } from './partner-kit.ts';
 export { checkGuestMarks, guestRecolourFrom, guestUnmeasuredText } from './partner-kit-check.ts';
 export type { GuestMarkMeasure, GuestMarkReport, GuestMarkUnmeasured, GuestMarkUnmeasuredCode } from './partner-kit-check.ts';
+// 1.393 (plan 381): a design system's own mark rules, measured as a partner kit's are.
+export { checkMarkSet, ownUnmeasuredText } from './partner-kit-check.ts';
+export type { MarkSet } from './partner-kit-check.ts';
+export { readMarkRules, ownLogoSlots, MAX_MARK_IDENTITIES, DEFAULT_MARK_IDENTITY } from './mark-rules.ts';
+export type { MarkRulesV1, MarkRuleProblem, MarkRulesReading, OwnLogoSlot } from './mark-rules.ts';
+export { checkOwnMarks } from './own-marks.ts';
+export type { OwnMarkReport } from './own-marks.ts';
 // The design brief and the Design house rules (plan 291 W3): the context plus the pack's
 // pairings, type, logos, icons, media, master and machine-checkable rules.
 export { designBrief, brandCheckCatalog } from './design-brief.ts';
@@ -1407,7 +1414,12 @@ export type { SizeSetsReading, SizeSetProblem } from './size-sets.ts';
 export { artboardLengthPx, designHasTimeline, designSizeTargets, resizeDesignArtboards, designPageExportSize, designPaperSizeFindings, designExportSizeNote } from './design-page-size.ts';
 export type { DesignSizeRequest } from './design-page-size.ts';
 
-export { proposeColourRoles, colourRoleSpecs, proposeFontsFromTokens, proposeTokenMode } from './brand-propose.ts';
-export type { BrandUsageFonts, ColourRoleReading, ColourRoleProposalRow, ColourRoleProposal, ColourRoleChoice } from './brand-propose.ts';
+export { proposeColourRoles, colourRoleSpecs, proposeFontsFromTokens, proposeTokenMode, proposeScales } from './brand-propose.ts';
+export type { BrandUsageFonts, ColourRoleReading, ColourRoleProposalRow, ColourRoleProposal, ColourRoleChoice, ScaleProposal } from './brand-propose.ts';
 export { proposeTokenMapping, applyTokenMapping, readTokenMapping } from './token-mapping.ts';
 export type { TokenMappingProposal, TokenMappingResult } from './token-mapping.ts';
+// 1.390 (plan 381): declared scales and a colour's second values.
+export { readScales, nearestScaleStep, declareScales, declaresScales, SCALE_GROUP, MAX_SCALE_STEPS } from './token-scales.ts';
+export type { ScalesReading, ScaleIssue, NearestScaleStep, ScaleSpec, ScaleEdit } from './token-scales.ts';
+export { readColourAlternates, MAX_COLOUR_ALTERNATES } from './colour-alternates.ts';
+export type { ColourAlternate, ColourSecondValues, ColourValuesIssue } from './colour-alternates.ts';

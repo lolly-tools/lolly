@@ -1,0 +1,38 @@
+{
+  "$extensions": {
+    "com.suse.lolly": {
+      "name": "Harbour Shire Water",
+      "marks": {
+        "default": {
+          "clearSpace": { "value": 0.5, "unit": "mark-height" },
+          "minSize": { "px": 60 },
+          "treatments": ["colour", "mono"],
+          "forms": { "horizontal": {}, "symbol": { "minSize": { "px": 24 } } },
+          "source": { "reference": "Harbour Shire Water brand guide", "locator": "page 4", "wording": "Leave the height of the H clear on every side." }
+        }
+      }
+    }
+  },
+  "color": {
+    "$type": "color",
+    "brand": { "navy": { "$value": "#29475b" } },
+    "semantic": {
+      "primary": { "$value": "{color.brand.navy}" },
+      "surface": { "$value": "#f8f5f1" },
+      "text": { "$value": "#203546" }
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "brand": { "$value": ["Harbour Sans", "sans-serif"] }
+  },
+  "asset": {
+    "logo": {
+      "$type": "asset",
+      "horizontal-primary": { "$value": "harbour/logo/horizontal" },
+      "horizontal-mono": { "$value": "harbour/logo/horizontal-mono" },
+      "horizontal-primary-reverse": { "$value": "harbour/logo/horizontal-reverse" },
+      "symbol-primary": { "$value": "harbour/logo/symbol" }
+    }
+  }
+}
