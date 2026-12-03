@@ -77,15 +77,22 @@ const TRACKERS = [
   'google-analytics.com', 'googletagmanager.com', 'gtag(', 'ga(',
   '@vercel/analytics', '@vercel/speed-insights',
   'plausible.io', 'posthog', 'mixpanel', 'amplitude.com', 'segment.io', 'segment.com',
-  'hotjar', 'fullstory', 'sentry.io', '@sentry/', 'fathom', 'umami',
+  'hotjar', 'fullstory', 'sentry.io', '@sentry/', 'fathom',
   'facebook.net', 'doubleclick.net', 'clarity.ms',
 ];
+// A tracker whose name is also letters inside ordinary words is matched as a whole word:
+// the Tagalog catalog's "gumamit" ("used") holds the letters of one, and the MCP bundle
+// now carries that catalog.
+const TRACKER_WORDS = [/\bumami\b/i];
 
 test('no analytics or tracking SDK appears anywhere in shipped source', () => {
   const hits: string[] = [];
   for (const { rel, text } of sourceFiles()) {
     for (const needle of TRACKERS) {
       if (text.includes(needle)) hits.push(`${rel}: ${needle}`);
+    }
+    for (const word of TRACKER_WORDS) {
+      if (word.test(text)) hits.push(`${rel}: ${word.source}`);
     }
   }
   assert.deepEqual(hits, [], `docs/privacy.md claims there are no trackers in the codebase:\n${hits.join('\n')}`);
