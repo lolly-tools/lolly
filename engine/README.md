@@ -712,7 +712,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `tune-provenance.ts` | tune-provenance.ts: what a file made from a Lolly tune says about itself. | no | indirect | – |
 | `tune-sign.test.ts` | tune-sign.ts: a WAV made by the music generator reads back with the declaration, the style and the seed, as algorithmic media and with no AI flag, and with the CC BY 4.0 licence and its credit in its tags and its… | no | none | – |
 | `tune-sign.ts` | tune-sign.ts: sign a file the music generator made. | no | indirect | – |
-| `type-styles.ts` | Typography tokens (`type.style.<id>`) and locale-aware price runs (plan 381 M7). | yes | none | – |
+| `type-styles.ts` | Typography tokens (`type.style.<id>`) and locale-aware price runs (plan 381 M7). | yes | indirect | – |
 | `units.ts` | Physical unit conversions for output dimensions - platform-agnostic, no DOM. | yes | `tests/units.test.ts` | – |
 | `url-mode.ts` | URL mode. | yes | indirect | – |
 | `url-pack.ts` | Packed URL state - the compact transport for large tool state. | yes | `tests/url-pack.test.ts` | yes |

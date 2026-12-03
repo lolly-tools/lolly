@@ -92,6 +92,7 @@ try {
     'transform',
     'rebrand',
     'read',
+    'unpack',
     'check',
     'measure_text',
     'compose',

@@ -309,7 +309,7 @@ test('Plan 377 M8: poster template is one responsive artboard that keeps square 
 
   // Responsive rules tool accepts any served size and refuses unserved aspects or tiny short sides.
   const draft = designDraftFromDocument(poster, 'Poster')!;
-  const compiled = compileDesignTool({ ...draft, rendererDigest: 'test', dependencies: [], css: '' }, { source: '', styles: '' });
+  const compiled = compileDesignTool({ ...draft, compilerVersion: 1, rendererDigest: 'test', dependencies: [], css: '' }, { source: '', styles: '' });
   assert.equal(compiled.manifest.render.followsCanvasSize, true);
   assert.equal(compiled.manifest.render.dims, undefined);
   assert.deepEqual(compiled.manifest.requires, ['layout']);
