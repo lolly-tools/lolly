@@ -706,10 +706,10 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   // that HAS artboards, frame all of them (fitContent). No artboards - or no provider,
   // which is every tool but the canvas editors - and this is byte-for-byte what Fit
   // has always been.
-  function fit(): void {
+  function fit(options?: { animate?: boolean }): void {
     if (suspensions) { pendingFit = true; return; }
     const from: CameraPose = { scale, tx, ty };
-    const animate = shouldGlide();
+    const animate = options?.animate !== false && shouldGlide();
     cancelGlide(false);
     releaseBurstGeometry();
     scale = 1; tx = 0; ty = 0; contentFit = false; contentFloor = 1;

@@ -35,6 +35,7 @@ import { interpretPage, makeExtractCtx, buildSoftMask } from '@lolly-tools/node-
 export type { PdfHandle, PdfPageSvg, PdfPageSvgOpts, EmbeddedFont, EmbeddedImage, EmbeddedImageScan, EmbeddedAttachment, ExtractedVector } from '@lolly-tools/node-shell/pdf-unpack';
 import { storeUserUpload } from './picker.ts';
 import { mountModal } from '../components/modal.ts';
+import { historySettled } from '../lib/overlay-back.ts';
 import { NAV_EVENTS } from '../utils.ts';
 import { pdfFontMetrics } from '../lib/pdf-font-metrics.ts';
 import { pdfDesignNodes, type PdfDesignNotice } from '../lib/pdf-design-nodes.ts';
@@ -141,6 +142,8 @@ export async function parsePdfPages(
   } else if (pageCount > 1 && interactive) {
     const chosen = await pickPdfPages(makeHandle(doc, UNPACK_CODEC), { mode: 'multi', fileName: (file as File).name || '', intent: 'artboards' });
     if (!chosen?.length) throw new Error('Import cancelled.');
+    // The picker's own Back entry must settle before progress watches for navigation away.
+    await historySettled();
     picked = chosen;
   } else {
     picked = Array.from({ length: Math.min(pageCount, MAX_PAGE_FRAMES) }, (_, i) => i);

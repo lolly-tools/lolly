@@ -485,7 +485,7 @@ function fnBody(src: string, name: string): string {
 test('every re-fit site in tool.ts asks for the CONTENT fit, not the export box', () => {
   for (const name of ['resetView', 'refitStage']) {
     const body = fnBody(toolSrc, name);
-    assert.match(body, /stageZoom(\?)?\.fit\(\)/, `${name} fits the content`);
+    assert.match(body, /stageZoom(\?)?\.fit\(\{ animate: false \}\)/, `${name} fits the content`);
     assert.doesNotMatch(body, /stageZoom\?\.reset\(\)/,
       `${name} must not reset-and-fit-the-canvas: that is the framing C5 removed`);
   }
