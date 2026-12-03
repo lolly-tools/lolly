@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cellInput, deriveColumns, fieldColumnKey, fieldIdOfKey, PAGE_KEY, rowFieldColumns, rowHasPages, rowInputs } from './model.ts';
-import { documentTemplate, fieldProblems, rowPage, rowRenderValues, statedFieldValues, templateKeyOf } from './design-fields.ts';
+import { documentTemplate, fieldProblems, reframedPage, rowPage, rowRenderValues, statedFieldValues, templateKeyOf } from './design-fields.ts';
 import { DESIGN_MANIFEST, noticeSession } from './__fixtures__/design-notice.ts';
 
 const designRow = (values: Record<string, unknown>) => ({ toolId: 'design', manifest: DESIGN_MANIFEST, values });
@@ -95,4 +95,26 @@ test('one template for a document-shaped CSV: every row with a tool is the same 
   assert.equal(documentTemplate([a, designRow(noticeSession({ id: 'design-other' }))]), undefined);
   assert.equal(documentTemplate([a, { toolId: 'qr-code', values: {} }]), undefined);
   assert.equal(documentTemplate([]), undefined);
+});
+
+test('a row\'s page at its own size reframes that artboard of a fixed document, as the terminal does', () => {
+  const row = designRow(noticeSession());
+  const frame = (values: Record<string, unknown>, id: string) => (values.boxes as Array<Record<string, unknown>>).find(b => b.id === id)!;
+  const reframed = reframedPage(row, { page: 'strip', width: 1200, height: 400, unit: 'px' })!;
+  assert.deepEqual([frame(reframed, 'strip').w, frame(reframed, 'strip').h], [1200, 400]);
+  // The other artboard and every layer keep their size and place.
+  assert.deepEqual([frame(reframed, 'square').w, frame(reframed, 'strip-headline').x], [1080, 40]);
+  assert.equal(reframed.documentUnit, 'px');
+  // A physical size is stored in CSS pixels, and the unit becomes the document's.
+  const print = reframedPage(row, { page: '1', width: 148, height: 210, unit: 'mm' })!;
+  assert.deepEqual([frame(print, 'square').w, frame(print, 'square').h, print.documentUnit], [559.37, 793.7, 'mm']);
+  // Nothing to reframe: no page, no size, another tool, or a document with a timeline.
+  assert.equal(reframedPage(row, { width: 1200, height: 400 }), null);
+  assert.equal(reframedPage(row, { page: 'strip' }), null);
+  assert.equal(reframedPage({ ...row, toolId: 'quote-card' }, { page: '1', width: 10 }), null);
+  const timed = noticeSession();
+  (timed.boxes as Array<Record<string, unknown>>).push({ id: 'clip', kind: 'text', text: 'Now', frame: 'square', start: 0 });
+  assert.equal(reframedPage(designRow(timed), { page: 'strip', width: 1200, height: 400 }), null);
+  // A page the document does not have is refused, as on the terminal.
+  assert.throws(() => reframedPage(row, { page: 'missing', width: 10 }), /No artboard matches/);
 });

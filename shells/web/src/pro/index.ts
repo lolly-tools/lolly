@@ -31,7 +31,7 @@ import { marksToCsv, csvToMarks } from '../lib/print-marks-csv.ts';
 // rest are physical and convert per format at export time (engine/src/units.js).
 const UNIT_OPTIONS = ['px', 'mm', 'cm', 'in', 'pt'];
 import { deriveColumns, cellInput, bulkTargets, fieldIdOfKey, rowInputs } from './model.ts';
-import { documentTemplate, rowRenderValues } from './design-fields.ts';
+import { documentTemplate, fieldTemplates, rowRenderValues } from './design-fields.ts';
 import { renderGridHtml, bodyRow } from './grid.ts';
 import { createGridNav } from './grid-nav.ts';
 import { attachResize } from './resize.ts';
@@ -1601,8 +1601,9 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     catch { showProgress(`<p class="pro-progress-msg pro-log-err">Couldn't read that file.</p>`); return; }
     await tokensReady;
     // A file with no tool column fills the grid's one template with named fields, one row
-    // a line, as `lolly batch --document` reads it (plan 377).
-    const { rows, errors } = await csvToBatch(text, { getTool, makeRow: newRow, template: documentTemplate(state.rows), themeChoice: themeChoiceOf(tokenDoc) });
+    // a line, as `lolly batch --document` reads it (plan 377). In a file of several tools,
+    // a `design` row that gives a template's named fields fills that template.
+    const { rows, errors } = await csvToBatch(text, { getTool, makeRow: newRow, template: documentTemplate(state.rows), templates: fieldTemplates(state.rows), themeChoice: themeChoiceOf(tokenDoc) });
     if (!rows.length) {
       showProgress(`<p class="pro-progress-msg pro-log-err">${escape(errors[0] || 'No rows found in the file.')}</p>`);
       return;

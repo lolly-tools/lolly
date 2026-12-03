@@ -140,3 +140,46 @@ test('the page column is written only when a row states a page', () => {
   assert.ok(at > 0);
   assert.equal(line![at], 'strip');
 });
+
+test('a file of several tools writes named fields under their ids and reads them back into the template', async () => {
+  const a = noticeSession(), other = noticeSession({ id: 'design-other', maxLength: 80 });
+  a[fieldKey(a, 'last')] = 'Northwind';
+  const grid: IoRow[] = [
+    { toolId: 'poster', manifest: MANIFEST, values: { headline: 'Hi' } },
+    { toolId: 'design', manifest: DESIGN_MANIFEST, values: a as IoRow['values'] },
+    { toolId: 'design', manifest: DESIGN_MANIFEST, values: other as IoRow['values'] },
+  ];
+  const [head, poster, notice, wide] = parseDelimited(batchToCsv(grid));
+  // `headline` is a poster input and a field of two templates with other limits: each keeps
+  // its grid key. The other fields' ids are unambiguous, so they are written plainly.
+  assert.ok(head!.includes(fieldKey(a, 'headline')));
+  assert.ok(head!.includes(fieldKey(other, 'headline')));
+  assert.ok(head!.includes('headline'));
+  for (const id of ['photo', 'badge', 'first', 'last']) assert.ok(head!.includes(id), id);
+  const at = (name: string) => head!.indexOf(name);
+  // Each row writes only its own cells, and a field cell is the value the row draws with.
+  assert.equal(poster![at('headline')], 'Hi');
+  assert.equal(poster![at('last')], '');
+  assert.equal(notice![at('last')], 'Northwind');
+  assert.equal(notice![at('first')], 'Mia');
+  assert.equal(notice![at('headline')], '');
+  assert.equal(notice![at(fieldKey(a, 'headline'))], 'Water main works');
+  assert.equal(notice![at('boxes')] ?? '', '');
+  assert.equal(wide![at(fieldKey(other, 'headline'))], 'Water main works');
+
+  const templates = [grid[1]!, grid[2]!];
+  const { rows, errors } = await csvToBatch(batchToCsv(grid), { getTool: tools, makeRow, templates });
+  assert.deepEqual(errors, []);
+  assert.equal(rows[0]!.values.headline, 'Hi');
+  assert.ok(rows[1]!.values.__designTool);
+  assert.equal(rows[1]!.values[fieldKey(a, 'last')], 'Northwind');
+  assert.equal(rows[1]!.values[fieldKey(a, 'headline')], 'Water main works');
+  assert.equal((rows[2]!.values.__designTool as { id: string }).id, 'design-other');
+  // Plain ids and grid keys both read; a Design row that gives its own layers stays its own.
+  const plain = await csvToBatch(`tool,headline,${fieldKey(a, 'badge')}\ndesign,Road closed,#abcdef\n`, { getTool: tools, makeRow, templates: [grid[1]!] });
+  assert.equal(plain.rows[0]!.values[fieldKey(a, 'headline')], 'Road closed');
+  assert.equal(plain.rows[0]!.values[fieldKey(a, 'badge')], '#abcdef');
+  const own = await csvToBatch('tool,guides,headline\ndesign,10,Road closed\n', { getTool: tools, makeRow, templates: [grid[1]!] });
+  assert.equal(own.rows[0]!.values.__designTool, undefined);
+  assert.equal(own.rows[0]!.values.guides, '10');
+});
