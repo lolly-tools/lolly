@@ -482,7 +482,7 @@ test('the menu opens from a right click, the More button and Shift+F10, and ever
       assert.equal(await page.locator('.ctx-menu .folder-menu-reason').first().textContent(), 'Nothing to reset on this slide.');
       await shot(page, 'strip-menu', theme, true);
       await page.keyboard.press('Escape');
-      await frames(page, 2);
+      await page.locator('.ctx-menu').waitFor({ state: 'detached' });
       assert.equal(await page.locator('.ctx-menu [data-act]').count(), 0, 'Esc closes the menu');
       await page.click(tile(ids[4]!), { button: 'right' });
       await page.waitForSelector('.ctx-menu [data-act="layout"]');

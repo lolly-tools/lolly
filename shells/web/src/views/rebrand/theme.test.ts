@@ -329,7 +329,7 @@ test('the current tile is ringed with the check in its caption line, and only it
   assert.equal(pop.querySelectorAll('.rb-theme-cap').length, 1, 'one Current on screen');
   // The tile rule: ringed and tinted, no corner disc, no dashed edge.
   assert.match(CSS, /\.rb-theme-tile\[aria-pressed="true"\][^{]*\{[^}]*border-color: var\(--ui-color-selection-border\);[^}]*background: var\(--ui-color-selection-surface\);/);
-  assert.match(CSS, /\.rb-theme-tile:hover \{ border-color: color-mix\(in srgb, var\(--ui-color-selection-border\) 40%, transparent\); \}/);
+  assert.match(CSS, /\.rb-theme-tile:hover \{ border-color: color-mix\(in oklab, var\(--ui-color-selection-border\) 40%, transparent\); \}/);
   assert.doesNotMatch(CSS, /dashed/);
   closePopover();
 });

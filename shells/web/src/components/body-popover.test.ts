@@ -242,6 +242,7 @@ test('popover exit animation keeps isOpen false and focus restore immediate', as
   });
   t.handle.close(true);
   assert.equal(t.handle.isOpen(), false, 'isOpen flips immediately');
+  assert.equal(pop.inert, true, 'closing descendants cannot intercept the next click');
   assert.equal(t.doc.activeElement, t.trigger, 'focus returns to trigger immediately');
   assert.equal(t.trigger.getAttribute('aria-expanded'), 'false');
   resolveAnim();
