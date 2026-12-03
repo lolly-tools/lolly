@@ -14,6 +14,11 @@
  *
  * The same holds for the session's theme choices (plans/319 A6): a frozen cell has no
  * runtime to ask, so its saved `__tokenSelection` stands in until one exists.
+ *
+ * And for the kind of communication the session was made as (`__communication`,
+ * engine/src/communication-state.ts): the seed keeps the kind, so the runtime reads
+ * the kind the way the tool view's does, and a save writes back the runtime's own, so
+ * editing a session here never drops the kind.
  */
 import type { InputValue } from '../../../../engine/src/inputs.js';
 import type { Runtime } from '../../../../engine/src/runtime.js';
@@ -29,20 +34,23 @@ export interface LazyMember {
   dirty: boolean;
 }
 
-const TOKEN_CONTEXT = new Set<string>(TOKEN_CONTEXT_KEYS);
+/** The `__` meta a runtime is built from: the token context, and the kind of
+ *  communication the session was made as. */
+const SEED_META = new Set<string>([...TOKEN_CONTEXT_KEYS, '__communication']);
 
 /** A stored session's runtime seed: its inputs plus the token context (theme choices,
- *  previous links) the runtime seeds from, so each session renders and reviews token
- *  links in its own choices. Other `__` meta stays in the stored record. */
+ *  previous links) and the kind of communication the runtime seeds from, so each
+ *  session renders, reviews token links and checks its kind in its own terms. Other
+ *  `__` meta stays in the stored record. */
 export function sessionSeedValues(data: Record<string, unknown>): Record<string, InputValue> {
   const values: Record<string, InputValue> = {};
-  for (const [k, v] of Object.entries(data)) if (!k.startsWith('__') || TOKEN_CONTEXT.has(k)) values[k] = v as InputValue;
+  for (const [k, v] of Object.entries(data)) if (!k.startsWith('__') || SEED_META.has(k)) values[k] = v as InputValue;
   return values;
 }
 
-/** A live runtime's current values as a plain map, with its theme choices and the
- *  previous link of each custom value, as the tool view's own save records them
- *  (views/tool-session-snapshot.ts). */
+/** A live runtime's current values as a plain map, with its theme choices, the
+ *  previous link of each custom value and its kind of communication, as the tool
+ *  view's own save records them (views/tool-session-snapshot.ts). */
 export function runtimeSaveValues(runtime: Runtime): Record<string, InputValue> {
   const model = runtime.getModel();
   const links = tokenRestoreRefsOf(model);
@@ -50,6 +58,7 @@ export function runtimeSaveValues(runtime: Runtime): Record<string, InputValue> 
     ...Object.fromEntries(model.map(i => [i.id, i.value])),
     ...(Object.keys(links).length ? { __tokenLinks: links } : {}),
     ...(runtime.tokenSelection ? { __tokenSelection: structuredClone(runtime.tokenSelection) } : {}),
+    ...(runtime.communication ? { __communication: runtime.communication } : {}),
   };
 }
 

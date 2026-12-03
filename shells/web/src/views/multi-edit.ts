@@ -14,8 +14,13 @@
  *   • One collapsed card per session with ALL of its own inputs - rendered by
  *     the SAME renderInputs/syncInputs the tool sidebar uses (full fidelity:
  *     asset pickers, blocks, colour fields) - plus a condensed export block
- *     (format + width/height/unit/dpi + download; no copy/save/share tiers).
+ *     (format + width/height/unit/dpi + download; no copy/save/share tiers), with
+ *     the design system's own sizes above the size fields when it lists any.
  *   • A search field that filters controls across every card.
+ *
+ * Under 900 px the sidebar is a bottom sheet and the header keeps one row: the
+ * title shortens with an ellipsis, Save all and Download all draw as icons, and the
+ * other header actions move into one More menu.
  *
  * Clicking a canvas opens + scrolls to that session's card. "Save all" writes
  * every session back to its slot; "Download all" renders each through the same
@@ -38,7 +43,7 @@ import type { SessionPreviewRef } from '../bridge/preview-store.ts';
 import { updateRouteParams } from '../lib/url-state.ts';
 import '../styles/parts/tool.css';        // .tool-inputs control styles (shared chunk with the tool view)
 import '../styles/parts/multi-edit.css';
-import { UNITS, buildInputModel } from '@lolly/engine';
+import { UNITS, buildInputModel, savedCommunication } from '@lolly/engine';
 import { setPendingToolSeed } from '../lib/drop-router.ts';
 import { navigateTo } from '../nav.ts';
 import { createToolRuntime as createRuntime } from '../lib/mount-runtime.ts';
@@ -64,6 +69,9 @@ import { createSinglePreviewer } from '../lib/multi-edit-single.ts';
 import { printSheetCellUrl } from '../lib/print-sheet-cell.ts';
 import { setupMobileSheet } from '../lib/mobile-sheet.ts';
 import { mountMemberTokenActions, mountSharedTokenActions } from '../lib/multi-edit-token-links.ts';
+import { mountBodyPopover } from '../components/body-popover.ts';
+import { icon } from '../lib/icons.ts';
+import { brandSizeGroups, type BrandSizeOption } from '../lib/brand-sizes.ts';
 
 import type { WebToolHost, PanelEl } from './tool.ts';
 import type { InputModelItem, InputValue, InputSpec } from '../../../../engine/src/inputs.js';
@@ -283,9 +291,16 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     const unit = String(m.data.__export_unit ?? 'px');
     const dpi = String(m.data.__export_dpi ?? '');
     if (!isExportable(m.tool.manifest)) return `<p class="me-export-note">${t('This tool is render-only - it has no file export.')}</p>`;
+    // The design system's sizes, the same select and words as the single tool's export
+    // panel (views/tool-actions/markup.ts). Hidden until a size set is read (the sizes
+    // block further down), and absent for a tool whose size is not the person's to set.
+    const sizes = m.tool.manifest.render?.dims === false ? '' : `
+        <label class="me-exp-field me-exp-sizes" data-me-sizes hidden>${t('Sizes')}
+          <select class="field-select field-select--sm" data-me-size="${i}" aria-label="${escape(t('Sizes from the design system'))}"><option value="">${escape(t('Choose a size'))}</option></select>
+        </label>`;
     return `
       <div class="me-export" data-me-export="${i}">
-        <span class="me-export-label">${t('Export')}</span>
+        <span class="me-export-label">${t('Export')}</span>${sizes}
         <label class="me-exp-field">${t('Format')}
           <select class="field-select field-select--sm field-select--auto" data-me-fmt="${i}">${formats.map(f => `<option value="${escape(f)}"${f === fmt ? ' selected' : ''}>${escape(f.toUpperCase())}</option>`).join('')}</select>
         </label>
@@ -299,16 +314,22 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       </div>`;
   };
 
+  // Header actions: Save all and Download all carry an icon beside their label span.
+  // The wide header draws the label and no icon; the phone header draws the icon and
+  // keeps the label for assistive tech, and the More button, drawn on a phone only,
+  // lists the actions the phone header leaves out (multi-edit.css).
   viewEl.innerHTML = `
     <div class="me-layout">
       <header class="me-head">
         ${backPillHtml({ class: 'me-back', iconOnly: true })}
         <h1 class="me-title">${t('Multi-edit')} <span class="me-count">${t('{n} designs', { n: members.length })}</span></h1>
         <div class="me-head-actions">
-          <button type="button" class="btn" data-me-saveall data-sfx="save">${t('Save all')}</button>
+          <button type="button" class="btn" data-me-saveall data-sfx="save" aria-label="${escape(t('Save all'))}">${icon('save')}<span class="me-head-label">${t('Save all')}</span></button>
           <button type="button" class="btn" data-me-tosheet data-sfx="whoosh" title="${escape(t('Lay every design out on a printable sheet, n-up, to cut apart'))}">${t('Send to Print Sheet')}</button>
           <button type="button" class="btn" data-me-tobatch data-sfx="whoosh" title="${escape(t('Save your edits, then open every design as a row in the batch sheet'))}">${t('Batch grid')}</button>
-          <button type="button" class="btn me-primary" data-me-downloadall data-sfx="whoosh">${t('Download all')}</button>
+          <button type="button" class="btn me-primary" data-me-downloadall data-sfx="whoosh" aria-label="${escape(t('Download all'))}">${icon('download')}<span class="me-head-label">${t('Download all')}</span></button>
+          <button type="button" class="btn me-more" data-me-more aria-haspopup="menu" aria-expanded="false"
+            aria-label="${escape(t('More actions'))}" title="${escape(t('More actions'))}">${icon('menuDots')}</button>
           ${langFabHtml()}
         </div>
       </header>
@@ -353,6 +374,55 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
   // it supersedes the header's lang fab (overrides.css hides .lang-fab beside it).
   mountProfileFab(viewEl.querySelector('.me-head-actions'), host);
   mountBackPill(viewEl);
+
+  // The header's real height as --me-head-h, for what sticks below it on a phone
+  // (multi-edit.css). Measured, not assumed: the row follows the touch target and
+  // the type size, so a fixed offset let the zoom bar slide under the header.
+  {
+    const layoutEl = viewEl.querySelector<HTMLElement>('.me-layout');
+    const headEl = viewEl.querySelector<HTMLElement>('.me-head');
+    if (layoutEl && headEl) {
+      const measureHead = (): void => { layoutEl.style.setProperty('--me-head-h', `${headEl.offsetHeight}px`); };
+      const headRO = new ResizeObserver(measureHead);
+      headRO.observe(headEl, { box: 'border-box' });
+      measureHead();
+      cleanups.push(() => headRO.disconnect());
+    }
+  }
+
+  // The phone header's More menu: the header actions that are offered but not drawn
+  // (multi-edit.css leaves them out under 900 px), each pressing the real button so
+  // it keeps its one click path below. The same pattern as Design System Setup's More
+  // menu (views/start/bar.ts), on the shared body popover.
+  {
+    const trigger = viewEl.querySelector<HTMLButtonElement>('[data-me-more]');
+    const actions = viewEl.querySelector<HTMLElement>('.me-head-actions');
+    if (trigger && actions) {
+      const menu = mountBodyPopover(trigger, (el, popover) => {
+        el.replaceChildren();
+        let first: HTMLElement | null = null;
+        for (const btn of actions.querySelectorAll<HTMLButtonElement>('button.btn:not([data-me-more])')) {
+          if (btn.hidden || getComputedStyle(btn).display !== 'none') continue;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'profile-menu-item';
+          row.setAttribute('role', 'menuitem');
+          row.textContent = btn.textContent?.trim() ?? '';
+          row.addEventListener('click', () => { popover.close(true); btn.click(); });
+          el.append(row);
+          first ??= row;
+        }
+        return first;
+      }, { className: 'profile-menu me-more-menu', role: 'menu', ariaLabel: t('More actions'), menuNavigation: true });
+      const onMore = (): void => { if (menu.isOpen()) menu.close(true); else menu.open(); };
+      trigger.addEventListener('click', onMore);
+      // Widening past the phone layout takes the More button away; its menu goes too.
+      const phone = window.matchMedia('(max-width: 900px)');
+      const onPhone = (): void => { if (!phone.matches) menu.close(); };
+      phone.addEventListener('change', onPhone);
+      cleanups.push(() => { trigger.removeEventListener('click', onMore); phone.removeEventListener('change', onPhone); menu.close(); });
+    }
+  }
 
   // Mobile: the inputs become a bottom sheet dragged over the grid (the same
   // draggable split the tool view uses - lib/mobile-sheet), so the list can be
@@ -568,7 +638,9 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
         : host;
       // A tool link inside this session draws in the session's theme choices too.
       const mountHost = withComposeSelection(netHost, () => memberSelection(m));
-      const rt = await createRuntime(m.tool, mountHost, m.values, { savedSession: true });
+      // The kind of communication the session was made as goes in by name, as the tool
+      // view passes it (views/tool/setup.ts); the seed carries it too (lib/multi-edit-lazy).
+      const rt = await createRuntime(m.tool, mountHost, m.values, { savedSession: true, communication: savedCommunication(m.values) });
       m.runtime = rt;
       // The cell's brand variables, from a host scoped to the session's choices, the
       // way the tool view paints its canvas (views/tool/stage-layout.ts). Without them
@@ -901,6 +973,63 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       sel.closest('.me-export')?.querySelector<HTMLElement>('.me-exp-dpi')?.toggleAttribute('hidden', sel.value === 'px');
     });
   });
+
+  // The design system's sizes in each card's export block, as the single tool's export
+  // panel offers them (views/tool-actions/brand-sizes.ts): one select, a group for each
+  // set, shown only when the design system lists at least one size. Choosing a size
+  // fills this card's width, height, unit and DPI the way typing them would. The fields
+  // stay the truth: the choice is not saved, and a field edited by hand returns the
+  // select to its prompt.
+  const sizeByValue = new Map<string, BrandSizeOption>();
+  viewEl.querySelectorAll<HTMLSelectElement>('select[data-me-size]').forEach(select => {
+    const i = select.dataset.meSize;
+    const field = <E extends HTMLElement>(attr: string): E | null => viewEl.querySelector<E>(`[${attr}="${i}"]`);
+    select.addEventListener('change', () => {
+      const size = sizeByValue.get(select.value);
+      if (!size) return;
+      const w = field<HTMLInputElement>('data-me-w');
+      const h = field<HTMLInputElement>('data-me-h');
+      const unit = field<HTMLSelectElement>('data-me-unit');
+      const dpi = field<HTMLInputElement>('data-me-dpi');
+      if (w) w.value = String(size.width);
+      if (h) h.value = String(size.height);
+      if (unit && (UNITS as readonly string[]).includes(size.unit)) {
+        unit.value = size.unit;
+        select.closest('.me-export')?.querySelector<HTMLElement>('.me-exp-dpi')?.toggleAttribute('hidden', size.unit === 'px');
+      }
+      if (dpi && size.dpi) dpi.value = String(size.dpi);
+    });
+    // A size typed by hand is no longer the chosen one.
+    for (const attr of ['data-me-w', 'data-me-h', 'data-me-unit', 'data-me-dpi']) {
+      field(attr)?.addEventListener('input', () => { select.value = ''; });
+    }
+  });
+  const tokenApi = host.tokens;
+  if (tokenApi?.snapshot && viewEl.querySelector('[data-me-sizes]')) {
+    void (async () => {
+      let doc: unknown;
+      try { doc = (await tokenApi.snapshot?.())?.document; } catch { return; }
+      const groups = brandSizeGroups(doc);
+      if (!groups.length) return;
+      for (const group of groups) for (const size of group.options) sizeByValue.set(size.value, size);
+      viewEl.querySelectorAll<HTMLElement>('[data-me-sizes]').forEach(row => {
+        const select = row.querySelector<HTMLSelectElement>('select[data-me-size]');
+        if (!select?.isConnected) return;
+        for (const group of groups) {
+          const optgroup = document.createElement('optgroup');
+          optgroup.label = group.label;
+          for (const size of group.options) {
+            const option = document.createElement('option');
+            option.value = size.value;
+            option.textContent = size.label;
+            optgroup.append(option);
+          }
+          select.append(optgroup);
+        }
+        row.hidden = false;
+      });
+    })();
+  }
 
   // Save one session back to its slot: current model values + this card's export
   // settings, preserving markers this view doesn't edit (profile/bleed/marks…).

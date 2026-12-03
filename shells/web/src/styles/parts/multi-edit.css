@@ -38,6 +38,33 @@
 .me-primary { border-color: transparent; }
 .me-primary:hover { background: hsl(var(--primary) / .88); }
 [aria-busy="true"] { opacity: .6; pointer-events: none; }
+/* The phone header's More button and the action icons (multi-edit.ts) are drawn only
+   in the phone block below; this wide header shows the labels alone, as it always has. */
+.me-more { display: none; }
+.me-head-actions .btn > svg { display: none; }
+
+/* ── Phone header: one row that never overflows ─────────────────────────────────
+   The title shortens with an ellipsis. Send to Print Sheet and Batch grid leave the
+   row for the More menu, which lists the header actions not drawn here and presses
+   them. Save all, Download all and More draw as icons on the row's shared height
+   (--chrome-h, the profile button's own), each label kept for assistive tech by the
+   .visually-hidden recipe (base.css). The header's measured height (--me-head-h,
+   multi-edit.ts) places the zoom bar below it (see .me-gridbar). */
+@media (max-width: 900px) {
+  .me-back, .me-head-actions { flex: none; }
+  .me-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .me-head-actions .btn {
+    position: relative; display: inline-grid; place-items: center;
+    width: var(--chrome-h); height: var(--chrome-h); padding: 0;
+  }
+  .me-head-actions .btn:is([data-me-tosheet], [data-me-tobatch]) { display: none; }
+  .me-head-actions .btn > svg { display: block; }
+  .me-head-label {
+    position: absolute; width: 1px; height: 1px;
+    margin: -1px; padding: 0; border: 0;
+    overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+}
 
 .me-body { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); align-items: start; gap: 0; flex: 1; }
 
@@ -74,8 +101,16 @@
     padding-bottom: calc(.9rem + var(--safe-bottom, 0px));
     border-right: 0; border-bottom: 0;
     border-radius: 16px 16px 0 0;
+    /* A sheet covers what is under it: without a ground of its own the canvases and their
+       captions showed between the cards. The grip strip is the same surface. */
+    background: hsl(var(--card));
     box-shadow: var(--edge-faint), var(--shadow-4);
     transition: height .34s var(--ease-out, ease);
+    /* One column no wider than the sheet, so nothing in it scrolls the sheet sideways;
+       and a field that takes focus scrolls clear of the sticky grip (its measured
+       height, --me-peek-h) rather than under it. */
+    grid-template-columns: minmax(0, 1fr);
+    scroll-padding-block-start: var(--me-peek-h, 3rem);
   }
   .me-body.is-me-sheet-dragging .me-sidebar { transition: none; } /* 1:1 finger tracking */
 
@@ -160,6 +195,19 @@
 .me-exp-dpi[hidden] { display: none; }
 .me-download { margin-inline-start: auto; font-size: calc(.76rem * var(--a11y-fs)); }
 .me-export-note { margin: .4rem .8rem .7rem; font-size: calc(.74rem * var(--a11y-fs)); color: hsl(var(--muted-foreground)); }
+/* The design system's sizes (multi-edit.ts): a row of their own above the size fields,
+   as in the single tool's export panel, the select as wide as the row allows. The row
+   keeps its `hidden` attribute (a11y.css hides every [hidden] element) until the
+   design system lists a size. */
+.me-exp-sizes { flex: 1 0 100%; grid-template-columns: minmax(0, 1fr); }
+
+/* In the phone sheet the search field and every export control reach the finger
+   target (--ui-size-target, tokens.css). */
+@media (max-width: 900px) {
+  .me-search input,
+  .me-export :is(.field-input, .field-select, .btn) { min-height: var(--ui-size-target); }
+  .me-card-title, .me-card-count { min-width: 0; overflow-wrap: anywhere; }
+}
 
 /* ── Grid area + zoom toolbar ── */
 .me-gridwrap { min-width: 0; display: flex; flex-direction: column; }
@@ -169,6 +217,11 @@
   padding: .55rem 1.2rem;
   background: hsl(var(--background) / .9);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+/* On a phone the zoom bar sticks below the header's measured height (--me-head-h,
+   multi-edit.ts), not an assumed 56px, so no part of it slides under the header. */
+@media (max-width: 900px) {
+  .me-gridbar { top: var(--me-head-h, 56px); }
 }
 /* Zoom cluster: [Fit] | [−] N across [+] - markup/click-wiring/disabled-state
    come from components/zoom-hud.ts (mountZoomHud); this file only skins it. */
