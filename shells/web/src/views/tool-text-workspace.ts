@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Adapt the shared text editor to the mounted document's history and save actions. */
+import { holdUntilGone } from '../lib/markup-leave.ts';
 import type { ToolViewCtx } from './tool/context.ts';
 
 export async function mountToolTextWorkspace(view: ToolViewCtx): Promise<void> {
@@ -19,5 +20,11 @@ export async function mountToolTextWorkspace(view: ToolViewCtx): Promise<void> {
     } : undefined,
     meta: read => { view.documentMeta = read; },
   });
-  view.mountLifecycle.add('text-workspace', () => { cleanup(); content.style.removeProperty('display'); });
+  // The workspace stays in place of the tool template until the stage has left the screen.
+  const stage = content.parentElement;
+  view.mountLifecycle.add('text-workspace', () => {
+    const hold = holdUntilGone(stage);
+    cleanup(hold);
+    hold(() => content.style.removeProperty('display'));
+  });
 }

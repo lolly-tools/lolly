@@ -47,6 +47,7 @@ import { collectExportParams, isTextEditing, shareDialogOptions, showShareDialog
 import { emojiDocumentCredits, emojiDocumentStyle, onEmojiDocumentChange, setEmojiDocumentStyle } from './emoji-doc.ts';
 import type { EmojiControlMount, InspectorEmojiPort } from '../design-inspector.ts';
 import { madeWithLine } from '../../lib/made-with.ts';
+import { holdUntilGone } from '../../lib/markup-leave.ts';
 import { mountToolSiteEditor } from '../tool-site-tools.ts';
 
 async function createPageController(tview: ToolViewCtx) {
@@ -2185,7 +2186,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
         const prevCleanup = viewEl._cleanup;
         viewEl._cleanup = () => {
           try {
-            dc.destroy();
+            dc.destroy(holdUntilGone(stageEl)); // the page stays whole while the view fades
           } catch (e) {
             console.error(e);
           }

@@ -202,24 +202,35 @@ function status(entry: Entry, message: string, state: StudioSceneState): void {
   if (state === 'error') entry.drawHandles?.();
 }
 
-function destroy(entry: Entry): void {
+/**
+ * Close a mount. `hold` keeps the steps that change the picture (the controls, the
+ * renderer and the canvas) until the markup has left the screen (lib/markup-leave.ts);
+ * without it they run at once. Everything that could still draw or answer is stopped now.
+ */
+function destroy(entry: Entry, hold?: (paint: () => void) => void): void {
   const loading = !entry.ready && !entry.error;
   entry.closed = true;
+  // A held canvas takes no more gestures and draws no more frames.
+  entry.ready = false;
   entry.generation++;
-  clearStudioControls(entry);
   cancelAnimationFrame(entry.frame);
   clearTimeout(entry.deferTimer);
   clearTimeout(entry.captureTimer);
   entry.observer.disconnect();
-  // A leased renderer goes back to the pool with its environment and backdrop; only a
-  // mount that opened its own context closes one.
-  if (!entry.pooled) entry.handle.dispose();
   if (owners.get(entry.canvas) === entry) owners.delete(entry.canvas);
   delete entry.canvas.__lollyFrameRender;
   // Back to a plain property: a late end of an export's clock writes to nothing that listens.
   delete entry.canvas.__lollyFrameDriven;
-  entry.canvas.remove();
   registry.delete(entry.container);
+  const paint = (): void => {
+    clearStudioControls(entry);
+    // A leased renderer goes back to the pool with its environment and backdrop; only a
+    // mount that opened its own context closes one.
+    if (!entry.pooled) entry.handle.dispose();
+    entry.canvas.remove();
+  };
+  if (hold) hold(paint);
+  else paint();
   if (loading) status(entry, '', 'cancelled');
   const waiting = entry.deferred?.waiters ?? [];
   entry.deferred = null;
@@ -614,9 +625,14 @@ export function frameToolStudio(container: Element, timeoutMs = 15_000): Promise
   });
 }
 
-export function destroyToolStudio(container?: Element): void {
+/**
+ * Close the studio mounted in `container` (every studio when it is left out). `hold` keeps
+ * what changes the picture until the markup has left the screen; the tool view passes it
+ * when the person leaves, so the studio fades out whole.
+ */
+export function destroyToolStudio(container?: Element, hold?: (paint: () => void) => void): void {
   for (const entry of registry.values())
-    if (!container || entry.container === container) destroy(entry);
+    if (!container || entry.container === container) destroy(entry, hold);
 }
 
 /** Draw the mounted preview into a canvas fitted inside the tile, without

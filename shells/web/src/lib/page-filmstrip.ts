@@ -18,8 +18,12 @@ import { isTypingTarget } from './typing-target.ts';
 export interface Filmstrip {
   /** Rebuild the thumbnails from the current pages (call after the tool re-renders). */
   refresh(): void;
-  /** Tear everything down (observers, listeners, DOM). */
-  destroy(): void;
+  /**
+   * Tear everything down (observers, listeners, DOM). `hold` keeps the rail and the room
+   * the stage gives it until the stage has left the screen (lib/markup-leave.ts), so the
+   * page does not move left while the view fades; without it the rail goes at once.
+   */
+  destroy(hold?: (paint: () => void) => void): void;
 }
 
 export type FilmstripSide = 'left' | 'bottom';
@@ -231,13 +235,18 @@ export function mountFilmstrip(
 
   return {
     refresh,
-    destroy() {
+    destroy(hold) {
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onKey);
       inputs?.removeEventListener('click', onInputsClick);
-      clearThumbs();
-      host!.classList.remove('has-pagestrip', 'is-pagestrip-bottom');
-      rail.remove();
+      if (io) { io.disconnect(); io = null; }
+      const paint = (): void => {
+        clearThumbs();
+        host!.classList.remove('has-pagestrip', 'is-pagestrip-bottom');
+        rail.remove();
+      };
+      if (hold) hold(paint);
+      else paint();
     },
   };
 }

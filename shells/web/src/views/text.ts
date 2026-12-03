@@ -56,7 +56,7 @@ export async function mountTextWorkspace(options: {
   /** Hands the tool view what the saved record takes from this workspace: the title,
    *  and the editor's text, which runs up to 180 ms ahead of the `body` input. */
   meta?: (read: () => Record<string, unknown>) => void;
-}): Promise<() => void> {
+}): Promise<(hold?: (paint: () => void) => void) => void> {
   const { container, runtime, host } = options;
   const root = document.createElement('section');
   root.className = 'text-workspace';
@@ -92,7 +92,7 @@ export async function mountTextWorkspace(options: {
   const automatic: AutomaticHistory | undefined = options.history;
   let ignore = false,
     persistTimer: ReturnType<typeof setTimeout> | undefined;
-  let cleanupCharacters: (() => void) | null = null,
+  let cleanupCharacters: ((hold?: (paint: () => void) => void) => void) | null = null,
     loadingCharacters = false;
   const write = (id: string, text: string): void => {
     if (abort.signal.aborted) return;
@@ -734,22 +734,29 @@ export async function mountTextWorkspace(options: {
     writerLayout = mountWriterLayout(ctx);
   }
   selected();
-  return () => {
+  // `hold` keeps the workspace on screen until the markup has left (lib/markup-leave.ts):
+  // the listeners and jobs stop now, and the page is not taken back to the bare tool
+  // template while the view fades.
+  return (hold) => {
     void flush();
     finalText = editor.document.value.text;
     abort.abort();
     ctx.activeJob?.abort();
     ctx.aiAbort?.();
     ctx.resultCleanup?.();
-    cleanupCharacters?.();
+    cleanupCharacters?.(hold);
     stopHistory?.();
-    if (privacy && privacyParent?.isConnected) {
-      privacy.classList.add('on-device-badge--float');
-      privacyParent.append(privacy);
-    }
     unsub();
     selectionCleanup();
-    editor.destroy();
-    root.remove();
+    editor.destroy(hold);
+    const paint = (): void => {
+      if (privacy && privacyParent?.isConnected) {
+        privacy.classList.add('on-device-badge--float');
+        privacyParent.append(privacy);
+      }
+      root.remove();
+    };
+    if (hold) hold(paint);
+    else paint();
   };
 }

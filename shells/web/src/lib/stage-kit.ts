@@ -124,7 +124,12 @@ export interface StageKit extends StageKitPort {
   placeFloat(id: string, at: { x: number; y: number } | null): void;
   /** Measure again: placement, label density and the reserved band. */
   layout(): void;
-  dispose(): void;
+  /**
+   * Stop the kit. `hold` keeps what changes the picture (the bar, its layers and the band
+   * the stage gives back) until the stage has left the screen (lib/markup-leave.ts);
+   * without it everything goes at once.
+   */
+  dispose(hold?: (paint: () => void) => void): void;
 }
 
 export interface StageKitOptions {
@@ -630,7 +635,7 @@ export function mountStageKit(stage: HTMLElement, opts: StageKitOptions = {}): S
   rootRo?.observe(root);
   const offLayout = onLayoutChange(schedule);
 
-  function dispose(): void {
+  function dispose(hold?: (paint: () => void) => void): void {
     if (disposed) return;
     popover?.handle.close();
     popover = null;
@@ -638,18 +643,24 @@ export function mountStageKit(stage: HTMLElement, opts: StageKitOptions = {}): S
     rootRo?.disconnect();
     offLayout();
     if (frame) doc.defaultView?.cancelAnimationFrame(frame);
-    root.remove();
-    handleLayer?.remove();
-    handleLayer = null;
-    for (const host of floatHosts.values()) host.remove();
-    floatHosts.clear();
     disposed = true;
-    const changed = lastReserve.top !== prior.top || lastReserve.bottom !== prior.bottom;
-    for (const [name, value] of [[RESERVE_TOP, prior.top], [RESERVE_BOTTOM, prior.bottom]] as const) {
-      if (value) stage.style.setProperty(name, value);
-      else stage.style.removeProperty(name);
-    }
-    if (changed) opts.canvas?.dispatchEvent(new Event('canvas-resize'));
+    const layerNow = handleLayer;
+    const floats = [...floatHosts.values()];
+    handleLayer = null;
+    floatHosts.clear();
+    const paint = (): void => {
+      root.remove();
+      layerNow?.remove();
+      for (const host of floats) host.remove();
+      const changed = lastReserve.top !== prior.top || lastReserve.bottom !== prior.bottom;
+      for (const [name, value] of [[RESERVE_TOP, prior.top], [RESERVE_BOTTOM, prior.bottom]] as const) {
+        if (value) stage.style.setProperty(name, value);
+        else stage.style.removeProperty(name);
+      }
+      if (changed) opts.canvas?.dispatchEvent(new Event('canvas-resize'));
+    };
+    if (hold) hold(paint);
+    else paint();
   }
 
   layout();

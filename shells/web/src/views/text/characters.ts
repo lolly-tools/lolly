@@ -19,7 +19,7 @@ export async function mountCharacters(
    *  browser outlives a choice, unlike the popover, so it is handed the revert and
    *  the set-change subscription too and redraws itself when the set changes. */
   options: EmojiPopoverOptions = {}
-): Promise<() => void> {
+): Promise<(hold?: (paint: () => void) => void) => void> {
   const abort = new AbortController();
   let generation = 0,
     codepoints: number[] = [],
@@ -296,13 +296,16 @@ export async function mountCharacters(
     { signal: abort.signal }
   );
   void load();
-  return () => {
+  // `hold` keeps the browser on screen until the markup has left (lib/markup-leave.ts).
+  return (hold) => {
     abort.abort();
     clearTimeout(toastTimer);
     toast.remove();
     generation++;
     emojiCleanup?.();
-    grid.destroy();
-    container.replaceChildren();
+    grid.destroy(hold);
+    const empty = (): void => container.replaceChildren();
+    if (hold) hold(empty);
+    else empty();
   };
 }

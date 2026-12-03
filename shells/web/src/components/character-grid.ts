@@ -12,7 +12,7 @@ export function mountCharacterGrid(
     onPreview?: (choice: CharacterChoice) => void;
     pageSize?: number;
   }
-): { set(choices: CharacterChoice[], fontFamily: string): void; destroy(): void } {
+): { set(choices: CharacterChoice[], fontFamily: string): void; destroy(hold?: (paint: () => void) => void): void } {
   const abort = new AbortController();
   const pageSize = Math.max(1, Math.min(120, options.pageSize ?? 120));
   let picked = '';
@@ -129,9 +129,12 @@ export function mountCharacterGrid(
       cells.style.fontFamily = fontFamily;
       render();
     },
-    destroy() {
+    // `hold` keeps the cells on screen until the markup has left (lib/markup-leave.ts).
+    destroy(hold) {
       abort.abort();
-      container.replaceChildren();
+      const empty = (): void => container.replaceChildren();
+      if (hold) hold(empty);
+      else empty();
     },
   };
 }

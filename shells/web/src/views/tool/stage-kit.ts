@@ -4,12 +4,14 @@
  * where a tool's own controls are drawn at screen size, beside the picture.
  *
  * Made on first request, never before: a tool that asks for no controls costs nothing
- * and its stage is exactly as it was. Disposed with the mount, which hands the stage back
- * its reserved band and tells the canvas to fit again. Offered only where the stage
- * navigation runs (`canvasStage`): a framed tool, a paged document, a bare utility and
- * the visitor page draw no stage chrome, and a studio there draws no toolbar.
+ * and its stage is exactly as it was. Disposed with the mount; once the stage has left
+ * the screen the kit hands it back its reserved band and tells the canvas to fit again.
+ * Offered only where the stage navigation runs (`canvasStage`): a framed tool, a paged
+ * document, a bare utility and the visitor page draw no stage chrome, and a studio there
+ * draws no toolbar.
  */
 import { t } from '../../i18n.ts';
+import { holdUntilGone } from '../../lib/markup-leave.ts';
 import { mountStageKit, type StageKit } from '../../lib/stage-kit.ts';
 import { bindOp, type ToolViewCtx } from './context.ts';
 
@@ -19,8 +21,11 @@ export function stageKit(tview: ToolViewCtx): StageKit | null {
   if (!tview.canvasStage || !tview.stageEl || !tview.canvasEl || tview.mountLifecycle.disposed) return null;
   const kit = mountStageKit(tview.stageEl, { canvas: tview.canvasEl, label: t('Canvas controls') });
   tview.stageKitHandle = kit;
+  // The bar and the band it holds stay until the stage has left the screen, so the
+  // picture that fades out is the one the person saw (lib/markup-leave.ts).
+  const stage = tview.stageEl;
   tview.mountLifecycle.add('stage kit', () => {
-    kit.dispose();
+    kit.dispose(holdUntilGone(stage));
     tview.stageKitHandle = null;
   });
   return kit;

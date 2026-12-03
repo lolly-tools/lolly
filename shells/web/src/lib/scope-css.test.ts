@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { toolDirs, toolFile } from '@lolly-tools/node-shell/content-roots';
-import { scopeCss, unscopeCss, scopeTemplateStyles, unscopeStyleEls, mountScopedStyle, removeStyleWithMarkup, releaseLeavingStyles } from './scope-css.ts';
+import { scopeCss, unscopeCss, scopeTemplateStyles, unscopeStyleEls, mountScopedStyle, removeStyleWithMarkup } from './scope-css.ts';
+import { releaseLeavingMarkup } from './markup-leave.ts';
 
 const S = '#c';
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -310,7 +311,7 @@ test('a leaving sheet is no longer listed as a live tool sheet', () => {
   removeStyleWithMarkup(style, markup);
   assert.equal(doc.head.querySelectorAll('style[data-lolly-scope]').length, 0);
   assert.equal(style.hasAttribute('data-lolly-leaving'), true);
-  releaseLeavingStyles();
+  releaseLeavingMarkup();
 });
 
 test('a write that replaces the old markup takes the sheet with it', async () => {
@@ -321,13 +322,13 @@ test('a write that replaces the old markup takes the sheet with it', async () =>
   assert.equal(style.isConnected, false);
 });
 
-test('releaseLeavingStyles removes every held sheet at once', () => {
+test('releaseLeavingMarkup removes every held sheet at once', () => {
   const { doc, markup, style } = leavingDoc();
   const second = doc.createElement('style');
   doc.head.appendChild(second);
   removeStyleWithMarkup(style, markup);
   removeStyleWithMarkup(second, markup);
-  releaseLeavingStyles();
+  releaseLeavingMarkup();
   assert.equal(style.isConnected, false);
   assert.equal(second.isConnected, false);
 });
@@ -344,7 +345,7 @@ test('each leaving sheet follows its own markup', async () => {
   await tick();
   assert.equal(otherStyle.isConnected, false);
   assert.equal(style.isConnected, true);
-  releaseLeavingStyles();
+  releaseLeavingMarkup();
 });
 
 test('a sheet with no markup on screen is removed at once', () => {
@@ -378,5 +379,5 @@ test('the tool view hands its sheet to the holder and never removes it in the cl
   assert.doesNotMatch(source, /styleEl\.remove\(\)/, 'a sheet removed in the cleanup leaves the fading markup bare');
   assert.match(source, /removeStyleWithMarkup\(styleEl, viewEl\.querySelector\(tview\.canvasScope\)\)/);
   // The next tool's layout and the held sheet change in one step.
-  assert.match(source, /releaseLeavingStyles\(\);\s*viewEl\.innerHTML = `/);
+  assert.match(source, /releaseLeavingMarkup\(\);\s*viewEl\.innerHTML = `/);
 });
