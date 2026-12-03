@@ -838,7 +838,8 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 }
 .cropper-stage:active { cursor: grabbing; }
 .cropper-stage:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
-.cropper-img { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+.cropper-img { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.cropper-stage:active .cropper-img { will-change: transform; }
 .cropper-mask {
   position: absolute; inset: 0; pointer-events: none; border-radius: var(--radius-round);
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, .45);

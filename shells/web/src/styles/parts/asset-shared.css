@@ -315,6 +315,27 @@ button.cat-download { font: inherit; cursor: pointer; }
   box-shadow: 0 1.5rem 4rem #0007;
 }
 .cat-details::backdrop { background: #0008; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+/* Paging between assets keeps the dialog shell and backdrop steady and glides
+   only the preview and metadata column into place. */
+.cat-details[data-paging="prev"] { --cat-page-dx: -10px; }
+.cat-details[data-paging="next"] { --cat-page-dx: 10px; }
+.cat-details[data-paging="swap"] { --cat-page-dx: 0px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cat-details[data-paging] .cat-details-preview,
+  .cat-details[data-paging] .cat-details-body {
+    animation: cat-details-page-in var(--ui-motion-overlay) var(--ui-motion-standard) both;
+  }
+}
+@keyframes cat-details-page-in {
+  from { opacity: 0; transform: translateX(var(--cat-page-dx, 0px)); }
+  to { opacity: 1; transform: none; }
+}
+html[data-a11y-motion="reduce"] .cat-details[data-paging] .cat-details-preview,
+html[data-a11y-motion="reduce"] .cat-details[data-paging] .cat-details-body,
+html[data-perf-ui] .cat-details[data-paging] .cat-details-preview,
+html[data-perf-ui] .cat-details[data-paging] .cat-details-body {
+  animation: none;
+}
 .cat-details-close {
   position: absolute; top: 10px; right: 12px; z-index: 4;
 }

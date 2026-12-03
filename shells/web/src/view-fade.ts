@@ -274,6 +274,12 @@ export function reclaimViewFade(source: string): { fade: ViewFade; place: ViewPl
   return { fade: handleFor(snap, snap.owner, true), place };
 }
 
+/** True while an outgoing cross-view snapshot is covering #view. Incoming views
+ *  read this so they paint at full opacity underneath instead of double-fading. */
+export function hasActiveViewFade(): boolean {
+  return active !== null;
+}
+
 /**
  * Snapshot the current contents of `view` into a pinned overlay and empty `view`.
  * Returns a handle whose commit() fades the snapshot out, or null when no fade

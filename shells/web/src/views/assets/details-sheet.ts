@@ -312,6 +312,9 @@ export function readAsset(dt: DetailsCtx): void {
   dt.dCard = null;
 }
 
+/** Direction of an in-flight prev/next page turn, consumed on the next openDetails(). */
+let pendingPageDir: 'prev' | 'next' | null = null;
+
 /** The dialog's DOM, zoom state and controls. */
 export function buildSheet(dt: DetailsCtx): void {
   const { cat, host, isUser, name, nav, ref, showVerify, tags, themable, treatable } = dt;
@@ -416,6 +419,8 @@ export function buildSheet(dt: DetailsCtx): void {
     && typeof ttsBlock?.text === 'string' && !!ttsBlock.text.trim()
     && typeof ttsBlock?.voice === 'string' && !!ttsBlock.voice.trim(); dt.canEditScript = canEditScript;
   const wasOpen = !!cat.detailsDialog; dt.wasOpen = wasOpen; // paging (←/→) replaces an open modal - cue only a FRESH open
+  const pageDir = wasOpen ? pendingPageDir : null;
+  pendingPageDir = null;
   cat.detailsOpening = true;
   try { cat.sections.closeDetails(); } finally { cat.detailsOpening = false; }
   const content = `
@@ -505,6 +510,7 @@ export function buildSheet(dt: DetailsCtx): void {
     className: 'cat-details',
     modal: !inspectorPaneWanted(),
     backStack: !cat.preview,
+    animateEntrance: !wasOpen,
     initialFocus: (el) => el.querySelector<HTMLElement>('.cat-details-close'),
     onEscape: () => dt.sheet.dismissLayer(),
     onClose: () => {
@@ -543,6 +549,7 @@ export function buildSheet(dt: DetailsCtx): void {
     },
   }); dt.modal = modal;
   const dlg = modal.el; dt.dlg = dlg;
+  if (wasOpen) dlg.dataset.paging = pageDir ?? 'swap';
   // The preview starts on the ground the grid is on (the toolbar's Dark ground switch).
   applyAssetGround(dlg);
   stopPane = followSplitPane(modal, { id: 'assets' });
@@ -780,7 +787,12 @@ export function wireSheetEvents(dt: DetailsCtx): void {
     // Prev/next lightbox paging - reopen the modal on the neighbouring asset, carrying the
     // current colour choice so paging keeps the look.
     const navBtn = target.closest<HTMLElement>('[data-nav]');
-    if (navBtn) { const r = navBtn.dataset.nav === 'prev' ? nav.prev : nav.next; if (r) dt.openDetails(cat, r, dt.dTheme, dt.dTreatment); return; }
+    if (navBtn) {
+      const dir = navBtn.dataset.nav === 'prev' ? 'prev' : 'next';
+      const r = dir === 'prev' ? nav.prev : nav.next;
+      if (r) { pendingPageDir = dir; dt.openDetails(cat, r, dt.dTheme, dt.dTreatment); }
+      return;
+    }
     // Play/pause the Lottie preview. The player mounts a tick after open, so this is a no-op
     // until then (the marker still shows its resting poster, and the button reflects "playing").
     const motionBtn = target.closest<HTMLElement>('[data-act="motion-toggle"]');
@@ -1576,8 +1588,8 @@ export function wireSheetEvents(dt: DetailsCtx): void {
     }
     // A slider (the audio scrubber) owns its arrows; a key a control already handled is not a page turn.
     if (e.defaultPrevented || (e.target as HTMLElement).closest('.asset-format-viewer, input, textarea, select, [contenteditable], [role="slider"]')) return;
-    if (e.key === 'ArrowLeft' && nav.prev) { e.preventDefault(); dt.openDetails(cat, nav.prev, dt.dTheme, dt.dTreatment); }
-    else if (e.key === 'ArrowRight' && nav.next) { e.preventDefault(); dt.openDetails(cat, nav.next, dt.dTheme, dt.dTreatment); }
+    if (e.key === 'ArrowLeft' && nav.prev) { e.preventDefault(); pendingPageDir = 'prev'; dt.openDetails(cat, nav.prev, dt.dTheme, dt.dTreatment); }
+    else if (e.key === 'ArrowRight' && nav.next) { e.preventDefault(); pendingPageDir = 'next'; dt.openDetails(cat, nav.next, dt.dTheme, dt.dTreatment); }
   });
   // Touch parity with ←/→: a single-finger horizontal swipe on the preview pages
   // prev/next, so phone/tablet users skip through a large set as fast as keyboard
@@ -1601,8 +1613,9 @@ export function wireSheetEvents(dt: DetailsCtx): void {
       const dx = p.clientX - sx;
       const dy = p.clientY - sy;
       if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;   // not a clean horizontal swipe
-      const r = dx < 0 ? nav.next : nav.prev;   // swipe left → next, right → prev
-      if (r) dt.openDetails(cat, r, dt.dTheme, dt.dTreatment);
+      const dir = dx < 0 ? 'next' : 'prev';
+      const r = dir === 'next' ? nav.next : nav.prev;   // swipe left -> next, right -> prev
+      if (r) { pendingPageDir = dir; dt.openDetails(cat, r, dt.dTheme, dt.dTreatment); }
     }, { passive: true });
   }
   if (zoomable) attachZoom(dlg);

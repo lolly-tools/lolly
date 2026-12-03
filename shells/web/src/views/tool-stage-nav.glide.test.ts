@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * Free-Canvas camera glide (views/tool-stage-nav.ts): discrete camera framing
+ * verbs (focusRect, fit, fitSelection, zoomBy, zoomTo/zoomActual) interpolate
+ * smoothly over 190ms with cubic ease-out, engage onMotion for the glide,
+ * cancel immediately on user gestures, and apply in a single frame under
+ * reduced motion, Performance UI, or headless runtimes without rAF.
+ *
+ * Run directly: node --test shells/web/src/views/tool-stage-nav.glide.test.ts
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+
+const dom = new JSDOM('<!DOCTYPE html><body></body>', { pretendToBeVisual: true });
+for (const k of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'Event', 'CustomEvent', 'KeyboardEvent', 'MouseEvent', 'getComputedStyle']) {
+  (globalThis as Record<string, unknown>)[k] = (dom.window as unknown as Record<string, unknown>)[k];
+}
+if (typeof dom.window.matchMedia !== 'function') {
+  (dom.window as unknown as { matchMedia: (q: string) => { matches: boolean } }).matchMedia = () => ({ matches: false });
+}
+
+const { setupStageNav } = await import('./tool-stage-nav.ts');
+
+const STAGE_W = 1000, STAGE_H = 700, NATIVE_W = 1000;
+
+function transformOf(outer: HTMLElement): { scale: number; tx: number; ty: number } {
+  const t = outer.style.transform;
+  if (!t) return { scale: 1, tx: 0, ty: 0 };
+  const s = t.match(/scale\(([\d.e+-]+)\)/);
+  const p = t.match(/translate\(([\d.e+-]+)px,\s*([\d.e+-]+)px\)/);
+  return { scale: s ? Number(s[1]) : 1, tx: p ? Number(p[1]) : 0, ty: p ? Number(p[2]) : 0 };
+}
+
+function fakeRaf() {
+  const g = globalThis as Record<string, unknown>;
+  let nextId = 1;
+  const pending = new Map<number, FrameRequestCallback>();
+  const prevRaf = g.requestAnimationFrame;
+  const prevCaf = g.cancelAnimationFrame;
+  g.requestAnimationFrame = (cb: FrameRequestCallback): number => {
+    const id = nextId++;
+    pending.set(id, cb);
+    return id;
+  };
+  g.cancelAnimationFrame = (id: number): void => { pending.delete(id); };
+  return {
+    count: () => pending.size,
+    tick(now: number): void {
+      const entries = [...pending.entries()];
+      pending.clear();
+      for (const [, cb] of entries) cb(now);
+    },
+    restore(): void {
+      if (prevRaf === undefined) delete g.requestAnimationFrame;
+      else g.requestAnimationFrame = prevRaf;
+      if (prevCaf === undefined) delete g.cancelAnimationFrame;
+      else g.cancelAnimationFrame = prevCaf;
+    },
+  };
+}
+
+function mount(sel?: { x: number; y: number; w: number; h: number }) {
+  const stage = document.createElement('div');
+  const outer = document.createElement('div');
+  const canvas = document.createElement('div');
+  outer.appendChild(canvas);
+  stage.appendChild(outer);
+  document.body.appendChild(stage);
+  const rect = (x: number, y: number, w: number, h: number): DOMRect =>
+    ({ x, y, left: x, top: y, right: x + w, bottom: y + h, width: w, height: h, toJSON: () => ({}) }) as DOMRect;
+  stage.getBoundingClientRect = () => rect(0, 0, STAGE_W, STAGE_H);
+  canvas.getBoundingClientRect = () => {
+    const { scale } = transformOf(outer);
+    return rect(0, 0, NATIVE_W * scale, 500 * scale);
+  };
+  outer.getBoundingClientRect = () => {
+    const { scale, tx, ty } = transformOf(outer);
+    return rect(tx, ty, NATIVE_W * scale, 500 * scale);
+  };
+  const nav = setupStageNav(stage, outer, canvas, NATIVE_W, null, undefined, undefined, undefined, {
+    hud: false,
+    selectionRect: () => sel ?? null,
+  });
+  return { stage, outer, canvas, nav, teardown() { nav.destroy(); stage.remove(); } };
+}
+
+test('zoomBy glides over 190ms with cubic ease-out and engages onMotion', () => {
+  const raf = fakeRaf();
+  const h = mount();
+  let starts = 0, ends = 0;
+  const off = h.nav.onMotion(() => { starts += 1; }, () => { ends += 1; });
+  try {
+    h.nav.zoomBy(2);
+    assert.equal(starts, 1, 'motion starts when glide begins');
+    assert.equal(ends, 0);
+    assert.equal(transformOf(h.outer).scale, 1, 'holds starting pose until first animation frame');
+    assert.equal(h.nav.viewState().scale, 2, 'viewState reports the logical destination mid-glide');
+
+    raf.tick(100); // t = 0
+    assert.ok(Math.abs(transformOf(h.outer).scale - 1) < 1e-9);
+    raf.tick(195); // t = 0.5 -> p = 1 - 0.5^3 = 0.875 -> scale = 1.875
+    assert.ok(Math.abs(transformOf(h.outer).scale - 1.875) < 1e-6, `midpoint follows cubic ease-out, got ${transformOf(h.outer).scale}`);
+    assert.equal(ends, 0, 'still moving mid-glide');
+
+    raf.tick(290); // t = 1 -> scale = 2
+    assert.ok(Math.abs(transformOf(h.outer).scale - 2) < 1e-9, 'lands cleanly on target scale');
+    assert.equal(ends, 1, 'motion ends when glide completes');
+    assert.equal(raf.count(), 0, 'no trailing animation frames remain');
+  } finally { off(); h.teardown(); raf.restore(); }
+});
+
+test('a wheel gesture cancels an in-flight camera glide immediately', () => {
+  const raf = fakeRaf();
+  const h = mount({ x: 100, y: 100, w: 200, h: 100 });
+  try {
+    h.nav.fitSelection();
+    raf.tick(0);
+    raf.tick(95); // mid-glide
+    const midScale = transformOf(h.outer).scale;
+    assert.ok(midScale > 1, 'glide advanced toward selection');
+
+    h.stage.dispatchEvent(new dom.window.WheelEvent('wheel', { deltaY: 80, clientX: 500, clientY: 350, ctrlKey: true, bubbles: true, cancelable: true }));
+    const afterWheel = transformOf(h.outer).scale;
+    assert.ok(afterWheel < midScale, 'wheel zoomed immediately from the interrupted pose');
+
+    raf.tick(300);
+    assert.ok(Math.abs(transformOf(h.outer).scale - afterWheel) < 1e-9, 'cancelled glide never overwrites the wheel pose');
+    assert.ok(Math.abs(h.nav.viewState().scale - afterWheel) < 1e-9, 'viewState matches the interrupted pose after cancellation');
+  } finally { h.teardown(); raf.restore(); }
+});
+
+test('reduced motion and perf-ui skip the glide and apply framing in one frame', () => {
+  const raf = fakeRaf();
+  const h = mount();
+  try {
+    document.documentElement.dataset.a11yMotion = 'reduce';
+    h.nav.zoomBy(2);
+    assert.ok(Math.abs(transformOf(h.outer).scale - 2) < 1e-9, 'reduced motion applies synchronously');
+    delete document.documentElement.dataset.a11yMotion;
+
+    document.documentElement.setAttribute('data-perf-ui', '');
+    h.nav.fit();
+    assert.equal(h.outer.style.transform, '', 'perf-ui fits synchronously');
+  } finally {
+    delete document.documentElement.dataset.a11yMotion;
+    document.documentElement.removeAttribute('data-perf-ui');
+    h.teardown();
+    raf.restore();
+  }
+});

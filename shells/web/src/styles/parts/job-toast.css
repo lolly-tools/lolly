@@ -112,32 +112,43 @@
 }
 .job-pill .job-bar { height: 6px; }
 .job-bar-fill {
+  position: relative;
   display: block;
   height: 100%;
   width: 0;
   border-radius: inherit;
+  overflow: hidden;
+  transition: width var(--dur-3) var(--ease-out);
+}
+.job-bar-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: -28px;
+  width: calc(100% + 28px);
   /* Diagonal barber-pole tile: a 45deg two-hue stripe whose 28px tile repeats,
-     so animating background-position by exactly one tile drifts it seamlessly. */
+     so translating by one tile drifts it on the compositor without repainting. */
   background-image: linear-gradient(
     45deg,
     var(--candy-a) 25%, var(--candy-b) 25%, var(--candy-b) 50%,
     var(--candy-a) 50%, var(--candy-a) 75%, var(--candy-b) 75%
   );
   background-size: 28px 28px;
-  transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   animation: job-candy-drift 0.85s linear infinite;
 }
 /* Indeterminate (no known total): the stripe fills the whole track and just
    drifts, reading as "working" without a false completion figure. */
 .job-bar--indef .job-bar-fill { width: 100% !important; }
 
-@keyframes job-candy-drift { to { background-position: 28px 0; } }
+@keyframes job-candy-drift { to { transform: translateX(28px); } }
 
 /* Motion off - OS query AND the app pref, the two halves prefersReducedMotion()
    ORs. The stripe stays (it is the brand mark), only the drift stops. */
-html[data-a11y-motion="reduce"] .job-bar-fill { animation: none; transition: none; }
+html[data-a11y-motion="reduce"] .job-bar-fill,
+html[data-a11y-motion="reduce"] .job-bar-fill::before { animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .job-bar-fill { animation: none; transition: none; }
+  .job-bar-fill,
+  .job-bar-fill::before { animation: none; transition: none; }
 }
 
 /* ── Expanded panel ─────────────────────────────────────────────────────────*/

@@ -188,3 +188,68 @@ test('an awaited dialog result can navigate before its entry is consumed', async
   await settle();
   assert.equal(backs, 0, 'the chooser must not undo the navigation from its awaited result');
 });
+
+test('interactive close animates exit when animate() is supported and settles onClose once', async () => {
+  let resolveAnim!: () => void;
+  let cancelled = false;
+  let animateCalls = 0;
+  const results: unknown[] = [];
+  const handle = mountModal<string>('<p>exit</p>', {
+    className: 'modal',
+    backStack: false,
+    onClose: r => results.push(r),
+  });
+  (handle.el as unknown as { animate: (...args: unknown[]) => unknown }).animate = () => {
+    animateCalls += 1;
+    return {
+      finished: new Promise<void>(resolve => { resolveAnim = resolve; }),
+      cancel: () => { cancelled = true; },
+    };
+  };
+  handle.close('saved');
+  handle.close('duplicate');
+  assert.equal(animateCalls, 1, 'exit animation starts once and duplicate close is ignored');
+  assert.equal(handle.el.dataset.closing, '1');
+  assert.equal(results.length, 0, 'onClose waits for exit animation to settle');
+  assert.equal(dialogs(), 1);
+  resolveAnim();
+  await settle();
+  assert.equal(dialogs(), 0, 'dialog is removed after exit settles');
+  assert.deepEqual(results, ['saved']);
+  assert.equal(cancelled, true);
+});
+
+test('route teardown during an exit animation flushes immediately and reduced motion skips exit', () => {
+  const results: unknown[] = [];
+  const handle = mountModal<string>('<p>teardown</p>', {
+    className: 'modal',
+    animateEntrance: false,
+    onClose: r => results.push(r),
+  });
+  assert.equal(handle.el.dataset.noEnter, '1', 'animateEntrance: false marks data-no-enter before showModal');
+  (handle.el as unknown as { animate: (...args: unknown[]) => unknown }).animate = () => ({
+    finished: new Promise<void>(() => {}),
+    cancel: () => {},
+  });
+  handle.close('ok');
+  assert.equal(dialogs(), 1, 'mid-exit before route change');
+  fire('hashchange');
+  assert.equal(dialogs(), 0, 'route teardown flushes the pending close synchronously');
+  assert.deepEqual(results, ['ok'], 'original close result is preserved once');
+
+  // Reduced motion and perf-ui skip exit animation and close synchronously.
+  document.documentElement.dataset.a11yMotion = 'reduce';
+  try {
+    let called = 0;
+    const reduced = mountModal<string>('<p>rm</p>', { className: 'modal', backStack: false });
+    (reduced.el as unknown as { animate: (...args: unknown[]) => unknown }).animate = () => {
+      called += 1;
+      return { finished: Promise.resolve(), cancel: () => {} };
+    };
+    reduced.close('done');
+    assert.equal(called, 0, 'animate() is skipped under reduced motion');
+    assert.equal(dialogs(), 0);
+  } finally {
+    delete document.documentElement.dataset.a11yMotion;
+  }
+});

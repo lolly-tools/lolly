@@ -67,7 +67,7 @@
   outline: 2px solid var(--ui-color-focus-ring);
   outline-offset: -2px;
 }
-.fc-ruler:hover :is(line, text){opacity: 1; color: var(--ui-color-text-accent); transition: all 1s ease; }
+.fc-ruler:hover :is(line, text){opacity: 1; color: var(--ui-color-text-accent); transition: opacity var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out); }
 .fc-ruler svg {
   pointer-events: none;
   display: block;

@@ -310,14 +310,14 @@ interface Card {
 // ── Rendering ─────────────────────────────────────────────────────────────────
 
 function progressBar(label: string, valueLabel: string, now: number, max: number, extraClass = ''): string {
-  const pct = max > 0 ? Math.min(100, Math.round((now / max) * 100)) : 0;
+  const frac = max > 0 ? Math.min(1, Math.max(0, now / max)) : 0;
   // `valueLabel` is computed byte counts ("12.0 MB / 38.0 MB"), not app copy - marked
   // `data-dynamic` so the STRINGS-coverage walk (beam-toast.test.ts) doesn't expect a
   // number to come out of the copy map (the same convention `collab-ceremony.ts` uses
   // for its own scanned/peer-supplied text).
   return `<div class="beam-toast-bar-row">
     <span class="beam-toast-bar-label"><span>${escape(label)}</span><span data-dynamic="true">${escape(valueLabel)}</span></span>
-    <div class="beam-toast-track" role="progressbar" aria-label="${escape(label)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${now}"><span class="beam-toast-fill${extraClass}" style="width:${pct}%"></span></div>
+    <div class="beam-toast-track" role="progressbar" aria-label="${escape(label)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${now}"><span class="beam-toast-fill${extraClass}" style="--beam-pct:${frac.toFixed(4)}"></span></div>
   </div>`;
 }
 

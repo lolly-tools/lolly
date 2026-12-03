@@ -52,7 +52,6 @@
    none of the "held-invisible-by-a-surviving-delay then pop" that zeroing only
    the duration would cause. (Mirrors the masonry pattern above.) */
 @media (prefers-reduced-motion: no-preference) {
-  .verify-view.is-entering > .tools-home,
   .verify-view.is-entering > .platform-layout > .plat-header,
   .verify-view.is-entering > .platform-layout > .valid-drop {
     animation: card-in var(--enter-dur) var(--enter-ease) backwards;

@@ -85,7 +85,8 @@ test('every emitted token the migration relies on is present', () => {
     '--radius-xs', '--radius-sm', '--radius-md', '--radius-lg', '--radius-pill', '--radius-round',
     '--fs-2xs', '--fs-xs', '--fs-sm', '--fs-md', '--fs-lg', '--fs-xl',
     '--sp-1', '--sp-2', '--sp-3', '--sp-4', '--sp-5', '--sp-6', '--sp-7', '--sp-8',
-    '--dur-1', '--dur-2', '--dur-3', '--ease-out', '--ease-spring',
+    '--dur-instant', '--dur-1', '--dur-2', '--dur-3', '--dur-4',
+    '--ease-out', '--ease-in', '--ease-in-out', '--ease-spring', '--ease-spring-snappy', '--ease-spring-gentle',
     '--z-chrome', '--z-overlay', '--z-toast', '--z-max',
   ]) {
     assert.ok(block.includes(`${name}: `), `generated block is missing ${name} - call sites migrated to it (plans/172 P2) would fall back to nothing`);

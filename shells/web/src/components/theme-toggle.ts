@@ -25,6 +25,7 @@
  */
 import { THEMES, THEME_LABELS, THEME_ICONS, nextTheme, currentTheme } from '../theme.ts';
 import { setTheme, type SetThemeHost as ThemeToggleHost } from '../lib/set-theme.ts';
+import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { t, tRaw } from '../i18n.ts';
 import { segHtml, wireSeg } from '../lib/seg.ts';
 
@@ -54,6 +55,12 @@ export function createThemeToggle(
   btn.addEventListener('click', async () => {
     const theme = nextTheme(currentTheme());
     paint(theme);
+    if (!prefersReducedMotion() && !document.documentElement.hasAttribute('data-perf-ui')) {
+      btn.querySelector('svg')?.animate?.(
+        [{ transform: 'rotate(-28deg) scale(0.86)' }, { transform: 'none' }],
+        { duration: 220, easing: 'cubic-bezier(.22, 1, .36, 1)' },
+      );
+    }
     await setTheme(host, theme);
   });
 
