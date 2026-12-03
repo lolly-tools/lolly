@@ -359,8 +359,8 @@
     padding-right: calc(.5rem + var(--safe-right));
     padding-bottom: max(.45rem, calc(.45rem + var(--safe-bottom) - var(--vv-bottom, 0px)));
   }
-  .gallery-footer > .btn,
-  .gallery-footer > .gallery-nav-jelly { display: none; }
+  footer.gallery-footer > .btn,
+  footer.gallery-footer > .gallery-nav-jelly { display: none; }
 
   .gallery-footer-views {
     display: flex;

@@ -125,10 +125,10 @@
   .stage-nav-btn { min-height: 44px; min-width: 44px; }
 
   /* Gallery touch targets: category pills (in the filter popover), the per-card
-     icon buttons and footer links. */
+     icon buttons and footer links (gallery.css owns .gallery-footer > .btn display
+     so mobile <=640px can hide those four actions into the profile menu). */
   .gallery-pill,
   .gallery-footer .btn { min-height: 44px; }
-  .gallery-footer .btn { display: inline-flex; align-items: center; justify-content: center; }
   .gtile-iconbtn { width: 44px; height: 44px; }
   /* The whole top row - back pill, FABs, language and profile pills - grows to
      the 44px finger target through the ONE property they all size from. That
