@@ -344,3 +344,49 @@ test('a button that moves from the bar to the selection becomes a tab stop', () 
     stage.remove();
   }
 });
+
+// Leaving a tool (plan 368): the router lifts the stage into the cross-view fade after the
+// teardown has run. A held dispose stops the kit at once and keeps what it draws until the
+// stage has left the screen, so the picture that fades out has not lost its bar or moved.
+test('a held dispose stops the kit now and keeps the bar, its layers and the band until the stage leaves', async () => {
+  const { holdUntilGone, heldTeardownCount } = await import('./markup-leave.ts');
+  const h = mount();
+  let presses = 0;
+  h.kit.setBar([{ id: 'mode', label: 'Pointer mode', items: [{ id: 'go', label: 'Go', onPress() { presses++; } }] }, objectGroup]);
+  const layer = h.kit.layer();
+  const host = h.stage.querySelector<HTMLElement>('.stage-kit-float')!;
+  assert.equal(h.stage.style.getPropertyValue('--stage-reserve-top'), '60px');
+  const resizedBefore = h.resized();
+
+  h.kit.dispose(holdUntilGone(h.stage));
+  assert.equal(h.kit.element.isConnected, true, 'the bar stays while the stage is shown');
+  assert.equal(layer.isConnected, true, 'and the handle layer');
+  assert.equal(host.isConnected, true, 'and the floating group');
+  assert.equal(h.stage.style.getPropertyValue('--stage-reserve-top'), '60px', 'the band is not given back yet, so the picture does not move');
+  assert.equal(h.resized(), resizedBefore, 'and the canvas is not fitted again');
+  h.kit.setBar([modes('lights')]);
+  assert.equal(h.kit.element.querySelector('[data-kit-action="lights"]'), null, 'a stopped kit takes no new bar');
+
+  h.stage.remove();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(h.stage.contains(h.kit.element), false, 'the bar went with the stage');
+  assert.equal(h.stage.contains(layer), false);
+  assert.equal(h.stage.contains(host), false);
+  assert.equal(h.stage.style.getPropertyValue('--stage-reserve-top'), '', 'the band is given back');
+  assert.equal(heldTeardownCount(), 0);
+  assert.equal(presses, 0);
+  h.kit.dispose();
+});
+
+test('the next tool releases a held kit before its own layout', async () => {
+  const { holdUntilGone, releaseLeavingMarkup } = await import('./markup-leave.ts');
+  const h = mount();
+  try {
+    h.kit.setBar([modes('orbit')]);
+    h.kit.dispose(holdUntilGone(h.stage));
+    assert.equal(h.kit.element.isConnected, true);
+    releaseLeavingMarkup();
+    assert.equal(h.kit.element.isConnected, false);
+    assert.equal(h.stage.style.getPropertyValue('--stage-reserve-top'), '');
+  } finally { h.teardown(); }
+});

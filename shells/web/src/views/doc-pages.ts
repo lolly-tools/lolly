@@ -45,7 +45,8 @@ export function mountPageGuides(opts: PageGuideOpts): void {
   layer.className = 'doc-tt-guides';
   layer.setAttribute('data-export-hide', '');
   paper.appendChild(layer);
-  cleanups.push(() => layer.remove());
+  // The layer leaves with the paper it sits on, when the editor removes its page surface
+  // (views/doc-editor.ts), so the guides stay drawn while a leaving page fades out.
 
   const draw = (): void => {
     // The paper is rendered 1:1 with the print page (same native px width), so one printed

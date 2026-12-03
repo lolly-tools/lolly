@@ -37,7 +37,8 @@ import { createThemeToggle } from '../../components/theme-toggle.ts';
 import { createSoundToggle } from '../../components/sound-toggle.ts';
 import { createProfileControl } from '../../components/profile-menu.ts';
 import { addFallbackSlots } from '../../lib/fallback-slots.ts';
-import { mountScopedStyle, releaseLeavingStyles, removeStyleWithMarkup } from '../../lib/scope-css.ts';
+import { mountScopedStyle, removeStyleWithMarkup } from '../../lib/scope-css.ts';
+import { holdUntilGone, releaseLeavingMarkup } from '../../lib/markup-leave.ts';
 import { flickDirection, setupMobileSheet } from '../../lib/mobile-sheet.ts';
 import { mountSheetNoticeChip } from '../sheet-notice-chip.ts';
 import { wireExportPanelFloat } from '../../lib/export-panel-float.ts';
@@ -382,9 +383,10 @@ export async function wireSidebar(tview: ToolViewCtx): Promise<void> {
     </div>`
     : ''; tview.madeWithNotice = madeWithNotice;
 
-  // The layout below replaces whatever tool was here. Its sheet was kept for as long as
-  // its markup showed (lib/scope-css.ts); both go in this one step.
-  releaseLeavingStyles();
+  // The layout below replaces whatever tool was here. Its sheet and the teardown steps
+  // that change its picture were kept for as long as its markup showed
+  // (lib/markup-leave.ts); they all go in this one step.
+  releaseLeavingMarkup();
   viewEl.innerHTML = `
     ${
       /* The editor layout's Home pill moves INTO the design top bar's left slot (plan 179
@@ -1424,13 +1426,17 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
     tview.lottieModule?.destroyLottiePlayers(); // else animationManager ticks detached trees
     tview.videoModule?.destroyVideoPlayers(); // drop remembered <video> positions
     tview.vizModule?.destroyToolViz(); // else a WebGL2 context stays pinned per visited tool
-    tview.studioModule?.destroyToolStudio(tview.contentEl);
+    // The studio's canvas, its renderer and its controls stay until the markup has left.
+    tview.studioModule?.destroyToolStudio(tview.contentEl, holdUntilGone(stageEl ?? tview.contentEl));
     if (tview.onFocusRect && stageEl) stageEl.removeEventListener('fc-focus-rect', tview.onFocusRect);
     // The markup outlives this teardown: it fades out in the cross-view layer, or stays
     // in place until the next tool has loaded. The sheet goes when the markup does.
     removeStyleWithMarkup(styleEl, viewEl.querySelector(tview.canvasScope));
     shutter.destroy();
     ro.disconnect();
+    // A held step (the stage kit giving back its band) asks for a fit once the markup has
+    // left; nothing is fitted after the teardown.
+    canvasEl?.removeEventListener('canvas-resize', tview.stageLayout.refitStage);
     cancelAnimationFrame(resizeFrame);
     tview.stageZoom?.destroy();
     tview.exportTeardown?.();
@@ -1440,7 +1446,7 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
     tview.framingTeardown = null; // framing overlay: listeners + its layer
     tview.canvasRoleStop?.();
     tview.canvasRoleStop = null;
-    tview.filmstrip?.destroy();
+    tview.filmstrip?.destroy(holdUntilGone(stageEl ?? tview.contentEl)); // the rail stays while the page fades
     window.removeEventListener('keydown', tview.history.onHistoryKey);
     // Presence chrome first, transport last: the pill/rings/cursors come down, then
     // the session says goodbye and closes the channel (see the block's own note).

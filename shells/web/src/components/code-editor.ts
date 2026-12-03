@@ -18,7 +18,9 @@ export interface CodeEditor {
   replace(text: string, selection?: TextSelection, revision?: number): boolean;
   undo(): void;
   redo(): void;
-  destroy(): void;
+  /** Stop the editor. `hold` keeps its text on screen until the markup has left
+   *  (lib/markup-leave.ts); without it the editor is emptied at once. */
+  destroy(hold?: (paint: () => void) => void): void;
 }
 /** Accessible textarea with a decorative syntax layer. Source text stays exact. */
 export function mountCodeEditor(
@@ -164,10 +166,12 @@ export function mountCodeEditor(
     redo() {
       if (documentModel.redo()) render();
     },
-    destroy() {
+    destroy(hold) {
       abort.abort();
       cancelAnimationFrame(frame);
-      container.replaceChildren();
+      const empty = (): void => container.replaceChildren();
+      if (hold) hold(empty);
+      else empty();
     },
   };
   input.value = documentModel.value.text;

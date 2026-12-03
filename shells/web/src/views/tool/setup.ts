@@ -79,6 +79,7 @@ import { bindOp, type ToolViewCtx } from './context.ts';
 import { isTemplatesOnlyTool, isWorkspaceTemplateRef } from '../../lib/workspace-templates.ts';
 import { navigateTo } from '../../nav.ts';
 import { endCanvasCost, startCanvasCost } from '../../lib/canvas-feedback.ts';
+import { afterMarkupLeaves } from '../../lib/markup-leave.ts';
 
 /** Network allowlist notice, initial values and the first render pass. */
 export async function guardNetworkAndSeed(tview: ToolViewCtx): Promise<void> {
@@ -1237,13 +1238,16 @@ export function mountActions(tview: ToolViewCtx): void {
     void import('../tool-retired-notice.ts').then((notice) => {
       if (!viewEl.isConnected) return;
       const named = successor as { id: string; name?: unknown; en?: { name?: unknown } };
-      mountLifecycle.add('retired tool notice', notice.mountRetiredToolNotice({
+      const removeNotice = notice.mountRetiredToolNotice({
         body: viewEl.querySelector<HTMLElement>('.sidebar-body') ?? tview.stageEl,
         toolId, name: tview.tool.manifest.name, successorId: successor.id,
         successorName: typeof named.name === 'string' ? named.name : String(named.en?.name ?? successor.id),
         values: () => Object.fromEntries(runtime.getModel().map((input) => [input.id, input.value])),
         open: (href) => { location.hash = href; },
-      }));
+      });
+      // The notice stays while the leaving page fades, so the page under it does not move up.
+      const stage = tview.stageEl;
+      mountLifecycle.add('retired tool notice', () => afterMarkupLeaves(stage, removeNotice));
     });
   }
   if (tview.tool.manifest.designTool && tview.sidebarEl && tview.canvasEl) mountLifecycle.add('locked tool inputs', mountLockedTool({

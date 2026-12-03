@@ -276,7 +276,30 @@ const DocTable = Table.extend({
   },
 });
 
-export function initDocEditor(opts: DocEditorOpts): { destroy(): void } {
+/**
+ * A still copy of the editor's page in place of the live one, so the editor can stop at
+ * once while its page stays on screen. The copy is inert, so nothing can type into the copy.
+ */
+function standInForEditor(editor: Editor): HTMLElement | null {
+  let live: HTMLElement | null = null;
+  try {
+    live = editor.isDestroyed ? null : editor.view.dom;
+  } catch {
+    live = null;
+  }
+  if (!live?.parentNode) return null;
+  const still = live.cloneNode(true) as HTMLElement;
+  still.inert = true;
+  live.replaceWith(still);
+  return still;
+}
+
+/**
+ * The editor. `destroy(hold)` stops it at once and, with `hold`, keeps its page and its
+ * bars on screen until the markup has left (lib/markup-leave.ts), so the document does
+ * not go blank while the view fades; without `hold` everything goes at once.
+ */
+export function initDocEditor(opts: DocEditorOpts): { destroy(hold?: (paint: () => void) => void): void } {
   const { stageEl, runtime, host, input } = opts;
   const inputId = input.id;
   const doc = document;
@@ -708,12 +731,20 @@ export function initDocEditor(opts: DocEditorOpts): { destroy(): void } {
   mountPageGuides({ editor, stageEl, nativeH, cleanups });
 
   return {
-    destroy(): void {
+    destroy(hold?: (paint: () => void) => void): void {
       flushCommit();
+      const still = hold ? standInForEditor(editor) : null;
       try { editor.destroy(); } catch { /* ignore */ }
       setupPopover.close();
       cleanups.forEach((fn) => { try { fn(); } catch { /* ignore */ } });
-      surface.remove(); ribbonDock.remove(); dock.remove(); tbarDock.remove();
+      const paint = (): void => {
+        surface.remove(); ribbonDock.remove(); dock.remove(); tbarDock.remove();
+        // The editor keeps its shared stylesheet while any page of its class is in the
+        // document, which the still copy was; it goes with the copy.
+        if (still && !doc.querySelector('.tiptap')) doc.querySelector('style[data-tiptap-style]')?.remove();
+      };
+      if (hold) hold(paint);
+      else paint();
     },
   };
 }
