@@ -201,7 +201,7 @@ export interface StageNav {
   isUserZoomed(): boolean;
   sync(): void;
   /** Fit: the canvas, then the content union on top of it when the document has one. */
-  fit(): void;
+  fit(options?: { animate?: boolean }): void;
   /** Zoom to the current selection's AABB (Shift+2). No-op when nothing is selected. */
   fitSelection(): void;
   focusRect(x: number, y: number, w: number, h: number): void;
