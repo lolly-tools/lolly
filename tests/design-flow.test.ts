@@ -197,7 +197,7 @@ test('the fixture validates against design-authoring-v1', () => {
 });
 
 test('lolly check stages a flowing document, with or without $responsive, and reports by size', async () => {
-  const responsive = await checkFile(new TextEncoder().encode(JSON.stringify(catalogue())), 'offers.json', { sizes: [A4, A3] });
+  const responsive = await checkFile(new TextEncoder().encode(JSON.stringify(catalogue())), 'offers.json', { browser: 'off', sizes: [A4, A3] });
   const flowNotes = responsive.findings.filter(finding => finding.code === 'design.authoring.flow');
   assert.deepEqual(flowNotes.map(finding => [finding.size, finding.message]), [
     ['a4', '3 items flowed onto 1 page of 3 columns and 3 rows.'],
@@ -206,7 +206,7 @@ test('lolly check stages a flowing document, with or without $responsive, and re
   const fixed = catalogue();
   delete fixed.$responsive;
   Object.assign(fixed.boxes[0]!, { x: 0, y: 0 });
-  const report = await checkFile(new TextEncoder().encode(JSON.stringify(fixed)), 'offers.json');
+  const report = await checkFile(new TextEncoder().encode(JSON.stringify(fixed)), 'offers.json', { browser: 'off' });
   assert.equal(report.findings.some(finding => finding.code === 'design.authoring.invalid'), false, JSON.stringify(report.findings.slice(0, 3)));
   assert.ok(report.findings.some(finding => finding.code === 'design.authoring.flow' && finding.size === '794x1123'));
 });
