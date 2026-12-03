@@ -11,7 +11,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findVectorArtwork, PDF_ARTWORK_MAX_NODES } from '../engine/src/pdf-artwork.ts';
+import { ARTWORK_KINDS, cleanMarkNodes, findVectorArtwork, settleArtwork, PDF_ARTWORK_MAX_NODES } from '../engine/src/pdf-artwork.ts';
 import type { PdfNode } from '../engine/src/pdf-map.ts';
 
 const PAGE = { width: 595, height: 842 };
@@ -279,4 +279,159 @@ test('the direct-call cap bounds input visits, including non-vector nodes', () =
   }));
   nodes.push(ellipse(60, 60, 40, 40), path(70, 70, 20, 20, '#fff'));
   assert.deepEqual(findVectorArtwork(nodes, PAGE), [], 'nodes beyond the interpreter-sized prefix are not visited');
+});
+
+// ─── kinds and scores (plan 380) ──────────────────────────────────────────────
+// Every cluster the finder accepts is still listed, now with what it is. Only a
+// `logo` belongs with the logos; the rest go with the drawings.
+
+/** A line of live text, its top at `y`, in the interpreter's node shape. */
+function words(x: number, y: number, text: string, size = 11): PdfNode {
+  return { kind: 'text', x, y, w: text.length * size * 0.5, h: size * 1.2, rot: 0, text, fontSize: size };
+}
+
+/** One outlined letter: a closed curve `w` wide and `h` tall. */
+function letter(x: number, y: number, w: number, h = 10, fill = '#1a1a1a'): PdfNode {
+  return path(x, y, w, h, fill, true);
+}
+
+test('a curved mark standing alone is a logo, with a score and the reason', () => {
+  const [mark] = findVectorArtwork([ellipse(60, 60, 60, 60), path(75, 74, 30, 36, '#ffffff')], PAGE);
+  assert.equal(mark!.kind, 'logo');
+  assert.equal(mark!.score, 0.75);
+  assert.equal(mark!.why, 'curved shapes');
+  assert.equal(mark!.touchesText, false);
+});
+
+test('rectangles only are a table, and a table never goes with the logos', () => {
+  const [mark] = findVectorArtwork([
+    rect(60, 60, 30, 20, '#c00'), rect(90, 60, 30, 20, '#fff'), rect(120, 60, 30, 20, '#00c'),
+    rect(60, 80, 30, 20, '#00c'), rect(90, 80, 30, 20, '#c00'), rect(120, 80, 30, 20, '#fff'),
+  ], PAGE);
+  assert.equal(mark!.kind, 'table');
+  assert.match(mark!.why, /rectangles only/);
+});
+
+test('rows of small outlines in one colour are outlined text, not a logo', () => {
+  const nodes: PdfNode[] = [];
+  for (let row = 0; row < 3; row++) {
+    let x = 60;
+    for (let g = 0; g < 14; g++) { const w = 3 + (g * 7) % 5; nodes.push(letter(x, 300 + row * 14, w)); x += w + 2; }
+  }
+  const [mark] = findVectorArtwork(nodes, PAGE);
+  assert.equal(mark!.kind, 'outlined-text');
+  assert.equal(mark!.why, 'rows of outlined letters in one colour');
+});
+
+test('a grid of identical dots is not outlined text: letters vary in width', () => {
+  const nodes: PdfNode[] = [];
+  for (let row = 0; row < 3; row++) for (let c = 0; c < 6; c++) nodes.push(letter(60 + c * 8, 300 + row * 9, 5, 5));
+  const [mark] = findVectorArtwork(nodes, PAGE);
+  assert.notEqual(mark!.kind, 'outlined-text');
+});
+
+test('three bars of one colour are not outlined text: a row needs letters', () => {
+  const [mark] = findVectorArtwork([
+    path(60, 60, 60, 10, '#0d6640'), path(60, 75, 60, 10, '#0d6640'), path(60, 90, 60, 10, '#0d6640'),
+  ], PAGE);
+  assert.equal(mark!.kind, 'logo');
+});
+
+test('one large shape with a sentence set inside it is a panel', () => {
+  const [mark] = findVectorArtwork([
+    path(50, 400, 300, 120, '#eef4f8'),           // the rounded panel
+    ellipse(64, 414, 20, 20, '#0b3d5c'),          // its icon
+    words(96, 420, 'Call Harbour Shire Water before you dig near a main.'),
+  ], PAGE);
+  assert.equal(mark!.kind, 'panel');
+  assert.equal(mark!.why, 'one large shape around text');
+});
+
+test('a mark body text runs into loses score and becomes a drawing', () => {
+  const nodes: PdfNode[] = [
+    ellipse(60, 60, 60, 60), path(75, 74, 30, 36, '#ffffff'),
+    words(40, 122, 'The shire keeps its rivers clean and its taps running.'),
+  ];
+  for (let i = 0; i < 6; i++) nodes.push(words(200, 300 + i * 14, 'Body text in the commonest size on the page.'));
+  const [mark] = findVectorArtwork(nodes, PAGE);
+  assert.equal(mark!.touchesText, true);
+  assert.equal(mark!.score, 0.45);
+  assert.equal(mark!.kind, 'drawing');
+  assert.equal(mark!.why, 'curved shapes, touching body text');
+});
+
+test('a caption in another size near a mark is not body text', () => {
+  const nodes: PdfNode[] = [ellipse(60, 60, 60, 60), path(75, 74, 30, 36, '#ffffff'), words(40, 122, 'The primary mark, full colour', 7)];
+  for (let i = 0; i < 6; i++) nodes.push(words(200, 300 + i * 14, 'Body text in the commonest size on the page.'));
+  const [mark] = findVectorArtwork(nodes, PAGE);
+  assert.equal(mark!.touchesText, false);
+  assert.equal(mark!.kind, 'logo');
+});
+
+test('repeats add to the score; three pages make a logo of a drawing, and of nothing else', () => {
+  const table = { kind: 'table' as const, score: 0.6, why: 'rectangles only, in a multi-colour arrangement' };
+  assert.deepEqual(settleArtwork(table, 1), { kind: 'table', score: 0.6, why: table.why });
+  assert.deepEqual(settleArtwork(table, 2), { kind: 'table', score: 0.7, why: `${table.why}, on 2 pages` });
+  assert.deepEqual(settleArtwork(table, 3), { kind: 'table', score: 0.8, why: `${table.why}, on 3 pages` }, 'a repeated table stays a table');
+  assert.equal(settleArtwork(table, 14).score, 0.9, 'repeats add at most three steps');
+  const lines = { kind: 'outlined-text' as const, score: 0.75, why: 'rows of outlined letters in one colour' };
+  assert.equal(settleArtwork(lines, 40).kind, 'outlined-text', 'a repeated header set in outlines stays outlined text');
+  const drawing = { kind: 'drawing' as const, score: 0.15, why: 'curved shapes, touching body text' };
+  assert.equal(settleArtwork(drawing, 2).kind, 'drawing');
+  assert.deepEqual(settleArtwork(drawing, 3), { kind: 'logo', score: 0.35, why: `${drawing.why}, on 3 pages` }, 'three pages make a drawing a logo');
+  assert.equal(settleArtwork({ ...drawing, score: 0.45 }, 2).kind, 'logo', 'one repeat lifts a drawing over the score line');
+  const panel = { kind: 'panel' as const, score: 0.75, why: 'one large shape around text' };
+  assert.equal(settleArtwork(panel, 20).kind, 'panel', 'a repeated panel is still a panel');
+  assert.equal(settleArtwork(drawing, Number.NaN).kind, 'drawing');
+  assert.ok(ARTWORK_KINDS.includes(settleArtwork(drawing, 5).kind));
+});
+
+// ─── clean marks (plan 380) ───────────────────────────────────────────────────
+
+test('a clean mark draws its members, shapes inside its box and text anchored inside', () => {
+  const nodes: PdfNode[] = [
+    rect(0, 0, 595, 842, '#0b3d5c'),                       // 0: the page rectangle
+    ellipse(60, 60, 60, 60, '#ffffff'),                    // 1: member
+    path(75, 74, 30, 36, '#ffffff'),                       // 2: member
+    words(70, 100, 'TM', 4),                               // 3: anchored inside
+    words(130, 70, 'Harbour Shire Water keeps the rivers clean.'),   // 4: beside, outside
+    words(20, 118, 'A caption that runs into the box', 7), // 5: reaches into the box, anchored outside
+  ];
+  const [art] = findVectorArtwork(nodes, PAGE);
+  const clean = cleanMarkNodes(nodes, art!, { x: 58, y: 58, w: 64, h: 64 });
+  assert.deepEqual(clean.draw, [1, 2, 3]);
+  assert.equal(clean.ground, '#0b3d5c', 'the colour under the mark is reported');
+  assert.deepEqual(clean.dropped, { text: 1, background: 1, pictures: 0 });
+  assert.equal(clean.pictures, 0);
+});
+
+test('a picture under a mark is left out and leaves the ground unknown; one inside is kept', () => {
+  const nodes: PdfNode[] = [
+    { kind: 'image', x: 0, y: 0, w: 595, h: 842, rot: 0, _imageXObject: 'photo' },
+    ellipse(60, 60, 60, 60), path(75, 74, 30, 36, '#ffffff'),
+    { kind: 'image', x: 80, y: 80, w: 10, h: 10, rot: 0, _imageXObject: 'inset' },
+  ];
+  const [art] = findVectorArtwork(nodes, PAGE);
+  const clean = cleanMarkNodes(nodes, art!, { x: 58, y: 58, w: 64, h: 64 });
+  assert.deepEqual(clean.draw, [1, 2, 3]);
+  assert.equal(clean.ground, undefined);
+  assert.deepEqual(clean.dropped, { text: 0, background: 0, pictures: 1 });
+  assert.equal(clean.pictures, 1, 'a picture kept inside the mark is counted, so a caller can say so');
+});
+
+test('a tinted member keeps its opacity, and a translucent shape under the mark is no ground', () => {
+  const tinted: PdfNode = { ...path(75, 74, 30, 36, '#ffffff'), opacity: 40 };
+  const nodes: PdfNode[] = [{ ...rect(0, 0, 595, 842, '#0b3d5c'), opacity: 50 }, ellipse(60, 60, 60, 60, '#ffffff'), tinted];
+  const [art] = findVectorArtwork(nodes, PAGE);
+  const clean = cleanMarkNodes(nodes, art!, { x: 58, y: 58, w: 64, h: 64 });
+  assert.deepEqual(clean.draw, [1, 2]);
+  assert.equal(nodes[clean.draw[1]!]!.opacity, 40);
+  assert.equal(clean.ground, undefined);
+});
+
+test('the clean-mark choice never throws on malformed nodes', () => {
+  const nodes = [null, { kind: 'text', x: NaN, y: 0, w: 1, h: 1, rot: 0, text: 'x' }, ellipse(60, 60, 40, 40), path(70, 70, 20, 20, '#fff')] as unknown as PdfNode[];
+  const clean = cleanMarkNodes(nodes, { indices: [2, 3], rect: { x: 60, y: 60, w: 40, h: 40 } }, { x: 58, y: 58, w: 44, h: 44 });
+  assert.deepEqual(clean.draw, [2, 3]);
+  assert.deepEqual(cleanMarkNodes(nodes, { indices: [], rect: { x: 0, y: 0, w: 1, h: 1 } }, { x: 0, y: 0, w: 1, h: 1 }).draw, []);
 });

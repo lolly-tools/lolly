@@ -7,7 +7,8 @@ export const UNPACK_HEX_ORIGINS = ['stated', 'from-rgb', 'drawn'] as const;
 export const UNPACK_FONT_FORMATS = ['ttf', 'otf', 'cff', 'pfb', 'woff', 'woff2'] as const;
 export const UNPACK_FONT_PERMISSIONS = ['installable', 'restricted', 'preview-print', 'editable', 'unknown'] as const;
 
-export interface UnpackPaintV1 { space: string; values: number[] }
+/** A colour as the document stated it: its space, its operands (each 0 to 1) and a spot colourant's name. */
+export interface UnpackPaintV1 { space: string; values: number[]; spot?: string }
 export interface UnpackFontV1 {
   family: string;
   name?: string;

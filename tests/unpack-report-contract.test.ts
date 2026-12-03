@@ -18,7 +18,7 @@ const full: UnpackReportV1 = {
   format: report.UNPACK_REPORT_FORMAT,
   source: { name: 'guidelines.pdf', sha256: 'a'.repeat(64), kind: 'pdf', pages: 9, title: 'Lolly Demo guidelines' },
   scanned: { pages: '4-6,9', moreMarksFrom: 9 },
-  marks: [{ file: 'marks/mark-01.svg', page: 4, fills: [{ hex: '#2468ac', source: { space: 'DeviceRGB', values: [0.1, 0.2, 0.3] } }], kind: 'logo', score: 0.8, why: 'Curved shapes.', ground: '#eeeeee', dropped: { text: 1, background: 1, pictures: 0 } }],
+  marks: [{ file: 'marks/mark-01.svg', page: 4, fills: [{ hex: '#2468ac', source: { space: 'Separation', values: [1], spot: 'Lolly Demo blue' } }], kind: 'logo', score: 0.8, why: 'Curved shapes.', ground: '#eeeeee', dropped: { text: 1, background: 1, pictures: 0 } }],
   fonts: [{ family: 'Lolly Sans', name: 'ABCDEF+LollySans', ext: 'ttf', subset: true, installable: true, embedding: { permission: 'unknown', noSubsetting: false, bitmapOnly: false, fsType: null }, share: 0.5, system: false }],
   notices: [{ code: 'hidden-text', pages: 1, message: 'One page has hidden text.' }],
   swatches: [{ name: 'Lake', hex: '#2468ac', hexFrom: 'stated', page: 4, cmyk: [10, 20, 30, 40], spot: 'Demo ink', drawn: { space: 'DeviceCMYK', values: [0.1, 0.2, 0.3, 0.4] }, agrees: false, evidence: ['Lake'] }],

@@ -209,7 +209,7 @@ A names-only font row cannot be downloaded, because the file holds no font bytes
 **The tabs** sit in a strip pinned to the top of the report, and each appears only when a pass found something:
 
 - **Palette:** the distinct colours the file paints with, each with a copy button. A PDF has no Palette tab yet: each mark on the **Logos** tab shows the colours it paints with.
-- **Logos:** vector marks, downloadable as SVG and sharp at any size.
+- **Logos:** vector marks, downloadable as SVG and sharp at any size. In a PDF, only a mark that looks like a logo goes here; a table, a paragraph set in outlines, a panel around text and any other drawing go under **Drawings**. A downloaded mark holds its own shapes and any text set inside its box, and leaves out the page's other text, the background and any photograph under the mark.
 - **Images:** embedded rasters. Images that cannot be decoded or are linked from elsewhere are counted, not hidden. A linked image's pixels are never fetched.
 - **Fonts:** each with its embedding caveats stated: a subset is called a subset, a names-only face carries no bytes and "no embedding restriction" is not called a licence.
 - **Attachments.**

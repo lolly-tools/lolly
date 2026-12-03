@@ -8,7 +8,7 @@ import { copyFile, link, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlin
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
-import { PDFDocument, PDFName, rgb } from 'pdf-lib';
+import { PDFDocument, PDFName, StandardFonts, cmyk, rgb } from 'pdf-lib';
 import Ajv from 'ajv/dist/2020.js';
 import type { UnpackReportV1 } from '../packages/core/src/unpack-report-v1.ts';
 import { makeHandle } from '../packages/node-shell/src/pdf-unpack.ts';
@@ -17,7 +17,7 @@ import { joinPageText } from '../engine/src/pdf-text.ts';
 import { generateCompletion } from '../shells/cli/src/completion.ts';
 import { RESERVED_SUBCOMMANDS } from '../shells/cli/src/args.ts';
 import { needsContentRoot } from '../shells/cli/src/content-root.ts';
-import { UNPACK_MAX_BYTES, UNPACK_MAX_PAGES, UNPACK_DEFAULT_MAX_MARKS, UNPACK_MAX_MARKS, unpackPages, unpackOutputPath, unpackCli } from '../shells/cli/src/unpack.ts';
+import { UNPACK_MAX_BYTES, UNPACK_MAX_PAGES, UNPACK_DEFAULT_MAX_MARKS, UNPACK_MAX_MARKS, unpackPages, unpackPageWords, unpackOutputPath, unpackCli } from '../shells/cli/src/unpack.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const BIN = join(ROOT, 'shells/cli/bin/lolly.ts');
@@ -91,7 +91,15 @@ test('PDF, SVG and PDF-compatible AI read without a catalog; the output validate
     assert.equal(value.source.sha256, createHash('sha256').update(await readFile(file!)).digest('hex'));
     assert.deepEqual((await readdir(got.out)).sort(), ['fonts.json', 'images', 'marks', 'report.json', 'text.md']);
     assert.equal(value.swatches, undefined);
-    for (const mark of value.marks) assert.deepEqual(Object.keys(mark), ['file', 'page', 'fills']);
+    // Plan 380 milestone 3: a PDF's marks add their kind, score, reasons and what
+    // was left out, and the ground when one is painted under the mark. An SVG's do not.
+    const markKeys: Record<string, string[]> = {
+      pdf: ['file', 'page', 'fills', 'kind', 'score', 'why', 'ground', 'dropped'],
+      ai: ['file', 'page', 'fills', 'kind', 'score', 'why', 'dropped'],
+      svg: ['file', 'page', 'fills'],
+    };
+    const keys = markKeys[kind!];
+    for (const mark of value.marks) assert.deepEqual(Object.keys(mark), keys);
   }
 });
 
@@ -290,4 +298,87 @@ test('a page whose marks cannot be read is reported, and the other pages are sti
   assert.deepEqual(scan.unreadPages, [1000]);
   assert.ok(scan.vectors.length >= 1, 'the readable pages still give their marks');
   assert.equal(scan.moreMarksFrom, null);
+});
+
+test('each mark states its kind, score, ground and what was left out, and the file holds no stray text (plan 380)', async () => {
+  const pdf = await PDFDocument.create();
+  pdf.setTitle('Harbour Shire Water guidelines');
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const navy = rgb(0.043, 0.239, 0.361);
+  for (let i = 0; i < 3; i++) {
+    const page = pdf.addPage([600, 400]);
+    if (i === 0) page.drawRectangle({ x: 0, y: 0, width: 600, height: 400, color: navy });
+    page.drawSvgPath('M 0 0 C 40 0 60 20 60 50 C 60 80 40 100 0 100 Z', { x: 40, y: 360, color: rgb(1, 1, 1), opacity: 0.4 });
+    page.drawSvgPath('M 10 10 C 40 10 50 30 50 50 C 50 70 40 90 10 90 Z', { x: 40, y: 360, color: rgb(1, 1, 1) });
+    for (let l = 0; l < 6; l++) page.drawText('Harbour Shire Water keeps the rivers clean.', { x: 110, y: 340 - l * 14, size: 11, font });
+    if (i === 1) {
+      const cells = [rgb(0.9, 0.2, 0.2), rgb(0.2, 0.6, 0.9), rgb(0.95, 0.8, 0.2)];
+      for (let c = 0; c < 3; c++) page.drawRectangle({ x: 300 + c * 60, y: 100, width: 58, height: 18, color: cells[c]! });
+    }
+  }
+  const file = join(dir, 'harbour-shire.pdf');
+  await writeFile(file, await pdf.save());
+  const got = run(file);
+  assert.equal(got.status, 0, got.stderr);
+  assert.match(got.stdout, /^Logos 1, drawings 1, from pages 1 to 3 of 3\.$/m);
+  const value = await report(got.out);
+  type Validator = ((value: unknown) => boolean) & { errors?: unknown };
+  const AjvCtor = Ajv as unknown as new (opts: unknown) => { compile(schema: unknown): Validator };
+  const validate = new AjvCtor({ strict: true }).compile(JSON.parse(await readFile(join(ROOT, 'schemas/unpack-report-v1.schema.json'), 'utf8')));
+  assert.equal(validate(value), true, JSON.stringify(validate.errors));
+  assert.deepEqual(value.marks.map(({ file: name, fills: _fills, ...facts }) => [name, facts]), [
+    ['marks/mark-01.svg', { page: 1, kind: 'logo', score: 0.95, why: 'curved shapes, on 3 pages', ground: '#0b3d5c', dropped: { text: 0, background: 1, pictures: 0 } }],
+    ['marks/mark-02.svg', { page: 2, kind: 'table', score: 0.6, why: 'rectangles only, in a multi-colour arrangement', dropped: { text: 0, background: 0, pictures: 0 } }],
+  ]);
+  const logo = await readFile(join(got.out, 'marks/mark-01.svg'), 'utf8');
+  assert.doesNotMatch(logo, /<text|<rect|<image/, 'only the mark: no paragraph, no page rectangle');
+  assert.match(logo, /opacity="0\.4"/, 'the tinted member keeps its opacity');
+  assert.equal(unpackPageWords([0]), 'page 1');
+  assert.equal(unpackPageWords([3, 4, 5, 8]), 'pages 4-6,9');
+});
+
+test('a mark painted in print ink keeps its CMYK values beside the converted hex (plan 380)', async () => {
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([600, 400]);
+  page.drawSvgPath('M 0 0 C 40 0 60 20 60 50 C 60 80 40 100 0 100 Z', { x: 40, y: 360, color: cmyk(1, 0.75, 0, 0) });
+  page.drawSvgPath('M 10 10 C 40 10 50 30 50 50 C 50 70 40 90 10 90 Z', { x: 40, y: 360, color: rgb(1, 1, 1) });
+  const file = join(dir, 'harbour-shire-ink.pdf');
+  await writeFile(file, await pdf.save());
+  const got = run(file);
+  assert.equal(got.status, 0, got.stderr);
+  const [mark] = (await report(got.out)).marks;
+  assert.deepEqual(mark!.fills, [
+    { hex: '#0040ff', source: { space: 'DeviceCMYK', values: [1, 0.75, 0, 0] } },
+    { hex: '#ffffff' },
+  ]);
+});
+
+test('the colour table a guidelines page prints comes out with the standards\' own names (plan 380)', async () => {
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  pdf.addPage([600, 400]).drawText('Harbour Shire Water brand guidelines', { x: 40, y: 360, size: 18, font });
+  const page = pdf.addPage([600, 400]);
+  page.drawText('Colour', { x: 40, y: 370, size: 18, font });
+  const rows: Array<[string, ReturnType<typeof cmyk>, string[]]> = [
+    ['Harbour Blue', cmyk(1, 0.75, 0, 0), ['C 100 M 75 Y 0 K 0', 'HEX #005DAA', 'PMS 2945 C']],
+    ['Reed', cmyk(0.72, 0, 0.55, 0), ['C 72 M 0 Y 55 K 0', 'R 47 G 181 B 140']],
+  ];
+  rows.forEach(([name, color, values], i) => {
+    const x = 40 + i * 200;
+    page.drawRectangle({ x, y: 260, width: 120, height: 60, color });
+    page.drawText(name, { x, y: 240, size: 11, font });
+    values.forEach((value, k) => { page.drawText(value, { x, y: 226 - k * 13, size: 9, font }); });
+  });
+  const file = join(dir, 'harbour-shire-colour.pdf');
+  await writeFile(file, await pdf.save());
+  const got = run(file);
+  assert.equal(got.status, 0, got.stderr);
+  assert.match(got.stdout, /^Found 2 colours in the colour table\.$/m);
+  const value = await report(got.out);
+  assert.deepEqual(value.swatches!.map(({ evidence: _evidence, ...facts }) => facts), [
+    { name: 'Harbour Blue', hex: '#005daa', hexFrom: 'stated', page: 2, cmyk: [100, 75, 0, 0], spot: 'PMS 2945 C', drawn: { space: 'DeviceCMYK', values: [1, 0.75, 0, 0] }, agrees: true },
+    { name: 'Reed', hex: '#2fb58c', hexFrom: 'from-rgb', page: 2, cmyk: [72, 0, 55, 0], drawn: { space: 'DeviceCMYK', values: [0.72, 0, 0.55, 0] }, agrees: true },
+  ]);
+  const only = run(file, ['--pages=1']);
+  assert.equal((await report(only.out)).swatches, undefined, 'a page with no colour table writes none');
 });

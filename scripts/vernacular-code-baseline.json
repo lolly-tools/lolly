@@ -1243,7 +1243,7 @@
   "shells/web/src/views/onion-skin.ts": 6,
   "shells/web/src/views/outline-text.ts": 1,
   "shells/web/src/views/pdf-extract-ocr.ts": 1,
-  "shells/web/src/views/pdf-extract.ts": 12,
+  "shells/web/src/views/pdf-extract.ts": 10,
   "shells/web/src/views/pdf-import.ts": 2,
   "shells/web/src/views/penpot-import.ts": 1,
   "shells/web/src/views/picker-cards.ts": 5,

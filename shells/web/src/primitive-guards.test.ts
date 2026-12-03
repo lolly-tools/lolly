@@ -1359,6 +1359,10 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // two failures the same way, and the mark filenames now come off the pick's
   // own index rather than a match on its SVG text - neither reaches markup.
   'views/pdf-extract.ts': 6,
+  // Plan 380 (2026-12-03): More marks appends the next marks' tiles before the
+  // button. Each tile is vectorTile's markup, built the same way the panel's first
+  // tiles are: every value escape()d, the labels t() literals, the index a number.
+  'views/pdf-extract-marks.ts': 1,
   'views/pdf-import.ts': 1,
   // 27, unchanged 2026-08-09 (plan 97 M3 fix pass): the upload flow's trim offer
   // adds no sink (the card is trim-offer.ts's own, mounted into the existing

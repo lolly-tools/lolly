@@ -17,7 +17,9 @@
  *     through, 8-bit Flate RGB and Gray to PNG, the soft mask composited when the
  *     codec can decode);
  *   - `readPdfStructOrder`: a tagged document's own reading order;
- *   - `pdfVectorsOnPage`: vector marks clustered by `findVectorArtwork`;
+ *   - `pdfVectorsOnPage`: vector marks clustered by `findVectorArtwork`, each
+ *     with its kind and drawn from its own nodes (`pdfMarksOnPage` and
+ *     `renderPdfMark` are the two halves, for a caller that counts repeats);
  *   - `pdfTextLines`: text runs with position, font, size and colour, joined into
  *     lines, and `pdfLineRunTexts`: a line's runs with the word spaces the
  *     geometry implies, by the engine's `pdfWordBreak` rule;
@@ -79,13 +81,17 @@ import { Inflate, unzlibSync, Unzlib } from 'fflate';
 import {
   interpretPdfPage, parseToUnicode, toUnicodeDecoder, pdfWordBreak, PDF_MAP_MAX_PAGE_NODES, PDF_MAP_MAX_GLYPH_NODES, PDF_WORD_GAP_EM,
   type PdfNode, type PdfFontInfo, type PdfXObject, type PdfShading, type PdfPattern, type PdfSoftMaskDef,
-  type PdfGradientStop,
+  type PdfGradientStop, type PdfColorSpace, type PdfPaintSource,
 } from '../../../engine/src/pdf-map.ts';
 import { bytesToBin } from '../../../engine/src/bytes.ts';
 import { unfilterPng } from '../../../engine/src/png-unfilter.ts';
 import { packPng } from '../../../engine/src/png.ts';
-import { findVectorArtwork } from '../../../engine/src/pdf-artwork.ts';
+import {
+  cleanMarkNodes, findVectorArtwork, settleArtwork,
+  type ArtworkKind, type CleanMark, type VectorArtwork,
+} from '../../../engine/src/pdf-artwork.ts';
 import { extractPageText, type TaggedElement } from '../../../engine/src/pdf-text.ts';
+import type { ColorTableFill, ColorTablePage } from '../../../engine/src/color-table.ts';
 import { windowPdfSvg, type CullWindow } from '../../../engine/src/pdf-svg.ts';
 
 // ─── types ───────────────────────────────────────────────────────────────────
@@ -122,6 +128,8 @@ export interface PdfPageResources {
   ocgs: Record<string, string>;
   shadings: Record<string, PdfShading>;
   patterns: Record<string, PdfPattern>;
+  /** The /ColorSpace entries the interpreter can tell apart, so print values reach the reader (plan 380). */
+  colorSpaces?: Record<string, PdfColorSpace>;
 }
 
 /**
@@ -464,7 +472,72 @@ function fillResources(walk: PdfWalk, res: PdfPageResources, resDict: PdfRef, de
     const pt = pattern(walk, ref, depth);
     if (pt) res.patterns[name] = pt;
   }
+  let spaces = 0;
+  for (const [name, ref] of dictEntries(ctx, getKey(ctx, resDict, 'ColorSpace'))) {
+    if (spaces >= PDF_READ_MAX_COLOR_SPACES) break;
+    const cs = pdfColorSpaceOf(ctx, ref);
+    if (!cs) continue;
+    res.colorSpaces = { ...res.colorSpaces, [name]: cs };
+    spaces++;
+  }
   return res;
+}
+
+/** /ColorSpace entries read from one resource dictionary; a real document lists a handful. */
+export const PDF_READ_MAX_COLOR_SPACES = 256;
+/** The longest colourant name kept: PDF's own limit on a name. */
+const MAX_COLORANT_CHARS = 127;
+/** The process colourants a DeviceN may list beside a spot. */
+const PROCESS_COLORANTS = new Set(['Cyan', 'Magenta', 'Yellow', 'Black', 'None', 'All']);
+
+/** A name with its #xx escapes undone ("PANTONE#20300#20C" is "PANTONE 300 C"). */
+function colorantName(ctx: PDFContext, o: PdfRef): string | null {
+  const raw = nameOf(ctx, o);
+  if (!raw) return null;
+  return raw.replace(/#([0-9a-fA-F]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16))).slice(0, MAX_COLORANT_CHARS);
+}
+
+/**
+ * One /ColorSpace resource as the interpreter's `cs` reads it (plan 380): the
+ * family, how many operands a colour in it takes, and a spot colourant's name.
+ * A space this reader does not know comes back null and the interpreter then
+ * keeps no print values for that space. Never throws on a malformed entry.
+ */
+export function pdfColorSpaceOf(ctx: PDFContext, ref: PdfRef): PdfColorSpace | null {
+  try {
+    const v = ctx.lookup(ref as PDFObject | undefined);
+    const device: Record<string, PdfColorSpace> = {
+      DeviceGray: { family: 'DeviceGray', n: 1 }, DeviceRGB: { family: 'DeviceRGB', n: 3 },
+      DeviceCMYK: { family: 'DeviceCMYK', n: 4 }, Pattern: { family: 'Pattern', n: 0 },
+    };
+    if (v instanceof PDFName) {
+      const name = nameOf(ctx, v) ?? '';
+      return Object.hasOwn(device, name) ? device[name]! : null;
+    }
+    if (!(v instanceof PDFArray) || !v.size()) return null;
+    const family = nameOf(ctx, v.get(0)) ?? '';
+    switch (family) {
+      case 'ICCBased': {
+        const n = numOf(ctx, dictOf(ctx, v.get(1))?.get(PDFName.of('N')));
+        return n === 1 || n === 3 || n === 4 ? { family, n } : null;
+      }
+      case 'Separation': {
+        const spot = colorantName(ctx, v.get(1));
+        return { family, n: 1, ...(spot && !PROCESS_COLORANTS.has(spot) ? { spot } : {}) };
+      }
+      case 'DeviceN': {
+        const names = ctx.lookup(v.get(1) as PDFObject | undefined);
+        if (!(names instanceof PDFArray) || !names.size() || names.size() > 32) return null;
+        const colourants = names.asArray().map((o) => colorantName(ctx, o) ?? '');
+        const spots = colourants.filter((c) => c && !PROCESS_COLORANTS.has(c));
+        return { family, n: colourants.length, ...(spots.length === 1 ? { spot: spots[0]! } : {}) };
+      }
+      case 'Indexed': case 'CalGray': return { family, n: 1 };
+      case 'CalRGB': case 'Lab': return { family, n: 3 };
+      case 'Pattern': return { family, n: 0 };
+      default: return null;
+    }
+  } catch { return null; }
 }
 
 /** Descriptor for one image XObject, with its /SMask one level down (a mask never carries a mask of its own). */
@@ -1067,6 +1140,7 @@ export function interpretPdfDocPage(doc: PDFDocument, pageIndex: number, opts: I
     ocgs: resources.ocgs,
     shadings: resources.shadings,
     patterns: resources.patterns,
+    ...(resources.colorSpaces ? { colorSpaces: resources.colorSpaces } : {}),
     ...(opts.glyphRuns ? { glyphRuns: true } : {}),
     // The interpreter reports approximations and drops as (code, detail); the caller owns the wording.
     onWarn: (code, detail) => diag(detail ? `${code} (${detail})` : code),
@@ -1697,46 +1771,123 @@ export interface ExtractedVector {
   page: number;
   /** Distinct fill colours, most-used first: a palette preview. */
   fills: string[];
+  /**
+   * Beside each of `fills`, the print colour the hex was converted from (CMYK, a
+   * four-channel ICC space, a Separation or a DeviceN), or null (plan 380). Absent
+   * when no fill of the mark came from print ink.
+   */
+  fillSources?: Array<PdfPaintSource | null>;
   /** How many shapes make up the mark. */
   shapes: number;
   /** Plain-language reason it was believed to be artwork. */
   reason: string;
+  /**
+   * What the finder takes the mark to be (plan 380): only a `logo` belongs with
+   * the logos. Absent from a reader that does not judge, which callers treat as
+   * a mark, as before.
+   */
+  markKind?: ArtworkKind;
+  /** 0 to 1, with repeats across the scanned pages counted. */
+  score?: number;
+  /** The reasons behind `markKind`, in plain words. */
+  why?: string;
+  /** The flat colour under the mark, reported and not drawn. */
+  ground?: string;
+  /** What reached into the mark's box and was left out of the file. */
+  dropped?: CleanMark['dropped'];
+  /** Pictures kept because they sit wholly inside the mark. */
+  pictures?: number;
+  /** 0-based position among the marks found on its page: half of a listing cursor. */
+  index?: number;
+}
+
+/** One mark found on a page, before it is drawn. */
+export interface PdfPageMark {
+  /** 0-based position in the finder's list for this page. */
+  index: number;
+  art: VectorArtwork;
+  /** The cut, padded by PDF_VECTOR_PAD and kept on the page, in points. */
+  window: CullWindow;
+  /** The cut's size, rounded, as the lifted SVG states the size. */
+  width: number;
+  height: number;
+  /** Equal for the same mark on two pages: size, shape count and fills. */
+  key: string;
+}
+
+/** The marks `findVectorArtwork` finds on one page, each with its cut and repeat key. */
+export function pdfMarksOnPage(page: Pick<PdfInterpretedPage, 'nodes' | 'width' | 'height'>): PdfPageMark[] {
+  const { nodes, width, height } = page;
+  const out: PdfPageMark[] = [];
+  findVectorArtwork(nodes, { width, height }).forEach((art, index) => {
+    const x = Math.max(0, art.rect.x - PDF_VECTOR_PAD);
+    const y = Math.max(0, art.rect.y - PDF_VECTOR_PAD);
+    const w = Math.min(width - x, art.rect.w + PDF_VECTOR_PAD * 2);
+    const h = Math.min(height - y, art.rect.h + PDF_VECTOR_PAD * 2);
+    if (!(w > 0) || !(h > 0)) return;
+    const W = Math.max(1, Math.round(w));
+    const H = Math.max(1, Math.round(h));
+    out.push({ index, art, window: { x, y, width: w, height: h }, width: W, height: H, key: `${W}x${H}|${art.indices.length}|${art.fills.join(',')}` });
+  });
+  return out;
 }
 
 /**
- * Each mark `findVectorArtwork` finds on one page, as its own SVG. `render`
- * draws the page culled to a window with a distinct `idPrefix` (def ids are
- * plain counters, and stored SVG assets are inlined on export where ids do not
- * scope); the crop is applied here, before anything normalises the root.
+ * Draw one mark as its own SVG (plan 380): the nodes `cleanMarkNodes` keeps,
+ * cut to the mark. `render` draws the page with only `draw` (a caller that
+ * ignores `draw` draws the whole window, as before) through the page path, so a
+ * mark keeps every fidelity that path has: gradients, clip paths, soft masks,
+ * inlined rasters. Each mark needs its own `idPrefix`: def ids are plain
+ * counters, and stored SVG assets are inlined on export where ids do not scope.
+ * The crop is applied here, before anything normalises the root: an upload's
+ * normaliser strips the root width and height, after which windowPdfSvg returns
+ * its input unchanged and the whole page would ship with the mark lost in the
+ * middle. `seenOn` is how many scanned pages hold the mark. Null when the mark
+ * will not draw.
+ */
+export async function renderPdfMark(
+  page: Pick<PdfInterpretedPage, 'nodes'>,
+  mark: PdfPageMark,
+  pageIndex: number,
+  idPrefix: string,
+  render: (window: CullWindow, idPrefix: string, draw?: readonly number[]) => Promise<string>,
+  seenOn = 1,
+): Promise<ExtractedVector | null> {
+  const { art, window } = mark;
+  try {
+    const clean = cleanMarkNodes(page.nodes, art, { x: window.x, y: window.y, w: window.width, h: window.height });
+    const settled = settleArtwork(art, seenOn);
+    // Cull to the mark first (bytes and decode time), then window to the exact
+    // rect: both come from ONE crop so they cannot disagree.
+    const svg = windowPdfSvg(await render(window, idPrefix, clean.draw), window);
+    return {
+      svg, width: mark.width, height: mark.height, page: pageIndex, fills: art.fills,
+      ...(art.fillSources.some(Boolean) ? { fillSources: art.fillSources } : {}),
+      shapes: art.indices.length, reason: art.reason,
+      markKind: settled.kind, score: settled.score, why: settled.why,
+      ...(clean.ground ? { ground: clean.ground } : {}),
+      dropped: clean.dropped, pictures: clean.pictures, index: mark.index,
+    };
+  } catch { return null; }   // a mark that will not serialise is dropped, not fatal
+}
+
+/**
+ * Each mark `findVectorArtwork` finds on one page, as its own SVG, through
+ * `renderPdfMark`. Repeats on other pages are not counted here; a caller that
+ * scans several pages uses the two halves itself.
  */
 export async function pdfVectorsOnPage(
   page: Pick<PdfInterpretedPage, 'nodes' | 'width' | 'height'>,
   pageIndex: number,
   idBase: number,
-  render: (window: CullWindow, idPrefix: string) => Promise<string>,
+  render: (window: CullWindow, idPrefix: string, draw?: readonly number[]) => Promise<string>,
   limit = PDF_MAX_VECTORS,
 ): Promise<ExtractedVector[]> {
-  const { nodes, width, height } = page;
-  const marks = findVectorArtwork(nodes, { width, height });
   const out: ExtractedVector[] = [];
-
-  for (let m = 0; m < marks.length && idBase + out.length < limit; m++) {
-    const mark = marks[m]!;
-    const x = Math.max(0, mark.rect.x - PDF_VECTOR_PAD);
-    const y = Math.max(0, mark.rect.y - PDF_VECTOR_PAD);
-    const w = Math.min(width - x, mark.rect.w + PDF_VECTOR_PAD * 2);
-    const h = Math.min(height - y, mark.rect.h + PDF_VECTOR_PAD * 2);
-    if (!(w > 0) || !(h > 0)) continue;
-
-    try {
-      // Cull to the mark first (bytes and decode time), then window to the exact
-      // rect: both come from ONE crop so they cannot disagree.
-      const svg = windowPdfSvg(await render({ x, y, width: w, height: h }, `v${idBase + out.length}`), { x, y, width: w, height: h });
-      out.push({
-        svg, width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)),
-        page: pageIndex, fills: mark.fills, shapes: mark.indices.length, reason: mark.reason,
-      });
-    } catch { /* a mark that will not serialise is dropped, not fatal */ }
+  for (const mark of pdfMarksOnPage(page)) {
+    if (idBase + out.length >= limit) break;
+    const vector = await renderPdfMark(page, mark, pageIndex, `v${idBase + out.length}`, render);
+    if (vector) out.push(vector);
   }
   return out;
 }
@@ -1942,6 +2093,29 @@ export function pdfLineRunTexts(line: Pick<PdfTextLine, 'runs'>): string[] {
     prev = run;
   }
   return out;
+}
+
+// ─── the colour table ────────────────────────────────────────────────────────
+
+/** A shape larger than this share of the page is a panel or a ground, never a chip. */
+const CHIP_MAX_PAGE_FRACTION = 0.25;
+
+/**
+ * One interpreted page as the colour-table reader takes it (plan 380): each line of
+ * text with its box, and each flat, opaque, upright shape that could be a colour
+ * chip beside it, with the print colour it was drawn in.
+ */
+export function pdfColorTablePage(nodes: PdfNode[], width: number, height: number, page: number): ColorTablePage {
+  const lines = pdfTextLines(nodes).filter((l) => !l.rot).map((l) => ({ text: pdfLineRunTexts(l).join(''), x: l.x, y: l.y, w: l.w, h: l.h }));
+  const area = Math.max(1, width * height);
+  const fills: ColorTableFill[] = [];
+  for (const n of nodes) {
+    if (n.kind === 'text' || n.rot || n._gradient || n._softMask || (typeof n.opacity === 'number' && n.opacity < 100)) continue;
+    const hex = n._vectorPath ? (n._vectorStroke ? '' : n._vectorFill) : n.kind === 'box' ? n.fill : '';
+    if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex) || !(n.w > 0 && n.h > 0) || (n.w * n.h) / area > CHIP_MAX_PAGE_FRACTION) continue;
+    fills.push({ x: n.x, y: n.y, w: n.w, h: n.h, hex: hex.toLowerCase(), ...(n.fillSource ? { source: n.fillSource } : {}) });
+  }
+  return { page, lines, fills };
 }
 
 // ─── the scanned-page decision ───────────────────────────────────────────────

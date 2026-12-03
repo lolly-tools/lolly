@@ -32,7 +32,7 @@ import { buildPattern, buildShading, getKey, type Ref, type ShadingCtx, type Sof
 import { loadPdfDocument, type PdfImageCodec, type PdfImageDesc as ImageDesc, type PdfPixels, type PdfWalk, type PdfResourceDecoders } from '@lolly-tools/node-shell/pdf-read';
 import { makeHandle, imageBytes as decodeImageBytes, TILE_BYTE_BUDGET, tileSize, type PdfHandle } from '@lolly-tools/node-shell/pdf-unpack';
 import { interpretPage, makeExtractCtx, buildSoftMask } from '@lolly-tools/node-shell/pdf-unpack/resources';
-export type { PdfHandle, PdfPageSvg, PdfPageSvgOpts, EmbeddedFont, EmbeddedImage, EmbeddedImageScan, EmbeddedAttachment, ExtractedVector } from '@lolly-tools/node-shell/pdf-unpack';
+export type { PdfHandle, PdfPageSvg, PdfPageSvgOpts, EmbeddedFont, EmbeddedImage, EmbeddedImageScan, EmbeddedAttachment, ExtractedVector, PdfMarkCursor, PdfMarkListing } from '@lolly-tools/node-shell/pdf-unpack';
 import { storeUserUpload } from './picker.ts';
 import { trapFocus } from '../lib/focus-trap.ts';
 import type { FocusTrap } from '../lib/focus-trap.ts';

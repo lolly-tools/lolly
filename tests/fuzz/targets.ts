@@ -104,6 +104,7 @@ import { interpretPdfPage, parseToUnicode, type PdfNode } from '../../engine/src
 import { pdfNodesToSvg, cullPdfNodes, pdfNodeExtent } from '../../engine/src/pdf-svg.ts';
 import { extractPageText, joinPageText } from '../../engine/src/pdf-text.ts';
 import { findVectorArtwork } from '../../engine/src/pdf-artwork.ts';
+import { readColorTable } from '../../engine/src/color-table.ts';
 import { findHiddenText, findHiddenTextInPages, describeHiddenText } from '../../engine/src/pdf-redaction.ts';
 import { extractFileMetadata } from '../../engine/src/file-metadata.ts';
 import { stripMetadata, type StripFormat } from '../../engine/src/strip-metadata.ts';
@@ -564,6 +565,28 @@ const DATA_IMPORT_SEEDS = [
   '[{"name":"a","value":1,"on":true},{"name":"b","value":2}]',
   '{"data":[["a",1],["b",2]]}',
 ];
+
+// The colour table a standards page prints (plan 380). Each input line becomes a
+// positioned line of text, and a line stating a hex gets a chip above the line.
+const COLOR_TABLE_SEEDS = [
+  'Primary colours\nSpearmint\nC 72 M 0 Y 55 K 0\nHEX #2FB58C\nPMS 3405 C\n\nOcean\nRGB 11 61 92\nPantone 302 C\n',
+  'Harbour Blue  C 100 M 75 Y 0 K 0  #005DAA  Pantone 2945 C\nReed\nR 47 G 181 B 140\nSand C: 0% M: 10% Y: 30% K: 5%\n',
+];
+export const colorTableTarget: FuzzTarget = {
+  name: 'color-table',
+  async seeds() {
+    return COLOR_TABLE_SEEDS.map((s) => new TextEncoder().encode(s));
+  },
+  async invoke(bytes) {
+    const text = new TextDecoder('utf-8').decode(bytes);
+    const lines = text.split('\n').map((t, i) => ({ text: t, x: (i % 3) * 120, y: i * 12, w: t.length * 5, h: 10 }));
+    const fills = lines.filter((l) => /#[0-9a-f]{6}/i.test(l.text)).map((l, i) => ({
+      x: l.x, y: l.y - 50, w: 60, h: 40, hex: '#2fb58c',
+      ...(i % 2 ? { source: { space: 'DeviceCMYK', values: [0.72, 0, 0.55, 0] } } : {}),
+    }));
+    readColorTable([{ page: 1, lines, fills }, { page: 2, lines: [...lines].reverse() }]);
+  },
+};
 
 export const dataImportTarget: FuzzTarget = {
   name: 'data-import',
@@ -2908,7 +2931,7 @@ export const ALL_TARGETS: FuzzTarget[] = [
   lottieTarget,
   emojiPackTarget, emojiSvgTarget, emojiTextTarget,
   prepareTarget, c2paVerifyTarget, cborTarget, mediaSniffTarget, outputFactsTarget, pdfMapTarget, pdfDerivedTarget, x509Target,
-  fileMetadataTarget, stripMetadataTarget, stripAudioTarget, videoMetaTarget, dataImportTarget, brandImportTarget, brandReferenceTarget, tarReadTarget,
+  fileMetadataTarget, stripMetadataTarget, stripAudioTarget, videoMetaTarget, dataImportTarget, colorTableTarget, brandImportTarget, brandReferenceTarget, tarReadTarget,
   epubReadTarget, jpegStructureTarget,
   rasterDecodeTarget,
   pptxReadTarget, pptxPatchTarget, pptxBridgeTarget, iccTarget,

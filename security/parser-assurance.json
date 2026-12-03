@@ -106,6 +106,19 @@
         "notes": "The input-visit cap applies to all nodes, not only accepted vector items; a hostile all-text list cannot force an unbounded scan before clustering."
       }
     },
+    "engine/src/color-table.ts": {
+      "family": "PDF and SVG",
+      "fuzzTargets": [
+        "color-table"
+      ],
+      "details": {
+        "inputSource": "positioned text lines and filled rectangles from an interpreted PDF page: a standards document's colour table",
+        "bounds": "`COLOR_TABLE_MAX_PAGES = 400`, `COLOR_TABLE_MAX_LINES = 1,000` and `COLOR_TABLE_MAX_FILLS = 200` a page, `COLOR_TABLE_MAX_LINE_CHARS = 400`, `COLOR_TABLE_MAX_SWATCHES = 200`, `COLOR_TABLE_MAX_NAME_CHARS = 60`",
+        "directTests": "`tests/color-table.test.ts`",
+        "fuzzCoverage": "`color-table` (`readColorTable`)",
+        "notes": "Plan 380. The line and rectangle caps bound the one quadratic step, matching each line to its nearest rectangle, at 200,000 distances a page; `readColorTable` never throws."
+      }
+    },
     "engine/src/pdf-redaction.ts": {
       "family": "PDF and SVG",
       "fuzzTargets": [

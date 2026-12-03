@@ -6,7 +6,7 @@ import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } 
 import { JSDOM } from 'jsdom';
 import { PDFDocument } from 'pdf-lib';
 import { joinPageText, type PageText } from '../../../engine/src/pdf-text.ts';
-import { UNPACK_REPORT_FORMAT, type UnpackReportV1 } from '@lolly-tools/core/unpack-report-v1';
+import { UNPACK_REPORT_FORMAT, type UnpackMarkV1, type UnpackReportV1 } from '@lolly-tools/core/unpack-report-v1';
 import { NODE_PDF_IMAGE_CODEC, PDF_MAX_VECTORS, type ExtractedVector } from '@lolly-tools/node-shell/pdf-read';
 import { makeHandle, scanUnpackVectors, type PdfHandle } from '@lolly-tools/node-shell/pdf-unpack';
 import { svgFonts, svgImages, svgTextContent, svgVectors } from '@lolly-tools/node-shell/svg-unpack';
@@ -40,6 +40,28 @@ export function unpackPages(value: string | undefined, total: number): number[] 
     if (pages.size > UNPACK_MAX_PAGES) throw refused(`Read at most ${UNPACK_MAX_PAGES} pages in one run.`, 'UNPACK_PAGE_LIMIT');
   }
   return [...pages].sort((a, b) => a - b);
+}
+
+/** The scanned pages in words, as the marks sentence says them: page 3, pages 1 to 40, pages 4-6,9. */
+export function unpackPageWords(pages: readonly number[]): string {
+  const text = ranges(pages);
+  if (/^\d+$/.test(text)) return `page ${text}`;
+  const span = /^(\d+)-(\d+)$/.exec(text);
+  return span ? `pages ${span[1]} to ${span[2]}` : `pages ${text}`;
+}
+
+const HEX6 = /^#[0-9a-fA-F]{6}$/;
+
+/** What the report says about one listed mark: its kind and what was left out (plan 380). */
+function markFacts(vector: ExtractedVector): Pick<UnpackMarkV1, 'kind' | 'score' | 'why' | 'ground' | 'dropped'> {
+  if (!vector.markKind) return {};
+  return {
+    kind: vector.markKind,
+    ...(typeof vector.score === 'number' ? { score: vector.score } : {}),
+    ...(vector.why ? { why: vector.why } : {}),
+    ...(vector.ground && HEX6.test(vector.ground) ? { ground: vector.ground } : {}),
+    ...(vector.dropped ? { dropped: { text: vector.dropped.text, background: vector.dropped.background, pictures: vector.dropped.pictures } } : {}),
+  };
 }
 
 function ranges(pages: readonly number[]): string {
@@ -233,9 +255,24 @@ export async function unpackCli(positionals: string[], flags: Record<string, str
     } catch { report.notices.push({ code: 'marks-unread', message: 'The marks could not be read.' }); }
     for (const [i, vector] of vectors.entries()) {
       const name = `marks/mark-${serial(i)}.svg`;
-      report.marks.push({ file: name, page: vector.page + 1, fills: vector.fills.map(hex => ({ hex })) });
+      // Only a colour the report can state exactly; a stroke-only shape has no fill. A fill
+      // converted from print ink keeps the values the document gave (plan 380).
+      const fills = vector.fills.flatMap((hex, k) => {
+        if (!HEX6.test(hex)) return [];
+        const source = vector.fillSources?.[k];
+        return [{ hex, ...(source ? { source: { space: source.space, values: source.values, ...(source.spot ? { spot: source.spot } : {}) } } : {}) }];
+      });
+      report.marks.push({ file: name, page: vector.page + 1, fills, ...markFacts(vector) });
       files.push({ file: name, bytes: vector.svg });
+      if (vector.pictures) {
+        report.notices.push({ code: 'mark-picture', pages: vector.page + 1, message: `${name} keeps ${counted(vector.pictures, 'picture')} from inside the mark's box.` });
+      }
     }
+    // The colour table the pages print (plan 380). Written only when one was found.
+    try {
+      const swatches = handle.listSwatches?.({ pages }) ?? [];
+      if (swatches.length) report.swatches = swatches;
+    } catch { report.notices.push({ code: 'swatches-unread', message: 'The colour table could not be read.' }); }
     try {
       report.fonts = (handle.listFonts?.() ?? []).filter(font => font.bytes.length > 0).map(({ bytes: _bytes, ...facts }) => facts);
     } catch { report.notices.push({ code: 'fonts-unread', message: 'The embedded font facts could not be read.' }); }
@@ -251,7 +288,14 @@ export async function unpackCli(positionals: string[], flags: Record<string, str
     files.push({ file: 'text.md', bytes: joinPageText(text) }, { file: 'fonts.json', bytes: jsonText(report.fonts) }, { file: 'report.json', bytes: jsonText(report) });
     await writeFiles(root, files, force);
     const summary = `Read ${counted(pages.length, 'page')}. Wrote ${counted(report.marks.length, 'mark')}, ${counted(pictures, 'picture')} and facts for ${counted(report.fonts.length, 'embedded font')}. The files are in ${root}.\n`;
-    const sentences = summary + report.notices.map(notice => notice.message ? `${notice.message}\n` : '').join('')
+    // One sentence for the kinds, when the reader judged them: only a logo is a logo.
+    const judged = report.marks.every(mark => mark.kind);
+    const logos = report.marks.filter(mark => mark.kind === 'logo').length;
+    const kinds = pdf && judged
+      ? `Logos ${logos}, drawings ${report.marks.length - logos}, from ${unpackPageWords(pages)} of ${handle.pageCount}.\n`
+      : '';
+    const table = report.swatches ? `Found ${counted(report.swatches.length, 'colour')} in the colour table.\n` : '';
+    const sentences = summary + kinds + table + report.notices.map(notice => notice.message ? `${notice.message}\n` : '').join('')
       + (report.scanned.moreMarksFrom === null ? '' : `More marks start on page ${report.scanned.moreMarksFrom}. Use --pages to read from that page; marks on that page may repeat.\n`);
     if (json) { process.stderr.write(sentences); await writeOut(jsonText(report)); }
     else await writeOut(sentences);

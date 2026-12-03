@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { PDFDocument, PDFName } from 'pdf-lib';
+import { PDFDocument, PDFName, rgb } from 'pdf-lib';
 import ts from 'typescript';
 import { analyseIsolation } from '../../../scripts/tool-isolation.ts';
 import { loadPdfDocument, NODE_PDF_IMAGE_CODEC } from '../src/pdf-read.ts';
@@ -33,6 +33,10 @@ test('the shared handle reads the existing editable PDF with the Node codec', as
   assert.deepEqual(marks.map(({ svg: _svg, ...facts }) => facts), [{
     width: 58, height: 32, page: 0, shapes: 2,
     fills: ['#1f4e79', '#d65a28'], reason: 'curved shapes',
+    // Plan 380 milestone 3: the kind, the score with the three pages counted, the
+    // white ground the mark sits on (not drawn) and what the clean cut left out.
+    markKind: 'logo', score: 0.95, why: 'curved shapes, on 3 pages', ground: '#ffffff',
+    dropped: { text: 0, background: 1, pictures: 0 }, pictures: 0, index: 0,
   }]);
   assert.match(marks[0]!.svg, /^<svg[^>]*viewBox="[\d. ]+"/);
   assert.deepEqual(await handle.listVectors!({ maxPages: 0 }), []);
@@ -162,4 +166,99 @@ test('the moved source and collectors reference no DOM globals, network API or w
     };
     visit(parsed);
   }
+});
+
+// Plan 380: a listing reads its pages for marks first, so a repeat is known before
+// anything is drawn, and a cursor continues where a listing stopped.
+async function repeatsPdf(): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const navy = rgb(0.043, 0.239, 0.361);
+  for (let i = 0; i < 5; i++) {
+    const page = doc.addPage([600, 400]);
+    if (i < 4) {
+      page.drawSvgPath('M 0 0 C 40 0 60 20 60 50 C 60 80 40 100 0 100 Z', { x: 40, y: 360, color: navy });
+      page.drawSvgPath('M 10 10 C 40 10 50 30 50 50 C 50 70 40 90 10 90 Z', { x: 40, y: 360, color: rgb(0.2, 0.7, 0.55) });
+    }
+    if (i === 1) {
+      const cells = [rgb(0.9, 0.2, 0.2), rgb(0.2, 0.6, 0.9), rgb(0.95, 0.8, 0.2)];
+      for (let c = 0; c < 3; c++) page.drawRectangle({ x: 300 + c * 60, y: 100, width: 58, height: 18, color: cells[c]! });
+    }
+    if (i === 4) {
+      page.drawCircle({ x: 300, y: 200, size: 30, color: navy });
+      page.drawCircle({ x: 320, y: 200, size: 12, color: rgb(1, 1, 1) });
+    }
+  }
+  return doc.save();
+}
+
+test('a listing counts repeats across its pages, lists the first copy and continues from a cursor', async () => {
+  const handle = makeHandle(await loadPdfDocument(await repeatsPdf()), NODE_PDF_IMAGE_CODEC);
+  const all = await handle.listMarks!();
+  assert.deepEqual(all.vectors.map((v) => [v.page, v.markKind, v.score, v.why]), [
+    [0, 'logo', 1, 'curved shapes, on 4 pages'],
+    [1, 'table', 0.6, 'rectangles only, in a multi-colour arrangement'],
+    [4, 'logo', 0.75, 'curved shapes'],
+  ]);
+  assert.equal(all.more, null);
+  assert.equal(all.moreMarksFrom, null);
+  assert.deepEqual(all.pages, [0, 1, 2, 3, 4]);
+  assert.deepEqual((await handle.listVectors!()).map((v) => v.page), [0, 1, 4], 'listVectors gives the same marks');
+
+  const first = await handle.listMarks!({ max: 1 });
+  assert.deepEqual(first.vectors.map((v) => v.page), [0]);
+  assert.deepEqual(first.more, { page: 0, index: 0 });
+  assert.equal(first.moreMarksFrom, 2);
+  const second = await handle.listMarks!({ max: 1, after: first.more });
+  assert.deepEqual(second.vectors.map((v) => [v.page, v.markKind]), [[1, 'table']], 'a continued listing leaves out the copies the first one did');
+  const third = await handle.listMarks!({ max: 5, after: second.more });
+  assert.deepEqual(third.vectors.map((v) => v.page), [4]);
+  assert.equal(third.more, null);
+});
+
+test('a listing reads only the pages asked for, and counts repeats within them', async () => {
+  const handle = makeHandle(await loadPdfDocument(await repeatsPdf()), NODE_PDF_IMAGE_CODEC);
+  const one = await handle.listMarks!({ pages: [2] });
+  assert.deepEqual(one.vectors.map((v) => [v.page, v.why]), [[2, 'curved shapes']]);
+  assert.deepEqual(one.pages, [2]);
+  assert.deepEqual((await handle.listMarks!({ maxPages: 2 })).vectors.map((v) => [v.page, v.why]), [
+    [0, 'curved shapes, on 2 pages'], [1, 'rectangles only, in a multi-colour arrangement'],
+  ]);
+  const unread = await handle.listMarks!({ pages: [0, 999] });
+  assert.deepEqual(unread.unreadPages, [1000], 'a page that cannot be read is reported, the rest kept');
+  assert.equal(unread.vectors.length, 1);
+});
+
+test('pageToSvg draws only the chosen nodes when asked, and still counts the page', async () => {
+  const handle = makeHandle(await loadPdfDocument(await repeatsPdf()), NODE_PDF_IMAGE_CODEC);
+  const whole = await handle.pageToSvg(1);
+  const none = await handle.pageToSvg(1, { draw: [] });
+  assert.equal(none.elementCount, whole.elementCount);
+  assert.doesNotMatch(none.svg, /<(path|rect|ellipse)/);
+  const one = await handle.pageToSvg(1, { draw: [0] });
+  assert.equal((one.svg.match(/<path/g) ?? []).length, 1);
+  assert.doesNotMatch(one.svg, /<rect/);
+});
+
+test('a running header on every page keeps its kind: a table stays a table, outlined text stays outlined text', async () => {
+  const doc = await PDFDocument.create();
+  const cells = [rgb(0.9, 0.2, 0.2), rgb(0.2, 0.6, 0.9), rgb(0.95, 0.8, 0.2)];
+  for (let i = 0; i < 4; i++) {
+    const page = doc.addPage([600, 400]);
+    // A three-colour stripe in the top corner and a two-line header set in outlines.
+    for (let c = 0; c < 3; c++) page.drawRectangle({ x: 500 + c * 30, y: 370, width: 28, height: 12, color: cells[c]! });
+    for (let row = 0; row < 2; row++) {
+      let x = 40;
+      for (let g = 0; g < 18; g++) {
+        const w = 3 + (g * 7) % 5;
+        page.drawSvgPath(`M 0 0 C ${w} 0 ${w} 8 0 8 Z`, { x, y: 380 - row * 11, color: rgb(0.2, 0.2, 0.2) });
+        x += w + 2;
+      }
+    }
+  }
+  const handle = makeHandle(await loadPdfDocument(await doc.save()), NODE_PDF_IMAGE_CODEC);
+  const listing = await handle.listMarks!();
+  assert.deepEqual(listing.vectors.map((v) => [v.page, v.markKind, v.score, v.why]).sort(), [
+    [0, 'outlined-text', 1, 'rows of outlined letters in one colour, on 4 pages'],
+    [0, 'table', 0.9, 'rectangles only, in a multi-colour arrangement, on 4 pages'],
+  ]);
 });

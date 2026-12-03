@@ -51,6 +51,7 @@ import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { UserFontsHost } from '../user-fonts.ts';
 import type { EmbeddedFont, EmbeddedImage, EmbeddedAttachment, ExtractedVector } from './pdf-import.ts';
 import type { UnpackHandle } from './unpack-open.ts';
+import { firstMarks, readMoreMarks, vectorFileName, vectorKind, vectorsMarkup, type MarksWindow } from './pdf-extract-marks.ts';
 
 /** Beyond this a page-by-page reconstruction stops being interactive. */
 const MAX_PAGES = 400;
@@ -83,6 +84,8 @@ interface Extracted {
   imagesSkippedFilters: string[];
   attachments: EmbeddedAttachment[];
   vectors: ExtractedVector[];
+  /** A PDF's mark listing: the pages read and where it stopped (plan 380). */
+  marks: MarksWindow | null;
 }
 
 /** Object URLs minted for image previews, revoked when the report is replaced. */
@@ -91,6 +94,7 @@ function releasePreviews(): void {
   for (const u of previewUrls) URL.revokeObjectURL(u);
   previewUrls = [];
 }
+const keepPreview = (url: string): void => { previewUrls.push(url); };
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -106,31 +110,6 @@ function imageFileName(im: EmbeddedImage, base: string, index: number): string {
 
 function download(host: HostV1, text: string, filename: string, mime: string): void {
   void host.export.download(new Blob([text], { type: `${mime};charset=utf-8` }), filename);
-}
-
-/**
- * What one extracted vector is (plan 275 decision 32). A deck lists its charts and
- * illustrations as `drawing`s beside the template's own `mark`s; a PDF's artwork
- * finder names none, so everything it finds stays a mark, as before. Only a mark is
- * offered to the Logos room: a chart sent there would be classified as a logo.
- */
-function vectorKind(v: ExtractedVector): 'mark' | 'drawing' {
-  return 'kind' in v && v.kind === 'drawing' ? 'drawing' : 'mark';
-}
-
-/** The drawing's own name for itself, when its SVG states a title. */
-function vectorTitle(v: ExtractedVector): string | undefined {
-  return 'title' in v && typeof v.title === 'string' && v.title.trim() ? v.title.trim() : undefined;
-}
-
-/**
- * A download name for one extracted vector: the drawing's own title when it states one
- * ("bar horizontal chart"), else "vector", with its place in the list so two charts of
- * one title never share a file name. One helper for every place a vector leaves as a file.
- */
-function vectorFileName(v: ExtractedVector, base: string, index: number): string {
-  const title = (vectorTitle(v) ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
-  return `${base}-${title || 'vector'}-${index + 1}.svg`;
 }
 
 /** Words in a page's reconstructed prose - the honest measure of what came out. */
@@ -338,56 +317,6 @@ function imagesMarkup(x: Extracted): string {
     : '';
 
   return `<div class="pdfx-panel" data-panel="images" hidden>${note}<div class="pdfx-assets">${tiles}</div></div>`;
-}
-
-/**
- * The Vectors panels - the logos, and a deck's drawings beside them.
- *
- * `kind` picks the panel: `mark` is the Logos panel, `drawing` the Drawings panel a
- * deck's charts and illustrations list in (plan 275 decision 32), whose tiles offer
- * no Logos hand-off.
- *
- * Most logos in a PDF are vector, so this is usually the most valuable tab:
- * what comes out stays sharp at any size, unlike the raster in the Images tab.
- * Each mark previews as the actual SVG (inline, so it scales in the tile) and
- * carries the reason it was believed to be artwork rather than page furniture - 
- * the judgement is a heuristic and the user should be able to see it was made.
- *
- * "Send to Logos" hands one mark to the Logos room, where it is classified and
- * confirmed exactly like a mark dropped by hand. It deliberately does NOT place
- * the mark in a slot: the heuristic above says this was probably artwork, not
- * which artwork it is, and a silent placement would spend that guess twice.
- */
-function vectorsMarkup(x: Extracted, kind: 'mark' | 'drawing'): string {
-  // Each tile keeps its place in the whole list, so every action finds its vector by it.
-  const shown = x.vectors.map((v, i) => ({ v, i })).filter(({ v }) => vectorKind(v) === kind);
-  if (!shown.length) return '';
-  const tiles = shown.map(({ v, i }) => {
-    const url = URL.createObjectURL(new Blob([v.svg], { type: 'image/svg+xml' }));
-    previewUrls.push(url);
-    const swatches = v.fills.slice(0, 6).map((f) =>
-      `<span class="pdfx-swatch" style="background:${escape(f)}" title="${escape(f)}"></span>`).join('');
-    // A deck states its drawings in px, a PDF its marks in points.
-    const size = 'kind' in v ? `${v.width}×${v.height} px` : `${v.width}×${v.height} pt`;
-    const title = vectorTitle(v);
-    return `
-      <figure class="pdfx-asset" data-vector="${i}">
-        <div class="pdfx-asset-art"><img src="${escape(url)}" alt="${escape(title ?? '')}" loading="lazy" decoding="async"></div>
-        <figcaption class="pdfx-asset-meta">
-          <span class="pdfx-asset-name">${escape(title ?? size)}</span>
-          <span class="pdfx-asset-sub">${escape(v.shapes === 1 ? t('1 shape · page {p}', { p: v.page + 1 }) : t('{n} shapes · page {p}', { n: v.shapes, p: v.page + 1 }))}</span>
-          <span class="pdfx-swatches">${swatches}</span>
-          <span class="pdfx-asset-why">${escape(tRaw('Detected by {reason}', { reason: v.reason }))}</span>
-        </figcaption>
-        <div class="pdfx-asset-actions">
-          <button type="button" class="btn btn--ghost" data-save-vector="${i}">${t('Download SVG')}</button>
-          <button type="button" class="btn btn--ghost" data-catalog-vector="${i}">${t('Add to Assets')}</button>
-          ${kind === 'mark' ? `<button type="button" class="btn btn--ghost" data-logos-vector="${i}">${t('Send to Logos')}</button>` : ''}
-        </div>
-      </figure>`;
-  }).join('');
-
-  return `<div class="pdfx-panel" data-panel="${kind === 'mark' ? 'vectors' : 'drawings'}" hidden><div class="pdfx-assets">${tiles}</div></div>`;
 }
 
 /**
@@ -600,8 +529,8 @@ function resultMarkup(x: Extracted, canRead = false): string {
         ${x.textSupported ? x.pages.map((p, i) => pageMarkup(p, i, canRead, !allScans)).join('') : artOnlyPagesMarkup(x.pageCount)}
       </div>
       ${paletteMarkup(x)}
-      ${vectorsMarkup(x, 'mark')}
-      ${vectorsMarkup(x, 'drawing')}
+      ${vectorsMarkup(x.vectors, 'mark', keepPreview, x.marks)}
+      ${vectorsMarkup(x.vectors, 'drawing', keepPreview, x.marks)}
       ${imagesMarkup(x)}
       ${fontsMarkup(x)}
       ${attachmentsMarkup(x)}
@@ -948,8 +877,12 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     } catch (err) { host.log('warn', 'pdf-extract: image scan failed', { error: (err as Error)?.message }); }
 
     let vectors: ExtractedVector[] = [];
-    try { vectors = await handle.listVectors?.({ maxPages: Math.min(count, 40) }) ?? []; }
-    catch (err) { host.log('warn', 'pdf-extract: vector scan failed', { error: (err as Error)?.message }); }
+    let marks: MarksWindow | null = null;
+    try {
+      const listing = await firstMarks(handle, Math.min(count, 40));
+      if (listing) ({ vectors, marks } = listing);
+      else vectors = await handle.listVectors?.({ maxPages: Math.min(count, 40) }) ?? [];
+    } catch (err) { host.log('warn', 'pdf-extract: vector scan failed', { error: (err as Error)?.message }); }
 
     let attachments: EmbeddedAttachment[] = [];
     try { attachments = handle.listAttachments?.() ?? []; }
@@ -965,12 +898,18 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     current = {
       fileName: file.name, pages, pageCount: count, textSupported,
       truncated: Math.max(0, total - count), hidden, palette,
-      fonts, images, imagesSkipped, imagesSkippedFilters, attachments, vectors,
+      fonts, images, imagesSkipped, imagesSkippedFilters, attachments, vectors, marks,
     };
     curHandle = handle;
     artPromises = new Map();
     drop.hidden = true;
-    out.innerHTML = resultMarkup(current, canReadScans());
+    paint('text');
+    playSfx('land');
+  }
+
+  /** Draw the report for `current` and open `tab`. */
+  function paint(tab: string): void {
+    out.innerHTML = resultMarkup(current!, canReadScans());
     wirePages();
     const tablist = out.querySelector<HTMLElement>('[role="tablist"]')!;
     for (const panel of out.querySelectorAll<HTMLElement>('.pdfx-panel')) {
@@ -982,8 +921,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
       tab.id = `pdfx-tab-${tab.dataset.tab}`;
       tab.setAttribute('aria-controls', `pdfx-panel-${tab.dataset.tab}`);
     }
-    wireTabs(tablist, { key: 'tab', onSelect: showPanel })('text');
-    playSfx('land');
+    wireTabs(tablist, { key: 'tab', onSelect: showPanel })(tab);
   }
 
   function reset(): void {
@@ -1465,6 +1403,23 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
       const i = Number(catVec.dataset.catalogVector);
       const v = current.vectors[i];
       if (v) void addVectorToCatalogue(v, i, catVec);
+      return;
+    }
+
+    const moreBtn = el.closest<HTMLButtonElement>('[data-more-marks]');
+    if (moreBtn && curHandle && current.marks) {
+      const x = current;
+      void readMoreMarks({
+        handle: curHandle, vectors: x.vectors, marks: current.marks, out, btn: moreBtn, keep: keepPreview, busy, setBusy,
+        stale: () => !active || current !== x,
+        repaint: () => {
+          const tab = out.querySelector<HTMLElement>('.pdfx-tab.is-active')?.dataset.tab ?? 'text';
+          releasePreviews();
+          artPromises = new Map();
+          paint(tab);
+        },
+        log: (msg, ctx) => host.log('warn', msg, ctx),
+      });
       return;
     }
 

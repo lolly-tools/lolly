@@ -94,6 +94,11 @@ export interface PdfNode {
    * runs and the first one is what the origin belongs to.
    */
   mcid?: number;
+  /** The fill as the document stated it, when the hex was converted from print
+   *  ink: CMYK, a four-channel ICC space, a Separation or a DeviceN (plan 380). */
+  fillSource?: PdfPaintSource;
+  /** The stroke as the document stated it, on the same rule as `fillSource`. */
+  strokeSource?: PdfPaintSource;
   _imageXObject?: string;
   _vectorPath?: string;
   _vectorFill?: string;
@@ -353,6 +358,29 @@ export interface PdfResources {
   shadings?: Record<string, PdfShading>;
   /** Pattern name → pattern (PatternType 2 shading patterns, for `scn` fills). */
   patterns?: Record<string, PdfPattern>;
+  /** /ColorSpace name → the space as the reader resolved it, for `cs`/`CS` (plan 380). */
+  colorSpaces?: Record<string, PdfColorSpace>;
+}
+
+/** A colour space listed in a page's /ColorSpace resources (plan 380), as the reader resolved the entry. */
+export interface PdfColorSpace {
+  /** The family: DeviceGray, DeviceRGB, DeviceCMYK, ICCBased, Separation, DeviceN,
+   *  Indexed, Lab, CalRGB, CalGray or Pattern. */
+  family: string;
+  /** Components an `sc`/`scn` gives in this space. */
+  n: number;
+  /** A Separation's colourant, or a DeviceN's one colourant, spelt as in the document. */
+  spot?: string;
+}
+
+/** A colour as the document stated it, before the hex the screen gets (plan 380). */
+export interface PdfPaintSource {
+  /** The colour space family, such as DeviceCMYK, ICCBased, Separation or DeviceN. */
+  space: string;
+  /** The operands as given, each 0 to 1. */
+  values: number[];
+  /** The colourant a Separation or a one-colourant DeviceN names. */
+  spot?: string;
 }
 
 export interface PdfXObject {
@@ -703,6 +731,12 @@ interface GState {
   ctm: Mat;
   fill: string;
   stroke: string;
+  /** The spaces `cs` and `CS` chose, or null before either; the paint is unchanged by them. */
+  fillSpace: PdfColorSpace | null;
+  strokeSpace: PdfColorSpace | null;
+  /** The print colour behind `fill` and `stroke` when the hex was converted from ink. */
+  fillPrint: PdfPaintSource | null;
+  strokePrint: PdfPaintSource | null;
   fillAlpha: number;
   strokeAlpha: number;
   /**
@@ -793,7 +827,7 @@ function cloneState(s: GState): GState { return { ...s }; }
  * Every real producer issues `Tf` inside the form's own `BT`, so nothing is lost.
  */
 type InheritedGState = Pick<GState,
-  'fill' | 'stroke' | 'fillAlpha' | 'strokeAlpha' | 'softMask' | 'softMaskOpaque'
+  'fill' | 'stroke' | 'fillSpace' | 'strokeSpace' | 'fillPrint' | 'strokePrint' | 'fillAlpha' | 'strokeAlpha' | 'softMask' | 'softMaskOpaque'
   | 'lineWidth' | 'lineCap' | 'lineJoin' | 'fillGradient' | 'fillMask' | 'fillScale' | 'strokePatternUnsupported' | 'fillTileNodes'>;
 
 /** A gradient selected as the current fill - the shading plus its box-space matrix
@@ -975,11 +1009,11 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
     let s: GState = inherit
       ? {
         ...inherit, ctm: baseCtm, clips: baseClips,
-        ...(baseFill ? { fill: baseFill } : {}),
+        ...(baseFill ? { fill: baseFill, fillPrint: null } : {}),
         font: '', fontSize: 0, leading: 0, charSpacing: 0, wordSpacing: 0, horizontalScale: 1, rise: 0,
       }
       : {
-        ctm: baseCtm, fill: baseFill, stroke: '', fillAlpha: 1, strokeAlpha: 1,
+        ctm: baseCtm, fill: baseFill, stroke: '', fillSpace: null, strokeSpace: null, fillPrint: null, strokePrint: null, fillAlpha: 1, strokeAlpha: 1,
         softMask: null, softMaskOpaque: false, lineWidth: 1,
         font: '', fontSize: 0, leading: 0, charSpacing: 0, wordSpacing: 0, horizontalScale: 1, rise: 0, clips: baseClips, fillGradient: null, fillMask: null, fillTileNodes: null, fillScale: 1, lineCap: 0, lineJoin: 0,
         strokePatternUnsupported: '',
@@ -1027,6 +1061,7 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
     let originSet = false;
     let origin = { x: 0, y: 0 };
     let textSize = 0, textRot = 0, textFill = '', textFont = '';
+    let textPrint: PdfPaintSource | null = null;
     let textWidth = 0, textTracking = 0;
     let textEnd = { x: 0, y: 0 };
     let lastLineY = 0;
@@ -1096,7 +1131,7 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
         origin = p; originSet = true;
         textSize = Math.max(1, (s.fontSize || 1) * scaleMag(matMul(s.ctm, { ...tm, e: 0, f: 0 })));
         textRot = rotationOf(trm);
-        textFill = s.fill; textFont = s.font;
+        textFill = s.fill; textFont = s.font; textPrint = s.fillPrint;
         textWidth = 0;
         textTracking = s.charSpacing * scaleMag(trm) * s.horizontalScale;
         textEnd = p;
@@ -1296,6 +1331,7 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
           ...(spaceAfter ? { spaceAfter: true as const } : {}),
           rot: Math.abs(textRot) < 0.5 ? 0 : textRot,
           fg: safeColor(textFill, '#000000') || '#000000',
+          ...(textPrint ? { fillSource: textPrint } : {}),
           opacity: clamp(Math.round(textAlpha * 100 * textMask.scale), 0, 100),
           fontSize: size,
           fontFamily: (res.fonts && res.fonts[textFont] && res.fonts[textFont]!.family) || '',
@@ -1411,6 +1447,7 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
       }
 
       const clip = s.clips.length ? { _clips: s.clips } : {};
+      const fillSrc = fillCol && !grad && s.fillPrint ? { fillSource: s.fillPrint } : {};
       // The rect/ellipse fast paths only apply to a SINGLE subpath: a multi-
       // subpath fill (e.g. a shadow ring = outer + inner circle under even-odd)
       // must stay a real path or the inner subpath's hole is lost. A gradient
@@ -1421,13 +1458,13 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
         const rect = asRectangle(segs);
         if (rect) {
           sink.nodes.push({ kind: 'box', x: rect.x, y: rect.y, w: rect.w, h: rect.h, rot: rect.rot,
-            fill: safeColor(fillCol, ''), opacity: alpha, shape: 'rect', _groupPath: gpath(), ...clip, ...gradExtra, ...maskExtra });
+            fill: safeColor(fillCol, ''), opacity: alpha, shape: 'rect', _groupPath: gpath(), ...clip, ...gradExtra, ...maskExtra, ...fillSrc });
           sink.count++; segs = []; return;
         }
         const ell = asEllipse(segs);
         if (ell) {
           sink.nodes.push({ kind: 'box', x: ell.x, y: ell.y, w: ell.w, h: ell.h, rot: 0,
-            fill: safeColor(fillCol, ''), opacity: alpha, shape: 'ellipse', _groupPath: gpath(), ...clip, ...gradExtra, ...maskExtra });
+            fill: safeColor(fillCol, ''), opacity: alpha, shape: 'ellipse', _groupPath: gpath(), ...clip, ...gradExtra, ...maskExtra, ...fillSrc });
           sink.count++; segs = []; return;
         }
       }
@@ -1459,6 +1496,8 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
           ...(evenOdd ? { _vectorFillRule: 'evenodd' as const } : {}),
           ...gradExtra,
           ...maskExtra,
+          ...fillSrc,
+          ...(strokeCol && s.strokePrint ? { strokeSource: s.strokePrint } : {}),
         });
         sink.count++;
       }
@@ -1691,12 +1730,12 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
           }
           break;
         }
-        case 'rg': s.fill = rgbHex(args[0]!, args[1]!, args[2]!); s.fillGradient = null; s.fillMask = null; s.fillScale = 1; s.fillTileNodes = null; break;
-        case 'RG': s.stroke = rgbHex(args[0]!, args[1]!, args[2]!); s.strokePatternUnsupported = ''; break;
-        case 'g': s.fill = rgbHex(args[0]!, args[0]!, args[0]!); s.fillGradient = null; s.fillMask = null; s.fillScale = 1; s.fillTileNodes = null; break;
-        case 'G': s.stroke = rgbHex(args[0]!, args[0]!, args[0]!); s.strokePatternUnsupported = ''; break;
-        case 'k': warnCmyk(); s.fill = cmykHex(args); s.fillGradient = null; s.fillMask = null; s.fillScale = 1; s.fillTileNodes = null; break;
-        case 'K': warnCmyk(); s.stroke = cmykHex(args); s.strokePatternUnsupported = ''; break;
+        case 'rg': s.fill = rgbHex(args[0]!, args[1]!, args[2]!); s.fillGradient = null; s.fillMask = null; s.fillScale = 1; s.fillTileNodes = null; s.fillSpace = DEVICE_SPACES.DeviceRGB!; s.fillPrint = null; break;
+        case 'RG': s.stroke = rgbHex(args[0]!, args[1]!, args[2]!); s.strokePatternUnsupported = ''; s.strokeSpace = DEVICE_SPACES.DeviceRGB!; s.strokePrint = null; break;
+        case 'g': s.fill = rgbHex(args[0]!, args[0]!, args[0]!); s.fillGradient = null; s.fillMask = null; s.fillScale = 1; s.fillTileNodes = null; s.fillSpace = DEVICE_SPACES.DeviceGray!; s.fillPrint = null; break;
+        case 'G': s.stroke = rgbHex(args[0]!, args[0]!, args[0]!); s.strokePatternUnsupported = ''; s.strokeSpace = DEVICE_SPACES.DeviceGray!; s.strokePrint = null; break;
+        case 'k': warnCmyk(); s.fill = cmykHex(args); s.fillGradient = null; s.fillMask = null; s.fillScale = 1; s.fillTileNodes = null; s.fillSpace = DEVICE_SPACES.DeviceCMYK!; s.fillPrint = printSource(s.fillSpace, args); break;
+        case 'K': warnCmyk(); s.stroke = cmykHex(args); s.strokePatternUnsupported = ''; s.strokeSpace = DEVICE_SPACES.DeviceCMYK!; s.strokePrint = printSource(s.strokeSpace, args); break;
         // sc/scn: numeric operands → a real colour; a pattern NAME → `applyPattern`
         // (see its comment for the fidelity ladder). A name we have NO pattern
         // resource for still CLEARS the paint rather than letting it inherit the
@@ -1709,10 +1748,11 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
           const pat = nameArg && res.patterns ? res.patterns[nameArg] : undefined;
           if (pat) {
             applyPattern(pat, nameArg, scColor(args));
+            s.fillPrint = null;
           } else {
             const col = scColor(args);
-            if (col) { s.fill = col; s.fillGradient = null; s.fillMask = null; s.fillScale = 1; s.fillTileNodes = null; }
-            else if (nameArg) { s.fill = ''; s.fillGradient = null; s.fillMask = null; s.fillScale = 1; s.fillTileNodes = null; onWarn('pattern.unsupported', nameArg); }
+            if (col) { s.fill = col; s.fillGradient = null; s.fillMask = null; s.fillScale = 1; s.fillTileNodes = null; s.fillPrint = printSource(s.fillSpace, args); }
+            else if (nameArg) { s.fill = ''; s.fillGradient = null; s.fillMask = null; s.fillScale = 1; s.fillTileNodes = null; s.fillPrint = null; onWarn('pattern.unsupported', nameArg); }
           }
           break;
         }
@@ -1725,14 +1765,18 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
         case 'SC': case 'SCN': {
           if (args.length >= 4) warnCmyk();
           const col = scColor(args);
-          if (col) { s.stroke = col; s.strokePatternUnsupported = ''; break; }
+          if (col) { s.stroke = col; s.strokePatternUnsupported = ''; s.strokePrint = printSource(s.strokeSpace, args); break; }
+          s.strokePrint = null;
           if (!nameArg) break;
           const pat = res.patterns ? res.patterns[nameArg] : undefined;
           if (pat?.flat) { s.stroke = pat.flat; s.strokePatternUnsupported = ''; }
           else { s.stroke = ''; s.strokePatternUnsupported = nameArg; }
           break;
         }
-        case 'cs': case 'CS': break;
+        // A space is recorded for the print values only: the paint keeps whatever the
+        // next colour operator sets, as before (plan 380, before its conversion step).
+        case 'cs': s.fillSpace = spaceOf(res, nameArg); s.fillPrint = null; break;
+        case 'CS': s.strokeSpace = spaceOf(res, nameArg); s.strokePrint = null; break;
 
         // `sh` paints a shading across the current clip. We only emit it when a clip
         // is in force (the normal case - Chromium clips a gradient to its element
@@ -1980,6 +2024,37 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
 }
 
 // ── colour helpers ───────────────────────────────────────────────────────────
+
+/** The device spaces an operator or a `cs` name gives directly, with PDF's short names. */
+const DEVICE_SPACES: Readonly<Record<string, PdfColorSpace>> = Object.freeze({
+  DeviceGray: { family: 'DeviceGray', n: 1 }, G: { family: 'DeviceGray', n: 1 },
+  DeviceRGB: { family: 'DeviceRGB', n: 3 }, RGB: { family: 'DeviceRGB', n: 3 },
+  DeviceCMYK: { family: 'DeviceCMYK', n: 4 }, CMYK: { family: 'DeviceCMYK', n: 4 },
+  Pattern: { family: 'Pattern', n: 0 },
+});
+
+/** The space a `cs`/`CS` operand names: a device space, else the page's resource; null when unknown. */
+function spaceOf(res: PdfResources, name: string): PdfColorSpace | null {
+  if (Object.hasOwn(DEVICE_SPACES, name)) return DEVICE_SPACES[name]!;
+  const named = res.colorSpaces && Object.hasOwn(res.colorSpaces, name) ? res.colorSpaces[name] : undefined;
+  return named && typeof named.family === 'string' && Number.isInteger(named.n) ? named : null;
+}
+
+/** Print spaces: the hex a screen gets from these is a conversion, so the operands are kept. */
+const PRINT_FAMILIES = new Set(['DeviceCMYK', 'Separation', 'DeviceN']);
+
+/**
+ * The print colour behind an operator's operands (plan 380): kept for CMYK, a
+ * four-channel ICC space, a Separation and a DeviceN, null for every other space.
+ * With no `cs` read, four operands are CMYK, as `scColor` paints them.
+ */
+function printSource(space: PdfColorSpace | null, args: number[]): PdfPaintSource | null {
+  const values = args.map((v) => clamp(Number.isFinite(v) ? v : 0, 0, 1));
+  if (!space) return values.length === 4 ? { space: 'DeviceCMYK', values } : null;
+  const print = PRINT_FAMILIES.has(space.family) || (space.family === 'ICCBased' && space.n === 4);
+  if (!print || values.length !== space.n) return null;
+  return { space: space.family, values, ...(space.spot ? { spot: space.spot } : {}) };
+}
 
 function cmykHex(a: number[]): string {
   const c = a[0] || 0, m = a[1] || 0, y = a[2] || 0, k = a[3] || 0;

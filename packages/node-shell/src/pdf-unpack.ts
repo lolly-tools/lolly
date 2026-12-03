@@ -6,9 +6,10 @@ import { pdfNodesToSvg, cullPdfNodes, type CullWindow } from '../../../engine/sr
 import { extractPageText, type PageText, type TaggedElement } from '../../../engine/src/pdf-text.ts';
 import { findHiddenText as engineFindHiddenText, type HiddenTextFinding } from '../../../engine/src/pdf-redaction.ts';
 import { bytesToBin } from '../../../engine/src/bytes.ts';
+import { readColorTable, type ColorSwatch, type ColorTablePage } from '../../../engine/src/color-table.ts';
 import {
-  decodePdfImage, readPdfStructOrder, pdfVectorsOnPage, PDF_MAX_VECTORS,
-  type PdfImageCodec, type PdfImageDesc as ImageDesc, type PdfImageIssue, type ExtractedVector,
+  decodePdfImage, readPdfStructOrder, pdfMarksOnPage, renderPdfMark, pdfColorTablePage, PDF_MAX_VECTORS,
+  type PdfImageCodec, type PdfImageDesc as ImageDesc, type PdfImageIssue, type ExtractedVector, type PdfPageMark,
 } from './pdf-read.ts';
 import { renderTilePixels, type TileSource } from './pdf-unpack/pdf-shading.ts';
 import { readFontEmbedding, type FontEmbeddingInfo } from './pdf-unpack/font-embedding.ts';
@@ -16,6 +17,7 @@ import { dictOf, getKey, nameOf, type Ref } from './pdf-unpack/pdf-objects.ts';
 import { interpretPage, makeExtractCtx } from './pdf-unpack/resources.ts';
 
 export type { ExtractedVector } from './pdf-read.ts';
+export type { ColorSwatch } from '../../../engine/src/color-table.ts';
 
 /** A caller may keep its existing tile encoder as well as its picture codec. */
 export interface PdfUnpackCodec extends PdfImageCodec {
@@ -97,6 +99,12 @@ export interface PdfPageSvgOpts {
    * surfaces: asset upload and the docs-screenshot pipeline.
    */
   rasterFallback?: boolean;
+  /**
+   * Draw only these nodes, by their index in the page's paint order (plan 380): a
+   * lifted mark's own members and what sits inside its box. Absent, every node
+   * that survives `cull` is drawn.
+   */
+  draw?: readonly number[];
   /**
    * Hoist byte-identical `<path>` elements into `<defs>` + `<use>` - see
    * PdfSvgOptions.dedupePaths for what it collapses and why the copies exist.
@@ -187,22 +195,102 @@ function collectEmbeddedFonts(doc: PDFDocument): EmbeddedFont[] {
 
 // ── vector artwork ────────────────────────────────────────────────────────────
 
+/** Pages a mark listing reads at most: the view's own page limit. */
+export const PDF_MARK_SCAN_PAGES = 400;
+
+/** Where a mark listing stopped: the last mark listed, by page and position on it (0-based). */
+export interface PdfMarkCursor { page: number; index: number }
+
+export interface PdfMarkScanOpts {
+  /** The first N pages, when `pages` is not given. */
+  maxPages?: number;
+  /** 0-based pages to read, in any order; read in page order. */
+  pages?: readonly number[];
+  /** Marks in one listing, at most PDF_MAX_VECTORS (the default). */
+  max?: number;
+  /** Continue after this mark, from an earlier listing's `more`. */
+  after?: PdfMarkCursor | null;
+}
+
+/** One listing of marks, with where to continue. */
+export interface PdfMarkListing {
+  vectors: ExtractedVector[];
+  /** Pass as `after` for the next listing; null when this listing is complete. */
+  more: PdfMarkCursor | null;
+  /** One-based page of the first mark not listed, or null. */
+  moreMarksFrom: number | null;
+  /** One-based pages whose marks could not be read. */
+  unreadPages: number[];
+  /** 0-based pages the listing read. */
+  pages: number[];
+}
+
+function markPages(total: number, { pages, maxPages }: PdfMarkScanOpts): number[] {
+  if (pages) {
+    const chosen = [...new Set(pages.filter((p) => Number.isSafeInteger(p) && p >= 0))].sort((a, b) => a - b);
+    return chosen.slice(0, PDF_MARK_SCAN_PAGES);
+  }
+  const n = Number.isFinite(maxPages) ? Math.floor(maxPages!) : total;
+  return Array.from({ length: Math.max(0, Math.min(total, n, PDF_MARK_SCAN_PAGES)) }, (_, i) => i);
+}
+
 /**
- * Extract each mark on one page as its own SVG: node-shell's `pdfVectorsOnPage`
- * over this page's nodes, drawn through pageToSvg + windowPdfSvg rather than a
- * bespoke serialiser, so a mark inherits every fidelity the page path already has
- * (gradients, clip paths, soft masks, inlined rasters and outlined text). The crop
- * is applied there and not later: storeUserUpload's normaliser strips the root
- * width/height, after which windowPdfSvg's regex no longer matches and it returns
- * the input unchanged, shipping the whole page with the mark lost in the middle.
- * Each mark gets its own `idPrefix`, because stored SVG assets are inlined as
- * nested `<svg>` on export, where ids do NOT scope.
+ * List a document's marks (plan 380). Every page is read for its marks first, so
+ * a mark repeated across the pages is known before anything is drawn: its first
+ * copy is listed, its score counts the pages it is on, and a later listing that
+ * continues from `after` leaves out the same copies this one did. Then the marks
+ * are drawn, a page at a time, each from its own nodes (`cleanMarkNodes`), until
+ * `max` are listed. One page that cannot be read is reported and the rest kept.
  */
-async function vectorsOnPage(
-  handle: PdfHandle, doc: PDFDocument, pageIndex: number, idBase: number, limit = PDF_MAX_VECTORS,
-): Promise<ExtractedVector[]> {
-  return pdfVectorsOnPage(interpretPage(doc, pageIndex), pageIndex, idBase,
-    async (cull, idPrefix) => (await handle.pageToSvg(pageIndex, { cull, idPrefix })).svg, limit);
+async function scanMarks(doc: PDFDocument, handle: PdfHandle, opts: PdfMarkScanOpts = {}): Promise<PdfMarkListing> {
+  const pages = markPages(doc.getPageCount(), opts);
+  const bound = Math.max(1, Math.min(PDF_MAX_VECTORS, Math.floor(opts.max ?? PDF_MAX_VECTORS) || PDF_MAX_VECTORS));
+  const after = opts.after ?? null;
+  const unread = new Set<number>();
+  const found: Array<{ page: number; index: number; key: string }> = [];
+  const seenOn = new Map<string, Set<number>>();
+  for (const page of pages) {
+    try {
+      for (const mark of pdfMarksOnPage(interpretPage(doc, page))) {
+        found.push({ page, index: mark.index, key: mark.key });
+        const on = seenOn.get(mark.key) ?? new Set<number>();
+        on.add(page);
+        seenOn.set(mark.key, on);
+      }
+    } catch { unread.add(page + 1); }   // keep the other pages when one cannot be read
+  }
+  const firsts = new Set<string>();
+  const queue = found.filter((f) => {
+    if (firsts.has(f.key)) return false;
+    firsts.add(f.key);
+    return !after || f.page > after.page || (f.page === after.page && f.index > after.index);
+  });
+  const vectors: ExtractedVector[] = [];
+  let next: (typeof queue)[number] | null = null;
+  let held: { page: number; nodes: ReturnType<typeof interpretPage>['nodes']; marks: PdfPageMark[] } | null = null;
+  for (const f of queue) {
+    if (vectors.length >= bound) { next = f; break; }
+    try {
+      if (!held || held.page !== f.page) {
+        const read = interpretPage(doc, f.page);
+        held = { page: f.page, nodes: read.nodes, marks: pdfMarksOnPage(read) };
+      }
+      const mark = held.marks.find((m) => m.index === f.index);
+      if (!mark) continue;
+      const vector = await renderPdfMark(held, mark, f.page, `m${f.page + 1}-${f.index + 1}`,
+        async (cull, idPrefix, draw) => (await handle.pageToSvg(f.page, { cull, idPrefix, ...(draw ? { draw } : {}) })).svg,
+        seenOn.get(f.key)?.size ?? 1);
+      if (vector) vectors.push(vector);
+    } catch { unread.add(f.page + 1); }
+  }
+  const last = vectors[vectors.length - 1];
+  return {
+    vectors,
+    more: next && last ? { page: last.page, index: last.index ?? 0 } : null,
+    moreMarksFrom: next ? next.page + 1 : null,
+    unreadPages: [...unread].sort((a, b) => a - b),
+    pages,
+  };
 }
 
 // ── embedded rasters ──────────────────────────────────────────────────────────
@@ -434,9 +522,22 @@ export interface PdfHandle {
    *
    * Most logos in a PDF are vector, not raster - a group of paths - so this is
    * the asset most worth recovering, and the only one that stays useful at any
-   * size.
+   * size. A PDF's marks each carry a `markKind` (plan 380); `pages`, `max` and
+   * `after` choose the window and continue a listing.
    */
-  listVectors?(opts?: { maxPages?: number }): Promise<ExtractedVector[]>;
+  listVectors?(opts?: PdfMarkScanOpts): Promise<ExtractedVector[]>;
+  /**
+   * The same listing with where it stopped: pass `more` back as `after` for the
+   * next marks. Optional and feature-detected, as `listVectors` is.
+   */
+  listMarks?(opts?: PdfMarkScanOpts): Promise<PdfMarkListing>;
+  /**
+   * The colour table the document prints (plan 380): each swatch with the
+   * standards' own name, its stated HEX, CMYK and spot, and the page. Read from the
+   * page text and the chips beside it by `engine/src/color-table.ts`. `pages` or
+   * `maxPages` choose the window, as for marks. Optional and feature-detected.
+   */
+  listSwatches?(opts?: Pick<PdfMarkScanOpts, 'pages' | 'maxPages'>): ColorSwatch[];
   /** Every file the document carries, with its bytes. */
   listAttachments?(): EmbeddedAttachment[];
   /**
@@ -472,27 +573,25 @@ export function makeHandle(doc: PDFDocument, codec: PdfUnpackCodec): PdfHandle {
     listImages({ max = 200, pages }: { max?: number; pages?: readonly number[] } = {}): Promise<EmbeddedImageScan> {
       return collectEmbeddedImages(doc, max, codec, pages);
     },
-    async listVectors({ maxPages }: { maxPages?: number } = {}): Promise<ExtractedVector[]> {
-      const total = doc.getPageCount();
-      const pages = Math.max(0, Math.min(total, maxPages ?? total));
-      const out: ExtractedVector[] = [];
-      // A deck repeats its logo on every page. Listed once: a repeat is the same
-      // asset, and with PDF_MAX_VECTORS marks in the whole document, twenty-eight copies
-      // of one logo would crowd out the diagram on page 15. The key is the mark's
-      // own geometry + shape count + palette; the SVG text differs per mark (ids).
-      const seen = new Set<string>();
-      for (let p = 0; p < pages && out.length < PDF_MAX_VECTORS; p++) {
+    // A deck repeats its logo on every page. Listed once: a repeat is the same
+    // asset, and with PDF_MAX_VECTORS marks in a listing, twenty-eight copies of
+    // one logo would crowd out the diagram on page 15. The key is the mark's own
+    // geometry + shape count + palette; the SVG text differs per mark (ids).
+    async listVectors(opts: PdfMarkScanOpts = {}): Promise<ExtractedVector[]> {
+      return (await scanMarks(doc, this as PdfHandle, opts)).vectors;
+    },
+    listMarks(opts: PdfMarkScanOpts = {}): Promise<PdfMarkListing> {
+      return scanMarks(doc, this as PdfHandle, opts);
+    },
+    listSwatches({ pages, maxPages }: Pick<PdfMarkScanOpts, 'pages' | 'maxPages'> = {}): ColorSwatch[] {
+      const read: ColorTablePage[] = [];
+      for (const page of markPages(doc.getPageCount(), { pages, maxPages })) {
         try {
-          for (const v of await vectorsOnPage(this as PdfHandle, doc, p, out.length)) {
-            const key = `${v.width}x${v.height}|${v.shapes}|${v.fills.join(',')}`;
-            if (seen.has(key)) continue;
-            seen.add(key);
-            out.push(v);
-            if (out.length >= PDF_MAX_VECTORS) break;
-          }
-        } catch { /* one bad page must not cost the rest of the document */ }
+          const { nodes, width, height } = interpretPage(doc, page);
+          read.push(pdfColorTablePage(nodes, width, height, page + 1));
+        } catch { /* one unreadable page gives no swatches; the rest are read */ }
       }
-      return out;
+      return readColorTable(read);
     },
     listAttachments(): EmbeddedAttachment[] {
       return collectAttachments(doc);
@@ -512,11 +611,14 @@ export function makeHandle(doc: PDFDocument, codec: PdfUnpackCodec): PdfHandle {
       }
       return { findings, scanned };
     },
-    async pageToSvg(index: number, { warn = () => {}, resolveImage, outlineText, rasterFallback = true, cull, idPrefix, dedupePaths }: PdfPageSvgOpts = {}): Promise<PdfPageSvg> {
-      const ckey = `${index}|${cull ? `${cull.x},${cull.y},${cull.width},${cull.height},${cull.pad ?? ''}` : ''}|${idPrefix ?? ''}|${dedupePaths ? 'd' : ''}`;
+    async pageToSvg(index: number, { warn = () => {}, resolveImage, outlineText, rasterFallback = true, cull, idPrefix, dedupePaths, draw }: PdfPageSvgOpts = {}): Promise<PdfPageSvg> {
+      const ckey = `${index}|${cull ? `${cull.x},${cull.y},${cull.width},${cull.height},${cull.pad ?? ''}` : ''}|${idPrefix ?? ''}|${dedupePaths ? 'd' : ''}|${draw ? `only:${draw.join(',')}` : ''}`;
       const hit = cache.get(ckey);
       if (hit) return hit;
-      const { nodes: allNodes, width, height, imageStreams, tiles } = interpretPage(doc, index, warn);
+      const { nodes: pageNodes, width, height, imageStreams, tiles } = interpretPage(doc, index, warn);
+      // Paint order is kept: `draw` is read as a set of positions, never as an order.
+      const chosen = draw ? new Set(draw) : null;
+      const allNodes = chosen ? pageNodes.filter((_, i) => chosen.has(i)) : pageNodes;
       const culled = cull ? cullPdfNodes(allNodes, cull) : null;
       const nodes = culled ? culled.nodes : allNodes;
       if (culled?.dropped) warn(`cull.dropped ${culled.dropped}/${culled.total} (unbounded kept: ${culled.unbounded})`);
@@ -593,7 +695,7 @@ export function makeHandle(doc: PDFDocument, codec: PdfUnpackCodec): PdfHandle {
         svg: pdfNodesToSvg(nodes, { width, height, images, ...(idPrefix ? { idPrefix } : {}), ...(dedupePaths ? { dedupePaths } : {}) }),
         width: Math.max(1, Math.round(width)),
         height: Math.max(1, Math.round(height)),
-        elementCount: allNodes.length,
+        elementCount: pageNodes.length,
         ...(culled ? { culled: { total: culled.total, dropped: culled.dropped, unbounded: culled.unbounded } } : {}),
       };
       cache.set(ckey, out);
@@ -614,25 +716,10 @@ export function tileSize(dim: number): number {
   return Math.min(192, Math.max(32, 2 ** Math.ceil(Math.log2(n))));
 }
 
-/** A bounded terminal listing with one extra candidate to locate the first omitted mark. */
+/** A bounded terminal listing: the marks, the first omitted mark's page, and the pages that could not be read. */
 export async function scanUnpackVectors(
   doc: PDFDocument, handle: PdfHandle, pages: readonly number[], max: number,
 ): Promise<{ vectors: ExtractedVector[]; moreMarksFrom: number | null; unreadPages: number[] }> {
-  const vectors: ExtractedVector[] = [];
-  // One-based numbers of the pages whose marks could not be read, for the caller to say.
-  const unreadPages: number[] = [];
-  const seen = new Set<string>();
-  const bound = Math.max(1, Math.min(PDF_MAX_VECTORS, Math.floor(max) || PDF_MAX_VECTORS));
-  for (const page of pages) {
-    try {
-      for (const vector of await vectorsOnPage(handle, doc, page, 0, PDF_MAX_VECTORS + 1)) {
-        const key = `${vector.width}x${vector.height}|${vector.shapes}|${vector.fills.join(',')}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        if (vectors.length === bound) return { vectors, moreMarksFrom: page + 1, unreadPages };
-        vectors.push(vector);
-      }
-    } catch { unreadPages.push(page + 1); } // Keep the other pages when one page cannot be read.
-  }
-  return { vectors, moreMarksFrom: null, unreadPages };
+  const { vectors, moreMarksFrom, unreadPages } = await scanMarks(doc, handle, { pages, max });
+  return { vectors, moreMarksFrom, unreadPages };
 }
