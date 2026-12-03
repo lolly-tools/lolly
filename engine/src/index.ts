@@ -1370,6 +1370,9 @@ export type { LabelledBlockV1, ExtractScoreV1 } from './read-extract-quality.ts'
 // surface under the layer asks for, through one resolver the runtime, check, compose and
 // the masters' logo sets share (the brand's logo-surface order over the master's tags).
 export { applySurfaceRuleToLogoSet, brandRulesOfTokenDocument, buildSurfaceVariantTable, iconThemeSurfaces, isSurfaceAutoId, logoSetInBrandOrder, pickSurfaceVariant, planSurfaceVariants, surfaceAutoId, surfaceColourResolver, surfaceUnderDesignLayer, themeSurfaceColours, SURFACE_COVER_SHARE } from './surface-variant.ts';
+// 1.396 (plan 381): a colourway's mark and face.
+export { designModeOf, documentLogoIds, groundUnderDesignLayer, logoRuleInMode, logoSurfaceLists } from './surface-variant.ts';
+export { CANVAS_FONT_SLOTS, canvasFontStack, canvasFontVars, colourwayFontSlots, declaredFontFamilies } from './canvas-fonts.ts';
 export type { DesignCanvasFields, DesignSurfaceV1, SurfaceLogoMemberV1, SurfacePickV1, SurfaceVariantTableInputV1, SurfaceVariantTableV1 } from './surface-variant.ts';
 export { AUTO_ASSET_THEME } from './icon-theme.ts';
 export { readCameraRawPreset } from './camera-raw-preset.ts';

@@ -89,8 +89,8 @@ test('own marks: a mark below its minimum and a headline inside its clear space 
   assert.equal(report.label, 'Harbour Shire Water');
   assert.deepEqual(report.checked, { marks: 1, rules: ['min-size', 'clear-space', 'treatment'] });
   const byRule = new Map(report.findings.map(f => [f.rule, f]));
-  assert.equal(byRule.get('min-size')?.message, "Harbour Shire Water's mark is 40 px high; the design system asks for at least 60 px.");
-  assert.equal(byRule.get('clear-space')?.message, '“Headline” sits inside Harbour Shire Water\'s clear space.');
+  assert.equal(byRule.get('min-size')?.message, "Harbour Shire Water’s mark is 40 px high; the design system asks for at least 60 px.");
+  assert.equal(byRule.get('clear-space')?.message, '“Headline” sits inside Harbour Shire Water’s clear space.');
   assert.deepEqual(byRule.get('clear-space')?.related, ['headline']);
   for (const f of report.findings) assert.deepEqual({ kind: f.kind, status: f.status, fix: f.fix }, { kind: 'mark', status: 'review', fix: undefined });
   // Moved clear and drawn large enough, both clear.
@@ -104,13 +104,13 @@ test('own marks: a form changes the rules it states, and the slots say which tre
   const doc = tokens();
   const symbol = (h: number): Rec => mark({ image: 'harbour/logo/symbol', w: h, h });
   assert.deepEqual(checkOwnMarks([symbol(30)], doc)!.findings, [], 'the symbol form allows 24 px');
-  assert.equal(checkOwnMarks([symbol(20)], doc)!.findings[0]?.message, "Harbour Shire Water's mark is 20 px high; the design system asks for at least 24 px.");
+  assert.equal(checkOwnMarks([symbol(20)], doc)!.findings[0]?.message, "Harbour Shire Water’s mark is 20 px high; the design system asks for at least 24 px.");
 
   const monoOnly = tokens();
   (marksOf(monoOnly).default as Rec).treatments = ['mono'];
   const colour = checkOwnMarks([mark()], monoOnly)!.findings;
   assert.deepEqual(colour.map(f => [f.rule, f.value]), [['treatment', 'colour']]);
-  assert.equal(colour[0]!.message, "Harbour Shire Water's mark is drawn in full colour; the design system allows one colour.");
+  assert.equal(colour[0]!.message, "Harbour Shire Water’s mark is drawn in full colour; the design system allows one colour.");
   assert.deepEqual(checkOwnMarks([mark({ image: 'harbour/logo/horizontal-mono' })], monoOnly)!.findings, [], 'the mono slot is drawn in one colour');
   assert.deepEqual(checkOwnMarks([mark({ image: 'harbour/logo/horizontal-reverse' })], monoOnly)!.findings, [], 'a reversed logo is not measured');
 });

@@ -1925,6 +1925,14 @@ export async function applyBrandVars(el: HTMLElement, host: HostV1): Promise<voi
   let family: readonly { value?: unknown }[] = [];
   try { family = (await host.tokens.family?.('primary')) ?? []; } catch { family = []; }
   for (const [name, value] of brandLeadVars(family)) el.style.setProperty(name, value);
+  // A colourway's faces (plan 381): the font slots a colourway sets, in the run's selection,
+  // as the web shell's painter gives them. Nothing for a design system whose colourways set none.
+  try {
+    const doc = host.tokens.snapshot ? (await host.tokens.snapshot()).document : undefined;
+    const tokens = host.tokens;
+    const { canvasFontVars } = await import('../../../engine/src/canvas-fonts.ts');
+    for (const [name, value] of doc ? await canvasFontVars(doc, ref => tokens.resolve(ref)) : []) el.style.setProperty(name, value);
+  } catch { /* cosmetic only: the canvas keeps the faces it inherits */ }
 }
 
 /**

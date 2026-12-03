@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fontFacesFromAssets, selectFontFaces, type AssetFontFace } from '../../../engine/src/font-assets.ts';
 import { contentRoots, contentUrlFileExact, readAssetIndex, type ContentRoots } from './content-roots.ts';
-import { activeNodeDesignSystem, nodeDesignSystemFonts } from './design-systems.ts';
+import { activeNodeDesignSystem, nodeDesignSystemFonts, readActiveDesignSystemTokens } from './design-systems.ts';
 import { resolveStateDir } from './state-dir.ts';
 import { repoRoot } from './repo-root.ts';
 
@@ -69,4 +69,19 @@ export function packStaticFace(file: string, roots: ContentRoots, system: readon
   if (!faces.length) return undefined;
   return faces.some(face => face.weight === weights[match[2]!] && (face.style !== 'normal') === !!match[3]
     && (face.url.startsWith('file:') ? existsSync(fileURLToPath(face.url)) : contentUrlFileExact(face.url, roots) !== null));
+}
+
+/**
+ * Every family the run's design system declares in a font token (plan 381): the terminal's
+ * active system, else the content profile's tokens. A font field accepts these whether or
+ * not a file is registered yet; a face draws once its file is.
+ */
+export async function declaredRunFontFamilies(root = repoRoot()): Promise<string[]> {
+  let doc: unknown = null;
+  try { doc = await readActiveDesignSystemTokens(); } catch { doc = null; }
+  if (!doc) {
+    try { doc = (await import('./design-brief.ts')).readProfileTokenDocument({ root })?.doc ?? null; } catch { doc = null; }
+  }
+  if (!doc) return [];
+  return (await import('../../../engine/src/canvas-fonts.ts')).declaredFontFamilies(doc);
 }

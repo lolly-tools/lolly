@@ -94,3 +94,42 @@ test('a colour painted in one of its second values reads the same in the engine 
   for (const finding of findings) assert.equal(brandFindingMessage(finding), byId.get(finding.id), finding.id);
   assert.equal(byId.get(findings[0]!.id), '“Band”: fill #2a495e is the “Website stylesheet” value of Navy. Suggested: #29475b.');
 });
+
+test('a design system\'s own mark findings read the same in the engine as in the app (plan 381)', async () => {
+  const { checkOwnMarks } = await import('../engine/src/own-marks.ts');
+  const doc = (treatments: string[]) => ({
+    $extensions: { 'com.suse.lolly': { name: 'Harbour Shire Water', marks: { default: { clearSpace: { value: 0.5, unit: 'mark-height' }, minSize: { px: 60 }, treatments } } } },
+    asset: { logo: { $type: 'asset', 'horizontal-primary': { $value: 'harbour/logo/horizontal' } } },
+  });
+  const mark = (extra: Record<string, unknown> = {}) => ({ id: 'logo', kind: 'image', name: 'Logo', image: 'harbour/logo/horizontal', fit: 'fill', x: 100, y: 100, w: 200, h: 40, ...extra });
+  const text = (id: string, y: number) => ({ id, kind: 'text', name: id, text: 'Water week', x: 100, y, w: 300, h: 20 });
+  const photo = { id: 'photo', kind: 'image', name: 'Photo', image: 'user/photo', fit: 'fill', x: 0, y: 0, w: 800, h: 600 };
+  const cases: Array<[ReturnType<typeof doc>, Record<string, unknown>[], Record<string, unknown>]> = [
+    [doc(['colour']), [mark(), text('a', 145)], {}],
+    [doc(['colour']), [mark(), text('a', 145), text('b', 75)], {}],
+    [doc(['colour']), [mark(), text('a', 145), text('b', 75), text('c', 76)], {}],
+    [doc(['colour']), [mark({ fit: 'contain', h: 50 })], {}],
+    [doc(['mono']), [mark({ h: 80 })], {}],
+    [doc(['colour', 'mono']), [mark({ h: 80, image: 'harbour/logo/horizontal?theme=ember' })], { recolour: () => 'other' as const }],
+    [doc(['colour']), [photo, mark({ h: 80 })], {}],
+  ];
+  const rules = new Set<string>();
+  for (const [tokens, boxes, measure] of cases) {
+    const findings = checkOwnMarks(boxes, tokens, measure)!.findings;
+    assert.ok(findings.length, JSON.stringify(boxes));
+    const rows = await brandCheckRows({
+      boxes: () => boxes,
+      snapshot: async () => ({ document: tokens, system: null, version: 'latest', selection: {} }),
+      write: () => undefined,
+      ownMeasure: () => measure,
+    });
+    const byId = new Map(rows.map((row) => [row.id, row.text]));
+    for (const finding of findings) {
+      assert.equal(finding.own, true);
+      assert.equal(byId.get(finding.id), finding.message, finding.id);
+      assert.equal(brandFindingMessage(finding), finding.message);
+      rules.add(`${finding.rule}:${finding.value}`);
+    }
+  }
+  for (const covered of ['min-size:40 px', 'treatment:colour', 'treatment:recoloured', 'treatment:on-photo']) assert.ok(rules.has(covered), covered);
+});

@@ -20,6 +20,9 @@ const EXPECTED: readonly string[] = [
   // Additive 1.393 (plan 381): a design system's own mark rules.
   'checkMarkSet', 'ownUnmeasuredText', 'MarkSet', 'readMarkRules', 'ownLogoSlots', 'MAX_MARK_IDENTITIES', 'DEFAULT_MARK_IDENTITY',
   'MarkRulesV1', 'MarkRuleProblem', 'MarkRulesReading', 'OwnLogoSlot', 'checkOwnMarks', 'OwnMarkReport',
+  // Additive 1.396 (plan 381): a colourway's mark and face.
+  'designModeOf', 'documentLogoIds', 'groundUnderDesignLayer', 'logoRuleInMode', 'logoSurfaceLists',
+  'CANVAS_FONT_SLOTS', 'canvasFontStack', 'canvasFontVars', 'colourwayFontSlots', 'declaredFontFamilies',
   'createTextReport', 'textReportLines', 'textReportMissingFiles', 'TextReportBuilder', 'ExportTextFace',
   'tokenColourImportProblem',
   'readToolDefaults', 'ToolDefaultsReading',

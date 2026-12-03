@@ -27,7 +27,7 @@ import { readPartnerKitAttachment } from '../../../../engine/src/url-mode.ts';
 import { setGuestSwatches, type GuestSwatchGroup } from '../components/color-field.ts';
 import { tRaw } from '../i18n.ts';
 import { instanceFetch, instancePath } from './instance.ts';
-import { dropPieceState, getPieceState, notifyPieceKit, partnerCheckFor, partnerKitOffer, setPieceState } from './partner-kit-state.ts';
+import { dropPieceState, getPieceState, measureOf, notifyPieceKit, partnerCheckFor, partnerKitOffer, setPieceState } from './partner-kit-state.ts';
 
 export { brandGuestFor, currentPiece, measureOf, onPieceKitChange, partnerCheckFor, partnerKitParam, partnerMarkIds, pieceKit, pieceKitData, setCurrentPiece } from './partner-kit-state.ts';
 
@@ -146,11 +146,21 @@ interface CheckHost extends Pick<HostV1, 'assets'> {
 export async function partnerCheckInput(runtime: { getModel(): ReadonlyArray<{ id: string; value?: unknown }> }, host: CheckHost): Promise<{ kit: PartnerKitV1; measure: GuestMarkMeasure } | null> {
   const base = partnerCheckFor(runtime);
   if (!base) return null;
+  return { kit: base.kit, measure: { ...base.measure, ...(await catalogMeasure(host, partnerKitLogoIds(base.kit))) } };
+}
+
+/** The same measures for the design system's own logos (plan 381), from the piece's unit and the catalog. */
+export async function ownMarkMeasure(runtime: { getModel(): ReadonlyArray<{ id: string; value?: unknown }> }, host: CheckHost, logoIds: readonly string[]): Promise<GuestMarkMeasure> {
+  return { ...measureOf(runtime.getModel()), ...(await catalogMeasure(host, logoIds)) };
+}
+
+/** The logos' own sizes and the catalog's recolourings, each read on its own. */
+async function catalogMeasure(host: CheckHost, logoIds: readonly string[]): Promise<Pick<GuestMarkMeasure, 'logoAspect' | 'logoSize' | 'recolour'>> {
   const safe = async <T>(read: () => Promise<T>, fallback: T): Promise<T> => { try { return await read(); } catch { return fallback; } };
   const [themes, treatments, refs] = await Promise.all([
     safe(async () => (await (host.assets._knownIconThemes ?? host.assets._iconThemes)?.call(host.assets)) ?? [], [] as unknown[]),
     safe(async () => (await (host.assets._knownPhotoTreatments ?? host.assets._photoTreatments)?.call(host.assets)) ?? [], [] as unknown[]),
-    Promise.all(partnerKitLogoIds(base.kit).map((id) => safe<readonly [string, unknown]>(async () => [id, await host.assets.get(id)], [id, null]))),
+    Promise.all(logoIds.map((id) => safe<readonly [string, unknown]>(async () => [id, await host.assets.get(id)], [id, null]))),
   ]);
   // Each logo's own size, which gives its proportions too: a fit Design draws at the logo's own size needs the size.
   const sizes = new Map<string, { width: number; height: number }>();
@@ -159,12 +169,8 @@ export async function partnerCheckInput(runtime: { getModel(): ReadonlyArray<{ i
     if (Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0) sizes.set(id, { width: w, height: h });
   }
   return {
-    kit: base.kit,
-    measure: {
-      ...base.measure,
-      logoAspect: (id) => { const size = sizes.get(id); return size ? size.width / size.height : null; },
-      logoSize: (id) => sizes.get(id) ?? null,
-      recolour: guestRecolourFrom({ iconThemes: { themes }, photoTreatments: { treatments } }),
-    },
+    logoAspect: (id) => { const size = sizes.get(id); return size ? size.width / size.height : null; },
+    logoSize: (id) => sizes.get(id) ?? null,
+    recolour: guestRecolourFrom({ iconThemes: { themes }, photoTreatments: { treatments } }),
   };
 }

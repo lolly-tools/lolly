@@ -112,7 +112,7 @@ Expanded brands in the wild: Atlassian, Adobe and Google.
 4. Each product team takes its colourway as its own in **Settings → Appearance**, so the app and each new piece start in the product's colour.
 5. Use the shared templates for every product.
 
-**Not yet:** a colourway cannot choose its logo identity, and tools draw the main logo set. Lolly does not generate the masterbrand-above-product lockup. **Until then:** place a product's own logo or lockup by hand, then keep that piece as the product's template with **Save as** and **Save as a template** ([Templates](/info/templates.html#save-one-from-a-tool)). Each new piece from the template starts with the product's logo in place, in the product's colourway.
+**Not yet:** a colourway can state its own logo in the token document, and the app has no control for writing one. Lolly does not generate the masterbrand-above-product lockup. **Until then:** place a product's own logo or lockup by hand, then keep that piece as the product's template with **Save as** and **Save as a template** ([Templates](/info/templates.html#save-one-from-a-tool)). Each new piece from the template starts with the product's logo in place, in the product's colourway.
 
 ### Rotating lead colour
 

@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { compileDocument, diffDocuments, documentSchema, inspectDocument, measureDocument, optimizeDocument, packageDocument, validateDocument } from '@lolly/engine';
 import { createCliBridge } from './bridge.ts';
 import { loadToolOrThrow, readProfile, readToolFile } from './run.ts';
-import { readNodeFontTable } from '@lolly-tools/node-shell/pack-fonts';
+import { declaredRunFontFamilies, readNodeFontTable } from '@lolly-tools/node-shell/pack-fonts';
 import { inspectPath } from '@lolly-tools/node-shell/inspect';
 import { note } from './output.ts';
 import { VALIDATION_NOT_CHECKED, VALIDATION_SCOPE } from './validation-scope.ts';
@@ -69,7 +69,7 @@ export async function documentCli(command: string, positionals: string[], flags:
     } else {
       const tool = await loadToolOrThrow(positionals[0], readToolFile);
       const fonts = await readNodeFontTable();
-      result = validateDocument({ kind: 'inputs', manifest: tool.manifest, value: await toolInputs(positionals[0], flags.inputs) }, { fontFamilies: [...fonts.system, ...fonts.pack].map(face => face.family) });
+      result = validateDocument({ kind: 'inputs', manifest: tool.manifest, value: await toolInputs(positionals[0], flags.inputs) }, { fontFamilies: [...[...fonts.system, ...fonts.pack].map(face => face.family), ...await declaredRunFontFamilies()] });
     }
     // Standard output is the JSON document it has always been, with what was not checked
     // added. The same facts go to standard error as sentences for a person reading along.

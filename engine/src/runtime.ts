@@ -2930,6 +2930,10 @@ async function surfaceContext(host: HostV1): Promise<SurfaceRuntimeContext> {
     rules: mod.brandRulesOfTokenDocument(doc),
     iconThemes,
     surfaceColours: mod.themeSurfaceColours(doc),
+    // The piece's look, so a logo-surface rule scoped to other looks is passed over (plan 381).
+    mode: doc ? mod.designModeOf(doc, { ...(selection?.choices ? { selection: selection.choices } : {}), ...(selection?.theme ? { theme: selection.theme } : {}) }) : null,
+    // A mark placed in one colourway is a mark in every colourway, and takes this one's pick.
+    knownLogos: doc ? mod.documentLogoIds(doc) : null,
   });
   const ctx: SurfaceRuntimeContext = { mod, table, set };
   surfaceContexts.set(host, ctx);

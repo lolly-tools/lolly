@@ -58,6 +58,8 @@ interface BrandTokens {
   family?(role?: string, opts?: { theme?: string; selection?: Record<string, string> }): Promise<Array<{ value: string }>>;
   /** The active design system, whose id keys the person's colourway (lib/colourway-pref.ts). */
   active?(): Promise<{ id: string } | null>;
+  /** The raw document, so the canvas knows which font slots a colourway sets (plan 381). */
+  snapshot?(): Promise<{ document: unknown } | undefined>;
 }
 
 /**
@@ -326,7 +328,7 @@ const CHROME_STYLE_ID = 'brand-chrome-vars';
  *  only those still reads coherently, and the tail also catches a font that
  *  fails to load. Their consumers (base.css) also `var(--font-display,
  *  var(--font-brand))`, so an UNSET slot falls through to the primary too. */
-const FONT_SLOTS = [
+export const FONT_SLOTS = [
   ['brand', '--font-brand', "'SUSE', ui-sans-serif, system-ui, sans-serif"],
   ['mono', '--font-mono', "'SUSE Mono', 'Roboto Mono', ui-monospace, monospace"],
   ['display', '--font-display', 'var(--font-brand)'],
@@ -1851,6 +1853,21 @@ export async function applyBrandVars(el: HTMLElement, host: BrandVarsHost): Prom
     }
   } catch { /* The resolved semantic defaults remain available. */ }
   await applyBrandLeadVars(el, host);
+  await applyCanvasFaces(el, host);
+}
+
+/**
+ * A colourway's faces on the canvas (plan 381): the font slots a colourway sets, in the
+ * piece's selection. A design system whose colourways set none paints no font variable here.
+ */
+async function applyCanvasFaces(el: HTMLElement, host: BrandVarsHost): Promise<void> {
+  try {
+    const tokens = host.tokens;
+    const doc = tokens?.snapshot ? (await tokens.snapshot())?.document : undefined;
+    const vars = tokens && doc ? await (await import('../../../engine/src/canvas-fonts.ts')).canvasFontVars(doc, ref => tokens.resolve(ref)) : [];
+    for (const [, cssVar] of FONT_SLOTS) if (!vars.some(([name]) => name === cssVar)) el.style.removeProperty(cssVar);
+    for (const [name, value] of vars) el.style.setProperty(name, value);
+  } catch { /* cosmetic only - never break mounting */ }
 }
 
 /** The prefix every family variable on a canvas shares (`--brand-lead-1`, `--brand-lead-count`). */
