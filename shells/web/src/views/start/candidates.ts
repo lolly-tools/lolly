@@ -12,6 +12,9 @@ import { bustFontRegistry } from '../../bridge/font-registry.ts';
 import { t, tRaw } from '../../i18n.ts';
 import type { ColorEntry } from '../../lib/design-system/add-color.ts';
 import type { DesignCensus } from '../../lib/design-system/census.ts';
+import { activeDesignSystemRecord } from '../../lib/design-system/active.ts';
+import { renameDesignSystem } from '../../lib/design-system/manage.ts';
+import { stashPendingLogoFiles } from '../../lib/design-system/pending-files.ts';
 import { candidatesFromCensus } from '../../lib/design-system/tray.ts';
 import { mountTrayUi } from '../../lib/design-system/tray-ui.ts';
 import { playSfx } from '../../lib/sfx.ts';
@@ -124,6 +127,20 @@ export function wireTray(start: StartCtx): void {
         await installGoogleFont(host as unknown as UserFontsHost, family);
         bustFontRegistry();
         await start.editor?.reload();
+      },
+      setName: async (name) => {
+        const rec = await activeDesignSystemRecord(host).catch(() => null);
+        if (!rec || rec.locked) return;
+        await renameDesignSystem(host as unknown as Parameters<typeof renameDesignSystem>[0], rec.id, name);
+        await start.brand.refreshName();
+      },
+      placeLogo: (candidate) => {
+        if (!candidate.svg) return;
+        const name = (candidate.label || candidate.value || 'mark.svg').endsWith('.svg')
+          ? (candidate.label || candidate.value || 'mark.svg')
+          : `${candidate.label || candidate.value || 'mark'}.svg`;
+        stashPendingLogoFiles([new File([candidate.svg], name, { type: 'image/svg+xml' })]);
+        start.rooms.selectRoom('logos');
       },
       onOpenChange: (open) => {
         start.rooms.syncPaletteSheet();

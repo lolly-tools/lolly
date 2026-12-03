@@ -577,9 +577,32 @@ function buildFontInfo(walk: PdfWalk, fontRef: PdfRef, depth: number): PdfFontIn
   const info: PdfFontInfo = { twoByte, family: base, weight: pdfWeightFromName(base), ...metrics };
 
   // ToUnicode is the reliable path for embedded and subset fonts; the top-level one wins.
-  const tuText = pdfWalkText(walk, getKey(ctx, fontRef, 'ToUnicode'));
+  const toUniRef = getKey(ctx, fontRef, 'ToUnicode');
+  const tuText = pdfWalkText(walk, toUniRef);
   if (tuText) {
-    try { info.decode = toUnicodeDecoder(parseToUnicode(tuText), twoByte); } catch { /* Latin-1 fallback */ }
+    try {
+      const map = parseToUnicode(tuText);
+      if (map.size > 0) info.decode = toUnicodeDecoder(map, twoByte);
+      else { info.undecodable = true; walk.warn('font.tounicode.empty'); }
+    } catch {
+      info.undecodable = true;
+      walk.warn('font.tounicode.failed');
+    }
+  } else if (toUniRef) {
+    info.undecodable = true;
+    walk.warn('font.tounicode.failed');
+  } else if (twoByte) {
+    info.undecodable = true;
+  } else if (!twoByte && subtype !== 'Type3') {
+    const encDict = dictOf(ctx, getKey(ctx, fontRef, 'Encoding'));
+    const diffs = encDict ? ctx.lookup(encDict.get(PDFName.of('Differences'))) : null;
+    if (diffs instanceof PDFArray) {
+      const glyphNames = diffs.asArray().map((o) => nameOf(ctx, o)).filter((n): n is string => Boolean(n));
+      if (glyphNames.length > 0 && glyphNames.every((n) => /^(?:\.notdef|(?:g|glyph|gid|c|char|uni)?\d+)$/i.test(n))) {
+        info.undecodable = true;
+        walk.warn('font.encoding.undecodable');
+      }
+    }
   }
 
   // Type3 glyphs are content-stream drawing procedures, which the interpreter runs
@@ -1797,6 +1820,10 @@ export interface ExtractedVector {
   dropped?: CleanMark['dropped'];
   /** Pictures kept because they sit wholly inside the mark. */
   pictures?: number;
+  /** Plain-language notes about this mark's frame or background (plan 380 M6). */
+  notes?: string[];
+  /** Stable codes matching `notes`, for reports. */
+  noteCodes?: string[];
   /** 0-based position among the marks found on its page: half of a listing cursor. */
   index?: number;
 }

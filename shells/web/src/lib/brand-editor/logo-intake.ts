@@ -286,9 +286,22 @@ export function seedIntakeQueue(bedit: BrandEditorCtx): void {
    */
   bedit.pendingLogosDrained = false;
   bedit.drainPendingLogos = (): void => {
-    if (bedit.pendingLogosDrained || !hasPendingLogoFiles()) return;
+    if (bedit.pendingLogosDrained) return;
+    let arrived: File[] = [];
+    if (hasPendingLogoFiles()) {
+      arrived = takePendingLogoFiles();
+    } else {
+      // Waiting marks kept in the persistent tray (plan 380 D4) survive reload.
+      const stored = bedit.opts.tray?.list().filter((c) => c.type === 'logo' && c.state === 'pending' && c.svg) ?? [];
+      arrived = stored.map((c) => {
+        const name = (c.label || c.value || 'mark.svg').endsWith('.svg')
+          ? (c.label || c.value || 'mark.svg')
+          : `${c.label || c.value || 'mark'}.svg`;
+        return new File([c.svg!], name, { type: 'image/svg+xml' });
+      });
+    }
+    if (!arrived.length) return;
     bedit.pendingLogosDrained = true;
-    const arrived = takePendingLogoFiles();
     void bedit.logoIntake.addLogoFiles(arrived).then(() => {
       if (!root.isConnected) return;
       // What actually reached the queue, not what was handed over: the type,

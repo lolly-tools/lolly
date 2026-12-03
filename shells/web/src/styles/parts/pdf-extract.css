@@ -232,7 +232,23 @@
   text-transform: uppercase; letter-spacing: 0.02em;
   user-select: text;
 }
+.pdfx-pal-name { font-weight: 600; }
+.pdfx-pal-meta { font-size: calc(0.78rem * var(--a11y-fs)); opacity: 0.72; }
 .pdfx-pal-copy { margin-inline-start: auto; }
+.pdfx-pick {
+  align-self: flex-end;
+  min-width: 2rem; min-height: 2rem;
+  padding: 0 0.45rem;
+  font-weight: 700;
+}
+.pdfx-pick.is-picked {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.14);
+}
+.pdfx-hidden--folded summary.pdfx-hidden-summary {
+  display: flex; align-items: center; gap: 0.45rem;
+  cursor: pointer; font-weight: 600;
+}
 
 /* ─── images ────────────────────────────────────────────────────────────────── */
 

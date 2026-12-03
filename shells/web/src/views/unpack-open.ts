@@ -80,6 +80,66 @@ function isIdml(files: Record<string, Uint8Array>): boolean {
   return false;
 }
 
+/** An OpenDocument archive (.odt, .odp, .ods, .odg, templates). */
+export function isOdfZip(files: Record<string, Uint8Array>, name?: unknown): boolean {
+  const mt = files['mimetype'];
+  if (mt) {
+    try {
+      if (/^application\/vnd\.oasis\.opendocument\./i.test(strFromU8(mt).trim())) return true;
+    } catch { /* */ }
+  }
+  if (files['META-INF/manifest.xml'] && files['content.xml']) return true;
+  return typeof name === 'string' && /\.(?:odt|odp|ods|odg|ott|otp|ots|otg)$/i.test(name.trim());
+}
+
+/** Whether a ZIP archive is a current or older Penpot export, or neither. */
+export function classifyPenpotZip(files: Record<string, Uint8Array>, name?: unknown): 'current' | 'older' | 'none' {
+  const hasPenpotExt = typeof name === 'string' && /\.penpot$/i.test(name.trim());
+  const rawManifest = files['manifest.json'];
+  if (rawManifest) {
+    try {
+      const parsed = JSON.parse(strFromU8(rawManifest)) as Record<string, unknown> | null;
+      const type = String(parsed?.type ?? '');
+      const hasFiles = Array.isArray(parsed?.files) && parsed.files.length > 0;
+      if (/penpot/i.test(type) || hasFiles || hasPenpotExt) {
+        const keys = Object.keys(files);
+        const hasV3ShapeJson = keys.some((k) => /^files\/[^/]+\/pages\/[^/]+\/[^/]+\.json$/i.test(k));
+        if (hasV3ShapeJson) return 'current';
+        return 'older';
+      }
+    } catch {
+      if (hasPenpotExt) return 'older';
+    }
+  }
+  const keys = Object.keys(files);
+  if (keys.some((k) => /\.svg$/i.test(k) && (k.startsWith('objects/') || k.startsWith('pages/'))) || hasPenpotExt) {
+    return 'older';
+  }
+  return 'none';
+}
+
+/** Encapsulated PostScript: ASCII `%!PS-Adobe` or DOS binary EPS header `C5 D0 D3 C6`. */
+export function isEpsBytes(buf: Uint8Array, name?: unknown): boolean {
+  if (buf.length >= 4 && buf[0] === 0xc5 && buf[1] === 0xd0 && buf[2] === 0xd3 && buf[3] === 0xc6) return true;
+  const head = strFromU8(buf.subarray(0, Math.min(buf.length, 256)));
+  if (/^%!PS-Adobe/m.test(head)) return true;
+  return typeof name === 'string' && /\.eps$/i.test(name.trim());
+}
+
+/** Adobe Swatch Exchange (`ASEF` magic or `.ase` extension). */
+export function isAseBytes(buf: Uint8Array, name?: unknown): boolean {
+  if (buf.length >= 4 && buf[0] === 0x41 && buf[1] === 0x53 && buf[2] === 0x45 && buf[3] === 0x46) return true;
+  return typeof name === 'string' && /\.ase$/i.test(name.trim());
+}
+
+/** An Illustrator `.ai` saved without PDF compatibility. */
+export function isLegacyAiBytes(buf: Uint8Array, name?: unknown): boolean {
+  if (isPdf(buf)) return false;
+  if (typeof name === 'string' && /\.ai$/i.test(name.trim())) return true;
+  const head = strFromU8(buf.subarray(0, Math.min(buf.length, 1024)));
+  return /^%!PS-Adobe/m.test(head) && /%%Creator:\s*Adobe Illustrator/i.test(head) && !/EPSF-/i.test(head);
+}
+
 // ── errors ─────────────────────────────────────────────────────────────────────
 
 /**
@@ -115,13 +175,35 @@ export async function openDesignFile(file: File | Blob): Promise<UnpackHandle> {
   // PDF / Adobe Illustrator: a modern .ai saved with PDF compatibility IS a PDF.
   if (isPdf(buf)) {
     const { openPdfFile } = await importOr(() => import('./pdf-import.ts'));
-    try { return await openPdfFile(file); }
-    catch (err) {
+    let handle: UnpackHandle;
+    try {
+      handle = await openPdfFile(file);
+      void handle.pageCount;
+    } catch (err) {
       throw Object.assign(
-        new Error(t('That file could not be opened as a PDF. If it is password-protected, remove the password first.')),
+        new Error(t('This file could not be read as a PDF. The file may be damaged or incomplete.')),
         { cause: err },
       );
     }
+    if (handle.isEncrypted) {
+      throw new Error(t('This PDF is encrypted. Unpack needs a copy that opens without encryption.'));
+    }
+    return handle;
+  }
+
+  // Illustrator saved without PDF compatibility (checked before EPS because legacy .ai starts with %!PS-Adobe).
+  if (isLegacyAiBytes(buf, name)) {
+    throw new Error(t('This Illustrator file has no PDF content. Save a PDF-compatible .ai file, PDF, or SVG in the app that made the file.'));
+  }
+
+  // Encapsulated PostScript (.eps).
+  if (isEpsBytes(buf, name)) {
+    throw new Error(t('This is an EPS file. Unpack reads PDF and SVG. Save the file as PDF or SVG in the app that made it, then open that file.'));
+  }
+
+  // Adobe Swatch Exchange (.ase).
+  if (isAseBytes(buf, name)) {
+    throw new Error(t('This is an Adobe Swatch Exchange (.ase) file. Unpack reads PDF, SVG and InDesign (.idml) files; export a swatch sheet as PDF or SVG and open that file.'));
   }
 
   // A native InDesign .indd is converted to IDML on this device, then taken apart like an .idml.
@@ -186,12 +268,25 @@ export async function openDesignFile(file: File | Blob): Promise<UnpackHandle> {
         throw Object.assign(new Error(t('That Figma .fig could not be opened. Figma may have changed its format; export the frame as SVG and open that.')), { cause: err });
       }
     }
-    // Otherwise treat the archive as a Penpot export.
-    const { openPenpotFile } = await importOr(() => import('./penpot-import.ts'));
-    try { return await openPenpotFile(files); }
-    catch (err) {
-      throw Object.assign(new Error(t('That Penpot file could not be opened. In Penpot use Export as .penpot and open that.')), { cause: err });
+    if (isOdfZip(files, name)) {
+      throw new Error(t('This is an OpenDocument file. Export the document as PDF in LibreOffice or the app that made the file, then open that PDF.'));
     }
+    const penpotKind = classifyPenpotZip(files, name);
+    if (penpotKind === 'older') {
+      throw new Error(t('This Penpot file uses an older export format. Open the file in a current version of Penpot, export again as .penpot or PDF, and open that file.'));
+    }
+    if (penpotKind === 'current') {
+      const { openPenpotFile } = await importOr(() => import('./penpot-import.ts'));
+      try { return await openPenpotFile(files); }
+      catch (err) {
+        throw Object.assign(new Error(t('That Penpot file could not be opened. In Penpot use Export as .penpot and open that.')), { cause: err });
+      }
+    }
+    throw new Error(t('This ZIP archive is not a design file Unpack reads. Unpack opens PDF, SVG, .penpot, .idml, .pptx and .fig files.'));
+  }
+
+  if (/^\s*%PDF/.test(strFromU8(buf.subarray(0, 16))) || /\.pdf$/i.test(name || '')) {
+    throw new Error(t('This file could not be read as a PDF. The file may be damaged or incomplete.'));
   }
 
   if (/\.html?$/i.test(name || '') || file.type === 'text/html') {

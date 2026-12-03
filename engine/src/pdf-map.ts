@@ -99,6 +99,8 @@ export interface PdfNode {
   fillSource?: PdfPaintSource;
   /** The stroke as the document stated it, on the same rule as `fillSource`. */
   strokeSource?: PdfPaintSource;
+  /** Glyphs were shown, yet the font carried no readable character mapping. */
+  _undecodableText?: boolean;
   _imageXObject?: string;
   _vectorPath?: string;
   _vectorFill?: string;
@@ -335,6 +337,8 @@ export interface PdfFontInfo {
   /** Present for Type3 fonts - text is drawn by executing these glyph procedures
    *  instead of emitting a font-dependent `<text>`. */
   type3?: Type3Font;
+  /** The font's character codes have no readable Unicode mapping. */
+  undecodable?: boolean;
 }
 
 export interface PdfResources {
@@ -1094,6 +1098,7 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
      */
     let textAlpha = 1;
     let textMcid = -1;
+    let textUndecodable = false;
     let textMask: MaskPaint | null = { extra: {}, scale: 1 };
 
     let args: number[] = [];
@@ -1248,6 +1253,9 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
       if (!originSet) onTextMove();
       latchMcid();
       const shown = decodeStr(codes, s.font);
+      const hasControlGlyph = !fi?.decode && !fi?.twoByte && codes.some((c) => c >= 0 && c < 32 && c !== 9 && c !== 10 && c !== 13);
+      const unmapped = Boolean(fi?.decode) && codes.length > 0 && shown.replace(/[\0\ufffd]/g, '') === '' && codes.some((c) => c !== 0 && c !== 32);
+      if (fi?.undecodable || hasControlGlyph || unmapped) textUndecodable = true;
       if (pendingGapEm && pdfWordBreak(textBuf, shown, pendingGapEm, PDF_RUN_WORD_GAP_EM)) textBuf += ' ';
       pendingGapEm = 0;
       textBuf += shown;
@@ -1312,19 +1320,22 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
       }
     };
     const flushText = (): void => {
-      const txt = textBuf.replace(/[ \t]+\n/g, '\n').replace(/\s+$/g, '');
-      if (originSet && txt.trim() && sink.count < sink.max && textMask) {
+      const cleaned = textUndecodable
+        ? textBuf.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd\uffff]+/g, '')
+        : textBuf;
+      const txt = cleaned.replace(/[ \t]+\n/g, '\n').replace(/\s+$/g, '');
+      if (originSet && (txt.trim() || textUndecodable) && sink.count < sink.max && textMask) {
         const size = Math.max(1, textSize);
         // The document's real leading (average of the moves merged as '\n'),
         // as a multiple of the font size - pdf-svg's line placement reads it
         // so merged lines land on the true baselines, not a synthetic grid.
         const lead = leadCount ? Math.round((leadSum / leadCount) * 1000) / 1000 : 0;
-        const ink = lineInk.slice(0, txt.split('\n').length).map((v, k) => (lineGuessed[k] ? 0 : v));
-        const spaceAfter = /[^\S\n]$/.test(textBuf);
+        const ink = lineInk.slice(0, Math.max(1, txt.split('\n').length)).map((v, k) => (lineGuessed[k] ? 0 : v));
+        const spaceAfter = Boolean(txt.trim()) && /[^\S\n]$/.test(cleaned);
         sink.nodes.push({
           kind: 'text',
           x: origin.x, y: origin.y - size * 0.8,
-          w: Math.max(1, textWidth), h: size * (lead || 1.4) * (txt.split('\n').length),
+          w: Math.max(1, textWidth), h: size * (lead || 1.4) * Math.max(1, txt.split('\n').length),
           ...(textTracking ? { tracking: textTracking } : {}),
           ...(lead ? { lineHeight: lead } : {}),
           ...(ink.some((v) => v > 0) ? { lineInk: ink } : {}),
@@ -1336,7 +1347,8 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
           fontSize: size,
           fontFamily: (res.fonts && res.fonts[textFont] && res.fonts[textFont]!.family) || '',
           fontWeight: (res.fonts && res.fonts[textFont] && res.fonts[textFont]!.weight) || 400,
-          text: txt,
+          text: txt.trim() ? txt : '',
+          ...(textUndecodable ? { _undecodableText: true } : {}),
           ...(textMcid >= 0 ? { mcid: textMcid } : {}),
           _groupPath: gpath(),
           ...(s.clips.length ? { _clips: s.clips } : {}),
@@ -1345,7 +1357,7 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
         sink.count++;
       }
       textBuf = ''; originSet = false; leadSum = 0; leadCount = 0;
-      lineInk = []; lineGuessed = []; pendingGapEm = 0;
+      lineInk = []; lineGuessed = []; pendingGapEm = 0; textUndecodable = false;
       textAlpha = 1; textMcid = -1; textMask = { extra: {}, scale: 1 };
     };
 
@@ -1843,7 +1855,7 @@ export function interpretPdfPage(page: PdfPageInput): PdfNode[] {
         case 'W': pendingClip = 'nonzero'; break;
         case 'W*': pendingClip = 'evenodd'; break;
 
-        case 'BT': tm = IDENTITY; tlm = IDENTITY; textBuf = ''; originSet = false; pendingGapEm = 0; break;
+        case 'BT': tm = IDENTITY; tlm = IDENTITY; textBuf = ''; originSet = false; pendingGapEm = 0; textUndecodable = false; break;
         case 'ET': flushText(); break;
         case 'TL': s.leading = args[0] ?? 0; break;
         case 'Tc': s.charSpacing = args[0] ?? 0; break;

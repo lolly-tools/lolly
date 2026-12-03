@@ -46,6 +46,10 @@ export interface ColorEntry {
    * everywhere, so every existing producer and consumer is unchanged.
    */
   name?: string;
+  /** Print CMYK percentages (0 to 100) from a standards colour table (plan 380 M7). */
+  cmyk?: [number, number, number, number];
+  /** Named spot/Pantone ink from a standards colour table (plan 380 M7). */
+  spot?: string;
 }
 
 /** Upper bound on entries returned from one scan. A style-guide paste that finds

@@ -255,3 +255,26 @@ test('load() does not itself notify subscribers', async () => {
   assert.equal(calls, 0);
   assert.equal(tray.list().length, 1, 'the seeded candidate is still there, just quietly');
 });
+
+test('logoCandidatesFromMarks persists waiting marks in host.state across reload (D4)', async () => {
+  const { logoCandidatesFromMarks } = await import('./tray.ts');
+  const { host } = fakeHost();
+  const tray1 = createTray(host);
+  await tray1.load();
+  const logos = logoCandidatesFromMarks(
+    [{ svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>', name: 'northwind-mark.svg', page: 21 }],
+    'guidelines',
+  );
+  await tray1.add(logos);
+
+  const tray2 = createTray(host);
+  await tray2.load();
+  const saved = tray2.list().find((c) => c.type === 'logo');
+  assert.ok(saved, 'logo candidate survives reload');
+  assert.equal(saved.provenance.label, 'guidelines');
+  assert.equal(saved.provenance.page, 22);
+  assert.ok(saved.svg?.includes('<circle'));
+
+  await tray2.dismissAll?.('logo');
+  assert.equal(tray2.list().filter((c) => c.type === 'logo' && c.state === 'pending').length, 0);
+});

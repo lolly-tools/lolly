@@ -37,6 +37,16 @@ export interface CensusColor {
   hex: string;
   weight: number;
   kind?: 'fill' | 'stroke' | 'text' | 'gradient';
+  /** Standards colour name when read from a colour table (plan 380 M7). */
+  name?: string;
+  /** Stated CMYK percentages (0 to 100) from a colour table. */
+  cmyk?: [number, number, number, number];
+  /** Stated spot/Pantone name from a colour table. */
+  spot?: string;
+  /** 1-based page number where this swatch appeared. */
+  page?: number;
+  /** Distinguishes colour-table swatches from fills lifted off chosen marks. */
+  group?: 'table' | 'mark-fills';
 }
 
 /** One gradient a source painted with. Stops carry no positions - see `censusToUsage`. */
@@ -352,7 +362,7 @@ export function censusFromPdfVectors(vectors: { fills: string[] }[], label: stri
       const weight = fills.length - i;
       const row = byHex.get(hex);
       if (row) row.weight += weight;
-      else byHex.set(hex, { hex, weight, kind: artworkKind(hex) });
+      else byHex.set(hex, { hex, weight, kind: artworkKind(hex), group: 'mark-fills' });
     }
   }
   return {

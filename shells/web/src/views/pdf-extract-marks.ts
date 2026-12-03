@@ -56,29 +56,59 @@ export function vectorFileName(v: ExtractedVector, base: string, index: number):
 
 const panelId = (kind: VectorKind): string => (kind === 'mark' ? 'vectors' : 'drawings');
 
+function printSourceLabel(src: NonNullable<ExtractedVector['fillSources']>[number]): string {
+  if (!src) return '';
+  if (src.spot) return src.spot;
+  if (src.values.length === 4) {
+    const [c, m, y, k] = src.values.map((v) => Math.round(v * 100));
+    return `C ${c} M ${m} Y ${y} K ${k}`;
+  }
+  return src.space;
+}
+
 /** One tile. `i` is the vector's place in the whole list, which every action finds it by;
  *  `keep` takes the preview's object URL so the view can revoke it with the report. */
-function vectorTile(v: ExtractedVector, i: number, kind: VectorKind, keep: (url: string) => void): string {
+function vectorTile(
+  v: ExtractedVector,
+  i: number,
+  kind: VectorKind,
+  keep: (url: string) => void,
+  opts: { canEditSystem?: boolean; pickedMarks?: ReadonlySet<number> } = {},
+): string {
   const url = URL.createObjectURL(new Blob([v.svg], { type: 'image/svg+xml' }));
   keep(url);
-  const swatches = v.fills.slice(0, 6).map((f) =>
-    `<span class="pdfx-swatch" style="background:${escapeHtml(f)}" title="${escapeHtml(f)}"></span>`).join('');
+  const swatches = v.fills.slice(0, 6).map((f, k) => {
+    const src = v.fillSources?.[k] ?? null;
+    const srcLabel = printSourceLabel(src);
+    const tip = srcLabel ? `${srcLabel} (${f} converted)` : f;
+    return `<span class="pdfx-swatch" style="background:${escapeHtml(f)}" title="${escapeHtml(tip)}"></span>`;
+  }).join('');
   // A deck states its drawings in px, a PDF its marks in points.
   const size = 'kind' in v ? `${v.width}×${v.height} px` : `${v.width}×${v.height} pt`;
   const title = vectorTitle(v);
+  const canEdit = opts.canEditSystem !== false;
+  const picked = kind === 'mark' && Boolean(opts.pickedMarks?.has(i));
+  const pickBtn = kind === 'mark' && canEdit && opts.pickedMarks
+    ? `<button type="button" class="btn btn--ghost pdfx-pick${picked ? ' is-picked' : ''}" data-pick-mark="${i}" aria-pressed="${picked}" aria-label="${escapeHtml(tRaw('Include mark {n}', { n: i + 1 }))}">${picked ? '✓' : ''}</button>`
+    : '';
+  const notesHtml = v.notes?.length
+    ? v.notes.map((n) => `<span class="pdfx-asset-why">${escapeHtml(n)}</span>`).join('')
+    : '';
   return `
-      <figure class="pdfx-asset" data-vector="${i}">
+      <figure class="pdfx-asset${picked ? ' is-picked' : ''}" data-vector="${i}">
+        ${pickBtn}
         <div class="pdfx-asset-art"><img src="${escapeHtml(url)}" alt="${escapeHtml(title ?? '')}" loading="lazy" decoding="async"></div>
         <figcaption class="pdfx-asset-meta">
           <span class="pdfx-asset-name">${escapeHtml(title ?? size)}</span>
           <span class="pdfx-asset-sub">${escapeHtml(v.shapes === 1 ? t('1 shape · page {p}', { p: v.page + 1 }) : t('{n} shapes · page {p}', { n: v.shapes, p: v.page + 1 }))}</span>
           <span class="pdfx-swatches">${swatches}</span>
           <span class="pdfx-asset-why">${escapeHtml(tRaw('Detected by {reason}', { reason: v.reason }))}</span>
+          ${notesHtml}
         </figcaption>
         <div class="pdfx-asset-actions">
           <button type="button" class="btn btn--ghost" data-save-vector="${i}">${t('Download SVG')}</button>
           <button type="button" class="btn btn--ghost" data-catalog-vector="${i}">${t('Add to Assets')}</button>
-          ${kind === 'mark' ? `<button type="button" class="btn btn--ghost" data-logos-vector="${i}">${t('Send to Logos')}</button>` : ''}
+          ${kind === 'mark' && canEdit ? `<button type="button" class="btn btn--ghost" data-logos-vector="${i}">${t('Send to Logos')}</button>` : ''}
         </div>
       </figure>`;
 }
@@ -110,10 +140,16 @@ const moreButton = (): string => `<button type="button" class="btn" data-more-ma
  * the mark in a slot: the heuristic above says this was probably artwork, not
  * which artwork it is, and a silent placement would spend that guess twice.
  */
-export function vectorsMarkup(vectors: readonly ExtractedVector[], kind: VectorKind, keep: (url: string) => void, marks?: MarksWindow | null): string {
+export function vectorsMarkup(
+  vectors: readonly ExtractedVector[],
+  kind: VectorKind,
+  keep: (url: string) => void,
+  marks?: MarksWindow | null,
+  opts: { canEditSystem?: boolean; pickedMarks?: ReadonlySet<number> } = {},
+): string {
   const shown = vectors.map((v, i) => ({ v, i })).filter(({ v }) => vectorKind(v) === kind);
   if (!shown.length) return '';
-  const tiles = shown.map(({ v, i }) => vectorTile(v, i, kind, keep)).join('');
+  const tiles = shown.map(({ v, i }) => vectorTile(v, i, kind, keep, opts)).join('');
   return `<div class="pdfx-panel" data-panel="${panelId(kind)}" hidden>${pagesLine(marks)}<div class="pdfx-assets">${tiles}${marks?.more ? moreButton() : ''}</div></div>`;
 }
 

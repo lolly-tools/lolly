@@ -170,6 +170,7 @@
 .ds-tray-unavail { font-style: italic; }
 
 .ds-tray-acts { flex: none; display: flex; align-items: center; gap: 4px; }
+.ds-tray-group-acts { display: flex; align-items: center; gap: 4px; }
 
 /* Keyboard focus - the tray's own controls, since the row backgrounds are
    quiet enough that a default ring can be lost against them. */

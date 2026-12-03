@@ -2,8 +2,11 @@
 // Shared SVG collectors. The caller supplies an inert XML document.
 import { extractSvgColors } from '../../../engine/src/svg-colors.ts';
 import { sniffContainer } from '../../../engine/src/media-sniff.ts';
+import { parseSvgPath } from '../../../engine/src/svg-path.ts';
+import { pathBounds, pathFromSubPaths } from '../../../engine/src/geom/path.ts';
 import type { PageText, TextBlock } from '../../../engine/src/pdf-text.ts';
 import { readFontEmbedding } from './pdf-unpack/font-embedding.ts';
+import { groupFontsByFamily, unpackFontFamily } from './pdf-unpack/fonts.ts';
 import type { EmbeddedImage, EmbeddedImageScan, EmbeddedFont, ExtractedVector } from './pdf-unpack.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -214,17 +217,328 @@ export function svgFonts(doc: Document): EmbeddedFont[] {
   return out;
 }
 
+/** Count non-whitespace text characters per family across an SVG's `<text>` elements. */
+export function svgFontShares(doc: Document): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const el of Array.from(doc.querySelectorAll('text'))) {
+    const chars = (el.textContent ?? '').replace(/\s+/g, '').length;
+    if (!chars) continue;
+    let cur: Element | null = el;
+    let raw = '';
+    while (cur && !raw) {
+      const style = cur.getAttribute('style') ?? '';
+      const fromStyle = familyName(style);
+      raw = fromStyle || (cur.getAttribute('font-family') ?? '').trim();
+      cur = cur.parentElement;
+    }
+    const fam = unpackFontFamily(raw);
+    if (!fam) continue;
+    const key = fam.toLowerCase();
+    counts.set(key, (counts.get(key) ?? 0) + chars);
+  }
+  return counts;
+}
+
+/** One row per family for an SVG, ordered by share of `<text>` content, system faces last. */
+export function svgFontFamilies(doc: Document): EmbeddedFont[] {
+  const fonts = svgFonts(doc);
+  const seen = new Set(fonts.map((f) => unpackFontFamily(f.family || f.name).toLowerCase()));
+  const shares = new Map<string, number>();
+  for (const el of Array.from(doc.querySelectorAll('text'))) {
+    const chars = (el.textContent ?? '').replace(/\s+/g, '').length;
+    if (!chars) continue;
+    let cur: Element | null = el;
+    let raw = '';
+    while (cur && !raw) {
+      const style = cur.getAttribute('style') ?? '';
+      const fromStyle = familyName(style);
+      raw = fromStyle || (cur.getAttribute('font-family') ?? '').trim();
+      cur = cur.parentElement;
+    }
+    const fam = unpackFontFamily(raw);
+    if (!fam) continue;
+    const key = fam.toLowerCase();
+    shares.set(key, (shares.get(key) ?? 0) + chars);
+    if (!seen.has(key)) {
+      seen.add(key);
+      fonts.push({
+        name: fam, family: fam, ext: 'ttf', bytes: new Uint8Array(0),
+        subset: false, installable: false,
+        embedding: { permission: 'unknown', noSubsetting: false, bitmapOnly: false, fsType: null },
+      });
+    }
+  }
+  return groupFontsByFamily(fonts, shares);
+}
+
 // ── vectors (reusable marks) ─────────────────────────────────────────────────────
 
 const DRAWABLE = 'path,rect,circle,ellipse,polygon,polyline,line,text';
+const VECTOR_SHAPE = 'path,rect,circle,ellipse,polygon,polyline,line';
+const NON_DRAWN_ANCESTOR = 'defs,symbol,clipPath,mask,pattern,marker';
+
+type Matrix2D = [number, number, number, number, number, number];
+const ID_MATRIX: Matrix2D = [1, 0, 0, 1, 0, 0];
+
+function mulMatrix(a: Matrix2D, b: Matrix2D): Matrix2D {
+  return [
+    a[0] * b[0] + a[2] * b[1],
+    a[1] * b[0] + a[3] * b[1],
+    a[0] * b[2] + a[2] * b[3],
+    a[1] * b[2] + a[3] * b[3],
+    a[0] * b[4] + a[2] * b[5] + a[4],
+    a[1] * b[4] + a[3] * b[5] + a[5],
+  ];
+}
+
+function parseSvgTransform(raw: string | null): Matrix2D {
+  if (!raw) return ID_MATRIX;
+  let m: Matrix2D = ID_MATRIX;
+  const re = /(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(raw))) {
+    const fn = match[1]!;
+    const args = match[2]!.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    if (args.some((n) => !Number.isFinite(n))) continue;
+    let step: Matrix2D = ID_MATRIX;
+    if (fn === 'matrix' && args.length === 6) step = args as Matrix2D;
+    else if (fn === 'translate') step = [1, 0, 0, 1, args[0] ?? 0, args[1] ?? 0];
+    else if (fn === 'scale') step = [args[0] ?? 1, 0, 0, args[1] ?? args[0] ?? 1, 0, 0];
+    else if (fn === 'rotate') {
+      const rad = ((args[0] ?? 0) * Math.PI) / 180;
+      const cos = Math.cos(rad), sin = Math.sin(rad);
+      const rot: Matrix2D = [cos, sin, -sin, cos, 0, 0];
+      const cx = args[1] ?? 0, cy = args[2] ?? 0;
+      step = cx || cy ? mulMatrix(mulMatrix([1, 0, 0, 1, cx, cy], rot), [1, 0, 0, 1, -cx, -cy]) : rot;
+    }
+    m = mulMatrix(m, step);
+  }
+  return m;
+}
+
+function chainTransform(el: Element, stopAt: Element): Matrix2D {
+  const chain: Element[] = [];
+  let cur: Element | null = el;
+  while (cur && cur !== stopAt) {
+    chain.push(cur);
+    cur = cur.parentElement;
+  }
+  let m: Matrix2D = ID_MATRIX;
+  for (let i = chain.length - 1; i >= 0; i--) {
+    m = mulMatrix(m, parseSvgTransform(chain[i]!.getAttribute('transform')));
+  }
+  return m;
+}
+
+function isHiddenEl(el: Element, stopAt: Element): boolean {
+  let cur: Element | null = el;
+  while (cur && cur !== stopAt.parentElement) {
+    const style = cur.getAttribute('style') ?? '';
+    if (cur.getAttribute('display') === 'none' || cur.getAttribute('visibility') === 'hidden'
+      || /display\s*:\s*none/i.test(style) || /visibility\s*:\s*hidden/i.test(style)) {
+      return true;
+    }
+    cur = cur.parentElement;
+  }
+  return false;
+}
+
+interface Box2D { x0: number; y0: number; x1: number; y1: number }
+
+function elementBox(el: Element, root: Element): Box2D | null {
+  const tag = el.tagName.toLowerCase();
+  let local: Box2D | null = null;
+  if (tag === 'rect' || tag === 'image') {
+    const w = numAttr(el, 'width'), h = numAttr(el, 'height');
+    if (w > 0 && h > 0) {
+      const x = numAttr(el, 'x'), y = numAttr(el, 'y');
+      local = { x0: x, y0: y, x1: x + w, y1: y + h };
+    }
+  } else if (tag === 'circle') {
+    const r = numAttr(el, 'r');
+    if (r > 0) {
+      const cx = numAttr(el, 'cx'), cy = numAttr(el, 'cy');
+      local = { x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r };
+    }
+  } else if (tag === 'ellipse') {
+    const rx = numAttr(el, 'rx'), ry = numAttr(el, 'ry');
+    if (rx > 0 && ry > 0) {
+      const cx = numAttr(el, 'cx'), cy = numAttr(el, 'cy');
+      local = { x0: cx - rx, y0: cy - ry, x1: cx + rx, y1: cy + ry };
+    }
+  } else if (tag === 'line') {
+    const x1 = numAttr(el, 'x1'), y1 = numAttr(el, 'y1'), x2 = numAttr(el, 'x2'), y2 = numAttr(el, 'y2');
+    local = { x0: Math.min(x1, x2), y0: Math.min(y1, y2), x1: Math.max(x1, x2), y1: Math.max(y1, y2) };
+  } else if (tag === 'polygon' || tag === 'polyline') {
+    const nums = (el.getAttribute('points') ?? '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i + 1 < nums.length; i += 2) {
+      if (Number.isFinite(nums[i]) && Number.isFinite(nums[i + 1])) {
+        x0 = Math.min(x0, nums[i]!); y0 = Math.min(y0, nums[i + 1]!);
+        x1 = Math.max(x1, nums[i]!); y1 = Math.max(y1, nums[i + 1]!);
+      }
+    }
+    if (Number.isFinite(x0)) local = { x0, y0, x1, y1 };
+  } else if (tag === 'path') {
+    const d = el.getAttribute('d') ?? '';
+    if (d) {
+      try {
+        const b = pathBounds(pathFromSubPaths(parseSvgPath(d)));
+        if (b) local = { x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 };
+      } catch { /* malformed path */ }
+    }
+  }
+  if (!local) return null;
+  const m = chainTransform(el, root);
+  const corners: Array<[number, number]> = [[local.x0, local.y0], [local.x1, local.y0], [local.x1, local.y1], [local.x0, local.y1]];
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of corners) {
+    const tx = m[0] * x + m[2] * y + m[4];
+    const ty = m[1] * x + m[3] * y + m[5];
+    x0 = Math.min(x0, tx); y0 = Math.min(y0, ty);
+    x1 = Math.max(x1, tx); y1 = Math.max(y1, ty);
+  }
+  return { x0, y0, x1, y1 };
+}
+
+function hasVisibleFill(el: Element): boolean {
+  const style = el.getAttribute('style') ?? '';
+  const styleFill = /(?:^|;)\s*fill\s*:\s*([^;]+)/i.exec(style)?.[1]?.trim().toLowerCase();
+  const fill = styleFill ?? (el.getAttribute('fill') ?? '').trim().toLowerCase();
+  if (fill === 'none' || fill === 'transparent') return false;
+  const styleOp = /(?:^|;)\s*(?:fill-)?opacity\s*:\s*([^;]+)/i.exec(style)?.[1]?.trim();
+  const op = Number.parseFloat(styleOp ?? el.getAttribute('fill-opacity') ?? el.getAttribute('opacity') ?? '1');
+  return !(Number.isFinite(op) && op <= 0);
+}
+
+function isPlainBackgroundShape(el: Element): boolean {
+  const tag = el.tagName.toLowerCase();
+  if (tag === 'rect') {
+    return numAttr(el, 'rx') === 0 && numAttr(el, 'ry') === 0 && hasVisibleFill(el);
+  }
+  if (tag === 'path' && hasVisibleFill(el)) {
+    const d = el.getAttribute('d') ?? '';
+    if (!d) return false;
+    try {
+      const subs = parseSvgPath(d);
+      if (subs.length !== 1 || !subs[0]!.closed) return false;
+      return subs[0]!.segments.every((s) => s.op !== 'C');
+    } catch { return false; }
+  }
+  return false;
+}
+
+function parseViewBoxAttr(raw: string | null): { x: number; y: number; w: number; h: number } | null {
+  if (!raw) return null;
+  const parts = raw.trim().split(/[\s,]+/).map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n)) || !(parts[2]! > 0) || !(parts[3]! > 0)) return null;
+  return { x: parts[0]!, y: parts[1]!, w: parts[2]!, h: parts[3]! };
+}
+
+function nonPercentNumAttr(el: Element, name: string): number {
+  const raw = (el.getAttribute(name) ?? '').trim();
+  if (!raw || raw.endsWith('%')) return 0;
+  const v = Number.parseFloat(raw);
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
+
+function rootSvgMark(doc: Document): ExtractedVector | null {
+  const root = doc.documentElement;
+  if (!root || root.localName !== 'svg') return null;
+  const ownShapes = Array.from(root.querySelectorAll(DRAWABLE)).filter((el) => {
+    if (el.closest(NON_DRAWN_ANCESTOR)) return false;
+    if ((el.parentElement?.closest('svg') as unknown) !== root) return false;
+    return !isHiddenEl(el, root);
+  });
+  const ownVectors = ownShapes.filter((el) => el.matches(VECTOR_SHAPE));
+  if (!ownVectors.length) return null;
+
+  const notes: string[] = [];
+  const noteCodes: string[] = [];
+  const vb = parseViewBoxAttr(root.getAttribute('viewBox'));
+  let artBox: Box2D | null = null;
+  for (const el of ownShapes) {
+    const b = elementBox(el, root);
+    if (!b) continue;
+    artBox = artBox
+      ? { x0: Math.min(artBox.x0, b.x0), y0: Math.min(artBox.y0, b.y0), x1: Math.max(artBox.x1, b.x1), y1: Math.max(artBox.y1, b.y1) }
+      : b;
+  }
+
+  let frame: { x: number; y: number; w: number; h: number };
+  if (vb) {
+    frame = vb;
+  } else {
+    const attrW = nonPercentNumAttr(root, 'width');
+    const attrH = nonPercentNumAttr(root, 'height');
+    if (attrW && attrH) {
+      frame = { x: 0, y: 0, w: attrW, h: attrH };
+      notes.push('No viewBox attribute on the root SVG, so scaling relies on width and height.');
+      noteCodes.push('svg-missing-viewbox');
+    } else if (artBox && artBox.x1 > artBox.x0 && artBox.y1 > artBox.y0) {
+      frame = { x: artBox.x0, y: artBox.y0, w: artBox.x1 - artBox.x0, h: artBox.y1 - artBox.y0 };
+      notes.push('No viewBox attribute on the root SVG, so the frame was measured from the artwork.');
+      noteCodes.push('svg-missing-viewbox');
+    } else {
+      frame = { x: 0, y: 0, w: 1080, h: 1080 };
+      notes.push('No viewBox attribute on the root SVG, so a default frame was used.');
+      noteCodes.push('svg-missing-viewbox');
+    }
+  }
+
+  if (artBox && (vb || (nonPercentNumAttr(root, 'width') && nonPercentNumAttr(root, 'height')))) {
+    const eps = 0.5;
+    if (artBox.x0 < frame.x - eps || artBox.y0 < frame.y - eps
+      || artBox.x1 > frame.x + frame.w + eps || artBox.y1 > frame.y + frame.h + eps) {
+      notes.push('Some artwork sits outside the SVG frame and may clip.');
+      noteCodes.push('svg-outside-viewbox');
+    }
+  }
+
+  const firstShape = ownShapes[0];
+  if (firstShape && ownShapes.length > 1 && isPlainBackgroundShape(firstShape)) {
+    const bgBox = elementBox(firstShape, root);
+    if (bgBox) {
+      const coversW = bgBox.x0 <= frame.x + frame.w * 0.025 && bgBox.x1 >= frame.x + frame.w * 0.975;
+      const coversH = bgBox.y0 <= frame.y + frame.h * 0.025 && bgBox.y1 >= frame.y + frame.h * 0.975;
+      if (coversW && coversH) {
+        notes.push('Includes a full-size background rectangle.');
+        noteCodes.push('svg-full-background');
+      }
+    }
+  }
+
+  const clone = root.cloneNode(true) as Element;
+  clone.querySelectorAll('script, foreignObject').forEach((n) => n.remove());
+  if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', SVG_NS);
+  if (!vb) clone.setAttribute('viewBox', `${frame.x} ${frame.y} ${frame.w} ${frame.h}`);
+  if (!nonPercentNumAttr(clone, 'width')) clone.setAttribute('width', String(Math.round(frame.w)));
+  if (!nonPercentNumAttr(clone, 'height')) clone.setAttribute('height', String(Math.round(frame.h)));
+
+  // Fills come from drawn content outside <defs>/<symbol> so unused gradients do not pollute the swatches.
+  const paintClone = root.cloneNode(true) as Element;
+  paintClone.querySelectorAll('defs, symbol, svg svg').forEach((n) => n.remove());
+  const fills = extractSvgColors(paintClone.innerHTML).slice(0, 12);
+
+  const svg = clone.outerHTML;
+  return {
+    svg,
+    width: Math.max(1, Math.round(frame.w)),
+    height: Math.max(1, Math.round(frame.h)),
+    page: 0,
+    fills,
+    shapes: ownShapes.length,
+    reason: 'the SVG document',
+    markKind: 'logo',
+    ...(notes.length ? { notes, noteCodes } : {}),
+  };
+}
 
 /**
- * Reusable marks as standalone SVGs - `<symbol>`s and nested `<svg>`s, the only
- * elements that carry their own frame (a `viewBox`, or width/height) so they can
- * be cropped to themselves WITHOUT a layout pass. A `<g>` has no viewBox and cannot
- * be framed by attribute math alone, so it is left for a later, layout-aware pass
- * rather than guessed at. The document's own top-level `<defs>` ride along so a
- * mark that paints with a shared gradient or clip still resolves.
+ * Reusable marks as standalone SVGs: the root `<svg>` when it draws its own
+ * artwork (with notes for missing `viewBox`, artwork outside the frame, and a
+ * full-size background), plus `<symbol>`s and nested `<svg>`s that carry their
+ * own frame.
  */
 export function svgVectors(doc: Document): ExtractedVector[] {
   const out: ExtractedVector[] = [];
@@ -260,6 +574,10 @@ export function svgVectors(doc: Document): ExtractedVector[] {
       shapes,
       reason: tag === 'symbol' ? 'a reusable symbol' : 'a nested drawing',
     });
+  }
+  if (!out.length) {
+    const rootMark = rootSvgMark(doc);
+    if (rootMark) out.push(rootMark);
   }
   return out;
 }

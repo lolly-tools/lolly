@@ -49,9 +49,11 @@ import { mountThemeFab } from '../components/theme-toggle.ts';
 import { mountProfileFab } from '../components/profile-menu.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { UserFontsHost } from '../user-fonts.ts';
-import type { EmbeddedFont, EmbeddedImage, EmbeddedAttachment, ExtractedVector } from './pdf-import.ts';
+import type { ColorSwatch, EmbeddedFont, EmbeddedImage, EmbeddedAttachment, ExtractedVector } from './pdf-import.ts';
 import type { UnpackHandle } from './unpack-open.ts';
 import { firstMarks, readMoreMarks, vectorFileName, vectorKind, vectorsMarkup, type MarksWindow } from './pdf-extract-marks.ts';
+import { fontsPanelMarkup, hiddenNoticeMarkup, palettePanelMarkup } from './pdf-extract-panels.ts';
+import { canEditDesignSystem, countHandoffColors, handoffButtonLabel, sendUnpackToStudio } from './pdf-extract-handoff.ts';
 
 /** Beyond this a page-by-page reconstruction stops being interactive. */
 const MAX_PAGES = 400;
@@ -60,6 +62,8 @@ const MAX_BYTES = 120 * 1024 * 1024;
 
 interface Extracted {
   fileName: string;
+  /** Document title metadata when present, offered as a design-system name. */
+  title?: string;
   pages: PageText[];
   /** Pages/slides this container holds (capped at MAX_PAGES) - the count art and
    *  the page strip are built from, so a no-text file still shows its pictures. */
@@ -72,6 +76,8 @@ interface Extracted {
   truncated: number;
   /** Text an opaque shape is painted over - the failed-redaction check. */
   hidden: HiddenTextFinding[];
+  /** Named colour-table swatches extracted from standards pages (plan 380). */
+  swatches: ColorSwatch[];
   /** The distinct colours the container paints with, as hex strings. */
   palette: string[];
   fonts: EmbeddedFont[];
@@ -86,6 +92,12 @@ interface Extracted {
   vectors: ExtractedVector[];
   /** A PDF's mark listing: the pages read and where it stopped (plan 380). */
   marks: MarksWindow | null;
+  /** Chosen mark indices in `vectors` for the studio hand-off (plan 380 M7). */
+  pickedMarks: Set<number>;
+  /** Chosen swatch indices in `swatches` for the studio hand-off (plan 380 M7). */
+  pickedSwatches: Set<number>;
+  /** Whether this person can edit the active design system. */
+  canEditSystem: boolean;
 }
 
 /** Object URLs minted for image previews, revoked when the report is replaced. */
@@ -166,11 +178,14 @@ function pageMarkup(p: PageText, index: number, canRead = false, perPage = true)
       </section>`;
   }
   if (!p.blocks.length) {
+    const emptyMsg = p.undecodable
+      ? t('This page contains text whose font encoding could not be decoded.')
+      : t('No text on this page.');
     return `
       <section class="pdfx-page pdfx-page--empty" data-page="${index}">
         <h3 class="pdfx-page-n">${t('Page {n}', { n: index + 1 })}</h3>
         <div class="pdfx-page-cols">
-          <p class="pdfx-empty">${t('No text on this page.')}</p>
+          <p class="pdfx-empty">${emptyMsg}</p>
           ${pageArtMarkup(index)}
         </div>
       </section>`;
@@ -190,6 +205,7 @@ function pageMarkup(p: PageText, index: number, canRead = false, perPage = true)
   const notes: string[] = [];
   if (p.columns > 1) notes.push(t('read as {n} columns', { n: p.columns }));
   if (p.rotated) notes.push(t('{n} rotated runs left out', { n: p.rotated }));
+  if (p.undecodable) notes.push(t('{n} undecodable runs left out', { n: p.undecodable }));
 
   return `
     <section class="pdfx-page" data-page="${index}">
@@ -224,47 +240,6 @@ function thumbsMarkup(count: number): string {
     </button>`).join('');
   return `<nav class="pdfx-thumbs" data-thumbs aria-label="${escape(t('Pages'))}">${thumbs}</nav>`;
 }
-
-/**
- * The failed-redaction banner.
- *
- * Leads the report when it fires, because it changes what the user should do
- * next more than anything else on the page: a document whose black bars do not
- * actually remove the words underneath must not be sent anywhere.
- *
- * It shows the hidden words. That is the whole point - the words are already
- * trivially readable by any extractor, and seeing them is what makes the problem
- * believable rather than theoretical. The wording stays an observation ("not
- * visible"), never an accusation about why.
- */
-function hiddenMarkup(hidden: HiddenTextFinding[]): string {
-  if (!hidden.length) return '';
-  const words = hidden.reduce((a, f) => a + (f.text.match(/\S+/g) ?? []).length, 0);
-  const pages = new Set(hidden.map((f) => f.page ?? 0)).size;
-
-  const rows = hidden.map((f) => `
-    <li class="pdfx-hidden-row">
-      <span class="pdfx-hidden-where">${escape(t('Page {n}', { n: (f.page ?? 0) + 1 }))}</span>
-      <code class="pdfx-hidden-text">${escape(f.text)}</code>
-    </li>`).join('');
-
-  return `
-    <section class="pdfx-hidden" role="alert">
-      <h2 class="pdfx-hidden-head">
-        <span aria-hidden="true">${icon('eye', { size: 20 })}</span>
-        ${t('Text is hidden behind shapes in this document')}
-      </h2>
-      <p class="pdfx-hidden-lede">${escape(tRaw('{words} in {runs} are covered by opaque shapes on {pages}. They are still in the file, and any PDF reader can pull them back out, including this one below. If these were meant to be redacted, drawing boxes over them did not remove them.', {
-        words: nWords(words), runs: nPlaces(hidden.length), pages: nPages(pages),
-      }))}</p>
-      <ul class="pdfx-hidden-list">${rows}</ul>
-      <p class="pdfx-hidden-cta">
-        <a class="btn pdfx-hidden-redact" href="#/tool/redact">${t('Redact this properly')}</a>
-        <span class="pdfx-hidden-cta-note">${escape(t('The Redact tool rebuilds the file so covered text is destroyed, not hidden.'))}</span>
-      </p>
-    </section>`;
-}
-
 
 /** Bytes → a short human size. */
 function sizeLabel(n: number): string {
@@ -319,80 +294,6 @@ function imagesMarkup(x: Extracted): string {
   return `<div class="pdfx-panel" data-panel="images" hidden>${note}<div class="pdfx-assets">${tiles}</div></div>`;
 }
 
-/**
- * The Fonts panel.
- *
- * Two caveats ride on every row, and they are the honest part of this feature.
- * A SUBSET carries only the glyphs the document printed, so it will silently
- * lose characters anywhere else - it is not a usable font, whatever its name
- * says. And `fsType` is the font's own machine-readable statement about reuse;
- * a restrictive one is an unambiguous no, and a permissive one still is not the
- * licence. Both are shown per font rather than buried in a general disclaimer.
- *
- * "Add to the design system" (plan 97 section 7.2) installs the face through the same
- * `installFontFromBytes` an upload uses, so a PDF-embedded family lands as an
- * ordinary user font with its embedding statement recorded on the asset. The
- * button is offered only on a face that is a whole installable file: a `cff` or
- * `pfb` row is raw font-program bytes, the row already says so, and a button
- * guaranteed to answer "could not add" would be a worse way to say it. The
- * caveats do not soften on the way in - a SUBSET installs as a subset and says
- * so, because the alternative is a family that quietly loses characters later.
- */
-function fontsMarkup(x: Extracted): string {
-  if (!x.fonts.length) return '';
-
-  const PERMISSION: Record<string, string> = {
-    installable: t('The font itself states no embedding restriction, which is not the same as a licence to reuse it.'),
-    restricted: t('The font forbids reuse outside this document.'),
-    'preview-print': t('The font allows viewing and printing only, not reuse.'),
-    editable: t('The font allows embedding for editing.'),
-    unknown: t('This format carries no embedding statement, so nothing is stated either way.'),
-  };
-
-  const rows = x.fonts.map((f, i) => {
-    // A names-only face carries no bytes - the file merely REFERENCES the family
-    // (an SVG @font-face with no embedded source, an IDML that links its fonts).
-    // There is nothing to download or install, and the caveats and buttons must
-    // say exactly that rather than talk about bytes that are not here.
-    const namesOnly = f.bytes.length === 0;
-
-    const tags: string[] = [];
-    if (f.subset) tags.push(`<span class="pdfx-tag pdfx-tag--warn">${t('subset')}</span>`);
-    if (namesOnly) tags.push(`<span class="pdfx-tag">${t('not embedded')}</span>`);
-    else if (!f.installable) tags.push(`<span class="pdfx-tag">${t('not installable')}</span>`);
-    if (f.embedding.permission === 'restricted') tags.push(`<span class="pdfx-tag pdfx-tag--warn">${t('reuse forbidden')}</span>`);
-
-    const caveats: string[] = [];
-    if (namesOnly) {
-      caveats.push(t('This family is named in the file but its font file is not embedded, so there is nothing to download or install here.'));
-    } else {
-      if (f.subset) caveats.push(t('Only the glyphs this document used are embedded, so it will be missing characters anywhere else.'));
-      if (!f.installable) caveats.push(t('These are raw font-program bytes, not a file a system can install.'));
-      caveats.push(PERMISSION[f.embedding.permission] ?? PERMISSION.unknown!);
-    }
-
-    const add = f.installable
-      ? `<button type="button" class="btn btn--ghost" data-add-font="${i}">${t('Add to the design system')}</button>`
-      : '';
-    // No bytes → no Download; the sub-line drops the meaningless "0 B" size too.
-    const actions = namesOnly ? add : `<button type="button" class="btn btn--ghost" data-save-font="${i}">${t('Download')}</button>${add}`;
-    const sub = namesOnly ? escape(t('referenced, not embedded')) : escape(`.${f.ext} · ${sizeLabel(f.bytes.length)}`);
-
-    return `
-      <li class="pdfx-font">
-        <div class="pdfx-font-head">
-          <span class="pdfx-font-name">${escape(f.family)}</span>
-          ${tags.join('')}
-          <span class="pdfx-font-sub">${sub}</span>
-          <span class="pdfx-font-actions">${actions}</span>
-        </div>
-        <p class="pdfx-font-caveat">${escape(caveats.join(' '))}</p>
-      </li>`;
-  }).join('');
-
-  return `<div class="pdfx-panel" data-panel="fonts" hidden><ul class="pdfx-fonts">${rows}</ul></div>`;
-}
-
 /** The Attachments panel - the files the document carries inside it. */
 function attachmentsMarkup(x: Extracted): string {
   if (!x.attachments.length) return '';
@@ -409,24 +310,6 @@ function attachmentsMarkup(x: Extracted): string {
       <p class="pdfx-note">${t('These files ride inside the PDF. Opening one runs whatever it is, so treat an attachment from a document you did not make the way you would treat any other unexpected file.')}</p>
       <ul class="pdfx-atts">${rows}</ul>
     </div>`;
-}
-
-/**
- * The Palette panel - the distinct colours the container paints with.
- *
- * One row per colour: a swatch, the hex value the extractor normalised it to, and
- * a copy button. The value is what someone rebuilding a brand actually reaches for,
- * so it is shown as text (and copyable) rather than only as a chip.
- */
-function paletteMarkup(x: Extracted): string {
-  if (!x.palette.length) return '';
-  const rows = x.palette.map((hex) => `
-    <li class="pdfx-pal-row">
-      <span class="pdfx-pal-chip" style="background:${escape(hex)}" aria-hidden="true"></span>
-      <code class="pdfx-pal-hex">${escape(hex)}</code>
-      <button type="button" class="btn btn--ghost pdfx-pal-copy" data-copy-color="${escape(hex)}">${t('Copy')}</button>
-    </li>`).join('');
-  return `<div class="pdfx-panel" data-panel="palette" hidden><ul class="pdfx-palette">${rows}</ul></div>`;
 }
 
 /**
@@ -468,11 +351,13 @@ function resultMarkup(x: Extracted, canRead = false): string {
   const allScans = scans > 0 && scans === x.pages.length;
 
   // The studio hand-off is offered only when this document has design material
-  // in it. A text-only PDF would send an empty census and land the reader in a
-  // studio with nothing new in it, which is a worse answer than not asking.
+  // and this person can edit the active design system (plan 380 M7).
   const marks = x.vectors.filter((v) => vectorKind(v) === 'mark').length;
   const drawings = x.vectors.length - marks;
-  const studio = marks > 0 || x.fonts.length > 0;
+  const paletteCount = x.swatches.length || x.palette.length;
+  const pickedMarks = x.vectors.reduce((n, v, i) => n + (vectorKind(v) === 'mark' && x.pickedMarks.has(i) ? 1 : 0), 0);
+  const pickedColors = countHandoffColors(x.swatches, x.pickedSwatches, x.vectors, x.pickedMarks);
+  const studio = x.canEditSystem && (marks > 0 || x.swatches.length > 0 || x.fonts.length > 0);
 
   // Only passes that FOUND something get a tab, so the strip describes this
   // document rather than what a PDF could theoretically hold. The count rides in
@@ -481,7 +366,7 @@ function resultMarkup(x: Extracted, canRead = false): string {
   // images, fonts and colours came out too.
   const tabs = [
     { id: 'text', label: t('Text'), icon: 'document' as IconName, n: 0 },
-    ...(x.palette.length ? [{ id: 'palette', label: t('Palette'), icon: 'palette' as IconName, n: x.palette.length }] : []),
+    ...(paletteCount ? [{ id: 'palette', label: t('Palette'), icon: 'palette' as IconName, n: paletteCount }] : []),
     ...(marks ? [{ id: 'vectors', label: t('Logos'), icon: 'shapes' as IconName, n: marks }] : []),
     ...(drawings ? [{ id: 'drawings', label: t('Drawings'), icon: 'shapes' as IconName, n: drawings }] : []),
     // The Images tab appears when a raster was decoded OR when some were only
@@ -501,7 +386,7 @@ function resultMarkup(x: Extracted, canRead = false): string {
         </div>
         <div class="pdfx-bar-actions">
           ${canRead && scans ? `<button type="button" class="btn" data-act="read-scans">${t('Read scanned pages')}</button>` : ''}
-          ${studio ? `<button type="button" class="btn" data-act="studio">${t('Send to Design System Setup')}</button>` : ''}
+          ${studio ? `<button type="button" class="btn" data-act="studio">${escape(handoffButtonLabel(pickedMarks, pickedColors))}</button>` : ''}
           ${x.textSupported ? `<button type="button" class="btn" data-act="copy">${t('Copy all')}</button>` : ''}
           ${x.textSupported ? `<button type="button" class="btn" data-act="md">${t('Download .md')}</button>` : ''}
           ${x.textSupported ? `<button type="button" class="btn" data-act="txt">${t('Download .txt')}</button>` : ''}
@@ -509,7 +394,7 @@ function resultMarkup(x: Extracted, canRead = false): string {
         </div>
       </div>
 
-      ${hiddenMarkup(x.hidden)}
+      ${hiddenNoticeMarkup(x.hidden)}
 
       ${x.truncated ? `<p class="pdfx-note">${t('Only the first {n} pages were read. The rest of this document is too long to take apart here.', { n: x.pages.length })}</p>` : ''}
       ${allScans ? `<p class="pdfx-note pdfx-note--warn" data-scan-note>${canRead
@@ -528,11 +413,11 @@ function resultMarkup(x: Extracted, canRead = false): string {
       <div class="pdfx-pages pdfx-panel" data-panel="text">
         ${x.textSupported ? x.pages.map((p, i) => pageMarkup(p, i, canRead, !allScans)).join('') : artOnlyPagesMarkup(x.pageCount)}
       </div>
-      ${paletteMarkup(x)}
-      ${vectorsMarkup(x.vectors, 'mark', keepPreview, x.marks)}
-      ${vectorsMarkup(x.vectors, 'drawing', keepPreview, x.marks)}
+      ${palettePanelMarkup(x.swatches, x.palette, x.pickedSwatches, x.canEditSystem)}
+      ${vectorsMarkup(x.vectors, 'mark', keepPreview, x.marks, { canEditSystem: x.canEditSystem, pickedMarks: x.pickedMarks })}
+      ${vectorsMarkup(x.vectors, 'drawing', keepPreview, x.marks, { canEditSystem: x.canEditSystem })}
       ${imagesMarkup(x)}
-      ${fontsMarkup(x)}
+      ${fontsPanelMarkup(x.fonts, x.canEditSystem)}
       ${attachmentsMarkup(x)}
       ${thumbsMarkup(x.pageCount)}
     </div>`;
@@ -863,7 +748,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     // Assets. Each pass is independently guarded - a document with an
     // unwalkable font table should still hand over its images.
     let fonts: EmbeddedFont[] = [];
-    try { fonts = handle.listFonts?.() ?? []; }
+    try { fonts = handle.listFontFamilies?.({ maxPages: count }) ?? handle.listFonts?.() ?? []; }
     catch (err) { host.log('warn', 'pdf-extract: font scan failed', { error: (err as Error)?.message }); }
 
     let images: EmbeddedImage[] = [];
@@ -888,17 +773,26 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     try { attachments = handle.listAttachments?.() ?? []; }
     catch (err) { host.log('warn', 'pdf-extract: attachment scan failed', { error: (err as Error)?.message }); }
 
+    let swatches: ColorSwatch[] = [];
+    try { swatches = handle.listSwatches?.({ maxPages: Math.min(count, 40) }) ?? []; }
+    catch (err) { host.log('warn', 'pdf-extract: swatch scan failed', { error: (err as Error)?.message }); }
+
     let palette: string[] = [];
     try { palette = handle.listPalette?.() ?? []; }
     catch (err) { host.log('warn', 'pdf-extract: palette scan failed', { error: (err as Error)?.message }); }
 
+    const canEditSystem = await canEditDesignSystem(host);
     if (stale()) return;
     releasePreviews();
     unwire();
+    const pickedMarks = new Set<number>();
+    vectors.forEach((v, i) => { if (vectorKind(v) === 'mark') pickedMarks.add(i); });
+    const pickedSwatches = new Set<number>(swatches.map((_, i) => i));
     current = {
-      fileName: file.name, pages, pageCount: count, textSupported,
-      truncated: Math.max(0, total - count), hidden, palette,
+      fileName: file.name, title: handle.title, pages, pageCount: count, textSupported,
+      truncated: Math.max(0, total - count), hidden, swatches, palette,
       fonts, images, imagesSkipped, imagesSkippedFilters, attachments, vectors, marks,
+      pickedMarks, pickedSwatches, canEditSystem,
     };
     curHandle = handle;
     artPromises = new Map();
@@ -1206,75 +1100,34 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     location.hash = '#/start?area=logos';
   }
 
-  /**
-   * The whole scan to the studio (plan 97 section 8).
-   *
-   * Built from what the passes already extracted - the marks and their per-mark
-   * fill palettes, and the embedded families - so this costs a census, not a
-   * second walk of the document. Colours and fonts land as tray CANDIDATES,
-   * never as installs: the tray is the one place a source's findings wait, and
-   * nothing joins the design system without a tap there.
-   *
-   * The tray is LOADED before the add. It persists its whole candidate list on
-   * every write, so adding to an unloaded one would erase whatever an earlier
-   * source left in it.
-   *
-   * What the announcement claims is what the two sinks actually TOOK, never what
-   * this view offered them: the tray dedupes (a re-send of the same document
-   * keeps nothing), the stash refuses a mark over its byte cap, and counting
-   * colours alone would report "0 colours and 0 marks" for the commonest
-   * document of all - a text PDF whose embedded families did reach the tray.
-   */
+  /** Keep the studio hand-off button label in sync with the chosen ticks. */
+  function syncStudioButton(): void {
+    const x = current;
+    const btn = out.querySelector<HTMLButtonElement>('[data-act="studio"]');
+    if (!x || !btn) return;
+    const marks = x.vectors.reduce((n, v, i) => n + (vectorKind(v) === 'mark' && x.pickedMarks.has(i) ? 1 : 0), 0);
+    const colors = countHandoffColors(x.swatches, x.pickedSwatches, x.vectors, x.pickedMarks);
+    btn.textContent = handoffButtonLabel(marks, colors);
+  }
+
   async function sendToStudio(btn: HTMLButtonElement): Promise<void> {
     const x = current;
-    if (!x || busy(btn)) return;
+    if (!x || !x.canEditSystem || busy(btn)) return;
     const was = btn.textContent;
     setBusy(btn, true);
     btn.textContent = t('Sending…');
     try {
-      const [{ pdfScanToCensus, pdfLogoPicks }, { createTray, candidatesFromCensus }, pending] = await Promise.all([
-        import('../lib/design-system/sources/pdf.ts'),
-        import('../lib/design-system/tray.ts'),
-        import('../lib/design-system/pending-files.ts'),
-      ]);
-      // The label is the provenance chip every candidate then wears ("from
-      // guidelines"), so it is the file's STEM - the same thing the source
-      // picker's own door passes, or the two doors chip one document two ways.
-      // Only the marks: a chart's colours are its data's, not the design system's.
-      const markList = x.vectors.map((v, index) => ({ v, index })).filter(({ v }) => vectorKind(v) === 'mark');
-      const census = pdfScanToCensus({ vectors: markList.map(({ v }) => v), fonts: x.fonts }, stem(x.fileName));
-      const candidates = candidatesFromCensus(census);
-      const tray = createTray(host);
-      await tray.load();
-      const kept = await tray.add(candidates);
-
-      // The marks travel as files, the tray carries the colours and the
-      // families, and both are the same send - so the studio opens with
-      // everything this document had to offer.
-      //
-      // WHICH marks is `pdfLogoPicks`' judgement, not this view's: a document
-      // with thirty marks is not thirty logo decisions, and the source picker
-      // ranks the same way, so the two doors into the studio never disagree
-      // about what a PDF holds. Each pick is named after the tile it came from
-      // (the tile's own Download SVG writes that filename), so a mark arriving
-      // in the Logos room is traceable back to the row it was sent from - off
-      // the pick's own `index`, because two pages can carry the same mark
-      // verbatim and matching the SVG text back would name both after the first.
-      const marks = pdfLogoPicks(markList.map(({ v }) => v), { max: pending.PENDING_LOGO_MAX_FILES })
-        .map((pick) => {
-          const found = markList[pick.index];
-          const name = found ? vectorFileName(found.v, stem(x.fileName), found.index) : `${stem(x.fileName)}-vector-${pick.index + 1}.svg`;
-          return new File([pick.svg], name, { type: 'image/svg+xml' });
-        });
-      const sent = marks.length ? pending.stashPendingLogoFiles(marks).sent : 0;
-
-      // Two facts, each said only when it is true, and each counted at the sink
-      // rather than at the send.
-      const said = [
-        kept ? (kept === 1 ? t('1 kept in the tray') : tRaw('{n} kept in the tray', { n: kept })) : t('Nothing new for the tray.'),
-        sent ? (sent === 1 ? t('1 mark sent to Logos') : tRaw('{n} marks sent to Logos', { n: sent })) : '',
-      ].filter(Boolean).join(' ');
-      announce(said);
+      const result = await sendUnpackToStudio({
+        host,
+        fileName: x.fileName,
+        title: x.title,
+        vectors: x.vectors,
+        swatches: x.swatches,
+        fonts: x.fonts,
+        pickedMarks: x.pickedMarks,
+        pickedSwatches: x.pickedSwatches,
+      });
+      announce(result.message);
       playSfx('save');
       location.hash = '#/start?area=overview';
     } catch (err) {
@@ -1369,6 +1222,33 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     const copyColor = el.closest<HTMLElement>('[data-copy-color]');
     if (copyColor?.dataset.copyColor) {
       void copy(copyColor.dataset.copyColor, copyColor);
+      return;
+    }
+
+    const pickMark = el.closest<HTMLButtonElement>('[data-pick-mark]');
+    if (pickMark) {
+      const i = Number(pickMark.dataset.pickMark);
+      const on = !current.pickedMarks.has(i);
+      if (on) current.pickedMarks.add(i);
+      else current.pickedMarks.delete(i);
+      pickMark.classList.toggle('is-picked', on);
+      pickMark.setAttribute('aria-pressed', String(on));
+      pickMark.textContent = on ? '✓' : '';
+      pickMark.closest('.pdfx-asset')?.classList.toggle('is-picked', on);
+      syncStudioButton();
+      return;
+    }
+
+    const pickSwatch = el.closest<HTMLButtonElement>('[data-pick-swatch]');
+    if (pickSwatch) {
+      const i = Number(pickSwatch.dataset.pickSwatch);
+      const on = !current.pickedSwatches.has(i);
+      if (on) current.pickedSwatches.add(i);
+      else current.pickedSwatches.delete(i);
+      pickSwatch.classList.toggle('is-picked', on);
+      pickSwatch.setAttribute('aria-pressed', String(on));
+      pickSwatch.textContent = on ? '✓' : '';
+      syncStudioButton();
       return;
     }
 

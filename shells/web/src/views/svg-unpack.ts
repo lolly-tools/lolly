@@ -29,8 +29,8 @@
 import type { PageText } from '@lolly/engine';
 import type { UnpackHandle } from './unpack-open.ts';
 import type { PdfPageSvg, EmbeddedImageScan, EmbeddedFont, ExtractedVector } from './pdf-import.ts';
-import { svgPalette, svgImages, svgTextContent, svgFonts, svgVectors } from '@lolly-tools/node-shell/svg-unpack';
-export { parseDataUri, rasterSize, svgPalette, svgImages, svgTextContent, svgFonts, svgVectors } from '@lolly-tools/node-shell/svg-unpack';
+import { svgPalette, svgImages, svgTextContent, svgFonts, svgFontFamilies, svgFontShares, svgVectors } from '@lolly-tools/node-shell/svg-unpack';
+export { parseDataUri, rasterSize, svgPalette, svgImages, svgTextContent, svgFonts, svgFontFamilies, svgFontShares, svgVectors } from '@lolly-tools/node-shell/svg-unpack';
 
 function numAttr(el: Element, name: string): number {
   const v = parseFloat(el.getAttribute(name) || '');
@@ -91,10 +91,13 @@ export async function openSvgFile(file: File | Blob): Promise<UnpackHandle> {
     throw new Error('This file is not readable as SVG.');
   }
 
+  const rawTitle = root.querySelector(':scope > title')?.textContent?.replace(/\s+/g, ' ').trim();
+  const title = rawTitle && rawTitle.length <= 120 ? rawTitle : undefined;
   let pageCache: PdfPageSvg | null = null;
 
   return {
     pageCount: 1,
+    ...(title ? { title } : {}),
     async pageToSvg(index: number): Promise<PdfPageSvg> {
       if (index !== 0) throw new Error(`No page ${index + 1} in an SVG.`);
       if (pageCache) return pageCache;
@@ -121,6 +124,9 @@ export async function openSvgFile(file: File | Blob): Promise<UnpackHandle> {
     },
     listFonts(): EmbeddedFont[] {
       return svgFonts(doc);
+    },
+    listFontFamilies(): EmbeddedFont[] {
+      return svgFontFamilies(doc);
     },
     listVectors(): Promise<ExtractedVector[]> {
       return Promise.resolve(svgVectors(doc));

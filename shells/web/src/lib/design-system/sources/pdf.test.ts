@@ -268,3 +268,25 @@ test('the published caps are the ones the plan asked for', () => {
   assert.equal(PDF_PAGE_CAP, 30);   // the REDACTION_PAGE_CAP precedent
   assert.equal(MAX_LOGO_PICKS, 8);
 });
+
+test('table swatches travel with their own names, print values, page, and separate mark-fills group', () => {
+  const census = pdfScanToCensus({
+    vectors: [{ fills: ['#0d9488'], page: 3, shapes: 5, svg: '<svg/>' }],
+    fonts: [],
+    swatches: [{ name: 'Spearmint', hex: '#2ec4b6', cmyk: [68, 0, 35, 0], spot: 'PMS 326 C', page: 22 }],
+    title: 'Northwind Brand Guidelines',
+  }, 'guidelines');
+  const candidates = candidatesFromCensus(census);
+  const spearmint = candidates.find((c) => c.type === 'color' && c.value === '#2EC4B6');
+  assert.ok(spearmint);
+  assert.equal(spearmint.label, 'Spearmint');
+  assert.deepEqual(spearmint.cmyk, [68, 0, 35, 0]);
+  assert.equal(spearmint.spot, 'PMS 326 C');
+  assert.equal(spearmint.provenance.page, 22);
+  assert.equal(spearmint.group, 'table');
+
+  const fill = candidates.find((c) => c.type === 'color' && c.value === '#0D9488');
+  assert.ok(fill);
+  assert.equal(fill.group, 'mark-fills');
+  assert.ok(candidates.some((c) => c.type === 'name' && c.value === 'Northwind Brand Guidelines'));
+});
