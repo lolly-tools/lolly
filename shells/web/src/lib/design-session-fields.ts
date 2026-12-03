@@ -15,6 +15,7 @@
  * - {@link designSessionFields}: the fields, each with its input and its current value.
  * - {@link checkDesignSessionFields}: the values a field rule refuses, before drawing.
  * - {@link fillDesignSession}: new session values with the given field values written in.
+ * - {@link sharedDesignFields}: the fields several sessions share, with each one's value.
  *
  * Left out of the fields: a choice that picks an artboard (a session draws
  * every artboard; a page address chooses one), an input linked to nothing, and every
@@ -27,6 +28,7 @@ import {
 import type { TextDocumentV1 } from '@lolly-tools/core/text-v1';
 import { parseTextDocument } from '../../../../engine/src/text-story-document.ts';
 import { textStyleResolver } from '../../../../engine/src/text-styles.ts';
+import { constraintSignature } from './input-constraints.ts';
 
 type Row = Record<string, unknown>;
 /** A field's input, as declared in the SDK's rules draft. */
@@ -213,4 +215,39 @@ export function fillDesignSession(values: Readonly<Row>, supplied: Readonly<Row>
   // The text document is written back only when a field wrote into one of its stories.
   if (doc && boxes.some(box => box.textStory && written.has(String(box.id)))) out.textDocument = typeof values.textDocument === 'string' ? JSON.stringify(doc) : doc;
   return out;
+}
+
+/** A named field several Design sessions share, for editing them together. */
+export interface SharedDesignField {
+  /** The field id. */
+  id: string;
+  /** The input, as declared by the first session with the field. */
+  input: InputSpec;
+  /** The indexes, in the list given, of the sessions that have this field. */
+  sessions: number[];
+  /** One entry per session given: its current value, or undefined where it lacks the field. */
+  values: unknown[];
+}
+
+/**
+ * The named fields that two or more of the given sessions share: the same id, the same
+ * input type and the same limits (`constraintSignature`, the rule Batch shares a column
+ * by). A field id two sessions declare with other limits is not shared. In the order the
+ * fields are first met: session by session, each in its draft order.
+ */
+export function sharedDesignFields(sessions: ReadonlyArray<Readonly<Row> | null | undefined>): SharedDesignField[] {
+  const groups = new Map<string, SharedDesignField>();
+  sessions.forEach((values, index) => {
+    for (const field of designSessionFields(values)) {
+      const key = `${field.id}\n${constraintSignature(field.input as unknown as Parameters<typeof constraintSignature>[0])}`;
+      let group = groups.get(key);
+      if (!group) {
+        group = { id: field.id, input: field.input, sessions: [], values: new Array(sessions.length).fill(undefined) };
+        groups.set(key, group);
+      }
+      group.sessions.push(index);
+      group.values[index] = field.value;
+    }
+  });
+  return [...groups.values()].filter(group => group.sessions.length >= 2);
 }

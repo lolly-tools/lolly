@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addArtboardChoice, createTextStory, designVariants, makeDesignInput, newDesignToolDraft } from '@lolly/engine';
 import { evaluateDesignTool, type DesignToolDraftV1 } from '@lolly-tools/core/design-tool-v1';
-import { checkDesignSessionFields, designSessionDraft, designSessionFields, fillDesignSession } from './design-session-fields.ts';
+import { checkDesignSessionFields, designSessionDraft, designSessionFields, fillDesignSession, sharedDesignFields } from './design-session-fields.ts';
 
 /** A two-artboard notice for an invented organisation, Harbour Shire Water. */
 function notice() {
@@ -122,4 +122,26 @@ test('a text story field writes the story and reads it back', () => {
   assert.equal(typeof filled.textDocument, 'string');
   assert.equal(JSON.parse(filled.textDocument as string).stories[0].source, 'Open night');
   assert.equal(designSessionFields(filled)[0]!.value, 'Open night');
+});
+
+test('the fields several sessions share: same id, same type, same limits, with each value', () => {
+  const a = notice(), b = notice(), wide = notice(), plain = { boxes: [] };
+  const box = (values: Record<string, unknown>, id: string) => (values.boxes as Array<Record<string, unknown>>).find(row => row.id === id)!;
+  box(b, 'headline').text = 'Road closed';
+  box(b, 'badge').bg = '#abcdef';
+  // The same headline id with a longer limit is another field, so it is not shared with a and b.
+  const draft = wide.__designTool as DesignToolDraftV1;
+  draft.inputs.find(f => f.input.id === 'headline')!.input.maxLength = 80;
+  draft.inputs = draft.inputs.filter(f => f.input.id === 'headline');
+  draft.recipes = [];
+  const shared = sharedDesignFields([a, plain, b, wide, null]);
+  assert.deepEqual(shared.map(f => [f.id, f.sessions]), [
+    ['headline', [0, 2]], ['photo', [0, 2]], ['badge', [0, 2]], ['first', [0, 2]], ['last', [0, 2]],
+  ]);
+  assert.deepEqual(shared[0]!.values, ['Water main works', undefined, 'Road closed', undefined, undefined]);
+  assert.equal(shared[2]!.values[2], '#abcdef');
+  assert.equal(shared[0]!.input.maxLength, 40);
+  // One session alone shares nothing.
+  assert.deepEqual(sharedDesignFields([a]), []);
+  assert.deepEqual(sharedDesignFields([]), []);
 });

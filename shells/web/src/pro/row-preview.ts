@@ -11,6 +11,7 @@
 import { toCssPx } from '@lolly/engine';
 import { shareUrlState } from '../lib/share-privacy.ts';
 import { savedTokenSelection } from '../lib/theme-choices.ts';
+import { rowPage } from './design-fields.ts';
 import type { InputModelItem } from '../../../../engine/src/inputs.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import type { Unit } from '../../../../engine/src/units.ts';
@@ -31,7 +32,8 @@ export interface PreviewRow {
  * expects, with `keepUserIds` because it is a same-device link and a user upload
  * resolves there. The row's theme choices ride along as `_themes`. The export size is
  * carried as the reserved `w`/`h` in on-screen px (a physical unit shows at its 96 dpi
- * size), and `full` hides the tool view's sidebar for a clean preview.
+ * size), and `full` hides the tool view's sidebar for a clean preview. A page the
+ * row states rides as `s`, so the preview opens on the page the row draws (plan 377).
  */
 export function rowPreviewRoute(row: Readonly<PreviewRow>, manifest: ToolManifest, defaults: { format?: string; unit: string }): string {
   const model = (manifest.inputs ?? []).map((i) => ({ ...i, value: row.values[i.id] ?? i.default })) as InputModelItem[];
@@ -42,5 +44,7 @@ export function rowPreviewRoute(row: Readonly<PreviewRow>, manifest: ToolManifes
   let dims = '';
   if (row.outWidth) dims += `&w=${toPreviewPx(row.outWidth)}`;
   if (row.outHeight) dims += `&h=${toPreviewPx(row.outHeight)}`;
+  const page = rowPage(row);
+  if (page) dims += `&s=${encodeURIComponent(page)}`;
   return `#/tool/${encodeURIComponent(row.toolId)}?${qs ? `${qs}&` : ''}full${dims}`;
 }

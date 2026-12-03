@@ -20,7 +20,11 @@
  *   member - a tool's declaration of that input (carries the constraints).
  *   bulk - every member is compatible, so the column header is actionable.
  */
-import type { InputSpec, InputManifest, SelectOption } from '../../../../engine/src/inputs.ts';
+import type { InputSpec, InputManifest } from '../../../../engine/src/inputs.ts';
+import { constraintSignature } from '../lib/input-constraints.ts';
+// The signature lives in lib/ so lib/design-session-fields.ts can group shared fields
+// with it too; Batch callers keep importing it from here.
+export { constraintSignature, optionValue } from '../lib/input-constraints.ts';
 import { designSessionFields } from '../lib/design-session-fields.ts';
 import { designFramePages } from '../../../../engine/src/size-sets.ts';
 
@@ -66,20 +70,6 @@ interface DraftColumn {
   order: number;
 }
 
-/** The constraint fields captured for a bulk-compatibility signature. */
-interface ConstraintSig {
-  type: InputSpec['type'];
-  min?: number | null;
-  max?: number | null;
-  step?: number | null;
-  /** Tracks InputSpec's own union rather than restating it, so widening the
-   *  manifest's display variants can't silently drift from this signature. */
-  display?: InputSpec['display'] | null;
-  maxLength?: number | null;
-  options?: string[];
-  palette?: string | null;
-}
-
 // Input types we can edit inline in a grid cell. `blocks` (repeating groups)
 // and anything unknown are surfaced as read-only cells: they render with their
 // tool defaults and are edited in the single-tool view. Keeping the supported
@@ -113,43 +103,6 @@ const RESERVED_KEYS = new Set<string>([
   // section, never a batch column.
   'emoji', 'emojifx', 'emojistyle',
 ]);
-
-/**
- * Stable signature of the constraints that must match for two inputs sharing an
- * id to be written together. Same id + same signature ⇒ bulk-writable.
- * Different signatures (e.g. one tool clamps a number 0–100, another 0–10) ⇒
- * the header is not actionable and each cell is edited with its own rules.
- */
-export function constraintSignature(input: InputSpec): string {
-  const t = input.type;
-  const sig: ConstraintSig = { type: t };
-  switch (t) {
-    case 'number':
-      sig.min = input.min ?? null;
-      sig.max = input.max ?? null;
-      sig.step = input.step ?? null;
-      sig.display = input.display ?? null;
-      break;
-    case 'text':
-    case 'longtext':
-    case 'url':
-      sig.maxLength = input.maxLength ?? null;
-      break;
-    case 'select':
-      sig.options = (input.options ?? []).map(optionValue);
-      break;
-    case 'color':
-      sig.palette = input.palette ?? null;
-      break;
-    // boolean / date / time / datetime-local / asset: type alone is enough.
-  }
-  return JSON.stringify(sig);
-}
-
-/** Normalize a select option (string | {value,label}) to its value. */
-export function optionValue(opt: SelectOption | string): string {
-  return opt && typeof opt === 'object' ? opt.value : opt;
-}
 
 /**
  * Derive grid columns from rows.

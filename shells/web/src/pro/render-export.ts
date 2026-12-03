@@ -59,8 +59,8 @@ import { c2paDefaultOn } from '../lib/c2pa-policy.ts';
 import { MOTION_EXPORT_FORMATS } from './folder-rows.ts';
 import { batchCanRender } from './batch-render-format.ts';
 import { savedTokenSelection, withComposeSelection } from '../lib/theme-choices.ts';
-import { addressedFramePage, exportTargetNode } from '../lib/export-target.ts';
-import { rowRenderValues } from './design-fields.ts';
+import { addressedFramePage, designFrameExportSize, exportTargetNode } from '../lib/export-target.ts';
+import { reframedPage, rowRenderValues } from './design-fields.ts';
 
 async function applySavedEmoji(runtime: Awaited<ReturnType<typeof createRuntime>>, host: HostV1, values: Record<string, InputValue> | undefined): Promise<void> {
   const saved = values?.__emoji;
@@ -439,8 +439,11 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
   }
 
   // A Design row with named fields draws with its field values written into its
-  // layers (plan 377); every other row's values are used as they are.
-  const values = rowRenderValues(row);
+  // layers (plan 377); every other row's values are used as they are. A row's page at
+  // its own size reframes that artboard of a fixed document, as the terminal does.
+  const filled = rowRenderValues(row);
+  const reframed = size ? null : reframedPage({ toolId: tool.manifest.id, values: filled }, { page: statedPage, width, height, unit });
+  const values = reframed ?? filled;
   const policy = tool.manifest.designTool;
   const variant = policy?.variants.find(v => v.id === designSelection(policy, values).variantId);
   const nativeW = variant?.width ?? tool.manifest.render.width;
@@ -579,8 +582,12 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
     const pageTarget = page && !previewPage ? addressedFramePage(canvas, fmt, page) : null;
     if (page && !previewPage && !pageTarget && frameFilterApplies(fmt) && canvas.querySelector('[data-pdf-page]')) throw new Error(`There is no page ${page} in this document.`);
     const target = pageTarget ?? (previewPage ? canvas.querySelector<HTMLElement>('[data-pdf-page]') ?? canvas : exportTargetNode(canvas) ?? canvas);
-    // A page drawn at an asked size keeps that size; any other target exports at its own box.
-    if (target !== canvas && !(pageTarget && bothGiven)) {
+    // A reframed artboard is drawn at its own new size, in the document's unit; a page
+    // drawn at an asked size keeps that size; any other target exports at its own box.
+    if (pageTarget && reframed) {
+      delete exportOpts.width; delete exportOpts.height;
+      Object.assign(exportOpts, designFrameExportSize(pageTarget, values, fmt, dpi));
+    } else if (target !== canvas && !(pageTarget && bothGiven)) {
       const rect = target.getBoundingClientRect();
       exportOpts.width = rect.width;
       exportOpts.height = rect.height;
