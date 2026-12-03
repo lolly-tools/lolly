@@ -6,6 +6,13 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.393.0
+
+- A design system's own mark rules (plan 381). `$extensions["com.suse.lolly"].marks` holds, per logo identity (`default` is `asset.logo.<variant>`, another is `asset.logo.<identity>.<variant>`), a partner kit's three rules (`clearSpace` in mark heights, `minSize` in px and mm, `treatments`) with the kit's bounds, the `forms` that exist (each with the rules it changes) and a `source` (`reference`, `locator`, `wording`). `readMarkRules` reads the record field by field, at most 32 identities and 16 forms an identity; a field it drops is reported with its JSON pointer, in the reading and as `unsupported` in `host.tokens.inspect()`. `source.wording` passes the same scope hints as a description (`leaveOutScopedTokenText`).
+- `checkOwnMarks` measures a Design document's own marks with the guest-mark measuring, now shared as `checkMarkSet` (`checkGuestMarks` gives byte-identical reports). A logo is held to its identity's rules and its form's; its slots say whether it is drawn in full colour, one colour or reversed, and a reversed logo is not measured. Sentences say "the design system asks" and "the design system allows" where a kit's say "the kit", and `ownUnmeasuredText` drops "partner". `lolly check` lists the findings in the brand family as `brand.mark.<rule>`; a finding blocks nothing. A design system with no record checks as before.
+- The brief's `logos` gains `marks`, `marksNote` and `marksProblems` when the design system states mark rules.
+- The token mapping offers scales with `keep: false`, so `--dry-run --json` lists them and nothing changes until a person keeps one. The terminal's "proposed mappings" count is the rows `--map=suggested` would apply.
+
 ## 1.390.0
 
 - Declared scales (plan 381). A scale is a brand role with `group: "scale"` whose token resources are its steps in order. `host.tokens.inspect()` gains the optional `scales` (`TokenScale`, `TokenScaleStep`): each scale's id, words and steps, with every step's value in the read's selection. The field is present only when the document declares a scale, so every other inspection keeps its bytes. `readScales`, `nearestScaleStep` (the declared step nearest a colour by ΔEOK, the earlier step on a tie), `declareScales` and `proposeScales` (one scale for each group of two to 64 numbered colours) are new. A token mapping may carry `scales`; `proposeTokenMapping` does not offer them yet.

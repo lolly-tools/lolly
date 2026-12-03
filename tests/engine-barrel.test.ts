@@ -17,6 +17,9 @@ const EXPECTED: readonly string[] = [
   'proposeScales', 'ScaleProposal', 'readScales', 'nearestScaleStep', 'declareScales', 'declaresScales', 'SCALE_GROUP', 'MAX_SCALE_STEPS',
   'ScalesReading', 'ScaleIssue', 'NearestScaleStep', 'ScaleSpec', 'ScaleEdit',
   'readColourAlternates', 'MAX_COLOUR_ALTERNATES', 'ColourAlternate', 'ColourSecondValues', 'ColourValuesIssue',
+  // Additive 1.393 (plan 381): a design system's own mark rules.
+  'checkMarkSet', 'ownUnmeasuredText', 'MarkSet', 'readMarkRules', 'ownLogoSlots', 'MAX_MARK_IDENTITIES', 'DEFAULT_MARK_IDENTITY',
+  'MarkRulesV1', 'MarkRuleProblem', 'MarkRulesReading', 'OwnLogoSlot', 'checkOwnMarks', 'OwnMarkReport',
   'createTextReport', 'textReportLines', 'textReportMissingFiles', 'TextReportBuilder', 'ExportTextFace',
   'tokenColourImportProblem',
   'readToolDefaults', 'ToolDefaultsReading',

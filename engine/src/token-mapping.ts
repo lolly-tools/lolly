@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Reviewable token mappings. Proposals and edits leave the source object untouched. */
 import {
-  colourRoleSpecs, proposeColourRoles, proposeFontsFromTokens, proposeTokenMode,
+  colourRoleSpecs, proposeColourRoles, proposeFontsFromTokens, proposeScales, proposeTokenMode,
   type ColourRoleProposalRow, type ColourRoleReading, type ScaleProposal,
 } from './brand-propose.ts';
 import { adoptColourRoles } from './colour-role-portable.ts';
@@ -27,16 +27,19 @@ export interface TokenMappingProposal {
   /** Token paths for aliases. Null leaves that font slot alone. */
   fonts: { brand: string | null; display: string | null };
   /**
-   * Scales to declare (plan 381), each a group of numbered colours. Optional: a mapping
-   * without the field declares none, and `proposeTokenMapping` does not offer them yet.
-   * `proposeScales` gives the rows.
+   * Scales to declare (plan 381), each a group of numbered colours. `proposeTokenMapping`
+   * offers them with `keep: false`, so nothing changes until a person keeps one. Optional:
+   * a mapping without the field declares none, and a proposal with none leaves it out.
    */
   scales?: Array<ScaleProposal & { keep: boolean }>;
 }
 
 export type TokenMappingResult = { ok: true; doc: Rec; changed: boolean } | { ok: false; reasons: string[] };
 
-/** Offer the same ranked family for both font slots; existing slots stay as authored. */
+/**
+ * Offer the same ranked family for both font slots; existing slots stay as authored. Scales
+ * are offered with `keep: false`: a scale a person keeps is declared.
+ */
 export function proposeTokenMapping(doc: unknown): TokenMappingProposal {
   const colours = proposeColourRoles(doc);
   const family = proposeFontsFromTokens(doc, []).brand;
@@ -44,10 +47,12 @@ export function proposeTokenMapping(doc: unknown): TokenMappingProposal {
   const source = tokens.find(token => token.type === 'fontFamily' && typographyFamilies(token.value).includes(family ?? ''));
   const paths = new Set(inspectTokenDocument(doc).tokens.map(token => token.path));
   const font = (role: string): string | null => paths.has(`font.${role}`) ? null : source?.path ?? null;
+  const scales = proposeScales(doc);
   return {
     colourRoles: colours.rows.map(row => ({ ...row, keep: true })),
     mode: proposeTokenMode(doc),
     fonts: { brand: font('brand'), display: font('display') },
+    ...(scales.length ? { scales: scales.map(scale => ({ ...scale, keep: false })) } : {}),
   };
 }
 

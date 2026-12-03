@@ -9,26 +9,27 @@ import { brandSystemOf } from './brand-system.ts';
 import { readColourRoles } from './colour-roles.ts';
 import { readColourAlternates } from './colour-alternates.ts';
 import { readScales } from './token-scales.ts';
+import { readMarkRules } from './mark-rules.ts';
 import { TOKEN_EXT } from './token-ext.ts';
 
 type Rec = Record<string, unknown>;
 const record = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
 const pointer = (s: string): string => s.replaceAll('~', '~0').replaceAll('/', '~1');
 export const TOKEN_INSPECTION_LIMIT = 20000;
-/** The most diagnostics the scale and second-value readers add to one inspection. */
+/** The most diagnostics the scale, second-value and mark rule readers add to one inspection. */
 const RECORD_DIAGNOSTIC_LIMIT = 200;
 
 /**
  * Sidecar evidence. Retained definitions are never rewritten to resolved values. The
  * answer carries the document's colour roles (`readColourRoles`), so a tool can read
  * the design system's own words and order through `host.tokens.inspect()`, and its
- * declared scales (plan 381) when it has any. A scale step or a colour's second value
- * that is left out is reported as `unsupported`, at its JSON pointer.
+ * declared scales (plan 381) when it has any. A scale step, a colour's second value or a
+ * mark rule that is left out is reported as `unsupported`, at its JSON pointer.
  */
 export function inspectTokenDocument(doc: unknown, opts: TokenResolveOptions = {}): TokenInspection {
   const trace = traceTokenDocument(doc, opts);
   const { scales, issues } = readScales(doc, opts);
-  const extra: TokenDiagnostic[] = issues.map(issue => ({ code: 'unsupported', path: issue.pointer, message: issue.message }));
+  const extra: TokenDiagnostic[] = [...issues, ...readMarkRules(doc).problems].map(issue => ({ code: 'unsupported', path: issue.pointer, message: issue.message }));
   for (const token of trace.tokens) {
     if (extra.length >= RECORD_DIAGNOSTIC_LIMIT) break;
     const source = token.source;

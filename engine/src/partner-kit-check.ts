@@ -43,7 +43,7 @@
  * as not measured. A tool's logo input has no geometry without a render, so only Design
  * documents are measured.
  */
-import type { PartnerKitTreatmentV1, PartnerKitV1 } from '@lolly-tools/core/partner-kit-v1';
+import type { PartnerKitRulesV1, PartnerKitTreatmentV1, PartnerKitV1 } from '@lolly-tools/core/partner-kit-v1';
 import type { DesignBoxRowV1 } from '@lolly-tools/core';
 import type { BrandFinding } from './brand-check.ts';
 import { parseThemedAssetId, parseTreatedAssetId, stripAssetModifiers } from './asset-modifiers.ts';
@@ -166,7 +166,18 @@ export interface GuestMarkReport {
 
 /** One `unmeasured` entry in English, the sentence `notMeasured` carries. */
 export function guestUnmeasuredText(entry: GuestMarkUnmeasured): string {
+  return unmeasuredText(entry, false);
+}
+
+/** The same sentence for a design system's own mark (plan 381), which is not a partner's. */
+export function ownUnmeasuredText(entry: GuestMarkUnmeasured): string {
+  return unmeasuredText(entry, true);
+}
+
+function unmeasuredText(entry: GuestMarkUnmeasured, own: boolean): string {
   const n = entry.count ?? 1;
+  const marksText = (count: number, one = own ? 'one mark' : 'one partner mark', many = own ? 'marks' : 'partner marks'): string => (count === 1 ? one : `${count} ${many}`);
+  const sits: [string, string] = own ? ['one mark sits', 'marks sit'] : ['one partner mark sits', 'partner marks sit'];
   switch (entry.code) {
     case 'reverse': return 'reversed use: the logo for dark surfaces is the reverse, so a reversed mark is not measured';
     case 'mm-in-pixels': return 'the minimum size in millimetres: the document is measured in pixels';
@@ -175,12 +186,12 @@ export function guestUnmeasuredText(entry: GuestMarkUnmeasured): string {
     case 'not-drawn': return `${marksText(n)}: Design draws no picture for the layer as written, so its size, clear space and ground were not measured`;
     case 'size': return `the drawn height of ${marksText(n)}: the logo's proportions or size were not given, so a mark in a box at least the minimum may still draw smaller`;
     case 'clear-space': return `the clear space of ${marksText(n)}: the logo's proportions or size were not given, and a layer lies where the clear space may reach`;
-    case 'ground': return `whether ${marksText(n, 'one partner mark sits', 'partner marks sit')} on a photo: what lies beneath is translucent, covers only part of the mark or depends on the logo's proportions`;
+    case 'ground': return `whether ${marksText(n, ...sits)} on a photo: what lies beneath is translucent, covers only part of the mark or depends on the logo's proportions`;
     case 'treatment': return `the treatment of ${marksText(n, 'one recoloured mark', 'recoloured marks')}: the catalog does not say what colours its theme or treatment gives`;
     case 'surface': return `the colours of ${marksText(n)} set to follow the surface: the variant is chosen from what is drawn beneath when the page is drawn`;
     case 'size-unmodelled': return `the drawn height of ${marksText(n)}: the mark moves, is placed by a layout or uses a field this check does not model`;
     case 'clear-space-unmodelled': return `the clear space of ${marksText(n)}: the mark or a layer near the mark uses a shape, turn, mask, stroke, effect, layout or movement this check does not model`;
-    case 'ground-unmodelled': return `whether ${marksText(n, 'one partner mark sits', 'partner marks sit')} on a photo: the mark or a layer beneath the mark uses a layout, movement, mask, blend or effect this check does not model`;
+    case 'ground-unmodelled': return `whether ${marksText(n, ...sits)} on a photo: the mark or a layer beneath the mark uses a layout, movement, mask, blend or effect this check does not model`;
     case 'treatment-unmodelled': return `the colours of ${marksText(n)}: a blend mixes the mark with what lies beneath`;
     case 'work-limit': return `${marksText(n)}: the document has more layers and marks than the check compares, so the rest were not measured`;
     case 'findings-limit': return `${n === 1 ? 'one more finding' : `${n} more findings`} past the first ${entry.limit ?? MAX_FINDINGS}, which are not listed`;
@@ -389,8 +400,6 @@ function orList(words: string[]): string {
 /** A number for a sentence: whole pixels, millimetres to one place. */
 const pxText = (n: number): string => `${Math.round(n)}`;
 const mmText = (n: number): string => `${Math.round(n * 10) / 10}`;
-/** "one partner mark", or "3 partner marks". */
-const marksText = (n: number, one = 'one partner mark', many = 'partner marks'): string => (n === 1 ? one : `${n} ${many}`);
 
 /** The axis-aligned bounds of a rectangle turned by `rot` degrees about the point (cx, cy). */
 function turnedBounds(r: Rect, rot: number, cx: number, cy: number): Rect {
@@ -684,8 +693,43 @@ function drawnLayers(capped: Row[], measure: GuestMarkMeasure, unmeasured: Guest
  */
 export function checkGuestMarks(boxes: unknown, kit: Pick<PartnerKitV1, 'label' | 'logos' | 'rules'>, measure: GuestMarkMeasure = {}): GuestMarkReport {
   const rules = kit.rules ?? {};
-  const company = typeof kit.label === 'string' && kit.label ? kit.label : 'The partner';
-  const logos = new Set(partnerKitLogoIds(kit));
+  return checkMarkSet(boxes, {
+    label: typeof kit.label === 'string' && kit.label ? kit.label : 'The partner',
+    logoIds: partnerKitLogoIds(kit),
+    rulesOf: () => rules,
+    stated: [rules],
+  }, measure);
+}
+
+/**
+ * The marks one check measures and the rules each is held to. A partner kit holds every
+ * logo to its one set of rules. A design system's own marks (plan 381, `checkOwnMarks`)
+ * hold each logo to its identity's rules and its form's, say "the design system" where a
+ * kit's findings say "the kit", and know which treatments a logo's slots draw it in.
+ */
+export interface MarkSet {
+  /** Whose marks these are, for the sentences. */
+  label: string;
+  logoIds: readonly string[];
+  /** The rules a logo (by asset id, without modifiers) is held to. */
+  rulesOf: (assetId: string) => PartnerKitRulesV1;
+  /** Every set of rules `rulesOf` gives, for what the report says was checked. */
+  stated: readonly PartnerKitRulesV1[];
+  own?: boolean;
+  /**
+   * The treatments a logo is drawn in when no colour modifier changes it, from the slots it
+   * fills. A partner's logo has no slots and is taken to be drawn in full colour.
+   */
+  treatmentsOf?: (assetId: string) => readonly PartnerKitTreatmentV1[];
+}
+
+/** Measure the marks of one set against their rules, for `checkGuestMarks` and `checkOwnMarks` alike. */
+export function checkMarkSet(boxes: unknown, set: MarkSet, measure: GuestMarkMeasure = {}): GuestMarkReport {
+  const company = set.label;
+  const own = set.own === true;
+  const asks = own ? 'the design system asks' : 'the kit asks';
+  const allows = own ? 'the design system allows' : 'the kit allows';
+  const logos = new Set(set.logoIds);
   const guestLogos = new Set([...logos, ...(measure.guestLogoIds ?? [])]);
   const unit = typeof measure.unit === 'string' && isUnit(measure.unit) ? measure.unit : 'px';
   const physical = unit !== 'px';
@@ -695,12 +739,13 @@ export function checkGuestMarks(boxes: unknown, kit: Pick<PartnerKitV1, 'label' 
   const millimetres = (cssPx: number): number => (cssPx / CSS_DPI) * 25.4;
 
   const checkedRules: GuestMarkReport['checked']['rules'] = [];
-  if (rules.minSize && (rules.minSize.px !== undefined || rules.minSize.mm !== undefined)) checkedRules.push('min-size');
-  if (rules.clearSpace) checkedRules.push('clear-space');
-  if (rules.treatments?.length) checkedRules.push('treatment');
+  const any = (has: (rules: PartnerKitRulesV1) => boolean): boolean => set.stated.some(has);
+  if (any((r) => !!r.minSize && (r.minSize.px !== undefined || r.minSize.mm !== undefined))) checkedRules.push('min-size');
+  if (any((r) => !!r.clearSpace)) checkedRules.push('clear-space');
+  if (any((r) => !!r.treatments?.length)) checkedRules.push('treatment');
   const said: GuestMarkUnmeasured[] = [];
-  if (rules.treatments?.length) said.push({ code: 'reverse' });
-  if (rules.minSize?.mm !== undefined && !physical) said.push({ code: 'mm-in-pixels' });
+  if (any((r) => !!r.treatments?.length)) said.push({ code: 'reverse' });
+  if (any((r) => r.minSize?.mm !== undefined) && !physical) said.push({ code: 'mm-in-pixels' });
   if (typeof measure.customCss === 'string' && measure.customCss.trim() !== '' && checkedRules.length) said.push({ code: 'custom-css' });
 
   const rows = Array.isArray(boxes) ? boxes.filter(record) : [];
@@ -735,6 +780,7 @@ export function checkGuestMarks(boxes: unknown, kit: Pick<PartnerKitV1, 'label' 
 
   for (const mark of marks) {
     const base = stripAssetModifiers(mark.image);
+    const rules = set.rulesOf(base);
     const placed = placeMark(mark.row, base, measure);
     if (!placed) { note('not-drawn'); continue; }
     // A mark that moves or is placed by a layout is followed nowhere, so nothing about its place is measured.
@@ -753,8 +799,8 @@ export function checkGuestMarks(boxes: unknown, kit: Pick<PartnerKitV1, 'label' 
         // Under the minimum for certain at the tallest it can be drawn; met for certain at the shortest.
         const atMost = short(placed.hi), atLeast = short(placed.lo);
         const prefix = placed.exact ? '' : 'at most ';
-        if (atMost.px) add(mark, 'min-size', 'px', `${company}'s mark is ${prefix}${pxText(exportPx(placed.hi))} px high; the kit asks for at least ${pxText(min.px!)} px.`, { value: `${pxText(exportPx(placed.hi))} px`, expected: `${pxText(min.px!)} px` });
-        if (atMost.mm) add(mark, 'min-size', 'mm', `${company}'s mark is ${prefix}${mmText(millimetres(placed.hi))} mm high; the kit asks for at least ${mmText(min.mm!)} mm.`, { value: `${mmText(millimetres(placed.hi))} mm`, expected: `${mmText(min.mm!)} mm` });
+        if (atMost.px) add(mark, 'min-size', 'px', `${company}'s mark is ${prefix}${pxText(exportPx(placed.hi))} px high; ${asks} for at least ${pxText(min.px!)} px.`, { value: `${pxText(exportPx(placed.hi))} px`, expected: `${pxText(min.px!)} px` });
+        if (atMost.mm) add(mark, 'min-size', 'mm', `${company}'s mark is ${prefix}${mmText(millimetres(placed.hi))} mm high; ${asks} for at least ${mmText(min.mm!)} mm.`, { value: `${mmText(millimetres(placed.hi))} mm`, expected: `${mmText(min.mm!)} mm` });
         if ((atLeast.px && !atMost.px) || (atLeast.mm && !atMost.mm)) note('size');
       }
     }
@@ -794,11 +840,14 @@ export function checkGuestMarks(boxes: unknown, kit: Pick<PartnerKitV1, 'label' 
       else if (recolour === 'auto') note('surface');
       else if (recolour === null) note('treatment');
       else if (recolour === 'other') {
-        add(mark, 'treatment', 'recoloured', `${company}'s mark is recoloured; the kit allows ${orList(rest)}.`, { value: 'recoloured', expected: allowed.join(', ') });
+        add(mark, 'treatment', 'recoloured', `${company}'s mark is recoloured; ${allows} ${orList(rest)}.`, { value: 'recoloured', expected: allowed.join(', ') });
       } else {
-        const drawnAs: PartnerKitTreatmentV1 = recolour === 'mono' ? 'mono' : 'colour';
-        if (!allowed.includes(drawnAs)) {
-          add(mark, 'treatment', drawnAs, `${company}'s mark is drawn in ${TREATMENT_WORDS[drawnAs]}; the kit allows ${orList(rest)}.`, { value: drawnAs, expected: allowed.join(', ') });
+        // A colour modifier decides; else the logo's own slots, and a partner's logo is taken as full colour.
+        // A reversed logo is not measured, as the `reverse` note says.
+        const slots: PartnerKitTreatmentV1[] = recolour === 'mono' ? ['mono'] : (set.treatmentsOf?.(base) ?? ['colour']).filter((t) => t !== 'reverse');
+        const drawnAs = slots[0];
+        if (drawnAs && !slots.some((t) => allowed.includes(t))) {
+          add(mark, 'treatment', drawnAs, `${company}'s mark is drawn in ${TREATMENT_WORDS[drawnAs]}; ${allows} ${orList(rest)}.`, { value: drawnAs, expected: allowed.join(', ') });
         }
       }
       if (!allowed.includes('on-photo')) {
@@ -807,7 +856,7 @@ export function checkGuestMarks(boxes: unknown, kit: Pick<PartnerKitV1, 'label' 
           const ground = groundOf(mark, region);
           if (ground === 'budget') overBudget = true;
           else if (ground.photo) {
-            add(mark, 'treatment', 'on-photo', `${company}'s mark sits on a photo; the kit allows ${orList(rest)}.`, { value: 'on-photo', expected: allowed.join(', '), related: ground.photo.id ? [ground.photo.id] : [] });
+            add(mark, 'treatment', 'on-photo', `${company}'s mark sits on a photo; ${allows} ${orList(rest)}.`, { value: 'on-photo', expected: allowed.join(', '), related: ground.photo.id ? [ground.photo.id] : [] });
           } else if (ground.doubt) note(ground.unmodelled ? 'ground-unmodelled' : 'ground');
         }
       }
@@ -861,5 +910,5 @@ export function checkGuestMarks(boxes: unknown, kit: Pick<PartnerKitV1, 'label' 
   const order: GuestMarkUnmeasuredCode[] = ['not-drawn', 'size', 'size-unmodelled', 'clear-space', 'clear-space-unmodelled', 'ground', 'ground-unmodelled', 'treatment', 'treatment-unmodelled', 'surface', 'work-limit'];
   for (const code of order) if (count[code]) said.push({ code, count: count[code] });
   if (dropped) said.push({ code: 'findings-limit', count: dropped, limit: MAX_FINDINGS });
-  return { findings, checked: { marks: marks.length, rules: checkedRules }, unmeasured: said, notMeasured: said.map(guestUnmeasuredText) };
+  return { findings, checked: { marks: marks.length, rules: checkedRules }, unmeasured: said, notMeasured: said.map((entry) => unmeasuredText(entry, own)) };
 }

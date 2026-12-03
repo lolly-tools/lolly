@@ -201,15 +201,20 @@ test('the mapping step proposes a scale for each group of numbered colours it ha
   assert.deepEqual(proposeScales(fixture('no-map')), []);
 });
 
-test('a mapping may carry scales; the proposal does not offer them yet, so earlier mappings apply as before', () => {
+test('the proposal offers scales unkept, so applying it as offered declares none until a person keeps one', () => {
   const doc = fixture('scales');
   const proposal = proposeTokenMapping(doc);
-  assert.equal('scales' in proposal, false);
+  assert.deepEqual(proposal.scales?.map(scale => [scale.id, scale.keep]), [['reef', false]]);
+  assert.equal('scales' in proposeTokenMapping(fixture('no-map')), false, 'a file with no numbered colours gets no field');
   const plain = applyTokenMapping(doc, proposal);
   assert.ok(plain.ok, JSON.stringify(plain));
   assert.deepEqual(readScales(plain.doc).scales.map(scale => scale.id), ['tide']);
+  const withoutField = { colourRoles: proposal.colourRoles, mode: proposal.mode, fonts: proposal.fonts };
+  const earlier = applyTokenMapping(doc, withoutField);
+  assert.ok(earlier.ok && plain.ok);
+  assert.deepEqual(earlier.doc, plain.doc, 'a mapping saved before scales existed applies as before');
 
-  const edited = { ...proposal, scales: proposeScales(doc).map(scale => ({ ...scale, keep: true })) };
+  const edited = { ...proposal, scales: proposal.scales!.map(scale => ({ ...scale, keep: true })) };
   const read = readTokenMapping(JSON.parse(JSON.stringify(edited)));
   assert.deepEqual(read.scales?.map(scale => [scale.id, scale.steps, scale.colours]), [['reef', ['color.reef.100', 'color.reef.300', 'color.reef.500'], []]]);
   const applied = applyTokenMapping(doc, edited);
@@ -244,4 +249,34 @@ test('a real host answers inspect() with scales and conforms', async () => {
   assert.equal(nearestScaleStep(inspection.scales![0], '#4b7e9c')?.path, 'color.ramp.tide.4');
   const plain = await createCliBridge({ dom: window as never, profile: {}, tokensDocument: fixture('no-map') } as never) as HostV1;
   assert.equal('scales' in await plain.tokens!.inspect!(), false);
+});
+
+test('lolly system import --dry-run --json lists the offered scales; keeping one in --map declares the scale', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { mkdtemp, readFile, rm, writeFile } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'lolly-scales-'));
+  const source = new URL('./fixtures/tokens/harbour-scales.json', import.meta.url).pathname;
+  const run = (args: string[], state: string) => spawnSync(process.execPath, ['shells/cli/bin/lolly.ts', 'system', 'import', source, ...args], {
+    cwd: new URL('..', import.meta.url), encoding: 'utf8', timeout: 60_000,
+    env: { ...process.env, LOLLY_PROFILE: 'lolly-start', LOLLY_STATE_DIR: join(dir, state), NO_COLOR: '1' },
+  });
+  const stored = async (state: string): Promise<Rec> => JSON.parse(await readFile(join(dir, state, 'design-systems', 'harbour-scales', 'tokens.json'), 'utf8'));
+  try {
+    const dry = run(['--dry-run', '--json'], 'dry');
+    assert.equal(dry.status, 0, dry.stderr);
+    const mapping = JSON.parse(dry.stdout).result.mapping as { scales: Array<{ id: string; keep: boolean; steps: string[] }> };
+    assert.deepEqual(mapping.scales.map(scale => [scale.id, scale.keep, scale.steps.length]), [['reef', false, 3]]);
+    const suggested = run(['--map=suggested', '--json'], 'suggested');
+    assert.equal(suggested.status, 0, suggested.stderr);
+    assert.deepEqual(readScales(await stored('suggested')).scales.map(scale => scale.id), ['tide']);
+    const map = join(dir, 'map.json');
+    await writeFile(map, JSON.stringify({ ...JSON.parse(dry.stdout).result.mapping, scales: mapping.scales.map(scale => ({ ...scale, keep: true })) }));
+    const kept = run([`--map=${map}`, '--json'], 'kept');
+    assert.equal(kept.status, 0, kept.stderr);
+    assert.deepEqual(readScales(await stored('kept')).scales.map(scale => scale.id), ['tide', 'reef']);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

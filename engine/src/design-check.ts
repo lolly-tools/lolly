@@ -154,7 +154,7 @@ export function brandFindingMessage(finding: BrandFinding): string {
     return `“${name}”: the ${field} could not be compared with the selected design system.`;
   if (finding.kind === 'asset')
     return `“${name}”: this image is outside the design system’s declared asset IDs. It may be intentional.`;
-  // A colour's second value (plan 381). The app's rows do not show this sentence yet.
+  // A colour's second value (plan 381), in the words the app's brand rows use.
   if (finding.kind === 'color' && finding.alternateOf) {
     const { name: colour, source } = finding.alternateOf;
     return source

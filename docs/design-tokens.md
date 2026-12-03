@@ -107,6 +107,8 @@ Two choices keep Lolly compatible with Penpot while serving print:
 
 A **scale** is a brand role with `group: "scale"` whose token resources are its steps in order, such as `color.ramp.tide.1` to `color.ramp.tide.5`. `host.tokens.inspect()` returns each declared scale with its steps' values, and `nearestScaleStep` in the engine picks the declared step closest to a colour.
 
+A design system states the rules for its own marks under `$extensions["com.suse.lolly"].marks`, one entry per logo identity (`default` for `asset.logo.<variant>`). Each entry takes a partner kit's three rules: `clearSpace` in mark heights, `minSize` in `px` or `mm`, and the `treatments` allowed. It can also list the `forms` that exist, each with any rule it changes (`"symbol": { "minSize": { "px": 24 } }`), and a `source` with `reference`, `locator` and `wording`. A treatment or form the lists leave out is not part of this brand. `lolly check` measures the marks a document draws against these rules, as it measures a partner's marks against a kit, and a finding is a review. The design brief gives the rules as `logos.marks`.
+
 A `fontFamily` token holds one family or an array. An array is a stack in order of preference: `["Harbour Sans", "Arial"]` draws in Harbour Sans where that face is available and in Arial where it is not, and Lolly's own face ends every stack. The type roles are `font.brand`, `font.display`, `font.mono` and `font.italic`.
 
 ### Sets and themes

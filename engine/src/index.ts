@@ -1090,6 +1090,13 @@ export { checkPartnerKit, readPartnerKit, partnerKitLogoIds, partnerKitColoursFr
 export type { PartnerKitReadResult } from './partner-kit.ts';
 export { checkGuestMarks, guestRecolourFrom, guestUnmeasuredText } from './partner-kit-check.ts';
 export type { GuestMarkMeasure, GuestMarkReport, GuestMarkUnmeasured, GuestMarkUnmeasuredCode } from './partner-kit-check.ts';
+// 1.393 (plan 381): a design system's own mark rules, measured as a partner kit's are.
+export { checkMarkSet, ownUnmeasuredText } from './partner-kit-check.ts';
+export type { MarkSet } from './partner-kit-check.ts';
+export { readMarkRules, ownLogoSlots, MAX_MARK_IDENTITIES, DEFAULT_MARK_IDENTITY } from './mark-rules.ts';
+export type { MarkRulesV1, MarkRuleProblem, MarkRulesReading, OwnLogoSlot } from './mark-rules.ts';
+export { checkOwnMarks } from './own-marks.ts';
+export type { OwnMarkReport } from './own-marks.ts';
 // The design brief and the Design house rules (plan 291 W3): the context plus the pack's
 // pairings, type, logos, icons, media, master and machine-checkable rules.
 export { designBrief, brandCheckCatalog } from './design-brief.ts';

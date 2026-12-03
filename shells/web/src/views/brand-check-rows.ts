@@ -17,6 +17,13 @@ function findingText(f: BrandFinding): string {
   if (f.kind === 'coverage') return t('No readable composition was available for brand checks.');
   if (f.status === 'unknown') return tRaw('“{name}”: the {field} could not be compared with the selected design system.', { name: f.label, field });
   if (f.kind === 'asset') return tRaw('“{name}”: this image is outside the design system’s declared asset IDs. It may be intentional.', { name: f.label });
+  // A colour's second value (plan 381): the colour it belongs to and where the value comes from.
+  if (f.kind === 'color' && f.alternateOf) {
+    const words = { name: f.label, field, value: f.value ?? '', colour: f.alternateOf.name, suggestion: f.suggestion ?? '' };
+    return f.alternateOf.source
+      ? tRaw('“{name}”: {field} {value} is the “{source}” value of {colour}. Suggested: {suggestion}.', { ...words, source: f.alternateOf.source })
+      : tRaw('“{name}”: {field} {value} is another value of {colour}. Suggested: {suggestion}.', words);
+  }
   return tRaw('“{name}”: {field} {value} is outside this design system. Suggested: {suggestion}.', { name: f.label, field, value: f.value ?? '', suggestion: f.suggestion ?? '' });
 }
 /** A treatment in a sentence a person reads. */
