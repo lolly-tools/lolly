@@ -18,6 +18,7 @@ import {
   type BrandPageFontInputV1, type BrandPageInputV1, type BrandPageOutlineV1, type BrandPageSkillInputV1,
 } from '../../../../../engine/src/brand-page.ts';
 import { redistribution } from '../../../../../engine/src/asset-rights.ts';
+import { fontFromSharedRoot } from '../../../../../engine/src/font-assets.ts';
 import { baselineBrandSkill } from '../../../../../engine/src/brand-skill.ts';
 import { designBrief, type DesignBriefAssetV1 } from '../../../../../engine/src/design-brief.ts';
 import { DEFAULT_DESIGN_SYSTEM_ID, SHIPPED_DESIGN_SYSTEM_ID } from '../../../../../engine/src/design-system.ts';
@@ -153,7 +154,8 @@ async function readFonts(host: BrandPageHost, refs: readonly AssetRef[], held: B
   const { assets } = host;
   const out: BrandPageFontInputV1[] = [];
   for (const ref of refs) {
-    if (ref.type !== 'font' || !FONT_FORMATS.has(ref.format) || !assets.bytes) continue;
+    // A shared root's stand-in faces (plan 376) are not the design system's typefaces.
+    if (ref.type !== 'font' || !FONT_FORMATS.has(ref.format) || !assets.bytes || fontFromSharedRoot(ref)) continue;
     const meta = metaOf(ref);
     const family = typeof meta.family === 'string' ? meta.family : nameOf(ref);
     if (!family) continue;

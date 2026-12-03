@@ -363,3 +363,20 @@ test('a hosted catalog does not copy a companion system font or a font reference
   await r.registry.setActive(rec.id);
   assert.equal((await hostedPackFonts(r.db))!.rows.length, 1);
 });
+
+test('a hosted system keeps a shared root\'s stand-in faces online, fetched only on first use (plan 376)', async () => {
+  const r = await rig();
+  const own = fontRow('open', { license: 'OFL-1.1' });
+  const standIn = { ...fontRow('arimo', { license: 'OFL-1.1' }), id: 'community/font/arimo',
+    formats: [{ format: 'ttf', url: '/catalog/packs/stand-in-fonts/arimo.ttf', checksum: fontChecksum }] };
+  standIn.meta = { ...standIn.meta, family: 'Arimo' };
+  const requests: string[] = [];
+  stubFetch(fontRoutes([own, standIn]), requests);
+  const rec = await addHostedDesignSystem(r.host as unknown as Parameters<typeof addHostedDesignSystem>[0], BASE);
+  assert.deepEqual((await r.assets._exportUserAssets()).filter(asset => asset.type === 'font').map(asset => asset.meta?.from), ['acme/font/open']);
+  assert.equal(requests.filter(url => url.includes('/catalog/packs/')).length, 0, 'the stand-in file is not copied ahead');
+  await r.registry.setActive(rec.id);
+  const hosted = (await hostedPackFonts(r.db))!;
+  assert.equal(hosted.rows.length, 2);
+  assert.deepEqual([...hosted.local.keys()], ['acme/font/open']);
+});

@@ -235,6 +235,8 @@ export interface SvgIrFont {
   /** Sibling subsets of the same family, for characters `url` doesn't cover; a `fill`
    *  face draws only what the faces before it cannot (fallback-fonts.ts). */
   fallbacks?: Array<{ fontUrl: string; variations?: string[]; fill?: boolean; face?: { family: string } }>;
+  /** The family that draws in place of `face`, which has no file, as a font row gives (plan 376). */
+  standIn?: string;
 }
 
 /** A run no font can draw, as the walk asks the host for a picture of the run. Lengths

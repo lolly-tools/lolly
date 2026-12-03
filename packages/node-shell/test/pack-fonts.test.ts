@@ -10,7 +10,8 @@ import { spawnSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
 import { unzipSync } from 'fflate';
 import { contentRoots } from '../src/content-roots.ts';
-import { readNodeFontTable, tableFont, packStaticFace, readPackFontFaces } from '../src/pack-fonts.ts';
+import { readNodeFontTable, tableFont, tableStandIn, packStaticFace, readPackFontFaces } from '../src/pack-fonts.ts';
+import { createTextReport, textReportLines, textReportMissingFiles } from '../../../engine/src/export-text-report.ts';
 import { createNodeTextAPI } from '../src/text.ts';
 import { measureTextNode, measureFontsFromTokens } from '../src/text-measure.ts';
 import { createNodeDesignSystem, addNodeDesignResources, activateNodeDesignSystem, exportActiveDesignSystem } from '../src/design-systems.ts';
@@ -163,4 +164,93 @@ test('CLI check and compose measure the declared pack face', t => {
   assert.ok(result.report.slides[0].fit.length > 0);
   assert.ok(result.report.slides[0].fit.every((fit: { lines: number }) => fit.lines > 0));
   assert.doesNotMatch(JSON.stringify(result.report), /No font file|font\.unavailable/);
+});
+
+// Plan 376 M5: a face with no file. Harbour Sans is an invented face (the Outfit file under
+// another name) that a fixture pack gives as the stand-in for Arial and Helvetica.
+function standInFixture(t: TestContext): string {
+  const root = fixture(t);
+  writeFileSync(join(root, 'catalog/fonts/harbour.ttf'), bytes);
+  const standIn = { ...faceRow('Harbour Sans', '/catalog/fonts/harbour.ttf'), id: 'demo/font/harbour-sans' };
+  standIn.meta = { ...standIn.meta, standsInFor: ['Arial', 'Helvetica'] } as typeof standIn.meta;
+  // Helvetica has a file of its own, so the stand-in is not used for Helvetica.
+  const helvetica = { ...faceRow('Helvetica', '/catalog/fonts/face.ttf'), id: 'demo/font/helvetica' };
+  writeFileSync(join(root, 'catalog/assets/index.json'), JSON.stringify({ assets: [faceRow(), standIn, helvetica] }));
+  return root;
+}
+
+test('the three cases in the terminal: a file, a stand-in, neither', async t => {
+  const root = standInFixture(t);
+  const host = createNodeTextAPI({ repoRoot: root });
+  assert.deepEqual(await host.fontUrl!('Outfit', { weight: 600 }), { url: '/catalog/fonts/face.ttf', variations: ['wght=600'] });
+  assert.deepEqual(await host.fontUrl!('Helvetica'), { url: '/catalog/fonts/face.ttf', variations: ['wght=400'] }, 'a family with its own file keeps it');
+  assert.deepEqual(await host.fontUrl!('Arial', { weight: 700 }), { url: '/catalog/fonts/harbour.ttf', variations: ['wght=700'], standIn: 'Harbour Sans' });
+  assert.equal(await host.fontUrl!('Arial', { italic: true }), null, 'the stand-in has no italic, so an italic run keeps its fallback');
+  assert.equal(await host.fontUrl!('Georgia'), null);
+  const table = await readNodeFontTable(root);
+  assert.equal(tableFont(table, 'Arial'), undefined, 'the table lookup a pack face answers is the family\'s own');
+  assert.deepEqual(tableStandIn(table, 'Arial'), { url: '/catalog/fonts/harbour.ttf', variations: ['wght=400'], standIn: 'Harbour Sans' });
+  assert.equal(tableStandIn(table, 'Georgia'), undefined);
+
+  const measured = await measureTextNode({ text: 'Harbour Shire Water', font: 'Arial', weight: 650, size: 32, width: 420 }, { repoRoot: root });
+  assert.equal(measured.font.file, '/catalog/fonts/harbour.ttf', 'measure reads the stand-in an export draws');
+
+  const dom = new JSDOM(`<!DOCTYPE html><body><svg xmlns="http://www.w3.org/2000/svg">
+    <text font-family="Outfit" font-size="32" x="0" y="40">Harbour</text>
+    <text font-family="Arial, sans-serif" font-size="32" x="0" y="80">Shire</text>
+    <text font-family="Arial" font-weight="700" font-size="32" x="0" y="120">Water</text>
+    <text font-family="Georgia" font-size="32" x="0" y="160">Northwind</text>
+  </svg></body>`);
+  t.after(() => dom.window.close());
+  const report = createTextReport('outline');
+  const result = await outlineSvgText(dom.window.document.querySelector('svg')!, { text: host } as Parameters<typeof outlineSvgText>[1], { textReport: report });
+  assert.equal(result.outlined, 3);
+  assert.deepEqual(result.fallbacks.map(f => f.text), ['Northwind'], 'no file and no stand-in keeps today\'s live text and its warning');
+  assert.deepEqual(report.report().faces.map(f => [f.asked, f.drawn, f.how, f.runs]), [
+    ['Arial', 'Harbour Sans', 'outlined', 2], ['Georgia', 'Georgia', 'live', 1], ['Outfit', 'Outfit', 'outlined', 1],
+  ]);
+  assert.deepEqual(textReportLines(report.report()), ['Arial is drawn with Harbour Sans, the stand-in this design system gives.']);
+  assert.deepEqual(textReportMissingFiles(report.report()), [], 'a strict run accepts a stand-in');
+});
+
+test('CLI check reports a family with no file and a family drawn by its stand-in', t => {
+  const root = standInFixture(t);
+  const tokenFile = join(root, 'tokens.json');
+  writeFileSync(tokenFile, JSON.stringify({ font: { brand: { $type: 'fontFamily', $value: ['Arial', 'sans-serif'] } } }));
+  const document = join(root, 'document.json');
+  writeFileSync(document, JSON.stringify({ boxes: [
+    { id: 'page', kind: 'frame', x: 0, y: 0, w: 800, h: 600 },
+    { id: 'title', kind: 'text', frame: 'page', x: 20, y: 20, w: 600, h: 100, text: 'Harbour', font: 'sans', fontSize: 32 },
+    { id: 'kept', kind: 'text', frame: 'page', x: 20, y: 140, w: 600, h: 100, text: 'Shire', font: 'Outfit', fontSize: 32 },
+    { id: 'missing', kind: 'text', frame: 'page', x: 20, y: 260, w: 600, h: 100, text: 'Water', font: 'Georgia', fontSize: 32 },
+  ] }));
+  const checked = spawnSync(process.execPath, ['shells/cli/bin/lolly.ts', 'check', document, '--browser=off', `--file=${tokenFile}`, '--json'], {
+    cwd: ROOT, env: { ...process.env, LOLLY_ROOT: root }, encoding: 'utf8', timeout: 90_000,
+  });
+  assert.ok(checked.status === 0 || checked.status === 5, checked.stderr);
+  const findings = (JSON.parse(checked.stdout).result.findings as Array<{ code: string; severity: string; layerId?: string; message: string }>)
+    .filter(f => f.code.startsWith('brand.font.') && !f.code.endsWith('.review') && !f.code.endsWith('.unknown'));
+  assert.deepEqual(findings.map(f => [f.code, f.severity, f.layerId, f.message]), [
+    ['brand.font.stand-in', 'info', 'title', 'Arial is drawn with Harbour Sans, the stand-in this design system gives.'],
+    ['brand.font.no-file', 'warn', 'missing', 'Georgia has no font file in this design system.'],
+  ]);
+});
+
+test('a family drawn by the shared stand-in root says Lolly supplies the face', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'stand-in-check-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const tokenFile = join(dir, 'tokens.json');
+  writeFileSync(tokenFile, JSON.stringify({ font: { brand: { $type: 'fontFamily', $value: ['Arial', 'sans-serif'] } } }));
+  const document = join(dir, 'document.json');
+  writeFileSync(document, JSON.stringify({ boxes: [
+    { id: 'page', kind: 'frame', x: 0, y: 0, w: 800, h: 600 },
+    { id: 'title', kind: 'text', frame: 'page', x: 20, y: 20, w: 600, h: 100, text: 'Harbour', font: 'sans', fontSize: 32 },
+  ] }));
+  // The real tree: every profile mounts community/stand-in-fonts.
+  const checked = spawnSync(process.execPath, ['shells/cli/bin/lolly.ts', 'check', document, '--browser=off', `--file=${tokenFile}`, '--json'], {
+    cwd: ROOT, env: { ...process.env, LOLLY_PROFILE: 'lolly-start', LOLLY_STATE_DIR: join(dir, 'state') }, encoding: 'utf8', timeout: 90_000,
+  });
+  assert.ok(checked.status === 0 || checked.status === 5, checked.stderr);
+  const findings = JSON.parse(checked.stdout).result.findings as Array<{ code: string; message: string }>;
+  assert.deepEqual(findings.filter(f => f.code === 'brand.font.stand-in').map(f => f.message), ['Arial is drawn with Arimo, a stand-in Lolly supplies.']);
 });

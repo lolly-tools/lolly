@@ -26,7 +26,7 @@
  * about IndexedDB user fonts, neither of which exists in this process.
  */
 
-import { recordTextEmission } from '@lolly-tools/node-shell/text-report-emission';
+import { fontStandInOf, recordTextEmission } from '@lolly-tools/node-shell/text-report-emission';
 import type { TextReportBuilder } from '@lolly/engine';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { physicalTextAnchor } from '@lolly-tools/node-shell/text-svg';
@@ -249,7 +249,8 @@ export async function outlineSvgText(
     path.setAttribute('transform', `${own ? own + ' ' : ''}translate(${round(tx)} ${round(y)})`);
     el.replaceWith(path);
     result.outlined++;
-    recordTextEmission(opts.textReport, asked, 'outlined', { face: { family: named[at]! },
+    const standIn = fontStandInOf(font);
+    recordTextEmission(opts.textReport, asked, 'outlined', { face: { family: named[at]! }, ...(standIn ? { standIn } : {}),
       fallbacks: fill?.fallbacks.map(f => ({ face: { family: f.face?.family ?? faceByUrl.get(f.fontUrl) ?? named[at]! } })) }, shaped);
     if (fill) result.filled.push(...fill.uses);
   }

@@ -48,6 +48,7 @@ import { designPaperSizeFindings, hasDesignResponsive } from '@lolly/engine';
 import { createHash } from 'node:crypto';
 import {
   brandCheckCatalog,
+  brandCheckFontFamilies,
   checkBrandDesign,
   checkDesignHouseRules,
   checkFidelity,
@@ -109,6 +110,27 @@ function fidelityNote(compared: { complete: boolean; fidelity: CheckFidelityV1 }
     (excepted ? ` ${excepted === 1 ? '1 string is recorded as a deliberate edit' : `${excepted} strings are recorded as deliberate edits`} (excepted, not passed).` : '') +
     (compared.complete ? '' : ' The comparison stopped at one of its limits, so the family is partial (see fidelity.coverage.partial).')
   );
+}
+
+/**
+ * What this host draws each family with (plan 376), keyed in lower case: its own font file
+ * (`{}`), the stand-in a font row gives (`{ standIn }`), or no file at all (`null`). The
+ * same lookup an export makes, so `brand.font.no-file` and `brand.font.stand-in` say what
+ * an export of the document would draw.
+ */
+async function fontFilesFor(families: readonly string[]): Promise<Map<string, { standIn?: string; shared?: boolean } | null> | undefined> {
+  if (!families.length) return undefined;
+  const [{ createNodeTextAPI }, { repoRoot }, { fontStandInOf }, { fontFromSharedRoot }] = await Promise.all([
+    import('./text.ts'), import('./repo-root.ts'), import('./text-report-emission.ts'), import('../../../engine/src/font-assets.ts')]);
+  const text = createNodeTextAPI({ repoRoot: repoRoot() });
+  if (!text.fontUrl) return undefined;
+  const out = new Map<string, { standIn?: string; shared?: boolean } | null>();
+  for (const family of families) {
+    const font = await text.fontUrl(family) ?? await text.fontUrl(family, { italic: true });
+    const standIn = fontStandInOf(font);
+    out.set(family.toLowerCase(), font ? (standIn ? { standIn, ...(fontFromSharedRoot(font) ? { shared: true } : {}) } : {}) : null);
+  }
+  return out;
 }
 
 /** The CHECK_EXIT values, restated so this module needs no runtime import from core's contract file. */
@@ -1374,8 +1396,10 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
       for (const theme of checkThemes) {
         const boxes = inTheme(theme);
         const brand = await guarded(opts.signal, async () => {
+          const fontFiles = await fontFilesFor(brandCheckFontFamilies(boxes, ds.doc, theme ? { theme } : {}));
           const result = checkBrandDesign(boxes, ds.doc, {
             ...(theme ? { theme } : {}),
+            ...(fontFiles ? { fontFiles } : {}),
             // Every theme and treatment id that resolves: the colourway looks, then the palettes'.
             ...brandCheckCatalog(opts.catalog ? withColourwayLooks(opts.catalog, ds.doc) : null),
             // The partner kit's colours and logos are the guest's own, not off-brand values.

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import Ajv from 'ajv/dist/2020.js';
-import { fontFacesFromAssets, fontRedistribution, selectFontFaces } from '../engine/src/font-assets.ts';
+import { fontFacesFromAssets, fontFromSharedRoot, fontRedistribution, fontStandIn, fontStandInNotice, fontStandIns, selectFontFaces } from '../engine/src/font-assets.ts';
 
 const row = (id = 'demo/font/northwind', meta: Record<string, unknown> = {}) => ({
   id, type: 'font', version: '1.0.0', tier: 'catalog', license: 'OFL-1.1',
@@ -116,4 +116,59 @@ test('unreadable or partial font rights are held, and structured declarations re
   assert.equal(gate.travels, true);
   assert.deepEqual(gate.notices, ['Northwind notice']);
   assert.equal(fontRedistribution({ ...facts, brandLock: true }).kind, 'policy');
+});
+
+// Plan 376 M5: a face with no file.
+const standIn = (id: string, family: string, standsInFor: unknown, url = `/catalog/fonts/${id.split('/').pop()}.ttf`, style = 'normal') => ({
+  ...row(id, { family, standsInFor, style }), formats: [{ format: 'ttf', url, checksum: 'sha256-fixture' }],
+});
+
+test('a row lists the families it stands in for; an unreadable list refuses the row and keeps its siblings', () => {
+  const good = standIn('demo/font/harbour-sans', 'Harbour Sans', ['Arial', 'arial', 'Harbour Sans', 'Helvetica']);
+  const { faces, refused } = fontFacesFromAssets([good]);
+  assert.deepEqual(refused, []);
+  assert.deepEqual(faces[0]!.standsInFor, ['Arial', 'Helvetica'], 'repeats and the face\'s own family are dropped');
+  assert.equal(fontFacesFromAssets([row()]).faces[0]!.standsInFor, undefined, 'a row with no list carries none');
+  for (const list of ['Arial', [], [42], ["Arial';x"], Array.from({ length: 17 }, (_, i) => `Face ${i}`)]) {
+    const bad = standIn('demo/font/bad', 'Harbour Sans', list);
+    const result = fontFacesFromAssets([bad, row()]);
+    assert.deepEqual(result.refused, [{ row: bad, reason: 'standsInFor' }], JSON.stringify(list));
+    assert.equal(result.faces.length, 1);
+  }
+  assert.equal(validate({ ...good, version: '1.0.0', tier: 'catalog' }), true, JSON.stringify(validate.errors));
+  assert.equal(validate({ ...standIn('demo/font/bad', 'Harbour Sans', ["Arial';x"]), version: '1.0.0', tier: 'catalog' }), false);
+});
+
+test('the three cases: a family with a file, a family with a stand-in, a family with neither', () => {
+  const faces = fontFacesFromAssets([
+    row(),
+    standIn('demo/font/harbour-sans', 'Harbour Sans', ['Arial', 'Northwind']),
+    standIn('demo/font/harbour-sans-italic', 'Harbour Sans', ['Arial'], undefined, 'italic'),
+  ]).faces;
+  assert.equal(fontStandIn(faces, 'Northwind'), undefined, 'a family with a file draws its own file');
+  const arial = fontStandIn(faces, ' arial ')!;
+  assert.equal(arial.asked, 'Arial');
+  assert.equal(arial.family, 'Harbour Sans');
+  assert.deepEqual(arial.faces.map(face => face.id), ['demo/font/harbour-sans-italic', 'demo/font/harbour-sans'], 'in table order');
+  assert.equal(arial.shared, false);
+  assert.equal(fontStandIn(faces, 'Times New Roman'), undefined, 'no file and no stand-in');
+  assert.equal(fontStandInNotice('Arial', 'Harbour Sans'), 'Arial is drawn with Harbour Sans, the stand-in this design system gives.');
+  assert.equal(fontStandInNotice('Arial', 'Arimo', true), 'Arial is drawn with Arimo, a stand-in Lolly supplies.', 'a shared root\'s face is one Lolly supplies');
+});
+
+test('a design system\'s own stand-in comes before a shared root\'s, then families in name order, on every host', () => {
+  const shared = standIn('community/font/arimo', 'Arimo', ['Arial', 'Helvetica'], '/catalog/packs/stand-in-fonts/arimo.woff2');
+  const own = standIn('demo/font/harbour-sans', 'Harbour Sans', ['Arial']);
+  const second = standIn('demo/font/bay-sans', 'Bay Sans', ['Arial']);
+  assert.equal(fontFromSharedRoot(shared.formats[0]!), true);
+  assert.equal(fontFromSharedRoot({ url: 'https://instance.invalid/catalog/packs/stand-in-fonts/arimo.woff2' }), true);
+  assert.equal(fontFromSharedRoot(own.formats[0]!), false);
+  const orders = [[shared, own, second], [second, own, shared], [own, shared, second]];
+  for (const rows of orders) {
+    const items = fontStandIns(fontFacesFromAssets(rows).faces);
+    assert.deepEqual(items.map(item => [item.asked, item.family, item.shared]), [['Arial', 'Bay Sans', false], ['Helvetica', 'Arimo', true]]);
+  }
+  // A family the table has a file for never takes a stand-in, whoever offers one.
+  const withArial = fontFacesFromAssets([shared, row('demo/font/arial', { family: 'Arial' })]).faces;
+  assert.deepEqual(fontStandIns(withArial).map(item => item.asked), ['Helvetica']);
 });

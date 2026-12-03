@@ -14,7 +14,8 @@
  * web-shell driver) live in @lolly-tools/node-shell, shared with the TUI.
  */
 import type { JSDOM } from 'jsdom';
-import { serializeUrlState, serializeHdr, HDR_DEFAULTS, isToolUrl } from '@lolly/engine';
+import { serializeUrlState, serializeHdr, HDR_DEFAULTS, isToolUrl, textReportStandInLines } from '@lolly/engine';
+import type { ExportTextReport } from '@lolly-tools/core/host-v1';
 import { eligibleForResvgPng, rasterizeTierAPng, rasterizeSvgToRgba, pxDims, svgExportSize, drawnRootSvg } from '@lolly-tools/node-shell/raster';
 import type { DeepHdrRequest } from '@lolly-tools/node-shell/raster';
 import { acceptedRoute } from '@lolly-tools/node-shell/export-route';
@@ -168,13 +169,24 @@ export async function renderRaster(opts: {
   // credential records the acceptance. A refusal that would be wrong still goes to Tier B.
   let refused: ResvgRefusal[] | null = null;
   const accept = !!opts.allowBrowserFree;
+  // A PNG drawn here draws a family with no file in its stand-in, as the SVG it is drawn
+  // from does: the same notice, said once for each family (plan 376).
+  const reports: ExportTextReport[] = [];
+  const onTextReport = (report: ExportTextReport): void => { reports.push(report); };
+  const sayStandIns = async (): Promise<void> => {
+    if (!reports.some(report => textReportStandInLines(report).length)) return;
+    const { nodeStandInFromLolly } = await import('@lolly-tools/node-shell/pack-fonts');
+    const fromLolly = await nodeStandInFromLolly();
+    for (const line of new Set(reports.flatMap(report => textReportStandInLines(report, fromLolly)))) note(line);
+  };
   if (!sampled && !floatEditing && manifest.id === 'design' && fmt === 'png') {
-    const still = await renderDesignStill(runtime, dom, dims, opts.log ?? ((line) => note(`[info] ${line}`)), opts.initial, accept);
-    if (still && 'bytes' in still) return still;
+    const still = await renderDesignStill(runtime, dom, dims, opts.log ?? ((line) => note(`[info] ${line}`)), opts.initial, accept, onTextReport);
+    if (still && 'bytes' in still) { await sayStandIns(); return still; }
     if (still) refused = still.refusals;
   } else if (!sampled && !floatEditing && eligibleForResvgPng(fmt, dims)) {
-    const tierA = await tryRenderSvg(runtime, dom, dims.slide, dims, manifest, opts.tool, opts.pixelWork, opts.styles, accept);
+    const tierA = await tryRenderSvg(runtime, dom, dims.slide, dims, manifest, opts.tool, opts.pixelWork, opts.styles, accept, onTextReport);
     if (tierA && 'svg' in tierA) {
+      await sayStandIns();
       // Shared Tier-A rasteriser (node-shell): imprint, placement and the browser's PNG
       // chunks, identical to the TUI. `imprinted` reflects whether the mark was actually
       // embedded - the imprinted path returns the plain PNG (no mark) below the detection floor.
@@ -249,7 +261,7 @@ async function renderTierB(opts: Parameters<typeof renderRaster>[0], fmt: string
  * only for a page this route draws as the browser draws that page. Each decision is one line
  * through `log`, with its reason, so the renderer is never chosen silently.
  */
-async function renderDesignStill(runtime: Runtime, dom: JSDOM, dims: RenderDims & HdrStillRequest, log: (line: string) => void, initial?: Record<string, unknown>, accept = false): Promise<RasterResult | { refusals: ResvgRefusal[] } | null> {
+async function renderDesignStill(runtime: Runtime, dom: JSDOM, dims: RenderDims & HdrStillRequest, log: (line: string) => void, initial?: Record<string, unknown>, accept = false, onTextReport?: (report: ExportTextReport) => void): Promise<RasterResult | { refusals: ResvgRefusal[] } | null> {
   const { designStillDecision, designStillNote, drawDesignStill } = await import('@lolly-tools/node-shell/design-still');
   const { describeDesignExportRoute } = await import('../../../engine/src/design-export-route.ts');
   const decision = designStillDecision(process.env, undefined, accept);
@@ -273,7 +285,7 @@ async function renderDesignStill(runtime: Runtime, dom: JSDOM, dims: RenderDims 
   const uncomposed = initial && frameId ? uncomposedToolLinks(runtime.getModel() as ModelItem[], initial, frameId) : [];
   if (uncomposed.length) return toBrowser([{ code: 'tool-picture', reason: `the picture in ${uncomposed.join(', ')} is made by another tool, which this shell could not compose` }]);
   const result = await drawDesignStill({
-    exportSvg: (node, exportOpts) => runtime.export(node, 'svg', exportOpts),
+    exportSvg: (node, exportOpts) => runtime.export(node, 'svg', { ...exportOpts, ...(onTextReport ? { onTextReport } : {}) }),
     meta: () => runtime.lastExportMeta ?? null,
     page: picked?.node ?? null,
     rows: (runtime.getModel() as ModelItem[]).find((item) => item.id === 'boxes')?.value as unknown[] | undefined,
@@ -418,6 +430,7 @@ export function uncomposedToolLinks(model: readonly ModelItem[], initial: Record
  */
 async function tryRenderSvg(
   runtime: Runtime, dom: JSDOM, slide: string | null | undefined, dims: RenderDims, manifest: Manifest, tool: ToolRouteFact, pixelWork?: () => number, styles?: string | null, accept = false,
+  onTextReport?: (report: ExportTextReport) => void,
 ): Promise<{ svg: string; placement: SvgPlacement; accepted?: ResvgRefusal[] } | { refusals: ResvgRefusal[] } | null> {
   // With no browser tier to take the job, every reason is read, so the failure offers
   // --allow-browser-free only where the flag would draw the picture.
@@ -451,7 +464,7 @@ async function tryRenderSvg(
     tool, paged: !!manifest.render?.paged, accept, thorough,
     exportSvg: async ({ onDraftMark, onFillNotice }) => {
       try {
-        const blob = await runtime.export(root, 'svg', { ...svgExportSize(root, dims), onDraftMark, onFillNotice });
+        const blob = await runtime.export(root, 'svg', { ...svgExportSize(root, dims), onDraftMark, onFillNotice, ...(onTextReport ? { onTextReport } : {}) });
         return await blob.text();
       } catch {
         return null;

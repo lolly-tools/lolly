@@ -657,7 +657,7 @@ test('ENGINE_VERSION is 1.388.0', () => {
   // 1.385.0 adds gradient text, a text outline and a tiled picture to Design. Capture is unchanged.
   // 1.386.0 keeps guest-mark checks conservative for text outlines and tiled marks. Capture is unchanged.
   // 1.388.0 flows a Design grid's items across pages. Capture is unchanged.
-  assert.equal(ENGINE_VERSION, '1.387.0');
+  assert.equal(ENGINE_VERSION, '1.388.0');
 });
 
 // ─── loadTool: a ^1.54.0 tool loads against this engine ───────────────────────

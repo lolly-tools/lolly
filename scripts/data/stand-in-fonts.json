@@ -1,0 +1,43 @@
+{
+  "$comment": "Pins for the stand-in fonts in community/stand-in-fonts (plan 376, decision D5): open faces with the same letter widths as Arial, Helvetica, Times New Roman and Courier New, drawn for a design system that asks for one of those families and has no file for it. scripts/import-stand-in-fonts.ts reads each file from a sparse clone at its source's `commit`, refuses a file whose sha256 or size differs from the pin or whose own name table does not state the SIL Open Font License 1.1, converts it to WOFF2 with its outlines unchanged, and writes the fonts, one licence text per family and index.json. `standsInFor` is the list each face's row carries. `version` in a row is the font's own version (name table 5) in the catalog's three-part grammar.",
+  "sources": {
+    "gf": { "repository": "https://github.com/google/fonts", "commit": "38411257417e616c5d4daa1b9e91a3dbcebe1c2e" },
+    "tinos": { "repository": "https://github.com/googlefonts/tinos", "commit": "3b4482a99b80ea5fc75f187b1be3120a3f5905b3" }
+  },
+  "families": [
+    {
+      "family": "Arimo",
+      "project": "https://github.com/googlefonts/arimo",
+      "standsInFor": ["Arial", "Helvetica"],
+      "licence": { "source": "gf", "path": "ofl/arimo/OFL.txt", "sha256": "11cce536cd2f3864d767003af5dcd739e2e15818cf2279b6175edeadd3960992" },
+      "files": [
+        { "id": "community/font/arimo", "file": "arimo.woff2", "source": "gf", "path": "ofl/arimo/Arimo[wght].ttf", "sha256": "e43898b143ec826ac8cb4034816458a7047fbe0836558de2a1f8c6223ae3e0ca", "bytes": 496268 },
+        { "id": "community/font/arimo-italic", "file": "arimo-italic.woff2", "source": "gf", "path": "ofl/arimo/Arimo-Italic[wght].ttf", "sha256": "a80fc54fd0233c1dfe298577c4d00f5ae81d5bb83510975e473c47e699b7f4ed", "bytes": 543196 }
+      ]
+    },
+    {
+      "family": "Tinos",
+      "project": "https://github.com/googlefonts/tinos",
+      "standsInFor": ["Times New Roman"],
+      "licence": { "source": "tinos", "path": "OFL.txt", "sha256": "cb3382d4643e8b02c12e322c220a3c76a5020d667e4fd4e7c75e744cca6caa6b" },
+      "files": [
+        { "id": "community/font/tinos", "file": "tinos.woff2", "source": "gf", "path": "ofl/tinos/Tinos-Regular.ttf", "sha256": "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61", "bytes": 521588 },
+        { "id": "community/font/tinos-italic", "file": "tinos-italic.woff2", "source": "gf", "path": "ofl/tinos/Tinos-Italic.ttf", "sha256": "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91", "bytes": 565016 },
+        { "id": "community/font/tinos-700", "file": "tinos-700.woff2", "source": "gf", "path": "ofl/tinos/Tinos-Bold.ttf", "sha256": "393269dbab8899f938db19783eca5eac92eb431f7ae0ab45b8349ca895f1a06b", "bytes": 597880 },
+        { "id": "community/font/tinos-700-italic", "file": "tinos-700-italic.woff2", "source": "gf", "path": "ofl/tinos/Tinos-BoldItalic.ttf", "sha256": "a5de79f0fe863ea0954757acb3d47b3ccd0a930ce3dd5b97230cd3866790a06e", "bytes": 578976 }
+      ]
+    },
+    {
+      "family": "Cousine",
+      "project": "https://github.com/googlefonts/cousine",
+      "standsInFor": ["Courier New"],
+      "licence": { "source": "gf", "path": "ofl/cousine/OFL.txt", "sha256": "b81c4d4dc0a9f72c9155e78187316e016e2012a8102468804173dc61468b906d" },
+      "files": [
+        { "id": "community/font/cousine", "file": "cousine.woff2", "source": "gf", "path": "ofl/cousine/Cousine-Regular.ttf", "sha256": "1da22250675fc4c42fcf3a9736c44bc0570516105331443b663fd5cfbd1412fe", "bytes": 296856 },
+        { "id": "community/font/cousine-italic", "file": "cousine-italic.woff2", "source": "gf", "path": "ofl/cousine/Cousine-Italic.ttf", "sha256": "ea2a76ae3d0ece9cd59f0d30fdc08dd70e8f5f457beee5b0852a7b50c2286c7c", "bytes": 306880 },
+        { "id": "community/font/cousine-700", "file": "cousine-700.woff2", "source": "gf", "path": "ofl/cousine/Cousine-Bold.ttf", "sha256": "17c8a7245156d2253531c9e529474937b09d9f641c5ae7695c5e33f22822eef4", "bytes": 298048 },
+        { "id": "community/font/cousine-700-italic", "file": "cousine-700-italic.woff2", "source": "gf", "path": "ofl/cousine/Cousine-BoldItalic.ttf", "sha256": "848e858726fee0ae27b754e4cd6a2755209bf1428a8c91f747696d58c33906c3", "bytes": 308292 }
+      ]
+    }
+  ]
+}

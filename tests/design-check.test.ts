@@ -34,7 +34,7 @@ import {
   type HouseRuleFindingInput,
 } from '../engine/src/design-check.ts';
 import { checkFidelity, normaliseFidelityText } from '../engine/src/check-fidelity.ts';
-import { checkBrandDesign } from '../engine/src/brand-check.ts';
+import { brandCheckFontFamilies, checkBrandDesign } from '../engine/src/brand-check.ts';
 import type { HouseRuleFinding } from '../engine/src/design-house-rules.ts';
 import { inspectDesignV1 } from '../packages/core/src/design-v1.ts';
 import { CHECK_CODE_PATTERN, type CheckFindingV1, type CheckReportV1 } from '../packages/core/src/check-v1.ts';
@@ -409,4 +409,43 @@ test('the delivered Sleepwalking documents show no card, eyebrow or numbering pa
     const layout = findings.filter((f) => /^verify\.(fingernail-card|eyebrow-heading|redundant-eyebrow|decorative-numbering)/.test(f.code));
     assert.deepEqual(layout, [], name);
   }
+});
+
+// Plan 376 M5: whether a family has a file, as `lolly check` reports.
+test('brand check says which families have no font file and which draw a stand-in, once each', () => {
+  const doc = { font: {
+    brand: { $type: 'fontFamily', $value: 'Arial, Helvetica, sans-serif' },
+    display: { $type: 'fontFamily', $value: ['Northwind', 'serif'] },
+    mono: { $type: 'fontFamily', $value: 'monospace' },
+  } };
+  const boxes = [
+    { id: 'a', kind: 'text', text: 'Harbour', font: 'sans' },
+    { id: 'b', kind: 'text', text: 'Shire', font: 'sans' },
+    { id: 'c', kind: 'text', text: 'Water', font: 'display' },
+    { id: 'd', kind: 'text', text: 'Code', font: 'mono' },
+    { id: 'e', kind: 'text', text: 'Literal', font: 'Times New Roman' },
+    { id: 'f', kind: 'text', text: 'Hidden', font: 'Hidden Face', hidden: true },
+  ];
+  assert.deepEqual(brandCheckFontFamilies(boxes, doc), ['Arial', 'Northwind', 'Times New Roman'], 'generic families are the host\'s choice and are not listed');
+  const fontFiles = new Map<string, { standIn?: string } | null>([
+    ['arial', { standIn: 'Harbour Sans' }], ['northwind', {}], ['times new roman', null],
+  ]);
+  const result = checkBrandDesign(boxes, doc, { fontFiles });
+  const files = result.findings.filter((f) => f.fontFile);
+  assert.deepEqual(files.map((f) => [f.fontFile, f.layerId, f.value, f.message]), [
+    ['stand-in', 'a', 'Arial', 'Arial is drawn with Harbour Sans, the stand-in this design system gives.'],
+    ['no-file', 'e', 'Times New Roman', 'Times New Roman has no font file in this design system.'],
+  ]);
+  const lookup = designLayerLookup(boxes);
+  const [standIn, noFile] = files.map((f) => checkFindingFromBrand(f, lookup));
+  assert.deepEqual([standIn!.code, standIn!.severity, standIn!.needs, standIn!.path, standIn!.message],
+    ['brand.font.stand-in', 'info', undefined, '/boxes/0/font', 'Arial is drawn with Harbour Sans, the stand-in this design system gives.']);
+  assert.deepEqual([noFile!.code, noFile!.severity, noFile!.needs, noFile!.path], ['brand.font.no-file', 'warn', 'review', '/boxes/4/font']);
+  assert.match(standIn!.code, new RegExp(CHECK_CODE_PATTERN));
+  // Without what the host draws, the check is as it was.
+  assert.deepEqual(checkBrandDesign(boxes, doc).findings.filter((f) => f.fontFile), []);
+  assert.deepEqual(checkBrandDesign(boxes, doc, {}), checkBrandDesign(boxes, doc));
+  // A shared root's stand-in is one Lolly supplies.
+  const supplied = checkBrandDesign(boxes, doc, { fontFiles: new Map([['arial', { standIn: 'Arimo', shared: true }]]) }).findings.find((f) => f.fontFile);
+  assert.equal(supplied?.message, 'Arial is drawn with Arimo, a stand-in Lolly supplies.');
 });

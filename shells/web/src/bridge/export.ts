@@ -359,7 +359,7 @@ async function renderFormat(node: Element, format: string, opts: ExportOpts = {}
 }
 
 async function renderPreparedFormat(node: Element, format: string, opts: ExportOpts = {}): Promise<Blob> {
-  const { sink: textReport, finish: finishTextReport } = beginTextReport(format, opts, _exportNotice);
+  const { sink: textReport, finish: finishTextReport } = beginTextReport(format, opts, _exportNotice, node);
   opts = { ...opts, _textReport: textReport };
   // Fresh imprint sink per format render (so each zip member - which re-enters
   // here - starts with applied=false; a marked earlier member can't make a later

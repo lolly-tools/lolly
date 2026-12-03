@@ -125,6 +125,7 @@ import { activeNodeDesignSystem, readActiveDesignSystemTokens } from '@lolly-too
 import { familyStack, numericWeight, outlineSvgText } from './svg-outline.ts';
 import { nodeFillChain } from '@lolly-tools/node-shell/fallback-fonts-node';
 import { fillNotice, type FillUse } from '@lolly-tools/node-shell/fallback-fonts';
+import { fontStandInOf } from '@lolly-tools/node-shell/text-report-emission';
 import { unavailableHere } from './exit-codes.ts';
 import { cliAudioFailureReporter, cliAudioRunReporter } from './song-report.ts';
 const REPO_ROOT = repoRoot();
@@ -152,18 +153,20 @@ function cliResolveFont(host: HostV1, onFill?: (uses: FillUse[]) => void): (styl
       const font = await text.fontUrl(families[i]!, { weight, italic });
       if (!font) continue;
       // Characters the family cannot draw take the later families of the stack, then a
-      // fallback font for the script, so these formats can outline them too.
+      // fallback font for the script, so these formats can outline them too. A family with
+      // no file that a font row gives a stand-in for says which face drew (plan 376).
+      const standIn = fontStandInOf(font);
       const face = { family: families[i]! };
-      if (!text.characters) return { ...font, face };
+      if (!text.characters) return { ...font, face, ...(standIn ? { standIn } : {}) };
       const later = async function* () { for (const fam of families.slice(i + 1)) { const f = await text.fontUrl!(fam, { weight, italic }); if (f) yield { face: { family: fam }, fontUrl: f.url, ...(f.variations ? { variations: f.variations } : {}) }; } };
       const laterFaces: Array<{ fontUrl: string; variations?: string[]; face?: { family: string } }> = [];
       if (!/^\p{ASCII}*$/u.test(runText)) for await (const f of later()) laterFaces.push(f);
       // The run's element and its document choose between the Chinese, Japanese and Korean fonts.
       const place = { at: at ?? null, document: at?.ownerDocument?.body ?? at?.ownerDocument?.documentElement ?? null };
       const fill = await nodeFillChain((url) => text.characters!(url), [{ fontUrl: font.url, ...(font.variations ? { variations: font.variations } : {}) }], laterFaces, runText, { weight, italic, place });
-      if (!fill) return { ...font, face };
+      if (!fill) return { ...font, face, ...(standIn ? { standIn } : {}) };
       onFill?.(fill.uses);
-      return { ...font, face, fallbacks: fill.fallbacks.map(f => ({ ...f, face: f.face ?? laterFaces.find(l => l.fontUrl === f.fontUrl)?.face })) };
+      return { ...font, face, ...(standIn ? { standIn } : {}), fallbacks: fill.fallbacks.map(f => ({ ...f, face: f.face ?? laterFaces.find(l => l.fontUrl === f.fontUrl)?.face })) };
     }
     return null;
   };

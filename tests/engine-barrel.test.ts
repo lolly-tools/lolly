@@ -13,7 +13,7 @@ const EXPECTED: readonly string[] = [
   'proposeColourRoles', 'colourRoleSpecs', 'proposeFontsFromTokens', 'proposeTokenMode',
   'BrandUsageFonts', 'ColourRoleReading', 'ColourRoleProposalRow', 'ColourRoleProposal', 'ColourRoleChoice',
   'proposeTokenMapping', 'applyTokenMapping', 'readTokenMapping', 'TokenMappingProposal', 'TokenMappingResult',
-  'createTextReport', 'textReportLines', 'textReportMissingFiles', 'TextReportBuilder', 'ExportTextFace',
+  'createTextReport', 'textReportLines', 'textReportMissingFiles', 'textReportStandInLines', 'textReportWithStandIns', 'TextReportBuilder', 'ExportTextFace', 'StandInFromLolly',
   'tokenColourImportProblem',
   'readToolDefaults', 'ToolDefaultsReading',
   'sizeSetsReading', 'sizeSetsReadingOf', 'SizeSetsReading', 'SizeSetProblem',
@@ -32,7 +32,7 @@ const EXPECTED: readonly string[] = [
   // Additive partner kits (plans/82 M8): the kit reader and its two colour proposers.
   'PartnerKitReadResult', 'checkPartnerKit', 'partnerKitColoursFromInks', 'partnerKitColoursFromTokens', 'partnerKitFromBrandPage', 'partnerKitLogoIds', 'readPartnerKit',
   // Additive guest-mark checks (plans/82 M8): partner marks against their kit's rules.
-  'GuestMarkMeasure', 'GuestMarkReport', 'GuestMarkUnmeasured', 'GuestMarkUnmeasuredCode', 'checkGuestMarks', 'guestRecolourFrom', 'guestUnmeasuredText', 'BrandCheckGuestOpts',
+  'GuestMarkMeasure', 'GuestMarkReport', 'GuestMarkUnmeasured', 'GuestMarkUnmeasuredCode', 'checkGuestMarks', 'guestRecolourFrom', 'guestUnmeasuredText', 'BrandCheckGuestOpts', 'BrandCheckFontOpts',
   // Additive `_kit` (plans/82 M8): a piece's partner kit attachment in a link and a saved session.
   'formatPartnerKitParam', 'parsePartnerKitParam', 'readPartnerKitAttachment',
   // Additive colour roles (plans/352): a design system's colours in its own words.
@@ -557,6 +557,7 @@ const EXPECTED: readonly string[] = [
   'brandSystemReading',
   'brandContext',
   'checkBrandDesign',
+  'brandCheckFontFamilies',
   'contextTokens',
   'readBrandStyleEvidence',
   'summarizeBrandStyles',
@@ -1022,6 +1023,10 @@ const EXPECTED: readonly string[] = [
   'fontFacesFromAssets',
   'fontRedistribution',
   'selectFontFaces',
+  'fontStandIn',
+  'fontStandIns',
+  'fontStandInNotice',
+  'FontStandIn',
   'fontConversionTargets',
   'fontMetainfo',
   'formatZzfxmRef',

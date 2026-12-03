@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Counts decisions made by text emitters, without reading or measuring a document. */
 import type { ExportTextReport } from '@lolly-tools/core/host-v1';
+import { fontStandInNotice } from './font-assets.ts';
 
 export type ExportTextFace = ExportTextReport['faces'][number];
 export interface TextReportBuilder {
@@ -45,9 +46,49 @@ export function textReportMissingFiles(report: ExportTextReport): ExportTextFace
 
 const drawn = (f: ExportTextFace): string => `${f.runs} ${f.runs === 1 ? 'line was' : 'lines were'} drawn in ${f.drawn}.`;
 
+/**
+ * A face the design system gave for a family with no file (plan 376) is recorded with the
+ * way it drew (`outlined` or `embedded`) and the stand-in as `drawn`. The notice is said
+ * once for each pair, and a strict run does not refuse a stand-in.
+ */
+const givenStandIn = (f: ExportTextFace): boolean => f.how !== 'stand-in' && f.asked.toLowerCase() !== f.drawn.toLowerCase();
+
+/**
+ * Whether the stand-in that drew `asked` comes from a shared root, which Lolly supplies,
+ * rather than from the design system. Each shell answers from its own font table; left
+ * out, every stand-in reads as the design system's.
+ */
+export type StandInFromLolly = (asked: string, drawn: string) => boolean;
+
+/** The stand-in notices alone, for an export that draws text with no other report line (a raster). */
+export function textReportStandInLines(report: ExportTextReport, fromLolly?: StandInFromLolly): string[] {
+  const said = new Set<string>();
+  return report.faces.filter(givenStandIn).flatMap(f => {
+    const key = `${f.asked.toLowerCase()}\u0000${f.drawn.toLowerCase()}`;
+    if (said.has(key)) return [];
+    said.add(key);
+    return [fontStandInNotice(f.asked, f.drawn, fromLolly?.(f.asked, f.drawn) === true)];
+  });
+}
+
 /** The same export note in every shell: one sentence pair for each face that did not draw its own words. */
-export function textReportLines(report: ExportTextReport): string[] {
-  return report.faces.filter(f => f.how === 'stand-in').map(f => f.why === 'no-glyph'
+export function textReportLines(report: ExportTextReport, fromLolly?: StandInFromLolly): string[] {
+  return [...textReportStandInLines(report, fromLolly), ...report.faces.filter(f => f.how === 'stand-in').map(f => f.why === 'no-glyph'
     ? `${f.asked} does not have every character ${f.runs === 1 ? 'this line uses' : 'these lines use'}. ${drawn(f)}`
-    : `${f.asked} has no font file in this design system. ${drawn(f)}`);
+    : `${f.asked} has no font file in this design system. ${drawn(f)}`)];
+}
+
+/**
+ * A report from an emitter that gives the family it was asked for as the family that drew
+ * (the Design drawing operations do), with each family the host draws by a stand-in named
+ * as the stand-in. `standIn` answers for a family the host has no file for. Live text is
+ * left as it is: the file gives the asked family, and the reader's machine draws the words.
+ */
+export function textReportWithStandIns(report: ExportTextReport, standIn: (family: string) => string | undefined): ExportTextReport {
+  const sink = createTextReport(report.mode);
+  for (const f of report.faces) {
+    const family = (f.how === 'outlined' || f.how === 'embedded') && f.asked.toLowerCase() === f.drawn.toLowerCase() ? standIn(f.asked) : undefined;
+    sink.add(family ? { asked: f.asked, drawn: family, how: f.how } : f, f.runs);
+  }
+  return { ...sink.report(), hiddenText: report.hiddenText, tagged: report.tagged };
 }

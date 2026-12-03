@@ -89,6 +89,7 @@ have no upstream.
 | Unicode emoji data | `engine/src/emoji-data/` | `engine/emoji.md` | `node scripts/build-emoji-data.ts` and `build-emoji-text-data.ts` |
 | Emoji packs | `community/emoji-packs/` | `engine/emoji.md` and each pack manifest | `node scripts/import-emoji-pack.ts` |
 | Noto fallback fonts | `community/fallback-fonts/` | `scripts/data/fallback-fonts.json` | `node scripts/import-fallback-fonts.ts` |
+| Arimo, Tinos and Cousine stand-in fonts | `community/stand-in-fonts/` | `scripts/data/stand-in-fonts.json` | `node scripts/import-stand-in-fonts.ts` |
 | Noto Color Emoji font | `shells/web/public/fonts/` | its notice | by hand |
 | SUSE, SUSE Mono and Outfit fonts | `shells/web/public/fonts/`, `brands/lolly-demo/catalog/fonts/` | the OFL files beside them; the notices | by hand |
 | Lucide icon paths | tool `icon.svg` files, `shells/web/src/lib/icons.ts`, the Etiquette icons | its notice; no Lucide version was recorded | copy path data by hand; `scripts/build-etiquette-icons.ts` redraws the Etiquette set |

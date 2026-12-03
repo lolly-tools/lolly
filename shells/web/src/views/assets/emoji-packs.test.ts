@@ -33,6 +33,13 @@ test('the connected library exposes provider documents, fonts, audio and metadat
   }
   assert.equal(gridAdmits({ source: 'library', id: 'brand/tokens', type: 'tokens', format: 'json', url: '/tokens', meta: {} } as AssetRef), false, 'internal pack data stays out of the browsing grid');
 });
+
+test('a shared root\'s stand-in faces stay out of the browsing grid; the design system\'s own faces stay in (plan 376)', () => {
+  const font = (url: string) => ({ source: 'library', id: 'community/font/arimo', type: 'font', format: 'woff2', url, meta: {} } as AssetRef);
+  assert.equal(gridAdmits(font('/catalog/packs/stand-in-fonts/arimo.woff2')), false);
+  assert.equal(gridAdmits(font('https://instance.invalid/catalog/packs/stand-in-fonts/arimo.woff2')), false);
+  assert.equal(gridAdmits(font('/catalog/fonts/SUSE-Variable.ttf')), true);
+});
 const { CANONICAL_EMOJI_GLYPHS, assetRightsRows, emojiPackRows, useEmojiSet } = await import('./details-sheet.ts');
 const { thumbHtml } = await import('./thumbs.ts');
 const { haystack, matchesQuery } = await import('./filters.ts');

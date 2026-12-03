@@ -15,6 +15,7 @@ import type { ExportOpts, HostV1, IngredientCredential } from '@lolly-tools/core
 import type { DesignPageDrawing, DesignPageSvg } from '../../../engine/src/design-page-svg.ts';
 import { designOpsNodeHost } from './design-ops-host.ts';
 import { nodeExportRouteChoice } from './export-route.ts';
+import { reportWithStandIns } from './text-report-emission.ts';
 
 /** The page `node` names, its size controls and the Node host that compiles it, or the reason there is none. */
 type OpsHost = NonNullable<Awaited<ReturnType<typeof designOpsNodeHost>>>;
@@ -69,7 +70,7 @@ export async function designOpsSvgNode(node: Element | null | undefined, opts: E
   if (page.findings.length) return findingsReason(page.findings);
   // Every credentialed picture the document places rides the export's credential as an
   // ingredient, the pictures on other pages too, as on the web shell.
-  opts.onTextReport?.(textReport.report());
+  opts.onTextReport?.(await reportWithStandIns(textReport.report(), host.text));
   return { svg: page.svg, ingredients: await use.ingredients(values) };
 }
 

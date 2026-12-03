@@ -24,6 +24,7 @@ import type { AssetScope } from '../../lib/design-system/asset-scope.ts';
 import type { EmojiPackPinV1 } from '@lolly-tools/core/emoji-v1';
 import type { EmojiSpecimenSource } from '../../lib/emoji-specimen.ts';
 import { VISUAL_TYPES } from '../../lib/asset-kinds.ts';
+import { fontFromSharedRoot } from '../../../../../engine/src/font-assets.ts';
 import { workspaceTemplateOf, type WorkspaceTemplate } from '../../lib/workspace-templates.ts';
 import { actionButtonContent } from '../../components/action-button.ts';
 import type { PhotoTreatment } from '../../../../../engine/src/photo-treatment.ts';
@@ -192,7 +193,9 @@ export function gridAdmits(a: AssetRef): boolean {
   return (a.source === 'library' && typeof a.meta?.provider === 'string')
     || (a.type === 'font' && a.meta?.uploadedFont === true)
     || VISUAL_TYPES.has(a.type)
-    || a.type === 'font'
+    // A shared root's stand-in faces (plan 376) draw families a design system has no file
+    // for; they are not the design system's own typefaces.
+    || (a.type === 'font' && !(a.source === 'library' && fontFromSharedRoot(a)))
     || (a.type === 'audio' && (a.source === 'user' || (Array.isArray(a.meta?.tags) && (a.meta.tags as string[]).includes('neurospicy'))))
     // A user's OWN text/code/markdown and data uploads are first-class here
     // (¶/▦ stub tiles; preview + Copy/Analyse in the details modal). Catalog
