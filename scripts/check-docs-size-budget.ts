@@ -21,9 +21,11 @@
  * the measured build from 177.7 MiB gzip to 153.8 MiB. Unifying 196 guides on
  * 2026-10-16 increased the measured build to 221.5 MiB, and the 1.2.0 guides (Lolly Work's
  * partner and release pages, the music and import guides) took it to 281.2 MiB by
- * 2026-11-09, when the ceiling was 300 MiB. The 1.2.3 release measured 294.1 MiB, and the
- * design system guides that followed took the build to 345.9 MiB on 2026-12-03. The 400 MiB
- * ceiling (Andy, 2026-12-03) leaves about 15% headroom for ordinary content growth while
+ * 2026-11-09, when the ceiling was 300 MiB. The 1.2.3 release measured 294.1 MiB in CI, and
+ * the design system guides that followed add about 4 MiB. A build on a developer machine
+ * measures more than CI does (341.9 MiB for the same 1.2.3 commit on 2026-12-03, 345.9 MiB
+ * with the guides), because it also draws files a CI runner does not. The 400 MiB ceiling
+ * (Andy, 2026-12-03) clears both and leaves room for ordinary content growth while
  * retaining a meaningful guard against duplicated localized media and inline chrome. Lower
  * the ceiling after structural savings;
  * review measured growth before changing the ceiling. Override with LOLLY_DOCS_MAX_GZ_MB.
@@ -36,7 +38,8 @@ import { gzipSync } from 'node:zlib';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const infoDir = path.join(root, 'shells/web/public/info');
 
-// 400 MiB (Andy, 2026-12-03): measured 345.9 MiB that day; 281.2 MiB with the 1.2.0 guides, 221.5 MiB
+// 400 MiB (Andy, 2026-12-03): 345.9 MiB on a developer machine that day and about 298 MiB in CI;
+// 281.2 MiB with the 1.2.0 guides, 221.5 MiB
 // after unifying 196 guides in all 27 locales. Work adds its guides, their signed assets
 // and compatibility paths; shared chrome and media still ship once.
 // This is a ceiling, not a size target.
