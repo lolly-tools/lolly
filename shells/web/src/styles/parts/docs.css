@@ -35,6 +35,7 @@
  * shadowed by the bridge, and a declaration that read its own name would be a cycle,
  * invalid at computed-value time. --ui-color-border-default and --ui-color-surface-muted
  * sit on :root, so they compute from the app's triples and arrive here as colours. */
+@layer views {
 .docs-content,
 .docs-landing {
   --page: hsl(var(--background));
@@ -497,7 +498,7 @@
   margin: 0 -1.5rem 1.75rem;
   /* The ground reaches the edge; the links stand inside a side the system holds. */
   padding: 0.6rem calc(1.5rem + var(--safe-right)) 0 calc(1.5rem + var(--safe-left));
-  background: color-mix(in srgb, var(--ui-color-surface-canvas) 92%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 92%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
@@ -658,7 +659,7 @@ html[data-a11y-motion="reduce"] .docs-sidebar-slot .sidebar-chev { transition: n
   top: 0;
   z-index: 29;
   height: calc(var(--chrome-top) * 2 + var(--chrome-h) + var(--vv-top, 0px));
-  background: color-mix(in srgb, var(--ui-color-surface-canvas) 88%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 88%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--ui-color-border-default);
@@ -806,4 +807,5 @@ html[data-a11y-motion="reduce"] .docs-top-ground { transition: none; }
   .docs-content .fmt-zone--in:not(:empty)::before { content: 'Import only'; }
   .docs-content .fmt-zone--both:not(:empty)::before { content: '⇄ Both ways'; }
   .docs-content .fmt-zone--out:not(:empty)::before { content: 'Export only'; }
+}
 }

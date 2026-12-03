@@ -228,7 +228,7 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
   color: var(--ui-color-text-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: .22em;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
   transition: text-decoration-color var(--dur-1);
 }
 :where(a:any-link:hover):not(:where(.tool-canvas, #tool-content, #tool-canvas, .pro-export-canvas, .me-scale, .me-canvas) *) {

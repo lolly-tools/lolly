@@ -10,6 +10,7 @@
    What is left is the colourway's swatch dots. Tokens only: every size, ring and
    edge below is a role from styles/tokens.css. */
 
+@layer components {
 .theme-choices {
   display: flex;
   flex-direction: column;
@@ -94,4 +95,5 @@ html[data-a11y-motion="reduce"] .theme-swatch { transition: none; }
     inline-size: var(--ui-size-target);
     block-size: var(--ui-size-target);
   }
+}
 }

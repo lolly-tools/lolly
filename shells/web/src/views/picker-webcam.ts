@@ -22,7 +22,6 @@ export function openWebcamCapture(store: (file: File) => Promise<AssetRef>, log:
     const overlay = document.createElement('div');
     overlay.className = 'webcam-capture-overlay';
     overlay.innerHTML = `
-      <div class="webcam-capture-backdrop" aria-hidden="true"></div>
       <div class="webcam-capture-panel">
         <header class="webcam-capture-head">
           <span>${t('Take a photo')}</span>
@@ -39,6 +38,7 @@ export function openWebcamCapture(store: (file: File) => Promise<AssetRef>, log:
       </div>`;
     const modal = mountModal<AssetRef | null>('', {
       className: 'modal-overlay webcam-capture-dialog', ariaLabel: t('Take a photo'),
+      dismissOnBackdrop: false,
       onClose: () => done(null),
     });
     modal.el.appendChild(overlay);
@@ -58,7 +58,7 @@ export function openWebcamCapture(store: (file: File) => Promise<AssetRef>, log:
       modal.close(val);
       resolve(val);
     };
-    overlay.querySelector('.webcam-capture-backdrop')?.addEventListener('click', () => done(null));
+    modal.el.addEventListener('click', (e) => { if (e.target === modal.el || e.target === overlay) done(null); });
     overlay.querySelector('.webcam-capture-close')?.addEventListener('click', () => done(null));
     overlay.querySelector('.webcam-capture-cancel')?.addEventListener('click', () => done(null));
     overlay.querySelector<HTMLElement>('.webcam-capture-cancel')?.focus();

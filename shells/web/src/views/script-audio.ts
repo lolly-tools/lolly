@@ -504,7 +504,6 @@ export function openScriptAudioDialog(host: ScriptAudioHost): Promise<AssetRef |
     const overlay = document.createElement('div');
     overlay.className = 'script-audio-overlay';
     overlay.innerHTML = `
-      <div class="script-audio-backdrop" aria-hidden="true"></div>
       <div class="script-audio-panel">
         <header class="script-audio-head">
           <span>${t('Script audio')}</span>
@@ -546,7 +545,7 @@ export function openScriptAudioDialog(host: ScriptAudioHost): Promise<AssetRef |
         </footer>
       </div>`;
     const modal = mountModal('', {
-      className: 'modal-overlay asset-workflow-dialog', ariaLabel: t('Script audio'), onClose: () => done(null),
+      className: 'modal-overlay asset-workflow-dialog', ariaLabel: t('Script audio'), dismissOnBackdrop: false, onClose: () => done(null),
     });
     modal.el.appendChild(overlay);
 
@@ -574,7 +573,7 @@ export function openScriptAudioDialog(host: ScriptAudioHost): Promise<AssetRef |
     };
     let settled = false;
     const done = (val: AssetRef | null): void => { if (settled) return; settled = true; cleanup(); resolve(val); };
-    overlay.querySelector('.script-audio-backdrop')?.addEventListener('click', () => done(null));
+    modal.el.addEventListener('click', (e) => { if (e.target === modal.el || e.target === overlay) done(null); });
     overlay.querySelector('.script-audio-close')?.addEventListener('click', () => done(null));
     overlay.querySelector('.script-audio-cancel')?.addEventListener('click', () => done(null));
     textarea.focus();

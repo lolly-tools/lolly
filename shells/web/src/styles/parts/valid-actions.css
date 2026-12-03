@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 @layer views {
-  .verify-view.has-valid-actions .valid-layout { padding-top: calc(var(--valid-actions-height, 7rem) + 5rem + env(safe-area-inset-top)); }
+  .verify-view.has-valid-actions .valid-layout { padding-top: calc(var(--valid-actions-height, 7rem) + 5rem + var(--safe-top)); }
   .valid-actions {
     position: fixed; z-index: var(--ui-layer-chrome);
     /* Centred in what a system bar on either side leaves; each side reads its own inset. */
-    left: var(--safe-left); right: var(--safe-right); top: calc(4rem + env(safe-area-inset-top));
+    left: var(--safe-left); right: var(--safe-right); top: calc(4rem + var(--safe-top));
     width: min(65rem, calc(100% - var(--ui-space-panel) * 2 - var(--safe-left) - var(--safe-right))); margin-inline: auto;
     display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-space-control-inline) var(--ui-space-panel);
     padding: var(--ui-space-control-inline) var(--ui-space-panel);

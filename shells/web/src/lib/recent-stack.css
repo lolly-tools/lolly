@@ -74,7 +74,7 @@
 .dash-stack-nav {
   width: 34px;
   height: 34px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid hsl(var(--border));
   background: hsl(var(--card));
   color: hsl(var(--foreground));
@@ -101,7 +101,7 @@
 .dash-stack-open {
   display: flex; align-items: center; justify-content: center; gap: .4rem;
   margin: .7rem auto 0; width: fit-content; max-width: 100%;
-  padding: .45rem 1rem; border-radius: 999px;
+  padding: .45rem 1rem; border-radius: var(--radius-pill);
   border: 1px solid hsl(var(--border)); background: hsl(var(--card));
   color: hsl(var(--foreground)); font-size: calc(.82rem * var(--a11y-fs)); font-weight: 600;
   text-decoration: none; transition: background .15s ease, border-color .15s ease;

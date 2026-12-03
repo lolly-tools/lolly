@@ -58,7 +58,7 @@
   width: calc(26px * var(--a11y-fs));
   height: calc(26px * var(--a11y-fs));
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: none;
   color: hsl(var(--muted-foreground));
   cursor: pointer;
@@ -90,7 +90,7 @@
 .pro-progress-track {
   height: 8px; margin: 0 0 0.85rem;
   background: hsl(var(--muted));
-  border-radius: 999px; overflow: hidden;
+  border-radius: var(--radius-pill); overflow: hidden;
   box-shadow: inset 0 0 0 1px hsl(var(--border) / 0.6);
 }
 .pro-progress-fill {
@@ -246,7 +246,7 @@
   letter-spacing: 0.01em;
   color: hsl(var(--primary-text));
   background: hsl(var(--primary) / 0.12);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
 }
 .pro-card-name {
@@ -286,7 +286,7 @@
   font-size: calc(0.72rem * var(--a11y-fs)); color: hsl(var(--muted-foreground));
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.pro-tc-bar { height: 0.62rem; background: hsl(var(--muted)); border-radius: 999px; overflow: hidden; }
+.pro-tc-bar { height: 0.62rem; background: hsl(var(--muted)); border-radius: var(--radius-pill); overflow: hidden; }
 .pro-tc-fill {
   display: block; height: 100%;
   background: hsl(var(--primary) / 0.55);

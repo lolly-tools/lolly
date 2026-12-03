@@ -35,12 +35,12 @@
     --rb-pill-h: calc(16px * var(--a11y-fs));
     --rb-badge-h: calc(14px * var(--a11y-fs));
     /* A badge floating on a slide: the raised surface, a step see-through. */
-    --rb-badge-bg: color-mix(in srgb, var(--ui-color-surface-raised) 92%, transparent);
+    --rb-badge-bg: color-mix(in oklab, var(--ui-color-surface-raised) 92%, transparent);
     /* No warning token exists in tokens.css, so the amber the other sheets use inline is
        named here once. Mixed toward the ink, it keeps 3:1 against its own tinted disc in
        light and in dark. */
     --rb-warn: color-mix(in oklab, hsl(38 92% 50%) 65%, var(--ui-color-text-default));
-    --rb-warn-bg: color-mix(in srgb, hsl(38 92% 50%) 20%, var(--ui-color-surface-raised));
+    --rb-warn-bg: color-mix(in oklab, hsl(38 92% 50%) 20%, var(--ui-color-surface-raised));
     background: var(--ui-color-surface-raised);
   }
   .rb-strip-scroll {
@@ -375,7 +375,7 @@
     padding: 2px 7px;
     border: 1px solid var(--ui-color-border-default);
     border-radius: var(--ui-radius-choice);
-    background: color-mix(in srgb, var(--ui-color-surface-muted) 60%, transparent);
+    background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, transparent);
     font-family: var(--ui-type-mono-family);
     font-size: var(--ui-type-label);
     line-height: 1.5;
@@ -491,7 +491,6 @@
     .rb-thumb[data-armed="true"] .rb-thumb-pick { transform: none; }
     :is(.rb-thumb-pick, .rb-thumb-art, .rb-thumb-more, .rb-thumb-layout) { transition: none; }
   }
-}
 
 /* The app's own reduced-motion preference turns the same transitions off. Unlayered
    and led by html, as the other a11y gates are. */
@@ -512,4 +511,5 @@ html[data-a11y-contrast="high"] .rb-thumb[data-drag-source="true"] .rb-thumb-pic
 html[data-a11y-contrast="high"] .rb-thumb[data-drag-source="true"] .rb-thumb-art {
   outline: 2px dashed var(--ui-color-text-default);
   outline-offset: 2px;
+}
 }

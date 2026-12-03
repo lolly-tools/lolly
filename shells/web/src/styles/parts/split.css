@@ -66,7 +66,7 @@
   width: 4px;
   height: var(--ui-size-target);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ui-color-text-muted) 40%, transparent);
+  background: color-mix(in oklab, var(--ui-color-text-muted) 40%, transparent);
   transition: background-color var(--dur-1), height var(--dur-2) var(--ease-out);
 }
 .split-divider:hover .split-divider-grip,
@@ -241,7 +241,7 @@ html[data-layout="split"] .tool-layout:not(.is-editor) .export-popup {
   width: 100%;
   max-height: 72dvh;
   padding-bottom: 0;
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 80%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 80%, transparent);
   -webkit-backdrop-filter: blur(.5em);
   backdrop-filter: blur(.5em);
   border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;

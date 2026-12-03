@@ -392,7 +392,6 @@ html[data-a11y-motion="reduce"] .ds-bar-more { transition: none; }
   }
   .start.start--studio:has(.be-editor.is-picksheet:not([hidden])) .ds-room-nav { display: none; }
 }
-}
 
 /* One plain line on a copy that goes back to an instance, with the way to send it. */
 .ds-instance-line {
@@ -413,3 +412,4 @@ html[data-a11y-motion="reduce"] .ds-bar-more { transition: none; }
 .ds-instance-send { flex: none; }
 .start-manager { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .start-manager[hidden] { display: none; }
+}

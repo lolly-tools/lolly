@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+@layer views {
 .live-camera-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 [data-camera-state="live"] > .lolly-box-camera-card,
 [data-camera-state="live"] > img:not([data-motion-still]) { visibility: hidden; }
@@ -9,3 +10,4 @@
 .live-camera-controls.fc-popover--viewport { position: fixed; z-index: 9500; }
 .live-camera-controls .btn { min-width: 0; }
 .live-camera-status { flex-basis: 100%; max-width: 24rem; font-size: var(--fs-sm); }
+}

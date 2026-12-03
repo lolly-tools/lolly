@@ -338,7 +338,7 @@
 .field-radio { border-radius: var(--ui-radius-choice-round); }
 
 .field-check:hover:not(:disabled),
-.field-radio:hover:not(:disabled) { border-color: color-mix(in srgb, var(--ui-color-action-primary) 55%, transparent); }
+.field-radio:hover:not(:disabled) { border-color: color-mix(in oklab, var(--ui-color-action-primary) 55%, transparent); }
 
 .field-check:checked,
 .field-radio:checked {
@@ -699,7 +699,7 @@ input.field-range.is-upgraded { display: none; }
   height: calc(30px + 14px * var(--a11y-fs));
   min-height: var(--ui-size-target);
   border-radius: var(--ui-radius-control);
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 60%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, transparent);
   color: var(--ui-color-text-muted);
   cursor: grab;
 }

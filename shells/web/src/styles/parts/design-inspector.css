@@ -31,6 +31,7 @@
    high-contrast maps and every brand follow with no work here.
    ========================================================================== */
 
+@layer views {
 .fc-insp {
   position: relative;                /* the popovers inside it anchor to this, nothing more */
   box-sizing: border-box;
@@ -229,8 +230,8 @@
 .fc-insp-hint {
   margin: 0;
   padding: var(--sp-4) 0;
-  color: var(--ui-color-border-default);
-  font-size: calc(var(--fs-sm) * 0.8);
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-type-help);
 }
 
 /* A placed tool's own inputs in the Tool section (InspectorActions.mountToolSettings):
@@ -405,7 +406,7 @@
 
 .design-compact-actions {
   position: absolute; z-index: 85; inset-inline: 0; bottom: var(--design-viewport-inset, 0px);
-  height: calc(60px + var(--safe-bottom, 0px)); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 4px max(8px, env(safe-area-inset-right, 0px)) calc(4px + var(--safe-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  height: calc(60px + var(--safe-bottom, 0px)); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 4px max(8px, var(--safe-right)) calc(4px + var(--safe-bottom, 0px)) max(8px, var(--safe-left));
   background: var(--ui-color-surface-raised); border-top: 1px solid var(--ui-color-border-default);
 }
 .design-compact-actions[hidden] { display: none; }
@@ -595,3 +596,4 @@
 .fc-kf-key:hover:not([aria-disabled="true"]) .fc-kf-key-glyph { opacity: 1; }
 .fc-kf-key:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 1px; }
 .fc-kf-key[aria-disabled="true"] { opacity: 0.35; cursor: not-allowed; }
+}

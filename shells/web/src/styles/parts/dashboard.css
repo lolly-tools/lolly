@@ -114,7 +114,7 @@
 .dash-yours-tool {
   display: inline-flex; align-items: center; gap: .42rem; min-width: 0;
   padding: .55rem .72rem; border: 1px solid var(--ui-color-border-default); border-radius: var(--ui-radius-pill);
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 45%, transparent); color: var(--ui-color-text-default); text-decoration: none;
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 45%, transparent); color: var(--ui-color-text-default); text-decoration: none;
   font-size: var(--fs-sm); font-weight: 650;
 }
 .dash-yours-tool:hover { background: var(--ui-color-surface-muted); color: var(--ui-color-text-accent); text-decoration: none; }
@@ -225,24 +225,24 @@
   background: var(--ui-color-surface-canvas); border: 1px solid var(--ui-color-border-default);
   border-radius: var(--ui-radius-panel);
 }
-.dash-dev-stat.is-skeleton { background: color-mix(in srgb, var(--ui-color-surface-muted) 40%, transparent); }
-.dash-dev-stat-icon { position: absolute; top: .75rem; right: .8rem; width: calc(22px * var(--a11y-fs)); height: calc(22px * var(--a11y-fs)); color: color-mix(in srgb, var(--ui-color-text-muted) 50%, transparent); }
+.dash-dev-stat.is-skeleton { background: color-mix(in oklab, var(--ui-color-surface-muted) 40%, transparent); }
+.dash-dev-stat-icon { position: absolute; top: .75rem; right: .8rem; width: calc(22px * var(--a11y-fs)); height: calc(22px * var(--a11y-fs)); color: color-mix(in oklab, var(--ui-color-text-muted) 50%, transparent); }
 .dash-dev-stat-icon svg { width: 100%; height: 100%; display: block; }
 .dash-dev-stat-label { font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: .14em; color: var(--ui-color-text-muted); }
 .dash-dev-stat-value { font-size: calc(1.15rem * var(--a11y-fs)); font-weight: 700; line-height: 1.15; word-break: break-word; padding-right: 1.4rem; }
 .dash-dev-stat-value.is-mono { letter-spacing: -.01em; }
 .dash-dev-stat-sub { font-size: var(--fs-xs); color: var(--ui-color-text-muted); }
 /* The machine is the star - bigger value, primary-tinted panel. */
-.dash-dev-hero .dash-dev-stat:first-child { background: color-mix(in srgb, var(--ui-color-selection-surface) 50%, transparent); }
+.dash-dev-hero .dash-dev-stat:first-child { background: color-mix(in oklab, var(--ui-color-selection-surface) 50%, transparent); }
 .dash-dev-hero .dash-dev-stat:first-child .dash-dev-stat-value { font-size: calc(1.45rem * var(--a11y-fs)); }
-.dash-dev-hero .dash-dev-stat:first-child .dash-dev-stat-icon { color: color-mix(in srgb, var(--ui-color-action-primary) 60%, transparent); }
+.dash-dev-hero .dash-dev-stat:first-child .dash-dev-stat-icon { color: color-mix(in oklab, var(--ui-color-action-primary) 60%, transparent); }
 
 /* Summary vs. detail - the two box kinds in "This device" read differently on sight.
    SUMMARY (the hero readouts) are FILLED chips: solid muted panel, borderless, the
    headline glance. DETAIL (the full card grid below) are OUTLINED: no fill, a hairline
    border and an underlined title - a reference spec-sheet that recedes behind the glance. */
 .dash-device .dash-dev-stat {
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 55%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 55%, transparent);
   border-color: transparent;
 }
 .dash-device .dash-dev-cards .plat-client-card {
@@ -272,7 +272,7 @@
    sizing stays here. */
 .dashboard-view .activity-split { display: grid; grid-template-columns: 1fr; gap: 1.1rem; }
 .dashboard-view .activity-grid { grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); }
-.dashboard-view .activity-stat { padding: .7rem .4rem; border-radius: var(--ui-radius-panel); background: color-mix(in srgb, var(--ui-color-surface-muted) 50%, transparent); }
+.dashboard-view .activity-stat { padding: .7rem .4rem; border-radius: var(--ui-radius-panel); background: color-mix(in oklab, var(--ui-color-surface-muted) 50%, transparent); }
 .dashboard-view .activity-num { font-size: calc(1.5rem * var(--a11y-fs)); }
 .dashboard-view .activity-label { font-size: calc(.6rem * var(--a11y-fs)); }
 .dashboard-view .activity-block { margin: 0; }
@@ -290,11 +290,11 @@
 .dash-store-headline strong { font-weight: 700; }
 .dash-store-bar { display: flex; gap: var(--sp-1); height: .8rem; border-radius: var(--ui-radius-pill); overflow: hidden; background: var(--ui-color-surface-muted); box-shadow: var(--ui-edge-faint); }
 .dash-store-seg { display: block; min-width: 3px; }
-.dash-store-seg--sessions { background: var(--ui-color-action-primary); }
-.dash-store-seg--images   { background: #2453ff; }
-.dash-store-seg--cache    { background: #fe7c3f; }
-.dash-store-seg--previews { background: #90ebcd; }
-.dash-store-seg--other    { background: hsl(var(--muted-foreground) / .4); }
+.dash-store-seg--sessions { background: hsl(var(--store-1)); }
+.dash-store-seg--images   { background: hsl(var(--store-2)); }
+.dash-store-seg--cache    { background: hsl(var(--store-3)); }
+.dash-store-seg--previews { background: hsl(var(--store-4)); }
+.dash-store-seg--other    { background: hsl(var(--store-other)); }
 .dash-store-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .7rem 0 0; font-size: calc(.74rem * var(--a11y-fs)); color: var(--ui-color-text-muted); }
 .dash-store-key { display: inline-flex; align-items: center; gap: .4rem; }
 .dash-store-key strong { color: var(--ui-color-text-default); font-variant-numeric: tabular-nums; font-weight: 650; }
@@ -334,12 +334,12 @@
    opacity; the needle points at the rotation; shadow/gradient render verbatim. */
 .dash-token-shape {
   display: block; width: 26px; height: 26px;
-  background: var(--ui-color-selection-surface); border: 1px solid color-mix(in srgb, var(--ui-color-selection-border) 55%, transparent);
+  background: var(--ui-color-selection-surface); border: 1px solid color-mix(in oklab, var(--ui-color-selection-border) 55%, transparent);
 }
 .dash-token-bar { display: block; width: 44px; height: 6px; border-radius: var(--ui-radius-pill); background: var(--ui-color-surface-muted); overflow: hidden; }
 .dash-token-bar i { display: block; height: 100%; max-width: 100%; border-radius: var(--ui-radius-pill); background: var(--ui-color-action-primary); }
 .dash-token-rule { display: flex; align-items: center; width: 44px; min-height: 16px; }
-.dash-token-rule i { display: block; width: 100%; max-height: 14px; border-radius: var(--ui-radius-choice); background: color-mix(in srgb, var(--ui-color-text-default) 80%, transparent); }
+.dash-token-rule i { display: block; width: 100%; max-height: 14px; border-radius: var(--ui-radius-choice); background: color-mix(in oklab, var(--ui-color-text-default) 80%, transparent); }
 .dash-token-alpha {
   display: block; width: 26px; height: 26px; border-radius: var(--radius-sm); overflow: hidden;
   background-color: hsl(var(--card));

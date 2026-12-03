@@ -14,7 +14,7 @@
     min-width: 0;
     min-height: var(--ui-size-target);
     border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--ui-color-text-muted) 16%, transparent);
+    background: color-mix(in oklab, var(--ui-color-text-muted) 16%, transparent);
     color: var(--ui-color-text-default);
     font-size: var(--fs-sm);
     overflow: hidden;

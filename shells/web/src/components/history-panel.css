@@ -1,3 +1,4 @@
+@layer components {
 .revision-history-panel { display:flex; flex-direction:column; gap:var(--ui-space-control-block);   min-height:0; height:100%; overflow:auto; background:var(--ui-color-surface-canvas); color:var(--ui-color-text-default); box-sizing:border-box; }
 .revision-history-panel > header { display:flex; align-items:center; justify-content:space-between; gap:var(--ui-space-control-block); position:sticky; top:0; z-index:1;   padding-block:var(--sp-2); }
 .revision-history-panel h2 { font-size:var(--ui-type-lead); margin:0; }
@@ -54,4 +55,5 @@ body:has(> .revision-history-mobile) .chrome-topleft { visibility:hidden; }
 body:has(> .revision-history-mobile) #view { isolation:isolate; }
 @media(max-width:800px) {
   .chrome-topleft:has(~ .app-history.has-detail) { visibility:hidden; }
+}
 }

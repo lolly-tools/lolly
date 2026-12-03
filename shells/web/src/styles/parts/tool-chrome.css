@@ -617,7 +617,7 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
   border-bottom-left-radius: 0;
 }
 
-::placeholder{color:color-mix(in srgb, var(--ui-color-border-default) 70%, var(--ui-color-text-muted))}
+::placeholder{color:color-mix(in oklab, var(--ui-color-border-default) 70%, var(--ui-color-text-muted))}
 
 
 .export-outcome-summary {
@@ -636,7 +636,7 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
   padding: 8px 10px;
   border-radius: var(--radius);
   background: hsl(var(--muted) / .65);
-  color: color-mix(in srgb, var(--ui-color-text-muted) 50%, var(--ui-color-border-default));
+  color: color-mix(in oklab, var(--ui-color-text-muted) 50%, var(--ui-color-border-default));
   font-size: var(--fs-sm);
   line-height: 1.35;
   text-align: left;
@@ -1710,7 +1710,6 @@ box-shadow:none;
   font-weight: 700;
 }
 
-}
 
 /* ── Visitor page (`?nostage` on a no-export tool - views/tool.ts) ───────────
    The link IS the product for these utilities (Jump Page, countdown): a shared
@@ -1809,3 +1808,12 @@ box-shadow:none;
 .prosettings-captions[hidden] { display: none; }
 .prosettings-captions-head { font-weight: 600; }
 .prosettings-captions .section-card__hint { flex: 1 1 100%; margin: 0; }
+.vp-live-hint { flex-basis: 100%; font-size: var(--fs-xs); opacity: .7; margin-top: 2px; }
+.export-blocked-note,
+.export-degraded-note {
+  margin: .2rem 0 0;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+}

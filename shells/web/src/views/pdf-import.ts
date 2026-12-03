@@ -34,8 +34,7 @@ import { makeHandle, imageBytes as decodeImageBytes, TILE_BYTE_BUDGET, tileSize,
 import { interpretPage, makeExtractCtx, buildSoftMask } from '@lolly-tools/node-shell/pdf-unpack/resources';
 export type { PdfHandle, PdfPageSvg, PdfPageSvgOpts, EmbeddedFont, EmbeddedImage, EmbeddedImageScan, EmbeddedAttachment, ExtractedVector } from '@lolly-tools/node-shell/pdf-unpack';
 import { storeUserUpload } from './picker.ts';
-import { trapFocus } from '../lib/focus-trap.ts';
-import type { FocusTrap } from '../lib/focus-trap.ts';
+import { mountModal } from '../components/modal.ts';
 import { NAV_EVENTS } from '../utils.ts';
 import { pdfFontMetrics } from '../lib/pdf-font-metrics.ts';
 import { pdfDesignNodes, type PdfDesignNotice } from '../lib/pdf-design-nodes.ts';
@@ -438,12 +437,11 @@ export function pickPdfPages(
     const selected = new Set<number>(mode === 'multi' ? usable : []);
     const copy = PICK_COPY[intent] ?? PICK_COPY.library;
 
-    let trap: FocusTrap | undefined;
+    let settled = false;
     const overlay = document.createElement('div');
     overlay.className = 'pdfpick-overlay';
     overlay.innerHTML = `
-      <div class="pdfpick-backdrop" aria-hidden="true"></div>
-      <div class="pdfpick-panel" role="dialog" aria-modal="true" aria-label="${mode === 'single' ? 'Choose a page' : 'Choose pages'}">
+      <div class="pdfpick-panel">
         <header class="pdfpick-head">
           <span class="pdfpick-title">${mode === 'single' ? 'Choose a page' : 'Choose pages'}${fileName ? ` - ${xmlEsc(fileName)}` : ''}</span>
           ${closeButtonHtml({ className: 'pdfpick-close' })}
@@ -463,25 +461,22 @@ export function pickPdfPages(
           ${mode === 'multi' ? '<button type="button" class="pdfpick-btn pdfpick-btn--primary pdfpick-add"></button>' : ''}
         </footer>
       </div>`;
-    document.body.appendChild(overlay);
 
-    const opener = document.activeElement;
+    const modal = mountModal<number[] | null>('', {
+      className: 'modal-overlay pdfpick-dialog',
+      ariaLabel: mode === 'single' ? 'Choose a page' : 'Choose pages',
+      dismissOnBackdrop: false,
+      onClose: () => done(null),
+    });
+    modal.el.appendChild(overlay);
+
     const done = (val: number[] | null): void => {
-      trap?.release();
-      document.removeEventListener('keydown', onKey);
-      NAV_EVENTS.forEach(ev => window.removeEventListener(ev, onNav));
-      overlay.remove();
-      if (opener instanceof HTMLElement) opener.focus();
+      if (settled) return;
+      settled = true;
+      modal.close(val);
       resolve(val);
     };
-    const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(null); } };
-    document.addEventListener('keydown', onKey);
-    // A route change cancels the dialog exactly like Escape/backdrop (resolve null) - 
-    // the body-mounted overlay must not outlive the view that spawned it, and the
-    // trap's inert background must be released (NAV_EVENTS contract, utils.ts).
-    const onNav = (): void => done(null);
-    NAV_EVENTS.forEach(ev => window.addEventListener(ev, onNav));
-    overlay.querySelector('.pdfpick-backdrop')?.addEventListener('click', () => done(null));
+    modal.el.addEventListener('click', (e) => { if (e.target === modal.el || e.target === overlay) done(null); });
     overlay.querySelector('.pdfpick-close')?.addEventListener('click', () => done(null));
     overlay.querySelector('.pdfpick-cancel')?.addEventListener('click', () => done(null));
 
@@ -516,10 +511,8 @@ export function pickPdfPages(
       sync();
     });
     addBtn?.addEventListener('click', () => done([...selected].sort((a, b) => a - b)));
-    trap = trapFocus(overlay, {
-      initialFocus: overlay.querySelector<HTMLElement>(mode === 'multi' ? '.pdfpick-add' : '.pdfpick-page'),
-    });
     sync();
+    overlay.querySelector<HTMLElement>(mode === 'multi' ? '.pdfpick-add' : '.pdfpick-page')?.focus();
 
     // Thumbnails: convert sequentially in the background; the conversions are cached on
     // the handle so confirming costs nothing extra. A page that fails (or holds no

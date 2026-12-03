@@ -17,6 +17,7 @@
    high-contrast maps and every brand follow with no work here.
    ========================================================================== */
 
+@layer views {
 .design-topbar {
   position: absolute;
   /* The whole width of the STAGE. The right dock is a body-level column that starts
@@ -36,11 +37,11 @@
   /* The bar reaches the screen edge; its controls stand inside a side the system holds. */
   padding-left: calc(var(--dtb-pad, var(--sp-5)) + var(--safe-left));
   padding-right: calc(var(--dtb-pad, var(--sp-5)) + var(--safe-right));
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 60%, var(--ui-color-surface-raised));
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, var(--ui-color-surface-raised));
   -webkit-backdrop-filter: blur(16px) saturate(1.3);
   backdrop-filter: blur(16px) saturate(1.3);
   color: var(--ui-color-text-default);
-  border-bottom: 1px solid color-mix(in srgb, var(--ui-color-surface-muted) 50%, var(--ui-color-surface-raised));
+  border-bottom: 1px solid color-mix(in oklab, var(--ui-color-surface-muted) 50%, var(--ui-color-surface-raised));
   font-size: var(--ui-type-body);
 }
 
@@ -114,7 +115,7 @@
 .dtb-btn:active:not(:disabled) { filter: brightness(0.94); }
 .dtb-btn:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 .dtb-btn:disabled { opacity: 0.34; cursor: default; }
-.dtb-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--ui-color-action-primary) 14%, transparent); color: var(--ui-color-text-accent); }
+.dtb-btn[aria-pressed="true"] { background: color-mix(in oklab, var(--ui-color-action-primary) 14%, transparent); color: var(--ui-color-text-accent); }
 .dtb-btn[aria-expanded="true"] { background: var(--ui-color-surface-muted); }
 
 .dtb-zoom-level { min-width: calc(52px * var(--a11y-fs)); font-variant-numeric: tabular-nums; }
@@ -122,7 +123,7 @@
 /* Export is the primary call to action; Present is its quieter neighbour, outlined
    so the split button still reads as one object against the bar. */
 .dtb-primary { background: var(--ui-color-action-primary); color: var(--ui-color-action-on-primary); }
-.dtb-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-color-action-primary) 86%, transparent); }
+.dtb-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--ui-color-action-primary) 86%, transparent); }
 
 .dtb-split {     box-shadow: var(--ui-effect-bevel);display: inline-flex; align-items: stretch; border-radius: var(--ui-radius-control); overflow: hidden;    background: var(--ui-color-surface-muted); }
 .dtb-split .dtb-btn { border: 0; border-radius: 0; }
@@ -340,3 +341,4 @@
 .tool-view.is-chrome-hidden .design-topbar { display: none !important; }
 .dtb-save-status { width: 8px; height: 8px; flex: 0 0 8px; border-radius: var(--radius-round); background: var(--ui-color-text-muted); overflow: hidden; font-size: 0; }
 .dtb-save-status[data-dirty="true"] { background: var(--ui-color-action-primary); }
+}

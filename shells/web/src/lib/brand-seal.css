@@ -34,7 +34,7 @@
   flex: 0 0 auto;
   width: var(--seal-size, 116px);
   height: var(--seal-size, 116px);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   overflow: clip;
   background: var(--seal-base, hsl(var(--muted)));
   box-shadow:

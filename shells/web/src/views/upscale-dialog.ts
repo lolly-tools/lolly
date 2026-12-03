@@ -165,7 +165,6 @@ export function openUpscaleDialog(host: UpscaleHost, opts: UpscaleDialogOpts = {
     const overlay = document.createElement('div');
     overlay.className = 'upscale-overlay';
     overlay.innerHTML = `
-      <div class="upscale-backdrop" aria-hidden="true"></div>
       <div class="upscale-panel">
         <header class="upscale-head">
           <span>${t('Upscale image')}</span>
@@ -215,7 +214,7 @@ export function openUpscaleDialog(host: UpscaleHost, opts: UpscaleDialogOpts = {
         </footer>
       </div>`;
     const modal = mountModal('', {
-      className: 'modal-overlay asset-workflow-dialog', ariaLabel: t('Upscale'), onClose: () => done(),
+      className: 'modal-overlay asset-workflow-dialog', ariaLabel: t('Upscale'), dismissOnBackdrop: false, onClose: () => done(),
     });
     modal.el.appendChild(overlay);
 
@@ -252,7 +251,7 @@ export function openUpscaleDialog(host: UpscaleHost, opts: UpscaleDialogOpts = {
       modal.close();
       resolve();
     };
-    overlay.querySelector('.upscale-backdrop')?.addEventListener('click', () => done());
+    modal.el.addEventListener('click', (e) => { if (e.target === modal.el || e.target === overlay) done(); });
     overlay.querySelector('.upscale-close')?.addEventListener('click', () => done());
     overlay.querySelector('.upscale-cancel')?.addEventListener('click', () => done());
     overlay.querySelector<HTMLElement>('.upscale-cancel')?.focus();

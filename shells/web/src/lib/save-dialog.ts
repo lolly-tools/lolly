@@ -137,13 +137,13 @@ export function openSaveDialog(deps: SaveDialogDeps): void {
       <p class="save-card-desc">${escape(t('A reusable starting point for {tool} - offered whenever you start a new document.', { tool: deps.toolName }))}</p>
       ${existing.length ? `
       <div class="save-card-row">
-        <select class="save-input" data-tpl-target aria-label="${escape(t('Save as new or update an existing template'))}"></select>
+        <select class="field-select save-input" data-tpl-target aria-label="${escape(t('Save as new or update an existing template'))}"></select>
       </div>` : ''}
       <div class="save-card-row" data-tpl-name-row>
-        <input type="text" class="save-input" data-tpl-name maxlength="80" placeholder="${escape(t('Template name'))}" aria-label="${escape(t('Template name'))}">
+        <input type="text" class="field-input save-input" data-tpl-name maxlength="80" placeholder="${escape(t('Template name'))}" aria-label="${escape(t('Template name'))}">
       </div>
       <div class="save-card-row">
-        <input type="text" class="save-input" data-tpl-desc maxlength="120" placeholder="${escape(t('Description (optional)'))}" aria-label="${escape(t('Description'))}">
+        <input type="text" class="field-input save-input" data-tpl-desc maxlength="120" placeholder="${escape(t('Description (optional)'))}" aria-label="${escape(t('Description'))}">
       </div>
       <label class="save-card-check">
         <input type="checkbox" class="field-check" data-tpl-start>
@@ -163,11 +163,11 @@ export function openSaveDialog(deps: SaveDialogDeps): void {
       <h3 class="save-card-title">${escape(t('Add a tool shortcut'))}</h3>
       <p class="save-card-desc">${escape(t('Turn this into your own tool - it joins your tool list and opens preconfigured like this.'))}</p>
       <div class="save-card-row">
-        <input type="text" class="save-input" data-tool-title maxlength="60" placeholder="${escape(t('Tool name'))}" aria-label="${escape(t('Tool name'))}">
-        <input type="text" class="save-input save-tool-icon" data-tool-icon maxlength="4" placeholder="${escape(t('Icon'))}" aria-label="${escape(t('Icon (an emoji)'))}">
+        <input type="text" class="field-input save-input" data-tool-title maxlength="60" placeholder="${escape(t('Tool name'))}" aria-label="${escape(t('Tool name'))}">
+        <input type="text" class="field-input save-input save-tool-icon" data-tool-icon maxlength="4" placeholder="${escape(t('Icon'))}" aria-label="${escape(t('Icon (an emoji)'))}">
       </div>
       <div class="save-card-row">
-        <input type="text" class="save-input" data-tool-desc maxlength="120" placeholder="${escape(t('Short description (optional)'))}" aria-label="${escape(t('Description'))}">
+        <input type="text" class="field-input save-input" data-tool-desc maxlength="120" placeholder="${escape(t('Short description (optional)'))}" aria-label="${escape(t('Description'))}">
       </div>
       <fieldset class="save-tool-formats" data-tool-formats></fieldset>
       <div class="save-card-row">
@@ -194,11 +194,11 @@ export function openSaveDialog(deps: SaveDialogDeps): void {
           <h3 class="save-card-title">${escape(t('Save to a project'))}</h3>
           <p class="save-card-desc">${escape(t('Keep this in your library, filed under a project.'))}</p>
           <div class="save-card-row">
-            <select class="save-input" data-project aria-label="${escape(t('Project'))}">
+            <select class="field-select save-input" data-project aria-label="${escape(t('Project'))}">
               <option value="">${escape(t('Loading projects…'))}</option>
             </select>
           </div>
-          <input type="text" class="save-input save-new-project" data-new-project maxlength="80" placeholder="${escape(t('New project name'))}" aria-label="${escape(t('New project name'))}" hidden>
+          <input type="text" class="field-input save-input save-new-project" data-new-project maxlength="80" placeholder="${escape(t('New project name'))}" aria-label="${escape(t('New project name'))}" hidden>
           <div class="save-card-row">
             <button type="button" class="btn btn--primary" data-act="save-project">${escape(t('Save'))}</button>
           </div>

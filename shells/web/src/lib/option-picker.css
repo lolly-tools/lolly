@@ -207,7 +207,7 @@
   position: relative;
   width: 100%;
   max-height: 72dvh;
-  padding-bottom: max(var(--sp-4), env(safe-area-inset-bottom));
+  padding-bottom: max(var(--sp-4), var(--safe-bottom));
   border-width: 0;
   border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
   box-shadow: var(--ui-elevation-sheet);

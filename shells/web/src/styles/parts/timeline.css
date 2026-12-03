@@ -69,7 +69,7 @@
      float over the canvas where it belongs. */
   overflow: visible;
   color: var(--ui-color-text-default);
-  background: color-mix(in srgb, var(--ui-color-surface-raised) 96%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 96%, transparent);
   border-top: 1px solid var(--ui-color-border-default);
   box-shadow: var(--ui-elevation-sheet);
   font-size: var(--ui-type-label);
@@ -535,7 +535,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
    in a popover either way. The cap is on the SEGMENT (the chips ellipsis inside it),
    so a long summary cannot push its neighbours off the fold. */
 .tl-group-head { max-width: 22em; }
-.tl-group-head:hover { background: color-mix(in srgb, var(--ui-color-surface-muted) 60%, transparent); }
+.tl-group-head:hover { background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, transparent); }
 .tl-group-head:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 .tl-group.is-open > .tl-group-head {
   background: var(--ui-color-selection-surface);
@@ -1039,7 +1039,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   box-shadow: var(--ui-edge-strong);
   clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
 }
-.tl-kf-dot:hover { background: color-mix(in srgb, var(--ui-color-text-default) 85%, transparent); }
+.tl-kf-dot:hover { background: color-mix(in oklab, var(--ui-color-text-default) 85%, transparent); }
 /* The SELECTED diamond draws large - the state section 3 records from the reference tool.
    Size and paint only: growing it must not move it, so the margin grows with it. */
 .tl-kf-dot.is-selected {
@@ -1062,9 +1062,9 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   height: 19px;
   overflow: hidden;
   cursor: ew-resize;
-  border-top: 1px solid color-mix(in srgb, var(--ui-color-border-default) 70%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--ui-color-border-default) 70%, transparent);
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 40%, transparent);
+  border-top: 1px solid color-mix(in oklab, var(--ui-color-border-default) 70%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--ui-color-border-default) 70%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 40%, transparent);
 }
 .tl-ruler:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: -2px; }
 .tl-ruler-inner { position: relative; height: 100%; }
@@ -1118,18 +1118,18 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   height: calc(var(--tl-track-height, 34px) + var(--tl-touch-track-extra, 0px));
   border-radius: var(--ui-radius-control);
   background:
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--ui-color-border-default) 28%, transparent) 0 1px, transparent 1px 100%) 0 0 / 40px 100%,
-    color-mix(in srgb, var(--ui-color-surface-muted) 35%, transparent);
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--ui-color-border-default) 28%, transparent) 0 1px, transparent 1px 100%) 0 0 / 40px 100%,
+    color-mix(in oklab, var(--ui-color-surface-muted) 35%, transparent);
 }
 /* The magnetic sequence row reads as the spine: taller, a touch more present. */
-.tl-lane-seq { height: calc(var(--tl-track-height, 34px) + var(--tl-touch-track-extra, 0px) + 12px); background-color: color-mix(in srgb, var(--ui-color-surface-muted) 60%, transparent); }
+.tl-lane-seq { height: calc(var(--tl-track-height, 34px) + var(--tl-touch-track-extra, 0px) + 12px); background-color: color-mix(in oklab, var(--ui-color-surface-muted) 60%, transparent); }
 /* The row a vertically-dragged bar would land on (plans/165 Slice C-tracks): the
    same brand ring the selected bar wears, on the ROW, so "drop here to share this
    layer" reads before the pointer lifts. Solid, never dashed - dashed is reserved
    for file-drop areas throughout this shell. */
 .tl-lane.is-drop-target {
   box-shadow: inset 0 0 0 2px var(--ui-color-selection-border);
-  background-color: color-mix(in srgb, var(--ui-color-surface-muted) 55%, transparent);
+  background-color: color-mix(in oklab, var(--ui-color-surface-muted) 55%, transparent);
 }
 
 /* A generated-caption row (overlay boxes sharing a `captions:` group collapse onto
@@ -1143,7 +1143,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   padding: 0 4px;
   font-size: var(--fs-2xs);
   line-height: 1.4;
-  color: color-mix(in srgb, var(--ui-color-text-muted) 80%, transparent);
+  color: color-mix(in oklab, var(--ui-color-text-muted) 80%, transparent);
   pointer-events: none;
   user-select: none;
 }
@@ -1161,7 +1161,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   font-size: calc(11.5px * var(--a11y-fs));
   cursor: pointer;
 }
-.tl-dropslot:hover { color: var(--ui-color-text-default); border-color: var(--ui-color-text-muted); background: color-mix(in srgb, var(--ui-color-surface-muted) 50%, transparent); }
+.tl-dropslot:hover { color: var(--ui-color-text-default); border-color: var(--ui-color-text-muted); background: color-mix(in oklab, var(--ui-color-surface-muted) 50%, transparent); }
 .tl-dropslot:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 
 /* ─── Clips ──────────────────────────────────────────────────────────────────
@@ -1212,7 +1212,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ui-color-text-default) 16%, transparent) 0 3px, transparent 3px 8px);
+  background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--ui-color-text-default) 16%, transparent) 0 3px, transparent 3px 8px);
   pointer-events: none;
 }
 
@@ -1225,7 +1225,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   position: absolute;
   left: 4px; right: 4px; top: 50%;
   height: 1px;
-  background: color-mix(in srgb, var(--ui-color-text-default) 65%, transparent);
+  background: color-mix(in oklab, var(--ui-color-text-default) 65%, transparent);
   pointer-events: none;
 }
 
@@ -1241,7 +1241,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   padding: 1px;
   border-radius: 4px;
   color: var(--ui-color-surface-canvas);
-  background: color-mix(in srgb, var(--ui-color-text-default) 60%, transparent);
+  background: color-mix(in oklab, var(--ui-color-text-default) 60%, transparent);
   pointer-events: none;
 }
 .tl-clip-link svg { width: calc(9px * var(--a11y-fs)); height: calc(9px * var(--a11y-fs)); }
@@ -1263,7 +1263,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
 }
 .tl-clip.has-thumbs .tl-clip-thumbs { opacity: 0.85; }
 /* With a filmstrip behind it the label needs its own scrim to stay readable. */
-.tl-clip.has-thumbs .tl-clip-label { background: color-mix(in srgb, var(--ui-color-surface-canvas) 72%, transparent); border-radius: var(--ui-radius-choice); }
+.tl-clip.has-thumbs .tl-clip-label { background: color-mix(in oklab, var(--ui-color-surface-canvas) 72%, transparent); border-radius: var(--ui-radius-choice); }
 
 .tl-clip-label {
   position: relative;
@@ -1305,7 +1305,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   font-size: calc(9px * var(--a11y-fs));
   line-height: 1.5;
   color: var(--ui-color-surface-canvas);
-  background: color-mix(in srgb, var(--ui-color-text-default) 70%, transparent);
+  background: color-mix(in oklab, var(--ui-color-text-default) 70%, transparent);
   pointer-events: none;
 }
 
@@ -1340,7 +1340,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   left: calc(50% - 1.5px);
   width: 3px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--ui-color-text-default) 55%, transparent);
+  background: color-mix(in oklab, var(--ui-color-text-default) 55%, transparent);
 }
 .tl-edge.is-active::after {
   left: calc(50% - 2px);
@@ -1365,8 +1365,8 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   position: absolute;
   z-index: 2;
   border-radius: var(--ui-radius-control);
-  outline: 1px solid color-mix(in srgb, var(--ui-color-text-default) 40%, transparent);
-  background: color-mix(in srgb, var(--ui-color-text-default) 12%, transparent);
+  outline: 1px solid color-mix(in oklab, var(--ui-color-text-default) 40%, transparent);
+  background: color-mix(in oklab, var(--ui-color-text-default) 12%, transparent);
   pointer-events: none;
 }
 .tl-clip-extent[hidden] { display: none; }
@@ -1385,7 +1385,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   line-height: 1.5;
   white-space: pre;
   color: var(--ui-color-surface-canvas);
-  background: color-mix(in srgb, var(--ui-color-text-default) 85%, transparent);
+  background: color-mix(in oklab, var(--ui-color-text-default) 85%, transparent);
   pointer-events: none;
 }
 /* First lane: there is no room above, so it hangs below the bar instead. */
@@ -1429,9 +1429,9 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
    of a real one. NOT dashed on the BORDER - dashed borders in this shell mean drop
    area; the treatment lives on the ::before mark instead. */
 .tl-seam.is-through {
-  background: color-mix(in srgb, var(--ui-color-surface-canvas) 85%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 85%, transparent);
   border-style: solid;
-  border-color: color-mix(in srgb, var(--ui-color-text-muted) 60%, transparent);
+  border-color: color-mix(in oklab, var(--ui-color-text-muted) 60%, transparent);
 }
 .tl-seam.is-through::before {
   width: 10px; height: 2px;
@@ -1458,16 +1458,16 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
      diagonal, over a lighter plate so the band reads as a thing of its own on the clip. */
   background:
     linear-gradient(to bottom right, transparent calc(50% - 0.75px), currentColor calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
-    color-mix(in srgb, var(--ui-color-surface-raised) 62%, transparent);
+    color-mix(in oklab, var(--ui-color-surface-raised) 62%, transparent);
   /* A border, not an inset shadow: shadows in the chrome come from the elevation roles. */
   box-sizing: border-box;
-  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  border: 1px solid color-mix(in oklab, currentColor 55%, transparent);
 }
 .tl-xfade[hidden] { display: none; }
 .tl-xfade.is-dragging {
   background:
     linear-gradient(to bottom right, transparent calc(50% - 0.75px), currentColor calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
-    color-mix(in srgb, var(--ui-color-surface-raised) 82%, transparent);
+    color-mix(in oklab, var(--ui-color-surface-raised) 82%, transparent);
 }
 /* The part of the handover where the first clip has no footage left and holds its last
    frame. A hatched FILL, never a dashed border: dashed borders in this shell mean a
@@ -1478,7 +1478,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   pointer-events: auto;
   border-radius: 0 var(--ui-radius-control) var(--ui-radius-control) 0;
   color: var(--ui-color-text-default);
-  background: repeating-linear-gradient(135deg, color-mix(in srgb, currentColor 38%, transparent) 0 2px, transparent 2px 6px);
+  background: repeating-linear-gradient(135deg, color-mix(in oklab, currentColor 38%, transparent) 0 2px, transparent 2px 6px);
 }
 .tl-xfade-held[hidden] { display: none; }
 .tl-xfade-grip {
@@ -1517,7 +1517,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   top: 0; bottom: 0;
   z-index: 0;
   pointer-events: none;
-  background: color-mix(in srgb, var(--ui-color-text-default) 22%, transparent);
+  background: color-mix(in oklab, var(--ui-color-text-default) 22%, transparent);
 }
 .tl-ramp-in { left: 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
 .tl-ramp-out { right: 0; clip-path: polygon(100% 0, 100% 100%, 0 0); }
@@ -1550,7 +1550,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
 .tl-clip.is-selected > .tl-ramp-grip::before { opacity: 0.45; }
 .tl-ramp-grip:hover::before,
 .tl-clip.is-ramping > .tl-ramp-grip::before { opacity: 0.9; }
-.tl-clip.is-ramping > .tl-ramp { background: color-mix(in srgb, var(--ui-color-text-default) 34%, transparent); }
+.tl-clip.is-ramping > .tl-ramp { background: color-mix(in oklab, var(--ui-color-text-default) 34%, transparent); }
 @media (pointer: coarse) {
   .tl-ramp-grip {
     width: var(--tl-xfade-grip-coarse, 24px);
@@ -1586,7 +1586,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   top: 0; bottom: 0;
   width: 1px;
   z-index: 5;
-  background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--ui-color-text-default) 80%, transparent) 0 4px, transparent 4px 8px);
+  background: repeating-linear-gradient(180deg, color-mix(in oklab, var(--ui-color-text-default) 80%, transparent) 0 4px, transparent 4px 8px);
   pointer-events: none;
 }
 .tl-snapline[hidden] { display: none; }
@@ -1640,7 +1640,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   align-items: stretch;
   border: 1px solid var(--ui-color-border-default);
   border-radius: var(--ui-radius-control);
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 60%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, transparent);
 }
 .tl-chip-group:hover { border-color: var(--ui-color-text-muted); }
 .tl-chip {
@@ -1715,7 +1715,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
 .tl-timing:hover {
   color: var(--ui-color-text-default);
   border-color: var(--ui-color-text-muted);
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 60%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, transparent);
 }
 .tl-timing:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 
@@ -1792,7 +1792,7 @@ html[data-a11y-contrast="high"] .tl-btn svg { opacity: 1; }
   padding: 2px 7px;
   border-radius: var(--ui-radius-choice);
   border: 1px solid var(--ui-color-border-default);
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 60%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, transparent);
   font-family: var(--ui-type-mono-family);
   font-size: var(--fs-sm);
   line-height: 1.5;
@@ -1878,7 +1878,6 @@ html[data-a11y-motion="reduce"] .tl-always-on { transition: none; }
   to   { opacity: 1; }
 }
 
-}
 
 /* Start order and gap share the same preview as the committed timing. */
 .tl-stagger-pop {
@@ -1954,4 +1953,5 @@ html[data-a11y-motion="reduce"] .tl-always-on { transition: none; }
 @layer views {
   .tl-panel[data-toolbar-density] .tl-add-compact { display: inline-flex; }
   .tl-panel[data-toolbar-density]:not([data-toolbar-density="compact"]) .tl-fit { display: inline-flex; }
+}
 }

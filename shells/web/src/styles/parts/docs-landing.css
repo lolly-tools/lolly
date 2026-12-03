@@ -9,6 +9,7 @@
    bands it reads the band's own Green Apple (5.9:1 on Spearmint). The platform band runs
    from Spearmint to Bunyapine, where Green Apple drops to 2.1:1, so it takes Wattle
    instead: 3.4:1 on the Bunyapine end and 9.8:1 on Spearmint. */
+@layer views {
 :is(.pathways-section,.sovereign-section,.assure-section,.everywhere-section,.about-section,.machine-card--agents,.tn-band--dark){--green:hsl(var(--band-accent));--light:hsl(var(--band-accent))}
 .platform-section{--green:#d3e688;--light:#d3e688}
 .quicknav{position:sticky;top:var(--site-bar-h);z-index:90;background:hsl(var(--background) / 0.9);border-bottom:1px solid var(--border);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -1695,4 +1696,5 @@ html[data-a11y-motion="reduce"] .persona-tabs img{transition:none}
   .tn-values .md-col,.tn-values .md-col:first-child{padding-inline-start:4.5rem}
   .tn-col-icon{width:3.25rem;height:3.25rem}
   .tn-col-icon svg{width:1.6rem;height:1.6rem}
+}
 }

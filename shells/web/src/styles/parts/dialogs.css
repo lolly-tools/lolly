@@ -6,6 +6,15 @@
   background: transparent; overflow: visible;
 }
 .modal-overlay::backdrop { background: transparent; }
+.asset-picker-dialog::backdrop,
+.asset-workflow-dialog::backdrop,
+.webcam-capture-dialog::backdrop,
+.tmpl-chooser-dialog::backdrop,
+.pdfpick-dialog::backdrop {
+  background: hsl(0 0% 0% / 0.6);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
 
 /* ─── Modal primitive (components/modal.ts) ─────────────────────────────────
    The shared chrome for confirm/choice/notice/prompt (confirm-dialog.ts) plus
@@ -141,9 +150,6 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
 }
 .copies-count {
   flex: none; width: 4.5em; text-align: center; padding: 6px 8px;
-  border: 1px solid hsl(var(--input)); border-radius: var(--radius);
-  background: hsl(var(--background)); color: hsl(var(--foreground));
-  font-size: var(--fs-md);
 }
 .copies-total { margin: 0 0 16px; font-size: var(--fs-sm); color: hsl(var(--muted-foreground)); }
 .copies-dialog .modal-actions button svg { width: 16px; height: 16px; }
@@ -258,15 +264,11 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
   font-size: var(--fs-sm); color: hsl(var(--foreground));
 }
 
-/* Shared control look for the dialog's selects + text inputs. */
+/* Shared control geometry for the dialog's .field-select / .field-input controls. */
 .save-input {
-  height: 32px; padding: 0 10px;
-  background: hsl(var(--background)); color: hsl(var(--foreground));
-  border: 1px solid hsl(var(--border)); border-radius: var(--radius);
-  font: inherit; font-size: var(--fs-md); outline: none;
-  transition: border-color var(--dur-1);
+  height: 32px; padding-block: 0;
+  border-radius: var(--ui-radius-control);
 }
-.save-input:focus { border-color: hsl(var(--primary)); }
 
 .save-card-err { margin: 8px 0 0; font-size: var(--fs-sm); color: hsl(var(--destructive-text, 0 70% 50%)); }
 
@@ -814,7 +816,7 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
   border-radius: var(--ui-radius-control);
   cursor: pointer;
 }
-.neuro-share-choice:has(input:checked) { background: color-mix(in srgb, var(--ui-color-action-primary) 10%, transparent); }
+.neuro-share-choice:has(input:checked) { background: color-mix(in oklab, var(--ui-color-action-primary) 10%, transparent); }
 .neuro-share-choice.is-unavailable { cursor: default; opacity: 0.6; }
 .neuro-share-choice input { margin: 3px 0 0; accent-color: var(--ui-color-action-primary); }
 .neuro-share-choice-text { display: grid; gap: 2px; }

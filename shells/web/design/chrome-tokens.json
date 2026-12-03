@@ -81,7 +81,7 @@
       },
       "$extensions": {
         "tools.lolly": {
-          "css": "0 1px 3px color-mix(in srgb, var(--ui-color-action-primary) 15%, transparent)"
+          "css": "0 1px 3px color-mix(in oklab, var(--ui-color-action-primary) 15%, transparent)"
         }
       }
     },

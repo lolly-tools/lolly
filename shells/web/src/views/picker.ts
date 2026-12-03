@@ -310,9 +310,10 @@ export function openPicker(host: PickerHost, opts: PickerOpts = {}): Promise<Ass
 
 function mountPicker(root: HTMLElement, opts: PickerOpts, onClose: () => void): ModalHandle<AssetRef | null> {
   const modal = mountModal<AssetRef | null>('', {
-    className: 'modal-overlay asset-picker-dialog', ariaLabel: opts.title ?? t('Choose an asset'), onClose,
+    className: 'modal-overlay asset-picker-dialog', ariaLabel: opts.title ?? t('Choose an asset'), dismissOnBackdrop: false, onClose,
   });
   modal.el.appendChild(root);
+  modal.el.addEventListener('click', (e) => { if (e.target === modal.el || e.target === root) onClose(); });
   return modal;
 }
 
@@ -558,11 +559,10 @@ async function render(
     hasTabs ? ` role="tabpanel" id="asset-picker-pane-${id}" aria-labelledby="asset-picker-tab-${id}"` : '';
 
   root.innerHTML = `
-    <div class="asset-picker-backdrop" aria-hidden="true"></div>
     <div class="asset-picker-panel">
       <header class="asset-picker-header">
         <h2 id="asset-picker-title">${escapeHtml(opts.title ?? (collect ? tRaw('Add to {name}', { name: collect.folderName }) : t('Choose an asset')))}</h2>
-        <input type="search" class="asset-picker-search" placeholder="${escapeHtml(paneSearchPlaceholder('library', allowToolUrl))}" autocomplete="off" spellcheck="false" aria-label="${escapeHtml(t('Search assets'))}">
+        <input type="search" class="field-input asset-picker-search" placeholder="${escapeHtml(paneSearchPlaceholder('library', allowToolUrl))}" autocomplete="off" spellcheck="false" aria-label="${escapeHtml(t('Search assets'))}">
         ${closeButtonHtml({ className: 'asset-picker-close' })}</header>
       ${tabs.length > 1 ? `<div class="asset-picker-tabs" role="tablist" aria-label="${escapeHtml(t('Asset sources'))}">${tabs.map(tb => tabButtonHtml(tb, activeTab)).join('')}</div>` : ''}
       ${currentToolUrl ? `<div class="asset-picker-current">
@@ -675,7 +675,6 @@ async function render(
 
   if (collect?.guided) cleanupGuided = mountGuidedCollection(root, collect, () => close(null));
   root.querySelector('.asset-picker-close')?.addEventListener('click', () => close(null));
-  root.querySelector('.asset-picker-backdrop')?.addEventListener('click', () => close(null));
 
   const body         = root.querySelector<HTMLElement>('.asset-picker-body')!;
   const currentEl    = root.querySelector<HTMLElement>('.asset-picker-current');

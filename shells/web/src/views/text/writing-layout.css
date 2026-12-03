@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+@layer views {
 .text-workspace.write-workspace { max-width: none; }
 .write-workspace .text-editor-tools { flex-wrap: wrap; }
 .write-workspace .text-editor-tools > .text-row { flex: 1; justify-content: flex-end; }
@@ -34,4 +35,5 @@
   .write-line-focus > pre:not(.write-line-ink) { opacity: 1; }
   .write-line-ink { display: none; }
   .write-line-focus::before { border-block: 1px solid Highlight; background: transparent; }
+}
 }

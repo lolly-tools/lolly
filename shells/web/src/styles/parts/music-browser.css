@@ -38,7 +38,7 @@
     max-height: min(86dvh, calc(100dvh - var(--sp-8)));
     margin: 0;
     border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
-    padding-block-end: env(safe-area-inset-bottom, 0px);
+    padding-block-end: var(--safe-bottom);
   }
   .msb--sheet::backdrop { background: hsl(0 0% 0% / .42); }
 

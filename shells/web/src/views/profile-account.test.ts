@@ -16,6 +16,7 @@
  */
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><html><body><main id="view"></main></body></html>', {
@@ -129,8 +130,10 @@ test('a member on a workspace: connected to it, signed in as them, Inbox beside 
   assert.ok(row.querySelector('#instance-inbox-btn'));
   assert.ok(row.querySelector('#instance-signout-btn'), 'Sign out sits with the account it signs out of');
   assert.equal(text(view, '#instance-inbox-btn'), 'Inbox');
+  const profileCss = readFileSync(new URL('../styles/parts/profile.css', import.meta.url), 'utf8');
+  assert.match(profileCss, /\.profile-target-btn\s*\{\s*min-height:\s*var\(--ui-size-target\)/, 'profile.css gives target buttons a 44px touch height');
   for (const id of ['#instance-inbox-btn', '#instance-signout-btn']) {
-    assert.equal(view.querySelector<HTMLElement>(id)!.style.minHeight, 'var(--ui-size-target)', `${id} is a 44px target`);
+    assert.ok(view.querySelector<HTMLElement>(id)!.classList.contains('profile-target-btn'), `${id} is a 44px target`);
   }
 });
 

@@ -35,7 +35,7 @@
   /* A finished import notice must not cover the layout controls on a phone. */
   html:has(.rb-lc-pop) .job-toast:has(.job-pill .job-row-status--done):not(:has([data-act="cancel"])) { visibility: hidden; }
   /* Selection outlines leave the original pixels visible. */
-  [data-pane="original"] .rb-ov { outline: 1px solid color-mix(in srgb, var(--ui-color-selection-border) 35%, transparent); outline-offset: 0; border-radius: 0; }
+  [data-pane="original"] .rb-ov { outline: 1px solid color-mix(in oklab, var(--ui-color-selection-border) 35%, transparent); outline-offset: 0; border-radius: 0; }
   [data-pane="original"] .rb-ov[aria-current="true"], [data-pane="original"] .rb-ov:hover { outline: 2px solid var(--ui-color-selection-border); background: transparent; }
   @media (max-height: 479px) {
     .rb:not([data-review-open="true"])[data-narrow="true"] .rb-body { grid-template-rows: minmax(0, 1fr); }

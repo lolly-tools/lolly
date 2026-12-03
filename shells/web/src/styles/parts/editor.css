@@ -60,20 +60,20 @@
    drops the blurred shadows that would otherwise be drawn again on every frame. */
 .tool-layout.is-editor #tool-stage[data-fc-moving] #tool-canvas-outer :is([data-pdf-page], .artboard),
 .tool-layout.is-editor #tool-stage:is([data-fc-lod="far"], [data-fc-lod="overview"]) #tool-canvas-outer :is([data-pdf-page], .artboard) {
-  box-shadow: 0 0 0 1px var(--ui-edge-default);
+  box-shadow: var(--ui-edge-default);
 }
 /* Overview: shadows, filters and frosted glass inside the canvas go as well. An
    artboard keeps only its ring. Text is hidden with `visibility` (the fit-text pass
    measures layout, so never display:none); views/free-canvas/lod.ts writes a sheet
    that shows again the few boxes whose text is still readable at this zoom. */
 .tool-layout.is-editor #tool-stage[data-fc-lod="overview"] #tool-canvas-outer .lolly-box {
-  box-shadow: 0 0 0 0 var(--ui-edge-default) !important; /* zero-size ring: draws nothing */
+  box-shadow: none !important;
   filter: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 .tool-layout.is-editor #tool-stage[data-fc-lod="overview"] #tool-canvas-outer .lolly-box-text { text-shadow: none !important; visibility: hidden; }
-.tool-layout.is-editor #tool-stage[data-fc-lod="overview"] #tool-canvas-outer [data-pdf-page] { box-shadow: 0 0 0 1px var(--ui-edge-default) !important; }
+.tool-layout.is-editor #tool-stage[data-fc-lod="overview"] #tool-canvas-outer [data-pdf-page] { box-shadow: var(--ui-edge-default) !important; }
 
 /* Editor mode surfaces Export/Save/Copy/Share as prominent icons in the toolbar
    rail (see .fc-action), so the floating bottom Export|Save pill is removed. The
@@ -276,7 +276,7 @@ html:has(.tool-view.is-chrome-hidden) .edge-dock-drop { display: none !important
   border-radius: 2px;
   background: var(--ui-color-border-default);
 }
-.fc-toolbar:hover .fc-grip span { background: color-mix(in srgb, var(--ui-color-text-muted) 60%, transparent); }
+.fc-toolbar:hover .fc-grip span { background: color-mix(in oklab, var(--ui-color-text-muted) 60%, transparent); }
 @media (pointer: coarse) { .fc-grip { height: 20px; } }
 
 /* Rail tooltips point INTO the canvas (to the RIGHT), overriding tooltip.css's centred-above
@@ -434,7 +434,7 @@ html[data-a11y-motion="reduce"] .fc-btn-lolly:focus-visible svg .lolly-mark__spi
 .fc-btn.fc-action { color: var(--ui-color-text-accent); }
 .fc-btn.fc-action:hover:not(:disabled) { background: var(--ui-color-selection-surface); }
 .fc-btn.fc-action-primary { background: var(--ui-color-action-primary); color: var(--ui-color-action-on-primary); }
-.fc-btn.fc-action-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-color-action-primary) 85%, transparent); }
+.fc-btn.fc-action-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--ui-color-action-primary) 85%, transparent); }
 /* "Unsaved" cue mirrored from the render pill's Save button - --brand-warn, the
    pack's declared unsaved colour (`color.chrome.unsaved`) or else the active
    brand's own colour closest in hue to red/yellow (brand-vars.ts
@@ -452,7 +452,7 @@ html[data-a11y-motion="reduce"] .fc-btn-lolly:focus-visible svg .lolly-mark__spi
    ::before technique the picker-hosting bars need. */
 .fc-popover {
   position: absolute; z-index: 24; min-width: 184px;
-  background: color-mix(in srgb, var(--ui-color-surface-overlay) 82%, transparent); color: var(--ui-color-text-default);
+  background: color-mix(in oklab, var(--ui-color-surface-overlay) 82%, transparent); color: var(--ui-color-text-default);
   -webkit-backdrop-filter: blur(16px) saturate(1.3);
   backdrop-filter: blur(16px) saturate(1.3);
   border: 1px solid var(--ui-color-border-default); border-radius: var(--ui-radius-panel);
@@ -1321,7 +1321,7 @@ html[data-a11y-motion="reduce"] .fc-toolbar .fc-btn { transition: none; }
   position: absolute; z-index: 24; min-width: 238px;
   display: flex; flex-direction: column; gap: var(--ui-space-control-inline);
   padding: var(--ui-space-panel); border-radius: var(--ui-radius-panel);
-  background: color-mix(in srgb, var(--ui-color-surface-raised) 92%, transparent); color: var(--ui-color-text-default);
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 92%, transparent); color: var(--ui-color-text-default);
   isolation: isolate;   /* contain the frosted ::before (see .fc-frosted note) */
   border: 1px solid var(--ui-color-border-default); box-shadow: var(--ui-elevation-floating);
 }
@@ -1991,7 +1991,6 @@ button.fc-readout:empty { display: none; }
 .stage-nav.is-collapsed .profile-link { box-shadow: var(--ring-focus-strong); }
 
 /* On touch the HUD is the primary zoom control; the canvas also keeps pinch/drag. */
-}
 
 /* ── on-canvas gradient editing ─────────────────────────────────────────────────
    The gradient's line and its stop handles. Same layering logic as the pen: the line
@@ -2104,7 +2103,7 @@ button.fc-readout:empty { display: none; }
   padding: 2px 7px;
   border: 1px solid var(--ui-color-border-default);
   border-radius: var(--ui-radius-choice);
-  background: color-mix(in srgb, var(--ui-color-surface-muted) 60%, transparent);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, transparent);
   font-family: var(--ui-type-mono-family);
   font-size: var(--fs-sm);
   line-height: 1.5;
@@ -2175,3 +2174,4 @@ button.fc-readout:empty { display: none; }
    parts/rebrand-chooser.css, beside the Rebrand placements of the same grid. The
    chooser's group list is the one child that gives way, which is why it alone scrolls. */
 .fc-arch-body > .arch-chooser { flex: 1 1 auto; min-height: 0; }
+}

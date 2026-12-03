@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+@layer views {
 .tl-animation-expand { position: absolute; inset-inline-end: 16px; top: 4px; z-index: 3; }
 .tl-animation-editor { flex: 0 1 250px; min-height: 120px; overflow: auto; padding: 6px 10px; border-block: 1px solid var(--ui-color-border-default); font-size: 12px; }
 .tl-animation-header, .tl-animation-actions, .tl-animation-meta, .tl-animation-values { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -25,3 +26,4 @@
 
 .tl-animation-layer:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: -2px; }
 .tl-animation-editor .tl-btn { font: inherit; }
+}

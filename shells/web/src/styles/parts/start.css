@@ -117,11 +117,10 @@ html[dir="rtl"] .start-back-row {
 .start-ds { display: inline-flex; align-items: center; gap: .35rem; flex: 0 1 auto; }
 .start-ds-name {
   width: min(16rem, 44vw); min-width: 7rem; padding: .16rem .38rem;
-  border: 1px solid hsl(var(--input)); border-radius: var(--ui-radius-control);
-  background: hsl(var(--background) / .72); color: hsl(var(--foreground));
-  font: inherit; font-size: inherit; font-weight: 650; outline: none;
+  border-radius: var(--ui-radius-control);
+  background-color: hsl(var(--background) / .72);
+  font-size: inherit; font-weight: 650;
 }
-.start-ds-name:focus { border-color: hsl(var(--ring) / .65); box-shadow: var(--ui-effect-focus-halo); }
 .start-ds-lock { color: hsl(var(--muted-foreground)); font-size: var(--fs-xs); }
 /* The one-time name ask (plan 320 S5), directly under the name it fills in. A
    full tint, never an edge rail, as the studio's other cards are. */
