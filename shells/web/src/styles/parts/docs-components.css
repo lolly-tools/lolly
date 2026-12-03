@@ -553,7 +553,7 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   position: relative;
   display: flex;
   justify-content: center;
-  margin: 4.5rem 0 1.25rem;
+  margin: 7rem 0 1.25rem;
   padding-block-start: 2.5rem;
 }
 .docs-content .md-section-icon svg { width: 3.5rem; height: 3.5rem; flex: none; }
@@ -727,7 +727,7 @@ html[data-a11y-motion="reduce"] .docs-content .md-steps > ol.icon-list > li.ic {
 .docs-crumbs a { color: inherit; text-decoration: none; border-radius: var(--radius-xs); }
 .docs-crumbs a:hover,
 .docs-crumbs a:focus-visible { color: var(--ui-color-text-default); text-decoration: underline; text-underline-offset: .2em; }
-.docs-content > .docs-crumbs { margin-bottom: var(--sp-4); }
+.docs-content > .docs-crumbs { margin-bottom: var(--sp-4); padding-left:0;}
 /* Below 1100 px the page bar above the article already gives the section and the page,
    and its sheet lists the groups, so the trail would only repeat the bar and push the
    first paragraph down (plan 354's phone layout). */
