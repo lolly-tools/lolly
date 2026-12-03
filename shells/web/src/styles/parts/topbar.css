@@ -31,17 +31,10 @@
   }
   .gallery-topbar > * { pointer-events: auto; }
 
-  /* Children flow inside the bar rather than pinning themselves to the viewport. */
-  .gallery-topbar .view-toggle-wrap {
-    position: static; left: auto; transform: none; margin: 0;
-    order: 0; min-width: 0; /* shrinkable if space is tight */
-  }
-  /* Reduce the tabs to icons here so the toggle stays compact and never collides with
-     the fixed top-right cluster (labels are too wide - "Catalog" pushed under them). */
-  .gallery-topbar .view-toggle-label { display: none; }
-  /* Label hidden → the glyph is the whole tab: drop its label gap so it centres. */
-  .gallery-topbar .view-toggle-ic {display: inline-flex; align-items: center; justify-content: center; margin-inline-end: 0; }
-  .gallery-topbar .view-toggle-opt { padding: 8px 8px 8px 12px ; }
+  /* On mobile the four browse tabs move into the single-row bottom bar
+     (.gallery-footer-views in gallery.css), freeing the top bar for view actions
+     and the consolidated profile menu. */
+  .gallery-topbar .view-toggle-wrap { display: none; }
   .gallery-topbar .gallery-topright {
     position: static; top: auto; right: auto;
     order: 1; margin-left: auto; gap: 8px; /* pushed to the right edge */
@@ -193,9 +186,16 @@
   border-bottom: 1px solid var(--ui-color-border-default);
 }
 
+.profile-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--ui-color-border-default);
+  flex: none;
+}
+
 .profile-menu-item {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  width: 100%; padding: 11px 12px; border: 0; border-radius: var(--ui-radius-panel);
+  width: 100%; padding: 9px 12px; border: 0; border-radius: var(--ui-radius-panel);
   background: transparent; color: var(--ui-color-text-default);
   font: inherit; font-size: var(--fs-lg); font-weight: 500; text-align: left; text-decoration: none;
   cursor: pointer;
@@ -404,6 +404,9 @@
     min-width: 44px;
     min-height: 44px;
   }
+  .profile-menu-item {
+    min-height: 44px;
+  }
 }
 
 /* Native accessibility sizes need real flow, beyond the compact fixed row.
@@ -431,7 +434,8 @@ html[data-ios-large-type] .gallery-topbar .gallery-topright {
   max-width: 100%;
   margin: 0;
 }
-html[data-ios-large-type] .gallery-topbar .view-toggle-wrap { overflow-x: auto; }
+html[data-ios-large-type] .gallery-topbar .view-toggle-wrap { display: flex; overflow-x: auto; }
+html[data-ios-large-type] .gallery-footer-views { display: none; }
 html[data-ios-large-type] .gallery-topbar .view-toggle { flex-wrap: wrap; }
 html[data-ios-large-type] .gallery-topbar .view-toggle-opt { padding: 6px; }
 html[data-ios-large-type] .gallery-topbar .view-toggle-label,

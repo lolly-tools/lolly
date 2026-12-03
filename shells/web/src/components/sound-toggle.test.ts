@@ -9,8 +9,8 @@
  *    at the stored shape, with words (not a number) for a screen reader;
  *  - dragging moves the shape live; letting go saves `sfxShape` to the profile;
  *  - clicking a shape jumps to that end;
- *  - the slider stays usable while sound is muted (only dimmed), so a listener can choose
- *    before hearing anything.
+ *  - while sound is muted, both the sound shape slider (Bouba/Kiki) and Neurospicy
+ *    stay hidden; turning sound on reveals them and muting hides them again.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -86,11 +86,29 @@ test('clicking a shape jumps to that end', async () => {
   assert.equal(getSfxShape(), 0);
 });
 
-test('muted, the slider is dimmed but still usable', () => {
+test('muted, both Bouba/Kiki and Neurospicy stay hidden until sound is turned on', async () => {
+  const { setSfxMuted } = await import('../lib/sfx.ts');
+  setSfxMuted(true);
   const { root } = mount();
-  const wrap = root.querySelector<HTMLElement>('[data-sound-shape-root]')!;
-  assert.ok(wrap.classList.contains('is-muted'));
-  assert.equal(root.querySelector<HTMLInputElement>('[data-sound-shape]')!.disabled, false);
+  const shape = root.querySelector<HTMLElement>('[data-sound-shape-root]')!;
+  const neuro = root.querySelector<HTMLElement>('[data-neurospicy-root]')!;
+  assert.ok(neuro, 'Neurospicy row is mounted');
+  assert.equal(shape.hidden, true, 'Bouba/Kiki slider is hidden while muted');
+  assert.equal(neuro.hidden, true, 'Neurospicy row is hidden while muted');
+
+  const sw = root.querySelector<HTMLButtonElement>('[data-sound-switch]')!;
+  sw.click();
+  await settle();
+  assert.equal(sw.getAttribute('aria-checked'), 'true');
+  assert.equal(shape.hidden, false, 'Bouba/Kiki slider reveals when sound is turned on');
+  assert.equal(neuro.hidden, false, 'Neurospicy row reveals when sound is turned on');
+
+  // Turning sound back off hides both again.
+  sw.click();
+  await settle();
+  assert.equal(sw.getAttribute('aria-checked'), 'false');
+  assert.equal(shape.hidden, true, 'Bouba/Kiki slider hides again when muted');
+  assert.equal(neuro.hidden, true, 'Neurospicy row hides again when muted');
 });
 
 test('captions run from Bouba through the chimes to Kiki', () => {

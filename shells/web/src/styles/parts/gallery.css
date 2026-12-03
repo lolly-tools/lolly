@@ -341,48 +341,148 @@
 .gallery-footer .gallery-nav-jelly { flex: 0 0 auto; }
 .gallery-footer .gallery-nav-jelly svg { width: calc(15px * var(--a11y-fs)); height: calc(15px * var(--a11y-fs)); flex-shrink: 0; }
 
-/* Phones: full-width search on top, the nav links sharing the row beneath it - each
-   collapsed to just its icon (label hidden) rather than dropped, so Platform &
-   Capabilities stay reachable. aria-label keeps them named. */
+/* The mobile bottom view switcher (Tools | Utilities | Assets | Projects) stays hidden
+   on desktop, where the centred topbar toggle owns browse navigation. */
+.gallery-footer-views { display: none; }
+
+/* Phones (<= 640px): one neat bottom row with the 4 browse view buttons side by side
+   next to a compact Search pill. Open, Settings, Verify and Docs move into the
+   top-right Lolly/profile menu. Focusing Search (or typing a query) expands the field
+   across the row and compacts the 4 browse buttons to icon-only pills beside it. */
 @media (max-width: 640px) {
-  /* Search on its own top row; the icon-only nav buttons share ONE row beneath it.
-     A tight column gap + trimmed horizontal padding (the footer's own and each button's)
-     keeps all of them on that row rather than wrapping the last one ("What?") onto a
-     third line - and min-width:0 lets the flex children shrink to fit instead of forcing
-     a wrap at their content width. */
-  .gallery-footer { flex-wrap: wrap; gap: .5rem .3rem; padding-inline: .5rem; }
-  .gallery-search-wrap { flex-basis: 100%; order: -1; }
-  .gallery-footer > .btn,
-  .gallery-footer > .gallery-nav-jelly { flex: 1 1 0; min-width: 0; }
-  .gallery-footer > .btn { padding-inline: .4rem; }
-  .gallery-footer .gallery-nav-label { display: none; }
-  /* First run only (plans/163 F11): footer-nav.ts marks the bar [data-first-run]
-     while the privacy notice is unacknowledged, and for that window each glyph
-     gets its name back underneath in small muted type. Nothing else changes: the
-     two rules stop matching the moment the attribute goes, leaving the icon-only
-     bar above. The coarse-pointer 44px floor further down is a MINIMUM, so the
-     taller stacked button never shrinks a tap target. */
-  .gallery-footer[data-first-run] > .btn,
-  .gallery-footer[data-first-run] > .gallery-nav-jelly { flex-direction: column; gap: 1px; }
-  /* The stacked glyph+name needs the button's full width for the name: at 393px
-     four buttons share ~350px, and the capsule/inline padding was what cut
-     "Dashboard" to "Dashb…" (audit 167 A15). Labels are the whole point of the
-     first-run window, so the padding yields to them. */
-  .gallery-footer[data-first-run] > .btn { padding-inline: .15rem; }
-  .gallery-footer[data-first-run] > .gallery-nav-jelly { --jelly-button-padding-inline: 4px; }
-  .gallery-footer[data-first-run] .gallery-nav-label {
+  .gallery-footer {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    padding-top: .45rem;
+    padding-left: calc(.5rem + var(--safe-left));
+    padding-right: calc(.5rem + var(--safe-right));
+    padding-bottom: max(.45rem, calc(.45rem + var(--safe-bottom) - var(--vv-bottom, 0px)));
+  }
+  footer.gallery-footer > .btn,
+  footer.gallery-footer > .gallery-nav-jelly { display: none; }
+
+  .gallery-footer-views {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 3px;
+    gap: 2px;
+    min-height: max(48px, var(--chrome-h));
+  }
+  .gallery-footer-views .view-toggle-opt {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    text-align: center;
+  }
+  .gallery-footer-views .view-toggle-ic {
+    margin-inline-end: 0;
+  }
+  .gallery-footer-views .view-toggle-label {
     display: block;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    /* Muted via opacity, not a token colour: the same rule has to read right on
-       the plain buttons AND on Verify's solid green pill, whose text is white. */
-    opacity: .78;
-    font-size: calc(9px * var(--a11y-fs));
+    font-size: var(--fs-2xs);
+    font-weight: 600;
     line-height: 1.15;
   }
+
+  .gallery-footer .gallery-search-wrap {
+    flex: 0 0 max(48px, var(--chrome-h));
+    width: max(48px, var(--chrome-h));
+    order: 0;
+    transition: flex-basis var(--dur-2) var(--ease-out), width var(--dur-2) var(--ease-out);
+  }
+  .gallery-footer .gallery-search-box {
+    width: 100%;
+    max-width: none;
+    height: max(48px, var(--chrome-h));
+  }
+  .gallery-footer .gallery-search {
+    height: 100%;
+    min-width: 0;
+    padding: 0;
+    border-radius: var(--ui-radius-panel);
+    background: color-mix(in srgb, var(--ui-color-surface-muted) 65%, transparent);
+    box-shadow: inset 0 0 4px -.5px var(--ui-color-border-default), var(--shadow-2);
+    color: transparent;
+    caret-color: transparent;
+    cursor: pointer;
+  }
+  .gallery-footer .gallery-search::placeholder {
+    color: transparent;
+  }
+  .gallery-footer .gallery-search-icon {
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--ui-color-text-default);
+    transition: left var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), color var(--dur-1);
+  }
+
+  /* Expanded search: field fills the row; the 4 browse tabs compact to icons beside it. */
+  .gallery-footer.is-search-open .gallery-footer-views,
+  .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-footer-views {
+    flex: 0 0 auto;
+  }
+  .gallery-footer.is-search-open .gallery-footer-views .view-toggle-label,
+  .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-footer-views .view-toggle-label {
+    display: none;
+  }
+  .gallery-footer.is-search-open .gallery-footer-views .view-toggle-opt,
+  .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-footer-views .view-toggle-opt {
+    flex: 0 0 auto;
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+  }
+  .gallery-footer.is-search-open .gallery-search-wrap,
+  .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-search-wrap {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .gallery-footer.is-search-open .gallery-search,
+  .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-search {
+    padding: 8px 34px;
+    background: hsl(var(--background));
+    box-shadow: var(--ui-effect-inset);
+    color: hsl(var(--foreground));
+    caret-color: auto;
+    cursor: text;
+  }
+  .gallery-footer.is-search-open .gallery-search::placeholder,
+  .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-search::placeholder {
+    color: hsl(var(--muted-foreground));
+  }
+  .gallery-footer.is-search-open .gallery-search-icon,
+  .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-search-icon {
+    left: 11px;
+    transform: translateY(-50%);
+    color: hsl(var(--muted-foreground));
+  }
 }
+@media (max-width: 365px) {
+  .gallery-footer.is-search-open .gallery-footer-views .view-toggle-opt,
+  .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-footer-views .view-toggle-opt {
+    width: 38px;
+    min-width: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-footer .gallery-search-wrap,
+  .gallery-footer .gallery-search-icon { transition: none; }
+}
+html[data-a11y-motion="reduce"] .gallery-footer .gallery-search-wrap,
+html[data-a11y-motion="reduce"] .gallery-footer .gallery-search-icon { transition: none; }
 
 /* Empty state: every tool category is hidden (or there are none). */
 .gallery-empty {

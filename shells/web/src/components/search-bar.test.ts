@@ -443,3 +443,40 @@ test('navigate() holds the bar for a forced remount of the same search route, be
   assert.ok(cleanupAt > holdAt, 'the hold is in place before the outgoing view releases its claim');
   assert.equal(MAIN_SRC.match(/prepareSearchBarNavigation\(/g)?.length, 1, 'navigate() is the one caller');
 });
+
+test('mobile bottom bar tracks the active browse route and expands/compacts search on focus and text', () => {
+  applySearchBarRoute('search', 'catalog');
+  const footer = bar()!;
+  const nav = footer.querySelector<HTMLElement>('.gallery-footer-views')!;
+  assert.ok(nav, 'mobile bottom browse nav lives in the singleton footer');
+  assert.equal(nav.querySelector('[data-vt="catalog"]')?.getAttribute('aria-current'), 'page');
+  assert.equal(nav.querySelector('[data-vt="tools"]')?.getAttribute('aria-current'), null);
+
+  // At rest (unfocused, empty), search is collapsed.
+  input().blur();
+  footer.dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true }));
+  assert.equal(footer.classList.contains('is-search-open'), false);
+
+  // Focusing search expands it (compacting the 4 view tabs to icons via CSS).
+  input().focus();
+  input().dispatchEvent(new dom.window.FocusEvent('focusin', { bubbles: true }));
+  assert.equal(footer.classList.contains('is-search-open'), true);
+
+  // Typing keeps search expanded even after blur so the active query remains visible.
+  type('qr');
+  input().blur();
+  input().dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true }));
+  assert.equal(footer.classList.contains('is-search-open'), true);
+
+  // Clearing and blurring collapses search back to resting state.
+  clearSearchBar();
+  input().blur();
+  input().dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true }));
+  assert.equal(footer.classList.contains('is-search-open'), false);
+
+  // Navigating to projects updates the active tab in place without losing the nav element.
+  applySearchBarRoute('search', 'projects');
+  assert.equal(footer.querySelector('.gallery-footer-views'), nav);
+  assert.equal(nav.querySelector('[data-vt="projects"]')?.getAttribute('aria-current'), 'page');
+  assert.equal(nav.querySelector('[data-vt="catalog"]')?.getAttribute('aria-current'), null);
+});

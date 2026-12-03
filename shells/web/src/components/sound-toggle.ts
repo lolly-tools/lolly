@@ -15,7 +15,8 @@
  * Under the switch sits the sound shape slider: the Bouba blob at one end, the Kiki star at
  * the other, Lolly's chimes in the middle. It sets what every interface sound is made of
  * (lib/sfx-voices.ts) and persists as `sfxShape` (0 to 1) on the profile, the same way.
- * It stays usable while sound is off, so a listener can pick a shape before hearing anything.
+ * Both the sound shape slider and Neurospicy Mode stay hidden while sound is off and appear
+ * as soon as sound is turned on.
  */
 import { injectStyleOnce } from '../lib/inject-style.ts';
 import { t } from '../i18n.ts';
@@ -129,16 +130,11 @@ const SWITCH_CSS = `
 html[data-a11y-motion="reduce"] :is(.sound-switch-knob, .sound-switch-track, .sound-switch-icon, .sound-shape, .sound-shape-end) { transition: none; }
 html[data-a11y-motion="reduce"] .sound-switch-track.is-celebrating::after { animation: none; display: none; }
 /* Neurospicy sits directly under Sound as ONE group - no dividing rule between them; the loop
-   picker + volume tuck underneath its own switch. */
-.neurospicy { display: flex; flex-direction: column; gap: 9px; margin-top: 9px; transition: opacity .18s ease; }
-/* Sound is the master switch: while it's muted, Neurospicy reads as off + dimmed and can't be
-   toggled until sound is turned back on. */
-.neurospicy.is-muted { opacity: .45; pointer-events: none; }
-/* The sound shape slider: Bouba blob, track, Kiki star, and a caption underneath. Each shape
-   brightens as the thumb moves toward it (--sound-shape, 0 to 1, set by wireSoundShape).
-   Muted, it dims but stays usable: the shape can be chosen before any sound plays. */
-.sound-shape { display: flex; flex-direction: column; gap: 3px; max-width: 22rem; margin-top: 10px; transition: opacity .18s ease; }
-.sound-shape.is-muted { opacity: .6; }
+   picker + volume tuck underneath its own switch. Both Neurospicy and the sound shape slider
+   stay hidden while Sound is off and appear when Sound is turned on. */
+.neurospicy { display: flex; flex-direction: column; gap: 9px; margin-top: 9px; }
+.sound-shape { display: flex; flex-direction: column; gap: 3px; max-width: 22rem; margin-top: 10px; }
+.neurospicy[hidden], .sound-shape[hidden] { display: none; }
 .sound-shape-row { display: flex; align-items: center; gap: 10px; }
 .sound-shape-row > .field-range, .sound-shape-row > .custom-slider { flex: 1 1 auto; min-width: 0; }
 /* Two ends, not an amount: no fill from the left, an even track, and a small mark at the
@@ -199,7 +195,8 @@ export function soundShapeCaption(shape: number): string {
 function soundShapeHtml(): string {
   const shape = getSfxShape();
   const caption = soundShapeCaption(shape);
-  return `<div class="sound-shape${isSfxMuted() ? ' is-muted' : ''}" data-sound-shape-root style="--sound-shape:${shape}">
+  const muted = isSfxMuted();
+  return `<div class="sound-shape" data-sound-shape-root${muted ? ' hidden' : ''} style="--sound-shape:${shape}">
       <div class="sound-shape-row">
         <span class="sound-shape-end" data-end="bouba" data-shape-to="0" title="${escapeHtml(t('Bouba'))}" aria-hidden="true">${BOUBA_ICON}</span>
         <input type="range" class="field-range" min="0" max="100" step="5" value="${Math.round(shape * 100)}"
@@ -217,7 +214,7 @@ function paintSoundShape(root: ParentNode): void {
   if (!wrap) return;
   const shape = getSfxShape();
   const caption = soundShapeCaption(shape);
-  wrap.classList.toggle('is-muted', isSfxMuted());
+  wrap.hidden = isSfxMuted();
   wrap.style.setProperty('--sound-shape', String(shape));
   const capEl = wrap.querySelector<HTMLElement>('[data-sound-shape-caption]');
   if (capEl) capEl.textContent = caption;
@@ -280,8 +277,8 @@ function wireSoundShape(root: ParentNode, host: SoundToggleHost): void {
 function neurospicyHtml(): string {
   const ns = getNeurospicy();
   const muted = isSfxMuted();
-  const on = ns.enabled && !muted;   // shows OFF (and dimmed) while sound is muted - see .is-muted
-  return `<div class="neurospicy${muted ? ' is-muted' : ''}" data-neurospicy-root>
+  const on = ns.enabled && !muted;
+  return `<div class="neurospicy" data-neurospicy-root${muted ? ' hidden' : ''}>
       <div class="sound-switch" data-on="${on}">
         <span class="sound-switch-icon">${NEURO_ICON}</span>
         <span class="sound-switch-label">${t('Neurospicy')}:</span>
@@ -310,8 +307,8 @@ export function wireSoundSwitch(root: ParentNode, host: NeuroHost): void {
     wrap.dataset.on = String(on);
     btn.setAttribute('aria-checked', String(on));
     if (icon) icon.innerHTML = on ? ICON_ON : ICON_OFF;
-    paintNeurospicy(root);   // master mute greys out + switches off the Neurospicy control too
-    paintSoundShape(root);   // and dims the sound shape slider (which stays usable)
+    paintNeurospicy(root);   // master mute hides/reveals the Neurospicy control too
+    paintSoundShape(root);   // and hides/reveals the sound shape slider
   };
   btn.addEventListener('click', async (e) => {
     e.stopPropagation();
@@ -320,14 +317,14 @@ export function wireSoundSwitch(root: ParentNode, host: NeuroHost): void {
   });
 }
 
-/** Repaint the Neurospicy control from its state + the master (sfx) mute: OFF and dimmed
- *  (.is-muted, non-interactive) while sound is muted; its real enabled state when sound is on. */
+/** Repaint the Neurospicy control from its state + the master (sfx) mute: hidden
+ *  while sound is muted; shown with its real enabled state when sound is on. */
 function paintNeurospicy(root: ParentNode): void {
   const wrap = root.querySelector<HTMLElement>('[data-neurospicy-root]');
   if (!wrap) return;
   const muted = isSfxMuted();
   const on = getNeurospicy().enabled && !muted;
-  wrap.classList.toggle('is-muted', muted);
+  wrap.hidden = muted;
   wrap.querySelector<HTMLElement>('.sound-switch')?.setAttribute('data-on', String(on));
   wrap.querySelector<HTMLButtonElement>('[data-neurospicy-switch]')?.setAttribute('aria-checked', String(on));
 }
