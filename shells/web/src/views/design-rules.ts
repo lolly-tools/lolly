@@ -168,10 +168,21 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
   const updateModes = (): void => {
     for (const button of toolbar.querySelectorAll<HTMLButtonElement>('[data-mode]')) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
   };
+  const syncVariantsFromCanvas = (target: DesignToolDraftV1): void => {
+    const next = variants();
+    if (target.responsive && target.variants.length) {
+      const [refW, refH] = target.responsive.reference;
+      const live = next[0];
+      if (live && (Math.abs(live.width - refW) > 0.5 || Math.abs(live.height - refH) > 0.5)) {
+        return;
+      }
+    }
+    target.variants = next;
+  };
   const setMode = (next: 'design' | 'rules' | 'preview'): void => {
     if (next === 'preview') { void showPreview(); return; }
     parkChrome(next !== 'design');
-    if (mode === 'design' && next === 'rules' && draft) { draft.variants = variants(); save(); }
+    if (mode === 'design' && next === 'rules' && draft) { syncVariantsFromCanvas(draft); save(); }
     reader.cancel(); mode = next; preview.hidden = true;
     panel.hidden = next !== 'rules'; toolbar.hidden = false; toolbar.classList.toggle('is-design-mode', next === 'design');
     opts.view.classList.toggle('is-design-rules', next === 'rules');
@@ -185,7 +196,7 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
   const open = (name?:string): void => {
     const saved = getDesignToolDraft(opts.runtime);
     draft = saved ? structuredClone(saved) : newDesignToolDraft(variants(), getDesignToolSource(opts.runtime)?.name.replace(/\.[^.]+$/, '') || 'Untitled tool');
-    draft.variants = variants();
+    syncVariantsFromCanvas(draft);
     if(name)draft.name=name;
     save(); setMode('rules');
   };

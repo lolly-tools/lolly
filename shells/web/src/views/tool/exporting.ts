@@ -261,7 +261,7 @@ export function linkExportSizeFor(tview: ToolViewCtx): LinkExportSize {
   const { initialValues: saved, sizeDriver, tool } = tview;
   // A tool with no export size of its own (a fixed design, `render.dims: false`) keeps
   // the render box the view already holds, as the export bar does for such a tool.
-  const fixed = tool.manifest.render.dims === false || !!tool.manifest.designTool;
+  const fixed = tool.manifest.render.dims === false || (!!tool.manifest.designTool && !tool.manifest.designTool.responsive);
   const value = sizeDriver && !fixed ? tview.runtime.getModel().find((i) => i.id === sizeDriver.id)?.value : undefined;
   const option = sizeDriver && !fixed ? sizeDriver.dims[String(value)] ?? null : null;
   return linkExportSize({

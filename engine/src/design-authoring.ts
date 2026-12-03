@@ -37,7 +37,7 @@
  */
 import { communicationIssues, readCommunication } from './communications.ts';
 import type { DesignInputV1, DesignTextRecipeV1 } from '@lolly-tools/core/design-tool-v1';
-import { lowerDesignFields, type DesignFieldBinding } from './design-authoring-fields.ts';
+import { lowerDesignFields, lowerDesignToolFields, type DesignFieldBinding } from './design-authoring-fields.ts';
 import type { DesignTextStyleV1 } from '@lolly-tools/core';
 import { applyLayerOperations, applyLayerPatches } from './design-layer-ops.ts';
 import { designPathPlacement } from './design-path-author.ts';
@@ -1020,7 +1020,10 @@ export function expandDesignAuthoringDocument(
     pointer: `${at}/boxes`,
   }, `${at}/boxes`, index => `${at}/boxes/${index}`, 0, undefined, bindings);
   const declaration = pick('$fields');
-  const fields = lowerDesignFields(r.rows, declaration.value, bindings, { path: declaration.pointer, values: opts.fields, textDocument: holder.textDocument });
+  const designToolDraft = holder.__designTool ?? doc.__designTool;
+  const fields = declaration.value === undefined && !bindings.length && designToolDraft
+    ? lowerDesignToolFields(r.rows, designToolDraft, { values: opts.fields, textDocument: holder.textDocument })
+    : lowerDesignFields(r.rows, declaration.value, bindings, { path: declaration.pointer, values: opts.fields, textDocument: holder.textDocument });
   for (const row of fields.rows) {
     if (typeof row.line !== 'string') continue;
     const recipe = fields.recipes.find(recipe => recipe.target.layerId === row.id);

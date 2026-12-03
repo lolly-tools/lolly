@@ -1066,6 +1066,7 @@ export type { CompiledDesignTool } from './design-tool/compiler.ts';
 export { compileSessionTool } from './design-tool/session-compiler.ts';
 export type { SessionToolSource } from './design-tool/session-compiler.ts';
 export { designExportSize, assertDesignValues } from './design-tool/policy.ts';
+export { designDraftFromDocument, prepareDesignTemplateValues } from './design-tool/draft.ts';
 export { buildStudioScene, studioFinish, STUDIO_FINISHES, studioTime, studioAnimated, studioLightMotion, studioWantsClip, studioClipSeconds, studioClipSampleTimes, STUDIO_CLIP_INDEX_MAX, STUDIO_CLIP_BOUND_STEPS } from './studio3d.ts';
 export { studioActiveIndex, studioActiveValues, studioCameraEdit, studioFocusEdit, studioCollectionRows, studioCollectionSize, studioSubjectIds, studioSubjectEdit, studioSheetSize, STUDIO_COLLECTION_LIMIT, STUDIO_SHEET_PIXELS } from './studio3d-collection.ts';
 export { studioCameraPose, studioRestPose, studioCameraTravels, studioCameraKeyFromView, studioAddCameraKey, studioCameraFromKey, STUDIO_CAMERA_KEY_LIMIT } from './studio3d-camera-path.ts';
@@ -1409,7 +1410,7 @@ export { designVariants, newDesignToolDraft, makeDesignInput, addArtboardChoice 
 export { DESIGN_MAX_GRADIENT_STOPS } from '@lolly-tools/core/design-v1';
 
 export { sizeSetsReading, sizeSetsReadingOf, sizeParams, sizeDescription, designFramePages, sizeFrame, SizeRefusal } from './size-sets.ts';
-export { hasDesignResponsive, stageDesignDocument } from './design-stage.ts';
+export { hasDesignResponsive, readDesignResponsive, stageDesignDocument } from './design-stage.ts';
 export { hasDesignFlow, designFlowItemsFromTable, designFlowSlots } from './design-flow.ts';
 export { designFieldLongestValues, designSweepSizes } from './design-limits.ts';
 export { designProofSheet } from './design-proof.ts';

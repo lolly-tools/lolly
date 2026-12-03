@@ -121,7 +121,7 @@ export function paint(tview: ToolViewCtx): void {
   tview.rafId = 0;
   if (!tview.pendingFrame) return;
   const { model, hydrated } = tview.pendingFrame;
-  if (tview.tool.manifest.designTool) {
+  if (tview.tool.manifest.designTool && !tview.tool.manifest.designTool.responsive) {
     const policy = tview.tool.manifest.designTool;
     const values = Object.fromEntries(model.map(i => [i.id, i.value]));
     const variantId = designSelection(policy, values).variantId;

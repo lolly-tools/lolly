@@ -172,3 +172,42 @@ test('cancelling a native import discards its eventual response', async () => {
     assert.equal(calls.length, 0);
   } finally { reset(); }
 });
+
+test('a 404 from /api/mcp/fetch-file falls back to /api/fetch-image for image URLs', async () => {
+  reset();
+  const prevFetch = globalThis.fetch;
+  const seen: string[] = [];
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = String(input);
+    seen.push(url);
+    if (url.startsWith('/api/mcp/fetch-file')) {
+      return new Response(JSON.stringify({ error: 'not_found' }), { status: 404, headers: { 'content-type': 'application/json' } });
+    }
+    return new Response(new Uint8Array([137, 80, 78, 71]), { status: 200, headers: { 'content-type': 'image/png' } });
+  }) as typeof fetch;
+  try {
+    const file = await fetchImageUrlAsFile('https://files.example/banner.png', { anyType: true });
+    assert.equal(file.name, 'banner.png');
+    assert.equal(seen.length, 2);
+    assert.match(seen[0]!, /^\/api\/mcp\/fetch-file\?url=/);
+    assert.match(seen[1]!, /^\/api\/fetch-image\?url=/);
+  } finally {
+    globalThis.fetch = prevFetch;
+    reset();
+  }
+});
+
+test('a static-only 404 on the file proxy explains to download and open from the device', async () => {
+  reset();
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
+  try {
+    await assert.rejects(
+      fetchImageUrlAsFile('https://files.example/deck.pdf', { anyType: true }),
+      /Download the file and open it from your device\./,
+    );
+  } finally {
+    globalThis.fetch = prevFetch;
+    reset();
+  }
+});

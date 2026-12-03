@@ -45,8 +45,11 @@ export async function runDesignToolPackage(path: string, flags: Record<string,st
   const plan = repairPath ? parseProductionRepair(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await productionFile(repairPath, 128 * 1024)))) : undefined;
   const query = new URLSearchParams(values).toString();
   const parsed = parseUrlState(query,tool.manifest);
+  const reqWidth = values.width !== undefined ? Number(values.width) : undefined;
+  const reqHeight = values.height !== undefined ? Number(values.height) : undefined;
+  const reqUnit = values.unit || 'px';
   assertDesignValues(tool.manifest.designTool,parsed.values,true);
-  designExportSize(tool.manifest.designTool,parsed.values,format);
+  designExportSize(tool.manifest.designTool,parsed.values,format,reqWidth,reqHeight,reqUnit);
   for (const key of Object.keys(values)) if (!tool.manifest.inputs.some(i => i.id === key || i.urlKey === key || i.type === 'vector' && i.fields?.some(f => `${i.id}.${f.id}` === key)) && !['format','width','height','unit','dpi','c2pa','imprint','durable','text','password','bleed','marks'].includes(key)) throw usageError(`Unknown tool input: ${key}`, 'UNKNOWN_FLAG');
   const declared = new Set(tool.manifest.inputs.map(input => input.id));
   if (plan && Object.keys(plan.permitted).some(key => !declared.has(key))) throw usageError('Repair inputs must be declared tool inputs.', 'BAD_INPUT');
@@ -61,7 +64,7 @@ export async function runDesignToolPackage(path: string, flags: Record<string,st
     }
     const candidateQuery = new URLSearchParams(candidate).toString(), candidateState = parseUrlState(candidateQuery, tool.manifest);
     assertDesignValues(tool.manifest.designTool!, candidateState.values, true);
-    designExportSize(tool.manifest.designTool!, candidateState.values, format);
+    designExportSize(tool.manifest.designTool!, candidateState.values, format, reqWidth, reqHeight, reqUnit);
     let inputs: Record<string, string> | undefined;
     const rendered = await renderToolPackageViaWebShell(bytes, id, candidateQuery, format, {
       productionInputIds: contract?.requirements.filter(r => r.kind === 'input').map(r => r.location),

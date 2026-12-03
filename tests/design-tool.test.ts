@@ -270,3 +270,65 @@ test('the web rules builder re-exports the engine builder', async () => {
   for (const key of ['designVariants', 'newDesignToolDraft', 'makeDesignInput', 'addArtboardChoice'] as const)
     assert.equal(web[key], engine[key]);
 });
+
+test('Plan 377 M8: poster template is one responsive artboard that keeps square and story addresses', async () => {
+  const { prepareDesignTemplateValues, designDraftFromDocument } = await import('../engine/src/design-tool/draft.ts');
+  const { hasDesignResponsive, readDesignResponsive } = await import('../engine/src/design-stage.ts');
+  const { prepareResponsiveVariant, checkResponsiveVariant } = await import('@lolly-tools/core/design-tool-v1');
+  const poster = JSON.parse(await readFile('community/design/templates/poster.json', 'utf8'));
+
+  assert.equal(poster.values.boxes.filter((b: Record<string, unknown>) => b.kind === 'frame').length, 1);
+  assert.deepEqual(poster.presets.map((p: Record<string, unknown>) => p.id), ['square', 'story']);
+  for (const preset of poster.presets) {
+    assert.equal(preset.values.boxes, undefined, 'size presets must not duplicate boxes');
+    assert.equal(preset.kind, 'size');
+  }
+
+  const prepared = prepareDesignTemplateValues(poster, 'Poster');
+  assert.ok(prepared.draft);
+  assert.deepEqual(prepared.draft.inputs.map(i => i.input.id), ['title', 'body']);
+  assert.deepEqual(prepared.draft.responsive, poster.$responsive);
+  assert.deepEqual(validateDesignTool(prepared.draft), []);
+
+  // Round-trip through __designTool without $fields or $responsive: both doors read the same file.
+  const { stageDesignDocument } = await import('../engine/src/design-stage.ts');
+  const { createDesignLayoutEvaluator } = await import('../engine/src/design-layout.ts');
+  const { loadLayoutKernel } = await import('../packages/node-shell/src/layout-kernel-node.ts');
+  const evaluate = createDesignLayoutEvaluator(await loadLayoutKernel());
+  const savedSession = { boxes: prepared.values.boxes, __designTool: prepared.draft };
+  assert.equal(hasDesignResponsive(savedSession), true);
+  assert.deepEqual(readDesignResponsive(savedSession), poster.$responsive);
+  const stagedSaved = await stageDesignDocument(
+    savedSession,
+    { id: 'story', label: 'Story', width: 1080, height: 1920, unit: 'px', dpi: 96 },
+    { layout: { evaluate: (req) => evaluate(req.boxes, req.tracks) }, solved: true, fields: { title: 'Harbour Summit', body: '14 October' } },
+  );
+  const titleRow = stagedSaved.rows.find(r => r.id === 'title');
+  assert.equal(titleRow?.text, 'Harbour Summit');
+  assert.equal(stagedSaved.orientation, 'portrait');
+
+  // Responsive rules tool accepts any served size and refuses unserved aspects or tiny short sides.
+  const draft = designDraftFromDocument(poster, 'Poster')!;
+  const compiled = compileDesignTool({ ...draft, rendererDigest: 'test', dependencies: [], css: '' }, { source: '', styles: '' });
+  assert.equal(compiled.manifest.render.followsCanvasSize, true);
+  assert.equal(compiled.manifest.render.dims, undefined);
+  assert.deepEqual(compiled.manifest.requires, ['layout']);
+  assert.equal(compiled.manifest.engineVersion, '^1.293.0');
+  assert.deepEqual(designExportSize(compiled.manifest.designTool!, {}, 'png', 1080, 1080), { width: 1080, height: 1080 });
+  assert.deepEqual(designExportSize(compiled.manifest.designTool!, {}, 'png', 1080, 1920), { width: 1080, height: 1920 });
+  const a4 = designExportSize(compiled.manifest.designTool!, {}, 'pdf', '210mm', '297mm');
+  assert.ok(a4.width > 790 && a4.height > 1120);
+  assert.throws(() => designExportSize(compiled.manifest.designTool!, {}, 'png', 300, 300), /short side/);
+  assert.throws(() => designExportSize(compiled.manifest.designTool!, {}, 'png', 3000, 600), /aspect ratios/);
+
+  // Variant preparation + layout solve + check succeed cleanly for square and story.
+  for (const size of [{ width: 1080, height: 1080 }, { width: 1080, height: 1920 }]) {
+    const staged = prepareResponsiveVariant(draft.variants[0]!, draft.responsive!, size, {});
+    assert.deepEqual(staged.findings, []);
+    assert.equal(staged.variant.width, size.width);
+    assert.equal(staged.variant.height, size.height);
+    const solved = await evaluate(staged.variant.boxes, staged.variant.layoutTracks ?? []);
+    const findings = checkResponsiveVariant(solved.boxes, staged.scaledBoxes, staged.heldBoxes, draft.responsive!, size.width, size.height, staged.frameId);
+    assert.deepEqual(findings, []);
+  }
+});

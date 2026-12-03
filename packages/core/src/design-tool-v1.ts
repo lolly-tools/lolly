@@ -65,6 +65,12 @@ export interface ArtboardVariantV1 {
 }
 /** A captured tool renderer, with public fields mapped to its original inputs. */
 export interface DesignSourceToolV1 { id: string; version: string; inputs: Record<string, string> }
+/** Responsive staging contract carried by a one-artboard Design template or rules tool. */
+export interface DesignResponsiveV1 {
+  reference: [number, number];
+  minType: string;
+  serves: { aspect: [number, number]; shortSide: number };
+}
 export interface DesignToolDraftV1 {
   schemaVersion: 1;
   id: string;
@@ -79,6 +85,7 @@ export interface DesignToolDraftV1 {
   choices: DesignChoiceV1[];
   recipes: DesignTextRecipeV1[];
   sourceTool?: DesignSourceToolV1;
+  responsive?: DesignResponsiveV1;
 }
 export interface DesignToolDefinitionV1 extends DesignToolDraftV1 {
   compilerVersion: 1;
@@ -103,6 +110,7 @@ export interface DesignToolPolicyV1 {
   defaultVariant: string;
   formats: Array<'png' | 'svg' | 'pdf'>;
   sourceTool?: DesignSourceToolV1;
+  responsive?: DesignResponsiveV1;
 }
 
 export const DESIGN_PROPERTY_INPUT_TYPES: Record<DesignPropertyV1, string[]> = {
@@ -126,6 +134,7 @@ export function designToolPolicy(d: DesignToolDraftV1): DesignToolPolicyV1 {
     variants: d.variants.map(({ id, label, width, height }) => ({ id, label, width, height })),
     defaultVariant: d.defaultVariant, formats: d.formats,
     ...(d.sourceTool ? {sourceTool:d.sourceTool} : {}),
+    ...(d.responsive ? {responsive:structuredClone(d.responsive)} : {}),
   };
 }
 
@@ -144,6 +153,16 @@ export function validateDesignTool(d: DesignToolDraftV1, reserved: readonly stri
   for (const v of d.variants) {
     if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(v.id) || ![v.width, v.height].every(n => Number.isFinite(n) && n >= 1 && n <= 16384)) add('artboard-size', 'Artboards need a size between 1 and 16384 pixels.');
     if (v.boxes.length > 1000 || new Set(v.boxes.map(b => b.id)).size !== v.boxes.length) add('layers', 'Layers need unique, permanent ids.');
+  }
+  if (d.responsive !== undefined) {
+    const r = d.responsive;
+    const pair = (v: unknown): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every(n => typeof n === 'number' && Number.isFinite(n) && n > 0);
+    const minPx = r && typeof r.minType === 'string' ? heldCssPx(r.minType) : null;
+    if (!r || typeof r !== 'object' || !pair(r.reference) || minPx === null || minPx <= 0 || !r.serves || !pair(r.serves.aspect) || r.serves.aspect[0] > r.serves.aspect[1] || !(typeof r.serves.shortSide === 'number' && Number.isFinite(r.serves.shortSide) && r.serves.shortSide > 0)) {
+      add('responsive', 'Set valid reference dimensions, a minimum type size with a unit, and served proportions.');
+    } else if (d.sourceTool || d.variants.length !== 1 || d.variants[0]!.width !== r.reference[0] || d.variants[0]!.height !== r.reference[1] || d.variants[0]!.boxes.filter(b => b.kind === 'frame' && (b.layout === 'flex' || b.layout === 'grid')).length !== 1) {
+      add('responsive', 'A responsive rules tool needs one layout artboard at its reference size.');
+    }
   }
   const fields = new Map(d.inputs.map(f => [f.input.id, f]));
   const choiceIds = new Set(d.choices.map(c => c.inputId));
@@ -352,4 +371,175 @@ export function evaluateDesignTool(d: DesignToolDraftV1, supplied: Record<string
     if (rule) box.fontSize = Math.min(rule.max, Math.max(rule.min, Number(box.fontSize) || rule.max));
   }
   return { variant, values, findings, textRules, inputMap, framingMap, fitGroups, imageRules };
+}
+
+const RESPONSIVE_LENGTHS = new Set([
+  'x', 'y', 'w', 'h', 'fontSize', 'pad', 'radius', 'strokeW', 'strokeTop', 'strokeRight', 'strokeBottom', 'strokeLeft', 'rx', 'ry', 'shadowX', 'shadowY',
+  'layoutGapX', 'layoutGapY', 'layoutPadTop', 'layoutPadRight', 'layoutPadBottom', 'layoutPadLeft',
+  'layoutMarginTop', 'layoutMarginRight', 'layoutMarginBottom', 'layoutMarginLeft',
+  'layoutMinW', 'layoutMinH', 'layoutMaxW', 'layoutMaxH', 'layoutX', 'layoutY',
+]);
+const UNIT_PX: Record<string, number> = { px: 1, pt: 96 / 72, pc: 16, in: 96, cm: 96 / 2.54, mm: 96 / 25.4 };
+const HELD_LENGTH_RE = /^(-?)(\d+(?:\.\d*)?|\.\d+)\s*(px|pt|pc|mm|cm|in)$/;
+const round2 = (v: number): string => String(Math.round(v * 100) / 100);
+const truthy = (v: unknown): boolean => v === true || v === 'true' || v === 1 || v === '1';
+
+function heldCssPx(raw: string): number | null {
+  const m = HELD_LENGTH_RE.exec(raw.trim());
+  if (!m) return null;
+  const n = Number(m[2]);
+  if (n === 0) return 0;
+  return (m[1] ? -1 : 1) * n * UNIT_PX[m[3]!]!;
+}
+
+/** Scale and orient a responsive variant for a requested canvas size before layout evaluation. */
+export function prepareResponsiveVariant(
+  source: ArtboardVariantV1,
+  responsive: DesignResponsiveV1,
+  size?: { width: number; height: number } | null,
+  textRules: Record<string, DesignTextRuleV1> = {},
+): {
+  variant: ArtboardVariantV1;
+  scaledBoxes: Array<Record<string, unknown>>;
+  heldBoxes: Record<string, string[]>;
+  textRules: Record<string, DesignTextRuleV1>;
+  findings: DesignToolFindingV1[];
+  minTypePx: number;
+  frameId: string;
+} {
+  const width = size && size.width > 0 ? size.width : responsive.reference[0];
+  const height = size && size.height > 0 ? size.height : responsive.reference[1];
+  const aspect = width / height;
+  const orientation: 'portrait' | 'square' | 'landscape' = aspect < 0.9 ? 'portrait' : aspect > 1.1 ? 'landscape' : 'square';
+  const k = Math.sqrt((width * height) / (responsive.reference[0] * responsive.reference[1]));
+  const minTypePx = heldCssPx(responsive.minType) ?? 0;
+  const findings: DesignToolFindingV1[] = [];
+  const variant = JSON.parse(JSON.stringify(source)) as ArtboardVariantV1;
+  const frame = variant.boxes.find(b => b.kind === 'frame') ?? variant.boxes[0]!;
+  const frameId = String(frame?.id ?? '');
+  if (aspect < responsive.serves.aspect[0] || aspect > responsive.serves.aspect[1]) {
+    findings.push({ code: 'responsive.serves.aspect', layerId: frameId, message: `A width to height ratio of ${round2(aspect)} is outside the ${responsive.serves.aspect.join(' to ')} this template serves.` });
+  }
+  if (Math.min(width, height) < responsive.serves.shortSide) {
+    findings.push({ code: 'responsive.serves.shortSide', layerId: frameId, message: `A short side of ${round2(Math.min(width, height))}px is below the ${responsive.serves.shortSide}px this template serves.` });
+  }
+  const heldBoxes: Record<string, string[]> = {};
+  const originX = Number(frame?.x ?? 0), originY = Number(frame?.y ?? 0);
+  const original = new Map<string, Record<string, unknown>>();
+  for (const row of variant.boxes) {
+    const id = String(row.id);
+    if (row.$when && typeof row.$when === 'object' && !Array.isArray(row.$when)) {
+      const alt = (row.$when as Record<string, unknown>)[orientation];
+      if (alt && typeof alt === 'object' && !Array.isArray(alt)) Object.assign(row, alt);
+      delete row.$when;
+    }
+    original.set(id, { ...row });
+  }
+  const scaledBoxes = variant.boxes.map(row => {
+    const id = String(row.id);
+    const base = original.get(id)!;
+    const heldMap = base.responsiveHeld && typeof base.responsiveHeld === 'object' && !Array.isArray(base.responsiveHeld) ? base.responsiveHeld as Record<string, unknown> : undefined;
+    const next: Record<string, unknown> = { ...row };
+    delete next.responsiveHeld;
+    const heldDims: string[] = [];
+    for (const key of RESPONSIVE_LENGTHS) {
+      const heldRaw = typeof heldMap?.[key] === 'string' ? heldMap[key] as string : typeof base[key] === 'string' && HELD_LENGTH_RE.test((base[key] as string).trim()) ? base[key] as string : null;
+      if (heldRaw !== null) {
+        const px = heldCssPx(heldRaw);
+        if (px !== null) {
+          next[key] = px;
+          if (key === 'w' || key === 'h') heldDims.push(key);
+          continue;
+        }
+      }
+      if (next[key] !== undefined && next[key] !== '') {
+        const n = Number(next[key]);
+        if (Number.isFinite(n)) next[key] = n * k;
+      }
+    }
+    if (heldDims.length) heldBoxes[id] = heldDims;
+    next.x = (Number(base.x ?? 0) - originX) * k;
+    next.y = (Number(base.y ?? 0) - originY) * k;
+    if (id === frameId) {
+      Object.assign(next, { x: 0, y: 0, w: width, h: height, layoutW: 'fixed', layoutH: 'fixed' });
+    } else {
+      const owner = original.get(String(base.layoutOwner || base.frame || ''));
+      if (truthy(base.layoutAbsolute) || !owner || !['flex', 'grid'].includes(String(owner.layout))) {
+        for (const [axis, extent, asked, origin] of [['x', 'w', width, originX], ['y', 'h', height, originY]] as const) {
+          const ref = responsive.reference[axis === 'x' ? 0 : 1];
+          const heldRaw = typeof heldMap?.[extent] === 'string' ? heldMap[extent] as string : typeof base[extent] === 'string' && HELD_LENGTH_RE.test((base[extent] as string).trim()) ? base[extent] as string : null;
+          const refExtent = heldRaw !== null ? (heldCssPx(heldRaw) ?? 0) : Number(base[extent] ?? 0);
+          const center = Number(base[axis] ?? 0) - origin + refExtent / 2;
+          const anchor = Math.max(0, Math.min(2, Math.round((center / ref) * 2))) / 2;
+          next[axis] = anchor * asked + (center - anchor * ref) * k - Number(next[extent] ?? 0) / 2;
+        }
+        if (truthy(next.layoutAbsolute)) { delete next.layoutX; delete next.layoutY; }
+      }
+    }
+    return next;
+  });
+  const tracks = (variant.layoutTracks ?? []).map(track => ({
+    ...track,
+    ...(typeof track.track === 'number' ? { track: `${track.track * k}px` }
+      : typeof track.track === 'string' && HELD_LENGTH_RE.test(track.track.trim()) ? { track: `${heldCssPx(track.track) ?? 0}px` } : {}),
+  }));
+  const scaledRules: Record<string, DesignTextRuleV1> = {};
+  for (const [layerId, rule] of Object.entries(textRules)) {
+    const min = Math.max(minTypePx, rule.min * k);
+    const max = Math.max(min, rule.max * k);
+    scaledRules[layerId] = { ...rule, min, max };
+  }
+  return {
+    variant: { ...variant, width, height, boxes: scaledBoxes, layoutTracks: tracks },
+    scaledBoxes,
+    heldBoxes,
+    textRules: scaledRules,
+    findings,
+    minTypePx,
+    frameId,
+  };
+}
+
+/** Check solved responsive layout geometry against minimums, held lengths, bounds and type floor. */
+export function checkResponsiveVariant(
+  evaluatedBoxes: ReadonlyArray<Record<string, unknown>>,
+  scaledBoxes: ReadonlyArray<Record<string, unknown>>,
+  heldBoxes: Readonly<Record<string, readonly string[]>>,
+  responsive: DesignResponsiveV1,
+  width: number,
+  height: number,
+  frameId: string,
+): DesignToolFindingV1[] {
+  const findings: DesignToolFindingV1[] = [];
+  const floorPt = ((heldCssPx(responsive.minType) ?? 0) * 72) / 96;
+  for (const row of evaluatedBoxes) {
+    const id = String(row.id ?? '');
+    if (truthy(row.hidden) || id === frameId) continue;
+    const w = Number(row.w ?? 0), h = Number(row.h ?? 0);
+    const expected = scaledBoxes.find(c => String(c.id) === id);
+    if (expected) {
+      for (const [axis, extent] of [['W', w], ['H', h]] as const) {
+        if (extent + 0.02 < Number(expected[`layoutMin${axis}`] ?? 0)) findings.push({ code: 'responsive.minimum', layerId: id, message: `${axis} is below layoutMin${axis}.` });
+        const key = axis.toLowerCase();
+        if (heldBoxes[id]?.includes(key) && Math.abs(extent - Number(expected[key])) > 0.02) findings.push({ code: 'responsive.held', layerId: id, message: `The held ${key} has no room.` });
+      }
+    }
+    if (!truthy(row.bleed)) {
+      const angle = (Number(row.rot ?? 0) * Math.PI) / 180;
+      const halfW = (Math.abs(w * Math.cos(angle)) + Math.abs(h * Math.sin(angle))) / 2;
+      const halfH = (Math.abs(w * Math.sin(angle)) + Math.abs(h * Math.cos(angle))) / 2;
+      const cx = Number(row.x ?? 0) + w / 2, cy = Number(row.y ?? 0) + h / 2;
+      if (cx - halfW < -0.02 || cy - halfH < -0.02 || cx + halfW > width + 0.02 || cy + halfH > height + 0.02) {
+        findings.push({ code: heldBoxes[id]?.length ? 'responsive.held' : 'responsive.bounds', layerId: id, message: 'Content extends outside the artboard.' });
+        if (expected && (Number(expected.layoutMinW ?? 0) > 0 || Number(expected.layoutMinH ?? 0) > 0)) {
+          findings.push({ code: 'responsive.minimum', layerId: id, message: 'The member minimum has no room inside the artboard.' });
+        }
+      }
+    }
+    if ((row.kind === 'text' || row.text) && String(row.text ?? '')) {
+      const typePt = (Number(row.fontSize) * 72) / 96;
+      if (typePt + 0.001 < floorPt) findings.push({ code: 'responsive.minType', layerId: id, message: `Type at ${round2(typePt)}pt is below the template's smallest size, ${responsive.minType}.` });
+    }
+  }
+  return findings;
 }
