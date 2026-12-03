@@ -353,3 +353,17 @@ test('the redistribution rule moved down without changing an answer', () => {
   assert.equal(redistribution({ license: 'LicenseRef-Acme' }).kind, 'unknown');
   assert.equal(redistribution({ license: 'CC0-1.0', brandLock: true }).kind, 'policy');
 });
+
+test('the static brand page centers at 78rem with jump links, mono select-all, and OpenGraph tags', async () => {
+  const built = await buildBrandPage(input());
+  const html = fileOf(built, 'index.html');
+  const css = fileOf(built, 'assets/page.css');
+  assert.match(css, /max-width:78rem/);
+  assert.match(css, /section\[id\]\{scroll-margin-top:4\.5rem\}/);
+  assert.match(css, /\.mono\{user-select:all\}/);
+  assert.match(css, /backdrop-filter:blur\(12px\)/);
+  assert.match(html, /class="bar-jumps"/);
+  assert.match(html, /href="#colours"/);
+  assert.match(html, /<meta property="og:title" content="Acme">/);
+  assert.match(html, /<meta property="og:description"/);
+});

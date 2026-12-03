@@ -162,7 +162,7 @@
   flex-shrink: 0;
   background: var(--doc-paper, #ffffff); color: var(--doc-ink, #10231f);
   box-shadow: 0 6px 28px rgba(0, 0, 0, .16);
-  padding: 72px 67px;
+  padding: clamp(28px, 6vw, 72px) clamp(20px, 6vw, 67px);
   font-family: var(--doc-font, 'SUSE'), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 .doc-tt-holder { outline: none; }
@@ -271,4 +271,15 @@
   flex-wrap: nowrap; max-width: none;
 }
 .doc-imgbar-lbl { font-size: var(--fs-xs); color: hsl(var(--muted-foreground)); padding: 0 2px; align-self: center; }
+
+/* Read-only recipient mode (?iframe, ?nostage, ?readonly, or view-only collab):
+   skips the TipTap editor overlay and presents the paginated .doc-page output cleanly. */
+.tool-layout.is-document.is-doc-readonly .tool-stage {
+  overflow-y: auto;
+  overflow-x: hidden;
+  align-items: flex-start;
+  padding: clamp(16px, 4vw, 40px) clamp(12px, 3vw, 24px);
+}
+.tool-layout.is-document.is-doc-readonly #tool-canvas .doc-block:hover::before { display: none; }
+.tool-layout.is-document.is-doc-readonly .doc-rt { cursor: auto; }
 }

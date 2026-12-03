@@ -100,8 +100,8 @@ html[data-theme="dark"] .quicknav{background:hsl(var(--background) / .9)}
    absolutely-placed still overlay stretches into a thin streak - the "squashed
    lolly" (Andy, 2026-09-02). With the aspect on the link the mark stays a
    circle of the right size from the first paint. */
-.hero-logo-link:hover,.hero-logo-link:focus-visible{ outline:none}
-.hero-logo-link:hover .hero-logo,.hero-logo-link:focus-visible .hero-logo{}
+.hero-logo-link:hover{outline:none}
+.hero-logo-link:focus-visible{outline:2px solid hsl(var(--band-accent));outline-offset:4px}
 .hero-logo-link:active{transform:translateY(-1px) scale(1.0)}
 .hero-logo{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:contain;position:relative;border-radius:50%;filter:hue-rotate(-15deg);transition:box-shadow .2s ease}
 .hero-logo:hover{filter: hue-rotate(-25deg) saturate(1.5) brightness(1.01)}

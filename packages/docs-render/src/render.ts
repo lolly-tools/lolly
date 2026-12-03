@@ -10,6 +10,7 @@ import { PROV_SEAL, headingId, parseCells, stripAuthoringComments } from './mark
 import { COMPONENT_GLYPH, bodyHasHeading, codeBlock, detailsBlock, fenceCopies, fenceCopyMode, fenceLabel, logoStrip, noteBlock, parseComponentFence, parseFenceInfo, pillarsBlock, sectionIcon, stepsBlock } from './components.ts';
 import { renderCredential } from './credential.ts';
 import { codeRunsHtml, isShellLang, shellRuns } from './shell-highlight.ts';
+import { highlightCodeRuns } from './code-highlight.ts';
 import { parseFigureFence, figureBlock } from './art.ts';
 import type { DocsRenderContext } from './context.ts';
 
@@ -302,10 +303,10 @@ export function mdToHtml(md: string, ctx: DocsRenderContext): string {
     // as code, so it keeps the bare element that page's styles expect. The info string
     // is kept from the removed docs narration, which skipped these verses.
     if (lang === 'narrate-skip') return `<pre><code class="language-narrate-skip">${esc(code.join('\n'))}</code></pre>`;
-    // A shell example is drawn as a terminal (shell-highlight.ts); any other block is plain.
+    // Highlight shell blocks as terminals and JSON/YAML/TS/HTML blocks at build time.
     const text = code.join('\n');
     const wrap = flags.has('wrap');
-    const runs = isShellLang(lang) ? shellRuns(text) : [{ kind: '' as const, text }];
+    const runs = isShellLang(lang) ? shellRuns(text) : highlightCodeRuns(lang, text);
     return codeBlock({
       lang, label: fenceLabel(lang, ctx.t), copy: fenceCopies(lang, flags), copyMode: fenceCopyMode(lang), wrap,
       codeHtml: codeRunsHtml(runs, wrap), wrapped: true,

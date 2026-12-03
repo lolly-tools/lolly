@@ -29,6 +29,7 @@ export type MdBlock =
   | { kind: 'ordered'; level: number; runs: MdRun[] }
   | { kind: 'code'; text: string }
   | { kind: 'quote'; runs: MdRun[] }
+  | { kind: 'table'; headers: MdRun[][]; rows: MdRun[][][] }
   | { kind: 'rule' };
 
 type ListBlock = Extract<MdBlock, { kind: 'bullet' | 'ordered' }>;
@@ -141,6 +142,23 @@ const RE_FENCE_CLOSE = /^\s*`{3,}\s*$/;
 const RE_BULLET = /^(\s*)[-*+]\s+(.*)$/;
 const RE_ORDERED = /^(\s*)\d+[.)]\s+(.*)$/;
 const RE_QUOTE = /^\s*>\s?(.*)$/;
+const RE_TABLE_SEP = /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$|^\s*\|(?:\s*:?-{3,}:?\s*\|)+\s*$/;
+
+function splitPipeRow(line: string): string[] {
+  const trimmed = line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '');
+  const cells: string[] = [];
+  let cur = '';
+  for (let i = 0; i < trimmed.length; i++) {
+    if (trimmed[i] === '\\' && trimmed[i + 1] === '|') { cur += '|'; i++; }
+    else if (trimmed[i] === '|') { cells.push(cur.trim()); cur = ''; }
+    else cur += trimmed[i]!;
+  }
+  cells.push(cur.trim());
+  return cells;
+}
+
+const isTableStart = (lines: string[], idx: number): boolean =>
+  idx + 1 < lines.length && lines[idx]!.includes('|') && RE_TABLE_SEP.test(lines[idx + 1]!);
 
 /** Leading-whitespace width with tabs counted as two spaces (the list nesting
  *  unit), matching lib/markdown.ts's indentOf. */
@@ -198,12 +216,27 @@ export function parseMdBlocks(text: string): MdBlock[] {
       continue;
     }
 
+    // GFM pipe table: header row + alignment separator + 0+ body rows.
+    if (isTableStart(lines, i)) {
+      const headers = splitPipeRow(line).map((cell) => inline(cell));
+      i += 2;
+      const rows: MdRun[][][] = [];
+      while (i < lines.length && lines[i]!.trim() && lines[i]!.includes('|') &&
+        !RE_HEADING.test(lines[i]!) && !RE_FENCE.test(lines[i]!) && !RE_QUOTE.test(lines[i]!)) {
+        rows.push(splitPipeRow(lines[i]!).map((cell) => inline(cell)));
+        i++;
+      }
+      blocks.push({ kind: 'table', headers, rows });
+      continue;
+    }
+
     // Paragraph: consecutive non-blank lines join with a space, stopping at
     // any block opener so a heading straight after prose still parses.
     const para: string[] = [];
     while (i < lines.length && lines[i]!.trim() &&
       !RE_HEADING.test(lines[i]!) && !RE_HR.test(lines[i]!) && !RE_FENCE.test(lines[i]!) &&
-      !RE_BULLET.test(lines[i]!) && !RE_ORDERED.test(lines[i]!) && !RE_QUOTE.test(lines[i]!)) {
+      !RE_BULLET.test(lines[i]!) && !RE_ORDERED.test(lines[i]!) && !RE_QUOTE.test(lines[i]!) &&
+      !isTableStart(lines, i)) {
       para.push(lines[i]!.trim()); i++;
     }
     blocks.push({ kind: 'para', runs: inline(para.join(' ')) });
@@ -284,14 +317,21 @@ export interface StandaloneHtmlOpts {
 }
 
 const pageCss = (opts: StandaloneHtmlOpts): string => [
-  `body{font-family:${cssFontStack(opts.fontStack, SANS_FALLBACK)};max-width:42rem;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#1a1a1a;background:#fff}`,
-  `code,pre{font-family:${cssFontStack(opts.monoStack, MONO_FALLBACK)};background:#f4f4f4}`,
+  ':root{--doc-bg:#fff;--doc-ink:#1a1a1a;--doc-muted:#555;--doc-surface:#f4f4f4;--doc-border:#d8dde2;--doc-link:#0b57d0;color-scheme:light dark}',
+  '@media (prefers-color-scheme:dark){:root{--doc-bg:#111418;--doc-ink:#eef1f4;--doc-muted:#a4aeb8;--doc-surface:#1b2027;--doc-border:#2d3540;--doc-link:#7cb3ff}}',
+  `body{font-family:${cssFontStack(opts.fontStack, SANS_FALLBACK)};max-width:42rem;margin:2rem auto;padding:0 1rem;line-height:1.6;color:var(--doc-ink);background:var(--doc-bg)}`,
+  `code,pre{font-family:${cssFontStack(opts.monoStack, MONO_FALLBACK)};background:var(--doc-surface)}`,
   'code{padding:.1em .3em;border-radius:3px}',
   'pre{padding:.75rem 1rem;border-radius:6px;overflow-x:auto}',
   'pre code{padding:0;background:none}',
-  'blockquote{border-left:3px solid #ccc;margin-left:0;padding-left:1rem;color:#555}',
-  'hr{border:none;border-top:1px solid #ccc;margin:2rem 0}',
-  'a{color:#0b57d0}',
+  'blockquote{border-left:3px solid var(--doc-border);margin-left:0;padding-left:1rem;color:var(--doc-muted)}',
+  'hr{border:none;border-top:1px solid var(--doc-border);margin:2rem 0}',
+  'a{color:var(--doc-link)}',
+  '.table-wrap{overflow-x:auto;margin:1rem 0}',
+  'table{border-collapse:collapse;width:100%;font-size:.9375rem}',
+  'th,td{border:1px solid var(--doc-border);padding:.45rem .7rem;text-align:start;vertical-align:top}',
+  'th{background:var(--doc-surface);font-weight:600}',
+  '@media print{body{max-width:none;margin:0;color:#000;background:#fff}a{color:inherit;text-decoration:underline}pre,blockquote,table{break-inside:avoid}}',
 ].join('');
 
 function runsToHtml(runs: MdRun[]): string {
@@ -356,7 +396,13 @@ function bodyHtml(blocks: MdBlock[]): string {
     else if (b.kind === 'para') out.push(`<p>${runsToHtml(b.runs)}</p>`);
     else if (b.kind === 'code') out.push(`<pre><code>${escHtml(b.text)}</code></pre>`);
     else if (b.kind === 'quote') out.push(`<blockquote><p>${runsToHtml(b.runs)}</p></blockquote>`);
-    else out.push('<hr>');
+    else if (b.kind === 'table') {
+      const thead = `<thead><tr>${b.headers.map((c) => `<th>${runsToHtml(c)}</th>`).join('')}</tr></thead>`;
+      const tbody = b.rows.length
+        ? `<tbody>${b.rows.map((row) => `<tr>${row.map((c) => `<td>${runsToHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>`
+        : '';
+      out.push(`<div class="table-wrap"><table>${thead}${tbody}</table></div>`);
+    } else out.push('<hr>');
     i++;
   }
   return out.join('\n');
@@ -366,7 +412,7 @@ function bodyHtml(blocks: MdBlock[]): string {
  *  piece of user text (title included) is escaped and hrefs are scheme-vetted. */
 export function mdToStandaloneHtml(text: string, title: string, opts: StandaloneHtmlOpts = {}): string {
   const body = bodyHtml(parseMdBlocks(text));
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${escHtml(title)}</title><style>${pageCss(opts)}</style></head><body>\n${body}\n</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(title)}</title><style>${pageCss(opts)}</style></head><body>\n${body}\n</body></html>`;
 }
 
 // ── RTF ───────────────────────────────────────────────────────────────────────
@@ -438,6 +484,10 @@ export function mdToRtf(text: string): string {
         break;
       case 'quote':
         out.push(`{\\pard\\li360\\i\\fs24 ${rtfRuns(b.runs, { italic: true })}\\par}`);
+        break;
+      case 'table':
+        out.push(`{\\pard\\b\\fs24 ${b.headers.map((c) => rtfRuns(c, { bold: true })).join('\\tab ')}\\par}`);
+        for (const row of b.rows) out.push(`{\\pard\\fs24 ${row.map((c) => rtfRuns(c)).join('\\tab ')}\\par}`);
         break;
       case 'rule':
         out.push(`{\\pard\\qc\\fs24 \\'97\\'97\\'97\\par}`);
@@ -523,6 +573,12 @@ export async function mdToDocxBlob(text: string, title: string): Promise<Blob> {
       case 'quote':
         ps.push(`<w:p><w:pPr><w:ind w:left="360"/></w:pPr>${docxRuns(b.runs, { italic: true })}</w:p>`);
         break;
+      case 'table': {
+        const hdr = `<w:tr>${b.headers.map((c) => `<w:tc><w:p>${docxRuns(c, { bold: true })}</w:p></w:tc>`).join('')}</w:tr>`;
+        const rws = b.rows.map((row) => `<w:tr>${row.map((c) => `<w:tc><w:p>${docxRuns(c)}</w:p></w:tc>`).join('')}</w:tr>`).join('');
+        ps.push(`<w:tbl>${hdr}${rws}</w:tbl>`);
+        break;
+      }
       case 'rule':
         ps.push(`<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${docxRun('---', {})}</w:p>`);
         break;
@@ -630,6 +686,12 @@ export async function mdToOdtBlob(text: string, title: string): Promise<Blob> {
       case 'quote':
         body.push(`<text:p text:style-name="QT">${odtSpans(b.runs)}</text:p>`);
         break;
+      case 'table': {
+        const hdr = `<table:table-row>${b.headers.map((c) => `<table:table-cell><text:p><text:span text:style-name="TB">${odtSpans(c)}</text:span></text:p></table:table-cell>`).join('')}</table:table-row>`;
+        const rws = b.rows.map((row) => `<table:table-row>${row.map((c) => `<table:table-cell><text:p>${odtSpans(c)}</text:p></table:table-cell>`).join('')}</table:table-row>`).join('');
+        body.push(`<table:table>${hdr}${rws}</table:table>`);
+        break;
+      }
       case 'rule':
         body.push('<text:p text:style-name="RC">---</text:p>');
         break;
@@ -641,6 +703,7 @@ export async function mdToOdtBlob(text: string, title: string): Promise<Blob> {
     + ' xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"'
     + ' xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"'
     + ' xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"'
+    + ' xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"'
     + ' xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"'
     + ' office:version="1.2">'
     + `<office:automatic-styles>${styles.join('')}</office:automatic-styles>`

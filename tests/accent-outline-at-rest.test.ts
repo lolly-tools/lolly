@@ -165,16 +165,10 @@ const ALLOWED: Allowed[] = [
     reason: 'The same AI declaration in the dark theme, restated because the dark glyph rule replaces every shadow; with the marks resting closed, the ring is the only sign at rest.' },
 
   // Needs Andy: listed in the C3 pull request and left unchanged.
-  { file: `${PARTS}docs.css`, selector: '.docs-content th',
-    reason: `${WAITING} the reader table restates a green bottom rule after the neutral one, which reads as a deliberate hand edit.` },
-  { file: `${PARTS}docs.css`, selector: '.docs-content td',
-    reason: `${WAITING} the reader table restates a green bottom rule after the neutral one, which reads as a deliberate hand edit.` },
   { file: `${PARTS}docs-landing.css`, selector: '.tn-mission',
     reason: `${WAITING} a 2px accent top rule on the mission band is reading typography, not a card or a ring.` },
-  { file: 'docs/build.ts', selector: '.sidedoor-contrast',
+  { file: `${PARTS}docs-prose.css`, selector: '.sidedoor-contrast',
     reason: `${WAITING} a 3px accent quote rail on an unrounded paragraph is reading typography, not a card or a ring.` },
-  { file: 'docs/build.ts', selector: 'blockquote',
-    reason: `${WAITING} the /info blockquote keeps a 1px green ring that the in-app reader callout dropped in C3; fix/info-opal owns this line.` },
 ];
 
 const FAILURE_HELP =

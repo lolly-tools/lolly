@@ -4,9 +4,9 @@
  *
  * PROGRESSIVE ENHANCEMENT over the static screenshots. The reader injects the built
  * `.docs-content` fragment, whose tool screenshots are committed, C2PA-signed <img>s
- * captured from `url-shot` recipes. For each shot whose capture recipe is a live TOOL
- * render (recoverable from `/info/docs-render-manifest.json`'s `recipes` map, keyed by
- * shot slug - emitted by docs/build.ts's writeDocsManifest), this overlays:
+ * captured from `url-shot` recipes. Each live-tool shot is already followed by its
+ * `<a class="shot-try" href="...">` sibling emitted by docs/build.ts, so hydration reads
+ * the route straight from the DOM with zero network requests and overlays:
  *
  *   1. a keyboard-accessible "Try it" affordance that OPENS the tool live in the app,
  *      at the recipe's exact route, under the ACTIVE brand (the tool route inherits it);
@@ -32,11 +32,6 @@ import { t } from '../i18n.ts';
 import { icon } from './icons.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
 
-/** The subset of the render manifest this module reads. */
-interface DocsRenderManifest {
-  recipes?: Record<string, { route: string } | undefined>;
-}
-
 /** Recover a shot's recipe slug from its served src, matching build.ts's
  *  `file.split('.')[0]` (strips the extension, the `.dark` twin marker, and any `.<lang>`
  *  locale segment - recipes are English-keyed). */
@@ -46,7 +41,7 @@ export function shotSlug(src: string): string {
 }
 
 /** The tool id when a recipe route mounts a live TOOL (`/#/tool/<id>` / `#/tool/<id>` /
- *  `/t/<id>`), else null. View captures (`/#/`, `/#/start`, `/#/u`, …) return null, which
+ *  `/t/<id>`), else null. View captures (`/#/`, `/#/start`, `/#/u`, ...) return null, which
  *  is the whole content gate. */
 export function toolRouteId(route: string): string | null {
   const m = /^\/?#\/tool\/([^/?#&]+)/.exec(route) ?? /^\/t\/([^/?#&]+)/.exec(route);
@@ -68,19 +63,8 @@ export function embedSrcFor(route: string): string {
   return kept.length ? `${base}?${kept.join('&')}` : base;
 }
 
-let manifestPromise: Promise<DocsRenderManifest | null> | null = null;
-/** Fetch (and cache for the session) the render manifest. A failure is a null, not a throw. */
-function loadManifest(): Promise<DocsRenderManifest | null> {
-  manifestPromise ??= fetch('/info/docs-render-manifest.json', { credentials: 'same-origin' })
-    .then((r) => (r.ok ? (r.json() as Promise<DocsRenderManifest>) : null))
-    .catch(() => null);
-  return manifestPromise;
-}
-
-/** Reset the cached manifest - test seam only. */
-export function _resetManifestCache(): void {
-  manifestPromise = null;
-}
+/** Kept for backwards compatibility with callers/tests; no manifest is fetched. */
+export function _resetManifestCache(): void {}
 
 /** Build the pill's inner markup: a trusted static icon (from icons.ts) + an escaped label
  *  written via textContent, so no user/manifest string is ever interpolated as HTML. */
@@ -175,20 +159,16 @@ export async function hydrateDocsTryIt(
   try {
     const shots = Array.from(root.querySelectorAll<HTMLElement>('.shot[data-shot]'));
     if (!shots.length) return;
-
-    const manifest = await loadManifest();
-    const recipes = manifest?.recipes;
-    if (!recipes) return;
-    // The reader may have unmounted while the manifest was in flight.
     if (root instanceof Element && !root.isConnected) return;
 
     const allowEmbed = !(opts.reducedMotion ?? prefersReducedMotion());
 
     for (const wrapper of shots) {
-      const src = wrapper.getAttribute('data-shot');
-      if (!src) continue;
-      const route = recipes[shotSlug(src)]?.route;
-      if (!route || !toolRouteId(route)) continue; // no recipe, or a view capture → skip
+      const sib = wrapper.nextElementSibling;
+      const route = sib?.tagName === 'A' && sib.classList.contains('shot-try')
+        ? (sib.getAttribute('href') ?? '')
+        : '';
+      if (!route || !toolRouteId(route)) continue; // no try-it link, or a view capture -> skip
       enhanceShot(wrapper, route, allowEmbed);
     }
   } catch {

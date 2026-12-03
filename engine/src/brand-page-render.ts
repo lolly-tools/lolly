@@ -84,7 +84,8 @@ body{margin:0}
 a{color:inherit;text-underline-offset:.18em}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
 ul,ol{padding:0;list-style:none}
-.hero{background:var(--primary);color:var(--on-primary);padding:clamp(1.25rem,4vw,3.5rem);min-height:min(72vh,40rem);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(2.5rem,8vw,6rem)}
+.hero{background:var(--primary);color:var(--on-primary);padding:clamp(1.5rem,4vw,3.5rem);min-height:min(72vh,40rem);display:flex}
+.hero-inner{width:100%;max-width:78rem;margin-inline:auto;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(2.5rem,8vw,6rem)}
 .hero-mark{display:flex;align-items:center}
 .hero-mark img{height:clamp(5.5rem,20vw,15rem);width:auto;max-width:100%}
 .mark-on-dark{display:var(--logo-on-dark)}
@@ -94,17 +95,23 @@ ul,ol{padding:0;list-style:none}
 .hero-name-only h1{font-size:clamp(3rem,13vw,10rem)}
 .hero-name-only .name-outline{height:clamp(3rem,13vw,9.5rem)}
 .lede{margin-top:clamp(.75rem,1.5vw,1.25rem);max-width:42rem;font-size:clamp(1.0625rem,1.6vw,1.375rem);line-height:1.4}
-.bar{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--edge);padding:.625rem clamp(1.25rem,4vw,3.5rem);display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center}
+.bar{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--edge);padding:.625rem clamp(1.25rem,4vw,3.5rem)}
+.bar-inner{max-width:78rem;margin-inline:auto;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between}
+.bar-switches{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center}
+.bar-jumps{display:flex;flex-wrap:wrap;gap:.25rem .875rem;align-items:center;font-size:.875rem}
+.bar-jumps a{text-decoration:none;color:var(--muted);padding:.25rem 0}
+.bar-jumps a:hover,.bar-jumps a:focus-visible{color:var(--ink);text-decoration:underline}
 .switch{display:flex;flex-wrap:wrap;gap:.375rem;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:.4375rem;min-height:2.25rem;padding:.25rem .75rem;border:1px solid var(--edge);border-radius:99rem;font-size:.9375rem;cursor:pointer;background:transparent}
 .chip:hover{border-color:var(--ink)}
 .dot{width:.875rem;height:.875rem;border-radius:50%;flex:none;border:1px solid var(--edge)}
-main{padding:0 clamp(1.25rem,4vw,3.5rem)}
+main{max-width:78rem;margin-inline:auto;padding:0 clamp(1.25rem,4vw,3.5rem)}
 section{padding:clamp(2.5rem,6vw,5rem) 0;border-bottom:1px solid var(--edge);display:grid;gap:clamp(1.25rem,2.5vw,2rem)}
+section[id]{scroll-margin-top:4.5rem}
 section:last-child{border-bottom:0}
 h2{font:600 clamp(1.5rem,3vw,2.5rem)/1.1 var(--face-display);letter-spacing:-.01em}
 .note{color:var(--muted);max-width:44rem}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));gap:1rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));gap:1.25rem}
 /* A grid item's auto track grows to a large picture's own size, so each column stays the width its parent gave. */
 .tile,.slot,.swatch,.examples>figure{min-width:0}
 .tile{display:grid;grid-template-columns:minmax(0,1fr);gap:.625rem}
@@ -116,12 +123,13 @@ h2{font:600 clamp(1.5rem,3vw,2.5rem)/1.1 var(--face-display);letter-spacing:-.01
 .tile-name{font-size:.9375rem}
 .tile-meta{color:var(--muted);font-size:.875rem}
 .variant{display:none;gap:1rem}
-.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:.75rem}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:1rem}
 .slot{border:1px solid var(--edge);border-radius:.75rem;overflow:hidden}
 .slot-colour{height:clamp(5rem,12vw,8rem)}
-.slot-label{padding:.625rem .75rem;display:grid;font-size:.875rem;gap:.125rem}
+.slot-label{padding:.75rem .875rem;display:grid;font-size:.875rem;gap:.2rem}
 code,.mono{font-family:var(--face-mono);font-size:.875em}
-.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.5rem),1fr));gap:.5rem}
+.mono{user-select:all}
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.5rem),1fr));gap:.625rem}
 .swatch{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;font-size:.8125rem}
 .swatch i{display:block;height:3.25rem;border-radius:.5rem;border:1px solid var(--edge)}
 .face{display:grid;gap:.5rem;padding:1.25rem 0;border-top:1px solid var(--edge)}
@@ -131,7 +139,7 @@ code,.mono{font-family:var(--face-mono);font-size:.875em}
 .examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.25rem}
 .examples img{display:block;width:100%;height:auto;border-radius:.75rem;border:1px solid var(--edge)}
 .examples figcaption{margin-top:.5rem;color:var(--muted);font-size:.875rem}
-.rule{padding:1rem 0;border-top:1px solid var(--edge);display:grid;gap:.25rem;max-width:48rem}
+.rule{padding:1.25rem 0;border-top:1px solid var(--edge);display:grid;gap:.375rem;max-width:48rem}
 .rule:first-child{border-top:0;padding-top:0}
 .rule-tag{color:var(--muted);font-size:.875rem}
 table{border-collapse:collapse;width:100%;font-size:.9375rem}
@@ -143,7 +151,7 @@ thead th{border-top:0;color:var(--muted);font-weight:400}
 details summary{cursor:pointer}
 .held{display:grid;gap:.5rem;margin-top:.75rem;max-width:48rem}
 .usage{white-space:pre-line;max-width:48rem}
-footer{padding:clamp(1.5rem,4vw,3rem) clamp(1.25rem,4vw,3.5rem);color:var(--muted);font-size:.875rem}
+footer{max-width:78rem;margin-inline:auto;padding:clamp(1.5rem,4vw,3rem) clamp(1.25rem,4vw,3.5rem);color:var(--muted);font-size:.875rem}
 @media (max-width:40rem){.tiles,.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.tile-art{padding:10%}}
 `);
   // One visible block per colourway and mode. The first shows until a switch says otherwise.
@@ -253,12 +261,16 @@ export function writeIndexHtml(f: PageFactsV1): string {
   const colourChips = f.colourways.length > 1 ? `<div class="switch" role="group" aria-label="Colourway">${f.colourways.map(cw => `<label class="chip" for="${colourIdOf(cw.id)}"><span class="dot dot-${esc(cw.id)}"></span>${esc(cw.name)}</label>`).join('')}</div>` : '';
   const modeChips = f.modes.length > 1 ? `<div class="switch" role="group" aria-label="Mode">${hasAuto ? '<label class="chip" for="mode-auto">Auto</label>' : ''}${f.modes.map(m => `<label class="chip" for="${modeIdOf(m.id)}">${esc(m.name)}</label>`).join('')}</div>` : '';
   const sections: string[] = [];
+  const jumps: Array<[string, string]> = [];
   const ownerNote = ownerPublishedNote(f);
   if (f.logos.length) {
+    jumps.push(['logos', 'Logos']);
     sections.push(`<section id="logos"><h2>Logos</h2><ul class="tiles">${f.logos.map(l => `<li class="tile"><a class="tile-art on-${esc(l.surface)}" href="${esc(l.path)}"><img src="${esc(l.path)}" alt="${esc(l.name)}"></a><span class="tile-name">${esc(l.name)}</span><span class="tile-meta">${l.surface === 'any' ? 'Any surface' : `For ${esc(l.surface)} surfaces`}</span></li>`).join('')}</ul>${ownerNote ? `<p class="tile-meta">${esc(ownerNote)} <a href="#usage">Using this brand</a></p>` : ''}</section>`);
   }
+  jumps.push(['colours', 'Colours']);
   sections.push(`<section id="colours"><h2>Colours</h2>${f.variants.map(v => (f.colourRoles.length ? rolesBlock(f, v) : slotsBlock(v))).join('')}${f.named.length ? `<ul class="palette">${f.named.map((c, i) => `<li class="swatch"><i class="n-${i}"></i><span>${esc(c.name)}</span><span class="mono">${esc(c.value)}</span></li>`).join('')}</ul>` : ''}</section>`);
   if (f.faces.length) {
+    jumps.push(['type', 'Type']);
     sections.push(`<section id="type"><h2>Type</h2><ul>${f.faces.map(face => {
       const sample = face.outline ? outlineSvg(face.outline, 'face-sample', `${face.family}: ${face.outline.text}`) : '';
       const file = face.files.length ? `<a href="${esc(face.files[0])}">Font file</a>${face.licence ? `, ${face.licenceFile ? `<a href="${esc(face.licenceFile)}">${esc(face.licence)}</a>` : esc(face.licence)}` : ''}` : `Font file not included.${face.source ? ` <a href="${esc(face.source)}" rel="noopener noreferrer">Where to get ${esc(face.family)}</a>` : ''}`;
@@ -266,11 +278,14 @@ export function writeIndexHtml(f: PageFactsV1): string {
     }).join('')}</ul></section>`);
   }
   if (f.examples.length) {
+    jumps.push(['examples', 'In use']);
     sections.push(`<section id="examples"><h2>In use</h2><div class="examples">${f.examples.map(e => `<figure><img src="${esc(e.path)}" alt="${esc(e.name)}"><figcaption>${esc(e.name)}</figcaption></figure>`).join('')}</div></section>`);
   }
   if (f.rules.length) {
+    jumps.push(['rules', 'Rules']);
     sections.push(`<section id="rules"><h2>House rules</h2><ul>${f.rules.map(r => `<li class="rule"><strong>${esc(r.label)}</strong>${r.description ? `<span>${esc(r.description)}</span>` : ''}<span class="rule-tag">${r.requirement === 'required' ? 'Required' : 'Advisory'}</span></li>`).join('')}</ul></section>`);
   }
+  jumps.push(['checks', 'Checks']);
   sections.push(`<section id="checks"><h2>What was checked</h2><p class="note">${esc(f.checks.statement)}</p>${f.variants.map(checksTable).join('')}<p><a href="checks.json">All colourways and rules, as data</a></p></section>`);
   const fileRows: Array<[string, string, string]> = [
     ['DESIGN.md', 'DESIGN.md', 'The tokens and notes in one file for coding agents.'],
@@ -279,13 +294,17 @@ export function writeIndexHtml(f: PageFactsV1): string {
     ['tokens/tokens.json', 'Design tokens', 'The whole system as DTCG. Resolved copies per colourway sit beside it.'],
     ['brand.json', 'brand.json', 'Every file with its digest.'],
   ];
+  jumps.push(['agents', 'Agents']);
   sections.push(`<section id="agents"><h2>For agents and builds</h2><ul class="files">${fileRows.map(([href, label, note]) => `<li><a href="${esc(href)}">${esc(label)}</a><span class="tile-meta">${esc(note)}</span></li>`).join('')}${f.skills.map(s => `<li><a href="${esc(s.path)}">${esc(s.label)}</a><span class="tile-meta">${esc(s.description)}</span></li>`).join('')}</ul></section>`);
   if (f.usage) {
+    jumps.push(['usage', 'Usage']);
     sections.push(`<section id="usage"><h2>Using this brand</h2>${f.usage.statement ? `<p class="usage">${esc(f.usage.statement)}</p>` : ''}${f.usage.contact ? `<p>Contact: ${esc(f.usage.contact)}</p>` : ''}${f.usage.url ? `<p><a href="${esc(f.usage.url)}" rel="noopener noreferrer">More about using this brand</a></p>` : ''}</section>`);
   }
   if (f.held.length) {
     sections.push(`<section id="held"><details><summary>Not published here (${f.held.length})</summary><ul class="held">${f.held.map(h => `<li><strong>${esc(h.item)}</strong>: ${esc(h.reason)}</li>`).join('')}</ul></details></section>`);
   }
+  const jumpNav = `<div class="bar-jumps" aria-label="Sections">${jumps.map(([id, label]) => `<a href="#${id}">${esc(label)}</a>`).join('')}</div>`;
+  const switchWrap = (colourChips || modeChips) ? `<div class="bar-switches">${colourChips}${modeChips}</div>` : '';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -293,6 +312,9 @@ export function writeIndexHtml(f: PageFactsV1): string {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(f.name)}</title>
 <meta name="description" content="${esc(f.summary)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(f.name)}">
+<meta property="og:description" content="${esc(f.summary)}">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="assets/page.css">
 <link rel="alternate" type="text/markdown" href="index.md">
@@ -302,10 +324,12 @@ export function writeIndexHtml(f: PageFactsV1): string {
 ${radios.join('\n')}
 <div class="page">
 <header class="hero${heroMark ? '' : ' hero-name-only'}">
+<div class="hero-inner">
 <div class="hero-mark">${heroMark}</div>
 <div><h1>${heading}</h1><p class="lede">${esc(summaryBesideName(f.summary, f.name))}</p></div>
+</div>
 </header>
-${colourChips || modeChips ? `<nav class="bar" aria-label="Look">${colourChips}${modeChips}</nav>` : ''}
+<nav class="bar" aria-label="Look"><div class="bar-inner">${switchWrap}${jumpNav}</div></nav>
 <main>
 ${sections.join('\n')}
 </main>

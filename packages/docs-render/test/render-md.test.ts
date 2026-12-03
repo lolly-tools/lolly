@@ -94,8 +94,8 @@ test('a fuller document emits every structural block', () => {
   assert.match(html, /<thead><tr><th>a<\/th><th>b<\/th><\/tr><\/thead>/);
   assert.match(html, /<tbody><tr><td>1<\/td><td>2<\/td><\/tr><\/tbody>/);
 
-  // A fenced code block, language stamped onto the <code>, content escaped/verbatim.
-  assert.match(html, /<div class="doc-code" data-label="JavaScript" data-copy=""><div class="doc-code-bar" data-label="JavaScript"><\/div><pre tabindex="0" role="group" aria-label="JavaScript"><code class="language-js">const x = 1;<\/code><\/pre><\/div>/);
+  // A fenced code block, language stamped onto the <code>, syntax-highlighted with exact text preserved.
+  assert.match(html, /<div class="doc-code" data-label="JavaScript" data-copy=""><div class="doc-code-bar" data-label="JavaScript"><\/div><pre tabindex="0" role="group" aria-label="JavaScript"><code class="language-js"><span class="sh-cmd">const<\/span> x <span class="sh-op">=<\/span> <span class="sh-flag">1<\/span><span class="sh-op">;<\/span><\/code><\/pre><\/div>/);
 
   // A blockquote wraps its joined lines in a paragraph.
   assert.match(html, /<blockquote><p>a quote line<\/p><\/blockquote>/);
@@ -245,9 +245,10 @@ test('a wrapping block holds each argument together, so a flag never splits afte
   const html = mdToHtml('```bash wrap\npnpm run cli qr-code --url=https://example.com --output=qr.svg\n```', mockContext());
   // The terminal's own spans sit inside each held-together argument, never across two.
   assert.match(html, /<span class="doc-code-token"><span class="sh-flag">--url<\/span><span class="sh-op">=<\/span>https:\/\/example\.com<\/span> <span class="doc-code-token"><span class="sh-flag">--output<\/span><span class="sh-op">=<\/span>qr\.svg<\/span>/);
-  // A block that is not a shell example keeps the plain held-together arguments.
+  // Highlighted non-shell blocks (YAML) also keep each held-together token inside .doc-code-token.
   const yaml = mdToHtml('```yaml wrap\nkey: a-long-value\n```', mockContext());
-  assert.match(yaml, /<code class="language-yaml"><span class="doc-code-token">key:<\/span> <span class="doc-code-token">a-long-value<\/span><\/code>/);
+  assert.match(yaml, /<code class="language-yaml"><span class="doc-code-token"><span class="sh-key">key<\/span><span class="sh-op">:<\/span><\/span> <span class="doc-code-token"><span class="sh-str">a-long-value<\/span><\/span><\/code>/);
+  assert.equal(yaml.replace(/<[^>]+>/g, ''), 'key: a-long-value', 'YAML wrapped text is unchanged');
   assert.equal(html.replace(/<[^>]+>/g, ''), 'pnpm run cli qr-code --url=https://example.com --output=qr.svg', 'the text is unchanged');
 });
 

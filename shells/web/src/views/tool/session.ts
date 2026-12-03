@@ -2140,6 +2140,9 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
     if ((urlWidth ?? 0) > 0) canvasEl.style.width = urlWidth + 'px';
     if ((urlHeight ?? 0) > 0) canvasEl.style.height = urlHeight + 'px';
     if ((urlWidth ?? 0) > 0 || (urlHeight ?? 0) > 0) tview.stageLayout.resetView();
+    const docReadOnly = isIframeMode() || tview.urlNostage || urlFlags.has('readonly') || (!!collabHandle && collabHandle.role !== 'writer');
+    if (docReadOnly) viewEl.querySelector('.tool-layout')?.classList.add('is-doc-readonly');
+    else {
     const setCanvasSize = (w: number, h: number, unit = 'px'): void => {
       const pxW = Math.round(unit === 'px' ? w : toCssPx({ value: w, unit: unit as Unit }));
       const pxH = Math.round(unit === 'px' ? h : toCssPx({ value: h, unit: unit as Unit }));
@@ -2184,15 +2187,12 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
         } as Parameters<typeof initDocEditor>[0]);
         const prevCleanup = viewEl._cleanup;
         viewEl._cleanup = () => {
-          try {
-            dc.destroy();
-          } catch (e) {
-            console.error(e);
-          }
+          try { dc.destroy(); } catch (e) { console.error(e); }
           prevCleanup?.();
         };
       })
       .catch((err: unknown) => console.error('[doc-studio] document editor failed to load:', err));
+    }
   }
 
   // Slide-deck editor (render.layout:'deck', e.g. Deck Builder). Mounts an on-canvas overlay

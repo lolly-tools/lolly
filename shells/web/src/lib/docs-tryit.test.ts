@@ -77,25 +77,21 @@ function buildFragment(): HTMLElement {
       ><img src="/info/shots/exp-url-qr-color.svg" width="600" height="600" alt="qr"></span
       ><a class="shot-try" href="/#/tool/qr-code?url=https://suse.com&amp;color=%230c322c">Try it in the app</a></p>
     <p><span class="shot" data-shot="/info/shots/gallery.svg"
-      ><img src="/info/shots/gallery.svg" width="1200" height="800" alt="gallery"></span></p>
+      ><img src="/info/shots/gallery.svg" width="1200" height="800" alt="gallery"></span
+      ><a class="shot-try" href="/#/">Try it in the app</a></p>
     <p><span class="shot" data-shot="/info/shots/no-recipe.svg"
       ><img src="/info/shots/no-recipe.svg" width="400" height="400" alt="none"></span></p>`;
   return root;
 }
 
-const MANIFEST = {
-  recipes: {
-    'exp-url-qr-color': { route: '/#/tool/qr-code?url=https://suse.com&color=%230c322c' },
-    gallery: { route: '/#/' }, // a view capture - must NOT be enhanced
-  },
-};
-
+let fetchCalls = 0;
 function stubManifestFetch(): void {
   _resetManifestCache();
-  globalThis.fetch = (async () => ({
-    ok: true,
-    json: async () => MANIFEST,
-  })) as unknown as typeof fetch;
+  fetchCalls = 0;
+  globalThis.fetch = (async () => {
+    fetchCalls++;
+    throw new Error('hydrateDocsTryIt should not fetch docs-render-manifest.json');
+  }) as unknown as typeof fetch;
 }
 
 test('hydrate enhances only the live-tool shot, with a working navigate anchor + live button', async () => {
@@ -174,22 +170,13 @@ test('reduced motion offers navigate only - no in-place live embed', async () =>
   root.remove();
 });
 
-test('hydration is idempotent and a missing manifest is a silent no-op', async () => {
-  // Idempotent: a second pass adds nothing.
+test('hydration is idempotent and makes zero network requests', async () => {
   stubManifestFetch();
   const root = buildFragment();
   document.body.appendChild(root);
   await hydrateDocsTryIt(root, { reducedMotion: false });
   await hydrateDocsTryIt(root, { reducedMotion: false });
   assert.equal(root.querySelectorAll('.shot-tryit').length, 1, 'exactly one overlay after two passes');
+  assert.equal(fetchCalls, 0, 'hydration reads sibling .shot-try href with zero fetch calls');
   root.remove();
-
-  // Missing manifest: nothing enhanced, nothing thrown.
-  _resetManifestCache();
-  globalThis.fetch = (async () => ({ ok: false, json: async () => ({}) })) as unknown as typeof fetch;
-  const root2 = buildFragment();
-  document.body.appendChild(root2);
-  await hydrateDocsTryIt(root2, { reducedMotion: false });
-  assert.equal(root2.querySelector('.shot-tryit'), null, 'no overlay when the manifest is absent');
-  root2.remove();
 });
