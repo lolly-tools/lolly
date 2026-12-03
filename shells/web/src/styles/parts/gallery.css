@@ -425,8 +425,12 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     caret-color: transparent;
     cursor: pointer;
   }
+  /* opacity as well as colour: tool-chrome.css carries a bare ::placeholder
+     colour in the later views layer, which outranks this sheet once a tool
+     has been opened and would paint the placeholder over the collapsed icon. */
   .gallery-footer .gallery-search::placeholder {
     color: transparent;
+    opacity: 0;
   }
   .gallery-footer .gallery-search-icon {
     left: 50%;
@@ -469,6 +473,7 @@ footer.gallery-footer .gallery-footer-views { display: none; }
   .gallery-footer.is-search-open .gallery-search::placeholder,
   .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-search::placeholder {
     color: hsl(var(--muted-foreground));
+    opacity: 1;
   }
   .gallery-footer.is-search-open .gallery-search-icon,
   .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-search-icon {
