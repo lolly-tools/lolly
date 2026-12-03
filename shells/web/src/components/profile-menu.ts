@@ -39,7 +39,10 @@ import { mountAccountMenu } from '../lib/account-slot.ts';
 
 // The chevron every navigation row wears (was hand-copied per row).
 const CHEVRON = icon('chevronRight', { size: 15 });
-const OPEN_ICON = icon('upload', { size: 15 });
+const OPEN_ICON = icon('upload', { size: 16 });
+const VERIFY_ICON = icon('shieldCheck', { size: 16 });
+const DOCS_ICON = icon('help', { size: 16 });
+const SETTINGS_ICON = icon('sliders', { size: 16 });
 
 // setTheme's weak profile slice (see folders.ts FolderProfile for the same
 // no-index-signature pattern) plus switchLang's - the Language row hands the
@@ -127,15 +130,15 @@ export function attachProfileMenu(
       <div class="profile-menu-sep" role="separator"></div>
       <a class="profile-menu-item" role="menuitem" href="#/verify" data-act="verify" data-sfx="verify">
         <span>${t('Verify')}</span>
-        ${CHEVRON}
+        ${VERIFY_ICON}
       </a>
       <a class="profile-menu-item" role="menuitem" href="${docsHref}" data-act="docs">
         <span>${t('Docs')}</span>
-        ${CHEVRON}
+        ${DOCS_ICON}
       </a>
       <a class="profile-menu-item" role="menuitem" href="#/settings" data-act="settings">
         <span>${t('Settings')}</span>
-        ${CHEVRON}
+        ${SETTINGS_ICON}
       </a>`;
 
     const account = document.createElement('div');

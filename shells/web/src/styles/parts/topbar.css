@@ -435,7 +435,7 @@ html[data-ios-large-type] .gallery-topbar .gallery-topright {
   margin: 0;
 }
 html[data-ios-large-type] .gallery-topbar .view-toggle-wrap { display: flex; overflow-x: auto; }
-html[data-ios-large-type] .gallery-footer-views { display: none; }
+html[data-ios-large-type] footer.gallery-footer .gallery-footer-views { display: none; }
 html[data-ios-large-type] .gallery-topbar .view-toggle { flex-wrap: wrap; }
 html[data-ios-large-type] .gallery-topbar .view-toggle-opt { padding: 6px; }
 html[data-ios-large-type] .gallery-topbar .view-toggle-label,

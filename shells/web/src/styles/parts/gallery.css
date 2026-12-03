@@ -15,7 +15,7 @@
   z-index: 50;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 1rem;
   padding: .6rem 1rem;
   /* viewport-fit=cover (see index.html) lets the footer reach the screen edge;
@@ -38,6 +38,13 @@
    out-specify the display:flex above (an author display beats the UA's [hidden]
    rule, so without this the bar would stay visible on tool views). */
 .gallery-footer[hidden] { display: none; }
+/* Browse-to-browse route swaps keep the bottom bar solid ABOVE the opaque .view-fade
+   snapshot (z-index: var(--z-top)) so the bar and its sliding pill stay persistent
+   instead of fading out with the outgoing page. Returns to z-index: 50 the moment
+   .view-fade leaves body so popovers and Spotlight stay above it at rest. */
+body:has(> .view-fade) .gallery-footer[data-persist-over-fade] {
+  z-index: calc(var(--z-top) + 1);
+}
 /* Jelly mode: the soft-body controls carry their own vertical bulk, so the bar's
    own .6rem block padding just doubled the height. Drop it (top fully, bottom to
    only the iOS home-indicator inset) and tighten the gap. */
@@ -342,27 +349,27 @@
 .gallery-footer .gallery-nav-jelly svg { width: calc(15px * var(--a11y-fs)); height: calc(15px * var(--a11y-fs)); flex-shrink: 0; }
 
 /* The mobile bottom view switcher (Tools | Utilities | Assets | Projects) stays hidden
-   on desktop, where the centred topbar toggle owns browse navigation. */
-.gallery-footer-views { display: none; }
+   on desktop, where the centred topbar toggle owns browse navigation. Element-qualified
+   so it beats projects.css's later .view-toggle { display: inline-flex; } in @layer chrome. */
+footer.gallery-footer .gallery-footer-views { display: none; }
 
 /* Phones (<= 640px): one neat bottom row with the 4 browse view buttons side by side
-   next to a compact Search pill. Open, Settings, Verify and Docs move into the
+   next to a compact Search pill. Open, Settings, Verify and Docs live in the
    top-right Lolly/profile menu. Focusing Search (or typing a query) expands the field
    across the row and compacts the 4 browse buttons to icon-only pills beside it. */
 @media (max-width: 640px) {
   .gallery-footer {
     flex-wrap: nowrap;
     align-items: center;
+    justify-content: space-between;
     gap: 6px;
     padding-top: .45rem;
     padding-left: calc(.5rem + var(--safe-left));
     padding-right: calc(.5rem + var(--safe-right));
     padding-bottom: max(.45rem, calc(.45rem + var(--safe-bottom) - var(--vv-bottom, 0px)));
   }
-  footer.gallery-footer > .btn,
-  footer.gallery-footer > .gallery-nav-jelly { display: none; }
 
-  .gallery-footer-views {
+  footer.gallery-footer .gallery-footer-views {
     display: flex;
     flex: 1 1 0;
     min-width: 0;

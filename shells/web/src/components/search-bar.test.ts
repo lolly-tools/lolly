@@ -474,9 +474,19 @@ test('mobile bottom bar tracks the active browse route and expands/compacts sear
   input().dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true }));
   assert.equal(footer.classList.contains('is-search-open'), false);
 
-  // Navigating to projects updates the active tab in place without losing the nav element.
+  // Navigating to projects updates the active tab in place without losing the nav element
+  // and keeps data-persist-over-fade set so the bar stays solid above .view-fade.
   applySearchBarRoute('search', 'projects');
   assert.equal(footer.querySelector('.gallery-footer-views'), nav);
   assert.equal(nav.querySelector('[data-vt="projects"]')?.getAttribute('aria-current'), 'page');
   assert.equal(nav.querySelector('[data-vt="catalog"]')?.getAttribute('aria-current'), null);
+  assert.equal(footer.hasAttribute('data-persist-over-fade'), true);
+
+  // Crossing search <-> none clears data-persist-over-fade.
+  applySearchBarRoute('none', 'tool');
+  assert.equal(footer.hasAttribute('data-persist-over-fade'), false);
+  applySearchBarRoute('search', 'gallery');
+  assert.equal(footer.hasAttribute('data-persist-over-fade'), false);
+  applySearchBarRoute('search', 'utilities');
+  assert.equal(footer.hasAttribute('data-persist-over-fade'), true);
 });
