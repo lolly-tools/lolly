@@ -1200,8 +1200,8 @@
     {
       "version": 1,
       "toolId": "quote-card",
-      "toolVersion": "1.1.0",
-      "toolVersionRange": "1.1.0",
+      "toolVersion": "1.2.0",
+      "toolVersionRange": "1.2.0",
       "skillRevision": "1",
       "origin": "generated",
       "references": [
@@ -1209,12 +1209,12 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "722ec5fcfd25153bf0da3da5778a5cabed195792575d8f89abc1bc1cb04a623f",
-          "bytes": 1859
+          "sha256": "fe334b9d78c2eee6abc72e4aaf9cbea68e84afef87409d85c3ed6c1a8a9b6086",
+          "bytes": 1886
         },
         "reference/inputs.json": {
-          "sha256": "9d1b7f876ff7e028a84fa0d12bf28126a6c9424a80a9f1fad305730b5e4d4558",
-          "bytes": 3125
+          "sha256": "218ea44ce93c4192ed884396fa3380ce26ca1ae047eb9bf0a2b2ae9f021d015a",
+          "bytes": 3327
         }
       },
       "path": "quote-card/SKILL.md"

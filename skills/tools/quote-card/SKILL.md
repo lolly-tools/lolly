@@ -5,7 +5,7 @@ description: "Operate the Lolly Quote tool (quote-card) using its declared input
 
 # Quote
 
-Tool ID: `quote-card`. Tool version: `1.1.0`. Engine range: `^1.0.0`.
+Tool ID: `quote-card`. Tool version: `1.2.0`. Engine range: `^1.0.0`.
 
 A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design.
 
@@ -25,6 +25,7 @@ Required host APIs: none. Device capabilities: none.
 | role | text |  |
 | headshot | asset |  |
 | ground | select |  |
+| brandLogo | boolean |  |
 | layout | select |  |
 | source | text |  |
 | publication | text |  |

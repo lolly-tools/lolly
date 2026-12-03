@@ -11,7 +11,7 @@
     "label": "Phrase to emphasise",
     "type": "text",
     "default": "",
-    "help": "Copy a few words from the quote. Marker draws across them; other layouts set them in a stronger colour."
+    "help": "Copy a few words from the quote. Marker draws across them; other layouts use stronger type and colour."
   },
   {
     "id": "name",
@@ -53,6 +53,13 @@
         "label": "Paper"
       }
     ]
+  },
+  {
+    "id": "brandLogo",
+    "label": "Brand logo",
+    "type": "boolean",
+    "default": false,
+    "help": "Include the active design system’s logo, using a version suited to the background."
   },
   {
     "id": "layout",
