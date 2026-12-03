@@ -65,11 +65,13 @@ html[data-a11y-contrast="high"] :is(.docs-content, .docs-landing) { --eti-accent
    The page title closes on this line and glow; an icon section opens with it. */
 .docs-content {
   --docs-rule-line: color-mix(in oklab, var(--eti-accent) 75%, transparent);
-  --docs-rule-glow: color-mix(in oklab, var(--eti-accent) 20%, transparent);
+  --docs-rule-glow: color-mix(in oklab, var(--eti-accent) 35%, transparent);
   --docs-rule-hairline: linear-gradient(90deg, transparent, var(--docs-rule-line) 50%, transparent);
   --docs-rule:
-    var(--docs-rule-hairline) top / 100% 1px no-repeat,
+    var(--docs-rule-hairline) top / 100% .5px no-repeat,
+  
     radial-gradient(ellipse 50% 100% at 50% 0, var(--docs-rule-glow), transparent 72%) top / 100% 100% no-repeat;
+   
 }
 /* High contrast asks for edges that do not fade: a full line in the border colour, no glow. */
 html[data-a11y-contrast="high"] .docs-content {
@@ -562,8 +564,9 @@ html[data-a11y-contrast="high"] .docs-content .doc-note--warning { --doc-note-to
   inset-inline: 0;
   inset-block-start: 0;
   block-size: 2.5rem;
+  min-height:5em;
   background: var(--docs-rule);
-  opacity: .3;
+ 
   pointer-events: none;
 }
 html[data-a11y-contrast="high"] .docs-content .md-section-icon::before { opacity: 1; }
