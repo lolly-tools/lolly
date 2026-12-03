@@ -46,3 +46,16 @@ test('window closed: acknowledging the notice drops the attribute, nothing else'
   // The ONLY difference between the two renders is the attribute.
   assert.equal(firstRun.replace(' data-first-run>', '>'), steady);
 });
+
+test('bottom bar includes the mobile browse view toggle with active tab state', () => {
+  const html = footerNav({ searchHtml: '', activeTab: 'catalog' });
+  const wrap = dom.window.document.createElement('div');
+  wrap.innerHTML = html;
+  const nav = wrap.querySelector('.gallery-footer-views');
+  assert.ok(nav, 'mobile bottom browse nav rendered inside footer');
+  for (const key of ['tools', 'utilities', 'catalog', 'projects']) {
+    assert.ok(nav!.querySelector(`[data-vt="${key}"]`), `missing browse tab: ${key}`);
+  }
+  assert.equal(nav!.querySelector('[data-vt="catalog"]')?.getAttribute('aria-current'), 'page');
+  assert.equal(nav!.querySelector('[data-vt="tools"]')?.getAttribute('aria-current'), null);
+});

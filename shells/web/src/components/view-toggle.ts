@@ -37,6 +37,7 @@
  */
 import { flagEnabledSync } from '../feature-flags.ts';
 import { t } from '../i18n.ts';
+import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { icon } from '../lib/icons.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
 import { jellyActive } from '../lib/jelly.ts';
@@ -93,14 +94,15 @@ export function catalogHasNoUtilities(index: { tools?: Array<{ category?: string
 
 /** The tabs currently on offer - Utilities drops out with its feature flag,
  *  and when the catalogue holds no utility. */
-function activeKeys(): ViewToggleKey[] {
+export function activeViewToggleKeys(): ViewToggleKey[] {
   const index = (globalThis as { __toolIndex?: { tools?: Array<{ category?: string }> } }).__toolIndex;
   return KEYS.filter(k => k !== 'utilities' || (flagEnabledSync(UTILITIES_FLAG_ID) && !catalogHasNoUtilities(index)));
 }
 
 /** `active` null: a view that is none of the four (the docs reader) shows the tabs with
  *  none marked current. */
-export function viewToggle(active: ViewToggleKey | null): string {
+export function viewToggle(active: ViewToggleKey | null, opts: { className?: string } = {}): string {
+  const extra = opts.className ? ` ${opts.className}` : '';
   const opt = (key: ViewToggleKey, href: string, label: string) =>
     `<a href="${href}" class="view-toggle-opt${active === key ? ' is-active' : ''}"` +
     // The active tab is a no-op navigation → stays silent; the others play the "navigate"
@@ -110,9 +112,144 @@ export function viewToggle(active: ViewToggleKey | null): string {
     `<span class="view-toggle-label">${escapeHtml(label)}</span>` +
     `</a>`;
   return `
-    <nav class="view-toggle" aria-label="${escapeHtml(t('Switch between Tools, Utilities, Projects and Assets'))}">
-      ${activeKeys().map(k => opt(k, VIEW_TOGGLE_HREFS[k], t(LABELS[k]))).join('\n      ')}
+    <nav class="view-toggle${extra}" aria-label="${escapeHtml(t('Switch between Tools, Utilities, Projects and Assets'))}">
+      <span class="view-toggle-pill" aria-hidden="true"></span>
+      ${activeViewToggleKeys().map(k => opt(k, VIEW_TOGGLE_HREFS[k], t(LABELS[k]))).join('\n      ')}
     </nav>`;
+}
+
+// ── Compositor sliding indicator pill (native toggle, desktop & mobile) ──────
+
+const PILL_DURATION_MS = 220;
+const PILL_EASING = 'cubic-bezier(.32, .72, 0, 1)';
+const lastKeyByScope = new Map<string, ViewToggleKey | null>();
+const pillObservers = new WeakMap<HTMLElement, ResizeObserver>();
+
+/** Test hook to clear remembered active tabs between isolated runs. */
+export function _resetViewToggleIndicatorForTests(): void {
+  lastKeyByScope.clear();
+}
+
+/** Measure `opt` relative to `nav` and snap `.view-toggle-pill` onto that tab.
+ *  Returns the option rect when visible, or null when unlaid-out (jsdom / hidden). */
+function placePill(nav: HTMLElement, pill: HTMLElement, opt: HTMLElement): DOMRect | null {
+  const navRect = nav.getBoundingClientRect();
+  const rect = opt.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0 || navRect.width <= 0) return null;
+  pill.style.left = `${rect.left - navRect.left}px`;
+  pill.style.top = `${rect.top - navRect.top}px`;
+  pill.style.width = `${rect.width}px`;
+  pill.style.height = `${rect.height}px`;
+  pill.style.opacity = '1';
+  nav.setAttribute('data-pill-ready', '');
+  return rect;
+}
+
+/**
+ * Position and animate `.view-toggle-pill` to the active tab inside `nav`.
+ * Uses a compositor FLIP transform from the previous active tab in the same
+ * scope ('topbar' or 'footer') so desktop route swaps and in-place mobile tab
+ * switches both glide without distorting border-radius at rest.
+ * Skips motion under prefers-reduced-motion or html[data-a11y-motion="reduce"],
+ * and leaves the CSS active fill in place when layout metrics are zero.
+ */
+export function syncViewToggleIndicator(
+  nav: HTMLElement | null,
+  opts: { scope?: string; instant?: boolean } = {},
+): () => void {
+  if (!nav) return () => {};
+  const scope = opts.scope ?? 'topbar';
+  const pill = nav.querySelector<HTMLElement>('.view-toggle-pill');
+  if (!pill) return () => {};
+
+  const activeOpt = nav.querySelector<HTMLElement>('.view-toggle-opt.is-active');
+  const nextKey = (activeOpt?.dataset.vt as ViewToggleKey | undefined) ?? null;
+  const prevKey = lastKeyByScope.get(scope) ?? null;
+
+  const snapCurrent = (): void => {
+    const cur = nav.querySelector<HTMLElement>('.view-toggle-opt.is-active');
+    if (!cur) {
+      pill.style.opacity = '0';
+      nav.removeAttribute('data-pill-ready');
+      return;
+    }
+    placePill(nav, pill, cur);
+  };
+
+  if (!activeOpt || !nextKey) {
+    pill.getAnimations?.().forEach(a => a.cancel());
+    pill.style.opacity = '0';
+    nav.removeAttribute('data-pill-ready');
+    lastKeyByScope.set(scope, null);
+  } else {
+    pill.getAnimations?.().forEach(a => a.cancel());
+    const toRect = placePill(nav, pill, activeOpt);
+    if (toRect) {
+      if (!opts.instant && !prefersReducedMotion() && prevKey && prevKey !== nextKey) {
+        const prevOpt = nav.querySelector<HTMLElement>(`.view-toggle-opt[data-vt="${prevKey}"]`);
+        const fromRect = prevOpt?.getBoundingClientRect();
+        if (fromRect && fromRect.width > 0 && fromRect.height > 0) {
+          const dx = fromRect.left - toRect.left;
+          const dy = fromRect.top - toRect.top;
+          const sx = fromRect.width / toRect.width;
+          const sy = fromRect.height / toRect.height;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5 || Math.abs(sx - 1) > 0.01 || Math.abs(sy - 1) > 0.01) {
+            const fromTransform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+            if (typeof pill.animate === 'function') {
+              pill.animate(
+                [{ transform: fromTransform }, { transform: 'translate3d(0, 0, 0) scale(1, 1)' }],
+                { duration: PILL_DURATION_MS, easing: PILL_EASING },
+              );
+            }
+          }
+        }
+      }
+      lastKeyByScope.set(scope, nextKey);
+    }
+  }
+
+  if (typeof ResizeObserver !== 'undefined' && !pillObservers.has(nav)) {
+    const ro = new ResizeObserver(() => {
+      if (!nav.isConnected) {
+        ro.disconnect();
+        pillObservers.delete(nav);
+        return;
+      }
+      snapCurrent();
+    });
+    ro.observe(nav);
+    pillObservers.set(nav, ro);
+  }
+
+  // Re-measure once after web fonts settle so label widths match final glyphs.
+  void document.fonts?.ready?.then(() => { if (nav.isConnected) snapCurrent(); });
+
+  return () => {
+    pillObservers.get(nav)?.disconnect();
+    pillObservers.delete(nav);
+  };
+}
+
+/** Update which tab is active inside an already-mounted `.view-toggle` without
+ *  replacing the DOM, then slide the indicator pill to that tab. */
+export function setViewToggleActive(
+  nav: HTMLElement | null,
+  active: ViewToggleKey | null,
+  opts: { scope?: string; instant?: boolean } = {},
+): void {
+  if (!nav) return;
+  for (const link of nav.querySelectorAll<HTMLElement>('.view-toggle-opt')) {
+    const isCurrent = !!active && link.dataset.vt === active;
+    link.classList.toggle('is-active', isCurrent);
+    if (isCurrent) {
+      link.setAttribute('aria-current', 'page');
+      link.removeAttribute('data-sfx');
+    } else {
+      link.removeAttribute('aria-current');
+      link.setAttribute('data-sfx', 'navigate');
+    }
+  }
+  syncViewToggleIndicator(nav, opts);
 }
 
 // ── The persistent jelly pill ────────────────────────────────────────────────
@@ -174,7 +311,7 @@ export function syncJellyNavToggle(active: ViewToggleKey | null): void {
     document.documentElement.removeAttribute('data-jelly-nav');
     return;
   }
-  const keys = activeKeys();
+  const keys = activeViewToggleKeys();
   if (!jellyNav) {
     jellyNav = document.createElement('div');
     jellyNav.className = 'jelly-nav-wrap';

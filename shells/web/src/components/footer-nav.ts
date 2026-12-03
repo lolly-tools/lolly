@@ -10,6 +10,7 @@ import { icon } from '../lib/icons.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { jellyActive } from '../lib/jelly.ts';
 import { privacyNoticeAcknowledged } from '../views/privacy-notice.ts';
+import { viewToggle, type ViewToggleKey } from './view-toggle.ts';
 
 /** The nav-bar glyphs (Lucide house style), shared so all three footers match.
  *  Path data lives in lib/icons.ts - .shield is 'shieldCheck' there, deduped
@@ -72,6 +73,8 @@ export function gallerySearchBox(opts: { placeholder: string; ariaLabel: string;
 export interface FooterNavOpts {
   /** The middle search field - gallerySearchBox(...). */
   searchHtml: string;
+  /** Active browse view tab for the mobile bottom switcher (null when none of the four). */
+  activeTab?: ViewToggleKey | null;
 }
 
 // Jelly nav items are <jelly-button>s (the component is a real <button>, not a
@@ -107,10 +110,10 @@ function navItem(o: { href: string; nativeClass: string; variant?: string; style
   return `<a href="${escape(o.href)}" class="${o.nativeClass}"${sfxAttr} aria-label="${escape(o.aria)}">${o.inner}</a>`;
 }
 
-/** The shared bottom bar: [Open] [Settings]  <search>  [Verify] [Docs].
- *  Batch moved OUT of here (Andy, 2026-08-26) - it now lives in the Projects top bar
- *  only (views/projects.ts topRightSlot), since a batch is a Projects-scoped action. */
-export function footerNav({ searchHtml }: FooterNavOpts): string {
+/** The shared bottom bar: desktop shows [Open] [Settings] <search> [Verify] [Docs];
+ *  mobile (<= 640px) hides those four (they live in the profile menu) and shows
+ *  [Tools | Utilities | Assets | Projects] alongside the expandable <search> in one row. */
+export function footerNav({ searchHtml, activeTab = null }: FooterNavOpts): string {
   if (jellyActive()) ensureNavHandler();
   const label = (txt: string) => `<span class="gallery-nav-label">${txt}</span>`;
   // "Open" is an ACTION, not a route - it opens the OS file picker to import a
@@ -148,11 +151,13 @@ export function footerNav({ searchHtml }: FooterNavOpts): string {
   // set by settling the welcome dialog - the bar carries data-first-run and
   // gallery.css shows each button's name underneath in small muted type. Once the
   // flag is set the attribute is gone and the markup is byte-identical to before.
+  const views = viewToggle(activeTab, { className: 'gallery-footer-views' });
   const firstRun = privacyNoticeAcknowledged() ? '' : ' data-first-run';
   return `
     <footer class="gallery-footer${jellyActive() ? ' gallery-footer--jelly' : ''}"${firstRun}>
       ${open}
       ${settings}
+      ${views}
       ${searchHtml}
       ${verify}
       ${whatIs}

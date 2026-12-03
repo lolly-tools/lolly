@@ -26,7 +26,7 @@ import { escape, NAV_EVENTS } from '../utils.ts';
 import { mountBodyPopover } from './body-popover.ts';
 import { soundSwitchHtml, wireSoundSwitch } from './sound-toggle.ts';
 import { LOLLY_MARK_SVG } from '../lib/lolly-mark.ts';
-import { t, LANG_META, currentLang, type LangSwitchHost } from '../i18n.ts';
+import { t, LANG_META, currentLang, docsAppHref, type LangSwitchHost } from '../i18n.ts';
 import { attachDesignSystemMenu } from './design-system-menu.ts';
 import type { SwitchHost } from '../lib/design-system/switch.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
@@ -39,6 +39,7 @@ import { mountAccountMenu } from '../lib/account-slot.ts';
 
 // The chevron every navigation row wears (was hand-copied per row).
 const CHEVRON = icon('chevronRight', { size: 15 });
+const OPEN_ICON = icon('upload', { size: 15 });
 
 // setTheme's weak profile slice (see folders.ts FolderProfile for the same
 // no-index-signature pattern) plus switchLang's - the Language row hands the
@@ -91,6 +92,8 @@ export function attachProfileMenu(
 
   const popover = mountBodyPopover(trigger, (el, pop) => {
     const theme = currentTheme();
+    // nosemgrep: lolly-href-escape-is-not-scheme-validation - literal docsAppHref('index') route
+    const docsHref = escape(docsAppHref('index'));
     el.innerHTML = `
       <div class="profile-menu-theme" role="group" aria-label="${escape(t('Theme'))}">
         ${THEMES.map(seg => { const name = escape(t(THEME_LABELS[seg] ?? seg)); return `<button type="button" class="profile-menu-seg" role="menuitemradio" data-theme-seg="${seg}" aria-checked="${seg === theme}" aria-label="${name}" title="${name}">${THEME_ICONS[seg]}</button>`; }).join('')}
@@ -103,9 +106,14 @@ export function attachProfileMenu(
         <span>${t('Home')}</span>
         ${CHEVRON}
       </a>
+      <button type="button" class="profile-menu-item" role="menuitem" data-act="open" data-open-file data-sfx="click" title="${escape(t('Open a file - import a .lolly, design or image'))}">
+        <span>${t('Open…')}</span>
+        ${OPEN_ICON}
+      </button>
       ${savedCount ? `<button type="button" class="profile-menu-item" role="menuitem" data-act="history">
         <span>${t('Saved sessions')}</span><span class="profile-menu-count">${savedCount}</span>
       </button>` : ''}
+      <div class="profile-menu-sep" role="separator"></div>
       <button type="button" class="profile-menu-item" role="menuitem" data-act="lang" aria-haspopup="menu" aria-expanded="false">
         <span>${t('Language')}</span><span class="profile-menu-count">${escape(LANG_META[currentLang()].nativeName)}</span>
       </button>
@@ -114,6 +122,15 @@ export function attachProfileMenu(
       </button>
       <a class="profile-menu-item" role="menuitem" href="#/start" data-act="brand">
         <span>${t('Design System Setup')}</span>
+        ${CHEVRON}
+      </a>
+      <div class="profile-menu-sep" role="separator"></div>
+      <a class="profile-menu-item" role="menuitem" href="#/verify" data-act="verify" data-sfx="verify">
+        <span>${t('Verify')}</span>
+        ${CHEVRON}
+      </a>
+      <a class="profile-menu-item" role="menuitem" href="${docsHref}" data-act="docs">
+        <span>${t('Docs')}</span>
         ${CHEVRON}
       </a>
       <a class="profile-menu-item" role="menuitem" href="#/settings" data-act="settings">
@@ -177,6 +194,9 @@ export function attachProfileMenu(
     // SetThemeHost's profile.set is optional, wireSoundSwitch wants it required.
     if (hasAssets(host)) wireSoundSwitch(el, host as unknown as Parameters<typeof wireSoundSwitch>[1]);
 
+    // Open uses the document-level capture listener on [data-open-file] in main.ts;
+    // close without returning focus so the OS file picker keeps focus.
+    el.querySelector('[data-act="open"]')?.addEventListener('click', () => pop.close(false));
     el.querySelector('[data-act="history"]')?.addEventListener('click', () => {
       pop.close();
       onHistory?.();
@@ -204,6 +224,8 @@ export function attachProfileMenu(
     void lockable?.isLocked?.().then(locked => {
       if (locked) el.querySelector('[data-act="brand"]')?.remove();
     }, () => { /* the row stays */ });
+    el.querySelector('[data-act="verify"]')?.addEventListener('click', () => pop.close());
+    el.querySelector('[data-act="docs"]')?.addEventListener('click', () => pop.close());
     el.querySelector('[data-act="settings"]')?.addEventListener('click', () => pop.close());
 
     // Language opens the full lang-menu popover as a CHILD anchored off this
