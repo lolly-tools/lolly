@@ -2,7 +2,7 @@
 /** Reviewable token mappings. Proposals and edits leave the source object untouched. */
 import {
   colourRoleSpecs, proposeColourRoles, proposeFontsFromTokens, proposeTokenMode,
-  type ColourRoleProposalRow, type ColourRoleReading,
+  type ColourRoleProposalRow, type ColourRoleReading, type ScaleProposal,
 } from './brand-propose.ts';
 import { adoptColourRoles } from './colour-role-portable.ts';
 import { colourRoleIdRefusal } from './colour-roles.ts';
@@ -10,6 +10,7 @@ import { isSafeKey, setNodeAt } from './colourway.ts';
 import { modeAxis, readTokenAxes } from './token-axes.ts';
 import { TOKEN_EXT } from './token-ext.ts';
 import { inspectTokenDocument } from './token-inspect.ts';
+import { declareScales, MAX_SCALE_STEPS, SCALE_ID } from './token-scales.ts';
 import { createTokenSet, colorToHex, tokenSetNames, typographyFamilies } from './tokens.ts';
 
 type Rec = Record<string, unknown>;
@@ -25,6 +26,12 @@ export interface TokenMappingProposal {
   mode: string | null;
   /** Token paths for aliases. Null leaves that font slot alone. */
   fonts: { brand: string | null; display: string | null };
+  /**
+   * Scales to declare (plan 381), each a group of numbered colours. Optional: a mapping
+   * without the field declares none, and `proposeTokenMapping` does not offer them yet.
+   * `proposeScales` gives the rows.
+   */
+  scales?: Array<ScaleProposal & { keep: boolean }>;
 }
 
 export type TokenMappingResult = { ok: true; doc: Rec; changed: boolean } | { ok: false; reasons: string[] };
@@ -75,7 +82,22 @@ export function readTokenMapping(raw: unknown): TokenMappingProposal {
       reads: value.reads as ColourRoleReading | null, keep: value.keep, fixed, colours: [],
     };
   });
-  return { colourRoles, mode: raw.mode, fonts };
+  if (raw.scales === undefined) return { colourRoles, mode: raw.mode, fonts };
+  if (!Array.isArray(raw.scales) || raw.scales.length > 32) return bad('/scales');
+  const scaleIds = new Set<string>();
+  const scales = raw.scales.map((value: unknown, index: number): NonNullable<TokenMappingProposal['scales']>[number] => {
+    const where = `/scales/${index}`;
+    if (!record(value)) return bad(where);
+    if (typeof value.id !== 'string' || !SCALE_ID.test(value.id) || scaleIds.has(value.id) || seen.has(value.id)) return bad(`${where}/id`);
+    scaleIds.add(value.id);
+    if (typeof value.label !== 'string' || !value.label.trim() || value.label.length > 80) return bad(`${where}/label`);
+    if (!safePath(value.group)) return bad(`${where}/group`);
+    const steps = value.steps;
+    if (!Array.isArray(steps) || steps.length < 2 || steps.length > MAX_SCALE_STEPS || !steps.every(safePath) || new Set(steps).size !== steps.length) return bad(`${where}/steps`);
+    if (typeof value.keep !== 'boolean') return bad(`${where}/keep`);
+    return { id: value.id, label: value.label, group: value.group, steps: [...steps] as string[], colours: [], keep: value.keep };
+  });
+  return { colourRoles, mode: raw.mode, fonts, scales };
 }
 
 function withMode(doc: Rec, group: string): Rec {
@@ -149,8 +171,11 @@ export function applyTokenMapping(doc: unknown, raw: unknown): TokenMappingResul
   const adopted = adoptColourRoles(next, roles);
   if (!adopted.ok) return { ok: false, reasons: adopted.reasons };
   const fonts = FONT_ROLES.some(role => mapping.fonts[role] !== null);
+  const scales = (mapping.scales ?? []).filter(scale => scale.keep);
+  const declared = declareScales(adopted.doc, scales.map(scale => ({ id: scale.id, label: scale.label, steps: scale.steps })));
+  if (!declared.ok) return { ok: false, reasons: declared.reasons };
   return {
-    ok: true, doc: fonts ? withFonts(adopted.doc, mapping.fonts) : adopted.doc,
-    changed: adopted.changed || fonts || mapping.mode !== null,
+    ok: true, doc: fonts ? withFonts(declared.doc, mapping.fonts) : declared.doc,
+    changed: adopted.changed || fonts || mapping.mode !== null || declared.changed,
   };
 }

@@ -1,0 +1,72 @@
+{
+  "$extensions": {
+    "com.suse.lolly": {
+      "brandSystem": {
+        "schemaVersion": 1,
+        "id": "harbour-shire-water",
+        "label": "Harbour Shire Water",
+        "roles": [
+          {
+            "id": "tide",
+            "label": "Tide",
+            "description": "Blue, from light to deep.",
+            "group": "scale",
+            "resources": [
+              { "type": "token", "path": "color.ramp.tide.1" },
+              { "type": "token", "path": "color.ramp.tide.2" },
+              { "type": "token", "path": "color.ramp.tide.3" },
+              { "type": "token", "path": "color.ramp.tide.4" },
+              { "type": "token", "path": "color.ramp.tide.5" }
+            ]
+          }
+        ],
+        "bindings": [],
+        "rules": []
+      }
+    }
+  },
+  "color": {
+    "$type": "color",
+    "brand": {
+      "navy": {
+        "$value": "#29475b",
+        "$description": "Headlines and the mark.",
+        "$extensions": { "com.suse.lolly": {
+          "name": "Navy",
+          "cmyk": [80, 52, 30, 38],
+          "source": "Brand guide, page 2",
+          "alternates": [
+            { "value": "#2a495e", "source": "Website stylesheet" },
+            { "cmyk": [82, 55, 28, 40], "source": "Logo artwork" }
+          ] } }
+      },
+      "sand": {
+        "$value": "#e9dfc9",
+        "$extensions": { "com.suse.lolly": { "alternates": [ { "value": "#ebe1cb" } ] } }
+      }
+    },
+    "ramp": {
+      "tide": {
+        "1": { "$value": "#e6f0f5" },
+        "2": { "$value": "#b9d3e0" },
+        "3": { "$value": "#7fa9c2" },
+        "4": { "$value": "#4a7d9b" },
+        "5": { "$value": "#1d3445" }
+      }
+    },
+    "reef": {
+      "100": { "$value": "#e3f2ec" },
+      "300": { "$value": "#8fcbb3" },
+      "500": { "$value": "#3d8f73" }
+    },
+    "semantic": {
+      "primary": { "$value": "{color.brand.navy}" },
+      "surface": { "$value": "#f8f5f1" },
+      "text": { "$value": "#203546" }
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "brand": { "$value": ["Harbour Sans", "sans-serif"] }
+  }
+}

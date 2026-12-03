@@ -6,6 +6,13 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.390.0
+
+- Declared scales (plan 381). A scale is a brand role with `group: "scale"` whose token resources are its steps in order. `host.tokens.inspect()` gains the optional `scales` (`TokenScale`, `TokenScaleStep`): each scale's id, words and steps, with every step's value in the read's selection. The field is present only when the document declares a scale, so every other inspection keeps its bytes. `readScales`, `nearestScaleStep` (the declared step nearest a colour by ΔEOK, the earlier step on a tie), `declareScales` and `proposeScales` (one scale for each group of two to 64 numbered colours) are new. A token mapping may carry `scales`; `proposeTokenMapping` does not offer them yet.
+- A colour's second values. A colour token's vendor extension may carry `source` and up to 16 `alternates`, each with a `value`, a `cmyk` build or a `spot` ink and its own `source` (`readColourAlternates`). Nothing paints an alternate. `checkBrandDesign` reads a layer painted in an opaque alternate as that colour: the finding carries `alternateOf` (the token, the colour's name and the source), its message gives the source, and its fix and suggestion are the token's own value. The check report's evidence gains `token` and `source` for such a finding.
+- A scale step or a second value that is left out (an asset step, a repeated step, a step past the 64th, a field that does not read) is reported in the inspection's diagnostics as `unsupported`, at its JSON pointer.
+- The host conformance kit smokes `tokens.inspect()` when a host offers it, and checks `colourRoles` and `scales` when present. HostV1 only gains the optional field.
+
 ## 1.386.0
 
 - Rebrand leaves a colourway's restated roles (`color.colourway.*`) out of a design system's swatches, as it already leaves `color.role.*` and `color.chrome.*` out. A pack with colourways gave three generic inks, and a deck's body text could take the wrong one. The design system fingerprint of such a pack changes.

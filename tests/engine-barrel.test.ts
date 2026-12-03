@@ -13,6 +13,10 @@ const EXPECTED: readonly string[] = [
   'proposeColourRoles', 'colourRoleSpecs', 'proposeFontsFromTokens', 'proposeTokenMode',
   'BrandUsageFonts', 'ColourRoleReading', 'ColourRoleProposalRow', 'ColourRoleProposal', 'ColourRoleChoice',
   'proposeTokenMapping', 'applyTokenMapping', 'readTokenMapping', 'TokenMappingProposal', 'TokenMappingResult',
+  // Additive 1.390 (plan 381): declared scales and a colour's second values.
+  'proposeScales', 'ScaleProposal', 'readScales', 'nearestScaleStep', 'declareScales', 'declaresScales', 'SCALE_GROUP', 'MAX_SCALE_STEPS',
+  'ScalesReading', 'ScaleIssue', 'NearestScaleStep', 'ScaleSpec', 'ScaleEdit',
+  'readColourAlternates', 'MAX_COLOUR_ALTERNATES', 'ColourAlternate', 'ColourSecondValues', 'ColourValuesIssue',
   'createTextReport', 'textReportLines', 'textReportMissingFiles', 'TextReportBuilder', 'ExportTextFace',
   'tokenColourImportProblem',
   'readToolDefaults', 'ToolDefaultsReading',

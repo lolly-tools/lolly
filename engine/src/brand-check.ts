@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Checks authored Design values against one selected design system. No rendering. */
-import { aliasPath, createTokenSet } from './tokens.ts';
+import { aliasPath, colourNameOf, createTokenSet } from './tokens.ts';
 import { deltaEOk } from './color-tools.ts';
+import { readColourAlternates } from './colour-alternates.ts';
 import { colorToHexString, parseColor } from './css-color.ts';
 import { brandContext } from './brand-context.ts';
 import { parseTreatedAssetId, stripAssetModifiers } from './photo-treatment.ts';
@@ -29,6 +30,12 @@ export interface BrandFinding {
   company?: string;
   /** Other layers a `mark` finding names: those inside the clear space, or the photo beneath. */
   related?: string[];
+  /**
+   * A `color` finding whose value is one of a token's second values (plan 381): the
+   * token, the colour's name and where that value comes from. `suggestion` and the fix
+   * give the token's own value.
+   */
+  alternateOf?: { path: string; name: string; source?: string };
 }
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const valueText = (v: unknown): string => typeof v === 'string' ? v : record(v) && typeof v.ref === 'string' ? v.ref : '';
@@ -72,6 +79,23 @@ export function checkBrandDesign(boxes: unknown, doc: unknown, opts: { theme?: s
   const guestAssets = new Set((Array.isArray(opts.guest?.assets) ? opts.guest.assets : []).filter(id => typeof id === 'string'));
   let uploads = 0;
   const nearest = new Map<string, { path: string; value: string; distance: number }>();
+  // A colour's second values (plan 381): a layer painted in one is read as that colour,
+  // and the finding says where the value comes from. Only an opaque screen value matches.
+  type Second = { path: string; value: string; name: string; hex: string; source?: string };
+  let seconds: Second[] | null = null;
+  const secondOf = (raw: string): Second | null => {
+    seconds ??= palette.flatMap((color): Second[] => {
+      const entry = tokens.get(color.path);
+      if (!entry) return [];
+      return readColourAlternates(entry.extensions).alternates.flatMap(alternate => {
+        const parsed = alternate.value ? parseColor(alternate.value) : null;
+        return alternate.value && parsed && parsed.alpha === 1
+          ? [{ path: color.path, value: color.value, name: colourNameOf(entry), hex: alternate.value, ...(alternate.source ? { source: alternate.source } : {}) }]
+          : [];
+      });
+    }).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+    return seconds.find(second => deltaEOk(raw, second.hex) < 0.000001) ?? null;
+  };
   const rows = Array.isArray(boxes) ? boxes.filter(record) : [];
   if (!Array.isArray(boxes)) findings.push({ id: 'brand.document', kind: 'coverage', status: 'unknown', label: 'No readable composition.' });
   const counts = new Map<string, number>();
@@ -80,9 +104,10 @@ export function checkBrandDesign(boxes: unknown, doc: unknown, opts: { theme?: s
     if (row.hidden === true || row.hidden === 'true') continue;
     const id = typeof row.id === 'string' ? row.id : '';
     const label = String(row.name || (typeof row.text === 'string' ? row.text.slice(0, 40) : '') || id || 'Layer');
-    const add = (field: string, kind: BrandFinding['kind'], status: BrandFinding['status'], value: string, suggestion?: string, after?: string): void => {
+    const add = (field: string, kind: BrandFinding['kind'], status: BrandFinding['status'], value: string, suggestion?: string, after?: string, alternateOf?: BrandFinding['alternateOf']): void => {
       findings.push({ id: `brand.${kind}.${id}.${field}`, layerId: id, label, field, kind, status, value, suggestion,
         ...(after && id && counts.get(id) === 1 && row.locked !== true && row.locked !== 'true' ? { fix: { layerId: id, field, before: row[field], after } } : {}),
+        ...(alternateOf ? { alternateOf } : {}),
       });
     };
     for (const field of ['bg', 'fg', 'stroke']) {
@@ -120,6 +145,11 @@ export function checkBrandDesign(boxes: unknown, doc: unknown, opts: { theme?: s
       }
       if (!closest) continue;
       if (closest.distance < 0.000001) continue;
+      const second = secondOf(raw);
+      if (second) {
+        add(field, 'color', 'review', raw, second.value, `{${second.path}}`, { path: second.path, name: second.name, ...(second.source ? { source: second.source } : {}) });
+        continue;
+      }
       add(field, 'color', 'review', raw, closest.value, `{${closest.path}}`);
     }
     if (row.text) {

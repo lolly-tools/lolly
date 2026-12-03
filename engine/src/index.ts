@@ -1406,7 +1406,12 @@ export type { SizeSetsReading, SizeSetProblem } from './size-sets.ts';
 export { artboardLengthPx, designHasTimeline, designSizeTargets, resizeDesignArtboards, designPageExportSize, designPaperSizeFindings, designExportSizeNote } from './design-page-size.ts';
 export type { DesignSizeRequest } from './design-page-size.ts';
 
-export { proposeColourRoles, colourRoleSpecs, proposeFontsFromTokens, proposeTokenMode } from './brand-propose.ts';
-export type { BrandUsageFonts, ColourRoleReading, ColourRoleProposalRow, ColourRoleProposal, ColourRoleChoice } from './brand-propose.ts';
+export { proposeColourRoles, colourRoleSpecs, proposeFontsFromTokens, proposeTokenMode, proposeScales } from './brand-propose.ts';
+export type { BrandUsageFonts, ColourRoleReading, ColourRoleProposalRow, ColourRoleProposal, ColourRoleChoice, ScaleProposal } from './brand-propose.ts';
 export { proposeTokenMapping, applyTokenMapping, readTokenMapping } from './token-mapping.ts';
 export type { TokenMappingProposal, TokenMappingResult } from './token-mapping.ts';
+// 1.390 (plan 381): declared scales and a colour's second values.
+export { readScales, nearestScaleStep, declareScales, declaresScales, SCALE_GROUP, MAX_SCALE_STEPS } from './token-scales.ts';
+export type { ScalesReading, ScaleIssue, NearestScaleStep, ScaleSpec, ScaleEdit } from './token-scales.ts';
+export { readColourAlternates, MAX_COLOUR_ALTERNATES } from './colour-alternates.ts';
+export type { ColourAlternate, ColourSecondValues, ColourValuesIssue } from './colour-alternates.ts';
