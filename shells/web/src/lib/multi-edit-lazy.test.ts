@@ -100,6 +100,61 @@ test('a link restored before save drops the earlier Restore reference, built or 
   assert.equal(fromRuntime.__export_format, 'png');
 });
 
+// ── The kind of communication (engine/src/communication-state.ts) ────────────
+
+const KIND = 'event-invitation';
+const storedWithKind = () => ({ ...stored(), __communication: KIND });
+
+test('a session seed keeps its kind of communication, so the runtime is built with it', () => {
+  assert.equal(sessionSeedValues(storedWithKind()).__communication, KIND);
+  assert.equal('__communication' in sessionSeedValues(stored()), false, 'no kind, no key');
+  assert.equal('__label' in sessionSeedValues(storedWithKind()), false, 'other meta still stays in the record');
+});
+
+test('a live runtime saves its kind of communication, and none when it has none', () => {
+  const withKind = { getModel: () => [{ id: 'title', value: 'Hello' }], communication: KIND } as unknown as Runtime;
+  assert.deepEqual(runtimeSaveValues(withKind), { title: 'Hello', __communication: KIND });
+  const without = { getModel: () => [{ id: 'title', value: 'Hello' }] } as unknown as Runtime;
+  assert.equal('__communication' in runtimeSaveValues(without), false);
+});
+
+test('the kind of communication survives a load and save round trip, built or not', async () => {
+  const data = storedWithKind();
+  const frozen: LazyMember = { runtime: null, values: sessionSeedValues(data), dirty: false };
+  await applySharedEdit(frozen, 'title', 'Edited');
+  const fromSeed = sessionSaveData(data, memberSaveValues(frozen, runtimeSaveValues));
+  assert.equal(fromSeed.__communication, KIND);
+  assert.equal(fromSeed.title, 'Edited');
+
+  const live: LazyMember = { runtime: { getModel: () => [{ id: 'title', value: 'Edited' }], communication: KIND } as unknown as Runtime, values: {}, dirty: false };
+  assert.equal(sessionSaveData(data, memberSaveValues(live, runtimeSaveValues)).__communication, KIND);
+  // A record the runtime could not read keeps the kind it stored: nothing here drops the kind.
+  const unread: LazyMember = { runtime: { getModel: () => [{ id: 'title', value: 'Edited' }] } as unknown as Runtime, values: {}, dirty: false };
+  assert.equal(sessionSaveData(data, memberSaveValues(unread, runtimeSaveValues)).__communication, KIND);
+});
+
+test('a real runtime seeded the way multi-edit seeds one states the session\'s kind and saves it back', async () => {
+  const { loadTool } = await import('../../../../engine/src/loader.ts');
+  const { createRuntime } = await import('../../../../engine/src/runtime.ts');
+  const { savedCommunication } = await import('../../../../engine/src/communication-state.ts');
+  const { createMockHost } = await import('../../../../packages/core/src/mock-host.ts');
+  const manifest = { id: 'notice', name: 'Notice', version: '1.0.0', engineVersion: '^1.0.0', status: 'official', inputs: [{ id: 'heading', type: 'text', default: 'Service update' }], render: { width: 100, height: 100, formats: ['svg'] } };
+  const tool = await loadTool('notice', async path => path.endsWith('tool.json') ? JSON.stringify(manifest) : '<svg><text>{{heading}}</text></svg>');
+  const host = createMockHost();
+  host.log = () => {}; // no token document here, so the kind is stated and left unchecked
+  const record = { __toolId: 'notice', __label: 'Notice', heading: 'Water main works', __communication: KIND };
+  const seed = sessionSeedValues(record);
+  // views/multi-edit.ts ensureRuntime: the seed, and the kind by name.
+  const runtime = await createRuntime(tool, host, seed, { savedSession: true, communication: savedCommunication(seed) });
+  try {
+    assert.equal(runtime.communication, KIND);
+    const saved = sessionSaveData(record, memberSaveValues({ runtime, values: seed, dirty: false }, runtimeSaveValues));
+    assert.equal(saved.__communication, KIND);
+    assert.equal(saved.heading, 'Water main works');
+    assert.equal(saved.__label, 'Notice');
+  } finally { await runtime.destroy(); }
+});
+
 // ── Theme choices (plans/319 A6) ─────────────────────────────────────────────
 
 const DARK = { '': 'dark' };
