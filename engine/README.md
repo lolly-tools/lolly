@@ -270,6 +270,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-lottie.ts` | Authored Design values into the shared sequence compiler, identical on every host. | no | `tests/design-lottie.test.ts` | – |
 | `design-map-affinity.ts` | An Affinity document model mapped to Design rows (K3, stage 2). | no | indirect | – |
 | `design-map-bannerbear.ts` | A Bannerbear V5 image template mapped to Design rows. | no | `tests/design-map-bannerbear.test.ts` | – |
+| `design-map-psd.ts` | Pure Photoshop / layered-raster to Design mapper (plan 380 M8). | yes | `tests/design-map-psd.test.ts` | – |
 | `design-map.ts` | Design-file → Design boxes (pure mapper). | yes | `tests/design-map.test.ts` | – |
 | `design-md.ts` | DESIGN.md in and out (`google-labs-code/design.md`, version `alpha`). | yes | `tests/design-md.test.ts` | yes |
 | `design-page-size.ts` | Artboard sizing shared by terminal, links and the export bar. | yes | `tests/design-page-size.test.ts` | – |

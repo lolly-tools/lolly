@@ -40,6 +40,7 @@
  */
 
 import type { PdfNode } from './pdf-map.ts';
+import { parseColorToSrgb8 } from './css-color.ts';
 
 /** Below this the shape is see-through and the text under it is still legible. */
 const OPAQUE_MIN = 90;
@@ -77,6 +78,8 @@ export interface HiddenTextFinding {
   fullyHidden: boolean;
   /** The covering shape's fill, so a report can say "behind a black bar". */
   fill: string;
+  /** True when the cover is a near-black or near-white flat rectangle (plan 380 D5). */
+  redactionLike?: boolean;
   /** 0-based page index. Set by `findHiddenTextInPages`, absent per-page. */
   page?: number;
 }
@@ -147,6 +150,15 @@ function coverFill(n: PdfNode): string | null {
   return fill ? String(fill) : null;
 }
 
+function isRedactionBar(n: PdfNode, fill: string): boolean {
+  if (n.kind !== 'box' || n.shape === 'ellipse' || n._gradient) return false;
+  if (n._vectorPath && /C/.test(n._vectorPath)) return false;
+  const rgba = parseColorToSrgb8(fill);
+  if (!rgba) return false;
+  const [r, g, b] = rgba;
+  return (r <= 24 && g <= 24 && b <= 24) || (r >= 235 && g >= 235 && b >= 235);
+}
+
 /** A text run's box. Note `w` is pdf-map's ESTIMATE, never a measurement. */
 function textRect(n: PdfNode): Rect | null {
   if (n.kind !== 'text' || !n.text || !n.text.slice(0, PDF_REDACTION_MAX_TEXT_CHARS).trim()) return null;
@@ -170,13 +182,13 @@ export function findHiddenText(nodes: PdfNode[], opts: RedactionOptions = {}): H
   const out: HiddenTextFinding[] = [];
 
   // Index every opaque paint once, keeping its position in the paint order.
-  const covers: Array<{ i: number; rect: Rect; fill: string }> = [];
+  const covers: Array<{ i: number; rect: Rect; fill: string; redactionLike: boolean }> = [];
   const nodeCount = Math.min(Array.isArray(nodes) ? nodes.length : 0, PDF_REDACTION_MAX_NODES);
   for (let i = 0; i < nodeCount; i++) {
     const n = nodes[i]!;
     const fill = coverFill(n);
     if (!fill || !isFinite(n.x) || !isFinite(n.y) || !(n.w > 0) || !(n.h > 0)) continue;
-    covers.push({ i, rect: { x: n.x, y: n.y, w: n.w, h: n.h }, fill });
+    covers.push({ i, rect: { x: n.x, y: n.y, w: n.w, h: n.h }, fill, redactionLike: isRedactionBar(n, fill) });
   }
   if (!covers.length) return out;
 
@@ -188,11 +200,11 @@ export function findHiddenText(nodes: PdfNode[], opts: RedactionOptions = {}): H
 
     // Only paints that came AFTER this run can hide it. Everything earlier is a
     // background the text was drawn on top of.
-    const hits: Array<{ rect: Rect; fill: string }> = [];
+    const hits: Array<{ rect: Rect; fill: string; redactionLike: boolean }> = [];
     for (const c of covers) {
       if (c.i <= i) continue;
       const hit = intersect(tr, c.rect);
-      if (hit) hits.push({ rect: hit, fill: c.fill });
+      if (hit) hits.push({ rect: hit, fill: c.fill, redactionLike: c.redactionLike });
     }
     if (!hits.length) continue;
 
@@ -208,6 +220,7 @@ export function findHiddenText(nodes: PdfNode[], opts: RedactionOptions = {}): H
       coverage,
       fullyHidden: coverage >= FULLY_HIDDEN,
       fill: kept[0]!.fill,
+      ...(kept[0]!.redactionLike ? { redactionLike: true } : {}),
     });
   }
   return out;

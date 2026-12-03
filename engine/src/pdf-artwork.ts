@@ -348,10 +348,12 @@ export function findVectorArtwork(nodes: PdfNode[], opts: ArtworkOptions = {}): 
 
   const items: Array<{ i: number; rect: ArtworkRect; group: string; plain: boolean }> = [];
   const texts: PageTextRun[] = [];
+  let hasRaster = false;
   // Bound INPUT visits, not merely accepted vector items: a page of millions of
   // non-vector nodes must not make the detector walk the whole hostile array.
   for (let i = 0; i < nodes.length && i < PDF_ARTWORK_MAX_NODES; i++) {
     const n = nodes[i]!;
+    if (n?.kind === 'image' && !n._vectorPath) hasRaster = true;
     const run = textRun(n);
     if (run) texts.push(run);
     if (!isVectorPaint(n)) continue;
@@ -366,21 +368,38 @@ export function findVectorArtwork(nodes: PdfNode[], opts: ArtworkOptions = {}): 
     }
     items.push({ i, rect: { x: e.x, y: e.y, w: e.w, h: e.h }, group: String(n.group ?? ''), plain: isPlainRect(n) });
   }
-  if (items.length < MIN_SHAPES) return out;
+  if (!items.length) return out;
   const rectOf = new Map(items.map((it): [number, ArtworkRect] => [it.i, it.rect]));
   const bodySize = commonestTextSize(texts);
   const body = texts.filter((t) => t.words >= BODY_MIN_WORDS && bodySize > 0
     && Math.abs(t.size - bodySize) <= bodySize * BODY_SIZE_TOLERANCE);
+  const wholeRect = items.slice(1).reduce((acc, it) => union(acc, it.rect), items[0]!.rect);
+  const totalOutlines = items.reduce((sum, it) => sum + outlineCount(nodes[it.i]!), 0);
+  const pageIsArtwork = !hasRaster && body.length === 0
+    && pageArea > 1 && (wholeRect.w * wholeRect.h) / pageArea > MAX_PAGE_FRACTION
+    && totalOutlines >= MIN_SHAPES
+    && texts.every((t) => overlaps(expand(wholeRect, TOUCH_GAP), t.box));
+  if (items.length < MIN_SHAPES && !pageIsArtwork) return out;
 
-  for (const c of cluster(items)) {
+  const rawClusters = cluster(items);
+  const wholePageFallback = pageIsArtwork && (
+    rawClusters.length === 1
+    || rawClusters.some((c) => (c.rect.w * c.rect.h) / pageArea > MAX_PAGE_FRACTION)
+  );
+  const clusters = wholePageFallback && rawClusters.length > 1
+    ? [{ idx: items.map((it) => it.i), rect: wholeRect, group: items.find((it) => it.group)?.group ?? '' }]
+    : rawClusters;
+
+  for (const c of clusters) {
     if (out.length >= PDF_ARTWORK_MAX_CANDIDATES) break;
     const members = c.idx.map((i) => nodes[i]!);
     const { rect } = c;
+    const isWholePageMark = wholePageFallback && clusters.length === 1;
 
     // ── the refusals, each guarding a specific false positive ────────────────
-    if (members.length < MIN_SHAPES) continue;                       // a lone rule or panel
+    if (members.length < MIN_SHAPES && !(isWholePageMark && !members.every(isPlainRect))) continue; // a lone rule or panel
     if (rect.w < MIN_SIDE || rect.h < MIN_SIDE) continue;            // hairlines, underlines
-    if (pageArea > 1 && (rect.w * rect.h) / pageArea > MAX_PAGE_FRACTION) continue;  // a background
+    if (!isWholePageMark && pageArea > 1 && (rect.w * rect.h) / pageArea > MAX_PAGE_FRACTION) continue;  // a background
     const long = Math.max(rect.w, rect.h);
     const short = Math.max(1e-6, Math.min(rect.w, rect.h));
     if (long / short > MAX_ASPECT) continue;                         // a bar, a banner rule
@@ -410,7 +429,7 @@ export function findVectorArtwork(nodes: PdfNode[], opts: ArtworkOptions = {}): 
     const touchesText = body.some((t) => overlaps(expand(rect, TOUCH_GAP), t.box));
     let score = BASE_SCORE + (curved ? CURVED_BONUS : allRects ? 0 : ANGLED_BONUS) + (c.group ? GROUP_BONUS : 0);
     if (touchesText) score -= BODY_TEXT_PENALTY;
-    if (pageArea > 1 && (rect.w * rect.h) / pageArea > LARGE_FRACTION) score -= LARGE_PENALTY;
+    if (!isWholePageMark && pageArea > 1 && (rect.w * rect.h) / pageArea > LARGE_FRACTION) score -= LARGE_PENALTY;
     if (members.length > MANY_SHAPES) score -= MANY_SHAPES_PENALTY;
     if (fills.length > MANY_FILLS) score -= MANY_FILLS_PENALTY;
     score = round2(score);

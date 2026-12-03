@@ -20,7 +20,15 @@ export interface Candidate {
   type: CandidateType;
   value: string;
   label?: string;
-  provenance: { kind: string; label: string; detail?: string };
+  /** Print CMYK percentages (0 to 100) from a standards colour table (plan 380 M7). */
+  cmyk?: [number, number, number, number];
+  /** Named spot/Pantone ink from a standards colour table (plan 380 M7). */
+  spot?: string;
+  /** Self-contained SVG markup for a waiting `logo` candidate kept in host.state (D4). */
+  svg?: string;
+  /** Separates standards colour-table swatches from fills lifted off chosen marks. */
+  group?: 'table' | 'mark-fills';
+  provenance: { kind: string; label: string; detail?: string; page?: number };
   state: 'pending' | 'added' | 'dismissed';
 }
 
@@ -47,9 +55,36 @@ function dedupeKey(type: CandidateType, value: string): string {
   return `${type}:${value.trim().toLowerCase()}`;
 }
 
-/** Turns a scanned census into tray candidates: the top colours by weight, one
- *  candidate per font family, and the source's name if it has one. Gradients are
- *  not surfaced here - there is no `gradient` candidate type (plan 97 SS8). */
+/** Max byte length of one SVG mark kept in host.state tray (matches pending-files 4 MB cap). */
+export const TRAY_LOGO_MAX_BYTES = 4 * 1024 * 1024;
+
+/** Build persistent `logo` tray candidates from chosen marks (plan 380 D4). */
+export function logoCandidatesFromMarks(
+  marks: ReadonlyArray<{ svg: string; name: string; page?: number }>,
+  sourceLabel: string,
+  sourceKind = 'pdf',
+): Candidate[] {
+  const out: Candidate[] = [];
+  for (const m of marks) {
+    if (!m.svg || m.svg.length > TRAY_LOGO_MAX_BYTES) continue;
+    const name = m.name.trim() || 'Mark';
+    const page = typeof m.page === 'number' && m.page >= 0 ? m.page + 1 : undefined;
+    out.push({
+      id: candidateId('logo', `${name}|${m.svg.slice(0, 256)}|${m.svg.length}`),
+      type: 'logo',
+      value: name,
+      label: name,
+      svg: m.svg,
+      provenance: { kind: sourceKind, label: sourceLabel, ...(page ? { page } : {}) },
+      state: 'pending',
+    });
+  }
+  return out;
+}
+
+/** Turns a scanned census into tray candidates: table swatches with their own
+ *  names and print values, fills from chosen marks in their own group, one
+ *  candidate per font family, and the source's name when present. */
 export function candidatesFromCensus(
   census: DesignCensus,
   opts?: { maxColors?: number },
@@ -57,17 +92,42 @@ export function candidatesFromCensus(
   const maxColors = opts?.maxColors ?? 12;
   const out: Candidate[] = [];
 
-  const colors = [...census.colors]
-    .sort((a, b) => b.weight - a.weight)
-    .slice(0, maxColors);
-  for (const c of colors) {
+  const tableRows = census.colors.filter((c) => c.group === 'table');
+  const markFillRows = census.colors.filter((c) => c.group === 'mark-fills');
+  const plainRows = census.colors.filter((c) => !c.group);
+
+  const pushColor = (c: DesignCensus['colors'][number], group?: 'table' | 'mark-fills'): void => {
     out.push({
       id: candidateId('color', c.hex),
       type: 'color',
       value: c.hex,
-      provenance: { kind: census.source.kind, label: census.source.label, detail: c.kind },
+      ...(c.name ? { label: c.name } : {}),
+      ...(c.cmyk ? { cmyk: c.cmyk } : {}),
+      ...(c.spot ? { spot: c.spot } : {}),
+      ...(group ? { group } : {}),
+      provenance: {
+        kind: census.source.kind,
+        label: census.source.label,
+        detail: c.kind,
+        ...(c.page ? { page: c.page } : {}),
+      },
       state: 'pending',
     });
+  };
+
+  if (tableRows.length) {
+    for (const c of tableRows) pushColor(c, 'table');
+    const seenTable = new Set(tableRows.map((c) => c.hex.trim().toLowerCase()));
+    const fills = [...markFillRows]
+      .filter((c) => !seenTable.has(c.hex.trim().toLowerCase()))
+      .sort((a, b) => b.weight - a.weight)
+      .slice(0, maxColors);
+    for (const c of fills) pushColor(c, 'mark-fills');
+  } else {
+    const colors = [...markFillRows, ...plainRows]
+      .sort((a, b) => b.weight - a.weight)
+      .slice(0, maxColors);
+    for (const c of colors) pushColor(c, c.group);
   }
 
   // One candidate per family - usage/label come from whichever entry has the
@@ -112,6 +172,7 @@ export interface Tray {
   add(candidates: Candidate[]): Promise<number>;
   markAdded(id: string): Promise<void>;
   dismiss(id: string): Promise<void>;
+  dismissAll?(type?: CandidateType): Promise<void>;
   clearSource(label: string): Promise<void>;
   subscribe(cb: () => void): () => void;
 }
@@ -145,7 +206,7 @@ export function createTray(host: HostV1): Tray {
           candidates.push({ ...c, state: 'pending' });
           added++;
         } else if (existing.state === 'dismissed') {
-          existing.state = 'pending';
+          Object.assign(existing, c, { state: 'pending' });
           added++;
         }
         // already pending or added - a genuine duplicate, nothing to do.
@@ -167,6 +228,19 @@ export function createTray(host: HostV1): Tray {
       const c = candidates.find((x) => x.id === id);
       if (!c) return;
       c.state = 'dismissed';
+      await persist();
+      notify();
+    },
+
+    async dismissAll(type) {
+      let changed = false;
+      for (const c of candidates) {
+        if (c.state !== 'pending') continue;
+        if (type && c.type !== type) continue;
+        c.state = 'dismissed';
+        changed = true;
+      }
+      if (!changed) return;
       await persist();
       notify();
     },

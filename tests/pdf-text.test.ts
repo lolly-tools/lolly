@@ -422,3 +422,18 @@ test('direct structured text fan-out is capped before split allocation', () => {
   const nodes = Array.from({ length: PDF_TEXT_MAX_NODES + 1 }, (_, i) => run(`node ${i}`, 20, 100 + i));
   assert.doesNotMatch(extractPageText(nodes).text, new RegExp(`node ${PDF_TEXT_MAX_NODES}`));
 });
+
+test('vector paths are never misreported as a scanned raster page', () => {
+  const vec: PdfNode = { kind: 'image', x: 0, y: 0, w: 595, h: 842, rot: 0, _vectorPath: 'M0 0h595v842H0z' };
+  const r = extractPageText([vec], { width: 595, height: 842 });
+  assert.equal(r.scanned, false);
+});
+
+test('undecodable font runs are counted and stated by joinPageText', () => {
+  const bad: PdfNode = { kind: 'text', x: 20, y: 100, w: 80, h: 12, rot: 0, fontSize: 12, text: '\x01\x02\x03', _undecodableText: true };
+  const r = extractPageText([bad], { width: 595, height: 842 });
+  assert.equal(r.blocks.length, 0);
+  assert.equal(r.undecodable, 1);
+  const joined = joinPageText([r], { markdown: false });
+  assert.match(joined, /encoding could not be decoded/i);
+});

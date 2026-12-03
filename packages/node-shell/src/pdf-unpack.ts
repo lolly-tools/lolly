@@ -13,10 +13,14 @@ import {
 } from './pdf-read.ts';
 import { renderTilePixels, type TileSource } from './pdf-unpack/pdf-shading.ts';
 import { readFontEmbedding, type FontEmbeddingInfo } from './pdf-unpack/font-embedding.ts';
+import { addNodeFontChars, groupFontsByFamily } from './pdf-unpack/fonts.ts';
 import { dictOf, getKey, nameOf, type Ref } from './pdf-unpack/pdf-objects.ts';
 import { interpretPage, makeExtractCtx } from './pdf-unpack/resources.ts';
 
+export { addNodeFontChars, groupFontsByFamily, isSystemFont, unpackFontFamily } from './pdf-unpack/fonts.ts';
+
 export type { ExtractedVector } from './pdf-read.ts';
+export { readColorTable } from '../../../engine/src/color-table.ts';
 export type { ColorSwatch } from '../../../engine/src/color-table.ts';
 
 /** A caller may keep its existing tile encoder as well as its picture codec. */
@@ -475,11 +479,19 @@ export interface EmbeddedFont {
   installable: boolean;
   /** The font's own OS/2 fsType statement, when it has one. */
   embedding: FontEmbeddingInfo;
+  /** Share of the scanned text set in this family, 0 to 1 (plan 380 M6). */
+  share?: number;
+  /** True for standard OS, office and PDF symbol faces (plan 380 M6). */
+  system?: boolean;
 }
 
 /** An opened document: page count + cached page→SVG / page→text converters. */
 export interface PdfHandle {
   pageCount: number;
+  /** Document title metadata when present and readable (plan 380 M7). */
+  title?: string;
+  /** True when the PDF carries an `/Encrypt` dictionary (plan 380 M6 D7). */
+  isEncrypted?: boolean;
   pageToSvg(index: number, opts?: PdfPageSvgOpts): Promise<PdfPageSvg>;
   /**
    * Reconstruct a page's prose from the SAME interpreted nodes the SVG path
@@ -515,6 +527,8 @@ export interface PdfHandle {
    * resource crawl that could still miss one.
    */
   listFonts?(): EmbeddedFont[];
+  /** One row per family, ordered by share of the scanned text, system faces last (plan 380 M6). */
+  listFontFamilies?(opts?: Pick<PdfMarkScanOpts, 'pages' | 'maxPages'>): EmbeddedFont[];
   /** Every raster the document embeds, at its STORED resolution. */
   listImages?(opts?: { max?: number; pages?: readonly number[] }): Promise<EmbeddedImageScan>;
   /**
@@ -549,11 +563,28 @@ export interface PdfHandle {
   listPalette?(): string[];
 }
 
+function cleanDocTitle(doc: PDFDocument): string | undefined {
+  try {
+    const raw = doc.getTitle();
+    if (typeof raw !== 'string') return undefined;
+    let cleaned = '';
+    for (let i = 0; i < raw.length; i++) {
+      const c = raw.charCodeAt(i);
+      cleaned += c < 0x20 || c === 0x7f ? ' ' : raw[i]!;
+    }
+    const trimmed = cleaned.replace(/\s+/g, ' ').trim();
+    return trimmed && trimmed.length <= 120 ? trimmed : undefined;
+  } catch { return undefined; }
+}
+
 export function makeHandle(doc: PDFDocument, codec: PdfUnpackCodec): PdfHandle {
   const cache = new Map<string, PdfPageSvg>();
   const textCache = new Map<number, PageText>();
+  const docTitle = cleanDocTitle(doc);
   return {
     pageCount: doc.getPageCount(),
+    ...(docTitle ? { title: docTitle } : {}),
+    isEncrypted: doc.isEncrypted,
     pageToText(index: number, warn: (msg: string) => void = () => {}): PageText {
       const hit = textCache.get(index);
       if (hit) return hit;
@@ -569,6 +600,15 @@ export function makeHandle(doc: PDFDocument, codec: PdfUnpackCodec): PdfHandle {
     },
     listFonts(): EmbeddedFont[] {
       return collectEmbeddedFonts(doc);
+    },
+    listFontFamilies({ pages, maxPages }: Pick<PdfMarkScanOpts, 'pages' | 'maxPages'> = {}): EmbeddedFont[] {
+      const charCounts = new Map<string, number>();
+      for (const page of markPages(doc.getPageCount(), { pages, maxPages })) {
+        try {
+          addNodeFontChars(interpretPage(doc, page).nodes, charCounts);
+        } catch { /* unreadable page contributes zero chars */ }
+      }
+      return groupFontsByFamily(collectEmbeddedFonts(doc), charCounts);
     },
     listImages({ max = 200, pages }: { max?: number; pages?: readonly number[] } = {}): Promise<EmbeddedImageScan> {
       return collectEmbeddedImages(doc, max, codec, pages);

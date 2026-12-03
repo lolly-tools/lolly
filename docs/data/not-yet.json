@@ -282,48 +282,6 @@
       "review": "shells/web/src/views/pdf-extract.ts always requests vectors from the first pages, capped at 40, without a range control."
     },
     {
-      "id": "unpack-refusal-reason",
-      "page": "onboard-a-brand",
-      "sentence": "the message for a file Unpack cannot read does not always give the true reason.",
-      "retiredBy": [
-        "plan 380 M6"
-      ],
-      "shipped": false,
-      "stillTrue": {
-        "file": "shells/web/src/views/unpack-open.ts",
-        "has": "That file could not be opened as a PDF. If it is password-protected, remove the password first."
-      },
-      "review": "shells/web/src/views/unpack-open.ts wraps a PDF open failure with a generic password suggestion."
-    },
-    {
-      "id": "unpack-pdf-palette",
-      "page": "onboard-a-brand",
-      "sentence": "a PDF has no **Palette** tab in Unpack.",
-      "retiredBy": [
-        "plan 380 M5"
-      ],
-      "shipped": false,
-      "stillTrue": {
-        "file": "packages/node-shell/src/pdf-unpack.ts",
-        "has": "the PDF interpreter does not implement it"
-      },
-      "review": "packages/node-shell/src/pdf-unpack.ts: makeHandle has no listPalette implementation. pdf-extract.ts only shows the tab when the handle returns colours."
-    },
-    {
-      "id": "unpack-standard-colours",
-      "page": "onboard-a-brand",
-      "sentence": "**Send to Design System Setup** offers the colours the marks paint with, not the colours the standards print.",
-      "retiredBy": [
-        "plan 380 M7"
-      ],
-      "shipped": false,
-      "stillTrue": {
-        "file": "shells/web/src/views/pdf-extract.ts",
-        "has": "const census = pdfScanToCensus({ vectors: markList.map(({ v }) => v), fonts: x.fonts }, stem(x.fileName));"
-      },
-      "review": "shells/web/src/views/pdf-extract.ts: sendToStudio builds its census from mark vectors and fonts, without reading a standards colour table."
-    },
-    {
       "id": "brand-room-derivation",
       "page": "onboard-a-brand",
       "sentence": "Lolly does not work the room out from the brand's own ground and ink.",

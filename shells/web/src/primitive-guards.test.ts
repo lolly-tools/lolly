@@ -2005,7 +2005,7 @@ const TRAY_CREATE_ALLOWED: Record<string, number> = {
   'views/start.ts': 1,
   // A different view with no tray of its own: the exploder loads, adds and
   // navigates away, so nothing else is holding the key while it writes.
-  'views/pdf-extract.ts': 1,
+  'views/pdf-extract-handoff.ts': 1,
   // The fallback for a host that supplied none. Unreachable from #/start, which
   // always passes its own - see the short-circuit asserted below.
   'lib/brand-editor/logos.ts': 1,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts

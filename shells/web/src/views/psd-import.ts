@@ -38,15 +38,18 @@ import type {
 } from '../../../../engine/src/raster-layers.ts';
 import { packPng } from '../../../../engine/src/png.ts';
 import { sniffLayeredRaster } from '../../../../engine/src/media-sniff.ts';
-import { encodeAuthoredPaths } from '../../../../engine/src/geom/authored-url.ts';
-import { sameWinding, unionOutline } from '../../../../engine/src/psd-outline.ts';
 import type { DesignMapOptions } from '../../../../engine/src/design-map.ts';
-import type { PsdStroke, PsdSubpath, PsdTextRun } from '../../../../engine/src/psd-layer-semantics.ts';
-import { markdownFromChars } from './rich-text.ts';
+import {
+  designNodeFromLayer, psdRunsToMarkup, strokeFields, designPathFromSubpaths,
+  liveDesignNode, psdTextPage, type LiveDesignNode,
+} from '../../../../engine/src/design-map-psd.ts';
 import type { PickerHost } from './picker.ts';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import type { UnpackHandle } from './unpack-open.ts';
 import type { PdfPageSvg, EmbeddedImage, EmbeddedImageScan } from './pdf-import.ts';
+
+export { designNodeFromLayer, psdRunsToMarkup, strokeFields, designPathFromSubpaths, liveDesignNode };
+export type { LiveDesignNode };
 
 const MAX_IMPORT_BYTES = 512 * 1024 * 1024; // the engine's decode budget is the real guard
 
@@ -104,9 +107,16 @@ export async function openPsdFile(file: File | Blob): Promise<UnpackHandle> {
   })();
 
   let pageCache: PdfPageSvg | null = null;
+  const hasTypeLayers = doc.layers.some((l) => !l.isGroup && l.visible && Boolean(l.psd?.text?.text.trim()));
 
   return {
     pageCount: 1,
+    ...(hasTypeLayers ? {
+      pageToText(index: number) {
+        if (index !== 0) throw new Error(`No page ${index + 1} in a layered bitmap.`);
+        return psdTextPage(doc);
+      },
+    } : {}),
     async pageToSvg(index: number): Promise<PdfPageSvg> {
       if (index !== 0) throw new Error(`No page ${index + 1} in a layered bitmap.`);
       if (pageCache) return pageCache;
@@ -141,29 +151,6 @@ function groupPathOf(l: RasterLayer, doc: LayeredRasterDoc): string {
     .map((i) => scrub(doc.layers[i]?.name ?? ''))
     .filter(Boolean)
     .join('/');
-}
-
-/**
- * One layer as a Design image node, placed at its natural bounds. The layer's
- * opacity is a 0..1 fraction (psd.ts divides the record's byte by 255) and a
- * DesignNode's is a percentage (design-map.ts rounds and clamps to 0..100), so
- * it is scaled here. Passing the fraction through unscaled made every opaque
- * layer arrive at 1%.
- */
-export function designNodeFromLayer(l: RasterLayer, image: unknown, group: string): Record<string, unknown> {
-  return {
-    kind: 'image',
-    x: l.x,
-    y: l.y,
-    w: l.width,
-    h: l.height,
-    rot: 0,
-    opacity: Math.round(l.opacity * 100),
-    image,
-    fit: 'fill',
-    blend: l.blend === 'normal' ? undefined : l.blend,
-    group: group || undefined,
-  };
 }
 
 /**
@@ -352,166 +339,6 @@ export async function parseLayeredAsDesign(
     });
   }
   return { boxes, width: doc.width, height: doc.height, background: '#ffffff', ...(fontSubstitutions.length ? { fontSubstitutions } : {}) };
-}
-
-/**
- * Photoshop style runs as Design's inline markup, written by the same function the
- * text editor saves with: italic, and the colour, weight, underline and
- * strikethrough that differ from the box's own. So an imported word in italic stays
- * italic, edits like typed text and reaches the vector export.
- */
-export function psdRunsToMarkup(runs: ReadonlyArray<Pick<PsdTextRun, 'text' | 'weight' | 'italic' | 'color' | 'underline' | 'strike'>>, base: { weight: number; color: string | null }): string {
-  const baseColor = (base.color ?? '').toLowerCase();
-  const chars: Parameters<typeof markdownFromChars>[0] = [];
-  for (const run of runs) {
-    const color = run.color && run.color.toLowerCase() !== baseColor ? run.color.toLowerCase() : null;
-    const weight = run.weight !== base.weight ? Math.min(900, Math.max(100, Math.round(run.weight / 100) * 100)) : null;
-    for (const ch of run.text) {
-      chars.push({ ch, b: false, i: run.italic && ch !== '\n', c: color, w: weight, u: run.underline, s: run.strike, f: null });
-    }
-  }
-  return markdownFromChars(chars);
-}
-
-/**
- * A Photoshop stroke's cap, join and dashes as Design box fields. A path box draws
- * the exact dash array; a rectangle or ellipse box draws its stroke as a border, which
- * knows only dashed and dotted, so the keyword goes on too (dots are dashes of length 0).
- */
-export function strokeFields(stroke: PsdStroke): Record<string, unknown> {
-  return {
-    strokeCap: stroke.cap, strokeJoin: stroke.join,
-    ...(stroke.dash ? { strokeDash: stroke.dash[0] === 0 ? 'dotted' : 'dashed', strokeDashArray: stroke.dash.join(' ') } : {}),
-  };
-}
-
-/**
- * A rectangle or ellipse box draws its stroke inside its edge. Photoshop centres the
- * line on the outline unless told otherwise, so the box grows by half the width
- * (all of the width for an outside stroke). Then Design paints the stroke in the same place as Photoshop.
- */
-function strokedBox(box: { x: number; y: number; w: number; h: number }, radius: number, stroke: PsdStroke | null): { x: number; y: number; w: number; h: number; radius: number } {
-  const grow = !stroke ? 0 : stroke.align === 'outside' ? stroke.width : stroke.align === 'center' ? stroke.width / 2 : 0;
-  const r = (v: number) => Math.round(v * 100) / 100;
-  return { x: r(box.x - grow), y: r(box.y - grow), w: r(box.w + 2 * grow), h: r(box.h + 2 * grow), radius: radius > 0 ? r(radius + grow) : radius };
-}
-
-/** A layer that comes into Design as something editable, not as its pixels. */
-export interface LiveDesignNode {
-  kind: 'text' | 'shape' | 'path' | 'fill';
-  /** A DesignNode for `finalizeBoxes`. */
-  node: Record<string, unknown>;
-  /** For a path: the Design `path` field (an authored cubic path, nodes as fractions of the box). */
-  path?: string;
-  /** For text: the text with its per-run styles as Design inline markup. `node.text`
-   *  stays plain until the import has measured the text. */
-  markup?: string;
-  /** Box fields set after `finalizeBoxes`, which does not map them (stroke cap, join, dashes). */
-  fields?: Record<string, unknown>;
-  /** What this mapping cannot keep, beyond the layer's own notes. */
-  notes: string[];
-}
-
-/**
- * The editable Design node for a Photoshop layer, or null when the layer comes
- * in as pixels. Reads the layer's `psd` semantics (engine psd-layer-semantics.ts).
- */
-export function liveDesignNode(l: RasterLayer, canvas: { w: number; h: number }, group: string): LiveDesignNode | null {
-  const s = l.psd;
-  if (!s) return null;
-  const opacity = Math.round(l.opacity * (s.fillOpacity ?? 1) * 100);
-  const common = { opacity, blend: l.blend === 'normal' ? undefined : l.blend, group: group || undefined };
-  const notes: string[] = [];
-  if (s.fillOpacity != null) notes.push(t('Fill opacity was combined with the layer opacity.'));
-  if (s.text) {
-    const x = s.text;
-    return {
-      kind: 'text',
-      notes,
-      markup: psdRunsToMarkup(x.runs, { weight: x.weight, color: x.color }),
-      node: {
-        kind: 'text', ...common,
-        x: x.box.x, y: x.box.y, w: x.box.w, h: x.box.h, rot: x.rotation,
-        text: x.text, fg: x.color ?? '#000000', fontSize: x.size, fontFamily: x.family ?? '', fontWeight: x.weight,
-        textAlign: x.align, lineHeight: x.lineHeight, tracking: x.tracking, pad: 0, fill: '',
-      },
-    };
-  }
-  if (s.shape) {
-    const x = s.shape;
-    const at = strokedBox(x.box, x.radius, x.stroke);
-    return {
-      kind: 'shape',
-      notes,
-      node: {
-        kind: 'box', ...common, x: at.x, y: at.y, w: at.w, h: at.h,
-        shape: x.kind === 'ellipse' ? 'ellipse' : x.kind === 'rounded' ? 'rounded' : 'rect', radius: at.radius,
-        fill: x.fill ?? '', ...(x.stroke ? { stroke: x.stroke.color, strokeW: x.stroke.width } : {}),
-      },
-      ...(x.stroke ? { fields: strokeFields(x.stroke) } : {}),
-    };
-  }
-  if (s.path) {
-    let outline = sameWinding(s.path.subpaths);
-    if (outline.length > 1 && s.path.stroke) {
-      const merged = unionOutline(outline);
-      if (merged) outline = merged;
-      else notes.push(t('The stroke is drawn around each part of the shape, including where the parts overlap.'));
-    }
-    const built = designPathFromSubpaths(outline);
-    if (!built) return null;
-    if (s.path.stroke && s.path.stroke.align !== 'center') notes.push(t('The stroke is drawn centred on the outline; Photoshop drew it inside or outside.'));
-    return {
-      kind: 'path',
-      notes,
-      path: built.wire,
-      node: {
-        kind: 'box', ...common, ...built.box, fill: s.path.fill ?? '',
-        ...(s.path.stroke ? { stroke: s.path.stroke.color, strokeW: s.path.stroke.width } : {}),
-      },
-      ...(s.path.stroke ? { fields: strokeFields(s.path.stroke) } : {}),
-    };
-  }
-  if (s.fill) {
-    const has = l.width > 0 && l.height > 0;
-    return {
-      kind: 'fill',
-      notes,
-      node: { kind: 'box', ...common, shape: 'rect', fill: s.fill, x: has ? l.x : 0, y: has ? l.y : 0, w: has ? l.width : canvas.w, h: has ? l.height : canvas.h },
-    };
-  }
-  return null;
-}
-
-/**
- * Photoshop path knots (document pixels, with their incoming and outgoing
- * control points) as a Design path: the box is the bounds of every point and
- * handle, and each node and handle is a fraction of that box, as Design stores
- * a path so it stays editable when the box is resized.
- */
-export function designPathFromSubpaths(subpaths: PsdSubpath[]): { wire: string; box: { x: number; y: number; w: number; h: number } } | null {
-  const pts: number[][] = [];
-  for (const sp of subpaths) for (const k of sp.knots) pts.push([k.x, k.y], [k.inX, k.inY], [k.outX, k.outY]);
-  if (!pts.length) return null;
-  const xs = pts.map(p => p[0]!), ys = pts.map(p => p[1]!);
-  const x = Math.floor(Math.min(...xs)), y = Math.floor(Math.min(...ys));
-  const w = Math.max(1, Math.ceil(Math.max(...xs)) - x), h = Math.max(1, Math.ceil(Math.max(...ys)) - y);
-  const fx = (v: number) => (v - x) / w, fy = (v: number) => (v - y) / h;
-  const authored = subpaths.map(sp => ({
-    kind: 'cubic' as const,
-    closed: sp.closed,
-    nodes: sp.knots.map(k => ({
-      x: fx(k.x), y: fy(k.y),
-      hInX: fx(k.inX) - fx(k.x), hInY: fy(k.inY) - fy(k.y),
-      hOutX: fx(k.outX) - fx(k.x), hOutY: fy(k.outY) - fy(k.y),
-      continuity: 'corner' as const,
-    })),
-  }));
-  try {
-    return { wire: encodeAuthoredPaths(authored), box: { x, y, w, h } };
-  } catch {
-    return null;
-  }
 }
 
 /**

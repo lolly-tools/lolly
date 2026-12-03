@@ -6,7 +6,7 @@ import { readAdobeXml } from '../../../../engine/src/adobe-xml.ts';
 import type { PageText, TextBlock } from '@lolly/engine';
 import { strFromU8 } from 'fflate';
 import type { UnpackHandle } from './unpack-open.ts';
-import type { PdfPageSvg, EmbeddedFont, EmbeddedImageScan } from './pdf-import.ts';
+import type { ColorSwatch, PdfPageSvg, EmbeddedFont, EmbeddedImageScan } from './pdf-import.ts';
 import type { PickerHost } from './picker.ts';
 import { t } from '../i18n.ts';
 
@@ -138,6 +138,14 @@ export async function openIdmlFile(files: Record<string, Uint8Array>): Promise<U
     return frame;
   };
   const palette = [...new Set(Object.values(swatches).filter(hex => /^#[0-9a-f]{6}$/i.test(hex)))];
+  const namedSwatches: ColorSwatch[] = Object.entries(swatches)
+    .filter(([, hex]) => /^#[0-9a-f]{6}$/i.test(hex))
+    .map(([key, hex]) => ({
+      name: key.replace(/^Color\//i, '').trim() || hex.toLowerCase(),
+      hex: hex.toLowerCase(),
+      hexFrom: 'stated' as const,
+      page: 1,
+    }));
 
   return {
     pageCount: spreadSrcs.length,
@@ -160,6 +168,9 @@ export async function openIdmlFile(files: Record<string, Uint8Array>): Promise<U
     },
     listPalette(): string[] {
       return palette;
+    },
+    listSwatches(): ColorSwatch[] {
+      return namedSwatches;
     },
     listFonts(): EmbeddedFont[] {
       return fontFamilies.map(namesOnlyFont);

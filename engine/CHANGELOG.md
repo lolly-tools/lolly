@@ -6,6 +6,11 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.399.0
+
+- Unpack true answers and PSD template mapping (plan 380 M6, M7 and M8). `extractPageText` requires a real raster image (never a vector path) before marking a page as scanned, tracks undecodable font runs (`undecodable`) and states undecodable pages in `joinPageText`. `findVectorArtwork` offers a whole-page vector artwork page as one `logo` mark. `findHiddenText` flags near-black or near-white flat rectangle covers with `redactionLike` so Unpack folds decorative hidden-text notices to one line while keeping redaction alerts open.
+- New `engine/src/design-map-psd.ts`: pure Photoshop/layered-raster to Design mapper (`mapPsdToDesign`, `liveDesignNode`, `designNodeFromLayer`, `psdRunsToMarkup`, `strokeFields`, `designPathFromSubpaths`, `psdGroupPathOf`, `psdTextPage`) shared by the web shell and `lolly import template.psd --output=design.json --media=<dir>`. HostV1 is unchanged.
+
 ## 1.398.0
 
 - One file, both doors (plan 377). `DesignToolDraftV1` and `DesignToolPolicyV1` carry an optional `responsive` record (`reference`, `minType`, `serves`), so a Design template or saved session carries named fields and responsive rules through `__designTool` and opens cleanly in both Design and Rules. `prepareDesignTemplateValues` and `designDraftFromDocument` lower a template or authoring document into editor-ready rows and a rules draft while preserving `$when` alternates and held unit lengths (`responsiveHeld`).

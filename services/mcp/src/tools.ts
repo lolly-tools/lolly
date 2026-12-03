@@ -34,6 +34,7 @@ import type { RenderOpts } from './render.ts';
 import { REBRAND_TOOL_DEF, callRebrand, isHostedServer } from './rebrand.ts';
 import { callLookTool, lookToolDefs, type LookRender } from './look.ts';
 import { READ_TOOL_DEF, callRead } from './read.ts';
+import { UNPACK_TOOL_DEF, callUnpack } from './unpack.ts';
 import { callCheck, checkToolDef, type CheckDesignResolver } from './check.ts';
 import { MEASURE_TEXT_TOOL_DEF, callMeasureText } from './measure-text.ts';
 import { TOKEN_INSPECT_TOOL_DEF, callInspectTokens } from './token-inspect.ts';
@@ -480,6 +481,7 @@ export const TOOL_DEFS: McpToolDef[] = [
   },
   REBRAND_TOOL_DEF,
   READ_TOOL_DEF,
+  UNPACK_TOOL_DEF,
   checkToolDef({
     toolId: RENDER_ARGS.toolId, inputs: RENDER_ARGS.inputs, template: TEMPLATE_ARGS,
     layerOperations: DESIGN_OPERATION_ARG, layerPatches: DESIGN_PATCH_ARG,
@@ -1270,6 +1272,9 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
 
       case 'lolly_read':
         return await callRead(args);
+
+      case 'lolly_unpack':
+        return await callUnpack(args);
 
       case 'lolly_check':
         return await callCheck(args, resolveDesignForCheck);
