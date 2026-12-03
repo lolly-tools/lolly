@@ -534,8 +534,58 @@ test('autoFocus skips mobile widths, coarse pointers, and open modal dialogs', (
     } finally {
       dlg.remove();
     }
+
+    // Loading card dialog.view-loading[open] on lazy routes: defers focus until it closes.
+    input().blur();
+    const loadingDlg = document.createElement('dialog');
+    loadingDlg.className = 'modal view-loading';
+    loadingDlg.setAttribute('open', '');
+    document.body.appendChild(loadingDlg);
+    try {
+      release = claimSearchBar({ placeholder: 'Search Assets…', autoFocus: true });
+      assert.equal(document.activeElement, input(), 'dialog.view-loading does not block desktop autoFocus');
+      release();
+    } finally {
+      loadingDlg.remove();
+    }
   } finally {
     (window as { matchMedia: typeof savedMatchMedia }).matchMedia = savedMatchMedia;
     Object.defineProperty(window, 'innerWidth', { value: savedWidth, configurable: true });
+  }
+});
+
+test('autoFocus defers until beginViewLoading closes on lazy browse routes', async () => {
+  const { beginViewLoading } = await import('./view-loading.ts');
+  const g = globalThis as Record<string, unknown>;
+  const saved = {
+    MutationObserver: g.MutationObserver,
+    HTMLElement: g.HTMLElement,
+    Element: g.Element,
+    Node: g.Node,
+  };
+  g.MutationObserver = dom.window.MutationObserver;
+  g.HTMLElement = dom.window.HTMLElement;
+  g.Element = dom.window.Element;
+  g.Node = dom.window.Node;
+  // Polyfill dialog.showModal/close in jsdom so beginViewLoading mounts its real modal.
+  const proto = dom.window.HTMLDialogElement.prototype as HTMLDialogElement;
+  const origShowModal = proto.showModal;
+  const origClose = proto.close;
+  proto.showModal = function () { this.setAttribute('open', ''); };
+  proto.close = function () { this.removeAttribute('open'); this.dispatchEvent(new dom.window.Event('close')); };
+  try {
+    input().blur();
+    const loading = beginViewLoading(Infinity);
+    loading.show();
+    assert.ok(document.querySelector('dialog.view-loading[open]'), 'loading card is open');
+    const release = claimSearchBar({ placeholder: 'Search projects…', autoFocus: true });
+    assert.notEqual(document.activeElement, input(), 'focus waits while loading card is open');
+    loading.close();
+    assert.equal(document.activeElement, input(), 'focus lands on search as soon as loading card closes');
+    release();
+  } finally {
+    proto.showModal = origShowModal;
+    proto.close = origClose;
+    Object.assign(g, saved);
   }
 });

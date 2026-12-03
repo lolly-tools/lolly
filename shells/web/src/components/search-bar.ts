@@ -52,6 +52,7 @@
  */
 import { footerNav, gallerySearchBox } from './footer-nav.ts';
 import { activeViewToggleKeys, setViewToggleActive, syncViewToggleIndicator, type ViewToggleKey } from './view-toggle.ts';
+import { focusWhenViewReady } from './view-loading.ts';
 import { t } from '../i18n.ts';
 import { jellyActive } from '../lib/jelly.ts';
 import { SEARCH_DEBOUNCE_MS } from '../lib/search/match.ts';
@@ -467,7 +468,7 @@ function adoptHeldField(claim: SearchBarClaim, armed: boolean): void {
  *  skips touch and mobile viewports so the keyboard does not pop or expand the
  *  mobile search bar, and avoids pulling focus out of an open dialog. */
 function shouldAutoFocus(): boolean {
-  if (document.querySelector('dialog[open]')) return false;
+  if (document.querySelector('dialog[open]:not(.view-loading)')) return false;
   const fine = window.matchMedia?.('(pointer: fine)').matches ?? false;
   const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
   if (!fine || coarse) return false;
@@ -494,8 +495,15 @@ export function claimSearchBar(claim: SearchBarClaim): () => void {
       if (input) input.value = claim.value ?? '';
       syncClear();
     }
-    if (claim.autoFocus && shouldAutoFocus()) {
-      inputEl()?.focus({ preventScroll: true });
+    if (claim.autoFocus) {
+      // Lazy browse views (Assets, Projects) claim while dialog.view-loading is still
+      // open and making the page behind the card inert; focusWhenViewReady runs
+      // immediately when no loader is up, or right after the loading card closes.
+      focusWhenViewReady(() => {
+        if (currentClaim === claim && shouldAutoFocus()) {
+          inputEl()?.focus({ preventScroll: true });
+        }
+      });
     }
   }
   return () => {
