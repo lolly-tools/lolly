@@ -40,6 +40,7 @@ import '../styles/parts/guide.css';
 import { updateRouteParams } from '../lib/url-state.ts';
 import '../styles/parts/docs-chrome.css';
 import '../styles/parts/docs.css';
+import '../styles/parts/docs-prose.css';
 import '../styles/parts/docs-components.css';
 import { escape, safeHref } from '../utils.ts';
 import { t, tRaw, currentLang, normalizeLang, docsHref, docsInfoHref, type Lang } from '../i18n.ts';

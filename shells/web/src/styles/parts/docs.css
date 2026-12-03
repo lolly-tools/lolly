@@ -123,6 +123,7 @@
 
 /* ── Body: the rehosted .docs-content fragment ──────────────────────────────── */
 .docs-content {
+  --measure: calc(40.8rem * var(--a11y-fs, 1));
   min-width: 0;
   padding: 3.5rem 0 6rem;
   color: var(--text);
@@ -131,6 +132,14 @@
      nothing here is exported, so nothing byte-identical is at stake. */
   font-size: calc(1rem * var(--a11y-fs, 1));
   line-height: 1.65;
+}
+.docs-content > * {
+  margin-inline: max(0px, calc((100% - var(--measure)) / 2));
+}
+.docs-content > :is(.table-wrap, .doc-code, pre, figure, .md-cols, .md-pillars, .md-cards, .md-pictures, .md-logos, .md-img, .fl-figure, .fmt-reference, section, article, .doc-details:has(> .doc-details-body > :is(.doc-code, .table-wrap))),
+.docs-content > p:has(> img, > a > img, > picture) {
+  margin-inline: 0;
+  max-width: none;
 }
 
 .docs-content h1,
@@ -166,12 +175,9 @@
 .docs-content p { margin-bottom: 1.5rem; }
 .docs-content ul, .docs-content ol { margin-bottom: 1rem; padding-left: 1.25rem; }
 .docs-content li { margin-bottom: 1rem; }
-/* Bullets wear the lollipop; numbered steps keep their numbers, and list text reads at
-   the body size (Andy, 2026-11-06). A step list that loses its numbers loses the order
-   it is there to give, and /info has always shown them. */
-/* A banked figure draws its own lists (a dot, a tick, or nothing), so the lollipop
-   stays out of figures: beside a figure's own dot it read as two bullets. */
-.docs-content ul > li:not(.docs-figure-art li) { list-style-type: "🍭 "; }
+/* Unordered prose lists use clean typographic disc markers; figures draw their own lists. */
+.docs-content ul > li:not(.docs-figure-art li) { list-style-type: disc; }
+.docs-content ul > li:not(.docs-figure-art li)::marker { color: var(--muted); }
 .docs-content a { color: var(--green); text-decoration: underline; }
 .docs-content a:hover { text-decoration: underline; }
 .docs-content strong { font-weight: 600; }
@@ -207,7 +213,7 @@
   box-shadow: 0 0 0 1px var(--border), 0 0.2rem 0.4rem #00000018;
 }
 .docs-content table { width: 100%; border-collapse: collapse; font-size: calc(0.8rem * var(--a11y-fs, 1)); }
-.docs-content th, .docs-content td { padding: 0.6rem 0.9rem; text-align: left; border-bottom: 1px solid var(--border);vertical-align: top;border-bottom:1px solid var(--green) }
+.docs-content th, .docs-content td { padding: 0.6rem 0.9rem; text-align: start; border-bottom: 1px solid var(--border); vertical-align: top; }
 .docs-content th { font-weight: 700; color: var(--dark); }
 .docs-content tr:last-child td { border-bottom: none; }
 
@@ -246,15 +252,22 @@
    screenshot's height, so the width here is the image's own, capped only by the column. */
 .docs-content .shot[style*="--shot-w"] { width: min(calc(var(--shot-w) * 1px), 100%); }
 .docs-content .shot[style*="--shot-w"] > img { width: 100%; }
-.docs-content .shot--dual > img.shot-alt { display: none; }
-[data-theme="dark"] .docs-content .shot--dual > img:not(.shot-alt) { display: none; }
-[data-theme="dark"] .docs-content .shot--dual > img.shot-alt { display: block; }
+.docs-content .shot--dual > img.shot-alt,
+.docs-content .shot--dual .shot-cred--alt { display: none; }
+[data-theme="dark"] .docs-content .shot--dual > img:not(.shot-alt),
+[data-theme="brand"] .docs-content .shot--dual > img:not(.shot-alt),
+[data-theme="dark"] .docs-content .shot--dual .shot-cred:not(.shot-cred--alt),
+[data-theme="brand"] .docs-content .shot--dual .shot-cred:not(.shot-cred--alt) { display: none; }
+[data-theme="dark"] .docs-content .shot--dual > img.shot-alt,
+[data-theme="brand"] .docs-content .shot--dual > img.shot-alt { display: block; }
+[data-theme="dark"] .docs-content .shot--dual .shot-cred--alt,
+[data-theme="brand"] .docs-content .shot--dual .shot-cred--alt { display: flex; }
 
-/* Phase 1 hides the inline Content-Credentials puck (its tap/Escape reveal is wired by the
- * static page's own scripts, which the reader does not run). The signed shot itself still
- * renders, and the app's /verify surface remains the credential check. Follow-up: port the
- * CSS-only :focus-within reveal, or link the puck to #/verify?src=. */
-.docs-content .shot-cred, .docs-landing .shot-cred { display: none; }
+/* Inline Content-Credentials puck below screenshots, revealed on hover/focus-within. */
+.docs-content .shot-cred, .docs-landing .shot-cred {
+  display: flex; align-items: center; justify-content: center; gap: 0.35rem;
+  margin-top: 0.35rem; font-size: calc(0.75rem * var(--a11y-fs, 1)); color: var(--muted);
+}
 
 /* "Try it in the app" deep link under a screenshot - points at a real app route. */
 .docs-content .shot-try {

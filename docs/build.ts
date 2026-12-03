@@ -3506,7 +3506,7 @@ const APP_TOKENS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/tokens.
 // out because the bridge below shadows both, and the High contrast blocks in
 // APP_TOKENS out-specify all three blocks, so High contrast keeps the app's values.
 const INFO_OPAL_TOKENS = `:root,[data-theme="light"]{--background:0 0% 100%;--foreground:201.2 48.6% 6.9%;--card:0 0% 100%;--card-foreground:201.2 48.6% 6.9%;--popover:0 0% 100%;--popover-foreground:201.2 48.6% 6.9%;--primary:176.5 89.5% 11.2%;--primary-foreground:0 0% 100%;--primary-text:176.5 89.5% 11.2%;--secondary:84.5 55% 92.2%;--secondary-foreground:201.2 48.6% 6.9%;--accent:121.1 46.9% 77.8%;--accent-foreground:201.2 48.6% 6.9%;--muted-foreground:207.7 10.6% 24.1%;--input:121.1 46.9% 77.8%;--ring:176.5 89.5% 11.2%;--warn:#72251c;--lolly-coin-glow:#edf6e0}
-[data-theme="dark"]{--background:201.2 48.6% 6.9%;--foreground:0 0% 100%;--card:203.3 33.3% 10.6%;--card-foreground:0 0% 100%;--popover:203.3 33.3% 10.6%;--popover-foreground:0 0% 100%;--primary:133 48.9% 53.9%;--primary-foreground:201.2 48.6% 6.9%;--primary-text:133 48.9% 53.9%;--secondary:202.1 25.3% 14.7%;--secondary-foreground:0 0% 100%;--accent:207.7 10.6% 24.1%;--accent-foreground:0 0% 100%;--muted-foreground:201.8 5.7% 62.2%;--input:207.7 10.6% 24.1%;--ring:133 48.9% 53.9%;--warn:#ee9138;--lolly-coin-glow:#121d24}
+[data-theme="dark"]{--background:201.2 48.6% 6.9%;--foreground:0 0% 100%;--card:203.3 33.3% 10.6%;--card-foreground:0 0% 100%;--popover:203.3 33.3% 10.6%;--popover-foreground:0 0% 100%;--primary:133 48.9% 53.9%;--primary-foreground:201.2 48.6% 6.9%;--primary-text:133 48.9% 53.9%;--secondary:202.1 25.3% 14.7%;--secondary-foreground:0 0% 100%;--accent:207.7 10.6% 24.1%;--accent-foreground:0 0% 100%;--muted-foreground:201.8 5.7% 76%;--input:207.7 10.6% 24.1%;--ring:133 48.9% 53.9%;--warn:#ee9138;--lolly-coin-glow:#121d24}
 [data-theme="brand"]{--background:176.5 89.5% 11.2%;--foreground:84.5 55% 92.2%;--card:176.5 70% 15%;--card-foreground:84.5 55% 92.2%;--popover:176.5 70% 15%;--popover-foreground:84.5 55% 92.2%;--primary:133 48.9% 53.9%;--primary-foreground:201.2 48.6% 6.9%;--primary-text:121.1 46.9% 77.8%;--secondary:176.5 60% 18%;--secondary-foreground:84.5 55% 92.2%;--accent:176.5 55% 21%;--accent-foreground:84.5 55% 92.2%;--muted-foreground:121.1 46.9% 77.8%;--input:176.5 35% 30%;--ring:133 48.9% 53.9%;--warn:#fac044;--lolly-coin-glow:#0b413e}`;
 
 // The landing bands, single-sourced as a real stylesheet: the static front door
@@ -3527,6 +3527,8 @@ const BUTTONS_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/
 // The chrome both readers share: the round top-row button, the pathways strip and
 // the compact navigation lists. The in-app reader imports the same file.
 const CHROME_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-chrome.css'), 'utf-8');
+// Shared prose blocks (cards, intros, showcase, provenance pills, music, side-door pages).
+const PROSE_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-prose.css'), 'utf-8');
 
 const CSS = `
 /* Self-hosted SUSE variable fonts - same-origin, no CDN egress; mirrors shells/web/src/styles/fonts.css,
@@ -3644,11 +3646,9 @@ h2{font-size:2rem;letter-spacing:0;font-weight:900;text-transform:uppercase}
 p{margin-bottom:2rem}
 ul{padding-left:1.25rem;margin-bottom:1rem}
 li{margin-bottom:.35rem}
-blockquote{border-left:0; box-shadow:0 0 0 1px #50c36925, inset 0 1px #fff3, inset 0 -1px #0001, 0 .1rem 2.4rem #50c36955;  border-radius: 2em; padding: 1.5rem 2.25rem;background:var(--pale);margin:4rem 0;transform:scale(1.1)}
-/* The desktop scale reaches past the column; on a phone the column is the screen. */
-/* The scale needs spare room beside the column; below 800px the column is the screen. */
-@media(max-width:800px){blockquote{transform:none}}
+blockquote{border-left:0;box-shadow:0 0 0 1px var(--border), inset 0 1px #fff3;border-radius:1.25rem;padding:1.5rem 2rem;background:var(--pale);margin:2.5rem 0}
 blockquote p{margin:0}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 hr{border:none;border-top:1px solid var(--border);margin:2rem 0}
 strong{font-weight:600}
 
@@ -3854,66 +3854,9 @@ html[data-a11y-motion="reduce"] .site-menu[open] .site-sheet{animation:none}
 }
 @media(max-width:22.5em){.site-home img{display:none}.site-home{padding-inline:var(--sp-7)}}
 
-${LANDING_CSS}
-/* The hero is dark in every theme, so on the static site its accent is the band's
-   Green Apple rather than the theme primary, which is Spearmint in light and would
-   sink into the hero ground. The static page runs no fitHeroCtaInk, so the Launch App
-   label takes Liquorice here (8.3:1 on Green Apple) instead of inheriting the white
-   hero ink. Static only: the in-app hero keeps the loaded brand's accent and ink. */
-.hero-wrap{--green:hsl(var(--band-accent));--hero-cta-ink:#09141a}
-
 /* Docs layout */
 .docs-wrap{display:grid;grid-template-columns:13.75rem 1fr;max-width:73.75rem;margin:0 auto;min-height:calc(100vh - 3.5rem - 60px)}
 .docs-sidebar{padding:2rem 1.25rem;border-right:1px solid var(--border);position:sticky;top:var(--site-bar-h);height:calc(100vh - var(--site-bar-h));overflow-y:auto}
-/* Format / convert side-door pages (plan 116 workstream A). */
-/* A generated page opens on the same trail as every other page (crumbsHtml). It has no
-   page bar on a phone to give the way back, so its trail shows at every width. */
-.sidedoor>.docs-crumbs{display:flex;margin:0 0 1rem}
-.sidedoor .sidedoor-full{color:var(--muted);font-size:1.0625rem;margin:-1rem 0 1.25rem}
-.sidedoor-dir{font-weight:600;margin:0 0 1rem}
-.sidedoor-lead{font-size:1.0625rem;line-height:1.7;margin-bottom:1.5rem}
-.sidedoor-contrast{color:var(--muted);font-size:.9375rem;line-height:1.65;border-inline-start:3px solid var(--green);padding-inline-start:.85rem;margin:0 0 1.5rem}
-.sidedoor-promise{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem .75rem;margin:0 0 1.5rem}
-.sidedoor-promise li{display:inline-flex;align-items:center;gap:.4em;background:hsl(var(--card));border:1px solid var(--border);border-radius:999px;padding:.3rem .85rem;font-size:.875rem;font-weight:600}
-.sidedoor-promise li::before{content:"✓";color:var(--green);font-weight:700}
-.sidedoor-cta{display:inline-flex;align-items:center;gap:.4em;background:var(--green);color:hsl(var(--primary-foreground));text-decoration:none;font-weight:700;padding:.7rem 1.4rem;border-radius:.6rem;margin-bottom:.5rem}
-.sidedoor-cta:hover{filter:brightness(1.05)}
-.sidedoor-convert-cols{display:flex;flex-wrap:wrap;align-items:stretch;gap:1rem;margin:0 0 1.5rem}
-.sidedoor-col{flex:1 1 15rem;background:hsl(var(--card));border:1px solid var(--border);border-radius:.75rem;padding:1rem 1.15rem}
-.sidedoor-col-label{display:block;font-size:.6875rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;margin-bottom:.35rem}
-.sidedoor-col strong{display:block;font-size:1.35rem;margin-bottom:.5rem}
-.sidedoor-col p{margin:0;font-size:.9375rem;color:var(--muted);line-height:1.6}
-.sidedoor-convert-arrow{align-self:center;color:var(--green);font-size:1.6rem;font-weight:700}
-.sidedoor-detail{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border)}
-.sidedoor-feats{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
-.sidedoor-feats li{background:hsl(var(--card));border:1px solid var(--border);border-radius:.5rem;padding:.3rem .75rem;font-size:.8125rem}
-.sidedoor-carry{color:var(--muted);margin:.5rem 0;line-height:1.6}
-.sidedoor-prov{font-weight:600;margin:.5rem 0}
-.sidedoor-offline{color:var(--muted);margin:.25rem 0 0}
-.sidedoor-foot{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
-.sidedoor-foot-why{margin:0 0 .5rem}
-.sidedoor-foot-links{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
-.sidedoor-foot-link{font-weight:700;text-decoration:none;color:var(--green)}
-.sidedoor-foot-link:hover{text-decoration:underline}
-/* The music genre pages and the background music hub (renderMusicGenrePage, musicGridHtml). */
-.music-sample{margin:0 0 1.25rem;padding:1rem 1.15rem;background:hsl(var(--card));border:1px solid var(--border);border-radius:.75rem}
-.music-sample audio{display:block;width:100%}
-.music-sample figcaption{margin-top:.6rem;font-size:.875rem;line-height:1.5;color:var(--muted)}
-.music-credit{margin-top:2rem;padding:1.25rem 1.35rem;background:hsl(var(--card));border:1px solid var(--border);border-radius:.75rem}
-.music-credit h2{margin-top:0}
-.music-credit-line{margin:.75rem 0}
-.music-credit-line code{display:inline-block;font-size:1.0625rem;font-weight:700;padding:.4rem .8rem;border-radius:.5rem;user-select:all}
-.music-q h3{font-size:1rem;margin:1.25rem 0 .35rem}
-.music-q p{margin:0 0 .5rem}
-.music-grid{list-style:none;padding:0;margin:.75rem 0 1.75rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.75rem}
-.music-card a{display:flex;align-items:flex-start;gap:.75rem;height:100%;box-sizing:border-box;padding:.85rem 1rem;background:hsl(var(--card));border:1px solid var(--border);border-radius:.75rem;color:inherit;text-decoration:none}
-.music-card a:hover,.music-card a:focus-visible{border-color:var(--green)}
-.music-card svg{flex:none;width:1.5rem;height:1.5rem;color:var(--green)}
-.music-card-text strong{display:block;font-size:.9375rem}
-.music-card-text span{display:block;margin-top:.15rem;font-size:.8125rem;line-height:1.45;color:var(--muted)}
-.docs-content .music-card a,.docs-content .music-card a:hover{text-decoration:none}
-.music-genre h1{font-size:clamp(1.75rem,3vw,2.35rem);line-height:1.15}
-.music-hub-grid h3{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:1.5rem 0 0}
 /* The rail has three tiers and they have to be told apart at a glance: the
    PATHWAY is a name (17px, bold, full ink, on a rule), a GROUP LABEL is an
    eyebrow over a run of links (11px, uppercase, tracked, muted, one weight step
@@ -4127,35 +4070,6 @@ html[data-a11y-motion="reduce"] .sidebar-chev{transition:none}
    on the panel) and comments and punctuation a lighter grey (5.1:1). The command keeps
    Spearmint, in bold. Dark and Brand keep their roles, and High contrast keeps the app's. */
 html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast="high"]){--ui-color-syntax-type:color-mix(in oklab,hsl(var(--primary)) 55%,hsl(var(--band-accent)));--ui-color-syntax-number:var(--ui-color-syntax-type);--ui-color-syntax-comment:color-mix(in oklab,var(--muted) 75%,var(--pale));--ui-color-syntax-operator:var(--ui-color-syntax-comment)}
-/* ::: cards: an icon list drawn as cards on a pale panel, the way the banked figures
-   lay out their parts. A card whose text opens with a bold link IS that link: the
-   link's ::after covers the card, so the whole card is one target with one name. */
-.md-cards{margin:2.25rem 0 3rem;padding:16px;border-radius:26px;background:var(--pale)}
-.docs-content .md-cards ul.icon-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14.5rem),1fr));gap:16px;margin:0}
-.docs-content .md-cards ul.icon-list>li.ic{position:relative;flex-direction:column;gap:.7rem;margin:0;padding:1.5rem;border-radius:14px;background:hsl(var(--card));box-shadow:none;color:var(--muted);font-size:.9375rem;line-height:1.5;transition:box-shadow var(--dur-2) ease,transform var(--dur-2) ease}
-.md-cards li.ic .li-icon{width:2.25rem;height:2.25rem;margin:0}
-.md-cards li.ic>span:not(.li-icon)>strong:first-child{display:block;margin-bottom:.25rem;color:var(--text);font-size:1.0625rem;font-weight:600;line-height:1.3}
-.md-cards li.ic>span:not(.li-icon)>strong:first-child>a{color:inherit;text-decoration:none}
-.md-cards li.ic>span:not(.li-icon)>strong:first-child>a::after{content:'';position:absolute;inset:0;border-radius:14px}
-.md-cards li.ic>span:not(.li-icon)>strong:first-child>a:focus-visible{outline:none}
-.md-cards li.ic>span:not(.li-icon)>strong:first-child:has(>a)::after{content:'\\2192';display:inline-block;margin-inline-start:.35em;color:var(--green)}
-[dir="rtl"] .md-cards li.ic>span:not(.li-icon)>strong:first-child:has(>a)::after{transform:scaleX(-1)}
-.docs-content .md-cards ul.icon-list>li.ic:has(>span>strong:first-child>a):hover{box-shadow:0 8px 22px hsl(var(--foreground) / .08);transform:translateY(-1px)}
-.docs-content .md-cards ul.icon-list>li.ic:has(>span>strong:first-child>a:focus-visible){outline:2px solid hsl(var(--ring));outline-offset:2px}
-@media(prefers-reduced-motion:reduce){.docs-content .md-cards ul.icon-list>li.ic{transition:none}.docs-content .md-cards ul.icon-list>li.ic:hover{transform:none}}
-html[data-a11y-motion="reduce"] .docs-content .md-cards ul.icon-list>li.ic{transition:none}
-html[data-a11y-motion="reduce"] .docs-content .md-cards ul.icon-list>li.ic:hover{transform:none}
-/* Keep the icon above the words on phones as well. */
-@media(max-width:600px){.md-cards{padding:12px;border-radius:22px}.docs-content .md-cards ul.icon-list{gap:12px}.docs-content .md-cards ul.icon-list>li.ic{gap:1rem;padding:1.5rem}.md-cards li.ic .li-icon{width:1.9rem;height:1.9rem;margin-top:.1rem}}
-/* ::: intro <icon>: a subject page's opening paragraph, led by the subject's icon. */
-.md-intro{display:flex;gap:1.1rem;align-items:flex-start;margin:0 0 2rem}
-.docs-content>.md-intro{max-width:68ch}
-.md-intro-icon{flex:none;display:grid;place-items:center;width:3.5rem;height:3.5rem;border-radius:18px;background:var(--pale)}
-.md-intro-icon svg{width:2.1rem;height:2.1rem;display:block}
-.md-intro-body{min-width:0}
-.docs-content .md-intro-body>p{margin:0;color:var(--text);font-size:1.125rem;line-height:1.6}
-.docs-content .md-intro-body>p+p{margin-top:.75rem}
-@media(max-width:600px){.md-intro{gap:.85rem}.md-intro-icon{width:2.75rem;height:2.75rem;border-radius:14px}.md-intro-icon svg{width:1.7rem;height:1.7rem}.docs-content .md-intro-body>p{font-size:1.0625rem}}
 .docs-content{padding:3.5rem 3.5rem 8rem;min-width:0}
 /* No band (a page with no h1 at all): the column clears the fixed bar by itself. */
 .docs-content.no-mast{padding-top:calc(var(--site-bar-h) + 2.25rem)}
@@ -4555,61 +4469,6 @@ button.shot-cred-copy{border:0;background:none;padding:0;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.shot-cred-line{transition:none;transform:none}}
 html[data-a11y-motion="reduce"] .shot-cred-line{transition:none;transform:none}
 
-/* ── Geometry showcase (::: showcase - one inlined vector shot) ─────────────
-   Scroll drives --p from 0 to 1. Everything that moves is geometry:
-
-     camera  the svg viewBox is lerped from a centre crop out to full extent (JS -
-             viewBox is an attribute, not a CSS property). The captured strokes are
-             non-scaling-stroke, so they stay hairline all the way in. No re-raster,
-             no blur, at any zoom - the whole point of the block.
-     ink     grayscale(1 - p): the drawing arrives as ink and takes on its colour.
-             A filter function list CAN transition, unlike the url() case above.
-     order   each leaf shape appears when p passes its share of the paint order, so
-             the map assembles itself layer by layer (water, then road classes by
-             weight) instead of fading in as one flat picture.
-
-   --p is set by JS, so with no JS the fallbacks below (p:1) render the finished
-   artwork at full extent, in colour, every layer visible. */
-.showcase{--p:1;margin:2.5rem auto;max-width:100%;width:fit-content}
-/* The radius lives on the artwork, NOT as overflow:hidden on the stage - the stage
-   also holds the credential line, which is allowed to extend past the artwork's
-   edge, and a clipping stage would cut it off. */
-.showcase-stage{position:relative;border-radius:1.2em;
-  box-shadow:inset 0 0 0 1px hsl(var(--border)), 0 3px 6px #0002, 0 6px 2em #00000014}
-[data-theme="dark"] .showcase-stage{
-  box-shadow:inset 0 0 0 1px hsl(var(--border)), 0 3px 8px #00000073, 0 6px 2em #0000004d}
-/* The <img> the build emits, and the live SVG that replaces it, must occupy the
-   same box - the swap happens under the reader's eyes and any size change would
-   read as a jump rather than an upgrade, and moves every heading below it. The
-   fallback is a shot, so the screenshot rule above sizes it (width auto, capped at
-   the column and 50em tall); the art follows the same rule, from the width and
-   height the showcase script copies over from the image. */
-.showcase-fallback,.showcase-art{display:block;height:auto;margin:0;border-radius:1.2em}
-.showcase-art{width:auto;max-width:100%;max-height:50em}
-.showcase-art{filter:grayscale(calc(1 - var(--p)))}
-/* The stagger. Each leaf gets --i (its paint-order index) and the root gets --n
-   (the total) from the showcase script; ×2.2 fades each shape over a fraction of
-   the scroll rather than all of it, so the layers overlap into one motion.
-
-   The +1 is what makes this read as drawing rather than loading: it puts the FIRST
-   leaf (the sheet the artwork sits on) on screen at p=0, so the block opens as
-   blank paper and the ink arrives onto it. Without it every layer including the
-   background starts at zero, and the opening frame is an empty box that looks like
-   a screenshot that failed to load. */
-.showcase-art [data-sc-i]{opacity:clamp(0,calc((var(--p) * var(--n) - var(--i) + 1) * 2.2),1)}
-.showcase figcaption{margin-top:.9rem;font-size:.8125rem;color:var(--muted);text-align:center;
-  max-width:34em;margin-inline:auto}
-.showcase figcaption p{margin:0}
-@media(prefers-reduced-motion:reduce){
-  /* No camera, no ink phase, no stagger - the finished artwork, still. */
-  .showcase{--p:1 !important}
-  .showcase-art{filter:none}
-  .showcase-art [data-sc-i]{opacity:1}
-}
-html[data-a11y-motion="reduce"] .showcase{--p:1 !important}
-html[data-a11y-motion="reduce"] .showcase-art{filter:none}
-html[data-a11y-motion="reduce"] .showcase-art [data-sc-i]{opacity:1}
-
 /* ── Theme twin: two committed files, one shown ────────────────────────────
    A "dark=1" recipe ships a second baseline captured with the app pinned dark, and
    the reader's own toggle decides which one is on screen. NOT a <picture> with a
@@ -4626,50 +4485,6 @@ html[data-a11y-motion="reduce"] .showcase-art [data-sc-i]{opacity:1}
 [data-theme="dark"] .shot--dual>img:not(.shot-alt),[data-theme="dark"] .shot--dual .shot-cred:not(.shot-cred--alt){display:none}
 [data-theme="dark"] .shot--dual>img.shot-alt{display:block}
 [data-theme="dark"] .shot--dual .shot-cred--alt{display:flex}
-
-/* Provenance pills (the typed markers authors write in the markdown - see inline()).
-   A provenance line reads as
-   data tags in sentence order, so the hierarchy is carried by weight and fill, not
-   by size: ACTORS solid and darkest, SIGNATURES outlined with a seal, then the
-   mechanical detail (actions, filenames, sizes) quiet enough to skim past.
-   The paragraph stays ordinary inline text - a flex row would make every word
-   between the pills its own flex item and strand the connecting commas. */
-.prov-pill{display:inline-block;border-radius:999px;padding:.16em .62em;font-size:.8125rem;
-  line-height:1.4;margin:0 .08em;vertical-align:baseline}
-/* Every surface below is a THEME TOKEN, never a literal - the tokens flip with
-   [data-theme="dark"], a hex does not. A hardcoded light fill under light-on-dark text is how
-   these pills went unreadable in dark mode the first time. */
-.prov-entity{background:hsl(var(--band-dark));color:hsl(var(--on-band-dark));font-weight:700;letter-spacing:.01em}
-[data-theme="dark"] .prov-entity{background:#0a4744}  /* lifted off the near-black page so the chip still reads as a chip */
-.prov-sig{color:var(--text);font-weight:600;background:rgba(80,195,105,.14)}
-/* An actor inside a signature is WHITE ON GREEN in both themes - a signature is the
-   one claim that must look identical wherever it is read. The fill is Bunyapine,
-   the mark's green, rather than --green itself: white on Green Apple is about
-   2.2:1, which fails for 13px text, while white on Bunyapine reads 4.62:1. */
-.prov-sig .prov-entity{background:#008657;color:hsl(var(--on-band-dark));margin-inline:.18em 0}
-/* Inline, not a flex child: the pill's baseline must be its TEXT baseline so it
-   sits on the same line as the prose around it. The glyph is nudged optically. */
-/* The seal is the one glyph in the pill that must read at a glance, and --green
-   on --pale is the weakest pairing in the set (a mid-green on a tinted background
-   in BOTH themes). It takes the theme's ink instead: near-black on the light pill,
-   white on the dark one. The literal #fff is safe here because it lives inside
-   [data-theme="dark"], so it flips with the theme rather than surviving it. */
-.prov-seal{width:.95em;height:.95em;margin-inline-end:.34em;vertical-align:-.14em;color:var(--dark)}
-[data-theme="dark"] .prov-seal{color:hsl(var(--on-band-dark))}
-.prov-act{background:var(--pale);color:var(--text);font-weight:550;border:1px solid transparent}
-[data-theme="dark"] .prov-act{border-color:var(--border)}
-/* A filename wraps rather than truncating - it is evidence the caption is naming,
-   so hiding its tail hides the point. NOTE: never give this overflow:hidden -
-   on an inline-block that moves the baseline to the bottom margin edge (CSS 2.1
-   10.8.1) and the pill visibly drops below the line it sits in. */
-.prov-file{background:var(--pale);color:var(--muted);border:1px solid var(--border);
-  font-family:'SUSE Mono','SF Mono',monospace;font-size:.75rem;
-  white-space:normal;overflow-wrap:anywhere;max-width:100%}
-.prov-detail{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.8125rem}
-/* The caption sits under the hero as a caption, not as body copy. The extra
-   leading is what keeps a wrapped chain of padded pills off the rows above and
-   below - with normal leading the pill boxes collide even though the text does not. */
-.docs-content p:has(.prov-pill){margin-top:.9rem;font-size:.9375rem;line-height:2.15;color:var(--muted)}
 
 /* The AI-stance hero photo carries a three-manifest C2PA chain (Google's two as
    ingredients, Lolly's own on top) that readers are invited to verify, so its
@@ -5867,6 +5682,13 @@ input.addEventListener('keydown',function(e){
   else if(e.key==='ArrowUp'){e.preventDefault();move(-1);}
   else if(e.key==='Enter'){var l=out.querySelector('.docs-search-hit.is-active');if(l){e.preventDefault();l.click();}}
   else if(e.key==='Escape'){if(input.value){input.value='';close();syncClear();}else if(bar&&bar.classList.contains('is-searching')){foldField(true);}else{input.blur();}}
+});
+document.addEventListener('keydown',function(e){
+  if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key&&e.key.toLowerCase()==='k'){
+    e.preventDefault();
+    if(fab&&getComputedStyle(fab).display!=='none'){openField();}
+    else{input.focus();input.select();load();}
+  }
 });
 document.addEventListener('click',function(e){if(!wrap.contains(e.target)&&!out.contains(e.target)){close();if(!fab||!fab.contains(e.target))foldField(false);}});
 addEventListener('resize',place);
@@ -7074,13 +6896,24 @@ const DOCS_JS = [
 ].map(stripScriptTags).join('\n;\n');
 const fingerprint = (s: string): string =>
   createHash('sha256').update(s).digest('base64url').slice(0, 16);
-const DOCS_CSS = CSS + '\n' + EDITION_CSS + '\n' + COMPONENTS_CSS;
+function minifyCss(css: string): string {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s+/gm, '')
+    .replace(/\s+$/gm, '')
+    .replace(/\n{2,}/g, '\n')
+    .trim();
+}
+const DOCS_CSS = minifyCss(CSS + '\n' + PROSE_CSS + '\n' + EDITION_CSS + '\n' + COMPONENTS_CSS);
 const DOCS_CSS_FILE = `docs.${fingerprint(DOCS_CSS)}.css`;
+const DOCS_LANDING_CSS = minifyCss(LANDING_CSS + '\n.hero-wrap{--green:hsl(var(--band-accent));--hero-cta-ink:#09141a}');
+const DOCS_LANDING_CSS_FILE = `docs-landing.${fingerprint(DOCS_LANDING_CSS)}.css`;
 const DOCS_JS_FILE = `docs.${fingerprint(DOCS_JS)}.js`;
 const DOCS_INIT_JS = [THEME_INIT_SCRIPT, SHOT_MOTION_INIT].map(stripScriptTags).join('\n;\n');
 const DOCS_INIT_FILE = `docs.${fingerprint(DOCS_INIT_JS)}.js`;
 const DOCS_INIT_TAG = `<script src="/info/${DOCS_INIT_FILE}"></script>`;
 const DOCS_CSS_LINK = `<link rel="stylesheet" href="/info/${DOCS_CSS_FILE}">`;
+const DOCS_LANDING_CSS_LINK = `<link rel="stylesheet" href="/info/${DOCS_LANDING_CSS_FILE}">`;
 const DOCS_JS_TAG = `<script src="/info/${DOCS_JS_FILE}" defer></script>`;
 
 const NAV_ICON_SPRITE = createIconSprite({
@@ -7237,7 +7070,7 @@ ${alternates}${seal}
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/SUSE[wght].woff2">
 ${DOCS_INIT_TAG}
-${DOCS_CSS_LINK}
+${DOCS_CSS_LINK}${isLanding || page.immersive ? `\n${DOCS_LANDING_CSS_LINK}` : ''}
 ${NOSCRIPT_NAV}
 </head>
 <body class="page-${slugClass}${contents.rail ? ' page-has-rail' : ''}">
@@ -7342,11 +7175,12 @@ async function build() {
   // Mirror, don't accumulate: a content change moves the hash, so drop any prior
   // docs.<hash>.{css,js} first or the gitignored output keeps serving stale twins.
   for (const f of readdirSync(outDir)) {
-    if (/^docs(?:-icons)?\.[A-Za-z0-9_-]{16}\.(css|js|svg)$/.test(f)) rmSync(resolve(outDir, f));
+    if (/^docs(?:-(?:icons|landing))?\.[A-Za-z0-9_-]{16}\.(css|js|svg)$/.test(f)) rmSync(resolve(outDir, f));
   }
   writeFileSync(resolve(outDir, DOC_ICON_SPRITE.filename), DOC_ICON_SPRITE.svg, 'utf-8');
   writeFileSync(resolve(outDir, NAV_ICON_SPRITE.filename), NAV_ICON_SPRITE.svg, 'utf-8');
   writeFileSync(resolve(outDir, DOCS_CSS_FILE), DOCS_CSS, 'utf-8');
+  writeFileSync(resolve(outDir, DOCS_LANDING_CSS_FILE), DOCS_LANDING_CSS, 'utf-8');
   writeFileSync(resolve(outDir, DOCS_JS_FILE), DOCS_JS, 'utf-8');
   writeFileSync(resolve(outDir, DOCS_INIT_FILE), DOCS_INIT_JS, 'utf-8');
   console.log(`✓  /info/${DOCS_CSS_FILE} + /info/${DOCS_JS_FILE} (shared chrome, linked per page)`);

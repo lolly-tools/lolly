@@ -116,7 +116,9 @@ test('html: source markup arrives escaped - no script tag survives', () => {
   assert.ok(!page.includes('<script'), 'no live script tag anywhere');
   assert.ok(page.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
   assert.ok(page.includes('<title>Safe &amp; Sound &lt;T&gt;</title>'));
-  assert.ok(page.startsWith('<!doctype html><html><head><meta charset="utf-8"><title>'));
+  assert.ok(page.startsWith('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'));
+  assert.ok(page.includes('prefers-color-scheme:dark'), 'dark theme tokens present');
+  assert.ok(page.includes('@media print{'), 'print rules present');
 });
 
 test('html: a vetted https link becomes a real anchor', () => {
@@ -140,6 +142,29 @@ test('html: contiguous list items group into nested lists', () => {
   const page = mdToStandaloneHtml('- a\n  - b\n- c\n\n1. one\n2. two', 'T');
   assert.ok(page.includes('<ul><li>a<ul><li>b</li></ul></li><li>c</li></ul>'));
   assert.ok(page.includes('<ol><li>one</li><li>two</li></ol>'));
+});
+
+test('tables: GFM pipe tables parse and emit in HTML, RTF, DOCX, and ODT', async () => {
+  const md = '| Name | Value |\n| --- | ---: |\n| **Alpha** | `1` |\n| Beta | 2 |';
+  const blocks = parseMdBlocks(md);
+  assert.equal(blocks.length, 1);
+  assert.equal(blocks[0]!.kind, 'table');
+
+  const html = mdToStandaloneHtml(md, 'Table');
+  assert.ok(html.includes('<div class="table-wrap"><table><thead><tr><th>Name</th><th>Value</th></tr></thead>'));
+  assert.ok(html.includes('<td><strong>Alpha</strong></td><td><code>1</code></td>'));
+
+  const rtf = mdToRtf(md);
+  assert.ok(rtf.includes('Name\\tab Value'));
+  assert.ok(rtf.includes('\\b Alpha\\b0 \\tab \\f1 1\\f0 '));
+
+  const docxFiles = await unzipAsync(await bytesOf(await mdToDocxBlob(md, 'Table')));
+  const docxXml = utf8(docxFiles['word/document.xml']!);
+  assert.ok(docxXml.includes('<w:tbl>') && docxXml.includes('<w:tc>'));
+
+  const odtFiles = await unzipAsync(await bytesOf(await mdToOdtBlob(md, 'Table')));
+  const odtXml = utf8(odtFiles['content.xml']!);
+  assert.ok(odtXml.includes('<table:table>') && odtXml.includes('<table:table-cell>'));
 });
 
 // ── RTF ───────────────────────────────────────────────────────────────────────
