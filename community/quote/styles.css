@@ -48,8 +48,9 @@
   line-height: 1.05;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-.qt-meta { display: flex; gap: 4cqmin; text-align: right; }
+.qt-meta { display: flex; flex-wrap: wrap; min-width: 0; gap: 4cqmin; text-align: right; }
 .qt-meta dt { font-size: 1.9cqmin;opacity: 0.6; }
 .qt-meta dd { font-size: 2.6cqmin; font-weight: 600; font-variant-numeric: tabular-nums; }
 
@@ -71,7 +72,7 @@
   border-bottom: 0.15cqmin solid color-mix(in srgb, currentColor 18%, transparent);
 }
 .qt-lines .qt-num { text-align: right; white-space: nowrap; }
-.qt-item { width: 52%; }
+.qt-item { width: 52%; overflow-wrap: anywhere; }
 .qt-total { font-weight: 600; }
 .qt-line.is-picked td { background: color-mix(in srgb, var(--qt-accent, #2563eb) 16%, transparent); }
 .qt-line.is-picked .qt-qty { color: var(--qt-accent, #2563eb); font-weight: 750; }

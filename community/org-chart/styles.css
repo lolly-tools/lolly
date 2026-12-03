@@ -38,6 +38,11 @@
   /* transform-origin centre so hooks.js rotate() spins about the box middle -
      this must match the free-canvas overlay's rotation model. */
   transform-origin: 50% 50%;
+  transition: outline-color var(--ui-motion-feedback, 120ms) ease;
+}
+.lolly-box:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring, var(--brand-primary, currentColor));
+  outline-offset: 2px;
 }
 
 /* Plain-layout image (and the fallback for any box kind): fills the box, behind text. */
@@ -96,6 +101,7 @@
   white-space: pre-wrap;
   word-break: break-word;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .lolly-box-text strong { font-weight: bolder; }
 .lolly-box-text em { font-style: italic; }

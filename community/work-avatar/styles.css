@@ -80,9 +80,10 @@
   bottom: 3%;
   margin: 0;
   padding: 0.5em 0.8em;
-  border-radius: 0.6em;
+  border-radius: var(--brand-radius, 0.6em);
   background: rgba(20, 20, 20, 0.72);
   color: #fff;
   font: 500 14px/1.35 var(--font-brand, 'SUSE', ui-sans-serif, system-ui, sans-serif);
   text-align: center;
+  text-wrap: balance;
 }

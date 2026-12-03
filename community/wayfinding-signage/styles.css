@@ -1,0 +1,12 @@
+/* Multi-brand radius and balanced heading overrides for Wayfinding Signage. */
+.way {
+  border-radius: var(--brand-radius, 2.4cqmin);
+}
+.way-event {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.way-heading {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}

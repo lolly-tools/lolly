@@ -154,9 +154,21 @@
 .rd-empty {
   max-width: 460px;
   margin: auto;
+  padding: var(--u-pad, 24px);
   text-align: center;
   cursor: pointer;
+  border: 2px dashed var(--u-line);
+  border-radius: var(--u-r-card, 16px);
+  transition: border-color var(--u-fast, 120ms), background var(--u-fast, 120ms);
 }
+.rd-empty:hover,
+.rd-empty:focus-visible,
+.is-file-dragover .rd-empty {
+  border-color: var(--u-accent);
+  background: color-mix(in srgb, var(--u-accent) 6%, transparent);
+  outline: none;
+}
+.rd-empty:focus-visible { box-shadow: 0 0 0 2px var(--u-focus); }
 .rd-empty-icon {
   display: inline-flex;
   width: var(--ui-size-target, 44px);
@@ -170,6 +182,7 @@
   font-size: var(--u-heading);
   font-weight: 700;
   line-height: 1.2;
+  text-wrap: balance;
 }
 .rd-empty p {
   margin: 0 0 var(--u-gap);
