@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Invite an agent to the live document using the inviter's existing identity. */
+import '../styles/parts/team-projects.css';
 import { mountModal } from '../components/modal.ts';
 import { instanceFetch, instancePath, getInstanceBase } from '../lib/instance.ts';
 import type { IconName } from '../lib/icons.ts';

@@ -23,6 +23,7 @@
  * so the bottom bar's Inspect and Layer/Page buttons, the top bar's menu and the X in a
  * column all go on working unchanged.
  */
+import '../styles/parts/color-field.css';
 import { t } from '../i18n.ts';
 import { keepPlace } from '../lib/keep-place.ts';
 import { setupMobileSheet, type MobileSheetHandle, type SheetState } from '../lib/mobile-sheet.ts';

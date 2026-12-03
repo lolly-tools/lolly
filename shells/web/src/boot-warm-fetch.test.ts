@@ -50,7 +50,12 @@ test('index.html starts the slim-index fetch and parks it for adoption', () => {
   assert.match(
     script,
     /'sbt-tool-index' in localStorage/,
-    'only visitors with no cached index ask for this file'
+    'only visitors with no cached legacy index ask for this file'
+  );
+  assert.match(
+    script,
+    /'sbt-catalog:tool-index-slim' in localStorage/,
+    'only visitors with no cached slim index ask for this file'
   );
 });
 
@@ -156,7 +161,7 @@ async function runAssetWarm(seed: (dom: JSDOM) => void): Promise<string[]> {
 
 test('a fresh document warms only its uncached asset index', async () => {
   assert.deepEqual(await runAssetWarm(() => {}), ['/catalog/assets/index.json?paged=1']);
-  for (const key of ['sbt-tool-index', 'sbt-catalog:assets-index', 'lolly:catalog-refused:same-origin']) {
+  for (const key of ['sbt-tool-index', 'sbt-catalog:tool-index-slim', 'sbt-catalog:assets-index', 'lolly:catalog-refused:same-origin']) {
     assert.deepEqual(await runAssetWarm(dom => dom.window.localStorage.setItem(key, '1')), [], key);
   }
   assert.deepEqual(await runAssetWarm(dom => {

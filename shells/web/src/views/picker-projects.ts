@@ -13,6 +13,8 @@
  * The picker lends the pane, its lists and the two place actions, so this module
  * knows nothing about the slot's tool or the collect mode.
  */
+import '../styles/parts/team-projects.css';
+import '../styles/parts/asset-shared.css';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { announce } from '../a11y.ts';
 import { childFolders, folderPath, type Folder, type FolderItem } from '../folders.ts';

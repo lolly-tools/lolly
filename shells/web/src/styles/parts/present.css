@@ -1,3 +1,4 @@
+@layer chrome {
 /* present.css - presentation mode (plan 112, M1). Imported by app.css with
  * layer(chrome), so these rules live in the `chrome` layer; do NOT wrap them in an
  * @layer here (that would nest a second level).
@@ -561,4 +562,5 @@
   font: inherit;
   font-size: max(14px, 4cqmin);
   cursor: pointer;
+}
 }

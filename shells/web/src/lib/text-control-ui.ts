@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Shared text control layout, composed from the shell's field and button primitives. */
+import '../styles/parts/color-field.css';
 import { icon, type IconName } from './icons.ts';
 import { numField, type NumFieldHandle, type NumFieldOpts } from '../components/num-field.ts';
 import '../styles/parts/text-controls.css';

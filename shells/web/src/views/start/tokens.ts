@@ -7,6 +7,7 @@
  * function as a value (an event listener), goes through `start.<module>.<fn>`. Extracted verbatim
  * from mountStart() by scripts/split-closure.ts.
  */
+import '../../styles/parts/color-field.css';
 import { tokenCompatibilityHtml } from '../../lib/design-system/token-compatibility-view.ts';
 import { adoptionOf, prepareTokenAdoption } from '../../lib/design-system/adoption-material.ts';
 import { adoptColourRoles, deriveBrandTokens, extractPenpotProject, extractSvgColors, scanPenpotAppliedTokens, scanPenpotUsage, summarizeTokensDoc } from '@lolly/engine';

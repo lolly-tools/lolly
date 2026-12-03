@@ -31,6 +31,7 @@
  * rotation changes custom properties and attributes, the browser re-lays the same
  * nodes, and a focused field keeps its caret.
  */
+import '../styles/parts/split.css';
 import { t } from '../i18n.ts';
 import { icon } from './icons.ts';
 import { currentLayout, onLayoutChange } from './layout-posture.ts';

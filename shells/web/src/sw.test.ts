@@ -97,6 +97,8 @@ interface Harness {
   redirects: Set<string>;
   /** Paths the network answers with a text/html body. */
   htmlPaths: Set<string>;
+  /** Optional hook awaited during fetch to observe concurrency. */
+  onFetch?: (path: string) => Promise<void> | void;
 }
 
 /** Evaluate the real sw.js in a sandbox and hand back its registered handlers. */
@@ -111,6 +113,7 @@ function loadServiceWorker(): Harness {
   const redirects = new Set<string>();
   /** Paths the network answers with a text/html body. */
   const htmlPaths = new Set<string>();
+  const hook: { onFetch?: (path: string) => Promise<void> | void } = {};
 
   const cachesApi = {
     async open(name: string) {
@@ -137,6 +140,7 @@ function loadServiceWorker(): Harness {
       if (offline.value) throw new TypeError('Failed to fetch');
       const path = new URL(typeof req === 'string' ? req : req.url).pathname;
       fetched.push(path);
+      if (hook.onFetch) await hook.onFetch(path);
       if (redirects.has(path)) {
         if (init.redirect === 'error') throw new TypeError('Failed to fetch: redirect');
         return { ...makeResponse('<!doctype html><title>Sign in</title>'), redirected: true };
@@ -185,6 +189,8 @@ function loadServiceWorker(): Harness {
     fetched,
     redirects,
     htmlPaths,
+    get onFetch() { return hook.onFetch; },
+    set onFetch(fn) { hook.onFetch = fn; },
   };
 }
 
@@ -493,6 +499,28 @@ describe('service worker: the boot set a first visit loaded (plan 371)', () => {
     h.offline.value = true;
     await h.message({ type: 'lolly:boot-set', urls: ['/_app/offline.js'] });
     assert.equal(generation(h).entries.has('https://lolly.tools/_app/offline.js'), false);
+  });
+
+  test('bounds cacheBootSet concurrency to 6 in-flight fetches while caching every URL', async () => {
+    const h = loadServiceWorker();
+    await h.install();
+    const urls = Array.from({ length: 24 }, (_, i) => `/_app/bound-${i}.js`);
+    for (const path of urls) h.server.set(path, `body:${path}`);
+    let inFlight = 0;
+    let peak = 0;
+    h.onFetch = async () => {
+      inFlight++;
+      if (inFlight > peak) peak = inFlight;
+      await new Promise((resolve) => setTimeout(resolve, 2));
+      inFlight--;
+    };
+    await h.message({ type: 'lolly:boot-set', urls });
+    assert.equal(peak, 6, 'concurrency must saturate at 6 workers and never exceed 6');
+    assert.equal(h.fetched.length, 24, 'all 24 URLs are fetched');
+    assert.deepEqual(h.fetched, urls, 'URLs are dispatched in input order');
+    for (const path of urls) {
+      assert.equal(generation(h).entries.get(`https://lolly.tools${path}`), `body:${path}`);
+    }
   });
 });
 

@@ -140,6 +140,7 @@ export function openProgress(opts: OpenProgressOpts = {}): OpenProgress {
 
   const show = (): void => {
     if (closed || stopped) return;
+    void import('../styles/parts/job-toast.css');
     const name = (opts.name ?? '').trim();
     const title = name ? t('Opening {name}', { name }) : t('Opening document');
     const thumb = opts.thumb && SAFE_THUMB.test(opts.thumb)

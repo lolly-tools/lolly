@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import '../styles/parts/team-projects.css';
 import type { AssetRef, HostV1 } from '@lolly-tools/core/host-v1';
 import type { AssetFormatViewerHandle } from './asset-format-viewer.ts';
 import { mountAssetFileList } from './asset-file-list.ts';

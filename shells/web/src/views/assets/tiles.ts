@@ -1,3 +1,4 @@
+import '../../styles/parts/asset-shared.css';
 import { assetListHead } from './layout.ts';
 // SPDX-License-Identifier: MPL-2.0
 /**

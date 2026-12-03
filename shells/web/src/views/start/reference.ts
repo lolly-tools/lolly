@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** The common, read-only proposal between a reference scan and an explicit install. */
+import '../../styles/parts/color-field.css';
 import { changeSummaryHtml } from '../../components/change-summary.ts';
 import { mountReferencePreview } from '../../lib/design-system/reference-preview.ts';
 import { segHtml } from '../../lib/seg.ts';

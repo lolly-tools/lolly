@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Build a local saved-session render URL without sharing personal input values. */
+import '../styles/parts/asset-shared.css';
 import { buildEmbedUrl } from '@lolly/engine';
 import type { InputModelItem } from '../../../../engine/src/inputs.ts';
 import { shareUrlState } from '../lib/share-privacy.ts';

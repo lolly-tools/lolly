@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Dock/float ownership for Design's live Inspector panel. */
 
+import '../styles/parts/color-field.css';
 import { t } from '../i18n.ts';
 import { compactActionsHeight, compactDesignViewport, phoneDesignPanel } from '../lib/design-panel-layout.ts';
 import {

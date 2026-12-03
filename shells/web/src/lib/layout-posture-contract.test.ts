@@ -200,11 +200,12 @@ test('CHROME ONLY: no split rule targets the render canvas or an export stage', 
   assert.deepEqual(bad, []);
 });
 
-test('THE LAYERS: split.css is imported unlayered, and its top-level blocks are the overrides and chrome layers only', () => {
+test('THE LAYERS: split.css is loaded lazily without a wrapper layer, and its top-level blocks are the overrides and chrome layers only', () => {
   const app = read('styles/app.css');
-  const line = app.split('\n').find((l) => l.includes("'./parts/split.css'"));
-  assert.ok(line, 'app.css imports split.css');
-  assert.equal(/layer\(/.test(line!.replace(/\/\*.*$/, '')), false, 'imported without a layer() so its own @layer blocks are top level');
+  const appLine = app.split('\n').find((l) => l.includes("'./parts/split.css'"));
+  assert.equal(appLine, undefined, 'app.css does not eagerly import split.css on non-foldable boot');
+  const posture = read('lib/layout-posture.ts');
+  assert.match(posture, /import\(['"]\.\.\/styles\/parts\/split\.css['"]\)/, 'layout-posture.ts lazily imports split.css when split activates');
   const css = decomment(read(SPLIT_CSS));
   const topLevel: string[] = [];
   let depth = 0;

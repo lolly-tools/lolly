@@ -1851,7 +1851,7 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   'views/free-canvas/story-guides.ts': 3,
   // The owned path is parsed, then escaped in a double-quoted SVG attribute.
   // The other two sinks preview/restore settled engine SVG.
-  'views/free-canvas/story-path-handles.ts': 3,
+  'views/free-canvas/story-path-handles.ts': 2,
   'views/free-canvas/story-type.ts': 2,
   'views/free-canvas/story-wrap.ts': 2,
   // 2026-09-27 (plan 277 P3): the shared Trash dialog repaints its list after a

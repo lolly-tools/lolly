@@ -19,6 +19,7 @@
 // continuity is preserved the same way the timeline preserves it: video-mount keys resume
 // off `data-video-key`, which survives the clone. M2 layers real media conduct on top.
 
+import '../styles/parts/present.css';
 import { currentLayout, onLayoutChange } from '../lib/layout-posture.ts';
 import { mountPresentationProduction, type ProductionOptions } from './present-production.ts';
 import {

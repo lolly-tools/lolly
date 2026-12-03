@@ -511,11 +511,15 @@ export function chromeH(tp: TpCtx): number {
 export function resizePanel(tp: TpCtx, height: number): void {
   const available = panelStageHeight(tp.stageEl);
   const fraction = compactDesignViewport() ? 0.7 : 0.5;
-  tp.panelH = clampPanelH(height, available, chromeH(tp), fraction);
+  // Read panel chrome height once before writing style.height to avoid layout thrashing.
+  const chrome = chromeH(tp);
+  const minH = clampPanelH(0, available, chrome, fraction);
+  const maxH = clampPanelH(10000, available, chrome, fraction);
+  tp.panelH = clampPanelH(height, available, chrome, fraction);
   tp.root.style.height = `${tp.panelH}px`;
   tp.handle.setAttribute('aria-valuenow', String(tp.panelH));
-  tp.handle.setAttribute('aria-valuemin', String(clampPanelH(0, available, chromeH(tp), fraction)));
-  tp.handle.setAttribute('aria-valuemax', String(clampPanelH(10000, available, chromeH(tp), fraction)));
+  tp.handle.setAttribute('aria-valuemin', String(minH));
+  tp.handle.setAttribute('aria-valuemax', String(maxH));
   tp.reserve(tp.panelH + RESERVE_PAD);
 }
 /**
@@ -585,18 +589,26 @@ export function paintGesture(tp: TpCtx, g: Gesture): void {
   // jumping on release) is free here - the throwaway array already holds their new
   // starts. The seam chips ride the same numbers, exactly as restyle positions them.
   const previewRows = (rows: Box[]): void => {
-  const { laneWrap } = tp;
+    const { laneWrap } = tp;
     const total = tp.rows.durationSec();
+    const byId = new Map<string, Box>();
+    for (const row of rows) {
+      const v = row?.[cfg.idField];
+      if (v != null && v !== '') {
+        const key = String(v);
+        if (!byId.has(key)) byId.set(key, row);
+      }
+    }
     for (const [id, node] of bars) {
-      const i = indexOfId(rows, cfg, id);
-      if (i < 0) continue;
-      const { start, dur } = tp.rows.span(rows[i]!, total);
+      const row = byId.get(String(id));
+      if (!row) continue;
+      const { start, dur } = tp.rows.span(row, total);
       tp.rows.applyBarGeometry(node, start, dur);
     }
     for (const chip of Array.from(laneWrap.querySelectorAll<HTMLElement>('.tl-seam'))) {
-      const i = indexOfId(rows, cfg, chip.dataset.b || '');
-      if (i < 0) continue;
-      chip.style.left = `${timeToPx(boxTiming(rows[i]!, cfg).start ?? 0, tp.pxPerSec)}px`;
+      const row = byId.get(chip.dataset.b || '');
+      if (!row) continue;
+      chip.style.left = `${timeToPx(boxTiming(row, cfg).start ?? 0, tp.pxPerSec)}px`;
     }
   };
   if (g.kind === 'kf') {

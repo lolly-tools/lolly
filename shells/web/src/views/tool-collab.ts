@@ -40,6 +40,7 @@
  * with the document it decorates.
  */
 
+import '../styles/parts/collab.css';
 import { canvasRecoveryValues, retainCanvasRecovery } from '../lib/canvas-recovery.ts';
 import { mountWorkHeadshots } from '../lib/account-headshots.ts';
 import { mountCollabRecovery } from './tool-collab-recovery.ts';

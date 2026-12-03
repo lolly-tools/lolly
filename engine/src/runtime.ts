@@ -934,14 +934,14 @@ export async function createRuntime(
     // repaint is done. A run started in between keeps the waiters waiting.
     setTimeout(() => { if (!outstandingSeq) flushSettled(); }, 0);
   };
-  function runHook(
+  function invokeHook(
     name: keyof typeof HOOK_BUDGET_MS,
     invoke: (report?: HookReport) => unknown,
     onLate?: (patch: unknown) => void,
     // v1.228: a `ready` report ends the wait (see HookReportOpts). onInit only, and
     // only for a runtime created with `progressiveInit`.
     honourReady = false,
-  ): Promise<unknown> {
+  ): { sync: true; value: unknown } | { sync: false; promise: Promise<unknown> } {
     const budget = HOOK_BUDGET_MS[name];
     const started = Date.now();
     // Every onInit/onInput invocation - sync or async - supersedes earlier
@@ -970,14 +970,14 @@ export async function createRuntime(
         host.log('warn', `${name} ran ${elapsed}ms synchronously (budget ${budget}ms - sync hooks can't be preempted)`, { toolId: tool.manifest.id });
       }
       if (onLate) noteLanded(seq);
-      return Promise.resolve(out);
+      return { sync: true, value: out };
     }
     const p = Promise.resolve(out).then(patch => {
       finished = true;
       return onLate && seq !== hookRunSeq ? null : patch;
     }, error => { finished = true; throw error; });
     if (onLate) void p.then(() => noteLanded(seq), () => noteLanded(seq));
-    if (!onLate) return withTimeout(p, budget, tool.manifest.id);
+    if (!onLate) return { sync: false, promise: withTimeout(p, budget, tool.manifest.id) };
     // Keep listening for the real result once the caller has stopped waiting.
     const applyWhenDone = (): void => {
       p.then((patch) => {
@@ -986,7 +986,7 @@ export async function createRuntime(
         onLate(patch);
       }, () => { /* the timeout already told the story */ });
     };
-    return Promise.race([withTimeout(p, budget, tool.manifest.id), ready]).then((patch) => {
+    const promise = Promise.race([withTimeout(p, budget, tool.manifest.id), ready]).then((patch) => {
       // Ready before done: what the hook reported is already merged, and the rest
       // arrives through the same late path a budget overrun takes, without the error.
       if (patch !== 'ready') return patch;
@@ -998,16 +998,46 @@ export async function createRuntime(
       applyWhenDone();
       throw err;
     });
+    return { sync: false, promise };
+  }
+  function runHook(
+    name: keyof typeof HOOK_BUDGET_MS,
+    invoke: (report?: HookReport) => unknown,
+    onLate?: (patch: unknown) => void,
+    honourReady = false,
+  ): Promise<unknown> {
+    const res = invokeHook(name, invoke, onLate, honourReady);
+    return res.sync ? Promise.resolve(res.value) : res.promise;
   }
 
   const listeners = new Set<(state: RuntimeState) => void>();
-  // Hydrate ONCE per change, not once per subscriber: every listener gets the same
-  // immutable snapshot (both current subscribers are read-only). A two-subscriber
-  // editor (design, carousel-maker) otherwise ran a full template render twice.
+  // Hydrate lazily on read and cache per (model, extras, canvasSize) snapshot.
+  // Subscribers that only inspect model/notices never trigger Handlebars, and
+  // multiple readers of the same emission share one hydration result.
   // Declared above the hooks block because a LATE onInit patch (runHook's onLate)
   // has to re-emit; it only ever runs after mount, when getHydrated exists.
+  const makeState = (): RuntimeState => {
+    const snapModel = model;
+    const snapExtras = extras;
+    const snapCanvasSize = canvasSize;
+    const snapNotices = notices;
+    let snapHydrated: string | undefined;
+    return {
+      model: snapModel,
+      notices: snapNotices,
+      get hydrated(): string {
+        if (snapHydrated === undefined) {
+          snapHydrated = (snapModel === model && snapExtras === extras && snapCanvasSize === canvasSize)
+            ? getHydrated()
+            : hydrateSnapshot(snapModel, snapExtras, snapCanvasSize);
+        }
+        return snapHydrated;
+      },
+    };
+  };
   const emit = () => {
-    const state = { model, hydrated: getHydrated(), notices };
+    if (!listeners.size) return;
+    const state = makeState();
     listeners.forEach(fn => fn(state));
   };
   // Shared late-patch application for onInit/onInput: merge, then repaint.
@@ -1227,12 +1257,42 @@ export async function createRuntime(
     return resolvePaintBindings(html, tokenBindingsOf(model));
   }
 
-  function getHydrated(): string {
+  let hydratedCache: string | null = null;
+  let hydratedModel: InputModelItem[] | null = null;
+  let hydratedExtras: Record<string, unknown> | null = null;
+  let hydratedCanvasSize: CanvasSize | null = null;
+
+  function hydrateSnapshot(
+    snapModel: InputModelItem[],
+    snapExtras: Record<string, unknown>,
+    snapCanvasSize: CanvasSize,
+  ): string {
+    const ctx = (snapModel === model && snapExtras === extras)
+      ? templateContext()
+      : { ...modelToValues(snapModel), ...snapExtras };
+    const data = { canvasSize: snapCanvasSize };
     const pag = tool.manifest.render?.paginate;
-    const html = pag?.source ? hydratePaginated(pag.source) : bindPaint(hydrate(tool.template, templateContext(), { data: templateData() }));
+    const html = pag?.source
+      ? hydratePaginatedFor(pag.source, snapModel, ctx, data)
+      : resolvePaintBindings(hydrate(tool.template, ctx, { data }), tokenBindingsOf(snapModel));
     return tool.presentationSource && tool.trustClass !== 'remote-untrusted' && tool.trustClass !== 'sideloaded-consented'
       ? html + '<script data-tool-presentation>' + tool.presentationSource.replace(/<\/script/gi, '<\\/script') + '</script>'
       : html;
+  }
+
+  function getHydrated(): string {
+    if (
+      hydratedCache === null ||
+      hydratedModel !== model ||
+      hydratedExtras !== extras ||
+      hydratedCanvasSize !== canvasSize
+    ) {
+      hydratedCache = hydrateSnapshot(model, extras, canvasSize);
+      hydratedModel = model;
+      hydratedExtras = extras;
+      hydratedCanvasSize = canvasSize;
+    }
+    return hydratedCache;
   }
 
   // Engine-driven pagination (render.paginate): hydrate the template once per
@@ -1246,18 +1306,23 @@ export async function createRuntime(
   //                        cell - e.g. a data-cell="row:col" edit marker - even
   //                        when it renders only a subset of the columns)
   //   fields             - cells minus the first (the labelled body fields)
-  //   byColumn           - trimmed lower-cased column name → the row's cell, for
+  //   byColumn           - trimmed lower-cased column name -> the row's cell, for
   //                        by-name lookup ({{lookup page.byColumn "icon"}}); the
   //                        first matching column wins. Null-prototype, so a column
   //                        the user names "constructor" can't shadow a real key.
   // Zero rows (or a non-table source) still emits one page so the canvas is
   // never blank while the user is assembling their table.
-  function hydratePaginated(sourceId: string): string {
-    const base = templateContext();
-    const t = normalizeTableValue(model.find(i => i.id === sourceId)?.value);
+  function hydratePaginatedFor(
+    sourceId: string,
+    snapModel: InputModelItem[],
+    base: Record<string, unknown>,
+    data: Record<string, unknown>,
+  ): string {
+    const t = normalizeTableValue(snapModel.find(i => i.id === sourceId)?.value);
     const rows = t && t.rows.length ? t.rows : [[]];
     const columns = t?.columns ?? [];
     const count = rows.length;
+    const bindings = tokenBindingsOf(snapModel);
     return rows.map((row, index) => {
       const cells = columns.map((column, i) => ({ column, value: row[i] ?? '', col: i }));
       const byColumn: Record<string, string> = Object.create(null);
@@ -1269,7 +1334,7 @@ export async function createRuntime(
         index, number: index + 1, count,
         first: row[0] ?? '', cells, fields: cells.slice(1), byColumn,
       };
-      const body = bindPaint(hydrate(tool.template, { ...base, page }, { data: templateData() }));
+      const body = resolvePaintBindings(hydrate(tool.template, { ...base, page }, { data }), bindings);
       return `<section data-pdf-page class="lolly-page" data-page-index="${index}">${body}</section>`;
     }).join('');
   }
@@ -1307,8 +1372,16 @@ export async function createRuntime(
   let emojiChain: Promise<unknown> = Promise.resolve();
 
   // The last text the pass tested, so a repaint of the same words asks nothing twice.
+  // Non-text inputs (numbers, ranges, booleans, colours, vectors) cannot introduce
+  // new emoji when the template itself holds no literal emoji, so skip the DOM
+  // textContent walk on those slider/colour ticks.
+  const NON_TEXT_INPUT_TYPES = new Set(['number', 'range', 'boolean', 'color', 'vector']);
+  const templateMayHoldEmoji = emojiTextTrigger(tool.template);
   let emojiTextChecked: string | null = null;
   let emojiTextDraws = false;
+  let emojiTextDirty = true;
+  let emojiCheckedNode: unknown = null;
+  let emojiCheckedExtras: Record<string, unknown> | null = null;
 
   let emojiAssets: import('@lolly-tools/core/host-v1').AssetRef[] = [];
   let emojiStyleGeneration = 0;
@@ -1425,13 +1498,29 @@ export async function createRuntime(
     // no. Emoji-shaped text then asks the segmenter, the pass's own test, because a bare
     // warning sign or copyright sign in a template draws nothing and is worth no download.
     if (!(root as {querySelector?: (selector:string) => unknown}).querySelector?.('[data-emoji-tool-source]')) {
-      const text = root.textContent ?? '';
-      if (text !== emojiTextChecked) {
-        // Recorded after the await: a chunk that fails to load must not read as "no emoji".
-        emojiTextDraws = emojiTextTrigger(text) && (await import('./emoji-segment.ts')).textHoldsEmoji(text);
-        emojiTextChecked = text;
+      let draws = emojiTextDraws;
+      if (track) {
+        const canReuseCheck = root === emojiCheckedNode
+          && !emojiTextDirty
+          && emojiCheckedExtras === extras
+          && emojiTextChecked !== null;
+        if (!canReuseCheck) {
+          const text = root.textContent ?? '';
+          if (text !== emojiTextChecked) {
+            // Recorded after the await: a chunk that fails to load must not read as "no emoji".
+            emojiTextDraws = emojiTextTrigger(text) && (await import('./emoji-segment.ts')).textHoldsEmoji(text);
+            emojiTextChecked = text;
+          }
+          emojiCheckedNode = root;
+          emojiCheckedExtras = extras;
+          emojiTextDirty = false;
+        }
+        draws = emojiTextDraws;
+      } else {
+        const text = root.textContent ?? '';
+        draws = emojiTextTrigger(text) && (await import('./emoji-segment.ts')).textHoldsEmoji(text);
       }
-      if (!emojiTextDraws) {
+      if (!draws) {
         record(nothing);
         return { present: true, ...nothing };
       }
@@ -1787,24 +1876,31 @@ export async function createRuntime(
       // running stream without a camera stop/start - the grab loop just starts
       // producing frames at the new working edge. No-op unless currently live.
       if (liveResubscribe && id === tool.manifest.render?.liveMaxEdgeInput) liveResubscribe();
+      if (templateMayHoldEmoji || !priorType || !NON_TEXT_INPUT_TYPES.has(priorType)) emojiTextDirty = true;
       const seq = ++setInputSeq;
-      // Paint the keystroke immediately, BEFORE awaiting the onInput hook (which may
-      // do IndexedDB asset reads). Blocking the visible update on the hook made every
-      // keystroke feel laggy. A hook that rewrites the just-typed input (e.g. quote
-      // capitalisation) then triggers a one-frame correction on the re-emit below -
-      // acceptable per the perf plan; the FINAL state is always the post-hook value.
-      emit();
       const onInput = hooks?.onInput;
       if (onInput) {
         try {
-          const patch = await runHook('onInput', report => onInput({ id, value: flattenValue(value), model: modelForHooks(model), view: viewState, lang: hookLang, canvasSize, host, report }), applyLatePatch);
-          if (patch) {
-            ({ model, extras } = mergePatch(model, extras, patch, inputIds));
-            emit(); // re-emit with the hook's patch so the final state is correct
+          const run = invokeHook('onInput', report => onInput({ id, value: flattenValue(value), model: modelForHooks(model), view: viewState, lang: hookLang, canvasSize, host, report }), applyLatePatch);
+          if (run.sync) {
+            if (run.value) ({ model, extras } = mergePatch(model, extras, run.value, inputIds));
+            emit();
+          } else {
+            // Paint the keystroke immediately before awaiting an async onInput hook
+            // (e.g. IndexedDB reads or Worker IPC), then re-emit if a patch arrives.
+            emit();
+            const patch = await run.promise;
+            if (patch) {
+              ({ model, extras } = mergePatch(model, extras, patch, inputIds));
+              emit();
+            }
           }
         } catch (e) {
           host.log('warn', `onInput ${(e as Error).message}`, { toolId: tool.manifest.id });
+          emit();
         }
+      } else {
+        emit();
       }
       // Surface-aware marks (plan 291 W4): an edit that changes what a `?theme=auto` logo
       // or icon sits on re-picks it, off the critical path and superseded by a newer edit.
@@ -1884,6 +1980,9 @@ export async function createRuntime(
         applied.push({ id, value: flattenValue(after.value) });
       }
       if (!applied.length) return;
+      if (templateMayHoldEmoji || applied.some(a => !NON_TEXT_INPUT_TYPES.has(model.find(i => i.id === a.id)?.type ?? ''))) {
+        emojiTextDirty = true;
+      }
       const liveEdgeInput = tool.manifest.render?.liveMaxEdgeInput;
       if (liveResubscribe && liveEdgeInput && applied.some(a => a.id === liveEdgeInput)) liveResubscribe();
       const seq = ++setInputSeq;
@@ -1919,7 +2018,7 @@ export async function createRuntime(
 
     subscribe(fn) {
       listeners.add(fn);
-      fn({ model, hydrated: getHydrated(), notices });
+      fn(makeState());
       return () => listeners.delete(fn);
     },
 
@@ -2687,6 +2786,9 @@ export async function createRuntime(
       // removed from the document right after its render, and holding the node
       // here would keep the whole detached stage alive for nothing.
       emojiNode = null;
+      emojiCheckedNode = null;
+      emojiCheckedExtras = null;
+      emojiTextDirty = true;
       emojiListeners.clear();
       emojiArtwork.clear();
       try { hooks?.dispose?.(); } catch (e) { host.log('warn', `hook dispose ${(e as Error).message}`, { toolId: tool.manifest.id }); }

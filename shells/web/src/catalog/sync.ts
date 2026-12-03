@@ -39,6 +39,7 @@ import type { CompanionHost } from '../lib/design-system/companions.ts';
 import { readCompanionAssets } from '../lib/design-system/asset-scope.ts';
 import { viewingAs } from '../org/view-as.ts';
 import { offerSetAsideInstance } from '../lib/instance-set-aside-prompt.ts';
+import { readFullToolIndexJson, writeFullToolIndexJson } from './tool-index-cache.ts';
 
 /** One resolvable file for a catalog asset (an entry in an asset's `formats`).
  *  Structurally matches the bridge's AssetFormat so it flows into
@@ -370,7 +371,7 @@ async function syncVerifiedCatalog(host: SyncHost, onAssetsReady?: () => unknown
   const index = JSON.parse(snapshot.toolText) as ToolIndex;
   if (!Array.isArray(index.tools)) throw new Error('The signed tool index has no tools list.');
   const json = JSON.stringify(index);
-  try { toolIndexDidChange = localStorage.getItem('sbt-tool-index') !== json; localStorage.setItem('sbt-tool-index', json); } catch { /* The verified IDB snapshot is the durable copy. */ }
+  toolIndexDidChange = await writeFullToolIndexJson(json, index, { writeSlim: false });
   localizeToolIndex(index);
   window.__toolIndex = index;
   host.log('info', `Verified catalog: ${index.tools.length} tools`);
@@ -536,18 +537,46 @@ export function loadSlimToolIndex(): Promise<ToolIndex | null> {
   return slimPromise;
 }
 
+/**
+ * Hydrate window.__toolIndex from the IndexedDB full tool-index cache (migrating
+ * any legacy localStorage copy). Never throws; returns null on cache miss.
+ */
+export async function primeFullToolIndexFromCache(): Promise<ToolIndex | null> {
+  if (window.__toolIndex) return window.__toolIndex;
+  try {
+    const cached = await readFullToolIndexJson();
+    if (!cached || window.__toolIndex) return window.__toolIndex ?? null;
+    const primed = JSON.parse(cached) as ToolIndex;
+    if (!Array.isArray(primed?.tools)) return null;
+    localizeToolIndex(primed);
+    window.__toolIndex = primed;
+    return primed;
+  } catch {
+    return null;
+  }
+}
+
 async function syncTools(host: SyncHost): Promise<void> {
-  // Conditional (ETag) fetch, same as syncAssets. window.__toolIndex is primed
-  // from the localStorage copy at boot (main.ts) BEFORE this runs, so a 304 is
-  // safe - the already-loaded index stays and we skip the 116 KB download plus
-  // the re-stringify + synchronous localStorage rewrite. We keep the localStorage
-  // copy (rewritten only on a fresh 200) so the gallery can fall back offline.
+  // Conditional (ETag) fetch, same as syncAssets. Full index bytes live in
+  // IndexedDB (catalog/tool-index-cache.ts), while localStorage keeps at most
+  // the slim first-paint projection and ETag validators. On a 304 we hydrate
+  // window.__toolIndex from IndexedDB if boot has not already done so, or drop
+  // the stale validator and refetch if IndexedDB was cleared.
   for (let attempt = 0; attempt < CATALOG_FETCH_ATTEMPTS; attempt++) {
     // Refused (401/403) is not a failure to retry or to cover with the offline copy.
     if (catalogRefused()) return;
     try {
       const resp = await conditionalFetch(instancePath(`${CATALOG_BASE}/tools/index.json`), 'tool-index');
       if (!resp) {
+        if (!window.__toolIndex) {
+          const cached = await primeFullToolIndexFromCache();
+          if (!cached) {
+            // Validator survived in localStorage while IndexedDB was cleared:
+            // drop the stale validator and refetch unconditionally.
+            try { localStorage.removeItem(LS_PREFIX + 'tool-index'); } catch { /* ignore */ }
+            continue;
+          }
+        }
         host.log('info', 'Tool catalog unchanged (304)');
         return;
       }
@@ -556,16 +585,16 @@ async function syncTools(host: SyncHost): Promise<void> {
       // (catalog/integrity.ts). Throwing lands in the retry/offline path below.
       await assertToolIndexIntegrity(text);
       const index = JSON.parse(text) as ToolIndex;
-      // Cache the PRISTINE (English-keyed, every locale's overlay intact) index - 
+      // Cache the PRISTINE (English-keyed, every locale's overlay intact) index -
       // localizeToolIndex runs after, on the in-memory copy only, so a later
       // language switch (or a different device/session) always re-derives from
       // the untranslated source rather than a copy some other language baked in.
       const json = JSON.stringify(index);
       // Record whether the fetched bytes actually differ from the cached copy, reusing
       // this same stringify. boot()'s fast-path reads toolIndexChanged() instead of
-      // re-stringifying the 131 KB index twice on the pre-paint critical path. Must be
+      // re-stringifying the index twice on the pre-paint critical path. Must be
       // a content compare, not 200-vs-304: ETag-less hosts serve identical 200s.
-      try { toolIndexDidChange = localStorage.getItem('sbt-tool-index') !== json; localStorage.setItem('sbt-tool-index', json); } catch { /* quota */ }
+      toolIndexDidChange = await writeFullToolIndexJson(json, index);
       localizeToolIndex(index);
       window.__toolIndex = index;
       host.log('info', `Tool catalog: ${index.tools.length} tools`);
@@ -576,13 +605,10 @@ async function syncTools(host: SyncHost): Promise<void> {
         await delay(CATALOG_RETRY_BASE_MS * (attempt + 1));
         continue;
       }
-      // Every attempt failed - restore from localStorage cache if available.
+      // Every attempt failed - restore from IndexedDB cache if available.
       setOffline(true, e);
-      const cached = localStorage.getItem('sbt-tool-index');
-      if (cached) {
-        const offlineIndex = JSON.parse(cached) as ToolIndex;
-        localizeToolIndex(offlineIndex);
-        window.__toolIndex = offlineIndex;
+      const offlineIndex = await primeFullToolIndexFromCache();
+      if (offlineIndex) {
         host.log('info', 'Tool catalog loaded from cache (offline)');
       } else {
         host.log('warn', `Tool catalog fetch failed: ${(e as Error).message}`);

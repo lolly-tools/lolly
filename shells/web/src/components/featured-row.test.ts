@@ -135,7 +135,11 @@ test('the frame loop runs only while the fan moves, and the performance toggle f
   assert.equal(f.frames.size, 0, 'view controls cannot restart an effect while performance mode is on');
   setFlagMirror('perf-ui', false); applyPerfUi(false);
   assert.ok(f.mount.querySelector('.featured--coverflow'));
-  assert.ok(f.frames.size > 0);
+  assert.equal(f.frames.size, 0, 'a restored fan at rest schedules no idle frames');
+  f.viewport.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  assert.ok(f.frames.size > 0, 'input restarts the restored fan');
+  f.settle();
+  assert.equal(f.frames.size, 0, 'and settles back to zero frames at rest');
 });
 
 for (const fps of [30, 60, 120]) {

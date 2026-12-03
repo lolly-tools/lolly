@@ -9,6 +9,7 @@
  * gets "Only me" alone. Built with DOM APIs and textContent only, so no instance-
  * supplied group name ever reaches an HTML sink. Errors show inline, never alert().
  */
+import '../styles/parts/team-projects.css';
 import type { SessionSourceWriter, TeamProjectRef, TeamProjectVisibility } from '../lib/session-source.ts';
 import { tRaw } from '../i18n.ts';
 import { announce } from '../a11y.ts';

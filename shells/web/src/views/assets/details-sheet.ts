@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import '../../styles/parts/guide.css';
 import { closeButtonHtml } from '../../lib/close-button.ts';
 import { assetViewerKind } from '../../lib/asset-viewer-source.ts';
 import { mountAssetFormatViewer } from '../../components/asset-format-viewer.ts';

@@ -11,6 +11,7 @@
  *
  * Loaded on the first press of the palette button, with the picker itself.
  */
+import '../styles/parts/color-field.css';
 import '../styles/parts/welcome-colour-picker.css';
 import { t } from '../i18n.ts';
 import { mountBodyPopover, type BodyPopoverHandle } from './body-popover.ts';

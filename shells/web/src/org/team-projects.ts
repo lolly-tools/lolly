@@ -26,6 +26,7 @@
  * Restore project (`PATCH { archived: false }`). The modal's project list and the
  * Projects view's shared section (org/project-sharing.ts) both show the switch.
  */
+import '../styles/parts/team-projects.css';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { mountModal } from '../components/modal.ts';

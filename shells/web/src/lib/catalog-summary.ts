@@ -17,6 +17,7 @@
  * lib/category-icons.ts's near-identical glyphs.
  */
 
+import '../styles/parts/asset-shared.css';
 import { escape } from '../utils.ts';
 import { icon } from './icons.ts';
 import { instanceFetch, instancePath } from './instance.ts';

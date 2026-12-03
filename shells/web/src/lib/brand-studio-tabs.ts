@@ -13,6 +13,7 @@
  * the picker's storeUserUpload. Nothing here writes outside those funnels.
  */
 
+import '../styles/parts/asset-shared.css';
 import { closeButtonHtml } from './close-button.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { colorToHex, createTokenSet, isAlias, readColourRoles } from '@lolly/engine';

@@ -577,3 +577,16 @@ html[data-a11y-motion="reduce"] [data-body-popover],
 html[data-perf-ui] [data-body-popover] {
   transition: none;
 }
+
+/* Transparency checkerboard used by gallery default-value swatches and color pickers.
+   Literal greys: tokens.css says a transparency texture does not follow the theme. */
+.color-swatch--transparent {
+  background-image:
+    linear-gradient(45deg, #ccc 25%, transparent 25%),
+    linear-gradient(-45deg, #ccc 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ccc 75%),
+    linear-gradient(-45deg, transparent 75%, #ccc 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+  background-color: #fff;
+}

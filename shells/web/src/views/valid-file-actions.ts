@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** File actions retain the original file when moving between utilities. */
+import '../styles/parts/guide.css';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { setPendingUtility } from '../lib/utility-handoff.ts';
 import { saveReportCard } from './valid-report-card.ts';

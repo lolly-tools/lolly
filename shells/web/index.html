@@ -133,14 +133,12 @@
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" href="/icons/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  <!-- Preload the UI faces so they aren't discovered only after
-       app.css → @import fonts.css resolves (which causes a visible swap).
-       SUSE is the shell-served platform default on every profile, so these
-       cover every brand pack - before 2026-08-10 this was Outfit plus a
-       catalog-served SUSE that 404'd on any pack but brands/suse. Mono is
-       preloaded too: 34.5 KB of chrome type (code/number runs) that was
-       previously discovered only after the CSS parsed. crossorigin is
-       required for fonts.
+  <!-- Preload the primary UI face so it is not discovered only after
+       app.css -> @import fonts.css resolves (which causes a visible swap).
+       SUSE is the shell-served platform default on every profile, so this
+       covers every brand pack - before 2026-08-10 this was Outfit plus a
+       catalog-served SUSE that 404'd on any pack but brands/suse. crossorigin
+       is required for fonts.
 
        Write the hrefs with LITERAL brackets - the way the files on disk and
        fonts.css spell them. A preload only matches the request @font-face
@@ -158,10 +156,11 @@
        time so the built HTML and the built CSS name one identical string.
        The real cure is bracket-free filenames (plans/155 task 1.3) - see the
        blocker note on fontPreloadUrls().
-       Keep these two lines adjacent - brandChrome() in vite.config.js strips
-       the whole run for non-SUSE brands by matching `/fonts/SUSE`. -->
+       brandChrome() in vite.config.js strips this line for non-SUSE brands by
+       matching `/fonts/SUSE`. SUSEMono[wght].woff2 is not preloaded globally
+       here because the cold landing does not need it; main.ts adds it when a
+       route needs mono. -->
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/SUSE[wght].woff2" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/SUSEMono[wght].woff2" />
   <!-- The two CONDITIONAL catalog indexes - /catalog/tools/index.json and
        /catalog/assets/index.json - are deliberately NOT preloaded. Task 3.1 added
        a hint for the asset index and it was a pure loss both ways, traced in full
@@ -204,7 +203,7 @@
       try {
         if (window.__TAURI_INTERNALS__) return;
         if (sessionStorage.getItem('lolly-view-as')) return;
-        if ('sbt-tool-index' in localStorage || 'sbt-catalog:assets-index' in localStorage) return;
+        if ('sbt-tool-index' in localStorage || 'sbt-catalog:tool-index-slim' in localStorage || 'sbt-catalog:assets-index' in localStorage) return;
         if ('lolly:catalog-refused:same-origin' in localStorage) return;
         var u = '/catalog/assets/index.json?paged=1';
         var p = fetch(u, { credentials: 'same-origin' });
@@ -216,7 +215,7 @@
   <script id="lolly-slim-index-warm">
     (() => {
       try {
-        if ('sbt-tool-index' in localStorage) return;   // cached index → main.ts never fetches slim
+        if ('sbt-tool-index' in localStorage || 'sbt-catalog:tool-index-slim' in localStorage) return; // cached index -> main.ts never fetches slim
         if (sessionStorage.getItem('lolly-view-as')) return;
         // This instance refused its catalog last time (signed out, lib/catalog-access.ts):
         // loadSlimToolIndex will not adopt the answer, so asking again is only a 401.
@@ -228,8 +227,9 @@
       } catch (e) { /* storage or fetch blocked - the fetch just starts at boot instead */ }
     })();
   </script>
-  <link rel="stylesheet" href="/src/styles/app.css" />
   <!-- Apply saved theme before CSS paints to prevent flash of wrong theme.
+       Runs BEFORE the render-blocking stylesheet link so HTML parsing and
+       pre-paint setup do not stall on the stylesheet download.
        With no saved preference, seed from the OS colour scheme (mirrors
        initTheme in theme.js) so a dark-OS visitor gets no light flash. -->
   <script>
@@ -403,6 +403,7 @@
       } catch (e) { /* corrupt cache - boot JS re-derives it */ }
     })();
   </script>
+  <link rel="stylesheet" href="/src/styles/app.css" />
 
   <!-- No-JavaScript welcome. Lolly renders entirely client-side, so with scripting
        off the app can never boot. Rather than strand visitors on a permanent
@@ -641,12 +642,18 @@ transform-origin: 50% 50%;
 @keyframes lolly-spin{
   100%{transform:rotate(360deg)}
 }
-.lolly-icon{animation:lolly-go 3s ease infinite}
+.lolly-icon{animation:lolly-go 2.4s ease-in-out infinite}
 @keyframes lolly-go{
-   0%{filter:hue-rotate(15deg)}
-  50%{filter:hue-rotate(-15deg)}
-   100%{filter:hue-rotate(15deg)}
+  0%,100%{opacity:1}
+  50%{opacity:.78}
 }
+@media (prefers-reduced-motion: reduce){
+  .lolly-icon,.lolly-outer,.lolly-mid,.lolly-inner{animation:none}
+}
+html[data-a11y-motion="reduce"] .lolly-icon,
+html[data-a11y-motion="reduce"] .lolly-outer,
+html[data-a11y-motion="reduce"] .lolly-mid,
+html[data-a11y-motion="reduce"] .lolly-inner{animation:none}
     </style></svg>Loading…</p>
       <noscript>
         <section class="nojs" aria-label="Welcome to Lolly">

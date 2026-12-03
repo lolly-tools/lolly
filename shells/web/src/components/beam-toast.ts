@@ -82,6 +82,7 @@
  * double-escape a peer's name into `O&#39;Brien`.
  */
 
+import '../styles/parts/collab.css';
 import { escape } from '../utils.ts';
 import { announce } from '../a11y.ts';
 import { currentLang, loadNamespace, tRaw } from '../i18n.ts';

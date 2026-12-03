@@ -1,3 +1,4 @@
+@layer chrome {
 /* ─── Live collaboration - Projects live badge (plan 100 section 4.6, section 4.8; wave 1.5) ─
  *
  * This file owns exactly ONE presence surface: the small avatar-cluster + pulse
@@ -449,3 +450,4 @@ body:has(.tool-stage[data-design-layout="compact"] .collab-comments-panel:not([h
 
 .collab-settings-menu .profile-menu-item { justify-content: flex-start; text-align: start; }
 .collab-settings-menu .collab-comments-open svg { width: calc(16px * var(--a11y-fs)); height: calc(16px * var(--a11y-fs)); color: var(--ui-color-text-muted); }
+}

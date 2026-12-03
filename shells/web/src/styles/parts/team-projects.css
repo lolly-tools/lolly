@@ -1,3 +1,4 @@
+@layer chrome {
 /* Shared work uses the Projects card, folder, button, field and modal primitives. */
 .projects-shared { margin-block-end: var(--sp-7); }
 .projects-shared-head, .team-project-head, .team-project-actions, .team-project-identity {
@@ -129,3 +130,4 @@
 .project-browse a.share-access-name { color: inherit; text-decoration: none; }
 .project-browse a.share-access-name:hover, .project-browse a.share-access-name:focus-visible { text-decoration: underline; }
 .project-browse .share-access-row .btn { min-height: var(--ui-size-target); }
+}

@@ -4,6 +4,7 @@
  * (plan 76 milestone 4). Imported by views/tool-collab.ts only, so a tool with no live
  * document never loads this module.
  */
+import '../styles/parts/collab.css';
 import { collabSurface, revealCollabViewport } from '../lib/collab-surface.ts';
 import type { CollabParticipant, CollabSession } from '../lib/collab-session.ts';
 import type { PresenceState } from '../lib/collab-presence.ts';

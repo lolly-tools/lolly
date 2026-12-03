@@ -479,3 +479,67 @@ test('without progressiveInit a ready report is only a report: creation waits fo
     delete (globalThis as any).__lollyProgressSeen;
   }
 });
+
+test('synchronous onInput with derived patch emits once and hydrates lazily on read', async () => {
+  const { host } = logHost();
+  const tool = toolWith(
+    { onInput: true },
+    `function onInput({ value }) { return { note: 'derived:' + value }; }`,
+  );
+  const rt = await createRuntime(tool, host, {});
+  const emissions: string[] = [];
+  let modelOnlyCalls = 0;
+  rt.subscribe(() => { modelOnlyCalls++; });
+  rt.subscribe((s) => { emissions.push(s.hydrated); });
+  emissions.length = 0;
+  modelOnlyCalls = 0;
+
+  await rt.setInput('msg', 'next');
+  assert.equal(modelOnlyCalls, 1, 'synchronous onInput emits once, not twice');
+  assert.deepEqual(emissions, ['<b>next</b><i>derived:next</i>']);
+  // Repeated getHydrated() on unchanged state returns the exact cached string.
+  assert.equal(rt.getHydrated(), '<b>next</b><i>derived:next</i>');
+  rt.destroy();
+});
+
+test('non-text input change skips root.textContent scan in applyEmojiToDom', async () => {
+  const { host } = logHost();
+  const emojiHost = {
+    ...host,
+    emoji: {
+      sets: async () => [],
+      manifest: async () => null,
+      artwork: async () => null,
+      parseXml: () => null,
+    },
+  };
+  const tool = {
+    manifest: {
+      id: 'emoji-skip-test',
+      name: 'Emoji Skip Test',
+      version: '1.0.0',
+      render: { width: 100, height: 100 },
+      inputs: [
+        { id: 'title', type: 'text', default: 'plain' },
+        { id: 'size', type: 'number', default: 12 },
+      ],
+    },
+    template: '<p data-size="{{size}}">{{title}}</p>',
+  };
+  const rt = await createRuntime(tool as any, emojiHost as any, {});
+  let reads = 0;
+  const fakeNode = {
+    get textContent() { reads++; return 'plain'; },
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  };
+  await rt.applyEmojiToDom(fakeNode);
+  assert.equal(reads, 1, 'initial pass scans textContent once');
+  await rt.setInput('size', 24);
+  await rt.applyEmojiToDom(fakeNode);
+  assert.equal(reads, 1, 'numeric input change skips textContent scan');
+  await rt.setInput('title', 'updated');
+  await rt.applyEmojiToDom(fakeNode);
+  assert.equal(reads, 2, 'text input change re-scans textContent');
+  rt.destroy();
+});

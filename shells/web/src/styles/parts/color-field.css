@@ -1,3 +1,4 @@
+@layer chrome {
 /* SPDX-License-Identifier: MPL-2.0 */
 /* ═══ Colour picker (components/color-field.ts) ═══════════════════════════════
    Trigger, popover, colour-space tabs, per-space slider groups, dials, alpha,
@@ -1206,3 +1207,4 @@
 .color-swatches:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; }
 .color-field--palette .color-popover { padding: var(--sp-5); border: 1px solid hsl(var(--border)); }
 .color-field--palette .color-fine-toggle { min-height: var(--ui-size-target); }
+}

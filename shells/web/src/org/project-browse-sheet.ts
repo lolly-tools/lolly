@@ -7,6 +7,7 @@
  * Each row opens the project or adds it to the person's list ("pinned"); a hidden one
  * can be shown again. Nothing here changes who has access.
  */
+import '../styles/parts/team-projects.css';
 import { mountModal } from '../components/modal.ts';
 import { announce } from '../a11y.ts';
 import { tRaw } from '../i18n.ts';

@@ -13,6 +13,7 @@
  * surface that owns its Undo. A page unload before commit simply leaves the
  * data in place: the fail-safe direction.
  */
+import '../styles/parts/job-toast.css';
 import { getFloatCluster } from './float-cluster.ts';
 import { t } from '../i18n.ts';
 

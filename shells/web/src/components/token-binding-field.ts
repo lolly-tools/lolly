@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import './token-workspace.css';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { InputModelItem, InputValue } from '../../../../engine/src/inputs.ts';
 import { flattenValue } from '../../../../engine/src/inputs.ts';

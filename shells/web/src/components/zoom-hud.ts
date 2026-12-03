@@ -1,3 +1,4 @@
+import '../styles/parts/asset-shared.css';
 // SPDX-License-Identifier: MPL-2.0
 /**
  * mountZoomHud - the −/readout/+/Fit canvas zoom control, shared by the tool

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import '../styles/parts/collab.css';
 import { COMMENT_BODY_LIMIT, type CommentAnchor, type CommentMessage, type CommentThread } from '@lolly-tools/core/canvas-review-v1';
 import type { CanvasCommentsCapability, CommentPermissions } from '../lib/canvas-comments.ts';
 import { collabSurface } from '../lib/collab-surface.ts';

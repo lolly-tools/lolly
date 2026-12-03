@@ -32,6 +32,7 @@
  * Shift-click). The delegated mousedown + the anchor both outlive a re-render.
  */
 
+import '../styles/parts/asset-shared.css';
 import { nearestInDirection, type ArrowKey } from './arrow-nav.ts';
 import { playSelectTick } from './sfx.ts';
 

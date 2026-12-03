@@ -70,6 +70,7 @@
  * silhouette below.
  */
 
+import '../styles/parts/collab.css';
 import { injectStyleOnce } from '../lib/inject-style.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { collabLabelColor } from '../lib/collab-label-color.ts';

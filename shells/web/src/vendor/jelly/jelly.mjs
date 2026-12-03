@@ -553,6 +553,10 @@ class qt {
     const e = m((t - this.lastTime) / 1e3, 0, 0.033);
     this.lastTime = t;
     for (const i of this.active) {
+      if (!i.isConnected) {
+        this.active.delete(i);
+        continue;
+      }
       let s = !1;
       i.frameDt = e, i.colorEasing = !1;
       try {
@@ -2325,14 +2329,19 @@ class He extends L {
       return !1;
     const s = this.thumbX;
     this.reducedMotion ? (this.thumbX = this.thumbTarget, this.thumbXVelocity = 0) : [this.thumbX, this.thumbXVelocity] = E(this.thumbX, this.thumbXVelocity, this.thumbTarget, 300, 26, t);
+    const o = Math.abs(this.thumbTarget - this.thumbX) < 0.2 && Math.abs(this.thumbXVelocity) < 0.5;
+    if (o) {
+      this.thumbX = this.thumbTarget;
+      this.thumbXVelocity = 0;
+    }
     const r = Math.abs(this.thumbXVelocity);
-    r > 6 && (i.lean = Math.sign(this.thumbXVelocity)), i.leanAmount = this.reducedMotion ? 0 : Math.min(i.height * 0.34, r * 0.014), !this.reducedMotion && Math.abs(this.thumbX - s) > 0.01 && e.pulseAt(this.thumbX, -this.trackSize.height / 2, 0.02 * Math.min(3, r / 120)), e.update(t), i.update(t), this.clearCanvas(), this.paintBody(e, { fill: this.trackFill(), ring: this.focusRing(), easeKey: "track" }), this.paintBody(i, {
+    r > 6 && (i.lean = Math.sign(this.thumbXVelocity)), i.leanAmount = this.reducedMotion || o ? 0 : Math.min(i.height * 0.34, r * 0.014), !this.reducedMotion && !o && Math.abs(this.thumbX - s) > 0.01 && e.pulseAt(this.thumbX, -this.trackSize.height / 2, 0.02 * Math.min(3, r / 120)), e.update(t), i.update(t), this.clearCanvas(), this.paintBody(e, { fill: this.trackFill(), ring: this.focusRing(), easeKey: "track" }), this.paintBody(i, {
       fill: this.thumbFill(),
       cx: this.thumbX,
       easeKey: "thumb"
     });
-    const o = Math.abs(this.thumbTarget - this.thumbX) < 0.2 && Math.abs(this.thumbXVelocity) < 0.5;
-    return !(e.isResting() && i.isResting() && o) || this.pointerId != null;
+    const resting = e.isResting() && i.isResting() && o;
+    return !resting || this.pointerId != null;
   }
   // Lifecycle method: Fires when observed HTML attributes change dynamically
   attributeChangedCallback(t) {

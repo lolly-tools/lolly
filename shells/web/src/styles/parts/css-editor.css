@@ -1,3 +1,4 @@
+@layer chrome {
 /* css-editor.css - the shared CSS code editor (lib/css-code-editor.ts). Imported by
  * app.css with layer(chrome). The overlay trick needs the <textarea> and the <pre> to
  * share EXACTLY the same text metrics so tokens sit under the characters; every font /
@@ -170,5 +171,4 @@
   font: inherit;
   line-height: 1.5;
 }
-
-
+}

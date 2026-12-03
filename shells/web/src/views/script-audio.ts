@@ -20,6 +20,7 @@
  * to Your uploads rather than evaporating.
  */
 
+import '../styles/parts/asset-shared.css';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import '../styles/script-audio.css';   // async CSS chunk (lazy dialog - not on the landing)
 import { pcmToWavBlob } from '../lib/pcm-wav.ts';

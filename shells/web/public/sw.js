@@ -288,6 +288,7 @@ self.addEventListener('activate', event => {
 // answered by the browser's HTTP cache (or a 304 revalidation where the host sends
 // no-cache), so this does not download the files a second time.
 const BOOT_SET_MAX = 200;
+const BOOT_SET_CONCURRENCY = 6;
 const BOOT_SET_MESSAGE = 'lolly:boot-set';
 
 async function cacheBootSet(urls) {
@@ -301,20 +302,25 @@ async function cacheBootSet(urls) {
     if (!IMMUTABLE_PATTERNS.some(p => p.test(url.pathname))) continue;
     if (!wanted.includes(url.href)) wanted.push(url.href);
   }
-  await Promise.all(wanted.map(async href => {
-    // Any copy already stored, whichever request stored it, stays: never replace it.
-    if (await cache.match(href, IMMUTABLE_MATCH)) return;
-    try {
-      // No redirects: a build file that redirects (to a sign-in page, say) is not that file,
-      // and storing the page under the chunk's address would break every later load.
-      const response = await fetch(href, { credentials: 'same-origin', redirect: 'error' });
-      if (!response || !response.ok || response.redirected) return;
-      // A page (a sign-in screen a proxy put in place of the file) is never a build file or a font.
-      if (/text\/html/i.test(response.headers.get('content-type') || '')) return;
-      // Checked again: a page request may have stored a copy while this fetch ran, and that copy stays.
-      if (await cache.match(href, IMMUTABLE_MATCH)) return;
-      await cache.put(href, response);
-    } catch { /* offline, gone or redirected: the cache-first route fills it on the next real use */ }
+  let cursor = 0;
+  const workerCount = Math.min(BOOT_SET_CONCURRENCY, wanted.length);
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (cursor < wanted.length) {
+      const href = wanted[cursor++];
+      // Any copy already stored, whichever request stored it, stays: never replace it.
+      if (await cache.match(href, IMMUTABLE_MATCH)) continue;
+      try {
+        // No redirects: a build file that redirects (to a sign-in page, say) is not that file,
+        // and storing the page under the chunk's address would break every later load.
+        const response = await fetch(href, { credentials: 'same-origin', redirect: 'error' });
+        if (!response || !response.ok || response.redirected) continue;
+        // A page (a sign-in screen a proxy put in place of the file) is never a build file or a font.
+        if (/text\/html/i.test(response.headers.get('content-type') || '')) continue;
+        // Checked again: a page request may have stored a copy while this fetch ran, and that copy stays.
+        if (await cache.match(href, IMMUTABLE_MATCH)) continue;
+        await cache.put(href, response);
+      } catch { /* offline, gone or redirected: the cache-first route fills it on the next real use */ }
+    }
   }));
 }
 

@@ -71,6 +71,7 @@
  * would mean staging bytes for a consent sheet with nowhere to appear.
  */
 
+import '../styles/parts/collab.css';
 import { asBeamLane, beamInbound, createBeamSession } from './beam-session.ts';
 import type { BeamSendResult, BeamSession, BeamSinkFactory } from './beam-session.ts';
 import { mountBeamToast } from '../components/beam-toast.ts';

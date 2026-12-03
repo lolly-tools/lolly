@@ -20,6 +20,7 @@
  * user; the profile toggle mounts/unmounts it live. CSS lives in the shared
  * parts/job-toast.css (the same body-level floating cluster's sheet).
  */
+import '../styles/parts/job-toast.css';
 import { perfHudOn } from '../feature-flags.ts';
 import { tRaw } from '../i18n.ts';
 import { icon } from './icons.ts';

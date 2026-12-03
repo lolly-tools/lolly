@@ -12,6 +12,7 @@
  *     once per session, so the presenter knows which slides show a picture.
  * A kiosk never asks: its untrusted pages stay pictures.
  */
+import '../styles/parts/present.css';
 import { mountModal } from '../components/modal.ts';
 import { escape as esc, safeHref } from '../utils.ts';
 import { t } from '../i18n.ts';
