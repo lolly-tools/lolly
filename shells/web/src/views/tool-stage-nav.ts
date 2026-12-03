@@ -1479,14 +1479,18 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   }
 
   return {
-    viewState: () => ({ scale, x: tx, y: ty }),
+    viewState: () => glideTarget
+      ? { scale: glideTarget.scale, x: glideTarget.tx, y: glideTarget.ty }
+      : { scale, x: tx, y: ty },
     applyView(state) {
       if (![state.scale, state.x, state.y].every(Number.isFinite) || state.scale < .01 || state.scale > 1000 || Math.abs(state.x) > 1e7 || Math.abs(state.y) > 1e7) return;
       cancelGlide();
       scale = state.scale; tx = state.x; ty = state.y; contentFit = false; apply();
     },
     preserveView() {
-      const saved = { scale, tx, ty, contentFit, contentFloor };
+      const saved = glideTarget
+        ? { scale: glideTarget.scale, tx: glideTarget.tx, ty: glideTarget.ty, contentFit, contentFloor }
+        : { scale, tx, ty, contentFit, contentFloor };
       let restored = false;
       return () => {
         if (restored || destroyed) return;

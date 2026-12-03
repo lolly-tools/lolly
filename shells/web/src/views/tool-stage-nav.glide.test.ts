@@ -95,6 +95,7 @@ test('zoomBy glides over 190ms with cubic ease-out and engages onMotion', () => 
     assert.equal(starts, 1, 'motion starts when glide begins');
     assert.equal(ends, 0);
     assert.equal(transformOf(h.outer).scale, 1, 'holds starting pose until first animation frame');
+    assert.equal(h.nav.viewState().scale, 2, 'viewState reports the logical destination mid-glide');
 
     raf.tick(100); // t = 0
     assert.ok(Math.abs(transformOf(h.outer).scale - 1) < 1e-9);
@@ -125,6 +126,7 @@ test('a wheel gesture cancels an in-flight camera glide immediately', () => {
 
     raf.tick(300);
     assert.ok(Math.abs(transformOf(h.outer).scale - afterWheel) < 1e-9, 'cancelled glide never overwrites the wheel pose');
+    assert.ok(Math.abs(h.nav.viewState().scale - afterWheel) < 1e-9, 'viewState matches the interrupted pose after cancellation');
   } finally { h.teardown(); raf.restore(); }
 });
 
