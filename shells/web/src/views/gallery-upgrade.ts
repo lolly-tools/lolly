@@ -88,7 +88,7 @@ function readWindowFullIndex(): { tools: GalleryTool[] } | null {
 
 function runGalleryUpgrade(ctx: GalleryUpgradeContext): boolean {
   const fullSynced = readWindowFullIndex();
-  if (!fullSynced || !ctx.masonry || !ctx.masonry.isConnected) return false;
+  if (!fullSynced || !ctx.masonry?.isConnected) return false;
   if (ctx.visibleCats.length === 0) return false;
 
   const nextPresent = new Set(fullSynced.tools.map((tt) => tt.id));
@@ -130,7 +130,9 @@ function runGalleryUpgrade(ctx: GalleryUpgradeContext): boolean {
     ctx.toolById.set(tt.id, tt);
     ctx.nameById.set(tt.id, tt.name);
     ctx.orderById.set(tt.id, idx);
-    (ctx.grouped[tt.category ?? 'other'] ??= []).push(tt);
+    const catKey = tt.category ?? 'other';
+    if (!ctx.grouped[catKey]) ctx.grouped[catKey] = [];
+    ctx.grouped[catKey].push(tt);
   });
   if (ctx.hadFeatured !== (ctx.featuredCountNow() > 0)) return false;
 

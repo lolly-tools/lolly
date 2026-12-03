@@ -68,7 +68,7 @@ function scanJson(src: string): CodeRun[] {
       i = end;
       continue;
     }
-    if (/[{}\[\]:,]/.test(ch)) {
+    if (/[{}[\]:,]/.test(ch)) {
       pushRun(runs, 'op', ch);
       i++;
       continue;
@@ -105,7 +105,7 @@ function scanYamlValue(runs: CodeRun[], val: string): void {
       i = end;
       continue;
     }
-    if (/[{}\[\],]/.test(ch)) {
+    if (/[{}[\],]/.test(ch)) {
       pushRun(runs, 'op', ch);
       i++;
       continue;
@@ -198,7 +198,7 @@ function scanTs(src: string): CodeRun[] {
       i += word.length;
       continue;
     }
-    if (/[{}()\[\].,:;?!=<>+\-*/%&|^~]/.test(ch)) {
+    if (/[{}()[\].,:;?!=<>+\-*/%&|^~]/.test(ch)) {
       pushRun(runs, 'op', ch);
       i++;
       continue;

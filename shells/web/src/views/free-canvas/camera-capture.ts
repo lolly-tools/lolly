@@ -13,7 +13,7 @@ type Camera = { id: string; marker: HTMLElement; video: HTMLVideoElement | null;
 export function cameraCaptureOps(fc: FcCtx) {
   const cameras = new Map<string, Camera>();
   let observer: MutationObserver | null = null, resizeObserver: ResizeObserver | null = null, controls: HTMLElement | null = null;
-  let cleanups: Array<() => void> = [];
+  const cleanups: Array<() => void> = [];
   let raf = 0, closed = false, pointerActive = false, lastState = '', lastBounds = '';
   const supported = () => typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
   const available = () => Boolean(fc.designChrome && fc.addKinds.some(kind => kind.id === 'webcam') && supported());
