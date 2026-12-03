@@ -488,6 +488,8 @@ function catalogHost(profile: string) {
     tokens: {
       get: async (opts: { theme?: string } = {}) => createTokenSet(tokenDoc(), opts),
       themes: async () => createTokenSet(tokenDoc()).themes(),
+      // The web reader takes a pack's theme accents from the token document itself.
+      snapshot: async () => ({ document: tokenDoc() }),
     },
   };
 }

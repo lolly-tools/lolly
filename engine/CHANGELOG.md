@@ -8,6 +8,7 @@ Moved verbatim from the comment block that used to live in `src/index.ts`.
 
 ## 1.386.0
 
+- Rebrand leaves a colourway's restated roles (`color.colourway.*`) out of a design system's swatches, as it already leaves `color.role.*` and `color.chrome.*` out. A pack with colourways gave three generic inks, and a deck's body text could take the wrong one. The design system fingerprint of such a pack changes.
 - Guest-mark checks recognise Design's text-paint and picture-tile fields. A text outline extends the neighbour region by its stroke width; a distant styled layer no longer makes every mark unmeasurable. Tiled marks report their size and clear space as unmeasured because one picture rectangle cannot describe repeated copies. Tiled backgrounds do not claim full coverage. HostV1 is unchanged.
 
 ## 1.385.0

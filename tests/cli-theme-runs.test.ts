@@ -11,6 +11,10 @@ import { runDesignSession } from '../shells/cli/src/design-session.ts';
 import { buildDesignLolly } from '../packages/node-shell/src/rebrand/pipeline.ts';
 import { configureOutput, resetOutput } from '../shells/cli/src/output.ts';
 
+// These links are pinned on the starter design system, which states light and dark and no
+// colourway. A pack with colourways (SUSE) adds its default colourway to a named theme's link.
+process.env.LOLLY_PROFILE = 'lolly-start';
+
 const root = await mkdtemp(join(tmpdir(), 'lolly-theme-runs-'));
 after(() => rm(root, { recursive: true, force: true }));
 

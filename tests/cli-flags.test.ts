@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawn } from 'node:child_process';
 import type { ToolManifest } from '../engine/src/loader.ts';
+import { toolFile } from '../packages/node-shell/src/content-roots.ts';
 import { parseArgs } from '../shells/cli/src/args.ts';
 import { checkRunFlags, CLI_FLAGS, explicitInputValues, exportFailure, shadowedInputs, showToolInputsCli } from '../shells/cli/src/run.ts';
 import { checkRunInputs } from '../shells/cli/src/input-findings.ts';
@@ -20,6 +21,8 @@ const community = join(import.meta.dirname, '..', 'community');
 const manifests: ToolManifest[] = [];
 for (const dir of await readdir(community, { withFileTypes: true })) {
   if (!dir.isDirectory()) continue;
+  // A profile may leave a community tool out (`exclude` in profiles.json); the terminal cannot describe one.
+  try { if (!toolFile(dir.name, 'tool.json')) continue; } catch { continue; }
   try { manifests.push(JSON.parse(await readFile(join(community, dir.name, 'tool.json'), 'utf8')) as ToolManifest); }
   catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
 }

@@ -274,9 +274,15 @@ export function swatchesFromColors(colors: Record<string, string>): BrandSwatchV
 
 // ─── the snapshot ────────────────────────────────────────────────────────────
 
-/** A colour record without the themed role tokens (`color.role.*`) and the app chrome a pack states (`color.chrome.*`). */
+/**
+ * A colour record without the themed role tokens (`color.role.*`), the roles a
+ * colourway restates (`color.colourway.*`) and the app chrome a pack states
+ * (`color.chrome.*`). A colourway's `text` is the same use as `color.semantic.text`
+ * under another choice, so filing each as a swatch gave one design system three
+ * generic inks.
+ */
 function withoutRoleTokens(record: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(Object.entries(record ?? {}).filter(([path]) => !path.startsWith('color.role.') && !path.startsWith('color.chrome.')));
+  return Object.fromEntries(Object.entries(record ?? {}).filter(([path]) => !path.startsWith('color.role.') && !path.startsWith('color.colourway.') && !path.startsWith('color.chrome.')));
 }
 
 /** A copy of a string record with its keys in code-unit order. */
