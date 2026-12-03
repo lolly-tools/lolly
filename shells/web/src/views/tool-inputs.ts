@@ -218,63 +218,13 @@ export const asStr = (v: InputValue | undefined): string | undefined =>
 // The canvas still updates live via contentEl.innerHTML in the subscriber.
 export let _sliderDragging = false;
 
-interface InputCoalescer {
-  schedule(id: string, commit: () => void): void;
-  flush(id?: string): void;
-  drop(id: string): void;
-}
-
-const panelCoalescers = new WeakMap<HTMLElement, InputCoalescer>();
-
-// Coalesce high-rate slider/pointer/text/table ticks to at most one
-// runtime.setInput per animation frame, while flushing synchronously on
-// change/commit/blur so undo and test semantics hold. Falls back to
-// synchronous dispatch when requestAnimationFrame is unavailable.
-function createInputCoalescer(): InputCoalescer {
-  const pending = new Map<string, () => void>();
-  let raf = 0;
-  const runAll = (): void => {
-    raf = 0;
-    const fns = [...pending.values()];
-    pending.clear();
-    for (const fn of fns) fn();
-  };
-  return {
-    schedule(id, commit) {
-      if (typeof requestAnimationFrame !== 'function') {
-        commit();
-        return;
-      }
-      pending.set(id, commit);
-      if (!raf) raf = requestAnimationFrame(runAll);
-    },
-    flush(id) {
-      if (id !== undefined) {
-        const fn = pending.get(id);
-        if (!fn) return;
-        pending.delete(id);
-        if (!pending.size && raf) {
-          cancelAnimationFrame(raf);
-          raf = 0;
-        }
-        fn();
-        return;
-      }
-      if (raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      }
-      runAll();
-    },
-    drop(id) {
-      pending.delete(id);
-      if (!pending.size && raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      }
-    },
-  };
-}
+import {
+  bindCoalescedFlush,
+  resetPanelCoalescer,
+  wireCoalescedBlockField,
+  wireCoalescedNativeControl,
+  type InputCoalescer,
+} from './tool-inputs-coalescer.ts';
 
 // Active block drag-reorder gesture: { inputId, from } while a block's header is
 // being dragged to a new position. Module-scoped so it survives the closure of a
@@ -972,9 +922,7 @@ export function renderInputs(
     restored?.focus(); // number inputs expose no caret to restore
   }
 
-  panelCoalescers.get(el)?.flush();
-  const coalescer = createInputCoalescer();
-  panelCoalescers.set(el, coalescer);
+  const coalescer = resetPanelCoalescer(el);
 
   el.querySelectorAll<HTMLElement>('[data-input-id]').forEach((control) => {
     const id = control.dataset.inputId!;
@@ -1232,8 +1180,7 @@ export function renderInputs(
         inner.addEventListener('input', () =>
           coalescer.schedule(id, () => runtime.setInput(id, (control as unknown as { value: string }).value))
         );
-        inner.addEventListener('change', () => coalescer.flush(id));
-        inner.addEventListener('blur', () => coalescer.flush(id));
+        bindCoalescedFlush(inner, coalescer, id);
       }
       return;
     }
@@ -1242,25 +1189,7 @@ export function renderInputs(
     // (Excel/Sheets/Numbers) instead of the delimiter-guessing plain-text form.
     if (control.tagName === 'TEXTAREA') installTablePaste(control as HTMLTextAreaElement);
 
-    control.addEventListener('input', (e) => {
-      if (e.target !== control) return; // block fields bubble up - ignore them here
-      const ctl = control as HTMLInputElement;
-      const value = ctl.type === 'checkbox' ? ctl.checked : ctl.value;
-      if (ctl.type === 'checkbox' || control.tagName === 'SELECT') {
-        coalescer.drop(id);
-        runtime.setInput(id, value);
-      } else {
-        coalescer.schedule(id, () => runtime.setInput(id, value));
-      }
-    });
-    control.addEventListener('change', (e) => {
-      if (e.target === control) coalescer.flush(id);
-    });
-    control.addEventListener('blur', () => coalescer.flush(id));
-    if ((control as HTMLInputElement).type === 'range') {
-      control.addEventListener('pointerup', () => coalescer.flush(id));
-      control.addEventListener('pointercancel', () => coalescer.flush(id));
-    }
+    wireCoalescedNativeControl(control, id, (k, v) => runtime.setInput(k, v), coalescer);
   });
 
   mountCurvePlots(el, panelModel);
@@ -1449,31 +1378,7 @@ export function renderInputs(
       runtime.setInput(blockId, arr);
       onDirty?.(blockId);
     };
-    const blockIdForFlush = field.dataset.fieldId!.split(':')[0]!;
-    field.addEventListener(isJellySwitch ? 'change' : 'input', () => {
-      // A number field mid-decimal - "1." or just "." - reports value="" with
-      // validity.badInput. Committing that empties the model, which re-renders
-      // the panel (blocks always take the full rebuild path) and wipes the
-      // trailing "." the user is about to complete, so "1.2" lands as "12".
-      // Hold off until the value parses; the field keeps showing the in-progress
-      // text on its own, and the spinner arrows still commit valid steps. badInput
-      // is never true for text/textarea/select, so this only ever guards numbers.
-      if (!isJellySwitch && field.validity?.badInput) return;
-      if (isJellySwitch || field.type === 'checkbox' || field.tagName === 'SELECT') {
-        coalescer.drop(blockIdForFlush);
-        commitBlockField();
-      } else {
-        coalescer.schedule(blockIdForFlush, commitBlockField);
-      }
-    });
-    if (!isJellySwitch) {
-      field.addEventListener('change', () => coalescer.flush(blockIdForFlush));
-      field.addEventListener('blur', () => coalescer.flush(blockIdForFlush));
-      if (field.type === 'range') {
-        field.addEventListener('pointerup', () => coalescer.flush(blockIdForFlush));
-        field.addEventListener('pointercancel', () => coalescer.flush(blockIdForFlush));
-      }
-    }
+    wireCoalescedBlockField(field, field.dataset.fieldId!.split(':')[0]!, isJellySwitch, coalescer, commitBlockField);
   });
 
   // Table inputs - the whole grid is visible DOM, so every commit re-reads it
@@ -1594,8 +1499,7 @@ export function renderInputs(
             maybePromote(cell);
             coalescer.schedule(tid, () => commit(read()));
           });
-          cell.addEventListener('change', () => coalescer.flush(tid));
-          cell.addEventListener('blur', () => coalescer.flush(tid));
+          bindCoalescedFlush(cell, coalescer, tid);
         });
         wireEmojiCells(root, host, runtime, (btn, emoji) => {
           btn.value = emoji;
@@ -3771,8 +3675,7 @@ function setupVectorControl(
 
   nums.forEach((el) => {
     el.addEventListener('input', () => coalescer.schedule(id, commit));
-    el.addEventListener('change', () => coalescer.flush(id));
-    el.addEventListener('blur', () => coalescer.flush(id));
+    bindCoalescedFlush(el, coalescer, id);
   });
 
   // The whole field is the scrub surface, not just the symbol - drag anywhere on

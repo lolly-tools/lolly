@@ -21,17 +21,17 @@
   ],
   "modules": {
     "shells/web/src/bridge/export-svg-walker.ts": {
-      "lines": 1876,
+      "lines": 1883,
       "largestFunctionLines": 1619,
       "importFanIn": 7,
-      "importFanOut": 24,
+      "importFanOut": 26,
       "typeEscapes": 17
     },
     "shells/web/src/bridge/export.ts": {
       "lines": 3565,
       "largestFunctionLines": 626,
       "importFanIn": 26,
-      "importFanOut": 80,
+      "importFanOut": 83,
       "typeEscapes": 37
     },
     "shells/web/src/bridge/sequence-render.ts": {
@@ -80,14 +80,14 @@
       "lines": 1548,
       "largestFunctionLines": 2002,
       "importFanIn": 1,
-      "importFanOut": 34,
+      "importFanOut": 35,
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1833,
+      "lines": 1828,
       "largestFunctionLines": 1704,
       "importFanIn": 1,
-      "importFanOut": 75,
+      "importFanOut": 76,
       "typeEscapes": 8
     },
     "shells/web/src/views/music-studio.ts": {
@@ -105,7 +105,7 @@
       "typeEscapes": 3
     },
     "shells/web/src/views/present-mode.ts": {
-      "lines": 1532,
+      "lines": 1533,
       "largestFunctionLines": 1651,
       "importFanIn": 2,
       "importFanOut": 20,
@@ -119,10 +119,10 @@
       "typeEscapes": 8
     },
     "shells/web/src/views/tool-inputs.ts": {
-      "lines": 2776,
-      "largestFunctionLines": 2036,
+      "lines": 2789,
+      "largestFunctionLines": 2029,
       "importFanIn": 8,
-      "importFanOut": 48,
+      "importFanOut": 49,
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {

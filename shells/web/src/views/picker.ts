@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-import '../styles/parts/asset-shared.css';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { savedSessionEmbedUrl } from './picker-session-embed.ts';
 import { readRecentAssets, recordRecentAsset, readTabMemory, recordTabMemory } from '../lib/picker-memory.ts';

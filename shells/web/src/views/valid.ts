@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-import '../styles/parts/guide.css';
 import { handleVerifyFileAction } from './valid-file-actions.ts';
 import { mountProductionVerify } from './valid-production.ts';
 import { forensicPanelHtml, mountForensicVerify } from './valid-forensics.ts';
