@@ -96,8 +96,8 @@ for (const manifest of manifests) {
   }
 }
 
-// Read all root documentation pages, including shared tool guides such as the
-// partner page. Commands with external data are listed with a specific reason.
+// Read the inline inputs in every documented command. File contents and shell
+// redirection belong to the CLI's file-loading tests, so no example needs disk data here.
 function commandWords(command: string): string[] {
   const words: string[] = [];
   let word = '', quote = '', started = false;
@@ -112,6 +112,13 @@ function commandWords(command: string): string[] {
       else word += char;
     } else if (char === '"' || char === "'") {
       quote = char; started = true;
+    } else if (char === '<' && word.endsWith('=')) {
+      const end = command.indexOf('>', i + 1);
+      assert.ok(end > i + 1, 'unfinished documentation placeholder');
+      word += command.slice(i + 1, end); started = true; i = end;
+    } else if (char === '<' && !started) {
+      assert.match(command.slice(i + 1), /^\s*\S+\s*$/, 'input redirection names one file');
+      break;
     } else if (/\s/.test(char)) {
       if (started) words.push(word);
       word = ''; started = false;
@@ -125,6 +132,14 @@ function commandWords(command: string): string[] {
   return words;
 }
 
+test('documentation commands retain inline values around placeholders and input redirection', () => {
+  assert.deepEqual(commandWords('lolly run logo-wall --logos-from=<address or folder> --gap=12'),
+    ['lolly', 'run', 'logo-wall', '--logos-from=address or folder', '--gap=12']);
+  assert.deepEqual(commandWords('lolly run qr-code --inputs=- --url="https://example.com/?x=<value>" < inputs.json'),
+    ['lolly', 'run', 'qr-code', '--inputs=-', '--url=https://example.com/?x=<value>']);
+  assert.throws(() => commandWords('lolly run qr-code; unexpected'), /shell expansion/);
+});
+
 const docs = new URL('../docs/', import.meta.url);
 const byId = new Map(manifests.map(manifest => [manifest.id, manifest]));
 for (const page of (await readdir(docs)).filter(name => name.endsWith('.md')).sort()) {
@@ -136,18 +151,8 @@ for (const page of (await readdir(docs)).filter(name => name.endsWith('.md')).so
       const manifest = byId.get(match[1]!);
       if (!manifest) continue;
       const line = text.slice(0, snippet.index).split('\n').length;
-      test(`${manifest.id}: docs/${page}:${line} example ${match.index} has no input findings`, t => {
-        let args: ReturnType<typeof parseArgs>;
-        try { args = parseArgs(commandWords(match[0]), { strictValues: true }); }
-        catch (error) { t.skip(`${manifest.id}: ${error instanceof Error ? error.message : String(error)}`); return; }
-        const dependencies = Object.entries(args.flags).filter(([key]) =>
-          ['inputs', 'document', 'file'].includes(key) || /-(?:data|file|files|from)$/.test(key));
-        if (args.positionals.length > 3 || dependencies.length) {
-          t.skip(`${manifest.id}: needs example files or a published brand page (${[...args.positionals.slice(3), ...dependencies.map(([key, value]) => `--${key}=${value}`)].join(', ')})`);
-          return;
-        }
-        const fileInput = manifest.inputs.find(input => input.type === 'file' && args.flags[input.id]);
-        if (fileInput) { t.skip(`${manifest.id}: needs local file --${fileInput.id}=${args.flags[fileInput.id]}`); return; }
+      test(`${manifest.id}: docs/${page}:${line} example ${match.index} has no inline input findings`, () => {
+        const args = parseArgs(commandWords(match[0]), { strictValues: true });
         const values = parseUrlState(new URLSearchParams(args.flags).toString(), manifest).values;
         Object.assign(values, explicitInputValues(args.flags, manifest, { rejectUnknown: true }));
         check(manifest, values);
