@@ -2188,11 +2188,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
         } as Parameters<typeof initDocEditor>[0]);
         const prevCleanup = viewEl._cleanup;
         viewEl._cleanup = () => {
-          try {
-            dc.destroy(holdUntilGone(stageEl)); // the page stays whole while the view fades
-          } catch (e) {
-            console.error(e);
-          }
+          try { dc.destroy(holdUntilGone(stageEl)); } catch (e) { console.error(e); }
           prevCleanup?.();
         };
       })
