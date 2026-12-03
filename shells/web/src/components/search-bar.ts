@@ -341,6 +341,7 @@ export function initSearchBar(): void {
  * flag flips since the last render.
  */
 export function applySearchBarRoute(nextMode: FooterMode, nextRouteName: string): void {
+  const prevMode = mode;
   // A hold covers a remount of the same browse route only. Any other transition
   // (another route, or the bar hiding behind the WebGPU card) resets the bar as
   // the release that the hold skipped would have.
@@ -351,12 +352,14 @@ export function applySearchBarRoute(nextMode: FooterMode, nextRouteName: string)
   }
   mode = nextMode;
   routeName = nextRouteName;
+  const persistOverFade = prevMode === 'search' && nextMode === 'search';
   if (remountHold) {
     // The same view claims the bar again in a moment: leave the field, any armed
     // keystroke and the overlay exactly as they are.
     if (!footerEl) return;
     if (jellyActive() !== renderedJelly || activeViewToggleKeys().join(',') !== renderedKeys) render({ keepField: true });
     footerEl.hidden = mode !== 'search';
+    footerEl.toggleAttribute('data-persist-over-fade', persistOverFade);
     viewEl()?.classList.toggle('has-search-footer', mode === 'search');
     setViewToggleActive(viewsNav(), activeTabForRoute(nextRouteName), { scope: 'footer' });
     syncSearchOpen();
@@ -379,6 +382,7 @@ export function applySearchBarRoute(nextMode: FooterMode, nextRouteName: string)
   if (!footerEl) return;
   if (jellyActive() !== renderedJelly || activeViewToggleKeys().join(',') !== renderedKeys) render();
   footerEl.hidden = mode !== 'search';
+  footerEl.toggleAttribute('data-persist-over-fade', persistOverFade);
   viewEl()?.classList.toggle('has-search-footer', mode === 'search');
   setViewToggleActive(viewsNav(), activeTabForRoute(nextRouteName), { scope: 'footer' });
   syncSearchOpen();

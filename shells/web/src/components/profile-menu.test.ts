@@ -75,10 +75,16 @@ test('click opens the menu with the consolidated rows', async () => {
   const verify = el!.querySelector<HTMLAnchorElement>('[data-act="verify"]');
   assert.ok(verify, 'Verify row present');
   assert.equal(verify!.getAttribute('href'), '#/verify');
+  assert.ok(verify!.querySelector('svg'), 'Verify carries its house icon');
   const docs = el!.querySelector<HTMLAnchorElement>('[data-act="docs"]');
   assert.ok(docs, 'Docs row present');
   assert.match(docs!.getAttribute('href') ?? '', /^#\/docs\/index/);
-  assert.ok(el!.querySelector('[data-act="settings"]'), 'Settings row still present');
+  assert.ok(docs!.querySelector('svg'), 'Docs carries its house icon');
+  const settings = el!.querySelector<HTMLAnchorElement>('[data-act="settings"]');
+  assert.ok(settings, 'Settings row still present');
+  assert.ok(settings!.querySelector('svg'), 'Settings carries its house icon');
+  assert.notEqual(verify!.querySelector('svg')!.innerHTML, settings!.querySelector('svg')!.innerHTML, 'Verify and Settings use distinct icons');
+  assert.notEqual(docs!.querySelector('svg')!.innerHTML, settings!.querySelector('svg')!.innerHTML, 'Docs and Settings use distinct icons');
   // Clicking Open closes the menu without stealing focus back to the trigger.
   let openHookSaw = false;
   const onCapture = (e: Event) => { if ((e.target as Element)?.closest('[data-open-file]')) openHookSaw = true; };

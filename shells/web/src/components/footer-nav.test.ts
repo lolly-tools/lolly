@@ -1,19 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * The bottom bar's FIRST-RUN LABEL WINDOW (plans/163 F11).
+ * The shared bottom bar's markup contract.
  *
- * On a phone the four nav buttons collapse to bare glyphs. footerNav() marks the
- * bar `data-first-run` while the privacy notice is still unacknowledged, and
- * gallery.css shows each button's name underneath for exactly that window. The
- * markup gate is what this pins - open both ways, because the point of the fix is
- * that the steady-state bar goes back to being the quiet one:
- *   - unacknowledged  → the attribute is present (labels can show)
- *   - acknowledged    → the attribute is gone, and the markup matches what the bar
- *                       rendered before the fix (the four labels stay in the DOM
- *                       either way; only the attribute moves)
+ * Open, Settings, Verify and Docs now live in components/profile-menu.ts, so
+ * footerNav() renders only the mobile browse view toggle (.gallery-footer-views,
+ * hidden above 640px) and the shared search box.
  *
  * Run directly:
- *   node --import ../../../../tests/css-stub.mjs --test shells/web/src/components/footer-nav.test.ts
+ *   node --import ./tests/css-stub.mjs --test shells/web/src/components/footer-nav.test.ts
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,27 +18,19 @@ globalThis.window = dom.window as unknown as typeof globalThis.window;
 globalThis.document = dom.window.document;
 globalThis.localStorage = dom.window.localStorage;
 
-const { footerNav } = await import('./footer-nav.ts');
-const { ackPrivacyNotice } = await import('../views/privacy-notice.ts');
+const { footerNav, gallerySearchBox } = await import('./footer-nav.ts');
 
-test('first-run window: the bar is marked while the privacy notice is unacknowledged', () => {
-  localStorage.clear();
-  const html = footerNav({ searchHtml: '' });
-  assert.match(html, /<footer class="gallery-footer" data-first-run>/);
-  // All four names are in the markup for the CSS to reveal.
-  for (const name of ['Open', 'Settings', 'Verify', 'Docs']) {
-    assert.ok(html.includes(`<span class="gallery-nav-label">${name}</span>`), `missing label: ${name}`);
-  }
-});
-
-test('window closed: acknowledging the notice drops the attribute, nothing else', () => {
-  localStorage.clear();
-  const firstRun = footerNav({ searchHtml: '' });
-  ackPrivacyNotice();
-  const steady = footerNav({ searchHtml: '' });
-  assert.doesNotMatch(steady, /data-first-run/);
-  // The ONLY difference between the two renders is the attribute.
-  assert.equal(firstRun.replace(' data-first-run>', '>'), steady);
+test('bottom bar omits Open, Settings, Verify and Docs (moved to profile menu)', () => {
+  const html = footerNav({ searchHtml: gallerySearchBox({ placeholder: 'Search', ariaLabel: 'Search' }) });
+  const wrap = dom.window.document.createElement('div');
+  wrap.innerHTML = html;
+  const footer = wrap.querySelector('footer.gallery-footer')!;
+  assert.ok(footer, 'renders footer.gallery-footer');
+  assert.equal(footer.querySelector('[data-open-file]'), null, 'Open moved to profile menu');
+  assert.equal(footer.querySelector('a[href="#/settings"]'), null, 'Settings moved to profile menu');
+  assert.equal(footer.querySelector('a[href="#/verify"]'), null, 'Verify moved to profile menu');
+  assert.equal(footer.querySelector('a[href^="#/docs"]'), null, 'Docs moved to profile menu');
+  assert.ok(footer.querySelector('.gallery-search-wrap'), 'keeps the shared search box');
 });
 
 test('bottom bar includes the mobile browse view toggle with active tab state', () => {
