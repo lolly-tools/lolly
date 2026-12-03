@@ -8,8 +8,7 @@
     "H5": 1
   },
   "shells/web/src/components/beam-toast.css": {
-    "H4": 2,
-    "H5": 1
+    "H4": 1
   },
   "shells/web/src/components/prepare/prepare.css": {
     "H5": 1
@@ -53,11 +52,11 @@
     "H4": 1
   },
   "shells/web/src/styles/parts/base.css": {
-    "H4": 4
+    "H4": 1
   },
   "shells/web/src/styles/parts/brand-studio.css": {
     "H4": 5,
-    "H5": 6
+    "H5": 3
   },
   "shells/web/src/styles/parts/collab.css": {
     "H4": 1
@@ -82,10 +81,6 @@
   },
   "shells/web/src/styles/parts/deck-editor.css": {
     "H4": 4,
-    "H5": 1
-  },
-  "shells/web/src/styles/parts/design-guides.css": {
-    "H4": 1,
     "H5": 1
   },
   "shells/web/src/styles/parts/dialogs.css": {
@@ -114,14 +109,14 @@
     "H5": 5
   },
   "shells/web/src/styles/parts/gallery.css": {
-    "H4": 9,
+    "H4": 8,
     "H5": 2
   },
   "shells/web/src/styles/parts/instance-sheet.css": {
     "H5": 1
   },
   "shells/web/src/styles/parts/job-toast.css": {
-    "H4": 2
+    "H4": 1
   },
   "shells/web/src/styles/parts/motion-path.css": {
     "H4": 1
@@ -198,7 +193,7 @@
   },
   "shells/web/src/styles/parts/valid.css": {
     "H4": 12,
-    "H5": 8
+    "H5": 7
   },
   "shells/web/src/styles/parts/welcome.css": {
     "H5": 1

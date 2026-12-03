@@ -467,7 +467,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
       notifyZoom();
       return;
     }
-    const p = 1 - Math.pow(1 - t, 3);
+    const p = 1 - (1 - t) ** 3;
     scale = glideFrom.scale + (glideTarget.scale - glideFrom.scale) * p;
     tx = glideFrom.tx + (glideTarget.tx - glideFrom.tx) * p;
     ty = glideFrom.ty + (glideTarget.ty - glideFrom.ty) * p;

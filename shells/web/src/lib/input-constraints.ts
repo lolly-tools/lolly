@@ -6,6 +6,10 @@
  * share. Pure: no DOM, no engine runtime.
  */
 import type { InputSpec, SelectOption } from '../../../../engine/src/inputs.ts';
+import type { InputSpec as CoreInputSpec, SelectOption as CoreSelectOption } from '@lolly-tools/core';
+
+/** Either the engine's input spec or the SDK's manifest input spec. */
+export type ConstraintInput = InputSpec | CoreInputSpec;
 
 /** The constraint fields captured for a bulk-compatibility signature. */
 interface ConstraintSig {
@@ -13,9 +17,7 @@ interface ConstraintSig {
   min?: number | null;
   max?: number | null;
   step?: number | null;
-  /** Tracks InputSpec's own union rather than restating it, so widening the
-   *  manifest's display variants can't silently drift from this signature. */
-  display?: InputSpec['display'] | null;
+  display?: string | null;
   maxLength?: number | null;
   options?: string[];
   palette?: string | null;
@@ -27,7 +29,7 @@ interface ConstraintSig {
  * Different signatures (e.g. one tool clamps a number 0–100, another 0–10) ⇒
  * the header is not actionable and each cell is edited with its own rules.
  */
-export function constraintSignature(input: InputSpec): string {
+export function constraintSignature(input: ConstraintInput): string {
   const t = input.type;
   const sig: ConstraintSig = { type: t };
   switch (t) {
@@ -54,6 +56,6 @@ export function constraintSignature(input: InputSpec): string {
 }
 
 /** Normalize a select option (string | {value,label}) to its value. */
-export function optionValue(opt: SelectOption | string): string {
+export function optionValue(opt: SelectOption | CoreSelectOption | string): string {
   return opt && typeof opt === 'object' ? opt.value : opt;
 }

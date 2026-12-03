@@ -8,8 +8,8 @@ import { addArtboardChoice, designVariants, makeDesignInput, newDesignToolDraft 
 import type { ToolManifest } from '../../../../../engine/src/loader.ts';
 
 /** Lolly Design's manifest as Batch reads it: a few of its own inputs and three formats. */
-export const DESIGN_MANIFEST = {
-  id: 'design', name: 'Design', version: '1.0.0',
+export const DESIGN_MANIFEST: ToolManifest = {
+  id: 'design', name: 'Design', version: '1.0.0', engineVersion: '^1.0.0', status: 'official',
   render: { width: 1920, height: 1080, formats: ['png', 'svg', 'pdf'] },
   inputs: [
     { id: 'background', label: 'Background', type: 'color' },
@@ -18,7 +18,7 @@ export const DESIGN_MANIFEST = {
     { id: 'boxes', label: 'Layers', type: 'blocks' },
     { id: 'pages', label: 'Pages', type: 'blocks' },
   ],
-} as unknown as ToolManifest;
+};
 
 /**
  * A notice with two artboards (a 1080 square and a 1500 by 500 strip) and named

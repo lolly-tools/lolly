@@ -5737,7 +5737,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.395.0";
+    ENGINE_VERSION = "1.396.0";
   }
 });
 
@@ -8128,9 +8128,9 @@ function formatGradientSpec(g2) {
     g2.hue && g2.hue !== "shorter" ? g2.hue : ""
   ].filter(Boolean).join(".");
   const head2 = KIND_SHORT[g2.kind] + (mods ? `.${mods}` : "");
-  const num24 = (n7) => String(Math.round(n7 * 100) / 100);
-  const stops = g2.stops.map((s) => `${wireColor(s.color)}-${num24(clampPos(s.pos))}`);
-  return [head2, num24(normAngle(g2.angle)), ...stops].join("_");
+  const num25 = (n7) => String(Math.round(n7 * 100) / 100);
+  const stops = g2.stops.map((s) => `${wireColor(s.color)}-${num25(clampPos(s.pos))}`);
+  return [head2, num25(normAngle(g2.angle)), ...stops].join("_");
 }
 function gradientSpecStops(g2) {
   const authored = [];
@@ -44715,9 +44715,9 @@ function svgArcToBeziers(x1, y1, rx, ry, phi, fa, fs, x2, y2) {
     rx2 = rx * rx;
     ry2 = ry * ry;
   }
-  const num24 = Math.max(0, rx2 * ry2 - rx2 * y1p2 - ry2 * x1p2);
+  const num25 = Math.max(0, rx2 * ry2 - rx2 * y1p2 - ry2 * x1p2);
   const den = rx2 * y1p2 + ry2 * x1p2;
-  const coef = (fa === fs ? -1 : 1) * Math.sqrt(num24 / den);
+  const coef = (fa === fs ? -1 : 1) * Math.sqrt(num25 / den);
   const cxp = coef * rx * y1p / ry;
   const cyp = -coef * ry * x1p / rx;
   const cx2 = cosP * cxp - sinP * cyp + (x1 + x2) / 2;
@@ -45548,13 +45548,13 @@ function createEmojiToolText(api, text14, selected) {
       let outputSize = 0;
       let x = 0, top = -size, bottom = size * 0.3;
       const parts = [];
-      const num24 = (v) => String(Math.round(v * 1e6) / 1e6);
+      const num25 = (v) => String(Math.round(v * 1e6) / 1e6);
       for (const segment3 of prepared3.segments) {
         if (segment3.kind === "text") {
           if (!font || !text14) throw new Error("The selected face is unavailable for artwork text.");
           const run4 = await text14.toPath({ text: segment3.text, fontUrl: font.url, fontSize: size, variations: font.variations, letterSpacing: spacing, preserveWhitespaceAdvance: true });
           if (run4.notdef) throw new Error("The selected face does not cover this artwork text.");
-          parts.push(`<path transform="translate(${num24(x)} 0)" fill="${fill2}" d="${escapeXml(run4.d)}"/>`);
+          parts.push(`<path transform="translate(${num25(x)} 0)" fill="${fill2}" d="${escapeXml(run4.d)}"/>`);
           x += run4.advanceWidth;
           if (run4.bbox) {
             top = Math.min(top, run4.bbox.y1);
@@ -45562,12 +45562,12 @@ function createEmojiToolText(api, text14, selected) {
           }
         } else if (segment3.kind === "emoji") {
           const m2 = segment3.metrics, y = (m2.descentEm - m2.heightEm) * size;
-          parts.push(segment3.markup.replace(/<svg\b[^>]*>/, (tag3) => tag3.replace(/ (?:width|height|x|y)="[^"]*"/g, "").replace("<svg", `<svg x="${num24(x)}" y="${num24(y)}" width="${num24(m2.widthEm * size)}" height="${num24(m2.heightEm * size)}"`)));
+          parts.push(segment3.markup.replace(/<svg\b[^>]*>/, (tag3) => tag3.replace(/ (?:width|height|x|y)="[^"]*"/g, "").replace("<svg", `<svg x="${num25(x)}" y="${num25(y)}" width="${num25(m2.widthEm * size)}" height="${num25(m2.heightEm * size)}"`)));
           x += m2.advanceEm * size + spacing;
           top = Math.min(top, y);
           bottom = Math.max(bottom, m2.descentEm * size);
         } else {
-          parts.push(`<rect x="${num24(x + size * 0.1)}" y="${num24(-size * 0.75)}" width="${num24(size * 0.7)}" height="${num24(size * 0.8)}" fill="none" stroke="${fill2}" stroke-width="${num24(size * 0.05)}"/>`);
+          parts.push(`<rect x="${num25(x + size * 0.1)}" y="${num25(-size * 0.75)}" width="${num25(size * 0.7)}" height="${num25(size * 0.8)}" fill="none" stroke="${fill2}" stroke-width="${num25(size * 0.05)}"/>`);
           x += size;
         }
         outputSize += parts.at(-1)?.length ?? 0;
@@ -45577,7 +45577,7 @@ function createEmojiToolText(api, text14, selected) {
       sources.set(opts.text, census);
       if (sources.size > 64) sources.delete(sources.keys().next().value);
       const width = Math.max(1, Math.ceil(x + 2)), height = Math.max(1, Math.ceil(bottom - top + 2));
-      return { width, height, baseline: 1 - top, advanceWidth: x, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="-1 ${num24(top - 1)} ${width} ${height}" color="${fill2}">${parts.join("")}</svg>` };
+      return { width, height, baseline: 1 - top, advanceWidth: x, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="-1 ${num25(top - 1)} ${width} ${height}" color="${fill2}">${parts.join("")}</svg>` };
     }
   };
 }
@@ -48883,16 +48883,16 @@ function parsePdf(bin) {
   return { startxref, entries, root: root3, maxNum, infoRaw: infoM ? infoM[0] : null, idRaw: idM ? idM[0] : null };
 }
 function catalogSource(bin, info) {
-  const { num: num24, gen } = info.root;
-  const headRe = new RegExp(`^${num24}\\s+${gen}\\s+obj\\b`);
+  const { num: num25, gen } = info.root;
+  const headRe = new RegExp(`^${num25}\\s+${gen}\\s+obj\\b`);
   let at2 = -1;
-  const entry2 = info.entries.get(num24);
+  const entry2 = info.entries.get(num25);
   if (entry2 && entry2.type === "n") {
     const i2 = skipWs(bin, entry2.offset);
     if (headRe.test(bin.slice(i2, i2 + 32))) at2 = i2;
   }
   if (at2 < 0) {
-    const re = new RegExp(`(?:^|[^0-9])(${num24}\\s+${gen}\\s+obj)\\b`, "g");
+    const re = new RegExp(`(?:^|[^0-9])(${num25}\\s+${gen}\\s+obj)\\b`, "g");
     for (let m2; m2 = re.exec(bin); ) at2 = m2.index + m2[0].length - m2[1].length;
   }
   if (at2 < 0) throw new Error("C2PA embed: cannot locate the PDF Catalog object");
@@ -58634,9 +58634,9 @@ function pqEotfNorm(code) {
   const m1 = 2610 / 16384, m2 = 2523 / 4096 * 128;
   const c1 = 3424 / 4096, c2 = 2413 / 4096 * 32, c3 = 2392 / 4096 * 32;
   const p = code ** (1 / m2);
-  const num24 = Math.max(p - c1, 0);
+  const num25 = Math.max(p - c1, 0);
   const den = c2 - c3 * p;
-  return (num24 / den) ** (1 / m1);
+  return (num25 / den) ** (1 / m1);
 }
 function pqBt2020IccProfile() {
   if (_pqCache) return _pqCache;
@@ -61784,8 +61784,8 @@ function scalar5(dv, e) {
     if (e.type === 4) return dv.getUint32(e.valueOffset, e.le);
     if (e.type === 5) {
       if (e.valueOffset + 8 > dv.byteLength) return null;
-      const num24 = dv.getUint32(e.valueOffset, e.le), den = dv.getUint32(e.valueOffset + 4, e.le);
-      return den ? num24 / den : 0;
+      const num25 = dv.getUint32(e.valueOffset, e.le), den = dv.getUint32(e.valueOffset + 4, e.le);
+      return den ? num25 / den : 0;
     }
   } catch {
   }
@@ -61797,8 +61797,8 @@ function rationals(dv, e, want) {
   for (let i = 0; i < Math.min(e.count, want); i++) {
     const o = e.valueOffset + i * 8;
     if (o + 8 > dv.byteLength) return null;
-    const num24 = dv.getUint32(o, e.le), den = dv.getUint32(o + 4, e.le);
-    out.push(den ? num24 / den : 0);
+    const num25 = dv.getUint32(o, e.le), den = dv.getUint32(o + 4, e.le);
+    out.push(den ? num25 / den : 0);
   }
   return out.length === want ? out : null;
 }
@@ -68331,8 +68331,8 @@ function offsetCuspParams(c, d) {
     if (!(t > MIN_SPAN) || !(t < 1 - MIN_SPAN)) continue;
     const speed2 = (((dPoly[4] * t + dPoly[3]) * t + dPoly[2]) * t + dPoly[1]) * t + dPoly[0];
     if (!(speed2 > 0)) continue;
-    const num24 = (a[2] * t + a[1]) * t + a[0];
-    if (Math.abs(1 - d * num24 / (speed2 * Math.sqrt(speed2))) < 0.5) out.push(t);
+    const num25 = (a[2] * t + a[1]) * t + a[0];
+    if (Math.abs(1 - d * num25 / (speed2 * Math.sqrt(speed2))) < 0.5) out.push(t);
   }
   return out;
 }
@@ -68771,10 +68771,10 @@ function reparameterise(pts, u, curve) {
   return u.map((t, i) => {
     const p = evalCubic(curve, t), d1 = tangentAt(curve, t), d2 = secondDeriv(curve, t);
     const dx = p.x - pts[i].x, dy = p.y - pts[i].y;
-    const num24 = dx * d1.x + dy * d1.y;
+    const num25 = dx * d1.x + dy * d1.y;
     const den = d1.x * d1.x + d1.y * d1.y + dx * d2.x + dy * d2.y;
     if (Math.abs(den) < 1e-14) return t;
-    return Math.min(1, Math.max(0, t - num24 / den));
+    return Math.min(1, Math.max(0, t - num25 / den));
   });
 }
 function secondDeriv(c, t) {
@@ -68854,8 +68854,8 @@ function strokeToPath(p, width, opts = {}) {
     }
     if (c.closed) raw.push(...ring(c, r5, off));
     else {
-      const outline2 = openOutline(c, r5, cap, off);
-      if (outline2) raw.push(outline2);
+      const outline3 = openOutline(c, r5, cap, off);
+      if (outline3) raw.push(outline3);
     }
   }
   if (!raw.length) return [];
@@ -79021,9 +79021,9 @@ function parseBatchCsv(text14, source) {
         if (source) throw new Error(`row ${r5}: ${h} is not a field.`);
         row.toolId = raw;
       } else if (reserved === "width" || reserved === "height" || reserved === "dpi") {
-        const num24 = Number(raw);
-        if (source && (!Number.isFinite(num24) || num24 <= 0)) throw new Error(`row ${r5}: ${h} needs a positive number.`);
-        if (Number.isFinite(num24) && num24 > 0) row[reserved] = num24;
+        const num25 = Number(raw);
+        if (source && (!Number.isFinite(num25) || num25 <= 0)) throw new Error(`row ${r5}: ${h} needs a positive number.`);
+        if (Number.isFinite(num25) && num25 > 0) row[reserved] = num25;
       } else if (reserved) row[reserved] = raw;
       else row.params[h] = raw;
     });
@@ -82581,7 +82581,7 @@ function pdfObjects(b, bin, f, budget3) {
   const endobjAt = forwardSearch(bin, "endobj"), endstreamAt = forwardSearch(bin, "endstream");
   let m2 = re.exec(bin);
   for (let guard = 0; m2 && guard < OUTPUT_MAX_STRUCTURES; guard++) {
-    const num24 = Number(m2[1]), bodyAt = m2.index + m2[0].length;
+    const num25 = Number(m2[1]), bodyAt = m2.index + m2[0].length;
     const next2 = re.exec(bin);
     const nextAt = next2 ? next2.index : bin.length;
     const endobj = endobjAt(bodyAt);
@@ -82613,7 +82613,7 @@ function pdfObjects(b, bin, f, budget3) {
         m2 = re.exec(bin);
       }
     }
-    objects.set(num24, { dict, stream });
+    objects.set(num25, { dict, stream });
     if (stream && /\/Type\s*\/ObjStm\b/.test(dict)) expandObjectStream(dict, stream, objects, f, budget3);
   }
   return objects;
@@ -82766,8 +82766,8 @@ var init_output_facts = __esm({
         else if (type === "acTL" && len2 >= 8) declaredFrames = u32be2(b, d);
         else if (type === "fcTL" && len2 >= 26) {
           fctl++;
-          const num24 = u16be2(b, d + 20), den = u16be2(b, d + 22) || 100;
-          delayMs += num24 / den * 1e3;
+          const num25 = u16be2(b, d + 20), den = u16be2(b, d + 22) || 100;
+          delayMs += num25 / den * 1e3;
         } else if (type === "tEXt" || type === "zTXt" || type === "iTXt" || type === "eXIf") meta = true;
         else if (type === "IEND") {
           ended = true;
@@ -83025,10 +83025,10 @@ var init_output_facts = __esm({
       f.hdr = unknown("not-computable");
       const xres = tags3.get(282);
       if (xres && xres.type === 5) {
-        const off = u327(xres.at), num24 = u327(off), den = u327(off + 4) || 1;
+        const off = u327(xres.at), num25 = u327(off), den = u327(off + 4) || 1;
         const unit2 = value2(296) ?? 2;
-        if (num24 > 0 && unit2 !== 1) {
-          f.dpi = known(round2(unit2 === 3 ? num24 / den * 2.54 : num24 / den));
+        if (num25 > 0 && unit2 !== 1) {
+          f.dpi = known(round2(unit2 === 3 ? num25 / den * 2.54 : num25 / den));
           f.basis.dpi = "tiff.XResolution";
         } else f.dpi = unknown("not-set");
       } else f.dpi = unknown("not-set");
@@ -83333,13 +83333,13 @@ var init_output_facts = __esm({
       const rootNum = catalog ? ref(catalog.dict, "Pages") : null;
       const sizes = [];
       let complete = rootNum !== null;
-      const visit2 = (num24, inherited4, depth, seen) => {
-        const node = objects.get(num24);
-        if (!node || seen.has(num24) || depth > 64 || sizes.length >= 1e4) {
+      const visit2 = (num25, inherited4, depth, seen) => {
+        const node = objects.get(num25);
+        if (!node || seen.has(num25) || depth > 64 || sizes.length >= 1e4) {
           complete = false;
           return;
         }
-        seen.add(num24);
+        seen.add(num25);
         const media = boxOf2(node.dict, "MediaBox", objects) ?? inherited4;
         if (/\/Type\s*\/Pages\b/.test(node.dict)) {
           const kids2 = arrayAfter(node.dict, "Kids") ?? "";
@@ -95468,8 +95468,8 @@ function trueHex(tc) {
   return `#${(tc & 16777215).toString(16).padStart(6, "0")}`;
 }
 function percentCodes(s) {
-  return s.replace(/%%([dDpPcC%uUoO])|%%(\d{3})/g, (_m, c, num24) => {
-    if (num24) return String.fromCharCode(Number(num24));
+  return s.replace(/%%([dDpPcC%uUoO])|%%(\d{3})/g, (_m, c, num25) => {
+    if (num25) return String.fromCharCode(Number(num25));
     switch ((c ?? "").toLowerCase()) {
       case "d":
         return "\xB0";
@@ -102790,9 +102790,9 @@ function readNumbering(store, parseXml) {
     abstract.set(id5, lvls);
     if (abstract.size > MAX_STYLES) break;
   }
-  for (const num24 of childrenByLocal2(doc.documentElement, "num")) {
-    const numId = attrByLocal2(num24, "numId");
-    const absId = valOf(firstChildByLocal2(num24, "abstractNumId"));
+  for (const num25 of childrenByLocal2(doc.documentElement, "num")) {
+    const numId = attrByLocal2(num25, "numId");
+    const absId = valOf(firstChildByLocal2(num25, "abstractNumId"));
     if (!numId || absId == null) continue;
     const lvls = abstract.get(absId);
     if (lvls) byNumId.set(numId, lvls);
@@ -103007,15 +103007,15 @@ function readParagraph(p, ctx, depth) {
   collectInlines(p, ctx, depth, images, inlines);
   const styleId = valOf(firstChildByLocal2(pPr, "pStyle"));
   const level2 = headingLevel(styleId, pPr, ctx);
-  const num24 = level2 > 0 ? null : readNumPr(pPr);
+  const num25 = level2 > 0 ? null : readNumPr(pPr);
   const text14 = hasText(inlines);
-  if (num24 && text14) {
-    const lvls = ctx.numbering.get(num24.numId);
-    const ordered = lvls?.get(num24.ilvl) ?? lvls?.get(0) ?? false;
+  if (num25 && text14) {
+    const lvls = ctx.numbering.get(num25.numId);
+    const ordered = lvls?.get(num25.ilvl) ?? lvls?.get(0) ?? false;
     if (ctx.openList && ctx.openList.ordered === ordered) {
-      ctx.openList.items.push({ level: num24.ilvl, inlines });
+      ctx.openList.items.push({ level: num25.ilvl, inlines });
     } else {
-      const items2 = [{ level: num24.ilvl, inlines }];
+      const items2 = [{ level: num25.ilvl, inlines }];
       ctx.openList = { ordered, items: items2 };
       pushBlock(ctx, { type: "list", ordered, items: items2 });
     }
@@ -104470,15 +104470,15 @@ function packApng(frames, opts = {}) {
   let seq = 0;
   const fctl = (frameIndex) => {
     const raw = Array.isArray(delayMs) ? delayMs[frameIndex] : delayMs;
-    const num24 = Number.isFinite(raw) && raw >= 0 ? Math.min(65535, Math.round(raw)) : 67;
+    const num25 = Number.isFinite(raw) && raw >= 0 ? Math.min(65535, Math.round(raw)) : 67;
     const d = new Uint8Array(26);
     writeU323(d, 0, seq++);
     writeU323(d, 4, width);
     writeU323(d, 8, height);
     writeU323(d, 12, 0);
     writeU323(d, 16, 0);
-    d[20] = num24 >>> 8 & 255;
-    d[21] = num24 & 255;
+    d[20] = num25 >>> 8 & 255;
+    d[21] = num25 & 255;
     d[22] = 1e3 >>> 8 & 255;
     d[23] = 1e3 & 255;
     d[24] = 0;
@@ -104595,9 +104595,9 @@ function concat4(parts) {
   }
   return out;
 }
-function delayToMs(num24, den) {
+function delayToMs(num25, den) {
   const d = den === 0 ? 100 : den;
-  return num24 / d * 1e3;
+  return num25 / d * 1e3;
 }
 function demuxApng(bytes2) {
   if (!(bytes2 instanceof Uint8Array)) throw new Error("demuxApng: input is not a Uint8Array");
@@ -105051,7 +105051,7 @@ function packTiff(pixels3, opts = { width: 0, height: 0 }) {
   const description = opts.description ?? meta.description;
   const enc6 = new TextEncoder();
   const entries = [];
-  const num24 = (tag3, type, n7) => entries.push({ tag: tag3, type, count: 1, n: n7 });
+  const num25 = (tag3, type, n7) => entries.push({ tag: tag3, type, count: 1, n: n7 });
   const asciiTag = (tag3, s) => {
     if (!s) return;
     const a = enc6.encode(String(s));
@@ -105072,19 +105072,19 @@ function packTiff(pixels3, opts = { width: 0, height: 0 }) {
     return d;
   };
   const res = Math.max(1, Math.round(opts.dpi || 72));
-  num24(256, LONG, W);
-  num24(257, LONG, H);
+  num25(256, LONG, W);
+  num25(257, LONG, H);
   entries.push({ tag: 258, type: SHORT, count: spp, data: bps });
-  num24(259, SHORT, 1);
-  num24(262, SHORT, photometric);
+  num25(259, SHORT, 1);
+  num25(262, SHORT, photometric);
   asciiTag(270, description);
-  num24(273, LONG, 0);
-  num24(277, SHORT, spp);
-  num24(278, LONG, H);
-  num24(279, LONG, stripBytes);
+  num25(273, LONG, 0);
+  num25(277, SHORT, spp);
+  num25(278, LONG, H);
+  num25(279, LONG, stripBytes);
   entries.push({ tag: 282, type: RATIONAL, count: 1, data: rational(res, 1) });
   entries.push({ tag: 283, type: RATIONAL, count: 1, data: rational(res, 1) });
-  num24(296, SHORT, 2);
+  num25(296, SHORT, 2);
   asciiTag(305, meta.software);
   asciiTag(315, meta.author);
   if (depth !== 8) {
@@ -107736,10 +107736,10 @@ function shiftFormula(formula, dr, dc) {
     }
     if (!prevIsName && /\d/.test(ch)) {
       NUMBER_AT.lastIndex = i;
-      const num24 = NUMBER_AT.exec(formula)[0];
-      if (formula[i + num24.length] === ":" || formula[i - 1] === ":") return null;
-      out += num24;
-      i += num24.length;
+      const num25 = NUMBER_AT.exec(formula)[0];
+      if (formula[i + num25.length] === ":" || formula[i - 1] === ":") return null;
+      out += num25;
+      i += num25.length;
       continue;
     }
     if (NAME_CHAR.test(ch)) {
@@ -129661,14 +129661,14 @@ function inkIntercept(d, top, bottom) {
   };
   const tokens3 = d.match(/[A-Za-z]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) ?? [];
   let at2 = { x: 0, y: 0 }, start = at2, i = 0, command = "";
-  const num24 = () => {
+  const num25 = () => {
     const v = Number(tokens3[i++]);
     if (!Number.isFinite(v)) throw new Error("number");
     return v;
   };
   const point3 = () => {
-    const x = num24();
-    return { x, y: num24() };
+    const x = num25();
+    return { x, y: num25() };
   };
   try {
     while (i < tokens3.length) {
@@ -129686,8 +129686,8 @@ function inkIntercept(d, top, bottom) {
       }
       let next2;
       if (command === "L") next2 = [point3()];
-      else if (command === "H") next2 = [{ x: num24(), y: at2.y }];
-      else if (command === "V") next2 = [{ x: at2.x, y: num24() }];
+      else if (command === "H") next2 = [{ x: num25(), y: at2.y }];
+      else if (command === "V") next2 = [{ x: at2.x, y: num25() }];
       else if (command === "Q") next2 = [point3(), point3()];
       else if (command === "C") next2 = [point3(), point3(), point3()];
       else return void 0;
@@ -130659,7 +130659,7 @@ function translateOutlinePath(d, x, y) {
     for (let c = d.charCodeAt(i); c >= 48 && c <= 57; c = d.charCodeAt(++i)) ;
     return i > from;
   };
-  const num24 = () => {
+  const num25 = () => {
     const from = i;
     if (d.charCodeAt(i) === 45) i++;
     if (!digits()) return null;
@@ -130674,10 +130674,10 @@ function translateOutlinePath(d, x, y) {
       if (d.charCodeAt(i) !== 32) return null;
       i++;
     }
-    const px3 = num24();
+    const px3 = num25();
     if (px3 === null || d.charCodeAt(i) !== 44) return null;
     i++;
-    const py = num24();
+    const py = num25();
     return py === null ? null : [px3, py];
   };
   const at2 = (px3, py) => `${n4(px3 + x)},${n4(py + y)}`;
@@ -132823,10 +132823,10 @@ function compileDesignRow(row, offset, opts = {}) {
     const gradient2 = rowStr2(row, "textGrad").trim();
     const drawn3 = gradient2 ? parseGradientSpec(gradient2) : null;
     if (drawn3 && drawn3.kind !== "conic") base.words.gradient = gradient2;
-    const outline2 = color6(rowStr2(row, "textStroke"));
+    const outline3 = color6(rowStr2(row, "textStroke"));
     const outlineWidth = clampTo2(rowNum2(row, "textStrokeW"), 0, 200);
-    if (outline2 && outlineWidth > 0) {
-      base.words.stroke = { ...outline2, width: Math.round(outlineWidth * 100) / 100, outside: drawn3 ? !splitsOnCanvas(row) : rowStr2(row, "textStrokeAlign") !== "center" };
+    if (outline3 && outlineWidth > 0) {
+      base.words.stroke = { ...outline3, width: Math.round(outlineWidth * 100) / 100, outside: drawn3 ? !splitsOnCanvas(row) : rowStr2(row, "textStrokeAlign") !== "center" };
     }
   }
   if (kind === "image" && !design) {
@@ -132984,7 +132984,7 @@ async function outlineDesignDrawText(page3, toPath, strikeMetrics) {
     const m2 = layout2.measure;
     const features = [...words4.spec.ligatures === false || m2.tracking !== 0 ? ["liga=0", "clig=0"] : [], ...words4.spec.alternates ? ["salt=1"] : []];
     const axesOf = (face) => face.variations ? Object.entries(face.variations).map(([axis, value2]) => `${axis}=${value2}`) : void 0;
-    const outline2 = (text14, face, clusters2) => {
+    const outline3 = (text14, face, clusters2) => {
       const variations = axesOf(face);
       return toPath({ text: text14, fontUrl: face.file, fontSize: m2.size, ...features.length ? { features } : {}, ...m2.tracking ? { letterSpacing: m2.tracking } : {}, ...variations ? { variations } : {}, ...clusters2 ? { clusters: true } : {} });
     };
@@ -132992,7 +132992,7 @@ async function outlineDesignDrawText(page3, toPath, strikeMetrics) {
       if (!run4.text.trim()) return { d: "" };
       if (!run4.face.file) return null;
       try {
-        const shaped = await outline2(run4.text, run4.face, clusters2);
+        const shaped = await outline3(run4.text, run4.face, clusters2);
         return { d: shaped.d, ...shaped.clusters ? { clusters: shaped.clusters } : {} };
       } catch {
         return null;
@@ -133002,7 +133002,7 @@ async function outlineDesignDrawText(page3, toPath, strikeMetrics) {
       const text14 = stretch.map((run4) => run4.text).join("");
       let shaped;
       try {
-        shaped = await outline2(text14, stretch[0].face, true);
+        shaped = await outline3(text14, stretch[0].face, true);
       } catch {
         return null;
       }
@@ -146637,12 +146637,12 @@ async function forensicReport(bytes2, pages, coverage, models = [], additional =
 async function verifyForensicReport(report4, bytes2) {
   try {
     const str11 = (v) => typeof v === "string" && v.length <= 65536;
-    const num24 = (v) => typeof v === "number" && Number.isFinite(v);
-    const unit2 = (v) => num24(v) && v >= 0 && v <= 1;
-    const integer2 = (v, max) => num24(v) && Number.isInteger(v) && v >= 0 && v <= max;
+    const num25 = (v) => typeof v === "number" && Number.isFinite(v);
+    const unit2 = (v) => num25(v) && v >= 0 && v <= 1;
+    const integer2 = (v, max) => num25(v) && Number.isInteger(v) && v >= 0 && v <= max;
     const array = (v, max) => Array.isArray(v) && v.length <= max;
-    const box4 = (b) => b && [b.x, b.y, b.width, b.height].every((n7) => num24(n7) && Math.abs(n7) <= 1e7) && b.width >= 0 && b.height >= 0;
-    const measurement2 = (m2) => m2 && typeof m2 === "object" && !Array.isArray(m2) && Object.keys(m2).length <= 256 && Object.entries(m2).every(([k, v]) => str11(k) && (str11(v) || num24(v) || typeof v === "boolean"));
+    const box4 = (b) => b && [b.x, b.y, b.width, b.height].every((n7) => num25(n7) && Math.abs(n7) <= 1e7) && b.width >= 0 && b.height >= 0;
+    const measurement2 = (m2) => m2 && typeof m2 === "object" && !Array.isArray(m2) && Object.keys(m2).length <= 256 && Object.entries(m2).every(([k, v]) => str11(k) && (str11(v) || num25(v) || typeof v === "boolean"));
     if (report4?.profile !== "lolly/forensic-ai-v1" || report4.version !== FORENSIC_VERSION || ![
       "text",
       "markdown",
@@ -146657,7 +146657,7 @@ async function verifyForensicReport(report4, bytes2) {
     ].includes(report4.format))
       return false;
     if (!array(report4.pages, 100) || new Set(report4.pages.map((p) => p.id)).size !== report4.pages.length || report4.pages.some(
-      (p) => !p || !str11(p.id) || !str11(p.text) || !num24(p.width) || !num24(p.height) || p.width < 0 || p.height < 0 || typeof p.complete !== "boolean" || !["digital", "ocr"].includes(p.source) || !array(p.lines, 1e4) || !array(p.shapes, 1e3) || p.lines.some((l) => !str11(l.text) || !unit2(l.confidence) || !box4(l.box)) || p.shapes.some((s) => !box4(s.box) || !num24(s.radius) || !str11(s.fill))
+      (p) => !p || !str11(p.id) || !str11(p.text) || !num25(p.width) || !num25(p.height) || p.width < 0 || p.height < 0 || typeof p.complete !== "boolean" || !["digital", "ocr"].includes(p.source) || !array(p.lines, 1e4) || !array(p.shapes, 1e3) || p.lines.some((l) => !str11(l.text) || !unit2(l.confidence) || !box4(l.box)) || p.shapes.some((s) => !box4(s.box) || !num25(s.radius) || !str11(s.fill))
     ))
       return false;
     const location4 = (l) => {
@@ -148146,12 +148146,12 @@ async function prepareTextParagraph(doc, story, paragraph, services, artwork = [
   atomIndex.set(paragraph.end, atoms.length);
   const cache5 = /* @__PURE__ */ new Map();
   let cacheBytes = 0;
-  async function shape(range, trimEnd = true, outline2 = true) {
+  async function shape(range, trimEnd = true, outline3 = true) {
     assertTextRange(source, { start: range.start - paragraph.start, end: range.end - paragraph.start });
-    const key2 = `${range.start}:${range.end}:${trimEnd}:${outline2}`;
+    const key2 = `${range.start}:${range.end}:${trimEnd}:${outline3}`;
     const cached2 = cache5.get(key2);
     if (cached2) return cached2.promise;
-    const result = shapeLine(range, trimEnd, outline2), entry2 = { promise: result, bytes: 0 };
+    const result = shapeLine(range, trimEnd, outline3), entry2 = { promise: result, bytes: 0 };
     cache5.set(key2, entry2);
     try {
       const line2 = await result;
@@ -148169,7 +148169,7 @@ async function prepareTextParagraph(doc, story, paragraph, services, artwork = [
       throw error2;
     }
   }
-  async function shapeLine(range, trimEnd, outline2) {
+  async function shapeLine(range, trimEnd, outline3) {
     const levels2 = textLineLevels(bidi, { start: semantic.forward.get(range.start), end: semantic.forward.get(range.end) });
     const local2 = atoms.slice(atomIndex.get(range.start), atomIndex.get(range.end));
     let visibleEnd = range.end;
@@ -148200,7 +148200,7 @@ async function prepareTextParagraph(doc, story, paragraph, services, artwork = [
         const literal = story.source.slice(start, end), display = textDisplaySource(literal, style.case, settings.language);
         if (style.case === "small-caps" && !info.features.includes("smcp")) throw new TextSourceError("font-feature", "This font does not support small capitals.");
         shaped = await services.shapeRun({
-          outline: outline2,
+          outline: outline3,
           font,
           text: display.text,
           start,
@@ -149015,9 +149015,9 @@ async function prepareTextDropCap(story, paragraph, prepared3) {
   const size = prepared3.settings.character?.size ?? cap.pieces[0]?.style.size ?? 16, lineHeight = Math.max(size * (prepared3.settings.lineHeight ?? 1.2), full.ascent + full.descent), height = lineHeight * setting.lines, scale = height / (bounds.y1 - bounds.y0), width = (bounds.x1 - bounds.x0) * scale;
   if (scale > 100 || height > 1e5) throw new TextSourceError("drop-cap-size", "The requested drop capital exceeds the supported size.");
   const shape = prepared3.shape;
-  const ordinary = { ...prepared3, shape: async (range, trim2 = true, outline2 = true) => {
-    if (range.start >= end) return shape(range, trim2, outline2);
-    const line2 = await shape({ start: Math.max(range.start, end), end: Math.max(end, range.end) }, trim2, outline2);
+  const ordinary = { ...prepared3, shape: async (range, trim2 = true, outline3 = true) => {
+    if (range.start >= end) return shape(range, trim2, outline3);
+    const line2 = await shape({ start: Math.max(range.start, end), end: Math.max(end, range.end) }, trim2, outline3);
     return { ...line2, start: range.start, pieces: [{ start: range.start, end, x: 0, advance: 0, ascent: size * 0.8, descent: size * 0.2, style: cap.pieces[0].style, level: cap.direction === "rtl" ? 1 : 0, carets: [] }, ...line2.pieces] };
   }, settings: { ...prepared3.settings, keep: { startLines: Math.max(setting.lines, prepared3.settings.keep?.startLines ?? 1), endLines: prepared3.settings.keep?.endLines ?? 1, together: prepared3.settings.keep?.together ?? false, nextLines: prepared3.settings.keep?.nextLines ?? 0 } } };
   return { prepared: ordinary, end, width: width + setting.gap, lines: setting.lines, height, paint(line2, left, right) {
@@ -152071,9 +152071,9 @@ function wordsSvg(op, words4, opts) {
   const edgeAttrs = edge ? `${colorPaint("stroke", edge.color, edge.opacity)} stroke-width="${round27(edge.outside ? edge.width * 2 : edge.width)}"` : "";
   layout2.lines.forEach((line2, li) => {
     line2.runs.forEach((run4, ri) => {
-      const outline2 = words4.outlines?.[li]?.[ri];
-      if (run4.text.trim()) opts.textReport?.add({ asked: run4.face.family, drawn: run4.face.family, how: outline2 != null ? "outlined" : "live" });
-      if (outline2 !== void 0 && outline2 !== null) {
+      const outline3 = words4.outlines?.[li]?.[ri];
+      if (run4.text.trim()) opts.textReport?.add({ asked: run4.face.family, drawn: run4.face.family, how: outline3 != null ? "outlined" : "live" });
+      if (outline3 !== void 0 && outline3 !== null) {
         const ink2 = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
         const underline = words4.underlines?.[li]?.[ri];
         const under = (own5) => {
@@ -152083,12 +152083,12 @@ function wordsSvg(op, words4, opts) {
           }
         };
         under(true);
-        if (outline2 && (ramp || edge)) {
-          const d = svgEscape(translateTextPath(outline2, round27(box4.x + line2.x + run4.x), round27(box4.y + line2.baseline)));
+        if (outline3 && (ramp || edge)) {
+          const d = svgEscape(translateTextPath(outline3, round27(box4.x + line2.x + run4.x), round27(box4.y + line2.baseline)));
           if (edge?.outside) shapes2 += `<path d="${d}" fill="none"${edgeAttrs}/><path d="${d}"${inkPaint(ink2)}/>`;
           else shapes2 += `<path d="${d}"${inkPaint(ink2)}${edgeAttrs}/>`;
-        } else if (outline2) {
-          shapes2 += `<path transform="translate(${round27(box4.x + line2.x + run4.x)} ${round27(box4.y + line2.baseline)})" d="${svgEscape(outline2)}"${colorPaint("fill", ink2, ink2 === words4.ink ? words4.inkOpacity : void 0)}/>`;
+        } else if (outline3) {
+          shapes2 += `<path transform="translate(${round27(box4.x + line2.x + run4.x)} ${round27(box4.y + line2.baseline)})" d="${svgEscape(outline3)}"${colorPaint("fill", ink2, ink2 === words4.ink ? words4.inkOpacity : void 0)}/>`;
         }
         const strike = words4.strikes?.[li]?.[ri];
         if (strike && strike.width > 0) shapes2 += `<rect x="${round27(box4.x + line2.x + run4.x)}" y="${round27(box4.y + line2.baseline + strike.y)}" width="${round27(strike.width)}" height="${round27(strike.height)}"${inkPaint(ink2)}/>`;
@@ -160834,11 +160834,11 @@ function parseRationalSeconds(text14) {
 function frameDurationRate(text14) {
   const m2 = text14 && /^(\d{1,15})(?:\/(\d{1,15}))?s$/.exec(text14.trim());
   if (!m2) return void 0;
-  const num24 = Number(m2[1]), den = m2[2] === void 0 ? 1 : Number(m2[2]);
-  if (!num24 || !den) return void 0;
-  const g2 = gcd(den, num24);
+  const num25 = Number(m2[1]), den = m2[2] === void 0 ? 1 : Number(m2[2]);
+  if (!num25 || !den) return void 0;
+  const g2 = gcd(den, num25);
   try {
-    return rateFromRatio(den / g2, num24 / g2);
+    return rateFromRatio(den / g2, num25 / g2);
   } catch {
     return void 0;
   }
@@ -162266,6 +162266,12 @@ function readFlow(doc) {
     items: flow.items ?? []
   };
 }
+function designFlowSlots(doc) {
+  if (!hasDesignFlow(doc)) return null;
+  const flow = readFlow(doc);
+  const slots = flow.cell.flatMap((template) => typeof template.slot === "string" ? [{ slot: template.slot, kind: typeof template.kind === "string" && template.kind ? template.kind : template.$style !== void 0 || template.text !== void 0 ? "text" : template.image !== void 0 ? "image" : template.$d !== void 0 || template.$points !== void 0 ? "path" : "box" }] : []);
+  return { grid: flow.grid, slots, spans: [...SPANS] };
+}
 function designFlowItemsFromTable(doc, table) {
   const flow = readFlow(doc);
   const slots = flow.cell.map((template) => template.slot).filter((slot) => typeof slot === "string");
@@ -162584,6 +162590,12 @@ function responsive(value2) {
   if (!positive3(value2.serves.shortSide)) throw new Error("/$responsive/serves/shortSide: expected a positive length in px.");
   return { reference: value2.reference, minType: value2.minType, serves: { aspect: value2.serves.aspect, shortSide: value2.serves.shortSide } };
 }
+function readDesignResponsive(doc) {
+  if (!hasDesignResponsive(doc)) return null;
+  const source = doc;
+  const holder = record52(source.values) ? source.values : source;
+  return responsive(holder.$responsive ?? source.$responsive);
+}
 async function stageDesignDocument(doc, size, opts = {}) {
   if (hasDesignFlow(doc)) return stageDesignFlow(doc, size, opts, stagePage);
   if (opts.flowItems !== void 0) throw new Error("/boxes: flow items need a grid with $flow in the document.");
@@ -162828,6 +162840,932 @@ var init_design_stage = __esm({
       "valign"
     ]);
     unitLength = /^(-?)(\d+(?:\.\d*)?|\.\d+)\s*(px|pt|pc|mm|cm|in)$/;
+  }
+});
+
+// engine/src/design-limits.ts
+function longestText(sample, label6, max) {
+  const source = typeof sample === "string" && sample.trim() ? sample : label6;
+  const words4 = source.trim().split(/\s+/).filter(Boolean);
+  if (!words4.length) return "W".repeat(max);
+  let text14 = "";
+  for (let i = 0; text14.length <= max; i++) text14 += (text14 ? " " : "") + words4[i % words4.length];
+  const cut = text14.slice(0, max);
+  return cut.endsWith(" ") ? `${cut.slice(0, -1)}${words4[0][0]}` : cut;
+}
+function designFieldLongestValues(inputs) {
+  const values = {};
+  const unbounded = [];
+  for (const { input } of inputs) {
+    if (input.type === "text") {
+      if (typeof input.maxLength === "number" && input.maxLength > 0) values[input.id] = longestText(input.default, input.label ?? input.id, input.maxLength);
+      else unbounded.push(input.id);
+    } else if (input.type === "number") {
+      if (typeof input.max === "number" && Number.isFinite(input.max)) values[input.id] = input.max;
+      else unbounded.push(input.id);
+    }
+  }
+  return { values, unbounded };
+}
+function designSweepSizes(doc, asked = []) {
+  const config = readDesignResponsive(doc);
+  if (!config) throw new Error("/$responsive: a sweep needs a $responsive document.");
+  const areas = asked.length ? asked.map((size) => toCssPx({ value: size.width, unit: size.unit }) * toCssPx({ value: size.height, unit: size.unit })) : [config.reference[0] * config.reference[1]];
+  const ends = [.../* @__PURE__ */ new Set([Math.min(...areas), Math.max(...areas)])];
+  const [low, high] = config.serves.aspect;
+  const sizes = [];
+  const unserved = [];
+  for (const aspect2 of DESIGN_SWEEP_ASPECTS) {
+    if (aspect2 < low || aspect2 > high) {
+      unserved.push(aspect2);
+      continue;
+    }
+    for (const area2 of ends) {
+      let width = Math.sqrt(area2 * aspect2), height = Math.sqrt(area2 / aspect2);
+      const short = Math.min(width, height);
+      if (short < config.serves.shortSide) {
+        width *= config.serves.shortSide / short;
+        height *= config.serves.shortSide / short;
+      }
+      height = Math.ceil(height * 100) / 100;
+      width = Math.ceil(width * 100) / 100;
+      while (width / height > high) width = round28(width - 0.01);
+      while (width / height < low) width = round28(width + 0.01);
+      const id5 = `${width}x${height}`;
+      if (!sizes.some((size) => size.id === id5)) sizes.push({ id: id5, width, height, unit: "px" });
+    }
+  }
+  return { sizes, unserved };
+}
+var DESIGN_SWEEP_ASPECTS, round28;
+var init_design_limits = __esm({
+  "engine/src/design-limits.ts"() {
+    "use strict";
+    init_design_stage();
+    init_units();
+    DESIGN_SWEEP_ASPECTS = Object.freeze(
+      Array.from({ length: 6 }, (_, i) => Math.round(9 / 16 * (16 / 3) ** (i / 5) * 1e4) / 1e4)
+    );
+    round28 = (value2) => Math.round(value2 * 100) / 100;
+  }
+});
+
+// engine/src/design-draw-pdf.ts
+import { unzlibSync as unzlibSync4, zlibSync } from "fflate";
+function n6(v) {
+  if (!Number.isFinite(v)) return "0";
+  const r5 = Math.round(v * 1e4) / 1e4;
+  return Object.is(r5, -0) || r5 === 0 ? "0" : String(r5);
+}
+function pdfText(s) {
+  if (/^[\x20-\x7e]*$/.test(s)) return `(${s.replace(/[\\()]/g, (c) => `\\${c}`)})`;
+  let hex4 = "FEFF";
+  for (let i = 0; i < s.length; i++) hex4 += s.charCodeAt(i).toString(16).padStart(4, "0").toUpperCase();
+  return `<${hex4}>`;
+}
+function rgb2(hex4) {
+  const m2 = /^#([0-9a-f]{6})/i.exec(hex4) ?? /^#([0-9a-f]{3})$/i.exec(hex4);
+  if (!m2) return [0, 0, 0];
+  const h = m2[1].length === 3 ? m2[1].split("").map((c) => c + c).join("") : m2[1];
+  return [0, 2, 4].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) / 255 * 1e3) / 1e3);
+}
+function rectPath(b, radius) {
+  const r5 = Math.max(0, Math.min(radius, b.w / 2, b.h / 2));
+  if (r5 === 0) return `${n6(b.x)} ${n6(b.y)} ${n6(b.w)} ${n6(b.h)} re
+`;
+  const k = r5 * KAPPA3, x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h;
+  return `${n6(x0 + r5)} ${n6(y0)} m ${n6(x1 - r5)} ${n6(y0)} l ${n6(x1 - r5 + k)} ${n6(y0)} ${n6(x1)} ${n6(y0 + r5 - k)} ${n6(x1)} ${n6(y0 + r5)} c ${n6(x1)} ${n6(y1 - r5)} l ${n6(x1)} ${n6(y1 - r5 + k)} ${n6(x1 - r5 + k)} ${n6(y1)} ${n6(x1 - r5)} ${n6(y1)} c ${n6(x0 + r5)} ${n6(y1)} l ${n6(x0 + r5 - k)} ${n6(y1)} ${n6(x0)} ${n6(y1 - r5 + k)} ${n6(x0)} ${n6(y1 - r5)} c ${n6(x0)} ${n6(y0 + r5)} l ${n6(x0)} ${n6(y0 + r5 - k)} ${n6(x0 + r5 - k)} ${n6(y0)} ${n6(x0 + r5)} ${n6(y0)} c h
+`;
+}
+function ellipsePath(b) {
+  const cx2 = b.x + b.w / 2, cy3 = b.y + b.h / 2, rx = b.w / 2, ry = b.h / 2, kx = rx * KAPPA3, ky = ry * KAPPA3;
+  return `${n6(cx2 + rx)} ${n6(cy3)} m ${n6(cx2 + rx)} ${n6(cy3 + ky)} ${n6(cx2 + kx)} ${n6(cy3 + ry)} ${n6(cx2)} ${n6(cy3 + ry)} c ${n6(cx2 - kx)} ${n6(cy3 + ry)} ${n6(cx2 - rx)} ${n6(cy3 + ky)} ${n6(cx2 - rx)} ${n6(cy3)} c ${n6(cx2 - rx)} ${n6(cy3 - ky)} ${n6(cx2 - kx)} ${n6(cy3 - ry)} ${n6(cx2)} ${n6(cy3 - ry)} c ${n6(cx2 + kx)} ${n6(cy3 - ry)} ${n6(cx2 + rx)} ${n6(cy3 - ky)} ${n6(cx2 + rx)} ${n6(cy3)} c h
+`;
+}
+function outlinePath(shape, b) {
+  if (shape.kind === "rect" && shape.corners) return contoursPath([outlineAreaContour({ box: b, shape })]);
+  return shape.kind === "ellipse" ? ellipsePath(b) : rectPath(b, shape.radius);
+}
+function contoursPath(contours) {
+  let out = "";
+  for (const c of contours) {
+    const first = c.curves[0];
+    if (!first) continue;
+    out += `${n6(first[0])} ${n6(first[1])} m`;
+    for (const k of c.curves) out += ` ${n6(k[2])} ${n6(k[3])} ${n6(k[4])} ${n6(k[5])} ${n6(k[6])} ${n6(k[7])} c`;
+    out += c.closed ? " h\n" : "\n";
+  }
+  return out;
+}
+function svgPath2(d) {
+  let out = "";
+  for (const sub of parseSvgPath(d)) {
+    for (const s of sub.segments) {
+      if (s.op === "M") out += `${n6(s.x)} ${n6(s.y)} m `;
+      else if (s.op === "L") out += `${n6(s.x)} ${n6(s.y)} l `;
+      else out += `${n6(s.x1)} ${n6(s.y1)} ${n6(s.x2)} ${n6(s.y2)} ${n6(s.x)} ${n6(s.y)} c `;
+    }
+    if (sub.closed) out += "h ";
+  }
+  return `${out}
+`;
+}
+function tileRepeats(picture, natural) {
+  const t = pictureTile(picture, natural), a = picture.area, r5 = t.rect;
+  if (!(r5.w > 0) || !(r5.h > 0)) return [];
+  const span = (from, size, lo, hi, repeat) => {
+    if (!repeat) return from + size > lo && from < hi ? [from] : [];
+    const out = [];
+    const first = from - Math.ceil((from - lo) / size) * size;
+    for (let at2 = first; at2 < hi && out.length <= PDF_MAX_TILE_REPEATS; at2 += size) out.push(at2);
+    return out;
+  };
+  const xs = span(r5.x, r5.w, a.x, a.x + a.w, t.repeatX), ys = span(r5.y, r5.h, a.y, a.y + a.h, t.repeatY);
+  if (xs.length * ys.length > PDF_MAX_TILE_REPEATS) return new Array(PDF_MAX_TILE_REPEATS + 1).fill(r5);
+  return ys.flatMap((y) => xs.map((x) => ({ x, y, w: r5.w, h: r5.h })));
+}
+function designDrawPdfFindings(page3, pictures) {
+  const out = [];
+  for (const op of [...page3.frame ? [page3.frame] : [], ...page3.ops]) {
+    if (op.shadow) out.push({ id: op.id, feature: "pdf-shadow" });
+    if (op.blur) out.push({ id: op.id, feature: "pdf-blur" });
+    if (op.op !== "shape") out.push({ id: op.id, feature: "pdf-preview-op" });
+    if (op.words?.layout?.lines.some((line2, l) => line2.runs.some((run4, r5) => run4.text.trim() && !op.words.outlines?.[l]?.[r5]))) {
+      out.push({ id: op.id, feature: "pdf-live-text" });
+    }
+    if (op.words?.gradient && !(op.words.paint && op.words.block)) out.push({ id: op.id, feature: "pdf-text-paint" });
+    if (op.picture?.tile && op.picture.natural && tileRepeats(op.picture, op.picture.natural).length > PDF_MAX_TILE_REPEATS) out.push({ id: op.id, feature: "pdf-image-tile" });
+    if (op.picture) {
+      const picture = pictures.get(op.picture.ref);
+      if (!picture || !op.picture.natural || !pdfImage(picture.bytes, picture.mime)) out.push({ id: op.id, feature: "pdf-image-format" });
+    }
+  }
+  return out;
+}
+function pngChunks(bytes2) {
+  const dv = new DataView(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength);
+  let at2 = 8, ihdr, plte, trns;
+  const idat = [];
+  while (at2 + 8 <= bytes2.length) {
+    const len2 = dv.getUint32(at2);
+    const type = String.fromCharCode(bytes2[at2 + 4], bytes2[at2 + 5], bytes2[at2 + 6], bytes2[at2 + 7]);
+    const data = bytes2.subarray(at2 + 8, at2 + 8 + len2);
+    if (type === "IHDR") ihdr = data;
+    else if (type === "PLTE") plte = data;
+    else if (type === "tRNS") trns = data;
+    else if (type === "IDAT") idat.push(data);
+    else if (type === "IEND") break;
+    at2 += 12 + len2;
+  }
+  if (!ihdr || !idat.length) return null;
+  const total = idat.reduce((s, d) => s + d.length, 0);
+  const joined = new Uint8Array(total);
+  let o = 0;
+  for (const d of idat) {
+    joined.set(d, o);
+    o += d.length;
+  }
+  return { ihdr, ...plte ? { plte } : {}, ...trns ? { trns } : {}, idat: joined };
+}
+function pdfImage(bytes2, mime2) {
+  if (pdfImageCache.has(bytes2)) return pdfImageCache.get(bytes2);
+  let out = null;
+  try {
+    out = mime2 === "image/jpeg" ? jpegImage(bytes2) : mime2 === "image/png" ? pngImage(bytes2) : null;
+  } catch {
+    out = null;
+  }
+  pdfImageCache.set(bytes2, out);
+  return out;
+}
+function jpegImage(b) {
+  let i = 2;
+  while (i + 9 < b.length) {
+    if (b[i] !== 255) {
+      i++;
+      continue;
+    }
+    const marker = b[i + 1];
+    if (marker >= 192 && marker <= 207 && marker !== 196 && marker !== 200 && marker !== 204) {
+      const h = b[i + 5] << 8 | b[i + 6], w = b[i + 7] << 8 | b[i + 8], components = b[i + 9];
+      if (components !== 1 && components !== 3) return null;
+      return { dict: `/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /${components === 1 ? "DeviceGray" : "DeviceRGB"} /BitsPerComponent 8`, data: b, filter: "/DCTDecode" };
+    }
+    const len2 = b[i + 2] << 8 | b[i + 3];
+    if (len2 < 2) return null;
+    i += 2 + len2;
+  }
+  return null;
+}
+function pngImage(bytes2) {
+  const png = pngChunks(bytes2);
+  if (!png) return null;
+  const dv = new DataView(png.ihdr.buffer, png.ihdr.byteOffset, png.ihdr.byteLength);
+  const w = dv.getUint32(0), h = dv.getUint32(4), depth = png.ihdr[8], type = png.ihdr[9], interlace = png.ihdr[12];
+  if (depth !== 8 || interlace !== 0) return null;
+  const head2 = (space2) => `/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace ${space2} /BitsPerComponent 8`;
+  const predictor = (colors) => ` /DecodeParms << /Predictor 15 /Colors ${colors} /BitsPerComponent 8 /Columns ${w} >>`;
+  const palette = png.plte ? `[/Indexed /DeviceRGB ${png.plte.length / 3 - 1} <${[...png.plte].map((v) => v.toString(16).padStart(2, "0")).join("")}>]` : "";
+  if ((type === 0 || type === 2) && !png.trns) return { dict: head2(type === 0 ? "/DeviceGray" : "/DeviceRGB") + predictor(type === 0 ? 1 : 3), data: png.idat, filter: "/FlateDecode" };
+  if (type === 3 && palette && !png.trns) return { dict: head2(palette) + predictor(1), data: png.idat, filter: "/FlateDecode" };
+  const channels = type === 6 ? 4 : type === 4 ? 2 : type === 3 ? 1 : 0;
+  if (!channels) return null;
+  const raw = unfilterPng(unzlibSync4(png.idat), w, h, channels);
+  if (!raw) return null;
+  const count5 = w * h;
+  const alpha = new Uint8Array(count5);
+  let colour, space;
+  if (type === 3) {
+    const trns = png.trns;
+    colour = raw;
+    space = palette;
+    for (let i = 0; i < count5; i++) alpha[i] = raw[i] < trns.length ? trns[raw[i]] : 255;
+  } else {
+    const c = channels - 1;
+    colour = new Uint8Array(count5 * c);
+    space = c === 1 ? "/DeviceGray" : "/DeviceRGB";
+    for (let i = 0; i < count5; i++) {
+      for (let k = 0; k < c; k++) colour[i * c + k] = raw[i * channels + k];
+      alpha[i] = raw[i * channels + c];
+    }
+  }
+  return {
+    dict: head2(space),
+    data: zlibSync(colour),
+    filter: "/FlateDecode",
+    mask: { dict: `/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceGray /BitsPerComponent 8`, data: zlibSync(alpha), filter: "/FlateDecode" }
+  };
+}
+function stopsFunction(stops, value2) {
+  const list4 = [...stops].sort((a, b) => a.offset - b.offset);
+  if (list4[0].offset > 0) list4.unshift({ ...list4[0], offset: 0 });
+  if (list4[list4.length - 1].offset < 1) list4.push({ ...list4[list4.length - 1], offset: 1 });
+  const piece = (a, b) => `<< /FunctionType 2 /Domain [0 1] /C0 [${value2(a).map(n6).join(" ")}] /C1 [${value2(b).map(n6).join(" ")}] /N 1 >>`;
+  if (list4.length === 2) return piece(list4[0], list4[1]);
+  const pieces = [], bounds = [];
+  for (let i = 0; i + 1 < list4.length; i++) {
+    pieces.push(piece(list4[i], list4[i + 1]));
+    if (i + 2 < list4.length) bounds.push(Math.max(list4[i + 1].offset, (bounds[bounds.length - 1] ?? 0) + 1e-4));
+  }
+  return `<< /FunctionType 3 /Domain [0 1] /Functions [${pieces.join(" ")}] /Bounds [${bounds.map(n6).join(" ")}] /Encode [${pieces.map(() => "0 1").join(" ")}] >>`;
+}
+function designDrawPdf(pages, info = {}, textReport) {
+  const objects = new PdfObjects();
+  const catalog = objects.reserve(), pagesNum = objects.reserve();
+  const kids2 = [];
+  const images = /* @__PURE__ */ new Map();
+  const imageObject = (picture) => {
+    const known3 = images.get(picture.bytes);
+    if (known3) return known3;
+    const img = pdfImage(picture.bytes, picture.mime);
+    if (!img) return null;
+    const num25 = objects.reserve();
+    let mask = "";
+    if (img.mask) {
+      const m2 = objects.reserve();
+      objects.stream(m2, img.mask.dict, img.mask.data, img.mask.filter);
+      mask = ` /SMask ${m2} 0 R`;
+    }
+    objects.stream(num25, img.dict + mask, img.data, img.filter);
+    images.set(picture.bytes, num25);
+    return num25;
+  };
+  for (const item2 of pages) {
+    const { page: page3 } = item2;
+    const pageRes = new Resources();
+    let res = pageRes;
+    const art = item2.artwork ?? { x: 0, y: 0, w: item2.size.w, h: item2.size.h };
+    const opacityGs = (fill2, stroke) => {
+      if ((fill2 ?? 1) >= 1 && (stroke ?? 1) >= 1) return "";
+      const key2 = `${n6(fill2 ?? 1)} ${n6(stroke ?? 1)}`;
+      return `/${res.name("gs", `o ${key2}`, () => `<< /ca ${n6(fill2 ?? 1)} /CA ${n6(stroke ?? 1)} >>`)} gs `;
+    };
+    const shadingFor = (paint3, gray) => {
+      const num25 = objects.reserve();
+      const fn = stopsFunction(paint3.stops, gray ? (s) => [s.opacity] : (s) => rgb2(s.color));
+      const space = gray ? "/DeviceGray" : "/DeviceRGB";
+      objects.put(num25, paint3.kind === "linear" ? `<< /ShadingType 2 /ColorSpace ${space} /Coords [${[paint3.x1, paint3.y1, paint3.x2, paint3.y2].map(n6).join(" ")}] /Function ${fn} /Extend [true true] >>` : `<< /ShadingType 3 /ColorSpace ${space} /Coords [0 0 0 0 0 ${n6(Math.SQRT1_2)}] /Function ${fn} /Extend [true true] >>`);
+      return num25;
+    };
+    const gradientFill = (paint3, box4) => {
+      const key2 = JSON.stringify(paint3);
+      const sh = res.name("shading", key2, () => shadingFor(paint3, false));
+      const frame = paint3.kind === "radial" ? `${n6(box4.w)} 0 0 ${n6(box4.h)} ${n6(box4.x + box4.w / 2)} ${n6(box4.y + box4.h / 2)} cm ` : "";
+      let mask = "";
+      if (paint3.stops.some((s) => s.opacity < 1)) {
+        const gsName = res.name("gs", `m ${key2}`, () => {
+          const form = objects.reserve(), shade = shadingFor(paint3, true);
+          objects.flate(form, `/Type /XObject /Subtype /Form /BBox [-100000 -100000 100000 100000] /Group << /Type /Group /S /Transparency /CS /DeviceGray >> /Resources << /Shading << /S0 ${shade} 0 R >> >>`, "/S0 sh\n");
+          return `<< /SMask << /Type /Mask /S /Luminosity /G ${form} 0 R >> >>`;
+        });
+        mask = `/${gsName} gs `;
+      }
+      return `${frame}${mask}/${sh} sh
+`;
+    };
+    const strokeOps = (s) => {
+      let out = `${color4(s.color, "RG")} ${n6(s.width)} w `;
+      if (s.cap !== void 0) out += `${CAPS3[s.cap] ?? 0} J `;
+      if (s.join !== void 0) out += `${JOINS3[s.join] ?? 0} j `;
+      if (s.dash) out += `[${n6(s.dash[0])} ${n6(s.dash[1])}] 0 d `;
+      return out;
+    };
+    const shapeBody = (op) => {
+      const box4 = op.box;
+      if (op.shape.kind === "path") {
+        if (!op.shape.contours.length) return "";
+        const fill2 = op.fills[0]?.kind === "color" ? op.fills[0] : void 0;
+        const path = contoursPath(op.shape.contours);
+        const s2 = op.stroke;
+        if (s2 && (s2.align === "inside" || s2.align === "outside")) {
+          const b = op.box, m2 = Math.max(b.w, b.h) + s2.width * 8 + 1;
+          const clip4 = s2.align === "outside" ? `${n6(b.x - m2)} ${n6(b.y - m2)} ${n6(b.w + 2 * m2)} ${n6(b.h + 2 * m2)} re
+${path}W* n
+` : `${path}${op.shape.evenOdd ? "W*" : "W"} n
+`;
+          const under = fill2 ? `q ${opacityGs(fill2.opacity)}${color4(fill2.color, "rg")}
+${path}${op.shape.evenOdd ? "f*" : "f"}
+Q
+` : "";
+          return `${under}q
+${clip4}${opacityGs(void 0, s2.opacity)}${strokeOps({ ...s2, width: s2.width * 2 })}
+${path}S
+Q
+`;
+        }
+        const paintOp = fill2 && s2 ? op.shape.evenOdd ? "B*" : "B" : fill2 ? op.shape.evenOdd ? "f*" : "f" : s2 ? "S" : "n";
+        return `q ${opacityGs(fill2?.opacity, s2?.opacity)}${fill2 ? `${color4(fill2.color, "rg")} ` : ""}${s2 ? strokeOps(s2) : ""}
+${path}${paintOp}
+Q
+`;
+      }
+      const shape = op.shape;
+      let out = "";
+      if (ringed(op)) {
+        const s2 = op.stroke;
+        const area2 = s2.align === "center" || s2.align === "outside" ? paddingArea(box4, shape, s2) : { box: box4, shape };
+        if (area2.box.w > 0 && area2.box.h > 0) for (const fill2 of op.fills) {
+          if (fill2.kind === "color") out += `q ${opacityGs(fill2.opacity)}${color4(fill2.color, "rg")}
+${outlinePath(area2.shape, area2.box)}f
+Q
+`;
+          else out += `q
+${outlinePath(area2.shape, area2.box)}W n
+${gradientFill(fill2, area2.box)}Q
+`;
+        }
+        if (s2.sides) {
+          const ring2 = strokeRing(box4, shape, s2.align ?? "inside", s2.sides);
+          out += `q ${opacityGs(s2.opacity)}${color4(s2.color, "rg")}
+${contoursPath(strokeRingContours(ring2))}f*
+Q
+`;
+        } else {
+          const centre = strokeCentreArea(box4, shape, s2.align ?? "inside", s2.width);
+          out += `q ${opacityGs(void 0, s2.opacity)}${strokeOps(s2)}
+${outlinePath(centre.shape, centre.box)}S
+Q
+`;
+        }
+        return out;
+      }
+      for (const fill2 of op.fills) {
+        if (fill2.kind === "color") out += `q ${opacityGs(fill2.opacity)}${color4(fill2.color, "rg")}
+${outlinePath(shape, box4)}f
+Q
+`;
+        else out += `q
+${outlinePath(shape, box4)}W n
+${gradientFill(fill2, box4)}Q
+`;
+      }
+      const s = op.stroke;
+      if (s) {
+        if (s.align === "inside") {
+          const half = s.width / 2;
+          const inner = { x: box4.x + half, y: box4.y + half, w: Math.max(0, box4.w - s.width), h: Math.max(0, box4.h - s.width) };
+          const innerShape = shape.kind === "ellipse" ? shape : { kind: "rect", radius: Math.max(0, shape.radius - half) };
+          out += `q ${opacityGs(void 0, s.opacity)}${strokeOps(s)}
+${outlinePath(innerShape, inner)}S
+Q
+`;
+        } else out += `q ${opacityGs(void 0, s.opacity)}${strokeOps(s)}
+${outlinePath(shape, box4)}S
+Q
+`;
+      }
+      return out;
+    };
+    const clipTo = (area2) => `${outlinePath(area2.shape, area2.box)}W n
+`;
+    const pictureBody = (picture) => {
+      const bytes2 = item2.pictures.get(picture.ref);
+      const num25 = bytes2 && picture.natural ? imageObject(bytes2) : null;
+      if (!num25 || !picture.natural) return "";
+      const name = res.name("xobject", `i ${num25}`, () => num25);
+      if (picture.tile) {
+        const a = picture.area;
+        const draws = tileRepeats(picture, picture.natural).map((r6) => `q ${n6(r6.w)} 0 0 ${n6(-r6.h)} ${n6(r6.x)} ${n6(r6.y + r6.h)} cm /${name} Do Q
+`).join("");
+        return `q
+${picture.clip ? clipTo(picture.clip) : ""}${n6(a.x)} ${n6(a.y)} ${n6(a.w)} ${n6(a.h)} re W n
+${draws}Q
+`;
+      }
+      const r5 = pictureRect(picture, picture.natural);
+      const square = picture.element.shape.kind === "rect" && picture.element.shape.radius === 0;
+      const own5 = picture.clip && square && picture.zoom >= 1 ? "" : clipTo(picture.element);
+      return `q
+${picture.clip ? clipTo(picture.clip) : ""}${own5}${n6(r5.w)} 0 0 ${n6(-r5.h)} ${n6(r5.x)} ${n6(r5.y + r5.h)} cm /${name} Do
+Q
+`;
+    };
+    const wordsBody = (op) => {
+      const words4 = op.words, layout2 = words4?.layout;
+      if (!words4 || !layout2?.lines.length) return "";
+      const box4 = op.box;
+      const border = op.op === "shape" && op.stroke?.align === "inside" ? Math.min(op.stroke.width, box4.w / 2, box4.h / 2) : 0;
+      let inner = { x: box4.x + border, y: box4.y + border, w: Math.max(0, box4.w - border * 2), h: Math.max(0, box4.h - border * 2) };
+      let shape = op.op === "shape" && op.shape.kind === "ellipse" ? { kind: "ellipse" } : { kind: "rect", radius: op.op === "shape" && op.shape.kind === "rect" ? Math.max(0, op.shape.radius - border) : 0 };
+      if (op.op === "shape" && op.shape.kind !== "path" && ringed(op)) ({ box: inner, shape } = paddingArea(box4, op.shape, op.stroke));
+      let out = `q
+${clipTo({ box: inner, shape })}`;
+      for (const [li, line2] of layout2.lines.entries()) {
+        for (const [ri, run4] of line2.runs.entries()) {
+          const d = words4.outlines?.[li]?.[ri];
+          if (d && run4.text.trim()) textReport?.add({ asked: run4.face.family, drawn: run4.face.family, how: "outlined" });
+          if (d === void 0 || d === null) continue;
+          const ink = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
+          const strike = words4.strikes?.[li]?.[ri];
+          const underline = words4.underlines?.[li]?.[ri];
+          const pieces = underline?.spans.filter((s) => s.width > 0) ?? [];
+          const rect = (s) => `${n6(s.x)} ${n6(underline?.y ?? 0)} ${n6(s.width)} ${n6(underline?.height ?? 0)} re`;
+          const under = pieces.filter((s) => s.ink === void 0).map(rect).join(" ");
+          const origin = `1 0 0 1 ${n6(box4.x + line2.x + run4.x)} ${n6(box4.y + line2.baseline)} cm
+`;
+          if (words4.stroke || words4.paint && words4.block) {
+            const edge = words4.stroke;
+            const glyphs2 = d ? svgPath2(d) : "";
+            const marks = `${under ? `${under} ` : ""}${glyphs2}${strike && strike.width > 0 ? `0 ${n6(strike.y)} ${n6(strike.width)} ${n6(strike.height)} re ` : ""}`;
+            const fill2 = !marks ? "" : words4.paint && words4.block ? `q
+${origin}${marks}W n
+1 0 0 1 ${n6(-(box4.x + line2.x + run4.x))} ${n6(-(box4.y + line2.baseline))} cm
+${gradientFill(words4.paint, words4.block)}Q
+` : `q ${opacityGs(ink === words4.ink ? words4.inkOpacity : void 0)}${color4(ink, "rg")} ${origin}${marks}f
+Q
+`;
+            const line22 = edge && glyphs2 ? `q ${opacityGs(void 0, edge.opacity)}${color4(edge.color, "RG")} ${n6(edge.outside ? edge.width * 2 : edge.width)} w 0 j 4 M ${origin}${glyphs2}S
+Q
+` : "";
+            out += edge?.outside ? line22 + fill2 : fill2 + line22;
+            for (const s of pieces) {
+              if (s.ink !== void 0) out += `q ${opacityGs(s.ink === words4.ink ? words4.inkOpacity : void 0)}${color4(s.ink, "rg")} ${origin}${rect(s)} f
+Q
+`;
+            }
+            continue;
+          }
+          if (d || strike || under) out += `q ${opacityGs(ink === words4.ink ? words4.inkOpacity : void 0)}${color4(ink, "rg")} ${origin}${under ? `${under} f
+` : ""}${d ? `${svgPath2(d)}f
+` : ""}${strike && strike.width > 0 ? `0 ${n6(strike.y)} ${n6(strike.width)} ${n6(strike.height)} re f
+` : ""}Q
+`;
+          for (const s of pieces) {
+            if (s.ink !== void 0) out += `q ${opacityGs(s.ink === words4.ink ? words4.inkOpacity : void 0)}${color4(s.ink, "rg")} ${origin}${rect(s)} f
+Q
+`;
+          }
+        }
+      }
+      return `${out}Q
+`;
+    };
+    const body = (op) => {
+      let inner = "";
+      if (op.pose) {
+        const cx2 = op.box.x + op.box.w / 2, cy3 = op.box.y + op.box.h / 2, a = op.pose.rot * Math.PI / 180;
+        const sx2 = op.pose.flipH ? -1 : 1, sy2 = op.pose.flipV ? -1 : 1;
+        const cos2 = Math.cos(a), sin2 = Math.sin(a);
+        const m2 = [cos2 * sx2, sin2 * sx2, -sin2 * sy2, cos2 * sy2];
+        inner += `${m2.map(n6).join(" ")} ${n6(cx2 - m2[0] * cx2 - m2[2] * cy3)} ${n6(cy3 - m2[1] * cx2 - m2[3] * cy3)} cm
+`;
+      }
+      if (op.op === "shape") inner += shapeBody(op);
+      if (op.picture) inner += pictureBody(op.picture);
+      inner += wordsBody(op);
+      return inner;
+    };
+    const paint2 = (op) => {
+      let out = "q\n";
+      if (op.clip?.points.length) {
+        const [first, ...rest2] = op.clip.points;
+        out += `${n6(first[0])} ${n6(first[1])} m ${rest2.map(([x, y]) => `${n6(x)} ${n6(y)} l`).join(" ")} h W n
+`;
+      }
+      const blend2 = op.blend ? BLEND2[op.blend] : void 0;
+      if (op.opacity < 100 || blend2) {
+        const form = objects.reserve();
+        const formRes = new Resources(), outer = res;
+        res = formRes;
+        const text14 = body(op);
+        res = outer;
+        objects.flate(form, `/Type /XObject /Subtype /Form /BBox [-100000 -100000 100000 100000] /Group << /Type /Group /S /Transparency >> /Resources ${formRes.dict()}`, text14);
+        const xname = res.name("xobject", `f ${form}`, () => form);
+        const gs = res.name("gs", `g ${n6(op.opacity / 100)} ${blend2 ?? ""}`, () => `<< /ca ${n6(op.opacity / 100)} /CA ${n6(op.opacity / 100)}${blend2 ? ` /BM /${blend2}` : ""} >>`);
+        out += `/${gs} gs /${xname} Do
+`;
+      } else out += body(op);
+      return `${out}Q
+`;
+    };
+    const sx = art.w / page3.width, sy = art.h / page3.height;
+    let content2 = `1 0 0 -1 0 ${n6(item2.size.h)} cm ${n6(sx)} 0 0 ${n6(sy)} ${n6(art.x)} ${n6(art.y)} cm
+`;
+    if (page3.frame) content2 += paint2(page3.frame);
+    else if (page3.background) content2 += `q ${color4(page3.background, "rg")} 0 0 ${n6(page3.width)} ${n6(page3.height)} re f Q
+`;
+    const rows3 = page3.ops.map(paint2).join("");
+    content2 += page3.clip && rows3 ? `q
+${clipTo(page3.clip)}${rows3}Q
+` : rows3;
+    const contents = objects.reserve(), pageNum = objects.reserve();
+    objects.flate(contents, "", content2);
+    objects.put(pageNum, `<< /Type /Page /Parent ${pagesNum} 0 R /MediaBox [0 0 ${n6(item2.size.w)} ${n6(item2.size.h)}] /Resources ${pageRes.dict()} /Contents ${contents} 0 R /Group << /Type /Group /S /Transparency /CS /DeviceRGB >> >>`);
+    kids2.push(pageNum);
+  }
+  objects.put(pagesNum, `<< /Type /Pages /Kids [${kids2.map((k) => `${k} 0 R`).join(" ")}] /Count ${kids2.length} >>`);
+  objects.put(catalog, `<< /Type /Catalog /Pages ${pagesNum} 0 R >>`);
+  const fields2 = Object.entries({ Title: info.title, Author: info.author, Subject: info.subject, Keywords: info.keywords, Creator: info.creator }).filter((e) => !!e[1]);
+  let infoNum = null;
+  if (fields2.length) {
+    infoNum = objects.reserve();
+    objects.put(infoNum, `<< ${fields2.map(([k, v]) => `/${k} ${pdfText(v)}`).join(" ")} >>`);
+  }
+  return objects.bytes(catalog, infoNum);
+}
+var enc5, color4, PdfObjects, Resources, KAPPA3, ringed, CAPS3, JOINS3, BLEND2, PDF_MAX_TILE_REPEATS, pdfImageCache;
+var init_design_draw_pdf = __esm({
+  "engine/src/design-draw-pdf.ts"() {
+    "use strict";
+    init_design_draw();
+    init_design_stroke();
+    init_png_unfilter();
+    init_svg_path();
+    enc5 = new TextEncoder();
+    color4 = (hex4, op) => `${rgb2(hex4).map(n6).join(" ")} ${op}`;
+    PdfObjects = class {
+      bodies = [null];
+      reserve() {
+        this.bodies.push(null);
+        return this.bodies.length - 1;
+      }
+      put(num25, body) {
+        this.bodies[num25] = enc5.encode(`${num25} 0 obj
+${body}
+endobj
+`);
+      }
+      stream(num25, dict, data, filter) {
+        const head2 = enc5.encode(`${num25} 0 obj
+<< ${dict}${filter ? ` /Filter ${filter}` : ""} /Length ${data.length} >>
+stream
+`);
+        const tail = enc5.encode("\nendstream\nendobj\n");
+        const out = new Uint8Array(head2.length + data.length + tail.length);
+        out.set(head2);
+        out.set(data, head2.length);
+        out.set(tail, head2.length + data.length);
+        this.bodies[num25] = out;
+      }
+      /** Content compressed with Flate. */
+      flate(num25, dict, text14) {
+        this.stream(num25, dict, zlibSync(enc5.encode(text14)), "/FlateDecode");
+      }
+      bytes(root3, info) {
+        const header = enc5.encode("%PDF-1.7\n%\xE2\xE3\xCF\xD3\n");
+        const parts = [header];
+        const offsets2 = [];
+        let at2 = header.length;
+        for (let i = 1; i < this.bodies.length; i++) {
+          const body = this.bodies[i] ?? enc5.encode(`${i} 0 obj
+null
+endobj
+`);
+          offsets2.push(at2);
+          parts.push(body);
+          at2 += body.length;
+        }
+        let xref = `xref
+0 ${this.bodies.length}
+0000000000 65535 f 
+`;
+        for (const o2 of offsets2) xref += `${String(o2).padStart(10, "0")} 00000 n 
+`;
+        xref += `trailer
+<< /Size ${this.bodies.length} /Root ${root3} 0 R${info ? ` /Info ${info} 0 R` : ""} >>
+startxref
+${at2}
+%%EOF
+`;
+        parts.push(enc5.encode(xref));
+        const total = parts.reduce((s, p) => s + p.length, 0);
+        const out = new Uint8Array(total);
+        let o = 0;
+        for (const p of parts) {
+          out.set(p, o);
+          o += p.length;
+        }
+        return out;
+      }
+    };
+    Resources = class {
+      gs = /* @__PURE__ */ new Map();
+      xobject = /* @__PURE__ */ new Map();
+      shading = /* @__PURE__ */ new Map();
+      keys = /* @__PURE__ */ new Map();
+      name(kind, key2, make) {
+        const k = `${kind}\0${key2}`;
+        const known3 = this.keys.get(k);
+        if (known3) return known3;
+        const prefix = kind === "gs" ? "G" : kind === "xobject" ? "X" : "S";
+        const table = kind === "gs" ? this.gs : kind === "xobject" ? this.xobject : this.shading;
+        const name = `${prefix}${table.size}`;
+        table.set(name, make());
+        this.keys.set(k, name);
+        return name;
+      }
+      dict() {
+        const part = (label6, table) => table.size ? ` /${label6} << ${[...table].map(([k, v]) => `/${k} ${typeof v === "number" ? `${v} 0 R` : v}`).join(" ")} >>` : "";
+        return `<<${part("ExtGState", this.gs)}${part("XObject", this.xobject)}${part("Shading", this.shading)} >>`;
+      }
+    };
+    KAPPA3 = 0.5522847498;
+    ringed = (op) => op.shape.kind !== "path" && !!op.stroke && (!!op.stroke.sides || op.stroke.align === "center" || op.stroke.align === "outside");
+    CAPS3 = { butt: 0, round: 1, square: 2 };
+    JOINS3 = { miter: 0, round: 1, bevel: 2 };
+    BLEND2 = {
+      multiply: "Multiply",
+      screen: "Screen",
+      overlay: "Overlay",
+      darken: "Darken",
+      lighten: "Lighten",
+      "color-dodge": "ColorDodge",
+      "color-burn": "ColorBurn",
+      "hard-light": "HardLight",
+      "soft-light": "SoftLight",
+      difference: "Difference",
+      exclusion: "Exclusion",
+      hue: "Hue",
+      saturation: "Saturation",
+      color: "Color",
+      luminosity: "Luminosity"
+    };
+    PDF_MAX_TILE_REPEATS = 2500;
+    pdfImageCache = /* @__PURE__ */ new WeakMap();
+  }
+});
+
+// engine/src/design-page-svg.ts
+var design_page_svg_exports = {};
+__export(design_page_svg_exports, {
+  designFrames: () => designFrames,
+  designPageDrawing: () => designPageDrawing,
+  designPageSvg: () => designPageSvg,
+  designPagesPdf: () => designPagesPdf,
+  pictureMime: () => pictureMime
+});
+function designFrames(values) {
+  const rows3 = Array.isArray(values.boxes) ? values.boxes.filter((r5) => !!r5 && typeof r5 === "object") : [];
+  const frames = rows3.map((row, index2) => ({ row, index: index2 })).filter(({ row }) => rowStr2(row, "kind") === "frame" && !isHidden2(row)).sort((a, b) => rowNum2(a.row, "order") - rowNum2(b.row, "order") || rowNum2(a.row, "x") - rowNum2(b.row, "x"));
+  return frames.map(({ row, index: index2 }) => {
+    const id5 = row.id !== void 0 && row.id !== null && row.id !== "" ? String(row.id) : String(index2);
+    return {
+      id: id5,
+      name: rowStr2(row, "name"),
+      width: Math.max(1, Math.round(rowNum2(row, "w", 1))),
+      height: Math.max(1, Math.round(rowNum2(row, "h", 1))),
+      rows: [row, ...rows3.filter((member) => member !== row && rowStr2(member, "kind") !== "frame" && String(member.frame ?? "") === id5)]
+    };
+  });
+}
+function pictureMime(bytes2) {
+  const b = bytes2;
+  if (b[0] === 137 && b[1] === 80 && b[2] === 78 && b[3] === 71) return "image/png";
+  if (b[0] === 255 && b[1] === 216 && b[2] === 255) return "image/jpeg";
+  if (b[0] === 71 && b[1] === 73 && b[2] === 70 && b[3] === 56) return "image/gif";
+  if (b.length > 12 && b[0] === 82 && b[1] === 73 && b[2] === 70 && b[3] === 70 && b[8] === 87 && b[9] === 69 && b[10] === 66 && b[11] === 80) return "image/webp";
+  const head2 = new TextDecoder().decode(b.subarray(0, 512)).replace(/^\uFEFF/, "").trimStart();
+  if (/^(<\?xml[\s\S]*?\?>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE[^>]*>\s*)?<svg[\s>]/i.test(head2)) return "image/svg+xml";
+  return null;
+}
+function dataUrl(bytes2, mime2) {
+  let binary = "";
+  for (let i = 0; i < bytes2.length; i += 32768) binary += String.fromCharCode(...bytes2.subarray(i, i + 32768));
+  return `data:${mime2};base64,${btoa(binary)}`;
+}
+function oversize(op, dpi) {
+  const picture = op.picture;
+  if (!picture?.natural) return false;
+  const cap = Math.max(256, Math.ceil(Math.max(picture.area.w, picture.area.h) * picture.zoom * Math.max(2, dpi / 96)));
+  return Math.max(picture.natural.width, picture.natural.height) > cap * 1.15;
+}
+async function designPageDrawing(values, frameId, host, opts = {}) {
+  const frames = designFrames(values);
+  const frame = frameId === void 0 ? frames[0] : frames.find((f) => f.id === frameId);
+  if (!frame) throw new Error(frameId === void 0 ? "This document has no frame to export as a page." : `There is no visible frame "${frameId}" in this document.`);
+  const page3 = compileDesignDraw(frame.rows, { width: frame.width, height: frame.height }, {
+    effects: true,
+    colors: "resolved",
+    // The still's instant (0 when the export names none), against the whole document's sequence.
+    ...opts.at !== void 0 ? { at: opts.at } : {},
+    ...Array.isArray(values.boxes) ? { timeline: values.boxes } : {},
+    ...host.resolveColor ? { resolveColor: host.resolveColor } : {},
+    ...host.fonts ? { fonts: host.fonts } : {}
+  });
+  if (Array.isArray(values.boxes) && !page3.findings.some((finding4) => finding4.feature === "group-compositing")) {
+    const group = values.boxes.find((row) => row && typeof row === "object" && row.kind === "group");
+    if (group) page3.findings.push({ id: String(group.id || ""), feature: "group-compositing" });
+  }
+  await layoutDesignDrawText(page3, host.shaper);
+  if (host.toPath) await outlineDesignDrawText(page3, host.toPath, host.strikeMetrics);
+  const pictures = /* @__PURE__ */ new Map();
+  const unread = /* @__PURE__ */ new Set();
+  await describeDesignDrawPictures(page3, async (ref2) => {
+    const found = await host.picture(ref2);
+    if (found?.media === "motion" || found?.media === "audio") return { width: 0, height: 0, media: found.media };
+    const mime2 = found?.bytes ? pictureMime(found.bytes) : null;
+    if (!found?.bytes || !mime2) {
+      unread.add(ref2);
+      return null;
+    }
+    const size = (mime2 === "image/svg+xml" ? svgIntrinsicSize(found.bytes) : imageDimensions(found.bytes, mime2)) ?? (found.width && found.height ? { w: found.width, h: found.height } : null);
+    pictures.set(ref2, { bytes: found.bytes, mime: mime2 });
+    return size ? { width: size.w, height: size.h } : null;
+  });
+  for (const op of [...page3.frame ? [page3.frame] : [], ...page3.ops]) {
+    if (!op.picture) continue;
+    if (unread.has(op.picture.ref)) page3.findings.push({ id: op.id, feature: "image-unread" });
+    else if (pictures.get(op.picture.ref)?.mime !== "image/svg+xml" && oversize(op, opts.dpi ?? 96)) page3.findings.push({ id: op.id, feature: "image-oversize" });
+  }
+  return { frame, page: page3, pictures, findings: page3.findings };
+}
+async function designPageSvg(values, frameId, host, opts = {}) {
+  const { frame, page: page3, pictures } = await designPageDrawing(values, frameId, host, {
+    ...opts.dpi === void 0 ? {} : { dpi: opts.dpi },
+    ...opts.at === void 0 ? {} : { at: opts.at }
+  });
+  const hrefs = new Map([...pictures].map(([ref2, p]) => [ref2, dataUrl(p.bytes, p.mime)]));
+  let svg = designDrawSvg(page3, {
+    assetHref: (ref2) => hrefs.get(ref2),
+    family: (font) => font || "sans-serif",
+    mono: "monospace",
+    title: opts.title || frame.name || frame.id,
+    textReport: opts.textReport
+  });
+  const size = opts.size;
+  if (size) {
+    const stretch = Math.abs(size.px.w / size.px.h - frame.width / frame.height) > 1e-6;
+    svg = svg.replace(
+      /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="[^"]*" height="[^"]*"/,
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${svgEscape(size.width)}" height="${svgEscape(size.height)}"${stretch ? ' preserveAspectRatio="none"' : ""}`
+    );
+  }
+  if (opts.meta) svg = injectSvgMeta(svg, opts.meta);
+  return { id: frame.id, width: frame.width, height: frame.height, svg, page: page3, findings: page3.findings };
+}
+async function designPagesPdf(values, frameIds, host, opts = {}) {
+  const ids3 = frameIds ?? designFrames(values).map((f) => f.id);
+  if (!ids3.length) throw new Error("This document has no frame to export as a page.");
+  const pages = [];
+  const findings = [];
+  for (const id5 of ids3) {
+    const drawing = await designPageDrawing(values, id5, host, {
+      ...opts.dpi === void 0 ? {} : { dpi: opts.dpi },
+      ...opts.at === void 0 ? {} : { at: opts.at }
+    });
+    findings.push(...drawing.findings, ...designDrawPdfFindings(drawing.page, drawing.pictures));
+    const placed2 = opts.place?.(drawing.frame) ?? { size: { w: drawing.frame.width * 0.75, h: drawing.frame.height * 0.75 } };
+    pages.push({ page: drawing.page, pictures: drawing.pictures, size: placed2.size, ...placed2.artwork ? { artwork: placed2.artwork } : {} });
+  }
+  if (findings.length) return { pdf: null, findings };
+  return { pdf: designDrawPdf(pages, opts.info ?? {}, opts.textReport), findings };
+}
+var isHidden2;
+var init_design_page_svg = __esm({
+  "engine/src/design-page-svg.ts"() {
+    "use strict";
+    init_design_draw();
+    init_design_draw_pdf();
+    init_design_draw_svg();
+    init_image_meta();
+    init_penpot_file();
+    isHidden2 = (row) => {
+      const v = row.hidden;
+      if (v === true || v === false) return v;
+      const s = String(v ?? "").toLowerCase();
+      return s === "true" || s === "1" || s === "yes" || s === "on";
+    };
+  }
+});
+
+// engine/src/design-proof.ts
+function textHeight(text14, size, line2, width) {
+  const perLine = Math.max(1, Math.floor(width / (size * 0.6)));
+  const lines = text14.split("\n").reduce((sum, part) => sum + Math.max(1, Math.ceil(part.length / perLine)), 0);
+  return Math.ceil(lines * size * line2 + size * 0.4);
+}
+function findingText(finding4) {
+  return `${finding4.severity}  ${finding4.code}${finding4.layerId ? `, ${finding4.layerId}` : ""}: ${finding4.message}`;
+}
+function designProofSheet(entries) {
+  const measured = entries.map((entry2) => {
+    const frames = entry2.values ? designFrames(entry2.values) : [];
+    const drawingW = frames.length ? frames.reduce((sum, frame) => sum + num20(frame.rows[0].w), 0) + PAGE_GAP * (frames.length - 1) : Math.max(1, entry2.width);
+    const drawingH = frames.length ? Math.max(...frames.map((frame) => num20(frame.rows[0].h))) : Math.max(1, entry2.height);
+    const lines = entry2.findings.length ? entry2.findings.map(findingText) : ["No findings."];
+    const titleH = textHeight(entry2.title, TITLE.size, TITLE.line, TEXT_W);
+    const lineHs = lines.map((line2) => textHeight(line2, LINE.size, LINE.line, TEXT_W));
+    const textH = titleH + 12 + lineHs.reduce((sum, h) => sum + h + 8, 0);
+    return { entry: entry2, frames, drawingW, drawingH, lines, titleH, lineHs, height: Math.max(drawingH, textH) };
+  });
+  const columns = [[]];
+  let filled2 = MARGIN;
+  for (const item2 of measured) {
+    if (columns.at(-1).length && filled2 + item2.height > MAX_COLUMN_H) {
+      columns.push([]);
+      filled2 = MARGIN;
+    }
+    columns.at(-1).push(item2);
+    filled2 += item2.height + BETWEEN;
+  }
+  const placed2 = [];
+  let column = MARGIN, sheetW = 2 * MARGIN, sheetH = 2 * MARGIN, index2 = 0;
+  for (const items2 of columns) {
+    const drawingsW = Math.max(0, ...items2.map((item2) => item2.drawingW));
+    const textX = column + drawingsW + BESIDE;
+    let top = MARGIN;
+    for (const { entry: entry2, frames, drawingW, drawingH, lines, titleH, lineHs, height } of items2) {
+      const prefix = `p${++index2}-`;
+      if (frames.length) {
+        let left = column;
+        const ids3 = new Set(frames.flatMap((frame) => frame.rows.map((row) => String(row.id ?? ""))));
+        for (const frame of frames) {
+          const [board, ...members] = frame.rows;
+          const dx = left - num20(board.x), dy = top - num20(board.y);
+          for (const row of [board, ...members]) {
+            const next2 = { ...row, id: `${prefix}${String(row.id ?? "")}`, frame: "proof", x: num20(row.x) + dx, y: num20(row.y) + dy };
+            for (const key2 of REFERENCES3) if (key2 !== "frame" && typeof row[key2] === "string" && ids3.has(row[key2])) next2[key2] = `${prefix}${row[key2]}`;
+            if (row === board) {
+              next2.kind = "box";
+              for (const key2 of FRAME_ONLY) delete next2[key2];
+            }
+            placed2.push(next2);
+          }
+          placed2.push(outline2(`${prefix}${String(board.id ?? "")}-edge`, left, top, num20(board.w), num20(board.h)));
+          left += num20(board.w) + PAGE_GAP;
+        }
+      } else {
+        placed2.push(outline2(`${prefix}size`, column, top, drawingW, drawingH));
+      }
+      placed2.push({ id: `${prefix}title`, kind: "text", $in: "proof", $style: "subtitle", x: textX, y: top, w: TEXT_W, h: titleH, fontSize: TITLE.size, lineHeight: TITLE.line, fg: INK, text: entry2.title });
+      let lineY = top + titleH + 12;
+      lines.forEach((text14, n7) => {
+        placed2.push({ id: `${prefix}finding${n7 + 1}`, kind: "text", $in: "proof", $style: "body", x: textX, y: lineY, w: TEXT_W, h: lineHs[n7], fontSize: LINE.size, lineHeight: LINE.line, fg: INK, text: text14 });
+        lineY += lineHs[n7] + 8;
+      });
+      top += height + BETWEEN;
+    }
+    sheetW = Math.max(sheetW, textX + TEXT_W + MARGIN);
+    sheetH = Math.max(sheetH, top - BETWEEN + MARGIN);
+    column = textX + TEXT_W + BETWEEN;
+  }
+  const sheet = { id: "proof", $artboard: true, name: "Proof", x: 0, y: 0, w: Math.ceil(sheetW), h: Math.ceil(sheetH), bg: "#ffffff" };
+  return { boxes: [sheet, ...placed2] };
+}
+function outline2(id5, x, y, w, h) {
+  return { id: id5, kind: "box", frame: "proof", x, y, w: Math.max(1, w), h: Math.max(1, h), rot: 0, shape: "rect", bg: "transparent", stroke: RULE, strokeW: 1 };
+}
+var MARGIN, BETWEEN, BESIDE, PAGE_GAP, TEXT_W, TITLE, LINE, INK, RULE, MAX_COLUMN_H, REFERENCES3, FRAME_ONLY, num20;
+var init_design_proof = __esm({
+  "engine/src/design-proof.ts"() {
+    "use strict";
+    init_design_page_svg();
+    MARGIN = 64;
+    BETWEEN = 64;
+    BESIDE = 40;
+    PAGE_GAP = 24;
+    TEXT_W = 520;
+    TITLE = { size: 22, line: 1.25 };
+    LINE = { size: 15, line: 1.35 };
+    INK = "#1f2328";
+    RULE = "#8c959f";
+    MAX_COLUMN_H = 18e3;
+    REFERENCES3 = ["frame", "group", "layoutOwner", "linkOf", "stackOf"];
+    FRAME_ONLY = ["order", "clipChildren", "stackOf", "pageId", "slideTransition", "state"];
+    num20 = (value2) => {
+      const n7 = Number(value2);
+      return Number.isFinite(n7) ? n7 : 0;
+    };
   }
 });
 
@@ -164265,7 +165203,9 @@ __export(src_exports, {
   designCornerRadius: () => designCornerRadius,
   designExportSize: () => designExportSize,
   designExportSizeNote: () => designExportSizeNote,
+  designFieldLongestValues: () => designFieldLongestValues,
   designFlowItemsFromTable: () => designFlowItemsFromTable,
+  designFlowSlots: () => designFlowSlots,
   designForensicPages: () => designForensicPages,
   designFramePages: () => designFramePages,
   designHasTimeline: () => designHasTimeline,
@@ -164284,6 +165224,7 @@ __export(src_exports, {
   designPageExportSize: () => designPageExportSize,
   designPaperSizeFindings: () => designPaperSizeFindings,
   designPathPlacement: () => designPathPlacement,
+  designProofSheet: () => designProofSheet,
   designRecordCarrier: () => designRecordCarrier,
   designRecordEnvironment: () => designRecordEnvironment,
   designRecordFrom: () => designRecordFrom,
@@ -164295,6 +165236,7 @@ __export(src_exports, {
   designStrokeAlign: () => designStrokeAlign,
   designStrokeOutset: () => designStrokeOutset,
   designStrokeSides: () => designStrokeSides,
+  designSweepSizes: () => designSweepSizes,
   designSystemHeadId: () => designSystemHeadId,
   designSystemNamespace: () => designSystemNamespace,
   designTextFit: () => designTextFit,
@@ -166011,6 +166953,8 @@ var init_src2 = __esm({
     init_size_sets();
     init_design_stage();
     init_design_flow();
+    init_design_limits();
+    init_design_proof();
     init_design_page_size();
     init_brand_propose();
     init_token_mapping();
@@ -167974,16 +168918,16 @@ function lineEndOf(ctx, row, key2) {
 }
 function inexpressible(row, byId) {
   const kind = str10(row, "kind") || "box";
-  if (num20(row, "rot") !== 0 && !TURNS.has(kind)) return "a rotated object";
+  if (num21(row, "rot") !== 0 && !TURNS.has(kind)) return "a rotated object";
   if ((bool2(row, "flipH") || bool2(row, "flipV")) && !MIRRORS.has(kind)) return "a flipped object";
-  if (num20(row, "rx") !== 0 || num20(row, "ry") !== 0) return "a perspective tilt";
-  if (num20(row, "opacity", 100) !== 100 && !FOLDS_OPACITY.has(str10(row, "kind") || "box")) return "partial opacity";
+  if (num21(row, "rx") !== 0 || num21(row, "ry") !== 0) return "a perspective tilt";
+  if (num21(row, "opacity", 100) !== 100 && !FOLDS_OPACITY.has(str10(row, "kind") || "box")) return "partial opacity";
   const grad = str10(row, "grad").trim();
   if (grad !== "") {
     if (!linearGradBox(row)) return "a gradient fill";
-    if (num20(row, "opacity", 100) !== 100 && str10(row, "bg").trim() !== "") return "partial opacity";
+    if (num21(row, "opacity", 100) !== 100 && str10(row, "bg").trim() !== "") return "partial opacity";
   }
-  if (num20(row, "blur") > 0 || num20(row, "bgBlur") > 0) return "a blur";
+  if (num21(row, "blur") > 0 || num21(row, "bgBlur") > 0) return "a blur";
   if (BLEND_MODES2.has(str10(row, "blend"))) return "a blend mode";
   if (SHADOW_TARGETS.has(str10(row, "shadow"))) return "a shadow";
   const clip4 = str10(row, "clip").trim();
@@ -167992,14 +168936,14 @@ function inexpressible(row, byId) {
 }
 function linearGradBox(row) {
   const kind = str10(row, "kind") || "box";
-  return kind === "box" && num20(row, "rot") === 0 && isLinearGradSpec(str10(row, "grad"));
+  return kind === "box" && num21(row, "rot") === 0 && isLinearGradSpec(str10(row, "grad"));
 }
 function rotOf(row) {
-  const rot = num20(row, "rot");
+  const rot = num21(row, "rot");
   return rot !== 0 && Number.isFinite(rot) ? { rot } : {};
 }
 function opacityOf2(row) {
-  return Math.max(0, Math.min(1, num20(row, "opacity", 100) / 100));
+  return Math.max(0, Math.min(1, num21(row, "opacity", 100) / 100));
 }
 function foldAlpha(alpha, opacity) {
   const a = (alpha ?? 1) * opacity;
@@ -168143,7 +169087,7 @@ async function lowerLayer(ctx, sink, row, origin, binding, masterStyle, master, 
     ctx.notes.add("an animation was left out of the deck, so its objects arrive in place");
   }
   const kind = str10(row, "kind");
-  const geometry3 = { x: num20(row, "x"), y: num20(row, "y"), w: num20(row, "w", 1), h: num20(row, "h", 1) };
+  const geometry3 = { x: num21(row, "x"), y: num21(row, "y"), w: num21(row, "w", 1), h: num21(row, "h", 1) };
   const box4 = {
     x: emu2(geometry3.x - origin.x),
     y: emu2(geometry3.y - origin.y),
@@ -168168,7 +169112,7 @@ async function lowerLayer(ctx, sink, row, origin, binding, masterStyle, master, 
     }
     const fill3 = fillOf2(ctx, row);
     const strokeHit2 = ctx.palette.resolve(row.stroke);
-    const strokeW2 = num20(row, "strokeW");
+    const strokeW2 = num21(row, "strokeW");
     noteDash(ctx, row);
     const line2 = strokeHit2 && strokeW2 > 0 ? lineOf(strokeHit2, strokeW2, opacity) : void 0;
     if (line2 && data.open) {
@@ -168210,9 +169154,9 @@ async function lowerLayer(ctx, sink, row, origin, binding, masterStyle, master, 
   }
   if (kind === "text") {
     const role = str10(row, "role");
-    const sizePx = num20(row, "fontSize", 0) || (role && master ? roleFontSize(master, role, masterStyle) : 0) || 48;
+    const sizePx = num21(row, "fontSize", 0) || (role && master ? roleFontSize(master, role, masterStyle) : 0) || 48;
     const colour = ctx.palette.resolve(str10(row, "fg") || masterStyle?.fg || masterStyle?.fgTokenPath);
-    const weight = num20(row, "weight", 0) || Number(str10(row, "weight")) || Number(masterStyle?.weight) || DEFAULT_TEXT_WEIGHT;
+    const weight = num21(row, "weight", 0) || Number(str10(row, "weight")) || Number(masterStyle?.weight) || DEFAULT_TEXT_WEIGHT;
     const textAlpha = foldAlpha(colour?.alpha, opacity);
     const run4 = {
       sizePt: Math.round(sizePx * 0.75 * 100) / 100,
@@ -168226,7 +169170,7 @@ async function lowerLayer(ctx, sink, row, origin, binding, masterStyle, master, 
     if (family) run4.font = family;
     const align = ALIGN[str10(row, "align") || masterStyle?.align || ""];
     const anchor = ANCHOR[str10(row, "valign") || masterStyle?.valign || ""];
-    const lineHeight = Math.min(4, Math.max(0.5, num20(row, "lineHeight", DEFAULT_LINE_HEIGHT)));
+    const lineHeight = Math.min(4, Math.max(0.5, num21(row, "lineHeight", DEFAULT_LINE_HEIGHT)));
     const lineSpacingPt = Math.round(lineHeight * sizePx * 0.75 * 100) / 100;
     const text14 = {
       kind: "text",
@@ -168247,7 +169191,7 @@ async function lowerLayer(ctx, sink, row, origin, binding, masterStyle, master, 
   }
   const fill2 = fillOf2(ctx, row);
   const strokeHit = ctx.palette.resolve(row.stroke);
-  const strokeW = num20(row, "strokeW");
+  const strokeW = num21(row, "strokeW");
   noteDash(ctx, row);
   const solidMetadata = capturePptxSolidMetadata(row);
   if (solidMetadata && isPptxPrimitiveRow(solidMetadata, origin, geometry3)) {
@@ -168262,7 +169206,7 @@ async function lowerLayer(ctx, sink, row, origin, binding, masterStyle, master, 
     sink.shapes.push(designDrawPptx(op));
     return;
   }
-  const shapeKind = str10(row, "shape"), radiusPx = shapeKind === "rounded" ? num20(row, "radius") : 0;
+  const shapeKind = str10(row, "shape"), radiusPx = shapeKind === "rounded" ? num21(row, "radius") : 0;
   const radius = outlineOf3(shapeKind, radiusPx, box4);
   const gradFill = linearGradBox(row) ? gradSpecFill(str10(row, "grad").trim(), { flipH: bool2(row, "flipH"), flipV: bool2(row, "flipV") }) : null;
   const capture = { kind, shapeKind, radius: radiusPx, strokeWidth: strokeW };
@@ -168305,7 +169249,7 @@ function outlineOf3(shapeKind, radiusPx, box4) {
 }
 function noteDash(ctx, row) {
   const dash = str10(row, "strokeDash");
-  if ((dash === "dashed" || dash === "dotted") && num20(row, "strokeW") > 0 && str10(row, "stroke").trim() !== "") {
+  if ((dash === "dashed" || dash === "dotted") && num21(row, "strokeW") > 0 && str10(row, "stroke").trim() !== "") {
     ctx.notes.add("a dashed outline was drawn solid in the deck");
   }
 }
@@ -168451,7 +169395,7 @@ function furnitureShape(ctx, f, master, size) {
   };
 }
 function orderedFrames(frames) {
-  return frames.map((f, index2) => ({ f, index: index2 })).sort((a, b) => num20(a.f.row, "order") - num20(b.f.row, "order") || num20(a.f.row, "x") - num20(b.f.row, "x") || a.index - b.index).map((e) => e.f);
+  return frames.map((f, index2) => ({ f, index: index2 })).sort((a, b) => num21(a.f.row, "order") - num21(b.f.row, "order") || num21(a.f.row, "x") - num21(b.f.row, "x") || a.index - b.index).map((e) => e.f);
 }
 function frameGroundIsDark(row) {
   const bg = typeof row.bg === "string" ? row.bg : "";
@@ -168463,8 +169407,8 @@ async function designFramesToPptx(opts) {
   const frames = visible2.slice(0, MAX_SLIDES3);
   const first = frames[0]?.row;
   const size = {
-    w: Math.max(1, Math.round(first ? num20(first, "w", opts.size?.w ?? 1280) : opts.size?.w ?? 1280)),
-    h: Math.max(1, Math.round(first ? num20(first, "h", opts.size?.h ?? 720) : opts.size?.h ?? 720))
+    w: Math.max(1, Math.round(first ? num21(first, "w", opts.size?.w ?? 1280) : opts.size?.w ?? 1280)),
+    h: Math.max(1, Math.round(first ? num21(first, "h", opts.size?.h ?? 720) : opts.size?.h ?? 720))
   };
   const palette = new Palette(opts.tokens, opts.cssVars, opts.themeAccents);
   const ctx = {
@@ -168515,7 +169459,7 @@ async function designFramesToPptx(opts) {
     }
     const bg = fillOf2(ctx, frameRow);
     if (bg) sink.shapes.push({ kind: "rect", x: 0, y: 0, cx: emu2(size.w), cy: emu2(size.h), fill: bg });
-    const origin = { x: num20(frameRow, "x"), y: num20(frameRow, "y") };
+    const origin = { x: num21(frameRow, "x"), y: num21(frameRow, "y") };
     const ordinalOf = /* @__PURE__ */ new Map();
     if (archetype) {
       for (const row of entry2.layers) {
@@ -168529,7 +169473,7 @@ async function designFramesToPptx(opts) {
       const id5 = str10(row, "id");
       if (id5) siblings.add(id5);
     }
-    const layers = entry2.layers.map((row, index2) => ({ row, index: index2 })).sort((a, b) => num20(a.row, "order") - num20(b.row, "order") || a.index - b.index).map((e) => e.row).slice(0, MAX_LAYERS_PER_SLIDE);
+    const layers = entry2.layers.map((row, index2) => ({ row, index: index2 })).sort((a, b) => num21(a.row, "order") - num21(b.row, "order") || a.index - b.index).map((e) => e.row).slice(0, MAX_LAYERS_PER_SLIDE);
     if (entry2.layers.length > layers.length) {
       ctx.notes.add(`a slide was cut to its first ${MAX_LAYERS_PER_SLIDE} objects`);
     }
@@ -168607,7 +169551,7 @@ function framesOfDesignDoc(doc) {
   }
   return frames;
 }
-var SCHEME_SLOTS, MAX_SLIDES3, MAX_LAYERS_PER_SLIDE, MAX_PICTURE_BYTES, num20, str10, bool2, emu2, TOKEN_PATH_RE, ROLE_PH_TYPE, SLD_NUM_IDX, Palette, SLOT_FILL_GROUPS, ALIGN, ANCHOR, INDENTED_LINE, Notes, addMedia2, EXT_OF_MIME, BLEND_MODES2, MOTION_FIELDS, SHADOW_TARGETS, DEFAULT_TEXT_WEIGHT, DEFAULT_TEXT_HEX, DEFAULT_LINE_HEIGHT, LINE_ENDS_OF_HEADS, FOLDS_OPACITY, TURNS, MIRRORS, hidden3, MAX_FALLBACK_PX, FALLBACK_SCALE;
+var SCHEME_SLOTS, MAX_SLIDES3, MAX_LAYERS_PER_SLIDE, MAX_PICTURE_BYTES, num21, str10, bool2, emu2, TOKEN_PATH_RE, ROLE_PH_TYPE, SLD_NUM_IDX, Palette, SLOT_FILL_GROUPS, ALIGN, ANCHOR, INDENTED_LINE, Notes, addMedia2, EXT_OF_MIME, BLEND_MODES2, MOTION_FIELDS, SHADOW_TARGETS, DEFAULT_TEXT_WEIGHT, DEFAULT_TEXT_HEX, DEFAULT_LINE_HEIGHT, LINE_ENDS_OF_HEADS, FOLDS_OPACITY, TURNS, MIRRORS, hidden3, MAX_FALLBACK_PX, FALLBACK_SCALE;
 var init_design_pptx = __esm({
   "packages/node-shell/src/design-pptx.ts"() {
     "use strict";
@@ -168640,7 +169584,7 @@ var init_design_pptx = __esm({
     MAX_SLIDES3 = 500;
     MAX_LAYERS_PER_SLIDE = 1200;
     MAX_PICTURE_BYTES = 32 * 1024 * 1024;
-    num20 = (row, key2, fallback = 0) => {
+    num21 = (row, key2, fallback = 0) => {
       const v = row[key2];
       if (typeof v === "number") return Number.isFinite(v) ? v : fallback;
       if (typeof v === "string" && v.trim() !== "") {
@@ -169108,7 +170052,7 @@ import {
   PDFRawStream,
   decodePDFRawStream
 } from "pdf-lib";
-import { Inflate as Inflate2, unzlibSync as unzlibSync4, Unzlib as Unzlib2 } from "fflate";
+import { Inflate as Inflate2, unzlibSync as unzlibSync5, Unzlib as Unzlib2 } from "fflate";
 function dictOf(ctx, o) {
   const v = ctx.lookup(o);
   return v instanceof PDFRawStream ? v.dict : v instanceof PDFDict ? v : null;
@@ -170185,8 +171129,8 @@ function readPdfStructOrder(doc, pageIndex) {
     if (!d) return;
     const type = nameOf(ctx, d.get(PDFName.of("Type")));
     if (type === "MCR") {
-      const num24 = numOf(ctx, d.get(PDFName.of("MCID")));
-      if (num24 != null) acc.push(num24);
+      const num25 = numOf(ctx, d.get(PDFName.of("MCID")));
+      if (num25 != null) acc.push(num25);
       return;
     }
   };
@@ -170381,7 +171325,7 @@ function readSimplePng(bytes2) {
   }
   let raw;
   try {
-    raw = unzlibSync4(joined);
+    raw = unzlibSync5(joined);
   } catch {
     return null;
   }
@@ -170831,7 +171775,7 @@ var init_pptx3 = __esm({
 });
 
 // packages/node-shell/src/rebrand/flattened.ts
-function round28(n7) {
+function round29(n7) {
   return Math.round(n7 * 100) / 100;
 }
 function coverOf(box4, slide) {
@@ -171150,10 +172094,10 @@ async function reconstructFlattenedSlide(input) {
   const sx = pictureBox.w / Math.max(1, picture.width);
   const sy = pictureBox.h / Math.max(1, picture.height);
   const toSlide = (b) => ({
-    x: round28(pictureBox.x + b.x * sx),
-    y: round28(pictureBox.y + b.y * sy),
-    w: round28(b.w * sx),
-    h: round28(b.h * sy),
+    x: round29(pictureBox.x + b.x * sx),
+    y: round29(pictureBox.y + b.y * sy),
+    w: round29(b.w * sx),
+    h: round29(b.h * sy),
     rot: 0
   });
   const base = pic?.id ?? `${slide.id}.page`;
@@ -171276,7 +172220,7 @@ async function reconstructFlattenedSlide(input) {
     );
     const text14 = group.map((p) => p.text).join("");
     const ocr = { state: "text-found", lines: read };
-    ocr.textDensity = round28(text14.replace(/\s/g, "").length * 1e3 / Math.max(1, box4.w * box4.h));
+    ocr.textDensity = round29(text14.replace(/\s/g, "").length * 1e3 / Math.max(1, box4.w * box4.h));
     if (input.ocrModel) ocr.model = input.ocrModel;
     return ocr;
   };
@@ -172590,7 +173534,7 @@ function carryTextLayer(layer, built) {
     const evidence = {
       state: "text-found",
       lines: own5.map((l) => ({ ...l, box: { ...l.box } })),
-      textDensity: round28(chars * 1e3 / Math.max(1, box4.w * box4.h))
+      textDensity: round29(chars * 1e3 / Math.max(1, box4.w * box4.h))
     };
     if (layer.model) evidence.model = layer.model;
     b.object.ocr = evidence;
@@ -172807,7 +173751,7 @@ var init_flattened = __esm({
 // packages/node-shell/src/rebrand/source-pdf.ts
 import { PDFArray as PDFArray2, PDFHexString, PDFString } from "pdf-lib";
 function boxOf4(x, y, w, h, rot = 0) {
-  return { x: px(x), y: px(y), w: px(w), h: px(h), rot: Math.abs(rot) < 0.5 ? 0 : round29(rot) };
+  return { x: px(x), y: px(y), w: px(w), h: px(h), rot: Math.abs(rot) < 0.5 ? 0 : round210(rot) };
 }
 function colorOf(value2, opacity) {
   const s = String(value2 ?? "").trim();
@@ -172823,7 +173767,7 @@ function colorOf(value2, opacity) {
   if (!hex4) return void 0;
   const out = { hex: hex4.toLowerCase() };
   const a = (alpha ?? 1) * (typeof opacity === "number" ? Math.max(0, Math.min(100, opacity)) / 100 : 1);
-  if (a < 1) out.alpha = round29(a);
+  if (a < 1) out.alpha = round210(a);
   return out;
 }
 async function fingerprintOf3(kind, box4, content2) {
@@ -172835,8 +173779,8 @@ function vectorMaterial(members, ox, oy) {
   const r12 = (n7) => String(Math.round(n7 * 10) / 10);
   const relPath2 = (d) => {
     let k = 0;
-    return d.replace(/-?\d*\.?\d+(?:e-?\d+)?/gi, (num24) => {
-      const v = Number(num24) - (k++ % 2 === 0 ? ox : oy);
+    return d.replace(/-?\d*\.?\d+(?:e-?\d+)?/gi, (num25) => {
+      const v = Number(num25) - (k++ % 2 === 0 ? ox : oy);
       return r12(v);
     });
   };
@@ -173172,7 +174116,7 @@ async function sourceDeckFromPdf(bytes2, opts) {
       if (Math.abs(cb.x - mb2.x) > 0.5 || Math.abs(cb.y - mb2.y) > 0.5 || Math.abs(cb.width - mb2.width) > 0.5 || Math.abs(cb.height - mb2.height) > 0.5) {
         warnings2.push({
           code: "group-transform-approximated",
-          message: `${slideId} shows only part of its page (a crop box of ${round29(cb.width)} by ${round29(cb.height)} points); the whole page was read, so content outside the shown part is included.`
+          message: `${slideId} shows only part of its page (a crop box of ${round210(cb.width)} by ${round210(cb.height)} points); the whole page was read, so content outside the shown part is included.`
         });
       }
     } catch {
@@ -173431,14 +174375,14 @@ function ocrLayer(nodes, invisible, picture) {
     state: "text-found",
     model: "pdf-text-layer",
     lines: lines.map((line2, k) => ({ text: text14[k], confidence: 1, box: boxOf4(line2.x, line2.y, line2.w, line2.h, line2.rot) })),
-    textDensity: round29(chars / (areaPx / 1e3))
+    textDensity: round210(chars / (areaPx / 1e3))
   };
 }
 async function textObject(id5, line2, fontRuns) {
   const runs2 = [];
   const texts = pdfLineRunTexts(line2);
   for (const [k, run4] of line2.runs.entries()) {
-    const item2 = { text: texts[k] ?? run4.text, sizePt: round29(run4.size) };
+    const item2 = { text: texts[k] ?? run4.text, sizePt: round210(run4.size) };
     if (run4.bold) item2.bold = true;
     if (run4.italic) item2.italic = true;
     if (run4.font) {
@@ -173496,10 +174440,10 @@ async function shapeObject(id5, n7, artifact, clip4) {
 }
 async function vectorObject(id5, nodes, indices, extent2, width, height, artifacts, markFill) {
   const members = indices.map((i) => nodes[i]);
-  const x = round29(Math.max(0, extent2.x - PDF_VECTOR_PAD));
-  const y = round29(Math.max(0, extent2.y - PDF_VECTOR_PAD));
-  const w = round29(Math.max(1, Math.min(width - x, extent2.w + PDF_VECTOR_PAD * 2)));
-  const h = round29(Math.max(1, Math.min(height - y, extent2.h + PDF_VECTOR_PAD * 2)));
+  const x = round210(Math.max(0, extent2.x - PDF_VECTOR_PAD));
+  const y = round210(Math.max(0, extent2.y - PDF_VECTOR_PAD));
+  const w = round210(Math.max(1, Math.min(width - x, extent2.w + PDF_VECTOR_PAD * 2)));
+  const h = round210(Math.max(1, Math.min(height - y, extent2.h + PDF_VECTOR_PAD * 2)));
   const box4 = boxOf4(x, y, w, h);
   const allArtifact = indices.every((i) => artifacts[i]);
   const object5 = {
@@ -173532,13 +174476,13 @@ async function vectorObject(id5, nodes, indices, extent2, width, height, artifac
   const stroke = members.find((m2) => m2._vectorStroke)?._vectorStroke;
   if (stroke) {
     const color6 = colorOf(stroke.color);
-    object5.line = { widthPt: round29(stroke.width) };
+    object5.line = { widthPt: round210(stroke.width) };
     if (color6) object5.line.color = color6;
   }
   object5.fingerprint = await fingerprintOf3("vector", box4, vectorMaterial(members, extent2.x, extent2.y));
   return { object: object5, warnings: warnings2 };
 }
-var PX_PER_PT, SOURCE_PDF_DEFAULT_CAPS, MAX_VECTOR_CHARS, FLATTEN_MAX_OTHERS, FLATTEN_MAX_OTHER_AREA, FLATTEN_EDGE_BAND, MAX_OCR_LINES, round29, px, plural4, EDGE_EPS, GUTTER_SIZES2, MIN_COLUMN_LINES2, MIN_COLUMN_FILL2, MAX_COLUMNS2, MIN_TAGGED_SHARE, HEADING_SIZES, idCmp, FILL_NOT_PAINTED, FILL_EXACT, WORK_BUDGET, RESOURCES_REFUSED, YIELD_EVERY_MS;
+var PX_PER_PT, SOURCE_PDF_DEFAULT_CAPS, MAX_VECTOR_CHARS, FLATTEN_MAX_OTHERS, FLATTEN_MAX_OTHER_AREA, FLATTEN_EDGE_BAND, MAX_OCR_LINES, round210, px, plural4, EDGE_EPS, GUTTER_SIZES2, MIN_COLUMN_LINES2, MIN_COLUMN_FILL2, MAX_COLUMNS2, MIN_TAGGED_SHARE, HEADING_SIZES, idCmp, FILL_NOT_PAINTED, FILL_EXACT, WORK_BUDGET, RESOURCES_REFUSED, YIELD_EVERY_MS;
 var init_source_pdf = __esm({
   "packages/node-shell/src/rebrand/source-pdf.ts"() {
     "use strict";
@@ -173561,8 +174505,8 @@ var init_source_pdf = __esm({
     FLATTEN_MAX_OTHER_AREA = 0.05;
     FLATTEN_EDGE_BAND = 0.1;
     MAX_OCR_LINES = 4096;
-    round29 = (n7) => Math.round(n7 * 100) / 100;
-    px = (pt) => round29((Number.isFinite(pt) ? pt : 0) * PX_PER_PT);
+    round210 = (n7) => Math.round(n7 * 100) / 100;
+    px = (pt) => round210((Number.isFinite(pt) ? pt : 0) * PX_PER_PT);
     plural4 = (n7, one, many) => n7 === 1 ? one : many;
     EDGE_EPS = 0.01;
     GUTTER_SIZES2 = 1.8;
@@ -173642,12 +174586,12 @@ var init_psd_outline = __esm({
 
 // packages/node-shell/src/rebrand/source-psd.ts
 function box3(x, y, w, h, rot = 0) {
-  return { x: round210(x), y: round210(y), w: round210(w), h: round210(h), rot: Math.abs(rot) < 0.5 ? 0 : round210(rot) };
+  return { x: round211(x), y: round211(y), w: round211(w), h: round211(h), rot: Math.abs(rot) < 0.5 ? 0 : round211(rot) };
 }
-function color4(hex4, alpha = 1) {
+function color5(hex4, alpha = 1) {
   if (!hex4 || !/^#[0-9a-f]{6}$/i.test(hex4)) return void 0;
   const out = { hex: hex4.toLowerCase() };
-  if (alpha < 1) out.alpha = round210(Math.max(0, alpha));
+  if (alpha < 1) out.alpha = round211(Math.max(0, alpha));
   return out;
 }
 async function fingerprintOf4(kind, b, content2) {
@@ -173661,7 +174605,7 @@ function paragraphs(t, alpha, fonts) {
     r5.text.split("\n").forEach((piece, i) => {
       if (i > 0) paras.push({ runs: [], align: t.align });
       if (!piece) return;
-      const run4 = { text: piece, sizePt: round210(r5.size * PT_PER_PX2) };
+      const run4 = { text: piece, sizePt: round211(r5.size * PT_PER_PX2) };
       if (r5.weight >= 600) run4.bold = true;
       if (r5.italic) run4.italic = true;
       if (r5.underline) run4.underline = true;
@@ -173671,7 +174615,7 @@ function paragraphs(t, alpha, fonts) {
         run4.fontProvenance = "literal";
         fonts.set(run4.font, (fonts.get(run4.font) ?? 0) + 1);
       }
-      const c = color4(r5.color, alpha);
+      const c = color5(r5.color, alpha);
       if (c) run4.color = c;
       paras[paras.length - 1].runs.push(run4);
     });
@@ -173760,17 +174704,17 @@ async function sourceDeckFromPsd(bytes2, opts) {
         kind: "shape",
         box: b,
         geom: sh.kind === "ellipse" ? "ellipse" : sh.kind === "rounded" ? "roundRect" : "rect",
-        ...color4(sh.fill, alpha) ? { fill: color4(sh.fill, alpha) } : {},
-        ...sh.stroke ? { line: { color: color4(sh.stroke.color, l.opacity), widthPt: round210(sh.stroke.width * PT_PER_PX2) } } : {}
+        ...color5(sh.fill, alpha) ? { fill: color5(sh.fill, alpha) } : {},
+        ...sh.stroke ? { line: { color: color5(sh.stroke.color, l.opacity), widthPt: round211(sh.stroke.width * PT_PER_PX2) } } : {}
       };
       object5.fingerprint = await fingerprintOf4("shape", b, `${sh.kind}|${sh.radius}|${sh.fill ?? ""}|${sh.stroke?.color ?? ""}`);
     } else if (s?.path) {
-      let outline2 = sameWinding(s.path.subpaths);
-      if (outline2.length > 1 && s.path.stroke) outline2 = unionOutline(outline2) ?? outline2;
-      const b = outlineBox(outline2);
+      let outline3 = sameWinding(s.path.subpaths);
+      if (outline3.length > 1 && s.path.stroke) outline3 = unionOutline(outline3) ?? outline3;
+      const b = outlineBox(outline3);
       if (b && b.w > 0 && b.h > 0) {
-        const d = psdPathData(outline2);
-        const fill2 = color4(s.path.fill, alpha);
+        const d = psdPathData(outline3);
+        const fill2 = color5(s.path.fill, alpha);
         const stroke = strokeItem(s.path.stroke);
         const item2 = {
           kind: "path",
@@ -173779,18 +174723,18 @@ async function sourceDeckFromPsd(bytes2, opts) {
           fill: fill2 ?? { none: true },
           fillRule: "nonzero",
           ...stroke ? { stroke } : {},
-          ...l.opacity < 1 ? { opacity: round210(l.opacity) } : {}
+          ...l.opacity < 1 ? { opacity: round211(l.opacity) } : {}
         };
         object5 = { ...base, kind: "shape", box: b, geom: "custom", ...fill2 ? { fill: fill2 } : {}, vectorItems: { version: 1, viewBox: { x: b.x, y: b.y, w: b.w, h: b.h }, items: [item2] } };
         object5.fingerprint = await fingerprintOf4("shape", b, d);
       }
     } else if (s?.fill) {
       if (firstVisible && firstVisible.i === i && alpha >= 1) {
-        slide.background.color = color4(s.fill);
+        slide.background.color = color5(s.fill);
         continue;
       }
       const b = box3(0, 0, doc.width, doc.height);
-      object5 = { ...base, kind: "shape", box: b, geom: "rect", fill: color4(s.fill, alpha) };
+      object5 = { ...base, kind: "shape", box: b, geom: "rect", fill: color5(s.fill, alpha) };
       object5.fingerprint = await fingerprintOf4("shape", b, s.fill);
     } else if (s?.adjustment) {
       if (l.visible) warnings2.push({ code: "feature-dropped", message: `${l.name || id5}: ${notes.join(" ")}`.slice(0, 1e3) });
@@ -173835,7 +174779,7 @@ async function sourceDeckFromPsd(bytes2, opts) {
     reader: { ...opts.reader }
   };
 }
-var PSD_SLIDE_ID, round210, PT_PER_PX2;
+var PSD_SLIDE_ID, round211, PT_PER_PX2;
 var init_source_psd = __esm({
   "packages/node-shell/src/rebrand/source-psd.ts"() {
     "use strict";
@@ -173844,7 +174788,7 @@ var init_source_psd = __esm({
     init_bytes();
     init_psd_outline();
     PSD_SLIDE_ID = "canvas";
-    round210 = (n7) => Math.round(n7 * 100) / 100;
+    round211 = (n7) => Math.round(n7 * 100) / 100;
     PT_PER_PX2 = 0.75;
   }
 });
@@ -175684,7 +176628,7 @@ var init_adobe_psd_node = __esm({
 import { createHash as createHash3 } from "node:crypto";
 import { existsSync as existsSync8, readFileSync as readFileSync2 } from "node:fs";
 import { join as join9 } from "node:path";
-import { Unzlib as Unzlib3, unzlibSync as unzlibSync5 } from "fflate";
+import { Unzlib as Unzlib3, unzlibSync as unzlibSync6 } from "fflate";
 function pipelineReaderFor(kind) {
   return kind === "pdf" ? PDF_PIPELINE_READER : kind === "psd" ? PSD_PIPELINE_READER : PIPELINE_READER;
 }
@@ -175921,7 +176865,7 @@ async function readPsdSource(input, sink) {
       reader: { name: PSD_PIPELINE_READER.name, version: PSD_PIPELINE_READER.version },
       decode: (await Promise.resolve().then(() => (init_adobe_psd_node(), adobe_psd_node_exports))).readPsdPortable,
       sink,
-      inflate: (data, maxOut) => unzlibSync5(data, { out: new Uint8Array(maxOut) }),
+      inflate: (data, maxOut) => unzlibSync6(data, { out: new Uint8Array(maxOut) }),
       ...input.signal ? { signal: input.signal } : {}
     });
   } catch (err) {
@@ -177885,8 +178829,8 @@ function readExifFacts(payload) {
   const entries = Math.min(512, Math.max(0, u167(ifd)));
   let x = 0, y = 0, unit2 = 2;
   const rational = (at2) => {
-    const offset = u327(at2), num24 = u327(offset), den = u327(offset + 4);
-    return num24 > 0 && den > 0 ? num24 / den : 0;
+    const offset = u327(at2), num25 = u327(offset), den = u327(offset + 4);
+    return num25 > 0 && den > 0 ? num25 / den : 0;
   };
   for (let k = 0; k < entries; k++) {
     const e = ifd + 2 + k * 12;
@@ -180483,8 +181427,8 @@ function fieldValue(ctx, v) {
   if (s != null) return s;
   const n7 = nameOf2(ctx, v);
   if (n7 != null) return n7 === "Off" ? null : n7;
-  const num24 = numOf2(ctx, v);
-  if (num24 != null) return String(num24);
+  const num25 = numOf2(ctx, v);
+  if (num25 != null) return String(num25);
   const arr = arrOf(ctx, v);
   if (arr) return list3(arr.map((x) => strOf(ctx, x) ?? "")) || null;
   return null;
@@ -182277,7 +183221,7 @@ var init_pdf_page_effects = __esm({
 });
 
 // packages/node-shell/src/pdf.ts
-import { unzlibSync as unzlibSync6 } from "fflate";
+import { unzlibSync as unzlibSync7 } from "fflate";
 function isoDate2(d) {
   try {
     return d instanceof Date && !Number.isNaN(Number(d)) ? d.toISOString() : null;
@@ -182301,7 +183245,7 @@ function readXmpText(doc, PDFName8) {
     const filter = stream.dict?.get(PDFName8.of("Filter"));
     if (filter && bytes2) {
       if (!/^\/?FlateDecode$|^\[\s*\/FlateDecode\s*\]$/.test(String(filter))) return "";
-      bytes2 = unzlibSync6(bytes2, { out: new Uint8Array(1024 * 1024 + 1) });
+      bytes2 = unzlibSync7(bytes2, { out: new Uint8Array(1024 * 1024 + 1) });
       if (bytes2.length > 1024 * 1024) return "";
     }
     return bytes2 ? new TextDecoder("utf-8").decode(bytes2) : "";
@@ -182700,7 +183644,7 @@ function parseStampPath(d) {
   if (!tokens3 || tokens3.join("").length !== d.replace(/[\s,]+/g, "").length) return null;
   const out = [];
   let i = 0, cx2 = 0, cy3 = 0, sx = 0, sy = 0, cmd = "";
-  const num24 = () => {
+  const num25 = () => {
     const t = tokens3[i];
     if (t === void 0 || /^[A-Za-z]$/.test(t)) return null;
     i++;
@@ -182717,7 +183661,7 @@ function parseStampPath(d) {
       cx2 = sx;
       cy3 = sy;
     } else if (up === "M" || up === "L") {
-      const x = num24(), y = num24();
+      const x = num25(), y = num25();
       if (x === null || y === null) return null;
       cx2 = ox + x;
       cy3 = oy + y;
@@ -182728,20 +183672,20 @@ function parseStampPath(d) {
         cmd = rel ? "l" : "L";
       } else out.push(["L", cx2, cy3]);
     } else if (up === "H" || up === "V") {
-      const v = num24();
+      const v = num25();
       if (v === null) return null;
       if (up === "H") cx2 = (rel ? cx2 : 0) + v;
       else cy3 = (rel ? cy3 : 0) + v;
       out.push(["L", cx2, cy3]);
     } else if (up === "C") {
-      const a = [num24(), num24(), num24(), num24(), num24(), num24()];
+      const a = [num25(), num25(), num25(), num25(), num25(), num25()];
       if (a.some((v) => v === null)) return null;
       const [x1, y1, x2, y2, x, y] = a;
       out.push(["C", ox + x1, oy + y1, ox + x2, oy + y2, ox + x, oy + y]);
       cx2 = ox + x;
       cy3 = oy + y;
     } else if (up === "Q") {
-      const a = [num24(), num24(), num24(), num24()];
+      const a = [num25(), num25(), num25(), num25()];
       if (a.some((v) => v === null)) return null;
       const qx = ox + a[0], qy = oy + a[1], x = ox + a[2], y = oy + a[3];
       const r5 = (v) => Math.round(v * 1e4) / 1e4;
@@ -184213,8 +185157,8 @@ function createNodeTextAPI({ repoRoot: repoRoot2, assets, parseXml }) {
           if (glyphId === 0) notdef++;
           const ox = originUnits + penX + xOffset;
           const oy = yOffset;
-          const outline2 = glyphCache.get(font, glyphId);
-          const rawPath = outline2.path;
+          const outline3 = glyphCache.get(font, glyphId);
+          const rawPath = outline3.path;
           const glyphD = rawPath ? transformPath(rawPath, ox, oy, scale) : "";
           if (glyphD) d += glyphD;
           if (pieces) {
@@ -184228,7 +185172,7 @@ function createNodeTextAPI({ repoRoot: repoRoot2, assets, parseXml }) {
               if (penPxHere < piece.x) piece.x = penPxHere;
             } else pieces.set(key2, { d: glyphD, x: penPxHere, advance: advPx });
           }
-          const ext = outline2.extents;
+          const ext = outline3.extents;
           if (ext && (!preserveWhitespaceAdvance || glyphD)) {
             const bx1 = (ox + ext.xBearing) * scale;
             const bx2 = (ox + ext.xBearing + ext.width) * scale;
@@ -185090,7 +186034,7 @@ function polygons(d) {
   if (!tokens3) return null;
   const out = [];
   let cur = [], at2 = [0, 0], start = [0, 0], i = 0, cmd = "";
-  const num24 = () => Number(tokens3[i++]);
+  const num25 = () => Number(tokens3[i++]);
   const flush = () => {
     if (cur.length > 1) out.push(cur);
     cur = [];
@@ -185109,7 +186053,7 @@ function polygons(d) {
     const rel = cmd === cmd.toLowerCase();
     switch (cmd.toUpperCase()) {
       case "M": {
-        const x = num24(), y = num24();
+        const x = num25(), y = num25();
         at2 = rel ? [at2[0] + x, at2[1] + y] : [x, y];
         start = at2;
         flush();
@@ -185118,25 +186062,25 @@ function polygons(d) {
         break;
       }
       case "L": {
-        const x = num24(), y = num24();
+        const x = num25(), y = num25();
         at2 = rel ? [at2[0] + x, at2[1] + y] : [x, y];
         cur.push(at2);
         break;
       }
       case "H": {
-        const x = num24();
+        const x = num25();
         at2 = [rel ? at2[0] + x : x, at2[1]];
         cur.push(at2);
         break;
       }
       case "V": {
-        const y = num24();
+        const y = num25();
         at2 = [at2[0], rel ? at2[1] + y : y];
         cur.push(at2);
         break;
       }
       case "C": {
-        const p = [num24(), num24(), num24(), num24(), num24(), num24()].map((v, k) => rel ? v + at2[k % 2] : v);
+        const p = [num25(), num25(), num25(), num25(), num25(), num25()].map((v, k) => rel ? v + at2[k % 2] : v);
         for (let s = 1; s <= 8; s++) {
           const u = s / 8, v = 1 - u;
           cur.push([v ** 3 * at2[0] + 3 * v * v * u * p[0] + 3 * v * u * u * p[2] + u ** 3 * p[4], v ** 3 * at2[1] + 3 * v * v * u * p[1] + 3 * v * u * u * p[3] + u ** 3 * p[5]]);
@@ -185145,7 +186089,7 @@ function polygons(d) {
         break;
       }
       case "Q": {
-        const p = [num24(), num24(), num24(), num24()].map((v, k) => rel ? v + at2[k % 2] : v);
+        const p = [num25(), num25(), num25(), num25()].map((v, k) => rel ? v + at2[k % 2] : v);
         for (let s = 1; s <= 8; s++) {
           const u = s / 8, v = 1 - u;
           cur.push([v * v * at2[0] + 2 * v * u * p[0] + u * u * p[2], v * v * at2[1] + 2 * v * u * p[1] + u * u * p[3]]);
@@ -185522,10 +186466,10 @@ var init_deep_encode = __esm({
 });
 
 // engine/src/deep-png.ts
-import { unzlibSync as unzlibSync7 } from "fflate";
+import { unzlibSync as unzlibSync8 } from "fflate";
 function inflateDeep(bytes2, expected) {
   if (expected > DEEP_MAX_BYTES || bytes2.length < 6) throw new Error("HDR image exceeds its decompression budget.");
-  const output = unzlibSync7(bytes2, { out: new Uint8Array(expected + 1) });
+  const output = unzlibSync8(bytes2, { out: new Uint8Array(expected + 1) });
   const view = new DataView(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength);
   if (output.length !== expected || adler32(output) !== view.getUint32(bytes2.length - 4)) throw new Error("Corrupt or oversized compressed HDR pixels.");
   return output;
@@ -185584,7 +186528,7 @@ function readDeepPng(bytes2) {
       if (zero2 < 1 || zero2 > 79 || chunk7[zero2 + 1] !== 0) throw new Error("Invalid PNG ICC profile.");
       const compressedProfile = chunk7.subarray(zero2 + 2);
       if (compressedProfile.length < 6) throw new Error("Truncated PNG ICC profile.");
-      icc = unzlibSync7(compressedProfile, { out: new Uint8Array(4 * 1024 * 1024 + 1) });
+      icc = unzlibSync8(compressedProfile, { out: new Uint8Array(4 * 1024 * 1024 + 1) });
       if (icc.length > 4 * 1024 * 1024) throw new Error("PNG ICC profile exceeds 4 MiB.");
       if (adler32(icc) !== new DataView(compressedProfile.buffer, compressedProfile.byteOffset, compressedProfile.length).getUint32(compressedProfile.length - 4)) throw new Error("PNG ICC checksum mismatch.");
     } else if (type === "acTL") throw new Error("Animated PNG needs a timed image decoder.");
@@ -188969,7 +189913,7 @@ async function exportDesignIdml(opts, host) {
   const boxes2 = Array.isArray(values.boxes) ? values.boxes : [];
   if (boxes2.length > 1e4) throw new Error("IDML export exceeds the item limit.");
   const visible2 = boxes2.filter((b) => !yes2(b.hidden)), frames = visible2.filter((b) => b.kind === "frame");
-  const pages = frames.length ? frames : [{ id: "", w: num21(opts.width, 1920), h: num21(opts.height, 1080), x: 0, y: 0, bg: values.background }];
+  const pages = frames.length ? frames : [{ id: "", w: num22(opts.width, 1920), h: num22(opts.height, 1080), x: 0, y: 0, bg: values.background }];
   if (pages.length > 256) throw new Error("IDML export exceeds the spread limit.");
   const entries = [], encoder5 = new TextEncoder();
   let bytesTotal = 0;
@@ -189005,9 +189949,9 @@ async function exportDesignIdml(opts, host) {
   function guard(box4) {
     const name = String(box4.name || box4.id || "Layer");
     for (const key2 of ["grad", "clip", "path", "pathPaint", "keys", "cls", "imageFraming"]) if (box4[key2]) throw new Error(`${name}: ${key2} is unsupported in IDML export.`);
-    for (const key2 of ["blur", "bgBlur", "rx", "ry", "z"]) if (num21(box4[key2])) throw new Error(`${name}: ${key2} is unsupported in IDML export.`);
+    for (const key2 of ["blur", "bgBlur", "rx", "ry", "z"]) if (num22(box4[key2])) throw new Error(`${name}: ${key2} is unsupported in IDML export.`);
     for (const key2 of ["shadow", "blend", "enter", "exit", "hold"]) if (box4[key2] && !["none", "normal"].includes(String(box4[key2]))) throw new Error(`${name}: ${key2} is unsupported in IDML export.`);
-    if (yes2(box4.flipH) || yes2(box4.flipV) || num21(box4.opacity, 100) !== 100) throw new Error(`${name}: mirroring or transparency is unsupported in IDML export.`);
+    if (yes2(box4.flipH) || yes2(box4.flipV) || num22(box4.opacity, 100) !== 100) throw new Error(`${name}: mirroring or transparency is unsupported in IDML export.`);
     if (box4.start !== void 0 && box4.start !== "") throw new Error(`${name}: timed content needs timeline or video export.`);
     if (box4.group) notes.push(`${name}: group flattened into independent page items.`);
   }
@@ -189015,21 +189959,21 @@ async function exportDesignIdml(opts, host) {
   const spreadRefs = [], storyRefs = [];
   add4("mimetype", "application/vnd.adobe.indesign-idml-package");
   for (const [pageIndex, frame] of pages.entries()) {
-    const width = num21(frame.w, 1920), height = num21(frame.h, 1080);
+    const width = num22(frame.w, 1920), height = num22(frame.h, 1080);
     if (width <= 0 || height <= 0 || width > 3e5 || height > 3e5) throw new Error("IDML page dimensions are invalid.");
     const content2 = visible2.filter((b) => b.kind !== "frame" && (!frames.length || String(b.frame ?? "") === String(frame.id)));
     if (frames.length && pageIndex === 0 && visible2.some((b) => b.kind !== "frame" && !b.frame)) notes.push("Items outside artboards were omitted.");
     const bg = await paint2(frame.bg ?? values.background);
-    if (bg !== "Swatch/None") content2.unshift({ kind: "box", id: "Background", x: num21(frame.x), y: num21(frame.y), w: width, h: height, bg: frame.bg ?? values.background, shape: "rect" });
+    if (bg !== "Swatch/None") content2.unshift({ kind: "box", id: "Background", x: num22(frame.x), y: num22(frame.y), w: width, h: height, bg: frame.bg ?? values.background, shape: "rect" });
     let body = "";
     for (const box4 of content2) {
       opts.signal?.throwIfAborted();
       guard(box4);
       const kind = String(box4.kind || "box");
       if (!["box", "text", "image"].includes(kind)) throw new Error(`${String(box4.id)}: ${kind} is unsupported in IDML export.`);
-      const w = num21(box4.w, 320), h = num21(box4.h, 180), x = num21(box4.x) - num21(frame.x), y = num21(box4.y) - num21(frame.y);
+      const w = num22(box4.w, 320), h = num22(box4.h, 180), x = num22(box4.x) - num22(frame.x), y = num22(box4.y) - num22(frame.y);
       if (w <= 0 || h <= 0 || w > 3e5 || h > 3e5) throw new Error("IDML item dimensions are invalid.");
-      const angle = num21(box4.rot) * Math.PI / 180, a = Math.cos(angle), b = Math.sin(angle);
+      const angle = num22(box4.rot) * Math.PI / 180, a = Math.cos(angle), b = Math.sin(angle);
       const e = x + w / 2 - a * w / 2 + b * h / 2, f = y + h / 2 - b * w / 2 - a * h / 2;
       const transform2 = [a, b, -b, a, e, f].map(number10).join(" ");
       const shape = String(box4.shape || "rect");
@@ -189039,7 +189983,7 @@ async function exportDesignIdml(opts, host) {
         tag3 = "TextFrame";
         const id5 = `story-${++story}`, path2 = `Stories/Story_${id5}.xml`;
         extra = ` ParentStory="${id5}" PreviousTextFrame="n" NextTextFrame="n"`;
-        const color6 = await paint2(box4.fg ?? "#000000"), size = num21(box4.fontSize, 48), weight = num21(box4.weight, num21(box4.fontWeight, 500));
+        const color6 = await paint2(box4.fg ?? "#000000"), size = num22(box4.fontSize, 48), weight = num22(box4.weight, num22(box4.fontWeight, 500));
         const family = await familyOf9(box4), align = box4.align === "left" ? "LeftAlign" : box4.align === "right" ? "RightAlign" : "CenterAlign";
         if (![400, 700].includes(weight)) notes.push(`${String(box4.id)}: font weight ${weight} uses ${weight >= 600 ? "Bold" : "Regular"}; choose the exact face in InDesign.`);
         const paras = [];
@@ -189057,7 +190001,7 @@ async function exportDesignIdml(opts, host) {
         add4(path2, wrap2("Story", `<Story Self="${id5}"><StoryPreference StoryOrientation="Horizontal" StoryDirection="LeftToRightDirection" FrameType="TextFrameType"/>${paras.join("")}</Story>`));
         storyRefs.push(path2);
         inside2 += '<TextFramePreference TextColumnCount="1" VerticalJustification="TopAlign"><Properties><InsetSpacing type="list"><ListItem type="unit">0</ListItem><ListItem type="unit">0</ListItem><ListItem type="unit">0</ListItem><ListItem type="unit">0</ListItem></InsetSpacing></Properties></TextFramePreference>';
-        if (box4.valign && box4.valign !== "top" || num21(box4.pad)) notes.push(`${String(box4.id)}: text padding and vertical alignment use IDML defaults.`);
+        if (box4.valign && box4.valign !== "top" || num22(box4.pad)) notes.push(`${String(box4.id)}: text padding and vertical alignment use IDML defaults.`);
       } else if (kind === "image") {
         const ref2 = box4.image;
         if (ref2?.type !== "raster" || !host.assets.bytes) throw new Error(`${String(box4.id)}: IDML image export requires stored raster bytes.`);
@@ -189071,9 +190015,9 @@ async function exportDesignIdml(opts, host) {
         inside2 += `<Image Self="image-${image}" ItemTransform="${[scale, 0, 0, scale, (w - size.w * scale) / 2, (h - size.h * scale) / 2].map(number10).join(" ")}"><Properties><GraphicBounds Left="0" Top="0" Right="${size.w}" Bottom="${size.h}"/></Properties><Link Self="link-${image}" LinkResourceURI="${path2}" LinkResourceFormat="$ID/${ext === "jpg" ? "JPEG" : "PNG"}" StoredState="Normal" LinkClassID="35906" LinkClientID="257" ShowInUI="true" CanEmbed="true" CanPackage="true" ImportPolicy="NoAutoImport" ExportPolicy="NoAutoExport"/></Image>`;
         notes.push(`${String(box4.id)}: image bytes are bundled in Links; InDesign may ask to relink that folder.`);
       }
-      const fill2 = await paint2(box4.bg), stroke = num21(box4.strokeW) ? await paint2(box4.stroke) : "Swatch/None";
+      const fill2 = await paint2(box4.bg), stroke = num22(box4.strokeW) ? await paint2(box4.stroke) : "Swatch/None";
       const points = pathPoints(w, h, tag3 === "Oval");
-      body += `<${tag3} Self="item-${++item2}" Name="${escapeAdobeXml(String(box4.name || box4.id || "Layer"))}" ItemLayer="layer-1" Visible="true" ContentType="${kind === "text" ? "TextType" : kind === "image" ? "GraphicType" : "Unassigned"}" AppliedObjectStyle="ObjectStyle/$ID/[None]" ItemTransform="${transform2}" FillColor="${fill2}" StrokeColor="${stroke}" StrokeWeight="${number10(num21(box4.strokeW))}"${extra}><Properties><PathGeometry><GeometryPathType PathOpen="false"><PathPointArray>${points}</PathPointArray></GeometryPathType></PathGeometry></Properties>${inside2}</${tag3}>`;
+      body += `<${tag3} Self="item-${++item2}" Name="${escapeAdobeXml(String(box4.name || box4.id || "Layer"))}" ItemLayer="layer-1" Visible="true" ContentType="${kind === "text" ? "TextType" : kind === "image" ? "GraphicType" : "Unassigned"}" AppliedObjectStyle="ObjectStyle/$ID/[None]" ItemTransform="${transform2}" FillColor="${fill2}" StrokeColor="${stroke}" StrokeWeight="${number10(num22(box4.strokeW))}"${extra}><Properties><PathGeometry><GeometryPathType PathOpen="false"><PathPointArray>${points}</PathPointArray></GeometryPathType></PathGeometry></Properties>${inside2}</${tag3}>`;
     }
     const path = `Spreads/Spread_${pageIndex + 1}.xml`;
     spreadRefs.push(path);
@@ -189081,7 +190025,7 @@ async function exportDesignIdml(opts, host) {
   }
   add4("Resources/Graphic.xml", wrap2("Graphic", `<Swatch Self="Swatch/None" Name="$ID/None"/>${[...colors].map(([rgb3, id5]) => `<Color Self="${id5}" Name="${id5}" Model="Process" Space="RGB" ColorValue="${rgb3}"/>`).join("")}`));
   add4("Resources/Styles.xml", wrap2("Styles", '<RootParagraphStyleGroup><ParagraphStyle Self="ParagraphStyle/$ID/[No paragraph style]" Name="$ID/[No paragraph style]"/></RootParagraphStyleGroup><RootCharacterStyleGroup><CharacterStyle Self="CharacterStyle/$ID/[No character style]" Name="$ID/[No character style]"/></RootCharacterStyleGroup><RootObjectStyleGroup><ObjectStyle Self="ObjectStyle/$ID/[None]" Name="$ID/[None]"/></RootObjectStyleGroup>'));
-  add4("Resources/Preferences.xml", wrap2("Preferences", `<DocumentPreference PageWidth="${number10(num21(pages[0]?.w, 1920))}" PageHeight="${number10(num21(pages[0]?.h, 1080))}" FacingPages="false"/>`));
+  add4("Resources/Preferences.xml", wrap2("Preferences", `<DocumentPreference PageWidth="${number10(num22(pages[0]?.w, 1920))}" PageHeight="${number10(num22(pages[0]?.h, 1080))}" FacingPages="false"/>`));
   add4("designmap.xml", xml2(`<?aid style="50" type="document" readerVersion="6.0" featureSet="257" product="16.0(0)"?><Document xmlns:idPkg="${ns}" DOMVersion="16.0" Self="lolly-document" Name="Lolly.indd" ActiveLayer="layer-1" ZeroPoint="0 0" StoryList="${Array.from({ length: story }, (_, i) => `story-${i + 1}`).join(" ")}"><idPkg:Graphic src="Resources/Graphic.xml"/><idPkg:Styles src="Resources/Styles.xml"/><idPkg:Preferences src="Resources/Preferences.xml"/><Layer Self="layer-1" Name="Lolly" Visible="true" Locked="false" Printable="true"/>${spreadRefs.map((p) => `<idPkg:Spread src="${p}"/>`).join("")}${storyRefs.map((p) => `<idPkg:Story src="${p}"/>`).join("")}</Document>`));
   const report4 = [...new Set(notes)];
   host.log("warn", report4.join(" "));
@@ -189092,7 +190036,7 @@ async function exportDesignIdml(opts, host) {
   if (opts.rights?.onReceipt) opts.rights.onReceipt(await checkCompanionReadback(bytes2, opts.rights.plan, opts.rights.fingerprint));
   return new Blob([bytes2], { type: "application/vnd.adobe.indesign-idml-package" });
 }
-var num21, yes2, ns, xml2, wrap2, number10;
+var num22, yes2, ns, xml2, wrap2, number10;
 var init_design_idml = __esm({
   "engine/src/design-idml.ts"() {
     "use strict";
@@ -189104,7 +190048,7 @@ var init_design_idml = __esm({
     init_penpot_file();
     init_rights_attribution();
     init_rights_companion();
-    num21 = (v, fallback = 0) => v == null || v === "" ? fallback : Number.isFinite(Number(v)) ? Number(v) : fallback;
+    num22 = (v, fallback = 0) => v == null || v === "" ? fallback : Number.isFinite(Number(v)) ? Number(v) : fallback;
     yes2 = (v) => v === true || v === "true" || v === 1 || v === "1";
     ns = "http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging";
     xml2 = (body) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>${body}`;
@@ -189125,8 +190069,8 @@ async function exportDesignPremiere(opts, host) {
   if (values.customCss || values.textDocument || values.sequenceMarks || values.sequenceTiming) throw new Error("Premiere XML exports unprocessed media clips. Export video to retain custom CSS, composed text, markers or sequence timing edits.");
   const boxes2 = Array.isArray(values.boxes) ? values.boxes : [], frames = boxes2.filter((b) => b.kind === "frame" && !yes3(b.hidden));
   if (frames.length > 1 || boxes2.length > 1e4) throw new Error("Premiere XML exports one sequence artboard with at most 10000 clips.");
-  const frame = frames[0], rate3 = { numerator: num22(values.projectFps, 30), denominator: 1 };
-  const width = num22(frame?.w, num22(opts.width, 1920)), height = num22(frame?.h, num22(opts.height, 1080));
+  const frame = frames[0], rate3 = { numerator: num23(values.projectFps, 30), denominator: 1 };
+  const width = num23(frame?.w, num23(opts.width, 1920)), height = num23(frame?.h, num23(opts.height, 1080));
   const encoder5 = new TextEncoder(), entries = [], clips2 = [], sources = [], seen = /* @__PURE__ */ new Map();
   let total = 0;
   const add4 = (name, bytes3) => {
@@ -189142,10 +190086,10 @@ async function exportDesignPremiere(opts, host) {
     const ref2 = box4.image, name = String(box4.name || box4.id || `Clip ${index2 + 1}`);
     if (!ref2 || !["video", "audio", "raster"].includes(ref2.type)) throw new Error(`${name}: render titles, shapes, animations and tool content to media before XML export.`);
     for (const key2 of ["keys", "fx", "grad", "clip", "cls", "imageFraming", "animationEdits"]) if (box4[key2]) throw new Error(`${name}: ${key2} needs rendered video export.`);
-    for (const key2 of ["blur", "bgBlur", "rot", "pitch", "pan", "duck"]) if (num22(box4[key2])) throw new Error(`${name}: ${key2} needs rendered video export.`);
+    for (const key2 of ["blur", "bgBlur", "rot", "pitch", "pan", "duck"]) if (num23(box4[key2])) throw new Error(`${name}: ${key2} needs rendered video export.`);
     for (const key2 of ["enter", "exit", "hold", "shadow", "blend"]) if (box4[key2] && !["none", "normal"].includes(String(box4[key2]))) throw new Error(`${name}: ${key2} needs rendered video export.`);
-    if (num22(box4.speed, 1) !== 1 || num22(box4.opacity, 100) !== 100 || yes3(box4.flipH) || yes3(box4.flipV)) throw new Error(`${name}: speed, opacity and mirroring need rendered video export.`);
-    const start = secondsToFrames(num22(box4.start), rate3), duration2 = secondsToFrames(num22(box4.dur), rate3), clipIn = secondsToFrames(num22(box4.clipIn), rate3);
+    if (num23(box4.speed, 1) !== 1 || num23(box4.opacity, 100) !== 100 || yes3(box4.flipH) || yes3(box4.flipV)) throw new Error(`${name}: speed, opacity and mirroring need rendered video export.`);
+    const start = secondsToFrames(num23(box4.start), rate3), duration2 = secondsToFrames(num23(box4.dur), rate3), clipIn = secondsToFrames(num23(box4.clipIn), rate3);
     if (start < 0 || duration2 <= 0 || clipIn < 0) throw new Error(`${name}: XML export needs explicit nonnegative start/in and a positive duration.`);
     const format = ref2.original?.format ?? ref2.format, extension = extensions2[format];
     if (!extension || !host.assets.bytes) throw new Error(`${name}: unsupported or unavailable source media.`);
@@ -189159,7 +190103,7 @@ async function exportDesignPremiere(opts, host) {
       sources.push({ id: ref2.id, path, mime: format });
     }
     const kind = ref2.type === "audio" ? "audio" : "video", track = kind === "audio" ? audioTrack++ : videoTrack++;
-    clips2.push({ id: `clip-${index2}`, name, kind, track, start, end: start + duration2, in: clipIn, out: clipIn + duration2, path: `file://localhost/${path}`, sourceRate: rate3, width: num22(ref2.width, width), height: num22(ref2.height, height) });
+    clips2.push({ id: `clip-${index2}`, name, kind, track, start, end: start + duration2, in: clipIn, out: clipIn + duration2, path: `file://localhost/${path}`, sourceRate: rate3, width: num23(ref2.width, width), height: num23(ref2.height, height) });
     if (kind === "video" && ref2.type === "video" && !yes3(box4.mute)) {
       clips2.push({ ...clips2.at(-1), id: `clip-${index2}-audio`, kind: "audio", track: audioTrack++ });
       notes.push(`${name}: source audio included on its own track; silent sources can be removed in Premiere.`);
@@ -189177,7 +190121,7 @@ async function exportDesignPremiere(opts, host) {
   if (opts.rights?.onReceipt) opts.rights.onReceipt(await checkCompanionReadback(bytes2, opts.rights.plan, opts.rights.fingerprint));
   return new Blob([bytes2], { type: "application/zip" });
 }
-var num22, yes3, extensions2;
+var num23, yes3, extensions2;
 var init_design_premiere = __esm({
   "engine/src/design-premiere.ts"() {
     "use strict";
@@ -189185,767 +190129,9 @@ var init_design_premiere = __esm({
     init_zip();
     init_rights_attribution();
     init_rights_companion();
-    num22 = (v, fallback = 0) => v == null || v === "" || !Number.isFinite(Number(v)) ? fallback : Number(v);
+    num23 = (v, fallback = 0) => v == null || v === "" || !Number.isFinite(Number(v)) ? fallback : Number(v);
     yes3 = (v) => v === true || v === "true" || v === 1 || v === "1";
     extensions2 = { mp4: "mp4", webm: "webm", mov: "mov", wav: "wav", mp3: "mp3", m4a: "m4a", ogg: "ogg", flac: "flac", png: "png", jpeg: "jpg", jpg: "jpg" };
-  }
-});
-
-// engine/src/design-draw-pdf.ts
-import { unzlibSync as unzlibSync8, zlibSync } from "fflate";
-function n6(v) {
-  if (!Number.isFinite(v)) return "0";
-  const r5 = Math.round(v * 1e4) / 1e4;
-  return Object.is(r5, -0) || r5 === 0 ? "0" : String(r5);
-}
-function pdfText(s) {
-  if (/^[\x20-\x7e]*$/.test(s)) return `(${s.replace(/[\\()]/g, (c) => `\\${c}`)})`;
-  let hex4 = "FEFF";
-  for (let i = 0; i < s.length; i++) hex4 += s.charCodeAt(i).toString(16).padStart(4, "0").toUpperCase();
-  return `<${hex4}>`;
-}
-function rgb2(hex4) {
-  const m2 = /^#([0-9a-f]{6})/i.exec(hex4) ?? /^#([0-9a-f]{3})$/i.exec(hex4);
-  if (!m2) return [0, 0, 0];
-  const h = m2[1].length === 3 ? m2[1].split("").map((c) => c + c).join("") : m2[1];
-  return [0, 2, 4].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) / 255 * 1e3) / 1e3);
-}
-function rectPath2(b, radius) {
-  const r5 = Math.max(0, Math.min(radius, b.w / 2, b.h / 2));
-  if (r5 === 0) return `${n6(b.x)} ${n6(b.y)} ${n6(b.w)} ${n6(b.h)} re
-`;
-  const k = r5 * KAPPA3, x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h;
-  return `${n6(x0 + r5)} ${n6(y0)} m ${n6(x1 - r5)} ${n6(y0)} l ${n6(x1 - r5 + k)} ${n6(y0)} ${n6(x1)} ${n6(y0 + r5 - k)} ${n6(x1)} ${n6(y0 + r5)} c ${n6(x1)} ${n6(y1 - r5)} l ${n6(x1)} ${n6(y1 - r5 + k)} ${n6(x1 - r5 + k)} ${n6(y1)} ${n6(x1 - r5)} ${n6(y1)} c ${n6(x0 + r5)} ${n6(y1)} l ${n6(x0 + r5 - k)} ${n6(y1)} ${n6(x0)} ${n6(y1 - r5 + k)} ${n6(x0)} ${n6(y1 - r5)} c ${n6(x0)} ${n6(y0 + r5)} l ${n6(x0)} ${n6(y0 + r5 - k)} ${n6(x0 + r5 - k)} ${n6(y0)} ${n6(x0 + r5)} ${n6(y0)} c h
-`;
-}
-function ellipsePath2(b) {
-  const cx2 = b.x + b.w / 2, cy3 = b.y + b.h / 2, rx = b.w / 2, ry = b.h / 2, kx = rx * KAPPA3, ky = ry * KAPPA3;
-  return `${n6(cx2 + rx)} ${n6(cy3)} m ${n6(cx2 + rx)} ${n6(cy3 + ky)} ${n6(cx2 + kx)} ${n6(cy3 + ry)} ${n6(cx2)} ${n6(cy3 + ry)} c ${n6(cx2 - kx)} ${n6(cy3 + ry)} ${n6(cx2 - rx)} ${n6(cy3 + ky)} ${n6(cx2 - rx)} ${n6(cy3)} c ${n6(cx2 - rx)} ${n6(cy3 - ky)} ${n6(cx2 - kx)} ${n6(cy3 - ry)} ${n6(cx2)} ${n6(cy3 - ry)} c ${n6(cx2 + kx)} ${n6(cy3 - ry)} ${n6(cx2 + rx)} ${n6(cy3 - ky)} ${n6(cx2 + rx)} ${n6(cy3)} c h
-`;
-}
-function outlinePath(shape, b) {
-  if (shape.kind === "rect" && shape.corners) return contoursPath([outlineAreaContour({ box: b, shape })]);
-  return shape.kind === "ellipse" ? ellipsePath2(b) : rectPath2(b, shape.radius);
-}
-function contoursPath(contours) {
-  let out = "";
-  for (const c of contours) {
-    const first = c.curves[0];
-    if (!first) continue;
-    out += `${n6(first[0])} ${n6(first[1])} m`;
-    for (const k of c.curves) out += ` ${n6(k[2])} ${n6(k[3])} ${n6(k[4])} ${n6(k[5])} ${n6(k[6])} ${n6(k[7])} c`;
-    out += c.closed ? " h\n" : "\n";
-  }
-  return out;
-}
-function svgPath2(d) {
-  let out = "";
-  for (const sub of parseSvgPath(d)) {
-    for (const s of sub.segments) {
-      if (s.op === "M") out += `${n6(s.x)} ${n6(s.y)} m `;
-      else if (s.op === "L") out += `${n6(s.x)} ${n6(s.y)} l `;
-      else out += `${n6(s.x1)} ${n6(s.y1)} ${n6(s.x2)} ${n6(s.y2)} ${n6(s.x)} ${n6(s.y)} c `;
-    }
-    if (sub.closed) out += "h ";
-  }
-  return `${out}
-`;
-}
-function tileRepeats(picture, natural) {
-  const t = pictureTile(picture, natural), a = picture.area, r5 = t.rect;
-  if (!(r5.w > 0) || !(r5.h > 0)) return [];
-  const span = (from, size, lo, hi, repeat) => {
-    if (!repeat) return from + size > lo && from < hi ? [from] : [];
-    const out = [];
-    const first = from - Math.ceil((from - lo) / size) * size;
-    for (let at2 = first; at2 < hi && out.length <= PDF_MAX_TILE_REPEATS; at2 += size) out.push(at2);
-    return out;
-  };
-  const xs = span(r5.x, r5.w, a.x, a.x + a.w, t.repeatX), ys = span(r5.y, r5.h, a.y, a.y + a.h, t.repeatY);
-  if (xs.length * ys.length > PDF_MAX_TILE_REPEATS) return new Array(PDF_MAX_TILE_REPEATS + 1).fill(r5);
-  return ys.flatMap((y) => xs.map((x) => ({ x, y, w: r5.w, h: r5.h })));
-}
-function designDrawPdfFindings(page3, pictures) {
-  const out = [];
-  for (const op of [...page3.frame ? [page3.frame] : [], ...page3.ops]) {
-    if (op.shadow) out.push({ id: op.id, feature: "pdf-shadow" });
-    if (op.blur) out.push({ id: op.id, feature: "pdf-blur" });
-    if (op.op !== "shape") out.push({ id: op.id, feature: "pdf-preview-op" });
-    if (op.words?.layout?.lines.some((line2, l) => line2.runs.some((run4, r5) => run4.text.trim() && !op.words.outlines?.[l]?.[r5]))) {
-      out.push({ id: op.id, feature: "pdf-live-text" });
-    }
-    if (op.words?.gradient && !(op.words.paint && op.words.block)) out.push({ id: op.id, feature: "pdf-text-paint" });
-    if (op.picture?.tile && op.picture.natural && tileRepeats(op.picture, op.picture.natural).length > PDF_MAX_TILE_REPEATS) out.push({ id: op.id, feature: "pdf-image-tile" });
-    if (op.picture) {
-      const picture = pictures.get(op.picture.ref);
-      if (!picture || !op.picture.natural || !pdfImage(picture.bytes, picture.mime)) out.push({ id: op.id, feature: "pdf-image-format" });
-    }
-  }
-  return out;
-}
-function pngChunks(bytes2) {
-  const dv = new DataView(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength);
-  let at2 = 8, ihdr, plte, trns;
-  const idat = [];
-  while (at2 + 8 <= bytes2.length) {
-    const len2 = dv.getUint32(at2);
-    const type = String.fromCharCode(bytes2[at2 + 4], bytes2[at2 + 5], bytes2[at2 + 6], bytes2[at2 + 7]);
-    const data = bytes2.subarray(at2 + 8, at2 + 8 + len2);
-    if (type === "IHDR") ihdr = data;
-    else if (type === "PLTE") plte = data;
-    else if (type === "tRNS") trns = data;
-    else if (type === "IDAT") idat.push(data);
-    else if (type === "IEND") break;
-    at2 += 12 + len2;
-  }
-  if (!ihdr || !idat.length) return null;
-  const total = idat.reduce((s, d) => s + d.length, 0);
-  const joined = new Uint8Array(total);
-  let o = 0;
-  for (const d of idat) {
-    joined.set(d, o);
-    o += d.length;
-  }
-  return { ihdr, ...plte ? { plte } : {}, ...trns ? { trns } : {}, idat: joined };
-}
-function pdfImage(bytes2, mime2) {
-  if (pdfImageCache.has(bytes2)) return pdfImageCache.get(bytes2);
-  let out = null;
-  try {
-    out = mime2 === "image/jpeg" ? jpegImage(bytes2) : mime2 === "image/png" ? pngImage(bytes2) : null;
-  } catch {
-    out = null;
-  }
-  pdfImageCache.set(bytes2, out);
-  return out;
-}
-function jpegImage(b) {
-  let i = 2;
-  while (i + 9 < b.length) {
-    if (b[i] !== 255) {
-      i++;
-      continue;
-    }
-    const marker = b[i + 1];
-    if (marker >= 192 && marker <= 207 && marker !== 196 && marker !== 200 && marker !== 204) {
-      const h = b[i + 5] << 8 | b[i + 6], w = b[i + 7] << 8 | b[i + 8], components = b[i + 9];
-      if (components !== 1 && components !== 3) return null;
-      return { dict: `/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /${components === 1 ? "DeviceGray" : "DeviceRGB"} /BitsPerComponent 8`, data: b, filter: "/DCTDecode" };
-    }
-    const len2 = b[i + 2] << 8 | b[i + 3];
-    if (len2 < 2) return null;
-    i += 2 + len2;
-  }
-  return null;
-}
-function pngImage(bytes2) {
-  const png = pngChunks(bytes2);
-  if (!png) return null;
-  const dv = new DataView(png.ihdr.buffer, png.ihdr.byteOffset, png.ihdr.byteLength);
-  const w = dv.getUint32(0), h = dv.getUint32(4), depth = png.ihdr[8], type = png.ihdr[9], interlace = png.ihdr[12];
-  if (depth !== 8 || interlace !== 0) return null;
-  const head2 = (space2) => `/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace ${space2} /BitsPerComponent 8`;
-  const predictor = (colors) => ` /DecodeParms << /Predictor 15 /Colors ${colors} /BitsPerComponent 8 /Columns ${w} >>`;
-  const palette = png.plte ? `[/Indexed /DeviceRGB ${png.plte.length / 3 - 1} <${[...png.plte].map((v) => v.toString(16).padStart(2, "0")).join("")}>]` : "";
-  if ((type === 0 || type === 2) && !png.trns) return { dict: head2(type === 0 ? "/DeviceGray" : "/DeviceRGB") + predictor(type === 0 ? 1 : 3), data: png.idat, filter: "/FlateDecode" };
-  if (type === 3 && palette && !png.trns) return { dict: head2(palette) + predictor(1), data: png.idat, filter: "/FlateDecode" };
-  const channels = type === 6 ? 4 : type === 4 ? 2 : type === 3 ? 1 : 0;
-  if (!channels) return null;
-  const raw = unfilterPng(unzlibSync8(png.idat), w, h, channels);
-  if (!raw) return null;
-  const count5 = w * h;
-  const alpha = new Uint8Array(count5);
-  let colour, space;
-  if (type === 3) {
-    const trns = png.trns;
-    colour = raw;
-    space = palette;
-    for (let i = 0; i < count5; i++) alpha[i] = raw[i] < trns.length ? trns[raw[i]] : 255;
-  } else {
-    const c = channels - 1;
-    colour = new Uint8Array(count5 * c);
-    space = c === 1 ? "/DeviceGray" : "/DeviceRGB";
-    for (let i = 0; i < count5; i++) {
-      for (let k = 0; k < c; k++) colour[i * c + k] = raw[i * channels + k];
-      alpha[i] = raw[i * channels + c];
-    }
-  }
-  return {
-    dict: head2(space),
-    data: zlibSync(colour),
-    filter: "/FlateDecode",
-    mask: { dict: `/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceGray /BitsPerComponent 8`, data: zlibSync(alpha), filter: "/FlateDecode" }
-  };
-}
-function stopsFunction(stops, value2) {
-  const list4 = [...stops].sort((a, b) => a.offset - b.offset);
-  if (list4[0].offset > 0) list4.unshift({ ...list4[0], offset: 0 });
-  if (list4[list4.length - 1].offset < 1) list4.push({ ...list4[list4.length - 1], offset: 1 });
-  const piece = (a, b) => `<< /FunctionType 2 /Domain [0 1] /C0 [${value2(a).map(n6).join(" ")}] /C1 [${value2(b).map(n6).join(" ")}] /N 1 >>`;
-  if (list4.length === 2) return piece(list4[0], list4[1]);
-  const pieces = [], bounds = [];
-  for (let i = 0; i + 1 < list4.length; i++) {
-    pieces.push(piece(list4[i], list4[i + 1]));
-    if (i + 2 < list4.length) bounds.push(Math.max(list4[i + 1].offset, (bounds[bounds.length - 1] ?? 0) + 1e-4));
-  }
-  return `<< /FunctionType 3 /Domain [0 1] /Functions [${pieces.join(" ")}] /Bounds [${bounds.map(n6).join(" ")}] /Encode [${pieces.map(() => "0 1").join(" ")}] >>`;
-}
-function designDrawPdf(pages, info = {}, textReport) {
-  const objects = new PdfObjects();
-  const catalog = objects.reserve(), pagesNum = objects.reserve();
-  const kids2 = [];
-  const images = /* @__PURE__ */ new Map();
-  const imageObject = (picture) => {
-    const known3 = images.get(picture.bytes);
-    if (known3) return known3;
-    const img = pdfImage(picture.bytes, picture.mime);
-    if (!img) return null;
-    const num24 = objects.reserve();
-    let mask = "";
-    if (img.mask) {
-      const m2 = objects.reserve();
-      objects.stream(m2, img.mask.dict, img.mask.data, img.mask.filter);
-      mask = ` /SMask ${m2} 0 R`;
-    }
-    objects.stream(num24, img.dict + mask, img.data, img.filter);
-    images.set(picture.bytes, num24);
-    return num24;
-  };
-  for (const item2 of pages) {
-    const { page: page3 } = item2;
-    const pageRes = new Resources();
-    let res = pageRes;
-    const art = item2.artwork ?? { x: 0, y: 0, w: item2.size.w, h: item2.size.h };
-    const opacityGs = (fill2, stroke) => {
-      if ((fill2 ?? 1) >= 1 && (stroke ?? 1) >= 1) return "";
-      const key2 = `${n6(fill2 ?? 1)} ${n6(stroke ?? 1)}`;
-      return `/${res.name("gs", `o ${key2}`, () => `<< /ca ${n6(fill2 ?? 1)} /CA ${n6(stroke ?? 1)} >>`)} gs `;
-    };
-    const shadingFor = (paint3, gray) => {
-      const num24 = objects.reserve();
-      const fn = stopsFunction(paint3.stops, gray ? (s) => [s.opacity] : (s) => rgb2(s.color));
-      const space = gray ? "/DeviceGray" : "/DeviceRGB";
-      objects.put(num24, paint3.kind === "linear" ? `<< /ShadingType 2 /ColorSpace ${space} /Coords [${[paint3.x1, paint3.y1, paint3.x2, paint3.y2].map(n6).join(" ")}] /Function ${fn} /Extend [true true] >>` : `<< /ShadingType 3 /ColorSpace ${space} /Coords [0 0 0 0 0 ${n6(Math.SQRT1_2)}] /Function ${fn} /Extend [true true] >>`);
-      return num24;
-    };
-    const gradientFill = (paint3, box4) => {
-      const key2 = JSON.stringify(paint3);
-      const sh = res.name("shading", key2, () => shadingFor(paint3, false));
-      const frame = paint3.kind === "radial" ? `${n6(box4.w)} 0 0 ${n6(box4.h)} ${n6(box4.x + box4.w / 2)} ${n6(box4.y + box4.h / 2)} cm ` : "";
-      let mask = "";
-      if (paint3.stops.some((s) => s.opacity < 1)) {
-        const gsName = res.name("gs", `m ${key2}`, () => {
-          const form = objects.reserve(), shade = shadingFor(paint3, true);
-          objects.flate(form, `/Type /XObject /Subtype /Form /BBox [-100000 -100000 100000 100000] /Group << /Type /Group /S /Transparency /CS /DeviceGray >> /Resources << /Shading << /S0 ${shade} 0 R >> >>`, "/S0 sh\n");
-          return `<< /SMask << /Type /Mask /S /Luminosity /G ${form} 0 R >> >>`;
-        });
-        mask = `/${gsName} gs `;
-      }
-      return `${frame}${mask}/${sh} sh
-`;
-    };
-    const strokeOps = (s) => {
-      let out = `${color5(s.color, "RG")} ${n6(s.width)} w `;
-      if (s.cap !== void 0) out += `${CAPS3[s.cap] ?? 0} J `;
-      if (s.join !== void 0) out += `${JOINS3[s.join] ?? 0} j `;
-      if (s.dash) out += `[${n6(s.dash[0])} ${n6(s.dash[1])}] 0 d `;
-      return out;
-    };
-    const shapeBody = (op) => {
-      const box4 = op.box;
-      if (op.shape.kind === "path") {
-        if (!op.shape.contours.length) return "";
-        const fill2 = op.fills[0]?.kind === "color" ? op.fills[0] : void 0;
-        const path = contoursPath(op.shape.contours);
-        const s2 = op.stroke;
-        if (s2 && (s2.align === "inside" || s2.align === "outside")) {
-          const b = op.box, m2 = Math.max(b.w, b.h) + s2.width * 8 + 1;
-          const clip4 = s2.align === "outside" ? `${n6(b.x - m2)} ${n6(b.y - m2)} ${n6(b.w + 2 * m2)} ${n6(b.h + 2 * m2)} re
-${path}W* n
-` : `${path}${op.shape.evenOdd ? "W*" : "W"} n
-`;
-          const under = fill2 ? `q ${opacityGs(fill2.opacity)}${color5(fill2.color, "rg")}
-${path}${op.shape.evenOdd ? "f*" : "f"}
-Q
-` : "";
-          return `${under}q
-${clip4}${opacityGs(void 0, s2.opacity)}${strokeOps({ ...s2, width: s2.width * 2 })}
-${path}S
-Q
-`;
-        }
-        const paintOp = fill2 && s2 ? op.shape.evenOdd ? "B*" : "B" : fill2 ? op.shape.evenOdd ? "f*" : "f" : s2 ? "S" : "n";
-        return `q ${opacityGs(fill2?.opacity, s2?.opacity)}${fill2 ? `${color5(fill2.color, "rg")} ` : ""}${s2 ? strokeOps(s2) : ""}
-${path}${paintOp}
-Q
-`;
-      }
-      const shape = op.shape;
-      let out = "";
-      if (ringed(op)) {
-        const s2 = op.stroke;
-        const area2 = s2.align === "center" || s2.align === "outside" ? paddingArea(box4, shape, s2) : { box: box4, shape };
-        if (area2.box.w > 0 && area2.box.h > 0) for (const fill2 of op.fills) {
-          if (fill2.kind === "color") out += `q ${opacityGs(fill2.opacity)}${color5(fill2.color, "rg")}
-${outlinePath(area2.shape, area2.box)}f
-Q
-`;
-          else out += `q
-${outlinePath(area2.shape, area2.box)}W n
-${gradientFill(fill2, area2.box)}Q
-`;
-        }
-        if (s2.sides) {
-          const ring2 = strokeRing(box4, shape, s2.align ?? "inside", s2.sides);
-          out += `q ${opacityGs(s2.opacity)}${color5(s2.color, "rg")}
-${contoursPath(strokeRingContours(ring2))}f*
-Q
-`;
-        } else {
-          const centre = strokeCentreArea(box4, shape, s2.align ?? "inside", s2.width);
-          out += `q ${opacityGs(void 0, s2.opacity)}${strokeOps(s2)}
-${outlinePath(centre.shape, centre.box)}S
-Q
-`;
-        }
-        return out;
-      }
-      for (const fill2 of op.fills) {
-        if (fill2.kind === "color") out += `q ${opacityGs(fill2.opacity)}${color5(fill2.color, "rg")}
-${outlinePath(shape, box4)}f
-Q
-`;
-        else out += `q
-${outlinePath(shape, box4)}W n
-${gradientFill(fill2, box4)}Q
-`;
-      }
-      const s = op.stroke;
-      if (s) {
-        if (s.align === "inside") {
-          const half = s.width / 2;
-          const inner = { x: box4.x + half, y: box4.y + half, w: Math.max(0, box4.w - s.width), h: Math.max(0, box4.h - s.width) };
-          const innerShape = shape.kind === "ellipse" ? shape : { kind: "rect", radius: Math.max(0, shape.radius - half) };
-          out += `q ${opacityGs(void 0, s.opacity)}${strokeOps(s)}
-${outlinePath(innerShape, inner)}S
-Q
-`;
-        } else out += `q ${opacityGs(void 0, s.opacity)}${strokeOps(s)}
-${outlinePath(shape, box4)}S
-Q
-`;
-      }
-      return out;
-    };
-    const clipTo = (area2) => `${outlinePath(area2.shape, area2.box)}W n
-`;
-    const pictureBody = (picture) => {
-      const bytes2 = item2.pictures.get(picture.ref);
-      const num24 = bytes2 && picture.natural ? imageObject(bytes2) : null;
-      if (!num24 || !picture.natural) return "";
-      const name = res.name("xobject", `i ${num24}`, () => num24);
-      if (picture.tile) {
-        const a = picture.area;
-        const draws = tileRepeats(picture, picture.natural).map((r6) => `q ${n6(r6.w)} 0 0 ${n6(-r6.h)} ${n6(r6.x)} ${n6(r6.y + r6.h)} cm /${name} Do Q
-`).join("");
-        return `q
-${picture.clip ? clipTo(picture.clip) : ""}${n6(a.x)} ${n6(a.y)} ${n6(a.w)} ${n6(a.h)} re W n
-${draws}Q
-`;
-      }
-      const r5 = pictureRect(picture, picture.natural);
-      const square = picture.element.shape.kind === "rect" && picture.element.shape.radius === 0;
-      const own5 = picture.clip && square && picture.zoom >= 1 ? "" : clipTo(picture.element);
-      return `q
-${picture.clip ? clipTo(picture.clip) : ""}${own5}${n6(r5.w)} 0 0 ${n6(-r5.h)} ${n6(r5.x)} ${n6(r5.y + r5.h)} cm /${name} Do
-Q
-`;
-    };
-    const wordsBody = (op) => {
-      const words4 = op.words, layout2 = words4?.layout;
-      if (!words4 || !layout2?.lines.length) return "";
-      const box4 = op.box;
-      const border = op.op === "shape" && op.stroke?.align === "inside" ? Math.min(op.stroke.width, box4.w / 2, box4.h / 2) : 0;
-      let inner = { x: box4.x + border, y: box4.y + border, w: Math.max(0, box4.w - border * 2), h: Math.max(0, box4.h - border * 2) };
-      let shape = op.op === "shape" && op.shape.kind === "ellipse" ? { kind: "ellipse" } : { kind: "rect", radius: op.op === "shape" && op.shape.kind === "rect" ? Math.max(0, op.shape.radius - border) : 0 };
-      if (op.op === "shape" && op.shape.kind !== "path" && ringed(op)) ({ box: inner, shape } = paddingArea(box4, op.shape, op.stroke));
-      let out = `q
-${clipTo({ box: inner, shape })}`;
-      for (const [li, line2] of layout2.lines.entries()) {
-        for (const [ri, run4] of line2.runs.entries()) {
-          const d = words4.outlines?.[li]?.[ri];
-          if (d && run4.text.trim()) textReport?.add({ asked: run4.face.family, drawn: run4.face.family, how: "outlined" });
-          if (d === void 0 || d === null) continue;
-          const ink = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
-          const strike = words4.strikes?.[li]?.[ri];
-          const underline = words4.underlines?.[li]?.[ri];
-          const pieces = underline?.spans.filter((s) => s.width > 0) ?? [];
-          const rect = (s) => `${n6(s.x)} ${n6(underline?.y ?? 0)} ${n6(s.width)} ${n6(underline?.height ?? 0)} re`;
-          const under = pieces.filter((s) => s.ink === void 0).map(rect).join(" ");
-          const origin = `1 0 0 1 ${n6(box4.x + line2.x + run4.x)} ${n6(box4.y + line2.baseline)} cm
-`;
-          if (words4.stroke || words4.paint && words4.block) {
-            const edge = words4.stroke;
-            const glyphs2 = d ? svgPath2(d) : "";
-            const marks = `${under ? `${under} ` : ""}${glyphs2}${strike && strike.width > 0 ? `0 ${n6(strike.y)} ${n6(strike.width)} ${n6(strike.height)} re ` : ""}`;
-            const fill2 = !marks ? "" : words4.paint && words4.block ? `q
-${origin}${marks}W n
-1 0 0 1 ${n6(-(box4.x + line2.x + run4.x))} ${n6(-(box4.y + line2.baseline))} cm
-${gradientFill(words4.paint, words4.block)}Q
-` : `q ${opacityGs(ink === words4.ink ? words4.inkOpacity : void 0)}${color5(ink, "rg")} ${origin}${marks}f
-Q
-`;
-            const line22 = edge && glyphs2 ? `q ${opacityGs(void 0, edge.opacity)}${color5(edge.color, "RG")} ${n6(edge.outside ? edge.width * 2 : edge.width)} w 0 j 4 M ${origin}${glyphs2}S
-Q
-` : "";
-            out += edge?.outside ? line22 + fill2 : fill2 + line22;
-            for (const s of pieces) {
-              if (s.ink !== void 0) out += `q ${opacityGs(s.ink === words4.ink ? words4.inkOpacity : void 0)}${color5(s.ink, "rg")} ${origin}${rect(s)} f
-Q
-`;
-            }
-            continue;
-          }
-          if (d || strike || under) out += `q ${opacityGs(ink === words4.ink ? words4.inkOpacity : void 0)}${color5(ink, "rg")} ${origin}${under ? `${under} f
-` : ""}${d ? `${svgPath2(d)}f
-` : ""}${strike && strike.width > 0 ? `0 ${n6(strike.y)} ${n6(strike.width)} ${n6(strike.height)} re f
-` : ""}Q
-`;
-          for (const s of pieces) {
-            if (s.ink !== void 0) out += `q ${opacityGs(s.ink === words4.ink ? words4.inkOpacity : void 0)}${color5(s.ink, "rg")} ${origin}${rect(s)} f
-Q
-`;
-          }
-        }
-      }
-      return `${out}Q
-`;
-    };
-    const body = (op) => {
-      let inner = "";
-      if (op.pose) {
-        const cx2 = op.box.x + op.box.w / 2, cy3 = op.box.y + op.box.h / 2, a = op.pose.rot * Math.PI / 180;
-        const sx2 = op.pose.flipH ? -1 : 1, sy2 = op.pose.flipV ? -1 : 1;
-        const cos2 = Math.cos(a), sin2 = Math.sin(a);
-        const m2 = [cos2 * sx2, sin2 * sx2, -sin2 * sy2, cos2 * sy2];
-        inner += `${m2.map(n6).join(" ")} ${n6(cx2 - m2[0] * cx2 - m2[2] * cy3)} ${n6(cy3 - m2[1] * cx2 - m2[3] * cy3)} cm
-`;
-      }
-      if (op.op === "shape") inner += shapeBody(op);
-      if (op.picture) inner += pictureBody(op.picture);
-      inner += wordsBody(op);
-      return inner;
-    };
-    const paint2 = (op) => {
-      let out = "q\n";
-      if (op.clip?.points.length) {
-        const [first, ...rest2] = op.clip.points;
-        out += `${n6(first[0])} ${n6(first[1])} m ${rest2.map(([x, y]) => `${n6(x)} ${n6(y)} l`).join(" ")} h W n
-`;
-      }
-      const blend2 = op.blend ? BLEND2[op.blend] : void 0;
-      if (op.opacity < 100 || blend2) {
-        const form = objects.reserve();
-        const formRes = new Resources(), outer = res;
-        res = formRes;
-        const text14 = body(op);
-        res = outer;
-        objects.flate(form, `/Type /XObject /Subtype /Form /BBox [-100000 -100000 100000 100000] /Group << /Type /Group /S /Transparency >> /Resources ${formRes.dict()}`, text14);
-        const xname = res.name("xobject", `f ${form}`, () => form);
-        const gs = res.name("gs", `g ${n6(op.opacity / 100)} ${blend2 ?? ""}`, () => `<< /ca ${n6(op.opacity / 100)} /CA ${n6(op.opacity / 100)}${blend2 ? ` /BM /${blend2}` : ""} >>`);
-        out += `/${gs} gs /${xname} Do
-`;
-      } else out += body(op);
-      return `${out}Q
-`;
-    };
-    const sx = art.w / page3.width, sy = art.h / page3.height;
-    let content2 = `1 0 0 -1 0 ${n6(item2.size.h)} cm ${n6(sx)} 0 0 ${n6(sy)} ${n6(art.x)} ${n6(art.y)} cm
-`;
-    if (page3.frame) content2 += paint2(page3.frame);
-    else if (page3.background) content2 += `q ${color5(page3.background, "rg")} 0 0 ${n6(page3.width)} ${n6(page3.height)} re f Q
-`;
-    const rows3 = page3.ops.map(paint2).join("");
-    content2 += page3.clip && rows3 ? `q
-${clipTo(page3.clip)}${rows3}Q
-` : rows3;
-    const contents = objects.reserve(), pageNum = objects.reserve();
-    objects.flate(contents, "", content2);
-    objects.put(pageNum, `<< /Type /Page /Parent ${pagesNum} 0 R /MediaBox [0 0 ${n6(item2.size.w)} ${n6(item2.size.h)}] /Resources ${pageRes.dict()} /Contents ${contents} 0 R /Group << /Type /Group /S /Transparency /CS /DeviceRGB >> >>`);
-    kids2.push(pageNum);
-  }
-  objects.put(pagesNum, `<< /Type /Pages /Kids [${kids2.map((k) => `${k} 0 R`).join(" ")}] /Count ${kids2.length} >>`);
-  objects.put(catalog, `<< /Type /Catalog /Pages ${pagesNum} 0 R >>`);
-  const fields2 = Object.entries({ Title: info.title, Author: info.author, Subject: info.subject, Keywords: info.keywords, Creator: info.creator }).filter((e) => !!e[1]);
-  let infoNum = null;
-  if (fields2.length) {
-    infoNum = objects.reserve();
-    objects.put(infoNum, `<< ${fields2.map(([k, v]) => `/${k} ${pdfText(v)}`).join(" ")} >>`);
-  }
-  return objects.bytes(catalog, infoNum);
-}
-var enc5, color5, PdfObjects, Resources, KAPPA3, ringed, CAPS3, JOINS3, BLEND2, PDF_MAX_TILE_REPEATS, pdfImageCache;
-var init_design_draw_pdf = __esm({
-  "engine/src/design-draw-pdf.ts"() {
-    "use strict";
-    init_design_draw();
-    init_design_stroke();
-    init_png_unfilter();
-    init_svg_path();
-    enc5 = new TextEncoder();
-    color5 = (hex4, op) => `${rgb2(hex4).map(n6).join(" ")} ${op}`;
-    PdfObjects = class {
-      bodies = [null];
-      reserve() {
-        this.bodies.push(null);
-        return this.bodies.length - 1;
-      }
-      put(num24, body) {
-        this.bodies[num24] = enc5.encode(`${num24} 0 obj
-${body}
-endobj
-`);
-      }
-      stream(num24, dict, data, filter) {
-        const head2 = enc5.encode(`${num24} 0 obj
-<< ${dict}${filter ? ` /Filter ${filter}` : ""} /Length ${data.length} >>
-stream
-`);
-        const tail = enc5.encode("\nendstream\nendobj\n");
-        const out = new Uint8Array(head2.length + data.length + tail.length);
-        out.set(head2);
-        out.set(data, head2.length);
-        out.set(tail, head2.length + data.length);
-        this.bodies[num24] = out;
-      }
-      /** Content compressed with Flate. */
-      flate(num24, dict, text14) {
-        this.stream(num24, dict, zlibSync(enc5.encode(text14)), "/FlateDecode");
-      }
-      bytes(root3, info) {
-        const header = enc5.encode("%PDF-1.7\n%\xE2\xE3\xCF\xD3\n");
-        const parts = [header];
-        const offsets2 = [];
-        let at2 = header.length;
-        for (let i = 1; i < this.bodies.length; i++) {
-          const body = this.bodies[i] ?? enc5.encode(`${i} 0 obj
-null
-endobj
-`);
-          offsets2.push(at2);
-          parts.push(body);
-          at2 += body.length;
-        }
-        let xref = `xref
-0 ${this.bodies.length}
-0000000000 65535 f 
-`;
-        for (const o2 of offsets2) xref += `${String(o2).padStart(10, "0")} 00000 n 
-`;
-        xref += `trailer
-<< /Size ${this.bodies.length} /Root ${root3} 0 R${info ? ` /Info ${info} 0 R` : ""} >>
-startxref
-${at2}
-%%EOF
-`;
-        parts.push(enc5.encode(xref));
-        const total = parts.reduce((s, p) => s + p.length, 0);
-        const out = new Uint8Array(total);
-        let o = 0;
-        for (const p of parts) {
-          out.set(p, o);
-          o += p.length;
-        }
-        return out;
-      }
-    };
-    Resources = class {
-      gs = /* @__PURE__ */ new Map();
-      xobject = /* @__PURE__ */ new Map();
-      shading = /* @__PURE__ */ new Map();
-      keys = /* @__PURE__ */ new Map();
-      name(kind, key2, make) {
-        const k = `${kind}\0${key2}`;
-        const known3 = this.keys.get(k);
-        if (known3) return known3;
-        const prefix = kind === "gs" ? "G" : kind === "xobject" ? "X" : "S";
-        const table = kind === "gs" ? this.gs : kind === "xobject" ? this.xobject : this.shading;
-        const name = `${prefix}${table.size}`;
-        table.set(name, make());
-        this.keys.set(k, name);
-        return name;
-      }
-      dict() {
-        const part = (label6, table) => table.size ? ` /${label6} << ${[...table].map(([k, v]) => `/${k} ${typeof v === "number" ? `${v} 0 R` : v}`).join(" ")} >>` : "";
-        return `<<${part("ExtGState", this.gs)}${part("XObject", this.xobject)}${part("Shading", this.shading)} >>`;
-      }
-    };
-    KAPPA3 = 0.5522847498;
-    ringed = (op) => op.shape.kind !== "path" && !!op.stroke && (!!op.stroke.sides || op.stroke.align === "center" || op.stroke.align === "outside");
-    CAPS3 = { butt: 0, round: 1, square: 2 };
-    JOINS3 = { miter: 0, round: 1, bevel: 2 };
-    BLEND2 = {
-      multiply: "Multiply",
-      screen: "Screen",
-      overlay: "Overlay",
-      darken: "Darken",
-      lighten: "Lighten",
-      "color-dodge": "ColorDodge",
-      "color-burn": "ColorBurn",
-      "hard-light": "HardLight",
-      "soft-light": "SoftLight",
-      difference: "Difference",
-      exclusion: "Exclusion",
-      hue: "Hue",
-      saturation: "Saturation",
-      color: "Color",
-      luminosity: "Luminosity"
-    };
-    PDF_MAX_TILE_REPEATS = 2500;
-    pdfImageCache = /* @__PURE__ */ new WeakMap();
-  }
-});
-
-// engine/src/design-page-svg.ts
-var design_page_svg_exports = {};
-__export(design_page_svg_exports, {
-  designFrames: () => designFrames,
-  designPageDrawing: () => designPageDrawing,
-  designPageSvg: () => designPageSvg,
-  designPagesPdf: () => designPagesPdf,
-  pictureMime: () => pictureMime
-});
-function designFrames(values) {
-  const rows3 = Array.isArray(values.boxes) ? values.boxes.filter((r5) => !!r5 && typeof r5 === "object") : [];
-  const frames = rows3.map((row, index2) => ({ row, index: index2 })).filter(({ row }) => rowStr2(row, "kind") === "frame" && !isHidden2(row)).sort((a, b) => rowNum2(a.row, "order") - rowNum2(b.row, "order") || rowNum2(a.row, "x") - rowNum2(b.row, "x"));
-  return frames.map(({ row, index: index2 }) => {
-    const id5 = row.id !== void 0 && row.id !== null && row.id !== "" ? String(row.id) : String(index2);
-    return {
-      id: id5,
-      name: rowStr2(row, "name"),
-      width: Math.max(1, Math.round(rowNum2(row, "w", 1))),
-      height: Math.max(1, Math.round(rowNum2(row, "h", 1))),
-      rows: [row, ...rows3.filter((member) => member !== row && rowStr2(member, "kind") !== "frame" && String(member.frame ?? "") === id5)]
-    };
-  });
-}
-function pictureMime(bytes2) {
-  const b = bytes2;
-  if (b[0] === 137 && b[1] === 80 && b[2] === 78 && b[3] === 71) return "image/png";
-  if (b[0] === 255 && b[1] === 216 && b[2] === 255) return "image/jpeg";
-  if (b[0] === 71 && b[1] === 73 && b[2] === 70 && b[3] === 56) return "image/gif";
-  if (b.length > 12 && b[0] === 82 && b[1] === 73 && b[2] === 70 && b[3] === 70 && b[8] === 87 && b[9] === 69 && b[10] === 66 && b[11] === 80) return "image/webp";
-  const head2 = new TextDecoder().decode(b.subarray(0, 512)).replace(/^\uFEFF/, "").trimStart();
-  if (/^(<\?xml[\s\S]*?\?>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE[^>]*>\s*)?<svg[\s>]/i.test(head2)) return "image/svg+xml";
-  return null;
-}
-function dataUrl(bytes2, mime2) {
-  let binary = "";
-  for (let i = 0; i < bytes2.length; i += 32768) binary += String.fromCharCode(...bytes2.subarray(i, i + 32768));
-  return `data:${mime2};base64,${btoa(binary)}`;
-}
-function oversize(op, dpi) {
-  const picture = op.picture;
-  if (!picture?.natural) return false;
-  const cap = Math.max(256, Math.ceil(Math.max(picture.area.w, picture.area.h) * picture.zoom * Math.max(2, dpi / 96)));
-  return Math.max(picture.natural.width, picture.natural.height) > cap * 1.15;
-}
-async function designPageDrawing(values, frameId, host, opts = {}) {
-  const frames = designFrames(values);
-  const frame = frameId === void 0 ? frames[0] : frames.find((f) => f.id === frameId);
-  if (!frame) throw new Error(frameId === void 0 ? "This document has no frame to export as a page." : `There is no visible frame "${frameId}" in this document.`);
-  const page3 = compileDesignDraw(frame.rows, { width: frame.width, height: frame.height }, {
-    effects: true,
-    colors: "resolved",
-    // The still's instant (0 when the export names none), against the whole document's sequence.
-    ...opts.at !== void 0 ? { at: opts.at } : {},
-    ...Array.isArray(values.boxes) ? { timeline: values.boxes } : {},
-    ...host.resolveColor ? { resolveColor: host.resolveColor } : {},
-    ...host.fonts ? { fonts: host.fonts } : {}
-  });
-  if (Array.isArray(values.boxes) && !page3.findings.some((finding4) => finding4.feature === "group-compositing")) {
-    const group = values.boxes.find((row) => row && typeof row === "object" && row.kind === "group");
-    if (group) page3.findings.push({ id: String(group.id || ""), feature: "group-compositing" });
-  }
-  await layoutDesignDrawText(page3, host.shaper);
-  if (host.toPath) await outlineDesignDrawText(page3, host.toPath, host.strikeMetrics);
-  const pictures = /* @__PURE__ */ new Map();
-  const unread = /* @__PURE__ */ new Set();
-  await describeDesignDrawPictures(page3, async (ref2) => {
-    const found = await host.picture(ref2);
-    if (found?.media === "motion" || found?.media === "audio") return { width: 0, height: 0, media: found.media };
-    const mime2 = found?.bytes ? pictureMime(found.bytes) : null;
-    if (!found?.bytes || !mime2) {
-      unread.add(ref2);
-      return null;
-    }
-    const size = (mime2 === "image/svg+xml" ? svgIntrinsicSize(found.bytes) : imageDimensions(found.bytes, mime2)) ?? (found.width && found.height ? { w: found.width, h: found.height } : null);
-    pictures.set(ref2, { bytes: found.bytes, mime: mime2 });
-    return size ? { width: size.w, height: size.h } : null;
-  });
-  for (const op of [...page3.frame ? [page3.frame] : [], ...page3.ops]) {
-    if (!op.picture) continue;
-    if (unread.has(op.picture.ref)) page3.findings.push({ id: op.id, feature: "image-unread" });
-    else if (pictures.get(op.picture.ref)?.mime !== "image/svg+xml" && oversize(op, opts.dpi ?? 96)) page3.findings.push({ id: op.id, feature: "image-oversize" });
-  }
-  return { frame, page: page3, pictures, findings: page3.findings };
-}
-async function designPageSvg(values, frameId, host, opts = {}) {
-  const { frame, page: page3, pictures } = await designPageDrawing(values, frameId, host, {
-    ...opts.dpi === void 0 ? {} : { dpi: opts.dpi },
-    ...opts.at === void 0 ? {} : { at: opts.at }
-  });
-  const hrefs = new Map([...pictures].map(([ref2, p]) => [ref2, dataUrl(p.bytes, p.mime)]));
-  let svg = designDrawSvg(page3, {
-    assetHref: (ref2) => hrefs.get(ref2),
-    family: (font) => font || "sans-serif",
-    mono: "monospace",
-    title: opts.title || frame.name || frame.id,
-    textReport: opts.textReport
-  });
-  const size = opts.size;
-  if (size) {
-    const stretch = Math.abs(size.px.w / size.px.h - frame.width / frame.height) > 1e-6;
-    svg = svg.replace(
-      /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="[^"]*" height="[^"]*"/,
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${svgEscape(size.width)}" height="${svgEscape(size.height)}"${stretch ? ' preserveAspectRatio="none"' : ""}`
-    );
-  }
-  if (opts.meta) svg = injectSvgMeta(svg, opts.meta);
-  return { id: frame.id, width: frame.width, height: frame.height, svg, page: page3, findings: page3.findings };
-}
-async function designPagesPdf(values, frameIds, host, opts = {}) {
-  const ids3 = frameIds ?? designFrames(values).map((f) => f.id);
-  if (!ids3.length) throw new Error("This document has no frame to export as a page.");
-  const pages = [];
-  const findings = [];
-  for (const id5 of ids3) {
-    const drawing = await designPageDrawing(values, id5, host, {
-      ...opts.dpi === void 0 ? {} : { dpi: opts.dpi },
-      ...opts.at === void 0 ? {} : { at: opts.at }
-    });
-    findings.push(...drawing.findings, ...designDrawPdfFindings(drawing.page, drawing.pictures));
-    const placed2 = opts.place?.(drawing.frame) ?? { size: { w: drawing.frame.width * 0.75, h: drawing.frame.height * 0.75 } };
-    pages.push({ page: drawing.page, pictures: drawing.pictures, size: placed2.size, ...placed2.artwork ? { artwork: placed2.artwork } : {} });
-  }
-  if (findings.length) return { pdf: null, findings };
-  return { pdf: designDrawPdf(pages, opts.info ?? {}, opts.textReport), findings };
-}
-var isHidden2;
-var init_design_page_svg = __esm({
-  "engine/src/design-page-svg.ts"() {
-    "use strict";
-    init_design_draw();
-    init_design_draw_pdf();
-    init_design_draw_svg();
-    init_image_meta();
-    init_penpot_file();
-    isHidden2 = (row) => {
-      const v = row.hidden;
-      if (v === true || v === false) return v;
-      const s = String(v ?? "").toLowerCase();
-      return s === "true" || s === "1" || s === "yes" || s === "on";
-    };
   }
 });
 
@@ -191652,8 +191838,7 @@ function stagedBytes(doc, values) {
   const selection = holder.__tokenSelection ?? doc.__tokenSelection;
   return new TextEncoder().encode(JSON.stringify({ values: { ...selection !== void 0 ? { __tokenSelection: selection } : {}, ...values } }));
 }
-async function checkResponsiveDocument(doc, bytes2, name, opts, check2, sha2563) {
-  const { sizes: _sizes, ...rest2 } = opts;
+async function designStager(doc, opts) {
   const ds = opts.designSystem ?? null;
   const firstTheme = opts.theme ?? (Array.isArray(opts.themes) ? opts.themes[0] : void 0);
   let brief2 = null;
@@ -191674,51 +191859,101 @@ async function checkResponsiveDocument(doc, bytes2, name, opts, check2, sha2563)
   const { createNodeTextShaper: createNodeTextShaper2, measureFontsFromBrief: measureFontsFromBrief2 } = await Promise.resolve().then(() => (init_text_measure(), text_measure_exports));
   const fonts = measureFontsFromBrief2(brief2), shaper = createNodeTextShaper2();
   const evaluate = createDesignLayoutEvaluator(await loadLayoutKernel2(), createDesignLayoutMeasurer(shaper, fonts, JSON.stringify(fonts), void 0, true));
-  const asked = opts.sizes?.length ? [...opts.sizes] : [void 0];
+  return (size, fields2) => stageDesignDocument(doc, size, {
+    brief: brief2,
+    ...firstTheme ? { theme: firstTheme } : {},
+    ...tokens3 ? { tokens: tokens3 } : {},
+    ...opts.themes !== void 0 ? { themes: opts.themes } : {},
+    ...fields2 ? { fields: fields2 } : {},
+    layout: { evaluate: (request3) => evaluate(request3.boxes, request3.tracks) },
+    measure: (row) => measureDesignText(textMeasureSpecOfRow(row, fonts), shaper)
+  });
+}
+async function checkResponsiveDocument(doc, bytes2, name, opts, check2, sha2563) {
+  const { sizes: _sizes, limits: _limits, sweep: _sweep, onStaged: _onStaged, ...rest2 } = opts;
+  const ds = opts.designSystem ?? null;
+  const stage = await designStager(doc, opts);
+  const sweep = opts.sweep ? designSweepSizes(doc, opts.sizes ?? []) : null;
+  const asked = [...opts.sizes?.length ? opts.sizes : [void 0], ...sweep?.sizes ?? []];
+  const marked = (fieldValues) => (finding4) => opts.limits ? { ...finding4, fieldValues } : finding4;
+  const refusals = (findings2, label6, fieldValues) => findings2.map((finding4) => marked(fieldValues)({
+    code: `design.${kebab(finding4.code)}`,
+    family: "structure",
+    severity: "error",
+    message: finding4.message,
+    ...finding4.id ? { layerId: finding4.id } : {},
+    size: label6,
+    suggestion: fieldValues === "longest" ? "Change the template so the layer has room for the longest value its field allows, or lower the field's max." : "Change the template so the layer has room at this size, or leave the size out of what the template serves.",
+    origin: { checker: "design-authoring", id: kebab(finding4.code) }
+  }));
   const runs2 = [];
-  for (const size of asked) {
+  const extra = [];
+  if (sweep?.unserved.length) {
+    extra.push({
+      code: "design.sweep.unserved",
+      family: "structure",
+      severity: "info",
+      message: `The sweep left out ${sweep.unserved.map((aspect2) => `${Math.round(aspect2 * 100) / 100}:1`).join(" and ")}, which this template does not serve.`,
+      origin: { checker: "design-authoring", id: "sweep.unserved" }
+    });
+  }
+  for (const [index2, size] of asked.entries()) {
     const label6 = size?.id ?? referenceLabel(doc);
     let staged;
     try {
-      staged = await stageDesignDocument(doc, size, {
-        brief: brief2,
-        ...firstTheme ? { theme: firstTheme } : {},
-        ...tokens3 ? { tokens: tokens3 } : {},
-        ...opts.themes !== void 0 ? { themes: opts.themes } : {},
-        layout: { evaluate: (request3) => evaluate(request3.boxes, request3.tracks) },
-        measure: (row) => measureDesignText(textMeasureSpecOfRow(row, fonts), shaper)
-      });
+      staged = await stage(size);
     } catch (error2) {
       return check2(bytes2, name, { ...rest2, stagingError: error2 instanceof Error ? error2.message : String(error2) });
     }
+    const longest = opts.limits ? designFieldLongestValues(staged.inputs) : null;
+    if (longest && index2 === 0) {
+      for (const id5 of longest.unbounded) extra.push(marked("longest")({
+        code: "design.field.unbounded",
+        family: "structure",
+        severity: "info",
+        message: `Field "${id5}" has no max, so it has no longest value; it was checked with its sample only.`,
+        suggestion: "Give the field a max in $fields, so a check can stage its longest value.",
+        origin: { checker: "design-authoring", id: "field.unbounded" }
+      }));
+    }
     if (staged.findings.length) {
-      runs2.push({
-        label: label6,
-        refused: staged.findings.map((finding4) => ({
-          code: `design.${kebab(finding4.code)}`,
-          family: "structure",
-          severity: "error",
-          message: finding4.message,
-          ...finding4.id ? { layerId: finding4.id } : {},
-          size: label6,
-          suggestion: "Change the template so the layer has room at this size, or leave the size out of what the template serves.",
-          origin: { checker: "design-authoring", id: kebab(finding4.code) }
-        }))
-      });
+      const refused2 = refusals(staged.findings, label6, "samples");
+      runs2.push({ label: label6, refused: refused2 });
+      opts.onStaged?.({ label: label6, ...size ? { size } : {}, fieldValues: "samples", values: staged.values, findings: refused2 });
+    } else {
+      const report4 = await check2(stagedBytes(doc, staged.values), name, rest2);
+      const notes = staged.notes.map((note2) => ({
+        code: `design.${note2.code}`,
+        family: "structure",
+        severity: "info",
+        message: note2.message,
+        path: note2.path.replace(/^\/values(?=\/|$)/, "") || "/",
+        origin: { checker: "design-authoring", id: note2.code }
+      }));
+      const findings2 = [...notes, ...report4.findings].map((finding4) => marked("samples")({ ...finding4, size: label6 }));
+      runs2.push({ label: label6, report: { ...report4, findings: findings2 } });
+      opts.onStaged?.({ label: label6, ...size ? { size } : {}, fieldValues: "samples", values: staged.values, findings: findings2 });
+    }
+    if (!longest || !Object.keys(longest.values).length || staged.findings.some((finding4) => finding4.code.startsWith("responsive.serves"))) continue;
+    let filled2;
+    try {
+      filled2 = await stage(size, longest.values);
+    } catch (error2) {
+      extra.push(marked("longest")({
+        code: "design.authoring.invalid",
+        family: "structure",
+        severity: "error",
+        size: label6,
+        message: error2 instanceof Error ? error2.message : String(error2),
+        origin: { checker: "design-authoring", id: "authoring.invalid" }
+      }));
       continue;
     }
-    const report4 = await check2(stagedBytes(doc, staged.values), name, rest2);
-    const notes = staged.notes.map((note2) => ({
-      code: `design.${note2.code}`,
-      family: "structure",
-      severity: "info",
-      message: note2.message,
-      path: note2.path.replace(/^\/values(?=\/|$)/, "") || "/",
-      origin: { checker: "design-authoring", id: note2.code }
-    }));
-    runs2.push({ label: label6, report: { ...report4, findings: [...notes, ...report4.findings].map((finding4) => ({ ...finding4, size: label6 })) } });
+    const found = refusals(filled2.findings, label6, "longest");
+    extra.push(...found);
+    opts.onStaged?.({ label: label6, ...size ? { size } : {}, fieldValues: "longest", values: filled2.values, findings: found });
   }
-  const findings = runs2.flatMap((run4) => run4.refused ?? run4.report.findings);
+  const findings = [...runs2.flatMap((run4) => run4.refused ?? run4.report.findings), ...extra];
   const families2 = {};
   for (const family of FAMILIES) {
     const states = runs2.map((run4) => run4.report?.families[family]);
@@ -191733,6 +191968,7 @@ async function checkResponsiveDocument(doc, bytes2, name, opts, check2, sha2563)
     families2[family] = { state, reason: reason2, error: count5("error"), warn: count5("warn"), info: count5("info") };
   }
   const outcomes = runs2.map((run4) => run4.report ? { outcome: run4.report.outcome, exitCode: run4.report.exitCode } : { outcome: "refused", exitCode: 4 });
+  if (extra.some((finding4) => finding4.severity === "error")) outcomes.push({ outcome: "refused", exitCode: 4 });
   const worst = WORST_FIRST.map((code) => outcomes.find((o) => o.exitCode === code)).find(Boolean) ?? outcomes[0];
   const first = runs2.find((run4) => run4.report)?.report;
   const summary = {
@@ -191818,16 +192054,16 @@ function ownMarkFindings(values, designSystem2, lookup4, catalog, themes, guestL
   const first = runs2[0]?.report;
   if (!first) return null;
   const { findings, notMeasured } = markRunFindings(runs2, lookup4);
-  const notes = [`Mark rules of ${label6}: measured ${plural8(first.checked.marks, "mark")}${markRuleText(first.checked.rules)}.`];
+  const notes = [`Mark rules of ${label6}: measured ${plural7(first.checked.marks, "mark")}${markRuleText(first.checked.rules)}.`];
   if (notMeasured.length) notes.push(`Not measured: ${notMeasured.join("; ")}.`);
   return { findings, note: notes.join(" ") };
 }
-var plural8, RULE_WORDS;
+var plural7, RULE_WORDS;
 var init_check_marks = __esm({
   "packages/node-shell/src/check-marks.ts"() {
     "use strict";
     init_src2();
-    plural8 = (n7, one, many = `${one}s`) => `${n7} ${n7 === 1 ? one : many}`;
+    plural7 = (n7, one, many = `${one}s`) => `${n7} ${n7 === 1 ? one : many}`;
     RULE_WORDS = { "min-size": "minimum size", "clear-space": "clear space", treatment: "treatments" };
   }
 });
@@ -193345,6 +193581,22 @@ var init_forensic2 = __esm({
 });
 
 // packages/node-shell/src/check.ts
+var check_exports = {};
+__export(check_exports, {
+  CHECK_MAX_INPUT_BYTES: () => CHECK_MAX_INPUT_BYTES,
+  CheckInputError: () => CheckInputError,
+  IMAGE_MAX_UPSCALE: () => IMAGE_MAX_UPSCALE,
+  INFORM_ONLY_CODES: () => INFORM_ONLY_CODES,
+  TEXT_MEASURE_CHECK_MAX_UNITS: () => TEXT_MEASURE_CHECK_MAX_UNITS,
+  boxesInTheme: () => boxesInTheme,
+  checkFile: () => checkFile,
+  checkInputKind: () => checkInputKind,
+  contentInventoryProblems: () => contentInventoryProblems,
+  designStager: () => designStager,
+  inventoryAsBoxes: () => inventoryAsBoxes,
+  parseFidelityEdits: () => parseFidelityEdits,
+  unwrapContentInventory: () => unwrapContentInventory
+});
 import { createHash as createHash14 } from "node:crypto";
 function fidelityNote(compared) {
   const excepted = compared.fidelity.excepted?.length ?? 0;
@@ -193539,7 +193791,7 @@ function coverageNote(coverage) {
     if (entry2) entry2.pages += 1;
     else seen.set(key2, { reason: `${c.collector} ${c.state}: ${c.reason}`, pages: 1 });
   }
-  return [...seen.values()].slice(0, 4).map((e) => e.pages > 1 ? `${e.reason} (${plural9(e.pages, "page")})` : e.reason).join(" ");
+  return [...seen.values()].slice(0, 4).map((e) => e.pages > 1 ? `${e.reason} (${plural8(e.pages, "page")})` : e.reason).join(" ");
 }
 function enforceHouseRules(findings, doc) {
   const rules = new Map((brandSystemOf(doc)?.rules ?? []).map((r5) => [r5.id, r5]));
@@ -193756,17 +194008,17 @@ async function renderFamily(input, opts, lookup4, layers, name, ds) {
   const findings = mounted.findings.filter(record57).map((f) => checkFindingFromMounted(overMissingPicture(f, missing, lookup4), lookup4));
   const checked2 = record57(mounted.checked) ? mounted.checked : {};
   const notes = [
-    `Checked ${plural9(Number(checked2.overflow) || 0, "text layer")} for clipping, ${Number(checked2.contrast) || 0} for contrast and ${Number(checked2.fonts) || 0} for font coverage.`
+    `Checked ${plural8(Number(checked2.overflow) || 0, "text layer")} for clipping, ${Number(checked2.contrast) || 0} for contrast and ${Number(checked2.fonts) || 0} for font coverage.`
   ];
   if (session.tokenSelection && opts.theme) notes.push(`The editor was opened in the ${opts.theme} theme.`);
   if (session.designSystem !== void 0) notes.push(`The page resolved linked colours in the ${ds?.origin === "file" ? "--file" : "terminal"} design system this check uses.`);
   if (value2.settled === false) notes.push("The canvas had not settled when the checks ran, so layers still painting may be missing.");
   if (typeof value2.layers === "number" && value2.layers !== layers)
-    notes.push(`The web shell saw ${plural9(value2.layers, "layer")} where this document has ${layers}.`);
+    notes.push(`The web shell saw ${plural8(value2.layers, "layer")} where this document has ${layers}.`);
   const uploads = new Set(assets.filter((id5) => id5.startsWith("user/")).map((id5) => stripAssetModifiers(id5)));
   const dangling = [...uploads].filter((id5) => !input.media.has(id5)).length;
   if (dangling)
-    notes.push(`${plural9(dangling, "uploaded picture")} named by this document ${dangling === 1 ? "is" : "are"} not in the input and painted empty; text over a missing picture is listed for a visual check.`);
+    notes.push(`${plural8(dangling, "uploaded picture")} named by this document ${dangling === 1 ? "is" : "are"} not in the input and painted empty; text over a missing picture is listed for a visual check.`);
   return { state: familyState("ran", notes.join(" ")), findings };
 }
 async function textMeasureFamily(input, ds, opts, lookup4) {
@@ -193815,7 +194067,7 @@ async function textMeasureFamily(input, ds, opts, lookup4) {
   }
   const unmeasured = report4.skipped.filter((s) => !/hidden/.test(s.reason));
   const why = unmeasured.find((s) => /font file/.test(s.reason))?.reason ?? unmeasured[0]?.reason ?? "";
-  const note2 = `Clipping was predicted from font metrics instead (text-measure): ${plural9(judged, "plain text layer")} measured, ${findings.length} clipped${fallback ? `, ${plural9(fallback, "layer")} not judged (its face has no glyph for some characters, which the canvas draws in a fallback font)` : ""}${unmeasured.length ? `, ${plural9(unmeasured.length, "layer")} not measured (${why.replace(/[.;]\s.*$|\.$/, "")})` : ""}; contrast and font coverage need the browser tier.`;
+  const note2 = `Clipping was predicted from font metrics instead (text-measure): ${plural8(judged, "plain text layer")} measured, ${findings.length} clipped${fallback ? `, ${plural8(fallback, "layer")} not judged (its face has no glyph for some characters, which the canvas draws in a fallback font)` : ""}${unmeasured.length ? `, ${plural8(unmeasured.length, "layer")} not measured (${why.replace(/[.;]\s.*$|\.$/, "")})` : ""}; contrast and font coverage need the browser tier.`;
   return { findings, note: note2 };
 }
 function rasterSize(bytes2) {
@@ -193950,10 +194202,10 @@ function overMissingPicture(finding4, missing, lookup4) {
   };
 }
 function writingNote(writing) {
-  const hidden5 = writing.hidden ? ` ${plural9(writing.hidden, "hidden text layer")} ${writing.hidden === 1 ? "was" : "were"} left out.` : "";
+  const hidden5 = writing.hidden ? ` ${plural8(writing.hidden, "hidden text layer")} ${writing.hidden === 1 ? "was" : "were"} left out.` : "";
   if (writing.state !== "scored") return `No visible text, so no writing score.${hidden5}`;
   const partial = writing.partial ? " Only the first 65536 characters were scored." : "";
-  return `Writing score ${writing.score}/100 (${writing.band}) over ${plural9(writing.textLayers, "text layer")}; it informs and does not change the exit code.${partial}${hidden5}`;
+  return `Writing score ${writing.score}/100 (${writing.band}) over ${plural8(writing.textLayers, "text layer")}; it informs and does not change the exit code.${partial}${hidden5}`;
 }
 function verdict(families2, findings, strict, requiredTierMissing) {
   if (FAMILIES2.some((f) => families2[f].state === "failed")) return { outcome: "failed", exitCode: EXIT2.failed };
@@ -193987,7 +194239,7 @@ function pagesCapped(read, total, unit2) {
     code: "verify.pages-capped",
     family: "verify",
     severity: "warn",
-    message: `Verify read ${read} of ${plural9(total, unit2)}; the other ${total - read} ${total - read === 1 ? "was" : "were"} not checked.`,
+    message: `Verify read ${read} of ${plural8(total, unit2)}; the other ${total - read} ${total - read === 1 ? "was" : "were"} not checked.`,
     needs: "unknown",
     evidence: { read, total },
     suggestion: unit2 === "page" ? "Raise the page cap (up to 100), or check the file in parts." : "Raise the page cap (up to 100), or check the document in parts.",
@@ -194075,7 +194327,7 @@ function partnerKitFindings(doc, partnerKit, lookup4, catalog, themes, guestLogo
   }));
   const first = runs2[0].report;
   const { findings, notMeasured } = markRunFindings(runs2, lookup4);
-  const notes = [`Partner kit ${partnerKit.label}: measured ${plural9(first.checked.marks, "partner mark")}${markRuleText(first.checked.rules)}.`];
+  const notes = [`Partner kit ${partnerKit.label}: measured ${plural8(first.checked.marks, "partner mark")}${markRuleText(first.checked.rules)}.`];
   if (notMeasured.length) notes.push(`Not measured: ${notMeasured.join("; ")}.`);
   return { findings, note: notes.join(" ") };
 }
@@ -194090,8 +194342,10 @@ async function checkFile(bytes2, name, asked = {}) {
   const strict = opts.strict === true;
   const isDocument = kind === "design" || kind === "lolly";
   const responsive2 = kind === "design" && opts.stagingError === void 0 ? responsiveDocumentOf(bytes2) : null;
-  if (opts.sizes?.length && !(responsive2 && hasDesignResponsive(responsive2)))
+  if ((opts.sizes?.length || opts.sweep) && !(responsive2 && hasDesignResponsive(responsive2)))
     throw new CheckInputError("input.unsupported", "A size applies to a responsive Design document (one with $responsive); this input has fixed artboards.");
+  if (opts.limits && !responsive2)
+    throw new CheckInputError("input.unsupported", "Longest values are staged in a responsive or flowing Design document (one with $responsive or $flow); this input has fixed artboards.");
   if (responsive2) return checkResponsiveDocument(responsive2, bytes2, name, opts, checkFile, sha2562);
   const ds = isDocument ? opts.designSystem ?? null : null;
   if (ds && opts.theme) {
@@ -194128,11 +194382,11 @@ async function checkFile(bytes2, name, asked = {}) {
     const structure = inspectDesignV1(doc.boxes);
     input.artboards = structure.artboards.length;
     const lookup4 = designLayerLookup(doc.boxes);
-    const authored = lowered.rows === null ? "" : ` The authoring keys were lowered first, to ${plural9(lowered.rows, "stored row")}; finding paths point at those rows.`;
+    const authored = lowered.rows === null ? "" : ` The authoring keys were lowered first, to ${plural8(lowered.rows, "stored row")}; finding paths point at those rows.`;
     const savedNote = saved ? ` The document was saved in the ${saved} theme, so every family checked it in that theme.` : "";
     take(
       "structure",
-      familyState("ran", `Inspected ${plural9(structure.layers.length, "layer")} on ${plural9(structure.artboards.length, "artboard")}.${authored}${savedNote}`),
+      familyState("ran", `Inspected ${plural8(structure.layers.length, "layer")} on ${plural8(structure.artboards.length, "artboard")}.${authored}${savedNote}`),
       [...lowered.notes.map(authoringNoteFinding), ...structure.findings.map(checkFindingFromDesign), ...designPaperSizeFindings(doc.boxes, doc.values.documentUnit).map(checkFindingFromDesign)]
     );
     const pictures = await guarded(opts.signal, () => imageResolutionFindings(doc, opts, lookup4));
@@ -194140,7 +194394,7 @@ async function checkFile(bytes2, name, asked = {}) {
     else {
       findings.push(...pictures.findings);
       if (pictures.measured)
-        families2.structure.reason = `${families2.structure.reason} Measured ${plural9(pictures.measured, "picture layer")} for resolution against the size ${pictures.measured === 1 ? "it draws its picture" : "they draw their pictures"} at.`;
+        families2.structure.reason = `${families2.structure.reason} Measured ${plural8(pictures.measured, "picture layer")} for resolution against the size ${pictures.measured === 1 ? "it draws its picture" : "they draw their pictures"} at.`;
       if (pictures.unread)
         families2.structure.reason = `${families2.structure.reason} ${pictures.unread === 1 ? "One picture layer has" : `${pictures.unread} picture layers have`} no picture bytes to read here, so ${pictures.unread === 1 ? "its" : "their"} resolution was not checked.`;
     }
@@ -194230,11 +194484,11 @@ async function checkFile(bytes2, name, asked = {}) {
             ...enforceHouseRules(checkFindingsFromHouseRules(rules, lookup4), ds.doc)
           ];
           const notes = [
-            `Compared ${plural9(result.checked.colors, "colour value")}, ${plural9(result.checked.fonts, "font choice")} and ${plural9(result.checked.assets, "asset id")}; checked ${plural9(rules.checked, "house rule")}.`
+            `Compared ${plural8(result.checked.colors, "colour value")}, ${plural8(result.checked.fonts, "font choice")} and ${plural8(result.checked.assets, "asset id")}; checked ${plural8(rules.checked, "house rule")}.`
           ];
           if (theme && !multiTheme) notes.push(`Theme: ${theme}.`);
           const uploads = result.uploads;
-          if (uploads) notes.push(`${plural9(uploads, "uploaded picture")} ${uploads === 1 ? "is" : "are"} not catalog assets and ${uploads === 1 ? "was" : "were"} not reviewed.`);
+          if (uploads) notes.push(`${plural8(uploads, "uploaded picture")} ${uploads === 1 ? "is" : "are"} not catalog assets and ${uploads === 1 ? "was" : "were"} not reviewed.`);
           if (result.coverage.truncated) notes.push("The document has more layers than the brand check reads; the rest were not compared.");
           if (result.notAssessed.length) notes.push(`Not assessed: ${result.notAssessed.join(", ")}.`);
           return { state: familyState("ran", notes.join(" ")), list: list4 };
@@ -194271,7 +194525,7 @@ async function checkFile(bytes2, name, asked = {}) {
           const read2 = result.report.pages.length;
           const total = Math.max(read2, structure.artboards.length);
           return {
-            state: familyState("ran", `Read ${plural9(read2, "artboard")} from the document's own geometry (no OCR, no pixels).${note2 ? ` ${note2}` : ""}`),
+            state: familyState("ran", `Read ${plural8(read2, "artboard")} from the document's own geometry (no OCR, no pixels).${note2 ? ` ${note2}` : ""}`),
             list: [...result.findings, ...read2 < total ? [pagesCapped(read2, total, "artboard")] : []]
           };
         });
@@ -194319,7 +194573,7 @@ async function checkFile(bytes2, name, asked = {}) {
           ...doc.textDocument !== void 0 ? { textDocument: doc.textDocument } : {},
           ...opts.edits ? { edits: opts.edits } : {}
         });
-        return { compared, reason: `Compared ${plural9(source.slides.length, "source slide")} of ${source.source.name} with ${plural9(compared.fidelity.slides.result, "artboard")}.${fidelityNote(compared)}` };
+        return { compared, reason: `Compared ${plural8(source.slides.length, "source slide")} of ${source.source.name} with ${plural8(compared.fidelity.slides.result, "artboard")}.${fidelityNote(compared)}` };
       });
       if (isFailed(result)) families2.fidelity = familyState("failed", result.failed);
       else {
@@ -194373,7 +194627,7 @@ async function checkFile(bytes2, name, asked = {}) {
           code: "verify.text.unread",
           family: "verify",
           severity: "warn",
-          message: `${plural9(unread.length, "page")} ${unread.length === 1 ? "carries" : "carry"} no text layer, so the text checks did not run on ${unread.length === 1 ? "it" : "them"}. ${words4.unreadText}`,
+          message: `${plural8(unread.length, "page")} ${unread.length === 1 ? "carries" : "carry"} no text layer, so the text checks did not run on ${unread.length === 1 ? "it" : "them"}. ${words4.unreadText}`,
           needs: "unknown",
           ...unread.length === 1 ? { page: pages[0] } : {},
           evidence: { pages: pages.length > 20 ? `${pages.slice(0, 20).join(", ")} and ${pages.length - 20} more` : pages.join(", ") },
@@ -194382,7 +194636,7 @@ async function checkFile(bytes2, name, asked = {}) {
       }
       if (read2 < total) list4.push(pagesCapped(read2, total, "page"));
       return {
-        state: familyState("ran", `Read ${plural9(read2, "page")}${read2 < total ? ` of ${total}` : ""} from the file (${models}).${note2 ? ` ${note2}` : ""}`),
+        state: familyState("ran", `Read ${plural8(read2, "page")}${read2 < total ? ` of ${total}` : ""} from the file (${models}).${note2 ? ` ${note2}` : ""}`),
         list: list4
       };
     });
@@ -194394,7 +194648,7 @@ async function checkFile(bytes2, name, asked = {}) {
         const { readContentInventory: readContentInventory2 } = await Promise.resolve().then(() => (init_content_inventory2(), content_inventory_exports));
         const own5 = (await readContentInventory2({ bytes: bytes2, name, ...opts.signal ? { signal: opts.signal } : {} })).inventory;
         const compared = checkFidelity(source, inventoryAsBoxes(own5), { notes, ...opts.edits ? { edits: opts.edits } : {} });
-        const reason2 = `Compared ${plural9(source.slides.length, "source slide")} of ${source.source.name} with ${plural9(compared.fidelity.slides.result, "page")} of ${name}.` + (notes ? "" : " Speaker notes were not compared: a PDF does not carry them.") + fidelityNote(compared);
+        const reason2 = `Compared ${plural8(source.slides.length, "source slide")} of ${source.source.name} with ${plural8(compared.fidelity.slides.result, "page")} of ${name}.` + (notes ? "" : " Speaker notes were not compared: a PDF does not carry them.") + fidelityNote(compared);
         return { compared, reason: reason2 };
       });
       if (isFailed(result)) families2.fidelity = familyState("failed", result.failed);
@@ -194434,13 +194688,14 @@ async function checkFile(bytes2, name, asked = {}) {
     ...designSystem2 !== void 0 ? { designSystem: designSystem2 } : {}
   };
 }
-var EXIT2, FAMILIES2, CHECK_MAX_INPUT_BYTES, SURFACE_WORDS, CheckInputError, record57, plural9, finite9, sha2562, zero, familyState, tierMissing, TEXT_MEASURE_CHECK_MAX_UNITS, IMAGE_MAX_UPSCALE, IMAGE_RESOLUTION_MAX_PICTURES, RASTER_FORMATS2, INFORM_ONLY_CODES, isFailed, LAYOUT_COLLECTORS, LINKED_COLOUR_FIELDS, DESIGN_CANVAS_BACKGROUND;
+var EXIT2, FAMILIES2, CHECK_MAX_INPUT_BYTES, SURFACE_WORDS, CheckInputError, record57, plural8, finite9, sha2562, zero, familyState, tierMissing, TEXT_MEASURE_CHECK_MAX_UNITS, IMAGE_MAX_UPSCALE, IMAGE_RESOLUTION_MAX_PICTURES, RASTER_FORMATS2, INFORM_ONLY_CODES, isFailed, LAYOUT_COLLECTORS, LINKED_COLOUR_FIELDS, DESIGN_CANVAS_BACKGROUND;
 var init_check = __esm({
   "packages/node-shell/src/check.ts"() {
     "use strict";
     init_src2();
     init_src2();
     init_src();
+    init_check_sizes();
     init_check_sizes();
     init_check_marks();
     init_brand_system();
@@ -194469,7 +194724,7 @@ var init_check = __esm({
       }
     };
     record57 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-    plural9 = (n7, one, many = `${one}s`) => `${n7} ${n7 === 1 ? one : many}`;
+    plural8 = (n7, one, many = `${one}s`) => `${n7} ${n7 === 1 ? one : many}`;
     finite9 = (v, fallback = 0) => {
       const n7 = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
       return typeof n7 === "number" && Number.isFinite(n7) ? n7 : fallback;
@@ -196407,7 +196662,7 @@ function len(v, total = 0) {
   const n7 = parseFloat(s);
   return Number.isFinite(n7) ? n7 : 0;
 }
-function rectPath(x, y, w, h, rx, ry) {
+function rectPath2(x, y, w, h, rx, ry) {
   if (w <= 0 || h <= 0) return "";
   if (rx > 0 || ry > 0) {
     rx = Math.min(rx || ry, w / 2);
@@ -196417,7 +196672,7 @@ function rectPath(x, y, w, h, rx, ry) {
   return `M${x},${y} H${x + w} V${y + h} H${x} Z`;
 }
 var circlePath = (cx2, cy3, r5) => r5 <= 0 ? "" : `M${cx2 - r5},${cy3} A${r5},${r5} 0 1 0 ${cx2 + r5},${cy3} A${r5},${r5} 0 1 0 ${cx2 - r5},${cy3} Z`;
-var ellipsePath = (cx2, cy3, rx, ry) => rx <= 0 || ry <= 0 ? "" : `M${cx2 - rx},${cy3} A${rx},${ry} 0 1 0 ${cx2 + rx},${cy3} A${rx},${ry} 0 1 0 ${cx2 - rx},${cy3} Z`;
+var ellipsePath2 = (cx2, cy3, rx, ry) => rx <= 0 || ry <= 0 ? "" : `M${cx2 - rx},${cy3} A${rx},${ry} 0 1 0 ${cx2 + rx},${cy3} A${rx},${ry} 0 1 0 ${cx2 - rx},${cy3} Z`;
 function pointsPath(str11, close) {
   const nums = (str11 || "").match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g);
   if (!nums || nums.length < 4) return "";
@@ -196552,7 +196807,7 @@ function parseSvgDropShadow(filt) {
     "fecomponenttransfer"
   ];
   if (kids2.some((k) => UNEXPECTED.includes(k))) return null;
-  const num24 = (el, attr7, dflt) => {
+  const num25 = (el, attr7, dflt) => {
     const v = Number.parseFloat(el?.getAttribute(attr7) ?? "");
     return Number.isFinite(v) ? v : dflt;
   };
@@ -196563,11 +196818,11 @@ function parseSvgDropShadow(filt) {
     if (!rgb4) return null;
     const sd2 = (ds.getAttribute("stdDeviation") ?? "2").trim().split(/[\s,]+/).map(Number.parseFloat);
     return {
-      dx: num24(ds, "dx", 2),
-      dy: num24(ds, "dy", 2),
+      dx: num25(ds, "dx", 2),
+      dy: num25(ds, "dy", 2),
       stdDeviation: Math.max(...sd2.filter(Number.isFinite), 0),
       rgb: rgb4,
-      alpha: num24(ds, "flood-opacity", 1)
+      alpha: num25(ds, "flood-opacity", 1)
     };
   }
   const blur2 = find2("fegaussianblur");
@@ -196577,14 +196832,14 @@ function parseSvgDropShadow(filt) {
   const off = find2("feoffset");
   const flood = find2("feflood");
   let rgb3 = flood ? parseColor2(flood.getAttribute("flood-color") ?? "#000") : null;
-  const alpha = flood ? num24(flood, "flood-opacity", 1) : 1;
+  const alpha = flood ? num25(flood, "flood-opacity", 1) : 1;
   if (!flood) {
     if (kids2.includes("fecolormatrix")) return null;
     rgb3 = [0, 0, 0];
   }
   if (!rgb3) return null;
   if (!(stdDeviation > 0) && !off) return null;
-  return { dx: num24(off, "dx", 0), dy: num24(off, "dy", 0), stdDeviation, rgb: rgb3, alpha };
+  return { dx: num25(off, "dx", 0), dy: num25(off, "dy", 0), stdDeviation, rgb: rgb3, alpha };
 }
 async function svgDomToIr(svgEl, ctx = {}) {
   const { host, getComputedStyle: getComputedStyle2 } = ctx;
@@ -196670,7 +196925,7 @@ async function svgDomToIr(svgEl, ctx = {}) {
     let d = "";
     let forceStrokeOnly = false;
     if (tag3 === "path") d = el.getAttribute("d") || "";
-    else if (tag3 === "rect") d = rectPath(
+    else if (tag3 === "rect") d = rectPath2(
       len(prop2(el, style, "x"), vbW),
       len(prop2(el, style, "y"), vbH),
       len(prop2(el, style, "width"), vbW),
@@ -196679,7 +196934,7 @@ async function svgDomToIr(svgEl, ctx = {}) {
       len(prop2(el, style, "ry") ?? prop2(el, style, "rx"))
     );
     else if (tag3 === "circle") d = circlePath(len(prop2(el, style, "cx"), vbW), len(prop2(el, style, "cy"), vbH), len(prop2(el, style, "r"), vbW));
-    else if (tag3 === "ellipse") d = ellipsePath(len(prop2(el, style, "cx"), vbW), len(prop2(el, style, "cy"), vbH), len(prop2(el, style, "rx"), vbW), len(prop2(el, style, "ry"), vbH));
+    else if (tag3 === "ellipse") d = ellipsePath2(len(prop2(el, style, "cx"), vbW), len(prop2(el, style, "cy"), vbH), len(prop2(el, style, "rx"), vbW), len(prop2(el, style, "ry"), vbH));
     else if (tag3 === "polygon") d = pointsPath(el.getAttribute("points"), true);
     else if (tag3 === "polyline") d = pointsPath(el.getAttribute("points"), false);
     else if (tag3 === "line") {
@@ -197185,7 +197440,7 @@ async function createAudioDspKernel(wasm) {
   function slice(channels, from, to) {
     return channels.map((c) => c.subarray(from, to));
   }
-  const num24 = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
+  const num25 = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
   return {
     measureLoudness(input, sampleRate, opts = {}) {
       const channels = opts.monoAsStereo && input.length === 1 ? [input[0], input[0]] : input;
@@ -197204,14 +197459,14 @@ async function createAudioDspKernel(wasm) {
         }
         const h = run4(OP_METER_READ, { handle }).head;
         const report4 = {
-          integrated: num24(h.integrated),
-          momentary: num24(h.momentary),
-          shortTerm: num24(h.shortTerm),
-          maxMomentary: num24(h.maxMomentary),
-          maxShortTerm: num24(h.maxShortTerm),
-          loudnessRange: num24(h.loudnessRange),
-          samplePeakDb: num24(h.samplePeakDb),
-          truePeakDb: num24(h.truePeakDb)
+          integrated: num25(h.integrated),
+          momentary: num25(h.momentary),
+          shortTerm: num25(h.shortTerm),
+          maxMomentary: num25(h.maxMomentary),
+          maxShortTerm: num25(h.maxShortTerm),
+          loudnessRange: num25(h.loudnessRange),
+          samplePeakDb: num25(h.samplePeakDb),
+          truePeakDb: num25(h.truePeakDb)
         };
         return opts.series ? { report: report4, series: { stepSeconds: 0.1, momentary, shortTerm } } : { report: report4 };
       } finally {
@@ -206522,14 +206777,14 @@ function cappedSize(frame, region, maxSide, cap) {
   }
   return size;
 }
-var num23 = (v, dflt, lo, hi) => {
+var num24 = (v, dflt, lo, hi) => {
   const n7 = Number(v);
   return v != null && v !== "" && Number.isFinite(n7) ? Math.min(hi, Math.max(lo, n7)) : dflt;
 };
 var r1 = (v) => Math.round(v * 10) / 10;
 async function lookAt(src, opts, ctx) {
   const region = clampRegion(src.frame, opts.region ?? void 0);
-  const size = cappedSize(src.frame, region, num23(opts.maxSide, 1024, 128, 2048), ctx.areaCap);
+  const size = cappedSize(src.frame, region, num24(opts.maxSide, 1024, 128, 2048), ctx.areaCap);
   const g2 = opts.grid;
   const spacing = g2 === false || g2 === 0 ? 0 : typeof g2 === "number" && g2 > 0 ? Math.max(g2, Math.max(region.w, region.h) / 200) : niceGridSpacing(Math.max(region.w, region.h));
   const img = await drawRegion(src, region, size.width, size.height, gridOverlaySvg(region, spacing, size.pxPerUnit), "png", ctx);
@@ -206545,7 +206800,7 @@ async function lookAt(src, opts, ctx) {
 }
 async function sampleColors(src, opts, ctx) {
   const points = opts.points.slice(0, 500);
-  const radius = num23(opts.radius, 2, 0, 50);
+  const radius = num24(opts.radius, 2, 0, 50);
   if (!points.length) return { radius, samples: [] };
   const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
   const box4 = clampRegion(src.frame, {
@@ -206582,14 +206837,14 @@ function sampleLine(s) {
 }
 async function traceSourceEdges(src, opts, ctx) {
   const region = clampRegion(src.frame, opts.region ?? void 0);
-  const size = cappedSize(src.frame, region, num23(opts.maxSide, 1024, 128, 2048), ctx.areaCap);
+  const size = cappedSize(src.frame, region, num24(opts.maxSide, 1024, 128, 2048), ctx.areaCap);
   const img = await pixels2(src, region, size.width, size.height, ctx);
   const k = size.pxPerUnit;
   const edges = traceEdges(img, {
-    detail: num23(opts.detail, 50, 0, 100),
-    minLength: num23(opts.minLength, 20, 0, 1e9) * k,
-    simplify: num23(opts.simplify, 2, 0, 1e9) * k,
-    maxLines: num23(opts.maxLines, 50, 1, 500)
+    detail: num24(opts.detail, 50, 0, 100),
+    minLength: num24(opts.minLength, 20, 0, 1e9) * k,
+    simplify: num24(opts.simplify, 2, 0, 1e9) * k,
+    maxLines: num24(opts.maxLines, 50, 1, 500)
   });
   const toDoc = (px3, py) => [r1(region.x + px3 * (region.w / img.width)), r1(region.y + py * (region.h / img.height))];
   const lines = edges.map((e) => {
@@ -206606,152 +206861,631 @@ async function traceSourceEdges(src, opts, ctx) {
 var regionText = (r5) => `x ${r1(r5.x)}, y ${r1(r5.y)}, ${r1(r5.w)} x ${r1(r5.h)}`;
 var unitsText = (units2) => units2 === "document" ? "Coordinates are document units (the SVG viewBox; for Design, the artboard pixels a layer's x, y, w and h use)." : "Coordinates are the pixels of this image.";
 
-// services/mcp/src/look.ts
-var REGION_ARG = {
+// services/mcp/src/check.ts
+init_check();
+init_src2();
+init_design_brief2();
+
+// schemas/check-report-v1.schema.json
+var check_report_v1_schema_default = {
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  $id: "https://lolly.tools/schemas/check-report-v1.schema.json",
+  title: "check-report-v1",
+  description: "One findings list for a Design document, a .lolly or an export, across five families (structure, render, brand, verify, fidelity), each with its own state. Plan 291 W1. Mirrors packages/core/src/check-v1.ts; each exported const array there has one named $defs entry holding its enum in the same order.",
   type: "object",
-  description: "A rectangle in document units (x, y, w, h). Left out for the whole document.",
-  properties: { x: { type: "number" }, y: { type: "number" }, w: { type: "number" }, h: { type: "number" } },
-  required: ["x", "y", "w", "h"],
-  additionalProperties: false
-};
-var SOURCE_NOTE = "Give a toolId with its inputs (as lolly_render takes them) or a file (PNG, JPEG, GIF, WebP or SVG).";
-function lookToolDefs(p) {
-  const source = {
-    toolId: p.toolId,
-    inputs: p.inputs,
-    ...p.template,
-    layerOperations: p.layerOperations,
-    layerPatches: p.layerPatches,
-    file: p.file
-  };
-  return [
-    {
-      name: "lolly_look",
-      description: "Look at a render with a labelled coordinate grid, or at one region of it enlarged. The grid numbers are document units: for Design, the artboard pixels that a layer's x, y, w and h use, so you can place and check layers by reading the picture. For looking only; not an export. " + SOURCE_NOTE,
-      inputSchema: {
-        type: "object",
-        properties: {
-          ...source,
-          grid: { description: "Grid spacing in document units; true (the default) picks a round spacing, false or 0 draws none.", oneOf: [{ type: "number", minimum: 0 }, { type: "boolean" }] },
-          region: REGION_ARG,
-          maxSide: { type: "number", minimum: 128, maximum: 2048, description: "Longest side of the returned image in pixels (default 1024). A region is enlarged to fill it, up to 8 times." }
+  additionalProperties: false,
+  required: [
+    "format",
+    "version",
+    "input",
+    "outcome",
+    "exitCode",
+    "strict",
+    "families",
+    "summary",
+    "findings"
+  ],
+  $defs: {
+    family: {
+      enum: [
+        "structure",
+        "render",
+        "brand",
+        "verify",
+        "fidelity"
+      ]
+    },
+    familyState: {
+      enum: [
+        "ran",
+        "skipped",
+        "unavailable",
+        "failed"
+      ]
+    },
+    checker: {
+      enum: [
+        "design-v1",
+        "mounted-audit",
+        "brand-check",
+        "house-rules",
+        "forensic",
+        "fidelity",
+        "text-measure",
+        "design-authoring",
+        "image-resolution"
+      ]
+    },
+    findingNeeds: {
+      enum: [
+        "review",
+        "unknown",
+        "visual-check"
+      ]
+    },
+    outcome: {
+      enum: [
+        "clean",
+        "review",
+        "refused",
+        "failed"
+      ]
+    },
+    exitCode: {
+      enum: [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    inputKind: {
+      enum: [
+        "design",
+        "lolly",
+        "pdf",
+        "pptx",
+        "image"
+      ]
+    },
+    designSystemOrigin: {
+      enum: [
+        "file",
+        "terminal",
+        "profile"
+      ]
+    },
+    severity: {
+      description: "The preflight Severity (packages/core/src/preflight.ts).",
+      enum: [
+        "error",
+        "warn",
+        "info"
+      ]
+    },
+    code: {
+      description: "Stable, lower case, dotted, at least two parts (CHECK_CODE_PATTERN).",
+      type: "string",
+      pattern: "^[a-z][a-z0-9_-]*(\\.[a-z0-9][a-z0-9_-]*)+$"
+    },
+    sha256: {
+      type: "string",
+      pattern: "^[0-9a-f]{64}$",
+      description: "Lower-case hex SHA-256."
+    },
+    count: {
+      type: "integer",
+      minimum: 0,
+      maximum: 9007199254740991
+    },
+    counts: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "error",
+        "warn",
+        "info"
+      ],
+      properties: {
+        error: {
+          $ref: "#/$defs/count"
         },
-        additionalProperties: false
+        warn: {
+          $ref: "#/$defs/count"
+        },
+        info: {
+          $ref: "#/$defs/count"
+        }
       }
     },
-    {
-      name: "lolly_sample_color",
-      description: "Read the colours at points of a render or image, each averaged over a small disc, and name the nearest colour of the active design system with its distance (\u0394E in OKLab; about 0.02 is just noticeable). Use it to check that a colour is a brand colour, or to pick one from a photo. " + SOURCE_NOTE,
-      inputSchema: {
-        type: "object",
-        properties: {
-          ...source,
-          points: { type: "array", minItems: 1, maxItems: 500, items: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 }, description: "Points as [[x, y], ...] in document units." },
-          radius: { type: "number", minimum: 0, maximum: 50, description: "Radius of the averaged disc in document units (default 2; 0 reads one pixel)." }
+    box: {
+      description: "A rectangle in artboard-local px (a document) or page-local px (an export).",
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      properties: {
+        x: {
+          type: "number"
         },
-        required: ["points"],
-        additionalProperties: false
+        y: {
+          type: "number"
+        },
+        width: {
+          type: "number",
+          minimum: 0
+        },
+        height: {
+          type: "number",
+          minimum: 0
+        }
       }
     },
-    {
-      name: "lolly_trace_edges",
-      description: "The edges in a render or image as polylines in document units, longest first, so line work and outlines can follow where a subject really is. With asDesignLayers, each line is also returned as a Design path layer (give it an id) ready for layerOperations. " + SOURCE_NOTE,
-      inputSchema: {
-        type: "object",
-        properties: {
-          ...source,
-          region: REGION_ARG,
-          detail: { type: "number", minimum: 0, maximum: 100, description: "How faint an edge may be, 0 to 100 (default 50)." },
-          minLength: { type: "number", minimum: 0, description: "Shortest line kept, in document units (default 20)." },
-          simplify: { type: "number", minimum: 0, description: "How far a line may stray from the edge, in document units (default 2). Higher means fewer points." },
-          maxLines: { type: "number", minimum: 1, maximum: 500, description: "At most this many lines (default 50)." },
-          maxSide: { type: "number", minimum: 128, maximum: 2048, description: "Resolution the edges are found at: longest side in pixels (default 1024)." },
-          asDesignLayers: { type: "boolean", description: "Also return each line as a Design path layer." }
+    evidence: {
+      description: "The preflight Evidence: raw, structured values behind the message, never pre-formatted.",
+      type: "object",
+      additionalProperties: {
+        type: [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    fix: {
+      description: "A change the brand fix can apply as is. before is null when the field was unset.",
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "layerId",
+        "field",
+        "before",
+        "after"
+      ],
+      properties: {
+        layerId: {
+          type: "string",
+          minLength: 1
         },
-        additionalProperties: false
+        field: {
+          type: "string",
+          minLength: 1
+        },
+        before: {},
+        after: {}
+      }
+    },
+    origin: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "checker",
+        "id"
+      ],
+      properties: {
+        checker: {
+          $ref: "#/$defs/checker"
+        },
+        id: {
+          type: "string",
+          minLength: 1,
+          description: "The checker's own finding id or rule id."
+        },
+        method: {
+          type: "string"
+        },
+        confidence: {
+          type: "number",
+          minimum: 0,
+          maximum: 1
+        },
+        contribution: {
+          type: "string"
+        }
+      }
+    },
+    finding: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "code",
+        "family",
+        "severity",
+        "message",
+        "origin"
+      ],
+      properties: {
+        code: {
+          $ref: "#/$defs/code"
+        },
+        family: {
+          $ref: "#/$defs/family"
+        },
+        severity: {
+          $ref: "#/$defs/severity"
+        },
+        message: {
+          type: "string",
+          minLength: 1,
+          description: "English, the same text the app shows."
+        },
+        needs: {
+          $ref: "#/$defs/findingNeeds"
+        },
+        path: {
+          type: "string",
+          pattern: "^(/.*)?$",
+          description: "A JSON pointer into the input, /boxes/<index>/<field> for a document."
+        },
+        layerId: {
+          type: "string",
+          minLength: 1
+        },
+        artboardId: {
+          type: "string",
+          minLength: 1
+        },
+        page: {
+          type: "string",
+          minLength: 1
+        },
+        box: {
+          $ref: "#/$defs/box"
+        },
+        evidence: {
+          $ref: "#/$defs/evidence"
+        },
+        suggestion: {
+          type: "string"
+        },
+        fix: {
+          $ref: "#/$defs/fix"
+        },
+        theme: {
+          type: "string",
+          minLength: 1,
+          description: "The token theme the finding was found in, when one report checks a document in more than one theme (plan 291 W4)."
+        },
+        size: {
+          type: "string",
+          minLength: 1,
+          description: "The size a responsive document was staged at when the finding was found: a size id, or width x height in px."
+        },
+        fieldValues: {
+          enum: ["samples", "longest"],
+          description: "The field values the document was staged with when a check stages it twice (--limits, plan 377): the authored samples, or each field at its longest allowed value."
+        },
+        origin: {
+          $ref: "#/$defs/origin"
+        }
+      }
+    },
+    familyStatus: {
+      description: "One family's state and the tally of the findings it contributed.",
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "state",
+        "error",
+        "warn",
+        "info"
+      ],
+      properties: {
+        state: {
+          $ref: "#/$defs/familyState"
+        },
+        reason: {
+          type: "string"
+        },
+        error: {
+          $ref: "#/$defs/count"
+        },
+        warn: {
+          $ref: "#/$defs/count"
+        },
+        info: {
+          $ref: "#/$defs/count"
+        }
+      }
+    },
+    fidelityExcepted: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "slide",
+        "source",
+        "reason"
+      ],
+      properties: {
+        slide: {
+          type: "integer",
+          minimum: 1
+        },
+        source: {
+          type: "string"
+        },
+        result: {
+          type: "string"
+        },
+        reason: {
+          type: "string",
+          minLength: 1
+        }
       }
     }
-  ];
-}
-async function lookSource(args, renderFn) {
-  const file = args.file;
-  if (file && args.toolId) return { error: "Give a toolId or a file, not both." };
-  if (file) {
-    if (typeof file.base64 !== "string") return { error: "file.base64 is required." };
-    const bytes2 = Uint8Array.from(Buffer.from(file.base64, "base64"));
-    if (!bytes2.length) return { error: "The file is empty." };
-    if (bytes2.length > MAX_TRANSFORM_INPUT_BYTES) return { error: `The file is larger than ${MAX_TRANSFORM_INPUT_BYTES / 1024 / 1024} MB.` };
-    return sourceFromBytes(bytes2, typeof file.mime === "string" ? file.mime : void 0, [], typeof file.name === "string" ? file.name : "the file", []);
-  }
-  if (!args.toolId) return { error: SOURCE_NOTE };
-  const rendered = await renderFn(args);
-  if ("error" in rendered) return rendered;
-  return sourceFromBytes(rendered.bytes, rendered.mime, contentImageRoots(), `${String(args.toolId)} (${rendered.format})`, rendered.warnings);
-}
-function lookContext() {
-  return { fontDirs: [fontsDir()], areaCap: maxRasterPixelsFor(process.env, isHostedServer()) ?? 16e6 };
-}
-function errorResult(message2) {
-  return { content: [{ type: "text", text: message2 }], isError: true };
-}
-async function callLookTool(name, args, renderFn) {
-  const source = await lookSource(args, renderFn);
-  if ("error" in source) return errorResult(`${name}: ${source.error}`);
-  const ctx = lookContext();
-  const warnings2 = source.warnings.length ? `
-Warnings: ${source.warnings.join("; ")}` : "";
-  if (name === "lolly_look") {
-    const look3 = await lookAt(source, { region: args.region, grid: args.grid, maxSide: args.maxSide }, ctx);
-    const text14 = [
-      `Looking at ${source.label}: document ${regionText(source.frame)}.`,
-      `Showing ${look3.whole ? "the whole document" : `region ${regionText(look3.region)}`} at ${look3.width} x ${look3.height} px (${Math.round(look3.pxPerUnit * 100) / 100} px per unit).`,
-      look3.spacing ? `Grid every ${Math.round(look3.spacing * 10) / 10} units, numbered on the top and left edges.` : "No grid.",
-      unitsText(source.units)
-    ].join("\n") + warnings2;
-    const content2 = [{ type: "text", text: text14 }, { type: "image", data: Buffer.from(look3.png).toString("base64"), mimeType: "image/png" }];
-    return { content: content2 };
-  }
-  if (name === "lolly_sample_color") {
-    const raw = Array.isArray(args.points) ? args.points : [];
-    const points = raw.slice(0, 500).filter((p) => Array.isArray(p) && p.length === 2 && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1]))).map((p) => [Number(p[0]), Number(p[1])]);
-    if (!points.length) return errorResult("lolly_sample_color: points must be [[x, y], ...] with at least one point.");
-    const swatches = await withHost({}, async (_dom, host) => {
-      try {
-        return await host.tokens?.colors?.() ?? [];
-      } catch {
-        return [];
+  },
+  properties: {
+    format: {
+      const: "lolly-check"
+    },
+    version: {
+      const: 1
+    },
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "kind"
+      ],
+      properties: {
+        kind: {
+          $ref: "#/$defs/inputKind"
+        },
+        name: {
+          type: "string"
+        },
+        sha256: {
+          $ref: "#/$defs/sha256"
+        },
+        artboards: {
+          $ref: "#/$defs/count"
+        },
+        pages: {
+          $ref: "#/$defs/count"
+        }
       }
-    });
-    const { radius, samples } = await sampleColors(source, { points, radius: args.radius, swatches }, ctx);
-    const header = `Sampled ${samples.length} point${samples.length === 1 ? "" : "s"} of ${source.label}, radius ${radius} units. ${unitsText(source.units)}` + (swatches.length ? ` Compared with ${swatches.length} design-system colour${swatches.length === 1 ? "" : "s"}.` : " No design-system colours to compare with.");
-    return {
-      content: [
-        { type: "text", text: [header, ...samples.slice(0, 20).map(sampleLine), samples.length > 20 ? `... and ${samples.length - 20} more in the JSON below.` : ""].filter(Boolean).join("\n") + warnings2 },
-        { type: "text", text: JSON.stringify({ frame: source.frame, units: source.units, radius, samples }, null, 2) }
+    },
+    outcome: {
+      $ref: "#/$defs/outcome"
+    },
+    exitCode: {
+      $ref: "#/$defs/exitCode"
+    },
+    strict: {
+      type: "boolean"
+    },
+    families: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "structure",
+        "render",
+        "brand",
+        "verify",
+        "fidelity"
+      ],
+      properties: {
+        structure: {
+          $ref: "#/$defs/familyStatus"
+        },
+        render: {
+          $ref: "#/$defs/familyStatus"
+        },
+        brand: {
+          $ref: "#/$defs/familyStatus"
+        },
+        verify: {
+          $ref: "#/$defs/familyStatus"
+        },
+        fidelity: {
+          $ref: "#/$defs/familyStatus"
+        }
+      }
+    },
+    summary: {
+      $ref: "#/$defs/counts"
+    },
+    findings: {
+      type: "array",
+      items: {
+        $ref: "#/$defs/finding"
+      }
+    },
+    fidelity: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "slides",
+        "missingStrings",
+        "editedStrings",
+        "notes"
+      ],
+      properties: {
+        slides: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "source",
+            "result"
+          ],
+          properties: {
+            source: {
+              $ref: "#/$defs/count"
+            },
+            result: {
+              $ref: "#/$defs/count"
+            }
+          }
+        },
+        missingStrings: {
+          type: "array",
+          items: {
+            type: "string"
+          }
+        },
+        editedStrings: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "source",
+              "result"
+            ],
+            properties: {
+              source: {
+                type: "string"
+              },
+              result: {
+                type: "string"
+              }
+            }
+          }
+        },
+        notes: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "carried",
+            "missing"
+          ],
+          properties: {
+            carried: {
+              $ref: "#/$defs/count"
+            },
+            missing: {
+              $ref: "#/$defs/count"
+            }
+          }
+        },
+        excepted: {
+          description: "Source strings and speaker notes a declared deliberate edit covers (lolly check --edits, the MCP edits argument). A covered note is not counted in notes.missing. Their findings stay in the report as info with evidence.excepted: excepted, never passed.",
+          type: "array",
+          items: {
+            $ref: "#/$defs/fidelityExcepted"
+          }
+        }
+      }
+    },
+    designSystem: {
+      description: "The design system the brand family checked against; null when none resolved.",
+      oneOf: [
+        {
+          type: "null"
+        },
+        {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "origin"
+          ],
+          properties: {
+            profile: {
+              type: "string",
+              minLength: 1
+            },
+            origin: {
+              $ref: "#/$defs/designSystemOrigin"
+            },
+            tokensAsset: {
+              type: "string",
+              minLength: 1
+            }
+          }
+        }
       ]
-    };
-  }
-  if (name === "lolly_trace_edges") {
-    const asLayers = args.asDesignLayers === true;
-    const traced = await traceSourceEdges(source, {
-      region: args.region,
-      detail: args.detail,
-      minLength: args.minLength,
-      simplify: args.simplify,
-      maxLines: args.maxLines,
-      maxSide: args.maxSide,
-      asDesignLayers: asLayers
-    }, ctx);
-    const { lines, region } = traced;
-    const text14 = `Traced ${lines.length} edge line${lines.length === 1 ? "" : "s"} in ${source.label}, ${traced.whole ? "whole document" : `region ${regionText(region)}`}, found at ${traced.width} x ${traced.height} px. ${lines.filter((l) => l.closed).length} closed. ${unitsText(source.units)}` + (asLayers ? ' Each line carries a Design path layer: add an id and pass it to layerOperations as { op: "add", layer }.' : "") + warnings2;
-    return { content: [{ type: "text", text: text14 }, { type: "text", text: JSON.stringify({ frame: source.frame, region, units: source.units, lines }, null, 2) }] };
-  }
-  return errorResult(`Unknown tool: ${name}`);
-}
-
-// services/mcp/src/read.ts
-init_content_inventory2();
-init_pdf_read();
+    }
+  },
+  allOf: [
+    {
+      if: {
+        required: [
+          "outcome"
+        ],
+        properties: {
+          outcome: {
+            const: "clean"
+          }
+        }
+      },
+      then: {
+        properties: {
+          exitCode: {
+            const: 0
+          }
+        }
+      }
+    },
+    {
+      if: {
+        required: [
+          "outcome"
+        ],
+        properties: {
+          outcome: {
+            const: "review"
+          }
+        }
+      },
+      then: {
+        properties: {
+          exitCode: {
+            const: 5
+          }
+        }
+      }
+    },
+    {
+      if: {
+        required: [
+          "outcome"
+        ],
+        properties: {
+          outcome: {
+            const: "refused"
+          }
+        }
+      },
+      then: {
+        properties: {
+          exitCode: {
+            const: 4
+          }
+        }
+      }
+    },
+    {
+      if: {
+        required: [
+          "outcome"
+        ],
+        properties: {
+          outcome: {
+            const: "failed"
+          }
+        }
+      },
+      then: {
+        properties: {
+          exitCode: {
+            enum: [
+              1,
+              2,
+              3
+            ]
+          }
+        }
+      }
+    }
+  ]
+};
 
 // schemas/content-inventory-v1.schema.json
 var content_inventory_v1_schema_default = {
@@ -207440,6 +208174,10 @@ var content_inventory_v1_schema_default = {
   }
 };
 
+// services/mcp/src/read.ts
+init_content_inventory2();
+init_pdf_read();
+
 // services/mcp/src/structured.ts
 init_file_v1();
 var INT2 = { type: "integer", minimum: 0 };
@@ -207548,7 +208286,7 @@ function resourceUri2(tool, sha2563, path) {
   const hex4 = sha2563.replace(/^sha256:/, "").slice(0, 12);
   return `lolly://${tool}/${hex4}/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
-function plural7(n7, one, many = `${one}s`) {
+function plural9(n7, one, many = `${one}s`) {
   return `${n7} ${n7 === 1 ? one : many}`;
 }
 
@@ -207732,634 +208470,12 @@ async function callRead(args, env = process.env, limits = structuredLimitsFor(en
       ocr: false,
       note: "No OCR runs on this server: a slide that is one picture of a slide reads as a picture. " + (mode3 === "inline" ? "Each distinct picture is attached once, at the uri its media row gives." : 'Pass media: "inline" for the picture bytes.')
     };
-    const sentence = `${inv.source.name}: ${plural7(counts.slides, "slide")}, ${plural7(counts.text, "text frame")}, notes on ${plural7(counts.notes, "slide")}, ${plural7(counts.pictures, "picture")} from ${plural7(counts.media, "distinct file")}${inline ? "" : `; the inventory is attached as ${inventoryUri}`}.`;
+    const sentence = `${inv.source.name}: ${plural9(counts.slides, "slide")}, ${plural9(counts.text, "text frame")}, notes on ${plural9(counts.notes, "slide")}, ${plural9(counts.pictures, "picture")} from ${plural9(counts.media, "distinct file")}${inline ? "" : `; the inventory is attached as ${inventoryUri}`}.`;
     return success2(sentence, structured, files, ctx, "output.too-large", mode3 === "inline" ? 'ask again with media: "facts", or run lolly read on the CLI.' : "run lolly read on the CLI for this deck.");
   } catch (err) {
     return failure3(asReadError(err));
   }
 }
-
-// services/mcp/src/check.ts
-init_check();
-init_src2();
-init_design_brief2();
-
-// schemas/check-report-v1.schema.json
-var check_report_v1_schema_default = {
-  $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://lolly.tools/schemas/check-report-v1.schema.json",
-  title: "check-report-v1",
-  description: "One findings list for a Design document, a .lolly or an export, across five families (structure, render, brand, verify, fidelity), each with its own state. Plan 291 W1. Mirrors packages/core/src/check-v1.ts; each exported const array there has one named $defs entry holding its enum in the same order.",
-  type: "object",
-  additionalProperties: false,
-  required: [
-    "format",
-    "version",
-    "input",
-    "outcome",
-    "exitCode",
-    "strict",
-    "families",
-    "summary",
-    "findings"
-  ],
-  $defs: {
-    family: {
-      enum: [
-        "structure",
-        "render",
-        "brand",
-        "verify",
-        "fidelity"
-      ]
-    },
-    familyState: {
-      enum: [
-        "ran",
-        "skipped",
-        "unavailable",
-        "failed"
-      ]
-    },
-    checker: {
-      enum: [
-        "design-v1",
-        "mounted-audit",
-        "brand-check",
-        "house-rules",
-        "forensic",
-        "fidelity",
-        "text-measure",
-        "design-authoring",
-        "image-resolution"
-      ]
-    },
-    findingNeeds: {
-      enum: [
-        "review",
-        "unknown",
-        "visual-check"
-      ]
-    },
-    outcome: {
-      enum: [
-        "clean",
-        "review",
-        "refused",
-        "failed"
-      ]
-    },
-    exitCode: {
-      enum: [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5
-      ]
-    },
-    inputKind: {
-      enum: [
-        "design",
-        "lolly",
-        "pdf",
-        "pptx",
-        "image"
-      ]
-    },
-    designSystemOrigin: {
-      enum: [
-        "file",
-        "terminal",
-        "profile"
-      ]
-    },
-    severity: {
-      description: "The preflight Severity (packages/core/src/preflight.ts).",
-      enum: [
-        "error",
-        "warn",
-        "info"
-      ]
-    },
-    code: {
-      description: "Stable, lower case, dotted, at least two parts (CHECK_CODE_PATTERN).",
-      type: "string",
-      pattern: "^[a-z][a-z0-9_-]*(\\.[a-z0-9][a-z0-9_-]*)+$"
-    },
-    sha256: {
-      type: "string",
-      pattern: "^[0-9a-f]{64}$",
-      description: "Lower-case hex SHA-256."
-    },
-    count: {
-      type: "integer",
-      minimum: 0,
-      maximum: 9007199254740991
-    },
-    counts: {
-      type: "object",
-      additionalProperties: false,
-      required: [
-        "error",
-        "warn",
-        "info"
-      ],
-      properties: {
-        error: {
-          $ref: "#/$defs/count"
-        },
-        warn: {
-          $ref: "#/$defs/count"
-        },
-        info: {
-          $ref: "#/$defs/count"
-        }
-      }
-    },
-    box: {
-      description: "A rectangle in artboard-local px (a document) or page-local px (an export).",
-      type: "object",
-      additionalProperties: false,
-      required: [
-        "x",
-        "y",
-        "width",
-        "height"
-      ],
-      properties: {
-        x: {
-          type: "number"
-        },
-        y: {
-          type: "number"
-        },
-        width: {
-          type: "number",
-          minimum: 0
-        },
-        height: {
-          type: "number",
-          minimum: 0
-        }
-      }
-    },
-    evidence: {
-      description: "The preflight Evidence: raw, structured values behind the message, never pre-formatted.",
-      type: "object",
-      additionalProperties: {
-        type: [
-          "string",
-          "number",
-          "boolean",
-          "null"
-        ]
-      }
-    },
-    fix: {
-      description: "A change the brand fix can apply as is. before is null when the field was unset.",
-      type: "object",
-      additionalProperties: false,
-      required: [
-        "layerId",
-        "field",
-        "before",
-        "after"
-      ],
-      properties: {
-        layerId: {
-          type: "string",
-          minLength: 1
-        },
-        field: {
-          type: "string",
-          minLength: 1
-        },
-        before: {},
-        after: {}
-      }
-    },
-    origin: {
-      type: "object",
-      additionalProperties: false,
-      required: [
-        "checker",
-        "id"
-      ],
-      properties: {
-        checker: {
-          $ref: "#/$defs/checker"
-        },
-        id: {
-          type: "string",
-          minLength: 1,
-          description: "The checker's own finding id or rule id."
-        },
-        method: {
-          type: "string"
-        },
-        confidence: {
-          type: "number",
-          minimum: 0,
-          maximum: 1
-        },
-        contribution: {
-          type: "string"
-        }
-      }
-    },
-    finding: {
-      type: "object",
-      additionalProperties: false,
-      required: [
-        "code",
-        "family",
-        "severity",
-        "message",
-        "origin"
-      ],
-      properties: {
-        code: {
-          $ref: "#/$defs/code"
-        },
-        family: {
-          $ref: "#/$defs/family"
-        },
-        severity: {
-          $ref: "#/$defs/severity"
-        },
-        message: {
-          type: "string",
-          minLength: 1,
-          description: "English, the same text the app shows."
-        },
-        needs: {
-          $ref: "#/$defs/findingNeeds"
-        },
-        path: {
-          type: "string",
-          pattern: "^(/.*)?$",
-          description: "A JSON pointer into the input, /boxes/<index>/<field> for a document."
-        },
-        layerId: {
-          type: "string",
-          minLength: 1
-        },
-        artboardId: {
-          type: "string",
-          minLength: 1
-        },
-        page: {
-          type: "string",
-          minLength: 1
-        },
-        box: {
-          $ref: "#/$defs/box"
-        },
-        evidence: {
-          $ref: "#/$defs/evidence"
-        },
-        suggestion: {
-          type: "string"
-        },
-        fix: {
-          $ref: "#/$defs/fix"
-        },
-        theme: {
-          type: "string",
-          minLength: 1,
-          description: "The token theme the finding was found in, when one report checks a document in more than one theme (plan 291 W4)."
-        },
-        size: {
-          type: "string",
-          minLength: 1,
-          description: "The size a responsive document was staged at when the finding was found: a size id, or width x height in px."
-        },
-        origin: {
-          $ref: "#/$defs/origin"
-        }
-      }
-    },
-    familyStatus: {
-      description: "One family's state and the tally of the findings it contributed.",
-      type: "object",
-      additionalProperties: false,
-      required: [
-        "state",
-        "error",
-        "warn",
-        "info"
-      ],
-      properties: {
-        state: {
-          $ref: "#/$defs/familyState"
-        },
-        reason: {
-          type: "string"
-        },
-        error: {
-          $ref: "#/$defs/count"
-        },
-        warn: {
-          $ref: "#/$defs/count"
-        },
-        info: {
-          $ref: "#/$defs/count"
-        }
-      }
-    },
-    fidelityExcepted: {
-      type: "object",
-      additionalProperties: false,
-      required: [
-        "slide",
-        "source",
-        "reason"
-      ],
-      properties: {
-        slide: {
-          type: "integer",
-          minimum: 1
-        },
-        source: {
-          type: "string"
-        },
-        result: {
-          type: "string"
-        },
-        reason: {
-          type: "string",
-          minLength: 1
-        }
-      }
-    }
-  },
-  properties: {
-    format: {
-      const: "lolly-check"
-    },
-    version: {
-      const: 1
-    },
-    input: {
-      type: "object",
-      additionalProperties: false,
-      required: [
-        "kind"
-      ],
-      properties: {
-        kind: {
-          $ref: "#/$defs/inputKind"
-        },
-        name: {
-          type: "string"
-        },
-        sha256: {
-          $ref: "#/$defs/sha256"
-        },
-        artboards: {
-          $ref: "#/$defs/count"
-        },
-        pages: {
-          $ref: "#/$defs/count"
-        }
-      }
-    },
-    outcome: {
-      $ref: "#/$defs/outcome"
-    },
-    exitCode: {
-      $ref: "#/$defs/exitCode"
-    },
-    strict: {
-      type: "boolean"
-    },
-    families: {
-      type: "object",
-      additionalProperties: false,
-      required: [
-        "structure",
-        "render",
-        "brand",
-        "verify",
-        "fidelity"
-      ],
-      properties: {
-        structure: {
-          $ref: "#/$defs/familyStatus"
-        },
-        render: {
-          $ref: "#/$defs/familyStatus"
-        },
-        brand: {
-          $ref: "#/$defs/familyStatus"
-        },
-        verify: {
-          $ref: "#/$defs/familyStatus"
-        },
-        fidelity: {
-          $ref: "#/$defs/familyStatus"
-        }
-      }
-    },
-    summary: {
-      $ref: "#/$defs/counts"
-    },
-    findings: {
-      type: "array",
-      items: {
-        $ref: "#/$defs/finding"
-      }
-    },
-    fidelity: {
-      type: "object",
-      additionalProperties: false,
-      required: [
-        "slides",
-        "missingStrings",
-        "editedStrings",
-        "notes"
-      ],
-      properties: {
-        slides: {
-          type: "object",
-          additionalProperties: false,
-          required: [
-            "source",
-            "result"
-          ],
-          properties: {
-            source: {
-              $ref: "#/$defs/count"
-            },
-            result: {
-              $ref: "#/$defs/count"
-            }
-          }
-        },
-        missingStrings: {
-          type: "array",
-          items: {
-            type: "string"
-          }
-        },
-        editedStrings: {
-          type: "array",
-          items: {
-            type: "object",
-            additionalProperties: false,
-            required: [
-              "source",
-              "result"
-            ],
-            properties: {
-              source: {
-                type: "string"
-              },
-              result: {
-                type: "string"
-              }
-            }
-          }
-        },
-        notes: {
-          type: "object",
-          additionalProperties: false,
-          required: [
-            "carried",
-            "missing"
-          ],
-          properties: {
-            carried: {
-              $ref: "#/$defs/count"
-            },
-            missing: {
-              $ref: "#/$defs/count"
-            }
-          }
-        },
-        excepted: {
-          description: "Source strings and speaker notes a declared deliberate edit covers (lolly check --edits, the MCP edits argument). A covered note is not counted in notes.missing. Their findings stay in the report as info with evidence.excepted: excepted, never passed.",
-          type: "array",
-          items: {
-            $ref: "#/$defs/fidelityExcepted"
-          }
-        }
-      }
-    },
-    designSystem: {
-      description: "The design system the brand family checked against; null when none resolved.",
-      oneOf: [
-        {
-          type: "null"
-        },
-        {
-          type: "object",
-          additionalProperties: false,
-          required: [
-            "origin"
-          ],
-          properties: {
-            profile: {
-              type: "string",
-              minLength: 1
-            },
-            origin: {
-              $ref: "#/$defs/designSystemOrigin"
-            },
-            tokensAsset: {
-              type: "string",
-              minLength: 1
-            }
-          }
-        }
-      ]
-    }
-  },
-  allOf: [
-    {
-      if: {
-        required: [
-          "outcome"
-        ],
-        properties: {
-          outcome: {
-            const: "clean"
-          }
-        }
-      },
-      then: {
-        properties: {
-          exitCode: {
-            const: 0
-          }
-        }
-      }
-    },
-    {
-      if: {
-        required: [
-          "outcome"
-        ],
-        properties: {
-          outcome: {
-            const: "review"
-          }
-        }
-      },
-      then: {
-        properties: {
-          exitCode: {
-            const: 5
-          }
-        }
-      }
-    },
-    {
-      if: {
-        required: [
-          "outcome"
-        ],
-        properties: {
-          outcome: {
-            const: "refused"
-          }
-        }
-      },
-      then: {
-        properties: {
-          exitCode: {
-            const: 4
-          }
-        }
-      }
-    },
-    {
-      if: {
-        required: [
-          "outcome"
-        ],
-        properties: {
-          outcome: {
-            const: "failed"
-          }
-        }
-      },
-      then: {
-        properties: {
-          exitCode: {
-            enum: [
-              1,
-              2,
-              3
-            ]
-          }
-        }
-      }
-    }
-  ]
-};
 
 // services/mcp/src/check.ts
 var CODES3 = {
@@ -208441,6 +208557,14 @@ function checkToolDef(p) {
           type: "string",
           description: "For a responsive document: the id of a size set this server's design system declares. The document is staged and checked at every size in the set, and each finding carries its size."
         },
+        limits: {
+          type: "boolean",
+          description: 'For a responsive or flowing document: stage each size a second time with every field at its longest allowed value (its max). Those findings carry fieldValues "longest", the others "samples"; a field with no max is listed as design.field.unbounded.'
+        },
+        sweep: {
+          type: "boolean",
+          description: "For a responsive document: also check six aspects from 9:16 to 3:1 at the smallest and largest area of the sizes checked, each the template serves. A sweep size is named width x height in px."
+        },
         browser: {
           type: "string",
           enum: [...CHECK_BROWSER_MODES],
@@ -208455,7 +208579,7 @@ function checkToolDef(p) {
 }
 var record58 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var DESIGN_ARGS = ["toolId", "inputs", "templateId", "presetId", "motionTiming", "layerOperations", "layerPatches", "fields"];
-var KNOWN_ARGS = /* @__PURE__ */ new Set(["file", "document", "source", "inventory", "edits", "strict", "theme", "themes", "size", "sizes", "browser", "pageCap", ...DESIGN_ARGS]);
+var KNOWN_ARGS = /* @__PURE__ */ new Set(["file", "document", "source", "inventory", "edits", "strict", "theme", "themes", "size", "sizes", "limits", "sweep", "browser", "pageCap", ...DESIGN_ARGS]);
 var MIME_EXT3 = {
   "application/json": "json",
   "application/vnd.lolly+zip": "lolly",
@@ -208637,6 +208761,7 @@ async function callCheck(args, resolveDesign, env = process.env, limits = struct
     if (args.pageCap !== void 0 && (!Number.isInteger(args.pageCap) || args.pageCap < 1 || args.pageCap > 100))
       throw new ToolCodeError("request.invalid", "pageCap is a whole number from 1 to 100.");
     if (args.strict !== void 0 && typeof args.strict !== "boolean") throw new ToolCodeError("request.invalid", "strict is true or false.");
+    for (const key2 of ["limits", "sweep"]) if (args[key2] !== void 0 && typeof args[key2] !== "boolean") throw new ToolCodeError("request.invalid", `${key2} is true or false.`);
     if (args.theme !== void 0 && (typeof args.theme !== "string" || !args.theme)) throw new ToolCodeError("request.invalid", "theme is a theme name.");
     if (args.themes !== void 0 && args.themes !== "all" && !(Array.isArray(args.themes) && args.themes.length > 0 && args.themes.length <= 16 && args.themes.every((n7) => typeof n7 === "string" && n7)))
       throw new ToolCodeError("request.invalid", 'themes is "all" or a list of theme names.');
@@ -208655,6 +208780,8 @@ async function callCheck(args, resolveDesign, env = process.env, limits = struct
     const sizes = sizesOf(args);
     const result = await checkFile(input.bytes, input.name, {
       ...sizes ? { sizes } : {},
+      ...args.limits === true ? { limits: true } : {},
+      ...args.sweep === true ? { sweep: true } : {},
       ...isDocument || kind === "pptx" ? profileDesignSystem() : {},
       ...typeof args.theme === "string" ? { theme: args.theme } : {},
       ...args.themes !== void 0 ? { themes: args.themes } : {},
@@ -208671,11 +208798,201 @@ async function callCheck(args, resolveDesign, env = process.env, limits = struct
       ...manifest !== void 0 ? { designManifest: manifest } : {}
     });
     const s = result.summary;
-    const sentence = `${result.input.name ?? input.name}: ${result.outcome} (exit ${result.exitCode}). ${plural7(s.error, "error")}, ${s.warn} to review, ${plural7(s.info, "note")}. ${familiesLine(result.families)}.`;
+    const sentence = `${result.input.name ?? input.name}: ${result.outcome} (exit ${result.exitCode}). ${plural9(s.error, "error")}, ${s.warn} to review, ${plural9(s.info, "note")}. ${familiesLine(result.families)}.`;
     return success2(sentence, result, [], ctx, "output.too-large", "run lolly check on the CLI for this file.");
   } catch (err) {
     return failure3(asCheckError(err));
   }
+}
+
+// services/mcp/src/look.ts
+var REGION_ARG = {
+  type: "object",
+  description: "A rectangle in document units (x, y, w, h). Left out for the whole document.",
+  properties: { x: { type: "number" }, y: { type: "number" }, w: { type: "number" }, h: { type: "number" } },
+  required: ["x", "y", "w", "h"],
+  additionalProperties: false
+};
+var SOURCE_NOTE = "Give a toolId with its inputs (as lolly_render takes them) or a file (PNG, JPEG, GIF, WebP or SVG).";
+function lookToolDefs(p) {
+  const source = {
+    toolId: p.toolId,
+    inputs: p.inputs,
+    ...p.template,
+    layerOperations: p.layerOperations,
+    layerPatches: p.layerPatches,
+    file: p.file
+  };
+  return [
+    {
+      name: "lolly_look",
+      description: "Look at a render with a labelled coordinate grid, or at one region of it enlarged. The grid numbers are document units: for Design, the artboard pixels that a layer's x, y, w and h use, so you can place and check layers by reading the picture. For looking only; not an export. " + SOURCE_NOTE,
+      inputSchema: {
+        type: "object",
+        properties: {
+          ...source,
+          grid: { description: "Grid spacing in document units; true (the default) picks a round spacing, false or 0 draws none.", oneOf: [{ type: "number", minimum: 0 }, { type: "boolean" }] },
+          region: REGION_ARG,
+          maxSide: { type: "number", minimum: 128, maximum: 2048, description: "Longest side of the returned image in pixels (default 1024). A region is enlarged to fill it, up to 8 times." },
+          size: {
+            type: "string",
+            pattern: "^\\d+(\\.\\d+)?x\\d+(\\.\\d+)?$",
+            description: 'For a responsive Design document ($responsive) given as inputs: stage it at this size in px, as "1080x1350", and look at that.'
+          },
+          sizes: {
+            type: "string",
+            description: "For a responsive Design document given as inputs: the id of a size set this server's design system declares. One look for each size, in the set's order; a size the template refuses gives its refusal instead of a picture."
+          }
+        },
+        additionalProperties: false
+      }
+    },
+    {
+      name: "lolly_sample_color",
+      description: "Read the colours at points of a render or image, each averaged over a small disc, and name the nearest colour of the active design system with its distance (\u0394E in OKLab; about 0.02 is just noticeable). Use it to check that a colour is a brand colour, or to pick one from a photo. " + SOURCE_NOTE,
+      inputSchema: {
+        type: "object",
+        properties: {
+          ...source,
+          points: { type: "array", minItems: 1, maxItems: 500, items: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 }, description: "Points as [[x, y], ...] in document units." },
+          radius: { type: "number", minimum: 0, maximum: 50, description: "Radius of the averaged disc in document units (default 2; 0 reads one pixel)." }
+        },
+        required: ["points"],
+        additionalProperties: false
+      }
+    },
+    {
+      name: "lolly_trace_edges",
+      description: "The edges in a render or image as polylines in document units, longest first, so line work and outlines can follow where a subject really is. With asDesignLayers, each line is also returned as a Design path layer (give it an id) ready for layerOperations. " + SOURCE_NOTE,
+      inputSchema: {
+        type: "object",
+        properties: {
+          ...source,
+          region: REGION_ARG,
+          detail: { type: "number", minimum: 0, maximum: 100, description: "How faint an edge may be, 0 to 100 (default 50)." },
+          minLength: { type: "number", minimum: 0, description: "Shortest line kept, in document units (default 20)." },
+          simplify: { type: "number", minimum: 0, description: "How far a line may stray from the edge, in document units (default 2). Higher means fewer points." },
+          maxLines: { type: "number", minimum: 1, maximum: 500, description: "At most this many lines (default 50)." },
+          maxSide: { type: "number", minimum: 128, maximum: 2048, description: "Resolution the edges are found at: longest side in pixels (default 1024)." },
+          asDesignLayers: { type: "boolean", description: "Also return each line as a Design path layer." }
+        },
+        additionalProperties: false
+      }
+    }
+  ];
+}
+async function lookSource(args, renderFn) {
+  const file = args.file;
+  if (file && args.toolId) return { error: "Give a toolId or a file, not both." };
+  if (file) {
+    if (typeof file.base64 !== "string") return { error: "file.base64 is required." };
+    const bytes2 = Uint8Array.from(Buffer.from(file.base64, "base64"));
+    if (!bytes2.length) return { error: "The file is empty." };
+    if (bytes2.length > MAX_TRANSFORM_INPUT_BYTES) return { error: `The file is larger than ${MAX_TRANSFORM_INPUT_BYTES / 1024 / 1024} MB.` };
+    return sourceFromBytes(bytes2, typeof file.mime === "string" ? file.mime : void 0, [], typeof file.name === "string" ? file.name : "the file", []);
+  }
+  if (!args.toolId) return { error: SOURCE_NOTE };
+  const rendered = await renderFn(args);
+  if ("error" in rendered) return rendered;
+  return sourceFromBytes(rendered.bytes, rendered.mime, contentImageRoots(), `${String(args.toolId)} (${rendered.format})`, rendered.warnings);
+}
+function lookContext() {
+  return { fontDirs: [fontsDir()], areaCap: maxRasterPixelsFor(process.env, isHostedServer()) ?? 16e6 };
+}
+function errorResult(message2) {
+  return { content: [{ type: "text", text: message2 }], isError: true };
+}
+async function lookContent(source, args, ctx, lead = "") {
+  const warnings2 = source.warnings.length ? `
+Warnings: ${source.warnings.join("; ")}` : "";
+  const look3 = await lookAt(source, { region: args.region, grid: args.grid, maxSide: args.maxSide }, ctx);
+  const text14 = [
+    `${lead}Looking at ${source.label}: document ${regionText(source.frame)}.`,
+    `Showing ${look3.whole ? "the whole document" : `region ${regionText(look3.region)}`} at ${look3.width} x ${look3.height} px (${Math.round(look3.pxPerUnit * 100) / 100} px per unit).`,
+    look3.spacing ? `Grid every ${Math.round(look3.spacing * 10) / 10} units, numbered on the top and left edges.` : "No grid.",
+    unitsText(source.units)
+  ].join("\n") + warnings2;
+  return [{ type: "text", text: text14 }, { type: "image", data: Buffer.from(look3.png).toString("base64"), mimeType: "image/png" }];
+}
+async function stagedLooks(args, renderFn) {
+  const inputs = args.inputs;
+  if (args.toolId !== "design" || !inputs || typeof inputs !== "object" || Array.isArray(inputs))
+    return errorResult('lolly_look: size and sizes stage a Design document; give toolId "design" and the document as inputs.');
+  const { hasDesignResponsive: hasDesignResponsive2 } = await Promise.resolve().then(() => (init_src2(), src_exports));
+  if (!hasDesignResponsive2(inputs)) return errorResult("lolly_look: size and sizes apply to a responsive Design document (one with $responsive).");
+  let sizes;
+  try {
+    sizes = sizesOf(args);
+  } catch (error2) {
+    return errorResult(`lolly_look: ${error2.message}`);
+  }
+  const { designStager: designStager2 } = await Promise.resolve().then(() => (init_check(), check_exports));
+  const stage = await designStager2(inputs, profileDesignSystem());
+  const fields2 = args.fields && typeof args.fields === "object" && !Array.isArray(args.fields) ? args.fields : void 0;
+  const { size: _size, sizes: _sizes, fields: _fields, ...rest2 } = args;
+  const ctx = lookContext();
+  const content2 = [];
+  for (const size of sizes) {
+    let staged;
+    try {
+      staged = await stage(size, fields2);
+    } catch (error2) {
+      return errorResult(`lolly_look: ${error2.message}`);
+    }
+    if (staged.findings.length) {
+      content2.push({ type: "text", text: `At ${size.id}: the template refuses this size. ${staged.findings.map((finding4) => `${finding4.id ? `Layer ${finding4.id}, ` : ""}${finding4.code}: ${finding4.message}`).join(" ")}` });
+      continue;
+    }
+    const source = await lookSource({ ...rest2, inputs: staged.values }, renderFn);
+    if ("error" in source) return errorResult(`lolly_look: at ${size.id}: ${source.error}`);
+    content2.push(...await lookContent(source, rest2, ctx, `At ${size.id}: `));
+  }
+  return { content: content2 };
+}
+async function callLookTool(name, args, renderFn) {
+  if (name === "lolly_look" && (args.size !== void 0 || args.sizes !== void 0)) return stagedLooks(args, renderFn);
+  const source = await lookSource(args, renderFn);
+  if ("error" in source) return errorResult(`${name}: ${source.error}`);
+  const ctx = lookContext();
+  const warnings2 = source.warnings.length ? `
+Warnings: ${source.warnings.join("; ")}` : "";
+  if (name === "lolly_look") return { content: await lookContent(source, args, ctx) };
+  if (name === "lolly_sample_color") {
+    const raw = Array.isArray(args.points) ? args.points : [];
+    const points = raw.slice(0, 500).filter((p) => Array.isArray(p) && p.length === 2 && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1]))).map((p) => [Number(p[0]), Number(p[1])]);
+    if (!points.length) return errorResult("lolly_sample_color: points must be [[x, y], ...] with at least one point.");
+    const swatches = await withHost({}, async (_dom, host) => {
+      try {
+        return await host.tokens?.colors?.() ?? [];
+      } catch {
+        return [];
+      }
+    });
+    const { radius, samples } = await sampleColors(source, { points, radius: args.radius, swatches }, ctx);
+    const header = `Sampled ${samples.length} point${samples.length === 1 ? "" : "s"} of ${source.label}, radius ${radius} units. ${unitsText(source.units)}` + (swatches.length ? ` Compared with ${swatches.length} design-system colour${swatches.length === 1 ? "" : "s"}.` : " No design-system colours to compare with.");
+    return {
+      content: [
+        { type: "text", text: [header, ...samples.slice(0, 20).map(sampleLine), samples.length > 20 ? `... and ${samples.length - 20} more in the JSON below.` : ""].filter(Boolean).join("\n") + warnings2 },
+        { type: "text", text: JSON.stringify({ frame: source.frame, units: source.units, radius, samples }, null, 2) }
+      ]
+    };
+  }
+  if (name === "lolly_trace_edges") {
+    const asLayers = args.asDesignLayers === true;
+    const traced = await traceSourceEdges(source, {
+      region: args.region,
+      detail: args.detail,
+      minLength: args.minLength,
+      simplify: args.simplify,
+      maxLines: args.maxLines,
+      maxSide: args.maxSide,
+      asDesignLayers: asLayers
+    }, ctx);
+    const { lines, region } = traced;
+    const text14 = `Traced ${lines.length} edge line${lines.length === 1 ? "" : "s"} in ${source.label}, ${traced.whole ? "whole document" : `region ${regionText(region)}`}, found at ${traced.width} x ${traced.height} px. ${lines.filter((l) => l.closed).length} closed. ${unitsText(source.units)}` + (asLayers ? ' Each line carries a Design path layer: add an id and pass it to layerOperations as { op: "add", layer }.' : "") + warnings2;
+    return { content: [{ type: "text", text: text14 }, { type: "text", text: JSON.stringify({ frame: source.frame, region, units: source.units, lines }, null, 2) }] };
+  }
+  return errorResult(`Unknown tool: ${name}`);
 }
 
 // schemas/text-measure-v1.schema.json
@@ -209282,7 +209599,7 @@ async function callMeasureText(args, env = process.env, limits = structuredLimit
       const report4 = await measureDesignRowsReport2(rows3, { ...layerIds ? { layerIds } : {}, ...brief2 ? { brief: brief2 } : {} });
       const clipped = report4.measured.filter((l) => l.measure.overflow?.clipped);
       const structured2 = { layers: report4.measured, skipped: report4.skipped };
-      const sentence2 = `Measured ${plural7(report4.measured.length, "plain text layer")}: ${clipped.length ? `${clipped.length} clipped (${clipped.slice(0, 8).map((l) => l.layerId).join(", ")}${clipped.length > 8 ? ", ..." : ""})` : "none clipped"}${report4.skipped.length ? `; ${plural7(report4.skipped.length, "layer")} not measured` : ""}.`;
+      const sentence2 = `Measured ${plural9(report4.measured.length, "plain text layer")}: ${clipped.length ? `${clipped.length} clipped (${clipped.slice(0, 8).map((l) => l.layerId).join(", ")}${clipped.length > 8 ? ", ..." : ""})` : "none clipped"}${report4.skipped.length ? `; ${plural9(report4.skipped.length, "layer")} not measured` : ""}.`;
       return success2(sentence2, structured2, [], ctx, "output.too-large", "pass layerIds for fewer layers, or run lolly measure --text-layers on the CLI.");
     }
     const { spec, note: sized } = await boxSpec(args, brief2);
@@ -209290,7 +209607,7 @@ async function callMeasureText(args, env = process.env, limits = structuredLimit
     const m2 = await measureTextNode2(spec);
     if (sized) m2.notes.push(sized);
     const verdict2 = m2.overflow ? m2.overflow.clipped ? `, clipped by ${m2.overflow.y} px` : `, fits with ${-m2.overflow.y} px to spare` : "";
-    const sentence = `${plural7(m2.lineCount, "line")}, ${Math.round(m2.height * 100) / 100} px tall, scrollHeight ${m2.scrollHeight}${verdict2}${m2.nearEdge ? "; a line is near the edge, so widen the box a little" : ""}.`;
+    const sentence = `${plural9(m2.lineCount, "line")}, ${Math.round(m2.height * 100) / 100} px tall, scrollHeight ${m2.scrollHeight}${verdict2}${m2.nearEdge ? "; a line is near the edge, so widen the box a little" : ""}.`;
     const structured = { ...m2 };
     return success2(sentence, structured, [], ctx, "output.too-large", "measure less text in one call.");
   } catch (err) {
@@ -209618,11 +209935,11 @@ async function callInspectTokens(args, env = process.env, limits = structuredLim
     });
     const name = origin.kind === "profile" ? `${origin.label ?? origin.id} (content profile ${origin.id})` : "the supplied document";
     const problems = [
-      report4.counts.diagnostics ? plural7(report4.counts.diagnostics, "document issue") : "",
-      report4.counts.withIssues ? `${plural7(report4.counts.withIssues, "token")} with issues` : ""
+      report4.counts.diagnostics ? plural9(report4.counts.diagnostics, "document issue") : "",
+      report4.counts.withIssues ? `${plural9(report4.counts.withIssues, "token")} with issues` : ""
     ].filter(Boolean).join(" and ");
-    const traced = report4.trace ? ` ${report4.trace.path} reads ${plural7(report4.trace.references.length, "token")} and is read by ${plural7(report4.trace.dependents.length, "token")}${report4.trace.truncated ? " (trace stopped at a limit)" : ""}.` : "";
-    const sentence = `Inspected ${plural7(report4.counts.tokens, "token")} in ${name} with ${choicesSentence(report4.context.selection.choices)}${report4.context.preview ? " (a preview; the stored choices differ)" : ""}: ${problems || "no issues"}.${traced}`;
+    const traced = report4.trace ? ` ${report4.trace.path} reads ${plural9(report4.trace.references.length, "token")} and is read by ${plural9(report4.trace.dependents.length, "token")}${report4.trace.truncated ? " (trace stopped at a limit)" : ""}.` : "";
+    const sentence = `Inspected ${plural9(report4.counts.tokens, "token")} in ${name} with ${choicesSentence(report4.context.selection.choices)}${report4.context.preview ? " (a preview; the stored choices differ)" : ""}: ${problems || "no issues"}.${traced}`;
     const structured = JSON.parse(JSON.stringify(report4));
     return success2(sentence, structured, [], ctx, "output.too-large", "pass a smaller limit, a query, or a token.");
   } catch (err) {
@@ -210444,7 +210761,7 @@ async function callCompose(args, env = process.env, limits = structuredLimitsFor
     const node = await Promise.resolve().then(() => (init_design_compose2(), design_compose_exports));
     if (mode3 === "list") {
       const listing = await node.composeArchetypeListing();
-      const sentence2 = `${plural7(listing.archetypes.length, "archetype")} on ${listing.master.id} ${listing.master.version} (${listing.master.origin}).`;
+      const sentence2 = `${plural9(listing.archetypes.length, "archetype")} on ${listing.master.id} ${listing.master.version} (${listing.master.origin}).`;
       return success2(sentence2, listing, [], ctx, "output.too-large", "list on a local server.");
     }
     const max = maxSlides(ctx);
@@ -210475,7 +210792,7 @@ async function callCompose(args, env = process.env, limits = structuredLimitsFor
       const suggested = await node.suggestCompose(sources);
       const assets2 = suggested.assets.map(({ bytes: _bytes, ...rest2 }) => rest2);
       const structured2 = { spec: suggested.spec, reasons: suggested.reasons, assets: assets2, master: suggested.master };
-      const sentence2 = `Suggested ${plural7(suggested.spec.slides.length, "slide")} on ${suggested.master.id} (${suggested.master.origin}); edit the spec, then call lolly_compose with it.`;
+      const sentence2 = `Suggested ${plural9(suggested.spec.slides.length, "slide")} on ${suggested.master.id} (${suggested.master.origin}); edit the spec, then call lolly_compose with it.`;
       return success2(sentence2, structured2, [], ctx, "output.too-large", "pass fewer slides.");
     }
     if (!record62(args.spec) && !Array.isArray(args.spec)) throw new ToolCodeError("spec.invalid", "spec is required: {slides: [{archetype, slots}]}. Call with mode list for the archetypes.");
@@ -210494,9 +210811,9 @@ async function callCompose(args, env = process.env, limits = structuredLimitsFor
     const assets = composed.assets.map(({ bytes: _bytes, ...rest2 }) => rest2);
     const clipped = composed.report.slides.flatMap((s) => (s.fit ?? []).filter((f) => f.overflow).map((f) => f.layerId));
     const unmeasured = composed.unmeasured ?? [];
-    const fitWords = clipped.length || unmeasured.length ? `${clipped.length ? `; ${plural7(clipped.length, "text slot")} still clip (${clipped.slice(0, 6).join(", ")}${clipped.length > 6 ? ", ..." : ""})` : ""}${unmeasured.length ? `; ${plural7(unmeasured.length, "text slot")} not measured (${unmeasured.slice(0, 6).join(", ")}${unmeasured.length > 6 ? ", ..." : ""}), so whether ${unmeasured.length === 1 ? "that slot fits" : "those slots fit"} is not known` : ""}` : "; every text slot fits";
+    const fitWords = clipped.length || unmeasured.length ? `${clipped.length ? `; ${plural9(clipped.length, "text slot")} still clip (${clipped.slice(0, 6).join(", ")}${clipped.length > 6 ? ", ..." : ""})` : ""}${unmeasured.length ? `; ${plural9(unmeasured.length, "text slot")} not measured (${unmeasured.slice(0, 6).join(", ")}${unmeasured.length > 6 ? ", ..." : ""}), so whether ${unmeasured.length === 1 ? "that slot fits" : "those slots fit"} is not known` : ""}` : "; every text slot fits";
     const structured = { document: composed.document, report: composed.report, edits: composed.edits, assets };
-    const sentence = `Composed ${plural7(composed.report.slides.length, "slide")} at ${composed.report.size.width}x${composed.report.size.height} on ${composed.report.master.id} (${composed.report.master.origin})` + fitWords + `${composed.edits.length ? `; ${plural7(composed.edits.length, "source string")} changed or left out, listed as edits for lolly_check` : ""}. Next: lolly_package, then lolly_check.`;
+    const sentence = `Composed ${plural9(composed.report.slides.length, "slide")} at ${composed.report.size.width}x${composed.report.size.height} on ${composed.report.master.id} (${composed.report.master.origin})` + fitWords + `${composed.edits.length ? `; ${plural9(composed.edits.length, "source string")} changed or left out, listed as edits for lolly_check` : ""}. Next: lolly_package, then lolly_check.`;
     return success2(sentence, structured, [], ctx, "output.too-large", "compose fewer slides in one call.");
   } catch (err) {
     return failure3(asComposeError2(err));
@@ -211510,7 +211827,7 @@ async function callPackage(args, resolveDesign, env = process.env, limits = stru
     const name = `${safeFileName(packed.report.filename || packed.report.label, "Design")}.lolly`;
     const result = { ...packed.report, next: ["lolly_check with file: the returned .lolly", "lolly_render or the Lolly app to open it"] };
     const block = { type: "resource", resource: { uri: resourceUri2("package", result.sha256, name), mimeType: LOLLY_MIME2, blob: Buffer.from(packed.bytes).toString("base64") } };
-    const sentence = `Packaged "${result.label}" as ${name}: ${plural7(result.artboards, "artboard")}, ${plural7(result.layers, "layer")}, ${plural7(result.media.length, "picture")} carried, ${result.bytes} bytes; read back clean.` + (result.warnings.length ? ` ${plural7(result.warnings.length, "note")}.` : "");
+    const sentence = `Packaged "${result.label}" as ${name}: ${plural9(result.artboards, "artboard")}, ${plural9(result.layers, "layer")}, ${plural9(result.media.length, "picture")} carried, ${result.bytes} bytes; read back clean.` + (result.warnings.length ? ` ${plural9(result.warnings.length, "note")}.` : "");
     return success2(sentence, result, [block], ctx, "output.too-large", "run lolly package on the CLI for this document.");
   } catch (err) {
     return failure3(asPackageError(err));
@@ -211867,12 +212184,12 @@ function exportSettings(args) {
   const h = args.hdr;
   const hdr = h && typeof h === "object" ? (() => {
     const o = h;
-    const num24 = (v, d) => typeof v === "number" && isFinite(v) ? v : d;
+    const num25 = (v, d) => typeof v === "number" && isFinite(v) ? v : d;
     return {
-      peakNits: num24(o.peakNits, HDR_DEFAULTS.peakNits),
-      reach: num24(o.reach, HDR_DEFAULTS.reach),
-      lift: num24(o.lift, HDR_DEFAULTS.lift),
-      richness: num24(o.richness, HDR_DEFAULTS.richness)
+      peakNits: num25(o.peakNits, HDR_DEFAULTS.peakNits),
+      reach: num25(o.reach, HDR_DEFAULTS.reach),
+      lift: num25(o.lift, HDR_DEFAULTS.lift),
+      richness: num25(o.richness, HDR_DEFAULTS.richness)
     };
   })() : void 0;
   const cuts = typeof args.cuts === "number" && args.cuts > 1 ? args.cuts : void 0;

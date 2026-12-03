@@ -266,6 +266,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-layer-ops.ts` | Design layer edits by stable id (plans/289 D1): `layerOperations` (add, duplicate, remove, reparent, reorder) and `layerPatches` (set fields on one layer). | no | `tests/design-layer-ops.test.ts` | – |
 | `design-layout-resources.ts` | Font role names for layout measurement, matching the canvas's brand font variables. | yes | `tests/design-layout-resources.test.ts` | – |
 | `design-layout.ts` | Design's layout adapter. | yes | `tests/design-layout.test.ts` | – |
+| `design-limits.ts` | What `lolly check` stages a template at beyond its samples and the sizes asked (plan 377): each field at its longest allowed value (`--limits`), and a sweep of six aspects (`--sweep`). | yes | indirect | – |
 | `design-lottie.ts` | Authored Design values into the shared sequence compiler, identical on every host. | no | `tests/design-lottie.test.ts` | – |
 | `design-map-affinity.ts` | An Affinity document model mapped to Design rows (K3, stage 2). | no | indirect | – |
 | `design-map-bannerbear.ts` | A Bannerbear V5 image template mapped to Design rows. | no | `tests/design-map-bannerbear.test.ts` | – |
@@ -275,6 +276,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-page-svg.ts` |  | no | `tests/design-page-svg.test.ts` | – |
 | `design-path-author.ts` | Absolute path geometry to a stored Design path row (plan 291 W5). | yes | `tests/design-path-author.test.ts` | – |
 | `design-premiere.ts` | Authored media clips into a Premiere XML package with original media bytes. | no | indirect | – |
+| `design-proof.ts` | A proof sheet (plan 377): every size a check staged a template at, drawn at its own size on one artboard, with the size and what was found beside the drawing, so a person reads one sheet where an agent reads one report. | yes | indirect | – |
 | `design-scene.ts` | The Design scene grammar - what a `kind:'3d'` box's `scene` field holds, and the only place that grammar lives (plan 265 milestone 3, decision Q17). | yes | indirect | – |
 | `design-stage.ts` | Responsive authoring lowered through the existing Design layout evaluator. | yes | `tests/design-stage.test.ts` | – |
 | `design-stroke.ts` | Stroke position and per-side stroke widths for Design rows. | yes | indirect | – |

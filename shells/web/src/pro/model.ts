@@ -290,7 +290,29 @@ export function rowFieldColumns(values: Readonly<Record<string, unknown>> | null
   const hit = fieldMemo.get(draft);
   if (hit && hit.boxes === values.boxes && hit.doc === values.textDocument) return hit.columns;
   const columns = designSessionFields(values).map(field => {
-    const spec = { ...field.input, label: field.input.label || field.id } as unknown as InputSpec;
+    const src = field.input;
+    const options = Array.isArray(src.options)
+      ? src.options.map(opt => (typeof opt === 'string' ? { value: opt } : { value: opt.value, ...(opt.label !== undefined ? { label: opt.label } : {}) }))
+      : undefined;
+    const spec: InputSpec = {
+      id: src.id,
+      type: src.type,
+      label: src.label || field.id,
+      ...(src.help !== undefined ? { help: src.help } : {}),
+      ...(src.required !== undefined ? { required: src.required } : {}),
+      ...(src.maxLength !== undefined ? { maxLength: src.maxLength } : {}),
+      ...(src.minLength !== undefined ? { minLength: src.minLength } : {}),
+      ...(src.pattern !== undefined ? { pattern: src.pattern } : {}),
+      ...(src.rows !== undefined ? { rows: src.rows } : {}),
+      ...(src.min !== undefined ? { min: src.min } : {}),
+      ...(src.max !== undefined ? { max: src.max } : {}),
+      ...(src.step !== undefined ? { step: src.step } : {}),
+      ...(src.palette !== undefined ? { palette: src.palette } : {}),
+      ...(src.swatchesOnly !== undefined ? { swatchesOnly: src.swatchesOnly } : {}),
+      ...(src.assetType !== undefined ? { assetType: src.assetType } : {}),
+      ...(src.allowUpload !== undefined ? { allowUpload: src.allowUpload } : {}),
+      ...(options ? { options } : {}),
+    };
     const key = fieldColumnKey(field.id, spec);
     return { key, fieldId: field.id, input: { ...spec, id: key, default: field.value as InputSpec['default'] } };
   });

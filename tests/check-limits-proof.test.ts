@@ -150,15 +150,16 @@ test('lolly_look stages a responsive document at each size it is given, and give
     return { bytes: svg(Number(frame.w), Number(frame.h)), mime: 'image/svg+xml', format: 'svg', warnings: [] };
   };
   const result = await callLookTool('lolly_look', { toolId: 'design', inputs: card(), size: '1920x1080' }, render);
+  const firstText = (block: (typeof result.content)[number] | undefined): string => (block?.type === 'text' ? block.text : '');
   assert.equal(result.isError, undefined, JSON.stringify(result.content).slice(0, 300));
-  assert.match(String(result.content[0]!.text), /^At 1920x1080: Looking at design/);
+  assert.match(firstText(result.content[0]), /^At 1920x1080: Looking at design/);
   assert.equal(result.content[1]!.type, 'image');
   const inputs = seen[0]!.inputs as Row;
   assert.equal(inputs.$responsive, undefined, 'the render gets stored geometry');
   assert.equal(seen[0]!.size, undefined);
   assert.equal((inputs.boxes as Row[]).find(row => row.id === 'card')!.w, 1920);
   const strip = await callLookTool('lolly_look', { toolId: 'design', inputs: card(), size: '728x90' }, render);
-  assert.match(String(strip.content[0]!.text), /^At 728x90: the template refuses this size\. Layer card, responsive\.serves\.aspect/);
+  assert.match(firstText(strip.content[0]), /^At 728x90: the template refuses this size\. Layer card, responsive\.serves\.aspect/);
   const fixed = await callLookTool('lolly_look', { toolId: 'design', inputs: { boxes: [] }, size: '100x100' }, render);
   assert.equal(fixed.isError, true);
 });

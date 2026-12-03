@@ -46,12 +46,20 @@ export interface DesignSessionField {
 
 const record = (value: unknown): value is Row => !!value && typeof value === 'object' && !Array.isArray(value);
 
+function isDesignToolDraft(value: unknown): value is DesignToolDraftV1 {
+  return record(value)
+    && value.schemaVersion === 1
+    && !value.sourceTool
+    && Array.isArray(value.inputs)
+    && Array.isArray(value.variants)
+    && Array.isArray(value.choices)
+    && Array.isArray(value.recipes);
+}
+
 /** The rules draft a session carries, when it has the shape this module reads. */
 export function designSessionDraft(values: Readonly<Row> | null | undefined): DesignToolDraftV1 | undefined {
   const draft = values?.__designTool;
-  if (!record(draft) || draft.schemaVersion !== 1 || draft.sourceTool) return undefined;
-  if (!Array.isArray(draft.inputs) || !Array.isArray(draft.variants) || !Array.isArray(draft.choices) || !Array.isArray(draft.recipes)) return undefined;
-  return draft as unknown as DesignToolDraftV1;
+  return isDesignToolDraft(draft) ? draft : undefined;
 }
 
 /** The session's layers as an array, whether it stores them as rows or as JSON text. */
@@ -239,7 +247,7 @@ export function sharedDesignFields(sessions: ReadonlyArray<Readonly<Row> | null 
   const groups = new Map<string, SharedDesignField>();
   sessions.forEach((values, index) => {
     for (const field of designSessionFields(values)) {
-      const key = `${field.id}\n${constraintSignature(field.input as unknown as Parameters<typeof constraintSignature>[0])}`;
+      const key = `${field.id}\n${constraintSignature(field.input)}`;
       let group = groups.get(key);
       if (!group) {
         group = { id: field.id, input: field.input, sessions: [], values: new Array(sessions.length).fill(undefined) };
