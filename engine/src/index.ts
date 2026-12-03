@@ -1410,7 +1410,10 @@ export { DESIGN_MAX_GRADIENT_STOPS } from '@lolly-tools/core/design-v1';
 
 export { sizeSetsReading, sizeSetsReadingOf, sizeParams, sizeDescription, designFramePages, sizeFrame, SizeRefusal } from './size-sets.ts';
 export { hasDesignResponsive, stageDesignDocument } from './design-stage.ts';
-export { hasDesignFlow, designFlowItemsFromTable } from './design-flow.ts';
+export { hasDesignFlow, designFlowItemsFromTable, designFlowSlots } from './design-flow.ts';
+export { designFieldLongestValues, designSweepSizes } from './design-limits.ts';
+export { designProofSheet } from './design-proof.ts';
+export type { DesignProofEntryV1, DesignProofFindingV1 } from './design-proof.ts';
 export type { DesignStageOptions, DesignStageResult, DesignStageFinding } from './design-stage.ts';
 export type { SizeSetsReading, SizeSetProblem, SizeRefusalKind } from './size-sets.ts';
 

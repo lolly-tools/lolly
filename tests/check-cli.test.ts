@@ -55,7 +55,8 @@ test('check is a reserved, content-free verb with its own value flags', () => {
   // 1.244 (plan 291 W4): --themes checks the document in more than one theme.
   // Plans/82 M8: --kit measures partner marks against a partner kit.
   // 1.383: --size and --sizes stage a responsive document before the check.
-  assert.deepEqual([...CHECK_VALUE_FLAGS], ['source', 'file', 'theme', 'browser', 'page-cap', 'edits', 'themes', 'kit', 'size', 'sizes']);
+  // 1.397 (plan 377): --proof writes the proof sheet of every staged size.
+  assert.deepEqual([...CHECK_VALUE_FLAGS], ['source', 'file', 'theme', 'browser', 'page-cap', 'edits', 'themes', 'kit', 'size', 'sizes', 'proof']);
 });
 
 test('the trap document exits 5 with one envelope whose result is a valid check report', () => withState(async (state) => {

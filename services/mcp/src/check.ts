@@ -199,6 +199,14 @@ export function checkToolDef(p: CheckSchemaParts) {
           type: 'string',
           description: "For a responsive document: the id of a size set this server's design system declares. The document is staged and checked at every size in the set, and each finding carries its size.",
         },
+        limits: {
+          type: 'boolean',
+          description: 'For a responsive or flowing document: stage each size a second time with every field at its longest allowed value (its max). Those findings carry fieldValues "longest", the others "samples"; a field with no max is listed as design.field.unbounded.',
+        },
+        sweep: {
+          type: 'boolean',
+          description: 'For a responsive document: also check six aspects from 9:16 to 3:1 at the smallest and largest area of the sizes checked, each the template serves. A sweep size is named width x height in px.',
+        },
         browser: {
           type: 'string',
           enum: [...CHECK_BROWSER_MODES],
@@ -217,7 +225,7 @@ export function checkToolDef(p: CheckSchemaParts) {
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 const DESIGN_ARGS = ['toolId', 'inputs', 'templateId', 'presetId', 'motionTiming', 'layerOperations', 'layerPatches', 'fields'] as const;
-const KNOWN_ARGS = new Set<string>(['file', 'document', 'source', 'inventory', 'edits', 'strict', 'theme', 'themes', 'size', 'sizes', 'browser', 'pageCap', ...DESIGN_ARGS]);
+const KNOWN_ARGS = new Set<string>(['file', 'document', 'source', 'inventory', 'edits', 'strict', 'theme', 'themes', 'size', 'sizes', 'limits', 'sweep', 'browser', 'pageCap', ...DESIGN_ARGS]);
 
 const MIME_EXT: Record<string, string> = {
   'application/json': 'json',
@@ -264,7 +272,7 @@ async function inventoryProblems(doc: unknown): Promise<string[]> {
 }
 
 /** The design system the brand family checks against: this server's content profile. */
-function profileDesignSystem(): Pick<CheckFileOptionsV1, 'designSystem' | 'catalog'> {
+export function profileDesignSystem(): Pick<CheckFileOptionsV1, 'designSystem' | 'catalog'> {
   try {
     const tokens = readProfileTokenDocument();
     const catalog = readProfileBriefCatalog();
@@ -413,7 +421,7 @@ function editsOf(args: Record<string, unknown>): CheckFileOptionsV1['edits'] {
 }
 
 /** The sizes a responsive document is staged at: one size in px, or a size set of the server's design system. */
-function sizesOf(args: Record<string, unknown>): CheckFileOptionsV1['sizes'] {
+export function sizesOf(args: Record<string, unknown>): CheckFileOptionsV1['sizes'] {
   if (args.size === undefined && args.sizes === undefined) return undefined;
   if (args.size !== undefined && args.sizes !== undefined) throw new ToolCodeError('request.invalid', 'Give size or sizes, not both.');
   if (args.size !== undefined) {
@@ -450,6 +458,7 @@ export async function callCheck(
     if (args.pageCap !== undefined && (!Number.isInteger(args.pageCap) || (args.pageCap as number) < 1 || (args.pageCap as number) > 100))
       throw new ToolCodeError('request.invalid', 'pageCap is a whole number from 1 to 100.');
     if (args.strict !== undefined && typeof args.strict !== 'boolean') throw new ToolCodeError('request.invalid', 'strict is true or false.');
+    for (const key of ['limits', 'sweep'] as const) if (args[key] !== undefined && typeof args[key] !== 'boolean') throw new ToolCodeError('request.invalid', `${key} is true or false.`);
     if (args.theme !== undefined && (typeof args.theme !== 'string' || !args.theme)) throw new ToolCodeError('request.invalid', 'theme is a theme name.');
     if (args.themes !== undefined && args.themes !== 'all' && !(Array.isArray(args.themes) && args.themes.length > 0 && args.themes.length <= 16 && args.themes.every((n) => typeof n === 'string' && n)))
       throw new ToolCodeError('request.invalid', 'themes is "all" or a list of theme names.');
@@ -472,6 +481,8 @@ export async function callCheck(
     const sizes = sizesOf(args);
     const result = await checkFile(input.bytes, input.name, {
       ...(sizes ? { sizes } : {}),
+      ...(args.limits === true ? { limits: true } : {}),
+      ...(args.sweep === true ? { sweep: true } : {}),
       ...(isDocument || kind === 'pptx' ? profileDesignSystem() : {}),
       ...(typeof args.theme === 'string' ? { theme: args.theme } : {}),
       ...(args.themes !== undefined ? { themes: args.themes as string[] | 'all' } : {}),

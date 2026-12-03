@@ -83,6 +83,7 @@ import { inspectDesignV1 } from '@lolly-tools/core';
 import type { PartnerKitV1 } from '@lolly-tools/core/partner-kit-v1';
 import type { ResolvedSizeEntryV1 } from '@lolly-tools/core/size-sets-v1';
 import { checkResponsiveDocument, responsiveDocumentOf } from './check-sizes.ts';
+export { designStager } from './check-sizes.ts';
 import { markMeasureOf, markRuleText, markRunFindings, ownMarkFindings } from './check-marks.ts';
 import type {
   CheckDesignSystemV1,
@@ -201,6 +202,15 @@ export interface CheckFileOptionsV1 {
    * carries `size`. A document with fixed artboards takes no sizes.
    */
   sizes?: readonly ResolvedSizeEntryV1[];
+  /**
+   * Plan 377: stage each size a second time with every field at its longest allowed value
+   * (`--limits`). Those findings carry `fieldValues: 'longest'`, the others `'samples'`.
+   */
+  limits?: boolean;
+  /** Plan 377: add six aspects, from 9:16 to 3:1, at the smallest and largest area asked (`--sweep`). */
+  sweep?: boolean;
+  /** Each staging of a responsive or flowing document, as it is made: what a proof sheet draws. */
+  onStaged?: (staged: CheckStagedSizeV1) => void;
   /** Set by the responsive check alone: why the document could not be staged at any size. */
   stagingError?: string;
   /** The deck the document recreates: an inventory already read, or the deck's bytes. */
@@ -1259,6 +1269,15 @@ function partnerKitFindings(
  * Check one file. Throws `CheckInputError` for an input or source it cannot read;
  * everything else, a crash in one family included, is in the report.
  */
+/** One staging a check made (plan 377): the size, the field values, the staged document and what was found. */
+export interface CheckStagedSizeV1 {
+  label: string;
+  size?: ResolvedSizeEntryV1;
+  fieldValues: 'samples' | 'longest';
+  values: Record<string, unknown>;
+  findings: CheckFindingV1[];
+}
+
 export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFileOptionsV1 = {}): Promise<CheckReportV1> {
   let opts = asked;
   if (bytes.length > CHECK_MAX_INPUT_BYTES) throw new CheckInputError('input.too-large', `${name} is larger than the 64 MB check limit.`);
@@ -1271,8 +1290,10 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
   const isDocument = kind === 'design' || kind === 'lolly';
   // A responsive document has no stored layers until a size is chosen: stage, then check each.
   const responsive = kind === 'design' && opts.stagingError === undefined ? responsiveDocumentOf(bytes) : null;
-  if (opts.sizes?.length && !(responsive && hasDesignResponsive(responsive)))
+  if ((opts.sizes?.length || opts.sweep) && !(responsive && hasDesignResponsive(responsive)))
     throw new CheckInputError('input.unsupported', 'A size applies to a responsive Design document (one with $responsive); this input has fixed artboards.');
+  if (opts.limits && !responsive)
+    throw new CheckInputError('input.unsupported', 'Longest values are staged in a responsive or flowing Design document (one with $responsive or $flow); this input has fixed artboards.');
   if (responsive) return checkResponsiveDocument(responsive, bytes, name, opts, checkFile, sha256);
   const ds = isDocument ? (opts.designSystem ?? null) : null;
   if (ds && opts.theme) {

@@ -40,6 +40,7 @@ import { contentImageRoots, fontsDir } from './paths.ts';
 import { withHost } from './host.ts';
 import { MAX_TRANSFORM_INPUT_BYTES, maxRasterPixelsFor } from './render.ts';
 import { isHostedServer } from './rebrand.ts';
+import { profileDesignSystem, sizesOf } from './check.ts';
 
 export { cleanImageRefs } from '@lolly-tools/node-shell/look';
 
@@ -82,6 +83,15 @@ export function lookToolDefs(p: LookSchemaParts) {
           grid: { description: 'Grid spacing in document units; true (the default) picks a round spacing, false or 0 draws none.', oneOf: [{ type: 'number', minimum: 0 }, { type: 'boolean' }] },
           region: REGION_ARG,
           maxSide: { type: 'number', minimum: 128, maximum: 2048, description: 'Longest side of the returned image in pixels (default 1024). A region is enlarged to fill it, up to 8 times.' },
+          size: {
+            type: 'string',
+            pattern: '^\\d+(\\.\\d+)?x\\d+(\\.\\d+)?$',
+            description: 'For a responsive Design document ($responsive) given as inputs: stage it at this size in px, as "1080x1350", and look at that.',
+          },
+          sizes: {
+            type: 'string',
+            description: "For a responsive Design document given as inputs: the id of a size set this server's design system declares. One look for each size, in the set's order; a size the template refuses gives its refusal instead of a picture.",
+          },
         },
         additionalProperties: false,
       },
@@ -154,23 +164,60 @@ function errorResult(message: string): ToolCallResult {
 
 // ── the tools ────────────────────────────────────────────────────────────────
 
+/** One look at a source: the words that place it, then the picture. */
+async function lookContent(source: LookSource, args: Record<string, unknown>, ctx: LookContext, lead = ''): Promise<ContentBlock[]> {
+  const warnings = source.warnings.length ? `\nWarnings: ${source.warnings.join('; ')}` : '';
+  const look = await lookAt(source, { region: args.region as Partial<ViewRegion> | undefined, grid: args.grid as number | boolean | undefined, maxSide: args.maxSide as number | undefined }, ctx);
+  const text = [
+    `${lead}Looking at ${source.label}: document ${regionText(source.frame)}.`,
+    `Showing ${look.whole ? 'the whole document' : `region ${regionText(look.region)}`} at ${look.width} x ${look.height} px (${Math.round(look.pxPerUnit * 100) / 100} px per unit).`,
+    look.spacing ? `Grid every ${Math.round(look.spacing * 10) / 10} units, numbered on the top and left edges.` : 'No grid.',
+    unitsText(source.units),
+  ].join('\n') + warnings;
+  return [{ type: 'text', text }, { type: 'image', data: Buffer.from(look.png).toString('base64'), mimeType: 'image/png' }];
+}
+
+/**
+ * Plan 377: a responsive Design document staged at each size asked, as lolly_check
+ * stages one, and looked at once a size. A size the template refuses gives its
+ * refusal, with the layer and the rule, in place of a picture.
+ */
+async function stagedLooks(args: Record<string, unknown>, renderFn: LookRender): Promise<ToolCallResult> {
+  const inputs = args.inputs;
+  if (args.toolId !== 'design' || !inputs || typeof inputs !== 'object' || Array.isArray(inputs))
+    return errorResult('lolly_look: size and sizes stage a Design document; give toolId "design" and the document as inputs.');
+  const { hasDesignResponsive } = await import('@lolly/engine');
+  if (!hasDesignResponsive(inputs)) return errorResult('lolly_look: size and sizes apply to a responsive Design document (one with $responsive).');
+  let sizes: NonNullable<ReturnType<typeof sizesOf>>;
+  try { sizes = sizesOf(args)!; } catch (error) { return errorResult(`lolly_look: ${(error as Error).message}`); }
+  const { designStager } = await import('@lolly-tools/node-shell/check');
+  const stage = await designStager(inputs as Record<string, unknown>, profileDesignSystem());
+  const fields = args.fields && typeof args.fields === 'object' && !Array.isArray(args.fields) ? args.fields as Record<string, unknown> : undefined;
+  const { size: _size, sizes: _sizes, fields: _fields, ...rest } = args;
+  const ctx = lookContext();
+  const content: ContentBlock[] = [];
+  for (const size of sizes) {
+    let staged: Awaited<ReturnType<typeof stage>>;
+    try { staged = await stage(size, fields); } catch (error) { return errorResult(`lolly_look: ${(error as Error).message}`); }
+    if (staged.findings.length) {
+      content.push({ type: 'text', text: `At ${size.id}: the template refuses this size. ${staged.findings.map(finding => `${finding.id ? `Layer ${finding.id}, ` : ''}${finding.code}: ${finding.message}`).join(' ')}` });
+      continue;
+    }
+    const source = await lookSource({ ...rest, inputs: staged.values }, renderFn);
+    if ('error' in source) return errorResult(`lolly_look: at ${size.id}: ${source.error}`);
+    content.push(...await lookContent(source, rest, ctx, `At ${size.id}: `));
+  }
+  return { content };
+}
+
 export async function callLookTool(name: string, args: Record<string, unknown>, renderFn: LookRender): Promise<ToolCallResult> {
+  if (name === 'lolly_look' && (args.size !== undefined || args.sizes !== undefined)) return stagedLooks(args, renderFn);
   const source = await lookSource(args, renderFn);
   if ('error' in source) return errorResult(`${name}: ${source.error}`);
   const ctx = lookContext();
   const warnings = source.warnings.length ? `\nWarnings: ${source.warnings.join('; ')}` : '';
 
-  if (name === 'lolly_look') {
-    const look = await lookAt(source, { region: args.region as Partial<ViewRegion> | undefined, grid: args.grid as number | boolean | undefined, maxSide: args.maxSide as number | undefined }, ctx);
-    const text = [
-      `Looking at ${source.label}: document ${regionText(source.frame)}.`,
-      `Showing ${look.whole ? 'the whole document' : `region ${regionText(look.region)}`} at ${look.width} x ${look.height} px (${Math.round(look.pxPerUnit * 100) / 100} px per unit).`,
-      look.spacing ? `Grid every ${Math.round(look.spacing * 10) / 10} units, numbered on the top and left edges.` : 'No grid.',
-      unitsText(source.units),
-    ].join('\n') + warnings;
-    const content: ContentBlock[] = [{ type: 'text', text }, { type: 'image', data: Buffer.from(look.png).toString('base64'), mimeType: 'image/png' }];
-    return { content };
-  }
+  if (name === 'lolly_look') return { content: await lookContent(source, args, ctx) };
 
   if (name === 'lolly_sample_color') {
     const raw = Array.isArray(args.points) ? args.points : [];

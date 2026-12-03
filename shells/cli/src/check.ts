@@ -6,7 +6,8 @@
  *   lolly check <design.json|file.lolly|export.pdf|.pptx|.png|.jpg|.webp|.svg>
  *               [--source=<deck.pptx|deck.pdf|inventory.json>] [--file=<tokens.json>]
  *               [--theme=<name> | --themes=<a,b|all>] [--kit=<partner-kit.json>]
- *               [--size=<width>x<height> | --sizes=<size set>]
+ *               [--size=<width>x<height> | --sizes=<size set>] [--limits] [--sweep]
+ *               [--proof=<proof.pdf|.svg|.png>]
  *               [--browser=auto|off|require]
  *               [--page-cap=N] [--ocr]
  *               [--edits=<edits.json>] [--strict] [--json]
@@ -39,7 +40,7 @@
 import { open, readFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import type { CheckFindingV1, CheckReportV1 } from '@lolly-tools/core';
-import { CheckInputError, checkFile, parseFidelityEdits, type CheckFileOptionsV1 } from '@lolly-tools/node-shell/check';
+import { CheckInputError, checkFile, parseFidelityEdits, type CheckFileOptionsV1, type CheckStagedSizeV1 } from '@lolly-tools/node-shell/check';
 import { cleanControlChars } from '@lolly-tools/node-shell/verdict-report';
 import { checkPartnerKit } from '@lolly/engine';
 import { PARTNER_KIT_MAX_BYTES } from '@lolly-tools/core/partner-kit-v1';
@@ -95,7 +96,7 @@ const clean = cleanControlChars;
 
 function findingLine(f: CheckFindingV1): string {
   const where = [f.artboardId, f.layerId].filter(Boolean).join('/') || f.page && `page ${f.page}` || '';
-  return `  ${SEVERITY_WORD[f.severity] ?? f.severity}  ${clean(f.code)}${where ? `  [${clean(where)}]` : ''}${f.theme ? `  (${clean(f.theme)})` : ''}${f.size ? `  (size ${clean(f.size)})` : ''}  ${clean(f.message)}`;
+  return `  ${SEVERITY_WORD[f.severity] ?? f.severity}  ${clean(f.code)}${where ? `  [${clean(where)}]` : ''}${f.theme ? `  (${clean(f.theme)})` : ''}${f.size ? `  (size ${clean(f.size)}${f.fieldValues === 'longest' ? ', longest values' : ''})` : ''}  ${clean(f.message)}`;
 }
 
 /** The human report: the verdict, a line per family, then the findings by family. */
@@ -225,6 +226,15 @@ export async function checkCli(positionals: string[], flags: Record<string, stri
     ...(flags.ocr !== undefined && !/^(0|false|off|no)$/i.test(flags.ocr) ? { ocr: true } : {}),
   };
   if (flags.size !== undefined && flags.sizes !== undefined) throw usageError('Give --size or --sizes, not both.', 'CONFLICTING_FLAGS');
+  // Plan 377: longest values, the sweep and the proof sheet.
+  const on = (value: string | undefined): boolean => value !== undefined && !/^(0|false|off|no)$/i.test(value);
+  if (on(flags.limits)) checkOpts.limits = true;
+  if (on(flags.sweep)) checkOpts.sweep = true;
+  const staged: CheckStagedSizeV1[] = [];
+  if (flags.proof !== undefined) {
+    (await import('./check-proof.ts')).proofFormat(flags.proof);
+    checkOpts.onStaged = run => { staged.push(run); };
+  }
   if (flags.size !== undefined || flags.sizes !== undefined) {
     const { requestedSingleSize, requestedSizes } = await import('./size-sets.ts');
     checkOpts.sizes = flags.size !== undefined ? [requestedSingleSize(flags.size)] : await requestedSizes(flags.sizes!, flags.file);
@@ -264,6 +274,10 @@ export async function checkCli(positionals: string[], flags: Record<string, stri
       await closeWebShell();
       await closeBrowser();
     }
+  }
+  if (flags.proof !== undefined) {
+    await (await import('./check-proof.ts')).writeProof(flags.proof, staged, flags);
+    if (!opts.json) process.stderr.write(`Wrote the proof sheet of ${staged.length} staging${staged.length === 1 ? '' : 's'} to ${flags.proof}\n`);
   }
   if (opts.json) await emitResult(report, report.exitCode);
   else await writeOut(checkOutline(report));

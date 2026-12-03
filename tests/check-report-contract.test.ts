@@ -63,6 +63,8 @@ const FULL_FINDING: CheckFindingV1 = {
   // 1.244 (plan 291 W4): the theme a multi-theme check found it in.
   theme: 'dark',
   size: '1080x1350',
+  // 1.397 (plan 377): which field values the size was staged with under --limits.
+  fieldValues: 'longest',
   origin: { checker: 'house-rules', id: 'headline-weight', method: 'source-geometry', confidence: 1, contribution: 'specific-artifact' },
 };
 

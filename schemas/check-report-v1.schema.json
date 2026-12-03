@@ -289,6 +289,10 @@
           "minLength": 1,
           "description": "The size a responsive document was staged at when the finding was found: a size id, or width x height in px."
         },
+        "fieldValues": {
+          "enum": ["samples", "longest"],
+          "description": "The field values the document was staged with when a check stages it twice (--limits, plan 377): the authored samples, or each field at its longest allowed value."
+        },
         "origin": {
           "$ref": "#/$defs/origin"
         }

@@ -160,7 +160,7 @@ export const READ_VALUE_FLAGS = ['media', 'pages', 'max-chars', 'from'] as const
  * `file` because a bare one would read a design system from a file called "1", and
  * `kit` because a bare one would read a partner kit from a file called "1".
  */
-export const CHECK_VALUE_FLAGS = ['source', 'file', 'theme', 'browser', 'page-cap', 'edits', 'themes', 'kit', 'size', 'sizes'] as const;
+export const CHECK_VALUE_FLAGS = ['source', 'file', 'theme', 'browser', 'page-cap', 'edits', 'themes', 'kit', 'size', 'sizes', 'proof'] as const;
 /**
  * `lolly read`'s on/off flags: `force` overwrites pictures, `thumbnails` draws each slide
  * beside them, `extract` writes blocks in reading order instead of the inventory,
@@ -168,8 +168,12 @@ export const CHECK_VALUE_FLAGS = ['source', 'file', 'theme', 'browser', 'page-ca
  * are pictures with the cached model.
  */
 export const READ_BOOL_FLAGS = ['force', 'thumbnails', 'extract', 'markdown', 'ocr'] as const;
-/** `lolly check`'s on/off flags: `ocr` lets Verify read the text in pictures. */
-export const CHECK_BOOL_FLAGS = ['ocr'] as const;
+/**
+ * `lolly check`'s on/off flags: `ocr` lets Verify read the text in pictures; `limits`
+ * stages each size again with every field at its longest value, and `sweep` adds six
+ * aspects (plan 377).
+ */
+export const CHECK_BOOL_FLAGS = ['ocr', 'limits', 'sweep'] as const;
 /**
  * `lolly package` flags that take a value, on a Design document (plan 291 W8). A bare
  * form is refused in src/package.ts: a bare `--asset` parsing to "1" would name no

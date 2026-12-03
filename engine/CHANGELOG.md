@@ -6,6 +6,12 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.396.0
+
+- Check and proof (plan 377). `designFieldLongestValues` gives each field of a document its longest allowed value: a text field its sample's words repeated to exactly its `max` characters, a number field its `max`. A field with no `max` is listed as unbounded; a picture, a colour or a choice keeps its sample. `designSweepSizes` gives six aspects, evenly by ratio from 9:16 to 3:1, at the smallest and the largest area of the sizes asked (the reference size when none is), leaving out an aspect the template does not serve and enlarging a size whose short side is under `shortSide`. `designProofSheet` lays every staging of a check on one artboard, each page drawn at its own size with an outline, the size and its findings beside it, as an authoring document for the caller to lower and export. `readDesignResponsive` reads a document's `$responsive` record.
+- `designFlowSlots` lists the slots a document's `$flow` fills, for `lolly schema`.
+- The SDK's `CheckFindingV1` gains the optional `fieldValues` (`samples` or `longest`), set when a check stages each size twice; the report schema carries it. Reports of every existing check are unchanged. HostV1 is unchanged.
+
 ## 1.395.0
 
 - A colourway's mark (plan 381). A colourway set may hold `asset.logo.*` aliases to an identity's marks. A `logo-surface` rule's `light`, `dark` and `photo` lists may hold `{asset.logo.*}` references, read in the piece's selection (`logoSurfaceLists`), so each colourway gives its own mark; a reference that resolves to nothing is left out and a literal id reads as before. A rule's `scope.modes` is honoured when the piece's look is known (`designModeOf`, `logoRuleInMode`). A `never` list (`[{ "mark": "{asset.logo.*}", "on": ["{color.*}"] }]`) keeps a mark off a ground of a stated colour and moves the pick to the next mark allowed; `groundUnderDesignLayer` gives the ground's colour and `pickSurfaceVariant` takes it as an optional fourth argument. `documentLogoIds` lists every mark a logo token holds in any set, so a mark placed in one colourway takes the pick of another. The house rule check reads the same lists and offers the next mark when a mark sits on a ground the rule keeps it off. A rule with literal ids, no scope and no `never` gives the picks it gave.
