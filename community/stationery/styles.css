@@ -19,6 +19,7 @@
   background: var(--st-paper, #ffffff);
   color: var(--st-ink, #17232b);
   font-family: var(--font-brand, 'SUSE', ui-sans-serif, system-ui, sans-serif);
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -57,9 +58,10 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
-.st-name { font-weight: 600; line-height: 1.15; }
+.st-name { font-weight: 600; line-height: 1.15; text-wrap: balance; }
 .st-role { color: var(--st-muted, #6b7780); line-height: 1.25; }
 .st-error {
   padding: 8cqmin;
@@ -140,6 +142,7 @@
   font-size: 5cqmin;
   line-height: 1.35;
   max-width: 74%;
+  text-wrap: balance;
   color: var(--st-muted, #6b7780);
 }
 
@@ -212,6 +215,7 @@
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.01em;
+  text-wrap: balance;
   max-width: 70%;
 }
 
@@ -230,3 +234,8 @@
 .st-piece[data-layout="stack"] .st-head-right { text-align: left; }
 
 .st-wordmark { font-family: var(--font-display, var(--font-brand, system-ui, sans-serif)); }
+
+@container (max-aspect-ratio: 4 / 5) {
+  .st-card .st-foot { flex-direction: column; align-items: flex-start; gap: calc(3cqmin * var(--content-space, 1)); }
+  .st-card .st-contact { text-align: left; white-space: normal; }
+}

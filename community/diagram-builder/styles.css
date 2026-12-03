@@ -8,7 +8,15 @@ svg {
 
 /* Click-to-focus: annotated parts (card→data source, background, title) jump to
    their sidebar control on click - hint that they're interactive. */
-[data-canvas-input] { cursor: pointer; }
+[data-canvas-input] {
+  cursor: pointer;
+  transition: opacity var(--ui-motion-feedback, 120ms) ease;
+}
+[data-canvas-input]:hover { opacity: 0.92; }
+[data-canvas-input]:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring, var(--brand-primary, currentColor));
+  outline-offset: 2px;
+}
 
 /* Type follows the ACTIVE BRAND: the chrome vars are derived from the brand's
    font tokens (brand-vars.ts), so under any profile the diagram renders and
