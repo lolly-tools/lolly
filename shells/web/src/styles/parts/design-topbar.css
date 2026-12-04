@@ -90,8 +90,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--sp-3);
+  width: auto;
   min-height: 30px;
-  padding: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) var(--sp-3);
   border: 1px solid transparent;
   border-radius: var(--ui-radius-control);
   background: transparent;
@@ -315,16 +316,18 @@
 .design-topbar[data-density="compact"] .dtb-name,
 .design-topbar[data-density="min"] .dtb-name { flex: 1 1 auto; }
 
-/* A compact header keeps the document name, Undo, Export and the profile queue reachable. */
-.design-topbar[data-density="phone"] { gap: 4px; padding-left: max(8px, var(--safe-left)); padding-right: max(8px, var(--safe-right)); }
+/* A compact header keeps the document name, Undo, Redo, Export and the profile queue reachable. */
+.design-topbar[data-density="phone"] { gap: 2px; padding-left: max(4px, var(--safe-left)); padding-right: max(4px, var(--safe-right)); }
 .design-topbar[data-density="phone"] :is(.chrome-topleft, [data-topbar="file"], .dtb-intent, .dtb-split) { display: none; }
-.design-topbar[data-density="phone"] .dtb-name { flex: 1 1 90px; min-width: 90px; width: 0; padding-inline: 4px; }
-.design-topbar[data-density="phone"] .dtb-right { flex: none; gap: 4px; }
+.design-topbar[data-density="phone"] .dtb-name { flex: 1 1 90px; min-width: 90px; width: 0; min-height: 44px; padding-inline: 4px; box-sizing: border-box; }
+.design-topbar[data-density="phone"] .dtb-right { flex: none; gap: 2px; }
 .design-topbar[data-density="phone"] .dtb-btn { flex: none; width: 44px; height: 44px; padding: 0; }
 .design-topbar[data-density="phone"] .dtb-label { display: none; }
-.design-topbar[data-density="phone"] .dtb-name { min-height: 44px; }
 .design-topbar[data-density="phone"] .dtb-profile { margin-inline-start: 0; }
 .design-topbar[data-density="phone"] .profile-link { width: 44px; height: 44px; }
+@media (max-width: 375px) {
+  .design-topbar[data-density="phone"] [data-topbar="compact-redo"] { display: none; }
+}
 
 @media (any-pointer: coarse) {
   .dtb-btn { min-width: 44px; min-height: 44px; }

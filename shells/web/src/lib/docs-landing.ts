@@ -286,7 +286,7 @@ export function liftRootConditions(css: string): string {
  *  CSS inside the scope, the band CSS lifted so its <html> rules match there, and the
  *  landing-mode overrides after the scope. */
 export function landingStyleText(source: string): string {
-  return `@scope (.docs-landing) {\n${ELEMENT_BASELINE}\n${liftRootConditions(source)}\n}\n${LANDING_MODE_CSS}`;
+  return `@scope (.docs-landing) {\n@layer views {\n${ELEMENT_BASELINE}\n}\n${liftRootConditions(source)}\n}\n${LANDING_MODE_CSS}`;
 }
 
 /**

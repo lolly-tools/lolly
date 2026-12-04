@@ -13,6 +13,7 @@ import { dimsCell, opt, segHtml, wireSegs } from '../free-canvas-fields.ts';
 import { pickPathPaint } from '../free-canvas-pen.ts';
 import { createStylePreview, TYPE_PREVIEW } from '../free-canvas-style-preview.ts';
 import { mountCssEditor } from '../../lib/css-code-editor.ts';
+import { upgradeRanges } from '../../components/custom-slider.ts';
 import { escape as escapeText } from '../../utils.ts';
 import { t, tRaw } from '../../i18n.ts';
 import { SVG, icon } from '../free-canvas-icons.ts';
@@ -107,6 +108,7 @@ export function openDimsPanel(fc: FcCtx, anchor: HTMLElement): void {
     }
   }
   mountEditorPanel(p, anchor, stageEl);
+  if (typeof HTMLInputElement !== 'undefined') upgradeRanges(p);
   fc.morePanel = p;
   positionPanelBelow(fc, p, anchor);
   // Anchor the readout drops BELOW the bar (readout sits at the bar's right end).
@@ -625,6 +627,7 @@ export function openTextPanel(fc: FcCtx, anchor: HTMLElement): void {
   );
   wireSegs(p, (field, v) => setField(fc, field, v));
   mountEditorPanel(p, anchor, stageEl);
+  if (typeof HTMLInputElement !== 'undefined') upgradeRanges(p);
   fc.morePanel = p;
   positionPanelBelow(fc, p, anchor);
 }

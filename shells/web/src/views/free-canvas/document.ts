@@ -16,6 +16,7 @@ import { designHierarchyAncestors, designHierarchyFlags, designHierarchyIndex, d
 import { escape as escapeText } from '../../utils.ts';
 import { t, tRaw } from '../../i18n.ts';
 import { colorFieldHtml, wireColorField } from '../../components/color-field.ts';
+import { upgradeRanges } from '../../components/custom-slider.ts';
 import { SVG, icon } from '../free-canvas-icons.ts';
 import { mountEditorPanel, placeEditorPanel, placePanelBeside, stageFoot } from '../free-canvas-popover.ts';
 import { FC_TILT, boolOf } from './shared.ts';
@@ -266,6 +267,7 @@ export function openPagesMenu(fc: FcCtx, anchor: HTMLElement): void {
     }); }
   );
   mountEditorPanel(p, anchor, stageEl);
+  if (typeof HTMLInputElement !== 'undefined') upgradeRanges(p);
   fc.morePanel = p;
   fc.fieldPanels.positionPanelBelow(p, anchor);
 }
@@ -590,6 +592,7 @@ export function openMorePanel(fc: FcCtx, anchor: HTMLElement): void {
     fc.dialogs.askChoreograph();
   });
   mountEditorPanel(p, anchor, stageEl);
+  if (typeof HTMLInputElement !== 'undefined') upgradeRanges(p);
   fc.morePanel = p;
   const ar = anchor.getBoundingClientRect();
   const sr = stageEl.getBoundingClientRect();

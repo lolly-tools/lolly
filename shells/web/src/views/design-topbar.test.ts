@@ -163,7 +163,7 @@ test('renders every documented control, in order, with the export/live contracts
     'undo', 'redo', 'fit-all', 'fit-artboard', 'zoom-level', 'zoom-out', 'zoom-in', 'timeline', 'navigator', 'inspector',
     // The hamburger (hidden at full width) sits ahead of Share: it is where the centre
     // cluster, then Share and the Present rows, fold as the bar narrows (syncDensity).
-    'compact-undo', 'more',
+    'compact-undo', 'compact-redo', 'more',
     'share', 'present', 'present-menu', 'export',
   ]);
   assert.equal(f.bar.el.className, 'design-topbar');
@@ -1182,5 +1182,28 @@ test('density folds by the bar\x27s own width: labels, then icons, then the hamb
   barW = 1400; ro!();
   assert.equal(bar.getAttribute('data-density'), 'full');
   assert.equal(more.hidden, true);
+  f.bar.destroy();
+});
+
+test('phone density exposes compact-redo beside compact-undo and omits duplicate Profile in More', () => {
+  const avatar = dom.window.document.createElement('a');
+  avatar.className = 'profile-link';
+  const f = fixture({ profileEl: avatar });
+  const bar = f.bar.el;
+  const rect = (r: number): DOMRect => ({ left: 0, right: r, width: r, top: 0, bottom: 44, height: 44, x: 0, y: 0, toJSON() {} } as DOMRect);
+  bar.getBoundingClientRect = () => rect(390);
+  lastRo!();
+  assert.equal(bar.getAttribute('data-density'), 'phone');
+  const compactUndo = f.at('compact-undo') as HTMLButtonElement;
+  const compactRedo = f.at('compact-redo') as HTMLButtonElement;
+  assert.equal(compactUndo.hidden, false);
+  assert.equal(compactRedo.hidden, false);
+  assert.equal(compactRedo.disabled, true);
+  f.emitHistory(true, true);
+  assert.equal(compactRedo.disabled, false);
+  click(compactRedo);
+  assert.deepEqual(f.calls.zoom, ['redo']);
+  click(f.at('more'));
+  assert.equal(f.rows().some(row => row.textContent === 'Profile'), false, 'visible avatar is not duplicated in More');
   f.bar.destroy();
 });
