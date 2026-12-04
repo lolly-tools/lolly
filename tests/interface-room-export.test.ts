@@ -247,7 +247,7 @@ for (const slug of SLUGS) {
   });
 }
 
-test('color-palette png: skipped, the PNG needs the browser render tier (no browser-free.json admits the tool)', { skip: 'color-palette has no browser-free PNG route; its SVG is compared above' }, () => {});
+// color-palette has no browser-free PNG route (no browser-free.json admits it); its SVG is compared above.
 
 test('the tools read the brand: each fixture draws its own file, and each look its own', () => {
   for (const c of CASES) for (const look of ['light', 'dark']) {

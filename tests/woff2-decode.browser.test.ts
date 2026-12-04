@@ -254,10 +254,11 @@ test('the production build decodes WOFF2 in a worker under the deployed CSP, onl
   await page.reload({ waitUntil: 'load' });
   const offline = await page.evaluate(decodeInPage, { chunk, items: items.slice(0, 2) });
   for (const result of offline) assert.equal(result.hash, CORPUS[result.path]!.sha256, `offline ${result.path}: ${result.error?.message}`);
+  const csp = await page.evaluate(() => (window as unknown as { __csp?: string[] }).__csp ?? []);
   await context.setOffline(false);
 
   assert.deepEqual(policyErrors, []);
-  assert.deepEqual(await page.evaluate(() => (window as unknown as { __csp?: string[] }).__csp ?? []), []);
+  assert.deepEqual(csp, []);
 });
 
 test('WOFF2 faces outline to paths in an SVG export', { timeout: 300_000 }, async (t) => {
