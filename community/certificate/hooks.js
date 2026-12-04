@@ -519,13 +519,76 @@ var SHAPES = [
 var STYLES = ['classic', 'modern', 'minimal', 'celebration'];
 var MOTIONS = ['none', 'fade', 'reveal', 'shimmer', 'confetti'];
 
-// title / citation per kind. The lead line ("This is to certify that") is the
-// same for all four: it introduces the name, not the reason.
-var KINDS = {
+// === lolly:rules - generated from community/certificate/rules.json; edit rules.json and run node scripts/compile-tool-rules.ts ===
+var TOOL_RULES = {
+  "version": 1,
+  "uses": [
+    "shape-classes"
+  ],
+  "shared": {
+    "shape-classes": {
+      "version": 1,
+      "description": "Canvas shape classes chosen from width divided by height.",
+      "classes": [
+        {
+          "id": "tall",
+          "maxAspect": 0.85
+        },
+        {
+          "id": "square",
+          "minAspect": 0.85,
+          "maxAspect": 1.2
+        },
+        {
+          "id": "wide",
+          "minAspect": 1.2,
+          "maxAspect": 2.2
+        },
+        {
+          "id": "banner",
+          "minAspect": 2.2
+        }
+      ]
+    }
+  },
+  "kinds": {
+    "completion": {
+      "title": "Certificate of Completion",
+      "cite": "has successfully completed",
+      "glyph": "check"
+    },
+    "achievement": {
+      "title": "Certificate of Achievement",
+      "cite": "is recognised for achievement in",
+      "glyph": "star"
+    },
+    "award": {
+      "title": "Certificate of Award",
+      "cite": "is hereby awarded",
+      "glyph": "star"
+    },
+    "appreciation": {
+      "title": "Certificate of Appreciation",
+      "cite": "in appreciation of",
+      "glyph": "heart"
+    },
+    "participation": {
+      "title": "Certificate of Participation",
+      "cite": "participated in",
+      "glyph": "check"
+    }
+  }
+};
+// === /lolly:rules ===
+
+// title / citation per kind, compiled from rules.json. The lead line
+// ("This is to certify that") introduces the name, not the reason.
+var KINDS = (TOOL_RULES && TOOL_RULES.kinds && Object.keys(TOOL_RULES.kinds).length) ? TOOL_RULES.kinds : {
   completion: { title: 'Certificate of Completion', cite: 'has successfully completed', glyph: 'check' },
   achievement: { title: 'Certificate of Achievement', cite: 'is recognised for achievement in', glyph: 'star' },
   award: { title: 'Certificate of Award', cite: 'is hereby awarded', glyph: 'star' },
   appreciation: { title: 'Certificate of Appreciation', cite: 'in appreciation of', glyph: 'heart' },
+  participation: { title: 'Certificate of Participation', cite: 'participated in', glyph: 'check' },
 };
 var KIND_DEFAULT = 'completion';
 var LEAD = 'This is to certify that';

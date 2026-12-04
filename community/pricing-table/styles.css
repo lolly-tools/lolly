@@ -63,6 +63,43 @@
   line-height: 1.4;
 }
 
+.pt-footnote {
+  margin-top: auto;
+  padding-top: clamp(10px, 1.5cqmin, 20px);
+  border-top: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  color: var(--pt-muted, #5c6a72);
+  font-size: max(12px, calc(clamp(12px, 1.6cqmin, 20px) * var(--content-fit, 1)));
+  line-height: 1.35;
+}
+
+.pt-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2cqmin, 24px);
+}
+.pt-stack-card {
+  border: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  border-radius: 12px;
+  background: var(--pt-card, #eef0f3);
+  padding: clamp(12px, 2cqmin, 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pt-stack-card.pt-on {
+  border-color: var(--pt-accent);
+  background: var(--pt-tint);
+}
+.pt-stack-head { display: flex; flex-direction: column; gap: 4px; }
+.pt-stack-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pt-stack-row {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding-top: 6px; border-top: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
+  font-size: max(12px, 1.8cqmin);
+}
+.pt-stack-feat { color: var(--pt-muted); }
+.pt-stack-val { font-weight: 600; color: var(--pt-ink); text-align: right; }
+
 /* One grid for the whole sheet: header row, button row, then a row per
    feature. Cells are emitted in row order, so a plan column stays aligned with
    its feature labels whichever layout is picked. */

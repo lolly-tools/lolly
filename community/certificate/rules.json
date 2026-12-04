@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "uses": ["shape-classes"],
+  "kinds": {
+    "completion": {
+      "title": "Certificate of Completion",
+      "cite": "has successfully completed",
+      "glyph": "check"
+    },
+    "achievement": {
+      "title": "Certificate of Achievement",
+      "cite": "is recognised for achievement in",
+      "glyph": "star"
+    },
+    "award": {
+      "title": "Certificate of Award",
+      "cite": "is hereby awarded",
+      "glyph": "star"
+    },
+    "appreciation": {
+      "title": "Certificate of Appreciation",
+      "cite": "in appreciation of",
+      "glyph": "heart"
+    },
+    "participation": {
+      "title": "Certificate of Participation",
+      "cite": "participated in",
+      "glyph": "check"
+    }
+  }
+}

@@ -102,6 +102,7 @@ Only `tool.json` and `template.html` are required. Add the others when the tool 
 | `i18n/<lang>.json` | Translated labels, help and options. | [Publish and localize a tool](/info/tool-publishing.html#localizing-a-tool) |
 | `SKILL.md`, `skill.json`, `skill/` | Guidance for agents that use the tool. | [Tool skills](/info/tool-skills.html) |
 | `intents.json` | The purposes the tool serves. Without this file the tool is not offered for an intent. | [Tool manifests](/info/tool-manifest.html#what-a-tool-is-for-intents-json) |
+| `rules.json` | Tool rule tables (kinds, shape classes, holds and overflow rules) compiled into `hooks.js` by `node scripts/compile-tool-rules.ts`. | [Kinds and rule tables](#kinds-and-rule-tables) |
 | `browser-free.json` | The measured evidence that the command line may draw the tool's PNG with no browser. Written by `scripts/tool-browser-free.ts`, never by hand. | [Render with the CLI](/info/cli-rendering.html) |
 | `lib/` | Vendored scripts and data the tool loads. | |
 | `assets/` | Tool-local images and fonts. | [Assets and file utilities](/info/tool-files.html) |
@@ -114,6 +115,21 @@ A tool written for any design system takes its colours from seven CSS variables 
 Some design systems use their own words for their colours, such as a textile brand's Main, Accent, Supporting and Tertiary. These are [colour roles](/info/brand-studio.html#colour-roles-what-the-colours-are-called), and a tool needs no change for them. The design system says which role Lolly reads as each slot, so `--brand-primary` holds whichever role is read as the lead colour. A role that fills no slot is read by name only: no tool draws that role unless a person chooses it in a colour field. A pick stays linked to the role, and the template and hooks receive the role's colour for the piece's look and colourway, never the link.
 
 [Templates and rendering](/info/tool-rendering.html#design-system-colours-in-templates-and-styles) lists every variable, including each role's own `--brand-<id>`, and which token paints each one.
+
+<!--i:eti-layers-->
+## Kinds and rule tables
+
+A tool can cover a family of related jobs by declaring a `kind` select input first in `tool.json`, keeping the default kind identical to what existing links draw. Each kind states what it shows (`showIf`), what physical or screen measures it holds, how it reflows across shape classes (`tall`, `square`, `wide`, `banner`), and when it refuses rather than clipping.
+
+Every tool with a `kind` select must declare `"followsCanvasSize": true` under `render` (which requires `"engineVersion": "^1.293.0"` or newer) so the hook lays out from `ctx.canvasSize` at 96 CSS pixels per inch.
+
+Rule tables live in three places:
+
+1. **Shared tables** in `community/_shared/rules/` (`reading-distance.json`, `sign-sizes.json`, `shape-classes.json`, `sign-classes.json`).
+2. **The tool's own table** in `community/<id>/rules.json`, compiled into a `// === lolly:rules ===` region inside `hooks.js` by `node scripts/compile-tool-rules.ts` and checked for drift by `validate:catalog`.
+3. **The organisation's table** in the design system as an approved `tool-table` brand rule (`parameters: { table, rows }`), read by hooks through the optional `host.tokens?.rules?.({ kind: 'tool-table', toolId, mode })` method. Draft rules are never returned to hooks.
+
+Content that cannot fit inside the chosen trim or below the reading-distance floor always refuses and blocks export. A broken companion rule shows an input notice by default and blocks export only when an organisation marks the rule required and approved.
 
 <!--i:eti-search-->
 ## Find the part you need

@@ -58,6 +58,28 @@ function selectedBranch(error: ErrorObject, value: unknown): boolean {
   return error.keyword !== 'oneOf';
 }
 
+/** Rule kind for an organisation-supplied tool lookup table (plan 385 M3). */
+export const TOOL_TABLE_RULE_KIND = 'tool-table' as const;
+
+/** Validated parameters of a `tool-table` rule: a named table and its ordered rows. */
+export interface ToolTableRuleParams {
+  table: string;
+  rows: Array<Record<string, unknown>>;
+}
+
+/** Parse and validate `tool-table` parameters (`{ table, rows }`). Returns null when invalid. */
+export function toolTableParameters(parameters: unknown): ToolTableRuleParams | null {
+  if (!record(parameters)) return null;
+  const table = typeof parameters.table === 'string' ? parameters.table.trim() : '';
+  if (!table || !Array.isArray(parameters.rows)) return null;
+  const rowsList: Array<Record<string, unknown>> = [];
+  for (const row of parameters.rows) {
+    if (!record(row)) return null;
+    rowsList.push(row);
+  }
+  return { table, rows: rowsList };
+}
+
 /** Checks structure and local references only. An unreadable record is refused whole. */
 export function brandSystemReading(value: unknown): BrandSystemReading {
   if (value === undefined) return { state: 'absent', system: null, problems: [] };
@@ -93,6 +115,7 @@ export function brandSystemReading(value: unknown): BrandSystemReading {
       if (rule.kind === 'mark-use' && !markUseParameters(rule.parameters)) takes(`/rules/${i}/parameters`, 'mark patterns and an allowed communication list');
       if (rule.kind === 'companion' && !companionParameters(rule.parameters)) takes(`/rules/${i}/parameters`, 'communications, an if field and at least one needed field or line');
       if (rule.kind === 'element-limit' && !elementLimitParameters(rule.parameters)) takes(`/rules/${i}/parameters`, 'communications and a never list of link, phone or qr');
+      if (rule.kind === TOOL_TABLE_RULE_KIND && !toolTableParameters(rule.parameters)) takes(`/rules/${i}/parameters`, 'a non-empty table name and an array of row objects');
       if (rule.kind !== 'required-line') return;
       const parameters = requiredLineParameters(rule.parameters);
       if (!parameters) { takes(`/rules/${i}/parameters`, 'communications, a line id, text up to 500 characters and positive px and pt minimum sizes'); return; }

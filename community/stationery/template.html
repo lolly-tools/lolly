@@ -61,6 +61,28 @@
       {{#if footerLine}}<p class="st-footline">{{footerLine}}</p>{{/if}}
     </footer>
   </div>
+  {{/if}}{{#if isBadge}}
+  <div class="st-badge-inner">
+    <div class="st-mark">
+      {{#if hasLogo}}<img class="st-logo" src="{{logoUrl}}" alt="{{companyName}}">{{else}}<span class="st-wordmark">{{wordmark}}</span>{{/if}}
+    </div>
+    <div class="st-badge-person">
+      {{#if fullName}}<p class="st-badge-name">{{fullName}}</p>{{/if}}
+      {{#if jobTitleText}}<p class="st-role">{{jobTitleText}}</p>{{/if}}
+      {{#if companyName}}<p class="st-badge-org">{{companyName}}</p>{{/if}}
+    </div>
+  </div>
+  {{/if}}{{#if isSignature}}
+  <div class="st-sig-inner">
+    <div class="st-sig-mark">
+      {{#if hasLogo}}<img class="st-logo" src="{{logoUrl}}" alt="{{companyName}}">{{else}}<span class="st-wordmark">{{wordmark}}</span>{{/if}}
+    </div>
+    <div class="st-sig-body">
+      {{#if fullName}}<p class="st-sig-name">{{fullName}}</p>{{/if}}
+      {{#if jobTitleText}}<p class="st-role">{{jobTitleText}}</p>{{/if}}
+      {{#if footerLine}}<p class="st-sig-contact">{{footerLine}}</p>{{/if}}
+    </div>
+  </div>
   {{/if}}
 
   <div class="st-edge"></div>

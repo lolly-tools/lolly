@@ -33,6 +33,7 @@ import { inspectTokenDocument } from './token-inspect.ts';
 import { tokenSelectionKey } from './token-selection.ts';
 import { tokenAxesOf, tokenFamily } from './token-context.ts';
 import { createTokenSet, aliasPath } from './tokens.ts';
+import { tokenRulesOf } from './brand-rules.ts';
 import type { HostV1, TokenSet, TokenResolveOptions } from './bridge/host-v1.ts';
 
 // ── Wire protocol ────────────────────────────────────────────────────────────
@@ -376,6 +377,7 @@ export function createHookWorkerCore(port: HookWorkerPort, opts: HookWorkerCoreO
       themes: async () => ensure().themes(),
       ...(members.includes('axes') ? { axes: async () => tokenAxesOf(doc) } : {}),
       ...(members.includes('family') ? { family: async (role?: string, o: TokenResolveOptions = {}) => tokenFamily(doc, role, o, ensure) } : {}),
+      ...(members.includes('rules') ? { rules: async (filter?: { kind?: string; toolId?: string; mode?: string }) => tokenRulesOf(doc, filter) } : {}),
       colors: async (o = {}) => {
         const list = ensure(o).colors();
         if (!excl.size) return list;

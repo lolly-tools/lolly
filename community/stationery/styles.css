@@ -239,3 +239,64 @@
   .st-card .st-foot { flex-direction: column; align-items: flex-start; gap: calc(3cqmin * var(--content-space, 1)); }
   .st-card .st-contact { text-align: left; white-space: normal; }
 }
+
+/* Name badge and email signature pieces (plan 385 M7) */
+.st-badge-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7cqmin 8cqmin;
+}
+.st-badge-person {
+  display: flex;
+  flex-direction: column;
+  gap: 2cqmin;
+}
+.st-badge-name {
+  margin: 0;
+  font-size: 13cqmin;
+  font-weight: 700;
+  line-height: 1.08;
+  white-space: nowrap;
+  color: var(--st-ink);
+}
+.st-badge-org {
+  margin: 0;
+  font-size: 5cqmin;
+  font-weight: 600;
+  color: var(--st-accent);
+}
+
+.st-sig-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6cqmin;
+  padding: 6cqmin 8cqmin;
+}
+.st-sig-mark {
+  flex: none;
+  padding-right: 6cqmin;
+  border-right: 2px solid var(--st-accent);
+}
+.st-sig-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5cqmin;
+}
+.st-sig-name {
+  margin: 0;
+  font-size: 12cqmin;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--st-ink);
+}
+.st-sig-contact {
+  margin: 0;
+  font-size: 7cqmin;
+  color: var(--st-muted);
+}

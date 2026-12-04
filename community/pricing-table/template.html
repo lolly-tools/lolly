@@ -1,4 +1,4 @@
-<div class="pt-root pt-{{default layout "cards"}}{{#if hasButtons}} pt-hascta{{/if}}" data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" data-enter-seconds="{{surfaceEnterSeconds}}" data-curve="{{surfaceCurve}}" style="--content-space:{{surfaceSpacing}};--pt-ink:{{surfaceInk}};--pt-paper:{{surfaceGround}};--pt-accent:{{surfaceAccent}};--pt-on-accent:{{surfaceOnAccent}};--pt-card:{{surfacePanel}};--pt-edge:{{surfaceEdge}};--pt-muted:{{surfaceMuted}};--pt-tint:{{surfaceTint}}">
+<div class="pt-root pt-{{default layout "cards"}}{{#if hasButtons}} pt-hascta{{/if}}{{#if isStackedCards}} pt-stacked{{/if}}" data-content-surface data-kind="{{kind}}" data-shape="{{shapeClass}}" data-refused="{{refused}}" data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" data-enter-seconds="{{surfaceEnterSeconds}}" data-curve="{{surfaceCurve}}" style="--content-space:{{surfaceSpacing}};--pt-ink:{{surfaceInk}};--pt-paper:{{surfaceGround}};--pt-accent:{{surfaceAccent}};--pt-on-accent:{{surfaceOnAccent}};--pt-card:{{surfacePanel}};--pt-edge:{{surfaceEdge}};--pt-muted:{{surfaceMuted}};--pt-tint:{{surfaceTint}}">
   <div class="pt-stage" data-content-fit>
 
     <header class="pt-head" data-reveal>
@@ -6,8 +6,35 @@
       {{#if subheading}}<p class="pt-sub">{{subheading}}</p>{{/if}}
     </header>
 
-    {{#if error}}
+    {{#if refused}}
+    <p class="pt-note" role="alert">{{refusalReason}}</p>
+    {{else if error}}
     <p class="pt-note">{{error}}</p>
+    {{else if isStackedCards}}
+    <div class="pt-stack">
+      {{#each tiers}}
+      <article class="pt-stack-card{{#if highlighted}} pt-on{{/if}}">
+        <div class="pt-stack-head">
+          {{#if badge}}<span class="pt-badge">{{badge}}</span>{{/if}}
+          <span class="pt-name">{{name}}</span>
+          {{#if price}}<span class="pt-price">{{price}}</span>{{/if}}
+          {{#if tagline}}<span class="pt-tagline">{{tagline}}</span>{{/if}}
+        </div>
+        <ul class="pt-stack-list">
+          {{#each cells}}
+          <li class="pt-stack-row">
+            <span class="pt-stack-feat">{{arrow featureName}}</span>
+            <span class="pt-stack-val">
+              {{#if tick}}Included{{/if}}
+              {{#if cross}}No{{/if}}
+              {{#if isText}}{{arrow text}}{{/if}}
+            </span>
+          </li>
+          {{/each}}
+        </ul>
+      </article>
+      {{/each}}
+    </div>
     {{else}}
     <div class="pt-table" style="grid-template-columns:{{gridCols}}">
 
@@ -16,7 +43,7 @@
       <div data-reveal class="pt-tier{{#if highlighted}} pt-on{{/if}}">
         {{#if badge}}<span class="pt-badge">{{badge}}</span>{{/if}}
         <span class="pt-name">{{name}}</span>
-        <span class="pt-price">{{price}}</span>
+        {{#if price}}<span class="pt-price">{{price}}</span>{{/if}}
         {{#if tagline}}<span class="pt-tagline">{{tagline}}</span>{{/if}}
       </div>
       {{/each}}
@@ -43,6 +70,7 @@
 
     </div>
     {{/if}}
+    {{#if footnoteText}}<footer class="pt-footnote">{{footnoteText}}</footer>{{/if}}
 
   </div>
   {{#unless (eq motion "none")}}<button type="button" data-content-play data-export-hide>Play motion</button>{{/unless}}

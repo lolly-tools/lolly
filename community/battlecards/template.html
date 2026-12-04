@@ -1,5 +1,34 @@
-<div class="bc-card {{#if (eq orientation "portrait")}}is-portrait{{/if}}"
-     data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" style="{{#if surfaceAccentText}}--content-accent-text:{{surfaceAccentText}};{{/if}}--content-space:{{surfaceSpacing}};--bc-accent: {{surfaceAccent}}; --bc-bg: {{surfaceGround}}; --bc-ink: {{surfaceInk}};">
+{{#if refused}}
+<div class="bc-card bc-refused" data-content-surface data-kind="{{kind}}" data-refused="true" style="--bc-accent: {{surfaceAccent}}; --bc-bg: {{surfaceGround}}; --bc-ink: {{surfaceInk}};">
+  <div class="bc-refused-inner" role="alert">
+    <h1 class="bc-refused-title">Card layout cannot fit</h1>
+    <p class="bc-refused-body">{{refusalReason}}</p>
+  </div>
+</div>
+{{else if isNupSheet}}
+<div class="bc-sheet" data-content-surface data-kind="{{kind}}" data-shape="{{shapeClass}}" data-nup="true"
+     style="width: {{sheetWpx}}px; height: {{sheetHpx}}px; aspect-ratio: {{sheetWpx}} / {{sheetHpx}}; --bc-accent: {{surfaceAccent}}; --bc-bg: {{surfaceGround}}; --bc-ink: {{surfaceInk}}; --bc-muted: {{surfaceMuted}}; --bc-edge: {{surfaceEdge}};">
+  {{#each nupCards}}
+    <div class="bc-nup-card bc-kind-{{../kind}} bc-shape-{{../shapeClass}}"
+         style="left: {{x}}px; top: {{y}}px; width: {{w}}px; height: {{h}}px; padding: {{../cardPadPx}}px;">
+      {{#if ../cropMarks}}
+        <span class="bc-crop bc-crop-tl"></span>
+        <span class="bc-crop bc-crop-tr"></span>
+        <span class="bc-crop bc-crop-bl"></span>
+        <span class="bc-crop bc-crop-br"></span>
+      {{/if}}
+      <div class="bc-nup-title">{{title}}</div>
+      <div class="bc-nup-fields">
+        {{#each fields}}
+          <div class="bc-nup-field"><span class="bc-nup-label">{{label}}:</span> <span class="bc-nup-val">{{value}}</span></div>
+        {{/each}}
+      </div>
+    </div>
+  {{/each}}
+</div>
+{{else}}
+<div class="bc-card bc-kind-{{kind}} bc-shape-{{shapeClass}} {{#if (eq orientation "portrait")}}is-portrait{{/if}}"
+     data-content-surface data-kind="{{kind}}" data-shape="{{shapeClass}}" data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" style="{{#if surfaceAccentText}}--content-accent-text:{{surfaceAccentText}};{{/if}}--content-space:{{surfaceSpacing}};--bc-accent: {{surfaceAccent}}; --bc-bg: {{surfaceGround}}; --bc-ink: {{surfaceInk}};">
   <div class="bc-inner">
     <header class="bc-head">
       <span class="bc-deck">{{default title "Battlecards"}}</span>
@@ -149,3 +178,4 @@
   })();
   </script>
 </div>{{#if surfaceAccentText}}<style>.bc-deck, .bc-field-label, .bc-field-value a { color: var(--content-accent-text, var(--bc-accent)); }</style>{{/if}}
+{{/if}}

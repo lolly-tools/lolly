@@ -49,14 +49,135 @@ function brandLogoWarning(missing) {
  * notice explains how to add a logo or turn the logo off.
  */
 
-// Every piece, in millimetres. Landscape for the card and the slip, portrait
-// for the letterhead. Keys are the `piece` values and must stay in step with
-// the manifest's option list (tests/stationery.test.ts pins them together).
+// === lolly:rules - generated from community/stationery/rules.json; edit rules.json and run node scripts/compile-tool-rules.ts ===
+var TOOL_RULES = {
+  "version": 1,
+  "uses": [
+    "shape-classes"
+  ],
+  "shared": {
+    "shape-classes": {
+      "version": 1,
+      "description": "Canvas shape classes chosen from width divided by height.",
+      "classes": [
+        {
+          "id": "tall",
+          "maxAspect": 0.85
+        },
+        {
+          "id": "square",
+          "minAspect": 0.85,
+          "maxAspect": 1.2
+        },
+        {
+          "id": "wide",
+          "minAspect": 1.2,
+          "maxAspect": 2.2
+        },
+        {
+          "id": "banner",
+          "minAspect": 2.2
+        }
+      ]
+    }
+  },
+  "kinds": {
+    "business-card-front": {
+      "trim": {
+        "width": 85,
+        "height": 55,
+        "unit": "mm"
+      },
+      "holds": {
+        "trim": true,
+        "oneLineName": false
+      }
+    },
+    "business-card-back": {
+      "trim": {
+        "width": 85,
+        "height": 55,
+        "unit": "mm"
+      },
+      "holds": {
+        "trim": true,
+        "oneLineName": false
+      }
+    },
+    "letterhead": {
+      "trim": {
+        "width": 210,
+        "height": 297,
+        "unit": "mm"
+      },
+      "holds": {
+        "trim": true,
+        "oneLineName": false
+      }
+    },
+    "comp-slip": {
+      "trim": {
+        "width": 210,
+        "height": 99,
+        "unit": "mm"
+      },
+      "holds": {
+        "trim": true,
+        "oneLineName": false
+      }
+    },
+    "name-badge": {
+      "trim": {
+        "width": 90,
+        "height": 60,
+        "unit": "mm"
+      },
+      "holds": {
+        "trim": true,
+        "oneLineName": true,
+        "minNamePx": 12
+      },
+      "overflow": {
+        "fullName": [
+          "shrink",
+          "refuse"
+        ]
+      }
+    },
+    "email-signature": {
+      "trim": {
+        "width": 600,
+        "height": 180,
+        "unit": "px"
+      },
+      "holds": {
+        "trim": true,
+        "oneLineName": true,
+        "minNamePx": 12
+      },
+      "overflow": {
+        "fullName": [
+          "shrink",
+          "refuse"
+        ]
+      }
+    }
+  }
+};
+// === /lolly:rules ===
+
+var PX_PER_MM = 96 / 25.4;
+var _lastRefusal = '';
+
+// Every piece, in millimetres (or px for screen pieces). Keys are the `piece`
+// values and must stay in step with the manifest's option list.
 var PIECES = {
   'business-card-front': { w: 85, h: 55, unit: 'mm', kind: 'card', face: 'front' },
   'business-card-back': { w: 85, h: 55, unit: 'mm', kind: 'card', face: 'back' },
   letterhead: { w: 210, h: 297, unit: 'mm', kind: 'letterhead', face: 'front' },
   'comp-slip': { w: 210, h: 99, unit: 'mm', kind: 'slip', face: 'front' },
+  'name-badge': { w: 90, h: 60, unit: 'mm', kind: 'badge', face: 'front' },
+  'email-signature': { w: 600, h: 180, unit: 'px', kind: 'signature', face: 'front' },
 };
 
 var DEFAULT_PIECE = 'business-card-front';
@@ -203,6 +324,8 @@ async function _build(args) {
     isBack: isBack,
     isLetterhead: piece.kind === 'letterhead',
     isSlip: piece.kind === 'slip',
+    isBadge: piece.kind === 'badge',
+    isSignature: piece.kind === 'signature',
     trimW: piece.w,
     trimH: piece.h,
     trimUnit: piece.unit,
@@ -248,6 +371,40 @@ async function _build(args) {
   out.logoUrl = wantLogo ? await brandLogoUrl(reversed, isBack) : '';
   out._logoWarning = brandLogoWarning(wantLogo && !out.logoUrl);
   out.hasLogo = Boolean(out.logoUrl);
+
+  var pieceRule = (TOOL_RULES.kinds && TOOL_RULES.kinds[pieceId]) || {};
+  var holds = pieceRule.holds || {};
+  var trimWpx = piece.unit === 'mm' ? piece.w * PX_PER_MM : piece.w;
+  var trimHpx = piece.unit === 'mm' ? piece.h * PX_PER_MM : piece.h;
+  var nameFitsOneLine = true;
+  var refused = false;
+  var refusalReason = '';
+  if (holds.oneLineName && fullName) {
+    var minNamePx = typeof holds.minNamePx === 'number' ? holds.minNamePx : 12;
+    var availWpx = Math.max(1, trimWpx * (piece.kind === 'signature' ? 0.62 : 0.84));
+    var neededWpx = fullName.length * minNamePx * 0.56;
+    if (neededWpx > availWpx + 0.5) {
+      nameFitsOneLine = false;
+      refused = true;
+      refusalReason = 'Name "' + fullName + '" cannot fit on one line inside the ' + piece.w + ' × ' + piece.h + ' ' + piece.unit + ' trim at the ' + minNamePx + ' px minimum size. Shorten the name or choose a larger piece.';
+      out.error = refusalReason;
+    }
+  }
+  _lastRefusal = refusalReason;
+  out.refused = refused;
+  out.refusalReason = refusalReason;
+  out.stationeryMetricsJson = JSON.stringify({
+    pieceId: pieceId,
+    pieceKind: piece.kind,
+    trimW: piece.w,
+    trimH: piece.h,
+    trimUnit: piece.unit,
+    trimWidthPx: Math.round(trimWpx * 100) / 100,
+    trimHeightPx: Math.round(trimHpx * 100) / 100,
+    nameFitsOneLine: nameFitsOneLine,
+    refused: refused,
+    refusalReason: refusalReason,
+  });
   return out;
 }
 
@@ -275,16 +432,24 @@ function onInput({ model }) {
   return surfaceRender(model);
 }
 
+function beforeExport() {
+  if (_lastRefusal) throw new Error(_lastRefusal);
+}
+
 async function surfaceRender(model) {
   var values = _args(model);
   var piece = PIECES[values.piece] || PIECES[DEFAULT_PIECE];
   var palette = await toolSurface(Object.assign({}, values, { ground: values.ground === "piece" ? (piece.face === "back" ? "lead" : "tint") : values.ground }), { ink: "color" }, model);
   values = Object.assign({}, values, { background: palette.surfacePaper, color: palette.surfaceInk, _surfacePaper: palette.surfacePaper, _surfaceInk: palette.surfaceInk });
   var result = await compute(values);
+  var notices = Object.assign({}, palette.inputNotices || {});
+  if (result.refused && result.refusalReason) {
+    notices.lastname = { tone: 'error', text: result.refusalReason };
+  }
   if (palette.surfaceAccentText) {
     Object.assign(result, { inkColor: palette.surfaceInk, paperColor: palette.surfaceGround, accentColor: palette.surfaceAccent, mutedColor: palette.surfaceMuted, ruleColor: palette.surfaceEdge });
   }
-  return Object.assign(result, palette);
+  return Object.assign(result, palette, { inputNotices: notices });
 }
 
 // === lolly:shared tool-surface - generated from community/_shared/tool-surface.js; edit there and run pnpm run sync:shared ===

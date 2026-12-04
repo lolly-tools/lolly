@@ -30,7 +30,7 @@
   },
   "$defs": {
     "purpose": {
-      "enum": ["announce", "compare", "demonstrate", "direct", "explain", "identify", "invite", "offer", "present", "promote", "recognise", "report", "schedule"]
+      "enum": ["announce", "compare", "demonstrate", "direct", "explain", "identify", "invite", "offer", "present", "promote", "recognise", "report", "schedule", "warn"]
     },
     "fit": { "enum": ["declared", "option", "follows", "natural"] },
     "status": { "enum": ["ready", "needs-content", "refused"] },
@@ -59,7 +59,7 @@
           }
         },
         "rulesVersion": { "type": "string" },
-        "vocabularyVersion": { "const": 2 }
+        "vocabularyVersion": { "const": 3 }
       }
     },
     "coded": {

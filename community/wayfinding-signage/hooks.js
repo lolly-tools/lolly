@@ -13,7 +13,8 @@ var TOOL_RULES = {
   "uses": [
     "reading-distance",
     "sign-sizes",
-    "shape-classes"
+    "shape-classes",
+    "sign-classes"
   ],
   "shared": {
     "reading-distance": {
@@ -202,6 +203,53 @@ var TOOL_RULES = {
           "minAspect": 2.2
         }
       ]
+    },
+    "sign-classes": {
+      "version": 1,
+      "source": "ISO 3864-1 geometric shapes and safety colours",
+      "disclaimer": "Supplies frame shape and class colour only. Organisations supply their own approved symbols and wording; Lolly checks no safety standard.",
+      "classes": [
+        {
+          "id": "warning",
+          "label": "Warning (yellow triangle)",
+          "shape": "triangle",
+          "fill": "#f5c400",
+          "ink": "#111111",
+          "border": "#111111"
+        },
+        {
+          "id": "mandatory",
+          "label": "Mandatory action (blue circle)",
+          "shape": "circle",
+          "fill": "#005eb8",
+          "ink": "#ffffff",
+          "border": "#005eb8"
+        },
+        {
+          "id": "prohibition",
+          "label": "Prohibition (red ring)",
+          "shape": "ring-slash",
+          "fill": "#ffffff",
+          "ink": "#111111",
+          "border": "#d91e18"
+        },
+        {
+          "id": "safe-condition",
+          "label": "Safe condition (green square)",
+          "shape": "square",
+          "fill": "#007a3d",
+          "ink": "#ffffff",
+          "border": "#007a3d"
+        },
+        {
+          "id": "fire",
+          "label": "Fire equipment (red square)",
+          "shape": "square",
+          "fill": "#d91e18",
+          "ink": "#ffffff",
+          "border": "#d91e18"
+        }
+      ]
     }
   },
   "kinds": {
@@ -371,6 +419,167 @@ var TOOL_RULES = {
           "refuse"
         ]
       }
+    },
+    "price": {
+      "order": [
+        "header",
+        "item",
+        "price",
+        "unitPrice",
+        "dates",
+        "legal"
+      ],
+      "companions": [
+        {
+          "if": "priceDollars",
+          "needs": [
+            "validFrom",
+            "validTo"
+          ]
+        }
+      ],
+      "shapes": {
+        "tall": "item-over-price",
+        "square": "item-over-price",
+        "wide": "item-beside-price",
+        "banner": "item-beside-price"
+      },
+      "holds": {
+        "price": "reading-distance",
+        "legal": {
+          "minMm": null
+        }
+      },
+      "overflow": {
+        "item": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ],
+        "price": [
+          "shrink",
+          "refuse"
+        ],
+        "legal": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ]
+      }
+    },
+    "promotion": {
+      "order": [
+        "header",
+        "promoTag",
+        "promoHeadline",
+        "promoDetail",
+        "dates",
+        "legal"
+      ],
+      "shapes": {
+        "tall": "item-over-price",
+        "square": "item-over-price",
+        "wide": "item-beside-price",
+        "banner": "item-beside-price"
+      },
+      "holds": {
+        "promoHeadline": "reading-distance",
+        "legal": {
+          "minMm": null
+        }
+      },
+      "overflow": {
+        "promoHeadline": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ],
+        "promoDetail": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ],
+        "legal": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ]
+      }
+    },
+    "funded-project": {
+      "order": [
+        "header",
+        "projectTitle",
+        "projectSummary",
+        "projectCompletion",
+        "cofunders"
+      ],
+      "shapes": {
+        "tall": "stack",
+        "square": "stack",
+        "wide": "two-column",
+        "banner": "two-column"
+      },
+      "tables": {
+        "partner-presence": [
+          {
+            "when": {
+              "shareAtLeast": 0.1
+            },
+            "show": "logo"
+          },
+          {
+            "show": "name"
+          }
+        ]
+      },
+      "holds": {
+        "projectTitle": "reading-distance",
+        "projectSummary": "reading-distance"
+      },
+      "overflow": {
+        "projectTitle": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ],
+        "projectSummary": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ]
+      }
+    },
+    "safety-notice": {
+      "order": [
+        "header",
+        "safetyFrame",
+        "heading",
+        "safetyMessage",
+        "contact"
+      ],
+      "shapes": {
+        "tall": "symbol-over-message",
+        "square": "symbol-over-message",
+        "wide": "symbol-beside-message",
+        "banner": "symbol-beside-message"
+      },
+      "holds": {
+        "heading": "reading-distance",
+        "safetyMessage": "reading-distance"
+      },
+      "overflow": {
+        "heading": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ],
+        "safetyMessage": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ]
+      }
     }
   }
 };
@@ -380,6 +589,7 @@ var PX_PER_MM = 96 / 25.4;
 var MANIFEST_DEFAULT_W = 1240;
 var MANIFEST_DEFAULT_H = 1754;
 var _lastRefusal = '';
+var _lastRuleBlock = '';
 var _measureCache = Object.create(null);
 
 var GLYPHS = {
@@ -644,6 +854,51 @@ function buildRefusalMessage(kind, floor, nextSizeLabel) {
   return base + ' Shorten the text or reduce the reading distance.';
 }
 
+async function readApprovedRules(filter) {
+  if (typeof host === 'undefined' || !host || !host.tokens || typeof host.tokens.rules !== 'function') return [];
+  try {
+    var list = await host.tokens.rules(filter);
+    return Array.isArray(list) ? list : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function splitPriceText(raw) {
+  var text = String(raw || '').trim();
+  if (!text) return { currency: '', whole: '', cents: '' };
+  var m = /^([^\d.,\s]*)\s*(\d[\d,\s]*)(?:\.(\d+))?(.*)$/.exec(text);
+  if (!m) return { currency: '', whole: text, cents: '' };
+  var tail = (m[4] || '').trim();
+  return {
+    currency: (m[1] || '').trim(),
+    whole: (m[2] || '').trim() + (tail && !m[3] ? tail : ''),
+    cents: m[3] ? ('.' + m[3] + tail) : ''
+  };
+}
+
+function evaluateTableRow(rows, fact) {
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    if (!row || typeof row !== 'object') continue;
+    var when = row.when;
+    if (!when || typeof when !== 'object') return row;
+    var ok = true;
+    if (typeof when.shareAtLeast === 'number' && !(fact.share >= when.shareAtLeast)) ok = false;
+    if (typeof when.shareBelow === 'number' && !(fact.share < when.shareBelow)) ok = false;
+    if (ok) return row;
+  }
+  return null;
+}
+
+function findSafetyClass(id) {
+  var list = (TOOL_RULES.shared && TOOL_RULES.shared['sign-classes'] && TOOL_RULES.shared['sign-classes'].classes) || [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id === id) return list[i];
+  }
+  return list[0] || { id: 'warning', label: 'Warning', shape: 'triangle', fill: '#f5c400', ink: '#111111', border: '#111111' };
+}
+
 async function computeSign(inputs, palette, canvasSize) {
   var kindKeys = (TOOL_RULES.kinds && Object.keys(TOOL_RULES.kinds)) || ['direction', 'notice', 'hours', 'room', 'aisle'];
   var kind = (typeof inputs.kind === 'string' && kindKeys.indexOf(inputs.kind) !== -1) ? inputs.kind : 'direction';
@@ -705,6 +960,9 @@ async function computeSign(inputs, palette, canvasSize) {
   var contactPx = 0;
   var codePx = 0;
   var detailPx = 0;
+  var pricePx = 0;
+  var legalPx = 0;
+  var safetyFramePx = Math.max(48, Math.round(minDim * 0.16));
 
   var directionsOut = [];
   var directionColumns = 1;
@@ -715,6 +973,24 @@ async function computeSign(inputs, palette, canvasSize) {
   var roomDetailLines = [];
   var aisleCodeText = '';
   var aisleItemsOut = [];
+  var priceItemText = '';
+  var priceParts = { currency: '', whole: '', cents: '' };
+  var unitPriceText = '';
+  var datesText = '';
+  var legalText = '';
+  var promoTagText = '';
+  var promoHeadlineText = '';
+  var promoDetailLines = [];
+  var projectTitleText = '';
+  var projectSummaryLines = [];
+  var projectCompletionText = '';
+  var cofundersOut = [];
+  var safetyClassObj = findSafetyClass(inputs.safetyClass || 'warning');
+  var safetyHeadingText = '';
+  var safetyMessageLines = [];
+  var ruleBlocked = false;
+  var ruleBlockReason = '';
+  var extraNotices = {};
 
   var isSplit = (shapeClass === 'wide' || shapeClass === 'banner') && kind !== 'direction';
   var leftColW = isSplit ? Math.floor((innerW - gapPx * 1.5) * 0.38) : innerW;
@@ -1009,11 +1285,236 @@ async function computeSign(inputs, palette, canvasSize) {
       }
       textSizesPx.aisleItems = round2(bodyPx);
     }
+  } else if (kind === 'price') {
+    priceItemText = typeof inputs.priceItem === 'string' && inputs.priceItem.trim() ? inputs.priceItem.trim() : (heading || 'Featured item');
+    var rawPrice = typeof inputs.priceDollars === 'string' ? inputs.priceDollars.trim() : '';
+    priceParts = splitPriceText(rawPrice);
+    unitPriceText = typeof inputs.unitPrice === 'string' ? inputs.unitPrice.trim() : '';
+    var validFrom = typeof inputs.validFrom === 'string' ? inputs.validFrom.trim() : '';
+    var validTo = typeof inputs.validTo === 'string' ? inputs.validTo.trim() : '';
+    if (validFrom && validTo) datesText = 'Valid ' + validFrom + ' to ' + validTo;
+    else if (validFrom) datesText = 'Valid from ' + validFrom;
+    else if (validTo) datesText = 'Valid until ' + validTo;
+    legalText = typeof inputs.legalLine === 'string' ? inputs.legalLine.trim() : '';
+
+    if (rawPrice && (!validFrom || !validTo)) {
+      var priceRules = await readApprovedRules({ toolId: 'wayfinding-signage', mode: 'price' });
+      var companionRequired = priceRules.some(function (r) {
+        if (r.requirement !== 'required') return false;
+        if (r.kind === 'companion') return true;
+        return r.kind === 'tool-table' && r.parameters && r.parameters.table === 'companions';
+      });
+      var companionMsg = 'A price requires valid-from and valid-to dates.';
+      var tone = companionRequired ? 'error' : 'warning';
+      if (!validFrom) extraNotices.validFrom = { tone: tone, text: companionMsg };
+      if (!validTo) extraNotices.validTo = { tone: tone, text: companionMsg };
+      if (companionRequired) {
+        ruleBlocked = true;
+        ruleBlockReason = companionMsg;
+      }
+    }
+
+    var pLeadW = isSplit ? leftColW : innerW;
+    var pLeadH = isSplit ? contentAvailH : Math.max(minTextPx * 1.4, contentAvailH * 0.30);
+    var itemFit = await fitTextBlock(priceItemText, pLeadW, pLeadH, Math.max(minTextPx * 1.2, minDim * 0.085), minTextPx, 1.12, measureWidth, true);
+    if (!itemFit.fits) refused = true;
+    headingPx = itemFit.fontPx;
+    textSizesPx.item = round2(headingPx);
+
+    var pMainW = isSplit ? rightColW : innerW;
+    var pMainH = isSplit ? contentAvailH : Math.max(1, contentAvailH - itemFit.usedHeight - gapPx);
+    var footerReserve = 0;
+    if (legalText) {
+      var legalFit = await fitTextBlock(legalText, pMainW, Math.max(minTextPx * 2.2, pMainH * 0.22), Math.max(minTextPx, minDim * 0.032), minTextPx, 1.25, measureWidth, true);
+      if (!legalFit.fits) refused = true;
+      legalPx = legalFit.fontPx;
+      textSizesPx.legal = round2(legalPx);
+      footerReserve += legalFit.usedHeight + gapPx * 0.5;
+    }
+    if (datesText) {
+      var datesFit = await fitTextBlock(datesText, pMainW, Math.max(minTextPx * 1.8, pMainH * 0.16), Math.max(minTextPx, minDim * 0.036), minTextPx, 1.25, measureWidth, true);
+      if (!datesFit.fits) refused = true;
+      contactPx = datesFit.fontPx;
+      textSizesPx.dates = round2(contactPx);
+      footerReserve += datesFit.usedHeight + gapPx * 0.5;
+    }
+    if (unitPriceText) {
+      var unitFit = await fitTextBlock(unitPriceText, pMainW, Math.max(minTextPx * 1.6, pMainH * 0.16), Math.max(minTextPx, minDim * 0.04), minTextPx, 1.25, measureWidth, true);
+      if (!unitFit.fits) refused = true;
+      detailPx = unitFit.fontPx;
+      textSizesPx.unitPrice = round2(detailPx);
+      footerReserve += unitFit.usedHeight + gapPx * 0.5;
+    }
+    if (rawPrice) {
+      var priceAvailH = Math.max(1, pMainH - footerReserve);
+      var priceFit = await fitTextBlock(rawPrice, pMainW, priceAvailH, Math.max(minTextPx * 1.6, minDim * 0.20), minTextPx, 1.05, measureWidth, false);
+      if (!priceFit.fits) refused = true;
+      pricePx = priceFit.fontPx;
+      textSizesPx.price = round2(pricePx);
+    }
+  } else if (kind === 'promotion') {
+    promoTagText = typeof inputs.promoTag === 'string' ? inputs.promoTag.trim() : '';
+    promoHeadlineText = typeof inputs.promoHeadline === 'string' && inputs.promoHeadline.trim() ? inputs.promoHeadline.trim() : (heading || 'Special offer');
+    var promoDetailRaw = typeof inputs.promoDetail === 'string' ? inputs.promoDetail.trim() : '';
+    var pFrom = typeof inputs.validFrom === 'string' ? inputs.validFrom.trim() : '';
+    var pTo = typeof inputs.validTo === 'string' ? inputs.validTo.trim() : '';
+    if (pFrom && pTo) datesText = 'Valid ' + pFrom + ' to ' + pTo;
+    else if (pFrom) datesText = 'Valid from ' + pFrom;
+    else if (pTo) datesText = 'Valid until ' + pTo;
+    legalText = typeof inputs.legalLine === 'string' ? inputs.legalLine.trim() : '';
+
+    var prLeadW = isSplit ? leftColW : innerW;
+    var prLeadH = isSplit ? contentAvailH : Math.max(minTextPx * 1.5, contentAvailH * 0.36);
+    var tagReserve = 0;
+    if (promoTagText) {
+      var tagFit = await fitTextBlock(promoTagText, prLeadW, Math.max(minTextPx * 1.5, prLeadH * 0.28), Math.max(minTextPx, minDim * 0.038), minTextPx, 1.2, measureWidth, false);
+      if (!tagFit.fits) refused = true;
+      detailPx = tagFit.fontPx;
+      textSizesPx.promoTag = round2(detailPx);
+      tagReserve = tagFit.usedHeight + gapPx * 0.5;
+    }
+    var prHeadFit = await fitTextBlock(promoHeadlineText, prLeadW, Math.max(1, prLeadH - tagReserve), Math.max(minTextPx * 1.3, minDim * 0.095), minTextPx, 1.12, measureWidth, true);
+    if (!prHeadFit.fits) refused = true;
+    headingPx = prHeadFit.fontPx;
+    textSizesPx.promoHeadline = round2(headingPx);
+
+    var prMainW = isSplit ? rightColW : innerW;
+    var prMainH = isSplit ? contentAvailH : Math.max(1, contentAvailH - prHeadFit.usedHeight - tagReserve - gapPx);
+    var prFooter = 0;
+    if (legalText) {
+      var prLegalFit = await fitTextBlock(legalText, prMainW, Math.max(minTextPx * 2.2, prMainH * 0.24), Math.max(minTextPx, minDim * 0.032), minTextPx, 1.25, measureWidth, true);
+      if (!prLegalFit.fits) refused = true;
+      legalPx = prLegalFit.fontPx;
+      textSizesPx.legal = round2(legalPx);
+      prFooter += prLegalFit.usedHeight + gapPx * 0.5;
+    }
+    if (datesText) {
+      var prDatesFit = await fitTextBlock(datesText, prMainW, Math.max(minTextPx * 1.8, prMainH * 0.18), Math.max(minTextPx, minDim * 0.036), minTextPx, 1.25, measureWidth, true);
+      if (!prDatesFit.fits) refused = true;
+      contactPx = prDatesFit.fontPx;
+      textSizesPx.dates = round2(contactPx);
+      prFooter += prDatesFit.usedHeight + gapPx * 0.5;
+    }
+    if (promoDetailRaw) {
+      var prBodyFit = await fitTextBlock(promoDetailRaw, prMainW, Math.max(1, prMainH - prFooter), Math.max(minTextPx, minDim * 0.052), minTextPx, 1.3, measureWidth, true);
+      if (!prBodyFit.fits) refused = true;
+      bodyPx = prBodyFit.fontPx;
+      promoDetailLines = prBodyFit.lines;
+      textSizesPx.promoDetail = round2(bodyPx);
+    }
+  } else if (kind === 'funded-project') {
+    projectTitleText = typeof inputs.projectTitle === 'string' && inputs.projectTitle.trim() ? inputs.projectTitle.trim() : (heading || 'Funded project');
+    var summaryRaw = typeof inputs.projectSummary === 'string' ? inputs.projectSummary.trim() : '';
+    projectCompletionText = typeof inputs.projectCompletion === 'string' ? inputs.projectCompletion.trim() : '';
+
+    var tableRules = await readApprovedRules({ kind: 'tool-table', toolId: 'wayfinding-signage', mode: 'funded-project' });
+    var presenceRows = (kindRule.tables && kindRule.tables['partner-presence']) || [
+      { when: { shareAtLeast: 0.1 }, show: 'logo' },
+      { show: 'name' }
+    ];
+    for (var tr = 0; tr < tableRules.length; tr++) {
+      var params = tableRules[tr].parameters;
+      if (params && params.table === 'partner-presence' && Array.isArray(params.rows)) {
+        presenceRows = params.rows;
+        break;
+      }
+    }
+    for (var sr = 0; sr < tableRules.length; sr++) {
+      var sp = tableRules[sr].parameters;
+      if (tableRules[sr].requirement === 'required' && sp && sp.table === 'listed-sizes' && Array.isArray(sp.rows)) {
+        var listed = sp.rows.some(function (row) {
+          return row && (row.size === sizeSpec.id || (Number(row.widthMm) === sizeSpec.width && Number(row.heightMm) === sizeSpec.height));
+        });
+        if (!listed) {
+          ruleBlocked = true;
+          ruleBlockReason = 'This funded-project sign size is not in the design system listed-sizes table.';
+          extraNotices.size = { tone: 'error', text: ruleBlockReason };
+        }
+      }
+    }
+
+    var rawCofunders = Array.isArray(inputs.cofunders) ? inputs.cofunders : [];
+    cofundersOut = rawCofunders
+      .filter(function (c) { return c && typeof c.name === 'string' && c.name.trim(); })
+      .map(function (c) {
+        var share = Number(c.share);
+        if (!Number.isFinite(share)) share = 0;
+        var matched = evaluateTableRow(presenceRows, { share: share });
+        var display = (matched && matched.show === 'logo') ? 'logo' : 'name';
+        var logoUrl = (display === 'logo' && c.logo && typeof c.logo === 'object' && typeof c.logo.url === 'string') ? c.logo.url : '';
+        return {
+          name: c.name.trim(),
+          share: share,
+          display: display,
+          showLogo: display === 'logo',
+          logoUrl: logoUrl
+        };
+      });
+
+    var fpLeadW = isSplit ? leftColW : innerW;
+    var fpLeadH = isSplit ? contentAvailH : Math.max(minTextPx * 1.5, contentAvailH * 0.34);
+    var compReserve = 0;
+    if (projectCompletionText) {
+      var compFit = await fitTextBlock(projectCompletionText, fpLeadW, Math.max(minTextPx * 1.6, fpLeadH * 0.30), Math.max(minTextPx, minDim * 0.038), minTextPx, 1.25, measureWidth, true);
+      if (!compFit.fits) refused = true;
+      detailPx = compFit.fontPx;
+      textSizesPx.projectCompletion = round2(detailPx);
+      compReserve = compFit.usedHeight + gapPx * 0.5;
+    }
+    var fpHeadFit = await fitTextBlock(projectTitleText, fpLeadW, Math.max(1, fpLeadH - compReserve), Math.max(minTextPx * 1.2, minDim * 0.085), minTextPx, 1.12, measureWidth, true);
+    if (!fpHeadFit.fits) refused = true;
+    headingPx = fpHeadFit.fontPx;
+    textSizesPx.projectTitle = round2(headingPx);
+
+    var fpMainW = isSplit ? rightColW : innerW;
+    var fpMainH = isSplit ? contentAvailH : Math.max(1, contentAvailH - fpHeadFit.usedHeight - compReserve - gapPx);
+    var cofunderReserve = cofundersOut.length > 0 ? Math.max(minTextPx * 2.2, Math.min(fpMainH * 0.32, minDim * 0.14)) + gapPx : 0;
+    if (cofundersOut.length > 0) {
+      contactPx = Math.max(minTextPx, Math.min(minDim * 0.036, cofunderReserve * 0.35));
+      textSizesPx.cofunders = round2(contactPx);
+    }
+    if (summaryRaw) {
+      var fpSumFit = await fitTextBlock(summaryRaw, fpMainW, Math.max(1, fpMainH - cofunderReserve), Math.max(minTextPx, minDim * 0.05), minTextPx, 1.3, measureWidth, true);
+      if (!fpSumFit.fits) refused = true;
+      bodyPx = fpSumFit.fontPx;
+      projectSummaryLines = fpSumFit.lines;
+      textSizesPx.projectSummary = round2(bodyPx);
+    }
+  } else if (kind === 'safety-notice') {
+    safetyHeadingText = heading || safetyClassObj.label.split(' (')[0];
+    var safetyMsgRaw = typeof inputs.safetyMessage === 'string' ? inputs.safetyMessage.trim() : '';
+    contactText = typeof inputs.contact === 'string' ? inputs.contact.trim() : '';
+    safetyFramePx = Math.max(52, Math.round(minDim * (isSplit ? 0.22 : 0.18)));
+
+    var snContactReserve = 0;
+    if (contactText) {
+      var snContactFit = await fitTextBlock(contactText, isSplit ? rightColW : innerW, Math.max(minTextPx * 2.2, contentAvailH * 0.18), Math.max(minTextPx, minDim * 0.036), minTextPx, 1.25, measureWidth, true);
+      if (!snContactFit.fits) refused = true;
+      contactPx = snContactFit.fontPx;
+      textSizesPx.contact = round2(contactPx);
+      snContactReserve = snContactFit.usedHeight + gapPx;
+    }
+
+    var snLeadW = isSplit ? leftColW : innerW;
+    var snLeadH = isSplit ? Math.max(1, contentAvailH - safetyFramePx - gapPx) : Math.max(minTextPx * 1.4, contentAvailH * 0.24);
+    var snHeadFit = await fitTextBlock(safetyHeadingText, snLeadW, snLeadH, Math.max(minTextPx * 1.2, minDim * 0.08), minTextPx, 1.12, measureWidth, true);
+    if (!snHeadFit.fits) refused = true;
+    headingPx = snHeadFit.fontPx;
+    textSizesPx.heading = round2(headingPx);
+
+    var snMainW = isSplit ? rightColW : innerW;
+    var snMainH = isSplit ? Math.max(1, contentAvailH - snContactReserve) : Math.max(1, contentAvailH - safetyFramePx - snHeadFit.usedHeight - gapPx * 2 - snContactReserve);
+    var snBodyFit = await fitTextBlock(safetyMsgRaw, snMainW, snMainH, Math.max(minTextPx, minDim * 0.055), minTextPx, 1.3, measureWidth, true);
+    if (!snBodyFit.fits) refused = true;
+    bodyPx = snBodyFit.fontPx;
+    safetyMessageLines = snBodyFit.lines;
+    if (bodyPx > 0) textSizesPx.safetyMessage = round2(bodyPx);
   }
 
   var nextSizeLabel = refused ? nextLargerSizeLabel(canvasW, canvasH, isDigitalDisplay) : '';
   var refusalReason = refused ? buildRefusalMessage(kind, floor, nextSizeLabel) : '';
   _lastRefusal = refusalReason;
+  _lastRuleBlock = ruleBlockReason;
 
   var textSizesMm = {};
   if (!isDigitalDisplay) {
@@ -1023,7 +1524,7 @@ async function computeSign(inputs, palette, canvasSize) {
     }
   }
 
-  var notices = Object.assign({}, palette.inputNotices || {});
+  var notices = Object.assign({}, palette.inputNotices || {}, extraNotices);
   if (refused) {
     notices.size = { tone: 'error', text: refusalReason };
   }
@@ -1039,9 +1540,13 @@ async function computeSign(inputs, palette, canvasSize) {
     minTextMm: minTextMm,
     refused: refused,
     refusalReason: refusalReason,
+    ruleBlocked: ruleBlocked,
+    ruleBlockReason: ruleBlockReason,
     nextSizeLabel: nextSizeLabel,
     textSizesPx: textSizesPx,
-    textSizesMm: textSizesMm
+    textSizesMm: textSizesMm,
+    cofunders: cofundersOut.map(function (c) { return { name: c.name, share: c.share, display: c.display }; }),
+    safetyClass: kind === 'safety-notice' ? { id: safetyClassObj.id, shape: safetyClassObj.shape, fill: safetyClassObj.fill } : null
   };
 
   return {
@@ -1051,6 +1556,10 @@ async function computeSign(inputs, palette, canvasSize) {
     isHours: kind === 'hours',
     isRoom: kind === 'room',
     isAisle: kind === 'aisle',
+    isPrice: kind === 'price',
+    isPromotion: kind === 'promotion',
+    isFundedProject: kind === 'funded-project',
+    isSafetyNotice: kind === 'safety-notice',
     shapeClass: shapeClass,
     shapeLayout: shapeLayout,
     orient: orient,
@@ -1073,6 +1582,9 @@ async function computeSign(inputs, palette, canvasSize) {
     contactPx: round2(contactPx || minTextPx),
     codePx: round2(codePx || minTextPx * 1.4),
     detailPx: round2(detailPx || minTextPx),
+    pricePx: round2(pricePx || minTextPx * 1.6),
+    legalPx: round2(legalPx || minTextPx),
+    safetyFramePx: safetyFramePx,
     directionsOut: directionsOut,
     noticeHeading: heading || 'Notice',
     bodyLines: bodyLines,
@@ -1086,6 +1598,31 @@ async function computeSign(inputs, palette, canvasSize) {
     hasRoomDetail: roomDetailLines.length > 0,
     aisleCodeText: aisleCodeText,
     aisleItemsOut: aisleItemsOut,
+    priceItemText: priceItemText,
+    hasPriceAmount: Boolean(priceParts.whole),
+    priceCurrency: priceParts.currency,
+    priceWhole: priceParts.whole,
+    priceCents: priceParts.cents,
+    unitPriceText: unitPriceText,
+    datesText: datesText,
+    legalText: legalText,
+    promoTagText: promoTagText,
+    promoHeadlineText: promoHeadlineText,
+    promoDetailLines: promoDetailLines,
+    projectTitleText: projectTitleText,
+    projectSummaryLines: projectSummaryLines,
+    projectCompletionText: projectCompletionText,
+    cofundersOut: cofundersOut,
+    safetyClassId: kind === 'safety-notice' ? safetyClassObj.id : '',
+    safetyShape: kind === 'safety-notice' ? safetyClassObj.shape : '',
+    safetyFill: kind === 'safety-notice' ? safetyClassObj.fill : '',
+    safetyBorder: kind === 'safety-notice' ? safetyClassObj.border : '',
+    isSafetyTriangle: safetyClassObj.shape === 'triangle',
+    isSafetyCircle: safetyClassObj.shape === 'circle',
+    isSafetyRingSlash: safetyClassObj.shape === 'ring-slash',
+    isSafetySquare: safetyClassObj.shape === 'square',
+    safetyHeadingText: safetyHeadingText,
+    safetyMessageLines: safetyMessageLines,
     refused: refused,
     refusalReason: refusalReason,
     nextSizeLabel: nextSizeLabel,
@@ -1104,6 +1641,7 @@ function onInit(ctx) { return surfaceRender(ctx.model, ctx.canvasSize); }
 function onInput(ctx) { return surfaceRender(ctx.model, ctx.canvasSize); }
 function beforeExport() {
   if (_lastRefusal) throw new Error(_lastRefusal);
+  if (_lastRuleBlock) throw new Error(_lastRuleBlock);
 }
 
 async function surfaceRender(model, canvasSize) {

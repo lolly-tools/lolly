@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { makeColorApi } from '../engine/src/color-tools.ts';
+import { tokenRulesOf } from '../engine/src/brand-rules.ts';
 import { loadTool } from '../engine/src/loader.ts';
 import { preflight } from '../engine/src/preflight.ts';
 import { createRuntime } from '../engine/src/runtime.ts';
@@ -30,9 +31,13 @@ interface SignMetrics {
   minTextMm: number | null;
   refused: boolean;
   refusalReason: string;
+  ruleBlocked?: boolean;
+  ruleBlockReason?: string;
   nextSizeLabel: string;
   textSizesPx: Record<string, number>;
   textSizesMm: Record<string, number>;
+  cofunders?: Array<{ name: string; share: number; display: 'logo' | 'name' }>;
+  safetyClass?: { id: string; shape: string; fill: string } | null;
 }
 
 const fetchTool = (p: string) => readFile(new URL(`../community/${p}`, import.meta.url), 'utf8');
@@ -83,7 +88,7 @@ const FIXTURES: Array<{ name: string; doc: Record<string, unknown> }> = [
   { name: 'Northside Hub', doc: northsideHubDoc },
 ];
 
-const KINDS = ['direction', 'notice', 'hours', 'room', 'aisle'] as const;
+const KINDS = ['direction', 'notice', 'hours', 'room', 'aisle', 'price', 'promotion', 'funded-project', 'safety-notice'] as const;
 
 const SHAPE_MATRIX: Array<{
   shape: 'tall' | 'square' | 'wide' | 'banner';
@@ -104,6 +109,7 @@ function hostFor(doc: Record<string, unknown>) {
       get: async (opts = {}) => createTokenSet(doc, opts),
       resolve: async (path: string, opts = {}) => createTokenSet(doc, opts).resolve(path),
       snapshot: async () => ({ document: doc, system: null, version: null, selection: { choices: {} } }),
+      rules: async (filter = {}) => tokenRulesOf(doc, filter),
     },
   });
 }
@@ -311,5 +317,307 @@ test('Signage renders identically in-realm and in an isolated Worker thread', as
       inRealm.destroy();
       worker.destroy();
     }
+  }
+});
+
+test('host.tokens.rules returns only approved matching rules and drives Signage price & funded-project kinds', async () => {
+  const docWithRules: Record<string, unknown> = {
+    ...harbourShireDoc,
+    $extensions: {
+      'com.suse.lolly': {
+        brandSystem: {
+          schemaVersion: 1,
+          id: 'harbour-shire',
+          label: 'Harbour Shire',
+          roles: [],
+          bindings: [],
+          rules: [
+            {
+              id: 'funded-cofunder-table',
+              label: 'A co-funder logo needs a tenth of the cost',
+              kind: 'tool-table',
+              roleIds: [],
+              parameters: {
+                table: 'partner-presence',
+                rows: [{ when: { shareAtLeast: 0.1 }, show: 'logo' }, { show: 'name' }],
+              },
+              scope: { tools: ['wayfinding-signage'], modes: ['funded-project'] },
+              requirement: 'required',
+              origin: { kind: 'source', reference: 'Harbour Shire capital works signage guide', locator: 'page 6' },
+              review: { state: 'approved', authority: 'Brand team' },
+            },
+            {
+              id: 'draft-table-ignored',
+              label: 'Draft threshold should not apply',
+              kind: 'tool-table',
+              roleIds: [],
+              parameters: {
+                table: 'partner-presence',
+                rows: [{ when: { shareAtLeast: 0.9 }, show: 'logo' }, { show: 'name' }],
+              },
+              scope: { tools: ['wayfinding-signage'], modes: ['funded-project'] },
+              requirement: 'required',
+              origin: { kind: 'manual', author: 'Draft author' },
+              review: { state: 'draft' },
+            },
+            {
+              id: 'price-dates-required',
+              label: 'A price sign requires valid dates',
+              kind: 'companion',
+              roleIds: [],
+              parameters: { communications: ['price'], if: 'priceDollars', needs: ['validFrom', 'validTo'] },
+              scope: { tools: ['wayfinding-signage'], modes: ['price'] },
+              requirement: 'required',
+              origin: { kind: 'source', reference: 'Harbour Shire retail guide', locator: 'page 3' },
+              review: { state: 'approved', authority: 'Brand team' },
+            },
+          ],
+        },
+      },
+    },
+  };
+
+  // Direct filter check: draft is excluded, approved matching rules are returned.
+  const approvedTables = tokenRulesOf(docWithRules, { kind: 'tool-table', toolId: 'wayfinding-signage', mode: 'funded-project' });
+  assert.equal(approvedTables.length, 1);
+  assert.equal(approvedTables[0]?.id, 'funded-cofunder-table');
+
+  // Funded-project co-funder threshold in-realm AND in Worker thread.
+  const host = hostFor(docWithRules);
+  const funded = await createRuntime(tool, host, {
+    kind: 'funded-project',
+    cofunders: [
+      { name: 'Harbour Shire Council', share: 0.25 },
+      { name: 'Coastal Trails Trust', share: 0.05 },
+    ],
+  });
+  const fundedWorker = await createRuntime(tool, host, {
+    kind: 'funded-project',
+    cofunders: [
+      { name: 'Harbour Shire Council', share: 0.25 },
+      { name: 'Coastal Trails Trust', share: 0.05 },
+    ],
+  }, { hookExecutor: createNodeHookExecutor({ allowInRealmFallback: false }) });
+  try {
+    const m = readMetrics(funded);
+    assert.deepEqual(m.cofunders, [
+      { name: 'Harbour Shire Council', share: 0.25, display: 'logo' },
+      { name: 'Coastal Trails Trust', share: 0.05, display: 'name' },
+    ]);
+    assert.equal(fundedWorker.getHydrated(), funded.getHydrated());
+  } finally {
+    funded.destroy();
+    fundedWorker.destroy();
+  }
+
+  // Price companion rule: warning only without required rule, blocks export when required+approved.
+  const plainRt = await createRuntime(tool, hostFor(harbourShireDoc), { kind: 'price', priceDollars: '$19.90', validFrom: '', validTo: '' });
+  const reqRt = await createRuntime(tool, host, { kind: 'price', priceDollars: '$19.90', validFrom: '', validTo: '' });
+  try {
+    assert.equal(plainRt.getNotices().validFrom?.tone, 'warning');
+    assert.equal(readMetrics(plainRt).ruleBlocked, false);
+    assert.equal(reqRt.getNotices().validFrom?.tone, 'error');
+    assert.equal(readMetrics(reqRt).ruleBlocked, true);
+    await assert.rejects(() => reqRt.export({} as Element, 'svg', { width: 800, height: 1000, embedMeta: false }), /valid-from and valid-to/);
+  } finally {
+    plainRt.destroy();
+    reqRt.destroy();
+  }
+});
+
+test('Signage safety-notice uses cited ISO 3864-1 classes and disclaims safety-standard checks', async () => {
+  const safetyInput = tool.manifest.inputs.find((i) => i.id === 'safetyClass');
+  assert.ok(safetyInput?.help?.includes('checks no safety standard'));
+  const host = hostFor(demoDoc);
+  for (const [safetyClass, expectedShape] of [
+    ['warning', 'triangle'],
+    ['mandatory', 'circle'],
+    ['prohibition', 'ring-slash'],
+    ['safe-condition', 'square'],
+    ['fire', 'square'],
+  ] as const) {
+    const rt = await createRuntime(tool, host, { kind: 'safety-notice', safetyClass });
+    try {
+      const m = readMetrics(rt);
+      assert.equal(m.safetyClass?.id, safetyClass);
+      assert.equal(m.safetyClass?.shape, expectedShape);
+      assert.equal(m.refused, false);
+    } finally {
+      rt.destroy();
+    }
+  }
+});
+
+test('M4 battlecards: ticket/coupon/tile kinds, n-up arithmetic at 96 px/in, and overflow refusal', async () => {
+  const bcTool = await loadTool('battlecards', fetchTool);
+  assert.equal(bcTool.manifest.inputs[0]?.id, 'kind');
+  assert.equal(bcTool.manifest.render.followsCanvasSize, true);
+  const host = hostFor(harbourShireDoc);
+
+  // Default battlecard keeps existing behavior.
+  const defRt = await createRuntime(bcTool, host, {});
+  try {
+    assert.deepEqual(defRt.hookErrors, []);
+    const m = JSON.parse(defRt.getHydratedText('{{cardsMetricsJson}}'));
+    assert.equal(m.kind, 'battlecard');
+    assert.equal(m.refused, false);
+  } finally {
+    defRt.destroy();
+  }
+
+  // N-up shelf tickets (85x55 mm) on A4 portrait (210x297 mm) with 6 mm gutter and crop marks: 2x4 = 8 per sheet.
+  const nupRt = await createRuntime(bcTool, host, {
+    kind: 'ticket',
+    cardSize: 'shelf-ticket',
+    sheetSize: 'a4-nup',
+    gutterMm: 6,
+    cropMarks: true,
+  });
+  try {
+    assert.deepEqual(nupRt.hookErrors, []);
+    const m = JSON.parse(nupRt.getHydratedText('{{cardsMetricsJson}}'));
+    assert.equal(m.isNupSheet, true);
+    assert.equal(m.cols, 2);
+    assert.equal(m.rows, 4);
+    assert.equal(m.cardsPerSheet, 8);
+    assert.equal(m.refused, false);
+  } finally {
+    nupRt.destroy();
+  }
+
+  // Refuses when card trim exceeds printable sheet area (254 mm wristband on 210 mm A4 portrait).
+  const refRt = await createRuntime(bcTool, host, {
+    kind: 'ticket',
+    cardSize: 'wristband',
+    sheetSize: 'a4-nup',
+  });
+  try {
+    const m = JSON.parse(refRt.getHydratedText('{{cardsMetricsJson}}'));
+    assert.equal(m.refused, true);
+    assert.match(m.refusalReason, /larger than the printable area/);
+    assert.equal(refRt.getNotices().cardSize?.tone, 'error');
+  } finally {
+    refRt.destroy();
+  }
+});
+
+test('M5 pricing-table: comparison kind, footnote slot, tall card stacking, and narrow-column refusal', async () => {
+  const ptTool = await loadTool('pricing-table', fetchTool);
+  assert.equal(ptTool.manifest.inputs[0]?.id, 'kind');
+  assert.equal(ptTool.manifest.render.followsCanvasSize, true);
+  const host = hostFor(demoDoc);
+
+  // Comparison kind treats row 0 as a normal feature row rather than a price.
+  const compRt = await createRuntime(ptTool, host, {
+    kind: 'comparison',
+    footnote: 'Harbour Shire Demo rates shown for comparison.',
+    data: {
+      columns: ['Metric', 'Option A', 'Option B'],
+      rows: [
+        ['Turnaround', '2 days', '5 days'],
+        ['Print PDF', 'yes', 'no'],
+      ],
+    },
+  }, { canvasSize: canvasSizeOf(1200, 800, 'px') });
+  try {
+    assert.deepEqual(compRt.hookErrors, []);
+    const m = JSON.parse(compRt.getHydratedText('{{tableMetricsJson}}'));
+    assert.equal(m.kind, 'comparison');
+    assert.equal(m.featureCount, 2);
+    assert.equal(m.hasFootnote, true);
+    assert.equal(m.isStackedCards, false);
+    assert.equal(m.refused, false);
+    const html = compRt.getHydrated();
+    assert.match(html, /Turnaround/);
+    assert.match(html, /Harbour Shire Demo rates/);
+  } finally {
+    compRt.destroy();
+  }
+
+  // Tall canvas stacks one card per plan.
+  const tallRt = await createRuntime(ptTool, host, { kind: 'plans' }, { canvasSize: canvasSizeOf(600, 1200, 'px') });
+  try {
+    const m = JSON.parse(tallRt.getHydratedText('{{tableMetricsJson}}'));
+    assert.equal(m.shapeClass, 'tall');
+    assert.equal(m.isStackedCards, true);
+    assert.equal(m.refused, false);
+  } finally {
+    tallRt.destroy();
+  }
+
+  // Wide narrow canvas with too many columns refuses.
+  const narrowRt = await createRuntime(ptTool, host, {
+    kind: 'comparison',
+    data: {
+      columns: ['F', 'A', 'B', 'C', 'D', 'E', 'F2'],
+      rows: [['Speed', '1', '2', '3', '4', '5', '6']],
+    },
+  }, { canvasSize: canvasSizeOf(600, 400, 'px') });
+  try {
+    const m = JSON.parse(narrowRt.getHydratedText('{{tableMetricsJson}}'));
+    assert.equal(m.refused, true);
+    assert.match(m.refusalReason, /Too many columns/);
+  } finally {
+    narrowRt.destroy();
+  }
+});
+
+test('M7 agenda, stationery and certificate: print sizes, paging stills, badge refusal, and participation kind', async () => {
+  const host = hostFor(demoDoc);
+
+  // Agenda: followsCanvasSize, A5 print size, footer, and paging stills (never refuses).
+  const agTool = await loadTool('agenda', fetchTool);
+  assert.equal(agTool.manifest.render.followsCanvasSize, true);
+  const agRt = await createRuntime(agTool, host, {
+    pageSize: 'a5-portrait',
+    footer: 'Harbour Shire Annual Forum',
+  }, { canvasSize: canvasSizeOf(148, 210, 'mm') });
+  try {
+    assert.deepEqual(agRt.hookErrors, []);
+    const m = JSON.parse(agRt.getHydratedText('{{agendaMetricsJson}}'));
+    assert.equal(m.pageSize, 'a5-portrait');
+    assert.equal(m.hasFooter, true);
+    assert.equal(m.refused, false);
+    assert.ok(m.stillPageCount >= 1);
+  } finally {
+    agRt.destroy();
+  }
+
+  // Stationery: followsCanvasSize, name-badge and email-signature hold trim and refuse a name that cannot fit one line.
+  const stTool = await loadTool('stationery', fetchTool);
+  assert.equal(stTool.manifest.render.followsCanvasSize, true);
+  const badgeOk = await createRuntime(stTool, host, { piece: 'name-badge', firstname: 'Nadia', lastname: 'Okafor' });
+  const badgeTooLong = await createRuntime(stTool, host, {
+    piece: 'name-badge',
+    firstname: 'Alexandrina-Bartholomew-Constantine',
+    lastname: 'Maximilian-Featherstonehaugh-Wellington',
+  });
+  const sigOk = await createRuntime(stTool, host, { piece: 'email-signature', firstname: 'Nadia', lastname: 'Okafor' });
+  try {
+    const mOk = JSON.parse(badgeOk.getHydratedText('{{stationeryMetricsJson}}'));
+    assert.equal(mOk.trimW, 90);
+    assert.equal(mOk.trimH, 60);
+    assert.equal(mOk.refused, false);
+    const mLong = JSON.parse(badgeTooLong.getHydratedText('{{stationeryMetricsJson}}'));
+    assert.equal(mLong.refused, true);
+    assert.equal(mLong.nameFitsOneLine, false);
+    const mSig = JSON.parse(sigOk.getHydratedText('{{stationeryMetricsJson}}'));
+    assert.equal(mSig.trimW, 600);
+    assert.equal(mSig.trimH, 180);
+    assert.equal(mSig.refused, false);
+  } finally {
+    badgeOk.destroy();
+    badgeTooLong.destroy();
+    sigOk.destroy();
+  }
+
+  // Certificate: participation kind renders cleanly.
+  const certTool = await loadTool('certificate', fetchTool);
+  const certRt = await createRuntime(certTool, host, { certKind: 'participation', firstname: 'Nadia', lastname: 'Okafor' });
+  try {
+    assert.deepEqual(certRt.hookErrors, []);
+    assert.match(certRt.getHydrated(), /Certificate of Participation/);
+  } finally {
+    certRt.destroy();
   }
 });

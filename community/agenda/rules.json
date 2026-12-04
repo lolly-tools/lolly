@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "uses": ["reading-distance", "shape-classes"],
+  "kinds": {
+    "session": {
+      "label": "Session",
+      "spanAll": false
+    },
+    "keynote": {
+      "label": "Keynote",
+      "spanAll": true
+    },
+    "workshop": {
+      "label": "Workshop",
+      "spanAll": false
+    },
+    "break": {
+      "label": "Break",
+      "spanAll": true
+    },
+    "social": {
+      "label": "Social",
+      "spanAll": true
+    }
+  }
+}

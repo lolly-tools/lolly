@@ -162,10 +162,104 @@ var FALLBACK_TRACKS = ['#2f6f4f', '#2b5d8a', '#8a5a2b', '#6b3f7a', '#1f6f74', '#
 var PAPER_FALLBACK = '#ffffff';
 var INK_FALLBACK = '#1f2933';
 
-// Kinds the tool understands. Anything else in the Kind column is treated as an
-// ordinary session and printed back as the user typed it, so a programme written
-// in another language keeps its own words.
-var KINDS = { session: 1, keynote: 1, workshop: 1, break: 1, social: 1 };
+// === lolly:rules - generated from community/agenda/rules.json; edit rules.json and run node scripts/compile-tool-rules.ts ===
+var TOOL_RULES = {
+  "version": 1,
+  "uses": [
+    "reading-distance",
+    "shape-classes"
+  ],
+  "shared": {
+    "reading-distance": {
+      "version": 1,
+      "description": "Smallest text height by reading distance. Print sizes hold physical millimetres; screen sizes hold CSS pixels. The metres ratio stays empty until a published standard is cited.",
+      "classes": [
+        {
+          "id": "desk",
+          "label": "At a desk",
+          "distanceM": 1,
+          "minTextMm": 4,
+          "minScreenPx": 16
+        },
+        {
+          "id": "room",
+          "label": "Across a room",
+          "distanceM": 4,
+          "minTextMm": 12,
+          "minScreenPx": 28
+        },
+        {
+          "id": "hall",
+          "label": "Across a hall",
+          "distanceM": 10,
+          "minTextMm": 25,
+          "minScreenPx": 48
+        }
+      ],
+      "metres": {
+        "ratio": null,
+        "source": null
+      }
+    },
+    "shape-classes": {
+      "version": 1,
+      "description": "Canvas shape classes chosen from width divided by height.",
+      "classes": [
+        {
+          "id": "tall",
+          "maxAspect": 0.85
+        },
+        {
+          "id": "square",
+          "minAspect": 0.85,
+          "maxAspect": 1.2
+        },
+        {
+          "id": "wide",
+          "minAspect": 1.2,
+          "maxAspect": 2.2
+        },
+        {
+          "id": "banner",
+          "minAspect": 2.2
+        }
+      ]
+    }
+  },
+  "kinds": {
+    "session": {
+      "label": "Session",
+      "spanAll": false
+    },
+    "keynote": {
+      "label": "Keynote",
+      "spanAll": true
+    },
+    "workshop": {
+      "label": "Workshop",
+      "spanAll": false
+    },
+    "break": {
+      "label": "Break",
+      "spanAll": true
+    },
+    "social": {
+      "label": "Social",
+      "spanAll": true
+    }
+  }
+};
+// === /lolly:rules ===
+
+// Kinds the tool understands, compiled from rules.json. Anything else in the Kind
+// column is treated as an ordinary session and printed back as the user typed it.
+var KINDS = (function () {
+  var out = { session: 1, keynote: 1, workshop: 1, break: 1, social: 1 };
+  if (TOOL_RULES && TOOL_RULES.kinds) {
+    Object.keys(TOOL_RULES.kinds).forEach(function (k) { out[k] = 1; });
+  }
+  return out;
+})();
 
 // A session with no end time runs this long, matching the calendar tool's "leave
 // it blank for a one-hour event".
@@ -1132,7 +1226,7 @@ function blank(note, palette) {
   return out;
 }
 
-async function compute(model, lang) {
+async function compute(model, lang, canvasSize) {
   var args = {};
   for (var i = 0; i < model.length; i++) args[model[i].id] = model[i].value;
   var palette = await resolvePalette();
@@ -1159,6 +1253,34 @@ async function compute(model, lang) {
       ? await resolveBrandLogo(isDark(result.paperColor === 'transparent' ? palette.paper : result.paperColor), false)
       : null;
     result.brandLogoUrl = brand ? brand.url : '';
+    var footerText = str(args.footer);
+    result.footerText = footerText;
+    var cw = (canvasSize && Number(canvasSize.width) > 0) ? Number(canvasSize.width) : 1080;
+    var ch = (canvasSize && Number(canvasSize.height) > 0) ? Number(canvasSize.height) : 1920;
+    var aspect = cw / ch;
+    var shapeClass = aspect >= 2.2 ? 'banner' : aspect >= 1.2 ? 'wide' : aspect >= 0.85 ? 'square' : 'tall';
+    var distId = str(args.distance || 'room');
+    var minTextPx = distId === 'hall' ? 28 : distId === 'desk' ? 12 : 16;
+    var rowSlotPx = Math.max(54, minTextPx * 3.6);
+    var usableH = Math.max(rowSlotPx, ch - 220 - (footerText ? 48 : 0));
+    var sessionsPerPage = Math.max(1, Math.floor(usableH / rowSlotPx));
+    var totalSessions = Number(result.sessionCount) || 0;
+    var stillPageCount = Math.max(1, Math.ceil(totalSessions / sessionsPerPage));
+    result.stillPageCount = stillPageCount;
+    result.sessionsPerPage = sessionsPerPage;
+    result.shapeClass = shapeClass;
+    result.agendaMetricsJson = JSON.stringify({
+      shapeClass: shapeClass,
+      pageSize: str(args.pageSize || 'screen-portrait'),
+      canvasWidthPx: Math.round(cw * 100) / 100,
+      canvasHeightPx: Math.round(ch * 100) / 100,
+      sessionCount: totalSessions,
+      sessionsPerPage: sessionsPerPage,
+      stillPageCount: stillPageCount,
+      minTextPx: minTextPx,
+      hasFooter: Boolean(footerText),
+      refused: false
+    });
     return result;
   } catch (err) {
     var exportIssue = agText('This programme could not be laid out. Check the dates and times in the table.',_lang);
@@ -1166,13 +1288,13 @@ async function compute(model, lang) {
   }
 }
 
-function onInit({ model, lang }) {
-  return compute(model, lang);
+function onInit({ model, lang, canvasSize }) {
+  return compute(model, lang, canvasSize);
 }
 
-async function onInput({ model, id, lang }) {
+async function onInput({ model, id, lang, canvasSize }) {
   if (id === '__tokens') _palette = null;
-  if (id !== 'sessions') return compute(model, lang);
+  if (id !== 'sessions') return compute(model, lang, canvasSize);
   var input = model.find(function (v) { return v.id === 'sessions'; });
   var table = input && input.value;
   if (!table || !Array.isArray(table.columns) || !Array.isArray(table.rows)) return compute(model, lang);
@@ -1191,11 +1313,11 @@ async function onInput({ model, id, lang }) {
   var eventInput = next.find(function(v){return v.id === 'eventId';});
   var eventId = eventInput && eventInput.value || 'event-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,12);
   next = next.map(function(v){return v.id === 'eventId' ? Object.assign({},v,{value:eventId}) : v;});
-  var patch = await compute(next, lang); patch.sessions = value; patch.eventId = eventId; return patch;
+  var patch = await compute(next, lang, canvasSize); patch.sessions = value; patch.eventId = eventId; return patch;
 }
 
-async function beforeExport({ model, lang }) {
-  var result = await compute(model, lang);
+async function beforeExport({ model, lang, canvasSize }) {
+  var result = await compute(model, lang, canvasSize);
   if (result.error) throw new Error(result.error);
   if (result.diagnostics && result.diagnostics.some(function(d){return d.severity !== 'warning';})) throw new Error(agText('Fix the date, time and session identity issues before exporting the programme.',_lang));
   return {};

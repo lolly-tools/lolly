@@ -183,6 +183,60 @@
 }
 .way-aisle-item:last-child { border-bottom: 0; padding-bottom: 0; }
 
+/* Price & Promotion kinds */
+.way-price-amount {
+  font-family: var(--font-display, var(--font-brand, system-ui, sans-serif));
+  font-size: var(--price-px, 96px); font-weight: var(--text-weight, 800);
+  line-height: 1.02; color: var(--accent); letter-spacing: -0.03em;
+  display: inline-flex; align-items: flex-start; gap: 0.04em;
+}
+.way-price-currency { font-size: 0.55em; line-height: 1.15; }
+.way-price-cents { font-size: 0.52em; line-height: 1.1; }
+.way-price-unit { font-size: var(--detail-px, 24px); font-weight: 600; color: var(--muted); line-height: 1.25; }
+.way-tag {
+  display: inline-block; align-self: flex-start;
+  padding: 0.2em 0.6em; border-radius: 6px;
+  background: var(--accent); color: var(--on-accent, #ffffff);
+  font-size: var(--detail-px, 22px); font-weight: 700; line-height: 1.2;
+}
+.way-dates { font-size: var(--contact-px, 20px); font-weight: 600; color: var(--ink); line-height: 1.25; }
+.way-legal {
+  flex: none; margin-top: auto;
+  padding-top: calc(var(--gap, 16px) * 0.5);
+  border-top: 2px solid var(--hairline);
+  font-size: var(--legal-px, 18px); font-weight: 500;
+  color: var(--muted); line-height: 1.3;
+}
+
+/* Funded project kind */
+.way-cofunders {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: calc(var(--gap, 16px) * 0.8);
+  padding-top: calc(var(--gap, 16px) * 0.6);
+  border-top: 2px solid var(--hairline);
+}
+.way-cofunder-logo-wrap { display: flex; align-items: center; gap: 0.45em; }
+.way-cofunder-logo { max-height: var(--logo-h, 52px); max-width: 180px; object-fit: contain; }
+.way-cofunder-badge {
+  display: inline-flex; align-items: center; padding: 0.25em 0.65em;
+  border: 2px solid var(--accent); border-radius: 6px;
+  font-size: var(--contact-px, 20px); font-weight: 700; color: var(--ink);
+}
+.way-cofunder-name { font-size: var(--contact-px, 20px); font-weight: 600; color: var(--muted); }
+
+/* Safety notice kind (D6b: geometric class frame only; org supplies symbol & words) */
+.way-safety-frame {
+  width: var(--safety-frame-px, 140px); height: var(--safety-frame-px, 140px);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; flex: none;
+}
+.way-shape-tall .way-safety-frame,
+.way-shape-square .way-safety-frame { align-self: center; }
+.way-safety-svg { width: 100%; height: 100%; display: block; }
+.way-safety-symbol {
+  position: absolute; max-width: 52%; max-height: 52%; object-fit: contain;
+}
+
 /* Refusal notice when content cannot fit at the reading-distance floor */
 .way-refused {
   flex: 1;
@@ -203,11 +257,12 @@
 <div class="way-stage" data-lolly-anno="{{size}}">
   <div class="way way-{{orient}} way-shape-{{shapeClass}}" data-content-surface data-kind="{{kind}}" data-shape="{{shapeClass}}" data-shape-layout="{{shapeLayout}}" data-ground="{{ground}}" data-layout="{{layout}}" data-density="{{density}}" data-refused="{{refused}}"
        style="aspect-ratio: {{aspW}} / {{aspH}};
-              --content-space: {{surfaceSpacing}}; --accent: {{surfaceAccent}}; --ink: {{surfaceInk}}; --muted: {{surfaceMuted}}; --hairline: {{surfaceEdge}};
+              --content-space: {{surfaceSpacing}}; --accent: {{surfaceAccent}}; --on-accent: {{surfaceOnAccent}}; --ink: {{surfaceInk}}; --muted: {{surfaceMuted}}; --hairline: {{surfaceEdge}};
               --text-weight: {{default textWeight 600}};
               --pad-x: {{padX}}px; --pad-y: {{padY}}px; --accent-h: {{accentBarH}}px; --gap: {{gapPx}}px; --logo-h: {{logoMaxH}}px;
               --event-px: {{eventPx}}px; --heading-px: {{headingPx}}px; --label-px: {{labelPx}}px; --arrow-px: {{arrowPx}}px;
               --body-px: {{bodyPx}}px; --contact-px: {{contactPx}}px; --code-px: {{codePx}}px; --detail-px: {{detailPx}}px;
+              --price-px: {{pricePx}}px; --legal-px: {{legalPx}}px; --safety-frame-px: {{safetyFramePx}}px;
               --dir-cols: {{directionColumns}};
               background: {{surfaceGround}};">
 
@@ -307,6 +362,109 @@
                   <li class="way-aisle-item">{{this}}</li>
                 {{/each}}
               </ul>
+            </main>
+          </div>
+        {{/if}}
+
+        {{#if isPrice}}
+          <div class="way-split {{#if isSplitLayout}}way-split--row{{/if}}">
+            <div class="way-split-lead">
+              <div class="way-heading">{{priceItemText}}</div>
+            </div>
+            <main class="way-split-main">
+              {{#if hasPriceAmount}}
+                <div class="way-price-amount">
+                  {{#if priceCurrency}}<span class="way-price-currency">{{priceCurrency}}</span>{{/if}}
+                  <span class="way-price-whole">{{priceWhole}}</span>
+                  {{#if priceCents}}<span class="way-price-cents">{{priceCents}}</span>{{/if}}
+                </div>
+              {{/if}}
+              {{#if unitPriceText}}<div class="way-price-unit">{{unitPriceText}}</div>{{/if}}
+              {{#if datesText}}<div class="way-dates">{{datesText}}</div>{{/if}}
+              {{#if legalText}}<div class="way-legal">{{legalText}}</div>{{/if}}
+            </main>
+          </div>
+        {{/if}}
+
+        {{#if isPromotion}}
+          <div class="way-split {{#if isSplitLayout}}way-split--row{{/if}}">
+            <div class="way-split-lead">
+              {{#if promoTagText}}<span class="way-tag">{{promoTagText}}</span>{{/if}}
+              <div class="way-heading">{{promoHeadlineText}}</div>
+            </div>
+            <main class="way-split-main">
+              {{#if promoDetailLines.length}}
+                <div class="way-notice-text">
+                  {{#each promoDetailLines}}<div class="way-notice-line">{{this}}</div>{{/each}}
+                </div>
+              {{/if}}
+              {{#if datesText}}<div class="way-dates">{{datesText}}</div>{{/if}}
+              {{#if legalText}}<div class="way-legal">{{legalText}}</div>{{/if}}
+            </main>
+          </div>
+        {{/if}}
+
+        {{#if isFundedProject}}
+          <div class="way-split {{#if isSplitLayout}}way-split--row{{/if}}">
+            <div class="way-split-lead">
+              <div class="way-heading">{{projectTitleText}}</div>
+              {{#if projectCompletionText}}<div class="way-detail">{{projectCompletionText}}</div>{{/if}}
+            </div>
+            <main class="way-split-main">
+              {{#if projectSummaryLines.length}}
+                <div class="way-notice-text">
+                  {{#each projectSummaryLines}}<div class="way-notice-line">{{this}}</div>{{/each}}
+                </div>
+              {{/if}}
+              {{#if cofundersOut.length}}
+                <div class="way-cofunders">
+                  {{#each cofundersOut}}
+                    {{#if showLogo}}
+                      <div class="way-cofunder-logo-wrap" data-cofunder-display="logo">
+                        {{#if logoUrl}}
+                          <img class="way-cofunder-logo" src="{{logoUrl}}" alt="{{name}}">
+                        {{else}}
+                          <span class="way-cofunder-badge">{{name}}</span>
+                        {{/if}}
+                      </div>
+                    {{else}}
+                      <span class="way-cofunder-name" data-cofunder-display="name">{{name}}</span>
+                    {{/if}}
+                  {{/each}}
+                </div>
+              {{/if}}
+            </main>
+          </div>
+        {{/if}}
+
+        {{#if isSafetyNotice}}
+          <div class="way-split {{#if isSplitLayout}}way-split--row{{/if}}">
+            <div class="way-split-lead">
+              <div class="way-safety-frame" data-safety-class="{{safetyClassId}}" data-safety-shape="{{safetyShape}}">
+                <svg class="way-safety-svg" viewBox="0 0 100 100" aria-hidden="true">
+                  {{#if isSafetyTriangle}}
+                    <polygon points="50,6 94,90 6,90" fill="{{safetyFill}}" stroke="{{safetyBorder}}" stroke-width="6" stroke-linejoin="round"/>
+                  {{/if}}
+                  {{#if isSafetyCircle}}
+                    <circle cx="50" cy="50" r="44" fill="{{safetyFill}}" stroke="{{safetyBorder}}" stroke-width="6"/>
+                  {{/if}}
+                  {{#if isSafetyRingSlash}}
+                    <circle cx="50" cy="50" r="42" fill="{{safetyFill}}" stroke="{{safetyBorder}}" stroke-width="10"/>
+                    <line x1="20" y1="20" x2="80" y2="80" stroke="{{safetyBorder}}" stroke-width="10"/>
+                  {{/if}}
+                  {{#if isSafetySquare}}
+                    <rect x="6" y="6" width="88" height="88" rx="6" fill="{{safetyFill}}" stroke="{{safetyBorder}}" stroke-width="6"/>
+                  {{/if}}
+                </svg>
+                {{#if safetySymbol}}<img class="way-safety-symbol" src="{{asset safetySymbol}}" alt="">{{/if}}
+              </div>
+              <div class="way-heading">{{safetyHeadingText}}</div>
+            </div>
+            <main class="way-split-main">
+              <div class="way-notice-text">
+                {{#each safetyMessageLines}}<div class="way-notice-line">{{this}}</div>{{/each}}
+              </div>
+              {{#if hasContact}}<div class="way-contact">{{contactText}}</div>{{/if}}
             </main>
           </div>
         {{/if}}

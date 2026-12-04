@@ -21,6 +21,18 @@
       "set": {
         "kind": "notice"
       }
+    },
+    {
+      "purpose": "warn",
+      "needs": [
+        "body"
+      ],
+      "roles": {
+        "body": "safetyMessage"
+      },
+      "set": {
+        "kind": "safety-notice"
+      }
     }
   ]
 }
