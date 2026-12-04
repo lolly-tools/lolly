@@ -1034,6 +1034,8 @@ async function drawText(el: Element, ctx: Ctx, alpha: number): Promise<void> {
               pdf.fill(fill);
             });
             noteDrawn(ctx, pathPointsBox(shaped.d, tx, ty));
+            pdf.hiddenText?.(t, left, by, adv || size * Math.max(1, t.length) * 0.5, size);
+            if (t.trim()) pdfTextReport(pdf)?.setHiddenText?.(true);
             recordTextEmission(pdfTextReport(pdf), familyRaw, 'outlined', vf, shaped);
           }
           return adv;
@@ -1070,6 +1072,8 @@ async function drawText(el: Element, ctx: Ctx, alpha: number): Promise<void> {
         const left = side === 'middle' ? x - w / 2 : side === 'end' ? x - w : x;
         withAlpha(ctx, a, () => { pdf.addImage(pic.src, 'PNG', left - pic.pad, by - ascent - pic.pad, pic.w + 2 * pic.pad, pic.h + 2 * pic.pad); });
         noteDrawn(ctx, { x: left - pic.pad, y: by - ascent - pic.pad, w: pic.w + 2 * pic.pad, h: pic.h + 2 * pic.pad });
+        pdf.hiddenText?.(t, left, by, w, size);
+        if (t.trim()) pdfTextReport(pdf)?.setHiddenText?.(true);
         notePicturedText(pdf, t);
         recordTextEmission(pdfTextReport(pdf), familyRaw, 'pictured');
       }

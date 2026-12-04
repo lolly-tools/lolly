@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { attachPdfTextReport, beginTextReport, pdfTextReport, recordTextEmission, withTextUnder } from './export-text-report.ts';
+import { beginTextReport, pdfTextReport, recordTextEmission, withTextUnder } from './export-text-report.ts';
 import { renderMarkdown } from './export-markdown.ts';
 import { anchorSave } from './anchor-save.ts';
 import { sequenceExportRequest } from './export-sequence-request.ts';
@@ -53,7 +53,7 @@ import { buildExportPack, renderLinuxPackage } from './export-linux-package.ts';
 import { createDownload, fileDeliveryBlob } from './download.ts';
 import { packIco } from './ico-pack.ts';
 import type { ExportMeta, IngredientCredential, SourceIngredient, HostV1, C2paSignOpts } from '@lolly-tools/core/host-v1';
-import { checkAttributionReadback, sha256Hex, verifyC2pa, designRecordEnvironment, pdfKeywords } from '@lolly/engine';
+import { checkAttributionReadback, sha256Hex, verifyC2pa, designRecordEnvironment, pdfKeywords, textModeFor } from '@lolly/engine';
 import type { C2paReport } from '../../../../engine/src/c2pa-verify.ts';
 import type { C2paActionInput } from '../../../../engine/src/c2pa.ts';
 import type { PrintGeometry } from '../../../../engine/src/print-marks.ts';
@@ -63,7 +63,7 @@ import { renderPptx } from './export-pptx.ts';
 import { domToDocBlocks } from './doc-blocks.ts';
 import { insertWebpMeta, insertAvifExif, iccWanted, insertPngPhys, insertPngMeta, insertPngIcc, patchJpegDpi, insertJpegExif, insertJpegXmp, insertJpegIcc, setAvifCicp, injectSvgMeta, inflateBytes, deflateBytes, withGifComment } from './export-image-meta.ts';
 import { pureRotationDeg, buildCmykPaletteMap, applyTextTransform, drawSvgPathToPdf, withPdfRotation, withPdfMatrix, pdfApplyClip, withPdfAlpha, pdfFillCssBackground, clipOuterShadowsOfTranslucentBox, pdfRoundedRect, pdfGradientSpec, fillPdfShading, withPdfRoundedClip, sampleGradientMidpoint, borderDashArray, withPdfClipRect, assignSpotResourceNames, substitutePdfRgb, hasRewritableColour, convertShadingsToCmyk, OVERPRINT_GS_DEFS, paletteHitKey } from './export-pdf-vector.ts';
-import { paintDesignGroupPage } from './export-group-compositing.ts';
+import { initPdfDocFeatures, paintDesignGroupPage, paintPdfElementWithCompositing, recordPdfHiddenText, hasInlinePdfText, withPdfMarkedContent } from './export-group-compositing.ts';
 import type { BrandPaletteEntry } from './export-pdf-vector.ts';
 import { applyPdfX } from './export-pdfx.ts';
 import { printGeometryForSize, provenanceLabels, setPageBoxes, drawPrintMarks, finishPdfX as finishSharedPdfX, encryptPdfStrong } from '@lolly-tools/node-shell/pdf-finishing';
@@ -359,6 +359,9 @@ async function renderFormat(node: Element, format: string, opts: ExportOpts = {}
 }
 
 async function renderPreparedFormat(node: Element, format: string, opts: ExportOpts = {}): Promise<Blob> {
+  if (opts.text && opts.convertPaths === undefined) {
+    opts = { ...opts, convertPaths: textModeFor(format, opts.text).outline };
+  }
   const { sink: textReport, finish: finishTextReport } = beginTextReport(format, opts, _exportNotice, node);
   opts = { ...opts, _textReport: textReport };
   // Fresh imprint sink per format render (so each zip member - which re-enters
@@ -1709,8 +1712,7 @@ async function renderArtworkPdf(node: Element, opts: ExportOpts, geo: PrintGeome
   const pdf = await createPdfDoc({ format: [pageW, pageH], orientation, encryption,
     fontSubset: async (bytes, glyphs) => (await import('./font-subset.ts')).subsetFont(bytes, glyphs, opts.signal),
   });
-  attachPdfTextReport(pdf, opts._textReport);
-  applyPdfMeta(pdf, opts.meta);
+  initPdfDocFeatures(pdf, opts, applyPdfMeta);
 
   // SVG-rooted canvas (the node IS an <svg>, or its only meaningful child is) →
   // walk the SVG element directly as vectors. This avoids drawHtmlVectors, which
@@ -2215,8 +2217,7 @@ async function renderMultiPagePdf(pageEls: Element[], opts: ExportOpts, prepare?
   const pdf = await createPdfDoc({ format: [p0w, p0h], orientation: orientOf(p0w, p0h), encryption,
     fontSubset: async (bytes, glyphs) => (await import('./font-subset.ts')).subsetFont(bytes, glyphs, opts.signal),
   });
-  attachPdfTextReport(pdf, opts._textReport);
-  applyPdfMeta(pdf, opts.meta);
+  initPdfDocFeatures(pdf, opts, applyPdfMeta);
 
   for (let i = 0; i < pageEls.length; i++) {
     opts.signal?.throwIfAborted();      // a long deck stops at the page boundary
@@ -2573,7 +2574,10 @@ const RASTER_DPI = 200;
 // than building a re-parentable node tree, so the same fix is a different (and
 // larger) piece of work. Nothing regresses - PDF keeps the order it always had.
 async function drawHtmlVectors(pdf: any, node: Element, ox: number, oy: number, regionW: number, regionH: number, convertPaths = true, onProgress?: (done: number, total: number) => void, rasterFallback = true, imprint?: ImprintState, signal?: AbortSignal, pictures?: IngredientCredential[]): Promise<void> {
-  if (await paintDesignGroupPage(pdf, node, { x: ox, y: oy, w: regionW, h: regionH }, { rasterFallback, dpi: RASTER_DPI, maxPixels: MAX_RASTER_PX }, (root, w, h) => rasterizeNodeToDataUrl(root, w, h, undefined, imprint))) return;
+  if (await paintDesignGroupPage(pdf, node, { x: ox, y: oy, w: regionW, h: regionH }, { rasterFallback, dpi: RASTER_DPI, maxPixels: MAX_RASTER_PX }, (root, w, h) => rasterizeNodeToDataUrl(root, w, h, undefined, imprint))) {
+    pdfTextReport(pdf)?.setTagged?.(false, 'page was rasterized for unsupported group blending');
+    return;
+  }
   const rect0 = node.getBoundingClientRect();
   const scaleX = regionW / rect0.width;
   const scaleY = regionH / rect0.height;
@@ -2708,18 +2712,7 @@ async function drawHtmlVectors(pdf: any, node: Element, ox: number, oy: number, 
     // A zero-area clip paints nothing - return before any draw, matching the SVG walker.
     if (clipShapeRaw && clipShapeRaw.kind === 'empty') return;
     const clipShape = clipShapeRaw;
-    // Partial element opacity (0<o<1): there is no group-opacity primitive here, so apply it
-    // as a GState alpha on the element's own draws. Correct for a LEAF (text/solid box - 
-    // no descendants to composite); non-leaves keep the current opaque behaviour rather
-    // than mis-composite overlapping descendants (a per-op alpha ≠ CSS group opacity).
-    const alpha = (elOpacity < 1 && (el.children.length === 0 || subtreePaintsNothing(el)) && typeof pdf.GState === 'function' && typeof pdf.setGState === 'function') ? elOpacity : 1;
-    if (!clipShape && alpha === 1) { await paintEl(el, tag, style, rect, x, y, w, h, false); return; }
-    pdf.saveGraphicsState();
-    try {
-      if (alpha < 1) pdf.setGState(new pdf.GState({ opacity: alpha, 'stroke-opacity': alpha }));
-      if (clipShape) pdfApplyClip(pdf, clipShape, x, y, scaleX, scaleY);
-      await paintEl(el, tag, style, rect, x, y, w, h, !!clipShape);
-    } finally { pdf.restoreGraphicsState(); }
+    await paintPdfElementWithCompositing(pdf, style, clipShape, x, y, w, h, scaleX, scaleY, regionW, regionH, elOpacity, el.children.length === 0 || subtreePaintsNothing(el), pdfApplyClip, (clipped) => paintEl(el, tag, style, rect, x, y, w, h, clipped));
   }
 
   // Paint one element's background, borders, SVG/image content, and (unless it returns
@@ -3150,7 +3143,8 @@ async function drawHtmlVectors(pdf: any, node: Element, ox: number, oy: number, 
               pdf.addImage(imgSrc, fmt, dx, dy, fw, fh);
             }
           } else {
-            pdf.addImage(imgSrc, fmt, x, y, w, h);
+            const alt = el.getAttribute('alt')?.trim();
+            await withPdfMarkedContent(pdf, alt ? 'Figure' : null, () => { pdf.addImage(imgSrc, fmt, x, y, w, h); }, alt);
           }
         } catch { /* skip unloadable images */ }
       return;
@@ -3184,7 +3178,7 @@ async function drawHtmlVectors(pdf: any, node: Element, ox: number, oy: number, 
             && child.tagName.toLowerCase() !== 'svg') continue;
         await visit(child);
       }
-      await withTextUnder(pdf, el, (under) => renderInlineContent(pdf, el, style, rootRect, scaleX, scaleY, cssToPt, registeredFonts, visit, convertPaths || under, imprint, rasterFallback));
+      await withPdfMarkedContent(pdf, hasInlinePdfText(el) ? 'P' : null, () => withTextUnder(pdf, el, (under) => renderInlineContent(pdf, el, style, rootRect, scaleX, scaleY, cssToPt, registeredFonts, visit, convertPaths || under, imprint, rasterFallback)));
       await pdfPseudoContent(pdf, el, rootRect, scaleX, scaleY, cssToPt, registeredFonts, convertPaths, rasterFallback);
     };
     if (clipsOverflow && (hasRadius || spillsBox)) await withPdfRoundedClip(pdf, x, y, w, h, radii, uniform, drawContent);
@@ -3305,6 +3299,7 @@ async function renderInlineContent(
               }) : null;
               if (!pic) throw undrawableTextError(shown);
               pdf.addImage(pic.src, 'PNG', x - pic.pad * cssToPt, (r.top - at.top) * scaleY - pic.pad * cssToPt, (pic.w + 2 * pic.pad) * cssToPt, (pic.h + 2 * pic.pad) * cssToPt);
+              recordPdfHiddenText(pdf, shown, x, baselinePt, r.width * scaleX, fontSizePx * cssToPt);
               notePicturedText(pdf, shown);
               recordTextEmission(pdfTextReport(pdf), nodeStyle.fontFamily, 'pictured');
             }
@@ -3370,6 +3365,7 @@ async function renderInlineContent(
                   // separate alpha states); add withPdfAlpha around the stroke pass if a
                   // translucent text stroke shows up in a fixture.
                   paintOutlinedRun(pdf, d, (sx: number) => left + sx * cssToPt, (sy: number) => baselinePt + sy * cssToPt, nodeStyle, cssToPt, paint);
+                  recordPdfHiddenText(pdf, shown, left, baselinePt, (advanceWidth * cssToPt) || (r.width * scaleX), fontSizePx * cssToPt);
                   recordTextEmission(pdfTextReport(pdf), nodeStyle.fontFamily, 'outlined', vf, shaped);
                   drawn = true;
                 }

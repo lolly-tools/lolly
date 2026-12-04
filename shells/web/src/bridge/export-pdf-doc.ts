@@ -135,6 +135,8 @@ interface PageState extends Sink {
   page: PDFPage;
   w: number;
   h: number;
+  structItems: Array<{ tag: 'P' | 'Figure'; mcid: number; alt?: string }>;
+  artifactOpen: boolean;
 }
 
 /**
@@ -345,7 +347,11 @@ export class PdfDoc {
   // ── page + stream plumbing ──────────────────────────────────────────────────
 
   private newPage(w: number, h: number): void {
-    this.current = { page: this.doc.addPage([w, h]), w, h, ...newSink([1, 0, 0, -1, 0, h]) };
+    if (this.current?.artifactOpen) {
+      this.current.ops.push('EMC');
+      this.current.artifactOpen = false;
+    }
+    this.current = { page: this.doc.addPage([w, h]), w, h, structItems: [], artifactOpen: false, ...newSink([1, 0, 0, -1, 0, h]) };
     this.sink = this.current;
     this.sinkStack.length = 0;
     this.pages.push(this.current);
@@ -353,6 +359,10 @@ export class PdfDoc {
     this.out(`1 0 0 -1 0 ${num(h)} cm`);
     this.out(this.fillOp);
     this.out(this.drawOp);
+    if (this.tagging) {
+      this.out('/Artifact BMC');
+      this.current.artifactOpen = true;
+    }
   }
 
   addPage(format?: [number, number], orientation?: 'portrait' | 'landscape'): this {
@@ -876,6 +886,82 @@ export class PdfDoc {
     return this;
   }
 
+  private hiddenTextEnabled = true;
+  private tagging: { lang?: string; title?: string } | null = null;
+  private markedDepth = 0;
+
+  /** Enable PDF structure tagging (plan 383 M8) for this document. */
+  enableTagging(opts: { lang?: string; title?: string }): this {
+    this.tagging = {
+      ...(opts.lang?.trim() ? { lang: opts.lang.trim() } : {}),
+      ...(opts.title?.trim() ? { title: opts.title.trim() } : {}),
+    };
+    if (!this.current.artifactOpen && this.sinkStack.length === 0) {
+      this.current.ops.push('/Artifact BMC');
+      this.current.artifactOpen = true;
+    }
+    return this;
+  }
+
+  /** Open a marked-content sequence (`P`, `Figure`, or `Artifact`) on the active page. */
+  beginMarkedContent(tag: 'P' | 'Figure' | 'Artifact', opts?: { alt?: string }): this {
+    if (!this.tagging || this.sinkStack.length > 0) return this;
+    this.flushPath();
+    if (tag === 'Artifact') {
+      if (this.markedDepth === 0 && this.current.artifactOpen) return this;
+      this.markedDepth++;
+      this.out('/Artifact BMC');
+      return this;
+    }
+    if (this.markedDepth === 0 && this.current.artifactOpen) {
+      this.out('EMC');
+      this.current.artifactOpen = false;
+    }
+    const mcid = this.current.structItems.length;
+    this.current.structItems.push({ tag, mcid, ...(opts?.alt?.trim() ? { alt: opts.alt.trim() } : {}) });
+    this.markedDepth++;
+    this.out(`/${tag} << /MCID ${mcid} >> BDC`);
+    return this;
+  }
+
+  /** Close the most recently opened marked-content sequence. */
+  endMarkedContent(): this {
+    if (!this.tagging || this.sinkStack.length > 0 || this.markedDepth <= 0) return this;
+    this.flushPath();
+    this.markedDepth--;
+    this.out('EMC');
+    if (this.markedDepth === 0 && !this.current.artifactOpen) {
+      this.out('/Artifact BMC');
+      this.current.artifactOpen = true;
+    }
+    return this;
+  }
+
+  /** Enable or disable invisible searchable text behind outlined/pictured runs (plan 383). */
+  setHiddenText(on: boolean): this {
+    this.hiddenTextEnabled = on;
+    return this;
+  }
+
+  /**
+   * Emit invisible searchable text (render mode 3 + PDF ActualText) over an outlined
+   * or pictured run using a tiny embedded Type 3 font (PDF/X-4 safe, Unicode-exact).
+   */
+  hiddenText(text: string, x: number, y: number, widthPt: number, fontSizePt?: number): this {
+    if (!this.hiddenTextEnabled || !text?.trim()) return this;
+    const key = '__lolly_hidden';
+    if (!this.fonts.has(key)) {
+      this.fonts.set(key, { key, name: 'Fht', standard: 'Helvetica', std: null, sfnt: null, gids: new Set(), toUnicode: new Map() });
+    }
+    this.sink.fonts.add(key);
+    const size = Math.max(1, fontSizePt || this.fontSize || 12);
+    const w = Math.max(1, widthPt > 0 ? widthPt : size * Math.max(1, text.length) * 0.5);
+    let hex = 'FEFF';
+    for (let i = 0; i < text.length; i++) hex += text.charCodeAt(i).toString(16).padStart(4, '0').toUpperCase();
+    this.out(`q BT /Fht ${num(size)} Tf 3 Tr ${num(w / size)} 0 0 -1 ${num(x)} ${num(y)} Tm /Span << /ActualText <${hex}> >> BDC (a) Tj EMC ET Q`);
+    return this;
+  }
+
   /**
    * Whether text() can draw this string in the active font as it stands. An embedded face
    * is addressed one glyph per character, so it needs a glyph for each. A base-14 face
@@ -961,6 +1047,10 @@ export class PdfDoc {
     for (const sink of [...this.pages, ...[...this.forms.values()].map(f => f.sink)]) for (const key of sink.fonts) drawn.add(key);
     const fontRefs = new Map<string, PDFRef>();
     for (const key of drawn) {
+      if (key === '__lolly_hidden') {
+        fontRefs.set(key, this.buildHiddenType3Font());
+        continue;
+      }
       const font = this.fonts.get(key);
       if (!font) continue;
       fontRefs.set(key, font.sfnt ? await this.buildEmbeddedFont(font) : this.base14(font).ref);
@@ -1014,9 +1104,57 @@ export class PdfDoc {
       }));
     }
 
-    for (const page of this.pages) {
+    for (const [pageIndex, page] of this.pages.entries()) {
+      if (page.artifactOpen) {
+        page.ops.push('EMC');
+        page.artifactOpen = false;
+      }
       page.page.node.set(PDFName.of('Resources'), ctx.obj(resourcesOf(page)));
       page.page.node.set(PDFName.of('Contents'), ctx.register(ctx.flateStream(page.ops.join('\n'))));
+      if (this.tagging) {
+        page.page.node.set(PDFName.of('StructParents'), this.lib.PDFNumber.of(pageIndex));
+      }
+    }
+
+    if (this.tagging) {
+      const { PDFNumber, PDFString } = this.lib;
+      const structRootRef = ctx.nextRef();
+      const docElemRef = ctx.nextRef();
+      const parentTreeRef = ctx.nextRef();
+      const allElemRefs: PDFRef[] = [];
+      const nums: Array<ReturnType<typeof PDFNumber.of> | ReturnType<typeof ctx.obj>> = [];
+      for (const [pageIndex, page] of this.pages.entries()) {
+        const pageElems: PDFRef[] = [];
+        for (const item of page.structItems) {
+          const ref = ctx.register(ctx.obj({
+            Type: 'StructElem',
+            S: item.tag,
+            P: docElemRef,
+            Pg: page.page.ref,
+            K: PDFNumber.of(item.mcid),
+            ...(item.alt ? { Alt: PDFString.of(item.alt) } : {}),
+          }));
+          pageElems.push(ref);
+          allElemRefs.push(ref);
+        }
+        nums.push(PDFNumber.of(pageIndex), ctx.obj(pageElems));
+      }
+      ctx.assign(parentTreeRef, ctx.obj({ Nums: ctx.obj(nums) }));
+      ctx.assign(docElemRef, ctx.obj({ Type: 'StructElem', S: 'Document', P: structRootRef, K: allElemRefs }));
+      ctx.assign(structRootRef, ctx.obj({
+        Type: 'StructTreeRoot',
+        K: [docElemRef],
+        ParentTree: parentTreeRef,
+        ParentTreeNextKey: PDFNumber.of(this.pages.length),
+      }));
+      doc.catalog.set(PDFName.of('MarkInfo'), ctx.obj({ Marked: true }));
+      doc.catalog.set(PDFName.of('StructTreeRoot'), structRootRef);
+      if (this.tagging.lang) doc.catalog.set(PDFName.of('Lang'), PDFString.of(this.tagging.lang));
+      const title = this.meta.title || this.tagging.title;
+      if (title) {
+        if (!this.meta.title) doc.setTitle(title);
+        doc.catalog.set(PDFName.of('ViewerPreferences'), ctx.obj({ DisplayDocTitle: true }));
+      }
     }
 
     const bytes = await doc.save({ useObjectStreams: false });
@@ -1039,6 +1177,24 @@ export class PdfDoc {
       this.warnings.push(`pdf: an image could not be embedded - ${(err as Error).message}`);
     }
     return (await this.doc.embedPng(BLANK_PNG)).ref;
+  }
+
+  /** Minimal embedded Type 3 font for invisible ActualText spans (PDF/X-4 safe). */
+  private buildHiddenType3Font(): PDFRef {
+    const ctx = this.doc.context;
+    const { PDFName, PDFNumber } = this.lib;
+    const procRef = ctx.register(ctx.flateStream('1000 0 0 -200 1000 800 d1\n'));
+    return ctx.register(ctx.obj({
+      Type: 'Font',
+      Subtype: 'Type3',
+      FontBBox: [0, -200, 1000, 800],
+      FontMatrix: [0.001, 0, 0, 0.001, 0, 0],
+      CharProcs: ctx.obj({ a: procRef }),
+      Encoding: ctx.obj({ Type: 'Encoding', Differences: [PDFNumber.of(97), PDFName.of('a')] }),
+      FirstChar: 97,
+      LastChar: 97,
+      Widths: [1000],
+    }));
   }
 
   /** The Type0 / CIDFontType2 object set for one embedded face. */

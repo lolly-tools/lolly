@@ -176,9 +176,10 @@ export function exportUrl(base: string, toolId: string, query: string, fmt: stri
   if (dims.pressProfile) p.set('profile', dims.pressProfile);    // URL 'profile' = CMYK press condition
   // Spot inks as process for the CMYK formats: opt-in, so only the request travels.
   if (dims.spotsAsProcess) p.set('_spots', 'process');
-  // EMF text as outlines (`--text=outline`): the web default keeps live text records, so
-  // only the request travels.
-  if (dims.textOutline) p.set('_text', 'outline');
+  // Vector text mode (`--text=outline` / `--text=live`, plan 383): forwarded as `_text`
+  // so both tiers honour the caller's choice for SVG, PDF, PDF (CMYK) and EMF.
+  if (dims.text) p.set('_text', dims.text);
+  else if (dims.textOutline) p.set('_text', 'outline');
   // Content Credentials: forward the setting so the web shell is the single c2pa authority
   // for the browser tier (the Node post-stamp is skipped when this path ran; see run.ts /
   // engine-render.ts, which avoids the pre-existing double-stamp).
@@ -388,8 +389,10 @@ export interface RenderDims extends ProductionBrowserOptions {
   /** Print every declared spot ink as its process build in the CMYK formats, forwarded
    *  as `_spots=process`. Absent or false writes nothing, so the spot plates stay. */
   spotsAsProcess?: boolean;
-  /** Draw EMF text as vector outlines, forwarded as `_text=outline` (the export panel's
-   *  Outline fonts box). Absent or false writes nothing, so the text stays live. */
+  /** Vector text mode (`outline` or `live`), forwarded as `_text=` (plan 383).
+   *  Absent keeps each format's default (outline for SVG, embed for PDF, live for EMF). */
+  text?: 'outline' | 'live';
+  /** Legacy alias for `text: 'outline'` on EMF. */
   textOutline?: boolean;
   /** Content Credentials: true/off/undefined. undefined ⇒ the web shell's tool default. */
   c2pa?: boolean | null;

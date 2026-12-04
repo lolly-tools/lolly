@@ -5,6 +5,7 @@ import { withTokenSelection } from './token-context.ts';
 import { parseTokenSelection, resolveTokenSelection } from './token-selection.ts';
 import { ignoresTokenAxes, pinIgnoredTokenAxes, type IgnoredTokenChoice } from './tool-token-axes.ts';
 import { resolveTokenBinding } from './token-binding.ts';
+import { textModeFor } from './export-text-report.ts';
 /**
  * Runtime - orchestrates the 5-step lifecycle for a single mounted tool.
  *
@@ -2522,15 +2523,20 @@ export async function createRuntime(
           return new Blob([bytes], { type: still.mime || 'application/octet-stream' });
         }
       }
-      // Surface the 'Convert paths' export toggle (a synthetic export-group input)
-      // to the bridge as opts.convertPaths, unless the caller set it explicitly.
-      // When a tool suppresses the toggle (render.convertPaths:false) there's no
-      // input to read, so honour the manifest opt-out directly - otherwise the
-      // bridge's default would outline text anyway.
+      // Resolve text mode from `_text` / `--text` and the synthetic 'Convert paths'
+      // export input (plan 383). When the synthetic input sits at its default (false)
+      // with no explicit `text` request, each format keeps its own default: SVG
+      // outlines, PDF embeds where allowed, EMF keeps live text.
       if (opts.convertPaths === undefined) {
         const cp = model.find(i => i.id === 'convertPaths');
-        if (cp) opts = { ...opts, convertPaths: Boolean(cp.value) };
-        else if (tool.manifest?.render?.convertPaths === false) opts = { ...opts, convertPaths: false };
+        const textOpt = (opts as { text?: string }).text;
+        if (textOpt) {
+          opts = { ...opts, convertPaths: textModeFor(format, textOpt, cp ? Boolean(cp.value) : undefined).outline };
+        } else if (cp) {
+          opts = { ...opts, convertPaths: textModeFor(format, null, Boolean(cp.value)).outline };
+        } else if (tool.manifest?.render?.convertPaths === false) {
+          opts = { ...opts, convertPaths: false };
+        }
       }
       const isExperimental = tool.manifest.status === 'experimental';
       // On-device utilities (privacy:'on-device') process the user's OWN content,

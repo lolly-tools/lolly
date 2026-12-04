@@ -93,6 +93,8 @@ export async function pdfPseudoContent(pdf: PdfDoc, el: Element, rootRect: Origi
           pdf.setFillColor(textRgb[0], textRgb[1], textRgb[2]);
           drawSvgPathToPdf(pdf, d, (sx: number) => left + sx * cssToPt, (sy: number) => baselinePt + sy * cssToPt);
           pdf.fill();
+          pdf.hiddenText?.(ds.text, left, baselinePt, (advanceWidth * cssToPt) || (ds.w * scaleX), fontSizePx * cssToPt);
+          if (ds.text.trim()) pdfTextReport(pdf)?.setHiddenText?.(true);
           drawn = true;
         }
       } catch (e) { _host?.log?.('warn', `pdf: pseudo text-to-path failed - ${(e as Error).message}`); }
@@ -103,6 +105,8 @@ export async function pdfPseudoContent(pdf: PdfDoc, el: Element, rootRect: Origi
         const pic = rasterFallback ? await textPicture({ text: ds.text, style: ds.ps, direction: rtl ? 'rtl' : 'ltr', box: { w: ds.w, h: lineHPx }, scale: (TEXT_PICTURE_DPI / 72) * cssToPt }) : null;
         if (!pic) throw undrawableTextError(ds.text);
         pdf.addImage(pic.src, 'PNG', x - pic.pad * cssToPt, y - pic.pad * cssToPt, (pic.w + 2 * pic.pad) * cssToPt, (pic.h + 2 * pic.pad) * cssToPt);
+        pdf.hiddenText?.(ds.text, x, baselinePt, ds.w * scaleX, fontSizePx * cssToPt);
+        if (ds.text.trim()) pdfTextReport(pdf)?.setHiddenText?.(true);
         notePicturedText(pdf, ds.text);
         recordTextEmission(pdfTextReport(pdf), ds.ps.fontFamily, 'pictured');
       } else {

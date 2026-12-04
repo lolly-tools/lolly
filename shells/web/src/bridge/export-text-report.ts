@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { createTextReport, textReportLines, textReportWithStandIns, type TextReportBuilder } from '@lolly/engine';
+import { createTextReport, textModeFor, textReportLines, textReportWithStandIns, type TextReportBuilder } from '@lolly/engine';
 import { DESIGN_STILL_RASTER_FORMATS } from '../../../../engine/src/design-export-route.ts';
 import { packFontStandIn } from '../lib/register-pack-fonts.ts';
 import { standInNotices } from './export-stand-in-notice.ts';
@@ -18,9 +18,13 @@ interface TextReportRequest { text?: string; convertPaths?: boolean; thumbnail?:
  * same notice, read from the page.
  */
 export function beginTextReport(format: string, opts: TextReportRequest, notice: (line: string) => void, node?: Element): { sink: TextReportBuilder | undefined; finish(): void } {
+  const mode = opts.text
+    ? textModeFor(format, opts.text, opts.convertPaths).mode
+    : opts.convertPaths === false && format === 'svg'
+      ? 'live'
+      : textModeFor(format, null, opts.convertPaths).mode;
   const sink = ['svg', 'pdf', 'pdf-cmyk', 'emf'].includes(format)
-    ? createTextReport(format === 'emf' ? opts.text === 'outline' ? 'outline' : 'live'
-      : opts.convertPaths === false ? format.startsWith('pdf') ? 'embed' : 'live' : 'outline') : undefined;
+    ? createTextReport(mode) : undefined;
   return { sink, finish: () => {
     if (!sink) {
       if (node && !opts.thumbnail && DESIGN_STILL_RASTER_FORMATS.includes(format)) for (const line of standInNotices(node)) notice(line);
@@ -59,12 +63,14 @@ export function isTextUnder(el: Element | null | undefined): boolean {
  */
 export async function withTextUnder<T>(pdf: object, el: Element, draw: (under: boolean) => Promise<T>): Promise<T> {
   if (!isTextUnder(el)) return draw(false);
-  const writer = pdf as { text: (...args: unknown[]) => unknown };
-  const sink = pdfReports.get(pdf), text = writer.text;
+  const writer = pdf as { text: (...args: unknown[]) => unknown; hiddenText?: (...args: unknown[]) => unknown };
+  const sink = pdfReports.get(pdf), text = writer.text, hiddenText = writer.hiddenText;
   pdfReports.delete(pdf);
   writer.text = () => pdf;
+  if (hiddenText) writer.hiddenText = () => pdf;
   try { return await draw(true); } finally {
     writer.text = text;
+    if (hiddenText) writer.hiddenText = hiddenText;
     if (sink) pdfReports.set(pdf, sink);
   }
 }

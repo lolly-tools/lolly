@@ -998,8 +998,10 @@ export type {
 
 // Per-minor contract changelog: engine/CHANGELOG.md (one entry per ENGINE_VERSION
 // minor, moved out of this barrel so prose edits stop conflicting with exports).
-export { createTextReport, textReportLines, textReportMissingFiles, textReportStandInLines, textReportWithStandIns } from './export-text-report.ts';
-export type { TextReportBuilder, ExportTextFace, StandInFromLolly } from './export-text-report.ts';
+export { createTextReport, textModeFor, textReportLines, textReportMissingFiles, textReportStandInLines, textReportWithStandIns } from './export-text-report.ts';
+export type { TextReportBuilder, TextModeResolution, ExportTextFace, StandInFromLolly } from './export-text-report.ts';
+export { planPdfStructure, buildDesignPdfStructure, pdfMarkedContentOpen, pdfMarkedContentClose } from './pdf-structure.ts';
+export type { PdfStructureTag, PdfStructureItem, PdfStructurePage, PdfStructureV1, PdfMarkedItem, PdfPageMarkPlan, PdfStructurePlan } from './pdf-structure.ts';
 export { ENGINE_VERSION } from './version.ts';
 export { base64ToBytes } from './bytes.ts';
 export { createTruePeakLimiter, activitySpans } from './audio-dynamics.ts';

@@ -26,6 +26,7 @@ import type { Contour } from './geom/path.ts';
 import { outlineAreaContour, strokeCentreArea, strokeRing, strokeRingContours } from './design-stroke.ts';
 import { unfilterPng } from './png-unfilter.ts';
 import { parseSvgPath } from './svg-path.ts';
+import { buildDesignPdfStructure, pdfMarkedContentClose, pdfMarkedContentOpen, planPdfStructure, type PdfStructureV1 } from './pdf-structure.ts';
 
 /** One page to write: its operations, the bytes of the pictures they use, and where they land in points. */
 export interface DesignPdfPage {
@@ -37,8 +38,20 @@ export interface DesignPdfPage {
   artwork?: DrawBox;
 }
 
-/** The document information dictionary. */
-export interface DesignPdfInfo { title?: string; author?: string; subject?: string; keywords?: string; creator?: string }
+/** The document information dictionary and optional writer controls. */
+export interface DesignPdfInfo {
+  title?: string;
+  author?: string;
+  subject?: string;
+  keywords?: string;
+  creator?: string;
+  /** Emit invisible searchable text behind outlined runs (plan 383). Default true. */
+  hiddenText?: boolean;
+  /** Primary document language tag for structure tagging (plan 383 M8). */
+  lang?: string;
+  /** Explicit PDF structure tree input, or `false` to emit an untagged PDF (plan 383 M8). */
+  structure?: PdfStructureV1 | false;
+}
 
 const enc = new TextEncoder();
 
@@ -49,12 +62,17 @@ function n(v: number): string {
   return Object.is(r, -0) || r === 0 ? '0' : String(r);
 }
 
-/** A text string: literal when plain ASCII, otherwise UTF-16BE with its byte order mark. */
-function pdfText(s: string): string {
-  if (/^[\x20-\x7e]*$/.test(s)) return `(${s.replace(/[\\()]/g, (c) => `\\${c}`)})`;
+/** UTF-16BE hex string with BOM for PDF ActualText / Unicode metadata. */
+function pdfUtf16Hex(s: string): string {
   let hex = 'FEFF';
   for (let i = 0; i < s.length; i++) hex += s.charCodeAt(i).toString(16).padStart(4, '0').toUpperCase();
   return `<${hex}>`;
+}
+
+/** A text string: literal when plain ASCII, otherwise UTF-16BE with its byte order mark. */
+function pdfText(s: string): string {
+  if (/^[\x20-\x7e]*$/.test(s)) return `(${s.replace(/[\\()]/g, (c) => `\\${c}`)})`;
+  return pdfUtf16Hex(s);
 }
 
 function rgb(hex: string): [number, number, number] {
@@ -107,13 +125,14 @@ class Resources {
   readonly gs = new Map<string, string>();
   readonly xobject = new Map<string, number>();
   readonly shading = new Map<string, number>();
+  readonly font = new Map<string, number>();
   private keys = new Map<string, string>();
-  name(kind: 'gs' | 'xobject' | 'shading', key: string, make: () => string | number): string {
+  name(kind: 'gs' | 'xobject' | 'shading' | 'font', key: string, make: () => string | number): string {
     const k = `${kind}\u0000${key}`;
     const known = this.keys.get(k);
     if (known) return known;
-    const prefix = kind === 'gs' ? 'G' : kind === 'xobject' ? 'X' : 'S';
-    const table = kind === 'gs' ? this.gs : kind === 'xobject' ? this.xobject : this.shading;
+    const prefix = kind === 'gs' ? 'G' : kind === 'xobject' ? 'X' : kind === 'shading' ? 'S' : 'F';
+    const table = kind === 'gs' ? this.gs : kind === 'xobject' ? this.xobject : kind === 'shading' ? this.shading : this.font;
     const name = `${prefix}${table.size}`;
     (table as Map<string, string | number>).set(name, make());
     this.keys.set(k, name);
@@ -122,7 +141,7 @@ class Resources {
   dict(): string {
     const part = (label: string, table: Map<string, string | number>) => (table.size
       ? ` /${label} << ${[...table].map(([k, v]) => `/${k} ${typeof v === 'number' ? `${v} 0 R` : v}`).join(' ')} >>` : '');
-    return `<<${part('ExtGState', this.gs)}${part('XObject', this.xobject)}${part('Shading', this.shading)} >>`;
+    return `<<${part('ExtGState', this.gs)}${part('XObject', this.xobject)}${part('Shading', this.shading)}${part('Font', this.font)} >>`;
   }
 }
 
@@ -349,6 +368,30 @@ export function designDrawPdf(pages: readonly DesignPdfPage[], info: DesignPdfIn
   const catalog = objects.reserve(), pagesNum = objects.reserve();
   const kids: number[] = [];
   const images = new Map<Uint8Array, number>();
+  const emitHidden = info.hiddenText !== false;
+  const structureInput = info.structure === false
+    ? null
+    : info.structure ?? buildDesignPdfStructure(pages.map((p) => p.page), { lang: info.lang || 'en', title: info.title });
+  const structPlan = info.structure === false ? null : planPdfStructure(structureInput);
+  const tagged = Boolean(structPlan?.tagged && structPlan.pages.length === pages.length);
+  if (tagged) textReport?.setTagged?.(true);
+  else if (info.structure === false) textReport?.setTagged?.(false, 'structure tagging was disabled for this export');
+  else textReport?.setTagged?.(false, structPlan?.untaggedReason ?? 'page structure did not match rendered pages');
+  const pageStructElems: number[][] = [];
+  const allStructElems: number[] = [];
+  const structRootNum = tagged ? objects.reserve() : null;
+  const docElemNum = tagged ? objects.reserve() : null;
+  const parentTreeNum = tagged ? objects.reserve() : null;
+  let hiddenFontNum: number | null = null;
+  const hiddenFontObj = (): number => {
+    if (hiddenFontNum !== null) return hiddenFontNum;
+    const proc = objects.reserve();
+    objects.flate(proc, '', '1000 0 0 -200 1000 800 d1\n');
+    hiddenFontNum = objects.reserve();
+    objects.put(hiddenFontNum,
+      `<< /Type /Font /Subtype /Type3 /FontBBox [0 -200 1000 800] /FontMatrix [0.001 0 0 0.001 0 0] /CharProcs << /a ${proc} 0 R >> /Encoding << /Type /Encoding /Differences [97 /a] >> /FirstChar 97 /LastChar 97 /Widths [1000] >>`);
+    return hiddenFontNum;
+  };
 
   const imageObject = (picture: { bytes: Uint8Array; mime: string }): number | null => {
     const known = images.get(picture.bytes);
@@ -367,8 +410,9 @@ export function designDrawPdf(pages: readonly DesignPdfPage[], info: DesignPdfIn
     return num;
   };
 
-  for (const item of pages) {
+  for (const [pageIndex, item] of pages.entries()) {
     const { page } = item;
+    const pageMark = tagged ? structPlan!.pages[pageIndex]! : null;
     const pageRes = new Resources();
     // The resources the drawing being written names: the page's, or a group's while its body is written.
     let res = pageRes;
@@ -507,6 +551,13 @@ export function designDrawPdf(pages: readonly DesignPdfPage[], info: DesignPdfIn
         for (const [ri, run] of line.runs.entries()) {
           const d = words.outlines?.[li]?.[ri];
           if (d && run.text.trim()) textReport?.add({ asked: run.face.family, drawn: run.face.family, how: 'outlined' });
+          if (emitHidden && run.text.trim()) {
+            const runSize = Math.max(1, (layout.measure?.size || 12) * (run.scale ?? 1));
+            const runW = Math.max(1, run.width > 0 ? run.width : runSize * Math.max(1, run.text.length) * 0.5);
+            const fName = res.name('font', 'hidden', hiddenFontObj);
+            out += `q BT /${fName} ${n(runSize)} Tf 3 Tr ${n(runW / runSize)} 0 0 -1 ${n(box.x + line.x + run.x)} ${n(box.y + line.baseline)} Tm /Span << /ActualText ${pdfUtf16Hex(run.text)} >> BDC (a) Tj EMC ET Q\n`;
+            textReport?.setHiddenText?.(true);
+          }
           if (d === undefined || d === null) continue;
           const ink = run.color && /^#[0-9a-fA-F]{3,8}$/.test(run.color) ? run.color : words.ink;
           const strike = words.strikes?.[li]?.[ri];
@@ -582,20 +633,54 @@ export function designDrawPdf(pages: readonly DesignPdfPage[], info: DesignPdfIn
 
     const sx = art.w / page.width, sy = art.h / page.height;
     let content = `1 0 0 -1 0 ${n(item.size.h)} cm ${n(sx)} 0 0 ${n(sy)} ${n(art.x)} ${n(art.y)} cm\n`;
-    if (page.frame) content += paint(page.frame);
-    else if (page.background) content += `q ${color(page.background, 'rg')} 0 0 ${n(page.width)} ${n(page.height)} re f Q\n`;
-    const rows = page.ops.map(paint).join('');
+    const wrapArtifact = (opsStr: string): string => (tagged && opsStr ? `/Artifact BMC\n${opsStr}EMC\n` : opsStr);
+    if (page.frame) content += wrapArtifact(paint(page.frame));
+    else if (page.background) content += wrapArtifact(`q ${color(page.background, 'rg')} 0 0 ${n(page.width)} ${n(page.height)} re f Q\n`);
+    const paintMarked = (op: DrawOp): string => {
+      const drawn = paint(op);
+      if (!pageMark || !drawn) return drawn;
+      const entry = pageMark.byLayer.get(op.id);
+      if (!entry || entry === 'Artifact') return `${pdfMarkedContentOpen('Artifact')}${drawn}${pdfMarkedContentClose()}`;
+      return `${pdfMarkedContentOpen(entry.tag, entry.mcid)}${drawn}${pdfMarkedContentClose()}`;
+    };
+    const rows = page.ops.map(paintMarked).join('');
     content += page.clip && rows ? `q\n${clipTo(page.clip)}${rows}Q\n` : rows;
 
     const contents = objects.reserve(), pageNum = objects.reserve();
     objects.flate(contents, '', content);
-    objects.put(pageNum, `<< /Type /Page /Parent ${pagesNum} 0 R /MediaBox [0 0 ${n(item.size.w)} ${n(item.size.h)}] /Resources ${pageRes.dict()} /Contents ${contents} 0 R /Group << /Type /Group /S /Transparency /CS /DeviceRGB >> >>`);
+    const structParents = tagged ? ` /StructParents ${pageIndex}` : '';
+    objects.put(pageNum, `<< /Type /Page /Parent ${pagesNum} 0 R /MediaBox [0 0 ${n(item.size.w)} ${n(item.size.h)}] /Resources ${pageRes.dict()} /Contents ${contents} 0 R /Group << /Type /Group /S /Transparency /CS /DeviceRGB >>${structParents} >>`);
     kids.push(pageNum);
+
+    if (pageMark && docElemNum !== null) {
+      const elems: number[] = [];
+      for (const entry of pageMark.items) {
+        const elemNum = objects.reserve();
+        const altPart = entry.alt ? ` /Alt ${pdfText(entry.alt)}` : '';
+        objects.put(elemNum, `<< /Type /StructElem /S /${entry.tag} /P ${docElemNum} 0 R /Pg ${pageNum} 0 R /K ${entry.mcid}${altPart} >>`);
+        elems.push(elemNum);
+        allStructElems.push(elemNum);
+      }
+      pageStructElems.push(elems);
+    }
   }
 
   objects.put(pagesNum, `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`);
-  objects.put(catalog, `<< /Type /Catalog /Pages ${pagesNum} 0 R >>`);
-  const fields = Object.entries({ Title: info.title, Author: info.author, Subject: info.subject, Keywords: info.keywords, Creator: info.creator })
+  let catalogExtra = '';
+  if (tagged && structRootNum !== null && docElemNum !== null && parentTreeNum !== null) {
+    const nums = pageStructElems.map((elems, i) => `${i} [${elems.map((e) => `${e} 0 R`).join(' ')}]`).join(' ');
+    objects.put(parentTreeNum, `<< /Nums [${nums}] >>`);
+    objects.put(docElemNum, `<< /Type /StructElem /S /Document /P ${structRootNum} 0 R /K [${allStructElems.map((e) => `${e} 0 R`).join(' ')}] >>`);
+    objects.put(structRootNum, `<< /Type /StructTreeRoot /K [${docElemNum} 0 R] /ParentTree ${parentTreeNum} 0 R /ParentTreeNextKey ${kids.length} >>`);
+    catalogExtra += ` /MarkInfo << /Marked true >> /StructTreeRoot ${structRootNum} 0 R`;
+  }
+  const docLang = structPlan?.lang ?? (info.lang?.trim() || undefined);
+  if (docLang) catalogExtra += ` /Lang ${pdfText(docLang)}`;
+  const docTitle = info.title?.trim() || structPlan?.title;
+  if (docTitle) catalogExtra += ' /ViewerPreferences << /DisplayDocTitle true >>';
+  objects.put(catalog, `<< /Type /Catalog /Pages ${pagesNum} 0 R${catalogExtra} >>`);
+  const effectiveInfo = { ...info, ...(docTitle && !info.title ? { title: docTitle } : {}) };
+  const fields = Object.entries({ Title: effectiveInfo.title, Author: effectiveInfo.author, Subject: effectiveInfo.subject, Keywords: effectiveInfo.keywords, Creator: effectiveInfo.creator })
     .filter((e): e is [string, string] => !!e[1]);
   let infoNum: number | null = null;
   if (fields.length) {

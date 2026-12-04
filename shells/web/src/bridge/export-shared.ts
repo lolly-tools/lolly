@@ -45,6 +45,7 @@ export interface ExportOpts {
   onTextReport?: import('@lolly-tools/core/host-v1').ExportOpts['onTextReport'];
   /** Internal counter shared by the writers of this export. */
   _textReport?: import('@lolly/engine').TextReportBuilder;
+  hiddenText?: boolean;
   /**
    * The caller explicitly opted out of Content Credentials, so the finished SVG holds no
    * `<c2pa:manifest>`, including the one an inlined catalog logo brings along. Unset on an

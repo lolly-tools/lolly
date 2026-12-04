@@ -17,6 +17,7 @@ import { parseFrameAddress, selectFramePage } from '../engine/src/frame-address.
 import { buildInputModel, updateInput, modelToValues, tokenBindingsOf } from '../engine/src/inputs.ts';
 import { hydrate, annotateTemplate, resolvePaintBindings } from '../engine/src/template.ts';
 import { createRuntime } from '../engine/src/runtime.ts';
+import { textModeFor } from '../engine/src/export-text-report.ts';
 import { LANGS, LANG_META, sortedLangs } from '../engine/src/lang.ts';
 
 // ─── validate ──────────────────────────────────────────────────────────────
@@ -181,14 +182,47 @@ test('url-mode: _kit carries a partner kit attachment, and only one that reads',
   assert.equal(readPartnerKitAttachment(Object.create({ id: 'inst/x', revision: 2 })), null, 'inherited fields are not the record\'s');
 });
 
-test('url-mode: _text=outline is an opt-in EMF text choice, never an input', () => {
+test('url-mode: _text accepts outline and live across vector formats, never as an input', () => {
   const on = parseUrlState('heading=Hi&_text=outline', SAMPLE_MANIFEST);
   assert.equal(on.text, 'outline');
   assert.equal((on.values as Record<string, unknown>)._text, undefined);
   assert.equal(parseUrlState('heading=Hi&_text= Outline ', SAMPLE_MANIFEST).text, 'outline');
-  // Absent, empty or anything else keeps the live EMF text records.
-  for (const q of ['heading=Hi', 'heading=Hi&_text=', 'heading=Hi&_text=1', 'heading=Hi&_text=live']) {
+  assert.equal(parseUrlState('heading=Hi&_text=live', SAMPLE_MANIFEST).text, 'live');
+  assert.equal(parseUrlState('heading=Hi&_text= LIVE ', SAMPLE_MANIFEST).text, 'live');
+  // Absent, empty or any other value keeps each format's default.
+  for (const q of ['heading=Hi', 'heading=Hi&_text=', 'heading=Hi&_text=1', 'heading=Hi&_text=embed']) {
     assert.equal(parseUrlState(q, SAMPLE_MANIFEST).text, null, q);
+  }
+});
+
+test('export-text-report: textModeFor matches the plan 383 table', () => {
+  // SVG: outlines by default and on outline; live keeps <text>.
+  assert.deepEqual(textModeFor('svg'), { mode: 'outline', outline: true });
+  assert.deepEqual(textModeFor('svg', null, false), { mode: 'outline', outline: true });
+  assert.deepEqual(textModeFor('svg', null, true), { mode: 'outline', outline: true });
+  assert.deepEqual(textModeFor('svg', 'outline'), { mode: 'outline', outline: true });
+  assert.deepEqual(textModeFor('svg', 'live'), { mode: 'live', outline: false });
+  // PDF & PDF-CMYK: embed by default and on live; outline on outline or convertPaths=true.
+  for (const fmt of ['pdf', 'pdf-cmyk']) {
+    assert.deepEqual(textModeFor(fmt), { mode: 'embed', outline: false });
+    assert.deepEqual(textModeFor(fmt, null, false), { mode: 'embed', outline: false });
+    assert.deepEqual(textModeFor(fmt, 'live'), { mode: 'embed', outline: false });
+    assert.deepEqual(textModeFor(fmt, 'outline'), { mode: 'outline', outline: true });
+    assert.deepEqual(textModeFor(fmt, null, true), { mode: 'outline', outline: true });
+  }
+  // EMF: live by default and on live; outline on outline or convertPaths=true.
+  assert.deepEqual(textModeFor('emf'), { mode: 'live', outline: false });
+  assert.deepEqual(textModeFor('emf', 'live'), { mode: 'live', outline: false });
+  assert.deepEqual(textModeFor('emf', 'outline'), { mode: 'outline', outline: true });
+  assert.deepEqual(textModeFor('emf', null, true), { mode: 'outline', outline: true });
+  // Geometry-only formats: always outline, and refuse live with a message.
+  for (const fmt of ['eps', 'eps-cmyk', 'dxf', 'wmf']) {
+    assert.deepEqual(textModeFor(fmt), { mode: 'outline', outline: true });
+    assert.deepEqual(textModeFor(fmt, 'outline'), { mode: 'outline', outline: true });
+    const refused = textModeFor(fmt, 'live');
+    assert.equal(refused.mode, 'outline');
+    assert.equal(refused.outline, true);
+    assert.ok(refused.refused?.includes('--text=live'));
   }
 });
 

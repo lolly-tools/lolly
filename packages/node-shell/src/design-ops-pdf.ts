@@ -51,6 +51,7 @@ export async function designOpsPdfNode(node: Element | null | undefined, opts: P
         ...(m?.tool ? { title: m.tool } : {}),
         ...(m?.description ? { subject: m.description } : {}),
         ...(m ? { keywords: pdfKeywords(m).join(', ') } : {}),
+        ...(opts.hiddenText === false ? { hiddenText: false } : {}),
       },
       place: (frame) => {
         const w = toPoints({ value: frame.width, unit: 'px' }), h = toPoints({ value: frame.height, unit: 'px' });
