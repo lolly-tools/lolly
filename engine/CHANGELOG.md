@@ -6,6 +6,11 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.406.0
+
+- Draft rules from a document and presence tiers (plan 386 M4 and M8). New `engine/src/rule-drafts.ts` (`prepareRuleDrafts`, `mergeDraftRulesIntoDoc`, `checkRuleQuote`, `parseLocatorPage`, `normaliseQuoteText`) validates candidate rules from `lolly system rules draft`, normalises `proposed`/`inferred` to `draft` and `recommended` to `advisory`, refuses `approved` through the draft door, requires `origin.reference`, `origin.locator` and `parameters.quote` (checked as inert text), and checks each quote against extracted PDF pages (`found`, `wrong-page`, `not-found`, `not-checked`). New `engine/src/brand-tiers.ts` (`brandTiersReading`, `brandTiersOf`, `presenceTiersFromRules`, `effectivePresenceTiers`) reads `$extensions["com.suse.lolly"].tiers` and approved `tool-table` `presence` rules for tiered Logo Wall presence.
+- Live communication switching and page-face text reporting (plan 386 M1/M2, plan 383 M5). `createRuntime` adds `runtime.setCommunication(id)` so the web shell's Kind selector switches and re-checks `_comm` / `__communication` live. `ExportTextFace`, `textReportMissingFiles` and `textReportLines` carry `why: 'no-file'` on `pictured` and `live` runs when a browser export renders an unregistered face as a 300 DPI page picture with invisible searchable text in PDF or live `<text>` in SVG. HostV1 is unchanged.
+
 ## 1.405.0
 
 - Organisation tool rule tables and warning intent (plan 385 M3, D6b, D7a). `HostV1` `TokensAPI` adds optional `rules?(filter?: TokenRulesFilter): Promise<BrandRuleV1[]>` returning approved design-system rules matching `kind`, `toolId` and `mode` scope across web, CLI, MCP and isolated hook workers. `brand-system` and `brand-rules` recognise the `tool-table` rule kind (`TOOL_TABLE_RULE_KIND`, `toolTableParameters`, `tokenRulesOf`), and `INTENT_PURPOSES` adds `'warn'` (`INTENT_VOCABULARY_VERSION` `3`) for safety notices.

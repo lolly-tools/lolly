@@ -1461,3 +1461,7 @@ export type { ParsedMemberAssetId } from './asset-modifiers.ts';
 export { TOOL_TABLE_RULE_KIND, toolTableParameters, tokenRulesOf } from './brand-rules.ts';
 export type { ToolTableRuleParams } from './brand-rules.ts';
 export type { TokenRulesFilter } from '@lolly-tools/core/host-v1';
+export { MAX_BRAND_TIERS, PRESENCE_TABLE_NAME, brandTiersReading, brandTiersOf, presenceTiersFromRules, effectivePresenceTiers } from './brand-tiers.ts';
+export type { BrandTierMinSizeV1, BrandTierV1, BrandTierProblem, BrandTiersReading } from './brand-tiers.ts';
+export { MAX_DRAFT_RULES, MAX_QUOTE_CHARS, MAX_ORIGIN_TEXT_CHARS, normaliseQuoteText, parseLocatorPage, checkRuleQuote, prepareRuleDrafts, mergeDraftRulesIntoDoc } from './rule-drafts.ts';
+export type { DraftAliasChange, DraftQuoteStatus, DraftQuoteCheck, DraftRuleProblem, ExtractedPageText, PrepareRuleDraftsOptions, PrepareRuleDraftsResult } from './rule-drafts.ts';
