@@ -370,10 +370,11 @@ test('the job toast dismiss and the undo action keep the 44px coarse-pointer flo
 
 // ── 5. Sheet clamps ──────────────────────────────────────────────────────────
 
-test('both draggable bottom sheets clamp their dvh height against the keyboard', () => {
+test('all draggable sheets clamp their dvh height against the keyboard', () => {
   const sheets = [
-    { file: 'styles/parts/tool.css',         attr: 'data-sheet',     token: '--sheet-h',     what: 'the tool controls sheet' },
-    { file: 'styles/parts/brand-studio.css', attr: 'data-stu-sheet', token: '--stu-sheet-h', what: 'the brand-studio sheet' },
+    { file: 'styles/parts/tool.css',            attr: 'data-sheet',     token: '--sheet-h',     what: 'the tool controls sheet' },
+    { file: 'styles/parts/brand-studio.css',    attr: 'data-stu-sheet', token: '--stu-sheet-h', what: 'the brand-studio sheet' },
+    { file: 'styles/parts/design-inspector.css', attr: 'data-dpp-sheet', token: '--dpp-sheet-h', what: "Design's phone sheet" },
   ];
   for (const { file, attr, token, what } of sheets) {
     for (const state of ['half', 'full']) {

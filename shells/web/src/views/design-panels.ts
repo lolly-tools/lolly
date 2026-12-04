@@ -56,6 +56,7 @@ export function mountDesignPanels(opts: {
       quietly(() => inspector.leavePhone());
       leaving.destroy();
       put('--design-panel-reserve-top', 0);
+      put('--design-panel-reserve', 0);
       split.sync();
     }
   };
@@ -122,6 +123,43 @@ export function mountDesignPanels(opts: {
   });
   done.className = 'design-text-done';
   stage.append(actions);
+
+  // Compact zoom / Fit reset pill: appears top-right below the topbar when zoomed away
+  // from Fit on compact viewports, resetting to Fit in one tap.
+  let lastAbsZoom = 0;
+  const zoomPill = document.createElement('button');
+  zoomPill.type = 'button';
+  zoomPill.className = 'fc-zoom-pill';
+  zoomPill.hidden = true;
+  zoomPill.setAttribute('data-export-hide', '');
+  zoomPill.setAttribute('data-live-hide', '');
+  zoomPill.setAttribute('data-canvas-keys', 'off');
+  zoomPill.setAttribute('aria-label', t('Reset zoom to fit'));
+  zoomPill.addEventListener('click', () => {
+    const fitBtn = document.querySelector<HTMLElement>('[data-topbar="fit-all"], .stage-nav [data-nav="fit"]');
+    if (fitBtn) fitBtn.click();
+    else window.dispatchEvent(new KeyboardEvent('keydown', { key: '0', bubbles: true }));
+  });
+  stage.append(zoomPill);
+  const syncZoomPill = (compact: boolean, editing: boolean): void => {
+    const outer = stage.querySelector<HTMLElement>('#tool-canvas-outer, .tool-canvas-outer');
+    const match = /scale\(([\d.]+)\)/.exec(outer?.style.transform ?? '');
+    const relScale = match ? parseFloat(match[1]!) : 1;
+    const away = Number.isFinite(relScale) && Math.abs(relScale - 1) > 0.02;
+    if (compact && away && !editing) {
+      const pct = Math.max(1, Math.round((lastAbsZoom > 0 ? lastAbsZoom : relScale) * 100));
+      zoomPill.textContent = `${pct}% · ${t('Fit')}`;
+      zoomPill.hidden = false;
+    } else {
+      zoomPill.hidden = true;
+    }
+  };
+  const onStageView = (event: Event): void => {
+    const abs = (event as CustomEvent<{ abs?: number }>).detail?.abs;
+    if (typeof abs === 'number' && abs > 0) lastAbsZoom = abs;
+    syncZoomPill(compactDesignViewport(), stage.classList.contains('is-text-editing'));
+  };
+  stage.addEventListener('lolly:stage-view', onStageView);
 
   /** One column at a time: a compact window, or a desk too narrow for both. In two panes
    *  the inspector and the layers are tabs of one control pane, so opening one never has
@@ -233,10 +271,9 @@ export function mountDesignPanels(opts: {
     let changed = put('--design-actions-h', compact ? compactActionsHeight() : 0);
     changed = put('--design-viewport-inset', inset) || changed;
     changed = put('--design-nav-height', navHeight) || changed;
-    changed = put('--design-panel-reserve', compact && !phone ? Math.max(inspector.isOpen() ? sheetHeight : 0, navigator.isOpen() ? navHeight : 0) : 0) || changed;
-    // The phone panel hangs from the top, so it reserves the top of the stage instead: the
-    // canvas is framed in the band between the panel's edge and the bottom bar.
-    changed = put('--design-panel-reserve-top', phone ? Math.max(0, phone.bandTop() - stage.getBoundingClientRect().top) : 0) || changed;
+    changed = put('--design-panel-reserve', compact ? (phone ? phone.bandHeight() : Math.max(inspector.isOpen() ? sheetHeight : 0, navigator.isOpen() ? navHeight : 0)) : 0) || changed;
+    changed = put('--design-panel-reserve-top', 0) || changed;
+    syncZoomPill(compact, editing);
     design.setColumnWidths(compact ? 0 : navigator.width(), 0);
     if (changed) canvas.dispatchEvent(new Event('canvas-resize'));
     // Opening to half frames the selection into that band, if the fit left it out: the
@@ -278,7 +315,8 @@ export function mountDesignPanels(opts: {
     destroy() {
       offPhoneLayout();
       if (phone) { inspector.leavePhone(); phone.destroy(); phone = null; }
-      disposed = true; observer.disconnect(); resize?.disconnect(); actions.remove(); split.destroy();
+      disposed = true; observer.disconnect(); resize?.disconnect(); actions.remove(); zoomPill.remove(); split.destroy();
+      stage.removeEventListener('lolly:stage-view', onStageView);
       stage.removeEventListener('focusin', onTimelineInteraction);
       stage.removeEventListener('pointerdown', onTimelineInteraction, true);
       canvas.removeEventListener('canvas-resize', schedule);

@@ -452,8 +452,11 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
   // that follows reopens it against the freshly built button.
   if (fc.gradEdit != null && fc.morePanel?.classList.contains('fc-grad-panel')) fc.gradPanelPending = true;
   fc.document.closeMorePanel();
-  const coarse = matchMedia('(pointer: coarse)').matches; // touch → offer add-to-selection
+  const compact = fc.stageEl.dataset.designLayout === 'compact';
+  const coarse = matchMedia('(pointer: coarse)').matches; // touch -> offer add-to-selection
   const first: Box = boxes[idx[0]!] || {};
+  const multi = idx.length >= 2;
+  const canUngroup = fc.objects.canUngroup();
   const allPaths = selectionAllPaths(fc, boxes, idx);
   // Stroke goes to every kind that renders a border (A5); text and image controls to
   // the kinds that can hold them (C3). A control that appears and then does nothing is
@@ -485,7 +488,28 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
   const scaleDoor = fc.scaleMode.panelWanted(boxes);
   const readTip = scaleDoor ? t('Scale the selection') : verbsOnly ? t('Edit in the inspector') : t('Edit position & size');
   const readLabel = scaleDoor ? t('Scale the selection') : verbsOnly ? t('Edit in the inspector') : t('Edit position and size');
-  ctxbar.innerHTML = `
+  if (compact) {
+    ctxbar.innerHTML = multi
+      ? `<span class="fc-cx-count">${escapeText(t('{n} selected', { n: idx.length }))}</span>` +
+        `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="group" aria-label="${escapeText(t('Group'))}">${icon(SVG.group)}<span>${escapeText(t('Group'))}</span></button>` +
+        (canUngroup ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="ungroup" aria-label="${escapeText(t('Ungroup'))}">${icon(SVG.ungroup)}<span>${escapeText(t('Ungroup'))}</span></button>` : '') +
+        `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="arrange" aria-label="${escapeText(t('Align and arrange'))}">${icon(SVG.align)}<span>${escapeText(t('Align'))}</span></button>` +
+        `<button type="button" class="fc-cbtn" data-cx="dup" aria-label="${escapeText(t('Duplicate'))}">${icon(SVG.dup)}</button>` +
+        `<button type="button" class="fc-cbtn fc-danger" data-cx="del" aria-label="${escapeText(t('Delete'))}">${icon(SVG.trash)}</button>` +
+        `<button type="button" class="fc-cbtn fc-cbtn-pill${fc.multiTapMode ? ' is-on' : ''}" data-cx="multi" aria-pressed="${fc.multiTapMode}" aria-label="${escapeText(t('Select more'))}">${icon(SVG.add)}<span>${escapeText(t('Select more'))}</span></button>` +
+        `<button type="button" class="fc-cbtn fc-cbtn-pill fc-cbtn-done" data-cx="done-multi" aria-label="${escapeText(t('Done'))}">${escapeText(t('Done'))}</button>`
+      : (canText ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="edit-text" aria-label="${escapeText(t('Edit text'))}">${icon(SVG.pencil)}<span>${escapeText(t('Edit'))}</span></button>` : '') +
+        (canImage ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="setimg"${audioPick ? ' data-cx-audio="1"' : ''} aria-label="${escapeText(imgTip)}">${icon(audioPick ? SVG.audioKind : SVG.image)}<span>${escapeText(audioPick ? t('Sound') : t('Replace'))}</span></button>` : '') +
+        (vectorCfg && boxOutlineKind(first, vectorCfg) === 'path' ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="nodes" aria-label="${escapeText(t('Edit points'))}">${icon(SVG.nodes)}<span>${escapeText(t('Points'))}</span></button>` : '') +
+        paintCtxHtml(fc, first, allPaths, allStroked) +
+        (canUngroup ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="ungroup" aria-label="${escapeText(t('Ungroup'))}">${icon(SVG.ungroup)}<span>${escapeText(t('Ungroup'))}</span></button>` : '') +
+        `<button type="button" class="fc-cbtn" data-cx="arrange" aria-label="${escapeText(t('Align and arrange'))}">${icon(SVG.align)}</button>` +
+        `<button type="button" class="fc-cbtn" data-cx="dup" aria-label="${escapeText(t('Duplicate'))}">${icon(SVG.dup)}</button>` +
+        `<button type="button" class="fc-cbtn fc-danger" data-cx="del" aria-label="${escapeText(t('Delete'))}">${icon(SVG.trash)}</button>` +
+        `<button type="button" class="fc-cbtn fc-cbtn-pill${fc.multiTapMode ? ' is-on' : ''}" data-cx="multi" aria-pressed="${fc.multiTapMode}" aria-label="${escapeText(t('Select more'))}">${icon(SVG.add)}<span>${escapeText(fc.multiTapMode ? t('{n} selected', { n: idx.length }) : t('Select more'))}</span></button>` +
+        (fc.multiTapMode ? `<button type="button" class="fc-cbtn fc-cbtn-pill fc-cbtn-done" data-cx="done-multi" aria-label="${escapeText(t('Done'))}">${escapeText(t('Done'))}</button>` : '');
+  } else {
+    ctxbar.innerHTML = `
       ${verbsOnly ? '' : paintCtxHtml(fc, first, allPaths, allStroked)}
       ${
         vectorCfg && idx.length === 1 && boxOutlineKind(first, vectorCfg) === 'path'
@@ -505,6 +529,7 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
       ${coarse ? `<button type="button" class="fc-cbtn${fc.multiTapMode ? ' is-on' : ''}" data-cx="multi" aria-pressed="${fc.multiTapMode}" data-tip="${escapeText(t('Select more - tap cards to add'))}" aria-label="${escapeText(t('Select more cards'))}">${icon(SVG.add)}</button>` : ''}
       ${coarse ? `<button type="button" class="fc-cbtn${fc.scaleContent ? ' is-on' : ''}" data-cx="scale" aria-pressed="${fc.scaleContent}" data-tip="${escapeText(t('Scale (K) - text, strokes and effects resize with the object'))}" aria-label="${escapeText(t('Scale mode'))}">${icon(SVG.scaleMode)}</button>` : ''}
       <button type="button" class="fc-readout" data-cx="dims" data-cx-readout${scaleDoor ? ' aria-haspopup="dialog"' : ''} data-tip="${escapeText(readTip)}" aria-label="${escapeText(readLabel)}"></button>`;
+  }
   wirePaintCtx(fc, ctxbar);
   ctxbar.querySelectorAll<HTMLElement>('[data-cx]').forEach((b) =>
     { b.addEventListener('click', (e) => {
@@ -523,8 +548,40 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
         else fc.dialogs.openStrokePanel(b);
       } else if (cx === 'nodes') {
         if (fc.selection.size) fc.penTool.startPenEdit([...fc.selection][0]!);
-      } else if (cx === 'edit') {
+      } else if (cx === 'edit' || cx === 'edit-text') {
         if (fc.selection.size) fc.textEdit.startTextEdit([...fc.selection][0]!, { selectAll: !(fc.cv.textStoryField && first[fc.cv.textStoryField]) });
+      } else if (cx === 'group') {
+        if (fc.selection.size >= 2) fc.objects.groupSelection();
+      } else if (cx === 'ungroup') {
+        fc.objects.ungroupSelection();
+      } else if (cx === 'arrange') {
+        const hasSel = fc.selection.size > 0;
+        const canDist = fc.selection.size >= 3;
+        fc.menus.spawnPopover(b, [
+          {
+            cols: 3,
+            grid: [
+              { label: t('Align left'), icon: icon(SVG.alignL), run: () => fc.objects.applyAlign('left') },
+              { label: t('Align centre'), icon: icon(SVG.alignC), run: () => fc.objects.applyAlign('hcentre') },
+              { label: t('Align right'), icon: icon(SVG.alignR), run: () => fc.objects.applyAlign('right') },
+              { label: t('Align top'), icon: icon(SVG.alignT), run: () => fc.objects.applyAlign('top') },
+              { label: t('Align middle'), icon: icon(SVG.alignM), run: () => fc.objects.applyAlign('vcentre') },
+              { label: t('Align bottom'), icon: icon(SVG.alignB), run: () => fc.objects.applyAlign('bottom') },
+            ],
+          },
+          {
+            cols: 2,
+            grid: [
+              { label: t('Distribute horizontally'), icon: icon(SVG.distH), run: () => fc.objects.applyDistribute('h'), disabled: !canDist },
+              { label: t('Distribute vertically'), icon: icon(SVG.distV), run: () => fc.objects.applyDistribute('v'), disabled: !canDist },
+            ],
+          },
+          { sep: true },
+          { label: t('Bring to front'), icon: icon(SVG.front), run: () => hasSel && fc.objects.applyZ('front') },
+          { label: t('Bring forward'), icon: icon(SVG.forward), run: () => hasSel && fc.objects.applyZ('forward') },
+          { label: t('Send backward'), icon: icon(SVG.backward), run: () => hasSel && fc.objects.applyZ('backward') },
+          { label: t('Send to back'), icon: icon(SVG.back), run: () => hasSel && fc.objects.applyZ('back') },
+        ]);
       } else if (cx === 'kf') {
         if (b.getAttribute('aria-disabled') !== 'true') addKeyframeFromCanvas(fc);
       } else if (cx === 'dup') fc.ops.duplicateSelection();
@@ -542,6 +599,16 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
         announce(
           fc.multiTapMode ? t('Select more - tap cards to add them.') : t('Multi-select off.')
         );
+        if (compact) {
+          fc.ctxSelKey = '';
+          fc.chromeSync.renderChrome();
+        }
+      } else if (cx === 'done-multi') {
+        fc.multiTapMode = false;
+        fc.selection.clear();
+        fc.ctxSelKey = '';
+        fc.chromeSync.renderChrome();
+        announce(t('Multi-select off.'));
       } else if (cx === 'scale') fc.scaleMode.toggle();
       else if (cx === 'dims') {
         if (fc.scaleMode.panelWanted(fc.select.getBoxes())) fc.scaleMode.openPanel(b);

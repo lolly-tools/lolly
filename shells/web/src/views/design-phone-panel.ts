@@ -1,30 +1,23 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Design's inputs on a phone: the tool view's drop-down panel, holding the inspector and
- * the layers list as two tabs.
+ * Design's inputs on a phone: a bottom-anchored sheet rising from above the compact
+ * action bar, holding the inspector and the layers list as two tabs.
  *
- * Every regular tool on a phone keeps its inputs in a panel that drops from the top in
- * three stops, peek, half and full (lib/mobile-sheet.ts, the mobile block of
- * styles/parts/tool.css). This is that panel for Design, not a copy of it: the same
- * driver, the same hooks on `.tool-layout` (`--sheet-h`, `data-sheet`, `--peek-h`,
- * `is-sheet-dragging`), the same `.sheet-grip`, the same stops and settle. A fix to one
- * is a fix to both. Two things are Design's own:
+ * Uses lib/mobile-sheet.ts with `anchor: 'bottom'` and dedicated `--dpp-*` hooks so the
+ * top-anchored `.tool-layout[data-sheet]` rules in parts/tool.css never collide. When at
+ * `peek` the sheet is closed (`--dpp-sheet-h: 0px`) so there is no duplicate tab strip
+ * over the canvas; tapping Inspect or Layer/Page in `.design-compact-actions` opens the
+ * sheet to `half`, and dragging or tapping `.dpp-sheet-grip` steps between `full`,
+ * `half` and `peek`.
  *
- *  - Where it hangs from. Design keeps its top bar, so the panel starts under it, which
- *    is the driver's `inset`. Its peek is the head strip: the two tabs and the name of
- *    what is selected, the part a tool's header plays.
- *  - What fills the panel. The inspector's and the navigator's own live elements move in, as
- *    they move into the control pane on a fold (views/design-split.ts), and move back out
- *    when the window leaves the phone layout. Nothing is rebuilt, so a scrolled list,
- *    a focused field and its caret survive (lib/keep-place.ts).
- *
- * Which tab shows, and whether the panel is open past its peek, is what the inspector's
- * and the navigator's own open states say: views/design-panels.ts keeps the two in step,
- * so the bottom bar's Inspect and Layer/Page buttons, the top bar's menu and the X in a
- * column all go on working unchanged.
+ * The inspector's and the navigator's own live elements move in, as they move into the
+ * control pane on a fold (views/design-split.ts), and move back out when the window
+ * leaves the phone layout. Nothing is rebuilt, so a scrolled list, a focused field and
+ * its caret survive (lib/keep-place.ts).
  */
 import '../styles/parts/color-field.css';
 import { t } from '../i18n.ts';
+import { icon as uiIcon } from '../lib/icons.ts';
 import { keepPlace } from '../lib/keep-place.ts';
 import { setupMobileSheet, type MobileSheetHandle, type SheetState } from '../lib/mobile-sheet.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
@@ -32,34 +25,34 @@ import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 export type PhoneTab = 'inspect' | 'layers';
 
 export interface DesignPhonePanelOptions {
-  /** The view's `.tool-layout`: it carries the sheet's CSS hooks, as it does for a tool. */
+  /** The view's `.tool-layout`: carries the sheet's `--dpp-*` CSS hooks. */
   layout: HTMLElement;
   /** The navigator's live `<aside>`, moved in for the panel's life. The inspector comes
    *  through `host`, from its own controller (design-inspector-float.ts `enterPhone`). */
   navigatorEl: HTMLElement;
   /** The person chose a tab, or dragged or tapped the panel open or shut. */
   onChange(state: { tab: PhoneTab; open: boolean }): void;
-  /** The top of the canvas band moved (see `bandTop`). */
+  /** The reserved canvas band height changed (see `bandHeight`). */
   onBand(): void;
 }
 
 export interface DesignPhonePanelHandle {
   el: HTMLElement;
   grip: HTMLButtonElement;
-  /** Put the inspector's column in the panel (it is the first of the two). */
+  /** Put the inspector's column in the panel (the first of the two tabs). */
   host(inspectorEl: HTMLElement): void;
-  /** Show a tab, opening the panel to half when it is at its peek. */
+  /** Show a tab, opening the panel to half when closed at peek. */
   show(tab: PhoneTab, opts?: { focus?: boolean }): void;
-  /** Back to the peek. */
+  /** Collapse back to peek (closed). */
   collapse(opts?: { focus?: boolean }): void;
   isOpen(): boolean;
   tab(): PhoneTab;
   /**
-   * Where the canvas band begins, in px from the top of the viewport: the panel's edge
-   * plus the grip's reach over the canvas. At full the band stays where half left it,
-   * because the canvas is behind the panel there, as a tool's preview is.
+   * Height in px reserved at the bottom of the stage above `.design-compact-actions`
+   * while open (0 when closed at peek). At full the band stays where half left off,
+   * because the canvas sits behind the full sheet.
    */
-  bandTop(): number;
+  bandHeight(): number;
   /** Refresh the selection's name in the head strip. */
   sync(): void;
   destroy(): void;
@@ -81,8 +74,8 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
   el.setAttribute('data-live-hide', '');
   el.setAttribute('data-canvas-keys', 'off');
 
-  // The head strip: the peek, and the panel's wide drag handle (the driver's guard lets a
-  // press on a tab through as a tap).
+  // The head strip sits at the top of the bottom sheet and acts as a wide drag handle
+  // (the driver's guard lets a press on a tab or the close button through as a tap).
   const head = doc.createElement('div');
   head.className = 'dpp-head';
   const tabs = doc.createElement('div');
@@ -91,7 +84,16 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
   tabs.setAttribute('aria-label', t('Editing panel'));
   const nameEl = doc.createElement('span');
   nameEl.className = 'dpp-name';
-  head.append(tabs, nameEl);
+  const closeBtn = doc.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'dpp-close';
+  closeBtn.setAttribute('aria-label', t('Close'));
+  closeBtn.innerHTML = uiIcon('chevronDown', { size: 18 });
+  closeBtn.addEventListener('click', () => {
+    collapse({ focus: true });
+    opts.onChange({ tab: current, open: false });
+  });
+  head.append(tabs, nameEl, closeBtn);
 
   const body = doc.createElement('div');
   body.className = 'dpp-body';
@@ -106,18 +108,14 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-controls', id);
     b.dataset.tab = name;
-    // The bottom bar's own words, so a person sees the same name for the same thing.
     b.textContent = name === 'inspect' ? t('Inspect') : t('Layer/Page');
     b.addEventListener('click', () => {
-      // A tab says what the panel shows. Choosing one opens the panel when the panel is at
-      // its peek; choosing the one already shown leaves the panel as it is.
       if (current === name && isOpen()) return;
       opts.onChange({ tab: name, open: true });
     });
     tabBtn[name] = b;
     tabs.append(b);
   }
-  // Arrow keys move between the two tabs (the APG tab pattern), Home and End too.
   tabs.addEventListener('keydown', (e) => {
     const at = NAMES.indexOf((doc.activeElement as HTMLElement | null)?.dataset.tab as PhoneTab);
     if (at < 0) return;
@@ -130,21 +128,20 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
     tabBtn[NAMES[next]!].click();
   });
 
-  // The grip: the tool view's own `.sheet-grip`, a sibling of the panel on the layout so
-  // the panel's clip never crops it, with the tool view's words.
+  // Dedicated grip on the sheet's top free edge, outside the panel's overflow clip.
   const grip = doc.createElement('button');
   grip.type = 'button';
-  grip.className = 'sheet-grip';
+  grip.className = 'dpp-sheet-grip';
   grip.setAttribute('aria-label', t('Drag to resize controls, tap to expand'));
   grip.setAttribute('aria-controls', id);
   grip.setAttribute('data-export-hide', '');
   grip.setAttribute('data-live-hide', '');
 
-  // Where the navigator came from (the stage), so it goes back there.
+  // Where the navigator came from (the stage), so the list goes back on teardown.
   const home = { parent: navigatorEl.parentElement, next: navigatorEl.nextSibling };
   keepPlace([navigatorEl], () => { body.append(navigatorEl); });
-  // A still box at the sheet's origin, as tall as the half stop: the stylesheet's own
-  // answer to where the panel's edge goes, read without waiting for a settle.
+  // A still box sized to the half stop: the stylesheet's own answer to the bottom band
+  // height, read without waiting for a settle animation.
   const probe = doc.createElement('div');
   probe.className = 'dpp-probe';
   probe.setAttribute('aria-hidden', 'true');
@@ -156,23 +153,12 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
   let bandTimer = 0;
   let invoker: HTMLElement | null = null;
   let destroyed = false;
-  // Set while this module moves the sheet itself, so only a person's drag or tap is
-  // reported back as a change.
   let quiet = false;
 
-  const headHeight = (): number => head.getBoundingClientRect().height;
-  /** Where the stops are measured from: the top of the visible area, below the notch. */
-  const origin = (): number => probe.getBoundingClientRect().top;
-  /** The bar the panel hangs from, as the driver's inset: the panel's top less the origin. */
-  const inset = (): number => Math.max(0, el.getBoundingClientRect().top - origin());
   const isOpen = (): boolean => snap !== 'peek';
-  /** The band's top for a stop, without waiting for the settle: the panel's edge. The
-   *  grip's short reach over the canvas lies inside the gutter the fit leaves anyway. */
-  const bandFor = (s: SheetState): number =>
-    Math.round(origin() + (s === 'peek' ? inset() + headHeight() : probe.getBoundingClientRect().height));
-  // A band that shrinks moves now, so the canvas steps out of the way as the panel comes
-  // down. One that grows waits for the panel to finish going up, as a tool's preview
-  // waits for its peek, so the canvas never slides under a panel still on its way.
+  const bandFor = (s: SheetState): number => (s === 'peek' ? 0 : Math.round(probe.getBoundingClientRect().height));
+  // Growing the bottom reserve moves now so the canvas frames above the rising sheet.
+  // Shrinking waits for the sheet to slide down so the canvas never jumps beneath.
   const setBand = (next: number): void => {
     if (bandTimer) { clearTimeout(bandTimer); bandTimer = 0; }
     if (next === band) return;
@@ -187,16 +173,21 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
       tabBtn[name].tabIndex = on ? 0 : -1;
     }
     body.setAttribute('aria-labelledby', tabBtn[current].id);
-    // The stylesheet shows the one element the tab names (parts/design-inspector.css).
     el.dataset.tab = current;
   };
 
   const sheet: MobileSheetHandle = setupMobileSheet(layout, el, grip, {
+    anchor: 'bottom',
     initial: 'peek',
-    names: { headerSel: '.dpp-head' },
-    inset,
+    names: {
+      heightVar: '--dpp-sheet-h',
+      stateAttr: 'data-dpp-sheet',
+      peekVar: '--dpp-peek-h',
+      draggingClass: 'is-dpp-sheet-dragging',
+      headerSel: '.dpp-head',
+    },
     onChange: (s) => {
-      if (!s || destroyed) return;   // a drag move: the panel follows the finger, nothing else does
+      if (!s || destroyed) return;
       const was = snap;
       snap = s;
       el.dataset.snap = s;
@@ -207,8 +198,6 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
   el.dataset.snap = snap;
   paintTabs();
 
-  // The selection's name, mirrored from the inspector's own title, which the panel's head
-  // strip shows in place of the inspector's head.
   let titleEl: HTMLElement | null = null;
   const sync = (): void => {
     const name = (titleEl?.textContent ?? '').trim();
@@ -228,9 +217,8 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
     sync();
   };
 
-  // Escape folds the panel back to its peek, the way it closes any open panel, and hands
-  // focus back. A menu, a picker or a dialog open over it is the inner surface and closes
-  // first: each of those stops the key itself, and this listener steps aside while one is up.
+  // Escape collapses the sheet back to peek and restores focus. An inner surface
+  // (dialog, colour popover, menu) closes first when open.
   const onKey = (e: KeyboardEvent): void => {
     if (e.key !== 'Escape' || e.defaultPrevented || !isOpen() || destroyed) return;
     if (doc.querySelector('dialog[open], .color-popover:not([hidden]), .fc-popover, .fc-panel, .dtb-menu')) return;
@@ -252,31 +240,25 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
       try { sheet.setState('half'); } finally { quiet = false; }
     }
     sync();
-    // Focus moves into the panel, onto the tab for what opened, so the keyboard is where
-    // the panel is and Escape brings focus back.
     if (o.focus) tabBtn[current].focus({ preventScroll: true });
   }
 
   function collapse(o: { focus?: boolean } = {}): void {
     if (destroyed || !isOpen()) return;
-    const hadFocus = el.contains(doc.activeElement);
+    const hadFocus = el.contains(doc.activeElement) || doc.activeElement === grip;
     quiet = true;
     try { sheet.setState('peek'); } finally { quiet = false; }
     if (!o.focus && !hadFocus) return;
-    // Back to what opened the panel when it is still there, otherwise to the tab, which
-    // the peek keeps on screen.
-    const back = invoker?.isConnected && !invoker.closest('[hidden]') ? invoker : tabBtn[current];
+    const fallback = layout.querySelector<HTMLElement>('.design-compact-actions button:not([hidden])');
+    const back = invoker?.isConnected && !invoker.closest('[hidden]') ? invoker : fallback;
     invoker = null;
-    back.focus({ preventScroll: true });
+    back?.focus({ preventScroll: true });
   }
-
-  // The first band, once the strip has been measured.
-  band = bandFor('peek');
 
   return {
     el, grip, host, show, collapse, isOpen,
     tab: () => current,
-    bandTop: () => band,
+    bandHeight: () => band,
     sync,
     destroy(): void {
       if (destroyed) return;
@@ -285,8 +267,6 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
       doc.removeEventListener('keydown', onKey);
       titleWatch?.disconnect();
       sheet.teardown();
-      // The navigator goes home unless something else (a fold's control pane) has already
-      // taken the list. The inspector is its controller's to place (leavePhone).
       if (navigatorEl.parentElement === body && home.parent) {
         keepPlace([navigatorEl], () => {
           try { home.parent!.insertBefore(navigatorEl, home.next && home.next.parentNode === home.parent ? home.next : null); } catch { navigatorEl.remove(); }
