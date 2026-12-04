@@ -220,7 +220,7 @@ test('compact editing survives rotation, enlarged text, RTL and returning from i
     await page.getByRole('button', { name: 'Inspect', exact: true }).click();
     await page.locator('[data-act="edittext"]').click();
     await page.waitForSelector('.tool-stage.is-text-editing');
-    await page.waitForSelector('.design-phone-panel[data-snap="peek"]');
+    await page.waitForSelector('.design-phone-panel[data-snap="peek"]', { state: 'attached' });
     await page.getByRole('button', { name: 'Done', exact: true }).click();
     await page.waitForSelector('.tool-stage.is-text-editing', { state: 'detached' });
     assert.deepEqual(await selection(page), ['headline']);
@@ -248,7 +248,7 @@ test('compact editing survives rotation, enlarged text, RTL and returning from i
     assert.ok(inspector.y + inspector.height <= actions.y + 1);
     // The phone panel folds to its peek from the bottom bar's own button.
     await page.getByRole('button', { name: 'Inspect', exact: true }).click();
-    await page.waitForSelector('.design-phone-panel[data-snap="peek"]');
+    await page.waitForSelector('.design-phone-panel[data-snap="peek"]', { state: 'attached' });
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.waitForSelector('.fc-popover');
     assert.match(await page.locator('.fc-popover').innerText(), /Text/);

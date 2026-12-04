@@ -140,6 +140,7 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
   grip.setAttribute('aria-controls', id);
   grip.setAttribute('data-export-hide', '');
   grip.setAttribute('data-live-hide', '');
+  grip.setAttribute('data-canvas-keys', 'off');
 
   // Where the navigator came from (the stage), so the list goes back on teardown.
   const home = { parent: navigatorEl.parentElement, next: navigatorEl.nextSibling };

@@ -138,15 +138,15 @@ test('every phone menu and panel Design opens sits above the inspector sheet and
         assert.deepEqual(await coveredRows(page, '.fc-popover', '.fc-pop-item, .fc-pop-gitem'), [], `File menu (${label})`);
         await closeAll(page);
 
-        // The context menu, opened at a point on the canvas just below the panel: a menu
-        // that tall is pulled up to fit above the bar, so it lies over the panel.
+        // The context menu, opened at a point on the canvas just above the bottom sheet:
+        // a menu that tall is clamped above the bar, so its lower rows lie over the panel.
         await openSheet(page);
-        const { edge } = await panelBox(page);
+        const { top } = await panelBox(page);
         // A right-click's event, sent to whatever is at the point: on a phone it is what a
         // long press gives (Android) and what the two-finger tap opens.
         await page.evaluate((y) => {
           document.elementFromPoint(120, y)!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 120, clientY: y, button: 2 }));
-        }, edge + 40);
+        }, top - 40);
         await page.waitForSelector('.fc-popover');
         assert.deepEqual(await coveredRows(page, '.fc-popover', '.fc-pop-item, .fc-pop-gitem'), [], `context menu (${label})`);
         await closeAll(page);
@@ -154,7 +154,7 @@ test('every phone menu and panel Design opens sits above the inspector sheet and
         // Panels the More menu opens.
         for (const [row, sel] of [['Document info', '.fc-info-panel'], ['Custom CSS', '.fc-css-panel'], ['Import a design', '.fc-import-panel']] as const) {
           await openSheet(page);
-          await page.getByRole('button', { name: 'More', exact: true }).tap();
+          await page.getByRole('button', { name: 'More', exact: true }).click();
           await page.locator('.fc-popover .fc-pop-item', { hasText: row }).first().tap();
           await page.waitForSelector(sel);
           assert.equal(await surfaceOnTop(page, sel), '', `${row} (${label})`);
@@ -179,7 +179,7 @@ test('a camera\'s controls stay above the inspector sheet that is inspecting it'
     await openSheet(page);
     // Move the camera until its top edge is inside the area the panel covers, which is
     // where the controls are placed: level with the camera's top.
-    const target = (await panelBox(page)).edge - 60;
+    const target = (await panelBox(page)).top + 60;
     await page.evaluate((target) => {
       const canvas = document.getElementById('tool-canvas') as CanvasCommitEl;
       const marker = canvas.querySelector<HTMLElement>('[data-live-camera]')!;

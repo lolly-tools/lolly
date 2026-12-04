@@ -97,6 +97,17 @@ body > svg:not([style]) {
   max-width: none;
   gap: var(--sp-3);
 }
+.design-topbar[data-density="phone"] .chrome-topleft .back-pill-label { display: none; }
+.design-topbar[data-density="phone"] .chrome-topleft .tools-home {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+@media (max-width: 345px) {
+  .design-topbar[data-density="phone"] .chrome-topleft { display: none; }
+}
 
 /* A pill that already goes Home (data-back-home) makes a Home FAB beside it pure
    noise - two adjacent controls, one destination (the docs landing hit this:

@@ -325,7 +325,7 @@
 .design-topbar[data-density="phone"] .dtb-label { display: none; }
 .design-topbar[data-density="phone"] .dtb-profile { margin-inline-start: 0; }
 .design-topbar[data-density="phone"] .profile-link { width: 44px; height: 44px; }
-@media (max-width: 375px) {
+@media (max-width: 382px) {
   .design-topbar[data-density="phone"] [data-topbar="compact-redo"] { display: none; }
 }
 

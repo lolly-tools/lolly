@@ -488,6 +488,7 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
   const scaleDoor = fc.scaleMode.panelWanted(boxes);
   const readTip = scaleDoor ? t('Scale the selection') : verbsOnly ? t('Edit in the inspector') : t('Edit position & size');
   const readLabel = scaleDoor ? t('Scale the selection') : verbsOnly ? t('Edit in the inspector') : t('Edit position and size');
+  const compactMedia = canImage && (audioPick || first[cfg.kindField] === 'image' || first[cfg.kindField] === 'video' || Boolean(cfg.imageField && first[cfg.imageField]));
   const compactHtml = multi
     ? `<span class="fc-cx-count">${escapeText(t('{n} selected', { n: idx.length }))}</span>` +
       `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="group" aria-label="${escapeText(t('Group'))}">${icon(SVG.group)}<span>${escapeText(t('Group'))}</span></button>` +
@@ -498,7 +499,7 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
       `<button type="button" class="fc-cbtn fc-cbtn-pill${fc.multiTapMode ? ' is-on' : ''}" data-cx="multi" aria-pressed="${fc.multiTapMode}" aria-label="${escapeText(t('Select more'))}">${icon(SVG.add)}<span>${escapeText(t('Select more'))}</span></button>` +
       `<button type="button" class="fc-cbtn fc-cbtn-pill fc-cbtn-done" data-cx="done-multi" aria-label="${escapeText(t('Done'))}">${escapeText(t('Done'))}</button>`
     : (canText ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="edit-text" aria-label="${escapeText(t('Edit text'))}">${icon(SVG.pencil)}<span>${escapeText(t('Edit'))}</span></button>` : '') +
-      (canImage ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="setimg"${audioPick ? ' data-cx-audio="1"' : ''} aria-label="${escapeText(imgTip)}">${icon(audioPick ? SVG.audioKind : SVG.image)}<span>${escapeText(audioPick ? t('Sound') : t('Replace'))}</span></button>` : '') +
+      (compactMedia ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="setimg"${audioPick ? ' data-cx-audio="1"' : ''} aria-label="${escapeText(imgTip)}">${icon(audioPick ? SVG.audioKind : SVG.image)}<span>${escapeText(audioPick ? t('Sound') : t('Set image'))}</span></button>` : '') +
       (vectorCfg && boxOutlineKind(first, vectorCfg) === 'path' ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="nodes" aria-label="${escapeText(t('Edit points'))}">${icon(SVG.nodes)}<span>${escapeText(t('Points'))}</span></button>` : '') +
       paintCtxHtml(fc, first, allPaths, allStroked) +
       (canUngroup ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="ungroup" aria-label="${escapeText(t('Ungroup'))}">${icon(SVG.ungroup)}<span>${escapeText(t('Ungroup'))}</span></button>` : '') +

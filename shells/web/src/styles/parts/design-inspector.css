@@ -588,6 +588,7 @@
     pointer-events: none;
   }
   .tool-view.is-chrome-hidden :is(.design-phone-panel, .dpp-sheet-grip) { display: none; }
+  body:has(.tool-stage[data-design-layout="compact"] .collab-comments-panel:not([hidden])) .dpp-sheet-grip { visibility: hidden; }
 }
 
 /* A field's keyframe diamond (plans/328): beside Fill, Stroke, Stroke width and Corner

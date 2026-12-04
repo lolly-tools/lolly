@@ -54,13 +54,13 @@ test('the panel takes the two live columns, names its tabs and its grip, and sta
   try {
     const body = f.panel.el.querySelector('.dpp-body')!;
     assert.deepEqual([...body.children], [f.insp, f.nav], 'the inspector first, then the layers list');
-    assert.equal(f.layout.getAttribute('data-sheet'), 'peek', 'the tool view\'s own stop hook');
+    assert.equal(f.layout.getAttribute('data-dpp-sheet'), 'peek', 'Design\'s dedicated bottom-sheet stop hook');
     assert.equal(f.panel.el.dataset.tab, 'inspect');
     const tabs = [...f.panel.el.querySelectorAll<HTMLElement>('[role="tab"]')];
     assert.deepEqual(tabs.map(b => b.textContent), ['Inspect', 'Layer/Page']);
     assert.deepEqual(tabs.map(b => b.getAttribute('aria-selected')), ['true', 'false']);
     assert.equal(f.panel.el.querySelector('[role="tablist"]')!.getAttribute('aria-label'), 'Editing panel');
-    assert.equal(f.panel.grip.className, 'sheet-grip', 'the tool view\'s grip');
+    assert.equal(f.panel.grip.className, 'dpp-sheet-grip', 'Design\'s bottom-sheet grip');
     assert.equal(f.panel.grip.getAttribute('aria-label'), 'Drag to resize controls, tap to expand');
     assert.equal(f.panel.grip.getAttribute('aria-controls'), f.panel.el.id);
     assert.equal(f.panel.grip.getAttribute('aria-expanded'), 'false');
@@ -77,7 +77,7 @@ test('the coordinator opens and folds it quietly; a person\'s tab and grip are r
   try {
     f.bar.focus();
     f.panel.show('inspect', { focus: true });
-    assert.equal(f.layout.getAttribute('data-sheet'), 'half');
+    assert.equal(f.layout.getAttribute('data-dpp-sheet'), 'half');
     assert.equal(f.panel.isOpen(), true);
     assert.equal(f.panel.grip.getAttribute('aria-expanded'), 'true');
     assert.equal(document.activeElement?.textContent, 'Inspect', 'focus moved onto the panel\'s tab');
@@ -89,7 +89,7 @@ test('the coordinator opens and folds it quietly; a person\'s tab and grip are r
     assert.equal(f.panel.el.dataset.tab, 'layers');
     // The grip's keyboard steps: on to full, back to half, then shut, which is reported.
     for (let i = 0; i < 3; i++) f.panel.grip.dispatchEvent(new MouseEvent('click', { detail: 0, bubbles: true }));
-    assert.equal(f.layout.getAttribute('data-sheet'), 'peek');
+    assert.equal(f.layout.getAttribute('data-dpp-sheet'), 'peek');
     assert.deepEqual(f.changes.at(-1), { tab: 'layers', open: false });
   } finally { f.panel.destroy(); f.layout.remove(); f.bar.remove(); }
 });
@@ -116,7 +116,7 @@ test('destroy puts the layers list back where it was and takes the sheet hooks o
   const f = fixture();
   f.panel.destroy();
   assert.deepEqual([...f.stage.children], [f.before, f.nav, f.after], 'back between its old neighbours');
-  assert.equal(f.layout.hasAttribute('data-sheet'), false);
-  assert.equal(f.layout.querySelector('.design-phone-panel, .sheet-grip, .dpp-probe'), null);
+  assert.equal(f.layout.hasAttribute('data-dpp-sheet'), false);
+  assert.equal(f.layout.querySelector('.design-phone-panel, .dpp-sheet-grip, .dpp-probe'), null);
   f.layout.remove(); f.bar.remove();
 });

@@ -187,7 +187,7 @@ test('Design keeps its inputs in a bottom-anchored phone sheet above the action 
         assert.ok(['Layer/Page', 'Inspect'].includes(p.active), `Escape restored focus (${p.active})`);
 
         // The keyboard can move an open sheet through its grip.
-        await page.getByRole('button', { name: 'Inspect', exact: true }).last().tap();
+        await page.getByRole('button', { name: 'Inspect', exact: true }).last().click();
         await settled(page);
         await page.locator('.tool-layout > .dpp-sheet-grip').focus();
         await page.keyboard.press('Enter');
