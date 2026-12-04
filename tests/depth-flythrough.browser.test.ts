@@ -191,8 +191,8 @@ describe('plans/104 P1 - the depth flythrough exit demo', { skip: gate ?? false,
       // this exact flythrough completely motionless (measured: 0.0 px on all four
       // layers, 35,691 B instead of 230,632 B). Driving the demo through
       // `exportViaApi` is what makes that class of defect visible here at all.
-      const a = await S.exportViaApi(spec, 'mp4', { fps, width: spec.w });
-      const b = await S.exportViaApi(spec, 'mp4', { fps, width: spec.w });
+      const a = await S.exportViaApi(spec, 'mp4', { fps, width: spec.w, videoCodec: 'av01.0.08M.08' });
+      const b = await S.exportViaApi(spec, 'mp4', { fps, width: spec.w, videoCodec: 'av01.0.08M.08' });
       // The same scene down the OTHER container, twice. mp4 and webm share the whole
       // render - compositor, plates, projection, frame grid - and differ only in the
       // encoder and muxer, so running both is what separates "the render wobbles" from
@@ -202,7 +202,7 @@ describe('plans/104 P1 - the depth flythrough exit demo', { skip: gate ?? false,
       // The compositor called DIRECTLY, as the control: the funnel must add nothing
       // and take nothing away. A byte difference here is a funnel-only regression,
       // which is precisely the shape the camera-marker detach had.
-      const direct = await S.exportSeq(spec, 'mp4', { fps, width: spec.w });
+      const direct = await S.exportSeq(spec, 'mp4', { fps, width: spec.w, videoCodec: 'av01.0.08M.08' });
       const idx = [0, 30, 60, last];
       return {
         a: { err: a.error, size: a.size, key: a.key, ms: a.ms, logs: a.logs },

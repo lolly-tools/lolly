@@ -15,7 +15,17 @@
     "height": 1000,
     "formats": ["png", "svg", "pdf", "jpeg", "webp", "mp4", "webm", "gif", "html", "txt", "zip"],
     "actions": ["copy", "download", "save"],
-    "sectionIcons": { "Treatment": "paintbrush", "Style": "palette" }
+    "sectionIcons": {
+      "Story": "document",
+      "Data": "table",
+      "Logo": "stamp",
+      "Call to action": "link",
+      "Text": "font",
+      "Promo and legal": "scale",
+      "Organisation": "building",
+      "Treatment": "paintbrush",
+      "Style": "palette"
+    }
   },
   "isolate": true,
   "hooks": { "onInit": true, "onInput": true, "exportStill": true },

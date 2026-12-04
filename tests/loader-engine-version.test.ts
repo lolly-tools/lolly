@@ -126,7 +126,7 @@ test('the engineVersion refusal happens BEFORE the template is fetched', async (
     loadTool('demo', makeFetchFile('^99.0.0', { withTemplate: false })),
     (err: unknown) => {
       assert.match((err as Error).message, /requires engine/);
-      assert.doesNotMatch((err as Error).message, /404/);
+      assert.doesNotMatch((err as Error).message, /404:/);
       return true;
     },
   );

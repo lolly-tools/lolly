@@ -78,7 +78,7 @@ test('the sensor capabilities still validate (screen is additive, not a replacem
 
 // ─── version ─────────────────────────────────────────────────────────────────
 
-test('ENGINE_VERSION is 1.403.0', () => {
+test('ENGINE_VERSION is 1.405.0', () => {
   // A literal pin: the screencap surface shipped at 1.54, and tools declare
   // ^1.54.0 to require it. session-record only checks the stamp equals whatever
   // ENGINE_VERSION happens to be (tautological) - this catches an errant bump.
@@ -658,7 +658,9 @@ test('ENGINE_VERSION is 1.403.0', () => {
   // 1.386.0 keeps guest-mark checks conservative for text outlines and tiled marks. Capture is unchanged.
   // 1.388.0 flows a Design grid's items across pages. Capture is unchanged.
   // 1.403.0 adds the interface room derivation and contrast repair model. Capture is unchanged.
-  assert.equal(ENGINE_VERSION, '1.403.0');
+  // 1.404.0 adds lockups, guest slots, member relations and asset focus. Capture is unchanged.
+  // 1.405.0 adds tool rule tables, sample input clearing and pair plates. Capture is unchanged.
+  assert.equal(ENGINE_VERSION, '1.405.0');
 });
 
 // ─── loadTool: a ^1.54.0 tool loads against this engine ───────────────────────

@@ -591,14 +591,15 @@ test('M6: lolly run logo-wall --logos-from=members renders a family strip', { sk
     },
   };
   await writeFile(tokensPath, JSON.stringify(tokenDoc, null, 2));
+  const stateEnv = { LOLLY_STATE_DIR: join(root, 'state-m6') };
+  ok(await cli(['system', 'import', tokensPath], undefined, stateEnv));
 
   const res = await cli([
     'run', 'logo-wall',
     '--logos-from=members',
-    `--file=${tokensPath}`,
     '--output=members-strip.svg',
     '--no-provenance',
-  ]);
+  ], undefined, stateEnv);
   ok(res);
   assert.match(res.stderr, /Added 2 member logos \(uplift, tideway\)/);
   const svgOut = await readFile(join(root, 'logos', 'members-strip.svg'), 'utf8');
@@ -608,10 +609,9 @@ test('M6: lolly run logo-wall --logos-from=members renders a family strip', { sk
     'run', 'logo-wall',
     '--logos-from=members',
     '--kind=programme',
-    `--file=${tokensPath}`,
     '--output=members-prog.svg',
     '--no-provenance',
-  ]);
+  ], undefined, stateEnv);
   ok(resProg);
   assert.match(resProg.stderr, /Added 1 member logo \(uplift\)/);
   assert.equal(images(await readFile(join(root, 'logos', 'members-prog.svg'), 'utf8')).length, 1);

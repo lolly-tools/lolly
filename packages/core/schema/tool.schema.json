@@ -1835,6 +1835,10 @@
                 "type": "string",
                 "description": "Regex."
               },
+              "sample": {
+                "type": "boolean",
+                "description": "Marks the default as illustrative sample copy (Plan 378 D9a). When a run supplies at least one content input, unset sample inputs start empty instead of printing placeholder text."
+              },
               "display": {
                 "type": "string",
                 "enum": [
@@ -1862,6 +1866,10 @@
               },
               "rows": {
                 "type": "integer"
+              },
+              "sample": {
+                "type": "boolean",
+                "description": "Marks the default as illustrative sample copy (Plan 378 D9a). When a run supplies at least one content input, unset sample inputs start empty instead of printing placeholder text."
               }
             }
           }
@@ -1980,6 +1988,13 @@
                     },
                     "label": {
                       "type": "string"
+                    },
+                    "aliases": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Legacy option values accepted on input and normalized to this option's canonical value (plan 378 M9)."
                     },
                     "showIf": {
                       "description": "Offer this option only while the current model matches, with exactly the shape and semantics of an input's showIf (one object, every pair required, or an array of objects, any one sufficient). A visibility overlay: the option that is currently selected stays offered and marked not applicable, so a saved session or a link never changes meaning, and validation still runs against the whole option set.",

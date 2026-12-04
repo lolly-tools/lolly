@@ -952,15 +952,13 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
       || Object.entries(repeated).some(([k, list]) => k.endsWith('-from') && list.includes('members'));
     if (wantsMemberLogos) {
       const { briefSource } = await import('./system.ts');
-      const system = await briefSource(params.file ? { file: params.file } : {});
-      const tokenFileDir = params.file ? dirname(resolve(process.cwd(), params.file)) : undefined;
+      const system = await briefSource({});
       for (const report of await appendMemberLogos({
         manifest: tool.manifest,
         params,
         repeated,
         values: values as Record<string, unknown>,
         tokenDoc: system.doc,
-        ...(tokenFileDir ? { tokenFileDir } : {}),
       })) {
         note(`✓ Added ${report.added} member logo${report.added === 1 ? '' : 's'} (${report.members.map(m => m.id).join(', ')}) for a ${report.surface} surface to --${report.inputId}`);
       }

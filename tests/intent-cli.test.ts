@@ -173,19 +173,23 @@ test('the recording flags only mean something with --render, and two that contra
 
 test('--render makes only what is ready, says what is not and exits 4', () => withDir((dir) => {
   const out = join(dir, 'out');
-  const partial = { ...direct, surfaces: [{ id: 'social-square', format: 'svg' }, { id: 'story' }] };
+  const partial = {
+    version: 1, purpose: 'invite',
+    surfaces: [{ id: 'social-square', format: 'svg' }, { id: 'story' }],
+    content: { eventName: 'Spring launch', eventStart: '2026-04-12T09:00' },
+  };
   const run = lolly(['-', '--json', '--render', `--out-dir=${out}`], JSON.stringify(partial));
   assert.equal(run.status, 4);
   const envelope = JSON.parse(run.stdout);
   assert.equal(envelope.ok, false);
   assert.equal(envelope.result.resolution.outcome, 'partial');
   assert.equal(envelope.result.resolution.surfaces[1].refusal.code, 'no-tool-for-surface');
-  assert.deepEqual(readdirSync(out).sort(), ['direct-social-square-qr-code.svg', 'intent-resolution.json']);
+  assert.deepEqual(readdirSync(out).sort(), ['intent-resolution.json', 'invite-social-square-qr-code.svg']);
 }));
 
 test('a missing role is a gap with exit 4, and --render makes nothing rather than print sample content', () => withDir((dir) => {
   const out = join(dir, 'out');
-  const run = lolly(['-', '--render', `--out-dir=${out}`], JSON.stringify({ version: 1, purpose: 'direct', surfaces: [{ id: 'social-square' }] }));
+  const run = lolly(['-', '--render', `--out-dir=${out}`], JSON.stringify({ version: 1, purpose: 'direct', prefer: { toolId: 'qr-code' }, surfaces: [{ id: 'social-square' }] }));
   assert.equal(run.status, 4);
   assert.match(run.stdout, /Needs url/);
   assert.deepEqual(readdirSync(out), ['intent-resolution.json']);

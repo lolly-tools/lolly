@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Named fields in a Design authoring document: `$fields`, `$field` and `$text`, lowered to the rules input model and filled from supplied values. */
-import type { ArtboardVariantV1, DesignGuestPartV1, DesignGuestValueV1, DesignPropertyV1, DesignInputV1, DesignTextRecipeV1, DesignToolDraftV1, DesignToolFindingV1 } from '../../packages/core/src/design-tool-v1.ts';
-import { DESIGN_GUEST_PARTS, DESIGN_PROPERTY_INPUT_TYPES, designToolPolicy, isDesignToolInputId, validateDesignValues, writeDesignValue, writeGuestValue } from '../../packages/core/src/design-tool-v1.ts';
+import type { ArtboardVariantV1, DesignGuestPartV1, DesignGuestValueV1, DesignPropertyV1, DesignInputV1, DesignTextRecipeV1, DesignToolDraftV1, DesignToolFindingV1 } from '@lolly-tools/core/design-tool-v1';
+import { DESIGN_GUEST_PARTS, DESIGN_PROPERTY_INPUT_TYPES, designToolPolicy, isDesignToolInputId, validateDesignValues, writeDesignValue, writeGuestValue } from '@lolly-tools/core/design-tool-v1';
 import type { TokenSet } from './bridge/host-v1.ts';
 import { standingGuestsFromTokens } from './partner-kit.ts';
 import { makeDesignInput } from './design-tool/draft.ts';

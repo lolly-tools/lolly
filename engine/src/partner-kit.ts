@@ -31,7 +31,7 @@ import { colorToHex, createTokenSet, toSwatch } from './tokens.ts';
 import { colorToHexString, parseColor } from './css-color.ts';
 import { hexToOklch } from './brand-derive.ts';
 import type { BrandPageV1 } from '@lolly-tools/core/brand-page-v1';
-import type { DesignGuestValueV1 } from '../../packages/core/src/design-tool-v1.ts';
+import type { DesignGuestValueV1 } from '@lolly-tools/core/design-tool-v1';
 import type { TokenSet } from './bridge/host-v1.ts';
 
 let validator: ValidateFunction<PartnerKitV1> | undefined;

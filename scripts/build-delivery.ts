@@ -144,9 +144,40 @@ export function prepareStaticDelivery(root: string, opts: DeliveryOptions = {}) 
   root = resolve(root);
   const models = validateMountedModelFiles(opts.mountedModels ?? []);
   const retained = opts.previous ? retainHashedRelease(root, resolve(opts.previous)) : 0;
-  const validators: string[] = ['# Generated decoded/wire validators; not a public asset.', 'map "$uri:$sent_http_content_encoding" $lolly_delivery_etag {', '    default "";'];
+  const validators: string[] = [
+    '# Generated decoded/wire validators; not a public asset.',
+    'map $uri $lolly_etag_uri {',
+    '    default $uri;',
+    '    "/" "/index.html";',
+    '    "/design" "/t/design.html";',
+    '    "/docs" "/info/index.html";',
+    '    "/tools" "/view/tools.html";',
+    '    "/utilities" "/view/utilities.html";',
+    '    "/u" "/view/utilities.html";',
+    '    "/d" "/view/d.html";',
+    '    "/v" "/view/v.html";',
+    '    "/verify" "/view/v.html";',
+    '    "/valid" "/view/v.html";',
+    '    "/a" "/view/a.html";',
+    '    "/assets" "/view/a.html";',
+    '    "/c" "/view/a.html";',
+    '    "/p" "/view/p.html";',
+    '    "/start" "/view/start.html";',
+    '    "/lab" "/view/lab.html";',
+    '    "/batch" "/view/batch.html";',
+    '    "/pro" "/view/batch.html";',
+    '    "/unpack" "/view/unpack.html";',
+    '    "/pdf" "/view/unpack.html";',
+    '    "/profile" "/view/profile.html";',
+    '    "~^(/t/[a-z0-9-]+)$" "$1.html";',
+    '    "~^/docs/(.+)$" "/info/$1.html";',
+    '}',
+    'map "$lolly_etag_uri:$sent_http_content_encoding" $lolly_delivery_etag {',
+    '    default "";',
+  ];
+  const seenAliases = new Map<string, string>();
   const conditions = new Map<string, string>();
-  const matchers = { identity: new Map<string, string>(), gzip: new Map<string, string>() };
+  const rangeConditions = new Map<string, string>();
   const validated = new Map<string, string>();
   const aliases = (url: string) => {
     const paths = [url];
@@ -168,15 +199,15 @@ export function prepareStaticDelivery(root: string, opts: DeliveryOptions = {}) 
   const conditional = (url: string, hash: string, metadata: { size: number; mtimeMs: number }, coding: 'identity' | 'gzip' = 'identity') => {
     const native = `"${Math.floor(metadata.mtimeMs / 1000).toString(16)}-${metadata.size.toString(16)}"`;
     for (const path of aliases(url)) {
-      for (const prefix of ['', 'W/']) {
-        const key = `${path}:${prefix}"${hash}"`;
-        if (conditions.has(key) && conditions.get(key) !== native) throw new Error('Ambiguous static validator');
-        conditions.set(key, prefix + native);
-        validated.set(`${path}:${prefix}${native}`, `"${hash}"`);
-      }
-      const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      matchers[coding].set(`~^${escaped}:(?:[^,]*,)*\\s*(?:W/)?"${hash}"\\s*(?:,|$)`, native);
+      const aliasKey = `${path}:"${hash}"`;
+      if (seenAliases.has(aliasKey) && seenAliases.get(aliasKey) !== native) throw new Error('Ambiguous static validator');
+      seenAliases.set(aliasKey, native);
     }
+    const key = `${url}:"${hash}"`;
+    if (conditions.has(key) && conditions.get(key) !== native) throw new Error('Ambiguous static validator');
+    conditions.set(key, native);
+    if (coding === 'identity') rangeConditions.set(key, native);
+    validated.set(`${url}:${native}`, `"${hash}"`);
   };
   let compressed = 0;
   const files = staticFiles(root);
@@ -191,7 +222,7 @@ export function prepareStaticDelivery(root: string, opts: DeliveryOptions = {}) 
     // Release archives normalize metadata. The serving map uses that same
     // epoch, while external validators remain exclusively content-derived.
     utimesSync(path, 0, 0);
-    for (const alias of aliases(url)) validators.push(`    "${alias}:" '"${hash}"';`);
+    validators.push(`    "${url}:" '"${hash}"';`);
     conditional(url, hash, statSync(path));
     // Sidecars are derived products. Remove stale outputs even when a changed
     // identity file is now too small or compression is disabled.
@@ -207,7 +238,7 @@ export function prepareStaticDelivery(root: string, opts: DeliveryOptions = {}) 
         if (wire.length >= bytes.length) continue;
         writeFileSync(`${path}.${extension}`, wire);
         const stat = statSync(path); utimesSync(`${path}.${extension}`, stat.atime, stat.mtime);
-        for (const alias of aliases(url)) validators.push(`    "${alias}:${coding}" '"${sha(wire)}"';`);
+        validators.push(`    "${url}:${coding}" '"${sha(wire)}"';`);
         // Stock Nginx serves gzip only. Brotli siblings belong to Caddy or
         // explicit module builds, and must not acquire native gzip validators.
         if (coding === 'gzip') conditional(url, sha(wire), statSync(`${path}.${extension}`), coding);
@@ -222,27 +253,47 @@ export function prepareStaticDelivery(root: string, opts: DeliveryOptions = {}) 
     conditional(model.url, model.sha256, { size: model.size, mtimeMs: 0 });
   }
   validators.push('}');
-  // Translate only this URI's current full hash to the native static validator.
-  // Unknown and historical metadata tags cannot accidentally match equal sizes.
-  for (const coding of ['identity', 'gzip'] as const) {
-    validators.push(`map "$uri:$http_if_none_match" $lolly_match_${coding} {`, '    default \'"lolly-unrecognized-validator"\';');
-    for (const [key, value] of matchers[coding]) validators.push(`    ${JSON.stringify(key)} '${value}';`);
+  // Extract up to two 64-hex content ETags (identity and gzip) from
+  // If-None-Match with fixed anchored patterns, skipping non-64-hex tokens,
+  // then resolve each against an exact O(1) hash-table map so Nginx never
+  // compiles per-file PCRE state machines at startup.
+  const skipInm = '(?:[ \\t]*(?:W/)?"(?![0-9a-f]{64}")[^"]*"[ \\t]*,)*';
+  const passInm = '[ \\t]*(?:W/)?"[0-9a-f]{64}"[ \\t]*';
+  const takeInm = '[ \\t]*(?:W/)?"([0-9a-f]{64})"[ \\t]*';
+  for (let slot = 1; slot <= 2; slot++) {
+    const prefix = slot === 1 ? '' : `${skipInm}${passInm},`;
+    validators.push(
+      `map $http_if_none_match $lolly_inm_${slot} {`,
+      '    default "";',
+      `    '~^${prefix}${skipInm}${takeInm}(?:,|$)' '"$1"';`,
+      '}',
+      `map "$lolly_etag_uri:$lolly_inm_${slot}" $lolly_match_${slot} {`,
+      '    default \'"lolly-unrecognized-validator"\';',
+    );
+    for (const [key, value] of conditions) validators.push(`    ${JSON.stringify(key)} '${value}';`);
     validators.push('}');
   }
-  validators.push('map $http_if_none_match $lolly_native_if_none_match {', '    default "$lolly_match_identity, $lolly_match_gzip";', '    "" "";', '    "*" "*";', '}');
-  validators.push('map "$uri:$http_if_range" $lolly_native_if_range {', '    default \'"lolly-unrecognized-validator"\';', '    "~:$" "";');
-  for (const [key, value] of conditions) {
-    if (!key.includes(':W/')) validators.push(`    ${JSON.stringify(key)} '${value}';`);
-  }
-  validators.push('}', 'map "$uri:$upstream_http_etag" $lolly_validated_etag {', '    default "";');
+  validators.push('map $http_if_none_match $lolly_native_if_none_match {', '    default "$lolly_match_1, $lolly_match_2";', '    "" "";', '    "*" "*";', '}');
+  validators.push('map "$lolly_etag_uri:$http_if_range" $lolly_native_if_range {', '    default \'"lolly-unrecognized-validator"\';', '    "~:$" "";');
+  for (const [key, value] of rangeConditions) validators.push(`    ${JSON.stringify(key)} '${value}';`);
+  validators.push(
+    '}',
+    'map $upstream_http_etag $lolly_upstream_strong_etag {',
+    '    default $upstream_http_etag;',
+    '    \'~^W/("[^"]*")$\' $1;',
+    '}',
+    'map "$lolly_etag_uri:$lolly_upstream_strong_etag" $lolly_validated_etag {',
+    '    default "";',
+  );
   for (const [key, value] of validated) validators.push(`    ${JSON.stringify(key)} '${value}';`);
   validators.push('}', 'map $upstream_status $lolly_response_etag {', '    304 $lolly_validated_etag;', '    default $upstream_http_x_lolly_content_etag;', '}');
   // Full hashes extend URI keys beyond x86 Nginx's default cache-line bucket.
-  // Size from the actual longest key, including room for hash element metadata.
+  // Size buckets for multi-entry collisions and table capacity for <=50% load.
   let longestKey = 0;
   for (const key of conditions.keys()) longestKey = Math.max(longestKey, Buffer.byteLength(key));
-  const bucketSize = 2 ** Math.ceil(Math.log2(Math.max(128, longestKey + 64)));
-  const maxSize = 2 ** Math.ceil(Math.log2(Math.max(2048, conditions.size)));
+  const bucketSize = 2 ** Math.ceil(Math.log2(Math.max(512, (longestKey + 32) * 4)));
+  const maxEntries = Math.max(conditions.size, validated.size, files.length * 3);
+  const maxSize = 2 ** Math.ceil(Math.log2(Math.max(2048, maxEntries * 2)));
   validators.unshift(`map_hash_bucket_size ${bucketSize};`, `map_hash_max_size ${maxSize};`);
   // Without the map, a map an earlier pass wrote goes too: it would describe siblings
   // this pass may have removed.
