@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "description": "Smallest text height by reading distance. Print sizes hold physical millimetres; screen sizes hold CSS pixels. The metres ratio stays empty until a published standard is cited.",
+  "classes": [
+    { "id": "desk", "label": "At a desk", "distanceM": 1, "minTextMm": 4, "minScreenPx": 16 },
+    { "id": "room", "label": "Across a room", "distanceM": 4, "minTextMm": 12, "minScreenPx": 28 },
+    { "id": "hall", "label": "Across a hall", "distanceM": 10, "minTextMm": 25, "minScreenPx": 48 }
+  ],
+  "metres": {
+    "ratio": null,
+    "source": null
+  }
+}

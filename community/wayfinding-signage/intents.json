@@ -8,6 +8,18 @@
       ],
       "roles": {
         "data": "directions"
+      },
+      "set": {
+        "kind": "direction"
+      }
+    },
+    {
+      "purpose": "announce",
+      "needs": [
+        "body"
+      ],
+      "set": {
+        "kind": "notice"
       }
     }
   ]

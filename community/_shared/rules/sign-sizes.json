@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "description": "Standard sign sizes for print and screen.",
+  "sizes": [
+    { "id": "a4", "label": "A4 portrait · 210 × 297 mm", "width": 210, "height": 297, "unit": "mm", "medium": "print", "category": "paper" },
+    { "id": "a3", "label": "A3 portrait · 297 × 420 mm", "width": 297, "height": 420, "unit": "mm", "medium": "print", "category": "paper" },
+    { "id": "a2", "label": "A2 portrait · 420 × 594 mm", "width": 420, "height": 594, "unit": "mm", "medium": "print", "category": "paper" },
+    { "id": "a1", "label": "A1 portrait · 594 × 841 mm", "width": 594, "height": 841, "unit": "mm", "medium": "print", "category": "paper" },
+    { "id": "a3land", "label": "A3 landscape · 420 × 297 mm", "width": 420, "height": 297, "unit": "mm", "medium": "print", "category": "paper" },
+    { "id": "a2land", "label": "A2 landscape · 594 × 420 mm", "width": 594, "height": 420, "unit": "mm", "medium": "print", "category": "paper" },
+    { "id": "18x24in", "label": "18 × 24 in poster · 457 × 610 mm", "width": 457.2, "height": 609.6, "unit": "mm", "medium": "print", "category": "paper" },
+    { "id": "24x36in", "label": "24 × 36 in poster · 610 × 914 mm", "width": 609.6, "height": 914.4, "unit": "mm", "medium": "print", "category": "paper" },
+    { "id": "hanging", "label": "Hanging sign · 1800 × 600 mm", "width": 1800, "height": 600, "unit": "mm", "medium": "print", "category": "hanging" },
+    { "id": "a-frame", "label": "A-frame · 600 × 900 mm", "width": 600, "height": 900, "unit": "mm", "medium": "print", "category": "a-frame" },
+    { "id": "pull-up", "label": "Pull-up banner · 850 × 2000 mm", "width": 850, "height": 2000, "unit": "mm", "medium": "print", "category": "pull-up" },
+    { "id": "board", "label": "Board · 1200 × 800 mm", "width": 1200, "height": 800, "unit": "mm", "medium": "print", "category": "board" },
+    { "id": "screen-16x9", "label": "Screen 16:9 · 1920 × 1080 px", "width": 1920, "height": 1080, "unit": "px", "medium": "screen", "category": "screen" },
+    { "id": "screen-portrait", "label": "Screen portrait · 1080 × 1920 px", "width": 1080, "height": 1920, "unit": "px", "medium": "screen", "category": "screen" }
+  ]
+}

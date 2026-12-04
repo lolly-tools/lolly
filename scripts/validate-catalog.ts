@@ -112,6 +112,10 @@ import { normaliseTrustedSite } from '../engine/src/trusted-sites.ts';
 // entryFromManifest above), so "what sync writes" and "what CI accepts" can't
 // drift apart.
 import { verifySharedRegions } from './sync-shared-hooks.ts';
+// Compiled rule-table drift guard (plan 385): tools with rules.json compile
+// their table + referenced community/_shared/rules/*.json into a marked region
+// of hooks.js. Importing verifyToolRules keeps compiler and validator aligned.
+import { verifyToolRules } from './compile-tool-rules.ts';
 // The one bit-depth sniff (checksum-assets.ts writes `depth` with it; this
 // re-sniffs and compares). Same import-without-side-effect pattern as above:
 // that module only rewrites the index when run directly.
@@ -310,6 +314,10 @@ for (const dir of toolDirs) {
   }
   if (manifest.replacedBy && manifest.deprecated !== true) {
     warnings.push(`[${dir}] replacedBy "${manifest.replacedBy}" without "deprecated": true - set both, or neither`);
+  }
+  // A tool widened by `kind` (plan 385) must answer to any canvas size and orientation.
+  if ((manifest.inputs ?? []).some((i: any) => i.id === 'kind') && manifest.render?.followsCanvasSize !== true) {
+    errors.push(`[${dir}] tool declares a "kind" input without render.followsCanvasSize: true`);
   }
   // Canonical input ids (schemas/canonical-inputs.json): a tool that names the
   // heading `title`, the body `text` or the background `bg` fragments the /pro
@@ -2205,6 +2213,9 @@ for (const [toolId, manifest] of toolManifests) {
 // the active profile are guarded.
 for (const err of verifySharedRegions()) {
   errors.push(`shared-hooks: ${err}`);
+}
+for (const err of verifyToolRules()) {
+  errors.push(`tool-rules: ${err}`);
 }
 
 // ─── Report ─────────────────────────────────────────────────────────────────

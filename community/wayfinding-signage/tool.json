@@ -1,16 +1,16 @@
 {
   "id": "wayfinding-signage",
-  "name": "Wayfinding",
-  "description": "Directional event signs - destinations, each with an arrow. Print-ready.",
-  "a11yLabel": "Wayfinding sign for {{default eventName \"the event\"}}{{#if heading}} - {{heading}}{{/if}}",
-  "version": "1.4.0",
+  "name": "Signage",
+  "description": "Directional, notice, hours, room and aisle signs at any size. Print and screen ready.",
+  "a11yLabel": "Sign for {{default eventName \"the venue\"}}{{#if heading}} - {{heading}}{{/if}}",
+  "version": "1.5.0",
   "engineVersion": "^1.358.0",
   "status": "official",
-  "category": "event",
-  "tags": ["signage", "wayfinding", "directional", "arrow", "event", "conference", "venue", "directory", "poster", "navigation"],
+  "category": "everyone",
+  "tags": ["signage", "wayfinding", "directional", "arrow", "notice", "hours", "room", "aisle", "event", "conference", "venue", "directory", "poster", "navigation", "banner", "a-frame", "pull-up", "board", "screen"],
   "featured": {
     "order": 16,
-    "blurb": "Directional event signs, print-ready"
+    "blurb": "Directional, notice, hours, room and aisle signs"
   },
   "render": {
     "sectionIcons": { "Treatment": "paintbrush" },
@@ -19,14 +19,77 @@
     "formats": ["pdf", "pdf-cmyk", "svg", "penpot", "dxf", "png", "jpg", "webp", "avif", "tiff", "cmyk-tiff", "emf"],
     "actions": ["copy", "download", "save"],
     "convertPaths": false,
-    "transparentBg": false
+    "transparentBg": false,
+    "followsCanvasSize": true
   },
   "isolate": true,
   "hooks": {
     "onInit": true,
-    "onInput": true
+    "onInput": true,
+    "beforeExport": true
   },
   "inputs": [
+    {
+      "id": "kind",
+      "label": "Sign kind",
+      "type": "select",
+      "default": "direction",
+      "help": "Choose what this sign communicates. Direction keeps saved signs drawing as before.",
+      "options": [
+        { "value": "direction", "label": "Direction" },
+        { "value": "notice", "label": "Notice" },
+        { "value": "hours", "label": "Opening hours" },
+        { "value": "room", "label": "Room" },
+        { "value": "aisle", "label": "Aisle" }
+      ]
+    },
+    {
+      "id": "size",
+      "label": "Sign size",
+      "type": "select",
+      "default": "a3",
+      "help": "Sets the sign proportions and the export size. Fine-tune exact dimensions in the export bar.",
+      "options": [
+        { "value": "a4", "label": "A4 portrait · 210 × 297 mm", "width": 210, "height": 297, "unit": "mm" },
+        { "value": "a3", "label": "A3 portrait · 297 × 420 mm", "width": 297, "height": 420, "unit": "mm" },
+        { "value": "a2", "label": "A2 portrait · 420 × 594 mm", "width": 420, "height": 594, "unit": "mm" },
+        { "value": "a1", "label": "A1 portrait · 594 × 841 mm", "width": 594, "height": 841, "unit": "mm" },
+        { "value": "a3land", "label": "A3 landscape · 420 × 297 mm", "width": 420, "height": 297, "unit": "mm" },
+        { "value": "a2land", "label": "A2 landscape · 594 × 420 mm", "width": 594, "height": 420, "unit": "mm" },
+        { "value": "18x24in", "label": "18 × 24 in poster · 457 × 610 mm", "width": 457.2, "height": 609.6, "unit": "mm" },
+        { "value": "24x36in", "label": "24 × 36 in poster · 610 × 914 mm", "width": 609.6, "height": 914.4, "unit": "mm" },
+        { "value": "hanging", "label": "Hanging sign · 1800 × 600 mm", "width": 1800, "height": 600, "unit": "mm" },
+        { "value": "a-frame", "label": "A-frame · 600 × 900 mm", "width": 600, "height": 900, "unit": "mm" },
+        { "value": "pull-up", "label": "Pull-up banner · 850 × 2000 mm", "width": 850, "height": 2000, "unit": "mm" },
+        { "value": "board", "label": "Board · 1200 × 800 mm", "width": 1200, "height": 800, "unit": "mm" },
+        { "value": "screen-16x9", "label": "Screen 16:9 · 1920 × 1080 px", "width": 1920, "height": 1080, "unit": "px" },
+        { "value": "screen-portrait", "label": "Screen portrait · 1080 × 1920 px", "width": 1080, "height": 1920, "unit": "px" }
+      ]
+    },
+    {
+      "id": "distance",
+      "label": "Reading distance",
+      "type": "select",
+      "default": "room",
+      "help": "Sets the smallest readable text height across every print and screen size.",
+      "options": [
+        { "value": "desk", "label": "At a desk (1 m)" },
+        { "value": "room", "label": "Across a room (4 m)" },
+        { "value": "hall", "label": "Across a hall (10 m)" },
+        { "value": "custom", "label": "Custom distance (metres)" }
+      ]
+    },
+    {
+      "id": "distanceMetres",
+      "label": "Distance (metres)",
+      "type": "number",
+      "min": 0.5,
+      "max": 50,
+      "step": 0.5,
+      "default": 4,
+      "help": "Viewing distance in metres for print signs. Screen sizes use the nearest reading class.",
+      "showIf": { "distance": "custom" }
+    },
     {
       "id": "textWeight",
       "label": "Text weight",
@@ -37,25 +100,8 @@
       "help": "Stroke weight of the heading, labels and arrows. Needs a variable design system font to show every step."
     },
     {
-      "id": "size",
-      "label": "Sign size",
-      "type": "select",
-      "default": "a3",
-      "help": "Sets the sign proportions and the export print size. Fine-tune exact dimensions in the export bar.",
-      "options": [
-        { "value": "a4", "label": "A4 portrait · 210 × 297 mm", "width": 210, "height": 297, "unit": "mm" },
-        { "value": "a3", "label": "A3 portrait · 297 × 420 mm", "width": 297, "height": 420, "unit": "mm" },
-        { "value": "a2", "label": "A2 portrait · 420 × 594 mm", "width": 420, "height": 594, "unit": "mm" },
-        { "value": "a1", "label": "A1 portrait · 594 × 841 mm", "width": 594, "height": 841, "unit": "mm" },
-        { "value": "a3land", "label": "A3 landscape · 420 × 297 mm", "width": 420, "height": 297, "unit": "mm" },
-        { "value": "a2land", "label": "A2 landscape · 594 × 420 mm", "width": 594, "height": 420, "unit": "mm" },
-        { "value": "18x24in", "label": "18 × 24 in poster · 457 × 610 mm", "width": 457.2, "height": 609.6, "unit": "mm" },
-        { "value": "24x36in", "label": "24 × 36 in poster · 610 × 914 mm", "width": 609.6, "height": 914.4, "unit": "mm" }
-      ]
-    },
-    {
       "id": "eventLogo",
-      "label": "Event logo",
+      "label": "Logo",
       "type": "asset",
       "assetType": "any",
       "allowUpload": true,
@@ -63,11 +109,11 @@
     },
     {
       "id": "eventName",
-      "label": "Event name",
+      "label": "Organisation or venue",
       "type": "text",
       "default": "",
       "maxLength": 60,
-      "help": "Shown under the logo. Leave empty to hide it."
+      "help": "Shown under the logo. Leave empty to hide the venue line."
     },
     {
       "id": "heading",
@@ -75,13 +121,14 @@
       "type": "text",
       "default": "",
       "maxLength": 48,
-      "help": "Big title above the directions - e.g. a level, hall or 'Welcome'. Leave empty to hide it."
+      "help": "Big title at the top of the sign - e.g. a level, hall, room or notice title. Leave empty to hide the heading."
     },
     {
       "id": "directions",
       "label": "Directions",
       "type": "blocks",
-      "help": "Each row is a destination with an arrow. Pick the arrow direction and whether it sits to the left or right of the label.",
+      "showIf": { "kind": "direction" },
+      "help": "Each row is a destination with an arrow. Pick the arrow direction and whether the arrow sits to the left or right of the label.",
       "fields": [
         { "id": "label", "label": "Destination", "type": "text", "placeholder": "e.g. Registration" },
         { "id": "image", "label": "Image (instead of text)", "type": "asset", "assetType": "any", "allowUpload": true, "help": "Shows a logo or sponsor mark in place of the destination text. The text above is used as the image's alt text and as the fallback when no image is set." },
@@ -121,6 +168,77 @@
       ]
     },
     {
+      "id": "body",
+      "label": "Notice text",
+      "type": "longtext",
+      "default": "Main entrance is closed for maintenance today. Please use the East Courtyard doors.",
+      "maxLength": 600,
+      "help": "Main message on a notice sign. Wraps automatically and never clips.",
+      "showIf": { "kind": "notice" }
+    },
+    {
+      "id": "hours",
+      "label": "Opening hours",
+      "type": "blocks",
+      "showIf": { "kind": "hours" },
+      "help": "Each row lists a day or range, the hours and an optional note.",
+      "fields": [
+        { "id": "day", "label": "Day", "type": "text", "placeholder": "e.g. Monday to Friday" },
+        { "id": "time", "label": "Hours", "type": "text", "placeholder": "e.g. 9:00 am to 5:00 pm" },
+        { "id": "note", "label": "Note", "type": "text", "placeholder": "Optional note" }
+      ],
+      "default": [
+        { "day": "Monday to Friday", "time": "8:30 am to 5:30 pm", "note": "" },
+        { "day": "Saturday", "time": "9:00 am to 2:00 pm", "note": "" },
+        { "day": "Sunday", "time": "Closed", "note": "Online services open" }
+      ]
+    },
+    {
+      "id": "contact",
+      "label": "Contact line",
+      "type": "text",
+      "default": "",
+      "maxLength": 100,
+      "help": "Phone, website or desk shown at the foot of the sign.",
+      "showIf": { "kind": ["notice", "hours"] }
+    },
+    {
+      "id": "roomNumber",
+      "label": "Room number",
+      "type": "text",
+      "default": "2.04",
+      "maxLength": 16,
+      "help": "Short code or number shown large beside or above the room name.",
+      "showIf": { "kind": "room" }
+    },
+    {
+      "id": "roomDetail",
+      "label": "Room detail",
+      "type": "text",
+      "default": "Level 2 · East Wing",
+      "maxLength": 80,
+      "help": "Subtitle shown under the room name, such as a floor or capacity.",
+      "showIf": { "kind": "room" }
+    },
+    {
+      "id": "aisleCode",
+      "label": "Aisle or bay",
+      "type": "text",
+      "default": "Aisle 4",
+      "maxLength": 24,
+      "help": "Short aisle number or service point code.",
+      "showIf": { "kind": "aisle" }
+    },
+    {
+      "id": "aisleItems",
+      "label": "Items or services",
+      "type": "longtext",
+      "default": "Timber\nFasteners\nHardware\nSafety gear",
+      "maxLength": 300,
+      "help": "One category or service per line.",
+      "showIf": { "kind": "aisle" }
+    },
+    {
       "id": "background",
       "label": "Background",
       "type": "color",
@@ -131,7 +249,7 @@
       "label": "Arrow colour",
       "type": "color",
       "default": "{color.semantic.secondary}",
-      "help": "Default colour for arrows and rules. A row with its own colour overrides it."
+      "help": "Default colour for arrows and rules. A row with its own colour overrides the default."
     },
     {
       "id": "ground",
@@ -169,6 +287,7 @@
         {"value": "list", "label": "List"},
         {"value": "grid", "label": "Two columns"}
       ],
+      "showIf": { "kind": "direction" },
       "section": "Treatment"
     }
   ]

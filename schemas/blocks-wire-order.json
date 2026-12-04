@@ -370,6 +370,11 @@
       "side",
       "color"
     ],
+    "wayfinding-signage:hours": [
+      "day",
+      "time",
+      "note"
+    ],
     "3d:cameraKeyframes": [
       "time",
       "fov",
