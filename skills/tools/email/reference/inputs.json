@@ -1,10 +1,71 @@
 [
   {
+    "id": "kind",
+    "display": "segmented",
+    "label": "Kind",
+    "type": "select",
+    "default": "mockup",
+    "help": "Mock-up draws a mail window for slides. Newsletter, Offer and Announcement export table-based HTML, plain text and ZIP files for a sending system.",
+    "options": [
+      {
+        "value": "mockup",
+        "label": "Mock-up",
+        "formats": [
+          "png",
+          "svg",
+          "pdf",
+          "jpeg",
+          "webp",
+          "mp4",
+          "webm",
+          "gif",
+          "html"
+        ]
+      },
+      {
+        "value": "newsletter",
+        "label": "Newsletter",
+        "formats": [
+          "html",
+          "txt",
+          "zip",
+          "png",
+          "pdf"
+        ]
+      },
+      {
+        "value": "offer",
+        "label": "Offer",
+        "formats": [
+          "html",
+          "txt",
+          "zip",
+          "png",
+          "pdf"
+        ]
+      },
+      {
+        "value": "announcement",
+        "label": "Announcement",
+        "formats": [
+          "html",
+          "txt",
+          "zip",
+          "png",
+          "pdf"
+        ]
+      }
+    ]
+  },
+  {
     "id": "from",
     "label": "From",
     "type": "text",
     "default": "Alex Morgan <alex@example.com>",
     "maxLength": 120,
+    "showIf": {
+      "kind": "mockup"
+    },
     "help": "A name, an address, or both as Name <address>."
   },
   {
@@ -13,6 +74,9 @@
     "type": "text",
     "default": "Sam Lee <sam@example.org>",
     "maxLength": 300,
+    "showIf": {
+      "kind": "mockup"
+    },
     "help": "One or more, separated by commas."
   },
   {
@@ -23,19 +87,354 @@
     "maxLength": 160
   },
   {
+    "id": "preheader",
+    "label": "Preheader",
+    "type": "text",
+    "default": "Monthly highlights and notes from Lolly Demo.",
+    "maxLength": 200,
+    "showIf": {
+      "kind": [
+        "newsletter",
+        "offer",
+        "announcement"
+      ]
+    },
+    "help": "Short preview line shown beside the subject in an inbox."
+  },
+  {
     "id": "body",
     "label": "Message",
     "type": "longtext",
     "maxLength": 6000,
-    "help": "Markdown. When the subject or recipients are empty, \"Subject:\" and \"To:\" lines at the top of the message fill them.",
+    "help": "Markdown. When the subject or recipients are empty in Mock-up, \"Subject:\" and \"To:\" lines at the top of the message fill them.",
     "default": "Hi Sam,\n\nThanks for the time last week. Three questions before we meet:\n\n1. Which workloads would you move first?\n2. What does a renewal cost you if nothing changes?\n3. Who needs to see the plan before it goes ahead?\n\nBest,\nAlex"
+  },
+  {
+    "id": "stories",
+    "label": "Stories",
+    "type": "table",
+    "section": "Story",
+    "showIf": {
+      "kind": "newsletter"
+    },
+    "help": "One story per row: Title, Summary, Link, Picture, Alt text.",
+    "default": {
+      "columns": [
+        "Title",
+        "Summary",
+        "Link",
+        "Picture",
+        "Alt text"
+      ],
+      "rows": [
+        [
+          "Autumn studio notes",
+          "Behind the scenes with the Lolly Demo design team.",
+          "https://example.com/stories/autumn",
+          "",
+          ""
+        ],
+        [
+          "Community workshop dates",
+          "Two open sessions this month for partners and contributors.",
+          "https://example.com/stories/workshops",
+          "",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tiles",
+    "label": "Offer tiles",
+    "type": "table",
+    "section": "Data",
+    "showIf": {
+      "kind": "offer"
+    },
+    "help": "One item per row: Brand, Name, Price, Unit price, Dates, Link, Picture, Alt text.",
+    "default": {
+      "columns": [
+        "Brand",
+        "Name",
+        "Price",
+        "Unit price",
+        "Dates",
+        "Link",
+        "Picture",
+        "Alt text"
+      ],
+      "rows": [
+        [
+          "Lolly Demo",
+          "Everyday Roast Beans 1 kg",
+          "$18.00",
+          "$1.80 per 100 g",
+          "1 to 7 Nov",
+          "https://example.com/offers/beans",
+          "",
+          ""
+        ],
+        [
+          "Lolly Demo",
+          "Stoneware Mug Pair",
+          "$24.00",
+          "$12.00 each",
+          "1 to 7 Nov",
+          "https://example.com/offers/mugs",
+          "",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "id": "tileColumns",
+    "display": "segmented",
+    "label": "Tiles across",
+    "type": "select",
+    "default": "2",
+    "section": "Data",
+    "showIf": {
+      "kind": "offer"
+    },
+    "options": [
+      {
+        "value": "2",
+        "label": "2 across"
+      },
+      {
+        "value": "3",
+        "label": "3 across"
+      }
+    ]
+  },
+  {
+    "id": "tileRowCap",
+    "label": "Maximum tile rows",
+    "type": "number",
+    "default": 6,
+    "min": 1,
+    "max": 24,
+    "step": 1,
+    "section": "Data",
+    "showIf": {
+      "kind": "offer"
+    },
+    "help": "Caps how many rows of tiles appear in the exported email."
+  },
+  {
+    "id": "headerMode",
+    "display": "segmented",
+    "label": "Header",
+    "type": "select",
+    "default": "logo",
+    "section": "Logo",
+    "showIf": {
+      "kind": [
+        "newsletter",
+        "offer",
+        "announcement"
+      ]
+    },
+    "options": [
+      {
+        "value": "logo",
+        "label": "Brand logo"
+      },
+      {
+        "value": "image",
+        "label": "Picture"
+      },
+      {
+        "value": "none",
+        "label": "None"
+      }
+    ]
+  },
+  {
+    "id": "headerImage",
+    "label": "Header picture address",
+    "type": "text",
+    "default": "",
+    "maxLength": 500,
+    "section": "Logo",
+    "showIf": {
+      "kind": [
+        "newsletter",
+        "offer",
+        "announcement"
+      ],
+      "headerMode": "image"
+    },
+    "help": "Absolute https:// address for a PNG or JPEG header picture."
+  },
+  {
+    "id": "headerAsset",
+    "label": "Header picture file",
+    "type": "asset",
+    "assetType": "image",
+    "allowUpload": true,
+    "section": "Logo",
+    "showIf": {
+      "kind": [
+        "newsletter",
+        "offer",
+        "announcement"
+      ],
+      "headerMode": "image"
+    },
+    "help": "Optional uploaded or brand picture bundled under images/ in a ZIP export."
+  },
+  {
+    "id": "headerAlt",
+    "label": "Header alt text",
+    "type": "text",
+    "default": "",
+    "maxLength": 100,
+    "section": "Logo",
+    "showIf": {
+      "kind": [
+        "newsletter",
+        "offer",
+        "announcement"
+      ],
+      "headerMode": "image"
+    },
+    "help": "Short description of the header picture (100 characters or fewer)."
+  },
+  {
+    "id": "ctaLabel",
+    "label": "Button label",
+    "type": "text",
+    "default": "Read more",
+    "maxLength": 80,
+    "section": "Call to action",
+    "showIf": {
+      "kind": [
+        "newsletter",
+        "offer",
+        "announcement"
+      ]
+    }
+  },
+  {
+    "id": "ctaUrl",
+    "label": "Button link",
+    "type": "text",
+    "default": "https://example.com",
+    "maxLength": 500,
+    "section": "Call to action",
+    "showIf": {
+      "kind": [
+        "newsletter",
+        "offer",
+        "announcement"
+      ]
+    }
+  },
+  {
+    "id": "mergeFields",
+    "label": "Merge fields",
+    "type": "text",
+    "default": "first_name=Alex, unsubscribe_url=https://example.com/unsubscribe",
+    "maxLength": 500,
+    "section": "Text",
+    "showIf": {
+      "kind": [
+        "newsletter",
+        "offer",
+        "announcement"
+      ]
+    },
+    "help": "Declared placeholders and preview samples as name=sample, separated by commas. Placeholders stay intact in exported files."
+  },
+  {
+    "id": "legal",
+    "label": "Legal lines",
+    "type": "longtext",
+    "default": "",
+    "rows": 2,
+    "maxLength": 2000,
+    "section": "Promo and legal",
+    "showIf": {
+      "kind": [
+        "newsletter",
+        "offer",
+        "announcement"
+      ]
+    },
+    "help": "Optional terms, dates or mandatory lines shown above the footer."
+  },
+  {
+    "id": "organisation",
+    "label": "Organisation",
+    "type": "text",
+    "default": "",
+    "maxLength": 160,
+    "section": "Organisation",
+    "showIf": {
+      "kind": [
+        "newsletter",
+        "offer",
+        "announcement"
+      ],
+      "senderManaged": false
+    },
+    "help": "Sender organisation shown in the footer. Defaults to email.organisation in the active design system."
+  },
+  {
+    "id": "address",
+    "label": "Postal address",
+    "type": "text",
+    "default": "",
+    "maxLength": 300,
+    "section": "Organisation",
+    "showIf": {
+      "kind": [
+        "newsletter",
+        "offer",
+        "announcement"
+      ],
+      "senderManaged": false
+    },
+    "help": "Physical postal address shown in the footer. Defaults to email.address in the active design system."
+  },
+  {
+    "id": "unsubscribe",
+    "label": "Unsubscribe link",
+    "type": "text",
+    "default": "{{unsubscribe_url}}",
+    "maxLength": 300,
+    "section": "Organisation",
+    "showIf": {
+      "kind": [
+        "newsletter",
+        "offer",
+        "announcement"
+      ],
+      "senderManaged": false
+    },
+    "help": "An https:// address, mailto: address or declared merge field for unsubscribing."
+  },
+  {
+    "id": "senderManaged",
+    "label": "Sender managed",
+    "type": "boolean",
+    "default": false,
+    "showIf": {
+      "kind": "__internal__"
+    }
   },
   {
     "id": "sentAt",
     "label": "Date",
     "type": "text",
     "default": "Today, 09:14",
-    "maxLength": 40
+    "maxLength": 40,
+    "showIf": {
+      "kind": "mockup"
+    }
   },
   {
     "id": "attachments",
@@ -43,6 +442,9 @@
     "type": "text",
     "default": "",
     "maxLength": 300,
+    "showIf": {
+      "kind": "mockup"
+    },
     "help": "File names, separated by commas."
   },
   {
@@ -51,6 +453,9 @@
     "label": "Status",
     "type": "select",
     "default": "received",
+    "showIf": {
+      "kind": "mockup"
+    },
     "options": [
       {
         "value": "received",
@@ -72,6 +477,9 @@
     "label": "Orientation",
     "type": "select",
     "default": "landscape",
+    "showIf": {
+      "kind": "mockup"
+    },
     "options": [
       {
         "value": "landscape",
@@ -174,6 +582,9 @@
     "label": "Layout",
     "type": "select",
     "default": "auto",
+    "showIf": {
+      "kind": "mockup"
+    },
     "options": [
       {
         "value": "auto",
@@ -195,6 +606,9 @@
     "label": "Motion",
     "type": "select",
     "default": "none",
+    "showIf": {
+      "kind": "mockup"
+    },
     "options": [
       {
         "value": "none",

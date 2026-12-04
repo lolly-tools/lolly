@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "wayfinding-signage",
-  "toolVersion": "1.4.0",
-  "toolVersionRange": "1.4.0",
+  "toolVersion": "1.5.0",
+  "toolVersionRange": "1.5.0",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -10,12 +10,12 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "8076aace70ab0820a89794317b32c85748b3574c02fdc2c110f650c725eace66",
-      "bytes": 1792
+      "sha256": "699b93b3342274473ba83f6dfe38ef1fedf00fea380570301a9e782e4bef189a",
+      "bytes": 2046
     },
     "reference/inputs.json": {
-      "sha256": "702c9c0aea563c2a1a91dc0f119ad2efe15649af5fb1eb9125f7157218bb8e11",
-      "bytes": 6583
+      "sha256": "1ef309b077f83dc39929dc2826638881943f492e50a6003dab5651f7b2964de0",
+      "bytes": 11716
     }
   }
 }

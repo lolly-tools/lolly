@@ -1,13 +1,13 @@
 ---
 name: lolly-wayfinding-signage
-description: "Operate the Lolly Wayfinding tool (wayfinding-signage) using its declared inputs and supported output formats."
+description: "Operate the Lolly Signage tool (wayfinding-signage) using its declared inputs and supported output formats."
 ---
 
-# Wayfinding
+# Signage
 
-Tool ID: `wayfinding-signage`. Tool version: `1.4.0`. Engine range: `^1.358.0`.
+Tool ID: `wayfinding-signage`. Tool version: `1.5.0`. Engine range: `^1.358.0`.
 
-Directional event signs - destinations, each with an arrow. Print-ready.
+Directional, notice, hours, room and aisle signs at any size. Print and screen ready.
 
 Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
 
@@ -19,12 +19,22 @@ Required host APIs: none. Device capabilities: none.
 
 | ID | Type | URL alias |
 | --- | --- | --- |
-| textWeight | number |  |
+| kind | select |  |
 | size | select |  |
+| distance | select |  |
+| distanceMetres | number |  |
+| textWeight | number |  |
 | eventLogo | asset |  |
 | eventName | text |  |
 | heading | text |  |
 | directions | blocks |  |
+| body | longtext |  |
+| hours | blocks |  |
+| contact | text |  |
+| roomNumber | text |  |
+| roomDetail | text |  |
+| aisleCode | text |  |
+| aisleItems | longtext |  |
 | background | color |  |
 | accent | color |  |
 | ground | select |  |

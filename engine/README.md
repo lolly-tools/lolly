@@ -133,6 +133,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `appstream.ts` |  | yes | `tests/appstream.test.ts` | – |
 | `asset-modifiers.ts` | Asset reference syntax, without icon rendering or photo processing dependencies. | yes | none | – |
 | `asset-provider.ts` | Pure grammar for logical asset references. | yes | `tests/asset-provider.test.ts` | – |
+| `asset-rendition.ts` | Rendition selection by pixel coverage (plan 387 M9). | yes | `tests/asset-rendition.test.ts` | – |
 | `asset-rights.ts` | One reader for the rights an asset carries, and the one answer to "may these bytes be passed on?" (plan 253). | yes | `tests/asset-rights.test.ts` | – |
 | `asset-version.ts` | Explicit asset versions, portable through typed state and URL-mode values. | yes | `tests/asset-version.test.ts` | – |
 | `audio-analyse.ts` | Audio analysis - decoded PCM in, a per-frame reactivity track out. | yes | `tests/audio-analyse.test.ts` | – |
@@ -158,6 +159,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `brand-page.ts` | A brand page: one published address that is a press kit and an agent kit. | no | `tests/brand-page.test.ts` | – |
 | `brand-policy.ts` | Shared managed-input projection and evidence checks. | no | `tests/brand-policy.test.ts` | – |
 | `brand-propose.ts` | Token mapping proposals shared by shells. | yes | `tests/brand-propose.test.ts` | – |
+| `brand-relations.ts` | Related brands (plan 391 M7): parents, endorsers, funders and partners declared under `$extensions["com.suse.lolly"].relations`. | yes | `tests/brand-relations.test.ts` | – |
 | `brand-resources.ts` | Asset dependencies in brand vocabulary, independent of labels and rule prose. | no | indirect | – |
 | `brand-rules.ts` | Bounded predicates for named example slots. | no | `tests/brand-rules.test.ts` | – |
 | `brand-schemes.ts` | Brand scheme accents. | yes | `tests/brand-schemes.test.ts` | – |

@@ -315,8 +315,9 @@ for (const dir of toolDirs) {
   if (manifest.replacedBy && manifest.deprecated !== true) {
     warnings.push(`[${dir}] replacedBy "${manifest.replacedBy}" without "deprecated": true - set both, or neither`);
   }
-  // A tool widened by `kind` (plan 385) must answer to any canvas size and orientation.
-  if ((manifest.inputs ?? []).some((i: any) => i.id === 'kind') && manifest.render?.followsCanvasSize !== true) {
+  // A canvas tool widened by `kind` (plan 385) must answer to any canvas size and orientation.
+  // Email (plan 382) exports fluid 600 px mail-client HTML, plain text and ZIP rather than a canvas graphic.
+  if (dir !== 'email' && (manifest.inputs ?? []).some((i: any) => i.id === 'kind') && manifest.render?.followsCanvasSize !== true) {
     errors.push(`[${dir}] tool declares a "kind" input without render.followsCanvasSize: true`);
   }
   // Canonical input ids (schemas/canonical-inputs.json): a tool that names the

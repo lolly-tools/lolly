@@ -5,13 +5,13 @@ description: "Operate the Lolly Email tool (email) using its declared inputs and
 
 # Email
 
-Tool ID: `email`. Tool version: `1.2.0`. Engine range: `^1.358.0`.
+Tool ID: `email`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
 
-An email as it shows in a mail app: sender, recipients, subject, a Markdown body and attachments. For mock-ups, slides and walkthroughs.
+A mail window mock-up for slides and walkthroughs, or a sendable newsletter, offer or announcement exported as table-based HTML, plain text and a ZIP bundle.
 
 Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
 
-Declared output formats: png, svg, pdf, jpeg, webp, mp4, webm, gif, html, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+Declared output formats: png, svg, pdf, jpeg, webp, mp4, webm, gif, html, txt, zip, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 
 Required host APIs: none. Device capabilities: none.
 
@@ -19,10 +19,28 @@ Required host APIs: none. Device capabilities: none.
 
 | ID | Type | URL alias |
 | --- | --- | --- |
+| kind | select |  |
 | from | text |  |
 | to | text |  |
 | heading | text |  |
+| preheader | text |  |
 | body | longtext |  |
+| stories | table |  |
+| tiles | table |  |
+| tileColumns | select |  |
+| tileRowCap | number |  |
+| headerMode | select |  |
+| headerImage | text |  |
+| headerAsset | asset |  |
+| headerAlt | text |  |
+| ctaLabel | text |  |
+| ctaUrl | text |  |
+| mergeFields | text |  |
+| legal | longtext |  |
+| organisation | text |  |
+| address | text |  |
+| unsubscribe | text |  |
+| senderManaged | boolean |  |
 | sentAt | text |  |
 | attachments | text |  |
 | status | select |  |
