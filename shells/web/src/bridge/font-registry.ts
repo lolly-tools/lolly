@@ -452,7 +452,7 @@ export async function resolveVectorFont(style: FontStyleSlice, text: string): Pr
     for (const fam of brandRoleStack(role)) {
       if (genericFontRole(fam)) continue; // the brand stack ends in generics too
       const resolved = await tryFamily(fam, style, text, faces);
-      if (resolved) return resolved;
+      if (resolved) return families.length && !genericFontRole(families[0]!) ? { ...resolved, reportWhy } : resolved;
     }
   }
   return null;

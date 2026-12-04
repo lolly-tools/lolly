@@ -306,15 +306,19 @@ test('with raster fallback off, text no font covers stops the export with a mess
   await assert.rejects(exportPdf(line('مرحبا بالعالم.', undefined, 'dir="rtl"'), { rasterFallback: false }), /This PDF cannot draw "مرحبا بالعالم\."/);
 });
 
-test('Latin in a stack with no font file stays live text in the base font', { skip: SKIP }, async () => {
+test('Latin in a stack with no font file draws as the page shows with searchable hidden text', { skip: SKIP }, async () => {
   const r = await exportPdf(line('Serif stack, no file.', `font-family:'No Such Family',serif;font-size:24px;margin:8px`));
   assert.match(r.text, /Serif stack, no file\./);
-  assert.equal(r.images, 0);
+  assert.equal(r.images, 1);
+  assert.ok(r.agreement > AGREES, `agreement ${r.agreement}`);
   assert.deepEqual(r.notices, []);
+  const live = await exportPdf(line('Serif stack, no file.', `font-family:'No Such Family',serif;font-size:24px;margin:8px`), { rasterFallback: false });
+  assert.match(live.text, /Serif stack, no file\./);
+  assert.equal(live.images, 0);
 });
 
-test('quotes and dashes in the base font\'s encoding stay live text', { skip: SKIP }, async () => {
-  const r = await exportPdf(line('“Quoted” — €5, café.', `font-family:'No Such Family',serif;font-size:24px;margin:8px`));
+test('quotes and dashes in the base font\'s encoding stay live text when raster fallback is off', { skip: SKIP }, async () => {
+  const r = await exportPdf(line('“Quoted” — €5, café.', `font-family:'No Such Family',serif;font-size:24px;margin:8px`), { rasterFallback: false });
   assert.match(r.text, /Quoted/);
   assert.equal(r.images, 0);
   assert.deepEqual(r.notices, []);

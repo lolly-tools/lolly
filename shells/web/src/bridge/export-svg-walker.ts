@@ -24,6 +24,7 @@ export { decoFlags, mergeDeco, isReplaced, visualLines, pdfInlineNonText } from 
 export { withEntrancesHeld } from './export-svg-motion.ts';
 export type { Deco } from './export-text.ts';
 import { resolveExportFont } from './font-fill.ts';
+import { isUnregisteredAskedFace, shouldUsePageFaceForNoFile } from './export-page-face.ts';
 import { exportFontFamily } from './fallback-font-source.ts';
 import { inlineIdKey, namespaceInlinedSvgIds } from './svg-inline-ids.ts';
 import { newNeutraliseGuard, neutraliseTransform } from './transform-neutralise.ts';
@@ -2823,22 +2824,27 @@ async function svgPseudoContent(
     const rtl = ds.ps.direction === 'rtl';
     const ordered = rtl || hasRtlText(ds.text);
     let placed = false;
+    let noFileFallback = vectorText && Boolean(_host?.text) && !vf && isUnregisteredAskedFace(ds.ps.fontFamily, vf);
     if (vectorText && canVectoriseText(ds.ps, fontUrl, Boolean(_host?.text))) {
       try {
         const shaped = await _host!.text!.toPath({ text: ds.text, fontUrl: fontUrl!, fontSize: fontSizePx, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...(ordered ? { direction: rtl ? 'rtl' as const : 'ltr' as const } : {}) });
         const { d, notdef, advanceWidth } = shaped;
         if (d && !notdef) {
-          recordTextEmission(textReport, ds.ps.fontFamily, 'outlined', vf, shaped);
-          const { ascent, descent } = fontMetricsPx(ds.ps, fontSizePx);
-          const by = textBaselineY(y, lineH, ascent, descent);
-          const p = document.createElementNS(NS, 'path');
-          p.setAttribute('d', d);
-          p.setAttribute('transform', `translate(${n2(rtl ? x + ds.w - advanceWidth : x)},${n2(by)})`);
-          if (fillAttr)  p.setAttribute('fill', fillAttr);
-          if (alphaAttr) p.setAttribute('fill-opacity', alphaAttr);
-          for (const [k, v] of strokeAttrs) p.setAttribute(k, v);
-          parentG_.appendChild(p);
-          placed = true;
+          if (shouldUsePageFaceForNoFile(ds.ps.fontFamily, vf, advanceWidth, ds.w, fontSizePx)) {
+            noFileFallback = true;
+          } else {
+            recordTextEmission(textReport, ds.ps.fontFamily, 'outlined', vf, shaped);
+            const { ascent, descent } = fontMetricsPx(ds.ps, fontSizePx);
+            const by = textBaselineY(y, lineH, ascent, descent);
+            const p = document.createElementNS(NS, 'path');
+            p.setAttribute('d', d);
+            p.setAttribute('transform', `translate(${n2(rtl ? x + ds.w - advanceWidth : x)},${n2(by)})`);
+            if (fillAttr)  p.setAttribute('fill', fillAttr);
+            if (alphaAttr) p.setAttribute('fill-opacity', alphaAttr);
+            for (const [k, v] of strokeAttrs) p.setAttribute(k, v);
+            parentG_.appendChild(p);
+            placed = true;
+          }
         }
       } catch (e) { _host?.log?.('warn', `svg: pseudo text-to-path failed - ${(e as Error).message}`); }
     }
@@ -2852,7 +2858,7 @@ async function svgPseudoContent(
       t.setAttribute('font-weight',       ds.ps.fontWeight);
       t.setAttribute('font-style',        ds.ps.fontStyle);
       t.setAttribute('font-family',       exportFontFamily(ds.ps.fontFamily));
-      recordTextEmission(textReport, ds.ps.fontFamily, 'live');
+      recordTextEmission(textReport, ds.ps.fontFamily, 'live', noFileFallback ? { reportWhy: 'no-file' } : undefined);
       if (fillAttr)  t.setAttribute('fill',         fillAttr);
       if (alphaAttr) t.setAttribute('fill-opacity', alphaAttr);
       for (const [k, v] of strokeAttrs) t.setAttribute(k, v);
