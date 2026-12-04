@@ -4576,13 +4576,21 @@ main.docs-content.docs-content>p:has(>img,>a>img,>picture){margin-inline:0;max-w
 .docs-content h1{font-size:calc(3rem * var(--a11y-fs));color:var(--dark);line-height:1.15;margin-bottom:2rem;padding-bottom:2rem; font-weight:300;}
 
 /* Table */
-.table-wrap{overflow-x:auto;margin-bottom:2rem;box-shadow: 0 0 0 1px hsl(var(--border)), 0 .2rem .4rem #00000018; border-radius: 1.5em;}
-table{border-collapse:collapse;width:100%;font-size:.875rem}
-thead tr th:first-child{border-radius: 1em 0 0 0}
-thead tr th:last-child{border-radius: 0 1em 0 0}
-th,td{padding:.55rem .9rem;text-align:start;border:1px solid var(--border)}
-th{background:var(--pale);font-weight:600;color:var(--dark)}
-tr:nth-child(even) td{background:hsl(var(--muted) / 0.4)}
+.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.5rem 0 2rem;border:1px solid var(--ui-color-border-default);border-radius:var(--ui-radius-card,1rem);background:hsl(var(--card))}
+table{border-collapse:collapse;width:100%;font-size:calc(.90625rem * var(--a11y-fs));line-height:1.55}
+th,td{padding:.75rem 1rem;text-align:start;vertical-align:top;border:0;border-bottom:1px solid var(--ui-color-border-default)}
+tr:last-child td{border-bottom:0}
+th{background:var(--ui-color-surface-muted,var(--pale));font-weight:600;color:var(--ui-color-text-default,var(--dark));border-bottom:1.5px solid var(--ui-color-border-strong,var(--ui-color-border-default))}
+tbody tr:nth-child(even) td{background:color-mix(in oklab,var(--ui-color-surface-muted,var(--pale)) 45%,transparent)}
+/* Ensure layered reading-component spacing beats the unlayered page reset on /info */
+.docs-content .doc-note{margin:1.75rem 0;padding:1.25rem 1.5rem}
+.docs-content .doc-note-body ul{margin:.5rem 0 0;padding-inline-start:1.2rem}
+.docs-content .doc-note-body li+li{margin-top:.3rem}
+.docs-content .md-steps{margin:2rem 0 2.75rem;padding:1rem}
+.docs-content .md-steps>ol.icon-list>li.ic{padding:1.5rem}
+.docs-content .md-cards{margin:2rem 0 2.75rem;padding:1rem}
+.docs-content .md-cards ul.icon-list>li.ic{padding:1.5rem}
+@media(max-width:640px){.table-wrap{border-radius:var(--ui-radius-panel,.75rem)}th,td{padding:.625rem .75rem;font-size:calc(.84375rem * var(--a11y-fs))}.docs-content .doc-note{padding:1rem 1.125rem}.docs-content .md-steps,.docs-content .md-cards{padding:.75rem}.docs-content .md-steps>ol.icon-list>li.ic,.docs-content .md-cards ul.icon-list>li.ic{padding:1.25rem}}
 
 /* Mascots */
 .social-proof-mascot{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:clamp(90px,12vw,180px);pointer-events:none;filter:drop-shadow(0 8px 20px rgba(3,54,51,.18))}

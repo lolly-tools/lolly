@@ -130,4 +130,117 @@ html[data-a11y-motion="reduce"] .showcase-art [data-sc-i] { opacity: 1; }
 .prov-detail { color: var(--ui-color-text-muted); font-variant-numeric: tabular-nums; font-size: .8125rem; }
 .docs-content p:has(.prov-pill) { margin-top: .9rem; font-size: .9375rem; line-height: 2.15; color: var(--ui-color-text-muted); }
 
+/* Editorial scope callout (::: note) */
+.docs-content .doc-note.doc-note--note {
+  border: 1px solid var(--ui-color-border-default);
+  border-inline-start: 3px solid var(--ui-color-border-strong, var(--ui-color-text-muted));
+}
+.docs-content .doc-note-body ul {
+  margin: .5rem 0 0;
+  padding-inline-start: 1.15rem;
+}
+.docs-content .doc-note-body li + li {
+  margin-top: .3rem;
+}
+html[data-a11y-contrast="high"] .docs-content .doc-note.doc-note--note {
+  border-color: var(--ui-color-border-strong, var(--ui-color-text-default));
+  border-inline-start-width: 4px;
+}
+
+/* Numbered workflow strip (::: steps) */
+.docs-content .md-steps > ol.icon-list {
+  counter-reset: doc-step;
+}
+.docs-content .md-steps > ol.icon-list > li.ic {
+  counter-increment: doc-step;
+  border: 1px solid var(--ui-color-border-default);
+}
+.docs-content .md-steps > ol.icon-list > li.ic::before {
+  content: counter(doc-step);
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 .4rem;
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  background: var(--ui-color-surface-muted);
+  border: 1px solid var(--ui-color-border-default);
+  color: var(--ui-color-text-muted);
+  font-size: calc(.75rem * var(--a11y-fs, 1));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+html[data-a11y-contrast="high"] .docs-content .md-steps > ol.icon-list > li.ic,
+html[data-a11y-contrast="high"] .docs-content .md-steps > ol.icon-list > li.ic::before {
+  border-color: var(--ui-color-border-strong, var(--ui-color-text-default));
+  color: var(--ui-color-text-default);
+}
+@media (max-width: 640px) {
+  .docs-content .md-steps > ol.icon-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Scannable capability and governance tables */
+.docs-content .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.5rem 0 2rem;
+  border: 1px solid var(--ui-color-border-default);
+  border-radius: var(--ui-radius-card, 1rem);
+  background: hsl(var(--card));
+  box-shadow: none;
+}
+.docs-content .table-wrap table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: calc(.90625rem * var(--a11y-fs, 1));
+  line-height: 1.55;
+}
+.docs-content .table-wrap th,
+.docs-content .table-wrap td {
+  padding: .75rem 1rem;
+  text-align: start;
+  vertical-align: top;
+  border: 0;
+  border-bottom: 1px solid var(--ui-color-border-default);
+}
+.docs-content .table-wrap tr:last-child td {
+  border-bottom: 0;
+}
+.docs-content .table-wrap th {
+  background: var(--ui-color-surface-muted, var(--pale));
+  color: var(--ui-color-text-default, var(--dark));
+  font-weight: 600;
+  border-bottom: 1.5px solid var(--ui-color-border-strong, var(--ui-color-border-default));
+}
+.docs-content .table-wrap tbody tr:nth-child(even) td {
+  background: color-mix(in oklab, var(--ui-color-surface-muted, var(--pale)) 45%, transparent);
+}
+.docs-content .table-wrap td:first-child {
+  font-weight: 600;
+  color: var(--ui-color-text-default, var(--dark));
+}
+html[data-a11y-contrast="high"] .docs-content .table-wrap,
+html[data-a11y-contrast="high"] .docs-content .table-wrap th,
+html[data-a11y-contrast="high"] .docs-content .table-wrap td {
+  border-color: var(--ui-color-border-strong, var(--ui-color-text-default));
+}
+@media (max-width: 640px) {
+  .docs-content .table-wrap {
+    border-radius: var(--ui-radius-panel, .75rem);
+  }
+  .docs-content .table-wrap th,
+  .docs-content .table-wrap td {
+    padding: .625rem .75rem;
+    font-size: calc(.84375rem * var(--a11y-fs, 1));
+  }
+}
+
 }

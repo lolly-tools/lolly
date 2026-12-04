@@ -4,7 +4,14 @@ An AI agent decides what a file says and fills in a tool's inputs. Lolly draws t
 
 No image model is involved. A finished QR code, badge, chart or slide deck comes back as a file, with an editable link a person can open to adjust the design by hand.
 
-There are four ways to connect an agent to Lolly, and you can mix them:
+::: note When an agent should call Lolly
+- **Repeatable brand accuracy:** typography, colour tokens, spacing and layout geometry come from the tool and design system, never from prompt guesswork.
+- **Lower token spend:** the agent supplies structured intent and field values while the local engine handles layout math and rendering.
+- **Predictable output guarantees:** exact pixel or print dimensions, optional metadata sanitisation and Content Credentials travel with the export.
+- **Direct human-in-the-loop editing:** every render can return an editable link so a person can open and adjust the same state in the browser.
+:::
+
+There are four core ways to connect an agent to Lolly, plus optional team governance through Lolly Work, and you can mix them:
 
 ::: cols
 ## A link
@@ -24,7 +31,35 @@ The agent calls Lolly's tools itself and gets the file back with an editable lin
 The agent joins a document a person already has open and edits it alongside them, with each change shown in People and kept as an undo step. See [Agents in an open document](/info/open-document-agents.html).
 :::
 
+| Surface | Best for | Runtime and auth | Editability |
+|---|---|---|---|
+| [MCP server](/info/mcp.html) | Autonomous tool discovery, schema validation and rendering from coding or chat agents | Open endpoint on lolly.tools (no account), local server or token-authenticated full endpoint | Returns bytes plus a live editable URL for the same tool state |
+| [CLI](/info/cli.html) | Local scripts, CI pipelines, batch generation and offline file transforms | Runs locally on your machine with no account or network required for core tools | Re-run with changed flags or open the matching URL in Lolly |
+| [Shareable links](/info/url-mode.html) | Text-only agents, chatbots and lightweight handoffs with zero installation | Renders in the recipient's browser on their device; no account required | Opens directly in the tool with every field pre-filled and editable |
+| [Open document](/info/open-document-agents.html) | Live co-editing beside a person in Lolly Design, Deck or Chart | Scoped document invitation; changes appear live in People | Every change is a normal undo step in the shared document |
+| [Lolly Work](/info/organisation.html) | Organisation-wide templates, governed DAM assets, approvals and audit trails | Self-hosted server with organisation sign-in and policy rules | Shared workspace documents with team review and version history |
+
 Start with the MCP server if your agent speaks MCP, and with a link if it can only write text. **Connect an agent**, in [Lolly Design System Setup](/info/brand-studio.html#connect-an-agent), gives you text to paste for each choice: an `AGENTS.md` for a project, or the MCP settings for Claude Code, Cursor or VS Code, each with a plain line on what it can do.
+
+<!--i:eti-repeat-->
+## Hybrid human and agent workflow
+
+Agents and people work on the same underlying state rather than passing flat exports back and forth:
+
+::: steps
+- <!--i:eti-sliders--> **Structure intent and inputs** The agent picks a tool (or calls `lolly_resolve_intent`) and supplies clean text, numbers and catalog asset ids.
+- <!--i:eti-palette--> **Render with your design system** Lolly applies your fonts, colours, rules and layout geometry locally without spending model tokens on layout math.
+- <!--i:eti-pen-tool--> **Remix in the browser if needed** A person opens the returned link to adjust wording, crop an image or refine visual hierarchy directly.
+- <!--i:eti-shield-check--> **Clean and sign before publishing** Strip personal metadata when needed, verify house rules and export with Content Credentials attached.
+:::
+
+<!--i:eti-shield-check-->
+## Operational guarantees
+
+- **Repeatable outputs:** the same tool, design system and inputs produce the same layout every run; see [byte-identical output](/info/cli-automation.html#how-far-byte-identical-output-goes) for per-format details.
+- **Offline core tools:** CLI and local MCP runs render SVG-native formats, charts, QR codes and file cleanup without calling an external model or cloud service.
+- **Explicit refusal codes:** unknown fields, invalid values, unsupported formats and permission-locked inputs fail cleanly with exact paths rather than guessing silently.
+- **Token efficiency:** sending a few structured fields or layer patches uses a fraction of the tokens required to describe or regenerate an entire visual layout.
 
 <!--i:eti-file-plus-->
 ## Your first render
