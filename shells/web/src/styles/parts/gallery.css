@@ -2244,6 +2244,31 @@ html[data-a11y-previews="hidden"] .tool-meta-dialog .meta-look-thumb { display: 
 /* Neutralise the profile pill's own fixed positioning when it lives in the cluster. */
 .gallery-topright .profile-link { position: static; right: auto; top: auto; }
 
+/* Active brand horizontal logo on mobile (<= 640px, lib/mobile-brand-logo.ts).
+   Sits in the open top-left space of .gallery-topbar (which is display: contents on
+   desktop and a fixed flex row with --safe-top/--safe-left on <= 640px). Hidden
+   above 640px so desktop stays untouched. */
+.mobile-brand-logo { display: none; }
+@media (max-width: 640px) {
+  .gallery-topbar > .mobile-brand-logo {
+    display: flex;
+    align-items: center;
+    order: 0;
+    flex: 0 1 auto;
+    min-width: 0;
+    padding-left: 4px;
+    pointer-events: none;
+  }
+  .mobile-brand-logo-img {
+    display: block;
+    height: var(--mobile-brand-logo-h, 30px);
+    width: auto;
+    max-width: min(180px, calc(100vw - 140px));
+    object-fit: contain;
+    object-position: left center;
+  }
+}
+
 /* ── Universal drop front door (lib/drop-router.ts) ─────────────────────────
    While a file drag hovers the view, the router toggles .is-file-drag on the
    view root and parks a single hint pill in it. Unobtrusive by design: no
