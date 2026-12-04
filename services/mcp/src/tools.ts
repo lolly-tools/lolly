@@ -482,7 +482,6 @@ export const TOOL_DEFS: McpToolDef[] = [
   },
   REBRAND_TOOL_DEF,
   READ_TOOL_DEF,
-  UNPACK_TOOL_DEF,
   checkToolDef({
     toolId: RENDER_ARGS.toolId, inputs: RENDER_ARGS.inputs, template: TEMPLATE_ARGS,
     layerOperations: DESIGN_OPERATION_ARG, layerPatches: DESIGN_PATCH_ARG,
@@ -491,6 +490,7 @@ export const TOOL_DEFS: McpToolDef[] = [
   COMPOSE_TOOL_DEF,
   TOKEN_INSPECT_TOOL_DEF,
   RESOLVE_INTENT_TOOL_DEF,
+  UNPACK_TOOL_DEF,
   {
     name: 'lolly_redact',
     description:

@@ -216775,7 +216775,6 @@ var TOOL_DEFS = [
   },
   REBRAND_TOOL_DEF,
   READ_TOOL_DEF,
-  UNPACK_TOOL_DEF,
   checkToolDef({
     toolId: RENDER_ARGS.toolId,
     inputs: RENDER_ARGS.inputs,
@@ -216787,6 +216786,7 @@ var TOOL_DEFS = [
   COMPOSE_TOOL_DEF,
   TOKEN_INSPECT_TOOL_DEF,
   RESOLVE_INTENT_TOOL_DEF,
+  UNPACK_TOOL_DEF,
   {
     name: "lolly_redact",
     description: "Redact regions of an image, SVG or PDF on-device. Covered content is destroyed and the file rebuilt, not drawn over: the returned file has no metadata, no trailing bytes and, for a PDF, no text layer. Instructions are the same canonical string a Lolly share link carries, so one string can be applied to every file of an identical layout. The tool re-checks its own output and returns an error with nothing attached when a check fails. Not watermarked; Content Credentials only when resign is set.",
