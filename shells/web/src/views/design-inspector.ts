@@ -742,6 +742,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
   let emojiMounted: EmojiStyleControl | null = null;
   const emojiDisclosureState = { management: false, import: false };
   const numByPair = new Map<string, NumFieldHandle>();
+  const rangeCommitByPair = new Map<string, (v: number) => void>();
   let lastSig: string | null = null;   // null, so the very first sync always paints
   let lastWidth = -1;
   let pendingRebuild = false;
@@ -908,6 +909,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     // recolouring a text box, one of the commonest edits in the tool, then cost
     // a click on a closed group whose name did not contain the word colour.
     if (sec === g.secs[0]) return true;
+    if (sec === 'arrange' && g.ids.length >= 2) return true;
     return DEFAULT_OPEN[sec] || autoOpens(sec, g.box);
   }
 
@@ -1060,12 +1062,16 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
    * the number cell, where one arrow key used to rewrite every other row in silence.
    */
   const sliderRow = (glyph: string, label: string, key: string, field: string | undefined,
-    value: number | 'mixed', at: number, min: number, max: number, o: NumCellOpts = {}): string =>
-    ctrlRow(glyph, label,
+    value: number | 'mixed', at: number, min: number, max: number,
+    o: NumCellOpts & { sliderMin?: number; sliderMax?: number } = {}): string => {
+    const { sliderMin = min, sliderMax = max, ...cellOpts } = o;
+    const clampedAt = Math.min(sliderMax, Math.max(sliderMin, at));
+    return ctrlRow(glyph, label,
       `<input type="range" class="field-range" data-fld="${escape(field ?? '')}" data-kind="num" data-num="${escape(key)}"`
-      + ` min="${min}" max="${max}" value="${at}" aria-label="${escape(label)}"`
+      + ` min="${sliderMin}" max="${sliderMax}" value="${clampedAt}" aria-label="${escape(label)}"`
       + (value === 'mixed' ? ` aria-valuetext="${escape(t('Mixed'))}"` : '') + '>'
-      + numCell('', field, value, { name: label, min, max, pair: key, ...o }) + (o.after ?? ''));
+      + numCell('', field, value, { name: label, min, max, pair: key, ...cellOpts }) + (cellOpts.after ?? ''));
+  };
 
   const colorRow = (label: string, id: string, raw: unknown, extra = '', mixed = false, word = ''): string =>
     `<div class="fc-row"><span>${label}</span><span class="fc-cfield">${colorField(id, raw, label, mixed, word)}</span>${extra}</div>`;
@@ -1079,16 +1085,16 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
    * as the control that opens the size dialog.
    */
   const doorBtn = (label: string, act: string, glyph: IconName): string =>
-    `<div class="lp-row lp-row--wide fc-row fc-insp-door"><span class="lp-row-icon"></span>`
-    + `<span class="lp-control"><button type="button" class="lp-door fc-cbtn" data-act="${escape(act)}">`
+    `<div class="lp-row lp-row--wide fc-insp-door">`
+    + `<span class="lp-control"><button type="button" class="lp-door" data-act="${escape(act)}">`
     + `${icon(glyph)}<span>${label}</span>${icon('chevronRight')}</button></span></div>`;
 
   /** A door with its own eyebrow, so the label reads as a label and the value as
    *  the thing the door will change. */
   const doorRow = (label: string, value: string, act: string, glyph: IconName): string =>
-    `<div class="lp-row fc-row fc-insp-door">`
+    `<div class="lp-row fc-insp-door">`
     + `<span class="lp-label">${label}</span>`
-    + `<span class="lp-control"><button type="button" class="lp-door fc-cbtn" data-act="${escape(act)}">`
+    + `<span class="lp-control"><button type="button" class="lp-door" data-act="${escape(act)}">`
     + `${icon(glyph)}<span>${escape(value)}</span>${icon('chevronRight')}</button></span></div>`;
 
   const chip = (label: string, value: string): string =>
@@ -1417,10 +1423,10 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
       + sizeAndScaleRows({ model, cfg, id: renderedIds[0] ?? '', w: dimOf(b, cfg.wField, 1), h: dimOf(b, cfg.hField, 1), dimCell, numCell,
         scale: CSS_PX_PER_UNIT[documentUnit()], scaleSelection: actions.scaleSelection, resync: () => sync(true) }, aspectLocks)
       + (cfg.rotationField
-        ? `<div class="fc-dims-row"><span class="fc-dims-ic" data-tip="${escape(t('Rotation'))}">${icon('rotateCw')}</span>`
-          + numCell(t('R'), cfg.rotationField, Math.round(clampN(fv(b, cfg.rotationField), 0, -180, 180)),
-            { name: t('Rotation'), min: -180, max: 180, unit: 'deg' })
-          + '</div>'
+        ? (() => {
+            const rot = Math.round(clampN(fv(b, cfg.rotationField), 0, -180, 180));
+            return sliderRow(icon('rotateCw'), t('Rotation'), 'rot', cfg.rotationField, rot, rot, -180, 180, { unit: 'deg' });
+          })()
         : '')
       + `<details class="fc-insp-document-options"${b.cls ? ' open' : ''}><summary>${t('Advanced')}</summary>`
       + textRow(t('CSS class'), 'cls', b['cls'], 'callout hero') + '</details>'
@@ -1433,7 +1439,19 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
   }
 
   const K = inspectorKeys(actions.keys, cfg, () => renderedIds); // field diamonds (plans/328)
-  const strokeUi = createStrokeRows({ model, cfg, ids: () => renderedIds, idOf, numCell, ctrlRow, keys: K });
+  const strokeNumCell: typeof numCell = (label, field, value, o = {}) => {
+    if (field && field === cfg.strokeWField && !label) {
+      const key = 'strokeW';
+      const at = value === 'mixed' ? 0 : Math.min(32, Math.max(0, value));
+      if (o.onCommit) rangeCommitByPair.set(key, o.onCommit);
+      return `<input type="range" class="field-range" data-fld="${escape(field)}" data-kind="num" data-num="${key}"`
+        + ` min="0" max="32" value="${at}" aria-label="${escape(o.name || t('Stroke width'))}"`
+        + (value === 'mixed' ? ` aria-valuetext="${escape(t('Mixed'))}"` : '') + '>'
+        + numCell(label, field, value, { ...o, pair: key });
+    }
+    return numCell(label, field, value, o);
+  };
+  const strokeUi = createStrokeRows({ model, cfg, ids: () => renderedIds, idOf, numCell: strokeNumCell, ctrlRow, keys: K });
 
   function fillBody(b: Box, rows: Box[]): string {
     return (cfg.fillField
@@ -1554,10 +1572,15 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
       + (actions.useAsInput ? doorBtn(t('Use text as input'), 'input-text', 'sliders') : '')
       + choice(t('Font'), cfg.fontField, fonts?.options() ?? [])
       + styleRow(rows)
-      + (cfg.fontSizeField ? `<div class="fc-row"><span>${t('Size')}</span><div class="fc-stepper">`
-        + `<button type="button" class="fc-cbtn" data-act="smaller" aria-label="${escape(t('Smaller text'))}">A-</button>`
-        + numCell('', cfg.fontSizeField, num(cfg.fontSizeField, 48, 1, 2000), { name: t('Size'), min: 4, max: 2000, unit: 'px' })
-        + `<button type="button" class="fc-cbtn" data-act="bigger" aria-label="${escape(t('Bigger text'))}">A+</button></div></div>` : '')
+      + (cfg.fontSizeField ? sliderRow(FIELD_GLYPH.size, t('Size'), 'fontsize', cfg.fontSizeField,
+        num(cfg.fontSizeField, 48, 1, 2000),
+        Math.round(clampN(fv(b, cfg.fontSizeField), 48, 8, 180)),
+        4, 2000,
+        {
+          sliderMin: 8, sliderMax: 180, unit: 'px',
+          after: `<button type="button" class="fc-cbtn" data-act="smaller" aria-label="${escape(t('Smaller text'))}">A-</button>`
+            + `<button type="button" class="fc-cbtn" data-act="bigger" aria-label="${escape(t('Bigger text'))}">A+</button>`,
+        }) : '')
       + (cfg.textColorField ? colorRow(t('Colour'), 'fc-insp-fg', fv(b, cfg.textColorField), rows.length === 1 ? textGradientButton(paintUi) : '', mixed(cfg.textColorField), linkedColourWord(b, cfg.textColorField, fv(b, cfg.textColorField))) : '') + (rows.length === 1 ? textOutlineRows(paintUi, b) : '')
       + (cfg.textColorField && actions.useAsInput ? doorBtn(t('Use colour as input'), 'input-fg', 'sliders') : '')
       + align
@@ -1963,6 +1986,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     for (const h of numMounted) h.destroy();
     numMounted = [];
     numSpecs = [];
+    rangeCommitByPair.clear();
     // Same reason for the emoji control: its listeners are on the nodes this write
     // replaces, and it is mounted again below when the Document section is showing.
     emojiMounted?.destroy();
@@ -2051,7 +2075,10 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
   /** Keep a slider on the number its own cell is showing, while the cell is being dragged. */
   function mirrorRange(key: string, v: number): void {
     const rng = scroll.querySelector<HTMLInputElement>(`input[type="range"][data-num="${q(key)}"]`);
-    if (rng) rng.value = String(v);
+    if (!rng) return;
+    const lo = parseFloat(rng.min);
+    const hi = parseFloat(rng.max);
+    rng.value = String(Number.isFinite(lo) && Number.isFinite(hi) ? Math.min(hi, Math.max(lo, v)) : v);
   }
 
   // ── wiring ──────────────────────────────────────────────────────────────────
@@ -2178,7 +2205,11 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
         });
         inp.addEventListener('change', () => {
           const n = parseFloat(inp.value);
-          if (Number.isFinite(n)) write(inp.dataset.fld, n);
+          if (!Number.isFinite(n)) return;
+          const key = (inp as HTMLInputElement).dataset.num;
+          const customCommit = key ? rangeCommitByPair.get(key) : undefined;
+          if (customCommit) customCommit(n);
+          else write(inp.dataset.fld, n);
         });
         return;
       }

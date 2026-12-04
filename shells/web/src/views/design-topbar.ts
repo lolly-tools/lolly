@@ -45,7 +45,7 @@
  * units. `zoom.zoomBy(f)` is a multiplier on the current view. Slice C's StageNav
  * additions must answer in those units or the readout lies.
  */
-import { compactDesignViewport } from '../lib/design-panel-layout.ts';
+import { phoneDesignPanel } from '../lib/design-panel-layout.ts';
 import { positionEditorPopover } from './free-canvas-popover.ts';
 import { behindSplitTab, onDockTabChange, revealSplitTab } from '../lib/edge-dock.ts';
 import { t } from '../i18n.ts';
@@ -410,7 +410,10 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   const compactUndo = mkBtn('compact-undo', t('Undo'), GLYPH.undo);
   compactUndo.hidden = true;
   compactUndo.addEventListener('click', () => opts.history.undo());
-  right.appendChild(compactUndo);
+  const compactRedo = mkBtn('compact-redo', t('Redo'), GLYPH.redo);
+  compactRedo.hidden = true;
+  compactRedo.addEventListener('click', () => opts.history.redo());
+  right.append(compactUndo, compactRedo);
 
   // The hamburger: where the centre cluster (and, tighter still, Share and the Present
   // rows) folds when the bar's OWN width runs out - see syncDensity. Hidden at full width.
@@ -754,7 +757,9 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   // register() calls straight back with the real pair, so this is only ever the state
   // between construction and that call.
   undoBtn.disabled = true;
+  compactUndo.disabled = true;
   redoBtn.disabled = true;
+  compactRedo.disabled = true;
   opts.history.register((canUndo, canRedo) => {
     // If the button that ran the action is about to disable itself (the last undo,
     // pressed from the keyboard), hand focus to its now-enabled sibling FIRST: a
@@ -765,9 +770,12 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     const active = doc.activeElement;
     if (active === undoBtn && !canUndo && canRedo) redoBtn.focus();
     else if (active === redoBtn && !canRedo && canUndo) undoBtn.focus();
+    else if (active === compactUndo && !canUndo && canRedo && !compactRedo.hidden) compactRedo.focus();
+    else if (active === compactRedo && !canRedo && canUndo && !compactUndo.hidden) compactUndo.focus();
     undoBtn.disabled = !canUndo;
     compactUndo.disabled = !canUndo;
     redoBtn.disabled = !canRedo;
+    compactRedo.disabled = !canRedo;
   });
 
   // A zoom stop rolls its figures; a pinch, which changes the number every frame, sets them.
@@ -861,11 +869,14 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     shareBtn.hidden = d === 'min' || d === 'phone';
     presentMenuBtn.hidden = d === 'min' || d === 'phone';
     compactUndo.hidden = d !== 'phone';
+    compactRedo.hidden = d !== 'phone';
   }
   function syncDensity(): void {
     if (!root.isConnected) return;
     const before = density;
-    if (compactDesignViewport() || (root.getBoundingClientRect().width > 0 && root.getBoundingClientRect().width <= 640)) applyDensity('phone');
+    const vh = window.visualViewport?.height ?? window.innerHeight;
+    const rootWidth = root.getBoundingClientRect().width;
+    if (phoneDesignPanel() || (vh > 0 && vh <= 500) || (rootWidth > 0 && rootWidth <= 640)) applyDensity('phone');
     else {
       applyDensity('full');
       for (let i = 0; i < DENSITY_ORDER.length - 1 && !fits(); i++) applyDensity(DENSITY_ORDER[i + 1]!);
@@ -883,7 +894,9 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
         { label: t('File menu'), glyph: icon('menu'), closeOnSelect: true, run: () => opts.onFileMenu(moreBtn) },
       );
       if (opts.intent) rows.push({ label: t('Design outcome'), closeOnSelect: true, run: () => toggleMenu(moreBtn, intentRows(), 'end') });
-      if (profileEl) rows.push({ label: t('Profile'), run: () => profileEl.click() });
+      if (profileEl && (!profileSlot || profileSlot.hidden || profileEl.parentElement !== profileSlot)) {
+        rows.push({ label: t('Profile'), run: () => profileEl.click() });
+      }
       rows.push({ label: presentLabel(), glyph: icon('play'), run: () => opts.present() });
     }
     if (opts.revisions) rows.push({ label: t('History'), glyph: icon('history'), run: () => opts.revisions?.open() });
