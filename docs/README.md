@@ -78,6 +78,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Shared project assets | [project-asset-transfers.md](project-asset-transfers.md) |
 | Utilities | [utilities.md](utilities.md) |
 | Export a file | [exporting.md](exporting.md) |
+| Email that sends | [email.md](email.md) |
 | How Lolly compares | [positioning.md](positioning.md) |
 | Lolly compared, tool by tool | [compare.md](compare.md) |
 | Lolly and Canva | [compare-canva.md](compare-canva.md) |

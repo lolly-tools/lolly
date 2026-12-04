@@ -89,6 +89,8 @@ Text in another language depends on the fonts you have. When a font in your desi
 | Broadcast captions | **TTML** or **SCC** | IMSC1.1 timed text, or CEA-608 pop-on captions (Captions; see [Broadcast captions](#broadcast-captions)) |
 | A training course | **SCORM (LMS)** | A versioned website, SCORM or xAPI package (see [SCORM](#scorm-course-packages)) |
 | Rich text or an email signature | **HTML** | Pastes formatted into mail clients |
+| A sendable email for a sending system | **HTML** or **TXT** | Table-based HTML with inline styles and a matching plain-text part (Email: Newsletter, Offer, Announcement; see [Email that sends](/info/create/email.html)) |
+| A sendable email bundle with pictures | **ZIP** | Bundles `email.html`, `email.txt` and `images/` in one archive (Email: Newsletter, Offer, Announcement) |
 | An animation that plays in a browser | **HTML** | A player in one file, from Lolly Design's timeline or Snippet (see [Video](#video)) |
 | Plain content | **MD** or **TXT** | Text only |
 | A calendar event | **ICS** | Imports into any calendar app |

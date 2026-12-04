@@ -1,4 +1,4 @@
-<div class="qe-page {{statusClass}}" data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" data-enter-seconds="{{surfaceEnterSeconds}}" data-curve="{{surfaceCurve}}" style="{{#if surfaceAccentText}}--content-accent-text:{{surfaceAccentText}};{{/if}}--content-space:{{surfaceSpacing}}; --qe-on-accent:{{surfaceOnAccent}}; --qe-accent: {{surfaceAccent}}; --qe-bg: {{surfaceGround}}; --qe-ink: {{surfaceInk}}; --qe-scale: {{default scale "1"}};">
+{{#if isSendable}}<div class="qe-sendable" data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-motion="none" style="--qe-bg: {{surfaceGround}}; --qe-ink: {{surfaceInk}}; --qe-accent: {{surfaceAccent}}; --qe-on-accent: {{surfaceOnAccent}};">{{{sendablePreviewHtml}}}</div>{{else}}<div class="qe-page {{statusClass}}" data-content-surface data-ground="{{ground}}" data-density="{{density}}" data-layout="{{layout}}" data-motion="{{motion}}" data-enter-seconds="{{surfaceEnterSeconds}}" data-curve="{{surfaceCurve}}" style="{{#if surfaceAccentText}}--content-accent-text:{{surfaceAccentText}};{{/if}}--content-space:{{surfaceSpacing}}; --qe-on-accent:{{surfaceOnAccent}}; --qe-accent: {{surfaceAccent}}; --qe-bg: {{surfaceGround}}; --qe-ink: {{surfaceInk}}; --qe-scale: {{default scale "1"}};">
   <div class="qe-sheet" data-content-fit>
     <div class="qe-head" data-reveal>
       <div class="qe-avatar" aria-hidden="true">{{initials}}</div>
@@ -28,4 +28,4 @@
   {{#unless (eq motion "none")}}<button type="button" data-content-play data-export-hide>Play motion</button>{{/unless}}
   <p data-content-fit-warning data-export-hide hidden role="status">This content needs more room. Choose a larger size, fewer columns or shorter text.</p>
   <canvas data-content-clock width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"></canvas>
-</div>{{#if surfaceAccentText}}<style>.qe-body .md-index, .qe-body a { color: var(--content-accent-text, var(--qe-accent)); }</style>{{/if}}
+</div>{{#if surfaceAccentText}}<style>.qe-body .md-index, .qe-body a { color: var(--content-accent-text, var(--qe-accent)); }</style>{{/if}}{{/if}}

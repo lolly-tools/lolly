@@ -1008,6 +1008,21 @@
       "description": "Pick the right format for a screen, a printer or another app, set its size and print marks, export many files at once, and see what travels with each file."
     },
     {
+      "slug": "email",
+      "title": "Email that sends",
+      "src": "email.md",
+      "section": "create",
+      "path": "create/email",
+      "icon": "mail",
+      "aliases": [],
+      "tools": [
+        "email"
+      ],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Design and templates",
+      "description": "Build table-based HTML, plain-text and ZIP email exports for newsletters, offers and announcements with sender defaults from your design system."
+    },
+    {
       "slug": "positioning",
       "title": "How Lolly compares",
       "src": "positioning.md",
