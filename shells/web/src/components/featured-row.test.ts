@@ -696,3 +696,59 @@ test('a moving desktop fan drops its blurs, shadows and filters until it rests',
     /\.featured--coverflow\.is-moving \.featured-go \{[^}]*backdrop-filter: none/,
   ]) assert.match(css, rule);
 });
+
+test('touch defers pointer capture until horizontal lock, yields vertical drags with zero frames, and settles back to zero idle frames', t => {
+  const f = fixture(t);
+  const captures: number[] = [];
+  f.viewport.setPointerCapture = (id: number) => { captures.push(id); };
+  const section = f.mount.querySelector('.featured')!;
+
+  // Vertical touch drag over Cover Flow: never captures pointer, never schedules rAF, releases grabbing immediately.
+  f.pointer('pointerdown', 200, 16, 120);
+  assert.deepEqual(captures, [], 'touch pointerdown does not prematurely capture');
+  assert.equal(f.frames.size, 0, 'touch pointerdown schedules zero idle frames');
+  f.pointer('pointermove', 202, 16, 132);
+  assert.deepEqual(captures, [], 'vertical touch drag yields to native pan-y without capture');
+  assert.equal(f.frames.size, 0, 'vertical touch drag schedules zero rAF frames');
+  assert.ok(!section.classList.contains('is-grabbing'), 'vertical lock clears grabbing state immediately');
+  assert.equal(f.scroll.position, 0);
+  f.pointer('pointerup', 202, 16, 160);
+  assert.equal(f.frames.size, 0);
+
+  // Horizontal touch drag: tracks 1:1 without calling setPointerCapture (touch keeps implicit capture),
+  // glides with momentum, and settles to 0 idle frames.
+  f.pointer('pointerdown', 320, 16, 120);
+  f.pointer('pointermove', 312, 16, 121);
+  assert.deepEqual(captures, [], 'touch relies on implicit pointer capture so capture retargeting never fires lostpointercapture');
+  assert.ok(f.frames.size > 0, 'horizontal move wakes rAF');
+  f.frame(16);
+  assert.equal(f.scroll.position, 8, '1:1 finger tracking after horizontal lock');
+  f.pointer('pointermove', 240, 16, 122);
+  f.frame(16);
+  assert.equal(f.scroll.position, 80, 'continuous 1:1 follow during drag');
+  f.pointer('pointerup', 240, 10, 122);
+  const glide = f.settle();
+  assert.ok(glide.at(-1)! >= 260, 'momentum glide advances past drag release');
+  assert.equal(f.frames.size, 0, 'settles cleanly to 0 idle rAF ticks');
+});
+
+test('touch events carrying an epoch timeStamp still glide smoothly and settle to zero idle frames', t => {
+  const f = fixture(t);
+  const epoch = 1_750_000_000_000;
+  f.pointer('pointerdown', 340, 16, 120, { timeStamp: epoch });
+  f.pointer('pointermove', 260, 16, 120, { timeStamp: epoch + 16 });
+  f.frame(16);
+  f.pointer('pointermove', 180, 16, 120, { timeStamp: epoch + 32 });
+  f.frame(16);
+  f.pointer('pointerup', 180, 10, 120, { timeStamp: epoch + 42 });
+  const positions = f.settle();
+  assert.ok(positions.at(-1)! >= 520, 'epoch-stamped flick still coasts with momentum');
+  assert.equal(f.frames.size, 0, 'and settles to 0 idle rAF ticks');
+});
+
+test('gallery mobile CSS keeps free vertical momentum scroll and fluid card carousels', () => {
+  const css = readFileSync(new URL('../styles/parts/gallery.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /scroll-snap-type:\s*y\b/, 'document scroller must not snap vertically on mobile');
+  assert.doesNotMatch(css, /scroll-snap-stop:\s*always/, 'card preview slides must not hard-stop every flick');
+  assert.match(css, /\.gcar-track\s*\{[^}]*touch-action:\s*pan-x pan-y/);
+});

@@ -60,11 +60,12 @@
  * the Design cover, posed at Lolly's hue.
  */
 
-import { CoverflowGesture, CoverflowMotion, coverflowHaptics, coverflowWheel, type CoverflowGrid } from './coverflow-motion.ts';
+import { CoverflowGesture, CoverflowMotion, coverflowEventTime, coverflowHaptics, coverflowWheel, type CoverflowGrid } from './coverflow-motion.ts';
 import { COVERFLOW_TUCK as CF_TUCK, coverflowPose } from './coverflow-geometry.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
 import { startupMotionHeld } from './startup-motion.ts';
 
+const AXIS_SLOP = 6;            // px before a touch gesture locks horizontal vs vertical
 const DRAG_SLOP = 8;            // px a press may travel and still count as a click
 const REST_MS = 900;            // a cover must rest centred this long before Open appears
 const HOLD_MS = 12000;          // autoplay pause after any hand input
@@ -544,35 +545,48 @@ export function mountCoverFlow(root: ParentNode): void {
     lastPointerX = e.clientX;
     dragStartY = e.clientY;
     dragAxis = e.pointerType === 'touch' ? 'pending' : 'horizontal';
-    gesture.start(e.clientX, e.timeStamp);
+    gesture.start(e.clientX, coverflowEventTime(e.timeStamp));
     pendingDx = 0;
     hold = Date.now() + HOLD_MS;
     section.classList.add('covers--dragging');
-    try { strip.setPointerCapture(e.pointerId); } catch { /* best effort */ }
-    // Mouse and pen: stop the browser's own drag/select. A touch keeps its default
-    // so touch-action: pan-y can still hand a vertical swipe to the page.
-    if (e.pointerType !== 'touch') e.preventDefault();
-    loop();
+    // Mouse and pen: capture immediately and stop the browser's own drag/select.
+    // Touch defers capture until horizontal intent locks so pan-y vertical scroll stays free.
+    if (e.pointerType !== 'touch') {
+      try { strip.setPointerCapture(e.pointerId); } catch { /* best effort */ }
+      e.preventDefault();
+      loop();
+    }
   });
   // A middle press must pan, not engage the browser's autoscroll.
   strip.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
   strip.addEventListener('pointermove', (e) => {
     if (!dragging || e.pointerId !== dragPointerId) return;
+    const moveTs = coverflowEventTime(e.timeStamp);
     if (dragAxis === 'pending') {
       const x = Math.abs(e.clientX - dragStartX), y = Math.abs(e.clientY - dragStartY);
-      if (Math.max(x, y) <= DRAG_SLOP) return;
+      gesture.move(e.clientX, moveTs);
+      if (Math.max(x, y) <= AXIS_SLOP) return;
       dragAxis = x >= y ? 'horizontal' : 'vertical';
+      if (dragAxis === 'vertical') {
+        dragging = false;
+        dragPointerId = -1;
+        haptics.end();
+        section.classList.remove('covers--dragging');
+        return;
+      }
+      loop();
     }
     if (dragAxis === 'vertical') return;
     const dx = e.clientX - lastPointerX;
     if (Math.abs(e.clientX - dragStartX) > DRAG_SLOP) { dragMoved = true; announceArmed = true; }
     pendingDx += dx;
-    gesture.move(e.clientX, e.timeStamp);
+    gesture.move(e.clientX, moveTs);
     lastPointerX = e.clientX;
     if (e.pointerType !== 'touch') e.preventDefault();
   });
   const endDrag = (e: PointerEvent): void => {
     if (!dragging || e.pointerId !== dragPointerId) return;
+    if (e.type === 'lostpointercapture' && e.target !== strip) return;
     dragging = false;
     dragPointerId = -1;
     section.classList.remove('covers--dragging');
@@ -587,8 +601,9 @@ export function mountCoverFlow(root: ParentNode): void {
     // first key or when focus leaves, so keyboard users still see the ring.
     if (e.pointerType !== 'touch') { rootEl.setAttribute('data-focus-by', 'pointer'); rootEl.focus({ preventScroll: true }); }
     const still = reduced();
+    const endTs = coverflowEventTime(e.timeStamp);
     // Plan the glide now: the cover nearest the throw's projected end, one spring.
-    motion.release(gesture.release(e.timeStamp, e.type !== 'pointerup' || !dragMoved, still), e.timeStamp, grid(), still);
+    motion.release(gesture.release(endTs, e.type !== 'pointerup' || !dragMoved, still), endTs, grid(), still);
     if (still) writeMotion();
     if (!dragMoved && e.type === 'pointerup' && e.button === 0) {
       // Cards are pointer-events:none, so map the press to a cover by its DRAWN

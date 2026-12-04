@@ -31,14 +31,22 @@ import {
 } from './detent-physics.ts';
 
 /** Detent's iOS feel with a critically damped spring, so a settle never swings
- *  back past its cover, stiff enough to settle a one-cover step in about a
- *  quarter of a second, and Detent's "snappy" pull at the end of a throw. */
+ *  back past its cover, loose enough to glide naturally on mobile touch while
+ *  settling cleanly onto the nearest cover. */
 export const COVERFLOW_PHYSICS: Physics = {
   ...ios,
-  spring: { stiffness: 800, damping: dampingFor(1, 800, 1), mass: 1 },
-  magnet: 1.6,
+  decay: 0.9965,
+  spring: { stiffness: 700, damping: dampingFor(1, 700, 1), mass: 1 },
+  magnet: 1.35,
   snapDuration: 600,
 };
+
+/** Keep event timestamps on the same monotonic clock as requestAnimationFrame.
+ *  Synthetic or cross-origin-clock events fall back to performance.now(). */
+export function coverflowEventTime(timeStamp: number): number {
+  const now = performance.now();
+  return Number.isFinite(timeStamp) && Math.abs(timeStamp - now) < 10_000 ? timeStamp : now;
+}
 
 /** Where the covers rest: cover i at about origin + i * pitch, for 0 <= i < count.
  *  `at(i)`, when given, is cover i's exact resting position: a cover 66vw wide is a
@@ -200,7 +208,7 @@ export class CoverflowMotion {
       if (this.frameAt) this.frameGap = now - this.frameAt;
       this.frameAt = now;
       if (now - this.wheelAt <= Math.max(WHEEL_IDLE, 1.5 * this.frameGap)) return true;
-      this.release(this.wheelTracker.get(this.wheelAt), now, grid(), reduced);
+      this.release(this.wheelTracker.get(this.wheelAt), now, grid(), reduced, WHEEL_DECAY);
     }
     const plan = this.plan;
     if (!plan) return false;

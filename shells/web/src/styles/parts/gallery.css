@@ -933,34 +933,9 @@ stroke-width:.81;
    offset by var(--safe-top)) on notched standalone PWAs. */
 @media (max-width: 640px)  { .tool-masonry { padding: calc(4.2rem + var(--safe-top)) .6rem 1rem; } }
 
-/* Mobile (single-column) scroll-snap: flicking down the gallery settles each card
-   with its TITLE anchored at the base of the screen - the preview fills the view
-   above it, feed-style. Scoped to ≤520px (where the masonry is ONE column, so snap
-   points don't interleave across columns) and to the gallery view only, applied to
-   the document scroller (`html:has(...)`, the same scoping style as the tool view).
-   `proximity` - never `mandatory` - so a preview taller than the screen is never a
-   trap and free-scrolling to read a card's description still works. The snap target
-   is the title itself (`.gtile-name`).
-     The "base" is the top of the fixed .gallery-footer (search + Pro/What), NOT the
-   raw viewport edge, so a snapped title rests just ABOVE the footer instead of behind
-   it - `scroll-padding-bottom` mirrors the gallery's own footer clearance (5.5rem,
-   or 8.5rem while the first-visit privacy strip is up), and the title's small
-   `scroll-margin-bottom` is the gap between it and the footer.
-     Grid only (plan 302): a Card row is a short strip, not a screen-sized preview,
-     so snapping its title to the footer would fight an ordinary scroll. */
-@media (max-width: 520px) {
-  html:has(#view.gallery-view .tool-masonry:not([data-browse-layout])) {
-    scroll-snap-type: y proximity;
-    scroll-padding-bottom: calc(6rem + var(--safe-bottom));
-  }
-  html:has(#view.gallery-view.has-privacy-notice .tool-masonry:not([data-browse-layout])) {
-    scroll-padding-bottom: calc(9rem + var(--safe-bottom));
-  }
-  #view.gallery-view .tool-masonry:not([data-browse-layout]) .gtile-name {
-    scroll-snap-align: end;
-    scroll-margin-bottom: var(--grid-gap-tight);   /* tracks the grid's phone gap */
-  }
-}
+/* Phones keep free native momentum scrolling in the gallery: document-level
+   scroll-snap-type on html braked and snapped against every card title as a
+   finger slid down the single-column feed. */
 
 /* "Hide colourful previews" (the a11y pref, profile → Accessibility - was the
    filter popover's device-local toggle): drop ALL preview thumbnails for a
@@ -1312,6 +1287,7 @@ html[data-perf-ui] .gcar .gtile-iconfill-base svg { width: 36%; height: 36%; }
   scroll-snap-type: x mandatory;
   scrollbar-width: none;             /* the dots are the position indicator */
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;         /* horizontal swipes stay in the strip; vertical glides the page */
   overscroll-behavior-x: contain;    /* a horizontal swipe stays in the strip */
 }
 .gcar-track::-webkit-scrollbar { display: none; }
@@ -1319,7 +1295,6 @@ html[data-perf-ui] .gcar .gtile-iconfill-base svg { width: 36%; height: 36%; }
   flex: 0 0 100%;
   height: 100%;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   position: relative;
   margin: 0;
 

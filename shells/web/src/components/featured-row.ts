@@ -26,7 +26,7 @@
  */
 
 import { hasPicture, previewImg, type PictureSource } from './preview-image.ts';
-import { CoverflowGesture, CoverflowMotion, coverflowHaptics, coverflowWheel, type CoverflowGrid } from '../lib/coverflow-motion.ts';
+import { CoverflowGesture, CoverflowMotion, coverflowEventTime, coverflowHaptics, coverflowWheel, type CoverflowGrid } from '../lib/coverflow-motion.ts';
 import { mountCoverflow, type CoverflowHandle } from './coverflow.ts';
 import { showOpenAtRest } from '../lib/coverflow-open-rest.ts';
 import { featuredStartIndex, recordFeaturedActivity, type FeaturedCollection } from '../lib/featured-activity.ts';
@@ -495,6 +495,7 @@ export function mountFeaturedRow(
   let dragX = 0;
   let suppressNextClick = false;                  // we opened on pointerup; cancel the native click
 
+  const AXIS_SLOP = 6;      // px before a touch gesture locks horizontal vs native vertical scroll
   const DRAG_SLOP = 8;      // px a mouse/pen press may travel and still count as a click, not a drag
   // A finger held this long is asking for the tile's menu (lib/context-menu.ts HOLD_MS,
   // repeated here so the menu module stays off the boot path), so its release opens nothing.
@@ -869,10 +870,11 @@ export function mountFeaturedRow(
     pendingDx = 0;
     dragMoved = false;                                       // fresh press - never inherit a prior drag's "moved"
     suppressNextClick = false;                               // fresh press - never inherit a stale suppress flag
+    const downTs = coverflowEventTime(e.timeStamp);
     dragStartX = e.clientX;                                  // anchor for the click-vs-drag slop test
     dragStartY = e.clientY;
     dragAxis = e.pointerType === 'touch' ? 'pending' : 'horizontal';
-    cfGesture.start(e.clientX, e.timeStamp);
+    cfGesture.start(e.clientX, downTs);
     pressTs = e.timeStamp;
     pressLink = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('.ftile-link') ?? null;
     section.classList.add('is-grabbing');
@@ -888,10 +890,17 @@ export function mountFeaturedRow(
       onLost: () => endDrag(new PointerEvent('pointercancel', { pointerId: dragPointerId, pointerType: e.pointerType })),
     });
     lastMoveTs = performance.now();
-    if (coverflow) { haptics.begin(e.pointerType, viewport.scrollLeft); startRaf(); }
-    try { viewport.setPointerCapture(e.pointerId); } catch { /* capture is best-effort */ }
-    // Stop the browser turning the drag into a text selection / native image-drag.
-    if (e.pointerType !== 'touch') e.preventDefault();
+    if (coverflow) {
+      haptics.begin(e.pointerType, viewport.scrollLeft);
+      if (e.pointerType !== 'touch') startRaf();
+    }
+    // Defer pointer capture for touch until horizontal intent is confirmed so native
+    // vertical pan-y scrolling over Cover Flow is never blocked or delayed.
+    if (e.pointerType !== 'touch') {
+      try { viewport.setPointerCapture(e.pointerId); } catch { /* capture is best-effort */ }
+      // Stop the browser turning the drag into a text selection / native image-drag.
+      e.preventDefault();
+    }
   }, { signal });
 
   // A middle-button press must pan (like the canvas), not engage the browser's middle-click
@@ -904,12 +913,23 @@ export function mountFeaturedRow(
     // false and this returns. Mouse/pen (and Cover Flow touch): horizontal drag.
     if (!dragging || e.pointerId !== dragPointerId) return;
     dragX = dragStartX + (travel ? travel.move(e) : e.clientX - dragStartX);
+    const moveTs = coverflowEventTime(e.timeStamp);
     if (dragAxis === 'pending') {
       const x = Math.abs(dragX - dragStartX), y = Math.abs(e.clientY - dragStartY);
-      if (Math.max(x, y) <= DRAG_SLOP) return;
+      if (coverflow) cfGesture.move(dragX, moveTs);
+      if (Math.max(x, y) <= AXIS_SLOP) return;
       dragAxis = x >= y ? 'horizontal' : 'vertical';
+      if (dragAxis === 'vertical') {
+        dragging = false;
+        dragPointerId = -1;
+        travel?.end();
+        travel = null;
+        haptics.end();
+        section.classList.remove('is-grabbing');
+        return;
+      }
     }
-    if (dragAxis === 'vertical') return; // native pan-y owns this gesture until pointercancel
+    if (dragAxis === 'vertical') return; // native pan-y owns this gesture
     const now = performance.now();
     const dx = dragX - lastPointerX;
     // Click-vs-drag: it's a drag (which cancels the tile's click) only once the press has
@@ -918,7 +938,7 @@ export function mountFeaturedRow(
     if (Math.abs(dragX - dragStartX) > DRAG_SLOP) dragMoved = true;
     if (coverflow) {
       pendingDx += dx; // coalesced with every pointer sample into the next frame
-      cfGesture.move(dragX, e.timeStamp);
+      cfGesture.move(dragX, moveTs);
       if (!cfMoving && dx) coverflowMoved();
     } else viewport.scrollLeft -= dx;                        // content follows the pointer
     normalizeWrap();
@@ -931,7 +951,7 @@ export function mountFeaturedRow(
     }
     lastPointerX = dragX;
     lastMoveTs = now;
-    e.preventDefault();
+    if (e.pointerType !== 'touch') e.preventDefault();
   }, { signal });
 
   const endDrag = (e: PointerEvent): void => {
@@ -941,6 +961,8 @@ export function mountFeaturedRow(
       return;
     }
     if (!dragging || (e.pointerId !== undefined && e.pointerId !== dragPointerId)) return;
+    // Ignore bubbling lostpointercapture from a child node (e.g. touch implicit capture).
+    if (e.type === 'lostpointercapture' && e.target !== viewport) return;
     // Taking the pointer lock releases capture; that release is the drag carrying on.
     if (e.type === 'lostpointercapture' && travel?.engaged()) return;
     travel?.end();
@@ -952,8 +974,9 @@ export function mountFeaturedRow(
     manualUntil = performance.now() + RESUME_DELAY_MS;       // let the coast finish before drift
     const cancelled = e.type !== 'pointerup';
     if (coverflow) {
+      const endTs = coverflowEventTime(e.timeStamp);
       // Plan the glide now: the cover nearest the throw's projected end, one spring.
-      cfMotion.release(cfGesture.release(e.timeStamp, cancelled || !dragMoved, reduced), e.timeStamp, cfGrid(), reduced);
+      cfMotion.release(cfGesture.release(endTs, cancelled || !dragMoved, reduced), endTs, cfGrid(), reduced);
       if (reduced) writeCoverflow();
       if (cfMotion.active) startRaf();
       else coverflowSettled();
