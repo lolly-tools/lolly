@@ -2,7 +2,7 @@
 /** Jingle Bells (lofi-jingle.ts): its flavours, the season's parts each is dressed with, and the last chorus's lift. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { composeLofiTune, isDanceMood, lofiSectionName, GENRE_FLAVOURS, LOFI_MOODS, LOFI_PERCUSSION, type LofiBar } from './lofi-compose.ts';
+import { composeLofiTune, isDanceMood, lofiSectionName, lofiShoutStep, GENRE_FLAVOURS, LOFI_MOODS, LOFI_PERCUSSION, LOFI_SHOUTS, LOFI_SHOUT_CROWD, LOFI_SHOUT_PHRASES, type LofiBar } from './lofi-compose.ts';
 import { isJingle, jingleKey, CHIME_RANGE, JINGLE_BASE, JINGLE_FLAVOURS, JINGLE_MOODS, JINGLE_PERCUSSION, TIMPANI_RANGE } from './lofi-jingle.ts';
 
 const SEEDS = Array.from({ length: 24 }, (_, i) => (i * 2654435761 + 12) >>> 0);
@@ -46,7 +46,7 @@ test('a tune is stamped with its flavour, is the same every time, and keeps its 
         assert.ok(at >= 0, `bar ${i}: the band's ${n.voice} at ${n.beat} is kept`);
         rest.splice(at, 1);
       }
-      assert.ok(rest.every(n => n.voice === 'perc' || n.voice === 'tag'), 'only percussion is added to the band');
+      assert.ok(rest.every(n => n.voice === 'perc' || n.voice === 'tag' || n.voice === 'hey'), 'only percussion and a laugh are added to the band');
     }
   }
 });
@@ -200,5 +200,35 @@ test('each flavour draws the instruments of its kind of record', () => {
     assert.equal(composeLofiTune(seed, 'jingleRock')[0]!.tune.style.groove, 'shuffle');
     const snow = composeLofiTune(seed, 'jingleSnow')[0]!.tune;
     assert.ok(snow.bpm >= 68 && snow.bpm <= 88 && snow.style.dust > 0.5);
+  }
+});
+
+test('Father Christmas laughs "ho ho ho" in some tunes: before the band comes in or four bars into the first chorus, never in a carol', () => {
+  const HO = LOFI_SHOUTS.indexOf('hohoho');
+  assert.ok(HO >= LOFI_SHOUT_PHRASES && HO < LOFI_SHOUT_CROWD, 'a phrase the formant voice says');
+  const laughs = (bars: LofiBar[]): Array<[number, LofiBar]> => bars.flatMap((b, i) => (b.notes.some(n => n.voice === 'hey' && n.mod === HO) ? [[i, b] as [number, LofiBar]] : []));
+  let with_ = 0;
+  for (const seed of SEEDS) {
+    const bars = composeLofiTune(seed, 'jingle');
+    const found = laughs(bars);
+    if (found.length) with_++;
+    assert.ok(found.length <= 2);
+    for (const [i, b] of found) {
+      assert.ok(i > 1, 'never the first two bars, where the tag may be');
+      assert.ok(!b.notes.some(n => n.voice === 'tag'), 'the tag has its bar to itself');
+      assert.ok(b.section === 'intro' || b.section === 'drop');
+      const ho = b.notes.filter(n => n.voice === 'hey' && n.mod === HO);
+      assert.equal(ho.length, 1);
+      assert.ok(ho[0]!.beat === 0 && ho[0]!.midi >= 55 && ho[0]!.midi <= 66);
+    }
+    assert.equal(laughs(composeLofiTune(seed, 'jingleCarol')).length, 0);
+    assert.equal(laughs(composeLofiTune(seed, 'jingleNutcracker')).length, 0);
+  }
+  assert.ok(with_ > SEEDS.length / 3 && with_ < SEEDS.length, `${with_} of ${SEEDS.length} sleigh rides`);
+  // The laugh keeps the beat: its "ho"s a beat or half a beat apart, about three a second.
+  for (const bpm of [70, 96, 120, 140, 168]) {
+    const spb = 60 / bpm, step = lofiShoutStep('hohoho', spb);
+    assert.ok(step === spb || step === spb / 2 || step === spb * 2);
+    assert.ok(step >= 0.25 && step <= 0.9, `${bpm}: ${step.toFixed(2)}`);
   }
 });

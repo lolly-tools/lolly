@@ -135,9 +135,10 @@ export const LOFI_GAME_SOUNDS = ['jump', 'powerup', 'powerdown', 'bonus', 'bounc
  * nine are a vowel or two each. From LOFI_SHOUT_PHRASES on they are the band's phrases,
  * "pick it up", "let's go" and "go", said with their consonants by the formant voice
  * (lib/lofi-voice.ts); a phrase's `mod` plus LOFI_SHOUT_CROWD is a few voices shouting it
- * together.
+ * together. The last is Father Christmas's "ho ho ho" (lofi-jingle.ts), laughed by one
+ * deep voice, a different one in each tune.
  */
-export const LOFI_SHOUTS = ['hey', 'yeah', 'woo', 'oh', 'ayy', 'uh', 'ugh', 'whoa', 'yo', 'pickitup', 'letsgo', 'go'] as const;
+export const LOFI_SHOUTS = ['hey', 'yeah', 'woo', 'oh', 'ayy', 'uh', 'ugh', 'whoa', 'yo', 'pickitup', 'letsgo', 'go', 'hohoho'] as const;
 /** The first of the band's phrases in LOFI_SHOUTS. */
 export const LOFI_SHOUT_PHRASES = 9;
 /** Added to a phrase's `mod`: the crowd shouts the phrase back, not one voice. */
@@ -148,10 +149,11 @@ export const LOFI_SHOUT_CROWD = 16;
  * pace the phrase is said at, and no quicker than it can be said. "Pick it up" falls on
  * eighths at ska's tempo; the "let's" of "let's go" comes a dotted eighth or a beat before the "go".
  */
-export function lofiShoutStep(phrase: 'pickitup' | 'letsgo', spb: number): number {
-  const [natural, least] = phrase === 'pickitup' ? [0.18, 0.14] : [0.27, 0.21];
-  let best = spb;
-  for (const d of [0.25, 0.5, 0.75]) {
+export function lofiShoutStep(phrase: 'pickitup' | 'letsgo' | 'hohoho', spb: number): number {
+  // A laugh's "ho"s fall on the beat or on its halves, about three a second, never on a dotted division.
+  const [natural, least] = phrase === 'pickitup' ? [0.18, 0.14] : phrase === 'hohoho' ? [0.36, 0.25] : [0.27, 0.21];
+  let best = phrase === 'hohoho' && spb < least ? spb * 2 : spb;
+  for (const d of phrase === 'hohoho' ? [0.5] : [0.25, 0.5, 0.75]) {
     const s = spb * d;
     if (s >= least && Math.abs(s - natural) < Math.abs(best - natural)) best = s;
   }
@@ -1239,6 +1241,7 @@ function shoutSpan(bar: number, n: LofiNote, spb: number): [number, number] {
   if (which === 'pickitup') return [at - 0.07, at + 2 * lofiShoutStep('pickitup', spb) + 0.24];
   if (which === 'letsgo') return [at - lofiShoutStep('letsgo', spb) - 0.08, at + 0.4];
   if (which === 'go') return [at - 0.06, at + 0.4];
+  if (which === 'hohoho') return [at - 0.1, at + 2 * lofiShoutStep('hohoho', spb) + 0.5];
   return [at - 0.03, at + 0.45];
 }
 
@@ -3255,7 +3258,7 @@ function composeDanceTune(seed: number, mood: DanceMood, fixed: Partial<LofiStyl
   if (isJingle(mood)) {
     const base = JINGLE_BASE[mood];
     const bars = composeDanceTune(seed, base, fixed, base === 'oompa' ? undefined : DANCE[mood]);
-    return jingleTrimmings(bars, seed, mood, { perc: kind => LOFI_PERCUSSION.indexOf(kind), chosenLead: !!fixed.lead, transposeChordName });
+    return jingleTrimmings(bars, seed, mood, { perc: kind => LOFI_PERCUSSION.indexOf(kind), hohoho: SHOUT('hohoho'), chosenLead: !!fixed.lead, transposeChordName });
   }
   // Salsa is written by its own module, against the clave (lib/lofi-salsa.ts).
   if (mood === 'salsa') {

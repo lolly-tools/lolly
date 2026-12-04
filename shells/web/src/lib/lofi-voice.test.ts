@@ -154,5 +154,23 @@ test('each call is a little different; the same call is the same; a crowd stands
 });
 
 test('a hey note plays a phrase only when its mod names one', () => {
-  for (const [mod, phrase] of [[0, false], [2, false], [8, false], [9, true], [10, true], [11, true], [12, false], [25, true], [27, true]] as const) assert.equal(isShoutPhrase(mod), phrase, `mod ${mod}`);
+  for (const [mod, phrase] of [[0, false], [2, false], [8, false], [9, true], [10, true], [11, true], [12, true], [13, false], [25, true], [27, true]] as const) assert.equal(isShoutPhrase(mod), phrase, `mod ${mod}`);
+});
+
+test('Father Christmas laughs "ho ho ho": three falling syllables on the beat, in a deep voice that differs from tune to tune', () => {
+  const bpm = 120, step = 60 / bpm / 2 < 0.25 ? 60 / bpm : 60 / bpm / 2 >= 0.25 && Math.abs(60 / bpm / 2 - 0.36) < Math.abs(60 / bpm - 0.36) ? 60 / bpm / 2 : 60 / bpm;
+  const said = sayShout(SR, 'hohoho', { midi: 60, beat: 60 / bpm, crowd: false }, seeded(3), seeded(9));
+  const [l] = said.audio;
+  assert.ok(l.every(Number.isFinite));
+  const power = (a: number, b: number): number => { let s = 0; for (let i = Math.floor(a * SR); i < Math.floor(b * SR) && i < l.length; i++) s += l[i]! ** 2; return 10 * Math.log10(s / ((b - a) * SR) + 1e-12); };
+  // Each "ho" sounds just after its beat, and the breath before the next is quieter than the vowel.
+  for (let k = 0; k < 3; k++) {
+    const at = said.at + k * step;
+    assert.ok(power(at + 0.02, at + 0.12) > -30, `ho ${k + 1} sounds`);
+    if (k < 2) assert.ok(power(at + 0.02, at + 0.12) > power(at + step - 0.07, at + step - 0.02) + 4, `a breath after ho ${k + 1}`);
+  }
+  // Different tunes draw different men, and the same tune the same one.
+  const others = [4, 5, 6, 7, 8, 11].map(v => sayShout(SR, 'hohoho', { midi: 60, beat: 0.5, crowd: false }, seeded(v), seeded(9)).audio[0]);
+  assert.ok(others.some(o => o.some((x, i) => Math.abs(x - (others[0]![i] ?? 0)) > 0.05)));
+  assert.deepEqual(sayShout(SR, 'hohoho', { midi: 60, beat: 60 / bpm, crowd: false }, seeded(3), seeded(9)).audio[0], l);
 });

@@ -2084,6 +2084,10 @@
         {
           "q": "How do I get carols, jazz or a brass band?",
           "a": "Choose Jingle Bells, then use the chips under the genre button: Sleigh ride, Carols, Fireside jazz, Wall of Sound, Christmas pop, Rockabilly Christmas, Nutcracker, Christmas market and Snowed in. Each keeps the seed, so you can hear one idea in several flavours."
+        },
+        {
+          "q": "Can I turn off the \"ho ho ho\"?",
+          "a": "Yes. In some tunes Father Christmas laughs \"ho ho ho\" before the band comes in or in the first chorus. The laugh is an ear candy voice: open Mix and turn off Voices, or step to another seed, as many tunes have no laugh."
         }
       ],
       "related": [

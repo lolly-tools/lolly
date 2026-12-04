@@ -79,6 +79,8 @@ export const TIMPANI_RANGE = [41, 52] as const;
 /** What the composer hands over: a percussion kind's `mod`, whether a person chose the lead, and how a chord's name moves key. */
 export interface JingleDeps {
   perc: (kind: JinglePercussion | 'woodblock' | 'shaker' | 'conga' | 'cowbell') => number;
+  /** The `hey` note's `mod` for Father Christmas's "ho ho ho" (the composer's LOFI_SHOUTS). */
+  hohoho: number;
   chosenLead: boolean;
   transposeChordName: (name: string, by: number) => string;
 }
@@ -101,6 +103,8 @@ interface Trim {
   /** Timpani into and onto a chorus. */
   timpani: boolean;
   castanets?: boolean;
+  /** The chance a tune has Father Christmas laughing "ho ho ho": once before the band comes in, or once in the first chorus, or both. */
+  santa: number;
   /** The woodblock's clip-clop and the whip. */
   horse?: boolean;
   /** A twinkle of bells at the top of a quiet phrase. */
@@ -110,15 +114,15 @@ interface Trim {
 }
 
 const TRIMS: Record<JingleMood, Trim> = {
-  jingle: { sleigh: { loud: 'eighths', mid: 'beats', soft: 'none', level: 1 }, off: 0.65, motto: true, tolling: false, peal: 0.25, double: { lead: 'glockenspiel', chance: 0.6 }, timpani: true, horse: true, twinkle: false, lift: 0.3 },
-  jingleCarol: { sleigh: { loud: 'backbeats', mid: 'none', soft: 'none', level: 0.6 }, off: 0.5, motto: false, tolling: true, peal: 0.8, timpani: true, twinkle: true, lift: 0 },
-  jingleFireside: { sleigh: { loud: 'beats', mid: 'backbeats', soft: 'none', level: 0.55 }, off: 0.66, motto: false, tolling: false, peal: 0.15, double: { lead: 'celesta', chance: 0.3 }, timpani: false, twinkle: true, lift: 0.1 },
-  jingleWall: { sleigh: { loud: 'eighths', mid: 'eighths', soft: 'beats', level: 1.1 }, off: 0.5, motto: true, tolling: false, peal: 0.3, double: { lead: 'glockenspiel', chance: 0.85 }, timpani: true, castanets: true, twinkle: false, lift: 0.5 },
-  jinglePop: { sleigh: { loud: 'eighths', mid: 'beats', soft: 'backbeats', level: 0.9 }, off: 0.5, motto: true, tolling: false, peal: 0.2, double: { lead: 'glockenspiel', chance: 0.5 }, timpani: false, twinkle: true, lift: 0.7 },
-  jingleRock: { sleigh: { loud: 'eighths', mid: 'backbeats', soft: 'none', level: 0.9 }, off: 0.6, motto: true, tolling: false, peal: 0.1, timpani: false, twinkle: false, lift: 0.3 },
-  jingleNutcracker: { sleigh: { loud: 'beats', mid: 'none', soft: 'none', level: 0.5 }, off: 0.5, motto: false, tolling: false, peal: 0.5, double: { lead: 'glockenspiel', chance: 0.5 }, timpani: true, twinkle: true, lift: 0 },
-  jingleMarket: { sleigh: { loud: 'eighths', mid: 'beats', soft: 'beats', level: 0.8 }, off: 0.5, motto: false, tolling: true, peal: 0.4, timpani: false, twinkle: false, lift: 0 },
-  jingleSnow: { sleigh: { loud: 'backbeats', mid: 'backbeats', soft: 'none', level: 0.45 }, off: 0.58, motto: false, tolling: false, peal: 0.3, timpani: false, twinkle: true, lift: 0 },
+  jingle: { sleigh: { loud: 'eighths', mid: 'beats', soft: 'none', level: 1 }, off: 0.65, motto: true, tolling: false, peal: 0.25, double: { lead: 'glockenspiel', chance: 0.6 }, timpani: true, horse: true, twinkle: false, lift: 0.3, santa: 0.7 },
+  jingleCarol: { sleigh: { loud: 'backbeats', mid: 'none', soft: 'none', level: 0.6 }, off: 0.5, motto: false, tolling: true, peal: 0.8, timpani: true, twinkle: true, lift: 0, santa: 0 },
+  jingleFireside: { sleigh: { loud: 'beats', mid: 'backbeats', soft: 'none', level: 0.55 }, off: 0.66, motto: false, tolling: false, peal: 0.15, double: { lead: 'celesta', chance: 0.3 }, timpani: false, twinkle: true, lift: 0.1, santa: 0.3 },
+  jingleWall: { sleigh: { loud: 'eighths', mid: 'eighths', soft: 'beats', level: 1.1 }, off: 0.5, motto: true, tolling: false, peal: 0.3, double: { lead: 'glockenspiel', chance: 0.85 }, timpani: true, castanets: true, twinkle: false, lift: 0.5, santa: 0.5 },
+  jinglePop: { sleigh: { loud: 'eighths', mid: 'beats', soft: 'backbeats', level: 0.9 }, off: 0.5, motto: true, tolling: false, peal: 0.2, double: { lead: 'glockenspiel', chance: 0.5 }, timpani: false, twinkle: true, lift: 0.7, santa: 0.6 },
+  jingleRock: { sleigh: { loud: 'eighths', mid: 'backbeats', soft: 'none', level: 0.9 }, off: 0.6, motto: true, tolling: false, peal: 0.1, timpani: false, twinkle: false, lift: 0.3, santa: 0.65 },
+  jingleNutcracker: { sleigh: { loud: 'beats', mid: 'none', soft: 'none', level: 0.5 }, off: 0.5, motto: false, tolling: false, peal: 0.5, double: { lead: 'glockenspiel', chance: 0.5 }, timpani: true, twinkle: true, lift: 0, santa: 0 },
+  jingleMarket: { sleigh: { loud: 'eighths', mid: 'beats', soft: 'beats', level: 0.8 }, off: 0.5, motto: false, tolling: true, peal: 0.4, timpani: false, twinkle: false, lift: 0, santa: 0.6 },
+  jingleSnow: { sleigh: { loud: 'backbeats', mid: 'backbeats', soft: 'none', level: 0.45 }, off: 0.58, motto: false, tolling: false, peal: 0.3, timpani: false, twinkle: true, lift: 0, santa: 0.15 },
 };
 
 const NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -196,6 +200,17 @@ export function jingleTrimmings(bars: LofiBar[], seed: number, mood: JingleMood,
   while (outroStart > 0 && playing[outroStart - 1]!.section === last.section) outroStart--;
   const pealBars = pealing && playing.length - outroStart >= 2 ? [playing[playing.length - 2]!, last] : [];
 
+  // Where Father Christmas laughs: his own draws, apart from the bells', and never in the first two bars, where the tag may be.
+  const jolly = mulberry32((seed ^ 0x5a47a) >>> 0);
+  const santa = new Set<number>();
+  if (jolly() < trim.santa) {
+    const where = jolly();
+    const first = bars.findIndex(b => b.section === 'drop');
+    const opening = bars.findIndex((b, i) => i > 1 && b.section === 'intro');
+    const inChorus = first >= 0 && bars[first + 4]?.section === 'drop' ? first + 4 : -1;
+    if (opening > 0 && (where < 0.6 || inChorus < 0)) santa.add(opening);
+    if (inChorus > 0 && (where >= 0.4 || opening < 0)) santa.add(inChorus);
+  }
   for (let n = 0; n < bars.length; n++) {
     const bar = bars[n]!;
     if (bar.section === 'rest') continue;
@@ -292,6 +307,9 @@ export function jingleTrimmings(bars: LofiBar[], seed: number, mood: JingleMood,
       const third = (((bar.tones[1] ?? bar.tones[0]! + 4) - bar.tones[0]!) % 12 + 12) % 12;
       out.push({ voice: 'sparkle', midi: placeIn(bar.tones[0]!, [64, 75]), beat: 0, dur: 1, vel: 0.5, mod: third === 3 ? 3 : 4 });
     }
+
+    // ── Father Christmas: "ho ho ho" before the band comes in, and again four bars into the first chorus ──
+    if (santa.has(n) && bar.tones.length && !bar.notes.some(nt => nt.voice === 'hey') && !prev?.notes.some(nt => nt.voice === 'hey')) out.push({ voice: 'hey', midi: placeIn(key, [55, 66]), beat: 0, dur: 2, vel: 0.84, mod: deps.hohoho });
 
     // ── the tune doubled through a chorus ──
     if (doubled && loud && !bar.voices?.double && (bar.voices?.lead ?? info.style.lead) !== doubled) bar.voices = { ...bar.voices, double: doubled };

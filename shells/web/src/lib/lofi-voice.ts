@@ -180,7 +180,7 @@ export function sayLolly(sr: number, delivery: TagDelivery, opts: { midi: number
 // ── The band's shouts ─────────────────────────────────────────────────────
 
 /** The band's shouted phrases, in the order of LOFI_SHOUTS from LOFI_SHOUT_PHRASES on. */
-export const SHOUT_PHRASES = ['pickitup', 'letsgo', 'go'] as const;
+export const SHOUT_PHRASES = ['pickitup', 'letsgo', 'go', 'hohoho'] as const;
 export type ShoutPhrase = typeof SHOUT_PHRASES[number];
 
 type Quad = readonly [number, number, number, number];
@@ -213,6 +213,7 @@ const UH: Quad = [720, 1220, 2500, 3450];   // the u of "up"
 const EH: Quad = [630, 1780, 2520, 3500];   // the e of "let's"
 const OH: Quad = [570, 920, 2450, 3400];    // "go", opening
 const OO: Quad = [430, 820, 2350, 3350];    // and closing towards oo
+const HO: Quad = [540, 860, 2400, 3300];    // the o of a laughed "ho", rounder than a shouted "go"
 const LL: Quad = [360, 1100, 2700, 3500];   // the l of "let's"
 // Where each closure takes the formants: the lips (p), the soft palate before i and before o (k, g), the ridge behind the teeth (t, s).
 const LIPS: Quad = [250, 850, 2200, 3300];
@@ -247,7 +248,18 @@ const PHRASES: Record<ShoutPhrase, Phrase> = {
     ],
   },
   go: { anchor: 0, hold: 0.3, fall: 0.72, syllables: [goSyllable()] },
+  // h-o, h-o, h-o: Father Christmas's laugh, each "ho" a breath and a round vowel, each lower than the last.
+  hohoho: { anchor: 0, hold: 0.3, fall: 0.8, syllables: [hoSyllable(1, 0.2), hoSyllable(0.9, 0.2), hoSyllable(0.8)] },
 };
+/** "Ho": a puff of breath through the vowel's own shape, then the vowel, rounding a little as it ends. */
+function hoSyllable(pitch: number, longest?: number): Syllable {
+  return {
+    pitch, longest,
+    onset: [{ f: HO, bw: BW_OPEN, dur: 0.075, asp: 1.1, glide: 0.02 }],
+    vowel: { f: HO, bw: BW, dur: 0, voice: 1, glide: 0.03 },
+    coda: [{ f: OO, bw: BW, dur: 0.05, voice: 0.5, glide: 0.06, pre: 0 }, { f: OO, bw: BW_OPEN, dur: 0.03, asp: 0.25 }],
+  };
+}
 /** "Go": the g's closure humming, its click at the soft palate, then the vowel opening and closing towards oo. */
 function goSyllable(): Syllable {
   return {
@@ -412,6 +424,22 @@ function shouter(rand: () => number, midi: number): Shouter {
 }
 
 /**
+ * Father Christmas, for "ho ho ho": a big man's chest voice, and a different man in each
+ * tune. Four of him: jolly and deep, gruff with a rasp, a merry lighter voice, and a
+ * booming bass. A bigger man's vocal tract is longer, so his formants sit lower.
+ */
+const SANTAS = [
+  { hz: 112, tract: 0.9, open: 0.52, rasp: 0.1, stretch: 1.1 },
+  { hz: 98, tract: 0.86, open: 0.44, rasp: 0.3, stretch: 1.05 },
+  { hz: 148, tract: 0.95, open: 0.56, rasp: 0.06, stretch: 1 },
+  { hz: 84, tract: 0.83, open: 0.5, rasp: 0.16, stretch: 1.2 },
+] as const;
+function santa(rand: () => number, midi: number): Shouter {
+  const who = SANTAS[Math.floor(rand() * SANTAS.length) % SANTAS.length]!;
+  return { f0: mtof(nearest(midi, who.hz * (0.94 + rand() * 0.12))), tract: who.tract * (0.98 + rand() * 0.04), open: who.open, rasp: who.rasp * (0.8 + rand() * 0.4), stretch: who.stretch, level: 1, pan: 0, late: 0 };
+}
+
+/**
  * A band's shouted phrase: "pick it up", "let's go" or "go", called by one voice or by a
  * crowd of four. `midi` is the note the stressed vowel is pitched to (the chord's root), in
  * each voice's own register; `beat` is the tune's beat (s), which the syllables keep.
@@ -423,7 +451,7 @@ function shouter(rand: () => number, midi: number): Shouter {
 export function sayShout(sr: number, phrase: ShoutPhrase, opts: { midi: number; beat: number; crowd: boolean }, voice: () => number, take: () => number): { audio: [Float32Array, Float32Array]; at: number } {
   const ph = PHRASES[phrase];
   const step = phrase === 'go' ? 0 : lofiShoutStep(phrase, opts.beat);
-  const caller = shouter(voice, opts.midi);
+  const caller = phrase === 'hohoho' ? santa(voice, opts.midi) : shouter(voice, opts.midi);
   const people = opts.crowd ? [caller, shouter(voice, opts.midi), shouter(voice, opts.midi), shouter(voice, opts.midi)] : [caller];
   const pans = opts.crowd ? [-0.2, -0.7, 0.7, 0.35] : [(take() - 0.5) * 0.3];
   const seconds = 0.1 + step * ph.anchor + 0.04 + step * (ph.syllables.length - 1) + ph.hold * 1.2 + 0.5;
@@ -436,7 +464,7 @@ export function sayShout(sr: number, phrase: ShoutPhrase, opts: { midi: number; 
       f0: one.f0 * 2 ** (((take() - 0.5) * (opts.crowd ? 60 : 40)) / 1200),
       tract: one.tract * (0.98 + take() * 0.04),
       open: one.open + (take() - 0.5) * 0.08,
-      stretch: 0.94 + take() * 0.12,
+      stretch: one.stretch * (0.94 + take() * 0.12),
       pan: pans[i] ?? 0,
       late: opts.crowd ? i * 0.004 + take() * 0.008 : 0,
       // The caller leads the crowd, a little louder, so the consonants come through the voices' blur.
