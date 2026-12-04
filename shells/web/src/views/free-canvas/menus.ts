@@ -1454,7 +1454,7 @@ export function openContextMenu(fc: FcCtx, clientX: number, clientY: number): vo
   // their separator - the same slot Outline text takes for a text selection
   // (a frame selection never has one, so the two can't collide).
   if (slideItems.length) {
-    const deleteIdx = items.findIndex((item) => item.danger);
+    const deleteIdx = items.findIndex((item) => 'danger' in item && item.danger);
     const spliceAt = deleteIdx >= 0 ? deleteIdx + 2 : 3;
     items.splice(spliceAt, 0, ...slideItems, { sep: true });
   }

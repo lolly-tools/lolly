@@ -88,7 +88,11 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
   closeBtn.type = 'button';
   closeBtn.className = 'dpp-close';
   closeBtn.setAttribute('aria-label', t('Close'));
-  closeBtn.innerHTML = uiIcon('chevronDown', { size: 18 });
+  const Parser = doc.defaultView?.DOMParser ?? (globalThis as { DOMParser?: typeof DOMParser }).DOMParser;
+  if (Parser) {
+    const svg = new Parser().parseFromString(uiIcon('chevronDown', { size: 18 }), 'image/svg+xml').documentElement;
+    if (svg?.tagName.toLowerCase() === 'svg') closeBtn.append(doc.importNode(svg, true));
+  }
   closeBtn.addEventListener('click', () => {
     collapse({ focus: true });
     opts.onChange({ tab: current, open: false });

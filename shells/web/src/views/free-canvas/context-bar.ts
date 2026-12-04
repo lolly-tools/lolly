@@ -488,28 +488,26 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
   const scaleDoor = fc.scaleMode.panelWanted(boxes);
   const readTip = scaleDoor ? t('Scale the selection') : verbsOnly ? t('Edit in the inspector') : t('Edit position & size');
   const readLabel = scaleDoor ? t('Scale the selection') : verbsOnly ? t('Edit in the inspector') : t('Edit position and size');
-  if (compact) {
-    ctxbar.innerHTML = multi
-      ? `<span class="fc-cx-count">${escapeText(t('{n} selected', { n: idx.length }))}</span>` +
-        `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="group" aria-label="${escapeText(t('Group'))}">${icon(SVG.group)}<span>${escapeText(t('Group'))}</span></button>` +
-        (canUngroup ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="ungroup" aria-label="${escapeText(t('Ungroup'))}">${icon(SVG.ungroup)}<span>${escapeText(t('Ungroup'))}</span></button>` : '') +
-        `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="arrange" aria-label="${escapeText(t('Align and arrange'))}">${icon(SVG.align)}<span>${escapeText(t('Align'))}</span></button>` +
-        `<button type="button" class="fc-cbtn" data-cx="dup" aria-label="${escapeText(t('Duplicate'))}">${icon(SVG.dup)}</button>` +
-        `<button type="button" class="fc-cbtn fc-danger" data-cx="del" aria-label="${escapeText(t('Delete'))}">${icon(SVG.trash)}</button>` +
-        `<button type="button" class="fc-cbtn fc-cbtn-pill${fc.multiTapMode ? ' is-on' : ''}" data-cx="multi" aria-pressed="${fc.multiTapMode}" aria-label="${escapeText(t('Select more'))}">${icon(SVG.add)}<span>${escapeText(t('Select more'))}</span></button>` +
-        `<button type="button" class="fc-cbtn fc-cbtn-pill fc-cbtn-done" data-cx="done-multi" aria-label="${escapeText(t('Done'))}">${escapeText(t('Done'))}</button>`
-      : (canText ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="edit-text" aria-label="${escapeText(t('Edit text'))}">${icon(SVG.pencil)}<span>${escapeText(t('Edit'))}</span></button>` : '') +
-        (canImage ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="setimg"${audioPick ? ' data-cx-audio="1"' : ''} aria-label="${escapeText(imgTip)}">${icon(audioPick ? SVG.audioKind : SVG.image)}<span>${escapeText(audioPick ? t('Sound') : t('Replace'))}</span></button>` : '') +
-        (vectorCfg && boxOutlineKind(first, vectorCfg) === 'path' ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="nodes" aria-label="${escapeText(t('Edit points'))}">${icon(SVG.nodes)}<span>${escapeText(t('Points'))}</span></button>` : '') +
-        paintCtxHtml(fc, first, allPaths, allStroked) +
-        (canUngroup ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="ungroup" aria-label="${escapeText(t('Ungroup'))}">${icon(SVG.ungroup)}<span>${escapeText(t('Ungroup'))}</span></button>` : '') +
-        `<button type="button" class="fc-cbtn" data-cx="arrange" aria-label="${escapeText(t('Align and arrange'))}">${icon(SVG.align)}</button>` +
-        `<button type="button" class="fc-cbtn" data-cx="dup" aria-label="${escapeText(t('Duplicate'))}">${icon(SVG.dup)}</button>` +
-        `<button type="button" class="fc-cbtn fc-danger" data-cx="del" aria-label="${escapeText(t('Delete'))}">${icon(SVG.trash)}</button>` +
-        `<button type="button" class="fc-cbtn fc-cbtn-pill${fc.multiTapMode ? ' is-on' : ''}" data-cx="multi" aria-pressed="${fc.multiTapMode}" aria-label="${escapeText(t('Select more'))}">${icon(SVG.add)}<span>${escapeText(fc.multiTapMode ? t('{n} selected', { n: idx.length }) : t('Select more'))}</span></button>` +
-        (fc.multiTapMode ? `<button type="button" class="fc-cbtn fc-cbtn-pill fc-cbtn-done" data-cx="done-multi" aria-label="${escapeText(t('Done'))}">${escapeText(t('Done'))}</button>` : '');
-  } else {
-    ctxbar.innerHTML = `
+  const compactHtml = multi
+    ? `<span class="fc-cx-count">${escapeText(t('{n} selected', { n: idx.length }))}</span>` +
+      `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="group" aria-label="${escapeText(t('Group'))}">${icon(SVG.group)}<span>${escapeText(t('Group'))}</span></button>` +
+      (canUngroup ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="ungroup" aria-label="${escapeText(t('Ungroup'))}">${icon(SVG.ungroup)}<span>${escapeText(t('Ungroup'))}</span></button>` : '') +
+      `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="arrange" aria-label="${escapeText(t('Align and arrange'))}">${icon(SVG.align)}<span>${escapeText(t('Align'))}</span></button>` +
+      `<button type="button" class="fc-cbtn" data-cx="dup" aria-label="${escapeText(t('Duplicate'))}">${icon(SVG.dup)}</button>` +
+      `<button type="button" class="fc-cbtn fc-danger" data-cx="del" aria-label="${escapeText(t('Delete'))}">${icon(SVG.trash)}</button>` +
+      `<button type="button" class="fc-cbtn fc-cbtn-pill${fc.multiTapMode ? ' is-on' : ''}" data-cx="multi" aria-pressed="${fc.multiTapMode}" aria-label="${escapeText(t('Select more'))}">${icon(SVG.add)}<span>${escapeText(t('Select more'))}</span></button>` +
+      `<button type="button" class="fc-cbtn fc-cbtn-pill fc-cbtn-done" data-cx="done-multi" aria-label="${escapeText(t('Done'))}">${escapeText(t('Done'))}</button>`
+    : (canText ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="edit-text" aria-label="${escapeText(t('Edit text'))}">${icon(SVG.pencil)}<span>${escapeText(t('Edit'))}</span></button>` : '') +
+      (canImage ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="setimg"${audioPick ? ' data-cx-audio="1"' : ''} aria-label="${escapeText(imgTip)}">${icon(audioPick ? SVG.audioKind : SVG.image)}<span>${escapeText(audioPick ? t('Sound') : t('Replace'))}</span></button>` : '') +
+      (vectorCfg && boxOutlineKind(first, vectorCfg) === 'path' ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="nodes" aria-label="${escapeText(t('Edit points'))}">${icon(SVG.nodes)}<span>${escapeText(t('Points'))}</span></button>` : '') +
+      paintCtxHtml(fc, first, allPaths, allStroked) +
+      (canUngroup ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="ungroup" aria-label="${escapeText(t('Ungroup'))}">${icon(SVG.ungroup)}<span>${escapeText(t('Ungroup'))}</span></button>` : '') +
+      `<button type="button" class="fc-cbtn" data-cx="arrange" aria-label="${escapeText(t('Align and arrange'))}">${icon(SVG.align)}</button>` +
+      `<button type="button" class="fc-cbtn" data-cx="dup" aria-label="${escapeText(t('Duplicate'))}">${icon(SVG.dup)}</button>` +
+      `<button type="button" class="fc-cbtn fc-danger" data-cx="del" aria-label="${escapeText(t('Delete'))}">${icon(SVG.trash)}</button>` +
+      `<button type="button" class="fc-cbtn fc-cbtn-pill${fc.multiTapMode ? ' is-on' : ''}" data-cx="multi" aria-pressed="${fc.multiTapMode}" aria-label="${escapeText(t('Select more'))}">${icon(SVG.add)}<span>${escapeText(fc.multiTapMode ? t('{n} selected', { n: idx.length }) : t('Select more'))}</span></button>` +
+      (fc.multiTapMode ? `<button type="button" class="fc-cbtn fc-cbtn-pill fc-cbtn-done" data-cx="done-multi" aria-label="${escapeText(t('Done'))}">${escapeText(t('Done'))}</button>` : '');
+  const wideHtml = `
       ${verbsOnly ? '' : paintCtxHtml(fc, first, allPaths, allStroked)}
       ${
         vectorCfg && idx.length === 1 && boxOutlineKind(first, vectorCfg) === 'path'
@@ -529,7 +527,7 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
       ${coarse ? `<button type="button" class="fc-cbtn${fc.multiTapMode ? ' is-on' : ''}" data-cx="multi" aria-pressed="${fc.multiTapMode}" data-tip="${escapeText(t('Select more - tap cards to add'))}" aria-label="${escapeText(t('Select more cards'))}">${icon(SVG.add)}</button>` : ''}
       ${coarse ? `<button type="button" class="fc-cbtn${fc.scaleContent ? ' is-on' : ''}" data-cx="scale" aria-pressed="${fc.scaleContent}" data-tip="${escapeText(t('Scale (K) - text, strokes and effects resize with the object'))}" aria-label="${escapeText(t('Scale mode'))}">${icon(SVG.scaleMode)}</button>` : ''}
       <button type="button" class="fc-readout" data-cx="dims" data-cx-readout${scaleDoor ? ' aria-haspopup="dialog"' : ''} data-tip="${escapeText(readTip)}" aria-label="${escapeText(readLabel)}"></button>`;
-  }
+  ctxbar.innerHTML = compact ? compactHtml : wideHtml;
   wirePaintCtx(fc, ctxbar);
   ctxbar.querySelectorAll<HTMLElement>('[data-cx]').forEach((b) =>
     { b.addEventListener('click', (e) => {
