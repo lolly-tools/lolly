@@ -2058,6 +2058,13 @@ var init_tool_schema = __esm({
                         label: {
                           type: "string"
                         },
+                        aliases: {
+                          type: "array",
+                          items: {
+                            type: "string"
+                          },
+                          description: "Legacy option values accepted on input and normalized to this option's canonical value (plan 378 M9)."
+                        },
                         showIf: {
                           description: "Offer this option only while the current model matches, with exactly the shape and semantics of an input's showIf (one object, every pair required, or an array of objects, any one sufficient). A visibility overlay: the option that is currently selected stays offered and marked not applicable, so a saved session or a link never changes meaning, and validation still runs against the whole option set.",
                           oneOf: [
@@ -5292,11 +5299,11 @@ function canonicalJson(value2) {
   if (Array.isArray(value2)) {
     return "[" + value2.map((v) => canonicalJson(v)).join(",") + "]";
   }
-  const record66 = value2;
+  const record67 = value2;
   const parts = [];
-  for (const key2 of Object.keys(record66).sort()) {
-    if (record66[key2] === void 0) continue;
-    parts.push(JSON.stringify(key2) + ":" + canonicalJson(record66[key2]));
+  for (const key2 of Object.keys(record67).sort()) {
+    if (record67[key2] === void 0) continue;
+    parts.push(JSON.stringify(key2) + ":" + canonicalJson(record67[key2]));
   }
   return "{" + parts.join(",") + "}";
 }
@@ -5794,7 +5801,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.403.0";
+    ENGINE_VERSION = "1.404.0";
   }
 });
 
@@ -11380,7 +11387,7 @@ function resolveTokenBinding(entry2, consumer) {
     if (typeof raw !== "string") return bad("The resolved token must be text.");
     value2 = raw;
     if (consumer.maxLength !== void 0 && value2.length > consumer.maxLength) return bad("The resolved text exceeds this field length limit.");
-    if (consumer.type === "select" && !consumer.brandFonts && consumer.options?.length && !consumer.options.some((o) => String(o.value) === value2)) return bad("This token is not one of the allowed choices.");
+    if (consumer.type === "select" && !consumer.brandFonts && consumer.options?.length && !consumer.options.some((o) => String(o.value) === value2 || Array.isArray(o.aliases) && o.aliases.some((a) => String(a) === value2))) return bad("This token is not one of the allowed choices.");
   } else return bad("This consumer has no typed token adapter.");
   return { status: "linked", value: value2, ...consumer.adapter ? { adapter: consumer.adapter } : {} };
 }
@@ -11879,6 +11886,20 @@ function buildInputModel(manifest, { profile: profile2 = {}, initial = {}, defau
     };
   });
 }
+function resolveSelectOptionValue(options2, value2) {
+  if (!Array.isArray(options2) || options2.length === 0) return null;
+  if (typeof value2 === "object" && value2 !== null) return null;
+  const raw = String(value2);
+  for (const option of options2) {
+    if (String(option?.value) === raw) return option.value;
+  }
+  for (const option of options2) {
+    if (Array.isArray(option?.aliases) && option.aliases.some((alias) => String(alias) === raw)) {
+      return option.value;
+    }
+  }
+  return null;
+}
 function resolveInitialValue(input, profile2, initial) {
   if (input.type === "vector") return resolveVectorValue(input, initial[input.id]);
   if (input.type === "file") {
@@ -11891,7 +11912,14 @@ function resolveInitialValue(input, profile2, initial) {
     if (v) return v;
     return normalizeTableValue(input.default) ?? { columns: [], rows: [] };
   }
-  if (input.id in initial) return initial[input.id] ?? null;
+  if (input.id in initial) {
+    const raw = initial[input.id] ?? null;
+    if (input.type === "select" && input.options?.length && !input.brandFonts && raw !== null && !isTokenValue(raw)) {
+      const canonical3 = resolveSelectOptionValue(input.options, raw);
+      if (canonical3 !== null) return canonical3;
+    }
+    return raw;
+  }
   const bound = input.bindToProfile ? profile2[input.bindToProfile] : void 0;
   if (input.bindToProfile && bound !== void 0) {
     return bound;
@@ -11981,7 +12009,7 @@ function constrain(input, value2, options2) {
     const options3 = input.options;
     if (!Array.isArray(options3) || options3.length === 0 || input.brandFonts === true) return value2;
     if (typeof value2 === "object" && value2 !== null) return input.value;
-    return options3.some((o) => String(o?.value) === String(value2)) ? value2 : input.value;
+    return resolveSelectOptionValue(options3, value2) ?? input.value;
   }
   if (input.type === "boolean") {
     if (typeof value2 === "boolean") return value2;
@@ -12480,6 +12508,1125 @@ var init_asset_modifiers = __esm({
   }
 });
 
+// engine/src/logo-variant.ts
+function parseBackgroundRgb(input) {
+  const raw = String(input ?? "").trim();
+  const fn = /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i.exec(raw);
+  if (fn) {
+    const r5 = Number(fn[1]);
+    const g2 = Number(fn[2]);
+    const b = Number(fn[3]);
+    if (!Number.isFinite(r5) || !Number.isFinite(g2) || !Number.isFinite(b)) return null;
+    return [r5, g2, b];
+  }
+  let s = raw.replace("#", "");
+  if (/^[0-9a-fA-F]{3}$/.test(s)) s = s.split("").map((c) => c + c).join("");
+  if (/^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(s)) {
+    return [
+      Number.parseInt(s.slice(0, 2), 16),
+      Number.parseInt(s.slice(2, 4), 16),
+      Number.parseInt(s.slice(4, 6), 16)
+    ];
+  }
+  const css2 = parseColorToSrgb8(raw);
+  return css2 ? [css2[0], css2[1], css2[2]] : null;
+}
+function bgIsDark(bg) {
+  const colour = typeof bg === "string" ? bg : bg?.grad?.stops?.[0]?.color;
+  if (typeof colour !== "string") return false;
+  const rgb3 = parseBackgroundRgb(colour);
+  if (!rgb3) return false;
+  return 0.2126 * rgb3[0] + 0.7152 * rgb3[1] + 0.0722 * rgb3[2] < BACKGROUND_DARK_THRESHOLD;
+}
+function pickLogoVariant(req) {
+  const dark = typeof req.dark === "boolean" ? req.dark : bgIsDark(req.background);
+  const logos = req.logos || {};
+  const colourName = dark ? "onDark" : "onLight";
+  const monoName = dark ? "monoOnDark" : "monoOnLight";
+  const order = req.mono ? [monoName, colourName] : [colourName, monoName];
+  for (const name of order) {
+    const value2 = logos[name];
+    if (value2 !== void 0 && value2 !== null) return { variant: name, value: value2, dark };
+  }
+  return null;
+}
+var BACKGROUND_DARK_THRESHOLD;
+var init_logo_variant = __esm({
+  "engine/src/logo-variant.ts"() {
+    "use strict";
+    init_css_color();
+    init_brand_derive();
+    BACKGROUND_DARK_THRESHOLD = 140;
+  }
+});
+
+// engine/src/icon-theme.ts
+function buildThemedAssetId(baseId, themeId) {
+  if (!themeId) return baseId;
+  if (!THEME_ID_RE2.test(themeId)) throw new Error(`Bad icon theme id: ${themeId}`);
+  return `${baseId}${/\?file=[a-f0-9]{24}$/.test(baseId) ? "&theme=" : THEME_SUFFIX2}${themeId}`;
+}
+function isValidThemeId(themeId) {
+  return typeof themeId === "string" && THEME_ID_RE2.test(themeId);
+}
+function parseIconThemesDoc(doc) {
+  if (!doc || !Array.isArray(doc.themes)) return [];
+  return doc.themes.filter(
+    (t) => !!t && isValidThemeId(t.id) && t.id !== AUTO_ASSET_THEME && !!safeCssColor(t.c1) && !!safeCssColor(t.c2)
+  );
+}
+function isThemableIconSvg(svgText) {
+  return typeof svgText === "string" && DEFAULT_STYLE_RE.test(svgText);
+}
+function applyIconTheme(svgText, theme) {
+  const c1 = safeCssColor(theme?.c1);
+  const c2 = safeCssColor(theme?.c2);
+  if (!c1 || !c2) return null;
+  if (isThemableIconSvg(svgText)) {
+    return svgText.replace(DEFAULT_STYLE_RE, "").replaceAll('class="c1"', `fill="${c1}"`).replaceAll('class="c2"', `fill="${c2}"`);
+  }
+  return monochromeRecolor(svgText, c1);
+}
+function restyleIconTheme(svgText, theme) {
+  const c1 = safeCssColor(theme?.c1);
+  const c2 = safeCssColor(theme?.c2);
+  if (!c1 || !c2) return null;
+  if (isThemableIconSvg(svgText)) {
+    return svgText.replace(DEFAULT_STYLE_RE, `<defs><style>.c1{fill:${c1}}.c2{fill:${c2}}</style></defs>`);
+  }
+  return monochromeRecolor(svgText, c1);
+}
+function safeCssColor(v) {
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  return /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+|rgba?\([\d\s.,%]+\))$/.test(s) ? s : null;
+}
+function hexToRgb2(hex4) {
+  let h = hex4.replace("#", "");
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  if (h.length !== 6 || /[^0-9a-fA-F]/.test(h)) return null;
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+function rgbToHsl(r5, g2, b) {
+  r5 /= 255;
+  g2 /= 255;
+  b /= 255;
+  const max = Math.max(r5, g2, b), min = Math.min(r5, g2, b), d = max - min;
+  const l = (max + min) / 2;
+  let h = 0, s = 0;
+  if (d) {
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    h = max === r5 ? (g2 - b) / d + (g2 < b ? 6 : 0) : max === g2 ? (b - r5) / d + 2 : (r5 - g2) / d + 4;
+    h /= 6;
+  }
+  return [h, s, l];
+}
+function hslToHex(h, s, l) {
+  let r5, g2, b;
+  if (!s) {
+    r5 = g2 = b = l;
+  } else {
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    const hue = (t) => {
+      t = (t % 1 + 1) % 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
+    r5 = hue(h + 1 / 3);
+    g2 = hue(h);
+    b = hue(h - 1 / 3);
+  }
+  const to = (x) => Math.round(x * 255).toString(16).padStart(2, "0");
+  return `#${to(r5)}${to(g2)}${to(b)}`;
+}
+function monochromeRecolor(svgText, baseColor) {
+  if (typeof svgText !== "string" || !svgText.includes("<svg")) return null;
+  const rgb3 = hexToRgb2(baseColor);
+  if (!rgb3) return null;
+  const [bh, bs] = rgbToHsl(rgb3[0], rgb3[1], rgb3[2]);
+  return svgText.replace(HEX_TOKEN_RE, (tok) => {
+    const c = hexToRgb2(tok);
+    if (!c) return tok;
+    const l = rgbToHsl(c[0], c[1], c[2])[2];
+    return hslToHex(bh, bs, l);
+  });
+}
+var AUTO_ASSET_THEME, THEME_ID_RE2, THEME_SUFFIX2, DEFAULT_STYLE_RE, HEX_TOKEN_RE;
+var init_icon_theme = __esm({
+  "engine/src/icon-theme.ts"() {
+    "use strict";
+    init_asset_modifiers();
+    AUTO_ASSET_THEME = "auto";
+    THEME_ID_RE2 = /^[a-z0-9][a-z0-9-]*$/;
+    THEME_SUFFIX2 = "?theme=";
+    DEFAULT_STYLE_RE = /<defs><style>\.c1\{fill:([^}]*)\}\.c2\{fill:([^}]*)\}<\/style><\/defs>/;
+    HEX_TOKEN_RE = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g;
+  }
+});
+
+// engine/src/surface-variant.ts
+var surface_variant_exports = {};
+__export(surface_variant_exports, {
+  SURFACE_COVER_SHARE: () => SURFACE_COVER_SHARE,
+  applySurfaceRuleToLogoSet: () => applySurfaceRuleToLogoSet,
+  brandRulesOfTokenDocument: () => brandRulesOfTokenDocument,
+  buildSurfaceVariantTable: () => buildSurfaceVariantTable,
+  designImageId: () => designImageId,
+  designModeOf: () => designModeOf,
+  documentLogoIds: () => documentLogoIds,
+  groundUnderDesignLayer: () => groundUnderDesignLayer,
+  iconThemeSurfaces: () => iconThemeSurfaces,
+  isSurfaceAutoId: () => isSurfaceAutoId,
+  logoRuleInMode: () => logoRuleInMode,
+  logoSetInBrandOrder: () => logoSetInBrandOrder,
+  logoSurfaceLists: () => logoSurfaceLists,
+  pickSurfaceVariant: () => pickSurfaceVariant,
+  planSurfaceVariants: () => planSurfaceVariants,
+  surfaceAutoId: () => surfaceAutoId,
+  surfaceColourResolver: () => surfaceColourResolver,
+  surfaceUnderDesignLayer: () => surfaceUnderDesignLayer,
+  themeSurfaceColours: () => themeSurfaceColours
+});
+function designImageId(value2) {
+  if (typeof value2 === "string") return value2 || null;
+  if (record6(value2) && typeof value2.id === "string") return value2.id || null;
+  return null;
+}
+function isSurfaceAutoId(id5) {
+  return typeof id5 === "string" && parseThemedAssetId(id5).theme === AUTO_ASSET_THEME;
+}
+function surfaceAutoId(id5) {
+  if (!id5 || id5.includes("://") || id5.includes("?") || id5.startsWith("data:") || id5.startsWith("blob:")) return id5;
+  return `${id5}?theme=${AUTO_ASSET_THEME}`;
+}
+function decodeUtf8Hex(hex4) {
+  if (hex4.length % 2 || hex4.length > 2048) return null;
+  const bytes2 = new Uint8Array(hex4.length / 2);
+  for (let i = 0; i < bytes2.length; i++) bytes2[i] = Number.parseInt(hex4.slice(i * 2, i * 2 + 2), 16);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes2);
+  } catch {
+    return null;
+  }
+}
+function surfaceColourResolver(set) {
+  const viaToken = (path) => {
+    if (!set) return null;
+    try {
+      const v = set.resolve(path);
+      return typeof v === "string" && v && !v.startsWith("{") ? v : null;
+    } catch {
+      return null;
+    }
+  };
+  const read = (value2, depth) => {
+    if (depth > 4) return null;
+    const raw = typeof value2 === "string" ? value2.trim() : record6(value2) && typeof value2.value === "string" ? value2.value.trim() : record6(value2) && typeof value2.ref === "string" ? value2.ref.trim() : "";
+    if (!raw) return null;
+    const path = aliasPath(raw);
+    if (path) return viaToken(path);
+    const tokenVar = BRAND_TOKEN_VAR.exec(raw);
+    if (tokenVar) {
+      const decoded = decodeUtf8Hex(tokenVar[1]);
+      return (decoded ? viaToken(decoded) : null) ?? (tokenVar[2] ? read(tokenVar[2], depth + 1) : null);
+    }
+    const slotVar = BRAND_SLOT_VAR.exec(raw);
+    if (slotVar) return viaToken(`color.semantic.${slotVar[1].toLowerCase()}`) ?? (slotVar[2] ? read(slotVar[2], depth + 1) : null);
+    return raw;
+  };
+  return (value2) => read(value2, 0);
+}
+function rgba(css2) {
+  if (!css2) return null;
+  const c = parseColor(css2);
+  return c ? colorToSrgb8(c) : null;
+}
+function fieldsOf(canvas) {
+  const f = canvas ?? {};
+  const s = (v, d) => typeof v === "string" && v ? v : d;
+  return {
+    id: s(f.idField, "id"),
+    x: s(f.xField, "x"),
+    y: s(f.yField, "y"),
+    w: s(f.wField, "w"),
+    h: s(f.hField, "h"),
+    frame: s(f.frameField, "frame"),
+    hidden: s(f.hiddenField, "hidden"),
+    fill: s(f.fillField, "bg"),
+    grad: s(f.gradField, "grad"),
+    image: s(f.imageField, "image"),
+    opacity: s(f.opacityField, "opacity"),
+    frameKind: s(f.frameKind, "frame")
+  };
+}
+function boardOf(row, f) {
+  const frame = row[f.frame];
+  if (typeof frame === "string" && frame) return frame;
+  const id5 = row[f.id];
+  return isFrame(row, f) && typeof id5 === "string" ? id5 : void 0;
+}
+function coverShare(over, row, f) {
+  const [x, y, w, h] = [num(row[f.x], 0), num(row[f.y], 0), num(row[f.w], 0), num(row[f.h], 0)];
+  const [ox, oy, ow, oh] = [num(over[f.x], 0), num(over[f.y], 0), num(over[f.w], 0), num(over[f.h], 0)];
+  const iw = Math.min(x + w, ox + ow) - Math.max(x, ox);
+  const ih = Math.min(y + h, oy + oh) - Math.max(y, oy);
+  if (iw <= 0 || ih <= 0) return 0;
+  return iw * ih / Math.max(1, w * h);
+}
+function paintsOf(row, f, resolveColour, own5 = false) {
+  const out = [];
+  const opacity = Math.max(0, Math.min(100, num(row[f.opacity], 100))) / 100;
+  if (opacity <= 0) return out;
+  const image = designImageId(row[f.image]);
+  if (!own5 && (row.kind === "image" || image)) {
+    out.push({ kind: "image" });
+    return out;
+  }
+  const grad = typeof row[f.grad] === "string" ? row[f.grad].trim() : "";
+  if (grad) {
+    const spec = parseGradientSpec(grad);
+    if (!spec?.stops.length) out.push({ kind: "unknown" });
+    else {
+      let r5 = 0;
+      let g2 = 0;
+      let b = 0;
+      let a = 0;
+      let n7 = 0;
+      let readable2 = true;
+      for (const stop of spec.stops) {
+        const colour = resolveColour(stop.color);
+        const c = colour ? parseColor(colour) : null;
+        if (!c) {
+          readable2 = false;
+          break;
+        }
+        const [cr, cg, cb] = colorToSrgb8(c);
+        r5 += cr;
+        g2 += cg;
+        b += cb;
+        a += Math.max(0, Math.min(1, c.alpha));
+        n7++;
+      }
+      if (!readable2 || !n7) out.push({ kind: "unknown" });
+      else out.push({ kind: "colour", rgb: [r5 / n7, g2 / n7, b / n7], alpha: a / n7 * opacity });
+    }
+  }
+  const fillRaw = row[f.fill];
+  const fillText2 = typeof fillRaw === "string" ? fillRaw.trim() : record6(fillRaw) && typeof fillRaw.value === "string" ? fillRaw.value.trim() : record6(fillRaw) && typeof fillRaw.ref === "string" ? fillRaw.ref.trim() : "";
+  if (fillText2 && fillText2 !== "transparent" && fillText2 !== "none") {
+    const c = rgba(resolveColour(fillRaw));
+    if (!c) out.push({ kind: "unknown" });
+    else if (c[3] > 0) out.push({ kind: "colour", rgb: [c[0], c[1], c[2]], alpha: c[3] * opacity });
+  }
+  return out;
+}
+function blend(top, alpha, under) {
+  return [top[0] * alpha + under[0] * (1 - alpha), top[1] * alpha + under[1] * (1 - alpha), top[2] * alpha + under[2] * (1 - alpha)];
+}
+function surfaceUnderDesignLayer(rows3, index2, canvas, resolveColour) {
+  return groundUnderDesignLayer(rows3, index2, canvas, resolveColour)?.surface ?? null;
+}
+function groundUnderDesignLayer(rows3, index2, canvas, resolveColour) {
+  const f = fieldsOf(canvas);
+  const row = rows3[index2];
+  if (!record6(row)) return null;
+  const board = boardOf(row, f);
+  let frameRow;
+  if (board && !isFrame(row, f)) frameRow = rows3.find((r5) => record6(r5) && isFrame(r5, f) && r5[f.id] === board);
+  const stack = [];
+  for (let i = Math.min(index2, rows3.length) - 1; i >= 0; i--) {
+    const under2 = rows3[i];
+    if (!record6(under2) || hidden(under2, f) || isFrame(under2, f) || under2.kind === "path" || boardOf(under2, f) !== board) continue;
+    if (coverShare(under2, row, f) < SURFACE_COVER_SHARE) continue;
+    stack.push(under2);
+  }
+  if (frameRow && !hidden(frameRow, f)) stack.push(frameRow);
+  const own5 = isFrame(row, f) || row.kind === "path" ? [] : paintsOf(row, f, resolveColour, true);
+  const paints2 = [...own5, ...stack.flatMap((r5) => paintsOf(r5, f, resolveColour))];
+  if (canvas?.background !== void 0 && canvas.background !== null && canvas.background !== "" && !rows3.some((r5) => record6(r5) && isFrame(r5, f))) {
+    paints2.push(...paintsOf({ [f.fill]: canvas.background }, f, resolveColour));
+  }
+  const resolveFrom = (at2) => {
+    for (let i = at2; i < paints2.length; i++) {
+      const p = paints2[i];
+      if (p.kind === "image") return { kind: "photo" };
+      if (p.kind === "unknown") return null;
+      if (p.alpha >= 1) return { kind: "colour", rgb: p.rgb };
+      if (p.alpha <= 0) continue;
+      const below = resolveFrom(i + 1);
+      if (!below) return p.alpha >= 0.5 ? { kind: "colour", rgb: p.rgb } : null;
+      if (below.kind === "photo") return below;
+      return { kind: "colour", rgb: blend(p.rgb, p.alpha, below.rgb) };
+    }
+    return null;
+  };
+  const under = resolveFrom(0);
+  if (!under) return null;
+  if (under.kind === "photo") return { surface: "photo", colour: null };
+  const hex4 = "#" + under.rgb.map((n7) => Math.round(Math.max(0, Math.min(255, n7))).toString(16).padStart(2, "0")).join("");
+  return { surface: bgIsDark(hex4) ? "dark" : "light", colour: hex4 };
+}
+function markIdOf(entry2, tokens3) {
+  if (!aliasPath(entry2)) return entry2;
+  let value2;
+  try {
+    value2 = tokens3?.resolve(entry2);
+  } catch {
+    value2 = void 0;
+  }
+  return typeof value2 === "string" && value2 && !aliasPath(value2) ? stripAssetModifiers(value2) : null;
+}
+function groundHexOf(entry2, tokens3) {
+  let value2 = entry2;
+  if (aliasPath(entry2)) {
+    try {
+      value2 = tokens3?.resolve(entry2);
+    } catch {
+      value2 = void 0;
+    }
+  }
+  const parsed = typeof value2 === "string" ? parseColor(value2) : null;
+  if (!parsed || parsed.alpha <= 0) return null;
+  return "#" + colorToSrgb8(parsed).slice(0, 3).map((n7) => n7.toString(16).padStart(2, "0")).join("");
+}
+function allowedGroundOf(entry2, tokens3) {
+  const lower3 = entry2.trim().toLowerCase();
+  if (lower3 === "light" || lower3 === "dark" || lower3 === "photo") return lower3;
+  return groundHexOf(entry2, tokens3);
+}
+function logoSurfaceLists(parameters, tokens3) {
+  const p = record6(parameters) ? parameters : {};
+  const ids3 = (v) => strings(v).flatMap((entry2) => {
+    const id5 = markIdOf(entry2, tokens3);
+    return id5 ? [id5] : [];
+  });
+  const never = [];
+  for (const entry2 of Array.isArray(p.never) ? p.never.slice(0, 64) : []) {
+    if (!record6(entry2) || typeof entry2.mark !== "string") continue;
+    const id5 = markIdOf(entry2.mark, tokens3);
+    const on5 = [...new Set(strings(entry2.on).slice(0, 64).flatMap((ground) => {
+      const hex4 = groundHexOf(ground, tokens3);
+      return hex4 ? [hex4] : [];
+    }))];
+    if (id5 && on5.length) never.push({ id: id5, on: on5 });
+  }
+  const grounds = [];
+  if (Array.isArray(p.grounds)) {
+    for (const entry2 of p.grounds.slice(0, 64)) {
+      if (!record6(entry2)) continue;
+      const rawMark = typeof entry2.mark === "string" ? entry2.mark : typeof entry2.asset === "string" ? entry2.asset : "";
+      if (!rawMark) continue;
+      const id5 = markIdOf(rawMark, tokens3);
+      const rawOn = Array.isArray(entry2.on) ? entry2.on : Array.isArray(entry2.grounds) ? entry2.grounds : [];
+      const on5 = [...new Set(strings(rawOn).slice(0, 64).flatMap((ground) => {
+        const g2 = allowedGroundOf(ground, tokens3);
+        return g2 ? [g2] : [];
+      }))];
+      if (id5 && on5.length) grounds.push({ id: id5, on: on5 });
+    }
+  } else if (record6(p.grounds)) {
+    for (const [rawMark, rawOn] of Object.entries(p.grounds).slice(0, 64)) {
+      const id5 = markIdOf(rawMark, tokens3);
+      const on5 = [...new Set(strings(rawOn).slice(0, 64).flatMap((ground) => {
+        const g2 = allowedGroundOf(ground, tokens3);
+        return g2 ? [g2] : [];
+      }))];
+      if (id5 && on5.length) grounds.push({ id: id5, on: on5 });
+    }
+  }
+  return { light: ids3(p.light), dark: ids3(p.dark), photo: ids3(p.photo), never, grounds };
+}
+function logoSurfaceRule(rules, tokens3 = null, mode3 = null) {
+  for (const rule of rules ?? []) {
+    if (!record6(rule) || rule.kind !== "logo-surface" || !record6(rule.parameters)) continue;
+    if (record6(rule.scope) && Array.isArray(rule.scope.tools) && !rule.scope.tools.includes("design")) continue;
+    if (!logoRuleInMode(rule, mode3)) continue;
+    const { light, dark, photo, never, grounds } = logoSurfaceLists(rule.parameters, tokens3);
+    if (!light.length && !dark.length && !photo.length && !grounds.length) continue;
+    return {
+      ruleId: typeof rule.id === "string" ? rule.id : "logo-surface",
+      light,
+      dark,
+      photo: photo.length ? photo : dark,
+      ...never.length ? { never } : {},
+      ...grounds.length ? { grounds } : {}
+    };
+  }
+  return null;
+}
+function documentLogoIds(doc) {
+  const out = /* @__PURE__ */ new Set();
+  let seen = 0;
+  const walk4 = (node, depth) => {
+    if (!record6(node) || depth > 8 || ++seen > 4096) return;
+    if (typeof node.$value === "string") {
+      if (node.$value && !aliasPath(node.$value)) out.add(stripAssetModifiers(node.$value));
+      return;
+    }
+    for (const [key2, child2] of Object.entries(node)) if (!key2.startsWith("$")) walk4(child2, depth + 1);
+  };
+  if (record6(doc)) {
+    const roots2 = [doc, ...Object.values(doc).filter(record6)];
+    for (const root3 of roots2) {
+      const logo = record6(root3.asset) ? root3.asset.logo : void 0;
+      if (record6(logo)) walk4(logo, 0);
+    }
+  }
+  return [...out];
+}
+function logoRuleInMode(rule, mode3) {
+  const modes = record6(rule.scope) && Array.isArray(rule.scope.modes) ? rule.scope.modes : null;
+  return !modes || !mode3?.length || modes.some((m2) => mode3.includes(m2));
+}
+function designModeOf(doc, opts = {}) {
+  try {
+    const axis = modeAxis(readTokenAxes(doc).axes);
+    if (!axis) return null;
+    const chosen = resolveTokenSelection(doc, opts).choices[axis.group] ?? axis.canonical;
+    const option = axis.options.find((o) => o.id === chosen);
+    return option ? [.../* @__PURE__ */ new Set([option.id, option.name])] : [chosen];
+  } catch {
+    return null;
+  }
+}
+function brandRulesOfTokenDocument(doc) {
+  if (!record6(doc) || !record6(doc.$extensions)) return [];
+  const vendor = doc.$extensions[TOKEN_EXT];
+  if (!record6(vendor) || !record6(vendor.brandSystem) || !Array.isArray(vendor.brandSystem.rules)) return [];
+  return vendor.brandSystem.rules.filter((r5) => record6(r5) && typeof r5.id === "string" && typeof r5.kind === "string");
+}
+function themeSurfaceColours(doc) {
+  const out = { light: null, dark: null };
+  if (!record6(doc)) return out;
+  let names = [];
+  try {
+    names = createTokenSet(doc).themes().map((t) => t.name);
+  } catch {
+    return out;
+  }
+  const read = (theme) => {
+    try {
+      const v = createTokenSet(doc, theme ? { theme } : {}).resolve("color.semantic.surface");
+      return typeof v === "string" && v && !v.startsWith("{") ? v : null;
+    } catch {
+      return null;
+    }
+  };
+  const lightName = names.find((n7) => !/dark/i.test(n7));
+  const darkName = names.find((n7) => /dark/i.test(n7));
+  out.light = read(lightName);
+  out.dark = darkName ? read(darkName) : null;
+  return out;
+}
+function iconThemeSurfaces(theme, colours2) {
+  const stated = Array.isArray(theme.surfaces) ? theme.surfaces.filter((s) => typeof s === "string") : null;
+  if (stated) return { surfaces: stated, from: "declared" };
+  const light = colours2?.light ?? "#ffffff";
+  const dark = colours2?.dark ?? "#000000";
+  return {
+    surfaces: [
+      ...contrastRatio(String(theme.c2), light) >= 3 ? ["light"] : [],
+      ...contrastRatio(String(theme.c1), dark) >= 3 ? ["dark"] : []
+    ],
+    from: "contrast"
+  };
+}
+function buildSurfaceVariantTable(input) {
+  const members = {};
+  let entries = [];
+  try {
+    entries = input.tokens?.query({ type: "asset" }) ?? [];
+  } catch {
+    entries = [];
+  }
+  for (const entry2 of entries) {
+    if (typeof entry2.path !== "string" || !entry2.path.startsWith(LOGO_TOKEN_PREFIX) || typeof entry2.value !== "string" || !entry2.value) continue;
+    const leaf = entry2.path.slice(LOGO_TOKEN_PREFIX.length);
+    const dash = leaf.indexOf("-");
+    if (dash <= 0) continue;
+    const orientation = leaf.slice(0, dash);
+    const treatment = leaf.slice(dash + 1);
+    if (!Object.hasOwn(members, entry2.value)) members[entry2.value] = { orientations: [], treatments: [] };
+    const m2 = members[entry2.value];
+    if (!m2.orientations.includes(orientation)) m2.orientations.push(orientation);
+    if (!m2.treatments.includes(treatment)) m2.treatments.push(treatment);
+  }
+  const declared = parseIconThemesDoc(record6(input.iconThemes) ? input.iconThemes : null);
+  const icons = { light: null, dark: null, photo: null, from: "none" };
+  if (declared.length) {
+    const read = declared.map((t) => ({ id: t.id, ...iconThemeSurfaces(t, input.surfaceColours) }));
+    const first = (surface) => read.find((t) => t.surfaces.includes(surface))?.id ?? null;
+    icons.light = first("light");
+    icons.dark = first("dark");
+    icons.photo = first("photo") ?? icons.dark;
+    icons.from = read.some((t) => t.from === "declared") ? "declared" : "contrast";
+  }
+  return {
+    format: "lolly-surface-variants",
+    version: 1,
+    variesByBackground: input.master?.logo?.variantByBackground !== false,
+    logos: {
+      members,
+      rule: logoSurfaceRule(input.rules, input.tokens ?? null, input.mode ?? null),
+      set: input.logos ? { ...input.logos } : null,
+      ...input.knownLogos?.length ? { known: [...input.knownLogos] } : {},
+      ...input.memberMarks ? { memberMarks: { ...input.memberMarks } } : {}
+    },
+    icons
+  };
+}
+function setSides(set) {
+  const out = /* @__PURE__ */ new Map();
+  if (!set) return out;
+  if (set.onLight) out.set(set.onLight, { side: "light", mono: false });
+  if (set.onDark) out.set(set.onDark, { side: "dark", mono: false });
+  if (set.monoOnLight) out.set(set.monoOnLight, { side: "light", mono: true });
+  if (set.monoOnDark) out.set(set.monoOnDark, { side: "dark", mono: true });
+  return out;
+}
+function isLogo(base, table) {
+  const { members, rule, set, known: known3 } = table.logos;
+  if (Object.hasOwn(members, base) || known3?.includes(base)) return true;
+  if (rule && (rule.light.includes(base) || rule.dark.includes(base) || rule.photo.includes(base))) return true;
+  return setSides(set).has(base);
+}
+function isMonoLogo(id5, table) {
+  const m2 = Object.hasOwn(table.logos.members, id5) ? table.logos.members[id5] : void 0;
+  if (m2?.treatments.length) return m2.treatments.some(isMonoTreatment);
+  return setSides(table.logos.set).get(id5)?.mono === true;
+}
+function sameOrientation(a, b, table) {
+  const ma = Object.hasOwn(table.logos.members, a) ? table.logos.members[a].orientations : [];
+  const mb2 = Object.hasOwn(table.logos.members, b) ? table.logos.members[b].orientations : [];
+  if (!ma.length || !mb2.length) return true;
+  return ma.some((o) => mb2.includes(o));
+}
+function flipped(base, dark, table) {
+  const m2 = Object.hasOwn(table.logos.members, base) ? table.logos.members[base] : void 0;
+  if (!m2) return null;
+  const treatment = m2.treatments[0];
+  const reverse = isReverseTreatment(treatment);
+  if (reverse === dark) return base;
+  const root3 = treatment === "reverse" ? "primary" : reverse ? treatment.slice(0, -REVERSE.length) : treatment;
+  const wanted = dark ? `${root3}${REVERSE}` : root3;
+  for (const [id5, other] of Object.entries(table.logos.members)) {
+    if (other.treatments.includes(wanted) && other.orientations.some((o) => m2.orientations.includes(o))) return id5;
+  }
+  return null;
+}
+function pickLogo(base, surface, table, ground = null) {
+  const { rule, set } = table.logos;
+  const mono = isMonoLogo(base, table);
+  const kept2 = (id5) => {
+    if (ground && rule?.never?.some((n7) => n7.id === id5 && n7.on.includes(ground))) return false;
+    const restricted = rule?.grounds?.find((g2) => g2.id === id5);
+    if (restricted && !groundMatchesAllowed({ surface, colour: ground }, restricted.on)) return false;
+    return true;
+  };
+  if (rule) {
+    const list4 = surface === "photo" ? rule.photo : surface === "dark" ? rule.dark : rule.light;
+    if (list4.length) {
+      const oriented = list4.filter((id5) => sameOrientation(id5, base, table) && kept2(id5));
+      if (mono) {
+        const monoHit = oriented.find((id5) => isMonoLogo(id5, table));
+        if (monoHit) return monoHit;
+      }
+      if (oriented.length) return oriented[0];
+    }
+  }
+  const dark = surface !== "light";
+  const flip = flipped(base, dark, table);
+  if (flip && kept2(flip)) return flip;
+  if (set) {
+    const sides2 = setSides(set);
+    const wantMono = sides2.get(base)?.mono ?? mono;
+    const order = dark ? wantMono ? [set.monoOnDark, set.onDark] : [set.onDark, set.monoOnDark] : wantMono ? [set.monoOnLight, set.onLight] : [set.onLight, set.monoOnLight];
+    const hit = order.find((v) => typeof v === "string" && v.length > 0 && kept2(v));
+    if (hit) return hit;
+  }
+  return null;
+}
+function pickSurfaceVariant(baseId, surface, table, ground = null) {
+  if (typeof baseId !== "string" || !baseId) return null;
+  const memberParsed = parseMemberAssetId(baseId);
+  if (memberParsed.member === AUTO_ASSET_MEMBER) {
+    const base2 = memberParsed.baseId;
+    if (base2.includes("?") || base2.includes("://")) return null;
+    const picked = table.logos.memberMarks ? memberMarkForGround({ id: "", label: "", state: "current", marks: table.logos.memberMarks }, surface) : null;
+    return picked ?? base2;
+  }
+  const parsed = parseThemedAssetId(baseId);
+  const base = parsed.theme === AUTO_ASSET_THEME ? parsed.baseId : baseId;
+  if (base.includes("?") || base.includes("://")) return null;
+  if (isLogo(base, table)) {
+    if (!table.variesByBackground) return base;
+    return pickLogo(base, surface, table, ground);
+  }
+  const theme = table.icons[surface];
+  return theme ? `${base}?theme=${theme}` : null;
+}
+function applySurfaceRuleToLogoSet(logos, table) {
+  const rule = table.logos.rule;
+  if (!rule) return { ...logos };
+  const out = { ...logos };
+  const restate = (slot, surface, mono) => {
+    const current = logos[slot];
+    const reference3 = current ?? logos.onLight ?? logos.onDark ?? logos.monoOnLight ?? logos.monoOnDark;
+    if (!reference3) return;
+    const list4 = surface === "dark" ? rule.dark : rule.light;
+    const oriented = list4.filter((id5) => sameOrientation(id5, reference3, table));
+    const hit = mono ? oriented.find((id5) => isMonoLogo(id5, table)) : oriented[0];
+    if (hit && (current !== void 0 || !mono)) out[slot] = hit;
+  };
+  restate("onLight", "light", false);
+  restate("onDark", "dark", false);
+  restate("monoOnLight", "light", true);
+  restate("monoOnDark", "dark", true);
+  return out;
+}
+function logoSetInBrandOrder(logos, doc) {
+  if (!record6(doc)) return { ...logos };
+  let tokens3 = null;
+  try {
+    tokens3 = createTokenSet(doc);
+  } catch {
+    tokens3 = null;
+  }
+  return applySurfaceRuleToLogoSet(logos, buildSurfaceVariantTable({ tokens: tokens3, rules: brandRulesOfTokenDocument(doc) }));
+}
+function planSurfaceVariants(rows3, canvas, table, resolveColour) {
+  const f = fieldsOf(canvas);
+  const out = [];
+  rows3.forEach((row, index2) => {
+    if (!record6(row)) return;
+    const authored = designImageId(row[f.image]);
+    if (!isSurfaceAutoId(authored) && !isMemberAutoId(authored)) return;
+    const ground = groundUnderDesignLayer(rows3, index2, canvas, resolveColour);
+    const surface = ground?.surface ?? null;
+    out.push({ index: index2, authored, surface, id: ground ? pickSurfaceVariant(authored, ground.surface, table, ground.colour) : null });
+  });
+  return out;
+}
+var SURFACE_COVER_SHARE, record6, strings, num, LOGO_TOKEN_PREFIX, REVERSE, isMonoTreatment, isReverseTreatment, BRAND_TOKEN_VAR, BRAND_SLOT_VAR, isFrame, hidden;
+var init_surface_variant = __esm({
+  "engine/src/surface-variant.ts"() {
+    "use strict";
+    init_logo_variant();
+    init_icon_theme();
+    init_css_color();
+    init_gradient_spec();
+    init_tokens2();
+    init_token_ext();
+    init_asset_modifiers();
+    init_brand_members();
+    init_token_axes();
+    init_token_selection();
+    SURFACE_COVER_SHARE = 0.9;
+    record6 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    strings = (v) => Array.isArray(v) ? v.filter((s) => typeof s === "string" && s.length > 0) : [];
+    num = (v, fallback) => {
+      const n7 = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN;
+      return Number.isFinite(n7) ? n7 : fallback;
+    };
+    LOGO_TOKEN_PREFIX = "asset.logo.";
+    REVERSE = "-reverse";
+    isMonoTreatment = (t) => t === "mono" || t.startsWith("mono-");
+    isReverseTreatment = (t) => t.endsWith(REVERSE) || t === "reverse";
+    BRAND_TOKEN_VAR = /^var\(\s*--brand-token-([0-9a-f]+)\s*(?:,\s*([\s\S]*))?\)$/i;
+    BRAND_SLOT_VAR = /^var\(\s*--brand-([a-z][a-z-]*)\s*(?:,\s*([\s\S]*))?\)$/i;
+    isFrame = (row, f) => row.kind === f.frameKind;
+    hidden = (row, f) => row[f.hidden] === true || row[f.hidden] === "true";
+  }
+});
+
+// engine/src/brand-relations.ts
+function isSurfaceGround(value2) {
+  return BRAND_RELATION_SURFACE_GROUNDS.includes(value2);
+}
+function normaliseRelationGround(value2) {
+  if (typeof value2 !== "string") return null;
+  const trimmed = value2.trim().toLowerCase();
+  if (isSurfaceGround(trimmed)) return trimmed;
+  if (HEX63.test(trimmed)) return trimmed;
+  return null;
+}
+function readRelation(value2) {
+  if (typeof value2 !== "string") return null;
+  const trimmed = value2.trim();
+  return trimmed.length > 0 && trimmed.length <= 160 ? trimmed : null;
+}
+function savedRelation(values) {
+  return record7(values) && Object.hasOwn(values, "__relation") ? readRelation(values.__relation) : null;
+}
+function brandRelationsReading(value2, opts = {}) {
+  if (value2 === void 0) return { state: "absent", relations: [], problems: [] };
+  const problems = [];
+  const fail6 = (pointer3, message2) => {
+    problems.push({ pointer: pointer3, message: `${pointer3}: ${message2}` });
+  };
+  if (!Array.isArray(value2)) {
+    return {
+      state: "unreadable",
+      relations: [],
+      problems: [{ pointer: "/relations", message: "/relations: Expected a list of relations." }]
+    };
+  }
+  if (value2.length > BRAND_RELATIONS_MAX) {
+    fail6("/relations", `Expected at most ${BRAND_RELATIONS_MAX} relations.`);
+  }
+  const parsed = [];
+  const seenIds = /* @__PURE__ */ new Set();
+  value2.slice(0, BRAND_RELATIONS_MAX).forEach((raw, i) => {
+    const path = `/relations/${i}`;
+    if (!record7(raw)) {
+      fail6(path, "Expected a relation object.");
+      return;
+    }
+    if (!nonBlank(raw.id, 160)) {
+      fail6(`${path}/id`, "Expected a nonblank relation id of at most 160 characters.");
+    } else if (seenIds.has(raw.id)) {
+      fail6(`${path}/id`, `Duplicate relation id "${raw.id}".`);
+    } else {
+      seenIds.add(raw.id);
+    }
+    if (!nonBlank(raw.label, 500)) {
+      fail6(`${path}/label`, "Expected a nonblank relation label of at most 500 characters.");
+    }
+    if (!BRAND_RELATION_ROLES.includes(raw.role)) {
+      fail6(`${path}/role`, `Expected ${BRAND_RELATION_ROLES.join(", ")}.`);
+    }
+    let normalisedMarks;
+    if (raw.marks !== void 0) {
+      if (!Array.isArray(raw.marks)) {
+        fail6(`${path}/marks`, "Expected a list of relation marks.");
+      } else {
+        if (raw.marks.length > BRAND_RELATION_MARKS_MAX) {
+          fail6(`${path}/marks`, `Expected at most ${BRAND_RELATION_MARKS_MAX} marks per relation.`);
+        }
+        normalisedMarks = [];
+        raw.marks.slice(0, BRAND_RELATION_MARKS_MAX).forEach((mark, j) => {
+          const mPath = `${path}/marks/${j}`;
+          if (!record7(mark)) {
+            fail6(mPath, "Expected a mark object with asset and grounds.");
+            return;
+          }
+          if (!nonBlank(mark.asset, 500)) {
+            fail6(`${mPath}/asset`, "Expected a nonblank mark asset id.");
+          }
+          if (!Array.isArray(mark.grounds) || mark.grounds.length === 0) {
+            fail6(`${mPath}/grounds`, "Expected a non-empty list of allowed grounds.");
+          } else {
+            if (mark.grounds.length > BRAND_RELATION_GROUNDS_MAX) {
+              fail6(`${mPath}/grounds`, `Expected at most ${BRAND_RELATION_GROUNDS_MAX} grounds.`);
+            }
+            const grounds = [];
+            mark.grounds.slice(0, BRAND_RELATION_GROUNDS_MAX).forEach((g2, k) => {
+              const norm2 = normaliseRelationGround(g2);
+              if (!norm2) {
+                fail6(`${mPath}/grounds/${k}`, "Expected light, dark, photo or a six-digit hex colour (#rrggbb).");
+              } else {
+                grounds.push(norm2);
+              }
+            });
+            if (typeof mark.asset === "string") {
+              normalisedMarks.push({ asset: mark.asset.trim(), grounds });
+            }
+          }
+        });
+      }
+    }
+    if (raw.line !== void 0) {
+      if (typeof raw.line !== "string") fail6(`${path}/line`, "Expected a string.");
+      else if (raw.line.length > BRAND_RELATION_LINE_MAX) {
+        fail6(`${path}/line`, `Expected at most ${BRAND_RELATION_LINE_MAX} characters.`);
+      }
+    }
+    if (raw.place !== void 0 && !BRAND_RELATION_PLACES.includes(raw.place)) {
+      fail6(`${path}/place`, `Expected ${BRAND_RELATION_PLACES.join(", ")}.`);
+    }
+    if (raw.communications !== void 0) {
+      if (!Array.isArray(raw.communications)) {
+        fail6(`${path}/communications`, "Expected a list of communication ids.");
+      } else {
+        if (raw.communications.length > BRAND_RELATION_COMMUNICATIONS_MAX) {
+          fail6(`${path}/communications`, `Expected at most ${BRAND_RELATION_COMMUNICATIONS_MAX} communication ids.`);
+        }
+        raw.communications.forEach((comm, j) => {
+          if (!nonBlank(comm, 160)) fail6(`${path}/communications/${j}`, "Expected a nonblank communication id.");
+        });
+      }
+    }
+    if (raw.kit !== void 0 && raw.kit !== null && !nonBlank(raw.kit, 500)) {
+      fail6(`${path}/kit`, "Expected a nonblank kit id or null.");
+    }
+    if (raw.terms !== void 0 && raw.terms !== null) {
+      if (!record7(raw.terms)) {
+        fail6(`${path}/terms`, "Expected a terms object or null.");
+      } else {
+        if (raw.terms.minHeight !== void 0) {
+          if (!record7(raw.terms.minHeight)) {
+            fail6(`${path}/terms/minHeight`, "Expected an object with px, mm or pt.");
+          } else {
+            for (const unit2 of ["px", "mm", "pt"]) {
+              const v = raw.terms.minHeight[unit2];
+              if (v !== void 0 && (typeof v !== "number" || !Number.isFinite(v) || v <= 0)) {
+                fail6(`${path}/terms/minHeight/${unit2}`, "Expected a positive finite number.");
+              }
+            }
+          }
+        }
+        if (raw.terms.clearSpace !== void 0) {
+          const cs = raw.terms.clearSpace;
+          if (typeof cs !== "number" || !Number.isFinite(cs) || cs < 0) {
+            fail6(`${path}/terms/clearSpace`, "Expected a non-negative finite number.");
+          }
+        }
+      }
+    }
+    const cloned = structuredClone(raw);
+    if (normalisedMarks) cloned.marks = normalisedMarks;
+    cloned.role = raw.role;
+    if (raw.place !== void 0) cloned.place = raw.place;
+    parsed.push(cloned);
+  });
+  if (opts.doc !== void 0 && record7(opts.doc)) {
+    const commReading = communicationsOf(opts.doc);
+    const commIds = commReading.state === "readable" ? new Set(commReading.communications.map((c) => c.id)) : null;
+    if (commIds) {
+      parsed.forEach((rel, i) => {
+        if (!Array.isArray(rel.communications)) return;
+        rel.communications.forEach((comm, j) => {
+          if (typeof comm === "string" && comm !== "*" && !commIds.has(comm)) {
+            fail6(`/relations/${i}/communications/${j}`, `Unknown communication kind "${comm}".`);
+          }
+        });
+      });
+    }
+  }
+  return problems.length ? { state: "unreadable", relations: [], problems } : { state: "readable", relations: parsed, problems: [] };
+}
+function brandRelationsOf(doc) {
+  const ext = record7(doc) && record7(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
+  return brandRelationsReading(record7(ext) ? ext.relations : void 0, { doc });
+}
+function findBrandRelation(doc, id5) {
+  const clean2 = readRelation(id5);
+  if (!clean2) return null;
+  const reading = brandRelationsOf(doc);
+  if (reading.state !== "readable") return null;
+  return reading.relations.find((r5) => r5.id === clean2) ?? null;
+}
+function groundMatchesAllowed(ground, allowed, tolerance = RELATION_GROUND_TOLERANCE) {
+  const actualRgb = ground.colour ? parseColorToSrgb8(ground.colour) : null;
+  for (const raw of allowed) {
+    const entry2 = raw.trim().toLowerCase();
+    if (entry2 === ground.surface) return true;
+    if (HEX63.test(entry2) && actualRgb) {
+      const targetRgb = parseColorToSrgb8(entry2);
+      if (!targetRgb) continue;
+      const dr = actualRgb[0] - targetRgb[0];
+      const dg = actualRgb[1] - targetRgb[1];
+      const db = actualRgb[2] - targetRgb[2];
+      if (Math.sqrt(dr * dr + dg * dg + db * db) <= tolerance) return true;
+    }
+  }
+  return false;
+}
+function relationMarkForGround(relation, ground, tolerance = RELATION_GROUND_TOLERANCE) {
+  if (!relation?.marks?.length) return null;
+  for (const mark of relation.marks) {
+    if (groundMatchesAllowed(ground, mark.grounds, tolerance)) return mark.asset;
+  }
+  return null;
+}
+function allRelationMarkIds(doc) {
+  const reading = brandRelationsOf(doc);
+  const ids3 = /* @__PURE__ */ new Set();
+  if (reading.state !== "readable") return ids3;
+  for (const rel of reading.relations) {
+    for (const mark of rel.marks ?? []) {
+      if (mark.asset.trim()) ids3.add(stripAssetModifiers(mark.asset.trim()));
+    }
+  }
+  return ids3;
+}
+function relationFieldValue(relation, key2) {
+  if (key2 === "id") return relation.id;
+  if (key2 === "label") return relation.label;
+  if (key2 === "role") return relation.role;
+  if (key2 === "line") return relation.line;
+  if (key2 === "place") return relation.place;
+  if (key2 === "kit") return relation.kit ?? void 0;
+  return void 0;
+}
+function resolveRelationPlaceholders(text14, relation) {
+  if (!text14.includes("{relation.")) return text14;
+  return text14.replace(RELATION_PLACEHOLDER_RE, (full, key2) => {
+    const val = relationFieldValue(relation, key2);
+    return val !== void 0 ? val : full;
+  });
+}
+function checkRelationMarkGrounds(boxes2, doc, opts = {}) {
+  const reading = brandRelationsOf(doc);
+  if (reading.state !== "readable" || !reading.relations.length || !Array.isArray(boxes2)) return [];
+  const markMap = /* @__PURE__ */ new Map();
+  for (const relation of reading.relations) {
+    for (const mark of relation.marks ?? []) {
+      const base = stripAssetModifiers(mark.asset.trim());
+      if (base && !markMap.has(base)) markMap.set(base, { relation, mark });
+    }
+  }
+  if (!markMap.size) return [];
+  const rows3 = boxes2.filter(record7);
+  const tokens3 = createTokenSet(doc, {
+    ...opts.theme ? { theme: opts.theme } : {},
+    ...opts.selection ? { selection: opts.selection } : {}
+  });
+  const readColour = surfaceColourResolver(tokens3);
+  const findings = [];
+  for (let index2 = 0; index2 < rows3.length && index2 < 5e3; index2++) {
+    const row = rows3[index2];
+    if (row.hidden === true || row.hidden === "true") continue;
+    const raw = typeof row.image === "string" ? row.image : record7(row.image) && typeof row.image.id === "string" ? row.image.id : "";
+    if (!raw) continue;
+    const alias = aliasPath(raw);
+    const resolved2 = alias ? tokens3.resolve(alias) : raw;
+    if (typeof resolved2 !== "string") continue;
+    const base = stripAssetModifiers(resolved2);
+    const entry2 = markMap.get(base);
+    if (!entry2) continue;
+    const ground = groundUnderDesignLayer(
+      rows3,
+      index2,
+      opts.background !== void 0 ? { background: opts.background } : {},
+      readColour
+    );
+    if (!ground) continue;
+    if (groundMatchesAllowed(ground, entry2.mark.grounds)) continue;
+    const layerId = typeof row.id === "string" ? row.id : "";
+    const artboardId = typeof row.frame === "string" && row.frame ? row.frame : void 0;
+    const groundDesc = ground.surface === "photo" ? "a photograph" : ground.colour ? `${ground.colour} (${ground.surface})` : `a ${ground.surface} surface`;
+    const alternatives = (entry2.relation.marks ?? []).filter((m2) => groundMatchesAllowed(ground, m2.grounds)).map((m2) => m2.asset);
+    const suggestion = alternatives.length ? ` Use ${alternatives.join(" or ")} instead.` : "";
+    findings.push({
+      ruleId: `relation.${entry2.relation.id}.ground`,
+      kind: "logo-surface",
+      layerId,
+      ...artboardId ? { artboardId } : {},
+      field: "image",
+      value: base,
+      expected: alternatives.length ? alternatives.join(", ") : entry2.mark.grounds.join(", "),
+      message: `${entry2.relation.label} mark "${base}" is placed on ${groundDesc}, outside its allowed grounds (${entry2.mark.grounds.join(", ")}).${suggestion}`,
+      requirement: "advisory"
+    });
+  }
+  return findings;
+}
+function relationFromPartnerKit(kit) {
+  if (!record7(kit) || typeof kit.id !== "string" || !kit.id.trim() || typeof kit.label !== "string" || !kit.label.trim()) {
+    return null;
+  }
+  const marks = [];
+  if (record7(kit.logos)) {
+    const add4 = (surface, grounds) => {
+      const entry2 = kit.logos[surface];
+      const asset2 = record7(entry2) && typeof entry2.id === "string" ? entry2.id.trim() : "";
+      if (asset2) marks.push({ asset: asset2, grounds });
+    };
+    add4("light", ["light"]);
+    add4("dark", ["dark", "photo"]);
+    add4("mono", ["light", "dark"]);
+    add4("mark", ["light", "dark"]);
+  }
+  const usage = record7(kit.usage) ? kit.usage : null;
+  const line2 = usage && typeof usage.statement === "string" && usage.statement.trim() ? usage.statement.trim().slice(0, BRAND_RELATION_LINE_MAX) : void 0;
+  return {
+    id: kit.id.trim(),
+    label: kit.label.trim(),
+    role: "partner",
+    ...marks.length ? { marks } : {},
+    ...line2 ? { line: line2 } : {},
+    kit: kit.id.trim()
+  };
+}
+function applyDesignRelation(holder, doc, rows3, values, notes, opts) {
+  const raw = holder.$relation !== void 0 ? holder.$relation : doc.$relation;
+  const pointer3 = holder.$relation !== void 0 ? `${opts.at}/$relation` : "/$relation";
+  const docRelation = readRelation(raw);
+  if (raw !== void 0 && !docRelation) {
+    throw new Error(`${pointer3}: expected a nonblank relation id of at most 160 characters.`);
+  }
+  const relationId = readRelation(opts.relation) ?? docRelation;
+  if (!relationId) return;
+  values.__relation = relationId;
+  const brief2 = record7(opts.brief) ? opts.brief : {};
+  const fromTokens = brief2.tokens !== void 0 ? findBrandRelation(brief2.tokens, relationId) : null;
+  const fromKit = opts.relationKit !== void 0 ? relationFromPartnerKit(opts.relationKit) : null;
+  const resolved2 = fromTokens ?? (fromKit && fromKit.id === relationId ? fromKit : null);
+  if (!resolved2) {
+    const code = brief2.tokens !== void 0 || opts.relationKit !== void 0 ? "relation.unknown" : "relation.unchecked";
+    const message2 = code === "relation.unknown" ? `Relation ${JSON.stringify(relationId)} is not declared by this design system or supplied kit.` : "The brand relation could not be checked: no design system token document or kit was supplied.";
+    notes.push({ path: pointer3, code, message: message2 });
+    return;
+  }
+  const pickMark = (surface) => {
+    if (!resolved2.marks?.length) return null;
+    if (surface === "light" || surface === "dark" || surface === "photo") {
+      const hit = resolved2.marks.find((m2) => m2.grounds.includes(surface));
+      if (hit) return hit.asset;
+    }
+    if (surface === "mono") {
+      const hit = resolved2.marks.find((m2) => m2.asset.endsWith("/mono"));
+      if (hit) return hit.asset;
+    }
+    return resolved2.marks[0].asset;
+  };
+  for (let i = 0; i < rows3.length; i++) {
+    const row = rows3[i];
+    let next2 = null;
+    if (typeof row.text === "string" && row.text.includes("{relation.")) {
+      const replaced = resolveRelationPlaceholders(row.text, resolved2);
+      if (replaced !== row.text) next2 = { ...row, text: replaced };
+    }
+    if (typeof row.image === "string" && row.image.startsWith("{relation.mark")) {
+      const match = /^\{relation\.mark(?:\.(light|dark|photo|mono))?\}$/.exec(row.image.trim());
+      if (match) {
+        const mark = pickMark(match[1]);
+        if (mark) next2 = { ...next2 ?? row, image: mark };
+      }
+    }
+    if (next2) rows3[i] = next2;
+  }
+}
+var BRAND_RELATIONS_MAX, BRAND_RELATION_MARKS_MAX, BRAND_RELATION_LINE_MAX, BRAND_RELATION_GROUNDS_MAX, BRAND_RELATION_COMMUNICATIONS_MAX, BRAND_RELATION_ROLES, BRAND_RELATION_PLACES, BRAND_RELATION_SURFACE_GROUNDS, RELATION_GROUND_TOLERANCE, record7, nonBlank, HEX63, RELATION_PLACEHOLDER_RE;
+var init_brand_relations = __esm({
+  "engine/src/brand-relations.ts"() {
+    "use strict";
+    init_token_ext();
+    init_communications();
+    init_css_color();
+    init_tokens2();
+    init_asset_modifiers();
+    init_surface_variant();
+    BRAND_RELATIONS_MAX = 32;
+    BRAND_RELATION_MARKS_MAX = 8;
+    BRAND_RELATION_LINE_MAX = 200;
+    BRAND_RELATION_GROUNDS_MAX = 32;
+    BRAND_RELATION_COMMUNICATIONS_MAX = 64;
+    BRAND_RELATION_ROLES = ["parent", "endorser", "funder", "partner"];
+    BRAND_RELATION_PLACES = ["after-line", "beside", "foot"];
+    BRAND_RELATION_SURFACE_GROUNDS = ["light", "dark", "photo"];
+    RELATION_GROUND_TOLERANCE = 18;
+    record7 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    nonBlank = (value2, max) => typeof value2 === "string" && value2.length > 0 && value2.length <= max && /\S/.test(value2);
+    HEX63 = /^#[0-9a-f]{6}$/i;
+    RELATION_PLACEHOLDER_RE = /\{relation\.([a-zA-Z0-9_-]{1,64})\}/g;
+  }
+});
+
 // engine/src/brand-members.ts
 function isValidIsoDate(value2) {
   if (typeof value2 !== "string") return false;
@@ -12509,11 +13656,11 @@ function brandMembersReading(value2, opts = {}) {
   const indexById = /* @__PURE__ */ new Map();
   value2.slice(0, BRAND_MEMBERS_MAX).forEach((raw, i) => {
     const path = `/members/${i}`;
-    if (!record6(raw)) {
+    if (!record8(raw)) {
       fail6(path, "Expected a member object.");
       return;
     }
-    if (!nonBlank(raw.id, 160)) {
+    if (!nonBlank2(raw.id, 160)) {
       fail6(`${path}/id`, "Expected a nonblank member id of at most 160 characters.");
     } else if (seenIds.has(raw.id)) {
       fail6(`${path}/id`, `Duplicate member id "${raw.id}".`);
@@ -12521,10 +13668,10 @@ function brandMembersReading(value2, opts = {}) {
       seenIds.add(raw.id);
       indexById.set(raw.id, i);
     }
-    if (!nonBlank(raw.label, 500)) {
+    if (!nonBlank2(raw.label, 500)) {
       fail6(`${path}/label`, "Expected a nonblank member label of at most 500 characters.");
     }
-    if (raw.kind !== void 0 && !nonBlank(raw.kind, 160)) {
+    if (raw.kind !== void 0 && !nonBlank2(raw.kind, 160)) {
       fail6(`${path}/kind`, "Expected a nonblank kind of at most 160 characters.");
     }
     const state = raw.state === void 0 ? "current" : raw.state;
@@ -12536,30 +13683,30 @@ function brandMembersReading(value2, opts = {}) {
       else if (raw.line.length > BRAND_MEMBER_LINE_MAX) fail6(`${path}/line`, `Expected at most ${BRAND_MEMBER_LINE_MAX} characters.`);
     }
     if (raw.selection !== void 0) {
-      if (!record6(raw.selection)) {
+      if (!record8(raw.selection)) {
         fail6(`${path}/selection`, "Expected an object of theme group choices.");
       } else {
         const entries = Object.entries(raw.selection);
         if (entries.length > BRAND_MEMBER_SELECTION_MAX) fail6(`${path}/selection`, `Expected at most ${BRAND_MEMBER_SELECTION_MAX} theme choices.`);
         for (const [group, choice3] of entries) {
-          if (!nonBlank(choice3, 160)) fail6(`${path}/selection/${seg2(group)}`, "Expected a nonblank theme choice id.");
+          if (!nonBlank2(choice3, 160)) fail6(`${path}/selection/${seg2(group)}`, "Expected a nonblank theme choice id.");
         }
       }
     }
     if (raw.marks !== void 0) {
-      if (!record6(raw.marks)) {
+      if (!record8(raw.marks)) {
         fail6(`${path}/marks`, "Expected an object of mark asset ids keyed by ground.");
       } else {
         const entries = Object.entries(raw.marks);
         if (entries.length > BRAND_MEMBER_MARKS_MAX) fail6(`${path}/marks`, `Expected at most ${BRAND_MEMBER_MARKS_MAX} marks per member.`);
         for (const [ground, assetId2] of entries) {
-          if (!nonBlank(ground, 64)) fail6(`${path}/marks`, "Expected nonblank ground keys.");
-          if (!nonBlank(assetId2, 500)) fail6(`${path}/marks/${seg2(ground)}`, "Expected a nonblank asset id.");
+          if (!nonBlank2(ground, 64)) fail6(`${path}/marks`, "Expected nonblank ground keys.");
+          if (!nonBlank2(assetId2, 500)) fail6(`${path}/marks/${seg2(ground)}`, "Expected a nonblank asset id.");
         }
       }
     }
     if (raw.fields !== void 0) {
-      if (!record6(raw.fields)) {
+      if (!record8(raw.fields)) {
         fail6(`${path}/fields`, "Expected an object of field values.");
       } else {
         const entries = Object.entries(raw.fields);
@@ -12578,18 +13725,18 @@ function brandMembersReading(value2, opts = {}) {
           fail6(`${path}/communications`, `Expected at most ${BRAND_MEMBER_COMMUNICATIONS_MAX} communication ids.`);
         }
         raw.communications.forEach((comm, j) => {
-          if (!nonBlank(comm, 160)) fail6(`${path}/communications/${j}`, "Expected a nonblank communication id.");
+          if (!nonBlank2(comm, 160)) fail6(`${path}/communications/${j}`, "Expected a nonblank communication id.");
         });
       }
     }
-    if (raw.parent !== void 0 && raw.parent !== null && !nonBlank(raw.parent, 160)) {
+    if (raw.parent !== void 0 && raw.parent !== null && !nonBlank2(raw.parent, 160)) {
       fail6(`${path}/parent`, "Expected a nonblank parent member id or null.");
     }
-    if (raw.replacedBy !== void 0 && raw.replacedBy !== null && !nonBlank(raw.replacedBy, 160)) {
+    if (raw.replacedBy !== void 0 && raw.replacedBy !== null && !nonBlank2(raw.replacedBy, 160)) {
       fail6(`${path}/replacedBy`, "Expected a nonblank replacement member id or null.");
     }
     if (raw.owner !== void 0 && raw.owner !== null) {
-      if (!record6(raw.owner) || !nonBlank(raw.owner.name, 500)) {
+      if (!record8(raw.owner) || !nonBlank2(raw.owner.name, 500)) {
         fail6(`${path}/owner/name`, "Expected a nonblank owner name.");
       }
     }
@@ -12637,14 +13784,14 @@ function brandMembersReading(value2, opts = {}) {
       }
     }
   });
-  if (opts.doc !== void 0 && record6(opts.doc)) {
+  if (opts.doc !== void 0 && record8(opts.doc)) {
     const axes = readTokenAxes(opts.doc).axes;
     const axisByGroup = new Map(axes.map((axis) => [axis.group, axis]));
     const commReading = communicationsOf(opts.doc);
     const commIds = commReading.state === "readable" ? new Set(commReading.communications.map((c) => c.id)) : null;
     parsed.forEach((member, i) => {
       const path = `/members/${i}`;
-      if (record6(member.selection)) {
+      if (record8(member.selection)) {
         for (const [group, choice3] of Object.entries(member.selection)) {
           if (typeof choice3 !== "string" || !choice3) continue;
           const axis = axisByGroup.get(group);
@@ -12667,8 +13814,8 @@ function brandMembersReading(value2, opts = {}) {
   return problems.length ? { state: "unreadable", members: [], problems } : { state: "readable", members: parsed, problems: [] };
 }
 function brandMembersOf(doc) {
-  const ext = record6(doc) && record6(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
-  return brandMembersReading(record6(ext) ? ext.members : void 0, { doc });
+  const ext = record8(doc) && record8(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
+  return brandMembersReading(record8(ext) ? ext.members : void 0, { doc });
 }
 function findBrandMember(doc, id5) {
   const clean2 = readMember(id5);
@@ -12854,9 +14001,9 @@ function checkMemberRules(boxes2, doc, opts = {}) {
       ...opts.selection ? { selection: opts.selection } : {}
     });
     for (const rawRow of boxes2.slice(0, 5e3)) {
-      if (!record6(rawRow)) continue;
+      if (!record8(rawRow)) continue;
       if (rawRow.hidden === true || rawRow.hidden === "true") continue;
-      const rawImage = typeof rawRow.image === "string" ? rawRow.image : record6(rawRow.image) && typeof rawRow.image.id === "string" ? rawRow.image.id : "";
+      const rawImage = typeof rawRow.image === "string" ? rawRow.image : record8(rawRow.image) && typeof rawRow.image.id === "string" ? rawRow.image.id : "";
       if (!rawImage) continue;
       const alias = aliasPath(rawImage);
       const resolved2 = alias ? tokens3.resolve(alias) : rawImage;
@@ -12882,7 +14029,7 @@ function checkMemberRules(boxes2, doc, opts = {}) {
   }
   return findings;
 }
-var BRAND_MEMBERS_MAX, BRAND_MEMBER_MARKS_MAX, BRAND_MEMBER_LINE_MAX, BRAND_MEMBER_FIELDS_MAX, BRAND_MEMBER_COMMUNICATIONS_MAX, BRAND_MEMBER_SELECTION_MAX, BRAND_MEMBER_STATES, record6, nonBlank, seg2, ISO_DATE2, MEMBER_PLACEHOLDER_RE;
+var BRAND_MEMBERS_MAX, BRAND_MEMBER_MARKS_MAX, BRAND_MEMBER_LINE_MAX, BRAND_MEMBER_FIELDS_MAX, BRAND_MEMBER_COMMUNICATIONS_MAX, BRAND_MEMBER_SELECTION_MAX, BRAND_MEMBER_STATES, record8, nonBlank2, seg2, ISO_DATE2, MEMBER_PLACEHOLDER_RE;
 var init_brand_members = __esm({
   "engine/src/brand-members.ts"() {
     "use strict";
@@ -12893,6 +14040,7 @@ var init_brand_members = __esm({
     init_asset_modifiers();
     init_token_selection();
     init_communication_state();
+    init_brand_relations();
     BRAND_MEMBERS_MAX = 256;
     BRAND_MEMBER_MARKS_MAX = 8;
     BRAND_MEMBER_LINE_MAX = 200;
@@ -12900,8 +14048,8 @@ var init_brand_members = __esm({
     BRAND_MEMBER_COMMUNICATIONS_MAX = 64;
     BRAND_MEMBER_SELECTION_MAX = 32;
     BRAND_MEMBER_STATES = ["current", "planned", "retired"];
-    record6 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
-    nonBlank = (value2, max) => typeof value2 === "string" && value2.length > 0 && value2.length <= max && /\S/.test(value2);
+    record8 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    nonBlank2 = (value2, max) => typeof value2 === "string" && value2.length > 0 && value2.length <= max && /\S/.test(value2);
     seg2 = (key2) => key2.replace(/~/g, "~0").replace(/\//g, "~1");
     ISO_DATE2 = /^(\d{4})-(\d{2})-(\d{2})$/;
     MEMBER_PLACEHOLDER_RE = /\{member\.([a-zA-Z0-9_-]{1,64})\}/g;
@@ -12984,16 +14132,16 @@ function withColourway(selection, pick) {
 function nodeAt(root3, path) {
   let node = root3;
   for (const seg7 of path.split(".")) {
-    if (!record7(node) || !Object.hasOwn(node, seg7)) return void 0;
+    if (!record9(node) || !Object.hasOwn(node, seg7)) return void 0;
     node = node[seg7];
   }
-  return record7(node) && "$value" in node ? node : void 0;
+  return record9(node) && "$value" in node ? node : void 0;
 }
 function ensureGroupAt(root3, segs) {
   let node = root3;
   for (const seg7 of segs) {
     if (!isSafeKey(seg7)) throw new Error(`${seg7} cannot name a token group.`);
-    if (!Object.hasOwn(node, seg7) || !record7(node[seg7])) node[seg7] = {};
+    if (!Object.hasOwn(node, seg7) || !record9(node[seg7])) node[seg7] = {};
     node = node[seg7];
   }
   return node;
@@ -13005,8 +14153,8 @@ function setNodeAt(root3, path, value2) {
   ensureGroupAt(root3, segs.slice(0, -1))[leaf] = value2;
 }
 function setOrder(doc) {
-  const keys2 = Object.keys(doc).filter((k) => !k.startsWith("$") && record7(doc[k]));
-  const meta = record7(doc.$metadata) ? doc.$metadata : {};
+  const keys2 = Object.keys(doc).filter((k) => !k.startsWith("$") && record9(doc[k]));
+  const meta = record9(doc.$metadata) ? doc.$metadata : {};
   const order = Array.isArray(meta.tokenSetOrder) ? meta.tokenSetOrder.filter((s) => typeof s === "string" && keys2.includes(s)) : [];
   return [.../* @__PURE__ */ new Set([...order, ...keys2])];
 }
@@ -13078,8 +14226,8 @@ function locateSlot(doc, role, mode3) {
       continue;
     }
     const node = nodeAt(doc[winner], path);
-    const ext = record7(node.$extensions) ? node.$extensions[TOKEN_EXT] : void 0;
-    const carried = record7(ext) ? COLOUR_DATA.filter((k) => ext[k] !== void 0) : [];
+    const ext = record9(node.$extensions) ? node.$extensions[TOKEN_EXT] : void 0;
+    const carried = record9(ext) ? COLOUR_DATA.filter((k) => ext[k] !== void 0) : [];
     if (carried.length) {
       reasons.push(`${path} in the ${option.name} theme carries its own ${carried.join(" and ")}. Move the colour to a named colour first, so each colourway keeps its own print data.`);
       continue;
@@ -13110,7 +14258,7 @@ function liftRole(next2, role, mode3, colourways) {
     const target2 = colourwayPath(slot.mode, role);
     for (const option of colourways.options) {
       const set = sets.get(option.id);
-      if (!record7(next2[set])) next2[set] = {};
+      if (!record9(next2[set])) next2[set] = {};
       if (!nodeAt(next2[set], target2)) {
         const primitive = { $value: structuredClone(slot.node.$value) };
         if (typeof slot.node.$type === "string") primitive.$type = slot.node.$type;
@@ -13124,17 +14272,17 @@ function liftRole(next2, role, mode3, colourways) {
   return [];
 }
 function annotate(entry2, axis) {
-  if (!record7(entry2.$extensions)) entry2.$extensions = {};
+  if (!record9(entry2.$extensions)) entry2.$extensions = {};
   const ext = entry2.$extensions;
-  if (!record7(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
+  if (!record9(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
   const mine = ext[TOKEN_EXT];
-  mine.axis = { ...record7(mine.axis) ? mine.axis : {}, ...axis };
+  mine.axis = { ...record9(mine.axis) ? mine.axis : {}, ...axis };
 }
 function themeIds(doc) {
   return new Set(themeEntries(doc).flatMap((t) => [t.id, t.name].filter((v) => typeof v === "string")));
 }
 function liftToColourways(doc, opts = {}) {
-  if (!record7(doc) || !Array.isArray(doc.$themes) || !doc.$themes.length) return { ok: false, reasons: ["Colourways need a design system with light and dark themes."] };
+  if (!record9(doc) || !Array.isArray(doc.$themes) || !doc.$themes.length) return { ok: false, reasons: ["Colourways need a design system with light and dark themes."] };
   const { axes } = readTokenAxes(doc);
   if (axisOfKind(axes, "colourway")) return { ok: true, doc: structuredClone(doc) };
   const unsafe = unsafeThemeIds(axes);
@@ -13154,7 +14302,7 @@ function liftToColourways(doc, opts = {}) {
   const canonical3 = { id: id5, name, group: COLOURWAY_GROUP, selectedTokenSets: { [set]: "enabled" } };
   annotate(canonical3, { kind: "colourway", canonical: true });
   next2.$themes.push(canonical3);
-  if (record7(next2.$metadata) && Array.isArray(next2.$metadata.tokenSetOrder)) next2.$metadata.tokenSetOrder = [...next2.$metadata.tokenSetOrder, set];
+  if (record9(next2.$metadata) && Array.isArray(next2.$metadata.tokenSetOrder)) next2.$metadata.tokenSetOrder = [...next2.$metadata.tokenSetOrder, set];
   const colourways = { group: COLOURWAY_GROUP, kind: "colourway", canonical: id5, rotation: null, options: [{ id: id5, name, canonical: true }] };
   const lifting = opts.surface ? [...COLOURWAY_ROLES, "surface"] : [...COLOURWAY_ROLES];
   const reasons = lifting.flatMap((role) => liftRole(next2, role, mode3, colourways));
@@ -13170,26 +14318,26 @@ function colourwayLinkOf(value2) {
 function colourwayLeaves(set, mode3) {
   let node = set;
   for (const seg7 of ["color", "colourway", mode3]) {
-    if (!record7(node) || !Object.hasOwn(node, seg7)) return [];
+    if (!record9(node) || !Object.hasOwn(node, seg7)) return [];
     node = node[seg7];
   }
-  if (!record7(node)) return [];
+  if (!record9(node)) return [];
   const group = node;
-  return Object.keys(group).filter((k) => !k.startsWith("$") && isSafeKey(k) && record7(group[k]) && "$value" in group[k]);
+  return Object.keys(group).filter((k) => !k.startsWith("$") && isSafeKey(k) && record9(group[k]) && "$value" in group[k]);
 }
 function colourRoleMarkOf(node) {
-  const ext = record7(node) && record7(node.$extensions) ? node.$extensions[TOKEN_EXT] : void 0;
-  return record7(ext) && record7(ext.colourRole) ? ext.colourRole : null;
+  const ext = record9(node) && record9(node.$extensions) ? node.$extensions[TOKEN_EXT] : void 0;
+  return record9(ext) && record9(ext.colourRole) ? ext.colourRole : null;
 }
 function setColourRoleMark(node, mark) {
   if (mark) {
-    if (!record7(node.$extensions)) node.$extensions = {};
+    if (!record9(node.$extensions)) node.$extensions = {};
     const ext = node.$extensions;
-    if (!record7(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
+    if (!record9(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
     ext[TOKEN_EXT].colourRole = mark;
     return;
   }
-  if (!record7(node.$extensions) || !record7(node.$extensions[TOKEN_EXT])) return;
+  if (!record9(node.$extensions) || !record9(node.$extensions[TOKEN_EXT])) return;
   const vendor = node.$extensions[TOKEN_EXT];
   delete vendor.colourRole;
   if (!Object.keys(vendor).length) delete node.$extensions[TOKEN_EXT];
@@ -13271,7 +14419,7 @@ function addColourway(doc, opts) {
     if (roleReasons.length) return { ok: false, reasons: roleReasons };
   }
   const set = colourwaySetName(opts.id);
-  if (record7(next2[set])) return { ok: false, reasons: [`The design system already has a token set called ${set}.`] };
+  if (record9(next2[set])) return { ok: false, reasons: [`The design system already has a token set called ${set}.`] };
   const body = { color: { $type: "color", colourway: {} } };
   const given2 = /* @__PURE__ */ new Set();
   for (const option of mode3.options) {
@@ -13323,7 +14471,7 @@ function addColourway(doc, opts) {
   const entry2 = { id: opts.id, name: opts.name.trim(), group: colourways.group, selectedTokenSets: { [set]: "enabled" } };
   annotate(entry2, { kind: "colourway" });
   next2.$themes.push(entry2);
-  if (record7(next2.$metadata) && Array.isArray(next2.$metadata.tokenSetOrder)) next2.$metadata.tokenSetOrder = [...next2.$metadata.tokenSetOrder, set];
+  if (record9(next2.$metadata) && Array.isArray(next2.$metadata.tokenSetOrder)) next2.$metadata.tokenSetOrder = [...next2.$metadata.tokenSetOrder, set];
   refreshOnColoursIn(next2, set, colourways.group, opts.id, mode3, given2);
   const changed = unchanged(before, next2, selections2, "Adding this colourway");
   if (changed.length) return { ok: false, reasons: changed };
@@ -13382,7 +14530,7 @@ function everySelection(axes) {
   return combos;
 }
 function editable(doc, encoded2) {
-  if (!record7(doc)) return { reasons: ["This design system has no colourways yet."] };
+  if (!record9(doc)) return { reasons: ["This design system has no colourways yet."] };
   const { axes } = readTokenAxes(doc);
   const colourways = axisOfKind(axes, "colourway");
   if (!colourways) return { reasons: ["This design system has no colourways yet."] };
@@ -13406,7 +14554,7 @@ function placeEntries(doc, group, order) {
   const list4 = doc.$themes;
   const firsts = /* @__PURE__ */ new Map();
   list4.forEach((t, i) => {
-    if (!record7(t) || groupOf(t) !== group) return;
+    if (!record9(t) || groupOf(t) !== group) return;
     const id5 = optionIdOf(t);
     if (id5 && !firsts.has(id5)) firsts.set(id5, i);
   });
@@ -13431,7 +14579,7 @@ function renameColourway(doc, id5, name) {
   const oldName = typeof entry2.name === "string" ? entry2.name : id5;
   if (typeof entry2.id !== "string") entry2.id = id5;
   entry2.name = name.trim();
-  const meta = record7(next2.$metadata) ? next2.$metadata : null;
+  const meta = record9(next2.$metadata) ? next2.$metadata : null;
   if (meta && Array.isArray(meta.activeThemes) && oldName !== id5) {
     const group = colourways.group;
     meta.activeThemes = meta.activeThemes.map((t) => t === oldName ? id5 : t === `${group}/${oldName}` ? `${group}/${id5}` : t);
@@ -13458,12 +14606,12 @@ function setCanonicalColourway(doc, id5) {
   for (const entry2 of themeEntries(next2)) {
     if (groupOf(entry2) !== colourways.group) continue;
     const mine = optionIdOf(entry2) === id5;
-    const axis = record7(entry2.$extensions) && record7(entry2.$extensions[TOKEN_EXT]) ? entry2.$extensions[TOKEN_EXT].axis : void 0;
+    const axis = record9(entry2.$extensions) && record9(entry2.$extensions[TOKEN_EXT]) ? entry2.$extensions[TOKEN_EXT].axis : void 0;
     if (mine) axisAnnotation(entry2).canonical = true;
-    else if (record7(axis)) delete axis.canonical;
+    else if (record9(axis)) delete axis.canonical;
   }
-  const root3 = record7(next2.$extensions) && record7(next2.$extensions[TOKEN_EXT]) ? next2.$extensions[TOKEN_EXT].themeAxes : void 0;
-  if (record7(root3) && record7(root3[colourways.group]) && typeof root3[colourways.group].canonical === "string") root3[colourways.group].canonical = id5;
+  const root3 = record9(next2.$extensions) && record9(next2.$extensions[TOKEN_EXT]) ? next2.$extensions[TOKEN_EXT].themeAxes : void 0;
+  if (record9(root3) && record9(root3[colourways.group]) && typeof root3[colourways.group].canonical === "string") root3[colourways.group].canonical = id5;
   placeEntries(next2, colourways.group, [id5, ...colourways.options.map((o) => o.id).filter((o) => o !== id5)]);
   return checked(doc, next2, axes, "Choosing the canonical colourway");
 }
@@ -13478,13 +14626,13 @@ function removeColourway(doc, id5) {
   const entry2 = entryOf(next2, colourways.group, id5);
   next2.$themes = next2.$themes.filter((t) => t !== entry2);
   const shared = themeEntries(next2).some((t) => enabledSets(t).includes(set));
-  const meta = record7(next2.$metadata) ? next2.$metadata : null;
+  const meta = record9(next2.$metadata) ? next2.$metadata : null;
   if (!shared) {
     delete next2[set];
     if (meta && Array.isArray(meta.tokenSetOrder)) meta.tokenSetOrder = meta.tokenSetOrder.filter((s) => s !== set);
     if (meta && Array.isArray(meta.activeSets)) meta.activeSets = meta.activeSets.filter((s) => s !== set);
   }
-  if (meta && record7(meta.activeThemeSelection) && meta.activeThemeSelection[colourways.group] === id5) delete meta.activeThemeSelection[colourways.group];
+  if (meta && record9(meta.activeThemeSelection) && meta.activeThemeSelection[colourways.group] === id5) delete meta.activeThemeSelection[colourways.group];
   if (meta && Array.isArray(meta.activeThemes)) {
     const names = /* @__PURE__ */ new Set([id5, option.name, `${colourways.group}/${id5}`, `${colourways.group}/${option.name}`]);
     meta.activeThemes = meta.activeThemes.filter((t) => !(typeof t === "string" && names.has(t)));
@@ -13500,9 +14648,9 @@ function duplicateColourway(doc, id5, opts) {
   const reasons = [...idReasons(next2, opts.id), ...nameReasons(next2, colourways.group, opts.name)];
   if (reasons.length) return { ok: false, reasons };
   const set = colourwaySetName(opts.id);
-  if (record7(next2[set])) return { ok: false, reasons: [`The design system already has a token set called ${set}.`] };
+  if (record9(next2[set])) return { ok: false, reasons: [`The design system already has a token set called ${set}.`] };
   const source = next2[colourwaySetOf(next2, colourways, id5)];
-  next2[set] = record7(source) ? structuredClone(source) : {};
+  next2[set] = record9(source) ? structuredClone(source) : {};
   const canonicalSet = colourwaySetOf(next2, colourways, colourways.canonical);
   for (const look3 of mode3.options) {
     for (const name of colourwayLeaves(next2[canonicalSet], look3.id)) {
@@ -13516,7 +14664,7 @@ function duplicateColourway(doc, id5, opts) {
   const entry2 = { id: opts.id, name: opts.name.trim(), group: colourways.group, selectedTokenSets: { [set]: "enabled" } };
   annotate(entry2, { kind: "colourway" });
   next2.$themes.push(entry2);
-  if (record7(next2.$metadata) && Array.isArray(next2.$metadata.tokenSetOrder)) next2.$metadata.tokenSetOrder = [...next2.$metadata.tokenSetOrder, set];
+  if (record9(next2.$metadata) && Array.isArray(next2.$metadata.tokenSetOrder)) next2.$metadata.tokenSetOrder = [...next2.$metadata.tokenSetOrder, set];
   const result = checked(doc, next2, axes, "Copying this colourway");
   if (!result.ok) return result;
   const fresh = { id: opts.id, name: opts.name.trim() };
@@ -13533,7 +14681,7 @@ function colourwaysEditable(doc) {
   return "reasons" in found ? { ok: false, reasons: found.reasons } : { ok: true };
 }
 function colourwayRolesOf(doc) {
-  if (!record7(doc) || !colourwayAxis(doc)) return [];
+  if (!record9(doc) || !colourwayAxis(doc)) return [];
   const mode3 = modeAxis(readTokenAxes(doc).axes);
   if (!mode3) return [];
   const fixed3 = [...COLOURWAY_ROLES, "surface"];
@@ -13545,7 +14693,7 @@ function colourwayRolesOf(doc) {
       if (linked.size >= MAX_LINKED_ROLES) break;
       if (key2.startsWith("$") || !isSafeKey(key2) || fixed3.includes(key2)) continue;
       const leaf = semantic[key2];
-      if (record7(leaf) && colourwayLinkOf(leaf.$value)?.role === key2) linked.add(key2);
+      if (record9(leaf) && colourwayLinkOf(leaf.$value)?.role === key2) linked.add(key2);
     }
   }
   const declared = declaredColourRoleIds(doc).flatMap((id5) => [id5, `on-${id5}`]);
@@ -13555,18 +14703,18 @@ function colourwayRolesOf(doc) {
 function groupAt(root3, segs) {
   let node = root3;
   for (const seg7 of segs) {
-    if (!record7(node) || !Object.hasOwn(node, seg7)) return null;
+    if (!record9(node) || !Object.hasOwn(node, seg7)) return null;
     node = node[seg7];
   }
-  return record7(node) ? node : null;
+  return record9(node) ? node : null;
 }
 function declaredColourRoleIds(doc) {
-  const vendor = record7(doc) && record7(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
-  const system = record7(vendor) ? vendor.brandSystem : void 0;
-  const roles = record7(system) && Array.isArray(system.roles) ? system.roles : [];
-  return roles.filter((r5) => record7(r5) && r5.group === COLOUR_ROLE_GROUP && typeof r5.id === "string").map((r5) => r5.id);
+  const vendor = record9(doc) && record9(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
+  const system = record9(vendor) ? vendor.brandSystem : void 0;
+  const roles = record9(system) && Array.isArray(system.roles) ? system.roles : [];
+  return roles.filter((r5) => record9(r5) && r5.group === COLOUR_ROLE_GROUP && typeof r5.id === "string").map((r5) => r5.id);
 }
-var record7, COLOURWAY_GROUP, COLOUR_ROLE_GROUP, COLOURWAY_ROLES, colourwaySetName, colourwayPath, COLOURWAY_ID, nonNegativeIndex, COLOUR_DATA, MAX_CHECKED_SELECTIONS, UNSAFE_KEYS, isSafeKey, enabledSets, groupOf, optionIdOf, themeEntries, unsafeThemeIds, tooMany, usableColour, ownValue, MAX_COLOURWAY_NAME, FOREIGN_ENCODING, entryOf, MAX_LINKED_ROLES;
+var record9, COLOURWAY_GROUP, COLOUR_ROLE_GROUP, COLOURWAY_ROLES, colourwaySetName, colourwayPath, COLOURWAY_ID, nonNegativeIndex, COLOUR_DATA, MAX_CHECKED_SELECTIONS, UNSAFE_KEYS, isSafeKey, enabledSets, groupOf, optionIdOf, themeEntries, unsafeThemeIds, tooMany, usableColour, ownValue, MAX_COLOURWAY_NAME, FOREIGN_ENCODING, entryOf, MAX_LINKED_ROLES;
 var init_colourway = __esm({
   "engine/src/colourway.ts"() {
     "use strict";
@@ -13576,7 +14724,7 @@ var init_colourway = __esm({
     init_token_ext();
     init_token_axes();
     init_token_selection();
-    record7 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record9 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     COLOURWAY_GROUP = "colourway";
     COLOUR_ROLE_GROUP = "colourway";
     COLOURWAY_ROLES = Object.freeze(["primary", "on-primary", "secondary"]);
@@ -13588,10 +14736,10 @@ var init_colourway = __esm({
     MAX_CHECKED_SELECTIONS = 256;
     UNSAFE_KEYS = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
     isSafeKey = (key2) => !UNSAFE_KEYS.has(key2);
-    enabledSets = (raw) => record7(raw.selectedTokenSets) ? Object.entries(raw.selectedTokenSets).filter(([, status]) => status && status !== "disabled").map(([set]) => set) : [];
+    enabledSets = (raw) => record9(raw.selectedTokenSets) ? Object.entries(raw.selectedTokenSets).filter(([, status]) => status && status !== "disabled").map(([set]) => set) : [];
     groupOf = (t) => typeof t.group === "string" ? t.group : "";
     optionIdOf = (t) => typeof t.id === "string" ? t.id : typeof t.name === "string" ? t.name : "";
-    themeEntries = (doc) => Array.isArray(doc.$themes) ? doc.$themes.filter(record7) : [];
+    themeEntries = (doc) => Array.isArray(doc.$themes) ? doc.$themes.filter(record9) : [];
     unsafeThemeIds = (axes) => axes.some((axis) => axis.options.some((option) => !isSafeKey(option.id))) ? ["A theme in this design system has an id Lolly will not use as a key, so its colours cannot be edited."] : [];
     tooMany = (verb) => [`The design system has more than ${MAX_CHECKED_SELECTIONS} combinations of themes, so ${verb} cannot check that nothing changes.`];
     usableColour = (v) => typeof v === "string" && (isAlias(v) || parseColor(v) !== null);
@@ -13850,7 +14998,7 @@ var RIGHTS_RULES_VERSION, NO_CREDIT, CC_BY_CREDIT, REVIEWED, RECOGNISED, PROFILE
 var init_rights_profiles = __esm({
   "engine/src/rights-profiles.ts"() {
     "use strict";
-    RIGHTS_RULES_VERSION = "rights-rules-2026-11-05.1";
+    RIGHTS_RULES_VERSION = "rights-rules-2026-12-04.1";
     NO_CREDIT = {
       creator: false,
       title: false,
@@ -14195,21 +15343,21 @@ function readAssetRightsRecord(value2) {
   if (!value2 || typeof value2 !== "object" || Array.isArray(value2)) return null;
   const works = value2.works;
   if (Array.isArray(works)) return works.length ? readAssetRightsRecord(works[0]) : null;
-  const record66 = value2;
-  if (typeof record66.id !== "string") return null;
-  const creators = Array.isArray(record66.creators) ? record66.creators.filter((party) => !!party && typeof party === "object" && typeof party.name === "string").slice(0, 32) : [];
-  const rights = Array.isArray(record66.rights) ? record66.rights.filter((evidence) => !!evidence && typeof evidence === "object" && typeof evidence.declaration === "string").slice(0, 16) : [];
+  const record67 = value2;
+  if (typeof record67.id !== "string") return null;
+  const creators = Array.isArray(record67.creators) ? record67.creators.filter((party) => !!party && typeof party === "object" && typeof party.name === "string").slice(0, 32) : [];
+  const rights = Array.isArray(record67.rights) ? record67.rights.filter((evidence) => !!evidence && typeof evidence === "object" && typeof evidence.declaration === "string").slice(0, 16) : [];
   return {
-    id: record66.id,
-    ...typeof record66.title === "string" ? { title: record66.title } : {},
+    id: record67.id,
+    ...typeof record67.title === "string" ? { title: record67.title } : {},
     creators,
-    ...typeof record66.sourceUrl === "string" ? { sourceUrl: record66.sourceUrl } : {},
+    ...typeof record67.sourceUrl === "string" ? { sourceUrl: record67.sourceUrl } : {},
     // The two fields a derived file needs to bind the source's exact bytes,
     // kept only in the shape the credential writer accepts.
-    ...typeof record66.revision === "string" && record66.revision.length <= 256 ? { revision: record66.revision } : {},
-    ...typeof record66.sourceHash === "string" && SOURCE_HASH.test(record66.sourceHash) ? { sourceHash: record66.sourceHash } : {},
+    ...typeof record67.revision === "string" && record67.revision.length <= 256 ? { revision: record67.revision } : {},
+    ...typeof record67.sourceHash === "string" && SOURCE_HASH.test(record67.sourceHash) ? { sourceHash: record67.sourceHash } : {},
     rights,
-    ...Array.isArray(record66.grants) ? { grants: readGrants(record66.grants) } : {}
+    ...Array.isArray(record67.grants) ? { grants: readGrants(record67.grants) } : {}
   };
 }
 function readGrants(values) {
@@ -14245,13 +15393,13 @@ function instant(value2, end) {
 function assetUse(meta, { at: at2 } = {}) {
   const now2 = typeof at2 === "string" ? instant(at2, false) : null;
   if (now2 === null) return { usable: true, judged: false };
-  const record66 = readAssetRightsRecord(meta?.rights);
-  const terms2 = (record66?.grants ?? []).filter((grant) => grant.kind === "specific-permission" || grant.kind === "own-work").flatMap((grant) => {
+  const record67 = readAssetRightsRecord(meta?.rights);
+  const terms2 = (record67?.grants ?? []).filter((grant) => grant.kind === "specific-permission" || grant.kind === "own-work").flatMap((grant) => {
     const stamp3 = grant.expires === void 0 ? null : instant(grant.expires, true);
     return stamp3 === null ? [] : [{ until: grant.expires, stamp: stamp3 }];
   }).sort((a, b) => a.stamp - b.stamp || a.until.localeCompare(b.until));
   const term = terms2[0];
-  const holder = record66?.creators.find((party) => party.role === "owner" && party.name.trim())?.name.trim().slice(0, 256);
+  const holder = record67?.creators.find((party) => party.role === "owner" && party.name.trim())?.name.trim().slice(0, 256);
   if (term) return {
     usable: meta?.expired !== true && now2 <= term.stamp,
     judged: true,
@@ -14264,8 +15412,8 @@ function assetUse(meta, { at: at2 } = {}) {
 function assetLicenceDeclaration(meta) {
   const legacy = typeof meta?.license === "string" ? meta.license.trim() : "";
   if (legacy) return legacy;
-  const record66 = readAssetRightsRecord(meta?.rights);
-  const found = record66?.rights.find((evidence) => evidence.status !== "missing" && evidence.status !== "not-applicable" && evidence.declaration.trim());
+  const record67 = readAssetRightsRecord(meta?.rights);
+  const found = record67?.rights.find((evidence) => evidence.status !== "missing" && evidence.status !== "not-applicable" && evidence.declaration.trim());
   return found?.declaration.trim() ?? "";
 }
 function assetRightsNotices(value2) {
@@ -14305,6 +15453,56 @@ function ownerPublished(value2) {
   });
   if (!declared || !owner3 || !grant) return null;
   return { holder: owner3.name.trim().slice(0, OWNER_HOLDER_MAX), terms: grant.scope.trim().slice(0, OWNER_TERMS_MAX) };
+}
+function formatIsoDay(iso) {
+  const m2 = ISO_DAY.exec(iso.trim());
+  if (!m2) return iso.trim();
+  const month = MONTHS[Number(m2[2]) - 1];
+  return month ? `${Number(m2[3])} ${month} ${m2[1]}` : iso.trim();
+}
+function recordedPermission(value2, opts = {}) {
+  if (!value2 || typeof value2 !== "object" || Array.isArray(value2)) return null;
+  const works = value2.works;
+  const work = Array.isArray(works) ? works[0] : value2;
+  if (!work || typeof work !== "object" || Array.isArray(work)) return null;
+  const { creators, rights, grants } = work;
+  if (!Array.isArray(creators) || !Array.isArray(rights) || !Array.isArray(grants)) return null;
+  const declared = rights.slice(0, 16).some((row) => {
+    const evidence = row;
+    return typeof evidence?.declaration === "string" && !!evidence.declaration.trim() && evidence.status !== "missing" && evidence.status !== "not-applicable";
+  });
+  const ownerParty = creators.slice(0, 64).find((party) => {
+    const row = party;
+    return row?.role === "owner" && typeof row.name === "string" && !!row.name.trim();
+  });
+  if (!declared || !ownerParty) return null;
+  const wantedLead = typeof opts.leadBrand === "string" && opts.leadBrand.trim() ? opts.leadBrand.trim() : void 0;
+  const matchGrant = grants.slice(0, 16).find((row) => {
+    const entry2 = row;
+    if (entry2?.kind !== "specific-permission" || entry2.asserted !== true) return false;
+    if (typeof entry2.scope !== "string" || !entry2.scope.trim()) return false;
+    if (!Array.isArray(entry2.recipients) || !entry2.recipients.length) return false;
+    const list4 = entry2.recipients.filter((r5) => typeof r5 === "string" && r5.trim().length > 0).map((r5) => r5.trim());
+    if (!list4.length) return false;
+    return wantedLead ? list4.includes(wantedLead) : true;
+  });
+  if (!matchGrant) return null;
+  const owner3 = ownerParty.name.trim().slice(0, OWNER_HOLDER_MAX);
+  const scope2 = matchGrant.scope.trim().slice(0, OWNER_TERMS_MAX);
+  const recipients = matchGrant.recipients.filter((r5) => typeof r5 === "string" && r5.trim().length > 0).map((r5) => r5.trim());
+  const rawExpires = typeof matchGrant.expires === "string" && ISO_DAY.test(matchGrant.expires.trim()) ? matchGrant.expires.trim().slice(0, 10) : void 0;
+  const expiresLabel = rawExpires ? formatIsoDay(rawExpires) : void 0;
+  const atDay = typeof opts.at === "string" && ISO_DAY.test(opts.at.trim()) ? opts.at.trim().slice(0, 10) : void 0;
+  const lapsed = Boolean(rawExpires && atDay && rawExpires < atDay);
+  const line2 = expiresLabel ? `Used under a permission recorded in this catalog: ${owner3}, ${scope2}, to ${expiresLabel}. Lolly has not checked the permission.` : `Used under a permission recorded in this catalog: ${owner3}, ${scope2}. Lolly has not checked the permission.`;
+  return {
+    owner: owner3,
+    scope: scope2,
+    recipients,
+    ...rawExpires ? { expires: rawExpires, expiresLabel } : {},
+    status: lapsed ? "lapsed" : "active",
+    line: line2
+  };
 }
 function claimsOwnWork(value2) {
   const works = value2 && typeof value2 === "object" ? value2.works : null;
@@ -14379,7 +15577,7 @@ function packCreditsText(carried, heldBack) {
   lines.push("Keep this file with the design when you pass it on.");
   return lines.join("\n");
 }
-var SOURCE_HASH, OWNER_PUBLISHED, OWNER_HOLDER_MAX, OWNER_TERMS_MAX, HOLD_KIND;
+var SOURCE_HASH, OWNER_PUBLISHED, OWNER_HOLDER_MAX, OWNER_TERMS_MAX, MONTHS, ISO_DAY, HOLD_KIND;
 var init_asset_rights = __esm({
   "engine/src/asset-rights.ts"() {
     "use strict";
@@ -14388,6 +15586,8 @@ var init_asset_rights = __esm({
     OWNER_PUBLISHED = "Owner-published, not an open licence";
     OWNER_HOLDER_MAX = 256;
     OWNER_TERMS_MAX = 1024;
+    MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/;
     HOLD_KIND = {
       policy: "deployment policy",
       licence: "licence condition",
@@ -14752,7 +15952,8 @@ function validateDesignTool(d, reserved = []) {
   const owners = /* @__PURE__ */ new Map();
   const choiceOwners = /* @__PURE__ */ new Map();
   const defaultOwners = /* @__PURE__ */ new Map();
-  const checkTarget = (t, owner3, type) => {
+  const guestPartMatches = (part, property4) => part === "mark" ? property4 === "image" : part === "name" || part === "short" ? property4 === "text" : property4 === "fill" || property4 === "fg";
+  const checkTarget = (t, owner3, type, guest = false) => {
     if (!own(DESIGN_PROPERTY_INPUT_TYPES, t.property)) {
       add4("property", "This property cannot be made editable.", owner3, t.layerId);
       return;
@@ -14760,7 +15961,12 @@ function validateDesignTool(d, reserved = []) {
     const layer = variants.get(t.variantId)?.boxes.find((b) => b.id === t.layerId);
     if (!layer) add4("missing-layer", "The linked object was removed. Relink this input.", owner3, t.layerId);
     if (typeof layer?.line === "string" && layer.line && !owner3.startsWith("recipe:")) add4("required-line", "A required line cannot be an editable field.", owner3, t.layerId);
-    if (type && !DESIGN_PROPERTY_INPUT_TYPES[t.property].includes(type)) add4("type", "The input type does not match its property.", owner3, t.layerId);
+    if (guest) {
+      if (!t.guest || !DESIGN_GUEST_PARTS.includes(t.guest) || !guestPartMatches(t.guest, t.property))
+        add4("type", "The guest target does not match its layer property.", owner3, t.layerId);
+    } else if (type && !DESIGN_PROPERTY_INPUT_TYPES[t.property].includes(type)) {
+      add4("type", "The input type does not match its property.", owner3, t.layerId);
+    }
     const prior = owners.get(keyOf(t));
     if (prior && prior !== owner3) add4("ownership", "Two controls change the same property. Choose one owner.", owner3, t.layerId);
     owners.set(keyOf(t), owner3);
@@ -14781,7 +15987,7 @@ function validateDesignTool(d, reserved = []) {
     if (f.image && (i.type !== "asset" || [f.image.minWidth, f.image.minHeight].some((n7) => n7 !== void 0 && (!Number.isInteger(n7) || n7 < 1 || n7 > 32768)) || f.image.formats && (!f.image.formats.length || f.image.formats.some((format) => !["png", "jpeg", "webp", "avif", "svg"].includes(format))))) add4("image-rule", "Choose image formats and positive minimum pixel dimensions.", i.id);
     if (f.common?.source === "profile" && (!["person", "recipient", "presenter"].includes(f.common.subject) || !["firstname", "lastname", "email"].includes(f.common.key))) add4("profile", "Profile prefill is only available for a person\u2019s name or email.", i.id);
     for (const target2 of f.targets) {
-      checkTarget(target2, i.id, i.type);
+      checkTarget(target2, i.id, i.type, !!f.guest);
       if (target2.text && (!(target2.text.min > 0) || !Number.isFinite(target2.text.max) || target2.text.max < target2.text.min)) add4("text-fit", "Review this object\u2019s font-size range.", i.id, target2.layerId);
     }
     if (f.text && (!(f.text.min > 0) || !Number.isFinite(f.text.max) || f.text.min > f.text.max || f.text.maxLines !== void 0 && (!Number.isInteger(f.text.maxLines) || f.text.maxLines < 1))) add4("text-fit", "Set a valid font-size range and line limit.", i.id);
@@ -14865,6 +16071,20 @@ function validateDesignValues(p, values, required = false) {
       if (required && i.required) bad("add a value.");
       continue;
     }
+    if (f.guest) {
+      if (typeof v !== "string" && (!v || typeof v !== "object" || Array.isArray(v))) {
+        bad("choose a guest kit or supply guest values.");
+      } else if (typeof v === "object") {
+        const g2 = v;
+        if (g2.colour?.primary !== void 0 && (typeof g2.colour.primary !== "string" || !/^#[\da-f]{3,8}$/i.test(g2.colour.primary)))
+          bad("choose a valid primary guest colour.");
+        if (g2.colour?.secondary !== void 0 && (typeof g2.colour.secondary !== "string" || !/^#[\da-f]{3,8}$/i.test(g2.colour.secondary)))
+          bad("choose a valid secondary guest colour.");
+      }
+      const guestId = typeof v === "string" ? v : typeof v === "object" && v && "id" in v && typeof v.id === "string" ? v.id : "";
+      if (f.approved?.length && (!guestId || !f.approved.includes(guestId))) bad("choose a designer-approved value.");
+      continue;
+    }
     if (["text", "longtext", "url", "date", "time", "datetime-local"].includes(i.type)) {
       if (typeof v !== "string") bad("enter text.");
       else if (i.maxLength !== void 0 && v.length > i.maxLength) bad(`use up to ${i.maxLength} characters. The full value has been kept.`);
@@ -14891,6 +16111,88 @@ function validateDesignValues(p, values, required = false) {
   }
   return result;
 }
+function parseHexRgb(raw) {
+  if (typeof raw !== "string") return null;
+  const s = raw.trim();
+  const m6 = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})(?:ff)?$/i.exec(s);
+  if (m6) return [parseInt(m6[1], 16), parseInt(m6[2], 16), parseInt(m6[3], 16)];
+  const m3 = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(s);
+  if (m3) return [parseInt(m3[1] + m3[1], 16), parseInt(m3[2] + m3[2], 16), parseInt(m3[3] + m3[3], 16)];
+  return null;
+}
+function relativeLuminance(rgb3) {
+  const lin = (c) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(rgb3[0]) + 0.7152 * lin(rgb3[1]) + 0.0722 * lin(rgb3[2]);
+}
+function guestContrastRatio(a, b) {
+  const ra = parseHexRgb(a), rb = parseHexRgb(b);
+  if (!ra || !rb) return null;
+  const la = relativeLuminance(ra), lb = relativeLuminance(rb);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+function legibleInkOn(bg) {
+  const r5 = guestContrastRatio("#000000", bg);
+  const w = guestContrastRatio("#ffffff", bg);
+  return r5 !== null && w !== null && r5 >= w ? "#000000" : "#ffffff";
+}
+function groundForLayer(variant, box4, property4) {
+  if (property4 === "fg" && parseHexRgb(box4.bg)) return String(box4.bg);
+  const frameId = typeof box4.frame === "string" ? box4.frame : typeof box4.layoutOwner === "string" ? box4.layoutOwner : "";
+  const parent = frameId ? variant.boxes.find((b) => b.id === frameId) : void 0;
+  if (parent && parseHexRgb(parent.bg)) return String(parent.bg);
+  if (parseHexRgb(variant.background)) return variant.background;
+  return null;
+}
+function writeGuestValue(variant, target2, value2, opts) {
+  if (target2.variantId !== variant.id || !target2.guest) return;
+  if (!value2 || typeof value2 !== "object" || Array.isArray(value2)) return;
+  const guest = value2;
+  const box4 = variant.boxes.find((b) => b.id === target2.layerId);
+  if (!box4) return;
+  const part = target2.guest;
+  if (part === "mark") {
+    if (guest.mark !== void 0 && guest.mark !== null && guest.mark !== "") {
+      writeDesignValue(variant, target2, guest.mark);
+    } else if (guest.bare || guest.name || guest.short) {
+      const label6 = guest.short || guest.name || "";
+      const bg = guest.colour?.primary || (typeof box4.bg === "string" && box4.bg ? box4.bg : "#e2e8f0");
+      box4.kind = "text";
+      box4.text = label6;
+      box4.plainText = true;
+      box4.bg = bg;
+      box4.fg = legibleInkOn(bg);
+      box4.align = "center";
+      box4.valign = "middle";
+      delete box4.image;
+    }
+    return;
+  }
+  if (part === "name") {
+    if (guest.name !== void 0) writeDesignValue(variant, target2, guest.name);
+    return;
+  }
+  if (part === "short") {
+    const text14 = guest.short ?? guest.name;
+    if (text14 !== void 0) writeDesignValue(variant, target2, text14);
+    return;
+  }
+  const colour = part === "colour.primary" ? guest.colour?.primary : guest.colour?.secondary;
+  if (!colour) return;
+  writeDesignValue(variant, target2, colour);
+  const ground = groundForLayer(variant, box4, target2.property);
+  const ratio = ground ? guestContrastRatio(colour, ground) : null;
+  if (ratio !== null && ratio < 3 && opts.findings) {
+    opts.findings.push({
+      code: "guest.contrast",
+      inputId: opts.inputId,
+      layerId: target2.layerId,
+      message: `${opts.label || opts.inputId}: guest colour ${colour} has ${ratio.toFixed(2)}:1 contrast against ${ground} (minimum 3:1).`
+    });
+  }
+}
 function writeDesignValue(variant, target2, value2) {
   if (target2.variantId !== variant.id) return;
   const box4 = variant.boxes.find((b) => b.id === target2.layerId);
@@ -14908,11 +16210,12 @@ function heldCssPx(raw) {
   if (n7 === 0) return 0;
   return (m2[1] ? -1 : 1) * n7 * UNIT_PX[m2[3]];
 }
-var DESIGN_PROPERTY_INPUT_TYPES, badKeys, internal, idPattern, own, keyOf, UNIT_PX, HELD_LENGTH_RE;
+var DESIGN_GUEST_PARTS, DESIGN_PROPERTY_INPUT_TYPES, badKeys, internal, idPattern, own, keyOf, UNIT_PX, HELD_LENGTH_RE;
 var init_design_tool_v1 = __esm({
   "packages/core/src/design-tool-v1.ts"() {
     "use strict";
     init_design_tool_text();
+    DESIGN_GUEST_PARTS = ["mark", "name", "short", "colour.primary", "colour.secondary"];
     DESIGN_PROPERTY_INPUT_TYPES = {
       text: ["text", "longtext", "select"],
       image: ["asset"],
@@ -15006,9 +16309,9 @@ function parseDesignExportRouteChoice(value2) {
   const v = typeof value2 === "string" ? value2.trim().toLowerCase() : "";
   return v === "auto" || v === "ops" || v === "legacy" ? v : null;
 }
-function designExportRouteFields(record66) {
-  if (!record66?.route || !record66.renderer) return {};
-  return { route: record66.route, renderer: String(record66.renderer).slice(0, 200) };
+function designExportRouteFields(record67) {
+  if (!record67?.route || !record67.renderer) return {};
+  return { route: record67.route, renderer: String(record67.renderer).slice(0, 200) };
 }
 var DESIGN_STILL_RASTER_FORMATS, DESIGN_GPU_FORMATS, designOperationsRenderer;
 var init_design_export_route = __esm({
@@ -38436,24 +39739,24 @@ async function readEmojiPack(bytes2, expected) {
   return { ok: true, pack };
 }
 function inspectEmojiPack(pack) {
-  const record66 = admitted.get(pack);
-  return record66 ? clone(record66.manifest) : null;
+  const record67 = admitted.get(pack);
+  return record67 ? clone(record67.manifest) : null;
 }
 function emojiPackNotices(pack) {
   return clone(admitted.get(pack)?.manifest.notices ?? []);
 }
 function describeEmojiPack(pack) {
-  const record66 = admitted.get(pack);
-  return record66 ? { id: record66.manifest.id, version: record66.manifest.version, family: record66.manifest.family, style: record66.manifest.style } : null;
+  const record67 = admitted.get(pack);
+  return record67 ? { id: record67.manifest.id, version: record67.manifest.version, family: record67.manifest.family, style: record67.manifest.style } : null;
 }
 function matchesEmojiPack(pack, pin) {
-  const record66 = admitted.get(pack);
-  return !!record66 && emojiPackPinKey(record66.pin) === emojiPackPinKey(pin);
+  const record67 = admitted.get(pack);
+  return !!record67 && emojiPackPinKey(record67.pin) === emojiPackPinKey(pin);
 }
 function findEmojiGlyph(pack, meaning) {
-  const record66 = admitted.get(pack);
-  const glyph = record66?.glyphs.get(meaningKey(meaning));
-  return record66 && glyph ? clone({ glyph, metrics: glyph.metrics ?? record66.manifest.metrics }) : null;
+  const record67 = admitted.get(pack);
+  const glyph = record67?.glyphs.get(meaningKey(meaning));
+  return record67 && glyph ? clone({ glyph, metrics: glyph.metrics ?? record67.manifest.metrics }) : null;
 }
 async function verifyEmojiArtwork(pack, meaning, bytes2) {
   if (!admitted.has(pack)) return failure("invalid-pack", "Emoji pack has not been validated.");
@@ -38794,20 +40097,20 @@ async function prepareEmojiSvg(pack, meaning, bytes2, parseXml) {
   const entry2 = findEmojiGlyph(pack, meaning);
   try {
     const source = new TextDecoder("utf-8", { fatal: true }).decode(verified.bytes);
-    const record66 = normalize(source, entry2.glyph.viewBox, parseXml);
-    if (matchesEmojiPack(pack, FLUENT_HIGH_CONTRAST)) record66.textInk = FLUENT_HIGH_CONTRAST_INK;
-    const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(serialize(record66.tree, "emoji")))}`;
+    const record67 = normalize(source, entry2.glyph.viewBox, parseXml);
+    if (matchesEmojiPack(pack, FLUENT_HIGH_CONTRAST)) record67.textInk = FLUENT_HIGH_CONTRAST_INK;
+    const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(serialize(record67.tree, "emoji")))}`;
     const svg = Object.freeze({ checksum, sourceChecksum: entry2.glyph.asset.checksum, normalizer: EMOJI_SVG_VERSION });
-    prepared.set(svg, record66);
+    prepared.set(svg, record67);
     return { ok: true, svg };
   } catch (error2) {
     return { ok: false, message: error2 instanceof Error ? error2.message : "SVG admission failed." };
   }
 }
 function emojiSvgMarkup(svg, prefix = "emoji") {
-  const record66 = prepared.get(svg);
-  if (!record66 || !idPattern2.test(prefix)) throw new Error("Invalid prepared SVG or placement prefix.");
-  return serialize(record66.tree, prefix);
+  const record67 = prepared.get(svg);
+  if (!record67 || !idPattern2.test(prefix)) throw new Error("Invalid prepared SVG or placement prefix.");
+  return serialize(record67.tree, prefix);
 }
 function recolor(node, map) {
   const attributes2 = { ...node.attributes };
@@ -38821,10 +40124,10 @@ function recolor(node, map) {
   return { tag: node.tag, attributes: attributes2, children: node.children.map((child2) => recolor(child2, map)) };
 }
 async function recolorPreparedEmojiSvg(svg, map, change) {
-  const record66 = prepared.get(svg);
-  if (!record66) throw new Error("SVG has not been admitted.");
-  const tree = recolor(record66.tree, map);
-  const changes = [.../* @__PURE__ */ new Set([...record66.changes, change])];
+  const record67 = prepared.get(svg);
+  if (!record67) throw new Error("SVG has not been admitted.");
+  const tree = recolor(record67.tree, map);
+  const changes = [.../* @__PURE__ */ new Set([...record67.changes, change])];
   const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(serialize(tree, "emoji")))}`;
   const treated = Object.freeze({ checksum, sourceChecksum: svg.sourceChecksum, normalizer: EMOJI_TREATED_SVG_VERSION });
   prepared.set(treated, { tree, changes });
@@ -38850,21 +40153,21 @@ function inkTree(node, counted, textInk2 = []) {
   return { tag: node.tag, attributes: attributes2, children: node.children.map((child2) => inkTree(child2, counted, textInk2)) };
 }
 async function inkPreparedEmojiSvg(svg) {
-  const record66 = prepared.get(svg);
-  if (!record66) throw new Error("SVG has not been admitted.");
-  if (!singleInk(record66.tree, record66.textInk)) return svg;
+  const record67 = prepared.get(svg);
+  if (!record67) throw new Error("SVG has not been admitted.");
+  if (!singleInk(record67.tree, record67.textInk)) return svg;
   const counted = { value: 0 };
-  const tree = inkTree(record66.tree, counted, record66.textInk);
+  const tree = inkTree(record67.tree, counted, record67.textInk);
   if (!counted.value) return svg;
-  const changes = [.../* @__PURE__ */ new Set([...record66.changes, EMOJI_SINGLE_INK_CHANGE])];
+  const changes = [.../* @__PURE__ */ new Set([...record67.changes, EMOJI_SINGLE_INK_CHANGE])];
   const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(serialize(tree, "emoji")))}`;
   const inked = Object.freeze({ checksum, sourceChecksum: svg.sourceChecksum, normalizer: EMOJI_INK_SVG_VERSION });
   prepared.set(inked, { tree, changes });
   return inked;
 }
 function visitPreparedEmojiPaints(svg, visit2) {
-  const record66 = prepared.get(svg);
-  if (!record66) throw new Error("SVG has not been admitted.");
+  const record67 = prepared.get(svg);
+  if (!record67) throw new Error("SVG has not been admitted.");
   const walk4 = (node) => {
     for (const name of paintNames) {
       const value2 = node.attributes[name];
@@ -38873,12 +40176,12 @@ function visitPreparedEmojiPaints(svg, visit2) {
     }
     for (const child2 of node.children) walk4(child2);
   };
-  walk4(record66.tree);
+  walk4(record67.tree);
 }
 function emojiSvgChanges(svg) {
-  const record66 = prepared.get(svg);
-  if (!record66) throw new Error("SVG has not been admitted.");
-  return [...record66.changes];
+  const record67 = prepared.get(svg);
+  if (!record67) throw new Error("SVG has not been admitted.");
+  return [...record67.changes];
 }
 var EMOJI_SVG_VERSION, EMOJI_TREATED_SVG_VERSION, EMOJI_INK_SVG_VERSION, prepared, FLUENT_HIGH_CONTRAST, FLUENT_HIGH_CONTRAST_INK, namespace, idPattern2, tags, xlinkNamespace, shapes, referenceOnly, presentation, inert, units, nonnegative2, choices, referenceTargets, localId, paintNames, hexPaint, EMOJI_SINGLE_INK_CHANGE, BLACK_PAINT, WHITE_PAINT;
 var init_emoji_svg = __esm({
@@ -39429,26 +40732,26 @@ __export(emoji_style_exports, {
   withEmojiStyle: () => withEmojiStyle
 });
 function readEmojiStyle(doc) {
-  if (!record8(doc)) return { status: "invalid", issue: { code: "invalid-style", message: "A design token document must be an object." } };
+  if (!record10(doc)) return { status: "invalid", issue: { code: "invalid-style", message: "A design token document must be an object." } };
   if (!Object.hasOwn(doc, "$extensions")) return { status: "unselected" };
-  if (!record8(doc.$extensions)) return { status: "invalid", issue: { code: "invalid-style", message: "Invalid design token extensions." } };
+  if (!record10(doc.$extensions)) return { status: "invalid", issue: { code: "invalid-style", message: "Invalid design token extensions." } };
   if (!Object.hasOwn(doc.$extensions, TOKEN_EXT)) return { status: "unselected" };
-  if (!record8(doc.$extensions[TOKEN_EXT])) return { status: "invalid", issue: { code: "invalid-style", message: "Invalid design token vendor extension." } };
+  if (!record10(doc.$extensions[TOKEN_EXT])) return { status: "invalid", issue: { code: "invalid-style", message: "Invalid design token vendor extension." } };
   const vendor = doc.$extensions[TOKEN_EXT];
   if (!Object.hasOwn(vendor, "emoji")) return { status: "unselected" };
   const issue2 = validateEmojiStyle(vendor.emoji);
   return issue2 ? { status: "invalid", issue: issue2 } : { status: "selected", style: structuredClone(vendor.emoji) };
 }
 function withEmojiStyle(doc, style) {
-  if (!record8(doc)) throw new Error("A design token document must be an object.");
+  if (!record10(doc)) throw new Error("A design token document must be an object.");
   if (style !== null) {
     const issue2 = validateEmojiStyle(style);
     if (issue2) throw new Error(issue2.message);
   }
   const next2 = structuredClone(doc);
-  if (next2.$extensions !== void 0 && !record8(next2.$extensions)) throw new Error("Invalid design token extensions.");
+  if (next2.$extensions !== void 0 && !record10(next2.$extensions)) throw new Error("Invalid design token extensions.");
   const extensions3 = next2.$extensions ?? {};
-  if (extensions3[TOKEN_EXT] !== void 0 && !record8(extensions3[TOKEN_EXT])) throw new Error("Invalid design token vendor extension.");
+  if (extensions3[TOKEN_EXT] !== void 0 && !record10(extensions3[TOKEN_EXT])) throw new Error("Invalid design token vendor extension.");
   const vendor = extensions3[TOKEN_EXT] ?? {};
   if (style === null) delete vendor.emoji;
   else vendor.emoji = structuredClone(style);
@@ -39565,14 +40868,14 @@ function emojiParams(style) {
   const unprotected = protect && !protect.skinTones && !protect.flags && !protect.custom;
   return { emoji: `${style.primary.id}@${style.primary.pin.version}`, emojifx: unprotected ? `${base},unprotected` : base, emojistyle: JSON.stringify(style) };
 }
-var record8, ID_PATTERN, VERSION_PATTERN, NEUTRAL_CHROMA2, PALETTE_MAX, issue, lastTwo, chromaOf2, lightnessOf;
+var record10, ID_PATTERN, VERSION_PATTERN, NEUTRAL_CHROMA2, PALETTE_MAX, issue, lastTwo, chromaOf2, lightnessOf;
 var init_emoji_style = __esm({
   "engine/src/emoji-style.ts"() {
     "use strict";
     init_token_ext();
     init_emoji_pack();
     init_emoji_treatment();
-    record8 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record10 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     ID_PATTERN = /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)+$/;
     VERSION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._+-]*$/;
     NEUTRAL_CHROMA2 = 0.03;
@@ -39891,7 +41194,7 @@ function evaluateCreativeUses(input) {
   const unresolved = [];
   const profileVersions = {};
   const allChanges = /* @__PURE__ */ new Set();
-  const situation = situationOf(works, uses, input.context, details, extra);
+  const situation = situationOf(works, uses, input.context, details, extra, input.at, input.leadBrand);
   for (const id5 of [...duplicated].sort(byString)) {
     issues.push({
       code: "licence.grant-conflict",
@@ -39943,6 +41246,7 @@ function evaluateCreativeUses(input) {
       });
     }
     const recognised = licence.normalised?.id ?? null;
+    let recorded2 = null;
     if (licence.cumulative.length) {
       add4({
         code: "licence.unknown",
@@ -39953,15 +41257,37 @@ function evaluateCreativeUses(input) {
       });
       unresolved.push(`${work.id}: cumulative terms recorded, not yet interpreted`);
     } else if (!profile2?.reviewed) {
-      const conditions = profile2?.conditions ?? [];
-      add4({
-        code: "licence.unknown",
-        work: work.id,
-        summary: !recognised ? "Source licence not recorded." : conditions.length ? `Conditions recorded, not yet interpreted: ${conditions.join(", ")}.` : `This licence is recorded and not yet interpreted: ${recognised}.`,
-        remedies: [{ kind: "add-information", label: "Record the licence for this source" }],
-        rule: !recognised ? "licence-unparsed-v1" : conditions.length ? "licence-recognised-not-reviewed-v1" : "licence-not-in-rules-v1"
-      });
-      unresolved.push(!recognised ? `${work.id}: licence not recorded` : conditions.length ? `${work.id}: ${recognised} conditions recorded, not yet interpreted` : `${work.id}: ${recognised} recorded, not yet interpreted`);
+      recorded2 = recordedPermission(work, { leadBrand: input.leadBrand, at: input.at });
+      if (recorded2?.status === "active") {
+        optional.push({
+          work: work.id,
+          required: false,
+          credit: recorded2.line,
+          licence: "recorded-permission",
+          noticeText: recorded2.line
+        });
+      } else if (recorded2?.status === "lapsed") {
+        add4({
+          code: "licence.use-not-covered",
+          work: work.id,
+          summary: `The recorded permission from ${recorded2.owner} (${recorded2.scope}) ended on ${recorded2.expiresLabel}.`,
+          remedies: [
+            { kind: "replace-work", label: "Use a different work" },
+            { kind: "separate-permission", label: "Record separate permission" }
+          ],
+          rule: "recorded-permission-lapsed-v1"
+        });
+      } else {
+        const conditions = profile2?.conditions ?? [];
+        add4({
+          code: "licence.unknown",
+          work: work.id,
+          summary: !recognised ? "Source licence not recorded." : conditions.length ? `Conditions recorded, not yet interpreted: ${conditions.join(", ")}.` : `This licence is recorded and not yet interpreted: ${recognised}.`,
+          remedies: [{ kind: "add-information", label: "Record the licence for this source" }],
+          rule: !recognised ? "licence-unparsed-v1" : conditions.length ? "licence-recognised-not-reviewed-v1" : "licence-not-in-rules-v1"
+        });
+        unresolved.push(!recognised ? `${work.id}: licence not recorded` : conditions.length ? `${work.id}: ${recognised} conditions recorded, not yet interpreted` : `${work.id}: ${recognised} recorded, not yet interpreted`);
+      }
     } else if (licence.unselectedChoice) {
       add4({
         code: "licence.unknown",
@@ -40053,9 +41379,9 @@ function evaluateCreativeUses(input) {
       work: work.id,
       use: index2,
       classification,
-      rule,
-      licence: licence.normalised?.id ?? null,
-      reviewed: Boolean(profile2?.reviewed),
+      rule: recorded2?.status === "active" ? "recorded-permission-v1" : rule,
+      licence: recorded2 ? "recorded-permission" : licence.normalised?.id ?? null,
+      reviewed: Boolean(profile2?.reviewed || recorded2?.status === "active"),
       issues: codes
     });
   });
@@ -40104,8 +41430,10 @@ function canonicalJson2(value2) {
   const entries = Object.entries(value2).filter(([, v]) => v !== void 0).sort(([a], [b]) => byString(a, b));
   return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson2(v)}`).join(",")}}`;
 }
-function situationOf(works, uses, context, details, extra) {
+function situationOf(works, uses, context, details, extra, at2, leadBrand) {
   const payload = canonicalJson2({
+    ...at2 !== void 0 ? { at: at2 } : {},
+    ...leadBrand !== void 0 ? { leadBrand } : {},
     context: {
       operation: context.operation,
       delivery: context.delivery,
@@ -40198,6 +41526,7 @@ var init_rights_evaluate = __esm({
   "engine/src/rights-evaluate.ts"() {
     "use strict";
     init_rights_profiles();
+    init_asset_rights();
     ADAPTING = /* @__PURE__ */ new Set([
       "cropped",
       "recoloured",
@@ -40410,12 +41739,12 @@ function withoutUndefined(value2) {
 function checkAttributionReadback(expected, report4, outputHash, fingerprint2) {
   const valid2 = report4.found && report4.state === "valid";
   const activeLabel = report4.claim?.manifestLabel ?? "";
-  const ingredients = (report4.ingredients ?? []).filter((record66) => Boolean(activeLabel) && record66.manifest === activeLabel);
+  const ingredients = (report4.ingredients ?? []).filter((record67) => Boolean(activeLabel) && record67.manifest === activeLabel);
   const observed = [];
   const missing = [];
   const licenceGaps = [];
   for (const notice of expected.required) {
-    const found = valid2 ? ingredients.find((record66) => matches(notice, record66)) : void 0;
+    const found = valid2 ? ingredients.find((record67) => matches(notice, record67)) : void 0;
     if (!found) {
       missing.push(notice);
       continue;
@@ -40474,10 +41803,10 @@ function checkAttributionReadback(expected, report4, outputHash, fingerprint2) {
   if (outputHash) receipt.outputHash = outputHash;
   return receipt;
 }
-function matches(notice, record66) {
-  const url = ingredientSourceUrl(record66);
+function matches(notice, record67) {
+  const url = ingredientSourceUrl(record67);
   if (notice.sourceUrl && url) return notice.sourceUrl === url;
-  const instance = record66.instanceId?.split("@")[0];
+  const instance = record67.instanceId?.split("@")[0];
   return Boolean(instance && instance === notice.work);
 }
 var CHECKSUM2, byString2, EXTENSION_FORMATS, ROLE_RELATIONSHIP, ingredientSourceUrl;
@@ -40505,7 +41834,7 @@ var init_rights_attribution = __esm({
       woff2: "font/woff2"
     }));
     ROLE_RELATIONSHIP = /* @__PURE__ */ new Map([["incorporated", "componentOf"]]);
-    ingredientSourceUrl = (record66) => record66.rights?.sourceUrl || record66.data?.url;
+    ingredientSourceUrl = (record67) => record67.rights?.sourceUrl || record67.data?.url;
   }
 });
 
@@ -40634,7 +41963,7 @@ function valueIssues(input, value2, path) {
     if (updateInput(model2, input.id, value2)[0].value === rejected) return [{ path, message: `invalid ${input.type} value` }];
   }
   if (input.type === "blocks" && Array.isArray(value2)) {
-    return value2.flatMap((row, index2) => record9(row) ? (input.fields ?? []).flatMap((field3) => Object.hasOwn(row, field3.id) ? valueIssues(
+    return value2.flatMap((row, index2) => record11(row) ? (input.fields ?? []).flatMap((field3) => Object.hasOwn(row, field3.id) ? valueIssues(
       { ...field3, type: field3.type ?? "text" },
       row[field3.id],
       `${path}/${index2}/${pointer(field3.id)}`
@@ -40644,13 +41973,13 @@ function valueIssues(input, value2, path) {
 }
 function readToolDefaults(doc, tool) {
   const result = { values: {}, issues: [] };
-  const ext = record9(doc) && record9(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
-  if (!record9(ext) || !Object.hasOwn(ext, "toolDefaults")) return result;
+  const ext = record11(doc) && record11(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
+  if (!record11(ext) || !Object.hasOwn(ext, "toolDefaults")) return result;
   const block = ext.toolDefaults;
   const refuse4 = (path, message2) => {
     result.issues.push({ path, message: message2 });
   };
-  if (!record9(block)) {
+  if (!record11(block)) {
     refuse4(root, "must be an object");
     return result;
   }
@@ -40663,7 +41992,7 @@ function readToolDefaults(doc, tool) {
   }
   const inputs = new Map((tool.inputs ?? []).map((input) => [input.id, input]));
   const apply4 = (value2, path, shared) => {
-    if (!record9(value2)) {
+    if (!record11(value2)) {
       refuse4(path, "must be an object");
       return;
     }
@@ -40699,12 +42028,12 @@ function readToolDefaults(doc, tool) {
   };
   if (Object.hasOwn(block, "all")) apply4(block.all, `${root}/all`, true);
   if (Object.hasOwn(block, "tools")) {
-    if (!record9(block.tools)) refuse4(`${root}/tools`, "must be an object");
+    if (!record11(block.tools)) refuse4(`${root}/tools`, "must be an object");
     else if (Object.hasOwn(block.tools, tool.id)) apply4(block.tools[tool.id], `${root}/tools/${pointer(tool.id)}`, false);
   }
   return result;
 }
-var record9, pointer, root, validators2, ajv3;
+var record11, pointer, root, validators2, ajv3;
 var init_tool_defaults = __esm({
   "engine/src/tool-defaults.ts"() {
     "use strict";
@@ -40712,7 +42041,7 @@ var init_tool_defaults = __esm({
     init_input_schema();
     init_inputs();
     init_token_ext();
-    record9 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record11 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     pointer = (key2) => key2.replace(/~/g, "~0").replace(/\//g, "~1");
     root = `/$extensions/${TOKEN_EXT}/toolDefaults`;
     validators2 = /* @__PURE__ */ new WeakMap();
@@ -40723,13 +42052,36 @@ var init_tool_defaults = __esm({
 function normalizeFraming(f) {
   const o = f ?? {};
   return {
-    zoom: Math.max(1, num(o.zoom, 100)),
-    x: num(o.x, 50),
-    y: num(o.y, 50),
-    rotate: num(o.rotate, 0),
-    pitch: num(o.pitch, 0),
-    yaw: num(o.yaw, 0)
+    zoom: Math.max(1, num2(o.zoom, 100)),
+    x: num2(o.x, 50),
+    y: num2(o.y, 50),
+    rotate: num2(o.rotate, 0),
+    pitch: num2(o.pitch, 0),
+    yaw: num2(o.yaw, 0)
   };
+}
+function readAssetFocus(meta) {
+  if (!meta || typeof meta !== "object") return null;
+  const raw = meta.focus;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const r5 = raw;
+  const x = typeof r5.x === "number" ? r5.x : Number(r5.x);
+  const y = typeof r5.y === "number" ? r5.y : Number(r5.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  if (x < 0 || x > 100 || y < 0 || y > 100) return null;
+  return { x, y };
+}
+function framingWithAssetFocus(framing, meta) {
+  const focus = readAssetFocus(meta);
+  if (!focus) return normalizeFraming(framing);
+  const o = framing ?? {};
+  const hasX = o.x !== void 0 && o.x !== null && Number.isFinite(Number(o.x));
+  const hasY = o.y !== void 0 && o.y !== null && Number.isFinite(Number(o.y));
+  return normalizeFraming({
+    ...o,
+    x: hasX ? o.x : focus.x,
+    y: hasY ? o.y : focus.y
+  });
 }
 function isTilted(framing) {
   const f = normalizeFraming(framing);
@@ -40844,11 +42196,11 @@ function minZoomForCover(iw, ih, W, H, framing, fit2 = "cover", perspective = FR
   }
   return Math.ceil(hi * 10) / 10;
 }
-var num, FRAMING_PERSPECTIVE, css;
+var num2, FRAMING_PERSPECTIVE, css;
 var init_framing = __esm({
   "engine/src/framing.ts"() {
     "use strict";
-    num = (v, dflt) => {
+    num2 = (v, dflt) => {
       const n7 = Number(v);
       return Number.isFinite(n7) ? n7 : dflt;
     };
@@ -41277,14 +42629,14 @@ function brandPageHost(value2) {
 function readRecordedBrandPage(doc) {
   if (!isRec2(doc) || !isRec2(doc.$extensions)) return null;
   const vendor = doc.$extensions[TOKEN_EXT];
-  const record66 = isRec2(vendor) ? vendor.exportRecord : null;
-  return isRec2(record66) ? brandPageAddress(record66.brandPage) : null;
+  const record67 = isRec2(vendor) ? vendor.exportRecord : null;
+  return isRec2(record67) ? brandPageAddress(record67.brandPage) : null;
 }
 function carriesRecordedBrandPage(doc) {
   if (!isRec2(doc) || !isRec2(doc.$extensions)) return false;
   const vendor = doc.$extensions[TOKEN_EXT];
-  const record66 = isRec2(vendor) ? vendor.exportRecord : null;
-  return isRec2(record66) && "brandPage" in record66;
+  const record67 = isRec2(vendor) ? vendor.exportRecord : null;
+  return isRec2(record67) && "brandPage" in record67;
 }
 function withoutRecordedBrandPage(doc) {
   return carriesRecordedBrandPage(doc) ? withRecordedBrandPage(doc, null) : doc;
@@ -41302,9 +42654,9 @@ function withRecordedBrandPage(doc, address) {
   const vendor = ext && isRec2(ext[TOKEN_EXT]) ? ext[TOKEN_EXT] : null;
   if (address === null) {
     if (!ext || !vendor) return next2;
-    const record66 = isRec2(vendor.exportRecord) ? vendor.exportRecord : null;
-    if (record66) delete record66.brandPage;
-    if (record66 && Object.keys(record66).length === 0) delete vendor.exportRecord;
+    const record67 = isRec2(vendor.exportRecord) ? vendor.exportRecord : null;
+    if (record67) delete record67.brandPage;
+    if (record67 && Object.keys(record67).length === 0) delete vendor.exportRecord;
     if (Object.keys(vendor).length === 0) delete ext[TOKEN_EXT];
     if (Object.keys(ext).length === 0) delete next2.$extensions;
     return next2;
@@ -41330,28 +42682,28 @@ var init_brand_page_address = __esm({
 
 // engine/src/brand-resources.ts
 function mapBrandResourceIds(doc, map) {
-  if (!record10(doc) || !record10(doc.$extensions)) return doc;
+  if (!record12(doc) || !record12(doc.$extensions)) return doc;
   const vendor = doc.$extensions[TOKEN_EXT];
-  if (!record10(vendor)) return doc;
-  const resource = (ref2) => record10(ref2) && ref2.type === "asset" && typeof ref2.id === "string" ? { ...ref2, id: map(ref2.id) } : ref2;
+  if (!record12(vendor)) return doc;
+  const resource = (ref2) => record12(ref2) && ref2.type === "asset" && typeof ref2.id === "string" ? { ...ref2, id: map(ref2.id) } : ref2;
   const next2 = { ...vendor };
   const system = vendor.brandSystem;
-  if (record10(system) && system.schemaVersion === 1 && Array.isArray(system.roles)) {
+  if (record12(system) && system.schemaVersion === 1 && Array.isArray(system.roles)) {
     next2.brandSystem = {
       ...system,
       roles: system.roles.map(
-        (role) => !record10(role) || !Array.isArray(role.resources) ? role : { ...role, resources: role.resources.map(resource) }
+        (role) => !record12(role) || !Array.isArray(role.resources) ? role : { ...role, resources: role.resources.map(resource) }
       )
     };
   }
   const sound = vendor.sonicProfile;
-  if (record10(sound) && sound.schemaVersion === 1 && Array.isArray(sound.contexts)) {
+  if (record12(sound) && sound.schemaVersion === 1 && Array.isArray(sound.contexts)) {
     next2.sonicProfile = {
       ...sound,
       contexts: sound.contexts.map(
-        (context) => !record10(context) ? context : {
+        (context) => !record12(context) ? context : {
           ...context,
-          ...record10(context.signature) ? {
+          ...record12(context.signature) ? {
             signature: {
               ...context.signature,
               ...context.signature.resource ? { resource: resource(context.signature.resource) } : {}
@@ -41359,7 +42711,7 @@ function mapBrandResourceIds(doc, map) {
           } : {},
           ...Array.isArray(context.examples) ? {
             examples: context.examples.map(
-              (example) => record10(example) ? { ...example, resource: resource(example.resource) } : example
+              (example) => record12(example) ? { ...example, resource: resource(example.resource) } : example
             )
           } : {}
         }
@@ -41376,12 +42728,12 @@ function brandResourceAssetIds(doc) {
   });
   return [...ids3];
 }
-var record10;
+var record12;
 var init_brand_resources = __esm({
   "engine/src/brand-resources.ts"() {
     "use strict";
     init_token_ext();
-    record10 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record12 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   }
 });
 
@@ -41768,10 +43120,10 @@ async function buildExportMeta(host, manifest, profile2, inputs, opts) {
   const tool = clean2(manifest?.name) || clean2(manifest?.id);
   const toolId = clean2(manifest?.id);
   const toolVersion = clean2(manifest?.version);
-  const record66 = opts?.snapshot ? designRecordOf(opts.snapshot, manifest) : {};
+  const record67 = opts?.snapshot ? designRecordOf(opts.snapshot, manifest) : {};
   const brandSkills = brandSkillRecords(opts?.brandSkills);
   const partner = partnerRecord(opts?.partner);
-  const description = ["Made with https://lolly.tools", tool && `: ${toolCredit({ tool, ...record66 })}`, author && `by ${author}`].filter(Boolean).join(" ");
+  const description = ["Made with https://lolly.tools", tool && `: ${toolCredit({ tool, ...record67 })}`, author && `by ${author}`].filter(Boolean).join(" ");
   const meta = {
     software: "Lolly",
     // The tool's own page in the canonical share form (/t/<id>, engine/src/tool-url.ts)
@@ -41785,7 +43137,7 @@ async function buildExportMeta(host, manifest, profile2, inputs, opts) {
     contact,
     // '' if none
     description,
-    ...record66,
+    ...record67,
     // Beside the design-system record, never in the description: the description
     // is the one-line credit, and the skills are a record of guidance.
     ...brandSkills.length ? { brandSkills } : {},
@@ -41862,8 +43214,8 @@ function designRecordFrom(meta) {
     ...meta.partner ? { partner: structuredClone(meta.partner) } : {}
   };
 }
-function isEmptyDesignRecord(record66) {
-  return !record66 || !record66.designSystem && !record66.designVersion && !record66.themes?.length && !record66.brandSkills?.length && !record66.brandPage && !record66.partner;
+function isEmptyDesignRecord(record67) {
+  return !record67 || !record67.designSystem && !record67.designVersion && !record67.themes?.length && !record67.brandSkills?.length && !record67.brandPage && !record67.partner;
 }
 function recordedColourway(meta) {
   return meta?.themes?.find((t) => t.kind === "colourway");
@@ -41874,15 +43226,15 @@ function toolCredit(meta) {
   const colourway = recordedColourway(meta);
   return colourway ? `${tool} (${colourway.name} colourway)` : tool;
 }
-function designRecordWords(record66, opts = {}) {
-  if (!record66) return "";
+function designRecordWords(record67, opts = {}) {
+  if (!record67) return "";
   const parts = [];
-  if (record66.designSystem) parts.push(record66.designSystem.label);
-  if (record66.designVersion) parts.push(`Version ${record66.designVersion}`);
-  for (const t of record66.themes ?? []) parts.push(`${themeChoiceLabel(t)}: ${t.name}`);
-  const guided = opts.skills === false ? "" : guidedByWords(record66.brandSkills);
-  if (record66.brandPage && opts.page !== false) parts.push(`Brand page: ${record66.brandPage}`);
-  const partner = opts.partner === false ? "" : partnerWords(record66.partner);
+  if (record67.designSystem) parts.push(record67.designSystem.label);
+  if (record67.designVersion) parts.push(`Version ${record67.designVersion}`);
+  for (const t of record67.themes ?? []) parts.push(`${themeChoiceLabel(t)}: ${t.name}`);
+  const guided = opts.skills === false ? "" : guidedByWords(record67.brandSkills);
+  if (record67.brandPage && opts.page !== false) parts.push(`Brand page: ${record67.brandPage}`);
+  const partner = opts.partner === false ? "" : partnerWords(record67.partner);
   if (partner) parts.push(partner);
   if (guided) parts.push(`Guided by: ${guided}`);
   return parts.join(" \xB7 ");
@@ -43805,16 +45157,16 @@ function textTypographyMissingFace(typography, slant) {
   return `No pinned face for ${typography.fontFamily} at weight ${typography.fontWeight}${slant === "italic" ? " italic" : ""} is in this text. Link the token again to pin that face.`;
 }
 function readFace(value2) {
-  if (!record11(value2) || typeof value2.font !== "string" || !FONT_ID.test(value2.font)) return void 0;
+  if (!record13(value2) || typeof value2.font !== "string" || !FONT_ID.test(value2.font)) return void 0;
   const fallbacks = Array.isArray(value2.fallbackFonts) ? value2.fallbackFonts : [];
   if (fallbacks.length > 16 || fallbacks.some((id5) => typeof id5 !== "string" || !FONT_ID.test(id5))) return void 0;
   return { font: value2.font, ...fallbacks.length ? { fallbackFonts: fallbacks } : {} };
 }
 function readFaces2(value2) {
-  if (!record11(value2) || Object.keys(value2).length > MAX_FACE_KEYS) return null;
+  if (!record13(value2) || Object.keys(value2).length > MAX_FACE_KEYS) return null;
   const faces2 = {};
   for (const [key2, slants] of Object.entries(value2)) {
-    if (!record11(slants) || key2.length > 300 || key2 === "__proto__") return null;
+    if (!record13(slants) || key2.length > 300 || key2 === "__proto__") return null;
     const entry2 = {};
     for (const slant of ["normal", "italic"]) if (slants[slant] !== void 0) {
       const face = readFace(slants[slant]);
@@ -43833,7 +45185,7 @@ function readCached(link) {
   } catch {
     return null;
   }
-  if (!record11(value2) || !record11(value2.typography)) return null;
+  if (!record13(value2) || !record13(value2.typography)) return null;
   const t = value2.typography, faces2 = readFaces2(value2.faces);
   if (!faces2 || typeof t.fontFamily !== "string" || !PROJECTIONS.slice(1).every(([key2]) => typeof t[key2] === "number" && Number.isFinite(t[key2]))) return null;
   return { faces: faces2, typography: { fontFamily: t.fontFamily, fontSize: t.fontSize, fontWeight: t.fontWeight, letterSpacing: t.letterSpacing, lineHeight: t.lineHeight } };
@@ -43929,7 +45281,7 @@ function refreshTextTypography(doc, set) {
   });
   return changed ? { ...doc, stories } : doc;
 }
-var PARAGRAPH_TOKEN_FIELDS, TEXT_TYPOGRAPHY_LINK, MAX_FACE_KEYS, FONT_ID, PROJECTIONS, record11, textTypographyFaceKey, ownLink, facesOf2, faceFields, slantOf;
+var PARAGRAPH_TOKEN_FIELDS, TEXT_TYPOGRAPHY_LINK, MAX_FACE_KEYS, FONT_ID, PROJECTIONS, record13, textTypographyFaceKey, ownLink, facesOf2, faceFields, slantOf;
 var init_text_token_bindings = __esm({
   "engine/src/text-token-bindings.ts"() {
     "use strict";
@@ -43954,7 +45306,7 @@ var init_text_token_bindings = __esm({
       ["letterSpacing", { type: "number", min: -1e3, max: 1e3 }],
       ["lineHeight", { type: "number", min: 0.1, max: 20 }]
     ];
-    record11 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record13 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     textTypographyFaceKey = (family, weight) => `${family.trim().toLowerCase()}|${weight}`;
     ownLink = (paragraph) => {
       const link = readBlockTokenBindings(paragraph.paragraph?.tokenLinks)[TEXT_TYPOGRAPHY_LINK];
@@ -45280,15 +46632,15 @@ async function prepareEmojiText(text14, style, packs, io, options2 = {}) {
       continue;
     }
     const value2 = resolution2.value;
-    const record66 = await artworkFor(value2, treatment, packs, io, cache5);
-    if ("reason" in record66) {
-      segments.push({ kind: "unresolved", text: span.text, label: value2.glyph.label, reason: record66.reason });
+    const record67 = await artworkFor(value2, treatment, packs, io, cache5);
+    if ("reason" in record67) {
+      segments.push({ kind: "unresolved", text: span.text, label: value2.glyph.label, reason: record67.reason });
       continue;
     }
     const key2 = cacheKey(value2.pack, value2.meaning, treatment);
     let source = used.get(key2);
     if (!source) {
-      source = { ...structuredClone(record66.base), occurrences: [] };
+      source = { ...structuredClone(record67.base), occurrences: [] };
       used.set(key2, source);
       census.push(source);
     }
@@ -45296,10 +46648,10 @@ async function prepareEmojiText(text14, style, packs, io, options2 = {}) {
     segments.push({
       kind: "emoji",
       text: span.text,
-      key: record66.key,
-      label: record66.label,
-      markup: emojiSvgMarkup(record66.svg, `${prefix}-${placement2++}`),
-      metrics: record66.metrics,
+      key: record67.key,
+      label: record67.label,
+      markup: emojiSvgMarkup(record67.svg, `${prefix}-${placement2++}`),
+      metrics: record67.metrics,
       source
     });
   }
@@ -45327,7 +46679,7 @@ async function artworkFor(value2, treatment, packs, io, cache5) {
   } catch {
     return { reason: "unsupported-metrics" };
   }
-  const record66 = {
+  const record67 = {
     svg,
     metrics,
     label: value2.glyph.label,
@@ -45348,8 +46700,8 @@ async function artworkFor(value2, treatment, packs, io, cache5) {
       changes: emojiSvgChanges(svg)
     }
   };
-  cache5.set(key2, record66);
-  return record66;
+  cache5.set(key2, record67);
+  return record67;
 }
 var em, meaningKey2, cacheKey;
 var init_emoji_inline = __esm({
@@ -46186,7 +47538,7 @@ function subPathsFromPath(p) {
     return { segments, closed: c.closed };
   });
 }
-function num2(v, dp) {
+function num3(v, dp) {
   const s = v.toFixed(dp);
   const out = s.includes(".") ? s.replace(/\.?0+$/, "") : s;
   return out === "-0" || out === "" ? "0" : out;
@@ -46196,12 +47548,12 @@ function toSvgPathData(p, dp = 4) {
   for (const c of p) {
     const first = c.curves[0];
     if (!first) continue;
-    parts.push(`M${num2(first[0], dp)} ${num2(first[1], dp)}`);
+    parts.push(`M${num3(first[0], dp)} ${num3(first[1], dp)}`);
     for (const k of c.curves) {
       if (isStraight(k)) {
-        parts.push(`L${num2(k[6], dp)} ${num2(k[7], dp)}`);
+        parts.push(`L${num3(k[6], dp)} ${num3(k[7], dp)}`);
       } else {
-        parts.push(`C${num2(k[2], dp)} ${num2(k[3], dp)} ${num2(k[4], dp)} ${num2(k[5], dp)} ${num2(k[6], dp)} ${num2(k[7], dp)}`);
+        parts.push(`C${num3(k[2], dp)} ${num3(k[3], dp)} ${num3(k[4], dp)} ${num3(k[5], dp)} ${num3(k[6], dp)} ${num3(k[7], dp)}`);
       }
     }
     if (c.closed) parts.push("Z");
@@ -47442,8 +48794,8 @@ __export(layout_preflight_exports, {
   checkDesignLayoutReceipt: () => checkDesignLayoutReceipt
 });
 function checkDesignLayoutReceipt(receipt, values, node) {
-  const record66 = receipt;
-  if (JSON.stringify(record66.values) !== JSON.stringify(
+  const record67 = receipt;
+  if (JSON.stringify(record67.values) !== JSON.stringify(
     Object.keys(values).sort().map((id5) => [id5, values[id5]])
   )) {
     throw new Error(
@@ -47453,7 +48805,7 @@ function checkDesignLayoutReceipt(receipt, values, node) {
   const root3 = node;
   const nodes = root3?.querySelectorAll ? Array.from(root3.querySelectorAll("[data-layout-receipt]")) : [];
   if (root3?.matches?.("[data-layout-receipt]")) nodes.push(root3);
-  if (!nodes.length || nodes.some((n7) => n7.getAttribute("data-layout-receipt") !== record66.stamp)) {
+  if (!nodes.length || nodes.some((n7) => n7.getAttribute("data-layout-receipt") !== record67.stamp)) {
     throw new Error(
       "Layout is still changing. Wait for the current layout to appear, then export again."
     );
@@ -47472,15 +48824,15 @@ __export(text_preflight_exports, {
 });
 function checkDesignTextReceipt(receipt, values, node) {
   if (!receipt) return;
-  const record66 = receipt;
-  if (record66.issues.length) throw new Error(`Text export needs attention: ${record66.issues.join(" ")}`);
-  if (JSON.stringify(record66.values) !== JSON.stringify(Object.keys(values).sort().map((id5) => [id5, values[id5]]))) {
+  const record67 = receipt;
+  if (record67.issues.length) throw new Error(`Text export needs attention: ${record67.issues.join(" ")}`);
+  if (JSON.stringify(record67.values) !== JSON.stringify(Object.keys(values).sort().map((id5) => [id5, values[id5]]))) {
     throw new Error("Text layout is still changing. Wait for the current text to appear, then export again.");
   }
   const root3 = node;
   const nodes = root3?.querySelectorAll ? Array.from(root3.querySelectorAll("[data-text-frame]")) : [];
   if (root3?.matches?.("[data-text-frame]")) nodes.push(root3);
-  for (const frame of record66.frames) {
+  for (const frame of record67.frames) {
     const copies = nodes.filter((node2) => node2.getAttribute("data-text-frame") === frame.id);
     if (!copies.length || copies.some((node2) => node2.getAttribute("data-text-layout") !== frame.stamp)) {
       throw new Error("Text layout is still changing. Wait for the current text to appear, then export again.");
@@ -55136,16 +56488,16 @@ function collectIngredientRecords(store) {
         } else if (RIGHTS_LABEL.test(ab.label)) {
           try {
             const map = decodeCbor(contentOf(store, ab));
-            if (map instanceof Map) for (const [label6, record66] of rightsEntries(map)) rights.set(label6, record66);
+            if (map instanceof Map) for (const [label6, record67] of rightsEntries(map)) rights.set(label6, record67);
           } catch {
           }
         }
       }
     }
-    for (const record66 of records) {
-      const bound = rights.get(record66.label);
-      if (bound) record66.rights = bound;
-      out.push(record66);
+    for (const record67 of records) {
+      const bound = rights.get(record67.label);
+      if (bound) record67.rights = bound;
+      out.push(record67);
     }
   }
   return out;
@@ -55259,37 +56611,37 @@ function readParentManifest(store, active) {
 }
 function ingredientRecord(manifest, label6, map) {
   const active = map.get("activeManifest") ?? map.get("c2pa_manifest");
-  const record66 = { manifest, label: label6, credentialed: active instanceof Map };
+  const record67 = { manifest, label: label6, credentialed: active instanceof Map };
   const activeUrl = active instanceof Map ? asText(active.get("url")) : void 0;
-  if (activeUrl) record66.activeManifest = activeUrl;
+  if (activeUrl) record67.activeManifest = activeUrl;
   const relationship = asText(map.get("relationship"));
-  if (relationship) record66.relationship = relationship;
+  if (relationship) record67.relationship = relationship;
   const title = asText(map.get("dc:title"));
-  if (title) record66.title = title;
+  if (title) record67.title = title;
   const format = asText(map.get("dc:format"));
-  if (format) record66.format = format;
+  if (format) record67.format = format;
   const instanceId = asText(map.get("instanceID"));
-  if (instanceId) record66.instanceId = instanceId;
+  if (instanceId) record67.instanceId = instanceId;
   const description = asText(map.get("description"));
-  if (description) record66.description = description;
+  if (description) record67.description = description;
   const informationalUri = asText(map.get("informationalURI"));
-  if (informationalUri) record66.informationalUri = informationalUri;
+  if (informationalUri) record67.informationalUri = informationalUri;
   const digitalSourceType = asText(map.get("digitalSourceType"));
-  if (digitalSourceType) record66.digitalSourceType = digitalSourceType;
+  if (digitalSourceType) record67.digitalSourceType = digitalSourceType;
   const data = map.get("data");
   const dataUrl2 = data instanceof Map ? asText(data.get("url")) : void 0;
   if (data instanceof Map && dataUrl2) {
-    record66.data = { url: dataUrl2 };
+    record67.data = { url: dataUrl2 };
     const alg = asText(data.get("alg"));
-    if (alg) record66.data.alg = alg;
+    if (alg) record67.data.alg = alg;
     const hash = data.get("hash");
-    if (hash instanceof Uint8Array) record66.data.hash = bytesToHex(hash);
+    if (hash instanceof Uint8Array) record67.data.hash = bytesToHex(hash);
     const dataFormat = asText(data.get("dc:format"));
-    if (dataFormat) record66.data.format = dataFormat;
+    if (dataFormat) record67.data.format = dataFormat;
     const size = data.get("size");
-    if (typeof size === "number" && Number.isInteger(size) && size >= 0) record66.data.size = size;
+    if (typeof size === "number" && Number.isInteger(size) && size >= 0) record67.data.size = size;
   }
-  return record66;
+  return record67;
 }
 function rightsEntries(map) {
   const sources = map.get("sources");
@@ -55301,7 +56653,7 @@ function rightsEntries(map) {
     const url = ingredient instanceof Map ? asText(ingredient.get("url")) : void 0;
     if (!url?.startsWith("self#jumbf=c2pa.assertions/")) continue;
     const modifications = source.get("modifications");
-    const record66 = {
+    const record67 = {
       creator: asText(source.get("creator")) ?? "",
       license: asText(source.get("license")) ?? "",
       licenseUrl: asText(source.get("licenseUrl")) ?? "",
@@ -55311,10 +56663,10 @@ function rightsEntries(map) {
       sourceHash: asText(source.get("sourceHash")) ?? ""
     };
     const revision = asText(source.get("revision"));
-    if (revision) record66.revision = revision;
+    if (revision) record67.revision = revision;
     const usedHash = asText(source.get("usedHash"));
-    if (usedHash) record66.usedHash = usedHash;
-    out.push([url.slice("self#jumbf=c2pa.assertions/".length), record66]);
+    if (usedHash) record67.usedHash = usedHash;
+    out.push([url.slice("self#jumbf=c2pa.assertions/".length), record67]);
   }
   return out;
 }
@@ -56197,8 +57549,8 @@ function readIntentRecord(content2) {
   if (!(map instanceof Map) || map.get("version") !== 1) return null;
   const { version: _version, ...fields2 } = Object.fromEntries(map);
   try {
-    const record66 = checkedIntentRecord(fields2);
-    return record66.prompt !== void 0 ? { ...record66, promptNote: INTENT_PROMPT_NOTE } : record66;
+    const record67 = checkedIntentRecord(fields2);
+    return record67.prompt !== void 0 ? { ...record67, promptNote: INTENT_PROMPT_NOTE } : record67;
   } catch {
     return null;
   }
@@ -56271,699 +57623,6 @@ var init_c2pa_verify = __esm({
     sameRanges = (a, b) => a.length === b.length && a.every((x, i) => x.start === b[i].start && x.length === b[i].length);
     SVGZ_MAX_DOCUMENT_BYTES = 64 * 1024 * 1024;
     verifyC2paPdf = verifyC2pa;
-  }
-});
-
-// engine/src/logo-variant.ts
-function parseBackgroundRgb(input) {
-  const raw = String(input ?? "").trim();
-  const fn = /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i.exec(raw);
-  if (fn) {
-    const r5 = Number(fn[1]);
-    const g2 = Number(fn[2]);
-    const b = Number(fn[3]);
-    if (!Number.isFinite(r5) || !Number.isFinite(g2) || !Number.isFinite(b)) return null;
-    return [r5, g2, b];
-  }
-  let s = raw.replace("#", "");
-  if (/^[0-9a-fA-F]{3}$/.test(s)) s = s.split("").map((c) => c + c).join("");
-  if (/^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(s)) {
-    return [
-      Number.parseInt(s.slice(0, 2), 16),
-      Number.parseInt(s.slice(2, 4), 16),
-      Number.parseInt(s.slice(4, 6), 16)
-    ];
-  }
-  const css2 = parseColorToSrgb8(raw);
-  return css2 ? [css2[0], css2[1], css2[2]] : null;
-}
-function bgIsDark(bg) {
-  const colour = typeof bg === "string" ? bg : bg?.grad?.stops?.[0]?.color;
-  if (typeof colour !== "string") return false;
-  const rgb3 = parseBackgroundRgb(colour);
-  if (!rgb3) return false;
-  return 0.2126 * rgb3[0] + 0.7152 * rgb3[1] + 0.0722 * rgb3[2] < BACKGROUND_DARK_THRESHOLD;
-}
-function pickLogoVariant(req) {
-  const dark = typeof req.dark === "boolean" ? req.dark : bgIsDark(req.background);
-  const logos = req.logos || {};
-  const colourName = dark ? "onDark" : "onLight";
-  const monoName = dark ? "monoOnDark" : "monoOnLight";
-  const order = req.mono ? [monoName, colourName] : [colourName, monoName];
-  for (const name of order) {
-    const value2 = logos[name];
-    if (value2 !== void 0 && value2 !== null) return { variant: name, value: value2, dark };
-  }
-  return null;
-}
-var BACKGROUND_DARK_THRESHOLD;
-var init_logo_variant = __esm({
-  "engine/src/logo-variant.ts"() {
-    "use strict";
-    init_css_color();
-    init_brand_derive();
-    BACKGROUND_DARK_THRESHOLD = 140;
-  }
-});
-
-// engine/src/icon-theme.ts
-function buildThemedAssetId(baseId, themeId) {
-  if (!themeId) return baseId;
-  if (!THEME_ID_RE2.test(themeId)) throw new Error(`Bad icon theme id: ${themeId}`);
-  return `${baseId}${/\?file=[a-f0-9]{24}$/.test(baseId) ? "&theme=" : THEME_SUFFIX2}${themeId}`;
-}
-function isValidThemeId(themeId) {
-  return typeof themeId === "string" && THEME_ID_RE2.test(themeId);
-}
-function parseIconThemesDoc(doc) {
-  if (!doc || !Array.isArray(doc.themes)) return [];
-  return doc.themes.filter(
-    (t) => !!t && isValidThemeId(t.id) && t.id !== AUTO_ASSET_THEME && !!safeCssColor(t.c1) && !!safeCssColor(t.c2)
-  );
-}
-function isThemableIconSvg(svgText) {
-  return typeof svgText === "string" && DEFAULT_STYLE_RE.test(svgText);
-}
-function applyIconTheme(svgText, theme) {
-  const c1 = safeCssColor(theme?.c1);
-  const c2 = safeCssColor(theme?.c2);
-  if (!c1 || !c2) return null;
-  if (isThemableIconSvg(svgText)) {
-    return svgText.replace(DEFAULT_STYLE_RE, "").replaceAll('class="c1"', `fill="${c1}"`).replaceAll('class="c2"', `fill="${c2}"`);
-  }
-  return monochromeRecolor(svgText, c1);
-}
-function restyleIconTheme(svgText, theme) {
-  const c1 = safeCssColor(theme?.c1);
-  const c2 = safeCssColor(theme?.c2);
-  if (!c1 || !c2) return null;
-  if (isThemableIconSvg(svgText)) {
-    return svgText.replace(DEFAULT_STYLE_RE, `<defs><style>.c1{fill:${c1}}.c2{fill:${c2}}</style></defs>`);
-  }
-  return monochromeRecolor(svgText, c1);
-}
-function safeCssColor(v) {
-  if (typeof v !== "string") return null;
-  const s = v.trim();
-  return /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+|rgba?\([\d\s.,%]+\))$/.test(s) ? s : null;
-}
-function hexToRgb2(hex4) {
-  let h = hex4.replace("#", "");
-  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-  if (h.length !== 6 || /[^0-9a-fA-F]/.test(h)) return null;
-  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-}
-function rgbToHsl(r5, g2, b) {
-  r5 /= 255;
-  g2 /= 255;
-  b /= 255;
-  const max = Math.max(r5, g2, b), min = Math.min(r5, g2, b), d = max - min;
-  const l = (max + min) / 2;
-  let h = 0, s = 0;
-  if (d) {
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    h = max === r5 ? (g2 - b) / d + (g2 < b ? 6 : 0) : max === g2 ? (b - r5) / d + 2 : (r5 - g2) / d + 4;
-    h /= 6;
-  }
-  return [h, s, l];
-}
-function hslToHex(h, s, l) {
-  let r5, g2, b;
-  if (!s) {
-    r5 = g2 = b = l;
-  } else {
-    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-    const p = 2 * l - q;
-    const hue = (t) => {
-      t = (t % 1 + 1) % 1;
-      if (t < 1 / 6) return p + (q - p) * 6 * t;
-      if (t < 1 / 2) return q;
-      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-      return p;
-    };
-    r5 = hue(h + 1 / 3);
-    g2 = hue(h);
-    b = hue(h - 1 / 3);
-  }
-  const to = (x) => Math.round(x * 255).toString(16).padStart(2, "0");
-  return `#${to(r5)}${to(g2)}${to(b)}`;
-}
-function monochromeRecolor(svgText, baseColor) {
-  if (typeof svgText !== "string" || !svgText.includes("<svg")) return null;
-  const rgb3 = hexToRgb2(baseColor);
-  if (!rgb3) return null;
-  const [bh, bs] = rgbToHsl(rgb3[0], rgb3[1], rgb3[2]);
-  return svgText.replace(HEX_TOKEN_RE, (tok) => {
-    const c = hexToRgb2(tok);
-    if (!c) return tok;
-    const l = rgbToHsl(c[0], c[1], c[2])[2];
-    return hslToHex(bh, bs, l);
-  });
-}
-var AUTO_ASSET_THEME, THEME_ID_RE2, THEME_SUFFIX2, DEFAULT_STYLE_RE, HEX_TOKEN_RE;
-var init_icon_theme = __esm({
-  "engine/src/icon-theme.ts"() {
-    "use strict";
-    init_asset_modifiers();
-    AUTO_ASSET_THEME = "auto";
-    THEME_ID_RE2 = /^[a-z0-9][a-z0-9-]*$/;
-    THEME_SUFFIX2 = "?theme=";
-    DEFAULT_STYLE_RE = /<defs><style>\.c1\{fill:([^}]*)\}\.c2\{fill:([^}]*)\}<\/style><\/defs>/;
-    HEX_TOKEN_RE = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g;
-  }
-});
-
-// engine/src/surface-variant.ts
-var surface_variant_exports = {};
-__export(surface_variant_exports, {
-  SURFACE_COVER_SHARE: () => SURFACE_COVER_SHARE,
-  applySurfaceRuleToLogoSet: () => applySurfaceRuleToLogoSet,
-  brandRulesOfTokenDocument: () => brandRulesOfTokenDocument,
-  buildSurfaceVariantTable: () => buildSurfaceVariantTable,
-  designImageId: () => designImageId,
-  designModeOf: () => designModeOf,
-  documentLogoIds: () => documentLogoIds,
-  groundUnderDesignLayer: () => groundUnderDesignLayer,
-  iconThemeSurfaces: () => iconThemeSurfaces,
-  isSurfaceAutoId: () => isSurfaceAutoId,
-  logoRuleInMode: () => logoRuleInMode,
-  logoSetInBrandOrder: () => logoSetInBrandOrder,
-  logoSurfaceLists: () => logoSurfaceLists,
-  pickSurfaceVariant: () => pickSurfaceVariant,
-  planSurfaceVariants: () => planSurfaceVariants,
-  surfaceAutoId: () => surfaceAutoId,
-  surfaceColourResolver: () => surfaceColourResolver,
-  surfaceUnderDesignLayer: () => surfaceUnderDesignLayer,
-  themeSurfaceColours: () => themeSurfaceColours
-});
-function designImageId(value2) {
-  if (typeof value2 === "string") return value2 || null;
-  if (record12(value2) && typeof value2.id === "string") return value2.id || null;
-  return null;
-}
-function isSurfaceAutoId(id5) {
-  return typeof id5 === "string" && parseThemedAssetId(id5).theme === AUTO_ASSET_THEME;
-}
-function surfaceAutoId(id5) {
-  if (!id5 || id5.includes("://") || id5.includes("?") || id5.startsWith("data:") || id5.startsWith("blob:")) return id5;
-  return `${id5}?theme=${AUTO_ASSET_THEME}`;
-}
-function decodeUtf8Hex(hex4) {
-  if (hex4.length % 2 || hex4.length > 2048) return null;
-  const bytes2 = new Uint8Array(hex4.length / 2);
-  for (let i = 0; i < bytes2.length; i++) bytes2[i] = Number.parseInt(hex4.slice(i * 2, i * 2 + 2), 16);
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes2);
-  } catch {
-    return null;
-  }
-}
-function surfaceColourResolver(set) {
-  const viaToken = (path) => {
-    if (!set) return null;
-    try {
-      const v = set.resolve(path);
-      return typeof v === "string" && v && !v.startsWith("{") ? v : null;
-    } catch {
-      return null;
-    }
-  };
-  const read = (value2, depth) => {
-    if (depth > 4) return null;
-    const raw = typeof value2 === "string" ? value2.trim() : record12(value2) && typeof value2.value === "string" ? value2.value.trim() : record12(value2) && typeof value2.ref === "string" ? value2.ref.trim() : "";
-    if (!raw) return null;
-    const path = aliasPath(raw);
-    if (path) return viaToken(path);
-    const tokenVar = BRAND_TOKEN_VAR.exec(raw);
-    if (tokenVar) {
-      const decoded = decodeUtf8Hex(tokenVar[1]);
-      return (decoded ? viaToken(decoded) : null) ?? (tokenVar[2] ? read(tokenVar[2], depth + 1) : null);
-    }
-    const slotVar = BRAND_SLOT_VAR.exec(raw);
-    if (slotVar) return viaToken(`color.semantic.${slotVar[1].toLowerCase()}`) ?? (slotVar[2] ? read(slotVar[2], depth + 1) : null);
-    return raw;
-  };
-  return (value2) => read(value2, 0);
-}
-function rgba(css2) {
-  if (!css2) return null;
-  const c = parseColor(css2);
-  return c ? colorToSrgb8(c) : null;
-}
-function fieldsOf(canvas) {
-  const f = canvas ?? {};
-  const s = (v, d) => typeof v === "string" && v ? v : d;
-  return {
-    id: s(f.idField, "id"),
-    x: s(f.xField, "x"),
-    y: s(f.yField, "y"),
-    w: s(f.wField, "w"),
-    h: s(f.hField, "h"),
-    frame: s(f.frameField, "frame"),
-    hidden: s(f.hiddenField, "hidden"),
-    fill: s(f.fillField, "bg"),
-    grad: s(f.gradField, "grad"),
-    image: s(f.imageField, "image"),
-    opacity: s(f.opacityField, "opacity"),
-    frameKind: s(f.frameKind, "frame")
-  };
-}
-function boardOf(row, f) {
-  const frame = row[f.frame];
-  if (typeof frame === "string" && frame) return frame;
-  const id5 = row[f.id];
-  return isFrame(row, f) && typeof id5 === "string" ? id5 : void 0;
-}
-function coverShare(over, row, f) {
-  const [x, y, w, h] = [num3(row[f.x], 0), num3(row[f.y], 0), num3(row[f.w], 0), num3(row[f.h], 0)];
-  const [ox, oy, ow, oh] = [num3(over[f.x], 0), num3(over[f.y], 0), num3(over[f.w], 0), num3(over[f.h], 0)];
-  const iw = Math.min(x + w, ox + ow) - Math.max(x, ox);
-  const ih = Math.min(y + h, oy + oh) - Math.max(y, oy);
-  if (iw <= 0 || ih <= 0) return 0;
-  return iw * ih / Math.max(1, w * h);
-}
-function paintsOf(row, f, resolveColour, own5 = false) {
-  const out = [];
-  const opacity = Math.max(0, Math.min(100, num3(row[f.opacity], 100))) / 100;
-  if (opacity <= 0) return out;
-  const image = designImageId(row[f.image]);
-  if (!own5 && (row.kind === "image" || image)) {
-    out.push({ kind: "image" });
-    return out;
-  }
-  const grad = typeof row[f.grad] === "string" ? row[f.grad].trim() : "";
-  if (grad) {
-    const spec = parseGradientSpec(grad);
-    if (!spec?.stops.length) out.push({ kind: "unknown" });
-    else {
-      let r5 = 0;
-      let g2 = 0;
-      let b = 0;
-      let a = 0;
-      let n7 = 0;
-      let readable2 = true;
-      for (const stop of spec.stops) {
-        const colour = resolveColour(stop.color);
-        const c = colour ? parseColor(colour) : null;
-        if (!c) {
-          readable2 = false;
-          break;
-        }
-        const [cr, cg, cb] = colorToSrgb8(c);
-        r5 += cr;
-        g2 += cg;
-        b += cb;
-        a += Math.max(0, Math.min(1, c.alpha));
-        n7++;
-      }
-      if (!readable2 || !n7) out.push({ kind: "unknown" });
-      else out.push({ kind: "colour", rgb: [r5 / n7, g2 / n7, b / n7], alpha: a / n7 * opacity });
-    }
-  }
-  const fillRaw = row[f.fill];
-  const fillText2 = typeof fillRaw === "string" ? fillRaw.trim() : record12(fillRaw) && typeof fillRaw.value === "string" ? fillRaw.value.trim() : record12(fillRaw) && typeof fillRaw.ref === "string" ? fillRaw.ref.trim() : "";
-  if (fillText2 && fillText2 !== "transparent" && fillText2 !== "none") {
-    const c = rgba(resolveColour(fillRaw));
-    if (!c) out.push({ kind: "unknown" });
-    else if (c[3] > 0) out.push({ kind: "colour", rgb: [c[0], c[1], c[2]], alpha: c[3] * opacity });
-  }
-  return out;
-}
-function blend(top, alpha, under) {
-  return [top[0] * alpha + under[0] * (1 - alpha), top[1] * alpha + under[1] * (1 - alpha), top[2] * alpha + under[2] * (1 - alpha)];
-}
-function surfaceUnderDesignLayer(rows3, index2, canvas, resolveColour) {
-  return groundUnderDesignLayer(rows3, index2, canvas, resolveColour)?.surface ?? null;
-}
-function groundUnderDesignLayer(rows3, index2, canvas, resolveColour) {
-  const f = fieldsOf(canvas);
-  const row = rows3[index2];
-  if (!record12(row)) return null;
-  const board = boardOf(row, f);
-  let frameRow;
-  if (board && !isFrame(row, f)) frameRow = rows3.find((r5) => record12(r5) && isFrame(r5, f) && r5[f.id] === board);
-  const stack = [];
-  for (let i = Math.min(index2, rows3.length) - 1; i >= 0; i--) {
-    const under2 = rows3[i];
-    if (!record12(under2) || hidden(under2, f) || isFrame(under2, f) || under2.kind === "path" || boardOf(under2, f) !== board) continue;
-    if (coverShare(under2, row, f) < SURFACE_COVER_SHARE) continue;
-    stack.push(under2);
-  }
-  if (frameRow && !hidden(frameRow, f)) stack.push(frameRow);
-  const own5 = isFrame(row, f) || row.kind === "path" ? [] : paintsOf(row, f, resolveColour, true);
-  const paints2 = [...own5, ...stack.flatMap((r5) => paintsOf(r5, f, resolveColour))];
-  if (canvas?.background !== void 0 && canvas.background !== null && canvas.background !== "" && !rows3.some((r5) => record12(r5) && isFrame(r5, f))) {
-    paints2.push(...paintsOf({ [f.fill]: canvas.background }, f, resolveColour));
-  }
-  const resolveFrom = (at2) => {
-    for (let i = at2; i < paints2.length; i++) {
-      const p = paints2[i];
-      if (p.kind === "image") return { kind: "photo" };
-      if (p.kind === "unknown") return null;
-      if (p.alpha >= 1) return { kind: "colour", rgb: p.rgb };
-      if (p.alpha <= 0) continue;
-      const below = resolveFrom(i + 1);
-      if (!below) return p.alpha >= 0.5 ? { kind: "colour", rgb: p.rgb } : null;
-      if (below.kind === "photo") return below;
-      return { kind: "colour", rgb: blend(p.rgb, p.alpha, below.rgb) };
-    }
-    return null;
-  };
-  const under = resolveFrom(0);
-  if (!under) return null;
-  if (under.kind === "photo") return { surface: "photo", colour: null };
-  const hex4 = "#" + under.rgb.map((n7) => Math.round(Math.max(0, Math.min(255, n7))).toString(16).padStart(2, "0")).join("");
-  return { surface: bgIsDark(hex4) ? "dark" : "light", colour: hex4 };
-}
-function markIdOf(entry2, tokens3) {
-  if (!aliasPath(entry2)) return entry2;
-  let value2;
-  try {
-    value2 = tokens3?.resolve(entry2);
-  } catch {
-    value2 = void 0;
-  }
-  return typeof value2 === "string" && value2 && !aliasPath(value2) ? stripAssetModifiers(value2) : null;
-}
-function groundHexOf(entry2, tokens3) {
-  let value2 = entry2;
-  if (aliasPath(entry2)) {
-    try {
-      value2 = tokens3?.resolve(entry2);
-    } catch {
-      value2 = void 0;
-    }
-  }
-  const parsed = typeof value2 === "string" ? parseColor(value2) : null;
-  if (!parsed || parsed.alpha <= 0) return null;
-  return "#" + colorToSrgb8(parsed).slice(0, 3).map((n7) => n7.toString(16).padStart(2, "0")).join("");
-}
-function logoSurfaceLists(parameters, tokens3) {
-  const p = record12(parameters) ? parameters : {};
-  const ids3 = (v) => strings(v).flatMap((entry2) => {
-    const id5 = markIdOf(entry2, tokens3);
-    return id5 ? [id5] : [];
-  });
-  const never = [];
-  for (const entry2 of Array.isArray(p.never) ? p.never.slice(0, 64) : []) {
-    if (!record12(entry2) || typeof entry2.mark !== "string") continue;
-    const id5 = markIdOf(entry2.mark, tokens3);
-    const on5 = [...new Set(strings(entry2.on).slice(0, 64).flatMap((ground) => {
-      const hex4 = groundHexOf(ground, tokens3);
-      return hex4 ? [hex4] : [];
-    }))];
-    if (id5 && on5.length) never.push({ id: id5, on: on5 });
-  }
-  return { light: ids3(p.light), dark: ids3(p.dark), photo: ids3(p.photo), never };
-}
-function logoSurfaceRule(rules, tokens3 = null, mode3 = null) {
-  for (const rule of rules ?? []) {
-    if (!record12(rule) || rule.kind !== "logo-surface" || !record12(rule.parameters)) continue;
-    if (record12(rule.scope) && Array.isArray(rule.scope.tools) && !rule.scope.tools.includes("design")) continue;
-    if (!logoRuleInMode(rule, mode3)) continue;
-    const { light, dark, photo, never } = logoSurfaceLists(rule.parameters, tokens3);
-    if (!light.length && !dark.length && !photo.length) continue;
-    return { ruleId: typeof rule.id === "string" ? rule.id : "logo-surface", light, dark, photo: photo.length ? photo : dark, ...never.length ? { never } : {} };
-  }
-  return null;
-}
-function documentLogoIds(doc) {
-  const out = /* @__PURE__ */ new Set();
-  let seen = 0;
-  const walk4 = (node, depth) => {
-    if (!record12(node) || depth > 8 || ++seen > 4096) return;
-    if (typeof node.$value === "string") {
-      if (node.$value && !aliasPath(node.$value)) out.add(stripAssetModifiers(node.$value));
-      return;
-    }
-    for (const [key2, child2] of Object.entries(node)) if (!key2.startsWith("$")) walk4(child2, depth + 1);
-  };
-  if (record12(doc)) {
-    const roots2 = [doc, ...Object.values(doc).filter(record12)];
-    for (const root3 of roots2) {
-      const logo = record12(root3.asset) ? root3.asset.logo : void 0;
-      if (record12(logo)) walk4(logo, 0);
-    }
-  }
-  return [...out];
-}
-function logoRuleInMode(rule, mode3) {
-  const modes = record12(rule.scope) && Array.isArray(rule.scope.modes) ? rule.scope.modes : null;
-  return !modes || !mode3?.length || modes.some((m2) => mode3.includes(m2));
-}
-function designModeOf(doc, opts = {}) {
-  try {
-    const axis = modeAxis(readTokenAxes(doc).axes);
-    if (!axis) return null;
-    const chosen = resolveTokenSelection(doc, opts).choices[axis.group] ?? axis.canonical;
-    const option = axis.options.find((o) => o.id === chosen);
-    return option ? [.../* @__PURE__ */ new Set([option.id, option.name])] : [chosen];
-  } catch {
-    return null;
-  }
-}
-function brandRulesOfTokenDocument(doc) {
-  if (!record12(doc) || !record12(doc.$extensions)) return [];
-  const vendor = doc.$extensions[TOKEN_EXT];
-  if (!record12(vendor) || !record12(vendor.brandSystem) || !Array.isArray(vendor.brandSystem.rules)) return [];
-  return vendor.brandSystem.rules.filter((r5) => record12(r5) && typeof r5.id === "string" && typeof r5.kind === "string");
-}
-function themeSurfaceColours(doc) {
-  const out = { light: null, dark: null };
-  if (!record12(doc)) return out;
-  let names = [];
-  try {
-    names = createTokenSet(doc).themes().map((t) => t.name);
-  } catch {
-    return out;
-  }
-  const read = (theme) => {
-    try {
-      const v = createTokenSet(doc, theme ? { theme } : {}).resolve("color.semantic.surface");
-      return typeof v === "string" && v && !v.startsWith("{") ? v : null;
-    } catch {
-      return null;
-    }
-  };
-  const lightName = names.find((n7) => !/dark/i.test(n7));
-  const darkName = names.find((n7) => /dark/i.test(n7));
-  out.light = read(lightName);
-  out.dark = darkName ? read(darkName) : null;
-  return out;
-}
-function iconThemeSurfaces(theme, colours2) {
-  const stated = Array.isArray(theme.surfaces) ? theme.surfaces.filter((s) => typeof s === "string") : null;
-  if (stated) return { surfaces: stated, from: "declared" };
-  const light = colours2?.light ?? "#ffffff";
-  const dark = colours2?.dark ?? "#000000";
-  return {
-    surfaces: [
-      ...contrastRatio(String(theme.c2), light) >= 3 ? ["light"] : [],
-      ...contrastRatio(String(theme.c1), dark) >= 3 ? ["dark"] : []
-    ],
-    from: "contrast"
-  };
-}
-function buildSurfaceVariantTable(input) {
-  const members = {};
-  let entries = [];
-  try {
-    entries = input.tokens?.query({ type: "asset" }) ?? [];
-  } catch {
-    entries = [];
-  }
-  for (const entry2 of entries) {
-    if (typeof entry2.path !== "string" || !entry2.path.startsWith(LOGO_TOKEN_PREFIX) || typeof entry2.value !== "string" || !entry2.value) continue;
-    const leaf = entry2.path.slice(LOGO_TOKEN_PREFIX.length);
-    const dash = leaf.indexOf("-");
-    if (dash <= 0) continue;
-    const orientation = leaf.slice(0, dash);
-    const treatment = leaf.slice(dash + 1);
-    if (!Object.hasOwn(members, entry2.value)) members[entry2.value] = { orientations: [], treatments: [] };
-    const m2 = members[entry2.value];
-    if (!m2.orientations.includes(orientation)) m2.orientations.push(orientation);
-    if (!m2.treatments.includes(treatment)) m2.treatments.push(treatment);
-  }
-  const declared = parseIconThemesDoc(record12(input.iconThemes) ? input.iconThemes : null);
-  const icons = { light: null, dark: null, photo: null, from: "none" };
-  if (declared.length) {
-    const read = declared.map((t) => ({ id: t.id, ...iconThemeSurfaces(t, input.surfaceColours) }));
-    const first = (surface) => read.find((t) => t.surfaces.includes(surface))?.id ?? null;
-    icons.light = first("light");
-    icons.dark = first("dark");
-    icons.photo = first("photo") ?? icons.dark;
-    icons.from = read.some((t) => t.from === "declared") ? "declared" : "contrast";
-  }
-  return {
-    format: "lolly-surface-variants",
-    version: 1,
-    variesByBackground: input.master?.logo?.variantByBackground !== false,
-    logos: {
-      members,
-      rule: logoSurfaceRule(input.rules, input.tokens ?? null, input.mode ?? null),
-      set: input.logos ? { ...input.logos } : null,
-      ...input.knownLogos?.length ? { known: [...input.knownLogos] } : {},
-      ...input.memberMarks ? { memberMarks: { ...input.memberMarks } } : {}
-    },
-    icons
-  };
-}
-function setSides(set) {
-  const out = /* @__PURE__ */ new Map();
-  if (!set) return out;
-  if (set.onLight) out.set(set.onLight, { side: "light", mono: false });
-  if (set.onDark) out.set(set.onDark, { side: "dark", mono: false });
-  if (set.monoOnLight) out.set(set.monoOnLight, { side: "light", mono: true });
-  if (set.monoOnDark) out.set(set.monoOnDark, { side: "dark", mono: true });
-  return out;
-}
-function isLogo(base, table) {
-  const { members, rule, set, known: known3 } = table.logos;
-  if (Object.hasOwn(members, base) || known3?.includes(base)) return true;
-  if (rule && (rule.light.includes(base) || rule.dark.includes(base) || rule.photo.includes(base))) return true;
-  return setSides(set).has(base);
-}
-function isMonoLogo(id5, table) {
-  const m2 = Object.hasOwn(table.logos.members, id5) ? table.logos.members[id5] : void 0;
-  if (m2?.treatments.length) return m2.treatments.some(isMonoTreatment);
-  return setSides(table.logos.set).get(id5)?.mono === true;
-}
-function sameOrientation(a, b, table) {
-  const ma = Object.hasOwn(table.logos.members, a) ? table.logos.members[a].orientations : [];
-  const mb2 = Object.hasOwn(table.logos.members, b) ? table.logos.members[b].orientations : [];
-  if (!ma.length || !mb2.length) return true;
-  return ma.some((o) => mb2.includes(o));
-}
-function flipped(base, dark, table) {
-  const m2 = Object.hasOwn(table.logos.members, base) ? table.logos.members[base] : void 0;
-  if (!m2) return null;
-  const treatment = m2.treatments[0];
-  const reverse = isReverseTreatment(treatment);
-  if (reverse === dark) return base;
-  const root3 = treatment === "reverse" ? "primary" : reverse ? treatment.slice(0, -REVERSE.length) : treatment;
-  const wanted = dark ? `${root3}${REVERSE}` : root3;
-  for (const [id5, other] of Object.entries(table.logos.members)) {
-    if (other.treatments.includes(wanted) && other.orientations.some((o) => m2.orientations.includes(o))) return id5;
-  }
-  return null;
-}
-function pickLogo(base, surface, table, ground = null) {
-  const { rule, set } = table.logos;
-  const mono = isMonoLogo(base, table);
-  const kept2 = (id5) => !ground || !rule?.never?.some((n7) => n7.id === id5 && n7.on.includes(ground));
-  if (rule) {
-    const list4 = surface === "photo" ? rule.photo : surface === "dark" ? rule.dark : rule.light;
-    if (list4.length) {
-      const oriented = list4.filter((id5) => sameOrientation(id5, base, table) && kept2(id5));
-      if (mono) {
-        const monoHit = oriented.find((id5) => isMonoLogo(id5, table));
-        if (monoHit) return monoHit;
-      }
-      if (oriented.length) return oriented[0];
-    }
-  }
-  const dark = surface !== "light";
-  const flip = flipped(base, dark, table);
-  if (flip && kept2(flip)) return flip;
-  if (set) {
-    const sides2 = setSides(set);
-    const wantMono = sides2.get(base)?.mono ?? mono;
-    const order = dark ? wantMono ? [set.monoOnDark, set.onDark] : [set.onDark, set.monoOnDark] : wantMono ? [set.monoOnLight, set.onLight] : [set.onLight, set.monoOnLight];
-    const hit = order.find((v) => typeof v === "string" && v.length > 0 && kept2(v));
-    if (hit) return hit;
-  }
-  return null;
-}
-function pickSurfaceVariant(baseId, surface, table, ground = null) {
-  if (typeof baseId !== "string" || !baseId) return null;
-  const memberParsed = parseMemberAssetId(baseId);
-  if (memberParsed.member === AUTO_ASSET_MEMBER) {
-    const base2 = memberParsed.baseId;
-    if (base2.includes("?") || base2.includes("://")) return null;
-    const picked = table.logos.memberMarks ? memberMarkForGround({ id: "", label: "", state: "current", marks: table.logos.memberMarks }, surface) : null;
-    return picked ?? base2;
-  }
-  const parsed = parseThemedAssetId(baseId);
-  const base = parsed.theme === AUTO_ASSET_THEME ? parsed.baseId : baseId;
-  if (base.includes("?") || base.includes("://")) return null;
-  if (isLogo(base, table)) {
-    if (!table.variesByBackground) return base;
-    return pickLogo(base, surface, table, ground);
-  }
-  const theme = table.icons[surface];
-  return theme ? `${base}?theme=${theme}` : null;
-}
-function applySurfaceRuleToLogoSet(logos, table) {
-  const rule = table.logos.rule;
-  if (!rule) return { ...logos };
-  const out = { ...logos };
-  const restate = (slot, surface, mono) => {
-    const current = logos[slot];
-    const reference3 = current ?? logos.onLight ?? logos.onDark ?? logos.monoOnLight ?? logos.monoOnDark;
-    if (!reference3) return;
-    const list4 = surface === "dark" ? rule.dark : rule.light;
-    const oriented = list4.filter((id5) => sameOrientation(id5, reference3, table));
-    const hit = mono ? oriented.find((id5) => isMonoLogo(id5, table)) : oriented[0];
-    if (hit && (current !== void 0 || !mono)) out[slot] = hit;
-  };
-  restate("onLight", "light", false);
-  restate("onDark", "dark", false);
-  restate("monoOnLight", "light", true);
-  restate("monoOnDark", "dark", true);
-  return out;
-}
-function logoSetInBrandOrder(logos, doc) {
-  if (!record12(doc)) return { ...logos };
-  let tokens3 = null;
-  try {
-    tokens3 = createTokenSet(doc);
-  } catch {
-    tokens3 = null;
-  }
-  return applySurfaceRuleToLogoSet(logos, buildSurfaceVariantTable({ tokens: tokens3, rules: brandRulesOfTokenDocument(doc) }));
-}
-function planSurfaceVariants(rows3, canvas, table, resolveColour) {
-  const f = fieldsOf(canvas);
-  const out = [];
-  rows3.forEach((row, index2) => {
-    if (!record12(row)) return;
-    const authored = designImageId(row[f.image]);
-    if (!isSurfaceAutoId(authored) && !isMemberAutoId(authored)) return;
-    const ground = groundUnderDesignLayer(rows3, index2, canvas, resolveColour);
-    const surface = ground?.surface ?? null;
-    out.push({ index: index2, authored, surface, id: ground ? pickSurfaceVariant(authored, ground.surface, table, ground.colour) : null });
-  });
-  return out;
-}
-var SURFACE_COVER_SHARE, record12, strings, num3, LOGO_TOKEN_PREFIX, REVERSE, isMonoTreatment, isReverseTreatment, BRAND_TOKEN_VAR, BRAND_SLOT_VAR, isFrame, hidden;
-var init_surface_variant = __esm({
-  "engine/src/surface-variant.ts"() {
-    "use strict";
-    init_logo_variant();
-    init_icon_theme();
-    init_css_color();
-    init_gradient_spec();
-    init_tokens2();
-    init_token_ext();
-    init_asset_modifiers();
-    init_brand_members();
-    init_token_axes();
-    init_token_selection();
-    SURFACE_COVER_SHARE = 0.9;
-    record12 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-    strings = (v) => Array.isArray(v) ? v.filter((s) => typeof s === "string" && s.length > 0) : [];
-    num3 = (v, fallback) => {
-      const n7 = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN;
-      return Number.isFinite(n7) ? n7 : fallback;
-    };
-    LOGO_TOKEN_PREFIX = "asset.logo.";
-    REVERSE = "-reverse";
-    isMonoTreatment = (t) => t === "mono" || t.startsWith("mono-");
-    isReverseTreatment = (t) => t.endsWith(REVERSE) || t === "reverse";
-    BRAND_TOKEN_VAR = /^var\(\s*--brand-token-([0-9a-f]+)\s*(?:,\s*([\s\S]*))?\)$/i;
-    BRAND_SLOT_VAR = /^var\(\s*--brand-([a-z][a-z-]*)\s*(?:,\s*([\s\S]*))?\)$/i;
-    isFrame = (row, f) => row.kind === f.frameKind;
-    hidden = (row, f) => row[f.hidden] === true || row[f.hidden] === "true";
   }
 });
 
@@ -57316,7 +57975,7 @@ function percentDecodedBytes(body) {
 }
 async function createRuntime(tool, host, initialState = {}, opts = {}) {
   const communication = readCommunication(opts.communication) ?? savedCommunication(initialState);
-  const member = readMember(opts.member) ?? savedMember(initialState);
+  let currentMember = readMember(opts.member) ?? savedMember(initialState);
   let tokenSnapshotOnce;
   const tokenSnapshot = () => tokenSnapshotOnce ??= host.tokens.snapshot();
   let statedKindIssues = [];
@@ -57333,12 +57992,12 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
   }
   let tokenSelection = opts.tokenSelection ?? parseTokenSelection(initialState.__tokenSelection ? JSON.stringify(initialState.__tokenSelection) : null);
   let statedMemberIssues = [];
-  if (member) {
+  if (currentMember) {
     if (host.tokens?.snapshot) {
       try {
         const snapshot = await tokenSnapshot();
-        statedMemberIssues = memberIssues(snapshot.document, member);
-        tokenSelection = memberEffectiveSelection(snapshot.document, member, tokenSelection).selection;
+        statedMemberIssues = memberIssues(snapshot.document, currentMember);
+        tokenSelection = memberEffectiveSelection(snapshot.document, currentMember, tokenSelection).selection;
       } catch {
         statedMemberIssues = [{ code: "member.unchecked", severity: "warning", message: "The brand member could not be checked against the design system." }];
       }
@@ -57362,8 +58021,8 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     if (generation === themeGeneration) writeTokenSet = set;
   };
   if (unscopedHost.tokens) host = { ...host, tokens: liveTokenScope(unscopedHost.tokens, () => scopedTokens) };
-  else if (member) host = { ...host };
-  if (member) surfaceMembers.set(host, member);
+  else if (currentMember) host = { ...host };
+  if (currentMember) surfaceMembers.set(host, currentMember);
   if (unscopedHost.assets) {
     const assets = unscopedHost.assets;
     const effectiveChoices = async () => {
@@ -57864,7 +58523,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     }
     const track = opts2.track !== false;
     const nothing = { replaced: 0, unresolved: 0, census: [] };
-    const record66 = (result2) => {
+    const record67 = (result2) => {
       const geometrySources = root3.querySelectorAll?.("[data-emoji-tool-source]");
       const combined = [...result2.census, ...portable, ...toolEmoji?.censusFor(Array.from(geometrySources ?? []).filter((element) => !element.closest?.("[data-export-hide]")).map((element) => element.getAttribute("data-emoji-tool-source") ?? "")) ?? []];
       const distinct = /* @__PURE__ */ new Map();
@@ -57905,7 +58564,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
         draws = emojiTextTrigger(text14) && (await Promise.resolve().then(() => (init_emoji_segment(), emoji_segment_exports))).textHoldsEmoji(text14);
       }
       if (!draws) {
-        record66(nothing);
+        record67(nothing);
         return { present: true, ...nothing };
       }
     }
@@ -57913,7 +58572,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     if (!style) {
       await loadEmojiSets();
       if (!emojiSets2?.length) {
-        record66(nothing);
+        record67(nothing);
         return { present: true, ...nothing };
       }
     }
@@ -57946,7 +58605,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       if (prior) prior.occurrences.push(...source.occurrences);
       else result.census.push(source);
     }
-    record66(result);
+    record67(result);
     if (!emojiSets2 && (style || result.replaced || result.unresolved)) void loadEmojiSets();
     return { present: true, ...result };
   }
@@ -58007,10 +58666,26 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       return statedKindIssues.map((issue2) => ({ ...issue2 }));
     },
     get member() {
-      return member ?? void 0;
+      return currentMember ?? void 0;
     },
     get memberIssues() {
       return statedMemberIssues.map((issue2) => ({ ...issue2 }));
+    },
+    setMember(next2) {
+      const clean2 = readMember(next2);
+      if (clean2 === currentMember) return;
+      currentMember = clean2;
+      if (clean2) surfaceMembers.set(host, clean2);
+      else surfaceMembers.delete(host);
+      if (clean2 && tokenSnapshotOnce) {
+        void tokenSnapshotOnce.then((snap) => {
+          if (currentMember === clean2) statedMemberIssues = memberIssues(snap.document, clean2);
+        }).catch(() => {
+        });
+      } else {
+        statedMemberIssues = [];
+      }
+      emit();
     },
     get tokenSelection() {
       return tokenSelection ? structuredClone(tokenSelection) : void 0;
@@ -58116,10 +58791,10 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       const snapshot = await recordSnapshot();
       if (!snapshot && !partnerFacts) return null;
       const on5 = await buildExportMeta(host, tool.manifest, profile2, model2, { ...snapshot ? { snapshot } : {}, ...partnerFacts ? { partner: partnerFacts } : {} });
-      const record66 = designRecordFrom(on5);
-      if (isEmptyDesignRecord(record66)) return null;
+      const record67 = designRecordFrom(on5);
+      if (isEmptyDesignRecord(record67)) return null;
       const off = await buildExportMeta(host, tool.manifest, profile2, model2);
-      return { record: record66, description: on5.description, plainDescription: off.description };
+      return { record: record67, description: on5.description, plainDescription: off.description };
     },
     get lastExportMeta() {
       return lastExportMeta ? structuredClone(lastExportMeta) : null;
@@ -60262,7 +60937,7 @@ var init_preflight2 = __esm({
         if (i?.type !== "select" || !Array.isArray(i.options) || i.options.length === 0) continue;
         if (i.brandFonts === true) continue;
         if (typeof i.value !== "string" || i.value === "") continue;
-        if (i.options.some((o) => o?.value === i.value)) continue;
+        if (i.options.some((o) => o?.value === i.value || Array.isArray(o?.aliases) && o.aliases.includes(i.value))) continue;
         c.add({
           id: "input.select-value-unknown",
           severity: "warn",
@@ -63083,13 +63758,13 @@ function readXmp(text14, out) {
   if (creator && !out.fields.some((f) => f.label === "Creator")) out.fields.push({ label: "Creator", value: creator, group: "authorship", sensitive: true });
   const rights = grab(/<dc:rights>[\s\S]*?<rdf:li[^>]*>([\s\S]*?)<\/rdf:li>/i) || grab(/<dc:rights>([\s\S]*?)<\/dc:rights>/i);
   if (rights && !out.fields.some((f) => f.label === "Rights")) out.fields.push({ label: "Rights", value: rights, group: "authorship" });
-  const record66 = readDesignRecordXml(text14);
-  if (record66 && !out.fields.some((f) => f.source?.startsWith("XMP lolly:"))) {
-    if (record66.designSystem) out.fields.push({ label: "Design system", value: clip2(record66.designSystem.label), group: "software", source: "XMP lolly:DesignSystemLabel" });
-    if (record66.designVersion) out.fields.push({ label: "Design version", value: clip2(record66.designVersion), group: "software", source: "XMP lolly:DesignVersion" });
-    for (const t of record66.themes ?? []) out.fields.push({ label: themeChoiceLabel(t), value: clip2(t.name), group: "software", source: "XMP lolly:Themes" });
-    for (const s of record66.brandSkills ?? []) out.fields.push({ label: "Guided by", value: clip2(brandSkillLabel(s)), group: "software", source: "XMP lolly:BrandSkills" });
-    if (record66.brandPage) out.fields.push({ label: "Brand page", value: clip2(record66.brandPage), group: "software", source: "XMP lolly:BrandPage" });
+  const record67 = readDesignRecordXml(text14);
+  if (record67 && !out.fields.some((f) => f.source?.startsWith("XMP lolly:"))) {
+    if (record67.designSystem) out.fields.push({ label: "Design system", value: clip2(record67.designSystem.label), group: "software", source: "XMP lolly:DesignSystemLabel" });
+    if (record67.designVersion) out.fields.push({ label: "Design version", value: clip2(record67.designVersion), group: "software", source: "XMP lolly:DesignVersion" });
+    for (const t of record67.themes ?? []) out.fields.push({ label: themeChoiceLabel(t), value: clip2(t.name), group: "software", source: "XMP lolly:Themes" });
+    for (const s of record67.brandSkills ?? []) out.fields.push({ label: "Guided by", value: clip2(brandSkillLabel(s)), group: "software", source: "XMP lolly:BrandSkills" });
+    if (record67.brandPage) out.fields.push({ label: "Brand page", value: clip2(record67.brandPage), group: "software", source: "XMP lolly:BrandPage" });
   }
   const subject = /<dc:subject>([\s\S]*?)<\/dc:subject>/i.exec(text14)?.[1];
   if (subject && !out.fields.some((f) => f.label === "Keywords")) {
@@ -65989,7 +66664,7 @@ function validateInputValue(input, value2, path, errors, fontFamilies) {
     }
   }
   const heldFamily = input.brandFonts === true && (fontFamilies === void 0 || fontFamilies.some((family) => family.toLowerCase() === String(value2).toLowerCase()));
-  if (input.type === "select" && input.options?.length && !heldFamily && !input.options.some((option) => String(option.value) === String(value2))) {
+  if (input.type === "select" && input.options?.length && !heldFamily && resolveSelectOptionValue(input.options, value2) === null) {
     errors.push({ path, message: `${JSON.stringify(value2)} is not an option. Options: ${input.options.map((option) => String(option.value)).join(", ")}.` });
   }
   if (input.type === "blocks" && Array.isArray(value2)) {
@@ -66045,8 +66720,8 @@ function tokenValuesFromModel(model2) {
 function semanticJson(value2) {
   if (value2 === null || typeof value2 !== "object") return JSON.stringify(value2) ?? "null";
   if (Array.isArray(value2)) return `[${value2.map(semanticJson).join(",")}]`;
-  const record66 = value2;
-  return `{${Object.keys(record66).sort().filter((key2) => record66[key2] !== void 0).map((key2) => `${JSON.stringify(key2)}:${semanticJson(record66[key2])}`).join(",")}}`;
+  const record67 = value2;
+  return `{${Object.keys(record67).sort().filter((key2) => record67[key2] !== void 0).map((key2) => `${JSON.stringify(key2)}:${semanticJson(record67[key2])}`).join(",")}}`;
 }
 function diffRecords(a, b) {
   const ak = new Set(Object.keys(a));
@@ -72886,28 +73561,28 @@ var init_brand_system_v1_schema = __esm({
 
 // engine/src/communication-rules.ts
 function requiredLineParameters(value2) {
-  if (!record13(value2) || Object.keys(value2).some((key2) => !["communications", "line", "text", "minSize", "quote"].includes(key2)) || !ids2(value2.communications) || !id(value2.line) || typeof value2.text !== "string" || !value2.text.trim() || [...value2.text].length > 500 || !record13(value2.minSize) || Object.keys(value2.minSize).some((key2) => !["px", "pt"].includes(key2)) || ![value2.minSize.px, value2.minSize.pt].every((n7) => typeof n7 === "number" && Number.isFinite(n7) && n7 > 0) || value2.quote !== void 0 && typeof value2.quote !== "string") return null;
+  if (!record14(value2) || Object.keys(value2).some((key2) => !["communications", "line", "text", "minSize", "quote", "relation", "markRequired"].includes(key2)) || !ids2(value2.communications) || typeof value2.text !== "string" || !value2.text.trim() || [...value2.text].length > 500 || value2.relation !== void 0 && !id(value2.relation) || value2.markRequired !== void 0 && typeof value2.markRequired !== "boolean" || value2.markRequired === true && value2.relation === void 0 || (value2.line !== void 0 ? !id(value2.line) : value2.relation === void 0) || (value2.minSize !== void 0 ? !record14(value2.minSize) || Object.keys(value2.minSize).some((key2) => !["px", "pt"].includes(key2)) || ![value2.minSize.px, value2.minSize.pt].every((n7) => typeof n7 === "number" && Number.isFinite(n7) && n7 > 0) : value2.relation === void 0) || value2.quote !== void 0 && typeof value2.quote !== "string") return null;
   const rest2 = value2.text.replace(/\{[a-zA-Z][a-zA-Z0-9_-]*\}/g, "");
   if (/[{}]/.test(rest2)) return null;
   return value2;
 }
 function markUseParameters(value2) {
-  if (!record13(value2) || Object.keys(value2).some((key2) => !["marks", "only", "quote"].includes(key2)) || !ids2(value2.marks) || !ids2(value2.only, true) || value2.marks.some((mark) => mark === "*" || mark.slice(0, -1).includes("*")) || value2.quote !== void 0 && typeof value2.quote !== "string") return null;
+  if (!record14(value2) || Object.keys(value2).some((key2) => !["marks", "only", "quote"].includes(key2)) || !ids2(value2.marks) || !ids2(value2.only, true) || value2.marks.some((mark) => mark === "*" || mark.slice(0, -1).includes("*")) || value2.quote !== void 0 && typeof value2.quote !== "string") return null;
   return value2;
 }
 function companionParameters(value2) {
-  if (!record13(value2) || Object.keys(value2).some((key2) => !["communications", "if", "needs", "lines", "quote"].includes(key2)) || !ids2(value2.communications) || !id(value2.if) || value2.needs !== void 0 && !ids2(value2.needs) || value2.lines !== void 0 && !ids2(value2.lines) || value2.needs === void 0 && value2.lines === void 0 || value2.quote !== void 0 && typeof value2.quote !== "string") return null;
+  if (!record14(value2) || Object.keys(value2).some((key2) => !["communications", "if", "needs", "lines", "quote"].includes(key2)) || !ids2(value2.communications) || !id(value2.if) || value2.needs !== void 0 && !ids2(value2.needs) || value2.lines !== void 0 && !ids2(value2.lines) || value2.needs === void 0 && value2.lines === void 0 || value2.quote !== void 0 && typeof value2.quote !== "string") return null;
   return value2;
 }
 function elementLimitParameters(value2) {
-  if (!record13(value2) || Object.keys(value2).some((key2) => !["communications", "never", "quote"].includes(key2)) || !ids2(value2.communications) || !Array.isArray(value2.never) || value2.never.length === 0 || value2.never.some((entry2) => typeof entry2 !== "string" || !ELEMENT_LIMIT_KINDS.includes(entry2)) || new Set(value2.never).size !== value2.never.length || value2.quote !== void 0 && typeof value2.quote !== "string") return null;
+  if (!record14(value2) || Object.keys(value2).some((key2) => !["communications", "never", "quote"].includes(key2)) || !ids2(value2.communications) || !Array.isArray(value2.never) || value2.never.length === 0 || value2.never.some((entry2) => typeof entry2 !== "string" || !ELEMENT_LIMIT_KINDS.includes(entry2)) || new Set(value2.never).size !== value2.never.length || value2.quote !== void 0 && typeof value2.quote !== "string") return null;
   return value2;
 }
 function isFieldFilled(value2) {
   if (typeof value2 === "string") return value2.trim().length > 0;
   if (typeof value2 === "number") return Number.isFinite(value2);
   if (typeof value2 === "boolean") return value2;
-  if (record13(value2)) return Object.keys(value2).length > 0;
+  if (record14(value2)) return Object.keys(value2).length > 0;
   return false;
 }
 function hasLinkLikeText(text14) {
@@ -72930,7 +73605,7 @@ function isQrLayer(row, resolvedImage = "") {
 function requiredLineText(text14, fields2) {
   let missing = false;
   const filled2 = text14.replace(/\{([a-zA-Z][a-zA-Z0-9_-]*)\}/g, (_slot, key2) => {
-    const value2 = record13(fields2) && Object.hasOwn(fields2, key2) ? fields2[key2] : void 0;
+    const value2 = record14(fields2) && Object.hasOwn(fields2, key2) ? fields2[key2] : void 0;
     if (typeof value2 !== "string" || !value2.trim()) {
       missing = true;
       return "";
@@ -72944,11 +73619,11 @@ function requiredLineMessage(rule) {
   const sentence = /^Every (.+) carries (.+)$/.exec(label6);
   return sentence ? `This ${sentence[1]} needs ${sentence[2]}.` : `${label6}.`;
 }
-var record13, id, ids2, ELEMENT_LIMIT_KINDS, LINK_PATTERN, PHONE_PATTERN, ISO_DATE_PATTERN, normaliseRequiredLine;
+var record14, id, ids2, ELEMENT_LIMIT_KINDS, LINK_PATTERN, PHONE_PATTERN, ISO_DATE_PATTERN, normaliseRequiredLine;
 var init_communication_rules = __esm({
   "engine/src/communication-rules.ts"() {
     "use strict";
-    record13 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record14 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     id = (value2) => typeof value2 === "string" && !!value2.trim() && [...value2].length <= 160;
     ids2 = (value2, empty2 = false) => Array.isArray(value2) && (empty2 || value2.length > 0) && value2.length <= 64 && value2.every(id) && new Set(value2).size === value2.length;
     ELEMENT_LIMIT_KINDS = ["link", "phone", "qr"];
@@ -72992,26 +73667,26 @@ function brandSystemReading(value2) {
   const enumeration = (pointer3, allowed) => {
     if (!allowed.includes(at(value2, pointer3))) takes(pointer3, allowed.join(" or "), allowed);
   };
-  if (record14(value2) && value2.schemaVersion !== 1) {
+  if (record15(value2) && value2.schemaVersion !== 1) {
     takes("/schemaVersion", "1", [1]);
     return { state: "unreadable", system: null, problems };
   }
-  if (record14(value2)) {
+  if (record15(value2)) {
     rows(value2.rules).forEach((rule, i) => {
-      if (!record14(rule)) return;
+      if (!record15(rule)) return;
       enumeration(`/rules/${i}/requirement`, ["advisory", "required"]);
-      if (record14(rule.origin)) enumeration(`/rules/${i}/origin/kind`, ["manual", "source"]);
-      if (record14(rule.review)) enumeration(`/rules/${i}/review/state`, ["draft", "approved"]);
+      if (record15(rule.origin)) enumeration(`/rules/${i}/origin/kind`, ["manual", "source"]);
+      if (record15(rule.review)) enumeration(`/rules/${i}/review/state`, ["draft", "approved"]);
     });
     rows(value2.roles).forEach((role, i) => {
-      if (record14(role)) rows(role.resources).forEach((resource, j) => {
-        if (record14(resource)) enumeration(`/roles/${i}/resources/${j}/type`, ["token", "asset"]);
+      if (record15(role)) rows(role.resources).forEach((resource, j) => {
+        if (record15(resource)) enumeration(`/roles/${i}/resources/${j}/type`, ["token", "asset"]);
       });
     });
     const lineCounts = /* @__PURE__ */ new Map();
     const lineIds = /* @__PURE__ */ new Set();
     rows(value2.rules).forEach((rule, i) => {
-      if (!record14(rule)) return;
+      if (!record15(rule)) return;
       if (rule.kind === "mark-use" && !markUseParameters(rule.parameters)) takes(`/rules/${i}/parameters`, "mark patterns and an allowed communication list");
       if (rule.kind === "companion" && !companionParameters(rule.parameters)) takes(`/rules/${i}/parameters`, "communications, an if field and at least one needed field or line");
       if (rule.kind === "element-limit" && !elementLimitParameters(rule.parameters)) takes(`/rules/${i}/parameters`, "communications and a never list of link, phone or qr");
@@ -73030,7 +73705,7 @@ function brandSystemReading(value2) {
         lineIds.add(key2);
       }
     });
-    const ids3 = (items2) => rows(items2).flatMap((item2) => record14(item2) && typeof item2.id === "string" ? [item2.id] : []);
+    const ids3 = (items2) => rows(items2).flatMap((item2) => record15(item2) && typeof item2.id === "string" ? [item2.id] : []);
     const roles = ids3(value2.roles), rules = ids3(value2.rules);
     const reference3 = (pointer3, allowed, collection) => {
       if (!allowed.includes(at(value2, pointer3))) takes(pointer3, allowed.length ? allowed.join(" or ") : `an id from ${collection}`, allowed);
@@ -73041,21 +73716,21 @@ function brandSystemReading(value2) {
       });
     };
     rows(value2.bindings).forEach((binding, i) => {
-      if (record14(binding)) reference3(`/bindings/${i}/roleId`, roles, "roles");
+      if (record15(binding)) reference3(`/bindings/${i}/roleId`, roles, "roles");
     });
     rows(value2.rules).forEach((rule, i) => {
-      if (record14(rule)) references(rule.roleIds, `/rules/${i}/roleIds`, roles, "roles");
+      if (record15(rule)) references(rule.roleIds, `/rules/${i}/roleIds`, roles, "roles");
     });
-    const groups = record14(value2.guide) ? value2.guide.groups : void 0;
+    const groups = record15(value2.guide) ? value2.guide.groups : void 0;
     rows(groups).forEach((group, i) => {
-      if (!record14(group)) return;
+      if (!record15(group)) return;
       references(group.roleIds, `/guide/groups/${i}/roleIds`, roles, "roles");
       references(group.ruleIds, `/guide/groups/${i}/ruleIds`, rules, "rules");
     });
     for (const [pointer3, items2] of [["/roles", value2.roles], ["/bindings", value2.bindings], ["/rules", value2.rules], ["/guide/groups", groups]]) {
       const seen = /* @__PURE__ */ new Set();
       rows(items2).forEach((item2, i) => {
-        if (!record14(item2) || typeof item2.id !== "string") return;
+        if (!record15(item2) || typeof item2.id !== "string") return;
         if (seen.has(item2.id)) takes(`${pointer3}/${i}/id`, "a unique id");
         seen.add(item2.id);
       });
@@ -73079,8 +73754,8 @@ function brandSystemReading(value2) {
   return { state: "readable", system: structuredClone(value2), problems: [] };
 }
 function brandSystemReadingOf(doc) {
-  const ext = record14(doc) && record14(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
-  return brandSystemReading(record14(ext) ? ext.brandSystem : void 0);
+  const ext = record15(doc) && record15(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
+  return brandSystemReading(record15(ext) ? ext.brandSystem : void 0);
 }
 function readBrandSystem(value2) {
   return brandSystemReading(value2).system;
@@ -73088,19 +73763,19 @@ function readBrandSystem(value2) {
 function brandSystemOf(doc) {
   return brandSystemReadingOf(doc).system;
 }
-var record14, rows, escapePointer, at, field, MAX_PROBLEMS, validator5;
+var record15, rows, escapePointer, at, field, MAX_PROBLEMS, validator5;
 var init_brand_system = __esm({
   "engine/src/brand-system.ts"() {
     "use strict";
     init_brand_system_v1_schema();
     init_communication_rules();
     init_token_ext();
-    record14 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record15 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     rows = (value2) => Array.isArray(value2) ? value2 : [];
     escapePointer = (key2) => key2.replace(/~/g, "~0").replace(/\//g, "~1");
     at = (value2, pointer3) => pointer3.split("/").slice(1).reduce((node, key2) => {
       const decoded = key2.replace(/~1/g, "/").replace(/~0/g, "~");
-      return record14(node) || Array.isArray(node) ? node[decoded] : void 0;
+      return record15(node) || Array.isArray(node) ? node[decoded] : void 0;
     }, value2);
     field = (pointer3) => pointer3.split("/").slice(1).reduce((path, key2) => {
       const decoded = key2.replace(/~1/g, "/").replace(/~0/g, "~");
@@ -73115,7 +73790,7 @@ function isBrandSkillReference(path) {
   return typeof path === "string" && /^references\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:md|json|csv|txt)$/.test(path);
 }
 function validateBrandSkillMeta(meta) {
-  if (!record15(meta)) return ["meta.skill must be an object."];
+  if (!record16(meta)) return ["meta.skill must be an object."];
   const errors = [];
   if (!isAgentSkillName(meta.name)) errors.push("name must be 1 to 64 lowercase letters, digits and single hyphens.");
   if (!nonEmpty(meta.description, SKILL_DESCRIPTION_MAX)) errors.push(`description must be 1 to ${SKILL_DESCRIPTION_MAX} characters.`);
@@ -73129,7 +73804,7 @@ function validateBrandSkillMeta(meta) {
   if (meta.generated !== void 0 && meta.generated !== true) errors.push("generated is either true or left out.");
   if (meta.appliesTo !== void 0) {
     const a = meta.appliesTo;
-    if (!record15(a) || !Object.keys(a).length) errors.push("appliesTo must name at least one of tools, categories, formats, media or families.");
+    if (!record16(a) || !Object.keys(a).length) errors.push("appliesTo must name at least one of tools, categories, formats, media or families.");
     else {
       for (const key2 of Object.keys(a)) if (!["tools", "categories", "formats", "media", "families"].includes(key2)) errors.push(`appliesTo.${key2} is not a known key.`);
       if (a.tools !== void 0 && !stringList(a.tools, (s) => /^[a-z0-9][a-z0-9-]*$/.test(s))) errors.push("appliesTo.tools must list tool ids.");
@@ -73139,7 +73814,7 @@ function validateBrandSkillMeta(meta) {
       if (a.families !== void 0 && !stringList(a.families, (s) => /^[a-z0-9]+(?:\/[a-z0-9][a-z0-9-]*)*\/$/.test(s))) errors.push('appliesTo.families must list asset id prefixes ending in "/".');
     }
   }
-  if (meta.references !== void 0 && (!Array.isArray(meta.references) || meta.references.some((r5) => !record15(r5) || typeof r5.url !== "string" || !/^https?:\/\//.test(r5.url) || typeof r5.asset !== "string" || !r5.asset))) {
+  if (meta.references !== void 0 && (!Array.isArray(meta.references) || meta.references.some((r5) => !record16(r5) || typeof r5.url !== "string" || !/^https?:\/\//.test(r5.url) || typeof r5.asset !== "string" || !r5.asset))) {
     errors.push("references must list { url, asset } pairs with an http(s) url.");
   }
   if (meta.files !== void 0) {
@@ -73147,7 +73822,7 @@ function validateBrandSkillMeta(meta) {
     else {
       const seen = /* @__PURE__ */ new Set();
       for (const f of meta.files) {
-        if (!record15(f) || !isBrandSkillReference(f.path) || typeof f.url !== "string" || typeof f.checksum !== "string" || typeof f.size !== "number") {
+        if (!record16(f) || !isBrandSkillReference(f.path) || typeof f.url !== "string" || typeof f.checksum !== "string" || typeof f.size !== "number") {
           errors.push("each file needs a references/ path, a url, a checksum and a size.");
           continue;
         }
@@ -73159,14 +73834,14 @@ function validateBrandSkillMeta(meta) {
   return errors;
 }
 function brandSkillMetaOf(asset2) {
-  if (!record15(asset2) || asset2.type !== "skill" || !record15(asset2.meta)) return null;
+  if (!record16(asset2) || asset2.type !== "skill" || !record16(asset2.meta)) return null;
   const meta = asset2.meta.skill;
   return validateBrandSkillMeta(meta).length ? null : meta;
 }
 function brandSkillIndexEntry(asset2) {
   const meta = brandSkillMetaOf(asset2);
-  if (!meta || !record15(asset2) || typeof asset2.id !== "string") return null;
-  const formats = Array.isArray(asset2.formats) ? asset2.formats.filter(record15) : [];
+  if (!meta || !record16(asset2) || typeof asset2.id !== "string") return null;
+  const formats = Array.isArray(asset2.formats) ? asset2.formats.filter(record16) : [];
   const entry2 = formats.find((f) => f.format === "md") ?? formats[0];
   const files = meta.files ?? [];
   const size = (typeof entry2?.size === "number" ? entry2.size : 0) + files.reduce((n7, f) => n7 + f.size, 0);
@@ -73191,11 +73866,11 @@ function brandSkillIndexEntry(asset2) {
   };
 }
 function isPublicBrandSkillAsset(asset2) {
-  if (!record15(asset2) || asset2.type !== "skill") return true;
-  const meta = record15(asset2.meta) && record15(asset2.meta.skill) ? asset2.meta.skill : null;
+  if (!record16(asset2) || asset2.type !== "skill") return true;
+  const meta = record16(asset2.meta) && record16(asset2.meta.skill) ? asset2.meta.skill : null;
   return meta?.audience === "public";
 }
-var BRAND_SKILL_DISCIPLINES, BRAND_SKILL_AUDIENCES, BRAND_SKILL_STATUSES, BRAND_SKILL_MEDIA, BRAND_SKILL_MAX_BYTES, BRAND_SKILL_FILES_MAX_BYTES, BRAND_SKILL_MAX_REFERENCES, record15, nonEmpty, stringList;
+var BRAND_SKILL_DISCIPLINES, BRAND_SKILL_AUDIENCES, BRAND_SKILL_STATUSES, BRAND_SKILL_MEDIA, BRAND_SKILL_MAX_BYTES, BRAND_SKILL_FILES_MAX_BYTES, BRAND_SKILL_MAX_REFERENCES, record16, nonEmpty, stringList;
 var init_brand_skill_v1 = __esm({
   "packages/core/src/brand-skill-v1.ts"() {
     "use strict";
@@ -73228,7 +73903,7 @@ var init_brand_skill_v1 = __esm({
     BRAND_SKILL_MAX_BYTES = 65536;
     BRAND_SKILL_FILES_MAX_BYTES = 524288;
     BRAND_SKILL_MAX_REFERENCES = 16;
-    record15 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record16 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     nonEmpty = (v, max = 200) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
     stringList = (v, test) => Array.isArray(v) && v.length > 0 && v.length <= 64 && v.every((s) => typeof s === "string" && test(s));
   }
@@ -73823,14 +74498,14 @@ function colourRoleIdFromLabel(doc, label6) {
   }
 }
 function vendorOf(doc) {
-  const ext = record16(doc) && record16(doc.$extensions) && Object.hasOwn(doc.$extensions, TOKEN_EXT) ? doc.$extensions[TOKEN_EXT] : void 0;
-  return record16(ext) ? ext : null;
+  const ext = record17(doc) && record17(doc.$extensions) && Object.hasOwn(doc.$extensions, TOKEN_EXT) ? doc.$extensions[TOKEN_EXT] : void 0;
+  return record17(ext) ? ext : null;
 }
 function isColourBinding(binding) {
-  return record16(binding) && record16(binding.consumer) && binding.consumer.tool === void 0 && isSlot(binding.consumer.slot) && typeof binding.roleId === "string";
+  return record17(binding) && record17(binding.consumer) && binding.consumer.tool === void 0 && isSlot(binding.consumer.slot) && typeof binding.roleId === "string";
 }
 function colourwayed(doc) {
-  if (!record16(doc)) return null;
+  if (!record17(doc)) return null;
   const { axes } = readTokenAxes(doc);
   const mode3 = modeAxis(axes);
   const axis = axisOfKind(axes, "colourway");
@@ -73867,7 +74542,7 @@ function tokenRoleNames(doc, cw) {
     if (names.size < 256 && !isStudioName(name) && !name.startsWith("on-")) names.add(name);
   };
   const selections2 = [];
-  const { axes } = record16(doc) ? readTokenAxes(doc) : { axes: [] };
+  const { axes } = record17(doc) ? readTokenAxes(doc) : { axes: [] };
   const mode3 = modeAxis(axes);
   if (mode3) {
     for (const option of mode3.options) if (isSafeKey(option.id)) selections2.push({ [mode3.group]: option.id });
@@ -73879,7 +74554,7 @@ function tokenRoleNames(doc, cw) {
       if (m2) add4(m2[1]);
     }
   }
-  if (cw && record16(doc)) for (const set of cw.sets.values()) for (const look3 of cw.mode.options) for (const name of colourwayLeaves(doc[set], look3.id)) add4(name);
+  if (cw && record17(doc)) for (const set of cw.sets.values()) for (const look3 of cw.mode.options) for (const name of colourwayLeaves(doc[set], look3.id)) add4(name);
   return [...names];
 }
 function readColourRoles(doc) {
@@ -73890,14 +74565,14 @@ function readColourRoles(doc) {
   const raw = rawSystem(doc);
   const recordState = raw === void 0 ? "absent" : readBrandSystem(raw) ? "readable" : "unreadable";
   if (recordState === "unreadable") issue2("record-unreadable", "The brand record in this file does not validate. Lolly reads what it can and keeps the original; edits are refused until it is corrected.");
-  const axesOf = record16(doc) ? readTokenAxes(doc).axes : [];
+  const axesOf = record17(doc) ? readTokenAxes(doc).axes : [];
   if (axesOf.some((a) => a.options.some((o) => !isSafeKey(o.id)))) issue2("unsafe-theme-id", "A theme in this file has an id Lolly will not use as a key.");
   const cw = colourwayed(doc);
   const declared = [];
   const seen = /* @__PURE__ */ new Set();
-  const entries = record16(raw) && Array.isArray(raw.roles) ? raw.roles.slice(0, 256) : [];
+  const entries = record17(raw) && Array.isArray(raw.roles) ? raw.roles.slice(0, 256) : [];
   for (const entry2 of entries) {
-    if (!record16(entry2) || entry2.group !== COLOUR_ROLE_GROUP) continue;
+    if (!record17(entry2) || entry2.group !== COLOUR_ROLE_GROUP) continue;
     const id5 = entry2.id;
     const shown = typeof id5 === "string" ? id5 : "";
     if (!isUsableColourRoleId(id5)) {
@@ -73941,8 +74616,8 @@ function readColourRoles(doc) {
   const roles = [...declared, ...undeclared];
   const byId = new Map(roles.map((role) => [role.id, role]));
   const bound = /* @__PURE__ */ new Map();
-  const bindings = record16(raw) && Array.isArray(raw.bindings) ? raw.bindings.slice(0, 512) : [];
-  const anyRole = new Set(entries.filter(record16).map((r5) => r5.id));
+  const bindings = record17(raw) && Array.isArray(raw.bindings) ? raw.bindings.slice(0, 512) : [];
+  const anyRole = new Set(entries.filter(record17).map((r5) => r5.id));
   for (const binding of bindings) {
     if (!isColourBinding(binding)) continue;
     const slot = binding.consumer.slot;
@@ -73963,17 +74638,17 @@ function readColourRoles(doc) {
   const slots = BINDABLE_COLOUR_SLOTS.map((slot) => {
     const roleId = bound.get(slot);
     if (roleId) {
-      const written = roleId === slot || !record16(doc) || bindingWritten(doc, cw, slot, roleId);
+      const written = roleId === slot || !record17(doc) || bindingWritten(doc, cw, slot, roleId);
       if (!written) issue2("binding-not-written", `The record binds ${slot} to ${roleId}, but the colours do not link to it yet.`, roleId);
       return { slot, roleId, source: "binding", written };
     }
     if (byId.get(slot)?.declared) return { slot, roleId: slot, source: "self", written: true };
-    const aliased = record16(doc) ? aliasedRole(doc, cw, slot) : null;
+    const aliased = record17(doc) ? aliasedRole(doc, cw, slot) : null;
     if (aliased && byId.has(aliased)) return { slot, roleId: aliased, source: "alias", written: true };
     return { slot, roleId: null, source: "system", written: true };
   });
   for (const reading of slots) if (reading.roleId) byId.get(reading.roleId)?.slots.push(reading.slot);
-  if (cw && record16(doc)) {
+  if (cw && record17(doc)) {
     for (const role of declared) {
       const known3 = [...cw.sets].filter(([, set]) => cw.mode.options.every((look3) => nodeAt(doc[set], colourwayPath(look3.id, role.id))));
       if (known3.length && known3.length < cw.sets.size) issue2("value-missing", `${role.label} has no colour in ${cw.sets.size - known3.length} of the colourways.`, role.id);
@@ -74006,11 +74681,11 @@ function roleCell(doc, role, look3, selection, set) {
     return typeof hex5 === "string" && hex5.startsWith("#") ? hex5 : "";
   };
   const hex4 = hexOf11(role.path);
-  const node = set && record16(doc) ? nodeAt(doc[set], colourwayPath(look3.id, role.id)) : void 0;
+  const node = set && record17(doc) ? nodeAt(doc[set], colourwayPath(look3.id, role.id)) : void 0;
   const stored = typeof node?.$value === "string" ? node.$value : void 0;
   const link = colourwayLinkOf(stored);
   const onId = role.id === "primary" ? "on-primary" : onColourId(role.id);
-  const onNode = set && record16(doc) ? nodeAt(doc[set], colourwayPath(look3.id, onId)) : void 0;
+  const onNode = set && record17(doc) ? nodeAt(doc[set], colourwayPath(look3.id, onId)) : void 0;
   const onHex = hexOf11(`color.semantic.${onId}`) || (onNode ? hexOf11(colourwayPath(look3.id, onId)) : "");
   let onColour;
   if (onHex) {
@@ -74036,13 +74711,13 @@ function roleCell(doc, role, look3, selection, set) {
 }
 function colourRoleTable(doc, colourway) {
   const reading = readColourRoles(doc);
-  const axes = record16(doc) ? readTokenAxes(doc).axes : [];
+  const axes = record17(doc) ? readTokenAxes(doc).axes : [];
   const mode3 = modeAxis(axes);
   const axis = axisOfKind(axes, "colourway");
   const safe = (id5) => isSafeKey(id5);
   const looks = mode3 ? mode3.options.filter((o) => safe(o.id)) : [];
   const option = axis ? axis.options.find((o) => o.id === colourway) ?? axis.options.find((o) => o.id === axis.canonical) ?? null : null;
-  const set = axis && option && record16(doc) ? colourwaySetOf(doc, axis, option.id) ?? void 0 : void 0;
+  const set = axis && option && record17(doc) ? colourwaySetOf(doc, axis, option.id) ?? void 0 : void 0;
   const base = axis && option ? { [axis.group]: option.id } : {};
   const rows3 = reading.roles.map((role) => ({
     role,
@@ -74056,7 +74731,7 @@ function colourRoleTable(doc, colourway) {
   };
 }
 function danglingColourAliases(doc) {
-  const axes = record16(doc) ? readTokenAxes(doc).axes.filter((a) => a.options.every((o) => isSafeKey(o.id))) : [];
+  const axes = record17(doc) ? readTokenAxes(doc).axes.filter((a) => a.options.every((o) => isSafeKey(o.id))) : [];
   const out = [];
   for (const selection of everySelection(axes) ?? [{}]) {
     for (const entry2 of createTokenSet(doc, { selection }).query()) {
@@ -74078,17 +74753,17 @@ function textRefusal(label6, description) {
   return null;
 }
 function recordRefusal(doc) {
-  if (!record16(doc)) return refuse("not-a-document", "This is not a design system.");
+  if (!record17(doc)) return refuse("not-a-document", "This is not a design system.");
   const raw = rawSystem(doc);
   if (raw !== void 0 && !readBrandSystem(raw)) return refuse("record-unreadable", RECORD_UNREADABLE);
   return null;
 }
 function systemFor(next2, label6) {
-  if (!Object.hasOwn(next2, "$extensions") || !record16(next2.$extensions)) next2.$extensions = {};
+  if (!Object.hasOwn(next2, "$extensions") || !record17(next2.$extensions)) next2.$extensions = {};
   const ext = next2.$extensions;
-  if (!Object.hasOwn(ext, TOKEN_EXT) || !record16(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
+  if (!Object.hasOwn(ext, TOKEN_EXT) || !record17(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
   const vendor = ext[TOKEN_EXT];
-  if (!Object.hasOwn(vendor, "brandSystem") || !record16(vendor.brandSystem)) {
+  if (!Object.hasOwn(vendor, "brandSystem") || !record17(vendor.brandSystem)) {
     vendor.brandSystem = { schemaVersion: 1, id: "local-brand", label: label6?.trim() || "This design system", roles: [], bindings: [], rules: [] };
   }
   return vendor.brandSystem;
@@ -74137,7 +74812,7 @@ function writeLinks(edit, name) {
   return [];
 }
 function writeLeaf(edit, set, look3, name, node) {
-  if (!record16(edit.next[set])) edit.next[set] = {};
+  if (!record17(edit.next[set])) edit.next[set] = {};
   setNodeAt(edit.next[set], colourwayPath(look3, name), node);
   ensureGroupAt(edit.next[set], ["color", "colourway"]).$type ??= "color";
 }
@@ -74304,7 +74979,7 @@ function writeBinding(edit, system, slot, roleId) {
     }
   }
   const bindings = system.bindings.filter((b) => !(isColourBinding(b) && b.consumer.slot === slot));
-  const ids3 = new Set(bindings.filter(record16).map((b) => b.id));
+  const ids3 = new Set(bindings.filter(record17).map((b) => b.id));
   const wanted = BINDING_IDS[slot] ?? slot;
   let id5 = wanted;
   for (let i = 1; ids3.has(id5); i += 1) id5 = `${wanted}-${suffix(i)}`;
@@ -74363,8 +75038,8 @@ function releaseSlot(edit, system, slot) {
 }
 function roleRecord(next2, id5) {
   const raw = rawSystem(next2);
-  if (!record16(raw) || !Array.isArray(raw.roles)) return null;
-  return raw.roles.find((r5) => record16(r5) && r5.group === COLOUR_ROLE_GROUP && r5.id === id5) ?? null;
+  if (!record17(raw) || !Array.isArray(raw.roles)) return null;
+  return raw.roles.find((r5) => record17(r5) && r5.group === COLOUR_ROLE_GROUP && r5.id === id5) ?? null;
 }
 function renameColourRole(doc, id5, label6) {
   const bad = recordRefusal(doc);
@@ -74400,10 +75075,10 @@ function reorderColourRoles(doc, order) {
   if (bad) return bad;
   const next2 = structuredClone(doc);
   const raw = rawSystem(next2);
-  const roles = record16(raw) && Array.isArray(raw.roles) ? raw.roles : [];
+  const roles = record17(raw) && Array.isArray(raw.roles) ? raw.roles : [];
   const listed2 = new Set(readColourRoles(next2).roles.filter((role) => role.declared).map((role) => role.id));
   const mine = roles.flatMap((r5, i) => {
-    if (!record16(r5) || r5.group !== COLOUR_ROLE_GROUP || !listed2.has(r5.id)) return [];
+    if (!record17(r5) || r5.group !== COLOUR_ROLE_GROUP || !listed2.has(r5.id)) return [];
     listed2.delete(r5.id);
     return [{ id: r5.id, i, r: r5 }];
   });
@@ -74422,10 +75097,10 @@ function removeColourRole(doc, id5, opts = {}) {
   const role = reading.roles.find((r5) => r5.id === id5);
   if (!role) return refuse("unknown-role", `${String(id5).slice(0, 40)} is not a colour role in this design system.`);
   const raw = rawSystem(doc);
-  const rules = record16(raw) && Array.isArray(raw.rules) ? raw.rules.filter(record16).filter((r5) => Array.isArray(r5.roleIds) && r5.roleIds.includes(id5)).map((r5) => String(r5.id)) : [];
-  const guide = record16(raw) && record16(raw.guide) && Array.isArray(raw.guide.groups) ? raw.guide.groups.filter(record16).filter((g2) => Array.isArray(g2.roleIds) && g2.roleIds.includes(id5)).map((g2) => String(g2.id)) : [];
+  const rules = record17(raw) && Array.isArray(raw.rules) ? raw.rules.filter(record17).filter((r5) => Array.isArray(r5.roleIds) && r5.roleIds.includes(id5)).map((r5) => String(r5.id)) : [];
+  const guide = record17(raw) && record17(raw.guide) && Array.isArray(raw.guide.groups) ? raw.guide.groups.filter(record17).filter((g2) => Array.isArray(g2.roleIds) && g2.roleIds.includes(id5)).map((g2) => String(g2.id)) : [];
   const slots = reading.slots.filter((s) => s.roleId === id5 && s.source !== "self").map((s) => s.slot);
-  const toolBindings = record16(raw) && Array.isArray(raw.bindings) ? raw.bindings.filter(record16).filter((b) => b.roleId === id5 && !isColourBinding(b)).map((b) => String(b.id)) : [];
+  const toolBindings = record17(raw) && Array.isArray(raw.bindings) ? raw.bindings.filter(record17).filter((b) => b.roleId === id5 && !isColourBinding(b)).map((b) => String(b.id)) : [];
   const inUse = { slots, rules, guideGroups: guide, tokens: [], toolBindings };
   const held2 = (reasons) => ({ ...refuse("role-in-use", reasons), inUse });
   if (rules.length || guide.length || toolBindings.length) return held2(`${role.label} is named by ${[...rules, ...guide, ...toolBindings].slice(0, 3).join(", ")}. Change those first.`);
@@ -74440,7 +75115,7 @@ function removeColourRole(doc, id5, opts = {}) {
     if ("ok" in edit) return edit;
     ({ base, next: next2 } = edit);
     valueSets = [...edit.sets.values()];
-    const system2 = record16(rawSystem(next2)) ? systemFor(next2) : null;
+    const system2 = record17(rawSystem(next2)) ? systemFor(next2) : null;
     if (system2) for (const slot of slots) releaseSlot(edit, system2, slot);
     for (const set of valueSets) {
       for (const look3 of edit.mode.options) {
@@ -74454,8 +75129,8 @@ function removeColourRole(doc, id5, opts = {}) {
     base = structuredClone(doc);
     next2 = structuredClone(doc);
   }
-  const system = record16(rawSystem(next2)) ? systemFor(next2) : null;
-  if (system && Array.isArray(system.roles)) system.roles = system.roles.filter((r5) => !(record16(r5) && r5.group === COLOUR_ROLE_GROUP && r5.id === id5));
+  const system = record17(rawSystem(next2)) ? systemFor(next2) : null;
+  if (system && Array.isArray(system.roles)) system.roles = system.roles.filter((r5) => !(record17(r5) && r5.group === COLOUR_ROLE_GROUP && r5.id === id5));
   if (system && Array.isArray(system.bindings)) system.bindings = system.bindings.filter((b) => !(isColourBinding(b) && b.roleId === id5));
   const sets = setOrder(next2);
   for (const set of sets.length ? sets : [""]) {
@@ -74556,7 +75231,7 @@ function closeValueEdit(edit, colourway) {
   return finish2(edit.base, edit.next);
 }
 function refreshDerivedOnColours(doc) {
-  if (!record16(doc)) return refuse("not-a-document", "This is not a design system.");
+  if (!record17(doc)) return refuse("not-a-document", "This is not a design system.");
   const next2 = structuredClone(doc);
   const cw = colourwayed(next2);
   if (cw) for (const [colourway, set] of cw.sets) refreshOnColoursIn(next2, set, cw.axis.group, colourway, cw.mode);
@@ -74640,7 +75315,7 @@ function setColourRoles(doc, specs, opts = {}) {
   return { ok: true, doc: current, changed: JSON.stringify(doc) !== JSON.stringify(current), ...released.length ? { released } : {} };
 }
 function carryColourRoles(from, to) {
-  if (!record16(from)) return { ok: true, doc: to, kept: [], pinned: 0 };
+  if (!record17(from)) return { ok: true, doc: to, kept: [], pinned: 0 };
   const reading = readColourRoles(from);
   if (reading.state === "default" && !customRoleTokens(from)) return { ok: true, doc: to, kept: [], pinned: 0 };
   const next2 = structuredClone(to);
@@ -74719,9 +75394,9 @@ function carryColourRoles(from, to) {
     }
   }
   if (rawSystem(from) !== void 0) {
-    if (!record16(next2.$extensions)) next2.$extensions = {};
+    if (!record17(next2.$extensions)) next2.$extensions = {};
     const ext = next2.$extensions;
-    if (!record16(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
+    if (!record17(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
     ext[TOKEN_EXT].brandSystem = structuredClone(rawSystem(from));
   }
   const after = colourwayed(next2);
@@ -74773,7 +75448,7 @@ ${role.description ?? ""}`).length > 0;
     slots: reading.slots.map((s) => ({ slot: s.slot, role: s.roleId }))
   };
 }
-var record16, COLOUR_SLOTS, BINDABLE_COLOUR_SLOTS, INK_SLOTS, DEFAULT_COLOUR_VOCABULARY, COLOUR_SLOT_READS, COLOUR_ROLE_BY_NAME, COLOUR_ROLE_ID, MAX_COLOUR_ROLES, MAX_ROLE_LABEL, MAX_ROLE_DESCRIPTION, BINDING_IDS, SHELL_VARIABLE_IDS, isSlot, isStudioName, isBindable, onColourId, rolePath, isUsableColourRoleId, isUnprintable, cleanText, prettify2, rawSystem, RECORD_UNREADABLE, WEAK_LC, danglingKey, refuse, usableColour2, dropFaces;
+var record17, COLOUR_SLOTS, BINDABLE_COLOUR_SLOTS, INK_SLOTS, DEFAULT_COLOUR_VOCABULARY, COLOUR_SLOT_READS, COLOUR_ROLE_BY_NAME, COLOUR_ROLE_ID, MAX_COLOUR_ROLES, MAX_ROLE_LABEL, MAX_ROLE_DESCRIPTION, BINDING_IDS, SHELL_VARIABLE_IDS, isSlot, isStudioName, isBindable, onColourId, rolePath, isUsableColourRoleId, isUnprintable, cleanText, prettify2, rawSystem, RECORD_UNREADABLE, WEAK_LC, danglingKey, refuse, usableColour2, dropFaces;
 var init_colour_roles = __esm({
   "engine/src/colour-roles.ts"() {
     "use strict";
@@ -74787,7 +75462,7 @@ var init_colour_roles = __esm({
     init_token_axes();
     init_token_selection();
     init_tokens2();
-    record16 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record17 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     COLOUR_SLOTS = Object.freeze(["primary", "on-primary", "secondary", "surface", "text", "muted", "edge"]);
     BINDABLE_COLOUR_SLOTS = Object.freeze(["primary", "secondary", "surface", "text", "muted", "edge"]);
     INK_SLOTS = ["text", "muted", "edge"];
@@ -74839,8 +75514,8 @@ var init_colour_roles = __esm({
     refuse = (code, ...reasons) => ({ ok: false, code, reasons });
     usableColour2 = (v) => typeof v === "string" && (isAlias(v) || parseColor(v) !== null);
     dropFaces = (leaf) => {
-      const vendor = record16(leaf.$extensions) ? leaf.$extensions[TOKEN_EXT] : void 0;
-      if (record16(vendor) && "faces" in vendor) {
+      const vendor = record17(leaf.$extensions) ? leaf.$extensions[TOKEN_EXT] : void 0;
+      if (record17(vendor) && "faces" in vendor) {
         delete vendor.faces;
         if (!Object.keys(vendor).length) delete leaf.$extensions[TOKEN_EXT];
         if (!Object.keys(leaf.$extensions).length) delete leaf.$extensions;
@@ -74872,8 +75547,8 @@ function sourceOf(value2, pointer3, issues) {
 }
 function readColourAlternates(extensions3, at2 = "") {
   const issues = [];
-  const ext = record17(extensions3) ? extensions3[TOKEN_EXT] : void 0;
-  if (!record17(ext)) return { source: null, alternates: [], issues };
+  const ext = record18(extensions3) ? extensions3[TOKEN_EXT] : void 0;
+  if (!record18(ext)) return { source: null, alternates: [], issues };
   const base = `${at2}/$extensions/${pointerKey(TOKEN_EXT)}`;
   const source = sourceOf(ext.source, `${base}/source`, issues) ?? null;
   const alternates = [];
@@ -74886,7 +75561,7 @@ function readColourAlternates(extensions3, at2 = "") {
         if (i === MAX_COLOUR_ALTERNATES) issues.push({ pointer: pointer3, message: `A colour keeps its first ${MAX_COLOUR_ALTERNATES} alternates. The rest are left out.` });
         return;
       }
-      if (!record17(entry2)) {
+      if (!record18(entry2)) {
         issues.push({ pointer: pointer3, message: "An alternate is an object. This one is left out." });
         return;
       }
@@ -74917,14 +75592,14 @@ function readColourAlternates(extensions3, at2 = "") {
   }
   return { source, alternates, issues };
 }
-var record17, pointerKey, MAX_COLOUR_ALTERNATES, MAX_COLOUR_SOURCE;
+var record18, pointerKey, MAX_COLOUR_ALTERNATES, MAX_COLOUR_SOURCE;
 var init_colour_alternates = __esm({
   "engine/src/colour-alternates.ts"() {
     "use strict";
     init_css_color();
     init_token_ext();
     init_tokens2();
-    record17 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record18 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     pointerKey = (key2) => key2.replace(/~/g, "~0").replace(/\//g, "~1");
     MAX_COLOUR_ALTERNATES = 16;
     MAX_COLOUR_SOURCE = 200;
@@ -74993,7 +75668,7 @@ function nearestScaleStep(scale, colour) {
   return best;
 }
 function declareScales(doc, specs) {
-  if (!record18(doc)) return { ok: false, reasons: ["This is not a token document."] };
+  if (!record19(doc)) return { ok: false, reasons: ["This is not a token document."] };
   if (!specs.length) return { ok: true, doc, changed: false };
   const reading = brandSystemReadingOf(doc);
   if (reading.state === "unreadable") return { ok: false, reasons: ["The brand record in this file does not validate, so Lolly keeps it untouched. Correct the file first."] };
@@ -75035,7 +75710,7 @@ function declareScales(doc, specs) {
   if (brandSystemReadingOf(next2).state !== "readable") return { ok: false, reasons: ["Those scales would leave the brand record invalid, so they were not added."] };
   return { ok: true, doc: next2, changed: true };
 }
-var record18, SCALE_GROUP, MAX_SCALE_STEPS, SCALE_ID, MAX_LABEL2, MAX_DESCRIPTION, ROLES_POINTER;
+var record19, SCALE_GROUP, MAX_SCALE_STEPS, SCALE_ID, MAX_LABEL2, MAX_DESCRIPTION, ROLES_POINTER;
 var init_token_scales = __esm({
   "engine/src/token-scales.ts"() {
     "use strict";
@@ -75046,7 +75721,7 @@ var init_token_scales = __esm({
     init_token_axes();
     init_token_ext();
     init_tokens2();
-    record18 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record19 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     SCALE_GROUP = "scale";
     MAX_SCALE_STEPS = 64;
     SCALE_ID = /^[a-z][a-z0-9-]{0,47}$/;
@@ -75061,13 +75736,13 @@ function readRules(value2, at2, problems) {
   const rules = {};
   if (value2.clearSpace !== void 0) {
     const c = value2.clearSpace;
-    if (record19(c) && typeof c.value === "number" && Number.isFinite(c.value) && c.value > 0 && c.value <= PARTNER_KIT_MAX_CLEAR_SPACE && c.unit === "mark-height" && Object.keys(c).every((k) => k === "value" || k === "unit")) {
+    if (record20(c) && typeof c.value === "number" && Number.isFinite(c.value) && c.value > 0 && c.value <= PARTNER_KIT_MAX_CLEAR_SPACE && c.unit === "mark-height" && Object.keys(c).every((k) => k === "value" || k === "unit")) {
       rules.clearSpace = { value: c.value, unit: "mark-height" };
     } else problems.push({ pointer: `${at2}/clearSpace`, message: `Clear space takes a value above 0 and up to ${PARTNER_KIT_MAX_CLEAR_SPACE}, in mark heights ("unit": "mark-height"). This field is left out.` });
   }
   if (value2.minSize !== void 0) {
     const m2 = value2.minSize;
-    if (!record19(m2)) problems.push({ pointer: `${at2}/minSize`, message: "A minimum size takes px, mm or both. This field is left out." });
+    if (!record20(m2)) problems.push({ pointer: `${at2}/minSize`, message: "A minimum size takes px, mm or both. This field is left out." });
     else {
       const size = {};
       for (const [unit2, max] of [["px", PARTNER_KIT_MAX_MIN_PX], ["mm", PARTNER_KIT_MAX_MIN_MM]]) {
@@ -75091,7 +75766,7 @@ function readRules(value2, at2, problems) {
   return rules;
 }
 function readSource(value2, at2, problems) {
-  if (!record19(value2)) {
+  if (!record20(value2)) {
     problems.push({ pointer: at2, message: "A source takes reference, locator and wording. This field is left out." });
     return void 0;
   }
@@ -75114,11 +75789,11 @@ function readSource(value2, at2, problems) {
 function readMarkRules(doc) {
   const problems = [];
   const marks = {};
-  const ext = record19(doc) && record19(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
-  if (!record19(ext) || !Object.hasOwn(ext, "marks")) return { state: "absent", marks, problems };
+  const ext = record20(doc) && record20(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
+  if (!record20(ext) || !Object.hasOwn(ext, "marks")) return { state: "absent", marks, problems };
   const base = `/$extensions/${pointerKey2(TOKEN_EXT)}/marks`;
   const raw = ext.marks;
-  if (!record19(raw)) {
+  if (!record20(raw)) {
     problems.push({ pointer: base, message: 'Mark rules are a map of logo identities, such as "default". The record is left out.' });
     return { state: "read", marks, problems };
   }
@@ -75134,14 +75809,14 @@ function readMarkRules(doc) {
       continue;
     }
     const value2 = raw[identity2];
-    if (!record19(value2)) {
+    if (!record20(value2)) {
       problems.push({ pointer: at2, message: "An identity's mark rules are an object. This identity is left out." });
       continue;
     }
     kept2++;
     const rules = readRules(value2, at2, problems);
     if (value2.forms !== void 0) {
-      if (!record19(value2.forms)) problems.push({ pointer: `${at2}/forms`, message: 'Forms are a map of form names, such as "horizontal" and "symbol". This field is left out.' });
+      if (!record20(value2.forms)) problems.push({ pointer: `${at2}/forms`, message: 'Forms are a map of form names, such as "horizontal" and "symbol". This field is left out.' });
       else {
         const forms = {};
         let count5 = 0;
@@ -75152,7 +75827,7 @@ function readMarkRules(doc) {
             break;
           }
           const formValue = value2.forms[form];
-          if (!MARK_KEY.test(form) || !record19(formValue)) {
+          if (!MARK_KEY.test(form) || !record20(formValue)) {
             problems.push({ pointer: formAt, message: "A form is a name of lowercase letters, digits and hyphens with an object of rules. This form is left out." });
             continue;
           }
@@ -75200,7 +75875,7 @@ function rulesFor(identity2, form) {
   const treatments = own5.treatments ?? identity2.treatments;
   return { ...clearSpace ? { clearSpace } : {}, ...minSize ? { minSize } : {}, ...treatments ? { treatments } : {} };
 }
-var record19, pointerKey2, MAX_MARK_IDENTITIES, MAX_MARK_FORMS, MAX_MARK_SOURCE, MAX_MARK_WORDING, MARK_KEY, DEFAULT_MARK_IDENTITY, MARK_RULE_FIELDS, RULE_FIELDS;
+var record20, pointerKey2, MAX_MARK_IDENTITIES, MAX_MARK_FORMS, MAX_MARK_SOURCE, MAX_MARK_WORDING, MARK_KEY, DEFAULT_MARK_IDENTITY, MARK_RULE_FIELDS, RULE_FIELDS;
 var init_mark_rules = __esm({
   "engine/src/mark-rules.ts"() {
     "use strict";
@@ -75208,7 +75883,7 @@ var init_mark_rules = __esm({
     init_asset_modifiers();
     init_token_ext();
     init_tokens2();
-    record19 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record20 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     pointerKey2 = (key2) => key2.replace(/~/g, "~0").replace(/\//g, "~1");
     MAX_MARK_IDENTITIES = 32;
     MAX_MARK_FORMS = 16;
@@ -75721,7 +76396,7 @@ function parseDimensionPx(value2, emBase = 16) {
     if (unit2 === "em") return n7 * emBase;
     return null;
   }
-  if (record20(value2) && typeof value2.value === "number" && Number.isFinite(value2.value)) {
+  if (record21(value2) && typeof value2.value === "number" && Number.isFinite(value2.value)) {
     const unit2 = typeof value2.unit === "string" ? value2.unit.toLowerCase() : "";
     if (unit2 === "px") return value2.value;
     if (unit2 === "pt") return value2.value * (4 / 3);
@@ -75767,7 +76442,7 @@ function parseLineHeight(value2, fontSizePx) {
   return null;
 }
 function readPricePart(raw, at2, problems) {
-  if (!record20(raw)) {
+  if (!record21(raw)) {
     problems.push({ pointer: at2, message: "A price part takes scale and/or shift. This field is left out." });
     return void 0;
   }
@@ -75791,7 +76466,7 @@ function readPricePart(raw, at2, problems) {
   return out.scale !== void 0 || out.shift !== void 0 ? out : void 0;
 }
 function readPriceRule(raw, at2, problems) {
-  if (!record20(raw)) {
+  if (!record21(raw)) {
     problems.push({ pointer: at2, message: "A price rule takes symbol, minor and separator. This field is left out." });
     return void 0;
   }
@@ -75816,15 +76491,15 @@ function readPriceRule(raw, at2, problems) {
   return out.symbol !== void 0 || out.minor !== void 0 || out.separator !== void 0 ? out : void 0;
 }
 function collectRawTypeStyles(doc, opts) {
-  if (!record20(doc)) return [];
+  if (!record21(doc)) return [];
   const byPath = /* @__PURE__ */ new Map();
   const budget3 = { nodes: 0 };
   const walk4 = (node, inheritedType, prefix, location4, depth) => {
-    if (!record20(node) || depth > 48) return;
+    if (!record21(node) || depth > 48) return;
     const groupType = typeof node.$type === "string" ? node.$type : inheritedType;
     for (const [key2, child2] of Object.entries(node)) {
       if (++budget3.nodes > 2e4) return;
-      if (key2.startsWith("$") || !record20(child2)) continue;
+      if (key2.startsWith("$") || !record21(child2)) continue;
       const path = prefix ? `${prefix}.${key2}` : key2;
       const loc = `${location4}/${pointerKey3(key2)}`;
       if ("$value" in child2) {
@@ -75835,7 +76510,7 @@ function collectRawTypeStyles(doc, opts) {
             location: loc,
             type: canonicalTokenType(typeof child2.$type === "string" ? child2.$type : groupType),
             authored: child2.$value,
-            extensions: record20(child2.$extensions) ? child2.$extensions : null
+            extensions: record21(child2.$extensions) ? child2.$extensions : null
           });
         }
       } else {
@@ -75846,7 +76521,7 @@ function collectRawTypeStyles(doc, opts) {
   if (tokenSetNames(doc)) {
     for (const setName2 of resolveTokenSelection(doc, opts).sets) {
       const node = doc[setName2];
-      if (record20(node)) walk4(node, typeof node.$type === "string" ? node.$type : null, "", `/${pointerKey3(setName2)}`, 0);
+      if (record21(node)) walk4(node, typeof node.$type === "string" ? node.$type : null, "", `/${pointerKey3(setName2)}`, 0);
     }
   } else {
     walk4(doc, typeof doc.$type === "string" ? doc.$type : null, "", "", 0);
@@ -75875,11 +76550,11 @@ function readTypeStyles(doc, opts = {}) {
     const resolvedEntry = tokens3.get(raw.path);
     const resolvedVal = resolvedEntry ? canonicalCompositeValue(resolvedEntry.value, "typography") : void 0;
     const authoredVal = canonicalCompositeValue(raw.authored, "typography");
-    if (!record20(resolvedVal)) {
+    if (!record21(resolvedVal)) {
       problems.push({ pointer: `${raw.location}/$value`, message: `Type style "${raw.id}" must hold a typography object. This style is left out.` });
       continue;
     }
-    const authoredObj = record20(authoredVal) ? authoredVal : {};
+    const authoredObj = record21(authoredVal) ? authoredVal : {};
     const valPtr = `${raw.location}/$value`;
     const style = {};
     if (resolvedVal.fontFamily !== void 0 || authoredObj.fontFamily !== void 0) {
@@ -75929,12 +76604,12 @@ function readTypeStyles(doc, opts = {}) {
     const vendorRaw = raw.extensions?.[TOKEN_EXT];
     if (vendorRaw !== void 0) {
       const extPtr = `${raw.location}/$extensions/${pointerKey3(TOKEN_EXT)}`;
-      if (!record20(vendorRaw)) {
+      if (!record21(vendorRaw)) {
         problems.push({ pointer: extPtr, message: "Vendor extension must be an object. This field is left out." });
       } else {
         if (vendorRaw.at !== void 0) {
           const atPtr = `${extPtr}/at`;
-          if (!record20(vendorRaw.at)) {
+          if (!record21(vendorRaw.at)) {
             problems.push({ pointer: atPtr, message: 'The reference size takes { "width": <px> }. This field is left out.' });
           } else {
             const w = vendorRaw.at.width;
@@ -75994,7 +76669,7 @@ function priceRuns(money, ruleOrStyle) {
   }
   return formatDesignRuns(runs2);
 }
-var record20, pointerKey3, MAX_TYPE_STYLES, TYPE_STYLE_KEY, RUN_SCALE_MIN, RUN_SCALE_MAX, MAX_FONT_SIZE_PX, MAX_AT_WIDTH, FONT_SLOTS, WEIGHT_WORDS;
+var record21, pointerKey3, MAX_TYPE_STYLES, TYPE_STYLE_KEY, RUN_SCALE_MIN, RUN_SCALE_MAX, MAX_FONT_SIZE_PX, MAX_AT_WIDTH, FONT_SLOTS, WEIGHT_WORDS;
 var init_type_styles = __esm({
   "engine/src/type-styles.ts"() {
     "use strict";
@@ -76004,7 +76679,7 @@ var init_type_styles = __esm({
     init_token_ext();
     init_token_selection();
     init_tokens2();
-    record20 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record21 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     pointerKey3 = (key2) => key2.replace(/~/g, "~0").replace(/\//g, "~1");
     MAX_TYPE_STYLES = 64;
     TYPE_STYLE_KEY = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -76053,7 +76728,7 @@ function inspectTokenDocument(doc, opts = {}) {
     if (extra.length >= RECORD_DIAGNOSTIC_LIMIT) break;
     const source = token2.source;
     const ext = source?.extensions?.[TOKEN_EXT];
-    if (!source || token2.type !== "color" || !record21(ext) || ext.alternates === void 0 && ext.source === void 0) continue;
+    if (!source || token2.type !== "color" || !record22(ext) || ext.alternates === void 0 && ext.source === void 0) continue;
     for (const issue2 of readColourAlternates(source.extensions, source.location).issues) {
       extra.push({ code: "unsupported", path: issue2.pointer, message: issue2.message });
     }
@@ -76067,13 +76742,13 @@ function inspectTokenDocument(doc, opts = {}) {
 }
 function traceTokenDocument(doc, opts) {
   const selection = resolveTokenSelection(doc, opts);
-  const d = record21(doc) ? doc : {};
+  const d = record22(doc) ? doc : {};
   const definitions = /* @__PURE__ */ new Map();
   const diagnostics = [...selection.diagnostics];
   let nodes = 0;
   let truncated = selection.diagnostics.some((i) => i.code === "limit");
   function walk4(node, type, path, location4, set, depth) {
-    if (!record21(node)) return;
+    if (!record22(node)) return;
     if (depth > 48) {
       truncated = true;
       return;
@@ -76085,12 +76760,12 @@ function traceTokenDocument(doc, opts) {
         truncated = true;
         return;
       }
-      if (key2.startsWith("$") || !record21(child2)) continue;
+      if (key2.startsWith("$") || !record22(child2)) continue;
       const p = path ? `${path}.${key2}` : key2;
       const loc = `${location4}/${pointer2(key2)}`;
       if ("$value" in child2) {
         const sources = definitions.get(p) ?? [];
-        sources.push({ set, location: loc, type: typeof child2.$type === "string" ? child2.$type : inherited4, value: structuredClone(child2.$value), active: set === null || selection.sets.includes(set), ...typeof child2.$description === "string" ? { description: child2.$description } : {}, ...record21(child2.$extensions) ? { extensions: structuredClone(child2.$extensions) } : {} });
+        sources.push({ set, location: loc, type: typeof child2.$type === "string" ? child2.$type : inherited4, value: structuredClone(child2.$value), active: set === null || selection.sets.includes(set), ...typeof child2.$description === "string" ? { description: child2.$description } : {}, ...record22(child2.$extensions) ? { extensions: structuredClone(child2.$extensions) } : {} });
         definitions.set(p, sources);
         if ("$ref" in child2) diagnostics.push({ code: "unsupported", path: p, message: "JSON Pointer references are retained but not resolved." });
       } else walk4(child2, inherited4, p, loc, set, depth + 1);
@@ -76112,7 +76787,7 @@ function traceTokenDocument(doc, opts) {
       else if (Array.isArray(v)) v.forEach((x) => {
         visit2(x, depth + 1);
       });
-      else if (record21(v)) {
+      else if (record22(v)) {
         for (const [k, x] of Object.entries(v)) if (!k.startsWith("$")) visit2(x, depth + 1);
       }
     }
@@ -76198,7 +76873,7 @@ function diffTokenDocuments(before, after, opts = {}, afterOpts = opts) {
   }
   return changes;
 }
-var record21, pointer2, TOKEN_INSPECTION_LIMIT, RECORD_DIAGNOSTIC_LIMIT;
+var record22, pointer2, TOKEN_INSPECTION_LIMIT, RECORD_DIAGNOSTIC_LIMIT;
 var init_token_inspect = __esm({
   "engine/src/token-inspect.ts"() {
     "use strict";
@@ -76213,7 +76888,7 @@ var init_token_inspect = __esm({
     init_mark_rules();
     init_type_styles();
     init_token_ext();
-    record21 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record22 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     pointer2 = (s) => s.replaceAll("~", "~0").replaceAll("/", "~1");
     TOKEN_INSPECTION_LIMIT = 2e4;
     RECORD_DIAGNOSTIC_LIMIT = 200;
@@ -84372,11 +85047,11 @@ function svgMetaBlock(meta) {
   if (rights) lines.push(`<dc:rights>${xmlEsc2(rights)}</dc:rights>`);
   lines.push(`<dc:publisher>${xmlEsc2(meta.software)}</dc:publisher>`);
   lines.push(`<dc:source>${xmlEsc2(meta.source)}</dc:source>`);
-  const record66 = designRecordXml(meta);
-  if (record66.length) {
+  const record67 = designRecordXml(meta);
+  if (record67.length) {
     const rdf = lines.findIndex((l) => l.startsWith("<rdf:RDF "));
     lines[rdf] = lines[rdf].replace(/>$/, ` xmlns:lolly="${LOLLY_XMP_NS}">`);
-    lines.push(...record66);
+    lines.push(...record67);
   }
   lines.push("</rdf:Description>", "</rdf:RDF>", "</metadata>");
   return lines.join("\n");
@@ -84700,8 +85375,8 @@ function carryIntoWebp(bytes2, tiff, xmp) {
 function buildExportXmp(meta) {
   if (!meta) return null;
   const rights = [meta.copyright].filter(Boolean).join(" \xB7 ");
-  const record66 = designRecordXml(meta);
-  if (!meta.author && !rights && !meta.license && !meta.software && !record66.length) return null;
+  const record67 = designRecordXml(meta);
+  if (!meta.author && !rights && !meta.license && !meta.software && !record67.length) return null;
   const li = (s) => `<rdf:li>${xmlEsc2(s)}</rdf:li>`;
   const parts = [];
   if (meta.software) parts.push(`<xmp:CreatorTool>${xmlEsc2(meta.software)}</xmp:CreatorTool>`);
@@ -84712,8 +85387,8 @@ function buildExportXmp(meta) {
     parts.push(`<photoshop:Credit>${xmlEsc2(meta.author)}</photoshop:Credit>`);
     parts.push(`<plus:Licensor><rdf:Seq><rdf:li rdf:parseType="Resource"><plus:LicensorName>${xmlEsc2(meta.author)}</plus:LicensorName></rdf:li></rdf:Seq></plus:Licensor>`);
   }
-  parts.push(...record66);
-  return '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"' + (record66.length ? ` xmlns:lolly="${LOLLY_XMP_NS}"` : "") + ">" + parts.join("") + "</rdf:Description></rdf:RDF></x:xmpmeta>";
+  parts.push(...record67);
+  return '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"' + (record67.length ? ` xmlns:lolly="${LOLLY_XMP_NS}"` : "") + ">" + parts.join("") + "</rdf:Description></rdf:RDF></x:xmpmeta>";
 }
 function insertPngXmp(png, meta) {
   try {
@@ -86206,6 +86881,86 @@ var init_contentseal = __esm({
     CONTENTSEAL_MESSAGE_BITS = 256;
     CONTENTSEAL_REQUIRED_VIEWS = 4;
     CONTENTSEAL_DEFAULT_TAU = 72;
+  }
+});
+
+// engine/src/asset-rendition.ts
+function sidePixels(side2, dpi) {
+  const effectiveDpi = Number.isFinite(dpi) && dpi > 0 ? dpi : CSS_DPI;
+  if (typeof side2 === "number") {
+    if (!Number.isFinite(side2) || side2 <= 0) return 0;
+    return Math.round(side2 * (effectiveDpi / CSS_DPI));
+  }
+  const dim = typeof side2 === "string" ? parseDimension(side2) : side2;
+  if (!dim) return 0;
+  if (dim.unit === "px") return Math.round(dim.value * (effectiveDpi / CSS_DPI));
+  return toPixels(dim, effectiveDpi);
+}
+function requiredPixels(target2) {
+  const dpi = target2.dpi ?? CSS_DPI;
+  const zoomFactor = typeof target2.zoom === "number" && Number.isFinite(target2.zoom) && target2.zoom > 100 ? target2.zoom / 100 : 1;
+  return {
+    width: Math.max(0, Math.round(sidePixels(target2.width, dpi) * zoomFactor)),
+    height: Math.max(0, Math.round(sidePixels(target2.height, dpi) * zoomFactor))
+  };
+}
+function renditionShortfallNotice(neededPx, largestPx) {
+  return `needs ${Math.round(neededPx)} px, largest file ${Math.round(largestPx)}`;
+}
+function selectAssetRendition(renditions, target2) {
+  const req = requiredPixels(target2);
+  const permitted = renditions.filter(
+    (r5) => r5.permitted !== false && Number.isFinite(r5.width) && Number.isFinite(r5.height) && r5.width > 0 && r5.height > 0
+  );
+  if (!permitted.length) {
+    const neededPx2 = Math.max(req.width, req.height);
+    return {
+      chosen: null,
+      sufficient: neededPx2 === 0,
+      requiredWidth: req.width,
+      requiredHeight: req.height,
+      ...neededPx2 > 0 ? { neededPx: neededPx2, largestPx: 0, notice: renditionShortfallNotice(neededPx2, 0) } : {}
+    };
+  }
+  const covering = permitted.filter((r5) => r5.width >= req.width && r5.height >= req.height).sort((a, b) => {
+    const areaDiff = a.width * a.height - b.width * b.height;
+    if (areaDiff !== 0) return areaDiff;
+    const roleRank = (r5) => r5.role === "rendition" ? 0 : 1;
+    const roleDiff = roleRank(a) - roleRank(b);
+    if (roleDiff !== 0) return roleDiff;
+    return Math.max(a.width, a.height) - Math.max(b.width, b.height);
+  });
+  if (covering.length > 0) {
+    return {
+      chosen: covering[0],
+      sufficient: true,
+      requiredWidth: req.width,
+      requiredHeight: req.height
+    };
+  }
+  const largest = [...permitted].sort((a, b) => {
+    const areaDiff = b.width * b.height - a.width * a.height;
+    if (areaDiff !== 0) return areaDiff;
+    return Math.max(b.width, b.height) - Math.max(a.width, a.height);
+  })[0];
+  const ratioW = req.width > 0 ? req.width / largest.width : 0;
+  const ratioH = req.height > 0 ? req.height / largest.height : 0;
+  const neededPx = ratioW >= ratioH ? req.width : req.height;
+  const largestPx = ratioW >= ratioH ? largest.width : largest.height;
+  return {
+    chosen: largest,
+    sufficient: false,
+    requiredWidth: req.width,
+    requiredHeight: req.height,
+    neededPx,
+    largestPx,
+    notice: renditionShortfallNotice(neededPx, largestPx)
+  };
+}
+var init_asset_rendition = __esm({
+  "engine/src/asset-rendition.ts"() {
+    "use strict";
+    init_units();
   }
 });
 
@@ -94891,8 +95646,8 @@ function rondoSongIngredient(args) {
     digitalSourceType: rondoDigitalSourceType(facts2)
   };
 }
-function isRondoSongIngredient(record66) {
-  return record66.informationalUri === RONDOCODE_URL && /^sha256:[0-9a-f]{64}$/.test(record66.instanceId ?? "") && (record66.description ?? "").startsWith("A rondocode song");
+function isRondoSongIngredient(record67) {
+  return record67.informationalUri === RONDOCODE_URL && /^sha256:[0-9a-f]{64}$/.test(record67.instanceId ?? "") && (record67.description ?? "").startsWith("A rondocode song");
 }
 function uniqueRondoIngredients(ingredients) {
   const seen = /* @__PURE__ */ new Set();
@@ -95537,10 +96292,538 @@ var init_design_path_author = __esm({
   }
 });
 
+// packages/core/schema/partner-kit-v1.schema.json
+var partner_kit_v1_schema_default;
+var init_partner_kit_v1_schema = __esm({
+  "packages/core/schema/partner-kit-v1.schema.json"() {
+    partner_kit_v1_schema_default = {
+      $schema: "http://json-schema.org/draft-07/schema#",
+      title: "Partner kit v1",
+      description: "A partner company's logos, colours and placement rules, carried as a guest in the lead brand's work. No fonts, no themes and no token document.",
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "schemaVersion",
+        "id",
+        "label",
+        "logos",
+        "colours"
+      ],
+      properties: {
+        schemaVersion: {
+          const: 1
+        },
+        id: {
+          type: "string",
+          pattern: "^[a-z0-9][a-z0-9-]{0,63}$"
+        },
+        label: {
+          type: "string",
+          minLength: 1,
+          maxLength: 120
+        },
+        logos: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            light: {
+              type: "object",
+              additionalProperties: false,
+              required: [
+                "id",
+                "version"
+              ],
+              properties: {
+                id: {
+                  type: "string",
+                  minLength: 1,
+                  maxLength: 200,
+                  pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9_-]+){0,7}$"
+                },
+                version: {
+                  type: "integer",
+                  minimum: 1,
+                  maximum: 1e6
+                }
+              }
+            },
+            dark: {
+              type: "object",
+              additionalProperties: false,
+              required: [
+                "id",
+                "version"
+              ],
+              properties: {
+                id: {
+                  type: "string",
+                  minLength: 1,
+                  maxLength: 200,
+                  pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9_-]+){0,7}$"
+                },
+                version: {
+                  type: "integer",
+                  minimum: 1,
+                  maximum: 1e6
+                }
+              }
+            },
+            mark: {
+              type: "object",
+              additionalProperties: false,
+              required: [
+                "id",
+                "version"
+              ],
+              properties: {
+                id: {
+                  type: "string",
+                  minLength: 1,
+                  maxLength: 200,
+                  pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9_-]+){0,7}$"
+                },
+                version: {
+                  type: "integer",
+                  minimum: 1,
+                  maximum: 1e6
+                }
+              }
+            },
+            mono: {
+              type: "object",
+              additionalProperties: false,
+              required: [
+                "id",
+                "version"
+              ],
+              properties: {
+                id: {
+                  type: "string",
+                  minLength: 1,
+                  maxLength: 200,
+                  pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9_-]+){0,7}$"
+                },
+                version: {
+                  type: "integer",
+                  minimum: 1,
+                  maximum: 1e6
+                }
+              }
+            }
+          }
+        },
+        colours: {
+          type: "array",
+          maxItems: 12,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "role",
+              "name",
+              "value"
+            ],
+            properties: {
+              role: {
+                enum: [
+                  "primary",
+                  "secondary",
+                  "accent",
+                  "text",
+                  "surface"
+                ]
+              },
+              name: {
+                type: "string",
+                minLength: 1,
+                maxLength: 60
+              },
+              value: {
+                type: "string",
+                pattern: "^#[0-9A-Fa-f]{6}$"
+              }
+            }
+          }
+        },
+        rules: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            clearSpace: {
+              type: "object",
+              additionalProperties: false,
+              required: [
+                "value",
+                "unit"
+              ],
+              properties: {
+                value: {
+                  type: "number",
+                  exclusiveMinimum: 0,
+                  maximum: 4
+                },
+                unit: {
+                  enum: [
+                    "mark-height"
+                  ]
+                }
+              }
+            },
+            minSize: {
+              type: "object",
+              additionalProperties: false,
+              minProperties: 1,
+              properties: {
+                px: {
+                  type: "number",
+                  exclusiveMinimum: 0,
+                  maximum: 1e4
+                },
+                mm: {
+                  type: "number",
+                  exclusiveMinimum: 0,
+                  maximum: 1e3
+                }
+              }
+            },
+            treatments: {
+              type: "array",
+              minItems: 1,
+              maxItems: 4,
+              uniqueItems: true,
+              items: {
+                enum: [
+                  "colour",
+                  "mono",
+                  "reverse",
+                  "on-photo"
+                ]
+              }
+            }
+          }
+        },
+        skills: {
+          type: "array",
+          maxItems: 16,
+          uniqueItems: true,
+          items: {
+            type: "string",
+            minLength: 1,
+            maxLength: 160
+          }
+        },
+        source: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "kind"
+          ],
+          properties: {
+            kind: {
+              enum: [
+                "tokens",
+                "lolly",
+                "logos",
+                "manual",
+                "brand-page"
+              ]
+            },
+            reference: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200
+            },
+            revision: {
+              type: "string",
+              minLength: 1,
+              maxLength: 256
+            }
+          }
+        },
+        short: {
+          type: "string",
+          minLength: 1,
+          maxLength: 120
+        },
+        usage: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            statement: {
+              type: "string",
+              maxLength: 8e3
+            },
+            contact: {
+              type: "string",
+              maxLength: 400
+            },
+            url: {
+              type: "string",
+              pattern: "^https?://",
+              maxLength: 2e3
+            }
+          }
+        }
+      }
+    };
+  }
+});
+
+// engine/src/partner-kit.ts
+import Ajv10 from "ajv";
+function schemaValidator5() {
+  if (!validator6) validator6 = new Ajv10({ allErrors: false }).compile(partner_kit_v1_schema_default);
+  return validator6;
+}
+function checkPartnerKit(input) {
+  let value2 = input;
+  let size;
+  if (typeof input === "string") {
+    size = utf8Length(input);
+    if (size > PARTNER_KIT_MAX_BYTES) return tooLarge2(size);
+    try {
+      value2 = JSON.parse(input);
+    } catch {
+      return { ok: false, issues: [{ code: "kit.json", message: "The kit is not JSON." }] };
+    }
+  } else {
+    let text14;
+    try {
+      text14 = JSON.stringify(input);
+    } catch {
+      text14 = void 0;
+    }
+    if (typeof text14 !== "string") return { ok: false, issues: [{ code: "kit.json", message: "The kit cannot be written as JSON." }] };
+    size = utf8Length(text14);
+    if (size > PARTNER_KIT_MAX_BYTES) return tooLarge2(size);
+  }
+  const validate = schemaValidator5();
+  if (!validate(value2)) {
+    const error2 = validate.errors?.[0];
+    const path = error2?.instancePath || "";
+    return {
+      ok: false,
+      issues: [{ code: "kit.schema", message: `The kit does not match partner-kit-v1${path ? ` at ${path}` : ""}: ${error2?.message ?? "unknown problem"}.`, ...path ? { path } : {} }]
+    };
+  }
+  const seen = /* @__PURE__ */ new Set();
+  for (const surface of PARTNER_KIT_LOGO_SURFACES) {
+    const logo = value2.logos[surface];
+    if (!logo) continue;
+    if (seen.has(logo.id)) {
+      return { ok: false, issues: [{ code: "kit.logo-duplicate", message: `The kit pins the logo ${logo.id} twice.`, path: `/logos/${surface}` }] };
+    }
+    seen.add(logo.id);
+  }
+  const kit = structuredClone(value2);
+  kit.colours = kit.colours.map((c) => ({ ...c, value: c.value.toLowerCase() }));
+  return { ok: true, kit };
+}
+function tooLarge2(size) {
+  return { ok: false, issues: [{ code: "kit.too-large", message: `The kit is ${size.toLocaleString("en")} bytes; a kit may take at most ${PARTNER_KIT_MAX_BYTES.toLocaleString("en")}.` }] };
+}
+function readPartnerKit(input) {
+  const result = checkPartnerKit(input);
+  return result.ok ? result.kit : null;
+}
+function partnerKitLogoIds(kit) {
+  const ids3 = [];
+  for (const surface of PARTNER_KIT_LOGO_SURFACES) {
+    const id5 = kit.logos?.[surface]?.id;
+    if (typeof id5 === "string" && id5 && !ids3.includes(id5)) ids3.push(id5);
+  }
+  return ids3;
+}
+function opaqueHex(value2) {
+  const text14 = typeof value2 === "string" ? value2 : colorToHex(value2);
+  if (typeof text14 !== "string" || !text14.trim()) return null;
+  const parsed = parseColor(text14.trim());
+  if (!parsed || parsed.alpha < 1) return null;
+  const hex4 = colorToHexString({ ...parsed, alpha: 1 }).toLowerCase();
+  return /^#[0-9a-f]{6}$/.test(hex4) ? hex4 : null;
+}
+function leafWords(path) {
+  const leaf = (path.split(".").pop() ?? "").replace(/[-_]+/g, " ").trim();
+  return leaf ? leaf[0].toUpperCase() + leaf.slice(1) : "";
+}
+function namedElsewhere(tokens3, value2) {
+  for (const entry2 of tokens3.query({ type: "color" })) {
+    if (entry2.path.startsWith("color.semantic.") || /^color\.(primary|secondary|accent)$/.test(entry2.path)) continue;
+    let hex4;
+    try {
+      hex4 = opaqueHex(toSwatch(entry2).value);
+    } catch {
+      hex4 = null;
+    }
+    if (hex4 === value2) return leafWords(entry2.path) || null;
+  }
+  return null;
+}
+function lightThemeName(doc) {
+  const themes = createTokenSet(doc).themes();
+  const light = themes.find((t) => t.name.trim().toLowerCase() === "light") ?? themes.find((t) => (t.id ?? "").trim().toLowerCase() === "light");
+  return light ? light.name || light.id : void 0;
+}
+function partnerKitColoursFromTokens(doc) {
+  let tokens3;
+  try {
+    const light = lightThemeName(doc);
+    tokens3 = createTokenSet(doc, light ? { theme: light } : {});
+  } catch {
+    return [];
+  }
+  const out = [];
+  const values = /* @__PURE__ */ new Set();
+  for (const [role, paths] of TOKEN_SLOT_PATHS) {
+    for (const path of paths) {
+      const entry2 = tokens3.get(path);
+      if (entry2?.type !== "color") continue;
+      let swatch;
+      try {
+        swatch = toSwatch(entry2);
+      } catch {
+        continue;
+      }
+      const value2 = opaqueHex(swatch.value);
+      if (!value2) continue;
+      if (!values.has(value2)) {
+        values.add(value2);
+        out.push({ role, name: (namedElsewhere(tokens3, value2) ?? ROLE_WORD[role]).slice(0, PARTNER_KIT_MAX_COLOUR_NAME), value: value2 });
+      }
+      break;
+    }
+  }
+  return out;
+}
+function partnerKitFromBrandPage(page3, logos, tokens3, reference3) {
+  const colours2 = [];
+  const light = lightThemeName(tokens3);
+  const set = createTokenSet(tokens3, light ? { theme: light } : {});
+  const paths = [
+    ...TOKEN_SLOT_PATHS,
+    ["text", ["color.semantic.text"]],
+    ["surface", ["color.semantic.surface"]]
+  ];
+  for (const [role, candidates2] of paths) {
+    for (const path of candidates2) {
+      const entry2 = set.get(path);
+      if (entry2?.type !== "color") continue;
+      const value2 = opaqueHex(toSwatch(entry2).value);
+      if (!value2) continue;
+      colours2.push({ role, name: (namedElsewhere(set, value2) ?? ROLE_WORD[role]).slice(0, PARTNER_KIT_MAX_COLOUR_NAME), value: value2 });
+      break;
+    }
+  }
+  return checkPartnerKit({
+    schemaVersion: 1,
+    id: page3.id,
+    label: page3.name,
+    logos,
+    colours: colours2,
+    ...page3.usage === void 0 ? {} : { usage: page3.usage },
+    source: { kind: "brand-page", reference: reference3, revision: page3.revision }
+  });
+}
+function partnerKitColoursFromInks(colours2) {
+  const out = [];
+  const values = /* @__PURE__ */ new Set();
+  let chromatic = 0;
+  let accents = 0;
+  let text14 = false;
+  let surface = false;
+  for (const raw of Array.isArray(colours2) ? colours2.slice(0, 1e3) : []) {
+    if (out.length >= PARTNER_KIT_MAX_COLOURS) break;
+    const value2 = opaqueHex(raw);
+    if (!value2 || values.has(value2)) continue;
+    const lch = hexToOklch(value2);
+    if (!lch) continue;
+    const neutral = lch.c < NEUTRAL_C || lch.l < DARK_L && lch.c < DARK_C;
+    if (neutral && lch.l >= WHITE_L) continue;
+    let role;
+    let name;
+    if (neutral) {
+      if (lch.l < 0.5) {
+        if (text14) continue;
+        text14 = true;
+        role = "text";
+      } else {
+        if (surface) continue;
+        surface = true;
+        role = "surface";
+      }
+      name = ROLE_WORD[role];
+    } else {
+      role = chromatic === 0 ? "primary" : chromatic === 1 ? "secondary" : "accent";
+      chromatic++;
+      if (role === "accent") accents++;
+      name = role === "accent" && accents > 1 ? `${ROLE_WORD.accent} ${accents}` : ROLE_WORD[role];
+    }
+    values.add(value2);
+    out.push({ role, name, value: value2 });
+  }
+  return out;
+}
+function standingGuestsFromTokens(tokens3) {
+  const out = {};
+  if (!tokens3) return out;
+  const list4 = typeof tokens3.query === "function" ? tokens3.query() : Array.isArray(tokens3.entries) ? tokens3.entries : [];
+  for (const entry2 of list4) {
+    if (!entry2.path.startsWith(GUEST_TOKEN_PREFIX)) continue;
+    const role = entry2.path.slice(GUEST_TOKEN_PREFIX.length).trim();
+    if (!role || typeof entry2.value !== "string") continue;
+    const value2 = entry2.value.trim();
+    if (!value2 || value2.startsWith("{")) continue;
+    out[role] = value2;
+  }
+  return out;
+}
+function guestValueFromKit(kit, opts = {}) {
+  const surface = opts.surface ?? "light";
+  const logo = kit.logos[surface] ?? kit.logos.light ?? kit.logos.dark ?? kit.logos.mark ?? kit.logos.mono;
+  const primary = kit.colours.find((c) => c.role === "primary")?.value ?? kit.colours[0]?.value;
+  const secondary = kit.colours.find((c) => c.role === "secondary")?.value ?? kit.colours.find((c) => c.value !== primary)?.value;
+  return {
+    id: kit.id,
+    name: kit.label,
+    short: kit.short ?? kit.label,
+    ...opts.mark !== void 0 ? { mark: opts.mark } : logo ? { mark: logo.id } : {},
+    ...primary || secondary ? { colour: { ...primary ? { primary } : {}, ...secondary ? { secondary } : {} } } : {}
+  };
+}
+var validator6, utf8Length, ROLE_WORD, TOKEN_SLOT_PATHS, WHITE_L, NEUTRAL_C, DARK_L, DARK_C, GUEST_TOKEN_PREFIX;
+var init_partner_kit = __esm({
+  "engine/src/partner-kit.ts"() {
+    "use strict";
+    init_partner_kit_v1_schema();
+    init_partner_kit_v1();
+    init_tokens2();
+    init_css_color();
+    init_brand_derive();
+    utf8Length = (text14) => new TextEncoder().encode(text14).length;
+    ROLE_WORD = {
+      primary: "Primary",
+      secondary: "Secondary",
+      accent: "Accent",
+      text: "Text",
+      surface: "Surface"
+    };
+    TOKEN_SLOT_PATHS = [
+      ["primary", ["color.semantic.primary", "color.primary", "color.brand.primary"]],
+      ["secondary", ["color.semantic.secondary", "color.secondary", "color.brand.secondary"]],
+      ["accent", ["color.semantic.accent", "color.accent", "color.brand.accent"]]
+    ];
+    WHITE_L = 0.97;
+    NEUTRAL_C = 0.03;
+    DARK_L = 0.3;
+    DARK_C = 0.06;
+    GUEST_TOKEN_PREFIX = "asset.guest.";
+  }
+});
+
 // engine/src/design-hierarchy.ts
 function resolveDesignPages(pages = emptyPages) {
   if (!Array.isArray(pages) || !pages.length) return [{ id: DEFAULT_DESIGN_PAGE, name: "Page 1" }];
-  const resolved2 = pages.slice(0, DESIGN_HIERARCHY_LIMITS.pages).filter(record22).map((page3, n7) => ({
+  const resolved2 = pages.slice(0, DESIGN_HIERARCHY_LIMITS.pages).filter(record23).map((page3, n7) => ({
     id: key(page3.id),
     name: typeof page3.name === "string" ? page3.name : `Page ${n7 + 1}`,
     ...Number.isFinite(Number(page3.order)) && page3.order !== "" && page3.order != null ? { order: Number(page3.order) } : {}
@@ -95566,9 +96849,9 @@ function designHierarchyIndex(boxes2, pages = emptyPages) {
     result.rootsByPage.set(page3.id, []);
     result.rowsByPage.set(page3.id, []);
   }
-  if (pages.some((page3) => !record22(page3))) add4("", "page-record", "Pages must be records.");
+  if (pages.some((page3) => !record23(page3))) add4("", "page-record", "Pages must be records.");
   for (const row of boxes2) {
-    if (!record22(row)) {
+    if (!record23(row)) {
       add4("", "record", "Layers must be records.");
       continue;
     }
@@ -95757,7 +97040,7 @@ function migrateDesignHierarchy(boxes2, pages = emptyPages) {
 }
 function reparentDesignHierarchy(boxes2, ids3, parentId, pageId, pages = emptyPages) {
   const index2 = designHierarchyIndex(boxes2, pages), parent = index2.byId.get(parentId);
-  if (parentId && (!parent || !["group", "frame"].includes(key(parent.kind)) && parent.layout !== "flex" && parent.layout !== "grid")) throw new DesignHierarchyError("Choose a group, artboard or layout container.");
+  if (parentId && (!parent || !["group", "frame"].includes(key(parent.kind)) && parent.layout !== "flex" && parent.layout !== "grid" && parent.layout !== "lockup")) throw new DesignHierarchyError("Choose a group, artboard or layout container.");
   const scope2 = designHierarchyDescendants(index2, ids3);
   if (scope2.has(parentId)) throw new DesignHierarchyError("A layer cannot be moved into its own subtree.");
   const targetPage = pageId || (parentId ? index2.pageById.get(parentId) : void 0);
@@ -95768,7 +97051,7 @@ function reparentDesignHierarchy(boxes2, ids3, parentId, pageId, pages = emptyPa
     const next2 = { ...row, ...targetPage ? { pageId: targetPage } : {} };
     if (ids3.has(id5) && !designHierarchyAncestors(index2, id5).some((ancestor) => ids3.has(ancestor))) {
       next2.group = parent?.kind === "group" ? parentId : "";
-      next2.layoutOwner = parent && (parent.layout === "flex" || parent.layout === "grid") ? parentId : "";
+      next2.layoutOwner = parent && (parent.layout === "flex" || parent.layout === "grid" || parent.layout === "lockup") ? parentId : "";
       next2.frame = parent?.kind === "frame" && !next2.layoutOwner ? parentId : "";
     }
     return next2;
@@ -95813,7 +97096,7 @@ function refreshDesignGroupBounds(boxes2, pages = emptyPages, groupIds) {
   }
   return changed.size ? boxes2.map((row) => changed.get(key(row.id)) || row) : boxes2;
 }
-var DesignHierarchyError, DEFAULT_DESIGN_PAGE, DESIGN_HIERARCHY_LIMITS, emptyPages, cache2, migrationCache, key, on, record22, validId, number;
+var DesignHierarchyError, DEFAULT_DESIGN_PAGE, DESIGN_HIERARCHY_LIMITS, emptyPages, cache2, migrationCache, key, on, record23, validId, number;
 var init_design_hierarchy = __esm({
   "engine/src/design-hierarchy.ts"() {
     "use strict";
@@ -95827,7 +97110,7 @@ var init_design_hierarchy = __esm({
     migrationCache = /* @__PURE__ */ new WeakMap();
     key = (value2) => value2 == null ? "" : String(value2);
     on = (value2) => value2 === true || value2 === "true" || value2 === 1 || value2 === "1";
-    record22 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record23 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     validId = (value2) => typeof value2 === "string" && value2.length > 0 && value2.length <= DESIGN_HIERARCHY_LIMITS.id;
     number = (value2) => {
       const n7 = Number(value2);
@@ -95914,11 +97197,14 @@ function validateDesignLayout(boxes2, tracks = []) {
       }
       o = parentOf2(byId.get(o) || {});
     }
-    if (r5.layout && !["none", "flex", "grid"].includes(String(r5.layout)))
+    if (r5.layout && !["none", "flex", "grid", "lockup"].includes(String(r5.layout)))
       add4(r5, "layout.mode", "Unknown layout mode.");
     if (r5.layoutOwner || hasDesignLayout([r5]) || r5.kind === "group" || hasDesignLayout([byId.get(parentOf2(r5)) || {}])) {
       for (const [key2, choices2] of Object.entries({
         layoutDirection: ["row", "row-reverse", "column", "column-reverse"],
+        layoutLockupKind: ["co-brand", "endorse", "expanded", "versus", "strip"],
+        layoutLockupDirection: ["auto", "row", "stack"],
+        layoutLockupRole: ["mark", "divider"],
         layoutAlign: ["start", "center", "end", "stretch"],
         layoutAlignContent: [
           "start",
@@ -95951,9 +97237,22 @@ function validateDesignLayout(boxes2, tracks = []) {
         "layoutPadTop",
         "layoutPadRight",
         "layoutPadBottom",
-        "layoutPadLeft"
+        "layoutPadLeft",
+        "layoutLockupGap",
+        "layoutLockupGapY",
+        "layoutLockupClearSpace",
+        "layoutLockupMinPx",
+        "layoutLockupMinMm"
       ])
         if (number2(r5[k]) < 0) add4(r5, "layout.negative", `${k} must be nonnegative.`);
+      for (const k of [
+        "layoutLockupHeight",
+        "layoutLockupProportion",
+        "layoutLockupDividerThickness",
+        "layoutLockupDividerLength"
+      ])
+        if (r5[k] !== "" && r5[k] != null && number2(r5[k]) <= 0)
+          add4(r5, "layout.positive", `${k} must be positive.`);
       for (const k of [
         "x",
         "y",
@@ -95981,7 +97280,16 @@ function validateDesignLayout(boxes2, tracks = []) {
         "layoutColumnSpan",
         "layoutX",
         "layoutY",
-        "layoutAngle"
+        "layoutAngle",
+        "layoutLockupGap",
+        "layoutLockupGapY",
+        "layoutLockupHeight",
+        "layoutLockupClearSpace",
+        "layoutLockupProportion",
+        "layoutLockupMinPx",
+        "layoutLockupMinMm",
+        "layoutLockupDividerThickness",
+        "layoutLockupDividerLength"
       ]) {
         if (r5[k] !== "" && r5[k] != null && (!Number.isFinite(Number(r5[k])) || Math.abs(Number(r5[k])) > MAX_LAYOUT_SCALAR))
           add4(r5, "layout.number", `Invalid ${k}.`);
@@ -96283,6 +97591,103 @@ function copyGrids(grids) {
     rows: g2.rows.map((t) => [...t])
   }));
 }
+function lockupProportion(row) {
+  if (row.layoutLockupProportion !== "" && row.layoutLockupProportion != null)
+    return number2(row.layoutLockupProportion, 1);
+  if (row.kind === "image" && row.image && typeof row.image === "object") {
+    const img = row.image;
+    const iw = Number(img.width), ih = Number(img.height);
+    if (Number.isFinite(iw) && Number.isFinite(ih) && iw > 0 && ih > 0) return iw / ih;
+  }
+  return Math.max(0.01, number2(row.w, 100)) / Math.max(0.01, number2(row.h, 100));
+}
+function lockupMemberOf(row) {
+  const minPx = row.layoutLockupMinPx !== "" && row.layoutLockupMinPx != null ? number2(row.layoutLockupMinPx) : void 0;
+  const minMm = row.layoutLockupMinMm !== "" && row.layoutLockupMinMm != null ? number2(row.layoutLockupMinMm) : void 0;
+  return {
+    id: id2(row),
+    proportion: lockupProportion(row),
+    relativeHeight: row.layoutLockupHeight !== "" && row.layoutLockupHeight != null ? number2(row.layoutLockupHeight, 1) : 1,
+    clearSpace: row.layoutLockupClearSpace !== "" && row.layoutLockupClearSpace != null ? number2(row.layoutLockupClearSpace, 0) : 0,
+    ...minPx !== void 0 || minMm !== void 0 ? { minSize: { ...minPx !== void 0 ? { px: minPx } : {}, ...minMm !== void 0 ? { mm: minMm } : {} } } : {}
+  };
+}
+function placeLocalBox(container, local2) {
+  const rot = number2(container.rot);
+  if (Math.abs(rot) < 1e-6) {
+    return { x: number2(container.x) + local2.x, y: number2(container.y) + local2.y, w: Math.max(0.01, local2.width), h: Math.max(0.01, local2.height), rot };
+  }
+  const b = corners(container), a = rot * Math.PI / 180, c = cos(a), s = sin(a);
+  const lcx = local2.x + local2.width / 2, lcy = local2.y + local2.height / 2;
+  const gcx = b[0] + lcx * c - lcy * s, gcy = b[1] + lcx * s + lcy * c;
+  return { x: gcx - local2.width / 2, y: gcy - local2.height / 2, w: Math.max(0.01, local2.width), h: Math.max(0.01, local2.height), rot };
+}
+function applyLockupChild(index2, placed2, boxes2, children2, visit2) {
+  const old = boxes2[index2];
+  const answerChild = { ...old, x: placed2.x, y: placed2.y, w: placed2.w, h: placed2.h, rot: placed2.rot };
+  const nextChild = old.kind === "group" ? settleGroupGeometry(old, answerChild) : answerChild;
+  boxes2[index2] = nextChild;
+  if (old.kind === "group") carryGroupGeometry(old, nextChild, boxes2, children2, visit2);
+  if ((old.kind === "frame" || hasDesignLayout([old])) && (nextChild.x !== old.x || nextChild.y !== old.y)) {
+    const dx = number2(nextChild.x) - number2(old.x), dy = number2(nextChild.y) - number2(old.y);
+    const pending6 = [...children2.get(id2(old)) || []];
+    for (let q = 0; q < pending6.length; q++) {
+      visit2();
+      const child2 = pending6[q], r5 = boxes2[child2];
+      boxes2[child2] = { ...r5, x: number2(r5.x) + dx, y: number2(r5.y) + dy };
+      pending6.push(...children2.get(id2(r5)) || []);
+    }
+  }
+}
+function evaluateLockupContainer(container, memberIndices, boxes2, children2, visit2, findings) {
+  const active = memberIndices.filter((n7) => inFlow(boxes2[n7]));
+  const markIndices = active.filter((n7) => boxes2[n7].layoutLockupRole !== "divider");
+  const dividerIndices = active.filter((n7) => boxes2[n7].layoutLockupRole === "divider");
+  if (!markIndices.length) return;
+  const members = markIndices.map((n7) => lockupMemberOf(boxes2[n7]));
+  const hasDivider = dividerIndices.length > 0 || container.layoutLockupDividerThickness !== "" && container.layoutLockupDividerThickness != null;
+  const arrangement = {
+    kind: String(container.layoutLockupKind || "co-brand"),
+    direction: String(container.layoutLockupDirection || "auto"),
+    gap: container.layoutLockupGap !== "" && container.layoutLockupGap != null ? number2(container.layoutLockupGap, 0.5) : 0.5,
+    ...container.layoutLockupGapY !== "" && container.layoutLockupGapY != null ? { gapY: number2(container.layoutLockupGapY) } : {},
+    ...hasDivider ? {
+      divider: {
+        thickness: number2(container.layoutLockupDividerThickness, 0.04),
+        length: number2(container.layoutLockupDividerLength, 1)
+      }
+    } : {}
+  };
+  const pad = sides(container, "layoutPad");
+  const cw = Math.max(0.01, number2(container.w, 100)), ch = Math.max(0.01, number2(container.h, 100));
+  const box4 = { x: pad[3], y: pad[0], width: Math.max(0, cw - pad[1] - pad[3]), height: Math.max(0, ch - pad[0] - pad[2]) };
+  const measure3 = { pixelsPerUnit: 1, millimetresPerUnit: CSS_MM_PER_PX };
+  let solved = solveLockup(members, arrangement, box4, measure3);
+  if (!solved.ok) {
+    for (const f of solved.failures) {
+      findings.push({
+        id: f.id,
+        code: "lockup.minimum",
+        message: `Mark "${f.id}" is ${Math.round(f.drawnHeight * 10) / 10}px tall, below its minimum of ${Math.round(f.minimumHeight * 10) / 10}px.`
+      });
+    }
+    solved = solveLockup(members.map(({ minSize: _min, ...rest2 }) => rest2), arrangement, box4, measure3);
+  }
+  if (!solved.ok) return;
+  for (const [i, placement2] of solved.marks.entries()) {
+    const idx = markIndices[placement2.index ?? i];
+    if (idx === void 0) continue;
+    applyLockupChild(idx, placeLocalBox(container, placement2), boxes2, children2, visit2);
+  }
+  for (const [i, idx] of dividerIndices.entries()) {
+    const placement2 = solved.dividers[i];
+    if (placement2) {
+      applyLockupChild(idx, placeLocalBox(container, placement2), boxes2, children2, visit2);
+    } else {
+      boxes2[idx] = { ...boxes2[idx], hidden: true };
+    }
+  }
+}
 function createDesignLayoutEvaluator(solve4, measure3) {
   const memo2 = /* @__PURE__ */ new Map();
   let memoBytes2 = 0;
@@ -96369,7 +97774,7 @@ function createDesignLayoutEvaluator(solve4, measure3) {
     if (cached2)
       return {
         boxes: source.map((r5) => ({ ...r5, ...cached2.geometry.get(id2(r5)) })),
-        findings: [],
+        findings: cached2.findings.map((f) => ({ ...f })),
         passes: 0,
         solved: 0,
         grids: copyGrids(cached2.grids)
@@ -96389,8 +97794,10 @@ function createDesignLayoutEvaluator(solve4, measure3) {
     try {
       let earlier;
       const collapsed = /* @__PURE__ */ new Set();
+      const lockupFindings = [];
       for (; passes2 < MAX_LAYOUT_PASSES; passes2++) {
         collapsed.clear();
+        lockupFindings.length = 0;
         const before = boxes2.map((r5) => [r5.x, r5.y, r5.w, r5.h, r5.rot].join(","));
         const beforeValues = boxes2.map((r5) => [r5.x, r5.y, r5.w, r5.h, r5.rot]);
         for (const group of intrinsicGroups) {
@@ -96445,6 +97852,11 @@ function createDesignLayoutEvaluator(solve4, measure3) {
               ...mode(r5, "W") === "hug" ? { w: Math.max(0.01, measured.width) } : {},
               ...mode(r5, "H") === "hug" ? { h: Math.max(0.01, measured.height) } : {}
             };
+          }
+          if (container.layout === "lockup") {
+            evaluateLockupContainer(container, members, boxes2, children2, visit2, lockupFindings);
+            solved++;
+            continue;
           }
           const req = designLayoutRequest(
             container,
@@ -96560,9 +97972,9 @@ function createDesignLayoutEvaluator(solve4, measure3) {
             });
         if (projections.size >= MAX_LAYOUT_PROJECTIONS)
           projections.delete(projections.keys().next().value);
-        projections.set(geometryKey, { geometry: geometry3, grids: gridResults });
+        projections.set(geometryKey, { geometry: geometry3, grids: gridResults, findings: lockupFindings.map((f) => ({ ...f })) });
       }
-      return { boxes: boxes2, findings: [], passes: passes2 + 1, solved, grids: copyGrids(gridResults) };
+      return { boxes: boxes2, findings: lockupFindings, passes: passes2 + 1, solved, grids: copyGrids(gridResults) };
     } catch (e) {
       return {
         boxes: source,
@@ -96589,7 +98001,7 @@ function designLayoutSourceEdit(source, evaluated, proposed, options2 = {}) {
         if (k in old) next2[k] = old[k];
         else delete next2[k];
       }
-    if ((!materialized.has(id2(r5)) || groupIntents.has(id2(r5))) && (old.layoutOwner || old.kind === "group" || old.layout === "flex" || old.layout === "grid" || src.get(owner(old))?.layout === "flex" || src.get(owner(old))?.layout === "grid")) {
+    if ((!materialized.has(id2(r5)) || groupIntents.has(id2(r5))) && (old.layoutOwner || old.kind === "group" || old.layout === "flex" || old.layout === "grid" || old.layout === "lockup" || src.get(owner(old))?.layout === "flex" || src.get(owner(old))?.layout === "grid" || src.get(owner(old))?.layout === "lockup")) {
       const requested = old.kind === "group" ? options2.groupSizeAxes?.get(id2(r5)) : void 0;
       if (r5.w !== shown.w && (!requested || requested.has("W"))) next2.layoutW = "fixed";
       if (r5.h !== shown.h && (!requested || requested.has("H"))) next2.layoutH = "fixed";
@@ -96621,12 +98033,13 @@ function remapDesignLayout(rows3, tracks, copies) {
     tracks: tracks.filter((t) => copies.has(String(t.container))).map((t) => ({ ...t, container: copies.get(String(t.container)) }))
   };
 }
-var MAX_LAYOUT_LAYERS, MAX_LAYOUT_TRACKS, MAX_LAYOUT_OWNER_RECORDS, MAX_LAYOUT_SCALAR, MAX_LAYOUT_TEXT_LAYER_CHARS, MAX_LAYOUT_TEXT_DOCUMENT_CHARS, MAX_LAYOUT_TRACKS_PER_AXIS, MAX_LAYOUT_GRID_CELLS, MAX_LAYOUT_GRID_WORK, MAX_LAYOUT_PASSES, LAYOUT_SETTLE_TOLERANCE, MAX_LAYOUT_REFLOW_WORK, MAX_LAYOUT_SOLVER_CACHE_ENTRIES, MAX_LAYOUT_SOLVER_CACHE_BYTES, MAX_LAYOUT_PROJECTION_KEY_CHARS, MAX_LAYOUT_PROJECTIONS, hasDesignLayout, on2, number2, mode, owner, hierarchyOwner, id2, isText, inFlow, TIMING_FIELDS, withoutTiming, LayoutNoRoom, sides, limit2;
+var MAX_LAYOUT_LAYERS, MAX_LAYOUT_TRACKS, MAX_LAYOUT_OWNER_RECORDS, MAX_LAYOUT_SCALAR, MAX_LAYOUT_TEXT_LAYER_CHARS, MAX_LAYOUT_TEXT_DOCUMENT_CHARS, MAX_LAYOUT_TRACKS_PER_AXIS, MAX_LAYOUT_GRID_CELLS, MAX_LAYOUT_GRID_WORK, MAX_LAYOUT_PASSES, LAYOUT_SETTLE_TOLERANCE, MAX_LAYOUT_REFLOW_WORK, MAX_LAYOUT_SOLVER_CACHE_ENTRIES, MAX_LAYOUT_SOLVER_CACHE_BYTES, MAX_LAYOUT_PROJECTION_KEY_CHARS, MAX_LAYOUT_PROJECTIONS, hasDesignLayout, on2, number2, mode, owner, hierarchyOwner, id2, isText, inFlow, TIMING_FIELDS, withoutTiming, LayoutNoRoom, sides, limit2, CSS_MM_PER_PX;
 var init_design_layout = __esm({
   "engine/src/design-layout.ts"() {
     "use strict";
     init_portable_math();
     init_design_hierarchy();
+    init_lockup();
     MAX_LAYOUT_LAYERS = 2e4;
     MAX_LAYOUT_TRACKS = 4096;
     MAX_LAYOUT_OWNER_RECORDS = 65;
@@ -96643,7 +98056,7 @@ var init_design_layout = __esm({
     MAX_LAYOUT_SOLVER_CACHE_BYTES = 16 * 1024 * 1024;
     MAX_LAYOUT_PROJECTION_KEY_CHARS = 2 * 1024 * 1024;
     MAX_LAYOUT_PROJECTIONS = 2;
-    hasDesignLayout = (rows3) => Array.isArray(rows3) && rows3.some((r5) => r5 && (r5.layout === "flex" || r5.layout === "grid"));
+    hasDesignLayout = (rows3) => Array.isArray(rows3) && rows3.some((r5) => r5 && (r5.layout === "flex" || r5.layout === "grid" || r5.layout === "lockup"));
     on2 = (v) => v === true || v === "true" || v === 1 || v === "1";
     number2 = (v, fallback = 0) => v === "" || v == null ? fallback : Number(v);
     mode = (r5, axis) => String(r5[`layout${axis}`] || "fixed");
@@ -96676,6 +98089,7 @@ var init_design_layout = __esm({
     };
     sides = (r5, prefix) => ["Top", "Right", "Bottom", "Left"].map((k) => number2(r5[prefix + k]));
     limit2 = (r5, k) => r5[k] === "" || r5[k] == null ? null : Number(r5[k]);
+    CSS_MM_PER_PX = 25.4 / 96;
   }
 });
 
@@ -96683,7 +98097,7 @@ var init_design_layout = __esm({
 function topOf(tally3) {
   if (!Array.isArray(tally3)) return void 0;
   for (const entry2 of tally3) {
-    if (!record23(entry2)) continue;
+    if (!record24(entry2)) continue;
     const v = entry2.value;
     if (typeof v === "string" && v && v !== "unset" || typeof v === "number" && Number.isFinite(v)) return v;
   }
@@ -96695,11 +98109,11 @@ function clampWeight(weight, allowed) {
   return [...allowed].sort((a, b) => Math.abs(Number(a) - w) - Math.abs(Number(b) - w) || Number(a) - Number(b))[0];
 }
 function textRulesOf(brief2) {
-  const type = record23(brief2.type) ? brief2.type : {};
+  const type = record24(brief2.type) ? brief2.type : {};
   const listed2 = Array.isArray(type.rules) && type.rules.length ? type.rules : Array.isArray(brief2.houseRules) ? brief2.houseRules : [];
   const out = {};
   for (const rule of listed2) {
-    if (!record23(rule) || !record23(rule.parameters)) continue;
+    if (!record24(rule) || !record24(rule.parameters)) continue;
     const p = rule.parameters;
     const strings4 = (v) => Array.isArray(v) ? v.filter((s) => typeof s === "string") : [];
     if (rule.kind === "text-weight") {
@@ -96714,30 +98128,30 @@ function textRulesOf(brief2) {
   return out;
 }
 function themeSlots(brief2, theme) {
-  const themes = Array.isArray(brief2.themes) ? brief2.themes.filter(record23) : [];
+  const themes = Array.isArray(brief2.themes) ? brief2.themes.filter(record24) : [];
   if (!themes.length) return null;
   const wanted = theme ?? (typeof brief2.theme === "string" && brief2.theme ? brief2.theme : void 0);
   const hit = wanted === void 0 ? themes[0] : themes.find((t) => t.name === wanted);
   if (!hit) {
-    if (theme === void 0) return record23(themes[0].semantic) ? themes[0].semantic : null;
+    if (theme === void 0) return record24(themes[0].semantic) ? themes[0].semantic : null;
     throw new Error(`theme "${theme}" is not one of the brief's themes (${themes.map((t) => String(t.name)).join(", ")}).`);
   }
-  return record23(hit.semantic) ? hit.semantic : null;
+  return record24(hit.semantic) ? hit.semantic : null;
 }
 function textStylesFromBrief(brief2, opts) {
   const width = Number(opts.width) > 0 ? Number(opts.width) : 1920;
   const height = Number(opts.height) > 0 ? Number(opts.height) : width * 9 / 16;
-  const b = record23(brief2) ? brief2 : null;
-  const type = b && record23(b.type) ? b.type : {};
-  const roles = record23(type.roles) ? type.roles : {};
-  const scaleSteps = record23(type.scale) ? type.scale : {};
-  const master = record23(type.size) && Number(type.size.width) > 0 ? Number(type.size.width) : 1280;
+  const b = record24(brief2) ? brief2 : null;
+  const type = b && record24(b.type) ? b.type : {};
+  const roles = record24(type.roles) ? type.roles : {};
+  const scaleSteps = record24(type.scale) ? type.scale : {};
+  const master = record24(type.size) && Number(type.size.width) > 0 ? Number(type.size.width) : 1280;
   const factor = width / master;
   const rules = b ? textRulesOf(b) : {};
   const slots = b ? themeSlots(b, opts.theme) : null;
   const out = {};
   for (const id5 of STYLE_IDS) {
-    const role = record23(roles[id5]) ? roles[id5] : {};
+    const role = record24(roles[id5]) ? roles[id5] : {};
     const step = ["title", "subtitle", "body", "caption"].includes(id5) ? Number(scaleSteps[id5]) : NaN;
     const sizeAtMaster = Number(topOf(role.sizes)) || (step > 0 ? step : FALLBACK_SIZE[id5]);
     const fontSize = Math.max(1, Math.round(sizeAtMaster * factor));
@@ -96768,7 +98182,7 @@ function textStylesFromBrief(brief2, opts) {
   return out;
 }
 function assertPricePart(value2, pointer3) {
-  if (!record23(value2)) throw new Error(`${pointer3}: expected an object with scale and/or shift.`);
+  if (!record24(value2)) throw new Error(`${pointer3}: expected an object with scale and/or shift.`);
   const out = {};
   for (const [k, v] of Object.entries(value2)) {
     if (k === "scale") {
@@ -96786,7 +98200,7 @@ function assertPricePart(value2, pointer3) {
   return out;
 }
 function assertPriceRule(value2, pointer3) {
-  if (!record23(value2)) throw new Error(`${pointer3}: expected a price rule object.`);
+  if (!record24(value2)) throw new Error(`${pointer3}: expected a price rule object.`);
   const out = {};
   for (const [k, v] of Object.entries(value2)) {
     if (k === "symbol") out.symbol = assertPricePart(v, `${pointer3}/symbol`);
@@ -96801,7 +98215,7 @@ function assertPriceRule(value2, pointer3) {
   return out;
 }
 function assertTextStyle(value2, pointer3) {
-  if (!record23(value2)) throw new Error(`${pointer3}: a text style is an object of style fields.`);
+  if (!record24(value2)) throw new Error(`${pointer3}: a text style is an object of style fields.`);
   for (const [key2, v] of Object.entries(value2)) {
     const want = STYLE_FIELDS[key2];
     if (!want) throw new Error(`${pointer3}/${key2}: unknown text style field (expected ${Object.keys(STYLE_FIELDS).join(", ")}).`);
@@ -96839,18 +98253,18 @@ function resolveTextStyle(ref2, table, pointer3) {
     if (!ref2) throw new Error(`${pointer3}: a text style id is required.`);
     return chain2(ref2, []);
   }
-  if (!record23(ref2)) throw new Error(`${pointer3}: expected a text style id or a style object.`);
+  if (!record24(ref2)) throw new Error(`${pointer3}: expected a text style id or a style object.`);
   const inline = assertTextStyle(ref2, pointer3);
   if (inline.basedOn === void 0) return withoutBase(inline);
   return { ...chain2(inline.basedOn, []), ...withoutBase(inline) };
 }
-var record23, STYLE_IDS, DESIGN_TEXT_LINE_HEIGHTS, FALLBACK_SIZE, FALLBACK_WEIGHT, MUTED, HEADLINE_SCALE, STYLE_FIELDS, ALIGNS2, VALIGNS, hexOf4, withoutBase;
+var record24, STYLE_IDS, DESIGN_TEXT_LINE_HEIGHTS, FALLBACK_SIZE, FALLBACK_WEIGHT, MUTED, HEADLINE_SCALE, STYLE_FIELDS, ALIGNS2, VALIGNS, hexOf4, withoutBase;
 var init_design_text_style = __esm({
   "engine/src/design-text-style.ts"() {
     "use strict";
     init_css_color();
     init_type_styles();
-    record23 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record24 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     STYLE_IDS = ["title", "subtitle", "body", "caption", "label", "quote", "number", "attribution"];
     DESIGN_TEXT_LINE_HEIGHTS = Object.freeze({
       title: 1.1,
@@ -96901,8 +98315,8 @@ function heldPx(value2) {
 }
 function boxesOf(doc) {
   const object5 = Array.isArray(doc) ? { boxes: doc } : doc;
-  if (!record24(object5)) return null;
-  const holder = record24(object5.values) ? object5.values : object5;
+  if (!record25(object5)) return null;
+  const holder = record25(object5.values) ? object5.values : object5;
   return { doc: object5, holder, at: holder === object5 ? "" : "/values", boxes: holder.boxes };
 }
 function hasDesignFlow(doc) {
@@ -96916,7 +98330,7 @@ function hasDesignFlow(doc) {
       return false;
     }
   }
-  return Array.isArray(boxes2) && boxes2.some((row) => record24(row) && Object.hasOwn(row, "$flow"));
+  return Array.isArray(boxes2) && boxes2.some((row) => record25(row) && Object.hasOwn(row, "$flow"));
 }
 function artboardOf(row, byId) {
   let current = row;
@@ -96953,7 +98367,7 @@ function readTracks(value2, pointer3) {
     }
   }
   if (!Array.isArray(tracks)) throw new Error(`${pointer3}: expected an array of tracks.`);
-  return tracks.filter(record24);
+  return tracks.filter(record25);
 }
 function readFlow(doc) {
   const found = boxesOf(doc);
@@ -96968,7 +98382,7 @@ function readFlow(doc) {
     }
   }
   if (!Array.isArray(raw)) throw new Error(`${at2}/boxes: a Design document needs a boxes array.`);
-  const indexes = raw.flatMap((row2, i) => record24(row2) && Object.hasOwn(row2, "$flow") ? [i] : []);
+  const indexes = raw.flatMap((row2, i) => record25(row2) && Object.hasOwn(row2, "$flow") ? [i] : []);
   if (!indexes.length) throw new Error(`${at2}/boxes: no grid in the document has a $flow.`);
   if (indexes.length > 1) throw new Error(`${at2}/boxes/${indexes[1]}/$flow: a document flows one grid; ${at2}/boxes/${indexes[0]} already has a $flow.`);
   const index2 = indexes[0];
@@ -96982,7 +98396,7 @@ function readFlow(doc) {
     if (row[axis] === "hug") throw new Error(`${rowPointer}/${axis}: a flowing grid takes its size from the page, so it cannot hug its cells; use fill or fixed.`);
   }
   const flow = row.$flow;
-  if (!record24(flow)) throw new Error(`${p}: expected an object.`);
+  if (!record25(flow)) throw new Error(`${p}: expected an object.`);
   for (const key2 of Object.keys(flow)) {
     if (!FLOW_KEYS.includes(key2)) throw new Error(`${p}/${seg3(key2)}: unknown setting; expected one of ${FLOW_KEYS.join(", ")}.`);
   }
@@ -96992,7 +98406,7 @@ function readFlow(doc) {
     throw new Error(`${p}/minCell: expected the smallest cell as [width, height], each a positive number of px or a length with a unit, such as "60mm".`);
   if (flow.overflow !== void 0 && flow.overflow !== "pages") throw new Error(`${p}/overflow: expected "pages".`);
   const box4 = flow.box ?? {};
-  if (!record24(box4)) throw new Error(`${p}/box: expected an object of row fields.`);
+  if (!record25(box4)) throw new Error(`${p}/box: expected an object of row fields.`);
   checkRowPart(box4, `${p}/box`, "the cell box");
   for (const key2 of Object.keys(box4)) {
     if (key2.startsWith("$") && key2 !== "$when") throw new Error(`${p}/box/${seg3(key2)}: the cell box takes row fields and $when.`);
@@ -97015,13 +98429,13 @@ function readFlow(doc) {
   tracks.forEach((track, i) => {
     if (track.container === grid) throw new Error(`${at2}/layoutTracks/${i}: a flowing grid takes its tracks from the page; leave this track out.`);
   });
-  const rows3 = raw.filter(record24);
+  const rows3 = raw.filter(record25);
   const byId = new Map(rows3.map((r5) => [r5.id, r5]));
   const artboard = artboardOf(row, byId);
   if (!artboard) throw new Error(`${rowPointer}: a flowing grid sits in an artboard; give it $in, or a layoutOwner inside one.`);
   const members = membersOf(rows3, artboard);
   raw.forEach((other, i) => {
-    if (record24(other) && typeof other.id === "string" && members.has(other.id) && other.textStory)
+    if (record25(other) && typeof other.id === "string" && members.has(other.id) && other.textStory)
       throw new Error(`${at2}/boxes/${i}/textStory: a page copy cannot continue a threaded story; keep the story off the flowing artboard.`);
   });
   const { $flow: _flow, ...plain } = row;
@@ -97073,7 +98487,7 @@ function designFlowItemsFromTable(doc, table) {
   });
 }
 function spanOf(item2, pointer3) {
-  if (!record24(item2)) return { item: item2, columns: 1, rows: 1 };
+  if (!record25(item2)) return { item: item2, columns: 1, rows: 1 };
   const rest2 = {};
   const span = { columns: 1, rows: 1 };
   for (const [key2, value2] of Object.entries(item2)) {
@@ -97312,7 +98726,7 @@ async function stageDesignFlow(doc, size, opts, stagePage2) {
   if (first.values.layoutTracks !== void 0 || outTracks.length) values.layoutTracks = outTracks;
   return { values, rows: rowsOut, notes, expanded: true, inputs, recipes, findings, ...first.orientation ? { orientation: first.orientation } : {} };
 }
-var SPANS, FLOW_KEYS, PLACED, REFERENCES, MAX_ROWS, MAX_TRACKS, MAX_CELLS, HELD, record24, num9, round4, count, seg3, unseg;
+var SPANS, FLOW_KEYS, PLACED, REFERENCES, MAX_ROWS, MAX_TRACKS, MAX_CELLS, HELD, record25, num9, round4, count, seg3, unseg;
 var init_design_flow = __esm({
   "engine/src/design-flow.ts"() {
     "use strict";
@@ -97326,7 +98740,7 @@ var init_design_flow = __esm({
     MAX_TRACKS = 1024;
     MAX_CELLS = 65536;
     HELD = /^(\d+(?:\.\d*)?|\.\d+)\s*(px|pt|pc|mm|cm|in)$/;
-    record24 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record25 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     num9 = (value2) => {
       const n7 = Number(value2);
       return Number.isFinite(n7) ? n7 : 0;
@@ -97340,11 +98754,11 @@ var init_design_flow = __esm({
 
 // engine/src/design-stage.ts
 function rawResponsive(doc) {
-  if (!record25(doc)) return { present: false, value: void 0 };
-  const holder = record25(doc.values) ? doc.values : doc;
+  if (!record26(doc)) return { present: false, value: void 0 };
+  const holder = record26(doc.values) ? doc.values : doc;
   if (Object.hasOwn(holder, "$responsive")) return { present: true, value: holder.$responsive };
   if (Object.hasOwn(doc, "$responsive")) return { present: true, value: doc.$responsive };
-  const draft = record25(holder.__designTool) ? holder.__designTool : record25(doc.__designTool) ? doc.__designTool : void 0;
+  const draft = record26(holder.__designTool) ? holder.__designTool : record26(doc.__designTool) ? doc.__designTool : void 0;
   if (draft && Object.hasOwn(draft, "responsive") && draft.responsive !== void 0) return { present: true, value: draft.responsive };
   return { present: false, value: void 0 };
 }
@@ -97362,13 +98776,13 @@ function closed(value2, keys2, path) {
   for (const key2 of Object.keys(value2)) if (!keys2.includes(key2)) throw new Error(`${path}/${key2}: unknown setting.`);
 }
 function responsive(value2) {
-  if (!record25(value2)) throw new Error("/$responsive: expected a record.");
+  if (!record26(value2)) throw new Error("/$responsive: expected a record.");
   closed(value2, ["reference", "minType", "serves"], "/$responsive");
   const pair = (value3) => Array.isArray(value3) && value3.length === 2 && value3.every(positive2);
   if (!pair(value2.reference)) throw new Error("/$responsive/reference: expected two positive lengths in px.");
   if (typeof value2.minType !== "string" || !unitLength.test(value2.minType.trim()) || held(value2.minType) <= 0)
     throw new Error("/$responsive/minType: expected a positive length with a unit.");
-  if (!record25(value2.serves)) throw new Error("/$responsive/serves: expected aspect and shortSide.");
+  if (!record26(value2.serves)) throw new Error("/$responsive/serves: expected aspect and shortSide.");
   closed(value2.serves, ["aspect", "shortSide"], "/$responsive/serves");
   if (!pair(value2.serves.aspect) || value2.serves.aspect[0] > value2.serves.aspect[1])
     throw new Error("/$responsive/serves/aspect: expected an increasing pair of positive ratios.");
@@ -97389,7 +98803,7 @@ async function stageDesignDocument(doc, size, opts = {}) {
 async function stagePage(doc, size, opts, solved = false) {
   if (!hasDesignResponsive(doc)) return { ...expandDesignAuthoringDocument(doc, opts), findings: [], scale: 1 };
   const source = doc;
-  const holder = record25(source.values) ? source.values : source;
+  const holder = record26(source.values) ? source.values : source;
   const config = responsive(rawResponsive(doc).value);
   const dpi = size?.dpi ?? (size && size.unit !== "px" ? 300 : 96);
   if (!positive2(dpi)) throw new Error("The staging DPI must be positive.");
@@ -97410,7 +98824,7 @@ async function stagePage(doc, size, opts, solved = false) {
     findings.push({ size: label6, id: String(id5 ?? ""), code, message: message2 });
   };
   const raw = typeof holder.boxes === "string" ? JSON.parse(holder.boxes) : holder.boxes;
-  if (!Array.isArray(raw) || !raw.every(record25)) throw new Error("/boxes: expected rows.");
+  if (!Array.isArray(raw) || !raw.every(record26)) throw new Error("/boxes: expected rows.");
   const frames = raw.filter((row) => row.$artboard === true || row.kind === "frame");
   if (frames.length !== 1 || !["flex", "grid"].includes(String(frames[0].layout)))
     throw new Error("/$responsive: expected one artboard with flex or grid layout.");
@@ -97420,7 +98834,7 @@ async function stagePage(doc, size, opts, solved = false) {
   if (aspect2 < config.serves.aspect[0] || aspect2 > config.serves.aspect[1]) add4(frame.id, "responsive.serves.aspect", `A width to height ratio of ${round5(aspect2)} is outside the ${config.serves.aspect.join(" to ")} this template serves.`);
   if (Math.min(width, height) < config.serves.shortSide) add4(frame.id, "responsive.serves.shortSide", `A short side of ${round5(Math.min(width, height))}px is below the ${config.serves.shortSide}px this template serves.`);
   const convert = (row) => {
-    const heldMap = record25(row.responsiveHeld) ? row.responsiveHeld : void 0;
+    const heldMap = record26(row.responsiveHeld) ? row.responsiveHeld : void 0;
     const out = {};
     for (const [key2, value2] of Object.entries(row)) {
       if (key2 === "responsiveHeld") continue;
@@ -97440,10 +98854,10 @@ async function stagePage(doc, size, opts, solved = false) {
       row.y ??= 0;
     }
     if (row.$when !== void 0) {
-      if (!record25(row.$when)) throw new Error(`/boxes/${index2}/$when: expected orientation alternates.`);
+      if (!record26(row.$when)) throw new Error(`/boxes/${index2}/$when: expected orientation alternates.`);
       closed(row.$when, ["portrait", "square", "landscape"], `/boxes/${index2}/$when`);
       for (const [name, alternate] of Object.entries(row.$when)) {
-        if (!record25(alternate)) throw new Error(`/boxes/${index2}/$when/${name}: expected a record.`);
+        if (!record26(alternate)) throw new Error(`/boxes/${index2}/$when/${name}: expected a record.`);
         closed(alternate, [...alternateKeys], `/boxes/${index2}/$when/${name}`);
         if (alternate.$style !== void 0 && (typeof alternate.$style !== "string" || !alternate.$style))
           throw new Error(`/boxes/${index2}/$when/${name}/$style: expected a style id.`);
@@ -97451,20 +98865,20 @@ async function stagePage(doc, size, opts, solved = false) {
       Object.assign(row, row.$when[orientation]);
       delete row.$when;
     }
-    const heldMap = record25(row.responsiveHeld) ? row.responsiveHeld : void 0;
+    const heldMap = record26(row.responsiveHeld) ? row.responsiveHeld : void 0;
     heldBoxes.set(String(row.id), new Set(["w", "h"].filter(
       (key2) => typeof heldMap?.[key2] === "string" && unitLength.test(heldMap[key2].trim()) || typeof row[key2] === "string" && unitLength.test(String(row[key2]).trim())
     )));
     authored.set(String(row.id), { ...row });
-    if (record25(row.$style)) row.$style = convert(row.$style);
+    if (record26(row.$style)) row.$style = convert(row.$style);
     return convert(row);
   });
   const prepared3 = { ...source, ...holder, boxes: rows3 };
   delete prepared3.values;
   delete prepared3.$responsive;
   const styles = holder.$styles ?? source.$styles;
-  if (record25(styles)) prepared3.$styles = Object.fromEntries(Object.entries(styles).map(([id5, style]) => [id5, record25(style) ? convert(style) : style]));
-  const defaults2 = textStylesFromBrief(record25(opts.brief) ? opts.brief : null, {
+  if (record26(styles)) prepared3.$styles = Object.fromEntries(Object.entries(styles).map(([id5, style]) => [id5, record26(style) ? convert(style) : style]));
+  const defaults2 = textStylesFromBrief(record26(opts.brief) ? opts.brief : null, {
     width: config.reference[0] * k,
     height: config.reference[1] * k,
     theme: opts.theme ?? (typeof prepared3.$theme === "string" ? prepared3.$theme : void 0)
@@ -97488,11 +98902,11 @@ async function stagePage(doc, size, opts, solved = false) {
     if (row.id === frame.id) Object.assign(next2, { x: 0, y: 0, w: width, h: height, layoutW: "fixed", layoutH: "fixed" });
     else {
       const owner3 = original.get(String(row.layoutOwner || row.frame || ""));
-      if (on3(row.layoutAbsolute) || !owner3 || !["flex", "grid"].includes(String(owner3.layout))) {
+      if (on3(row.layoutAbsolute) || !owner3 || !["flex", "grid", "lockup"].includes(String(owner3.layout))) {
         for (const [axis, extent2, asked, origin] of [["x", "w", width, originX], ["y", "h", height, originY]]) {
           const ref2 = config.reference[axis === "x" ? 0 : 1];
           const base = authored.get(String(row.id));
-          const heldMap = record25(base?.responsiveHeld) ? base.responsiveHeld : void 0;
+          const heldMap = record26(base?.responsiveHeld) ? base.responsiveHeld : void 0;
           const value2 = typeof heldMap?.[extent2] === "string" ? heldMap[extent2] : base?.[extent2];
           const referenceExtent = typeof value2 === "string" && unitLength.test(value2.trim()) ? held(value2) : Number(row[extent2] ?? 0);
           const center = Number(row[axis] ?? 0) - origin + referenceExtent / 2;
@@ -97565,7 +98979,7 @@ async function stagePage(doc, size, opts, solved = false) {
   lowered.values = { ...lowered.values, boxes: lowered.rows, layoutTracks: [] };
   return result();
 }
-var record25, on3, positive2, round5, lengths, alternateKeys, unitLength;
+var record26, on3, positive2, round5, lengths, alternateKeys, unitLength;
 var init_design_stage = __esm({
   "engine/src/design-stage.ts"() {
     "use strict";
@@ -97573,7 +98987,7 @@ var init_design_stage = __esm({
     init_units();
     init_design_text_style();
     init_design_flow();
-    record25 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record26 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     on3 = (value2) => value2 === true || value2 === "true" || value2 === 1 || value2 === "1";
     positive2 = (value2) => typeof value2 === "number" && Number.isFinite(value2) && value2 > 0;
     round5 = (value2) => String(Math.round(value2 * 100) / 100);
@@ -97877,8 +99291,30 @@ function recipeSamples(parts, sample, samples, path) {
   }
   if (offset !== sample.length) throw new Error(`${path}: the authored text does not match the field samples.`);
 }
+function parseGuestRef(raw) {
+  if (typeof raw !== "string") return null;
+  const dot = raw.indexOf(".");
+  if (dot <= 0) return null;
+  const fieldId = raw.slice(0, dot);
+  const part = raw.slice(dot + 1);
+  return DESIGN_GUEST_PARTS.includes(part) ? { fieldId, part } : null;
+}
+function guestPropertyFor(part, kind) {
+  if (part === "mark") return "image";
+  if (part === "name" || part === "short") return "text";
+  return kind === "text" ? "fg" : "fill";
+}
+function mergeGuestSample(existing2, part, value2) {
+  const base = record27(existing2) ? { ...existing2 } : {};
+  if (part === "mark") base.mark = value2;
+  else if (part === "name") base.name = String(value2);
+  else if (part === "short") base.short = String(value2);
+  else if (part === "colour.primary") base.colour = { ...base.colour ?? {}, primary: String(value2) };
+  else if (part === "colour.secondary") base.colour = { ...base.colour ?? {}, secondary: String(value2) };
+  return base;
+}
 function lowerDesignFields(rows3, declarations, bindings, opts) {
-  if (declarations !== void 0 && !record26(declarations)) throw new Error(`${opts.path}: expected an object of named fields.`);
+  if (declarations !== void 0 && !record27(declarations)) throw new Error(`${opts.path}: expected an object of named fields.`);
   const entries = Object.entries(declarations ?? {});
   if (!entries.length && !bindings.length && opts.values === void 0) return { rows: rows3, inputs: [], recipes: [] };
   if (entries.length > 64) throw new Error(`${opts.path}: use up to 64 fields.`);
@@ -97887,10 +99323,15 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
   for (const [id5, declaration] of entries) {
     const path = `${opts.path}/${segment(id5)}`;
     if (!isDesignToolInputId(id5)) throw new Error(`${path}: use a valid field id.`);
-    if (!record26(declaration)) throw new Error(`${path}: expected a field declaration.`);
+    if (!record27(declaration)) throw new Error(`${path}: expected a field declaration.`);
     const kind = declaration.type;
-    if (!["text", "image", "colour", "number", "choice"].includes(String(kind))) throw new Error(`${path}/type: expected text, image, colour, number or choice.`);
-    const settings = ["label", "type", "required", ...kind === "text" ? ["max"] : kind === "number" ? ["min", "max", "step"] : kind === "choice" ? ["options"] : []];
+    if (!["text", "image", "colour", "number", "choice", "guest"].includes(String(kind))) throw new Error(`${path}/type: expected text, image, colour, number, choice or guest.`);
+    const settings = [
+      "label",
+      "type",
+      "required",
+      ...kind === "text" ? ["max"] : kind === "number" ? ["min", "max", "step"] : kind === "choice" ? ["options"] : kind === "guest" ? ["approved", "role", "surface"] : []
+    ];
     for (const key2 of Object.keys(declaration)) if (!settings.includes(key2)) throw new Error(`${path}/${segment(key2)}: unknown field setting.`);
     if (typeof declaration.label !== "string" || !declaration.label.trim()) throw new Error(`${path}/label: expected a field label.`);
     if (declaration.required !== void 0 && typeof declaration.required !== "boolean") throw new Error(`${path}/required: expected true or false.`);
@@ -97905,11 +99346,23 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
     if (kind === "choice") {
       if (!Array.isArray(declaration.options) || !declaration.options.length) throw new Error(`${path}/options: expected labelled options.`);
       options2 = declaration.options.map((option, index2) => {
-        if (!record26(option) || typeof option.value !== "string" || !option.value || typeof option.label !== "string" || !option.label.trim() || Object.keys(option).some((key2) => !["value", "label"].includes(key2)))
+        if (!record27(option) || typeof option.value !== "string" || !option.value || typeof option.label !== "string" || !option.label.trim() || Object.keys(option).some((key2) => !["value", "label"].includes(key2)))
           throw new Error(`${path}/options/${index2}: expected a value and a label.`);
         return { value: option.value, label: option.label };
       });
       if (new Set(options2.map((option) => option.value)).size !== options2.length) throw new Error(`${path}/options: option values must be unique.`);
+    }
+    let approved;
+    if (kind === "guest") {
+      if (declaration.approved !== void 0) {
+        if (!Array.isArray(declaration.approved) || declaration.approved.some((item2) => typeof item2 !== "string" || !item2.trim()))
+          throw new Error(`${path}/approved: expected an array of approved kit ids.`);
+        approved = declaration.approved.map((item2) => String(item2).trim());
+      }
+      if (declaration.role !== void 0 && (typeof declaration.role !== "string" || !declaration.role.trim()))
+        throw new Error(`${path}/role: expected a standing guest role.`);
+      if (declaration.surface !== void 0 && !["light", "dark", "square", "mono"].includes(String(declaration.surface)))
+        throw new Error(`${path}/surface: expected light, dark, square or mono.`);
     }
     const field3 = {
       input: {
@@ -97922,7 +99375,14 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
         ...options2 ? { options: options2 } : {},
         ...declaration.required !== void 0 ? { required: declaration.required } : {}
       },
-      targets: []
+      targets: [],
+      ...kind === "guest" ? {
+        guest: {
+          ...declaration.role ? { role: String(declaration.role).trim() } : {},
+          ...declaration.surface ? { surface: declaration.surface } : {}
+        }
+      } : {},
+      ...approved ? { approved } : {}
     };
     inputs.push(field3);
     byId.set(id5, field3);
@@ -97964,16 +99424,27 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
     if (typeof row.id !== "string" || !row.id || rows3.filter((other) => other.id === row.id).length !== 1)
       throw new Error(`${path}/id: a field layer needs a unique id.`);
     if (id5 === void 0) continue;
-    if (typeof id5 !== "string" && (!record26(id5) || !Object.keys(id5).length)) throw new Error(`${path}/$field: expected a field id or property bindings.`);
-    const properties2 = typeof id5 === "string" ? [[row.kind === "image" ? "image" : "text", id5]] : Object.entries(id5);
-    for (const [key2, fieldId] of properties2) {
+    if (typeof id5 !== "string" && (!record27(id5) || !Object.keys(id5).length)) throw new Error(`${path}/$field: expected a field id or property bindings.`);
+    const stringGuest = typeof id5 === "string" ? parseGuestRef(id5) : null;
+    const properties2 = typeof id5 === "string" ? [[stringGuest ? guestPropertyFor(stringGuest.part, row.kind) : row.kind === "image" ? "image" : "text", stringGuest ? stringGuest.fieldId : id5, stringGuest?.part]] : Object.entries(id5).map(([key2, ref2]) => {
+      const parsed = parseGuestRef(ref2);
+      return parsed ? [key2, parsed.fieldId, parsed.part] : [key2, ref2, void 0];
+    });
+    for (const [key2, fieldId, guestPart] of properties2) {
       const at2 = typeof id5 === "string" ? `${path}/$field` : `${path}/$field/${segment(String(key2))}`;
       const field3 = fieldAt(fieldId, at2);
       if (!Object.hasOwn(DESIGN_PROPERTY_INPUT_TYPES, String(key2))) throw new Error(`${at2}: unknown property.`);
       const property4 = key2;
       const kinds2 = property4 === "fill" ? ["box", "path"] : ["image", "fit", "imageFraming"].includes(property4) ? ["image"] : ["text"];
       if (!kinds2.includes(String(row.kind))) throw new Error(`${at2}: field "${field3.input.id}" cannot set ${property4} on a ${String(row.kind)} layer; ${property4} is for ${kinds2.length > 1 ? `a ${kinds2.join(" or a ")}` : `${/^[aeiou]/.test(kinds2[0]) ? "an" : "a"} ${kinds2[0]}`} layer.`);
-      if (!DESIGN_PROPERTY_INPUT_TYPES[property4].includes(field3.input.type)) throw new Error(`${at2}: field "${field3.input.id}" has the wrong type for ${property4}; expected ${DESIGN_PROPERTY_INPUT_TYPES[property4].join(" or ")}.`);
+      if (field3.guest) {
+        if (!guestPart) throw new Error(`${at2}: guest field "${field3.input.id}" needs a target part (mark, name, short, colour.primary or colour.secondary).`);
+        const expected = guestPart === "mark" ? ["image"] : guestPart === "name" || guestPart === "short" ? ["text"] : ["fill", "fg"];
+        if (!expected.includes(property4)) throw new Error(`${at2}: guest part "${guestPart}" cannot set ${property4}.`);
+      } else {
+        if (guestPart) throw new Error(`${at2}: field "${field3.input.id}" is not a guest field.`);
+        if (!DESIGN_PROPERTY_INPUT_TYPES[property4].includes(field3.input.type)) throw new Error(`${at2}: field "${field3.input.id}" has the wrong type for ${property4}; expected ${DESIGN_PROPERTY_INPUT_TYPES[property4].join(" or ")}.`);
+      }
       if (binding.text !== void 0 && property4 === "text") throw new Error(`${path}/$text: use either $field or $text on a text layer.`);
       const built = ["text", "image", "fg", "fill"].includes(property4) ? makeDesignInput({ ...draft, inputs: [] }, row.id, property4) : null;
       const story = variant.textDocument?.stories.find((story2) => story2.id === row.textStory);
@@ -97982,8 +99453,13 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
       const stored = property4 === "fill" ? "bg" : property4;
       const sample = storyValue ?? source[stored] ?? row[stored] ?? built?.input.default;
       if (sample === void 0) throw new Error(`${at2}: field "${field3.input.id}" needs an authored sample.`);
-      setSample(field3.input.id, sample, at2);
-      field3.targets.push({ variantId: variant.id, layerId: row.id, property: property4 });
+      if (field3.guest && guestPart) {
+        samples.set(field3.input.id, mergeGuestSample(samples.get(field3.input.id), guestPart, sample));
+        field3.targets.push({ variantId: variant.id, layerId: row.id, property: property4, guest: guestPart });
+      } else {
+        setSample(field3.input.id, sample, at2);
+        field3.targets.push({ variantId: variant.id, layerId: row.id, property: property4 });
+      }
     }
   }
   for (const { row, source, text: text14, path } of bindings) {
@@ -97999,20 +99475,31 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
     draft.recipes.push({ target: built.targets[0], parts });
   }
   if (draft.recipes.length > 64) throw new Error(`${opts.path}: use up to 64 text recipes.`);
+  const standing = standingGuestsFromTokens(opts.tokens);
   for (const field3 of inputs) {
     const id5 = field3.input.id;
     if (!samples.has(id5)) throw new Error(`${opts.path}/${segment(id5)}: field "${id5}" needs a $field or $text layer.`);
-    field3.input.default = samples.get(id5);
+    const sample = samples.get(id5);
+    if (field3.guest) {
+      const role = field3.guest.role ?? id5;
+      const standingId = standing[role];
+      const base = record27(sample) ? { ...sample } : {};
+      if (standingId) base.id = standingId;
+      else if (field3.approved?.length && !base.id) base.id = field3.approved[0];
+      field3.input.default = base;
+    } else {
+      field3.input.default = sample;
+    }
   }
   const supplied = opts.values ?? {};
-  if (!record26(supplied)) throw new Error("/fields: expected an object of field values.");
+  if (!record27(supplied)) throw new Error("/fields: expected an object of field values.");
   for (const id5 of Object.keys(supplied)) if (!byId.has(id5)) throw new Error(`/fields/${segment(id5)}: unknown field "${id5}".`);
   for (const values2 of [{}, supplied]) {
     for (const field3 of inputs) {
       const value2 = Object.hasOwn(values2, field3.input.id) ? values2[field3.input.id] : field3.input.default;
       if (field3.input.type === "number" && (typeof value2 !== "number" || !Number.isFinite(value2)))
         throw new Error(`/fields/${segment(field3.input.id)}: expected a finite number.`);
-      if (field3.input.type === "asset" && value2 !== null && typeof value2 !== "string" && !record26(value2))
+      if (field3.input.type === "asset" && value2 !== null && typeof value2 !== "string" && !record27(value2))
         throw new Error(`/fields/${segment(field3.input.id)}: expected an image reference.`);
     }
     const finding4 = validateDesignValues(designToolPolicy(draft), values2, true)[0];
@@ -98020,10 +99507,14 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
   }
   if (opts.values === void 0) return { rows: rows3, inputs, recipes: draft.recipes };
   const filled2 = structuredClone(variant);
+  const findings = [];
   const values = Object.fromEntries(inputs.map((field3) => [field3.input.id, Object.hasOwn(supplied, field3.input.id) ? supplied[field3.input.id] : field3.input.default]));
   for (const field3 of inputs) {
     try {
-      for (const target2 of field3.targets) writeDesignValue(filled2, target2, values[field3.input.id]);
+      for (const target2 of field3.targets) {
+        if (field3.guest && target2.guest) writeGuestValue(filled2, target2, values[field3.input.id], { inputId: field3.input.id, label: field3.input.label, findings });
+        else writeDesignValue(filled2, target2, values[field3.input.id]);
+      }
     } catch (error2) {
       throw new Error(`/fields/${segment(field3.input.id)}: ${error2 instanceof Error ? error2.message : String(error2)}`);
     }
@@ -98036,17 +99527,17 @@ function lowerDesignFields(rows3, declarations, bindings, opts) {
       throw new Error(`/fields/${segment(part.inputId)}: ${error2 instanceof Error ? error2.message : String(error2)}`);
     }
   }
-  return { rows: filled2.boxes, inputs, recipes: draft.recipes, ...filled2.textDocument ? { textDocument: filled2.textDocument } : {} };
+  return { rows: filled2.boxes, inputs, recipes: draft.recipes, ...filled2.textDocument ? { textDocument: filled2.textDocument } : {}, ...findings.length ? { findings } : {} };
 }
 function lowerDesignToolFields(rows3, rawDraft, opts) {
-  if (!record26(rawDraft) || rawDraft.schemaVersion !== 1 || rawDraft.sourceTool || !Array.isArray(rawDraft.inputs) || !Array.isArray(rawDraft.recipes)) {
+  if (!record27(rawDraft) || rawDraft.schemaVersion !== 1 || rawDraft.sourceTool || !Array.isArray(rawDraft.inputs) || !Array.isArray(rawDraft.recipes)) {
     return { rows: rows3, inputs: [], recipes: [] };
   }
   const source = rawDraft;
   const inRecipe = new Set(source.recipes.flatMap((r5) => r5.parts.flatMap((p) => "inputId" in p ? [p.inputId] : [])));
   const inputs = [];
   for (const field3 of source.inputs) {
-    if (!record26(field3) || !record26(field3.input) || typeof field3.input.id !== "string" || !Array.isArray(field3.targets)) continue;
+    if (!record27(field3) || !record27(field3.input) || typeof field3.input.id !== "string" || !Array.isArray(field3.targets)) continue;
     const targets = field3.targets.filter((t) => rows3.some((r5) => r5.id === t.layerId)).map((t) => ({ ...t, variantId: "document" }));
     if (!targets.length && !inRecipe.has(field3.input.id)) continue;
     inputs.push({ ...structuredClone(field3), targets });
@@ -98077,7 +99568,7 @@ function lowerDesignToolFields(rows3, rawDraft, opts) {
   };
   const byId = new Map(inputs.map((f) => [f.input.id, f]));
   const supplied = opts.values ?? {};
-  if (!record26(supplied)) throw new Error("/fields: expected an object of field values.");
+  if (!record27(supplied)) throw new Error("/fields: expected an object of field values.");
   for (const id5 of Object.keys(supplied)) if (!byId.has(id5)) throw new Error(`/fields/${segment(id5)}: unknown field "${id5}".`);
   if (opts.values === void 0) return { rows: rows3, inputs, recipes };
   const finding4 = validateDesignValues(designToolPolicy(draft), supplied, true)[0];
@@ -98101,15 +99592,16 @@ function lowerDesignToolFields(rows3, rawDraft, opts) {
   }
   return { rows: filled2.boxes, inputs, recipes, ...filled2.textDocument ? { textDocument: filled2.textDocument } : {} };
 }
-var record26, segment;
+var record27, segment;
 var init_design_authoring_fields = __esm({
   "engine/src/design-authoring-fields.ts"() {
     "use strict";
     init_design_tool_v1();
+    init_partner_kit();
     init_draft();
     init_text_story_document();
     init_text_styles();
-    record26 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record27 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     segment = (id5) => id5.replace(/~/g, "~0").replace(/\//g, "~1");
   }
 });
@@ -98125,9 +99617,9 @@ function rowAt(rows3, id5, path) {
     throw new Error(`${path}: layer "${id5}" ${matches3.length ? "is duplicated" : "does not exist"}.`);
   return matches3[0];
 }
-function anchorOf(record66, path) {
-  const before = record66.beforeId;
-  const after = record66.afterId;
+function anchorOf(record67, path) {
+  const before = record67.beforeId;
+  const after = record67.afterId;
   if (before !== void 0 && (typeof before !== "string" || !before.trim()))
     throw new Error(`${path}/beforeId: a stable layer id is required.`);
   if (after !== void 0 && (typeof after !== "string" || !after.trim()))
@@ -98136,9 +99628,9 @@ function anchorOf(record66, path) {
     throw new Error(`${path}: provide exactly one of beforeId or afterId.`);
   return before !== void 0 ? { side: "before", id: before } : { side: "after", id: after };
 }
-function optionalAnchorOf(record66, path) {
-  if (record66.beforeId === void 0 && record66.afterId === void 0) return null;
-  return anchorOf(record66, path);
+function optionalAnchorOf(record67, path) {
+  if (record67.beforeId === void 0 && record67.afterId === void 0) return null;
+  return anchorOf(record67, path);
 }
 function assertNewDesignId(rows3, value2, path) {
   if (typeof value2 !== "string" || !value2.trim())
@@ -98180,7 +99672,7 @@ function reorderDesignRow(rows3, id5, anchor, path, pages) {
     throw new Error(`${path}: reorder targets must be sibling layers or two artboards.`);
   const isFrame2 = target2.row.kind === "frame";
   const parent = graph.parent.get(String(target2.row.id)) || "";
-  const orderField = isFrame2 ? "order" : graph.byId.get(parent)?.layout === "flex" || graph.byId.get(parent)?.layout === "grid" ? "layoutOrder" : "z";
+  const orderField = isFrame2 ? "order" : graph.byId.get(parent)?.layout === "flex" || graph.byId.get(parent)?.layout === "grid" || graph.byId.get(parent)?.layout === "lockup" ? "layoutOrder" : "z";
   const domain = rows3.map((row, index2) => ({ row, index: index2 })).filter(({ row }) => {
     if (!row || typeof row !== "object" || Array.isArray(row)) return false;
     const r5 = row;
@@ -98213,28 +99705,28 @@ function reorderDesignRow(rows3, id5, anchor, path, pages) {
   }
   rows3.splice(anchorNow + (anchor.side === "after" ? 1 : 0), 0, ...moving);
 }
-function reparentLayerRows(rows3, record66, path, options2) {
-  const target2 = rowAt(rows3, record66.id, `${path}/id`);
+function reparentLayerRows(rows3, record67, path, options2) {
+  const target2 = rowAt(rows3, record67.id, `${path}/id`);
   if (target2.row.kind === "frame")
     throw new Error(`${path}/id: artboards cannot be reparented.`);
   const graph = hierarchyOf(rows3, options2.pages);
-  const explicit = record66.parentId !== void 0;
-  if (explicit && record66.artboardId !== void 0) throw new Error(`${path}: choose parentId or artboardId.`);
-  const parentId = explicit ? record66.parentId : record66.artboardId;
+  const explicit = record67.parentId !== void 0;
+  if (explicit && record67.artboardId !== void 0) throw new Error(`${path}: choose parentId or artboardId.`);
+  const parentId = explicit ? record67.parentId : record67.artboardId;
   if (parentId !== null && (typeof parentId !== "string" || !parentId.trim())) throw new Error(`${path}/${explicit ? "parentId" : "artboardId"}: expected a stable parent id or null for the pasteboard.`);
   const destination = typeof parentId === "string" ? rowAt(rows3, parentId, `${path}/${explicit ? "parentId" : "artboardId"}`).row : null;
-  if (destination && (!explicit && destination.kind !== "frame" || explicit && destination.kind !== "frame" && destination.kind !== "group" && destination.layout !== "flex" && destination.layout !== "grid")) throw new Error(`${path}/${explicit ? "parentId" : "artboardId"}: layer "${String(parentId)}" is not an ${explicit ? "owning container" : "artboard"}.`);
+  if (destination && (!explicit && destination.kind !== "frame" || explicit && destination.kind !== "frame" && destination.kind !== "group" && destination.layout !== "flex" && destination.layout !== "grid" && destination.layout !== "lockup")) throw new Error(`${path}/${explicit ? "parentId" : "artboardId"}: layer "${String(parentId)}" is not an ${explicit ? "owning container" : "artboard"}.`);
   const scope2 = designHierarchyDescendants(graph, /* @__PURE__ */ new Set([String(target2.row.id)]));
   if (scope2.has(String(parentId))) throw new Error(`${path}/parentId: a layer cannot be moved into its own subtree.`);
-  const pageId = record66.pageId === void 0 ? destination ? graph.pageById.get(String(destination.id)) : graph.pageById.get(String(target2.row.id)) : record66.pageId;
+  const pageId = record67.pageId === void 0 ? destination ? graph.pageById.get(String(destination.id)) : graph.pageById.get(String(target2.row.id)) : record67.pageId;
   if (typeof pageId !== "string" || !graph.pages.some((page3) => page3.id === pageId)) throw new Error(`${path}/pageId: choose an existing page.`);
-  if (options2.pages || rows3.some((row) => isRow(row) && row.pageId) || record66.pageId !== void 0) {
+  if (options2.pages || rows3.some((row) => isRow(row) && row.pageId) || record67.pageId !== void 0) {
     for (const row of rows3) if (isRow(row) && scope2.has(String(row.id))) row.pageId = pageId;
   }
   target2.row.group = destination?.kind === "group" ? parentId : "";
-  target2.row.layoutOwner = destination && (destination.layout === "flex" || destination.layout === "grid") ? parentId : "";
+  target2.row.layoutOwner = destination && (destination.layout === "flex" || destination.layout === "grid" || destination.layout === "lockup") ? parentId : "";
   target2.row.frame = destination?.kind === "frame" && !target2.row.layoutOwner ? parentId : "";
-  const anchor = optionalAnchorOf(record66, path);
+  const anchor = optionalAnchorOf(record67, path);
   if (anchor) {
     reorderDesignRow(rows3, String(target2.row.id), anchor, path, options2.pages);
   } else {
@@ -98257,17 +99749,17 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
     const operation = value2[index2];
     if (!operation || typeof operation !== "object" || Array.isArray(operation))
       throw new Error(`${path}: operation must be an object.`);
-    const record66 = operation;
-    const op = record66.op;
+    const record67 = operation;
+    const op = record67.op;
     if (op !== "add" && op !== "duplicate" && op !== "remove" && op !== "reparent" && op !== "reorder")
       throw new Error(`${path}/op: expected add, duplicate, remove, reparent or reorder.`);
     const allowed = new Set(
       op === "add" ? ["op", "layer", "beforeId", "afterId"] : op === "duplicate" ? ["op", "id", "newId", "childIds", "beforeId", "afterId"] : op === "remove" ? ["op", "id", "cascade"] : op === "reparent" ? ["op", "id", "artboardId", "parentId", "pageId", "beforeId", "afterId"] : ["op", "id", "beforeId", "afterId"]
     );
-    const extra = Object.keys(record66).find((key2) => !allowed.has(key2));
+    const extra = Object.keys(record67).find((key2) => !allowed.has(key2));
     if (extra) throw new Error(`${path}/${extra}: unknown ${op} field.`);
     if (op === "add") {
-      const valueLayer = record66.layer;
+      const valueLayer = record67.layer;
       if (!valueLayer || typeof valueLayer !== "object" || Array.isArray(valueLayer))
         throw new Error(`${path}/layer: a layer object is required.`);
       const supplied = valueLayer;
@@ -98283,10 +99775,10 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
         h: fieldDefault("h", 200),
         ...supplied
       };
-      const hasAnchor = record66.beforeId !== void 0 || record66.afterId !== void 0;
+      const hasAnchor = record67.beforeId !== void 0 || record67.afterId !== void 0;
       if (!hasAnchor) rows3.push(layer);
       else {
-        const anchor = anchorOf(record66, path);
+        const anchor = anchorOf(record67, path);
         const relative2 = rowAt(rows3, anchor.id, `${path}/${anchor.side}Id`);
         if (!sameReorderDomain(layer, relative2.row, hierarchyOf([...rows3, layer], options2.pages)))
           throw new Error(`${path}: an added layer and its anchor must be siblings or two artboards.`);
@@ -98296,17 +99788,17 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
       continue;
     }
     if (op === "duplicate") {
-      const source = rowAt(rows3, record66.id, `${path}/id`);
-      const newId = assertNewDesignId(rows3, record66.newId, `${path}/newId`);
-      const anchor = optionalAnchorOf(record66, path) ?? {
+      const source = rowAt(rows3, record67.id, `${path}/id`);
+      const newId = assertNewDesignId(rows3, record67.newId, `${path}/newId`);
+      const anchor = optionalAnchorOf(record67, path) ?? {
         side: "after",
         id: String(source.row.id)
       };
       const isFrame2 = source.row.kind === "frame";
       const children2 = subtreeRows(rows3, String(source.row.id), options2.pages);
-      const isContainer = isFrame2 || source.row.kind === "group" || source.row.layout === "flex" || source.row.layout === "grid";
+      const isContainer = isFrame2 || source.row.kind === "group" || source.row.layout === "flex" || source.row.layout === "grid" || source.row.layout === "lockup";
       if ([source.row, ...children2].some((row) => row.textStory || row.layout === "grid")) throw new Error(`${path}: duplicating linked stories or grids requires copying their document metadata. Use the canvas duplicate action.`);
-      const childIdsValue = record66.childIds;
+      const childIdsValue = record67.childIds;
       if (!isContainer && childIdsValue !== void 0)
         throw new Error(`${path}/childIds: only a container duplicate may supply child ids.`);
       if (childIdsValue !== void 0 && (!childIdsValue || typeof childIdsValue !== "object" || Array.isArray(childIdsValue)))
@@ -98345,9 +99837,9 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
       continue;
     }
     if (op === "remove") {
-      const target2 = rowAt(rows3, record66.id, `${path}/id`);
+      const target2 = rowAt(rows3, record67.id, `${path}/id`);
       const children2 = subtreeRows(rows3, String(target2.row.id), options2.pages);
-      if (children2.length && record66.cascade !== true)
+      if (children2.length && record67.cascade !== true)
         throw new Error(`${path}/cascade: artboard "${String(target2.row.id)}" has ${children2.length} child layer${children2.length === 1 ? "" : "s"}; pass cascade:true to remove them.`);
       const removeIds = /* @__PURE__ */ new Set([target2.row.id, ...children2.map((row) => row.id)]);
       for (let rowIndex2 = rows3.length - 1; rowIndex2 >= 0; rowIndex2--) {
@@ -98357,12 +99849,12 @@ function applyLayerOperations(sourceRows, value2, fieldDefault = (_id, fallback)
       continue;
     }
     if (op === "reparent") {
-      reparentLayerRows(rows3, record66, path, options2);
+      reparentLayerRows(rows3, record67, path, options2);
       continue;
     }
-    const id5 = record66.id;
+    const id5 = record67.id;
     if (typeof id5 !== "string" || !id5.trim()) throw new Error(`${path}/id: a stable layer id is required.`);
-    reorderDesignRow(rows3, id5, anchorOf(record66, path), path, options2.pages);
+    reorderDesignRow(rows3, id5, anchorOf(record67, path), path, options2.pages);
   }
   if (rows3.some((row) => isRow(row) && (row.kind === "group" || row.pageId))) {
     const finding4 = hierarchyOf(rows3, options2.pages).findings[0];
@@ -98377,12 +99869,12 @@ function applyLayerPatches(sourceRows, value2, options2 = {}) {
     const patch = value2[index2];
     if (!patch || typeof patch !== "object" || Array.isArray(patch))
       throw new Error(`/layerPatches/${index2}: patch must be an object.`);
-    const record66 = patch;
-    const extra = Object.keys(record66).find((key2) => key2 !== "id" && key2 !== "set");
+    const record67 = patch;
+    const extra = Object.keys(record67).find((key2) => key2 !== "id" && key2 !== "set");
     if (extra) throw new Error(`/layerPatches/${index2}/${extra}: unknown patch field.`);
-    const id5 = record66.id;
+    const id5 = record67.id;
     if (typeof id5 !== "string" || !id5) throw new Error(`/layerPatches/${index2}/id: a stable layer id is required.`);
-    const set = record66.set;
+    const set = record67.set;
     if (!set || typeof set !== "object" || Array.isArray(set)) throw new Error(`/layerPatches/${index2}/set: fields must be an object.`);
     if (Object.hasOwn(set, "id")) throw new Error(`/layerPatches/${index2}/set/id: a stable layer id cannot be changed.`);
     const match = rowAt(rows3, id5, `/layerPatches/${index2}/id`);
@@ -98424,7 +99916,7 @@ function hexOf5(colour) {
   return rgba2 && rgba2[3] >= 1 ? "#" + rgba2.slice(0, 3).map((n7) => n7.toString(16).padStart(2, "0")).join("") : void 0;
 }
 function frameIdOf(row) {
-  if (!record27(row) || row.kind !== "frame" && !row.$artboard) return null;
+  if (!record28(row) || row.kind !== "frame" && !row.$artboard) return null;
   return typeof row.id === "string" && row.id ? row.id : null;
 }
 function collectFrames(rows3, existing2) {
@@ -98455,23 +99947,23 @@ function makeCtx(rows3, opts, themePointer) {
     linkSlots: null,
     deferred: []
   };
-  if (record27(brief2)) {
+  if (record28(brief2)) {
     try {
       textStylesFromBrief(brief2, { width: 1920, theme: opts.theme });
     } catch (err) {
       throw new Error(`${themePointer}: ${err instanceof Error ? err.message : String(err)}`);
     }
-    const themes = Array.isArray(brief2.themes) ? brief2.themes.filter(record27) : [];
+    const themes = Array.isArray(brief2.themes) ? brief2.themes.filter(record28) : [];
     const wanted = opts.theme ?? (typeof brief2.theme === "string" && brief2.theme ? brief2.theme : void 0);
     const hit = (wanted ? themes.find((t) => t.name === wanted) : void 0) ?? themes[0];
-    const text14 = hit && record27(hit.semantic) ? hit.semantic.text : void 0;
+    const text14 = hit && record28(hit.semantic) ? hit.semantic.text : void 0;
     ctx.themeText = hexOf5(text14);
     const themesPointer = themePointer.replace(/\$theme$/, "$themes");
     const wantedThemes = opts.themes === "all" ? themes.map((t) => String(t.name)) : opts.themes ?? [];
     for (const name of wantedThemes) {
       if (!themes.some((t) => t.name === name)) throw new Error(`${themesPointer}: the design system has no theme "${name}"; its themes are ${themes.map((t) => String(t.name)).join(", ") || "none"}.`);
     }
-    if (wantedThemes.length > 1 && hit && record27(hit.semantic)) {
+    if (wantedThemes.length > 1 && hit && record28(hit.semantic)) {
       ctx.linkSlots = {};
       for (const [slot, value2] of Object.entries(hit.semantic)) {
         const hex4 = hexOf5(value2);
@@ -98481,7 +99973,7 @@ function makeCtx(rows3, opts, themePointer) {
   } else if (opts.theme !== void 0) {
     ctx.notes.push({ path: themePointer, code: "authoring.theme.unused", message: `Theme "${opts.theme}" was not applied: no design brief was supplied, so colours come from contrast with each artboard.` });
   }
-  if (!ctx.linkSlots && opts.themes !== void 0 && (opts.themes === "all" || opts.themes.length > 1) && !record27(brief2)) {
+  if (!ctx.linkSlots && opts.themes !== void 0 && (opts.themes === "all" || opts.themes.length > 1) && !record28(brief2)) {
     ctx.notes.push({ path: themePointer.replace(/\$theme$/, "$themes"), code: "authoring.themes.unused", message: "The themes were not applied: no design brief was supplied, so a style colour is written as a literal. Write each colour as a token reference to make it follow the theme." });
   }
   return ctx;
@@ -98492,7 +99984,7 @@ function tableFor(ctx, frame) {
   const key2 = `${width}x${height}`;
   const hit = ctx.tables.get(key2);
   if (hit) return hit;
-  const base = textStylesFromBrief(record27(ctx.brief) ? ctx.brief : null, { width, height, theme: ctx.theme });
+  const base = textStylesFromBrief(record28(ctx.brief) ? ctx.brief : null, { width, height, theme: ctx.theme });
   const table = { ...base };
   for (const [id5, style] of Object.entries(ctx.styles)) {
     table[id5] = base[id5] && style.basedOn === void 0 ? { ...base[id5], ...style } : style;
@@ -98530,7 +100022,7 @@ function resolvedTextFields(ctx, ref2, frame, ownBg, pointer3, stylePointer) {
   const table = tableFor(ctx, frame);
   let chain2;
   if (ref2 === void 0) chain2 = table.body ? { ...table.body } : {};
-  else if (typeof ref2 === "string" || record27(ref2)) chain2 = resolveTextStyle(ref2, table, stylePointer);
+  else if (typeof ref2 === "string" || record28(ref2)) chain2 = resolveTextStyle(ref2, table, stylePointer);
   else throw new Error(`${stylePointer}: expected a text style id or a style object.`);
   const style = { ...AGENT_TEXT_BASE, ...chain2 };
   if (style.fg === void 0) {
@@ -98644,8 +100136,8 @@ function lowerRow(ctx, row, pointer3, placed2, keyAt) {
     if (kind !== "text" || !readCommunication(row.$line)) throw new Error(`${at2("$line")}: expected a required-line id on a text layer.`);
     if (row.$field !== void 0) throw new Error(`${at2("$field")}: a required line cannot be an editable field.`);
     out.line = row.$line;
-    const rules = record27(ctx.brief) && Array.isArray(ctx.brief.houseRules) ? ctx.brief.houseRules : [];
-    const lines = rules.filter(record27).filter((rule) => rule.kind === "required-line").map((rule) => requiredLineParameters(rule.parameters)).filter((line2) => line2?.line === row.$line);
+    const rules = record28(ctx.brief) && Array.isArray(ctx.brief.houseRules) ? ctx.brief.houseRules : [];
+    const lines = rules.filter(record28).filter((rule) => rule.kind === "required-line").map((rule) => requiredLineParameters(rule.parameters)).filter((line2) => line2?.line === row.$line);
     if (out.text === void 0 && lines.length === 1 && !/[{}]/.test(lines[0].text)) out.text = lines[0].text;
   }
   if (row.$tint !== void 0) tintRow(ctx, out, row.$tint, at2);
@@ -98658,7 +100150,7 @@ function lowerRow(ctx, row, pointer3, placed2, keyAt) {
 }
 function styleSetsColour(ctx, ref2, table) {
   let id5;
-  if (record27(ref2)) {
+  if (record28(ref2)) {
     if (ref2.fg !== void 0) return true;
     id5 = typeof ref2.basedOn === "string" ? ref2.basedOn : void 0;
   } else id5 = typeof ref2 === "string" ? ref2 : "body";
@@ -98723,7 +100215,7 @@ function checkMacroRow(row, key2, pointer3) {
       throw new Error(`${pointer3}/${seg4(k)}: a macro row holds only id, $in and ${key2}; put row fields in the templates.`);
   }
   if (row.id !== void 0 && (typeof row.id !== "string" || !row.id)) throw new Error(`${pointer3}/id: expected a non-empty string.`);
-  if (!record27(row[key2])) throw new Error(`${pointer3}/${key2}: expected an object.`);
+  if (!record28(row[key2])) throw new Error(`${pointer3}/${key2}: expected an object.`);
 }
 function checkRowPart(part, pointer3, what) {
   for (const k of ["$in", "$artboard", ...MACRO_KEYS]) {
@@ -98736,7 +100228,7 @@ function checkRowPart(part, pointer3, what) {
     throw new Error(`${pointer3}/group: "narration:" groups belong to the narration tool.`);
 }
 function checkTemplate(t, p) {
-  if (!record27(t)) throw new Error(`${p}: a template is an object of row fields.`);
+  if (!record28(t)) throw new Error(`${p}: a template is an object of row fields.`);
   checkRowPart(t, p, "a template");
   if (t.slot !== void 0 && (typeof t.slot !== "string" || !t.slot)) throw new Error(`${p}/slot: expected a non-empty string.`);
   if (t.at !== void 0 && t.at !== "item" && t.at !== "artboard") throw new Error(`${p}/at: expected item or artboard.`);
@@ -98768,7 +100260,7 @@ function slotRows(templates, templatePointer, slotValueOf, vars, macroId, inId, 
       filled2 = kind === "text" ? "text" : kind === "path" ? "$d" : kind === "image" ? "image" : void 0;
       if (!filled2) throw new Error(`${pointer3}: a ${kind} slot cannot take a string; give it an object of fields.`);
       row[filled2] = said.value;
-    } else if (said && record27(said.value)) {
+    } else if (said && record28(said.value)) {
       checkRowPart(said.value, pointer3, "an item");
       for (const meta of TEMPLATE_META) if (meta !== "at" && said.value[meta] !== void 0) throw new Error(`${pointer3}/${meta}: an item cannot rename a slot.`);
       Object.assign(row, said.value);
@@ -98776,7 +100268,7 @@ function slotRows(templates, templatePointer, slotValueOf, vars, macroId, inId, 
     } else if (said && said.value !== void 0) {
       throw new Error(`${pointer3}: a slot value is a string, null or an object of fields.`);
     }
-    const stated = said && record27(said.value) ? said.value : void 0;
+    const stated = said && record28(said.value) ? said.value : void 0;
     const keyAt = (key2) => key2 === filled2 ? said.pointer : stated && Object.hasOwn(stated, key2) ? `${said.pointer}/${seg4(key2)}` : `${templatePointer(k)}/${seg4(key2)}`;
     const at2 = (stated && stated.at !== void 0 ? stated.at : template.at) ?? "item";
     if (at2 !== "item" && at2 !== "artboard") throw new Error(`${keyAt("at")}: expected item or artboard.`);
@@ -98799,7 +100291,7 @@ function itemValues(templates, item2, pointer3) {
     if (k < 0) throw new Error(`${pointer3}: a string item needs a text template to fill.`);
     return (i) => i === k ? { value: item2, pointer: pointer3 } : void 0;
   }
-  if (!record27(item2)) throw new Error(`${pointer3}: an item is a string or an object of slot values.`);
+  if (!record28(item2)) throw new Error(`${pointer3}: an item is a string or an object of slot values.`);
   const bySlot = new Map(templates.map((t, k) => [t.slot, k]));
   for (const key2 of Object.keys(item2)) {
     if (!bySlot.has(key2)) throw new Error(`${pointer3}/${seg4(key2)}: no template has slot "${key2}".`);
@@ -98819,7 +100311,7 @@ function dividerRow(divider, pointer3, macroId, inId, vars, from, to) {
 }
 function checkDivider(value2, pointer3, across) {
   if (value2 === void 0) return void 0;
-  if (!record27(value2)) throw new Error(`${pointer3}: a divider is an object.`);
+  if (!record28(value2)) throw new Error(`${pointer3}: a divider is an object.`);
   checkRowPart(value2, pointer3, "a divider");
   for (const k of Object.keys(value2)) {
     if (k.startsWith("$") || k === "kind" || k === "path" || k === "slot" || k === "at")
@@ -98908,7 +100400,7 @@ function expandTable(row, pointer3, guard) {
   if (!Array.isArray(t.columns) || !t.columns.length) throw new Error(`${p}/columns: expected a non-empty array of columns.`);
   const columns = t.columns.map((col, c) => {
     const cp = `${p}/columns/${c}`;
-    if (!record27(col)) throw new Error(`${cp}: a column is a template or an object with cell templates.`);
+    if (!record28(col)) throw new Error(`${cp}: a column is a template or an object with cell templates.`);
     if (col.cell !== void 0) {
       for (const k of Object.keys(col)) if (!["x", "y", "cell"].includes(k)) throw new Error(`${cp}/${seg4(k)}: a column with cell templates holds only x, y and cell.`);
       return {
@@ -98936,7 +100428,7 @@ function expandTable(row, pointer3, guard) {
     let labelValue;
     let cellsPointer = rp;
     if (Array.isArray(value2)) cells = value2;
-    else if (record27(value2) && Array.isArray(value2.cells)) {
+    else if (record28(value2) && Array.isArray(value2.cells)) {
       for (const k of Object.keys(value2)) if (k !== "label" && k !== "cells") throw new Error(`${rp}/${seg4(k)}: a row holds label and cells.`);
       cells = value2.cells;
       labelValue = value2.label;
@@ -98978,12 +100470,138 @@ function expandTable(row, pointer3, guard) {
   });
   return out;
 }
+function expandLockup(row, pointer3, guard) {
+  const p = `${pointer3}/$lockup`;
+  const l = row.$lockup;
+  const macroId = typeof row.id === "string" && row.id ? row.id : void 0;
+  const containerId = macroId ?? "lockup";
+  const kind = l.kind ?? "co-brand";
+  if (!["co-brand", "endorse", "expanded", "versus", "strip"].includes(String(kind)))
+    throw new Error(`${p}/kind: expected co-brand, endorse, expanded, versus or strip.`);
+  const direction2 = l.direction ?? "auto";
+  if (!["auto", "row", "stack"].includes(String(direction2)))
+    throw new Error(`${p}/direction: expected auto, row or stack.`);
+  const x = optionalNumber(l.x, `${p}/x`, 0);
+  const y = optionalNumber(l.y, `${p}/y`, 0);
+  const w = numberAt(l.w, `${p}/w`, { min: 0.01 });
+  const h = numberAt(l.h, `${p}/h`, { min: 0.01 });
+  const gap2 = optionalNumber(l.gap, `${p}/gap`, 0.5);
+  if (gap2 < 0) throw new Error(`${p}/gap: expected a nonnegative number.`);
+  const gapY = optionalNumber(l.gapY, `${p}/gapY`);
+  if (gapY !== void 0 && gapY < 0) throw new Error(`${p}/gapY: expected a nonnegative number.`);
+  const pad = optionalNumber(l.pad, `${p}/pad`, 0);
+  if (pad < 0) throw new Error(`${p}/pad: expected a nonnegative number.`);
+  if (!Array.isArray(l.members) || !l.members.length)
+    throw new Error(`${p}/members: expected a non-empty array of members.`);
+  if (l.box !== void 0 && !record28(l.box))
+    throw new Error(`${p}/box: expected an object of container fields.`);
+  const divSpec = l.divider === true ? {} : record28(l.divider) ? l.divider : l.divider === false || l.divider === void 0 ? null : (() => {
+    throw new Error(`${p}/divider: expected true, false or an object.`);
+  })();
+  const divThickness = divSpec ? optionalNumber(divSpec.thickness, `${p}/divider/thickness`, 0.04) : void 0;
+  const divLength = divSpec ? optionalNumber(divSpec.length, `${p}/divider/length`, 1) : void 0;
+  if (divThickness !== void 0 && divThickness <= 0) throw new Error(`${p}/divider/thickness: expected a positive number.`);
+  if (divLength !== void 0 && divLength <= 0) throw new Error(`${p}/divider/length: expected a positive number.`);
+  const boxFields = l.box ? { ...l.box } : {};
+  const hasOwner = typeof boxFields.layoutOwner === "string" && boxFields.layoutOwner.length > 0;
+  const container = {
+    kind: "box",
+    bg: "",
+    ...boxFields,
+    id: containerId,
+    x,
+    y,
+    w,
+    h,
+    layout: "lockup",
+    layoutLockupKind: kind,
+    layoutLockupDirection: direction2,
+    layoutLockupGap: gap2,
+    ...gapY !== void 0 ? { layoutLockupGapY: gapY } : {},
+    ...pad > 0 ? { layoutPadTop: pad, layoutPadRight: pad, layoutPadBottom: pad, layoutPadLeft: pad } : {},
+    ...divSpec ? { layoutLockupDividerThickness: divThickness, layoutLockupDividerLength: divLength } : {},
+    ...!hasOwner && row.$in !== void 0 ? { $in: row.$in } : {}
+  };
+  const out = [{ row: container, pointer: p, placed: null }];
+  l.members.forEach((raw, i) => {
+    const mp = `${p}/members/${i}`;
+    if (!record28(raw)) throw new Error(`${mp}: expected a member object.`);
+    if (raw.$in !== void 0 || raw.$artboard !== void 0)
+      throw new Error(`${mp}: a lockup member belongs to the lockup container, not $in or $artboard.`);
+    const { proportion, relativeHeight, clearSpace, minSize, ...rest2 } = raw;
+    const prop4 = optionalNumber(proportion, `${mp}/proportion`);
+    if (prop4 !== void 0 && prop4 <= 0) throw new Error(`${mp}/proportion: expected a positive number.`);
+    const relH = optionalNumber(relativeHeight, `${mp}/relativeHeight`);
+    if (relH !== void 0 && relH <= 0) throw new Error(`${mp}/relativeHeight: expected a positive number.`);
+    const clear = optionalNumber(clearSpace, `${mp}/clearSpace`);
+    if (clear !== void 0 && clear < 0) throw new Error(`${mp}/clearSpace: expected a nonnegative number.`);
+    let minPx;
+    let minMm;
+    if (minSize !== void 0) {
+      if (!record28(minSize)) throw new Error(`${mp}/minSize: expected an object with px or mm.`);
+      minPx = optionalNumber(minSize.px, `${mp}/minSize/px`);
+      minMm = optionalNumber(minSize.mm, `${mp}/minSize/mm`);
+      if (minPx !== void 0 && minPx < 0) throw new Error(`${mp}/minSize/px: expected a nonnegative number.`);
+      if (minMm !== void 0 && minMm < 0) throw new Error(`${mp}/minSize/mm: expected a nonnegative number.`);
+    }
+    const memberKind = typeof rest2.kind === "string" && rest2.kind ? rest2.kind : rest2.image !== void 0 ? "image" : "box";
+    const memberW = rest2.w !== void 0 ? rest2.w : (prop4 ?? 1) * 100;
+    const memberH = rest2.h !== void 0 ? rest2.h : 100;
+    const memberRow = {
+      ...rest2,
+      id: typeof rest2.id === "string" && rest2.id ? rest2.id : `${containerId}-mark-${i}`,
+      kind: memberKind,
+      x: 0,
+      y: 0,
+      w: memberW,
+      h: memberH,
+      layoutOwner: containerId,
+      layoutOrder: i,
+      layoutLockupRole: "mark",
+      ...prop4 !== void 0 ? { layoutLockupProportion: prop4 } : {},
+      ...relH !== void 0 ? { layoutLockupHeight: relH } : {},
+      ...clear !== void 0 ? { layoutLockupClearSpace: clear } : {},
+      ...minPx !== void 0 ? { layoutLockupMinPx: minPx } : {},
+      ...minMm !== void 0 ? { layoutLockupMinMm: minMm } : {}
+    };
+    out.push({ row: memberRow, pointer: mp, placed: null });
+    guard(out.length);
+  });
+  if (divSpec && l.members.length > 1) {
+    const { id: divId, thickness: _t, length: _l, ...divRest } = divSpec;
+    for (let i = 0; i < l.members.length - 1; i++) {
+      const idText = typeof divId === "string" && divId ? divId.replace(/\{i\}/g, String(i)) : `${containerId}-divider-${i}`;
+      out.push({
+        row: {
+          kind: "box",
+          bg: "#000000",
+          ...divRest,
+          id: idText,
+          x: 0,
+          y: 0,
+          w: 1,
+          h: 1,
+          layoutOwner: containerId,
+          layoutOrder: l.members.length + i,
+          layoutLockupRole: "divider"
+        },
+        pointer: `${p}/divider`,
+        placed: null
+      });
+      guard(out.length);
+    }
+  }
+  return out;
+}
 function expandMacro(row, key2, pointer3, guard) {
-  return key2 === "$stack" ? expandStack(row, pointer3, guard) : key2 === "$grid" ? expandGrid(row, pointer3, guard) : expandTable(row, pointer3, guard);
+  if (key2 === "$stack") return expandStack(row, pointer3, guard);
+  if (key2 === "$grid") return expandGrid(row, pointer3, guard);
+  if (key2 === "$table") return expandTable(row, pointer3, guard);
+  return expandLockup(row, pointer3, guard);
 }
 function hasDesignAuthoring(value2) {
   if (Array.isArray(value2)) return value2.some((v) => hasDesignAuthoring(v));
-  if (!record27(value2)) return false;
+  if (!record28(value2)) return false;
   if (Object.keys(value2).some((k) => k.startsWith("$"))) return true;
   for (const key2 of ["boxes", "values", "inputs", "layer", "set", "layerOperations", "layerPatches"]) {
     if (value2[key2] !== void 0 && hasDesignAuthoring(value2[key2])) return true;
@@ -99030,7 +100648,7 @@ function finishNotes(ctx) {
 function expandRows(rows3, opts, base, pointerOf, before = 0, shared, fieldBindings) {
   const max = opts.maxRows ?? MAX_ROWS2;
   const over = (pointer3) => new Error(before ? `${pointer3}: the expansion takes the call past the cap of ${max} rows (the document already holds ${before}).` : `${pointer3}: the expansion gives more than the cap of ${max} rows.`);
-  const refsIn = (row) => !!opts.tokens && record27(row) && hasDesignColourRefs([row], COLOUR_FIELDS, "tokenLinks", false);
+  const refsIn = (row) => !!opts.tokens && record28(row) && hasDesignColourRefs([row], COLOUR_FIELDS, "tokenLinks", false);
   if (!rows3.some((row) => hasDollar(row) || refsIn(row))) {
     if (before + rows3.length > max) throw new Error(`${base || "/"}: ${before + rows3.length} rows is more than the cap of ${max}.`);
     return { rows: rows3.slice(), notes: [], expanded: false };
@@ -99065,7 +100683,7 @@ function expandRows(rows3, opts, base, pointerOf, before = 0, shared, fieldBindi
     for (const g2 of generated) push(lowerRow(ctx, g2.row, g2.pointer, g2.placed, g2.keyAt), g2.pointer, g2.keyAt?.("id"));
   });
   const stored = /* @__PURE__ */ new Set();
-  for (const row of [...out.filter((r5) => !authored.has(r5)), ...opts.existing ?? []]) if (record27(row) && row.id !== void 0) stored.add(row.id);
+  for (const row of [...out.filter((r5) => !authored.has(r5)), ...opts.existing ?? []]) if (record28(row) && row.id !== void 0) stored.add(row.id);
   const seen = /* @__PURE__ */ new Map();
   for (const [row, at2] of authored) {
     if (row.id === void 0) continue;
@@ -99090,8 +100708,8 @@ function expandDesignAuthoringDocument(doc, opts = {}) {
     const fields3 = lowerDesignFields(r6.rows, void 0, [], { path: "/$fields", values: opts.fields });
     return { values: { boxes: r6.rows }, ...r6, inputs: fields3.inputs, recipes: fields3.recipes };
   }
-  if (!record27(doc)) throw new Error("/: a Design document is a rows array, an object with boxes, or Design input values.");
-  const holder = record27(doc.values) ? doc.values : doc;
+  if (!record28(doc)) throw new Error("/: a Design document is a rows array, an object with boxes, or Design input values.");
+  const holder = record28(doc.values) ? doc.values : doc;
   if (holder.$responsive !== void 0 || doc.$responsive !== void 0) throw new Error("/$responsive: use stageDesignDocument to resolve responsive authoring.");
   const at2 = holder === doc ? "" : "/values";
   let boxes2 = holder.boxes;
@@ -99118,7 +100736,7 @@ function expandDesignAuthoringDocument(doc, opts = {}) {
     throw new Error(`${themes.pointer}: expected "all" or a list of theme names.`);
   const docStyles = {};
   if (styles.value !== void 0) {
-    if (!record27(styles.value)) throw new Error(`${styles.pointer}: expected an object of named text styles.`);
+    if (!record28(styles.value)) throw new Error(`${styles.pointer}: expected an object of named text styles.`);
     for (const [id5, style] of Object.entries(styles.value)) docStyles[id5] = assertTextStyle(style, `${styles.pointer}/${seg4(id5)}`);
   }
   if (theme.value !== void 0 && (typeof theme.value !== "string" || !theme.value)) throw new Error(`${theme.pointer}: expected a theme name.`);
@@ -99132,7 +100750,10 @@ function expandDesignAuthoringDocument(doc, opts = {}) {
   }, `${at2}/boxes`, (index2) => `${at2}/boxes/${index2}`, 0, void 0, bindings);
   const declaration = pick("$fields");
   const designToolDraft = holder.__designTool ?? doc.__designTool;
-  const fields2 = declaration.value === void 0 && !bindings.length && designToolDraft ? lowerDesignToolFields(r5.rows, designToolDraft, { values: opts.fields, textDocument: holder.textDocument }) : lowerDesignFields(r5.rows, declaration.value, bindings, { path: declaration.pointer, values: opts.fields, textDocument: holder.textDocument });
+  const fields2 = declaration.value === void 0 && !bindings.length && designToolDraft ? lowerDesignToolFields(r5.rows, designToolDraft, { values: opts.fields, textDocument: holder.textDocument }) : lowerDesignFields(r5.rows, declaration.value, bindings, { path: declaration.pointer, values: opts.fields, textDocument: holder.textDocument, tokens: opts.tokens });
+  if ("findings" in fields2 && Array.isArray(fields2.findings)) {
+    for (const f of fields2.findings) r5.notes.push({ path: `/fields/${seg4(f.inputId ?? "")}`, code: f.code, message: f.message });
+  }
   for (const row of fields2.rows) {
     if (typeof row.line !== "string") continue;
     const recipe = fields2.recipes.find((recipe2) => recipe2.target.layerId === row.id);
@@ -99149,14 +100770,14 @@ function expandDesignAuthoringDocument(doc, opts = {}) {
   values.boxes = fields2.rows;
   if (communication) {
     values.__communication = communication;
-    const brief2 = record27(opts.brief) ? opts.brief : {};
+    const brief2 = record28(opts.brief) ? opts.brief : {};
     if (brief2.tokens !== void 0) {
       for (const issue2 of communicationIssues(brief2.tokens, communication)) r5.notes.push({ path: stated.pointer, code: issue2.code, message: issue2.message });
     } else r5.notes.push({ path: stated.pointer, code: "communication.unchecked", message: "The communication kind could not be checked: no design system token document was supplied." });
   }
   if (member) {
     values.__member = member;
-    const brief2 = record27(opts.brief) ? opts.brief : {};
+    const brief2 = record28(opts.brief) ? opts.brief : {};
     const memberPtr = statedMember.value !== void 0 ? statedMember.pointer : "/$member";
     if (brief2.tokens !== void 0) {
       for (const issue2 of memberIssues(brief2.tokens, member)) r5.notes.push({ path: memberPtr, code: issue2.code, message: issue2.message });
@@ -99170,6 +100791,7 @@ function expandDesignAuthoringDocument(doc, opts = {}) {
       }
     } else r5.notes.push({ path: memberPtr, code: "member.unchecked", message: "The brand member could not be checked: no design system token document was supplied." });
   }
+  applyDesignRelation(holder, doc, fields2.rows, values, r5.notes, { at: at2, brief: opts.brief, relation: opts.relation, relationKit: opts.relationKit });
   if (fields2.textDocument) values.textDocument = fields2.textDocument;
   const fieldValues = fields2.inputs.length ? Object.fromEntries(fields2.inputs.map((field3) => [field3.input.id, opts.fields && Object.hasOwn(opts.fields, field3.input.id) ? opts.fields[field3.input.id] : field3.input.default])) : void 0;
   const stripped = DOC_KEYS.some((k) => holder[k] !== void 0 || doc[k] !== void 0);
@@ -99195,7 +100817,7 @@ function applyAuthoredLayerOperations(rows3, ops, fieldDefault = (_field, fallba
   ops.forEach((op, index2) => {
     const at2 = `${base}/${index2}`;
     let batch = [op];
-    if (record27(op) && op.op === "add" && (hasDollar(op.layer) || colourRefsFor(opts, op.layer))) {
+    if (record28(op) && op.op === "add" && (hasDollar(op.layer) || colourRefsFor(opts, op.layer))) {
       ctx ??= makeCtx([op.layer], { ...opts, existing: current }, themePointerFor(`${at2}/layer`));
       const expanded = expandRows([op.layer], { ...opts, existing: current }, `${at2}/layer`, () => `${at2}/layer`, current.length, ctx);
       notes.push(...expanded.notes);
@@ -99260,7 +100882,7 @@ function lowerPatchSet(ctx, set, target2, pointer3) {
   return out;
 }
 function colourRefsFor(holder, row) {
-  return !!holder.tokens && record27(row) && hasDesignColourRefs([row], COLOUR_FIELDS, "tokenLinks", false);
+  return !!holder.tokens && record28(row) && hasDesignColourRefs([row], COLOUR_FIELDS, "tokenLinks", false);
 }
 function applyAuthoredLayerPatches(rows3, patches, opts = {}) {
   const base = opts.pointer ?? "/layerPatches";
@@ -99274,15 +100896,15 @@ function applyAuthoredLayerPatches(rows3, patches, opts = {}) {
   patches.forEach((patch, index2) => {
     const at2 = `${base}/${index2}`;
     let next2 = patch;
-    const matches3 = record27(patch) ? current.filter((row) => record27(row) && row.id === patch.id) : [];
+    const matches3 = record28(patch) ? current.filter((row) => record28(row) && row.id === patch.id) : [];
     const target2 = matches3.length === 1 ? matches3[0] : void 0;
-    if (record27(patch) && (hasDollar(patch.set) || colourRefsFor(opts, patch.set)) && target2) {
+    if (record28(patch) && (hasDollar(patch.set) || colourRefsFor(opts, patch.set)) && target2) {
       if (ctx) ctx.frames = collectFrames(current, opts.existing);
       else ctx = makeCtx(current, opts, "/$theme");
       next2 = { ...patch, set: lowerPatchSet(ctx, patch.set, target2, `${at2}/set`) };
     }
-    if (target2 && target2.kind === "frame" && record27(patch) && record27(patch.set) && (patch.set.x !== void 0 || patch.set.y !== void 0)) {
-      const children2 = current.filter((row) => record27(row) && row.kind !== "frame" && row.frame === target2.id).length;
+    if (target2 && target2.kind === "frame" && record28(patch) && record28(patch.set) && (patch.set.x !== void 0 || patch.set.y !== void 0)) {
+      const children2 = current.filter((row) => record28(row) && row.kind !== "frame" && row.frame === target2.id).length;
       if (children2) {
         notes.push({ path: `${at2}/set`, code: "authoring.frame.children", message: `Artboard "${String(target2.id)}" moved; its ${children2} layer${children2 === 1 ? "" : "s"} keep their canvas position. Move them too, or author them with $in after the move.` });
       }
@@ -99296,7 +100918,7 @@ function applyAuthoredLayerPatches(rows3, patches, opts = {}) {
   if (ctx) notes.push(...finishNotes(ctx));
   return { rows: current, notes };
 }
-var MAX_ROWS2, ROW_KEYS, PATH_KEYS, PATCH_KEYS, MACRO_KEYS, DOC_KEYS, COLOUR_FIELDS, TEXT_SLOT_ORDER, ADD_OP_KEYS, STYLE_ROW_FIELDS, AGENT_TEXT_BASE, KIND_DEFAULTS, PAINT_KEYS, TEMPLATE_META, record27, dollarKeys, hasDollar, seg4, tidy3, optionalNumber, contrast, inkOn, PATH_ERROR_FIELDS, fillId;
+var MAX_ROWS2, ROW_KEYS, PATH_KEYS, PATCH_KEYS, MACRO_KEYS, DOC_KEYS, COLOUR_FIELDS, TEXT_SLOT_ORDER, ADD_OP_KEYS, STYLE_ROW_FIELDS, AGENT_TEXT_BASE, KIND_DEFAULTS, PAINT_KEYS, TEMPLATE_META, record28, dollarKeys, hasDollar, seg4, tidy3, optionalNumber, contrast, inkOn, PATH_ERROR_FIELDS, fillId;
 var init_design_authoring = __esm({
   "engine/src/design-authoring.ts"() {
     "use strict";
@@ -99315,8 +100937,8 @@ var init_design_authoring = __esm({
     ROW_KEYS = /* @__PURE__ */ new Set(["$in", "$style", "$artboard", "$points", "$d", "$closed", "$curve", "$tension", "$tint", "$field", "$text", "$line"]);
     PATH_KEYS = ["$points", "$d", "$closed", "$curve", "$tension"];
     PATCH_KEYS = /* @__PURE__ */ new Set(["$in", "$style", ...PATH_KEYS, "$tint"]);
-    MACRO_KEYS = ["$stack", "$grid", "$table"];
-    DOC_KEYS = ["$styles", "$theme", "$themes", "$fields", "$communication", "$member"];
+    MACRO_KEYS = ["$stack", "$grid", "$table", "$lockup"];
+    DOC_KEYS = ["$styles", "$theme", "$themes", "$fields", "$communication", "$member", "$relation"];
     COLOUR_FIELDS = ["bg", "fg", "stroke", "shadowColor"];
     TEXT_SLOT_ORDER = ["text", "muted", "primary", "secondary", "on-primary", "surface", "edge"];
     ADD_OP_KEYS = /* @__PURE__ */ new Set(["op", "layer", "beforeId", "afterId"]);
@@ -99331,9 +100953,9 @@ var init_design_authoring = __esm({
     };
     PAINT_KEYS = ["stroke", "strokeW", "headStart", "headEnd", "strokeCap", "strokeJoin"];
     TEMPLATE_META = ["slot", "at"];
-    record27 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record28 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     dollarKeys = (v) => Object.keys(v).filter((k) => k.startsWith("$"));
-    hasDollar = (v) => record27(v) && Object.keys(v).some((k) => k.startsWith("$"));
+    hasDollar = (v) => record28(v) && Object.keys(v).some((k) => k.startsWith("$"));
     seg4 = (key2) => String(key2).replace(/~/g, "~0").replace(/\//g, "~1");
     tidy3 = (n7) => Math.round(n7 * 1e6) / 1e6 + 0;
     optionalNumber = (value2, pointer3, fallback) => value2 === void 0 ? fallback : numberAt(value2, pointer3);
@@ -99354,7 +100976,7 @@ var init_design_authoring = __esm({
 });
 
 // engine/src/emf.ts
-function record28(iType, bodyLen, writeBody) {
+function record29(iType, bodyLen, writeBody) {
   const size = 8 + bodyLen;
   const buf = new ArrayBuffer(size);
   const dv = new DataView(buf);
@@ -99375,7 +100997,7 @@ function bboxOf(points) {
   return { left, top, right, bottom };
 }
 function recMoveTo(x, y) {
-  return record28(EMR_MOVETOEX, 8, (dv, o) => {
+  return record29(EMR_MOVETOEX, 8, (dv, o) => {
     dv.setInt32(o, clampInt2(x), true);
     dv.setInt32(o + 4, clampInt2(y), true);
   });
@@ -99383,7 +101005,7 @@ function recMoveTo(x, y) {
 function recPoly(iType, pts, anchor) {
   const n7 = pts.length;
   const bodyLen = 16 + 4 + 8 * n7;
-  return record28(iType, bodyLen, (dv, o) => {
+  return record29(iType, bodyLen, (dv, o) => {
     setRect(dv, o, bboxOf(anchor ? [anchor, ...pts] : pts));
     dv.setUint32(o + 16, n7, true);
     let p = o + 20;
@@ -99554,7 +101176,7 @@ function emitStencilPrim(prim, out) {
 }
 function recCreateFontW(handle, prim) {
   const tenths = clampInt2(-(prim.rotation || 0) * 10);
-  return record28(EMR_EXTCREATEFONTINDIRECTW, 96, (dv, o) => {
+  return record29(EMR_EXTCREATEFONTINDIRECTW, 96, (dv, o) => {
     dv.setUint32(o, handle, true);
     dv.setInt32(o + 4, -Math.max(1, clampInt2(prim.fontSize)), true);
     dv.setInt32(o + 8, 0, true);
@@ -99575,7 +101197,7 @@ function recExtTextOutW(prim, canvasW, canvasH, exScale, eyScale) {
   const strBytes = 2 * n7;
   const pad = (4 - strBytes % 4) % 4;
   const bodyLen = 68 + strBytes + pad;
-  return record28(EMR_EXTTEXTOUTW, bodyLen, (dv, o) => {
+  return record29(EMR_EXTTEXTOUTW, bodyLen, (dv, o) => {
     setRect(dv, o, { left: 0, top: 0, right: Math.max(0, canvasW - 1), bottom: Math.max(0, canvasH - 1) });
     dv.setUint32(o + 16, GM_COMPATIBLE, true);
     dv.setFloat32(o + 20, exScale, true);
@@ -99727,19 +101349,19 @@ var init_emf = __esm({
       dv.setInt32(off + 8, clampInt2(b.right), true);
       dv.setInt32(off + 12, clampInt2(b.bottom), true);
     };
-    recBeginPath = () => record28(EMR_BEGINPATH, 0);
-    recEndPath = () => record28(EMR_ENDPATH, 0);
-    recCloseFigure = () => record28(EMR_CLOSEFIGURE, 0);
-    recSetPolyFillMode = (mode3) => record28(EMR_SETPOLYFILLMODE, 4, (dv, o) => dv.setUint32(o, mode3, true));
-    recSelectObject = (handle) => record28(EMR_SELECTOBJECT, 4, (dv, o) => dv.setUint32(o, handle >>> 0, true));
-    recDeleteObject = (handle) => record28(EMR_DELETEOBJECT, 4, (dv, o) => dv.setUint32(o, handle >>> 0, true));
-    recCreateBrush = (handle, color6) => record28(EMR_CREATEBRUSHINDIRECT, 16, (dv, o) => {
+    recBeginPath = () => record29(EMR_BEGINPATH, 0);
+    recEndPath = () => record29(EMR_ENDPATH, 0);
+    recCloseFigure = () => record29(EMR_CLOSEFIGURE, 0);
+    recSetPolyFillMode = (mode3) => record29(EMR_SETPOLYFILLMODE, 4, (dv, o) => dv.setUint32(o, mode3, true));
+    recSelectObject = (handle) => record29(EMR_SELECTOBJECT, 4, (dv, o) => dv.setUint32(o, handle >>> 0, true));
+    recDeleteObject = (handle) => record29(EMR_DELETEOBJECT, 4, (dv, o) => dv.setUint32(o, handle >>> 0, true));
+    recCreateBrush = (handle, color6) => record29(EMR_CREATEBRUSHINDIRECT, 16, (dv, o) => {
       dv.setUint32(o, handle, true);
       dv.setUint32(o + 4, BS_SOLID, true);
       dv.setUint32(o + 8, colorRef(color6), true);
       dv.setUint32(o + 12, 0, true);
     });
-    recExtCreatePen = (handle, color6, width) => record28(EMR_EXTCREATEPEN, 44, (dv, o) => {
+    recExtCreatePen = (handle, color6, width) => record29(EMR_EXTCREATEPEN, 44, (dv, o) => {
       dv.setUint32(o, handle, true);
       dv.setUint32(o + 4, 0, true);
       dv.setUint32(o + 8, 0, true);
@@ -99752,15 +101374,15 @@ var init_emf = __esm({
       dv.setUint32(o + 36, 0, true);
       dv.setUint32(o + 40, 0, true);
     });
-    recPaint = (iType, bbox) => record28(iType, 16, (dv, o) => setRect(dv, o, bbox));
-    recEof = () => record28(EMR_EOF, 12, (dv, o) => {
+    recPaint = (iType, bbox) => record29(iType, 16, (dv, o) => setRect(dv, o, bbox));
+    recEof = () => record29(EMR_EOF, 12, (dv, o) => {
       dv.setUint32(o, 0, true);
       dv.setUint32(o + 4, 16, true);
       dv.setUint32(o + 8, 20, true);
     });
-    recSetBkMode = (mode3) => record28(EMR_SETBKMODE, 4, (dv, o) => dv.setUint32(o, mode3, true));
-    recSetTextAlign = (mode3) => record28(EMR_SETTEXTALIGN, 4, (dv, o) => dv.setUint32(o, mode3, true));
-    recSetTextColor = (color6) => record28(EMR_SETTEXTCOLOR, 4, (dv, o) => dv.setUint32(o, colorRef(color6), true));
+    recSetBkMode = (mode3) => record29(EMR_SETBKMODE, 4, (dv, o) => dv.setUint32(o, mode3, true));
+    recSetTextAlign = (mode3) => record29(EMR_SETTEXTALIGN, 4, (dv, o) => dv.setUint32(o, mode3, true));
+    recSetTextColor = (color6) => record29(EMR_SETTEXTCOLOR, 4, (dv, o) => dv.setUint32(o, colorRef(color6), true));
   }
 });
 
@@ -106559,7 +108181,7 @@ async function recordApprovalInCredential(reviewed, format, opts) {
   if (!APPROVAL_RECORD_FORMATS.includes(fmt6) || sniffFormat(reviewed) !== (fmt6 === "jpg" ? "jpeg" : fmt6)) return { status: "not-recorded", reason: "no-route" };
   const ingredient = prepareC2paIngredient(reviewed);
   if (!ingredient) return { status: "not-recorded", reason: "no-credential" };
-  const record66 = { approvalId: opts.approvalId, decidedAt: opts.decidedAt, reviewedSha256: `sha256:${await sha256Hex3(reviewed)}` };
+  const record67 = { approvalId: opts.approvalId, decidedAt: opts.decidedAt, reviewedSha256: `sha256:${await sha256Hex3(reviewed)}` };
   let bytes2;
   try {
     bytes2 = await embedC2pa(reviewed, fmt6, {
@@ -106570,18 +108192,18 @@ async function recordApprovalInCredential(reviewed, format, opts) {
       authorship: "delivered",
       actions: [{ action: "c2pa.published" }],
       ingredients: [{ ...ingredient, relationship: "parentOf" }],
-      approval: record66
+      approval: record67
     });
   } catch (error2) {
     return { status: "not-recorded", reason: "write-failed", detail: error2.message };
   }
   const readback = await verifyC2pa(bytes2);
   const read = readback.approval;
-  if (readback.state !== "valid" || !read || read.approvalId !== record66.approvalId || read.decidedAt !== record66.decidedAt || read.reviewedSha256 !== record66.reviewedSha256) {
+  if (readback.state !== "valid" || !read || read.approvalId !== record67.approvalId || read.decidedAt !== record67.decidedAt || read.reviewedSha256 !== record67.reviewedSha256) {
     return { status: "not-recorded", reason: "readback-failed", detail: readback.reason ?? readback.checks.filter((c) => !c.ok).map((c) => c.code).join(", ") };
   }
   if (!artworkUnchanged(reviewed, bytes2, fmt6)) return { status: "not-recorded", reason: "artwork-changed" };
-  return { status: "recorded", bytes: bytes2, sha256: await sha256Hex3(bytes2), record: record66 };
+  return { status: "recorded", bytes: bytes2, sha256: await sha256Hex3(bytes2), record: record67 };
 }
 var APPROVAL_RECORD_FORMATS, hex3, sameBytes, normalise4;
 var init_c2pa_approval = __esm({
@@ -106654,22 +108276,22 @@ function creditFor(source) {
   pieces.push(changes.length ? `changes: ${changes.join(", ")}` : "unchanged");
   return `${pieces.join(", ")}.`;
 }
-function sourceFrom(record66) {
-  const rights = record66.rights;
+function sourceFrom(record67) {
+  const rights = record67.rights;
   const partial = {
-    title: record66.title,
+    title: record67.title,
     creator: rights?.creator,
     licence: rights?.license,
     licenceUrl: rights?.licenseUrl,
-    sourceUrl: rights?.sourceUrl ?? record66.data?.url,
+    sourceUrl: rights?.sourceUrl ?? record67.data?.url,
     modifications: rights?.modifications ? [...rights.modifications] : [],
     // A credentialed ingredient carries its own signed manifest, so the source
     // spoke for itself. A source ingredient was described by this exporter, and
     // saying so is the difference between a record and a signature.
-    assertedBy: record66.credentialed ? "source" : "exporter",
+    assertedBy: record67.credentialed ? "source" : "exporter",
     carried: {
       ingredient: true,
-      credentialed: record66.credentialed,
+      credentialed: record67.credentialed,
       // Nothing in a credential says whether a readable credit travels beside
       // the file, so this stays unknown rather than being assumed either way.
       readableCredit: "unknown"
@@ -106720,16 +108342,16 @@ function summaryFor2(report4, recorded2, credentialed) {
 function evaluateReuse(report4, context, options2 = {}) {
   const works = [];
   const uses = [];
-  for (const [index2, record66] of (report4.ingredients ?? []).entries()) {
-    const rights = record66.rights;
-    const id5 = record66.instanceId ?? rights?.sourceUrl ?? record66.data?.url ?? `ingredient-${index2 + 1}`;
+  for (const [index2, record67] of (report4.ingredients ?? []).entries()) {
+    const rights = record67.rights;
+    const id5 = record67.instanceId ?? rights?.sourceUrl ?? record67.data?.url ?? `ingredient-${index2 + 1}`;
     const work = {
       id: id5,
       creators: rights?.creator ? [{ name: rights.creator, role: "creator" }] : [],
-      rights: rights?.license ? [{ declaration: rights.license, url: rights.licenseUrl, assertedBy: record66.credentialed ? "source" : "exporter", evidence: "native-metadata", status: "parsed" }] : [{ declaration: "", assertedBy: "exporter", evidence: "native-metadata", status: "missing" }]
+      rights: rights?.license ? [{ declaration: rights.license, url: rights.licenseUrl, assertedBy: record67.credentialed ? "source" : "exporter", evidence: "native-metadata", status: "parsed" }] : [{ declaration: "", assertedBy: "exporter", evidence: "native-metadata", status: "missing" }]
     };
-    if (record66.title) work.title = record66.title;
-    const sourceUrl = rights?.sourceUrl ?? record66.data?.url;
+    if (record67.title) work.title = record67.title;
+    const sourceUrl = rights?.sourceUrl ?? record67.data?.url;
     if (sourceUrl) work.sourceUrl = sourceUrl;
     if (rights?.revision) work.revision = rights.revision;
     if (rights?.sourceHash) work.sourceHash = rights.sourceHash;
@@ -111084,24 +112706,24 @@ var init_data_import = __esm({
 
 // engine/src/file-data.ts
 function readDataOptions(raw) {
-  const record66 = raw;
+  const record67 = raw;
   const out = {};
   for (const [key2, allowed] of Object.entries(KNOWN_OPTIONS)) {
-    const value2 = record66[key2];
+    const value2 = record67[key2];
     if (value2 === void 0) continue;
     if (typeof value2 !== "string" || !allowed.includes(value2)) {
       throw new Error(`Unknown ${key2} choice. Use one of: ${allowed.join(", ")}.`);
     }
     out[key2] = value2;
   }
-  const sheet = record66.sheet;
+  const sheet = record67.sheet;
   if (sheet !== void 0) {
     const index2 = typeof sheet === "number" && Number.isSafeInteger(sheet) && sheet >= 0;
     const name = typeof sheet === "string" && sheet.length > 0 && sheet.length <= 255;
     if (!index2 && !name) throw new Error("Choose a worksheet by its position (0 for the first) or its exact name.");
     out.sheet = sheet;
   }
-  const all = record66.allSheets;
+  const all = record67.allSheets;
   if (all !== void 0) {
     if (typeof all !== "boolean") throw new Error("The all-worksheets choice must be true or false.");
     if (all && out.sheet !== void 0) throw new Error("Choose one worksheet or all worksheets, not both.");
@@ -111286,9 +112908,9 @@ function splitTable(text14, delimiter2) {
     const grid2 = finishGrid(splitDelimited(t, DELIMITER_CHAR[delimiter2]));
     return grid2 ? { grid: grid2, delimiter: delimiter2 } : null;
   }
-  const commas = splitDelimited(t, ",").filter(nonBlank2);
+  const commas = splitDelimited(t, ",").filter(nonBlank3);
   if (!evenWidth(commas)) {
-    const semis = splitDelimited(t, ";").filter(nonBlank2);
+    const semis = splitDelimited(t, ";").filter(nonBlank3);
     if (evenWidth(semis)) return { grid: finishGrid(semis), delimiter: "semicolon" };
   }
   const grid = finishGrid(commas);
@@ -111388,11 +113010,11 @@ function evenWidth(rows3) {
   const width = rows3[0]?.length ?? 0;
   return width > 1 && rows3.every((r5) => r5.length === width);
 }
-function nonBlank2(row) {
+function nonBlank3(row) {
   return row.some((c) => c.trim() !== "");
 }
 function finishGrid(rows3) {
-  const kept2 = rows3.filter(nonBlank2);
+  const kept2 = rows3.filter(nonBlank3);
   if (!kept2.length) return null;
   const width = widest(kept2);
   if (kept2.length * width > MAX_GRID_CELLS) throw new Error(TABLE_TOO_LARGE);
@@ -112831,8 +114453,8 @@ function designSceneAssetIds(query2, manifest) {
     if (!Array.isArray(rows3)) continue;
     for (const row of rows3) {
       if (!row || typeof row !== "object" || Array.isArray(row)) continue;
-      const record66 = row;
-      for (const field3 of assetFields) add4(idOf2(record66[field3.id]));
+      const record67 = row;
+      for (const field3 of assetFields) add4(idOf2(record67[field3.id]));
     }
   }
   return out;
@@ -112868,7 +114490,7 @@ function hexRgb(hex4) {
   const p = h.length === 3 ? [h[0] + h[0], h[1] + h[1], h[2] + h[2]] : [h.slice(0, 2), h.slice(2, 4), h.slice(4, 6)];
   return [parseInt(p[0], 16), parseInt(p[1], 16), parseInt(p[2], 16)];
 }
-function relativeLuminance(hex4) {
+function relativeLuminance2(hex4) {
   const c = hexRgb(hex4);
   if (!c) return 0;
   return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
@@ -112895,7 +114517,7 @@ function constantMask(nodes, region, subtype = "Luminosity") {
   if (subtype === "Alpha") return alpha;
   const col = nodeFill(n7);
   if (!col) return null;
-  return relativeLuminance(col) * alpha;
+  return relativeLuminance2(col) * alpha;
 }
 function isShadowPlate(n7) {
   if (!n7 || !n7._softMask) return false;
@@ -116544,7 +118166,7 @@ function restoreColourRoleWords(doc) {
     if (!semantic) continue;
     for (const key2 of Object.keys(semantic)) {
       const leaf = semantic[key2];
-      const said = record29(leaf) ? readRoleWords(leaf.$description) : null;
+      const said = record30(leaf) ? readRoleWords(leaf.$description) : null;
       if (said && !carrying.has(key2) && carrying.size < MAX_COLOUR_ROLES) carrying.set(key2, said);
     }
   }
@@ -116555,7 +118177,7 @@ function restoreColourRoleWords(doc) {
     if (!semantic) continue;
     for (const key2 of Object.keys(semantic)) {
       const leaf = semantic[key2];
-      const said = record29(leaf) ? readRoleWords(leaf.$description) : null;
+      const said = record30(leaf) ? readRoleWords(leaf.$description) : null;
       if (!said) continue;
       if (said.own) leaf.$description = said.own;
       else delete leaf.$description;
@@ -116572,7 +118194,7 @@ function restoreColourRoleWords(doc) {
   return { doc: adopted.doc, warnings: [] };
 }
 function withColourwayKindRestored(doc) {
-  if (!record29(doc)) return doc;
+  if (!record30(doc)) return doc;
   const { axes } = readTokenAxes(doc);
   if (axisOfKind(axes, "colourway")) return doc;
   const group = axes.find((axis) => axis.group === COLOURWAY_GROUP && axis.kind === null);
@@ -116581,9 +118203,9 @@ function withColourwayKindRestored(doc) {
   let first = true;
   for (const entry2 of themeEntries(next2)) {
     if (groupOf(entry2) !== COLOURWAY_GROUP) continue;
-    if (!record29(entry2.$extensions)) entry2.$extensions = {};
+    if (!record30(entry2.$extensions)) entry2.$extensions = {};
     const ext = entry2.$extensions;
-    if (!record29(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
+    if (!record30(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
     ext[TOKEN_EXT].axis = { kind: "colourway", ...first ? { canonical: true } : {} };
     first = false;
   }
@@ -116617,7 +118239,7 @@ function withLooks(doc) {
   const dark = uniqueSetName(taken, "dark");
   putOwn2(light, {});
   putOwn2(dark, {});
-  const metadata2 = record29(next2.$metadata) ? next2.$metadata : {};
+  const metadata2 = record30(next2.$metadata) ? next2.$metadata : {};
   const active = Array.isArray(metadata2.activeSets) ? { activeSets: [...metadata2.activeSets, light] } : {};
   putOwn2("$metadata", { ...metadata2, ...active, tokenSetOrder: [...sets, light, dark] });
   const selected = (own5) => Object.fromEntries([...sets, own5].map((set) => [set, "enabled"]));
@@ -116641,13 +118263,13 @@ function fillSlot(doc, mode3, slot, value2) {
     if (!own5 || !isSafeKey(own5)) return [`The ${look3.name} theme has no token set of its own to hold ${slot}.`];
     const written = value2(look3.id);
     if (written === null) continue;
-    if (!record29(doc[own5])) doc[own5] = {};
+    if (!record30(doc[own5])) doc[own5] = {};
     setNodeAt(doc[own5], path, { $value: written, $type: "color" });
   }
   return [];
 }
 function adoptColourRoles(doc, specs, opts = {}) {
-  if (!record29(doc)) return refused("foreign-encoding", "This is not a design system.");
+  if (!record30(doc)) return refused("foreign-encoding", "This is not a design system.");
   if (!specs.length) return { ok: true, doc: structuredClone(doc), changed: false };
   const restored = withColourwayKindRestored(doc);
   const next2 = withLooks(restored);
@@ -116782,7 +118404,7 @@ function colourRoleBlock(doc, selection = {}) {
     ...Object.keys(sameAs).length ? { sameAs } : {}
   };
 }
-var record29, SLOTS_ON_THE_SURFACE, ROLE_WORDS, uniqueSetName, refused, COLOUR_ROLE_BLOCK_FORMAT, MAX_BLOCK_CHARS;
+var record30, SLOTS_ON_THE_SURFACE, ROLE_WORDS, uniqueSetName, refused, COLOUR_ROLE_BLOCK_FORMAT, MAX_BLOCK_CHARS;
 var init_colour_role_portable = __esm({
   "engine/src/colour-role-portable.ts"() {
     "use strict";
@@ -116793,7 +118415,7 @@ var init_colour_role_portable = __esm({
     init_token_ext();
     init_token_axes();
     init_tokens2();
-    record29 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record30 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     SLOTS_ON_THE_SURFACE = ["surface", "text", "muted", "edge"];
     ROLE_WORDS = /^Colour role (\d{1,2}) of (\d{1,2}) "([^"\n]{1,120})"(?:\. ([^\n]*))?(?:\n([\s\S]*))?$/;
     uniqueSetName = (taken, name) => {
@@ -117239,7 +118861,7 @@ function sizeSetsReading(value2) {
   const sets = [], seen = /* @__PURE__ */ new Set();
   value2.forEach((raw, i) => {
     const path = `/sizeSets/${i}`;
-    if (!record30(raw)) {
+    if (!record31(raw)) {
       fail6(path, "Expected a size set.");
       return;
     }
@@ -117255,7 +118877,7 @@ function sizeSetsReading(value2) {
     const sizes = [], sizeIds = /* @__PURE__ */ new Set();
     raw.sizes.forEach((entry2, j) => {
       const at2 = `${path}/sizes/${j}`;
-      if (!record30(entry2)) {
+      if (!record31(entry2)) {
         fail6(at2, "Expected a size.");
         return;
       }
@@ -117284,8 +118906,8 @@ function sizeSetsReading(value2) {
   return problems.length ? { state: "unreadable", sets: [], problems } : { state: "readable", sets, problems: [] };
 }
 function sizeSetsReadingOf(doc) {
-  const ext = record30(doc) && record30(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
-  return sizeSetsReading(record30(ext) ? ext.sizeSets : void 0);
+  const ext = record31(doc) && record31(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
+  return sizeSetsReading(record31(ext) ? ext.sizeSets : void 0);
 }
 function sizeParams(size) {
   return { width: String(size.width), height: String(size.height), unit: size.unit, dpi: String(size.dpi ?? 300) };
@@ -117348,7 +118970,7 @@ function sizeFrame(tool, values, size, format, slide) {
   }
   return String(index2 + 1);
 }
-var record30, id3, positive3, label, SizeRefusal;
+var record31, id3, positive3, label, SizeRefusal;
 var init_size_sets = __esm({
   "engine/src/size-sets.ts"() {
     "use strict";
@@ -117356,7 +118978,7 @@ var init_size_sets = __esm({
     init_token_ext();
     init_units();
     init_frame_address();
-    record30 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record31 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     id3 = (value2) => typeof value2 === "string" && /^[a-z0-9][a-z0-9-]{0,63}$/.test(value2);
     positive3 = (value2) => typeof value2 === "number" && Number.isFinite(value2) && value2 > 0;
     label = (value2) => typeof value2 === "string" && !!value2.trim();
@@ -120610,7 +122232,7 @@ function importPenpotLayouts(boxes2, sourceIds, shapes2, options2 = {}) {
       }
       if (shape.layoutItemAbsolute === true) row.layoutAbsolute = true;
       if (shape.layoutItemAlignSelf) row.layoutSelf = shape.layoutItemAlignSelf;
-      const margin = record31(shape.layoutItemMargin);
+      const margin = record32(shape.layoutItemMargin);
       SIDES.forEach((side2, i) => {
         row[`layoutMargin${side2}`] = num12(margin[`m${shape.layoutItemMarginType === "multiple" ? i + 1 : i % 2 + 1}`]);
       });
@@ -120619,7 +122241,7 @@ function importPenpotLayouts(boxes2, sourceIds, shapes2, options2 = {}) {
       row.layout = shape.layout;
       row.layoutDirection = shape.layout === "grid" ? shape.layoutGridDir || "row" : shape.layoutFlexDir || "row";
       row.layoutWrap = shape.layoutWrapType === "wrap";
-      const padding = record31(shape.layoutPadding), gap2 = record31(shape.layoutGap);
+      const padding = record32(shape.layoutPadding), gap2 = record32(shape.layoutGap);
       SIDES.forEach((side2, i) => {
         row[`layoutPad${side2}`] = num12(padding[`p${shape.layoutPaddingType === "simple" ? i % 2 + 1 : i + 1}`]);
       });
@@ -120652,10 +122274,10 @@ function importPenpotLayouts(boxes2, sourceIds, shapes2, options2 = {}) {
   for (const sourceId of sourceIds) {
     const shape = shapes2[sourceId];
     if (shape?.layout !== "grid") continue;
-    const cells = Object.values(record31(shape.layoutGridCells));
+    const cells = Object.values(record32(shape.layoutGridCells));
     const assigned = /* @__PURE__ */ new Set();
     for (const raw of cells) {
-      const cell2 = record31(raw), children2 = Array.isArray(cell2.shapes) ? cell2.shapes : [];
+      const cell2 = record32(raw), children2 = Array.isArray(cell2.shapes) ? cell2.shapes : [];
       if (!children2.length) {
         if (cell2.areaName || cell2.position === "manual" || cell2.position === "area") add4(sourceId, "penpot.layout.empty-cell", "Empty named or manually placed grid cells cannot be represented in this document.");
         continue;
@@ -120738,7 +122360,7 @@ function exportPenpotLayout(row, children2, tracks) {
   props.layoutGridCells = cells;
   return props;
 }
-var ROOT, SIDES, sizing, ppSizing, num12, record31;
+var ROOT, SIDES, sizing, ppSizing, num12, record32;
 var init_penpot_layout = __esm({
   "engine/src/penpot-layout.ts"() {
     "use strict";
@@ -120749,7 +122371,7 @@ var init_penpot_layout = __esm({
     sizing = (value2) => value2 === "auto" ? "hug" : value2 === "fill" ? "fill" : "fixed";
     ppSizing = (value2) => value2 === "hug" ? "auto" : value2 === "fill" ? "fill" : "fix";
     num12 = (value2, fallback = 0) => value2 == null || value2 === "" ? fallback : Number(value2);
-    record31 = (value2) => value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
+    record32 = (value2) => value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
   }
 });
 
@@ -123207,7 +124829,7 @@ function digitsOnly(text14) {
 function dateLike(text14) {
   const trimmed = text14.trim();
   if (/^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/.test(trimmed)) return true;
-  return MONTHS.test(trimmed) && /\d{1,4}/.test(trimmed);
+  return MONTHS2.test(trimmed) && /\d{1,4}/.test(trimmed);
 }
 function vectorFillCount(svg) {
   if (!svg) return 0;
@@ -124303,7 +125925,7 @@ function layoutUnitsOf(frame, hypotheses) {
   }
   return { units: units2, containers };
 }
-var DEFAULT_JITTER_TOLERANCE, FLATTENED_AREA_SHARE, ACCENT_CHROMA_FLOOR, LARGE_TEXT_PT, BACKGROUND_COVER_SHARE, MONTHS, MARK_GROUP_CLASSES, MARK_PART_CLASSES, MARK_MERGE_SHARE, MARK_ASPECT_SAME, LAYOUT_CONTENT_PICTURE, LAYOUT_TINY_SHAPE, LAYOUT_CONTAINER_MIN, LAYOUT_CONTAINER_MAX, CARD_CONTAINMENT, NOT_CONTENT, PICTURE_CLASSES;
+var DEFAULT_JITTER_TOLERANCE, FLATTENED_AREA_SHARE, ACCENT_CHROMA_FLOOR, LARGE_TEXT_PT, BACKGROUND_COVER_SHARE, MONTHS2, MARK_GROUP_CLASSES, MARK_PART_CLASSES, MARK_MERGE_SHARE, MARK_ASPECT_SAME, LAYOUT_CONTENT_PICTURE, LAYOUT_TINY_SHAPE, LAYOUT_CONTAINER_MIN, LAYOUT_CONTAINER_MAX, CARD_CONTAINMENT, NOT_CONTENT, PICTURE_CLASSES;
 var init_deck_census = __esm({
   "engine/src/deck-census.ts"() {
     "use strict";
@@ -124318,7 +125940,7 @@ var init_deck_census = __esm({
     ACCENT_CHROMA_FLOOR = 0.04;
     LARGE_TEXT_PT = 18;
     BACKGROUND_COVER_SHARE = 0.6;
-    MONTHS = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i;
+    MONTHS2 = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i;
     MARK_GROUP_CLASSES = /* @__PURE__ */ new Set([
       "logo-candidate",
       "known-logo"
@@ -124411,14 +126033,14 @@ function swatchesFromColors(colors) {
     return [swatch];
   });
 }
-function withoutRoleTokens(record66) {
-  return Object.fromEntries(Object.entries(record66 ?? {}).filter(([path]) => !path.startsWith("color.role.") && !path.startsWith("color.colourway.") && !path.startsWith("color.chrome.")));
+function withoutRoleTokens(record67) {
+  return Object.fromEntries(Object.entries(record67 ?? {}).filter(([path]) => !path.startsWith("color.role.") && !path.startsWith("color.colourway.") && !path.startsWith("color.chrome.")));
 }
-function sortedRecord(record66) {
+function sortedRecord(record67) {
   const out = {};
-  if (!record66) return out;
-  for (const key2 of Object.keys(record66).sort(compareCodeUnits)) {
-    const value2 = record66[key2];
+  if (!record67) return out;
+  for (const key2 of Object.keys(record67).sort(compareCodeUnits)) {
+    const value2 = record67[key2];
     if (typeof value2 === "string") out[key2] = value2;
   }
   return out;
@@ -124501,10 +126123,10 @@ function themeKey(theme, look3) {
   const lookColors = look3 && theme.id === "look" && look3.id === theme.lookId ? sortedRecord(look3.colors) : null;
   return JSON.stringify([theme.id, theme.mode ?? null, theme.remap.map((row) => [row.from, row.to]), theme.lookId ?? null, theme.flipDark === true, lookColors]);
 }
-function hexRecord(record66) {
+function hexRecord(record67) {
   const out = {};
-  for (const key2 of Object.keys(record66).sort(compareCodeUnits)) {
-    const value2 = record66[key2];
+  for (const key2 of Object.keys(record67).sort(compareCodeUnits)) {
+    const value2 = record67[key2];
     if (typeof value2 === "string" && /^#?[0-9a-fA-F]{3,8}$/.test(value2.trim())) out[key2] = value2;
   }
   return out;
@@ -125909,7 +127531,7 @@ function carryForward(previous2, source, census) {
   const usedMemory = /* @__PURE__ */ new Set();
   const claimed = /* @__PURE__ */ new Set();
   const recorded2 = /* @__PURE__ */ new Set();
-  const record66 = (objectId, row, carriedBy) => {
+  const record67 = (objectId, row, carriedBy) => {
     if (recorded2.has(objectId)) return;
     recorded2.add(objectId);
     const entry2 = {
@@ -125966,7 +127588,7 @@ function carryForward(previous2, source, census) {
         usedMemory.add(found.index);
         carried.add(same.object.id);
         claimed.add(same.object.id);
-        record66(same.object.id, object5, "exact");
+        record67(same.object.id, object5, "exact");
         out.push({ ...found.memory, carriedBy: "exact" });
         continue;
       }
@@ -125975,7 +127597,7 @@ function carryForward(previous2, source, census) {
         usedMemory.add(moved.index);
         carried.add(same.object.id);
         claimed.add(same.object.id);
-        record66(same.object.id, object5, "exact");
+        record67(same.object.id, object5, "exact");
         out.push({ ...moved.memory, fingerprint: same.object.fingerprint, carriedBy: "exact" });
         continue;
       }
@@ -125989,7 +127611,7 @@ function carryForward(previous2, source, census) {
           usedMemory.add(byMemory.index);
           carried.add(only.object.id);
           claimed.add(only.object.id);
-          record66(only.object.id, object5, "fingerprint");
+          record67(only.object.id, object5, "fingerprint");
           out.push({ ...byMemory.memory, carriedBy: "fingerprint" });
           continue;
         }
@@ -126001,7 +127623,7 @@ function carryForward(previous2, source, census) {
         for (const id5 of members2) {
           carried.add(id5);
           claimed.add(id5);
-          record66(id5, object5, "group");
+          record67(id5, object5, "group");
         }
         out.push({ ...byMemory.memory, carriedBy: "group" });
         continue;
@@ -126017,7 +127639,7 @@ function carryForward(previous2, source, census) {
       for (const id5 of members) {
         carried.add(id5);
         claimed.add(id5);
-        record66(id5, object5, "group");
+        record67(id5, object5, "group");
       }
       continue;
     }
@@ -138675,7 +140297,7 @@ function oklabToRgb01(L, a, b) {
 function photoLookHex8(hex4) {
   if (typeof hex4 !== "string") return null;
   const t = hex4.trim();
-  const six = HEX63.exec(t)?.[1] ?? HEX3.exec(t)?.[1]?.replace(/./g, (c) => c + c);
+  const six = HEX64.exec(t)?.[1] ?? HEX3.exec(t)?.[1]?.replace(/./g, (c) => c + c);
   if (!six) return null;
   const n7 = parseInt(six, 16);
   return [n7 >> 16 & 255, n7 >> 8 & 255, n7 & 255];
@@ -138902,7 +140524,7 @@ function photoLookPreviewTable(look3, count5 = 17) {
   }
   return out;
 }
-var PHOTO_LOOK_RECIPE, LINEAR_8, clamp0113, HEX63, HEX3, VARIANT_KEYS, LCACHE_SIZE;
+var PHOTO_LOOK_RECIPE, LINEAR_8, clamp0113, HEX64, HEX3, VARIANT_KEYS, LCACHE_SIZE;
 var init_photo_look = __esm({
   "engine/src/photo-look.ts"() {
     "use strict";
@@ -138910,7 +140532,7 @@ var init_photo_look = __esm({
     PHOTO_LOOK_RECIPE = "photo-look-v1";
     LINEAR_8 = null;
     clamp0113 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
-    HEX63 = /^#([0-9a-f]{6})$/i;
+    HEX64 = /^#([0-9a-f]{6})$/i;
     HEX3 = /^#([0-9a-f]{3})$/i;
     VARIANT_KEYS = ["stops", "shadow", "mid", "highlight", "amount", "contrast", "lightness", "lut", "previewBg"];
     LCACHE_SIZE = 1 << 16;
@@ -139626,10 +141248,10 @@ function withPreviewLink(text14, slot, ref2) {
   const slots = [...kept2.map((entry2) => [entry2.slot, entry2.ref]), [slot, plain]].slice(-PREVIEW_LINK_ENTRIES);
   return JSON.stringify({ v: 1, slots });
 }
-function mayHaveLostPicture(record66) {
-  if (!record66 || readPreviewRef(record66.preview)) return false;
-  if (typeof record66.thumb === "string" && record66.thumb) return false;
-  return typeof record66.formatVersion !== "number" || record66.formatVersion < 5;
+function mayHaveLostPicture(record67) {
+  if (!record67 || readPreviewRef(record67.preview)) return false;
+  if (typeof record67.thumb === "string" && record67.thumb) return false;
+  return typeof record67.formatVersion !== "number" || record67.formatVersion < 5;
 }
 var PREVIEW_TYPES, PREVIEW_ROUTES, PREVIEW_MAX_BYTES, MAX_SIDE, HEX32, PREVIEW_LINK_ENTRIES;
 var init_session_preview = __esm({
@@ -139649,8 +141271,8 @@ var init_session_preview = __esm({
 function sessionVersionStamp() {
   return { formatVersion: SESSION_FORMAT_VERSION, engineVersion: ENGINE_VERSION };
 }
-function sessionRightsDecisions(record66) {
-  const raw = record66?.rightsDecisions;
+function sessionRightsDecisions(record67) {
+  const raw = record67?.rightsDecisions;
   if (!Array.isArray(raw)) return null;
   const out = /* @__PURE__ */ new Map();
   for (const entry2 of raw.slice(0, 200)) {
@@ -139667,25 +141289,25 @@ function sessionRightsDecisions(record66) {
   }
   return out.size ? [...out.values()] : null;
 }
-function sessionEmojiStamp(record66) {
-  const stamp3 = record66?.emoji;
+function sessionEmojiStamp(record67) {
+  const stamp3 = record67?.emoji;
   if (!stamp3 || typeof stamp3 !== "object") return null;
   const { emoji, emojifx, emojistyle } = stamp3;
   if (typeof emoji !== "string" || !emoji.trim()) return null;
   return { emoji: emoji.trim(), emojifx: typeof emojifx === "string" ? emojifx.trim() : "", ...typeof emojistyle === "string" ? { emojistyle } : {} };
 }
-function sessionPreviewRef(record66) {
-  return readPreviewRef(record66?.preview);
+function sessionPreviewRef(record67) {
+  return readPreviewRef(record67?.preview);
 }
-function migrateSessionRecord(record66, log) {
-  if (!record66 || typeof record66 !== "object") return null;
-  const data = record66.data;
+function migrateSessionRecord(record67, log) {
+  if (!record67 || typeof record67 !== "object") return null;
+  const data = record67.data;
   if (data == null || typeof data !== "object") return null;
-  const raw = record66.formatVersion;
+  const raw = record67.formatVersion;
   const fromVersion = typeof raw === "number" && Number.isFinite(raw) ? raw : 0;
   if (fromVersion > SESSION_READER_VERSION) {
     log?.("warn", "saved session was written by a newer version of the app - reading it as-is", {
-      slot: record66.slot,
+      slot: record67.slot,
       recordFormatVersion: fromVersion,
       readerFormatVersion: SESSION_READER_VERSION
     });
@@ -141165,7 +142787,7 @@ function compareStructure(before, after, options2, budget3) {
     const { a, b, left, right } = queue2.pop();
     if (a === b && (a === null || typeof a !== "object")) continue;
     const arrays = Array.isArray(a) && Array.isArray(b);
-    if (arrays || record32(a) && record32(b)) {
+    if (arrays || record33(a) && record33(b)) {
       if (seenA.has(a) || seenB.has(b)) {
         budget3.limit("Repeated or cyclic object references were not compared.");
         continue;
@@ -141190,7 +142812,7 @@ function compareStructure(before, after, options2, budget3) {
           const map = /* @__PURE__ */ new Map();
           for (let i = 0; i < items2.length; i++) {
             const item2 = items2[i];
-            if (!record32(item2) || typeof item2.id !== "string" || map.has(item2.id)) return null;
+            if (!record33(item2) || typeof item2.id !== "string" || map.has(item2.id)) return null;
             map.set(item2.id, i);
           }
           return map;
@@ -141222,7 +142844,7 @@ function compareStructure(before, after, options2, budget3) {
         else queue2.push({ a: ar[key2], b: br[key2], left: lp, right: rp });
       }
     } else {
-      if ([a, b].some((v) => typeof v === "function" || typeof v === "symbol" || v && typeof v === "object" && !Array.isArray(v) && !record32(v))) {
+      if ([a, b].some((v) => typeof v === "function" || typeof v === "symbol" || v && typeof v === "object" && !Array.isArray(v) && !record33(v))) {
         budget3.limit("Only plain structured data is supported.");
         continue;
       }
@@ -141230,12 +142852,12 @@ function compareStructure(before, after, options2, budget3) {
     }
   }
 }
-var record32;
+var record33;
 var init_compare_structure = __esm({
   "engine/src/compare-structure.ts"() {
     "use strict";
     init_compare_budget();
-    record32 = (value2) => !!value2 && typeof value2 === "object" && (Object.getPrototypeOf(value2) === Object.prototype || Object.getPrototypeOf(value2) === null);
+    record33 = (value2) => !!value2 && typeof value2 === "object" && (Object.getPrototypeOf(value2) === Object.prototype || Object.getPrototypeOf(value2) === null);
   }
 });
 
@@ -143218,11 +144840,11 @@ function learningLinkAllowed(href) {
 }
 function validLearningRichText(value2) {
   let count5 = 0, size = 0;
-  const record66 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const record67 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   const keys2 = (v, allowed) => Object.keys(v).every((k) => allowed.includes(k));
   const blocks = ["paragraph", "heading", "bulletList", "orderedList", "blockquote"];
   const visit2 = (v, parent, depth) => {
-    if (!record66(v) || ++count5 > 1e4 || depth > 12 || !keys2(v, ["type", "attrs", "content", "marks", "text"]))
+    if (!record67(v) || ++count5 > 1e4 || depth > 12 || !keys2(v, ["type", "attrs", "content", "marks", "text"]))
       return false;
     const type = String(v.type);
     const allowed = parent === "" ? ["doc"] : ["paragraph", "heading"].includes(parent) ? ["text", "hardBreak"] : ["bulletList", "orderedList"].includes(parent) ? ["listItem"] : blocks;
@@ -143234,7 +144856,7 @@ function validLearningRichText(value2) {
       if (size > 1e5) return false;
     }
     if (v.attrs !== void 0) {
-      if (!record66(v.attrs)) return false;
+      if (!record67(v.attrs)) return false;
       if (type === "heading") {
         if (!keys2(v.attrs, ["level"]) || v.attrs.level !== 2 && v.attrs.level !== 3) return false;
       } else if (type === "orderedList") {
@@ -143247,16 +144869,16 @@ function validLearningRichText(value2) {
         return false;
       const seen = /* @__PURE__ */ new Set();
       for (const mark of v.marks) {
-        if (!record66(mark) || !keys2(mark, ["type", "attrs"]) || !["bold", "italic", "underline", "code", "link"].includes(String(mark.type)) || seen.has(mark.type))
+        if (!record67(mark) || !keys2(mark, ["type", "attrs"]) || !["bold", "italic", "underline", "code", "link"].includes(String(mark.type)) || seen.has(mark.type))
           return false;
         seen.add(mark.type);
         if (mark.type === "link") {
-          if (!record66(mark.attrs) || !keys2(mark.attrs, ["href", "target", "rel", "class"]) || typeof mark.attrs.href !== "string" || !learningLinkAllowed(mark.attrs.href))
+          if (!record67(mark.attrs) || !keys2(mark.attrs, ["href", "target", "rel", "class"]) || typeof mark.attrs.href !== "string" || !learningLinkAllowed(mark.attrs.href))
             return false;
           for (const k of ["target", "rel", "class"])
             if (mark.attrs[k] !== void 0 && mark.attrs[k] !== null && typeof mark.attrs[k] !== "string")
               return false;
-        } else if (mark.attrs !== void 0 && (!record66(mark.attrs) || Object.keys(mark.attrs).length))
+        } else if (mark.attrs !== void 0 && (!record67(mark.attrs) || Object.keys(mark.attrs).length))
           return false;
       }
     }
@@ -143296,7 +144918,7 @@ var init_authoring = __esm({
 });
 
 // engine/src/learning/module.ts
-function record33(v) {
+function record34(v) {
   return !!v && typeof v === "object" && !Array.isArray(v);
 }
 function text9(v, max = LEARNING_LIMITS.text) {
@@ -143324,7 +144946,7 @@ function parseLearningModule(value2) {
   const bad = () => {
     throw new Error("This learning module is invalid or uses an unsupported version.");
   };
-  if (!record33(value2) || ![1, 2].includes(Number(value2.schemaVersion)) || typeof value2.schemaVersion !== "number" || !id4(value2.id) || !Number.isSafeInteger(value2.revision) || Number(value2.revision) < 1)
+  if (!record34(value2) || ![1, 2].includes(Number(value2.schemaVersion)) || typeof value2.schemaVersion !== "number" || !id4(value2.id) || !Number.isSafeInteger(value2.revision) || Number(value2.revision) < 1)
     return bad();
   if (!keys(
     value2,
@@ -143344,17 +144966,17 @@ function parseLearningModule(value2) {
   };
   const sections = /* @__PURE__ */ new Set();
   for (const section of value2.sections) {
-    if (!record33(section) || !unique3(section.id) || !text9(section.title, 500) || !keys(section, "id title"))
+    if (!record34(section) || !unique3(section.id) || !text9(section.title, 500) || !keys(section, "id title"))
       return bad();
     sections.add(String(section.id));
   }
   let blocks = 0;
   for (const lesson of value2.lessons) {
-    if (!record33(lesson) || !unique3(lesson.id) || !text9(lesson.title, 500) || typeof lesson.required !== "boolean" || !Array.isArray(lesson.blocks) || !keys(lesson, "id title required sectionId blocks"))
+    if (!record34(lesson) || !unique3(lesson.id) || !text9(lesson.title, 500) || typeof lesson.required !== "boolean" || !Array.isArray(lesson.blocks) || !keys(lesson, "id title required sectionId blocks"))
       return bad();
     if (lesson.sectionId !== void 0 && !sections.has(String(lesson.sectionId))) return bad();
     for (const block of lesson.blocks) {
-      if (++blocks > LEARNING_LIMITS.blocks || !record33(block) || !unique3(block.id) || !kinds.has(String(block.kind)) || !keys(block, "id kind text richText quiz description decorative transcript captions source"))
+      if (++blocks > LEARNING_LIMITS.blocks || !record34(block) || !unique3(block.id) || !kinds.has(String(block.kind)) || !keys(block, "id kind text richText quiz description decorative transcript captions source"))
         return bad();
       if (value2.schemaVersion === 1 && (block.richText !== void 0 || block.quiz !== void 0 || block.kind === "quiz"))
         return bad();
@@ -143369,12 +144991,12 @@ function parseLearningModule(value2) {
       if (block.decorative !== void 0 && typeof block.decorative !== "boolean") return bad();
       if (block.source !== void 0) {
         const s = block.source;
-        if (!record33(s) || !["asset", "session"].includes(String(s.kind)) || !keys(s, "kind asset slot toolId toolVersion values capturedAt pageIds motion"))
+        if (!record34(s) || !["asset", "session"].includes(String(s.kind)) || !keys(s, "kind asset slot toolId toolVersion values capturedAt pageIds motion"))
           return bad();
-        if (s.kind === "session" && (s.slot !== void 0 && !text9(s.slot, 500) || !id4(s.toolId) || !record33(s.values)))
+        if (s.kind === "session" && (s.slot !== void 0 && !text9(s.slot, 500) || !id4(s.toolId) || !record34(s.values)))
           return bad();
         if (s.kind === "asset") {
-          if (!record33(s.asset) || !text9(s.asset.id, 2e3) || !text9(s.asset.format, 40) || typeof s.asset.url !== "string" || !assetTypes.has(String(s.asset.type)) || !["library", "user", "remote"].includes(String(s.asset.source)))
+          if (!record34(s.asset) || !text9(s.asset.id, 2e3) || !text9(s.asset.format, 40) || typeof s.asset.url !== "string" || !assetTypes.has(String(s.asset.type)) || !["library", "user", "remote"].includes(String(s.asset.source)))
             return bad();
         }
         if (s.toolVersion !== void 0 && !text9(s.toolVersion, 100)) return bad();
@@ -143790,10 +145412,10 @@ function compileDesignTool(definition, renderer, assets = {}) {
   for (const variant of definition.variants)
     if (variant.textDocument) parseTextDocument(variant.textDocument);
   const dynamic = definition.variants.some(
-    (variant) => variant.boxes.some((box4) => box4.layout === "flex" || box4.layout === "grid")
+    (variant) => variant.boxes.some((box4) => box4.layout === "flex" || box4.layout === "grid" || box4.layout === "lockup")
   );
   for (const variant of definition.variants)
-    if (variant.boxes.some((box4) => box4.layout === "flex" || box4.layout === "grid")) {
+    if (variant.boxes.some((box4) => box4.layout === "flex" || box4.layout === "grid" || box4.layout === "lockup")) {
       const issues = validateDesignLayout(variant.boxes, variant.layoutTracks || []);
       if (issues.length) throw new Error(issues.map((f) => f.message).join("\n"));
     }
@@ -144090,7 +145712,7 @@ function onInput(ctx){return sourceRun('onInput',ctx);}
 });
 
 // engine/src/studio3d-camera-path.ts
-function record34(value2) {
+function record35(value2) {
   return value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
 }
 function studioRestPose(scene) {
@@ -144238,7 +145860,7 @@ function studioCameraPreset(kind, view, amount = 1) {
   }
 }
 function studioCameraKeyFromView(values) {
-  const camera = record34(values.camera), target2 = record34(values.target);
+  const camera = record35(values.camera), target2 = record35(values.target);
   return {
     azimuth: num14(camera.azimuth, 25),
     elevation: num14(camera.elevation, 14),
@@ -144274,7 +145896,7 @@ function studioCameraFromKey(values, which) {
   const wanted = typeof which === "string" ? which.trim().toLowerCase() : "";
   const key2 = typeof which === "number" ? rows3[which] : wanted ? rows3.find((row) => studioCameraKeyName(row).toLowerCase() === wanted) : void 0;
   if (!key2) throw new Error("That camera key does not exist.");
-  const target2 = record34(values.target);
+  const target2 = record35(values.target);
   return [
     {
       id: "camera",
@@ -144351,7 +145973,7 @@ var init_studio3d_camera_path = __esm({
 });
 
 // engine/src/studio3d-arrangement.ts
-function record35(value2) {
+function record36(value2) {
   return value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
 }
 function studioArrangementRows(values) {
@@ -144359,7 +145981,7 @@ function studioArrangementRows(values) {
     throw new Error("Add at least one object to the arrangement.");
   if (values.objects.length > STUDIO_ARRANGEMENT_LIMIT)
     throw new Error(`Use up to ${STUDIO_ARRANGEMENT_LIMIT} objects in one arrangement.`);
-  return values.objects.map(record35);
+  return values.objects.map(record36);
 }
 function studioObjectId(row, index2, taken) {
   const authored = String(row.id ?? "").trim().toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -144450,7 +146072,7 @@ var init_studio3d_arrangement = __esm({
 });
 
 // engine/src/studio3d-collection.ts
-function record36(value2) {
+function record37(value2) {
   return value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
 }
 function number6(value2, fallback, min, max) {
@@ -144462,7 +146084,7 @@ function items(values) {
     throw new Error("Add at least one item to the collection.");
   if (values.subjects.length > STUDIO_COLLECTION_LIMIT)
     throw new Error(`Use up to ${STUDIO_COLLECTION_LIMIT} items in one collection.`);
-  return values.subjects.map(record36);
+  return values.subjects.map(record37);
 }
 function subjectIds(rows3) {
   const taken = /* @__PURE__ */ new Set();
@@ -144486,7 +146108,7 @@ function itemValues2(values, item2) {
   const kind = item2.kind === "model" ? "model" : item2.kind === "primitive" ? "primitive" : item2.kind === "text" ? "text" : "artwork";
   const scale = number6(item2.scale, 1, 0.5, 2);
   const offsetX = number6(item2.offsetX, 0, -5, 5), offsetY = number6(item2.offsetY, 0, -5, 5);
-  const transform2 = record36(values.transform), position = record36(values.position);
+  const transform2 = record37(values.transform), position = record37(values.position);
   const corrections = {};
   if (scale !== 1)
     corrections.transform = { ...transform2, scale: number6(transform2.scale, 1, 0.1, 5) * scale };
@@ -144496,7 +146118,7 @@ function itemValues2(values, item2) {
       y: number6(position.y, 0.1, -5, 5) + offsetY,
       z: number6(position.z, 0, -5, 5)
     };
-  const camera = record36(values.camera);
+  const camera = record37(values.camera);
   const framing = { ...camera };
   if (enabled2(item2.ownFraming))
     for (const key2 of ["azimuth", "elevation", "fov", "zoom", "panX", "panY", "panZ"]) {
@@ -144573,7 +146195,7 @@ function studioFocusEdit(values, distance4) {
   });
 }
 function studioCollectionSize(values) {
-  const size = record36(values.collectionSize);
+  const size = record37(values.collectionSize);
   const edge = (value2) => {
     const n7 = Number(value2);
     return Math.max(64, Math.min(4096, Number.isFinite(n7) && n7 > 0 ? Math.round(n7) : 1024));
@@ -144820,7 +146442,7 @@ var init_studio3d_motion = __esm({
 });
 
 // engine/src/studio3d.ts
-function record37(value2) {
+function record38(value2) {
   return value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
 }
 function number7(value2, fallback, min, max) {
@@ -144839,15 +146461,15 @@ function enabled3(value2, fallback = false) {
   return fallback;
 }
 function vector(value2, keys2, defaults2, limit3) {
-  const v = record37(value2);
+  const v = record38(value2);
   return keys2.map((key2, i) => number7(v[key2], defaults2[i], -limit3, limit3));
 }
 function asset(value2) {
-  const v = record37(value2);
+  const v = record38(value2);
   return {
     id: String(v.id || ""),
     url: typeof v.url === "string" ? v.url : "",
-    name: String(v.name || v.filename || record37(v.meta).name || v.url || ""),
+    name: String(v.name || v.filename || record38(v.meta).name || v.url || ""),
     format: String(v.format || "").toLowerCase()
   };
 }
@@ -144971,9 +146593,9 @@ function arrangementObjects(v) {
   });
 }
 function buildStudioScene(input) {
-  const wrapper = record37(input);
+  const wrapper = record38(input);
   if (wrapper.version !== 1) throw new Error("This studio recipe version is not supported.");
-  const v = studioActiveValues(record37(wrapper.values));
+  const v = studioActiveValues(record38(wrapper.values));
   const arrangement = v.source === "arrangement";
   const objects = arrangement ? arrangementObjects(v) : [];
   if (arrangement && !objects.some((object5) => object5.visible && !object5.pending))
@@ -145000,7 +146622,7 @@ function buildStudioScene(input) {
     ["soft", "dramatic", "electric", "warm", "custom"],
     "dramatic"
   );
-  const drama = number7(v.drama, 0.7, 0, 1), light = record37(v.lightLevels);
+  const drama = number7(v.drama, 0.7, 0, 1), light = record38(v.lightLevels);
   const intensity = number7(light.key, 2.5, 0, 20), fill2 = number7(light.fill, 0.7, 0, 20), rim = number7(light.rim, 3, 0, 20);
   const softness = number7(v.softness, 1.5, 0, 5);
   const placed2 = (role) => vector(v[`${role}Position`], ["x", "y", "z"], STUDIO_PRESET_LIGHT_POSITIONS[role], 30);
@@ -145048,7 +146670,7 @@ function buildStudioScene(input) {
       throw new Error("Add at least one light to the custom studio.");
     if (v.lights.length > 8) throw new Error("A studio supports up to eight lights.");
     lights = v.lights.map((row, i) => {
-      const l = record37(row);
+      const l = record38(row);
       const kind2 = choice2(l.kind, ["directional", "point", "spot", "area"], "directional");
       return {
         id: `light-${i + 1}`,
@@ -145061,7 +146683,7 @@ function buildStudioScene(input) {
       };
     });
   }
-  const camera = record37(v.camera), shape = record37(v.shape), transform2 = record37(v.transform), target2 = record37(v.target);
+  const camera = record38(v.camera), shape = record38(v.shape), transform2 = record38(v.transform), target2 = record38(v.target);
   const backdrop = asset(v.backdropImage);
   const background = color2(v.background, secondary);
   const environmentKind = choice2(
@@ -145079,7 +146701,7 @@ function buildStudioScene(input) {
   if (rows3.length > 32) throw new Error("A studio supports up to 32 material overrides.");
   const seen = /* @__PURE__ */ new Set();
   const overrides = rows3.map((row, i) => {
-    const m2 = record37(row), slot = String(m2.slot || i + 1).trim();
+    const m2 = record38(row), slot = String(m2.slot || i + 1).trim();
     if (seen.has(slot)) throw new Error(`Material slot ${slot} has more than one override.`);
     seen.add(slot);
     const finish3 = typeof m2.finish === "string" && FINISHES.includes(m2.finish) ? m2.finish : void 0;
@@ -145224,7 +146846,7 @@ function cameraKeys(v) {
   if (rows3.length > STUDIO_CAMERA_KEY_LIMIT)
     throw new Error(`A camera path holds up to ${STUDIO_CAMERA_KEY_LIMIT} keys.`);
   return rows3.map((row, i) => {
-    const k = record37(row);
+    const k = record38(row);
     const name = String(k.name || "").trim().slice(0, STUDIO_CAMERA_KEY_NAME_LIMIT);
     return {
       ...name ? { name } : {},
@@ -145316,7 +146938,7 @@ function studioKeyField(key2) {
   const dot = key2.indexOf(".");
   return dot < 0 ? null : key2.slice(dot + 1);
 }
-function record38(value2) {
+function record39(value2) {
   return value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
 }
 function clone4(value2) {
@@ -145331,9 +146953,9 @@ function studioLookOf(values) {
       if (values[id5] !== void 0) look3[id5] = clone4(values[id5]);
       continue;
     }
-    const from = record38(values[id5]);
+    const from = record39(values[id5]);
     if (from[field3] === void 0) continue;
-    const into = record38(look3[id5]);
+    const into = record39(look3[id5]);
     into[field3] = clone4(from[field3]);
     look3[id5] = into;
   }
@@ -145350,9 +146972,9 @@ function studioApplyLook(values, look3, overrides = []) {
       if (look3[id5] !== void 0) next2[id5] = clone4(look3[id5]);
       continue;
     }
-    const from = record38(look3[id5]);
+    const from = record39(look3[id5]);
     if (from[field3] === void 0) continue;
-    next2[id5] = { ...record38(next2[id5]), [field3]: clone4(from[field3]) };
+    next2[id5] = { ...record39(next2[id5]), [field3]: clone4(from[field3]) };
   }
   return next2;
 }
@@ -145538,7 +147160,7 @@ function summarizeBrandStyles(mode3, rows3, sampled = 0, truncated = false) {
   const entries = Array.isArray(rows3) ? rows3 : [];
   const values = /* @__PURE__ */ new Map();
   for (const row of entries.slice(0, 2400)) {
-    if (!record39(row) || typeof row.property !== "string" || !properties.has(row.property) || typeof row.value !== "string") continue;
+    if (!record40(row) || typeof row.property !== "string" || !properties.has(row.property) || typeof row.value !== "string") continue;
     const value2 = row.value.trim().replace(/\s+/g, " ");
     if (!value2 || value2.length > 160 || /[<>{};\\]|url\s*\(|var\s*\(/i.test(value2)) continue;
     const property4 = row.property;
@@ -145561,13 +147183,13 @@ function summarizeBrandStyles(mode3, rows3, sampled = 0, truncated = false) {
   };
 }
 function readBrandStyleEvidence(value2) {
-  if (!record39(value2) || value2.version !== 1 || value2.mode !== "computed" && value2.mode !== "declared") return null;
+  if (!record40(value2) || value2.version !== 1 || value2.mode !== "computed" && value2.mode !== "declared") return null;
   const evidence = summarizeBrandStyles(value2.mode, value2.values, typeof value2.sampled === "number" ? value2.sampled : 0, value2.truncated === true);
   const viewport = value2.viewport;
-  if (record39(viewport) && typeof viewport.width === "number" && typeof viewport.height === "number" && Number.isFinite(viewport.width) && Number.isFinite(viewport.height) && viewport.width > 0 && viewport.width < 1e5 && viewport.height > 0 && viewport.height < 1e5 && (viewport.scheme === "light" || viewport.scheme === "dark")) evidence.viewport = { width: viewport.width, height: viewport.height, scheme: viewport.scheme };
+  if (record40(viewport) && typeof viewport.width === "number" && typeof viewport.height === "number" && Number.isFinite(viewport.width) && Number.isFinite(viewport.height) && viewport.width > 0 && viewport.width < 1e5 && viewport.height > 0 && viewport.height < 1e5 && (viewport.scheme === "light" || viewport.scheme === "dark")) evidence.viewport = { width: viewport.width, height: viewport.height, scheme: viewport.scheme };
   return evidence;
 }
-var BRAND_STYLE_PROPERTIES, properties, record39;
+var BRAND_STYLE_PROPERTIES, properties, record40;
 var init_brand_evidence = __esm({
   "engine/src/brand-evidence.ts"() {
     "use strict";
@@ -145585,17 +147207,17 @@ var init_brand_evidence = __esm({
       "border-top-left-radius"
     ];
     properties = new Set(BRAND_STYLE_PROPERTIES);
-    record39 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record40 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   }
 });
 
 // engine/src/brand-context.ts
 function brandContext(doc, opts = {}) {
   const tokens3 = createTokenSet(doc, { theme: opts.theme });
-  const raw = record40(doc) ? doc : {};
-  const extensions3 = record40(raw.$extensions) ? raw.$extensions : {};
-  const vendor = record40(extensions3[TOKEN_EXT]) ? extensions3[TOKEN_EXT] : {};
-  const reference3 = record40(vendor.reference) ? vendor.reference : {};
+  const raw = record41(doc) ? doc : {};
+  const extensions3 = record41(raw.$extensions) ? raw.$extensions : {};
+  const vendor = record41(extensions3[TOKEN_EXT]) ? extensions3[TOKEN_EXT] : {};
+  const reference3 = record41(vendor.reference) ? vendor.reference : {};
   const entries = tokens3.query();
   const colors = tokens3.colors().map((c) => ({
     path: c.path,
@@ -145647,12 +147269,12 @@ function brandContext(doc, opts = {}) {
   };
 }
 function contextTokens(value2) {
-  if (!record40(value2)) return value2;
+  if (!record41(value2)) return value2;
   if (value2.format === "lolly-design-context") return value2.version === 1 ? value2.tokens : null;
   if (value2.format === "lolly-reference") return value2.version === 1 ? value2.proposedTokens : null;
   return value2;
 }
-var record40, text10;
+var record41, text10;
 var init_brand_context = __esm({
   "engine/src/brand-context.ts"() {
     "use strict";
@@ -145660,7 +147282,7 @@ var init_brand_context = __esm({
     init_tokens2();
     init_design_system();
     init_brand_evidence();
-    record40 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record41 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     text10 = (v, limit3 = 180) => typeof v === "string" && v.trim() ? v.trim().slice(0, limit3) : void 0;
   }
 });
@@ -145678,7 +147300,7 @@ function askedFamily(row, tokens3) {
 function brandCheckFontFamilies(boxes2, doc, opts = {}) {
   const tokens3 = createTokenSet(doc, opts);
   const out = /* @__PURE__ */ new Map();
-  for (const row of (Array.isArray(boxes2) ? boxes2.filter(record41) : []).slice(0, 5e3)) {
+  for (const row of (Array.isArray(boxes2) ? boxes2.filter(record42) : []).slice(0, 5e3)) {
     if (row.hidden === true || row.hidden === "true" || !row.text) continue;
     const family = askedFamily(row, tokens3);
     if (family && !out.has(family.toLowerCase())) out.set(family.toLowerCase(), family);
@@ -145695,7 +147317,7 @@ function checkBrandDesign(boxes2, doc, opts = {}) {
     return !!parsed && parsed.alpha > 0;
   });
   const allowedFonts = new Set(context.fonts.flatMap((f) => families(f.value)));
-  const allowedAssets = /* @__PURE__ */ new Set([...context.assets.map((a) => a.id), ...allMemberMarkIds(doc)]);
+  const allowedAssets = /* @__PURE__ */ new Set([...context.assets.map((a) => a.id), ...allMemberMarkIds(doc), ...allRelationMarkIds(doc)]);
   const catalogAssets2 = new Set(Array.isArray(opts.assets) ? opts.assets.filter((id5) => typeof id5 === "string") : []);
   const guestColours = new Set((Array.isArray(opts.guest?.colours) ? opts.guest.colours : []).map((c) => {
     const p = parseColor(String(c));
@@ -145717,7 +147339,7 @@ function checkBrandDesign(boxes2, doc, opts = {}) {
     }).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
     return seconds3.find((second) => deltaEOk(raw, second.hex) < 1e-6) ?? null;
   };
-  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record41) : [];
+  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record42) : [];
   if (!Array.isArray(boxes2)) findings.push({ id: "brand.document", kind: "coverage", status: "unknown", label: "No readable composition." });
   const counts = /* @__PURE__ */ new Map();
   for (const row of rows3) if (typeof row.id === "string") counts.set(row.id, (counts.get(row.id) ?? 0) + 1);
@@ -145743,7 +147365,7 @@ function checkBrandDesign(boxes2, doc, opts = {}) {
       if (field3 === "fg" && !row.text) continue;
       const raw = valueText2(row[field3]);
       if (!raw || raw === "transparent" || raw === "none") continue;
-      const path = aliasPath(raw) ?? (record41(row[field3]) ? valueText2(row[field3]).replace(/^\{|\}$/g, "") : null);
+      const path = aliasPath(raw) ?? (record42(row[field3]) ? valueText2(row[field3]).replace(/^\{|\}$/g, "") : null);
       if (path) {
         if (!tokens3.has(path) || tokens3.get(path)?.type !== "color" || !parseColor(String(tokens3.resolve(path)))) add4(field3, "reference", "unknown", raw);
         else checked2.colors++;
@@ -145818,8 +147440,8 @@ function checkBrandDesign(boxes2, doc, opts = {}) {
         });
       }
     }
-    const image = valueText2(row.image) || (record41(row.image) && typeof row.image.id === "string" ? row.image.id : "");
-    const upload = image.startsWith("user/") || record41(row.image) && row.image.source === "user";
+    const image = valueText2(row.image) || (record42(row.image) && typeof row.image.id === "string" ? row.image.id : "");
+    const upload = image.startsWith("user/") || record42(row.image) && row.image.source === "user";
     if (image && upload) {
       uploads++;
       const look3 = parseTreatedAssetId(image).treatment;
@@ -145853,13 +147475,13 @@ function checkBrandDesign(boxes2, doc, opts = {}) {
 }
 function applyBrandFix(boxes2, fix) {
   if (!Array.isArray(boxes2) || !["bg", "fg", "stroke", "font"].includes(fix.field)) return null;
-  const matches3 = boxes2.filter((row) => record41(row) && row.id === fix.layerId);
+  const matches3 = boxes2.filter((row) => record42(row) && row.id === fix.layerId);
   if (matches3.length !== 1) return null;
   const target2 = matches3[0];
   if (target2.locked === true || target2.locked === "true" || JSON.stringify(target2[fix.field]) !== JSON.stringify(fix.before)) return null;
   return boxes2.map((row) => row === target2 ? { ...row, [fix.field]: fix.after } : row);
 }
-var record41, valueText2, families, GENERIC_FAMILY;
+var record42, valueText2, families, GENERIC_FAMILY;
 var init_brand_check = __esm({
   "engine/src/brand-check.ts"() {
     "use strict";
@@ -145873,510 +147495,10 @@ var init_brand_check = __esm({
     init_brand_members();
     init_icon_theme();
     init_font_assets();
-    record41 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-    valueText2 = (v) => typeof v === "string" ? v : record41(v) && typeof v.ref === "string" ? v.ref : "";
+    record42 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    valueText2 = (v) => typeof v === "string" ? v : record42(v) && typeof v.ref === "string" ? v.ref : "";
     families = (v) => (Array.isArray(v) ? v : [v]).flatMap((value2) => typeof value2 === "string" ? value2.split(",").map((name) => name.replace(/["']/g, "").trim().toLowerCase()).filter(Boolean) : []);
     GENERIC_FAMILY = /^(?:serif|sans-serif|monospace|cursive|fantasy|system-ui|math|emoji|fangsong|ui-[a-z-]+|inherit|initial|unset|-.*)$/i;
-  }
-});
-
-// packages/core/schema/partner-kit-v1.schema.json
-var partner_kit_v1_schema_default;
-var init_partner_kit_v1_schema = __esm({
-  "packages/core/schema/partner-kit-v1.schema.json"() {
-    partner_kit_v1_schema_default = {
-      $schema: "http://json-schema.org/draft-07/schema#",
-      title: "Partner kit v1",
-      description: "A partner company's logos, colours and placement rules, carried as a guest in the lead brand's work. No fonts, no themes and no token document.",
-      type: "object",
-      additionalProperties: false,
-      required: [
-        "schemaVersion",
-        "id",
-        "label",
-        "logos",
-        "colours"
-      ],
-      properties: {
-        schemaVersion: {
-          const: 1
-        },
-        id: {
-          type: "string",
-          pattern: "^[a-z0-9][a-z0-9-]{0,63}$"
-        },
-        label: {
-          type: "string",
-          minLength: 1,
-          maxLength: 120
-        },
-        logos: {
-          type: "object",
-          additionalProperties: false,
-          properties: {
-            light: {
-              type: "object",
-              additionalProperties: false,
-              required: [
-                "id",
-                "version"
-              ],
-              properties: {
-                id: {
-                  type: "string",
-                  minLength: 1,
-                  maxLength: 200,
-                  pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9_-]+){0,7}$"
-                },
-                version: {
-                  type: "integer",
-                  minimum: 1,
-                  maximum: 1e6
-                }
-              }
-            },
-            dark: {
-              type: "object",
-              additionalProperties: false,
-              required: [
-                "id",
-                "version"
-              ],
-              properties: {
-                id: {
-                  type: "string",
-                  minLength: 1,
-                  maxLength: 200,
-                  pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9_-]+){0,7}$"
-                },
-                version: {
-                  type: "integer",
-                  minimum: 1,
-                  maximum: 1e6
-                }
-              }
-            },
-            mark: {
-              type: "object",
-              additionalProperties: false,
-              required: [
-                "id",
-                "version"
-              ],
-              properties: {
-                id: {
-                  type: "string",
-                  minLength: 1,
-                  maxLength: 200,
-                  pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9_-]+){0,7}$"
-                },
-                version: {
-                  type: "integer",
-                  minimum: 1,
-                  maximum: 1e6
-                }
-              }
-            },
-            mono: {
-              type: "object",
-              additionalProperties: false,
-              required: [
-                "id",
-                "version"
-              ],
-              properties: {
-                id: {
-                  type: "string",
-                  minLength: 1,
-                  maxLength: 200,
-                  pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9_-]+){0,7}$"
-                },
-                version: {
-                  type: "integer",
-                  minimum: 1,
-                  maximum: 1e6
-                }
-              }
-            }
-          }
-        },
-        colours: {
-          type: "array",
-          maxItems: 12,
-          items: {
-            type: "object",
-            additionalProperties: false,
-            required: [
-              "role",
-              "name",
-              "value"
-            ],
-            properties: {
-              role: {
-                enum: [
-                  "primary",
-                  "secondary",
-                  "accent",
-                  "text",
-                  "surface"
-                ]
-              },
-              name: {
-                type: "string",
-                minLength: 1,
-                maxLength: 60
-              },
-              value: {
-                type: "string",
-                pattern: "^#[0-9A-Fa-f]{6}$"
-              }
-            }
-          }
-        },
-        rules: {
-          type: "object",
-          additionalProperties: false,
-          properties: {
-            clearSpace: {
-              type: "object",
-              additionalProperties: false,
-              required: [
-                "value",
-                "unit"
-              ],
-              properties: {
-                value: {
-                  type: "number",
-                  exclusiveMinimum: 0,
-                  maximum: 4
-                },
-                unit: {
-                  enum: [
-                    "mark-height"
-                  ]
-                }
-              }
-            },
-            minSize: {
-              type: "object",
-              additionalProperties: false,
-              minProperties: 1,
-              properties: {
-                px: {
-                  type: "number",
-                  exclusiveMinimum: 0,
-                  maximum: 1e4
-                },
-                mm: {
-                  type: "number",
-                  exclusiveMinimum: 0,
-                  maximum: 1e3
-                }
-              }
-            },
-            treatments: {
-              type: "array",
-              minItems: 1,
-              maxItems: 4,
-              uniqueItems: true,
-              items: {
-                enum: [
-                  "colour",
-                  "mono",
-                  "reverse",
-                  "on-photo"
-                ]
-              }
-            }
-          }
-        },
-        skills: {
-          type: "array",
-          maxItems: 16,
-          uniqueItems: true,
-          items: {
-            type: "string",
-            minLength: 1,
-            maxLength: 160
-          }
-        },
-        source: {
-          type: "object",
-          additionalProperties: false,
-          required: [
-            "kind"
-          ],
-          properties: {
-            kind: {
-              enum: [
-                "tokens",
-                "lolly",
-                "logos",
-                "manual",
-                "brand-page"
-              ]
-            },
-            reference: {
-              type: "string",
-              minLength: 1,
-              maxLength: 200
-            },
-            revision: {
-              type: "string",
-              minLength: 1,
-              maxLength: 256
-            }
-          }
-        },
-        short: {
-          type: "string",
-          minLength: 1,
-          maxLength: 120
-        },
-        usage: {
-          type: "object",
-          additionalProperties: false,
-          properties: {
-            statement: {
-              type: "string",
-              maxLength: 8e3
-            },
-            contact: {
-              type: "string",
-              maxLength: 400
-            },
-            url: {
-              type: "string",
-              pattern: "^https?://",
-              maxLength: 2e3
-            }
-          }
-        }
-      }
-    };
-  }
-});
-
-// engine/src/partner-kit.ts
-import Ajv10 from "ajv";
-function schemaValidator5() {
-  if (!validator6) validator6 = new Ajv10({ allErrors: false }).compile(partner_kit_v1_schema_default);
-  return validator6;
-}
-function checkPartnerKit(input) {
-  let value2 = input;
-  let size;
-  if (typeof input === "string") {
-    size = utf8Length(input);
-    if (size > PARTNER_KIT_MAX_BYTES) return tooLarge2(size);
-    try {
-      value2 = JSON.parse(input);
-    } catch {
-      return { ok: false, issues: [{ code: "kit.json", message: "The kit is not JSON." }] };
-    }
-  } else {
-    let text14;
-    try {
-      text14 = JSON.stringify(input);
-    } catch {
-      text14 = void 0;
-    }
-    if (typeof text14 !== "string") return { ok: false, issues: [{ code: "kit.json", message: "The kit cannot be written as JSON." }] };
-    size = utf8Length(text14);
-    if (size > PARTNER_KIT_MAX_BYTES) return tooLarge2(size);
-  }
-  const validate = schemaValidator5();
-  if (!validate(value2)) {
-    const error2 = validate.errors?.[0];
-    const path = error2?.instancePath || "";
-    return {
-      ok: false,
-      issues: [{ code: "kit.schema", message: `The kit does not match partner-kit-v1${path ? ` at ${path}` : ""}: ${error2?.message ?? "unknown problem"}.`, ...path ? { path } : {} }]
-    };
-  }
-  const seen = /* @__PURE__ */ new Set();
-  for (const surface of PARTNER_KIT_LOGO_SURFACES) {
-    const logo = value2.logos[surface];
-    if (!logo) continue;
-    if (seen.has(logo.id)) {
-      return { ok: false, issues: [{ code: "kit.logo-duplicate", message: `The kit pins the logo ${logo.id} twice.`, path: `/logos/${surface}` }] };
-    }
-    seen.add(logo.id);
-  }
-  const kit = structuredClone(value2);
-  kit.colours = kit.colours.map((c) => ({ ...c, value: c.value.toLowerCase() }));
-  return { ok: true, kit };
-}
-function tooLarge2(size) {
-  return { ok: false, issues: [{ code: "kit.too-large", message: `The kit is ${size.toLocaleString("en")} bytes; a kit may take at most ${PARTNER_KIT_MAX_BYTES.toLocaleString("en")}.` }] };
-}
-function readPartnerKit(input) {
-  const result = checkPartnerKit(input);
-  return result.ok ? result.kit : null;
-}
-function partnerKitLogoIds(kit) {
-  const ids3 = [];
-  for (const surface of PARTNER_KIT_LOGO_SURFACES) {
-    const id5 = kit.logos?.[surface]?.id;
-    if (typeof id5 === "string" && id5 && !ids3.includes(id5)) ids3.push(id5);
-  }
-  return ids3;
-}
-function opaqueHex(value2) {
-  const text14 = typeof value2 === "string" ? value2 : colorToHex(value2);
-  if (typeof text14 !== "string" || !text14.trim()) return null;
-  const parsed = parseColor(text14.trim());
-  if (!parsed || parsed.alpha < 1) return null;
-  const hex4 = colorToHexString({ ...parsed, alpha: 1 }).toLowerCase();
-  return /^#[0-9a-f]{6}$/.test(hex4) ? hex4 : null;
-}
-function leafWords(path) {
-  const leaf = (path.split(".").pop() ?? "").replace(/[-_]+/g, " ").trim();
-  return leaf ? leaf[0].toUpperCase() + leaf.slice(1) : "";
-}
-function namedElsewhere(tokens3, value2) {
-  for (const entry2 of tokens3.query({ type: "color" })) {
-    if (entry2.path.startsWith("color.semantic.") || /^color\.(primary|secondary|accent)$/.test(entry2.path)) continue;
-    let hex4;
-    try {
-      hex4 = opaqueHex(toSwatch(entry2).value);
-    } catch {
-      hex4 = null;
-    }
-    if (hex4 === value2) return leafWords(entry2.path) || null;
-  }
-  return null;
-}
-function lightThemeName(doc) {
-  const themes = createTokenSet(doc).themes();
-  const light = themes.find((t) => t.name.trim().toLowerCase() === "light") ?? themes.find((t) => (t.id ?? "").trim().toLowerCase() === "light");
-  return light ? light.name || light.id : void 0;
-}
-function partnerKitColoursFromTokens(doc) {
-  let tokens3;
-  try {
-    const light = lightThemeName(doc);
-    tokens3 = createTokenSet(doc, light ? { theme: light } : {});
-  } catch {
-    return [];
-  }
-  const out = [];
-  const values = /* @__PURE__ */ new Set();
-  for (const [role, paths] of TOKEN_SLOT_PATHS) {
-    for (const path of paths) {
-      const entry2 = tokens3.get(path);
-      if (entry2?.type !== "color") continue;
-      let swatch;
-      try {
-        swatch = toSwatch(entry2);
-      } catch {
-        continue;
-      }
-      const value2 = opaqueHex(swatch.value);
-      if (!value2) continue;
-      if (!values.has(value2)) {
-        values.add(value2);
-        out.push({ role, name: (namedElsewhere(tokens3, value2) ?? ROLE_WORD[role]).slice(0, PARTNER_KIT_MAX_COLOUR_NAME), value: value2 });
-      }
-      break;
-    }
-  }
-  return out;
-}
-function partnerKitFromBrandPage(page3, logos, tokens3, reference3) {
-  const colours2 = [];
-  const light = lightThemeName(tokens3);
-  const set = createTokenSet(tokens3, light ? { theme: light } : {});
-  const paths = [
-    ...TOKEN_SLOT_PATHS,
-    ["text", ["color.semantic.text"]],
-    ["surface", ["color.semantic.surface"]]
-  ];
-  for (const [role, candidates2] of paths) {
-    for (const path of candidates2) {
-      const entry2 = set.get(path);
-      if (entry2?.type !== "color") continue;
-      const value2 = opaqueHex(toSwatch(entry2).value);
-      if (!value2) continue;
-      colours2.push({ role, name: (namedElsewhere(set, value2) ?? ROLE_WORD[role]).slice(0, PARTNER_KIT_MAX_COLOUR_NAME), value: value2 });
-      break;
-    }
-  }
-  return checkPartnerKit({
-    schemaVersion: 1,
-    id: page3.id,
-    label: page3.name,
-    logos,
-    colours: colours2,
-    ...page3.usage === void 0 ? {} : { usage: page3.usage },
-    source: { kind: "brand-page", reference: reference3, revision: page3.revision }
-  });
-}
-function partnerKitColoursFromInks(colours2) {
-  const out = [];
-  const values = /* @__PURE__ */ new Set();
-  let chromatic = 0;
-  let accents = 0;
-  let text14 = false;
-  let surface = false;
-  for (const raw of Array.isArray(colours2) ? colours2.slice(0, 1e3) : []) {
-    if (out.length >= PARTNER_KIT_MAX_COLOURS) break;
-    const value2 = opaqueHex(raw);
-    if (!value2 || values.has(value2)) continue;
-    const lch = hexToOklch(value2);
-    if (!lch) continue;
-    const neutral = lch.c < NEUTRAL_C || lch.l < DARK_L && lch.c < DARK_C;
-    if (neutral && lch.l >= WHITE_L) continue;
-    let role;
-    let name;
-    if (neutral) {
-      if (lch.l < 0.5) {
-        if (text14) continue;
-        text14 = true;
-        role = "text";
-      } else {
-        if (surface) continue;
-        surface = true;
-        role = "surface";
-      }
-      name = ROLE_WORD[role];
-    } else {
-      role = chromatic === 0 ? "primary" : chromatic === 1 ? "secondary" : "accent";
-      chromatic++;
-      if (role === "accent") accents++;
-      name = role === "accent" && accents > 1 ? `${ROLE_WORD.accent} ${accents}` : ROLE_WORD[role];
-    }
-    values.add(value2);
-    out.push({ role, name, value: value2 });
-  }
-  return out;
-}
-var validator6, utf8Length, ROLE_WORD, TOKEN_SLOT_PATHS, WHITE_L, NEUTRAL_C, DARK_L, DARK_C;
-var init_partner_kit = __esm({
-  "engine/src/partner-kit.ts"() {
-    "use strict";
-    init_partner_kit_v1_schema();
-    init_partner_kit_v1();
-    init_tokens2();
-    init_css_color();
-    init_brand_derive();
-    utf8Length = (text14) => new TextEncoder().encode(text14).length;
-    ROLE_WORD = {
-      primary: "Primary",
-      secondary: "Secondary",
-      accent: "Accent",
-      text: "Text",
-      surface: "Surface"
-    };
-    TOKEN_SLOT_PATHS = [
-      ["primary", ["color.semantic.primary", "color.primary", "color.brand.primary"]],
-      ["secondary", ["color.semantic.secondary", "color.secondary", "color.brand.secondary"]],
-      ["accent", ["color.semantic.accent", "color.accent", "color.brand.accent"]]
-    ];
-    WHITE_L = 0.97;
-    NEUTRAL_C = 0.03;
-    DARK_L = 0.3;
-    DARK_C = 0.06;
   }
 });
 
@@ -146463,7 +147585,7 @@ function movesOrFloats(row, styled) {
   if (isSet(row.enter) || isSet(row.exit)) return true;
   if (designNum(row.z, 0) !== 0 || designNum(row.rx, 0) !== 0 || designNum(row.ry, 0) !== 0) return true;
   if (isSet(row.route) || isSet(row.bindStart) || isSet(row.bindEnd) || isSet(row.headStart) || isSet(row.headEnd)) return true;
-  if (row.layout === "flex" || row.layout === "grid" || isSet(row.layoutOwner) || row.kind === "group" && (row.layoutW === "hug" || row.layoutH === "hug")) return true;
+  if (row.layout === "flex" || row.layout === "grid" || row.layout === "lockup" || isSet(row.layoutOwner) || row.kind === "group" && (row.layoutW === "hug" || row.layoutH === "hug")) return true;
   for (const key2 of keys2) {
     if (PROTOTYPE_KEYS.has(key2)) return true;
     if (!GUEST_MARK_FIELDS.has(key2) && !key2.startsWith("__") && isSet(row[key2])) return true;
@@ -146478,7 +147600,7 @@ function reachOf(row, kind, ancestors, floats) {
   return { reach: local2 ? "local" : "exact", margin };
 }
 function colourCover(value2, resolve8) {
-  if (record42(value2)) return Number.NaN;
+  if (record43(value2)) return Number.NaN;
   if (typeof value2 !== "string" || !value2.trim()) return 0;
   const drawn3 = resolveDrawColor(value2, resolve8);
   if (drawn3) return clamp7(drawn3.opacity, 0, 1);
@@ -146774,7 +147896,7 @@ function checkMarkSet(boxes2, set, measure3 = {}) {
   if (any((r5) => !!r5.treatments?.length)) said.push({ code: "reverse" });
   if (any((r5) => r5.minSize?.mm !== void 0) && !physical) said.push({ code: "mm-in-pixels" });
   if (typeof measure3.customCss === "string" && measure3.customCss.trim() !== "" && checkedRules.length) said.push({ code: "custom-css" });
-  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record42) : [];
+  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record43) : [];
   const layers = drawnLayers(rows3.slice(0, MAX_ROWS4), measure3, said);
   if (rows3.length > MAX_ROWS4) said.push({ code: "layer-limit", limit: MAX_ROWS4 });
   const isMark = (l) => l.kind !== "frame" && !NOT_ON_PAGE.has(l.kind) && !!l.image && logos.has(stripAssetModifiers(l.image));
@@ -146923,7 +148045,7 @@ function checkMarkSet(boxes2, set, measure3 = {}) {
   if (dropped) said.push({ code: "findings-limit", count: dropped, limit: MAX_FINDINGS });
   return { findings, checked: { marks: marks.length, rules: checkedRules }, unmeasured: said, notMeasured: said.map((entry2) => unmeasuredText(entry2, own5)) };
 }
-var MAX_ROWS4, MAX_FINDINGS, MAX_TIME_S2, MAX_WORK2, NOT_ON_PAGE, MODELLED_KINDS, TREATMENT_WORDS, GUEST_MARK_FIELDS, record42, designNum, num15, designHasNum, designBool2, isSet, keyOf3, clamp7, imageId, hidden2, opacityOf, turnedRow, strokeWidths, stroked, shadowed, shapeOf, blended, MAX_ROW_FIELDS, PROTOTYPE_KEYS, pxText, mmText, inflate2, mirrored, NUMBER_FIELDS, EPS4, overlaps2, together, samePlace2;
+var MAX_ROWS4, MAX_FINDINGS, MAX_TIME_S2, MAX_WORK2, NOT_ON_PAGE, MODELLED_KINDS, TREATMENT_WORDS, GUEST_MARK_FIELDS, record43, designNum, num15, designHasNum, designBool2, isSet, keyOf3, clamp7, imageId, hidden2, opacityOf, turnedRow, strokeWidths, stroked, shadowed, shapeOf, blended, MAX_ROW_FIELDS, PROTOTYPE_KEYS, pxText, mmText, inflate2, mirrored, NUMBER_FIELDS, EPS4, overlaps2, together, samePlace2;
 var init_partner_kit_check = __esm({
   "engine/src/partner-kit-check.ts"() {
     "use strict";
@@ -147115,7 +148237,7 @@ var init_partner_kit_check = __esm({
       "tileW",
       "tileAxis"
     ]);
-    record42 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record43 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     designNum = (v, fallback) => {
       let n7;
       try {
@@ -147137,7 +148259,7 @@ var init_partner_kit_check = __esm({
     isSet = (v) => !(v === void 0 || v === null || v === "" || v === false || v === 0 || v === "none" || typeof v === "string" && !v.trim());
     keyOf3 = (v) => typeof v === "string" ? v : typeof v === "number" && Number.isFinite(v) ? String(v) : "";
     clamp7 = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-    imageId = (v) => typeof v === "string" ? v : record42(v) && typeof v.id === "string" ? v.id : "";
+    imageId = (v) => typeof v === "string" ? v : record43(v) && typeof v.id === "string" ? v.id : "";
     hidden2 = (row) => designBool2(row.hidden, false) || row.__offPage === true;
     opacityOf = (row) => clamp7(designNum(row.opacity, 100), 0, 100) / 100;
     turnedRow = (row) => Math.round(num15(row.rot) * 10) % 3600 !== 0;
@@ -147183,7 +148305,7 @@ function checkOwnMarks(boxes2, doc, measure3 = {}) {
   }
   const measured = [...rulesById].filter(([, rules]) => MARK_RULE_FIELDS.some((key2) => rules[key2] !== void 0));
   if (!measured.length) return null;
-  const vendor = record43(doc) && record43(doc.$extensions) && record43(doc.$extensions[TOKEN_EXT]) ? doc.$extensions[TOKEN_EXT] : {};
+  const vendor = record44(doc) && record44(doc.$extensions) && record44(doc.$extensions[TOKEN_EXT]) ? doc.$extensions[TOKEN_EXT] : {};
   const label6 = measure3.label || readDesignSystemIdentity(doc)?.label || printableText(vendor.name).slice(0, 120) || "This design system";
   const report4 = checkMarkSet(boxes2, {
     label: label6,
@@ -147195,7 +148317,7 @@ function checkOwnMarks(boxes2, doc, measure3 = {}) {
   }, { ...measure3, guestLogoIds: [...measure3.guestLogoIds ?? [], ...new Set(slots.map((slot) => slot.id))] });
   return { ...report4, label: label6 };
 }
-var record43;
+var record44;
 var init_own_marks = __esm({
   "engine/src/own-marks.ts"() {
     "use strict";
@@ -147204,7 +148326,7 @@ var init_own_marks = __esm({
     init_partner_kit_check();
     init_token_ext();
     init_tokens2();
-    record43 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record44 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   }
 });
 
@@ -147478,7 +148600,7 @@ function covers(over, row) {
   return iw * ih / area2 >= 0.9;
 }
 function paintOf2(layout2, row) {
-  if (row.kind === "image" || valueText3(row.image) || record44(row.image) && typeof row.image.id === "string") return { kind: "image" };
+  if (row.kind === "image" || valueText3(row.image) || record45(row.image) && typeof row.image.id === "string") return { kind: "image" };
   if (typeof row.grad === "string" && row.grad.trim()) return null;
   const raw = valueText3(row.bg);
   if (!raw || raw === "transparent" || raw === "none") return "clear";
@@ -147560,7 +148682,7 @@ function combinationPolicy(doc, theme, selection) {
   const groups = /* @__PURE__ */ new Set();
   for (const entry2 of tokens3.query({ type: "color" })) {
     const vendor = entry2.extensions?.[TOKEN_EXT];
-    const combos = record44(vendor) && record44(vendor.combinations) ? vendor.combinations : null;
+    const combos = record45(vendor) && record45(vendor.combinations) ? vendor.combinations : null;
     if (!combos || typeof entry2.value !== "string") continue;
     const hex4 = hex8(entry2.value);
     if (!hex4) continue;
@@ -147585,9 +148707,9 @@ function hiddenTest(rows3) {
 }
 function catalogAssetNames(catalog) {
   const names = /* @__PURE__ */ new Map();
-  const assets = record44(catalog) && Array.isArray(catalog.assets) ? catalog.assets : [];
+  const assets = record45(catalog) && Array.isArray(catalog.assets) ? catalog.assets : [];
   for (const asset2 of assets) {
-    if (!record44(asset2) || typeof asset2.id !== "string" || typeof asset2.name !== "string") continue;
+    if (!record45(asset2) || typeof asset2.id !== "string" || typeof asset2.name !== "string") continue;
     const name = asset2.name.trim();
     if (name && !names.has(asset2.id)) names.set(asset2.id, name);
   }
@@ -147597,7 +148719,7 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
   const findings = [];
   const unknown2 = [];
   let checked2 = 0;
-  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record44) : [];
+  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record45) : [];
   const layout2 = {
     rows: rows3,
     hidden: hiddenTest(rows3),
@@ -147614,17 +148736,17 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
     else if (size === top.size) top.count++;
   }
   let pairings = null;
-  const catalogLogos = record44(opts.catalog) && record44(opts.catalog.logos) ? opts.catalog.logos : {};
+  const catalogLogos = record45(opts.catalog) && record45(opts.catalog.logos) ? opts.catalog.logos : {};
   const layers = rows3.slice(0, 5e3).map((row, index2) => ({ row, index: index2 })).filter(({ row }) => !layout2.hidden(row) && typeof row.id === "string" && row.id);
   const texts = layers.filter(({ row }) => textOf7(row).trim() && row.kind !== "image");
   for (const rule of Array.isArray(rules) ? rules : []) {
-    if (!record44(rule) || typeof rule.id !== "string") continue;
+    if (!record45(rule) || typeof rule.id !== "string") continue;
     if (rule.scope?.tools && !rule.scope.tools.includes("design")) continue;
     if (!DESIGN_HOUSE_RULE_KINDS.includes(rule.kind)) {
       unknown2.push(rule.id);
       continue;
     }
-    const p = record44(rule.parameters) ? rule.parameters : {};
+    const p = record45(rule.parameters) ? rule.parameters : {};
     const requirement = rule.requirement === "required" ? "required" : "advisory";
     const add4 = (row, field3, value2, expected, detail) => {
       const artboardId = artboardOf2(row);
@@ -147662,7 +148784,7 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
           continue;
         }
         if (!params3.communications.includes(communication)) continue;
-        if (!record44(opts.fields)) {
+        if (!record45(opts.fields)) {
           unknown2.push(rule.id);
           continue;
         }
@@ -147718,7 +148840,7 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
           add4(row, "text", "phone", "", "Remove phone numbers from this kind of communication.");
         }
         if (params2.never.includes("qr")) {
-          const raw = valueText3(row.image) || (record44(row.image) && typeof row.image.id === "string" ? row.image.id : "");
+          const raw = valueText3(row.image) || (record45(row.image) && typeof row.image.id === "string" ? row.image.id : "");
           const resolved2 = aliasPath(raw) ? layout2.tokens.resolve(aliasPath(raw)) : raw;
           if (isQrLayer(row, typeof resolved2 === "string" ? stripAssetModifiers(resolved2) : "")) {
             add4(row, row.image ? "image" : "kind", "qr", "", "Remove QR codes from this kind of communication.");
@@ -147729,7 +148851,8 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
     }
     if (rule.kind === "required-line" || rule.kind === "mark-use") {
       const communication = readCommunication(opts.communication);
-      if (!communication) continue;
+      const wildcardRelationRule = rule.kind === "required-line" && Array.isArray(p.communications) && p.communications.includes("*") && typeof p.relation === "string";
+      if (!communication && !wildcardRelationRule) continue;
       if (rule.kind === "mark-use") {
         const params3 = markUseParameters(p);
         if (!params3) {
@@ -147737,9 +148860,9 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
           continue;
         }
         checked2++;
-        if (params3.only.includes(communication)) continue;
+        if (communication && params3.only.includes(communication)) continue;
         for (const { row } of layers) {
-          const raw = valueText3(row.image) || (record44(row.image) && typeof row.image.id === "string" ? row.image.id : "");
+          const raw = valueText3(row.image) || (record45(row.image) && typeof row.image.id === "string" ? row.image.id : "");
           const resolved2 = aliasPath(raw) ? layout2.tokens.resolve(aliasPath(raw)) : raw;
           if (typeof resolved2 !== "string") continue;
           const id5 = stripAssetModifiers(resolved2);
@@ -147752,17 +148875,29 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
         unknown2.push(rule.id);
         continue;
       }
-      if (!params2.communications.includes(communication)) continue;
-      const peers = rules.filter((candidate) => candidate.kind === "required-line" && requiredLineParameters(candidate.parameters)?.communications.includes(communication));
-      if (peers.length > 16 || peers.filter((candidate) => candidate.parameters.line === params2.line).length > 1) {
+      const commMatches = params2.communications.includes("*") || !!communication && params2.communications.includes(communication);
+      if (!commMatches) continue;
+      const lineKey = params2.line ?? params2.relation ?? "";
+      const peers = rules.filter((candidate) => {
+        if (candidate.kind !== "required-line") return false;
+        const cp = requiredLineParameters(candidate.parameters);
+        return !!cp && (cp.communications.includes("*") || !!communication && cp.communications.includes(communication));
+      });
+      if (peers.length > 16 || params2.line && peers.filter((candidate) => candidate.parameters.line === params2.line).length > 1) {
+        unknown2.push(rule.id);
+        continue;
+      }
+      const rel = params2.markRequired && params2.relation ? findBrandRelation(doc, params2.relation) : null;
+      if (params2.markRequired && !rel?.marks?.length) {
         unknown2.push(rule.id);
         continue;
       }
       checked2++;
       const frames = [...layout2.frames.values()].filter((frame) => !layout2.hidden(frame));
       const boards = layout2.frames.size ? frames : [{ id: "", kind: "frame" }];
+      const relationMarkIds = rel ? new Set((rel.marks ?? []).map((m2) => stripAssetModifiers(m2.asset.trim())).filter(Boolean)) : null;
       for (const frame of boards) {
-        const candidates2 = texts.filter(({ row }) => row.line === params2.line && (artboardOf2(row) ?? "") === frame.id);
+        const candidates2 = texts.filter(({ row }) => (!params2.line || row.line === params2.line) && (artboardOf2(row) ?? "") === frame.id);
         let fits = false;
         let unread = false;
         for (const { row } of candidates2) {
@@ -147773,14 +148908,16 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
           }
           const drawn3 = row.plainText === true || row.plainText === "true" ? textOf7(row) : parseDesignText(textOf7(row)).map((line2) => line2.runs.map((run4) => run4.text).join("")).join("\n");
           if (normaliseRequiredLine(drawn3) !== expected || num16(row.opacity, 1) <= 0) continue;
-          const measure3 = opts.textMeasurements?.get(String(row.id));
-          if (opts.textMeasurements && !measure3) {
-            unread = true;
-            continue;
+          if (params2.minSize) {
+            const measure3 = opts.textMeasurements?.get(String(row.id));
+            if (opts.textMeasurements && !measure3) {
+              unread = true;
+              continue;
+            }
+            const size = measure3?.size ?? Math.max(1, Math.round(num16(row.fontSize, 48)));
+            const physical = ["mm", "cm", "in", "pt"].includes(opts.documentUnit ?? "px");
+            if ((physical ? size * 72 / 96 < params2.minSize.pt : size < params2.minSize.px) || measure3?.clipped) continue;
           }
-          const size = measure3?.size ?? Math.max(1, Math.round(num16(row.fontSize, 48)));
-          const physical = ["mm", "cm", "in", "pt"].includes(opts.documentUnit ?? "px");
-          if ((physical ? size * 72 / 96 < params2.minSize.pt : size < params2.minSize.px) || measure3?.clipped) continue;
           const x = Math.round(num16(row.x, 0)), y = Math.round(num16(row.y, 0)), w = Math.round(num16(row.w, 0)), h = Math.round(num16(row.h, 0));
           if (w <= 0 || h <= 0 || frame.id && (x < Math.round(num16(frame.x, 0)) || y < Math.round(num16(frame.y, 0)) || x + w > Math.round(num16(frame.x, 0)) + Math.round(num16(frame.w, 0)) || y + h > Math.round(num16(frame.y, 0)) + Math.round(num16(frame.h, 0)))) continue;
           fits = true;
@@ -147795,10 +148932,31 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
             layerId: String(frame.id),
             ...frame.id ? { artboardId: String(frame.id), value: `${num16(frame.w, 0)}x${num16(frame.h, 0)} CSS px` } : {},
             field: "line",
-            expected: params2.line,
+            expected: lineKey,
             message: requiredLineMessage(rule),
             requirement: "required"
           });
+        }
+        if (relationMarkIds && rel) {
+          const hasMark2 = layers.some(({ row }) => {
+            if ((artboardOf2(row) ?? "") !== frame.id || num16(row.opacity, 1) <= 0) return false;
+            const raw = valueText3(row.image) || (record45(row.image) && typeof row.image.id === "string" ? row.image.id : "");
+            if (!raw) return false;
+            const resolved2 = aliasPath(raw) ? layout2.tokens.resolve(aliasPath(raw)) : raw;
+            return typeof resolved2 === "string" && relationMarkIds.has(stripAssetModifiers(resolved2));
+          });
+          if (!hasMark2) {
+            findings.push({
+              ruleId: rule.id,
+              kind: rule.kind,
+              layerId: String(frame.id),
+              ...frame.id ? { artboardId: String(frame.id) } : {},
+              field: "mark",
+              expected: [...relationMarkIds].join(", "),
+              message: `${rule.label.replace(/[.]$/, "")}. Missing ${rel.label} mark.`,
+              requirement
+            });
+          }
         }
       }
     } else if (rule.kind === "text-weight") {
@@ -147950,8 +149108,12 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
       const light = lists.light.length ? lists.light : fromCatalog(["onLight", "monoOnLight"]);
       const dark = lists.dark.length ? lists.dark : fromCatalog(["onDark", "monoOnDark"]);
       const photo = lists.photo.length ? lists.photo : dark;
-      const keptOff = (id5, ground) => !!ground && lists.never.some((n7) => n7.id === id5 && n7.on.includes(ground));
-      const all = /* @__PURE__ */ new Set([...light, ...dark, ...photo]);
+      const keptOff = (id5, ground) => {
+        if (ground.colour && lists.never.some((n7) => n7.id === id5 && n7.on.includes(ground.colour))) return true;
+        const restricted = lists.grounds.find((g2) => g2.id === id5);
+        return !!restricted && !groundMatchesAllowed(ground, restricted.on);
+      };
+      const all = /* @__PURE__ */ new Set([...light, ...dark, ...photo, ...lists.grounds.map((g2) => g2.id)]);
       if (!all.size) {
         unknown2.push(rule.id);
         continue;
@@ -147966,7 +149128,7 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
         return name ? `\u201C${name}\u201D` : id5;
       };
       for (const { row, index: index2 } of layers) {
-        const raw = valueText3(row.image) || (record44(row.image) && typeof row.image.id === "string" ? row.image.id : "");
+        const raw = valueText3(row.image) || (record45(row.image) && typeof row.image.id === "string" ? row.image.id : "");
         const resolved2 = aliasPath(raw) ? layout2.tokens.resolve(aliasPath(raw)) : raw;
         if (typeof resolved2 !== "string") continue;
         let id5 = stripAssetModifiers(resolved2);
@@ -147979,7 +149141,7 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
           table ??= buildSurfaceVariantTable({
             tokens: layout2.tokens,
             rules: [rule],
-            ...record44(opts.catalog) ? { iconThemes: opts.catalog.iconThemes } : {},
+            ...record45(opts.catalog) ? { iconThemes: opts.catalog.iconThemes } : {},
             logos: catalogLogos,
             ...memberMarks ? { memberMarks } : {}
           });
@@ -147987,7 +149149,21 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
           if (pick) id5 = stripAssetModifiers(pick);
         }
         const listed2 = kind === "photo" ? photo : kind === "dark" ? dark : light;
-        const allowed = listed2.filter((other) => !keptOff(other, ground.colour));
+        const restricted = lists.grounds.find((g2) => g2.id === id5);
+        if (restricted && !groundMatchesAllowed(ground, restricted.on)) {
+          const fallbackChoices = listed2.filter((other) => !keptOff(other, ground));
+          const choices2 = [...new Set(fallbackChoices.map(logoName))];
+          const groundDesc = kind === "photo" ? "a photograph" : ground.colour ? `${ground.colour} (${kind})` : `a ${kind} surface`;
+          add4(
+            row,
+            "image",
+            id5,
+            fallbackChoices.length ? list2(fallbackChoices) : list2(restricted.on),
+            `The logo ${logoName(id5)} sits on ${groundDesc}, outside its allowed grounds (${list2(restricted.on)}).${choices2.length ? ` Use ${orList2(choices2)}.` : ""}`
+          );
+          continue;
+        }
+        const allowed = listed2.filter((other) => !keptOff(other, ground));
         if (listed2.length && allowed.length && !allowed.includes(id5)) {
           const choices2 = [...new Set(allowed.map(logoName))];
           add4(row, "image", id5, list2(allowed), `The logo ${logoName(id5)} sits on a ${kind === "photo" ? "photograph" : `${kind} surface`}; use ${orList2(choices2)}.`);
@@ -148006,12 +149182,21 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
       asOf: opts.asOf
     }));
   }
+  const relationsReading = brandRelationsOf(doc);
+  if (relationsReading.state === "readable" && relationsReading.relations.length > 0) {
+    checked2++;
+    findings.push(...checkRelationMarkGrounds(boxes2, doc, {
+      theme: opts.theme,
+      selection: opts.selection,
+      background: opts.background
+    }));
+  }
   return { findings, checked: checked2, unknown: unknown2 };
 }
 function designHouseRules(rules) {
   return (rules ?? []).filter((r5) => DESIGN_HOUSE_RULE_KINDS.includes(r5.kind));
 }
-var DESIGN_HOUSE_RULE_KINDS, record44, strings2, num16, valueText3, isHidden, textOf7, HEADLINE_ROLES, HEADLINE_SCALE2, HEADLINE_MIN_PX, ROUNDED_SHAPES, DESIGN_DEFAULT_WEIGHT, DESIGN_DEFAULT_ALIGN, matches2, NUMERIC_TEXT, artboardOf2, label3, list2, orList2;
+var DESIGN_HOUSE_RULE_KINDS, record45, strings2, num16, valueText3, isHidden, textOf7, HEADLINE_ROLES, HEADLINE_SCALE2, HEADLINE_MIN_PX, ROUNDED_SHAPES, DESIGN_DEFAULT_WEIGHT, DESIGN_DEFAULT_ALIGN, matches2, NUMERIC_TEXT, artboardOf2, label3, list2, orList2;
 var init_design_house_rules = __esm({
   "engine/src/design-house-rules.ts"() {
     "use strict";
@@ -148040,13 +149225,13 @@ var init_design_house_rules = __esm({
       "companion",
       "element-limit"
     ];
-    record44 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record45 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     strings2 = (v) => Array.isArray(v) ? v.filter((s) => typeof s === "string" && s.length > 0) : [];
     num16 = (v, fallback) => {
       const n7 = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN;
       return Number.isFinite(n7) ? n7 : fallback;
     };
-    valueText3 = (v) => typeof v === "string" ? v : record44(v) && typeof v.ref === "string" ? v.ref : "";
+    valueText3 = (v) => typeof v === "string" ? v : record45(v) && typeof v.ref === "string" ? v.ref : "";
     isHidden = (row) => row.hidden === true || row.hidden === "true";
     textOf7 = (row) => typeof row.text === "string" ? row.text : "";
     HEADLINE_ROLES = ["title"];
@@ -148124,7 +149309,7 @@ function combinationSection(doc, theme, themes) {
   const declared = [];
   for (const entry2 of tokens3.query({ type: "color" })) {
     const vendor = entry2.extensions?.[TOKEN_EXT];
-    const combos = record45(vendor) && record45(vendor.combinations) ? vendor.combinations : null;
+    const combos = record46(vendor) && record46(vendor.combinations) ? vendor.combinations : null;
     const bg = byPath.get(entry2.path);
     if (!combos || !bg) continue;
     const group = entry2.path.split(".").slice(0, -1).join(".");
@@ -148290,7 +149475,7 @@ function iconSection(doc, catalog, assets, themes) {
   } catch {
     ours = [];
   }
-  const declared = parseIconThemesDoc(record45(catalog.iconThemes) ? catalog.iconThemes : null);
+  const declared = parseIconThemesDoc(record46(catalog.iconThemes) ? catalog.iconThemes : null);
   let from = declared.length ? "declared" : ours.length ? "derived" : "unavailable";
   let list4 = [...ours, ...declared.filter((d) => !ours.some((o) => o.id === d.id))];
   if (!list4.length) {
@@ -148345,7 +149530,7 @@ function mediaSection(doc, catalog, assets) {
   } catch {
     ours = [];
   }
-  const declared = parsePhotoTreatmentsDoc(record45(catalog.photoTreatments) ? catalog.photoTreatments : null);
+  const declared = parsePhotoTreatmentsDoc(record46(catalog.photoTreatments) ? catalog.photoTreatments : null);
   let from = declared.length ? "declared" : ours.length ? "derived" : "unavailable";
   let treatments = [...ours, ...declared.filter((d) => !ours.some((o) => o.id === d.id))];
   if (!treatments.length) {
@@ -148370,7 +149555,7 @@ function designBrief(source, catalog, opts = {}) {
   const { doc, leftOut } = leaveOutScopedTokenText(source);
   const context = brandContext(doc, opts);
   const facts2 = catalog ?? {};
-  const assets = (Array.isArray(facts2.assets) ? facts2.assets : []).filter((a) => record45(a) && typeof a.id === "string" && a.deprecated !== true);
+  const assets = (Array.isArray(facts2.assets) ? facts2.assets : []).filter((a) => record46(a) && typeof a.id === "string" && a.deprecated !== true);
   const tokens3 = createTokenSet(doc, { theme: opts.theme });
   const resolve8 = (path) => {
     const v = tokens3.resolve(path);
@@ -148440,15 +149625,15 @@ function designBrief(source, catalog, opts = {}) {
 }
 function brandCheckCatalog(catalog) {
   if (!catalog) return {};
-  const themes = parseIconThemesDoc(record45(catalog.iconThemes) ? catalog.iconThemes : null).map((t) => t.id);
-  const treatments = parsePhotoTreatmentsDoc(record45(catalog.photoTreatments) ? catalog.photoTreatments : null).map((t) => t.id);
+  const themes = parseIconThemesDoc(record46(catalog.iconThemes) ? catalog.iconThemes : null).map((t) => t.id);
+  const treatments = parsePhotoTreatmentsDoc(record46(catalog.photoTreatments) ? catalog.photoTreatments : null).map((t) => t.id);
   return {
-    assets: (Array.isArray(catalog.assets) ? catalog.assets : []).filter((a) => record45(a) && typeof a.id === "string").map((a) => a.id),
+    assets: (Array.isArray(catalog.assets) ? catalog.assets : []).filter((a) => record46(a) && typeof a.id === "string").map((a) => a.id),
     ...themes.length ? { iconThemes: themes } : {},
     ...treatments.length ? { treatments } : {}
   };
 }
-var record45, tagsOf, hexOf7, round26, MEDIA_TYPES2;
+var record46, tagsOf, hexOf7, round26, MEDIA_TYPES2;
 var init_design_brief = __esm({
   "engine/src/design-brief.ts"() {
     "use strict";
@@ -148476,7 +149661,7 @@ var init_design_brief = __esm({
     init_type_styles();
     init_color_tools();
     init_interface_room();
-    record45 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record46 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     tagsOf = (a) => Array.isArray(a.tags) ? a.tags.filter((t) => typeof t === "string") : [];
     hexOf7 = (value2) => {
       const rgba2 = typeof value2 === "string" ? parseColorToSrgb8(value2) : null;
@@ -148776,10 +149961,10 @@ function storiesOf(input) {
     }
   }
   if (doc === void 0 || doc === null) return /* @__PURE__ */ new Map();
-  if (!record46(doc) || !Array.isArray(doc.stories)) return null;
+  if (!record47(doc) || !Array.isArray(doc.stories)) return null;
   const out = /* @__PURE__ */ new Map();
   for (const story of doc.stories) {
-    if (!record46(story) || typeof story.source !== "string" || !Array.isArray(story.frameIds)) continue;
+    if (!record47(story) || typeof story.source !== "string" || !Array.isArray(story.frameIds)) continue;
     const first = story.frameIds.find((id5) => typeof id5 === "string");
     if (first && !out.has(first)) out.set(first, story.source.replace(/\uFFFC/g, ""));
   }
@@ -148804,7 +149989,7 @@ function hiddenTest2(rows3) {
   };
 }
 function designVisibleText(boxes2, opts = {}) {
-  const rows3 = (Array.isArray(boxes2) ? boxes2 : []).slice(0, ROW_LIMIT).map((row, index2) => ({ row, index: index2 })).filter((r5) => record46(r5.row));
+  const rows3 = (Array.isArray(boxes2) ? boxes2 : []).slice(0, ROW_LIMIT).map((row, index2) => ({ row, index: index2 })).filter((r5) => record47(r5.row));
   const hidden5 = hiddenTest2(rows3.map((r5) => r5.row));
   const frames = rows3.filter((r5) => r5.row.kind === "frame" && str7(r5.row.id)).sort((a, b) => num17(a.row.order, a.index) - num17(b.row.order, b.index) || num17(a.row.x, 0) - num17(b.row.x, 0) || str7(a.row.id).localeCompare(str7(b.row.id)));
   const frameIds = new Set(frames.map((f) => str7(f.row.id)));
@@ -148899,7 +150084,7 @@ function designWritingScore(boxes2, opts = {}) {
 }
 function rulesForDesign(rules) {
   const list4 = Array.isArray(rules) ? rules : [];
-  return list4.filter((r5) => record46(r5) && !BRAND_RULE_KINDS.includes(String(r5.kind)));
+  return list4.filter((r5) => record47(r5) && !BRAND_RULE_KINDS.includes(String(r5.kind)));
 }
 function houseRuleSentence(h) {
   if (h.state === "no-design-system") return "No design system was given, so no house rules were checked.";
@@ -148931,7 +150116,7 @@ function creationFeedback(boxes2, rules, doc, opts = {}) {
   const stated = rules === void 0 ? brandSystemOf(doc)?.rules ?? [] : rules;
   const designRules = rulesForDesign(stated);
   let houseRules;
-  if (rules === void 0 && !record46(doc)) houseRules = { state: "no-design-system", checked: 0, findings: [], unknown: [] };
+  if (rules === void 0 && !record47(doc)) houseRules = { state: "no-design-system", checked: 0, findings: [], unknown: [] };
   else if (!designRules.length && !opts.member) houseRules = { state: "no-rules", checked: 0, findings: [], unknown: [] };
   else {
     const result = checkDesignHouseRules(boxes2, designRules, doc, {
@@ -148991,7 +150176,7 @@ function creationFeedbackDelta(before, after, touched) {
   parts.push("Guidance to act on, not a gate.");
   return { summary: parts.join(" "), writing, findings, resolved: resolved2, phrases };
 }
-var CREATION_FEEDBACK_FORMAT, CREATION_FEEDBACK_VERSION, CREATION_FEEDBACK_TEXT_LIMIT, DEFAULT_PHRASES, FINDING_LIMIT, PHRASE_MAX, HIDDEN_ID_LIMIT, ROW_LIMIT, JOIN, NOT_TEXT, record46, str7, truthy2, num17, plural2, selfHidden, byStrength, quote, layerList, findingKey;
+var CREATION_FEEDBACK_FORMAT, CREATION_FEEDBACK_VERSION, CREATION_FEEDBACK_TEXT_LIMIT, DEFAULT_PHRASES, FINDING_LIMIT, PHRASE_MAX, HIDDEN_ID_LIMIT, ROW_LIMIT, JOIN, NOT_TEXT, record47, str7, truthy2, num17, plural2, selfHidden, byStrength, quote, layerList, findingKey;
 var init_creation_feedback = __esm({
   "engine/src/creation-feedback.ts"() {
     "use strict";
@@ -149010,7 +150195,7 @@ var init_creation_feedback = __esm({
     ROW_LIMIT = 5e3;
     JOIN = "\n\n";
     NOT_TEXT = /* @__PURE__ */ new Set(["frame", "group", "image", "audio", "camera", "3d", "web"]);
-    record46 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record47 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     str7 = (v) => typeof v === "string" ? v : "";
     truthy2 = (v) => v === true || v === "true" || v === 1 || v === "1";
     num17 = (v, fallback) => {
@@ -149064,10 +150249,10 @@ function storyText(input) {
     }
   }
   if (doc === void 0 || doc === null) return /* @__PURE__ */ new Map();
-  if (!record47(doc) || !Array.isArray(doc.stories)) return null;
+  if (!record48(doc) || !Array.isArray(doc.stories)) return null;
   const out = /* @__PURE__ */ new Map();
   for (const story of doc.stories) {
-    if (!record47(story) || typeof story.source !== "string" || !Array.isArray(story.frameIds)) continue;
+    if (!record48(story) || typeof story.source !== "string" || !Array.isArray(story.frameIds)) continue;
     const first = story.frameIds.find((id5) => typeof id5 === "string");
     if (first) out.set(first, story.source.replace(/￼/g, ""));
   }
@@ -149075,7 +150260,7 @@ function storyText(input) {
 }
 function paintOf3(value2, resolve8) {
   let raw = str8(value2).trim();
-  if (!raw && record47(value2) && typeof value2.ref === "string") raw = value2.ref;
+  if (!raw && record48(value2) && typeof value2.ref === "string") raw = value2.ref;
   if (!raw || raw.length > MAX_PAINT_LENGTH) return null;
   if (/^\{[^{}]+\}$/.test(raw)) {
     const resolved2 = resolve8?.(raw);
@@ -149170,7 +150355,7 @@ function accentOf(panel, strip, stripRadius) {
 function designForensicPages(boxes2, opts = {}) {
   const refs = /* @__PURE__ */ new WeakMap();
   const coverage = [];
-  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record47) : [];
+  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record48) : [];
   if (!Array.isArray(boxes2)) {
     coverage.push({
       collector: "pages",
@@ -149357,7 +150542,7 @@ function designForensicPages(boxes2, opts = {}) {
   }
   return { pages, artboardIds, refs, coverage };
 }
-var DESIGN_TEXT_DEFAULTS, GLYPH_WIDTH, LINE_CONFIDENCE, TEXT_ONLY_CONFIDENCE, EDGE_TOLERANCE, STRIP_SHARE, PAGE_LIMIT, LINE_LIMIT, SHAPE_LIMIT, TEXT_LIMIT, NOT_DRAWN, record47, clamp9, str8, truthy3, MAX_PAINT_LENGTH, saturated, union2;
+var DESIGN_TEXT_DEFAULTS, GLYPH_WIDTH, LINE_CONFIDENCE, TEXT_ONLY_CONFIDENCE, EDGE_TOLERANCE, STRIP_SHARE, PAGE_LIMIT, LINE_LIMIT, SHAPE_LIMIT, TEXT_LIMIT, NOT_DRAWN, record48, clamp9, str8, truthy3, MAX_PAINT_LENGTH, saturated, union2;
 var init_design = __esm({
   "engine/src/forensic/design.ts"() {
     "use strict";
@@ -149381,7 +150566,7 @@ var init_design = __esm({
     SHAPE_LIMIT = 1e3;
     TEXT_LIMIT = 65536;
     NOT_DRAWN = /* @__PURE__ */ new Set(["frame", "audio", "camera", "3d", "web"]);
-    record47 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record48 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     clamp9 = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
     str8 = (v) => typeof v === "string" ? v : "";
     truthy3 = (v) => v === true || v === "true" || v === 1 || v === "1";
@@ -149988,10 +151173,10 @@ function designLayerLookup(boxes2) {
   if (!Array.isArray(boxes2)) return out;
   const frames = /* @__PURE__ */ new Map();
   for (const row of boxes2)
-    if (record48(row) && row.kind === "frame" && typeof row.id === "string" && !frames.has(row.id))
+    if (record49(row) && row.kind === "frame" && typeof row.id === "string" && !frames.has(row.id))
       frames.set(row.id, { x: finite5(row.x), y: finite5(row.y) });
   boxes2.forEach((row, index2) => {
-    if (!record48(row) || typeof row.id !== "string" || !row.id || out.has(row.id)) return;
+    if (!record49(row) || typeof row.id !== "string" || !row.id || out.has(row.id)) return;
     const frameId = row.kind === "frame" ? row.id : typeof row.frame === "string" ? row.frame : "";
     const origin = frames.get(frameId);
     out.set(row.id, {
@@ -150241,13 +151426,40 @@ async function verifyDesignDocument(boxes2, opts = {}) {
     coverage: report4.coverage
   };
 }
-var record48, finite5, placeOf, BRAND_FIELD_WORDS, WRITING_SCORE_CODE;
+function checkImageRenditionFindings(placements) {
+  const findings = [];
+  for (const item2 of placements) {
+    const result = selectAssetRendition(item2.renditions, item2.target);
+    if (result.sufficient || !result.notice) continue;
+    const label6 = item2.name?.trim() || item2.layerId || "Image";
+    findings.push({
+      code: "design.image.resolution",
+      family: "structure",
+      severity: "warn",
+      message: `${label6}: ${result.notice}`,
+      ...item2.layerId ? { layerId: item2.layerId } : {},
+      ...item2.artboardId ? { artboardId: item2.artboardId } : {},
+      ...item2.box ? { box: item2.box } : {},
+      evidence: {
+        neededPx: result.neededPx ?? 0,
+        largestPx: result.largestPx ?? 0,
+        requiredWidth: result.requiredWidth,
+        requiredHeight: result.requiredHeight,
+        dpi: item2.target.dpi ?? 96
+      },
+      origin: { checker: "image-resolution", id: "image-rendition-coverage" }
+    });
+  }
+  return findings;
+}
+var record49, finite5, placeOf, BRAND_FIELD_WORDS, WRITING_SCORE_CODE;
 var init_design_check = __esm({
   "engine/src/design-check.ts"() {
     "use strict";
     init_design();
     init_report();
-    record48 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    init_asset_rendition();
+    record49 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     finite5 = (v, fallback = 0) => {
       const n7 = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
       return typeof n7 === "number" && Number.isFinite(n7) ? n7 : fallback;
@@ -150326,9 +151538,9 @@ function storiesOf2(input) {
       return out;
     }
   }
-  if (!record49(doc) || !Array.isArray(doc.stories)) return out;
+  if (!record50(doc) || !Array.isArray(doc.stories)) return out;
   for (const story of doc.stories)
-    if (record49(story) && typeof story.source === "string" && Array.isArray(story.frameIds)) {
+    if (record50(story) && typeof story.source === "string" && Array.isArray(story.frameIds)) {
       const first = story.frameIds.find((id5) => typeof id5 === "string");
       if (first) out.set(first, story.source.replace(/￼/g, ""));
     }
@@ -150387,7 +151599,7 @@ function makeArtboard(id5, name, lines, notes) {
   };
 }
 function resultArtboards(boxes2, textDocument2) {
-  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record49) : [];
+  const rows3 = Array.isArray(boxes2) ? boxes2.filter(record50) : [];
   const stories = storiesOf2(textDocument2);
   const indexed = rows3.map((row, index2) => ({ row, index: index2 }));
   const frames = indexed.filter((r5) => r5.row.kind === "frame" && str9(r5.row.id)).sort(
@@ -150634,7 +151846,7 @@ function matchElsewhere(s, boards, own5, work) {
   return { state: "missing" };
 }
 function parseFidelityEdits(value2) {
-  const list4 = Array.isArray(value2) ? value2 : record49(value2) && Array.isArray(value2.edits) ? value2.edits : null;
+  const list4 = Array.isArray(value2) ? value2 : record50(value2) && Array.isArray(value2.edits) ? value2.edits : null;
   if (!list4)
     return { edits: [], problems: ['Edits are a JSON array of { "source", "result", "reason" }, or an object with that array under "edits".'] };
   const problems = [];
@@ -150642,7 +151854,7 @@ function parseFidelityEdits(value2) {
   const edits = [];
   list4.slice(0, FIDELITY_MAX_EDITS).forEach((item2, i) => {
     const where = `Edit ${i + 1}`;
-    if (!record49(item2)) {
+    if (!record50(item2)) {
       problems.push(`${where} is not an object.`);
       return;
     }
@@ -150923,9 +152135,9 @@ function checkFidelity(inventory2, boxes2, opts = {}) {
   };
 }
 function boardIndex(boxes2, id5) {
-  return Array.isArray(boxes2) ? boxes2.findIndex((row) => record49(row) && row.kind === "frame" && row.id === id5) : -1;
+  return Array.isArray(boxes2) ? boxes2.findIndex((row) => record50(row) && row.kind === "frame" && row.id === id5) : -1;
 }
-var FIDELITY_IGNORED_CLASSES, FIDELITY_IGNORED_ROLES, FIDELITY_EDIT_SIMILARITY, FIDELITY_MAX_SOURCE_STRINGS, FIDELITY_MAX_RESULT_LINES, MAX_RESULT_CHARS, MAX_MATCH_WORK, FIDELITY_MAX_EDITS, MAX_EDIT_TEXT, record49, str9, truthy4, finite6, wordsIn, wordsOf2, meaningful, containsPhrase, wordsPresent, SEQUENCE_GAP_LINES, sameWords, slideRef, boardRef;
+var FIDELITY_IGNORED_CLASSES, FIDELITY_IGNORED_ROLES, FIDELITY_EDIT_SIMILARITY, FIDELITY_MAX_SOURCE_STRINGS, FIDELITY_MAX_RESULT_LINES, MAX_RESULT_CHARS, MAX_MATCH_WORK, FIDELITY_MAX_EDITS, MAX_EDIT_TEXT, record50, str9, truthy4, finite6, wordsIn, wordsOf2, meaningful, containsPhrase, wordsPresent, SEQUENCE_GAP_LINES, sameWords, slideRef, boardRef;
 var init_check_fidelity = __esm({
   "engine/src/check-fidelity.ts"() {
     "use strict";
@@ -150948,7 +152160,7 @@ var init_check_fidelity = __esm({
     MAX_MATCH_WORK = 2e7;
     FIDELITY_MAX_EDITS = 2e3;
     MAX_EDIT_TEXT = 4e3;
-    record49 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record50 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     str9 = (v) => typeof v === "string" ? v : "";
     truthy4 = (v) => v === true || v === "true" || v === 1 || v === "1";
     finite6 = (v, fallback = 0) => {
@@ -155658,7 +156870,7 @@ function themesAt(value2, pointer3) {
 }
 function furnitureAt(value2, pointer3) {
   if (value2 === void 0) return { omit: [] };
-  if (!record50(value2)) throw new Error(`${pointer3}: expected { omit, footer, logo }.`);
+  if (!record51(value2)) throw new Error(`${pointer3}: expected { omit, footer, logo }.`);
   checkKeys(value2, FURNITURE_KEYS, pointer3, "furniture");
   const omit = value2.omit === void 0 ? [] : value2.omit;
   if (!Array.isArray(omit) || omit.some((o) => typeof o !== "string" || !o)) throw new Error(`${pointer3}/omit: expected a list of furniture ids or kinds.`);
@@ -155671,7 +156883,7 @@ function underPhotoShare(list4, size) {
   if (!Array.isArray(list4)) return 0;
   let best = 0;
   for (const row of list4) {
-    if (!record50(row) || row.kind !== "image" && (row.kind !== void 0 || typeof row.image !== "string")) continue;
+    if (!record51(row) || row.kind !== "image" && (row.kind !== void 0 || typeof row.image !== "string")) continue;
     const [x, y, w, h] = ["x", "y", "w", "h"].map((k) => Number(row[k]));
     if (![x, y, w, h].every((n7) => Number.isFinite(n7)) || !(w > 0) || !(h > 0)) continue;
     const across = Math.max(0, Math.min(size.width, x + w) - Math.max(0, x));
@@ -155682,7 +156894,7 @@ function underPhotoShare(list4, size) {
 }
 function sizeOf(spec) {
   if (spec.size === void 0) return { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT };
-  if (!record50(spec.size)) throw new Error("/size: expected { width, height } in px.");
+  if (!record51(spec.size)) throw new Error("/size: expected { width, height } in px.");
   checkKeys(spec.size, /* @__PURE__ */ new Set(["width", "height"]), "/size", "size");
   const width = Math.round(numberAt2(spec.size.width, "/size/width"));
   const height = Math.round(numberAt2(spec.size.height, "/size/height"));
@@ -155834,12 +157046,12 @@ function hex62(value2) {
   return m2?.[1] ? `#${m2[1].toLowerCase()}` : null;
 }
 function boldBreaksRules(brief2, role) {
-  const rules = record50(brief2) && Array.isArray(brief2.houseRules) ? brief2.houseRules : [];
+  const rules = record51(brief2) && Array.isArray(brief2.houseRules) ? brief2.houseRules : [];
   for (const rule of rules) {
-    if (!record50(rule) || rule.kind !== "text-weight") continue;
-    const scope2 = record50(rule.scope) && Array.isArray(rule.scope.tools) ? rule.scope.tools : null;
+    if (!record51(rule) || rule.kind !== "text-weight") continue;
+    const scope2 = record51(rule.scope) && Array.isArray(rule.scope.tools) ? rule.scope.tools : null;
     if (scope2 && !scope2.includes("design")) continue;
-    const p = record50(rule.parameters) ? rule.parameters : {};
+    const p = record51(rule.parameters) ? rule.parameters : {};
     const allowed = strings3(p.weights).map(String);
     if (!allowed.length || allowed.includes("700")) continue;
     if (strings3(p.exemptRoles).includes(role)) continue;
@@ -155851,16 +157063,16 @@ function boldBreaksRules(brief2, role) {
   return null;
 }
 function accentInk(brief2, ground, ink) {
-  if (!record50(brief2)) return null;
+  if (!record51(brief2)) return null;
   const dark = bgIsDark(ground);
-  const themes = Array.isArray(brief2.themes) ? brief2.themes.filter(record50) : [];
+  const themes = Array.isArray(brief2.themes) ? brief2.themes.filter(record51) : [];
   const theme = themes.find((t) => t.name === (dark ? "dark" : "light")) ?? themes.find((t) => typeof t.name === "string" && /dark/i.test(t.name) === dark) ?? themes[0];
-  const semantic = theme && record50(theme.semantic) ? theme.semantic : {};
-  const combos = record50(brief2.combinations) ? brief2.combinations : {};
-  const pairs2 = Array.isArray(combos.pairs) ? combos.pairs.filter(record50) : [];
+  const semantic = theme && record51(theme.semantic) ? theme.semantic : {};
+  const combos = record51(brief2.combinations) ? brief2.combinations : {};
+  const pairs2 = Array.isArray(combos.pairs) ? combos.pairs.filter(record51) : [];
   const declared = combos.from === "declared";
-  const pair = declared ? pairs2.find((one) => record50(one.background) && hex62(one.background.value) === ground) : void 0;
-  const pairInks = pair && Array.isArray(pair.text) ? pair.text.filter(record50).map((t) => hex62(t.value)).filter((h) => !!h) : [];
+  const pair = declared ? pairs2.find((one) => record51(one.background) && hex62(one.background.value) === ground) : void 0;
+  const pairInks = pair && Array.isArray(pair.text) ? pair.text.filter(record51).map((t) => hex62(t.value)).filter((h) => !!h) : [];
   const chroma = (hex4) => hexToOklch(hex4)?.c ?? 0;
   const candidates2 = [
     ...["accent", "secondary", "primary"].map((slot) => hex62(semantic[slot])),
@@ -155955,11 +157167,11 @@ function designTextOfInventory(paragraphs2, rowWeight, emphasis = { mode: "bold"
 }
 function composeDesignSlides(spec, ctx) {
   const raw = spec;
-  if (!record50(raw)) throw new Error("/: a compose spec is an object with a slides array.");
+  if (!record51(raw)) throw new Error("/: a compose spec is an object with a slides array.");
   checkKeys(raw, SPEC_KEYS, "", "spec");
   if (!Array.isArray(raw.slides) || raw.slides.length === 0) throw new Error("/slides: a compose spec needs at least one slide.");
   if (raw.slides.length > MAX_SLIDES2) throw new Error(`/slides: ${raw.slides.length} slides is more than the cap of ${MAX_SLIDES2}.`);
-  if (!ctx || !record50(ctx.master) || !Array.isArray(ctx.master.archetypes)) throw new Error("/: no slide master to compose from.");
+  if (!ctx || !record51(ctx.master) || !Array.isArray(ctx.master.archetypes)) throw new Error("/: no slide master to compose from.");
   if (!["flag", "catalog", "neutral"].includes(ctx.masterOrigin)) throw new Error(`/: unknown master origin "${String(ctx.masterOrigin)}".`);
   const size = sizeOf(raw);
   const theme = groundAt(raw.theme, "/theme") ?? "light";
@@ -155977,7 +157189,7 @@ function composeDesignSlides(spec, ctx) {
   const styles = {};
   for (const [id5, style] of Object.entries(ctx.styles ?? {})) styles[id5] = assertTextStyle(style, `(styles)/${seg6(id5)}`);
   if (raw.$styles !== void 0) {
-    if (!record50(raw.$styles)) throw new Error("/$styles: expected an object of named text styles.");
+    if (!record51(raw.$styles)) throw new Error("/$styles: expected an object of named text styles.");
     for (const [id5, style] of Object.entries(raw.$styles)) styles[id5] = assertTextStyle(style, `/$styles/${seg6(id5)}`);
   }
   const tokenSet = ctx.tokens ?? null;
@@ -155988,14 +157200,14 @@ function composeDesignSlides(spec, ctx) {
   const follow2 = followsTheme && tokenSet ? themeFollowOf(tokenSet, themeNames ?? [], ctx.themeTokens, ctx.resolveToken) : null;
   const inventory2 = ctx.inventory ?? null;
   const brief2 = ctx.brief ?? null;
-  const briefThemes = record50(brief2) && Array.isArray(brief2.themes) ? new Set(brief2.themes.filter(record50).map((t) => t.name).filter((n7) => typeof n7 === "string")) : /* @__PURE__ */ new Set();
+  const briefThemes = record51(brief2) && Array.isArray(brief2.themes) ? new Set(brief2.themes.filter(record51).map((t) => t.name).filter((n7) => typeof n7 === "string")) : /* @__PURE__ */ new Set();
   const briefTheme = (ground) => briefThemes.has(ground) ? ground : void 0;
   const tables = /* @__PURE__ */ new Map();
   const styleTable = (ground) => {
     const key2 = briefTheme(ground) ?? "";
     const hit = tables.get(key2);
     if (hit) return hit;
-    const base = textStylesFromBrief(record50(brief2) ? brief2 : null, { width: size.width, height: size.height, theme: briefTheme(ground) });
+    const base = textStylesFromBrief(record51(brief2) ? brief2 : null, { width: size.width, height: size.height, theme: briefTheme(ground) });
     const table = { ...base };
     for (const [id5, style] of Object.entries(styles)) table[id5] = base[id5] && style.basedOn === void 0 ? { ...base[id5], ...style } : style;
     tables.set(key2, table);
@@ -156036,7 +157248,7 @@ function composeDesignSlides(spec, ctx) {
   };
   raw.slides.forEach((slideValue, index2) => {
     const p = `/slides/${index2}`;
-    if (!record50(slideValue)) throw new Error(`${p}: expected a slide object with an archetype.`);
+    if (!record51(slideValue)) throw new Error(`${p}: expected a slide object with an archetype.`);
     const slide = slideValue;
     checkKeys(slide, SLIDE_KEYS, p, "slide");
     if (typeof slide.archetype !== "string" || !slide.archetype) throw new Error(`${p}/archetype: an archetype id is required.`);
@@ -156131,7 +157343,7 @@ function composeDesignSlides(spec, ctx) {
     const keysOf = () => [...slotRows2.keys()].join(", ");
     const assigned = /* @__PURE__ */ new Map();
     if (slide.slots !== void 0) {
-      if (!record50(slide.slots)) throw new Error(`${p}/slots: expected slot content by slot key.`);
+      if (!record51(slide.slots)) throw new Error(`${p}/slots: expected slot content by slot key.`);
       for (const [key2, value2] of Object.entries(slide.slots)) {
         const at2 = `${p}/slots/${seg6(key2)}`;
         const parsed = slotKeyOf(key2);
@@ -156151,7 +157363,7 @@ function composeDesignSlides(spec, ctx) {
       }
       slide.cells.forEach((cell2, k) => {
         const cp = `${p}/cells/${k}`;
-        if (!record50(cell2)) throw new Error(`${cp}: expected a cell keyed by role.`);
+        if (!record51(cell2)) throw new Error(`${cp}: expected a cell keyed by role.`);
         const rows3 = cells[k].layerIds.map((id5) => seeded.layers.find((l) => l.id === id5)).filter((l) => !!l);
         for (const [key2, value2] of Object.entries(cell2)) {
           const at2 = `${cp}/${seg6(key2)}`;
@@ -156222,7 +157434,7 @@ function composeDesignSlides(spec, ctx) {
         row.lineHeight = lineHeightFor(String(row.role ?? "body"));
       }
       const given2 = assigned.get(row);
-      if (given2 && record50(given2.value) && given2.value.$table !== void 0) {
+      if (given2 && record51(given2.value) && given2.value.$table !== void 0) {
         slotTables.push(slotTableRow(row, given2.value, given2.pointer, origin, archetype, frameId));
         filled2.push(key2);
         continue;
@@ -156307,7 +157519,7 @@ function composeDesignSlides(spec, ctx) {
         const id5 = row.id;
         const auto = new RegExp(`^${frameId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.${key2}-(\\d+)$`).exec(id5);
         const n7 = auto ? Number(auto[1]) - 1 : -1;
-        const k = n7 >= 0 && record50(given2[n7]) && given2[n7].id === void 0 ? n7 : given2.findIndex((g2) => record50(g2) && g2.id === row.id);
+        const k = n7 >= 0 && record51(given2[n7]) && given2[n7].id === void 0 ? n7 : given2.findIndex((g2) => record51(g2) && g2.id === row.id);
         const pointer3 = k >= 0 ? `${p}/${key2}/${k}` : `${p}/${key2}`;
         const taker = takenBy.get(id5);
         if (taker) throw new Error(`${pointer3}: layer "${id5}" is already the id of ${taker.what} (${taker.pointer}); give this row another id.`);
@@ -156396,9 +157608,9 @@ function luminanceOf(hex4) {
 }
 function photoLegalMarks(brief2, logos, picked) {
   const own5 = [picked, logos.monoOnDark, logos.onDark, logos.onLight, logos.monoOnLight].filter((v) => typeof v === "string" && !!v);
-  const rules = record50(brief2) && record50(brief2.logos) && Array.isArray(brief2.logos.rules) ? brief2.logos.rules.filter(record50) : [];
+  const rules = record51(brief2) && record51(brief2.logos) && Array.isArray(brief2.logos.rules) ? brief2.logos.rules.filter(record51) : [];
   const listed2 = rules.flatMap((r5) => {
-    const params2 = record50(r5.parameters) ? r5.parameters : {};
+    const params2 = record51(r5.parameters) ? r5.parameters : {};
     return strings3(params2.photo).length ? strings3(params2.photo) : strings3(params2.dark);
   });
   if (!listed2.length) return [...new Set(own5)];
@@ -156480,7 +157692,7 @@ function fillSlot2(row, value2, pointer3, fx) {
     }
     return true;
   }
-  if (!record50(value2)) throw new Error(`${pointer3}: expected ${image ? "a picture reference" : "Design text"}, null, or an object with ${image ? "image" : "text"} or from.`);
+  if (!record51(value2)) throw new Error(`${pointer3}: expected ${image ? "a picture reference" : "Design text"}, null, or an object with ${image ? "image" : "text"} or from.`);
   for (const key2 of Object.keys(value2)) {
     if (RESERVED2.has(key2)) throw new Error(`${pointer3}/${seg6(key2)}: "${key2}" belongs to the master binding and cannot be set on a slot.`);
     if (key2.startsWith("$") && key2 !== "$style") throw new Error(`${pointer3}/${seg6(key2)}: unknown key; a slot takes $style and Design row fields.`);
@@ -156508,7 +157720,7 @@ function fillSlot2(row, value2, pointer3, fx) {
   let italic = false;
   if (value2.$style !== void 0) {
     const ref2 = value2.$style;
-    if (typeof ref2 !== "string" && !record50(ref2)) throw new Error(`${pointer3}/$style: expected a text style id or a style object.`);
+    if (typeof ref2 !== "string" && !record51(ref2)) throw new Error(`${pointer3}/$style: expected a text style id or a style object.`);
     const style = resolveTextStyle(ref2, fx.table(), `${pointer3}/$style`);
     for (const key2 of STYLE_ROW_FIELDS2) if (style[key2] !== void 0) row[key2] = style[key2];
     if (typeof row.weight === "number") row.weight = String(row.weight);
@@ -156734,7 +157946,7 @@ function slotTableRow(row, value2, pointer3, origin, archetype, frameId) {
     if (key2 !== "$table") throw new Error(`${pointer3}/${seg6(key2)}: a table slot given a $table takes nothing else; style its rows in the $table's templates.`);
   }
   const macro = value2.$table;
-  if (!record50(macro)) throw new Error(`${pointer3}/$table: expected a $table object (pitch, columns, rows).`);
+  if (!record51(macro)) throw new Error(`${pointer3}/$table: expected a $table object (pitch, columns, rows).`);
   const at2 = (k) => (k === "x" ? Number(row.x) - origin.x : Number(row.y) - origin.y) + (macro[k] === void 0 ? 0 : numberAt2(macro[k], `${pointer3}/$table/${k}`));
   return { row: { id: row.id, $in: frameId, $table: { ...macro, x: at2("x"), y: at2("y") } }, pointer: pointer3 };
 }
@@ -156743,7 +157955,7 @@ function lowerExtras(list4, key2, p, frameId, opts) {
   if (!Array.isArray(list4)) throw new Error(`${p}/${key2}: expected a list of Design rows.`);
   const rows3 = list4.map((row, k) => {
     const at2 = `${p}/${key2}/${k}`;
-    if (!record50(row)) throw new Error(`${at2}: expected a Design row.`);
+    if (!record51(row)) throw new Error(`${at2}: expected a Design row.`);
     if (row.kind === "frame" || row.$artboard !== void 0) throw new Error(`${at2}: a slide's ${key2} rows sit on the slide; an artboard belongs in the slides list.`);
     if (row.$in !== void 0 && row.$in !== frameId) throw new Error(`${at2}/$in: ${key2} rows belong to this slide ("${frameId}"); leave $in out.`);
     for (const reserved of ["master", "archetype", "furniture", "order"]) {
@@ -157019,7 +158231,7 @@ function composeArchetypeCatalog(master) {
     return entry2;
   });
 }
-var DEFAULT_WIDTH, DEFAULT_HEIGHT, DEFAULT_GAP, MAX_SLIDES2, MAX_SIDE2, PER_ROW, SPEC_KEYS, SLIDE_KEYS, FURNITURE_KEYS, RESERVED2, CONTENT_KEYS, EMPHASIS_MODES, CASE_MODES, HEADLINE_SLOT_ROLES, HEADLINE_RULE_ROLES, PHOTO_COVER, ACCENT_CONTRAST, FURNITURE_KINDS2, COUNTER, REWORDED, STYLE_ROW_FIELDS2, record50, seg6, plural3, strings3, luminanceContrast, LARGE_TEXT_ROLES, NOTES_EMPTY_LINE, COMPOSE_COLOUR_FIELDS, SURFACE_TOKENS, INK_TOKENS, ACCENT_TOKENS, THEME_INK_CONTRAST, varies;
+var DEFAULT_WIDTH, DEFAULT_HEIGHT, DEFAULT_GAP, MAX_SLIDES2, MAX_SIDE2, PER_ROW, SPEC_KEYS, SLIDE_KEYS, FURNITURE_KEYS, RESERVED2, CONTENT_KEYS, EMPHASIS_MODES, CASE_MODES, HEADLINE_SLOT_ROLES, HEADLINE_RULE_ROLES, PHOTO_COVER, ACCENT_CONTRAST, FURNITURE_KINDS2, COUNTER, REWORDED, STYLE_ROW_FIELDS2, record51, seg6, plural3, strings3, luminanceContrast, LARGE_TEXT_ROLES, NOTES_EMPTY_LINE, COMPOSE_COLOUR_FIELDS, SURFACE_TOKENS, INK_TOKENS, ACCENT_TOKENS, THEME_INK_CONTRAST, varies;
 var init_design_compose = __esm({
   "engine/src/design-compose.ts"() {
     "use strict";
@@ -157060,7 +158272,7 @@ var init_design_compose = __esm({
     COUNTER = /^\s*0?\d{1,2}[.)]?\s*$/;
     REWORDED = "Reworded in the composed slides.";
     STYLE_ROW_FIELDS2 = ["fontSize", "weight", "lineHeight", "tracking", "font", "align", "valign", "pad", "fg"];
-    record50 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record51 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     seg6 = (key2) => String(key2).replace(/~/g, "~0").replace(/\//g, "~1");
     plural3 = (n7, one, many = `${one}s`) => `${n7} ${n7 === 1 ? one : many}`;
     strings3 = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.length > 0) : [];
@@ -161210,10 +162422,10 @@ async function proposeProductionPatch(inputs, report4, plan) {
   }
   return null;
 }
-async function verifyProductionAcceptance(record66, report4, bytes2, contract2) {
-  if (record66.authority.kind !== "local-person") throw new Error("Governed decisions require the Work authority adapter.");
-  const expected = await acceptProduction(report4, bytes2, contract2, record66.authority, record66.exceptions);
-  if (productionJson(expected) !== productionJson(record66)) throw new Error("Acceptance is stale.");
+async function verifyProductionAcceptance(record67, report4, bytes2, contract2) {
+  if (record67.authority.kind !== "local-person") throw new Error("Governed decisions require the Work authority adapter.");
+  const expected = await acceptProduction(report4, bytes2, contract2, record67.authority, record67.exceptions);
+  if (productionJson(expected) !== productionJson(record67)) throw new Error("Acceptance is stale.");
 }
 var init_repair = __esm({
   "engine/src/production/repair.ts"() {
@@ -161311,11 +162523,11 @@ var init_production = __esm({
 
 // engine/src/token-recipes.ts
 function readTokenRecipes(doc) {
-  const ext = record51(doc) && record51(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : null;
-  return record51(ext) && Array.isArray(ext.recipes) ? ext.recipes.slice(0, 64).filter((r5) => record51(r5) && r5.version === 1 && ["spacing", "type", "color"].includes(String(r5.kind)) && typeof r5.id === "string" && typeof r5.prefix === "string" && Array.isArray(r5.paths) && record51(r5.outputs)).map((r5) => structuredClone(r5)) : [];
+  const ext = record52(doc) && record52(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : null;
+  return record52(ext) && Array.isArray(ext.recipes) ? ext.recipes.slice(0, 64).filter((r5) => record52(r5) && r5.version === 1 && ["spacing", "type", "color"].includes(String(r5.kind)) && typeof r5.id === "string" && typeof r5.prefix === "string" && Array.isArray(r5.paths) && record52(r5.outputs)).map((r5) => structuredClone(r5)) : [];
 }
 function generateTokenRecipe(source, recipe, options2 = {}) {
-  if (!record51(source)) throw new Error("A token document is required.");
+  if (!record52(source)) throw new Error("A token document is required.");
   if (recipe.version !== 1 || !["spacing", "type", "color"].includes(recipe.kind)) throw new Error("Unknown recipe or recipe version.");
   if (!recipe.id || recipe.id.length > 128 || !Number.isInteger(recipe.count) || recipe.count < 2 || recipe.count > 32) throw new Error("Recipes need an id and between 2 and 32 steps.");
   if (!Number.isFinite(recipe.base) || recipe.base <= 0 || recipe.base > 1e4 || !Number.isFinite(recipe.ratio) || recipe.ratio < 1 || recipe.ratio > 4) throw new Error("Choose a positive base up to 10000 and a ratio from 1 to 4.");
@@ -161323,9 +162535,9 @@ function generateTokenRecipe(source, recipe, options2 = {}) {
   const sets = tokenSetNames(source);
   if (sets && (!recipe.set || !sets.includes(recipe.set))) throw new Error("Choose an existing source set for generated tokens.");
   const doc = structuredClone(source);
-  const ext = record51(doc.$extensions) ? doc.$extensions : {};
-  const vendor = record51(ext[TOKEN_EXT]) ? ext[TOKEN_EXT] : {};
-  const recipes = Array.isArray(vendor.recipes) ? vendor.recipes.filter(record51) : [];
+  const ext = record52(doc.$extensions) ? doc.$extensions : {};
+  const vendor = record52(ext[TOKEN_EXT]) ? ext[TOKEN_EXT] : {};
+  const recipes = Array.isArray(vendor.recipes) ? vendor.recipes.filter(record52) : [];
   if (recipes.length >= 64 && !recipes.some((r5) => r5.id === recipe.id)) throw new Error("This document already has 64 recipes.");
   const previous2 = recipes.find((r5) => r5.id === recipe.id);
   if (previous2 && (previous2.prefix !== recipe.prefix || previous2.set !== recipe.set || previous2.kind !== recipe.kind)) throw new Error("Keep the recipe path, set and kind stable when regenerating.");
@@ -161333,14 +162545,14 @@ function generateTokenRecipe(source, recipe, options2 = {}) {
   let root3 = sets ? doc[recipe.set] : doc;
   for (const part of prefix) {
     if (root3[part] === void 0) root3[part] = {};
-    if (!record51(root3[part]) || "$value" in root3[part]) throw new Error("The recipe path collides with an existing token.");
+    if (!record52(root3[part]) || "$value" in root3[part]) throw new Error("The recipe path collides with an existing token.");
     root3 = root3[part];
   }
   const seed = recipe.kind === "color" ? hexToOklch(recipe.seed ?? "") : null;
   if (recipe.kind === "color" && (!/^#[0-9a-f]{6}$/i.test(recipe.seed ?? "") || !seed)) throw new Error("Choose a six-digit hex colour for the ramp.");
   const paths = [];
   const outputs = {};
-  const overrides = { ...record51(previous2?.overrides) ? previous2.overrides : {}, ...recipe.overrides };
+  const overrides = { ...record52(previous2?.overrides) ? previous2.overrides : {}, ...recipe.overrides };
   const clear = new Set(options2.clearOverrides ?? []);
   if (clear.size > 32 || [...clear].some((path) => !Array.isArray(previous2?.paths) || !previous2.paths.includes(path))) throw new Error("Only existing recipe outputs can restore their generated value.");
   for (const path of clear) delete overrides[path];
@@ -161350,8 +162562,8 @@ function generateTokenRecipe(source, recipe, options2 = {}) {
     const step = Math.round((recipe.kind === "spacing" ? recipe.base * i : recipe.base * recipe.ratio ** i) * 1e4) / 1e4;
     if (step > 1e6) throw new Error("The generated scale exceeds the supported size.");
     const value2 = recipe.kind === "color" ? oklchToHex(mixOklch(i < (recipe.count - 1) / 2 ? { l: 1, c: 0, h: seed.h } : seed, i < (recipe.count - 1) / 2 ? seed : { l: 0, c: 0, h: seed.h }, i < (recipe.count - 1) / 2 ? i / ((recipe.count - 1) / 2) : (i - (recipe.count - 1) / 2) / ((recipe.count - 1) / 2))) : { value: step, unit: "px" };
-    const current = record51(root3[key2]) ? root3[key2] : null;
-    if (!clear.has(path) && current && record51(previous2?.outputs) && canonicalJson(current.$value) !== canonicalJson(previous2.outputs[path])) overrides[path] = current.$value;
+    const current = record52(root3[key2]) ? root3[key2] : null;
+    if (!clear.has(path) && current && record52(previous2?.outputs) && canonicalJson(current.$value) !== canonicalJson(previous2.outputs[path])) overrides[path] = current.$value;
     outputs[path] = value2;
     root3[key2] = { ...current ?? {}, $type: recipe.kind === "color" ? "color" : "dimension", $value: Object.hasOwn(overrides, path) ? overrides[path] : value2 };
     paths.push(path);
@@ -161359,16 +162571,16 @@ function generateTokenRecipe(source, recipe, options2 = {}) {
   if (Array.isArray(previous2?.paths)) {
     for (const path of previous2.paths) if (typeof path === "string" && !paths.includes(path)) {
       const key2 = path.split(".").at(-1), current = root3[key2];
-      if (!clear.has(path) && record51(current) && record51(previous2.outputs) && canonicalJson(current.$value) !== canonicalJson(previous2.outputs[path])) overrides[path] = current.$value;
+      if (!clear.has(path) && record52(current) && record52(previous2.outputs) && canonicalJson(current.$value) !== canonicalJson(previous2.outputs[path])) overrides[path] = current.$value;
       if (!Object.hasOwn(overrides, path)) delete root3[key2];
     }
   }
   const retained = Array.isArray(previous2?.paths) ? previous2.paths.filter((path) => typeof path === "string" && !paths.includes(path) && Object.hasOwn(overrides, path)) : [];
-  for (const path of retained) if (record51(previous2?.outputs)) outputs[path] = previous2.outputs[path];
+  for (const path of retained) if (record52(previous2?.outputs)) outputs[path] = previous2.outputs[path];
   doc.$extensions = { ...ext, [TOKEN_EXT]: { ...vendor, recipes: [...recipes.filter((r5) => r5.id !== recipe.id), { ...structuredClone(recipe), paths: [...paths, ...retained], outputs, overrides }] } };
   return doc;
 }
-var record51, safePath;
+var record52, safePath;
 var init_token_recipes = __esm({
   "engine/src/token-recipes.ts"() {
     "use strict";
@@ -161376,7 +162588,7 @@ var init_token_recipes = __esm({
     init_token_ext();
     init_token_selection();
     init_canonical_json();
-    record51 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record52 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     safePath = (path) => {
       const parts = path.split(".");
       if (!parts.length || parts.length > 16 || parts.some((p) => !/^[a-zA-Z0-9_-]+$/.test(p) || ["__proto__", "constructor", "prototype"].includes(p))) throw new Error("Use a dotted token path with letters, numbers, hyphens or underscores.");
@@ -161387,7 +162599,7 @@ var init_token_recipes = __esm({
 
 // engine/src/token-merge.ts
 function mergeTokenDocuments(base, local2, incoming) {
-  if (![base, local2, incoming].every(record52)) throw new Error("Base, local and incoming token documents must be objects.");
+  if (![base, local2, incoming].every(record53)) throw new Error("Base, local and incoming token documents must be objects.");
   for (const source of [base, local2, incoming]) {
     let inspected = 0;
     const stack = [{ value: source, depth: 0 }];
@@ -161403,9 +162615,9 @@ function mergeTokenDocuments(base, local2, incoming) {
     if (++nodes > 2e4 || depth > 48) throw new Error("The source merge exceeded its scan limit.");
     if (equal(l, n7) || equal(b, n7)) return structuredClone(l);
     if (equal(b, l)) return structuredClone(n7);
-    if (record52(l) && record52(n7) && (!b || record52(b)) && !("$value" in l) && !("$value" in n7)) {
-      return Object.fromEntries([.../* @__PURE__ */ new Set([...Object.keys(record52(b) ? b : {}), ...Object.keys(l), ...Object.keys(n7)])].flatMap((k) => {
-        const value2 = merge(record52(b) ? b[k] : void 0, l[k], n7[k], `${location4}/${k.replaceAll("~", "~0").replaceAll("/", "~1")}`, depth + 1);
+    if (record53(l) && record53(n7) && (!b || record53(b)) && !("$value" in l) && !("$value" in n7)) {
+      return Object.fromEntries([.../* @__PURE__ */ new Set([...Object.keys(record53(b) ? b : {}), ...Object.keys(l), ...Object.keys(n7)])].flatMap((k) => {
+        const value2 = merge(record53(b) ? b[k] : void 0, l[k], n7[k], `${location4}/${k.replaceAll("~", "~0").replaceAll("/", "~1")}`, depth + 1);
         return value2 === void 0 ? [] : [[k, value2]];
       }));
     }
@@ -161414,13 +162626,13 @@ function mergeTokenDocuments(base, local2, incoming) {
   }
   return { document: merge(base, local2, incoming, "", 0), conflicts };
 }
-var record52, equal;
+var record53, equal;
 var init_token_merge = __esm({
   "engine/src/token-merge.ts"() {
     "use strict";
-    record52 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record53 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     equal = (a, b) => {
-      if (record52(a) && record52(b)) return Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => Object.hasOwn(b, k) && equal(a[k], b[k]));
+      if (record53(a) && record53(b)) return Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => Object.hasOwn(b, k) && equal(a[k], b[k]));
       return JSON.stringify(a) === JSON.stringify(b);
     };
   }
@@ -161947,28 +163159,28 @@ function supportedValue(type, value2) {
   if (type === "dimension" || type === "duration") {
     const units2 = type === "duration" ? ["ms", "s"] : ["px", "rem", "em", "%", "vh", "vw", "mm", "cm", "in", "pt", "pc"];
     const match = typeof value2 === "string" ? /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))([a-z%]+)$/.exec(value2.trim()) : null;
-    const number11 = match ? Number(match[1]) : record53(value2) ? value2.value : null;
-    const unit2 = match ? match[2] : record53(value2) ? value2.unit : null;
+    const number11 = match ? Number(match[1]) : record54(value2) ? value2.value : null;
+    const unit2 = match ? match[2] : record54(value2) ? value2.unit : null;
     return finite11(number11) && typeof unit2 === "string" && units2.includes(unit2) && (type !== "duration" || number11 >= 0);
   }
   if (type === "cubicBezier") return Array.isArray(value2) && value2.length === 4 && value2.every(finite11) && value2[0] >= 0 && value2[0] <= 1 && value2[2] >= 0 && value2[2] <= 1;
   if (type === "gradient") return Array.isArray(value2) && value2.length >= 2 && value2.length <= 32 && value2.every((v) => supportedValue("gradientStop", v));
   if (type === "shadow" && Array.isArray(value2)) return !!value2.length && value2.length <= 32 && value2.every((v) => supportedValue("shadow", v));
-  if (type === "strokeStyle") return typeof value2 === "string" && ["solid", "dashed", "dotted", "double", "groove", "ridge", "outset", "inset"].includes(value2) || record53(value2) && Array.isArray(value2.dashArray) && value2.dashArray.every((v) => supportedValue("dimension", v)) && ["butt", "round", "square"].includes(String(value2.lineCap));
+  if (type === "strokeStyle") return typeof value2 === "string" && ["solid", "dashed", "dotted", "double", "groove", "ridge", "outset", "inset"].includes(value2) || record54(value2) && Array.isArray(value2.dashArray) && value2.dashArray.every((v) => supportedValue("dimension", v)) && ["butt", "round", "square"].includes(String(value2.lineCap));
   const fields2 = TOKEN_COMPOSITE_FIELDS[type];
-  if (!fields2 || !record53(value2) || !Object.entries(fields2).every(([key2, expected]) => supportedValue(expected, value2[key2]))) return false;
+  if (!fields2 || !record54(value2) || !Object.entries(fields2).every(([key2, expected]) => supportedValue(expected, value2[key2]))) return false;
   if (type === "gradientStop" && typeof value2.position === "number") return value2.position >= 0 && value2.position <= 1;
   if (type === "shadow" && "inset" in value2) return typeof value2.inset === "boolean";
   return true;
 }
 function withTokenSourceValue(doc, location4, value2) {
-  if (!record53(doc)) throw new Error("A token document is required.");
+  if (!record54(doc)) throw new Error("A token document is required.");
   const keys2 = location4.split("/").slice(1).map((k) => k.replaceAll("~1", "/").replaceAll("~0", "~"));
   if (!location4.startsWith("/") || !keys2.length || keys2.length > 48 || keys2.some((k) => ["__proto__", "prototype", "constructor"].includes(k))) throw new Error("The token source location is invalid.");
   const copy = structuredClone(doc);
   let node = copy, type = copy.$type;
   for (const key2 of keys2) {
-    if (!record53(node[key2])) throw new Error("The token source was removed. Inspect the current document again.");
+    if (!record54(node[key2])) throw new Error("The token source was removed. Inspect the current document again.");
     node = node[key2];
     type = node.$type ?? type;
   }
@@ -161985,13 +163197,13 @@ function withTokenSourceValue(doc, location4, value2) {
   node.$value = structuredClone(value2);
   return copy;
 }
-var record53;
+var record54;
 var init_token_edit = __esm({
   "engine/src/token-edit.ts"() {
     "use strict";
     init_tokens2();
     init_token_composite();
-    record53 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record54 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   }
 });
 
@@ -163356,7 +164568,7 @@ function canvasFontStack(value2, tail) {
   return `${fams.map((f) => `'${f}'`).join(", ")}${restTail ? `, ${restTail}` : ""}`;
 }
 function colourwayFontSlots(doc) {
-  if (!record54(doc)) return [];
+  if (!record55(doc)) return [];
   const axis = colourwayAxis(doc);
   if (!axis) return [];
   const sets = new Set(themeEntries(doc).filter((entry2) => groupOf(entry2) === axis.group).flatMap((entry2) => enabledSets(entry2)));
@@ -163390,14 +164602,14 @@ function declaredFontFamilies(doc) {
   }
   return [...out.values()];
 }
-var record54, CANVAS_FONT_SLOTS, FONT_FAMILY_RE;
+var record55, CANVAS_FONT_SLOTS, FONT_FAMILY_RE;
 var init_canvas_fonts = __esm({
   "engine/src/canvas-fonts.ts"() {
     "use strict";
     init_colourway();
     init_token_inspect();
     init_tokens2();
-    record54 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record55 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     CANVAS_FONT_SLOTS = Object.freeze([
       ["brand", "--font-brand", "'SUSE', ui-sans-serif, system-ui, sans-serif"],
       ["mono", "--font-mono", "'SUSE Mono', 'Roboto Mono', ui-monospace, monospace"],
@@ -166771,10 +167983,10 @@ function readTokenMapping(raw) {
   const bad = (where) => {
     throw new Error(`Invalid token mapping at ${where}.`);
   };
-  if (!record55(raw)) return bad("/");
+  if (!record56(raw)) return bad("/");
   if (!Array.isArray(raw.colourRoles) || raw.colourRoles.length > 32) return bad("/colourRoles");
   if (raw.mode !== null && (typeof raw.mode !== "string" || raw.mode.length > 1024 || !isSafeKey(raw.mode))) return bad("/mode");
-  if (!record55(raw.fonts)) return bad("/fonts");
+  if (!record56(raw.fonts)) return bad("/fonts");
   const fonts = { brand: null, display: null };
   for (const role of FONT_ROLES) {
     const path = raw.fonts[role];
@@ -166784,7 +167996,7 @@ function readTokenMapping(raw) {
   const seen = /* @__PURE__ */ new Set();
   const colourRoles = raw.colourRoles.map((value2, index2) => {
     const where = `/colourRoles/${index2}`;
-    if (!record55(value2)) return bad(where);
+    if (!record56(value2)) return bad(where);
     if (typeof value2.id !== "string" || colourRoleIdRefusal(value2.id) || seen.has(value2.id)) return bad(`${where}/id`);
     seen.add(value2.id);
     if (typeof value2.label !== "string" || !value2.label.trim() || value2.label.length > 80) return bad(`${where}/label`);
@@ -166810,7 +168022,7 @@ function readTokenMapping(raw) {
   const scaleIds = /* @__PURE__ */ new Set();
   const scales = raw.scales.map((value2, index2) => {
     const where = `/scales/${index2}`;
-    if (!record55(value2)) return bad(where);
+    if (!record56(value2)) return bad(where);
     if (typeof value2.id !== "string" || !SCALE_ID.test(value2.id) || scaleIds.has(value2.id) || seen.has(value2.id)) return bad(`${where}/id`);
     scaleIds.add(value2.id);
     if (typeof value2.label !== "string" || !value2.label.trim() || value2.label.length > 80) return bad(`${where}/label`);
@@ -166824,10 +168036,10 @@ function readTokenMapping(raw) {
 }
 function withMode(doc, group) {
   const next2 = structuredClone(doc);
-  const extensions3 = record55(next2.$extensions) ? next2.$extensions : {};
-  const ext = record55(extensions3[TOKEN_EXT]) ? extensions3[TOKEN_EXT] : {};
-  const axes = record55(ext.themeAxes) ? ext.themeAxes : {};
-  const axis = record55(axes[group]) ? axes[group] : {};
+  const extensions3 = record56(next2.$extensions) ? next2.$extensions : {};
+  const ext = record56(extensions3[TOKEN_EXT]) ? extensions3[TOKEN_EXT] : {};
+  const axes = record56(ext.themeAxes) ? ext.themeAxes : {};
+  const axis = record56(axes[group]) ? axes[group] : {};
   next2.$extensions = { ...extensions3, [TOKEN_EXT]: { ...ext, themeAxes: { ...axes, [group]: { ...axis, kind: "mode" } } } };
   return next2;
 }
@@ -166839,23 +168051,23 @@ function withFonts(doc, fonts) {
   }
   const sets = tokenSetNames(next2);
   if (!sets) {
-    next2.font = { ...record55(next2.font) ? next2.font : {}, ...body.font };
+    next2.font = { ...record56(next2.font) ? next2.font : {}, ...body.font };
     return next2;
   }
   let name = "Lolly font roles";
   for (let i = 2; Object.hasOwn(next2, name); i += 1) name = `Lolly font roles ${i}`;
   next2[name] = body;
-  const meta = record55(next2.$metadata) ? next2.$metadata : {};
+  const meta = record56(next2.$metadata) ? next2.$metadata : {};
   next2.$metadata = {
     ...meta,
     tokenSetOrder: [...sets, name],
     ...Array.isArray(meta.activeSets) ? { activeSets: [...meta.activeSets, name] } : {}
   };
-  if (Array.isArray(next2.$themes)) next2.$themes = next2.$themes.map((theme) => record55(theme) ? { ...theme, selectedTokenSets: { ...record55(theme.selectedTokenSets) ? theme.selectedTokenSets : {}, [name]: "enabled" } } : theme);
+  if (Array.isArray(next2.$themes)) next2.$themes = next2.$themes.map((theme) => record56(theme) ? { ...theme, selectedTokenSets: { ...record56(theme.selectedTokenSets) ? theme.selectedTokenSets : {}, [name]: "enabled" } } : theme);
   return next2;
 }
 function applyTokenMapping(doc, raw) {
-  if (!record55(doc)) return { ok: false, reasons: ["This is not a token document."] };
+  if (!record56(doc)) return { ok: false, reasons: ["This is not a token document."] };
   let mapping;
   try {
     mapping = readTokenMapping(raw);
@@ -166903,7 +168115,7 @@ function applyTokenMapping(doc, raw) {
     changed: adopted.changed || fonts || mapping.mode !== null || declared.changed
   };
 }
-var record55, FONT_ROLES, READINGS2, safePath2;
+var record56, FONT_ROLES, READINGS2, safePath2;
 var init_token_mapping = __esm({
   "engine/src/token-mapping.ts"() {
     "use strict";
@@ -166916,7 +168128,7 @@ var init_token_mapping = __esm({
     init_token_inspect();
     init_token_scales();
     init_tokens2();
-    record55 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record56 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     FONT_ROLES = ["brand", "display"];
     READINGS2 = ["primary", "secondary", "surface", "text", "muted", "edge"];
     safePath2 = (value2) => typeof value2 === "string" && value2.length > 0 && value2.length <= 1024 && value2.split(".").every((part) => part.length > 0 && !part.startsWith("$") && isSafeKey(part));
@@ -166957,6 +168169,14 @@ __export(src_exports, {
   BRAND_MEMBER_MARKS_MAX: () => BRAND_MEMBER_MARKS_MAX,
   BRAND_MEMBER_STATES: () => BRAND_MEMBER_STATES,
   BRAND_PAGE_ADDRESS_MAX: () => BRAND_PAGE_ADDRESS_MAX,
+  BRAND_RELATIONS_MAX: () => BRAND_RELATIONS_MAX,
+  BRAND_RELATION_COMMUNICATIONS_MAX: () => BRAND_RELATION_COMMUNICATIONS_MAX,
+  BRAND_RELATION_GROUNDS_MAX: () => BRAND_RELATION_GROUNDS_MAX,
+  BRAND_RELATION_LINE_MAX: () => BRAND_RELATION_LINE_MAX,
+  BRAND_RELATION_MARKS_MAX: () => BRAND_RELATION_MARKS_MAX,
+  BRAND_RELATION_PLACES: () => BRAND_RELATION_PLACES,
+  BRAND_RELATION_ROLES: () => BRAND_RELATION_ROLES,
+  BRAND_RELATION_SURFACE_GROUNDS: () => BRAND_RELATION_SURFACE_GROUNDS,
   BRAND_STYLE_PROPERTIES: () => BRAND_STYLE_PROPERTIES,
   BUILTIN_GAMUT_SOURCES: () => BUILTIN_GAMUT_SOURCES,
   BmpUnsupportedError: () => BmpUnsupportedError,
@@ -167289,6 +168509,7 @@ __export(src_exports, {
   RAMP_STEPS_MAX: () => RAMP_STEPS_MAX,
   RAMP_STEPS_MIN: () => RAMP_STEPS_MIN,
   REC2020_SOURCE: () => REC2020_SOURCE,
+  RELATION_GROUND_TOLERANCE: () => RELATION_GROUND_TOLERANCE,
   RENDER_WHEN_KEYS: () => RENDER_WHEN_KEYS,
   RESERVED: () => RESERVED,
   REVIEW_FIDELITIES: () => REVIEW_FIDELITIES,
@@ -167480,6 +168701,7 @@ __export(src_exports, {
   aesZipEncryptEntry: () => aesZipEncryptEntry,
   aliasPath: () => aliasPath,
   allMemberMarkIds: () => allMemberMarkIds,
+  allRelationMarkIds: () => allRelationMarkIds,
   analysePcm: () => analysePcm,
   analyzeLsb: () => analyzeLsb,
   analyzeTextSignals: () => analyzeTextSignals,
@@ -167496,6 +168718,7 @@ __export(src_exports, {
   applyAuthoredLayerPatches: () => applyAuthoredLayerPatches,
   applyBrandFix: () => applyBrandFix,
   applyDecision: () => applyDecision,
+  applyDesignRelation: () => applyDesignRelation,
   applyForensicCalibration: () => applyForensicCalibration,
   applyGrainVignette: () => applyGrainVignette,
   applyIccToFrame: () => applyIccToFrame,
@@ -167578,6 +168801,8 @@ __export(src_exports, {
   brandMembersReading: () => brandMembersReading,
   brandPageAddress: () => brandPageAddress,
   brandPageHost: () => brandPageHost,
+  brandRelationsOf: () => brandRelationsOf,
+  brandRelationsReading: () => brandRelationsReading,
   brandRulesOfTokenDocument: () => brandRulesOfTokenDocument,
   brandSkillCoverage: () => brandSkillCoverage,
   brandSkillCoverageFacts: () => brandSkillCoverageFacts,
@@ -167647,12 +168872,14 @@ __export(src_exports, {
   checkFindingsFromForensic: () => checkFindingsFromForensic,
   checkFindingsFromHouseRules: () => checkFindingsFromHouseRules,
   checkGuestMarks: () => checkGuestMarks,
+  checkImageRenditionFindings: () => checkImageRenditionFindings,
   checkLearningExportSize: () => checkLearningExportSize,
   checkLearningModule: () => checkLearningModule,
   checkMarkSet: () => checkMarkSet,
   checkMemberRules: () => checkMemberRules,
   checkOwnMarks: () => checkOwnMarks,
   checkPartnerKit: () => checkPartnerKit,
+  checkRelationMarkGrounds: () => checkRelationMarkGrounds,
   checkRoom: () => checkRoom,
   checkToolIntents: () => checkToolIntents,
   chromaAxisMax: () => chromaAxisMax,
@@ -168009,6 +169236,7 @@ __export(src_exports, {
   finalizeBoxes: () => finalizeBoxes,
   finalizeReport: () => finalizeReport,
   findBrandMember: () => findBrandMember,
+  findBrandRelation: () => findBrandRelation,
   findColorToken: () => findColorToken,
   findHiddenText: () => findHiddenText,
   findHiddenTextInPages: () => findHiddenTextInPages,
@@ -168068,6 +169296,7 @@ __export(src_exports, {
   framesToTimecode: () => framesToTimecode,
   framingQuad: () => framingQuad,
   framingStyle: () => framingStyle,
+  framingWithAssetFocus: () => framingWithAssetFocus,
   fromU16: () => fromU16,
   fromU8Srgb: () => fromU8Srgb,
   frozenAssetId: () => frozenAssetId,
@@ -168097,12 +169326,14 @@ __export(src_exports, {
   greenListZ: () => greenListZ,
   gridOverlaySvg: () => gridOverlaySvg,
   gridToTarget: () => gridToTarget,
+  groundMatchesAllowed: () => groundMatchesAllowed,
   groundOfRegion: () => groundOfRegion,
   groundUnderDesignLayer: () => groundUnderDesignLayer,
   groupTextLogs: () => groupTextLogs,
   groupWordsToCues: () => groupWordsToCues,
   guestRecolourFrom: () => guestRecolourFrom,
   guestUnmeasuredText: () => guestUnmeasuredText,
+  guestValueFromKit: () => guestValueFromKit,
   guidedByWords: () => guidedByWords,
   guidedFilter: () => guidedFilter,
   gunzip: () => gunzip,
@@ -168398,6 +169629,7 @@ __export(src_exports, {
   normaliseForScore: () => normaliseForScore,
   normaliseKfEase: () => normaliseKfEase,
   normaliseLicence: () => normaliseLicence,
+  normaliseRelationGround: () => normaliseRelationGround,
   normalizeForSpeech: () => normalizeForSpeech,
   normalizeFraming: () => normalizeFraming,
   normalizeGain: () => normalizeGain,
@@ -168668,6 +169900,7 @@ __export(src_exports, {
   quadratureMoments: () => quadratureMoments,
   rampOklab: () => rampOklab,
   rasterAsSvg: () => rasterAsSvg,
+  readAssetFocus: () => readAssetFocus,
   readAssetRightsRecord: () => readAssetRightsRecord,
   readBlockRunBindings: () => readBlockRunBindings,
   readBlockTokenBindings: () => readBlockTokenBindings,
@@ -168709,6 +169942,7 @@ __export(src_exports, {
   readPreparationRecipe: () => readPreparationRecipe,
   readPsd: () => readPsd,
   readRecordedBrandPage: () => readRecordedBrandPage,
+  readRelation: () => readRelation,
   readScales: () => readScales,
   readSlideStructure: () => readSlideStructure,
   readSmf: () => readSmf,
@@ -168731,13 +169965,17 @@ __export(src_exports, {
   rebrandPptxParts: () => rebrandPptxParts,
   reconcileBlockTokenBindings: () => reconcileBlockTokenBindings,
   recordApprovalInCredential: () => recordApprovalInCredential,
+  recordedPermission: () => recordedPermission,
   redistribution: () => redistribution,
   refineMatte: () => refineMatte,
   refitAuthoredFrame: () => refitAuthoredFrame,
   reframeSvg: () => reframeSvg,
   refreshDerivedOnColours: () => refreshDerivedOnColours,
   refreshDesignGroupBounds: () => refreshDesignGroupBounds,
-  relativeLuminance: () => relativeLuminance,
+  relationFieldValue: () => relationFieldValue,
+  relationFromPartnerKit: () => relationFromPartnerKit,
+  relationMarkForGround: () => relationMarkForGround,
+  relativeLuminance: () => relativeLuminance2,
   remapDesignHierarchy: () => remapDesignHierarchy,
   remapDesignLayout: () => remapDesignLayout,
   removeColourRole: () => removeColourRole,
@@ -168751,6 +169989,7 @@ __export(src_exports, {
   renderVectorPaint: () => renderVectorPaint,
   renderWhenMatches: () => renderWhenMatches,
   renderZzfxm: () => renderZzfxm,
+  renditionShortfallNotice: () => renditionShortfallNotice,
   reorderColourRoles: () => reorderColourRoles,
   reorderColourways: () => reorderColourways,
   repairRequested: () => repairRequested,
@@ -168758,6 +169997,7 @@ __export(src_exports, {
   replaceStoryRange: () => replaceStoryRange,
   reportMessage: () => reportMessage,
   requireProduction: () => requireProduction,
+  requiredPixels: () => requiredPixels,
   resamplePcm: () => resamplePcm,
   resetFrame: () => resetFrame,
   resetSlideDecisions: () => resetSlideDecisions,
@@ -168781,7 +170021,9 @@ __export(src_exports, {
   resolvePresentInteractStops: () => resolvePresentInteractStops,
   resolveRanges: () => resolveRanges,
   resolveRebrandDesignSystem: () => resolveRebrandDesignSystem,
+  resolveRelationPlaceholders: () => resolveRelationPlaceholders,
   resolveRender: () => resolveRender,
+  resolveSelectOptionValue: () => resolveSelectOptionValue,
   resolveTextStyle: () => resolveTextStyle,
   resolveTokenBinding: () => resolveTokenBinding,
   resolveTokenSelection: () => resolveTokenSelection,
@@ -168837,6 +170079,7 @@ __export(src_exports, {
   satisfiesRange: () => satisfiesRange,
   savedCommunication: () => savedCommunication,
   savedMember: () => savedMember,
+  savedRelation: () => savedRelation,
   scaleAuthored: () => scaleAuthored,
   scaleTextFrame: () => scaleTextFrame,
   scaleTextStory: () => scaleTextStory,
@@ -168859,6 +170102,7 @@ __export(src_exports, {
   secondsToFrames: () => secondsToFrames,
   seedFrame: () => seedFrame,
   seededPenpotUuid: () => seededPenpotUuid,
+  selectAssetRendition: () => selectAssetRendition,
   selectFontFaces: () => selectFontFaces,
   selectFramePage: () => selectFramePage,
   selfUnion: () => selfUnion,
@@ -168964,6 +170208,7 @@ __export(src_exports, {
   srgbIccProfile: () => srgbIccProfile,
   srgbToLinear: () => srgbToLinear3,
   stageDesignDocument: () => stageDesignDocument,
+  standingGuestsFromTokens: () => standingGuestsFromTokens,
   storeZip: () => storeZip,
   storyParagraphIds: () => storyParagraphIds,
   stripAssetModifiers: () => stripAssetModifiers,
@@ -169262,6 +170507,7 @@ var init_src2 = __esm({
     init_units();
     init_units();
     init_framing();
+    init_asset_rendition();
     init_color2();
     init_cmyk_palette();
     init_cmyk_separation();
@@ -169659,6 +170905,7 @@ var init_src2 = __esm({
     init_colour_alternates();
     init_type_styles();
     init_brand_members();
+    init_brand_relations();
     init_asset_modifiers();
   }
 });
@@ -170575,8 +171822,8 @@ function checkOffsetTable(view, at2, what) {
   let end = at2 + 12 + 16 * count5;
   if (end > view.byteLength) throw new Woff2Error("bad-output", `The decoded ${what} has an incomplete table directory.`);
   for (let i = 0; i < count5; i++) {
-    const record66 = at2 + 12 + 16 * i;
-    const tableEnd = view.getUint32(record66 + 8) + view.getUint32(record66 + 12);
+    const record67 = at2 + 12 + 16 * i;
+    const tableEnd = view.getUint32(record67 + 8) + view.getUint32(record67 + 12);
     if (tableEnd > view.byteLength) throw new Woff2Error("bad-output", `A table in the decoded ${what} lies outside the file.`);
     end = Math.max(end, tableEnd);
   }
@@ -170963,7 +172210,7 @@ var init_design_systems = __esm({
 
 // packages/core/src/lolly-features.ts
 function recordReader(row, design, declaration) {
-  let reader = row.layout === "flex" || row.layout === "grid" || declaration && Array.isArray(row.requires) && row.requires.includes("layout") ? LOLLY_LAYOUT_MIN_READER : 1;
+  let reader = row.layout === "flex" || row.layout === "grid" || row.layout === "lockup" || declaration && Array.isArray(row.requires) && row.requires.includes("layout") ? LOLLY_LAYOUT_MIN_READER : 1;
   if (design && row.kind === "group" && (row.opacity != null && row.opacity !== "" && (!["number", "string"].includes(typeof row.opacity) || Number(row.opacity) !== 100) || !!row.blend && row.blend !== "normal" || !!row.layoutW && row.layoutW !== "fixed" || !!row.layoutH && row.layoutH !== "fixed")) return LOLLY_GROUP_FEATURES_MIN_READER;
   if (design && (row.kind === "group" || typeof row.pageId === "string" && !!row.pageId.trim() || Array.isArray(row.pages) && row.pages.length > 0 || declaration && (row.id === "pages" && row.type === "blocks" || row.id === "pageId" && row.type === "text" || row.id === "kind" && Array.isArray(row.options) && row.options.some((option) => !!option && typeof option === "object" && option.value === "group")))) {
     reader = Math.max(reader, LOLLY_HIERARCHY_MIN_READER);
@@ -181834,14 +183081,14 @@ function readBrowserFreeText(path) {
     closeSync(fd);
   }
 }
-function browserFreeStatus(record66, tool) {
-  if (record66.tool.id !== tool.id) return { admitted: false, stale: `the record is for the ${record66.tool.id} tool` };
-  if (record66.verdict !== "resvg") return { admitted: false };
-  if (!record66.cases.some((c) => c.result === "inside") || record66.cases.some((c) => c.result === "outside" || c.result === "error")) {
+function browserFreeStatus(record67, tool) {
+  if (record67.tool.id !== tool.id) return { admitted: false, stale: `the record is for the ${record67.tool.id} tool` };
+  if (record67.verdict !== "resvg") return { admitted: false };
+  if (!record67.cases.some((c) => c.result === "inside") || record67.cases.some((c) => c.result === "outside" || c.result === "error")) {
     return { admitted: false, stale: "the record's cases do not support its verdict" };
   }
-  if (record66.tool.version !== tool.version) return { admitted: false, stale: `the record was measured on version ${record66.tool.version}, and the tool is now ${tool.version}` };
-  if (record66.tool.digest !== tool.digest) return { admitted: false, stale: "the tool's files changed since the record was measured" };
+  if (record67.tool.version !== tool.version) return { admitted: false, stale: `the record was measured on version ${record67.tool.version}, and the tool is now ${tool.version}` };
+  if (record67.tool.digest !== tool.digest) return { admitted: false, stale: "the tool's files changed since the record was measured" };
   return { admitted: true };
 }
 function readBrowserFreeRecord(id5) {
@@ -182758,12 +184005,12 @@ async function nodeCanvas() {
 function hostedDecodeLimits() {
   return { maxPixels: HOSTED_DECODE_MAX_PIXELS, budgetPixels: HOSTED_DECODE_BUDGET_PIXELS, used: 0, refusals: [], refused: [] };
 }
-function refuse3(limits, pic, record66, message2) {
+function refuse3(limits, pic, record67, message2) {
   limits.refusals?.push(message2);
   if (limits.refused) {
     const key2 = createHash6("sha256").update(pic.bytes).digest("hex");
-    const seen = limits.refused.find((r5) => r5.key === key2 && r5.limit === record66.limit);
-    if (!seen) limits.refused.push({ ...record66, key: key2, ...pic.source ? { source: pic.source } : {} });
+    const seen = limits.refused.find((r5) => r5.key === key2 && r5.limit === record67.limit);
+    if (!seen) limits.refused.push({ ...record67, key: key2, ...pic.source ? { source: pic.source } : {} });
     else if (!seen.source && pic.source) seen.source = pic.source;
   }
   throw new ImagePixelLimitError(message2);
@@ -183203,10 +184450,10 @@ __export(export_route_exports, {
 function nodeExportRouteChoice(env = process.env) {
   return parseDesignExportRouteChoice(env.LOLLY_EXPORT_ROUTE) ?? "auto";
 }
-function nodeRouteEnvironment(record66) {
-  if (!record66) return {};
-  const accepted = record66.accepted === BROWSER_FREE_ACCEPTED;
-  const base = record66.route ? designExportRouteFields(record66) : accepted && record66.renderer ? { renderer: String(record66.renderer).slice(0, 200) } : {};
+function nodeRouteEnvironment(record67) {
+  if (!record67) return {};
+  const accepted = record67.accepted === BROWSER_FREE_ACCEPTED;
+  const base = record67.route ? designExportRouteFields(record67) : accepted && record67.renderer ? { renderer: String(record67.renderer).slice(0, 200) } : {};
   return accepted ? { ...base, accepted: BROWSER_FREE_ACCEPTED } : base;
 }
 function nodeRasterRoute(format) {
@@ -183223,7 +184470,7 @@ var init_export_route = __esm({
     init_design_draw();
     nodeOperationsRoute = () => ({ route: "operations", renderer: designOperationsRenderer(DESIGN_DRAW_VERSION) });
     BROWSER_FREE_ACCEPTED = "browser-free render outside the measured set";
-    acceptedRoute = (record66) => ({ ...record66, accepted: BROWSER_FREE_ACCEPTED });
+    acceptedRoute = (record67) => ({ ...record67, accepted: BROWSER_FREE_ACCEPTED });
   }
 });
 
@@ -184752,10 +185999,10 @@ function unusedKeyNote(unused, refs) {
 }
 function designInputShape(value2) {
   if (Array.isArray(value2)) return "design";
-  if (!record56(value2)) return "other";
-  if (typeof value2.toolId === "string" && value2.hydrated !== void 0 || record56(value2.document) && typeof value2.document.toolId === "string") return "compiled";
+  if (!record57(value2)) return "other";
+  if (typeof value2.toolId === "string" && value2.hydrated !== void 0 || record57(value2.document) && typeof value2.document.toolId === "string") return "compiled";
   if (Array.isArray(value2.boxes)) return "design";
-  if (record56(value2.values) && Array.isArray(value2.values.boxes)) return "design";
+  if (record57(value2.values) && Array.isArray(value2.values.boxes)) return "design";
   return "other";
 }
 async function designToolVersion() {
@@ -184861,7 +186108,7 @@ async function folderIndex(dir) {
 }
 function imageId2(value2) {
   if (typeof value2 === "string") return value2;
-  if (record56(value2) && typeof value2.id === "string") return value2.id;
+  if (record57(value2) && typeof value2.id === "string") return value2.id;
   return "";
 }
 function classify2(id5, keys2) {
@@ -185183,7 +186430,7 @@ function verifyReadback(bytes2, want) {
   }
   return { ok: true, layers: want.rows, media: carried, label: want.label, filename: want.filename };
 }
-var record56, sha256Hex5, plural6, MEDIA_REF_RE, HASH_KEY_RE, listOf, DesignPackageError, DESIGN_PACKAGE_HINTS, IMAGE_MIME, layerIdOf;
+var record57, sha256Hex5, plural6, MEDIA_REF_RE, HASH_KEY_RE, listOf, DesignPackageError, DESIGN_PACKAGE_HINTS, IMAGE_MIME, layerIdOf;
 var init_design_lolly = __esm({
   "packages/node-shell/src/design-lolly.ts"() {
     "use strict";
@@ -185195,7 +186442,7 @@ var init_design_lolly = __esm({
     init_format_sniff2();
     init_lolly_file();
     init_pipeline();
-    record56 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record57 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     sha256Hex5 = (bytes2) => createHash11("sha256").update(bytes2).digest("hex");
     plural6 = (n7, one, many = `${one}s`) => `${n7} ${n7 === 1 ? one : many}`;
     MEDIA_REF_RE = /^user\/media\/([0-9a-f]{64})$/;
@@ -190179,19 +191426,19 @@ function createOffsetFitWorkspace(api) {
         const result = new DataView(api.memory.buffer);
         const pieces = [];
         for (let i = 0; i < length2; i++) {
-          const record66 = Array.from(
+          const record67 = Array.from(
             { length: 14 },
             (_, j) => result.getFloat64(output + i * 112 + j * 8, true)
           );
-          if (record66.some((v) => !Number.isFinite(v)) || ![0, 1].includes(record66[8]) || ![0, 1].includes(record66[11]))
+          if (record67.some((v) => !Number.isFinite(v)) || ![0, 1].includes(record67[8]) || ![0, 1].includes(record67[11]))
             throw new GeometryKernelError(
               "internal",
               "The fitting kernel returned invalid controls or source directions."
             );
           pieces.push({
-            curve: record66.slice(0, 8),
-            dirStart: record66[8] ? { x: record66[9], y: record66[10] } : null,
-            dirEnd: record66[11] ? { x: record66[12], y: record66[13] } : null
+            curve: record67.slice(0, 8),
+            dirStart: record67[8] ? { x: record67[9], y: record67[10] } : null,
+            dirEnd: record67[11] ? { x: record67[12], y: record67[13] } : null
           });
         }
         return pieces;
@@ -190471,9 +191718,9 @@ function firstFamily2(value2) {
 }
 function measureFontsFromBrief(brief2) {
   const fonts = { ...TEXT_MEASURE_DEFAULT_FONTS };
-  const families2 = record57(brief2) && record57(brief2.type) && Array.isArray(brief2.type.families) ? brief2.type.families : [];
+  const families2 = record58(brief2) && record58(brief2.type) && Array.isArray(brief2.type.families) ? brief2.type.families : [];
   for (const entry2 of families2) {
-    if (!record57(entry2) || typeof entry2.path !== "string") continue;
+    if (!record58(entry2) || typeof entry2.path !== "string") continue;
     const family = firstFamily2(entry2.value);
     if (!family) continue;
     const slot = entry2.path.replace(/^font\./, "");
@@ -190598,7 +191845,7 @@ function countMeasurableTextLayers(rows3, layerIds) {
   if (!Array.isArray(rows3)) return { layers, units: units2 };
   for (let index2 = 0; index2 < rows3.length; index2++) {
     const row = rows3[index2];
-    if (!record57(row) || !isPlainText(row)) continue;
+    if (!record58(row) || !isPlainText(row)) continue;
     const layerId = typeof row.id === "string" ? row.id : String(index2);
     if (want ? !want.has(layerId) : boolVal(row.hidden, false)) continue;
     layers++;
@@ -190612,7 +191859,7 @@ async function measureDesignRowsReport(rows3, opts = {}) {
   const want = opts.layerIds?.length ? new Set(opts.layerIds) : null;
   if (want) {
     for (const id5 of want) {
-      const row = rows3.find((r5) => record57(r5) && r5.id === id5);
+      const row = rows3.find((r5) => record58(r5) && r5.id === id5);
       if (!row) throw new TextMeasureError("input.invalid", `No layer "${id5}" in this document.`);
       if (row.kind !== "text") throw new TextMeasureError("input.invalid", `Layer "${id5}" is a ${String(row.kind ?? "box")} layer, not text.`);
       if (row.textStory) throw new TextMeasureError("input.invalid", `Layer "${id5}" is a text story, which the engine composes; measure it through its text document.`);
@@ -190625,7 +191872,7 @@ async function measureDesignRowsReport(rows3, opts = {}) {
   let overBudget2 = false;
   for (let index2 = 0; index2 < rows3.length; index2++) {
     const row = rows3[index2];
-    if (!record57(row) || row.kind !== "text") continue;
+    if (!record58(row) || row.kind !== "text") continue;
     opts.signal?.throwIfAborted();
     const layerId = typeof row.id === "string" ? row.id : String(index2);
     if (want && !want.has(layerId)) continue;
@@ -190665,7 +191912,7 @@ function clearTextMeasureCaches() {
   variableCache.clear();
   metricsCache.clear();
 }
-var normFamily2, record57, variableCache, metricsCache, isPlainText;
+var normFamily2, record58, variableCache, metricsCache, isPlainText;
 var init_text_measure = __esm({
   "packages/node-shell/src/text-measure.ts"() {
     "use strict";
@@ -190676,7 +191923,7 @@ var init_text_measure = __esm({
     init_pack_fonts();
     init_font_metadata();
     normFamily2 = (s) => s.toLowerCase().replace(/[\s_-]+/g, "");
-    record57 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record58 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     variableCache = /* @__PURE__ */ new Map();
     metricsCache = /* @__PURE__ */ new Map();
     isPlainText = (row) => row.kind === "text" && !row.textStory;
@@ -191882,7 +193129,7 @@ async function drawDesignStill(req) {
   if (!req.page) reasons.push({ code: "request", reason: "the export is not a single frame (name one with --s)" });
   if (reasons.length || !req.page) return refuse4(reasons);
   const frameId = req.page.getAttribute("data-frame-id") ?? "";
-  const laidOut = (req.rows ?? []).filter((row) => !!row && typeof row === "object").filter((row) => (row.layout === "flex" || row.layout === "grid") && (String(row.id ?? "") === frameId || String(row.frame ?? "") === frameId)).map((row) => String(row.id ?? ""));
+  const laidOut = (req.rows ?? []).filter((row) => !!row && typeof row === "object").filter((row) => (row.layout === "flex" || row.layout === "grid" || row.layout === "lockup") && (String(row.id ?? "") === frameId || String(row.frame ?? "") === frameId)).map((row) => String(row.id ?? ""));
   if (laidOut.length) return refuse4([{ code: "layout", reason: `the page lays out ${laidOut.join(", ")} with flex or grid, which the export hook works out after the page is read` }]);
   if (!req.lollyRender) return drawWithResvg(req, req.page, frameId);
   const crate = await drawWithLollyRender(req, req.page);
@@ -191937,8 +193184,8 @@ async function drawWithResvg(req, node, frameId) {
     const blob = await req.exportSvg(node, {
       convertPaths: true,
       ingredientSink: ingredients,
-      onExportRoute: (record66) => {
-        drawnFrom = record66;
+      onExportRoute: (record67) => {
+        drawnFrom = record67;
       }
     });
     svg = await blob.text();
@@ -194493,21 +195740,21 @@ function responsiveDocumentOf(bytes2) {
   } catch {
     return null;
   }
-  return record58(doc) && (hasDesignResponsive(doc) || hasDesignFlow(doc)) ? doc : null;
+  return record59(doc) && (hasDesignResponsive(doc) || hasDesignFlow(doc)) ? doc : null;
 }
 function referenceLabel(doc) {
-  const holder = record58(doc.values) ? doc.values : doc;
+  const holder = record59(doc.values) ? doc.values : doc;
   if (!hasDesignResponsive(doc)) {
-    const boxes2 = Array.isArray(holder.boxes) ? holder.boxes.filter(record58) : [];
+    const boxes2 = Array.isArray(holder.boxes) ? holder.boxes.filter(record59) : [];
     const frame = boxes2.find((row) => row.$artboard === true || row.kind === "frame") ?? {};
     return `${Math.round(Number(frame.w) * 100) / 100}x${Math.round(Number(frame.h) * 100) / 100}`;
   }
-  const responsive2 = record58(holder.$responsive) ? holder.$responsive : record58(doc.$responsive) ? doc.$responsive : {};
+  const responsive2 = record59(holder.$responsive) ? holder.$responsive : record59(doc.$responsive) ? doc.$responsive : {};
   const reference3 = Array.isArray(responsive2.reference) ? responsive2.reference : [];
   return `${Number(reference3[0])}x${Number(reference3[1])}`;
 }
 function stagedBytes(doc, values) {
-  const holder = record58(doc.values) ? doc.values : doc;
+  const holder = record59(doc.values) ? doc.values : doc;
   const selection = holder.__tokenSelection ?? doc.__tokenSelection;
   return new TextEncoder().encode(JSON.stringify({ values: { ...selection !== void 0 ? { __tokenSelection: selection } : {}, ...values } }));
 }
@@ -194663,12 +195910,12 @@ async function checkResponsiveDocument(doc, bytes2, name, opts, check2, sha2563)
     ...first && first.designSystem !== void 0 ? { designSystem: first.designSystem } : { designSystem: ds ? { origin: ds.origin, ...ds.profile ? { profile: ds.profile } : {}, ...ds.tokensAsset ? { tokensAsset: ds.tokensAsset } : {} } : null }
   };
 }
-var record58, FAMILIES, WORST_FIRST, kebab;
+var record59, FAMILIES, WORST_FIRST, kebab;
 var init_check_sizes = __esm({
   "packages/node-shell/src/check-sizes.ts"() {
     "use strict";
     init_src2();
-    record58 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    record59 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     FAMILIES = ["structure", "render", "brand", "verify", "fidelity"];
     WORST_FIRST = [1, 3, 4, 5, 0];
     kebab = (code) => code.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -196345,7 +197592,7 @@ function checkInputKind(name) {
   return null;
 }
 function savedTokenSelection(value2) {
-  if (!record59(value2)) return void 0;
+  if (!record60(value2)) return void 0;
   const entries = Object.entries(value2);
   if (!entries.length || entries.length > 64 || !entries.every(([, v]) => typeof v === "string")) return void 0;
   return Object.fromEntries(entries);
@@ -196369,8 +197616,8 @@ function designFromJson(bytes2) {
     throw new CheckInputError("input.unreadable", "This JSON could not be parsed.");
   }
   if (Array.isArray(raw)) return { boxes: raw, values: { boxes: raw }, media: /* @__PURE__ */ new Map() };
-  const top = record59(raw) ? raw : {};
-  const values = record59(top.values) ? top.values : top;
+  const top = record60(raw) ? raw : {};
+  const values = record60(top.values) ? top.values : top;
   if (!Array.isArray(values.boxes))
     throw new CheckInputError("input.unsupported", "Supply a Design document: a boxes array, an object with boxes, or Design input values.");
   for (const key2 of ["$styles", "$theme", "$themes", "$fields", "$communication"]) if (values[key2] === void 0 && top[key2] !== void 0) values[key2] = top[key2];
@@ -196462,7 +197709,7 @@ function lowerDesignAuthoring(doc, ds, opts) {
 function authoringInvalid(invalid4, boxes2) {
   const index2 = /^\/boxes\/(\d+)(?:\/|$)/.exec(invalid4.path);
   const row = index2 && Array.isArray(boxes2) ? boxes2[Number(index2[1])] : void 0;
-  const layerId = record59(row) && typeof row.id === "string" && row.id ? row.id : void 0;
+  const layerId = record60(row) && typeof row.id === "string" && row.id ? row.id : void 0;
   return {
     code: "design.authoring.invalid",
     family: "structure",
@@ -196489,9 +197736,9 @@ function assetIdsOf(boxes2) {
   const out = [];
   if (!Array.isArray(boxes2)) return out;
   for (const row of boxes2) {
-    if (!record59(row) || row.hidden === true || row.hidden === "true") continue;
+    if (!record60(row) || row.hidden === true || row.hidden === "true") continue;
     for (const value2 of Object.values(row)) {
-      const id5 = typeof value2 === "string" ? value2 : record59(value2) && typeof value2.id === "string" ? value2.id : "";
+      const id5 = typeof value2 === "string" ? value2 : record60(value2) && typeof value2.id === "string" ? value2.id : "";
       if (id5.startsWith("user/") || id5.startsWith("data:")) out.push(id5.startsWith("data:") ? "data:" : id5);
     }
   }
@@ -196533,9 +197780,9 @@ function colourResolver(doc, theme) {
   };
 }
 function unwrapContentInventory(raw) {
-  if (!record59(raw) || raw.version === "lolly/content-inventory-v1") return raw;
-  if (raw.command === "read" && record59(raw.result)) return raw.result;
-  if (record59(raw.inventory) && (raw.inventoryDelivery !== void 0 || raw.counts !== void 0)) return raw.inventory;
+  if (!record60(raw) || raw.version === "lolly/content-inventory-v1") return raw;
+  if (raw.command === "read" && record60(raw.result)) return raw.result;
+  if (record60(raw.inventory) && (raw.inventoryDelivery !== void 0 || raw.counts !== void 0)) return raw.inventory;
   return raw;
 }
 function contentInventoryProblems(value2) {
@@ -196545,10 +197792,10 @@ function contentInventoryProblems(value2) {
     return ok3;
   };
   const isStr = (v) => typeof v === "string";
-  if (!need(record59(value2), "/", "must be an object")) return out;
+  if (!need(record60(value2), "/", "must be an object")) return out;
   const inv = value2;
   need(inv.version === "lolly/content-inventory-v1", "/version", 'must be "lolly/content-inventory-v1"');
-  if (need(record59(inv.source), "/source", "must be an object")) {
+  if (need(record60(inv.source), "/source", "must be an object")) {
     const src = inv.source;
     need(isStr(src.name), "/source/name", "must be a string");
     for (const key2 of ["width", "height", "slides"]) need(typeof src[key2] === "number", `/source/${key2}`, "must be a number");
@@ -196557,34 +197804,34 @@ function contentInventoryProblems(value2) {
   if (need(Array.isArray(inv.slides), "/slides", "must be an array"))
     inv.slides.forEach((item2, i) => {
       const at2 = `/slides/${i}`;
-      if (!need(record59(item2), at2, "must be an object")) return;
+      if (!need(record60(item2), at2, "must be an object")) return;
       const slide = item2;
       need(Number.isInteger(slide.number), `${at2}/number`, "must be an integer");
       if (need(Array.isArray(slide.text), `${at2}/text`, "must be an array"))
         slide.text.forEach((entry2, j) => {
           const t = `${at2}/text/${j}`;
-          if (!need(record59(entry2), t, "must be an object")) return;
+          if (!need(record60(entry2), t, "must be an object")) return;
           const frame = entry2;
           for (const key2 of ["objectId", "role", "class", "plain"]) need(isStr(frame[key2]), `${t}/${key2}`, "must be a string");
           if (frame.readingIndex !== void 0) need(Number.isInteger(frame.readingIndex), `${t}/readingIndex`, "must be an integer");
           const box4 = frame.box;
-          if (need(record59(box4), `${t}/box`, "must be an object"))
+          if (need(record60(box4), `${t}/box`, "must be an object"))
             for (const key2 of ["x", "y", "width", "height"]) need(typeof box4[key2] === "number", `${t}/box/${key2}`, "must be a number");
         });
       if (need(Array.isArray(slide.tables), `${at2}/tables`, "must be an array"))
         slide.tables.forEach((table, j) => {
           need(
-            record59(table) && isStr(table.objectId) && Array.isArray(table.rows) && table.rows.every((r5) => Array.isArray(r5) && r5.every(isStr)),
+            record60(table) && isStr(table.objectId) && Array.isArray(table.rows) && table.rows.every((r5) => Array.isArray(r5) && r5.every(isStr)),
             `${at2}/tables/${j}`,
             "must have an objectId and rows of strings"
           );
         });
       const notes = slide.notes;
-      if (notes !== null && need(record59(notes), `${at2}/notes`, "must be null or an object")) {
+      if (notes !== null && need(record60(notes), `${at2}/notes`, "must be null or an object")) {
         const n7 = notes;
         need(isStr(n7.text), `${at2}/notes/text`, "must be a string");
         need(
-          Array.isArray(n7.paragraphs) && n7.paragraphs.every((p) => record59(p) && Array.isArray(p.lines) && p.lines.every(isStr)),
+          Array.isArray(n7.paragraphs) && n7.paragraphs.every((p) => record60(p) && Array.isArray(p.lines) && p.lines.every(isStr)),
           `${at2}/notes/paragraphs`,
           "must be paragraphs of string lines"
         );
@@ -196717,12 +197964,12 @@ async function renderFamily(input, opts, lookup4, layers, name, ds) {
   }
   if (answer.kind === "no-hook") return tierMissing(answer.reason);
   const value2 = answer.value;
-  if (!record59(value2) || value2.format !== "lolly-design-check-page" || value2.version !== 1 || !record59(value2.mounted) || !Array.isArray(value2.mounted.findings))
+  if (!record60(value2) || value2.format !== "lolly-design-check-page" || value2.version !== 1 || !record60(value2.mounted) || !Array.isArray(value2.mounted.findings))
     return tierMissing("The web shell did not open this document in the Design editor.");
   const mounted = value2.mounted;
   const missing = uncarriedPictures(input.boxes, lookup4, new Set(input.media.keys()));
-  const findings = mounted.findings.filter(record59).map((f) => checkFindingFromMounted(overMissingPicture(f, missing, lookup4), lookup4));
-  const checked2 = record59(mounted.checked) ? mounted.checked : {};
+  const findings = mounted.findings.filter(record60).map((f) => checkFindingFromMounted(overMissingPicture(f, missing, lookup4), lookup4));
+  const checked2 = record60(mounted.checked) ? mounted.checked : {};
   const notes = [
     `Checked ${plural8(Number(checked2.overflow) || 0, "text layer")} for clipping, ${Number(checked2.contrast) || 0} for contrast and ${Number(checked2.fonts) || 0} for font coverage.`
   ];
@@ -196800,13 +198047,13 @@ async function catalogPictureReader(profile2) {
   let byId;
   try {
     roots2 = contentRoots2(profile2 ? { profile: profile2 } : {});
-    byId = new Map(readAssetIndex2(roots2).assets.filter(record59).map((a) => [String(a.id), a]));
+    byId = new Map(readAssetIndex2(roots2).assets.filter(record60).map((a) => [String(a.id), a]));
   } catch {
     return () => null;
   }
   return (id5) => {
     const formats = byId.get(id5)?.formats;
-    const file = Array.isArray(formats) ? formats.find((f) => record59(f) && typeof f.url === "string" && RASTER_FORMATS2.has(String(f.format).toLowerCase())) : void 0;
+    const file = Array.isArray(formats) ? formats.find((f) => record60(f) && typeof f.url === "string" && RASTER_FORMATS2.has(String(f.format).toLowerCase())) : void 0;
     const path = file ? contentUrlFile2(String(file.url), roots2) : null;
     if (!path) return null;
     try {
@@ -196839,8 +198086,8 @@ async function imageResolutionFindings(input, opts, lookup4) {
   let measured = 0;
   let unread = 0;
   for (const [index2, row] of input.boxes.entries()) {
-    if (!record59(row) || typeof row.id !== "string" || row.hidden === true || row.hidden === "true") continue;
-    const raw = typeof row.image === "string" ? row.image : record59(row.image) && typeof row.image.id === "string" ? row.image.id : "";
+    if (!record60(row) || typeof row.id !== "string" || row.hidden === true || row.hidden === "true") continue;
+    const raw = typeof row.image === "string" ? row.image : record60(row.image) && typeof row.image.id === "string" ? row.image.id : "";
     if (!raw || /^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith("{") || raw.startsWith("/")) continue;
     const ref2 = stripAssetModifiers(raw);
     const w = finite9(row.w);
@@ -196855,7 +198102,7 @@ async function imageResolutionFindings(input, opts, lookup4) {
     const fit2 = row.fit === "cover" || row.fit === "fill" || row.fit === "none" || row.fit === "scale-down" ? row.fit : "contain";
     const sx = w / size.w;
     const sy = h / size.h;
-    const framing = record59(row.imageFraming) ? row.imageFraming : null;
+    const framing = record60(row.imageFraming) ? row.imageFraming : null;
     const zoom = framing ? Math.max(1, finite9(framing.zoom, 100)) / 100 : 1;
     const fitted = fit2 === "none" ? 1 : fit2 === "scale-down" ? Math.min(1, sx, sy) : fit2 === "contain" ? Math.min(sx, sy) : Math.max(sx, sy);
     const scale = fitted * zoom;
@@ -196893,8 +198140,8 @@ function uncarriedPictures(boxes2, lookup4, carried = /* @__PURE__ */ new Set())
   if (!Array.isArray(boxes2)) return [];
   const out = [];
   for (const row of boxes2) {
-    if (!record59(row) || typeof row.id !== "string" || row.hidden === true || row.hidden === "true") continue;
-    const ref2 = typeof row.image === "string" ? row.image : record59(row.image) && typeof row.image.id === "string" ? row.image.id : "";
+    if (!record60(row) || typeof row.id !== "string" || row.hidden === true || row.hidden === "true") continue;
+    const ref2 = typeof row.image === "string" ? row.image : record60(row.image) && typeof row.image.id === "string" ? row.image.id : "";
     if (!ref2.startsWith("user/") || carried.has(stripAssetModifiers(ref2))) continue;
     const place2 = lookup4.get(row.id);
     if (place2) out.push(place2);
@@ -196972,7 +198219,7 @@ function undecodable(report4) {
 function boxesInTheme(boxes2, doc, theme) {
   if (!Array.isArray(boxes2)) return boxes2;
   const rows3 = boxes2;
-  const linked = rows3.some((row) => record59(row) && typeof row.tokenLinks === "string" && row.tokenLinks.length > 2);
+  const linked = rows3.some((row) => record60(row) && typeof row.tokenLinks === "string" && row.tokenLinks.length > 2);
   if (!linked && !hasDesignColourRefs(rows3, LINKED_COLOUR_FIELDS.map((f) => f.id))) return boxes2;
   let set;
   try {
@@ -196986,7 +198233,7 @@ function tokenLinkFindings(boxes2, lookup4, theme) {
   if (!Array.isArray(boxes2)) return [];
   const out = [];
   boxes2.forEach((row, index2) => {
-    if (!record59(row)) return;
+    if (!record60(row)) return;
     const bad = [];
     for (const [field3, link] of Object.entries(readBlockTokenBindings(row.tokenLinks))) {
       if (!link.custom && (link.status === "unresolved" || link.status === "incompatible")) bad.push(`${field3} ${link.ref}`);
@@ -197167,7 +198414,7 @@ async function checkFile(bytes2, name, asked = {}) {
           let textMeasurements;
           if (savedCommunication(lowered.doc.values) && houseRules.some((rule) => rule.kind === "required-line")) {
             const { measureDesignRowsReport: measureDesignRowsReport2, measureFontsFromTokens: measureFontsFromTokens2 } = await Promise.resolve().then(() => (init_text_measure(), text_measure_exports));
-            const rows3 = Array.isArray(boxes2) ? boxes2.filter(record59) : [];
+            const rows3 = Array.isArray(boxes2) ? boxes2.filter(record60) : [];
             const { hasDesignLayout: hasDesignLayout2 } = await Promise.resolve().then(() => (init_design_layout(), design_layout_exports));
             let layoutReadable = true;
             if (hasDesignLayout2(rows3)) {
@@ -197186,7 +198433,7 @@ async function checkFile(bytes2, name, asked = {}) {
             textMeasurements = new Map(measured.measured.filter((row) => layoutReadable && !row.measure.uncovered?.length && !row.measure.notes.some((note2) => note2.includes("fitText"))).map((row) => [row.layerId, { size: row.measure.size, clipped: row.measure.overflow?.clipped === true }]));
           }
           const member = readMember(opts.member) ?? savedMember(lowered.doc.values);
-          const docSelection = record59(lowered.doc.values.__tokenSelection) ? Object.fromEntries(Object.entries(lowered.doc.values.__tokenSelection).filter((e) => typeof e[1] === "string")) : void 0;
+          const docSelection = record60(lowered.doc.values.__tokenSelection) ? Object.fromEntries(Object.entries(lowered.doc.values.__tokenSelection).filter((e) => typeof e[1] === "string")) : void 0;
           const rules = checkDesignHouseRules(ruleBoxes, houseRules, ds.doc, {
             communication: savedCommunication(lowered.doc.values),
             ...lowered.fieldValues ? { fields: lowered.fieldValues } : {},
@@ -197409,7 +198656,7 @@ async function checkFile(bytes2, name, asked = {}) {
     ...designSystem2 !== void 0 ? { designSystem: designSystem2 } : {}
   };
 }
-var EXIT2, FAMILIES2, CHECK_MAX_INPUT_BYTES, SURFACE_WORDS, CheckInputError, record59, plural8, finite9, sha2562, zero, familyState, tierMissing, TEXT_MEASURE_CHECK_MAX_UNITS, IMAGE_MAX_UPSCALE, IMAGE_RESOLUTION_MAX_PICTURES, RASTER_FORMATS2, INFORM_ONLY_CODES, isFailed, LAYOUT_COLLECTORS, LINKED_COLOUR_FIELDS, DESIGN_CANVAS_BACKGROUND;
+var EXIT2, FAMILIES2, CHECK_MAX_INPUT_BYTES, SURFACE_WORDS, CheckInputError, record60, plural8, finite9, sha2562, zero, familyState, tierMissing, TEXT_MEASURE_CHECK_MAX_UNITS, IMAGE_MAX_UPSCALE, IMAGE_RESOLUTION_MAX_PICTURES, RASTER_FORMATS2, INFORM_ONLY_CODES, isFailed, LAYOUT_COLLECTORS, LINKED_COLOUR_FIELDS, DESIGN_CANVAS_BACKGROUND;
 var init_check = __esm({
   "packages/node-shell/src/check.ts"() {
     "use strict";
@@ -197444,7 +198691,7 @@ var init_check = __esm({
         this.code = code;
       }
     };
-    record59 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record60 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     plural8 = (n7, one, many = `${one}s`) => `${n7} ${n7 === 1 ? one : many}`;
     finite9 = (v, fallback = 0) => {
       const n7 = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
@@ -197463,7 +198710,7 @@ var init_check = __esm({
     IMAGE_RESOLUTION_MAX_PICTURES = 500;
     RASTER_FORMATS2 = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "webp", "gif"]);
     INFORM_ONLY_CODES = /* @__PURE__ */ new Set([WRITING_SCORE_CODE]);
-    isFailed = (v) => record59(v) && typeof v.failed === "string" && Object.keys(v).length === 1;
+    isFailed = (v) => record60(v) && typeof v.failed === "string" && Object.keys(v).length === 1;
     LAYOUT_COLLECTORS = /* @__PURE__ */ new Set(["pixel-layout", "source-layout"]);
     LINKED_COLOUR_FIELDS = ["bg", "fg", "stroke", "shadowColor"].map((id5) => ({ id: id5, type: "color" }));
     DESIGN_CANVAS_BACKGROUND = "{color.semantic.surface}";
@@ -197539,7 +198786,7 @@ function rowSvg(row, bytesOf4, slideIndex, n7, opts) {
   const turn2 = Number.isFinite(rot) && rot % 360 !== 0 ? ` transform="rotate(${rot} ${box4.x + box4.w / 2} ${box4.y + box4.h / 2})"` : "";
   const group = (inner) => opacity < 1 || turn2 ? `<g${opacity < 1 ? ` opacity="${opacity}"` : ""}${turn2}>${inner}</g>` : inner;
   if (row.kind === "image" || row.kind === void 0 && typeof row.image === "string") {
-    const key2 = typeof row.image === "string" ? row.image : record62(row.image) && typeof row.image.id === "string" ? row.image.id : "";
+    const key2 = typeof row.image === "string" ? row.image : record63(row.image) && typeof row.image.id === "string" ? row.image.id : "";
     if (!key2) return { svg: "", picture: null };
     if (parseTreatedAssetId(key2).treatment) return { refused: `its picture ${key2} carries a photo look, which this measurement does not bake` };
     const bytes2 = bytesOf4(key2);
@@ -197574,7 +198821,7 @@ function rowSvg(row, bytesOf4, slideIndex, n7, opts) {
   }
   return { svg: "", picture: null };
 }
-function relativeLuminance2(r5, g2, b) {
+function relativeLuminance3(r5, g2, b) {
   const lin = (c) => {
     const v = c / 255;
     return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
@@ -197585,7 +198832,7 @@ function hexLuminance(hex4) {
   const m2 = /^#?([0-9a-f]{6})/i.exec(hex4.trim());
   if (!m2) return null;
   const v = Number.parseInt(m2[1], 16);
-  return relativeLuminance2(v >> 16 & 255, v >> 8 & 255, v & 255);
+  return relativeLuminance3(v >> 16 & 255, v >> 8 & 255, v & 255);
 }
 function percentilesUnder(m2, box4) {
   const x0 = Math.max(0, Math.floor(box4.x * SCALE));
@@ -197617,14 +198864,14 @@ async function markInks(id5) {
   }
 }
 async function measureComposePhotos(spec, size, bytesOf4, marks, opts = {}) {
-  const slides = record62(spec) && Array.isArray(spec.slides) ? spec.slides : [];
+  const slides = record63(spec) && Array.isArray(spec.slides) ? spec.slides : [];
   const measured = /* @__PURE__ */ new Map();
   const { rasterizeSvgToRgba: rasterizeSvgToRgba2 } = await Promise.resolve().then(() => (init_raster3(), raster_exports));
   for (let index2 = 0; index2 < slides.length; index2 += 1) {
     const slide = slides[index2];
-    if (!record62(slide) || !Array.isArray(slide.under)) continue;
-    const deckFurniture = record62(spec) && record62(spec.furniture) ? spec.furniture : {};
-    const furniture = record62(slide.furniture) ? slide.furniture : {};
+    if (!record63(slide) || !Array.isArray(slide.under)) continue;
+    const deckFurniture = record63(spec) && record63(spec.furniture) ? spec.furniture : {};
+    const furniture = record63(slide.furniture) ? slide.furniture : {};
     const logoMode = furniture.logo ?? deckFurniture.logo ?? "auto";
     const omitted = [deckFurniture.omit, furniture.omit].some((list4) => Array.isArray(list4) && list4.includes("logo"));
     const tell = logoMode === "auto" && !omitted;
@@ -197632,7 +198879,7 @@ async function measureComposePhotos(spec, size, bytesOf4, marks, opts = {}) {
     let refused2 = null;
     const parts = [];
     for (const [n7, row] of slide.under.entries()) {
-      if (!record62(row)) continue;
+      if (!record63(row)) continue;
       const drawn3 = rowSvg(row, bytesOf4, index2, n7, opts);
       const box4 = boxOf6(row);
       const isPicture = row.kind === "image" || row.kind === void 0 && row.image !== void 0;
@@ -197658,7 +198905,7 @@ async function measureComposePhotos(spec, size, bytesOf4, marks, opts = {}) {
     try {
       const frame = await rasterizeSvgToRgba2(svg, width, height);
       const lum = new Float32Array(frame.width * frame.height);
-      for (let i = 0; i < lum.length; i += 1) lum[i] = relativeLuminance2(frame.data[i * 4], frame.data[i * 4 + 1], frame.data[i * 4 + 2]);
+      for (let i = 0; i < lum.length; i += 1) lum[i] = relativeLuminance3(frame.data[i * 4], frame.data[i * 4 + 1], frame.data[i * 4 + 2]);
       measured.set(index2, { width: frame.width, height: frame.height, lum });
     } catch {
       if (tell) opts.onUnmeasured?.(index2, "its pictures could not be drawn here");
@@ -197678,12 +198925,12 @@ async function measureComposePhotos(spec, size, bytesOf4, marks, opts = {}) {
     inks
   };
 }
-var record62, PHOTO_COVER2, SCALE, ALIGN2, esc5, isRef3, hiddenRow;
+var record63, PHOTO_COVER2, SCALE, ALIGN2, esc5, isRef3, hiddenRow;
 var init_compose_photo_surface = __esm({
   "packages/node-shell/src/compose-photo-surface.ts"() {
     "use strict";
     init_src2();
-    record62 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    record63 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     PHOTO_COVER2 = 0.9;
     SCALE = 0.25;
     ALIGN2 = {
@@ -197750,7 +198997,7 @@ async function designSystemOf(opts) {
   return { doc: profile2.doc, origin: "profile", ...profile2.label ? { name: profile2.label } : {} };
 }
 function masterFromFile(value2, path) {
-  const candidate = record63(value2) && Array.isArray(value2.masters) ? value2.masters[0] : value2;
+  const candidate = record64(value2) && Array.isArray(value2.masters) ? value2.masters[0] : value2;
   if (!isUsableMaster(candidate))
     throw new DesignComposeError("master.unreadable", `${path} holds no slide master this build can use: a masters.json ({version: 1, masters: [...]}) or one master with id, size, archetypes, furniture, typeScale and logo.`);
   return candidate;
@@ -197883,7 +199130,7 @@ function assetsOf2(rows3, read) {
   const needed = [];
   const seen = /* @__PURE__ */ new Set();
   for (const row of rows3) {
-    if (!record63(row) || !("image" in row)) continue;
+    if (!record64(row) || !("image" in row)) continue;
     const key2 = parseTreatedAssetId(imageId3(row.image)).baseId;
     if (!key2 || seen.has(key2)) continue;
     seen.add(key2);
@@ -197909,9 +199156,9 @@ function pictureBytes(key2, read, given2) {
 }
 function logoMarks(logos, brief2) {
   const out = Object.values(logos).filter((v) => typeof v === "string" && !!v);
-  const rules = record63(brief2) && record63(brief2.logos) && Array.isArray(brief2.logos.rules) ? brief2.logos.rules : [];
+  const rules = record64(brief2) && record64(brief2.logos) && Array.isArray(brief2.logos.rules) ? brief2.logos.rules : [];
   for (const rule of rules) {
-    const params2 = record63(rule) && record63(rule.parameters) ? rule.parameters : {};
+    const params2 = record64(rule) && record64(rule.parameters) ? rule.parameters : {};
     for (const key2 of ["photo", "dark", "light"]) if (Array.isArray(params2[key2])) out.push(...params2[key2].filter((v) => typeof v === "string"));
   }
   return [...new Set(out)];
@@ -198001,7 +199248,7 @@ async function fitDocument(rows3, report4, master, brief2, mode3, maxUnits) {
 }
 function specOf(raw, opts) {
   const spec = Array.isArray(raw) ? { slides: raw } : raw;
-  if (!record63(spec) || !Array.isArray(spec.slides))
+  if (!record64(spec) || !Array.isArray(spec.slides))
     throw new DesignComposeError("spec.invalid", 'A compose spec is an object with a slides array (or the slides array itself): {"slides": [{"archetype": "title", "slots": {"title": "..."}}]}.');
   if (!spec.slides.length) throw new DesignComposeError("spec.invalid", "/slides: name at least one slide.");
   const out = { ...spec };
@@ -198030,7 +199277,7 @@ async function composeDesign(spec, opts = {}) {
     ...resolved2.logos ? { logos: resolved2.logos } : {},
     inventory: read.inventory,
     brief: resolved2.brief,
-    ...record63(composeSpec.$styles) ? { styles: composeSpec.$styles } : {}
+    ...record64(composeSpec.$styles) ? { styles: composeSpec.$styles } : {}
   };
   const unmeasuredPhotos = [];
   const logos = resolved2.logos;
@@ -198097,7 +199344,7 @@ async function composeArchetypeListing(opts = {}) {
 async function listComposeArchetypes(opts = {}) {
   return (await composeArchetypeListing(opts)).archetypes;
 }
-var DesignComposeError, COMPOSE_DEFAULT_SIZE, COMPOSE_MAX_SIDE, record63, imageId3, clips;
+var DesignComposeError, COMPOSE_DEFAULT_SIZE, COMPOSE_MAX_SIDE, record64, imageId3, clips;
 var init_design_compose2 = __esm({
   "packages/node-shell/src/design-compose.ts"() {
     "use strict";
@@ -198120,8 +199367,8 @@ var init_design_compose2 = __esm({
     };
     COMPOSE_DEFAULT_SIZE = Object.freeze({ width: 1920, height: 1080 });
     COMPOSE_MAX_SIDE = 16384;
-    record63 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-    imageId3 = (value2) => typeof value2 === "string" ? value2 : record63(value2) && typeof value2.id === "string" ? value2.id : "";
+    record64 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    imageId3 = (value2) => typeof value2 === "string" ? value2 : record64(value2) && typeof value2.id === "string" ? value2.id : "";
     clips = (m2) => m2.overflow?.clipped === true;
   }
 });
@@ -203766,21 +205013,21 @@ function sessionFilePath(stateDir2, slot) {
 async function readSessionRecord(stateDir2, slot) {
   try {
     const raw = JSON.parse(await readFile19(sessionFilePath(stateDir2, slot), "utf8"));
-    const record66 = normalise5(raw);
-    return record66 ? withFoundPicture(stateDir2, record66) : null;
+    const record67 = normalise5(raw);
+    return record67 ? withFoundPicture(stateDir2, record67) : null;
   } catch {
     return null;
   }
 }
 var linkFile = (stateDir2, workKey) => join24(sessionsDir(stateDir2), "previews", previewLinkName(workKey));
-async function withFoundPicture(stateDir2, record66) {
-  if (!mayHaveLostPicture(record66)) return record66;
+async function withFoundPicture(stateDir2, record67) {
+  if (!mayHaveLostPicture(record67)) return record67;
   try {
-    const ref2 = readPreviewLink(await readFile19(linkFile(stateDir2, await sessionWorkKey(record66.data)), "utf8"), record66.slot);
-    if (ref2 && (await stat3(sessionPicturePath(stateDir2, ref2))).isFile()) return { ...record66, thumb: null, preview: ref2 };
+    const ref2 = readPreviewLink(await readFile19(linkFile(stateDir2, await sessionWorkKey(record67.data)), "utf8"), record67.slot);
+    if (ref2 && (await stat3(sessionPicturePath(stateDir2, ref2))).isFile()) return { ...record67, thumb: null, preview: ref2 };
   } catch {
   }
-  return record66;
+  return record67;
 }
 async function writeLink(stateDir2, slot, data, ref2) {
   try {
@@ -203836,7 +205083,7 @@ async function writeSessionRecord(stateDir2, write) {
   const prior = await readSessionRecord(stateDir2, write.slot);
   if (write.expectedUpdatedAt !== void 0 && (prior?.updatedAt ?? null) !== write.expectedUpdatedAt) throw new SessionConflictError();
   const now2 = new Date(Math.max(Date.now(), Date.parse(prior?.updatedAt ?? "") + 1 || 0)).toISOString();
-  const record66 = {
+  const record67 = {
     slot: write.slot,
     toolId: write.toolId ?? write.data.__toolId,
     toolVersion: write.toolVersion ?? write.data.__toolVersion,
@@ -203854,7 +205101,7 @@ async function writeSessionRecord(stateDir2, write) {
   const path = sessionFilePath(stateDir2, write.slot);
   const temp = `${path}.${randomUUID3()}.tmp`;
   try {
-    await writeFile3(temp, JSON.stringify(record66, null, 2), { mode: 384, flag: "wx" });
+    await writeFile3(temp, JSON.stringify(record67, null, 2), { mode: 384, flag: "wx" });
     if (write.expectedUpdatedAt !== void 0) {
       const latest = await readSessionRecord(stateDir2, write.slot);
       if ((latest?.updatedAt ?? null) !== write.expectedUpdatedAt) throw new SessionConflictError();
@@ -203863,8 +205110,8 @@ async function writeSessionRecord(stateDir2, write) {
   } finally {
     await rm2(temp, { force: true });
   }
-  if (record66.preview) await writeLink(stateDir2, record66.slot, record66.data, record66.preview);
-  return record66;
+  if (record67.preview) await writeLink(stateDir2, record67.slot, record67.data, record67.preview);
+  return record67;
 }
 async function deleteSessionRecord(stateDir2, slot) {
   try {
@@ -206032,13 +207279,13 @@ function credentialText(readback) {
   if (days !== asked) return `Content Credentials: in this file, but the certificate runs ${days} days, not the ${asked} asked for.`;
   return `Content Credentials: in this file, ${selfSigned ? "self-signed, " : ""}valid for ${days} days.`;
 }
-function designRecordText(record66) {
-  const words4 = designRecordWords(record66, { skills: false, page: false });
-  const guided = guidedByWords(record66?.brandSkills);
+function designRecordText(record67) {
+  const words4 = designRecordWords(record67, { skills: false, page: false });
+  const guided = guidedByWords(record67?.brandSkills);
   const said = [
     words4 && `Recorded the design system: ${words4}.`,
     guided && `Recorded as guided by: ${guided}.`,
-    record66?.brandPage && `Recorded the brand page address: ${record66.brandPage}.`
+    record67?.brandPage && `Recorded the brand page address: ${record67.brandPage}.`
   ].filter(Boolean);
   return said.length ? `${said.join(" ")} Pass madeWith: false to leave the record out.` : "";
 }
@@ -206301,8 +207548,8 @@ async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, producti
         onTextReport: (report4) => textReports.push(report4),
         ...sized,
         ingredientSink: drawn3.pictures,
-        onExportRoute: (record66) => {
-          drawn3.route = record66;
+        onExportRoute: (record67) => {
+          drawn3.route = record67;
         },
         ...resvg ? { onDraftMark: (on5) => {
           resvg.facts.draftMark = on5;
@@ -206615,7 +207862,7 @@ async function credentialAndRecord(out, o) {
   let bytes2 = out.bytes;
   const inFile = out.tier.startsWith("B") ? await recordedDesignInFile(out.bytes, o.exportFmt) : o.recorded;
   const skills = out.tier.startsWith("B") && o.merged.madeWith !== false ? o.merged.brandSkills ?? [] : [];
-  const record66 = skills.length ? { ...inFile ?? {}, brandSkills: skills } : inFile;
+  const record67 = skills.length ? { ...inFile ?? {}, brandSkills: skills } : inFile;
   let stamped = false;
   if (!o.sampled && o.merged.c2pa?.on && C2PA_FORMATS.includes(o.exportFmt) && !(o.exportFmt === "pdf" && o.merged.password)) {
     let carried = null;
@@ -206628,7 +207875,7 @@ async function credentialAndRecord(out, o) {
     } catch {
     }
     try {
-      bytes2 = await stampC2pa(bytes2, o.exportFmt, o.manifest, o.values, o.merged, o.placed, record66, out.tier.startsWith("B") ? null : o.drawn ?? null, carried);
+      bytes2 = await stampC2pa(bytes2, o.exportFmt, o.manifest, o.values, o.merged, o.placed, record67, out.tier.startsWith("B") ? null : o.drawn ?? null, carried);
       stamped = true;
     } catch (e) {
       o.warnings.push(`Content Credentials not attached - ${e.message}`);
@@ -211316,7 +212563,7 @@ function checkToolDef(p) {
     outputSchema: CHECK_OUTPUT_SCHEMA
   };
 }
-var record60 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+var record61 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var DESIGN_ARGS = ["toolId", "inputs", "templateId", "presetId", "motionTiming", "layerOperations", "layerPatches", "fields"];
 var KNOWN_ARGS = /* @__PURE__ */ new Set(["file", "document", "source", "inventory", "edits", "strict", "theme", "themes", "size", "sizes", "limits", "sweep", "browser", "pageCap", ...DESIGN_ARGS]);
 var MIME_EXT3 = {
@@ -211426,10 +212673,10 @@ async function inputOf2(args, resolveDesign, ctx) {
     return { bytes: new TextEncoder().encode(JSON.stringify({ values: resolved2.values })), name: "design.json", manifest: resolved2.manifest };
   }
   const document2 = args.document;
-  if (!record60(document2)) throw new ToolCodeError("request.invalid", "document must be a compiled Design document (an object), as lolly_compile returns it.");
+  if (!record61(document2)) throw new ToolCodeError("request.invalid", "document must be a compiled Design document (an object), as lolly_compile returns it.");
   if (document2.toolId !== void 0 && document2.toolId !== "design")
     throw new ToolCodeError("input.unsupported", `This document was compiled by ${JSON.stringify(document2.toolId)}; lolly_check reads Design documents.`);
-  const values = record60(document2.values) ? document2.values : document2;
+  const values = record61(document2.values) ? document2.values : document2;
   return { bytes: new TextEncoder().encode(JSON.stringify({ values })), name: "document.json" };
 }
 async function sourceOf2(args, ctx) {
@@ -214368,7 +215615,7 @@ var CODES4 = {
 var UNPACK_TOOL_CODES = Object.keys(CODES4);
 var UNPACK_DEFAULT_MAX_MARKS = 40;
 var UNPACK_MAX_PAGES = 400;
-var HEX64 = /^#[0-9a-fA-F]{6}$/;
+var HEX65 = /^#[0-9a-fA-F]{6}$/;
 var reportPart = contractPart(unpack_report_v1_schema_default);
 var MARK_RESOURCE_ROW = obj2({ file: STR2, uri: STR2, bytes: INT2, page: { type: "integer", minimum: 1 } });
 var PICTURE_ROW = obj2(
@@ -214497,7 +215744,7 @@ function markFacts(vector2) {
     kind: vector2.markKind,
     ...typeof vector2.score === "number" ? { score: vector2.score } : {},
     ...vector2.why ? { why: vector2.why } : {},
-    ...vector2.ground && HEX64.test(vector2.ground) ? { ground: vector2.ground } : {},
+    ...vector2.ground && HEX65.test(vector2.ground) ? { ground: vector2.ground } : {},
     ...vector2.dropped ? { dropped: { text: vector2.dropped.text, background: vector2.dropped.background, pictures: vector2.dropped.pictures } } : {}
   };
 }
@@ -215218,7 +216465,7 @@ var MEASURE_TEXT_TOOL_DEF = {
   inputSchema: { type: "object", properties: ARGS, additionalProperties: false },
   outputSchema: MEASURE_TEXT_OUTPUT_SCHEMA
 };
-var record61 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+var record62 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 function numberArg(args, key2, opts = {}) {
   const raw = args[key2];
   if (raw === void 0 || raw === null) return void 0;
@@ -215296,8 +216543,8 @@ async function boxSpec(args, brief2) {
   return { spec, ...sized ? { note: sized } : {} };
 }
 function documentRows(doc) {
-  const top = record61(doc) ? doc : {};
-  const values = record61(top.values) ? top.values : top;
+  const top = record62(doc) ? doc : {};
+  const values = record62(top.values) ? top.values : top;
   const boxes2 = Array.isArray(doc) ? doc : values.boxes;
   if (!Array.isArray(boxes2)) throw new ToolCodeError("request.invalid", "document must be a Design document: a boxes array, {boxes}, or Design input values.");
   if (boxes2.length > MEASURE_TEXT_MAX_LAYERS * 4)
@@ -216467,7 +217714,7 @@ var COMPOSE_TOOL_DEF = {
   inputSchema: { type: "object", properties: ARGS2, additionalProperties: false },
   outputSchema: COMPOSE_OUTPUT_SCHEMA
 };
-var record64 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+var record65 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var NODE_CODE = {
   "spec.invalid": "spec.invalid",
   "inventory.invalid": "inventory.invalid",
@@ -216482,7 +217729,7 @@ function asComposeError2(err) {
 }
 function sizeArg(value2, parse2) {
   if (value2 === void 0 || value2 === null) return void 0;
-  const parsed = typeof value2 === "string" ? parse2(value2) : record64(value2) ? parse2(`${String(value2.width)}x${String(value2.height)}`) : null;
+  const parsed = typeof value2 === "string" ? parse2(value2) : record65(value2) ? parse2(`${String(value2.width)}x${String(value2.height)}`) : null;
   if (!parsed) throw new ToolCodeError("request.invalid", 'size is the artboard size in px: "1920x1080" or {width, height}.');
   return parsed;
 }
@@ -216504,7 +217751,7 @@ async function callCompose(args, env = process.env, limits = structuredLimitsFor
     const max = maxSlides(ctx);
     const sources = {};
     if (args.inventory !== void 0) {
-      if (!record64(args.inventory)) throw new ToolCodeError("inventory.invalid", "inventory is the content inventory lolly_read returns, as an object.");
+      if (!record65(args.inventory)) throw new ToolCodeError("inventory.invalid", "inventory is the content inventory lolly_read returns, as an object.");
       sources.inventory = args.inventory;
       const slides2 = args.inventory.slides ?? args.inventory.inventory?.slides;
       if (Array.isArray(slides2) && slides2.length > max) throw new ToolCodeError("request.invalid", `The inventory has ${slides2.length} slides; this server composes up to ${max} in one call.`);
@@ -216532,7 +217779,7 @@ async function callCompose(args, env = process.env, limits = structuredLimitsFor
       const sentence2 = `Suggested ${plural9(suggested.spec.slides.length, "slide")} on ${suggested.master.id} (${suggested.master.origin}); edit the spec, then call lolly_compose with it.`;
       return success2(sentence2, structured2, [], ctx, "output.too-large", "pass fewer slides.");
     }
-    if (!record64(args.spec) && !Array.isArray(args.spec)) throw new ToolCodeError("spec.invalid", "spec is required: {slides: [{archetype, slots}]}. Call with mode list for the archetypes.");
+    if (!record65(args.spec) && !Array.isArray(args.spec)) throw new ToolCodeError("spec.invalid", "spec is required: {slides: [{archetype, slots}]}. Call with mode list for the archetypes.");
     const slides = Array.isArray(args.spec) ? args.spec : args.spec.slides;
     if (Array.isArray(slides) && slides.length > max) throw new ToolCodeError("request.invalid", `The spec has ${slides.length} slides; this server composes up to ${max} in one call.`);
     if (args.theme !== void 0 && args.theme !== "light" && args.theme !== "dark") throw new ToolCodeError("request.invalid", "theme must be light or dark.");
@@ -217420,7 +218667,7 @@ function packageToolDef(p) {
     outputSchema: PACKAGE_OUTPUT_SCHEMA
   };
 }
-var record65 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+var record66 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var DESIGN_ARGS2 = ["toolId", "inputs", "templateId", "presetId", "motionTiming", "layerOperations", "layerPatches", "fields"];
 var KNOWN_ARGS2 = /* @__PURE__ */ new Set(["document", "assets", "source", "label", "theme", "allowMissingMedia", ...DESIGN_ARGS2]);
 var MCP_HINTS = {
@@ -217452,7 +218699,7 @@ function assetsOf3(args, ctx) {
   if (args.assets === void 0) return [];
   if (!Array.isArray(args.assets)) throw new ToolCodeError("request.invalid", "assets is a list of {key, base64, name?}.");
   return args.assets.map((value2, i) => {
-    if (!record65(value2) || typeof value2.key !== "string" || !value2.key) throw new ToolCodeError("asset.invalid", `assets[${i}] needs a key: the image value the rows name the picture by.`);
+    if (!record66(value2) || typeof value2.key !== "string" || !value2.key) throw new ToolCodeError("asset.invalid", `assets[${i}] needs a key: the image value the rows name the picture by.`);
     const file = readFileArg2(value2, {
       max: maxFileBytes(ctx),
       what: `assets[${i}] (${value2.key})`,
@@ -218494,7 +219741,15 @@ async function callTool(name, args, holdResult) {
     if (args.fields !== void 0 && args.document !== void 0) {
       const document2 = inputObject(args.document);
       if (document2.toolId !== void 0 && document2.toolId !== "design") throw new Error("fields requires Design.");
-      const lowered = expandDesignAuthoringDocument(args.document, { brief: profileBriefForAuthoring(), fields: args.fields });
+      const rawFields = inputObject(args.fields);
+      const decls = document2.$fields && typeof document2.$fields === "object" && !Array.isArray(document2.$fields) ? document2.$fields : {};
+      for (const [fid, fval] of Object.entries(rawFields)) {
+        if (decls[fid]?.type !== "guest") continue;
+        if (typeof fval === "string" && (/^(?:https?|file):\/\//i.test(fval.trim()) || fval.includes("/") || fval.includes("\\") || fval.includes(".."))) {
+          throw new Error(`Guest field "${fid}": MCP accepts a kit id only, not a brand-page address or path.`);
+        }
+      }
+      const lowered = expandDesignAuthoringDocument(args.document, { brief: profileBriefForAuthoring(), fields: rawFields });
       const { fields: _fields, ...rest2 } = args;
       args = name === "lolly_compile" ? { ...rest2, document: void 0, toolId: "design", inputs: lowered.values } : { ...rest2, document: { ...inputObject(args.document), values: lowered.values } };
     }

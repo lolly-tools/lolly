@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-03T14:34:12.694Z",
+  "generatedAt": "2026-12-04T15:59:37.355Z",
   "tools": [
     {
       "id": "3d",
@@ -13299,22 +13299,31 @@
     },
     {
       "id": "wayfinding-signage",
-      "name": "Wayfinding",
-      "description": "Directional event signs - destinations, each with an arrow. Print-ready.",
-      "version": "1.4.0",
+      "name": "Signage",
+      "description": "Directional, notice, hours, room and aisle signs at any size. Print and screen ready.",
+      "version": "1.5.0",
       "status": "official",
-      "category": "event",
+      "category": "everyone",
       "tags": [
         "signage",
         "wayfinding",
         "directional",
         "arrow",
+        "notice",
+        "hours",
+        "room",
+        "aisle",
         "event",
         "conference",
         "venue",
         "directory",
         "poster",
-        "navigation"
+        "navigation",
+        "banner",
+        "a-frame",
+        "pull-up",
+        "board",
+        "screen"
       ],
       "added": "2026-08-28",
       "formats": [
@@ -13338,7 +13347,7 @@
       "preview": "/catalog/previews/wayfinding-signage.svg",
       "featured": {
         "order": 16,
-        "blurb": "Directional event signs, print-ready"
+        "blurb": "Directional, notice, hours, room and aisle signs"
       },
       "i18n": {
         "ar": {
@@ -14346,8 +14355,8 @@
     {
       "id": "email",
       "name": "Email",
-      "description": "An email as it shows in a mail app: sender, recipients, subject, a Markdown body and attachments. For mock-ups, slides and walkthroughs.",
-      "version": "1.2.0",
+      "description": "A mail window mock-up for slides and walkthroughs, or a sendable newsletter, offer or announcement exported as table-based HTML, plain text and a ZIP bundle.",
+      "version": "1.3.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -14356,6 +14365,9 @@
         "message",
         "inbox",
         "mock-up",
+        "newsletter",
+        "offer",
+        "announcement",
         "sales",
         "outreach"
       ],
@@ -14369,7 +14381,9 @@
         "mp4",
         "webm",
         "gif",
-        "html"
+        "html",
+        "txt",
+        "zip"
       ],
       "width": 1600,
       "height": 1000,
