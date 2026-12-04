@@ -175,7 +175,7 @@ The first argument is either a **verb** or a **tool id**, and verbs win. `lolly 
 | Documents and pictures | `schema`, `compile`, `validate`, `inspect`, `diff`, `optimize`, `look`, `sample`, `trace` ([CLI reference](/info/cli-reference.html#document-verbs)) |
 | Your own files | `prepare`, `files`, `unpack`, `adobe`, `affinity`, `dxf`, `import` ([CLI file and media utilities](/info/cli-files.html), [Import a design](/info/design-import.html)) |
 | Saved work and reports | `projects`, `reports` ([CLI batch and automation](/info/cli-automation.html#private-inputs-and-saved-projects)) |
-| Sound and on-device models | `speak`, `transcribe`, `mix`, `models`, `upscale`, `matte`, `ocr`, `detect-ai`, `reword`, `depth` |
+| Sound and on-device models | `speak`, `transcribe`, `mix`, `music`, `models`, `upscale`, `matte`, `ocr`, `detect-ai`, `reword`, `depth` |
 | Courses | `learning` ([Training courses](/info/training-creators.html)) |
 | Linux packaging | `icons` (a hicolor icon RPM), `pack` (a font RPM) |
 

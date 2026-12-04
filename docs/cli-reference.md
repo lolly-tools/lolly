@@ -56,7 +56,7 @@ A hook's input notice with tone `error` produces the gate warning `INPUT_NOTICE_
 <!--i:eti-code-->
 ## The --json envelope
 
-`--json` puts **one JSON document on stdout and nothing else**; every human line moves to stderr. It works on `list`, `describe`, `assets`, `validate`, `smoke`, `batch`, `preflight`, `models`, `mix`, `speak`, `transcribe`, `ocr`, `detect-ai`, `reword`, `rebrand`, `read`, `check`, `compose`, `look` (with `--output`), `sample`, `trace`, `system`, `start`, `files`, `prepare`, `learning`, `intent`, `projects` and `reports`, and on `measure --text`, `measure --text-layers` and `package` of a Lolly Design document.
+`--json` puts **one JSON document on stdout and nothing else**; every human line moves to stderr. It works on `list`, `describe`, `assets`, `validate`, `smoke`, `batch`, `preflight`, `models`, `mix`, `music`, `speak`, `transcribe`, `ocr`, `detect-ai`, `reword`, `rebrand`, `read`, `check`, `compose`, `look` (with `--output`), `sample`, `trace`, `system`, `start`, `files`, `prepare`, `learning`, `intent`, `projects` and `reports`, and on `measure --text`, `measure --text-layers` and `package` of a Lolly Design document.
 
 It is **not** available on a render, because a render's stdout is the file; asking for both is a usage error. `lolly speak --out=- --json` is refused for the same reason.
 

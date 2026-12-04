@@ -1648,10 +1648,10 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   const saveMenu = wireChoiceMenu<SaveDestination>(q<HTMLButtonElement>('[data-save]'), { title: t('Save'), choices: saveChoices, pick: (to) => { void saveTo(to); } });
   // A download renders first when the track has not been rendered (behind the same card
   // as render and play), and shows its progress on Render.
-  async function download(want: 'm4a' | 'wav'): Promise<void> {
-    try { await soundProfile?.retained(); } catch (error) { say((error as Error).message); return; }
+  async function download(want: 'm4a' | 'wav'): Promise<boolean> {
+    try { await soundProfile?.retained(); } catch (error) { say((error as Error).message); return false; }
     const requestedMusic = musicStateParams(state);
-    if (!(await renderWithCard())) return;
+    if (!(await renderWithCard())) return false;
     const failed = await renderBtn.run(async () => {
       const { blob, format } = await encoded(want);
       if (musicStateParams(state) !== requestedMusic) throw new PlainFailure(t('The composition changed during rendering. Render the current version before downloading.'));
@@ -1665,6 +1665,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
       say(tRaw('File handed to your device’s save/download flow. Its Content Credentials record: {declaration} {licence}', { declaration: signed.declaration, licence: signed.licence }));
     });
     if (failed) say(failed);
+    return !failed;
   }
   /**
    * Save the tune where the person chose. Save itself says Saved (a short word, so the
@@ -1839,6 +1840,19 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   hero.paint(state.mood, { lit: true });
   flavours.paint(state.mood);
   paintHistoryButtons(page, studioHistory);
+  void loadPrefs();
+  // A link that asks for the file (`export=wav` or `export=m4a`) downloads the track as it
+  // opens, the way a tool's `export=1` does: the terminal's `lolly music` drives this
+  // (packages/node-shell/src/webshell-render.ts). The page says how it went in
+  // `data-music-export`, with the hint's sentence beside a failure.
+  const wanted = new URLSearchParams(params.replace(/^[^?]*\?/, '')).get('export');
+  if (!openSlot && (wanted === 'wav' || wanted === 'm4a')) {
+    page.dataset.musicExport = 'working';
+    void download(wanted).then(
+      (ok) => { page.dataset.musicExport = ok ? 'done' : 'failed'; },
+      (error) => { say(error instanceof Error ? error.message : String(error)); page.dataset.musicExport = 'failed'; },
+    );
+  }
   void loadPrefs();
   // A kept tune's address (from Projects, lib/music-project.ts) opens that tune exactly as
   // it was saved: its settings come back from the project's record, as a link would bring

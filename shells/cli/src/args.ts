@@ -100,6 +100,8 @@ export const RESERVED_SUBCOMMANDS = [
   'models', 'speak', 'transcribe',
   // `mix` writes a design timeline's soundtrack with no browser (plans/183 WS3).
   'mix',
+  // `music` writes a music generator tune to a file through the web shell.
+  'music',
   // The on-device ML utilities (plans/183 WS2). Three are HostV1 members
   // (upscale, matte, ocr); the other three have no bridge member and exist only
   // as these commands. All six are reserved so a brand pack's tool id can never

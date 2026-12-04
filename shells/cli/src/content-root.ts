@@ -39,7 +39,7 @@ export const CONTENT_FREE_COMMANDS: ReadonlySet<string> = new Set([
   // File-in file-out: `validate` reads Content Credentials out of bytes you already
   // have, the ML and speech commands run a local model, `mix` mixes audio sources,
   // and `icons`/`pack` build a Linux package from files named on the command line.
-  'validate', 'models', 'speak', 'transcribe', 'mix', 'icons', 'pack',
+  'validate', 'models', 'speak', 'transcribe', 'mix', 'music', 'icons', 'pack',
   'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth',
   // `read` turns a deck you already have into an inventory: no tools, no catalog.
   'read',

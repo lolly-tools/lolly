@@ -148,6 +148,29 @@ Use `--export=png --cuts=6 --output=frames.zip` for six evenly spaced stills, or
 
 `lolly inspect --motion movie.webm` checks a delivered file with `ffprobe` and `ffmpeg`, when they are installed. It reports dimensions, duration, frame rate, audio, loudness and true peak, plus black, frozen and silent spans for review. A missing decoder gives an explicit not-run result. A missing decoder is reported as not run. To check a video against agreed numbers, see [Production checks](/info/production-checks.html#check-a-video-delivery).
 
+### A music generator tune (lolly music)
+
+`lolly music` writes a [music generator](/info/music-generator.html) tune to a file. Name a genre, or paste the link the music generator's link button copies:
+
+```bash
+lolly music list
+lolly music jingle --seed=5 --out=jingle.wav
+lolly music jingleRock --shuffle --bars=32 --json
+lolly music 'https://lolly.tools/#/music?style=sugar&seed=7&bars=64&lead=glockenspiel' --out=sugar.wav
+```
+
+`lolly music list` prints the genre ids, one per line. A genre with no `--seed` uses seed 2024, so the same command always writes the same tune. `--shuffle` picks a seed and reports the seed, so you can make the tune again. `--bars` (4 to 512), `--bpm` (50 to 220) and `--transpose` (-6 to 6) set the length, tempo and key shift. Every other choice travels in the link's own parameters: tune a track by ear in the app, copy its link and render the link here.
+
+`--link` prints the tune's link and renders nothing. With `--json` it also reports the genre, seed, bars, key, tempo and length in seconds, with no browser started.
+
+The sound is Web Audio, so the render runs in the web shell, like a browser-only export format. The file is the same file the app's Download makes: full quality, with Content Credentials that record how the music was made and its CC BY 4.0 licence. WAV is the default. `--format=m4a` (or an `--out` name ending in `.m4a`) writes AAC where the browser has an encoder; a browser without one writes WAV and warns. Without `--out`, the file takes the app's own name for the tune in the working directory.
+
+To make several tunes, loop over seeds:
+
+```bash
+for seed in 1 2 3 4 5; do lolly music jingle --seed=$seed --bars=48 --out=jingle-$seed.wav; done
+```
+
 ### The soundtrack, with no browser (lolly mix)
 
 The frames need a paint engine; the sound does not. A timeline's mix is a closed form over decoded audio. Every number in the mix (the equal-power pan, the fades, the ducking, the BS.1770 loudness meter, the -1 dBTP true-peak limiter) comes from engine code shared with the app. `lolly mix` lets a pipeline hear a timeline, compare two mixes or feed a mastering step with no Chromium.

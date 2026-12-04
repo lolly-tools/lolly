@@ -819,6 +819,65 @@ async function shellStarted(page: Page): Promise<void> {
   }
 }
 
+export interface RenderMusicViaWebShellArgs {
+  /** The music generator's link parameters (`style=jingle&seed=5&bars=32`). */
+  query: string;
+  /** M4A needs the browser's AAC encoder; a browser without one writes WAV instead. */
+  format: 'wav' | 'm4a';
+  timeoutMs?: number;
+}
+
+/**
+ * Render a music generator tune to a file. The synthesis is Web Audio, so the tune is
+ * rendered where the app renders one: the music generator opens on the link, the
+ * `export` parameter starts its own Download, and the file caught here is the file a
+ * person gets, Content Credentials included. The view reports on
+ * `[data-music-export]` (views/music-studio.ts), with its sentence in `[data-hint]`.
+ */
+export async function renderMusicViaWebShell(
+  { query, format, timeoutMs = 600_000 }: RenderMusicViaWebShellArgs,
+): Promise<{ bytes: Uint8Array; filename: string }> {
+  const base = await webShellBase();
+  const p = new URLSearchParams(query);
+  p.set('export', format);
+  const browser = await getBrowser();
+  const ctx = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true });
+  try {
+    const page = await ctx.newPage();
+    const downloadP = page.waitForEvent('download', { timeout: timeoutMs })
+      .then(d => ({ kind: 'download' as const, d }), (e: Error) => ({ kind: 'timeout' as const, e }));
+    // Never settles while the view has not failed, so the download always wins.
+    const failedP = (async () => {
+      await page.waitForSelector('[data-music-export="failed"]', { state: 'attached', timeout: timeoutMs });
+      const msg = await page.evaluate(() => (document.querySelector('[data-hint]')?.textContent || '').trim());
+      return { kind: 'error' as const, msg: msg || 'The music generator could not make the file.' };
+    })().catch(() => new Promise<never>(() => {}));
+    await page.goto(`${base}/#/music?${p.toString()}`, { waitUntil: 'load', timeout: 30_000 });
+    await shellStarted(page);
+    try {
+      await page.waitForSelector('[data-music-export]', { state: 'attached', timeout: 30_000 });
+    } catch {
+      throw new BrowserError(
+        'The web shell opened the music generator but started no export - the built shell ' +
+        'may predate `lolly music`. Rebuild it with `pnpm run build:web`.',
+      );
+    }
+    const outcome = await Promise.race([downloadP, failedP]);
+    if (outcome.kind === 'error') throw new Error(outcome.msg);
+    if (outcome.kind === 'timeout') {
+      throw new BrowserError(`The music generator produced no file within ${Math.round(timeoutMs / 1000)}s. Nothing was written.`);
+    }
+    const path = await outcome.d.path();
+    if (!path) throw new BrowserError('The music download yielded no file.');
+    const bytes = new Uint8Array(await readFile(path));
+    const filename = outcome.d.suggestedFilename() || `music.${format}`;
+    await outcome.d.delete().catch(() => {});
+    return { bytes, filename };
+  } finally {
+    await ctx.close();
+  }
+}
+
 /** A portable tool is installed in an isolated reader, then rendered by the ordinary export path. */
 export async function renderToolPackageViaWebShell(bytes: Uint8Array, toolId: string, query: string, format: string, production: ProductionBrowserOptions = {}): Promise<Uint8Array> {
   const base = await webShellBase();

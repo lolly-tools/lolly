@@ -149,6 +149,17 @@ A render can take longer than the track itself. A card shows the progress. Cance
 
 **The link button** copies a link holding every setting. Anyone who opens the link hears the same track and can change the track for themselves.
 
+### From the terminal
+
+The CLI renders the same tracks. `lolly music list` prints the genres, and `lolly music` writes a genre or a copied link to a file:
+
+```bash
+lolly music jingle --seed=5 --out=jingle.wav
+lolly music 'https://lolly.tools/#/music?style=sugar&seed=7&bars=64' --format=m4a
+```
+
+The file matches the app's Download, Content Credentials included. [CLI rendering](/info/cli-rendering.html) lists every option.
+
 <!--i:eti-history-->
 ## Undo and redo
 

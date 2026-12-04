@@ -311,6 +311,11 @@ Subcommands:
                         [--out=mix.wav]    browser (WAV/ZzFXM/rondocode sources; --normalize=-16)
   lolly mix <song.rondo|share link>        one rondocode song to WAV, its code run in the vm
                         [--seconds=N]      class; silent parts are warnings (--json, --strict)
+  lolly music list                         the music generator's genres
+  lolly music <genre|link> [--out=x.wav]   a music generator tune as a file, rendered by
+                        [--seed=N] [--shuffle] [--bars=N] [--bpm=N] [--transpose=N]
+                        [--format=wav|m4a] the web shell (WAV by default; --link prints
+                                           the tune's link and renders nothing)
   lolly upscale <image> [--scale=2|4]      on-device AI enlargement, PNG out
                         [--model=<id>] [--max-edge=N] [--out=big.png] [--models to list]
   lolly matte <image> [--out=cut.png]      on-device background removal (alpha cutout);
@@ -488,7 +493,7 @@ process.stdout.on('error', (err: NodeJS.ErrnoException) => {
 // A raw argv scan is enough: `--json` has one spelling and no bare-value trap. The
 // command name is re-set accurately by main() once the parse succeeds; this pre-set is
 // only the fallback for a failure that happens before that.
-const RAW_VERBS = new Set(['intent', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'app']);
+const RAW_VERBS = new Set(['intent', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'app']);
 const rawFirst = args.find(a => !a.startsWith('-'));
 beginCommand(
   RAW_VERBS.has(rawFirst ?? '') ? rawFirst! : 'lolly',
@@ -579,7 +584,7 @@ async function main(): Promise<void> {
   // before any work, so the top-level catch can name the command in a failure envelope
   // even when the throw happened before the command function was reached. A bare tool
   // id reports as `describe`/`run` - the verb it is sugar for - not as its own name.
-  const VERBS = new Set(['import', 'intent', 'learning', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'completion', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'app']);
+  const VERBS = new Set(['import', 'intent', 'learning', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'completion', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'app']);
   beginCommand(cmd === 'adobe' || cmd === 'affinity' || cmd === 'dxf' || VERBS.has(cmd ?? '') ? cmd! : 'run', g.json);
 
   // Content-free binary (plans/131): the published CLI ships no tools and no catalog.
@@ -911,6 +916,24 @@ async function main(): Promise<void> {
       points: flags.points, radius: flags.radius, detail: flags.detail, minLength: flags['min-length'], simplify: flags.simplify,
       maxLines: flags['max-lines'], designLayers: isOn(flags['design-layers']),
       ...(flags['user-profile'] ? { userProfile: flags['user-profile'] } : {}),
+    });
+    return;
+  }
+
+  // `music`: a music generator tune as a file. The composition is engine code, so the
+  // genres and a tune's link need no browser; the sound is Web Audio, so the file is
+  // rendered by the built web shell's own Download (src/music.ts).
+  if (cmd === 'music') {
+    const { musicCli } = await import('../src/music.ts');
+    process.exitCode = await musicCli(positionals[1] ?? '', {
+      out: flags.out ?? flags.output, json: g.json,
+      ...(flags.seed !== undefined ? { seed: flags.seed } : {}),
+      ...(isOn(flags.shuffle) ? { shuffle: true } : {}),
+      ...(flags.bars !== undefined ? { bars: flags.bars } : {}),
+      ...(flags.bpm !== undefined ? { bpm: flags.bpm } : {}),
+      ...(flags.transpose !== undefined ? { transpose: flags.transpose } : {}),
+      ...(flags.format !== undefined ? { format: flags.format } : {}),
+      ...(isOn(flags.link) ? { link: true } : {}),
     });
     return;
   }
