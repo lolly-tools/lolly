@@ -5794,7 +5794,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.402.0";
+    ENGINE_VERSION = "1.403.0";
   }
 });
 
@@ -12959,8 +12959,8 @@ function pickColourway(axis, policy, ctx = {}) {
     case "shuffle": {
       if (ctx.seed === void 0 || ctx.seed === "") return pick(0);
       const base = typeof ctx.seed === "number" ? ctx.seed >>> 0 : fnv1a(ctx.seed);
-      const round13 = Math.floor(index2 / n7);
-      const rand = mulberry32((base ^ Math.imul(round13 + 1, 2654435761)) >>> 0);
+      const round14 = Math.floor(index2 / n7);
+      const rand = mulberry32((base ^ Math.imul(round14 + 1, 2654435761)) >>> 0);
       const order = options2.map((_, i) => i);
       for (let i = n7 - 1; i > 0; i -= 1) {
         const j = Math.floor(rand() * (i + 1));
@@ -48816,19 +48816,19 @@ var init_zip_crypto = __esm({
         const s = inBlk.slice(0, 16);
         const Nr = 14;
         this.addRoundKey(s, 0);
-        for (let round13 = 1; round13 < Nr; round13++) {
+        for (let round14 = 1; round14 < Nr; round14++) {
           this.subBytes(s);
           this.shiftRows(s);
           this.mixColumns(s);
-          this.addRoundKey(s, round13);
+          this.addRoundKey(s, round14);
         }
         this.subBytes(s);
         this.shiftRows(s);
         this.addRoundKey(s, Nr);
         return s;
       }
-      addRoundKey(s, round13) {
-        const o = round13 * 16;
+      addRoundKey(s, round14) {
+        const o = round14 * 16;
         for (let i = 0; i < 16; i++) s[i] = s[i] ^ this.rk[o + i];
       }
       subBytes(s) {
@@ -50054,7 +50054,7 @@ ${xrefOff}
   let manifestLen = (await build2(dummyHash, [{ start: pdfBytes.length + 512, length: 4096 }], pad)).length;
   let layout2 = null;
   let placeholder = null;
-  for (let round13 = 0; round13 < 8 && !placeholder; round13++) {
+  for (let round14 = 0; round14 < 8 && !placeholder; round14++) {
     const l = layoutFor2(manifestLen);
     const m2 = await build2(dummyHash, [{ start: l.manifestOffset, length: manifestLen }], pad);
     if (m2.length === manifestLen) {
@@ -50884,7 +50884,7 @@ async function embedC2pa(bytes2, format, opts = {}) {
   let manifestLen = (await build2(dummyHash, [{ start: bytes2.length + 512, length: 4096 }], pad)).length;
   let layout2 = null;
   let placeholder = null;
-  for (let round13 = 0; round13 < 8 && !layout2; round13++) {
+  for (let round14 = 0; round14 < 8 && !layout2; round14++) {
     const probe = container.place(bytes2, new Uint8Array(manifestLen));
     const m2 = await build2(dummyHash, probe.exclusions, pad);
     if (m2.length === manifestLen) {
@@ -89593,7 +89593,7 @@ function enumerate(markup, opts, warnings2) {
   }
   const cap = Math.max(1, Math.min(SVG_LAYERS_MAX, opts.maxLayers ?? SVG_LAYERS_MAX));
   if (opts.heroDescent !== false) {
-    for (let round13 = 0; round13 < SVG_LAYERS_HERO_ROUNDS && candidates2.length < cap; round13++) {
+    for (let round14 = 0; round14 < SVG_LAYERS_HERO_ROUNDS && candidates2.length < cap; round14++) {
       const total2 = candidates2.reduce((a, c) => a + c.ink, 0);
       if (total2 < SVG_LAYERS_HERO_MIN_INK) break;
       let at2 = -1;
@@ -102178,7 +102178,7 @@ function lower2(svgText, targetW, targetH, withText) {
   let mVb = null;
   let sawSvg = false;
   let capture = null;
-  const round13 = (n7) => Math.round(n7);
+  const round14 = (n7) => Math.round(n7);
   const emit = (d, f, forceNoFill) => {
     if (!mVb) return;
     const fillA = typeof f.fill === "object" && f.fill ? f.groupAlpha * f.fillOpacity * f.fill.a : 0;
@@ -102194,15 +102194,15 @@ function lower2(svgText, targetW, targetH, withText) {
       for (const seg7 of sub.segments) {
         if (seg7.op === "M") {
           const [x, y] = applyMat(final, seg7.x, seg7.y);
-          out += `M${round13(x)} ${round13(y)}`;
+          out += `M${round14(x)} ${round14(y)}`;
         } else if (seg7.op === "L") {
           const [x, y] = applyMat(final, seg7.x, seg7.y);
-          out += `L${round13(x)} ${round13(y)}`;
+          out += `L${round14(x)} ${round14(y)}`;
         } else {
           const [x1, y1] = applyMat(final, seg7.x1, seg7.y1);
           const [x2, y2] = applyMat(final, seg7.x2, seg7.y2);
           const [x, y] = applyMat(final, seg7.x, seg7.y);
-          out += `C${round13(x1)} ${round13(y1)} ${round13(x2)} ${round13(y2)} ${round13(x)} ${round13(y)}`;
+          out += `C${round14(x1)} ${round14(y1)} ${round14(x2)} ${round14(y2)} ${round14(x)} ${round14(y)}`;
         }
       }
       if (sub.closed) out += "Z";
@@ -102259,10 +102259,10 @@ function lower2(svgText, targetW, targetH, withText) {
     const align = f.textAnchor === "middle" ? "ctr" : f.textAnchor === "end" ? "r" : "l";
     texts.push({
       kind: "text",
-      x: round13(bx),
-      y: round13(by),
-      cx: Math.max(1, round13(bw)),
-      cy: Math.max(1, round13(boxH)),
+      x: round14(bx),
+      y: round14(by),
+      cx: Math.max(1, round14(bw)),
+      cy: Math.max(1, round14(boxH)),
       anchor: vAnchor,
       paras: [{
         align,
@@ -135855,8 +135855,8 @@ function compileDesignDraw(rows3, size, opts = {}) {
   if (opts.semantics === "pptx-compat") throw new Error("The native PPTX producer owns page selection; compile its admitted primitives with compileDesignRow.");
   const head2 = rows3[0];
   const framed = head2 !== void 0 && rowStr2(head2, "kind") === "frame";
-  const round13 = opts.semantics !== "preview" ? Math.round : (n7) => n7;
-  const offset = framed ? { x: round13(rowNum2(head2, "x")), y: round13(rowNum2(head2, "y")) } : { x: 0, y: 0 };
+  const round14 = opts.semantics !== "preview" ? Math.round : (n7) => n7;
+  const offset = framed ? { x: round14(rowNum2(head2, "x")), y: round14(rowNum2(head2, "y")) } : { x: 0, y: 0 };
   const ground = framed ? rowStr2(head2, "bg") : "";
   const background = opts.colors === "resolved" && ground ? resolveDrawColor(ground, opts.resolveColor)?.color ?? "" : ground;
   const page3 = { version: DESIGN_DRAW_VERSION, width: size.width, height: size.height, background, ops: [], findings: [] };
@@ -139049,9 +139049,9 @@ async function aesEcbBlock(key2, block16) {
 }
 async function hashR6(password, salt, udata = new Uint8Array(0)) {
   let K4 = await digest("SHA-256", concat6(password, salt, udata));
-  let round13 = 0;
+  let round14 = 0;
   for (; ; ) {
-    round13++;
+    round14++;
     const block = concat6(password, K4, udata);
     const K1 = new Uint8Array(block.length * 64);
     for (let i = 0; i < 64; i++) K1.set(block, i * block.length);
@@ -139060,7 +139060,7 @@ async function hashR6(password, salt, udata = new Uint8Array(0)) {
     for (let i = 0; i < 16; i++) sum += E[i];
     const algo = sum % 3 === 0 ? "SHA-256" : sum % 3 === 1 ? "SHA-384" : "SHA-512";
     K4 = await digest(algo, E);
-    if (round13 >= 64 && E[E.length - 1] <= round13 - 32) break;
+    if (round14 >= 64 && E[E.length - 1] <= round14 - 32) break;
   }
   return K4.subarray(0, 32);
 }
@@ -147208,6 +147208,245 @@ var init_own_marks = __esm({
   }
 });
 
+// engine/src/interface-room.ts
+function deriveRoom(theme, raw) {
+  const page3 = raw.page ? hexToOklch(raw.page) : null;
+  if (!raw.page || !page3) return null;
+  const steps = ROOM_DERIVE_STEPS[theme === "light" ? "light" : "dark"];
+  const at2 = (dl, c = page3.c) => oklchToHex({ l: clamp0115(page3.l + dl), c, h: page3.h });
+  const raised = raw.raised ?? at2(steps.raised);
+  return {
+    page: raw.page,
+    raised,
+    overlay: raw.overlay ?? raised,
+    muted: raw.muted ?? at2(steps.muted),
+    hover: raw.hover ?? at2(steps.hover),
+    edge: raw.edge ?? at2(steps.edge, edgeChroma(page3.c)),
+    ink: raw.ink ?? null,
+    mutedInk: raw["muted-ink"] ?? null
+  };
+}
+function derivedPage(theme, surface) {
+  const o = HEX4.test(surface.trim()) ? hexToOklch(surface) : null;
+  if (!o) return null;
+  const [lo, hi] = ROOM_BANDS[theme];
+  if (o.l < lo - DERIVED_PAGE_BAND_REACH || o.l > hi + DERIVED_PAGE_BAND_REACH) return null;
+  const steps = ROOM_DERIVE_STEPS[theme === "light" ? "light" : "dark"];
+  const minStep = Math.min(0, steps.raised, steps.muted, steps.hover);
+  const maxStep = Math.max(0, steps.raised, steps.muted, steps.hover);
+  const pageLo = minStep < 0 ? lo - minStep + 3e-3 : lo;
+  const pageHi = maxStep > 0 ? hi - maxStep - 3e-3 : hi;
+  return oklchToHex({ l: Math.min(pageHi, Math.max(pageLo, o.l)), c: Math.min(o.c, DERIVED_PAGE_MAX_CHROMA), h: o.h });
+}
+function walkInk(ink, grounds, ratio = ROOM_TEXT_RATIO) {
+  const authored = HEX4.test(ink.trim()) ? ink.trim().toLowerCase() : null;
+  const base = authored ? hexToOklch(authored) : null;
+  if (!authored || !base || !grounds.length) return null;
+  const reads = (hex4) => grounds.every((g2) => contrastRatio(hex4, g2) >= ratio);
+  if (reads(authored)) return authored;
+  const at2 = (l) => oklchToHex({ l, c: base.c, h: base.h });
+  const found = [];
+  for (const bound of [0, 1]) {
+    if (!reads(at2(bound))) continue;
+    let fail6 = base.l;
+    let pass = bound;
+    for (let i = 0; i < 24 && Math.abs(pass - fail6) > 1e-3; i++) {
+      const mid3 = (fail6 + pass) / 2;
+      if (reads(at2(mid3))) pass = mid3;
+      else fail6 = mid3;
+    }
+    found.push({ hex: at2(pass), move: Math.abs(pass - base.l) });
+  }
+  return found.sort((a, b) => a.move - b.move)[0]?.hex ?? null;
+}
+function checkRoom(theme, room, opts = {}) {
+  const rows3 = [];
+  let refused2 = false;
+  let repaired = false;
+  const [lo, hi] = ROOM_BANDS[theme];
+  for (const s of SURFACES) {
+    const l = hexToOklch(room[s])?.l;
+    if (l !== void 0 && l >= lo && l <= hi) continue;
+    refused2 = true;
+    rows3.push({ theme, ink: "lightness", ground: s, stated: room[s], measured: l === void 0 ? NaN : round7(l, 3), needed: l !== void 0 && l > hi ? hi : lo, outcome: "refused", used: null });
+  }
+  const inks = opts.inks ?? LOLLY_ROOM_INKS[theme];
+  const settle2 = (pair, stated, on5) => {
+    const measured = on5.map((s) => contrastRatio(stated, room[s]));
+    const fails = measured.some((v) => !(v >= ROOM_TEXT_RATIO));
+    const used = fails ? walkInk(stated, on5.map((s) => room[s])) : stated.toLowerCase();
+    if (fails && used) repaired = true;
+    if (!used) refused2 = true;
+    on5.forEach((s, i) => {
+      const v = measured[i];
+      const ok3 = v >= ROOM_TEXT_RATIO;
+      rows3.push({ theme, ink: pair, ground: s, stated: stated.toLowerCase(), measured: round7(v, 2), needed: ROOM_TEXT_RATIO, outcome: ok3 ? "passed" : used ? "repaired" : "refused", used });
+    });
+    return used;
+  };
+  const ink = settle2("ink", room.ink ?? inks.ink, SURFACES);
+  const mutedInk = settle2("muted-ink", room.mutedInk ?? inks.mutedInk, RESTING);
+  if (theme === "brand" && opts.lc) {
+    const lc = opts.lc;
+    const hc = HC_BRAND_ROOM_INKS;
+    const fixed3 = (pair, stated, on5, measure3, bar, places) => {
+      for (const s of on5) {
+        const v = measure3(room[s]);
+        const ok3 = v >= bar;
+        if (!ok3) refused2 = true;
+        rows3.push({ theme, ink: pair, ground: s, stated, measured: round7(v, places), needed: bar, outcome: ok3 ? "passed" : "refused", used: ok3 ? stated : null });
+      }
+    };
+    fixed3("hc-ink", hc.ink, ["page"], (g2) => lc(hc.ink, g2), ROOM_HC_PAGE_LC, 1);
+    fixed3("hc-ink", hc.ink, SURFACES, (g2) => lc(hc.ink, g2), ROOM_HC_TEXT_LC, 1);
+    fixed3("hc-muted-ink", hc.mutedInk, RESTING, (g2) => lc(hc.mutedInk, g2), ROOM_HC_TEXT_LC, 1);
+    fixed3("hc-edge", hc.edge, ["page", "raised", "overlay"], (g2) => contrastRatio(hc.edge, g2), ROOM_EDGE_RATIO, 2);
+  }
+  if (refused2) {
+    for (const row of rows3) if (row.ink === "ink" || row.ink === "muted-ink") row.used = row.outcome === "refused" ? null : row.used;
+    return { theme, outcome: "refused", room: null, rows: rows3 };
+  }
+  const kept2 = (stated, used, own5) => stated ?? (used && used !== own5.toLowerCase() ? used : null);
+  return {
+    theme,
+    outcome: repaired ? "repaired" : "applied",
+    room: { ...room, ink: kept2(room.ink ? ink : null, ink, inks.ink), mutedInk: kept2(room.mutedInk ? mutedInk : null, mutedInk, inks.mutedInk) },
+    rows: rows3
+  };
+}
+function readInterfaceRoom(theme, sources, opts = {}) {
+  if (sources.chrome.page) {
+    const room2 = deriveRoom(theme, sources.chrome);
+    return room2 ? { source: "stated", ...checkRoom(theme, room2, opts) } : null;
+  }
+  const surface = sources.semantic?.surface;
+  const page3 = surface ? derivedPage(theme, surface) : null;
+  if (!page3) return null;
+  const room = deriveRoom(theme, {
+    page: page3,
+    ...sources.semantic?.text ? { ink: sources.semantic.text } : {},
+    ...sources.semantic?.muted ? { "muted-ink": sources.semantic.muted } : {}
+  });
+  return room ? { source: "derived", ...checkRoom(theme, room, opts) } : null;
+}
+function roomRowSentence(row) {
+  if (row.outcome === "passed") return "";
+  const look3 = `${THEME_WORD[row.theme]} look`;
+  const keeps = "The app keeps its own room in this look.";
+  if (row.ink === "lightness") {
+    const side2 = row.needed === ROOM_BANDS[row.theme][1] ? "too light" : "too dark";
+    return `${look3}: the ${SURFACE_WORD[row.ground]} ${row.stated} is ${side2} for this look (OKLCH lightness ${row.measured}, the look takes ${ROOM_BANDS[row.theme].join(" to ")}). ${keeps}`;
+  }
+  const lc = row.ink === "hc-ink" || row.ink === "hc-muted-ink";
+  const fmt6 = (v) => lc ? `Lc ${v}` : `${v} to 1`;
+  const head2 = `${look3}: ${PAIR_WORD2[row.ink]} ${row.stated} reads ${fmt6(row.measured)} on the ${SURFACE_WORD[row.ground]}, under ${fmt6(row.needed)}.`;
+  return row.outcome === "repaired" && row.used ? `${head2} The app uses ${row.used} instead.` : `${head2} ${keeps}`;
+}
+function roomFindings(reading) {
+  const refused2 = reading.outcome === "refused" || reading.rows.some((r5) => r5.outcome === "refused");
+  const failing = reading.rows.filter((r5) => refused2 ? r5.outcome === "refused" : r5.outcome !== "passed");
+  const page3 = failing.find((r5) => r5.ink === "lightness" && r5.ground === "page");
+  if (page3) return [roomRowSentence(page3)];
+  const worst = /* @__PURE__ */ new Map();
+  for (const row of failing) {
+    if (row.ink === "lightness") {
+      worst.set(`lightness:${row.ground}`, row);
+      continue;
+    }
+    const key2 = `${row.ink}:${row.stated}`;
+    const held2 = worst.get(key2);
+    if (!held2 || row.measured < held2.measured) worst.set(key2, row);
+  }
+  return [...worst.values()].map(roomRowSentence).filter(Boolean);
+}
+function resolvedToHex(value2) {
+  if (typeof value2 === "string" && /^(oklch|lch)\(/i.test(value2.trim())) {
+    const o = parseOklch(value2);
+    return o ? oklchToHex(o) : null;
+  }
+  const hex4 = colorToHex(typeof value2 === "string" && isAlias(value2) ? null : value2);
+  return typeof hex4 === "string" && /^#[0-9a-f]{6}/i.test(hex4) ? hex4.slice(0, 7).toLowerCase() : null;
+}
+function interfaceRoomOf(doc, opts = {}) {
+  const out = { rooms: [], issues: [] };
+  if (!doc || typeof doc !== "object" || Array.isArray(doc)) return out;
+  const themes = ["light", "dark"];
+  try {
+    if (createTokenSet(doc).themes().some((t) => t.name === "brand")) themes.push("brand");
+  } catch {
+    return out;
+  }
+  for (const theme of themes) {
+    let set;
+    try {
+      set = createTokenSet(doc, { theme });
+    } catch {
+      continue;
+    }
+    const chrome = {};
+    for (const slot of ROOM_SLOTS) {
+      const hex4 = resolvedToHex(set.resolve(`{color.chrome.${slot}}`));
+      if (hex4) chrome[slot] = hex4;
+    }
+    const semantic = {
+      surface: resolvedToHex(set.resolve("{color.semantic.surface}")),
+      text: resolvedToHex(set.resolve("{color.semantic.text}")),
+      muted: resolvedToHex(set.resolve("{color.semantic.muted}"))
+    };
+    const reading = readInterfaceRoom(theme, { chrome, semantic }, opts);
+    if (!reading) continue;
+    out.rooms.push(reading);
+    if (reading.source === "stated" || reading.outcome === "refused") out.issues.push(...roomFindings(reading));
+  }
+  return out;
+}
+var ROOM_THEMES, ROOM_DERIVE_STEPS, ROOM_BANDS, LOLLY_ROOM_INKS, HC_BRAND_ROOM_INKS, ROOM_TEXT_RATIO, ROOM_EDGE_RATIO, ROOM_HC_TEXT_LC, ROOM_HC_PAGE_LC, DERIVED_PAGE_MAX_CHROMA, DERIVED_PAGE_BAND_REACH, SURFACES, RESTING, HEX4, clamp0115, edgeChroma, round7, THEME_WORD, SURFACE_WORD, PAIR_WORD2, ROOM_SLOTS;
+var init_interface_room = __esm({
+  "engine/src/interface-room.ts"() {
+    "use strict";
+    init_brand_derive();
+    init_tokens2();
+    ROOM_THEMES = ["light", "dark", "brand"];
+    ROOM_DERIVE_STEPS = {
+      light: { raised: -9e-3, muted: -0.032, hover: -0.048, edge: -0.131 },
+      dark: { raised: 0.037, muted: 0.117, hover: 0.155, edge: 0.155 }
+    };
+    ROOM_BANDS = {
+      light: [0.85, 1],
+      dark: [0, 0.4],
+      brand: [0.2, 0.42]
+    };
+    LOLLY_ROOM_INKS = {
+      light: { ink: "#030711", mutedInk: "#4e5e74" },
+      dark: { ink: "#e1e7ef", mutedInk: "#b6c0ce" },
+      brand: { ink: "#e4f1ed", mutedInk: "#d5e2dd" }
+    };
+    HC_BRAND_ROOM_INKS = { ink: "#ffffff", mutedInk: "#e0e0e0", edge: "#b8b8b8" };
+    ROOM_TEXT_RATIO = 4.5;
+    ROOM_EDGE_RATIO = 3;
+    ROOM_HC_TEXT_LC = 75;
+    ROOM_HC_PAGE_LC = 90;
+    DERIVED_PAGE_MAX_CHROMA = 0.02;
+    DERIVED_PAGE_BAND_REACH = 0.1;
+    SURFACES = ["page", "raised", "overlay", "muted", "hover"];
+    RESTING = ["page", "raised", "overlay", "muted"];
+    HEX4 = /^#[0-9a-f]{6}$/i;
+    clamp0115 = (v) => Math.min(1, Math.max(0, v));
+    edgeChroma = (c) => Math.min(Math.max(c * 1.5, 0.01), 0.04);
+    round7 = (v, places) => Number.isFinite(v) ? Number(v.toFixed(places)) : v;
+    THEME_WORD = { light: "Light", dark: "Dark", brand: "Brand" };
+    SURFACE_WORD = { page: "page", raised: "cards", overlay: "menus", muted: "muted surface", hover: "hover surface" };
+    PAIR_WORD2 = {
+      ink: "the ink",
+      "muted-ink": "the muted ink",
+      "hc-ink": "the High contrast ink",
+      "hc-muted-ink": "the High contrast muted ink",
+      "hc-edge": "the High contrast edge"
+    };
+    ROOM_SLOTS = ["page", "raised", "overlay", "muted", "hover", "edge", "ink", "muted-ink"];
+  }
+});
+
 // engine/src/design-house-rules.ts
 function hex8(input) {
   const rgba2 = parseColorToSrgb8(input);
@@ -148157,6 +148396,7 @@ function designBrief(source, catalog, opts = {}) {
   const skills = brandSkillsSection(assets.filter((a) => a.type === "skill" && a.skill).map((a) => a.skill), context.name);
   const communication = readCommunication(opts.communication);
   const member = readMember(opts.member);
+  const roomReport = interfaceRoomOf(doc, { lc: (t, g2) => Math.abs(apcaContrast(t, g2)) });
   return {
     ...context,
     ...communication ? { communication, communicationIssues: communicationIssues(doc, communication) } : {},
@@ -148176,6 +148416,7 @@ function designBrief(source, catalog, opts = {}) {
     ...membersRecord.state === "readable" ? { members: { heading: memberHeadingLabel(membersRecord.members), items: membersRecord.members } } : {},
     ...membersRecord.state === "unreadable" ? { membersProblems: membersRecord.problems } : {},
     ...brandRecord.state === "unreadable" ? { brandRecord: { state: brandRecord.state, problems: brandRecord.problems, notApplied: ["houseRules", "roles", "logoOrder"] } } : {},
+    ...roomReport.issues.length ? { interface: { room: roomReport } } : {},
     skills,
     ...leftOut.length ? { leftOut } : {},
     coverage: {
@@ -148233,6 +148474,8 @@ var init_design_brief = __esm({
     init_token_scope();
     init_mark_rules();
     init_type_styles();
+    init_color_tools();
+    init_interface_room();
     record45 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     tagsOf = (a) => Array.isArray(a.tags) ? a.tags.filter((t) => typeof t === "string") : [];
     hexOf7 = (value2) => {
@@ -151245,8 +151488,8 @@ async function prepareTextParagraph(doc, story, paragraph, services, artwork = [
         above = shaped.ascent;
         below = shaped.descent;
       }
-      const carets = shaped ? shaped.clusters.flatMap((cluster2) => cluster2.carets.map((caret) => ({ offset: caret.offset, x: round7(pen + caret.x) }))) : [{ offset: start, x: round7(pen + (level2 % 2 ? advance : 0)) }, { offset: end, x: round7(pen + (level2 % 2 ? 0 : advance)) }];
-      pieces.push({ start, end, x: round7(pen), advance, ascent: above, descent: below, style, level: level2, shape: shaped, artwork: segment3.hidden ? void 0 : segment3.artwork, tab: segment3.tab ? {} : void 0, carets });
+      const carets = shaped ? shaped.clusters.flatMap((cluster2) => cluster2.carets.map((caret) => ({ offset: caret.offset, x: round8(pen + caret.x) }))) : [{ offset: start, x: round8(pen + (level2 % 2 ? advance : 0)) }, { offset: end, x: round8(pen + (level2 % 2 ? 0 : advance)) }];
+      pieces.push({ start, end, x: round8(pen), advance, ascent: above, descent: below, style, level: level2, shape: shaped, artwork: segment3.hidden ? void 0 : segment3.artwork, tab: segment3.tab ? {} : void 0, carets });
       pen += advance;
       ascent = Math.max(ascent, above + shift);
       descent = Math.max(descent, below - shift);
@@ -151266,7 +151509,7 @@ async function prepareTextParagraph(doc, story, paragraph, services, artwork = [
       ascent = metrics.ascent;
       descent = metrics.descent;
     }
-    return spaceTextLine({ ...range, pieces, advance: round7(pen), ascent: round7(ascent), descent: round7(descent), direction: bidi.base ? "rtl" : "ltr" }, story.source, settings.wordSpacing?.ideal ?? 1);
+    return spaceTextLine({ ...range, pieces, advance: round8(pen), ascent: round8(ascent), descent: round8(descent), direction: bidi.base ? "rtl" : "ltr" }, story.source, settings.wordSpacing?.ideal ?? 1);
   }
   const hyphens = /* @__PURE__ */ new Map();
   async function hyphen(at2) {
@@ -151295,7 +151538,7 @@ async function prepareTextParagraph(doc, story, paragraph, services, artwork = [
     atoms
   };
 }
-var round7;
+var round8;
 var init_text_paragraph = __esm({
   "engine/src/text-paragraph.ts"() {
     "use strict";
@@ -151307,7 +151550,7 @@ var init_text_paragraph = __esm({
     init_text_tabs();
     init_text_display();
     init_text_semantic();
-    round7 = (n7) => Math.round(n7 * 1e4) / 1e4;
+    round8 = (n7) => Math.round(n7 * 1e4) / 1e4;
   }
 });
 
@@ -153643,7 +153886,7 @@ function gridRead(units2) {
   const hS = sim(hSpread, WIDTH_ZERO);
   const regular = rowCount === 1 ? 1 : 0.7;
   if (wS <= 0 || hS <= 0) return null;
-  const confidence = r25((0.4 * wS + 0.3 * hS + 0.3) * regular * clamp0115(inGrid.length / (R2 * C)));
+  const confidence = r25((0.4 * wS + 0.3 * hS + 0.3) * regular * clamp0116(inGrid.length / (R2 * C)));
   const params2 = {
     count: inGrid.length,
     countWord: countWord(inGrid.length),
@@ -153681,7 +153924,7 @@ function splitRead(units2) {
   const words4 = beside.reduce((n7, t) => n7 + t.words, 0);
   const share = area(pic.box);
   const penalty = under.length > 0 ? 0.15 : 0;
-  const confidence = r25(0.5 + 0.3 * clamp0115((share - SPLIT_PICTURE) / 0.2) + 0.2 * clamp0115(beside.length / texts.length) - penalty);
+  const confidence = r25(0.5 + 0.3 * clamp0116((share - SPLIT_PICTURE) / 0.2) + 0.2 * clamp0116(beside.length / texts.length) - penalty);
   const chart = pic.kind === "chart";
   const structure = chart ? side2 === "left" ? "chart-and-callout" : "callout-and-chart" : side2 === "right" ? "text-and-image" : "image-and-text";
   const params2 = {
@@ -153722,7 +153965,7 @@ function calloutRead(units2) {
     reads.push({
       read: "callout",
       structure: "text-and-callout",
-      confidence: r25(0.7 + 0.15 * clamp0115(level2 / beside.length) + 0.05 * clamp0115(card.words / 10)),
+      confidence: r25(0.7 + 0.15 * clamp0116(level2 / beside.length) + 0.05 * clamp0116(card.words / 10)),
       coverage: 0,
       unitIds: [...beside.map((t) => t.id), card.id],
       needs: 2,
@@ -153823,7 +154066,7 @@ function tableRead(cells, body) {
   if (pts.length >= 4 && (pts[pts.length - 1] ?? 0) > TABLE_PT_RATIO * (pts[Math.floor(pts.length / 2)] ?? 0)) return null;
   const counts = rows3.map((r5) => r5.length);
   const regular = counts.filter((n7) => n7 === Math.round(median6(counts))).length / rows3.length;
-  const confidence = r25(0.4 * clamp0115(fill2) + 0.4 * regular + 0.2);
+  const confidence = r25(0.4 * clamp0116(fill2) + 0.4 * regular + 0.2);
   return {
     read: "table",
     structure: "table",
@@ -154241,7 +154484,7 @@ function withAutoMatchEntries(report4, plan, master, source) {
   const entries = report4.entries.filter((entry2) => entry2.code !== "layout.auto-matched");
   return { ...report4, entries: [...entries, ...autoMatchReportEntries(plan, master, source)] };
 }
-var STRUCTURE_RULES, ROW_OVERLAP, ROW_CENTRE_TOL, COL_OVERLAP, WIDTH_SAME, WIDTH_ZERO, Y_ZERO, GAP_ZERO, MIN_SPAN2, MAX_COLUMN_WIDTH, CONTENT_PICTURE, SPLIT_PICTURE, BLOCK_GAP, BLOCK_OVERLAP, BLOCK_WIDTH_RATIO, SINGLE_LINE, CARD_CONTAINMENT2, TABLE_MIN_CELLS, TABLE_EDGE, TABLE_FILL, TABLE_PT_RATIO, APPLY, PROPOSE, APPLY_COVERAGE, MIN_COVERAGE, BIG_NUMBER_PT, RUNNER_UP_GAP, LABEL_GAP, STACK_EDGE, STACK_MAX, PRIOR_MAX, DENSE_UNITS, TOP_BAND, BACKGROUND_SHARE, CAPTION_WORDS, area, overlap1, yOverlapShare, xOverlapShare, cy, cx, clamp0115, sim, r25, pct, NUMBERED, DATED, AGENDA_WORDS, COUNT_WORDS, CALLOUT_MIN_WIDTH, CONTINUED_STRUCTURES, NEAREST, COUNTED_FAMILIES, LAYOUT_NAME_ALIASES, NAME_TOKENS, EARLY_SLIDES, FURNITURE_CLASSES, OPENING_QUOTE, CLOSING_QUOTE, AUTO_MATCH_BANDS, SUPERSEDED_REASONS, BAND_WORDS;
+var STRUCTURE_RULES, ROW_OVERLAP, ROW_CENTRE_TOL, COL_OVERLAP, WIDTH_SAME, WIDTH_ZERO, Y_ZERO, GAP_ZERO, MIN_SPAN2, MAX_COLUMN_WIDTH, CONTENT_PICTURE, SPLIT_PICTURE, BLOCK_GAP, BLOCK_OVERLAP, BLOCK_WIDTH_RATIO, SINGLE_LINE, CARD_CONTAINMENT2, TABLE_MIN_CELLS, TABLE_EDGE, TABLE_FILL, TABLE_PT_RATIO, APPLY, PROPOSE, APPLY_COVERAGE, MIN_COVERAGE, BIG_NUMBER_PT, RUNNER_UP_GAP, LABEL_GAP, STACK_EDGE, STACK_MAX, PRIOR_MAX, DENSE_UNITS, TOP_BAND, BACKGROUND_SHARE, CAPTION_WORDS, area, overlap1, yOverlapShare, xOverlapShare, cy, cx, clamp0116, sim, r25, pct, NUMBERED, DATED, AGENDA_WORDS, COUNT_WORDS, CALLOUT_MIN_WIDTH, CONTINUED_STRUCTURES, NEAREST, COUNTED_FAMILIES, LAYOUT_NAME_ALIASES, NAME_TOKENS, EARLY_SLIDES, FURNITURE_CLASSES, OPENING_QUOTE, CLOSING_QUOTE, AUTO_MATCH_BANDS, SUPERSEDED_REASONS, BAND_WORDS;
 var init_rebrand_structure = __esm({
   "engine/src/rebrand-structure.ts"() {
     "use strict";
@@ -154291,8 +154534,8 @@ var init_rebrand_structure = __esm({
     xOverlapShare = (a, b) => overlap1(a.x, a.x + a.w, b.x, b.x + b.w) / Math.max(1e-6, Math.min(a.w, b.w));
     cy = (b) => b.y + b.h / 2;
     cx = (b) => b.x + b.w / 2;
-    clamp0115 = (n7) => Math.max(0, Math.min(1, n7));
-    sim = (dev, zeroAt) => clamp0115(1 - dev / zeroAt);
+    clamp0116 = (n7) => Math.max(0, Math.min(1, n7));
+    sim = (dev, zeroAt) => clamp0116(1 - dev / zeroAt);
     r25 = (n7) => Math.round(n7 * 100) / 100;
     pct = (n7) => Math.round(n7 * 100);
     NUMBERED = /^\s*(?:(?:step|phase|stage)\s+)?(?:\d{1,2}|[ivx]{1,4})(?:[.):]|\s|$)/i;
@@ -158550,7 +158793,7 @@ function mergeCandidates(list4) {
   const panels = list4.filter((c) => c.kind === "panel");
   let rules = list4.filter((c) => c.kind === "rule");
   let open3 = list4.filter((c) => c.kind === "text" || c.kind === "picture");
-  for (let round13 = 0; round13 < MAX_MERGE_ROUNDS; round13++) {
+  for (let round14 = 0; round14 < MAX_MERGE_ROUNDS; round14++) {
     let changed = false;
     const next2 = [];
     const used = new Uint8Array(open3.length);
@@ -162174,10 +162417,10 @@ function weightOfFace(face) {
 }
 function fractionBox2(box4, width, height) {
   return {
-    x: round8(box4.x / width),
-    y: round8(box4.y / height),
-    width: round8(Math.max(0, box4.w) / width),
-    height: round8(Math.max(0, box4.h) / height)
+    x: round9(box4.x / width),
+    y: round9(box4.y / height),
+    width: round9(Math.max(0, box4.w) / width),
+    height: round9(Math.max(0, box4.h) / height)
   };
 }
 function areaShare(box4, width, height) {
@@ -162207,7 +162450,7 @@ function projectRun(run4, theme) {
   const out = { text: foldLigatures(run4.text) };
   if (run4.bold) out.bold = true;
   if (run4.italic) out.italic = true;
-  const hex4 = run4.color?.hex ? HEX4.exec(run4.color.hex) : null;
+  const hex4 = run4.color?.hex ? HEX5.exec(run4.color.hex) : null;
   if (hex4) out.color = `#${hex4[1].toLowerCase()}`;
   const font = themeFace(run4.font, theme);
   if (font) out.font = font;
@@ -162607,7 +162850,7 @@ function withFacts(entry2, facts2) {
   if (facts2.file) entry2.file = facts2.file;
   return entry2;
 }
-var ICON_AREA_SHARE, PHOTO_AREA_SHARE, BACKGROUND_AREA_SHARE, LABEL_MAX_WORDS2, CAPTION_MAX_PT, CAPTION_MAX_WORDS, DEFAULT_SLIDE, CAPTION_LEAD, CAPTION_LEAD_MAX_PT, LIGATURES, URL_ONLY2, NUMBER_MARKER2, ICON_FONT, HEX4, round8, paraText2, OCR_SAYS, round44;
+var ICON_AREA_SHARE, PHOTO_AREA_SHARE, BACKGROUND_AREA_SHARE, LABEL_MAX_WORDS2, CAPTION_MAX_PT, CAPTION_MAX_WORDS, DEFAULT_SLIDE, CAPTION_LEAD, CAPTION_LEAD_MAX_PT, LIGATURES, URL_ONLY2, NUMBER_MARKER2, ICON_FONT, HEX5, round9, paraText2, OCR_SAYS, round44;
 var init_content_inventory = __esm({
   "engine/src/content-inventory.ts"() {
     "use strict";
@@ -162625,8 +162868,8 @@ var init_content_inventory = __esm({
     URL_ONLY2 = /^(?:https?:\/\/|www\.)\S+$/i;
     NUMBER_MARKER2 = /^(?:\d{1,3}|[ivx]{1,5})[.):]?$/i;
     ICON_FONT = /material\s*(?:icons|symbols)|font\s*awesome|fontawesome|glyphicons|icomoon|ionicons|feather|remix\s*icon|bootstrap\s*icons|segoe\s*(?:mdl2|fluent)\s*(?:assets|icons)|wingdings|webdings|^symbol$/i;
-    HEX4 = /^#?([0-9a-f]{6})(?:[0-9a-f]{2})?$/i;
-    round8 = (n7) => Math.round(n7 * 1e6) / 1e6;
+    HEX5 = /^#?([0-9a-f]{6})(?:[0-9a-f]{2})?$/i;
+    round9 = (n7) => Math.round(n7 * 1e6) / 1e6;
     paraText2 = (para) => para.runs.map((r5) => r5.text).join("");
     OCR_SAYS = {
       "not-run": "the text was not read (OCR not run)",
@@ -166778,6 +167021,8 @@ __export(src_exports, {
   DEFAULT_ROW_LIMIT: () => DEFAULT_ROW_LIMIT,
   DEFAULT_STRENGTH: () => DEFAULT_STRENGTH,
   DEFAULT_XLSX_ROW_LIMIT: () => DEFAULT_XLSX_ROW_LIMIT,
+  DERIVED_PAGE_BAND_REACH: () => DERIVED_PAGE_BAND_REACH,
+  DERIVED_PAGE_MAX_CHROMA: () => DERIVED_PAGE_MAX_CHROMA,
   DESIGN_HIERARCHY_LIMITS: () => DESIGN_HIERARCHY_LIMITS,
   DESIGN_HOUSE_RULE_KINDS: () => DESIGN_HOUSE_RULE_KINDS,
   DESIGN_LINE_HEIGHT: () => DESIGN_LINE_HEIGHT,
@@ -166846,6 +167091,7 @@ __export(src_exports, {
   GRID_GUTTER_SHARE: () => GRID_GUTTER_SHARE,
   GUNZIP_MAX_OUTPUT_BYTES: () => GUNZIP_MAX_OUTPUT_BYTES,
   GeomLimitError: () => GeomLimitError,
+  HC_BRAND_ROOM_INKS: () => HC_BRAND_ROOM_INKS,
   HDR_DEFAULTS: () => HDR_DEFAULTS,
   HDR_FORMATS: () => HDR_FORMATS,
   HDR_PQ_CICP: () => HDR_PQ_CICP,
@@ -166916,6 +167162,7 @@ __export(src_exports, {
   LOLLY_EXPORT_ASSERTION: () => LOLLY_EXPORT_ASSERTION,
   LOLLY_INTENT_ASSERTION: () => LOLLY_INTENT_ASSERTION,
   LOLLY_RIGHTS_ASSERTION: () => LOLLY_RIGHTS_ASSERTION,
+  LOLLY_ROOM_INKS: () => LOLLY_ROOM_INKS,
   LOSSLESS_STRENGTH: () => LOSSLESS_STRENGTH,
   LOUDNESS_RATE: () => LOUDNESS_RATE,
   LSB_MAX_PIXELS: () => LSB_MAX_PIXELS,
@@ -167056,6 +167303,13 @@ __export(src_exports, {
   RONDO_MAX_SOURCE_BYTES: () => RONDO_MAX_SOURCE_BYTES,
   RONDO_SINGING_MODELS: () => RONDO_SINGING_MODELS,
   RONDO_SOURCE_SCHEMA_VERSION: () => RONDO_SOURCE_SCHEMA_VERSION,
+  ROOM_BANDS: () => ROOM_BANDS,
+  ROOM_DERIVE_STEPS: () => ROOM_DERIVE_STEPS,
+  ROOM_EDGE_RATIO: () => ROOM_EDGE_RATIO,
+  ROOM_HC_PAGE_LC: () => ROOM_HC_PAGE_LC,
+  ROOM_HC_TEXT_LC: () => ROOM_HC_TEXT_LC,
+  ROOM_TEXT_RATIO: () => ROOM_TEXT_RATIO,
+  ROOM_THEMES: () => ROOM_THEMES,
   ROTATION_POLICIES: () => ROTATION_POLICIES,
   RUN_LINKS_KEY: () => RUN_LINKS_KEY,
   RUN_SCALE_MAX: () => RUN_SCALE_MAX,
@@ -167399,6 +167653,7 @@ __export(src_exports, {
   checkMemberRules: () => checkMemberRules,
   checkOwnMarks: () => checkOwnMarks,
   checkPartnerKit: () => checkPartnerKit,
+  checkRoom: () => checkRoom,
   checkToolIntents: () => checkToolIntents,
   chromaAxisMax: () => chromaAxisMax,
   chromaKeyAlpha: () => chromaKeyAlpha,
@@ -167587,7 +167842,9 @@ __export(src_exports, {
   deriveIconThemesDoc: () => deriveIconThemesDoc,
   deriveOnColour: () => deriveOnColour,
   derivePhotoTreatmentsDoc: () => derivePhotoTreatmentsDoc,
+  deriveRoom: () => deriveRoom,
   deriveSegmentsFromWords: () => deriveSegmentsFromWords,
+  derivedPage: () => derivedPage,
   describeColor: () => describeColor,
   describeColourRole: () => describeColourRole,
   describeHiddenText: () => describeHiddenText,
@@ -167937,6 +168194,7 @@ __export(src_exports, {
   integratedLoudness: () => integratedLoudness,
   intentRecordFor: () => intentRecordFor,
   intentRecordWords: () => intentRecordWords,
+  interfaceRoomOf: () => interfaceRoomOf,
   interpolateColor: () => interpolateColor,
   interpretPdfPage: () => interpretPdfPage,
   intersectCubics: () => intersectCubics,
@@ -168436,6 +168694,7 @@ __export(src_exports, {
   readHostMotionTokens: () => readHostMotionTokens,
   readIdmlSpreads: () => readIdmlSpreads,
   readInputNotices: () => readInputNotices,
+  readInterfaceRoom: () => readInterfaceRoom,
   readLicenceExpression: () => readLicenceExpression,
   readLollyDurable: () => readLollyDurable,
   readMarkRules: () => readMarkRules,
@@ -168556,6 +168815,8 @@ __export(src_exports, {
   rondoSongIngredient: () => rondoSongIngredient,
   rondoSourceBytes: () => rondoSourceBytes,
   rondoSourceId: () => rondoSourceId,
+  roomFindings: () => roomFindings,
+  roomRowSentence: () => roomRowSentence,
   rotateHue: () => rotateHue,
   rotateRampHue: () => rotateRampHue,
   roundedEdgePath: () => roundedEdgePath,
@@ -168898,6 +169159,7 @@ __export(src_exports, {
   videoProvenanceTags: () => videoProvenanceTags,
   viewSize: () => viewSize,
   voiceChannel: () => voiceChannel,
+  walkInk: () => walkInk,
   wcagLevel: () => wcagLevel,
   windingNumber: () => windingNumber,
   windowPdfSvg: () => windowPdfSvg,
@@ -169259,6 +169521,7 @@ var init_src2 = __esm({
     init_partner_kit_check();
     init_mark_rules();
     init_own_marks();
+    init_interface_room();
     init_design_brief();
     init_design_md();
     init_brand_skill();
@@ -187054,17 +187317,17 @@ function textOutlinePixels(glyph, x, y, scale) {
     path += command;
     for (let i = 0; i + 1 < points.length; i += 2) {
       if (i) path += " ";
-      path += `${round9((points[i] + x) * scale)},${round9(-(points[i + 1] + y) * scale)}`;
+      path += `${round10((points[i] + x) * scale)},${round10(-(points[i + 1] + y) * scale)}`;
     }
   }
   return path;
 }
-var compiled2, round9;
+var compiled2, round10;
 var init_text_outline = __esm({
   "packages/node-shell/src/text-outline.ts"() {
     "use strict";
     compiled2 = /* @__PURE__ */ new WeakMap();
-    round9 = (n7) => Math.round(n7 * 1e4) / 1e4;
+    round10 = (n7) => Math.round(n7 * 1e4) / 1e4;
   }
 });
 
@@ -187180,7 +187443,7 @@ function shapeTextRun(hb, font, options2) {
   const clusters2 = logical.map((piece, index2) => {
     const end = logical[index2 + 1]?.start ?? text14.length;
     const stops = boundaries.slice(boundaryIndex2.get(piece.start), boundaryIndex2.get(end) + 1);
-    const advance = round10(piece.advance), x = round10(piece.x);
+    const advance = round11(piece.advance), x = round11(piece.x);
     let interior = [];
     if (piece.glyphs.length === 1 && stops.length > 2) {
       const glyph = piece.glyphs[0];
@@ -187195,7 +187458,7 @@ function shapeTextRun(hb, font, options2) {
       x,
       advance,
       d: piece.d,
-      carets: stops.map((offset, i) => ({ offset: start + offset, x: round10(x + positions[i]) }))
+      carets: stops.map((offset, i) => ({ offset: start + offset, x: round11(x + positions[i]) }))
     };
   });
   const extents = font.hExtents();
@@ -187208,15 +187471,15 @@ function shapeTextRun(hb, font, options2) {
     language,
     font: structuredClone(identity2),
     size,
-    advance: round10(pen),
-    ascent: round10(extents.ascender * scale),
-    descent: round10(-extents.descender * scale),
-    lineGap: round10(extents.lineGap * scale),
+    advance: round11(pen),
+    ascent: round11(extents.ascender * scale),
+    descent: round11(-extents.descender * scale),
+    lineGap: round11(extents.lineGap * scale),
     clusters: clusters2,
     missing: logical.flatMap((piece, i) => piece.missing ? [{ start: start + piece.start, end: start + (logical[i + 1]?.start ?? text14.length) }] : [])
   };
 }
-var glyphs, round10;
+var glyphs, round11;
 var init_text_shape = __esm({
   "packages/node-shell/src/text-shape.ts"() {
     "use strict";
@@ -187224,7 +187487,7 @@ var init_text_shape = __esm({
     init_text_outline();
     init_text_glyphs();
     glyphs = createGlyphCache();
-    round10 = (n7) => Math.round(n7 * 1e4) / 1e4;
+    round11 = (n7) => Math.round(n7 * 1e4) / 1e4;
   }
 });
 
@@ -188883,10 +189146,10 @@ function encodePng16(frame, opts = {}) {
   const out = new Uint16Array(px3 * channels);
   const src = f.data;
   for (let p = 0, s = 0, d = 0; p < px3; p++, s += 4, d += channels) {
-    out[d] = Math.round(clamp0117(linearToSrgb3(clamp0117(src[s]))) * 65535);
-    out[d + 1] = Math.round(clamp0117(linearToSrgb3(clamp0117(src[s + 1]))) * 65535);
-    out[d + 2] = Math.round(clamp0117(linearToSrgb3(clamp0117(src[s + 2]))) * 65535);
-    if (channels === 4) out[d + 3] = Math.round(clamp0117(src[s + 3]) * 65535);
+    out[d] = Math.round(clamp0118(linearToSrgb3(clamp0118(src[s]))) * 65535);
+    out[d + 1] = Math.round(clamp0118(linearToSrgb3(clamp0118(src[s + 1]))) * 65535);
+    out[d + 2] = Math.round(clamp0118(linearToSrgb3(clamp0118(src[s + 2]))) * 65535);
+    if (channels === 4) out[d + 3] = Math.round(clamp0118(src[s + 3]) * 65535);
   }
   return packPng(out, {
     width: f.width,
@@ -188909,8 +189172,8 @@ function encodeDither8(frame, opts = {}) {
     for (let x = 0; x < W; x++) {
       const s = (y * W + x) * 4, d = (y * W + x) * channels, e = (x + 1) * 3;
       for (let c = 0; c < 3; c++) {
-        const want = linearToSrgb3(clamp0117(src[s + c])) * 255 + errCur[e + c];
-        const q = clamp0117(Math.round(want) / 255) * 255;
+        const want = linearToSrgb3(clamp0118(src[s + c])) * 255 + errCur[e + c];
+        const q = clamp0118(Math.round(want) / 255) * 255;
         out[d + c] = q;
         const err = want - q;
         errCur[e + 3 + c] = (errCur[e + 3 + c] ?? 0) + err * (7 / 16);
@@ -188918,7 +189181,7 @@ function encodeDither8(frame, opts = {}) {
         errNext[e + c] = (errNext[e + c] ?? 0) + err * (5 / 16);
         errNext[e + 3 + c] = (errNext[e + 3 + c] ?? 0) + err * (1 / 16);
       }
-      if (channels === 4) out[d + 3] = Math.round(clamp0117(src[s + 3]) * 255);
+      if (channels === 4) out[d + 3] = Math.round(clamp0118(src[s + 3]) * 255);
     }
     errCur.set(errNext);
   }
@@ -188930,7 +189193,7 @@ function encodeDither8(frame, opts = {}) {
     ...opts.dpi && opts.dpi > 0 ? { dpi: opts.dpi } : {}
   });
 }
-var clamp0117;
+var clamp0118;
 var init_deep_encode = __esm({
   "engine/src/deep-encode.ts"() {
     "use strict";
@@ -188938,7 +189201,7 @@ var init_deep_encode = __esm({
     init_exr();
     init_radiance();
     init_png();
-    clamp0117 = (v) => v <= 0 ? 0 : v >= 1 ? 1 : v;
+    clamp0118 = (v) => v <= 0 ? 0 : v >= 1 ? 1 : v;
   }
 });
 
@@ -201186,7 +201449,7 @@ async function runDriveSteps(page3, steps, opts = {}) {
     await page3.waitForTimeout(DRIVE_SETTLE_MS);
   }
 }
-var clamp0116 = (n7) => Number.isFinite(n7) ? Math.min(0.9, Math.max(0, n7)) : 0;
+var clamp0117 = (n7) => Number.isFinite(n7) ? Math.min(0.9, Math.max(0, n7)) : 0;
 function recolorCss(p) {
   switch (p.recolor) {
     case "invert":
@@ -201298,8 +201561,8 @@ async function captureUrl(params2, format, dims, opts = {}) {
       });
       return { bytes: new Uint8Array(pdf), mime: "application/pdf" };
     }
-    const l = clamp0116(params2.cropLeft), r5 = clamp0116(params2.cropRight);
-    const t = clamp0116(params2.cropTop), b = clamp0116(params2.cropBottom);
+    const l = clamp0117(params2.cropLeft), r5 = clamp0117(params2.cropRight);
+    const t = clamp0117(params2.cropTop), b = clamp0117(params2.cropBottom);
     const clipW = Math.max(1, Math.round(width * (1 - l - r5)));
     const clipH = Math.max(1, Math.round(height * (1 - t - b)));
     const notes = [];
@@ -203839,7 +204102,7 @@ async function outlineSvgText(svg, host, opts = {}) {
       if (!DROP_ON_PATH.has(attr7.name)) path.setAttribute(attr7.name, attr7.value);
     }
     const own5 = el.getAttribute("transform");
-    path.setAttribute("transform", `${own5 ? own5 + " " : ""}translate(${round11(tx)} ${round11(y)})`);
+    path.setAttribute("transform", `${own5 ? own5 + " " : ""}translate(${round13(tx)} ${round13(y)})`);
     el.replaceWith(path);
     result.outlined++;
     const standIn = fontStandInOf(font);
@@ -203852,7 +204115,7 @@ async function outlineSvgText(svg, host, opts = {}) {
   }
   return result;
 }
-var round11 = (n7) => Math.round(n7 * 100) / 100;
+var round13 = (n7) => Math.round(n7 * 100) / 100;
 
 // shells/cli/src/bridge.ts
 init_fallback_fonts();
