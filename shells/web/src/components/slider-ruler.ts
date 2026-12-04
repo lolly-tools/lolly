@@ -30,8 +30,8 @@ import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { isPhoneLayout, onLayoutChange } from '../lib/layout-posture.ts';
 import { t } from '../i18n.ts';
 
-/** The tools trying the dial on phones. One for now, so it can be judged before it spreads. */
-export const RULER_DIAL_TOOLS: ReadonlySet<string> = new Set(['darkroom']);
+/** Photo and effect tools whose phone sliders render as momentum ruler dials. */
+export const RULER_DIAL_TOOLS: ReadonlySet<string> = new Set(['darkroom', 'filter', 'frame']);
 
 /** Does this tool's sidebar draw its sliders as ruler dials on a phone? */
 export function rulerDialFor(toolId: string | undefined): boolean {

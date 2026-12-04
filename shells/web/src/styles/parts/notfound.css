@@ -109,7 +109,7 @@
      drawn on top of its own track. The box still stands 26px tall around a 22px
      thumb, clear of WCAG 2.5.8's 24px target. */
   .cs-thumb { width: 22px; height: 22px; }
-  .custom-slider { --cs-pad-top: 10px; --cs-track-h: 6px; }
+  .custom-slider { touch-action: pan-y; --cs-pad-top: 10px; --cs-track-h: 6px; }
 
   /* Roomier swatches and checkbox. */
   .color-swatch { height: 2.4em; width: 2.4em; }

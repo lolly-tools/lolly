@@ -261,48 +261,127 @@ export function mountCustomSlider(el: HTMLElement, hooks: CustomSliderHooks = {}
       })
     : null;
 
+  function fromPointer(e: PointerEvent): void {
+    const rect  = track.getBoundingClientRect();
+    if (!rect.width) return;                      // no track to map onto - don't turn the value into NaN
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const raw   = min + ratio * (max - min);
+    setThumb(raw);
+    const snapped = snap(raw);
+    if (snapped !== lastSnapped) {
+      lastSnapped = snapped;
+      setAria(snapped);
+      hooks.onInput?.(snapped);
+      playSliderTick(); // a soft detent per step passed (rate-limited in sfx)
+    }
+  }
+
+  function startDrag(pointerId: number): void {
+    el.focus({ preventScroll: true }); // so the keyboard handler is live right after a click
+    try { el.setPointerCapture?.(pointerId); } catch { /* synthetic pointer */ }
+    hooks.onDragStart?.();
+    el.classList.add('dragging');
+    if (jelly) { jDragging = true; jVis = NaN; jWake(); }
+  }
+
+  function endDrag(): void {
+    hooks.onDragEnd?.();
+    el.classList.remove('dragging');
+    if (jelly) { jDragging = false; jWake(); } // let the egg settle back to a circle
+    // Snap thumb to final stop and trigger one last render
+    setThumb(lastSnapped);
+    hooks.onCommit?.(lastSnapped);
+  }
+
   // Pointerdown cancellation does not cancel the click generated on release.
   // Inside a label, that default action can activate a neighbouring button.
   el.addEventListener('click', e => e.preventDefault());
 
   el.addEventListener('pointerdown', e => {
     if (ruler?.active) return; // the dial runs its own gesture
-    e.preventDefault();
-    el.focus({ preventScroll: true }); // so the keyboard handler is live right after a click
-    el.setPointerCapture(e.pointerId);
-    hooks.onDragStart?.();
-    el.classList.add('dragging');
-    if (jelly) { jDragging = true; jVis = NaN; jWake(); }
+    const pointerId = e.pointerId;
 
-    function fromPointer(e: PointerEvent): void {
-      const rect  = track.getBoundingClientRect();
-      if (!rect.width) return;                      // no track to map onto - don't turn the value into NaN
-      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-      const raw   = min + ratio * (max - min);
-      setThumb(raw);
-      const snapped = snap(raw);
-      if (snapped !== lastSnapped) {
-        lastSnapped = snapped;
-        setAria(snapped);
-        hooks.onInput?.(snapped);
-        playSliderTick(); // a soft detent per step passed (rate-limited in sfx)
-      }
+    if (e.pointerType !== 'touch') {
+      e.preventDefault();
+      startDrag(pointerId);
+      let ended = false;
+      const onMove = (ev: PointerEvent): void => {
+        if (ev.pointerId !== pointerId) return;
+        fromPointer(ev);
+      };
+      const onEnd = (ev: PointerEvent): void => {
+        if (ended || ev.pointerId !== pointerId) return;
+        ended = true;
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerup', onEnd);
+        el.removeEventListener('pointercancel', onEnd);
+        el.removeEventListener('lostpointercapture', onEnd);
+        endDrag();
+      };
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerup', onEnd);
+      el.addEventListener('pointercancel', onEnd);
+      el.addEventListener('lostpointercapture', onEnd);
+      fromPointer(e);
+      return;
     }
 
-    function onUp(): void {
-      el.removeEventListener('pointermove', fromPointer);
-      el.removeEventListener('pointerup', onUp);
+    // Touch gesture disambiguation: defer capture until travel exceeds 6px so
+    // vertical sheet scrolls pass straight through native touch-action: pan-y.
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let locked = false;
+    let done = false;
+
+    const teardown = (): void => {
+      done = true;
+      el.removeEventListener('pointermove', onTouchMove);
+      el.removeEventListener('pointerup', onTouchUp);
+      el.removeEventListener('pointercancel', onTouchCancel);
+      el.removeEventListener('lostpointercapture', onTouchCancel);
+    };
+
+    const onTouchMove = (ev: PointerEvent): void => {
+      if (done || ev.pointerId !== pointerId) return;
+      if (!locked) {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        if (Math.hypot(dx, dy) <= 6) return;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          teardown();
+          return;
+        }
+        locked = true;
+        startDrag(pointerId);
+      }
+      fromPointer(ev);
+    };
+
+    const onTouchUp = (ev: PointerEvent): void => {
+      if (done || ev.pointerId !== pointerId) return;
+      teardown();
+      if (locked) {
+        endDrag();
+        return;
+      }
+      el.focus({ preventScroll: true });
+      hooks.onDragStart?.();
+      fromPointer(ev);
       hooks.onDragEnd?.();
-      el.classList.remove('dragging');
-      if (jelly) { jDragging = false; jWake(); } // let the egg settle back to a circle
-      // Snap thumb to final stop and trigger one last render
       setThumb(lastSnapped);
       hooks.onCommit?.(lastSnapped);
-    }
+    };
 
-    el.addEventListener('pointermove', fromPointer);
-    el.addEventListener('pointerup', onUp);
-    fromPointer(e);
+    const onTouchCancel = (ev: PointerEvent): void => {
+      if (done || ev.pointerId !== pointerId) return;
+      teardown();
+      if (locked) endDrag();
+    };
+
+    el.addEventListener('pointermove', onTouchMove);
+    el.addEventListener('pointerup', onTouchUp);
+    el.addEventListener('pointercancel', onTouchCancel);
+    el.addEventListener('lostpointercapture', onTouchCancel);
   });
 
   el.addEventListener('keydown', e => {

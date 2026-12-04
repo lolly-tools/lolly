@@ -21,9 +21,11 @@ g.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventList
 
 const { indexAt, rulerDialFor, rulerGeometry } = await import('./slider-ruler.ts');
 
-test('the dial is tried on Darkroom only', () => {
+test('the dial is enabled for darkroom, filter, and frame', () => {
   assert.equal(rulerDialFor('darkroom'), true);
-  assert.equal(rulerDialFor('filter'), false);
+  assert.equal(rulerDialFor('filter'), true);
+  assert.equal(rulerDialFor('frame'), true);
+  assert.equal(rulerDialFor('crop'), false);
   assert.equal(rulerDialFor(undefined), false);
 });
 
