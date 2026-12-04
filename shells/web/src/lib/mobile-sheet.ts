@@ -19,8 +19,8 @@ import { phoneLayoutQuery } from './layout-posture.ts';
 
 // Classify a vertical swipe as a flick. A flick is either fast (high velocity)
 // or a long, decisive drag; small/slow moves are taps or jitter. Returns
-// 1 (down), -1 (up), or 0 (neither). Shared by the controls sheet and the
-// export popup so both surfaces feel the same.
+// 1 (down), -1 (up), or 0 (neither). Shared by the controls sheet, the
+// export popup, and mobile bottom-sheet dialogs so every surface feels the same.
 export function flickDirection(dy: number, dt: number): number {
   const FAST = 0.35; // px/ms - a quick flick
   const FAR  = 48;   // px - a slow but decisive drag still counts
@@ -28,6 +28,50 @@ export function flickDirection(dy: number, dt: number): number {
   const v = dt > 0 ? Math.abs(dy) / dt : Infinity;
   if (v < FAST && Math.abs(dy) < FAR) return 0;
   return dy > 0 ? 1 : -1;
+}
+
+export interface VelocityReading {
+  dy: number;
+  dt: number;
+  speed: number;
+  dir: number;
+}
+
+const VELOCITY_WINDOW_MS = 80;
+const HOLD_RESET_MS = 90;
+const FAST_THROW_PX_MS = 1.35;
+
+/**
+ * Rolling vertical velocity tracker over a ~80ms sample window.
+ * Pausing for longer than 90ms before release resets velocity to zero so a
+ * hold-and-release falls back to positional zones rather than a stale flick.
+ */
+export class DragVelocity {
+  private samples: Array<{ y: number; t: number }> = [];
+
+  reset(y: number, t: number): void {
+    this.samples = [{ y, t }];
+  }
+
+  push(y: number, t: number): void {
+    this.samples.push({ y, t });
+    while (this.samples.length > 2 && t - this.samples[0]!.t > VELOCITY_WINDOW_MS) {
+      this.samples.shift();
+    }
+  }
+
+  read(endTime: number): VelocityReading {
+    const first = this.samples[0];
+    const last = this.samples[this.samples.length - 1];
+    if (!first || !last || endTime - last.t > HOLD_RESET_MS) {
+      return { dy: 0, dt: 0, speed: 0, dir: 0 };
+    }
+    const dt = last.t - first.t;
+    if (dt <= 0) return { dy: 0, dt: 0, speed: 0, dir: 0 };
+    const dy = last.y - first.y;
+    const dir = flickDirection(dy, dt);
+    return { dy, dt, speed: Math.abs(dy) / dt, dir };
+  }
 }
 
 export type SheetState = 'peek' | 'half' | 'full';
@@ -109,6 +153,7 @@ export function setupMobileSheet(layoutEl: HTMLElement, sidebarEl: HTMLElement, 
   const mq = opts.mq ? window.matchMedia(opts.mq) : phoneLayoutQuery();
   let state: SheetState = opts.initial ?? 'half';
   let dragging = false, moved = false, tapMode = false, tapDir = 1, startY = 0, startH = 0;
+  const velocity = new DragVelocity();
   const cleanups: Array<() => void> = [];
 
   // The VISIBLE height, not the layout one: these sheets are full of text
@@ -147,7 +192,7 @@ export function setupMobileSheet(layoutEl: HTMLElement, sidebarEl: HTMLElement, 
     setState(SNAPS[idx + tapDir]!);
   }
 
-  const endDrag = () => {
+  const endDrag = (e: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
     layoutEl.classList.remove(names.draggingClass);
@@ -169,8 +214,22 @@ export function setupMobileSheet(layoutEl: HTMLElement, sidebarEl: HTMLElement, 
       }
       return;
     }
-    // Positional zones, no velocity: where the divider comes to rest decides the
-    // dock. The screen splits into equal thirds and the divider's resting Y picks
+    // Live velocity flicks step one detent (or jump straight to the end on a
+    // fast throw). Slow drags, pauses longer than 90ms before release, and
+    // synthetic zero-timestamp events fall through to positional thirds below.
+    if (e.type !== 'pointercancel') {
+      const flick = velocity.read(e.timeStamp);
+      if (flick.dir !== 0) {
+        const stepDir = dir * flick.dir;
+        if (flick.speed >= FAST_THROW_PX_MS) {
+          return setState(stepDir > 0 ? SNAPS[SNAPS.length - 1]! : SNAPS[0]!);
+        }
+        const idx = Math.max(0, SNAPS.indexOf(state));
+        return setState(SNAPS[Math.max(0, Math.min(SNAPS.length - 1, idx + stepDir))]!);
+      }
+    }
+    // Positional zones: where the divider comes to rest decides the dock.
+    // The screen splits into equal thirds and the divider's resting Y picks
     // the stop - release in the third nearest the sheet's anchor → dock collapsed
     // (peek), the far third → dock expanded (full), the MIDDLE third → the 50/50
     // split (half). So a drag to the middle from either extreme always lands on
@@ -194,6 +253,7 @@ export function setupMobileSheet(layoutEl: HTMLElement, sidebarEl: HTMLElement, 
       dragging = true; moved = false; tapMode = tapToggles;
       startY = e.clientY;
       startH = sidebarEl.getBoundingClientRect().height + inset();
+      velocity.reset(e.clientY, e.timeStamp);
       layoutEl.classList.add(names.draggingClass);
       handleEl.setPointerCapture(e.pointerId);
       e.preventDefault();
@@ -201,6 +261,7 @@ export function setupMobileSheet(layoutEl: HTMLElement, sidebarEl: HTMLElement, 
     const onMove = (e: PointerEvent): void => {
       if (!dragging) return;
       if (Math.abs(e.clientY - startY) > 4) moved = true;
+      velocity.push(e.clientY, e.timeStamp);
       const h = Math.min(vh() * 0.92, Math.max(PEEK, startH + dir * (e.clientY - startY))); // never below peek → grip stays visible
       layoutEl.style.setProperty(names.heightVar, h + 'px');
       onChange?.();

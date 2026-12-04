@@ -39,7 +39,7 @@ import { createProfileControl } from '../../components/profile-menu.ts';
 import { addFallbackSlots } from '../../lib/fallback-slots.ts';
 import { mountScopedStyle, removeStyleWithMarkup } from '../../lib/scope-css.ts';
 import { holdUntilGone, releaseLeavingMarkup } from '../../lib/markup-leave.ts';
-import { flickDirection, setupMobileSheet } from '../../lib/mobile-sheet.ts';
+import { DragVelocity, setupMobileSheet } from '../../lib/mobile-sheet.ts';
 import { mountSheetNoticeChip } from '../sheet-notice-chip.ts';
 import { wireExportPanelFloat } from '../../lib/export-panel-float.ts';
 import { dockedFullCount, isDocked, releaseDock } from '../../lib/edge-dock.ts';
@@ -1303,25 +1303,47 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
 
     // Flick-down to dismiss the export popup - the same instinct as swiping a
     // bottom sheet away. The popup follows the finger; release past a threshold
-    // (or a fast flick) closes it, otherwise it springs back. Drags from the
-    // (scrollable) body only engage at the top, so the list still scrolls.
-    let py = 0,
-      pt = 0,
-      pdrag = false;
+    // (or a fast flick) closes the panel, otherwise it springs back. Drags from
+    // the (scrollable) body only engage at the top, so the list still scrolls.
+    let px = 0,
+      py = 0,
+      pdrag = false,
+      pAxisLocked = false;
+    const pvel = new DragVelocity();
     const popupStart = (e: TouchEvent): void => {
       pdrag = mqMobile.matches && e.touches.length === 1;
+      pAxisLocked = false;
       // Never engage the flick-to-dismiss when the touch ends up on a scrubbable
-      // control - the export-size fields own the full horizontal drag of their
-      // value, so a diagonal scrub must not also drag the sheet down.
-      if (pdrag && (e.target as HTMLElement).closest?.('[data-scrub]')) pdrag = false;
+      // control or horizontal slider - those controls own horizontal drags, so a
+      // diagonal scrub must not also drag the sheet down.
+      if (
+        pdrag &&
+        (e.target as HTMLElement).closest?.('[data-scrub], .custom-slider, .pill-slider, input[type="range"]')
+      ) {
+        pdrag = false;
+      }
       if (pdrag && exportBody.contains(e.target as Node) && exportBody.scrollTop > 0) pdrag = false;
       if (!pdrag) return;
+      px = e.touches[0]!.clientX;
       py = e.touches[0]!.clientY;
-      pt = e.timeStamp;
+      pvel.reset(py, e.timeStamp);
     };
     const popupMove = (e: TouchEvent): void => {
       if (!pdrag) return;
-      const dy = e.touches[0]!.clientY - py;
+      const touch = e.touches[0]!;
+      const dx = touch.clientX - px;
+      const dy = touch.clientY - py;
+      if (!pAxisLocked) {
+        if (Math.hypot(dx, dy) <= 6) return;
+        if (Math.abs(dx) >= Math.abs(dy)) {
+          pdrag = false;
+          exportPopup.classList.remove('is-popup-dragging');
+          exportPopup.style.transform = '';
+          return;
+        }
+        pAxisLocked = true;
+      }
+      pvel.push(touch.clientY, e.timeStamp);
       if (dy <= 0) {
         exportPopup.style.transform = '';
         return;
@@ -1333,10 +1355,14 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
     const popupEnd = (e: TouchEvent): void => {
       if (!pdrag) return;
       pdrag = false;
+      pAxisLocked = false;
       const dy = (e.changedTouches[0]?.clientY ?? py) - py;
       exportPopup.classList.remove('is-popup-dragging');
       exportPopup.style.transform = ''; // hand back to the CSS transition
-      if (dy > 0 && flickDirection(dy, e.timeStamp - pt) === 1) closeExport();
+      if (e.type === 'touchcancel') return;
+      const threshold = Math.min(140, (exportPopup.offsetHeight || 420) * 0.32);
+      const flick = pvel.read(e.timeStamp);
+      if (dy > 0 && (dy >= threshold || (flick.dy > 18 && flick.dir === 1))) closeExport();
     };
     exportPopup.addEventListener('touchstart', popupStart, { passive: true });
     exportPopup.addEventListener('touchmove', popupMove, { passive: false });

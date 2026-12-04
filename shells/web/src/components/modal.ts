@@ -85,11 +85,91 @@ export interface ModalOptions<T> {
 
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { adoptFloatCluster, releaseFloatCluster } from '../lib/float-cluster.ts';
+import { phoneLayoutQuery } from '../lib/layout-posture.ts';
+import { DragVelocity } from '../lib/mobile-sheet.ts';
 import { registerOverlay, type OverlayEntry, type OverlayRecord } from '../lib/overlay-back.ts';
 import { NAV_EVENTS } from '../utils.ts';
 
 const MODAL_EXIT_MS = 120;
 const MODAL_EXIT_EASE = 'cubic-bezier(.64, 0, .78, 0)';
+const SHEET_SWIPE_IGNORE_SEL = 'input, select, textarea, [data-scrub], .custom-slider, .pill-slider, [contenteditable="true"]';
+
+function hasScrolledAncestor(target: EventTarget | null, root: HTMLElement): boolean {
+  let el = target instanceof HTMLElement ? target : (target instanceof Node ? target.parentElement : null);
+  while (el) {
+    if (el.scrollTop > 0) return true;
+    if (el === root) break;
+    el = el.parentElement;
+  }
+  return false;
+}
+
+function attachBottomSheetSwipe(dlg: HTMLDialogElement, onDismiss: () => void): void {
+  let tracking = false;
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+  let sheetHeight = 360;
+  const velocity = new DragVelocity();
+
+  const onTouchStart = (e: TouchEvent): void => {
+    if (!dlg.open || e.touches.length !== 1) return;
+    if (typeof window.matchMedia !== 'function' || !phoneLayoutQuery().matches) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest?.(SHEET_SWIPE_IGNORE_SEL)) return;
+    const rect = dlg.getBoundingClientRect();
+    const vh = window.visualViewport?.height ?? window.innerHeight;
+    if (rect.bottom < vh - 32) return;
+    if (hasScrolledAncestor(target, dlg)) return;
+    const touch = e.touches[0]!;
+    tracking = true;
+    dragging = false;
+    startX = touch.clientX;
+    startY = touch.clientY;
+    sheetHeight = rect.height || 360;
+    velocity.reset(startY, e.timeStamp);
+  };
+
+  const onTouchMove = (e: TouchEvent): void => {
+    if (!tracking || e.touches.length !== 1) return;
+    const touch = e.touches[0]!;
+    const dx = touch.clientX - startX;
+    const dy = touch.clientY - startY;
+    if (!dragging) {
+      if (dy < -8 || (Math.abs(dx) > 8 && dy <= Math.abs(dx) * 1.2)) {
+        tracking = false;
+        return;
+      }
+      if (!(dy > 8 && dy > Math.abs(dx) * 1.2)) return;
+      dragging = true;
+      dlg.dataset.sheetDragging = '1';
+    }
+    velocity.push(touch.clientY, e.timeStamp);
+    const clamped = Math.max(0, dy);
+    e.preventDefault();
+    dlg.style.transform = clamped > 0 ? `translateY(${clamped}px)` : '';
+  };
+
+  const onTouchEnd = (e: TouchEvent): void => {
+    if (!tracking) return;
+    const wasDragging = dragging;
+    tracking = false;
+    dragging = false;
+    if (!wasDragging) return;
+    delete dlg.dataset.sheetDragging;
+    dlg.style.transform = '';
+    if (e.type === 'touchcancel') return;
+    const dy = (e.changedTouches[0]?.clientY ?? startY) - startY;
+    const threshold = Math.min(130, sheetHeight * 0.3);
+    const flick = velocity.read(e.timeStamp);
+    if (dy > 0 && (dy >= threshold || flick.dir === 1)) onDismiss();
+  };
+
+  dlg.addEventListener('touchstart', onTouchStart, { passive: true });
+  dlg.addEventListener('touchmove', onTouchMove, { passive: false });
+  dlg.addEventListener('touchend', onTouchEnd, { passive: true });
+  dlg.addEventListener('touchcancel', onTouchEnd, { passive: true });
+}
 
 export function mountModal<T = void>(content: string, opts: ModalOptions<T>): ModalHandle<T> {
   const dlg = document.createElement('dialog');
@@ -214,6 +294,10 @@ export function mountModal<T = void>(content: string, opts: ModalOptions<T>): Mo
     const r = dlg.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(cancelResult());
   });
+
+  if (opts.dismissOnBackdrop !== false) {
+    attachBottomSheetSwipe(dlg, () => close(cancelResult()));
+  }
 
   // On the stack before showModal(), so open order stays the Back order even if a
   // caller's initialFocus or an adopted float opens something of its own.
