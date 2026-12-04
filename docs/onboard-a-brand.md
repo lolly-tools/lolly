@@ -8,9 +8,7 @@ The examples use Harbour Shire Water, an invented water utility, and values from
 ## Start from your organisation's own systems
 
 - **Lolly Work.** If your organisation runs Lolly Work, its design system may be on the instance already. Ask its administrator before you build another ([Design-system administration](/info/manage/design-system-administration.html)).
-- **An asset system.** If your organisation keeps its marks in a digital asset management system, Lolly Work can connect part of the library to Lolly tools ([Use Lolly with your existing DAM](/info/manage/use-with-dam.html)).
-
-**Not yet:** Unpack does not open a file straight from the library. **Until then:** download the file first, then drop the file on Unpack.
+- **An asset system.** If your organisation keeps its marks in a digital asset management system, Lolly Work can connect part of the library to Lolly tools ([Use Lolly with your existing DAM](/info/manage/use-with-dam.html)). In the Assets view, choose **Open with… → Open in Unpack** on a PDF, SVG, AI or PSD file from any source to open the file straight in Unpack without downloading first. On a connected instance, **Add from… → Organisation library** in Design System Setup brings marks, guidelines PDFs and fonts straight from the library.
 
 **Not yet:** a logo slot keeps a copy of the mark, not a link to the library's file. **Until then:** when the library's mark changes, place the new file again.
 

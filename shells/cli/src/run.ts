@@ -471,12 +471,20 @@ export async function designSystemForRun(
     const doc = withoutRecordedBrandPage((await importSystemTokens(file)).doc);
     return { runDesignSystem: doc, pageDesignSystem: doc };
   }
-  if (toolId !== 'design') return { runDesignSystem: null, pageDesignSystem: null };
   const { activeNodeDesignSystem, readActiveDesignSystemTokens } = await import('@lolly-tools/node-shell/design-systems');
   const active = await activeNodeDesignSystem().catch(() => null);
   const local = active ? await readActiveDesignSystemTokens().catch(() => null) : null;
   const doc = local && typeof local === 'object' && !Array.isArray(local) ? local as Record<string, unknown> : null;
   return { runDesignSystem: null, pageDesignSystem: doc };
+}
+
+/** Parse `--draft-mark=on|off` (plan 378 D10a). Absent returns undefined (keeps runtime default). */
+export function parseDraftMarkFlag(value: string | undefined): boolean | undefined {
+  if (value === undefined) return undefined;
+  const norm = value.trim().toLowerCase();
+  if (norm === 'off' || norm === 'false' || norm === '0') return false;
+  if (norm === 'on' || norm === 'true' || norm === '1' || norm === '') return true;
+  throw usageError(`--draft-mark takes on or off (got ${JSON.stringify(value)}).`, 'BAD_INPUT');
 }
 
 async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputValues, cliFlags = {}, params, repeated = {}, outputPath, format, share, verify, htmlFallback, text, rejectUnknown = false, toleratedUnknown, linkParams, fetchFile: fetchFileOverride, browserTier = true, files = [], intentRecord = null }: RunToolCliArgs, capture?: (value: { bytes: Uint8Array; contract: import('@lolly/engine').ProductionSpec; report: import('@lolly/engine').ProductionReport }) => void): Promise<void> {
@@ -487,8 +495,9 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
   if (!productionPath && (productionReference || productionReport)) throw new Error('Production options require --production.');
   const exportReportPath = params['export-report'];
   if (exportReportPath && share) throw usageError('--export-report reads the rendered file; --share prints a link and renders nothing. Drop one of them.', 'CONFLICTING_FLAGS');
+  const draftMark = parseDraftMarkFlag(params['draft-mark']);
   params = { ...params };
-  delete params.production; delete params['production-reference']; delete params['production-report']; delete params['export-report'];
+  delete params.production; delete params['production-reference']; delete params['production-report']; delete params['export-report']; delete params['draft-mark'];
   // Lazy import - jsdom is heavy and we only need it when actually rendering.
   const jsdom = await import('jsdom');
   const dom = new jsdom.JSDOM('<!DOCTYPE html><html><body><div id="canvas"></div></body></html>', {
@@ -1395,7 +1404,12 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
     // default. (e.g. --width=210 --height=297 --unit=mm --export=svg → A4.)
     const u = unit || 'px';
     const qual = (v: number | null | undefined): string | number | undefined => (typeof v === 'number' && v > 0 ? (u !== 'px' ? `${v}${u}` : v) : undefined);
-    const exportOpts: CliExportOpts = { width: qual(width), height: qual(height), onTextReport: receiveTextReport };
+    const exportOpts: CliExportOpts = {
+      width: qual(width),
+      height: qual(height),
+      onTextReport: receiveTextReport,
+      ...(draftMark === false ? { watermark: false } : {}),
+    };
     // The browser-free raster formats (BMP, JPEG XL, EXR, HDR) read the drawing's layout with the tool's stylesheet.
     if (['bmp', 'jxl', 'jxl-lossless', 'exr', 'hdr'].includes(targetFormat.toLowerCase())) {
       Object.assign(exportOpts, {

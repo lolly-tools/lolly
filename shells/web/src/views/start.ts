@@ -89,7 +89,10 @@ import '../styles/parts/start-reference.css';
 import { sourcesOps } from './start/sources.ts';
 import { tokensOps } from './start/tokens.ts';
 import { lifecycleOps } from './start/lifecycle.ts';
+import { getInstanceBase } from '../lib/instance.ts';
+import { orgConfig } from '../org/index.ts';
 import { barOps } from './start/bar.ts';
+import { libraryOps } from './start/library.ts';
 
 
 // Compile-time pin: every room but Overview IS one of the editor's panel keys,
@@ -132,6 +135,7 @@ export async function mountStart(viewEl: HTMLElement, host: StartHost, params = 
   start.tokens = tokensOps(start);
   start.lifecycle = lifecycleOps(start);
   start.bar = barOps(start);
+  start.library = libraryOps(start);
   start.viewEl = viewEl;
   start.host = host;
   start.params = params;
@@ -498,6 +502,9 @@ export async function mountStart(viewEl: HTMLElement, host: StartHost, params = 
   // the extension) deliberately renders NOTHING here - see capabilities.ts.
   const siteReady =
     siteIngestSupport(siteTransport !== null).status === 'ready' && siteTransport !== null; start.siteReady = siteReady;
+  // The 7th source tile (plan 387 M2) exists only when connected to an instance.
+  start.libraryReady = Boolean(getInstanceBase() || orgConfig());
+  start.libraryPicks = [];
 
   /** The marks a scan found that the Logos room can take, and the name the page
    *  calls itself: held between the result card and its presses, the same
@@ -527,6 +534,7 @@ export async function mountStart(viewEl: HTMLElement, host: StartHost, params = 
     font: () => t('Font file'),
     url: () => t('Website'),
     page: () => t('Saved web page'),
+    library: () => t('Organisation library'),
   }; start.SOURCE_NAME = SOURCE_NAME;
   const SOURCE_NOTE: Record<PickerSource, () => string> = {
     // User-first, not format-first (plans/137 B3): the exact formats are one tap
@@ -539,6 +547,7 @@ export async function mountStart(viewEl: HTMLElement, host: StartHost, params = 
       t('A screenshot or a photo. Colours are read on this device and nothing is uploaded.'),
     font: () => t('TTF, OTF or WOFF. Opens Type, where the face installs.'),
     page: () => t('HTML and CSS files, or pasted source. Nothing is uploaded.'),
+    library: () => t('Marks, guidelines PDFs and fonts from your connected library.'),
     // The tile names its reader AND whose session does the reading, because the
     // two are different things to do to somebody's device and the person is
     // about to consent to one of them.

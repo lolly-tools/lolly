@@ -34,6 +34,7 @@ import type { CreationFeedbackWriting } from './creation-feedback.ts';
 import type { ForensicBox, ForensicFinding, ForensicLocation, ForensicReport } from './forensic/types.ts';
 import { designForensicPages, type DesignForensicOptions, type DesignForensicRef } from './forensic/design.ts';
 import { forensicReport } from './forensic/report.ts';
+import { selectAssetRendition, type AssetRendition, type PlacedImageTarget } from './asset-rendition.ts';
 
 type Row = Record<string, unknown>;
 type Evidence = NonNullable<CheckFindingV1['evidence']>;
@@ -459,4 +460,48 @@ export async function verifyDesignDocument(boxes: unknown, opts: DesignVerifyOpt
     complete: report.coverage.every((c) => c.state === 'completed'),
     coverage: report.coverage,
   };
+}
+
+/** Placed image entry checked for rendition pixel coverage (plan 387 M9). */
+export interface PlacedImageCheckInput {
+  layerId?: string;
+  artboardId?: string;
+  name?: string;
+  target: PlacedImageTarget;
+  renditions: readonly AssetRendition[];
+  box?: CheckBoxV1;
+}
+
+/**
+ * Check placed pictures against their available renditions at target artboard
+ * DPI (plan 387 M9). Reports `"needs <N> px, largest file <M>"` when no
+ * permitted file covers the placed box, without silent enlargement.
+ */
+export function checkImageRenditionFindings(
+  placements: readonly PlacedImageCheckInput[],
+): CheckFindingV1[] {
+  const findings: CheckFindingV1[] = [];
+  for (const item of placements) {
+    const result = selectAssetRendition(item.renditions, item.target);
+    if (result.sufficient || !result.notice) continue;
+    const label = item.name?.trim() || item.layerId || 'Image';
+    findings.push({
+      code: 'design.image.resolution',
+      family: 'structure',
+      severity: 'warn',
+      message: `${label}: ${result.notice}`,
+      ...(item.layerId ? { layerId: item.layerId } : {}),
+      ...(item.artboardId ? { artboardId: item.artboardId } : {}),
+      ...(item.box ? { box: item.box } : {}),
+      evidence: {
+        neededPx: result.neededPx ?? 0,
+        largestPx: result.largestPx ?? 0,
+        requiredWidth: result.requiredWidth,
+        requiredHeight: result.requiredHeight,
+        dpi: item.target.dpi ?? 96,
+      },
+      origin: { checker: 'image-resolution', id: 'image-rendition-coverage' },
+    });
+  }
+  return findings;
 }

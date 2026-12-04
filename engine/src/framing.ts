@@ -87,6 +87,45 @@ export function normalizeFraming(f: Framing | Record<string, unknown> | null | u
   };
 }
 
+/** Subject focus point on an asset entry's meta (plan 387 M9, D10): percentages 0..100. */
+export interface AssetFocus {
+  x: number;
+  y: number;
+}
+
+/** Read `meta.focus` `{ x, y }` (0..100) from an asset record, or null if absent. */
+export function readAssetFocus(meta: Record<string, unknown> | null | undefined): AssetFocus | null {
+  if (!meta || typeof meta !== 'object') return null;
+  const raw = (meta as { focus?: unknown }).focus;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const r = raw as Record<string, unknown>;
+  const x = typeof r.x === 'number' ? r.x : Number(r.x);
+  const y = typeof r.y === 'number' ? r.y : Number(r.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  if (x < 0 || x > 100 || y < 0 || y > 100) return null;
+  return { x, y };
+}
+
+/**
+ * Starting framing for a placed picture (plan 387 M9, D10).
+ * Explicit `x` or `y` wins; missing coordinates start from `meta.focus`.
+ */
+export function framingWithAssetFocus(
+  framing: Framing | Record<string, unknown> | null | undefined,
+  meta: Record<string, unknown> | null | undefined,
+): Required<Framing> {
+  const focus = readAssetFocus(meta);
+  if (!focus) return normalizeFraming(framing);
+  const o = (framing ?? {}) as Record<string, unknown>;
+  const hasX = o.x !== undefined && o.x !== null && Number.isFinite(Number(o.x));
+  const hasY = o.y !== undefined && o.y !== null && Number.isFinite(Number(o.y));
+  return normalizeFraming({
+    ...o,
+    x: hasX ? o.x : focus.x,
+    y: hasY ? o.y : focus.y,
+  });
+}
+
 /** True when this framing tilts the image out of its plane (pitch or yaw). */
 export function isTilted(framing?: Framing | Record<string, unknown> | null): boolean {
   const f = normalizeFraming(framing);

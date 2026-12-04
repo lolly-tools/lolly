@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Catalog opening and conversion share selection rules across entry points. */
 import { assetOpenChoices, type AssetOpenToolV1 } from '@lolly-tools/core/asset-open-v1';
-import { presentApis, type AssetRef } from '@lolly-tools/core/host-v1';
+import { presentApis, type AssetRef, type HostV1 } from '@lolly-tools/core/host-v1';
 import { toolSupport } from '../../capabilities.ts';
 import { mountBodyPopover, pointAnchor } from '../../components/body-popover.ts';
 import { menuItemHtml } from '../../lib/context-menu.ts';
@@ -10,6 +10,7 @@ import { icon } from '../../lib/icons.ts';
 import { t } from '../../i18n.ts';
 import { LOFI_TUNE_FORMAT, lofiTuneFromMeta } from '../../lib/lofi-tune.ts';
 import { musicEditorHash } from '../../lib/neurospicy-lofi.ts';
+import { workspaceTemplateOf } from '../../lib/workspace-templates.ts';
 import { bindOp, type CatCtx } from './context.ts';
 
 export function selection(cat: CatCtx): AssetRef[] {
@@ -23,15 +24,45 @@ export function choices(cat: CatCtx, refs: AssetRef[]) {
 /** A place in the app, not a tool, where work on an asset carries on. */
 export interface RouteChoice { id: string; label: string; icon: string; hash: string }
 
+const UNPACK_FORMATS = new Set(['pdf', 'svg', 'ai', 'psd']);
+const UNPACK_MIME: Record<string, string> = {
+  pdf: 'application/pdf',
+  svg: 'image/svg+xml',
+  ai: 'application/postscript',
+  psd: 'image/vnd.adobe.photoshop',
+};
+
+/** Format extension when `ref` can open directly in Unpack, or null otherwise (plan 387 M2). */
+export function unpackFormatOf(ref: AssetRef): string | null {
+  if (workspaceTemplateOf(ref)) return null;
+  const fmt = (ref.original?.format ?? ref.format ?? '').toLowerCase();
+  return UNPACK_FORMATS.has(fmt) ? fmt : null;
+}
+
+/** Read a library asset's bytes and stage a File handoff for `#/unpack` (plan 387 M2). */
+export async function openAssetInUnpack(host: Pick<HostV1, 'assets'>, ref: AssetRef): Promise<File> {
+  const fmt = unpackFormatOf(ref);
+  if (!fmt) throw new Error(t('This file format cannot be opened in Unpack.'));
+  if (!host.assets.bytes) throw new Error(t('This shell cannot read original asset files.'));
+  const bytes = await host.assets.bytes(ref);
+  const rawName = (typeof ref.meta?.name === 'string' && ref.meta.name.trim()) || ref.id.split('/').pop() || 'document';
+  const filename = rawName.toLowerCase().endsWith(`.${fmt}`) ? rawName : `${rawName}.${fmt}`;
+  const file = new File([bytes.slice().buffer as ArrayBuffer], filename, { type: UNPACK_MIME[fmt] ?? 'application/octet-stream' });
+  const { setPendingUtility } = await import('../../lib/utility-handoff.ts');
+  setPendingUtility('unpack', file, { assetId: ref.id });
+  return file;
+}
+
 /**
- * The app's own editors for `refs`. A saved tune is a recipe, not a recording, so it
- * opens in the music generator with everything it was made with (its link parameters,
- * kept on the asset as `generator`), or by its style and seed when it came from a
- * station. A recorded audio file has no recipe, so it gets no such entry.
+ * The app's own editors for `refs`. A saved tune opens in the music generator with
+ * its recipe, and a PDF, SVG, AI or PSD file from any source opens in Unpack.
  */
 export function routeChoices(_cat: CatCtx, refs: AssetRef[]): RouteChoice[] {
   if (refs.length !== 1) return [];
   const ref = refs[0]!;
+  if (unpackFormatOf(ref)) {
+    return [{ id: 'unpack', label: t('Open in Unpack'), icon: icon('document'), hash: '#/unpack' }];
+  }
   if (ref.type !== 'audio' || ref.format !== LOFI_TUNE_FORMAT) return [];
   const recipe = lofiTuneFromMeta(ref.meta?.lofi);
   if (!recipe) return [];
@@ -78,7 +109,18 @@ export function openWith(cat: CatCtx, refs: AssetRef[], anchor?: HTMLElement): v
       const row = (event.target as Element).closest<HTMLElement>('[data-act]');
       if (!row) return;
       const route = routes.find(r => row.dataset.act === `route-${r.id}`);
-      if (route) { popover.close(); location.hash = route.hash; return; }
+      if (route) {
+        popover.close();
+        if (route.id === 'unpack') {
+          try {
+            await openAssetInUnpack(cat.host, refs[0]!);
+            if (cat.mounted) location.hash = route.hash;
+          } catch (error) { announce(error instanceof Error ? error.message : t('Could not open this asset.'), { assertive: true }); }
+          return;
+        }
+        location.hash = route.hash;
+        return;
+      }
       const choice = destinations[Number(row.dataset.act)];
       if (!choice) return;
       popover.close();

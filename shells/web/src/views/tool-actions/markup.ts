@@ -791,8 +791,8 @@ export function buildPrintAndRows(ta: ActionsCtx): void {
             <label class="vp-field"><span>${escapeText(t('Codec'))}</span>
               <select class="field-select field-select--sm" data-action="video-codec" aria-label="${escapeText(t('Video codec'))}">
                 <option value="" selected>${escapeText(t('Auto (best available)'))}</option>
-                <option value="av01.0.08M.08">AV1</option>
                 <option value="avc1.640033">H.264</option>
+                <option value="av01.0.08M.08">AV1</option>
                 <option value="hvc1.1.6.L93.B0">HEVC</option>
                 <option value="vp09.00.10.08">VP9</option>
               </select>
@@ -983,7 +983,7 @@ export function paintBar(ta: ActionsCtx): void {
     ${actions.includes('download') ? `${recordingRow}<div class="export-file-group">${filenameRow}${dimsRow}${timingRow}${aspectWarnRow}${fidelityWarnRow}</div><div class="export-options-group">${notesHandoutRow}${cmykRow}${printRow}${pkgRow}${settingsRow}${videoQualityRow}<details class="section-card export-video-options" data-video-options open><summary hidden>${escapeText(t('Audio and colour settings'))}</summary>${audioRow}${loudnessRow}${hdrRow}</details></div>${protectionRow}<div class="export-ingredient-note" data-ingredient-note hidden></div>${protectionRow ? '' : ta.rights.rowHtml()}${preflightRow}${costRow}${sendRow}` : ''}
     <div class="export-actions-dock">
       <p class="export-outcome-summary" data-export-outcome${initialExperience.summary ? '' : ' hidden'}>${escapeText(initialExperience.summary ?? '')}</p>
-      ${manifest.status === 'experimental' ? `<p class="export-experimental-note" role="note">${escapeText(t('This tool is experimental, so every export carries a watermark.'))}</p>` : ''}
+      ${manifest.status === 'experimental' ? `<label class="c2pa-toggle export-experimental-note"><input type="checkbox" data-action="draft-mark" checked><span>${escapeText(t('Include DRAFT stamp'))}</span></label>` : ''}
       ${downloadRow}
       ${ta.affordance === 'request-approval' ? `<p class="export-approval-status" data-approval-status role="status" hidden></p>` : ''}
       ${secondaryRow}

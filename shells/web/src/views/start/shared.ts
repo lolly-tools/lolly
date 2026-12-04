@@ -86,7 +86,7 @@ export const ROOM_ICONS: Record<StartArea, IconName> = {
 // "coming soon" line would be advertising something nobody can press, so the
 // gate is presence, not state: with no transport the tile does not exist, and
 // `?source=url` opens this plain list exactly as it did before M6.
-export type PickerSource = Extract<StartSource, 'file' | 'pdf' | 'image' | 'font' | 'url' | 'page'>;
+export type PickerSource = Extract<StartSource, 'file' | 'pdf' | 'image' | 'font' | 'url' | 'page' | 'library'>;
 
 export const SOURCE_TILES: ReadonlyArray<{ id: PickerSource; icon: IconName }> = [
   { id: 'image', icon: 'image' },
@@ -99,6 +99,9 @@ export const SOURCE_TILES: ReadonlyArray<{ id: PickerSource; icon: IconName }> =
 /** The capability-gated one, kept out of the list above so the gate reads as a
  *  gate: it is spliced in at the front only when a transport answered. */
 export const WEBSITE_TILE: { id: PickerSource; icon: IconName } = { id: 'url', icon: 'globe' };
+
+/** The instance-gated 7th tile: present only when connected to an instance (plan 387 M2). */
+export const LIBRARY_TILE: { id: PickerSource; icon: IconName } = { id: 'library', icon: 'folder' };
 
 /** A screenshot or a photo. Bigger than a token file by a lot, and still far
  *  under what a decode of a phone panorama costs. */

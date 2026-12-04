@@ -27,6 +27,7 @@ import { hydrate } from '../engine/src/template.ts';
 import {
   frameRect, framingStyle, normalizeFraming, isNeutralFraming, isTilted,
   framingQuad, projectFramingPoint, minZoomForCover, FRAMING_PERSPECTIVE,
+  readAssetFocus, framingWithAssetFocus,
 } from '../engine/src/framing.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -318,4 +319,34 @@ test('{{media}}: framing= places the asset with the same recipe', () => {
   assert.match(out, /data-framing="imageFraming"/);
   assert.match(out, /object-position:0% 100%/);
   assert.match(out, /scale\(2\)/);
+});
+
+test('meta.focus starts placement framing across portrait, landscape and square (plan 387 M9, D10)', () => {
+  const meta = { focus: { x: 62, y: 38 } };
+  assert.deepEqual(readAssetFocus(meta), { x: 62, y: 38 });
+  assert.equal(readAssetFocus({ focus: { x: -1, y: 50 } }), null);
+  assert.equal(readAssetFocus({ focus: { x: 50, y: 101 } }), null);
+  assert.equal(readAssetFocus({}), null);
+
+  // Starting framing inherits focus when placement framing omits x/y.
+  const started = framingWithAssetFocus(undefined, meta);
+  assert.equal(started.x, 62);
+  assert.equal(started.y, 38);
+  assert.equal(started.zoom, 100);
+
+  // Across portrait (1080x1920), landscape (1920x1080) and square (1080x1080),
+  // the subject point (62%, 38%) maps inside every frame without hand crops.
+  for (const [W, H] of [[1080, 1920], [1920, 1080], [1080, 1080]] as const) {
+    const r = frameRect(2400, 1600, W, H, started, 'cover');
+    const subjectX = r.dx + r.dw * 0.62;
+    const subjectY = r.dy + r.dh * 0.38;
+    assert.ok(subjectX >= 0 && subjectX <= W, `${W}x${H}: subject X in frame`);
+    assert.ok(subjectY >= 0 && subjectY <= H, `${W}x${H}: subject Y in frame`);
+  }
+
+  // Explicit placement framing overrides meta.focus.
+  const overridden = framingWithAssetFocus({ x: 20, zoom: 140 }, meta);
+  assert.equal(overridden.x, 20);
+  assert.equal(overridden.y, 38);
+  assert.equal(overridden.zoom, 140);
 });

@@ -782,7 +782,7 @@ const checkSelectValue: Check = c => {
     // installed families, so the manifest option list is not the whole truth.
     if (i.brandFonts === true) continue;
     if (typeof i.value !== 'string' || i.value === '') continue;  // blank is check 5's business
-    if (i.options.some(o => o?.value === i.value)) continue;
+    if (i.options.some(o => o?.value === i.value || (Array.isArray(o?.aliases) && o.aliases.includes(i.value as string)))) continue;
     c.add({
       id: 'input.select-value-unknown',
       severity: 'warn',

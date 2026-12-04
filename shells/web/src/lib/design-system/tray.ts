@@ -26,6 +26,8 @@ export interface Candidate {
   spot?: string;
   /** Self-contained SVG markup for a waiting `logo` candidate kept in host.state (D4). */
   svg?: string;
+  /** Catalog asset id when a candidate came from the organisation library (plan 387 M2). */
+  assetId?: string;
   /** Separates standards colour-table swatches from fills lifted off chosen marks. */
   group?: 'table' | 'mark-fills';
   provenance: { kind: string; label: string; detail?: string; page?: number };
@@ -60,7 +62,7 @@ export const TRAY_LOGO_MAX_BYTES = 4 * 1024 * 1024;
 
 /** Build persistent `logo` tray candidates from chosen marks (plan 380 D4). */
 export function logoCandidatesFromMarks(
-  marks: ReadonlyArray<{ svg: string; name: string; page?: number }>,
+  marks: ReadonlyArray<{ svg: string; name: string; page?: number; assetId?: string }>,
   sourceLabel: string,
   sourceKind = 'pdf',
 ): Candidate[] {
@@ -75,7 +77,8 @@ export function logoCandidatesFromMarks(
       value: name,
       label: name,
       svg: m.svg,
-      provenance: { kind: sourceKind, label: sourceLabel, ...(page ? { page } : {}) },
+      ...(m.assetId ? { assetId: m.assetId } : {}),
+      provenance: { kind: sourceKind, label: sourceLabel, ...(page ? { page } : {}), ...(m.assetId ? { detail: m.assetId } : {}) },
       state: 'pending',
     });
   }

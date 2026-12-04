@@ -3,7 +3,7 @@
 import { designOpacityFractionMessage } from '@lolly-tools/core/design-v1';
 import type { HostV1 } from './bridge/host-v1.ts';
 import type { InputModelItem, InputSpec, InputValue } from './inputs.ts';
-import { modelToValues } from './inputs.ts';
+import { modelToValues, resolveSelectOptionValue } from './inputs.ts';
 import { inputSchema } from './input-schema.ts';
 import type { LoadedTool, ToolManifest } from './loader.ts';
 import { createRuntime } from './runtime.ts';
@@ -100,7 +100,7 @@ function validateInputValue(input: InputSpec, value: unknown, path: string, erro
   const heldFamily = input.brandFonts === true
     && (fontFamilies === undefined || fontFamilies.some(family => family.toLowerCase() === String(value).toLowerCase()));
   if (input.type === 'select' && input.options?.length && !heldFamily
-    && !input.options.some((option) => String(option.value) === String(value))) {
+    && resolveSelectOptionValue(input.options, value) === null) {
     errors.push({ path, message: `${JSON.stringify(value)} is not an option. Options: ${input.options.map(option => String(option.value)).join(', ')}.` });
   }
   if (input.type === 'blocks' && Array.isArray(value)) {

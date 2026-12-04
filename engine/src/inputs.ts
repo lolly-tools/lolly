@@ -96,6 +96,8 @@ export function matchesShowIf(showIf: ShowIf | undefined, values: Record<string,
 export interface SelectOption {
   value: string;
   label?: string;
+  /** Legacy option values accepted on input and normalized to `value` (plan 378 M9). */
+  aliases?: string[];
   /** Offer this option only while the model matches (same shape and semantics as
    *  an input's showIf). A visibility overlay: the option that is currently
    *  selected stays offered whatever this says, so a saved session or a link never
@@ -518,6 +520,29 @@ export function buildInputModel(
   });
 }
 
+/**
+ * Resolve a select input value against declared options and their legacy
+ * `aliases` (plan 378 M9). Returns the canonical `option.value` when matched,
+ * or null when no option or alias matches.
+ */
+export function resolveSelectOptionValue(
+  options: readonly SelectOption[] | undefined,
+  value: unknown,
+): string | null {
+  if (!Array.isArray(options) || options.length === 0) return null;
+  if (typeof value === 'object' && value !== null) return null;
+  const raw = String(value);
+  for (const option of options) {
+    if (String(option?.value) === raw) return option.value;
+  }
+  for (const option of options) {
+    if (Array.isArray(option?.aliases) && option.aliases.some((alias: string) => String(alias) === raw)) {
+      return option.value;
+    }
+  }
+  return null;
+}
+
 function resolveInitialValue(
   input: InputSpec,
   profile: ProfileValues,
@@ -546,7 +571,14 @@ function resolveInitialValue(
     if (v) return v;
     return normalizeTableValue(input.default) ?? { columns: [], rows: [] };
   }
-  if (input.id in initial) return initial[input.id] ?? null;
+  if (input.id in initial) {
+    const raw = initial[input.id] ?? null;
+    if (input.type === 'select' && input.options?.length && !input.brandFonts && raw !== null && !isTokenValue(raw)) {
+      const canonical = resolveSelectOptionValue(input.options, raw);
+      if (canonical !== null) return canonical;
+    }
+    return raw;
+  }
   const bound = input.bindToProfile ? profile[input.bindToProfile] : undefined;
   if (input.bindToProfile && bound !== undefined) {
     return bound;
@@ -689,7 +721,7 @@ function constrain(input: InputModelItem, value: InputValue, options?: InputWrit
     const options = input.options;
     if (!Array.isArray(options) || options.length === 0 || input.brandFonts === true) return value;
     if (typeof value === 'object' && value !== null) return input.value;   // never an object
-    return options.some(o => String(o?.value) === String(value)) ? value : input.value;
+    return resolveSelectOptionValue(options, value) ?? input.value;
   }
   if (input.type === 'boolean') {
     if (typeof value === 'boolean') return value;
