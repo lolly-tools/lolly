@@ -4,13 +4,62 @@ import type { ExportTextReport } from '@lolly-tools/core/host-v1';
 import { fontStandInNotice } from './font-assets.ts';
 
 export type ExportTextFace = ExportTextReport['faces'][number];
+
+/** Resolved text-emission mode for a single vector export format. */
+export interface TextModeResolution {
+  mode: ExportTextReport['mode'];
+  /** True when the emitter should convert text runs to vector outlines. */
+  outline: boolean;
+  /** Set when `live` was requested on a geometry-only format (EPS, DXF, WMF). */
+  refused?: string;
+}
+
+const GEOMETRY_ONLY_FORMATS = new Set(['eps', 'eps-cmyk', 'dxf', 'wmf']);
+
+/**
+ * Resolve the text mode for a vector format from an explicit `_text` / `--text`
+ * request and the legacy `convertPaths` boolean (plan 383).
+ *
+ * "No request" is an absent `text` with `convertPaths` at its default (`false` or
+ * `undefined`). `convertPaths: true` reads as `outline`.
+ */
+export function textModeFor(format: string, text?: string | null, convertPaths?: boolean): TextModeResolution {
+  const fmt = format.trim().toLowerCase();
+  const raw = typeof text === 'string' ? text.trim().toLowerCase() : '';
+  const req: 'outline' | 'live' | null =
+    raw === 'outline' || raw === 'live' ? raw : convertPaths === true ? 'outline' : null;
+
+  if (GEOMETRY_ONLY_FORMATS.has(fmt)) {
+    if (req === 'live') {
+      return {
+        mode: 'outline',
+        outline: true,
+        refused: `--text=live cannot apply to "${format}": the format carries no text, only geometry. Text was outlined.`,
+      };
+    }
+    return { mode: 'outline', outline: true };
+  }
+  if (fmt === 'emf') {
+    return req === 'outline' ? { mode: 'outline', outline: true } : { mode: 'live', outline: false };
+  }
+  if (fmt === 'pdf' || fmt === 'pdf-cmyk') {
+    return req === 'outline' ? { mode: 'outline', outline: true } : { mode: 'embed', outline: false };
+  }
+  return req === 'live' ? { mode: 'live', outline: false } : { mode: 'outline', outline: true };
+}
+
 export interface TextReportBuilder {
   add(face: Omit<ExportTextFace, 'runs'>, runs?: number): void;
+  setHiddenText?(on: boolean): void;
+  setTagged?(on: boolean, untaggedReason?: string): void;
   report(): ExportTextReport;
 }
 
 export function createTextReport(mode: ExportTextReport['mode']): TextReportBuilder {
   const faces = new Map<string, ExportTextFace>();
+  let hiddenText = false;
+  let tagged = false;
+  let untaggedReason: string | undefined;
   return {
     add(face, runs = 1) {
       if (!(runs > 0)) return;
@@ -18,6 +67,11 @@ export function createTextReport(mode: ExportTextReport['mode']): TextReportBuil
       const old = faces.get(key);
       if (old) old.runs += runs;
       else faces.set(key, { asked: face.asked, drawn: face.drawn, how: face.how, ...(face.why ? { why: face.why } : {}), runs });
+    },
+    setHiddenText(on: boolean) { hiddenText = on; },
+    setTagged(on: boolean, reason?: string) {
+      tagged = on;
+      untaggedReason = on ? undefined : reason;
     },
     report() {
       const key = (f: ExportTextFace) => [f.asked, f.drawn, f.how, f.why ?? ''];
@@ -29,8 +83,11 @@ export function createTextReport(mode: ExportTextReport['mode']): TextReportBuil
         }
         return 0;
       };
-      return { textReport: 1, mode, hiddenText: false, tagged: false,
-        faces: [...faces.values()].map(f => ({ ...f })).sort(compare) };
+      return {
+        textReport: 1, mode, hiddenText, tagged,
+        ...(untaggedReason ? { untaggedReason } : {}),
+        faces: [...faces.values()].map(f => ({ ...f })).sort(compare),
+      };
     },
   };
 }
@@ -90,5 +147,10 @@ export function textReportWithStandIns(report: ExportTextReport, standIn: (famil
     const family = (f.how === 'outlined' || f.how === 'embedded') && f.asked.toLowerCase() === f.drawn.toLowerCase() ? standIn(f.asked) : undefined;
     sink.add(family ? { asked: f.asked, drawn: family, how: f.how } : f, f.runs);
   }
-  return { ...sink.report(), hiddenText: report.hiddenText, tagged: report.tagged };
+  return {
+    ...sink.report(),
+    hiddenText: report.hiddenText,
+    tagged: report.tagged,
+    ...(report.untaggedReason ? { untaggedReason: report.untaggedReason } : {}),
+  };
 }

@@ -494,6 +494,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `pdf-map.ts` | PDF (and Adobe Illustrator .ai - an .ai IS a PDF) page content stream → DesignNodes. | yes | `tests/pdf-map.test.ts` | yes |
 | `pdf-redaction.ts` | Failed-redaction detection: text that is in the file but not on the page. | yes | `tests/pdf-redaction.test.ts` | – |
 | `pdf-smask.ts` | Pure helpers for PDF soft masks (ExtGState /SMask, PDF 32000-1 section 11.6.5.2). | yes | `tests/pdf-smask.test.ts` | – |
+| `pdf-structure.ts` | Pure PDF structure-tree planning (plan 383 M8). | yes | none | – |
 | `pdf-svg.ts` | PDF page → standalone SVG serializer (pure, DOM-free). | yes | `tests/pdf-svg.test.ts` | – |
 | `pdf-text.ts` | PDF text reconstruction: positioned glyph runs to reading-ordered prose. | yes | `tests/pdf-text.test.ts` | – |
 | `pdfx.ts` | PDF/X-4 metadata authority: pure strings + small descriptor objects, no PDF byte-wrangling. | yes | `tests/pdfx.test.ts` | – |

@@ -70,12 +70,10 @@
  *                  with belongs to the piece. The link points at a kit and never carries
  *                  its bytes: a recipient the kit is not served to renders without the
  *                  kit. A value that is not an id and a whole revision reads as absent.
- *   - `_text` - how an EMF export writes text. `_text=outline` draws every run as
- *                  vector outlines, the export panel's Outline fonts box, where the
- *                  default keeps GDI text records the reader's fonts draw. A run no font
- *                  can outline goes in as a picture. Absent, or any other value, keeps
- *                  the live text. The CLI's browser tier sends it for
- *                  `--export=emf --text=outline`. Read into `text`.
+ *   - `_text` - how a vector export writes text (`outline` or `live`), across
+ *                  SVG, PDF, PDF (CMYK) and EMF; EPS, DXF and WMF always outline.
+ *                  Absent, or any other value, keeps each format's default. The
+ *                  CLI forwards this param to the browser tier. Read into `text`.
  *   - `width`/`w`, `height`/`h` - output dimensions (value in `unit`, default px)
  *   - `unit` - physical unit for width/height: px (default), mm, cm, in, pt
  *   - `dpi` - raster resolution for physical units (default 300; px → 96)
@@ -472,8 +470,8 @@ export interface UrlState {
   partnerKit?: PartnerKitAttachmentV1 | null;
   /** The communication kind stated by this piece (`_comm`). */
   communication?: string | null;
-  /** How an EMF export writes text (the `_text` param). `outline` draws outlines;
-   *  null ⇒ absent or any other value, which keeps live text records. */
+  /** How a vector export writes text (the `_text` param): `outline` or `live`.
+   *  null ⇒ absent or any other value, which keeps each format's default. */
   text?: TextSetting | null;
 }
 
@@ -622,15 +620,17 @@ export function formatPartnerKitParam(attachment: unknown): string | null {
   return att ? `${att.id}@${att.revision}` : null;
 }
 
-/** The one value of the `_text` param that does anything: draw EMF text as outlines. */
-export type TextSetting = 'outline';
+/** Text mode values for the `_text` param. */
+export type TextSetting = 'outline' | 'live';
 
 /**
- * Read the `_text` param. Only `outline` (any case, trimmed) turns the choice on;
- * absence and every other value keep the default, live EMF text records.
+ * Read the `_text` param (`outline` or `live`, any case, trimmed).
+ * Absence and any other value return null (the format default).
  */
 export function parseTextSetting(raw: string | null | undefined): TextSetting | null {
-  return typeof raw === 'string' && raw.trim().toLowerCase() === 'outline' ? 'outline' : null;
+  if (typeof raw !== 'string') return null;
+  const v = raw.trim().toLowerCase();
+  return v === 'outline' || v === 'live' ? v : null;
 }
 
 // Parse the `marks` param (csv: crop,reg,bleed,bars,prov) into a print-mark

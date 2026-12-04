@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { ExportTextReport } from '@lolly-tools/core/host-v1';
-import { textReportLines, textReportMissingFiles } from '@lolly/engine';
+import { textModeFor, textReportLines, textReportMissingFiles } from '@lolly/engine';
 /**
  * CLI runner - the working implementation.
  *
@@ -1516,15 +1516,16 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
     // refusal (exit 4), because a strict pipeline asked for "outlined or nothing".
     // emf INVERTS the default (live GDI text records since engine 1.128), so BOTH
     // values must be forwarded - `--text=outline` is emf's opt-out, not a no-op.
-    // A link's `_text=outline` asks for the same EMF outlines, so it reads as the flag.
-    if (text === undefined && parsedUrl.text === 'outline' && targetFormat.toLowerCase() === 'emf') text = 'outline';
+    // A link's `_text=outline` or `_text=live` applies across SVG, PDF, PDF (CMYK) and EMF (plan 383).
+    if (text === undefined && parsedUrl.text) text = parsedUrl.text;
     if (text) {
+      const resolvedText = textModeFor(targetFormat, text);
       exportOpts.text = text;
-      if (targetFormat === 'pdf' && tool.manifest.id === 'design') exportOpts.convertPaths = text === 'outline';
+      exportOpts.convertPaths = resolvedText.outline;
       // WMF/EPS/DXF have no live-text representation at all - those emitters write
-      // outlines or nothing. Report it rather than accept a flag that cannot apply.
-      if (text === 'live' && ['wmf', 'eps', 'eps-cmyk', 'dxf'].includes(targetFormat.toLowerCase())) {
-        warn('TEXT_LIVE_IGNORED', `--text=live cannot apply to "${targetFormat}": the format carries no text, only geometry. Text was outlined.`);
+      // outlines or nothing. Report when `--text=live` cannot apply.
+      if (resolvedText.refused) {
+        warn('TEXT_LIVE_IGNORED', resolvedText.refused);
       }
     }
     const textFallbacks: Array<{ text: string; reason: string }> = [];
@@ -1558,10 +1559,9 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
       ...(pressProfile ? { pressProfile } : {}),
       // Opt-in, so only the request travels to the browser tier (`_spots=process`).
       ...(spotsAsProcess ? { spotsAsProcess: true } : {}),
-      // EMF keeps live text by default on both tiers, so `--text=outline` is a request the
-      // browser tier must be told (`_text=outline`); a run no font can outline is the one
-      // the Node tier hands it, and the web shell pictures that run as it does in the panel.
-      ...(text === 'outline' && targetFormat.toLowerCase() === 'emf' ? { textOutline: true } : {}),
+      // Vector text mode (`--text=outline` / `--text=live`) travels to the browser tier
+      // as `_text=` so both tiers follow the same table (plan 383).
+      ...(text ? { text } : {}),
       // Forward the RESOLVED c2pa setting so the browser tier stamps it (single
       // authority); the Node post-stamp below is skipped when the browser ran, avoiding
       // a double-stamp. Always forwarded now that the default is on: leaving the param
@@ -1809,22 +1809,13 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
         `--html-fallback was given, so HTML was written instead${outputPath ? ` - to ${outputPath}, NOT the name you asked for` : ''}.`);
     }
 
-    // `--text=live` on the BROWSER tier is a no-op, and used to be a silent one: the flag
-    // is applied by this shell's own DOM-free exporter, and the browser tier is driven
-    // through a URL, where there is no reserved param for `live` (see RESERVED in
-    // engine/src/url-mode.ts). A run that escalated therefore came back outlined while
-    // the caller had asked for editable <text>, byte-identical to a run without the flag.
-    // Report it rather than let the flag look honoured: svg comes back outlined, the web
-    // default. EMF `--text=outline` does travel, as `_text=outline`, so it is reported
-    // only when the file still holds live text records, which is what a web shell or
-    // desktop app that predates the param writes.
+    // EMF `--text=outline` travels as `_text=outline`. Warn only if an older web shell
+    // ignored the param and still wrote live text records.
     const emfOutlineIgnored = text === 'outline' && targetFormat.toLowerCase() === 'emf' && emfLiveTextRecords(buf) > 0;
-    if (webShellExport && text && ((text === 'live' && targetFormat.toLowerCase() !== 'emf') || emfOutlineIgnored)) {
+    if (webShellExport && emfOutlineIgnored) {
       warn('TEXT_LIVE_IGNORED',
         `--text=${text} did not apply: "${targetFormat}" for this tool was produced by the browser render tier, ` +
-        (emfOutlineIgnored
-          ? 'which wrote live text records, so it does not read the outline request (_text=outline). Update the web shell or desktop app it uses. '
-          : 'which follows the web default (outlined text). ') +
+        'which wrote live text records, so it does not read the outline request (_text=outline). Update the web shell or desktop app it uses. ' +
         'The file is the same as one exported without the flag.');
     }
 

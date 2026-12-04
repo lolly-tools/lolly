@@ -13,7 +13,8 @@ const EXPECTED: readonly string[] = [
   'proposeColourRoles', 'colourRoleSpecs', 'proposeFontsFromTokens', 'proposeTokenMode',
   'BrandUsageFonts', 'ColourRoleReading', 'ColourRoleProposalRow', 'ColourRoleProposal', 'ColourRoleChoice',
   'proposeTokenMapping', 'applyTokenMapping', 'readTokenMapping', 'TokenMappingProposal', 'TokenMappingResult',
-  'createTextReport', 'textReportLines', 'textReportMissingFiles', 'textReportStandInLines', 'textReportWithStandIns', 'TextReportBuilder', 'ExportTextFace', 'StandInFromLolly',
+  'createTextReport', 'textModeFor', 'textReportLines', 'textReportMissingFiles', 'textReportStandInLines', 'textReportWithStandIns', 'TextReportBuilder', 'TextModeResolution', 'ExportTextFace', 'StandInFromLolly',
+  'planPdfStructure', 'buildDesignPdfStructure', 'pdfMarkedContentOpen', 'pdfMarkedContentClose', 'PdfStructureTag', 'PdfStructureItem', 'PdfStructurePage', 'PdfStructureV1', 'PdfMarkedItem', 'PdfPageMarkPlan', 'PdfStructurePlan',
   // Additive 1.390 (plan 381): declared scales and a colour's second values.
   'proposeScales', 'ScaleProposal', 'readScales', 'nearestScaleStep', 'declareScales', 'declaresScales', 'SCALE_GROUP', 'MAX_SCALE_STEPS',
   'ScalesReading', 'ScaleIssue', 'NearestScaleStep', 'ScaleSpec', 'ScaleEdit',

@@ -6,6 +6,13 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.400.0
+
+- One text mode across SVG, PDF, PDF (CMYK), EMF, EPS, DXF and WMF (plan 383 M3). New `textModeFor(format, text, convertPaths)` resolves each format's text mode from one table: SVG outlines by default and keeps `<text>` on `live`, PDF and PDF (CMYK) embed where the face allows and outline on `outline` or `convertPaths: true`, EMF keeps live text by default and outlines on `outline`, and geometry-only formats always outline while reporting a refusal message on `live`. `parseTextSetting` and `_text` now accept both `outline` and `live` and travel from the CLI to the browser tier. Default SVG output changes from `<text>` to outlined paths so readers without the font installed see the intended typeface.
+- Words in every PDF (plan 383 M6). Both `designDrawPdf` and the web bridge's `PdfDoc` emit deterministic invisible searchable text (render mode 3 with PDF `ActualText` over a minimal embedded Type 3 font that remains PDF/X-4 safe) behind outlined and pictured runs. `ExportOpts` gains optional `hiddenText` (default on) to opt out, and `TextReportBuilder` gains `setHiddenText`.
+- Vector transparency groups in PDF (plan 383 M7). Non-leaf translucent layers and Design groups with standard PDF blend modes paint through isolated PDF transparency groups (`beginGroup` / `endGroup` / `paintGroup`) instead of rasterizing the page.
+- PDF structure tree tags (plan 383 M8). New pure `engine/src/pdf-structure.ts` (`planPdfStructure`, `buildDesignPdfStructure`, `pdfMarkedContentOpen`, `pdfMarkedContentClose`) turns `PdfStructureV1` into per-page MCIDs and structure elements (`P`, `Figure` with alt text, and `Artifact`). Both `designDrawPdf` and `PdfDoc` emit `/StructTreeRoot`, `/MarkInfo << /Marked true >>`, `/Lang`, `/ViewerPreferences << /DisplayDocTitle true >>`, `/ParentTree` and `/StructParents` so readback passes `tagged-pdf`, `primary-language`, `title` and `tagged-content`; untagged pages record a clear `untaggedReason` on `ExportTextReport` via `setTagged`.
+
 ## 1.399.0
 
 - Unpack true answers and PSD template mapping (plan 380 M6, M7 and M8). `extractPageText` requires a real raster image (never a vector path) before marking a page as scanned, tracks undecodable font runs (`undecodable`) and states undecodable pages in `joinPageText`. `findVectorArtwork` offers a whole-page vector artwork page as one `logo` mark. `findHiddenText` flags near-black or near-white flat rectangle covers with `redactionLike` so Unpack folds decorative hidden-text notices to one line while keeping redaction alerts open.
