@@ -1649,8 +1649,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   // failure in plain words beside it (views/music-studio/action-button.ts).
   const saveAct = actionButton(q<HTMLButtonElement>('[data-save]'), { busy: t('Saving…'), done: t('Saved'), failed: t('The tune could not be saved.'), rest: 'save', trail: 'chevronDown' });
   const saveMenu = wireChoiceMenu<SaveDestination>(q<HTMLButtonElement>('[data-save]'), { title: t('Save'), choices: saveChoices, pick: (to) => { void saveTo(to); } });
-  // A download renders first when the track has not been rendered (behind the same card
-  // as render and play), and shows its progress on Render.
+  // A download renders first when the track has not been rendered (behind the same card as render and play), and shows its progress on Render.
   async function download(want: 'm4a' | 'wav'): Promise<boolean> {
     try { await soundProfile?.retained(); } catch (error) { say((error as Error).message); return false; }
     const requestedMusic = musicStateParams(state);
@@ -1659,8 +1658,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
       const { blob, format } = await encoded(want);
       if (musicStateParams(state) !== requestedMusic) throw new PlainFailure(t('The composition changed during rendering. Render the current version before downloading.'));
       await soundProfile?.retained();
-      // Always signed, as a folder render signs: a file whose record does not read back
-      // throws here, so no download leaves without its Content Credentials.
+      // Always signed, as a folder render signs: a file whose record does not read back throws here, so no download leaves without its Content Credentials.
       const { credentialMusicFile } = await import('../lib/music-render.ts');
       const signed = await credentialMusicFile(host, blob, format, state, trackName());
       await host.export.download(signed.blob, fileName(format));
@@ -1844,19 +1842,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   flavours.paint(state.mood);
   paintHistoryButtons(page, studioHistory);
   void loadPrefs();
-  // A link that asks for the file (`export=wav` or `export=m4a`) downloads the track as it
-  // opens, the way a tool's `export=1` does: the terminal's `lolly music` drives this
-  // (packages/node-shell/src/webshell-render.ts). The page says how it went in
-  // `data-music-export`, with the hint's sentence beside a failure.
-  const wanted = new URLSearchParams(params.replace(/^[^?]*\?/, '')).get('export');
-  if (!openSlot && (wanted === 'wav' || wanted === 'm4a')) {
-    page.dataset.musicExport = 'working';
-    void download(wanted).then(
-      (ok) => { page.dataset.musicExport = ok ? 'done' : 'failed'; },
-      (error) => { say(error instanceof Error ? error.message : String(error)); page.dataset.musicExport = 'failed'; },
-    );
-  }
-  void loadPrefs();
+  if (!openSlot) exportOnOpen(page, params, download, say);
   // A kept tune's address (from Projects, lib/music-project.ts) opens that tune exactly as
   // it was saved: its settings come back from the project's record, as a link would bring
   // them, with no instrument swapped. An address that also carries the settings (a reload
@@ -1902,4 +1888,20 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     window.removeEventListener('resize', onResize);
     void ctx?.close();
   };
+}
+
+/**
+ * A link that asks for the file (`export=wav` or `export=m4a`) downloads the track as it
+ * opens, the way a tool's `export=1` does: the terminal's `lolly music` drives this
+ * (packages/node-shell/src/webshell-render.ts). The page says how it went in
+ * `data-music-export`, with the hint's sentence beside a failure.
+ */
+function exportOnOpen(page: HTMLElement, params: string, download: (want: 'm4a' | 'wav') => Promise<boolean>, say: (text: string) => void): void {
+  const wanted = new URLSearchParams(params.replace(/^[^?]*\?/, '')).get('export');
+  if (wanted !== 'wav' && wanted !== 'm4a') return;
+  page.dataset.musicExport = 'working';
+  void download(wanted).then(
+    (ok) => { page.dataset.musicExport = ok ? 'done' : 'failed'; },
+    (error) => { say(error instanceof Error ? error.message : String(error)); page.dataset.musicExport = 'failed'; },
+  );
 }

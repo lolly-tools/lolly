@@ -103,6 +103,7 @@ fn is_sidecar_verb(value: &str) -> bool {
             | "inspect"
             | "diff"
             | "measure"
+            | "music"
             | "optimize"
             | "package"
             | "assets"
