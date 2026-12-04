@@ -16,12 +16,13 @@ export function compactDesignViewport(): boolean {
 }
 
 /**
- * Design's phone panel: the inspector and the layers list as the two tabs of the tool
- * view's drop-down panel (views/design-phone-panel.ts). The phone layout only, read the
- * way every tool's drop-down panel reads it (phoneLayoutQuery: the width now, less
- * two panes), so a landscape phone or a small tablet keeps the compact bottom
- * sheets, two panes keep the control pane, and a window narrowed to a phone gets the
- * panel in the same frame rather than a bottom sheet first.
+ * Design's phone panel: the inspector and the layers list as the two tabs of a
+ * bottom-anchored sheet rising above `.design-compact-actions`
+ * (views/design-phone-panel.ts). The phone layout only, read the way every tool's
+ * mobile sheet reads viewport width (phoneLayoutQuery: the width now, less two panes),
+ * so a landscape phone or a small tablet keeps the compact bottom sheets, two panes
+ * keep the control pane, and a window narrowed to a phone gets the panel in the same
+ * frame rather than a bottom sheet first.
  */
 export function phoneDesignPanel(): boolean {
   try {
@@ -68,8 +69,6 @@ export function stageBottomReserve(style: CSSStyleDeclaration): number {
 export function stageSideReserve(style: CSSStyleDeclaration, edge: 'top' | 'left' | 'right'): number {
   const px = (name: string): number => Math.max(0, parseFloat(style.getPropertyValue(name)) || 0);
   if (style.getPropertyValue('--rules-workspace') === '1') return px(`--rules-${edge}`);
-  // The top band also clears Design's phone panel, which hangs from the top
-  // (`--design-panel-reserve-top`, written by views/design-panels.ts).
   return Math.max(px(`--stage-reserve-${edge}`), edge === 'top' ? Math.max(px('--stage-rulers-bottom'), px('--design-panel-reserve-top')) : edge === 'left' ? px('--stage-rulers-right') : 0);
 }
 

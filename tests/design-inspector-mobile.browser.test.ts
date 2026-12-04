@@ -142,8 +142,9 @@ test('Design keeps compact actions, panels and timeline resizing usable across t
           await menu.waitFor({ state: 'hidden' });
           await page.getByRole('button', { name: 'Inspect', exact: true }).click();
           if (phonePanel) {
-            const edge = await page.locator('.design-phone-panel').evaluate(el => el.getBoundingClientRect().bottom);
-            assert.ok(actionBox.y - edge >= 120, `a visible canvas band remains below the panel at ${width}`);
+            const top = await page.locator('.design-phone-panel').evaluate(el => el.getBoundingClientRect().top);
+            const topbarBottom = await page.locator('.design-topbar').evaluate(el => el.getBoundingClientRect().bottom);
+            assert.ok(top - topbarBottom >= 120, `a visible canvas band remains above the panel at ${width}`);
           } else assert.ok(inspector.y > 90, 'a visible preview remains above the sheet');
           assert.equal(await page.locator('.fc-nav:not(.is-collapsed):visible').count(), 0);
         } else if (width! <= 1024) {

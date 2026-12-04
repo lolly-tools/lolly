@@ -88,6 +88,9 @@
 .tool-view.is-chrome-hidden .stage-nav,
 .tool-view.is-chrome-hidden .tl-panel,
 .tool-view.is-chrome-hidden .fc-ctxbar,
+.tool-view.is-chrome-hidden .fc-zoom-pill,
+.tool-view.is-chrome-hidden .fc-scope-crumb,
+.tool-view.is-chrome-hidden .fc-lock-pill,
 .tool-view.is-chrome-hidden .fc-frame-labels,
 .tool-view.is-chrome-hidden [data-back-pill],
 .tool-view.is-chrome-hidden .render-pill { display: none !important; }
@@ -2189,4 +2192,161 @@ button.fc-readout:empty { display: none; }
 [contenteditable="true"] {
   -webkit-touch-callout: default;
 }
+
+/* ── Compact / touch thumb-zone contextual bar, zoom pill & shared helper pills ─ */
+.tool-stage[data-design-layout="compact"] .fc-ctxbar {
+  top: auto !important;
+  left: 8px !important;
+  right: 8px !important;
+  bottom: calc(var(--design-actions-h, 60px) + var(--design-viewport-inset, 0px) + 8px);
+  width: max-content;
+  max-width: calc(100% - 16px) !important;
+  margin-inline: auto;
+  opacity: 1;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  box-shadow: var(--ui-elevation-floating), var(--ui-edge-default);
+  z-index: 75;
+}
+.tool-stage[data-design-layout="compact"] .fc-ctxbar::before { display: none; }
+.tool-stage[data-design-layout="compact"] .fc-ctxbar .fc-cbtn {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: var(--ui-radius-pill);
+  flex: 0 0 auto;
+  color: var(--ui-color-text-default);
+}
+.tool-stage[data-design-layout="compact"] .fc-ctxbar .fc-cbtn-pill {
+  gap: 5px;
+  padding: 0 11px;
+  font-size: var(--ui-type-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tool-stage[data-design-layout="compact"] .fc-ctxbar .fc-cbtn-pill.is-on {
+  background: var(--ui-color-selection-surface);
+  color: var(--ui-color-text-accent);
+}
+.tool-stage[data-design-layout="compact"] .fc-ctxbar .fc-cbtn-done {
+  background: var(--ui-color-action-primary);
+  color: var(--ui-color-action-on-primary);
+}
+.tool-stage[data-design-layout="compact"] .fc-ctxbar .fc-cx-count {
+  flex: 0 0 auto;
+  padding: 0 8px;
+  font-size: var(--ui-type-caption);
+  font-weight: 600;
+  color: var(--ui-color-text-muted);
+  white-space: nowrap;
+}
+/* Tuck the thumb-zone bar out of sight whenever a sheet, timeline or text editor owns the stage. */
+.tool-layout:is([data-dpp-sheet="half"], [data-dpp-sheet="full"]) .tool-stage[data-design-layout="compact"] .fc-ctxbar,
+.tool-stage[data-design-layout="compact"].is-text-editing .fc-ctxbar,
+.tool-stage[data-design-layout="compact"]:has(.fc-insp.is-compact-sheet:not([hidden])) .fc-ctxbar,
+.tool-stage[data-design-layout="compact"]:has(.fc-nav:not(.is-collapsed)) .fc-ctxbar,
+.tool-stage[data-design-layout="compact"]:has(.tl-panel:not([hidden])) .fc-ctxbar {
+  display: none;
+}
+
+/* Compact Zoom / Fit reset pill: top-right below the topbar when zoomed away from Fit. */
+.fc-zoom-pill {
+  position: absolute;
+  top: calc(var(--stage-reserve-top, 58px) + 8px);
+  right: max(8px, var(--safe-right, 0px));
+  z-index: 70;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  box-shadow: var(--ui-elevation-floating), var(--ui-edge-default);
+  font: inherit;
+  font-size: var(--ui-type-caption);
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.fc-zoom-pill[hidden] { display: none; }
+.fc-zoom-pill:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+.tool-stage:not([data-design-layout="compact"]) .fc-zoom-pill,
+.tool-layout[data-dpp-sheet="full"] .fc-zoom-pill { display: none; }
+
+/* Group scope breadcrumb pill ("Group · Done") while drilled into a group. */
+.fc-scope-crumb {
+  position: absolute;
+  top: calc(var(--stage-reserve-top, 58px) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  box-shadow: var(--ui-elevation-floating), var(--ui-edge-default);
+  font-size: var(--ui-type-caption);
+  font-weight: 600;
+  pointer-events: auto;
+}
+.fc-scope-crumb[hidden] { display: none; }
+.fc-scope-crumb button {
+  border: 0;
+  background: transparent;
+  color: var(--ui-color-text-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: var(--ui-radius-pill);
+}
+.fc-scope-crumb button:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 1px; }
+
+/* Transient lock pill ("Locked · Unlock") above a tapped locked object. */
+.fc-lock-pill {
+  position: absolute;
+  z-index: 72;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  box-shadow: var(--ui-elevation-floating), var(--ui-edge-default);
+  font-size: var(--ui-type-caption);
+  font-weight: 600;
+  pointer-events: auto;
+}
+.fc-lock-pill[hidden] { display: none; }
+.fc-lock-pill button {
+  border: 0;
+  background: transparent;
+  color: var(--ui-color-text-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: var(--ui-radius-pill);
+}
+.fc-lock-pill button:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 1px; }
+
+/* Compact text formatting bar: single scrollable row instead of a multi-row brick. */
+.tool-stage[data-design-layout="compact"] .fc-fmtbar {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  max-width: calc(100vw - 16px);
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.tool-stage[data-design-layout="compact"] .fc-fmtbar::-webkit-scrollbar { display: none; }
+.tool-stage[data-design-layout="compact"] .fc-fmtbar > * { flex: 0 0 auto; }
 }

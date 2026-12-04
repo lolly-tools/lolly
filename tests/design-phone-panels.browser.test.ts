@@ -57,15 +57,17 @@ async function phone(browser: Browser, opts: { large?: boolean; dark?: boolean }
   return context;
 }
 
-/** The panel's state, its edge, the grip's box and the bottom bar's top. */
+/** The panel's state, its geometry, the grip's box and the top/bottom bar edges. */
 const panel = (page: Page) => page.evaluate(() => {
   const el = document.querySelector<HTMLElement>('.design-phone-panel');
   if (!el) return null;
-  const grip = document.querySelector<HTMLElement>('.tool-layout > .sheet-grip')!;
+  const r = el.getBoundingClientRect();
+  const grip = document.querySelector<HTMLElement>('.tool-layout > .dpp-sheet-grip')!;
   const g = grip.getBoundingClientRect();
   return {
-    snap: el.dataset.snap, tab: el.dataset.tab, top: el.getBoundingClientRect().top, edge: el.getBoundingClientRect().bottom,
-    gripTop: g.top, gripBottom: g.bottom, expanded: grip.getAttribute('aria-expanded'),
+    snap: el.dataset.snap, tab: el.dataset.tab, top: r.top, bottom: r.bottom, height: r.height,
+    gripTop: g.top, gripBottom: g.bottom, gripHeight: g.height, expanded: grip.getAttribute('aria-expanded'),
+    topbarBottom: document.querySelector('.design-topbar')!.getBoundingClientRect().bottom,
     barTop: document.querySelector('.design-compact-actions')!.getBoundingClientRect().top,
     active: document.activeElement?.textContent ?? '',
   };
@@ -73,19 +75,19 @@ const panel = (page: Page) => page.evaluate(() => {
 /** Wait out the 0.34s settle (or none, under reduced motion). */
 const settled = (page: Page) => page.waitForFunction(() => {
   const el = document.querySelector('.design-phone-panel');
-  return !!el && el.getAnimations().length === 0 && document.querySelector('.tool-layout > .sheet-grip')!.getAnimations().length === 0;
+  return !!el && el.getAnimations().length === 0 && document.querySelector('.tool-layout > .dpp-sheet-grip')!.getAnimations().length === 0;
 });
 
 /** The grip's height, and what a press finds one pixel inside and outside each edge. */
 const gripHits = (page: Page) => page.evaluate(() => {
-  const grip = document.querySelector('.tool-layout > .sheet-grip')!;
+  const grip = document.querySelector('.tool-layout > .dpp-sheet-grip')!;
   const { top, bottom, height } = grip.getBoundingClientRect();
   const at = (y: number) => document.elementFromPoint(195, y);
   return {
     height: Math.round(height),
-    above: !!at(top - 1)?.closest('.design-phone-panel'),
+    above: !!at(top - 1)?.closest('.tool-stage'),
     inTop: at(top + 1) === grip, inBottom: at(bottom - 1) === grip,
-    below: !!at(bottom + 1)?.closest('.tool-stage'),
+    below: !!at(bottom + 1)?.closest('.design-phone-panel'),
   };
 });
 
@@ -107,7 +109,7 @@ async function touchDrag(cdp: CDPSession, x: number, from: number, to: number, s
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
-test('Design keeps its inputs in the tool view\'s drop-down panel, with the tool view\'s stops', { skip, timeout: 240000 }, async () => {
+test('Design keeps its inputs in a bottom-anchored phone sheet above the action bar', { skip, timeout: 240000 }, async () => {
   const browser = await getBrowser({ graphics: 'auto' });
   try {
     for (const opts of [{}, { large: true, dark: true }]) {
@@ -116,48 +118,51 @@ test('Design keeps its inputs in the tool view\'s drop-down panel, with the tool
       try {
         const page = await context.newPage();
         await visit(page);
-        // At its peek: the head strip under the top bar, the two tabs, nothing else.
+        // Closed at peek: 0px height, grip hidden, zero duplicate strip over the canvas.
         let p = (await panel(page))!;
         assert.ok(p, `the panel is mounted (${label})`);
         assert.equal(p.snap, 'peek');
-        assert.equal(p.expanded, 'false', 'the grip says the panel is folded');
-        assert.equal(await page.locator('.is-compact-sheet').count(), 0, 'no bottom sheet');
+        assert.equal(p.expanded, 'false', 'the grip says the panel is collapsed');
+        assert.equal(Math.round(p.height), 0, `peek has zero height (${label})`);
+        assert.equal(Math.round(p.gripHeight), 0, `grip is hidden at peek (${label})`);
+        assert.equal(await page.locator('.is-compact-sheet').count(), 0, 'no fallback compact sheet');
         assert.equal(await page.locator('.design-phone-panel .fc-insp').count(), 1, 'the live inspector is in the panel');
         assert.equal(await page.locator('.design-phone-panel .fc-nav').count(), 1, 'the live layers list is in the panel');
         assert.deepEqual(await page.locator('.dpp-tabs [role="tab"]').allInnerTexts(), ['Inspect', 'Layer/Page']);
-        const topbar = await page.locator('.design-topbar').evaluate(el => el.getBoundingClientRect().bottom);
-        assert.ok(Math.abs(p.top - topbar) <= 1, `it hangs from the top bar (${label})`);
 
-        // The bottom bar's Inspect opens the panel to half, the tool view's half, and moves focus in.
+        // The bottom bar's Inspect opens the bottom sheet to half above .design-compact-actions.
         await page.getByRole('button', { name: 'Inspect', exact: true }).last().tap();
         await settled(page);
         p = (await panel(page))!;
         assert.equal(p.snap, 'half');
         assert.equal(p.expanded, 'true');
-        assert.ok(Math.abs(p.edge - 844 / 2) <= 1, `half is the tool view's 50dvh (${label}): ${p.edge}`);
+        assert.ok(Math.abs(p.bottom - p.barTop) <= 1, `rises from above the bottom bar (${label}): ${p.bottom} vs ${p.barTop}`);
+        assert.ok(Math.abs(p.height - 844 / 2) <= 1, `half is 50dvh (${label}): ${p.height}`);
         assert.equal(p.active, 'Inspect', 'focus moved into the panel, onto its tab');
         assert.equal(await page.locator('.dpp-tabs [data-tab="inspect"]').getAttribute('aria-selected'), 'true');
 
-        // A tap on the grip steps on to full, which stops above the bottom bar.
+        // A tap on the grip expands to full, stopping below the top bar.
         const cdp = await context.newCDPSession(page);
         await page.touchscreen.tap(195, (p.gripTop + p.gripBottom) / 2);
         await settled(page);
         p = (await panel(page))!;
         assert.equal(p.snap, 'full');
-        assert.ok(p.gripBottom <= p.barTop + 0.5, `full never covers the bottom bar (${label})`);
-        // A drag released in the middle third stops at half, one in the top third at the peek.
+        assert.ok(p.gripTop >= p.topbarBottom - 0.5, `full never covers the top bar (${label})`);
+        // A drag released in the middle third stops at half, one in the bottom third at peek.
         await touchDrag(cdp, 195, (p.gripTop + p.gripBottom) / 2, 420);
         await settled(page);
         assert.equal((await panel(page))!.snap, 'half');
         p = (await panel(page))!;
-        await touchDrag(cdp, 195, (p.gripTop + p.gripBottom) / 2, 150);
+        await touchDrag(cdp, 195, (p.gripTop + p.gripBottom) / 2, 740);
         await settled(page);
         assert.equal((await panel(page))!.snap, 'peek');
-        // And dragging the head strip itself down opens it, the way a tool's header does.
-        const name = (await page.locator('.dpp-name').boundingBox())!;
-        await touchDrag(cdp, name.x + name.width / 2, name.y + name.height / 2, 450);
+        // Reopen to half and drag the head strip up to full.
+        await page.getByRole('button', { name: 'Inspect', exact: true }).last().tap();
         await settled(page);
-        assert.equal((await panel(page))!.snap, 'half', 'the head strip is a handle');
+        const name = (await page.locator('.dpp-name').boundingBox())!;
+        await touchDrag(cdp, name.x + name.width / 2, name.y + name.height / 2, 120);
+        await settled(page);
+        assert.equal((await panel(page))!.snap, 'full', 'the head strip is a drag handle');
 
         // The other tab shows the layers list in the same panel.
         await page.locator('.dpp-tabs [data-tab="layers"]').tap();
@@ -165,59 +170,71 @@ test('Design keeps its inputs in the tool view\'s drop-down panel, with the tool
         assert.equal(await page.locator('.design-phone-panel .fc-insp:visible').count(), 0);
         assert.equal(await page.getByRole('button', { name: 'Layer/Page', exact: true }).last().getAttribute('aria-pressed'), 'true');
 
-        // Escape folds it to the peek and hands focus back.
+        // The close chevron collapses to peek and hands focus back.
+        await page.locator('.dpp-close').tap();
+        await settled(page);
+        p = (await panel(page))!;
+        assert.equal(p.snap, 'peek');
+        assert.ok(['Layer/Page', 'Inspect'].includes(p.active), `close restored focus (${p.active})`);
+
+        // Escape folds an open sheet to peek and hands focus back.
+        await page.getByRole('button', { name: 'Inspect', exact: true }).last().tap();
+        await settled(page);
         await page.keyboard.press('Escape');
         await settled(page);
         p = (await panel(page))!;
         assert.equal(p.snap, 'peek');
-        assert.ok(['Layer/Page', 'Inspect'].includes(p.active), `focus went back (${p.active})`);
+        assert.ok(['Layer/Page', 'Inspect'].includes(p.active), `Escape restored focus (${p.active})`);
 
-        // The keyboard can move the panel through its grip, as a tool's.
-        await page.locator('.tool-layout > .sheet-grip').focus();
+        // The keyboard can move an open sheet through its grip.
+        await page.getByRole('button', { name: 'Inspect', exact: true }).last().tap();
+        await settled(page);
+        await page.locator('.tool-layout > .dpp-sheet-grip').focus();
         await page.keyboard.press('Enter');
         await settled(page);
-        assert.equal((await panel(page))!.snap, 'half', 'Enter on the grip steps the panel');
+        assert.equal((await panel(page))!.snap, 'full', 'Enter on the grip steps the panel');
         await cdp.detach();
       } finally { await context.close(); }
     }
   } finally { await closeBrowser(); }
 });
 
-test('the canvas keeps its band: the selection is framed below the panel, and a canvas drag never moves the panel', { skip, timeout: 180000 }, async () => {
+test('the canvas keeps its band: the selection is framed above the bottom sheet, and a canvas drag never moves the panel', { skip, timeout: 180000 }, async () => {
   const browser = await getBrowser({ graphics: 'auto' });
   const context = await phone(browser);
   try {
     const page = await context.newPage();
     await visit(page);
     const cdp = await context.newCDPSession(page);
-    // A drag on the canvas at the peek and at half is the canvas's, never the panel's.
+    // A drag on the canvas at peek and at half belongs to the canvas, never the sheet.
     await touchDrag(cdp, 200, 300, 650);
-    assert.equal((await panel(page))!.snap, 'peek', 'a canvas drag at the peek');
+    assert.equal((await panel(page))!.snap, 'peek', 'a canvas drag at peek');
     await page.evaluate(() => (window as EditorWindow).lolly!.ui!.apply({ v: 1, sel: ['disc'] }));
     await page.getByRole('button', { name: 'Inspect', exact: true }).last().tap();
     await settled(page);
     const p = (await panel(page))!;
     assert.equal(p.snap, 'half', 'Inspect opened the panel to half');
-    // The selected circle sits in the band between the panel's edge and the bottom bar.
+    // The selected circle sits in the band between the top bar and the open bottom sheet.
     const disc = await page.locator('#tool-canvas [data-box-id="disc"]').evaluate(el => {
       const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom };
     });
-    assert.ok(disc.top >= p.edge && disc.bottom <= p.barTop, `the selection is in view below the panel: ${JSON.stringify(disc)} edge ${p.edge}`);
-    // A drag on the pasteboard below the artboard, toward the panel, is still the canvas's.
-    const board = await page.locator('#tool-canvas :is([data-box-id="board"], [data-frame-id="board"])').first().evaluate(el => el.getBoundingClientRect().bottom);
-    await touchDrag(cdp, 200, Math.round((board + p.barTop) / 2), Math.round(board + 4));
+    assert.ok(disc.top >= p.topbarBottom && disc.bottom <= p.top, `the selection is in view above the panel: ${JSON.stringify(disc)} top ${p.top} topbar ${p.topbarBottom}`);
+    // A drag on the pasteboard above the sheet stays on the canvas.
+    const dragY = Math.round((p.topbarBottom + p.top) / 2);
+    await touchDrag(cdp, 60, dragY, Math.max(p.topbarBottom + 20, dragY - 40));
     assert.equal((await panel(page))!.snap, 'half', 'a canvas drag at half');
-    // And what is under the grip, either side, is the panel's content and the canvas,
-    // never the other way round: the grip covers only the room that is free anyway.
+    // The grip straddles the top edge of the sheet: canvas above, panel below.
     assert.deepEqual(await gripHits(page), { height: 24, above: true, inTop: true, inBottom: true, below: true }, 'at half');
     await page.keyboard.press('Escape');
     await settled(page);
-    assert.deepEqual(await gripHits(page), { height: 24, above: true, inTop: true, inBottom: true, below: true }, 'at the peek');
+    const closed = (await panel(page))!;
+    assert.equal(Math.round(closed.height), 0, 'collapsed at peek');
+    assert.equal(Math.round(closed.gripHeight), 0, 'grip hidden at peek');
     await cdp.detach();
   } finally { await context.close(); await closeBrowser(); }
 });
 
-test('a focused field with the soft keyboard up keeps the panel where it is', { skip, timeout: 120000 }, async () => {
+test('a focused field with the soft keyboard up lifts and clamps the sheet above the keyboard', { skip, timeout: 120000 }, async () => {
   const browser = await getBrowser({ graphics: 'auto' });
   const context = await phone(browser);
   try {
@@ -225,7 +242,6 @@ test('a focused field with the soft keyboard up keeps the panel where it is', { 
     await visit(page);
     await page.getByRole('button', { name: 'Inspect', exact: true }).last().tap();
     await settled(page);
-    const before = (await panel(page))!;
     const field = page.locator('.design-phone-panel .num-field-in').first();
     await field.focus();
     // A keyboard taking the lower 320px: the visual viewport shrinks, the layout one stays.
@@ -239,7 +255,7 @@ test('a focused field with the soft keyboard up keeps the panel where it is', { 
     await settled(page);
     const after = (await panel(page))!;
     assert.equal(after.snap, 'half', 'still at half');
-    assert.ok(Math.abs(after.edge - before.edge) <= 1, `the panel did not move: ${before.edge} -> ${after.edge}`);
+    assert.ok(after.bottom <= 844 - 320 + 1, `the sheet lifted above the keyboard: bottom ${after.bottom}`);
     const box = (await field.boundingBox())!;
     assert.ok(box.y + box.height <= 844 - 320, 'the focused field stays above the keyboard');
     assert.equal(await field.evaluate(el => el === document.activeElement), true, 'and keeps focus');
@@ -313,7 +329,7 @@ test('org-chart and record get the same panel; desktop, a landscape phone and tw
         await visit(page);
         assert.equal(await page.locator('.tool-stage').getAttribute('data-design-layout'), layout);
         assert.equal(await page.locator('.design-phone-panel').count(), 0, `no phone panel at ${width} x ${height}`);
-        assert.equal(await page.locator('.tool-layout').getAttribute('data-sheet'), null);
+        assert.equal(await page.locator('.tool-layout').getAttribute('data-dpp-sheet'), null);
         if (width === 844) {
           await page.getByRole('button', { name: 'Inspect', exact: true }).last().tap();
           await page.waitForSelector('.fc-insp.is-compact-sheet');
