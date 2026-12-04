@@ -87,11 +87,18 @@ export interface ModalOptions<T> {
 }
 
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
+import { DragVelocity } from '../lib/drag-velocity.ts';
 import { adoptFloatCluster, releaseFloatCluster } from '../lib/float-cluster.ts';
-import { phoneLayoutQuery } from '../lib/layout-posture.ts';
-import { DragVelocity } from '../lib/mobile-sheet.ts';
 import { registerOverlay, type OverlayEntry, type OverlayRecord } from '../lib/overlay-back.ts';
 import { NAV_EVENTS } from '../utils.ts';
+
+function isPhoneModalLayout(): boolean {
+  return (
+    document.documentElement.dataset.layout !== 'split' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 640px)').matches
+  );
+}
 
 const MODAL_EXIT_MS = 120;
 const MODAL_EXIT_EASE = 'cubic-bezier(.64, 0, .78, 0)';
@@ -118,7 +125,7 @@ function attachBottomSheetSwipe(dlg: HTMLDialogElement, onDismiss: () => void): 
 
   const onTouchStart = (e: TouchEvent): void => {
     if (!dlg.open || e.touches.length !== 1) return;
-    if (typeof window.matchMedia !== 'function' || !phoneLayoutQuery().matches) return;
+    if (!isPhoneModalLayout()) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest?.(SHEET_SWIPE_IGNORE_SEL)) return;
     const sheetEl = dlg.querySelector<HTMLElement>('.tmpl-chooser-panel') ?? dlg;
