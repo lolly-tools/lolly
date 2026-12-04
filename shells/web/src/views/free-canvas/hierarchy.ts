@@ -28,6 +28,48 @@ const scopes = new WeakMap<Box[], Map<string, Set<string>>>();
 const transforms = new WeakMap<Box[], Map<string, number[]>>();
 const framesByRevision = new WeakMap<Box[], Map<string, Box[]>>();
 const legacyWarnings = new WeakSet<Box[]>();
+const scopeCrumbs = new WeakMap<FcCtx, HTMLElement>();
+
+/** Mount, update, or remove the floating group-scope breadcrumb chip inside fc.overlay. */
+export function syncScopeCrumb(fc: FcCtx): void {
+  if (!fc.overlay || typeof document === 'undefined') return;
+  const scope = fc.hierarchyScope;
+  if (!scope) {
+    scopeCrumbs.get(fc)?.remove();
+    return;
+  }
+  const boxes = fc.select.getBoxes();
+  const groupBox = boxes.find((b, i) => fc.select.idOf(b, i) === scope);
+  const nameField = fc.nameField || 'name';
+  const groupName = String(groupBox?.[nameField] ?? '').trim() || t('Group');
+  let chip = scopeCrumbs.get(fc);
+  if (!chip) {
+    chip = document.createElement('div');
+    chip.className = 'fc-scope-crumb';
+    chip.setAttribute('data-export-hide', '');
+    chip.setAttribute('data-live-hide', '');
+    chip.setAttribute('role', 'region');
+    const nameEl = document.createElement('span');
+    nameEl.className = 'fc-scope-crumb-name';
+    const doneBtn = document.createElement('button');
+    doneBtn.type = 'button';
+    doneBtn.className = 'fc-scope-crumb-done';
+    doneBtn.textContent = t('Done');
+    doneBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      leaveScope(fc);
+    });
+    chip.addEventListener('pointerdown', (e) => e.stopPropagation());
+    chip.append(nameEl, doneBtn);
+    scopeCrumbs.set(fc, chip);
+  }
+  chip.setAttribute('aria-label', t('Editing group {name}', { name: groupName }));
+  const nameSpan = chip.querySelector<HTMLElement>('.fc-scope-crumb-name');
+  if (nameSpan) nameSpan.textContent = groupName;
+  const doneBtn = chip.querySelector<HTMLButtonElement>('.fc-scope-crumb-done');
+  if (doneBtn) doneBtn.setAttribute('aria-label', t('Done editing {name}', { name: groupName }));
+  if (chip.parentNode !== fc.overlay) fc.overlay.appendChild(chip);
+}
 export const enabled = (fc: FcCtx): boolean =>
   !!fc.cv?.textDocumentInput && fc.cfg?.groupField === 'group';
 export const isGroup = (fc: FcCtx, box: Box | undefined): boolean =>
@@ -149,6 +191,7 @@ export function drillIn(fc: FcCtx, boxes: Box[], id: string): boolean {
   if (!isGroup(fc, hierarchy.byId.get(selected) as Box | undefined)) return false;
   fc.hierarchyScope = selected;
   fc.selection = new Set(selectHitIds(fc, boxes, id, false));
+  syncScopeCrumb(fc);
   fc.chromeSync.renderChrome();
   return true;
 }
@@ -161,6 +204,7 @@ export function leaveScope(fc: FcCtx): boolean {
       isGroup(fc, hierarchy.byId.get(id) as Box | undefined)
     ) || '';
   fc.selection = new Set([scope]);
+  syncScopeCrumb(fc);
   fc.chromeSync.renderChrome();
   return true;
 }
@@ -172,8 +216,10 @@ export function retainSelection(fc: FcCtx, boxes: Box[]): void {
     fc.hierarchyScope &&
     (!hierarchy.byId.has(fc.hierarchyScope) ||
       (page && hierarchy.pageById.get(fc.hierarchyScope) !== page))
-  )
+  ) {
     fc.hierarchyScope = '';
+    syncScopeCrumb(fc);
+  }
   for (const id of fc.selection)
     if (!hierarchy.byId.has(id) || (page && hierarchy.pageById.get(id) !== page))
       fc.selection.delete(id);
@@ -546,6 +592,7 @@ export function removePage(fc: FcCtx, id: string): void {
   const next = boxes.filter((box) => hierarchy.pageById.get(String(box.id)) !== id);
   fc.selection.clear();
   fc.hierarchyScope = '';
+  syncScopeCrumb(fc);
   fc.history?.endGesture?.();
   fc.select.commit(
     next,
@@ -563,6 +610,7 @@ export function enterGroup(fc: FcCtx, id: string): void {
     (child) => selectable(fc, boxes, child) && !designHierarchyFlags(hierarchy, child).locked
   );
   fc.selection = new Set(child ? [child] : []);
+  syncScopeCrumb(fc);
   fc.chromeSync.renderChrome();
 }
 
@@ -570,6 +618,7 @@ export function pageChanged(fc: FcCtx): void {
   if (fc.gesture) fc.gestures.cancelGesture();
   fc.textEdit?.finishEdit();
   fc.hierarchyScope = '';
+  syncScopeCrumb(fc);
   fc.selection.clear();
   fc.chromeSync.renderChrome();
 }
@@ -580,6 +629,7 @@ export function hierarchyOps(fc: FcCtx) {
     cleanDeletedReferences: bindOp(fc, cleanDeletedReferences),
     enterGroup: bindOp(fc, enterGroup),
     pageChanged: bindOp(fc, pageChanged),
+    syncScopeCrumb: bindOp(fc, syncScopeCrumb),
     duplicateSelection: bindOp(fc, duplicateSelection),
     duplicatePage: bindOp(fc, duplicatePage),
     removePage: bindOp(fc, removePage),

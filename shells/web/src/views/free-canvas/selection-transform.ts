@@ -14,7 +14,7 @@
  * another participant made to any other field during the drag is kept.
  */
 import { parseTextDocument, scaleTextFrame, scaleTextStory, serializeTextDocument } from '@lolly/engine';
-import { HANDLE_SIGN, boxRect, num, snapPoint, withRect } from '../free-canvas-math.ts';
+import { HANDLE_SIGN, boxRect, normAngle, num, snapPoint, withRect } from '../free-canvas-math.ts';
 import type { AABB as MathAABB, Box, Guide } from '../free-canvas-math.ts';
 import {
   anchorPoint, canResizeNonUniform, clampScaleK, contentScaleSpec, handleDragPoint, touchedGuides, rectsAABB, scaleBoxContent,
@@ -226,9 +226,21 @@ const labels = new WeakMap<FcCtx, HTMLElement>();
  * needs to know about the drag, that a set keeps its proportions, is announced once at
  * the press (chrome-sync's `onGroupHandleDown`).
  */
+function formatAngle(deg: number): string {
+  const rounded = Math.round(normAngle(deg)) || 0;
+  return `${rounded}°`;
+}
+
 export function paintLabel(fc: FcCtx, rects: ReadonlyMap<number, Rect>): void {
   const g = fc.gesture;
-  const a = g && (g.type === 'resize' || g.type === 'gscale' || g.type === 'pinch') ? rectsAABB([...rects.values()]) : null;
+  const show =
+    g &&
+    (g.type === 'resize' ||
+      g.type === 'gscale' ||
+      g.type === 'pinch' ||
+      g.type === 'rotate' ||
+      g.type === 'grotate');
+  const a = show ? rectsAABB([...rects.values()]) : null;
   if (!g || !a) {
     hideLabel(fc);
     return;
@@ -241,8 +253,20 @@ export function paintLabel(fc: FcCtx, rects: ReadonlyMap<number, Rect>): void {
     labels.set(fc, el);
   }
   if (el.parentNode !== fc.overlay) fc.overlay.appendChild(el);
-  const one = g.type === 'resize' ? rects.get(g.index) : undefined;
-  el.textContent = transformReadout(fc, rects) ?? `${Math.round(one?.w ?? a.w)}×${Math.round(one?.h ?? a.h)}`;
+  if (g.type === 'rotate') {
+    const live = rects.get(g.index) ?? g.liveRect ?? g.startRect;
+    el.textContent = formatAngle(live.rot ?? 0);
+  } else if (g.type === 'grotate') {
+    el.textContent = formatAngle(g.deg ?? 0);
+  } else if (g.type === 'pinch' && (g.engagedAt !== undefined || Math.abs(g.deg ?? 0) >= 0.5)) {
+    const liveDeg = g.sel.length === 1 ? (rects.get(g.sel[0]!)?.rot ?? g.deg ?? 0) : (g.deg ?? 0);
+    const angle = formatAngle(liveDeg);
+    const base = transformReadout(fc, rects);
+    el.textContent = g.scaleEngaged && base ? `${base}  ·  ${angle}` : angle;
+  } else {
+    const one = g.type === 'resize' ? rects.get(g.index) : undefined;
+    el.textContent = transformReadout(fc, rects) ?? `${Math.round(one?.w ?? a.w)}×${Math.round(one?.h ?? a.h)}`;
+  }
   const p = fc.stage.nativeToStage(a.maxX, a.maxY);
   el.style.left = `${Math.round(p.x + 8)}px`;
   el.style.top = `${Math.round(p.y + 8)}px`;

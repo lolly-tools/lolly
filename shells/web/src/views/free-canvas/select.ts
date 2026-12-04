@@ -7,13 +7,22 @@
  * a value (an event listener), goes through `fc.<module>.<fn>`. Extracted verbatim
  * from initFreeCanvas() by scripts/split-closure.ts.
  */
-import { num, resolveFrame, withRect } from '../free-canvas-math.ts';
+import { boxRect, num, resolveFrame, withRect } from '../free-canvas-math.ts';
 import type { Box, FrameFields, SeqPose } from '../free-canvas-math.ts';
-import { pickTopmost } from '../canvas-scene.ts';
-import { colorToHexString, parseColor, resizeDesignTextFrames } from '@lolly/engine';
+import { pickTopmost, pickTopmostNear } from '../canvas-scene.ts';
+import {
+  colorToHexString,
+  designHierarchyAncestors,
+  designHierarchyFlags,
+  designHierarchyIndex,
+  parseColor,
+  resizeDesignTextFrames,
+} from '@lolly/engine';
 import { ensureRowIds, ulid } from '../../lib/row-id.ts';
 import { openDesignShortcuts } from '../design-shortcuts.ts';
+import { isRequiredLineBox } from '../design-required-line.ts';
 import { contrastText } from '../../brand-vars.ts';
+import { t } from '../../i18n.ts';
 import { boolOf } from './shared.ts';
 import { bindOp, type FcCtx } from './context.ts';
 import { retimeSceneMembers } from '../../lib/scene-edit.ts';
@@ -106,15 +115,202 @@ export function selectionForHit(fc: FcCtx, boxes: Box[], i: number, soloBox: boo
  * Frame-agnostic docs (no frameCfg) fall straight through to the ordinary hitTest, and
  * the shared hitTest used by connect/line/node modes is deliberately NOT routed here.
  */
+const COARSE_HIT_SLOP_PX = 12;
+const COARSE_MIN_TARGET_PX = 44;
+const LOCK_PILL_MS = 2600;
+
+interface LockPillState {
+  el: HTMLElement;
+  timer: ReturnType<typeof setTimeout> | null;
+  off: (() => void) | null;
+}
+
+const lockPills = new WeakMap<FcCtx, LockPillState>();
+
+function isCoarsePointer(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches
+  );
+}
+
+function unrefPillTimer(timer: ReturnType<typeof setTimeout>): void {
+  if (typeof timer === 'object' && timer !== null && 'unref' in timer && typeof timer.unref === 'function') {
+    timer.unref();
+  }
+}
+
 export function selectHit(fc: FcCtx, boxes: Box[], px: number, py: number): number {
   const { cfg, frameCfg } = fc;
   const skip = seqHiddenSkip(fc, boxes);
-  if (!frameCfg) return pickTopmost(boxes, px, py, cfg, skip);
-  const fk = frameCfg.frameKind;
-  const isFrame = (i: number): boolean => String(boxes[i]?.[cfg.kindField]) === fk;
-  const nonFrame = pickTopmost(boxes, px, py, cfg, (i) => (skip ? skip(i) : false) || isFrame(i));
-  if (nonFrame >= 0) return nonFrame;
-  return pickTopmost(boxes, px, py, cfg, skip);
+  const fk = frameCfg?.frameKind;
+  const isFrame = (i: number): boolean => !!fk && String(boxes[i]?.[cfg.kindField]) === fk;
+  let exact = -1;
+  if (!frameCfg) {
+    exact = pickTopmost(boxes, px, py, cfg, skip);
+  } else {
+    const nonFrame = pickTopmost(boxes, px, py, cfg, (i) => (skip ? skip(i) : false) || isFrame(i));
+    exact = nonFrame >= 0 ? nonFrame : pickTopmost(boxes, px, py, cfg, skip);
+  }
+  if (exact >= 0 || !isCoarsePointer()) return exact;
+  // On coarse pointers, retry with a 12px screen-space radius for thin lines and small
+  // targets without making already-large boxes greedy.
+  const scale = fc.stage?.metrics?.().scale || 1;
+  const pad = COARSE_HIT_SLOP_PX / scale;
+  const minTarget = COARSE_MIN_TARGET_PX / scale;
+  return pickTopmostNear(boxes, px, py, cfg, pad, (i) => {
+    if (skip?.(i)) return true;
+    if (isFrame(i)) return true;
+    const r = boxRect(boxes[i], cfg);
+    return r.w >= minTarget && r.h >= minTarget;
+  });
+}
+
+function isBoxLocked(fc: FcCtx, boxes: Box[], i: number): boolean {
+  const b = boxes[i];
+  if (!b) return false;
+  const lockF = fc.frameCfg?.lockedField || 'locked';
+  if (boolOf(b[lockF], false)) return true;
+  if (!fc.hierarchy?.enabled()) return false;
+  const hierarchy = designHierarchyIndex(boxes, fc.opts?.getDesignPages?.());
+  return designHierarchyFlags(hierarchy, idOf(fc, b, i)).locked;
+}
+
+export function isRuleLocked(fc: FcCtx, box: Box | undefined): boolean {
+  return !!box && (isRequiredLineBox(box) || boolOf(box.ruleLocked, false) || fc.opts?.canEdit?.() === false);
+}
+
+/** Hit-test for a locked box at `(px, py)` (skipping hidden/off-page/group rows). */
+export function lockedHitAt(fc: FcCtx, boxes: Box[], px: number, py: number): number {
+  const { cfg, frameCfg, timeCfg } = fc;
+  const hideF = frameCfg?.hiddenField;
+  const fk = frameCfg?.frameKind;
+  const isFrame = (i: number): boolean => !!fk && String(boxes[i]?.[cfg.kindField]) === fk;
+  const skip = (i: number): boolean => {
+    const b = boxes[i];
+    if (!b) return true;
+    const id = idOf(fc, b, i);
+    if (fc.hierarchy?.enabled()) {
+      if (!fc.hierarchy.selectable(boxes, id) || fc.hierarchy.isGroup(b)) return true;
+    }
+    if (hideF && boolOf(b[hideF], false)) return true;
+    if (timeCfg && (String(b[cfg.kindField] ?? '') === 'camera' || seqHiddenId(fc, id))) return true;
+    return false;
+  };
+  let hit = -1;
+  if (!frameCfg) {
+    hit = pickTopmost(boxes, px, py, cfg, skip);
+  } else {
+    const nonFrame = pickTopmost(boxes, px, py, cfg, (i) => skip(i) || isFrame(i));
+    hit = nonFrame >= 0 ? nonFrame : pickTopmost(boxes, px, py, cfg, skip);
+  }
+  if (hit < 0 && isCoarsePointer()) {
+    const scale = fc.stage?.metrics?.().scale || 1;
+    const pad = COARSE_HIT_SLOP_PX / scale;
+    const minTarget = COARSE_MIN_TARGET_PX / scale;
+    hit = pickTopmostNear(boxes, px, py, cfg, pad, (i) => {
+      if (skip(i) || isFrame(i)) return true;
+      const r = boxRect(boxes[i], cfg);
+      return r.w >= minTarget && r.h >= minTarget;
+    });
+  }
+  return hit >= 0 && isBoxLocked(fc, boxes, hit) ? hit : -1;
+}
+
+/** Unlock one box (and any locked ancestor groups) in a single undo step and select that box. */
+export function unlockBox(fc: FcCtx, id: string): void {
+  if (fc.opts?.canEdit?.() === false) return;
+  const boxes = getBoxes(fc);
+  const lockF = fc.frameCfg?.lockedField || 'locked';
+  const toUnlock = new Set<string>([id]);
+  if (fc.hierarchy?.enabled()) {
+    const hierarchy = designHierarchyIndex(boxes, fc.opts?.getDesignPages?.());
+    for (const anc of designHierarchyAncestors(hierarchy, id)) {
+      const row = hierarchy.byId.get(anc) as Box | undefined;
+      if (row && boolOf(row[lockF], false)) toUnlock.add(anc);
+    }
+  }
+  const next = boxes.map((b, i) =>
+    toUnlock.has(idOf(fc, b, i)) ? { ...b, [lockF]: false } : b
+  );
+  fc.selection = new Set([id]);
+  fc.ctxSelKey = null;
+  commit(fc, next, {}, t('Unlock layer'));
+  fc.chromeSync.renderChrome();
+}
+
+export function hideLockPill(fc: FcCtx): void {
+  const cur = lockPills.get(fc);
+  if (!cur) return;
+  if (cur.timer) clearTimeout(cur.timer);
+  cur.off?.();
+  cur.el.remove();
+  lockPills.delete(fc);
+}
+
+/** Show a transient feedback pill near a tapped locked box with an Unlock button when permitted. */
+export function showLockPill(
+  fc: FcCtx,
+  boxes: Box[],
+  hitIndex: number,
+  clientX: number,
+  clientY: number,
+): void {
+  hideLockPill(fc);
+  if (!fc.overlay || typeof document === 'undefined') return;
+  const box = boxes[hitIndex];
+  if (!box) return;
+  const id = idOf(fc, box, hitIndex);
+  const ruleLocked = isRuleLocked(fc, box);
+  const el = document.createElement('div');
+  el.className = 'fc-lock-pill';
+  el.setAttribute('data-export-hide', '');
+  el.setAttribute('data-live-hide', '');
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
+
+  const label = document.createElement('span');
+  label.className = 'fc-lock-pill-text';
+  label.textContent = ruleLocked ? t('Locked by design rules') : t('Locked');
+  el.appendChild(label);
+
+  if (!ruleLocked) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fc-lock-pill-btn';
+    btn.textContent = t('Unlock');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideLockPill(fc);
+      unlockBox(fc, id);
+    });
+    el.appendChild(btn);
+  }
+
+  el.addEventListener('pointerdown', (e) => e.stopPropagation());
+  fc.overlay.appendChild(el);
+
+  const sr = fc.stageEl?.getBoundingClientRect?.();
+  const stageX = sr ? clientX - sr.left : clientX;
+  const stageY = sr ? clientY - sr.top : clientY;
+  const maxX = sr ? Math.max(12, sr.width - 12) : stageX;
+  const maxY = sr ? Math.max(12, sr.height - 12) : stageY;
+  el.style.left = `${Math.round(Math.min(maxX, Math.max(12, stageX)))}px`;
+  el.style.top = `${Math.round(Math.min(maxY, Math.max(12, stageY - 12)))}px`;
+
+  const win = fc.stageEl?.ownerDocument?.defaultView;
+  let off: (() => void) | null = null;
+  if (win) {
+    const onDown = (ev: Event): void => {
+      if (!el.contains(ev.target as Node)) hideLockPill(fc);
+    };
+    win.addEventListener('pointerdown', onDown, true);
+    off = () => win.removeEventListener('pointerdown', onDown, true);
+  }
+  const timer = setTimeout(() => hideLockPill(fc), LOCK_PILL_MS);
+  unrefPillTimer(timer);
+  lockPills.set(fc, { el, timer, off });
 }
 export function freshId(fc: FcCtx, boxes: Box[]): string {
   // ULID (plan 100 section 3): the old id was a per-mount counter plus 4 random base-36
@@ -426,6 +622,11 @@ export function selectOps(fc: FcCtx) {
     groupMemberIds: bindOp(fc, groupMemberIds),
     selectionForHit: bindOp(fc, selectionForHit),
     selectHit: bindOp(fc, selectHit),
+    lockedHitAt: bindOp(fc, lockedHitAt),
+    isRuleLocked: bindOp(fc, isRuleLocked),
+    unlockBox: bindOp(fc, unlockBox),
+    showLockPill: bindOp(fc, showLockPill),
+    hideLockPill: bindOp(fc, hideLockPill),
     freshId: bindOp(fc, freshId),
     withIds: bindOp(fc, withIds),
     commit: bindOp(fc, commit),

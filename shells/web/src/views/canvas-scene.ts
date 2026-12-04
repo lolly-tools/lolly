@@ -496,6 +496,38 @@ export function pickTopmost(
     : hitTest(boxes as Box[], px, py, cfg, skip);
 }
 
+/**
+ * Topmost box index within `pad` native px of a rotated box's body, used as a
+ * coarse-pointer hit-slop fallback for thin lines and small targets. Prefers
+ * the nearest box to `(px, py)` and breaks ties in favour of higher paint order.
+ */
+export function pickTopmostNear(
+  boxes: readonly Box[],
+  px: number,
+  py: number,
+  cfg: BoxFieldConfig,
+  pad: number,
+  skip?: (i: number) => boolean,
+): number {
+  if (!(pad > 0)) return -1;
+  let best = -1;
+  let bestDist = Infinity;
+  for (let i = boxes.length - 1; i >= 0; i--) {
+    if (skip?.(i)) continue;
+    const r = boxRect(boxes[i], cfg);
+    const c = rectCentre(r);
+    const l = rotateVec(px - c.x, py - c.y, -r.rot);
+    const ox = Math.max(0, Math.abs(l.x) - r.w / 2);
+    const oy = Math.max(0, Math.abs(l.y) - r.h / 2);
+    const dist = Math.hypot(ox, oy);
+    if (dist <= pad && dist < bestDist) {
+      best = i;
+      bestDist = dist;
+    }
+  }
+  return best;
+}
+
 /** Marquee indices - a DROP-IN for `marqueeHit`, grid-accelerated on large docs. */
 export function pickMarquee(
   boxes: readonly Box[], rect: MarqueeRect, cfg: BoxFieldConfig, skip?: (i: number) => boolean,

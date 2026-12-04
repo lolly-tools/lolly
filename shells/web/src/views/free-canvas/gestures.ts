@@ -16,7 +16,7 @@ import { announce } from '../../a11y.ts';
 import { isTypingTarget } from '../../lib/typing-target.ts';
 import { beginCanvasFeedback, finishCanvasFeedback, cancelCanvasFeedback } from '../../lib/canvas-feedback.ts';
 import { t } from '../../i18n.ts';
-import { designHierarchyFlags, designHierarchyIndex, designStrokeOutset } from '@lolly/engine';
+import { designHierarchyAncestors, designHierarchyFlags, designHierarchyIndex, designStrokeOutset } from '@lolly/engine';
 import { boxTransformCss, handleDragPoint, rectsChanged, rotateSnap, transformRules, uniformResize, type BoxPose } from '../free-canvas-transform.ts';
 import { SNAP_PX, boolOf, gesturePointers, ownsPointer } from './shared.ts';
 import type { AABB, GRotateGesture, GScaleGesture, Gesture, GestureInit, GesturePointer, HandleName, Point, Rect } from './shared.ts';
@@ -161,6 +161,9 @@ const TOUCH_DBL_TAP_MS = 300;
 const TOUCH_DBL_TAP_DIST = 28;
 const TOUCH_DBL_GUARD_MS = 350;
 const TOUCH_CLICK_SWALLOW_MS = 600;
+const TOUCH_FIRST_HOLD_SLOP = 8;
+const TOUCH_SECOND_TAP_MS = 240;
+const TOUCH_SECOND_TAP_SLOP = 10;
 const STAGE_TOUCH_IGNORE = 'button,input,select,textarea,.tl-panel,.dr-panel,.dr-toolbar,.fc-pop,.fc-popover';
 const TOUCH_HOLD_IGNORE = `${STAGE_TOUCH_IGNORE},.fc-text-edit,[contenteditable="true"]`;
 
@@ -177,6 +180,9 @@ interface TouchGestureState {
   lastTap: { boxId: string; x: number; y: number; at: number } | null;
   lastTouchEditEventTs: number;
   lastTouchEditWall: number;
+  firstPointerId: number | null;
+  firstFingerBoxIds: string[];
+  secondTap: { pointerId: number; downAt: number; boxIds: string[]; cancelled: boolean } | null;
 }
 
 const touchStates = new WeakMap<FcCtx, TouchGestureState>();
@@ -197,6 +203,9 @@ function touchStateOf(fc: FcCtx): TouchGestureState {
       lastTap: null,
       lastTouchEditEventTs: 0,
       lastTouchEditWall: 0,
+      firstPointerId: null,
+      firstFingerBoxIds: [],
+      secondTap: null,
     };
     touchStates.set(fc, state);
   }
@@ -227,10 +236,14 @@ function clearClickSwallow(state: TouchGestureState): void {
 /** Clear any pending touch long-press timer and click swallower (called on teardown). */
 export function clearTouchHold(fc: FcCtx): void {
   const state = touchStates.get(fc);
+  fc.select?.hideLockPill?.();
   if (!state) return;
   clearTouchHoldTimer(state);
   clearClickSwallow(state);
   state.holdConsumedId = null;
+  state.firstPointerId = null;
+  state.firstFingerBoxIds = [];
+  state.secondTap = null;
 }
 
 function installHoldLiftSwallow(fc: FcCtx, state: TouchGestureState, pointerId: number): void {
@@ -352,7 +365,6 @@ function tryTouchDoubleTapEdit(
     fc.editing ||
     fc.mode !== 'select' ||
     fc.opts?.canEdit?.() === false ||
-    !fc.cfg.textField ||
     fc.penDraft ||
     fc.penEdit ||
     fc.armedKind
@@ -367,7 +379,8 @@ function tryTouchDoubleTapEdit(
     state.lastTap = null;
     return false;
   }
-  const boxId = fc.select.idOf(boxes[hit], hit);
+  const box = boxes[hit];
+  const boxId = fc.select.idOf(box, hit);
   const prev = state.lastTap;
   if (
     prev &&
@@ -375,11 +388,55 @@ function tryTouchDoubleTapEdit(
     when - prev.at <= TOUCH_DBL_TAP_MS &&
     Math.hypot(e.clientX - prev.x, e.clientY - prev.y) <= TOUCH_DBL_TAP_DIST
   ) {
-    state.lastTap = null;
-    state.lastTouchEditEventTs = e.timeStamp || 0;
-    state.lastTouchEditWall = Date.now();
-    fc.zones?.dropPress?.();
-    if (fc.gesture) cancelGesture(fc);
+    const consumeDoubleTap = (): void => {
+      state.lastTap = null;
+      state.lastTouchEditEventTs = e.timeStamp || 0;
+      state.lastTouchEditWall = Date.now();
+      fc.zones?.dropPress?.();
+      if (fc.gesture) cancelGesture(fc);
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    // 1. Drill into a Group scope one level at a time, matching desktop double-click.
+    if (fc.hierarchy?.drillIn(boxes, boxId)) {
+      consumeDoubleTap();
+      return true;
+    }
+    // 2. Vector path box: enter pen node editing.
+    if (fc.vectorCfg && !fc.penEdit && boxOutlineKind(box, fc.vectorCfg) === 'path') {
+      consumeDoubleTap();
+      fc.penTool?.startPenEdit(boxId);
+      return true;
+    }
+    // 3. Image / media slot: open framing when populated, or the asset picker when empty.
+    if (fc.cfg.imageField && String(box?.[fc.cfg.kindField] ?? '') === 'image') {
+      consumeDoubleTap();
+      fc.selection = new Set([boxId]);
+      fc.chromeSync.renderChrome();
+      const imgVal = box?.[fc.cfg.imageField];
+      const hasImage =
+        typeof imgVal === 'string'
+          ? imgVal.trim().length > 0
+          : Boolean(
+              (imgVal as { id?: string; url?: string } | null)?.id ||
+                (imgVal as { id?: string; url?: string } | null)?.url
+            );
+      const framingHook = (fc as FcCtx & { startFraming?: (id: string) => void }).startFraming;
+      if (hasImage) {
+        if (framingHook) framingHook(boxId);
+        else if (fc.inspectorPort) fc.inspectorPort.reveal('image');
+        else void fc.objects?.pickImage?.();
+      } else {
+        void fc.objects?.pickImage?.({ initialTab: 'library' });
+      }
+      return true;
+    }
+    // 4. Text / text-capable shapes: enter inline text editing with the focus-steal guard.
+    if (!fc.cfg.textField) {
+      state.lastTap = null;
+      return false;
+    }
+    consumeDoubleTap();
     fc.selection = new Set([boxId]);
     fc.chromeSync.renderChrome();
     // Prevent the browser's trailing touchend compatibility mousedown from blurring
@@ -402,8 +459,6 @@ function tryTouchDoubleTapEdit(
       unrefTimer(guardTimer);
     }
     fc.textEdit.startTextEdit(boxId, { point: { x: e.clientX, y: e.clientY } });
-    e.preventDefault();
-    e.stopPropagation();
     return true;
   }
   state.lastTap = { boxId, x: e.clientX, y: e.clientY, at: when };
@@ -428,6 +483,23 @@ export function onStageTouchDown(fc: FcCtx, e: PointerEvent): void {
     state.singleDownAt = e.timeStamp || Date.now();
     state.hadMultiTouch = false;
     state.holdConsumedId = null;
+    state.firstPointerId = e.pointerId;
+    state.firstFingerBoxIds = [];
+    state.secondTap = null;
+    if (
+      e.pointerType === 'touch' &&
+      fc.mode === 'select' &&
+      !fc.editing &&
+      !fc.penDraft &&
+      !fc.penEdit &&
+      !fc.armedKind &&
+      fc.opts?.canEdit?.() !== false
+    ) {
+      const nat = fc.stage.clientToNative(e.clientX, e.clientY);
+      const boxes = fc.select.getBoxes();
+      const hit = fc.select.selectHit(boxes, nat.x, nat.y);
+      if (hit >= 0) state.firstFingerBoxIds = fc.select.selectionForHit(boxes, hit, false);
+    }
     if (e.pointerType === 'touch') armTouchHold(fc, state, e);
   } else {
     state.hadMultiTouch = true;
@@ -437,7 +509,42 @@ export function onStageTouchDown(fc: FcCtx, e: PointerEvent): void {
   if (touchPts.size === 2) {
     fc.twoTapStart = e.timeStamp || Date.now();
     fc.twoTapDone = false;
-  } else if (touchPts.size > 2) fc.twoTapStart = 0; // three fingers is not a tap
+    // Keynote-style 2nd-finger tap-to-multi-select: while finger 1 holds an object
+    // cleanly (< 8px travel), arm a quick tap on a second selectable object.
+    state.secondTap = null;
+    if (
+      e.pointerType === 'touch' &&
+      state.firstPointerId !== null &&
+      state.firstFingerBoxIds.length > 0 &&
+      fc.mode === 'select' &&
+      !fc.editing &&
+      !fc.penDraft &&
+      !fc.penEdit &&
+      !fc.armedKind &&
+      fc.opts?.canEdit?.() !== false
+    ) {
+      const p1 = touchPts.get(state.firstPointerId);
+      if (p1 && p1.moved < TOUCH_FIRST_HOLD_SLOP) {
+        const nat2 = fc.stage.clientToNative(e.clientX, e.clientY);
+        const boxes = fc.select.getBoxes();
+        const hit2 = fc.select.selectHit(boxes, nat2.x, nat2.y);
+        if (hit2 >= 0) {
+          const secondBoxIds = fc.select.selectionForHit(boxes, hit2, false);
+          if (!secondBoxIds.every((id) => state.firstFingerBoxIds.includes(id))) {
+            state.secondTap = {
+              pointerId: e.pointerId,
+              downAt: e.timeStamp || Date.now(),
+              boxIds: secondBoxIds,
+              cancelled: false,
+            };
+          }
+        }
+      }
+    }
+  } else if (touchPts.size > 2) {
+    fc.twoTapStart = 0; // three fingers is not a tap
+    state.secondTap = null;
+  }
   // A pair on the selection is a pinch; any other pair is the stage's (pinch.ts).
   fc.pinch.press(e);
 }
@@ -451,6 +558,13 @@ export function onStageTouchMove(fc: FcCtx, e: PointerEvent): void {
   const state = touchStates.get(fc);
   if (state && state.holdPointerId === e.pointerId && p.moved > TOUCH_HOLD_SLOP) {
     clearTouchHoldTimer(state);
+  }
+  if (state?.secondTap && !state.secondTap.cancelled) {
+    const p1 = state.firstPointerId !== null ? touchPts.get(state.firstPointerId) : undefined;
+    const p2 = touchPts.get(state.secondTap.pointerId);
+    if ((p1 && p1.moved >= TOUCH_SECOND_TAP_SLOP) || (p2 && p2.moved >= TOUCH_SECOND_TAP_SLOP)) {
+      state.secondTap.cancelled = true;
+    }
   }
   if (p.moved > TWO_TAP_SLOP) fc.twoTapStart = 0; // a pan or a pinch, not a tap
   // A pair held past the tap's window is no tap either (the lift would not open the
@@ -470,6 +584,9 @@ export function onStageTouchUp(fc: FcCtx, e: PointerEvent): void {
       fc.twoTapDone = false;
       state.singlePointerId = null;
       state.hadMultiTouch = false;
+      state.firstPointerId = null;
+      state.firstFingerBoxIds = [];
+      state.secondTap = null;
     }
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -478,6 +595,39 @@ export function onStageTouchUp(fc: FcCtx, e: PointerEvent): void {
   const pts = [...touchPts.values()];
   const pt = touchPts.get(e.pointerId);
   const when = e.timeStamp || Date.now();
+  // Keynote-style 2nd-finger tap-to-multi-select: quick clean tap toggles the 2nd object
+  // into fc.selection while keeping the 1st held object selected.
+  if (state?.secondTap && state.secondTap.pointerId === e.pointerId) {
+    const secondTap = state.secondTap;
+    state.secondTap = null;
+    const p1 = state.firstPointerId !== null ? touchPts.get(state.firstPointerId) : undefined;
+    const elapsed = when - secondTap.downAt;
+    if (
+      !secondTap.cancelled &&
+      pt &&
+      pt.moved < TOUCH_SECOND_TAP_SLOP &&
+      (!p1 || p1.moved < TOUCH_SECOND_TAP_SLOP) &&
+      elapsed >= 0 &&
+      elapsed < TOUCH_SECOND_TAP_MS
+    ) {
+      clearTouchHoldTimer(state);
+      fc.twoTapStart = 0;
+      fc.twoTapDone = true;
+      if (fc.gesture) cancelGesture(fc);
+      for (const id of state.firstFingerBoxIds) fc.selection.add(id);
+      const allIn = secondTap.boxIds.every((id) => fc.selection.has(id));
+      for (const id of secondTap.boxIds) {
+        if (allIn) fc.selection.delete(id);
+        else fc.selection.add(id);
+      }
+      fc.ctxSelKey = null;
+      fc.chromeSync.renderChrome();
+      e.preventDefault();
+      e.stopPropagation();
+      touchPts.delete(e.pointerId);
+      return;
+    }
+  }
   if (
     fc.twoTapStart &&
     !fc.twoTapDone &&
@@ -493,12 +643,20 @@ export function onStageTouchUp(fc: FcCtx, e: PointerEvent): void {
     tryTouchDoubleTapEdit(fc, state, e, pt, when);
   }
   touchPts.delete(e.pointerId);
+  if (state && state.firstPointerId === e.pointerId) {
+    state.firstPointerId = null;
+    state.firstFingerBoxIds = [];
+    state.secondTap = null;
+  }
   if (!touchPts.size) {
     fc.twoTapStart = 0;
     fc.twoTapDone = false;
     if (state) {
       state.singlePointerId = null;
       state.hadMultiTouch = false;
+      state.firstPointerId = null;
+      state.firstFingerBoxIds = [];
+      state.secondTap = null;
     }
   }
 }
@@ -756,6 +914,15 @@ export function onCanvasPointerDown(fc: FcCtx, e: PointerEvent, replay = false):
   }
   if (hit >= 0) {
     fc.edges.deselectEdge(); // picking a card drops any connector selection
+    if (fc.hierarchyScope && fc.hierarchy?.enabled()) {
+      const hitId = fc.select.idOf(boxes[hit], hit);
+      const hierarchy = designHierarchyIndex(boxes, fc.opts?.getDesignPages?.());
+      const ancestors = designHierarchyAncestors(hierarchy, hitId);
+      if (hitId !== fc.hierarchyScope && !ancestors.includes(fc.hierarchyScope)) {
+        fc.hierarchyScope = '';
+        fc.hierarchy.syncScopeCrumb?.();
+      }
+    }
     const additive = e.shiftKey || e.metaKey || e.ctrlKey || fc.multiTapMode;
     const hitSel = fc.select.selectionForHit(boxes, hit, e.altKey); // whole group, or Alt = just this box
     // A plain click on a box that is ALREADY in a multi-selection means "just this one"
@@ -892,8 +1059,12 @@ export function onBackdropPointerDown(fc: FcCtx, e: PointerEvent, replay = false
   // A SHIFT/⌘ drag is additive, so it must not wipe what is already selected - same
   // rule the in-artboard marquee follows.
   const additive = e.shiftKey || e.metaKey;
-  if (fc.selection.size && !additive) fc.selection = new Set<string>();
-  fc.chromeSync.renderChrome();
+  if (!additive && fc.hierarchyScope) {
+    fc.hierarchy?.leaveScope();
+  } else {
+    if (fc.selection.size && !additive) fc.selection = new Set<string>();
+    fc.chromeSync.renderChrome();
+  }
   // …and a plain left-drag out here MARQUEES, exactly as it does over the artboard.
   // Nothing claimed that gesture before: stageNav pans on middle-drag or Space+drag
   // and lets plain left-clicks through, while the marquee lived on canvasEl - so a
@@ -1303,9 +1474,19 @@ export function onGestureEnd(fc: FcCtx, e: PointerEvent): void {
   if (g.type === 'tap') {
     const moved = Math.hypot(e.clientX - g.startClient.x, e.clientY - g.startClient.y);
     if (moved < 6) {
-      fc.selection = new Set<string>();
-      fc.modes.toPointer();
-      fc.chromeSync.renderChrome();
+      const natTap = fc.stage.clientToNative(e.clientX, e.clientY);
+      const tapBoxes = fc.select.getBoxes();
+      const lockedHit = fc.select.lockedHitAt?.(tapBoxes, natTap.x, natTap.y) ?? -1;
+      if (lockedHit >= 0) {
+        fc.select.showLockPill?.(tapBoxes, lockedHit, e.clientX, e.clientY);
+      } else if (fc.hierarchyScope) {
+        fc.hierarchy?.leaveScope();
+        fc.modes.toPointer();
+      } else {
+        fc.selection = new Set<string>();
+        fc.modes.toPointer();
+        fc.chromeSync.renderChrome();
+      }
     }
     fc.gesture = null;
     return;
@@ -1581,8 +1762,16 @@ export function onGestureEnd(fc: FcCtx, e: PointerEvent): void {
   if (g.type === 'marquee') {
     const moved = Math.hypot(e.clientX - g.startClient.x, e.clientY - g.startClient.y);
     if (moved < 6) {
-      fc.selection = new Set<string>();
-      fc.edges.deselectEdge();
+      const lockedHit = fc.select.lockedHitAt?.(boxes, nat.x, nat.y) ?? -1;
+      if (lockedHit >= 0) {
+        fc.select.showLockPill?.(boxes, lockedHit, e.clientX, e.clientY);
+      } else if (fc.hierarchyScope && !g.additive) {
+        fc.hierarchy?.leaveScope();
+        fc.edges.deselectEdge();
+      } else {
+        fc.selection = new Set<string>();
+        fc.edges.deselectEdge();
+      }
     } else {
       // A marquee grabs cards AND any connector lines it crosses - a mixed selection
       // (card handles + the connector panel editing every selected line at once).
