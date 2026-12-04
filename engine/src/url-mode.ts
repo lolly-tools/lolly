@@ -264,8 +264,7 @@
  * (one readable value per param; no single-param form).
  */
 
-import { readCommunication } from './communication-state.ts';
-import { readMember } from './brand-members.ts';
+import { readCommunication, readMember } from './communication-state.ts';
 import { parseSampleTimes, validateSampleTimes } from './sequence-samples.ts';
 import { parseMotionParams, serializeMotionParams, type MotionBlur, type MotionRange } from './motion-sampling.ts';
 import { isUnit } from './units.ts';

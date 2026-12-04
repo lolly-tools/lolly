@@ -12335,6 +12335,14 @@ function readCommunication(value2) {
 function savedCommunication(values) {
   return values && typeof values === "object" && !Array.isArray(values) && Object.hasOwn(values, "__communication") ? readCommunication(values.__communication) : null;
 }
+function readMember(value2) {
+  if (typeof value2 !== "string") return null;
+  const trimmed = value2.trim();
+  return trimmed.length > 0 && [...trimmed].length <= 160 ? trimmed : null;
+}
+function savedMember(values) {
+  return values && typeof values === "object" && !Array.isArray(values) && Object.hasOwn(values, "__member") ? readMember(values.__member) : null;
+}
 var init_communication_state = __esm({
   "engine/src/communication-state.ts"() {
     "use strict";
@@ -12483,12 +12491,6 @@ function isValidIsoDate(value2) {
   if (month < 1 || month > 12 || day < 1 || day > 31) return false;
   const date = new Date(Date.UTC(year, month - 1, day));
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-}
-function readMember(value2) {
-  return nonBlank(value2, 160) ? value2.trim() : null;
-}
-function savedMember(values) {
-  return record6(values) && Object.hasOwn(values, "__member") ? readMember(values.__member) : null;
 }
 function brandMembersReading(value2, opts = {}) {
   if (value2 === void 0) return { state: "absent", members: [], problems: [] };
@@ -12890,6 +12892,7 @@ var init_brand_members = __esm({
     init_tokens2();
     init_asset_modifiers();
     init_token_selection();
+    init_communication_state();
     BRAND_MEMBERS_MAX = 256;
     BRAND_MEMBER_MARKS_MAX = 8;
     BRAND_MEMBER_LINE_MAX = 200;
@@ -61607,7 +61610,6 @@ var init_url_mode = __esm({
   "engine/src/url-mode.ts"() {
     "use strict";
     init_communication_state();
-    init_brand_members();
     init_sequence_samples();
     init_motion_sampling();
     init_units();

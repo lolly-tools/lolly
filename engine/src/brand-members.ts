@@ -13,6 +13,8 @@ import { communicationsOf } from './communications.ts';
 import { aliasPath, createTokenSet } from './tokens.ts';
 import { stripAssetModifiers } from './asset-modifiers.ts';
 import { resolveTokenSelection } from './token-selection.ts';
+import { readMember, savedMember } from './communication-state.ts';
+export { readMember, savedMember };
 
 export const BRAND_MEMBERS_MAX = 256;
 export const BRAND_MEMBER_MARKS_MAX = 8;
@@ -77,16 +79,6 @@ function isValidIsoDate(value: unknown): value is string {
   if (month < 1 || month > 12 || day < 1 || day > 31) return false;
   const date = new Date(Date.UTC(year, month - 1, day));
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-}
-
-/** Read a single member id from a document, flag, or URL parameter. */
-export function readMember(value: unknown): string | null {
-  return nonBlank(value, 160) ? value.trim() : null;
-}
-
-/** Read `__member` from a Design document's stored values object. */
-export function savedMember(values: unknown): string | null {
-  return record(values) && Object.hasOwn(values, '__member') ? readMember(values.__member) : null;
 }
 
 /**
