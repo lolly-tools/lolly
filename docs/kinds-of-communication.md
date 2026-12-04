@@ -47,7 +47,7 @@ A campaign that speaks to the community, such as a conservation message or a spo
 
 **What to do today:**
 
-1. When only the lead colour changes, give the campaign a colourway. When more changes, declare a campaign group with dates in the token file ([Seasons and campaigns](/info/brand-architectures.html#seasons-and-campaigns)).
+1. When only the lead colour changes, give the campaign a colourway. When more changes, declare a campaign group with dates in the token file ([Seasons and campaigns](/info/brand-architectures.html#seasons-and-campaigns)), or declare each programme as a `members` entry so one template serves every programme with `$member`, `?member=auto` and `{member.line}` instead of keeping a separate template per programme.
 2. Add the campaign lockup as a custom mark, or as a logo identity of its own.
 3. Make each piece the campaign needs in Lolly Design with the lockup placed, and share the piece with rules. Leave the headline and the picture open.
 
@@ -100,8 +100,8 @@ A partner's or a co-funder's mark beside yours, and an acknowledgement line.
 
 **What to do today:**
 
-1. Place the partner's mark as a picture, or as a custom mark for a partner you work with often. [Working with partners](/info/partners.html) has the steps, and Lolly Logo Wall sets several partners' marks in tiers.
-2. Keep the acknowledgement line as fixed artwork in the template.
+1. Place the partner's mark as a picture, or add a local folder of marks with a compact `kit.json` via `lolly kit add <folder>` and bind one collaboration template by id (`$relation` or `--relation=<id>`). [Working with partners](/info/partners.html) has the steps, and Lolly Logo Wall sets several partners' marks in tiers or builds a family strip directly with `--logos-from=members`.
+2. Keep the acknowledgement line as fixed artwork in the template, or declare a `relations` record with a `required-line` rule (`markRequired: true`) so `lolly check` verifies both the words and the partner's mark on an allowed ground.
 3. On Lolly Work, a [partner programme](/info/manage/run-a-partner-programme.html) lets partners make pieces from your templates, with their own logo and details filled in.
 
 **Not yet:** outside a Lolly Work partner programme, Lolly does not hold a partner's rules or check a partner's clear space. **Until then:** check each mark against the partner's own guidelines before you export.

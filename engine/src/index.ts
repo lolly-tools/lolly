@@ -1448,5 +1448,8 @@ export type { TypeStyleProblem, DeclaredTypeStyleV1, TypeStylesReading } from '.
 export { BRAND_MEMBERS_MAX, BRAND_MEMBER_MARKS_MAX, BRAND_MEMBER_LINE_MAX, BRAND_MEMBER_STATES, brandMembersReading, brandMembersOf, findBrandMember, readMember, savedMember, memberEffectiveState, memberHeadingLabel, memberIssues, memberEffectiveSelection, memberMarkForGround, memberFieldValue, resolveMemberPlaceholders, hasMemberPlaceholders, allMemberMarkIds, checkMemberRules } from './brand-members.ts';
 export type { BrandMemberProblem, BrandMembersReading, BrandMemberIssue, MemberSelectionMismatch, MemberEffectiveSelection, MemberHouseFinding } from './brand-members.ts';
 export type { BrandMemberV1, BrandMemberStateV1 } from '@lolly-tools/core/brand-system-v1';
+export type { BrandRelationV1, BrandRelationRoleV1, BrandRelationPlaceV1, BrandRelationMarkV1, BrandRelationTermsV1 } from './brand-relations.ts';
+export { BRAND_RELATIONS_MAX, BRAND_RELATION_MARKS_MAX, BRAND_RELATION_LINE_MAX, BRAND_RELATION_GROUNDS_MAX, BRAND_RELATION_COMMUNICATIONS_MAX, BRAND_RELATION_ROLES, BRAND_RELATION_PLACES, BRAND_RELATION_SURFACE_GROUNDS, RELATION_GROUND_TOLERANCE, normaliseRelationGround, readRelation, savedRelation, brandRelationsReading, brandRelationsOf, findBrandRelation, groundMatchesAllowed, relationMarkForGround, allRelationMarkIds, relationFieldValue, resolveRelationPlaceholders, checkRelationMarkGrounds, relationFromPartnerKit, applyDesignRelation } from './brand-relations.ts';
+export type { BrandRelationProblem, BrandRelationsReading, RelationHouseFinding } from './brand-relations.ts';
 export { AUTO_ASSET_MEMBER, parseMemberAssetId, isMemberAutoId, memberAutoId } from './asset-modifiers.ts';
 export type { ParsedMemberAssetId } from './asset-modifiers.ts';

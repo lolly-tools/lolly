@@ -44,7 +44,7 @@ export async function authoringBrief(flags: { file?: string; theme?: string }): 
  */
 export async function lowerDesignDocument(
   doc: unknown,
-  opts: { file?: string; theme?: string; member?: string; what?: string; fields?: Record<string, unknown>; size?: ResolvedSizeEntryV1; samplesOnly?: boolean; flowItems?: Record<string, unknown>[] } = {},
+  opts: { file?: string; theme?: string; member?: string; relation?: string; relationKit?: unknown; what?: string; fields?: Record<string, unknown>; size?: ResolvedSizeEntryV1; samplesOnly?: boolean; flowItems?: Record<string, unknown>[] } = {},
 ): Promise<LoweredDocumentV1> {
   const brief = hasDesignAuthoring(doc) ? await authoringBrief(opts) : null;
   try {
@@ -62,7 +62,14 @@ export async function lowerDesignDocument(
       if (result.findings.length && !opts.samplesOnly) throw refused(result.findings.map(finding => `Size ${finding.size}, layer ${finding.id}, ${finding.code}: ${finding.message}`).join('\n'), 'SIZE_REFUSED');
       return result;
     }
-    return expandDesignAuthoringDocument(doc, { brief, fields: opts.fields, ...(opts.theme ? { theme: opts.theme } : {}), ...(opts.member ? { member: opts.member } : {}) });
+    return expandDesignAuthoringDocument(doc, {
+      brief,
+      fields: opts.fields,
+      ...(opts.theme ? { theme: opts.theme } : {}),
+      ...(opts.member ? { member: opts.member } : {}),
+      ...(opts.relation ? { relation: opts.relation } : {}),
+      ...(opts.relationKit !== undefined ? { relationKit: opts.relationKit } : {}),
+    });
   } catch (err) {
     throw refused(`${opts.what ? `${opts.what}: ` : ''}${authoringErrorMessage(err)}`, 'AUTHORING_INVALID');
   }

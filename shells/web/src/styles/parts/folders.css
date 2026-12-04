@@ -127,6 +127,8 @@ a.tile-primary[data-open-team-session] > .tile-cover { pointer-events: none; }
    the state, and the two weights keep them apart for anyone not reading colour. */
 .tile-badge--approval { background: var(--ui-color-surface-muted); color: var(--ui-color-text-default); }
 .tile-badge--approval[data-state="approved"] { background: var(--ui-color-selection-surface); color: var(--ui-color-text-accent); }
+.tile-badge--system { background: var(--ui-color-surface-muted); color: var(--ui-color-text-default); }
+.tile-badge--member { background: var(--ui-color-selection-surface); color: var(--ui-color-text-accent); }
 
 .tile-menu-btn {
   /* The box rides the icon scale with the glyph it holds - a 15px mark growing

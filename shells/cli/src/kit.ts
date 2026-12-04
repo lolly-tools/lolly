@@ -6,6 +6,7 @@ import { basename, extname, join, resolve, sep } from 'node:path';
 import { PARTNER_KIT_ASSET_TYPE, PARTNER_KIT_MAX_BYTES, type PartnerKitV1 } from '@lolly-tools/core/partner-kit-v1';
 import type { CreativeWorkRecordV1 } from '@lolly-tools/core/rights-v1';
 import { readBrandPageKit, type BrandPageKitMark } from '@lolly-tools/node-shell/brand-page-read';
+import { readFolderKit } from './folder-kit.ts';
 import { checkPartnerKit } from '@lolly/engine';
 import { refuseUnknownFlags } from './args.ts';
 import { emitResult } from './envelope.ts';
@@ -76,11 +77,25 @@ function markRecord(kit: PartnerKitV1, mark: BrandPageKitMark): CreativeWorkReco
   };
 }
 
+async function isLocalFolderKit(source: string): Promise<boolean> {
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(source)) return false;
+  const abs = resolve(source);
+  const info = await lstat(abs).catch(() => null);
+  if (!info) return false;
+  if (info.isFile()) return true;
+  if (!info.isDirectory()) return false;
+  const hasBrandPage = await lstat(join(abs, 'brand.json')).then(s => s.isFile()).catch(() => false);
+  if (hasBrandPage) return false;
+  return lstat(join(abs, 'kit.json')).then(s => s.isFile()).catch(() => false);
+}
+
 /** Prepare and verify every source file before writing; refuse an existing id or directory. */
 export async function addKit(source: string, root: string): Promise<PartnerKitV1> {
   root = resolve(root);
   const rootName = basename(root);
-  const { kit, marks } = await readBrandPageKit(source, rootName);
+  const { kit, marks } = (await isLocalFolderKit(source))
+    ? await readFolderKit(source, rootName)
+    : await readBrandPageKit(source, rootName);
   const files: Array<{ name: string; bytes: Uint8Array }> = [];
   const rows: KitAsset[] = [];
   for (const mark of marks) {
@@ -89,7 +104,7 @@ export async function addKit(source: string, root: string): Promise<PartnerKitV1
     files.push({ name: `${mark.surface}.${format}`, bytes: mark.bytes });
     rows.push({
       ...asset(rootName, kit, mark.surface, format, mark.bytes, mark.logo.name),
-      meta: { source: { kind: 'brand-page', reference: mark.source, id: mark.logo.id, revision: kit.source?.revision },
+      meta: { source: { kind: kit.source?.kind ?? 'brand-page', reference: mark.source, id: mark.logo.id, revision: kit.source?.revision },
         ...(kit.usage === undefined ? {} : { usage: kit.usage }),
         ...(mark.logo.licence === undefined ? {} : { sourceLicence: mark.logo.licence }) },
       rights: { works: [markRecord(kit, mark)] },
@@ -147,6 +162,15 @@ async function kitFromAsset(root: string, row: KitAsset): Promise<PartnerKitV1> 
   if (!result.ok) throw usageError(result.issues[0]!.message, 'KIT_INVALID');
   if (row.id !== `${basename(root)}/${result.kit.id}/kit`) throw usageError('The kit id does not match its asset entry.', 'KIT_INVALID');
   return result.kit;
+}
+
+/** Load a stored partner kit by id from a guests root directory, or null if absent. */
+export async function loadGuestKitById(id: string, guestsDir = 'guests'): Promise<PartnerKitV1 | null> {
+  const root = resolve(guestsDir);
+  const rows = (await readIndex(root)).assets.filter(row => row.type === PARTNER_KIT_ASSET_TYPE);
+  const row = rows.find(entry => entry.id === id || entry.id === `${basename(root)}/${id}/kit`);
+  if (!row) return null;
+  return kitFromAsset(root, row);
 }
 
 export async function kitCli(positionals: string[], flags: Record<string, string>, json: boolean): Promise<void> {

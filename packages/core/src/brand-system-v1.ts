@@ -128,3 +128,36 @@ export interface BrandMemberV1 {
   until?: string | null;
   [key: string]: unknown;
 }
+
+/** Role of a related brand (plan 391 M7). */
+export type BrandRelationRoleV1 = 'parent' | 'endorser' | 'funder' | 'partner';
+
+/** Placement of a related brand's mark relative to its line (plan 391 M7). */
+export type BrandRelationPlaceV1 = 'after-line' | 'beside' | 'foot';
+
+/** One mark of a related brand and the grounds it is permitted on. */
+export interface BrandRelationMarkV1 {
+  asset: string;
+  grounds: string[];
+}
+
+/** Stated usage terms for a related brand's mark. */
+export interface BrandRelationTermsV1 {
+  minHeight?: { px?: number; mm?: number; pt?: number };
+  clearSpace?: number;
+  [key: string]: unknown;
+}
+
+/** One related brand: a parent, endorser, funder or partner (plan 391 M7). */
+export interface BrandRelationV1 {
+  id: string;
+  label: string;
+  role: BrandRelationRoleV1;
+  marks?: BrandRelationMarkV1[];
+  line?: string;
+  place?: BrandRelationPlaceV1;
+  communications?: string[];
+  kit?: string | null;
+  terms?: BrandRelationTermsV1 | null;
+  [key: string]: unknown;
+}

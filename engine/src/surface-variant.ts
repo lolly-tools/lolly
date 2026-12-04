@@ -50,7 +50,7 @@ import { parseGradientSpec } from './gradient-spec.ts';
 import { aliasPath, createTokenSet } from './tokens.ts';
 import { TOKEN_EXT } from './token-ext.ts';
 import { AUTO_ASSET_MEMBER, isMemberAutoId, parseMemberAssetId, stripAssetModifiers } from './asset-modifiers.ts';
-import { memberMarkForGround } from './brand-members.ts';
+import { groundMatchesAllowed, memberMarkForGround } from './brand-members.ts';
 import { modeAxis, readTokenAxes } from './token-axes.ts';
 import { resolveTokenSelection } from './token-selection.ts';
 import type { TokenResolveOptions } from './bridge/host-v1.ts';
@@ -110,7 +110,7 @@ export interface SurfaceVariantTableV1 {
      * as `{asset.logo.*}` is the id it resolves to in this selection (plan 381). `never`
      * lists the grounds, as six-digit hex, a mark is not put on; present only when stated.
      */
-    rule: { ruleId: string; light: string[]; dark: string[]; photo: string[]; never?: Array<{ id: string; on: string[] }> } | null;
+    rule: { ruleId: string; light: string[]; dark: string[]; photo: string[]; never?: Array<{ id: string; on: string[] }>; grounds?: Array<{ id: string; on: string[] }> } | null;
     /** A master's logo set (its tags resolved), the last fallback. */
     set: LogoSetV1<string> | null;
     /**
@@ -426,12 +426,26 @@ function groundHexOf(entry: string, tokens: TokenSet | null): string | null {
   return '#' + colorToSrgb8(parsed).slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join('');
 }
 
+/** A ground entry for `grounds`: `light`, `dark`, `photo`, a hex colour, or a token colour alias. */
+function allowedGroundOf(entry: string, tokens: TokenSet | null): string | null {
+  const lower = entry.trim().toLowerCase();
+  if (lower === 'light' || lower === 'dark' || lower === 'photo') return lower;
+  return groundHexOf(entry, tokens);
+}
+
 /**
  * The `logo-surface` lists of one rule's parameters, with `{asset.logo.*}` entries resolved
  * in `tokens` (the piece's selection, so a colourway's own marks answer) and an entry that
- * does not resolve left out. `never` gives, for a mark, the grounds it is not put on.
+ * does not resolve left out. `never` gives, for a mark, the grounds it is not put on;
+ * `grounds` gives, for a mark, the only grounds it is allowed on (plan 391 D7).
  */
-export function logoSurfaceLists(parameters: unknown, tokens: TokenSet | null): { light: string[]; dark: string[]; photo: string[]; never: Array<{ id: string; on: string[] }> } {
+export function logoSurfaceLists(parameters: unknown, tokens: TokenSet | null): {
+  light: string[];
+  dark: string[];
+  photo: string[];
+  never: Array<{ id: string; on: string[] }>;
+  grounds: Array<{ id: string; on: string[] }>;
+} {
   const p = record(parameters) ? parameters : {};
   const ids = (v: unknown): string[] => strings(v).flatMap((entry) => { const id = markIdOf(entry, tokens); return id ? [id] : []; });
   const never: Array<{ id: string; on: string[] }> = [];
@@ -441,7 +455,25 @@ export function logoSurfaceLists(parameters: unknown, tokens: TokenSet | null): 
     const on = [...new Set(strings(entry.on).slice(0, 64).flatMap((ground) => { const hex = groundHexOf(ground, tokens); return hex ? [hex] : []; }))];
     if (id && on.length) never.push({ id, on });
   }
-  return { light: ids(p.light), dark: ids(p.dark), photo: ids(p.photo), never };
+  const grounds: Array<{ id: string; on: string[] }> = [];
+  if (Array.isArray(p.grounds)) {
+    for (const entry of p.grounds.slice(0, 64)) {
+      if (!record(entry)) continue;
+      const rawMark = typeof entry.mark === 'string' ? entry.mark : typeof entry.asset === 'string' ? entry.asset : '';
+      if (!rawMark) continue;
+      const id = markIdOf(rawMark, tokens);
+      const rawOn = Array.isArray(entry.on) ? entry.on : Array.isArray(entry.grounds) ? entry.grounds : [];
+      const on = [...new Set(strings(rawOn).slice(0, 64).flatMap((ground) => { const g = allowedGroundOf(ground, tokens); return g ? [g] : []; }))];
+      if (id && on.length) grounds.push({ id, on });
+    }
+  } else if (record(p.grounds)) {
+    for (const [rawMark, rawOn] of Object.entries(p.grounds).slice(0, 64)) {
+      const id = markIdOf(rawMark, tokens);
+      const on = [...new Set(strings(rawOn).slice(0, 64).flatMap((ground) => { const g = allowedGroundOf(ground, tokens); return g ? [g] : []; }))];
+      if (id && on.length) grounds.push({ id, on });
+    }
+  }
+  return { light: ids(p.light), dark: ids(p.dark), photo: ids(p.photo), never, grounds };
 }
 
 /**
@@ -453,9 +485,16 @@ function logoSurfaceRule(rules: readonly BrandRuleV1[] | null | undefined, token
     if (!record(rule) || rule.kind !== 'logo-surface' || !record(rule.parameters)) continue;
     if (record(rule.scope) && Array.isArray(rule.scope.tools) && !rule.scope.tools.includes('design')) continue;
     if (!logoRuleInMode(rule, mode)) continue;
-    const { light, dark, photo, never } = logoSurfaceLists(rule.parameters, tokens);
-    if (!light.length && !dark.length && !photo.length) continue;
-    return { ruleId: typeof rule.id === 'string' ? rule.id : 'logo-surface', light, dark, photo: photo.length ? photo : dark, ...(never.length ? { never } : {}) };
+    const { light, dark, photo, never, grounds } = logoSurfaceLists(rule.parameters, tokens);
+    if (!light.length && !dark.length && !photo.length && !grounds.length) continue;
+    return {
+      ruleId: typeof rule.id === 'string' ? rule.id : 'logo-surface',
+      light,
+      dark,
+      photo: photo.length ? photo : dark,
+      ...(never.length ? { never } : {}),
+      ...(grounds.length ? { grounds } : {}),
+    };
   }
   return null;
 }
@@ -651,8 +690,13 @@ function flipped(base: string, dark: boolean, table: SurfaceVariantTableV1): str
 function pickLogo(base: string, surface: DesignSurfaceV1, table: SurfaceVariantTableV1, ground: string | null = null): string | null {
   const { rule, set } = table.logos;
   const mono = isMonoLogo(base, table);
-  // A mark the rule keeps off this ground gives way to the next one allowed (plan 381).
-  const kept = (id: string): boolean => !ground || !rule?.never?.some((n) => n.id === id && n.on.includes(ground));
+  // A mark the rule keeps off this ground gives way to the next one allowed (plan 381 / plan 391 D7).
+  const kept = (id: string): boolean => {
+    if (ground && rule?.never?.some((n) => n.id === id && n.on.includes(ground))) return false;
+    const restricted = rule?.grounds?.find((g) => g.id === id);
+    if (restricted && !groundMatchesAllowed({ surface, colour: ground }, restricted.on)) return false;
+    return true;
+  };
   if (rule) {
     const list = surface === 'photo' ? rule.photo : surface === 'dark' ? rule.dark : rule.light;
     if (list.length) {

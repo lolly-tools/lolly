@@ -39,7 +39,7 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { acceptsMime, imageMime, parsePathList } from '../shells/cli/src/block-files.ts';
+import { acceptsMime, appendMemberLogos, imageMime, parsePathList } from '../shells/cli/src/block-files.ts';
 import { isLocalPathFlag, linkBorneKeys, unknownFlags } from '../shells/cli/src/run.ts';
 import { packQuery } from '../engine/src/url-pack.ts';
 import { createNodeTextAPI } from '../packages/node-shell/src/text.ts';
@@ -507,4 +507,112 @@ test('a background the colour treatment does not draw is said, and describe list
   const described = await cli(['describe', 'logo-wall', '--all'], undefined, DEMO);
   assert.equal(described.code, 0, described.stderr);
   assert.match(described.stdout.toString('utf8'), /--transparentBg=<boolean> \(default: true\)\n\s+On, the file has no ground/);
+});
+
+test('M6: appendMemberLogos populates Logo Wall rows with --kind, --state, and --logos-surface filters', async () => {
+  const tokenDoc = {
+    $extensions: {
+      'com.suse.lolly': {
+        members: [
+          { id: 'uplift', label: 'Uplift', kind: 'programme', state: 'current', marks: { light: 'a.svg', dark: 'b.svg' } },
+          { id: 'tideway', label: 'Tideway', kind: 'project', state: 'current', marks: { light: 'c.svg', dark: 'b.svg' } },
+          { id: 'k-lite', label: 'K-Lite', kind: 'project', state: 'retired', marks: { light: 'd.png' } },
+        ],
+      },
+    },
+    color: {
+      semantic: {
+        surface: { $type: 'color', $value: '#ffffff' },
+        text: { $type: 'color', $value: '#14191f' },
+      },
+    },
+  };
+
+  const manifest = {
+    id: 'logo-wall',
+    inputs: [{
+      id: 'logos',
+      type: 'blocks',
+      dropToAdd: { field: 'logo', accept: 'image/*' },
+      fields: [{ id: 'logo', type: 'asset' }, { id: 'label', type: 'text' }],
+    }],
+  };
+  const valuesDefault: Record<string, unknown> = {};
+  const repDefault = await appendMemberLogos({
+    manifest,
+    params: { 'logos-from': 'members' },
+    values: valuesDefault,
+    tokenDoc,
+    tokenFileDir: join(root, 'logos'),
+  });
+  assert.equal(repDefault.length, 1);
+  assert.deepEqual(repDefault[0]!.members.map(m => m.id), ['uplift', 'tideway']);
+  assert.equal((valuesDefault.logos as unknown[]).length, 2);
+
+  const valuesProg: Record<string, unknown> = {};
+  const repProg = await appendMemberLogos({
+    manifest,
+    params: { 'logos-from': 'members', kind: 'programme', 'logos-surface': 'dark' },
+    values: valuesProg,
+    tokenDoc,
+    tokenFileDir: join(root, 'logos'),
+  });
+  assert.deepEqual(repProg[0]!.members.map(m => m.id), ['uplift']);
+  assert.equal(repProg[0]!.members[0]!.mark, 'b.svg');
+
+  const valuesAll: Record<string, unknown> = {};
+  const repAll = await appendMemberLogos({
+    manifest,
+    params: { 'logos-from': 'members', state: 'all' },
+    values: valuesAll,
+    tokenDoc,
+    tokenFileDir: join(root, 'logos'),
+  });
+  assert.deepEqual(repAll[0]!.members.map(m => m.id), ['uplift', 'tideway', 'k-lite']);
+});
+
+test('M6: lolly run logo-wall --logos-from=members renders a family strip', { skip: SKIP }, async () => {
+  const tokensPath = join(root, 'logos', 'harbour-members.tokens.json');
+  const tokenDoc = {
+    $extensions: {
+      'com.suse.lolly': {
+        members: [
+          { id: 'uplift', label: 'Uplift', kind: 'programme', state: 'current', marks: { light: 'a.svg', dark: 'b.svg' } },
+          { id: 'tideway', label: 'Tideway', kind: 'project', state: 'current', marks: { light: 'c.svg', dark: 'b.svg' } },
+          { id: 'k-lite', label: 'K-Lite', kind: 'project', state: 'retired', marks: { light: 'd.png' } },
+        ],
+      },
+    },
+    color: {
+      semantic: {
+        surface: { $type: 'color', $value: '#ffffff' },
+        text: { $type: 'color', $value: '#14191f' },
+      },
+    },
+  };
+  await writeFile(tokensPath, JSON.stringify(tokenDoc, null, 2));
+
+  const res = await cli([
+    'run', 'logo-wall',
+    '--logos-from=members',
+    `--file=${tokensPath}`,
+    '--output=members-strip.svg',
+    '--no-provenance',
+  ]);
+  ok(res);
+  assert.match(res.stderr, /Added 2 member logos \(uplift, tideway\)/);
+  const svgOut = await readFile(join(root, 'logos', 'members-strip.svg'), 'utf8');
+  assert.equal(images(svgOut).length, 2);
+
+  const resProg = await cli([
+    'run', 'logo-wall',
+    '--logos-from=members',
+    '--kind=programme',
+    `--file=${tokensPath}`,
+    '--output=members-prog.svg',
+    '--no-provenance',
+  ]);
+  ok(resProg);
+  assert.match(resProg.stderr, /Added 1 member logo \(uplift\)/);
+  assert.equal(images(await readFile(join(root, 'logos', 'members-prog.svg'), 'utf8')).length, 1);
 });

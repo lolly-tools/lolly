@@ -925,7 +925,7 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
   // asset field is read from disk, then files given as arguments, `--<id>-file` or
   // a `--<id>-files` list each become one row of a dropToAdd input, as a drop does.
   {
-    const { appendBrandPageLogos, appendDroppedFiles, bakeLocalBlockAssets } = await import('./block-files.ts');
+    const { appendBrandPageLogos, appendDroppedFiles, appendMemberLogos, bakeLocalBlockAssets } = await import('./block-files.ts');
     const dataDirs: Record<string, string> = {};
     for (const input of tool.manifest.inputs ?? []) {
       const dataPath = params[`${input.id}-data`];
@@ -938,6 +938,23 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
     reportMissingAssets(missingFiles, () => false);
     for (const { inputId, added } of addedFiles) {
       note(`✓ Added ${added} picture${added === 1 ? '' : 's'} to --${inputId}`);
+    }
+    const wantsMemberLogos = Object.keys(params).some(k => k.endsWith('-from') && params[k] === 'members')
+      || Object.entries(repeated).some(([k, list]) => k.endsWith('-from') && list.includes('members'));
+    if (wantsMemberLogos) {
+      const { briefSource } = await import('./system.ts');
+      const system = await briefSource(params.file ? { file: params.file } : {});
+      const tokenFileDir = params.file ? dirname(resolve(process.cwd(), params.file)) : undefined;
+      for (const report of await appendMemberLogos({
+        manifest: tool.manifest,
+        params,
+        repeated,
+        values: values as Record<string, unknown>,
+        tokenDoc: system.doc,
+        ...(tokenFileDir ? { tokenFileDir } : {}),
+      })) {
+        note(`✓ Added ${report.added} member logo${report.added === 1 ? '' : 's'} (${report.members.map(m => m.id).join(', ')}) for a ${report.surface} surface to --${report.inputId}`);
+      }
     }
     for (const row of await appendBrandPageLogos({ manifest: tool.manifest, params, repeated, values: values as Record<string, unknown>, linkParams: linkKeys })) {
       note(`✓ Added ${row.logo} from ${row.name}'s brand page (${row.source}), revision ${row.revision.slice(0, 12)}, for a ${row.surface} surface, to --${row.inputId}`);
@@ -2211,6 +2228,9 @@ export const CLI_FLAGS = new Set([
   // `--spots=process`: print every spot ink in process (engine 1.324), the CLI spelling of
   // `_spots=process`. Read beside the press profile above.
   'spots',
+  // Plan 391 M6 & M8: relation id / guests root for kit-backed collaboration pieces,
+  // plus member filter flags for `--logos-from=members`.
+  'relation', 'guests-dir', 'kind', 'state',
   // The enrolled signing identity (contract section 1.3). Both take a PATH - never key
   // material, which would be visible in `ps` to every user on the machine.
   'sign-key', 'sign-cert',
@@ -2411,14 +2431,30 @@ async function applyDesignDocument(
   try { doc = JSON.parse(text); } catch { throw usageError(`--document: ${path === '-' ? 'stdin' : path} is not JSON.`, 'BAD_FLAG_VALUE'); }
   const { lowerDesignDocument, authoringNoteLines, designFieldValues } = await import('./authoring.ts');
   const flowItems = params.rows !== undefined ? await (await import('./flow-rows.ts')).readFlowRows(params.rows, doc) : undefined;
-  const samples = await lowerDesignDocument(doc, { what: '--document', file: designSystemFile, samplesOnly: true, size: requestedSize, ...(flowItems ? { flowItems } : {}) });
+  const relationId = typeof params.relation === 'string' && params.relation.trim() ? params.relation.trim() : undefined;
+  const memberId = typeof params.member === 'string' && params.member.trim() ? params.member.trim() : undefined;
+  let relationKit: unknown;
+  if (relationId) {
+    const { loadGuestKitById } = await import('./kit.ts');
+    relationKit = (await loadGuestKitById(relationId, params['guests-dir'] || 'guests')) ?? undefined;
+  }
+  const commonLower = {
+    what: '--document',
+    file: designSystemFile,
+    size: requestedSize,
+    ...(flowItems ? { flowItems } : {}),
+    ...(memberId ? { member: memberId } : {}),
+    ...(relationId ? { relation: relationId } : {}),
+    ...(relationKit !== undefined ? { relationKit } : {}),
+  };
+  const samples = await lowerDesignDocument(doc, { ...commonLower, samplesOnly: true });
   const fields = await designFieldValues(params, samples.inputs);
   const { hasDesignFlow, hasDesignResponsive } = await import('@lolly/engine');
   const responsive = hasDesignResponsive(doc);
   if (responsive && !requestedSize && ['width', 'height', 'w', 'h'].some(key => params[key] !== undefined))
     throw usageError('A responsive document needs both width and height.', 'BAD_FLAG_VALUE');
   // A staged document is lowered again without samplesOnly, so its findings refuse the run.
-  const lowered = fields === undefined && !responsive && !hasDesignFlow(doc) ? samples : await lowerDesignDocument(doc, { what: '--document', fields, file: designSystemFile, size: requestedSize, ...(flowItems ? { flowItems } : {}) });
+  const lowered = fields === undefined && !responsive && !hasDesignFlow(doc) ? samples : await lowerDesignDocument(doc, { ...commonLower, fields });
   if (responsive) {
     const { isToolUrl } = await import('@lolly/engine');
     for (const row of lowered.rows) {

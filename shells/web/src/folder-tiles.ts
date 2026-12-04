@@ -33,6 +33,10 @@ export interface SessionEntry {
   /** The picture by reference (session format 5), read by components/preview-image.ts. */
   preview?: SessionPreviewRef | null;
   updatedAt?: string | null;
+  /** Design system stamp saved with the session (plans/186). */
+  designSystem?: { id: string; label: string } | null;
+  /** Brand member id saved with the session (`__member`, plan 391 M5). */
+  member?: string | null;
 }
 
 /** The slice of a tool's catalog index entry a session tile reads. */
@@ -147,6 +151,8 @@ export interface SessionTileOpts {
    *  plain click. Omit (folder overlay, picker) and it stays a button. */
   href?: string;
   shared?: { subtitle: string; openLabel: string };
+  /** Human-readable label for `entry.member` when resolved from the design system (plan 391 M5). */
+  memberLabel?: string | null;
 }
 
 /**
@@ -159,7 +165,7 @@ export interface SessionTileOpts {
  *                 same "what you'll get" spec as the gallery card. Explicit `meta`
  *                 values win over it.
  */
-export function sessionTile(entry: SessionEntry, { toolName = '', sizeBytes = 0, meta = {}, tool = null, selectable = false, selected = false, cols, href, shared }: SessionTileOpts = {}): string {
+export function sessionTile(entry: SessionEntry, { toolName = '', sizeBytes = 0, meta = {}, tool = null, selectable = false, selected = false, cols, href, shared, memberLabel }: SessionTileOpts = {}): string {
   const batch = isBatchSlot(entry.slot);
   const title = batch
     ? (entry.label || 'Batch session')
@@ -185,6 +191,8 @@ export function sessionTile(entry: SessionEntry, { toolName = '', sizeBytes = 0,
     unit   = meta.unit   ?? tool?.unit;
   }
 
+  const memberId = typeof entry.member === 'string' && entry.member.trim() ? entry.member.trim() : '';
+  const dsLabel = entry.designSystem?.label?.trim() || '';
   const badges = [
     entry.slot.startsWith('__learning__:') ? '<span class="tile-badge tile-badge--type">Learning module</span>'
       : isMusicSlot(entry.slot) ? '<span class="tile-badge tile-badge--type">Music</span>'
@@ -192,6 +200,8 @@ export function sessionTile(entry: SessionEntry, { toolName = '', sizeBytes = 0,
     dimBadge(width, height, unit),
     batch ? rowCountBadge(meta.rowCount) : '',
     sizeBytes ? `<span class="tile-badge tile-badge--size">${fmtBytes(sizeBytes)}</span>` : '',
+    memberId && dsLabel ? `<span class="tile-badge tile-badge--system">${escape(dsLabel)}</span>` : '',
+    memberId ? `<span class="tile-badge tile-badge--member" data-member-chip="${escape(memberId)}">${escape(memberLabel || memberId)}</span>` : '',
   ].filter(Boolean).join('');
 
   return tileShell({

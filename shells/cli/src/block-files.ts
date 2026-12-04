@@ -38,6 +38,7 @@ import { homedir } from 'node:os';
 import { basename, extname, join, resolve } from 'node:path';
 import { isSvgDocument, SVG_SNIFF_BYTES } from '@lolly-tools/node-shell/format-sniff';
 import { looksLikeCameraRaw } from '@lolly-tools/node-shell/camera-raw';
+import { BRAND_MEMBER_STATES, brandMembersOf, memberMarkForGround } from '../../../engine/src/brand-members.ts';
 import { CAMERA_RAW_MIME, developRawPhoto } from './camera-raw.ts';
 import { refused, usageError } from './exit-codes.ts';
 
@@ -360,7 +361,7 @@ export async function appendBrandPageLogos(opts: {
   const out: BrandPageRowReport[] = [];
   for (const input of dropToAddInputs(manifest)) {
     const { from, surface: surfaceFlag } = dropFromFlags(input.id);
-    const sources = repeated[from] ?? (params[from] !== undefined ? [params[from]!] : []);
+    const sources = (repeated[from] ?? (params[from] !== undefined ? [params[from]!] : [])).filter(s => s !== 'members');
     if (!sources.length) continue;
     if (linkParams?.has(from)) {
       throw refused(`--${from} came from a link, and a link cannot make this computer read an address or a folder. Pass it on the command line.`, 'LINK_LOCAL_PATH');
@@ -402,6 +403,104 @@ export async function appendBrandPageLogos(opts: {
     }
     const base = Array.isArray(values[input.id]) ? values[input.id] as unknown[] : [];
     values[input.id] = [...base, ...rows];
+  }
+  return out;
+}
+
+export interface MemberLogosReport {
+  inputId: string;
+  added: number;
+  surface: 'light' | 'dark';
+  members: Array<{ id: string; label: string; mark: string }>;
+}
+
+/**
+ * Populate a `dropToAdd` blocks input from the design system's declared `members`
+ * record when `--<input>-from=members` is passed (plan 391 M6). Filters by optional
+ * `--kind=<kind>` and `--state=<current|planned|retired|all>` (default `current`).
+ */
+export async function appendMemberLogos(opts: {
+  manifest: { id: string; inputs?: readonly DropInputLike[] };
+  params: Record<string, string>;
+  repeated?: Record<string, string[]>;
+  values: Record<string, unknown>;
+  tokenDoc: unknown;
+  tokenFileDir?: string;
+  cwd?: string;
+}): Promise<MemberLogosReport[]> {
+  const { manifest, params, repeated = {}, values, tokenDoc, tokenFileDir } = opts;
+  const cwd = opts.cwd ?? process.cwd();
+  const out: MemberLogosReport[] = [];
+  for (const input of dropToAddInputs(manifest)) {
+    const { from, surface: surfaceFlag } = dropFromFlags(input.id);
+    const sources = repeated[from] ?? (params[from] !== undefined ? [params[from]!] : []);
+    if (!sources.includes('members')) continue;
+
+    const askedSurface = params[surfaceFlag];
+    if (askedSurface !== undefined && askedSurface !== 'light' && askedSurface !== 'dark') {
+      throw usageError(`--${surfaceFlag} takes light or dark, not "${askedSurface}".`, 'BAD_FLAG_VALUE');
+    }
+    const surface = (askedSurface as 'light' | 'dark' | undefined) ?? surfaceOfColour(params.background) ?? 'light';
+
+    const stateFilter = (params.state ?? 'current').trim().toLowerCase();
+    const validStates = [...BRAND_MEMBER_STATES, 'all'];
+    if (!validStates.includes(stateFilter)) {
+      throw usageError(`--state takes ${validStates.join(', ')}, not "${params.state}".`, 'BAD_FLAG_VALUE');
+    }
+    const kindFilters = typeof params.kind === 'string' && params.kind.trim()
+      ? params.kind.split(',').map(k => k.trim().toLowerCase()).filter(Boolean)
+      : null;
+
+    const reading = brandMembersOf(tokenDoc);
+    if (reading.state === 'unreadable') {
+      throw usageError(`--${from}=members: ${reading.problems[0]?.message ?? 'members record is unreadable.'}`, 'INPUT_UNREADABLE');
+    }
+    if (reading.state === 'absent' || !reading.members.length) {
+      throw usageError(`--${from}=members: the active design system declares no members. Nothing was rendered.`, 'INPUT_UNREADABLE');
+    }
+
+    const matched = reading.members.filter(member => {
+      if (stateFilter !== 'all' && member.state !== stateFilter) return false;
+      if (kindFilters && (!member.kind || !kindFilters.includes(member.kind.trim().toLowerCase()))) return false;
+      return true;
+    });
+
+    const fields = input.fields ?? [];
+    const field = input.dropToAdd!.field;
+    const rows: Record<string, unknown>[] = [];
+    const pickedMembers: Array<{ id: string; label: string; mark: string }> = [];
+
+    for (const member of matched) {
+      const mark = memberMarkForGround(member, surface) ?? memberMarkForGround(member, surface === 'light' ? 'dark' : 'light');
+      if (!mark) continue;
+      const row = newRow(fields);
+      const localAbs = !SCHEME.test(mark) ? await existingFile([tokenFileDir, cwd], mark) : null;
+      if (localAbs) {
+        const mime = await pictureFileMime(localAbs);
+        if (mime === 'application/octet-stream') {
+          throw usageError(`--${from}=members: "${mark}" for member "${member.id}" is not a recognised picture.`, 'BAD_FLAG_VALUE');
+        }
+        const bytes = new Uint8Array(await readFile(localAbs));
+        row[field] = await bakedImageRef(basename(localAbs), bytes, mime);
+      } else {
+        row[field] = mark;
+      }
+      if (fields.some(f => f.id === 'label')) row.label = member.label;
+      rows.push(row);
+      pickedMembers.push({ id: member.id, label: member.label, mark });
+    }
+
+    if (!rows.length) {
+      const filterDesc = [
+        kindFilters ? `kind=${kindFilters.join(',')}` : '',
+        `state=${stateFilter}`,
+      ].filter(Boolean).join(', ');
+      throw usageError(`--${from}=members: no members with marks matched (${filterDesc}). Nothing was rendered.`, 'INPUT_UNREADABLE');
+    }
+
+    const base = Array.isArray(values[input.id]) ? values[input.id] as unknown[] : [];
+    values[input.id] = [...base, ...rows];
+    out.push({ inputId: input.id, added: rows.length, surface, members: pickedMembers });
   }
   return out;
 }

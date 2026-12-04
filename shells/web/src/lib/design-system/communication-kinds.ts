@@ -62,7 +62,7 @@ export function communicationKinds(doc: unknown, rules: readonly BrandRuleV1[]):
     for (const id of ruleKinds(rule)) {
       const kind = byId.get(id);
       if (!kind) { if (!unlisted.includes(id)) unlisted.push(id); continue; }
-      if (line) kind.lines.push({ rule: rule.label, text: line.text, pt: line.minSize.pt, px: line.minSize.px });
+      if (line) kind.lines.push({ rule: rule.label, text: line.text, pt: line.minSize?.pt ?? 0, px: line.minSize?.px ?? 0 });
       else kind.marks.push(rule.label);
     }
   }

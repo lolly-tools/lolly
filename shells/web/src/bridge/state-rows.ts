@@ -39,6 +39,7 @@ export interface StateListRow {
   savedAt?: string;
   openedAt?: string;
   designSystem?: { id: string; label: string };
+  member?: string;
   /** The record still carries a `thumb` too large to copy into this row. */
   legacyThumb?: true;
   /** Rough stored size of the record without its picture, for `sizes()`. */
@@ -62,6 +63,7 @@ export function recordBytes(record: StateRecord): number {
 export function leanRow(record: StateRecord, bytes = recordBytes(record)): StateListRow {
   const preview = readPreviewRef(record.preview);
   const thumb = typeof record.thumb === 'string' && record.thumb ? record.thumb : null;
+  const rawMember = record.data && typeof record.data.__member === 'string' && record.data.__member.trim() ? record.data.__member.trim() : undefined;
   return {
     slot: record.slot,
     toolId: record.toolId ?? '',
@@ -76,6 +78,7 @@ export function leanRow(record: StateRecord, bytes = recordBytes(record)): State
     ...(record.savedAt ? { savedAt: record.savedAt } : {}),
     ...(record.openedAt ? { openedAt: record.openedAt } : {}),
     ...(record.designSystem ? { designSystem: record.designSystem } : {}),
+    ...(rawMember ? { member: rawMember } : {}),
     ...(bytes > 0 ? { bytes } : {}),
   };
 }

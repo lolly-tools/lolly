@@ -15,6 +15,36 @@ import { stripAssetModifiers } from './asset-modifiers.ts';
 import { resolveTokenSelection } from './token-selection.ts';
 import { readMember, savedMember } from './communication-state.ts';
 export { readMember, savedMember };
+export {
+  BRAND_RELATIONS_MAX,
+  BRAND_RELATION_MARKS_MAX,
+  BRAND_RELATION_LINE_MAX,
+  BRAND_RELATION_GROUNDS_MAX,
+  BRAND_RELATION_COMMUNICATIONS_MAX,
+  BRAND_RELATION_ROLES,
+  BRAND_RELATION_PLACES,
+  BRAND_RELATION_SURFACE_GROUNDS,
+  RELATION_GROUND_TOLERANCE,
+  normaliseRelationGround,
+  readRelation,
+  savedRelation,
+  brandRelationsReading,
+  brandRelationsOf,
+  findBrandRelation,
+  groundMatchesAllowed,
+  relationMarkForGround,
+  allRelationMarkIds,
+  relationFieldValue,
+  resolveRelationPlaceholders,
+  checkRelationMarkGrounds,
+  relationFromPartnerKit,
+  applyDesignRelation,
+} from './brand-relations.ts';
+export type {
+  BrandRelationProblem,
+  BrandRelationsReading,
+  RelationHouseFinding,
+} from './brand-relations.ts';
 
 export const BRAND_MEMBERS_MAX = 256;
 export const BRAND_MEMBER_MARKS_MAX = 8;

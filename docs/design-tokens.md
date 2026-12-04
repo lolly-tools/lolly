@@ -241,6 +241,41 @@ In the app, the export panel offers the same sizes under **Sizes**, a group for 
 
 A Lolly Design document that carries a `$responsive` record lays itself out for each size in the set, and a size the template does not serve is refused with the reason ([One template, any size](/info/cli-decks.html#one-template-any-size)). A document without the record needs an artboard of each size asked for.
 
+**`members`** lists the programmes, products, ranges, projects, distributions, events or campaigns that belong to the brand (up to 256 entries, 8 marks each, 200-character lines). Each entry joins a member's id, label, free-text `kind`, `state` (`current`, `planned` or `retired`), theme `selection`, `marks` by ground, `line`, `fields` and optional `communications`.
+
+```json
+"members": [
+  {
+    "id": "uplift",
+    "label": "Uplift",
+    "kind": "programme",
+    "state": "current",
+    "line": "Put AI to work in your business",
+    "selection": { "colourway": "uplift" },
+    "marks": { "light": "harbour/uplift/mark", "dark": "harbour/uplift/mark-reverse" }
+  }
+]
+```
+
+**`relations`** lists parent, endorser, funder and partner brands (up to 32 entries, 8 marks each, 200-character lines). Each mark declares the `grounds` where that mark is permitted, using `light`, `dark`, `photo` or six-digit hex colours (`#rrggbb`).
+
+```json
+"relations": [
+  {
+    "id": "shire-council",
+    "label": "Harbour Shire Council",
+    "role": "parent",
+    "marks": [
+      { "asset": "harbour/council/colour", "grounds": ["#ffffff", "#000000"] },
+      { "asset": "harbour/council/white", "grounds": ["dark", "photo"] }
+    ],
+    "line": "An initiative of",
+    "place": "after-line",
+    "communications": ["*"]
+  }
+]
+```
+
 ## Round-trip with Penpot
 
 ::: timeline
