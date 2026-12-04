@@ -48,16 +48,21 @@ function stripInterfaceLeaves(doc: Rec): Rec {
  *  the comparison always exercises both namespaces even on derived-room fixtures. */
 function withExplicitInterfaceLeaves(doc: Rec): Rec {
   const clone = structuredClone(doc) as Rec;
-  const base = isRecord(clone.base) ? clone.base : (clone.base = {});
-  const lolly = isRecord(base.lolly) ? base.lolly : (base.lolly = {});
-  const ui = isRecord(lolly.ui) ? lolly.ui : (lolly.ui = {});
+  if (!isRecord(clone.base)) clone.base = {};
+  const base = clone.base as Rec;
+  if (!isRecord(base.lolly)) base.lolly = {};
+  const lolly = base.lolly as Rec;
+  if (!isRecord(lolly.ui)) lolly.ui = {};
+  const ui = lolly.ui as Rec;
   ui.mode ??= { $type: 'string', $value: 'dark' };
   ui.depth ??= { $type: 'string', $value: 'flat' };
   for (const theme of ['light', 'dark'] as const) {
     const set = clone[theme];
     if (!isRecord(set)) continue;
-    const color = isRecord(set.color) ? set.color : (set.color = { $type: 'color' });
-    const chrome = isRecord(color.chrome) ? color.chrome : (color.chrome = {});
+    if (!isRecord(set.color)) set.color = { $type: 'color' };
+    const color = set.color as Rec;
+    if (!isRecord(color.chrome)) color.chrome = {};
+    const chrome = color.chrome as Rec;
     chrome.page ??= { $value: theme === 'dark' ? '#14171f' : '#f7f3eb' };
     chrome.accent ??= { $value: theme === 'dark' ? '#ffb547' : '#0d7f73' };
   }
@@ -82,7 +87,7 @@ async function renderAll(stateDir: string, doc: Rec, outDir: string, suffix: str
   resetOutput();
   configureOutput({ quiet: true });
   try {
-    await createNodeDesignSystem({ label: 'Harbour', tokens: doc, activate: true });
+    await createNodeDesignSystem({ label: 'Harbour', tokens: doc });
     const results = new Map<string, Buffer>();
     for (const tool of TOOLS) {
       const outputPath = join(outDir, `${tool.id}.${suffix}.svg`);

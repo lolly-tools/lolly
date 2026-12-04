@@ -165,6 +165,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `brand-schemes.ts` | Brand scheme accents. | yes | `tests/brand-schemes.test.ts` | – |
 | `brand-skill.ts` | Brand skills (plan 323): reading, admitting, mapping and exporting a brand's standards when they arrive as Agent Skills. | yes | `tests/brand-skill.test.ts` | – |
 | `brand-system.ts` | Reads portable brand vocabulary and rule records without claiming enforcement. | yes | `tests/brand-system.test.ts` | – |
+| `brand-tiers.ts` | Sponsor and partner tier definitions (plan 386 M8). | yes | indirect | – |
 | `brand-treatments.ts` | Brand-derived photo treatments + icon duo themes. | yes | `tests/brand-treatments.test.ts` | – |
 | `bridge/host-v1.ts` | Capability Bridge - v1 (re-export). | no | indirect | – |
 | `bytes.ts` | Shared byte-level primitives for the engine's binary/crypto format modules (c2pa, c2pa-verify, seal, x509, zip-crypto, pdf-crypto-r6, …). | yes | indirect | – |
@@ -580,6 +581,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `rondo-source.test.ts` | rondo-source.ts: song files, share links rondocode itself writes (made with pako, as upstream does), canonical bytes, and the ceilings on every untrusted path. | no | none | – |
 | `rondo-source.ts` | rondo-source.ts: a rondocode song as an asset's bytes. | yes | indirect | yes |
 | `rpm.ts` | RPM v4 package writer - the container half of a `.rpm`. | yes | `tests/rpm.test.ts` | – |
+| `rule-drafts.ts` | Draft rules imported from a brand document (plan 386 M4). | yes | indirect | – |
 | `runtime.ts` |  | yes | indirect | – |
 | `scorm.ts` | SCORM packaging - the pure half (plans/180 section 6). | yes | `tests/scorm.test.ts` | – |
 | `seal.ts` | SEAL (hackerfactor.com) signature verifier - pure, DOM-free (globalThis.crypto only, like c2pa-verify.ts / x509.ts). | yes | `tests/seal.test.ts` | yes |

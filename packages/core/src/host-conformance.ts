@@ -41,7 +41,7 @@ export const HOST_V1_METHODS: Record<HostApi, ApiMethods> = {
   clipboard: { required: ['writeText', 'writeImage'], optional: [] },
   export: { required: ['render', 'download', 'file', 'imprint'], optional: ['pack', 'share', 'canShare', 'checkLayout'] },
   net: { required: ['fetch'], optional: [] },
-  tokens: { required: ['get', 'colors', 'resolve', 'themes'], optional: ['list', 'active', 'snapshot', 'inspect', 'axes', 'family'] },
+  tokens: { required: ['get', 'colors', 'resolve', 'themes'], optional: ['list', 'active', 'snapshot', 'inspect', 'axes', 'family', 'rules'] },
   text: { required: ['toPath', 'preload'], optional: ['axisDefaults', 'fontUrl', 'characters', 'fontInfo', 'shapeRun', 'layoutRuns'] },
   textTools: { required: ['operations', 'run', 'highlight'], optional: [] },
   emoji: { required: ['sets', 'manifest', 'artwork', 'parseXml'], optional: ['install','dependencies','renderText','renderSvg'] },

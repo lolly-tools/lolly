@@ -551,25 +551,8 @@ async function tryFamily(family: string, style: FontStyleSlice, text: string, fa
   }
 }
 
-/**
- * Which brand type role a CSS generic (or generic-like ui- family) stands in
- * for. Pure, so the mapping is testable; the resolution itself stays in
- * resolveVectorFont. Named platform faces (Menlo, Consolas, ...) are NOT
- * mapped: naming a face is a choice, reaching a generic is a shrug.
- */
-export function genericFontRole(family: string): 'sans' | 'mono' | null {
-  switch (family.toLowerCase()) {
-    case 'monospace':
-    case 'ui-monospace':
-      return 'mono';
-    case 'sans-serif':
-    case 'system-ui':
-    case 'ui-sans-serif':
-      return 'sans';
-    default:
-      return null;
-  }
-}
+import { genericFontRole } from './export-page-face.ts';
+export { genericFontRole };
 
 /** The active brand's family stack for a type role, read from the chrome vars
  *  (tokens.css defaults; brand-vars.ts overrides them per brand). */

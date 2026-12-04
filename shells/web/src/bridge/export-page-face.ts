@@ -8,7 +8,25 @@
  * and CSS generic role stacks always return false here and stay 100% vector.
  */
 import { parseFontFamilies } from '@lolly-tools/node-shell/font-faces';
-import { genericFontRole, type VectorFont } from './font-registry.ts';
+import type { VectorFont } from './font-registry.ts';
+
+/**
+ * Which brand type role a CSS generic (or generic-like ui- family) stands in for.
+ * Kept in this pure module so the page-walk bundle never pulls in `font-registry.ts`.
+ */
+export function genericFontRole(family: string): 'sans' | 'mono' | null {
+  switch (family.toLowerCase()) {
+    case 'monospace':
+    case 'ui-monospace':
+      return 'mono';
+    case 'sans-serif':
+    case 'system-ui':
+    case 'ui-sans-serif':
+      return 'sans';
+    default:
+      return null;
+  }
+}
 
 /** Relative and absolute advance thresholds for detecting a browser-substituted face. */
 export const PAGE_FACE_REL_TOLERANCE = 0.06;
@@ -23,6 +41,7 @@ export function isUnregisteredAskedFace(fontFamilyStack: string, vf: VectorFont 
   const asked = parseFontFamilies(fontFamilyStack)[0];
   if (!asked || genericFontRole(asked) !== null) return false;
   if (!vf) return true;
+  if (vf.url.startsWith('lolly-font:')) return false;
   if (vf.reportWhy === 'no-glyph') return false;
   const resolved = vf.face?.family;
   if (resolved && resolved.toLowerCase() === asked.toLowerCase()) return false;

@@ -156,7 +156,7 @@ export function attachRequiredLineAddItem(opts: {
     btn.className = 'fc-pop-item';
     btn.setAttribute('role', 'menuitem');
     btn.dataset.pop = 'insert-required-line';
-    btn.innerHTML = `<span class="fc-pop-ico">${iconHtml}</span><span class="fc-pop-lbl">${t('Insert required line')}</span>`;
+    btn.innerHTML = `<span class="fc-pop-ic">${iconHtml}</span><span>${t('Insert required line')}</span>`;
     btn.addEventListener('click', () => {
       if (lines.length === 1) {
         insertOption(lines[0]!);

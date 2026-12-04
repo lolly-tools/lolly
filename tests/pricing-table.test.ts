@@ -418,6 +418,7 @@ test('the template reads only ids and extras the tool actually supplies', { skip
 
   const supplied = new Set<string>(manifest.inputs.map((i: { id: string }) => i.id));
   for (const key of ['error', 'ctaText', 'hasButtons', 'gridCols', 'tiers', 'rows',
+    'shapeClass', 'isStackedCards', 'refused', 'refusalReason', 'footnoteText',
     'inkColor', 'paperColor', 'accentColor', 'onAccentColor',
     'cardColor', 'edgeColor', 'mutedColor', 'tintColor', 'surfaceSpacing',
     'surfaceInk', 'surfaceGround', 'surfaceAccent', 'surfaceOnAccent',
@@ -425,8 +426,8 @@ test('the template reads only ids and extras the tool actually supplies', { skip
     'surfaceEnterSeconds', 'surfaceCurve']) supplied.add(key);
   for (const name of roots) {
     assert.ok(supplied.has(name), `template reads {{${name}}}, which no input or hook extra supplies`);
-    // `error` is the one reference that is deliberately empty on a good table.
-    if (name === 'error') continue;
+    // Optional error/refusal/footnote strings are deliberately empty on a clean default table.
+    if (name === 'error' || name === 'refusalReason' || name === 'footnoteText') continue;
     assert.notEqual(rt.getHydratedString(`{{${name}}}`), '',
       `{{${name}}} hydrates empty on the default seed`);
   }

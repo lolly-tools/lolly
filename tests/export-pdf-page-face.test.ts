@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -47,6 +47,7 @@ test('isUnregisteredAskedFace never flags registered faces, stand-ins, generics 
   assert.equal(isUnregisteredAskedFace('sans-serif', suse), false);
   assert.equal(isUnregisteredAskedFace('monospace', suse), false);
   assert.equal(isUnregisteredAskedFace('Outfit, Arabic', glyphFallback), false);
+  assert.equal(isUnregisteredAskedFace('Inter, sans-serif', { url: 'lolly-font:%7B%22family%22%3A%22Inter%22%7D' }), false);
 
   assert.equal(isUnregisteredAskedFace("'No Such Family', serif", null), true);
   assert.equal(isUnregisteredAskedFace('Georgia, Outfit', { ...outfit, reportWhy: 'no-file' }), true);

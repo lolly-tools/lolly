@@ -31,7 +31,7 @@ registerHooks({
   },
 } as Parameters<typeof registerHooks>[0]);
 
-const dom = new JSDOM('<!DOCTYPE html><body></body>', { pretendToBeVisual: true, url: 'https://lolly.test/' });
+const dom = new JSDOM('<!DOCTYPE html><body></body>', { url: 'https://lolly.test/' });
 dom.window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
 dom.window.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
 for (const k of [
@@ -43,8 +43,8 @@ for (const k of [
   const v = (dom.window as unknown as Record<string, unknown>)[k];
   if (v !== undefined) (globalThis as Record<string, unknown>)[k] = v;
 }
-globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => dom.window.requestAnimationFrame(cb)) as typeof requestAnimationFrame;
-globalThis.cancelAnimationFrame = ((h: number) => dom.window.cancelAnimationFrame(h)) as typeof cancelAnimationFrame;
+globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => Number(setTimeout(() => cb(0), 0))) as typeof requestAnimationFrame;
+globalThis.cancelAnimationFrame = ((h: number) => clearTimeout(h)) as typeof cancelAnimationFrame;
 (globalThis as Record<string, unknown>).matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} });
 (globalThis as Record<string, unknown>).ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 if (!(globalThis as Record<string, unknown>).IntersectionObserver) {
@@ -195,15 +195,16 @@ test('runtime.setCommunication updates communication, issues, and emits', async 
   assert.deepEqual(rt.communicationIssues, []);
   assert.equal(emits, initialEmits + 1);
 
+  const readIssues = () => rt.communicationIssues;
   rt.setCommunication?.('account-message');
   await settle();
   assert.equal(rt.communication, 'account-message');
-  assert.equal(rt.communicationIssues.length, 1);
-  assert.equal(rt.communicationIssues[0]?.code, 'communication.not-made');
+  assert.equal(readIssues().length, 1);
+  assert.equal(readIssues()[0]?.code, 'communication.not-made');
 
   rt.setCommunication?.('unknown-kind');
   await settle();
-  assert.equal(rt.communicationIssues[0]?.code, 'communication.unknown');
+  assert.equal(readIssues()[0]?.code, 'communication.unknown');
 
   rt.setCommunication?.(null);
   await settle();
@@ -377,7 +378,7 @@ test('design-required-line inserts a compliant text layer and Share with rules r
   attachRequiredLineAddItem({
     popover,
     anchor,
-    host: { tokens: { raw: async () => HARBOUR_DOC } },
+    host: { tokens: { raw: async () => HARBOUR_DOC } } as unknown as Pick<HostV1, 'tokens'>,
     communication: 'service-notice',
     iconHtml: '<svg></svg>',
     getBoxes: () => [frame],

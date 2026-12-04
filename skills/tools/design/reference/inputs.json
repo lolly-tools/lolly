@@ -2863,6 +2863,14 @@
             "label": "Down"
           }
         ]
+      },
+      {
+        "id": "line",
+        "type": "text",
+        "label": "Required line",
+        "default": "",
+        "showFor": [],
+        "help": "The required-line rule id carried by this text layer. Appended to preserve compact URL field positions."
       }
     ],
     "default": [

@@ -87,8 +87,7 @@
   gap: 8px;
 }
 .pt-stack-card.pt-on {
-  border-color: var(--pt-accent);
-  background: var(--pt-tint);
+  background: var(--pt-tint, #e6edfb);
 }
 .pt-stack-head { display: flex; flex-direction: column; gap: 4px; }
 .pt-stack-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -97,8 +96,8 @@
   padding-top: 6px; border-top: 1px solid var(--pt-edge, rgba(0, 0, 0, 0.16));
   font-size: max(12px, 1.8cqmin);
 }
-.pt-stack-feat { color: var(--pt-muted); }
-.pt-stack-val { font-weight: 600; color: var(--pt-ink); text-align: right; }
+.pt-stack-feat { color: var(--pt-muted, #5c6a72); }
+.pt-stack-val { font-weight: 600; color: var(--pt-ink, #17232b); text-align: right; }
 
 /* One grid for the whole sheet: header row, button row, then a row per
    feature. Cells are emitted in row order, so a plan column stays aligned with

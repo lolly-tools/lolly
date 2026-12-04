@@ -386,7 +386,7 @@
     "label": "Accent",
     "type": "color",
     "group": "Look",
-    "default": "{color.semantic.primary}",
+    "default": "{color.semantic.secondary}",
     "help": "Accent rule, tag and monogram panel."
   },
   {
@@ -400,16 +400,16 @@
         "label": "Brand tint"
       },
       {
-        "value": "surface",
-        "label": "Surface"
-      },
-      {
         "value": "lead",
         "label": "Lead colour"
       },
       {
         "value": "ink",
         "label": "Ink"
+      },
+      {
+        "value": "surface",
+        "label": "Surface"
       }
     ],
     "help": "Follows the active design system and colourway. Surface uses your background and text colours.",

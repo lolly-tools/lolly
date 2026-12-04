@@ -312,8 +312,8 @@
           "bytes": 2224
         },
         "reference/inputs.json": {
-          "sha256": "e95551af6705b43facc1c62468f6524a89264de54b2bf1f04bea78c9706b35b7",
-          "bytes": 9624
+          "sha256": "b14bdeb7c9dae9540225cb4ee5bf147f466d2d5084bd7c62a932eaf0d6668043",
+          "bytes": 9626
         },
         "reference/examples.json": {
           "sha256": "d6d200c7fe28dac2b035213c143d3f6745f08b5c01e105633122c2ba3c9e438c",
@@ -612,8 +612,8 @@
           "bytes": 1088
         },
         "reference/inputs.json": {
-          "sha256": "e97098b1145e14f96d5745095a037d7a712431f92c2c5c645153ff2fbc88502c",
-          "bytes": 86634
+          "sha256": "449a74190de37299a72754b4d8d8fadb392bf25f9def6f22a2e55b568f1bf117",
+          "bytes": 86899
         },
         "reference/examples.json": {
           "sha256": "67a30a640dd968188a19806c339d7274747807aa6536217a7f31dca6d695f101",

@@ -1,4 +1,4 @@
-/* Multi-brand radius and balanced heading overrides for Wayfinding Signage. */
+/* Multi-brand radius and balanced heading overrides for Signage. */
 .way {
   border-radius: var(--brand-radius, 2.4cqmin);
 }
@@ -9,4 +9,44 @@
 .way-heading {
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+.way-split:not(.way-split--row) {
+  justify-content: center;
+  gap: calc(var(--gap, 16px) * 1.35);
+}
+.way-split:not(.way-split--row) > .way-split-lead {
+  align-items: center;
+  gap: calc(var(--gap, 16px) * 0.85);
+}
+.way-split:not(.way-split--row) > .way-split-main {
+  flex: none;
+}
+.way-shape-tall[data-kind="safety-notice"] .way-notice-text,
+.way-shape-square[data-kind="safety-notice"] .way-notice-text,
+.way-shape-tall[data-kind="notice"] .way-notice-text,
+.way-shape-square[data-kind="notice"] .way-notice-text,
+.way-shape-tall[data-kind="promotion"] .way-notice-text,
+.way-shape-square[data-kind="promotion"] .way-notice-text,
+.way-shape-tall .way-code,
+.way-shape-square .way-code,
+.way-shape-tall .way-detail,
+.way-shape-square .way-detail {
+  text-align: center;
+  text-wrap: balance;
+}
+.way-shape-tall[data-kind="price"] .way-split-main,
+.way-shape-square[data-kind="price"] .way-split-main,
+.way-shape-tall[data-kind="promotion"] .way-split-main,
+.way-shape-square[data-kind="promotion"] .way-split-main {
+  align-items: center;
+  text-align: center;
+}
+.way-shape-tall[data-kind="promotion"] .way-tag,
+.way-shape-square[data-kind="promotion"] .way-tag {
+  align-self: center;
+}
+.way-shape-tall .way-legal,
+.way-shape-square .way-legal {
+  width: 100%;
+  text-align: center;
 }

@@ -1300,4 +1300,5 @@ are timing. Generated from the `boxes` block.
 | `textStrokeAlign` | - | select | `""` | Text outline position | `""`, `"center"` |
 | `tileW` | - | number | 0 | Tile width | - |
 | `tileAxis` | - | select | `""` | Tile direction | `""`, `"x"`, `"y"` |
+| `line` | - | text | `""` | Required line | - |
 <!-- /GEN:design-boxes -->

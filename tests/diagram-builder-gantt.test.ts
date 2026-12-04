@@ -222,10 +222,9 @@ test('a unitless gantt renders byte for byte what it rendered before dates exist
   const svg = await render({ nodes: UNITLESS, ganttUnit: 'wk' });
   const hash = createHash('sha256').update(svg).digest('hex').slice(0, 32);
   if (RECORD) console.log('unitless gantt hash:', hash);
-  // Re-recorded 2026-09-10: concrete resolved brand fonts now travel in SVG
-  // attributes as well as CSS, fixing CLI outlining. The geometry assertions
-  // below continue to pin the unitless layout.
-  assert.equal(hash, 'f95f75c7e66421dbc5ce1be967439462',
+  // Re-recorded 2026-12-04: neutral tokenless fallback palette (plan 378 M6).
+  // The geometry assertions below continue to pin the unitless layout.
+  assert.equal(hash, '36813cfd2ecbcce469018ed165d428d9',
     'the unitless bars moved - dates are additive, so this only changes deliberately');
 
   // Readable companions to the hash, so a break says WHAT moved.

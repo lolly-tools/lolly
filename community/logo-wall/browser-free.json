@@ -3,7 +3,7 @@
   "tool": {
     "id": "logo-wall",
     "version": "1.12.0",
-    "digest": "8516e71e1fe5e6d80969befb92eab41298850bc243c3edb53e5d24b18b77b00d"
+    "digest": "a49fcea2687852a8d0c9c82d6b90f5273183c716ae728d758852d4fc9e3c6f93"
   },
   "verdict": "resvg",
   "measured": {
@@ -12,7 +12,7 @@
     "webShell": "18f692238787b127968135704ec00186c6b4f9c4",
     "renderers": {
       "resvg": "2.6.2",
-      "engine": "1.405.0",
+      "engine": "1.406.0",
       "chromium": "153.0.8010.12"
     },
     "bands": {
