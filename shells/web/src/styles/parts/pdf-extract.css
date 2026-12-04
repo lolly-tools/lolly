@@ -90,6 +90,20 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch;
 }
 .pdfx-sum { font-size: calc(0.85rem * var(--a11y-fs)); opacity: 0.72; }
+.pdfx-range {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+  font-size: calc(0.85rem * var(--a11y-fs));
+}
+.pdfx-range-label,
+.pdfx-range-sep,
+.pdfx-range-of { opacity: 0.78; }
+.pdfx-range-field input {
+  width: 4.25rem; padding: 0.25rem 0.4rem;
+  border: 1px solid var(--line, currentColor);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-2, transparent);
+  color: inherit; font: inherit; font-variant-numeric: tabular-nums;
+}
 .pdfx-bar-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
 /* ─── hidden-text (failed redaction) alert ──────────────────────────────────── */

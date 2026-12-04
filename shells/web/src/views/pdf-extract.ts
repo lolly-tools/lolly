@@ -54,6 +54,10 @@ import type { UnpackHandle } from './unpack-open.ts';
 import { firstMarks, readMoreMarks, vectorFileName, vectorKind, vectorsMarkup, type MarksWindow } from './pdf-extract-marks.ts';
 import { fontsPanelMarkup, hiddenNoticeMarkup, palettePanelMarkup } from './pdf-extract-panels.ts';
 import { canEditDesignSystem, countHandoffColors, handoffButtonLabel, sendUnpackToStudio } from './pdf-extract-handoff.ts';
+import {
+  DEFAULT_UNPACK_WINDOW, MAX_UNPACK_SPAN, defaultPageRange, normalizePageRange,
+  pageIndicesForRange, pageRangeMarkup, type PageRange,
+} from './pdf-extract-range.ts';
 
 /** Beyond this a page-by-page reconstruction stops being interactive. */
 const MAX_PAGES = 400;
@@ -67,9 +71,15 @@ interface Extracted {
   /** Document title metadata when present, offered as a design-system name. */
   title?: string;
   pages: PageText[];
-  /** Pages/slides this container holds (capped at MAX_PAGES) - the count art and
+  /** Pages/slides in the active page range - the count art and
    *  the page strip are built from, so a no-text file still shows its pictures. */
   pageCount: number;
+  /** Total pages/slides in the open document. */
+  totalPages: number;
+  /** Inclusive 1-based page range currently read (plan 380 M3). */
+  pageRange: PageRange;
+  /** Zero-based document page indices matching `pages` and the page strip. */
+  pageIndices: number[];
   /** Whether the handle offered a text pass at all. False for a container whose
    *  reader has no words to give (a deck's slide renderer today) - the Text panel
    *  then says so plainly instead of presenting an empty column as "no text". */
@@ -156,25 +166,25 @@ const pageArtMarkup = (index: number): string =>
  * (views/pdf-extract-ocr.ts) and the page fills in with the words once read. A
  * document that is all scans leaves it to the bar's Read scanned pages.
  */
-function scanLineMarkup(index: number, canRead: boolean, perPage: boolean): string {
+function scanLineMarkup(slotIndex: number, pageIndex: number, canRead: boolean, perPage: boolean): string {
   return `
-          <div class="pdfx-scan" data-scan-line="${index}">
+          <div class="pdfx-scan" data-scan-line="${slotIndex}">
             <span class="pdfx-scan-icon" aria-hidden="true">${icon('camera', { size: 20 })}</span>
             <span data-scan-msg>${canRead
     ? t('This page is a picture of text, so there are no words to copy yet.')
     : t('This page is a picture of text, and text recognition is not available here.')}</span>
-            ${canRead && perPage ? `<button type="button" class="btn pdfx-scan-read" data-read-scan="${index}" aria-label="${escape(tRaw('Read the text on page {n}', { n: index + 1 }))}">${t('Read the text')}</button>` : ''}
+            ${canRead && perPage ? `<button type="button" class="btn pdfx-scan-read" data-read-scan="${slotIndex}" aria-label="${escape(tRaw('Read the text on page {n}', { n: pageIndex + 1 }))}">${t('Read the text')}</button>` : ''}
           </div>`;
 }
 
-function pageMarkup(p: PageText, index: number, canRead = false, perPage = true): string {
+function pageMarkup(p: PageText, slotIndex: number, pageIndex: number, canRead = false, perPage = true): string {
   if (p.scanned) {
     return `
-      <section class="pdfx-page pdfx-page--scan" data-page="${index}">
-        <h3 class="pdfx-page-n">${t('Page {n}', { n: index + 1 })}</h3>
+      <section class="pdfx-page pdfx-page--scan" data-page="${pageIndex}">
+        <h3 class="pdfx-page-n">${t('Page {n}', { n: pageIndex + 1 })}</h3>
         <div class="pdfx-page-cols">
-          ${scanLineMarkup(index, canRead, perPage)}
-          ${pageArtMarkup(index)}
+          ${scanLineMarkup(slotIndex, pageIndex, canRead, perPage)}
+          ${pageArtMarkup(pageIndex)}
         </div>
       </section>`;
   }
@@ -183,11 +193,11 @@ function pageMarkup(p: PageText, index: number, canRead = false, perPage = true)
       ? t('This page contains text whose font encoding could not be decoded.')
       : t('No text on this page.');
     return `
-      <section class="pdfx-page pdfx-page--empty" data-page="${index}">
-        <h3 class="pdfx-page-n">${t('Page {n}', { n: index + 1 })}</h3>
+      <section class="pdfx-page pdfx-page--empty" data-page="${pageIndex}">
+        <h3 class="pdfx-page-n">${t('Page {n}', { n: pageIndex + 1 })}</h3>
         <div class="pdfx-page-cols">
           <p class="pdfx-empty">${emptyMsg}</p>
-          ${pageArtMarkup(index)}
+          ${pageArtMarkup(pageIndex)}
         </div>
       </section>`;
   }
@@ -209,15 +219,15 @@ function pageMarkup(p: PageText, index: number, canRead = false, perPage = true)
   if (p.undecodable) notes.push(t('{n} undecodable runs left out', { n: p.undecodable }));
 
   return `
-    <section class="pdfx-page" data-page="${index}">
+    <section class="pdfx-page" data-page="${pageIndex}">
       <h3 class="pdfx-page-n">
-        ${t('Page {n}', { n: index + 1 })}
+        ${t('Page {n}', { n: pageIndex + 1 })}
         <span class="pdfx-page-meta">${escape(nWords(wordCount(p)))}${notes.length ? ` · ${escape(notes.join(' · '))}` : ''}</span>
-        <button type="button" class="btn btn--ghost pdfx-page-copy" data-copy-page="${index}">${t('Copy')}</button>
+        <button type="button" class="btn btn--ghost pdfx-page-copy" data-copy-page="${slotIndex}">${t('Copy')}</button>
       </h3>
       <div class="pdfx-page-cols">
         <div class="pdfx-page-body">${body}</div>
-        ${pageArtMarkup(index)}
+        ${pageArtMarkup(pageIndex)}
       </div>
     </section>`;
 }
@@ -231,13 +241,13 @@ function pageMarkup(p: PageText, index: number, canRead = false, perPage = true)
  * button carrying `.is-current` follows the scroll position. Not rendered for a
  * single page - one thumbnail is not navigation.
  */
-function thumbsMarkup(count: number): string {
-  if (count < 2) return '';
-  const thumbs = Array.from({ length: count }, (_, i) => `
-    <button type="button" class="pdfx-thumb${i ? '' : ' is-current'}" data-goto="${i}"
-      aria-label="${escape(t('Page {n}', { n: i + 1 }))}">
-      <span class="pdfx-thumb-art" data-thumb-art="${i}" aria-hidden="true"></span>
-      <span class="pdfx-thumb-n">${i + 1}</span>
+function thumbsMarkup(pageIndices: readonly number[]): string {
+  if (pageIndices.length < 2) return '';
+  const thumbs = pageIndices.map((pageIndex, slot) => `
+    <button type="button" class="pdfx-thumb${slot ? '' : ' is-current'}" data-goto="${pageIndex}"
+      aria-label="${escape(t('Page {n}', { n: pageIndex + 1 }))}">
+      <span class="pdfx-thumb-art" data-thumb-art="${pageIndex}" aria-hidden="true"></span>
+      <span class="pdfx-thumb-n">${pageIndex + 1}</span>
     </button>`).join('');
   return `<nav class="pdfx-thumbs" data-thumbs aria-label="${escape(t('Pages'))}">${thumbs}</nav>`;
 }
@@ -320,12 +330,12 @@ function attachmentsMarkup(x: Extracted): string {
  * holds no words. Each `.pdfx-page` carries `data-page` so the strip and the
  * current-page highlight wire up exactly as they do for a text document.
  */
-function artOnlyPagesMarkup(count: number): string {
+function artOnlyPagesMarkup(pageIndices: readonly number[]): string {
   const note = `<p class="pdfx-note">${t('This file type has no extractable text here yet.')}</p>`;
-  const secs = Array.from({ length: count }, (_, i) => `
-    <section class="pdfx-page pdfx-page--art" data-page="${i}">
-      <h3 class="pdfx-page-n">${t('Page {n}', { n: i + 1 })}</h3>
-      <div class="pdfx-page-cols">${pageArtMarkup(i)}</div>
+  const secs = pageIndices.map((pageIndex) => `
+    <section class="pdfx-page pdfx-page--art" data-page="${pageIndex}">
+      <h3 class="pdfx-page-n">${t('Page {n}', { n: pageIndex + 1 })}</h3>
+      <div class="pdfx-page-cols">${pageArtMarkup(pageIndex)}</div>
     </section>`).join('');
   return note + secs;
 }
@@ -337,7 +347,10 @@ function artOnlyPagesMarkup(count: number): string {
 function summaryText(x: Extracted): string {
   const words = x.pages.reduce((a, p) => a + wordCount(p), 0);
   const scans = x.pages.filter((p) => p.scanned).length;
-  const summary: string[] = [nPages(x.pageCount)];
+  const pageLabel = x.totalPages > x.pageCount
+    ? t('Pages {from} to {to} of {total}', { from: x.pageRange.from, to: x.pageRange.to, total: x.totalPages })
+    : nPages(x.pageCount);
+  const summary: string[] = [pageLabel];
   if (x.textSupported) summary.push(nWords(words));
   if (scans) summary.push(t('{n} scanned', { n: scans }));
   return summary.join(' · ');
@@ -385,6 +398,7 @@ function resultMarkup(x: Extracted, canRead = false): string {
           <strong class="pdfx-file">${escape(x.fileName)}</strong>
           <span class="pdfx-sum">${escape(summaryText(x))}</span>
         </div>
+        ${pageRangeMarkup(x.pageRange, x.totalPages)}
         <div class="pdfx-bar-actions">
           ${canRead && scans ? `<button type="button" class="btn" data-act="read-scans">${t('Read scanned pages')}</button>` : ''}
           ${studio ? `<button type="button" class="btn" data-act="studio">${escape(handoffButtonLabel(pickedMarks, pickedColors))}</button>` : ''}
@@ -412,7 +426,7 @@ function resultMarkup(x: Extracted, canRead = false): string {
       </div>
 
       <div class="pdfx-pages pdfx-panel" data-panel="text">
-        ${x.textSupported ? x.pages.map((p, i) => pageMarkup(p, i, canRead, !allScans)).join('') : artOnlyPagesMarkup(x.pageCount)}
+        ${x.textSupported ? x.pages.map((p, i) => pageMarkup(p, i, x.pageIndices[i] ?? i, canRead, !allScans)).join('') : artOnlyPagesMarkup(x.pageIndices)}
       </div>
       ${palettePanelMarkup(x.swatches, x.palette, x.pickedSwatches, x.canEditSystem)}
       ${vectorsMarkup(x.vectors, 'mark', keepPreview, x.marks, { canEditSystem: x.canEditSystem, pickedMarks: x.pickedMarks })}
@@ -420,7 +434,7 @@ function resultMarkup(x: Extracted, canRead = false): string {
       ${imagesMarkup(x)}
       ${fontsPanelMarkup(x.fonts, x.canEditSystem)}
       ${attachmentsMarkup(x)}
-      ${thumbsMarkup(x.pageCount)}
+      ${thumbsMarkup(x.pageIndices)}
     </div>`;
 }
 
@@ -595,7 +609,8 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     if (thumbIo) observers.push(thumbIo);
 
     if (strip) {
-      const pageCount = out.querySelectorAll('.pdfx-page').length;
+      const pageEls = [...out.querySelectorAll<HTMLElement>('.pdfx-page')];
+      const lastPageIndex = Number(pageEls[pageEls.length - 1]?.dataset.page ?? 0);
       let lastCur = -1;
       const setCurrent = (cur: number): void => {
         if (cur === lastCur) return;
@@ -626,7 +641,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
         // At the bottom of the scroller the reader is on the LAST page, even
         // when it is too short to ever reach the middle band - without this its
         // thumb can never light and clicking it appears to do nothing.
-        if (atEnd()) { setCurrent(pageCount - 1); return; }
+        if (atEnd()) { setCurrent(lastPageIndex); return; }
         if (visible.size) setCurrent(Math.min(...visible));
       };
 
@@ -712,26 +727,41 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
       return;
     }
 
-    const total = handle.pageCount;
-    const count = Math.min(total, MAX_PAGES);
+    await readRange(handle, file.name, defaultPageRange(handle.pageCount, DEFAULT_UNPACK_WINDOW), {
+      generation, busyCount, ...(assetId ? { assetId } : {}), tab: 'text', playLand: true,
+    });
+  }
+
+  async function readRange(
+    handle: UnpackHandle,
+    fileName: string,
+    range: PageRange,
+    opts: { generation: number; busyCount: HTMLElement | null; assetId?: string; tab: string; playLand?: boolean },
+  ): Promise<void> {
+    const stale = (): boolean => !active || opts.generation !== readGeneration;
+    const total = Math.max(1, handle.pageCount);
+    const normalized = normalizePageRange(range.from, range.to, total, Math.min(MAX_PAGES, MAX_UNPACK_SPAN));
+    const pageIndices = pageIndicesForRange(normalized);
+    const count = pageIndices.length;
     // A handle without a text pass (a slide deck today) still opens: its pictures
     // render from the SVG pass and the Text panel says so plainly, instead of the
     // hard failure this used to be.
     const textSupported = typeof handle.pageToText === 'function';
     const pages: PageText[] = [];
-    for (let i = 0; textSupported && i < count; i++) {
+    for (let slot = 0; textSupported && slot < count; slot++) {
+      const pageIndex = pageIndices[slot]!;
       try {
-        pages.push(handle.pageToText!(i));
+        pages.push(handle.pageToText!(pageIndex));
       } catch (err) {
         // One unreadable page must not cost the other 200. It reports as empty,
         // which is what the reader sees anyway.
-        host.log('warn', 'pdf-extract: page failed', { page: i, error: (err as Error)?.message });
+        host.log('warn', 'pdf-extract: page failed', { page: pageIndex, error: (err as Error)?.message });
         pages.push({ blocks: [], text: '', markdown: '', columns: 1, scanned: false, rotated: 0, order: 'geometric' });
       }
       // Yield between pages so a long document keeps the view responsive and the
       // busy line stays painted - and repaint the count while we are there.
-      if (i % 8 === 7) {
-        if (busyCount) busyCount.textContent = t('{done} of {total}', { done: i + 1, total: count });
+      if (slot % 8 === 7) {
+        if (opts.busyCount) opts.busyCount.textContent = t('{done} of {total}', { done: slot + 1, total: count });
         await new Promise((r) => setTimeout(r, 0));
         if (stale()) return;
       }
@@ -741,7 +771,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     // so it costs almost nothing here - and it is the finding most worth having.
     let hidden: HiddenTextFinding[] = [];
     try {
-      hidden = handle.findHiddenText?.({ maxPages: count })?.findings ?? [];
+      hidden = handle.findHiddenText?.({ pages: pageIndices })?.findings ?? [];
     } catch (err) {
       host.log('warn', 'pdf-extract: hidden-text scan failed', { error: (err as Error)?.message });
     }
@@ -749,14 +779,14 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     // Assets. Each pass is independently guarded - a document with an
     // unwalkable font table should still hand over its images.
     let fonts: EmbeddedFont[] = [];
-    try { fonts = handle.listFontFamilies?.({ maxPages: count }) ?? handle.listFonts?.() ?? []; }
+    try { fonts = handle.listFontFamilies?.({ pages: pageIndices }) ?? handle.listFonts?.() ?? []; }
     catch (err) { host.log('warn', 'pdf-extract: font scan failed', { error: (err as Error)?.message }); }
 
     let images: EmbeddedImage[] = [];
     let imagesSkipped = 0;
     let imagesSkippedFilters: string[] = [];
     try {
-      const scan = await handle.listImages?.();
+      const scan = await handle.listImages?.({ pages: pageIndices });
       images = scan?.images ?? [];
       imagesSkipped = scan?.skipped ?? 0;
       imagesSkippedFilters = scan?.skippedFilters ?? [];
@@ -765,9 +795,9 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     let vectors: ExtractedVector[] = [];
     let marks: MarksWindow | null = null;
     try {
-      const listing = await firstMarks(handle, Math.min(count, 40));
+      const listing = await firstMarks(handle, pageIndices);
       if (listing) ({ vectors, marks } = listing);
-      else vectors = await handle.listVectors?.({ maxPages: Math.min(count, 40) }) ?? [];
+      else vectors = await handle.listVectors?.({ pages: pageIndices }) ?? [];
     } catch (err) { host.log('warn', 'pdf-extract: vector scan failed', { error: (err as Error)?.message }); }
 
     let attachments: EmbeddedAttachment[] = [];
@@ -775,7 +805,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     catch (err) { host.log('warn', 'pdf-extract: attachment scan failed', { error: (err as Error)?.message }); }
 
     let swatches: ColorSwatch[] = [];
-    try { swatches = handle.listSwatches?.({ maxPages: Math.min(count, 40) }) ?? []; }
+    try { swatches = handle.listSwatches?.({ pages: pageIndices }) ?? []; }
     catch (err) { host.log('warn', 'pdf-extract: swatch scan failed', { error: (err as Error)?.message }); }
 
     let palette: string[] = [];
@@ -790,16 +820,17 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     vectors.forEach((v, i) => { if (vectorKind(v) === 'mark') pickedMarks.add(i); });
     const pickedSwatches = new Set<number>(swatches.map((_, i) => i));
     current = {
-      fileName: file.name, ...(assetId ? { assetId } : {}), title: handle.title, pages, pageCount: count, textSupported,
-      truncated: Math.max(0, total - count), hidden, swatches, palette,
+      fileName, ...(opts.assetId ? { assetId: opts.assetId } : {}), title: handle.title,
+      pages, pageCount: count, totalPages: total, pageRange: normalized, pageIndices, textSupported,
+      truncated: 0, hidden, swatches, palette,
       fonts, images, imagesSkipped, imagesSkippedFilters, attachments, vectors, marks,
       pickedMarks, pickedSwatches, canEditSystem,
     };
     curHandle = handle;
     artPromises = new Map();
     drop.hidden = true;
-    paint('text');
-    playSfx('land');
+    paint(opts.tab);
+    if (opts.playLand) playSfx('land');
   }
 
   /** Draw the report for `current` and open `tab`. */
@@ -862,7 +893,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
       const outcome = await readScannedPages(todo, {
         ensure: async (reason) => (await import('../lib/model-offer.ts')).ensureModel('ocr', { reason }),
         frame: async (i) => {
-          const page = await h.pageToSvg(i);
+          const page = await h.pageToSvg(x.pageIndices[i] ?? i);
           if (page.elementCount === 0) return null;
           const { svgToOcrFrame } = await import('./doc-read.ts');
           return svgToOcrFrame(page.svg, page.width, page.height);
@@ -895,7 +926,8 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
 
   /** Paint one read page into the report, keeping its already-rendered picture. */
   function showReadPage(x: Extracted, i: number, page: PageText | null): void {
-    const section = out.querySelector<HTMLElement>(`.pdfx-page[data-page="${i}"]`);
+    const pageIndex = x.pageIndices[i] ?? i;
+    const section = out.querySelector<HTMLElement>(`.pdfx-page[data-page="${pageIndex}"]`);
     if (!page) {
       const msg = section?.querySelector<HTMLElement>('[data-scan-msg]');
       if (msg) msg.textContent = t('No readable text was found in this picture.');
@@ -1196,6 +1228,23 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
   function saveBytes(bytes: Uint8Array, filename: string, mime: string): void {
     void host.export.download(new Blob([bytes as BlobPart], { type: mime }), filename);
   }
+
+  out.addEventListener('submit', (e) => {
+    const form = (e.target as HTMLElement).closest<HTMLFormElement>('[data-page-range]');
+    if (!form || !current || !curHandle) return;
+    e.preventDefault();
+    const fromVal = form.querySelector<HTMLInputElement>('input[name="from"]')?.value;
+    const toVal = form.querySelector<HTMLInputElement>('input[name="to"]')?.value;
+    const next = normalizePageRange(fromVal, toVal, current.totalPages, Math.min(MAX_PAGES, MAX_UNPACK_SPAN));
+    if (next.from === current.pageRange.from && next.to === current.pageRange.to) return;
+    const activeTab = out.querySelector<HTMLElement>('.pdfx-tab.is-active')?.dataset.tab ?? 'text';
+    const generation = ++readGeneration;
+    const btn = form.querySelector<HTMLButtonElement>('[data-act="apply-range"]');
+    if (btn) { setBusy(btn, true); btn.textContent = t('Reading…'); }
+    void readRange(curHandle, current.fileName, next, {
+      generation, busyCount: null, ...(current.assetId ? { assetId: current.assetId } : {}), tab: activeTab,
+    });
+  });
 
   out.addEventListener('click', (e) => {
     const el = e.target as HTMLElement;

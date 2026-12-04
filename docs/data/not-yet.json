@@ -189,20 +189,6 @@
       "review": "shells/web/src/lib/brand-logos.ts uploads logo bytes into a system-owned asset and stores that id, without a library source binding."
     },
     {
-      "id": "unpack-page-range",
-      "page": "onboard-a-brand",
-      "sentence": "Unpack has no page range of its own.",
-      "retiredBy": [
-        "plan 380 M3"
-      ],
-      "shipped": false,
-      "stillTrue": {
-        "file": "shells/web/src/views/pdf-extract.ts",
-        "has": "vectors = await handle.listVectors?.({ maxPages: Math.min(count, 40) }) ?? [];"
-      },
-      "review": "shells/web/src/views/pdf-extract.ts always requests vectors from the first pages, capped at 40, without a range control."
-    },
-    {
       "id": "tool-defaults-and-size-sets-control",
       "page": "design-tokens",
       "sentence": "the app sets one tool default, the colour treatment, with **Tools start on** in the Colours room. No control sets the others, or writes a size set.",

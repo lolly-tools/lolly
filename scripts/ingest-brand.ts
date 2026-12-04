@@ -617,8 +617,8 @@ hand-edit and bump the asset version in \`catalog/assets/index.json\`.
    \`node scripts/build-catalog-index.ts --profile=${args.name} && node scripts/validate-catalog.ts --profile=${args.name}\`
    (\`--activate\` does both).
 3. Grow the pack: brand tools under \`${args.out}/tools/\` (append that path to
-   the profile's \`tools\` roots), fonts under \`catalog/fonts/\`, previews via
-   \`pnpm run previews\`.
+   the profile's \`tools\` roots), fonts under \`catalog/fonts/\`, gallery covers via
+   \`pnpm run build:gallery-covers --profile=${args.name}\`.
 `);
 
   const published_ = published.versions.length
@@ -725,6 +725,7 @@ async function main(): Promise<void> {
   await ingestPackFonts(resolve(ROOT, args.out), args.ns, args.fonts);
   if (args.register) registerProfile(args);
   if (args.activate) activateProfile(args.name);
+  console.log(`  bake gallery covers with: pnpm run build:gallery-covers --profile=${args.name}`);
 }
 
 main().catch(error => fail(error instanceof Error ? error.message : String(error)));

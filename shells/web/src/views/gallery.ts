@@ -39,7 +39,8 @@ import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, 
 import { cardMarkup, catLabel, fmtLabel, galleryExampleLooks, statusLabel, viewCardMarkup, viewFavKey, type SavedEntry } from './gallery-tiles.ts';
 import { registerGalleryUpgrader, upgradeMountedGallery } from './gallery-upgrade.ts';
 export { upgradeMountedGallery };
-import { matchesGalleryFilter } from './gallery-filter.ts';
+import { compareGalleryTools, matchesGalleryFilter } from './gallery-filter.ts';
+import { getPackMeta } from '../lib/pack-store.ts';
 import { pinTool, unpinTool, pinnedToolIds, pinnedRenderLayouts } from '../lib/offline-pins.ts';
 import { getInjectedTools } from '../lib/injected-tools.ts';
 import { LEAD_TOOL_ORDER } from '../lib/lead-tools.ts';
@@ -103,6 +104,7 @@ export interface GalleryTool {
   en?: { name?: string; description?: string };
   version?: string;
   status?: string;
+  packOwned?: boolean;
   category?: string;
   capabilities?: readonly string[];
   privacy?: string;
@@ -1424,36 +1426,15 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // self-scrolling cards read as noise, and reduced-motion users already had
   // the static behaviour this makes universal.
 
-  const byName = (a: GalleryTool, b: GalleryTool) =>
-    a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
   const primaryFmt = (t: GalleryTool) =>
     (t.exportable !== false && Array.isArray(t.formats) && t.formats.length) ? fmtLabel(t.formats[0]!) : '';
+  const packToolIds = new Set(getPackMeta()?.toolIds ?? []);
 
   // Compare two filtered tools by the active sort. Every sort falls back to name so
   // the order is fully stable (ties never reshuffle between renders).
-  function sortCompare(a: GalleryTool, b: GalleryTool): number {
-    const r = ((): number => {
-      switch (sortKey) {
-        case 'az': return byName(a, b);
-        case 'za': return byName(b, a);
-        case 'recent': {
-          // Pinned leads first (LEAD_TOOL_ORDER), then newest-appended first.
-          const la = leadRank.get(a.id) ?? -1, lb = leadRank.get(b.id) ?? -1;
-          if (la !== lb) return la < 0 ? 1 : lb < 0 ? -1 : la - lb;
-          return (orderById.get(b.id)! - orderById.get(a.id)!) || byName(a, b);
-        }
-        case 'category': return (categoryRank(a.category ?? 'other') - categoryRank(b.category ?? 'other')) || byName(a, b);
-        case 'format': {
-          const fa = primaryFmt(a), fb = primaryFmt(b);
-          if (fa !== fb) { if (!fa) return 1; if (!fb) return -1; return fa.localeCompare(fb); } // formatless (transforms) last
-          return byName(a, b);
-        }
-        default: return byName(a, b);
-      }
-    })();
-    // 'asc' flips the whole order (tiebreaker included) so the last results lead.
-    return sortDir === 'asc' ? -r : r;
-  }
+  const sortCompare = (a: GalleryTool, b: GalleryTool): number => compareGalleryTools(a, b, {
+    sortKey, sortDir, leadRank, orderById, categoryRank, primaryFmt, packToolIds,
+  });
 
   // The stable, full tile set: every tool that could ever show in the grid (feature
   // flags hide whole categories). Utilities live in the bottom strip in the default

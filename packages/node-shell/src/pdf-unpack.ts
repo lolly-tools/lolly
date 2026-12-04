@@ -517,7 +517,7 @@ export interface PdfHandle {
    * caller can say "the first N pages" rather than implying the whole file was
    * checked. Optional for the same reason as `pageToText`.
    */
-  findHiddenText?(opts?: { maxPages?: number; minCoverage?: number }): { findings: HiddenTextFinding[]; scanned: number };
+  findHiddenText?(opts?: { pages?: readonly number[]; maxPages?: number; minCoverage?: number }): { findings: HiddenTextFinding[]; scanned: number };
   /**
    * Every font PROGRAM the document embeds, deduped.
    *
@@ -636,12 +636,11 @@ export function makeHandle(doc: PDFDocument, codec: PdfUnpackCodec): PdfHandle {
     listAttachments(): EmbeddedAttachment[] {
       return collectAttachments(doc);
     },
-    findHiddenText({ maxPages, minCoverage }: { maxPages?: number; minCoverage?: number } = {}):
+    findHiddenText({ pages, maxPages, minCoverage }: { pages?: readonly number[]; maxPages?: number; minCoverage?: number } = {}):
       { findings: HiddenTextFinding[]; scanned: number } {
-      const total = doc.getPageCount();
-      const scanned = Math.max(0, Math.min(total, maxPages ?? total));
+      const target = markPages(doc.getPageCount(), { pages, maxPages });
       const findings: HiddenTextFinding[] = [];
-      for (let i = 0; i < scanned; i++) {
+      for (const i of target) {
         try {
           // Straight from the interpreter and NOT reordered - the check reads
           // "painted after" from array position, so a sorted list would be wrong.
@@ -649,7 +648,7 @@ export function makeHandle(doc: PDFDocument, codec: PdfUnpackCodec): PdfHandle {
           for (const f of engineFindHiddenText(nodes, { minCoverage })) findings.push({ ...f, page: i });
         } catch { /* one unreadable page must not cost the rest of the scan */ }
       }
-      return { findings, scanned };
+      return { findings, scanned: target.length };
     },
     async pageToSvg(index: number, { warn = () => {}, resolveImage, outlineText, rasterFallback = true, cull, idPrefix, dedupePaths, draw }: PdfPageSvgOpts = {}): Promise<PdfPageSvg> {
       const ckey = `${index}|${cull ? `${cull.x},${cull.y},${cull.width},${cull.height},${cull.pad ?? ''}` : ''}|${idPrefix ?? ''}|${dedupePaths ? 'd' : ''}|${draw ? `only:${draw.join(',')}` : ''}`;
