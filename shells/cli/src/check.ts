@@ -221,6 +221,7 @@ export async function checkCli(positionals: string[], flags: Record<string, stri
     browser: browser as CheckFileOptionsV1['browser'],
     ...(pageCap ? { pageCap } : {}),
     ...(flags.theme ? { theme: flags.theme } : {}),
+    ...(flags.member ? { member: flags.member } : {}),
     // Plan 291 W4: one report over several themes, each render, brand and Verify finding naming its theme.
     ...(flags.themes ? { themes: flags.themes.trim() === 'all' ? 'all' as const : flags.themes.split(',').map((n) => n.trim()).filter(Boolean) } : {}),
     ...(flags.ocr !== undefined && !/^(0|false|off|no)$/i.test(flags.ocr) ? { ocr: true } : {}),

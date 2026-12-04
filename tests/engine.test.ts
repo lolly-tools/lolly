@@ -212,6 +212,7 @@ test('url-mode: RESERVED set matches the documented reserved-param list', () => 
     // Draw EMF text as vector outlines: `_text=outline`.
     '_text',
     '_comm',
+    'member',
   ];
   assert.deepEqual([...RESERVED].sort(), [...documented].sort());
 

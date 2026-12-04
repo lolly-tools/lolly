@@ -6,6 +6,13 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.400.0
+
+- Members of a brand (plan 391 M1 to M4). New `engine/src/brand-members.ts` reads `$extensions["com.suse.lolly"].members` with field-level JSON-pointer diagnostics on bad fields, bounds (256 members, 8 marks each, 200-character lines) and broken references (`parent`, `replacedBy`, theme selection groups and options, declared communication kinds), while preserving unknown keys. `designBrief` exposes declared members and reports unreadable member records.
+- `member` joins `RESERVED` URL parameters and round-trips through `parseUrlState` and `serializeUrlState`. Authored Design documents lower `$member` to `__member`, `createRuntime` applies the member's `selection` while letting an explicit piece choice win per group, and `lolly system members`, `lolly batch` (`member` column) and MCP `lolly_render` (`member`) accept the parameter.
+- `?member=auto` (`parseMemberAssetId`, `isMemberAutoId`, `memberAutoId`) resolves to the active member's mark for the ground under a layer (`light`, `dark`, `photo`) and falls back to the brand's own base mark when the member declares none. `{member.label}`, `{member.line}` and `{member.<field>}` resolve in authored Design text layers.
+- `checkMemberRules` (wired into `checkDesignHouseRules`, `creationFeedback`, `lolly check` and Before you export) reports three advisory findings: a retired member, a communication kind not listed for the member, and a mismatched colourway or another member's mark. `checkBrandDesign` recognises declared member marks and `?member=auto`. HostV1 is unchanged.
+
 ## 1.399.0
 
 - Unpack true answers and PSD template mapping (plan 380 M6, M7 and M8). `extractPageText` requires a real raster image (never a vector path) before marking a page as scanned, tracks undecodable font runs (`undecodable`) and states undecodable pages in `joinPageText`. `findVectorArtwork` offers a whole-page vector artwork page as one `logo` mark. `findHiddenText` flags near-black or near-white flat rectangle covers with `redactionLike` so Unpack folds decorative hidden-text notices to one line while keeping redaction alerts open.

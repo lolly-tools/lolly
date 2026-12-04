@@ -41,6 +41,16 @@ const EXPECTED: readonly string[] = [
   'designFlowSlots', 'designFieldLongestValues', 'designSweepSizes', 'designProofSheet', 'DesignProofEntryV1', 'DesignProofFindingV1',
   'readCommunication', 'savedCommunication', 'communicationsReading', 'communicationsOf', 'communicationIssues',
   'CommunicationsReading', 'CommunicationProblem', 'CommunicationIssue', 'CommunicationV1',
+  // Additive 1.400 (plan 391 M1 to M4): members of a brand.
+  'BRAND_MEMBERS_MAX', 'BRAND_MEMBER_MARKS_MAX', 'BRAND_MEMBER_LINE_MAX', 'BRAND_MEMBER_STATES',
+  'brandMembersReading', 'brandMembersOf', 'findBrandMember', 'readMember', 'savedMember',
+  'memberEffectiveState', 'memberHeadingLabel', 'memberIssues', 'memberEffectiveSelection',
+  'memberMarkForGround', 'memberFieldValue', 'resolveMemberPlaceholders', 'hasMemberPlaceholders',
+  'allMemberMarkIds', 'checkMemberRules',
+  'BrandMemberProblem', 'BrandMembersReading', 'BrandMemberIssue',
+  'MemberSelectionMismatch', 'MemberEffectiveSelection', 'MemberHouseFinding',
+  'BrandMemberV1', 'BrandMemberStateV1',
+  'AUTO_ASSET_MEMBER', 'parseMemberAssetId', 'isMemberAutoId', 'memberAutoId', 'ParsedMemberAssetId',
   // Additive 1.357: baked animation clips in 3D Studio (clip time and the bounds sample times).
   'STUDIO_CLIP_BOUND_STEPS', 'STUDIO_CLIP_INDEX_MAX', 'studioClipSampleTimes', 'studioClipSeconds', 'studioWantsClip',
   // Additive 1.356: render settings that follow one input's value (`render.when`).

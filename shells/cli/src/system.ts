@@ -23,6 +23,8 @@ import { withColourwayLooks } from '../../../engine/src/brand-treatments.ts';
 import { checkDesignHouseRules } from '../../../engine/src/design-house-rules.ts';
 import { parseDesignMd } from '../../../engine/src/design-md.ts';
 import { brandSystemOf } from '../../../engine/src/brand-system.ts';
+import { brandMembersOf, memberEffectiveSelection, memberHeadingLabel, savedMember } from '../../../engine/src/brand-members.ts';
+import { savedCommunication } from '../../../engine/src/communication-state.ts';
 import { colourRolesBrief, type BriefColourRoles } from '../../../engine/src/colour-roles.ts';
 import { emitResult } from './envelope.ts';
 import { note, writeOut } from './output.ts';
@@ -41,7 +43,7 @@ Start with what you have. Setup is optional, and each source can be added later.
   Explore first    lolly list
   Make something   lolly qr-code --url=https://example.com --output=qr.svg
 
-Design-system commands: lolly system status | list | use | import | add | export | publish | inspect | diff | generate | sync | skills | skill
+Design-system commands: lolly system status | list | use | import | add | export | publish | inspect | diff | generate | sync | members | skills | skill
 `;
 
 type Flags = Record<string, string>;
@@ -361,13 +363,25 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
       const values = record.values && typeof record.values === 'object' ? record.values as Record<string, unknown> : record;
       const boxes = Array.isArray(raw) ? raw : values.boxes;
       if (!Array.isArray(boxes)) throw usageError('Supply Design input values with a boxes array, or a compiled Design document.', 'NO_COMPOSITION');
+      const member = flags.member ?? savedMember(values);
+      const communication = flags.communication ?? savedCommunication(values);
+      const parsedSel = parseTokenSelection(flags._themes);
+      const memberSel = member ? memberEffectiveSelection(doc, member, parsedSel) : null;
+      const effectiveSelection = memberSel?.selection ?? parsedSel;
       result = {
         // Every theme and treatment id that resolves: the colourway looks, then the palettes'.
         ...checkBrandDesign(boxes, doc, { theme: flags.theme, ...brandCheckCatalog(catalog ? withColourwayLooks(catalog, doc) : null) }),
         // Every rule the brand states goes in, so a rule this build cannot check is listed
         // as unknown rather than silently passing.
         // A document with no frames sits on its canvas background (Design's default when unset).
-        houseRules: checkDesignHouseRules(boxes, brandSystemOf(doc)?.rules ?? [], doc, { theme: flags.theme, catalog, background: values.background ?? '{color.semantic.surface}' }),
+        houseRules: checkDesignHouseRules(boxes, brandSystemOf(doc)?.rules ?? [], doc, {
+          theme: flags.theme,
+          ...(effectiveSelection ? { selection: effectiveSelection } : {}),
+          ...(communication ? { communication } : {}),
+          ...(member ? { member } : {}),
+          catalog,
+          background: values.background ?? '{color.semantic.surface}',
+        }),
         designSystem: origin ? designSystemOf(origin) : null,
       };
     }
@@ -375,6 +389,29 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
     if (flags.output) { await writeFile(flags.output, text); await emit({ output: flags.output }, `Saved ${flags.output}.\n`, json); }
     else if (json) await emitResult(result);
     else await writeOut(text);
+    return;
+  }
+  if (action === 'members') {
+    if (flags.file === '1') throw usageError('--file needs a path.', 'MISSING_FLAG_VALUE');
+    const { doc, origin } = await briefSource(flags);
+    if (!doc) throw usageError('No design system is available: no terminal system is active and no content profile answers. Import a system or pass --file=tokens.json.', 'NO_TOKENS');
+    const reading = brandMembersOf(doc);
+    if (reading.state === 'unreadable') {
+      const detail = reading.problems.slice(0, 5).map(p => p.message).join(' ');
+      throw usageError(`The design system's members record is unreadable: ${detail}`, 'UNREADABLE_MEMBERS');
+    }
+    let items = reading.members;
+    if (flags.state && flags.state !== '1') items = items.filter(m => m.state === flags.state);
+    if (flags.kind && flags.kind !== '1') items = items.filter(m => m.kind?.toLowerCase() === flags.kind!.toLowerCase());
+    const heading = memberHeadingLabel(items.length ? items : reading.members);
+    const rows = items.map(m => {
+      const meta = [m.kind, m.state, m.replacedBy ? `replaced by ${m.replacedBy}` : ''].filter(Boolean).join(' · ');
+      return `  ${m.id.padEnd(20)} ${m.label}  (${meta})${m.line ? `\n    ${m.line}` : ''}`;
+    });
+    const human = items.length
+      ? `${heading}\n\n${rows.join('\n')}\n`
+      : `No ${heading.toLowerCase()} declared.\n`;
+    await emit({ state: reading.state, heading, members: items, origin }, human, json);
     return;
   }
   if (action === 'skills' || action === 'skill') {
@@ -479,7 +516,7 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
     await emit(result, `Now using ${record.label}.\n${humanStatus(result)}`, json);
     return;
   }
-  throw usageError(`Unknown system command “${action}”. Use status, list, init, import, add, export, publish, context, check, inspect, diff, generate, sync, skills, skill or use.`, 'UNKNOWN_COMMAND');
+  throw usageError(`Unknown system command “${action}”. Use status, list, init, import, add, export, publish, context, check, inspect, diff, generate, sync, members, skills, skill or use.`, 'UNKNOWN_COMMAND');
 }
 
 /**

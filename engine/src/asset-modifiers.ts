@@ -2,10 +2,14 @@
 /** Asset reference syntax, without icon rendering or photo processing dependencies. */
 export interface ParsedThemedAssetId { baseId: string; theme: string | null }
 export interface ParsedTreatedAssetId { baseId: string; treatment: string | null }
+export interface ParsedMemberAssetId { baseId: string; member: string | null }
+export const AUTO_ASSET_MEMBER = 'auto';
 const THEME_ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const TREATMENT_ID_RE = THEME_ID_RE;
+const MEMBER_MOD_RE = /^[a-z0-9][a-z0-9-]*$/;
 const THEME_SUFFIX = '?theme=';
 const TREATMENT_SUFFIX = '?treatment=';
+const MEMBER_SUFFIX = '?member=';
 const FILE_ID_RE = /^[a-f0-9]{24}$/;
 export function parseFileAssetId(id: string): { baseId: string; file: string | null } {
   if (typeof id !== 'string' || id.includes('://')) return { baseId: id, file: null };
@@ -42,6 +46,27 @@ export function parseTreatedAssetId(id: string): ParsedTreatedAssetId {
   const treatment = id.slice(i + TREATMENT_SUFFIX.length);
   if (baseId.includes('?') || !TREATMENT_ID_RE.test(treatment)) return { baseId: id, treatment: null };
   return { baseId, treatment };
+}
+
+export function parseMemberAssetId(id: string): ParsedMemberAssetId {
+  if (typeof id !== 'string' || id.includes('://')) return { baseId: id, member: null };
+  const fileMatch = /^([^?]+\?file=[a-f0-9]{24})&member=([a-z0-9][a-z0-9-]*)$/.exec(id);
+  if (fileMatch) return { baseId: fileMatch[1]!, member: fileMatch[2]! };
+  const i = id.indexOf(MEMBER_SUFFIX);
+  if (i <= 0) return { baseId: id, member: null };
+  const baseId = id.slice(0, i);
+  const member = id.slice(i + MEMBER_SUFFIX.length);
+  if (baseId.includes('?') || !MEMBER_MOD_RE.test(member)) return { baseId: id, member: null };
+  return { baseId, member };
+}
+
+export function isMemberAutoId(id: unknown): id is string {
+  return typeof id === 'string' && parseMemberAssetId(id).member === AUTO_ASSET_MEMBER;
+}
+
+export function memberAutoId(id: string): string {
+  if (!id || id.includes('://') || id.includes('?') || id.startsWith('data:') || id.startsWith('blob:')) return id;
+  return `${id}?member=${AUTO_ASSET_MEMBER}`;
 }
 
 export function stripAssetModifiers(id: string): string {

@@ -49,7 +49,8 @@ import { parseColor, colorToSrgb8 } from './css-color.ts';
 import { parseGradientSpec } from './gradient-spec.ts';
 import { aliasPath, createTokenSet } from './tokens.ts';
 import { TOKEN_EXT } from './token-ext.ts';
-import { stripAssetModifiers } from './asset-modifiers.ts';
+import { AUTO_ASSET_MEMBER, isMemberAutoId, parseMemberAssetId, stripAssetModifiers } from './asset-modifiers.ts';
+import { memberMarkForGround } from './brand-members.ts';
 import { modeAxis, readTokenAxes } from './token-axes.ts';
 import { resolveTokenSelection } from './token-selection.ts';
 import type { TokenResolveOptions } from './bridge/host-v1.ts';
@@ -118,6 +119,8 @@ export interface SurfaceVariantTableV1 {
      * when given.
      */
     known?: string[];
+    /** Active brand member's marks by ground (plan 391), for `?member=auto`. */
+    memberMarks?: Record<string, string> | null;
   };
   icons: {
     /** The icon theme per surface, or null when none reads there. */
@@ -149,6 +152,8 @@ export interface SurfaceVariantTableInputV1 {
   mode?: readonly string[] | null;
   /** Every mark a logo token of the document holds (`documentLogoIds`), whatever the selection. */
   knownLogos?: readonly string[] | null;
+  /** Active brand member's marks by ground (plan 391), for `?member=auto`. */
+  memberMarks?: Record<string, string> | null;
 }
 
 type Row = Record<string, unknown>;
@@ -590,6 +595,7 @@ export function buildSurfaceVariantTable(input: SurfaceVariantTableInputV1): Sur
     logos: {
       members, rule: logoSurfaceRule(input.rules, input.tokens ?? null, input.mode ?? null), set: input.logos ? { ...input.logos } : null,
       ...(input.knownLogos?.length ? { known: [...input.knownLogos] } : {}),
+      ...(input.memberMarks ? { memberMarks: { ...input.memberMarks } } : {}),
     },
     icons,
   };
@@ -681,6 +687,15 @@ function pickLogo(base: string, surface: DesignSurfaceV1, table: SurfaceVariantT
  */
 export function pickSurfaceVariant(baseId: string, surface: DesignSurfaceV1, table: SurfaceVariantTableV1, ground: string | null = null): string | null {
   if (typeof baseId !== 'string' || !baseId) return null;
+  const memberParsed = parseMemberAssetId(baseId);
+  if (memberParsed.member === AUTO_ASSET_MEMBER) {
+    const base = memberParsed.baseId;
+    if (base.includes('?') || base.includes('://')) return null;
+    const picked = table.logos.memberMarks
+      ? memberMarkForGround({ id: '', label: '', state: 'current', marks: table.logos.memberMarks }, surface)
+      : null;
+    return picked ?? base;
+  }
   const parsed = parseThemedAssetId(baseId);
   const base = parsed.theme === AUTO_ASSET_THEME ? parsed.baseId : baseId;
   if (base.includes('?') || base.includes('://')) return null;
@@ -752,7 +767,7 @@ export function planSurfaceVariants(
   rows.forEach((row, index) => {
     if (!record(row)) return;
     const authored = designImageId(row[f.image]);
-    if (!isSurfaceAutoId(authored)) return;
+    if (!isSurfaceAutoId(authored) && !isMemberAutoId(authored)) return;
     const ground = groundUnderDesignLayer(rows, index, canvas, resolveColour);
     const surface = ground?.surface ?? null;
     out.push({ index, authored, surface, id: ground ? pickSurfaceVariant(authored, ground.surface, table, ground.colour) : null });

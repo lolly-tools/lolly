@@ -152,6 +152,9 @@ export interface CreationFeedbackReportV1 {
 
 export interface CreationFeedbackOpts extends DesignVisibleTextOpts {
   communication?: string | null;
+  member?: string | null;
+  selection?: Record<string, string>;
+  asOf?: string;
   documentUnit?: string;
   /** The token theme the document is composed in, for alias colours. */
   theme?: string;
@@ -380,11 +383,14 @@ export function creationFeedback(boxes: unknown, rules: readonly BrandRuleV1[] |
   const designRules = rulesForDesign(stated);
   let houseRules: CreationFeedbackHouseRules;
   if (rules === undefined && !record(doc)) houseRules = { state: 'no-design-system', checked: 0, findings: [], unknown: [] };
-  else if (!designRules.length) houseRules = { state: 'no-rules', checked: 0, findings: [], unknown: [] };
+  else if (!designRules.length && !opts.member) houseRules = { state: 'no-rules', checked: 0, findings: [], unknown: [] };
   else {
     // The checker leaves out what Design does not draw, hidden artboards and groups included.
     const result = checkDesignHouseRules(boxes, designRules, doc, {
       ...(opts.communication ? { communication: opts.communication } : {}),
+      ...(opts.member ? { member: opts.member } : {}),
+      ...(opts.selection ? { selection: opts.selection } : {}),
+      ...(opts.asOf ? { asOf: opts.asOf } : {}),
       ...(opts.documentUnit ? { documentUnit: opts.documentUnit } : {}),
       ...(opts.theme ? { theme: opts.theme } : {}),
       ...(opts.catalog !== undefined ? { catalog: opts.catalog } : {}),
