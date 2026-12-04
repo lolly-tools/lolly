@@ -3531,6 +3531,7 @@ const CHROME_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/d
 const PROSE_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-prose.css'), 'utf-8');
 
 const CSS = `
+@layer base, primitives, chrome, views, overrides, a11y;
 /* Self-hosted SUSE variable fonts - same-origin, no CDN egress; mirrors shells/web/src/styles/fonts.css,
    including its source ORDER: the shell copy under /fonts/ ships on every profile, the brand catalog
    under /catalog/fonts/ only under a pack that has one. Listing the catalog alone (as this did before
@@ -3616,6 +3617,8 @@ ${INFO_OPAL_TOKENS}
   --brand-font:var(--font-brand);
   --col-cap:38rem;
 }
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+@layer base {
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'SUSE',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text);background:var(--page);line-height:1.65}
 a{color:var(--green);text-decoration:none}
@@ -3648,13 +3651,16 @@ ul{padding-left:1.25rem;margin-bottom:1rem}
 li{margin-bottom:.35rem}
 blockquote{border-left:0;box-shadow:0 0 0 1px var(--border), inset 0 1px #fff3;border-radius:1.25rem;padding:1.5rem 2rem;background:var(--pale);margin:2.5rem 0}
 blockquote p{margin:0}
-@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 hr{border:none;border-top:1px solid var(--border);margin:2rem 0}
 strong{font-weight:600}
+}
 
+@layer primitives {
 ${BUTTONS_CSS}
+}
 ${CHROME_CSS}
 
+@layer views {
 /* ── The site bar (buildNav) ──────────────────────────────────────────────────
    The app's top row on the app's canvas (plan 277 step 3c, decision D14). Every
    control is --chrome-h tall and the gutter is --chrome-inset (tokens.css), and
@@ -4738,11 +4744,14 @@ footer .founded-badge{margin-top:.5rem}
 .doc-video{margin:0 auto 1rem;max-width:min(420px,100%)}
 .doc-video video{width:100%;height:auto;display:block;border-radius:10px;background:#0d1f17}
 [data-theme="dark"] .docs-content pre code{background:none;color:inherit}
+}
 
 /* RTL correctness (Arabic pages get dir="rtl" on <html>): code is Latin and
    always reads LTR - isolate it so surrounding RTL prose doesn't scramble
    leading/trailing punctuation. Mirrors the SPA's parts/rtl.css. */
+@layer a11y {
 [dir="rtl"] pre,[dir="rtl"] code,[dir="rtl"] kbd,[dir="rtl"] samp{direction:ltr;text-align:left;unicode-bidi:isolate}
+}
 `.trim();
 
 // The three theme glyphs are the app's (shells/web/src/theme.ts THEME_ICONS): sun,
@@ -6731,12 +6740,14 @@ const EDITION_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 // aliases .docs-edition onto .btn: canvas fill, bevel, control elevation, panel radius,
 // body type), finger-sized, with the app's glyph and the size in the muted ink.
 const EDITION_CSS = `
+@layer views {
 .docs-edition-bar{display:flex;justify-content:flex-end;gap:8px;margin:0 0 -8px}
 .docs-edition{display:inline-flex;align-items:center;gap:7px;min-height:var(--ui-size-target);box-sizing:border-box;font-weight:600;line-height:1.2}
 .docs-edition:hover{background:var(--ui-color-surface-muted);text-decoration:none}
 .docs-edition:focus-visible{outline:2px solid var(--ui-color-focus-ring);outline-offset:2px}
 .docs-edition svg{width:16px;height:16px}
 .docs-edition .docs-edition-size{font-weight:400;color:var(--ui-color-text-muted)}
+}
 `;
 
 function editionChipHtml(page: Page): string {
@@ -6914,7 +6925,7 @@ function minifyCss(css: string): string {
 }
 const DOCS_CSS = minifyCss(CSS + '\n' + PROSE_CSS + '\n' + EDITION_CSS + '\n' + COMPONENTS_CSS);
 const DOCS_CSS_FILE = `docs.${fingerprint(DOCS_CSS)}.css`;
-const DOCS_LANDING_CSS = minifyCss(LANDING_CSS + '\n.hero-wrap{--green:hsl(var(--band-accent));--hero-cta-ink:#09141a}');
+const DOCS_LANDING_CSS = minifyCss('@layer base, primitives, chrome, views, overrides, a11y;\n' + LANDING_CSS + '\n@layer views { .hero-wrap{--green:hsl(var(--band-accent));--hero-cta-ink:#09141a} }');
 const DOCS_LANDING_CSS_FILE = `docs-landing.${fingerprint(DOCS_LANDING_CSS)}.css`;
 const DOCS_JS_FILE = `docs.${fingerprint(DOCS_JS)}.js`;
 const DOCS_INIT_JS = [THEME_INIT_SCRIPT, SHOT_MOTION_INIT].map(stripScriptTags).join('\n;\n');

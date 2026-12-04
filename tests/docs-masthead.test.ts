@@ -68,8 +68,12 @@ const built = (() => {
 const bodyOf = (html: string) => html;
 /** The shared JS bundle a page links. */
 const bundleOf = (html: string) => linked(html, 'js');
-/** The shared stylesheet a page links. */
-const styleOf = (html: string) => linked(html, 'css');
+/** The shared stylesheets a page links (base chrome + optional landing sheet). */
+const styleOf = (html: string): string => {
+  const base = linked(html, 'css');
+  const landing = /\/info\/(docs-landing\.[A-Za-z0-9_-]{16}\.css)/.exec(html);
+  return landing ? `${base}\n${readFileSync(join(BUILT, landing[1]!), 'utf-8')}` : base;
+};
 
 /** ONE former inline script, by something only it contains. The bundle joins each script
  *  (each still its own IIFE) with `\n;\n`, so split on that to keep per-script isolation -
@@ -267,9 +271,9 @@ test('no screenshot is offered a clipboard copy of its pixels', { skip: built },
 });
 
 test('the landing canvas never takes a pointer event, and the band scrims neither', { skip: built }, () => {
-  const css = styleOf(page('build-guide.html'));
-  assert.match(css, /#heroCanvas\{[^}]*pointer-events:none/);
+  assert.match(styleOf(page('index.html')), /#heroCanvas\{[^}]*pointer-events:none/);
   // The scrims sit above the canvas and below the heading, and neither eats clicks.
+  const css = styleOf(page('build-guide.html'));
   assert.match(css, /\.docs-masthead::before\{[^}]*pointer-events:none/);
   assert.match(css, /\.docs-masthead::after\{[^}]*pointer-events:none/);
 });
