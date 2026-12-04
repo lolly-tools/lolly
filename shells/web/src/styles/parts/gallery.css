@@ -935,7 +935,17 @@ stroke-width:.81;
 
 /* Phones keep free native momentum scrolling in the gallery: document-level
    scroll-snap-type on html braked and snapped against every card title as a
-   finger slid down the single-column feed. */
+   finger slid down the single-column feed. The scroll padding stays, with no snap:
+   a control brought into view by focus or by scrollIntoView then rests above the
+   fixed .gallery-footer, where a tap reaches the control and not the footer. */
+@media (max-width: 520px) {
+  html:has(#view.gallery-view .tool-masonry:not([data-browse-layout])) {
+    scroll-padding-bottom: calc(6rem + var(--safe-bottom));
+  }
+  html:has(#view.gallery-view.has-privacy-notice .tool-masonry:not([data-browse-layout])) {
+    scroll-padding-bottom: calc(9rem + var(--safe-bottom));
+  }
+}
 
 /* "Hide colourful previews" (the a11y pref, profile → Accessibility - was the
    filter popover's device-local toggle): drop ALL preview thumbnails for a
