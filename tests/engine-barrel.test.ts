@@ -1833,6 +1833,16 @@ const EXPECTED: readonly string[] = [
   'resolveRelationPlaceholders',
   'resolveSelectOptionValue',
   'savedRelation',
+  'LockupDivider',
+  'LockupDividerKind',
+  'LockupPlate',
+  'LockupPlateSpec',
+  'TOOL_TABLE_RULE_KIND',
+  'TokenRulesFilter',
+  'ToolTableRuleParams',
+  'pickPlateGround',
+  'tokenRulesOf',
+  'toolTableParameters',
 ];
 
 function barrelNames(): string[] {

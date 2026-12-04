@@ -1458,3 +1458,6 @@ export { BRAND_RELATIONS_MAX, BRAND_RELATION_MARKS_MAX, BRAND_RELATION_LINE_MAX,
 export type { BrandRelationProblem, BrandRelationsReading, RelationHouseFinding } from './brand-relations.ts';
 export { AUTO_ASSET_MEMBER, parseMemberAssetId, isMemberAutoId, memberAutoId } from './asset-modifiers.ts';
 export type { ParsedMemberAssetId } from './asset-modifiers.ts';
+export { TOOL_TABLE_RULE_KIND, toolTableParameters, tokenRulesOf } from './brand-rules.ts';
+export type { ToolTableRuleParams } from './brand-rules.ts';
+export type { TokenRulesFilter } from '@lolly-tools/core/host-v1';

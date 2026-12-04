@@ -161,7 +161,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `brand-propose.ts` | Token mapping proposals shared by shells. | yes | `tests/brand-propose.test.ts` | – |
 | `brand-relations.ts` | Related brands (plan 391 M7): parents, endorsers, funders and partners declared under `$extensions["com.suse.lolly"].relations`. | yes | `tests/brand-relations.test.ts` | – |
 | `brand-resources.ts` | Asset dependencies in brand vocabulary, independent of labels and rule prose. | no | indirect | – |
-| `brand-rules.ts` | Bounded predicates for named example slots. | no | `tests/brand-rules.test.ts` | – |
+| `brand-rules.ts` | Bounded predicates for named example slots. | yes | `tests/brand-rules.test.ts` | – |
 | `brand-schemes.ts` | Brand scheme accents. | yes | `tests/brand-schemes.test.ts` | – |
 | `brand-skill.ts` | Brand skills (plan 323): reading, admitting, mapping and exporting a brand's standards when they arrive as Agent Skills. | yes | `tests/brand-skill.test.ts` | – |
 | `brand-system.ts` | Reads portable brand vocabulary and rule records without claiming enforcement. | yes | `tests/brand-system.test.ts` | – |
