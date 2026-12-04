@@ -20,6 +20,7 @@ import { t } from '../i18n.ts';
 import '../styles/parts/design-rules.css';
 import { registerRulesEditor } from '../lib/rules-launch.ts';
 import { mountRulesWorkspace } from './design-rules-workspace.ts';
+import { isRequiredLineBox } from './design-required-line.ts';
 
 export interface DesignRulesHandle { open(): void; expose(property?: 'text' | 'image' | 'fg' | 'fill'): void; rememberSource(file: File): Promise<void>; key(event: KeyboardEvent): boolean; destroy(): void }
 export interface DesignRulesOptions {
@@ -121,8 +122,12 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
     const ids = opts.ports.selection.get();
     for (const box of opts.canvas.querySelectorAll<HTMLElement>('[data-box-id]')) box.classList.toggle('dr-selected', mode === 'rules' && ids.includes(box.dataset.boxId!));
     (panel.querySelector('[data-original]') as HTMLButtonElement).hidden = !getDesignToolSource(opts.runtime);
-    const selected = opts.ports.model.getBoxes().filter(b => ids.includes(String(b.id)) && (b.kind === 'text' || b.text || b.image));
-    panel.querySelector('[data-selection-label]')!.textContent = ids.length ? t('{n} selected', { n: ids.length }) : t('Select text or an image');
+    const allSelected = opts.ports.model.getBoxes().filter(b => ids.includes(String(b.id)) && (b.kind === 'text' || b.text || b.image));
+    const selected = allSelected.filter(b => !isRequiredLineBox(b));
+    const onlyRequiredLines = allSelected.length > 0 && selected.length === 0;
+    panel.querySelector('[data-selection-label]')!.textContent = onlyRequiredLines
+      ? t('Required lines stay fixed')
+      : ids.length ? t('{n} selected', { n: ids.length }) : t('Select text or an image');
     (panel.querySelector('[data-editable]') as HTMLButtonElement).disabled = !selected.length;
     const texts = selected.filter(b => b.kind === 'text' || b.text);
     const repair = panel.querySelector<HTMLButtonElement>('[data-replace-text]')!;
@@ -312,9 +317,10 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
       if (action === 'remove') { draft!.inputs.splice(index, 1); draft!.choices = draft!.choices.filter(c => c.inputId !== id); draft!.recipes = draft!.recipes.filter(r => !r.parts.some(p => 'inputId' in p && p.inputId === id)); }
       if (action === 'link') for (const layerId of opts.ports.selection.get()) {
         const variant = draft!.variants.find(v => v.boxes.some(b => b.id === layerId));
+        const box = variant?.boxes.find(b => b.id === layerId);
         const property = f.targets[0]?.property;
-        if (variant && property && !f.targets.some(t => t.layerId === layerId)) {
-          const size = Number(variant.boxes.find(b => b.id === layerId)?.fontSize) || f.text?.max || 32;
+        if (variant && box && !isRequiredLineBox(box) && property && !f.targets.some(t => t.layerId === layerId)) {
+          const size = Number(box.fontSize) || f.text?.max || 32;
           f.targets.push({ variantId:variant.id,layerId,property,...(f.text ? {text:{...f.text,min:size,max:size}} : {}) });
         }
       }

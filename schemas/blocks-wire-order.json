@@ -209,7 +209,8 @@
       "textStrokeW",
       "textStrokeAlign",
       "tileW",
-      "tileAxis"
+      "tileAxis",
+      "line"
     ],
     "diagram-builder:nodes": [
       "shape",

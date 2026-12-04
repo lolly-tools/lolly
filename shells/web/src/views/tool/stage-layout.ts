@@ -30,7 +30,7 @@ import { applyBrandVars } from '../../brand-vars.ts';
 import { createDocumentThemeController, syncThemesRoute, themedHost } from '../../lib/document-theme.ts';
 import { refreshSwatches, setSwatches } from '../../components/color-field.ts';
 import { mountThemeSection, refreshThemeSwatches, trackToolTokenUsage } from './theme-section.ts';
-import { partnerKitOffer } from '../../lib/partner-kit-state.ts';
+import { currentPiece, partnerKitOffer, setCurrentPiece } from '../../lib/partner-kit-state.ts';
 import { readPartnerKitAttachment } from '../../../../../engine/src/url-mode.ts';
 import { toolTokenUsage } from '../../lib/theme-relevance.ts';
 import { createThemeToggle } from '../../components/theme-toggle.ts';
@@ -666,13 +666,29 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
   const stopUsage = trackToolTokenUsage(documentTheme, tview.tool, runtime);
   // A workspace template that keeps its colourway and mode offers neither, with no
   // note: what cannot change is simply not offered (lib/workspace-templates.ts).
+  setCurrentPiece(runtime);
+  tview.mountLifecycle.add('current piece', () => { if (currentPiece() === runtime) setCurrentPiece(null); });
   let kitLineVisible = (): boolean => false;
   let memberLineVisible = (): boolean => false;
+  let commLineVisible = (): boolean => false;
   const themeSection: { refresh?(): void; destroy(): void } = tview.templateFixedTheme ? { destroy: () => {} } : mountThemeSection({ root: viewEl, controller: documentTheme,
     after: (tview.tool.manifest.render as { themeChoicesAfter?: string } | undefined)?.themeChoicesAfter,
-    extraVisible: () => kitLineVisible() || memberLineVisible() });
+    extraVisible: () => kitLineVisible() || memberLineVisible() || commLineVisible() });
   tview.mountLifecycle.add('document theme', () => { stopUsage(); themeSection.destroy(); documentTheme.dispose(); });
   if (!tview.templateFixedTheme) {
+    void import('./comm-line.ts').then(({ mountCommLine }) => {
+      if (!viewEl.isConnected) return;
+      const commLine = mountCommLine({
+        root: viewEl,
+        host: tview.host,
+        runtime,
+        markDirty: () => { tview.session.markUserDirty(); tview.session.syncUrl(); },
+        refreshSection: () => themeSection.refresh?.(),
+      });
+      commLineVisible = () => commLine.visible();
+      themeSection.refresh?.();
+      tview.mountLifecycle.add('communication kind', () => commLine.destroy());
+    });
     void import('./member-line.ts').then(({ mountMemberLine }) => {
       if (!viewEl.isConnected) return;
       const memberLine = mountMemberLine({
