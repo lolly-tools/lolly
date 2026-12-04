@@ -1393,6 +1393,29 @@
         "lowDb": -6.7,
         "stereo": 0.94
       }
+    },
+    {
+      "style": "percussive",
+      "seed": 1,
+      "bars": 64,
+      "anchorBar": 16,
+      "anchorSection": "chorus",
+      "bpm": 99,
+      "key": "G minor",
+      "file": "percussive.m4a",
+      "bytes": 213017,
+      "sha256": "f5c03baa238f5bd98fceb3c145533a821a7a76c919835c8a1b1d32675a1cb0c8",
+      "declaration": "Made with Lolly's music generator (procedural, no AI). Style Percussive, seed 1.",
+      "licence": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/. Credit: Music made with Lolly (https://lolly.tools), CC BY 4.0.",
+      "measured": {
+        "scratches": 0,
+        "rmsDb": -23.4,
+        "peakDb": -5,
+        "dipDb": -8.5,
+        "liftDb": -2.7,
+        "lowDb": -3.1,
+        "stereo": 0.93
+      }
     }
   ]
 }

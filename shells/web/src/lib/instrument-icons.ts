@@ -39,7 +39,7 @@ const KEYS: Record<LofiStyle['keys'], InstrumentIcon> = {
   surf: 'guitar', combo: 'piano', horns: 'horn', didgeridoo: 'wind', yidaki: 'wind',
 };
 const LEADS: Record<LiveLead, InstrumentIcon> = {
-  vibes: 'bell', bells: 'bell', kalimba: 'bell', balafon: 'bell', glockenspiel: 'bell', celesta: 'bell', musicbox: 'bell',
+  vibes: 'bell', bells: 'bell', kalimba: 'bell', balafon: 'bell', glockenspiel: 'bell', celesta: 'bell', musicbox: 'bell', bottles: 'bell', pans: 'bell', pipes: 'wind',
   flute: 'wind', panflute: 'wind', ney: 'wind', shakuhachi: 'wind', dizi: 'wind', clarinet: 'wind', harmonica: 'wind',
   sax: 'horn', trumpet: 'horn', flugelhorn: 'horn', tenorhorn: 'horn',
   synthwave: 'audioWaveform',
@@ -53,6 +53,7 @@ const LEADS: Record<LiveLead, InstrumentIcon> = {
 };
 const BASSES: Record<LofiStyle['bass'], InstrumentIcon> = {
   round: 'audioWaveform', synth: 'audioWaveform', deep: 'audioWaveform', warp: 'audioWaveform', wobble: 'audioWaveform', growl: 'audioWaveform', reese: 'audioWaveform', screech: 'audioWaveform', electro: 'audioWaveform', acid: 'audioWaveform', fog: 'audioWaveform', jump: 'audioWaveform',
+  tubes: 'wind',
   upright: 'bowed', slap: 'guitar', picked: 'guitar', croak: 'guitar', motown: 'guitar',
   pulse: 'gamepad', eight: 'drum', log: 'drum', didgeridoo: 'wind', tuba: 'horn',
 };

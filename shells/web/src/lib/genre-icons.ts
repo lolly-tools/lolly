@@ -39,6 +39,14 @@ const OWN = {
   mirrorball: '<path d="M12 2v3"/><circle cx="12" cy="13.5" r="8.5"/><path d="M3.5 13.5h17"/><path d="M5 9h14"/><path d="M5 18h14"/><path d="M12 5c-3 2.6-3 14.4 0 17"/><path d="M12 5c3 2.6 3 14.4 0 17"/>',
   sunset: '<path d="M12 10V3"/><path d="m4.9 10.9 1.4 1.4"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.1 10.9-1.4 1.4"/><path d="M22 22H2"/><path d="m9 6 3 3 3-3"/><path d="M16 18a4 4 0 0 0-8 0"/>',
   tuba: '<path d="M10 2.5h12"/><path d="M11.5 2.5c.8 2.8 2.2 4.4 4 5.2"/><path d="M20.5 2.5c-.8 2.8-2.2 4.4-4 5.2"/><path d="M16 8v3.6"/><ellipse cx="12" cy="16" rx="7" ry="5"/><path d="M8 11.4V8.5"/><path d="M11.5 11V8.5"/><path d="M5 16H2.5"/>',
+  // Percussive: a dustbin, a bucket, a hand, a frying pan, a broom, tubes of three lengths and a basketball.
+  dustbin: '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1.2 13a1 1 0 0 0 1 1h7.6a1 1 0 0 0 1-1L18 7"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+  bucket: '<path d="M4.5 8h15l-1.6 12a1 1 0 0 1-1 .9H7.1a1 1 0 0 1-1-.9Z"/><path d="M4.5 8a7.5 5 0 0 1 15 0"/>',
+  hand: '<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.900-6-2.300l-3.600-3.600a2 2 0 0 1 2.800-2.800L7 15"/>',
+  fryingPan: '<circle cx="9.5" cy="13.5" r="6.5"/><path d="m14.4 9.200 6.600-6.200"/>',
+  broom: '<path d="m13 11 8-8"/><path d="m9.500 8.500 6 6"/><path d="M8.500 9.500C5.500 10.500 3.500 14 3 20c6-.5 9.500-2.500 10.500-5.500"/><path d="m7 17 2-2"/>',
+  tubes: '<rect x="4" y="4" width="4" height="16" rx="2"/><rect x="10" y="7" width="4" height="13" rx="2"/><rect x="16" y="10" width="4" height="10" rx="2"/>',
+  basketball: '<circle cx="12" cy="12" r="9.5"/><path d="M2.500 12h19"/><path d="M12 2.500v19"/><path d="M5.300 5.300c2.600 3.200 2.600 10.200 0 13.400"/><path d="M18.700 5.300c-2.600 3.200-2.600 10.200 0 13.400"/>',
   // Jingle Bells: a bell, a fir tree, a wrapped present and a snowflake.
   bell: '<path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3"/>',
   fir: '<path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z"/><path d="M12 22v-3"/>',
@@ -74,6 +82,7 @@ export const GENRE_ICON: Record<LofiMood, GenreGlyph> = {
   italo: { own: 'mirrorball' }, balearic: { own: 'sunset' },
   dnbJump: { set: 'zap' }, dnbDark: { set: 'moon' }, dnbLiquid: { set: 'waves' }, dnbDeep: { inst: 'audioWaveform' }, dnbRave: { set: 'sparkle' },
   jingle: { own: 'bell' }, jingleCarol: { own: 'fir' }, jingleFireside: { set: 'flame' }, jingleWall: { set: 'star' }, jinglePop: { own: 'present' }, jingleRock: { inst: 'guitar' }, jingleNutcracker: { set: 'sparkle' }, jingleMarket: { own: 'tuba' }, jingleSnow: { own: 'snowflake' },
+  percussive: { own: 'dustbin' }, percBuckets: { own: 'bucket' }, percBody: { own: 'hand' }, percKitchen: { own: 'fryingPan' }, percBrooms: { own: 'broom' }, percPipes: { own: 'tubes' }, percWorkshop: { set: 'hammer' }, percCourt: { own: 'basketball' }, percOffice: { set: 'coffee' },
   lofiFocus: { set: 'timer' }, lofiDrift: { set: 'cloud' }, lofiSoul: { set: 'heart' }, lofiFunk: { set: 'zap' }, lofiJazz: { inst: 'piano' }, lofiZen: { own: 'flower' }, lofiCinema: { own: 'clapperboard' },
 };
 
@@ -108,7 +117,7 @@ const GROUP_MOODS: Record<GenreCategory, readonly LofiMood[]> = {
   soul: ['blues', 'jazz', 'swing', 'soul', 'funk', 'rnb', 'hiphop', 'yacht', 'reggae'],
   club: ['italo', 'nudisco', 'funkyHouse', 'ukGarage', 'breakbeat', 'dnb', 'jungle', 'electro', 'privateSchool'],
   bass: ['dubstep', 'brostep', 'sugar', 'sherbert', 'synthwave', 'chiptune', 'acid', 'trailer'],
-  world: ['persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'spanish', 'straya', 'arnhem', 'kpop', 'salsa', 'oompa', 'mandopop', 'cpop', 'jingle'],
+  world: ['persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'spanish', 'straya', 'arnhem', 'kpop', 'salsa', 'oompa', 'mandopop', 'cpop', 'jingle', 'percussive'],
 };
 
 /**

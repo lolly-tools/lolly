@@ -22,8 +22,9 @@ test('Jingle Bells is one genre with nine flavours, each a dance genre played by
   for (const f of JINGLE_FLAVOURS) assert.ok(GENRE_FLAVOURS.includes(f), `${f} is reached from the card's chips`);
   assert.ok(!GENRE_FLAVOURS.includes('jingle'), 'the first flavour is the card');
   assert.ok(!isJingle('swing') && !isJingle('oompa'));
-  // Appended, so every older percussion kind keeps its number in a saved tune.
-  assert.deepEqual(LOFI_PERCUSSION.slice(-JINGLE_PERCUSSION.length), [...JINGLE_PERCUSSION]);
+  // Added after the bilma, so every older percussion kind keeps its number in a saved tune.
+  const from = LOFI_PERCUSSION.indexOf('bilma') + 1;
+  assert.deepEqual(LOFI_PERCUSSION.slice(from, from + JINGLE_PERCUSSION.length), [...JINGLE_PERCUSSION]);
 });
 
 test('a tune is stamped with its flavour, is the same every time, and keeps its band\'s notes', () => {

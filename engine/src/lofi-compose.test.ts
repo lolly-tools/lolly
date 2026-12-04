@@ -261,7 +261,8 @@ test('the dance genres change instruments between sections', () => {
   // the trio handing the tune to the tenor horn (see the oompa tests).
   // Mandopop and C-Pop hand the tune to the traditional instrument in their hooks and dance
   // breaks, and bring the strings or the pad in under the chorus (see the cpop tests).
-  for (const mood of DANCE_MOODS.filter(m => m !== 'salsa' && m !== 'oompa' && m !== 'jingleMarket' && m !== 'mandopop' && m !== 'cpop')) {
+  // Percussive has no keys, and its tune stays on the one tuned object (see the percussive tests).
+  for (const mood of DANCE_MOODS.filter(m => m !== 'salsa' && m !== 'oompa' && m !== 'jingleMarket' && m !== 'mandopop' && m !== 'cpop' && !m.startsWith('perc'))) {
     let softer = 0, newLead = 0;
     for (const seed of SEEDS.slice(0, 8)) {
       const bars = composeLofiTune(seed, mood);

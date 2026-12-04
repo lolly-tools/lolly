@@ -30,6 +30,7 @@
  */
 import type { LofiBar, LofiNote, LofiSection, LofiStyle, LofiVoice } from './lofi-compose.ts';
 import { mulberry32 } from './zzfx-compose.ts';
+import { isPercussive, PERCUSSIVE_BASE, type PercussiveMood } from './lofi-percussive.ts';
 
 /** The flavours reached from the Jingle Bells card's chips; `jingle` itself is the first, Sleigh ride. */
 export const JINGLE_FLAVOURS = ['jingleCarol', 'jingleFireside', 'jingleWall', 'jinglePop', 'jingleRock', 'jingleNutcracker', 'jingleMarket', 'jingleSnow'] as const;
@@ -57,19 +58,20 @@ export type JinglePercussion = typeof JINGLE_PERCUSSION[number];
 /** The Christmas percussion that carries a pitch, which a change of key moves. */
 export const JINGLE_PITCHED: readonly JinglePercussion[] = ['chime', 'timpani'];
 /**
- * The genre whose band plays a mood: a Jingle Bells flavour's band, any other mood itself.
+ * The genre whose band plays a mood: a Jingle Bells or Percussive flavour's band, any other mood itself.
  * A player sounds a tune by its band (its drum kit, its room, its horn section) and names
  * it by its mood.
  */
-export function lofiBand<M extends string>(mood: M): Exclude<M, JingleMood> {
-  return (isJingle(mood) ? JINGLE_BASE[mood] : mood) as Exclude<M, JingleMood>;
+export function lofiBand<M extends string>(mood: M): Exclude<M, JingleMood | PercussiveMood> {
+  return (isJingle(mood) ? JINGLE_BASE[mood] : isPercussive(mood) ? PERCUSSIVE_BASE[mood] : mood) as Exclude<M, JingleMood | PercussiveMood>;
 }
 const BANDED = new WeakMap<object, LofiBar['tune']>();
-/** A bar as its band plays it: a Jingle Bells bar with its tune's mood the band's, any other bar itself. */
+/** A bar as its band plays it: a Jingle Bells or Percussive bar with its tune's mood the band's, any other bar itself. */
 export function bandBar(bar: LofiBar): LofiBar {
-  if (!isJingle(bar.tune.mood)) return bar;
+  const mood = bar.tune.mood;
+  if (!isJingle(mood) && !isPercussive(mood)) return bar;
   let tune = BANDED.get(bar.tune);
-  if (!tune) { tune = { ...bar.tune, mood: JINGLE_BASE[bar.tune.mood] }; BANDED.set(bar.tune, tune); }
+  if (!tune) { tune = { ...bar.tune, mood: isJingle(mood) ? JINGLE_BASE[mood] : PERCUSSIVE_BASE[mood] }; BANDED.set(bar.tune, tune); }
   return { ...bar, tune };
 }
 /** Where a tubular bell and the timpani are written (MIDI). */

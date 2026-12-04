@@ -456,6 +456,8 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `lofi-noosa.ts` | Noosacore: the sound of Noosa today, a coastal town where many cultures meet. | no | none | – |
 | `lofi-oompa.test.ts` | Oompa (engine/src/lofi-oompa.ts): a Bavarian brass band's polka, march or waltz. | no | none | – |
 | `lofi-oompa.ts` | Oompa: the dance composer's Bavarian brass band tunes, written here so the composer's own module (lofi-compose.ts) only hands the tune over. | no | none | – |
+| `lofi-percussive.test.ts` | Percussive (lofi-percussive.ts): its flavours, the drummer's part moved onto found objects, and the company's own parts. | no | none | – |
+| `lofi-percussive.ts` | Percussive: music played on everyday objects, one genre with nine flavours. | no | none | – |
 | `lofi-salsa.test.ts` | Salsa (engine/src/lofi-salsa.ts): the clave governs every part, the bass and the piano anticipate, the percussion changes between the verse and the montuno, the coro and the pregón trade, and the mambo is the horns'… | no | none | – |
 | `lofi-salsa.ts` | Salsa: the dance composer's salsa tunes, written here so the composer's own module (lofi-compose.ts) only hands the tune over. | no | none | – |
 | `lofi-scratch.test.ts` | Record scratches placed (lofi-scratch.ts). | no | none | – |

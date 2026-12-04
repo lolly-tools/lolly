@@ -61,6 +61,9 @@ export const GENRE_SLUG: Readonly<Record<LofiMood, string>> = {
   // Jingle Bells has the one page; its flavours' addresses are held as the other flavours' are.
   jingle: 'jingle-bells', jingleCarol: 'christmas-carols', jingleFireside: 'fireside-christmas-jazz', jingleWall: 'wall-of-sound-christmas', jinglePop: 'christmas-pop',
   jingleRock: 'rockabilly-christmas', jingleNutcracker: 'nutcracker', jingleMarket: 'christmas-market', jingleSnow: 'snowed-in',
+  // Percussive has the one page too.
+  percussive: 'percussive', percBuckets: 'bucket-drumming', percBody: 'body-percussion', percKitchen: 'kitchen-percussion', percBrooms: 'brooms-and-boots',
+  percPipes: 'tube-percussion', percWorkshop: 'workshop-percussion', percCourt: 'basketball-court-percussion', percOffice: 'office-percussion',
   lofiFocus: 'focus-lofi', lofiDrift: 'drift-lofi', lofiSoul: 'slow-jam-lofi', lofiFunk: 'retro-bounce-lofi',
   lofiJazz: 'bookstore-lofi', lofiZen: 'zen-lofi', lofiCinema: 'cinematic-lofi',
 };

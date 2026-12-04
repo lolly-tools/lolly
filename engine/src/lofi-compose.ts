@@ -42,6 +42,7 @@ import { composeBotanica, type BotanicaKit } from './lofi-botanica.ts';
 import { composeNoosa, noosaSectionName, type NoosaKit } from './lofi-noosa.ts';
 import { composeOompa, oompaSectionName } from './lofi-oompa.ts';
 import { composeTrailer, trailerSectionName } from './lofi-trailer.ts';
+import { isPercussive, percussiveCast, FOUND_PERCUSSION, PERCUSSIVE_BASE, PERCUSSIVE_FLAVOURS, type PercussiveMood } from './lofi-percussive.ts';
 import { isJingle, jingleTrimmings, JINGLE_BASE, JINGLE_FLAVOURS, JINGLE_PERCUSSION, JINGLE_PITCHED, type JingleMood } from './lofi-jingle.ts';
 import { composeCpop, cpopSectionName } from './lofi-cpop.ts';
 import { dnbKitBar, dnbKitPlan, isBreakNote } from './lofi-breaks.ts';
@@ -54,7 +55,7 @@ import { chopDrums, chopsOf } from './lofi-break-chop.ts';
 import { arrangeJungle, jungleFigures, jungleHold, jungleKeys, jungleMoments, jungleOf, jungleStabs } from './lofi-jungle.ts';
 
 /** The dance genres in the Lolly Sings family, written by composeDanceTune. */
-export type DanceMood = 'sugar' | 'sherbert' | 'persian' | 'guzheng' | 'koto' | 'kora' | 'afrobeat' | 'amapiano' | 'chiptune' | 'citypop' | 'funk' | 'soul' | 'nudisco' | 'hiphop' | 'triphop' | 'reggae' | 'spanish' | 'rock' | 'metal' | 'country' | 'blues' | 'jazz' | 'swing' | 'straya' | 'arnhem' | 'fantasy' | 'dream' | 'kpop' | 'synthwave' | 'acid' | 'electro' | 'dubstep' | 'brostep' | 'dnb' | 'ska' | 'punk' | 'rnb' | 'grunge' | 'stoner' | 'shoegaze' | 'lofiHouse' | 'salsa' | 'surf' | 'yacht' | 'botanica' | 'oompa' | 'noosa' | 'mandopop' | 'cpop' | ClubMood | 'jungle' | 'trailer' | 'italo' | 'balearic' | DnbFlavour | JingleMood;
+export type DanceMood = 'sugar' | 'sherbert' | 'persian' | 'guzheng' | 'koto' | 'kora' | 'afrobeat' | 'amapiano' | 'chiptune' | 'citypop' | 'funk' | 'soul' | 'nudisco' | 'hiphop' | 'triphop' | 'reggae' | 'spanish' | 'rock' | 'metal' | 'country' | 'blues' | 'jazz' | 'swing' | 'straya' | 'arnhem' | 'fantasy' | 'dream' | 'kpop' | 'synthwave' | 'acid' | 'electro' | 'dubstep' | 'brostep' | 'dnb' | 'ska' | 'punk' | 'rnb' | 'grunge' | 'stoner' | 'shoegaze' | 'lofiHouse' | 'salsa' | 'surf' | 'yacht' | 'botanica' | 'oompa' | 'noosa' | 'mandopop' | 'cpop' | ClubMood | 'jungle' | 'trailer' | 'italo' | 'balearic' | DnbFlavour | JingleMood | PercussiveMood;
 /** The three Lofi moods, Lolly Sings (the melody-first genre, see LEAN.sings) and its dance genres. */
 /**
  * Drum and bass's flavours (Andy, 2026-11-21: "dnb should have bouncy dark soaring etc"),
@@ -71,10 +72,10 @@ export const isDnb = (mood: string): boolean => mood === 'dnb' || (DNB_FLAVOURS 
 export const LOFI_FLAVOURS = ['lofiFocus', 'lofiDrift', 'lofiSoul', 'lofiFunk', 'lofiJazz', 'lofiZen', 'lofiCinema'] as const;
 export type LofiFlavour = typeof LOFI_FLAVOURS[number];
 /** The flavours that are reached from a genre's chips and have no card or page of their own. */
-export const GENRE_FLAVOURS: readonly string[] = [...LOFI_FLAVOURS, ...DNB_FLAVOURS, ...JINGLE_FLAVOURS];
+export const GENRE_FLAVOURS: readonly string[] = [...LOFI_FLAVOURS, ...DNB_FLAVOURS, ...JINGLE_FLAVOURS, ...PERCUSSIVE_FLAVOURS];
 export type LofiMood = 'warm' | 'lateNight' | 'rainy' | 'sings' | LofiFlavour | DanceMood;
-export const LOFI_MOODS: readonly LofiMood[] = ['warm', 'lateNight', 'rainy', 'sings', 'sugar', 'sherbert', 'persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'chiptune', 'citypop', 'funk', 'soul', 'nudisco', 'hiphop', 'triphop', 'reggae', 'spanish', 'rock', 'metal', 'country', 'blues', 'jazz', 'swing', 'straya', 'fantasy', 'dream', 'kpop', 'synthwave', 'acid', 'electro', 'dubstep', 'brostep', 'dnb', 'ska', 'punk', 'rnb', 'grunge', 'stoner', 'shoegaze', 'lofiHouse', 'salsa', 'surf', 'yacht', 'botanica', 'arnhem', 'oompa', 'mandopop', 'cpop', ...CLUB_MOODS, 'noosa', 'jungle', 'trailer', 'italo', 'balearic', ...DNB_FLAVOURS, ...LOFI_FLAVOURS, 'jingle', ...JINGLE_FLAVOURS];
-export const DANCE_MOODS: readonly DanceMood[] = ['sugar', 'sherbert', 'persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'chiptune', 'citypop', 'funk', 'soul', 'nudisco', 'hiphop', 'triphop', 'reggae', 'spanish', 'rock', 'metal', 'country', 'blues', 'jazz', 'swing', 'straya', 'fantasy', 'dream', 'kpop', 'synthwave', 'acid', 'electro', 'dubstep', 'brostep', 'dnb', 'ska', 'punk', 'rnb', 'grunge', 'stoner', 'shoegaze', 'lofiHouse', 'salsa', 'surf', 'yacht', 'botanica', 'arnhem', 'oompa', 'mandopop', 'cpop', ...CLUB_MOODS, 'noosa', 'jungle', 'trailer', 'italo', 'balearic', ...DNB_FLAVOURS, 'jingle', ...JINGLE_FLAVOURS];
+export const LOFI_MOODS: readonly LofiMood[] = ['warm', 'lateNight', 'rainy', 'sings', 'sugar', 'sherbert', 'persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'chiptune', 'citypop', 'funk', 'soul', 'nudisco', 'hiphop', 'triphop', 'reggae', 'spanish', 'rock', 'metal', 'country', 'blues', 'jazz', 'swing', 'straya', 'fantasy', 'dream', 'kpop', 'synthwave', 'acid', 'electro', 'dubstep', 'brostep', 'dnb', 'ska', 'punk', 'rnb', 'grunge', 'stoner', 'shoegaze', 'lofiHouse', 'salsa', 'surf', 'yacht', 'botanica', 'arnhem', 'oompa', 'mandopop', 'cpop', ...CLUB_MOODS, 'noosa', 'jungle', 'trailer', 'italo', 'balearic', ...DNB_FLAVOURS, ...LOFI_FLAVOURS, 'jingle', ...JINGLE_FLAVOURS, 'percussive', ...PERCUSSIVE_FLAVOURS];
+export const DANCE_MOODS: readonly DanceMood[] = ['sugar', 'sherbert', 'persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'chiptune', 'citypop', 'funk', 'soul', 'nudisco', 'hiphop', 'triphop', 'reggae', 'spanish', 'rock', 'metal', 'country', 'blues', 'jazz', 'swing', 'straya', 'fantasy', 'dream', 'kpop', 'synthwave', 'acid', 'electro', 'dubstep', 'brostep', 'dnb', 'ska', 'punk', 'rnb', 'grunge', 'stoner', 'shoegaze', 'lofiHouse', 'salsa', 'surf', 'yacht', 'botanica', 'arnhem', 'oompa', 'mandopop', 'cpop', ...CLUB_MOODS, 'noosa', 'jungle', 'trailer', 'italo', 'balearic', ...DNB_FLAVOURS, 'jingle', ...JINGLE_FLAVOURS, 'percussive', ...PERCUSSIVE_FLAVOURS];
 /** Whether `mood` is one of the dance genres. */
 export function isDanceMood(mood: LofiMood): mood is DanceMood { return (DANCE_MOODS as readonly string[]).includes(mood); }
 
@@ -118,8 +119,9 @@ export const LOFI_DRUM_VOICES: readonly LofiVoice[] = ['kick', 'snare', 'rim', '
  *  drum, whose `midi` is 50 plus how far its pitch bends, in semitones. Then salsa's (lib/lofi-salsa.ts says each
  *  `midi`): the congas (quinto, conga and tumba, each stroke), the bongos, the timbales, the bongo bell, the mambo
  *  bell, the clave and the güiro. Then Arnhem Land's bilma, and the season's (lofi-jingle.ts says each `midi`): the
- *  sleigh bells, a tubular bell and the timpani (both pitched by `midi`), castanets and the whip. */
-export const LOFI_PERCUSSION = ['shaker', 'tambourine', 'conga', 'cowbell', 'sticks', 'tombak', 'daf', 'woodblock', 'tanggu', 'gong', 'taiko', 'kotsuzumi', 'djembe', 'dunun', 'shekere', 'agogo', 'talking', ...SALSA_PERCUSSION, 'bilma', ...JINGLE_PERCUSSION] as const;
+ *  sleigh bells, a tubular bell and the timpani (both pitched by `midi`), castanets and the whip. Then Percussive's
+ *  found objects (lofi-percussive.ts FOUND says each `midi`). */
+export const LOFI_PERCUSSION = ['shaker', 'tambourine', 'conga', 'cowbell', 'sticks', 'tombak', 'daf', 'woodblock', 'tanggu', 'gong', 'taiko', 'kotsuzumi', 'djembe', 'dunun', 'shekere', 'agogo', 'talking', ...SALSA_PERCUSSION, 'bilma', ...JINGLE_PERCUSSION, ...FOUND_PERCUSSION] as const;
 /** Whether a note is percussion that carries a pitch a change of key moves (a tubular bell, a timpani). */
 export function isPitchedPerc(note: LofiNote): boolean {
   return note.voice === 'perc' && (JINGLE_PITCHED as readonly string[]).includes(LOFI_PERCUSSION[note.mod ?? 0]!);
@@ -175,7 +177,7 @@ const GAME = (name: typeof LOFI_GAME_SOUNDS[number]): number => LOFI_GAME_SOUNDS
 const SHOUT = (name: typeof LOFI_SHOUTS[number]): number => LOFI_SHOUTS.indexOf(name);
 
 export const LOFI_KEYS = ['rhodes', 'felt', 'wurli', 'pluck', 'pad', 'supersaw', 'nylon', 'crunch', 'wah', 'chiparp', 'steel', 'banjo', 'honky', 'organ', 'brass', 'jazzbox', 'harp', 'choir', 'future', 'tar', 'santur', 'zheng', 'koto', 'shamisen', 'kora', 'balafon', 'heavy', 'buzzsaw', 'clean', 'fuzz', 'wall', 'electric', 'strings', 'grand', 'surf', 'combo', 'houseOrgan', 'horns', 'didgeridoo', 'yidaki'] as const;
-export const LOFI_LEADS = ['vibes', 'flute', 'soft', 'kalimba', 'chip', 'angel', 'pulse', 'guitar', 'overdrive', 'synthwave', 'metal', 'panflute', 'nylon', 'riff', 'twang', 'banjo', 'harmonica', 'sax', 'trumpet', 'clarinet', 'pedal', 'fiddle', 'bells', 'chop', 'bit', 'santur', 'ney', 'kamancheh', 'erhu', 'dizi', 'zheng', 'pipa', 'shakuhachi', 'koto', 'shamisen', 'kora', 'balafon', 'harp', 'steel', 'tar', 'viola', 'cello', 'doublebass', 'surf', 'chorus', 'none', 'flugelhorn', 'tenorhorn', 'yidaki', 'turntable', 'chopFemale', 'chopMale', 'chopBaritone', 'chopChild', 'chopOctave', 'chopChoir', 'chopGroup', 'glockenspiel', 'celesta', 'musicbox'] as const;
+export const LOFI_LEADS = ['vibes', 'flute', 'soft', 'kalimba', 'chip', 'angel', 'pulse', 'guitar', 'overdrive', 'synthwave', 'metal', 'panflute', 'nylon', 'riff', 'twang', 'banjo', 'harmonica', 'sax', 'trumpet', 'clarinet', 'pedal', 'fiddle', 'bells', 'chop', 'bit', 'santur', 'ney', 'kamancheh', 'erhu', 'dizi', 'zheng', 'pipa', 'shakuhachi', 'koto', 'shamisen', 'kora', 'balafon', 'harp', 'steel', 'tar', 'viola', 'cello', 'doublebass', 'surf', 'chorus', 'none', 'flugelhorn', 'tenorhorn', 'yidaki', 'turntable', 'chopFemale', 'chopMale', 'chopBaritone', 'chopChild', 'chopOctave', 'chopChoir', 'chopGroup', 'glockenspiel', 'celesta', 'musicbox', 'pipes', 'bottles', 'pans'] as const;
 /**
  * Leads that no longer play, each with the lead that plays in its place. A retired id stays
  * in LOFI_LEADS, so an old link or saved tune still reads, but no style draws one: a tune,
@@ -194,7 +196,7 @@ export const isRetiredLead = (lead: string): lead is RetiredLead => Object.hasOw
 export function liveLead(lead: typeof LOFI_LEADS[number]): LiveLead {
   return isRetiredLead(lead) ? RETIRED_LEADS[lead] : lead as LiveLead;
 }
-export const LOFI_BASSES = ['round', 'upright', 'synth', 'wobble', 'growl', 'reese', 'slap', 'screech', 'pulse', 'electro', 'picked', 'croak', 'eight', 'acid', 'motown', 'didgeridoo', 'log', 'deep', 'warp', 'tuba', 'fog', 'jump'] as const;
+export const LOFI_BASSES = ['round', 'upright', 'synth', 'wobble', 'growl', 'reese', 'slap', 'screech', 'pulse', 'electro', 'picked', 'croak', 'eight', 'acid', 'motown', 'didgeridoo', 'log', 'deep', 'warp', 'tuba', 'fog', 'jump', 'tubes'] as const;
 /**
  * Bass ids an old link or saved tune may still carry, each with the bass that now plays them.
  * The bass `yidaki` was the didgeridoo's deep drone; that drone is now the Didgeridoo
@@ -2329,6 +2331,82 @@ const DANCE: Record<DanceMood, DanceLean> = {
     softKeys: [['felt', 2], ['pad', 1], ['rhodes', 1]], verseBass: [['round', 1]], switchBass: [['upright', 1], ['round', 1]],
     room: [1.1, 1.5], wow: [0.3, 0.5],
   },
+  // Percussive (lofi-percussive.ts): music on everyday objects in nine flavours. Each takes its
+  // form and its drummer's part from the band of a genre above (PERCUSSIVE_BASE) at the tempo
+  // and groove here; the chords are left out, and the tune and the bass are only heard where
+  // the flavour's objects carry a pitch (slapped tubes, bottles, pans, tubes on the floor).
+  // The company on a stage: boots, bins, lids, brooms and pipes, a funk drummer's part.
+  percussive: {
+    bpm: [98, 116], minor: 0.5, groove: 'funk', chordBars: 2,
+    keys: [['felt', 1]], lead: [['none', 1]],
+    bass: [['tubes', 1]], snare: [['snare', 1]], kick: [50, 58], kickLen: [0.2, 0.3], duck: [0, 0.05], crunch: 0,
+    swing: 0.54, intro: 4, build: [4], drop: 8, breakdown: 8, harmony: 'pop', singingDrop: true, busy: 0.7, band: true, dust: 0,
+    softKeys: [['felt', 1]], verseBass: [['tubes', 1]], switchBass: [['tubes', 1]], room: [1.1, 1.5], wow: [0, 0],
+  },
+  // Bucket drumming: street drummers on plastic buckets, fast.
+  percBuckets: {
+    bpm: [108, 132], minor: 0.5, groove: 'funk', chordBars: 2,
+    keys: [['felt', 1]], lead: [['none', 1]],
+    bass: [['tubes', 1]], snare: [['snare', 1]], kick: [50, 58], kickLen: [0.2, 0.3], duck: [0, 0.05], crunch: 0,
+    swing: 0.52, intro: 4, build: [4], drop: 8, breakdown: 8, harmony: 'pop', singingDrop: true, busy: 0.7, band: true, dust: 0,
+    softKeys: [['felt', 1]], verseBass: [['tubes', 1]], switchBass: [['tubes', 1]], room: [0.9, 1.2], wow: [0, 0],
+  },
+  // Body percussion: stomps, claps, snaps, thighs and chests, a boom-bap's weight.
+  percBody: {
+    bpm: [84, 100], minor: 0.5, groove: 'boomBap', chordBars: 2,
+    keys: [['felt', 1]], lead: [['none', 1]],
+    bass: [['tubes', 1]], snare: [['snare', 1]], kick: [50, 58], kickLen: [0.2, 0.3], duck: [0, 0.05], crunch: 0,
+    swing: 0.56, intro: 4, build: [4], drop: 8, breakdown: 8, harmony: 'pop', singingDrop: true, busy: 0.7, band: true, dust: 0,
+    softKeys: [['felt', 1]], verseBass: [['tubes', 1]], switchBass: [['tubes', 1]], room: [1, 1.4], wow: [0, 0],
+  },
+  // A kitchen: pots, pans and spoons on a rumba's pattern, bottles or pans on the tune.
+  percKitchen: {
+    bpm: [96, 116], minor: 0.5, groove: 'rumba', chordBars: 2,
+    keys: [['felt', 1]], lead: [['bottles', 3], ['pans', 2]],
+    bass: [['tubes', 1]], snare: [['snare', 1]], kick: [50, 58], kickLen: [0.2, 0.3], duck: [0, 0.05], crunch: 0,
+    swing: 0.5, intro: 4, build: [4], drop: 8, breakdown: 8, harmony: 'pop', singingDrop: true, busy: 0.7, band: true, dust: 0,
+    softKeys: [['felt', 1]], verseBass: [['tubes', 1]], switchBass: [['tubes', 1]], room: [0.7, 1], wow: [0, 0],
+  },
+  // Brooms and boots: a shuffle, swept.
+  percBrooms: {
+    bpm: [96, 124], minor: 0.5, groove: 'shuffle', chordBars: 2,
+    keys: [['felt', 1]], lead: [['none', 1]],
+    bass: [['tubes', 1]], snare: [['snare', 1]], kick: [50, 58], kickLen: [0.2, 0.3], duck: [0, 0.05], crunch: 0,
+    swing: 0.5, swing8: 0.62, intro: 4, build: [4], drop: 8, breakdown: 8, harmony: 'pop', singingDrop: true, busy: 0.7, band: true, dust: 0,
+    softKeys: [['felt', 1]], verseBass: [['tubes', 1]], switchBass: [['tubes', 1]], room: [1.1, 1.5], wow: [0, 0],
+  },
+  // Tubes cut to length: slapped for the tune, thumped on the floor for the bass.
+  percPipes: {
+    bpm: [100, 120], minor: 0.5, groove: 'rock', chordBars: 2,
+    keys: [['felt', 1]], lead: [['pipes', 4], ['bottles', 1]],
+    bass: [['tubes', 1]], snare: [['snare', 1]], kick: [50, 58], kickLen: [0.2, 0.3], duck: [0, 0.05], crunch: 0,
+    swing: 0.52, intro: 4, build: [4], drop: 8, breakdown: 8, harmony: 'pop', singingDrop: true, busy: 0.7, band: true, dust: 0,
+    softKeys: [['felt', 1]], verseBass: [['tubes', 1]], switchBass: [['tubes', 1]], room: [1, 1.4], wow: [0, 0],
+  },
+  // A workshop: an oil drum and hammers, slow and heavy.
+  percWorkshop: {
+    bpm: [80, 100], minor: 0.5, groove: 'stomp', chordBars: 2,
+    keys: [['felt', 1]], lead: [['none', 1]],
+    bass: [['tubes', 1]], snare: [['snare', 1]], kick: [50, 58], kickLen: [0.2, 0.3], duck: [0, 0.05], crunch: 0,
+    swing: 0.5, intro: 4, build: [4], drop: 8, breakdown: 8, harmony: 'pop', singingDrop: true, busy: 0.7, band: true, dust: 0,
+    softKeys: [['felt', 1]], verseBass: [['tubes', 1]], switchBass: [['tubes', 1]], room: [1.3, 1.7], wow: [0, 0],
+  },
+  // A basketball court: the ball's bounce is the kick, in a gym's room.
+  percCourt: {
+    bpm: [86, 102], minor: 0.5, groove: 'boomBap', chordBars: 2,
+    keys: [['felt', 1]], lead: [['none', 1]],
+    bass: [['tubes', 1]], snare: [['snare', 1]], kick: [50, 58], kickLen: [0.2, 0.3], duck: [0, 0.05], crunch: 0,
+    swing: 0.55, intro: 4, build: [4], drop: 8, breakdown: 8, harmony: 'pop', singingDrop: true, busy: 0.7, band: true, dust: 0,
+    softKeys: [['felt', 1]], verseBass: [['tubes', 1]], switchBass: [['tubes', 1]], room: [1.5, 1.9], wow: [0, 0],
+  },
+  // An office: a typewriter, a stapler and mugs, quick and dry.
+  percOffice: {
+    bpm: [108, 126], minor: 0.5, groove: 'twoStep', chordBars: 2,
+    keys: [['felt', 1]], lead: [['none', 1]],
+    bass: [['tubes', 1]], snare: [['snare', 1]], kick: [50, 58], kickLen: [0.2, 0.3], duck: [0, 0.05], crunch: 0,
+    swing: 0.5, intro: 4, build: [4], drop: 8, breakdown: 8, harmony: 'pop', singingDrop: true, busy: 0.7, band: true, dust: 0,
+    softKeys: [['felt', 1]], verseBass: [['tubes', 1]], switchBass: [['tubes', 1]], room: [0.6, 0.9], wow: [0, 0],
+  },
 };
 
 /** The pieces botanica's composer (lofi-botanica.ts) shares with the dance genres. */
@@ -2341,8 +2419,8 @@ const BOTANICA_KIT: BotanicaKit = {
 };
 
 /** Each dance genre's range of brightness and drive (see LofiStyle.bright and drive). */
-const BRIGHT: Record<DanceMood, [number, number]> = { dnbJump: [0.9, 1.4], dnbDark: [0.5, 0.9], dnbLiquid: [0.7, 1.1], dnbDeep: [0.5, 0.8], dnbRave: [0.9, 1.4], italo: [1, 1.45], balearic: [0.75, 1.05], arnhem: [0.95, 1.35], fantasy: [0.9, 1.2], dream: [0.6, 0.9], kpop: [1.1, 1.5], metal: [1, 1.4], country: [0.9, 1.3], blues: [0.7, 1.1], jazz: [0.7, 1.1], swing: [0.9, 1.3], straya: [1, 1.4], chiptune: [1.2, 1.6], citypop: [1, 1.4], nudisco: [0.9, 1.4], triphop: [0.6, 0.9], funk: [1, 1.5], soul: [0.8, 1.2], acid: [0.8, 1.6], reggae: [0.7, 1.1], synthwave: [0.8, 1.3], hiphop: [0.8, 1.2], rock: [0.9, 1.3], spanish: [0.8, 1.2], sugar: [1.1, 1.6], sherbert: [1.15, 1.55], persian: [0.9, 1.2], guzheng: [0.9, 1.2], koto: [0.9, 1.2], kora: [1, 1.3], afrobeat: [0.9, 1.3], amapiano: [0.8, 1.1], electro: [0.8, 1.4], dubstep: [0.7, 1.4], brostep: [0.9, 1.6], dnb: [0.6, 1.2], ska: [1, 1.4], punk: [1.1, 1.5], rnb: [0.7, 1.1], grunge: [0.75, 1.05], stoner: [0.7, 1], shoegaze: [0.6, 0.9], lofiHouse: [0.6, 0.85], salsa: [1, 1.3], surf: [1, 1.35], yacht: [0.8, 1.1], botanica: [0.7, 1.1], oompa: [0.9, 1.2], noosa: [0.8, 1.1], mandopop: [0.8, 1.1], cpop: [1, 1.4], breakbeat: [0.8, 1.3], funkyHouse: [0.9, 1.3], ukGarage: [0.8, 1.2], privateSchool: [0.6, 0.9], jungle: [0.7, 1.1], trailer: [0.9, 1.2], jingle: [0.9, 1.3], jingleCarol: [0.7, 1], jingleFireside: [0.7, 1.1], jingleWall: [0.8, 1.2], jinglePop: [1, 1.4], jingleRock: [0.9, 1.3], jingleNutcracker: [0.9, 1.2], jingleMarket: [0.9, 1.2], jingleSnow: [0.6, 0.9] };
-const DRIVE: Record<DanceMood, [number, number]> = { dnbJump: [2, 3.4], dnbDark: [2.6, 4], dnbLiquid: [1.2, 2], dnbDeep: [1.2, 2], dnbRave: [1.8, 3], italo: [1, 1.6], balearic: [1, 1.2], arnhem: [1.1, 1.8], sherbert: [1, 1.5], persian: [1, 1.2], guzheng: [1, 1.2], koto: [1, 1.2], kora: [1, 1.2], afrobeat: [1.2, 2], amapiano: [1.2, 1.8], fantasy: [1, 1.2], dream: [1, 1.2], kpop: [1, 1.5], metal: [3, 4], country: [1, 1.4], blues: [1.4, 2.4], jazz: [1, 1.2], swing: [1, 1.3], straya: [1, 1.5], chiptune: [1, 1.4], citypop: [1, 1.5], nudisco: [1.2, 2], triphop: [1.4, 2.4], funk: [1.2, 2], soul: [1, 1.3], acid: [1.5, 3.5], reggae: [1, 1.4], synthwave: [1, 1.8], hiphop: [1.2, 2.2], rock: [2, 3.2], spanish: [1, 1.4], sugar: [1, 1.6], electro: [2.5, 4], dubstep: [1.2, 2.6], brostep: [2, 4], dnb: [1.8, 3.2], ska: [1, 1.4], punk: [2.4, 3.6], rnb: [1, 1.4], grunge: [2.6, 3.6], stoner: [3, 4], shoegaze: [1.8, 2.8], lofiHouse: [1.4, 2.2], salsa: [1, 1.3], surf: [1.1, 1.6], yacht: [1, 1.3], botanica: [1, 1.3], oompa: [1, 1.1], noosa: [1, 1.25], mandopop: [1, 1.3], cpop: [1.2, 1.8], breakbeat: [1.6, 2.8], funkyHouse: [1.2, 1.8], ukGarage: [1.2, 2], privateSchool: [1, 1.4], jungle: [1, 1.4], trailer: [1.2, 1.8], jingle: [1, 1.3], jingleCarol: [1, 1.2], jingleFireside: [1, 1.2], jingleWall: [1, 1.3], jinglePop: [1, 1.5], jingleRock: [1, 1.4], jingleNutcracker: [1, 1.2], jingleMarket: [1, 1.1], jingleSnow: [1, 1.2] };
+const BRIGHT: Record<DanceMood, [number, number]> = { dnbJump: [0.9, 1.4], dnbDark: [0.5, 0.9], dnbLiquid: [0.7, 1.1], dnbDeep: [0.5, 0.8], dnbRave: [0.9, 1.4], italo: [1, 1.45], balearic: [0.75, 1.05], arnhem: [0.95, 1.35], fantasy: [0.9, 1.2], dream: [0.6, 0.9], kpop: [1.1, 1.5], metal: [1, 1.4], country: [0.9, 1.3], blues: [0.7, 1.1], jazz: [0.7, 1.1], swing: [0.9, 1.3], straya: [1, 1.4], chiptune: [1.2, 1.6], citypop: [1, 1.4], nudisco: [0.9, 1.4], triphop: [0.6, 0.9], funk: [1, 1.5], soul: [0.8, 1.2], acid: [0.8, 1.6], reggae: [0.7, 1.1], synthwave: [0.8, 1.3], hiphop: [0.8, 1.2], rock: [0.9, 1.3], spanish: [0.8, 1.2], sugar: [1.1, 1.6], sherbert: [1.15, 1.55], persian: [0.9, 1.2], guzheng: [0.9, 1.2], koto: [0.9, 1.2], kora: [1, 1.3], afrobeat: [0.9, 1.3], amapiano: [0.8, 1.1], electro: [0.8, 1.4], dubstep: [0.7, 1.4], brostep: [0.9, 1.6], dnb: [0.6, 1.2], ska: [1, 1.4], punk: [1.1, 1.5], rnb: [0.7, 1.1], grunge: [0.75, 1.05], stoner: [0.7, 1], shoegaze: [0.6, 0.9], lofiHouse: [0.6, 0.85], salsa: [1, 1.3], surf: [1, 1.35], yacht: [0.8, 1.1], botanica: [0.7, 1.1], oompa: [0.9, 1.2], noosa: [0.8, 1.1], mandopop: [0.8, 1.1], cpop: [1, 1.4], breakbeat: [0.8, 1.3], funkyHouse: [0.9, 1.3], ukGarage: [0.8, 1.2], privateSchool: [0.6, 0.9], jungle: [0.7, 1.1], trailer: [0.9, 1.2], jingle: [0.9, 1.3], jingleCarol: [0.7, 1], jingleFireside: [0.7, 1.1], jingleWall: [0.8, 1.2], jinglePop: [1, 1.4], jingleRock: [0.9, 1.3], jingleNutcracker: [0.9, 1.2], jingleMarket: [0.9, 1.2], jingleSnow: [0.6, 0.9], percussive: [0.9, 1.2], percBuckets: [0.9, 1.2], percBody: [0.9, 1.2], percKitchen: [0.9, 1.2], percBrooms: [0.9, 1.2], percPipes: [0.9, 1.2], percWorkshop: [0.9, 1.2], percCourt: [0.9, 1.2], percOffice: [0.9, 1.2] };
+const DRIVE: Record<DanceMood, [number, number]> = { dnbJump: [2, 3.4], dnbDark: [2.6, 4], dnbLiquid: [1.2, 2], dnbDeep: [1.2, 2], dnbRave: [1.8, 3], italo: [1, 1.6], balearic: [1, 1.2], arnhem: [1.1, 1.8], sherbert: [1, 1.5], persian: [1, 1.2], guzheng: [1, 1.2], koto: [1, 1.2], kora: [1, 1.2], afrobeat: [1.2, 2], amapiano: [1.2, 1.8], fantasy: [1, 1.2], dream: [1, 1.2], kpop: [1, 1.5], metal: [3, 4], country: [1, 1.4], blues: [1.4, 2.4], jazz: [1, 1.2], swing: [1, 1.3], straya: [1, 1.5], chiptune: [1, 1.4], citypop: [1, 1.5], nudisco: [1.2, 2], triphop: [1.4, 2.4], funk: [1.2, 2], soul: [1, 1.3], acid: [1.5, 3.5], reggae: [1, 1.4], synthwave: [1, 1.8], hiphop: [1.2, 2.2], rock: [2, 3.2], spanish: [1, 1.4], sugar: [1, 1.6], electro: [2.5, 4], dubstep: [1.2, 2.6], brostep: [2, 4], dnb: [1.8, 3.2], ska: [1, 1.4], punk: [2.4, 3.6], rnb: [1, 1.4], grunge: [2.6, 3.6], stoner: [3, 4], shoegaze: [1.8, 2.8], lofiHouse: [1.4, 2.2], salsa: [1, 1.3], surf: [1.1, 1.6], yacht: [1, 1.3], botanica: [1, 1.3], oompa: [1, 1.1], noosa: [1, 1.25], mandopop: [1, 1.3], cpop: [1.2, 1.8], breakbeat: [1.6, 2.8], funkyHouse: [1.2, 1.8], ukGarage: [1.2, 2], privateSchool: [1, 1.4], jungle: [1, 1.4], trailer: [1.2, 1.8], jingle: [1, 1.3], jingleCarol: [1, 1.2], jingleFireside: [1, 1.2], jingleWall: [1, 1.3], jinglePop: [1, 1.5], jingleRock: [1, 1.4], jingleNutcracker: [1, 1.2], jingleMarket: [1, 1.1], jingleSnow: [1, 1.2], percussive: [1, 1.1], percBuckets: [1, 1.1], percBody: [1, 1.1], percKitchen: [1, 1.1], percBrooms: [1, 1.1], percPipes: [1, 1.1], percWorkshop: [1, 1.1], percCourt: [1, 1.1], percOffice: [1, 1.1] };
 
 /** Pop progressions for the dance genres (sugar uses the jazz ones above). */
 const POP_MAJOR: readonly (readonly Step[])[] = [
@@ -3176,6 +3254,9 @@ const INTROS: Record<DanceMood, Weights<IntroStyle>> = {
   // Unused: a Jingle Bells tune opens as its band's genre does (JINGLE_BASE).
   jingle: [['keys', 1]], jingleCarol: [['keys', 1]], jingleFireside: [['keys', 1]], jingleWall: [['keys', 1]], jinglePop: [['keys', 1]],
   jingleRock: [['keys', 1]], jingleNutcracker: [['keys', 1]], jingleMarket: [['keys', 1]], jingleSnow: [['keys', 1]],
+  // Unused: a Percussive tune opens as its band's genre does (PERCUSSIVE_BASE).
+  percussive: [['beat', 1]], percBuckets: [['beat', 1]], percBody: [['beat', 1]], percKitchen: [['beat', 1]], percBrooms: [['beat', 1]],
+  percPipes: [['beat', 1]], percWorkshop: [['beat', 1]], percCourt: [['beat', 1]], percOffice: [['beat', 1]],
 };
 
 function arrangeDance(rng: () => number, lean: DanceLean, mood: DanceMood): DancePart[] {
@@ -3259,6 +3340,12 @@ function composeDanceTune(seed: number, mood: DanceMood, fixed: Partial<LofiStyl
     const base = JINGLE_BASE[mood];
     const bars = composeDanceTune(seed, base, fixed, base === 'oompa' ? undefined : DANCE[mood]);
     return jingleTrimmings(bars, seed, mood, { perc: kind => LOFI_PERCUSSION.indexOf(kind), hohoho: SHOUT('hohoho'), chosenLead: !!fixed.lead, transposeChordName });
+  }
+  // Percussive: its band's genre writes the form and the drummer's part with the flavour's
+  // tempo and groove, then the part is moved onto the flavour's objects (lofi-percussive.ts).
+  if (isPercussive(mood)) {
+    const bars = composeDanceTune(seed, PERCUSSIVE_BASE[mood], fixed, DANCE[mood]);
+    return percussiveCast(bars, seed, mood, { perc: kind => LOFI_PERCUSSION.indexOf(kind), hey: SHOUT('hey'), chosen: { keys: !!fixed.keys, lead: !!fixed.lead, bass: !!fixed.bass } });
   }
   // Salsa is written by its own module, against the clave (lib/lofi-salsa.ts).
   if (mood === 'salsa') {
@@ -4828,6 +4915,7 @@ export function lofiSectionName(mood: LofiMood, section: LofiSection): string {
   if (mood === 'oompa') return oompaSectionName(section);
   if (mood === 'trailer') return trailerSectionName(section);
   if (isJingle(mood)) return lofiSectionName(JINGLE_BASE[mood], section);
+  if (isPercussive(mood)) return lofiSectionName(PERCUSSIVE_BASE[mood], section);
   if (mood === 'mandopop' || mood === 'cpop') return cpopSectionName(mood, section);
   // Botanica's drop is a bloom, and its break a clearing, where the place comes forward and the time goes free.
   if (mood === 'botanica') return section === 'drop' ? 'bloom' : section === 'break' ? 'clearing' : section;

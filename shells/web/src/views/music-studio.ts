@@ -70,6 +70,7 @@ import {
   lofiBarBeats, lofiBarSeconds, lofiSectionName, transposeChordName, LOFI_SNARES, LOFI_HATS, LOFI_DRUM_VOICES, LOFI_PERCUSSION,
   type LofiBar,
 } from '../../../../engine/src/lofi-compose.ts';
+import { foundRow, FOUND_PERCUSSION, type FoundKind } from '../../../../engine/src/lofi-percussive.ts';
 import { LofiStation, renderStation, type LofiMix, type LofiSettings } from '../lib/lofi-station.ts';
 import { LOFI_KEYS_NAME, LOFI_LEAD_NAME, LOFI_BASS_NAME } from '../lib/lofi-names.ts';
 import { encodeWav, encodeM4a, pcmFromAudioBuffer } from '../lib/audio-encode.ts';
@@ -159,6 +160,8 @@ export function drumRow(voice: string, mod = 0, stroke = 0): 0 | 1 | 2 {
   // The season's (lib/lofi-festive.ts): the timpani low, the sleigh bells and the tubular bell on top.
   if (kind === 'timpani') return 2;
   if (kind === 'sleigh' || kind === 'chime') return 0;
+  // Percussive's found objects, each stroke by its size (engine/src/lofi-percussive.ts).
+  if ((FOUND_PERCUSSION as readonly string[]).includes(kind)) return foundRow(kind as FoundKind, stroke);
   // Salsa's: the tumba and the heel low, the bells, the clave, the güiro and the timbales' shell on top.
   if (kind === 'congas' && (stroke >= 16 || stroke % 8 === 4 || stroke % 8 === 6)) return 2;
   if (kind === 'bongoBell' || kind === 'mamboBell' || kind === 'clave' || kind === 'guiro' || kind === 'maracas' || (kind === 'timbales' && stroke === 3)) return 0;

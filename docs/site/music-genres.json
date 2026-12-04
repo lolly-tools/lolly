@@ -2095,6 +2095,44 @@
         "oompa",
         "fantasy"
       ]
+    },
+    {
+      "id": "percussive",
+      "name": "Percussive",
+      "title": "Free percussive background music generator: make your own, free with credit",
+      "description": "Make music from dustbins, brooms, buckets, pots, claps and stomps in your browser. CC BY 4.0: free for any use, even commercial, with credit.",
+      "lead": "Boots stomp, bin lids crack and a matchbox keeps time. Percussive is music played on everyday objects, the way stage companies make a show from what they find, in nine flavours, with a new tune from every seed.",
+      "sound": [
+        "Percussive has no drum kit and no chords. A drummer's part is written first, then every note moves onto an object: the kick to the lowest thing in the place, the backbeat to the loudest, the hi-hat to the smallest. On stage, the first flavour, that means boots on the boards, a dustbin and its lid, a matchbox, brooms and scaffold pipes at about 98 to 116 beats a minute.",
+        "The chips under the genre change the place. Bucket drumming is street drummers on upturned plastic buckets. Body percussion is stomps, claps, snaps, thighs and chests. Kitchen is pots, pans and wooden spoons, with a tune on struck bottles or saucepans. Brooms and boots is a swept shuffle. Tubes has slapped plastic tubes on the tune and long tubes thumped on the floor for the bass. Workshop is an oil drum, hammers and a saw. Basketball court is a bouncing ball, squeaking trainers and claps. Office is a typewriter, a stapler, mugs and newspapers.",
+        "Every flavour is arranged as a company plays. One player starts alone and another joins every two bars. In the breakdown a soloist plays a phrase and the company answers with the same rhythm on claps and stomps. Feet build on every beat into the chorus, which arrives on one stomp together and a clash of lids, and the tune ends on a single hit."
+      ],
+      "uses": [
+        "Behind-the-scenes and making-of videos",
+        "Sports, training and warm-up clips",
+        "Cooking and workshop videos",
+        "Team and culture reels",
+        "Countdowns, stings and transitions"
+      ],
+      "faq": [
+        {
+          "q": "Are the sounds recordings of real objects?",
+          "a": "No. Nothing is recorded or sampled. Each object is worked out from how it makes its sound: a blow is a short burst of noise, and the object answers at its own resonances. A boot on a stage, a bin lid and a frying pan each have their own numbers."
+        },
+        {
+          "q": "Can I add a melody or chords?",
+          "a": "Yes. Kitchen and Tubes already carry a tune, on bottles, saucepans or slapped tubes. In any flavour, choose an instrument on the Melody, Chords or Bass track and that part plays over the objects."
+        },
+        {
+          "q": "How do I get body percussion or bucket drumming?",
+          "a": "Choose Percussive, then use the chips under the genre button: On stage, Bucket drumming, Body percussion, Kitchen, Brooms and boots, Tubes, Workshop, Basketball court and Office. Each keeps the seed, so you can hear one rhythm in several places."
+        }
+      ],
+      "related": [
+        "funk",
+        "hiphop",
+        "breakbeat"
+      ]
     }
   ]
 }

@@ -28,6 +28,7 @@ export const LOFI_LEAD_NAME: Record<LiveLead, string> = {
   surf: 'surf guitar', chorus: 'chorus guitar', yidaki: 'yidaki',
   flugelhorn: 'flugelhorn', tenorhorn: 'tenor horn', turntable: 'turntable',
   glockenspiel: 'glockenspiel', celesta: 'celesta', musicbox: 'music box',
+  pipes: 'slapped tubes', bottles: 'bottles', pans: 'saucepans',
   chopFemale: 'vocal chops (female)', chopMale: 'vocal chops (male)', chopBaritone: 'vocal chops (baritone)', chopChild: 'vocal chops (child)',
   chopOctave: 'vocal chops (female and baritone)', chopChoir: 'vocal chops (children\'s choir)', chopGroup: 'vocal chops (mixed group)',
 };
@@ -38,7 +39,7 @@ export const LOFI_HATS_NAME: Record<LofiStyle['hats'], string> = { hat: 'hi-hat'
 export const LOFI_BASS_NAME: Record<LofiStyle['bass'], string> = {
   round: 'rolling bass', upright: 'upright bass', synth: 'synth bass', wobble: 'wobble bass', growl: 'growl bass',
   reese: 'reese bass', slap: 'slap bass', screech: 'screech bass', pulse: 'chip bass', electro: 'electro bass',
-  picked: 'bass guitar', croak: 'croak bass', eight: '808', acid: 'acid bass', motown: 'soul bass', didgeridoo: 'didgeridoo', log: 'log drum', deep: 'deep-house bass', warp: 'warp bass', tuba: 'tuba', fog: 'foghorn bass', jump: 'jump-up bass',
+  picked: 'bass guitar', croak: 'croak bass', eight: '808', acid: 'acid bass', motown: 'soul bass', didgeridoo: 'didgeridoo', tubes: 'floor tubes', log: 'log drum', deep: 'deep-house bass', warp: 'warp bass', tuba: 'tuba', fog: 'foghorn bass', jump: 'jump-up bass',
 };
 
 /**

@@ -36,7 +36,7 @@ export type FestiveKind = typeof FESTIVE_PERCUSSION[number];
 export const FESTIVE_LEADS: ReadonlySet<string> = new Set(['glockenspiel', 'celesta', 'musicbox']);
 
 /** A ringing mode: a two-pole resonator at `hz` that falls 60 dB in `t60` seconds, fed by `x`, added to `out` at `level`. */
-function ring(out: Float32Array, x: Float32Array, sr: number, hz: number, t60: number, level: number): void {
+export function ring(out: Float32Array, x: Float32Array, sr: number, hz: number, t60: number, level: number): void {
   if (hz >= sr * 0.45) return;
   const r = Math.exp(-6.91 / (t60 * sr));
   const a1 = 2 * r * Math.cos((TAU * hz) / sr), a2 = -r * r;
@@ -51,7 +51,7 @@ function ring(out: Float32Array, x: Float32Array, sr: number, hz: number, t60: n
 }
 
 /** Partials that start together and fall at their own rates: `[ratio, level, t60]` each, the upper ones brighter with a harder strike. */
-function partials(sr: number, f: number, seconds: number, modes: ReadonlyArray<readonly [number, number, number]>, bright: number, r: () => number): Float32Array {
+export function partials(sr: number, f: number, seconds: number, modes: ReadonlyArray<readonly [number, number, number]>, bright: number, r: () => number): Float32Array {
   const n = Math.round(seconds * sr);
   const out = new Float32Array(n);
   for (const [m, [ratio, level, t60]] of modes.entries()) {
@@ -66,7 +66,7 @@ function partials(sr: number, f: number, seconds: number, modes: ReadonlyArray<r
 }
 
 /** A short burst of noise above `from` Hz, `seconds` long, added at `at` seconds. */
-function click(out: Float32Array, sr: number, at: number, seconds: number, from: number, level: number, r: () => number): void {
+export function click(out: Float32Array, sr: number, at: number, seconds: number, from: number, level: number, r: () => number): void {
   const n = Math.round(seconds * sr), i0 = Math.round(at * sr), pole = Math.exp((-TAU * from) / sr);
   let lp = 0;
   for (let i = 0; i < n && i0 + i < out.length; i++) {
@@ -77,7 +77,7 @@ function click(out: Float32Array, sr: number, at: number, seconds: number, from:
 }
 
 /** Ease a buffer's first samples in and its last out, so it starts and stops without a tick. */
-function edges(out: Float32Array, sr: number, attack: number, release: number): Float32Array {
+export function edges(out: Float32Array, sr: number, attack: number, release: number): Float32Array {
   const a = Math.round(attack * sr), z = Math.round(release * sr), n = out.length;
   for (let i = 0; i < a && i < n; i++) out[i]! *= i / a;
   for (let i = 0; i < z && i < n; i++) out[n - 1 - i]! *= i / z;
@@ -276,7 +276,7 @@ export function struck(kind: string, sr: number, f: number, strength: number, se
 const LEVEL: Record<FestiveKind, number> = { sleigh: 0.5, chime: 0.6, whip: 0.9, castanets: 0.8, timpani: 0.6 };
 const mtof = (m: number): number => 440 * 2 ** ((m - 69) / 12);
 
-function send(k: VoiceKit, out: AudioNode, t: number, x: Float32Array, level: number, pan = 0, stop?: number): void {
+export function send(k: VoiceKit, out: AudioNode, t: number, x: Float32Array, level: number, pan = 0, stop?: number): void {
   const { ctx } = k;
   const buf = ctx.createBuffer(1, x.length, ctx.sampleRate);
   buf.getChannelData(0).set(x);

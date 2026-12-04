@@ -53,6 +53,7 @@ import * as LP from './lofi-latin-perc.ts';
 import * as P from './lofi-piano.ts';
 import * as OB from './lofi-oompa.ts';
 import * as FE from './lofi-festive.ts';
+import * as FO from './lofi-found.ts';
 import { bandBar, lofiBand } from '../../../../engine/src/lofi-jingle.ts';
 import { playConsoleFx, stopsTape, tapeStopCurve } from './lofi-console-fx.ts';
 import { readGlitch } from '../../../../engine/src/lofi-botanica.ts';
@@ -118,6 +119,8 @@ const MOOD_TONE: Record<LofiMood, number> = {
   breakbeat: 9500, funkyHouse: 10500, ukGarage: 10500, privateSchool: 8500, jungle: 15000, trailer: 14000,
   // Jingle Bells: each flavour a little more open than its band's own style, for the bells over it; snowed in stays soft.
   jingle: 10500, jingleCarol: 9000, jingleFireside: 8500, jingleWall: 10500, jinglePop: 11000, jingleRock: 10500, jingleNutcracker: 10500, jingleMarket: 10000, jingleSnow: 6500,
+  // Percussive: struck and shaken things, left open.
+  percussive: 14000, percBuckets: 14000, percBody: 13000, percKitchen: 15000, percBrooms: 14000, percPipes: 13000, percWorkshop: 14000, percCourt: 13000, percOffice: 15000,
 };
 /** Lolly Sings is melody-first: its lead sits this much higher than Lofi's (about +2 dB), in every genre of the family. */
 const SINGS_LEAD = 1.3;
@@ -182,11 +185,13 @@ const VARIANT: { keys: Record<LofiStyle['keys'], number>; lead: Record<LiveLead,
     santur: 1, ney: 1, kamancheh: 1, erhu: 1, dizi: 1, zheng: 1, pipa: 1, shakuhachi: 1, koto: 1, shamisen: 1, kora: 1, balafon: 1, harp: 1.3, steel: 1, tar: 1, viola: 1, cello: 1, doublebass: 1, surf: 1, chorus: 1, none: 0, flugelhorn: 1, tenorhorn: 1, yidaki: 1, turntable: 0.5,
     chopFemale: 1, chopMale: 1, chopBaritone: 1, chopChild: 1, chopOctave: 1, chopChoir: 1, chopGroup: 1,
     // The season's struck steel (lib/lofi-festive.ts), each note peaking with the bells' on the same phrase.
-    glockenspiel: 1, celesta: 1, musicbox: 1.1 },
+    glockenspiel: 1, celesta: 1, musicbox: 1.1,
+    // Percussive's tuned objects (lib/lofi-found.ts).
+    pipes: 1, bottles: 1, pans: 1 },
   // The reese is drum and bass's whole low end, so it sits about 4 dB up (Andy, 2026-11-08).
   // The tuba had sat 8.8 dB under the round bass (soloed, K-weighted, in nine styles where a
   // bass plays whole: 8.1 to 9.9 dB), so it takes the whole difference (bassVariant says where).
-  bass: { round: 1, upright: 1.05, synth: 1.2, wobble: 1, growl: 1.8, reese: 1.6, slap: 1.6, screech: 1.7, pulse: 1, electro: 1, picked: 1, croak: 1, eight: 1, acid: 1, motown: 1, didgeridoo: 1.1, log: 1, deep: 1, warp: 1, tuba: 2.75, fog: 1, jump: 1 },
+  bass: { tubes: 1, round: 1, upright: 1.05, synth: 1.2, wobble: 1, growl: 1.8, reese: 1.6, slap: 1.6, screech: 1.7, pulse: 1, electro: 1, picked: 1, croak: 1, eight: 1, acid: 1, motown: 1, didgeridoo: 1.1, log: 1, deep: 1, warp: 1, tuba: 2.75, fog: 1, jump: 1 },
   snare: { snare: 1, brush: 1.15, rim: 1.8, clap: 2.3, stack: 1, snap: 2 },
   hats: { hat: 1, shaker: 1.15, ride: 0.8, none: 0 },
 };
@@ -853,6 +858,7 @@ export class LofiStation {
           // The tuba blows as hard as the note says; its seat is only a level. In the band's own tunes it plays through the band's fader.
           if (bassV === 'tuba') OB.tuba(kit, OB.bandLane(kit, out, bar), bar.tune.seed, at, midi, vel, len, mod, lvl / Math.max(0.05, vel));
           else if (bassV === 'log') W.bass(kit, out, at, midi, lvl, len, mod, tn);
+          else if (FO.FOUND_BASSES.has(bassV)) FO.bass(kit, out, at, midi, lvl);
           else if (H.HOUSE_BASSES.has(bassV)) H.bass(kit, out, at, midi, lvl, len, tn);
           else if (TALK.TALK_BASSES.has(bassV)) TALK.bass(bassV, kit, out, at, midi, lvl, len, mod, tn);
           else if (GA.GARAGE_BASSES.has(bassV)) GA.bass(kit, out, at, midi, lvl, len, mod, spb, tn);
@@ -901,6 +907,8 @@ export class LofiStation {
           } else if (v === 'surf') SF.lead(k, seat, at, note.midi + shift, level, len, mod, spb);
           // The season's struck steel: a glockenspiel, a celesta, a music box (lib/lofi-festive.ts).
           else if (FE.FESTIVE_LEADS.has(v)) FE.lead(v, k, seat, at, note.midi + shift, level, len);
+          // Percussive's tuned objects: slapped tubes, bottles, saucepans (lib/lofi-found.ts).
+          else if (FO.FOUND_LEADS.has(v)) FO.lead(v, k, seat, at, note.midi + shift, level);
           // The Turntable: the melody's notes scratched on the tune's record (lib/lofi-scratches.ts).
           else if (v === 'turntable') SC.playTurntable(k, seat, bar, at, note.midi + shift, level, len);
           // The band's own horns as a lead in any style: a player of the oompa band (lib/lofi-oompa.ts).
@@ -990,6 +998,9 @@ export class LofiStation {
         // The season's: sleigh bells, a tubular bell, the timpani, castanets and the whip (lib/lofi-festive.ts).
         const festive = LOFI_PERCUSSION[note.mod ?? 0] as FE.FestiveKind;
         if (FE.FESTIVE_PERCUSSION.includes(festive)) { FE.perc(k, lanes.drums, t, note.midi, vel, festive, len, bar.tune.seed); break; }
+        // Percussive's found objects (lib/lofi-found.ts); a sweep or a saw is as long as its note.
+        const object = LOFI_PERCUSSION[note.mod ?? 0] as FO.FoundKind;
+        if (FO.FOUND_PERCUSSION.includes(object)) { FO.perc(k, lanes.drums, t, note.midi, vel, object, len); break; }
         const latin = LOFI_PERCUSSION[note.mod ?? 0] as LP.LatinKind;
         if (LP.LATIN_PERCUSSION.includes(latin)) { LP.perc(k, lanes.drums, t, note.midi, vel, latin, len); break; }
         if ((note.mod ?? 0) >= W.WORLD_PERC_FROM) W.perc(k, lanes.drums, t, note.midi, vel, note.mod ?? 0);
