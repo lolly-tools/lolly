@@ -28,6 +28,8 @@ import { aliasPath, createTokenSet } from './tokens.ts';
 import { TOKEN_EXT } from './token-ext.ts';
 import { parseColor, parseColorToSrgb8 } from './css-color.ts';
 import { stripAssetModifiers } from './photo-treatment.ts';
+import { AUTO_ASSET_MEMBER, parseMemberAssetId } from './asset-modifiers.ts';
+import { checkMemberRules, findBrandMember, readMember } from './brand-members.ts';
 import { AUTO_ASSET_THEME, parseThemedAssetId } from './icon-theme.ts';
 import { buildSurfaceVariantTable, designModeOf, groundUnderDesignLayer, logoRuleInMode, logoSurfaceLists, pickSurfaceVariant, surfaceColourResolver, type SurfaceVariantTableV1 } from './surface-variant.ts';
 import { parseDesignText } from './design-text.ts';
@@ -64,6 +66,10 @@ export interface DesignHouseRuleOpts {
   communication?: string | null;
   /** Named field values for companion rules; absent means no named fields were declared. */
   fields?: Record<string, unknown> | null;
+  /** The piece's stated brand member (plan 391). Absent: member rules do not apply. */
+  member?: string | null;
+  /** Caller-supplied ISO date (YYYY-MM-DD) for evaluating member since/until windows. */
+  asOf?: string;
   /** Geometry is CSS pixels; physical document sizes read the minimum in points. */
   documentUnit?: string;
   /** Measured text facts from the shell, indexed by layer id. */
@@ -644,11 +650,13 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
         const ground = groundUnderDesignLayer(layout.rows, index, opts.background !== undefined ? { background: opts.background } : {}, readColour);
         if (!ground) continue;
         const kind = ground.surface;
-        if (parseThemedAssetId(resolved).theme === AUTO_ASSET_THEME) {
+        if (parseThemedAssetId(resolved).theme === AUTO_ASSET_THEME || parseMemberAssetId(resolved).member === AUTO_ASSET_MEMBER) {
+          const memberMarks = opts.member ? findBrandMember(doc, opts.member)?.marks ?? null : null;
           table ??= buildSurfaceVariantTable({
             tokens: layout.tokens, rules: [rule],
             ...(record(opts.catalog) ? { iconThemes: opts.catalog.iconThemes } : {}),
             logos: catalogLogos as Record<string, string>,
+            ...(memberMarks ? { memberMarks } : {}),
           });
           const pick = pickSurfaceVariant(resolved, kind, table, ground.colour);
           if (pick) id = stripAssetModifiers(pick);
@@ -662,6 +670,17 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
         }
       }
     }
+  }
+  const statedMember = readMember(opts.member);
+  if (statedMember && findBrandMember(doc, statedMember)) {
+    checked++;
+    findings.push(...checkMemberRules(boxes, doc, {
+      member: statedMember,
+      communication: opts.communication,
+      theme: opts.theme,
+      selection: opts.selection,
+      asOf: opts.asOf,
+    }));
   }
   return { findings, checked, unknown };
 }

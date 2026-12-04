@@ -131,7 +131,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `apng.ts` | APNG packer - pure, DOM-free, platform-agnostic. | yes | `tests/apng.test.ts` | – |
 | `app-surface.ts` | A small, DOM-free description of an exportable Lolly application surface. | yes | `tests/app-surface.test.ts` | – |
 | `appstream.ts` |  | yes | `tests/appstream.test.ts` | – |
-| `asset-modifiers.ts` | Asset reference syntax, without icon rendering or photo processing dependencies. | no | none | – |
+| `asset-modifiers.ts` | Asset reference syntax, without icon rendering or photo processing dependencies. | yes | none | – |
 | `asset-provider.ts` | Pure grammar for logical asset references. | yes | `tests/asset-provider.test.ts` | – |
 | `asset-rights.ts` | One reader for the rights an asset carries, and the one answer to "may these bytes be passed on?" (plan 253). | yes | `tests/asset-rights.test.ts` | – |
 | `asset-version.ts` | Explicit asset versions, portable through typed state and URL-mode values. | yes | `tests/asset-version.test.ts` | – |
@@ -152,6 +152,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `brand-evidence.ts` | Bounded style observations shared by saved-page and browser capture readers. | yes | indirect | – |
 | `brand-import.ts` | Brand token ingestion. | yes | `tests/brand-import.test.ts` | yes |
 | `brand-map.ts` | Brand mapper. | yes | `tests/brand-map.test.ts` | – |
+| `brand-members.ts` | Members of a brand (plan 391): programmes, products, ranges, projects, distributions, events or campaigns declared under `$extensions["com.suse.lolly"].members`. | yes | `tests/brand-members.test.ts` | – |
 | `brand-page-address.ts` | The address of a design system's published brand page, as an export may record it (plan 351 B5, approved 2026-11-05: the design-system record gains the address only when the publisher opts in per brand, off until a page… | yes | indirect | – |
 | `brand-page-render.ts` | The text files of a brand page: the page for people, its markdown twin, the agent file and the agent index. | no | none | – |
 | `brand-page.ts` | A brand page: one published address that is a press kit and an agent kit. | no | `tests/brand-page.test.ts` | – |

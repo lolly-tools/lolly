@@ -959,13 +959,13 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
   // panel's "Design system" card does.
   const madeWithOff = isOn(params['no-madewith']) || parsedUrl.madeWith === false;
   if (share) {
-    const runtime = await createRuntime(tool, host, values, { ...hookExecutorOpts(), tokenSelection: parsedUrl.tokenSelection, communication: parsedUrl.communication });
+    const runtime = await createRuntime(tool, host, values, { ...hookExecutorOpts(), tokenSelection: parsedUrl.tokenSelection, communication: parsedUrl.communication, member: parsedUrl.member });
     settleThemeChoices(host, runtime, parsedUrl.tokenSelection, tool.manifest.name);
     const includePersonal = isOn(params['include-personal']);
     const omitted = includePersonal ? [] : personalShareFields(runtime.getModel());
     if (omitted.length) note(`Share link omits personal fields: ${omitted.map(field => field.id).join(', ')}. Review them before using --include-personal.`);
     const serialize = includePersonal ? serializeUrlState : shareUrlState;
-    const q = serialize(runtime.getModel(), { format: format ?? paramFormat, width, height, unit, dpi, bleed, marks: new URLSearchParams(rawQuery).get('marks'), profile: pressProfileParam, c2pa: c2pa?.on, c2paDays: c2pa?.days, imprint: imprint ?? undefined, durable: durable ?? undefined, cuts, sampleTimes, motionBlur, sequenceRange, ...video, vq: video.quality, tokenSelection: runtime.tokenSelection, communication: runtime.communication, ...(madeWithOff ? { madeWith: false } : {}), ...(spotsAsProcess ? { spots: 'process' as const } : {}) });
+    const q = serialize(runtime.getModel(), { format: format ?? paramFormat, width, height, unit, dpi, bleed, marks: new URLSearchParams(rawQuery).get('marks'), profile: pressProfileParam, c2pa: c2pa?.on, c2paDays: c2pa?.days, imprint: imprint ?? undefined, durable: durable ?? undefined, cuts, sampleTimes, motionBlur, sequenceRange, ...video, vq: video.quality, tokenSelection: runtime.tokenSelection, communication: runtime.communication, member: runtime.member, ...(madeWithOff ? { madeWith: false } : {}), ...(spotsAsProcess ? { spots: 'process' as const } : {}) });
     const sharedParams = new URLSearchParams(q);
     if (filename) sharedParams.set('filename', filename);
     const sharedQuery = sharedParams.toString();
@@ -1016,7 +1016,7 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
         'UNSUPPORTED_FLAG',
       );
     }
-    const runtime = await createRuntime(tool, host, values, { ...hookExecutorOpts(), tokenSelection: parsedUrl.tokenSelection, communication: parsedUrl.communication });
+    const runtime = await createRuntime(tool, host, values, { ...hookExecutorOpts(), tokenSelection: parsedUrl.tokenSelection, communication: parsedUrl.communication, member: parsedUrl.member });
     settleThemeChoices(host, runtime, parsedUrl.tokenSelection, tool.manifest.name);
     const fileIn = (tool.manifest.inputs ?? []).find(i => i.type === 'file');
     const reportedNotices = new Set<string>();
@@ -1063,7 +1063,7 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
         toolId: tool.manifest.id,
         fileInputId: fileIn.id,
         file: { name: ref.name || 'input', mime: ref.mime || 'application/octet-stream', bytes: ref.bytes },
-        query: serializeUrlState(runtime.getModel(), { tokenSelection: runtime.tokenSelection, communication: runtime.communication }),
+        query: serializeUrlState(runtime.getModel(), { tokenSelection: runtime.tokenSelection, communication: runtime.communication, member: runtime.member }),
       });
       bytes = out.bytes;
       suggestedName = out.filename;
@@ -1150,7 +1150,7 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
   }
   // Fixed artboards own their size. Other tools receive the requested canvas in CSS pixels.
   const runtime = await createRuntime(tool, host, values, {
-    ...hookExecutorOpts(), tokenSelection: parsedUrl.tokenSelection, communication: parsedUrl.communication, canvasSize: fixedArtboards ? null : canvasSizeOf(width, height, unit ?? 'px'),
+    ...hookExecutorOpts(), tokenSelection: parsedUrl.tokenSelection, communication: parsedUrl.communication, member: parsedUrl.member, canvasSize: fixedArtboards ? null : canvasSizeOf(width, height, unit ?? 'px'),
   });
   const reportedNotices = new Set<string>();
   reportInputNotices(runtime, reportedNotices);

@@ -6,6 +6,8 @@ import { readColourAlternates } from './colour-alternates.ts';
 import { colorToHexString, parseColor } from './css-color.ts';
 import { brandContext } from './brand-context.ts';
 import { parseTreatedAssetId, stripAssetModifiers } from './photo-treatment.ts';
+import { AUTO_ASSET_MEMBER, parseMemberAssetId } from './asset-modifiers.ts';
+import { allMemberMarkIds } from './brand-members.ts';
 import { AUTO_ASSET_THEME, parseThemedAssetId } from './icon-theme.ts';
 import { fontStandInNotice } from './font-assets.ts';
 
@@ -116,7 +118,7 @@ export function checkBrandDesign(boxes: unknown, doc: unknown, opts: { theme?: s
   // nearest search and flag every colour in a document, exact brand values included.
   const palette = context.colors.filter(c => { const parsed = parseColor(c.value); return !!parsed && parsed.alpha > 0; });
   const allowedFonts = new Set(context.fonts.flatMap(f => families(f.value)));
-  const allowedAssets = new Set(context.assets.map(a => a.id));
+  const allowedAssets = new Set([...context.assets.map(a => a.id), ...allMemberMarkIds(doc)]);
   const catalogAssets = new Set(Array.isArray(opts.assets) ? opts.assets.filter(id => typeof id === 'string') : []);
   const guestColours = new Set((Array.isArray(opts.guest?.colours) ? opts.guest.colours : []).map(c => { const p = parseColor(String(c)); return p && p.alpha > 0 ? colorToHexString({ ...p, alpha: 1 }).toLowerCase() : ''; }).filter(Boolean));
   const guestAssets = new Set((Array.isArray(opts.guest?.assets) ? opts.guest.assets : []).filter(id => typeof id === 'string'));
@@ -239,10 +241,11 @@ export function checkBrandDesign(boxes: unknown, doc: unknown, opts: { theme?: s
         const base = stripAssetModifiers(assetId);
         const theme = parseThemedAssetId(assetId).theme;
         const treatment = parseTreatedAssetId(assetId).treatment;
+        const memberMod = parseMemberAssetId(assetId).member;
         const exact = allowedAssets.has(assetId);
         if (!exact && !allowedAssets.has(base) && !catalogAssets.has(base) && !guest) add('image', 'asset', 'review', image);
-        // `?theme=auto` (plan 291 W4) is the surface-aware form, known by construction:
-        // the variant comes from the surface, and the logo house rule judges the pick.
+        // `?theme=auto` (plan 291 W4) and `?member=auto` (plan 391) are known by construction.
+        else if (!exact && memberMod && memberMod !== AUTO_ASSET_MEMBER) add('image', 'reference', 'unknown', image);
         else if (!exact && theme && theme !== AUTO_ASSET_THEME && Array.isArray(opts.iconThemes) && !opts.iconThemes.includes(theme)) add('image', 'reference', 'unknown', image);
         else if (!exact && treatment && Array.isArray(opts.treatments) && !opts.treatments.includes(treatment)) add('image', 'reference', 'unknown', image);
       }

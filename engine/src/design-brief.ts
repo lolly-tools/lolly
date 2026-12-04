@@ -42,6 +42,7 @@ import type { BrandSkillIndexEntryV1 } from '@lolly-tools/core/brand-skill-v1';
 import type { SlideMasterV1 } from '@lolly-tools/core';
 import { roleFontSize } from '@lolly-tools/core';
 import { communicationIssues, readCommunication } from './communications.ts';
+import { brandMembersOf, memberHeadingLabel, memberIssues, readMember } from './brand-members.ts';
 import { brandContext } from './brand-context.ts';
 import { sizeSetsReadingOf } from './size-sets.ts';
 import { brandSystemReadingOf } from './brand-system.ts';
@@ -96,7 +97,7 @@ export interface DesignBriefCatalogV1 {
   logos?: LogoSetV1;
 }
 
-export interface DesignBriefOpts { name?: string; theme?: string; communication?: string }
+export interface DesignBriefOpts { name?: string; theme?: string; communication?: string; member?: string }
 
 type Coverage = 'declared' | 'derived' | 'neutral' | 'generated' | 'unavailable';
 type Swatch = { path: string; value: string; name: string };
@@ -428,6 +429,7 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
   const master = masterDeclared ?? neutralSlideMaster();
   const brandRecord = brandSystemReadingOf(doc);
   const sizeRecord = sizeSetsReadingOf(doc);
+  const membersRecord = brandMembersOf(doc);
   const houseRules = designHouseRules(brandRecord.system?.rules);
   const icons = iconSection(doc, facts, assets, themes);
   const media = mediaSection(doc, facts, assets);
@@ -442,9 +444,11 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
   const colourways = colourwaySection(doc, colourRoles?.roles.map((role) => role.id));
   const skills = brandSkillsSection(assets.filter((a) => a.type === 'skill' && a.skill).map((a) => a.skill!), context.name);
   const communication = readCommunication(opts.communication);
+  const member = readMember(opts.member);
   return {
     ...context,
     ...(communication ? { communication, communicationIssues: communicationIssues(doc, communication) } : {}),
+    ...(member ? { member, memberIssues: memberIssues(doc, member) } : {}),
     themes,
     ...(colourways ? { colourways } : {}),
     ...(colourRoles ? { colourRoles } : {}),
@@ -457,6 +461,8 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
     houseRules,
     ...(sizeRecord.state === 'readable' ? { sizeSets: sizeRecord.sets } : {}),
     ...(sizeRecord.state === 'unreadable' ? { sizeSetsProblems: sizeRecord.problems } : {}),
+    ...(membersRecord.state === 'readable' ? { members: { heading: memberHeadingLabel(membersRecord.members), items: membersRecord.members } } : {}),
+    ...(membersRecord.state === 'unreadable' ? { membersProblems: membersRecord.problems } : {}),
     ...(brandRecord.state === 'unreadable' ? { brandRecord: { state: brandRecord.state, problems: brandRecord.problems, notApplied: ['houseRules', 'roles', 'logoOrder'] } } : {}),
     skills,
     ...(leftOut.length ? { leftOut } : {}),
@@ -475,6 +481,7 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
       houseRuleKinds: [...DESIGN_HOUSE_RULE_KINDS],
       skills: (skills.index.length ? 'declared' : 'generated') as Coverage,
       ...(colourRoles ? { colourRoles: 'declared' as Coverage } : {}),
+      ...(membersRecord.state === 'readable' ? { members: 'declared' as Coverage } : {}),
     },
   };
 }

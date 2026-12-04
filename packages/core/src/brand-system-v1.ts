@@ -101,3 +101,30 @@ export interface CommunicationV1 {
   made?: boolean;
   reason?: string;
 }
+
+/** Lifecycle state of a brand member (plan 391). */
+export type BrandMemberStateV1 = 'current' | 'planned' | 'retired';
+
+/** Suggested kinds for a brand member; any free-text kind is allowed. */
+export const BRAND_MEMBER_SUGGESTED_KINDS = [
+  'programme', 'product', 'range', 'project', 'distribution', 'event', 'campaign',
+] as const;
+
+/** One member of a brand (programme, product, range, project, distribution, event or campaign). */
+export interface BrandMemberV1 {
+  id: string;
+  label: string;
+  kind?: string;
+  state: BrandMemberStateV1;
+  line?: string;
+  selection?: Record<string, string>;
+  marks?: Record<string, string>;
+  fields?: Record<string, string | number | boolean>;
+  communications?: string[];
+  parent?: string | null;
+  replacedBy?: string | null;
+  owner?: { name: string } | null;
+  since?: string | null;
+  until?: string | null;
+  [key: string]: unknown;
+}

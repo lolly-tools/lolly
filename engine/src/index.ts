@@ -1440,3 +1440,8 @@ export type { ColourAlternate, ColourSecondValues, ColourValuesIssue } from './c
 // 1.397 (plan 381): declared type styles, inline run scale/shift and price runs.
 export { readTypeStyles, priceRuns, MAX_TYPE_STYLES, TYPE_STYLE_KEY, RUN_SCALE_MIN, RUN_SCALE_MAX } from './type-styles.ts';
 export type { TypeStyleProblem, DeclaredTypeStyleV1, TypeStylesReading } from './type-styles.ts';
+export { BRAND_MEMBERS_MAX, BRAND_MEMBER_MARKS_MAX, BRAND_MEMBER_LINE_MAX, BRAND_MEMBER_STATES, brandMembersReading, brandMembersOf, findBrandMember, readMember, savedMember, memberEffectiveState, memberHeadingLabel, memberIssues, memberEffectiveSelection, memberMarkForGround, memberFieldValue, resolveMemberPlaceholders, hasMemberPlaceholders, allMemberMarkIds, checkMemberRules } from './brand-members.ts';
+export type { BrandMemberProblem, BrandMembersReading, BrandMemberIssue, MemberSelectionMismatch, MemberEffectiveSelection, MemberHouseFinding } from './brand-members.ts';
+export type { BrandMemberV1, BrandMemberStateV1 } from '@lolly-tools/core/brand-system-v1';
+export { AUTO_ASSET_MEMBER, parseMemberAssetId, isMemberAutoId, memberAutoId } from './asset-modifiers.ts';
+export type { ParsedMemberAssetId } from './asset-modifiers.ts';

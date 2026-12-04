@@ -21,7 +21,7 @@ import {
   parseDimension, toPixels, canvasSizeOf, PENPOT_MIME,
   attributionCredits, checkAttributionReadback, verifyC2pa, describeIgnoredTokenChoice,
   ignoresTokenAxes, pinIgnoredTokenAxes, resolveTokenSelection, designRecordWords, guidedByWords, readDesignRecord, confirmIntentRecord,
-  pdfWithoutCredential, communicationIssues,
+  pdfWithoutCredential, communicationIssues, memberIssues,
 } from '@lolly/engine';
 import type { C2paIntentRecord, IntentRecordOutcome, C2paSourceIngredient, IgnoredTokenChoice, ToolTokenAxes, DesignRecord, CanvasSize, PlacedPictures } from '@lolly/engine';
 import type { RightsEvaluationV1 } from '@lolly-tools/core/rights-v1';
@@ -480,6 +480,7 @@ async function mountAndDraw(
   tokenSelection?: Record<string, string>,
   canvasSize?: CanvasSize | null,
   communication?: string | null,
+  member?: string | null,
 ): Promise<{
   runtime: Awaited<ReturnType<typeof createRuntime>>;
   canvas: Element;
@@ -493,7 +494,7 @@ async function mountAndDraw(
   // The request's width and height are the canvas size the hooks lay out for (engine
   // 1.293), the same CSS pixels the CLI and the web app hand a tool for that size.
   const runtime = await createRuntime(tool, host, values as never, {
-    ...(tokenSelection ? { tokenSelection } : {}), ...(canvasSize ? { canvasSize } : {}), communication,
+    ...(tokenSelection ? { tokenSelection } : {}), ...(canvasSize ? { canvasSize } : {}), communication, member,
   });
   const canvas = dom.window.document.getElementById('canvas');
   if (!canvas) throw new RenderError('render canvas missing');
@@ -505,7 +506,7 @@ async function mountAndDraw(
   const ignoredThemes = ignoredThemeNotes(runtime.ignoredTokenChoices, tool.manifest.name);
   // The set is chosen BEFORE the first pass: setEmojiStyle redraws a tree it has
   // already drawn, and there is nothing drawn yet, so this costs one pass.
-  const warnings = [...runtime.communicationIssues.map(issue => issue.message), ...ignoredThemes, ...await applyEmojiRequest(runtime, host, emoji)];
+  const warnings = [...runtime.communicationIssues.map(issue => issue.message), ...runtime.memberIssues.map(issue => issue.message), ...ignoredThemes, ...await applyEmojiRequest(runtime, host, emoji)];
   canvas.innerHTML = runtime.getHydrated();
   // Draw every emoji from the chosen set. An export walks this same node and
   // would run the pass anyway; saying it here keeps the hydrate-then-draw order
@@ -656,9 +657,10 @@ async function renderTierA(
   tokenSelection?: Record<string, string>,
   size: TierASize = {},
   communication?: string | null,
+  member?: string | null,
 ): Promise<{ textReport?: ExportTextReport; bytes: Uint8Array; mime: string; ingredients: C2paSourceIngredient[]; drawn: DrawnHere; rights: RightsEvaluationV1; warnings: string[]; productionInputs?: Record<string, string>; meta: ExportMeta | null; svgSized: boolean; resvg?: { facts: ResvgRouteFacts; placement: SvgPlacement } }> {
   return withHost(profile, async (dom, host, run) => {
-    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication);
+    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication, member);
     // The PNG route's admission (resvg-admission.ts), read off this DOM before the export
     // rewrites the root's size. A refusal known here spares the SVG export.
     let resvg: { facts: ResvgRouteFacts; placement: SvgPlacement } | undefined;
@@ -1133,7 +1135,7 @@ async function renderTierB(
 export async function designSessionOf(query: string): Promise<{ bytes: Uint8Array; notes: string[] }> {
   const tool = await loadToolCached('design');
   const state = parseUrlState(await expandQuery(query), tool.manifest);
-  const values = { ...state.values, ...(state.communication ? { __communication: state.communication } : {}) };
+  const values = { ...state.values, ...(state.communication ? { __communication: state.communication } : {}), ...(state.member ? { __member: state.member } : {}) };
   return packageDesignSession(values, { label: 'Design' });
 }
 
@@ -1378,7 +1380,7 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
     out = { ...(await renderTierB(toolId, q, exportFmt, merged, warnings)), mime: mimeForFormat(deliveredFormat), tier: 'B' };
   } else if (TIER_A.has(exportFmt) && !floatScene) {
     try {
-      const r = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile, emoji, productionContract, st.tokenSelection, { canvas: canvasSize }, st.communication);
+      const r = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile, emoji, productionContract, st.tokenSelection, { canvas: canvasSize }, st.communication, st.member);
       placed = r.ingredients;
       drawn = r.drawn;
       evaluation = r.rights;
@@ -1414,7 +1416,7 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
         canvas: canvasSize,
         ...(both ? { svg: { width: requested.width!, height: requested.height! } } : {}),
         admit: { ...(px ? { width: px } : {}), ...(pxBoth ? { height: pxBoth } : {}) },
-      }, st.communication);
+      }, st.communication, st.member);
       // The raster below is that SVG, so it placed the same artwork.
       placed = svg.ingredients;
       evaluation = svg.rights;
@@ -1458,6 +1460,14 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
           return communicationIssues((await host.tokens.snapshot()).document, st.communication!).map(issue => issue.message);
         }, { tokenSelection: st.tokenSelection }));
       } catch { warnings.push('The communication kind could not be checked against the design system.'); }
+    }
+    if (st.member) {
+      try {
+        warnings.push(...await withHost(profile, async (_dom, host) => {
+          if (!host.tokens?.snapshot) return ['The brand member could not be checked: this host supplies no token document.'];
+          return memberIssues((await host.tokens.snapshot()).document, st.member!).map(issue => issue.message);
+        }, { tokenSelection: st.tokenSelection }));
+      } catch { warnings.push('The brand member could not be checked against the design system.'); }
     }
   }
   let bytes = out.bytes;

@@ -252,6 +252,8 @@ type BuildLinkOpts = {
   format?: string; width?: number; height?: number; unit?: string; dpi?: number;
   /** The `emoji` / `emojifx` params, already resolved to a registered set. */
   emoji?: string; emojiFx?: string;
+  /** The brand member id stated for this piece (`member`, plan 391). */
+  member?: string;
 } & ReturnType<typeof exportSettings>;
 
 /**
@@ -437,6 +439,7 @@ export const TOOL_DEFS: McpToolDef[] = [
         transparentBg: { type: 'boolean', description: 'Remove the background fill (alpha formats).' },
         convertPaths: { type: 'boolean', description: 'Outline text to vector paths in SVG/PDF (default on).' },
         background: { type: 'string', description: 'Override background colour.' },
+        member: { type: 'string', description: 'Brand member id from the design system members record (applies its colourway selection, member-bound words and ?member=auto marks).' },
         colorProfile: { type: 'string', description: "srgb | none | a CMYK press condition (e.g. 'fogra39')." },
         brandSkills: {
           type: 'array',
@@ -623,7 +626,7 @@ async function resolveInputs(
         },
       );
       const cleanBase: Record<string, unknown> = { ...staged.values };
-      for (const drop of ['$fields', '$responsive', '$styles', '$theme', '$themes', '$communication', '__designTool', '__export_width', '__export_height', '__export_unit']) {
+      for (const drop of ['$fields', '$responsive', '$styles', '$theme', '$themes', '$communication', '$member', '__designTool', '__export_width', '__export_height', '__export_unit']) {
         delete cleanBase[drop];
       }
       if (Array.isArray(cleanBase.boxes)) {
@@ -863,6 +866,7 @@ function buildLinks(manifest: ToolManifest, inputs: Record<string, unknown>, o: 
     // draw placeholders for whoever opens it, and the browser tier reads its
     // artwork from this same query.
     emoji: o.emoji ?? null,
+    member: o.member ?? null,
     emojiFx: o.emojiFx ?? null,
   });
   const editUrl = query ? `${WEB_BASE}/#/tool/${manifest.id}?${query}` : `${WEB_BASE}/#/tool/${manifest.id}`;
@@ -1228,7 +1232,8 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
         // answered as a usage error rather than drawn as a placeholder.
         const emoji = await emojiSettings(args);
         if ('error' in emoji) return errorResult(emoji.error);
-        const links = buildLinks(tool.manifest, inputs, { ...opts, ...emoji });
+        const member = typeof args.member === 'string' && args.member.trim() ? args.member.trim() : undefined;
+        const links = buildLinks(tool.manifest, inputs, { ...opts, ...emoji, ...(member ? { member } : {}) });
         const result = await render(toolId, links.query, opts);
 
         const provenance = [
