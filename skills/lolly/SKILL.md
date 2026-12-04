@@ -17,7 +17,9 @@ description: >-
 
 # Driving Lolly
 
-For setup or brand matching, read `reference/design-system.md`. For a diagram,
+For setup or brand matching, read `reference/design-system.md`. For onboarding an
+existing brand from standards PDFs, marks or token files, read
+`reference/onboard.md`. For a diagram,
 read `reference/diagrams.md`. Each tool also
 has compatible guidance: `/info/skills/tools/<id>/SKILL.md` on the current
 instance, or MCP `lolly://tool/{id}/skill`. The public index is
@@ -33,6 +35,10 @@ once and you can produce anything in the catalogue.
 
 Read the references needed for the chosen tool and surface:
 
+- `reference/design-system.md`: reading, importing, switching and publishing the
+  active design system, colour roles and brand pages.
+- `reference/onboard.md`: onboarding an existing brand from guidelines PDFs, marks,
+  colours, fonts and rules into a checked design system.
 - `reference/surfaces.md`: every surface, its auth and limits, and when to pick it.
 - `reference/url-mode.md`: the parameter contract, compact encoding, packed and
   embed links, and ten worked URLs.

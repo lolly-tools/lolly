@@ -1010,8 +1010,9 @@ test('SVG, PDF, CMYK PDF and EMF return exactly one face report for a stand-in',
       return reports;
     }, format);
     assert.equal(reports.length, 1, format);
-    assert.equal(reports[0].hiddenText, false);
-    assert.equal(reports[0].tagged, false);
+    const isPdf = format === 'pdf' || format === 'pdf-cmyk';
+    assert.equal(reports[0].hiddenText, isPdf, format);
+    assert.equal(reports[0].tagged, isPdf, format);
     assert.deepEqual(reports[0].faces, [{ asked: 'Absent', drawn: 'Outfit', how: 'stand-in', why: 'no-file', runs: 14 }], format);
   }
 });

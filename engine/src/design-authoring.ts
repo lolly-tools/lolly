@@ -36,8 +36,9 @@
  * Pure and synchronous: rows in, rows out.
  */
 import { communicationIssues, readCommunication } from './communications.ts';
+import { findBrandMember, memberIssues, readMember, resolveMemberPlaceholders } from './brand-members.ts';
 import type { DesignInputV1, DesignTextRecipeV1 } from '@lolly-tools/core/design-tool-v1';
-import { lowerDesignFields, type DesignFieldBinding } from './design-authoring-fields.ts';
+import { lowerDesignFields, lowerDesignToolFields, type DesignFieldBinding } from './design-authoring-fields.ts';
 import type { DesignTextStyleV1 } from '@lolly-tools/core';
 import { applyLayerOperations, applyLayerPatches } from './design-layer-ops.ts';
 import { designPathPlacement } from './design-path-author.ts';
@@ -97,7 +98,7 @@ const PATH_KEYS = ['$points', '$d', '$closed', '$curve', '$tension'] as const;
 const PATCH_KEYS: ReadonlySet<string> = new Set(['$in', '$style', ...PATH_KEYS, '$tint']);
 const MACRO_KEYS = ['$stack', '$grid', '$table'] as const;
 type MacroKey = (typeof MACRO_KEYS)[number];
-const DOC_KEYS = ['$styles', '$theme', '$themes', '$fields', '$communication'] as const;
+const DOC_KEYS = ['$styles', '$theme', '$themes', '$fields', '$communication', '$member'] as const;
 /** The Design row fields a colour reference may be written into. */
 const COLOUR_FIELDS = ['bg', 'fg', 'stroke', 'shadowColor'] as const;
 /** The order a text colour's brief slot is looked for when it is linked (plan 291 W4). */
@@ -975,8 +976,8 @@ export function expandDesignAuthoring(rows: readonly unknown[], opts: DesignAuth
  */
 export function expandDesignAuthoringDocument(
   doc: unknown,
-  opts: Omit<DesignAuthoringOptions, 'styles' | 'theme'> & { styles?: Record<string, DesignTextStyleV1>; theme?: string; fields?: Record<string, unknown> } = {},
-): { values: Record<string, unknown>; rows: Record<string, unknown>[]; notes: DesignAuthoringNote[]; expanded: boolean; inputs: DesignInputV1[]; recipes: DesignTextRecipeV1[] } {
+  opts: Omit<DesignAuthoringOptions, 'styles' | 'theme'> & { styles?: Record<string, DesignTextStyleV1>; theme?: string; fields?: Record<string, unknown>; member?: string | null } = {},
+): { values: Record<string, unknown>; rows: Record<string, unknown>[]; notes: DesignAuthoringNote[]; expanded: boolean; inputs: DesignInputV1[]; recipes: DesignTextRecipeV1[]; fieldValues?: Record<string, unknown> } {
   if (Array.isArray(doc)) {
     const r = expandDesignAuthoring(doc, { ...opts, pointer: opts.pointer ?? '' });
     const fields = lowerDesignFields(r.rows, undefined, [], { path: '/$fields', values: opts.fields });
@@ -1000,6 +1001,10 @@ export function expandDesignAuthoringDocument(
   const stated = pick('$communication');
   const communication = readCommunication(stated.value);
   if (stated.value !== undefined && !communication) throw new Error(`${stated.pointer}: expected a nonblank communication id of at most 160 characters.`);
+  const statedMember = pick('$member');
+  const docMember = readMember(statedMember.value);
+  if (statedMember.value !== undefined && !docMember) throw new Error(`${statedMember.pointer}: expected a nonblank member id of at most 160 characters.`);
+  const member = readMember(opts.member) ?? docMember;
   const styles = pick('$styles');
   const theme = pick('$theme');
   const themes = pick('$themes');
@@ -1020,7 +1025,10 @@ export function expandDesignAuthoringDocument(
     pointer: `${at}/boxes`,
   }, `${at}/boxes`, index => `${at}/boxes/${index}`, 0, undefined, bindings);
   const declaration = pick('$fields');
-  const fields = lowerDesignFields(r.rows, declaration.value, bindings, { path: declaration.pointer, values: opts.fields, textDocument: holder.textDocument });
+  const designToolDraft = holder.__designTool ?? doc.__designTool;
+  const fields = declaration.value === undefined && !bindings.length && designToolDraft
+    ? lowerDesignToolFields(r.rows, designToolDraft, { values: opts.fields, textDocument: holder.textDocument })
+    : lowerDesignFields(r.rows, declaration.value, bindings, { path: declaration.pointer, values: opts.fields, textDocument: holder.textDocument });
   for (const row of fields.rows) {
     if (typeof row.line !== 'string') continue;
     const recipe = fields.recipes.find(recipe => recipe.target.layerId === row.id);
@@ -1042,9 +1050,28 @@ export function expandDesignAuthoringDocument(
       for (const issue of communicationIssues(brief.tokens, communication)) r.notes.push({ path: stated.pointer, code: issue.code, message: issue.message });
     } else r.notes.push({ path: stated.pointer, code: 'communication.unchecked', message: 'The communication kind could not be checked: no design system token document was supplied.' });
   }
+  if (member) {
+    values.__member = member;
+    const brief = record(opts.brief) ? opts.brief : {};
+    const memberPtr = statedMember.value !== undefined ? statedMember.pointer : '/$member';
+    if (brief.tokens !== undefined) {
+      for (const issue of memberIssues(brief.tokens, member)) r.notes.push({ path: memberPtr, code: issue.code, message: issue.message });
+      const resolvedMember = findBrandMember(brief.tokens, member);
+      if (resolvedMember) {
+        for (const row of fields.rows) {
+          if (typeof row.text === 'string' && row.text.includes('{member.')) {
+            row.text = resolveMemberPlaceholders(row.text, resolvedMember);
+          }
+        }
+      }
+    } else r.notes.push({ path: memberPtr, code: 'member.unchecked', message: 'The brand member could not be checked: no design system token document was supplied.' });
+  }
   if (fields.textDocument) values.textDocument = fields.textDocument;
+  const fieldValues = fields.inputs.length
+    ? Object.fromEntries(fields.inputs.map(field => [field.input.id, opts.fields && Object.hasOwn(opts.fields, field.input.id) ? opts.fields[field.input.id] : field.input.default]))
+    : undefined;
   const stripped = DOC_KEYS.some((k) => holder[k] !== undefined || doc[k] !== undefined);
-  return { values, rows: fields.rows, notes: r.notes, expanded: r.expanded || stripped, inputs: fields.inputs, recipes: fields.recipes };
+  return { values, rows: fields.rows, notes: r.notes, expanded: r.expanded || stripped, inputs: fields.inputs, recipes: fields.recipes, ...(fieldValues ? { fieldValues } : {}) };
 }
 
 /** Rewrites the pointer `applyLayerOperations` / `applyLayerPatches` gave for a one-op call. */

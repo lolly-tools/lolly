@@ -123,6 +123,9 @@ export async function refreshDesignAudit(ta: ActionsCtx): Promise<void> {
     catalog: () => hostAssetNames(ta.host as BrandCatalogHost),
     // The kind the piece states, so a required line and a mark kept to some kinds are checked.
     communication: () => runtime.communication,
+    // The brand member the piece states, and its active theme selection (plan 391).
+    member: () => runtime.member,
+    selection: () => runtime.tokenSelection,
   }));
   if (!ta.designAuditOpen || generation !== ta.designAuditGeneration) return;
   ta.designAuditRows = [

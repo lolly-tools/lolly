@@ -449,3 +449,52 @@ test('teardown unsubscribes and leaves nothing in the shell', async () => {
   await assert.doesNotReject(tray.add([candidate('color', '#222222')]));
   assert.equal(el.querySelector('.ds-tray'), null);
 });
+
+test('table swatch shows name with page chip, separates mark fills, forwards print values, and supports Dismiss all', async () => {
+  const spearmint = candidate('color', '#2ec4b6', {
+    label: 'Spearmint',
+    cmyk: [68, 0, 35, 0],
+    spot: 'PMS 326 C',
+    group: 'table',
+    provenance: { kind: 'pdf', label: 'guidelines', page: 22 },
+  });
+  const markFill = candidate('color', '#0d9488', {
+    group: 'mark-fills',
+    provenance: { kind: 'pdf', label: 'guidelines' },
+  });
+  const html = trayHtml([spearmint, markFill]);
+  assert.match(html, /Spearmint/);
+  assert.match(html, /from guidelines p\.22/);
+  assert.match(html, /data-ds-tray-group="color-fills"/);
+
+  const added: ColorEntry[][] = [];
+  const tray = fakeTray([spearmint, candidate('color', '#1e40af', { group: 'table' })]);
+  const el = shell();
+  const ui = mountTrayUi(el, {
+    tray,
+    addColors: (entries) => { added.push(entries); return entries.length; },
+  });
+  ui.open();
+
+  el.querySelector<HTMLElement>(`[data-ds-tray-add="${spearmint.id}"]`)!.click();
+  await settle();
+  assert.deepEqual(added[0], [{
+    value: '#2ec4b6',
+    hex: '#2ec4b6',
+    name: 'Spearmint',
+    cmyk: [68, 0, 35, 0],
+    spot: 'PMS 326 C',
+  }]);
+  ui.teardown();
+
+  const tray2 = fakeTray([candidate('color', '#111111'), candidate('color', '#222222')]);
+  const el2 = shell();
+  const ui2 = mountTrayUi(el2, { tray: tray2, addColors: () => 1 });
+  ui2.open();
+  const dismissAllBtn = el2.querySelector<HTMLElement>('[data-ds-tray-dismiss-all="color"]');
+  assert.ok(dismissAllBtn, 'Dismiss all button rendered for multi-row group');
+  dismissAllBtn.click();
+  await settle();
+  assert.equal(ui2.count(), 0);
+  ui2.teardown();
+});

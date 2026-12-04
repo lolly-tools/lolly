@@ -65,7 +65,7 @@ An offer with a price, dates and a legal line, in several sizes or many versions
 3. Draw an artboard for each size and choose **Add layout choice**, so people pick a size and keep their content ([Make themes and layouts](/info/create-a-tool.html#make-themes-and-layouts)).
 4. For many offers at once, fill one row per offer in Batch and render them together ([Make many versions of one design](/info/batch.html#make-many-versions-of-one-design)).
 
-**Not yet:** a rule cannot tie two fields together, such as dates whenever a price is filled in. **Until then:** make both fields required in the design's rules.
+A design system's `companion` rule can require companion fields or lines whenever a trigger field is filled (such as dates whenever a price is present), and `lolly check` reports every missing field or line on documents that declare named fields.
 
 <!--i:eti-stamp-->
 ## Policy and regulatory notices
@@ -128,7 +128,7 @@ A form that another body publishes under its own name and layout, which you fill
 1. Drop the form's PDF into Lolly Design and choose **Share with rules**, or rebuild the form in Lolly Design ([Bring the design](/info/create-a-tool.html#bring-the-design)).
 2. Open only the form's own fields. The shared file carries the form's colours, fonts and images, so your design system does not restyle the fixed artwork.
 
-**Not yet:** a design system can record such a form as a kind, with the name of the body that issues the form, in its token file. The app has no place to choose that kind, and nothing acts on one. **Until then:** name the template after the form and the body that publishes the form.
+A design system can record such a form as a kind with `issuer` in its token file, and a rules tool carrying `issuer` locks its theme and colourway, scales in proportion only and refuses another orientation while leaving the form's fields open.
 
 <!--i:eti-table-->
 ## What is fixed and what varies

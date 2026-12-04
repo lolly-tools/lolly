@@ -48,8 +48,10 @@ const markAsked = (id: string): void => { try { localStorage.setItem(askedKey(id
 const renameSystem = (start: StartCtx, id: string, label: string): Promise<void> =>
   renameDesignSystem(start.host as unknown as Parameters<typeof renameDesignSystem>[0], id, label);
 
-/** The words the placed logo spells out, for the name the ask suggests. */
+/** The document title from a pending tray candidate, or the words the placed logo spells out. */
 async function suggestedName(start: StartCtx): Promise<string> {
+  const fromTray = start.tray?.list().find((c) => c.type === 'name' && c.state === 'pending' && c.value.trim());
+  if (fromTray) return fromTray.value.trim();
   let slots: Awaited<ReturnType<typeof listLogos>> = [];
   try { slots = await listLogos(start.host); } catch { return ''; }
   try {

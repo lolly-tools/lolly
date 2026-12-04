@@ -103,10 +103,16 @@ export async function fetchTemplateFile(toolId: string, tid: string): Promise<{ 
     const { instanceFetch, instancePath } = await import('./instance.ts');
     const resp = await instanceFetch(instancePath(`/tools/${encodeURIComponent(toolId)}/templates/${encodeURIComponent(tid)}.json`));
     if (!resp.ok) return null;
-    const data = await resp.json() as { values?: unknown; presets?: unknown; motion?: unknown; kit?: unknown };
+    const data = await resp.json() as Record<string, unknown>;
     const v = data?.values;
     if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
-    return { values: v as Record<string, InputValue>, presets: parsePresets(data?.presets), ...(data.kit !== undefined ? { kit: data.kit } : {}), ...(parseTemplateMotion(data.motion) ? { motion: parseTemplateMotion(data.motion) } : {}) };
+    const merged: Record<string, InputValue> = { ...(v as Record<string, InputValue>) };
+    for (const key of ['$fields', '$responsive', '$styles', '$theme', '$themes', '$communication', '__designTool'] as const) {
+      if (Object.hasOwn(data, key) && !Object.hasOwn(merged, key)) {
+        merged[key] = data[key] as InputValue;
+      }
+    }
+    return { values: merged, presets: parsePresets(data?.presets), ...(data.kit !== undefined ? { kit: data.kit } : {}), ...(parseTemplateMotion(data.motion) ? { motion: parseTemplateMotion(data.motion) } : {}) };
   } catch {
     return null;
   }

@@ -237,6 +237,7 @@ export async function designOpsPdf(pageEls: readonly Element[], opts: ExportOpts
         ...(m?.tool ? { title: m.tool } : {}),
         ...(m?.description ? { subject: m.description } : {}),
         ...(m ? { keywords: pdfKeywords(m).join(', ') } : {}),
+        ...(opts.hiddenText === false ? { hiddenText: false } : {}),
       },
       place,
     });

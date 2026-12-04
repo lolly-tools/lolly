@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import {
-  svgPalette, svgImages, svgTextContent, svgFonts, svgVectors, parseDataUri, rasterSize,
+  svgPalette, svgImages, svgTextContent, svgFonts, svgFontFamilies, svgVectors, parseDataUri, rasterSize,
 } from '../shells/web/src/views/svg-unpack.ts';
 
 // contentType makes jsdom parse as XML (like the browser's DOMParser 'image/svg+xml');
@@ -140,13 +140,49 @@ test('vectors: symbols become standalone SVGs; a <use>-heavy file yields no brok
   assert.ok(v.fills.includes('#ff0000'));
 });
 
-test('vectors: a group with no computable frame is skipped, not guessed', () => {
+test('vectors: root SVG without symbols is offered as one mark, not split by <g>', () => {
   const doc = parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <g id="layer1"><path d="M0 0h10"/></g>
+    <g id="layer1"><path d="M10 10h80v80H10z" fill="#1e6091"/></g>
   </svg>`);
-  // A <g> has no viewBox and cannot be framed by attribute math - left for a
-  // layout-aware pass rather than emitted at the wrong size.
-  assert.equal(svgVectors(doc).length, 0);
+  const vecs = svgVectors(doc);
+  assert.equal(vecs.length, 1);
+  assert.equal(vecs[0]!.width, 100);
+  assert.equal(vecs[0]!.height, 100);
+  assert.equal(vecs[0]!.markKind, 'logo');
+  assert.deepEqual(vecs[0]!.noteCodes ?? [], []);
+});
+
+test('vectors: root SVG notes missing viewBox, artwork outside box, and full-size background', () => {
+  const noVb = parse(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60">
+    <rect x="0" y="0" width="120" height="60" fill="#ffffff"/>
+    <path d="M10 10h30v30H10z" fill="#0d9488"/>
+  </svg>`);
+  const [m1] = svgVectors(noVb);
+  assert.ok(m1);
+  assert.ok(m1.noteCodes?.includes('svg-missing-viewbox'), 'missing viewBox noted');
+  assert.ok(m1.noteCodes?.includes('svg-full-background'), 'full-size background noted');
+
+  const outside = parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <rect x="120" y="10" width="40" height="40" fill="#0d9488"/>
+  </svg>`);
+  const [m2] = svgVectors(outside);
+  assert.ok(m2);
+  assert.ok(m2.noteCodes?.includes('svg-outside-viewbox'), 'artwork outside viewBox noted');
+});
+
+test('svgFontFamilies: orders by share of text with system faces last', () => {
+  const doc = parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">
+    <text font-family="Arial">This is a long line of system fallback text for testing</text>
+    <text font-family="Harbour Sans">Heading</text>
+    <text font-family="Northwind Display">Northwind Display Headline</text>
+  </svg>`);
+  const families = svgFontFamilies(doc);
+  assert.equal(families.length, 3);
+  assert.equal(families[0]!.family, 'Northwind Display');
+  assert.equal(families[1]!.family, 'Harbour Sans');
+  assert.equal(families[2]!.family, 'Arial');
+  assert.equal(families[2]!.system, true);
+  assert.ok((families[0]!.share ?? 0) > (families[1]!.share ?? 0));
 });
 
 test('parseDataUri: base64 and plain, mime lower-cased; non-data returns null', () => {

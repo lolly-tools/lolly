@@ -205,3 +205,56 @@ export function lowerDesignFields(
   }
   return { rows: filled.boxes, inputs, recipes: draft.recipes, ...(filled.textDocument ? { textDocument: filled.textDocument } : {}) };
 }
+
+/** Read named fields from a saved `__designTool` draft when a document declares no `$fields`. */
+export function lowerDesignToolFields(
+  rows: Row[], rawDraft: unknown,
+  opts: { values?: Record<string, unknown>; textDocument?: unknown },
+): { rows: Row[]; inputs: DesignInputV1[]; recipes: DesignTextRecipeV1[]; textDocument?: unknown } {
+  if (!record(rawDraft) || rawDraft.schemaVersion !== 1 || rawDraft.sourceTool || !Array.isArray(rawDraft.inputs) || !Array.isArray(rawDraft.recipes)) {
+    return { rows, inputs: [], recipes: [] };
+  }
+  const source = rawDraft as unknown as DesignToolDraftV1;
+  const inRecipe = new Set(source.recipes.flatMap(r => r.parts.flatMap(p => 'inputId' in p ? [p.inputId] : [])));
+  const inputs: DesignInputV1[] = [];
+  for (const field of source.inputs) {
+    if (!record(field) || !record(field.input) || typeof field.input.id !== 'string' || !Array.isArray(field.targets)) continue;
+    const targets = field.targets.filter(t => rows.some(r => r.id === t.layerId)).map(t => ({ ...t, variantId: 'document' }));
+    if (!targets.length && !inRecipe.has(field.input.id)) continue;
+    inputs.push({ ...structuredClone(field), targets });
+  }
+  const recipes: DesignTextRecipeV1[] = source.recipes
+    .filter(r => rows.some(row => row.id === r.target.layerId))
+    .map(r => ({ ...structuredClone(r), target: { ...r.target, variantId: 'document' } }));
+  if (!inputs.length && opts.values === undefined) return { rows, inputs: [], recipes: [] };
+  const variant: ArtboardVariantV1 = {
+    id: 'document', label: 'Document', width: 1, height: 1, background: '', boxes: rows,
+    ...(opts.textDocument ? { textDocument: parseTextDocument(opts.textDocument) } : {}),
+  };
+  const draft: DesignToolDraftV1 = {
+    schemaVersion: 1, id: source.id || 'design-document', name: source.name || 'Design', version: source.version || '1.0.0',
+    presentation: source.presentation || 'sidebar', formats: source.formats?.length ? source.formats : ['png', 'svg', 'pdf'],
+    variants: [variant], defaultVariant: variant.id, inputs, choices: [], recipes,
+  };
+  const byId = new Map(inputs.map(f => [f.input.id, f]));
+  const supplied = opts.values ?? {};
+  if (!record(supplied)) throw new Error('/fields: expected an object of field values.');
+  for (const id of Object.keys(supplied)) if (!byId.has(id)) throw new Error(`/fields/${segment(id)}: unknown field "${id}".`);
+  if (opts.values === undefined) return { rows, inputs, recipes };
+  const finding = validateDesignValues(designToolPolicy(draft), supplied, true)[0];
+  if (finding) throw new Error(`/fields/${segment(finding.inputId!)}: ${finding.message}`);
+  const filled = structuredClone(variant);
+  const values = Object.fromEntries(inputs.map(field => [field.input.id, Object.hasOwn(supplied, field.input.id) ? supplied[field.input.id] : field.input.default]));
+  for (const field of inputs) {
+    try { for (const target of field.targets) writeDesignValue(filled, target, values[field.input.id]); }
+    catch (error) { throw new Error(`/fields/${segment(field.input.id)}: ${error instanceof Error ? error.message : String(error)}`); }
+  }
+  for (const recipe of recipes) {
+    try { writeDesignValue(filled, recipe.target, recipe.parts.map(part => 'literal' in part ? part.literal : String(values[part.inputId] ?? '')).join('')); }
+    catch (error) {
+      const part = recipe.parts.find(part => 'inputId' in part)! as { inputId: string };
+      throw new Error(`/fields/${segment(part.inputId)}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  return { rows: filled.boxes, inputs, recipes, ...(filled.textDocument ? { textDocument: filled.textDocument } : {}) };
+}

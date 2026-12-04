@@ -150,8 +150,14 @@ export async function loadTemplateSeed(
     ? file.presets.find((item): item is { id: string; values?: unknown } => Boolean(item && typeof item === 'object' && (item as { id?: unknown }).id === presetId))?.values
     : undefined;
   if (presetId && (!overlay || typeof overlay !== 'object' || Array.isArray(overlay))) throw new Error(`Preset has no values object: ${toolId}/${templateId}/${presetId}.`);
+  const baseValues: Record<string, unknown> = { ...(file.values as Record<string, unknown>) };
+  for (const key of ['$fields', '$responsive', '$styles', '$theme', '$themes', '$communication', '__designTool'] as const) {
+    if (Object.hasOwn(file, key) && !Object.hasOwn(baseValues, key)) {
+      baseValues[key] = (file as Record<string, unknown>)[key];
+    }
+  }
   return {
-    inputs: { ...(file.values as Record<string, unknown>), ...(overlay as Record<string, unknown> | undefined) },
+    inputs: { ...baseValues, ...(overlay as Record<string, unknown> | undefined) },
     template,
     ...(preset ? { preset } : {}),
   };

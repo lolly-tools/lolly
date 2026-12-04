@@ -124,6 +124,15 @@ export const TOKENS_SNIFF_MAX_BYTES = 4 * 1024 * 1024;
 // ── one-shot handoff stashes (the verify-handoff pattern) ──────────────────────
 
 let pendingDesign: { file: File; scenes: boolean; rules?: boolean; animation?: boolean; media?: boolean } | null = null;
+let pendingRulesLaunch: { toolId: string; name: string } | null = null;
+
+/** Consume a one-shot Rules launch requested by the drop router (avoids a drop-router ↔ rules-launch cycle). */
+export function takePendingRulesLaunch(toolId: string): { name: string } | undefined {
+  if (pendingRulesLaunch?.toolId !== toolId) return undefined;
+  const req = pendingRulesLaunch;
+  pendingRulesLaunch = null;
+  return { name: req.name };
+}
 
 /** Is a design file waiting for Design to consume it? A PEEK, not a take: the tool
  *  view asks this before opening its launch-time template chooser, because a file
@@ -348,6 +357,8 @@ export interface Sniff {
    *  `lolly-backup`, plans/277 P11). Open imports it as it imports a Sync copy, so no
    *  design, archive or tool route claims the zip. Optional, absent reads as false. */
   backup?: boolean;
+  /** A Design JSON template or authoring file carrying boxes plus fields or responsive rules. */
+  designTemplate?: boolean;
 }
 
 const isMediaFile = (f: File): boolean =>
@@ -422,6 +433,26 @@ async function looksLikeTokensFile(file: File, head: string): Promise<boolean> {
     return !!doc && looksLikeTokenDoc(doc);
   } catch {
     return false; // unreadable or not JSON after all - no route, no error
+  }
+}
+
+async function looksLikeDesignTemplateJsonFile(file: File, head: string): Promise<boolean> {
+  if (RONDO_EXT_RE.test(file.name)) return false;
+  const jsonish = JSON_EXT_RE.test(file.name) || /^(application|text)\/json$/.test(file.type);
+  if (!jsonish || file.size > TOKENS_SNIFF_MAX_BYTES) return false;
+  if (!/^[\s\uFEFF\u00EF\u00BB\u00BF]*\{/.test(head)) return false;
+  try {
+    const raw = JSON.parse(await file.text()) as Record<string, unknown>;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    const holder = raw.values && typeof raw.values === 'object' && !Array.isArray(raw.values)
+      ? (raw.values as Record<string, unknown>)
+      : raw;
+    if (!Array.isArray(holder.boxes)) return false;
+    return Object.hasOwn(raw, '$fields') || Object.hasOwn(raw, '$responsive') || Object.hasOwn(raw, '__designTool')
+      || Object.hasOwn(holder, '$fields') || Object.hasOwn(holder, '$responsive') || Object.hasOwn(holder, '__designTool')
+      || holder.boxes.some((row) => !!row && typeof row === 'object' && ('$artboard' in row || (row as Record<string, unknown>).kind === 'frame'));
+  } catch {
+    return false;
   }
 }
 
@@ -511,11 +542,12 @@ export async function sniffFile(file: File, deep: boolean, picker: Pick<PickerMo
   // A plain-text document (prose/markdown/code) that no richer route claimed - it
   // ingests to the library as a type:'text' asset, so the "Add to your library" route
   // must be offered for it too, not only for media.
-  const textDoc = !design && !pdf && !pptx && !layers && !archive && !lolly && !designSystem
+  const designTemplate = deep && !designSystem && !animation && !lolly && await looksLikeDesignTemplateJsonFile(file, text);
+  const textDoc = !design && !designTemplate && !pdf && !pptx && !layers && !archive && !lolly && !designSystem
     && (TEXT_DROP_RE.test(file.name) || /^text\//i.test(file.type));
   // A PSD/XCF often carries an image/* MIME - the layered routes own it, not
   // the plain media ones (the library route still exists, as a flatten).
-  return { animation, design, pdf, pptx, docx, media: (isMediaFile(file) || !!head && (await import('../../../../engine/src/jxl.ts')).isJxl(head)) && !layers, c2pa, layers, psd, archive, designSystem, lolly, textDoc, tool, data, backup };
+  return { animation, design, designTemplate, pdf, pptx, docx, media: (isMediaFile(file) || !!head && (await import('../../../../engine/src/jxl.ts')).isJxl(head)) && !layers && !designTemplate, c2pa, layers, psd, archive, designSystem, lolly, textDoc, tool, data, backup };
 }
 
 const toolExists = (id: string): boolean =>
@@ -599,6 +631,10 @@ export function dropChooserChoices(s: Sniff, ctx: ChooserContext): DialogChoice[
   if (single && (s.design || s.pdf || s.pptx) && has('design')) {
     choices.push({ id: 'design', label: t('Edit in Design'), primary: !s.archive });
     choices.push({ id: 'design-rules', label: t('Share with rules') });
+  }
+  if (single && s.designTemplate && has('design')) {
+    choices.push({ id: 'design-template', label: t('Edit in Design'), primary: !choices.some((c) => c.primary) });
+    choices.push({ id: 'design-template-rules', label: t('Share with rules') });
   }
   // The Design System Setup door, next to the Design one so the two
   // .penpot destinations read as a pair (plan 97 section 14.9). It leads only when no
@@ -1717,6 +1753,18 @@ export async function openDropChooser(
         pendingDesign = { file: first, scenes: false, rules: true };
         routeToConsumer('#/tool/design', onToolRoute('design'));
         break;
+      case 'design-template':
+      case 'design-template-rules': {
+        const baseName = first.name.replace(/\.json$/i, '') || 'Untitled tool';
+        const data = JSON.parse(await first.text()) as Record<string, unknown>;
+        const { prepareDesignTemplateValues } = await import('@lolly/engine');
+        const prepared = prepareDesignTemplateValues(data, baseName);
+        if (chosen === 'design-template-rules') {
+          pendingRulesLaunch = { toolId: 'design', name: baseName };
+        }
+        openToolWithSeed('design', prepared.values);
+        break;
+      }
       case 'design':
         pendingDesign = { file: first, scenes: false };
         routeToConsumer('#/tool/design', onToolRoute('design'));

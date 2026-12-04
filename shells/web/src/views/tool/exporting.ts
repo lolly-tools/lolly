@@ -261,7 +261,7 @@ export function linkExportSizeFor(tview: ToolViewCtx): LinkExportSize {
   const { initialValues: saved, sizeDriver, tool } = tview;
   // A tool with no export size of its own (a fixed design, `render.dims: false`) keeps
   // the render box the view already holds, as the export bar does for such a tool.
-  const fixed = tool.manifest.render.dims === false || !!tool.manifest.designTool;
+  const fixed = tool.manifest.render.dims === false || (!!tool.manifest.designTool && !tool.manifest.designTool.responsive);
   const value = sizeDriver && !fixed ? tview.runtime.getModel().find((i) => i.id === sizeDriver.id)?.value : undefined;
   const option = sizeDriver && !fixed ? sizeDriver.dims[String(value)] ?? null : null;
   return linkExportSize({
@@ -354,10 +354,9 @@ export async function linkExport(tview: ToolViewCtx): Promise<void> {
     // Set only on request, so a link without it exports exactly as before.
     if (tview.openedSession.url.spots === 'process') expOpts.spotsAsProcess = true;
   }
-  // ?_text=outline: an EMF draws its text as outlines, as the Outline fonts box does, and a
-  // run no font can outline goes in as a picture. The CLI's browser tier sends it for
-  // `--text=outline`; without it an EMF keeps its live text records.
-  if (fmt === 'emf' && tview.openedSession.url.text === 'outline') expOpts.text = 'outline';
+  // ?_text=outline / ?_text=live: forwarded to the export bridge so SVG, PDF, PDF (CMYK)
+  // and EMF all honour the link's text mode (plan 383).
+  if (tview.openedSession.url.text) expOpts.text = tview.openedSession.url.text;
   // HTML: honour ?nostage so a deep link auto-exports the full-page document
   // (no fixed-size canvas frame) - mirrors the panel's "Full page" toggle.
   if (fmt === 'html' && urlNostage) expOpts.fullPage = true;

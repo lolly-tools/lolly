@@ -791,3 +791,23 @@ test('field CSV parsing keeps empty cells and field ids that match export column
   assert.ok(Object.hasOwn(unknown[0]!.params, '__proto__'));
   assert.deepEqual(parseBatchCsv('toolId,place,width\ndesign,Hall,200\n,Ignored,100\n'), [{ toolId: 'design', params: { place: 'Hall' }, width: 200 }]);
 });
+
+test('authoring a document for a kind marked not made records the stated refusal reason', async () => {
+  const { designBrief } = await import('../engine/src/design-brief.ts');
+  const tokens = {
+    $extensions: {
+      'com.suse.lolly': {
+        communications: [
+          { id: 'account-message', label: 'Account message', made: false, reason: 'Sent from the billing system.' },
+        ],
+      },
+    },
+  };
+  const expanded = expandDesignAuthoringDocument(
+    { $communication: 'account-message', boxes: [{ id: 'card', kind: 'frame', x: 0, y: 0, w: 400, h: 300 }] },
+    { brief: designBrief(tokens) },
+  );
+  const note = expanded.notes.find(n => n.code === 'communication.not-made');
+  assert.ok(note, JSON.stringify(expanded.notes));
+  assert.match(note!.message, /Sent from the billing system/);
+});

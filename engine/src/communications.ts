@@ -12,9 +12,15 @@ export interface CommunicationsReading {
   problems: CommunicationProblem[];
 }
 export interface CommunicationIssue {
-  code: 'communication.unknown' | 'communication.unchecked';
+  code: 'communication.unknown' | 'communication.unchecked' | 'communication.not-made';
   severity: 'warning';
   message: string;
+  reason?: string;
+}
+export interface CommunicationRefusal {
+  id: string;
+  label: string;
+  reason: string;
 }
 
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -46,10 +52,35 @@ export function communicationsOf(doc: unknown): CommunicationsReading {
   return communicationsReading(record(ext) ? ext.communications : undefined);
 }
 
-/** A stated kind never blocks a render. Unknown and unreadable records give warnings. */
+/** Look up one declared communication kind by id. Returns null when absent or unreadable. */
+export function communicationById(doc: unknown, id: string): CommunicationV1 | null {
+  const reading = communicationsOf(doc);
+  if (reading.state !== 'readable') return null;
+  return reading.communications.find(kind => kind.id === id) ?? null;
+}
+
+/** Return the stated refusal reason when a declared kind is marked not made in Lolly. */
+export function communicationNotMade(doc: unknown, id: string): CommunicationRefusal | null {
+  const kind = communicationById(doc, id);
+  if (kind?.made !== false) return null;
+  const reason = kind.reason?.trim() || `${kind.label} is not made in Lolly.`;
+  return { id: kind.id, label: kind.label, reason };
+}
+
+/** A stated kind never blocks a render. Unknown, unreadable and not-made kinds give warnings. */
 export function communicationIssues(doc: unknown, id: string): CommunicationIssue[] {
   const reading = communicationsOf(doc);
   if (reading.state === 'unreadable') return [{ code: 'communication.unchecked', severity: 'warning', message: `Communication ${JSON.stringify(id)} could not be checked because the design system's kinds are unreadable.` }];
-  return reading.communications.some(kind => kind.id === id) ? []
-    : [{ code: 'communication.unknown', severity: 'warning', message: `Communication ${JSON.stringify(id)} is not declared by this design system.` }];
+  const kind = reading.communications.find(entry => entry.id === id);
+  if (!kind) return [{ code: 'communication.unknown', severity: 'warning', message: `Communication ${JSON.stringify(id)} is not declared by this design system.` }];
+  if (kind.made === false) {
+    const reason = kind.reason?.trim();
+    return [{
+      code: 'communication.not-made',
+      severity: 'warning',
+      ...(reason ? { reason } : {}),
+      message: reason ? `${kind.label} (${kind.id}) is not made in Lolly: ${reason}` : `${kind.label} (${kind.id}) is not made in Lolly.`,
+    }];
+  }
+  return [];
 }

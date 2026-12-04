@@ -270,3 +270,144 @@ test('the web rules builder re-exports the engine builder', async () => {
   for (const key of ['designVariants', 'newDesignToolDraft', 'makeDesignInput', 'addArtboardChoice'] as const)
     assert.equal(web[key], engine[key]);
 });
+
+test('Plan 377 M8: poster template is one responsive artboard that keeps square and story addresses', async () => {
+  const { prepareDesignTemplateValues, designDraftFromDocument } = await import('../engine/src/design-tool/draft.ts');
+  const { hasDesignResponsive, readDesignResponsive } = await import('../engine/src/design-stage.ts');
+  const { prepareResponsiveVariant, checkResponsiveVariant } = await import('@lolly-tools/core/design-tool-v1');
+  const poster = JSON.parse(await readFile('community/design/templates/poster.json', 'utf8'));
+
+  assert.equal(poster.values.boxes.filter((b: Record<string, unknown>) => b.kind === 'frame').length, 1);
+  assert.deepEqual(poster.presets.map((p: Record<string, unknown>) => p.id), ['square', 'story']);
+  for (const preset of poster.presets) {
+    assert.equal(preset.values.boxes, undefined, 'size presets must not duplicate boxes');
+    assert.equal(preset.kind, 'size');
+  }
+
+  const prepared = prepareDesignTemplateValues(poster, 'Poster');
+  assert.ok(prepared.draft);
+  assert.deepEqual(prepared.draft.inputs.map(i => i.input.id), ['title', 'body']);
+  assert.deepEqual(prepared.draft.responsive, poster.$responsive);
+  assert.deepEqual(validateDesignTool(prepared.draft), []);
+
+  // Round-trip through __designTool without $fields or $responsive: both doors read the same file.
+  const { stageDesignDocument } = await import('../engine/src/design-stage.ts');
+  const { createDesignLayoutEvaluator } = await import('../engine/src/design-layout.ts');
+  const { loadLayoutKernel } = await import('../packages/node-shell/src/layout-kernel-node.ts');
+  const evaluate = createDesignLayoutEvaluator(await loadLayoutKernel());
+  const savedSession = { boxes: prepared.values.boxes, __designTool: prepared.draft };
+  assert.equal(hasDesignResponsive(savedSession), true);
+  assert.deepEqual(readDesignResponsive(savedSession), poster.$responsive);
+  const stagedSaved = await stageDesignDocument(
+    savedSession,
+    { id: 'story', label: 'Story', width: 1080, height: 1920, unit: 'px', dpi: 96 },
+    { layout: { evaluate: (req) => evaluate(req.boxes, req.tracks) }, solved: true, fields: { title: 'Harbour Summit', body: '14 October' } },
+  );
+  const titleRow = stagedSaved.rows.find(r => r.id === 'title');
+  assert.equal(titleRow?.text, 'Harbour Summit');
+  assert.equal(stagedSaved.orientation, 'portrait');
+
+  // Responsive rules tool accepts any served size and refuses unserved aspects or tiny short sides.
+  const draft = designDraftFromDocument(poster, 'Poster')!;
+  const compiled = compileDesignTool({ ...draft, compilerVersion: 1, rendererDigest: 'test', dependencies: [], css: '' }, { source: '', styles: '' });
+  assert.equal(compiled.manifest.render.followsCanvasSize, true);
+  assert.equal(compiled.manifest.render.dims, undefined);
+  assert.deepEqual(compiled.manifest.requires, ['layout']);
+  assert.equal(compiled.manifest.engineVersion, '^1.293.0');
+  assert.deepEqual(designExportSize(compiled.manifest.designTool!, {}, 'png', 1080, 1080), { width: 1080, height: 1080 });
+  assert.deepEqual(designExportSize(compiled.manifest.designTool!, {}, 'png', 1080, 1920), { width: 1080, height: 1920 });
+  const a4 = designExportSize(compiled.manifest.designTool!, {}, 'pdf', '210mm', '297mm');
+  assert.ok(a4.width > 790 && a4.height > 1120);
+  assert.throws(() => designExportSize(compiled.manifest.designTool!, {}, 'png', 300, 300), /short side/);
+  assert.throws(() => designExportSize(compiled.manifest.designTool!, {}, 'png', 3000, 600), /aspect ratios/);
+
+  // Variant preparation + layout solve + check succeed cleanly for square and story.
+  for (const size of [{ width: 1080, height: 1080 }, { width: 1080, height: 1920 }]) {
+    const staged = prepareResponsiveVariant(draft.variants[0]!, draft.responsive!, size, {});
+    assert.deepEqual(staged.findings, []);
+    assert.equal(staged.variant.width, size.width);
+    assert.equal(staged.variant.height, size.height);
+    const solved = await evaluate(staged.variant.boxes, staged.variant.layoutTracks ?? []);
+    const findings = checkResponsiveVariant(solved.boxes, staged.scaledBoxes, staged.heldBoxes, draft.responsive!, size.width, size.height, staged.frameId);
+    assert.deepEqual(findings, []);
+  }
+});
+
+test('another body form locks theme and orientation while allowing open fields and proportional scale', async () => {
+  const { assertDesignTheme, designExportSize } = await import('../engine/src/design-tool/policy.ts');
+  const { evaluateDesignTool } = await import('../packages/core/src/design-tool-v1.ts');
+  const form = {
+    schemaVersion: 1 as const,
+    id: 'tribunal-customer-contract',
+    name: 'Customer contract',
+    version: '1.0.0',
+    presentation: 'sidebar' as const,
+    formats: ['pdf' as const, 'png' as const],
+    communication: 'contract',
+    issuer: { name: 'Harbour Shire Pricing Tribunal' },
+    defaultVariant: 'a4',
+    variants: [{
+      id: 'a4',
+      label: 'A4 portrait',
+      width: 794,
+      height: 1123,
+      background: '#ffffff',
+      boxes: [
+        { id: 'bg', kind: 'box', x: 0, y: 0, w: 794, h: 1123, bg: '#ffffff' },
+        { id: 'heading', kind: 'text', x: 40, y: 40, w: 700, h: 60, text: 'Harbour Shire Pricing Tribunal - Standard Form' },
+        { id: 'customer', kind: 'text', x: 40, y: 140, w: 700, h: 40, text: 'Customer name' },
+      ],
+    }],
+    inputs: [{
+      input: { id: 'customerName', label: 'Customer name', type: 'text' as const, default: 'Jane Example', required: true },
+      targets: [{ variantId: 'a4', layerId: 'customer', property: 'text' as const }],
+    }],
+    choices: [],
+    recipes: [],
+  };
+  assert.deepEqual(validateDesignTool(form), []);
+  const compiled = compileDesignTool(
+    { ...form, compilerVersion: 1, rendererDigest: 'issuer-test', dependencies: [], css: '' },
+    { source: '', styles: '' },
+  );
+  const policy = compiled.manifest.designTool!;
+  assert.deepEqual(policy.issuer, { name: 'Harbour Shire Pricing Tribunal' });
+  assert.equal(policy.communication, 'contract');
+  assert.equal(policy.fixedTheme, true);
+  assert.equal(policy.fixedOrientation, true);
+
+  // A person can fill the open field, and fixed layers stay untouched.
+  const evaluated = evaluateDesignTool(form, { customerName: 'Alex River' });
+  assert.equal(evaluated.variant.boxes.find(b => b.id === 'customer')?.text, 'Alex River');
+  assert.equal(evaluated.variant.boxes.find(b => b.id === 'heading')?.text, 'Harbour Shire Pricing Tribunal - Standard Form');
+
+  // Theme and colourway overrides are refused.
+  assert.doesNotThrow(() => assertDesignTheme(policy, {}));
+  assert.throws(() => assertDesignTheme(policy, { mode: 'dark' }), /Harbour Shire Pricing Tribunal/);
+  assert.throws(() => assertDesignTheme(policy, undefined, 'dark'), /theme and colourway cannot be changed/);
+
+  // Proportional scaling in portrait succeeds; switching to landscape or square is refused.
+  assert.deepEqual(designExportSize(policy, { customerName: 'Alex River' }, 'pdf', 794 * 2, 1123 * 2), { width: 1588, height: 2246 });
+  assert.throws(
+    () => designExportSize(policy, { customerName: 'Alex River' }, 'pdf', 1123, 794),
+    /Harbour Shire Pricing Tribunal.*different orientation/,
+  );
+  assert.throws(
+    () => designExportSize(policy, { customerName: 'Alex River' }, 'pdf', 1000, 1000),
+    /different orientation/,
+  );
+
+  // Validation refuses an issuer form with empty name, responsive staging, or mixed orientations.
+  assert.ok(validateDesignTool({ ...form, issuer: { name: '   ' } }).some(f => f.code === 'issuer'));
+  assert.ok(validateDesignTool({
+    ...form,
+    responsive: { reference: [794, 1123], minType: '12pt', serves: { aspect: [0.5, 2], shortSide: 400 } },
+  }).some(f => f.code === 'issuer-responsive'));
+  assert.ok(validateDesignTool({
+    ...form,
+    variants: [
+      form.variants[0]!,
+      { ...form.variants[0]!, id: 'wide', label: 'Wide', width: 1123, height: 794 },
+    ],
+  }).some(f => f.code === 'orientation'));
+});

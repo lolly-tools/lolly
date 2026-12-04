@@ -1051,17 +1051,23 @@ export async function outlineDesignDrawText(page: DesignDrawPage, toPath: DrawTe
     const m = layout.measure;
     const features = [...(words.spec.ligatures === false || m.tracking !== 0 ? ['liga=0', 'clig=0'] : []), ...(words.spec.alternates ? ['salt=1'] : [])];
     const axesOf = (face: DesignTextDrawRunV1['face']) => (face.variations ? Object.entries(face.variations).map(([axis, value]) => `${axis}=${value}`) : undefined);
-    const outline = (text: string, face: DesignTextDrawRunV1['face'], clusters: boolean) => {
+    const r2 = (n: number) => Math.round(n * 100) / 100;
+    const sizeOf = (run: DesignTextDrawRunV1) => (run.scale !== undefined ? r2(m.size * run.scale) : m.size);
+    const shiftYOf = (run: DesignTextDrawRunV1) => (run.shift === 'sup' ? r2(-0.35 * m.size) : run.shift === 'sub' ? r2(0.2 * m.size) : 0);
+    const outline = (text: string, face: DesignTextDrawRunV1['face'], clusters: boolean, fontSize = m.size) => {
       const variations = axesOf(face);
-      return toPath({ text, fontUrl: face.file, fontSize: m.size, ...(features.length ? { features } : {}), ...(m.tracking ? { letterSpacing: m.tracking } : {}), ...(variations ? { variations } : {}), ...(clusters ? { clusters: true } : {}) });
+      return toPath({ text, fontUrl: face.file, fontSize, ...(features.length ? { features } : {}), ...(m.tracking ? { letterSpacing: m.tracking } : {}), ...(variations ? { variations } : {}), ...(clusters ? { clusters: true } : {}) });
     };
     /** A run outlined on its own; null when the host cannot outline the run. */
     const alone = async (run: DesignTextDrawRunV1, clusters: boolean): Promise<RunOutline | null> => {
       if (!run.text.trim()) return { d: '' };
       if (!run.face.file) return null;
       try {
-        const shaped = await outline(run.text, run.face, clusters);
-        return { d: shaped.d, ...(shaped.clusters ? { clusters: shaped.clusters } : {}) };
+        const shaped = await outline(run.text, run.face, clusters, sizeOf(run));
+        const dy = shiftYOf(run);
+        const d = dy ? translateTextPath(shaped.d, 0, dy) : shaped.d;
+        if (shaped.d && !d) return null;
+        return { d, ...(shaped.clusters ? { clusters: shaped.clusters } : {}) };
       } catch { return null; }
     };
     /**
@@ -1070,8 +1076,9 @@ export async function outlineDesignDrawText(page: DesignDrawPage, toPath: DrawTe
      */
     const whole = async (stretch: readonly DesignTextDrawRunV1[]): Promise<RunOutline[] | null> => {
       const text = stretch.map((run) => run.text).join('');
+      const dy = shiftYOf(stretch[0]!);
       let shaped: Awaited<ReturnType<DrawTextToPath>>;
-      try { shaped = await outline(text, stretch[0]!.face, true); } catch { return null; }
+      try { shaped = await outline(text, stretch[0]!.face, true, sizeOf(stretch[0]!)); } catch { return null; }
       if (!shaped.clusters) return null;
       const out: RunOutline[] = stretch.map(() => ({ d: '', clusters: [] }));
       let k = 0, from = 0, pen = -Infinity;
@@ -1080,7 +1087,7 @@ export async function outlineDesignDrawText(page: DesignDrawPage, toPath: DrawTe
         // Right-to-left shaping puts a run's clusters outside its slot, which runs left to right.
         if (cluster.x !== undefined) { if (cluster.x < pen) return null; pen = cluster.x; }
         while (cluster.start >= from + stretch[k]!.text.length) from += stretch[k++]!.text.length;
-        const d = translateTextPath(cluster.d, stretch[0]!.x - stretch[k]!.x);
+        const d = translateTextPath(cluster.d, stretch[0]!.x - stretch[k]!.x, dy);
         if (cluster.d && !d) return null;
         out[k]!.d += d;
         out[k]!.clusters!.push({ start: cluster.start - from, d });
@@ -1119,7 +1126,12 @@ export async function outlineDesignDrawText(page: DesignDrawPage, toPath: DrawTe
       const outlines: Array<RunOutline | null> = [];
       for (let a = 0; a < line.runs.length;) {
         let z = a + 1;
-        while (z < line.runs.length && runFace(line.runs[z]!.face) === runFace(line.runs[a]!.face)) z++;
+        while (
+          z < line.runs.length
+          && runFace(line.runs[z]!.face) === runFace(line.runs[a]!.face)
+          && line.runs[z]!.scale === line.runs[a]!.scale
+          && line.runs[z]!.shift === line.runs[a]!.shift
+        ) z++;
         const stretch = line.runs.slice(a, z);
         const split = stretch.length > 1 && stretch[0]!.face.file && stretch.some((run) => run.text.trim()) ? await whole(stretch) : null;
         if (split) outlines.push(...split);

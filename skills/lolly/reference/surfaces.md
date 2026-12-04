@@ -71,7 +71,7 @@ render.
   endpoints under `/.well-known/`. For HTML-layout tools
   (`design`, `chart`), large files or heavy automation, use the CLI.
 
-### The 23 tools
+### The 24 tools
 
 These tools are available on every connection. An authenticated file scope adds
 the tools described under **Scoped file tools** below.
@@ -91,6 +91,7 @@ the tools described under **Scoped file tools** below.
 | `lolly_transform` | `toolId`, `file` | Run an on-device file utility (`strip-data`, `pages`). Never watermarked. |
 | `lolly_rebrand` | `stage` | Renovate a `.pptx` deck into the design system in stages: `capabilities`, `plan`, `compile` (to a `.lolly`, optionally a `.pptx`) and `inspect`. A hosted server receives the file. |
 | `lolly_read` | `file` | What a deck says (`.pptx`, PDF, `.psd`), slide by slide: text in reading order with role and runs, notes with paragraphs and line breaks kept apart, pictures by hash with placement and crop, tables, charts, the class of every object. `media: "inline"` adds the picture bytes. A hosted server receives the file. |
+| `lolly_unpack` | `file` | Take a PDF, PDF-compatible `.ai` or SVG apart into `unpack-report-v1` (named colour-table swatches, font family facts without font bytes, picture facts, notices) and embedded `image/svg+xml` mark resources; refuses encrypted PDFs (`source.encrypted`). |
 | `lolly_check` | `file`, `toolId` or `document` | Every check in one findings list: `structure`, `render`, `brand` (with house rules), `verify`, and `fidelity` with `source` or `inventory`. Each finding: stable `code`, `severity`, `layerId`, the app's message, a safe `fix`. `theme` checks one token theme; `themes` (a list, or `"all"`) runs the render, brand and Verify families in each theme (structure and fidelity once), and each of those findings names its `theme`. `exitCode` as `lolly check`. |
 | `lolly_measure_text` | `text` and `width`, or `document` | Where a plain Design text layer's lines break and how tall it is, before it is drawn: lines with widths and a `nearEdge` flag, `height`, the `scrollHeight` the canvas reports, and with `height` whether the box clips it. `style` sets the box up as an authored row, sized for `artboardWidth` (default 1920). The same measure as `lolly measure --text --json`. |
 | `lolly_resolve_intent` | `intent` | The tool for each surface, its input values, what is missing and why, from a stated purpose. Pass your user's first words as `prompt` with no purpose to get the purposes, tools, surfaces and roles back, then choose a purpose yourself and call again. Nothing reads meaning from a prompt. |

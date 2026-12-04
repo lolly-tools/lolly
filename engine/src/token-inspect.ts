@@ -10,6 +10,7 @@ import { readColourRoles } from './colour-roles.ts';
 import { readColourAlternates } from './colour-alternates.ts';
 import { readScales } from './token-scales.ts';
 import { readMarkRules } from './mark-rules.ts';
+import { readTypeStyles } from './type-styles.ts';
 import { TOKEN_EXT } from './token-ext.ts';
 
 type Rec = Record<string, unknown>;
@@ -29,7 +30,7 @@ const RECORD_DIAGNOSTIC_LIMIT = 200;
 export function inspectTokenDocument(doc: unknown, opts: TokenResolveOptions = {}): TokenInspection {
   const trace = traceTokenDocument(doc, opts);
   const { scales, issues } = readScales(doc, opts);
-  const extra: TokenDiagnostic[] = [...issues, ...readMarkRules(doc).problems].map(issue => ({ code: 'unsupported', path: issue.pointer, message: issue.message }));
+  const extra: TokenDiagnostic[] = [...issues, ...readMarkRules(doc).problems, ...readTypeStyles(doc, opts).problems].map(issue => ({ code: 'unsupported', path: issue.pointer, message: issue.message }));
   for (const token of trace.tokens) {
     if (extra.length >= RECORD_DIAGNOSTIC_LIMIT) break;
     const source = token.source;

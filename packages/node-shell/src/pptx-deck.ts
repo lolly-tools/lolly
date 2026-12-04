@@ -560,6 +560,8 @@ export function deckRun(r: Record<string, unknown>, resolve?: DeckColorResolver)
   };
   const alpha = runAlpha(colour, r?.alpha);
   if (alpha !== undefined) run.alpha = alpha;
+  if (r?.baseline === 'sup' || r?.baseline === 'sub') run.baseline = r.baseline;
+  else if (typeof r?.baseline === 'number' && Number.isFinite(r.baseline) && r.baseline !== 0) run.baseline = r.baseline;
   // Carried for nameStaticFaces, which removes it again before the engine sees the run.
   const weight = deckWeight(r?.weight);
   if (weight !== undefined) (run as WeightedRun).weight = weight;

@@ -10,7 +10,8 @@
 
 import { compileMotionCues, buildInputModel, serializeUrlState, parseUrlState, parseSpots, expandQuery, buildEmbedUrl, ENGINE_VERSION, verifyC2pa, resolveVerdict, defaultTrustAnchors, extractFileMetadata, HDR_DEFAULTS, compileDocument, inspectDocument, diffDocuments, measureDocument, validateDocument } from '@lolly/engine';
 import type { C2paVerdict } from '@lolly/engine';
-import { applyAuthoredLayerOperations, applyAuthoredLayerPatches, designBrief, expandDesignAuthoringDocument, hasDesignAuthoring, type DesignAuthoringNote, type DesignAuthoringOptions } from '@lolly/engine';
+import { applyAuthoredLayerOperations, applyAuthoredLayerPatches, createDesignLayoutEvaluator, designBrief, expandDesignAuthoringDocument, hasDesignAuthoring, hasDesignResponsive, stageDesignDocument, type DesignAuthoringNote, type DesignAuthoringOptions } from '@lolly/engine';
+import { loadLayoutKernel } from '@lolly-tools/node-shell/layout-kernel-node';
 import { declaredRunFontFamilies, readNodeFontTable } from '@lolly-tools/node-shell/pack-fonts';
 import { readProfileBriefCatalog, readProfileTokenDocument } from '@lolly-tools/node-shell/design-brief';
 import { listProfileBrandSkills, readProfileBrandSkill } from '@lolly-tools/node-shell/brand-skills';
@@ -34,6 +35,7 @@ import type { RenderOpts } from './render.ts';
 import { REBRAND_TOOL_DEF, callRebrand, isHostedServer } from './rebrand.ts';
 import { callLookTool, lookToolDefs, type LookRender } from './look.ts';
 import { READ_TOOL_DEF, callRead } from './read.ts';
+import { UNPACK_TOOL_DEF, callUnpack } from './unpack.ts';
 import { callCheck, checkToolDef, type CheckDesignResolver } from './check.ts';
 import { MEASURE_TEXT_TOOL_DEF, callMeasureText } from './measure-text.ts';
 import { TOKEN_INSPECT_TOOL_DEF, callInspectTokens } from './token-inspect.ts';
@@ -250,6 +252,8 @@ type BuildLinkOpts = {
   format?: string; width?: number; height?: number; unit?: string; dpi?: number;
   /** The `emoji` / `emojifx` params, already resolved to a registered set. */
   emoji?: string; emojiFx?: string;
+  /** The brand member id stated for this piece (`member`, plan 391). */
+  member?: string;
 } & ReturnType<typeof exportSettings>;
 
 /**
@@ -435,6 +439,7 @@ export const TOOL_DEFS: McpToolDef[] = [
         transparentBg: { type: 'boolean', description: 'Remove the background fill (alpha formats).' },
         convertPaths: { type: 'boolean', description: 'Outline text to vector paths in SVG/PDF (default on).' },
         background: { type: 'string', description: 'Override background colour.' },
+        member: { type: 'string', description: 'Brand member id from the design system members record (applies its colourway selection, member-bound words and ?member=auto marks).' },
         colorProfile: { type: 'string', description: "srgb | none | a CMYK press condition (e.g. 'fogra39')." },
         brandSkills: {
           type: 'array',
@@ -488,6 +493,7 @@ export const TOOL_DEFS: McpToolDef[] = [
   COMPOSE_TOOL_DEF,
   TOKEN_INSPECT_TOOL_DEF,
   RESOLVE_INTENT_TOOL_DEF,
+  UNPACK_TOOL_DEF,
   {
     name: 'lolly_redact',
     description:
@@ -574,6 +580,12 @@ function inputObject(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
+let mcpLayoutEvaluator: Promise<ReturnType<typeof createDesignLayoutEvaluator>> | null = null;
+function getMcpLayoutEvaluator(): Promise<ReturnType<typeof createDesignLayoutEvaluator>> {
+  mcpLayoutEvaluator ??= loadLayoutKernel().then((kernel) => createDesignLayoutEvaluator(kernel));
+  return mcpLayoutEvaluator;
+}
+
 /** Template values first, explicit agent inputs last. One resolver for every verb. */
 async function resolveInputs(
   toolId: string,
@@ -590,8 +602,52 @@ async function resolveInputs(
   const authored = toolId === 'design' && hasDesignAuthoring({ inputs: explicit, layerOperations: args.layerOperations, layerPatches: args.layerPatches });
   const brief = authored ? profileBriefForAuthoring() : null;
   const notes: DesignAuthoringNote[] = [];
-  const finish = (raw: Record<string, unknown>): Record<string, unknown> => {
-    const lowered = toolId === 'design' && (authored || hasDesignAuthoring(raw) || args.fields !== undefined) ? lowerAuthoredInputs(raw, brief ?? profileBriefForAuthoring(), args.fields) : { base: raw, options: {} };
+  const finish = async (raw: Record<string, unknown>): Promise<Record<string, unknown>> => {
+    let lowered: { base: Record<string, unknown>; options: DesignAuthoringOptions; notes?: DesignAuthoringNote[] };
+    if (toolId === 'design' && hasDesignResponsive(raw)) {
+      const resolvedBrief = brief ?? profileBriefForAuthoring();
+      const evaluate = await getMcpLayoutEvaluator();
+      const reqW = Number(raw.__export_width);
+      const reqH = Number(raw.__export_height);
+      const rawUnit = typeof raw.__export_unit === 'string' && ['px', 'mm', 'cm', 'in', 'pt'].includes(raw.__export_unit)
+        ? (raw.__export_unit as 'px' | 'mm' | 'cm' | 'in' | 'pt')
+        : 'px';
+      const size = Number.isFinite(reqW) && reqW > 0 && Number.isFinite(reqH) && reqH > 0
+        ? { id: typeof presetId === 'string' && presetId ? presetId : 'size', label: 'Preset', width: reqW, height: reqH, unit: rawUnit, dpi: rawUnit === 'px' ? 96 : 300 }
+        : undefined;
+      const staged = await stageDesignDocument(
+        raw,
+        size,
+        {
+          layout: { evaluate: (req) => evaluate(req.boxes, req.tracks) },
+          solved: true,
+          brief: resolvedBrief,
+          fields: args.fields as Record<string, unknown> | undefined,
+        },
+      );
+      const cleanBase: Record<string, unknown> = { ...staged.values };
+      for (const drop of ['$fields', '$responsive', '$styles', '$theme', '$themes', '$communication', '$member', '__designTool', '__export_width', '__export_height', '__export_unit']) {
+        delete cleanBase[drop];
+      }
+      if (Array.isArray(cleanBase.boxes)) {
+        cleanBase.boxes = (cleanBase.boxes as Array<Record<string, unknown>>).map((row) =>
+          Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'bleed' && key !== 'responsiveHeld' && key !== '$when')),
+        );
+      }
+      lowered = {
+        base: cleanBase,
+        options: {
+          brief: resolvedBrief,
+          ...(raw.$styles !== undefined ? { styles: raw.$styles as DesignAuthoringOptions['styles'] } : {}),
+          ...(typeof raw.$theme === 'string' ? { theme: raw.$theme } : {}),
+        },
+        notes: staged.notes,
+      };
+    } else if (toolId === 'design' && (authored || hasDesignAuthoring(raw) || args.fields !== undefined)) {
+      lowered = lowerAuthoredInputs(raw, brief ?? profileBriefForAuthoring(), args.fields);
+    } else {
+      lowered = { base: raw, options: {} };
+    }
     notes.push(...(lowered.notes ?? []));
     const inputs = applyDesignLayerPatches(
       toolId,
@@ -611,13 +667,13 @@ async function resolveInputs(
   const authoring = (): { authoring?: { notes: DesignAuthoringNote[] } } => (notes.length ? { authoring: { notes } } : {});
   if (templateId === undefined) {
     if (presetId !== undefined) throw new Error('presetId requires templateId.');
-    const inputs = finish(explicit);
+    const inputs = await finish(explicit);
     return { inputs, motion, ...authoring() };
   }
   if (typeof templateId !== 'string' || !templateId) throw new Error('templateId must be a non-empty string.');
   if (presetId !== undefined && (typeof presetId !== 'string' || !presetId)) throw new Error('presetId must be a non-empty string.');
   const seed = await loadTemplateSeed(toolId, templateId, presetId as string | undefined);
-  const inputs = finish({ ...seed.inputs, ...explicit });
+  const inputs = await finish({ ...seed.inputs, ...explicit });
   return {
     inputs,
     motion,
@@ -810,6 +866,7 @@ function buildLinks(manifest: ToolManifest, inputs: Record<string, unknown>, o: 
     // draw placeholders for whoever opens it, and the browser tier reads its
     // artwork from this same query.
     emoji: o.emoji ?? null,
+    member: o.member ?? null,
     emojiFx: o.emojiFx ?? null,
   });
   const editUrl = query ? `${WEB_BASE}/#/tool/${manifest.id}?${query}` : `${WEB_BASE}/#/tool/${manifest.id}`;
@@ -1175,7 +1232,8 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
         // answered as a usage error rather than drawn as a placeholder.
         const emoji = await emojiSettings(args);
         if ('error' in emoji) return errorResult(emoji.error);
-        const links = buildLinks(tool.manifest, inputs, { ...opts, ...emoji });
+        const member = typeof args.member === 'string' && args.member.trim() ? args.member.trim() : undefined;
+        const links = buildLinks(tool.manifest, inputs, { ...opts, ...emoji, ...(member ? { member } : {}) });
         const result = await render(toolId, links.query, opts);
 
         const provenance = [
@@ -1270,6 +1328,9 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
 
       case 'lolly_read':
         return await callRead(args);
+
+      case 'lolly_unpack':
+        return await callUnpack(args);
 
       case 'lolly_check':
         return await callCheck(args, resolveDesignForCheck);

@@ -53,7 +53,7 @@ export function rawDims(ta: ActionsCtx): { w: number | undefined; h: number | un
 // units) so the engine converts per format. Vector ignores DPI; raster uses it.
 export function exportDims(ta: ActionsCtx): { width?: number | string; height?: number | string; dpi?: number } {
   const { manifest } = ta;
-  if (manifest.designTool) {
+  if (manifest.designTool && !manifest.designTool.responsive) {
     const selection = designSelection(manifest.designTool, Object.fromEntries(ta.runtime.getModel().map(i => [i.id,i.value])));
     const variant = manifest.designTool.variants.find(v => v.id === selection.variantId)!;
     return {width:variant.width,height:variant.height};

@@ -198,7 +198,7 @@ Drop a PDF or Illustrator file, an SVG, an HTML page, an InDesign `.idml` or `.i
 | InDesign `.idml` or `.indd` | Fonts listed by name, without their files. Images are linked, not embedded, so their pixels are counted and never fetched. A native `.indd` is converted to IDML on your device first. |
 | Affinity | Its page pictures, text, colours and font names. |
 | Penpot | Embedded images, as real bytes. |
-| Photoshop or GIMP | Every layer as its own named PNG. No words: the reader flattened the text to pixels, which is not the same as the file having none. |
+| Photoshop or GIMP | Every layer as its own named PNG, plus readable text from Photoshop type layers when present. |
 
 A names-only font row cannot be downloaded, because the file holds no font bytes.
 
@@ -208,17 +208,17 @@ A names-only font row cannot be downloaded, because the file holds no font bytes
 
 **The tabs** sit in a strip pinned to the top of the report, and each appears only when a pass found something:
 
-- **Palette:** the distinct colours the file paints with, each with a copy button. A PDF has no Palette tab yet: each mark on the **Logos** tab shows the colours it paints with.
-- **Logos:** vector marks, downloadable as SVG and sharp at any size. In a PDF, only a mark that looks like a logo goes here; a table, a paragraph set in outlines, a panel around text and any other drawing go under **Drawings**. A downloaded mark holds its own shapes and any text set inside its box, and leaves out the page's other text, the background and any photograph under the mark.
+- **Palette:** named colour-table swatches (with HEX, CMYK, spot ink and page number) when a guidelines PDF, HTML or IDML file lists them, plus the distinct colours the file paints with, each with a copy button and a selection tick.
+- **Logos:** vector marks, downloadable as SVG and sharp at any size. In a PDF, only a mark that looks like a logo goes here; a table, a paragraph set in outlines, a panel around text and any other drawing go under **Drawings**. A downloaded mark holds its own shapes and any text set inside its box, and leaves out the page's other text, the background and any photograph under the mark. An SVG with no nested `<symbol>` marks offers its root `<svg>` as one mark and notes a missing `viewBox`, artwork outside the box or a full-size background.
 - **Images:** embedded rasters. Images that cannot be decoded or are linked from elsewhere are counted, not hidden. A linked image's pixels are never fetched.
-- **Fonts:** each with its embedding caveats stated: a subset is called a subset, a names-only face carries no bytes and "no embedding restriction" is not called a licence.
+- **Fonts:** one row per family, ordered by share of text with system faces last, each with its embedding caveats stated: a subset is called a subset, a names-only face carries no bytes and "no embedding restriction" is not called a licence.
 - **Attachments.**
 
-**Hidden words are reported first.** Text painted under an opaque shape appears at the top of the report, with the hidden words shown. A black bar may leave the words beneath the bar in the file.
+**Hidden words are reported first.** When covering shapes look like redaction bars (near-black or near-white flat rectangles), the alert leads the report with the hidden words shown. When coloured layout shapes cover text, the notice folds to one line that expands on click.
 
-**Three hand-offs go straight into your design system:** a font row installs its face, a mark goes to the Logos room of [Lolly Design System Setup](/info/brand-studio.html) and the bar sends the whole scan there. None of them re-reads the document; each uses what the passes already extracted.
+**Three hand-offs go straight into your design system:** a font row installs its face, a mark goes to the Logos room of [Lolly Design System Setup](/info/brand-studio.html) and the bar button (**Send N marks and M colours to Design System Setup**) sends your ticked marks, ticked colour-table swatches (with their own names, CMYK and spot values), mark fills from chosen marks only, font families and document title to the persistent tray. The send button is hidden when the active design system is read-only. None of these hand-offs re-reads the document; each uses what the passes already extracted.
 
-Lolly Unpack reads up to 400 pages and 120 MB. Beyond that it reads what it can and says the rest is too long. In a PDF it looks for marks on the first 40 pages only, and takes 40 vector pictures at most. To reach a mark further in, cut the file down to its logo pages with [Lolly Pages](#pdf-pages) first. A single mark over 4 MB is not sent to Lolly Design System Setup: download the SVG instead. [From brand guidelines to a design system](/info/onboard-a-brand.html#marks) shows how to take marks, colours and typefaces out of a guidelines PDF.
+Lolly Unpack reads up to 400 pages and 120 MB. Beyond that it reads what it can and says the rest is too long. In a PDF it looks for marks on the first 40 pages and takes 40 vector marks at a time, with **More marks** continuing through that window. From a terminal, `lolly unpack guidelines.pdf --out-dir=out --pages=4-6` reads any page range directly; MCP agents can call `lolly_unpack` for the same report and SVG marks. A single mark over 4 MB is not sent to Lolly Design System Setup: download the SVG instead. [From brand guidelines to a design system](/info/onboard-a-brand.html#marks) shows how to take marks, colours and typefaces out of a guidelines PDF.
 
 ### Read and extract
 

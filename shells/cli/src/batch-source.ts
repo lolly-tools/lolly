@@ -10,7 +10,7 @@ import { loadDesignToolPackage } from './design-tool.ts';
 import { designExportSize } from '../../../engine/src/design-tool/policy.ts';
 import type { SizeOptions, SizedBatchRow } from './size-sets.ts';
 import { refused, usageError } from './exit-codes.ts';
-import { BATCH_THEME_KEYS } from './batch-themes.ts';
+import { BATCH_MEMBER_KEY, BATCH_THEME_KEYS } from './batch-themes.ts';
 
 export interface BatchSourceOptions extends SizeOptions { document?: string; tool?: string; trustTool?: boolean; renderFlags?: Record<string, string> }
 export interface BatchSource {
@@ -46,14 +46,19 @@ export async function loadBatchSource(options: BatchSourceOptions): Promise<Batc
   catch (error) { throw refused(authoringErrorMessage(error), 'AUTHORING_INVALID'); }
   const inputs = lowered?.inputs ?? packaged!.tool.manifest.designTool!.inputs;
   const renderFlags = options.document ? options.renderFlags : undefined;
-  const outputParams = new Set([...OUTPUT_PARAMS, ...(options.document ? ['s', ...BATCH_THEME_KEYS] : [])]);
+  const outputParams = new Set([...OUTPUT_PARAMS, BATCH_MEMBER_KEY, ...(options.document ? ['s', ...BATCH_THEME_KEYS] : [])]);
+  const memberOf = (row: BatchRow): string | undefined => {
+    const cell = row.params[BATCH_MEMBER_KEY]?.trim();
+    return cell || renderFlags?.[BATCH_MEMBER_KEY]?.trim() || undefined;
+  };
   const fieldsOf = (row: BatchRow): Record<string, unknown> => {
     const values: Record<string, unknown> = {};
     for (const [id, raw] of Object.entries(row.params)) {
       if (options.document && id === 's') continue;
+      if (id === BATCH_MEMBER_KEY && !inputs.some(field => field.input.id === id)) continue;
       const input = inputs.find(field => field.input.id === id)?.input;
       if (!input) {
-        // A `theme` or `_themes` column is the row's design system choice, not a field.
+        // A `theme`, `_themes` or `member` column is the row's design system choice, not a field.
         if (OUTPUT_PARAMS.has(id) || options.document && BATCH_THEME_KEYS.includes(id)) continue;
         throw refused(`/fields/${id}: unknown field "${id}".`, 'AUTHORING_INVALID');
       }
@@ -79,9 +84,9 @@ export async function loadBatchSource(options: BatchSourceOptions): Promise<Batc
         if (packaged) {
           const finding = validateDesignValues(packaged.tool.manifest.designTool!, values, true)[0];
           if (finding) throw new Error(`/fields/${finding.inputId}: ${finding.message}`);
-          designExportSize(packaged.tool.manifest.designTool!, values, row.format ?? formats[0]!, row.width, row.height);
+          designExportSize(packaged.tool.manifest.designTool!, values, row.format ?? formats[0]!, row.width, row.height, row.unit ?? 'px');
         } else {
-          expandDesignAuthoringDocument(document, { brief, fields: values });
+          expandDesignAuthoringDocument(document, { brief, fields: values, ...(memberOf(row) ? { member: memberOf(row) } : {}) });
         }
         if (row.format && !formats.includes(row.format)) throw new Error(`/format: unsupported format "${row.format}".`);
       } catch (error) { throw refused(authoringErrorMessage(error), 'AUTHORING_INVALID'); }
@@ -94,9 +99,9 @@ export async function loadBatchSource(options: BatchSourceOptions): Promise<Batc
     },
     inputValues(row) {
       if (packaged) return undefined;
-      // The stated kind of communication is document metadata, not a Design input, so it
-      // stays out of the input values, as `lolly run design --document` leaves it out.
-      const { __communication: _kind, ...values } = expandDesignAuthoringDocument(document, { brief, fields: fieldsOf(row) }).values;
+      // The stated kind of communication and member are document metadata, not Design inputs,
+      // so they stay out of the input values, as `lolly run design --document` leaves them out.
+      const { __communication: _kind, __member: _member, ...values } = expandDesignAuthoringDocument(document, { brief, fields: fieldsOf(row), ...(memberOf(row) ? { member: memberOf(row) } : {}) }).values;
       return values;
     },
   };

@@ -1161,6 +1161,8 @@ interface MdRun {
   color?: string;
   weight?: number;
   family?: 'sans' | 'mono';
+  scale?: number;
+  shift?: 'sup' | 'sub';
   italic?: boolean;
   decoration?: 'underline' | 'line-through';
 }
@@ -1187,8 +1189,12 @@ export function designTextRuns(line: string): MdRun[] {
       const style: Omit<MdRun, 'text'> = {};
       let known = true;
       for (const tok of m[1].trim().split(/\s+/)) {
+        const sm = /^x(\d+(?:\.\d+)?|\.\d+)$/.exec(tok);
+        const sc = sm ? Number(sm[1]) : NaN;
         if (/^#[0-9a-f]{3,8}$/i.test(tok)) style.color = tok;
         else if (/^w[1-9]00$/.test(tok)) style.weight = parseInt(tok.slice(1), 10);
+        else if (Number.isFinite(sc) && sc >= 0.1 && sc <= 4) style.scale = sc;
+        else if (tok === 'sup' || tok === 'sub') style.shift = tok;
         else if (tok === 'mono' || tok === 'sans') style.family = tok;
         else if (tok === 'u') style.decoration = 'underline';
         else if (tok === 's') style.decoration = style.decoration ?? 'line-through';
@@ -1390,7 +1396,7 @@ export function boxesToPenpotDoc(boxesIn: unknown, o: BoxesToPenpotOptions): Pen
             text: r.text,
             fontFamily: r.family ? familyOf(r.family) : family,
             fontWeight: r.weight ?? weight, italic: r.italic === true,
-            fontSize: size, lineHeight: lh, letterSpacing: tracking, color: rp.hex, opacity: rp.alpha,
+            fontSize: r.scale !== undefined ? Math.max(1, Math.round(size * r.scale)) : size, lineHeight: lh, letterSpacing: tracking, color: rp.hex, opacity: rp.alpha,
             decoration: r.decoration,
           };
         });

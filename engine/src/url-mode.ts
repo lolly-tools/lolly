@@ -63,6 +63,10 @@
  *                  plates. Read into `spots`.
  *   - `_comm` - the communication kind stated by this piece, an opaque id from
  *                  the design system. Kept in share links; absent means no kind.
+ *   - `member` - the brand member stated by this piece (plan 391), an id from
+ *                  the design system's `members` list. Kept in share links;
+ *                  applies the member's theme selection unless the piece states
+ *                  another choice for that group.
  *   - `_kit` - the PARTNER KIT this piece carries as a guest (Lolly Work plan 82 M8):
  *                  `<id>@<revision>`, the kit asset's catalog id and the asset version
  *                  attached (`_kit=inst/5b2e@2`). Read into `partnerKit` and written
@@ -70,12 +74,10 @@
  *                  with belongs to the piece. The link points at a kit and never carries
  *                  its bytes: a recipient the kit is not served to renders without the
  *                  kit. A value that is not an id and a whole revision reads as absent.
- *   - `_text` - how an EMF export writes text. `_text=outline` draws every run as
- *                  vector outlines, the export panel's Outline fonts box, where the
- *                  default keeps GDI text records the reader's fonts draw. A run no font
- *                  can outline goes in as a picture. Absent, or any other value, keeps
- *                  the live text. The CLI's browser tier sends it for
- *                  `--export=emf --text=outline`. Read into `text`.
+ *   - `_text` - how a vector export writes text (`outline` or `live`), across
+ *                  SVG, PDF, PDF (CMYK) and EMF; EPS, DXF and WMF always outline.
+ *                  Absent, or any other value, keeps each format's default. The
+ *                  CLI forwards this param to the browser tier. Read into `text`.
  *   - `width`/`w`, `height`/`h` - output dimensions (value in `unit`, default px)
  *   - `unit` - physical unit for width/height: px (default), mm, cm, in, pt
  *   - `dpi` - raster resolution for physical units (default 300; px → 96)
@@ -262,7 +264,7 @@
  * (one readable value per param; no single-param form).
  */
 
-import { readCommunication } from './communication-state.ts';
+import { readCommunication, readMember } from './communication-state.ts';
 import { parseSampleTimes, validateSampleTimes } from './sequence-samples.ts';
 import { parseMotionParams, serializeMotionParams, type MotionBlur, type MotionRange } from './motion-sampling.ts';
 import { isUnit } from './units.ts';
@@ -472,8 +474,10 @@ export interface UrlState {
   partnerKit?: PartnerKitAttachmentV1 | null;
   /** The communication kind stated by this piece (`_comm`). */
   communication?: string | null;
-  /** How an EMF export writes text (the `_text` param). `outline` draws outlines;
-   *  null ⇒ absent or any other value, which keeps live text records. */
+  /** The brand member stated by this piece (`member`, plan 391). */
+  member?: string | null;
+  /** How a vector export writes text (the `_text` param): `outline` or `live`.
+   *  null ⇒ absent or any other value, which keeps each format's default. */
   text?: TextSetting | null;
 }
 
@@ -555,6 +559,8 @@ export interface SerializeUrlOpts {
   partnerKit?: PartnerKitAttachmentV1 | null;
   /** The communication kind stated by this piece (`_comm`). */
   communication?: string | null;
+  /** The brand member stated by this piece (`member`, plan 391). */
+  member?: string | null;
   /** Keep device-local `user/…` asset ids in the serialised state (plan 171).
    *  Default FALSE - the engine-enforced product contract is that a device-local
    *  id never leaves the device (docs/url-mode.md), so a top-level `user/` asset
@@ -572,7 +578,7 @@ export interface SerializeUrlOpts {
 // Param names that are NOT tool inputs (export/render controls). Exported so the
 // engine contract test can assert it stays in lock-step with the documented list
 // (the header comment above + docs/url-mode.md) and nothing drifts silently.
-export const RESERVED = new Set(['open', 'format', 'export', 'copy', 'slot', 'output', 'filename', '_v', 'width', 'height', 'w', 'h', 'unit', 'dpi', 'profile', 'password', 'bleed', 'marks', 'c2pa', 'imprint', 'durable', 'meta', 'hdr', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', 'lang', 'designv', 'ds', 'full', 'iframe', 'options', 'nostage', 'template', 'preset', 'present', 's', 'kiosk', 'z', 'zx', 'fps', 'seconds', 'wait', 'codec', 'vq', 'emoji', 'emojifx', 'emojistyle', 'licence', '_themes', '_madewith', '_spots', '_text', '_kit', '_comm']);
+export const RESERVED = new Set(['open', 'format', 'export', 'copy', 'slot', 'output', 'filename', '_v', 'width', 'height', 'w', 'h', 'unit', 'dpi', 'profile', 'password', 'bleed', 'marks', 'c2pa', 'imprint', 'durable', 'meta', 'hdr', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', 'lang', 'designv', 'ds', 'full', 'iframe', 'options', 'nostage', 'template', 'preset', 'present', 's', 'kiosk', 'z', 'zx', 'fps', 'seconds', 'wait', 'codec', 'vq', 'emoji', 'emojifx', 'emojistyle', 'licence', '_themes', '_madewith', '_spots', '_text', '_kit', '_comm', 'member']);
 // NOTE on the presentation-mode kiosk flag: it was the unreserved `loop` until
 // 2026-08-28 (plan 171 executed the rename inside the id-break window). `loop` is a
 // live *input* id in several tools (deck-builder, 3d, flythrough, digi-ad,
@@ -622,15 +628,17 @@ export function formatPartnerKitParam(attachment: unknown): string | null {
   return att ? `${att.id}@${att.revision}` : null;
 }
 
-/** The one value of the `_text` param that does anything: draw EMF text as outlines. */
-export type TextSetting = 'outline';
+/** Text mode values for the `_text` param. */
+export type TextSetting = 'outline' | 'live';
 
 /**
- * Read the `_text` param. Only `outline` (any case, trimmed) turns the choice on;
- * absence and every other value keep the default, live EMF text records.
+ * Read the `_text` param (`outline` or `live`, any case, trimmed).
+ * Absence and any other value return null (the format default).
  */
 export function parseTextSetting(raw: string | null | undefined): TextSetting | null {
-  return typeof raw === 'string' && raw.trim().toLowerCase() === 'outline' ? 'outline' : null;
+  if (typeof raw !== 'string') return null;
+  const v = raw.trim().toLowerCase();
+  return v === 'outline' || v === 'live' ? v : null;
 }
 
 // Parse the `marks` param (csv: crop,reg,bleed,bars,prov) into a print-mark
@@ -905,6 +913,7 @@ export function parseUrlState(searchParams: string | URLSearchParams, manifest: 
     // The partner kit attached (see header). An id and a whole revision, else absent.
     partnerKit: parsePartnerKitParam(params.get('_kit')),
     communication: readCommunication(params.get('_comm')),
+    member: readMember(params.get('member')),
     // How an EMF export writes text (see header). Opt-in: only `outline` counts.
     text: parseTextSetting(params.get('_text')),
   };
@@ -978,6 +987,8 @@ export function serializeUrlState(model: UrlSerializableInput[], opts: Serialize
   if (parseSpots(opts.spots ?? null)) params.set('_spots', 'process');
   const communication = readCommunication(opts.communication);
   if (communication) params.set('_comm', communication);
+  const member = readMember(opts.member);
+  if (member) params.set('member', member);
   // The partner kit a piece carries travels with it, as `<id>@<revision>`.
   const kit = formatPartnerKitParam(opts.partnerKit);
   if (kit) params.set('_kit', kit);

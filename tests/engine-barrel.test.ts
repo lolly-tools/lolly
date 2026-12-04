@@ -13,7 +13,8 @@ const EXPECTED: readonly string[] = [
   'proposeColourRoles', 'colourRoleSpecs', 'proposeFontsFromTokens', 'proposeTokenMode',
   'BrandUsageFonts', 'ColourRoleReading', 'ColourRoleProposalRow', 'ColourRoleProposal', 'ColourRoleChoice',
   'proposeTokenMapping', 'applyTokenMapping', 'readTokenMapping', 'TokenMappingProposal', 'TokenMappingResult',
-  'createTextReport', 'textReportLines', 'textReportMissingFiles', 'textReportStandInLines', 'textReportWithStandIns', 'TextReportBuilder', 'ExportTextFace', 'StandInFromLolly',
+  'createTextReport', 'textModeFor', 'textReportLines', 'textReportMissingFiles', 'textReportStandInLines', 'textReportWithStandIns', 'TextReportBuilder', 'TextModeResolution', 'ExportTextFace', 'StandInFromLolly',
+  'planPdfStructure', 'buildDesignPdfStructure', 'pdfMarkedContentOpen', 'pdfMarkedContentClose', 'PdfStructureTag', 'PdfStructureItem', 'PdfStructurePage', 'PdfStructureV1', 'PdfMarkedItem', 'PdfPageMarkPlan', 'PdfStructurePlan',
   // Additive 1.390 (plan 381): declared scales and a colour's second values.
   'proposeScales', 'ScaleProposal', 'readScales', 'nearestScaleStep', 'declareScales', 'declaresScales', 'SCALE_GROUP', 'MAX_SCALE_STEPS',
   'ScalesReading', 'ScaleIssue', 'NearestScaleStep', 'ScaleSpec', 'ScaleEdit',
@@ -30,13 +31,31 @@ const EXPECTED: readonly string[] = [
   'sizeSetsReading', 'sizeSetsReadingOf', 'SizeSetsReading', 'SizeSetProblem',
   // Additive 1.391: what one size draws, shared by the terminal and the web app's Batch view.
   'sizeParams', 'sizeDescription', 'designFramePages', 'sizeFrame', 'SizeRefusal', 'SizeRefusalKind',
-  'hasDesignResponsive', 'stageDesignDocument', 'DesignStageOptions', 'DesignStageResult', 'DesignStageFinding',
+  'hasDesignResponsive', 'readDesignResponsive', 'stageDesignDocument', 'DesignStageOptions', 'DesignStageResult', 'DesignStageFinding',
   // Additive 1.388: page flow, a `$flow` grid across pages (plan 377).
   'hasDesignFlow', 'designFlowItemsFromTable',
+  // Additive 1.397 (plan 381): type styles, inline run scale/shift and price runs.
+  'parseDesignRunScale', 'formatDesignRuns', 'formatDesignLine', 'formatDesignText',
+  'readTypeStyles', 'priceRuns', 'MAX_TYPE_STYLES', 'TYPE_STYLE_KEY', 'RUN_SCALE_MIN', 'RUN_SCALE_MAX',
+  'TypeStyleProblem', 'DeclaredTypeStyleV1', 'TypeStylesReading',
   // Additive 1.397: a flow's slots, longest field values, the size sweep and the proof sheet (plan 377).
   'designFlowSlots', 'designFieldLongestValues', 'designSweepSizes', 'designProofSheet', 'DesignProofEntryV1', 'DesignProofFindingV1',
   'readCommunication', 'savedCommunication', 'communicationsReading', 'communicationsOf', 'communicationIssues',
+  'communicationById', 'communicationNotMade', 'CommunicationRefusal',
+  'companionParameters', 'elementLimitParameters', 'ELEMENT_LIMIT_KINDS',
+  'CompanionParameters', 'ElementLimitKind', 'ElementLimitParameters',
+  'assertDesignTheme',
   'CommunicationsReading', 'CommunicationProblem', 'CommunicationIssue', 'CommunicationV1',
+  // Additive 1.400 (plan 391 M1 to M4): members of a brand.
+  'BRAND_MEMBERS_MAX', 'BRAND_MEMBER_MARKS_MAX', 'BRAND_MEMBER_LINE_MAX', 'BRAND_MEMBER_STATES',
+  'brandMembersReading', 'brandMembersOf', 'findBrandMember', 'readMember', 'savedMember',
+  'memberEffectiveState', 'memberHeadingLabel', 'memberIssues', 'memberEffectiveSelection',
+  'memberMarkForGround', 'memberFieldValue', 'resolveMemberPlaceholders', 'hasMemberPlaceholders',
+  'allMemberMarkIds', 'checkMemberRules',
+  'BrandMemberProblem', 'BrandMembersReading', 'BrandMemberIssue',
+  'MemberSelectionMismatch', 'MemberEffectiveSelection', 'MemberHouseFinding',
+  'BrandMemberV1', 'BrandMemberStateV1',
+  'AUTO_ASSET_MEMBER', 'parseMemberAssetId', 'isMemberAutoId', 'memberAutoId', 'ParsedMemberAssetId',
   // Additive 1.357: baked animation clips in 3D Studio (clip time and the bounds sample times).
   'STUDIO_CLIP_BOUND_STEPS', 'STUDIO_CLIP_INDEX_MAX', 'studioClipSampleTimes', 'studioClipSeconds', 'studioWantsClip',
   // Additive 1.356: render settings that follow one input's value (`render.when`).
@@ -990,6 +1009,8 @@ const EXPECTED: readonly string[] = [
   'derivePhotoTreatmentsDoc',
   'describeColor',
   'designExportSize',
+  'designDraftFromDocument',
+  'prepareDesignTemplateValues',
   'designSceneAssetIds',
   'designSceneDecode',
   'designSceneEncode',
@@ -1737,7 +1758,12 @@ const EXPECTED: readonly string[] = [
   'InputNotice',
   'InputNotices',
   'InputNoticeTone',
-  // Interface room (1.397, plan 384 and plan 379 M7).
+  // PSD-to-Design mapper (1.397): shared by web and CLI template import.
+  'LiveDesignNode',
+  'PsdDesignMapOptions',
+  'PsdDesignMapResult',
+  'PsdMappedImage',
+  // Interface room (1.403, plan 384 and plan 379 M7).
   'ROOM_THEMES',
   'ROOM_DERIVE_STEPS',
   'ROOM_BANDS',

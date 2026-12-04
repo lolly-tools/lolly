@@ -77,6 +77,8 @@ import {
   designWritingScore,
   WRITING_SCORE_CODE,
   savedCommunication,
+  readMember,
+  savedMember,
 } from '@lolly/engine';
 import type { DesignAuthoringNote, DesignBriefCatalogV1, ForensicCoverage } from '@lolly/engine';
 import { inspectDesignV1 } from '@lolly-tools/core';
@@ -188,6 +190,8 @@ export interface CheckFileOptionsV1 {
   partnerKits?: readonly PartnerKitV1[];
   /** The token theme the document is composed in. */
   theme?: string;
+  /** The brand member stated for this piece (`--member`, plan 391). */
+  member?: string | null;
   /**
    * Check the document in each of these themes (plan 291 W4): names, or `all` for every
    * theme the design system declares. The page is painted and linked colours resolve per
@@ -400,7 +404,7 @@ async function designFromLolly(bytes: Uint8Array): Promise<DesignInput> {
   };
 }
 
-type LoweredDesign = { doc: DesignInput; notes: DesignAuthoringNote[]; rows: number | null } | { invalid: { path: string; message: string } };
+type LoweredDesign = { doc: DesignInput; notes: DesignAuthoringNote[]; rows: number | null; fieldValues?: Record<string, unknown> } | { invalid: { path: string; message: string } };
 
 /**
  * The document with its authoring keys (design-authoring-v1: `$in`, `$style`, `$points`,
@@ -444,6 +448,7 @@ function lowerDesignAuthoring(doc: DesignInput, ds: CheckDesignSystemInputV1 | n
       doc: { ...rest, boxes: lowered.rows, values, ...(values.textDocument !== undefined ? { textDocument: values.textDocument } : {}) },
       notes: lowered.notes,
       rows: lowered.rows.length,
+      ...(lowered.fieldValues ? { fieldValues: lowered.fieldValues } : {}),
     };
   } catch (err) {
     const text = err instanceof Error ? err.message : String(err);
@@ -1427,8 +1432,15 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
             textMeasurements = new Map(measured.measured.filter(row => layoutReadable && !row.measure.uncovered?.length && !row.measure.notes.some(note => note.includes('fitText')))
               .map(row => [row.layerId, { size: row.measure.size, clipped: row.measure.overflow?.clipped === true }]));
           }
+          const member = readMember(opts.member) ?? savedMember(lowered.doc.values);
+          const docSelection = record(lowered.doc.values.__tokenSelection)
+            ? Object.fromEntries(Object.entries(lowered.doc.values.__tokenSelection).filter((e): e is [string, string] => typeof e[1] === 'string'))
+            : undefined;
           const rules = checkDesignHouseRules(ruleBoxes, houseRules, ds.doc, {
             communication: savedCommunication(lowered.doc.values),
+            ...(lowered.fieldValues ? { fields: lowered.fieldValues } : {}),
+            ...(member ? { member } : {}),
+            ...(docSelection && Object.keys(docSelection).length ? { selection: docSelection } : {}),
             documentUnit: typeof lowered.doc.values.documentUnit === 'string' ? lowered.doc.values.documentUnit : 'px',
             ...(textMeasurements ? { textMeasurements } : {}),
             ...(theme ? { theme } : {}),

@@ -160,6 +160,7 @@ export function renderShell(pv: ProfileViewCtx): void {
         <div class="profile-colourway" id="colourway-pref" hidden></div>
         <ul class="feature-flags profile-a11y-prefs" id="appearance-prefs">${pv.prefs.followDsListHtml()}
         </ul>
+        ${pv.prefs.defaultViewRowHtml()}
         </div>
       </details>
 

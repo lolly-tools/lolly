@@ -69,6 +69,8 @@ export interface TrayUiCtx {
   installFont?: (family: string) => Promise<void>;
   /** A name candidate's Add - reinstalls the head document under that label. */
   setName?: (name: string) => Promise<void>;
+  /** Place a waiting logo candidate in the Logos room (plan 380 D4). */
+  placeLogo?: (candidate: Candidate) => Promise<void> | void;
   /** Fires on every open/close. The view uses it for the phone bottom edge's
    *  single-owner rule: two fixed bottom sheets must never coexist. */
   onOpenChange?: (open: boolean) => void;
@@ -115,6 +117,8 @@ export interface TrayHtmlOpts {
   canInstallFont?: boolean;
   /** `ctx.setName` is present. */
   canSetName?: boolean;
+  /** `ctx.placeLogo` is present. */
+  canPlaceLogo?: boolean;
 }
 
 // ── Pure render ──────────────────────────────────────────────────────────────
@@ -154,8 +158,9 @@ export function isFetchableFamily(family: string): boolean {
 function addLabel(c: Candidate, opts: TrayHtmlOpts): string | null {
   if (c.type === 'color') return t('Add');
   if (c.type === 'font') return opts.canInstallFont && isFetchableFamily(c.value) ? t('Install from Google') : null;
+  if (c.type === 'logo') return opts.canPlaceLogo && c.svg ? t('Review in Logos') : null;
   if (c.type === 'name') return opts.canSetName ? t('Use this name') : null;
-  return null; // logo / asset - no producer yet, so no control
+  return null;
 }
 
 /** The muted line under a candidate that cannot be added, or '' when it can.
@@ -188,23 +193,25 @@ function markHtml(c: Candidate): string {
  *  which is fine - CSS truncation hides nothing from a screen reader, so the
  *  full label is already in the accessibility tree as the chip's own text. */
 function chipHtml(c: Candidate): string {
-  const full = c.provenance.detail
-    ? tRaw('{label} ({detail})', { label: c.provenance.label, detail: c.provenance.detail })
+  const source = typeof c.provenance.page === 'number' && c.provenance.page > 0
+    ? `${c.provenance.label} p.${c.provenance.page}`
     : c.provenance.label;
-  return `<span class="ds-tray-chip" title="${escape(full)}">${t('from {source}', { source: c.provenance.label })}</span>`;
+  const full = c.provenance.detail
+    ? tRaw('{label} ({detail})', { label: source, detail: c.provenance.detail })
+    : source;
+  return `<span class="ds-tray-chip" title="${escape(full)}">${t('from {source}', { source })}</span>`;
 }
 
 function rowHtml(c: Candidate, opts: TrayHtmlOpts): string {
   const add = addLabel(c, opts);
-  const label = c.type === 'color' ? nameColor(c.value) : (c.label ?? '');
+  const label = c.type === 'color' ? (c.label?.trim() || nameColor(c.value)) : (c.label ?? '');
   return `
     <li class="ds-tray-row" data-ds-tray-row="${escape(c.id)}">
       ${markHtml(c)}
       <span class="ds-tray-txt">
         <span class="ds-tray-val">${escape(c.value)}</span>
         <span class="ds-tray-meta">
-          ${label ? `<span class="ds-tray-name">${escape(label)}</span>` : ''}
-          ${chipHtml(c)}
+          ${label ? `<span class="ds-tray-name">${escape(label)}</span>, ` : ''}${chipHtml(c)}
           ${unavailableLine(c, opts)}
         </span>
       </span>
@@ -215,32 +222,49 @@ function rowHtml(c: Candidate, opts: TrayHtmlOpts): string {
     </li>`;
 }
 
-/**
- * The tray's candidate list as markup - pure, so the grouping, the escaping and
- * every "is there an Add here" decision are testable without a DOM (the
- * `overviewHtml` precedent).
- *
- * Renders the GROUPS only; the head, the count and the standing sub-line are the
- * mount's scaffold, because they do not change with the list. An empty list
- * renders '' - the mount closes the tray rather than showing an empty panel.
- */
-export function trayHtml(pending: Candidate[], opts: TrayHtmlOpts = {}): string {
-  let out = '';
-  for (const type of GROUP_ORDER) {
-    const rows = pending.filter((c) => c.type === type);
-    if (rows.length === 0) continue; // empty groups are omitted, never rendered as "0"
-    const addable = rows.filter((c) => addLabel(c, opts) !== null).length;
-    const all = addable > 1
-      ? `<button type="button" class="be-btn ds-tray-all" data-ds-tray-all="${escape(type)}">${t('Add all')}</button>`
-      : '';
-    out += `
-      <section class="ds-tray-group" data-ds-tray-group="${escape(type)}">
+function groupSectionHtml(
+  key: string,
+  heading: string,
+  rows: Candidate[],
+  opts: TrayHtmlOpts,
+  allKey: string,
+  dismissKey: string,
+): string {
+  if (!rows.length) return '';
+  const addable = rows.filter((c) => addLabel(c, opts) !== null).length;
+  const all = addable > 1
+    ? `<button type="button" class="be-btn ds-tray-all" data-ds-tray-all="${escape(allKey)}">${t('Add all')}</button>`
+    : '';
+  const dismissAll = rows.length > 1
+    ? `<button type="button" class="be-btn ds-tray-dismiss-all" data-ds-tray-dismiss-all="${escape(dismissKey)}">${t('Dismiss all')}</button>`
+    : '';
+  return `
+      <section class="ds-tray-group" data-ds-tray-group="${escape(key)}">
         <div class="ds-tray-group-head">
-          <h3 class="ds-tray-group-label">${GROUP_LABEL[type]()}<span class="ds-tray-group-n">${rows.length}</span></h3>
-          ${all}
+          <h3 class="ds-tray-group-label">${heading}<span class="ds-tray-group-n">${rows.length}</span></h3>
+          ${all}${dismissAll}
         </div>
         <ul class="ds-tray-rows" role="list">${rows.map((c) => rowHtml(c, opts)).join('')}</ul>
       </section>`;
+}
+
+export function trayHtml(pending: Candidate[], opts: TrayHtmlOpts = {}): string {
+  let out = '';
+  for (const type of GROUP_ORDER) {
+    if (type === 'color') {
+      const allColors = pending.filter((c) => c.type === 'color');
+      const tableOrPlain = allColors.filter((c) => c.group !== 'mark-fills');
+      const markFills = allColors.filter((c) => c.group === 'mark-fills');
+      if (tableOrPlain.length) {
+        out += groupSectionHtml('color', GROUP_LABEL.color(), tableOrPlain, opts, 'color', 'color');
+      }
+      if (markFills.length) {
+        out += groupSectionHtml('color-fills', t('Mark fills'), markFills, opts, 'color-fills', 'color-fills');
+      }
+      continue;
+    }
+    const rows = pending.filter((c) => c.type === type);
+    out += groupSectionHtml(type, GROUP_LABEL[type](), rows, opts, type, type);
   }
   return out;
 }
@@ -270,7 +294,11 @@ const SHEET_STATE_SAID: Record<(typeof SHEET_STATES)[number], () => string> = {
  * on the rail's tray toggle, or a scan that just landed candidates in it.
  */
 export function mountTrayUi(shell: HTMLElement, ctx: TrayUiCtx): TrayUi {
-  const opts: TrayHtmlOpts = { canInstallFont: !!ctx.installFont, canSetName: !!ctx.setName };
+  const opts: TrayHtmlOpts = {
+    canInstallFont: !!ctx.installFont,
+    canSetName: !!ctx.setName,
+    canPlaceLogo: !!ctx.placeLogo,
+  };
 
   const trayEl = shell.ownerDocument.createElement('aside');
   trayEl.className = 'ds-tray';
@@ -461,15 +489,25 @@ export function mountTrayUi(shell: HTMLElement, ctx: TrayUiCtx): TrayUi {
       if (c.type === 'color') {
         // One entry per call: one add is one token, and the Colours room's own
         // path is what decides what that token is called and where it lands.
-        if (ctx.addColors([{ value: c.value, hex: c.value }]) < 1) return failed();
+        const entry: ColorEntry = {
+          value: c.value,
+          hex: c.value,
+          ...(c.label ? { name: c.label } : {}),
+          ...(c.cmyk ? { cmyk: c.cmyk } : {}),
+          ...(c.spot ? { spot: c.spot } : {}),
+        };
+        if (ctx.addColors([entry]) < 1) return failed();
       } else if (c.type === 'font') {
         if (!ctx.installFont || !isFetchableFamily(c.value)) return failed();
         await ctx.installFont(c.value);
+      } else if (c.type === 'logo') {
+        if (!ctx.placeLogo || !c.svg) return failed();
+        await ctx.placeLogo(c);
       } else if (c.type === 'name') {
         if (!ctx.setName) return failed();
         await ctx.setName(c.value);
       } else {
-        return false; // logo / asset - no producer, and no Add button to press
+        return false;
       }
     } catch {
       return failed();
@@ -478,14 +516,28 @@ export function mountTrayUi(shell: HTMLElement, ctx: TrayUiCtx): TrayUi {
     return true;
   }
 
-  /** "Add all" is n separate adds, not a batch: the per-candidate invariant has
-   *  to hold for every one of them, and a failure part-way must not roll the
-   *  successful ones back out of the design system. */
-  async function addAll(type: CandidateType): Promise<void> {
-    const list = pending().filter((c) => c.type === type);
+  function groupRows(groupKey: string): Candidate[] {
+    if (groupKey === 'color-fills') return pending().filter((c) => c.type === 'color' && c.group === 'mark-fills');
+    if (groupKey === 'color') return pending().filter((c) => c.type === 'color' && c.group !== 'mark-fills');
+    return pending().filter((c) => c.type === groupKey);
+  }
+
+  async function addAll(groupKey: string): Promise<void> {
+    const list = groupRows(groupKey);
     let n = 0;
     for (const c of list) if (await addOne(c)) n++;
     if (n > 0) announce(tRaw('{n} added to the design system', { n }));
+  }
+
+  async function dismissGroup(groupKey: string): Promise<void> {
+    const list = groupRows(groupKey);
+    if (!list.length) return;
+    if (groupKey !== 'color-fills' && groupKey !== 'color' && ctx.tray.dismissAll) {
+      await ctx.tray.dismissAll(groupKey as CandidateType);
+    } else {
+      for (const c of list) await ctx.tray.dismiss(c.id);
+    }
+    announce(tRaw('{n} dismissed from the tray', { n: list.length }));
   }
 
   // ── Events ─────────────────────────────────────────────────────────────────
@@ -507,8 +559,11 @@ export function mountTrayUi(shell: HTMLElement, ctx: TrayUiCtx): TrayUi {
       return;
     }
 
+    const dismissAll = target.closest<HTMLElement>('[data-ds-tray-dismiss-all]')?.dataset.dsTrayDismissAll;
+    if (dismissAll) { void dismissGroup(dismissAll); return; }
+
     const all = target.closest<HTMLElement>('[data-ds-tray-all]')?.dataset.dsTrayAll;
-    if (all) void addAll(all as CandidateType);
+    if (all) void addAll(all);
   };
 
   // The sheet driver's grip handling is pointer-only, so keyboard activation

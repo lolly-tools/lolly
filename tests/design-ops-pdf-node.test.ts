@@ -52,7 +52,7 @@ test('only Design PDF is a Node candidate; complete outlined pages reopen with t
   const intent = doc.catalog.lookup(PDFName.of('OutputIntents'), PDFArray);
   assert.equal(intent.size(), 1);
   assert.ok(doc.getPages().every((p) => p.node.get(PDFName.of('TrimBox'))));
-  assert.ok(!doc.context.enumerateIndirectObjects().some(([, o]) => String(o).includes('/Type /Font')), 'all artwork text is outlined');
+  assert.ok(!doc.context.enumerateIndirectObjects().some(([, o]) => String(o).includes('/Type /Font') && !String(o).includes('/Subtype /Type3')), 'all artwork text is outlined');
 });
 
 test('bleed, marks and page boxes use the same finishing geometry on every page', async () => {
@@ -273,7 +273,7 @@ test('the CLI delivers outlined variable-weight strike-through without a browser
     const bytes = new Uint8Array(await readFile(output));
     const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
     assert.deepEqual(pdf.getPages().map((page) => page.getSize()), [{ width: 480, height: 300 }]);
-    assert.ok(!pdf.context.enumerateIndirectObjects().some(([, value]) => String(value).includes('/Type /Font')));
+    assert.ok(!pdf.context.enumerateIndirectObjects().some(([, value]) => String(value).includes('/Type /Font') && !String(value).includes('/Subtype /Type3')));
     const report = await verifyC2pa(bytes);
     assert.ok(report.checks.some((check) => check.code === 'assertion.dataHash.match' && check.ok));
   } finally {
@@ -302,7 +302,7 @@ test('the CLI delivers outlined underline, cleared around descenders, without a 
     const bytes = new Uint8Array(await readFile(output));
     const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
     assert.deepEqual(pdf.getPages().map((page) => page.getSize()), [{ width: 480, height: 300 }]);
-    assert.ok(!pdf.context.enumerateIndirectObjects().some(([, value]) => String(value).includes('/Type /Font')));
+    assert.ok(!pdf.context.enumerateIndirectObjects().some(([, value]) => String(value).includes('/Type /Font') && !String(value).includes('/Subtype /Type3')));
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

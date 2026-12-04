@@ -8,7 +8,7 @@
  * from mountBrandEditor() by scripts/split-closure.ts.
  */
 import { nameColor } from '../color-namer.ts';
-import { addSwatch, walkSwatches } from '../brand-doc.ts';
+import { addSwatch, setSwatchCmykLock, setSwatchSpotLock, walkSwatches } from '../brand-doc.ts';
 import { serializeColor, storageFormatOf } from '../color-formats.ts';
 import { t, tRaw } from '../../i18n.ts';
 import { announce } from '../../a11y.ts';
@@ -101,7 +101,11 @@ export const addColorEntries = (bedit: BrandEditorCtx, entries: ColorEntry[], re
     // has no name to report, so the room's own namer answers for those.
     const name = e.name?.trim() || nameColor(e.hex);
     const path = addSwatch(bedit.doc, 'custom', name, serializeColor(e.hex, storageFormatOf(e.value)), group ? { displayGroup: group } : {});
-    if (path) added.push({ path, name, hex: e.hex });
+    if (path) {
+      if (e.cmyk) setSwatchCmykLock(bedit.doc, path, e.cmyk);
+      if (e.spot) setSwatchSpotLock(bedit.doc, path, { name: e.spot });
+      added.push({ path, name, hex: e.hex });
+    }
   }
   if (!added.length) return 0;
   // Deliberately UNSCOPED (no context), for the reason the chip's own "Use as

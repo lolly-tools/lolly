@@ -131,7 +131,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `apng.ts` | APNG packer - pure, DOM-free, platform-agnostic. | yes | `tests/apng.test.ts` | – |
 | `app-surface.ts` | A small, DOM-free description of an exportable Lolly application surface. | yes | `tests/app-surface.test.ts` | – |
 | `appstream.ts` |  | yes | `tests/appstream.test.ts` | – |
-| `asset-modifiers.ts` | Asset reference syntax, without icon rendering or photo processing dependencies. | no | none | – |
+| `asset-modifiers.ts` | Asset reference syntax, without icon rendering or photo processing dependencies. | yes | none | – |
 | `asset-provider.ts` | Pure grammar for logical asset references. | yes | `tests/asset-provider.test.ts` | – |
 | `asset-rights.ts` | One reader for the rights an asset carries, and the one answer to "may these bytes be passed on?" (plan 253). | yes | `tests/asset-rights.test.ts` | – |
 | `asset-version.ts` | Explicit asset versions, portable through typed state and URL-mode values. | yes | `tests/asset-version.test.ts` | – |
@@ -152,6 +152,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `brand-evidence.ts` | Bounded style observations shared by saved-page and browser capture readers. | yes | indirect | – |
 | `brand-import.ts` | Brand token ingestion. | yes | `tests/brand-import.test.ts` | yes |
 | `brand-map.ts` | Brand mapper. | yes | `tests/brand-map.test.ts` | – |
+| `brand-members.ts` | Members of a brand (plan 391): programmes, products, ranges, projects, distributions, events or campaigns declared under `$extensions["com.suse.lolly"].members`. | yes | `tests/brand-members.test.ts` | – |
 | `brand-page-address.ts` | The address of a design system's published brand page, as an export may record it (plan 351 B5, approved 2026-11-05: the design-system record gains the address only when the publisher opts in per brand, off until a page… | yes | indirect | – |
 | `brand-page-render.ts` | The text files of a brand page: the page for people, its markdown twin, the agent file and the agent index. | no | none | – |
 | `brand-page.ts` | A brand page: one published address that is a press kit and an agent kit. | no | `tests/brand-page.test.ts` | – |
@@ -201,7 +202,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `colour-role-portable.ts` | Colour roles in other formats (plans/352 R4): what a role's words become when a design system leaves Lolly, and how they come back. | yes | indirect | – |
 | `colour-roles.ts` | Colour roles: a design system's colours in its own words (plans/352). | yes | `tests/colour-roles.test.ts` | – |
 | `colourway.ts` | Colourways: several lead colours in one design system (plans/319). | yes | `tests/colourway.test.ts` | – |
-| `communication-rules.ts` | Bounded parameters and text for communication rules. | no | none | – |
+| `communication-rules.ts` | Bounded parameters and text for communication rules. | yes | none | – |
 | `communication-state.ts` | An opaque id: kept verbatim, never inferred from a label or a purpose. | no | none | – |
 | `communications.ts` | The design system's own communication kinds, carried without enforcing rules. | yes | indirect | – |
 | `compare-alignment.ts` | Unique-key matching keeps the longest common order instead of moving every later item. | no | none | – |
@@ -270,6 +271,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-lottie.ts` | Authored Design values into the shared sequence compiler, identical on every host. | no | `tests/design-lottie.test.ts` | – |
 | `design-map-affinity.ts` | An Affinity document model mapped to Design rows (K3, stage 2). | no | indirect | – |
 | `design-map-bannerbear.ts` | A Bannerbear V5 image template mapped to Design rows. | no | `tests/design-map-bannerbear.test.ts` | – |
+| `design-map-psd.ts` | Pure Photoshop / layered-raster to Design mapper (plan 380 M8). | yes | `tests/design-map-psd.test.ts` | – |
 | `design-map.ts` | Design-file → Design boxes (pure mapper). | yes | `tests/design-map.test.ts` | – |
 | `design-md.ts` | DESIGN.md in and out (`google-labs-code/design.md`, version `alpha`). | yes | `tests/design-md.test.ts` | yes |
 | `design-page-size.ts` | Artboard sizing shared by terminal, links and the export bar. | yes | `tests/design-page-size.test.ts` | – |
@@ -494,6 +496,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `pdf-map.ts` | PDF (and Adobe Illustrator .ai - an .ai IS a PDF) page content stream → DesignNodes. | yes | `tests/pdf-map.test.ts` | yes |
 | `pdf-redaction.ts` | Failed-redaction detection: text that is in the file but not on the page. | yes | `tests/pdf-redaction.test.ts` | – |
 | `pdf-smask.ts` | Pure helpers for PDF soft masks (ExtGState /SMask, PDF 32000-1 section 11.6.5.2). | yes | `tests/pdf-smask.test.ts` | – |
+| `pdf-structure.ts` | Pure PDF structure-tree planning (plan 383 M8). | yes | none | – |
 | `pdf-svg.ts` | PDF page → standalone SVG serializer (pure, DOM-free). | yes | `tests/pdf-svg.test.ts` | – |
 | `pdf-text.ts` | PDF text reconstruction: positioned glyph runs to reading-ordered prose. | yes | `tests/pdf-text.test.ts` | – |
 | `pdfx.ts` | PDF/X-4 metadata authority: pure strings + small descriptor objects, no PDF byte-wrangling. | yes | `tests/pdfx.test.ts` | – |
@@ -712,6 +715,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `tune-provenance.ts` | tune-provenance.ts: what a file made from a Lolly tune says about itself. | no | indirect | – |
 | `tune-sign.test.ts` | tune-sign.ts: a WAV made by the music generator reads back with the declaration, the style and the seed, as algorithmic media and with no AI flag, and with the CC BY 4.0 licence and its credit in its tags and its… | no | none | – |
 | `tune-sign.ts` | tune-sign.ts: sign a file the music generator made. | no | indirect | – |
+| `type-styles.ts` | Typography tokens (`type.style.<id>`) and locale-aware price runs (plan 381 M7). | yes | indirect | – |
 | `units.ts` | Physical unit conversions for output dimensions - platform-agnostic, no DOM. | yes | `tests/units.test.ts` | – |
 | `url-mode.ts` | URL mode. | yes | indirect | – |
 | `url-pack.ts` | Packed URL state - the compact transport for large tool state. | yes | `tests/url-pack.test.ts` | yes |

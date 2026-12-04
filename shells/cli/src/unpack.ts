@@ -9,7 +9,7 @@ import { joinPageText, type PageText } from '../../../engine/src/pdf-text.ts';
 import { UNPACK_REPORT_FORMAT, type UnpackMarkV1, type UnpackReportV1 } from '@lolly-tools/core/unpack-report-v1';
 import { NODE_PDF_IMAGE_CODEC, PDF_MAX_VECTORS, type ExtractedVector } from '@lolly-tools/node-shell/pdf-read';
 import { makeHandle, scanUnpackVectors, type PdfHandle } from '@lolly-tools/node-shell/pdf-unpack';
-import { svgFonts, svgImages, svgTextContent, svgVectors } from '@lolly-tools/node-shell/svg-unpack';
+import { svgFonts, svgFontFamilies, svgImages, svgTextContent, svgVectors } from '@lolly-tools/node-shell/svg-unpack';
 import { isOn, refuseUnknownFlags } from './args.ts';
 import { authError, CliError, EXIT, refused, usageError } from './exit-codes.ts';
 import { writeOut } from './output.ts';
@@ -195,6 +195,7 @@ export async function unpackCli(positionals: string[], flags: Record<string, str
       pageToText: () => svgTextContent(doc),
       listVectors: async () => svgVectors(doc),
       listFonts: () => svgFonts(doc),
+      listFontFamilies: () => svgFontFamilies(doc),
       listImages: async () => svgImages(doc),
     };
   } else {
@@ -232,6 +233,13 @@ export async function unpackCli(positionals: string[], flags: Record<string, str
     for (const page of pages) {
       try {
         const reading = handle.pageToText!(page, message => report.notices.push({ code: 'text-read', message }));
+        if (reading.undecodable) {
+          report.notices.push({
+            code: 'text-undecodable',
+            pages: page + 1,
+            message: `Text on page ${page + 1} uses a font encoding that could not be decoded.`,
+          });
+        }
         // Keep the app's Markdown form and the original page number for a scan.
         text.push(reading.scanned ? { ...reading, scanned: false, markdown: `> _Page ${page + 1} is a scanned image - no text layer to extract._` } : reading);
       } catch { report.notices.push({ code: 'text-unread', message: `Text on page ${page + 1} could not be read.` }); }
@@ -267,6 +275,15 @@ export async function unpackCli(positionals: string[], flags: Record<string, str
       if (vector.pictures) {
         report.notices.push({ code: 'mark-picture', pages: vector.page + 1, message: `${name} keeps ${counted(vector.pictures, 'picture')} from inside the mark's box.` });
       }
+      if (vector.notes?.length) {
+        for (const [nIdx, message] of vector.notes.entries()) {
+          report.notices.push({
+            code: vector.noteCodes?.[nIdx] ?? 'mark-note',
+            pages: vector.page + 1,
+            message: `${name}: ${message}`,
+          });
+        }
+      }
     }
     // The colour table the pages print (plan 380). Written only when one was found.
     try {
@@ -274,7 +291,8 @@ export async function unpackCli(positionals: string[], flags: Record<string, str
       if (swatches.length) report.swatches = swatches;
     } catch { report.notices.push({ code: 'swatches-unread', message: 'The colour table could not be read.' }); }
     try {
-      report.fonts = (handle.listFonts?.() ?? []).filter(font => font.bytes.length > 0).map(({ bytes: _bytes, ...facts }) => facts);
+      const families = handle.listFontFamilies?.({ pages }) ?? handle.listFonts?.() ?? [];
+      report.fonts = families.filter(font => font.bytes.length > 0).map(({ bytes: _bytes, ...facts }) => facts);
     } catch { report.notices.push({ code: 'fonts-unread', message: 'The embedded font facts could not be read.' }); }
     let pictures = 0;
     try {

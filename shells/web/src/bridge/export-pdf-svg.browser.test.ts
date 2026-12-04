@@ -363,7 +363,7 @@ test('a gradient stroke and outlined gradient text are vector shadings too', { s
   assert.ok(first[0] > 180 && first[2] < 110, `the first letter starts yellow: read rgb(${first.join(', ')})`);
   assert.ok(last[0] < 110 && last[2] > 180, `the last letter ends cyan: read rgb(${last.join(', ')})`);
   assert.ok(!pic.objects.some(o => /\/Subtype\s*\/Image/.test(o)), 'no picture: the stroke used to rasterise the whole SVG');
-  assert.ok(!pic.streams.some(st => /\bT[jJ]\b/.test(st)), 'the text is outlined, not set as live text');
+  assert.ok(!pic.streams.some(st => /\bT[jJ]\b/.test(st.replace(/\bBT\b[\s\S]*?\b3 Tr\b[\s\S]*?\bET\b/g, ''))), 'the text is outlined, not set as live text');
 });
 
 test('an SVG with a filter is still drawn as a picture', { skip: SKIP, timeout: 120_000 }, async () => {
@@ -668,7 +668,7 @@ test('HTML text with background-clip: text is live text filled with its backgrou
 
 test('outlined HTML text with background-clip: text takes the gradient as a shading', { skip: SKIP, timeout: 120_000 }, async () => {
   const pic = await paint(CLIPPED_TEXT.replace('Helvetica,Arial,sans-serif', 'Outfit'), 300, 120, { outline: true });
-  assert.ok(!pic.streams.some(st => /\bTj\b/.test(st)), 'the text is outlined');
+  assert.ok(!pic.streams.some(st => /\bTj\b/.test(st.replace(/\bBT\b[\s\S]*?\b3 Tr\b[\s\S]*?\bET\b/g, ''))), 'the text is outlined');
   assert.ok(pic.streams.some(st => /W n[\s\S]*\bsh\b/.test(st)), 'the outlines clip a shading');
   near(pic.at(290, 50), BLACK, 8, 'the box behind the text is not filled with the gradient');
   const { first, last } = ends(pic, 50);

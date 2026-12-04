@@ -182,6 +182,8 @@ export interface ExportTextReport {
   mode: 'embed' | 'outline' | 'live';
   hiddenText: boolean;
   tagged: boolean;
+  /** Set when a PDF could not be tagged, explaining why the writer left the page untagged. */
+  untaggedReason?: string;
   faces: Array<{
     asked: string;
     drawn: string;
@@ -194,6 +196,8 @@ export interface ExportTextReport {
 export interface ExportOpts {
   /** Called once after an SVG, PDF, PDF (CMYK) or EMF export has emitted its text. */
   onTextReport?(report: ExportTextReport): void;
+  /** Emit invisible searchable text behind outlined and pictured PDF runs (plan 383). Default true. */
+  hiddenText?: boolean;
   /** Uniform timeline still count. One retains the current playhead. */
   cuts?: number;
   /** Exact authored timeline seconds. One returns a still; several return a ZIP or paged PDF. */

@@ -64,6 +64,11 @@ export {
   PSD_BLEND_TO_CSS, CSS_TO_PSD_BLEND, XCF_MODE_TO_CSS, psdBlendToCss, xcfModeToCss,
 } from './raster-layers.ts';
 export type { CssBlendMode, RasterLayer, LayeredRasterDoc, InflateFn } from './raster-layers.ts';
+export {
+  designNodeFromLayer, psdRunsToMarkup, strokeFields, designPathFromSubpaths,
+  liveDesignNode, mapPsdToDesign, psdGroupPathOf, psdTextPage,
+} from './design-map-psd.ts';
+export type { LiveDesignNode, PsdDesignMapOptions, PsdDesignMapResult, PsdMappedImage } from './design-map-psd.ts';
 export { resolveRender, renderWhenMatches, RENDER_WHEN_KEYS } from './render-when.ts';
 export { buildInputModel, summarizeInputs, CREDENTIAL_READABLE_TYPES, normalizeTableValue, deriveExportFilename, matchesShowIf, tokenRestoreRefsOf, DEFAULT_FILE_MAX_BYTES } from './inputs.ts';
 export type { TableValue, TableColumnEditor, ShowIf, InputWriteOptions } from './inputs.ts';
@@ -993,8 +998,10 @@ export type {
 
 // Per-minor contract changelog: engine/CHANGELOG.md (one entry per ENGINE_VERSION
 // minor, moved out of this barrel so prose edits stop conflicting with exports).
-export { createTextReport, textReportLines, textReportMissingFiles, textReportStandInLines, textReportWithStandIns } from './export-text-report.ts';
-export type { TextReportBuilder, ExportTextFace, StandInFromLolly } from './export-text-report.ts';
+export { createTextReport, textModeFor, textReportLines, textReportMissingFiles, textReportStandInLines, textReportWithStandIns } from './export-text-report.ts';
+export type { TextReportBuilder, TextModeResolution, ExportTextFace, StandInFromLolly } from './export-text-report.ts';
+export { planPdfStructure, buildDesignPdfStructure, pdfMarkedContentOpen, pdfMarkedContentClose } from './pdf-structure.ts';
+export type { PdfStructureTag, PdfStructureItem, PdfStructurePage, PdfStructureV1, PdfMarkedItem, PdfPageMarkPlan, PdfStructurePlan } from './pdf-structure.ts';
 export { ENGINE_VERSION } from './version.ts';
 export { base64ToBytes } from './bytes.ts';
 export { createTruePeakLimiter, activitySpans } from './audio-dynamics.ts';
@@ -1065,7 +1072,8 @@ export { compileDesignTool } from './design-tool/compiler.ts';
 export type { CompiledDesignTool } from './design-tool/compiler.ts';
 export { compileSessionTool } from './design-tool/session-compiler.ts';
 export type { SessionToolSource } from './design-tool/session-compiler.ts';
-export { designExportSize, assertDesignValues } from './design-tool/policy.ts';
+export { designExportSize, assertDesignValues, assertDesignTheme } from './design-tool/policy.ts';
+export { designDraftFromDocument, prepareDesignTemplateValues } from './design-tool/draft.ts';
 export { buildStudioScene, studioFinish, STUDIO_FINISHES, studioTime, studioAnimated, studioLightMotion, studioWantsClip, studioClipSeconds, studioClipSampleTimes, STUDIO_CLIP_INDEX_MAX, STUDIO_CLIP_BOUND_STEPS } from './studio3d.ts';
 export { studioActiveIndex, studioActiveValues, studioCameraEdit, studioFocusEdit, studioCollectionRows, studioCollectionSize, studioSubjectIds, studioSubjectEdit, studioSheetSize, STUDIO_COLLECTION_LIMIT, STUDIO_SHEET_PIXELS } from './studio3d-collection.ts';
 export { studioCameraPose, studioRestPose, studioCameraTravels, studioCameraKeyFromView, studioAddCameraKey, studioCameraFromKey, STUDIO_CAMERA_KEY_LIMIT } from './studio3d-camera-path.ts';
@@ -1076,8 +1084,10 @@ export type { StudioLookValues, StudioRef } from './studio3d-look.ts';
 export { studioObjectPose, STUDIO_MOTION_KINDS, STUDIO_ONE_SHOT_KINDS, STUDIO_POSE_REST, STUDIO_POSE_MAX_LIFT } from './studio3d-motion.ts';
 export type { StudioPoseV1 } from './studio3d-motion.ts';
 
-export { readCommunication, savedCommunication, communicationsReading, communicationsOf, communicationIssues } from './communications.ts';
-export type { CommunicationsReading, CommunicationProblem, CommunicationIssue } from './communications.ts';
+export { readCommunication, savedCommunication, communicationsReading, communicationsOf, communicationIssues, communicationById, communicationNotMade } from './communications.ts';
+export type { CommunicationsReading, CommunicationProblem, CommunicationIssue, CommunicationRefusal } from './communications.ts';
+export { companionParameters, elementLimitParameters, ELEMENT_LIMIT_KINDS } from './communication-rules.ts';
+export type { CompanionParameters, ElementLimitKind, ElementLimitParameters } from './communication-rules.ts';
 export type { CommunicationV1 } from '@lolly-tools/core/brand-system-v1';
 export { brandSystemReading } from './brand-system.ts';
 export type { BrandSystemReading, BrandSystemProblem } from './brand-system.ts';
@@ -1256,7 +1266,7 @@ export type { CoverageRoleV1 } from './rebrand-archetype.ts';
 // the picture grid a slot of several kept pictures is laid out with.
 export { openPendingIds, openPendingCounts } from './rebrand-review.ts';
 export { pictureGrid, MAX_GRID_PICTURES, GRID_GUTTER_SHARE } from './deck-compile.ts';
-export { designTextOf, designTextFromPlain, parseDesignText, parseDesignLine, plainOfDesignText, hasDesignMarkup, escapeMarkup, hugMarkers } from './design-text.ts';
+export { designTextOf, designTextFromPlain, parseDesignText, parseDesignLine, parseDesignRunScale, formatDesignRuns, formatDesignLine, formatDesignText, plainOfDesignText, hasDesignMarkup, escapeMarkup, hugMarkers } from './design-text.ts';
 export type { DesignTextOptsV1, DesignTextResultV1, DesignTextRunV1, DesignTextLineV1 } from './design-text.ts';
 export { archetypeIdFor, framePosition, FRAMES_PER_ROW, PICTURE_BOX_MIN_SHARE } from './deck-compile.ts';
 export { PPTX_FORMATTING_READER_SINCE, PPTX_READER_SINCE } from './pptx-read.ts';
@@ -1412,7 +1422,7 @@ export { designVariants, newDesignToolDraft, makeDesignInput, addArtboardChoice 
 export { DESIGN_MAX_GRADIENT_STOPS } from '@lolly-tools/core/design-v1';
 
 export { sizeSetsReading, sizeSetsReadingOf, sizeParams, sizeDescription, designFramePages, sizeFrame, SizeRefusal } from './size-sets.ts';
-export { hasDesignResponsive, stageDesignDocument } from './design-stage.ts';
+export { hasDesignResponsive, readDesignResponsive, stageDesignDocument } from './design-stage.ts';
 export { hasDesignFlow, designFlowItemsFromTable, designFlowSlots } from './design-flow.ts';
 export { designFieldLongestValues, designSweepSizes } from './design-limits.ts';
 export { designProofSheet } from './design-proof.ts';
@@ -1432,3 +1442,11 @@ export { readScales, nearestScaleStep, declareScales, declaresScales, SCALE_GROU
 export type { ScalesReading, ScaleIssue, NearestScaleStep, ScaleSpec, ScaleEdit } from './token-scales.ts';
 export { readColourAlternates, MAX_COLOUR_ALTERNATES } from './colour-alternates.ts';
 export type { ColourAlternate, ColourSecondValues, ColourValuesIssue } from './colour-alternates.ts';
+// 1.397 (plan 381): declared type styles, inline run scale/shift and price runs.
+export { readTypeStyles, priceRuns, MAX_TYPE_STYLES, TYPE_STYLE_KEY, RUN_SCALE_MIN, RUN_SCALE_MAX } from './type-styles.ts';
+export type { TypeStyleProblem, DeclaredTypeStyleV1, TypeStylesReading } from './type-styles.ts';
+export { BRAND_MEMBERS_MAX, BRAND_MEMBER_MARKS_MAX, BRAND_MEMBER_LINE_MAX, BRAND_MEMBER_STATES, brandMembersReading, brandMembersOf, findBrandMember, readMember, savedMember, memberEffectiveState, memberHeadingLabel, memberIssues, memberEffectiveSelection, memberMarkForGround, memberFieldValue, resolveMemberPlaceholders, hasMemberPlaceholders, allMemberMarkIds, checkMemberRules } from './brand-members.ts';
+export type { BrandMemberProblem, BrandMembersReading, BrandMemberIssue, MemberSelectionMismatch, MemberEffectiveSelection, MemberHouseFinding } from './brand-members.ts';
+export type { BrandMemberV1, BrandMemberStateV1 } from '@lolly-tools/core/brand-system-v1';
+export { AUTO_ASSET_MEMBER, parseMemberAssetId, isMemberAutoId, memberAutoId } from './asset-modifiers.ts';
+export type { ParsedMemberAssetId } from './asset-modifiers.ts';

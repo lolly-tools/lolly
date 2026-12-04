@@ -6,9 +6,47 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
-## 1.397.0
+## 1.403.0
 
 - New `engine/src/interface-room.ts` (plan 384, plan 379 M7): the app's interface room, worked out and checked without a DOM, a stylesheet or a browser, so the web shell, the CLI, a pack build and Lolly Work share one check. A theme with no stated `color.chrome.page` takes a room from its `color.semantic.surface` at its own hue, lightness clamped so every derived surface stays inside the theme's band and OKLCH chroma capped at `0.02` (`derivedPage`, `readInterfaceRoom`); a surface more than `0.1` outside the band leaves the theme in Lolly's own room. `deriveRoom` derives `raised`, `overlay`, `muted`, `hover` and `edge` from the page. `checkRoom` returns every pair as data (`RoomRow`: `theme`, `ink`, `ground`, `stated`, `measured`, `needed`, `outcome`, `used`) and walks a failing ink or muted ink in OKLCH lightness at its own hue to `4.5:1` (`walkInk`) rather than refusing the room; a surface outside its band or a failing High contrast brand pair refuses the room. `roomRowSentence`, `roomFindings` and `interfaceRoomOf` word findings for stated or refused rooms, and `designBrief` adds `interface.room` when a document's stated room is repaired or refused (valid packs gain no key). HostV1 is unchanged.
+## 1.402.0
+
+- One text mode across SVG, PDF, PDF (CMYK), EMF, EPS, DXF and WMF (plan 383 M3). New `textModeFor(format, text, convertPaths)` resolves each format's text mode from one table: SVG outlines by default and keeps `<text>` on `live`, PDF and PDF (CMYK) embed where the face allows and outline on `outline` or `convertPaths: true`, EMF keeps live text by default and outlines on `outline`, and geometry-only formats always outline while reporting a refusal message on `live`. `parseTextSetting` and `_text` now accept both `outline` and `live` and travel from the CLI to the browser tier. Default SVG output changes from `<text>` to outlined paths so readers without the font installed see the intended typeface.
+- Words in every PDF (plan 383 M6). Both `designDrawPdf` and the web bridge's `PdfDoc` emit deterministic invisible searchable text (render mode 3 with PDF `ActualText` over a minimal embedded Type 3 font that remains PDF/X-4 safe) behind outlined and pictured runs. `ExportOpts` gains optional `hiddenText` (default on) to opt out, and `TextReportBuilder` gains `setHiddenText`.
+- Vector transparency groups in PDF (plan 383 M7). Non-leaf translucent layers and Design groups with standard PDF blend modes paint through isolated PDF transparency groups (`beginGroup` / `endGroup` / `paintGroup`) instead of rasterizing the page.
+- PDF structure tree tags (plan 383 M8). New pure `engine/src/pdf-structure.ts` (`planPdfStructure`, `buildDesignPdfStructure`, `pdfMarkedContentOpen`, `pdfMarkedContentClose`) turns `PdfStructureV1` into per-page MCIDs and structure elements (`P`, `Figure` with alt text, and `Artifact`). Both `designDrawPdf` and `PdfDoc` emit `/StructTreeRoot`, `/MarkInfo << /Marked true >>`, `/Lang`, `/ViewerPreferences << /DisplayDocTitle true >>`, `/ParentTree` and `/StructParents` so readback passes `tagged-pdf`, `primary-language`, `title` and `tagged-content`; untagged pages record a clear `untaggedReason` on `ExportTextReport` via `setTagged`.
+
+## 1.401.0
+
+- Members of a brand (plan 391 M1 to M4). New `engine/src/brand-members.ts` reads `$extensions["com.suse.lolly"].members` with field-level JSON-pointer diagnostics on bad fields, bounds (256 members, 8 marks each, 200-character lines) and broken references (`parent`, `replacedBy`, theme selection groups and options, declared communication kinds), while preserving unknown keys. `designBrief` exposes declared members and reports unreadable member records.
+- `member` joins `RESERVED` URL parameters and round-trips through `parseUrlState` and `serializeUrlState`. Authored Design documents lower `$member` to `__member`, `createRuntime` applies the member's `selection` while letting an explicit piece choice win per group, and `lolly system members`, `lolly batch` (`member` column) and MCP `lolly_render` (`member`) accept the parameter.
+- `?member=auto` (`parseMemberAssetId`, `isMemberAutoId`, `memberAutoId`) resolves to the active member's mark for the ground under a layer (`light`, `dark`, `photo`) and falls back to the brand's own base mark when the member declares none. `{member.label}`, `{member.line}` and `{member.<field>}` resolve in authored Design text layers.
+- `checkMemberRules` (wired into `checkDesignHouseRules`, `creationFeedback`, `lolly check` and Before you export) reports three advisory findings: a retired member, a communication kind not listed for the member, and a mismatched colourway or another member's mark. `checkBrandDesign` recognises declared member marks and `?member=auto`. HostV1 is unchanged.
+
+## 1.400.0
+
+- Communication companions, element limits, not-made kinds and issued forms (plan 386 M3 and M5).
+  - `DESIGN_HOUSE_RULE_KINDS` adds `companion` and `element-limit`, validated by `companionParameters` and `elementLimitParameters` in `communication-rules.ts` and `brand-system.ts`. `checkDesignHouseRules` checks `companion` against declared named fields (`opts.fields`) and required lines, leaving documents without named fields as `unknown`, and checks `element-limit` for link-like text, phone-like text and QR embeds (`ELEMENT_LIMIT_KINDS`).
+  - `communications.ts` adds `communicationById` and `communicationNotMade`, and `communicationIssues` reports `communication.not-made` with the stated `reason` when a declared kind sets `made: false`.
+  - `DesignToolDraftV1` and `DesignToolPolicyV1` gain optional `communication`, `issuer`, `fixedTheme` and `fixedOrientation`. `designToolPolicy` locks theme and orientation whenever `issuer` is set, `assertDesignTheme` refuses theme or colourway overrides on fixed-theme and issued forms in `runtime.ts`, and `designExportSize` refuses orientation changes while allowing proportional scaling. HostV1 is unchanged.
+
+## 1.399.0
+
+- Unpack true answers and PSD template mapping (plan 380 M6, M7 and M8). `extractPageText` requires a real raster image (never a vector path) before marking a page as scanned, tracks undecodable font runs (`undecodable`) and states undecodable pages in `joinPageText`. `findVectorArtwork` offers a whole-page vector artwork page as one `logo` mark. `findHiddenText` flags near-black or near-white flat rectangle covers with `redactionLike` so Unpack folds decorative hidden-text notices to one line while keeping redaction alerts open.
+- New `engine/src/design-map-psd.ts`: pure Photoshop/layered-raster to Design mapper (`mapPsdToDesign`, `liveDesignNode`, `designNodeFromLayer`, `psdRunsToMarkup`, `strokeFields`, `designPathFromSubpaths`, `psdGroupPathOf`, `psdTextPage`) shared by the web shell and `lolly import template.psd --output=design.json --media=<dir>`. HostV1 is unchanged.
+
+## 1.398.0
+
+- One file, both doors (plan 377). `DesignToolDraftV1` and `DesignToolPolicyV1` carry an optional `responsive` record (`reference`, `minType`, `serves`), so a Design template or saved session carries named fields and responsive rules through `__designTool` and opens cleanly in both Design and Rules. `prepareDesignTemplateValues` and `designDraftFromDocument` lower a template or authoring document into editor-ready rows and a rules draft while preserving `$when` alternates and held unit lengths (`responsiveHeld`).
+- `compileDesignTool` compiles a responsive rules tool with `followsCanvasSize: true` and `requires: ['layout']` so the tool takes any size served by `responsive.serves` and stages each size through `prepareResponsiveVariant` and `checkResponsiveVariant`, while non-responsive `.lolly` rules tools stay byte-compatible. `designExportSize` accepts an optional `unit` and checks `policy.responsive.serves` when present. `expandDesignAuthoringDocument` reads fields from `__designTool` when `$fields` is absent, and `stageDesignDocument` reads `__designTool.responsive` when `$responsive` is absent and exempts `bleed` rows from the artboard bounds check. HostV1 is unchanged.
+
+## 1.397.0
+
+- Type styles, inline runs and prices (plan 381). `readTypeStyles` reads W3C DTCG `$type: "typography"` tokens at `type.style.<id>` with `$extensions["com.suse.lolly"]` (`at.width` artboard reference width and `price` rules for `symbol`, `minor` and `separator`), field by field with JSON-pointer diagnostics on bad fields. Declared built-in ids (`title`, `subtitle`, `body`, `caption`, `label`, `quote`, `number`, `attribution`) replace the master tally in `textStylesFromBrief` and `designBrief`, and extra ids such as `price` or `standfirst` are added to the style table with `fontSize` scaled from `at.width`.
+- `priceRuns` splits an integer minor-unit amount via `Intl.NumberFormat(...).formatToParts` into one Design text layer string with `xN` (`0.1` to `4`) and `sup`/`sub` runs per locale and currency.
+- Design inline attribute runs (`design-text`, `community/design`, `design-text-measure`, `design-draw`, `penpot-file`, PPTX and IDML lowerings) gain `xN` (`0.1` to `4`), `sup` and `sub`, plus `parseDesignRunScale`, `formatDesignRuns`, `formatDesignLine` and `formatDesignText` for round-trip formatting and opt-in `carryRuns` in `designTextOf`.
+- Design context and brief surface explicit vendor `$extensions["com.suse.lolly"].name`, colour `cmyk` and `spot` print values, and font `fallbacks` when declared, leaving un-renamed tokens and packs without print values unchanged. HostV1 is unchanged.
+
 
 ## 1.396.0
 

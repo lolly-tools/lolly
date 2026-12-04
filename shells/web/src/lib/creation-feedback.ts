@@ -28,6 +28,10 @@ export interface CreationFeedbackSource {
    * for kinds, a required line and a mark kept to some kinds, are checked only with one.
    */
   communication?(): string | null | undefined;
+  /** The brand member the piece states (`runtime.member`, plan 391). */
+  member?(): string | null | undefined;
+  /** The active token selection (`runtime.tokenSelection`), for colourway checks. */
+  selection?(): Record<string, string> | undefined;
 }
 
 export interface CreationFeedbackRead {
@@ -84,12 +88,18 @@ export async function readCreationFeedback(source: CreationFeedbackSource): Prom
   const doc = snapshot?.document;
   let communication: string | null | undefined;
   try { communication = source.communication?.(); } catch { communication = undefined; }
+  let member: string | null | undefined;
+  try { member = source.member?.(); } catch { member = undefined; }
+  let selection: Record<string, string> | undefined;
+  try { selection = source.selection?.() ?? snapshot?.selection?.choices; } catch { selection = snapshot?.selection?.choices; }
   const opts = {
     ...(textDocument !== undefined ? { textDocument } : {}),
     ...(background !== undefined ? { background } : {}),
     ...(snapshot?.selection?.theme ? { theme: snapshot.selection.theme } : {}),
+    ...(selection ? { selection } : {}),
     ...(catalog ? { catalog } : {}),
     ...(communication ? { communication } : {}),
+    ...(member ? { member } : {}),
   };
   const report = creationFeedback(boxes, undefined, doc ?? null, opts);
   const names = new Map<string, string>();

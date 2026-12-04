@@ -85,7 +85,7 @@ copy parameters. Navigating away cancels the fetch.
 | `unit` | web + CLI | The unit for `width` and `height`: `px` (the default), `mm`, `cm`, `in`, `pt` or `pc`. |
 | `dpi` | web + CLI | Raster resolution for physical units (default `300`). Ignored for `px` and for vector formats. |
 | `password` | web + CLI | An open password for `pdf` and `zip`, standard tier only, read when a link opens. It deters casual opening and does not protect confidential material. Lolly never writes it into a link. [Exporting](/info/exporting.html#password-protection) |
-| `_text` | web + CLI (`--text=outline`) | How an `emf` export writes text. Off by default: text stays live and the fonts on the reader's device draw the letters. `_text=outline` draws each line as vector outlines, like ticking **Outline fonts** in the export panel. A line that no font here can draw goes in as a picture. The CLI passes the setting to the browser when `lolly <tool> --export=emf --text=outline` needs the browser. |
+| `_text` | web + CLI (`--text=outline`, `--text=live`) | How a vector export writes text across `svg`, `pdf`, `pdf-cmyk` and `emf`. Absent keeps each format's default: `svg` outlines, `pdf` and `pdf-cmyk` embed supported fonts (outlining with hidden searchable text where needed) and `emf` keeps live text records. `_text=outline` outlines text in every format; `_text=live` keeps `<text>` in `svg` and live records in `emf`. `eps`, `dxf` and `wmf` always outline. The CLI forwards the choice to the browser tier whenever a render uses the browser. |
 
 ::: warning A password in a link can stay in your browser's history
 The web app removes `password` from the address when the link opens, but your browser may still remember the address you opened. Type the password in the export panel when you can.
@@ -220,6 +220,7 @@ Formats that are deep by nature (OpenEXR, Radiance `.hdr`) ignore the parameter 
 | `designv` | web + CLI | The design-system version to draw with: a published version's slug, or `latest` for the edit head. Never written into a share link. |
 | `_kit` | web, with Lolly Work | The partner kit a piece carries as a guest, as `<id>@<revision>`: the kit's catalog id and the revision attached, such as `_kit=inst/5b2e@2`. Travels in a share link and never carries the kit's files. Someone the kit is not served to sees the piece without the kit. |
 | `_comm` | web + CLI | Communication kind id from the design system. Carried in share links and saved as `__communication` in a session. Unknown ids are kept and reported as warnings. |
+| `member` | web + CLI (`--member=`) | Brand member id from the design system's `members` record. Carried in share links and saved as `__member` in a session. Applies the member's theme selection unless the piece states its own choice for that group, fills member-bound words and resolves `?member=auto` marks. |
 | `lang` | web + CLI | The interface language for this session, as a short code such as `ja` or `ar`. The recipient's saved preference is untouched. |
 | `emoji` | web + CLI (`--emoji=`) | The emoji set to draw every emoji from, as `<id>@<version>`, such as `emoji=twemoji/color-starter@17.0.3`. Travels in a share link. |
 | `emojifx` | web + CLI (`--emojifx=`) | The brand treatment for that artwork: `original`, `influence:<bps>`, `snap`, `mono` or `duotone`. |

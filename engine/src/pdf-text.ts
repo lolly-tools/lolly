@@ -172,6 +172,8 @@ export interface PageText {
   scanned: boolean;
   /** Runs skipped as out of flow (rotated stamps, watermarks). */
   rotated: number;
+  /** Runs whose character codes could not be decoded to readable text. */
+  undecodable?: number;
   /**
    * Runs the structure tree did not claim, appended after the tagged flow.
    * Only meaningful when `order` is 'tagged'; usually running heads and page
@@ -231,9 +233,22 @@ function rightEdge(n: PdfNode, lineIndex: number, text: string, size: number): P
  * line that mixes sizes, because a 20pt and an 8pt run sharing a baseline have
  * tops 10pt apart.
  */
-function toItems(nodes: PdfNode[]): { items: TextItem[]; rotated: number } {
+function hasUndecodableChars(s: string): boolean {
+  let bad = 0;
+  let printable = 0;
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code === 9 || code === 10 || code === 13 || code === 32) continue;
+    if (code < 32 || code === 0xfffd || code === 0xffff) bad++;
+    else printable++;
+  }
+  return bad > 0 && bad >= printable;
+}
+
+function toItems(nodes: PdfNode[]): { items: TextItem[]; rotated: number; undecodable: number } {
   const items: TextItem[] = [];
   let rotated = 0;
+  let undecodable = 0;
   let chars = 0;
 
   for (let nodeIndex = 0; nodeIndex < nodes.length && nodeIndex < PDF_TEXT_MAX_NODES; nodeIndex++) {
@@ -244,6 +259,10 @@ function toItems(nodes: PdfNode[]): { items: TextItem[]; rotated: number } {
     if (remaining <= 0 || items.length >= PDF_TEXT_MAX_ITEMS) break;
     const raw = source.slice(0, remaining);
     chars += raw.length;
+    if (n._undecodableText || hasUndecodableChars(raw)) {
+      undecodable++;
+      if (!raw.trim() || hasUndecodableChars(raw)) continue;
+    }
     if (!raw.trim()) continue;
     if (Math.abs(n.rot ?? 0) > MAX_SKEW_DEG) { rotated++; continue; }
 
@@ -278,7 +297,7 @@ function toItems(nodes: PdfNode[]): { items: TextItem[]; rotated: number } {
       lineIndex++;
     }
   }
-  return { items, rotated };
+  return { items, rotated, undecodable };
 }
 
 // ── 2. items → lines ──────────────────────────────────────────────────────────
@@ -1169,17 +1188,18 @@ function kindFromType(type: string): { kind: BlockKind; level?: number } {
  */
 export function extractPageText(nodes: PdfNode[], opts: PdfTextOptions = {}): PageText {
   const boundedNodes = Array.isArray(nodes) ? nodes.slice(0, PDF_TEXT_MAX_NODES) : [];
-  const { items, rotated } = toItems(boundedNodes);
+  const { items, rotated, undecodable } = toItems(boundedNodes);
 
   if (!items.length) {
-    // No text at all. If a raster covers the page, this is a scan and the right
-    // answer is "needs OCR", not "empty".
+    // No text at all. If a real raster covers the page (not a vector path, which
+    // pdf-map also tags kind:'image'), this is a scan and the right answer is
+    // "needs OCR", not "empty".
     const pageArea = Math.max(1, (opts.width ?? 0) * (opts.height ?? 0));
-    const covered = boundedNodes.some((n) =>
-      n.kind === 'image' && (n.w * n.h) / pageArea >= SCAN_COVERAGE);
+    const covered = !undecodable && boundedNodes.some((n) =>
+      n.kind === 'image' && !n._vectorPath && (n.w * n.h) / pageArea >= SCAN_COVERAGE);
     return {
       blocks: [], lines: [], text: '', markdown: '', columns: 1,
-      scanned: covered, rotated, order: 'geometric',
+      scanned: covered, rotated, ...(undecodable ? { undecodable } : {}), order: 'geometric',
     };
   }
 
@@ -1216,6 +1236,7 @@ export function extractPageText(nodes: PdfNode[], opts: PdfTextOptions = {}): Pa
         columns: 1,
         scanned: false,
         rotated,
+        ...(undecodable ? { undecodable } : {}),
         untagged: leftovers.length,
         order: 'tagged',
       };
@@ -1239,6 +1260,7 @@ export function extractPageText(nodes: PdfNode[], opts: PdfTextOptions = {}): Pa
     columns,
     scanned: false,
     rotated,
+    ...(undecodable ? { undecodable } : {}),
     order: 'geometric',
   };
 }
@@ -1254,6 +1276,11 @@ export function joinPageText(pages: PageText[], opts: { markdown?: boolean } = {
   const md = opts.markdown !== false;
   const parts = pages.slice(0, PDF_TEXT_MAX_JOIN_PAGES).map((p, i) => {
     if (p.scanned) return md ? `> _Page ${i + 1} is a scanned image - no text layer to extract._` : `[Page ${i + 1}: scanned image, no text layer]`;
+    if (!p.blocks.length && p.undecodable) {
+      return md
+        ? `> _Page ${i + 1} contains text whose font encoding could not be decoded._`
+        : `[Page ${i + 1}: text encoding could not be decoded]`;
+    }
     return md ? p.markdown : p.text;
   });
   return parts.filter((s) => s.trim()).join(md ? '\n\n---\n\n' : '\n\n').trim();

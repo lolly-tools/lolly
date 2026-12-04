@@ -107,7 +107,14 @@ export async function exportDesignIdml(opts: ExportOpts, host: HostV1): Promise<
           for (const [index, run] of line.runs.entries()) {
             const fontStyle = `${run.bold || (run.weight ?? weight) >= 600 ? 'Bold' : 'Regular'}${run.italic ? ' Italic' : ''}`;
             const runColor = run.color ? await paint(run.color) : color;
-            runs += `<CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]" PointSize="${number(size)}" FontStyle="${fontStyle}" FillColor="${runColor}" Underline="${!!run.underline}" StrikeThru="${!!run.strike}"><Properties><AppliedFont type="string">${esc(run.font === 'mono' ? 'Courier New' : family)}</AppliedFont></Properties><Content>${esc((index === 0 ? prefix : '') + run.text)}</Content></CharacterStyleRange>`;
+            const runSize = run.scale !== undefined ? size * run.scale : size;
+            const position = run.shift === 'sup' ? ' Position="Superscript"' : run.shift === 'sub' ? ' Position="Subscript"' : '';
+            if (index === 0 && prefix && (run.scale !== undefined || run.shift !== undefined)) {
+              const baseStyle = weight >= 600 ? 'Bold' : 'Regular';
+              runs += `<CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]" PointSize="${number(size)}" FontStyle="${baseStyle}" FillColor="${color}" Underline="false" StrikeThru="false"><Properties><AppliedFont type="string">${esc(family)}</AppliedFont></Properties><Content>${esc(prefix)}</Content></CharacterStyleRange>`;
+            }
+            const content = index === 0 && prefix && run.scale === undefined && run.shift === undefined ? prefix + run.text : run.text;
+            runs += `<CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]" PointSize="${number(runSize)}" FontStyle="${fontStyle}" FillColor="${runColor}" Underline="${!!run.underline}" StrikeThru="${!!run.strike}"${position}><Properties><AppliedFont type="string">${esc(run.font === 'mono' ? 'Courier New' : family)}</AppliedFont></Properties><Content>${esc(content)}</Content></CharacterStyleRange>`;
           }
           paras.push(`<ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/$ID/[No paragraph style]" Justification="${align}">${runs || '<CharacterStyleRange><Content/></CharacterStyleRange>'}<CharacterStyleRange><Br/></CharacterStyleRange></ParagraphStyleRange>`);
         }

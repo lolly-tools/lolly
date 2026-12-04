@@ -97,6 +97,7 @@ try {
     'compose',
     'inspect_tokens',
     'resolve_intent',
+    'unpack',
     'redact',
     'verify',
     'look',

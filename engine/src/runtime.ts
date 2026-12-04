@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 import { communicationIssues, readCommunication, savedCommunication, type CommunicationIssue } from './communications.ts';
+import { findBrandMember, memberEffectiveSelection, memberIssues, readMember, savedMember, type BrandMemberIssue } from './brand-members.ts';
 import { withTokenSelection } from './token-context.ts';
 import { parseTokenSelection, resolveTokenSelection } from './token-selection.ts';
 import { ignoresTokenAxes, pinIgnoredTokenAxes, type IgnoredTokenChoice } from './tool-token-axes.ts';
 import { resolveTokenBinding } from './token-binding.ts';
+import { textModeFor } from './export-text-report.ts';
 /**
  * Runtime - orchestrates the 5-step lifecycle for a single mounted tool.
  *
@@ -30,7 +32,7 @@ import { resolveTokenBinding } from './token-binding.ts';
  *   being declared as user-facing inputs in the manifest.
  */
 
-import { assertDesignValues, designExportSize } from './design-tool/policy.ts';
+import { assertDesignTheme, assertDesignValues, designExportSize } from './design-tool/policy.ts';
 import { DESIGN_STILL_RASTER_FORMATS } from './design-export-route.ts';
 import { missingRequires, type HostApiName } from '@lolly-tools/core';
 import type { EmojiStyleV1 } from '@lolly-tools/core';
@@ -354,6 +356,10 @@ export interface Runtime {
   readonly communication?: string;
   /** Warnings about the stated kind, without changing or refusing the piece. */
   readonly communicationIssues: readonly CommunicationIssue[];
+  /** The stated brand member, separate from tool inputs and rendered values (plan 391). */
+  readonly member?: string;
+  /** Warnings about the stated member, without changing or refusing the piece. */
+  readonly memberIssues: readonly BrandMemberIssue[];
   /**
    * Requested theme choices this tool's manifest `tokenAxes` overrode (plans/319):
    * a link or a caller asked for, say, a colourway the tool ignores, and the tool
@@ -694,6 +700,7 @@ export async function createRuntime(
     progressiveInit?: boolean;
     tokenSelection?: Record<string, string>;
     communication?: string | null;
+    member?: string | null;
     /** The emoji style to compose with from the first render (v1.227), in place of the
      *  default. A shell that already knows the document's style passes it here, so
      *  onInit lays text out once with the right glyphs instead of composing everything
@@ -703,7 +710,8 @@ export async function createRuntime(
   } = {},
 ): Promise<Runtime> {
   const communication = readCommunication(opts.communication) ?? savedCommunication(initialState);
-  // The stated kind and the tool defaults both read the token document. A mount reads it once.
+  const member = readMember(opts.member) ?? savedMember(initialState);
+  // The stated kind, member and tool defaults all read the token document. A mount reads it once.
   let tokenSnapshotOnce: ReturnType<NonNullable<NonNullable<HostV1['tokens']>['snapshot']>> | undefined;
   const tokenSnapshot = () => (tokenSnapshotOnce ??= host.tokens!.snapshot!());
   let statedKindIssues: CommunicationIssue[] = [];
@@ -719,6 +727,20 @@ export async function createRuntime(
     for (const issue of statedKindIssues) host.log('warn', issue.message, { code: issue.code });
   }
   let tokenSelection = opts.tokenSelection ?? parseTokenSelection(initialState.__tokenSelection ? JSON.stringify(initialState.__tokenSelection) : null);
+  let statedMemberIssues: BrandMemberIssue[] = [];
+  if (member) {
+    if (host.tokens?.snapshot) {
+      try {
+        const snapshot = await tokenSnapshot();
+        statedMemberIssues = memberIssues(snapshot.document, member);
+        tokenSelection = memberEffectiveSelection(snapshot.document, member, tokenSelection).selection;
+      } catch {
+        statedMemberIssues = [{ code: 'member.unchecked', severity: 'warning', message: 'The brand member could not be checked against the design system.' }];
+      }
+    } else statedMemberIssues = [{ code: 'member.unchecked', severity: 'warning', message: 'The brand member could not be checked: this host supplies no token document.' }];
+    for (const issue of statedMemberIssues) host.log('warn', issue.message, { code: issue.code });
+  }
+  if (tool.manifest.designTool) assertDesignTheme(tool.manifest.designTool, tokenSelection);
   // One live token scope (plan 291 W4): every reader of host.tokens, the hooks included,
   // goes through `scopedTokens`, which setTokenSelection swaps for another theme.
   const unscopedHost = host;
@@ -744,6 +766,8 @@ export async function createRuntime(
   let writeTokenSet: TokenSet | undefined;
   const keepWriteTokens = (generation: number) => (set: TokenSet | undefined) => { if (generation === themeGeneration) writeTokenSet = set; };
   if (unscopedHost.tokens) host = { ...host, tokens: liveTokenScope(unscopedHost.tokens, () => scopedTokens!) };
+  else if (member) host = { ...host };
+  if (member) surfaceMembers.set(host, member);
   // Photo looks (plan 291 W7): every asset read carries the live theme choice, so a look
   // with theme variants bakes the variant of the active theme, and a setTokenSelection
   // re-resolve re-bakes exactly the looks that have one.
@@ -1654,6 +1678,8 @@ export async function createRuntime(
   return {
     get communication() { return communication ?? undefined; },
     get communicationIssues() { return statedKindIssues.map(issue => ({ ...issue })); },
+    get member() { return member ?? undefined; },
+    get memberIssues() { return statedMemberIssues.map(issue => ({ ...issue })); },
     get tokenSelection() { return tokenSelection ? structuredClone(tokenSelection) : undefined; },
     get ignoredTokenChoices() { return ignoredTokenChoices.map(choice => ({ ...choice })); },
     getModel: () => model,
@@ -2072,6 +2098,7 @@ export async function createRuntime(
 
     async setTokenSelection(selection) {
       const next = parseTokenSelection(JSON.stringify(selection ?? {}));
+      if (tool.manifest.designTool) assertDesignTheme(tool.manifest.designTool, next);
       const generation = ++themeGeneration;
       let applied = next && Object.keys(next).length ? structuredClone(next) : undefined;
       // The tool's `tokenAxes` pin applies to a switch exactly as to the mount. Only a
@@ -2394,8 +2421,20 @@ export async function createRuntime(
           if(captured?.background!==undefined)opts={...opts,background:captured.background};
         }
         if (pendingDesignIssues.size) throw new Error([...pendingDesignIssues.values()].join('\n'));
-        const size = designExportSize(tool.manifest.designTool, modelToValues(model), format, opts.width === undefined ? undefined : Number(opts.width), opts.height === undefined ? undefined : Number(opts.height));
-        opts = { ...opts, ...size };
+        const hookIssues = Array.isArray(extras.designIssues)
+          ? (extras.designIssues as Array<{ message?: unknown }>).map(i => String(i?.message ?? '')).filter(Boolean)
+          : [];
+        if (hookIssues.length) throw new Error(hookIssues.join('\n'));
+        const size = designExportSize(
+          tool.manifest.designTool,
+          modelToValues(model),
+          format,
+          opts.width,
+          opts.height,
+        );
+        if (!tool.manifest.designTool.responsive || (typeof opts.width !== 'string' && typeof opts.height !== 'string')) {
+          opts = { ...opts, ...size };
+        }
         if (!host.export.checkLayout) throw Object.assign(new Error('This tool needs a browser for text layout checks before export.'), { code: 'NEEDS_BROWSER' });
         if (extras.__lollyLayoutPreflight) {
           const { checkDesignLayoutReceipt } = await import('./design-tool/layout-preflight.ts');
@@ -2484,15 +2523,20 @@ export async function createRuntime(
           return new Blob([bytes], { type: still.mime || 'application/octet-stream' });
         }
       }
-      // Surface the 'Convert paths' export toggle (a synthetic export-group input)
-      // to the bridge as opts.convertPaths, unless the caller set it explicitly.
-      // When a tool suppresses the toggle (render.convertPaths:false) there's no
-      // input to read, so honour the manifest opt-out directly - otherwise the
-      // bridge's default would outline text anyway.
+      // Resolve text mode from `_text` / `--text` and the synthetic 'Convert paths'
+      // export input (plan 383). When the synthetic input sits at its default (false)
+      // with no explicit `text` request, each format keeps its own default: SVG
+      // outlines, PDF embeds where allowed, EMF keeps live text.
       if (opts.convertPaths === undefined) {
         const cp = model.find(i => i.id === 'convertPaths');
-        if (cp) opts = { ...opts, convertPaths: Boolean(cp.value) };
-        else if (tool.manifest?.render?.convertPaths === false) opts = { ...opts, convertPaths: false };
+        const textOpt = (opts as { text?: string }).text;
+        if (textOpt) {
+          opts = { ...opts, convertPaths: textModeFor(format, textOpt, cp ? Boolean(cp.value) : undefined).outline };
+        } else if (cp) {
+          opts = { ...opts, convertPaths: textModeFor(format, null, Boolean(cp.value)).outline };
+        } else if (tool.manifest?.render?.convertPaths === false) {
+          opts = { ...opts, convertPaths: false };
+        }
       }
       const isExperimental = tool.manifest.status === 'experimental';
       // On-device utilities (privacy:'on-device') process the user's OWN content,
@@ -2973,6 +3017,8 @@ interface SurfaceRuntimeContext {
 }
 /** The last surface context per runtime host, so a blocks edit can re-pick without reading the catalog again. */
 const surfaceContexts = new WeakMap<HostV1, SurfaceRuntimeContext>();
+/** The active brand member id per runtime host, for `?member=auto` mark resolution (plan 391). */
+const surfaceMembers = new WeakMap<HostV1, string>();
 
 function surfaceImageField(input: InputModelItem): string | null {
   const canvas = input.canvas;
@@ -2984,7 +3030,8 @@ function surfaceImageField(input: InputModelItem): string | null {
 function hasSurfaceAutoRows(rows: readonly InputValue[], field: string): boolean {
   return rows.some(row => {
     if (!row || typeof row !== 'object' || Array.isArray(row)) return false;
-    return assetRefId((row as { [k: string]: unknown })[field])?.endsWith('?theme=auto') === true;
+    const id = assetRefId((row as { [k: string]: unknown })[field]);
+    return id?.endsWith('?theme=auto') === true || id?.endsWith('?member=auto') === true;
   });
 }
 
@@ -3027,6 +3074,8 @@ async function surfaceContext(host: HostV1): Promise<SurfaceRuntimeContext> {
   if (!iconThemes && doc) {
     try { iconThemes = (await import('./brand-treatments.ts')).deriveIconThemesDoc(doc); } catch { iconThemes = null; }
   }
+  const activeMember = surfaceMembers.get(host) ?? null;
+  const memberMarks = doc && activeMember ? findBrandMember(doc, activeMember)?.marks ?? null : null;
   const table = mod.buildSurfaceVariantTable({
     tokens: set ?? null,
     rules: mod.brandRulesOfTokenDocument(doc),
@@ -3036,6 +3085,7 @@ async function surfaceContext(host: HostV1): Promise<SurfaceRuntimeContext> {
     mode: doc ? mod.designModeOf(doc, { ...(selection?.choices ? { selection: selection.choices } : {}), ...(selection?.theme ? { theme: selection.theme } : {}) }) : null,
     // A mark placed in one colourway is a mark in every colourway, and takes this one's pick.
     knownLogos: doc ? mod.documentLogoIds(doc) : null,
+    ...(memberMarks ? { memberMarks } : {}),
   });
   const ctx: SurfaceRuntimeContext = { mod, table, set };
   surfaceContexts.set(host, ctx);

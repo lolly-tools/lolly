@@ -113,7 +113,7 @@ function pptxIsInlineTextTree(el: Element): boolean {
   return true;
 }
 
-type PptxRunDraft = { text: string; sizePt: number; color?: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; font?: string };
+type PptxRunDraft = { text: string; sizePt: number; color?: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; baseline?: 'sup' | 'sub'; font?: string };
 function pptxRunStyle(text: string, cs: CSSStyleDeclaration, deco?: { u: boolean; s: boolean }): PptxRunDraft {
   const cc = parseCssColorFull(cs.color);
   const run: PptxRunDraft = {
@@ -128,6 +128,8 @@ function pptxRunStyle(text: string, cs: CSSStyleDeclaration, deco?: { u: boolean
   // down from the element that drew it (Design's `{u|...}` and `{s|...}` spans).
   if (deco?.u) run.underline = true;
   if (deco?.s) run.strike = true;
+  if (cs.verticalAlign === 'super') run.baseline = 'sup';
+  else if (cs.verticalAlign === 'sub') run.baseline = 'sub';
   return run;
 }
 

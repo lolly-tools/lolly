@@ -58,13 +58,11 @@ A mark lifted from a PDF holds the mark's own shapes, any other shape wholly ins
 
 | File | What happens | What to do |
 | --- | --- | --- |
-| EPS | Unpack says it cannot take the file apart | Save the mark from a vector editor as SVG or PDF |
-| An Illustrator file saved without PDF content | The same message | Save the file again with PDF compatibility, or as SVG |
-| A swatch file (`.ase`) | Lolly writes swatch files but does not read them | Type the values into **Colours** |
-| A `.penpot` file in Penpot's older format | Refused | Open the file in a current Penpot and export a new `.penpot` |
-| A PDF with a password, or locked against copying | Refused with a message about a password, or opened with nothing in it | Ask its publisher for an open copy |
-
-**Not yet:** the message for a file Unpack cannot read does not always give the true reason. **Until then:** check the file against the table above.
+| EPS | Unpack explains that the file is EPS and asks for PDF or SVG | Save the mark from a vector editor as SVG or PDF |
+| An Illustrator file saved without PDF content | Unpack explains that no PDF content was saved | Save the file again with PDF compatibility, or as SVG |
+| A swatch file (`.ase`) | Unpack explains that `.ase` is not read | Type the values into **Colours** |
+| A `.penpot` file in Penpot's older format | Unpack explains that the export uses an older Penpot format | Open the file in a current Penpot and export a new `.penpot` |
+| A PDF with a password, or encrypted against reading | Unpack stops and states that the PDF is encrypted | Ask its publisher for an open copy |
 
 <!--i:eti-palette-->
 ## Colours
@@ -88,8 +86,6 @@ One colour from Lolly Demo, written down in full:
 | Spot ink | H190_L020_C020, in the freieFarbe HLC Colour Atlas XL |
 
 A website's stylesheet can state the colours too. **Add from…** reads a website or a saved page for its colours ([Bring a brand in](/info/brand-studio.html#bring-a-brand-in)). Some websites refuse to be read by a program: save the page from your browser and choose **Saved web page** instead.
-
-**Not yet:** a PDF has no **Palette** tab in Unpack. **Until then:** take the values from the text, as above.
 
 <!--i:eti-type-->
 ## Typefaces
@@ -126,9 +122,7 @@ Open **Design System Setup** (`#/start`). The rooms come in any order. This orde
 5. **Rules** and **Skills.** Check that the house rules are listed, and keep the brand skills.
 6. **Export.** **Export** in the bar writes the whole system as one `.lolly` file to keep or hand on.
 
-**Send to Design System Setup**, in Unpack's bar, sends a whole scan in one press. The likeliest marks go to **Logos** as files waiting for a slot, and the colours and font names go to the **Tray**. Nothing installs until you add it to a room. This suits a short file, such as a one-page identity sheet. For a long guidelines file, use the press for the marks and type the colours in yourself.
-
-**Not yet:** **Send to Design System Setup** offers the colours the marks paint with, not the colours the standards print. **Until then:** leave those colours in the **Tray** and type the standards' values in.
+**Send N marks and M colours to Design System Setup**, in Unpack's bar, sends your ticked marks and ticked colour-table swatches in one press. Table swatches travel with their own names, CMYK builds and spot inks; fills from chosen marks stay in a separate **Mark fills** group in the **Tray**. Waiting marks stay in the tray across reloads until you place or dismiss them. Nothing installs until you add a candidate to a room.
 
 <!--i:eti-monitor-->
 ## The app's own room

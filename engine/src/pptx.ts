@@ -47,6 +47,9 @@ export interface PptxRun {
   /** Internal hyperlink: jump to another slide by 0-based index (an agenda/ToC link).
    *  buildPptxParts emits the `a:hlinkClick` + a slide→slide relationship for it. */
   linkSlide?: number;
+  /** Baseline shift: `'sup'` (`30000`), `'sub'` (`-25000`), or a DrawingML percentage
+   *  in 1/1000ths of a percent (`-100000` to `100000`). Omitted = normal baseline. */
+  baseline?: number | 'sup' | 'sub';
 }
 /** A paragraph. `align`/`runs` are the original contract; the rest are additive rich-text
  *  controls (bullets, indent level, spacing) and are all optional. A bare
@@ -456,7 +459,13 @@ function faceXml(font: string | undefined): string {
 function runXml(run: PptxRun): string {
   const u = run.underline ? ' u="sng"' : '';
   const strike = run.strike ? ' strike="sngStrike"' : '';
-  const attrs = `lang="en-US" sz="${clampInt(run.sizePt * 100, 100, 400000)}" b="${run.bold ? 1 : 0}" i="${run.italic ? 1 : 0}"${u}${strike} dirty="0"`;
+  const baselineVal = run.baseline === 'sup' ? 30000
+    : run.baseline === 'sub' ? -25000
+      : typeof run.baseline === 'number' && Number.isFinite(run.baseline) && run.baseline !== 0
+        ? clampInt(run.baseline, -100000, 100000)
+        : undefined;
+  const baseline = baselineVal !== undefined ? ` baseline="${baselineVal}"` : '';
+  const attrs = `lang="en-US" sz="${clampInt(run.sizePt * 100, 100, 400000)}" b="${run.bold ? 1 : 0}" i="${run.italic ? 1 : 0}"${u}${strike}${baseline} dirty="0"`;
   const fill = run.color ? `<a:solidFill>${clr(run.color, run.alpha)}</a:solidFill>` : '';
   const font = faceXml(run.font);
   // hlinkClick sits after latin/ea/cs in CT_TextCharacterProperties; the ppaction marks it an

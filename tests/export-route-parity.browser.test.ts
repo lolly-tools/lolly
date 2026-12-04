@@ -36,6 +36,7 @@ import { verifyC2pa } from '../engine/src/index.ts';
 import { createNodeTextAPI, nodeStrikeMetrics } from '../packages/node-shell/src/text.ts';
 import { repoRoot } from '../packages/node-shell/src/repo-root.ts';
 import { createNodeTextShaper } from '../packages/node-shell/src/text-measure.ts';
+import { createNodeLayout } from '../packages/node-shell/src/layout-host-node.ts';
 import { baseHost } from './helpers/host.ts';
 import { makeColorApi } from '../engine/src/color-tools.ts';
 import { makeGeomApi } from '../engine/src/geom-api.ts';
@@ -211,16 +212,20 @@ test('Design PNG: the GPU route against the browser renderer, with metadata and 
     resolveColor: (css) => /#[0-9a-f]{3,8}\b/i.exec(css)?.[0] ?? null };
   const page = await context.newPage();
   await page.goto('http://localhost/');
-  const mount = async (rows: Row[]) => {
-    const host = Object.assign(baseHost(), { color: makeColorApi(), geom: makeGeomApi(), connectors: makeConnectorsApi() });
+  const layout = await createNodeLayout();
+  const mount = async (rows: Row[]): Promise<Row[]> => {
+    const host = Object.assign(baseHost(), { color: makeColorApi(), geom: makeGeomApi(), connectors: makeConnectorsApi(), layout });
     const runtime = await createRuntime(tool, host, { boxes: rows as never });
     assert.deepEqual(runtime.hookErrors ?? [], [], 'the Design hooks render');
+    const layoutBoxes = runtime.getHydratedText('{{{layoutBoxesJson}}}');
+    const placed = layoutBoxes ? (JSON.parse(layoutBoxes) as Row[]) : rows;
     await page.setContent(`<!doctype html><style>html,body{margin:0;background:#ffffff}${fonts}</style><style>${tool.styles ?? ''}</style>`
       + `<div id="tool-canvas" style="position:relative;width:20000px;height:4000px">${runtime.getHydrated()}</div>`);
     await page.addScriptTag({ content: bundle, type: 'module' });
     await page.waitForFunction(() => !!(window as unknown as { __parity?: unknown }).__parity);
     await page.evaluate(async () => { await document.fonts.ready; });
     runtime.destroy();
+    return placed;
   };
   const routeOf = (logs: Logs) => logs.find(([, m]) => /^Design PNG export: drawn by/.test(m));
 
@@ -230,10 +235,10 @@ test('Design PNG: the GPU route against the browser renderer, with metadata and 
   // LOLLY_EXPORT_PARITY_ONLY=<text> narrows the corpus to pages whose name holds it, for a calibration run.
   const only = process.env.LOLLY_EXPORT_PARITY_ONLY;
   for (const c of (await corpus()).filter((x) => !only || x.name.includes(only))) {
-    await mount(c.rows);
-    const drawing = await designPageDrawing({ boxes: c.rows }, c.frameId, nodeHost, { dpi: 96 });
+    const rows = await mount(c.rows);
+    const drawing = await designPageDrawing({ boxes: rows }, c.frameId, nodeHost, { dpi: 96 });
     for (const scale of c.scales) {
-      const opts = { sourceDocument: { toolId: 'design', values: { boxes: c.rows } }, scale, meta: META, c2pa: true, imprint: false };
+      const opts = { sourceDocument: { toolId: 'design', values: { boxes: rows } }, scale, meta: META, c2pa: true, imprint: false };
       const legacy = await exportIn(page, c.frameId, 'png', 'legacy', opts);
       const gpu = await exportIn(page, c.frameId, 'png', 'ops', opts);
       const chosen = routeOf(gpu.logs);
@@ -331,8 +336,8 @@ test('Design PNG: the GPU route against the browser renderer, with metadata and 
 
   // Same adapter, two runs: the same bytes (credential off, since a credential's signature differs every time).
   const { c, scale } = firstAdmitted!;
-  await mount(c.rows);
-  const base = { sourceDocument: { toolId: 'design', values: { boxes: c.rows } }, scale, meta: META, c2pa: false, imprint: false };
+  const baseRows = await mount(c.rows);
+  const base = { sourceDocument: { toolId: 'design', values: { boxes: baseRows } }, scale, meta: META, c2pa: false, imprint: false };
   const [once, twice] = [await exportIn(page, c.frameId, 'png', 'ops', base), await exportIn(page, c.frameId, 'png', 'ops', base)];
   assert.ok(/GPU page renderer/.test(routeOf(once.logs)?.[1] ?? ''));
   assert.equal(once.b64, twice.b64, 'same adapter, same bytes');

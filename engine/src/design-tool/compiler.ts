@@ -36,24 +36,32 @@ export function compileDesignTool(
     if (!/^assets\/[\w./-]+$/.test(path) || path.split('/').includes('..'))
       throw new Error('Invalid dependency path.');
   const first = definition.variants.find((v) => v.id === definition.defaultVariant)!;
+  const responsive = !!definition.responsive;
   const policy = designToolPolicy(definition);
   const manifest = {
     id: definition.id,
     name: definition.name,
     version: definition.version,
-    engineVersion: dynamic ? '^1.249.0' : composed ? '^1.217.0' : '^1.199.0',
+    engineVersion: responsive ? '^1.293.0' : dynamic ? '^1.249.0' : composed ? '^1.217.0' : '^1.199.0',
     description: definition.description || 'Share your design with your rules.',
     category: 'designer',
     tags: ['design', 'template'],
     status: 'community',
     isolate: true,
-    render: {
-      width: first.width,
-      height: first.height,
-      formats: definition.formats,
-      dims: false,
-      units: false,
-    },
+    render: responsive
+      ? {
+          width: first.width,
+          height: first.height,
+          formats: definition.formats,
+          followsCanvasSize: true,
+        }
+      : {
+          width: first.width,
+          height: first.height,
+          formats: definition.formats,
+          dims: false,
+          units: false,
+        },
     designTool: policy,
     inputs: [...definition.inputs]
       .sort(
@@ -64,11 +72,11 @@ export function compileDesignTool(
         ...f.input,
         ...(f.common?.source === 'profile' ? { bindToProfile: f.common.key } : {}),
       })),
-    ...(dynamic ? { requires: ['layout'] } : {}),
+    ...(dynamic || responsive ? { requires: ['layout'] } : {}),
     hooks: { onInit: true, onInput: true },
   } as ToolManifest;
   const json = JSON.stringify(definition).replace(/</g, '\\u003c');
-  const hooks = `${renderer.source}\nvar lockedDefinition = ${json};\n${CONSUMER_HOOKS}`;
+  const hooks = `${renderer.source}\nvar lockedDefinition = ${json};\n${responsive ? RESPONSIVE_CONSUMER_HOOKS : CONSUMER_HOOKS}`;
   return {
     manifest,
     files: {
@@ -104,6 +112,48 @@ async function renderLocked(ctx) {
   });
   return Object.assign({}, result.values, {designRows:rows, designWidth:v.width, designHeight:v.height,
     designBackground:v.background, designIssues:result.findings, connectorSvg:computed.connectorSvg,
+    layoutReceipt:computed.layoutReceipt,
+    __lollyLayoutPreflight:computed.layoutReceipt ? {values:Object.keys(result.values).sort().map(function(id){return [id,result.values[id]];}),stamp:computed.layoutReceipt} : null,
+    __lollyTextPreflight:computed.textPreflight ? { values:Object.keys(result.values).sort().map(function(id){return [id,result.values[id]];}), frames:computed.textPreflight.frames, issues:computed.textPreflight.issues } : null});
+}
+function onInit(ctx) { return renderLocked(ctx); }
+function onInput(ctx) { return renderLocked(ctx); }
+`;
+const RESPONSIVE_CONSUMER_HOOKS = `
+function parseBoxGeom(style, box) {
+  var pick = function(prop, fallback) {
+    var m = new RegExp('(?:^|;)\\s*' + prop + '\\s*:\\s*(-?\\d+(?:\\.\\d+)?)px').exec(style || '');
+    return m ? Number(m[1]) : Number(fallback || 0);
+  };
+  return Object.assign({}, box, {
+    x: pick('left', box.x),
+    y: pick('top', box.y),
+    w: pick('width', box.w),
+    h: pick('height', box.h),
+  });
+}
+async function renderLocked(ctx) {
+  var supplied = inputsFrom(ctx.model.filter(function(i) { return i.isDirty || i.bindToProfile; }));
+  var result = LollyDesignRules.evaluateDesignTool(lockedDefinition, supplied);
+  var prepared = LollyDesignRules.prepareResponsiveVariant(result.variant, lockedDefinition.responsive, ctx.canvasSize, result.textRules);
+  var v = prepared.variant;
+  var textRules = prepared.textRules;
+  var model = [{id:'boxes',value:v.boxes},{id:'layoutTracks',value:v.layoutTracks || []},{id:'background',value:v.background},{id:'textDocument',value:v.textDocument?JSON.stringify(v.textDocument):''}];
+  var computed = await compute(model);
+  var evaluatedBoxes = v.boxes.map(function(b, i) { return parseBoxGeom(computed.boxStyle[i], b); });
+  var stageFindings = prepared.findings.concat(LollyDesignRules.checkResponsiveVariant(evaluatedBoxes, prepared.scaledBoxes, prepared.heldBoxes, lockedDefinition.responsive, v.width, v.height, prepared.frameId));
+  var rows = v.boxes.map(function(b,i) {
+    var rule = textRules[b.id];
+    var imageRule = result.imageRules[b.id] || {};
+    var minFit = rule ? Math.max(rule.min || 0, prepared.minTypePx || 0) : (prepared.minTypePx || 0);
+    return {id:b.id, framingId:result.framingMap[b.id] || '', fitGroup:result.fitGroups[b.id] || '', imageMinWidth:imageRule.minWidth || 0, imageMinHeight:imageRule.minHeight || 0, imageFormats:(imageRule.formats || []).join(','), input:result.inputMap[b.id] || '', hidden:computed.boxHide[i],
+      style:computed.boxStyle[i], textStyle:computed.textStyle[i], text:computed.textHtml[i],
+      mediaMarkup:computed.mediaHtml[i], path:computed.pathHtml[i],
+      fit:rule && !b.textStory ? rule.mode : '', min:minFit, max:rule ? Math.min(rule.max, Number(b.fontSize) || rule.max) : 0,
+      lines:rule ? rule.maxLines || 0 : 0, wrap:rule && !rule.wrap ? 'nowrap' : 'normal'};
+  });
+  return Object.assign({}, result.values, {designRows:rows, designWidth:v.width, designHeight:v.height,
+    designBackground:v.background, designIssues:result.findings.concat(stageFindings), connectorSvg:computed.connectorSvg,
     layoutReceipt:computed.layoutReceipt,
     __lollyLayoutPreflight:computed.layoutReceipt ? {values:Object.keys(result.values).sort().map(function(id){return [id,result.values[id]];}),stamp:computed.layoutReceipt} : null,
     __lollyTextPreflight:computed.textPreflight ? { values:Object.keys(result.values).sort().map(function(id){return [id,result.values[id]];}), frames:computed.textPreflight.frames, issues:computed.textPreflight.issues } : null});

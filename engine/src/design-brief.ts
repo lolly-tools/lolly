@@ -42,6 +42,7 @@ import type { BrandSkillIndexEntryV1 } from '@lolly-tools/core/brand-skill-v1';
 import type { SlideMasterV1 } from '@lolly-tools/core';
 import { roleFontSize } from '@lolly-tools/core';
 import { communicationIssues, readCommunication } from './communications.ts';
+import { brandMembersOf, memberHeadingLabel, memberIssues, readMember } from './brand-members.ts';
 import { brandContext } from './brand-context.ts';
 import { sizeSetsReadingOf } from './size-sets.ts';
 import { brandSystemReadingOf } from './brand-system.ts';
@@ -62,6 +63,7 @@ import { brandSkillsSection } from './brand-skill.ts';
 import { colourRolesBrief } from './colour-roles.ts';
 import { leaveOutScopedTokenText } from './token-scope.ts';
 import { readMarkRules, type MarkRulesReading } from './mark-rules.ts';
+import { readTypeStyles } from './type-styles.ts';
 import { apcaContrast } from './color-tools.ts';
 import { interfaceRoomOf } from './interface-room.ts';
 
@@ -97,7 +99,7 @@ export interface DesignBriefCatalogV1 {
   logos?: LogoSetV1;
 }
 
-export interface DesignBriefOpts { name?: string; theme?: string; communication?: string }
+export interface DesignBriefOpts { name?: string; theme?: string; communication?: string; member?: string }
 
 type Coverage = 'declared' | 'derived' | 'neutral' | 'generated' | 'unavailable';
 type Swatch = { path: string; value: string; name: string };
@@ -429,28 +431,32 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
   const master = masterDeclared ?? neutralSlideMaster();
   const brandRecord = brandSystemReadingOf(doc);
   const sizeRecord = sizeSetsReadingOf(doc);
+  const membersRecord = brandMembersOf(doc);
   const houseRules = designHouseRules(brandRecord.system?.rules);
   const icons = iconSection(doc, facts, assets, themes);
   const media = mediaSection(doc, facts, assets);
   const logos = logoSection(facts, assets, context.assets.filter((a) => a.path.startsWith('asset.logo')), houseRules, readMarkRules(doc));
   const mediaCount = Object.values(media.families).reduce((n, f) => n + f.count, 0);
   const type = typeSection(master, context.fonts, houseRules);
+  const typeStyles = readTypeStyles(doc, { theme: opts.theme });
   // The text styles a Design `$style` resolves to, at the master size, so an agent sizes
   // authored text from the same numbers the expansion writes.
-  const styles = textStylesFromBrief({ type, themes, houseRules, theme: opts.theme ?? null }, { width: master.size.width, height: master.size.height });
+  const styles = textStylesFromBrief({ type, themes, houseRules, theme: opts.theme ?? null, tokens: doc }, { width: master.size.width, height: master.size.height });
   const colourRoles = brandRecord.state === 'unreadable' ? null : colourRolesBrief(doc);
   const colourways = colourwaySection(doc, colourRoles?.roles.map((role) => role.id));
   const skills = brandSkillsSection(assets.filter((a) => a.type === 'skill' && a.skill).map((a) => a.skill!), context.name);
   const communication = readCommunication(opts.communication);
+  const member = readMember(opts.member);
   const roomReport = interfaceRoomOf(doc, { lc: (t, g) => Math.abs(apcaContrast(t, g)) });
   return {
     ...context,
     ...(communication ? { communication, communicationIssues: communicationIssues(doc, communication) } : {}),
+    ...(member ? { member, memberIssues: memberIssues(doc, member) } : {}),
     themes,
     ...(colourways ? { colourways } : {}),
     ...(colourRoles ? { colourRoles } : {}),
     combinations,
-    type: { ...type, styles },
+    type: { ...type, styles, ...(typeStyles.problems.length ? { styleProblems: typeStyles.problems } : {}) },
     logos,
     icons,
     media,
@@ -458,6 +464,8 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
     houseRules,
     ...(sizeRecord.state === 'readable' ? { sizeSets: sizeRecord.sets } : {}),
     ...(sizeRecord.state === 'unreadable' ? { sizeSetsProblems: sizeRecord.problems } : {}),
+    ...(membersRecord.state === 'readable' ? { members: { heading: memberHeadingLabel(membersRecord.members), items: membersRecord.members } } : {}),
+    ...(membersRecord.state === 'unreadable' ? { membersProblems: membersRecord.problems } : {}),
     ...(brandRecord.state === 'unreadable' ? { brandRecord: { state: brandRecord.state, problems: brandRecord.problems, notApplied: ['houseRules', 'roles', 'logoOrder'] } } : {}),
     ...(roomReport.issues.length ? { interface: { room: roomReport } } : {}),
     skills,
@@ -466,7 +474,7 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
       ...context.coverage,
       themes: (themes.length ? 'declared' : 'unavailable') as Coverage,
       combinations: combinations.from,
-      type: (masterDeclared ? 'declared' : 'neutral') as Coverage,
+      type: (masterDeclared || Object.keys(typeStyles.styles).length ? 'declared' : 'neutral') as Coverage,
       logos: (logos.variants.length ? 'declared' : 'unavailable') as Coverage,
       icons: (icons.count ? 'declared' : 'unavailable') as Coverage,
       iconThemes: icons.themesFrom,
@@ -477,6 +485,7 @@ export function designBrief(source: unknown, catalog?: DesignBriefCatalogV1 | nu
       houseRuleKinds: [...DESIGN_HOUSE_RULE_KINDS],
       skills: (skills.index.length ? 'declared' : 'generated') as Coverage,
       ...(colourRoles ? { colourRoles: 'declared' as Coverage } : {}),
+      ...(membersRecord.state === 'readable' ? { members: 'declared' as Coverage } : {}),
     },
   };
 }

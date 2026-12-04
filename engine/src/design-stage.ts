@@ -17,6 +17,8 @@ export interface DesignStageOptions extends NonNullable<Parameters<typeof expand
   measure?: (row: Row) => Promise<TextMeasureV1>;
   /** Items for the document's one `$flow`, in place of the items it carries (plan 377). */
   flowItems?: readonly unknown[];
+  /** Keep solved layout fields and skip export checks, for live editor staging. */
+  solved?: boolean;
 }
 export interface DesignStageResult extends Lowered {
   findings: DesignStageFinding[];
@@ -45,9 +47,19 @@ const alternateKeys = new Set([
 ]);
 const unitLength = /^(-?)(\d+(?:\.\d*)?|\.\d+)\s*(px|pt|pc|mm|cm|in)$/;
 
+function rawResponsive(doc: unknown): { present: boolean; value: unknown } {
+  if (!record(doc)) return { present: false, value: undefined };
+  const holder = record(doc.values) ? doc.values : doc;
+  if (Object.hasOwn(holder, '$responsive')) return { present: true, value: holder.$responsive };
+  if (Object.hasOwn(doc, '$responsive')) return { present: true, value: doc.$responsive };
+  const draft = record(holder.__designTool) ? holder.__designTool : record(doc.__designTool) ? doc.__designTool : undefined;
+  if (draft && Object.hasOwn(draft, 'responsive') && draft.responsive !== undefined) return { present: true, value: draft.responsive };
+  return { present: false, value: undefined };
+}
+
 /** Presence includes malformed declarations, so they cannot fall through as fixed artwork. */
 export function hasDesignResponsive(doc: unknown): boolean {
-  return record(doc) && (Object.hasOwn(doc, '$responsive') || (record(doc.values) && Object.hasOwn(doc.values, '$responsive')));
+  return rawResponsive(doc).present;
 }
 
 function held(value: string): number {
@@ -79,10 +91,9 @@ function responsive(value: unknown): { reference: [number, number]; minType: str
 
 /** A document's `$responsive` record, read and checked; null when the document has none. */
 export function readDesignResponsive(doc: unknown): { reference: [number, number]; minType: string; serves: { aspect: [number, number]; shortSide: number } } | null {
-  if (!hasDesignResponsive(doc)) return null;
-  const source = doc as Row;
-  const holder = record(source.values) ? source.values : source;
-  return responsive(holder.$responsive ?? source.$responsive);
+  const raw = rawResponsive(doc);
+  if (!raw.present) return null;
+  return responsive(raw.value);
 }
 
 /**
@@ -93,7 +104,7 @@ export function readDesignResponsive(doc: unknown): { reference: [number, number
 export async function stageDesignDocument(doc: unknown, size?: ResolvedSizeEntryV1, opts: DesignStageOptions = {}): Promise<DesignStageResult> {
   if (hasDesignFlow(doc)) return stageDesignFlow(doc, size, opts, stagePage);
   if (opts.flowItems !== undefined) throw new Error('/boxes: flow items need a grid with $flow in the document.');
-  const { scale: _scale, ...result } = await stagePage(doc, size, opts);
+  const { scale: _scale, ...result } = await stagePage(doc, size, opts, !!opts.solved);
   return result;
 }
 
@@ -105,7 +116,7 @@ async function stagePage(doc: unknown, size: ResolvedSizeEntryV1 | undefined, op
   if (!hasDesignResponsive(doc)) return { ...expandDesignAuthoringDocument(doc, opts), findings: [], scale: 1 };
   const source = doc as Row;
   const holder = record(source.values) ? source.values : source;
-  const config = responsive(holder.$responsive ?? source.$responsive);
+  const config = responsive(rawResponsive(doc).value);
   const dpi = size?.dpi ?? (size && size.unit !== 'px' ? 300 : 96);
   if (!positive(dpi)) throw new Error('The staging DPI must be positive.');
   const dimension = (value: number, unit: string): number => {
@@ -134,9 +145,18 @@ async function stagePage(doc: unknown, size: ResolvedSizeEntryV1 | undefined, op
   if (Math.min(width, height) < config.serves.shortSide) add(frame.id, 'responsive.serves.shortSide', `A short side of ${round(Math.min(width, height))}px is below the ${config.serves.shortSide}px this template serves.`);
 
   // Convert held values before style resolution; undo the later area multiplication.
-  const convert = (row: Row): Row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key,
-    lengths.has(key) && typeof value === 'string' && unitLength.test(value.trim()) ? held(value) / k : value,
-  ]));
+  const convert = (row: Row): Row => {
+    const heldMap = record(row.responsiveHeld) ? row.responsiveHeld : undefined;
+    const out: Row = {};
+    for (const [key, value] of Object.entries(row)) {
+      if (key === 'responsiveHeld') continue;
+      const rawHeld = typeof heldMap?.[key] === 'string' && unitLength.test((heldMap[key] as string).trim()) ? heldMap[key] as string : null;
+      if (lengths.has(key) && rawHeld !== null) out[key] = held(rawHeld) / k;
+      else if (lengths.has(key) && typeof value === 'string' && unitLength.test(value.trim())) out[key] = held(value) / k;
+      else out[key] = value;
+    }
+    return out;
+  };
   const heldBoxes = new Map<string, Set<string>>();
   const authored = new Map<string, Row>();
   const rows = raw.map((base, index) => {
@@ -154,7 +174,11 @@ async function stagePage(doc: unknown, size: ResolvedSizeEntryV1 | undefined, op
       Object.assign(row, row.$when[orientation]);
       delete row.$when;
     }
-    heldBoxes.set(String(row.id), new Set(['w', 'h'].filter(key => typeof row[key] === 'string' && unitLength.test(String(row[key]).trim()))));
+    const heldMap = record(row.responsiveHeld) ? row.responsiveHeld : undefined;
+    heldBoxes.set(String(row.id), new Set(['w', 'h'].filter(key =>
+      (typeof heldMap?.[key] === 'string' && unitLength.test((heldMap[key] as string).trim()))
+      || (typeof row[key] === 'string' && unitLength.test(String(row[key]).trim())),
+    )));
     authored.set(String(row.id), { ...row });
     if (record(row.$style)) row.$style = convert(row.$style);
     return convert(row);
@@ -192,7 +216,8 @@ async function stagePage(doc: unknown, size: ResolvedSizeEntryV1 | undefined, op
         for (const [axis, extent, asked, origin] of [['x', 'w', width, originX], ['y', 'h', height, originY]] as const) {
           const ref = config.reference[axis === 'x' ? 0 : 1];
           const base = authored.get(String(row.id));
-          const value = base?.[extent];
+          const heldMap = record(base?.responsiveHeld) ? base!.responsiveHeld : undefined;
+          const value = typeof heldMap?.[extent] === 'string' ? heldMap[extent] : base?.[extent];
           const referenceExtent = typeof value === 'string' && unitLength.test(value.trim()) ? held(value) : Number(row[extent] ?? 0);
           const center = Number(row[axis] ?? 0) - origin + referenceExtent / 2;
           const anchor = Math.max(0, Math.min(2, Math.round(center / ref * 2))) / 2;
@@ -228,14 +253,16 @@ async function stagePage(doc: unknown, size: ResolvedSizeEntryV1 | undefined, op
       if (heldBoxes.get(String(row.id))?.has(key) && Math.abs(extent - Number(expected[key])) > 0.02)
         add(row.id, 'responsive.held', `The held ${key} has no room.`);
     }
-    const angle = Number(row.rot ?? 0) * Math.PI / 180;
-    const halfW = (Math.abs(w * Math.cos(angle)) + Math.abs(h * Math.sin(angle))) / 2;
-    const halfH = (Math.abs(w * Math.sin(angle)) + Math.abs(h * Math.cos(angle))) / 2;
-    const cx = Number(row.x ?? 0) + w / 2, cy = Number(row.y ?? 0) + h / 2;
-    if (cx - halfW < -0.02 || cy - halfH < -0.02 || cx + halfW > width + 0.02 || cy + halfH > height + 0.02) {
-      add(row.id, heldBoxes.get(String(row.id))?.size ? 'responsive.held' : 'responsive.bounds', 'Content extends outside the artboard.');
-      if (Number(expected.layoutMinW ?? 0) > 0 || Number(expected.layoutMinH ?? 0) > 0)
-        add(row.id, 'responsive.minimum', 'The member minimum has no room inside the artboard.');
+    if (!on(row.bleed)) {
+      const angle = Number(row.rot ?? 0) * Math.PI / 180;
+      const halfW = (Math.abs(w * Math.cos(angle)) + Math.abs(h * Math.sin(angle))) / 2;
+      const halfH = (Math.abs(w * Math.sin(angle)) + Math.abs(h * Math.cos(angle))) / 2;
+      const cx = Number(row.x ?? 0) + w / 2, cy = Number(row.y ?? 0) + h / 2;
+      if (cx - halfW < -0.02 || cy - halfH < -0.02 || cx + halfW > width + 0.02 || cy + halfH > height + 0.02) {
+        add(row.id, heldBoxes.get(String(row.id))?.size ? 'responsive.held' : 'responsive.bounds', 'Content extends outside the artboard.');
+        if (Number(expected.layoutMinW ?? 0) > 0 || Number(expected.layoutMinH ?? 0) > 0)
+          add(row.id, 'responsive.minimum', 'The member minimum has no room inside the artboard.');
+      }
     }
     if (row.kind === 'text' && String(row.text ?? '')) {
       const typePoints = points(Number(row.fontSize));
@@ -253,7 +280,7 @@ async function stagePage(doc: unknown, size: ResolvedSizeEntryV1 | undefined, op
     }
   }
   // Materialise solved geometry so later mounts do not solve with rounded input defaults.
-  lowered.rows = evaluated.boxes.map(row => Object.fromEntries(Object.entries(row).filter(([key]) => !key.startsWith('layout'))));
+  lowered.rows = evaluated.boxes.map(row => Object.fromEntries(Object.entries(row).filter(([key]) => !key.startsWith('layout') && key !== 'bleed' && key !== 'responsiveHeld')));
   lowered.values = { ...lowered.values, boxes: lowered.rows, layoutTracks: [] };
   return result();
 }

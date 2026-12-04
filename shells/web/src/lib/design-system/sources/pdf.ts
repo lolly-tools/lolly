@@ -35,8 +35,8 @@
 
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 
-import { censusFromPdfVectors } from '../census.ts';
-import type { CensusFont, DesignCensus } from '../census.ts';
+import { censusFromPdfVectors, censusHex } from '../census.ts';
+import type { CensusColor, CensusFont, DesignCensus } from '../census.ts';
 import { describeFaceSource, parseFaceName } from '../font-resolve.ts';
 
 // ── The shapes this module speaks ────────────────────────────────────────────
@@ -74,11 +74,20 @@ export interface PdfScanFont {
   embedding?: { permission?: string };
 }
 
-/** Everything the pure half needs to build a census - the two lists plus the
- *  document's own title, where a reader can supply one. */
+/** One named colour table swatch from a standards PDF (plan 380 M7). */
+export interface PdfScanSwatch {
+  name: string;
+  hex: string;
+  page?: number;
+  cmyk?: [number, number, number, number];
+  spot?: string;
+}
+
+/** Everything the pure half needs to build a census: marks, fonts, optional colour-table swatches and title. */
 export interface PdfScan {
   vectors: readonly PdfScanVector[];
   fonts: readonly PdfScanFont[];
+  swatches?: readonly PdfScanSwatch[];
   title?: string;
 }
 
@@ -192,6 +201,27 @@ export function pdfScanToCensus(scan: PdfScan, label: string): DesignCensus {
   // and widening a shared signature from here to save one shallow copy of a
   // handful of marks would be the tail wagging the dog.
   const base = censusFromPdfVectors([...(scan?.vectors ?? [])], label);
+  const tableColors: CensusColor[] = [];
+  const tableSeen = new Set<string>();
+  const rawSwatches = scan?.swatches ?? [];
+  for (let i = 0; i < rawSwatches.length; i++) {
+    const sw = rawSwatches[i]!;
+    const hex = censusHex(sw.hex);
+    if (!hex) continue;
+    const key = `${hex}|${(sw.name ?? '').trim().toLowerCase()}`;
+    if (tableSeen.has(key)) continue;
+    tableSeen.add(key);
+    tableColors.push({
+      hex,
+      weight: rawSwatches.length - i + 100,
+      kind: 'stroke',
+      ...(sw.name?.trim() ? { name: sw.name.trim() } : {}),
+      ...(sw.cmyk ? { cmyk: sw.cmyk } : {}),
+      ...(sw.spot ? { spot: sw.spot } : {}),
+      ...(typeof sw.page === 'number' && sw.page > 0 ? { page: sw.page } : {}),
+      group: 'table',
+    });
+  }
 
   const fonts: CensusFont[] = [];
   const seen = new Set<string>();
@@ -205,7 +235,10 @@ export function pdfScanToCensus(scan: PdfScan, label: string): DesignCensus {
   }
 
   const name = cleanTitle(scan?.title);
-  return { ...base, fonts, ...(name ? { name } : {}) };
+  const colors = tableColors.length
+    ? [...tableColors, ...base.colors.filter((c) => c.group === 'mark-fills')]
+    : base.colors;
+  return { ...base, colors, fonts, ...(name ? { name } : {}) };
 }
 
 /**
@@ -428,6 +461,9 @@ export async function scanPdfForDesignSystem(
     log('warn', 'pdf source: document would not open', { detail: errText(err) });
     return { kind: 'refused', reason: 'unreadable-pdf', detail: errText(err) };
   }
+  if (handle.isEncrypted) {
+    return { kind: 'refused', reason: 'unreadable-pdf', detail: 'encrypted' };
+  }
 
   const pageCount = Math.max(0, Math.trunc(Number(handle.pageCount) || 0));
   const asked = Number(opts.maxPages);
@@ -462,10 +498,19 @@ export async function scanPdfForDesignSystem(
     warnings.push('fonts-unavailable');
   }
 
+  let swatches: PdfScanSwatch[] = [];
+  if (typeof handle.listSwatches === 'function') {
+    try {
+      swatches = handle.listSwatches({ maxPages: pageWindow });
+    } catch (err) {
+      log('warn', 'pdf source: swatch scan failed', { detail: errText(err) });
+    }
+  }
+
   progress('done');
   return {
     kind: 'scanned',
-    census: pdfScanToCensus({ vectors, fonts, title: readTitle(handle) }, label),
+    census: pdfScanToCensus({ vectors, fonts, swatches, title: readTitle(handle) }, label),
     fontCandidates: pdfFontCandidates(fonts),
     logoPicks: pdfLogoPicks(vectors),
     pageCount,

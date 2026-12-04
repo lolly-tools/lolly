@@ -55,7 +55,7 @@ import { armMotionPreviews, playMotionIn, stopMotionIn } from '../lib/preview-me
 import { galleryPreviewLooks, galleryLookHref, renderGalleryLook, storedGalleryLook, galleryPreviewPriority } from '../lib/gallery-preview.ts';
 import { holdWhileBusy } from '../lib/preview-queue.ts';
 import { galleryWelcomeStep, placeGalleryWelcome } from './gallery-welcome.ts';
-import { mountHomeMark } from '../lib/home-mark.ts';
+import { redirectToDefaultView } from '../lib/default-view.ts';
 import { isProgrammeMember } from '../lib/workspace-templates.ts';
 import { createLookQueue, loadGalleryLook, lookTask, placeBakedCovers, readStoredLook, slideFinished, withHeldLook } from './gallery-look-loader.ts';
 import { hydratePaged } from './gallery-paged-deck.ts';
@@ -552,11 +552,11 @@ function homeShelvesHtml(only: GalleryMountOpts['only'], yours: Parameters<typeo
 }
 
 export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts: GalleryMountOpts = {}): Promise<void> {
+  if (!opts.only && redirectToDefaultView()) return;
   document.title = opts.only ? 'Utilities - Lolly' : 'Lolly';
   holdEarlyDrops(viewEl); // a file dropped before the drop router loads waits for it (see below)
   // #/?q=<text> restores a handed-off search (plans/99 section 2c): raw for the field's
-  // display value, lowercased below for `query` (the same normalisation the input
-  // handler applies at each keystroke).
+  // display value, lowercased below for `query` (same normalisation as each keystroke).
   const initialQuery = (new URLSearchParams(opts.params || '').get('q') || '').trim();
   // Whether the on-device speech bridge exists - computed ONCE so every
   // utilityViews(speechOk) call in this mount sees the same card set.
@@ -1009,8 +1009,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   const masonry    = viewEl.querySelector<HTMLElement>('.tool-masonry');
 
   const { cleanups, previewQueue } = createGalleryLifecycle(viewEl);
-  if (!opts.only) { const g = viewEl.querySelector<HTMLElement>('.gallery'); if (g) cleanups.push(mountHomeMark(g, host)); }
-  // False once this gallery is no longer the mounted view (pinSelection checks before touching the bar).
+  // False once this gallery is no longer the mounted view - a background job that
+  // outlives it (pinSelection) checks this before touching the bar.
   let mounted = true;
   cleanups.push(() => { mounted = false; });
 

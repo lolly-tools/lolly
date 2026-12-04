@@ -82,14 +82,15 @@ test('PDF group capture preserves point placement, obeys capture bounds and fail
     const root = dom.window.document.getElementById('root')!, draws: unknown[][] = [], captures: number[][] = [];
     const pdf = { addImage: (...args: unknown[]) => draws.push(args) }, region = { x: 12, y: 34, w: 144, h: 72 };
     const options = { rasterFallback: true, dpi: 150, maxPixels: 200 };
-    assert.equal(hasVisibleDesignGroupComposite(root), true);
+    assert.equal(hasVisibleDesignGroupComposite(root, false), true);
+    assert.equal(hasVisibleDesignGroupComposite(root, true), false);
     assert.equal(await paintDesignGroupPage(pdf, root, region, options, async (_node, w, h) => { captures.push([w, h]); return 'data:image/png;base64,capture'; }), true);
     assert.deepEqual(captures, [[200, 150]]);
     assert.deepEqual(draws, [['data:image/png;base64,capture', 'PNG', 12, 34, 144, 72]]);
     await assert.rejects(paintDesignGroupPage(pdf, root, region, { ...options, rasterFallback: false }, async () => null), /Enable raster fallback/);
     await assert.rejects(paintDesignGroupPage(pdf, root, region, options, async () => null), /could not capture/);
     root.style.display = 'none';
-    assert.equal(hasVisibleDesignGroupComposite(root), false);
+    assert.equal(hasVisibleDesignGroupComposite(root, false), false);
     assert.equal(await paintDesignGroupPage(pdf, root, region, { ...options, rasterFallback: false }, async () => null), false);
   } finally { Object.assign(globalThis, { window: oldWindow }); dom.window.close(); }
 });

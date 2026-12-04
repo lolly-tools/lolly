@@ -11,6 +11,8 @@ import { singleThemeChoice, themeRuns } from './themes.ts';
 
 /** The two spellings of one file's choice, as flags and as CSV columns. */
 export const BATCH_THEME_KEYS: readonly string[] = ['theme', '_themes'];
+/** Member column and flag carried through batch runs (plan 391). */
+export const BATCH_MEMBER_KEY = 'member';
 
 /** `--themes` writes a file per theme, which a batch row cannot be: refuse and say what to type. */
 export function refuseBatchThemes(flags: Record<string, string>): void {
@@ -37,8 +39,8 @@ export function batchRenderFlags(flags: Record<string, string>): Record<string, 
     throw usageError('A rules tool draws in the design system it was published with, so --theme and --_themes do not apply to --tool. Leave the flag out, or batch the Design document with --document.', 'UNSUPPORTED_FLAG');
   const wide = !!(flags.document || flags.sizes);
   const keys = wide
-    ? ['s', 'text', 'width', 'height', 'unit', 'dpi', 'no-provenance', ...BATCH_THEME_KEYS, ...(flags.sizes !== undefined ? ['file'] : [])]
-    : [...BATCH_THEME_KEYS];
+    ? ['s', 'text', 'width', 'height', 'unit', 'dpi', 'no-provenance', BATCH_MEMBER_KEY, ...BATCH_THEME_KEYS, ...(flags.sizes !== undefined ? ['file'] : [])]
+    : [BATCH_MEMBER_KEY, ...BATCH_THEME_KEYS];
   const picked = Object.fromEntries(Object.entries(flags).filter(([key]) => keys.includes(key)));
   if (format !== undefined) picked.format = format;
   return wide || Object.keys(picked).length ? picked : undefined;
