@@ -24,6 +24,30 @@ export function mountLockedActions(view: HTMLElement, actions: HTMLElement, form
   for (const node of view.querySelectorAll<HTMLElement>('#multi-edit-btn,#templates-btn,#bulk-rows-btn,#bulk-files-btn')) {
     const home = document.createComment('Recipient action'); node.replaceWith(home); parking.append(node); moved.push({ node, home });
   }
+  const historyControls = view.querySelector<HTMLElement>('.history-controls');
+  const historyBtns = [...view.querySelectorAll<HTMLButtonElement>('.history-controls .history-btn:not([data-history-open])')];
+  const makeHistoryProxy = (source: HTMLButtonElement | undefined, fallbackLabel: string): HTMLButtonElement | null => {
+    if (!source) return null;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn--ghost locked-history-btn';
+    const label = source.getAttribute('aria-label') || fallbackLabel;
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+    const glyph = source.querySelector('svg');
+    if (glyph) btn.append(glyph.cloneNode(true));
+    else btn.textContent = label;
+    btn.addEventListener('click', () => { if (!source.disabled) source.click(); });
+    return btn;
+  };
+  const sourceUndo = historyBtns[0];
+  const sourceRedo = historyBtns[1];
+  const undoBtn = makeHistoryProxy(sourceUndo, t('Undo'));
+  const redoBtn = makeHistoryProxy(sourceRedo, t('Redo'));
+  const syncHistory = (): void => {
+    if (undoBtn && sourceUndo) undoBtn.disabled = sourceUndo.disabled;
+    if (redoBtn && sourceRedo) redoBtn.disabled = sourceRedo.disabled;
+  };
   const menu = mountBodyPopover(more, el => {
     el.replaceChildren();
     const action = (label: string, run: () => void): void => {
@@ -32,18 +56,21 @@ export function mountLockedActions(view: HTMLElement, actions: HTMLElement, form
     };
     for (const { node } of moved) if (!node.hidden) action(node.getAttribute('aria-label') || '', () => node.click());
     action(t('Reset inputs'), reset);
-    for (const node of view.querySelectorAll<HTMLButtonElement>('.history-controls .history-btn')) if (!node.disabled) action(node.getAttribute('aria-label') || '', () => node.click());
+    for (const node of view.querySelectorAll<HTMLButtonElement>('.history-controls .history-btn[data-history-open]')) if (!node.disabled) action(node.getAttribute('aria-label') || '', () => node.click());
     const home = view.querySelector<HTMLElement>('.sidebar-back'); if (home) action(t('Home'), () => home.click());
     if (view.querySelector('#render-save')) action(t('Save'), () => view.querySelector<HTMLElement>('#render-save')?.click());
     action(t('Export options'), () => view.querySelector<HTMLElement>('#render-fab')?.click());
     return el.querySelector<HTMLElement>('button');
   }, { className: 'folder-menu locked-actions-menu', ariaLabel: t('More actions') });
   more.addEventListener('click', () => { if (menu.isOpen()) menu.close(true); else menu.open(); });
+  if (undoBtn) bar.append(undoBtn);
+  if (redoBtn) bar.append(redoBtn);
   if (original) { if (sourceFormat && formats.length > 1) bar.append(format); bar.append(primary); }
   bar.append(more); view.append(bar);
   const feedback = document.createElement('div'); feedback.className = 'locked-delivery'; feedback.setAttribute('role', 'status'); bar.append(feedback);
   const refresh = (): void => {
     sync();
+    syncHistory();
     const source = actions.querySelector<HTMLElement>('[data-export-delivery]:not([hidden]),.export-blocked-note,[data-approval-status]:not([hidden])');
     if (feedback.textContent !== source?.textContent) {
       feedback.replaceChildren();
@@ -55,6 +82,9 @@ export function mountLockedActions(view: HTMLElement, actions: HTMLElement, form
       }
     }
   };
-  const observer = new MutationObserver(refresh); observer.observe(actions, { subtree: true, childList: true, characterData: true, attributes: true }); refresh();
-  return () => { observer.disconnect(); menu.close(); bar.remove(); for (const { node, home } of moved) home.replaceWith(node); parking.remove(); };
+  const observer = new MutationObserver(refresh); observer.observe(actions, { subtree: true, childList: true, characterData: true, attributes: true });
+  const historyObserver = historyControls ? new MutationObserver(syncHistory) : null;
+  historyObserver?.observe(historyControls!, { subtree: true, attributes: true, attributeFilter: ['disabled'] });
+  refresh();
+  return () => { observer.disconnect(); historyObserver?.disconnect(); menu.close(); bar.remove(); for (const { node, home } of moved) home.replaceWith(node); parking.remove(); };
 }
