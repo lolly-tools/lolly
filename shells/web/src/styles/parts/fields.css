@@ -213,7 +213,7 @@
   gap: 1px;
   min-width: 0;
   box-sizing: border-box;
-  padding-inline-start: var(--sp-3);
+  padding-inline-start: var(--sp-1);
   border-radius: var(--ui-radius-control);
   background-color: var(--ui-color-surface-canvas);
   /* The same object as `.field-input` above, through the chrome tokens rather than
@@ -226,16 +226,18 @@
 .num-field:hover { box-shadow: var(--ui-effect-bevel), var(--ui-elevation-panel); }
 .num-field:focus-within { box-shadow: var(--ui-effect-bevel), var(--ui-effect-focus-halo); }
 
-/* The handle. `ew-resize` is the promise that it drags; `touch-action: none`
-   is what lets a touch drag reach the pointer handlers instead of scrolling
-   the column under it. Its width is a glyph width, so it rides the type
-   multiplier like every other mark in the chrome. */
+/* The handle. `ew-resize` is the promise that dragging changes the value;
+   `touch-action: none` on fine pointers keeps mouse/pen drags from scrolling,
+   while coarse pointers switch to `pan-y` below so vertical sheet scrolling
+   wins until a horizontal slide locks in. Its width rides the type multiplier
+   like every other mark in the chrome. */
 .num-field-lbl {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: calc(11px * var(--a11y-fs));
+  padding-inline: 5px;
   color: var(--ui-color-text-muted);
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -244,7 +246,9 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  transition: color var(--ui-motion-feedback);
 }
+.num-field-lbl:hover { color: var(--ui-color-text-default); }
 .num-field-lbl svg { width: calc(13px * var(--a11y-fs)); height: calc(13px * var(--a11y-fs)); }
 
 /* A row that already names the field in its own label cell gets a plain grip
@@ -257,6 +261,12 @@
   background-size: 4px 100%;
   background-position: center;
   background-repeat: repeat-x;
+  background-clip: content-box;
+}
+
+@media (pointer: coarse) {
+  .num-field,
+  .num-field-lbl { touch-action: pan-y; }
 }
 
 .num-field-in {

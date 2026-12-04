@@ -32,6 +32,7 @@ import type { Box, BoxFieldConfig, HandleName, AlignEdge, Axis, ZOp, AABB, Rect 
 import { icon } from '../lib/icons.ts';
 import type { IconName } from '../lib/icons.ts';
 import { mountColorField } from '../components/color-field.ts';
+import { numField as createNumField, type NumFieldHandle } from '../components/num-field.ts';
 import { parsePptxGenJs, inchesToNative } from '../lib/pptxgen-import.ts';
 import type { TextRun } from '../lib/pptxgen-import.ts';
 import { nearestBrandColor, isPptx, readPptx, parseColor, colorToHexString } from '@lolly/engine';
@@ -1530,6 +1531,12 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
     return first;
   }
 
+  let inspFields: NumFieldHandle[] = [];
+  function clearInspFields(): void {
+    for (const f of inspFields) f.destroy();
+    inspFields = [];
+  }
+
   function buildInspector(): HTMLElement | null {
     const boxes = activeBoxes();
     const texts = selIndices().filter(i => boxes[i] && boxKind(boxes[i]) === 'text');
@@ -1542,7 +1549,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
     bar.addEventListener('pointerdown', (e) => e.stopPropagation());
 
     const cell = (label: string, control: HTMLElement): HTMLElement => {
-      const c = document.createElement('label');
+      const c = document.createElement(control.classList.contains('num-field') ? 'div' : 'label');
       c.className = 'deck-free__cell';
       const t = document.createElement('span');
       t.className = 'deck-free__cell-t';
@@ -1550,16 +1557,21 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
       c.append(t, control);
       return c;
     };
-    const numField = (value: number | null, placeholder: string, onSet: (n: number) => void, aria?: string): HTMLInputElement => {
-      const inp = document.createElement('input');
-      inp.type = 'number'; inp.className = 'deck-free__num'; inp.min = '0';
-      if (aria) inp.setAttribute('aria-label', aria);   // glyph-labelled fields (corner radii) need a real name
-      inp.value = value == null ? '' : String(value);
-      inp.placeholder = placeholder;
-      // `change`, not `input`: a commit repaints the whole overlay and would tear the field
-      // out from under the caret on every keystroke.
-      inp.addEventListener('change', () => { const n = Number(inp.value); if (Number.isFinite(n)) onSet(Math.max(0, Math.round(n))); });
-      return inp;
+    const numField = (id: string, value: number | null, placeholder: string, onSet: (n: number) => void, aria: string): HTMLElement => {
+      const handle = createNumField({
+        id,
+        label: '',
+        name: aria,
+        value: value == null ? 'mixed' : value,
+        min: 0,
+        step: 1,
+        precision: 0,
+        onCommit: (n) => onSet(Math.max(0, Math.round(n))),
+      });
+      if (value == null && placeholder) handle.input.placeholder = placeholder;
+      handle.el.style.width = '5.2em';
+      inspFields.push(handle);
+      return handle.el;
     };
     const selectField = <T extends string>(value: T, options: Array<[T, string]>, onSet: (v: T) => void): HTMLSelectElement => {
       const sel = document.createElement('select');
@@ -1615,7 +1627,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
       fitBox.addEventListener('change', () => patchSel('text', { fit: fitBox.checked }));
 
       bar.append(group(
-        cell('Size', numField(fs, String(DEFAULT_TEXT_PX), n => patchSel('text', { fontSize: n }))),
+        cell('Size', numField('deck-font-size', fs, String(DEFAULT_TEXT_PX), n => patchSel('text', { fontSize: n }), 'Size')),
         cell('Colour', colourField(colour, hex => patchSel('text', { color: hex }), () => patchSel('text', { color: '' }))),
       ), group(
         cell('Text', selectField(align, [['l', 'Left'], ['c', 'Centre'], ['r', 'Right']], v => patchSel('text', { align: v }))),
@@ -1651,14 +1663,14 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
             ['↘', 2, 'Bottom-right corner radius'], ['↙', 3, 'Bottom-left corner radius'],
           ];
           for (const [glyph, i, aria] of labels) {
-            cornerGrp.append(cell(glyph, numField(cur[i]!, '0', n => {
+            cornerGrp.append(cell(glyph, numField(`deck-corner-${i}`, cur[i]!, '0', n => {
               const next = cur.slice() as [number, number, number, number];
               next[i] = n;
               patchSel('box', { radius: next });
             }, aria)));
           }
         } else {
-          cornerGrp.append(cell('Corners', numField(cur[0]!, '0', n => patchSel('box', { radius: n }))));
+          cornerGrp.append(cell('Corners', numField('deck-corners', cur[0]!, '0', n => patchSel('box', { radius: n }), 'Corners')));
         }
         const link = document.createElement('button');
         link.type = 'button';
@@ -1678,7 +1690,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
 
       bar.append(group(
         cell('Border', colourField(lineColor, hex => patchSel('box', { lineColor: hex }), () => patchSel('box', { lineColor: '' }))),
-        cell('Width', numField(lineWidth, '0', n => patchSel('box', { lineWidth: n }))),
+        cell('Width', numField('deck-border-width', lineWidth, '0', n => patchSel('box', { lineWidth: n }), 'Width')),
       ));
     }
     return bar;
@@ -1688,6 +1700,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
     const isFree = asText(activeSlide()?.mode) === 'freeform';
     free.hidden = !isFree;
     free.textContent = '';
+    clearInspFields();
     freeChrome.textContent = '';
     freeChrome.hidden = !isFree;
     boxEls = []; guidesLayer = null; marqueeEl = null;
@@ -2624,6 +2637,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
     // sync and the tool repaints the canvas regardless; lastSig stays stale, so the overlay
     // catches up on the first commit or selection change after the popover closes.
     if (overlay.querySelector('.color-popover:not([hidden])')) return;   // inspector lives in freeChrome
+    if (inspFields.some(f => f.scrubbing())) return;
     const sig = sigOf();
     if (sig === lastSig) return;
     lastSig = sig;
@@ -2642,6 +2656,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
   return {
     destroy(): void {
       compositionUI.destroy();
+      clearInspFields();
       try { unsubscribe(); } catch { /* already gone */ }
       try { stageRO?.disconnect(); } catch { /* already gone */ }
       // Release the reserved stage bands so a non-deck tool mounted next fits the whole stage.

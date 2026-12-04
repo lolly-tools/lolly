@@ -50,12 +50,17 @@
 import { t } from '../i18n.ts';
 import { isUnit, toUnit } from '@lolly/engine';
 import { dragTravel, type DragTravel } from '../lib/pointer-wrap.ts';
+import { showScrubReadout, hideScrubReadout } from './scrub-readout.ts';
 
-/** How long an arrow-key burst stays open before it commits as one gesture. */
+/** How long an arrow-key or wheel burst stays open before committing as one gesture. */
 export const KEY_COALESCE_MS = 300;
 
-/** Pointer travel before a press on the label counts as a scrub rather than a click. */
+/** Pointer travel before a mouse press on the label counts as a scrub rather than a click. */
 const SCRUB_SLOP = 2;
+
+/** Horizontal travel before a touch or pen press anywhere on the pill locks into a scrub. */
+const TOUCH_SLOP = 6;
+const TOUCH_AXIS_RATIO = 1.2;
 
 export interface NumFieldOpts {
   /** Stable identity for the control, written to `data-nf` so a caller can re-find it. */
@@ -385,19 +390,23 @@ export function numField(opts: NumFieldOpts): NumFieldHandle {
     if (base != null) opts.onPreview?.(base);
   }
 
-  // ── keyboard ──────────────────────────────────────────────────────────────
+  // ── keyboard + wheel ──────────────────────────────────────────────────────
+
+  function stepBy(dir: 1 | -1, ev: { shiftKey: boolean; altKey: boolean }): void {
+    const mult = ev.shiftKey ? 10 : (ev.altKey ? 0.1 : 1);
+    const from = keyPending ?? parseNumExpr(input.value, base ?? 0, opts.unit) ?? base ?? 0;
+    const next = fix(from + dir * step * mult);
+    input.value = fmt(next);
+    announce(next);
+    dirty = false;
+    opts.onPreview?.(next);
+    armKeys(next);
+  }
 
   function onKey(ev: KeyboardEvent): void {
     if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
       ev.preventDefault();
-      const mult = ev.shiftKey ? 10 : (ev.altKey ? 0.1 : 1);
-      const from = keyPending ?? parseNumExpr(input.value, base ?? 0, opts.unit) ?? base ?? 0;
-      const next = fix(from + (ev.key === 'ArrowUp' ? 1 : -1) * step * mult);
-      input.value = fmt(next);
-      announce(next);
-      dirty = false;
-      opts.onPreview?.(next);
-      armKeys(next);
+      stepBy(ev.key === 'ArrowUp' ? 1 : -1, ev);
       return;
     }
     if (ev.key === 'Enter') {
@@ -416,40 +425,69 @@ export function numField(opts: NumFieldOpts): NumFieldHandle {
     }
   }
 
+  function onWheel(ev: WheelEvent): void {
+    if (input.disabled || input.readOnly) return;
+    if (document.activeElement !== input) return;
+    if (ev.deltaY === 0 || Math.abs(ev.deltaY) < Math.abs(ev.deltaX)) return;
+    ev.preventDefault();
+    stepBy(ev.deltaY < 0 ? 1 : -1, ev);
+  }
+
   const onInput = (): void => { dirty = true; };
   const onBlur = (): void => { flushKeys(); applyTyped(); };
 
   input.addEventListener('keydown', onKey);
+  input.addEventListener('wheel', onWheel, { passive: false });
   input.addEventListener('input', onInput);
   input.addEventListener('blur', onBlur);
 
   // ── scrub ─────────────────────────────────────────────────────────────────
 
+  const readoutText = (v: number): string => (opts.unit ? `${fmt(v)} ${opts.unit}` : fmt(v));
+  let readoutShown = false;
+  function clearReadout(): void {
+    if (!readoutShown) return;
+    readoutShown = false;
+    hideScrubReadout();
+  }
+
   let dragId: number | null = null;
+  let dragMode: 'mouse' | 'touch' | null = null;
   // Travel past the screen edge keeps counting: lib/pointer-wrap.ts locks the pointer
   // there and laps a stand-in cursor round the window.
   let travel: DragTravel | null = null;
   let dragBase = 0;
   let dragValue: number | null = null;
   let moved = false;
+  let touchLocked = false;
+  let touchStartX = 0;
+  let touchStartY = 0;
 
-  function onDown(ev: PointerEvent): void {
+  const isTouchLike = (ev: PointerEvent): boolean =>
+    ev.pointerType === 'touch' || ev.pointerType === 'pen';
+
+  function onMouseDown(ev: PointerEvent): void {
+    if (isTouchLike(ev)) return;
     if (input.disabled || input.readOnly) return;
     if (ev.button != null && ev.button !== 0) return;
+    if (dragId != null) return;
     dragId = ev.pointerId;
-    travel = dragTravel(lbl, ev, { onLost: onUp });
-    dragBase = base ?? 0;
+    dragMode = 'mouse';
+    travel = dragTravel(lbl, ev, { onLost: endMouseDrag });
+    dragBase = keyPending ?? base ?? 0;
+    cancelKeys();
     dragValue = null;
     moved = false;
     try { lbl.setPointerCapture?.(ev.pointerId); } catch { /* pointer already gone */ }
-    lbl.addEventListener('pointermove', onMove);
-    lbl.addEventListener('pointerup', onUp);
-    lbl.addEventListener('pointercancel', onUp);
+    lbl.addEventListener('pointermove', onMouseMove);
+    lbl.addEventListener('pointerup', endMouseDrag);
+    lbl.addEventListener('pointercancel', endMouseDrag);
+    lbl.addEventListener('lostpointercapture', onMouseLostCapture);
     ev.preventDefault();
   }
 
-  function onMove(ev: PointerEvent): void {
-    if (dragId == null) return;
+  function onMouseMove(ev: PointerEvent): void {
+    if (dragMode !== 'mouse' || dragId == null) return;
     const dx = travel ? travel.move(ev) : 0;
     if (!moved) {
       if (Math.abs(dx) < SCRUB_SLOP) return;
@@ -459,6 +497,8 @@ export function numField(opts: NumFieldOpts): NumFieldHandle {
     }
     const mult = ev.shiftKey ? 10 : (ev.altKey ? 0.1 : 1);
     const next = fix(dragBase + dx * step * mult);
+    showScrubReadout({ text: readoutText(next), anchorEl: el });
+    readoutShown = true;
     if (next === dragValue) return;
     dragValue = next;
     input.value = fmt(next);
@@ -468,23 +508,126 @@ export function numField(opts: NumFieldOpts): NumFieldHandle {
     ev.preventDefault();
   }
 
-  function onUp(): void {
-    if (dragId == null) return;
-    travel?.end();
-    travel = null;
-    try { lbl.releasePointerCapture?.(dragId); } catch { /* never captured */ }
-    lbl.removeEventListener('pointermove', onMove);
-    lbl.removeEventListener('pointerup', onUp);
-    lbl.removeEventListener('pointercancel', onUp);
-    dragId = null;
-    el.classList.remove('is-scrubbing');
-    document.body.classList.remove('is-scrubbing');
-    if (!moved) { input.focus(); input.select(); return; }
-    if (dragValue != null) commit(dragValue);
-    dragValue = null;
+  function onMouseLostCapture(): void {
+    if (dragMode !== 'mouse' || travel?.engaged()) return;
+    endMouseDrag();
   }
 
-  lbl.addEventListener('pointerdown', onDown);
+  function endMouseDrag(): void {
+    if (dragMode !== 'mouse' || dragId == null) return;
+    const id = dragId;
+    const didMove = moved;
+    const val = dragValue;
+    travel?.end();
+    travel = null;
+    try { lbl.releasePointerCapture?.(id); } catch { /* never captured */ }
+    lbl.removeEventListener('pointermove', onMouseMove);
+    lbl.removeEventListener('pointerup', endMouseDrag);
+    lbl.removeEventListener('pointercancel', endMouseDrag);
+    lbl.removeEventListener('lostpointercapture', onMouseLostCapture);
+    dragId = null;
+    dragMode = null;
+    dragValue = null;
+    moved = false;
+    el.classList.remove('is-scrubbing');
+    document.body.classList.remove('is-scrubbing');
+    clearReadout();
+    if (!didMove) { input.focus(); input.select(); return; }
+    if (val != null) commit(val);
+  }
+
+  function onTouchDown(ev: PointerEvent): void {
+    if (!isTouchLike(ev)) return;
+    if (input.disabled || input.readOnly) return;
+    if (dragId != null) return;
+    dragId = ev.pointerId;
+    dragMode = 'touch';
+    touchLocked = false;
+    moved = false;
+    touchStartX = ev.clientX;
+    touchStartY = ev.clientY;
+    dragBase = keyPending ?? base ?? 0;
+    dragValue = null;
+    el.addEventListener('pointermove', onTouchMove);
+    el.addEventListener('pointerup', onTouchEnd);
+    el.addEventListener('pointercancel', onTouchEnd);
+    el.addEventListener('lostpointercapture', onTouchEnd);
+  }
+
+  function abortTouch(): void {
+    if (dragMode !== 'touch') return;
+    const id = dragId;
+    if (id != null) {
+      try { el.releasePointerCapture?.(id); } catch { /* never captured */ }
+    }
+    el.removeEventListener('pointermove', onTouchMove);
+    el.removeEventListener('pointerup', onTouchEnd);
+    el.removeEventListener('pointercancel', onTouchEnd);
+    el.removeEventListener('lostpointercapture', onTouchEnd);
+    dragId = null;
+    dragMode = null;
+    touchLocked = false;
+    moved = false;
+    dragValue = null;
+    el.classList.remove('is-scrubbing');
+    document.body.classList.remove('is-scrubbing');
+    clearReadout();
+  }
+
+  function onTouchMove(ev: PointerEvent): void {
+    if (dragMode !== 'touch' || dragId == null || ev.pointerId !== dragId) return;
+    const dx = ev.clientX - touchStartX;
+    const dy = ev.clientY - touchStartY;
+    if (!touchLocked) {
+      if (Math.abs(dy) > TOUCH_SLOP && Math.abs(dy) >= Math.abs(dx)) {
+        // Vertical intent wins: abort scrub so native vertical sheet scrolling works unimpeded.
+        abortTouch();
+        return;
+      }
+      if (Math.abs(dx) <= TOUCH_SLOP || Math.abs(dx) <= Math.abs(dy) * TOUCH_AXIS_RATIO) {
+        return;
+      }
+      touchLocked = true;
+      moved = true;
+      cancelKeys();
+      dirty = false;
+      if (document.activeElement === input) input.blur();
+      try { el.setPointerCapture?.(ev.pointerId); } catch { /* pointer already gone */ }
+      el.classList.add('is-scrubbing');
+      document.body.classList.add('is-scrubbing');
+    }
+    ev.preventDefault();
+    const mult = ev.shiftKey ? 10 : (ev.altKey ? 0.1 : 1);
+    const next = fix(dragBase + dx * step * mult);
+    showScrubReadout({ text: readoutText(next), finger: { x: ev.clientX, y: ev.clientY } });
+    readoutShown = true;
+    if (next === dragValue) return;
+    dragValue = next;
+    input.value = fmt(next);
+    announce(next);
+    dirty = false;
+    opts.onPreview?.(next);
+  }
+
+  function onTouchEnd(ev: PointerEvent): void {
+    if (dragMode !== 'touch' || dragId == null) return;
+    if (ev.type !== 'lostpointercapture' && ev.pointerId !== dragId) return;
+    const wasLocked = touchLocked;
+    const val = dragValue;
+    const cancelled = ev.type === 'pointercancel';
+    abortTouch();
+    if (!wasLocked) {
+      if (!cancelled && document.activeElement !== input) {
+        input.focus();
+        input.select();
+      }
+      return;
+    }
+    if (val != null) commit(val);
+  }
+
+  lbl.addEventListener('pointerdown', onMouseDown);
+  el.addEventListener('pointerdown', onTouchDown);
 
   return {
     el,
@@ -494,7 +637,7 @@ export function numField(opts: NumFieldOpts): NumFieldHandle {
       if ((dragId != null || keyPending != null) && (v === 'mixed' ? null : fix(v)) === base) return;
       if (keyPending != null) cancelKeys();
       base = v === 'mixed' ? null : fix(v);
-      // Half-typed text is the user's, not the model's: overwriting it mid-edit
+      // Half-typed text is the user's, not the model's: overwriting mid-edit
       // deletes what they were saying.
       if (dirty && typeof document !== 'undefined' && document.activeElement === input) return;
       paint();
@@ -505,26 +648,38 @@ export function numField(opts: NumFieldOpts): NumFieldHandle {
         if (Number.isFinite(value)) input.setAttribute(name, String(value)); else input.removeAttribute(name);
       }
     },
-    scrubbing: () => dragId != null,
+    scrubbing: () => dragMode === 'mouse' || (dragMode === 'touch' && touchLocked),
     destroy(): void {
       if (destroyed) return;
       destroyed = true;
-      // A pending arrow burst is dropped, not flushed: destroy runs from a rebuild,
+      // A pending arrow or wheel burst is dropped, not flushed: destroy runs from a rebuild,
       // and committing from inside one would re-enter the render that is tearing
-      // this field down. The field's own blur flushes it in every real path.
+      // this field down. The field's own blur flushes in every real path.
       cancelKeys();
       // A torn-down field is not mid-gesture, whatever the pointer was doing: a host
-      // asking `scrubbing()` about a handle it has already dropped gets the truth.
+      // asking `scrubbing()` about a handle that was already dropped gets the truth.
       dragId = null;
+      dragMode = null;
+      touchLocked = false;
+      moved = false;
+      dragValue = null;
       travel?.end();
       travel = null;
+      clearReadout();
       input.removeEventListener('keydown', onKey);
+      input.removeEventListener('wheel', onWheel);
       input.removeEventListener('input', onInput);
       input.removeEventListener('blur', onBlur);
-      lbl.removeEventListener('pointerdown', onDown);
-      lbl.removeEventListener('pointermove', onMove);
-      lbl.removeEventListener('pointerup', onUp);
-      lbl.removeEventListener('pointercancel', onUp);
+      lbl.removeEventListener('pointerdown', onMouseDown);
+      lbl.removeEventListener('pointermove', onMouseMove);
+      lbl.removeEventListener('pointerup', endMouseDrag);
+      lbl.removeEventListener('pointercancel', endMouseDrag);
+      lbl.removeEventListener('lostpointercapture', onMouseLostCapture);
+      el.removeEventListener('pointerdown', onTouchDown);
+      el.removeEventListener('pointermove', onTouchMove);
+      el.removeEventListener('pointerup', onTouchEnd);
+      el.removeEventListener('pointercancel', onTouchEnd);
+      el.removeEventListener('lostpointercapture', onTouchEnd);
       document.body.classList.remove('is-scrubbing');
       el.remove();
     },

@@ -436,3 +436,158 @@ test('disabled values cannot scrub and unchanged model echoes preserve a gesture
   assert.equal(r.input.value, '110'); r.release(10); assert.deepEqual(r.commits, [110]);
   r.f.destroy();
 });
+
+// ── touch whole-pill scrub + readout ──────────────────────────────────────────
+
+function dispatchTouch(target: Element, type: string, x: number, y: number, extra: Record<string, unknown> = {}): { prevented: boolean } {
+  let prevented = false;
+  const e = new dom.window.Event(type, { bubbles: true, cancelable: true }) as unknown as Record<string, unknown>;
+  Object.assign(e, { clientX: x, clientY: y, button: 0, pointerId: 7, pointerType: 'touch', ...extra });
+  (e as unknown as { preventDefault(): void }).preventDefault = () => { prevented = true; };
+  target.dispatchEvent(e as unknown as Event);
+  return { prevented };
+}
+
+test('touch horizontal slide on the input blurs focus, scrubs live, and commits once on release', () => {
+  const r = rig({ unit: 'px', step: 1 });
+  r.input.focus();
+  assert.equal(document.activeElement, r.input);
+
+  const down = dispatchTouch(r.input, 'pointerdown', 100, 50);
+  assert.equal(down.prevented, false, 'pointerdown stays unblocked until axis intent resolves');
+  assert.equal(r.f.scrubbing(), false);
+
+  // Under 6px deadzone: still undecided
+  dispatchTouch(r.input, 'pointermove', 105, 51);
+  assert.equal(r.f.scrubbing(), false);
+
+  // Horizontal lock: |dx|=20 > 6 and 20 > 2 * 1.2
+  const m1 = dispatchTouch(r.input, 'pointermove', 120, 52);
+  assert.equal(m1.prevented, true);
+  assert.equal(r.f.scrubbing(), true);
+  assert.notEqual(document.activeElement, r.input, 'active keyboard focus blurs once horizontal scrub locks');
+  assert.equal(r.input.value, '120');
+
+  const readout = document.querySelector<HTMLElement>('.scrub-readout');
+  assert.ok(readout, 'floating scrub readout renders into body');
+  assert.equal(readout.classList.contains('is-visible'), true);
+  assert.equal(readout.textContent, '120 px');
+
+  dispatchTouch(r.input, 'pointermove', 145, 53);
+  assert.equal(r.input.value, '145');
+  assert.equal(readout.textContent, '145 px');
+  assert.deepEqual(r.commits, [], 'still zero commits before release');
+
+  dispatchTouch(r.input, 'pointerup', 145, 53);
+  assert.equal(r.f.scrubbing(), false);
+  assert.equal(readout.classList.contains('is-visible'), false, 'readout hides on pointerup');
+  assert.deepEqual(r.commits, [145], 'single commit on release');
+  assert.deepEqual(r.previews, [120, 145]);
+  r.f.destroy();
+});
+
+test('touch vertical movement aborts scrub cleanly so vertical sheet scroll works unimpeded', () => {
+  const r = rig({ unit: 'px' });
+  dispatchTouch(r.input, 'pointerdown', 100, 100);
+  const vert = dispatchTouch(r.input, 'pointermove', 102, 112);
+  assert.equal(vert.prevented, false, 'vertical scroll never calls preventDefault');
+  assert.equal(r.f.scrubbing(), false);
+  assert.equal(r.f.el.classList.contains('is-scrubbing'), false);
+
+  // Subsequent horizontal drift after abort must not revive the cancelled scrub
+  dispatchTouch(r.input, 'pointermove', 160, 112);
+  dispatchTouch(r.input, 'pointerup', 160, 112);
+  assert.equal(r.input.value, '100');
+  assert.deepEqual(r.commits, []);
+  const readout = document.querySelector<HTMLElement>('.scrub-readout');
+  assert.equal(readout?.classList.contains('is-visible') ?? false, false);
+  r.f.destroy();
+});
+
+test('clean touch tap under 6px focuses input for expression typing without committing', () => {
+  const r = rig();
+  dispatchTouch(r.input, 'pointerdown', 50, 50);
+  dispatchTouch(r.input, 'pointermove', 53, 51);
+  dispatchTouch(r.input, 'pointerup', 53, 51);
+  assert.equal(r.f.scrubbing(), false);
+  assert.equal(document.activeElement, r.input, 'clean tap focuses the numeric input');
+  assert.deepEqual(r.commits, []);
+
+  r.type('1920/2');
+  r.key('Enter');
+  assert.deepEqual(r.commits, [960]);
+  r.f.destroy();
+});
+
+test('scrub readout hides on pointercancel, lostpointercapture, mouse release, and destroy', () => {
+  const r = rig({ unit: '%' });
+  // Touch pointercancel
+  dispatchTouch(r.input, 'pointerdown', 10, 10);
+  dispatchTouch(r.input, 'pointermove', 30, 10);
+  const readout = document.querySelector<HTMLElement>('.scrub-readout')!;
+  assert.equal(readout.classList.contains('is-visible'), true);
+  assert.equal(readout.textContent, '120 %');
+  dispatchTouch(r.input, 'pointercancel', 30, 10);
+  assert.equal(readout.classList.contains('is-visible'), false);
+
+  // Touch lostpointercapture
+  dispatchTouch(r.input, 'pointerdown', 10, 10);
+  dispatchTouch(r.input, 'pointermove', 25, 10);
+  assert.equal(readout.classList.contains('is-visible'), true);
+  dispatchTouch(r.f.el, 'lostpointercapture', 25, 10);
+  assert.equal(readout.classList.contains('is-visible'), false);
+
+  // Desktop mouse scrub + destroy mid-scrub
+  r.press(0);
+  r.move(20);
+  assert.equal(readout.classList.contains('is-visible'), true);
+  r.f.destroy();
+  assert.equal(readout.classList.contains('is-visible'), false, 'destroy clears active readout');
+});
+
+// ── focused wheel scroll-to-step ──────────────────────────────────────────────
+
+function dispatchWheel(target: Element, deltaY: number, extra: Record<string, unknown> = {}): { prevented: boolean } {
+  let prevented = false;
+  const e = new dom.window.Event('wheel', { bubbles: true, cancelable: true }) as unknown as Record<string, unknown>;
+  Object.assign(e, { deltaX: 0, deltaY, shiftKey: false, altKey: false, ...extra });
+  (e as unknown as { preventDefault(): void }).preventDefault = () => { prevented = true; };
+  target.dispatchEvent(e as unknown as Event);
+  return { prevented };
+}
+
+test('focused wheel steps with modifiers and coalesces a burst into one commit', async () => {
+  const r = rig({ value: 100, min: 0, max: 200, step: 1, precision: 1 });
+
+  // Unfocused wheel does nothing and does not hijack page scroll
+  const unfocused = dispatchWheel(r.input, -120);
+  assert.equal(unfocused.prevented, false);
+  assert.equal(r.input.value, '100');
+
+  // Focus the input, then wheel up, up+Shift, down+Alt
+  r.input.focus();
+  const w1 = dispatchWheel(r.input, -100);
+  const w2 = dispatchWheel(r.input, -100, { shiftKey: true });
+  const w3 = dispatchWheel(r.input, 100, { altKey: true });
+  assert.equal(w1.prevented, true);
+  assert.equal(w2.prevented, true);
+  assert.equal(w3.prevented, true);
+  assert.equal(r.input.value, '110.9');
+  assert.deepEqual(r.previews, [101, 111, 110.9]);
+  assert.deepEqual(r.commits, [], 'no commit while the wheel burst is open');
+
+  // Horizontal wheel is ignored
+  const horiz = dispatchWheel(r.input, 10, { deltaX: 40 });
+  assert.equal(horiz.prevented, false);
+  assert.equal(r.input.value, '110.9');
+
+  await wait(KEY_COALESCE_MS + 40);
+  assert.deepEqual(r.commits, [110.9], 'one undo step for the whole wheel spin');
+
+  // Blur flushes immediately without waiting for the timer
+  dispatchWheel(r.input, -100);
+  assert.equal(r.input.value, '111.9');
+  r.input.dispatchEvent(new dom.window.Event('blur', { bubbles: false }));
+  assert.deepEqual(r.commits, [110.9, 111.9]);
+  r.f.destroy();
+});
