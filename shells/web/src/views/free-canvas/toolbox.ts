@@ -774,7 +774,170 @@ export function syncBgField(fc: FcCtx): void {
   }
   paintBgField(fc);
 }
+type PopActionItem = Extract<PopItem, { label: string }>;
+
+function isPopAction(it: PopItem): it is PopActionItem {
+  return !it.sep && !it.grid;
+}
+
+function createPopItemButton(
+  fc: FcCtx,
+  it: PopActionItem,
+  variant: 'row' | 'tile' | 'compact-row' = 'row'
+): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'fc-pop-item' + (it.danger ? ' fc-pop-danger' : '') + (it.on ? ' is-on' : '');
+  // A row in a `role="menu"` has to be a menuitem, or the container's role makes the
+  // whole popover unnavigable to a screen reader: only the radio rows carried one,
+  // so every plain row (Export, Undo, Custom CSS…) announced as a bare button.
+  b.setAttribute('role', it.on === undefined ? 'menuitem' : it.check ? 'menuitemcheckbox' : 'menuitemradio');
+  if (it.on !== undefined) b.setAttribute('aria-checked', String(it.on));
+  if (it.key) b.dataset.pop = it.key;
+  b.disabled = it.disabled === true;
+  if (variant === 'tile') {
+    b.classList.add('fc-add-tile');
+    b.style.flexDirection = 'column';
+    b.style.justifyContent = 'center';
+    b.style.alignItems = 'center';
+    b.style.textAlign = 'center';
+    b.style.gap = '5px';
+    b.style.minHeight = '54px';
+    b.style.padding = '8px 6px';
+    b.style.background = 'var(--ui-color-surface-muted)';
+    b.style.border = '1px solid var(--ui-color-border-default)';
+    b.style.borderRadius = 'var(--ui-radius-control)';
+    b.style.fontSize = 'var(--fs-xs)';
+    b.style.lineHeight = '1.2';
+  } else if (variant === 'compact-row') {
+    b.classList.add('fc-add-row');
+    b.style.minHeight = '44px';
+    b.style.padding = '8px 10px';
+    b.style.gap = '8px';
+    b.style.background = 'var(--ui-color-surface-muted)';
+    b.style.border = '1px solid var(--ui-color-border-default)';
+    b.style.borderRadius = 'var(--ui-radius-control)';
+    b.style.fontSize = 'var(--fs-sm)';
+    b.style.lineHeight = '1.2';
+  }
+  b.innerHTML =
+    (it.icon ? `<span class="fc-pop-ic">${it.icon}</span>` : '') + `<span>${it.label}</span>`;
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (b.disabled) return;
+    it.run();
+    if (!it.keepOpen) closePopover(fc, document.activeElement === b);
+  });
+  return b;
+}
+
+function isCompactAddMenu(fc: FcCtx, items: PopItem[]): boolean {
+  if (fc.stageEl.dataset.designLayout !== 'compact' || !items.length) return false;
+  const first = items[0];
+  if (!first || !isPopAction(first) || first.key || first.on !== undefined) return false;
+  const visibleKinds = fc.addKinds.filter((k) => !fc.timeCfg || k.id !== 'camera');
+  if (!visibleKinds.length) return false;
+  const labels = new Set(items.filter((it): it is PopActionItem => isPopAction(it) && !it.key).map((it) => it.label));
+  return visibleKinds.every((k) => labels.has(k.label ? t(k.label) : k.id));
+}
+
+function fillCompactAddMenu(fc: FcCtx, el: HTMLElement, items: PopItem[]): void {
+  el.classList.add('fc-add-sheet');
+  el.style.width = 'min(360px, calc(100vw - 16px))';
+  el.style.boxSizing = 'border-box';
+  el.style.padding = '10px';
+  el.style.gap = '8px';
+
+  const drawKeys = new Set(['line', 'pen', 'pencil']);
+  const drawItems: PopActionItem[] = [];
+  const contentItems: PopActionItem[] = [];
+  let hasSep = false;
+  for (const it of items) {
+    if (it.sep) {
+      hasSep = true;
+      continue;
+    }
+    if (!isPopAction(it)) continue;
+    if (it.key && drawKeys.has(it.key)) drawItems.push(it);
+    else contentItems.push(it);
+  }
+
+  const essentialOrder = [
+    t('Text'),
+    t('Image'),
+    t('Box'),
+    t('Rectangle'),
+    t('Circle'),
+    t('Artboard'),
+    t('Brand logo'),
+    t('Logo'),
+  ];
+  const essentialSet = new Set(essentialOrder);
+  const essentials: PopActionItem[] = [];
+  const mediaLayout: PopActionItem[] = [];
+  for (const it of contentItems) {
+    if (it.label && essentialSet.has(it.label)) essentials.push(it);
+    else mediaLayout.push(it);
+  }
+  if (essentials.some((it) => it.label === t('Text'))) {
+    essentials.sort((a, b) => essentialOrder.indexOf(a.label || '') - essentialOrder.indexOf(b.label || ''));
+  }
+
+  const appendHeading = (label: string): void => {
+    const h = document.createElement('div');
+    h.className = 'fc-add-heading';
+    h.setAttribute('role', 'presentation');
+    h.textContent = label;
+    h.style.fontSize = 'var(--fs-xs)';
+    h.style.fontWeight = '600';
+    h.style.color = 'var(--ui-color-text-muted)';
+    h.style.padding = '2px 4px';
+    h.style.letterSpacing = '0.02em';
+    h.style.textTransform = 'uppercase';
+    el.appendChild(h);
+  };
+
+  const makeGrid = (cols: number): HTMLDivElement => {
+    const g = document.createElement('div');
+    g.className = 'fc-add-grid';
+    g.setAttribute('role', 'presentation');
+    g.style.display = 'grid';
+    g.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    g.style.gap = '6px';
+    return g;
+  };
+
+  if (essentials.length) {
+    appendHeading(t('Essentials'));
+    const grid = makeGrid(Math.min(3, Math.max(2, essentials.length)));
+    for (const it of essentials) grid.appendChild(createPopItemButton(fc, it, 'tile'));
+    el.appendChild(grid);
+  }
+  if (mediaLayout.length) {
+    appendHeading(t('Media & Layout'));
+    const grid = makeGrid(2);
+    for (const it of mediaLayout) grid.appendChild(createPopItemButton(fc, it, 'compact-row'));
+    el.appendChild(grid);
+  }
+  if (hasSep) {
+    const s = document.createElement('div');
+    s.className = 'fc-pop-sep';
+    s.setAttribute('role', 'separator');
+    el.appendChild(s);
+  }
+  if (drawItems.length) {
+    appendHeading(t('Draw & Path'));
+    const grid = makeGrid(Math.min(3, Math.max(1, drawItems.length)));
+    for (const it of drawItems) grid.appendChild(createPopItemButton(fc, it, 'tile'));
+    el.appendChild(grid);
+  }
+}
+
 export function fillPopover(fc: FcCtx, el: HTMLElement, items: PopItem[]): void {
+  if (isCompactAddMenu(fc, items)) {
+    fillCompactAddMenu(fc, el, items);
+    return;
+  }
   for (const it of items) {
     if (it.sep) {
       const s = document.createElement('div');
@@ -815,25 +978,7 @@ export function fillPopover(fc: FcCtx, el: HTMLElement, items: PopItem[]): void 
       el.appendChild(g);
       continue;
     }
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'fc-pop-item' + (it.danger ? ' fc-pop-danger' : '') + (it.on ? ' is-on' : '');
-    // A row in a `role="menu"` has to be a menuitem, or the container's role makes the
-    // whole popover unnavigable to a screen reader: only the radio rows carried one,
-    // so every plain row (Export, Undo, Custom CSS…) announced as a bare button.
-    b.setAttribute('role', it.on === undefined ? 'menuitem' : it.check ? 'menuitemcheckbox' : 'menuitemradio');
-    if (it.on !== undefined) b.setAttribute('aria-checked', String(it.on));
-    if (it.key) b.dataset.pop = it.key;
-    b.disabled = it.disabled === true;
-    b.innerHTML =
-      (it.icon ? `<span class="fc-pop-ic">${it.icon}</span>` : '') + `<span>${it.label}</span>`;
-    b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (b.disabled) return;
-      it.run();
-      if (!it.keepOpen) closePopover(fc, document.activeElement === b);
-    });
-    el.appendChild(b);
+    el.appendChild(createPopItemButton(fc, it, 'row'));
   }
 }
 export function toggleGrid(fc: FcCtx): void {

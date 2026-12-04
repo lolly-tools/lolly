@@ -67,9 +67,25 @@ export function mountLockedTool(opts: { view: HTMLElement; canvas: HTMLElement; 
     const open = !view.classList.contains('locked-inputs-open');
     setOpen(open, true);
   };
+  let pulseTimer: ReturnType<typeof setTimeout> | 0 = 0;
+  const clearPulse = (): void => {
+    if (pulseTimer) { clearTimeout(pulseTimer); pulseTimer = 0; }
+    view.classList.remove('is-pulsing-inputs');
+  };
+  const pulseInputs = (): void => {
+    if (!canvas.querySelector('[data-public-input]:not([data-public-input=""])')) return;
+    clearPulse();
+    void view.offsetWidth;
+    view.classList.add('is-pulsing-inputs');
+    pulseTimer = setTimeout(clearPulse, 900);
+  };
   const click = (event: MouseEvent): void => {
     const id = (event.target as Element).closest<HTMLElement>('[data-public-input]')?.dataset.publicInput;
-    if (!id) return;
+    if (!id) {
+      pulseInputs();
+      return;
+    }
+    clearPulse();
     setOpen(true);
     sidebar.querySelector<HTMLElement>(`[data-input="${CSS.escape(id)}"] input, [data-input="${CSS.escape(id)}"] textarea, [data-input="${CSS.escape(id)}"] select, [data-input-id="${CSS.escape(id)}"]`)?.focus();
   };
@@ -83,5 +99,5 @@ export function mountLockedTool(opts: { view: HTMLElement; canvas: HTMLElement; 
   const observer = new MutationObserver(measure);
   observer.observe(canvas, { childList: true, subtree: true });
   measure();
-  return () => { observer.disconnect(); resize.disconnect(); stopActions?.(); instructions.remove(); heading.remove(); done.remove(); feedback.remove(); canvas.removeEventListener('click', click); view.removeEventListener('keydown', key); view.classList.remove('is-locked-tool', 'locked-on-canvas', 'locked-inputs-open'); stage.style.removeProperty('--stage-reserve-top'); stage.style.removeProperty('--stage-reserve-bottom'); view.style.removeProperty('--locked-form-h'); view.style.removeProperty('--locked-actions-h'); };
+  return () => { clearPulse(); observer.disconnect(); resize.disconnect(); stopActions?.(); instructions.remove(); heading.remove(); done.remove(); feedback.remove(); canvas.removeEventListener('click', click); view.removeEventListener('keydown', key); view.classList.remove('is-locked-tool', 'locked-on-canvas', 'locked-inputs-open', 'is-pulsing-inputs'); stage.style.removeProperty('--stage-reserve-top'); stage.style.removeProperty('--stage-reserve-bottom'); view.style.removeProperty('--locked-form-h'); view.style.removeProperty('--locked-actions-h'); };
 }

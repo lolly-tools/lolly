@@ -187,17 +187,31 @@ export function setupFramingOverlay({
   rotateHandle.setAttribute('aria-label', t('Rotate image'));
   const bar = document.createElement('div');
   bar.className = 'framing-bar';
+  bar.style.alignItems = 'center';
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
   resetBtn.className = 'framing-btn';
   resetBtn.textContent = t('Reset');
   resetBtn.title = t('Put the image back where it started');
+  resetBtn.style.minHeight = '44px';
   const bakeBtn = document.createElement('button');
   bakeBtn.type = 'button';
   bakeBtn.className = 'framing-btn';
   bakeBtn.textContent = t('Use as a new image');
   bakeBtn.title = t('Save this framing as a new image in your library');
-  bar.append(resetBtn, bakeBtn);
+  bakeBtn.style.minHeight = '44px';
+  const doneBtn = document.createElement('button');
+  doneBtn.type = 'button';
+  doneBtn.className = 'framing-btn framing-btn--done';
+  doneBtn.textContent = t('Done');
+  doneBtn.title = t('Finish framing this image');
+  doneBtn.style.minHeight = '44px';
+  doneBtn.style.padding = '6px 14px';
+  doneBtn.style.fontWeight = '600';
+  doneBtn.style.background = 'var(--ui-color-action-primary)';
+  doneBtn.style.color = 'var(--ui-color-action-primary-text)';
+  doneBtn.style.borderColor = 'transparent';
+  bar.append(resetBtn, bakeBtn, doneBtn);
   layer.append(rotateHandle, bar);
   stageEl.appendChild(layer);
 
@@ -242,6 +256,10 @@ export function setupFramingOverlay({
   function disarm(announceIt = true): void {
     const el = armedEl();
     if (el) { el.classList.remove('is-framing-armed'); el.style.touchAction = ''; }
+    activePointers.clear();
+    pinch = null;
+    panning = false;
+    panPointer = -1;
     armedKey = null;
     layer.hidden = true;
     if (announceIt) announce(t('Framing finished.'));
@@ -294,13 +312,102 @@ export function setupFramingOverlay({
     void target.write(out);
   }
 
-  // ── Pan, and Alt-drag to tilt ─────────────────────────────────────────────
-  // One drag state for both: whether it pans or tilts is decided at pointerdown
-  // by the Alt key, so the gesture never changes meaning under the user's finger.
+  // ── Pan, Alt-drag to tilt, and two-finger pinch-to-zoom ───────────────────
+  // One drag state for single-pointer pan/tilt; when a second pointer touches
+  // the armed frame, activePointers switches to combined pinch-zoom and
+  // midpoint pan, then hands back to single-finger pan on lift.
+  const activePointers = new Map<number, { x: number; y: number }>();
+  interface PinchState {
+    dist: number;
+    midX: number;
+    midY: number;
+    zoom: number;
+    x: number;
+    y: number;
+    W: number;
+    H: number;
+    iw: number;
+    ih: number;
+    scale: number;
+    rectLeft: number;
+    rectTop: number;
+    beforeDx: number;
+    beforeDy: number;
+    beforeDw: number;
+    beforeDh: number;
+  }
+  let pinch: PinchState | null = null;
   let panning = false, panPointer = -1, panMode: 'pan' | 'tilt' = 'pan';
   let panStart = { cx: 0, cy: 0, x: 50, y: 50, pitch: 0, yaw: 0, W: 1, H: 1, dw: 1, dh: 1, scale: 1 };
 
+  function beginPinch(target: Target, el: HTMLElement): void {
+    const pts = [...activePointers.values()];
+    if (pts.length < 2) return;
+    const [p1, p2] = [pts[0]!, pts[1]!];
+    const { W, H, iw, ih } = boxOf(el, target);
+    const before = frameRect(iw, ih, W, H, target.value, target.fit);
+    const rect = el.getBoundingClientRect();
+    panning = false;
+    panPointer = -1;
+    pinch = {
+      dist: Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+      midX: (p1.x + p2.x) / 2,
+      midY: (p1.y + p2.y) / 2,
+      zoom: target.value.zoom,
+      x: target.value.x,
+      y: target.value.y,
+      W,
+      H,
+      iw,
+      ih,
+      scale: canvasScale() || 1,
+      rectLeft: rect.left,
+      rectTop: rect.top,
+      beforeDx: before.dx,
+      beforeDy: before.dy,
+      beforeDw: before.dw,
+      beforeDh: before.dh,
+    };
+  }
+
+  function movePinch(): void {
+    if (!pinch || !armedKey || activePointers.size < 2) return;
+    const target = resolve(armedKey);
+    const el = armedEl();
+    if (!target || !el) return;
+    const pts = [...activePointers.values()];
+    const [p1, p2] = [pts[0]!, pts[1]!];
+    const curDist = Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+    const curMidX = (p1.x + p2.x) / 2;
+    const curMidY = (p1.y + p2.y) / 2;
+    const ratio = curDist / pinch.dist;
+    const zoom = quantise(clampTo(pinch.zoom * ratio, target.specs.zoom), target.specs.zoom);
+    const after = frameRect(pinch.iw, pinch.ih, pinch.W, pinch.H, { ...target.value, zoom }, target.fit);
+    const u0 = (pinch.midX - pinch.rectLeft) / pinch.scale;
+    const v0 = (pinch.midY - pinch.rectTop) / pinch.scale;
+    const u1 = (curMidX - pinch.rectLeft) / pinch.scale;
+    const v1 = (curMidY - pinch.rectTop) / pinch.scale;
+    const sxu = (u0 - pinch.beforeDx) / (pinch.beforeDw / pinch.iw);
+    const syv = (v0 - pinch.beforeDy) / (pinch.beforeDh / pinch.ih);
+    const freeX = pinch.W - after.dw;
+    const freeY = pinch.H - after.dh;
+    const next: Partial<Framing> = { zoom };
+    next.x = Math.abs(freeX) > 0.5
+      ? ((u1 - sxu * (after.dw / pinch.iw)) / freeX) * 100
+      : pinch.x + ((u1 - u0) / Math.max(1, pinch.W)) * 100;
+    next.y = Math.abs(freeY) > 0.5
+      ? ((v1 - syv * (after.dh / pinch.ih)) / freeY) * 100
+      : pinch.y + ((v1 - v0) / Math.max(1, pinch.H)) * 100;
+    commit(target, next);
+  }
+
   function beginPan(e: PointerEvent, target: Target, el: HTMLElement): void {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { layer.setPointerCapture(e.pointerId); } catch { /* best effort */ }
+    if (activePointers.size >= 2) {
+      beginPinch(target, el);
+      return;
+    }
     const { W, H, iw, ih } = boxOf(el, target);
     const r = frameRect(iw, ih, W, H, target.value, target.fit);
     panning = true; panPointer = e.pointerId;
@@ -311,11 +418,17 @@ export function setupFramingOverlay({
       pitch: target.value.pitch, yaw: target.value.yaw,
       W, H, dw: r.dw, dh: r.dh, scale: canvasScale() || 1,
     };
-    try { layer.setPointerCapture(e.pointerId); } catch { /* best effort */ }
   }
 
   function movePan(e: PointerEvent): void {
-    if (!panning || !armedKey) return;
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    if (pinch && activePointers.size >= 2) {
+      movePinch();
+      return;
+    }
+    if (!panning || e.pointerId !== panPointer || !armedKey) return;
     const target = resolve(armedKey);
     const el = armedEl();
     if (!target || !el) return;
@@ -399,6 +512,31 @@ export function setupFramingOverlay({
   }
 
   const endGesture = (e: PointerEvent): void => {
+    const hadPointer = activePointers.delete(e.pointerId);
+    if (hadPointer) {
+      try { layer.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+    }
+    if (pinch && activePointers.size < 2) {
+      pinch = null;
+      if (activePointers.size === 1 && armedKey) {
+        const [remainId, pos] = [...activePointers.entries()][0]!;
+        const target = resolve(armedKey);
+        const el = armedEl();
+        if (target && el) {
+          const { W, H, iw, ih } = boxOf(el, target);
+          const r = frameRect(iw, ih, W, H, target.value, target.fit);
+          panning = true;
+          panPointer = remainId;
+          panMode = 'pan';
+          panStart = {
+            cx: pos.x, cy: pos.y,
+            x: target.value.x, y: target.value.y,
+            pitch: target.value.pitch, yaw: target.value.yaw,
+            W, H, dw: r.dw, dh: r.dh, scale: canvasScale() || 1,
+          };
+        }
+      }
+    }
     if (panning && e.pointerId === panPointer) {
       panning = false; panPointer = -1;
       try { layer.releasePointerCapture(e.pointerId); } catch { /* already gone */ }
@@ -482,6 +620,7 @@ export function setupFramingOverlay({
   }
   resetBtn.addEventListener('click', () => { const tg = armedKey ? resolve(armedKey) : null; if (tg) reset(tg); });
   bakeBtn.addEventListener('click', () => { if (armedKey && onBake) void onBake(armedKey); });
+  doneBtn.addEventListener('click', () => disarm());
 
   // Keyboard: the layer is focusable while armed, so nudges never fight the page.
   layer.tabIndex = -1;

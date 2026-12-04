@@ -791,6 +791,15 @@ export function showFmtBar(fc: FcCtx): void {
   fc.fmtbar = document.createElement('div') as FmtBar;
   fc.fmtbar.className = 'fc-fmtbar';
   fc.fmtbar.setAttribute('data-export-hide', '');
+  const isCoarse = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+  const compactFmt = fc.stageEl.dataset.designLayout === 'compact' || isCoarse;
+  if (compactFmt) {
+    fc.fmtbar.classList.add('fc-fmtbar--compact');
+    fc.fmtbar.style.flexWrap = 'nowrap';
+    fc.fmtbar.style.justifyContent = 'flex-start';
+    fc.fmtbar.style.overflowX = 'auto';
+    fc.fmtbar.style.scrollbarWidth = 'none';
+  }
   const refs: FmtRefs = { align: {}, valign: {} };
   // The bar is built as a row of logical GROUPS (type · styles · align · valign ·
   // size · OpenType). Each group is one flex item that never splits internally, so
@@ -801,6 +810,7 @@ export function showFmtBar(fc: FcCtx): void {
   const section = (): HTMLElement => {
     const g = document.createElement('span');
     g.className = 'fc-fmt-group';
+    if (compactFmt) g.style.flexShrink = '0';
     fc.fmtbar!.appendChild(g);
     curGroup = g;
     return g;
@@ -909,24 +919,28 @@ export function showFmtBar(fc: FcCtx): void {
   // formatting" button (T-with-a-slash: strips bold/italic/weight/colour from the
   // selection, keeping paragraph structure). Grouped so the pill and its reset
   // never split across a wrapped row.
+  let typeSection: HTMLElement | null = null;
   if (typeGroup.childElementCount || cfg.textColorField) {
-    const g = section();
-    if (typeGroup.childElementCount) g.appendChild(typeGroup);
+    typeSection = section();
+    if (typeGroup.childElementCount) typeSection.appendChild(typeGroup);
     if (cfg.textColorField)
       refs.clear = mk(t('Reset text formatting'), icon(SVG.resetColor), () =>
         clearFormattingSelection(fc)
       );
   }
   // Character styles - bold / italic / bulleted + numbered lists.
-  section();
+  const styleSection = section();
   refs.b = mk(t('Bold (⌘B)'), '<b>B</b>', () => toggleInline(fc, 'b'));
   refs.i = mk(t('Italic (⌘I)'), '<i class="fc-fmt-serif">I</i>', () => toggleInline(fc, 'i'));
+  const listSection = compactFmt ? section() : styleSection;
+  curGroup = listSection;
   refs.bullet = mk(t('Bulleted list'), icon(SVG.bulletList), () => toggleBullet(fc));
   refs.numbers = mk(t('Numbered list'), '<b class="fc-fmt-number-glyph">1.</b>', () => toggleNumber(fc));
   // How the copy sits in its box: horizontal alignment, then vertical - each its
   // own group so the two icon-runs read apart.
+  let alignSection: HTMLElement | null = null;
   if (cfg.alignField) {
-    section();
+    alignSection = section();
     for (const [v, label, ic] of [
       ['left', 'Align left', SVG.textL],
       ['center', 'Align centre', SVG.textC],
@@ -935,8 +949,9 @@ export function showFmtBar(fc: FcCtx): void {
       refs.align[v] = mk(t(label), icon(ic), () => applyPending(fc, cfg.alignField, v));
     }
   }
+  let valignSection: HTMLElement | null = null;
   if (cfg.valignField) {
-    section();
+    valignSection = section();
     for (const [v, label, ic] of [
       ['top', 'Align to top', SVG.textT],
       ['middle', 'Centre vertically', SVG.textM],
@@ -947,15 +962,17 @@ export function showFmtBar(fc: FcCtx): void {
   }
   // Size steppers - the weight menu moved into the type pill, so this trailing
   // group is just the A− / A+ font-size nudges.
+  let sizeSection: HTMLElement | null = null;
   if (cfg.fontSizeField) {
-    section();
+    sizeSection = section();
     mk(t('Smaller text'), 'A−', () => bumpPendingFont(fc, -6));
     mk(t('Bigger text'), 'A+', () => bumpPendingFont(fc, 6));
   }
   // OpenType features (whole-box, staged): ligatures + stylistic alternates, plus
   // the brand-ligature inserter.
+  let openTypeSection: HTMLElement | null = null;
   if (cfg.ligaturesField || cfg.alternatesField) {
-    section();
+    openTypeSection = section();
     if (cfg.ligaturesField)
       refs.lig = mk(t('Ligatures'), '<span class="fc-fmt-type-glyph">fi</span>', () =>
         toggleBoxBool(fc, cfg.ligaturesField, true)
@@ -972,7 +989,12 @@ export function showFmtBar(fc: FcCtx): void {
       const emo = document.createElement('button');
       emo.type = 'button';
       emo.className = 'fc-cbtn fc-fmt-emoji';
-      emo.setAttribute('data-tip', t('Insert 🦎💚🐧 - turns ligatures on (⌥-click for 🐧💚🦎)'));
+      emo.setAttribute(
+        'data-tip',
+        isCoarse
+          ? t('Insert 🦎💚🐧 - turns ligatures on')
+          : t('Insert 🦎💚🐧 - turns ligatures on (⌥-click for 🐧💚🦎)')
+      );
       emo.setAttribute('aria-label', t('Insert Geeko loves Tux'));
       emo.textContent = '🦎💚🐧';
       emo.addEventListener('pointerdown', (e) => {
@@ -985,6 +1007,43 @@ export function showFmtBar(fc: FcCtx): void {
       });
       curGroup.appendChild(emo);
       refs.emoji = emo;
+    }
+  }
+  if (compactFmt) {
+    // Lead with Bold/Italic, Size, Alignment, Lists, and Colour/Type on compact
+    // or touch viewports; tuck advanced OpenType and vertical alignment behind a
+    // compact disclosure button so core formatting fits in the first row.
+    const primaryOrder = [styleSection, sizeSection, alignSection, listSection, typeSection].filter(
+      (g): g is HTMLElement => g !== null
+    );
+    const advancedGroups = [valignSection, openTypeSection].filter(
+      (g): g is HTMLElement => g !== null
+    );
+    fc.fmtbar.replaceChildren(...primaryOrder);
+    if (advancedGroups.length) {
+      let expanded = false;
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'fc-cbtn fc-fmt-more';
+      moreBtn.textContent = '⋯';
+      moreBtn.setAttribute('data-tip', t('More formatting'));
+      moreBtn.setAttribute('aria-label', t('More formatting'));
+      moreBtn.setAttribute('aria-expanded', 'false');
+      moreBtn.style.flexShrink = '0';
+      moreBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        expanded = !expanded;
+        moreBtn.setAttribute('aria-expanded', String(expanded));
+        moreBtn.classList.toggle('is-on', expanded);
+        for (const g of advancedGroups) g.hidden = !expanded;
+        positionFmtBar(fc);
+      });
+      for (const g of advancedGroups) g.hidden = true;
+      fc.fmtbar.append(moreBtn, ...advancedGroups);
     }
   }
   fc.fmtbar._refs = refs;
