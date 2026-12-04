@@ -7,7 +7,7 @@ import { colorToHexString, parseColor } from './css-color.ts';
 import { brandContext } from './brand-context.ts';
 import { parseTreatedAssetId, stripAssetModifiers } from './photo-treatment.ts';
 import { AUTO_ASSET_MEMBER, parseMemberAssetId } from './asset-modifiers.ts';
-import { allMemberMarkIds } from './brand-members.ts';
+import { allMemberMarkIds, allRelationMarkIds } from './brand-members.ts';
 import { AUTO_ASSET_THEME, parseThemedAssetId } from './icon-theme.ts';
 import { fontStandInNotice } from './font-assets.ts';
 
@@ -118,7 +118,7 @@ export function checkBrandDesign(boxes: unknown, doc: unknown, opts: { theme?: s
   // nearest search and flag every colour in a document, exact brand values included.
   const palette = context.colors.filter(c => { const parsed = parseColor(c.value); return !!parsed && parsed.alpha > 0; });
   const allowedFonts = new Set(context.fonts.flatMap(f => families(f.value)));
-  const allowedAssets = new Set([...context.assets.map(a => a.id), ...allMemberMarkIds(doc)]);
+  const allowedAssets = new Set([...context.assets.map(a => a.id), ...allMemberMarkIds(doc), ...allRelationMarkIds(doc)]);
   const catalogAssets = new Set(Array.isArray(opts.assets) ? opts.assets.filter(id => typeof id === 'string') : []);
   const guestColours = new Set((Array.isArray(opts.guest?.colours) ? opts.guest.colours : []).map(c => { const p = parseColor(String(c)); return p && p.alpha > 0 ? colorToHexString({ ...p, alpha: 1 }).toLowerCase() : ''; }).filter(Boolean));
   const guestAssets = new Set((Array.isArray(opts.guest?.assets) ? opts.guest.assets : []).filter(id => typeof id === 'string'));

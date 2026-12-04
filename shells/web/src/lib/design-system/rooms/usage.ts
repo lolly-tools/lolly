@@ -5,6 +5,7 @@ import { createTokenSet } from '../../../../../../engine/src/tokens.ts';
 import { resolveTokenSelection } from '../../../../../../engine/src/token-selection.ts';
 import { DESIGN_HOUSE_RULE_KINDS } from '../../../../../../engine/src/design-house-rules.ts';
 import { markUseParameters, requiredLineParameters } from '../../../../../../engine/src/communication-rules.ts';
+import { brandMembersOf, memberHeadingLabel } from '../../../../../../engine/src/brand-members.ts';
 
 import { mountModal, type ModalHandle } from '../../../components/modal.ts';
 import { t } from '../../../i18n.ts';
@@ -71,7 +72,7 @@ const isKindRule = (kind: string): boolean => kind === 'required-line' || kind =
 function kindRuleFacts(rule: BrandSystemV1['rules'][number], view: KindsView): string {
   const line = rule.kind === 'required-line' ? requiredLineParameters(rule.parameters) : null;
   const mark = rule.kind === 'mark-use' ? markUseParameters(rule.parameters) : null;
-  if (line) return `<p>${e(t('On: {kinds}', { kinds: kindLabels(line.communications, view).join(', ') }))}</p><p>${e(t('The line: “{text}”', { text: line.text }))}</p><p>${e(t('At least {pt} pt in print and {px} px on screen.', { pt: String(line.minSize.pt), px: String(line.minSize.px) }))}</p>`;
+  if (line) return `<p>${e(t('On: {kinds}', { kinds: kindLabels(line.communications, view).join(', ') }))}</p><p>${e(t('The line: “{text}”', { text: line.text }))}</p>${line.minSize ? `<p>${e(t('At least {pt} pt in print and {px} px on screen.', { pt: String(line.minSize.pt), px: String(line.minSize.px) }))}</p>` : ''}`;
   if (mark) return `<p>${e(t('Only on: {kinds}', { kinds: kindLabels(mark.only, view).join(', ') || t('no kind') }))}</p><ul>${mark.marks.map(id => `<li><code>${e(id)}</code></li>`).join('')}</ul>`;
   return '';
 }
@@ -94,6 +95,44 @@ function kindsHtml(view: KindsView): string {
   }).join('');
   const unlisted = view.unlisted.length ? `<p class="usage-hint usage-kinds-unlisted" data-usage-kinds-unlisted>${e(t('A rule is written for a kind this design system does not list: {ids}', { ids: view.unlisted.join(', ') }))}</p>` : '';
   return `${head}<section class="usage-rules usage-kinds" aria-label="${e(t('Kinds of communication'))}">${rows}</section>${unlisted}`;
+}
+
+const MEMBER_STATE_LABELS: Record<string, string> = {
+  current: 'Current',
+  planned: 'Planned',
+  retired: 'Retired',
+};
+
+/**
+ * The design system's declared members (plan 391 M5, D1), listed beside kinds of
+ * communication. Uses the kind's plural heading when all members share one kind,
+ * else "Members". Nothing is drawn when no members are declared.
+ */
+export function membersHtml(doc: unknown): string {
+  const reading = brandMembersOf(doc);
+  if (reading.state === 'absent' || (reading.state === 'readable' && !reading.members.length)) return '';
+  if (reading.state === 'unreadable') {
+    const head = `<header class="usage-head usage-members-head"><div><h2>${t('Members')}</h2><p>${t('Programmes, products and sub-brands declared by this design system.')}</p></div></header>`;
+    return `${head}<p class="usage-message" data-usage-members-unreadable>${e(t('The members record in this design system could not be read.'))} ${e(reading.problems[0]?.message ?? '')}</p>`;
+  }
+  const heading = memberHeadingLabel(reading.members);
+  const head = `<header class="usage-head usage-members-head"><div><h2>${e(heading)}</h2><p>${t('Declared members of this brand, with their state, colourway, marks and line.')}</p></div></header>`;
+  const rows = reading.members.map(member => {
+    const stateLabel = MEMBER_STATE_LABELS[member.state] ?? member.state;
+    const selectionText = member.selection && Object.keys(member.selection).length
+      ? Object.entries(member.selection).map(([group, choice]) => `${group}: ${choice}`).join(' · ')
+      : '';
+    const marksList = member.marks && Object.keys(member.marks).length
+      ? Object.entries(member.marks).map(([ground, assetId]) => `${ground}: ${assetId}`).join(' · ')
+      : '';
+    const metaBits = [
+      member.kind ? member.kind : '',
+      selectionText,
+      member.state === 'retired' && member.replacedBy ? t('Replaced by {id}', { id: member.replacedBy }) : '',
+    ].filter(Boolean);
+    return `<article class="usage-rule usage-member" data-usage-member="${e(member.id)}"><div class="usage-rule-icon" aria-hidden="true">${icon('palette', { size: 20 })}</div><div class="usage-rule-copy"><h3>${e(member.label)}</h3>${member.line ? `<p>${e(member.line)}</p>` : ''}${metaBits.length ? `<p class="usage-hint">${e(metaBits.join(' · '))}</p>` : ''}${marksList ? `<p class="usage-hint"><code>${e(marksList)}</code></p>` : ''}</div><div class="usage-rule-meta"><span class="usage-badge" data-member-state="${e(member.state)}">${e(t(stateLabel))}</span></div></article>`;
+  }).join('');
+  return `${head}<section class="usage-rules usage-members" aria-label="${e(heading)}">${rows}</section>`;
 }
 
 export function mountUsageRoom(el: HTMLElement, opts: { host: UsageHost; readonly?: boolean; studio?: StudioState; changed?(): void }) {
@@ -146,7 +185,7 @@ export function mountUsageRoom(el: HTMLElement, opts: { host: UsageHost; readonl
         const forKinds = isKindRule(rule.kind) ? kindLabels(ruleKinds(rule), kinds).join(', ') : '';
         const scope = forKinds || rule.scope?.tools?.map(id => id === 'design' ? t('Design') : EXAMPLE_LABELS[id as BrandExample] ?? id).join(', ') || t('Any tool');
         return `<article class="usage-rule"><div class="usage-rule-icon" aria-hidden="true">${icon(rule.kind === 'font-choices' ? 'font' : rule.kind === 'color-choices' ? 'palette' : 'document', { size: 20 })}</div><div class="usage-rule-copy">${groupFor(rule.id) ? `<p class="start-eyebrow">${e(groupFor(rule.id))}</p>` : ''}<h3>${e(rule.label)}</h3><p>${e(names.join(' · ') || (houseRule ? houseRuleLabel(rule.kind) : t(RULE_LABELS[rule.kind] ?? rule.kind)))}</p><p class="usage-hint">${e(scope)} · ${e(rule.scope?.modes?.join(', ') || t('Every mode'))} · ${e(rule.scope?.outputs?.join(', ').toUpperCase() || t('Any format'))}</p><details class="usage-details"><summary>${t('Rule details')}</summary><p>${e(rule.description ?? '')}</p><p>${e(t(supported ? rule.kind === 'color-choices' ? 'This role sets the poster heading colour, slide accent line or chart palette seed, according to the selected example. Other colours are outside this rule.' : rule.kind === 'font-choices' ? 'The text uses a font family from this role. Font files and glyph coverage are checked separately.' : rule.kind === 'fixed-artwork' ? 'This artwork is included in the example and has no editable input in the reusable poster.' : 'The text field must fit the saved length limit. Visual fit is checked separately.' : isKindRule(rule.kind) ? 'Lolly checks this rule on a piece that states its kind, in Design’s export checks and in lolly check. The examples below are not checked against this rule.' : houseRule ? 'Design checks this rule layer by layer in its export checks, and lolly check does the same for a saved document. The examples below are not checked against this rule.' : 'This rule is retained as supplied. This build has no checker for it.'))}</p><ul>${rule.roleIds.flatMap(id => system.roles.find(role => role.id === id)?.resources ?? []).map(ref => `<li><code>${e(ref.type === 'token' ? ref.path : ref.id)}</code></li>`).join('')}</ul>${rule.kind === 'text-length' ? `<p>${t('Maximum')}: ${e(String(rule.parameters.max))} · ${e(String(rule.parameters.slot))}</p>` : ''}${isKindRule(rule.kind) ? kindRuleFacts(rule, kinds) : ''}<p>${e(rule.origin.kind === 'manual' ? t('Recorded by {name}', { name: rule.origin.author }) : `${rule.origin.reference}${rule.origin.locator ? ` · ${rule.origin.locator}` : ''}`)}</p>${rule.review.state === 'approved' ? `<p>${e(t('Approved by {name}', { name: rule.review.authority }))}</p>` : ''}${!opts.readonly ? `<button class="btn btn--sm" type="button" data-remove="${e(rule.id)}">${t('Remove rule')}</button>` : ''}</details></div><div class="usage-rule-meta">${houseRule ? `<span class="usage-badge" data-checker="design">${t('Checked in Design')}</span>` : ''}<span class="usage-badge">${t(!supported && !houseRule ? 'Unchecked' : rule.review.state === 'draft' ? 'Draft rule' : rule.requirement === 'required' ? 'Required' : 'Advisory')}</span>${!opts.readonly && editable ? `<button class="btn btn--sm" type="button" data-edit="${e(rule.id)}">${t('Edit')}</button>` : ''}</div></article>`;
-      }).join('') : `<div class="usage-empty">${icon('document', { size: 28 })}<h3>${t(opts.readonly ? 'No rules published yet' : 'Start with one useful rule')}</h3><p>${t(opts.readonly ? 'The examples below use this design system’s current tokens. Published rules will appear here when the source includes them.' : 'A named colour choice, a font, fixed artwork or a text limit. You choose the terminology and the example it applies to.')}</p>${!opts.readonly ? `<button class="btn btn--primary" type="button" data-add>${t('Add your first rule')}</button>` : ''}</div>`}</section>${kindsHtml(kinds)}
+      }).join('') : `<div class="usage-empty">${icon('document', { size: 28 })}<h3>${t(opts.readonly ? 'No rules published yet' : 'Start with one useful rule')}</h3><p>${t(opts.readonly ? 'The examples below use this design system’s current tokens. Published rules will appear here when the source includes them.' : 'A named colour choice, a font, fixed artwork or a text limit. You choose the terminology and the example it applies to.')}</p>${!opts.readonly ? `<button class="btn btn--primary" type="button" data-add>${t('Add your first rule')}</button>` : ''}</div>`}</section>${kindsHtml(kinds)}${membersHtml(doc)}
       <section class="usage-proof"><header class="usage-head"><div><h2>${t('Try your design system in use')}</h2><p>${t('Render four examples from this revision. Checks apply to these PNGs and their source facts only.')}</p></div><button type="button" class="btn" data-run>${t('Render & check examples')}</button></header>
       <div class="usage-proof-controls">${themes.length ? `<label>${t('Mode')}<select class="field-select" data-mode><option value="">${defaultMode ? e(t('{mode} (default)', { mode: modeLabel(defaultMode) })) : t('Default')}</option>${themes.map(theme => `<option value="${e(theme.name)}"${mode === theme.name ? ' selected' : ''}>${e(modeLabel(theme.name))}</option>`).join('')}</select></label>` : ''}<details class="usage-details"><summary>${t('Try your own text')}</summary><div class="usage-sample-fields"><label>${t('Heading')}<input class="field-input" data-text="heading" maxlength="1000" value="${e(text.heading)}"></label><label>${t('Supporting text')}<textarea class="field-input" data-text="body" maxlength="4000" rows="2">${e(text.body)}</textarea></label><label>${t('Content slide text')}<textarea class="field-input" data-text="dense" maxlength="10000" rows="5">${e(text.dense)}</textarea></label></div></details></div><p data-usage-status class="usage-message" role="status" aria-live="polite">${t('Examples are local. Nothing is published or approved by running a check.')}</p><div class="usage-examples" data-examples></div></section>`;
     paintExamples();

@@ -10,9 +10,11 @@ const ids = (value: unknown, empty = false): value is string[] => Array.isArray(
 
 export interface RequiredLineParameters {
   communications: string[];
-  line: string;
+  line?: string;
   text: string;
-  minSize: { px: number; pt: number };
+  minSize?: { px: number; pt: number };
+  relation?: string;
+  markRequired?: boolean;
 }
 export interface MarkUseParameters { marks: string[]; only: string[] }
 export interface CompanionParameters {
@@ -29,11 +31,18 @@ export interface ElementLimitParameters {
 }
 
 export function requiredLineParameters(value: unknown): RequiredLineParameters | null {
-  if (!record(value) || Object.keys(value).some(key => !['communications', 'line', 'text', 'minSize', 'quote'].includes(key))
-    || !ids(value.communications) || !id(value.line) || typeof value.text !== 'string' || !value.text.trim()
-    || [...value.text].length > 500 || !record(value.minSize)
-    || Object.keys(value.minSize).some(key => !['px', 'pt'].includes(key))
-    || ![value.minSize.px, value.minSize.pt].every(n => typeof n === 'number' && Number.isFinite(n) && n > 0)
+  if (!record(value) || Object.keys(value).some(key => !['communications', 'line', 'text', 'minSize', 'quote', 'relation', 'markRequired'].includes(key))
+    || !ids(value.communications) || typeof value.text !== 'string' || !value.text.trim()
+    || [...value.text].length > 500
+    || (value.relation !== undefined && !id(value.relation))
+    || (value.markRequired !== undefined && typeof value.markRequired !== 'boolean')
+    || (value.markRequired === true && value.relation === undefined)
+    || (value.line !== undefined ? !id(value.line) : value.relation === undefined)
+    || (value.minSize !== undefined
+      ? (!record(value.minSize)
+        || Object.keys(value.minSize).some(key => !['px', 'pt'].includes(key))
+        || ![value.minSize.px, value.minSize.pt].every(n => typeof n === 'number' && Number.isFinite(n) && n > 0))
+      : value.relation === undefined)
     || value.quote !== undefined && typeof value.quote !== 'string') return null;
   const rest = value.text.replace(/\{[a-zA-Z][a-zA-Z0-9_-]*\}/g, '');
   if (/[{}]/.test(rest)) return null;

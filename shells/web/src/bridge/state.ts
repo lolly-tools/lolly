@@ -129,6 +129,7 @@ export type StateListEntry = StateEntry & {
   openedAt?: string;
   savedAt?: string;
   designSystem?: { id: string; label: string };
+  member?: string;
 };
 
 /** The web shell's state surface: HostV1's StateAPI plus shell extensions. */
@@ -243,6 +244,7 @@ function entryOfRecord(r: StateRecord): StateListEntry {
     // opens, so a caption reads "Last opened" only where one was recorded.
     ...(r.openedAt ? { openedAt: r.openedAt } : {}),
     ...(r.designSystem ? { designSystem: r.designSystem } : {}),
+    ...(typeof r.data?.__member === 'string' && r.data.__member.trim() ? { member: r.data.__member.trim() } : {}),
   };
 }
 

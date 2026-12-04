@@ -177,6 +177,8 @@ Appended brands in the wild: Broadcom and Meta.
 
 An export drawn from a published version records that version, and *Recreate with these settings* in [Lolly Verify](/#/verify) reopens the tool in the same version. A link you write with `designv` draws in that version on a device that holds the version; Lolly never writes `designv` into a share link ([Reserved URL parameters](/info/url-parameters.html#design-system-language-and-emoji)).
 
+For a parent, endorser, funder or partner that appears across many pieces, declare a `relations` entry under `$extensions["com.suse.lolly"]` with its marks, allowed grounds (named surfaces or six-digit hex colours), acknowledgement line and placement. A `required-line` rule can set `relation` and `markRequired: true` so `lolly check` reports when the relation's mark is missing or placed on a ground outside its allowed list.
+
 **Not yet:** Lolly does not generate an endorsement lockup from the two marks, and a design system cannot carry the date an endorsement ends. **Until then:** the version's name records the period, and replacing the custom mark ends the endorsement for new work.
 
 ### Apparent
@@ -282,6 +284,7 @@ A holiday skin, a launch, a yearly conference theme: an overlay on the core for 
 - Publish a **version** to keep a record of the design system as it was.
 - Publish a [brand page](/info/brand-page.html) to show each colourway, in light and dark, at one address. Publish again when the colourways change.
 - An export records the colourway or the campaign option that drew the file.
+- When programmes, products, distributions or campaigns each carry their own colourway, marks, line and lifecycle state (`current`, `planned` or `retired`), declare them in `$extensions["com.suse.lolly"].members`. A piece states its member once (`$member`, `--member=<id>`, or the **Design system** section in a tool), its colourway and `?member=auto` mark follow automatically, **Rules** lists the declared members, **Projects** badges saved pieces with their member, and `lolly run logo-wall --logos-from=members` builds a family strip from the record.
 
 **Not yet:** nothing applies the window to new work or schedules a campaign. **Until then:** when a seasonal colourway starts, the people working on the season take the colourway as their own in **Settings → Appearance**, so their new work starts in the season's colours, and choose their usual colourway again when the season ends.
 

@@ -36,7 +36,7 @@
  * Pure and synchronous: rows in, rows out.
  */
 import { communicationIssues, readCommunication } from './communications.ts';
-import { findBrandMember, memberIssues, readMember, resolveMemberPlaceholders } from './brand-members.ts';
+import { applyDesignRelation, findBrandMember, memberIssues, readMember, resolveMemberPlaceholders } from './brand-members.ts';
 import type { DesignInputV1, DesignTextRecipeV1 } from '@lolly-tools/core/design-tool-v1';
 import { lowerDesignFields, lowerDesignToolFields, type DesignFieldBinding } from './design-authoring-fields.ts';
 import type { DesignTextStyleV1 } from '@lolly-tools/core';
@@ -98,7 +98,7 @@ const PATH_KEYS = ['$points', '$d', '$closed', '$curve', '$tension'] as const;
 const PATCH_KEYS: ReadonlySet<string> = new Set(['$in', '$style', ...PATH_KEYS, '$tint']);
 const MACRO_KEYS = ['$stack', '$grid', '$table'] as const;
 type MacroKey = (typeof MACRO_KEYS)[number];
-const DOC_KEYS = ['$styles', '$theme', '$themes', '$fields', '$communication', '$member'] as const;
+const DOC_KEYS = ['$styles', '$theme', '$themes', '$fields', '$communication', '$member', '$relation'] as const;
 /** The Design row fields a colour reference may be written into. */
 const COLOUR_FIELDS = ['bg', 'fg', 'stroke', 'shadowColor'] as const;
 /** The order a text colour's brief slot is looked for when it is linked (plan 291 W4). */
@@ -976,7 +976,7 @@ export function expandDesignAuthoring(rows: readonly unknown[], opts: DesignAuth
  */
 export function expandDesignAuthoringDocument(
   doc: unknown,
-  opts: Omit<DesignAuthoringOptions, 'styles' | 'theme'> & { styles?: Record<string, DesignTextStyleV1>; theme?: string; fields?: Record<string, unknown>; member?: string | null } = {},
+  opts: Omit<DesignAuthoringOptions, 'styles' | 'theme'> & { styles?: Record<string, DesignTextStyleV1>; theme?: string; fields?: Record<string, unknown>; member?: string | null; relation?: string | null; relationKit?: unknown } = {},
 ): { values: Record<string, unknown>; rows: Record<string, unknown>[]; notes: DesignAuthoringNote[]; expanded: boolean; inputs: DesignInputV1[]; recipes: DesignTextRecipeV1[]; fieldValues?: Record<string, unknown> } {
   if (Array.isArray(doc)) {
     const r = expandDesignAuthoring(doc, { ...opts, pointer: opts.pointer ?? '' });
@@ -1066,6 +1066,7 @@ export function expandDesignAuthoringDocument(
       }
     } else r.notes.push({ path: memberPtr, code: 'member.unchecked', message: 'The brand member could not be checked: no design system token document was supplied.' });
   }
+  applyDesignRelation(holder, doc, fields.rows, values, r.notes, { at, brief: opts.brief, relation: opts.relation, relationKit: opts.relationKit });
   if (fields.textDocument) values.textDocument = fields.textDocument;
   const fieldValues = fields.inputs.length
     ? Object.fromEntries(fields.inputs.map(field => [field.input.id, opts.fields && Object.hasOwn(opts.fields, field.input.id) ? opts.fields[field.input.id] : field.input.default]))

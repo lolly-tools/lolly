@@ -667,10 +667,27 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
   // A workspace template that keeps its colourway and mode offers neither, with no
   // note: what cannot change is simply not offered (lib/workspace-templates.ts).
   let kitLineVisible = (): boolean => false;
+  let memberLineVisible = (): boolean => false;
   const themeSection: { refresh?(): void; destroy(): void } = tview.templateFixedTheme ? { destroy: () => {} } : mountThemeSection({ root: viewEl, controller: documentTheme,
     after: (tview.tool.manifest.render as { themeChoicesAfter?: string } | undefined)?.themeChoicesAfter,
-    extraVisible: () => kitLineVisible() });
+    extraVisible: () => kitLineVisible() || memberLineVisible() });
   tview.mountLifecycle.add('document theme', () => { stopUsage(); themeSection.destroy(); documentTheme.dispose(); });
+  if (!tview.templateFixedTheme) {
+    void import('./member-line.ts').then(({ mountMemberLine }) => {
+      if (!viewEl.isConnected) return;
+      const memberLine = mountMemberLine({
+        root: viewEl,
+        host: tview.host,
+        runtime,
+        documentTheme,
+        markDirty: () => { tview.session.markUserDirty(); tview.session.syncUrl(); },
+        refreshSection: () => themeSection.refresh?.(),
+      });
+      memberLineVisible = () => memberLine.visible();
+      themeSection.refresh?.();
+      tview.mountLifecycle.add('brand member', () => memberLine.destroy());
+    });
+  }
   // The partner kit this piece carries as a guest (plans/82 M8): its line heads the Design
   // system section for a programme member only. The line and the kit reader load only when
   // the piece opened with a kit or the person's company has one (views/tool/partner-kit-line.ts).

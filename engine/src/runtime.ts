@@ -360,6 +360,8 @@ export interface Runtime {
   readonly member?: string;
   /** Warnings about the stated member, without changing or refusing the piece. */
   readonly memberIssues: readonly BrandMemberIssue[];
+  /** Change the active brand member at runtime (plan 391 M5). */
+  setMember?(member: string | null | undefined): void;
   /**
    * Requested theme choices this tool's manifest `tokenAxes` overrode (plans/319):
    * a link or a caller asked for, say, a colourway the tool ignores, and the tool
@@ -710,7 +712,7 @@ export async function createRuntime(
   } = {},
 ): Promise<Runtime> {
   const communication = readCommunication(opts.communication) ?? savedCommunication(initialState);
-  const member = readMember(opts.member) ?? savedMember(initialState);
+  let currentMember = readMember(opts.member) ?? savedMember(initialState);
   // The stated kind, member and tool defaults all read the token document. A mount reads it once.
   let tokenSnapshotOnce: ReturnType<NonNullable<NonNullable<HostV1['tokens']>['snapshot']>> | undefined;
   const tokenSnapshot = () => (tokenSnapshotOnce ??= host.tokens!.snapshot!());
@@ -728,12 +730,12 @@ export async function createRuntime(
   }
   let tokenSelection = opts.tokenSelection ?? parseTokenSelection(initialState.__tokenSelection ? JSON.stringify(initialState.__tokenSelection) : null);
   let statedMemberIssues: BrandMemberIssue[] = [];
-  if (member) {
+  if (currentMember) {
     if (host.tokens?.snapshot) {
       try {
         const snapshot = await tokenSnapshot();
-        statedMemberIssues = memberIssues(snapshot.document, member);
-        tokenSelection = memberEffectiveSelection(snapshot.document, member, tokenSelection).selection;
+        statedMemberIssues = memberIssues(snapshot.document, currentMember);
+        tokenSelection = memberEffectiveSelection(snapshot.document, currentMember, tokenSelection).selection;
       } catch {
         statedMemberIssues = [{ code: 'member.unchecked', severity: 'warning', message: 'The brand member could not be checked against the design system.' }];
       }
@@ -766,8 +768,8 @@ export async function createRuntime(
   let writeTokenSet: TokenSet | undefined;
   const keepWriteTokens = (generation: number) => (set: TokenSet | undefined) => { if (generation === themeGeneration) writeTokenSet = set; };
   if (unscopedHost.tokens) host = { ...host, tokens: liveTokenScope(unscopedHost.tokens, () => scopedTokens!) };
-  else if (member) host = { ...host };
-  if (member) surfaceMembers.set(host, member);
+  else if (currentMember) host = { ...host };
+  if (currentMember) surfaceMembers.set(host, currentMember);
   // Photo looks (plan 291 W7): every asset read carries the live theme choice, so a look
   // with theme variants bakes the variant of the active theme, and a setTokenSelection
   // re-resolve re-bakes exactly the looks that have one.
@@ -1678,8 +1680,23 @@ export async function createRuntime(
   return {
     get communication() { return communication ?? undefined; },
     get communicationIssues() { return statedKindIssues.map(issue => ({ ...issue })); },
-    get member() { return member ?? undefined; },
+    get member() { return currentMember ?? undefined; },
     get memberIssues() { return statedMemberIssues.map(issue => ({ ...issue })); },
+    setMember(next: string | null | undefined) {
+      const clean = readMember(next);
+      if (clean === currentMember) return;
+      currentMember = clean;
+      if (clean) surfaceMembers.set(host, clean);
+      else surfaceMembers.delete(host);
+      if (clean && tokenSnapshotOnce) {
+        void tokenSnapshotOnce.then(snap => {
+          if (currentMember === clean) statedMemberIssues = memberIssues(snap.document, clean);
+        }).catch(() => {});
+      } else {
+        statedMemberIssues = [];
+      }
+      emit();
+    },
     get tokenSelection() { return tokenSelection ? structuredClone(tokenSelection) : undefined; },
     get ignoredTokenChoices() { return ignoredTokenChoices.map(choice => ({ ...choice })); },
     getModel: () => model,

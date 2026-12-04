@@ -29,7 +29,7 @@ import { TOKEN_EXT } from './token-ext.ts';
 import { parseColor, parseColorToSrgb8 } from './css-color.ts';
 import { stripAssetModifiers } from './photo-treatment.ts';
 import { AUTO_ASSET_MEMBER, parseMemberAssetId } from './asset-modifiers.ts';
-import { checkMemberRules, findBrandMember, readMember } from './brand-members.ts';
+import { brandRelationsOf, checkMemberRules, checkRelationMarkGrounds, findBrandMember, findBrandRelation, groundMatchesAllowed, readMember } from './brand-members.ts';
 import { AUTO_ASSET_THEME, parseThemedAssetId } from './icon-theme.ts';
 import { buildSurfaceVariantTable, designModeOf, groundUnderDesignLayer, logoRuleInMode, logoSurfaceLists, pickSurfaceVariant, surfaceColourResolver, type SurfaceVariantTableV1 } from './surface-variant.ts';
 import { parseDesignText } from './design-text.ts';
@@ -446,12 +446,15 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
 
     if (rule.kind === 'required-line' || rule.kind === 'mark-use') {
       const communication = readCommunication(opts.communication);
-      if (!communication) continue;
+      const wildcardRelationRule = rule.kind === 'required-line'
+        && Array.isArray(p.communications) && p.communications.includes('*')
+        && typeof p.relation === 'string';
+      if (!communication && !wildcardRelationRule) continue;
       if (rule.kind === 'mark-use') {
         const params = markUseParameters(p);
         if (!params) { unknown.push(rule.id); continue; }
         checked++;
-        if (params.only.includes(communication)) continue;
+        if (communication && params.only.includes(communication)) continue;
         for (const { row } of layers) {
           const raw = valueText(row.image) || (record(row.image) && typeof row.image.id === 'string' ? row.image.id : '');
           const resolved = aliasPath(raw) ? layout.tokens.resolve(aliasPath(raw)!) : raw;
@@ -463,17 +466,27 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
       }
       const params = requiredLineParameters(p);
       if (!params) { unknown.push(rule.id); continue; }
-      if (!params.communications.includes(communication)) continue;
-      const peers = rules.filter(candidate => candidate.kind === 'required-line'
-        && requiredLineParameters(candidate.parameters)?.communications.includes(communication));
-      if (peers.length > 16 || peers.filter(candidate => candidate.parameters.line === params.line).length > 1) {
+      const commMatches = params.communications.includes('*') || (!!communication && params.communications.includes(communication));
+      if (!commMatches) continue;
+      const lineKey = params.line ?? params.relation ?? '';
+      const peers = rules.filter(candidate => {
+        if (candidate.kind !== 'required-line') return false;
+        const cp = requiredLineParameters(candidate.parameters);
+        return !!cp && (cp.communications.includes('*') || (!!communication && cp.communications.includes(communication)));
+      });
+      if (peers.length > 16 || (params.line && peers.filter(candidate => candidate.parameters.line === params.line).length > 1)) {
+        unknown.push(rule.id); continue;
+      }
+      const rel = params.markRequired && params.relation ? findBrandRelation(doc, params.relation) : null;
+      if (params.markRequired && !rel?.marks?.length) {
         unknown.push(rule.id); continue;
       }
       checked++;
       const frames = [...layout.frames.values()].filter(frame => !layout.hidden(frame));
       const boards: Row[] = layout.frames.size ? frames : [{ id: '', kind: 'frame' }];
+      const relationMarkIds = rel ? new Set((rel.marks ?? []).map(m => stripAssetModifiers(m.asset.trim())).filter(Boolean)) : null;
       for (const frame of boards) {
-        const candidates = texts.filter(({ row }) => row.line === params.line && (artboardOf(row) ?? '') === frame.id);
+        const candidates = texts.filter(({ row }) => (!params.line || row.line === params.line) && (artboardOf(row) ?? '') === frame.id);
         let fits = false;
         let unread = false;
         for (const { row } of candidates) {
@@ -482,11 +495,13 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
           const drawn = row.plainText === true || row.plainText === 'true' ? textOf(row)
             : parseDesignText(textOf(row)).map(line => line.runs.map(run => run.text).join('')).join('\n');
           if (normaliseRequiredLine(drawn) !== expected || num(row.opacity, 1) <= 0) continue;
-          const measure = opts.textMeasurements?.get(String(row.id));
-          if (opts.textMeasurements && !measure) { unread = true; continue; }
-          const size = measure?.size ?? Math.max(1, Math.round(num(row.fontSize, 48)));
-          const physical = ['mm', 'cm', 'in', 'pt'].includes(opts.documentUnit ?? 'px');
-          if ((physical ? size * 72 / 96 < params.minSize.pt : size < params.minSize.px) || measure?.clipped) continue;
+          if (params.minSize) {
+            const measure = opts.textMeasurements?.get(String(row.id));
+            if (opts.textMeasurements && !measure) { unread = true; continue; }
+            const size = measure?.size ?? Math.max(1, Math.round(num(row.fontSize, 48)));
+            const physical = ['mm', 'cm', 'in', 'pt'].includes(opts.documentUnit ?? 'px');
+            if ((physical ? size * 72 / 96 < params.minSize.pt : size < params.minSize.px) || measure?.clipped) continue;
+          }
           const x = Math.round(num(row.x, 0)), y = Math.round(num(row.y, 0)), w = Math.round(num(row.w, 0)), h = Math.round(num(row.h, 0));
           if (w <= 0 || h <= 0 || frame.id && (x < Math.round(num(frame.x, 0)) || y < Math.round(num(frame.y, 0))
             || x + w > Math.round(num(frame.x, 0)) + Math.round(num(frame.w, 0)) || y + h > Math.round(num(frame.y, 0)) + Math.round(num(frame.h, 0)))) continue;
@@ -496,8 +511,29 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
         if (!fits) {
           if (unread) { if (!unknown.includes(rule.id)) unknown.push(rule.id); }
           else findings.push({ ruleId: rule.id, kind: rule.kind, layerId: String(frame.id),
-            ...(frame.id ? { artboardId: String(frame.id), value: `${num(frame.w, 0)}x${num(frame.h, 0)} CSS px` } : {}), field: 'line', expected: params.line,
+            ...(frame.id ? { artboardId: String(frame.id), value: `${num(frame.w, 0)}x${num(frame.h, 0)} CSS px` } : {}), field: 'line', expected: lineKey,
             message: requiredLineMessage(rule), requirement: 'required' });
+        }
+        if (relationMarkIds && rel) {
+          const hasMark = layers.some(({ row }) => {
+            if ((artboardOf(row) ?? '') !== frame.id || num(row.opacity, 1) <= 0) return false;
+            const raw = valueText(row.image) || (record(row.image) && typeof row.image.id === 'string' ? row.image.id : '');
+            if (!raw) return false;
+            const resolved = aliasPath(raw) ? layout.tokens.resolve(aliasPath(raw)!) : raw;
+            return typeof resolved === 'string' && relationMarkIds.has(stripAssetModifiers(resolved));
+          });
+          if (!hasMark) {
+            findings.push({
+              ruleId: rule.id,
+              kind: rule.kind,
+              layerId: String(frame.id),
+              ...(frame.id ? { artboardId: String(frame.id) } : {}),
+              field: 'mark',
+              expected: [...relationMarkIds].join(', '),
+              message: `${rule.label.replace(/[.]$/, '')}. Missing ${rel.label} mark.`,
+              requirement,
+            });
+          }
         }
       }
     } else if (rule.kind === 'text-weight') {
@@ -625,8 +661,12 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
       const light = lists.light.length ? lists.light : fromCatalog(['onLight', 'monoOnLight']);
       const dark = lists.dark.length ? lists.dark : fromCatalog(['onDark', 'monoOnDark']);
       const photo = lists.photo.length ? lists.photo : dark;
-      const keptOff = (id: string, ground: string | null): boolean => !!ground && lists.never.some((n) => n.id === id && n.on.includes(ground));
-      const all = new Set([...light, ...dark, ...photo]);
+      const keptOff = (id: string, ground: { surface: 'light' | 'dark' | 'photo'; colour: string | null }): boolean => {
+        if (ground.colour && lists.never.some((n) => n.id === id && n.on.includes(ground.colour!))) return true;
+        const restricted = lists.grounds.find((g) => g.id === id);
+        return !!restricted && !groundMatchesAllowed(ground, restricted.on);
+      };
+      const all = new Set([...light, ...dark, ...photo, ...lists.grounds.map((g) => g.id)]);
       if (!all.size) { unknown.push(rule.id); continue; }
       checked++;
       // The surface is the one the runtime's surface-aware pick reads (plan 291 W4),
@@ -662,8 +702,22 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
           if (pick) id = stripAssetModifiers(pick);
         }
         const listed = kind === 'photo' ? photo : kind === 'dark' ? dark : light;
-        // A mark the rule keeps off this ground is not allowed on it, and the others are offered.
-        const allowed = listed.filter((other) => !keptOff(other, ground.colour));
+        const restricted = lists.grounds.find((g) => g.id === id);
+        if (restricted && !groundMatchesAllowed(ground, restricted.on)) {
+          const fallbackChoices = listed.filter((other) => !keptOff(other, ground));
+          const choices = [...new Set(fallbackChoices.map(logoName))];
+          const groundDesc = kind === 'photo' ? 'a photograph' : ground.colour ? `${ground.colour} (${kind})` : `a ${kind} surface`;
+          add(
+            row,
+            'image',
+            id,
+            fallbackChoices.length ? list(fallbackChoices) : list(restricted.on),
+            `The logo ${logoName(id)} sits on ${groundDesc}, outside its allowed grounds (${list(restricted.on)}).${choices.length ? ` Use ${orList(choices)}.` : ''}`,
+          );
+          continue;
+        }
+        // A mark the rule keeps off this ground is not allowed on that surface, and the others are offered.
+        const allowed = listed.filter((other) => !keptOff(other, ground));
         if (listed.length && allowed.length && !allowed.includes(id)) {
           const choices = [...new Set(allowed.map(logoName))];
           add(row, 'image', id, list(allowed), `The logo ${logoName(id)} sits on a ${kind === 'photo' ? 'photograph' : `${kind} surface`}; use ${orList(choices)}.`);
@@ -680,6 +734,15 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
       theme: opts.theme,
       selection: opts.selection,
       asOf: opts.asOf,
+    }));
+  }
+  const relationsReading = brandRelationsOf(doc);
+  if (relationsReading.state === 'readable' && relationsReading.relations.length > 0) {
+    checked++;
+    findings.push(...checkRelationMarkGrounds(boxes, doc, {
+      theme: opts.theme,
+      selection: opts.selection,
+      background: opts.background,
     }));
   }
   return { findings, checked, unknown };
