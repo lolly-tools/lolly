@@ -322,7 +322,7 @@ export function zonePressHeld(fc: FcCtx): boolean {
   return pending.has(fc);
 }
 /** End a held press without a transform or a click: Escape, another press, a cancel. */
-function dropPress(fc: FcCtx): void {
+export function dropPress(fc: FcCtx): void {
   const p = takePress(fc);
   if (p) releaseCapture(fc, p.press.pointerId);
 }
@@ -399,7 +399,7 @@ function zonePressUp(fc: FcCtx, e: PointerEvent): void {
 function tapToStage(fc: FcCtx, press: PointerEvent): void {
   // From the stage's own realm, as pinch.ts builds `fc-touch-handoff`.
   const Ev = (fc.stageEl.ownerDocument?.defaultView?.CustomEvent ?? CustomEvent) as typeof CustomEvent;
-  fc.stageEl.dispatchEvent(new Ev('fc-touch-tap', { detail: { at: press.timeStamp } }));
+  fc.stageEl.dispatchEvent(new Ev('fc-touch-tap', { detail: { at: press.timeStamp, x: press.clientX, y: press.clientY } }));
 }
 
 // ── Cursors ──────────────────────────────────────────────────────────────────
@@ -628,6 +628,7 @@ export function wireZones(fc: FcCtx): () => void {
     hovers.delete(fc);
     shapes.delete(fc);
     dropPress(fc);
+    fc.gestures?.clearTouchHold?.();
     setCursor(fc, null, false);
     fc.grabZones.hideWash();
     kinds.delete(fc);
@@ -638,6 +639,7 @@ export function wireZones(fc: FcCtx): () => void {
 export function zonesOps(fc: FcCtx) {
   return {
     press: bindOp(fc, pressZone),
+    dropPress: bindOp(fc, dropPress),
     held: bindOp(fc, zonePressHeld),
     moveBand: bindOp(fc, moveBandAt),
     handlePress: bindOp(fc, handleZonePress),

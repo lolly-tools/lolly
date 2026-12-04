@@ -100,6 +100,13 @@ export function cancelGesture(fc: FcCtx): void {
   endGesture(fc); fc.chromeSync.renderChrome();
 }
 export function onDblClick(fc: FcCtx, e: MouseEvent): void {
+  const touchState = touchStates.get(fc);
+  if (touchState?.lastTouchEditWall) {
+    const elapsed = e.timeStamp > 0 && touchState.lastTouchEditEventTs > 0
+      ? e.timeStamp - touchState.lastTouchEditEventTs
+      : Date.now() - touchState.lastTouchEditWall;
+    if (elapsed >= 0 && elapsed <= TOUCH_DBL_GUARD_MS) return;
+  }
   const { cfg, vectorCfg } = fc;
   // A double-click ends an open pen path - the polyline-ending gesture every tool with a
   // multi-click primitive uses - and it never falls through to a text edit, because there
@@ -147,13 +154,227 @@ export function onDblClick(fc: FcCtx, e: MouseEvent): void {
   fc.textEdit.startTextEdit(fc.select.idOf(boxes[hit], hit), { point: { x: e.clientX, y: e.clientY } });
 } // menu already opened for this touch sequence
 
+const TOUCH_HOLD_MS = 460;
+const TOUCH_HOLD_SLOP = 10;
+const TOUCH_TAP_MAX_MS = 300;
+const TOUCH_DBL_TAP_MS = 300;
+const TOUCH_DBL_TAP_DIST = 28;
+const TOUCH_DBL_GUARD_MS = 350;
+const TOUCH_CLICK_SWALLOW_MS = 600;
+const STAGE_TOUCH_IGNORE = 'button,input,select,textarea,.tl-panel,.dr-panel,.dr-toolbar,.fc-pop,.fc-popover';
+const TOUCH_HOLD_IGNORE = `${STAGE_TOUCH_IGNORE},.fc-text-edit,[contenteditable="true"]`;
+
+interface TouchGestureState {
+  holdTimer: ReturnType<typeof setTimeout> | null;
+  holdPointerId: number | null;
+  holdCtxOff: (() => void) | null;
+  holdConsumedId: number | null;
+  clickSwallowOff: (() => void) | null;
+  clickSwallowTimer: ReturnType<typeof setTimeout> | null;
+  singlePointerId: number | null;
+  singleDownAt: number;
+  hadMultiTouch: boolean;
+  lastTap: { boxId: string; x: number; y: number; at: number } | null;
+  lastTouchEditEventTs: number;
+  lastTouchEditWall: number;
+}
+
+const touchStates = new WeakMap<FcCtx, TouchGestureState>();
+
+function touchStateOf(fc: FcCtx): TouchGestureState {
+  let state = touchStates.get(fc);
+  if (!state) {
+    state = {
+      holdTimer: null,
+      holdPointerId: null,
+      holdCtxOff: null,
+      holdConsumedId: null,
+      clickSwallowOff: null,
+      clickSwallowTimer: null,
+      singlePointerId: null,
+      singleDownAt: 0,
+      hadMultiTouch: false,
+      lastTap: null,
+      lastTouchEditEventTs: 0,
+      lastTouchEditWall: 0,
+    };
+    touchStates.set(fc, state);
+  }
+  return state;
+}
+
+function unrefTimer(timer: ReturnType<typeof setTimeout>): void {
+  if (typeof timer === 'object' && timer !== null && 'unref' in timer && typeof timer.unref === 'function') {
+    timer.unref();
+  }
+}
+
+function clearTouchHoldTimer(state: TouchGestureState): void {
+  if (state.holdTimer) clearTimeout(state.holdTimer);
+  state.holdTimer = null;
+  state.holdPointerId = null;
+  state.holdCtxOff?.();
+  state.holdCtxOff = null;
+}
+
+function clearClickSwallow(state: TouchGestureState): void {
+  if (state.clickSwallowTimer) clearTimeout(state.clickSwallowTimer);
+  state.clickSwallowTimer = null;
+  state.clickSwallowOff?.();
+  state.clickSwallowOff = null;
+}
+
+/** Clear any pending touch long-press timer and click swallower (called on teardown). */
+export function clearTouchHold(fc: FcCtx): void {
+  const state = touchStates.get(fc);
+  if (!state) return;
+  clearTouchHoldTimer(state);
+  clearClickSwallow(state);
+  state.holdConsumedId = null;
+}
+
+function installClickSwallow(fc: FcCtx, state: TouchGestureState): void {
+  clearClickSwallow(state);
+  const win = fc.stageEl.ownerDocument?.defaultView;
+  if (!win) return;
+  const swallow = (ev: MouseEvent): void => {
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    clearClickSwallow(state);
+  };
+  win.addEventListener('click', swallow, true);
+  state.clickSwallowOff = () => win.removeEventListener('click', swallow, true);
+  const timer = setTimeout(() => clearClickSwallow(state), TOUCH_CLICK_SWALLOW_MS);
+  unrefTimer(timer);
+  state.clickSwallowTimer = timer;
+}
+
+function fireTouchHold(fc: FcCtx, pointerId: number): void {
+  const state = touchStates.get(fc);
+  if (!state) return;
+  clearTouchHoldTimer(state);
+  if (fc.disposed || fc.editing || fc.penDraft || fc.armedKind || fc.touchPts.size !== 1) return;
+  const p = fc.touchPts.get(pointerId);
+  if (!p || p.moved > TOUCH_HOLD_SLOP) return;
+  fc.zones?.dropPress?.();
+  if (fc.gesture) cancelGesture(fc);
+  if (!fc.penEdit) {
+    const nat = fc.stage.clientToNative(p.cx, p.cy);
+    const boxes = fc.select.getBoxes();
+    const hit = fc.select.selectHit(boxes, nat.x, nat.y);
+    if (hit >= 0 && !fc.selection.has(fc.select.idOf(boxes[hit], hit))) {
+      fc.selection = new Set(fc.select.selectionForHit(boxes, hit, false));
+      fc.ctxSelKey = null;
+      fc.chromeSync.renderChrome();
+    }
+  }
+  fc.menus.contextMenuAt(p.cx, p.cy, false);
+  state.holdConsumedId = pointerId;
+  state.lastTap = null;
+  installClickSwallow(fc, state);
+}
+
+function armTouchHold(fc: FcCtx, state: TouchGestureState, e: PointerEvent): void {
+  clearTouchHoldTimer(state);
+  if (fc.disposed || fc.editing || fc.penDraft || fc.armedKind) return;
+  const targetEl = e.target as Element | null;
+  if (targetEl?.closest?.(TOUCH_HOLD_IGNORE)) return;
+  state.holdPointerId = e.pointerId;
+  const win = fc.stageEl.ownerDocument?.defaultView;
+  if (win) {
+    const onNativeCtx = (): void => clearTouchHoldTimer(state);
+    win.addEventListener('contextmenu', onNativeCtx, true);
+    state.holdCtxOff = () => win.removeEventListener('contextmenu', onNativeCtx, true);
+  }
+  const timer = setTimeout(() => fireTouchHold(fc, e.pointerId), TOUCH_HOLD_MS);
+  unrefTimer(timer);
+  state.holdTimer = timer;
+}
+
+function tryTouchDoubleTapEdit(
+  fc: FcCtx,
+  state: TouchGestureState,
+  e: PointerEvent,
+  pt: { moved: number } | undefined,
+  when: number
+): boolean {
+  if (
+    e.type !== 'pointerup' ||
+    e.pointerType !== 'touch' ||
+    state.hadMultiTouch ||
+    state.singlePointerId !== e.pointerId ||
+    !pt ||
+    pt.moved > TOUCH_HOLD_SLOP ||
+    when - state.singleDownAt > TOUCH_TAP_MAX_MS
+  ) {
+    return false;
+  }
+  if (
+    fc.editing ||
+    fc.mode !== 'select' ||
+    fc.opts?.canEdit?.() === false ||
+    !fc.cfg.textField ||
+    fc.penDraft ||
+    fc.penEdit ||
+    fc.armedKind
+  ) {
+    state.lastTap = null;
+    return false;
+  }
+  const nat = fc.stage.clientToNative(e.clientX, e.clientY);
+  const boxes = fc.select.getBoxes();
+  const hit = fc.select.selectHit(boxes, nat.x, nat.y);
+  if (hit < 0) {
+    state.lastTap = null;
+    return false;
+  }
+  const boxId = fc.select.idOf(boxes[hit], hit);
+  const prev = state.lastTap;
+  if (
+    prev &&
+    prev.boxId === boxId &&
+    when - prev.at <= TOUCH_DBL_TAP_MS &&
+    Math.hypot(e.clientX - prev.x, e.clientY - prev.y) <= TOUCH_DBL_TAP_DIST
+  ) {
+    state.lastTap = null;
+    state.lastTouchEditEventTs = e.timeStamp || 0;
+    state.lastTouchEditWall = Date.now();
+    fc.zones?.dropPress?.();
+    if (fc.gesture) cancelGesture(fc);
+    fc.selection = new Set([boxId]);
+    fc.chromeSync.renderChrome();
+    fc.textEdit.startTextEdit(boxId, { point: { x: e.clientX, y: e.clientY } });
+    e.preventDefault();
+    return true;
+  }
+  state.lastTap = { boxId, x: e.clientX, y: e.clientY, at: when };
+  return false;
+}
+
 // Capture phase on the STAGE, so this runs before onCanvasPointerDown (bound to the
 // canvas, a descendant) and that handler can see the second finger has arrived.
 export function onStageTouchDown(fc: FcCtx, e: PointerEvent): void {
   const { touchPts } = fc;
   if (e.pointerType === 'mouse') return;
-  if ((e.target as Element).closest('button,input,select,textarea,.tl-panel,.dr-panel,.dr-toolbar')) return;
+  const state = touchStateOf(fc);
+  clearClickSwallow(state);
+  const targetEl = e.target as Element | null;
+  if (targetEl?.closest?.(STAGE_TOUCH_IGNORE)) {
+    clearTouchHoldTimer(state);
+    return;
+  }
   touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY, moved: 0, cx: e.clientX, cy: e.clientY, touch: e.pointerType === 'touch' });
+  if (touchPts.size === 1) {
+    state.singlePointerId = e.pointerId;
+    state.singleDownAt = e.timeStamp || Date.now();
+    state.hadMultiTouch = false;
+    state.holdConsumedId = null;
+    if (e.pointerType === 'touch') armTouchHold(fc, state, e);
+  } else {
+    state.hadMultiTouch = true;
+    state.lastTap = null;
+    clearTouchHoldTimer(state);
+  }
   if (touchPts.size === 2) {
     fc.twoTapStart = e.timeStamp || Date.now();
     fc.twoTapDone = false;
@@ -168,6 +389,10 @@ export function onStageTouchMove(fc: FcCtx, e: PointerEvent): void {
   p.cx = e.clientX;
   p.cy = e.clientY;
   p.moved = Math.max(p.moved, Math.hypot(e.clientX - p.x, e.clientY - p.y));
+  const state = touchStates.get(fc);
+  if (state && state.holdPointerId === e.pointerId && p.moved > TOUCH_HOLD_SLOP) {
+    clearTouchHoldTimer(state);
+  }
   if (p.moved > TWO_TAP_SLOP) fc.twoTapStart = 0; // a pan or a pinch, not a tap
   // A pair held past the tap's window is no tap either (the lift would not open the
   // menu), so a pinch on the selection may engage from here (pinch.ts).
@@ -176,7 +401,23 @@ export function onStageTouchMove(fc: FcCtx, e: PointerEvent): void {
 export function onStageTouchUp(fc: FcCtx, e: PointerEvent): void {
   const { TWO_TAP_MS, TWO_TAP_SLOP, touchPts } = fc;
   if (e.pointerType === 'mouse') return;
+  const state = touchStates.get(fc);
+  if (state && state.holdPointerId === e.pointerId) clearTouchHoldTimer(state);
+  if (state && state.holdConsumedId === e.pointerId) {
+    state.holdConsumedId = null;
+    touchPts.delete(e.pointerId);
+    if (!touchPts.size) {
+      fc.twoTapStart = 0;
+      fc.twoTapDone = false;
+      state.singlePointerId = null;
+      state.hadMultiTouch = false;
+    }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return;
+  }
   const pts = [...touchPts.values()];
+  const pt = touchPts.get(e.pointerId);
   const when = e.timeStamp || Date.now();
   if (
     fc.twoTapStart &&
@@ -185,15 +426,21 @@ export function onStageTouchUp(fc: FcCtx, e: PointerEvent): void {
     when - fc.twoTapStart <= TWO_TAP_MS &&
     pts.every((p) => p.moved <= TWO_TAP_SLOP)
   ) {
-    fc.twoTapDone = true; // the OTHER finger's up must not re-open it
+    fc.twoTapDone = true; // the OTHER finger's up must not re-open the menu
     fc.twoTapStart = 0;
     if (fc.gesture) cancelGesture(fc); // neither finger commits a (zero-delta) drag
     fc.menus.contextMenuAt((pts[0]!.x + pts[1]!.x) / 2, (pts[0]!.y + pts[1]!.y) / 2, false);
+  } else if (state) {
+    tryTouchDoubleTapEdit(fc, state, e, pt, when);
   }
   touchPts.delete(e.pointerId);
   if (!touchPts.size) {
     fc.twoTapStart = 0;
     fc.twoTapDone = false;
+    if (state) {
+      state.singlePointerId = null;
+      state.hadMultiTouch = false;
+    }
   }
 }
 // Pen-DRAW placement and armed-CREATE, factored out so BOTH the in-frame handler
@@ -647,6 +894,14 @@ export function applyGestureMove(fc: FcCtx, e: GesturePointer): void {
   const { CAM_TILT_DEG_PER_PX, PEN_PULL_MIN, cfg, minSize } = fc;
   if (!fc.gesture || !ownsPointer(fc.gesture, e.pointerId)) return;
   fc.gesture.lastMove = e;
+  const touchState = touchStates.get(fc);
+  if (
+    touchState?.holdTimer &&
+    fc.gesture.type !== 'tap' &&
+    Math.hypot(e.clientX - fc.gesture.startClient.x, e.clientY - fc.gesture.startClient.y) > TOUCH_HOLD_SLOP
+  ) {
+    clearTouchHoldTimer(touchState);
+  }
   if (!canvasGestureReady(fc, e)) return;
   if (fc.opts?.canEdit?.() === false && fc.gesture.type !== 'marquee') { cancelGesture(fc); return; }
   const nat = fc.stage.clientToNative(e.clientX, e.clientY);
@@ -1662,6 +1917,7 @@ export function gesturesOps(fc: FcCtx) {
     onStageTouchDown: bindOp(fc, onStageTouchDown),
     onStageTouchMove: bindOp(fc, onStageTouchMove),
     onStageTouchUp: bindOp(fc, onStageTouchUp),
+    clearTouchHold: bindOp(fc, clearTouchHold),
     tryPenDrawAt: bindOp(fc, tryPenDrawAt),
     tryArmedCreateAt: bindOp(fc, tryArmedCreateAt),
     tryLineDrawAt: bindOp(fc, tryLineDrawAt),

@@ -2174,4 +2174,19 @@ button.fc-readout:empty { display: none; }
    parts/rebrand-chooser.css, beside the Rebrand placements of the same grid. The
    chooser's group list is the one child that gives way, which is why it alone scrolls. */
 .fc-arch-body > .arch-chooser { flex: 1 1 auto; min-height: 0; }
+
+/* Suppress Safari's native long-press callout bubble on canvas chrome while
+   preserving native text selection and callouts inside active text editors. */
+.tool-layout.is-editor .tool-stage,
+.fc-stage,
+.fc-rail,
+.fc-toolbar,
+.fc-pop,
+.fc-popover {
+  -webkit-touch-callout: none;
+}
+.fc-text-edit,
+[contenteditable="true"] {
+  -webkit-touch-callout: default;
+}
 }
