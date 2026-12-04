@@ -621,3 +621,117 @@ test('M7 agenda, stationery and certificate: print sizes, paging stills, badge r
     certRt.destroy();
   }
 });
+
+const CARD_KINDS = [
+  'message',
+  'release',
+  'speaker',
+  'quote',
+  'link',
+  'title-card',
+  'lower-third',
+  'chapter',
+  'end-card',
+] as const;
+
+const CARD_SHAPE_MATRIX: Array<{
+  shape: 'tall' | 'square' | 'wide' | 'banner';
+  scales: Array<{ label: string; width: number; height: number }>;
+}> = [
+  { shape: 'tall', scales: [{ label: '1x', width: 540, height: 960 }, { label: '2x', width: 1080, height: 1920 }] },
+  { shape: 'square', scales: [{ label: '1x', width: 540, height: 540 }, { label: '2x', width: 1080, height: 1080 }] },
+  { shape: 'wide', scales: [{ label: '1x', width: 960, height: 540 }, { label: '2x', width: 1920, height: 1080 }] },
+  { shape: 'banner', scales: [{ label: '1x', width: 750, height: 250 }, { label: '2x', width: 1500, height: 500 }] },
+];
+
+test('M6 card: all 9 kinds across listed sizes and 4 shape classes at 2 scales hold logo floor, clear space and refusal', async () => {
+  const cardTool = await loadTool('card', fetchTool);
+  assert.equal(cardTool.manifest.inputs[0]?.id, 'kind');
+  assert.equal(cardTool.manifest.render.followsCanvasSize, true);
+  assert.equal(cardTool.manifest.isolate, true);
+  assert.equal(cardTool.template.includes('<script'), false);
+
+  const sizeOptions = (cardTool.manifest.inputs.find((i) => i.id === 'size')?.options ?? []) as Array<{
+    value: string; width: number; height: number; unit?: string;
+  }>;
+  assert.ok(sizeOptions.length >= 5, 'Card declares social and video sizes');
+
+  // Every kind across all listed sizes on Lolly Demo and Harbour Shire.
+  for (const fixture of [FIXTURES[0]!, FIXTURES[2]!]) {
+    const host = hostFor(fixture.doc);
+    for (const kind of CARD_KINDS) {
+      for (const opt of sizeOptions) {
+        const canvas = canvasSizeOf(opt.width, opt.height, (opt.unit ?? 'px') as 'px' | 'mm');
+        const rt = await createRuntime(cardTool, host, { kind, size: opt.value }, { canvasSize: canvas });
+        try {
+          assert.deepEqual(rt.hookErrors, [], `${fixture.name} ${kind} ${opt.value}: hook errors`);
+          const m = JSON.parse(rt.getHydratedText('{{cardMetricsJson}}'));
+          assert.equal(m.kind, kind);
+          assert.equal(m.refused, false, `${fixture.name} ${kind} ${opt.value} should fit at defaults`);
+          assert.ok(m.logoHeightPx >= m.logoFloorPx, `${kind} ${opt.value}: logo height >= floor`);
+          assert.ok(m.logoClearSpacePx >= 8, `${kind} ${opt.value}: logo clear space held`);
+          for (const [slot, px] of Object.entries(m.textSizesPx as Record<string, number>)) {
+            assert.ok(px >= m.minTextPx - 0.05, `${kind} ${opt.value} ${slot}: ${px}px < ${m.minTextPx}px`);
+          }
+        } finally {
+          rt.destroy();
+        }
+      }
+    }
+  }
+
+  // Every kind across 4 shape classes at 2 scales (1x and 2x).
+  const host = hostFor(harbourShireDoc);
+  for (const kind of CARD_KINDS) {
+    for (const entry of CARD_SHAPE_MATRIX) {
+      for (const sc of entry.scales) {
+        const canvas = canvasSizeOf(sc.width, sc.height, 'px');
+        const rt = await createRuntime(cardTool, host, { kind }, { canvasSize: canvas });
+        try {
+          assert.deepEqual(rt.hookErrors, []);
+          const m = JSON.parse(rt.getHydratedText('{{cardMetricsJson}}'));
+          assert.equal(m.shapeClass, entry.shape, `${kind} ${sc.width}x${sc.height}`);
+          assert.equal(m.refused, false, `${kind} ${entry.shape} ${sc.label}: defaults fit`);
+          assert.ok(m.logoHeightPx >= m.logoFloorPx, `${kind} ${entry.shape} ${sc.label}: logo floor held`);
+          assert.ok(m.logoClearSpacePx >= 8, `${kind} ${entry.shape} ${sc.label}: logo clear space held`);
+        } finally {
+          rt.destroy();
+        }
+      }
+    }
+  }
+
+  // Overflow refusal at smallest type step blocks export cleanly.
+  const longCopy = Array.from({ length: 40 }, () => 'Harbour Shire publishes fixed layout cards with guaranteed minimum type and clear space.').join(' ');
+  const refRt = await createRuntime(cardTool, host, {
+    kind: 'message',
+    heading: 'Long message overflow check',
+    body: longCopy,
+  }, { canvasSize: canvasSizeOf(420, 260, 'px') });
+  try {
+    const m = JSON.parse(refRt.getHydratedText('{{cardMetricsJson}}'));
+    assert.equal(m.refused, true);
+    assert.match(m.refusalReason, /smallest type step/);
+    assert.equal(refRt.getNotices().size?.tone, 'error');
+    await assert.rejects(
+      () => refRt.export({} as Element, 'svg', { width: 420, height: 260, embedMeta: false }),
+      /smallest type step/,
+    );
+  } finally {
+    refRt.destroy();
+  }
+
+  // Worker isolation parity across kinds.
+  const inRealm = await createRuntime(cardTool, host, { kind: 'link', size: 'og-horizontal' });
+  const worker = await createRuntime(cardTool, host, { kind: 'link', size: 'og-horizontal' }, {
+    hookExecutor: createNodeHookExecutor({ allowInRealmFallback: false }),
+  });
+  try {
+    assert.deepEqual(inRealm.hookErrors, []);
+    assert.deepEqual(worker.hookErrors, []);
+    assert.equal(worker.getHydrated(), inRealm.getHydrated());
+  } finally {
+    inRealm.destroy();
+    worker.destroy();
+  }
+});

@@ -58,6 +58,7 @@ const COLOUR_ALLOWLIST: ColourAllowance[] = [
 
 const MISSING_LOGO = 'A logo for this background is unavailable in the active design system. Add a matching mark in Logos, or turn off the logo.';
 const WARNING_ALLOWLIST: Record<string, { message: string; reason: string }[]> = {
+  card: [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   certificate: [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'deck-studio': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'link-card': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
@@ -478,8 +479,8 @@ interface StrictAllowance {
 }
 const STRICT_ALLOWLIST = JSON.parse(readFileSync(new URL('./fixtures/tool-surface-allowlist.json', import.meta.url), 'utf8')) as StrictAllowance[];
 
-test('all 14 tools have zero unallowlisted hook colours on Surface, Lead and Ink', async () => {
-  assert.equal(SURFACE_IDS.length, 14);
+test('all 15 tools have zero unallowlisted hook colours on Surface, Lead and Ink', async () => {
+  assert.equal(SURFACE_IDS.length, 15);
   const used = new Set<StrictAllowance>();
   for (const id of SURFACE_IDS) for (const ground of STRICT_GROUNDS) for (const system of Object.keys(SYSTEMS) as SystemId[]) {
     const row = await censusTool(id, system, true, { ground });

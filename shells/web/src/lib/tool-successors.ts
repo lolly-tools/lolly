@@ -474,6 +474,55 @@ export function signToPages(values: Values): Values {
   return { ...out, ...fields('signaturePosition', place) };
 }
 
+const LINK_CARD_SIZES = ['og-horizontal', 'square', 'twitter-summary'];
+const LINK_CARD_GROUNDS = ['tint', 'surface', 'lead', 'ink'];
+const LINK_CARD_LOGO_SIZES = ['small', 'standard', 'large'];
+const LINK_CARD_LAYOUTS = ['auto', 'split', 'stack', 'text'];
+const LINK_CARD_ORNAMENTS = ['standard', 'plain'];
+const LINK_CARD_FITS = ['cover', 'contain'];
+
+/**
+ * Link Card into Card. Opens Card on the `link` kind with the link, title,
+ * description, site name, size, logo settings, picture framing, colours and
+ * treatment carried across. An uploaded bitmap lives in memory only and is
+ * skipped, while a catalog asset id or pasted Lolly tool link travels.
+ * Pure, exported for tests.
+ */
+export function linkCardToCard(values: Values): Values {
+  const out: Values = { kind: 'link' };
+  for (const id of ['url', 'heading', 'body', 'siteName']) {
+    const val = text(values[id]);
+    if (val) out[id] = val;
+  }
+  const size = text(values.layout);
+  if (LINK_CARD_SIZES.includes(size)) out.size = size;
+  if (isFlag(values.brandLogo)) out.brandLogo = flag(values.brandLogo, true);
+  const logoSize = text(values.logoSize);
+  if (LINK_CARD_LOGO_SIZES.includes(logoSize)) out.logoSize = logoSize;
+  const img = values.image;
+  const imgId = typeof img === 'string' ? img.trim() : text(record(img).id);
+  if (imgId && !/^(blob|data):/i.test(imgId)) out.image = imgId;
+  const fit = text(values.imageFit);
+  if (LINK_CARD_FITS.includes(fit)) out.imageFit = fit;
+  const framing = record(values.imageFraming);
+  const framingFields = Object.fromEntries(
+    ['zoom', 'x', 'y']
+      .filter((k) => Number.isFinite(num(framing[k], NaN)))
+      .map((k) => [k, num(framing[k], 0)]),
+  );
+  for (const id of ['color', 'background', 'accent']) {
+    const val = linkedValue(values[id]);
+    if (typeof val === 'string' && val.trim()) out[id] = val.trim();
+  }
+  const ground = text(values.ground);
+  if (LINK_CARD_GROUNDS.includes(ground)) out.ground = ground;
+  const contentLayout = text(values.contentLayout);
+  if (LINK_CARD_LAYOUTS.includes(contentLayout)) out.contentLayout = contentLayout;
+  const ornament = text(values.ornament);
+  if (LINK_CARD_ORNAMENTS.includes(ornament)) out.ornament = ornament;
+  return { ...out, ...fields('imageFraming', framingFields) };
+}
+
 const CARRY: Record<string, Carry> = {
   'meeting-planner': meetingPlannerToTimezone,
   'org-chart': flowChartToDesign,
@@ -483,6 +532,7 @@ const CARRY: Record<string, Carry> = {
   backdrop: backdropToGradient,
   'compress-pdf': compressToPages,
   sign: signToPages,
+  'link-card': linkCardToCard,
 };
 
 /** The successor's address for a document open in the retired tool `from`. Lists and

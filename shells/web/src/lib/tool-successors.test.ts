@@ -2,7 +2,7 @@
 /** Where a retired tool's document opens in its successor (lib/tool-successors.ts). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { backdropToGradient, flowChartToDesign, meetingPlannerToTimezone, successorHref, THREE_D_SCENES, threeDRotation, threeDToStudio, voiceRecorderToAudiogram, scanToQrCode, compressToPages, signToPages } from './tool-successors.ts';
+import { backdropToGradient, flowChartToDesign, linkCardToCard, meetingPlannerToTimezone, successorHref, THREE_D_SCENES, threeDRotation, threeDToStudio, voiceRecorderToAudiogram, scanToQrCode, compressToPages, signToPages } from './tool-successors.ts';
 
 test('a Meeting Planner document becomes Timezone places, with the host city first and as the clock', () => {
   const carried = meetingPlannerToTimezone({
@@ -474,4 +474,77 @@ test('the Pages addresses for Compress and Sign carry the operation first', () =
   assert.equal(successorHref('compress-pdf', 'pages', { level: 'strong', grayscale: false }), '#/tool/pages?operation=compress&level=strong&grayscale=false');
   assert.equal(successorHref('sign', 'pages', { page: 2, position: { x: 10, y: 20, width: 30 } }),
     '#/tool/pages?operation=sign&signaturePage=2&signaturePosition.x=10&signaturePosition.y=20&signaturePosition.width=30');
+});
+
+test('Link Card into Card: opens kind link with content, size, logo, framing, colours and treatment', () => {
+  const carried = linkCardToCard({
+    url: ' https://lollydemo.example/notes/cards ',
+    heading: ' Quiet cards ',
+    body: ' Fixed rules hold every shape. ',
+    siteName: ' Lolly Demo ',
+    layout: 'square',
+    brandLogo: false,
+    logoSize: 'large',
+    image: { id: 'demo/shot', url: 'blob:https://lolly.tools/1' },
+    imageFit: 'contain',
+    imageFraming: { zoom: 140, x: 25, y: 75 },
+    color: { ref: '{color.semantic.text}', value: '#17232b' },
+    background: '#ffffff',
+    accent: '{color.semantic.primary}',
+    ground: 'lead',
+    contentLayout: 'split',
+    ornament: 'plain',
+  });
+  assert.deepEqual(carried, {
+    kind: 'link',
+    url: 'https://lollydemo.example/notes/cards',
+    heading: 'Quiet cards',
+    body: 'Fixed rules hold every shape.',
+    siteName: 'Lolly Demo',
+    size: 'square',
+    brandLogo: false,
+    logoSize: 'large',
+    image: 'demo/shot',
+    imageFit: 'contain',
+    'imageFraming.zoom': 140,
+    'imageFraming.x': 25,
+    'imageFraming.y': 75,
+    color: '{color.semantic.text}',
+    background: '#ffffff',
+    accent: '{color.semantic.primary}',
+    ground: 'lead',
+    contentLayout: 'split',
+    ornament: 'plain',
+  });
+});
+
+test('Link Card into Card: skips uploaded memory blobs and unknown options, and round-trips through Card manifest', async () => {
+  assert.deepEqual(
+    linkCardToCard({ layout: 'unknown-size', ground: 'neon', image: { id: 'data:image/png;base64,AA==' } }),
+    { kind: 'link' },
+  );
+  const { readFile } = await import('node:fs/promises');
+  const { parseUrlState } = await import('../../../../engine/src/url-mode.ts');
+  const manifest = JSON.parse(await readFile(new URL('../../../../community/card/tool.json', import.meta.url), 'utf8'));
+  const href = successorHref('link-card', 'card', {
+    url: 'https://lollydemo.example/notes',
+    heading: 'Field notes',
+    body: 'Summary line',
+    siteName: 'Lolly Demo',
+    layout: 'twitter-summary',
+    brandLogo: true,
+    logoSize: 'small',
+    imageFit: 'contain',
+    imageFraming: { zoom: 120, x: 40, y: 60 },
+    ground: 'ink',
+    ornament: 'plain',
+  });
+  assert.ok(href.startsWith('#/tool/card?kind=link&'));
+  const { values } = parseUrlState(href.split('?')[1]!, manifest);
+  assert.equal(values.kind, 'link');
+  assert.equal(values.size, 'twitter-summary');
+  assert.equal(values.heading, 'Field notes');
+  assert.equal(values.ground, 'ink');
+  assert.equal(values.ornament, 'plain');
+  assert.deepEqual(values.imageFraming, { zoom: 120, x: 40, y: 60 });
 });

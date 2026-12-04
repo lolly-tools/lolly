@@ -511,7 +511,7 @@ test('real requests over the real catalog: the answers and the schemas agree', a
     [{ purpose: 'announce', surfaces: [{ id: 'a3-portrait' }], content: { body: 'Main entrance closed today.' } }, 'wayfinding-signage', 'ready'],
     [{ purpose: 'warn', surfaces: [{ id: 'a3-portrait' }], content: { body: 'Caution: wet floor ahead.' } }, 'wayfinding-signage', 'ready'],
     [{ purpose: 'invite', surfaces: [{ id: 'social-square' }], content: { eventName: 'Meetup', eventStart: '2027-01-01T18:00' } }, 'qr-code', 'ready'],
-    [{ purpose: 'promote', surfaces: [{ id: 'social-landscape' }], content: { url: 'https://example.com', heading: 'New' } }, 'link-card', 'ready'],
+    [{ purpose: 'promote', surfaces: [{ id: 'social-landscape' }], content: { url: 'https://example.com', heading: 'New' } }, 'card', 'ready'],
     [{ purpose: 'offer', surfaces: [{ id: 'a4-portrait' }], content: { data: 'Item,Quantity,Unit price\nA,1,2', recipient: 'Example', currency: 'GBP' } }, 'quote', 'ready'],
     [{ purpose: 'offer', surfaces: [{ id: 'a4-portrait' }], content: { data: 'Item,Quantity,Unit price\nA,1,2', recipient: 'Example' } }, 'pricing-table', 'ready'],
     [{ purpose: 'offer', surfaces: [{ id: 'a4-portrait' }], content: { recipient: 'Example', currency: 'Doubloons' } }, 'quote', 'needs-content'],
@@ -548,6 +548,7 @@ test('no curated tool prints its own sample wording once a purpose is served', a
     quote: ['heading', 'taxLabel'],
   };
   for (const t of await manifests()) {
+    if (t.deprecated) continue;
     for (const entry of t.intents!) {
       const surface = t.inputs!.flatMap((i) => (i.options ?? []) as Array<{ width?: number; height?: number; unit?: string }>).find((o) => o?.width && o?.height);
       const request = {

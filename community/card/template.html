@@ -1,0 +1,105 @@
+<div class="cd-card cd-kind-{{kind}} cd-shape-{{shapeClass}} cd-layout-{{shapeLayout}}"
+     data-card-kind="{{kind}}"
+     data-shape-class="{{shapeClass}}"
+     data-shape-layout="{{shapeLayout}}"
+     data-card-w="{{cardW}}"
+     data-card-h="{{cardH}}"
+     data-card-unit="px"
+     data-ground="{{ground}}"
+     data-ornament="{{ornament}}"
+     data-refused="{{refused}}"
+     style="--cd-ground:{{surfaceGround}};--cd-paper:{{surfacePaper}};--cd-ink:{{surfaceInk}};--cd-accent:{{surfaceAccent}};--cd-accent-ink:{{surfaceOnAccent}};--cd-accent-text:{{accentTextColor}};--cd-muted:{{surfaceMuted}};--cd-edge:{{surfaceEdge}};--cd-pad:{{padPx}}px;--cd-gap:{{gapPx}}px;--cd-logo-h:{{logoHeightCss}};--cd-logo-clear:{{logoClearSpacePx}}px;--cd-heading-px:{{headingPx}}px;--cd-subheading-px:{{subheadingPx}}px;--cd-body-px:{{bodyPx}}px;--cd-meta-px:{{metaPx}}px;--cd-chapter-px:{{chapterPx}}px{{#if brandRadius}};--cd-radius:{{brandRadius}}{{/if}}">
+  {{#if _logoWarning}}<p data-export-hide role="status" class="cd-notice">{{_logoWarning}}</p>{{/if}}
+
+  {{#if refused}}
+  <div class="cd-refusal" role="alert">
+    <p class="cd-refusal-title">Card text exceeds this canvas</p>
+    <p class="cd-refusal-body">{{refusalReason}}</p>
+  </div>
+  {{else}}
+
+  {{#if showMedia}}
+  <div class="cd-media">
+    {{#if hasThumb}}
+    <img class="cd-thumb" src="{{asset image}}" alt="" style="{{framingStyle}}">
+    {{else}}
+    <div class="cd-placeholder" aria-hidden="true">
+      <span class="cd-placeholder-mark">{{monogram}}</span>
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  <div class="cd-content">
+    {{#if hasHeader}}
+    <div class="cd-header">
+      {{#if hasLogo}}
+      <div class="cd-logo-wrap">
+        <img class="cd-logo" src="{{logoUrl}}" alt="">
+      </div>
+      {{/if}}
+
+      {{#if isLink}}
+        {{#if hasChip}}
+        <span class="cd-chip">
+          {{#if hostDisplay}}<span class="cd-host">{{hostDisplay}}</span>{{/if}}
+          {{#if siteText}}<span class="cd-site">{{siteText}}</span>{{/if}}
+        </span>
+        {{/if}}
+      {{else}}
+        {{#if hasTopMeta}}
+        <div class="cd-top-meta">
+          {{#if versionText}}<span class="cd-pill">{{versionText}}</span>{{/if}}
+          {{#if eyebrowText}}<span class="cd-eyebrow">{{eyebrowText}}</span>{{/if}}
+        </div>
+        {{/if}}
+      {{/if}}
+    </div>
+    {{/if}}
+
+    <div class="cd-main">
+      {{#if isChapter}}
+        {{#if chapterNumberText}}<div class="cd-chapter-num">{{chapterNumberText}}</div>{{/if}}
+      {{/if}}
+
+      <div class="cd-copy">
+        {{#if isQuote}}
+          <span class="cd-quote-mark" aria-hidden="true">&ldquo;</span>
+        {{/if}}
+
+        {{#if isLowerThird}}
+          <div class="cd-lower-bar">
+            <div class="cd-lower-accent" aria-hidden="true"></div>
+            <div class="cd-lower-text">
+              {{#if authorText}}<div class="cd-author-primary">{{authorText}}</div>{{/if}}
+              {{#if jobTitleText}}<div class="cd-role-line">{{jobTitleText}}</div>{{/if}}
+              {{#if headingText}}<h1 class="cd-heading">{{headingText}}</h1>{{/if}}
+              {{#if subheadingText}}<p class="cd-subheading">{{subheadingText}}</p>{{/if}}
+            </div>
+          </div>
+        {{else}}
+          {{#if headingText}}<h1 class="cd-heading">{{headingText}}</h1>{{/if}}
+          {{#unless isPlain}}<div class="cd-rule" aria-hidden="true"></div>{{/unless}}
+          {{#if subheadingText}}<p class="cd-subheading">{{subheadingText}}</p>{{/if}}
+          {{#if bodyText}}<p class="cd-body">{{bodyText}}</p>{{/if}}
+
+          {{#if showPerson}}
+          <div class="cd-person">
+            {{#if authorText}}<span class="cd-author">{{authorText}}</span>{{/if}}
+            {{#if jobTitleText}}<span class="cd-role">{{jobTitleText}}</span>{{/if}}
+          </div>
+          {{/if}}
+
+          {{#if hasFooterLine}}
+          <div class="cd-footer">
+            {{#if ctaText}}<span class="cd-cta">{{ctaText}}</span>{{/if}}
+            {{#if showEndUrl}}<span class="cd-end-url">{{hostDisplay}}</span>{{/if}}
+          </div>
+          {{/if}}
+        {{/if}}
+      </div>
+    </div>
+  </div>
+
+  {{/if}}
+</div>

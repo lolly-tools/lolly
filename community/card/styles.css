@@ -1,0 +1,356 @@
+/* Card (community/card).
+   Responsive across four shape classes (tall, square, wide, banner) and nine
+   kinds. Every colour comes from the active design system through toolSurface
+   custom properties. */
+
+.cd-card {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  background: var(--cd-ground);
+  color: var(--cd-ink);
+  font-family: var(--font-brand, ui-sans-serif, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
+}
+
+.cd-card *,
+.cd-card *::before,
+.cd-card *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Shape and layout arrangements */
+.cd-layout-split {
+  flex-direction: row-reverse;
+}
+
+.cd-layout-stack,
+.cd-layout-title-frame,
+.cd-layout-lower-bar,
+.cd-layout-chapter-split,
+.cd-layout-text {
+  flex-direction: column;
+}
+
+.cd-layout-strip {
+  flex-direction: row-reverse;
+  align-items: stretch;
+}
+
+/* Media panel */
+.cd-media {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 auto;
+  background: var(--cd-edge);
+}
+
+.cd-layout-split .cd-media {
+  width: 40%;
+  height: 100%;
+}
+
+.cd-layout-strip .cd-media {
+  width: 28%;
+  height: 100%;
+}
+
+.cd-layout-stack .cd-media,
+.cd-layout-title-frame .cd-media {
+  width: 100%;
+  height: 44%;
+}
+
+.cd-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cd-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cd-accent);
+  color: var(--cd-accent-ink);
+}
+
+.cd-placeholder-mark {
+  font-size: calc(var(--cd-heading-px) * 2.2);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Content column */
+.cd-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--cd-pad);
+  gap: var(--cd-gap);
+}
+
+.cd-layout-lower-bar .cd-content {
+  justify-content: flex-end;
+}
+
+.cd-layout-strip .cd-content {
+  justify-content: center;
+}
+
+/* Header with logo clear space */
+.cd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--cd-logo-clear);
+}
+
+.cd-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(var(--cd-logo-clear) * 0.25) var(--cd-logo-clear) calc(var(--cd-logo-clear) * 0.25) 0;
+}
+
+.cd-logo {
+  display: block;
+  height: var(--cd-logo-h);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.cd-chip {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.cd-host {
+  font-size: var(--cd-meta-px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--cd-accent-text);
+}
+
+.cd-site {
+  font-size: var(--cd-meta-px);
+  line-height: 1.25;
+  color: var(--cd-muted);
+}
+
+.cd-top-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--cd-gap) * 0.5);
+  flex-wrap: wrap;
+}
+
+.cd-pill {
+  display: inline-block;
+  padding: 0.22em 0.65em;
+  border-radius: var(--cd-radius, 6px);
+  background: var(--cd-accent);
+  color: var(--cd-accent-ink);
+  font-size: var(--cd-meta-px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cd-eyebrow {
+  font-size: var(--cd-meta-px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cd-accent-text);
+  line-height: 1.25;
+}
+
+/* Main copy area */
+.cd-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cd-gap);
+  min-width: 0;
+}
+
+.cd-layout-chapter-split .cd-main {
+  flex-direction: row;
+  align-items: baseline;
+  gap: calc(var(--cd-gap) * 1.5);
+}
+
+.cd-chapter-num {
+  font-size: var(--cd-chapter-px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--cd-accent-text);
+  flex: 0 0 auto;
+}
+
+.cd-copy {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--cd-gap) * 0.65);
+  min-width: 0;
+}
+
+.cd-quote-mark {
+  font-size: calc(var(--cd-heading-px) * 1.4);
+  line-height: 0.8;
+  font-weight: 700;
+  color: var(--cd-accent-text);
+}
+
+.cd-heading {
+  font-size: var(--cd-heading-px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cd-ink);
+}
+
+.cd-rule {
+  width: 56px;
+  height: 4px;
+  border-radius: var(--cd-radius, 2px);
+  background: var(--cd-accent);
+}
+
+.cd-subheading {
+  font-size: var(--cd-subheading-px);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--cd-muted);
+}
+
+.cd-body {
+  font-size: var(--cd-body-px);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--cd-ink);
+}
+
+.cd-person {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: calc(var(--cd-gap) * 0.3);
+}
+
+.cd-author,
+.cd-author-primary {
+  font-size: var(--cd-subheading-px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--cd-ink);
+}
+
+.cd-role,
+.cd-role-line {
+  font-size: var(--cd-meta-px);
+  line-height: 1.3;
+  color: var(--cd-muted);
+}
+
+.cd-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--cd-gap) * 0.75);
+  padding-top: calc(var(--cd-gap) * 0.25);
+}
+
+.cd-cta {
+  font-size: var(--cd-meta-px);
+  font-weight: 700;
+  color: var(--cd-accent-text);
+}
+
+.cd-end-url {
+  font-size: var(--cd-meta-px);
+  color: var(--cd-muted);
+}
+
+/* Lower third bar */
+.cd-lower-bar {
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--cd-gap) * 0.75);
+  padding: calc(var(--cd-pad) * 0.45) calc(var(--cd-pad) * 0.6);
+  border-left: 6px solid var(--cd-accent);
+  border-radius: var(--cd-radius, 4px);
+  background: var(--cd-paper);
+}
+
+.cd-lower-accent {
+  display: none;
+}
+
+.cd-lower-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Plain ornament removes decorative accents and rounds */
+.cd-card[data-ornament="plain"] .cd-rule,
+.cd-card[data-ornament="plain"] .cd-quote-mark {
+  display: none;
+}
+
+.cd-card[data-ornament="plain"] .cd-pill,
+.cd-card[data-ornament="plain"] .cd-lower-bar {
+  border-radius: 0;
+}
+
+/* Notice and refusal states */
+.cd-notice {
+  position: absolute;
+  z-index: 10;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--cd-edge);
+  background: var(--cd-paper);
+  color: var(--cd-ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.cd-refusal {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: var(--cd-pad);
+  border: 2px solid var(--cd-edge);
+}
+
+.cd-refusal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cd-ink);
+}
+
+.cd-refusal-body {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--cd-muted);
+}

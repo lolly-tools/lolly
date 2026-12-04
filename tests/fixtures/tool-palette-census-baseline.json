@@ -47,6 +47,10 @@
     "demo": 0,
     "northwind": 0
   },
+  "card": {
+    "demo": 0,
+    "northwind": 0
+  },
   "certificate": {
     "demo": 3,
     "northwind": 4
