@@ -194784,6 +194784,7 @@ __export(webshell_render_exports, {
   openSessionInPage: () => openSessionInPage,
   openedToolSlot: () => openedToolSlot,
   renderDesignViaSession: () => renderDesignViaSession,
+  renderMusicViaWebShell: () => renderMusicViaWebShell,
   renderToolPackageViaWebShell: () => renderToolPackageViaWebShell,
   renderViaWebShell: () => renderViaWebShell,
   renderVideoViaScreenshot: () => renderVideoViaScreenshot,
@@ -195269,6 +195270,46 @@ async function renderVideoViaScreenshot(toolId, query2, format, dims = {}) {
 async function shellStarted(page3) {
   if (await waitForShellStartup(page3) === "unsupported") {
     throw new BrowserError("The web shell could not start WebGPU in this browser, so it cannot open the tool. Run with a browser that has WebGPU (LOLLY_BROWSER_PATH or LOLLY_BROWSER_CHANNEL).");
+  }
+}
+async function renderMusicViaWebShell({ query: query2, format, timeoutMs = 6e5 }) {
+  const base = await webShellBase2();
+  const p = new URLSearchParams(query2);
+  p.set("export", format);
+  const browser = await getBrowser();
+  const ctx = await browser.newContext({ serviceWorkers: "block", acceptDownloads: true });
+  try {
+    const page3 = await ctx.newPage();
+    const downloadP = page3.waitForEvent("download", { timeout: timeoutMs }).then((d) => ({ kind: "download", d }), (e) => ({ kind: "timeout", e }));
+    const failedP = (async () => {
+      await page3.waitForSelector('[data-music-export="failed"]', { state: "attached", timeout: timeoutMs });
+      const msg3 = await page3.evaluate(() => (document.querySelector("[data-hint]")?.textContent || "").trim());
+      return { kind: "error", msg: msg3 || "The music generator could not make the file." };
+    })().catch(() => new Promise(() => {
+    }));
+    await page3.goto(`${base}/#/music?${p.toString()}`, { waitUntil: "load", timeout: 3e4 });
+    await shellStarted(page3);
+    try {
+      await page3.waitForSelector("[data-music-export]", { state: "attached", timeout: 3e4 });
+    } catch {
+      throw new BrowserError(
+        "The web shell opened the music generator but started no export - the built shell may predate `lolly music`. Rebuild it with `pnpm run build:web`."
+      );
+    }
+    const outcome = await Promise.race([downloadP, failedP]);
+    if (outcome.kind === "error") throw new Error(outcome.msg);
+    if (outcome.kind === "timeout") {
+      throw new BrowserError(`The music generator produced no file within ${Math.round(timeoutMs / 1e3)}s. Nothing was written.`);
+    }
+    const path = await outcome.d.path();
+    if (!path) throw new BrowserError("The music download yielded no file.");
+    const bytes2 = new Uint8Array(await readFile31(path));
+    const filename = outcome.d.suggestedFilename() || `music.${format}`;
+    await outcome.d.delete().catch(() => {
+    });
+    return { bytes: bytes2, filename };
+  } finally {
+    await ctx.close();
   }
 }
 async function renderToolPackageViaWebShell(bytes2, toolId, query2, format, production = {}) {
