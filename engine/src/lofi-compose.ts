@@ -42,7 +42,7 @@ import { composeBotanica, type BotanicaKit } from './lofi-botanica.ts';
 import { composeNoosa, noosaSectionName, type NoosaKit } from './lofi-noosa.ts';
 import { composeOompa, oompaSectionName } from './lofi-oompa.ts';
 import { composeTrailer, trailerSectionName } from './lofi-trailer.ts';
-import { isJingle, jingleTrimmings, JINGLE_BASE, JINGLE_FLAVOURS, JINGLE_PERCUSSION, JINGLE_PITCHED, type JingleFlavour, type JingleMood } from './lofi-jingle.ts';
+import { isJingle, jingleTrimmings, JINGLE_BASE, JINGLE_FLAVOURS, JINGLE_PERCUSSION, JINGLE_PITCHED, type JingleMood } from './lofi-jingle.ts';
 import { composeCpop, cpopSectionName } from './lofi-cpop.ts';
 import { dnbKitBar, dnbKitPlan, isBreakNote } from './lofi-breaks.ts';
 import { futureBuildEnd, futureDropBar, futurePlan } from './lofi-future.ts';
