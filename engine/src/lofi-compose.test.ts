@@ -261,7 +261,7 @@ test('the dance genres change instruments between sections', () => {
   // the trio handing the tune to the tenor horn (see the oompa tests).
   // Mandopop and C-Pop hand the tune to the traditional instrument in their hooks and dance
   // breaks, and bring the strings or the pad in under the chorus (see the cpop tests).
-  for (const mood of DANCE_MOODS.filter(m => m !== 'salsa' && m !== 'oompa' && m !== 'mandopop' && m !== 'cpop')) {
+  for (const mood of DANCE_MOODS.filter(m => m !== 'salsa' && m !== 'oompa' && m !== 'jingleMarket' && m !== 'mandopop' && m !== 'cpop')) {
     let softer = 0, newLead = 0;
     for (const seed of SEEDS.slice(0, 8)) {
       const bars = composeLofiTune(seed, mood);
@@ -416,7 +416,8 @@ test('every note is playable', () => {
           // Trailer's hits are tuned low, to the chord's root: the impact's boom, the braam over the boom, and where the sub drop starts falling (lofi-trailer.ts).
           : n.voice === 'impact' ? [24, 35] : n.voice === 'braam' ? [33, 44] : n.voice === 'subdrop' ? [36, 47]
           // Oompa's lead notes are the whole band's lines: the trombones' countermelody to the clarinets' runs.
-          : mood === 'oompa' ? [40, 93] : [64, 84];
+          // The Christmas market is the oompa band (lofi-jingle.ts JINGLE_BASE).
+          : mood === 'oompa' || mood === 'jingleMarket' ? [40, 93] : [64, 84];
         assert.ok(n.midi >= lo && n.midi <= hi, `${where}: note ${n.midi} outside ${lo}..${hi}`);
       }
     }

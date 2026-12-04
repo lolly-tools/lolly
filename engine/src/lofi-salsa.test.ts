@@ -26,7 +26,7 @@ const grooving = (bars: LofiBar[]): LofiBar[] => bars.filter(b => b.section !== 
 test('the percussion the composer already had keeps its place; salsa\'s follows it, then the bilma', () => {
   assert.deepEqual(LOFI_PERCUSSION.slice(0, 17), ['shaker', 'tambourine', 'conga', 'cowbell', 'sticks', 'tombak', 'daf', 'woodblock', 'tanggu', 'gong', 'taiko', 'kotsuzumi', 'djembe', 'dunun', 'shekere', 'agogo', 'talking']);
   assert.deepEqual(LOFI_PERCUSSION.slice(17, 17 + SALSA_PERCUSSION.length), [...SALSA_PERCUSSION]);
-  assert.deepEqual(LOFI_PERCUSSION.slice(17 + SALSA_PERCUSSION.length), ['bilma']);
+  assert.deepEqual(LOFI_PERCUSSION.slice(17 + SALSA_PERCUSSION.length, 18 + SALSA_PERCUSSION.length), ['bilma']);
 });
 
 test('a salsa tune: 160 to 210 a minute, every section an even number of bars, a montuno, a mambo and a second montuno', () => {

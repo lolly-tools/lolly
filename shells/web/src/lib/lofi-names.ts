@@ -27,6 +27,7 @@ export const LOFI_LEAD_NAME: Record<LiveLead, string> = {
   koto: 'koto', shamisen: 'shamisen', kora: 'kora', balafon: 'balafon', harp: 'harp', steel: 'acoustic guitar', tar: 'tar', viola: 'viola', cello: 'cello', doublebass: 'double bass', none: '',
   surf: 'surf guitar', chorus: 'chorus guitar', yidaki: 'yidaki',
   flugelhorn: 'flugelhorn', tenorhorn: 'tenor horn', turntable: 'turntable',
+  glockenspiel: 'glockenspiel', celesta: 'celesta', musicbox: 'music box',
   chopFemale: 'vocal chops (female)', chopMale: 'vocal chops (male)', chopBaritone: 'vocal chops (baritone)', chopChild: 'vocal chops (child)',
   chopOctave: 'vocal chops (female and baritone)', chopChoir: 'vocal chops (children\'s choir)', chopGroup: 'vocal chops (mixed group)',
 };

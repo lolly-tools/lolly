@@ -1370,6 +1370,29 @@
         "lowDb": -2.4,
         "stereo": 0.93
       }
+    },
+    {
+      "style": "jingle",
+      "seed": 5,
+      "bars": 64,
+      "anchorBar": 16,
+      "anchorSection": "chorus",
+      "bpm": 140,
+      "key": "A♭ major",
+      "file": "jingle-bells.m4a",
+      "bytes": 205365,
+      "sha256": "97750406e2f499bcdb10f68090a84cae5613127c5c9ba1ea41c7d363827120af",
+      "declaration": "Made with Lolly's music generator (procedural, no AI). Style Jingle Bells, seed 5.",
+      "licence": "Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/. Credit: Music made with Lolly (https://lolly.tools), CC BY 4.0.",
+      "measured": {
+        "scratches": 0,
+        "rmsDb": -20,
+        "peakDb": -5.7,
+        "dipDb": -6,
+        "liftDb": -0.7,
+        "lowDb": -6.7,
+        "stereo": 0.94
+      }
     }
   ]
 }

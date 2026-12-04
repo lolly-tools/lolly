@@ -2057,6 +2057,40 @@
         "noosa",
         "yacht"
       ]
+    },
+    {
+      "id": "jingle",
+      "name": "Jingle Bells Christmas",
+      "title": "Free Jingle Bells Christmas background music generator: make your own, free with credit",
+      "description": "Make Christmas music in your browser: sleigh bells, tubular bells, timpani and glockenspiel. CC BY 4.0: free for any use, even commercial, with credit.",
+      "lead": "Sleigh bells shake on every beat, a tubular bell rings in the chorus and a glockenspiel doubles the tune. Jingle Bells is Lolly's Christmas music, in nine flavours, with a new tune from every seed.",
+      "sound": [
+        "Jingle Bells is Christmas music written new for every seed. It opens on a sleigh ride: a swing band at about 128 to 168 beats a minute, sleigh bells on every beat, a woodblock for the horse's hooves and a whip crack at the end of a phrase. No carol or song is quoted, so every tune is an original.",
+        "The chips under the genre change the flavour. Carols has a choir and an organ with a tolling bell and timpani. Fireside jazz is a trio with brushes and a celesta. Wall of Sound stacks piano, strings, castanets and sleigh bells. Christmas pop is a bright single whose last chorus often goes up a key. Rockabilly Christmas shuffles on a twangy guitar. Nutcracker is celesta, harp and glockenspiel. Christmas market is a brass band. Snowed in is a music box over a felt piano.",
+        "Every flavour shares the season's instruments. A long shake of the sleigh bells leads into each chorus, a tubular bell rings the key as the chorus arrives, the timpani roll into it in the bigger flavours, and many tunes end on a peal of bells coming down the scale."
+      ],
+      "uses": [
+        "Christmas greetings and e-cards",
+        "Holiday sale promos and shop videos",
+        "Advent calendars and countdowns",
+        "Family slideshows and year-in-review videos",
+        "Winter event invitations"
+      ],
+      "faq": [
+        {
+          "q": "Does it play the song Jingle Bells?",
+          "a": "No. Every tune is newly written, and no carol or song is quoted. The genre borrows the season's instruments and habits: sleigh bells, tubular bells, timpani, glockenspiel and a last chorus that goes up a key."
+        },
+        {
+          "q": "How do I get carols, jazz or a brass band?",
+          "a": "Choose Jingle Bells, then use the chips under the genre button: Sleigh ride, Carols, Fireside jazz, Wall of Sound, Christmas pop, Rockabilly Christmas, Nutcracker, Christmas market and Snowed in. Each keeps the seed, so you can hear one idea in several flavours."
+        }
+      ],
+      "related": [
+        "swing",
+        "oompa",
+        "fantasy"
+      ]
     }
   ]
 }

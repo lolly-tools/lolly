@@ -449,6 +449,8 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `lofi-cpop.ts` | Mandopop and C-Pop: the dance composer's Chinese pop tunes, written here so the composer's own module (lofi-compose.ts) only hands the tune over, as salsa's and oompa's are. | no | none | – |
 | `lofi-future.test.ts` | How a future-bass chord moves, and how a drop's chords vary (lofi-future.ts). | no | none | – |
 | `lofi-future.ts` | How a future-bass chord moves (the keys `future`, Sherbert's chords), and how a drop's chords change from bar to bar. | no | none | – |
+| `lofi-jingle.test.ts` | Jingle Bells (lofi-jingle.ts): its flavours, the season's parts each is dressed with, and the last chorus's lift. | no | none | – |
+| `lofi-jingle.ts` | Jingle Bells: Christmas music, one genre with nine flavours. | no | none | – |
 | `lofi-jungle.ts` | Jungle: chopped funk breaks at 160 to 175 bpm over a deep dub sub, the way the music was made on samplers in the early nineties. | no | none | – |
 | `lofi-noosa.test.ts` | Noosacore's composer (lofi-noosa.ts) and the wave notes it writes (lofi-waves-notes.ts). | no | none | – |
 | `lofi-noosa.ts` | Noosacore: the sound of Noosa today, a coastal town where many cultures meet. | no | none | – |

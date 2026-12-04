@@ -6,7 +6,7 @@
  * DOM, so the music generator (views/music-studio.ts), a saved tune's renderer
  * (lib/lofi-tune.ts) and the Neurospicy player all read a track the same way.
  */
-import { isOverNote, liveLead, lofiBarSeconds, lofiTrack, rootPitchClass, transposeChordName, BASS_ALIASES, LOFI_TAGS, LOFI_MOODS, LOFI_KEYS, LOFI_LEADS, LOFI_BASSES, LOFI_SNARES, LOFI_HATS, type LofiBar, type LofiMood, type LofiStyle, type LofiTagChoice, type LofiTuneInfo } from '../../../../engine/src/lofi-compose.ts';
+import { isOverNote, isPitchedPerc, liveLead, lofiBarSeconds, lofiTrack, rootPitchClass, transposeChordName, BASS_ALIASES, LOFI_TAGS, LOFI_MOODS, LOFI_KEYS, LOFI_LEADS, LOFI_BASSES, LOFI_SNARES, LOFI_HATS, type LofiBar, type LofiMood, type LofiStyle, type LofiTagChoice, type LofiTuneInfo } from '../../../../engine/src/lofi-compose.ts';
 import { LOFI_KITS, type LofiKit } from './lofi-drums.ts';
 import { LOFI_MIX, type LofiMix, type LofiSettings } from './lofi-station.ts';
 import { OWN_BIRDS, sprinkleBirds } from './aussie-birds.ts';
@@ -242,7 +242,7 @@ export function shapeBar(s: MusicState): (bar: LofiBar) => LofiBar {
         ...out,
         chord: out.chord ? transposeChordName(out.chord, shift) : out.chord,
         tones: out.tones.map(pc => ((pc + shift) % 12 + 12) % 12),
-        notes: out.notes.map(n => PITCHED_VOICES.has(n.voice) ? { ...n, midi: n.midi + shift } : n),
+        notes: out.notes.map(n => PITCHED_VOICES.has(n.voice) || isPitchedPerc(n) ? { ...n, midi: n.midi + shift } : n),
       };
     }
     if (quiet.size) out = { ...out, notes: out.notes.filter(n => !quiet.has(FX_FAMILY[n.voice] ?? '')) };

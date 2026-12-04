@@ -39,6 +39,11 @@ const OWN = {
   mirrorball: '<path d="M12 2v3"/><circle cx="12" cy="13.5" r="8.5"/><path d="M3.5 13.5h17"/><path d="M5 9h14"/><path d="M5 18h14"/><path d="M12 5c-3 2.6-3 14.4 0 17"/><path d="M12 5c3 2.6 3 14.4 0 17"/>',
   sunset: '<path d="M12 10V3"/><path d="m4.9 10.9 1.4 1.4"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.1 10.9-1.4 1.4"/><path d="M22 22H2"/><path d="m9 6 3 3 3-3"/><path d="M16 18a4 4 0 0 0-8 0"/>',
   tuba: '<path d="M10 2.5h12"/><path d="M11.5 2.5c.8 2.8 2.2 4.4 4 5.2"/><path d="M20.5 2.5c-.8 2.8-2.2 4.4-4 5.2"/><path d="M16 8v3.6"/><ellipse cx="12" cy="16" rx="7" ry="5"/><path d="M8 11.4V8.5"/><path d="M11.5 11V8.5"/><path d="M5 16H2.5"/>',
+  // Jingle Bells: a bell, a fir tree, a wrapped present and a snowflake.
+  bell: '<path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3"/>',
+  fir: '<path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z"/><path d="M12 22v-3"/>',
+  present: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 11.5 5.5 12 8c.5-2.5 2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  snowflake: '<path d="M12 2v20"/><path d="m4 7 16 10"/><path d="m20 7-16 10"/><path d="m9 4 3 3 3-3"/><path d="m9 20 3-3 3 3"/><path d="m3.5 11 4-1-1-4"/><path d="m20.5 13-4 1 1 4"/><path d="m20.5 11-4-1 1-4"/><path d="m3.5 13 4 1-1 4"/>',
 } as const;
 type OwnGlyph = keyof typeof OWN;
 
@@ -68,6 +73,7 @@ export const GENRE_ICON: Record<LofiMood, GenreGlyph> = {
   trailer: { own: 'clapperboard' },
   italo: { own: 'mirrorball' }, balearic: { own: 'sunset' },
   dnbJump: { set: 'zap' }, dnbDark: { set: 'moon' }, dnbLiquid: { set: 'waves' }, dnbDeep: { inst: 'audioWaveform' }, dnbRave: { set: 'sparkle' },
+  jingle: { own: 'bell' }, jingleCarol: { own: 'fir' }, jingleFireside: { set: 'flame' }, jingleWall: { set: 'star' }, jinglePop: { own: 'present' }, jingleRock: { inst: 'guitar' }, jingleNutcracker: { set: 'sparkle' }, jingleMarket: { own: 'tuba' }, jingleSnow: { own: 'snowflake' },
   lofiFocus: { set: 'timer' }, lofiDrift: { set: 'cloud' }, lofiSoul: { set: 'heart' }, lofiFunk: { set: 'zap' }, lofiJazz: { inst: 'piano' }, lofiZen: { own: 'flower' }, lofiCinema: { own: 'clapperboard' },
 };
 
@@ -102,7 +108,7 @@ const GROUP_MOODS: Record<GenreCategory, readonly LofiMood[]> = {
   soul: ['blues', 'jazz', 'swing', 'soul', 'funk', 'rnb', 'hiphop', 'yacht', 'reggae'],
   club: ['italo', 'nudisco', 'funkyHouse', 'ukGarage', 'breakbeat', 'dnb', 'jungle', 'electro', 'privateSchool'],
   bass: ['dubstep', 'brostep', 'sugar', 'sherbert', 'synthwave', 'chiptune', 'acid', 'trailer'],
-  world: ['persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'spanish', 'straya', 'arnhem', 'kpop', 'salsa', 'oompa', 'mandopop', 'cpop'],
+  world: ['persian', 'guzheng', 'koto', 'kora', 'afrobeat', 'amapiano', 'spanish', 'straya', 'arnhem', 'kpop', 'salsa', 'oompa', 'mandopop', 'cpop', 'jingle'],
 };
 
 /**

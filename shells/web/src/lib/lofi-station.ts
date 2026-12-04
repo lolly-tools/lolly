@@ -52,6 +52,8 @@ import { composerMod } from './lofi-flutes.ts';
 import * as LP from './lofi-latin-perc.ts';
 import * as P from './lofi-piano.ts';
 import * as OB from './lofi-oompa.ts';
+import * as FE from './lofi-festive.ts';
+import { bandBar, lofiBand } from '../../../../engine/src/lofi-jingle.ts';
 import { playConsoleFx, stopsTape, tapeStopCurve } from './lofi-console-fx.ts';
 import { readGlitch } from '../../../../engine/src/lofi-botanica.ts';
 import { playNature } from './lofi-nature.ts';
@@ -114,6 +116,8 @@ const MOOD_TONE: Record<LofiMood, number> = {
   fantasy: 9000, dream: 6000, kpop: 11000, metal: 9500, ska: 9500, punk: 10000, rnb: 8500,
   persian: 11500, guzheng: 11000, koto: 11000, kora: 11500, afrobeat: 9500, amapiano: 10000, lofiHouse: 6000, salsa: 18000, surf: 11500, yacht: 12500, botanica: 12500, oompa: 9000, noosa: 11000, mandopop: 9500, cpop: 11500,
   breakbeat: 9500, funkyHouse: 10500, ukGarage: 10500, privateSchool: 8500, jungle: 15000, trailer: 14000,
+  // Jingle Bells: each flavour a little more open than its band's own style, for the bells over it; snowed in stays soft.
+  jingle: 10500, jingleCarol: 9000, jingleFireside: 8500, jingleWall: 10500, jinglePop: 11000, jingleRock: 10500, jingleNutcracker: 10500, jingleMarket: 10000, jingleSnow: 6500,
 };
 /** Lolly Sings is melody-first: its lead sits this much higher than Lofi's (about +2 dB), in every genre of the family. */
 const SINGS_LEAD = 1.3;
@@ -176,7 +180,9 @@ const VARIANT: { keys: Record<LofiStyle['keys'], number>; lead: Record<LiveLead,
   keys: { rhodes: 1, felt: 0.93, wurli: 1.4, pluck: 1.8, pad: 1, supersaw: 1, nylon: 1.8, crunch: 1, heavy: 1, buzzsaw: 1, clean: 1, fuzz: 1, wall: 1, wah: 1, chiparp: 1.6, steel: 1, banjo: 2, honky: 1, organ: 2.2, brass: 2, jazzbox: 2, electric: 1, harp: 1.3, choir: 1, future: 1.5, tar: 1, santur: 1, zheng: 1.2, koto: 1, shamisen: 1, kora: 1.2, balafon: 1.1, strings: 1, grand: 1, surf: 1, combo: 2.2, houseOrgan: 1, horns: 1, didgeridoo: 0.7, yidaki: 0.7 },
   lead: { vibes: 1, flute: 0.82, kalimba: 1.7, chip: 0.8, angel: 0.76, pulse: 2.4, guitar: 1, overdrive: 1, synthwave: 0.86, metal: 1, panflute: 0.56, nylon: 1.9, riff: 1, twang: 1, banjo: 1.5, harmonica: 0.55, sax: 1, trumpet: 1, clarinet: 1, pedal: 0.44, fiddle: 1, bells: 1.6, chop: 1, bit: 1,
     santur: 1, ney: 1, kamancheh: 1, erhu: 1, dizi: 1, zheng: 1, pipa: 1, shakuhachi: 1, koto: 1, shamisen: 1, kora: 1, balafon: 1, harp: 1.3, steel: 1, tar: 1, viola: 1, cello: 1, doublebass: 1, surf: 1, chorus: 1, none: 0, flugelhorn: 1, tenorhorn: 1, yidaki: 1, turntable: 0.5,
-    chopFemale: 1, chopMale: 1, chopBaritone: 1, chopChild: 1, chopOctave: 1, chopChoir: 1, chopGroup: 1 },
+    chopFemale: 1, chopMale: 1, chopBaritone: 1, chopChild: 1, chopOctave: 1, chopChoir: 1, chopGroup: 1,
+    // The season's struck steel (lib/lofi-festive.ts), each note peaking with the bells' on the same phrase.
+    glockenspiel: 1, celesta: 1, musicbox: 1.1 },
   // The reese is drum and bass's whole low end, so it sits about 4 dB up (Andy, 2026-11-08).
   // The tuba had sat 8.8 dB under the round bass (soloed, K-weighted, in nine styles where a
   // bass plays whole: 8.1 to 9.9 dB), so it takes the whole difference (bassVariant says where).
@@ -390,7 +396,7 @@ export class LofiStation {
     comp.threshold.value = -18; comp.knee.value = 10; comp.ratio.value = 2.5;
     comp.attack.value = 0.015; comp.release.value = 0.3;
     // A style's finish (lib/lofi-polish.ts): width and air after the compressor, for the styles mixed that way.
-    comp.connect(finish(ctx, settings.mood, this.out));
+    comp.connect(finish(ctx, lofiBand(settings.mood), this.out));
     this.shaper = ctx.createWaveShaper();
     this.shaper.oversample = settings.quality === 'high' ? '4x' : '2x';
     this.shaper.connect(comp);
@@ -706,7 +712,9 @@ export class LofiStation {
         this.lungs = newLungs();
       }
       const raw = this.stream.next();
-      const bar = this.settings.shape ? this.settings.shape(raw) : raw;
+      // A Jingle Bells tune is sounded as its band's (engine/src/lofi-jingle.ts): the band's kit, room and players.
+      const shaped = this.settings.shape ? this.settings.shape(raw) : raw;
+      const bar = bandBar(shaped);
       this.taken++;
       const spb = 60 / bar.tune.bpm;
       const at = this.nextBarAt;
@@ -718,7 +726,7 @@ export class LofiStation {
         const lead = note.voice === 'hey' && isShoutPhrase(note.mod ?? 0) ? SHOUT_LEAD : 0;
         this.queue.push({ at: at + note.beat * spb, spb, note, bar, lanes: this.lanes, lead });
       }
-      this.marks.push({ at, bar, pos: this.taken - 1 });
+      this.marks.push({ at, bar: shaped, pos: this.taken - 1 });
       BK.prepare(this.ctx, bar.tune);
       SC.prepare(this.ctx, bar);
       this.nextBarAt = at + lofiBarBeats(bar.tune) * spb;
@@ -737,9 +745,11 @@ export class LofiStation {
     const marks = this.marks.filter(m => m.at < until);
     if (marks.length) this.marks = this.marks.filter(m => m.at >= until);
     for (const m of marks) {
-      if (m.bar.index === 0 || !this.styled) { this.applyStyle(m.bar.tune.style, Math.max(m.at, now), m.bar.tune.mood); this.styled = true; }
+      // A mark carries the bar as written, for whoever shows it; the station sets itself by the bar's band.
+      const band = bandBar(m.bar);
+      if (m.bar.index === 0 || !this.styled) { this.applyStyle(band.tune.style, Math.max(m.at, now), band.tune.mood); this.styled = true; }
       this.lastOpen = m.bar.open;
-      this.markSection(m.bar, Math.max(m.at, now));
+      this.markSection(band, Math.max(m.at, now));
       this.tone.frequency.setTargetAtTime(this.cutoff(m.bar.open), Math.max(m.at, now), 0.5);
       this.drumTone.frequency.setTargetAtTime(drumCutoff(this.cutoff(m.bar.open)), Math.max(m.at, now), 0.5);
       if (this.running && typeof setTimeout === 'function') {
@@ -889,6 +899,8 @@ export class LofiStation {
             const group = bar.tune.mood === 'arnhem' && cast.length > 1 ? ARNHEM_GROUP : 1;
             for (const s of cast) C.chop(k, s.pan ? this.leadSeat(lanes.lead, bar.tune.mood, 'chop', s.pan) : seat, at + s.late, note.midi + shift + s.shift, level * s.level * group, len, mod, spb, (bar.tune.seed ^ s.salt) >>> 0, bar.index * 1000 + Math.round(note.beat * 48), s);
           } else if (v === 'surf') SF.lead(k, seat, at, note.midi + shift, level, len, mod, spb);
+          // The season's struck steel: a glockenspiel, a celesta, a music box (lib/lofi-festive.ts).
+          else if (FE.FESTIVE_LEADS.has(v)) FE.lead(v, k, seat, at, note.midi + shift, level, len);
           // The Turntable: the melody's notes scratched on the tune's record (lib/lofi-scratches.ts).
           else if (v === 'turntable') SC.playTurntable(k, seat, bar, at, note.midi + shift, level, len);
           // The band's own horns as a lead in any style: a player of the oompa band (lib/lofi-oompa.ts).
@@ -975,6 +987,9 @@ export class LofiStation {
         // Salsa's percussion (lib/lofi-latin-perc.ts); a güiro's scrape is as long as its note.
         // Arnhem Land's bilma, the hardwood clapsticks (lib/lofi-bilma.ts), pitched by the note.
         if (LOFI_PERCUSSION[note.mod ?? 0] === 'bilma') { BI.play(k, lanes.drums, t, note.midi, vel); break; }
+        // The season's: sleigh bells, a tubular bell, the timpani, castanets and the whip (lib/lofi-festive.ts).
+        const festive = LOFI_PERCUSSION[note.mod ?? 0] as FE.FestiveKind;
+        if (FE.FESTIVE_PERCUSSION.includes(festive)) { FE.perc(k, lanes.drums, t, note.midi, vel, festive, len, bar.tune.seed); break; }
         const latin = LOFI_PERCUSSION[note.mod ?? 0] as LP.LatinKind;
         if (LP.LATIN_PERCUSSION.includes(latin)) { LP.perc(k, lanes.drums, t, note.midi, vel, latin, len); break; }
         if ((note.mod ?? 0) >= W.WORLD_PERC_FROM) W.perc(k, lanes.drums, t, note.midi, vel, note.mod ?? 0);

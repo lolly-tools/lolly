@@ -39,7 +39,7 @@ const KEYS: Record<LofiStyle['keys'], InstrumentIcon> = {
   surf: 'guitar', combo: 'piano', horns: 'horn', didgeridoo: 'wind', yidaki: 'wind',
 };
 const LEADS: Record<LiveLead, InstrumentIcon> = {
-  vibes: 'bell', bells: 'bell', kalimba: 'bell', balafon: 'bell',
+  vibes: 'bell', bells: 'bell', kalimba: 'bell', balafon: 'bell', glockenspiel: 'bell', celesta: 'bell', musicbox: 'bell',
   flute: 'wind', panflute: 'wind', ney: 'wind', shakuhachi: 'wind', dizi: 'wind', clarinet: 'wind', harmonica: 'wind',
   sax: 'horn', trumpet: 'horn', flugelhorn: 'horn', tenorhorn: 'horn',
   synthwave: 'audioWaveform',
