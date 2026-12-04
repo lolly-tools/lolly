@@ -12,6 +12,7 @@ import { setTheme } from '../../lib/set-theme.ts';
 import { setA11yPref } from '../../lib/a11y-prefs.ts';
 import { currentHand, onHandChange, setHand } from '../../lib/hand-pref.ts';
 import type { Hand } from '../../lib/hand-pref.ts';
+import { currentDefaultView, parseDefaultView, setDefaultView, type DefaultView } from '../../lib/default-view.ts';
 import { segHtml } from '../../lib/seg.ts';
 import { icon } from '../../lib/icons.ts';
 import type { A11yPrefs } from '../../lib/a11y-prefs.ts';
@@ -74,6 +75,31 @@ export const followDsRow = (pv: ProfileViewCtx, on: boolean) => {
     </li>`;
 };
 export const followDsListHtml = (pv: ProfileViewCtx) => followDsRow(pv, pv.followDsState);
+
+const DEFAULT_VIEW_LABELS: Record<DefaultView, string> = {
+  tools: 'Tools',
+  utilities: 'Utilities',
+  assets: 'Assets',
+  projects: 'Projects',
+};
+
+/** Default browse view selector inside Settings > Appearance. */
+export const defaultViewRowHtml = (_pv: ProfileViewCtx): string => {
+  const chosen = currentDefaultView();
+  const tip = helpTip(t('Which browse shelf opens when you visit Lolly at the root address. Clicking a tab always opens that tab.'));
+  const seg = segHtml('default-view', [
+    { id: 'tools', label: t('Tools') },
+    { id: 'utilities', label: t('Utilities') },
+    { id: 'assets', label: t('Assets') },
+    { id: 'projects', label: t('Projects') },
+  ], chosen, '', { labelledBy: 'default-view-pref-label', attr: 'data-default-view-set', extraClass: 'profile-hand-seg' });
+  return `
+    <div class="profile-hand" id="default-view-pref">
+      <span class="profile-hand-ic" aria-hidden="true">${icon('grid')}</span>
+      <span class="feature-flag-label" id="default-view-pref-label">${escapeText(t('Default view'))}<span class="feature-flag-info a11y-pref-info help-tip-host">${tip.button}${tip.pop}</span></span>
+      ${seg}
+    </div>`;
+};
 // ── Renders auto-save (WP-B) ─────────────────────────────────────────────────
 // A single toggle for "keep a copy of every render in my library". Default ON:
 // unset means on, so an untouched profile keeps its renders. Same control kinds
@@ -175,6 +201,18 @@ export function wireAppearanceRows(pv: ProfileViewCtx): void {
     const { applyChromeBrandVars } = await import('../../brand-vars.ts');
     await applyChromeBrandVars(host as unknown as Parameters<typeof applyChromeBrandVars>[0]);
     announce(input.checked ? t('Enabled') : t('Disabled'));
+  });
+  const dvRow = viewEl.querySelector<HTMLElement>('#default-view-pref');
+  dvRow?.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLElement>('[data-default-view-set]');
+    if (!btn) return;
+    const next = parseDefaultView(btn.dataset.defaultViewSet);
+    if (next === currentDefaultView()) return;
+    setDefaultView(next);
+    for (const b of dvRow.querySelectorAll<HTMLElement>('[data-default-view-set]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.defaultViewSet === next));
+    }
+    announce(t(DEFAULT_VIEW_LABELS[next]));
   });
 }
 
@@ -455,6 +493,7 @@ export function prefsOps(pv: ProfileViewCtx) {
     a11yListHtml: bindOp(pv, a11yListHtml),
     followDsRow: bindOp(pv, followDsRow),
     followDsListHtml: bindOp(pv, followDsListHtml),
+    defaultViewRowHtml: bindOp(pv, defaultViewRowHtml),
     renderSaveRow: bindOp(pv, renderSaveRow),
     renderSaveListHtml: bindOp(pv, renderSaveListHtml),
     wireA11yRows: bindOp(pv, wireA11yRows),

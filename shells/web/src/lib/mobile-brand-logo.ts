@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Active brand horizontal logo for mobile browse views (<= 640px).
+ * Active brand horizontal logo for browse views (mobile <= 640px and desktop > 640px).
  *
  * Mounts inside `.gallery-topbar`, which is a fixed flex row on viewports up to
- * 640px and `display: contents` on desktop. The stylesheet hides the slot above
- * 640px so desktop layout is untouched, and centres the mark vertically beside the
- * top-right action buttons on phones.
+ * 640px and `display: contents` on desktop (where the logo slot is fixed top-left,
+ * clearing `.view-toggle-wrap` across narrow desktop widths and edge docks).
  *
  * Shown for every active design system that provides a horizontal logo, including
  * Lolly Demo and Lolly Start, following `data-theme` (`light`, `dark`, `brand`)
@@ -16,10 +15,12 @@ import { t } from '../i18n.ts';
 import { logoRefsForTheme } from '../theme.ts';
 import { activeDesignSystemRecord } from './design-system/active.ts';
 
-/** Default drawn height on mobile, in CSS px (within the 28-34px mobile bar range). */
+/** Default drawn height, in CSS px (within the 28-34px bar range). */
 export const MOBILE_LOGO_DEFAULT_PX = 30;
 /** Tallest height allowed inside the mobile topbar, in CSS px. */
 export const MOBILE_LOGO_MAX_PX = 36;
+/** Tallest height allowed inside the desktop topbar, in CSS px. */
+export const DESKTOP_LOGO_MAX_PX = 44;
 /** CSS px per millimetre at 96 dpi, for a minimum stated in mm only. */
 const PX_PER_MM = 96 / 25.4;
 /** Dispatched when the active design system changes (design-system/switch.ts). */
@@ -52,9 +53,9 @@ export function mobileMarkMinHeightPx(reading: Pick<MarkRulesReading, 'marks'> |
   return minPx(mark.forms?.horizontal?.minSize) ?? minPx(mark.minSize);
 }
 
-/** Drawn height in whole CSS px: default 30px, lifting for a taller stated minimum up to 36px. */
-export function mobileLogoHeight(minHeightPx: number | null): number {
-  return Math.min(MOBILE_LOGO_MAX_PX, Math.max(MOBILE_LOGO_DEFAULT_PX, Math.ceil(minHeightPx ?? 0)));
+/** Drawn height in whole CSS px: default 30px, lifting for a taller stated minimum up to `maxPx`. */
+export function mobileLogoHeight(minHeightPx: number | null, maxPx = MOBILE_LOGO_MAX_PX): number {
+  return Math.min(maxPx, Math.max(MOBILE_LOGO_DEFAULT_PX, Math.ceil(minHeightPx ?? 0)));
 }
 
 /** Narrow host slice read by the mobile brand logo. */
@@ -73,11 +74,12 @@ export interface MobileBrandLogoHost {
 /** Facts that stay constant across looks for one active design system. */
 export interface MobileLogoFacts {
   height: number;
+  desktopHeight: number;
   label: string;
   themeNames: string[];
 }
 
-/** Read the drawn height, alt label and declared themes for the active design system. */
+/** Read the drawn heights, alt label and declared themes for the active design system. */
 export async function readMobileLogoFacts(host: MobileBrandLogoHost): Promise<MobileLogoFacts | null> {
   if (!host.tokens) return null;
   const [record, snapshot] = await Promise.all([
@@ -91,7 +93,12 @@ export async function readMobileLogoFacts(host: MobileBrandLogoHost): Promise<Mo
   }
   const themeNames = ((await host.tokens.themes?.().catch(() => [])) ?? []).map((theme) => theme.name);
   const label = record?.label || snapshot?.system?.label || t('Design system logo');
-  return { height: mobileLogoHeight(minHeight), label, themeNames };
+  return {
+    height: mobileLogoHeight(minHeight, MOBILE_LOGO_MAX_PX),
+    desktopHeight: mobileLogoHeight(minHeight, DESKTOP_LOGO_MAX_PX),
+    label,
+    themeNames,
+  };
 }
 
 /** Asset URL of the active brand's horizontal logo for one look, or null when absent. */
@@ -136,10 +143,15 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   let facts: MobileLogoFacts | null = null;
   let urls = new Map<string, Promise<string | null>>();
   let slot: HTMLElement | null = topbarEl.querySelector<HTMLElement>(':scope > .mobile-brand-logo');
+  let resize: ResizeObserver | null = null;
 
   const removeSlot = (): void => {
+    resize?.disconnect();
+    resize = null;
     slot?.remove();
     slot = null;
+    topbarEl.classList.remove('has-brand-logo');
+    topbarEl.style.removeProperty('--brand-logo-w');
   };
 
   const placeSlot = (url: string, current: MobileLogoFacts): void => {
@@ -151,12 +163,21 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
       img.decoding = 'async';
       slot.append(img);
       topbarEl.prepend(slot);
+      if (typeof ResizeObserver === 'function') {
+        resize = new ResizeObserver((entries) => {
+          const width = entries[0]?.contentRect.width ?? 0;
+          if (width > 0) topbarEl.style.setProperty('--brand-logo-w', `${Math.ceil(width)}px`);
+        });
+        resize.observe(img);
+      }
     }
     const img = slot.querySelector('img')!;
     slot.style.setProperty('--mobile-brand-logo-h', `${current.height}px`);
+    slot.style.setProperty('--desktop-brand-logo-h', `${current.desktopHeight}px`);
     img.height = current.height;
     img.alt = current.label;
     if (img.getAttribute('src') !== url) img.src = url;
+    topbarEl.classList.add('has-brand-logo');
   };
 
   const teardown = (): void => {

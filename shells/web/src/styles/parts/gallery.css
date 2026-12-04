@@ -2244,10 +2244,12 @@ html[data-a11y-previews="hidden"] .tool-meta-dialog .meta-look-thumb { display: 
 /* Neutralise the profile pill's own fixed positioning when it lives in the cluster. */
 .gallery-topright .profile-link { position: static; right: auto; top: auto; }
 
-/* Active brand horizontal logo on mobile (<= 640px, lib/mobile-brand-logo.ts).
-   Sits in the open top-left space of .gallery-topbar (which is display: contents on
-   desktop and a fixed flex row with --safe-top/--safe-left on <= 640px). Hidden
-   above 640px so desktop stays untouched. */
+/* Active brand horizontal logo on mobile and desktop (lib/mobile-brand-logo.ts).
+   On mobile (<= 640px) it sits as a flex sibling inside .gallery-topbar, vertically
+   centred with .gallery-topright and respecting --safe-top/--safe-left. On desktop
+   (> 640px) .gallery-topbar is display: contents, so the slot is fixed top-left,
+   clearing macOS --titlebar-inset and pushing .view-toggle-wrap right in narrow
+   desktop (641-900px) and edge-dock bands so the pill never collides with the mark. */
 .mobile-brand-logo { display: none; }
 @media (max-width: 640px) {
   .gallery-topbar > .mobile-brand-logo {
@@ -2266,6 +2268,40 @@ html[data-a11y-previews="hidden"] .tool-meta-dialog .meta-look-thumb { display: 
     max-width: min(180px, calc(100vw - 140px));
     object-fit: contain;
     object-position: left center;
+  }
+}
+@media (min-width: 641px) {
+  .gallery-topbar > .mobile-brand-logo {
+    display: flex;
+    align-items: center;
+    position: fixed;
+    top: var(--chrome-top);
+    left: max(var(--chrome-inset-left), var(--titlebar-inset, 0px));
+    height: var(--chrome-h);
+    z-index: var(--z-chrome);
+    pointer-events: none;
+  }
+  .mobile-brand-logo-img {
+    display: block;
+    height: var(--desktop-brand-logo-h, 30px);
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+    object-position: left center;
+  }
+  html[data-edge-dock] .gallery-topbar.has-brand-logo .view-toggle-wrap {
+    --brand-logo-end: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--brand-logo-w, 120px) + .75em);
+    left: var(--brand-logo-end);
+    width: calc(100% - var(--dock-w, 0px) - var(--brand-logo-end) - 19em * var(--a11y-fs, 1));
+  }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .gallery-topbar.has-brand-logo .mobile-brand-logo-img { max-width: 132px; }
+  .gallery-topbar.has-brand-logo .view-toggle-wrap {
+    --brand-logo-end: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--brand-logo-w, 120px) + .75em);
+    left: var(--brand-logo-end);
+    width: calc(100% - var(--brand-logo-end) - 19em * var(--a11y-fs, 1));
+    container-type: inline-size;
   }
 }
 
