@@ -123,6 +123,7 @@ held before 1.2.0 shipped in 1.2.0 and appears in the two lists above. The
 <!--i:eti-hammer-->
 ## Not built yet
 
+- **Communication kinds on published templates.** A design system can declare its communication kinds and check house rules locally; per-kind governance switches, staff-group template publishing and template receipts for kinds are not built on Lolly Work yet.
 - **Per-token quotas for staff tokens.** A partner agent's token has its own limits and usage counts. Other service tokens share the automation routes' per-address rate limit, with no per-token quota or usage account yet.
 - **Editable defaults.** An overlay stores `defaults` but does not apply them. Clients,
   collaboration, automation and server renders still need one agreed precedence.

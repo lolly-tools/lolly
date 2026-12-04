@@ -33,12 +33,15 @@ import { buildSurfaceVariantTable, designModeOf, groundUnderDesignLayer, logoRul
 import { parseDesignText } from './design-text.ts';
 import { designHierarchyIndex } from './design-hierarchy.ts';
 import { readCommunication } from './communication-state.ts';
-import { markUseParameters, normaliseRequiredLine, requiredLineMessage, requiredLineParameters, requiredLineText } from './communication-rules.ts';
+import {
+  companionParameters, elementLimitParameters, hasLinkLikeText, hasPhoneLikeText, isFieldFilled, isQrLayer,
+  markUseParameters, normaliseRequiredLine, requiredLineMessage, requiredLineParameters, requiredLineText,
+} from './communication-rules.ts';
 
 /** The layer-level rule kinds this module checks. */
 export const DESIGN_HOUSE_RULE_KINDS = [
   'text-weight', 'text-align', 'text-case', 'color-pairing', 'stroke-on-rounded', 'dash-reserved', 'logo-surface',
-  'required-line', 'mark-use',
+  'required-line', 'mark-use', 'companion', 'element-limit',
 ] as const;
 export type DesignHouseRuleKind = (typeof DESIGN_HOUSE_RULE_KINDS)[number];
 
@@ -59,6 +62,8 @@ export interface HouseRuleFinding {
 export interface DesignHouseRuleOpts {
   /** The piece's stated communication kind. Absent: communication rules do not apply. */
   communication?: string | null;
+  /** Named field values for companion rules; absent means no named fields were declared. */
+  fields?: Record<string, unknown> | null;
   /** Geometry is CSS pixels; physical document sizes read the minimum in points. */
   documentUnit?: string;
   /** Measured text facts from the shell, indexed by layer id. */
@@ -373,6 +378,65 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
       if (target === 'body') return !isHeadline(layout, row);
       return true;
     };
+
+    if (rule.kind === 'companion' || rule.kind === 'element-limit') {
+      const communication = readCommunication(opts.communication);
+      if (!communication) continue;
+      if (rule.kind === 'companion') {
+        const params = companionParameters(p);
+        if (!params) { unknown.push(rule.id); continue; }
+        if (!params.communications.includes(communication)) continue;
+        if (!record(opts.fields)) { unknown.push(rule.id); continue; }
+        checked++;
+        if (!isFieldFilled(opts.fields[params.if])) continue;
+        for (const needed of params.needs ?? []) {
+          if (!isFieldFilled(opts.fields[needed])) {
+            findings.push({
+              ruleId: rule.id, kind: rule.kind, layerId: '', field: needed, value: '', expected: needed,
+              message: `${rule.label.replace(/[.]$/, '')}. Field "${needed}" is required when "${params.if}" is filled.`,
+              requirement,
+            });
+          }
+        }
+        const boards: Row[] = layout.frames.size ? [...layout.frames.values()].filter(frame => !layout.hidden(frame)) : [{ id: '', kind: 'frame' }];
+        for (const lineId of params.lines ?? []) {
+          for (const frame of boards) {
+            const present = texts.some(({ row }) => row.line === lineId && (artboardOf(row) ?? '') === frame.id && num(row.opacity, 1) > 0);
+            if (!present) {
+              findings.push({
+                ruleId: rule.id, kind: rule.kind, layerId: String(frame.id),
+                ...(frame.id ? { artboardId: String(frame.id) } : {}), field: 'line', expected: lineId,
+                message: `${rule.label.replace(/[.]$/, '')}. Line "${lineId}" is required when "${params.if}" is filled.`,
+                requirement,
+              });
+            }
+          }
+        }
+        continue;
+      }
+      const params = elementLimitParameters(p);
+      if (!params) { unknown.push(rule.id); continue; }
+      if (!params.communications.includes(communication)) continue;
+      checked++;
+      for (const { row } of layers) {
+        const plain = row.kind === 'image' ? '' : row.plainText === true || row.plainText === 'true' ? textOf(row)
+          : parseDesignText(textOf(row)).map(line => line.runs.map(run => run.text).join('')).join('\n');
+        if (params.never.includes('link') && (hasLinkLikeText(plain) || (typeof row.href === 'string' && row.href.trim().length > 0) || (typeof row.url === 'string' && row.url.trim().length > 0))) {
+          add(row, 'text', 'link', '', 'Remove links from this kind of communication.');
+        }
+        if (params.never.includes('phone') && hasPhoneLikeText(plain)) {
+          add(row, 'text', 'phone', '', 'Remove phone numbers from this kind of communication.');
+        }
+        if (params.never.includes('qr')) {
+          const raw = valueText(row.image) || (record(row.image) && typeof row.image.id === 'string' ? row.image.id : '');
+          const resolved = aliasPath(raw) ? layout.tokens.resolve(aliasPath(raw)!) : raw;
+          if (isQrLayer(row, typeof resolved === 'string' ? stripAssetModifiers(resolved) : '')) {
+            add(row, row.image ? 'image' : 'kind', 'qr', '', 'Remove QR codes from this kind of communication.');
+          }
+        }
+      }
+      continue;
+    }
 
     if (rule.kind === 'required-line' || rule.kind === 'mark-use') {
       const communication = readCommunication(opts.communication);

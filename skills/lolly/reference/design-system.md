@@ -11,7 +11,7 @@ identity needs evidence for that identity.
 | One colour | `lolly system init --color=#7c3aed --name="My system"`; identify the result as derived |
 | Logos, fonts or other source resources | `lolly system add <file...>`; retaining a resource does not prove a render uses that resource |
 | Existing systems | `lolly system list`, then `lolly system use <id>` when switching is requested |
-| Website or brand guide | Use an available Brand Studio source workflow or extract a candidate from supplied material; no CLI website-import command is implied |
+| Website or brand guide | Follow `reference/onboard.md` (`lolly unpack` for PDF vectors, written tables for colours, licence checks for fonts); no CLI website-import command is implied |
 
 CLI context resolves an explicit `--file`, then the active terminal system, then
 the content profile's token document. A content profile chooses mounted packs;

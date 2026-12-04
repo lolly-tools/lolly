@@ -332,3 +332,82 @@ test('Plan 377 M8: poster template is one responsive artboard that keeps square 
     assert.deepEqual(findings, []);
   }
 });
+
+test('another body form locks theme and orientation while allowing open fields and proportional scale', async () => {
+  const { assertDesignTheme, designExportSize } = await import('../engine/src/design-tool/policy.ts');
+  const { evaluateDesignTool } = await import('../packages/core/src/design-tool-v1.ts');
+  const form = {
+    schemaVersion: 1 as const,
+    id: 'tribunal-customer-contract',
+    name: 'Customer contract',
+    version: '1.0.0',
+    presentation: 'sidebar' as const,
+    formats: ['pdf' as const, 'png' as const],
+    communication: 'contract',
+    issuer: { name: 'Harbour Shire Pricing Tribunal' },
+    defaultVariant: 'a4',
+    variants: [{
+      id: 'a4',
+      label: 'A4 portrait',
+      width: 794,
+      height: 1123,
+      background: '#ffffff',
+      boxes: [
+        { id: 'bg', kind: 'box', x: 0, y: 0, w: 794, h: 1123, bg: '#ffffff' },
+        { id: 'heading', kind: 'text', x: 40, y: 40, w: 700, h: 60, text: 'Harbour Shire Pricing Tribunal - Standard Form' },
+        { id: 'customer', kind: 'text', x: 40, y: 140, w: 700, h: 40, text: 'Customer name' },
+      ],
+    }],
+    inputs: [{
+      input: { id: 'customerName', label: 'Customer name', type: 'text' as const, default: 'Jane Example', required: true },
+      targets: [{ variantId: 'a4', layerId: 'customer', property: 'text' as const }],
+    }],
+    choices: [],
+    recipes: [],
+  };
+  assert.deepEqual(validateDesignTool(form), []);
+  const compiled = compileDesignTool(
+    { ...form, compilerVersion: 1, rendererDigest: 'issuer-test', dependencies: [], css: '' },
+    { source: '', styles: '' },
+  );
+  const policy = compiled.manifest.designTool!;
+  assert.deepEqual(policy.issuer, { name: 'Harbour Shire Pricing Tribunal' });
+  assert.equal(policy.communication, 'contract');
+  assert.equal(policy.fixedTheme, true);
+  assert.equal(policy.fixedOrientation, true);
+
+  // A person can fill the open field, and fixed layers stay untouched.
+  const evaluated = evaluateDesignTool(form, { customerName: 'Alex River' });
+  assert.equal(evaluated.variant.boxes.find(b => b.id === 'customer')?.text, 'Alex River');
+  assert.equal(evaluated.variant.boxes.find(b => b.id === 'heading')?.text, 'Harbour Shire Pricing Tribunal - Standard Form');
+
+  // Theme and colourway overrides are refused.
+  assert.doesNotThrow(() => assertDesignTheme(policy, {}));
+  assert.throws(() => assertDesignTheme(policy, { mode: 'dark' }), /Harbour Shire Pricing Tribunal/);
+  assert.throws(() => assertDesignTheme(policy, undefined, 'dark'), /theme and colourway cannot be changed/);
+
+  // Proportional scaling in portrait succeeds; switching to landscape or square is refused.
+  assert.deepEqual(designExportSize(policy, { customerName: 'Alex River' }, 'pdf', 794 * 2, 1123 * 2), { width: 1588, height: 2246 });
+  assert.throws(
+    () => designExportSize(policy, { customerName: 'Alex River' }, 'pdf', 1123, 794),
+    /Harbour Shire Pricing Tribunal.*different orientation/,
+  );
+  assert.throws(
+    () => designExportSize(policy, { customerName: 'Alex River' }, 'pdf', 1000, 1000),
+    /different orientation/,
+  );
+
+  // Validation refuses an issuer form with empty name, responsive staging, or mixed orientations.
+  assert.ok(validateDesignTool({ ...form, issuer: { name: '   ' } }).some(f => f.code === 'issuer'));
+  assert.ok(validateDesignTool({
+    ...form,
+    responsive: { reference: [794, 1123], minType: '12pt', serves: { aspect: [0.5, 2], shortSide: 400 } },
+  }).some(f => f.code === 'issuer-responsive'));
+  assert.ok(validateDesignTool({
+    ...form,
+    variants: [
+      form.variants[0]!,
+      { ...form.variants[0]!, id: 'wide', label: 'Wide', width: 1123, height: 794 },
+    ],
+  }).some(f => f.code === 'orientation'));
+});

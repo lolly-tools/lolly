@@ -163,17 +163,6 @@
       "review": "shells/web/src/lib/colourway-seed.ts uses a personal choice; engine/src/token-selection.ts does not apply date windows."
     },
     {
-      "id": "companion-fields",
-      "page": "kinds-of-communication",
-      "sentence": "a rule cannot tie two fields together, such as dates whenever a price is filled in.",
-      "retiredBy": [
-        "plan 386 M3"
-      ],
-      "shipped": false,
-      "stillTrue": null,
-      "review": "packages/core/src/design-tool-v1.ts declares independent fields; engine/src/design-tool/policy.ts has no conditional companion rule."
-    },
-    {
       "id": "required-lines",
       "page": "kinds-of-communication",
       "sentence": "Lolly Design does not offer the line to insert.",
@@ -219,17 +208,6 @@
       "shipped": false,
       "stillTrue": null,
       "review": "Reworded 2026-11-29 when plan 386 M2's engine and terminal part shipped: lolly check reports the rule; the app's control is not built."
-    },
-    {
-      "id": "external-form-record",
-      "page": "kinds-of-communication",
-      "sentence": "a design system can record such a form as a kind, with the name of the body that issues the form, in its token file. The app has no place to choose that kind, and nothing acts on one.",
-      "retiredBy": [
-        "plan 386 M5"
-      ],
-      "shipped": false,
-      "stillTrue": null,
-      "review": "packages/core/src/brand-system-v1.ts: CommunicationV1 has issuer.name and a piece keeps its kind (plan 386 M1). No control in the app sets a kind, and no rule reads issuer."
     },
     {
       "id": "kind-picker-rules",

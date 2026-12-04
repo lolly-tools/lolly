@@ -6,6 +6,13 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.400.0
+
+- Communication companions, element limits, not-made kinds and issued forms (plan 386 M3 and M5).
+  - `DESIGN_HOUSE_RULE_KINDS` adds `companion` and `element-limit`, validated by `companionParameters` and `elementLimitParameters` in `communication-rules.ts` and `brand-system.ts`. `checkDesignHouseRules` checks `companion` against declared named fields (`opts.fields`) and required lines, leaving documents without named fields as `unknown`, and checks `element-limit` for link-like text, phone-like text and QR embeds (`ELEMENT_LIMIT_KINDS`).
+  - `communications.ts` adds `communicationById` and `communicationNotMade`, and `communicationIssues` reports `communication.not-made` with the stated `reason` when a declared kind sets `made: false`.
+  - `DesignToolDraftV1` and `DesignToolPolicyV1` gain optional `communication`, `issuer`, `fixedTheme` and `fixedOrientation`. `designToolPolicy` locks theme and orientation whenever `issuer` is set, `assertDesignTheme` refuses theme or colourway overrides on fixed-theme and issued forms in `runtime.ts`, and `designExportSize` refuses orientation changes while allowing proportional scaling. HostV1 is unchanged.
+
 ## 1.399.0
 
 - Unpack true answers and PSD template mapping (plan 380 M6, M7 and M8). `extractPageText` requires a real raster image (never a vector path) before marking a page as scanned, tracks undecodable font runs (`undecodable`) and states undecodable pages in `joinPageText`. `findVectorArtwork` offers a whole-page vector artwork page as one `logo` mark. `findHiddenText` flags near-black or near-white flat rectangle covers with `redactionLike` so Unpack folds decorative hidden-text notices to one line while keeping redaction alerts open.

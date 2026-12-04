@@ -71,6 +71,8 @@ export interface DesignResponsiveV1 {
   minType: string;
   serves: { aspect: [number, number]; shortSide: number };
 }
+/** Another body that issues a fixed form (plan 386 M5). */
+export interface DesignToolIssuerV1 { name: string }
 export interface DesignToolDraftV1 {
   schemaVersion: 1;
   id: string;
@@ -86,6 +88,10 @@ export interface DesignToolDraftV1 {
   recipes: DesignTextRecipeV1[];
   sourceTool?: DesignSourceToolV1;
   responsive?: DesignResponsiveV1;
+  communication?: string;
+  issuer?: DesignToolIssuerV1;
+  fixedTheme?: boolean;
+  fixedOrientation?: boolean;
 }
 export interface DesignToolDefinitionV1 extends DesignToolDraftV1 {
   compilerVersion: 1;
@@ -111,6 +117,10 @@ export interface DesignToolPolicyV1 {
   formats: Array<'png' | 'svg' | 'pdf'>;
   sourceTool?: DesignSourceToolV1;
   responsive?: DesignResponsiveV1;
+  communication?: string;
+  issuer?: DesignToolIssuerV1;
+  fixedTheme?: boolean;
+  fixedOrientation?: boolean;
 }
 
 export const DESIGN_PROPERTY_INPUT_TYPES: Record<DesignPropertyV1, string[]> = {
@@ -135,6 +145,10 @@ export function designToolPolicy(d: DesignToolDraftV1): DesignToolPolicyV1 {
     defaultVariant: d.defaultVariant, formats: d.formats,
     ...(d.sourceTool ? {sourceTool:d.sourceTool} : {}),
     ...(d.responsive ? {responsive:structuredClone(d.responsive)} : {}),
+    ...(d.communication ? { communication: d.communication } : {}),
+    ...(d.issuer ? { issuer: { name: d.issuer.name } } : {}),
+    ...(d.fixedTheme || d.issuer ? { fixedTheme: true } : {}),
+    ...(d.fixedOrientation || d.issuer ? { fixedOrientation: true } : {}),
   };
 }
 
@@ -162,6 +176,23 @@ export function validateDesignTool(d: DesignToolDraftV1, reserved: readonly stri
       add('responsive', 'Set valid reference dimensions, a minimum type size with a unit, and served proportions.');
     } else if (d.sourceTool || d.variants.length !== 1 || d.variants[0]!.width !== r.reference[0] || d.variants[0]!.height !== r.reference[1] || d.variants[0]!.boxes.filter(b => b.kind === 'frame' && (b.layout === 'flex' || b.layout === 'grid')).length !== 1) {
       add('responsive', 'A responsive rules tool needs one layout artboard at its reference size.');
+    }
+  }
+  if (d.communication !== undefined && (typeof d.communication !== 'string' || !d.communication.trim() || [...d.communication].length > 160)) {
+    add('communication', 'Use a valid communication kind id.');
+  }
+  const orientationOf = (w: number, h: number): 'landscape' | 'portrait' | 'square' =>
+    Math.abs(w - h) <= 0.001 ? 'square' : w > h ? 'landscape' : 'portrait';
+  if (d.issuer !== undefined) {
+    if (!d.issuer || typeof d.issuer !== 'object' || typeof d.issuer.name !== 'string' || !d.issuer.name.trim() || [...d.issuer.name].length > 500) {
+      add('issuer', 'Name the body that issues this form.');
+    }
+    if (d.responsive !== undefined) add('issuer-responsive', 'An issued form scales in proportion and cannot use responsive staging.');
+  }
+  if ((d.issuer !== undefined || d.fixedOrientation) && d.variants.length > 1) {
+    const firstOrientation = orientationOf(d.variants[0]!.width, d.variants[0]!.height);
+    if (d.variants.some(v => orientationOf(v.width, v.height) !== firstOrientation)) {
+      add('orientation', 'Keep one orientation across all artboards when orientation is fixed.');
     }
   }
   const fields = new Map(d.inputs.map(f => [f.input.id, f]));

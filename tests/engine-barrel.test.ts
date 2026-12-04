@@ -40,6 +40,10 @@ const EXPECTED: readonly string[] = [
   // Additive 1.397: a flow's slots, longest field values, the size sweep and the proof sheet (plan 377).
   'designFlowSlots', 'designFieldLongestValues', 'designSweepSizes', 'designProofSheet', 'DesignProofEntryV1', 'DesignProofFindingV1',
   'readCommunication', 'savedCommunication', 'communicationsReading', 'communicationsOf', 'communicationIssues',
+  'communicationById', 'communicationNotMade', 'CommunicationRefusal',
+  'companionParameters', 'elementLimitParameters', 'ELEMENT_LIMIT_KINDS',
+  'CompanionParameters', 'ElementLimitKind', 'ElementLimitParameters',
+  'assertDesignTheme',
   'CommunicationsReading', 'CommunicationProblem', 'CommunicationIssue', 'CommunicationV1',
   // Additive 1.357: baked animation clips in 3D Studio (clip time and the bounds sample times).
   'STUDIO_CLIP_BOUND_STEPS', 'STUDIO_CLIP_INDEX_MAX', 'studioClipSampleTimes', 'studioClipSeconds', 'studioWantsClip',

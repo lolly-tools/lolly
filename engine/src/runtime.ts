@@ -30,7 +30,7 @@ import { resolveTokenBinding } from './token-binding.ts';
  *   being declared as user-facing inputs in the manifest.
  */
 
-import { assertDesignValues, designExportSize } from './design-tool/policy.ts';
+import { assertDesignTheme, assertDesignValues, designExportSize } from './design-tool/policy.ts';
 import { DESIGN_STILL_RASTER_FORMATS } from './design-export-route.ts';
 import { missingRequires, type HostApiName } from '@lolly-tools/core';
 import type { EmojiStyleV1 } from '@lolly-tools/core';
@@ -719,6 +719,7 @@ export async function createRuntime(
     for (const issue of statedKindIssues) host.log('warn', issue.message, { code: issue.code });
   }
   let tokenSelection = opts.tokenSelection ?? parseTokenSelection(initialState.__tokenSelection ? JSON.stringify(initialState.__tokenSelection) : null);
+  if (tool.manifest.designTool) assertDesignTheme(tool.manifest.designTool, tokenSelection);
   // One live token scope (plan 291 W4): every reader of host.tokens, the hooks included,
   // goes through `scopedTokens`, which setTokenSelection swaps for another theme.
   const unscopedHost = host;
@@ -2072,6 +2073,7 @@ export async function createRuntime(
 
     async setTokenSelection(selection) {
       const next = parseTokenSelection(JSON.stringify(selection ?? {}));
+      if (tool.manifest.designTool) assertDesignTheme(tool.manifest.designTool, next);
       const generation = ++themeGeneration;
       let applied = next && Object.keys(next).length ? structuredClone(next) : undefined;
       // The tool's `tokenAxes` pin applies to a switch exactly as to the mount. Only a

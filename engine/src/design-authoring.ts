@@ -976,7 +976,7 @@ export function expandDesignAuthoring(rows: readonly unknown[], opts: DesignAuth
 export function expandDesignAuthoringDocument(
   doc: unknown,
   opts: Omit<DesignAuthoringOptions, 'styles' | 'theme'> & { styles?: Record<string, DesignTextStyleV1>; theme?: string; fields?: Record<string, unknown> } = {},
-): { values: Record<string, unknown>; rows: Record<string, unknown>[]; notes: DesignAuthoringNote[]; expanded: boolean; inputs: DesignInputV1[]; recipes: DesignTextRecipeV1[] } {
+): { values: Record<string, unknown>; rows: Record<string, unknown>[]; notes: DesignAuthoringNote[]; expanded: boolean; inputs: DesignInputV1[]; recipes: DesignTextRecipeV1[]; fieldValues?: Record<string, unknown> } {
   if (Array.isArray(doc)) {
     const r = expandDesignAuthoring(doc, { ...opts, pointer: opts.pointer ?? '' });
     const fields = lowerDesignFields(r.rows, undefined, [], { path: '/$fields', values: opts.fields });
@@ -1046,8 +1046,11 @@ export function expandDesignAuthoringDocument(
     } else r.notes.push({ path: stated.pointer, code: 'communication.unchecked', message: 'The communication kind could not be checked: no design system token document was supplied.' });
   }
   if (fields.textDocument) values.textDocument = fields.textDocument;
+  const fieldValues = fields.inputs.length
+    ? Object.fromEntries(fields.inputs.map(field => [field.input.id, opts.fields && Object.hasOwn(opts.fields, field.input.id) ? opts.fields[field.input.id] : field.input.default]))
+    : undefined;
   const stripped = DOC_KEYS.some((k) => holder[k] !== undefined || doc[k] !== undefined);
-  return { values, rows: fields.rows, notes: r.notes, expanded: r.expanded || stripped, inputs: fields.inputs, recipes: fields.recipes };
+  return { values, rows: fields.rows, notes: r.notes, expanded: r.expanded || stripped, inputs: fields.inputs, recipes: fields.recipes, ...(fieldValues ? { fieldValues } : {}) };
 }
 
 /** Rewrites the pointer `applyLayerOperations` / `applyLayerPatches` gave for a one-op call. */

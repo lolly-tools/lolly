@@ -3,7 +3,7 @@
 import Ajv, { type ErrorObject, type ValidateFunction } from 'ajv';
 import schema from '@lolly-tools/core/schema/brand-system-v1.schema.json' with { type: 'json' };
 import type { BrandSystemV1 } from '@lolly-tools/core/brand-system-v1';
-import { markUseParameters, requiredLineParameters } from './communication-rules.ts';
+import { companionParameters, elementLimitParameters, markUseParameters, requiredLineParameters } from './communication-rules.ts';
 import { TOKEN_EXT } from './token-ext.ts';
 
 export interface BrandSystemProblem {
@@ -91,6 +91,8 @@ export function brandSystemReading(value: unknown): BrandSystemReading {
     rows(value.rules).forEach((rule, i) => {
       if (!record(rule)) return;
       if (rule.kind === 'mark-use' && !markUseParameters(rule.parameters)) takes(`/rules/${i}/parameters`, 'mark patterns and an allowed communication list');
+      if (rule.kind === 'companion' && !companionParameters(rule.parameters)) takes(`/rules/${i}/parameters`, 'communications, an if field and at least one needed field or line');
+      if (rule.kind === 'element-limit' && !elementLimitParameters(rule.parameters)) takes(`/rules/${i}/parameters`, 'communications and a never list of link, phone or qr');
       if (rule.kind !== 'required-line') return;
       const parameters = requiredLineParameters(rule.parameters);
       if (!parameters) { takes(`/rules/${i}/parameters`, 'communications, a line id, text up to 500 characters and positive px and pt minimum sizes'); return; }

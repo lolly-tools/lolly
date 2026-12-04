@@ -33,6 +33,7 @@ import type { ToolManifest } from '../engine/src/loader.ts';
 import { CLI_FLAGS } from '../shells/cli/src/run.ts';
 import { GLOBAL_BOOL_FLAGS } from '../shells/cli/src/args.ts';
 import { sharedBlocks } from '../scripts/lib/diagram-skill.ts';
+import { cliVerbs, publicIds } from '../scripts/docs-ratchets.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skill = (p: string) => readFileSync(resolve(ROOT, 'skills', 'lolly', p), 'utf-8');
@@ -208,4 +209,26 @@ test('the Diagrams guidance publishes no render URL while the tool is experiment
     assert.doesNotMatch(text, /https?:\/\/\S*diagram-builder/, `${page} links to a Diagrams URL`);
     assert.doesNotMatch(text, /\/(?:tool|t)\/diagram-builder\.[a-z]/, `${page} shows a Diagrams render URL`);
   }
+});
+
+test('onboard.md is routed from SKILL.md and design-system.md and uses only real CLI verbs and public tool ids', () => {
+  const root = skill('SKILL.md');
+  const ds = skill('reference/design-system.md');
+  const onboard = skill('reference/onboard.md');
+  assert.ok(root.includes('`reference/onboard.md`'), 'SKILL.md must route onboarding to reference/onboard.md');
+  assert.ok(ds.includes('`reference/onboard.md`'), 'design-system.md must route brand guides to reference/onboard.md');
+  const verbs = cliVerbs(ROOT);
+  const { tools } = publicIds(ROOT);
+  let verbCount = 0;
+  let toolCount = 0;
+  for (const [, verb, next] of onboard.matchAll(/\blolly\s+([a-z][a-z-]*)(?:\s+([a-z0-9][a-z0-9-]*))?/g)) {
+    assert.ok(verbs.has(verb!), `onboard.md uses unknown CLI verb "lolly ${verb}"`);
+    verbCount++;
+    if ((verb === 'run' || verb === 'describe') && next && !next.startsWith('-')) {
+      assert.ok(tools.has(next), `onboard.md uses unknown public tool id "${next}" in "lolly ${verb} ${next}"`);
+      toolCount++;
+    }
+  }
+  assert.ok(verbCount >= 6, `expected onboard.md to document CLI verbs, found ${verbCount}`);
+  assert.ok(toolCount >= 2, `expected onboard.md to document public tool ids, found ${toolCount}`);
 });

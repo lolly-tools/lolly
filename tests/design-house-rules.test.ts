@@ -16,6 +16,7 @@ import { expandDesignAuthoringDocument } from '../engine/src/design-authoring.ts
 import { designBrief } from '../engine/src/design-brief.ts';
 import { brandSystemReadingOf } from '../engine/src/brand-system.ts';
 import { BRAND_RULE_KINDS } from '../engine/src/brand-rules.ts';
+import type { BrandRuleV1 } from '@lolly-tools/core/brand-system-v1';
 
 const doc = JSON.parse(readFileSync(new URL('./fixtures/design-brief/tokens.json', import.meta.url), 'utf8'));
 const system = brandSystemOf(doc);
@@ -31,7 +32,7 @@ const ids = (boxes: unknown[]) => run(boxes).findings.map((f) => `${f.ruleId}:${
 
 test('the fixture brand system is valid and carries every house-rule kind', () => {
   assert.ok(system, 'readBrandSystem accepts the fixture');
-  for (const kind of DESIGN_HOUSE_RULE_KINDS) assert.ok([...rules, interpreterRule, campaignMarkRule].some((r) => r.kind === kind), kind);
+  for (const kind of DESIGN_HOUSE_RULE_KINDS) assert.ok([...rules, interpreterRule, campaignMarkRule, { kind: 'companion' }, { kind: 'element-limit' }].some((r) => r.kind === kind), kind);
   // The layer kinds stay out of the console-shared example registry.
   for (const kind of DESIGN_HOUSE_RULE_KINDS) assert.ok(!(BRAND_RULE_KINDS as readonly string[]).includes(kind), kind);
   assert.deepEqual(designHouseRules(rules).map((r) => r.id).includes('clear-space'), false);
@@ -420,4 +421,106 @@ for (const [name, width, height, size, unit] of [
   assert.equal(clipped.overflow?.clipped, true);
   facts.set('interpreter', { size: clipped.size, clipped: true });
   assert.equal(checkDesignHouseRules(rows, [interpreterRule], harbourTokens, { communication: 'service-notice', documentUnit: unit, textMeasurements: facts }).findings[0]?.artboardId, 'notice');
+});
+
+test('companion rules require needed fields and lines when the trigger field is filled, and stay unknown without named fields', () => {
+  const companionRule: BrandRuleV1 = {
+    id: 'offer-dates',
+    label: 'A priced offer needs valid dates and conditions',
+    kind: 'companion',
+    roleIds: [],
+    parameters: { communications: ['offer'], if: 'price', needs: ['validFrom', 'validTo'], lines: ['conditions'] },
+    requirement: 'required',
+    origin: { kind: 'source', reference: 'Harbour Shire Water guide', locator: 'page 12' },
+    review: { state: 'approved', authority: 'Brand team' },
+  };
+  const frame = { id: 'offer-card', kind: 'frame', x: 0, y: 0, w: 600, h: 400 };
+  const conditions = { id: 'cond', kind: 'text', frame: 'offer-card', line: 'conditions', x: 20, y: 340, w: 560, h: 30, text: 'Conditions apply.' };
+
+  // Without named fields, the rule cannot be checked and stays unknown.
+  const noFields = checkDesignHouseRules([frame, conditions], [companionRule], harbourTokens, { communication: 'offer' });
+  assert.deepEqual(noFields.unknown, ['offer-dates']);
+  assert.deepEqual(noFields.findings, []);
+
+  // When the trigger field is empty, no companion is required.
+  const noPrice = checkDesignHouseRules([frame], [companionRule], harbourTokens, { communication: 'offer', fields: { price: '', validFrom: '', validTo: '' } });
+  assert.equal(noPrice.checked, 1);
+  assert.deepEqual(noPrice.findings, []);
+
+  // A price with missing dates and missing conditions line reports each missing item.
+  const missing = checkDesignHouseRules([frame], [companionRule], harbourTokens, { communication: 'offer', fields: { price: '$19', validFrom: '2026-12-01', validTo: '' } });
+  assert.equal(missing.checked, 1);
+  assert.deepEqual(missing.findings.map(f => f.field), ['validTo', 'line']);
+  assert.match(missing.findings[0]!.message, /validTo/);
+  assert.match(missing.findings[1]!.message, /conditions/);
+
+  // Filled dates and visible conditions line pass.
+  const complete = checkDesignHouseRules([frame, conditions], [companionRule], harbourTokens, { communication: 'offer', fields: { price: '$19', validFrom: '2026-12-01', validTo: '2026-12-31' } });
+  assert.equal(complete.checked, 1);
+  assert.deepEqual(complete.findings, []);
+
+  // Unrelated communication kind is skipped.
+  const otherKind = checkDesignHouseRules([frame], [companionRule], harbourTokens, { communication: 'service-notice', fields: { price: '$19' } });
+  assert.equal(otherKind.checked, 0);
+  assert.deepEqual(otherKind.findings, []);
+});
+
+test('element-limit rules detect link-like text, phone-like text and QR embeds on matching kinds', () => {
+  const elementRule: BrandRuleV1 = {
+    id: 'security-no-contact',
+    label: 'Security advice carries no link, phone or QR',
+    kind: 'element-limit',
+    roleIds: [],
+    parameters: { communications: ['security-advice'], never: ['link', 'phone', 'qr'] },
+    requirement: 'required',
+    origin: { kind: 'source', reference: 'Harbour Shire Water guide', locator: 'page 14' },
+    review: { state: 'approved', authority: 'Brand team' },
+  };
+  const rows = [
+    { id: 'card', kind: 'frame', x: 0, y: 0, w: 600, h: 400 },
+    { id: 'link-layer', kind: 'text', frame: 'card', x: 20, y: 20, w: 500, h: 30, text: 'Visit https://harbourshire.example/help for details' },
+    { id: 'phone-layer', kind: 'text', frame: 'card', x: 20, y: 60, w: 500, h: 30, text: 'Call 1300 555 0199 today' },
+    { id: 'date-layer', kind: 'text', frame: 'card', x: 20, y: 100, w: 500, h: 30, text: 'Issued 2026-12-04 for $1,234.56' },
+    { id: 'qr-layer', kind: 'image', frame: 'card', x: 20, y: 140, w: 100, h: 100, image: 'harbour/qr-code/verify' },
+    { id: 'hidden-link', kind: 'text', frame: 'card', hidden: true, x: 20, y: 260, w: 500, h: 30, text: 'https://hidden.example' },
+  ];
+  const result = checkDesignHouseRules(rows, [elementRule], harbourTokens, { communication: 'security-advice' });
+  assert.equal(result.checked, 1);
+  assert.deepEqual(result.findings.map(f => [f.layerId, f.value]), [
+    ['link-layer', 'link'],
+    ['phone-layer', 'phone'],
+    ['qr-layer', 'qr'],
+  ]);
+  // No findings when communication kind does not match.
+  assert.deepEqual(checkDesignHouseRules(rows, [elementRule], harbourTokens, { communication: 'service-notice' }).findings, []);
+});
+
+test('lolly check enforces companion rules on authored documents with named fields', async () => {
+  const { checkFile } = await import('../packages/node-shell/src/check.ts');
+  const tokens = structuredClone(harbourTokens);
+  tokens.$extensions['com.suse.lolly'].communications.push({ id: 'offer', label: 'Offer' });
+  tokens.$extensions['com.suse.lolly'].brandSystem.rules.push({
+    id: 'offer-dates', label: 'A priced offer needs dates', kind: 'companion', roleIds: [],
+    parameters: { communications: ['offer'], if: 'price', needs: ['validFrom', 'validTo'] },
+    requirement: 'required', origin: { kind: 'source', reference: 'Harbour Shire Water guide', locator: 'page 12' }, review: { state: 'approved', authority: 'Brand team' },
+  });
+  const doc = {
+    $communication: 'offer',
+    $fields: {
+      price: { label: 'Price', type: 'text' },
+      validFrom: { label: 'Valid from', type: 'text' },
+      validTo: { label: 'Valid to', type: 'text' },
+    },
+    boxes: [
+      { id: 'card', kind: 'frame', x: 0, y: 0, w: 600, h: 400 },
+      { id: 'p', kind: 'text', frame: 'card', x: 20, y: 20, w: 200, h: 40, text: '$19', $field: 'price' },
+      { id: 'from', kind: 'text', frame: 'card', x: 20, y: 70, w: 200, h: 40, text: '2026-12-01', $field: 'validFrom' },
+      { id: 'to', kind: 'text', frame: 'card', x: 20, y: 120, w: 200, h: 40, text: '', $field: 'validTo' },
+    ],
+  };
+  const missing = await checkFile(new TextEncoder().encode(JSON.stringify(doc)), 'offer.json', { designSystem: { doc: tokens, origin: 'file' }, browser: 'off', textMeasure: false });
+  assert.equal(missing.exitCode, 4);
+  const finding = missing.findings.find(f => f.code === 'brand.rule.companion');
+  assert.ok(finding, JSON.stringify(missing.findings));
+  assert.match(finding!.message, /validTo/);
 });

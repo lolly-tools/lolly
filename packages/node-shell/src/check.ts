@@ -400,7 +400,7 @@ async function designFromLolly(bytes: Uint8Array): Promise<DesignInput> {
   };
 }
 
-type LoweredDesign = { doc: DesignInput; notes: DesignAuthoringNote[]; rows: number | null } | { invalid: { path: string; message: string } };
+type LoweredDesign = { doc: DesignInput; notes: DesignAuthoringNote[]; rows: number | null; fieldValues?: Record<string, unknown> } | { invalid: { path: string; message: string } };
 
 /**
  * The document with its authoring keys (design-authoring-v1: `$in`, `$style`, `$points`,
@@ -444,6 +444,7 @@ function lowerDesignAuthoring(doc: DesignInput, ds: CheckDesignSystemInputV1 | n
       doc: { ...rest, boxes: lowered.rows, values, ...(values.textDocument !== undefined ? { textDocument: values.textDocument } : {}) },
       notes: lowered.notes,
       rows: lowered.rows.length,
+      ...(lowered.fieldValues ? { fieldValues: lowered.fieldValues } : {}),
     };
   } catch (err) {
     const text = err instanceof Error ? err.message : String(err);
@@ -1429,6 +1430,7 @@ export async function checkFile(bytes: Uint8Array, name: string, asked: CheckFil
           }
           const rules = checkDesignHouseRules(ruleBoxes, houseRules, ds.doc, {
             communication: savedCommunication(lowered.doc.values),
+            ...(lowered.fieldValues ? { fields: lowered.fieldValues } : {}),
             documentUnit: typeof lowered.doc.values.documentUnit === 'string' ? lowered.doc.values.documentUnit : 'px',
             ...(textMeasurements ? { textMeasurements } : {}),
             ...(theme ? { theme } : {}),

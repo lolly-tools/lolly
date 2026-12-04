@@ -154,7 +154,8 @@ test('communication records are independent, bounded and retained as inert data'
   reading.communications[0]!.label = 'Changed';
   assert.equal(JSON.stringify(doc), bytes);
   assert.deepEqual(communicationIssues(doc, 'service-notice'), []);
-  assert.deepEqual(communicationIssues(doc, 'account-message'), [], 'made is only metadata in M1');
+  assert.equal(communicationIssues(doc, 'account-message')[0]?.code, 'communication.not-made');
+  assert.equal(communicationIssues(doc, 'account-message')[0]?.reason, 'Sent from the billing system.');
   const unknown = communicationIssues(doc, 'not-declared');
   assert.equal(unknown[0]?.code, 'communication.unknown');
   assert.equal(unknown[0]?.severity, 'warning');
@@ -168,6 +169,56 @@ test('communication records are independent, bounded and retained as inert data'
     assert.equal(communicationsReading([item]).state, 'unreadable');
   }
   assert.equal(communicationIssues({ $extensions: { [TOKEN_EXT]: { communications: null } } }, 'service-notice')[0]?.code, 'communication.unchecked');
+});
+
+test('kinds marked not made return the stated reason and companion/element-limit parameters are validated', async () => {
+  const { communicationIssues, communicationNotMade } = await import('../engine/src/communications.ts');
+  const { brandSystemReadingOf } = await import('../engine/src/brand-system.ts');
+  const doc = {
+    $extensions: {
+      [TOKEN_EXT]: {
+        communications: [
+          { id: 'offer', label: 'Offer' },
+          { id: 'account-message', label: 'Account message', made: false, reason: 'Sent from the billing system.' },
+          { id: 'security-alert', label: 'Security alert', made: false },
+        ],
+        brandSystem: {
+          schemaVersion: 1, id: 'harbour', label: 'Harbour Shire Water', roles: [], bindings: [],
+          rules: [
+            {
+              id: 'offer-dates', label: 'Every priced offer carries dates', kind: 'companion', roleIds: [],
+              parameters: { communications: ['offer'], if: 'price', needs: ['validFrom', 'validTo'], lines: ['conditions'] },
+              requirement: 'required', origin: { kind: 'source', reference: 'Harbour Shire Water guide', locator: 'page 12' }, review: { state: 'approved', authority: 'Brand team' },
+            },
+            {
+              id: 'no-links-or-qr', label: 'Security advice carries no link, phone or QR', kind: 'element-limit', roleIds: [],
+              parameters: { communications: ['security-alert'], never: ['link', 'phone', 'qr'] },
+              requirement: 'required', origin: { kind: 'source', reference: 'Harbour Shire Water guide', locator: 'page 14' }, review: { state: 'approved', authority: 'Brand team' },
+            },
+          ],
+        },
+      },
+    },
+  };
+  assert.equal(brandSystemReadingOf(doc).state, 'readable');
+  assert.equal(communicationNotMade(doc, 'offer'), null);
+  assert.deepEqual(communicationNotMade(doc, 'account-message'), {
+    id: 'account-message', label: 'Account message', reason: 'Sent from the billing system.',
+  });
+  const issues = communicationIssues(doc, 'account-message');
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0]!.code, 'communication.not-made');
+  assert.equal(issues[0]!.reason, 'Sent from the billing system.');
+  assert.match(issues[0]!.message, /Sent from the billing system/);
+  assert.equal(communicationNotMade(doc, 'security-alert')?.reason, 'Security alert is not made in Lolly.');
+
+  const badCompanion = structuredClone(doc);
+  badCompanion.$extensions[TOKEN_EXT].brandSystem.rules[0]!.parameters = { communications: ['offer'], if: 'price' } as never;
+  assert.equal(brandSystemReadingOf(badCompanion).state, 'unreadable');
+
+  const badElement = structuredClone(doc);
+  badElement.$extensions[TOKEN_EXT].brandSystem.rules[1]!.parameters = { communications: ['security-alert'], never: ['video'] } as never;
+  assert.equal(brandSystemReadingOf(badElement).state, 'unreadable');
 });
 
 test('communication schema mirrors and the token document enforce the same structure', async () => {

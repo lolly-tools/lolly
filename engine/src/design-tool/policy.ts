@@ -8,6 +8,28 @@ export function assertDesignValues(policy: DesignToolPolicyV1, values: Record<st
   if (issues.length) throw new Error(issues.map(i => i.message).join('\n'));
 }
 
+/** Refuse theme or colourway overrides on a fixed-theme or issued form (plan 386 M5). */
+export function assertDesignTheme(
+  policy: DesignToolPolicyV1,
+  selection?: Record<string, string> | null,
+  theme?: string | null,
+): void {
+  if (!policy.fixedTheme && !policy.issuer) return;
+  const hasTheme = typeof theme === 'string' && theme.trim().length > 0;
+  const hasSelection = !!selection && Object.keys(selection).length > 0;
+  if (!hasTheme && !hasSelection) return;
+  throw new Error(
+    policy.issuer
+      ? `This form is issued by ${policy.issuer.name}; its theme and colourway cannot be changed.`
+      : 'This template has a fixed theme; its theme and colourway cannot be changed.',
+  );
+}
+
+function orientationOf(width: number, height: number): 'landscape' | 'portrait' | 'square' {
+  if (Math.abs(width - height) <= 0.001) return 'square';
+  return width > height ? 'landscape' : 'portrait';
+}
+
 function sideToPx(value: number | string | undefined, unit: string): number | undefined {
   if (value === undefined) return undefined;
   if (typeof value === 'number') {
@@ -38,6 +60,13 @@ export function designExportSize(
   const w = reqW ?? (reqH === undefined ? variant.width : reqH * variant.width / variant.height);
   const h = reqH ?? w * variant.height / variant.width;
   if (![w, h].every(n => Number.isFinite(n) && n > 0)) throw new Error('Keep the artboard proportions chosen by the designer.');
+  if ((policy.fixedOrientation || policy.issuer) && orientationOf(w, h) !== orientationOf(variant.width, variant.height)) {
+    throw new Error(
+      policy.issuer
+        ? `This form is issued by ${policy.issuer.name} and refuses a different orientation.`
+        : 'This template refuses a different orientation.',
+    );
+  }
   if (policy.responsive) {
     const [minAspect, maxAspect] = policy.responsive.serves.aspect;
     const aspect = w / h;
