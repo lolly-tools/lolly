@@ -134,17 +134,6 @@
       "review": "shells/web/src/lib/colourway-seed.ts uses a personal choice; engine/src/token-selection.ts does not apply date windows."
     },
     {
-      "id": "required-lines",
-      "page": "kinds-of-communication",
-      "sentence": "Lolly Design does not offer the line to insert.",
-      "retiredBy": [
-        "plan 386 M2"
-      ],
-      "shipped": false,
-      "stillTrue": null,
-      "review": "Reworded 2026-11-29: lolly check and the web shell's Before you export (views/tool-actions/preflight.ts passes runtime.communication) report the rule on a piece that states its kind, and the Rules room lists the line; Insert line in Lolly Design is not built."
-    },
-    {
       "id": "branch-details",
       "page": "kinds-of-communication",
       "sentence": "a design cannot fill a branch's own details, such as its address, from a stored list.",
@@ -154,28 +143,6 @@
       "shipped": false,
       "stillTrue": null,
       "review": "shells/web/src/org/index.ts binds partner company fields; it has no branch list or unit binding. Named design fields alone do not supply a stored branch record."
-    },
-    {
-      "id": "marks-by-kind",
-      "page": "kinds-of-communication",
-      "sentence": "the app's logo picker does not follow that rule.",
-      "retiredBy": [
-        "plan 386 M2"
-      ],
-      "shipped": false,
-      "stillTrue": null,
-      "review": "Reworded 2026-11-29 when plan 386 M2's engine and terminal part shipped: lolly check reports the rule; the app's control is not built."
-    },
-    {
-      "id": "kind-picker-rules",
-      "page": "kinds-of-communication",
-      "sentence": "the app has no place to choose a kind.",
-      "retiredBy": [
-        "plan 386 M6"
-      ],
-      "shipped": false,
-      "stillTrue": null,
-      "review": "Reworded 2026-11-29 when plan 386 M2's engine and terminal part shipped: lolly check reports the rule; the app's control is not built."
     },
     {
       "id": "library-logo-reference",

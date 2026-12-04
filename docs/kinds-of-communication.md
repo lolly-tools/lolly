@@ -78,7 +78,7 @@ A notice whose wording, order of information, mark and colours stay fixed, such 
 2. Share the notice with rules and open only the named fields ([Choose the inputs](/info/create-a-tool.html#choose-the-inputs)).
 3. On Lolly Work, lock or hide every other input for the groups who fill the notice in. If you want a review before a file goes out, set an approval chain and the watermark until approval.
 
-A design system's rules can require a line on a kind of piece, such as a contact line on every notice. `lolly check` and Lolly Design's **Before you export** report a piece of that kind without the line, and **Rules** in Design System Setup lists the line beside its kind. **Not yet:** Lolly Design does not offer the line to insert. **Until then:** keep the line as fixed artwork in each notice, so nobody filling the notice in can remove the line.
+A design system's rules can require a line on a kind of piece, such as a contact line on every notice. Lolly Design offers **Insert required line** in the add menu to place a required line with its wording and minimum size floor, **Share with rules** keeps required-line layers fixed, `lolly check` and Lolly Design's **Before you export** report a piece of that kind without the line, and **Rules** in Design System Setup lists the line beside its kind.
 
 <!--i:eti-map-pin-->
 ## Local and branch pieces
@@ -116,7 +116,7 @@ A cause the organisation stands for, with its own name, lockup or look beside th
 1. Choose the smallest block that holds the cause: a colourway and a logo identity, or a design system of its own when the cause has its own files, rules and written standards ([A colourway, a logo identity, or a design system of its own](/info/brand-architectures.html#a-colourway-a-logo-identity-or-a-design-system-of-its-own)).
 2. Make the cause's own templates, with its lockup placed as fixed artwork.
 
-A design system's rules can keep a mark to some kinds of communication, and `lolly check` reports the mark on any other kind. **Not yet:** the app's logo picker does not follow that rule. **Until then:** place the cause's lockup only in the cause's templates, and keep the lockup out of the notices.
+A design system's rules can keep a mark to some kinds of communication. When a piece states its kind, the app's asset picker dims and refuses marks restricted to other kinds, and `lolly check` reports any disallowed mark.
 
 <!--i:eti-file-->
 ## A notice in another body's form
@@ -162,5 +162,5 @@ Lolly works beside the systems your organisation already has.
 <!--i:eti-hammer-->
 ## What Lolly does not do yet
 
-- A design system can list its own kinds in the token file, and a link can carry a piece's kind in `_comm` ([URL parameters](/info/url-parameters.html)). **Not yet:** the app has no place to choose a kind. **Until then:** keep one template per kind, named after the kind.
 - Lolly does not turn a standards document into rules. Write the rules Lolly checks into the token file ([What the tokens can say](/info/brand-pack.html#what-the-tokens-can-say)), and the rest into a brand skill.
+- To choose a piece's kind in the app, open the tool's **Design system** section and pick a declared kind from **Kind**; the choice travels with saved sessions and links (`_comm`, [URL parameters](/info/url-parameters.html)).

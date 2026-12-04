@@ -356,6 +356,8 @@ export interface Runtime {
   readonly communication?: string;
   /** Warnings about the stated kind, without changing or refusing the piece. */
   readonly communicationIssues: readonly CommunicationIssue[];
+  /** Change the stated communication kind at runtime (plan 386). */
+  setCommunication?(communication: string | null | undefined): void;
   /** The stated brand member, separate from tool inputs and rendered values (plan 391). */
   readonly member?: string;
   /** Warnings about the stated member, without changing or refusing the piece. */
@@ -711,17 +713,17 @@ export async function createRuntime(
     emojiStyle?: EmojiStyleV1 | null;
   } = {},
 ): Promise<Runtime> {
-  const communication = readCommunication(opts.communication) ?? savedCommunication(initialState);
+  let currentCommunication = readCommunication(opts.communication) ?? savedCommunication(initialState);
   let currentMember = readMember(opts.member) ?? savedMember(initialState);
   // The stated kind, member and tool defaults all read the token document. A mount reads it once.
   let tokenSnapshotOnce: ReturnType<NonNullable<NonNullable<HostV1['tokens']>['snapshot']>> | undefined;
   const tokenSnapshot = () => (tokenSnapshotOnce ??= host.tokens!.snapshot!());
   let statedKindIssues: CommunicationIssue[] = [];
-  if (communication) {
+  if (currentCommunication) {
     if (host.tokens?.snapshot) {
       try {
         const snapshot = await tokenSnapshot();
-        statedKindIssues = communicationIssues(snapshot.document, communication);
+        statedKindIssues = communicationIssues(snapshot.document, currentCommunication);
       } catch {
         statedKindIssues = [{ code: 'communication.unchecked', severity: 'warning', message: 'The communication kind could not be checked against the design system.' }];
       }
@@ -1678,8 +1680,27 @@ export async function createRuntime(
   let renderInEffect: ToolManifest['render'] = tool.manifest.render;
 
   return {
-    get communication() { return communication ?? undefined; },
+    get communication() { return currentCommunication ?? undefined; },
     get communicationIssues() { return statedKindIssues.map(issue => ({ ...issue })); },
+    setCommunication(next: string | null | undefined) {
+      const clean = readCommunication(next);
+      if (clean === currentCommunication) return;
+      currentCommunication = clean;
+      if (clean && host.tokens?.snapshot) {
+        void tokenSnapshot().then(snap => {
+          if (currentCommunication === clean) statedKindIssues = communicationIssues(snap.document, clean);
+        }).catch(() => {
+          if (currentCommunication === clean) {
+            statedKindIssues = [{ code: 'communication.unchecked', severity: 'warning', message: 'The communication kind could not be checked against the design system.' }];
+          }
+        });
+      } else if (clean) {
+        statedKindIssues = [{ code: 'communication.unchecked', severity: 'warning', message: 'The communication kind could not be checked: this host supplies no token document.' }];
+      } else {
+        statedKindIssues = [];
+      }
+      emit();
+    },
     get member() { return currentMember ?? undefined; },
     get memberIssues() { return statedMemberIssues.map(issue => ({ ...issue })); },
     setMember(next: string | null | undefined) {

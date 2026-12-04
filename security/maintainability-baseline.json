@@ -91,24 +91,24 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1828,
+      "lines": 1830,
       "largestFunctionLines": 1704,
       "importFanIn": 1,
-      "importFanOut": 76,
+      "importFanOut": 77,
       "typeEscapes": 8
     },
     "shells/web/src/views/music-studio.ts": {
-      "lines": 1500,
+      "lines": 1515,
       "largestFunctionLines": 1654,
       "importFanIn": 1,
       "importFanOut": 45,
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {
-      "lines": 2366,
-      "largestFunctionLines": 2038,
+      "lines": 2362,
+      "largestFunctionLines": 2028,
       "importFanIn": 35,
-      "importFanOut": 73,
+      "importFanOut": 74,
       "typeEscapes": 3
     },
     "shells/web/src/views/present-mode.ts": {

@@ -2,6 +2,7 @@
 import type { DesignToolDraftV1 } from '@lolly-tools/core/design-tool-v1';
 import type { DesignCanvasPorts } from './design-ports.ts';
 import { mountModal } from '../components/modal.ts';
+import { isRequiredLineBox } from './design-required-line.ts';
 import { t } from '../i18n.ts';
 
 /** Select artwork without exposing the geometry editing layer. */
@@ -15,7 +16,7 @@ export function mountRulesSelection(opts: {canvas: HTMLElement; stage: HTMLEleme
   const selectable = (id: string): boolean => { const box=opts.ports.model.getBoxes().find(b=>b.id===id);return Boolean(box&&box.kind!=='frame'&&!box.hidden); };
   const eligible = (id: string): boolean => {
     const box = opts.ports.model.getBoxes().find(b => b.id === id);
-    return Boolean(box && box.kind !== 'frame' && !box.hidden && (box.kind === 'text' || box.text || box.image));
+    return Boolean(box && box.kind !== 'frame' && !box.hidden && !isRequiredLineBox(box) && (box.kind === 'text' || box.text || box.image));
   };
   const paint = (): void => {
     const linked = new Set([...(opts.draft()?.inputs.flatMap(f => f.targets.map(target => target.layerId)) || []),...(opts.draft()?.recipes.map(r=>r.target.layerId)||[])]);

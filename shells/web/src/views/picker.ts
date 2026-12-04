@@ -105,6 +105,7 @@ import type { VideoJobHost } from '../lib/video-jobs.ts';
 import { UPLOAD_ACCEPT, isPdfUpload, isPptxUpload } from '../lib/upload-types.ts';
 import { tryStoreModelUpload, tryStoreRadianceUpload } from '../lib/model-upload.ts';
 import { currentPiece, partnerMarkIds } from '../lib/partner-kit-state.ts';
+import { applyPickerCardCompatibility, loadMarkUseChecker, showPickerCardError, type MarkUseChecker } from './picker-mark-use.ts';
 export { UPLOAD_ACCEPT, isPdfUpload, isPptxUpload };
 
 type TabId = 'library' | 'uploads' | 'sessions' | 'projects' | 'tools' | 'templates';
@@ -231,6 +232,8 @@ interface PickerOpts extends Omit<AssetPickerOpts, 'type'> {
   initialFolder?: string;
   /** Present → "collect into a folder" mode (see {@link CollectOpts}). */
   collect?: CollectOpts;
+  /** Stated communication kind for `mark-use` filtering (defaults to the active mounted piece). */
+  communication?: string | null;
 }
 
 /** The web compose surface the picker uses: the v1 ComposeAPI plus the web-only
@@ -1130,17 +1133,11 @@ async function render(
       const pickRefAny = pickRef ?? userAssets.find(a => a.id === pickId);
       if (pickRefAny && assetFiles(pickRefAny.meta).length > 1) { showFileChoices(pickRefAny); return; }
       if (opts.type && pickRefAny && !pickerAcceptsAsset(opts, pickRefAny)) {
-        announce(t('This slot can’t use that kind of file.'), { assertive: true });
-        const cardEl = pick.closest<HTMLElement>('.asset-picker-card') ?? pick;
-        cardEl.querySelector('.asset-picker-card-error')?.remove();
-        const note = document.createElement('p');
-        note.className = 'asset-picker-card-error';
-        note.setAttribute('role', 'alert');
-        note.style.cssText = 'margin:4px 0 0;font-size:11px;color:hsl(var(--destructive-text));text-align:center';
-        note.textContent = t('This slot can’t use that kind of file.');
-        cardEl.appendChild(note);
+        showPickerCardError(pick, t('This slot can’t use that kind of file.'), announce);
         return;
       }
+      const markBlock = markUseChecker?.(pickId);
+      if (markBlock) { showPickerCardError(pick, markBlock.message, announce); return; }
       if (activeTheme && isThemableRef(pickRef)) {
         pickId = buildThemedAssetId(pickId, activeTheme);
       } else if (activeTreatment && isTreatableRef(pickRefAny)) {
@@ -1660,23 +1657,15 @@ async function render(
     refreshLottieThumbs(); refreshAudioThumbs(); refreshTextThumbs(); refreshMotionThumbs(); markIncompatibleTiles();
   }
 
-  // Fade-not-hide (plans/162): a still-image family slot shows the whole visual
-  // catalog; tiles it can't accept are dimmed + aria-disabled here (rejected on
-  // click, skipped by keyboard nav) rather than hidden. A full-card opacity wash,
-  // not a one-sided rail (house rule). No-op for an untyped `any` pick.
-  function markIncompatibleTiles(): void {
-    if (!opts.type) return;
-    for (const el of root.querySelectorAll<HTMLElement>('[data-asset-id]')) {
-      const id = el.dataset.assetId;
-      const ref = id ? (candidateById.get(id) ?? userAssets.find(a => a.id === id)) : undefined;
-      if (!ref) continue;
-      const ok = pickerAcceptsAsset(opts, ref);
-      const cardEl = el.closest<HTMLElement>('.asset-picker-card') ?? el;
-      cardEl.classList.toggle('is-incompatible', !ok);
-      if (!ok) { el.setAttribute('aria-disabled', 'true'); cardEl.setAttribute('aria-disabled', 'true'); }
-      else { el.removeAttribute('aria-disabled'); cardEl.removeAttribute('aria-disabled'); }
-    }
-  }
+  let markUseChecker: MarkUseChecker | null = null;
+  const activeCommunication = opts.communication !== undefined
+    ? opts.communication
+    : (currentPiece() as { communication?: string } | null)?.communication ?? null;
+  const markIncompatibleTiles = (): void => applyPickerCardCompatibility({
+    root, hasTypeConstraint: Boolean(opts.type), markUseChecker,
+    acceptsRef: ref => pickerAcceptsAsset(opts, ref as AssetRef),
+    lookupRef: id => candidateById.get(id) ?? userAssets.find(a => a.id === id),
+  });
 
   // ── Icon theme strip ────────────────────────────────────────────────────────
   // The colour-pairing strip's markup lives in picker-library.ts (pickerThemeStripHtml).
@@ -2269,7 +2258,11 @@ async function render(
   }
 
   try {
-    const queried = await queryPickerAssets(host.assets, opts, visualSlot);
+    const [queried, checker] = await Promise.all([
+      queryPickerAssets(host.assets, opts, visualSlot),
+      loadMarkUseChecker(host, activeCommunication),
+    ]);
+    markUseChecker = checker;
     // Drop the user's hidden assets before anything renders (profileReady populates
     // hiddenSet; it's fast and usually already resolved by the time the query lands).
     await profileReady;

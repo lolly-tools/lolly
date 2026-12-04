@@ -18,6 +18,7 @@ import { escape as escapeText } from '../../utils.ts';
 import { t, tRaw } from '../../i18n.ts';
 import { SVG, icon } from '../free-canvas-icons.ts';
 import { slideMasterMenuCopy } from './slide-masters.ts';
+import { attachRequiredLineAddItem } from '../design-required-line.ts';
 import type { ImportMode, PopGridItem, PopItem } from './shared.ts';
 import { bindOp, type FcCtx } from './context.ts';
 
@@ -1338,6 +1339,26 @@ export function openAddMenu(fc: FcCtx, anchor: HTMLElement): void {
     },{label:t('Text on a circle'),icon:icon(ADD_KIND_ICON.text || SVG.add),run:()=>fc.storyPath.circle()},
       {label:t('Text on a path'),keepOpen:true,icon:icon(ADD_KIND_ICON.text || SVG.add),run:()=>fc.storyPathUi.open(anchor)}] : [])]), ...(fc.storyText.available() && fc.storyText.read().document.stories.some(story=>!story.frameIds.length) ? [{label:t('Place text'),keepOpen:true,icon:icon(SVG.add),run:()=>fc.storyRecovery.unplaced(anchor)}] : []), ...drawingItems]
   );
+  attachRequiredLineAddItem({
+    popover: fc.popover,
+    anchor,
+    host: fc.host as Pick<HostV1, 'tokens'>,
+    communication: (fc.runtime as { communication?: string } | undefined)?.communication,
+    iconHtml: icon(ADD_KIND_ICON.text || SVG.add),
+    getBoxes: () => fc.select.getBoxes(),
+    getSelection: () => fc.selection,
+    frameFields: () => fc.select.frameFields(),
+    getDocumentUnit: () => String(fc.runtime?.getModel().find(i => i.id === 'documentUnit')?.value ?? 'px'),
+    commitBox: (box) => {
+      const next = [...fc.select.getBoxes(), box];
+      fc.select.commit(next, {}, t('Insert required line'));
+      fc.selection.clear();
+      fc.selection.add(String(box.id));
+      fc.select.notifySelection();
+    },
+    spawnSubmenu: (subAnchor, items) => spawnPopover(fc, subAnchor, items),
+    closePopover: () => fc.toolbox.closePopover(),
+  });
 }
 export function openArrangeMenu(fc: FcCtx): void {
   const has = fc.selection.size > 0;
