@@ -136,9 +136,9 @@ test('the fingerprint is a pinned value for pinned inputs', () => {
   // version moves or when a recorded fact changes, which is the review step;
   // they must not move because the digest was computed differently.
   const golden: [number, string, string][] = [
-    [0, 'sha256:847790428a0d67de083f9cacd2390a7fc03bb8645fc8afa63d8bdf975f7d83ac', 'sha256:f4717d4fbf8094ca97707cf17062e092bedbb88de56c4751545ecee10075b277'],
-    [7, 'sha256:5dd1cb47378f04c2bf481d9222757be99f5b7c5eb6ed283937550d7ad634f0de', 'sha256:d3530d9956ef9e4274f1506341ec1a9602804b15a89e0fbc0027419c31a7e0f8'],
-    [40, 'sha256:8f888c84f75fd1d7ab0456e2cdb598d7464b70c440315b516f8635845dbc5983', 'sha256:9e8e866309e32b3edbea198bdc7ac8292cfc33c06751eeb1258805026f4d7fd2'],
+    [0, 'sha256:bb237bf82b78f9e533c15e28587dc7f403b302fe7e926d05240547629c95327e', 'sha256:b515af5a16d4ac63bd18ef2b66a284a8843a7cea1063c913517d647636db94c3'],
+    [7, 'sha256:2e44fbfaaa1eeb32cb21da257b39bfcd061987d926b6f5e109e664184a21ed1c', 'sha256:fc0b9893ad5e86a90ac1ecfd7760752e95205b2448195e1ff162a185fb7f1fe3'],
+    [40, 'sha256:490f28c35370f2caabd1ce022aea4f1d8b84153e97e0ac7c029024f46e72178a', 'sha256:d7b5422efde57c1e007712e5969fcd80dbb32609ea1527e046fd922f12b6489e'],
   ];
   for (const [pad, expected, situation] of golden) {
     const work: CreativeWorkRecordV1 = {
@@ -317,4 +317,57 @@ test('a profile version is recorded for every profile that shaped the plan', () 
   const result = evaluateCreativeUses({ works: [artwork], uses: [placed(artwork.id)], context });
   assert.deepEqual(result.plan.profileVersions, { 'CC-BY-4.0': 'cc-by-4.0-2026-09-13' });
   assert.equal(result.plan.rulesVersion, RIGHTS_RULES_VERSION);
+});
+
+test('recorded-permission-v1 covers a non-expired specific-permission grant and lapses to use-not-covered', () => {
+  const guestMark: CreativeWorkRecordV1 = {
+    id: 'guests/kelp-bay-fc/light',
+    title: 'Kelp Bay Football Club',
+    creators: [{ name: 'Kelp Bay Football Club', role: 'owner' }],
+    rights: [{ declaration: 'LicenseRef-KelpBay-Fixture', assertedBy: 'catalog', evidence: 'catalog-entry', status: 'unparsed' }],
+    grants: [{
+      kind: 'specific-permission',
+      scope: 'fixture graphics',
+      recipients: ['lolly-demo'],
+      expires: '2027-09-30',
+      asserted: true,
+    }],
+  };
+  const active = evaluateCreativeUses({
+    works: [guestMark],
+    uses: [placed(guestMark.id)],
+    context,
+    leadBrand: 'lolly-demo',
+    at: '2026-12-04',
+  });
+  assert.equal(active.status, 'ready');
+  assert.deepEqual(active.issues, []);
+  assert.equal(active.uses[0]?.rule, 'recorded-permission-v1');
+  assert.equal(
+    active.plan.optional[0]?.credit,
+    'Used under a permission recorded in this catalog: Kelp Bay Football Club, fixture graphics, to 30 September 2027. Lolly has not checked the permission.',
+  );
+
+  // Lapsed grant raises licence.use-not-covered instead of licence.unknown.
+  const lapsed = evaluateCreativeUses({
+    works: [guestMark],
+    uses: [placed(guestMark.id)],
+    context,
+    leadBrand: 'lolly-demo',
+    at: '2027-10-01',
+  });
+  assert.equal(lapsed.status, 'use-not-covered');
+  assert.equal(lapsed.issues[0]?.code, 'licence.use-not-covered');
+  assert.equal(lapsed.issues[0]?.rule, 'recorded-permission-lapsed-v1');
+
+  // Different lead brand is not covered by the grant and stays licence.unknown.
+  const other = evaluateCreativeUses({
+    works: [guestMark],
+    uses: [placed(guestMark.id)],
+    context,
+    leadBrand: 'harbour-shire',
+    at: '2026-12-04',
+  });
+  assert.equal(other.status, 'unknown');
+  assert.equal(other.issues[0]?.code, 'licence.unknown');
 });

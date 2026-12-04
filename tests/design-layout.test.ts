@@ -378,3 +378,78 @@ test('a fill member stored within a thousandth of its space still fills the spac
     near(at('line').x, 60); near(at('line').w, 674);
   }
 });
+
+test('lockup container rearranges and scales co-brand, endorse, versus and strip marks on resize', async () => {
+  const coBrand = (w: number, h: number) => [
+    box('lock', { layout: 'lockup', layoutLockupKind: 'co-brand', layoutLockupGap: 0.5, x: 40, y: 20, w, h }),
+    box('lead', { layoutOwner: 'lock', layoutOrder: 0, w: 200, h: 100, layoutLockupProportion: 2, layoutLockupClearSpace: 0.25 }),
+    box('guest', { layoutOwner: 'lock', layoutOrder: 1, w: 100, h: 100, layoutLockupProportion: 1, layoutLockupClearSpace: 0.25 }),
+    box('rule', { layoutOwner: 'lock', layoutOrder: 2, layoutLockupRole: 'divider', w: 1, h: 1 }),
+  ];
+  const wide = await good(coBrand(600, 120));
+  assert.deepEqual(wide.findings, []);
+  const byId = (rows: Array<Record<string, unknown>>, name: string) => rows.find(r => r.id === name)!;
+  // Wide container arranges marks as a horizontal row with the divider between them.
+  const wl = byId(wide.boxes, 'lead'), wg = byId(wide.boxes, 'guest'), wr = byId(wide.boxes, 'rule');
+  assert.ok(Number(wl.x) + Number(wl.w) < Number(wr.x));
+  assert.ok(Number(wr.x) + Number(wr.w) < Number(wg.x));
+  near(Number(wl.w) / Number(wl.h), 2);
+  near(Number(wg.w) / Number(wg.h), 1);
+
+  // Tall container switches to a vertical stack and turns the divider horizontal.
+  const tall = await good(coBrand(160, 480));
+  assert.deepEqual(tall.findings, []);
+  const tl = byId(tall.boxes, 'lead'), tg = byId(tall.boxes, 'guest'), tr = byId(tall.boxes, 'rule');
+  assert.ok(Number(tl.y) + Number(tl.h) < Number(tr.y));
+  assert.ok(Number(tr.y) + Number(tr.h) < Number(tg.y));
+  assert.ok(Number(tr.w) > Number(tr.h));
+
+  // Endorse preserves relative heights between lead and endorsed mark.
+  const endorse = await good([
+    box('end', { layout: 'lockup', layoutLockupKind: 'endorse', layoutLockupGap: 0.4, x: 0, y: 0, w: 500, h: 120 }),
+    box('primary', { layoutOwner: 'end', layoutOrder: 0, layoutLockupProportion: 2, layoutLockupHeight: 1 }),
+    box('secondary', { layoutOwner: 'end', layoutOrder: 1, layoutLockupProportion: 2, layoutLockupHeight: 0.6 }),
+  ]);
+  assert.deepEqual(endorse.findings, []);
+  near(Number(byId(endorse.boxes, 'secondary').h) / Number(byId(endorse.boxes, 'primary').h), 0.6);
+
+  // Versus places divider and both marks inside container bounds.
+  const versus = await good([
+    box('vs', { layout: 'lockup', layoutLockupKind: 'versus', layoutLockupGap: 0.3, x: 10, y: 10, w: 400, h: 120 }),
+    box('home', { layoutOwner: 'vs', layoutOrder: 0, layoutLockupProportion: 1 }),
+    box('away', { layoutOwner: 'vs', layoutOrder: 1, layoutLockupProportion: 1 }),
+    box('sep', { layoutOwner: 'vs', layoutOrder: 2, layoutLockupRole: 'divider' }),
+  ]);
+  assert.deepEqual(versus.findings, []);
+  assert.ok(Number(byId(versus.boxes, 'home').x) >= 10);
+  assert.ok(Number(byId(versus.boxes, 'away').x) + Number(byId(versus.boxes, 'away').w) <= 410 + 0.01);
+
+  // Strip wraps into multiple rows in a square box to draw marks larger.
+  const strip = await good([
+    box('s', { layout: 'lockup', layoutLockupKind: 'strip', layoutLockupGap: 0.2, x: 0, y: 0, w: 300, h: 300 }),
+    box('m1', { layoutOwner: 's', layoutOrder: 0, layoutLockupProportion: 2 }),
+    box('m2', { layoutOwner: 's', layoutOrder: 1, layoutLockupProportion: 2 }),
+    box('m3', { layoutOwner: 's', layoutOrder: 2, layoutLockupProportion: 2 }),
+    box('m4', { layoutOwner: 's', layoutOrder: 3, layoutLockupProportion: 2 }),
+  ]);
+  assert.deepEqual(strip.findings, []);
+  assert.ok(Number(byId(strip.boxes, 'm3').y) > Number(byId(strip.boxes, 'm1').y) + Number(byId(strip.boxes, 'm1').h));
+
+  // Minimum size violation produces a lockup.minimum finding while keeping valid geometry.
+  const tiny = await good([
+    box('small', { layout: 'lockup', layoutLockupKind: 'co-brand', x: 0, y: 0, w: 60, h: 16 }),
+    box('a', { layoutOwner: 'small', layoutOrder: 0, layoutLockupProportion: 2, layoutLockupMinPx: 24 }),
+    box('b', { layoutOwner: 'small', layoutOrder: 1, layoutLockupProportion: 2 }),
+  ]);
+  assert.equal(tiny.findings.length, 1);
+  assert.equal(tiny.findings[0]!.code, 'lockup.minimum');
+  assert.equal(tiny.findings[0]!.id, 'a');
+  assert.ok(Number(byId(tiny.boxes, 'a').h) > 0 && Number(byId(tiny.boxes, 'a').h) <= 16);
+
+  // Validation rejects unknown lockup kind or non-positive relative height.
+  assert.ok(validateDesignLayout([box('bad', { layout: 'lockup', layoutLockupKind: 'unknown' })]).some(f => f.code === 'layout.enum'));
+  assert.ok(validateDesignLayout([
+    box('ok', { layout: 'lockup' }),
+    box('m', { layoutOwner: 'ok', layoutLockupHeight: 0 }),
+  ]).some(f => f.code === 'layout.positive'));
+});

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Named fields in a Design authoring document: `$fields`, `$field` and `$text`, lowered to the rules input model and filled from supplied values. */
-import type { ArtboardVariantV1, DesignPropertyV1, DesignInputV1, DesignTextRecipeV1, DesignToolDraftV1 } from '@lolly-tools/core/design-tool-v1';
-import { DESIGN_PROPERTY_INPUT_TYPES, designToolPolicy, isDesignToolInputId, validateDesignValues, writeDesignValue } from '@lolly-tools/core/design-tool-v1';
+import type { ArtboardVariantV1, DesignGuestPartV1, DesignGuestValueV1, DesignPropertyV1, DesignInputV1, DesignTextRecipeV1, DesignToolDraftV1, DesignToolFindingV1 } from '../../packages/core/src/design-tool-v1.ts';
+import { DESIGN_GUEST_PARTS, DESIGN_PROPERTY_INPUT_TYPES, designToolPolicy, isDesignToolInputId, validateDesignValues, writeDesignValue, writeGuestValue } from '../../packages/core/src/design-tool-v1.ts';
+import type { TokenSet } from './bridge/host-v1.ts';
+import { standingGuestsFromTokens } from './partner-kit.ts';
 import { makeDesignInput } from './design-tool/draft.ts';
 import { parseTextDocument } from './text-story-document.ts';
 import { textStyleResolver } from './text-styles.ts';
@@ -57,11 +59,36 @@ function recipeSamples(parts: DesignTextRecipeV1['parts'], sample: string, sampl
   if (offset !== sample.length) throw new Error(`${path}: the authored text does not match the field samples.`);
 }
 
+function parseGuestRef(raw: unknown): { fieldId: string; part: DesignGuestPartV1 } | null {
+  if (typeof raw !== 'string') return null;
+  const dot = raw.indexOf('.');
+  if (dot <= 0) return null;
+  const fieldId = raw.slice(0, dot);
+  const part = raw.slice(dot + 1) as DesignGuestPartV1;
+  return DESIGN_GUEST_PARTS.includes(part) ? { fieldId, part } : null;
+}
+
+function guestPropertyFor(part: DesignGuestPartV1, kind: unknown): DesignPropertyV1 {
+  if (part === 'mark') return 'image';
+  if (part === 'name' || part === 'short') return 'text';
+  return kind === 'text' ? 'fg' : 'fill';
+}
+
+function mergeGuestSample(existing: unknown, part: DesignGuestPartV1, value: unknown): DesignGuestValueV1 {
+  const base: DesignGuestValueV1 = record(existing) ? { ...(existing as DesignGuestValueV1) } : {};
+  if (part === 'mark') base.mark = value;
+  else if (part === 'name') base.name = String(value);
+  else if (part === 'short') base.short = String(value);
+  else if (part === 'colour.primary') base.colour = { ...(base.colour ?? {}), primary: String(value) };
+  else if (part === 'colour.secondary') base.colour = { ...(base.colour ?? {}), secondary: String(value) };
+  return base;
+}
+
 /** Build the existing rules input model, then fill only when values were supplied. */
 export function lowerDesignFields(
   rows: Row[], declarations: unknown, bindings: DesignFieldBinding[],
-  opts: { path: string; values?: Record<string, unknown>; textDocument?: unknown },
-): { rows: Row[]; inputs: DesignInputV1[]; recipes: DesignTextRecipeV1[]; textDocument?: unknown } {
+  opts: { path: string; values?: Record<string, unknown>; textDocument?: unknown; tokens?: TokenSet | null },
+): { rows: Row[]; inputs: DesignInputV1[]; recipes: DesignTextRecipeV1[]; textDocument?: unknown; findings?: DesignToolFindingV1[] } {
   if (declarations !== undefined && !record(declarations)) throw new Error(`${opts.path}: expected an object of named fields.`);
   const entries = Object.entries(declarations ?? {});
   if (!entries.length && !bindings.length && opts.values === undefined) return { rows, inputs: [], recipes: [] };
@@ -73,8 +100,14 @@ export function lowerDesignFields(
     if (!isDesignToolInputId(id)) throw new Error(`${path}: use a valid field id.`);
     if (!record(declaration)) throw new Error(`${path}: expected a field declaration.`);
     const kind = declaration.type;
-    if (!['text', 'image', 'colour', 'number', 'choice'].includes(String(kind))) throw new Error(`${path}/type: expected text, image, colour, number or choice.`);
-    const settings = ['label', 'type', 'required', ...(kind === 'text' ? ['max'] : kind === 'number' ? ['min', 'max', 'step'] : kind === 'choice' ? ['options'] : [])];
+    if (!['text', 'image', 'colour', 'number', 'choice', 'guest'].includes(String(kind))) throw new Error(`${path}/type: expected text, image, colour, number, choice or guest.`);
+    const settings = [
+      'label', 'type', 'required',
+      ...(kind === 'text' ? ['max']
+        : kind === 'number' ? ['min', 'max', 'step']
+          : kind === 'choice' ? ['options']
+            : kind === 'guest' ? ['approved', 'role', 'surface'] : []),
+    ];
     for (const key of Object.keys(declaration)) if (!settings.includes(key)) throw new Error(`${path}/${segment(key)}: unknown field setting.`);
     if (typeof declaration.label !== 'string' || !declaration.label.trim()) throw new Error(`${path}/label: expected a field label.`);
     if (declaration.required !== undefined && typeof declaration.required !== 'boolean') throw new Error(`${path}/required: expected true or false.`);
@@ -95,6 +128,18 @@ export function lowerDesignFields(
       });
       if (new Set(options.map(option => option.value)).size !== options.length) throw new Error(`${path}/options: option values must be unique.`);
     }
+    let approved: string[] | undefined;
+    if (kind === 'guest') {
+      if (declaration.approved !== undefined) {
+        if (!Array.isArray(declaration.approved) || declaration.approved.some(item => typeof item !== 'string' || !item.trim()))
+          throw new Error(`${path}/approved: expected an array of approved kit ids.`);
+        approved = declaration.approved.map(item => String(item).trim());
+      }
+      if (declaration.role !== undefined && (typeof declaration.role !== 'string' || !declaration.role.trim()))
+        throw new Error(`${path}/role: expected a standing guest role.`);
+      if (declaration.surface !== undefined && !['light', 'dark', 'square', 'mono'].includes(String(declaration.surface)))
+        throw new Error(`${path}/surface: expected light, dark, square or mono.`);
+    }
     const field: DesignInputV1 = {
       input: {
         id, label: declaration.label,
@@ -106,6 +151,13 @@ export function lowerDesignFields(
         ...(declaration.required !== undefined ? { required: declaration.required as boolean } : {}),
       },
       targets: [],
+      ...(kind === 'guest' ? {
+        guest: {
+          ...(declaration.role ? { role: String(declaration.role).trim() } : {}),
+          ...(declaration.surface ? { surface: declaration.surface as 'light' | 'dark' | 'square' | 'mono' } : {}),
+        },
+      } : {}),
+      ...(approved ? { approved } : {}),
     };
     inputs.push(field);
     byId.set(id, field);
@@ -134,15 +186,28 @@ export function lowerDesignFields(
       throw new Error(`${path}/id: a field layer needs a unique id.`);
     if (id === undefined) continue;
     if (typeof id !== 'string' && (!record(id) || !Object.keys(id).length)) throw new Error(`${path}/$field: expected a field id or property bindings.`);
-    const properties = typeof id === 'string' ? [[row.kind === 'image' ? 'image' : 'text', id]] : Object.entries(id);
-    for (const [key, fieldId] of properties) {
+    const stringGuest = typeof id === 'string' ? parseGuestRef(id) : null;
+    const properties: Array<[string, unknown, DesignGuestPartV1 | undefined]> = typeof id === 'string'
+      ? [[stringGuest ? guestPropertyFor(stringGuest.part, row.kind) : (row.kind === 'image' ? 'image' : 'text'), stringGuest ? stringGuest.fieldId : id, stringGuest?.part]]
+      : Object.entries(id).map(([key, ref]) => {
+          const parsed = parseGuestRef(ref);
+          return parsed ? [key, parsed.fieldId, parsed.part] : [key, ref, undefined];
+        });
+    for (const [key, fieldId, guestPart] of properties) {
       const at = typeof id === 'string' ? `${path}/$field` : `${path}/$field/${segment(String(key))}`;
       const field = fieldAt(fieldId, at);
       if (!Object.hasOwn(DESIGN_PROPERTY_INPUT_TYPES, String(key))) throw new Error(`${at}: unknown property.`);
       const property = key as DesignPropertyV1;
       const kinds = property === 'fill' ? ['box', 'path'] : ['image', 'fit', 'imageFraming'].includes(property) ? ['image'] : ['text'];
       if (!kinds.includes(String(row.kind))) throw new Error(`${at}: field "${field.input.id}" cannot set ${property} on a ${String(row.kind)} layer; ${property} is for ${kinds.length > 1 ? `a ${kinds.join(' or a ')}` : `${/^[aeiou]/.test(kinds[0]!) ? 'an' : 'a'} ${kinds[0]}`} layer.`);
-      if (!DESIGN_PROPERTY_INPUT_TYPES[property].includes(field.input.type)) throw new Error(`${at}: field "${field.input.id}" has the wrong type for ${property}; expected ${DESIGN_PROPERTY_INPUT_TYPES[property].join(' or ')}.`);
+      if (field.guest) {
+        if (!guestPart) throw new Error(`${at}: guest field "${field.input.id}" needs a target part (mark, name, short, colour.primary or colour.secondary).`);
+        const expected = guestPart === 'mark' ? ['image'] : guestPart === 'name' || guestPart === 'short' ? ['text'] : ['fill', 'fg'];
+        if (!expected.includes(property)) throw new Error(`${at}: guest part "${guestPart}" cannot set ${property}.`);
+      } else {
+        if (guestPart) throw new Error(`${at}: field "${field.input.id}" is not a guest field.`);
+        if (!DESIGN_PROPERTY_INPUT_TYPES[property].includes(field.input.type)) throw new Error(`${at}: field "${field.input.id}" has the wrong type for ${property}; expected ${DESIGN_PROPERTY_INPUT_TYPES[property].join(' or ')}.`);
+      }
       if (binding.text !== undefined && property === 'text') throw new Error(`${path}/$text: use either $field or $text on a text layer.`);
       const built = ['text', 'image', 'fg', 'fill'].includes(property) ? makeDesignInput({ ...draft, inputs: [] }, row.id, property as 'text' | 'image' | 'fg' | 'fill') : null;
       const story = variant.textDocument?.stories.find(story => story.id === row.textStory);
@@ -152,8 +217,13 @@ export function lowerDesignFields(
       const stored = property === 'fill' ? 'bg' : property;
       const sample = storyValue ?? source[stored] ?? row[stored] ?? built?.input.default;
       if (sample === undefined) throw new Error(`${at}: field "${field.input.id}" needs an authored sample.`);
-      setSample(field.input.id, sample, at);
-      field.targets.push({ variantId: variant.id, layerId: row.id, property });
+      if (field.guest && guestPart) {
+        samples.set(field.input.id, mergeGuestSample(samples.get(field.input.id), guestPart, sample));
+        field.targets.push({ variantId: variant.id, layerId: row.id, property, guest: guestPart });
+      } else {
+        setSample(field.input.id, sample, at);
+        field.targets.push({ variantId: variant.id, layerId: row.id, property });
+      }
     }
   }
 
@@ -170,10 +240,21 @@ export function lowerDesignFields(
     draft.recipes.push({ target: built.targets[0]!, parts });
   }
   if (draft.recipes.length > 64) throw new Error(`${opts.path}: use up to 64 text recipes.`);
+  const standing = standingGuestsFromTokens(opts.tokens);
   for (const field of inputs) {
     const id = field.input.id;
     if (!samples.has(id)) throw new Error(`${opts.path}/${segment(id)}: field "${id}" needs a $field or $text layer.`);
-    field.input.default = samples.get(id);
+    const sample = samples.get(id);
+    if (field.guest) {
+      const role = field.guest.role ?? id;
+      const standingId = standing[role];
+      const base = record(sample) ? { ...(sample as DesignGuestValueV1) } : {};
+      if (standingId) base.id = standingId;
+      else if (field.approved?.length && !base.id) base.id = field.approved[0];
+      field.input.default = base;
+    } else {
+      field.input.default = sample;
+    }
   }
   const supplied = opts.values ?? {};
   if (!record(supplied)) throw new Error('/fields: expected an object of field values.');
@@ -191,9 +272,15 @@ export function lowerDesignFields(
   }
   if (opts.values === undefined) return { rows, inputs, recipes: draft.recipes };
   const filled = structuredClone(variant);
+  const findings: DesignToolFindingV1[] = [];
   const values = Object.fromEntries(inputs.map(field => [field.input.id, Object.hasOwn(supplied, field.input.id) ? supplied[field.input.id] : field.input.default]));
   for (const field of inputs) {
-    try { for (const target of field.targets) writeDesignValue(filled, target, values[field.input.id]); }
+    try {
+      for (const target of field.targets) {
+        if (field.guest && target.guest) writeGuestValue(filled, target, values[field.input.id], { inputId: field.input.id, label: field.input.label, findings });
+        else writeDesignValue(filled, target, values[field.input.id]);
+      }
+    }
     catch (error) { throw new Error(`/fields/${segment(field.input.id)}: ${error instanceof Error ? error.message : String(error)}`); }
   }
   for (const recipe of draft.recipes) {
@@ -203,7 +290,7 @@ export function lowerDesignFields(
       throw new Error(`/fields/${segment(part.inputId)}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
-  return { rows: filled.boxes, inputs, recipes: draft.recipes, ...(filled.textDocument ? { textDocument: filled.textDocument } : {}) };
+  return { rows: filled.boxes, inputs, recipes: draft.recipes, ...(filled.textDocument ? { textDocument: filled.textDocument } : {}), ...(findings.length ? { findings } : {}) };
 }
 
 /** Read named fields from a saved `__designTool` draft when a document declares no `$fields`. */

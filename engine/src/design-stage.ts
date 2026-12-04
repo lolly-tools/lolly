@@ -211,7 +211,7 @@ async function stagePage(doc: unknown, size: ResolvedSizeEntryV1 | undefined, op
     if (row.id === frame.id) Object.assign(next, { x: 0, y: 0, w: width, h: height, layoutW: 'fixed', layoutH: 'fixed' });
     else {
       const owner = original.get(String(row.layoutOwner || row.frame || ''));
-      if (on(row.layoutAbsolute) || !owner || !['flex', 'grid'].includes(String(owner.layout))) {
+      if (on(row.layoutAbsolute) || !owner || !['flex', 'grid', 'lockup'].includes(String(owner.layout))) {
         // The nearest artboard anchor is chosen by the member's centre.
         for (const [axis, extent, asked, origin] of [['x', 'w', width, originX], ['y', 'h', height, originY]] as const) {
           const ref = config.reference[axis === 'x' ? 0 : 1];

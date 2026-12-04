@@ -335,7 +335,7 @@ function movesOrFloats(row: Row, styled: boolean): boolean {
   if (isSet(row.enter) || isSet(row.exit)) return true;
   if (designNum(row.z, 0) !== 0 || designNum(row.rx, 0) !== 0 || designNum(row.ry, 0) !== 0) return true;
   if (isSet(row.route) || isSet(row.bindStart) || isSet(row.bindEnd) || isSet(row.headStart) || isSet(row.headEnd)) return true;
-  if (row.layout === 'flex' || row.layout === 'grid' || isSet(row.layoutOwner) || (row.kind === 'group' && (row.layoutW === 'hug' || row.layoutH === 'hug'))) return true;
+  if (row.layout === 'flex' || row.layout === 'grid' || row.layout === 'lockup' || isSet(row.layoutOwner) || (row.kind === 'group' && (row.layoutW === 'hug' || row.layoutH === 'hug'))) return true;
   for (const key of keys) {
     if (PROTOTYPE_KEYS.has(key)) return true;
     if (!GUEST_MARK_FIELDS.has(key) && !key.startsWith('__') && isSet(row[key])) return true;

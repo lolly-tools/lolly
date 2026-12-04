@@ -104,7 +104,7 @@ A partner's or a co-funder's mark beside yours, and an acknowledgement line.
 2. Keep the acknowledgement line as fixed artwork in the template, or declare a `relations` record with a `required-line` rule (`markRequired: true`) so `lolly check` verifies both the words and the partner's mark on an allowed ground.
 3. On Lolly Work, a [partner programme](/info/manage/run-a-partner-programme.html) lets partners make pieces from your templates, with their own logo and details filled in.
 
-**Not yet:** outside a Lolly Work partner programme, Lolly does not hold a partner's rules or check a partner's clear space. **Until then:** check each mark against the partner's own guidelines before you export.
+Outside a Lolly Work partner programme, partner kits can be added with `lolly kit add` or loaded as local `partner-kit` assets so `lolly check` and the app measure each partner mark against the partner's stated rules and clear space.
 
 <!--i:eti-award-->
 ## Cause and advocacy campaigns

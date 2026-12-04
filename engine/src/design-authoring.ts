@@ -96,7 +96,7 @@ const MAX_ROWS = 5000;
 const ROW_KEYS: ReadonlySet<string> = new Set(['$in', '$style', '$artboard', '$points', '$d', '$closed', '$curve', '$tension', '$tint', '$field', '$text', '$line']);
 const PATH_KEYS = ['$points', '$d', '$closed', '$curve', '$tension'] as const;
 const PATCH_KEYS: ReadonlySet<string> = new Set(['$in', '$style', ...PATH_KEYS, '$tint']);
-const MACRO_KEYS = ['$stack', '$grid', '$table'] as const;
+const MACRO_KEYS = ['$stack', '$grid', '$table', '$lockup'] as const;
 type MacroKey = (typeof MACRO_KEYS)[number];
 const DOC_KEYS = ['$styles', '$theme', '$themes', '$fields', '$communication', '$member', '$relation'] as const;
 /** The Design row fields a colour reference may be written into. */
@@ -531,7 +531,7 @@ function lowerColours(ctx: Ctx, row: Rec, at: (key: string) => string): Rec {
 // ─── macros ──────────────────────────────────────────────────────────────────
 
 /** A row a macro made. `keyAt(key)` points at where each key was written: the item that said it, or the template. */
-export interface Generated { row: Rec; pointer: string; placed: Placement; keyAt?: (key: string) => string }
+export interface Generated { row: Rec; pointer: string; placed: Placement | null; keyAt?: (key: string) => string }
 
 function macroKeyOf(row: Rec): MacroKey | null {
   const found = MACRO_KEYS.filter((k) => row[k] !== undefined);
@@ -830,13 +830,141 @@ function expandTable(row: Rec, pointer: string, guard: (count: number) => void):
   return out;
 }
 
+function expandLockup(row: Rec, pointer: string, guard: (count: number) => void): Generated[] {
+  const p = `${pointer}/$lockup`;
+  const l = row.$lockup as Rec;
+  const macroId = typeof row.id === 'string' && row.id ? row.id : undefined;
+  const containerId = macroId ?? 'lockup';
+  const kind = l.kind ?? 'co-brand';
+  if (!['co-brand', 'endorse', 'expanded', 'versus', 'strip'].includes(String(kind)))
+    throw new Error(`${p}/kind: expected co-brand, endorse, expanded, versus or strip.`);
+  const direction = l.direction ?? 'auto';
+  if (!['auto', 'row', 'stack'].includes(String(direction)))
+    throw new Error(`${p}/direction: expected auto, row or stack.`);
+  const x = optionalNumber(l.x, `${p}/x`, 0)!;
+  const y = optionalNumber(l.y, `${p}/y`, 0)!;
+  const w = numberAt(l.w, `${p}/w`, { min: 0.01 });
+  const h = numberAt(l.h, `${p}/h`, { min: 0.01 });
+  const gap = optionalNumber(l.gap, `${p}/gap`, 0.5)!;
+  if (gap < 0) throw new Error(`${p}/gap: expected a nonnegative number.`);
+  const gapY = optionalNumber(l.gapY, `${p}/gapY`);
+  if (gapY !== undefined && gapY < 0) throw new Error(`${p}/gapY: expected a nonnegative number.`);
+  const pad = optionalNumber(l.pad, `${p}/pad`, 0)!;
+  if (pad < 0) throw new Error(`${p}/pad: expected a nonnegative number.`);
+  if (!Array.isArray(l.members) || !l.members.length)
+    throw new Error(`${p}/members: expected a non-empty array of members.`);
+  if (l.box !== undefined && !record(l.box))
+    throw new Error(`${p}/box: expected an object of container fields.`);
+  const divSpec = l.divider === true ? {} : record(l.divider) ? l.divider : l.divider === false || l.divider === undefined ? null : (() => { throw new Error(`${p}/divider: expected true, false or an object.`); })();
+  const divThickness = divSpec ? optionalNumber(divSpec.thickness, `${p}/divider/thickness`, 0.04)! : undefined;
+  const divLength = divSpec ? optionalNumber(divSpec.length, `${p}/divider/length`, 1)! : undefined;
+  if (divThickness !== undefined && divThickness <= 0) throw new Error(`${p}/divider/thickness: expected a positive number.`);
+  if (divLength !== undefined && divLength <= 0) throw new Error(`${p}/divider/length: expected a positive number.`);
+
+  const boxFields: Rec = l.box ? { ...l.box } : {};
+  const hasOwner = typeof boxFields.layoutOwner === 'string' && boxFields.layoutOwner.length > 0;
+  const container: Rec = {
+    kind: 'box',
+    bg: '',
+    ...boxFields,
+    id: containerId,
+    x,
+    y,
+    w,
+    h,
+    layout: 'lockup',
+    layoutLockupKind: kind,
+    layoutLockupDirection: direction,
+    layoutLockupGap: gap,
+    ...(gapY !== undefined ? { layoutLockupGapY: gapY } : {}),
+    ...(pad > 0 ? { layoutPadTop: pad, layoutPadRight: pad, layoutPadBottom: pad, layoutPadLeft: pad } : {}),
+    ...(divSpec ? { layoutLockupDividerThickness: divThickness, layoutLockupDividerLength: divLength } : {}),
+    ...(!hasOwner && row.$in !== undefined ? { $in: row.$in } : {}),
+  };
+  const out: Generated[] = [{ row: container, pointer: p, placed: null }];
+  l.members.forEach((raw, i) => {
+    const mp = `${p}/members/${i}`;
+    if (!record(raw)) throw new Error(`${mp}: expected a member object.`);
+    if (raw.$in !== undefined || raw.$artboard !== undefined)
+      throw new Error(`${mp}: a lockup member belongs to the lockup container, not $in or $artboard.`);
+    const { proportion, relativeHeight, clearSpace, minSize, ...rest } = raw;
+    const prop = optionalNumber(proportion, `${mp}/proportion`);
+    if (prop !== undefined && prop <= 0) throw new Error(`${mp}/proportion: expected a positive number.`);
+    const relH = optionalNumber(relativeHeight, `${mp}/relativeHeight`);
+    if (relH !== undefined && relH <= 0) throw new Error(`${mp}/relativeHeight: expected a positive number.`);
+    const clear = optionalNumber(clearSpace, `${mp}/clearSpace`);
+    if (clear !== undefined && clear < 0) throw new Error(`${mp}/clearSpace: expected a nonnegative number.`);
+    let minPx: number | undefined;
+    let minMm: number | undefined;
+    if (minSize !== undefined) {
+      if (!record(minSize)) throw new Error(`${mp}/minSize: expected an object with px or mm.`);
+      minPx = optionalNumber(minSize.px, `${mp}/minSize/px`);
+      minMm = optionalNumber(minSize.mm, `${mp}/minSize/mm`);
+      if (minPx !== undefined && minPx < 0) throw new Error(`${mp}/minSize/px: expected a nonnegative number.`);
+      if (minMm !== undefined && minMm < 0) throw new Error(`${mp}/minSize/mm: expected a nonnegative number.`);
+    }
+    const memberKind = typeof rest.kind === 'string' && rest.kind ? rest.kind : rest.image !== undefined ? 'image' : 'box';
+    const memberW = rest.w !== undefined ? rest.w : (prop ?? 1) * 100;
+    const memberH = rest.h !== undefined ? rest.h : 100;
+    const memberRow: Rec = {
+      ...rest,
+      id: typeof rest.id === 'string' && rest.id ? rest.id : `${containerId}-mark-${i}`,
+      kind: memberKind,
+      x: 0,
+      y: 0,
+      w: memberW,
+      h: memberH,
+      layoutOwner: containerId,
+      layoutOrder: i,
+      layoutLockupRole: 'mark',
+      ...(prop !== undefined ? { layoutLockupProportion: prop } : {}),
+      ...(relH !== undefined ? { layoutLockupHeight: relH } : {}),
+      ...(clear !== undefined ? { layoutLockupClearSpace: clear } : {}),
+      ...(minPx !== undefined ? { layoutLockupMinPx: minPx } : {}),
+      ...(minMm !== undefined ? { layoutLockupMinMm: minMm } : {}),
+    };
+    out.push({ row: memberRow, pointer: mp, placed: null });
+    guard(out.length);
+  });
+  if (divSpec && l.members.length > 1) {
+    const { id: divId, thickness: _t, length: _l, ...divRest } = divSpec;
+    for (let i = 0; i < l.members.length - 1; i++) {
+      const idText = typeof divId === 'string' && divId
+        ? divId.replace(/\{i\}/g, String(i))
+        : `${containerId}-divider-${i}`;
+      out.push({
+        row: {
+          kind: 'box',
+          bg: '#000000',
+          ...divRest,
+          id: idText,
+          x: 0,
+          y: 0,
+          w: 1,
+          h: 1,
+          layoutOwner: containerId,
+          layoutOrder: l.members.length + i,
+          layoutLockupRole: 'divider',
+        },
+        pointer: `${p}/divider`,
+        placed: null,
+      });
+      guard(out.length);
+    }
+  }
+  return out;
+}
+
 /**
  * Each macro calls `guard(n)` after every item with the rows it has made so far; the
  * guard throws once they would take the call past its cap, so a huge product of items
  * and templates is refused long before it is built.
  */
 function expandMacro(row: Rec, key: MacroKey, pointer: string, guard: (count: number) => void): Generated[] {
-  return key === '$stack' ? expandStack(row, pointer, guard) : key === '$grid' ? expandGrid(row, pointer, guard) : expandTable(row, pointer, guard);
+  if (key === '$stack') return expandStack(row, pointer, guard);
+  if (key === '$grid') return expandGrid(row, pointer, guard);
+  if (key === '$table') return expandTable(row, pointer, guard);
+  return expandLockup(row, pointer, guard);
 }
 
 // ─── public ──────────────────────────────────────────────────────────────────
@@ -1028,7 +1156,10 @@ export function expandDesignAuthoringDocument(
   const designToolDraft = holder.__designTool ?? doc.__designTool;
   const fields = declaration.value === undefined && !bindings.length && designToolDraft
     ? lowerDesignToolFields(r.rows, designToolDraft, { values: opts.fields, textDocument: holder.textDocument })
-    : lowerDesignFields(r.rows, declaration.value, bindings, { path: declaration.pointer, values: opts.fields, textDocument: holder.textDocument });
+    : lowerDesignFields(r.rows, declaration.value, bindings, { path: declaration.pointer, values: opts.fields, textDocument: holder.textDocument, tokens: opts.tokens });
+  if ('findings' in fields && Array.isArray(fields.findings)) {
+    for (const f of fields.findings) r.notes.push({ path: `/fields/${seg(f.inputId ?? '')}`, code: f.code, message: f.message });
+  }
   for (const row of fields.rows) {
     if (typeof row.line !== 'string') continue;
     const recipe = fields.recipes.find(recipe => recipe.target.layerId === row.id);

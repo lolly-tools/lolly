@@ -203,7 +203,7 @@ export function migrateDesignHierarchy(boxes: readonly DesignHierarchyRow[], pag
 /** Ownership edits never change document-global coordinates. */
 export function reparentDesignHierarchy(boxes: readonly DesignHierarchyRow[], ids: ReadonlySet<string>, parentId: string, pageId?: string, pages: readonly unknown[] = emptyPages): DesignHierarchyRow[] {
   const index = designHierarchyIndex(boxes, pages), parent = index.byId.get(parentId);
-  if (parentId && (!parent || !['group', 'frame'].includes(key(parent.kind)) && parent.layout !== 'flex' && parent.layout !== 'grid')) throw new DesignHierarchyError('Choose a group, artboard or layout container.');
+  if (parentId && (!parent || !['group', 'frame'].includes(key(parent.kind)) && parent.layout !== 'flex' && parent.layout !== 'grid' && parent.layout !== 'lockup')) throw new DesignHierarchyError('Choose a group, artboard or layout container.');
   const scope = designHierarchyDescendants(index, ids);
   if (scope.has(parentId)) throw new DesignHierarchyError('A layer cannot be moved into its own subtree.');
   const targetPage = pageId || (parentId ? index.pageById.get(parentId) : undefined);
@@ -213,7 +213,7 @@ export function reparentDesignHierarchy(boxes: readonly DesignHierarchyRow[], id
     const next: DesignHierarchyRow = { ...row, ...(targetPage ? { pageId: targetPage } : {}) };
     if (ids.has(id) && !designHierarchyAncestors(index, id).some(ancestor => ids.has(ancestor))) {
       next.group = parent?.kind === 'group' ? parentId : '';
-      next.layoutOwner = parent && (parent.layout === 'flex' || parent.layout === 'grid') ? parentId : '';
+      next.layoutOwner = parent && (parent.layout === 'flex' || parent.layout === 'grid' || parent.layout === 'lockup') ? parentId : '';
       next.frame = parent?.kind === 'frame' && !next.layoutOwner ? parentId : '';
     }
     return next;

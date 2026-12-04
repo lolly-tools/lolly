@@ -91,7 +91,7 @@ function reorderDesignRow(rows: unknown[], id: string, anchor: { side: 'before' 
 
   const isFrame = target.row.kind === 'frame';
   const parent = graph.parent.get(String(target.row.id)) || '';
-  const orderField = isFrame ? 'order' : graph.byId.get(parent)?.layout === 'flex' || graph.byId.get(parent)?.layout === 'grid' ? 'layoutOrder' : 'z';
+  const orderField = isFrame ? 'order' : graph.byId.get(parent)?.layout === 'flex' || graph.byId.get(parent)?.layout === 'grid' || graph.byId.get(parent)?.layout === 'lockup' ? 'layoutOrder' : 'z';
   const domain = rows
     .map((row, index) => ({ row, index }))
     .filter(({ row }) => {
@@ -135,7 +135,7 @@ function reparentLayerRows(rows: unknown[], record: DesignRow, path: string, opt
       const parentId = explicit ? record.parentId : record.artboardId;
       if (parentId !== null && (typeof parentId !== 'string' || !parentId.trim())) throw new Error(`${path}/${explicit ? 'parentId' : 'artboardId'}: expected a stable parent id or null for the pasteboard.`);
       const destination = typeof parentId === 'string' ? rowAt(rows,parentId,`${path}/${explicit ? 'parentId' : 'artboardId'}`).row : null;
-      if (destination && (!explicit && destination.kind !== 'frame' || explicit && destination.kind !== 'frame' && destination.kind !== 'group' && destination.layout !== 'flex' && destination.layout !== 'grid')) throw new Error(`${path}/${explicit ? 'parentId' : 'artboardId'}: layer "${String(parentId)}" is not an ${explicit ? 'owning container' : 'artboard'}.`);
+      if (destination && (!explicit && destination.kind !== 'frame' || explicit && destination.kind !== 'frame' && destination.kind !== 'group' && destination.layout !== 'flex' && destination.layout !== 'grid' && destination.layout !== 'lockup')) throw new Error(`${path}/${explicit ? 'parentId' : 'artboardId'}: layer "${String(parentId)}" is not an ${explicit ? 'owning container' : 'artboard'}.`);
       const scope = designHierarchyDescendants(graph,new Set([String(target.row.id)]));
       if (scope.has(String(parentId))) throw new Error(`${path}/parentId: a layer cannot be moved into its own subtree.`);
       const pageId = record.pageId === undefined ? destination ? graph.pageById.get(String(destination.id)) : graph.pageById.get(String(target.row.id)) : record.pageId;
@@ -143,7 +143,7 @@ function reparentLayerRows(rows: unknown[], record: DesignRow, path: string, opt
       if (options.pages || rows.some(row=>isRow(row) && row.pageId) || record.pageId !== undefined)
         for (const row of rows) if (isRow(row) && scope.has(String(row.id))) row.pageId = pageId;
       target.row.group = destination?.kind === 'group' ? parentId : '';
-      target.row.layoutOwner = destination && (destination.layout === 'flex' || destination.layout === 'grid') ? parentId : '';
+      target.row.layoutOwner = destination && (destination.layout === 'flex' || destination.layout === 'grid' || destination.layout === 'lockup') ? parentId : '';
       target.row.frame = destination?.kind === 'frame' && !target.row.layoutOwner ? parentId : '';
       const anchor = optionalAnchorOf(record, path);
       if (anchor) {
@@ -237,7 +237,7 @@ export function applyLayerOperations(
       };
       const isFrame = source.row.kind === 'frame';
       const children = subtreeRows(rows,String(source.row.id),options.pages);
-      const isContainer = isFrame || source.row.kind === 'group' || source.row.layout === 'flex' || source.row.layout === 'grid';
+      const isContainer = isFrame || source.row.kind === 'group' || source.row.layout === 'flex' || source.row.layout === 'grid' || source.row.layout === 'lockup';
       if ([source.row,...children].some(row=>row.textStory || row.layout === 'grid')) throw new Error(`${path}: duplicating linked stories or grids requires copying their document metadata. Use the canvas duplicate action.`);
       const childIdsValue = record.childIds;
       if (!isContainer && childIdsValue !== undefined)

@@ -363,3 +363,115 @@ test('field rows use the validated source snapshot after the source file changes
   assert.equal((values.boxes as Array<Record<string, unknown>>).find(box => box.id === 'title')!.fontSize, 24);
   assert.equal(source.params(row).document, undefined);
 });
+
+test('three fixture rows produce three cards with two invented organisations and lolly check measures both', async () => {
+  const { mkdir } = await import('node:fs/promises');
+  const { checkFile } = await import('../packages/node-shell/src/check.ts');
+  const { loadBatchSource, sourceBatchRows } = await import('../shells/cli/src/batch-source.ts');
+
+  const guestsRoot = join(root, 'guests');
+  const svgMark = (colour: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><rect width="120" height="60" fill="${colour}"/></svg>`;
+  const writeKit = async (id: string, label: string, short: string, primary: string, secondary: string) => {
+    const dir = join(guestsRoot, id);
+    await mkdir(dir, { recursive: true });
+    const kit = {
+      schemaVersion: 1 as const,
+      id,
+      label,
+      short,
+      logos: { light: { id: `guests/${id}/light`, version: 1 } },
+      colours: [
+        { role: 'primary' as const, name: 'Primary', value: primary },
+        { role: 'secondary' as const, name: 'Secondary', value: secondary },
+      ],
+      rules: { minSize: { px: 24 }, clearSpace: { value: 0.25, unit: 'mark-height' as const } },
+    };
+    await writeFile(join(dir, 'kit.json'), JSON.stringify(kit, null, 2));
+    await writeFile(join(dir, 'light.svg'), svgMark(primary));
+    return kit;
+  };
+
+  const kelpKit = await writeKit('kelp-bay-fc', 'Kelp Bay Football Club', 'KBFC', '#124e66', '#d3d9d4');
+  const harbourKit = await writeKit('harbour-shire', 'Harbour Shire', 'HS', '#1f3a5f', '#4d648d');
+  const northwindKit = await writeKit('northwind-it', 'Northwind IT', 'NWIT', '#2d4739', '#6b8e78');
+
+  // Also test a local brand-page folder for one fixture row.
+  const { buildBrandPage } = await import('../engine/src/brand-page.ts');
+  const { lollyDemoPageInput } = await import('./fixtures/brand-page/lolly-demo.ts');
+  const brandPageDir = join(root, 'lolly-demo-page');
+  const page = await buildBrandPage(await lollyDemoPageInput());
+  for (const file of page.files) {
+    const dest = join(brandPageDir, file.path);
+    await mkdir(join(dest, '..'), { recursive: true });
+    await writeFile(dest, file.bytes);
+  }
+
+  const fixtureDoc = join(root, 'fixture-card.json');
+  await writeFile(fixtureDoc, JSON.stringify({
+    $fields: {
+      home: { label: 'Home club', type: 'guest', required: true },
+      away: { label: 'Away club', type: 'guest', required: true },
+    },
+    boxes: [
+      { id: 'card', $artboard: true, x: 0, y: 0, w: 800, h: 400, bg: '#ffffff' },
+      { id: 'home-mark', $in: 'card', kind: 'image', x: 60, y: 80, w: 160, h: 80, image: 'guests/kelp-bay-fc/light', $field: 'home.mark' },
+      { id: 'home-name', $in: 'card', kind: 'text', x: 60, y: 180, w: 280, h: 40, text: 'Kelp Bay Football Club', plainText: true, fitText: false, $field: 'home.name' },
+      { id: 'away-mark', $in: 'card', kind: 'image', x: 460, y: 80, w: 160, h: 80, image: 'guests/harbour-shire/light', $field: 'away.mark' },
+      { id: 'away-name', $in: 'card', kind: 'text', x: 460, y: 180, w: 280, h: 40, text: 'Harbour Shire', plainText: true, fitText: false, $field: 'away.name' },
+    ],
+  }));
+
+  const fixtureCsv = join(root, 'fixtures.csv');
+  await writeFile(fixtureCsv, [
+    'filename,home,away,away.name,away.short,away.primary',
+    'round-1,kelp-bay-fc,harbour-shire,,,',
+    `round-2,kelp-bay-fc,${brandPageDir},,,`,
+    'round-3,northwind-it,,Harbour Shire Bare,HSB,#1b3b6f',
+  ].join('\n') + '\n');
+
+  const batchSource = await loadBatchSource({ document: fixtureDoc, guestsRoot });
+  assert.ok(batchSource);
+  const parsedRows = sourceBatchRows(await readFile(fixtureCsv, 'utf8'), batchSource);
+  assert.equal(parsedRows.length, 3);
+  await batchSource.prepare!(parsedRows);
+
+  // Row 1: two kit ids (Kelp Bay Football Club vs Harbour Shire)
+  batchSource.validate(parsedRows[0]!);
+  const round1Values = batchSource.inputValues(parsedRows[0]!)!;
+  const r1Boxes = round1Values.boxes as Array<Record<string, unknown>>;
+  assert.equal(r1Boxes.find(b => b.id === 'home-name')!.text, 'Kelp Bay Football Club');
+  assert.equal(r1Boxes.find(b => b.id === 'away-name')!.text, 'Harbour Shire');
+
+  // Row 2: kit id + local brand-page folder (Kelp Bay Football Club vs Lolly Demo)
+  batchSource.validate(parsedRows[1]!);
+  const round2Values = batchSource.inputValues(parsedRows[1]!)!;
+  const r2Boxes = round2Values.boxes as Array<Record<string, unknown>>;
+  assert.equal(r2Boxes.find(b => b.id === 'home-name')!.text, 'Kelp Bay Football Club');
+  assert.equal(r2Boxes.find(b => b.id === 'away-name')!.text, 'Lolly Demo');
+
+  // Row 3: kit id + bare guest columns (Northwind IT vs bare Harbour Shire Bare, drawing name on colour)
+  batchSource.validate(parsedRows[2]!);
+  const round3Values = batchSource.inputValues(parsedRows[2]!)!;
+  const r3Boxes = round3Values.boxes as Array<Record<string, unknown>>;
+  assert.equal(r3Boxes.find(b => b.id === 'home-name')!.text, 'Northwind IT');
+  assert.equal(r3Boxes.find(b => b.id === 'away-name')!.text, 'Harbour Shire Bare');
+  assert.equal(r3Boxes.find(b => b.id === 'away-mark')!.kind, 'text');
+  assert.equal(r3Boxes.find(b => b.id === 'away-mark')!.text, 'HSB');
+  assert.equal(r3Boxes.find(b => b.id === 'away-mark')!.bg, '#1b3b6f');
+
+  // Verify checkFile measures BOTH organisations' marks on card 1.
+  const report = await checkFile(
+    new TextEncoder().encode(JSON.stringify({ toolId: 'design', values: round1Values })),
+    'round-1.json',
+    { browser: 'off', designSystem: null, textMeasure: false, partnerKits: [kelpKit, harbourKit] },
+  );
+  const noteText = report.families.brand.reason ?? '';
+  assert.match(noteText, /Kelp Bay Football Club: measured 1 partner mark/);
+  assert.match(noteText, /Harbour Shire: measured 1 partner mark/);
+
+  // Brand-page URL from a link is refused (LINK_LOCAL_PATH).
+  const linkSource = await loadBatchSource({ document: fixtureDoc, guestsRoot, linkParams: new Set(['away']) });
+  const linkRows = sourceBatchRows(`home,away\nkelp-bay-fc,https://example.org/brand/harbour-shire/\n`, linkSource);
+  await assert.rejects(() => linkSource!.prepare!(linkRows), /came from a link/);
+  assert.ok(northwindKit);
+});

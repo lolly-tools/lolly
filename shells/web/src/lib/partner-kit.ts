@@ -70,9 +70,17 @@ export function loadPartnerKit(host: Pick<HostV1, 'assets'>, attachment: Partner
     try {
       const ref = await host.assets.get(attachment.id);
       if ((ref?.type as string | undefined) !== 'partner-kit') return null;
-      const res = await fetchImpl(kitVersionPath(attachment));
-      if (!res.ok) return null;
-      const result = checkPartnerKit(await res.text());
+      let text: string | null = null;
+      if (!attachment.id.startsWith('inst/') && typeof host.assets.bytes === 'function') {
+        const bytes = await host.assets.bytes(attachment.id);
+        if (bytes) text = new TextDecoder().decode(bytes);
+      }
+      if (text === null) {
+        const res = await fetchImpl(kitVersionPath(attachment));
+        if (!res.ok) return null;
+        text = await res.text();
+      }
+      const result = checkPartnerKit(text);
       return result.ok ? result.kit : null;
     } catch {
       return null;

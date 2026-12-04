@@ -210,6 +210,84 @@ export function ownerPublished(value: unknown): OwnerPublishedV1 | null {
   return { holder: owner.name.trim().slice(0, OWNER_HOLDER_MAX), terms: grant.scope.trim().slice(0, OWNER_TERMS_MAX) };
 }
 
+/** A recorded `specific-permission` grant read under rule `recorded-permission-v1` (plan 388 M5). */
+export interface RecordedPermissionV1 {
+  owner: string;
+  scope: string;
+  recipients: string[];
+  expires?: string;
+  expiresLabel?: string;
+  status: 'active' | 'lapsed';
+  line: string;
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const;
+const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/;
+
+function formatIsoDay(iso: string): string {
+  const m = ISO_DAY.exec(iso.trim());
+  if (!m) return iso.trim();
+  const month = MONTHS[Number(m[2]) - 1];
+  return month ? `${Number(m[3])} ${month} ${m[1]}` : iso.trim();
+}
+
+/**
+ * Rule `recorded-permission-v1`: an owner, a licence declaration, and an asserted
+ * `specific-permission` grant naming the lead brand (or any non-empty recipient list when
+ * no lead brand is passed). The caller supplies `at` (ISO date) so the engine stays pure.
+ *
+ * This reads what a catalog states; Lolly has not checked the permission.
+ */
+export function recordedPermission(
+  value: unknown,
+  opts: { leadBrand?: string; at?: string } = {},
+): RecordedPermissionV1 | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const works = (value as { works?: unknown }).works;
+  const work = Array.isArray(works) ? works[0] : value;
+  if (!work || typeof work !== 'object' || Array.isArray(work)) return null;
+  const { creators, rights, grants } = work as { creators?: unknown; rights?: unknown; grants?: unknown };
+  if (!Array.isArray(creators) || !Array.isArray(rights) || !Array.isArray(grants)) return null;
+  const declared = rights.slice(0, 16).some((row) => {
+    const evidence = row as Partial<RightsEvidenceV1> | null;
+    return typeof evidence?.declaration === 'string' && !!evidence.declaration.trim() && evidence.status !== 'missing' && evidence.status !== 'not-applicable';
+  });
+  const ownerParty = creators.slice(0, 64).find((party) => {
+    const row = party as Partial<CreativePartyV1> | null;
+    return row?.role === 'owner' && typeof row.name === 'string' && !!row.name.trim();
+  }) as CreativePartyV1 | undefined;
+  if (!declared || !ownerParty) return null;
+  const wantedLead = typeof opts.leadBrand === 'string' && opts.leadBrand.trim() ? opts.leadBrand.trim() : undefined;
+  const matchGrant = grants.slice(0, 16).find((row) => {
+    const entry = row as { kind?: unknown; scope?: unknown; asserted?: unknown; recipients?: unknown } | null;
+    if (entry?.kind !== 'specific-permission' || entry.asserted !== true) return false;
+    if (typeof entry.scope !== 'string' || !entry.scope.trim()) return false;
+    if (!Array.isArray(entry.recipients) || !entry.recipients.length) return false;
+    const list = entry.recipients.filter((r): r is string => typeof r === 'string' && r.trim().length > 0).map(r => r.trim());
+    if (!list.length) return false;
+    return wantedLead ? list.includes(wantedLead) : true;
+  }) as { scope: string; recipients: string[]; expires?: unknown } | undefined;
+  if (!matchGrant) return null;
+  const owner = ownerParty.name.trim().slice(0, OWNER_HOLDER_MAX);
+  const scope = matchGrant.scope.trim().slice(0, OWNER_TERMS_MAX);
+  const recipients = matchGrant.recipients.filter((r): r is string => typeof r === 'string' && r.trim().length > 0).map(r => r.trim());
+  const rawExpires = typeof matchGrant.expires === 'string' && ISO_DAY.test(matchGrant.expires.trim()) ? matchGrant.expires.trim().slice(0, 10) : undefined;
+  const expiresLabel = rawExpires ? formatIsoDay(rawExpires) : undefined;
+  const atDay = typeof opts.at === 'string' && ISO_DAY.test(opts.at.trim()) ? opts.at.trim().slice(0, 10) : undefined;
+  const lapsed = Boolean(rawExpires && atDay && rawExpires < atDay);
+  const line = expiresLabel
+    ? `Used under a permission recorded in this catalog: ${owner}, ${scope}, to ${expiresLabel}. Lolly has not checked the permission.`
+    : `Used under a permission recorded in this catalog: ${owner}, ${scope}. Lolly has not checked the permission.`;
+  return {
+    owner,
+    scope,
+    recipients,
+    ...(rawExpires ? { expires: rawExpires, expiresLabel } : {}),
+    status: lapsed ? 'lapsed' : 'active',
+    line,
+  };
+}
+
 /** Whether a record tried to be an own-work record and left something out. */
 function claimsOwnWork(value: unknown): boolean {
   const works = value && typeof value === 'object' ? (value as { works?: unknown }).works : null;

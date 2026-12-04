@@ -64,7 +64,7 @@ const EXPECTED: readonly string[] = [
   'AUDIO_STRIP_FORMATS', 'AudioInspection', 'AudioMetadataItem', 'AudioStripFormat', 'audioMetadataResidual',
   'inspectAudioMetadata', 'sniffAudioFormat', 'stripAudioMetadata',
   // Additive partner kits (plans/82 M8): the kit reader and its two colour proposers.
-  'PartnerKitReadResult', 'checkPartnerKit', 'partnerKitColoursFromInks', 'partnerKitColoursFromTokens', 'partnerKitFromBrandPage', 'partnerKitLogoIds', 'readPartnerKit',
+  'PartnerKitReadResult', 'checkPartnerKit', 'guestValueFromKit', 'partnerKitColoursFromInks', 'partnerKitColoursFromTokens', 'partnerKitFromBrandPage', 'partnerKitLogoIds', 'readPartnerKit', 'standingGuestsFromTokens',
   // Additive guest-mark checks (plans/82 M8): partner marks against their kit's rules.
   'GuestMarkMeasure', 'GuestMarkReport', 'GuestMarkUnmeasured', 'GuestMarkUnmeasuredCode', 'checkGuestMarks', 'guestRecolourFrom', 'guestUnmeasuredText', 'BrandCheckGuestOpts', 'BrandCheckFontOpts',
   // Additive `_kit` (plans/82 M8): a piece's partner kit attachment in a link and a saved session.
@@ -85,7 +85,7 @@ const EXPECTED: readonly string[] = [
   // Additive 1.330: the asset rights reader, the `.lolly` credits text and the package credits
   // readback, for a Lolly Work server that gates what partners receive.
   'AssetRightsMeta', 'AssetUse', 'OWNER_PUBLISHED', 'OwnerPublishedV1', 'PackCreditEntry', 'PackHoldEntry', 'Redistribution',
-  'assetLicenceDeclaration', 'assetRightsNotices', 'checkCompanionReadback', 'ownerPublished', 'packCreditsText',
+  'RecordedPermissionV1', 'assetLicenceDeclaration', 'assetRightsNotices', 'checkCompanionReadback', 'ownerPublished', 'packCreditsText', 'recordedPermission',
   'readAssetRightsRecord', 'redistribution', 'assetUse',
   // Additive 1.325: a server credential keeps the pictures the browser's credential recorded.
   'PlacedPictures', 'pdfWithoutCredential', 'placedPicturesOf',

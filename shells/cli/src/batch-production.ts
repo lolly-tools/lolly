@@ -131,6 +131,7 @@ export async function planProductionBatch(
   const csvText = await readFile(path, 'utf8');
   const source = await loadBatchSource(options);
   const rows = await sizeBatchRows(sourceBatchRows(csvText, source), options);
+  await source?.prepare?.(rows);
   if (!rows.length) throw usageError('The batch has no data rows.', 'EMPTY_BATCH');
   const roots = contentRoots();
   const environment = await describeEnvironment();

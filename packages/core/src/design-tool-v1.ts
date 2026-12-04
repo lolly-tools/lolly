@@ -5,11 +5,26 @@ import { writeDesignText } from './design-tool-text.ts';
 import type { InputSpec } from './manifest.ts';
 
 export type DesignPropertyV1 = 'text' | 'image' | 'fontSize' | 'font' | 'weight' | 'fg' | 'fill' | 'fit' | 'imageFraming';
+export type DesignGuestPartV1 = 'mark' | 'name' | 'short' | 'colour.primary' | 'colour.secondary';
+export const DESIGN_GUEST_PARTS: readonly DesignGuestPartV1[] = ['mark', 'name', 'short', 'colour.primary', 'colour.secondary'];
+export interface DesignGuestRuleV1 {
+  role?: string;
+  surface?: 'light' | 'dark' | 'square' | 'mono';
+}
+export interface DesignGuestValueV1 {
+  id?: string;
+  name?: string;
+  short?: string;
+  mark?: unknown;
+  colour?: { primary?: string; secondary?: string };
+  bare?: boolean;
+}
 export interface DesignTargetV1 {
   variantId: string;
   layerId: string;
   property: DesignPropertyV1;
   text?: DesignTextRuleV1;
+  guest?: DesignGuestPartV1;
 }
 export interface CommonInputBindingV1 {
   key: 'firstname' | 'lastname' | 'email' | 'heading' | 'subheading' | 'body' | 'eventName' | 'organization' | 'headshot';
@@ -31,7 +46,8 @@ export interface DesignInputV1 {
   common?: CommonInputBindingV1;
   image?: DesignImageRuleV1;
   text?: DesignTextRuleV1;
-  /** Approved asset ids, font families or colours, enforced independently of UI. */
+  guest?: DesignGuestRuleV1;
+  /** Approved asset ids, font families, colours or guest kit ids, enforced independently of UI. */
   approved?: string[];
 }
 export interface DesignWriteV1 extends DesignTargetV1 { value: unknown }
@@ -201,12 +217,21 @@ export function validateDesignTool(d: DesignToolDraftV1, reserved: readonly stri
   const owners = new Map<string, string>();
   const choiceOwners = new Map<string, string>();
   const defaultOwners = new Map<string, string>();
-  const checkTarget = (t: DesignTargetV1, owner: string, type?: string): void => {
+  const guestPartMatches = (part: DesignGuestPartV1, property: DesignPropertyV1): boolean =>
+    part === 'mark' ? property === 'image'
+      : part === 'name' || part === 'short' ? property === 'text'
+        : property === 'fill' || property === 'fg';
+  const checkTarget = (t: DesignTargetV1, owner: string, type?: string, guest = false): void => {
     if (!own(DESIGN_PROPERTY_INPUT_TYPES, t.property)) { add('property', 'This property cannot be made editable.', owner, t.layerId); return; }
     const layer = variants.get(t.variantId)?.boxes.find(b => b.id === t.layerId);
     if (!layer) add('missing-layer', 'The linked object was removed. Relink this input.', owner, t.layerId);
     if (typeof layer?.line === 'string' && layer.line && !owner.startsWith('recipe:')) add('required-line', 'A required line cannot be an editable field.', owner, t.layerId);
-    if (type && !DESIGN_PROPERTY_INPUT_TYPES[t.property].includes(type)) add('type', 'The input type does not match its property.', owner, t.layerId);
+    if (guest) {
+      if (!t.guest || !DESIGN_GUEST_PARTS.includes(t.guest) || !guestPartMatches(t.guest, t.property))
+        add('type', 'The guest target does not match its layer property.', owner, t.layerId);
+    } else if (type && !DESIGN_PROPERTY_INPUT_TYPES[t.property].includes(type)) {
+      add('type', 'The input type does not match its property.', owner, t.layerId);
+    }
     const prior = owners.get(keyOf(t));
     if (prior && prior !== owner) add('ownership', 'Two controls change the same property. Choose one owner.', owner, t.layerId);
     owners.set(keyOf(t), owner);
@@ -227,7 +252,7 @@ export function validateDesignTool(d: DesignToolDraftV1, reserved: readonly stri
     if (f.image && (i.type !== 'asset' || [f.image.minWidth, f.image.minHeight].some(n => n !== undefined && (!Number.isInteger(n) || n < 1 || n > 32768)) || f.image.formats && (!f.image.formats.length || f.image.formats.some(format => !['png','jpeg','webp','avif','svg'].includes(format))))) add('image-rule', 'Choose image formats and positive minimum pixel dimensions.', i.id);
     if (f.common?.source === 'profile' && (!['person', 'recipient', 'presenter'].includes(f.common.subject) || !['firstname', 'lastname', 'email'].includes(f.common.key))) add('profile', 'Profile prefill is only available for a person’s name or email.', i.id);
     for (const target of f.targets) {
-      checkTarget(target,i.id,i.type);
+      checkTarget(target, i.id, i.type, !!f.guest);
       if (target.text && (!(target.text.min > 0) || !Number.isFinite(target.text.max) || target.text.max < target.text.min)) add('text-fit','Review this object’s font-size range.',i.id,target.layerId);
     }
     if (f.text && (!(f.text.min > 0) || !Number.isFinite(f.text.max) || f.text.min > f.text.max || (f.text.maxLines !== undefined && (!Number.isInteger(f.text.maxLines) || f.text.maxLines < 1)))) add('text-fit', 'Set a valid font-size range and line limit.', i.id);
@@ -309,6 +334,20 @@ export function validateDesignValues(p: DesignToolPolicyV1, values: Record<strin
     const v = own(values, i.id) ? values[i.id] : own(selection.defaults, i.id) ? selection.defaults[i.id] : i.default;
     const bad = (message: string): void => { result.push({ code: 'value', message: `${i.label || i.id}: ${message}`, inputId: i.id }); };
     if (v === undefined || v === null || v === '') { if (required && i.required) bad('add a value.'); continue; }
+    if (f.guest) {
+      if (typeof v !== 'string' && (!v || typeof v !== 'object' || Array.isArray(v))) {
+        bad('choose a guest kit or supply guest values.');
+      } else if (typeof v === 'object') {
+        const g = v as DesignGuestValueV1;
+        if (g.colour?.primary !== undefined && (typeof g.colour.primary !== 'string' || !/^#[\da-f]{3,8}$/i.test(g.colour.primary)))
+          bad('choose a valid primary guest colour.');
+        if (g.colour?.secondary !== undefined && (typeof g.colour.secondary !== 'string' || !/^#[\da-f]{3,8}$/i.test(g.colour.secondary)))
+          bad('choose a valid secondary guest colour.');
+      }
+      const guestId = typeof v === 'string' ? v : typeof v === 'object' && v && 'id' in v && typeof v.id === 'string' ? v.id : '';
+      if (f.approved?.length && (!guestId || !f.approved.includes(guestId))) bad('choose a designer-approved value.');
+      continue;
+    }
     if (['text','longtext','url','date','time','datetime-local'].includes(i.type)) {
       if (typeof v !== 'string') bad('enter text.');
       else if (i.maxLength !== undefined && v.length > i.maxLength) bad(`use up to ${i.maxLength} characters. The full value has been kept.`);
@@ -335,6 +374,98 @@ export function validateDesignValues(p: DesignToolPolicyV1, values: Record<strin
     if (f.approved?.length && !f.approved.includes(assetId)) bad('choose a designer-approved value.');
   }
   return result;
+}
+
+function parseHexRgb(raw: unknown): [number, number, number] | null {
+  if (typeof raw !== 'string') return null;
+  const s = raw.trim();
+  const m6 = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})(?:ff)?$/i.exec(s);
+  if (m6) return [parseInt(m6[1]!, 16), parseInt(m6[2]!, 16), parseInt(m6[3]!, 16)];
+  const m3 = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(s);
+  if (m3) return [parseInt(m3[1]! + m3[1]!, 16), parseInt(m3[2]! + m3[2]!, 16), parseInt(m3[3]! + m3[3]!, 16)];
+  return null;
+}
+
+function relativeLuminance(rgb: [number, number, number]): number {
+  const lin = (c: number) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+}
+
+/** WCAG 2.1 contrast ratio between two opaque hex colours, or null if either is unreadable. */
+export function guestContrastRatio(a: unknown, b: unknown): number | null {
+  const ra = parseHexRgb(a), rb = parseHexRgb(b);
+  if (!ra || !rb) return null;
+  const la = relativeLuminance(ra), lb = relativeLuminance(rb);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+function legibleInkOn(bg: unknown): string {
+  const r = guestContrastRatio('#000000', bg);
+  const w = guestContrastRatio('#ffffff', bg);
+  return r !== null && w !== null && r >= w ? '#000000' : '#ffffff';
+}
+
+function groundForLayer(variant: ArtboardVariantV1, box: Record<string, unknown>, property: DesignPropertyV1): string | null {
+  if (property === 'fg' && parseHexRgb(box.bg)) return String(box.bg);
+  const frameId = typeof box.frame === 'string' ? box.frame : typeof box.layoutOwner === 'string' ? box.layoutOwner : '';
+  const parent = frameId ? variant.boxes.find(b => b.id === frameId) : undefined;
+  if (parent && parseHexRgb(parent.bg)) return String(parent.bg);
+  if (parseHexRgb(variant.background)) return variant.background;
+  return null;
+}
+
+/** Write one guest target onto a cloned variant and report a contrast finding below 3:1. */
+export function writeGuestValue(
+  variant: ArtboardVariantV1,
+  target: DesignTargetV1,
+  value: unknown,
+  opts: { inputId: string; label?: string; findings?: DesignToolFindingV1[] },
+): void {
+  if (target.variantId !== variant.id || !target.guest) return;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const guest = value as DesignGuestValueV1;
+  const box = variant.boxes.find(b => b.id === target.layerId);
+  if (!box) return;
+  const part = target.guest;
+  if (part === 'mark') {
+    if (guest.mark !== undefined && guest.mark !== null && guest.mark !== '') {
+      writeDesignValue(variant, target, guest.mark);
+    } else if (guest.bare || guest.name || guest.short) {
+      const label = guest.short || guest.name || '';
+      const bg = guest.colour?.primary || (typeof box.bg === 'string' && box.bg ? box.bg : '#e2e8f0');
+      box.kind = 'text';
+      box.text = label;
+      box.plainText = true;
+      box.bg = bg;
+      box.fg = legibleInkOn(bg);
+      box.align = 'center';
+      box.valign = 'middle';
+      delete box.image;
+    }
+    return;
+  }
+  if (part === 'name') {
+    if (guest.name !== undefined) writeDesignValue(variant, target, guest.name);
+    return;
+  }
+  if (part === 'short') {
+    const text = guest.short ?? guest.name;
+    if (text !== undefined) writeDesignValue(variant, target, text);
+    return;
+  }
+  const colour = part === 'colour.primary' ? guest.colour?.primary : guest.colour?.secondary;
+  if (!colour) return;
+  writeDesignValue(variant, target, colour);
+  const ground = groundForLayer(variant, box, target.property);
+  const ratio = ground ? guestContrastRatio(colour, ground) : null;
+  if (ratio !== null && ratio < 3 && opts.findings) {
+    opts.findings.push({
+      code: 'guest.contrast',
+      inputId: opts.inputId,
+      layerId: target.layerId,
+      message: `${opts.label || opts.inputId}: guest colour ${colour} has ${ratio.toFixed(2)}:1 contrast against ${ground} (minimum 3:1).`,
+    });
+  }
 }
 
 /** Write one bound property in a cloned variant, shared by rules and document fields. */
@@ -371,7 +502,8 @@ export function evaluateDesignTool(d: DesignToolDraftV1, supplied: Record<string
     values[i.id] = selection.fixed.has(i.id) ? (selection.defaults[i.id] ?? i.default) : value;
     if (selection.fixed.has(i.id)) continue;
     for (const target of f.targets) {
-      write(target, value);
+      if (f.guest && target.guest) writeGuestValue(variant, target, value, { inputId: i.id, label: i.label, findings });
+      else write(target, value);
       if (target.variantId === variant.id) {
         inputMap[target.layerId] ??= i.id;
         if (target.property === 'imageFraming') framingMap[target.layerId] = i.id;
@@ -495,7 +627,7 @@ export function prepareResponsiveVariant(
       Object.assign(next, { x: 0, y: 0, w: width, h: height, layoutW: 'fixed', layoutH: 'fixed' });
     } else {
       const owner = original.get(String(base.layoutOwner || base.frame || ''));
-      if (truthy(base.layoutAbsolute) || !owner || !['flex', 'grid'].includes(String(owner.layout))) {
+      if (truthy(base.layoutAbsolute) || !owner || !['flex', 'grid', 'lockup'].includes(String(owner.layout))) {
         for (const [axis, extent, asked, origin] of [['x', 'w', width, originX], ['y', 'h', height, originY]] as const) {
           const ref = responsive.reference[axis === 'x' ? 0 : 1];
           const heldRaw = typeof heldMap?.[extent] === 'string' ? heldMap[extent] as string : typeof base[extent] === 'string' && HELD_LENGTH_RE.test((base[extent] as string).trim()) ? base[extent] as string : null;
