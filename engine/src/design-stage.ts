@@ -280,7 +280,7 @@ async function stagePage(doc: unknown, size: ResolvedSizeEntryV1 | undefined, op
     }
   }
   // Materialise solved geometry so later mounts do not solve with rounded input defaults.
-  lowered.rows = evaluated.boxes.map(row => Object.fromEntries(Object.entries(row).filter(([key]) => !key.startsWith('layout'))));
+  lowered.rows = evaluated.boxes.map(row => Object.fromEntries(Object.entries(row).filter(([key]) => !key.startsWith('layout') && key !== 'bleed' && key !== 'responsiveHeld')));
   lowered.values = { ...lowered.values, boxes: lowered.rows, layoutTracks: [] };
   return result();
 }

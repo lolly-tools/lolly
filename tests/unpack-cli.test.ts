@@ -91,12 +91,12 @@ test('PDF, SVG and PDF-compatible AI read without a catalog; the output validate
     assert.equal(value.source.sha256, createHash('sha256').update(await readFile(file!)).digest('hex'));
     assert.deepEqual((await readdir(got.out)).sort(), ['fonts.json', 'images', 'marks', 'report.json', 'text.md']);
     assert.equal(value.swatches, undefined);
-    // Plan 380 milestone 3: a PDF's marks add their kind, score, reasons and what
-    // was left out, and the ground when one is painted under the mark. An SVG's do not.
+    // Plan 380 milestones 3 and 6: a PDF's marks add their kind, score, reasons and what
+    // was left out, and the ground when one is painted under the mark. An SVG mark states kind.
     const markKeys: Record<string, string[]> = {
       pdf: ['file', 'page', 'fills', 'kind', 'score', 'why', 'ground', 'dropped'],
       ai: ['file', 'page', 'fills', 'kind', 'score', 'why', 'dropped'],
-      svg: ['file', 'page', 'fills'],
+      svg: ['file', 'page', 'fills', 'kind'],
     };
     const keys = markKeys[kind!];
     for (const mark of value.marks) assert.deepEqual(Object.keys(mark), keys);

@@ -96533,7 +96533,7 @@ async function stagePage(doc, size, opts, solved = false) {
       }
     }
   }
-  lowered.rows = evaluated.boxes.map((row) => Object.fromEntries(Object.entries(row).filter(([key2]) => !key2.startsWith("layout"))));
+  lowered.rows = evaluated.boxes.map((row) => Object.fromEntries(Object.entries(row).filter(([key2]) => !key2.startsWith("layout") && key2 !== "bleed" && key2 !== "responsiveHeld")));
   lowered.values = { ...lowered.values, boxes: lowered.rows, layoutTracks: [] };
   return result();
 }
@@ -168432,6 +168432,81 @@ var init_src2 = __esm({
   }
 });
 
+// packages/node-shell/src/layout-kernel.ts
+async function createLayoutKernel(bytes2) {
+  const module = await WebAssembly.compile(bytes2);
+  if (WebAssembly.Module.imports(module).length)
+    throw new Error("Layout kernel must not import host functions.");
+  const api = new WebAssembly.Instance(module, {}).exports;
+  for (const name of [
+    "layout_alloc",
+    "layout_free",
+    "layout_solve",
+    "layout_output_len"
+  ]) {
+    if (typeof api[name] !== "function") throw new Error(`Layout kernel lacks ${name}.`);
+  }
+  if (!(api.memory instanceof WebAssembly.Memory)) throw new Error("Layout kernel lacks memory.");
+  const encoder5 = new TextEncoder();
+  const decoder6 = new TextDecoder("utf-8", { fatal: true });
+  return (request3) => {
+    const input = encoder5.encode(JSON.stringify(request3));
+    if (input.length > MAX_BYTES2) throw new Error("Layout request exceeds 8 MiB.");
+    const pointer3 = api.layout_alloc(input.length);
+    if (!pointer3) throw new Error("Layout allocation failed.");
+    try {
+      new Uint8Array(api.memory.buffer, pointer3, input.length).set(input);
+      const output = api.layout_solve(pointer3, input.length);
+      const length2 = api.layout_output_len();
+      if (!length2 || length2 > MAX_BYTES2) throw new Error("Layout response exceeds 8 MiB.");
+      const result = JSON.parse(decoder6.decode(new Uint8Array(api.memory.buffer, output, length2)));
+      if (result.error) throw new Error(String(result.error));
+      const vectors = (value2, count5, width) => Array.isArray(value2) && value2.length === count5 && value2.every(
+        (row) => Array.isArray(row) && row.length === width && row.every(Number.isFinite)
+      );
+      if (!vectors(result.bounds, request3.items.length + 1, 8) || request3.mode === "grid" && (!vectors(result.columns, request3.columns.length, 5) || !vectors(result.rows, request3.rows.length, 5))) {
+        throw new Error("Layout kernel returned malformed geometry.");
+      }
+      return result;
+    } finally {
+      api.layout_free(pointer3, input.length);
+    }
+  };
+}
+var MAX_BYTES2;
+var init_layout_kernel = __esm({
+  "packages/node-shell/src/layout-kernel.ts"() {
+    "use strict";
+    MAX_BYTES2 = 8 * 1024 * 1024;
+  }
+});
+
+// packages/node-shell/src/layout-kernel-node.ts
+var layout_kernel_node_exports = {};
+__export(layout_kernel_node_exports, {
+  loadLayoutKernel: () => loadLayoutKernel
+});
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+async function loadLayoutKernel() {
+  const adjacent = fileURLToPath(new URL("../wasm/layout-kernel/layout-kernel.wasm", import.meta.url));
+  if (existsSync(adjacent)) return createLayoutKernel(new Uint8Array(await readFile(adjacent)));
+  for (let dir = dirname(adjacent); ; dir = dirname(dir)) {
+    const candidate = join(dir, "packages/node-shell/wasm/layout-kernel/layout-kernel.wasm");
+    if (existsSync(candidate)) return createLayoutKernel(new Uint8Array(await readFile(candidate)));
+    if (dirname(dir) === dir) break;
+  }
+  throw new Error("The layout kernel is not installed.");
+}
+var init_layout_kernel_node = __esm({
+  "packages/node-shell/src/layout-kernel-node.ts"() {
+    "use strict";
+    init_layout_kernel();
+  }
+});
+
 // packages/node-shell/src/repo-root.ts
 var repo_root_exports = {};
 __export(repo_root_exports, {
@@ -168439,15 +168514,15 @@ __export(repo_root_exports, {
   isMaterializedRoot: () => isMaterializedRoot,
   repoRoot: () => repoRoot
 });
-import { existsSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync as existsSync2 } from "node:fs";
+import { join as join2, dirname as dirname2 } from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
 function isMaterializedRoot(root3) {
-  if (!existsSync(join(root3, "tools"))) return false;
-  return existsSync(join(root3, "catalog", "tools", "index.json")) || existsSync(join(root3, "catalog", "assets", "index.json"));
+  if (!existsSync2(join2(root3, "tools"))) return false;
+  return existsSync2(join2(root3, "catalog", "tools", "index.json")) || existsSync2(join2(root3, "catalog", "assets", "index.json"));
 }
 function hasContentMarker(root3) {
-  return existsSync(join(root3, "profiles.json")) || isMaterializedRoot(root3);
+  return existsSync2(join2(root3, "profiles.json")) || isMaterializedRoot(root3);
 }
 function repoRoot() {
   if (!cached) cached = resolve();
@@ -168455,15 +168530,15 @@ function repoRoot() {
 }
 function resolve() {
   if (process.env.LOLLY_ROOT && hasContentMarker(process.env.LOLLY_ROOT)) return process.env.LOLLY_ROOT;
-  let dir = dirname(fileURLToPath(import.meta.url));
+  let dir = dirname2(fileURLToPath2(import.meta.url));
   for (; ; ) {
     if (hasContentMarker(dir)) return dir;
-    const parent = dirname(dir);
+    const parent = dirname2(dir);
     if (parent === dir) break;
     dir = parent;
   }
   if (hasContentMarker(process.cwd())) return process.cwd();
-  return join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+  return join2(dirname2(fileURLToPath2(import.meta.url)), "..", "..", "..");
 }
 var cached;
 var init_repo_root = __esm({
@@ -168497,7 +168572,7 @@ __export(content_roots_exports, {
 });
 import {
   cpSync,
-  existsSync as existsSync2,
+  existsSync as existsSync3,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -168505,12 +168580,12 @@ import {
   statSync,
   writeFileSync
 } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile as readFile2 } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { basename, dirname as dirname2, join as join2, relative, resolve as resolve2 } from "node:path";
+import { basename, dirname as dirname3, join as join3, relative, resolve as resolve2 } from "node:path";
 function loadProfiles(root3) {
-  const path = join2(root3, "profiles.json");
-  if (!existsSync2(path)) {
+  const path = join3(root3, "profiles.json");
+  if (!existsSync3(path)) {
     throw new Error(`content-roots: no profiles.json at ${root3}. Set LOLLY_ROOT to a Lolly checkout or to a directory that holds tools/ and catalog/.`);
   }
   return JSON.parse(readFileSync(path, "utf8"));
@@ -168519,11 +168594,11 @@ function declaredRoots(p) {
   return [...p.tools, p.catalog, ...(p.companions ?? []).map((c) => c.catalog)];
 }
 function isComplete(root3, p) {
-  return declaredRoots(p).every((r5) => existsSync2(join2(root3, r5)));
+  return declaredRoots(p).every((r5) => existsSync3(join3(root3, r5)));
 }
 function stickyProfile(root3) {
   try {
-    return readFileSync(join2(root3, ".lolly-profile"), "utf8").trim() || null;
+    return readFileSync(join3(root3, ".lolly-profile"), "utf8").trim() || null;
   } catch {
     return null;
   }
@@ -168554,7 +168629,7 @@ function sharedRoots(root3, declared, profile2) {
   const seen = /* @__PURE__ */ new Map();
   for (const rel of declared) {
     const name = basename(rel);
-    const dir = join2(root3, rel);
+    const dir = join3(root3, rel);
     const clash = seen.get(name);
     if (clash) {
       throw new Error(
@@ -168562,13 +168637,13 @@ function sharedRoots(root3, declared, profile2) {
       );
     }
     seen.set(name, dir);
-    if (existsSync2(dir)) out.push({ name, dir });
+    if (existsSync3(dir)) out.push({ name, dir });
   }
   return out;
 }
 function allAssetRoots(opts) {
   const root3 = resolve2(opts?.root ?? repoRoot());
-  if (!existsSync2(join2(root3, "profiles.json"))) return [];
+  if (!existsSync3(join3(root3, "profiles.json"))) return [];
   const cfg = loadProfiles(root3);
   const out = [];
   for (const [name, profile2] of Object.entries(cfg.profiles)) {
@@ -168581,8 +168656,8 @@ function allAssetRoots(opts) {
 function materializedRoots(root3) {
   return {
     profile: MATERIALIZED,
-    toolRoots: [join2(root3, "tools")],
-    catalogRoot: join2(root3, "catalog"),
+    toolRoots: [join3(root3, "tools")],
+    catalogRoot: join3(root3, "catalog"),
     // A materialized tree carries each shared root as real bytes under
     // catalog/packs/<name>/ and an already-merged assets/index.json, so there is
     // nothing left to mount: catalogFile('packs/<name>/<rel>') finds those files by
@@ -168602,7 +168677,7 @@ function contentRoots(opts) {
   ].join("\0");
   const hit = cache4.get(key2);
   if (hit) return hit;
-  if (!existsSync2(join2(root3, "profiles.json")) && isMaterializedRoot(root3)) {
+  if (!existsSync3(join3(root3, "profiles.json")) && isMaterializedRoot(root3)) {
     const materialized = materializedRoots(root3);
     rootOf.set(materialized, root3);
     cache4.set(key2, materialized);
@@ -168617,20 +168692,20 @@ function contentRoots(opts) {
     );
   }
   if (!isComplete(root3, profile2)) {
-    const missing = declaredRoots(profile2).filter((r5) => !existsSync2(join2(root3, r5)));
+    const missing = declaredRoots(profile2).filter((r5) => !existsSync3(join3(root3, r5)));
     const hint = missing[0].startsWith("brands/") ? ` (a private pack needs: git submodule update --init --checkout ${missing[0]})` : " (that directory is not in this checkout)";
     throw new Error(`content-roots: profile "${name}" is missing: ${missing.join(", ")}${hint}`);
   }
   const resolved2 = {
     profile: name,
-    toolRoots: profile2.tools.map((r5) => join2(root3, r5)),
-    catalogRoot: join2(root3, profile2.catalog),
+    toolRoots: profile2.tools.map((r5) => join3(root3, r5)),
+    catalogRoot: join3(root3, profile2.catalog),
     assetRoots: sharedRoots(root3, profile2.assets ?? [], name),
     exclude: new Set(profile2.exclude ?? []),
     unlist: new Set(profile2.unlist ?? []),
     ...typeof profile2.label === "string" && profile2.label ? { label: profile2.label } : {},
     ...profile2.companions?.length ? {
-      companions: profile2.companions.map((c) => ({ label: c.label, tokens: c.tokens, catalogDir: join2(root3, c.catalog), assets: [...c.assets] })),
+      companions: profile2.companions.map((c) => ({ label: c.label, tokens: c.tokens, catalogDir: join3(root3, c.catalog), assets: [...c.assets] })),
       ...profile2.brandTokens ? { brandTokens: profile2.brandTokens } : {}
     } : {}
   };
@@ -168655,7 +168730,7 @@ function planStamp(roots2) {
     } catch {
       names = ["<missing>"];
     }
-    parts.push(rootAbs + ":" + names.map((n7) => n7 + (existsSync2(join2(rootAbs, n7, "tool.json")) ? "+" : "-")).join(","));
+    parts.push(rootAbs + ":" + names.map((n7) => n7 + (existsSync3(join3(rootAbs, n7, "tool.json")) ? "+" : "-")).join(","));
   }
   return parts.join("|");
 }
@@ -168683,10 +168758,10 @@ function buildPlan(roots2) {
       if (PHYSICAL_TOOL_DIRECTORY.test(entry2)) continue;
       if (entry2.startsWith("_")) continue;
       if (isBasePack && BASE_PACK_DATA_DIRS.has(entry2)) continue;
-      const dir = join2(rootAbs, entry2);
+      const dir = join3(rootAbs, entry2);
       if (sharedDirs.has(dir)) continue;
       if (!statSync(dir).isDirectory()) continue;
-      const extendsTarget = readExtends(join2(dir, "tool.json"));
+      const extendsTarget = readExtends(join3(dir, "tool.json"));
       if (!extendsTarget) {
         plan.set(entry2, { dir });
         continue;
@@ -168701,8 +168776,8 @@ function buildPlan(roots2) {
           `${packRel}/${entry2}/tool.json declares "extends": "${extendsTarget}" - v1 supports only "${BASE_PACK}" as the base pack`
         );
       }
-      const base = join2(root3, BASE_PACK, entry2);
-      if (!existsSync2(join2(base, "tool.json"))) {
+      const base = join3(root3, BASE_PACK, entry2);
+      if (!existsSync3(join3(base, "tool.json"))) {
         throw new Error(
           `${packRel}/${entry2} extends "${BASE_PACK}" but ${BASE_PACK}/${entry2}/tool.json does not exist - an overlay and its base share the same tool id (ids are permanent contracts); refusing to resolve a partial tool`
         );
@@ -168721,7 +168796,7 @@ function rootFor(roots2) {
   const known3 = rootOf.get(roots2);
   if (known3) return known3;
   const community = roots2.toolRoots.find((p) => basename(p) === BASE_PACK);
-  return community ? dirname2(community) : repoRoot();
+  return community ? dirname3(community) : repoRoot();
 }
 function entry(id5, r5) {
   const found = toolDirs(r5).get(id5);
@@ -168743,23 +168818,23 @@ function toolFile(id5, rel, r5) {
   const segs = rel.split(/[\\/]/).filter(Boolean);
   if (!segs.length) return null;
   if (!base) {
-    const p = join2(dir, ...segs);
-    return existsSync2(p) ? p : null;
+    const p = join3(dir, ...segs);
+    return existsSync3(p) ? p : null;
   }
   const pick = (level2, rest2, overlayDir, baseDir) => {
     const [name, ...tail] = rest2;
-    const overlayPath = join2(overlayDir, name);
-    const basePath = join2(baseDir, name);
+    const overlayPath = join3(overlayDir, name);
+    const basePath = join3(baseDir, name);
     if (!tail.length) {
-      if (existsSync2(overlayPath)) return overlayPath;
-      return existsSync2(basePath) ? basePath : null;
+      if (existsSync3(overlayPath)) return overlayPath;
+      return existsSync3(basePath) ? basePath : null;
     }
     if (level2 === 0 && isDir(overlayPath) && isDir(basePath)) {
       return pick(level2 + 1, tail, overlayPath, basePath);
     }
-    const winner = existsSync2(overlayPath) ? overlayPath : basePath;
-    const p = join2(winner, ...tail);
-    return existsSync2(p) ? p : null;
+    const winner = existsSync3(overlayPath) ? overlayPath : basePath;
+    const p = join3(winner, ...tail);
+    return existsSync3(p) ? p : null;
   };
   return pick(0, segs, dir, base);
 }
@@ -168779,11 +168854,11 @@ async function readToolText(path, r5) {
     err.code = "ENOENT";
     throw err;
   }
-  return readFile(abs, "utf8");
+  return readFile2(abs, "utf8");
 }
 function walkFiles(dir, prefix, out) {
   for (const name of readdirSync(dir).sort()) {
-    const abs = join2(dir, name);
+    const abs = join3(dir, name);
     const rel = prefix + name;
     if (isDir(abs)) walkFiles(abs, rel + "/", out);
     else out.push(rel);
@@ -168800,9 +168875,9 @@ function unionFiles(baseDir, overlayDir, prefix, level2, out) {
   const names = [.../* @__PURE__ */ new Set([...readdirSync(baseDir), ...readdirSync(overlayDir)])].sort();
   for (const name of names) {
     if (name.startsWith(".")) continue;
-    const basePath = join2(baseDir, name);
-    const overlayPath = join2(overlayDir, name);
-    const inOverlay = existsSync2(overlayPath);
+    const basePath = join3(baseDir, name);
+    const overlayPath = join3(overlayDir, name);
+    const inOverlay = existsSync3(overlayPath);
     const winner = inOverlay ? overlayPath : basePath;
     if (level2 === 0 && name === "tool.json") {
       out.push(prefix + name);
@@ -168852,7 +168927,7 @@ function stripExtendsField(raw) {
 }
 function readToolManifestText(id5, r5) {
   const { dir, base } = entry(id5, r5);
-  const raw = readFileSync(join2(dir, "tool.json"), "utf8");
+  const raw = readFileSync(join3(dir, "tool.json"), "utf8");
   return base ? stripExtendsField(raw) : raw;
 }
 function readToolManifest(id5, r5) {
@@ -168870,13 +168945,13 @@ function catalogFile(rel, r5) {
   const segs = contained(rel);
   if (segs[0] === PACKS_DIR && segs.length >= 2) {
     const shared = roots2.assetRoots.find((a) => a.name === segs[1]);
-    if (shared) return join2(shared.dir, ...segs.slice(2));
+    if (shared) return join3(shared.dir, ...segs.slice(2));
   }
   if (roots2.companions?.length) {
     const mounted = companionFiles(roots2).get(segs.join("/"));
     if (mounted) return mounted;
   }
-  return join2(roots2.catalogRoot, ...segs);
+  return join3(roots2.catalogRoot, ...segs);
 }
 function companionAssetNamed(assets, id5) {
   return assets.some((name) => name.endsWith("/") || name.endsWith("-") ? id5.startsWith(name) : id5 === name);
@@ -168891,18 +168966,18 @@ function rowCatalogPaths(value2, out) {
   }
 }
 function companionRows(companion, brandIds) {
-  const path = join2(companion.catalogDir, "assets", "index.json");
+  const path = join3(companion.catalogDir, "assets", "index.json");
   const index2 = JSON.parse(readFileSync(path, "utf8"));
   return (index2.assets ?? []).filter((row) => companionAssetNamed(companion.assets, row.id) && !brandIds.has(row.id)).map((row) => ({ ...row, tier: "on-demand" }));
 }
 function brandAssetIds(roots2) {
-  const index2 = JSON.parse(readFileSync(join2(roots2.catalogRoot, "assets", "index.json"), "utf8"));
+  const index2 = JSON.parse(readFileSync(join3(roots2.catalogRoot, "assets", "index.json"), "utf8"));
   return new Set((index2.assets ?? []).map((a) => a.id));
 }
 function companionFiles(roots2) {
   const companions = roots2.companions ?? [];
   if (!companions.length) return /* @__PURE__ */ new Map();
-  const stamp3 = [roots2.catalogRoot, ...companions.map((c) => c.catalogDir)].map((dir) => statSync(join2(dir, "assets", "index.json")).mtimeMs).join("|");
+  const stamp3 = [roots2.catalogRoot, ...companions.map((c) => c.catalogDir)].map((dir) => statSync(join3(dir, "assets", "index.json")).mtimeMs).join("|");
   const memo2 = companionFileMemo.get(roots2);
   if (memo2?.stamp === stamp3) return memo2.files;
   const brandIds = brandAssetIds(roots2);
@@ -168911,13 +168986,13 @@ function companionFiles(roots2) {
     const paths = /* @__PURE__ */ new Set();
     rowCatalogPaths(companionRows(companion, brandIds), paths);
     for (const rel of paths) {
-      const from = join2(companion.catalogDir, ...rel.split("/"));
+      const from = join3(companion.catalogDir, ...rel.split("/"));
       const prior = files.get(rel);
       if (prior && prior !== from && !sameFile(prior, from)) {
         throw new Error(`content-roots: companions claim different files for catalog path "${rel}" (${prior} and ${from})`);
       }
-      const brand = join2(roots2.catalogRoot, ...rel.split("/"));
-      if (existsSync2(brand) && !sameFile(brand, from)) {
+      const brand = join3(roots2.catalogRoot, ...rel.split("/"));
+      if (existsSync3(brand) && !sameFile(brand, from)) {
         throw new Error(`content-roots: companion file "${from}" would replace "${brand}" at catalog path "${rel}", and one url cannot serve both`);
       }
       files.set(rel, from);
@@ -168932,10 +169007,10 @@ function sameFile(a, b) {
 function assetIndexFiles(r5) {
   const roots2 = r5 ?? contentRoots();
   const out = [catalogFile("assets/index.json", roots2)];
-  for (const companion of roots2.companions ?? []) out.push(join2(companion.catalogDir, "assets", "index.json"));
+  for (const companion of roots2.companions ?? []) out.push(join3(companion.catalogDir, "assets", "index.json"));
   for (const shared of roots2.assetRoots) {
-    const path = join2(shared.dir, "index.json");
-    if (existsSync2(path)) out.push(path);
+    const path = join3(shared.dir, "index.json");
+    if (existsSync3(path)) out.push(path);
   }
   return out;
 }
@@ -168946,8 +169021,8 @@ function readAssetIndex(r5) {
   const assets = Array.isArray(index2.assets) ? [...index2.assets] : [];
   const from = new Map(assets.map((a) => [a.id, brandPath]));
   for (const shared of roots2.assetRoots) {
-    const path = join2(shared.dir, "index.json");
-    if (!existsSync2(path)) continue;
+    const path = join3(shared.dir, "index.json");
+    if (!existsSync3(path)) continue;
     const mounted = JSON.parse(readFileSync(path, "utf8"));
     for (const asset2 of mounted.assets ?? []) {
       const prior = from.get(asset2.id);
@@ -168964,7 +169039,7 @@ function readAssetIndex(r5) {
 }
 function readBrandAssetIndex(r5) {
   const roots2 = r5 ?? contentRoots();
-  const index2 = JSON.parse(readFileSync(join2(roots2.catalogRoot, "assets", "index.json"), "utf8"));
+  const index2 = JSON.parse(readFileSync(join3(roots2.catalogRoot, "assets", "index.json"), "utf8"));
   const companions = roots2.companions ?? [];
   if (!companions.length) return index2;
   const assets = Array.isArray(index2.assets) ? [...index2.assets] : [];
@@ -168994,7 +169069,7 @@ function contentUrlFile(url, r5) {
     const roots2 = r5 ?? contentRoots();
     if (head2 === "catalog") {
       const p = catalogFile(rest2.join("/"), roots2);
-      return existsSync2(p) ? p : null;
+      return existsSync3(p) ? p : null;
     }
     if (head2 === "tools" && rest2.length > 1) {
       return toolFile(rest2[0], rest2.slice(1).join("/"), roots2);
@@ -169007,7 +169082,7 @@ function contentUrlFileExact(url, r5) {
   const file = contentUrlFile(url, r5);
   if (!file) return null;
   try {
-    return readdirSync(dirname2(file)).includes(basename(file)) ? file : null;
+    return readdirSync(dirname3(file)).includes(basename(file)) ? file : null;
   } catch {
     return null;
   }
@@ -169021,61 +169096,61 @@ function isPublicSkillRow(asset2) {
   return !!meta && typeof meta === "object" && meta.skill?.audience === "public";
 }
 function dropInternalSkills(catalogOut) {
-  const indexPath2 = join2(catalogOut, "assets", "index.json");
-  if (!existsSync2(indexPath2)) return;
+  const indexPath2 = join3(catalogOut, "assets", "index.json");
+  if (!existsSync3(indexPath2)) return;
   const index2 = JSON.parse(readFileSync(indexPath2, "utf8"));
   const assets = Array.isArray(index2.assets) ? index2.assets : [];
   const internal2 = assets.filter((a) => !isPublicSkillRow(a));
   if (!internal2.length) return;
   for (const asset2 of internal2) {
     for (const { url } of [...asset2.formats ?? [], ...asset2.meta?.skill?.files ?? []]) {
-      if (typeof url === "string" && url.startsWith("/catalog/") && !url.includes("..")) rmSync(join2(catalogOut, ...url.slice("/catalog/".length).split("/")), { force: true });
+      if (typeof url === "string" && url.startsWith("/catalog/") && !url.includes("..")) rmSync(join3(catalogOut, ...url.slice("/catalog/".length).split("/")), { force: true });
     }
   }
   writeFileSync(indexPath2, JSON.stringify({ ...index2, assets: assets.filter((a) => isPublicSkillRow(a)) }, null, 2) + "\n");
 }
 function materializeInto(dest, r5) {
   const roots2 = r5 ?? contentRoots();
-  const toolsOut = join2(dest, "tools");
-  const catalogOut = join2(dest, "catalog");
+  const toolsOut = join3(dest, "tools");
+  const catalogOut = join3(dest, "catalog");
   const plan = toolDirs(roots2);
   rmSync(toolsOut, { recursive: true, force: true });
   rmSync(catalogOut, { recursive: true, force: true });
   mkdirSync(toolsOut, { recursive: true });
   copyTree(roots2.catalogRoot, catalogOut);
   for (const shared of roots2.assetRoots) {
-    copyTree(shared.dir, join2(catalogOut, PACKS_DIR, shared.name));
+    copyTree(shared.dir, join3(catalogOut, PACKS_DIR, shared.name));
   }
   for (const [rel, from] of companionFiles(roots2)) {
-    const to = join2(catalogOut, ...rel.split("/"));
-    mkdirSync(dirname2(to), { recursive: true });
+    const to = join3(catalogOut, ...rel.split("/"));
+    mkdirSync(dirname3(to), { recursive: true });
     copyTree(from, to);
   }
-  if ((roots2.assetRoots.length || roots2.companions?.length) && existsSync2(catalogFile("assets/index.json", roots2))) {
-    const merged = join2(catalogOut, "assets", "index.json");
-    mkdirSync(join2(merged, ".."), { recursive: true });
+  if ((roots2.assetRoots.length || roots2.companions?.length) && existsSync3(catalogFile("assets/index.json", roots2))) {
+    const merged = join3(catalogOut, "assets", "index.json");
+    mkdirSync(join3(merged, ".."), { recursive: true });
     writeFileSync(merged, JSON.stringify(readAssetIndex(roots2), null, 2) + "\n");
   }
   dropInternalSkills(catalogOut);
   for (const [id5, { dir, base }] of plan) {
-    const out = join2(toolsOut, id5);
+    const out = join3(toolsOut, id5);
     if (!base) {
       copyTree(dir, out);
       continue;
     }
     mkdirSync(out, { recursive: true });
-    writeFileSync(join2(out, "tool.json"), readToolManifestText(id5, roots2));
+    writeFileSync(join3(out, "tool.json"), readToolManifestText(id5, roots2));
     for (const rel of listToolFiles(id5, roots2)) {
       if (rel === "tool.json") continue;
       const from = toolFile(id5, rel, roots2);
       if (!from) continue;
-      const to = join2(out, ...rel.split("/"));
-      mkdirSync(join2(to, ".."), { recursive: true });
+      const to = join3(out, ...rel.split("/"));
+      mkdirSync(join3(to, ".."), { recursive: true });
       copyTree(from, to);
     }
   }
-  const fontIndex = join2(catalogOut, "assets/index.json");
-  const fontRows = existsSync2(fontIndex) ? JSON.parse(readFileSync(fontIndex, "utf8")).assets : [];
+  const fontIndex = join3(catalogOut, "assets/index.json");
+  const fontRows = existsSync3(fontIndex) ? JSON.parse(readFileSync(fontIndex, "utf8")).assets : [];
   if (fontRows?.some((row) => row.type === "font")) {
     const { holdPublicFonts } = createRequire(import.meta.url)("./materialize-fonts.ts");
     holdPublicFonts(dest, roots2.assetRoots.map((root3) => root3.name));
@@ -169100,18 +169175,18 @@ var init_content_roots = __esm({
 
 // packages/node-shell/src/state-dir.ts
 import { homedir } from "node:os";
-import { join as join3 } from "node:path";
-import { existsSync as existsSync3 } from "node:fs";
+import { join as join4 } from "node:path";
+import { existsSync as existsSync4 } from "node:fs";
 function desktopAppDataDir(env = process.env, probe = {}) {
   const platform = probe.platform ?? process.platform;
   const home = probe.home ?? homedir();
-  if (platform === "darwin") return join3(home, "Library", "Application Support", DESKTOP_APP_IDENTIFIER);
+  if (platform === "darwin") return join4(home, "Library", "Application Support", DESKTOP_APP_IDENTIFIER);
   if (platform === "win32") {
     const appdata = env.APPDATA?.trim();
-    return appdata ? join3(appdata, DESKTOP_APP_IDENTIFIER) : null;
+    return appdata ? join4(appdata, DESKTOP_APP_IDENTIFIER) : null;
   }
   const xdg = env.XDG_DATA_HOME?.trim();
-  return join3(xdg || join3(home, ".local", "share"), DESKTOP_APP_IDENTIFIER);
+  return join4(xdg || join4(home, ".local", "share"), DESKTOP_APP_IDENTIFIER);
 }
 function resolveStateDir(env = process.env, onNote = (m2) => process.stderr.write(m2), probe = {}) {
   const fresh = env.LOLLY_STATE_DIR?.trim();
@@ -169124,11 +169199,11 @@ function resolveStateDir(env = process.env, onNote = (m2) => process.stderr.writ
     }
     return { dir: old, explicit: true, deprecated: true, source: "env-deprecated", shared: false };
   }
-  const exists = probe.exists ?? existsSync3;
+  const exists = probe.exists ?? existsSync4;
   const app = desktopAppDataDir(env, probe);
   if (app && exists(app)) return { dir: app, explicit: false, deprecated: false, source: "app", shared: true };
   const home = probe.home ?? homedir();
-  return { dir: join3(home, ".lolly"), explicit: false, deprecated: false, source: "default", shared: false };
+  return { dir: join4(home, ".lolly"), explicit: false, deprecated: false, source: "default", shared: false };
 }
 var deprecationNoted, DESKTOP_APP_IDENTIFIER, stateDir;
 var init_state_dir = __esm({
@@ -169474,24 +169549,24 @@ var init_woff2 = __esm({
 });
 
 // packages/node-shell/src/woff2-node.ts
-import { existsSync as existsSync4 } from "node:fs";
-import { readFile as readFile2 } from "node:fs/promises";
-import { join as join4 } from "node:path";
-import { fileURLToPath as fileURLToPath2 } from "node:url";
+import { existsSync as existsSync5 } from "node:fs";
+import { readFile as readFile3 } from "node:fs/promises";
+import { join as join5 } from "node:path";
+import { fileURLToPath as fileURLToPath3 } from "node:url";
 import { Worker as Worker2 } from "node:worker_threads";
 function workerUrl() {
   const candidates2 = [new URL("./woff2-worker.ts", import.meta.url), new URL("./_woff2-worker.js", import.meta.url)];
   for (const url of candidates2) {
-    if (url.protocol === "file:" && existsSync4(fileURLToPath2(url))) return url;
+    if (url.protocol === "file:" && existsSync5(fileURLToPath3(url))) return url;
   }
   throw new Woff2Error("decode-failed", "The WOFF2 decoder is missing from this installation, so the font was not decoded.");
 }
 async function readKernel() {
   try {
-    return new Uint8Array(await readFile2(new URL("../wasm/woff2-kernel/woff2-kernel.wasm", import.meta.url)));
+    return new Uint8Array(await readFile3(new URL("../wasm/woff2-kernel/woff2-kernel.wasm", import.meta.url)));
   } catch (error2) {
     if (error2.code !== "ENOENT") throw error2;
-    return new Uint8Array(await readFile2(join4(repoRoot(), "packages/node-shell/wasm/woff2-kernel/woff2-kernel.wasm")));
+    return new Uint8Array(await readFile3(join5(repoRoot(), "packages/node-shell/wasm/woff2-kernel/woff2-kernel.wasm")));
   }
 }
 function kernelModule() {
@@ -169587,9 +169662,9 @@ var init_font_metadata = __esm({
 
 // packages/node-shell/src/design-systems.ts
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync as existsSync5 } from "node:fs";
-import { basename as basename2, join as join5 } from "node:path";
-import { mkdir, readFile as readFile3, rename, writeFile } from "node:fs/promises";
+import { existsSync as existsSync6 } from "node:fs";
+import { basename as basename2, join as join6 } from "node:path";
+import { mkdir, readFile as readFile4, rename, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 function safeRegistry(value2) {
   if (!value2 || typeof value2 !== "object") return emptyRegistry();
@@ -169603,7 +169678,7 @@ function safeRegistry(value2) {
 }
 async function readRegistry() {
   try {
-    return safeRegistry(JSON.parse(await readFile3(indexPath(), "utf8")));
+    return safeRegistry(JSON.parse(await readFile4(indexPath(), "utf8")));
   } catch {
     return emptyRegistry();
   }
@@ -169616,7 +169691,7 @@ async function readActiveDesignSystemTokens() {
   const active = await activeNodeDesignSystem();
   if (!active?.tokensFile) return null;
   try {
-    return readStoredTokensDoc(JSON.parse(await readFile3(join5(resolveStateDir().dir, active.tokensFile), "utf8")));
+    return readStoredTokensDoc(JSON.parse(await readFile4(join6(resolveStateDir().dir, active.tokensFile), "utf8")));
   } catch {
     return null;
   }
@@ -169625,10 +169700,10 @@ async function nodeDesignSystemFonts(system) {
   const faces2 = [];
   for (const resource of system.resources) {
     if (!resource.font && !/\.(ttf|otf|woff2)$/i.test(resource.name)) continue;
-    const file = join5(resolveStateDir().dir, resource.file);
-    if (!existsSync5(file)) continue;
+    const file = join6(resolveStateDir().dir, resource.file);
+    if (!existsSync6(file)) continue;
     try {
-      const bytes2 = resource.font && resource.checksum ? void 0 : new Uint8Array(await readFile3(file));
+      const bytes2 = resource.font && resource.checksum ? void 0 : new Uint8Array(await readFile4(file));
       const meta = resource.font ?? await fontMetadata(bytes2);
       faces2.push({
         id: `user/font/${createHash("sha256").update(resource.file).digest("hex").slice(0, 16)}`,
@@ -169651,7 +169726,7 @@ var init_design_systems = __esm({
     FORMAT = 1;
     INDEX_FILE = "design-systems.json";
     emptyRegistry = () => ({ format: FORMAT, active: null, startSeen: false, systems: [] });
-    indexPath = () => join5(resolveStateDir().dir, INDEX_FILE);
+    indexPath = () => join6(resolveStateDir().dir, INDEX_FILE);
   }
 });
 
@@ -177509,14 +177584,14 @@ var init_source_pptx = __esm({
 });
 
 // packages/node-shell/src/models-dir.ts
-import { existsSync as existsSync6, statSync as statSync2 } from "node:fs";
+import { existsSync as existsSync7, statSync as statSync2 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
-import { join as join6 } from "node:path";
+import { join as join7 } from "node:path";
 function stagedModelsDir(root3) {
-  return join6(root3 ?? repoRoot(), "shells", "web", "public", "models");
+  return join7(root3 ?? repoRoot(), "shells", "web", "public", "models");
 }
 function userCacheModelsDir() {
-  return join6(homedir2(), ".cache", "lolly", "models");
+  return join7(homedir2(), ".cache", "lolly", "models");
 }
 function modelsDirCandidates(env = process.env) {
   const out = [];
@@ -177531,7 +177606,7 @@ function resolveModelsDir(opts = {}) {
   const env = opts.env ?? process.env;
   const fromEnv = env.LOLLY_MODELS_DIR;
   if (fromEnv) return fromEnv;
-  const exists = opts.exists ?? existsSync6;
+  const exists = opts.exists ?? existsSync7;
   const staged = stagedModelsDir(opts.repoRoot);
   if (exists(staged)) return staged;
   return userCacheModelsDir();
@@ -177551,7 +177626,7 @@ function missingPinnedFiles(familyDir2, pins, only) {
   const out = [];
   for (const pin of pins) {
     if (only && !only(pin)) continue;
-    const path = join6(familyDir2, ...pin.path.split("/"));
+    const path = join7(familyDir2, ...pin.path.split("/"));
     let size = -1;
     try {
       size = statSync2(path).size;
@@ -177615,16 +177690,16 @@ __export(session_exports, {
   transformersSessionOptions: () => transformersSessionOptions
 });
 import { createRequire as createRequire2 } from "node:module";
-import { existsSync as existsSync7, statSync as statSync3 } from "node:fs";
-import { join as join7 } from "node:path";
+import { existsSync as existsSync8, statSync as statSync3 } from "node:fs";
+import { join as join8 } from "node:path";
 function resolveModelsDir2(env = process.env) {
   return resolveExistingModelsDir(env);
 }
 function familyDir(family, env = process.env) {
-  return join7(resolveModelsDir2(env), family);
+  return join8(resolveModelsDir2(env), family);
 }
 function modelPath(family, file, env = process.env) {
-  return join7(familyDir(family, env), ...file.split("/"));
+  return join8(familyDir(family, env), ...file.split("/"));
 }
 function modelFileExists(family, file, env = process.env) {
   try {
@@ -177816,7 +177891,7 @@ function pixelMlAvailable() {
 }
 function modelsDirNote(env = process.env) {
   const dir = resolveModelsDir2(env);
-  return `${dir}${existsSync7(dir) ? "" : " (not present)"}`;
+  return `${dir}${existsSync8(dir) ? "" : " (not present)"}`;
 }
 var ModelNotInstalledError, require_, probeOverrides, ortModule, sessions, sharpModule;
 var init_session = __esm({
@@ -178027,13 +178102,13 @@ __export(adobe_psd_node_exports, {
   loadPsdKernel: () => loadPsdKernel,
   readPsdPortable: () => readPsdPortable
 });
-import { readFile as readFile4 } from "node:fs/promises";
+import { readFile as readFile5 } from "node:fs/promises";
 import { inflateSync as inflateSync2 } from "node:zlib";
-import { join as join8 } from "node:path";
+import { join as join9 } from "node:path";
 function loadPsdKernel() {
-  pending ??= readFile4(new URL("../wasm/adobe-psd/adobe-psd.wasm", import.meta.url)).catch((error2) => {
+  pending ??= readFile5(new URL("../wasm/adobe-psd/adobe-psd.wasm", import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile4(join8(repoRoot(), "packages/node-shell/wasm/adobe-psd/adobe-psd.wasm"));
+    return readFile5(join9(repoRoot(), "packages/node-shell/wasm/adobe-psd/adobe-psd.wasm"));
   }).then((bytes2) => createPsdKernel(new Uint8Array(bytes2))).catch((error2) => {
     pending = void 0;
     throw error2;
@@ -178060,8 +178135,8 @@ var init_adobe_psd_node = __esm({
 
 // packages/node-shell/src/rebrand/pipeline.ts
 import { createHash as createHash3 } from "node:crypto";
-import { existsSync as existsSync8, readFileSync as readFileSync2 } from "node:fs";
-import { join as join9 } from "node:path";
+import { existsSync as existsSync9, readFileSync as readFileSync2 } from "node:fs";
+import { join as join10 } from "node:path";
 import { Unzlib as Unzlib3, unzlibSync as unzlibSync6 } from "fflate";
 function pipelineReaderFor(kind) {
   return kind === "pdf" ? PDF_PIPELINE_READER : kind === "psd" ? PSD_PIPELINE_READER : PIPELINE_READER;
@@ -178668,8 +178743,8 @@ async function loadPlanValidator() {
 async function loadSchemaValidator() {
   let schemaFile = null;
   try {
-    const candidate = join9(repoRoot(), PLAN_SCHEMA_PATH);
-    if (existsSync8(candidate)) schemaFile = candidate;
+    const candidate = join10(repoRoot(), PLAN_SCHEMA_PATH);
+    if (existsSync9(candidate)) schemaFile = candidate;
   } catch {
     schemaFile = null;
   }
@@ -179268,11 +179343,11 @@ var init_design_brief2 = __esm({
 });
 
 // packages/node-shell/src/pack-fonts.ts
-import { existsSync as existsSync9 } from "node:fs";
-import { join as join10 } from "node:path";
-import { fileURLToPath as fileURLToPath3 } from "node:url";
+import { existsSync as existsSync10 } from "node:fs";
+import { join as join11 } from "node:path";
+import { fileURLToPath as fileURLToPath4 } from "node:url";
 function readPackFontFaces(roots2) {
-  if (!existsSync9(join10(roots2.catalogRoot, "assets/index.json"))) return [];
+  if (!existsSync10(join11(roots2.catalogRoot, "assets/index.json"))) return [];
   const index2 = readAssetIndex(roots2);
   const companions = Array.isArray(index2.companionDesignSystems) ? index2.companionDesignSystems : [];
   const owned = new Set(index2.assets.filter((row) => !companions.some((c) => c.assets?.some((prefix) => prefix.endsWith("/") || prefix.endsWith("-") ? row.id.startsWith(prefix) : row.id === prefix))).map((row) => row.id));
@@ -179290,8 +179365,8 @@ async function readNodeFontTable(root3 = repoRoot()) {
     system: system ? await nodeDesignSystemFonts(system) : [],
     roots: [
       ...roots2 ? [roots2.catalogRoot, ...(roots2.companions ?? []).map((r5) => r5.catalogDir), ...roots2.assetRoots.map((r5) => r5.dir)] : [],
-      join10(root3, "shells/web/public/fonts"),
-      ...system ? [join10(resolveStateDir().dir, "design-systems", system.id)] : []
+      join11(root3, "shells/web/public/fonts"),
+      ...system ? [join11(resolveStateDir().dir, "design-systems", system.id)] : []
     ]
   };
 }
@@ -179329,7 +179404,7 @@ function packStaticFace(file, roots2, system = []) {
   const same = (face) => face.family.replace(/ /g, "").toLowerCase() === family;
   const faces2 = selectFontFaces({ system: system.filter(same), pack: readPackFontFaces(roots2).filter(same) });
   if (!faces2.length) return void 0;
-  return faces2.some((face) => face.weight === weights[match[2]] && face.style !== "normal" === !!match[3] && (face.url.startsWith("file:") ? existsSync9(fileURLToPath3(face.url)) : contentUrlFileExact(face.url, roots2) !== null));
+  return faces2.some((face) => face.weight === weights[match[2]] && face.style !== "normal" === !!match[3] && (face.url.startsWith("file:") ? existsSync10(fileURLToPath4(face.url)) : contentUrlFileExact(face.url, roots2) !== null));
 }
 async function declaredRunFontFamilies(root3 = repoRoot()) {
   let doc = null;
@@ -182337,8 +182412,8 @@ var init_export_lock = __esm({
 });
 
 // packages/node-shell/src/asset-bytes.ts
-import { readFile as readFile6 } from "node:fs/promises";
-import { fileURLToPath as fileURLToPath5 } from "node:url";
+import { readFile as readFile7 } from "node:fs/promises";
+import { fileURLToPath as fileURLToPath6 } from "node:url";
 function decodeDataUrl2(url) {
   const comma = url.indexOf(",");
   if (comma < 0) throw new Error("malformed data: url");
@@ -182353,7 +182428,7 @@ async function assetBytes(target2, opts = {}) {
   if (url.startsWith("data:")) return decodeDataUrl2(url);
   if (url.startsWith("file:")) {
     if (opts.allowFiles === false) throw new Error("File assets are not available in this host.");
-    return new Uint8Array(await readFile6(fileURLToPath5(url)));
+    return new Uint8Array(await readFile7(fileURLToPath6(url)));
   }
   if (/^https?:/i.test(url)) {
     if (!opts.netFetch) throw new Error(`host.assets.bytes: ${url} is a network url and this tool declares no network allowlist`);
@@ -183062,12 +183137,12 @@ var init_pdf_active_content = __esm({
 });
 
 // packages/node-shell/src/rebrand-project-store.ts
-import { mkdir as mkdir2, readFile as readFile7, readdir, rename as rename2, rm, stat, writeFile as writeFile2 } from "node:fs/promises";
+import { mkdir as mkdir2, readFile as readFile8, readdir, rename as rename2, rm, stat, writeFile as writeFile2 } from "node:fs/promises";
 import { randomUUID as randomUUID2 } from "node:crypto";
-import { dirname as dirname4, join as join12 } from "node:path";
+import { dirname as dirname5, join as join13 } from "node:path";
 async function writeAtomic(fs, path, data) {
-  const dir = dirname4(path);
-  const temp = join12(dir, `${TEMP_PREFIX}${randomUUID2()}`);
+  const dir = dirname5(path);
+  const temp = join13(dir, `${TEMP_PREFIX}${randomUUID2()}`);
   await fs.mkdir(dir, { recursive: true });
   try {
     await fs.writeFile(temp, data);
@@ -183087,8 +183162,8 @@ var init_rebrand_project_store = __esm({
     TEMP_PREFIX = ".tmp-";
     nodeRebrandFs = {
       mkdir: (path, opts) => mkdir2(path, opts),
-      readFile: async (path) => new Uint8Array(await readFile7(path)),
-      readFileText: (path) => readFile7(path, "utf8"),
+      readFile: async (path) => new Uint8Array(await readFile8(path)),
+      readFileText: (path) => readFile8(path, "utf8"),
       writeFile: (path, data) => writeFile2(path, data),
       rename: (from, to) => rename2(from, to),
       readdir: (path) => readdir(path),
@@ -183124,8 +183199,8 @@ __export(content_inventory_exports, {
   readContentInventory: () => readContentInventory
 });
 import { createHash as createHash10 } from "node:crypto";
-import { readFile as readFile8, stat as stat2 } from "node:fs/promises";
-import { join as join13 } from "node:path";
+import { readFile as readFile9, stat as stat2 } from "node:fs/promises";
+import { join as join14 } from "node:path";
 async function inventoryXmlParser() {
   if (parser) return parser;
   let JSDOM2;
@@ -183177,7 +183252,7 @@ function pptxExtras(parts, parseXml, source) {
 async function existing(path, dir) {
   try {
     if (!(await stat2(path)).isFile()) return new Uint8Array(0);
-    return new Uint8Array(await readFile8(path));
+    return new Uint8Array(await readFile9(path));
   } catch (err) {
     if (errorCode(err) === "ENOENT") return null;
     throw new ContentInventoryError("media.unwritable", `Cannot use ${dir} as the media folder: ${err.message}`, [path]);
@@ -183285,7 +183360,7 @@ async function readContentInventory(input) {
     const drawn3 = await drawThumbnails(source, media, warnings2, input.signal);
     thumbnails = drawn3.map((thumb, position) => {
       if (!thumb) return void 0;
-      const path = join13(input.mediaDir, mediaFileName(sha256Hex4(thumb.bytes), "image/png"));
+      const path = join14(input.mediaDir, mediaFileName(sha256Hex4(thumb.bytes), "image/png"));
       planned.push({ ref: `thumbnail/${position + 1}`, path, bytes: thumb.bytes });
       return { file: path, width: thumb.width, height: thumb.height };
     });
@@ -183300,7 +183375,7 @@ async function readContentInventory(input) {
       entry2.height = size.height;
     }
     if (input.mediaDir) {
-      const path = join13(input.mediaDir, mediaFileName(sha2563, item2.mime));
+      const path = join14(input.mediaDir, mediaFileName(sha2563, item2.mime));
       entry2.file = path;
       planned.push({ ref: ref2, path, bytes: item2.bytes });
     }
@@ -183411,8 +183486,8 @@ __export(design_lolly_exports, {
   stampZipTimes: () => stampZipTimes
 });
 import { createHash as createHash11 } from "node:crypto";
-import { readdir as readdir2, readFile as readFile9 } from "node:fs/promises";
-import { join as join14 } from "node:path";
+import { readdir as readdir2, readFile as readFile10 } from "node:fs/promises";
+import { join as join15 } from "node:path";
 function mediaHashPrefixOfKey(key2) {
   if (/^(https?|data|blob):/i.test(key2)) return null;
   const m2 = HASH_KEY_RE.exec(key2);
@@ -183549,7 +183624,7 @@ async function folderIndex(dir) {
   const out = /* @__PURE__ */ new Map();
   for (const name of names.sort()) {
     const m2 = /^([0-9a-f]{64})\.[A-Za-z0-9]+$/.exec(name);
-    if (m2 && !out.has(m2[1])) out.set(m2[1], join14(dir, name));
+    if (m2 && !out.has(m2[1])) out.set(m2[1], join15(dir, name));
   }
   return out;
 }
@@ -183693,7 +183768,7 @@ async function packageDesign(input, opts = {}) {
     let found = null;
     const file = folder?.get(hex4);
     if (file) {
-      const bytes3 = new Uint8Array(await readFile9(file));
+      const bytes3 = new Uint8Array(await readFile10(file));
       const held2 = heldAsset({ key: ref2, bytes: bytes3, name: file });
       if (held2.sha256 !== hex4)
         throw new DesignPackageError("media.mismatch", `${file} is named for ${hex4} and hashes to ${held2.sha256}.`, { file, sha256: held2.sha256 });
@@ -183728,7 +183803,7 @@ async function packageDesign(input, opts = {}) {
     let found = media.get(mediaRef2) ?? byHash.get(hex4)?.held ?? null;
     const file = found ? void 0 : folder?.get(hex4);
     if (file) {
-      const held2 = heldAsset({ key: ref2, bytes: new Uint8Array(await readFile9(file)), name: file });
+      const held2 = heldAsset({ key: ref2, bytes: new Uint8Array(await readFile10(file)), name: file });
       if (held2.sha256 !== hex4)
         throw new DesignPackageError("media.mismatch", `${file} is named for ${hex4} and hashes to ${held2.sha256}.`, { file, sha256: held2.sha256 });
       found = { ...held2, origin: "asset-dir" };
@@ -184247,9 +184322,9 @@ var jxl_exports = {};
 __export(jxl_exports, {
   runJxl: () => runJxl
 });
-import { existsSync as existsSync10 } from "node:fs";
-import { join as join15, dirname as dirname5 } from "node:path";
-import { fileURLToPath as fileURLToPath6 } from "node:url";
+import { existsSync as existsSync11 } from "node:fs";
+import { join as join16, dirname as dirname6 } from "node:path";
+import { fileURLToPath as fileURLToPath7 } from "node:url";
 import { Worker as Worker3 } from "node:worker_threads";
 function runJxl(request3, signal) {
   validateJxlRequest(request3);
@@ -184270,13 +184345,13 @@ function runJxl(request3, signal) {
   });
 }
 function workerPath() {
-  const adjacent = fileURLToPath6(new URL("../wasm/jxl/vendor/worker.mjs", import.meta.url));
-  if (existsSync10(adjacent)) return adjacent;
-  let dir = dirname5(fileURLToPath6(import.meta.url));
+  const adjacent = fileURLToPath7(new URL("../wasm/jxl/vendor/worker.mjs", import.meta.url));
+  if (existsSync11(adjacent)) return adjacent;
+  let dir = dirname6(fileURLToPath7(import.meta.url));
   for (; ; ) {
-    const candidate = join15(dir, "packages/node-shell/wasm/jxl/vendor/worker.mjs");
-    if (existsSync10(candidate)) return candidate;
-    const parent = dirname5(dir);
+    const candidate = join16(dir, "packages/node-shell/wasm/jxl/vendor/worker.mjs");
+    if (existsSync11(candidate)) return candidate;
+    const parent = dirname6(dir);
     if (parent === dir) break;
     dir = parent;
   }
@@ -186340,10 +186415,10 @@ __export(text_exports, {
   createNodeTextAPI: () => createNodeTextAPI,
   nodeStrikeMetrics: () => nodeStrikeMetrics
 });
-import { readFile as readFile11, readdir as readdir3 } from "node:fs/promises";
-import { existsSync as existsSync11 } from "node:fs";
-import { join as join17 } from "node:path";
-import { fileURLToPath as fileURLToPath7 } from "node:url";
+import { readFile as readFile12, readdir as readdir3 } from "node:fs/promises";
+import { existsSync as existsSync12 } from "node:fs";
+import { join as join18 } from "node:path";
+import { fileURLToPath as fileURLToPath8 } from "node:url";
 async function loadHarfBuzz() {
   if (!_hb) _hb = await import("harfbuzzjs");
   return _hb;
@@ -186364,17 +186439,17 @@ async function loadFontBytes(fontUrl, repoRoot2) {
   }
   let filePath;
   if (fontUrl.startsWith("file://")) {
-    filePath = fileURLToPath7(fontUrl);
+    filePath = fileURLToPath8(fontUrl);
   } else if (fontUrl.startsWith("/")) {
     const roots2 = rootsFor3(repoRoot2);
-    filePath = (roots2 ? contentUrlFile(fontUrl, roots2) : null) ?? join17(repoRoot2, fontUrl.slice(1));
-    if (!existsSync11(filePath) && fontUrl.startsWith("/fonts/")) {
-      filePath = join17(repoRoot2, "shells", "web", "public", fontUrl.slice(1));
+    filePath = (roots2 ? contentUrlFile(fontUrl, roots2) : null) ?? join18(repoRoot2, fontUrl.slice(1));
+    if (!existsSync12(filePath) && fontUrl.startsWith("/fonts/")) {
+      filePath = join18(repoRoot2, "shells", "web", "public", fontUrl.slice(1));
     }
   } else {
-    filePath = join17(repoRoot2, fontUrl);
+    filePath = join18(repoRoot2, fontUrl);
   }
-  return new Uint8Array(await readFile11(filePath));
+  return new Uint8Array(await readFile12(filePath));
 }
 async function loadFace(fontUrl, repoRoot2) {
   const key2 = JSON.stringify([repoRoot2, fontUrl]);
@@ -186465,7 +186540,7 @@ function fontDirs2(root3) {
   const roots2 = rootsFor3(root3);
   const dirs = [];
   if (roots2) dirs.push({ abs: catalogFile("fonts/ttf", roots2), url: "/catalog/fonts/ttf/" });
-  dirs.push({ abs: join17(root3, "shells", "web", "public", "fonts"), url: "/fonts/" });
+  dirs.push({ abs: join18(root3, "shells", "web", "public", "fonts"), url: "/fonts/" });
   return dirs;
 }
 function parseFontStem(stem2) {
@@ -186493,7 +186568,7 @@ function scanDiskFaces(repoRoot2) {
       const faces2 = [];
       for (const dir of fontDirs2(repoRoot2)) {
         const abs = dir.abs;
-        if (!existsSync11(abs)) continue;
+        if (!existsSync12(abs)) continue;
         let names;
         try {
           names = await readdir3(abs);
@@ -186714,20 +186789,20 @@ var init_text3 = __esm({
 });
 
 // packages/node-shell/src/browsers.ts
-import { join as join20 } from "node:path";
-import { existsSync as existsSync13 } from "node:fs";
+import { join as join21 } from "node:path";
+import { existsSync as existsSync14 } from "node:fs";
 import { homedir as homedir3 } from "node:os";
 function playwrightUserCacheDir(env = process.env, platform = process.platform, home = homedir3()) {
-  if (platform === "darwin") return join20(home, "Library", "Caches", "ms-playwright");
-  if (platform === "win32") return join20(env.LOCALAPPDATA || join20(home, "AppData", "Local"), "ms-playwright");
-  return join20(env.XDG_CACHE_HOME || join20(home, ".cache"), "ms-playwright");
+  if (platform === "darwin") return join21(home, "Library", "Caches", "ms-playwright");
+  if (platform === "win32") return join21(env.LOCALAPPDATA || join21(home, "AppData", "Local"), "ms-playwright");
+  return join21(env.XDG_CACHE_HOME || join21(home, ".cache"), "ms-playwright");
 }
 function resolveBrowsersDir() {
   if (process.env.PLAYWRIGHT_BROWSERS_PATH) return process.env.PLAYWRIGHT_BROWSERS_PATH;
-  if (existsSync13(INSTALL_BROWSERS_DIR)) return INSTALL_BROWSERS_DIR;
-  if (existsSync13(SIBLING_BROWSERS_DIR)) return SIBLING_BROWSERS_DIR;
+  if (existsSync14(INSTALL_BROWSERS_DIR)) return INSTALL_BROWSERS_DIR;
+  if (existsSync14(SIBLING_BROWSERS_DIR)) return SIBLING_BROWSERS_DIR;
   const userCache = playwrightUserCacheDir();
-  if (existsSync13(userCache)) return userCache;
+  if (existsSync14(userCache)) return userCache;
   return INSTALL_BROWSERS_DIR;
 }
 function chromiumLaunchArgs(graphics = "software", platform = process.platform) {
@@ -186777,7 +186852,7 @@ async function getBrowser({ graphics = "software" } = {}) {
 }
 function browserInstalled() {
   if (process.env.LOLLY_BROWSER_CHANNEL || process.env.LOLLY_BROWSER_PATH) return true;
-  return existsSync13(resolveBrowsersDir());
+  return existsSync14(resolveBrowsersDir());
 }
 var INSTALL_BROWSERS_DIR, SIBLING_BROWSERS_DIR, BrowserError, browserPromise;
 var init_browsers = __esm({
@@ -186786,8 +186861,8 @@ var init_browsers = __esm({
     init_repo_root();
     init_webgpu_launch();
     init_canvas_launch();
-    INSTALL_BROWSERS_DIR = join20(repoRoot(), ".browsers");
-    SIBLING_BROWSERS_DIR = join20(repoRoot(), "services", "mcp", ".browsers");
+    INSTALL_BROWSERS_DIR = join21(repoRoot(), ".browsers");
+    SIBLING_BROWSERS_DIR = join21(repoRoot(), "services", "mcp", ".browsers");
     BrowserError = class extends Error {
       code;
       constructor(message2, code) {
@@ -186939,7 +187014,7 @@ var init_ocr_math = __esm({
 });
 
 // packages/node-shell/src/ml/ocr.ts
-import { readFile as readFile14 } from "node:fs/promises";
+import { readFile as readFile15 } from "node:fs/promises";
 async function load2(id5) {
   const existing2 = loadedByModel.get(id5);
   if (existing2) return existing2;
@@ -186951,7 +187026,7 @@ async function load2(id5) {
     refuseMissing("ocr", info?.name ?? id5, OCR_MODEL_BYTES[id5] ?? 0);
   }
   const p = (async () => {
-    const dict = await readFile14(modelPath("ocr", files.dict), "utf8");
+    const dict = await readFile15(modelPath("ocr", files.dict), "utf8");
     const lines = dict.split(/\r?\n/).filter((l) => l.length > 0);
     const charset = ["", ...lines, " "];
     const [det, rec2] = await Promise.all([
@@ -187398,13 +187473,13 @@ __export(pdf_a11y_node_exports, {
   checkPdfAccessibility: () => checkPdfAccessibility,
   loadPdfA11yKernel: () => loadPdfA11yKernel
 });
-import { readFile as readFile15 } from "node:fs/promises";
-import { join as join21 } from "node:path";
+import { readFile as readFile16 } from "node:fs/promises";
+import { join as join22 } from "node:path";
 async function loadPdfA11yKernel() {
   if (pending4 && (await pending4.catch(() => void 0))?.retired) pending4 = void 0;
-  pending4 ??= readFile15(new URL("../wasm/pdf-a11y/pdf-a11y.wasm", import.meta.url)).catch((error2) => {
+  pending4 ??= readFile16(new URL("../wasm/pdf-a11y/pdf-a11y.wasm", import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile15(join21(repoRoot(), "packages/node-shell/wasm/pdf-a11y/pdf-a11y.wasm"));
+    return readFile16(join22(repoRoot(), "packages/node-shell/wasm/pdf-a11y/pdf-a11y.wasm"));
   }).then((bytes2) => createPdfA11yKernel(new Uint8Array(bytes2))).catch((error2) => {
     pending4 = void 0;
     throw error2;
@@ -188734,17 +188809,17 @@ var init_geometry_clipping = __esm({
 });
 
 // packages/node-shell/src/geometry-wasm-node.ts
-import { existsSync as existsSync15 } from "node:fs";
-import { readFile as readFile19 } from "node:fs/promises";
-import { dirname as dirname6, join as join25 } from "node:path";
-import { fileURLToPath as fileURLToPath11 } from "node:url";
+import { existsSync as existsSync16 } from "node:fs";
+import { readFile as readFile20 } from "node:fs/promises";
+import { dirname as dirname7, join as join26 } from "node:path";
+import { fileURLToPath as fileURLToPath12 } from "node:url";
 async function readGeometryWasm(name) {
-  const adjacent = fileURLToPath11(new URL(`../wasm/geometry-kernel/${name}`, import.meta.url));
-  if (existsSync15(adjacent)) return readFile19(adjacent);
-  for (let dir = dirname6(adjacent); ; dir = dirname6(dir)) {
-    const candidate = join25(dir, "packages/node-shell/wasm/geometry-kernel", name);
-    if (existsSync15(candidate)) return readFile19(candidate);
-    if (dirname6(dir) === dir) break;
+  const adjacent = fileURLToPath12(new URL(`../wasm/geometry-kernel/${name}`, import.meta.url));
+  if (existsSync16(adjacent)) return readFile20(adjacent);
+  for (let dir = dirname7(adjacent); ; dir = dirname7(dir)) {
+    const candidate = join26(dir, "packages/node-shell/wasm/geometry-kernel", name);
+    if (existsSync16(candidate)) return readFile20(candidate);
+    if (dirname7(dir) === dir) break;
   }
   throw new Error(`The geometry kernel ${name} is not installed.`);
 }
@@ -189003,21 +189078,21 @@ var fonts_exports = {};
 __export(fonts_exports, {
   createNodeFontsAPI: () => createNodeFontsAPI
 });
-import { existsSync as existsSync16 } from "node:fs";
-import { readFile as readFile20 } from "node:fs/promises";
-import { dirname as dirname7, join as join26 } from "node:path";
-import { fileURLToPath as fileURLToPath12 } from "node:url";
+import { existsSync as existsSync17 } from "node:fs";
+import { readFile as readFile21 } from "node:fs/promises";
+import { dirname as dirname8, join as join27 } from "node:path";
+import { fileURLToPath as fileURLToPath13 } from "node:url";
 function skeraPath() {
-  const adjacent = fileURLToPath12(new URL("../wasm/skera/skera.wasm", import.meta.url));
-  if (existsSync16(adjacent)) return adjacent;
-  for (let dir = dirname7(adjacent); dirname7(dir) !== dir; dir = dirname7(dir)) {
-    const candidate = join26(dir, "packages/node-shell/wasm/skera/skera.wasm");
-    if (existsSync16(candidate)) return candidate;
+  const adjacent = fileURLToPath13(new URL("../wasm/skera/skera.wasm", import.meta.url));
+  if (existsSync17(adjacent)) return adjacent;
+  for (let dir = dirname8(adjacent); dirname8(dir) !== dir; dir = dirname8(dir)) {
+    const candidate = join27(dir, "packages/node-shell/wasm/skera/skera.wasm");
+    if (existsSync17(candidate)) return candidate;
   }
   throw new Error("The font subset runtime is not installed.");
 }
 function skeraModule() {
-  compiled3 ??= Promise.resolve().then(() => readFile20(skeraPath())).then((bytes2) => WebAssembly.compile(bytes2)).catch((error2) => {
+  compiled3 ??= Promise.resolve().then(() => readFile21(skeraPath())).then((bytes2) => WebAssembly.compile(bytes2)).catch((error2) => {
     compiled3 = void 0;
     throw error2;
   });
@@ -189104,12 +189179,12 @@ __export(gridcraft_calc_node_exports, {
   xlsxRecalc: () => xlsxRecalc
 });
 import { randomInt } from "node:crypto";
-import { readFile as readFile21 } from "node:fs/promises";
-import { join as join27 } from "node:path";
+import { readFile as readFile22 } from "node:fs/promises";
+import { join as join28 } from "node:path";
 function loadCalcEngine() {
-  pending5 ??= readFile21(new URL("../wasm/gridcraft-calc/gridcraft-calc.wasm", import.meta.url)).catch((error2) => {
+  pending5 ??= readFile22(new URL("../wasm/gridcraft-calc/gridcraft-calc.wasm", import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile21(join27(repoRoot(), "packages/node-shell/wasm/gridcraft-calc/gridcraft-calc.wasm"));
+    return readFile22(join28(repoRoot(), "packages/node-shell/wasm/gridcraft-calc/gridcraft-calc.wasm"));
   }).then((bytes2) => compileGridcraftCalc(new Uint8Array(bytes2))).then((module) => createCalcEngine(createGridcraftCalcRunner(module), () => ({ now: Date.now(), seed: randomInt(2 ** 32) }))).catch((error2) => {
     pending5 = void 0;
     throw error2;
@@ -189155,9 +189230,9 @@ __export(text_measure_exports, {
   sfntVerticalMetrics: () => sfntVerticalMetrics,
   textMeasureSpecOfRow: () => textMeasureSpecOfRow
 });
-import { existsSync as existsSync17, readdirSync as readdirSync2, readFileSync as readFileSync10 } from "node:fs";
-import { join as join28 } from "node:path";
-import { fileURLToPath as fileURLToPath13 } from "node:url";
+import { existsSync as existsSync18, readdirSync as readdirSync2, readFileSync as readFileSync10 } from "node:fs";
+import { join as join29 } from "node:path";
+import { fileURLToPath as fileURLToPath14 } from "node:url";
 function firstFamily2(value2) {
   if (typeof value2 !== "string") return void 0;
   const first = value2.split(",")[0]?.trim().replace(/^['"]|['"]$/g, "").trim();
@@ -189199,9 +189274,9 @@ function measureFontsFromTokens(doc, theme) {
 function variableFaces(root3) {
   const hit = variableCache.get(root3);
   if (hit) return hit;
-  const dir = join28(root3, "shells", "web", "public", "fonts");
+  const dir = join29(root3, "shells", "web", "public", "fonts");
   const faces2 = [];
-  if (existsSync17(dir)) {
+  if (existsSync18(dir)) {
     for (const name of readdirSync2(dir)) {
       const m2 = /^(.+?)(-Italic)?\[[^\]]+\]\.(ttf|otf)$/i.exec(name);
       if (m2) faces2.push({ url: `/fonts/${name}`, family: normFamily2(m2[1]), italic: Boolean(m2[2]) });
@@ -189211,8 +189286,8 @@ function variableFaces(root3) {
   return faces2;
 }
 function fontFile(url, root3) {
-  if (url.startsWith("file:")) return fileURLToPath13(url);
-  if (url.startsWith("/fonts/")) return join28(root3, "shells", "web", "public", url.slice(1));
+  if (url.startsWith("file:")) return fileURLToPath14(url);
+  if (url.startsWith("/fonts/")) return join29(root3, "shells", "web", "public", url.slice(1));
   if (url.startsWith("/catalog/")) {
     try {
       return contentUrlFile(url, contentRoots({ root: root3 }));
@@ -189374,81 +189449,6 @@ var init_text_measure = __esm({
     variableCache = /* @__PURE__ */ new Map();
     metricsCache = /* @__PURE__ */ new Map();
     isPlainText = (row) => row.kind === "text" && !row.textStory;
-  }
-});
-
-// packages/node-shell/src/layout-kernel.ts
-async function createLayoutKernel(bytes2) {
-  const module = await WebAssembly.compile(bytes2);
-  if (WebAssembly.Module.imports(module).length)
-    throw new Error("Layout kernel must not import host functions.");
-  const api = new WebAssembly.Instance(module, {}).exports;
-  for (const name of [
-    "layout_alloc",
-    "layout_free",
-    "layout_solve",
-    "layout_output_len"
-  ]) {
-    if (typeof api[name] !== "function") throw new Error(`Layout kernel lacks ${name}.`);
-  }
-  if (!(api.memory instanceof WebAssembly.Memory)) throw new Error("Layout kernel lacks memory.");
-  const encoder5 = new TextEncoder();
-  const decoder6 = new TextDecoder("utf-8", { fatal: true });
-  return (request3) => {
-    const input = encoder5.encode(JSON.stringify(request3));
-    if (input.length > MAX_BYTES2) throw new Error("Layout request exceeds 8 MiB.");
-    const pointer3 = api.layout_alloc(input.length);
-    if (!pointer3) throw new Error("Layout allocation failed.");
-    try {
-      new Uint8Array(api.memory.buffer, pointer3, input.length).set(input);
-      const output = api.layout_solve(pointer3, input.length);
-      const length2 = api.layout_output_len();
-      if (!length2 || length2 > MAX_BYTES2) throw new Error("Layout response exceeds 8 MiB.");
-      const result = JSON.parse(decoder6.decode(new Uint8Array(api.memory.buffer, output, length2)));
-      if (result.error) throw new Error(String(result.error));
-      const vectors = (value2, count5, width) => Array.isArray(value2) && value2.length === count5 && value2.every(
-        (row) => Array.isArray(row) && row.length === width && row.every(Number.isFinite)
-      );
-      if (!vectors(result.bounds, request3.items.length + 1, 8) || request3.mode === "grid" && (!vectors(result.columns, request3.columns.length, 5) || !vectors(result.rows, request3.rows.length, 5))) {
-        throw new Error("Layout kernel returned malformed geometry.");
-      }
-      return result;
-    } finally {
-      api.layout_free(pointer3, input.length);
-    }
-  };
-}
-var MAX_BYTES2;
-var init_layout_kernel = __esm({
-  "packages/node-shell/src/layout-kernel.ts"() {
-    "use strict";
-    MAX_BYTES2 = 8 * 1024 * 1024;
-  }
-});
-
-// packages/node-shell/src/layout-kernel-node.ts
-var layout_kernel_node_exports = {};
-__export(layout_kernel_node_exports, {
-  loadLayoutKernel: () => loadLayoutKernel
-});
-import { existsSync as existsSync18 } from "node:fs";
-import { readFile as readFile22 } from "node:fs/promises";
-import { dirname as dirname8, join as join29 } from "node:path";
-import { fileURLToPath as fileURLToPath14 } from "node:url";
-async function loadLayoutKernel() {
-  const adjacent = fileURLToPath14(new URL("../wasm/layout-kernel/layout-kernel.wasm", import.meta.url));
-  if (existsSync18(adjacent)) return createLayoutKernel(new Uint8Array(await readFile22(adjacent)));
-  for (let dir = dirname8(adjacent); ; dir = dirname8(dir)) {
-    const candidate = join29(dir, "packages/node-shell/wasm/layout-kernel/layout-kernel.wasm");
-    if (existsSync18(candidate)) return createLayoutKernel(new Uint8Array(await readFile22(candidate)));
-    if (dirname8(dir) === dir) break;
-  }
-  throw new Error("The layout kernel is not installed.");
-}
-var init_layout_kernel_node = __esm({
-  "packages/node-shell/src/layout-kernel-node.ts"() {
-    "use strict";
-    init_layout_kernel();
   }
 });
 
@@ -197049,6 +197049,7 @@ function allowedOrigin(origin, canonical3, extra = "") {
 // services/mcp/src/tools.ts
 init_src2();
 init_src2();
+init_layout_kernel_node();
 init_pack_fonts();
 init_design_brief2();
 
@@ -197496,13 +197497,13 @@ function findingLine(f) {
 
 // services/mcp/src/catalog.ts
 init_src2();
-import { readFile as readFile5 } from "node:fs/promises";
+import { readFile as readFile6 } from "node:fs/promises";
 
 // services/mcp/src/paths.ts
 init_repo_root();
 init_content_roots();
-import { dirname as dirname3, join as join11 } from "node:path";
-import { fileURLToPath as fileURLToPath4 } from "node:url";
+import { dirname as dirname4, join as join12 } from "node:path";
+import { fileURLToPath as fileURLToPath5 } from "node:url";
 var REPO_ROOT = repoRoot();
 var roots = null;
 function content() {
@@ -197521,7 +197522,7 @@ function fontsDir() {
 function contentUrl(url) {
   return contentUrlFile(url, content());
 }
-var BROWSERS_DIR = join11(dirname3(fileURLToPath4(import.meta.url)), "..", ".browsers");
+var BROWSERS_DIR = join12(dirname4(fileURLToPath5(import.meta.url)), "..", ".browsers");
 function fetchToolFile(path) {
   return readToolText(path, content());
 }
@@ -197533,7 +197534,7 @@ function contentImageRoots() {
 // services/mcp/src/catalog.ts
 var indexCache = null;
 function loadIndex() {
-  return indexCache ??= readFile5(catalogIndexPath(), "utf8").then((s) => JSON.parse(s));
+  return indexCache ??= readFile6(catalogIndexPath(), "utf8").then((s) => JSON.parse(s));
 }
 var toolCache = /* @__PURE__ */ new Map();
 function loadToolCached(id5) {
@@ -197586,8 +197587,14 @@ async function loadTemplateSeed(toolId, templateId, presetId) {
   if (!file.values || typeof file.values !== "object" || Array.isArray(file.values)) throw new Error(`Template has no values object: ${toolId}/${templateId}.`);
   const overlay = presetId && Array.isArray(file.presets) ? file.presets.find((item2) => Boolean(item2 && typeof item2 === "object" && item2.id === presetId))?.values : void 0;
   if (presetId && (!overlay || typeof overlay !== "object" || Array.isArray(overlay))) throw new Error(`Preset has no values object: ${toolId}/${templateId}/${presetId}.`);
+  const baseValues = { ...file.values };
+  for (const key2 of ["$fields", "$responsive", "$styles", "$theme", "$themes", "$communication", "__designTool"]) {
+    if (Object.hasOwn(file, key2) && !Object.hasOwn(baseValues, key2)) {
+      baseValues[key2] = file[key2];
+    }
+  }
   return {
-    inputs: { ...file.values, ...overlay },
+    inputs: { ...baseValues, ...overlay },
     template,
     ...preset ? { preset } : {}
   };
@@ -197968,9 +197975,9 @@ import { zipSync as zipSync2 } from "fflate";
 // packages/node-shell/src/press-separation-node.ts
 init_src2();
 init_repo_root();
-import { readFile as readFile10 } from "node:fs/promises";
+import { readFile as readFile11 } from "node:fs/promises";
 import { createHash as createHash12 } from "node:crypto";
-import { join as join16 } from "node:path";
+import { join as join17 } from "node:path";
 
 // packages/node-shell/src/press-separation.ts
 init_src2();
@@ -197989,9 +197996,9 @@ function usesBundledPressProfile(colorProfile) {
 // packages/node-shell/src/press-separation-node.ts
 var bundled;
 function bundledPressSeparation() {
-  bundled ??= readFile10(new URL(`../icc/${BUNDLED_PRESS_PROFILE.file}`, import.meta.url)).catch((error2) => {
+  bundled ??= readFile11(new URL(`../icc/${BUNDLED_PRESS_PROFILE.file}`, import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile10(join16(repoRoot(), "packages/node-shell/icc", BUNDLED_PRESS_PROFILE.file));
+    return readFile11(join17(repoRoot(), "packages/node-shell/icc", BUNDLED_PRESS_PROFILE.file));
   }).then((bytes2) => {
     if (createHash12("sha256").update(bytes2).digest("hex") !== BUNDLED_PRESS_PROFILE.sha256) return null;
     const profile2 = parseIccProfile(new Uint8Array(bytes2));
@@ -198800,14 +198807,14 @@ init_text3();
 // packages/node-shell/src/audio.ts
 init_src2();
 init_content_roots();
-import { readFile as readFile13 } from "node:fs/promises";
-import { fileURLToPath as fileURLToPath9 } from "node:url";
-import { isAbsolute, join as join19 } from "node:path";
+import { readFile as readFile14 } from "node:fs/promises";
+import { fileURLToPath as fileURLToPath10 } from "node:url";
+import { isAbsolute, join as join20 } from "node:path";
 
 // packages/node-shell/src/audio-dsp-node.ts
 init_repo_root();
-import { readFile as readFile12 } from "node:fs/promises";
-import { join as join18 } from "node:path";
+import { readFile as readFile13 } from "node:fs/promises";
+import { join as join19 } from "node:path";
 
 // packages/node-shell/src/audio-dsp.ts
 var OP_METER_OPEN = 1;
@@ -198974,9 +198981,9 @@ async function createAudioDspKernel(wasm) {
 // packages/node-shell/src/audio-dsp-node.ts
 var pending3;
 function loadAudioDspKernel() {
-  pending3 ??= readFile12(new URL("../wasm/audio-dsp/audio-dsp.wasm", import.meta.url)).catch((error2) => {
+  pending3 ??= readFile13(new URL("../wasm/audio-dsp/audio-dsp.wasm", import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile12(join18(repoRoot(), "packages/node-shell/wasm/audio-dsp/audio-dsp.wasm"));
+    return readFile13(join19(repoRoot(), "packages/node-shell/wasm/audio-dsp/audio-dsp.wasm"));
   }).then((bytes2) => createAudioDspKernel(new Uint8Array(bytes2))).catch((error2) => {
     pending3 = void 0;
     throw error2;
@@ -198986,8 +198993,8 @@ function loadAudioDspKernel() {
 
 // packages/node-shell/src/rondo.ts
 import { Worker as Worker4 } from "node:worker_threads";
-import { existsSync as existsSync12 } from "node:fs";
-import { fileURLToPath as fileURLToPath8 } from "node:url";
+import { existsSync as existsSync13 } from "node:fs";
+import { fileURLToPath as fileURLToPath9 } from "node:url";
 import { createHash as createHash13 } from "node:crypto";
 
 // packages/rondo/src/limits.ts
@@ -199149,7 +199156,7 @@ async function acquire(caps, waitMs) {
 function workerUrl2() {
   const candidates2 = [new URL("./rondo-worker.ts", import.meta.url), new URL("./_rondo-worker.js", import.meta.url)];
   for (const url of candidates2) {
-    if (url.protocol === "file:" && existsSync12(fileURLToPath8(url))) return url;
+    if (url.protocol === "file:" && existsSync13(fileURLToPath9(url))) return url;
   }
   throw new RondoAudioError("The song renderer is missing from this installation, so the song was not rendered.", "rondo.vm.unavailable");
 }
@@ -199397,11 +199404,11 @@ async function bytesOf2(src, repoRoot2, readSource3) {
     if (!res.ok) throw new Error(`audio: fetch failed (${res.status})`);
     return new Uint8Array(await res.arrayBuffer());
   }
-  if (url.startsWith("file:")) return new Uint8Array(await readFile13(fileURLToPath9(url)));
+  if (url.startsWith("file:")) return new Uint8Array(await readFile14(fileURLToPath10(url)));
   const roots2 = url.startsWith("/") ? rootsFor4(repoRoot2) : void 0;
   const content2 = roots2 ? contentUrlFile(url, roots2) : null;
-  const path = content2 ?? (isAbsolute(url) && !url.startsWith("/catalog/") && !url.startsWith("/community/") ? url : join19(repoRoot2, url.replace(/^\//, "")));
-  return new Uint8Array(await readFile13(path));
+  const path = content2 ?? (isAbsolute(url) && !url.startsWith("/catalog/") && !url.startsWith("/community/") ? url : join20(repoRoot2, url.replace(/^\//, "")));
+  return new Uint8Array(await readFile14(path));
 }
 async function songOf(src, repoRoot2, readSource3) {
   const bytes2 = await bytesOf2(src, repoRoot2, readSource3);
@@ -201774,10 +201781,10 @@ init_resvg_admission();
 init_session();
 init_src2();
 import { readFileSync as readFileSync8 } from "node:fs";
-import { readFile as readFile16 } from "node:fs/promises";
+import { readFile as readFile17 } from "node:fs/promises";
 import { createRequire as createRequire6 } from "node:module";
-import { isAbsolute as isAbsolute2, join as join22 } from "node:path";
-import { fileURLToPath as fileURLToPath10 } from "node:url";
+import { isAbsolute as isAbsolute2, join as join23 } from "node:path";
+import { fileURLToPath as fileURLToPath11 } from "node:url";
 
 // packages/node-shell/src/tts-blend.ts
 init_src2();
@@ -201942,10 +201949,10 @@ var FAMILY_DIR = {
   whisper: WHISPER_MODEL_ID
 };
 function modelFilePath(modelsDir, family, rel) {
-  return join22(modelsDir, FAMILY_DIR[family], rel);
+  return join23(modelsDir, FAMILY_DIR[family], rel);
 }
 function missingModelFiles(modelsDir, family, only) {
-  return missingPinnedFiles(join22(modelsDir, FAMILY_DIR[family]), SPEECH_MODEL_FILES[family], only);
+  return missingPinnedFiles(join23(modelsDir, FAMILY_DIR[family]), SPEECH_MODEL_FILES[family], only);
 }
 function mb(bytes2) {
   return `${(bytes2 / (1024 * 1024)).toFixed(1)} MB`;
@@ -201956,7 +201963,7 @@ function missingModelError(family, modelsDir, missing, consentBytes) {
   const head2 = bySize.slice(0, 3).join(", ");
   const more = bySize.length > 3 ? `, and ${bySize.length - 3} more` : "";
   const err = new Error(
-    `speech: the ${family} model is not on this machine - missing ${head2}${more} under ${join22(modelsDir, FAMILY_DIR[family])}. It is a one-time ${mb(consentBytes)} (${consentBytes} bytes) download: run  lolly models fetch ${family}`
+    `speech: the ${family} model is not on this machine - missing ${head2}${more} under ${join23(modelsDir, FAMILY_DIR[family])}. It is a one-time ${mb(consentBytes)} (${consentBytes} bytes) download: run  lolly models fetch ${family}`
   );
   return Object.assign(err, { modelMissing: family, kind: "MODEL_NOT_STAGED" });
 }
@@ -202077,9 +202084,9 @@ async function bytesOf3(src, root3) {
     if (!res.ok) throw new Error(`speech: audio fetch failed (${res.status})`);
     return new Uint8Array(await res.arrayBuffer());
   }
-  if (url.startsWith("file:")) return new Uint8Array(await readFile16(fileURLToPath10(url)));
-  const path = isAbsolute2(url) && !url.startsWith("/catalog/") && !url.startsWith("/community/") ? url : join22(root3, url.replace(/^\//, ""));
-  return new Uint8Array(await readFile16(path));
+  if (url.startsWith("file:")) return new Uint8Array(await readFile17(fileURLToPath11(url)));
+  const path = isAbsolute2(url) && !url.startsWith("/catalog/") && !url.startsWith("/community/") ? url : join23(root3, url.replace(/^\//, ""));
+  return new Uint8Array(await readFile17(path));
 }
 function resampleMono(pcm, from, to) {
   if (from === to || pcm.length === 0) return pcm;
@@ -202353,7 +202360,7 @@ function createNodeSpeechAPI(opts = {}) {
 }
 
 // packages/node-shell/src/scan.ts
-import { readFile as readFile17 } from "node:fs/promises";
+import { readFile as readFile18 } from "node:fs/promises";
 import { createRequire as createRequire7 } from "node:module";
 import { readBarcodes, prepareZXingModule } from "zxing-wasm/reader";
 var ZXING_TO_BD = {
@@ -202394,7 +202401,7 @@ function ensureModule() {
     prepared2 = (async () => {
       const require2 = createRequire7(import.meta.url);
       const wasmPath = require2.resolve("zxing-wasm/reader/zxing_reader.wasm");
-      const bytes2 = await readFile17(wasmPath);
+      const bytes2 = await readFile18(wasmPath);
       prepareZXingModule({ overrides: { wasmBinary: bytes2.buffer.slice(bytes2.byteOffset, bytes2.byteOffset + bytes2.byteLength) } });
     })().catch((e) => {
       prepared2 = null;
@@ -202463,33 +202470,33 @@ init_state_dir();
 init_fs_token();
 init_session_record();
 init_session_preview();
-import { mkdir as mkdir3, readdir as readdir4, readFile as readFile18, rm as rm2, writeFile as writeFile3, rename as rename3, stat as stat3 } from "node:fs/promises";
-import { join as join23 } from "node:path";
+import { mkdir as mkdir3, readdir as readdir4, readFile as readFile19, rm as rm2, writeFile as writeFile3, rename as rename3, stat as stat3 } from "node:fs/promises";
+import { join as join24 } from "node:path";
 import { randomUUID as randomUUID3 } from "node:crypto";
 var SESSION_SUBDIR = "saved-state";
 function sessionPicturePath(stateDir2, ref2) {
-  return join23(sessionsDir(stateDir2), "previews", `${ref2.key}.${previewFileExt(ref2.type)}`);
+  return join24(sessionsDir(stateDir2), "previews", `${ref2.key}.${previewFileExt(ref2.type)}`);
 }
 function sessionsDir(stateDir2) {
-  return join23(stateDir2, SESSION_SUBDIR);
+  return join24(stateDir2, SESSION_SUBDIR);
 }
 function sessionFilePath(stateDir2, slot) {
-  return join23(sessionsDir(stateDir2), `${encodeFsToken(slot)}.json`);
+  return join24(sessionsDir(stateDir2), `${encodeFsToken(slot)}.json`);
 }
 async function readSessionRecord(stateDir2, slot) {
   try {
-    const raw = JSON.parse(await readFile18(sessionFilePath(stateDir2, slot), "utf8"));
+    const raw = JSON.parse(await readFile19(sessionFilePath(stateDir2, slot), "utf8"));
     const record65 = normalise5(raw);
     return record65 ? withFoundPicture(stateDir2, record65) : null;
   } catch {
     return null;
   }
 }
-var linkFile = (stateDir2, workKey) => join23(sessionsDir(stateDir2), "previews", previewLinkName(workKey));
+var linkFile = (stateDir2, workKey) => join24(sessionsDir(stateDir2), "previews", previewLinkName(workKey));
 async function withFoundPicture(stateDir2, record65) {
   if (!mayHaveLostPicture(record65)) return record65;
   try {
-    const ref2 = readPreviewLink(await readFile18(linkFile(stateDir2, await sessionWorkKey(record65.data)), "utf8"), record65.slot);
+    const ref2 = readPreviewLink(await readFile19(linkFile(stateDir2, await sessionWorkKey(record65.data)), "utf8"), record65.slot);
     if (ref2 && (await stat3(sessionPicturePath(stateDir2, ref2))).isFile()) return { ...record65, thumb: null, preview: ref2 };
   } catch {
   }
@@ -202498,10 +202505,10 @@ async function withFoundPicture(stateDir2, record65) {
 async function writeLink(stateDir2, slot, data, ref2) {
   try {
     const path = linkFile(stateDir2, await sessionWorkKey(data));
-    const prior = await readFile18(path, "utf8").catch(() => null);
+    const prior = await readFile19(path, "utf8").catch(() => null);
     const text14 = withPreviewLink(prior, slot, ref2);
     if (prior === text14) return;
-    await mkdir3(join23(sessionsDir(stateDir2), "previews"), { recursive: true });
+    await mkdir3(join24(sessionsDir(stateDir2), "previews"), { recursive: true });
     const temp = `${path}.${randomUUID3()}.tmp`;
     try {
       await writeFile3(temp, text14, { mode: 384, flag: "wx" });
@@ -202514,7 +202521,7 @@ async function writeLink(stateDir2, slot, data, ref2) {
 }
 async function loadSessionData(stateDir2, slot) {
   try {
-    const raw = JSON.parse(await readFile18(sessionFilePath(stateDir2, slot), "utf8"));
+    const raw = JSON.parse(await readFile19(sessionFilePath(stateDir2, slot), "utf8"));
     return migrateSessionRecord(raw);
   } catch {
     return null;
@@ -202622,8 +202629,8 @@ init_text_bidi();
 // packages/node-shell/src/fallback-fonts-node.ts
 init_content_roots();
 init_fallback_fonts();
-import { existsSync as existsSync14, readFileSync as readFileSync9 } from "node:fs";
-import { join as join24 } from "node:path";
+import { existsSync as existsSync15, readFileSync as readFileSync9 } from "node:fs";
+import { join as join25 } from "node:path";
 var listed = /* @__PURE__ */ new Map();
 function diskFallbackPacks(roots2 = contentRoots()) {
   const key2 = roots2.assetRoots.map((r5) => r5.dir).join("\0");
@@ -202631,8 +202638,8 @@ function diskFallbackPacks(roots2 = contentRoots()) {
   if (hit) return hit;
   const entries = [];
   for (const shared of roots2.assetRoots) {
-    const path = join24(shared.dir, "index.json");
-    if (!existsSync14(path)) continue;
+    const path = join25(shared.dir, "index.json");
+    if (!existsSync15(path)) continue;
     try {
       entries.push(...JSON.parse(readFileSync9(path, "utf8")).assets ?? []);
     } catch {
@@ -216846,6 +216853,11 @@ function inputObject(value2) {
   if (!value2 || typeof value2 !== "object" || Array.isArray(value2)) throw new Error("inputs must be an object.");
   return value2;
 }
+var mcpLayoutEvaluator = null;
+function getMcpLayoutEvaluator() {
+  mcpLayoutEvaluator ??= loadLayoutKernel().then((kernel) => createDesignLayoutEvaluator(kernel));
+  return mcpLayoutEvaluator;
+}
 async function resolveInputs(toolId, manifest, args) {
   if (args.fields !== void 0 && toolId !== "design") throw new Error("fields requires Design.");
   const explicit = inputObject(args.inputs);
@@ -216855,8 +216867,48 @@ async function resolveInputs(toolId, manifest, args) {
   const authored = toolId === "design" && hasDesignAuthoring({ inputs: explicit, layerOperations: args.layerOperations, layerPatches: args.layerPatches });
   const brief2 = authored ? profileBriefForAuthoring() : null;
   const notes = [];
-  const finish3 = (raw) => {
-    const lowered = toolId === "design" && (authored || hasDesignAuthoring(raw) || args.fields !== void 0) ? lowerAuthoredInputs(raw, brief2 ?? profileBriefForAuthoring(), args.fields) : { base: raw, options: {} };
+  const finish3 = async (raw) => {
+    let lowered;
+    if (toolId === "design" && hasDesignResponsive(raw)) {
+      const resolvedBrief = brief2 ?? profileBriefForAuthoring();
+      const evaluate = await getMcpLayoutEvaluator();
+      const reqW = Number(raw.__export_width);
+      const reqH = Number(raw.__export_height);
+      const rawUnit = typeof raw.__export_unit === "string" && ["px", "mm", "cm", "in", "pt"].includes(raw.__export_unit) ? raw.__export_unit : "px";
+      const size = Number.isFinite(reqW) && reqW > 0 && Number.isFinite(reqH) && reqH > 0 ? { id: typeof presetId === "string" && presetId ? presetId : "size", label: "Preset", width: reqW, height: reqH, unit: rawUnit, dpi: rawUnit === "px" ? 96 : 300 } : void 0;
+      const staged = await stageDesignDocument(
+        raw,
+        size,
+        {
+          layout: { evaluate: (req) => evaluate(req.boxes, req.tracks) },
+          solved: true,
+          brief: resolvedBrief,
+          fields: args.fields
+        }
+      );
+      const cleanBase = { ...staged.values };
+      for (const drop of ["$fields", "$responsive", "$styles", "$theme", "$themes", "$communication", "__designTool", "__export_width", "__export_height", "__export_unit"]) {
+        delete cleanBase[drop];
+      }
+      if (Array.isArray(cleanBase.boxes)) {
+        cleanBase.boxes = cleanBase.boxes.map(
+          (row) => Object.fromEntries(Object.entries(row).filter(([key2]) => key2 !== "bleed" && key2 !== "responsiveHeld" && key2 !== "$when"))
+        );
+      }
+      lowered = {
+        base: cleanBase,
+        options: {
+          brief: resolvedBrief,
+          ...raw.$styles !== void 0 ? { styles: raw.$styles } : {},
+          ...typeof raw.$theme === "string" ? { theme: raw.$theme } : {}
+        },
+        notes: staged.notes
+      };
+    } else if (toolId === "design" && (authored || hasDesignAuthoring(raw) || args.fields !== void 0)) {
+      lowered = lowerAuthoredInputs(raw, brief2 ?? profileBriefForAuthoring(), args.fields);
+    } else {
+      lowered = { base: raw, options: {} };
+    }
     notes.push(...lowered.notes ?? []);
     const inputs2 = applyDesignLayerPatches(
       toolId,
@@ -216876,13 +216928,13 @@ async function resolveInputs(toolId, manifest, args) {
   const authoring = () => notes.length ? { authoring: { notes } } : {};
   if (templateId === void 0) {
     if (presetId !== void 0) throw new Error("presetId requires templateId.");
-    const inputs2 = finish3(explicit);
+    const inputs2 = await finish3(explicit);
     return { inputs: inputs2, motion, ...authoring() };
   }
   if (typeof templateId !== "string" || !templateId) throw new Error("templateId must be a non-empty string.");
   if (presetId !== void 0 && (typeof presetId !== "string" || !presetId)) throw new Error("presetId must be a non-empty string.");
   const seed = await loadTemplateSeed(toolId, templateId, presetId);
-  const inputs = finish3({ ...seed.inputs, ...explicit });
+  const inputs = await finish3({ ...seed.inputs, ...explicit });
   return {
     inputs,
     motion,

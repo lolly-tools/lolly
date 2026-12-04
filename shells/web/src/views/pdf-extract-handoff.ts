@@ -9,7 +9,7 @@
  * stashed for immediate Logos review.
  */
 import type { HostV1 } from '@lolly-tools/core/host-v1';
-import { t, tRaw, tn } from '../i18n.ts';
+import { t, tRaw } from '../i18n.ts';
 import { activeDesignSystemRecord } from '../lib/design-system/active.ts';
 import type { ColorSwatch, EmbeddedFont, ExtractedVector } from './pdf-import.ts';
 import { vectorFileName, vectorKind } from './pdf-extract-marks.ts';
@@ -28,8 +28,8 @@ export async function canEditDesignSystem(host: HostV1): Promise<boolean> {
 
 /** Label for the primary hand-off button, reflecting the current selection. */
 export function handoffButtonLabel(marks: number, colors: number): string {
-  const m = tn('1 mark', '{n} marks', { n: marks });
-  const c = tn('1 colour', '{n} colours', { n: colors });
+  const m = marks === 1 ? t('1 mark') : tRaw('{n} marks', { n: marks });
+  const c = colors === 1 ? t('1 colour') : tRaw('{n} colours', { n: colors });
   if (marks > 0 && colors > 0) return tRaw('Send {marks} and {colors} to Design System Setup', { marks: m, colors: c });
   if (marks > 0) return tRaw('Send {marks} to Design System Setup', { marks: m });
   if (colors > 0) return tRaw('Send {colors} to Design System Setup', { colors: c });

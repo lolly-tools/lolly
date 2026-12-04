@@ -10,7 +10,8 @@
 
 import { compileMotionCues, buildInputModel, serializeUrlState, parseUrlState, parseSpots, expandQuery, buildEmbedUrl, ENGINE_VERSION, verifyC2pa, resolveVerdict, defaultTrustAnchors, extractFileMetadata, HDR_DEFAULTS, compileDocument, inspectDocument, diffDocuments, measureDocument, validateDocument } from '@lolly/engine';
 import type { C2paVerdict } from '@lolly/engine';
-import { applyAuthoredLayerOperations, applyAuthoredLayerPatches, designBrief, expandDesignAuthoringDocument, hasDesignAuthoring, type DesignAuthoringNote, type DesignAuthoringOptions } from '@lolly/engine';
+import { applyAuthoredLayerOperations, applyAuthoredLayerPatches, createDesignLayoutEvaluator, designBrief, expandDesignAuthoringDocument, hasDesignAuthoring, hasDesignResponsive, stageDesignDocument, type DesignAuthoringNote, type DesignAuthoringOptions } from '@lolly/engine';
+import { loadLayoutKernel } from '@lolly-tools/node-shell/layout-kernel-node';
 import { declaredRunFontFamilies, readNodeFontTable } from '@lolly-tools/node-shell/pack-fonts';
 import { readProfileBriefCatalog, readProfileTokenDocument } from '@lolly-tools/node-shell/design-brief';
 import { listProfileBrandSkills, readProfileBrandSkill } from '@lolly-tools/node-shell/brand-skills';
@@ -576,6 +577,12 @@ function inputObject(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
+let mcpLayoutEvaluator: Promise<ReturnType<typeof createDesignLayoutEvaluator>> | null = null;
+function getMcpLayoutEvaluator(): Promise<ReturnType<typeof createDesignLayoutEvaluator>> {
+  mcpLayoutEvaluator ??= loadLayoutKernel().then((kernel) => createDesignLayoutEvaluator(kernel));
+  return mcpLayoutEvaluator;
+}
+
 /** Template values first, explicit agent inputs last. One resolver for every verb. */
 async function resolveInputs(
   toolId: string,
@@ -592,8 +599,52 @@ async function resolveInputs(
   const authored = toolId === 'design' && hasDesignAuthoring({ inputs: explicit, layerOperations: args.layerOperations, layerPatches: args.layerPatches });
   const brief = authored ? profileBriefForAuthoring() : null;
   const notes: DesignAuthoringNote[] = [];
-  const finish = (raw: Record<string, unknown>): Record<string, unknown> => {
-    const lowered = toolId === 'design' && (authored || hasDesignAuthoring(raw) || args.fields !== undefined) ? lowerAuthoredInputs(raw, brief ?? profileBriefForAuthoring(), args.fields) : { base: raw, options: {} };
+  const finish = async (raw: Record<string, unknown>): Promise<Record<string, unknown>> => {
+    let lowered: { base: Record<string, unknown>; options: DesignAuthoringOptions; notes?: DesignAuthoringNote[] };
+    if (toolId === 'design' && hasDesignResponsive(raw)) {
+      const resolvedBrief = brief ?? profileBriefForAuthoring();
+      const evaluate = await getMcpLayoutEvaluator();
+      const reqW = Number(raw.__export_width);
+      const reqH = Number(raw.__export_height);
+      const rawUnit = typeof raw.__export_unit === 'string' && ['px', 'mm', 'cm', 'in', 'pt'].includes(raw.__export_unit)
+        ? (raw.__export_unit as 'px' | 'mm' | 'cm' | 'in' | 'pt')
+        : 'px';
+      const size = Number.isFinite(reqW) && reqW > 0 && Number.isFinite(reqH) && reqH > 0
+        ? { id: typeof presetId === 'string' && presetId ? presetId : 'size', label: 'Preset', width: reqW, height: reqH, unit: rawUnit, dpi: rawUnit === 'px' ? 96 : 300 }
+        : undefined;
+      const staged = await stageDesignDocument(
+        raw,
+        size,
+        {
+          layout: { evaluate: (req) => evaluate(req.boxes, req.tracks) },
+          solved: true,
+          brief: resolvedBrief,
+          fields: args.fields as Record<string, unknown> | undefined,
+        },
+      );
+      const cleanBase: Record<string, unknown> = { ...staged.values };
+      for (const drop of ['$fields', '$responsive', '$styles', '$theme', '$themes', '$communication', '__designTool', '__export_width', '__export_height', '__export_unit']) {
+        delete cleanBase[drop];
+      }
+      if (Array.isArray(cleanBase.boxes)) {
+        cleanBase.boxes = (cleanBase.boxes as Array<Record<string, unknown>>).map((row) =>
+          Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'bleed' && key !== 'responsiveHeld' && key !== '$when')),
+        );
+      }
+      lowered = {
+        base: cleanBase,
+        options: {
+          brief: resolvedBrief,
+          ...(raw.$styles !== undefined ? { styles: raw.$styles as DesignAuthoringOptions['styles'] } : {}),
+          ...(typeof raw.$theme === 'string' ? { theme: raw.$theme } : {}),
+        },
+        notes: staged.notes,
+      };
+    } else if (toolId === 'design' && (authored || hasDesignAuthoring(raw) || args.fields !== undefined)) {
+      lowered = lowerAuthoredInputs(raw, brief ?? profileBriefForAuthoring(), args.fields);
+    } else {
+      lowered = { base: raw, options: {} };
+    }
     notes.push(...(lowered.notes ?? []));
     const inputs = applyDesignLayerPatches(
       toolId,
@@ -613,13 +664,13 @@ async function resolveInputs(
   const authoring = (): { authoring?: { notes: DesignAuthoringNote[] } } => (notes.length ? { authoring: { notes } } : {});
   if (templateId === undefined) {
     if (presetId !== undefined) throw new Error('presetId requires templateId.');
-    const inputs = finish(explicit);
+    const inputs = await finish(explicit);
     return { inputs, motion, ...authoring() };
   }
   if (typeof templateId !== 'string' || !templateId) throw new Error('templateId must be a non-empty string.');
   if (presetId !== undefined && (typeof presetId !== 'string' || !presetId)) throw new Error('presetId must be a non-empty string.');
   const seed = await loadTemplateSeed(toolId, templateId, presetId as string | undefined);
-  const inputs = finish({ ...seed.inputs, ...explicit });
+  const inputs = await finish({ ...seed.inputs, ...explicit });
   return {
     inputs,
     motion,

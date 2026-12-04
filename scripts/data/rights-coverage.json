@@ -764,7 +764,7 @@
       "kind": "import",
       "title": "Design import: Figma, Penpot, Illustrator, InDesign, Affinity, Lottie, Premiere and Edit in Design",
       "status": "not-assessed",
-      "routes": ["design", "animation", "sequence", "design-rules", "exports"],
+      "routes": ["design", "animation", "sequence", "design-rules", "design-template", "design-template-rules", "exports"],
       "code": [
         "shells/web/src/views/design-import.ts",
         "shells/web/src/views/penpot-import.ts",

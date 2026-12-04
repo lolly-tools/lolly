@@ -19,7 +19,7 @@ Each server draws with its content profile's design system. The public server on
 <!--i:eti-globe-->
 ## Choose an endpoint
 
-Every endpoint offers the same twenty-three tools. They differ in who can connect and which formats they make, because only some run a headless browser.
+Every endpoint offers the same twenty-four tools. They differ in who can connect and which formats they make, because only some run a headless browser.
 
 | Endpoint | Who can connect | What it makes |
 |---|---|---|
@@ -68,7 +68,7 @@ In Claude Code, run:
 claude mcp add --transport http lolly https://lolly.tools/api/mcp
 ```
 
-In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank. To check with `curl` (expect a JSON list of the twenty-three tools):
+In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank. To check with `curl` (expect a JSON list of the twenty-four tools):
 
 ```bash
 curl -s -X POST https://lolly.tools/api/mcp \
@@ -104,7 +104,7 @@ Then ask the agent to *"list the Lolly tools"* or *"render the wordmark tool as 
 }
 ```
 
-To check with `curl` (expect a JSON list of the twenty-three tools, plus the `files_*` tools when the connection is scoped; no token returns `401`):
+To check with `curl` (expect a JSON list of the twenty-four tools, plus the `files_*` tools when the connection is scoped; no token returns `401`):
 
 ```bash
 curl -s -X POST https://mcp.lolly.tools/mcp \
@@ -137,7 +137,7 @@ Installing the plugin grants no account-wide access. Keep invitations private. D
 
 ### On your own machine
 
-From a checkout, `pnpm run mcp` starts the server over stdio, with no token. The local server lists the twenty-three tools, the six `files_*` tools and the nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
+From a checkout, `pnpm run mcp` starts the server over stdio, with no token. The local server lists the twenty-four tools, the six `files_*` tools and the nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
 
 <!--i:eti-sparkles-->
 ## How an agent uses the server
@@ -165,7 +165,7 @@ The CLI, the TUI and this server share one predicate that decides when a call ne
 :::
 
 <!--i:eti-hammer-->
-## The twenty-three tools
+## The twenty-four tools
 
 **Discover and describe:**
 
