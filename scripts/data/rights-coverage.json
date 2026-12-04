@@ -1000,7 +1000,7 @@
       "kind": "delivery",
       "title": "Music generator: a generated track downloaded or saved to the library, and its link copied",
       "status": "credential-only",
-      "code": ["shells/web/src/views/music-studio.ts", "engine/src/tune-sign.ts"],
+      "code": ["shells/web/src/views/music-studio.ts", "engine/src/tune-sign.ts", "shells/cli/src/music.ts"],
       "evidence": [
         { "file": "engine/src/tune-sign.test.ts", "test": "a WAV from the music generator reads back as algorithmic media with the declaration" },
         { "file": "shells/web/src/lib/tune-provenance.test.ts", "test": "a download is signed by the music generator and the hint repeats what the reading found" }
