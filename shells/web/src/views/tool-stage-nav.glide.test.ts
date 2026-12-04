@@ -78,6 +78,8 @@ function mount(sel?: { x: number; y: number; w: number; h: number }) {
     const { scale, tx, ty } = transformOf(outer);
     return rect(tx, ty, NATIVE_W * scale, 500 * scale);
   };
+  Object.defineProperty(outer, 'offsetWidth', { value: NATIVE_W, configurable: true });
+  Object.defineProperty(outer, 'offsetHeight', { value: 500, configurable: true });
   const nav = setupStageNav(stage, outer, canvas, NATIVE_W, null, undefined, undefined, undefined, {
     hud: false,
     selectionRect: () => sel ?? null,
@@ -159,6 +161,89 @@ test('reduced motion and perf-ui skip the glide and apply framing in one frame',
   } finally {
     delete document.documentElement.dataset.a11yMotion;
     document.documentElement.removeAttribute('data-perf-ui');
+    h.teardown();
+    raf.restore();
+  }
+});
+
+function touchPointer(target: Element, type: string, id: number, x: number, y: number, timeStamp: number): void {
+  const e = new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y });
+  Object.assign(e, { pointerId: id, pointerType: 'touch' });
+  Object.defineProperty(e, 'timeStamp', { value: timeStamp });
+  target.dispatchEvent(e);
+}
+
+test('single-finger pan flick when zoomed glides smoothly within pan bounds and cancels on pointerdown', () => {
+  const raf = fakeRaf();
+  const h = mount();
+  try {
+    h.nav.applyView({ scale: 2, x: -200, y: -150 });
+    // Flick right at 2 px/ms over 32ms so projected throw (+280px) reaches tx = 80.
+    touchPointer(h.stage, 'pointerdown', 1, 300, 250, 100);
+    touchPointer(h.stage, 'pointermove', 1, 332, 250, 116);
+    touchPointer(h.stage, 'pointermove', 1, 364, 250, 132);
+    touchPointer(h.stage, 'pointerup', 1, 364, 250, 132);
+
+    const onRelease = transformOf(h.outer);
+    assert.equal(onRelease.tx, -136, 'holds release pose until first glide frame');
+    assert.ok(h.nav.viewState().x > onRelease.tx, 'logical viewState projects ahead along the flick');
+    assert.ok(h.nav.viewState().x <= 500, 'projected target respects upper pan bound');
+
+    raf.tick(200);
+    raf.tick(295); // midpoint of 190ms glide
+    const midTx = transformOf(h.outer).tx;
+    assert.ok(midTx > onRelease.tx && midTx < h.nav.viewState().x, 'glides smoothly mid-flight');
+
+    // Touching down cancels the inertial glide at its current pose.
+    touchPointer(h.stage, 'pointerdown', 2, 400, 250, 300);
+    touchPointer(h.stage, 'pointerup', 2, 400, 250, 316);
+    raf.tick(500);
+    assert.ok(Math.abs(transformOf(h.outer).tx - midTx) < 1e-6, 'pointerdown cancels inertial glide in place');
+  } finally { h.teardown(); raf.restore(); }
+});
+
+test('a 100ms pause before release stops single-finger pan in place without inertia', () => {
+  const raf = fakeRaf();
+  const h = mount();
+  try {
+    h.nav.applyView({ scale: 2, x: -200, y: -150 });
+    touchPointer(h.stage, 'pointerdown', 1, 300, 250, 100);
+    touchPointer(h.stage, 'pointermove', 1, 364, 250, 132);
+    // Hold still for 100ms (> 80ms pause window) before releasing.
+    touchPointer(h.stage, 'pointerup', 1, 364, 250, 232);
+
+    const onRelease = transformOf(h.outer);
+    assert.equal(onRelease.tx, -136);
+    assert.equal(h.nav.viewState().x, -136, 'hold-to-stop suppresses inertial glide');
+    raf.tick(300);
+    raf.tick(500);
+    assert.equal(transformOf(h.outer).tx, -136, 'stays in place across subsequent frames');
+  } finally { h.teardown(); raf.restore(); }
+});
+
+test('huge single-finger flick clamps inertial target to stage pan bounds and respects reduced motion', () => {
+  const raf = fakeRaf();
+  const h = mount();
+  try {
+    h.nav.applyView({ scale: 2, x: 400, y: -150 });
+    // Very fast flick right near upper bound (cx - originX = 500).
+    touchPointer(h.stage, 'pointerdown', 1, 100, 250, 100);
+    touchPointer(h.stage, 'pointermove', 1, 180, 250, 110);
+    touchPointer(h.stage, 'pointerup', 1, 180, 250, 110);
+    raf.tick(200);
+    raf.tick(390);
+    assert.equal(transformOf(h.outer).tx, 500, 'inertial glide clamps at upper pan limit');
+
+    // Reduced motion suppresses inertial glide.
+    document.documentElement.dataset.a11yMotion = 'reduce';
+    h.nav.applyView({ scale: 2, x: -200, y: -150 });
+    touchPointer(h.stage, 'pointerdown', 2, 300, 250, 400);
+    touchPointer(h.stage, 'pointermove', 2, 364, 250, 416);
+    touchPointer(h.stage, 'pointerup', 2, 364, 250, 416);
+    assert.equal(transformOf(h.outer).tx, -136, 'reduced motion does not jump or glide on release');
+    assert.equal(h.nav.viewState().x, -136);
+  } finally {
+    delete document.documentElement.dataset.a11yMotion;
     h.teardown();
     raf.restore();
   }

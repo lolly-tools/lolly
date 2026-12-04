@@ -287,7 +287,16 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   // fills half of the visible band, so a large document is seen whole with room to spare.
   const PAGE_MARGIN = 0.5;
   const GLIDE_MS = 190;
+  const DOUBLE_TAP_MS = 300;
+  const DOUBLE_TAP_RADIUS = 36;
+  const TAP_MOVE_LIMIT = 12;
+  const INERTIA_WINDOW_MS = 80;
+  const INERTIA_MIN_SPEED = 0.25;
+  const INERTIA_MAX_SPEED = 3.5;
+  const INERTIA_THROW_MS = 140;
   interface CameraPose { scale: number; tx: number; ty: number }
+  interface TouchTap { x: number; y: number; at: number }
+  interface PendingTap { id: number; x: number; y: number; at: number; moved: number }
   let scale = 1, tx = 0, ty = 0;
   let glideRaf = 0, glideStart = -1;
   let glideFrom: CameraPose | null = null;
@@ -298,7 +307,9 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   let pinchDist = 0;              // finger separation at the previous move
   let lastMid: Point | null = null;             // previous pinch midpoint (client coords)
   let panPt: Point | null = null;               // previous single-finger point (client coords)
-  let lastTap = 0;
+  let lastTap: TouchTap | null = null;
+  let pendingTap: PendingTap | null = null;
+  const panSamples: TouchTap[] = [];
   let spaceDown = false;          // desktop: hold Space to drag-pan
   let mousePanPt: Point | null = null;          // desktop: previous mouse point while panning
   // The current transform is a framing the app chose (not a view a person chose). Set by
@@ -876,11 +887,82 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   }
 
   // ── Touch / pen: pinch-zoom + drag-pan (mouse stays free for click-to-focus) ──
-  /** A lone finger's tap, at its press time: a second one within 300 ms fits the view. */
-  const tapAtTime = (tapAt: number): void => {
-    if (tapAt - lastTap < 300 && isZoomed()) { fit(); lastTap = 0; }  // double-tap → fit (sheet-aware)
-    else lastTap = tapAt;
+  const eventTime = (ts: number): number => (ts > 0 ? ts : performance.now());
+
+  const recordPanSample = (x: number, y: number, at: number): void => {
+    panSamples.push({ x, y, at });
+    while (panSamples.length > 2 && at - panSamples[0]!.at > INERTIA_WINDOW_MS * 2) {
+      panSamples.shift();
+    }
   };
+
+  const takePanInertia = (upAt: number): { vx: number; vy: number } | null => {
+    const samples = panSamples.splice(0);
+    if (samples.length < 2 || !shouldGlide()) return null;
+    const last = samples[samples.length - 1]!;
+    if (upAt < last.at || upAt - last.at > INERTIA_WINDOW_MS) return null;
+    let first = samples[0]!;
+    for (let i = samples.length - 2; i >= 0; i--) {
+      if (upAt - samples[i]!.at > INERTIA_WINDOW_MS) break;
+      first = samples[i]!;
+    }
+    const dt = last.at - first.at;
+    if (!(dt > 0)) return null;
+    let vx = (last.x - first.x) / dt;
+    let vy = (last.y - first.y) / dt;
+    const speed = Math.hypot(vx, vy);
+    if (speed < INERTIA_MIN_SPEED) return null;
+    if (speed > INERTIA_MAX_SPEED) {
+      const k = INERTIA_MAX_SPEED / speed;
+      vx *= k;
+      vy *= k;
+    }
+    return { vx, vy };
+  };
+
+  const startPanGlide = (vx: number, vy: number): void => {
+    const from: CameraPose = { scale, tx, ty };
+    captureOrigin();
+    tx = from.tx + vx * INERTIA_THROW_MS;
+    ty = from.ty + vy * INERTIA_THROW_MS;
+    contentFit = false;
+    clampPan();
+    const target: CameraPose = { scale, tx, ty };
+    startGlide(from, target);
+  };
+
+  /** A lone finger's clean tap: a second one within 300 ms and 36 px toggles Fit and 2x. */
+  const handleTouchTap = (x: number, y: number, at: number): void => {
+    if (
+      lastTap &&
+      at >= lastTap.at &&
+      at - lastTap.at < DOUBLE_TAP_MS &&
+      Math.hypot(x - lastTap.x, y - lastTap.y) <= DOUBLE_TAP_RADIUS
+    ) {
+      lastTap = null;
+      if (isZoomed()) {
+        fit();
+      } else {
+        const from: CameraPose = { scale, tx, ty };
+        captureOrigin();
+        const targetScale = Math.min(maxScale(), Math.max(scale * 2, 2));
+        if (targetScale === scale) return;
+        const r = targetScale / scale;
+        const fx = x - originX;
+        const fy = y - originY;
+        scale = targetScale;
+        tx = fx - (fx - from.tx) * r;
+        ty = fy - (fy - from.ty) * r;
+        contentFit = false;
+        clampPan();
+        const target: CameraPose = { scale, tx, ty };
+        startGlide(from, target);
+      }
+      return;
+    }
+    lastTap = { x, y, at };
+  };
+
   /** A finger joins: two make a pinch, one a pan. `tapAt` is the press time the
    *  double-tap reads, or null for a finger handed over after its press. */
   const touchDown = (id: number, x: number, y: number, tapAt: number | null): void => {
@@ -892,10 +974,15 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
       pinchDist = dist(a!, b!);
       lastMid   = mid(a!, b!);
       panPt     = null;
+      pendingTap = null;
+      lastTap = null;
+      panSamples.length = 0;
       heldPageFloor = null;        // a new pinch measures the page afresh
     } else if (pts.size === 1) {
       panPt = { x, y };
-      if (tapAt !== null) tapAtTime(tapAt);
+      panSamples.length = 0;
+      pendingTap = tapAt !== null ? { id, x, y, at: tapAt, moved: 0 } : null;
+      if (isZoomed()) recordPanSample(x, y, tapAt ?? performance.now());
     }
   };
   // Fingers that went down on an element that handles its own presses. Their release is
@@ -907,7 +994,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     // A press on an element that handles its own presses (a 3-D canvas, the stage kit)
     // is not tracked: that finger never pans the stage and never makes half a pinch.
     if (ownsStageGestures(e.target)) { ownedTouches.add(e.pointerId); return; }
-    touchDown(e.pointerId, e.clientX, e.clientY, e.timeStamp);
+    touchDown(e.pointerId, e.clientX, e.clientY, eventTime(e.timeStamp));
   });
   // A finger the Design canvas kept for an object press, handed back when a second
   // finger makes the pair a view pinch (free-canvas `fc-touch-handoff`). Without it a
@@ -920,18 +1007,25 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   stageEl.addEventListener('fc-touch-handoff', onTouchHandoff);
   // A finger's tap on empty space that the Design canvas held as a grab zone press, and
   // let go as a tap (free-canvas `fc-touch-tap`): it never reached this stage as a press,
-  // so it is counted here, at its press time, toward double-tap to fit.
+  // so it is counted here, at its press time, toward bidirectional double-tap zoom.
   const onTouchTap = (event: Event): void => {
-    const at = (event as CustomEvent<{ at?: unknown }>).detail?.at;
-    if (typeof at === 'number' && !pts.size) tapAtTime(at);
+    const d = (event as CustomEvent<{ at?: unknown; x?: unknown; y?: unknown }>).detail;
+    if (typeof d?.at !== 'number' || pts.size) return;
+    const c = stageCentre();
+    const x = typeof d.x === 'number' && Number.isFinite(d.x) ? d.x : c.x;
+    const y = typeof d.y === 'number' && Number.isFinite(d.y) ? d.y : c.y;
+    handleTouchTap(x, y, eventTime(d.at));
   };
   stageEl.addEventListener('fc-touch-tap', onTouchTap);
 
   stageEl.addEventListener('pointermove', e => {
-    if (!pts.has(e.pointerId)) return;
+    const prevPt = pts.get(e.pointerId);
+    if (!prevPt) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (pts.size >= 2) {
+      pendingTap = null;
+      panSamples.length = 0;
       const [a, b] = [...pts.values()];
       const d = dist(a!, b!);
       const m = mid(a!, b!);
@@ -957,15 +1051,25 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
       clampPan();
       apply();
       e.preventDefault();
-    } else if (pts.size === 1 && isZoomed() && panPt) {
-      motionStart();
-      contentFit = false;
-      tx += e.clientX - panPt.x;
-      ty += e.clientY - panPt.y;
-      panPt = { x: e.clientX, y: e.clientY };
-      clampPan();
-      apply();
-      e.preventDefault();
+    } else if (pts.size === 1) {
+      if (pendingTap && pendingTap.id === e.pointerId) {
+        pendingTap.moved += Math.hypot(e.clientX - prevPt.x, e.clientY - prevPt.y);
+        if (pendingTap.moved > TAP_MOVE_LIMIT) {
+          pendingTap = null;
+          lastTap = null;
+        }
+      }
+      if (isZoomed() && panPt) {
+        motionStart();
+        contentFit = false;
+        tx += e.clientX - panPt.x;
+        ty += e.clientY - panPt.y;
+        panPt = { x: e.clientX, y: e.clientY };
+        recordPanSample(e.clientX, e.clientY, eventTime(e.timeStamp));
+        clampPan();
+        apply();
+        e.preventDefault();
+      }
     }
   });
 
@@ -979,17 +1083,31 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     // button must not re-engage it.
     if (e.pointerType === 'mouse') return;
     if (ownedTouches.delete(e.pointerId)) return;
-    pts.delete(e.pointerId);
+    if (!pts.delete(e.pointerId)) return;
+    const isCancel = e.type === 'pointercancel';
     if (pts.size < 2) { lastMid = null; pinchDist = 0; }
     if (pts.size === 1) {
       const [p] = [...pts.values()];
       panPt = { x: p!.x, y: p!.y };
+      pendingTap = null;
+      panSamples.length = 0;
+      if (isZoomed()) recordPanSample(p!.x, p!.y, eventTime(e.timeStamp));
     } else if (pts.size === 0) {
+      const tap = pendingTap;
+      pendingTap = null;
       panPt = null;
+      const upAt = eventTime(e.timeStamp);
+      const flick = isCancel ? null : takePanInertia(upAt);
+      if (isCancel) panSamples.length = 0;
       motionEnd();
-      // Settled back AT fit - clear the transform. (Not <=: zoomed OUT past fit
-      // is a legitimate resting state now.)
-      if (Math.abs(scale - 1) <= 0.001) reset();
+      if (!isCancel && tap && tap.id === e.pointerId && tap.moved <= TAP_MOVE_LIMIT) {
+        handleTouchTap(e.clientX, e.clientY, upAt);
+      } else if (flick) {
+        startPanGlide(flick.vx, flick.vy);
+      } else if (Math.abs(scale - 1) <= 0.001 && Math.hypot(tx, ty) < 0.5) {
+        // Settled back AT fit with no pan offset - clear the transform.
+        reset();
+      }
     }
   };
   stageEl.addEventListener('pointerup', endTouch);
