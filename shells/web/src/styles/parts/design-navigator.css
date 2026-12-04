@@ -437,6 +437,11 @@ button.fc-nav-chip:focus-visible { outline: 2px solid var(--ui-color-focus-ring)
   flex-direction: column;
   gap: var(--sp-2);
 }
+.fc-nav-layers-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
 .fc-nav-subhead {
   margin: 0;
   font-size: var(--fs-xs);
@@ -444,6 +449,23 @@ button.fc-nav-chip:focus-visible { outline: 2px solid var(--ui-color-focus-ring)
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ui-color-text-muted);
+}
+.fc-nav-subhead[hidden] { display: none; }
+.fc-nav-select-toggle {
+  margin-inline-start: auto;
+  min-height: 36px;
+  padding-inline: var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-control);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ui-color-text-muted);
+  transition: background var(--ui-motion-feedback), border-color var(--ui-motion-feedback), color var(--ui-motion-feedback);
+}
+.fc-nav-select-toggle[aria-pressed="true"] {
+  background: var(--ui-color-selection-surface);
+  border-color: var(--ui-color-selection-border);
+  color: var(--ui-color-text-default);
 }
 .fc-nav-layer-list {
   display: flex;
@@ -463,8 +485,45 @@ button.fc-nav-chip:focus-visible { outline: 2px solid var(--ui-color-focus-ring)
 .fc-nav-layer:hover { background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, transparent); color: var(--ui-color-text-default); }
 .fc-nav-layer.is-active { background: var(--ui-color-selection-surface); color: var(--ui-color-text-default); }
 .fc-nav-layer:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
-.fc-nav-layer-glyph { flex: none; display: inline-flex; color: var(--ui-color-text-muted); }
+.fc-nav-layer-check {
+  flex: none;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(16px * var(--a11y-fs));
+  height: calc(16px * var(--a11y-fs));
+  border: 1.5px solid var(--ui-color-border-default);
+  border-radius: var(--ui-radius-choice);
+  background: var(--ui-color-surface-canvas);
+  color: var(--ui-color-action-on-primary);
+}
+.fc-nav-layer-check svg {
+  width: calc(11px * var(--a11y-fs));
+  height: calc(11px * var(--a11y-fs));
+  opacity: 0;
+}
+.fc-nav-layers.is-multi-select .fc-nav-layer-check,
+.fc-nav-layers.is-multi-active .fc-nav-layer-check { display: inline-flex; }
+.fc-nav-layer.is-active .fc-nav-layer-check {
+  background: var(--ui-color-action-primary);
+  border-color: var(--ui-color-action-primary);
+}
+.fc-nav-layer.is-active .fc-nav-layer-check svg { opacity: 1; }
+.fc-nav-layer-glyph {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--ui-color-text-muted);
+}
 .fc-nav-layer.is-active .fc-nav-layer-glyph { color: var(--ui-color-text-accent); }
+.fc-nav-layer-swatch {
+  flex: none;
+  width: calc(8px * var(--a11y-fs));
+  height: calc(8px * var(--a11y-fs));
+  border-radius: var(--ui-radius-choice-round);
+  box-shadow: var(--ui-edge-faint);
+}
 .fc-nav-layer-name {
   flex: 1 1 auto;
   min-width: 0;
@@ -498,6 +557,33 @@ button.fc-nav-chip:focus-visible { outline: 2px solid var(--ui-color-focus-ring)
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+/* Explicit touch-safe reorder handle: touch-action stays on this grip only so
+   vertical touch scrolling on the row label and .fc-nav-body never conflicts. */
+.fc-nav-layer-grip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(18px * var(--a11y-fs));
+  height: calc(22px * var(--a11y-fs));
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-control);
+  background: none;
+  color: var(--ui-color-text-muted);
+  cursor: grab;
+  touch-action: none;
+  opacity: 0.32;
+  transition: opacity var(--ui-motion-feedback), background var(--ui-motion-feedback), color var(--ui-motion-feedback);
+}
+.fc-nav-layer-grip svg { width: calc(14px * var(--a11y-fs)); height: calc(14px * var(--a11y-fs)); }
+.fc-nav-layer-item:hover .fc-nav-layer-grip,
+.fc-nav-layer-grip:focus-visible,
+.fc-nav-layer-grip[aria-pressed="true"] { opacity: 1; color: var(--ui-color-text-default); }
+.fc-nav-layer-grip:hover { background: var(--ui-color-surface-muted); }
+.fc-nav-layer-grip:active,
+.fc-nav-layer-grip[aria-pressed="true"] { cursor: grabbing; background: var(--ui-color-surface-muted); }
+.fc-nav-layer-grip:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 /* A hidden layer is not drawn on the canvas, so its row reads as absent too. */
 .fc-nav-layer.is-hidden { opacity: 0.5; }
 .fc-nav-layer-btn {
@@ -612,17 +698,30 @@ button.fc-nav-chip:focus-visible { outline: 2px solid var(--ui-color-focus-ring)
   .fc-nav-row-menu,
   .fc-nav-dot-btn { min-width: 44px; min-height: 44px; }
   .fc-nav--strip .fc-nav-row { min-width: 88px; min-height: 74px; }
+  .fc-nav-select-toggle { min-height: 44px; }
+  .fc-nav-layer { min-height: 44px; }
+  .fc-nav-layer-grip { min-width: 44px; min-height: 44px; opacity: 0.72; }
+  .fc-nav-layer-btn { min-width: 40px; min-height: 44px; opacity: 0.58; }
+  .fc-nav-layer-item:has(.fc-nav-layer.is-active) .fc-nav-layer-btn { opacity: 0.78; }
+  .fc-nav-layer-btn.is-on { opacity: 1; }
+  .fc-nav-layer-list.is-windowed > .fc-nav-layer-item { height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fc-nav-row,
   .fc-nav-layer,
+  .fc-nav-layer-grip,
+  .fc-nav-layer-btn,
+  .fc-nav-select-toggle,
   .fc-nav-toggle,
   .fc-nav-row-menu,
   .fc-nav-dot-btn { transition: none; }
 }
 html[data-a11y-motion="reduce"] .fc-nav-row,
 html[data-a11y-motion="reduce"] .fc-nav-layer,
+html[data-a11y-motion="reduce"] .fc-nav-layer-grip,
+html[data-a11y-motion="reduce"] .fc-nav-layer-btn,
+html[data-a11y-motion="reduce"] .fc-nav-select-toggle,
 html[data-a11y-motion="reduce"] .fc-nav-toggle,
 html[data-a11y-motion="reduce"] .fc-nav-row-menu,
 html[data-a11y-motion="reduce"] .fc-nav-dot-btn { transition: none; }

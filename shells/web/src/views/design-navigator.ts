@@ -72,7 +72,7 @@ import type {
   ArtboardPort, FramePort, FrameThumb, ModelPort, NarrationActions, NarrationStatus,
   NavigatorActions, SelectionPort, DesignPagePort,
 } from './design-ports.ts';
-import type { IconName } from '../lib/icons.ts';
+import type { IconName, IconOpts } from '../lib/icons.ts';
 import { icon } from '../lib/icons.ts';
 import { slideTransitionPair } from '../lib/motion-model.ts';
 import { t, tRaw } from '../i18n.ts';
@@ -269,13 +269,108 @@ function kindIcon(kind: string): IconName {
  * `iconNode`. A host with no DOMParser, or an unregistered glyph, leaves the control
  * with its accessible name and no picture.
  */
-function iconNode(name: IconName): Element | null {
-  const markup = icon(name);
+function iconNode(name: IconName, opts?: IconOpts): Element | null {
+  const markup = icon(name, opts);
   const parser = document.defaultView?.DOMParser ?? (globalThis as { DOMParser?: typeof DOMParser }).DOMParser;
   if (!markup || !parser) return null;
   const parsed = new parser().parseFromString(markup, 'image/svg+xml').documentElement;
   if (!parsed || parsed.localName === 'parsererror' || parsed.getElementsByTagName('parsererror').length) return null;
   return document.importNode(parsed, true);
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** Create a 24x24 outline SVG glyph matching the shared icon registry style. */
+function shapeSvg(build: (svg: SVGSVGElement) => void): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  build(svg);
+  return svg;
+}
+
+type BoxShapeKind = 'circle' | 'ellipse' | 'pill' | 'rounded' | 'line' | 'rect' | '';
+
+/** Classify an unnamed box shape from its authored shape, corner radius, and aspect. */
+function boxShapeOf(b: Box, wField: string, hField: string): BoxShapeKind {
+  const shape = String(b.shape ?? '').trim().toLowerCase();
+  const w = num(b[wField], 0);
+  const h = num(b[hField], 0);
+  const radius = num(b.radius, 0);
+  if (shape === 'circle') return w > 0 && h > 0 && Math.abs(w - h) > 2 ? 'ellipse' : 'circle';
+  if (shape === 'ellipse') return w > 0 && h > 0 && Math.abs(w - h) <= 2 ? 'circle' : 'ellipse';
+  if (shape === 'pill') return 'pill';
+  if (shape === 'line') return 'line';
+  if (shape === 'rounded' || (shape === '' && radius > 0)) return 'rounded';
+  if (w > 0 && h > 0 && ((h <= 4 && w >= h * 4) || (w <= 4 && h >= w * 4))) return 'line';
+  if (shape === 'rect') return 'rect';
+  return '';
+}
+
+/** Human-friendly fallback label for an unnamed layer, derived from its kind and shape. */
+function layerDefaultName(b: Box, kind: string, frameKind: string, wField: string, hField: string): string {
+  if (kind === frameKind) return t('Artboard');
+  if (kind === 'box') {
+    switch (boxShapeOf(b, wField, hField)) {
+      case 'circle': return t('Circle');
+      case 'ellipse': return t('Ellipse');
+      case 'pill': return t('Pill');
+      case 'rounded': return t('Rounded Box');
+      case 'line': return t('Line');
+      case 'rect': return t('Rectangle');
+      default: return t('Box');
+    }
+  }
+  return kindWord(kind);
+}
+
+/** Shape-aware glyph node for a layer row so circles, lines and boxes read at a glance. */
+function layerGlyphNode(b: Box, kind: string, frameKind: string, wField: string, hField: string): Element | null {
+  if (kind === frameKind) return iconNode('fitArtboard');
+  if (kind === 'line') {
+    return shapeSvg((svg) => {
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', '4'); line.setAttribute('y1', '20');
+      line.setAttribute('x2', '20'); line.setAttribute('y2', '4');
+      svg.append(line);
+    });
+  }
+  if (kind === 'box') {
+    const sh = boxShapeOf(b, wField, hField);
+    return shapeSvg((svg) => {
+      if (sh === 'circle') {
+        const c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('cx', '12'); c.setAttribute('cy', '12'); c.setAttribute('r', '8');
+        svg.append(c);
+      } else if (sh === 'ellipse') {
+        const e = document.createElementNS(SVG_NS, 'ellipse');
+        e.setAttribute('cx', '12'); e.setAttribute('cy', '12'); e.setAttribute('rx', '9'); e.setAttribute('ry', '6');
+        svg.append(e);
+      } else if (sh === 'line') {
+        const line = document.createElementNS(SVG_NS, 'line');
+        line.setAttribute('x1', '4'); line.setAttribute('y1', '20');
+        line.setAttribute('x2', '20'); line.setAttribute('y2', '4');
+        svg.append(line);
+      } else {
+        const rect = document.createElementNS(SVG_NS, 'rect');
+        if (sh === 'pill') {
+          rect.setAttribute('x', '3'); rect.setAttribute('y', '7');
+          rect.setAttribute('width', '18'); rect.setAttribute('height', '10'); rect.setAttribute('rx', '5');
+        } else {
+          rect.setAttribute('x', '4'); rect.setAttribute('y', '5');
+          rect.setAttribute('width', '16'); rect.setAttribute('height', '14');
+          rect.setAttribute('rx', sh === 'rounded' ? '4' : '1.5');
+        }
+        svg.append(rect);
+      }
+    });
+  }
+  return iconNode(kindIcon(kind));
 }
 
 /**
@@ -406,6 +501,7 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   let listSig = '\u0000';        // memo for the whole list build
   let activeSig = '\u0000';      // memo for the cheap is-active repaint
   let dragSuppressClick = false;
+  let multiSelect = false;
   let destroyed = false;
   let layerMenu: BodyPopoverHandle | null = null;
 
@@ -485,7 +581,17 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     if (ids.length) actions.makeArtboard?.(ids);
   });
   const layersEl = make('section', 'fc-nav-layers');
+  const layersBar = make('div', 'fc-nav-layers-bar');
   const layersHead = make('h3', 'fc-nav-subhead', t('Layers'));
+  const selectToggleBtn = make('button', 'btn btn--ghost btn--sm fc-nav-select-toggle', t('Select'));
+  selectToggleBtn.type = 'button';
+  selectToggleBtn.setAttribute('aria-pressed', 'false');
+  selectToggleBtn.setAttribute('aria-label', tRaw('Select multiple layers'));
+  selectToggleBtn.setAttribute('data-nav-select-toggle', '');
+  selectToggleBtn.addEventListener('click', () => {
+    multiSelect = !multiSelect;
+    paintActive(true);
+  });
   const layersList = make('div', 'fc-nav-layer-list');
   layersList.setAttribute('role', 'listbox');
   layersList.setAttribute('aria-multiselectable', 'true');
@@ -520,7 +626,8 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   grip.tabIndex = 0;
 
   head.append(titleEl, toggleBtn);
-  layersEl.append(layersHead, layersList);
+  layersBar.append(layersHead, selectToggleBtn);
+  layersEl.append(layersBar, layersList);
   bodyEl.append(listEl, emptyEl, addArtboardBtn, makeAllBtn);
   if (skin === 'column') bodyEl.append(layersEl);
   else layersEl.hidden = true;
@@ -1033,7 +1140,7 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     const input = make('input', 'fc-nav-name-input');
     input.type = 'text';
     input.value = b ? String(b[F.label] ?? '') : '';
-    input.placeholder = b && !isFrame(b) ? kindWord(fieldStr(b, F.kind)) : `${tRaw('Artboard')} ${index + 1}`;
+    input.placeholder = b && !isFrame(b) ? layerDefaultName(b, fieldStr(b, F.kind) || 'box', F.frameKind, F.w, F.h) : `${tRaw('Artboard')} ${index + 1}`;
     input.setAttribute('aria-label', b && !isFrame(b) ? tRaw('Rename layer') : isDeck(boxes, framesOf(boxes)) ? tRaw('Rename slide') : tRaw('Rename artboard'));
     input.setAttribute('data-nav-name-input', '');
     let done = false;
@@ -1067,7 +1174,12 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     kind: 'frames' | 'layers';
     x0: number;
     y0: number;
+    x: number;
+    y: number;
     live: boolean;
+    pointerId?: number;
+    handle?: HTMLElement;
+    raf: number;
   }
   let drag: DragState | null = null;
 
@@ -1077,13 +1189,33 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     return [...list.querySelectorAll<HTMLElement>('[data-nav-row]')];
   }
 
+  /** Direct sibling rows for a drag target so nested groups stay scoped to one parent. */
+  function siblingRowsOf(list: HTMLElement, id: string, kind: 'frames' | 'layers'): HTMLElement[] {
+    const all = rowsOf(list);
+    if (kind !== 'layers') return all;
+    const hierarchy = designHierarchyIndex(model.getBoxes(), opts.pages?.get());
+    const parent = hierarchy.parent.get(id);
+    const same = all.filter((r) => hierarchy.parent.get(r.dataset.id || '') === parent);
+    return same.length ? same : all;
+  }
+
+  /** Nearest scrollable container for edge auto-scrolling during a pointer drag. */
+  function scrollParentOf(node: HTMLElement): HTMLElement | null {
+    const getStyle = view()?.getComputedStyle;
+    for (let cur: HTMLElement | null = node; cur && cur !== el.parentElement; cur = cur.parentElement) {
+      if (cur.scrollHeight > cur.clientHeight) {
+        if (!getStyle || /auto|scroll/.test(getStyle(cur).overflowY)) return cur;
+      }
+    }
+    return bodyEl.scrollHeight > bodyEl.clientHeight ? bodyEl : null;
+  }
+
   /** Where the pointer says the dragged row goes: the index of the row it drops before. */
-  function dropIndex(list: HTMLElement, ev: MouseEvent): number {
-    const rows = rowsOf(list);
+  function dropIndex(rows: HTMLElement[], clientX: number, clientY: number): number {
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i]!.getBoundingClientRect();
       const mid = horizontal() ? r.left + r.width / 2 : r.top + r.height / 2;
-      const p = horizontal() ? ev.clientX : ev.clientY;
+      const p = horizontal() ? clientX : clientY;
       if (p < mid) return i;
     }
     return rows.length;
@@ -1095,27 +1227,67 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     }
   }
 
-  function onDragMove(ev: Event): void {
-    if (!drag) return;
-    const me = ev as MouseEvent;
-    if (!drag.live) {
-      const moved = Math.abs(me.clientX - drag.x0) + Math.abs(me.clientY - drag.y0);
-      if (moved < DRAG_SLOP) return;
-      drag.live = true;
-      drag.list.classList.add('is-reordering');
-      drag.list.querySelector<HTMLElement>(`[data-nav-row][data-id="${cssId(drag.id)}"]`)?.classList.add('is-dragging');
-    }
-    const at = dropIndex(drag.list, me);
-    const rows = rowsOf(drag.list);
+  function paintDropMarks(state: DragState): void {
+    const rows = siblingRowsOf(state.list, state.id, state.kind);
+    const at = dropIndex(rows, state.x, state.y);
     for (const r of rows) r.classList.remove('is-drop-before', 'is-drop-after');
     if (at < rows.length) rows[at]!.classList.add('is-drop-before');
     else rows[rows.length - 1]?.classList.add('is-drop-after');
   }
 
+  function tickEdgeScroll(): void {
+    if (!drag?.live) return;
+    drag.raf = 0;
+    if (!horizontal()) {
+      const parent = scrollParentOf(drag.list);
+      if (parent) {
+        const rect = parent.getBoundingClientRect();
+        const dir = drag.y < rect.top + 40 ? -1 : drag.y > rect.bottom - 40 ? 1 : 0;
+        if (dir) {
+          parent.scrollTop += dir * 8;
+          paintDropMarks(drag);
+        }
+      }
+    }
+    if (typeof requestAnimationFrame === 'function') drag.raf = requestAnimationFrame(tickEdgeScroll);
+  }
+
+  function releaseDragHandle(state: DragState): void {
+    if (state.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(state.raf);
+    if (!state.handle) return;
+    state.handle.setAttribute('aria-pressed', 'false');
+    if (state.pointerId !== undefined) {
+      try {
+        if (state.handle.hasPointerCapture?.(state.pointerId)) state.handle.releasePointerCapture(state.pointerId);
+      } catch { /* capture already released or unsupported */ }
+    }
+  }
+
+  function onDragMove(ev: Event): void {
+    if (!drag) return;
+    const pe = ev as PointerEvent;
+    if (drag.pointerId !== undefined && pe.pointerId !== undefined && pe.pointerId !== drag.pointerId) return;
+    drag.x = pe.clientX;
+    drag.y = pe.clientY;
+    if (!drag.live) {
+      const moved = Math.abs(drag.x - drag.x0) + Math.abs(drag.y - drag.y0);
+      if (moved < DRAG_SLOP) return;
+      drag.live = true;
+      drag.list.classList.add('is-reordering');
+      drag.list.querySelector<HTMLElement>(`[data-nav-row][data-id="${cssId(drag.id)}"]`)?.classList.add('is-dragging');
+      if (typeof requestAnimationFrame === 'function') drag.raf = requestAnimationFrame(tickEdgeScroll);
+    }
+    paintDropMarks(drag);
+  }
+
   function onDragEnd(ev: Event): void {
     if (!drag) return;
-    const { id, list, kind, live } = drag;
+    const pe = ev as PointerEvent;
+    if (drag.pointerId !== undefined && pe.pointerId !== undefined && pe.pointerId !== drag.pointerId) return;
+    const state = drag;
+    const { id, list, kind, live } = state;
     drag = null;
+    releaseDragHandle(state);
     document.removeEventListener('pointermove', onDragMove, true);
     document.removeEventListener('pointerup', onDragEnd, true);
     document.removeEventListener('pointercancel', onDragCancel, true);
@@ -1125,28 +1297,44 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     // moved; the timer is the belt for a drop that no click follows at all.
     dragSuppressClick = true;
     setTimeout(() => { dragSuppressClick = false; }, 0);
-    const at = dropIndex(list, ev as MouseEvent);
-    const ids = rowsOf(list).map((r) => r.dataset.id ?? '');
+    const rows = siblingRowsOf(list, id, kind);
+    const at = dropIndex(rows, pe.clientX, pe.clientY);
+    const ids = rows.map((r) => r.dataset.id ?? '');
+    const movedName = rows.find((r) => (r.dataset.id ?? '') === id)?.querySelector('.fc-nav-layer-name')?.textContent ?? '';
     clearDropMarks();
     const next = insertAt(ids, id, at);
     if (next.join('|') === ids.join('|')) return;
-    queueFocus(id, list, () => { if (kind === 'frames') applySeq(next); else commitLayerOrder(next); });
+    let committed = false;
+    queueFocus(id, list, () => {
+      if (kind === 'frames') { applySeq(next); committed = true; }
+      else committed = commitLayerOrder(next);
+    });
+    if (committed && kind === 'layers' && movedName) announceMove(movedName, next.indexOf(id), next.length);
   }
 
   function onDragCancel(): void {
     if (!drag) return;
-    const list = drag.list;
+    const state = drag;
     drag = null;
+    releaseDragHandle(state);
     document.removeEventListener('pointermove', onDragMove, true);
     document.removeEventListener('pointerup', onDragEnd, true);
     document.removeEventListener('pointercancel', onDragCancel, true);
-    list.classList.remove('is-reordering');
+    state.list.classList.remove('is-reordering');
     clearDropMarks();
   }
 
-  function beginDrag(ev: MouseEvent, id: string, list: HTMLElement, kind: 'frames' | 'layers'): void {
-    if (renamingId) return;
-    drag = { id, list, kind, x0: ev.clientX, y0: ev.clientY, live: false };
+  function beginDrag(ev: MouseEvent | PointerEvent, id: string, list: HTMLElement, kind: 'frames' | 'layers', handle?: HTMLElement): void {
+    if (renamingId || drag) return;
+    const pe = ev as PointerEvent;
+    const pointerId = typeof pe.pointerId === 'number' ? pe.pointerId : undefined;
+    drag = { id, list, kind, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, live: false, pointerId, handle, raf: 0 };
+    if (handle) {
+      handle.setAttribute('aria-pressed', 'true');
+      if (pointerId !== undefined) {
+        try { handle.setPointerCapture?.(pointerId); } catch { /* pointer capture unsupported */ }
+      }
+    }
     document.addEventListener('pointermove', onDragMove, true);
     document.addEventListener('pointerup', onDragEnd, true);
     document.addEventListener('pointercancel', onDragCancel, true);
@@ -1358,14 +1546,27 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     row.setAttribute('role', 'option');
     row.setAttribute('aria-selected', 'false');
     row.tabIndex = -1;
-    const g = iconNode(kindIcon(kind));
-    if (g) {
+    const checkSlot = make('span', 'fc-nav-layer-check');
+    checkSlot.setAttribute('aria-hidden', 'true');
+    const ck = iconNode('check');
+    if (ck) checkSlot.append(ck);
+    row.append(checkSlot);
+    const g = layerGlyphNode(b, kind, F.frameKind, F.w, F.h);
+    const bg = String(b.bg ?? '').trim();
+    const hasBg = bg !== '' && bg !== 'none' && bg !== 'transparent';
+    if (g || hasBg) {
       const slot = make('span', 'fc-nav-layer-glyph');
-      slot.append(g);
+      if (g) slot.append(g);
+      if (hasBg) {
+        const swatch = make('span', 'fc-nav-layer-swatch');
+        swatch.setAttribute('aria-hidden', 'true');
+        swatch.style.background = bg;
+        slot.append(swatch);
+      }
       row.append(slot);
     }
     const named = String(b[F.label] ?? '').trim();
-    const label = named || layerTextLabel(String(b[F.text] ?? '')) || kindWord(kind);
+    const label = named || layerTextLabel(String(b[F.text] ?? '')) || layerDefaultName(b, kind, F.frameKind, F.w, F.h);
     const name = make('span', 'fc-nav-layer-name', label); name.dataset.navName = ''; row.append(name);
     // The state, in the row's own text. The toggles are outside the option (see
     // `flagBtn`), so without this a hidden layer is announced exactly like a visible one.
@@ -1376,12 +1577,39 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     row.addEventListener('click', event => {
       event.preventDefault();
       if (dragSuppressClick) { dragSuppressClick = false; return; }
-      const parent = fieldStr(b,F.frame);
-      if(parent && parent !== artboard.active())artboard.focus(parent);
-      selection.set([id]);
+      const parent = fieldStr(b, F.frame);
+      if (parent && parent !== artboard.active()) artboard.focus(parent);
+      const current = selection.get().map(String);
+      const toggle = multiSelect || event.shiftKey || event.metaKey || event.ctrlKey || current.length >= 2;
+      if (toggle) {
+        const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
+        selection.set(next);
+      } else {
+        selection.set([id]);
+      }
     });
+    let gripBtn: HTMLButtonElement | null = null;
     if (actions.reorderChildren) {
-      row.addEventListener('pointerdown', (ev: Event) => beginDrag(ev as MouseEvent, id, list, 'layers'));
+      row.addEventListener('pointerdown', (ev: Event) => {
+        // Touch drags scroll the list; touch reordering uses the explicit handle.
+        if ((ev as PointerEvent).pointerType === 'touch') return;
+        beginDrag(ev as MouseEvent, id, list, 'layers');
+      });
+      gripBtn = make('button', 'fc-nav-layer-grip');
+      gripBtn.type = 'button';
+      gripBtn.tabIndex = -1;
+      gripBtn.setAttribute('data-reorder-handle', '');
+      gripBtn.setAttribute('aria-pressed', 'false');
+      gripBtn.setAttribute('aria-label', tRaw('Reorder {name}', { name: label }));
+      gripBtn.title = t('Drag to reorder');
+      const gg = iconNode('grip', { filled: true });
+      if (gg) gripBtn.append(gg);
+      gripBtn.addEventListener('pointerdown', (ev: Event) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+        beginDrag(ev as PointerEvent, id, list, 'layers', gripBtn!);
+      });
+      gripBtn.addEventListener('click', (ev: Event) => ev.stopPropagation());
     }
     row.addEventListener('keydown', (ev: KeyboardEvent) => onRowKey(ev, id, row, i, list, 'layers'));
     row.addEventListener('dblclick', event => { event.preventDefault(); event.stopPropagation(); if (kind === 'group' && actions.enterGroup) enterLayerGroup(id); else startRename(id, row, i); });
@@ -1407,6 +1635,7 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
 
     const item = make('div', 'fc-nav-layer-item');
     item.setAttribute('role', 'presentation');
+    if (gripBtn) item.append(gripBtn);
     item.append(
       row,
       flagBtn(hidden ? 'eyeOff' : 'eye', hidden, hidden ? t('Show layer') : t('Hide layer'),
@@ -1432,7 +1661,7 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     if (!actions.deleteLayer || opts.pages?.canEdit?.() === false) return;
     const list = row.closest<HTMLElement>('[role="listbox"]') ?? layersList;
     const b = model.getBoxes().find((r) => fieldStr(r, F.id) === id);
-    const name = b ? (String(b[F.label] ?? '').trim() || layerTextLabel(String(b[F.text] ?? '')) || kindWord(fieldStr(b, F.kind) || 'box')) : '';
+    const name = b ? (String(b[F.label] ?? '').trim() || layerTextLabel(String(b[F.text] ?? '')) || layerDefaultName(b, fieldStr(b, F.kind) || 'box', F.frameKind, F.w, F.h)) : '';
     queueFocus(id, list, () => actions.deleteLayer!(id));
     if (name) announce(tRaw('{name} deleted', { name }));
   }
@@ -1547,6 +1776,7 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     if ((ev.target as Element | null)?.closest?.('[data-nav-rail-slot]')) return;
     if (ev.key === 'Escape') {
       if (menuEl) { ev.stopPropagation(); closeMenu(true); return; }
+      if (multiSelect) { ev.stopPropagation(); multiSelect = false; paintActive(true); return; }
       // In a phone's drop-down panel (views/design-phone-panel.ts) Escape folds the panel
       // and hands focus back to its opener, so the key goes on to the panel.
       if (el.closest('.design-phone-panel')) return;
@@ -1594,7 +1824,7 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     const sig = [
       sigs.join('|'), activeId, String(kids.length),
       kids.map((b) => `${fieldStr(b, F.id)}:${fieldStr(b, F.kind)}:${String(b[F.label] ?? '')}:${String(b[F.text] ?? '')}`
-        + `:${String(b[F.hidden] ?? '')}:${String(b[F.locked] ?? '')}:${String(b[F.start] ?? '')}:${String(b[F.dur] ?? '')}:${String(b['lane'] ?? '')}:${fieldStr(b,cfg.groupField||'group')}`).join('~'),
+        + `:${String(b[F.hidden] ?? '')}:${String(b[F.locked] ?? '')}:${String(b[F.start] ?? '')}:${String(b[F.dur] ?? '')}:${String(b['lane'] ?? '')}:${fieldStr(b,cfg.groupField||'group')}:${String(b.shape ?? '')}:${String(b.radius ?? '')}:${String(b.bg ?? '')}:${String(b[F.w] ?? '')}:${String(b[F.h] ?? '')}`).join('~'),
       String(model.getInput('transition') ?? ''), String(model.getInput('autoAdvance') ?? ''),
       deck ? 'd' : 'a', open ? 'o' : 'c',
     ].join('#');
@@ -1721,12 +1951,21 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     layerGroups?.paintActive(activeId, ids.map(String));
     const layerRows = rowsOf(layersList);
     const roverLayer = layerRows.find((r) => sel.has(r.dataset.id ?? '')) ?? layerRows[0];
+    let selectedLayerCount = 0;
     for (const row of layerRows) {
       const on = sel.has(row.dataset.id ?? '');
+      if (on) selectedLayerCount++;
       row.classList.toggle('is-active', on);
       row.setAttribute('aria-selected', on ? 'true' : 'false');
       if (!layerGroups) row.tabIndex = row === roverLayer ? 0 : -1;
     }
+    layersEl.classList.toggle('is-multi-select', multiSelect);
+    layersEl.classList.toggle('is-multi-active', !multiSelect && selectedLayerCount >= 2);
+    selectToggleBtn.setAttribute('aria-pressed', multiSelect ? 'true' : 'false');
+    selectToggleBtn.textContent = multiSelect
+      ? (selectedLayerCount > 0 ? tRaw('Done ({n})', { n: selectedLayerCount }) : t('Done'))
+      : t('Select');
+    selectToggleBtn.setAttribute('aria-label', multiSelect ? tRaw('Done selecting layers') : tRaw('Select multiple layers'));
   }
 
   // ── open / close / width ────────────────────────────────────────────────────
