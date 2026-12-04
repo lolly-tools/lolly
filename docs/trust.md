@@ -8,6 +8,18 @@ Most software asks for your trust. This section does the opposite: every claim L
 
 [Content sovereignty](/info/content-sovereignty.html) connects these controls: how your content is created, governed, stored and moved across chosen systems. An existing DAM can remain the source of record; [the connected workflow](/info/use-with-dam.html) explains the responsibilities.
 
+<!--i:eti-checklist-->
+## At a glance: what Lolly protects and how you can check every claim
+
+| Area | What Lolly does | Receipt and check |
+|---|---|---|
+| Copyright and creative rights | Records source licences, attribution obligations and delivery credits in the file; never claims legal clearance for your use | [Creative rights and credits](/info/creative-rights.html) |
+| Data privacy and local execution | Renders on your device with no account and no telemetry; connects online only when you trigger a network feature | [Privacy Policy](/info/privacy.html) |
+| Provenance and AI disclosure | Signs exports with Content Credentials (C2PA), preserves existing chains across edits and marks AI-generated assets | [Content Credentials](/info/content-credentials-identity.html) |
+| Personal details and metadata cleanup | Inspects and strips hidden metadata, EXIF and personal details in memory on your device before you share a file | [Verify It Yourself](/info/verify-yourself.html) |
+| Encrypted and permission-locked files | Refuses password-protected, encrypted or permission-locked inputs predictably instead of trying to bypass restrictions | [Verify It Yourself](/info/verify-yourself.html) |
+| Team governance with Lolly Work | Adds optional self-hosted sign-in, approvals, audit logs and governed DAM access without changing everyday local tools | [Use Lolly at your organisation](/info/organisation.html) |
+
 <!--i:eti-stamp-->
 ## Where did this content come from?
 
