@@ -89,7 +89,7 @@ test('an old link draws the markup it always drew', async () => {
   const grounds = manifest.inputs.find((i: { id: string }) => i.id === 'ground').options.map((o: { value: string }) => o.value);
   assert.deepEqual(grounds, ['lead', 'ink', 'paper']);
   assert.equal(manifest.id, 'quote-card');
-  assert.equal(manifest.engineVersion, '^1.0.0', 'nothing here raises the engine floor');
+  assert.equal(manifest.engineVersion, '^1.293.0', 'followsCanvasSize sets the engine floor to ^1.293.0 (Plan 378 M10)');
 });
 
 test('every input travels in a link and none takes a reserved name', async () => {

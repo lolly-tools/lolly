@@ -127,6 +127,7 @@
     }
   ],
   "render": {
+    "followsCanvasSize": true,
     "sectionIcons": {
       "Data": "table",
       "Marks & spacing": "shapes",

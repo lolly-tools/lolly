@@ -653,6 +653,41 @@ function designTextOfInventory(
 
 interface Aggregate { slides: string[]; path: string }
 
+/** Resolve brand logo marks from `asset.logo.*` tokens when the host did not pass explicit logos (Plan 378 M7). */
+function resolveLogosFromTokens(
+  resolve: TokenResolver,
+  tokens: TokenSet | null | undefined,
+): DesignComposeContext['logos'] | undefined {
+  const read = (variant: string): string | undefined => {
+    const path = `asset.logo.${variant}`;
+    let v: unknown = tokens ? tokens.resolve(`{${path}}`) : undefined;
+    if (typeof v !== 'string' || !v.trim() || v.includes('{')) v = resolve(path);
+    return typeof v === 'string' && v.trim() && !v.includes('{') ? v.trim() : undefined;
+  };
+  const pick = (dark: boolean, mono: boolean): string | undefined => {
+    const suffix = dark ? '-reverse' : '';
+    const treatments = mono ? ['mono', 'primary'] : ['primary', 'mono'];
+    for (const t of treatments) {
+      for (const orient of ['horizontal-', 'vertical-']) {
+        const hit = read(`${orient}${t}${suffix}`);
+        if (hit) return hit;
+      }
+    }
+    return undefined;
+  };
+  const onLight = pick(false, false);
+  const onDark = pick(true, false);
+  const monoOnLight = pick(false, true);
+  const monoOnDark = pick(true, true);
+  if (!onLight && !onDark && !monoOnLight && !monoOnDark) return undefined;
+  return {
+    ...(onLight ? { onLight } : {}),
+    ...(onDark ? { onDark } : {}),
+    ...(monoOnLight ? { monoOnLight } : {}),
+    ...(monoOnDark ? { monoOnDark } : {}),
+  };
+}
+
 /**
  * Lower a design-compose-v1 spec to master-bound Design rows. See the module comment
  * for the steps. Throws Error('<json pointer>: message') at the first problem.
@@ -694,6 +729,8 @@ export function composeDesignSlides(spec: DesignComposeSpecV1, ctx: DesignCompos
   const tokenSet = ctx.tokens ?? null;
   const themeNames = surfaceAuto ? themesAt(raw.themes, '/themes') : undefined;
   const resolve: TokenResolver = surfaceAuto && tokenSet ? tokenSetResolver(tokenSet, ctx.resolveToken) : (ctx.resolveToken ?? ((): undefined => undefined));
+  const resolvedLogos = ctx.logos ?? resolveLogosFromTokens(resolve, tokenSet);
+  const effectiveCtx: DesignComposeContext = resolvedLogos && !ctx.logos ? { ...ctx, logos: resolvedLogos } : ctx;
   // One theme keeps its references for the runtime, as before; a document for several
   // must follow the theme, so its references are lowered here.
   const lowering = surfaceAuto && tokenSet ? { tokens: tokenSet, ...(themeNames ? { themes: themeNames } : {}) } : {};
@@ -841,10 +878,10 @@ export function composeDesignSlides(spec: DesignComposeSpecV1, ctx: DesignCompos
     if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > Number.MAX_SAFE_INTEGER || Math.abs(y) > Number.MAX_SAFE_INTEGER) {
       throw new Error(`${p}: slide ${index + 1} would sit outside the canvas; use a smaller gap or size.`);
     }
-    const photoMark = logoMode === 'auto' && ctx.logos && underPhotoShare(slide.under, size) >= PHOTO_COVER
-      ? ctx.logos.monoOnDark ?? ctx.logos.onDark
+    const photoMark = logoMode === 'auto' && resolvedLogos && underPhotoShare(slide.under, size) >= PHOTO_COVER
+      ? resolvedLogos.monoOnDark ?? resolvedLogos.onDark
       : undefined;
-    const logos = photoMark ? { onLight: photoMark, onDark: photoMark, monoOnLight: photoMark, monoOnDark: photoMark } : ctx.logos;
+    const logos = photoMark ? { onLight: photoMark, onDark: photoMark, monoOnLight: photoMark, monoOnDark: photoMark } : resolvedLogos;
     const seeded = seedFrame(expanded, archetype.id, {
       frameId, x, y, order: index, resolveToken: slideResolve,
       ...(typeof slide.name === 'string' && slide.name ? { name: slide.name } : {}),
@@ -856,7 +893,7 @@ export function composeDesignSlides(spec: DesignComposeSpecV1, ctx: DesignCompos
     const frame = seeded.frame as Rec;
     const origin = { x: Math.round(Number(frame.x)), y: Math.round(Number(frame.y)) };
     // Over a photograph a host measured, the mark must stand out from the picture there.
-    const unreadableLogo = photoMark ? photoLogoCheck(seeded.layers, origin, index, p, ctx, notes) : null;
+    const unreadableLogo = photoMark ? photoLogoCheck(seeded.layers, origin, index, p, effectiveCtx, notes) : null;
     // The master's colours in a document for every theme: before the slots, so a slot's
     // own colour replaces the link this gives.
     if (follow && slideResolve === resolve) followTheme(follow, archetype, frame, seeded.layers);
@@ -1097,7 +1134,7 @@ export function composeDesignSlides(spec: DesignComposeSpecV1, ctx: DesignCompos
   if (logoless.slides.length) {
     notes.push({
       path: logoless.path, code: 'compose.logo.unresolved',
-      message: `${plural(logoless.slides.length, 'slide', 'slides')} (${logoless.slides.join(', ')}) left the logo off: ${ctx.logos ? 'no mark resolved for the ground under it' : 'no logo marks were given'}.`,
+      message: `${plural(logoless.slides.length, 'slide', 'slides')} (${logoless.slides.join(', ')}) left the logo off: ${resolvedLogos ? 'no mark resolved for the ground under the mark' : 'no logo marks were given'}.`,
     });
   }
 

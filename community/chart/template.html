@@ -287,18 +287,10 @@
   function autoInk(bg) { return lum(bg) > 0.42 ? '#141414' : '#f4f4f4'; }
   function toRgb(hex){var c=String(hex).replace('#','');return [parseInt(c.slice(0,2),16),parseInt(c.slice(2,4),16),parseInt(c.slice(4,6),16)];}
   function toHex(a){return '#'+a.map(function(v){return clamp(Math.round(v),0,255).toString(16).padStart(2,'0');}).join('');}
-  /* Nudge a fill away from the surface until it clears a legibility floor. */
-  function legible(hex, bg, floor) {
-    if (!isHex(hex) || !isHex(bg)) return hex;
-    var FLOOR = floor || 1.9;
-    if (contrast(hex, bg) >= FLOOR) return hex;
-    var target = lum(bg) > 0.4 ? [0,0,0] : [255,255,255];
-    var rgb = toRgb(hex);
-    for (var t = 0.15; t < 1; t += 0.15) {
-      var cand = toHex(rgb.map(function (v,i){ return v + (target[i]-v)*t; }));
-      if (contrast(cand, bg) >= FLOOR) return cand;
-    }
-    return toHex(target);
+  /* Keep exact palette series colours (Plan 378 D5a). Low-contrast series are
+     reported via inputNotices in hooks.js instead of silently shifting paint. */
+  function legible(hex) {
+    return hex;
   }
 
   function message(text) {

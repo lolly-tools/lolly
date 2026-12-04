@@ -91,7 +91,11 @@
 .qb-page[data-layout="columns"] .qb-points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .qb-page[data-layout="stack"] .qb-points { grid-template-columns: minmax(0, 1fr); }
 .qb-page[data-layout="stack"] .qb-point { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 3cqmin; }
-.qb-page[data-layout="cards"] .qb-point { border: 0; padding: calc(2.5cqmin * var(--content-space)); background: color-mix(in srgb, currentColor 5%, transparent); border-radius: 1.2cqmin; }
+.qb-page[data-layout="cards"] .qb-point { border: 0; padding: calc(2.5cqmin * var(--content-space)); background: color-mix(in srgb, currentColor 5%, transparent); border-radius: var(--qb-radius, 1.2cqmin); }
+
+/* Restraint mode (Plan 378 D8a): remove decorative bar, rules, card fills and rounded corners. */
+.qb-page[data-ornament="plain"] { border-top: 0; --qb-radius: 0px; }
+.qb-page[data-ornament="plain"] .qb-point { border-top: 0; padding-top: 0; border-radius: 0; background: transparent; box-shadow: none; }
 
 /* Portrait: one column of points. */
 @container (max-aspect-ratio: 4 / 5) {

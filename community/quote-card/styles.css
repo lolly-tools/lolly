@@ -300,11 +300,19 @@
 .qc-logo {
   display: block;
   flex: none;
-  width: 24cqmin;
-  height: 7cqmin;
+  width: auto;
+  max-width: 36cqmin;
+  height: var(--qc-logo-h, 7cqmin);
   margin-top: 6cqmin;
   object-fit: contain;
   object-position: left center;
 }
 .qc-centred .qc-logo { object-position: center; }
 .qc-rtl .qc-logo { object-position: right center; }
+
+/* Restraint mode (Plan 378 D8a): remove decorative marks, rules, shadows and rounded corners. */
+.qc-plain .qc-mark,
+.qc-plain .qc-bigmark,
+.qc-plain .qc-rule { display: none; }
+.qc-plain .qc-photo,
+.qc-plain .qc-photo img { border-radius: 0; box-shadow: none; }

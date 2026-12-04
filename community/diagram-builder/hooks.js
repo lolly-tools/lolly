@@ -32,17 +32,17 @@
  */
 
 // ── Static palette fallbacks (overwritten by the brand's own tokens below) ────
-var PINE = '#0c322c', FOG = '#efefef', WHITE = '#ffffff', DETAIL = '#6f6f6f';
-var BAND_PALETTE = ['#90ebcd', '#bff1ea', '#d8f3ec', '#efefef'];
+var PINE = '#17232b', FOG = '#efefef', WHITE = '#ffffff', DETAIL = '#59656c';
+var BAND_PALETTE = ['#ffffff', '#efefef', '#ffffff', '#efefef'];
 
 // Theme / density / preset tables (seed inputs via the hook-patch mechanism).
 // 'brand-light'/'brand-dark' start out as the static hexes below and are
 // overwritten in place by ensureBrandThemes() with the active brand's own
 // color.semantic.* tokens - so every brand's diagram follows its own palette
-// instead of staying on the shipped green forever.
+// instead of staying on any fixed hue.
 var THEMES = {
-  'brand-light': { nodeFill: '#ffffff', nodeStroke: '#0c322c', nodeText: '#0c322c', edgeColor: '#0c322c', background: '#ffffff', detail: '#6f6f6f', bandPalette: ['#90ebcd', '#bff1ea', '#d8f3ec', '#efefef'] },
-  'brand-dark':  { nodeFill: '#0c322c', nodeStroke: '#90ebcd', nodeText: '#ffffff', edgeColor: '#90ebcd', background: '#0c322c', detail: '#9fc7bb', bandPalette: ['#14463d', '#1c5a4e', '#247060', '#2e8573'] },
+  'brand-light': { nodeFill: '#ffffff', nodeStroke: '#17232b', nodeText: '#17232b', edgeColor: '#17232b', background: '#ffffff', detail: '#59656c', bandPalette: ['#ffffff', '#efefef', '#ffffff', '#efefef'] },
+  'brand-dark':  { nodeFill: '#17232b', nodeStroke: '#f4f6f7', nodeText: '#ffffff', edgeColor: '#f4f6f7', background: '#17232b', detail: '#c5cdd2', bandPalette: ['#17232b', '#263540', '#17232b', '#263540'] },
   'blueprint':  { nodeFill: '#0a2540', nodeStroke: '#7fd4ff', nodeText: '#eaf6ff', edgeColor: '#7fd4ff', background: '#0a2540', detail: '#9fc2dd', bandPalette: ['#10314f', '#163c5e', '#1c476d', '#22527c'] },
   'mono':       { nodeFill: '#ffffff', nodeStroke: '#111111', nodeText: '#111111', edgeColor: '#111111', background: '#ffffff', detail: '#666666', bandPalette: ['#eeeeee', '#e2e2e2', '#d6d6d6', '#cacaca'] },
   'mint':       { nodeFill: '#ffffff', nodeStroke: '#0c322c', nodeText: '#0c322c', edgeColor: '#0c322c', background: '#eafaf4', detail: '#6f6f6f', bandPalette: ['#90ebcd', '#bff1ea', '#d8f3ec', '#effbf7'] }
@@ -98,12 +98,12 @@ async function ensureBrandThemes() {
         var hex = byPath['color.semantic.' + name];
         return typeof hex === 'string' && /^#[0-9a-f]{6}$/i.test(hex) ? hex : null;
       };
-      var light = { primary: slot('primary'), onPrimary: slot('on-primary'), secondary: slot('secondary'), surface: slot('surface'), text: slot('text'), muted: slot('muted') };
+      var light = { primary: slot('primary'), onPrimary: slot('on-primary'), secondary: slot('secondary'), surface: slot('surface'), text: slot('text'), muted: slot('muted'), edge: slot('edge') };
       if (light.primary && light.onPrimary && light.secondary && light.surface && light.text) {
         THEMES['brand-light'] = {
           nodeFill: light.surface, nodeStroke: light.primary, nodeText: light.text, edgeColor: light.primary,
-          background: light.surface, detail: light.muted || THEMES['brand-light'].detail,
-          bandPalette: [mixHex(light.secondary, light.surface, 0.15), mixHex(light.secondary, light.surface, 0.45), mixHex(light.secondary, light.surface, 0.7), mixHex(light.secondary, light.surface, 0.9)]
+          background: light.surface, detail: light.muted || light.text,
+          bandPalette: [light.surface, light.secondary, light.surface, light.edge || light.surface]
         };
       }
       var darkSet = await host.tokens.colors({ theme: 'dark' });
@@ -113,12 +113,12 @@ async function ensureBrandThemes() {
         var hex = byPathDark['color.semantic.' + name];
         return typeof hex === 'string' && /^#[0-9a-f]{6}$/i.test(hex) ? hex : null;
       };
-      var dark = { primary: dslot('primary'), onPrimary: dslot('on-primary'), secondary: dslot('secondary'), surface: dslot('surface'), text: dslot('text'), muted: dslot('muted') };
+      var dark = { primary: dslot('primary'), onPrimary: dslot('on-primary'), secondary: dslot('secondary'), surface: dslot('surface'), text: dslot('text'), muted: dslot('muted'), edge: dslot('edge') };
       if (dark.primary && dark.onPrimary && dark.secondary && dark.surface && dark.text) {
         THEMES['brand-dark'] = {
           nodeFill: dark.surface, nodeStroke: dark.primary, nodeText: dark.text, edgeColor: dark.primary,
-          background: dark.surface, detail: dark.muted || THEMES['brand-dark'].detail,
-          bandPalette: [mixHex(dark.surface, dark.secondary, 0.25), mixHex(dark.surface, dark.secondary, 0.5), mixHex(dark.surface, dark.secondary, 0.75), mixHex(dark.surface, dark.secondary, 0.95)]
+          background: dark.surface, detail: dark.muted || dark.text,
+          bandPalette: [dark.surface, dark.secondary, dark.surface, dark.edge || dark.surface]
         };
       }
     } catch (e) {

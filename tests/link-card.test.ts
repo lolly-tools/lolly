@@ -128,10 +128,10 @@ test('the address is printed protocol-less, with the path trimmed off', { skip: 
     assert.equal(rt.getHydratedString('{{hostDisplay}}'), want, `url ${JSON.stringify(raw)}`);
   }
 
-  // And it reaches the chip, beside the site's initial.
+  // And it reaches the chip without a typed letter square (Plan 378 D6a).
   const { html } = await mount({ url: 'https://www.atlasfield.io/notes', siteName: 'Atlas Field' });
   assert.match(html, /<span class="lc-host">atlasfield\.io<\/span>/);
-  assert.match(html, /<span class="lc-favicon">A<\/span>/);
+  assert.doesNotMatch(html, /<span class="lc-favicon">/);
   assert.ok(!html.includes('https://'), 'the protocol was printed on the card');
 });
 

@@ -534,9 +534,9 @@ function sceneViewIsPlain(v) {
   return !q.az && !q.el && q.zoom === 1 && !q.x && !q.y;
 }
 
-function buildConfig(inp, dirty) {
-  const W = clamp(Math.round(num(inp.width, 1280)), 100, 8000);
-  const H = clamp(Math.round(num(inp.height, 800)), 100, 8000);
+function buildConfig(inp, dirty, canvasSize) {
+  const W = clamp(Math.round(num(!dirty.width && canvasSize && canvasSize.width > 0 ? canvasSize.width : inp.width, 1280)), 100, 8000);
+  const H = clamp(Math.round(num(!dirty.height && canvasSize && canvasSize.height > 0 ? canvasSize.height : inp.height, 800)), 100, 8000);
   const transparent = inp.transparentBg === true || inp.transparentBg === 'true';
   const background = isHex(inp.background) ? inp.background.trim() : '#ffffff';
   // Blank text colour → 'auto': the template contrasts it against the background,
@@ -3512,7 +3512,7 @@ function buildFrames(text, opts) {
 
 const ANIMATABLE = ['bar', 'bar-horizontal', 'line', 'area', 'pie', 'donut', 'scatter'].concat(PLOT_TYPES);
 
-function compute(model, inputPatch) {
+function compute(model, inputPatch, canvasSize) {
   const inp = Object.assign(Object.fromEntries(model.map((i) => [i.id, i.value])), inputPatch || {});
   const dirty = Object.fromEntries(model.map((i) => [i.id, !!i.isDirty]));
   const mode = effectiveChartInputs(inp);
@@ -3520,7 +3520,8 @@ function compute(model, inputPatch) {
   // `chartType` key. Feed them the active family's parked choice; the manifest
   // keeps the two choices separate solely so switching mode is non-destructive.
   const cfg = buildConfig(Object.assign({}, inp, { chartType: mode.effectiveType }),
-    Object.assign({}, dirty, { chartType: mode.mode === 'scene' ? dirty.sceneType : dirty.chartType }));
+    Object.assign({}, dirty, { chartType: mode.mode === 'scene' ? dirty.sceneType : dirty.chartType }),
+    canvasSize);
   cfg.brandPalette  = BRAND && BRAND.spectrum;     // categorical spectrum (existing name)
   cfg.brandOrdered  = (BRAND && BRAND.ordered) || null;   // brand swatches in authored order → the 'ordered' palette (default)
   cfg.brandRamps    = BRAND && BRAND.ramps;        // sequential/diverging/mono ramps
@@ -3645,6 +3646,31 @@ function compute(model, inputPatch) {
     message: `Recommended ${recommendation.label}: ${recommendation.reason}`,
   });
   if (data.note) findings.push({ id: 'chart.data.note', severity: 'info', message: data.note });
+  const inputNotices = data.inputError ? { [data.inputError.id]: { tone: 'error', text: data.inputError.text } } : {};
+  // Check exact series colours against the chart background and surface a low-contrast notice instead of shifting paint (Plan 378 D5a).
+  const contrastBg = cfg.transparent ? '#ffffff' : (isHex(cfg.background) ? cfg.background.trim() : '#ffffff');
+  const activePalette = cfg.palette === 'roles' && Array.isArray(cfg.brandRoles) && cfg.brandRoles.length
+    ? cfg.brandRoles.concat((cfg.brandOrdered || []).filter((h) => cfg.brandRoles.indexOf(String(h).toLowerCase()) < 0))
+    : cfg.palette === 'ordered' && Array.isArray(cfg.brandOrdered) && cfg.brandOrdered.length ? cfg.brandOrdered
+    : cfg.palette === 'seed' && cfg.seedPalette && Array.isArray(cfg.seedPalette.categorical) && cfg.seedPalette.categorical.length ? cfg.seedPalette.categorical
+    : Array.isArray(cfg.brandPalette) && cfg.brandPalette.length ? cfg.brandPalette : [];
+  const checkSlots = Array.isArray(cfg.paletteSlots) ? cfg.paletteSlots : [];
+  const checkCount = Math.min(10, Math.max((data.series && data.series.length) || 1, checkSlots.filter(isHex).length));
+  const lowContrastSeries = [];
+  for (let si = 0; si < checkCount; si++) {
+    const col = isHex(checkSlots[si]) ? checkSlots[si].trim() : (activePalette.length ? activePalette[si % activePalette.length] : null);
+    if (col && isHex(col) && contrastHex(col, contrastBg) < 3) lowContrastSeries.push(col);
+  }
+  if (cfg.overrides && typeof cfg.overrides === 'object') {
+    for (const ov of Object.values(cfg.overrides)) {
+      if (isHex(ov) && contrastHex(ov.trim(), contrastBg) < 3) lowContrastSeries.push(ov.trim());
+    }
+  }
+  if (lowContrastSeries.length) {
+    const lowContrastMsg = 'Some series colours have low contrast against this background (under 3:1). Palette colours stay exact; choose another palette or background for stronger contrast.';
+    if (!inputNotices.palette) inputNotices.palette = { tone: 'warning', text: lowContrastMsg };
+    findings.push({ id: 'chart.contrast', severity: 'warning', message: lowContrastMsg });
+  }
   const report = {
     version: 1,
     rendererFamily: spec.presentation.rendererFamily,
@@ -3664,7 +3690,7 @@ function compute(model, inputPatch) {
     findings,
   };
   return {
-    inputNotices: data.inputError ? { [data.inputError.id]: { tone: 'error', text: data.inputError.text } } : {},
+    inputNotices,
     _state:  safeJson({ data, cfg, spec, report, scene: scenePlan }),
     _bgFill: scenePlan ? (scenePlan.transparent ? 'none' : scenePlan.stage.colours.backdrop) : cfg.transparent ? 'none' : cfg.background,
     _useThree: useThree,
@@ -3728,16 +3754,16 @@ function d3Md(inp) {
 // being stuck on the shipped fallback palette for the session.
 function brandDegraded(b) { return !b || (!b.primary && !b.spectrum && !b.ramps); }
 
-async function onInit({ model }) {
+async function onInit({ model, canvasSize }) {
   BRAND_KEY = await brandKey();
   BRAND = await resolveBrandColors();
   const modePatch = legacyModePatch(model);
   const guidedPatch = recommendationInputPatch(model, modePatch, null);
   const priorPatch = Object.assign({}, modePatch, guidedPatch);
   const inputPatch = Object.assign(priorPatch, scenePatch(model, priorPatch, null));
-  return Object.assign(compute(model, inputPatch), inputPatch);
+  return Object.assign(compute(model, inputPatch, canvasSize), inputPatch);
 }
-async function onInput({ model, id }) {
+async function onInput({ model, id, canvasSize }) {
   // A theme or colourway switch (id '__tokens') changes every colour BRAND was read
   // from, so it is read again in the new choice, as a fresh mount in that choice
   // would read it. onInit is not run again, because it would reset the inputs.
@@ -3755,7 +3781,7 @@ async function onInput({ model, id }) {
   const guidedPatch = recommendationInputPatch(model, modePatch, id);
   const priorPatch = Object.assign({}, modePatch, guidedPatch);
   const inputPatch = Object.assign(priorPatch, scenePatch(model, priorPatch, id || ''));
-  return Object.assign(compute(model, inputPatch), inputPatch);
+  return Object.assign(compute(model, inputPatch, canvasSize), inputPatch);
 }
 
 function exportNode(ctx) {

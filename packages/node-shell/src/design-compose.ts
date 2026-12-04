@@ -224,8 +224,36 @@ export async function resolveComposeMaster(opts: ComposeSourceOptionsV1 = {}): P
       throw new DesignComposeError('tokens.unreadable', `The design system could not be read: ${(err as Error).message}`);
     }
   }
+  const logosFromDoc = (): DesignComposeContext['logos'] | undefined => {
+    if (system.doc === null || system.doc === undefined) return undefined;
+    try {
+      const ts = createTokenSet(system.doc as Record<string, unknown>);
+      const pick = (dark: boolean, mono: boolean): string | undefined => {
+        const suffix = dark ? '-reverse' : '';
+        for (const t of mono ? ['mono', 'primary'] : ['primary', 'mono']) {
+          for (const o of ['horizontal-', 'vertical-']) {
+            const v = ts.resolve(`{asset.logo.${o}${t}${suffix}}`);
+            if (typeof v === 'string' && v.trim() && !v.includes('{')) return v.trim();
+          }
+        }
+        return undefined;
+      };
+      const onLight = pick(false, false);
+      const onDark = pick(true, false);
+      const monoOnLight = pick(false, true);
+      const monoOnDark = pick(true, true);
+      if (!onLight && !onDark && !monoOnLight && !monoOnDark) return undefined;
+      return {
+        ...(onLight ? { onLight } : {}),
+        ...(onDark ? { onDark } : {}),
+        ...(monoOnLight ? { monoOnLight } : {}),
+        ...(monoOnDark ? { monoOnDark } : {}),
+      };
+    } catch { return undefined; }
+  };
   const logosOf = (master: SlideMasterV1): DesignComposeContext['logos'] | undefined =>
-    catalog?.master?.id === master.id && catalog.logos && Object.keys(catalog.logos).length ? { ...catalog.logos } : undefined;
+    (catalog?.master?.id === master.id && catalog.logos && Object.keys(catalog.logos).length ? { ...catalog.logos } : undefined)
+    ?? logosFromDoc();
   if (opts.master) {
     const master = masterFromFile(await readJsonFile(opts.master, 'master.unreadable', 'The slide master'), opts.master);
     const logos = logosOf(master);
@@ -245,7 +273,8 @@ export async function resolveComposeMaster(opts: ComposeSourceOptionsV1 = {}): P
         ? 'The design system has no slide master, so the neutral master is used.'
         : 'The design system in use is not the content profile\'s own, so its catalog master does not apply and the neutral master is used. Pass --master=<masters.json> for another.',
   });
-  return { master: neutralSlideMaster(), origin: 'neutral', doc: system.doc, brief, notes };
+  const docLogos = logosFromDoc();
+  return { master: neutralSlideMaster(), origin: 'neutral', ...(docLogos ? { logos: docLogos } : {}), doc: system.doc, brief, notes };
 }
 
 function tokenResolver(doc: unknown): (path: string) => string | undefined {

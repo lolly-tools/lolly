@@ -152,7 +152,7 @@
 .lc-rule {
   width: 11cqmin;
   height: 0.9cqmin;
-  border-radius: min(var(--brand-radius, 0.45cqmin), 0.45cqmin);
+  border-radius: min(var(--lc-radius, var(--brand-radius, 0.45cqmin)), 0.45cqmin);
   background: var(--lc-accent, #1f5f52);
   flex: 0 0 auto;
 }
@@ -165,18 +165,23 @@
   overflow: hidden;
 }
 
-/* The active brand's lockup, when the brand ships one, sitting at the foot of
-   the text column. */
-.lc-lockup { margin-top: auto; padding-top: 2cqmin; }
-
+/* The active brand's lockup, scaled from the canvas short side with the
+   design system's minimum size floor (Plan 378 D6a). */
 .lc-logo {
   display: block;
   width: auto;
-  max-width: 44%;
-  max-height: 6cqmin;
+  height: var(--lc-logo-h, 48px);
+  max-width: 55%;
   object-fit: contain;
   object-position: left center;
+  flex: 0 0 auto;
 }
+
+/* Restraint mode (Plan 378 D8a): remove decorative rule and roundings. */
+.lc-card[data-ornament="plain"] { --lc-radius: 0px; --brand-radius: 0px; }
+.lc-card[data-ornament="plain"] .lc-rule { display: none; }
+.lc-card[data-ornament="plain"] .lc-favicon,
+.lc-card[data-ornament="plain"] .lc-media { border-radius: 0; box-shadow: none; }
 
 .lc-error {
   padding: 6cqmin;
@@ -214,8 +219,8 @@
 
 .lc-heading { font-family: var(--font-display, var(--font-brand, system-ui, sans-serif)); }
 
-/* Portrait ratios stack split layouts so copy never crushes into a narrow slit. */
-@container (max-aspect-ratio: 4 / 5) {
+/* Square and portrait ratios stack split layouts so copy never crushes into a narrow slit. */
+@container (max-aspect-ratio: 1 / 1) {
   .lc-split,
   .lc-card[data-layout="split"] { flex-direction: column; }
   .lc-split .lc-media,

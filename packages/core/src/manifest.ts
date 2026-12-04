@@ -144,6 +144,8 @@ export interface InputSpec {
   pattern?: string;
   rows?: number;
   placeholder?: string;
+  /** Marks the default as illustrative sample copy (Plan 378 D9a). */
+  sample?: boolean;
   // number
   min?: number;
   max?: number;

@@ -24,11 +24,12 @@
       "id": "body",
       "label": "Brief",
       "type": "longtext",
+      "sample": true,
       "maxLength": 6000,
       "help": "Markdown. A first line in bold, or a # heading, is the title; parts after a · become the details beneath the title. Each \"- **Label:** text\" point, or each ## heading with its paragraph, becomes a labelled point. A closing \"**Not confirmed:**\", \"**Sources:**\" or \"**Note:**\" paragraph is set small at the foot.",
       "default": "**Alex Morgan** · Head of IT · Example Council\n\n- **In the news:** The council opened a tender for its data centre move on 14 October.\n- **Signal:** Downloaded the migration guide twice this month and asked for pricing.\n- **Account:** A customer since 2021, with 340 subscriptions and a renewal due in March.\n- **Support:** Two cases this year, both closed within a day.\n- **Watch out:** A competitor won the storage project in June.\n- **Next step:** Offer thirty minutes on the migration plan before the tender closes.\n\n**Not confirmed:** Who signs off the tender."
     },
-    { "id": "subheading", "label": "Label", "type": "text", "default": "Brief", "maxLength": 40, "help": "The small label above the title." },
+    { "id": "subheading", "label": "Label", "type": "text", "sample": true, "default": "Brief", "maxLength": 40, "help": "The small label above the title." },
     {
       "id": "orientation",
       "display": "segmented",
@@ -83,6 +84,18 @@
         {"value": "stack", "label": "Reading list"},
         {"value": "cards", "label": "Cards"}
       ],
+      "section": "Treatment"
+    },
+    {
+      "id": "ornament",
+      "label": "Ornament",
+      "type": "select",
+      "default": "standard",
+      "options": [
+        {"value": "standard", "label": "Standard"},
+        {"value": "plain", "label": "Plain"}
+      ],
+      "help": "Plain removes decorative bars, rules and rounded corners.",
       "section": "Treatment"
     },
     {

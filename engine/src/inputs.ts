@@ -256,6 +256,8 @@ export interface InputSpec {
   minLength?: number;
   pattern?: string;
   rows?: number;
+  /** Marks the default as illustrative sample copy (Plan 378 D9a). */
+  sample?: boolean;
   // number
   min?: number;
   max?: number;
@@ -491,17 +493,32 @@ export function syntheticInputs(manifest: InputManifest): InputSpec[] {
  * @param opts.initial  initial values (from saved state or URL)
  * @param opts.defaults  validated design-system defaults, below profile and initial values
  */
+const CONTENT_INPUT_TYPES = new Set<InputType>([
+  'text', 'longtext', 'url', 'table', 'blocks', 'asset', 'file', 'date', 'datetime-local',
+]);
+
 export function buildInputModel(
   manifest: InputManifest,
   { profile = {}, initial = {}, defaults = {} }: { profile?: ProfileValues; initial?: Record<string, InputValue>; defaults?: Record<string, InputValue> } = {},
 ): InputModelItem[] {
   const declared = manifest.inputs ?? [];
   const synthetic = syntheticInputs(manifest);
+  const hasExplicitContent = declared.some(
+    input => Object.hasOwn(initial, input.id) && initial[input.id] !== undefined && CONTENT_INPUT_TYPES.has(input.type),
+  );
 
   return [...declared, ...synthetic].map(input => {
     const useDefault = !Object.hasOwn(initial, input.id) && Object.hasOwn(defaults, input.id)
       && !(input.bindToProfile && profile[input.bindToProfile] !== undefined);
-    let value = resolveInitialValue(input, profile, useDefault ? { ...initial, [input.id]: defaults[input.id]! } : initial);
+    const blankSample = hasExplicitContent
+      && input.sample === true
+      && (input.type === 'text' || input.type === 'longtext')
+      && !Object.hasOwn(initial, input.id)
+      && !useDefault
+      && !(input.bindToProfile && profile[input.bindToProfile] !== undefined);
+    let value = blankSample
+      ? ''
+      : resolveInitialValue(input, profile, useDefault ? { ...initial, [input.id]: defaults[input.id]! } : initial);
     if (input.type === 'color' || input.type === 'blocks') {
       const fallback = defaultForType(input.type);
       const base = { ...input, value: fallback, isDirty: false, control: pickControl(input) };

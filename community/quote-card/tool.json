@@ -4,7 +4,7 @@
   "description": "A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design.",
   "a11yLabel": "Quotation{{#if name}} from {{name}}{{/if}}: {{quote}}",
   "version": "1.2.0",
-  "engineVersion": "^1.0.0",
+  "engineVersion": "^1.293.0",
   "status": "community",
   "category": "everyone",
   "tags": [
@@ -73,12 +73,14 @@
       "id": "name",
       "label": "Name",
       "type": "text",
+      "sample": true,
       "default": "Maya Lindqvist"
     },
     {
       "id": "role",
       "label": "Role",
       "type": "text",
+      "sample": true,
       "default": "Head of Product, Northline Studio"
     },
     {
@@ -116,6 +118,29 @@
       "type": "boolean",
       "default": false,
       "help": "Include the active design system’s logo, using a version suited to the background."
+    },
+    {
+      "id": "logoSize",
+      "label": "Logo size",
+      "type": "select",
+      "default": "standard",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "standard", "label": "Standard" },
+        { "value": "large", "label": "Large" }
+      ],
+      "help": "Scales with the canvas short side and stays above the design system minimum."
+    },
+    {
+      "id": "ornament",
+      "label": "Ornament",
+      "type": "select",
+      "default": "standard",
+      "options": [
+        { "value": "standard", "label": "Standard" },
+        { "value": "plain", "label": "Plain" }
+      ],
+      "help": "Plain removes decorative quotation marks, rules and rounded corners."
     },
     {
       "id": "layout",

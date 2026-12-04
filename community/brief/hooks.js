@@ -138,10 +138,29 @@ function scaleFor(chars) {
   return 0.66;
 }
 
-function compute(v) {
+async function resolveBrandRadius(ornament) {
+  if (ornament === 'plain') return '0px';
+  try {
+    if (host && host.tokens && typeof host.tokens.resolve === 'function') {
+      var refs = ['{shape.radius}', '{shape.radius.md}', '{shape.radius.sm}'];
+      for (var i = 0; i < refs.length; i++) {
+        var v = await host.tokens.resolve(refs[i]);
+        if (typeof v === 'number' && isFinite(v) && v >= 0) return v + 'px';
+        if (typeof v === 'string' && v.trim() && v.indexOf('{') === -1) return v.trim();
+        if (v && typeof v === 'object' && typeof v.value === 'number' && isFinite(v.value)) {
+          return v.value + (typeof v.unit === 'string' ? v.unit : 'px');
+        }
+      }
+    }
+  } catch (_) { /* Keep CSS fallback when shape.radius is absent. */ }
+  return '';
+}
+
+async function compute(v) {
   var b = parse(v.body);
   var chars = b.intro.concat(b.points.map(function (p) { return p.label + ' ' + p.text; })).join(' ').length;
   var n = b.points.length;
+  var ornament = v.ornament === 'plain' ? 'plain' : 'standard';
   return {
     briefTitle: b.title,
     briefMeta: b.meta,
@@ -151,6 +170,8 @@ function compute(v) {
     hasNotes: b.notes.length > 0,
     scale: String(scaleFor(chars)),
     wideCols: String(n <= 3 ? Math.max(1, n) : n === 4 ? 2 : n <= 9 ? 3 : 4),
+    ornament: ornament,
+    brandRadius: await resolveBrandRadius(ornament),
   };
 }
 

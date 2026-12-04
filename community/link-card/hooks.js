@@ -30,6 +30,35 @@ function brandLogoWarning(missing) {
 }
 // === /lolly:shared brand-logo ===
 
+// === lolly:shared brand-logo-size - generated from community/_shared/brand-logo.js; edit there and run pnpm run sync:shared ===
+// Compute a readable brand logo height from the canvas short side and the active
+// design system's marks.default.minSize floor (or 24 px / 8 mm default floor, Plan 378 D6a).
+async function resolveBrandLogoSize(choice, shortSide, unit) {
+  var u = unit === 'mm' ? 'mm' : 'px';
+  var shares = { small: 0.055, standard: 0.08, large: 0.115 };
+  var share = shares[choice] || shares.standard;
+  var floor = u === 'mm' ? 8 : 24;
+  try {
+    if (host && host.tokens && typeof host.tokens.snapshot === 'function') {
+      var snap = await host.tokens.snapshot();
+      var doc = snap && snap.document;
+      var ext = doc && doc.$extensions && doc.$extensions['com.suse.lolly'];
+      var minSize = ext && ext.marks && ext.marks.default && ext.marks.default.minSize;
+      if (minSize && typeof minSize === 'object') {
+        if (u === 'mm' && typeof minSize.mm === 'number' && minSize.mm > 0) floor = Math.max(floor, minSize.mm);
+        else if (u === 'px') {
+          if (typeof minSize.px === 'number' && minSize.px > 0) floor = Math.max(floor, minSize.px);
+          else if (typeof minSize.mm === 'number' && minSize.mm > 0) floor = Math.max(floor, minSize.mm * 96 / 25.4);
+        }
+      }
+    }
+  } catch (_) { /* Fall back to the default floor when token metadata is unavailable. */ }
+  var side = typeof shortSide === 'number' && isFinite(shortSide) && shortSide > 0 ? shortSide : (u === 'mm' ? 100 : 600);
+  var value = Math.max(floor, Math.round(side * share * 10) / 10);
+  return { value: value, floor: floor, unit: u, css: value + u };
+}
+// === /lolly:shared brand-logo-size ===
+
 /* global host */
 /**
  * Link Card hooks.
@@ -195,20 +224,47 @@ function _clamp(v, lo, hi, dflt) {
 // The plans/148 framing recipe, as one style string: cover, pan with
 // object-position, zoom with a scale about the same point so the visible part
 // of the image is what the X / Y pair names at any zoom.
-function framingStyle(framing) {
+function framingStyle(framing, imageFit) {
   var f = framing && typeof framing === 'object' ? framing : {};
   var zoom = _clamp(f.zoom, 100, 400, 100);
   var x = _clamp(f.x, 0, 100, 50);
   var y = _clamp(f.y, 0, 100, 50);
-  return 'object-fit:cover;object-position:' + x + '% ' + y + '%;'
+  var fit = imageFit === 'contain' ? 'contain' : 'cover';
+  return 'object-fit:' + fit + ';object-position:' + x + '% ' + y + '%;'
     + 'transform:scale(calc(' + zoom + ' / 100));transform-origin:' + x + '% ' + y + '%';
 }
 
-async function _build(args) {
+async function resolveBrandRadius(ornament) {
+  if (ornament === 'plain') return '0px';
+  try {
+    if (host && host.tokens && typeof host.tokens.resolve === 'function') {
+      var refs = ['{shape.radius}', '{shape.radius.md}', '{shape.radius.sm}'];
+      for (var i = 0; i < refs.length; i++) {
+        var v = await host.tokens.resolve(refs[i]);
+        if (typeof v === 'number' && isFinite(v) && v >= 0) return v + 'px';
+        if (typeof v === 'string' && v.trim() && v.indexOf('{') === -1) return v.trim();
+        if (v && typeof v === 'object' && typeof v.value === 'number' && isFinite(v.value)) {
+          return v.value + (typeof v.unit === 'string' ? v.unit : 'px');
+        }
+      }
+    }
+  } catch (_) { /* Keep CSS fallback when shape.radius is absent. */ }
+  return '';
+}
+
+async function _build(args, canvasSize) {
   var layoutId = Object.prototype.hasOwnProperty.call(LAYOUTS, _str(args.layout))
     ? _str(args.layout)
     : DEFAULT_LAYOUT;
   var layout = LAYOUTS[layoutId];
+  var hasCustomCanvas = canvasSize && canvasSize.width > 0 && canvasSize.height > 0
+    && !(Math.round(canvasSize.width) === 1200 && Math.round(canvasSize.height) === 630 && layoutId !== DEFAULT_LAYOUT);
+  var cardW = hasCustomCanvas ? Math.round(canvasSize.width) : layout.w;
+  var cardH = hasCustomCanvas ? Math.round(canvasSize.height) : layout.h;
+  var layoutShape = hasCustomCanvas
+    ? (cardW / cardH <= 1.05 ? 'stack' : 'split')
+    : layout.shape;
+  var ornament = args.ornament === 'plain' ? 'plain' : 'standard';
 
   var ink = _hex(args.color, INK_FALLBACK);
   var card = _hex(args.background, CARD_FALLBACK);
@@ -231,12 +287,14 @@ async function _build(args) {
 
   var out = {
     layoutId: layoutId,
-    layoutShape: layout.shape,
-    isSplit: layout.shape === 'split',
-    isStack: layout.shape === 'stack',
-    cardW: layout.w,
-    cardH: layout.h,
+    layoutShape: layoutShape,
+    isSplit: layoutShape === 'split',
+    isStack: layoutShape === 'stack',
+    cardW: cardW,
+    cardH: cardH,
     cardUnit: layout.unit,
+    ornament: ornament,
+    brandRadius: await resolveBrandRadius(ornament),
 
     inkColor: ink,
     cardColor: transparentBg ? 'transparent' : card,
@@ -249,12 +307,12 @@ async function _build(args) {
     bodyText: _str(args.body),
     siteText: site,
     hostDisplay: shownHost,
-    // Neither typed in: the chip would be an empty pill, so it goes.
+    // Neither typed in: the chip text is omitted so no empty metadata block draws.
     hasChip: Boolean(site || shownHost),
     monogram: monogram(site, shownHost),
 
     hasThumb: hasThumb,
-    framingStyle: framingStyle(args.imageFraming),
+    framingStyle: framingStyle(args.imageFraming, args.imageFit),
     error: '',
 
     // The two halves of manifest.a11yLabel. They carry their fallbacks HERE
@@ -264,20 +322,23 @@ async function _build(args) {
     headingLabel: _str(args.heading) || 'an untitled page',
   };
 
-  var wantLogo = args.brandLogo !== false && out.hasChip;
+  var wantLogo = args.brandLogo !== false;
   out.logoUrl = wantLogo ? await brandLogoUrl(_isDark(card)) : '';
   out._logoWarning = brandLogoWarning(wantLogo && !out.logoUrl);
   out.hasLogo = Boolean(out.logoUrl);
+  out.hasHeader = Boolean(out.hasLogo || out.hasChip);
+  var logoMetric = await resolveBrandLogoSize(args.logoSize || 'standard', Math.min(cardW, cardH), 'px');
+  out.logoHeight = logoMetric.css;
   return out;
 }
 
-async function compute(args) {
+async function compute(args, canvasSize) {
 
   var result;
   try {
-    result = await _build(args);
+    result = await _build(args, canvasSize);
   } catch (err) {
-    result = await _build({}).catch(function () { return {}; });
+    result = await _build({}, canvasSize).catch(function () { return {}; });
     result.error = 'Could not lay this card out. Check the inputs and try again.';
   }
   return result;
@@ -287,19 +348,19 @@ function _args(model) {
   return Object.fromEntries(model.map(function (i) { return [i.id, i.value]; }));
 }
 
-function onInit({ model }) {
-  return surfaceRender(model);
+function onInit({ model, canvasSize }) {
+  return surfaceRender(model, canvasSize);
 }
 
-function onInput({ model }) {
-  return surfaceRender(model);
+function onInput({ model, canvasSize }) {
+  return surfaceRender(model, canvasSize);
 }
 
-async function surfaceRender(model) {
+async function surfaceRender(model, canvasSize) {
   var values = _args(model);
   var palette = await toolSurface(values, {"ink": "color"}, model);
   values = Object.assign({}, values, { background: palette.surfacePaper, color: palette.surfaceInk, _surfacePaper: palette.surfacePaper, _surfaceInk: palette.surfaceInk });
-  var result = await compute(values);
+  var result = await compute(values, canvasSize);
   if (palette.surfaceAccentText) {
     Object.assign(result, { inkColor: palette.surfaceInk, cardColor: palette.surfaceGround, accentColor: palette.surfaceAccent, accentInk: palette.surfaceOnAccent, mutedColor: palette.surfaceMuted, ruleColor: palette.surfaceEdge });
   }

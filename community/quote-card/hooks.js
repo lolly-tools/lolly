@@ -59,6 +59,35 @@ function brandLogoWarning(missing) {
 }
 // === /lolly:shared brand-logo ===
 
+// === lolly:shared brand-logo-size - generated from community/_shared/brand-logo.js; edit there and run pnpm run sync:shared ===
+// Compute a readable brand logo height from the canvas short side and the active
+// design system's marks.default.minSize floor (or 24 px / 8 mm default floor, Plan 378 D6a).
+async function resolveBrandLogoSize(choice, shortSide, unit) {
+  var u = unit === 'mm' ? 'mm' : 'px';
+  var shares = { small: 0.055, standard: 0.08, large: 0.115 };
+  var share = shares[choice] || shares.standard;
+  var floor = u === 'mm' ? 8 : 24;
+  try {
+    if (host && host.tokens && typeof host.tokens.snapshot === 'function') {
+      var snap = await host.tokens.snapshot();
+      var doc = snap && snap.document;
+      var ext = doc && doc.$extensions && doc.$extensions['com.suse.lolly'];
+      var minSize = ext && ext.marks && ext.marks.default && ext.marks.default.minSize;
+      if (minSize && typeof minSize === 'object') {
+        if (u === 'mm' && typeof minSize.mm === 'number' && minSize.mm > 0) floor = Math.max(floor, minSize.mm);
+        else if (u === 'px') {
+          if (typeof minSize.px === 'number' && minSize.px > 0) floor = Math.max(floor, minSize.px);
+          else if (typeof minSize.mm === 'number' && minSize.mm > 0) floor = Math.max(floor, minSize.mm * 96 / 25.4);
+        }
+      }
+    }
+  } catch (_) { /* Fall back to the default floor when token metadata is unavailable. */ }
+  var side = typeof shortSide === 'number' && isFinite(shortSide) && shortSide > 0 ? shortSide : (u === 'mm' ? 100 : 600);
+  var value = Math.max(floor, Math.round(side * share * 10) / 10);
+  return { value: value, floor: floor, unit: u, css: value + u };
+}
+// === /lolly:shared brand-logo-size ===
+
 const GROUNDS = { lead: 1, ink: 1, paper: 1 };
 const MOTIONS = { none: 1, word: 1, line: 1, sweep: 1, draw: 1 };
 // How far a layout may grow its type to fill the frame. The two original layouts
@@ -380,13 +409,14 @@ function holdMs(words) {
   return Math.round(Math.min(12000, Math.max(2000, (words / 4) * 1000)));
 }
 
-async function compute(model) {
+async function compute(model, canvasSize) {
   const v = inputs(model);
   const quote = clean(v.quote);
   const phrase = clean(v.phrase);
   const layout = String(v.layout || 'beside');
   const ground = own(GROUNDS, v.ground) ? v.ground : 'lead';
   const motion = own(MOTIONS, v.motion) ? v.motion : 'none';
+  const plain = v.ornament === 'plain';
   const isNew = own(GROW, layout);
   const marker = layout === 'marker';
   const wantsSplit = (motion === 'word' || motion === 'line') && !mixedDirection(quote);
@@ -395,18 +425,36 @@ async function compute(model) {
   const moving = motion !== 'none';
   const theme = (isNew || moving || phrase || v.brandLogo) ? await readTheme() : null;
   let logo = null;
+  let logoStyle = '';
   if (v.brandLogo && theme) {
     const bg = ground === 'lead' ? theme.lead : ground === 'ink' ? theme.text : theme.surface;
     if (bg) logo = await resolveBrandLogo(luminance(bg) < 0.179, ground === 'lead');
+    if (logo) {
+      const shortSide = canvasSize && canvasSize.width > 0 && canvasSize.height > 0
+        ? Math.min(canvasSize.width, canvasSize.height)
+        : 1200;
+      const metric = await resolveBrandLogoSize(v.logoSize || 'standard', shortSide, 'px');
+      logoStyle = '--qc-logo-h:' + metric.css;
+    }
   }
   brandLogoWarning(v.brandLogo && !logo);
 
-  const classes = [isNew && RTL_RE.test(quote) ? 'qc-rtl' : '', findPhrase(quote, phrase) && !marker ? 'qc-emphasis' : ''].filter(Boolean).join(' ');
+  const classes = [
+    isNew && RTL_RE.test(quote) ? 'qc-rtl' : '',
+    findPhrase(quote, phrase) && !marker ? 'qc-emphasis' : '',
+    plain ? 'qc-plain' : '',
+  ].filter(Boolean).join(' ');
 
   const words = wordCount(quote);
   const unitMs = theme?.unitMs || UNIT_MS;
   const blockMs = theme?.blockMs || BLOCK_MS;
   const stagger = built.units ? Math.min(STAGGER_MS, Math.floor(MAX_DEAL_MS / built.units)) : 0;
+  const styleParts = [];
+  if ((isNew || phrase) && theme) {
+    const pv = paletteVars(ground, theme, !isNew);
+    if (pv) styleParts.push(pv);
+  }
+  if (logoStyle) styleParts.push(logoStyle);
 
   return {
     quoteHtml: built.html,
@@ -416,11 +464,11 @@ async function compute(model) {
     linkHtml: src.linkHtml,
     linkClass: RTL_RE.test(quote) && layout !== 'centred' ? ' qc-link-end' : '',
     qcClass: classes,
-    qcStyle: (isNew || phrase) && theme ? paletteVars(ground, theme, !isNew) : '',
+    qcStyle: styleParts.join(';'),
     qcGrow: GROW[layout] || 0,
-    qcGlyph: layout === 'glyph' ? (RTL_RE.test(quote) ? '”' : '“') : '',
-    qcRules: layout === 'pull',
-    qcHideMark: isNew,
+    qcGlyph: !plain && layout === 'glyph' ? (RTL_RE.test(quote) ? '”' : '“') : '',
+    qcRules: !plain && layout === 'pull',
+    qcHideMark: isNew || plain,
     hasMotion: moving,
     playLabel: PLAY_LABEL,
     // The clip's length before layout says how many lines there are. The script
@@ -438,10 +486,10 @@ async function compute(model) {
 }
 
 function onInit(ctx) {
-  return compute(ctx.model);
+  return compute(ctx.model, ctx.canvasSize);
 }
 
 function onInput(ctx) {
   if (ctx.id === '__tokens') _theme = null;
-  return compute(ctx.model);
+  return compute(ctx.model, ctx.canvasSize);
 }

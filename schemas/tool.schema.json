@@ -1835,6 +1835,10 @@
                 "type": "string",
                 "description": "Regex."
               },
+              "sample": {
+                "type": "boolean",
+                "description": "Marks the default as illustrative sample copy (Plan 378 D9a). When a run supplies at least one content input, unset sample inputs start empty instead of printing placeholder text."
+              },
               "display": {
                 "type": "string",
                 "enum": [
@@ -1862,6 +1866,10 @@
               },
               "rows": {
                 "type": "integer"
+              },
+              "sample": {
+                "type": "boolean",
+                "description": "Marks the default as illustrative sample copy (Plan 378 D9a). When a run supplies at least one content input, unset sample inputs start empty instead of printing placeholder text."
               }
             }
           }

@@ -25,6 +25,7 @@
     },
     "width": 1200,
     "height": 630,
+    "followsCanvasSize": true,
     "formats": ["png", "jpg", "webp", "svg", "penpot", "pdf", "avif", "tiff", "mp4", "webm", "gif", "html"],
     "actions": ["copy", "download", "save"],
     "filenameFrom": ["siteName", "heading"],
@@ -44,6 +45,18 @@
       "help": "Use a logo from the active design system. Turn off to leave the logo out."
     },
     {
+      "id": "logoSize",
+      "label": "Logo size",
+      "type": "select",
+      "default": "standard",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "standard", "label": "Standard" },
+        { "value": "large", "label": "Large" }
+      ],
+      "help": "Scales with the canvas short side and stays above the design system minimum."
+    },
+    {
       "id": "url",
       "label": "Link",
       "type": "url",
@@ -55,6 +68,7 @@
       "id": "heading",
       "label": "Title",
       "type": "text",
+      "sample": true,
       "default": "Quiet interfaces do more with less",
       "help": "The page title. Nothing here fetches the page, so type it in."
     },
@@ -62,6 +76,7 @@
       "id": "body",
       "label": "Description",
       "type": "longtext",
+      "sample": true,
       "default": "A field note on restraint - fewer controls, clearer defaults, and what happens when a product stops shouting.",
       "help": "The line under the title. Two lines is the most that reads well at thumbnail size."
     },
@@ -69,8 +84,9 @@
       "id": "siteName",
       "label": "Site name",
       "type": "text",
+      "sample": true,
       "default": "Atlas Field",
-      "help": "Printed in the chip beside the address. Its first letter is the monogram on the chip."
+      "help": "Printed beside the address."
     },
     {
       "id": "image",
@@ -78,7 +94,20 @@
       "type": "asset",
       "assetType": "image",
       "allowUpload": true,
-      "help": "Drop in a picture, or paste a Lolly URL Screenshot link to grab the page itself. Leave it empty and the card prints a monogram panel."
+      "help": "Drop in a picture, or paste a Lolly URL Screenshot link to grab the page itself. Leave empty and the card prints a monogram panel."
+    },
+    {
+      "id": "imageFit",
+      "label": "Fit",
+      "type": "select",
+      "attachTo": "image",
+      "display": "icon-toggle",
+      "default": "cover",
+      "options": [
+        { "value": "cover", "label": "Fill" },
+        { "value": "contain", "label": "Fit" }
+      ],
+      "help": "Fill crops the thumbnail to the panel; Fit shows the whole picture without cropping."
     },
     {
       "id": "imageFraming",
@@ -184,6 +213,18 @@
         {"value": "stack", "label": "Picture above"},
         {"value": "text", "label": "Words only"}
       ],
+      "section": "Treatment"
+    },
+    {
+      "id": "ornament",
+      "label": "Ornament",
+      "type": "select",
+      "default": "standard",
+      "options": [
+        {"value": "standard", "label": "Standard"},
+        {"value": "plain", "label": "Plain"}
+      ],
+      "help": "Plain removes decorative rules and rounds, keeping only the content and brand logo.",
       "section": "Treatment"
     },
     {

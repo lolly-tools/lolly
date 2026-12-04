@@ -63,17 +63,10 @@ var SIZES = { wide: [1280, 720], classic: [1280, 960], square: [1080, 1080], sto
 // bar, hero backgrounds, card wells, arrow bullets). A pack that exposes named
 // brand colours (color.brand.*, color.ramp.*) gets them verbatim; any other pack
 // derives the tints from its own primary/secondary so nothing off-brand leaks in.
-function mixHex(a, b, t) {
-  var pa = hexToRgb(a), pb = hexToRgb(b);
-  if (!pa || !pb) return a;
-  function ch(i) { return Math.round(pa[i] + (pb[i] - pa[i]) * t); }
-  function h2(v) { v = Math.max(0, Math.min(255, v)).toString(16); return v.length < 2 ? '0' + v : v; }
-  return '#' + h2(ch(0)) + h2(ch(1)) + h2(ch(2));
-}
 async function readBrandTheme() {
   var T = {
     // legacy keys (accent-override plumbing + pptxTheme read these)
-    primary: '#0c322c', accent: '#30ba78', dark: '#0c322c', light: '#ffffff',
+    primary: '#0c322c', accent: '#30ba78', dark: '#0c322c', light: '#ffffff', onDark: '#ffffff',
     // template palette
     ink: '#0c322c', green: '#30ba78', mint: '#90ebcd', blue: '#2453ff', orange: '#fe7c3f',
     card: '#efefef', edge: '#dcdbdc', paleA: '#eafaf8', paleB: '#c0efde', pine2: '#01564a',
@@ -92,30 +85,30 @@ async function readBrandTheme() {
       T.light = pick(['color.semantic.surface'], T.light);
       T.ink = pick(['color.semantic.text', 'color.semantic.primary'], T.ink);
       T.dark = T.ink;
+      T.onDark = pick(['color.semantic.on-primary', 'color.semantic.surface'], T.light);
       T.green = T.accent;
-      T.edge = pick(['color.semantic.edge'], T.edge);
-      // Named brand hues; note which were REAL so the rest can derive on-brand.
+      T.edge = pick(['color.semantic.edge'], T.ink);
+      // Named brand hues; when absent, map directly to palette roles instead of blending (Plan 378 M6).
       var named = {
         mint: ['color.brand.mint'], blue: ['color.brand.waterhole'], orange: ['color.brand.persimmon'],
-        card: ['color.brand.fog'], pine2: ['color.ramp.pine.2'], paleA: ['color.ramp.pine.8'],
+        card: ['color.brand.fog', 'color.semantic.surface-alt'], pine2: ['color.ramp.pine.2'], paleA: ['color.ramp.pine.8'],
         paleB: ['color.ramp.jungle.7'], step1: ['color.ramp.jungle.5'], step2: ['color.ramp.jungle.6'], step3: ['color.ramp.jungle.7'],
       };
       var found = {};
       for (var key in named) { var v = pick(named[key], ''); if (v) { T[key] = v; found[key] = 1; } }
       var branded = found.mint || found.blue || found.orange;
       if (!branded) {
-        // Two-colour brand: tint the design out of primary + secondary.
-        T.mint = mixHex(T.green, '#ffffff', 0.6);
+        T.mint = T.green;
         T.blue = T.primary;
-        T.orange = mixHex(T.green, T.ink, 0.45);
+        T.orange = T.primary;
       }
-      if (!found.card) T.card = '#efefef';
-      if (!found.pine2) T.pine2 = mixHex(T.ink, T.green, 0.28);
-      if (!found.paleA) T.paleA = mixHex(T.green, '#ffffff', 0.92);
-      if (!found.paleB) T.paleB = mixHex(T.green, '#ffffff', 0.72);
-      if (!found.step1) T.step1 = mixHex(T.green, '#ffffff', 0.16);
-      if (!found.step2) T.step2 = mixHex(T.green, '#ffffff', 0.45);
-      if (!found.step3) T.step3 = mixHex(T.green, '#ffffff', 0.72);
+      if (!found.card) T.card = T.light;
+      if (!found.pine2) T.pine2 = T.primary;
+      if (!found.paleA) T.paleA = T.light;
+      if (!found.paleB) T.paleB = T.light;
+      if (!found.step1) T.step1 = T.green;
+      if (!found.step2) T.step2 = T.primary;
+      if (!found.step3) T.step3 = T.light;
     }
     if (host.tokens.resolve) {
       var valid = function (v) { return typeof v === 'string' && v && v.indexOf('{') !== 0; };
@@ -469,7 +462,7 @@ function addChrome(els, bg, sc, ctx, W, H, T, opts) {
   if (!ctx) return;
   opts = opts || {};
   var darkBg = bgIsDark(bg);
-  var ink = darkBg ? '#ffffff' : T.ink;
+  var ink = darkBg ? T.onDark : T.ink;
   if (!opts.hero && !opts.cover) {
     for (var b = 0; b < BAR_SEGS.length; b++) {
       var seg = BAR_SEGS[b];
@@ -552,9 +545,9 @@ function layoutSlide(sc, W, H, T, ctx) {
   if (sc.layout === 'title') {
     // Cover (template TITLE_1_2): dark gradient, title and subtitle in white for contrast on any brand.
     bg = { grad: { stops: [{ pos: 0, color: T.ink }, { pos: 1, color: T.pine2 }], angle: 90 } };
-    els.push(textEl(M, py(0.22), px(0.723), py(0.399), [{ runs: runsOf(sc.title, 52, '#ffffff', T.font) }], 'b'));
+    els.push(textEl(M, py(0.22), px(0.723), py(0.399), [{ runs: runsOf(sc.title, 52, T.onDark, T.font) }], 'b'));
     bindPh(els, 'ctrTitle');
-    if (sc.subtitle) { els.push(textEl(M, py(0.646), px(0.932), py(0.154), [{ runs: runsOf(sc.subtitle, 20, '#ffffff', T.font) }], 't')); bindPh(els, 'subTitle', 1); }
+    if (sc.subtitle) { els.push(textEl(M, py(0.646), px(0.932), py(0.154), [{ runs: runsOf(sc.subtitle, 20, T.onDark, T.font) }], 't')); bindPh(els, 'subTitle', 1); }
     chrome = { cover: 1 };
   } else if (sc.layout === 'section') {
     // Green hero (template MAIN_POINT_2): ink title left-middle, stripe cluster right.
@@ -578,7 +571,7 @@ function layoutSlide(sc, W, H, T, ctx) {
     // quote under the centred logo, green attribution. Big green quote glyph above.
     bg = { grad: { stops: [{ pos: 0, color: T.ink }, { pos: 1, color: T.pine2 }], angle: 180 } };
     els.push(textEl(px(0.2), py(0.2), px(0.6), py(0.14), [{ align: 'ctr', runs: runsOf('\u201c', 60, green, T.font, { bold: true }) }], 'b'));
-    els.push(textEl(px(0.14), py(0.34), px(0.72), py(0.34), [{ align: 'ctr', runs: runsOf(sc.title || sc.body, 30, '#ffffff', T.font) }], 'ctr'));
+    els.push(textEl(px(0.14), py(0.34), px(0.72), py(0.34), [{ align: 'ctr', runs: runsOf(sc.title || sc.body, 30, T.onDark, T.font) }], 'ctr'));
     bindPh(els, 'title');
     if (sc.subtitle) els.push(textEl(px(0.14), py(0.72), px(0.72), py(0.08), [{ align: 'ctr', runs: runsOf(sc.subtitle, 16, green, T.font, { bold: true }) }], 't'));
     chrome = { hero: 1, centerLogo: 1 };
@@ -595,8 +588,8 @@ function layoutSlide(sc, W, H, T, ctx) {
     if (sc.image) els.push({ t: 'image', x: 0, y: 0, w: W, h: H, src: sc.image, fit: 'cover' });
     else els.push({ t: 'rect', x: 0, y: 0, w: W, h: H, fill: T.ink });
     if (sc.title) {
-      els.push({ t: 'rect', x: 0, y: py(0.8), w: W, h: py(0.2), fill: 'rgba(12,50,44,0.72)' });
-      els.push(textEl(M, py(0.82), cw, py(0.14), [{ runs: runsOf(sc.title, 26, '#ffffff', T.font, { bold: true }) }], 'ctr'));
+      els.push({ t: 'rect', x: 0, y: py(0.8), w: W, h: py(0.2), fill: T.ink });
+      els.push(textEl(M, py(0.82), cw, py(0.14), [{ runs: runsOf(sc.title, 26, T.onDark, T.font, { bold: true }) }], 'ctr'));
       bindPh(els, 'title');
     }
     bg = T.ink;
@@ -604,9 +597,9 @@ function layoutSlide(sc, W, H, T, ctx) {
   } else if (sc.layout === 'split') {
     // Template TITLE_AND_BODY_1_1: pine panel left third (white title + body), visual right.
     els.push({ t: 'rect', x: 0, y: 0, w: px(0.3314), h: H, fill: T.ink });
-    els.push(textEl(M, py(0.0342), px(0.267), py(0.3144), [{ runs: runsOf(sc.title, 28, '#ffffff', T.font, { bold: true }) }], 'b'));
+    els.push(textEl(M, py(0.0342), px(0.267), py(0.3144), [{ runs: runsOf(sc.title, 28, T.onDark, T.font, { bold: true }) }], 'b'));
     bindPh(els, 'title');
-    var lparas = parseBody(sc.body, { sizePt: 15, color: '#ffffff', font: T.font, bulletColor: green });
+    var lparas = parseBody(sc.body, { sizePt: 15, color: T.onDark, font: T.font, bulletColor: green });
     if (sc.subtitle) lparas.unshift({ spaceAfterPt: 8, runs: runsOf(sc.subtitle, 15, green, T.font, { bold: true }) });
     els.push(textEl(M, py(0.3768), px(0.2792), py(0.4632), lparas, 't'));
     bindPh(els, 'body', 1);
@@ -682,7 +675,7 @@ function tableEl(x, y, w, h, tbl, accent, T) {
   var rows = [];
   if (tbl.headers) {
     // Template table style: pine-ink header band, white text.
-    rows.push({ cells: tbl.headers.map(function (c) { return { text: stripInlineMd(c), fill: T.ink, color: '#ffffff', bold: true, align: 'l' }; }) });
+    rows.push({ cells: tbl.headers.map(function (c) { return { text: stripInlineMd(c), fill: T.ink, color: T.onDark, bold: true, align: 'l' }; }) });
   }
   for (var r = 0; r < tbl.rows.length; r++) {
     var cells = [];
@@ -726,19 +719,19 @@ function galleryLayout(name, dark, T, logos, W, H, ctx) {
   var bg, ink, titleInk;
   if (name === 'TITLE') {
     bg = { grad: { stops: [{ pos: 0, color: T.ink }, { pos: 1, color: T.pine2 }], angle: 90 } };
-    ink = '#ffffff'; titleInk = '#ffffff';
+    ink = T.onDark; titleInk = T.onDark;
   } else if (name === 'SECTION_HEADER') {
     bg = dark ? { grad: { stops: [{ pos: 0, color: T.ink }, { pos: 1, color: T.pine2 }], angle: 180 } } : T.green;
-    ink = dark ? '#ffffff' : T.ink; titleInk = ink;
+    ink = dark ? T.onDark : T.ink; titleInk = ink;
   } else if (name === 'MAIN_POINT') {
     bg = dark ? { grad: { stops: [{ pos: 0, color: T.ink }, { pos: 1, color: T.pine2 }], angle: 180 } }
               : { grad: { stops: [{ pos: 0, color: T.paleA }, { pos: 1, color: T.paleB }], angle: 180 } };
-    ink = dark ? '#ffffff' : T.ink; titleInk = ink;
+    ink = dark ? T.onDark : T.ink; titleInk = ink;
   } else if (name === 'CAPTION_ONLY') {
-    bg = T.ink; ink = '#ffffff'; titleInk = '#ffffff';
+    bg = T.ink; ink = T.onDark; titleInk = T.onDark;
   } else {
     bg = dark ? T.ink : T.light;
-    ink = dark ? '#ffffff' : T.ink; titleInk = ink;
+    ink = dark ? T.onDark : T.ink; titleInk = ink;
   }
   var els = [], phs = [];
   var barDark = typeof bg !== 'string' || bgIsDark(bg);
@@ -776,8 +769,8 @@ function galleryLayout(name, dark, T, logos, W, H, ctx) {
   var titleStyle = { font: T.font, sizePt: 28, color: titleInk, align: 'l' };
   var bodyStyle = { font: T.font, sizePt: 18, color: ink, bullet: true };
   if (name === 'TITLE') {
-    ph('ctrTitle', null, M, 0.22, 0.723, 0.399, { font: T.font, sizePt: 52, color: '#ffffff' }, 'Presentation title', 'b');
-    ph('subTitle', 1, M, 0.646, 0.932, 0.154, { font: T.font, sizePt: 20, color: '#ffffff' }, 'Subtitle');
+    ph('ctrTitle', null, M, 0.22, 0.723, 0.399, { font: T.font, sizePt: 52, color: T.onDark }, 'Presentation title', 'b');
+    ph('subTitle', 1, M, 0.646, 0.932, 0.154, { font: T.font, sizePt: 20, color: T.onDark }, 'Subtitle');
   } else if (name === 'SECTION_HEADER' || name === 'MAIN_POINT') {
     if (name === 'SECTION_HEADER') addStripes(els, W, H, T, 1, dark);
     ph('title', null, 0.0533, 0.2537, 0.62, 0.6, { font: T.font, sizePt: 44, color: titleInk }, name === 'MAIN_POINT' ? 'One big statement' : 'Section header', 'ctr');
@@ -800,14 +793,14 @@ function galleryLayout(name, dark, T, logos, W, H, ctx) {
   } else if (name === 'SECTION_TITLE_AND_DESCRIPTION') {
     // The split design: pine panel left third, description right.
     els.push({ t: 'rect', x: 0, y: 0, w: px(0.3314), h: H, fill: T.ink });
-    ph('title', null, M, 0.0342, 0.267, 0.3144, { font: T.font, sizePt: 28, color: '#ffffff' }, 'Section title', 'b');
-    ph('body', 1, M, 0.3768, 0.2792, 0.4632, { font: T.font, sizePt: 15, color: '#ffffff' }, 'Description');
+    ph('title', null, M, 0.0342, 0.267, 0.3144, { font: T.font, sizePt: 28, color: T.onDark }, 'Section title', 'b');
+    ph('body', 1, M, 0.3768, 0.2792, 0.4632, { font: T.font, sizePt: 15, color: T.onDark }, 'Description');
   } else if (name === 'CAPTION_ONLY') {
-    ph('title', null, M, 0.8, 0.9318, 0.14, { font: T.font, sizePt: 26, color: '#ffffff' }, 'Caption');
+    ph('title', null, M, 0.8, 0.9318, 0.14, { font: T.font, sizePt: 26, color: T.onDark }, 'Caption');
   } else if (name === 'BIG_NUMBER') {
     pushStripes(els, NUM_STRIPES, W, H, T, 1, false);
     pushStripes(els, NUM_STRIPES, W, H, T, -1, false);
-    ph('title', null, 0.225, 0.255, 0.563, 0.382, { font: T.font, sizePt: 84, color: dark ? '#ffffff' : T.green, align: 'ctr' }, 'xx%', 'ctr');
+    ph('title', null, 0.225, 0.255, 0.563, 0.382, { font: T.font, sizePt: 84, color: dark ? T.onDark : T.green, align: 'ctr' }, 'xx%', 'ctr');
     ph('body', 1, 0.225, 0.618, 0.563, 0.131, { font: T.font, sizePt: 18, color: ink, align: 'ctr' }, 'What the number means');
   }
   return { name: dark ? name + '_DARK' : name, bg: bg, elements: els, placeholders: phs };
