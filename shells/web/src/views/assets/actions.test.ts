@@ -66,3 +66,31 @@ test('a saved tune offers the music generator in Open with, and a recorded file 
   assert.deepEqual(routeChoices(cat, [{ ...sound, format: 'lofi', meta: { lofi: { mood: 'nope', seed: 1 } } } as AssetRef]), []);
   assert.deepEqual(routeChoices(cat, [made, station]), []);
 });
+
+test('PDF, SVG, AI and PSD assets offer Open in Unpack and hand bytes + catalog id to utility handoff (plan 387 M2)', async () => {
+  const { routeChoices, openAssetInUnpack, unpackFormatOf } = await import('./actions.ts');
+  const { takePendingUtilityEntry } = await import('../../lib/utility-handoff.ts');
+  const pdf = { id: 'ext/library/brand-guide', type: 'document', format: 'pdf', source: 'remote', meta: { name: 'Brand Guide' } } as unknown as AssetRef;
+  const svg = { id: 'inst/marks/primary', type: 'vector', format: 'svg', source: 'library', meta: { name: 'Primary mark' } } as unknown as AssetRef;
+  const ai = { id: 'user/local/poster-ai', type: 'document', format: 'pdf', original: { url: '/a.ai', format: 'ai' } } as unknown as AssetRef;
+  const psd = { id: 'ext/dam/hero', type: 'raster', format: 'png', original: { url: '/h.psd', format: 'psd' } } as unknown as AssetRef;
+  for (const ref of [pdf, svg, ai, psd]) {
+    const routes = routeChoices(cat, [ref]);
+    assert.equal(routes.length, 1);
+    assert.equal(routes[0]!.id, 'unpack');
+    assert.equal(routes[0]!.label, 'Open in Unpack');
+    assert.equal(routes[0]!.hash, '#/unpack');
+  }
+  assert.equal(unpackFormatOf(photo), null);
+  assert.equal(unpackFormatOf(template), null);
+  assert.deepEqual(routeChoices(cat, [pdf, svg]), []);
+
+  const payload = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+  const host = { assets: { bytes: async () => payload } };
+  const file = await openAssetInUnpack(host as unknown as Parameters<typeof openAssetInUnpack>[0], svg);
+  assert.equal(file.name, 'Primary mark.svg');
+  const pending = takePendingUtilityEntry('unpack');
+  assert.ok(pending);
+  assert.equal(pending.file.name, 'Primary mark.svg');
+  assert.equal(pending.assetId, 'inst/marks/primary');
+});

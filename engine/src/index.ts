@@ -70,7 +70,7 @@ export {
 } from './design-map-psd.ts';
 export type { LiveDesignNode, PsdDesignMapOptions, PsdDesignMapResult, PsdMappedImage } from './design-map-psd.ts';
 export { resolveRender, renderWhenMatches, RENDER_WHEN_KEYS } from './render-when.ts';
-export { buildInputModel, summarizeInputs, CREDENTIAL_READABLE_TYPES, normalizeTableValue, deriveExportFilename, matchesShowIf, tokenRestoreRefsOf, DEFAULT_FILE_MAX_BYTES } from './inputs.ts';
+export { buildInputModel, summarizeInputs, CREDENTIAL_READABLE_TYPES, normalizeTableValue, deriveExportFilename, matchesShowIf, tokenRestoreRefsOf, DEFAULT_FILE_MAX_BYTES, resolveSelectOptionValue } from './inputs.ts';
 export type { TableValue, TableColumnEditor, ShowIf, InputWriteOptions } from './inputs.ts';
 // Input notices (v1.358): a hook result's `inputNotices` key, shown under the input by the shell.
 export { readInputNotices, sameInputNotices } from './inputs.ts';
@@ -155,8 +155,13 @@ export { canvasSizeOf } from './units.ts';
 export {
   frameRect, framingStyle, normalizeFraming, isNeutralFraming, isTilted,
   framingQuad, projectFramingPoint, minZoomForCover, FRAMING_PERSPECTIVE,
+  readAssetFocus, framingWithAssetFocus,
 } from './framing.ts';
-export type { Framing, FramingFit } from './framing.ts';
+export type { AssetFocus, Framing, FramingFit } from './framing.ts';
+export {
+  requiredPixels, renditionShortfallNotice, selectAssetRendition,
+} from './asset-rendition.ts';
+export type { AssetRendition, PlacedImageTarget, RenditionSelection } from './asset-rendition.ts';
 export {
   srgbIccProfile, pqBt2020IccProfile, iccProfileBytes, COLOR_PROFILES,
   rgbToCmyk, cmykCondition, CMYK_CONDITIONS, DEFAULT_CMYK_CONDITION,
@@ -1129,8 +1134,8 @@ export type { DesignHouseRuleKind, DesignHouseRuleOpts, DesignHouseRuleResult, H
 export { creationFeedback, creationFeedbackDelta, designVisibleText, designWritingScore, CREATION_FEEDBACK_FORMAT, CREATION_FEEDBACK_VERSION, CREATION_FEEDBACK_TEXT_LIMIT } from './creation-feedback.ts';
 export type { CreationFeedbackDeltaV1, CreationFeedbackHouseRules, CreationFeedbackOpts, CreationFeedbackPhrase, CreationFeedbackReportV1, CreationFeedbackSignal, CreationFeedbackWriting, DesignTextSegment, DesignVisibleText, DesignVisibleTextOpts } from './creation-feedback.ts';
 // One finding shape for every Design checker, and fidelity to a source inventory (plan 291 W1).
-export { checkFindingFromDesign, checkFindingFromMounted, checkFindingFromBrand, checkFindingFromHouseRule, checkFindingsFromHouseRules, checkFindingFromUnknownHouseRule, checkFindingsFromForensic, checkFindingFromWritingScore, WRITING_SCORE_CODE, verifyDesignDocument, designLayerLookup, mountedFindingMessage, brandFindingMessage, forensicFindingMessage } from './design-check.ts';
-export type { DesignLayerPlace, MountedDesignFindingInput, HouseRuleFindingInput, ForensicMapOptions, DesignVerifyOptions, DesignVerifyResult } from './design-check.ts';
+export { checkFindingFromDesign, checkFindingFromMounted, checkFindingFromBrand, checkFindingFromHouseRule, checkFindingsFromHouseRules, checkFindingFromUnknownHouseRule, checkFindingsFromForensic, checkFindingFromWritingScore, WRITING_SCORE_CODE, verifyDesignDocument, checkImageRenditionFindings, designLayerLookup, mountedFindingMessage, brandFindingMessage, forensicFindingMessage } from './design-check.ts';
+export type { DesignLayerPlace, MountedDesignFindingInput, HouseRuleFindingInput, ForensicMapOptions, DesignVerifyOptions, DesignVerifyResult, PlacedImageCheckInput } from './design-check.ts';
 export { checkFidelity, normaliseFidelityText, FIDELITY_IGNORED_CLASSES, FIDELITY_IGNORED_ROLES, FIDELITY_EDIT_SIMILARITY } from './check-fidelity.ts';
 export { parseFidelityEdits, FIDELITY_MAX_SOURCE_STRINGS, FIDELITY_MAX_RESULT_LINES, FIDELITY_MAX_EDITS } from './check-fidelity.ts';
 export type { CheckFidelityOptions, CheckFidelityResult } from './check-fidelity.ts';

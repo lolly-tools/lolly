@@ -14,16 +14,15 @@
  */
 import type { EncodePick } from './video-encode-core.ts';
 
-/** The video ladder: mp4 (AV1→H.264 High→Main) and webm (AV1→VP9→VP8). AV1 leads
- *  both where the browser encodes it (WP-B) - same visual quality at ~40% of the
- *  bytes, verified deterministic + luma-faithful on the browser tier - falling back
- *  to the universally-decodable H.264 / VP9 where AV1 encode is absent. HEVC is
- *  deliberately NOT in the default ladder (browsers frequently cannot DECODE hvc1),
- *  it is an explicit codec choice only. */
+/** The video ladder: mp4 (H.264 High→Main→AV1) and webm (AV1→VP9→VP8). H.264 leads
+ *  MP4 by default for broad playback compatibility (plan 378 D11a / A12), with AV1
+ *  available as a stated codec choice (smaller files) and as fallback if H.264
+ *  encode is absent. HEVC is deliberately NOT in the default ladder (browsers
+ *  frequently cannot DECODE hvc1); it is an explicit codec choice only. */
 const MP4_LADDER: readonly EncodePick[] = [
-  { container: 'mp4', codec: 'av01.0.08M.08', muxCodec: 'av1' },   // AV1 Main profile 0, 8-bit
   { container: 'mp4', codec: 'avc1.640033', muxCodec: 'avc' },   // H.264 High L5.1
   { container: 'mp4', codec: 'avc1.4d0033', muxCodec: 'avc' },   // H.264 Main L5.1
+  { container: 'mp4', codec: 'av01.0.08M.08', muxCodec: 'av1' },   // AV1 Main profile 0, 8-bit
 ];
 const WEBM_LADDER: readonly EncodePick[] = [
   { container: 'webm', codec: 'av01.0.08M.08', muxCodec: 'V_AV1' },   // AV1 Main profile 0, 8-bit
@@ -88,7 +87,7 @@ function explicitPick(codec: string, container: 'mp4' | 'webm'): EncodePick | nu
 
 /**
  * First encodable video codec for `width×height@fps`/`bitrate`, honouring the
- * caller's container preference (mp4 tries AV1→H.264 first, webm tries AV1→VP9/VP8
+ * caller's container preference (mp4 tries H.264→AV1 first, webm tries AV1→VP9/VP8
  * first). An explicit `forceCodec` (the pro-settings picker) is tried first in the
  * preferred container, still `isConfigSupported`-gated so an unsupported explicit pick
  * quietly falls through to the auto ladder. Returns null when WebCodecs - or any codec

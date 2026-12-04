@@ -1144,6 +1144,11 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
           exportDefaults.durable)
             ? { durable: true }
             : {}),
+          // DRAFT stamp toggle on experimental tools (plan 378 D10a): on by default, off when unchecked.
+          ...(manifest.status === 'experimental' &&
+          el!.querySelector<HTMLInputElement>('[data-action="draft-mark"]')?.checked === false
+            ? { watermark: false }
+            : {}),
           // Normalize loudness: the select's target LKFS, absent when Off.
           ...((): { normalize?: number } => {
             const v = el!.querySelector<HTMLSelectElement>(

@@ -51,14 +51,18 @@ test('pickWebCodecsVideo: hdr=true falls through to the SDR ladder when no HDR c
   } finally { env.restore(); }
 });
 
-test('pickWebCodecsVideo: hdr omitted/false never probes an HDR codec (byte-identical pick)', async () => {
+test('pickWebCodecsVideo: hdr omitted/false never probes an HDR codec and leads MP4 with H.264 (plan 378 D11a)', async () => {
   const env = withVideoEncoder(() => true);
   const isHdrProbe = (c: string): boolean =>
     c === 'av01.0.08M.10' || c === 'vp09.02.10.10' || c.startsWith('hev1') || c.startsWith('hvc1');
   try {
     const omitted = await pickWebCodecsVideo('mp4', 1920, 1080, 30, 8_000_000);
-    assert.deepEqual(omitted, { container: 'mp4', codec: 'av01.0.08M.08', muxCodec: 'av1' });
+    assert.deepEqual(omitted, { container: 'mp4', codec: 'avc1.640033', muxCodec: 'avc' });
     assert.ok(!env.probed.some(isHdrProbe), 'no HDR codec probed when hdr is omitted');
+
+    env.probed.length = 0;
+    const explicitAv1 = await pickWebCodecsVideo('mp4', 1920, 1080, 30, 8_000_000, 'av01.0.08M.08');
+    assert.deepEqual(explicitAv1, { container: 'mp4', codec: 'av01.0.08M.08', muxCodec: 'av1' });
 
     env.probed.length = 0;
     const off = await pickWebCodecsVideo('webm', 1920, 1080, 30, 8_000_000, undefined, false);

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { takePendingUtility } from '../lib/utility-handoff.ts';
+import { takePendingUtilityEntry } from '../lib/utility-handoff.ts';
 /**
  * Unpack (#/unpack, alias #/pdf) - take a design file apart: the extraction surface.
  *
@@ -62,6 +62,8 @@ const MAX_BYTES = 120 * 1024 * 1024;
 
 interface Extracted {
   fileName: string;
+  /** Catalog asset id when opened from the organisation library (plan 387 M2). */
+  assetId?: string;
   /** Document title metadata when present, offered as a design-system name. */
   title?: string;
   pages: PageText[];
@@ -656,7 +658,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     out.innerHTML = `<p class="pdfx-error">${escape(message)}</p>`;
   }
 
-  async function open(file: File): Promise<void> {
+  async function open(file: File, assetId?: string): Promise<void> {
     if (!active) return;
     const generation = ++readGeneration;
     const stale = (): boolean => !active || generation !== readGeneration;
@@ -788,7 +790,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     vectors.forEach((v, i) => { if (vectorKind(v) === 'mark') pickedMarks.add(i); });
     const pickedSwatches = new Set<number>(swatches.map((_, i) => i));
     current = {
-      fileName: file.name, title: handle.title, pages, pageCount: count, textSupported,
+      fileName: file.name, ...(assetId ? { assetId } : {}), title: handle.title, pages, pageCount: count, textSupported,
       truncated: Math.max(0, total - count), hidden, swatches, palette,
       fonts, images, imagesSkipped, imagesSkippedFilters, attachments, vectors, marks,
       pickedMarks, pickedSwatches, canEditSystem,
@@ -1119,6 +1121,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
       const result = await sendUnpackToStudio({
         host,
         fileName: x.fileName,
+        ...(x.assetId ? { assetId: x.assetId } : {}),
         title: x.title,
         vectors: x.vectors,
         swatches: x.swatches,
@@ -1343,7 +1346,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     else if (act === 'txt') download(host, joinPageText(current.pages, { markdown: false }), `${base}.txt`, 'text/plain');
     else if (act === 'clear') reset();
   });
-  const incoming = takePendingUtility('unpack');
-  if (incoming) void open(incoming);
+  const incoming = takePendingUtilityEntry('unpack');
+  if (incoming) void open(incoming.file, incoming.assetId);
 
 }

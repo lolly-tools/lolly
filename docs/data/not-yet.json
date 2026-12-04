@@ -138,20 +138,6 @@
       "review": "shells/web/src/lib/colourway-seed.ts seeds a personal choice; engine/src/token-selection.ts resolves stored choices without applying campaign dates."
     },
     {
-      "id": "terminal-system-browser-render",
-      "page": "cli",
-      "sentence": "a tool that needs a paint engine, such as a page layout as PNG or PDF, draws in the paint engine's own design system, not the terminal one.",
-      "retiredBy": [
-        "plan 378 M9"
-      ],
-      "shipped": false,
-      "stillTrue": {
-        "file": "shells/cli/src/run.ts",
-        "has": "if (toolId !== 'design') return { runDesignSystem: null, pageDesignSystem: null };"
-      },
-      "review": "shells/cli/src/run.ts: designSystemForRun returns no pageDesignSystem for other tools, so the browser tier uses its own system."
-    },
-    {
       "id": "campaign-dates",
       "page": "kinds-of-communication",
       "sentence": "nothing applies a campaign's dates to new work.",
@@ -219,20 +205,6 @@
       "shipped": false,
       "stillTrue": null,
       "review": "Reworded 2026-11-29 when plan 386 M2's engine and terminal part shipped: lolly check reports the rule; the app's control is not built."
-    },
-    {
-      "id": "unpack-library-file",
-      "page": "onboard-a-brand",
-      "sentence": "Unpack does not open a file straight from the library.",
-      "retiredBy": [
-        "plan 387 M2"
-      ],
-      "shipped": false,
-      "stillTrue": {
-        "file": "shells/web/src/views/assets/actions.ts",
-        "has": "if (ref.type !== 'audio' || ref.format !== LOFI_TUNE_FORMAT) return [];"
-      },
-      "review": "shells/web/src/views/assets/actions.ts: routeChoices only offers the music editor; the library has no Unpack route."
     },
     {
       "id": "library-logo-reference",

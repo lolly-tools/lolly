@@ -60,6 +60,8 @@ export function countHandoffColors(
 export interface UnpackHandoffInput {
   host: HostV1;
   fileName: string;
+  /** Catalog asset id when the unpacked file came from the library (plan 387 M2). */
+  assetId?: string;
   title?: string;
   vectors: readonly ExtractedVector[];
   swatches: readonly ColorSwatch[];
@@ -113,7 +115,7 @@ export async function sendUnpackToStudio(input: UnpackHandoffInput): Promise<Unp
   const markEntries = rankedPicks.map((pick) => {
     const found = chosenMarks[pick.index];
     const name = found ? vectorFileName(found.v, base, found.index) : `${base}-vector-${pick.index + 1}.svg`;
-    return { svg: pick.svg, name, page: found?.v.page };
+    return { svg: pick.svg, name, page: found?.v.page, ...(input.assetId ? { assetId: input.assetId } : {}) };
   });
   const logoCandidates = logoCandidatesFromMarks(markEntries, base);
 

@@ -20,7 +20,7 @@ import { icon } from '../../lib/icons.ts';
 import type { IconName } from '../../lib/icons.ts';
 import { playSfx } from '../../lib/sfx.ts';
 import { escape as escapeText } from '../../utils.ts';
-import { SOURCE_TILES, WEBSITE_TILE } from './shared.ts';
+import { LIBRARY_TILE, SOURCE_TILES, WEBSITE_TILE } from './shared.ts';
 import type { PickerSource } from './shared.ts';
 import { bindOp, type StartCtx } from './context.ts';
 
@@ -30,8 +30,10 @@ const ROOM_DROP_AREAS = '[data-file-drop], [data-be-logo-intake]';
 
 /** The tiles this device can actually offer. Website leads when it is there
  *  (plan 97 section 5's order) and is simply absent when it is not. */
-export const sourceTiles = (start: StartCtx): ReadonlyArray<{ id: PickerSource; icon: IconName }> =>
-  { const { siteReady } = start; return siteReady ? [WEBSITE_TILE, ...SOURCE_TILES] : SOURCE_TILES; };
+export const sourceTiles = (start: StartCtx): ReadonlyArray<{ id: PickerSource; icon: IconName }> => {
+  const tiles = start.siteReady ? [WEBSITE_TILE, ...SOURCE_TILES] : [...SOURCE_TILES];
+  return start.libraryReady ? [LIBRARY_TILE, ...tiles] : tiles;
+};
 /** The picker's own note line - one sentence about what just happened, in the
  *  dialog rather than the rail, because that is where the eye already is. */
 export const srcNote = (start: StartCtx, msg: string, isError = false): void => {
@@ -47,7 +49,7 @@ export const srcNote = (start: StartCtx, msg: string, isError = false): void => 
  *  A pure `hidden` toggle over nodes that are already there - nothing here
  *  rebuilds markup, which is why the picker adds no raw-HTML sink. */
 export function showStage(start: StartCtx, src: StartSource | null): void {
-  const { siteReady } = start;
+  const { siteReady, libraryReady } = start;
   const el = start.importModal?.el;
   if (!el) return;
   start.reference.cancelReference();
@@ -61,7 +63,9 @@ export function showStage(start: StartCtx, src: StartSource | null): void {
       ? src
       : src === 'url' && siteReady
         ? 'url'
-        : null;
+        : src === 'library' && libraryReady
+          ? 'library'
+          : null;
   updateRouteParams({ import: '', source: stage });
   const tiles = el.querySelector<HTMLElement>('[data-ds-src-tiles]');
   const intro = el.querySelector<HTMLElement>('[data-ds-src-intro]');
@@ -83,7 +87,10 @@ export function showStage(start: StartCtx, src: StartSource | null): void {
             ? '.ds-src-urlfield'
             : stage === 'page'
               ? '[data-page-files]'
-              : '[data-ds-source]';
+              : stage === 'library'
+                ? '[data-ds-library-search]'
+                : '[data-ds-source]';
+  if (stage === 'library') void start.library.loadLibraryStage();
   el.querySelector<HTMLElement>(focusSel)?.focus();
 }
 /** A tile press. Three of the four open a stage; the font tile is an ACTION -
@@ -102,7 +109,7 @@ export function chooseSource(start: StartCtx, src: StartSource): void {
   showStage(start, src);
 }
 export function openImport(start: StartCtx, source: StartSource | null = null): void {
-  const { SOURCE_NAME, SOURCE_NOTE, importBtn, importPanel, siteReady } = start;
+  const { SOURCE_NAME, SOURCE_NOTE, importBtn, importPanel, siteReady, libraryReady } = start;
   // A named source that is an ACTION rather than a stage never opens a dialog
   // it would immediately close: `?source=font` goes straight to the Type room.
   if (source === 'font') {
@@ -216,6 +223,17 @@ export function openImport(start: StartCtx, source: StartSource | null = null): 
       </section>`
           : ''
       }
+      ${
+        libraryReady
+          ? `
+      <section class="ds-src-stage" data-ds-stage="library" hidden>
+        <button type="button" class="be-btn be-btn--sm ds-src-back" data-ds-src-back>${t('All sources')}</button>
+        <label class="field-label" for="ds-src-library-q">${t('Search the organisation library')}</label>
+        <input class="field-input" id="ds-src-library-q" type="search" data-ds-library-search placeholder="${escapeText(t('Filter marks, PDFs, fonts…'))}">
+        <div class="ds-src-library-list" data-ds-library-list></div>
+      </section>`
+          : ''
+      }
       <p class="ds-src-note" data-ds-source-note aria-live="polite"></p>`,
     {
       className: 'modal start-import-modal',
@@ -274,7 +292,15 @@ export function openImport(start: StartCtx, source: StartSource | null = null): 
       return;
     }
     const nameBtn = el.closest<HTMLButtonElement>('[data-ds-site-name]');
-    if (nameBtn) void start.site.useSiteName(nameBtn);
+    if (nameBtn) { void start.site.useSiteName(nameBtn); return; }
+    const libPick = el.closest<HTMLButtonElement>('[data-ds-library-pick]');
+    if (libPick) {
+      const ref = start.libraryPicks[Number(libPick.dataset.dsLibraryPick)];
+      if (ref) void start.library.importLibraryAsset(ref, start.sources.srcNote);
+    }
+  });
+  modalEl.querySelector<HTMLInputElement>('[data-ds-library-search]')?.addEventListener('input', (e) => {
+    void start.library.loadLibraryStage((e.target as HTMLInputElement).value);
   });
   const imgInput = modalEl.querySelector<HTMLInputElement>('.ds-src-imgfile');
   imgInput?.addEventListener('change', async () => {

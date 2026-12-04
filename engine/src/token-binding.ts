@@ -13,7 +13,7 @@ export interface TokenConsumer {
   max?: number;
   maxLength?: number;
   brandFonts?: boolean;
-  options?: { value: unknown }[];
+  options?: { value: unknown; aliases?: readonly string[] }[];
   colorTarget?: 'srgb' | 'display-p3' | 'rec2020';
 }
 export interface TokenBindingResult { status: 'linked' | 'unresolved' | 'incompatible'; value?: string | number; reason?: string; adapter?: TokenAdapter }
@@ -68,7 +68,7 @@ export function resolveTokenBinding(entry: TokenEntry | undefined, consumer: Tok
     if (typeof raw !== 'string') return bad('The resolved token must be text.');
     value = raw;
     if (consumer.maxLength !== undefined && value.length > consumer.maxLength) return bad('The resolved text exceeds this field length limit.');
-    if (consumer.type === 'select' && !consumer.brandFonts && consumer.options?.length && !consumer.options.some(o => String(o.value) === value)) return bad('This token is not one of the allowed choices.');
+    if (consumer.type === 'select' && !consumer.brandFonts && consumer.options?.length && !consumer.options.some(o => String(o.value) === value || (Array.isArray(o.aliases) && o.aliases.some(a => String(a) === value)))) return bad('This token is not one of the allowed choices.');
   } else return bad('This consumer has no typed token adapter.');
   return { status: 'linked', value, ...(consumer.adapter ? { adapter: consumer.adapter } : {}) };
 }
