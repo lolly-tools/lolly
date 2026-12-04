@@ -134,3 +134,23 @@ test('public licence dates do not become contractual terms', () => {
     assert.deepEqual(assetUse({ rights }, { at: '2027-07-01' }), { usable: true, judged: false });
   }
 });
+
+test('recordedPermission reads active and lapsed grants and non-owner-published guest marks are held back in packs', () => {
+  const rec = engine.recordedPermission(permission('2027-09-30'), { leadBrand: 'Lolly Demo', at: '2026-12-04' });
+  assert.ok(rec);
+  assert.equal(rec!.status, 'active');
+  assert.equal(
+    rec!.line,
+    'Used under a permission recorded in this catalog: Northwind IT, Co-branded event material, to 30 September 2027. Lolly has not checked the permission.',
+  );
+  const expired = engine.recordedPermission(permission('2027-09-30'), { leadBrand: 'Lolly Demo', at: '2027-10-01' });
+  assert.equal(expired?.status, 'lapsed');
+  assert.equal(engine.recordedPermission(permission('2027-09-30'), { leadBrand: 'Other Org', at: '2026-12-04' }), null);
+
+  // Non-owner-published guest mark is held back from a portable pack and CREDITS.txt gives the reason.
+  const red = redistribution({ rights: permission('2027-09-30') });
+  assert.equal(red.travels, false);
+  const credits = packCreditsText([], [{ label: 'Northwind IT', id: 'guests/northwind-it/light', reason: red.reason, kind: red.kind, licence: red.licence }]);
+  assert.match(credits, /Held back \(1\)/);
+  assert.match(credits, /LicenseRef-Northwind-Trademark is recorded and not yet interpreted/);
+});

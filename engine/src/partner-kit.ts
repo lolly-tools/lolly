@@ -31,6 +31,8 @@ import { colorToHex, createTokenSet, toSwatch } from './tokens.ts';
 import { colorToHexString, parseColor } from './css-color.ts';
 import { hexToOklch } from './brand-derive.ts';
 import type { BrandPageV1 } from '@lolly-tools/core/brand-page-v1';
+import type { DesignGuestValueV1 } from '../../packages/core/src/design-tool-v1.ts';
+import type { TokenSet } from './bridge/host-v1.ts';
 
 let validator: ValidateFunction<PartnerKitV1> | undefined;
 function schemaValidator(): ValidateFunction<PartnerKitV1> {
@@ -300,4 +302,43 @@ export function partnerKitColoursFromInks(colours: readonly string[]): PartnerKi
     out.push({ role, name, value });
   }
   return out;
+}
+
+const GUEST_TOKEN_PREFIX = 'asset.guest.';
+
+/**
+ * Standing guest kit ids from `asset.guest.<role>` tokens in a resolved token set
+ * (plan 388 M4). Colourway overrides resolve automatically through the active token set.
+ */
+export function standingGuestsFromTokens(tokens: TokenSet | null | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!tokens) return out;
+  const list = typeof tokens.query === 'function' ? tokens.query() : Array.isArray((tokens as { entries?: unknown }).entries) ? (tokens as unknown as { entries: Array<{ path: string; value: unknown }> }).entries : [];
+  for (const entry of list) {
+    if (!entry.path.startsWith(GUEST_TOKEN_PREFIX)) continue;
+    const role = entry.path.slice(GUEST_TOKEN_PREFIX.length).trim();
+    if (!role || typeof entry.value !== 'string') continue;
+    const value = entry.value.trim();
+    if (!value || value.startsWith('{')) continue;
+    out[role] = value;
+  }
+  return out;
+}
+
+/** Turn a partner kit into a guest field value for the requested logo surface. */
+export function guestValueFromKit(
+  kit: PartnerKitV1,
+  opts: { surface?: 'light' | 'dark' | 'mark' | 'mono'; mark?: unknown } = {},
+): DesignGuestValueV1 {
+  const surface = opts.surface ?? 'light';
+  const logo = kit.logos[surface] ?? kit.logos.light ?? kit.logos.dark ?? kit.logos.mark ?? kit.logos.mono;
+  const primary = kit.colours.find(c => c.role === 'primary')?.value ?? kit.colours[0]?.value;
+  const secondary = kit.colours.find(c => c.role === 'secondary')?.value ?? kit.colours.find(c => c.value !== primary)?.value;
+  return {
+    id: kit.id,
+    name: kit.label,
+    short: kit.short ?? kit.label,
+    ...(opts.mark !== undefined ? { mark: opts.mark } : logo ? { mark: logo.id } : {}),
+    ...(primary || secondary ? { colour: { ...(primary ? { primary } : {}), ...(secondary ? { secondary } : {}) } } : {}),
+  };
 }

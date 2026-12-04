@@ -610,7 +610,7 @@ export async function drawDesignStill(req: DesignStillRequest): Promise<{ drawn:
   // operations would draw those boxes where they were authored, not where they are shown.
   const frameId = req.page.getAttribute('data-frame-id') ?? '';
   const laidOut = (req.rows ?? []).filter((row): row is Record<string, unknown> => !!row && typeof row === 'object')
-    .filter((row) => (row.layout === 'flex' || row.layout === 'grid') && (String(row.id ?? '') === frameId || String(row.frame ?? '') === frameId))
+    .filter((row) => (row.layout === 'flex' || row.layout === 'grid' || row.layout === 'lockup') && (String(row.id ?? '') === frameId || String(row.frame ?? '') === frameId))
     .map((row) => String(row.id ?? ''));
   if (laidOut.length) return refuse([{ code: 'layout', reason: `the page lays out ${laidOut.join(', ')} with flex or grid, which the export hook works out after the page is read` }]);
   if (!req.lollyRender) return drawWithResvg(req, req.page, frameId);

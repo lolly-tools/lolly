@@ -111,7 +111,35 @@
                       "type": "boolean"
                     }
                   }
+                },
+                "guest": {
+                  "enum": [
+                    "mark",
+                    "name",
+                    "short",
+                    "colour.primary",
+                    "colour.secondary"
+                  ]
                 }
+              }
+            }
+          },
+          "guest": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "surface": {
+                "enum": [
+                  "light",
+                  "dark",
+                  "square",
+                  "mono"
+                ]
               }
             }
           },

@@ -155,6 +155,19 @@ test('the kit is read at the attached revision, from a partner-kit asset only, a
   assert.equal(await loadPartnerKit(fakeHost('tokens').host, { id: 'inst/tokens', revision: 1 }, fakeFetch(KIT).impl), null);
   assert.equal(await loadPartnerKit(host, { id: 'inst/bad', revision: 1 }, fakeFetch({ ...KIT, fonts: [] }).impl), null);
   assert.equal(await loadPartnerKit(host, { id: 'inst/gone', revision: 1 }, fakeFetch('', false).impl), null);
+
+  // A local or pack partner-kit asset loads directly through host.assets.bytes without an instance fetch.
+  const localBytes = new TextEncoder().encode(JSON.stringify(KIT));
+  const localHost = {
+    assets: {
+      get: async (id: string) => ({ id, type: 'partner-kit', source: 'pack' }),
+      bytes: async () => localBytes,
+    },
+  };
+  let fetched = false;
+  const localKit = await loadPartnerKit(localHost as never, { id: 'guests/northwind-it/kit', revision: 1 }, async () => { fetched = true; return { ok: false, text: async () => '' } as Response; });
+  assert.equal(localKit?.id, 'northwind-it');
+  assert.equal(fetched, false);
 });
 
 test('attaching gives the piece its kit, swatches, link part, marks and check input; detaching takes them away', async () => {

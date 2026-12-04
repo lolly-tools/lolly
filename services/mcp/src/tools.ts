@@ -1057,7 +1057,15 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
     if (args.fields !== undefined && args.document !== undefined) {
       const document = inputObject(args.document);
       if (document.toolId !== undefined && document.toolId !== 'design') throw new Error('fields requires Design.');
-      const lowered = expandDesignAuthoringDocument(args.document, { brief: profileBriefForAuthoring(), fields: args.fields as Record<string, unknown> });
+      const rawFields = inputObject(args.fields);
+      const decls = document.$fields && typeof document.$fields === 'object' && !Array.isArray(document.$fields) ? document.$fields as Record<string, { type?: string }> : {};
+      for (const [fid, fval] of Object.entries(rawFields)) {
+        if (decls[fid]?.type !== 'guest') continue;
+        if (typeof fval === 'string' && (/^(?:https?|file):\/\//i.test(fval.trim()) || fval.includes('/') || fval.includes('\\') || fval.includes('..'))) {
+          throw new Error(`Guest field "${fid}": MCP accepts a kit id only, not a brand-page address or path.`);
+        }
+      }
+      const lowered = expandDesignAuthoringDocument(args.document, { brief: profileBriefForAuthoring(), fields: rawFields });
       const { fields: _fields, ...rest } = args;
       args = name === 'lolly_compile' ? { ...rest, document: undefined, toolId: 'design', inputs: lowered.values } : { ...rest, document: { ...inputObject(args.document), values: lowered.values } };
     }

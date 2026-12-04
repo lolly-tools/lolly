@@ -25,6 +25,7 @@ try {
     const source = await loadBatchSource(options);
     const row = sourceBatchRows(await readFile(process.argv[2]!, 'utf8'), source)[0]!;
     if (source) {
+      await source.prepare?.([row]);
       source.validate(row);
       await emitResult({ ok: true, template: source.receipt });
       process.exitCode = 0;

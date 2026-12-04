@@ -32,7 +32,7 @@ function record(edit: WorkEdit = {}): Record<string, unknown> {
 }
 
 test('the rule change moved the rules version', () => {
-  assert.equal(RIGHTS_RULES_VERSION, 'rights-rules-2026-11-05.1');
+  assert.equal(RIGHTS_RULES_VERSION, 'rights-rules-2026-12-04.1');
 });
 
 test('a complete own-work record travels and says no open licence covers the file', () => {

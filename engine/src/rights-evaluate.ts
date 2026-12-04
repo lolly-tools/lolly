@@ -22,6 +22,7 @@ import type {
 import type { SourceDetailV1 } from './rights-attribution.ts';
 import type { LicenceProfileV1, NormalisedLicenceV1 } from './rights-profiles.ts';
 import { RIGHTS_RULES_VERSION, licenceDisplayName, licenceProfile, publicLocator, readLicenceExpression, roleObligation } from './rights-profiles.ts';
+import { recordedPermission, type RecordedPermissionV1 } from './asset-rights.ts';
 
 export interface RightsEvaluationInputV1 {
   works: readonly CreativeWorkRecordV1[];
@@ -43,6 +44,10 @@ export interface RightsEvaluationInputV1 {
    * under the shipped rules.
    */
   extraProfiles?: readonly LicenceProfileV1[];
+  /** Caller-supplied ISO date (`YYYY-MM-DD`) for checking `specific-permission` expiry (plan 388 M5). */
+  at?: string;
+  /** Lead brand identifier matched against `specific-permission` grant `recipients` (plan 388 M5). */
+  leadBrand?: string;
 }
 
 /**
@@ -389,7 +394,7 @@ export function evaluateCreativeUses(input: RightsEvaluationInputV1): RightsEval
   const unresolved: string[] = [];
   const profileVersions: Record<string, string> = {};
   const allChanges = new Set<string>();
-  const situation = situationOf(works, uses, input.context, details, extra);
+  const situation = situationOf(works, uses, input.context, details, extra, input.at, input.leadBrand);
   for (const id of [...duplicated].sort(byString)) {
     // Identical bytes do not imply identical grants (plan 253 section 5.2), so
     // two records under one id are never merged. The first in the sorted order
@@ -456,6 +461,7 @@ export function evaluateCreativeUses(input: RightsEvaluationInputV1): RightsEval
     // the identifier points at a definition these rules do not carry. None of
     // them is an automatic pass and none is an automatic ban.
     const recognised = licence.normalised?.id ?? null;
+    let recorded: RecordedPermissionV1 | null = null;
     if (licence.cumulative.length) {
       add({
         code: 'licence.unknown',
@@ -466,23 +472,45 @@ export function evaluateCreativeUses(input: RightsEvaluationInputV1): RightsEval
       });
       unresolved.push(`${work.id}: cumulative terms recorded, not yet interpreted`);
     } else if (!profile?.reviewed) {
-      const conditions = profile?.conditions ?? [];
-      add({
-        code: 'licence.unknown',
-        work: work.id,
-        summary: !recognised
-          ? 'Source licence not recorded.'
+      recorded = recordedPermission(work, { leadBrand: input.leadBrand, at: input.at });
+      if (recorded?.status === 'active') {
+        optional.push({
+          work: work.id,
+          required: false,
+          credit: recorded.line,
+          licence: 'recorded-permission',
+          noticeText: recorded.line,
+        });
+      } else if (recorded?.status === 'lapsed') {
+        add({
+          code: 'licence.use-not-covered',
+          work: work.id,
+          summary: `The recorded permission from ${recorded.owner} (${recorded.scope}) ended on ${recorded.expiresLabel}.`,
+          remedies: [
+            { kind: 'replace-work', label: 'Use a different work' },
+            { kind: 'separate-permission', label: 'Record separate permission' },
+          ],
+          rule: 'recorded-permission-lapsed-v1',
+        });
+      } else {
+        const conditions = profile?.conditions ?? [];
+        add({
+          code: 'licence.unknown',
+          work: work.id,
+          summary: !recognised
+            ? 'Source licence not recorded.'
+            : conditions.length
+              ? `Conditions recorded, not yet interpreted: ${conditions.join(', ')}.`
+              : `This licence is recorded and not yet interpreted: ${recognised}.`,
+          remedies: [{ kind: 'add-information', label: 'Record the licence for this source' }],
+          rule: !recognised ? 'licence-unparsed-v1' : conditions.length ? 'licence-recognised-not-reviewed-v1' : 'licence-not-in-rules-v1',
+        });
+        unresolved.push(!recognised
+          ? `${work.id}: licence not recorded`
           : conditions.length
-            ? `Conditions recorded, not yet interpreted: ${conditions.join(', ')}.`
-            : `This licence is recorded and not yet interpreted: ${recognised}.`,
-        remedies: [{ kind: 'add-information', label: 'Record the licence for this source' }],
-        rule: !recognised ? 'licence-unparsed-v1' : conditions.length ? 'licence-recognised-not-reviewed-v1' : 'licence-not-in-rules-v1',
-      });
-      unresolved.push(!recognised
-        ? `${work.id}: licence not recorded`
-        : conditions.length
-          ? `${work.id}: ${recognised} conditions recorded, not yet interpreted`
-          : `${work.id}: ${recognised} recorded, not yet interpreted`);
+            ? `${work.id}: ${recognised} conditions recorded, not yet interpreted`
+            : `${work.id}: ${recognised} recorded, not yet interpreted`);
+      }
     } else if (licence.unselectedChoice) {
       add({
         code: 'licence.unknown',
@@ -590,9 +618,9 @@ export function evaluateCreativeUses(input: RightsEvaluationInputV1): RightsEval
       work: work.id,
       use: index,
       classification,
-      rule,
-      licence: licence.normalised?.id ?? null,
-      reviewed: Boolean(profile?.reviewed),
+      rule: recorded?.status === 'active' ? 'recorded-permission-v1' : rule,
+      licence: recorded ? 'recorded-permission' : (licence.normalised?.id ?? null),
+      reviewed: Boolean(profile?.reviewed || recorded?.status === 'active'),
       issues: codes,
     });
   });
@@ -671,8 +699,12 @@ function situationOf(
   context: UseContextV1,
   details: Readonly<Record<string, SourceDetailV1>>,
   extra: readonly LicenceProfileV1[],
+  at?: string,
+  leadBrand?: string,
 ): string {
   const payload = canonicalJson({
+    ...(at !== undefined ? { at } : {}),
+    ...(leadBrand !== undefined ? { leadBrand } : {}),
     context: {
       operation: context.operation,
       delivery: context.delivery,

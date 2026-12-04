@@ -618,8 +618,8 @@ export type { AttributionCompanionV1, SourceDetailV1 } from './rights-attributio
 export { evaluateReuse, rightsReportFromC2pa } from './rights-report.ts';
 // One answer to "may these bytes be passed on?" and the `.lolly` credits text, so a
 // Lolly Work server, a `.lolly` pack and a brand page agree, plus the package credits readback.
-export { OWNER_PUBLISHED, assetLicenceDeclaration, assetRightsNotices, assetUse, ownerPublished, packCreditsText, readAssetRightsRecord, redistribution } from './asset-rights.ts';
-export type { AssetRightsMeta, AssetUse, OwnerPublishedV1, PackCreditEntry, PackHoldEntry, Redistribution } from './asset-rights.ts';
+export { OWNER_PUBLISHED, assetLicenceDeclaration, assetRightsNotices, assetUse, ownerPublished, packCreditsText, readAssetRightsRecord, recordedPermission, redistribution } from './asset-rights.ts';
+export type { AssetRightsMeta, AssetUse, OwnerPublishedV1, PackCreditEntry, PackHoldEntry, RecordedPermissionV1, Redistribution } from './asset-rights.ts';
 export { checkCompanionReadback } from './rights-companion.ts';
 export {
   verifySeal, parseSealRecord, parseSealRecords, computeSealDigest, assembleSealMessage,
@@ -1096,7 +1096,7 @@ export { checkBrandDesign, applyBrandFix, brandCheckFontFamilies } from './brand
 export type { BrandCheckCatalogOpts, BrandCheckFontOpts, BrandCheckGuestOpts, BrandFinding, BrandFix } from './brand-check.ts';
 // Partner kits (Lolly Work plan 82 M8): a partner company's logos, colours and placement
 // rules as a guest in the lead brand's work. One reader for the app, the CLI and the server.
-export { checkPartnerKit, readPartnerKit, partnerKitLogoIds, partnerKitColoursFromTokens, partnerKitFromBrandPage, partnerKitColoursFromInks } from './partner-kit.ts';
+export { checkPartnerKit, readPartnerKit, partnerKitLogoIds, partnerKitColoursFromTokens, partnerKitFromBrandPage, partnerKitColoursFromInks, standingGuestsFromTokens, guestValueFromKit } from './partner-kit.ts';
 export type { PartnerKitReadResult } from './partner-kit.ts';
 export { checkGuestMarks, guestRecolourFrom, guestUnmeasuredText } from './partner-kit-check.ts';
 export type { GuestMarkMeasure, GuestMarkReport, GuestMarkUnmeasured, GuestMarkUnmeasuredCode } from './partner-kit-check.ts';

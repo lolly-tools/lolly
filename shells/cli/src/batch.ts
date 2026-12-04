@@ -107,6 +107,7 @@ export async function runBatchCli(csvPath: string, opts: BatchSourceOptions & { 
   }
   const source = await loadBatchSource(opts);
   const rows = await sizeBatchRows(sourceBatchRows(text, source), opts);
+  await source?.prepare?.(rows);
   if (!rows.length) {
     const message = 'No batch rows found. Expected a header row with a `toolId` column, then one row per render.';
     process.stderr.write(message + '\n');

@@ -83,7 +83,8 @@
       "enum": [
         "$stack",
         "$grid",
-        "$table"
+        "$table",
+        "$lockup"
       ],
       "description": "The layout helpers. A macro row holds an optional id, an optional $in and exactly one of these."
     },
@@ -1304,6 +1305,119 @@
         }
       }
     },
+    "lockup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "w",
+        "h",
+        "members"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "co-brand",
+            "endorse",
+            "expanded",
+            "versus",
+            "strip"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "auto",
+            "row",
+            "stack"
+          ]
+        },
+        "x": {
+          "$ref": "#/$defs/number"
+        },
+        "y": {
+          "$ref": "#/$defs/number"
+        },
+        "w": {
+          "$ref": "#/$defs/number"
+        },
+        "h": {
+          "$ref": "#/$defs/number"
+        },
+        "gap": {
+          "$ref": "#/$defs/number"
+        },
+        "gapY": {
+          "$ref": "#/$defs/number"
+        },
+        "pad": {
+          "$ref": "#/$defs/number"
+        },
+        "divider": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "thickness": {
+                  "$ref": "#/$defs/number"
+                },
+                "length": {
+                  "$ref": "#/$defs/number"
+                },
+                "bg": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "box": {
+          "type": "object"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string"
+              },
+              "proportion": {
+                "$ref": "#/$defs/number"
+              },
+              "relativeHeight": {
+                "$ref": "#/$defs/number"
+              },
+              "clearSpace": {
+                "$ref": "#/$defs/number"
+              },
+              "minSize": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "px": {
+                    "$ref": "#/$defs/number"
+                  },
+                  "mm": {
+                    "$ref": "#/$defs/number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "macroRow": {
       "type": "object",
       "additionalProperties": false,
@@ -1324,6 +1438,9 @@
         },
         "$table": {
           "$ref": "#/$defs/table"
+        },
+        "$lockup": {
+          "$ref": "#/$defs/lockup"
         }
       },
       "oneOf": [
@@ -1340,6 +1457,11 @@
         {
           "required": [
             "$table"
+          ]
+        },
+        {
+          "required": [
+            "$lockup"
           ]
         }
       ]
@@ -1361,6 +1483,11 @@
           {
             "required": [
               "$table"
+            ]
+          },
+          {
+            "required": [
+              "$lockup"
             ]
           }
         ]
@@ -1454,7 +1581,8 @@
             "image",
             "colour",
             "number",
-            "choice"
+            "choice",
+            "guest"
           ]
         },
         "max": {
@@ -1491,6 +1619,25 @@
               }
             }
           }
+        },
+        "approved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "surface": {
+          "enum": [
+            "light",
+            "dark",
+            "square",
+            "mono"
+          ]
         }
       },
       "allOf": [
@@ -1651,6 +1798,41 @@
             "required": [
               "options"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "guest"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "min"
+                  ]
+                },
+                {
+                  "required": [
+                    "max"
+                  ]
+                },
+                {
+                  "required": [
+                    "step"
+                  ]
+                },
+                {
+                  "required": [
+                    "options"
+                  ]
+                }
+              ]
+            }
           }
         }
       ]

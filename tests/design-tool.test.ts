@@ -411,3 +411,104 @@ test('another body form locks theme and orientation while allowing open fields a
     ],
   }).some(f => f.code === 'orientation'));
 });
+
+test('guest fields write all five targets, enforce approved allowlist, flag low contrast and read standing guest tokens', async () => {
+  const { expandDesignAuthoringDocument } = await import('../engine/src/design-authoring.ts');
+  const { createTokenSet } = await import('../engine/src/tokens.ts');
+  const { standingGuestsFromTokens } = await import('../engine/src/partner-kit.ts');
+  const { evaluateDesignTool } = await import('../packages/core/src/design-tool-v1.ts');
+
+  const doc = {
+    $fields: {
+      away: { label: 'Away club', type: 'guest', approved: ['kelp-bay-fc', 'harbour-shire'] },
+      competition: { label: 'Competition', type: 'guest', role: 'competition' },
+    },
+    boxes: [
+      { id: 'card', $artboard: true, x: 0, y: 0, w: 1200, h: 628, bg: '#ffffff' },
+      { id: 'away-mark', $in: 'card', kind: 'image', x: 80, y: 80, w: 160, h: 160, image: 'guests/kelp-bay-fc/light', $field: 'away.mark' },
+      { id: 'away-name', $in: 'card', kind: 'text', x: 80, y: 260, w: 400, h: 50, text: 'Kelp Bay Football Club', $field: 'away.name' },
+      { id: 'away-short', $in: 'card', kind: 'text', x: 80, y: 320, w: 200, h: 40, text: 'KBFC', $field: 'away.short' },
+      { id: 'away-bar', $in: 'card', kind: 'box', x: 80, y: 380, w: 400, h: 24, bg: '#1a4b8c', $field: { fill: 'away.colour.primary' } },
+      { id: 'away-trim', $in: 'card', kind: 'box', x: 80, y: 410, w: 400, h: 12, bg: '#114422', $field: { fill: 'away.colour.secondary' } },
+      { id: 'comp-name', $in: 'card', kind: 'text', x: 80, y: 460, w: 400, h: 40, text: 'Coastal Cup', $field: 'competition.name' },
+    ],
+  };
+
+  // Standing guest tokens overridden per colourway.
+  const tokenDoc = {
+    base: { asset: { guest: { competition: { $type: 'other', $value: 'coastal-cup' } } } },
+    finals: { asset: { guest: { competition: { $type: 'other', $value: 'harbour-finals' } } } },
+    $themes: [
+      { id: 'regular', name: 'Regular', group: 'colourway', selectedTokenSets: { base: 'enabled' } },
+      { id: 'finals', name: 'Finals', group: 'colourway', selectedTokenSets: { base: 'enabled', finals: 'enabled' } },
+    ],
+  };
+  const regularTokens = createTokenSet(tokenDoc, { theme: 'Regular' });
+  const finalsTokens = createTokenSet(tokenDoc, { theme: 'Finals' });
+  assert.equal(standingGuestsFromTokens(regularTokens).competition, 'coastal-cup');
+  assert.equal(standingGuestsFromTokens(finalsTokens).competition, 'harbour-finals');
+
+  const withFinals = expandDesignAuthoringDocument(doc, { tokens: finalsTokens });
+  const compInput = withFinals.inputs.find(i => i.input.id === 'competition')!;
+  assert.equal((compInput.input.default as { id?: string }).id, 'harbour-finals');
+
+  // Approved kit writes all five targets cleanly; pale colour triggers guest.contrast (< 3:1).
+  const paleFilled = expandDesignAuthoringDocument(doc, {
+    fields: {
+      away: {
+        id: 'harbour-shire',
+        name: 'Harbour Shire',
+        short: 'HS',
+        mark: 'guests/harbour-shire/light',
+        colour: { primary: '#e8eef5', secondary: '#143b5c' },
+      },
+    },
+  });
+  const byId = (id: string) => paleFilled.rows.find(r => r.id === id)!;
+  assert.equal(byId('away-mark').image, 'guests/harbour-shire/light');
+  assert.equal(byId('away-name').text, 'Harbour Shire');
+  assert.equal(byId('away-short').text, 'HS');
+  assert.equal(byId('away-bar').bg, '#e8eef5');
+  assert.equal(byId('away-trim').bg, '#143b5c');
+  assert.ok(paleFilled.notes.some(n => n.code === 'guest.contrast'), JSON.stringify(paleFilled.notes));
+
+  // Unapproved kit is refused.
+  assert.throws(() => expandDesignAuthoringDocument(doc, {
+    fields: { away: { id: 'northwind-it', name: 'Northwind IT' } },
+  }), /designer-approved/);
+
+  // Bare guest (no approved list) draws as name on its primary colour in the mark slot.
+  const openDoc = {
+    $fields: { away: { label: 'Away club', type: 'guest' } },
+    boxes: [
+      { id: 'card', $artboard: true, x: 0, y: 0, w: 600, h: 300, bg: '#ffffff' },
+      { id: 'away-mark', $in: 'card', kind: 'image', x: 40, y: 40, w: 120, h: 120, image: 'guests/kelp-bay-fc/light', $field: 'away.mark' },
+      { id: 'away-name', $in: 'card', kind: 'text', x: 180, y: 40, w: 300, h: 40, text: 'Kelp Bay Football Club', $field: 'away.name' },
+    ],
+  };
+  const bare = expandDesignAuthoringDocument(openDoc, {
+    fields: { away: { bare: true, name: 'Northwind IT', short: 'NWIT', colour: { primary: '#1f3a5f' } } },
+  });
+  const markRow = bare.rows.find(r => r.id === 'away-mark')!;
+  assert.equal(markRow.kind, 'text');
+  assert.equal(markRow.text, 'NWIT');
+  assert.equal(markRow.bg, '#1f3a5f');
+  assert.equal(markRow.fg, '#ffffff');
+
+  // Direct evaluateDesignTool also emits guest.contrast finding.
+  const draft = {
+    schemaVersion: 1 as const,
+    id: 'fixture-card',
+    name: 'Fixture card',
+    version: '1.0.0',
+    presentation: 'sidebar' as const,
+    formats: ['svg' as const],
+    defaultVariant: 'card',
+    variants: [{ id: 'card', label: 'Card', width: 600, height: 300, background: '#ffffff', boxes: [{ id: 'bar', kind: 'box', x: 0, y: 0, w: 600, h: 20, bg: '#112233' }] }],
+    inputs: [{ input: { id: 'away', label: 'Away', type: 'text' as const }, guest: {}, targets: [{ variantId: 'card', layerId: 'bar', property: 'fill' as const, guest: 'colour.primary' as const }] }],
+    choices: [],
+    recipes: [],
+  };
+  const evaluated = evaluateDesignTool(draft, { away: { id: 'kelp-bay-fc', colour: { primary: '#f5f7fa' } } });
+  assert.ok(evaluated.findings.some(f => f.code === 'guest.contrast'));
+});

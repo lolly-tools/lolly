@@ -35,12 +35,15 @@ import type { DesignPropertyV1 } from './design-tool-v1.ts';
 /** A document declaration lowers to the existing Design input model. */
 export type DesignAuthoringFieldV1 = Pick<InputSpec, 'required'> & {
   label: string;
-  type: 'text' | 'image' | 'colour' | 'number' | 'choice';
+  type: 'text' | 'image' | 'colour' | 'number' | 'choice' | 'guest';
   /* Text length or numeric maximum. The authored value supplies the default. */
   max?: number;
   min?: number;
   step?: number;
   options?: Array<{ value: string; label: string }>;
+  approved?: string[];
+  role?: string;
+  surface?: 'light' | 'dark' | 'square' | 'mono';
 };
 export type DesignAuthoringFieldsV1 = Record<string, DesignAuthoringFieldV1>;
 
@@ -63,7 +66,7 @@ export const DESIGN_AUTHORING_PATCH_KEYS = ['$in', '$style', '$points', '$d', '$
 export type DesignAuthoringPatchKeyV1 = (typeof DESIGN_AUTHORING_PATCH_KEYS)[number];
 
 /** The layout helpers. A macro row holds an optional `id`, an optional `$in` and exactly one of these. */
-export const DESIGN_AUTHORING_MACROS = ['$stack', '$grid', '$table'] as const;
+export const DESIGN_AUTHORING_MACROS = ['$stack', '$grid', '$table', '$lockup'] as const;
 export type DesignAuthoringMacroV1 = (typeof DESIGN_AUTHORING_MACROS)[number];
 
 /** Top-level inputs beside `boxes`, stripped before validation. */
@@ -319,6 +322,42 @@ export interface DesignTableV1 {
   rows: DesignTableRowV1[];
 }
 
+/** One member of a `$lockup` container. */
+export interface DesignLockupMemberV1 extends Omit<DesignAuthoringKeysV1, '$in' | '$artboard'> {
+  id?: string;
+  kind?: string;
+  proportion?: number;
+  relativeHeight?: number;
+  clearSpace?: number;
+  minSize?: { px?: number; mm?: number };
+  [field: string]: unknown;
+}
+
+/** Optional divider rule drawn between lockup members. */
+export interface DesignLockupDividerV1 {
+  id?: string;
+  thickness?: number;
+  length?: number;
+  bg?: string;
+  [field: string]: unknown;
+}
+
+/** A lockup container lowered to a `layout: 'lockup'` box and its member layers. */
+export interface DesignLockupV1 {
+  kind?: 'co-brand' | 'endorse' | 'expanded' | 'versus' | 'strip';
+  direction?: 'auto' | 'row' | 'stack';
+  x?: number;
+  y?: number;
+  w: number;
+  h: number;
+  gap?: number;
+  gapY?: number;
+  pad?: number;
+  divider?: DesignLockupDividerV1 | boolean;
+  members: DesignLockupMemberV1[];
+  box?: Record<string, unknown>;
+}
+
 /** A macro row. */
 export interface DesignAuthoringMacroRowV1 {
   id?: string;
@@ -326,6 +365,7 @@ export interface DesignAuthoringMacroRowV1 {
   $stack?: DesignStackV1;
   $grid?: DesignGridV1;
   $table?: DesignTableV1;
+  $lockup?: DesignLockupV1;
 }
 
 /** A document's top-level authoring inputs, beside `boxes`. */

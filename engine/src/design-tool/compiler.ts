@@ -20,10 +20,10 @@ export function compileDesignTool(
   for (const variant of definition.variants)
     if (variant.textDocument) parseTextDocument(variant.textDocument);
   const dynamic = definition.variants.some((variant) =>
-    variant.boxes.some((box) => box.layout === 'flex' || box.layout === 'grid')
+    variant.boxes.some((box) => box.layout === 'flex' || box.layout === 'grid' || box.layout === 'lockup')
   );
   for (const variant of definition.variants)
-    if (variant.boxes.some((box) => box.layout === 'flex' || box.layout === 'grid')) {
+    if (variant.boxes.some((box) => box.layout === 'flex' || box.layout === 'grid' || box.layout === 'lockup')) {
       const issues = validateDesignLayout(variant.boxes, variant.layoutTracks || []);
       if (issues.length) throw new Error(issues.map((f) => f.message).join('\n'));
     }

@@ -811,3 +811,61 @@ test('authoring a document for a kind marked not made records the stated refusal
   assert.ok(note, JSON.stringify(expanded.notes));
   assert.match(note!.message, /Sent from the billing system/);
 });
+
+test('$lockup macro lowers to a lockup layout container and evaluates cleanly on resize', async () => {
+  const { createDesignLayoutEvaluator } = await import('../engine/src/design-layout.ts');
+  const doc = {
+    boxes: [
+      { id: 'card', $artboard: true, x: 0, y: 0, w: 1200, h: 628, bg: '#ffffff' },
+      {
+        id: 'partners',
+        $in: 'card',
+        $lockup: {
+          kind: 'co-brand',
+          x: 80,
+          y: 220,
+          w: 600,
+          h: 120,
+          gap: 0.5,
+          divider: { bg: '#222222', thickness: 0.04, length: 1 },
+          members: [
+            { id: 'lead-mark', kind: 'box', bg: '#112233', proportion: 2, clearSpace: 0.25 },
+            { id: 'guest-mark', kind: 'box', bg: '#334455', proportion: 1.5, clearSpace: 0.25 },
+          ],
+        },
+      },
+    ],
+  };
+  const expanded = expandDesignAuthoringDocument(doc);
+  const container = byId(expanded.rows, 'partners');
+  const lead = byId(expanded.rows, 'lead-mark');
+  const guest = byId(expanded.rows, 'guest-mark');
+  const divider = byId(expanded.rows, 'partners-divider-0');
+  assert.equal(container.layout, 'lockup');
+  assert.equal(container.layoutLockupKind, 'co-brand');
+  assert.equal(container.frame, 'card');
+  assert.equal(lead.layoutOwner, 'partners');
+  assert.equal(lead.frame, undefined);
+  assert.equal(guest.layoutOwner, 'partners');
+  assert.equal(divider.layoutOwner, 'partners');
+  assert.equal(divider.layoutLockupRole, 'divider');
+
+  const evaluate = createDesignLayoutEvaluator(() => { throw new Error('lockup does not invoke flex/grid solver'); });
+  const wide = await evaluate(expanded.rows);
+  assert.deepEqual(wide.findings, []);
+  const wl = byId(wide.boxes, 'lead-mark'), wg = byId(wide.boxes, 'guest-mark');
+  assert.ok(Number(wl.x) + Number(wl.w) < Number(wg.x));
+
+  const narrowRows = expanded.rows.map(r => r.id === 'partners' ? { ...r, w: 160, h: 420 } : r);
+  const tall = await evaluate(narrowRows);
+  assert.deepEqual(tall.findings, []);
+  const tl = byId(tall.boxes, 'lead-mark'), tg = byId(tall.boxes, 'guest-mark');
+  assert.ok(Number(tl.y) + Number(tl.h) < Number(tg.y));
+
+  throwsAt(() => expandDesignAuthoringDocument({
+    boxes: [{ id: 'bad', $lockup: { kind: 'bogus', w: 200, h: 100, members: [{ id: 'a' }] } }],
+  }), '/boxes/0/$lockup/kind');
+  throwsAt(() => expandDesignAuthoringDocument({
+    boxes: [{ id: 'bad', $lockup: { w: 200, h: 100, members: [] } }],
+  }), '/boxes/0/$lockup/members');
+});

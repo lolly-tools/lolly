@@ -13,7 +13,7 @@ export interface LollyFeatureSources {
 }
 
 function recordReader(row: Record<string, unknown>, design: boolean, declaration: boolean): number {
-  let reader = row.layout === 'flex' || row.layout === 'grid' ||
+  let reader = row.layout === 'flex' || row.layout === 'grid' || row.layout === 'lockup' ||
     declaration && Array.isArray(row.requires) && row.requires.includes('layout') ? LOLLY_LAYOUT_MIN_READER : 1;
   if (design && row.kind === 'group' && (
     row.opacity != null && row.opacity !== '' && (
