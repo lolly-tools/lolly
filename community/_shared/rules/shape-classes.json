@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "description": "Canvas shape classes chosen from width divided by height.",
+  "classes": [
+    { "id": "tall", "maxAspect": 0.85 },
+    { "id": "square", "minAspect": 0.85, "maxAspect": 1.2 },
+    { "id": "wide", "minAspect": 1.2, "maxAspect": 2.2 },
+    { "id": "banner", "minAspect": 2.2 }
+  ]
+}

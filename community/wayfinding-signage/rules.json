@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "uses": ["reading-distance", "sign-sizes", "shape-classes"],
+  "kinds": {
+    "direction": {
+      "order": ["header", "heading", "directions"],
+      "shapes": {
+        "tall": "stack",
+        "square": "stack",
+        "wide": "two-column",
+        "banner": "single-row"
+      },
+      "holds": {
+        "label": "reading-distance",
+        "heading": "reading-distance"
+      },
+      "overflow": {
+        "label": ["wrap", "shrink", "refuse"],
+        "heading": ["wrap", "shrink", "refuse"]
+      }
+    },
+    "notice": {
+      "order": ["header", "heading", "body", "contact"],
+      "shapes": {
+        "tall": "heading-over-body",
+        "square": "heading-over-body",
+        "wide": "heading-beside-body",
+        "banner": "heading-beside-body"
+      },
+      "holds": {
+        "body": "reading-distance",
+        "contact": "reading-distance"
+      },
+      "overflow": {
+        "heading": ["wrap", "shrink", "refuse"],
+        "body": ["wrap", "shrink", "refuse"],
+        "contact": ["wrap", "shrink", "refuse"]
+      }
+    },
+    "hours": {
+      "order": ["header", "heading", "hours", "contact"],
+      "shapes": {
+        "tall": "heading-over-facts",
+        "square": "heading-over-facts",
+        "wide": "heading-beside-facts",
+        "banner": "heading-beside-facts"
+      },
+      "holds": {
+        "hours": "reading-distance",
+        "contact": "reading-distance"
+      },
+      "overflow": {
+        "heading": ["wrap", "shrink", "refuse"],
+        "hours": ["wrap", "shrink", "refuse"],
+        "contact": ["wrap", "shrink", "refuse"]
+      }
+    },
+    "room": {
+      "order": ["header", "roomNumber", "heading", "roomDetail"],
+      "shapes": {
+        "tall": "stack",
+        "square": "stack",
+        "wide": "number-beside-name",
+        "banner": "number-beside-name"
+      },
+      "holds": {
+        "heading": "reading-distance",
+        "roomDetail": "reading-distance"
+      },
+      "overflow": {
+        "roomNumber": ["shrink", "refuse"],
+        "heading": ["wrap", "shrink", "refuse"],
+        "roomDetail": ["wrap", "shrink", "refuse"]
+      }
+    },
+    "aisle": {
+      "order": ["header", "aisleCode", "heading", "aisleItems"],
+      "shapes": {
+        "tall": "stack",
+        "square": "stack",
+        "wide": "code-beside-items",
+        "banner": "code-beside-items"
+      },
+      "holds": {
+        "aisleItems": "reading-distance",
+        "heading": "reading-distance"
+      },
+      "overflow": {
+        "aisleCode": ["shrink", "refuse"],
+        "heading": ["wrap", "shrink", "refuse"],
+        "aisleItems": ["wrap", "shrink", "refuse"]
+      }
+    }
+  }
+}

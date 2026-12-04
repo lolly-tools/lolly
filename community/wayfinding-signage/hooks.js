@@ -1,132 +1,1117 @@
 /**
- * Wayfinding Signage - hooks.
+ * Signage (wayfinding-signage) - hooks.
  *
- * Computes what the logic-less template can't:
- *   • sign proportions + orientation from the chosen standard size,
- *   • the ink / muted / hairline contrast colours from the background,
- *   • each direction row: its arrow glyph (a Unicode character), which side
- *     the arrow sits, and a resolved accent colour.
+ * Computes layout, shape class, reading-distance floor, text wrapping and
+ * overflow refusal from ctx.canvasSize and compiled TOOL_RULES.
  *
- * No imports, no globals beyond ECMAScript built-ins + the host bridge.
+ * No imports, no DOM globals; runs identically in-realm and in a Worker.
  */
 
-// WCAG relative luminance of a #hex colour (0 = black, 1 = white).
-function relLuminance(hex) {
-  var s = String(hex || '#000000').replace('#', '');
-  var h = s.length === 3 ? s.replace(/(.)/g, '$1$1') : (s + '000000').slice(0, 6);
-  function lin(i) {
-    var v = parseInt(h.slice(i, i + 2), 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+// === lolly:rules - generated from community/wayfinding-signage/rules.json; edit rules.json and run node scripts/compile-tool-rules.ts ===
+var TOOL_RULES = {
+  "version": 1,
+  "uses": [
+    "reading-distance",
+    "sign-sizes",
+    "shape-classes"
+  ],
+  "shared": {
+    "reading-distance": {
+      "version": 1,
+      "description": "Smallest text height by reading distance. Print sizes hold physical millimetres; screen sizes hold CSS pixels. The metres ratio stays empty until a published standard is cited.",
+      "classes": [
+        {
+          "id": "desk",
+          "label": "At a desk",
+          "distanceM": 1,
+          "minTextMm": 4,
+          "minScreenPx": 16
+        },
+        {
+          "id": "room",
+          "label": "Across a room",
+          "distanceM": 4,
+          "minTextMm": 12,
+          "minScreenPx": 28
+        },
+        {
+          "id": "hall",
+          "label": "Across a hall",
+          "distanceM": 10,
+          "minTextMm": 25,
+          "minScreenPx": 48
+        }
+      ],
+      "metres": {
+        "ratio": null,
+        "source": null
+      }
+    },
+    "sign-sizes": {
+      "version": 1,
+      "description": "Standard sign sizes for print and screen.",
+      "sizes": [
+        {
+          "id": "a4",
+          "label": "A4 portrait · 210 × 297 mm",
+          "width": 210,
+          "height": 297,
+          "unit": "mm",
+          "medium": "print",
+          "category": "paper"
+        },
+        {
+          "id": "a3",
+          "label": "A3 portrait · 297 × 420 mm",
+          "width": 297,
+          "height": 420,
+          "unit": "mm",
+          "medium": "print",
+          "category": "paper"
+        },
+        {
+          "id": "a2",
+          "label": "A2 portrait · 420 × 594 mm",
+          "width": 420,
+          "height": 594,
+          "unit": "mm",
+          "medium": "print",
+          "category": "paper"
+        },
+        {
+          "id": "a1",
+          "label": "A1 portrait · 594 × 841 mm",
+          "width": 594,
+          "height": 841,
+          "unit": "mm",
+          "medium": "print",
+          "category": "paper"
+        },
+        {
+          "id": "a3land",
+          "label": "A3 landscape · 420 × 297 mm",
+          "width": 420,
+          "height": 297,
+          "unit": "mm",
+          "medium": "print",
+          "category": "paper"
+        },
+        {
+          "id": "a2land",
+          "label": "A2 landscape · 594 × 420 mm",
+          "width": 594,
+          "height": 420,
+          "unit": "mm",
+          "medium": "print",
+          "category": "paper"
+        },
+        {
+          "id": "18x24in",
+          "label": "18 × 24 in poster · 457 × 610 mm",
+          "width": 457.2,
+          "height": 609.6,
+          "unit": "mm",
+          "medium": "print",
+          "category": "paper"
+        },
+        {
+          "id": "24x36in",
+          "label": "24 × 36 in poster · 610 × 914 mm",
+          "width": 609.6,
+          "height": 914.4,
+          "unit": "mm",
+          "medium": "print",
+          "category": "paper"
+        },
+        {
+          "id": "hanging",
+          "label": "Hanging sign · 1800 × 600 mm",
+          "width": 1800,
+          "height": 600,
+          "unit": "mm",
+          "medium": "print",
+          "category": "hanging"
+        },
+        {
+          "id": "a-frame",
+          "label": "A-frame · 600 × 900 mm",
+          "width": 600,
+          "height": 900,
+          "unit": "mm",
+          "medium": "print",
+          "category": "a-frame"
+        },
+        {
+          "id": "pull-up",
+          "label": "Pull-up banner · 850 × 2000 mm",
+          "width": 850,
+          "height": 2000,
+          "unit": "mm",
+          "medium": "print",
+          "category": "pull-up"
+        },
+        {
+          "id": "board",
+          "label": "Board · 1200 × 800 mm",
+          "width": 1200,
+          "height": 800,
+          "unit": "mm",
+          "medium": "print",
+          "category": "board"
+        },
+        {
+          "id": "screen-16x9",
+          "label": "Screen 16:9 · 1920 × 1080 px",
+          "width": 1920,
+          "height": 1080,
+          "unit": "px",
+          "medium": "screen",
+          "category": "screen"
+        },
+        {
+          "id": "screen-portrait",
+          "label": "Screen portrait · 1080 × 1920 px",
+          "width": 1080,
+          "height": 1920,
+          "unit": "px",
+          "medium": "screen",
+          "category": "screen"
+        }
+      ]
+    },
+    "shape-classes": {
+      "version": 1,
+      "description": "Canvas shape classes chosen from width divided by height.",
+      "classes": [
+        {
+          "id": "tall",
+          "maxAspect": 0.85
+        },
+        {
+          "id": "square",
+          "minAspect": 0.85,
+          "maxAspect": 1.2
+        },
+        {
+          "id": "wide",
+          "minAspect": 1.2,
+          "maxAspect": 2.2
+        },
+        {
+          "id": "banner",
+          "minAspect": 2.2
+        }
+      ]
+    }
+  },
+  "kinds": {
+    "direction": {
+      "order": [
+        "header",
+        "heading",
+        "directions"
+      ],
+      "shapes": {
+        "tall": "stack",
+        "square": "stack",
+        "wide": "two-column",
+        "banner": "single-row"
+      },
+      "holds": {
+        "label": "reading-distance",
+        "heading": "reading-distance"
+      },
+      "overflow": {
+        "label": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ],
+        "heading": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ]
+      }
+    },
+    "notice": {
+      "order": [
+        "header",
+        "heading",
+        "body",
+        "contact"
+      ],
+      "shapes": {
+        "tall": "heading-over-body",
+        "square": "heading-over-body",
+        "wide": "heading-beside-body",
+        "banner": "heading-beside-body"
+      },
+      "holds": {
+        "body": "reading-distance",
+        "contact": "reading-distance"
+      },
+      "overflow": {
+        "heading": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ],
+        "body": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ],
+        "contact": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ]
+      }
+    },
+    "hours": {
+      "order": [
+        "header",
+        "heading",
+        "hours",
+        "contact"
+      ],
+      "shapes": {
+        "tall": "heading-over-facts",
+        "square": "heading-over-facts",
+        "wide": "heading-beside-facts",
+        "banner": "heading-beside-facts"
+      },
+      "holds": {
+        "hours": "reading-distance",
+        "contact": "reading-distance"
+      },
+      "overflow": {
+        "heading": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ],
+        "hours": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ],
+        "contact": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ]
+      }
+    },
+    "room": {
+      "order": [
+        "header",
+        "roomNumber",
+        "heading",
+        "roomDetail"
+      ],
+      "shapes": {
+        "tall": "stack",
+        "square": "stack",
+        "wide": "number-beside-name",
+        "banner": "number-beside-name"
+      },
+      "holds": {
+        "heading": "reading-distance",
+        "roomDetail": "reading-distance"
+      },
+      "overflow": {
+        "roomNumber": [
+          "shrink",
+          "refuse"
+        ],
+        "heading": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ],
+        "roomDetail": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ]
+      }
+    },
+    "aisle": {
+      "order": [
+        "header",
+        "aisleCode",
+        "heading",
+        "aisleItems"
+      ],
+      "shapes": {
+        "tall": "stack",
+        "square": "stack",
+        "wide": "code-beside-items",
+        "banner": "code-beside-items"
+      },
+      "holds": {
+        "aisleItems": "reading-distance",
+        "heading": "reading-distance"
+      },
+      "overflow": {
+        "aisleCode": [
+          "shrink",
+          "refuse"
+        ],
+        "heading": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ],
+        "aisleItems": [
+          "wrap",
+          "shrink",
+          "refuse"
+        ]
+      }
+    }
   }
-  return 0.2126 * lin(0) + 0.7152 * lin(2) + 0.0722 * lin(4);
-}
-function isDark(hex) { return relLuminance(hex) < 0.5; }
-// High-contrast ink for a given background - brand ink on light, white on dark.
-function idealInk(hex) { return isDark(hex) ? '#ffffff' : '#0c322c'; }
-
-// Standard large-format sign trim sizes (mm). Drives the aspect-ratio +
-// orientation; the exact print size is set per-export.
-var SIZES = {
-  a4:        { w: 210,   h: 297,   label: 'A4 · 210 × 297 mm' },
-  a3:        { w: 297,   h: 420,   label: 'A3 · 297 × 420 mm' },
-  a2:        { w: 420,   h: 594,   label: 'A2 · 420 × 594 mm' },
-  a1:        { w: 594,   h: 841,   label: 'A1 · 594 × 841 mm' },
-  a3land:    { w: 420,   h: 297,   label: 'A3 landscape · 420 × 297 mm' },
-  a2land:    { w: 594,   h: 420,   label: 'A2 landscape · 594 × 420 mm' },
-  '18x24in': { w: 457.2, h: 609.6, label: '18 × 24 in · 457 × 610 mm' },
-  '24x36in': { w: 609.6, h: 914.4, label: '24 × 36 in · 610 × 914 mm' }
 };
+// === /lolly:rules ===
 
-// Arrow direction token → Unicode glyph. All eight are present in the brand font
-// (basic arrows U+2190–2193, diagonals U+2196–2199), so they render on-brand.
+var PX_PER_MM = 96 / 25.4;
+var MANIFEST_DEFAULT_W = 1240;
+var MANIFEST_DEFAULT_H = 1754;
+var _lastRefusal = '';
+var _measureCache = Object.create(null);
+
 var GLYPHS = {
   'up': '↑', 'up-right': '↗', 'right': '→', 'down-right': '↘',
   'down': '↓', 'down-left': '↙', 'left': '←', 'up-left': '↖'
 };
 
+function round2(n) {
+  return Math.round(n * 100) / 100;
+}
+
 function toInputs(model) {
-  return Object.fromEntries(model.map(function (i) { return [i.id, i.value]; }));
+  var map = {};
+  for (var i = 0; i < model.length; i++) map[model[i].id] = model[i].value;
+  return map;
 }
 
-async function compute(model) {
-  var inputs = toInputs(model);
-  var out = {};
-
-  // Size → proportions + orientation + trim caption.
-  var sz = SIZES[inputs.size] || SIZES.a3;
-  out.aspW = sz.w;
-  out.aspH = sz.h;
-  out.orient = sz.w > sz.h ? 'landscape' : 'portrait';
-  out.trimLabel = sz.label;
-
-  // Colour scheme.
-  var bg = (typeof inputs.background === 'string' && inputs.background) ? inputs.background : '#ffffff';
-  // The accent is NOT returned as `accent`: that is the input's own id, and writing
-  // it would replace the input's design-system link with a fixed colour, so a theme
-  // or colourway switch would leave the accent behind. The template reads the input
-  // itself, with the same fallback; `accent` here is only each row's default.
-  var accent = (typeof inputs.accent === 'string' && inputs.accent.trim()) ? inputs.accent.trim() : '#30ba78';
-  out.ink = idealInk(bg);
-  out.muted = isDark(bg) ? 'rgba(255,255,255,0.66)' : 'rgba(12,50,44,0.60)';
-  out.hairline = isDark(bg) ? 'rgba(255,255,255,0.16)' : 'rgba(12,50,44,0.12)';
-  // Ink/muted/hairline stay keyed to the chosen background colour (for contrast)
-  // even when transparentBg wins the actual paint below.
-  out.bgStyle = (inputs.transparentBg === true) ? 'transparent' : bg;
-
-  // Directions → rows. Keep a row if it has a label OR an image (a sponsor logo
-  // can stand in for the text). Resolve glyph, side, per-row accent, the optional
-  // image, and carry each row's ORIGINAL block index (bi) so a click on the
-  // rendered row can focus the matching block in the editor (data-canvas-input).
-  var dirs = Array.isArray(inputs.directions) ? inputs.directions : [];
-  function rowImage(d) {
-    return (d && d.image && typeof d.image === 'object' && typeof d.image.url === 'string') ? d.image : null;
+function findSizeSpec(sizeId) {
+  var list = (TOOL_RULES.shared && TOOL_RULES.shared['sign-sizes'] && TOOL_RULES.shared['sign-sizes'].sizes) || [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id === sizeId) return list[i];
   }
-  out.directionsOut = dirs
-    .map(function (d, i) { return { d: d, i: i }; })
-    .filter(function (x) {
-      var d = x.d;
-      if (!d) return false;
-      var hasLabel = typeof d.label === 'string' && d.label.trim();
-      return hasLabel || rowImage(d);
-    })
-    .map(function (x) {
-      var d = x.d;
-      var key = (typeof d.arrow === 'string' && GLYPHS[d.arrow]) ? d.arrow : 'right';
-      var c = (typeof d.color === 'string' && d.color.trim()) ? d.color.trim() : accent;
-      var label = (typeof d.label === 'string') ? d.label.trim() : '';
-      var img = rowImage(d);
-      return {
-        label: label,
-        imageUrl: img ? img.url : '',
-        // Alt text keeps the row meaningful to screen readers when it's a logo.
-        imageAlt: label || (img && img.meta && img.meta.name) || 'Destination',
-        glyph: GLYPHS[key],
-        side: (d.side === 'right') ? 'right' : 'left',
-        accent: c,
-        bi: x.i
-      };
-    });
-
-  // Header (logo + event name) collapses entirely when both are empty, so the
-  // default state isn't left with a gap where the logo would be. No logo is shown
-  // unless the user supplies one - there is no brand-logo fallback.
-  var hasEventName = typeof inputs.eventName === 'string' && inputs.eventName.trim();
-  out.hasHeader = Boolean(inputs.eventLogo) || Boolean(hasEventName);
-
-  return out;
+  return list[1] || list[0] || { id: 'a3', label: 'A3 portrait · 297 × 420 mm', width: 297, height: 420, unit: 'mm', medium: 'print', category: 'paper' };
 }
 
-function onInit(ctx)  { return surfaceRender(ctx.model); }
-function onInput(ctx) { return surfaceRender(ctx.model); }
+function specToPx(spec) {
+  if (spec.unit === 'mm') return { w: spec.width * PX_PER_MM, h: spec.height * PX_PER_MM };
+  if (spec.unit === 'in') return { w: spec.width * 96, h: spec.height * 96 };
+  return { w: spec.width, h: spec.height };
+}
 
-async function surfaceRender(model) {
+function resolveCanvas(sizeSpec, canvasSize) {
+  var preset = specToPx(sizeSpec);
+  var w = canvasSize ? Number(canvasSize.width) : 0;
+  var h = canvasSize ? Number(canvasSize.height) : 0;
+  var isManifestDefault = Math.abs(w - MANIFEST_DEFAULT_W) < 0.5 && Math.abs(h - MANIFEST_DEFAULT_H) < 0.5;
+  if (w > 0 && h > 0 && !isManifestDefault) {
+    return { w: w, h: h, fromCanvas: true };
+  }
+  return { w: preset.w, h: preset.h, fromCanvas: false };
+}
+
+function pickShapeClass(aspect) {
+  var classes = (TOOL_RULES.shared && TOOL_RULES.shared['shape-classes'] && TOOL_RULES.shared['shape-classes'].classes) || [];
+  for (var i = 0; i < classes.length; i++) {
+    var c = classes[i];
+    var minOk = typeof c.minAspect !== 'number' || aspect >= c.minAspect;
+    var maxOk = typeof c.maxAspect !== 'number' || aspect < c.maxAspect;
+    if (minOk && maxOk) return c.id;
+  }
+  return aspect >= 2.2 ? 'banner' : aspect >= 1.2 ? 'wide' : aspect >= 0.85 ? 'square' : 'tall';
+}
+
+function resolveReadingFloor(distanceId, distanceMetres, isDigitalDisplay) {
+  var rd = (TOOL_RULES.shared && TOOL_RULES.shared['reading-distance']) || {};
+  var classes = Array.isArray(rd.classes) ? rd.classes : [
+    { id: 'desk', distanceM: 1, minTextMm: 4, minScreenPx: 16 },
+    { id: 'room', distanceM: 4, minTextMm: 12, minScreenPx: 28 },
+    { id: 'hall', distanceM: 10, minTextMm: 25, minScreenPx: 48 }
+  ];
+  var byId = {};
+  for (var i = 0; i < classes.length; i++) byId[classes[i].id] = classes[i];
+
+  if (distanceId !== 'custom') {
+    var chosen = byId[distanceId] || byId.room || classes[0];
+    if (isDigitalDisplay) {
+      return { minTextMm: null, minTextPx: chosen.minScreenPx, distanceLabel: chosen.label || chosen.id };
+    }
+    return { minTextMm: chosen.minTextMm, minTextPx: chosen.minTextMm * PX_PER_MM, distanceLabel: chosen.label || chosen.id };
+  }
+
+  var m = Number(distanceMetres);
+  if (!(m > 0)) m = 4;
+  if (isDigitalDisplay) {
+    var nearest = classes[0];
+    var bestDiff = Math.abs(m - nearest.distanceM);
+    for (var j = 1; j < classes.length; j++) {
+      var diff = Math.abs(m - classes[j].distanceM);
+      if (diff < bestDiff) { bestDiff = diff; nearest = classes[j]; }
+    }
+    return { minTextMm: null, minTextPx: nearest.minScreenPx, distanceLabel: m + ' m' };
+  }
+
+  var ratio = rd.metres && typeof rd.metres.ratio === 'number' && rd.metres.ratio > 0 ? rd.metres.ratio : null;
+  var mm;
+  if (ratio !== null) {
+    mm = Math.max(4, m * ratio);
+  } else {
+    // No published standard ratio is cited yet; interpolate monotonically across the named classes.
+    var desk = byId.desk || { distanceM: 1, minTextMm: 4 };
+    var room = byId.room || { distanceM: 4, minTextMm: 12 };
+    var hall = byId.hall || { distanceM: 10, minTextMm: 25 };
+    if (m <= desk.distanceM) mm = desk.minTextMm;
+    else if (m <= room.distanceM) mm = desk.minTextMm + (m - desk.distanceM) * ((room.minTextMm - desk.minTextMm) / (room.distanceM - desk.distanceM));
+    else mm = room.minTextMm + (m - room.distanceM) * ((hall.minTextMm - room.minTextMm) / (hall.distanceM - room.distanceM));
+  }
+  return { minTextMm: round2(mm), minTextPx: mm * PX_PER_MM, distanceLabel: m + ' m' };
+}
+
+function nextLargerSizeLabel(canvasW, canvasH, isDigitalDisplay) {
+  var list = (TOOL_RULES.shared && TOOL_RULES.shared['sign-sizes'] && TOOL_RULES.shared['sign-sizes'].sizes) || [];
+  var area = canvasW * canvasH;
+  var best = null;
+  var bestArea = Infinity;
+  for (var i = 0; i < list.length; i++) {
+    var s = list[i];
+    if ((s.medium === 'screen') !== isDigitalDisplay) continue;
+    var px = specToPx(s);
+    var a = px.w * px.h;
+    if (a > area * 1.05 && a < bestArea) {
+      bestArea = a;
+      best = s;
+    }
+  }
+  return best ? best.label : '';
+}
+
+async function resolveBrandFont(weight) {
+  if (typeof host === 'undefined' || !host || !host.text || typeof host.text.toPath !== 'function' || typeof host.text.fontUrl !== 'function') {
+    return null;
+  }
+  var family = '';
+  try {
+    if (host.tokens && typeof host.tokens.resolve === 'function') {
+      var tok = await host.tokens.resolve('{font.brand}');
+      if (typeof tok === 'string') family = tok.split(',')[0].replace(/["']/g, '').trim();
+      else if (Array.isArray(tok) && tok.length) family = String(tok[0]).replace(/["']/g, '').trim();
+    }
+  } catch (_) { /* Fallback below. */ }
+  var candidates = family ? [family, 'Inter', 'SUSE', 'sans-serif'] : ['Inter', 'SUSE', 'sans-serif'];
+  for (var i = 0; i < candidates.length; i++) {
+    try {
+      var resolved = await host.text.fontUrl(candidates[i], { weight: weight });
+      if (resolved && resolved.url) return resolved;
+    } catch (_) { /* Try next family. */ }
+  }
+  return null;
+}
+
+async function createMeasurer(weight) {
+  var font = await resolveBrandFont(weight);
+  var hasTextApi = Boolean(font && font.url && typeof host !== 'undefined' && host && host.text && typeof host.text.toPath === 'function');
+  var unitCacheKey = hasTextApi ? (font.url + '|' + (font.variations ? font.variations.join(',') : '') + '|') : '';
+
+  async function widthAt100(text) {
+    if (!text) return 0;
+    if (!hasTextApi) return text.length * 60;
+    var key = unitCacheKey + text;
+    if (typeof _measureCache[key] === 'number') return _measureCache[key];
+    try {
+      var res = await host.text.toPath({
+        text: text,
+        fontUrl: font.url,
+        fontSize: 100,
+        variations: font.variations
+      });
+      var adv = (res && typeof res.advanceWidth === 'number' && res.advanceWidth > 0) ? res.advanceWidth : text.length * 60;
+      _measureCache[key] = adv;
+      return adv;
+    } catch (_) {
+      return text.length * 60;
+    }
+  }
+
+  return async function measureWidth(text, fontSizePx) {
+    if (!text || !(fontSizePx > 0)) return 0;
+    var w100 = await widthAt100(text);
+    return w100 * (fontSizePx / 100);
+  };
+}
+
+async function wrapTextLines(text, maxWidthPx, fontSizePx, measureWidth) {
+  var paragraphs = String(text || '').split(/\r?\n/);
+  var lines = [];
+  var maxLineWidth = 0;
+  var clippedWord = false;
+  for (var p = 0; p < paragraphs.length; p++) {
+    var para = paragraphs[p].trim();
+    if (!para) continue;
+    var words = para.split(/\s+/);
+    var current = '';
+    for (var i = 0; i < words.length; i++) {
+      var word = words[i];
+      var candidate = current ? (current + ' ' + word) : word;
+      var w = await measureWidth(candidate, fontSizePx);
+      if (w <= maxWidthPx + 0.5) {
+        current = candidate;
+        if (w > maxLineWidth) maxLineWidth = w;
+      } else if (!current) {
+        // Single word wider than box at this font size.
+        clippedWord = true;
+        lines.push(word);
+        if (w > maxLineWidth) maxLineWidth = w;
+      } else {
+        var cw = await measureWidth(current, fontSizePx);
+        if (cw > maxLineWidth) maxLineWidth = cw;
+        lines.push(current);
+        var ww = await measureWidth(word, fontSizePx);
+        if (ww > maxWidthPx + 0.5) clippedWord = true;
+        if (ww > maxLineWidth) maxLineWidth = ww;
+        current = word;
+      }
+    }
+    if (current) {
+      var fw = await measureWidth(current, fontSizePx);
+      if (fw > maxLineWidth) maxLineWidth = fw;
+      lines.push(current);
+    }
+  }
+  return { lines: lines, maxLineWidth: maxLineWidth, clippedWord: clippedWord };
+}
+
+async function fitTextBlock(text, maxWidthPx, maxHeightPx, idealPx, floorPx, lineHeight, measureWidth, allowWrap) {
+  var clean = String(text || '').trim();
+  if (!clean) return { fits: true, fontPx: 0, lines: [], usedHeight: 0 };
+  if (!(maxWidthPx > 0) || !(maxHeightPx > 0)) return { fits: false, fontPx: floorPx, lines: [clean], usedHeight: floorPx * lineHeight };
+
+  var startPx = Math.max(floorPx, idealPx);
+  var lo = floorPx;
+  var hi = startPx;
+
+  async function trySize(sz) {
+    if (!allowWrap) {
+      var w = await measureWidth(clean, sz);
+      var h = sz * lineHeight;
+      return { fits: w <= maxWidthPx + 0.5 && h <= maxHeightPx + 0.5, fontPx: sz, lines: [clean], usedHeight: h };
+    }
+    var wrapped = await wrapTextLines(clean, maxWidthPx, sz, measureWidth);
+    var totalH = wrapped.lines.length * sz * lineHeight;
+    return {
+      fits: !wrapped.clippedWord && totalH <= maxHeightPx + 0.5,
+      fontPx: sz,
+      lines: wrapped.lines,
+      usedHeight: totalH
+    };
+  }
+
+  var atIdeal = await trySize(hi);
+  if (atIdeal.fits) return atIdeal;
+
+  var atFloor = await trySize(lo);
+  if (!atFloor.fits) return atFloor;
+
+  var best = atFloor;
+  for (var step = 0; step < 12; step++) {
+    var mid = (lo + hi) / 2;
+    var res = await trySize(mid);
+    if (res.fits) {
+      best = res;
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return best;
+}
+
+function buildRefusalMessage(kind, floor, nextSizeLabel) {
+  var floorText = floor.minTextMm !== null ? (round2(floor.minTextMm) + ' mm') : (Math.round(floor.minTextPx) + ' px');
+  var base = 'Content does not fit this ' + kind + ' sign without dropping below the ' + floorText + ' reading-distance floor.';
+  if (nextSizeLabel) return base + ' Choose a larger sign such as ' + nextSizeLabel + ', shorten the text, or reduce the reading distance.';
+  return base + ' Shorten the text or reduce the reading distance.';
+}
+
+async function computeSign(inputs, palette, canvasSize) {
+  var kindKeys = (TOOL_RULES.kinds && Object.keys(TOOL_RULES.kinds)) || ['direction', 'notice', 'hours', 'room', 'aisle'];
+  var kind = (typeof inputs.kind === 'string' && kindKeys.indexOf(inputs.kind) !== -1) ? inputs.kind : 'direction';
+  var kindRule = (TOOL_RULES.kinds && TOOL_RULES.kinds[kind]) || {};
+
+  var sizeSpec = findSizeSpec(inputs.size);
+  var isDigitalDisplay = sizeSpec.medium === 'screen';
+  var canvas = resolveCanvas(sizeSpec, canvasSize);
+  var canvasW = canvas.w;
+  var canvasH = canvas.h;
+  var aspect = canvasW / canvasH;
+  var shapeClass = pickShapeClass(aspect);
+  var shapeLayout = (kindRule.shapes && kindRule.shapes[shapeClass]) || 'stack';
+  var orient = aspect > 1 ? 'landscape' : 'portrait';
+
+  var floor = resolveReadingFloor(inputs.distance || 'room', inputs.distanceMetres, isDigitalDisplay);
+  var minTextPx = floor.minTextPx;
+  var minTextMm = floor.minTextMm;
+  var weight = Number(inputs.textWeight) || 600;
+  var measureWidth = await createMeasurer(weight);
+
+  var densityScale = Number(palette.surfaceSpacing) || 1;
+  var minDim = Math.min(canvasW, canvasH);
+  var padX = Math.max(16, Math.round(minDim * 0.06 * densityScale));
+  var padY = Math.max(16, Math.round(minDim * 0.055 * densityScale));
+  var accentBarH = Math.max(6, Math.round(minDim * 0.022));
+  var gapPx = Math.max(8, Math.round(minDim * 0.024 * densityScale));
+  var innerW = Math.max(1, canvasW - padX * 2);
+  var innerH = Math.max(1, canvasH - accentBarH - padY * 2);
+
+  var eventName = typeof inputs.eventName === 'string' ? inputs.eventName.trim() : '';
+  var heading = typeof inputs.heading === 'string' ? inputs.heading.trim() : '';
+  var hasLogo = Boolean(inputs.eventLogo);
+  var hasHeader = hasLogo || Boolean(eventName);
+
+  var usedTop = 0;
+  var eventPx = 0;
+  var logoMaxH = 0;
+  if (hasHeader) {
+    logoMaxH = hasLogo ? Math.max(24, Math.round(minDim * (orient === 'landscape' ? 0.12 : 0.10))) : 0;
+    if (eventName) {
+      var eventFit = await fitTextBlock(eventName, innerW, Math.max(minTextPx * 1.4, minDim * 0.08), Math.max(minTextPx, minDim * 0.032), minTextPx, 1.2, measureWidth, true);
+      eventPx = eventFit.fontPx;
+      usedTop += Math.max(logoMaxH, eventFit.usedHeight) + gapPx;
+    } else {
+      usedTop += logoMaxH + gapPx;
+    }
+  }
+
+  var accent = (typeof inputs.accent === 'string' && inputs.accent.trim()) ? inputs.accent.trim() : palette.surfaceAccent;
+  var refused = false;
+  var textSizesPx = {};
+  if (eventPx > 0) textSizesPx.eventName = round2(eventPx);
+
+  var headingPx = 0;
+  var labelPx = 0;
+  var arrowPx = 0;
+  var bodyPx = 0;
+  var contactPx = 0;
+  var codePx = 0;
+  var detailPx = 0;
+
+  var directionsOut = [];
+  var directionColumns = 1;
+  var bodyLines = [];
+  var hoursOut = [];
+  var contactText = '';
+  var roomNumberText = '';
+  var roomDetailLines = [];
+  var aisleCodeText = '';
+  var aisleItemsOut = [];
+
+  var isSplit = (shapeClass === 'wide' || shapeClass === 'banner') && kind !== 'direction';
+  var leftColW = isSplit ? Math.floor((innerW - gapPx * 1.5) * 0.38) : innerW;
+  var rightColW = isSplit ? Math.floor(innerW - leftColW - gapPx * 1.5) : innerW;
+  var contentAvailH = Math.max(1, innerH - usedTop);
+
+  if (kind === 'direction') {
+    if (heading) {
+      var headMaxH = Math.max(minTextPx * 1.3, contentAvailH * 0.24);
+      var headFit = await fitTextBlock(heading, innerW, headMaxH, Math.max(minTextPx, minDim * 0.085), minTextPx, 1.12, measureWidth, true);
+      if (!headFit.fits) refused = true;
+      headingPx = headFit.fontPx;
+      textSizesPx.heading = round2(headingPx);
+      usedTop += headFit.usedHeight + gapPx;
+    }
+    var listH = Math.max(1, innerH - usedTop);
+    var dirs = Array.isArray(inputs.directions) ? inputs.directions : [];
+    function rowImage(d) {
+      return (d && d.image && typeof d.image === 'object' && typeof d.image.url === 'string') ? d.image : null;
+    }
+    directionsOut = dirs
+      .map(function (d, idx) { return { d: d, i: idx }; })
+      .filter(function (x) {
+        var d = x.d;
+        if (!d) return false;
+        var hasLabel = typeof d.label === 'string' && d.label.trim();
+        return hasLabel || rowImage(d);
+      })
+      .map(function (x) {
+        var d = x.d;
+        var key = (typeof d.arrow === 'string' && GLYPHS[d.arrow]) ? d.arrow : 'right';
+        var c = (typeof d.color === 'string' && d.color.trim()) ? d.color.trim() : accent;
+        var label = (typeof d.label === 'string') ? d.label.trim() : '';
+        var img = rowImage(d);
+        return {
+          label: label,
+          imageUrl: img ? img.url : '',
+          imageAlt: label || (img && img.meta && img.meta.name) || 'Destination',
+          glyph: GLYPHS[key],
+          side: (d.side === 'right') ? 'right' : 'left',
+          accent: c,
+          bi: x.i
+        };
+      });
+
+    var count = directionsOut.length;
+    if (count > 0) {
+      if (shapeLayout === 'single-row') {
+        directionColumns = count;
+      } else if (inputs.layout === 'grid' || (shapeLayout === 'two-column' && count > 2)) {
+        directionColumns = 2;
+      } else {
+        directionColumns = 1;
+      }
+      var rowCount = Math.ceil(count / directionColumns);
+      var colGap = directionColumns > 1 ? gapPx : 0;
+      var rowGap = rowCount > 1 ? Math.max(6, Math.round(gapPx * 0.5)) : 0;
+      var cellW = (innerW - colGap * (directionColumns - 1)) / directionColumns;
+      var cellH = (listH - rowGap * (rowCount - 1)) / rowCount;
+
+      var idealLabelPx = Math.max(minTextPx, Math.min(cellH * 0.42, minDim * 0.11));
+      var textRows = directionsOut.filter(function (r) { return !r.imageUrl && r.label; });
+
+      if (textRows.length > 0) {
+        async function allRowsFit(sz) {
+          var arrowReserve = sz * 1.35 + Math.max(8, sz * 0.35);
+          var textW = cellW - arrowReserve;
+          if (textW <= 0 || cellH < sz * 1.15) return false;
+          for (var r = 0; r < textRows.length; r++) {
+            var wrapped = await wrapTextLines(textRows[r].label, textW, sz, measureWidth);
+            if (wrapped.clippedWord) return false;
+            if (wrapped.lines.length * sz * 1.15 > cellH + 0.5) return false;
+          }
+          return true;
+        }
+        var lo = minTextPx;
+        var hi = Math.max(minTextPx, idealLabelPx);
+        if (await allRowsFit(hi)) {
+          labelPx = hi;
+        } else if (!(await allRowsFit(lo))) {
+          labelPx = lo;
+          refused = true;
+        } else {
+          var bestSz = lo;
+          for (var s = 0; s < 12; s++) {
+            var mid = (lo + hi) / 2;
+            if (await allRowsFit(mid)) { bestSz = mid; lo = mid; }
+            else { hi = mid; }
+          }
+          labelPx = bestSz;
+        }
+        arrowPx = Math.min(cellH * 0.72, labelPx * 1.45);
+        textSizesPx.label = round2(labelPx);
+      } else {
+        arrowPx = Math.min(cellH * 0.65, minDim * 0.12);
+      }
+    }
+  } else if (kind === 'notice') {
+    var bodyText = typeof inputs.body === 'string' ? inputs.body.trim() : '';
+    contactText = typeof inputs.contact === 'string' ? inputs.contact.trim() : '';
+    var noticeHeading = heading || 'Notice';
+
+    var contactReserve = 0;
+    if (contactText) {
+      var contactFit = await fitTextBlock(contactText, isSplit ? rightColW : innerW, Math.max(minTextPx * 2.5, contentAvailH * 0.18), Math.max(minTextPx, minDim * 0.036), minTextPx, 1.25, measureWidth, true);
+      if (!contactFit.fits) refused = true;
+      contactPx = contactFit.fontPx;
+      textSizesPx.contact = round2(contactPx);
+      contactReserve = contactFit.usedHeight + gapPx;
+    }
+
+    var headAvailW = isSplit ? leftColW : innerW;
+    var headAvailH = isSplit ? contentAvailH : Math.max(minTextPx * 1.4, contentAvailH * 0.30);
+    var headIdeal = Math.max(minTextPx * 1.2, minDim * (isSplit ? 0.08 : 0.095));
+    var noticeHeadFit = await fitTextBlock(noticeHeading, headAvailW, headAvailH, headIdeal, minTextPx, 1.12, measureWidth, true);
+    if (!noticeHeadFit.fits) refused = true;
+    headingPx = noticeHeadFit.fontPx;
+    textSizesPx.heading = round2(headingPx);
+
+    var bodyAvailW = isSplit ? rightColW : innerW;
+    var bodyAvailH = isSplit ? Math.max(1, contentAvailH - contactReserve) : Math.max(1, contentAvailH - noticeHeadFit.usedHeight - gapPx - contactReserve);
+    var bodyIdeal = Math.max(minTextPx, Math.min(headingPx * 0.75, minDim * 0.055));
+    var bodyFit = await fitTextBlock(bodyText, bodyAvailW, bodyAvailH, bodyIdeal, minTextPx, 1.3, measureWidth, true);
+    if (!bodyFit.fits) refused = true;
+    bodyPx = bodyFit.fontPx;
+    bodyLines = bodyFit.lines;
+    if (bodyPx > 0) textSizesPx.body = round2(bodyPx);
+  } else if (kind === 'hours') {
+    var rawHours = Array.isArray(inputs.hours) ? inputs.hours : [];
+    hoursOut = rawHours
+      .map(function (r, idx) {
+        return {
+          day: typeof (r && r.day) === 'string' ? r.day.trim() : '',
+          time: typeof (r && r.time) === 'string' ? r.time.trim() : '',
+          note: typeof (r && r.note) === 'string' ? r.note.trim() : '',
+          bi: idx
+        };
+      })
+      .filter(function (r) { return r.day || r.time || r.note; });
+
+    contactText = typeof inputs.contact === 'string' ? inputs.contact.trim() : '';
+    var hoursHeading = heading || 'Opening hours';
+
+    var hContactReserve = 0;
+    if (contactText) {
+      var hContactFit = await fitTextBlock(contactText, isSplit ? rightColW : innerW, Math.max(minTextPx * 2.5, contentAvailH * 0.18), Math.max(minTextPx, minDim * 0.036), minTextPx, 1.25, measureWidth, true);
+      if (!hContactFit.fits) refused = true;
+      contactPx = hContactFit.fontPx;
+      textSizesPx.contact = round2(contactPx);
+      hContactReserve = hContactFit.usedHeight + gapPx;
+    }
+
+    var hHeadW = isSplit ? leftColW : innerW;
+    var hHeadH = isSplit ? contentAvailH : Math.max(minTextPx * 1.4, contentAvailH * 0.26);
+    var hHeadFit = await fitTextBlock(hoursHeading, hHeadW, hHeadH, Math.max(minTextPx * 1.2, minDim * 0.085), minTextPx, 1.12, measureWidth, true);
+    if (!hHeadFit.fits) refused = true;
+    headingPx = hHeadFit.fontPx;
+    textSizesPx.heading = round2(headingPx);
+
+    var tableW = isSplit ? rightColW : innerW;
+    var tableH = isSplit ? Math.max(1, contentAvailH - hContactReserve) : Math.max(1, contentAvailH - hHeadFit.usedHeight - gapPx - hContactReserve);
+    var hCount = hoursOut.length;
+    if (hCount > 0) {
+      var hRowGap = Math.max(6, Math.round(gapPx * 0.5));
+      var hRowH = (tableH - hRowGap * (hCount - 1)) / hCount;
+      var dayW = tableW * 0.48;
+      var timeW = tableW * 0.48;
+
+      async function hoursFitAt(sz) {
+        for (var i = 0; i < hoursOut.length; i++) {
+          var row = hoursOut[i];
+          var dWrap = await wrapTextLines(row.day, dayW, sz, measureWidth);
+          var tWrap = await wrapTextLines(row.time, timeW, sz, measureWidth);
+          if (dWrap.clippedWord || tWrap.clippedWord) return false;
+          var mainLines = Math.max(1, dWrap.lines.length, tWrap.lines.length);
+          var noteH = 0;
+          if (row.note) {
+            var nWrap = await wrapTextLines(row.note, tableW, sz, measureWidth);
+            if (nWrap.clippedWord) return false;
+            noteH = nWrap.lines.length * sz * 1.2;
+          }
+          if (mainLines * sz * 1.2 + noteH > hRowH + 0.5) return false;
+        }
+        return true;
+      }
+
+      var hIdeal = Math.max(minTextPx, Math.min(hRowH * 0.45, minDim * 0.055));
+      var hLo = minTextPx;
+      var hHi = hIdeal;
+      if (await hoursFitAt(hHi)) {
+        bodyPx = hHi;
+      } else if (!(await hoursFitAt(hLo))) {
+        bodyPx = hLo;
+        refused = true;
+      } else {
+        var hBest = hLo;
+        for (var hs = 0; hs < 12; hs++) {
+          var hMid = (hLo + hHi) / 2;
+          if (await hoursFitAt(hMid)) { hBest = hMid; hLo = hMid; }
+          else { hHi = hMid; }
+        }
+        bodyPx = hBest;
+      }
+      textSizesPx.hours = round2(bodyPx);
+    }
+  } else if (kind === 'room') {
+    roomNumberText = typeof inputs.roomNumber === 'string' ? inputs.roomNumber.trim() : '';
+    var roomName = heading || 'Meeting Room';
+    var roomDetail = typeof inputs.roomDetail === 'string' ? inputs.roomDetail.trim() : '';
+
+    var codeW = isSplit ? leftColW : innerW;
+    var codeH = isSplit ? contentAvailH * 0.85 : contentAvailH * 0.42;
+    if (roomNumberText) {
+      var codeFit = await fitTextBlock(roomNumberText, codeW, codeH, Math.max(minTextPx * 1.5, minDim * 0.22), minTextPx, 1.05, measureWidth, false);
+      if (!codeFit.fits) refused = true;
+      codePx = codeFit.fontPx;
+      textSizesPx.roomNumber = round2(codePx);
+    }
+
+    var nameW = isSplit ? rightColW : innerW;
+    var remH = isSplit ? contentAvailH : Math.max(1, contentAvailH - (codePx ? codePx * 1.15 + gapPx : 0));
+    var nameH = roomDetail ? remH * 0.62 : remH;
+    var nameFit = await fitTextBlock(roomName, nameW, nameH, Math.max(minTextPx * 1.2, minDim * 0.10), minTextPx, 1.12, measureWidth, true);
+    if (!nameFit.fits) refused = true;
+    headingPx = nameFit.fontPx;
+    textSizesPx.heading = round2(headingPx);
+
+    if (roomDetail) {
+      var detailH = Math.max(1, remH - nameFit.usedHeight - gapPx * 0.6);
+      var detailFit = await fitTextBlock(roomDetail, nameW, detailH, Math.max(minTextPx, minDim * 0.048), minTextPx, 1.25, measureWidth, true);
+      if (!detailFit.fits) refused = true;
+      detailPx = detailFit.fontPx;
+      roomDetailLines = detailFit.lines;
+      textSizesPx.roomDetail = round2(detailPx);
+    }
+  } else if (kind === 'aisle') {
+    aisleCodeText = typeof inputs.aisleCode === 'string' ? inputs.aisleCode.trim() : '';
+    var rawItems = typeof inputs.aisleItems === 'string' ? inputs.aisleItems.split(/\r?\n/) : [];
+    aisleItemsOut = rawItems.map(function (s) { return s.trim(); }).filter(Boolean);
+
+    var aCodeW = isSplit ? leftColW : innerW;
+    var aCodeH = isSplit ? contentAvailH * 0.65 : contentAvailH * 0.28;
+    if (aisleCodeText) {
+      var aCodeFit = await fitTextBlock(aisleCodeText, aCodeW, aCodeH, Math.max(minTextPx * 1.4, minDim * 0.16), minTextPx, 1.08, measureWidth, false);
+      if (!aCodeFit.fits) refused = true;
+      codePx = aCodeFit.fontPx;
+      textSizesPx.aisleCode = round2(codePx);
+    }
+
+    var aRightW = isSplit ? rightColW : innerW;
+    var aUsed = isSplit ? 0 : (codePx ? codePx * 1.15 + gapPx : 0);
+    if (heading) {
+      var aHeadW = isSplit ? leftColW : innerW;
+      var aHeadH = isSplit ? Math.max(1, contentAvailH - (codePx ? codePx * 1.15 + gapPx : 0)) : Math.max(minTextPx * 1.3, contentAvailH * 0.20);
+      var aHeadFit = await fitTextBlock(heading, aHeadW, aHeadH, Math.max(minTextPx * 1.1, minDim * 0.075), minTextPx, 1.15, measureWidth, true);
+      if (!aHeadFit.fits) refused = true;
+      headingPx = aHeadFit.fontPx;
+      textSizesPx.heading = round2(headingPx);
+      if (!isSplit) aUsed += aHeadFit.usedHeight + gapPx;
+    }
+
+    var itemsH = Math.max(1, contentAvailH - aUsed);
+    if (aisleItemsOut.length > 0) {
+      var iGap = Math.max(6, Math.round(gapPx * 0.45));
+      var iRowH = (itemsH - iGap * (aisleItemsOut.length - 1)) / aisleItemsOut.length;
+
+      async function itemsFitAt(sz) {
+        for (var i = 0; i < aisleItemsOut.length; i++) {
+          var wrapped = await wrapTextLines(aisleItemsOut[i], aRightW, sz, measureWidth);
+          if (wrapped.clippedWord) return false;
+          if (wrapped.lines.length * sz * 1.2 > iRowH + 0.5) return false;
+        }
+        return true;
+      }
+
+      var iIdeal = Math.max(minTextPx, Math.min(iRowH * 0.52, minDim * 0.072));
+      var iLo = minTextPx;
+      var iHi = iIdeal;
+      if (await itemsFitAt(iHi)) {
+        bodyPx = iHi;
+      } else if (!(await itemsFitAt(iLo))) {
+        bodyPx = iLo;
+        refused = true;
+      } else {
+        var iBest = iLo;
+        for (var is = 0; is < 12; is++) {
+          var iMid = (iLo + iHi) / 2;
+          if (await itemsFitAt(iMid)) { iBest = iMid; iLo = iMid; }
+          else { iHi = iMid; }
+        }
+        bodyPx = iBest;
+      }
+      textSizesPx.aisleItems = round2(bodyPx);
+    }
+  }
+
+  var nextSizeLabel = refused ? nextLargerSizeLabel(canvasW, canvasH, isDigitalDisplay) : '';
+  var refusalReason = refused ? buildRefusalMessage(kind, floor, nextSizeLabel) : '';
+  _lastRefusal = refusalReason;
+
+  var textSizesMm = {};
+  if (!isDigitalDisplay) {
+    var keys = Object.keys(textSizesPx);
+    for (var k = 0; k < keys.length; k++) {
+      textSizesMm[keys[k]] = round2(textSizesPx[keys[k]] / PX_PER_MM);
+    }
+  }
+
+  var notices = Object.assign({}, palette.inputNotices || {});
+  if (refused) {
+    notices.size = { tone: 'error', text: refusalReason };
+  }
+
+  var metrics = {
+    kind: kind,
+    shapeClass: shapeClass,
+    shapeLayout: shapeLayout,
+    medium: isDigitalDisplay ? 'screen' : 'print',
+    canvasWidthPx: round2(canvasW),
+    canvasHeightPx: round2(canvasH),
+    minTextPx: round2(minTextPx),
+    minTextMm: minTextMm,
+    refused: refused,
+    refusalReason: refusalReason,
+    nextSizeLabel: nextSizeLabel,
+    textSizesPx: textSizesPx,
+    textSizesMm: textSizesMm
+  };
+
+  return {
+    kind: kind,
+    isDirection: kind === 'direction',
+    isNotice: kind === 'notice',
+    isHours: kind === 'hours',
+    isRoom: kind === 'room',
+    isAisle: kind === 'aisle',
+    shapeClass: shapeClass,
+    shapeLayout: shapeLayout,
+    orient: orient,
+    aspW: round2(canvasW),
+    aspH: round2(canvasH),
+    trimLabel: sizeSpec.label,
+    isSplitLayout: isSplit,
+    directionColumns: directionColumns,
+    padX: padX,
+    padY: padY,
+    accentBarH: accentBarH,
+    gapPx: gapPx,
+    logoMaxH: logoMaxH,
+    hasHeader: hasHeader,
+    eventPx: round2(eventPx || minTextPx),
+    headingPx: round2(headingPx || minTextPx),
+    labelPx: round2(labelPx || minTextPx),
+    arrowPx: round2(arrowPx || minTextPx * 1.3),
+    bodyPx: round2(bodyPx || minTextPx),
+    contactPx: round2(contactPx || minTextPx),
+    codePx: round2(codePx || minTextPx * 1.4),
+    detailPx: round2(detailPx || minTextPx),
+    directionsOut: directionsOut,
+    noticeHeading: heading || 'Notice',
+    bodyLines: bodyLines,
+    hoursHeading: heading || 'Opening hours',
+    hoursOut: hoursOut,
+    contactText: contactText,
+    hasContact: Boolean(contactText),
+    roomNumberText: roomNumberText,
+    roomName: heading || 'Meeting Room',
+    roomDetailLines: roomDetailLines,
+    hasRoomDetail: roomDetailLines.length > 0,
+    aisleCodeText: aisleCodeText,
+    aisleItemsOut: aisleItemsOut,
+    refused: refused,
+    refusalReason: refusalReason,
+    nextSizeLabel: nextSizeLabel,
+    minTextPx: round2(minTextPx),
+    minTextMm: minTextMm === null ? '' : String(minTextMm),
+    signMetricsJson: JSON.stringify(metrics),
+    inputNotices: notices,
+    ink: palette.surfaceInk,
+    muted: palette.surfaceMuted,
+    hairline: palette.surfaceEdge,
+    bgStyle: (inputs.transparentBg === true) ? 'transparent' : palette.surfacePaper
+  };
+}
+
+function onInit(ctx) { return surfaceRender(ctx.model, ctx.canvasSize); }
+function onInput(ctx) { return surfaceRender(ctx.model, ctx.canvasSize); }
+function beforeExport() {
+  if (_lastRefusal) throw new Error(_lastRefusal);
+}
+
+async function surfaceRender(model, canvasSize) {
   var values = toInputs(model);
   var palette = await toolSurface(values, {}, model);
   var inputs = Object.assign({}, values, { background: palette.surfacePaper, accent: palette.surfaceAccent });
-  var effective = model.map(function (i) { return Object.assign({}, i, { value: inputs[i.id] }); });
-  var result = await compute(effective);
-  if (palette.surfaceAccentText) Object.assign(result, { ink: palette.surfaceInk, muted: palette.surfaceMuted, hairline: palette.surfaceEdge });
-  return Object.assign(result, palette);
+  var result = await computeSign(inputs, palette, canvasSize);
+  return Object.assign({}, palette, result);
 }
 
 // === lolly:shared tool-surface - generated from community/_shared/tool-surface.js; edit there and run pnpm run sync:shared ===

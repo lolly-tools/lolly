@@ -508,6 +508,7 @@ test('real requests over the real catalog: the answers and the schemas agree', a
     [{ purpose: 'recognise', surfaces: [{ id: 'screen' }], content: { data: [{ logo: 'x' }] } }, 'logo-wall', 'ready'],
     [{ purpose: 'direct', surfaces: [{ id: 'social-square' }], content: { url: 'https://example.com' } }, 'qr-code', 'ready'],
     [{ purpose: 'direct', surfaces: [{ id: 'a3-portrait' }], content: { data: [{ label: 'Hall' }] } }, 'wayfinding-signage', 'ready'],
+    [{ purpose: 'announce', surfaces: [{ id: 'a3-portrait' }], content: { body: 'Main entrance closed today.' } }, 'wayfinding-signage', 'ready'],
     [{ purpose: 'invite', surfaces: [{ id: 'social-square' }], content: { eventName: 'Meetup', eventStart: '2027-01-01T18:00' } }, 'qr-code', 'ready'],
     [{ purpose: 'promote', surfaces: [{ id: 'social-landscape' }], content: { url: 'https://example.com', heading: 'New' } }, 'link-card', 'ready'],
     [{ purpose: 'offer', surfaces: [{ id: 'a4-portrait' }], content: { data: 'Item,Quantity,Unit price\nA,1,2', recipient: 'Example', currency: 'GBP' } }, 'quote', 'ready'],
@@ -527,6 +528,9 @@ test('real requests over the real catalog: the answers and the schemas agree', a
     const result = answer.surfaces[0]!;
     assert.equal(result.chosen?.toolId, toolId, JSON.stringify(extra));
     assert.equal(result.status, status, JSON.stringify(result.chosen?.gaps));
+    if (extra.purpose === 'announce' && toolId === 'wayfinding-signage') {
+      assert.equal(result.chosen?.inputs.kind, 'notice');
+    }
   }
 });
 
