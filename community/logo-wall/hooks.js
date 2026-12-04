@@ -1328,19 +1328,113 @@ function layoutRepeat(items, o, mode, rowsN, F) {
   return out;
 }
 
+// Parse an ordered presence tier table (plan 386 M8) from either a `tool-table`
+// rule (`parameters.table === 'presence'`) or `$extensions['com.suse.lolly'].tiers`.
+// Returns null when absent or invalid so walls without a table stay byte-identical.
+function tierMinPx(minSize) {
+  if (!minSize || typeof minSize !== 'object') return 0;
+  var floor = 0;
+  var units = { px: 1, pt: 96 / 72, mm: 96 / 25.4 };
+  for (var u in units) {
+    var v = minSize[u];
+    if (typeof v === 'number' && isFinite(v) && v > 0) {
+      var px = v * units[u];
+      if (px > floor) floor = px;
+    }
+  }
+  return floor;
+}
+
+function parsePresenceRows(rows) {
+  if (!Array.isArray(rows) || !rows.length || rows.length > 16) return null;
+  var out = [], seen = {};
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    if (!row || typeof row !== 'object') return null;
+    var p = row.presence;
+    if (typeof p !== 'number' || !isFinite(p) || p <= 0 || p > 1) return null;
+    var label = typeof row.label === 'string' && row.label.trim()
+      ? tierName(row.label)
+      : (typeof row.tier === 'string' && row.tier.trim()
+        ? tierName(row.tier)
+        : (typeof row.id === 'string' && row.id.trim() ? tierName(row.id) : ''));
+    var id = typeof row.id === 'string' && row.id.trim()
+      ? tierName(row.id)
+      : (label ? label.toLowerCase().replace(/\s+/g, '-') : '');
+    if (!id || !label) return null;
+    var key = id.toLowerCase();
+    if (seen[key]) return null;
+    seen[key] = true;
+    out.push({ id: id, label: label, presence: p, minSizePx: tierMinPx(row.minSize) });
+  }
+  return out.length ? out : null;
+}
+
+async function activePresenceTiers() {
+  if (host.tokens && typeof host.tokens.rules === 'function') {
+    try {
+      var rules = await host.tokens.rules({ kind: 'tool-table', toolId: 'logo-wall' });
+      if (Array.isArray(rules)) {
+        for (var i = 0; i < rules.length; i++) {
+          var r = rules[i];
+          if (r && r.parameters && r.parameters.table === 'presence') {
+            var parsed = parsePresenceRows(r.parameters.rows);
+            if (parsed) return parsed;
+          }
+        }
+      }
+    } catch (_) {}
+  }
+  if (host.tokens && typeof host.tokens.snapshot === 'function') {
+    try {
+      var snap = await host.tokens.snapshot();
+      var doc = snap && snap.document;
+      var ext = doc && typeof doc === 'object' && doc.$extensions && doc.$extensions['com.suse.lolly'];
+      if (ext && Array.isArray(ext.tiers)) {
+        var fromExt = parsePresenceRows(ext.tiers);
+        if (fromExt) return fromExt;
+      }
+    } catch (_) {}
+  }
+  return null;
+}
+
 // Tiers in the order each first appears; a blank tier is a group of its own
 // with no heading. Null when no logo carries a tier, so an untiered wall keeps
 // the plain grid. Grouping ignores case and spacing; the first spelling seen is
-// the heading.
-function tierGroups(items) {
+// the heading. When a presence tier table is active, matched tiers appear first
+// in the table's order with their presence share and minimum-size floor.
+function tierGroups(items, tierTable) {
   if (!items.some(function (it) { return it.tier; })) return null;
-  var groups = [], byKey = {};
+  if (!tierTable || !tierTable.length) {
+    var groups = [], byKey = {};
+    items.forEach(function (it) {
+      var key = it.tier.toLowerCase();
+      if (!byKey[key]) { byKey[key] = { name: it.tier, items: [] }; groups.push(byKey[key]); }
+      byKey[key].items.push(it);
+    });
+    return groups;
+  }
+  var byTableKey = {};
+  for (var i = 0; i < tierTable.length; i++) {
+    byTableKey[tierTable[i].id.toLowerCase()] = i;
+    byTableKey[tierTable[i].label.toLowerCase()] = i;
+  }
+  var buckets = tierTable.map(function (row) {
+    return { name: row.label, items: [], presence: row.presence, minSizePx: row.minSizePx };
+  });
+  var extra = [], extraByKey = {};
   items.forEach(function (it) {
     var key = it.tier.toLowerCase();
-    if (!byKey[key]) { byKey[key] = { name: it.tier, items: [] }; groups.push(byKey[key]); }
-    byKey[key].items.push(it);
+    var idx = byTableKey[key];
+    if (idx !== undefined) {
+      buckets[idx].items.push(it);
+    } else {
+      if (!extraByKey[key]) { extraByKey[key] = { name: it.tier, items: [] }; extra.push(extraByKey[key]); }
+      extraByKey[key].items.push(it);
+    }
   });
-  return groups;
+  return buckets.filter(function (b) { return b.items.length > 0; }).concat(extra);
 }
 
 // The tiered wall. Each tier is its own block of rows: a heading (when tier
@@ -1354,10 +1448,33 @@ function tierGroups(items) {
 function layoutTiers(groups, o, F) {
   var innerW = Math.max(0, F.W - 2 * o.padX), innerH = Math.max(0, F.H - 2 * o.padY);
   var tierGap = o.headings ? o.gapY : Math.max(16, 2 * o.gapY);
+  var hasPresence = groups.some(function (g) { return g.presence > 0; });
+  var leadPresence = 1;
+  if (hasPresence) {
+    for (var pi = 0; pi < groups.length; pi++) {
+      if (groups[pi].presence > 0) { leadPresence = groups[pi].presence; break; }
+    }
+  }
+  var baseCols = clamp(o.cols, 1, 12);
+  var baseCw = Math.max(0, (innerW - (baseCols - 1) * o.gapX) / baseCols);
   var tiers = groups.map(function (g, k) {
-    var cols = clamp(o.sizing === 'even' ? o.cols : o.cols + k, 1, 12);
-    var cw = Math.max(0, (innerW - (cols - 1) * o.gapX) / cols);
-    return { g: g, cols: cols, cw: cw, rows: Math.ceil(g.items.length / cols), heading: !!(o.headings && g.name) };
+    if (!hasPresence) {
+      var cols = clamp(o.sizing === 'even' ? o.cols : o.cols + k, 1, 12);
+      var cw = Math.max(0, (innerW - (cols - 1) * o.gapX) / cols);
+      return { g: g, cols: cols, cw: cw, rows: Math.ceil(g.items.length / cols), heading: !!(o.headings && g.name), minSizePx: 0 };
+    }
+    var share = g.presence > 0 ? g.presence / leadPresence : 1;
+    var linear = Math.sqrt(share);
+    var minPx = g.minSizePx > 0 ? g.minSizePx : 0;
+    var targetCw = Math.max(minPx, baseCw * linear);
+    var maxFit = Math.max(1, Math.floor((innerW + o.gapX) / (Math.max(1, targetCw) + o.gapX)));
+    var pCols = clamp(Math.min(Math.max(g.items.length, 1), maxFit), 1, 12);
+    var pCw = Math.min(targetCw, Math.max(0, (innerW - (pCols - 1) * o.gapX) / pCols));
+    if (minPx > 0 && pCw < minPx) {
+      pCw = Math.min(innerW, minPx);
+      pCols = clamp(Math.max(1, Math.floor((innerW + o.gapX) / (Math.max(1, pCw) + o.gapX))), 1, 12);
+    }
+    return { g: g, cols: pCols, cw: pCw, rows: Math.ceil(g.items.length / pCols), heading: !!(o.headings && g.name), minSizePx: minPx };
   });
   // Headings never take more than about a third of the height, so a wall with many
   // tiers keeps room for its logos: the type steps down from the usual size.
@@ -1374,6 +1491,13 @@ function layoutTiers(groups, o, F) {
   var unit = weight > 0 ? Math.max(0, (innerH - fixed) / weight) : 0;
   unit = Math.min(unit, cw0);
   var used = fixed + unit * weight;
+  if (hasPresence) {
+    used = fixed;
+    tiers.forEach(function (t) {
+      t.ch = t.minSizePx > 0 ? Math.max(t.minSizePx, unit * t.ratio) : unit * t.ratio;
+      used += t.rows * t.ch;
+    });
+  }
   var y = o.padY + Math.max(0, (innerH - used) / 2);
   var cells = [], headings = [];
   tiers.forEach(function (t, k) {
@@ -1382,7 +1506,7 @@ function layoutTiers(groups, o, F) {
       headings.push({ text: t.g.name, x: f2(F.W / 2), y: f2(y + headSize), size: headSize });
       y += headBand;
     }
-    var ch = unit * t.ratio;
+    var ch = hasPresence ? t.ch : unit * t.ratio;
     for (var r = 0; r < t.rows; r++) {
       var row = t.g.items.slice(r * t.cols, (r + 1) * t.cols);
       var rowW = row.length * t.cw + (row.length - 1) * o.gapX;
@@ -1697,6 +1821,9 @@ async function compute(model, canvasSize) {
   // Step & repeat ignores tiers: a backdrop cycles the whole set in its own order.
   var mode = typeof inputs.repeat === 'string' ? inputs.repeat : 'off';
   var doRepeat = arrangement === 'wall' && (mode === 'grid' || mode === 'brick' || mode === 'checker') && visible.length > 0;
+  var presenceTable = arrangement === 'wall' && !doRepeat && visible.some(function (it) { return it.tier; })
+    ? await activePresenceTiers()
+    : null;
   var state = {
     arrangement: arrangement,
     divider: arrangement === 'pair' ? pairJoiner !== 'none' : inputs.divider !== 'none',
@@ -1705,7 +1832,7 @@ async function compute(model, canvasSize) {
     ink: palette.surfaceInk, font: arrangement !== 'wall' && inputs.caption ? await headingFont(['brand']) : '',
     visible: visible, o: o, mode: mode, doRepeat: doRepeat,
     rowsN: clamp(Math.round(num(inputs.repeatRows, 6)), 2, 16),
-    groups: doRepeat ? null : tierGroups(visible),
+    groups: doRepeat ? null : tierGroups(visible, presenceTable),
   };
   // The canvas's frame: the manifest's, or one of the canvas's shape.
   var F = arrangement === 'wall' ? canvasFrame(canvasSize) : lockupFrame(canvasSize);

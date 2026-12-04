@@ -43,7 +43,7 @@ Start with what you have. Setup is optional, and each source can be added later.
   Explore first    lolly list
   Make something   lolly qr-code --url=https://example.com --output=qr.svg
 
-Design-system commands: lolly system status | list | use | import | add | export | publish | inspect | diff | generate | sync | members | skills | skill
+Design-system commands: lolly system status | list | use | import | add | export | publish | inspect | diff | generate | sync | members | rules | skills | skill
 `;
 
 type Flags = Record<string, string>;
@@ -414,6 +414,11 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
     await emit({ state: reading.state, heading, members: items, origin }, human, json);
     return;
   }
+  if (action === 'rules') {
+    const { rulesCommand } = await import('./system-rules.ts');
+    await rulesCommand(positionals, flags, json);
+    return;
+  }
   if (action === 'skills' || action === 'skill') {
     await skillCommand(action, positionals, flags, json);
     return;
@@ -516,7 +521,7 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
     await emit(result, `Now using ${record.label}.\n${humanStatus(result)}`, json);
     return;
   }
-  throw usageError(`Unknown system command “${action}”. Use status, list, init, import, add, export, publish, context, check, inspect, diff, generate, sync, members, skills, skill or use.`, 'UNKNOWN_COMMAND');
+  throw usageError(`Unknown system command “${action}”. Use status, list, init, import, add, export, publish, context, check, inspect, diff, generate, sync, members, rules, skills, skill or use.`, 'UNKNOWN_COMMAND');
 }
 
 /**
