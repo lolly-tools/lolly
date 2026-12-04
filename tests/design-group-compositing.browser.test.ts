@@ -72,7 +72,7 @@ test('collective and nested group appearance agrees in PNG, vector SVG and bound
       assert.equal((result.svg.match(/<image\b/g) || []).length, 0, 'SVG keeps group paint vector');
       assert.match(result.svg, /isolation:isolate/);
       if (fixture.blend !== 'normal') assert.match(result.svg, /mix-blend-mode:multiply/);
-      assert.match(result.refusal, /Enable raster fallback/);
+      assert.equal(result.refusal, '', 'translucent and multiply groups stay vector in PDF without raster fallback');
       const pdfPath = join(artifacts, `group-${fixture.id}.pdf`), prefix = join(artifacts, `group-${fixture.id}`);
       await writeFile(pdfPath, new Uint8Array(result.pdf)); await writeFile(`${prefix}.svg`, result.svg);
       const parsed = await PDFDocument.load(new Uint8Array(result.pdf));

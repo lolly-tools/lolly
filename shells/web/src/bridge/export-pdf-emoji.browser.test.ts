@@ -265,7 +265,7 @@ const isFaceYellow = (rgb: number[]): boolean =>
   rgb.length === 3 && Math.abs(rgb[0]! - 1) < 0.011 && Math.abs(rgb[1]! - 0.8) < 0.011 && Math.abs(rgb[2]! - 0.3) < 0.011;
 /** The text colour #202020 as a grey operand. */
 const isTextGrey = (rgb: number[]): boolean => rgb.every(v => Math.abs(v - 0.13) < 0.011);
-const textOperators = (content: string): number => (content.match(/\bT[jJ]\b/g) ?? []).length;
+const textOperators = (content: string): number => (content.replace(/\bBT\b[\s\S]*?\b3 Tr\b[\s\S]*?\bET\b/g, '').match(/\bT[jJ]\b/g) ?? []).length;
 
 function assertFaces(out: Rendered, content: string, raw: string, size: { width: number }): void {
   assert.deepEqual(out.placed, { replaced: 3, unresolved: 0 }, 'premise: the engine pass drew every emoji from the pinned set');

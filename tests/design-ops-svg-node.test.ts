@@ -105,10 +105,10 @@ test('the CLI exports a Design frame as SVG without a browser', async () => {
     assert.doesNotMatch(run.stderr, /Escalating/);
     const svg = await readFile(out, 'utf8');
     assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="640px" height="400px" viewBox="0 0 640 400"/);
-    // Convert paths is off by default, so the words stay live text. Outlined words are
-    // covered by design-draw.test.ts and design-page-svg.test.ts.
+    // Plan 383 M3: SVG outlines text by default across all shells; --text=live keeps live text.
     assert.ok(svg.includes('<metadata>') && svg.includes('fill="#1c7ed6"'), 'the export metadata and the box');
-    assert.match(svg, /<tspan [^>]*>without<\/tspan>/, 'the words as live text');
+    assert.doesNotMatch(svg, /<text|<tspan/, 'default SVG export outlines text');
+    assert.match(svg, /<path\b/, 'the words as outlined paths');
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -205,7 +205,7 @@ test('the CLI writes byte-identical SVG/SVGZ pages with default, live and outlin
         outputs.push(format === 'svgz' ? gunzipSync(bytes) : bytes);
       }
       assert.deepEqual(outputs[1], outputs[0], `mode ${flags.join(' ') || 'default'}`);
-      assert.equal(outputs[0]!.toString().includes('<text'), index < 3, 'Design keeps its existing Convert paths model semantics');
+      assert.equal(outputs[0]!.toString().includes('<text'), index === 1, 'SVG outlines text by default and keeps live text only with --text=live');
       if (index === 4) assert.match(outputs[0]!.toString(), /width="210mm" height="100mm"/);
     }
     const out = join(dir, 'attributed.svgz');
