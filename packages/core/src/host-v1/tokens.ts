@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
-import type { ColourRolesReadingV1 } from '../brand-system-v1.ts';
+import type { BrandRuleV1, ColourRolesReadingV1 } from '../brand-system-v1.ts';
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
 
@@ -169,6 +169,15 @@ export interface TokenScaleStep {
   value: unknown;
 }
 
+export interface TokenRulesFilter {
+  /** Return only rules of this kind (for example, `'tool-table'`). */
+  kind?: string;
+  /** Return only rules whose tool scope includes this tool id or is unrestricted. */
+  toolId?: string;
+  /** Return only rules whose mode scope includes this mode or kind id, or is unrestricted. */
+  mode?: string;
+}
+
 export interface TokensAPI {
   /** The resolved token set for the active (or named) theme. */
   get(opts?: TokenResolveOptions): Promise<TokenSet>;
@@ -240,6 +249,14 @@ export interface TokensAPI {
    * geometry, with an honest report that token definitions were unavailable.
    */
   snapshot?(): Promise<TokensSnapshot>;
+  /**
+   * Approved design-system rules matching an optional filter (plan 385 M3).
+   * Draft rules are never returned to hooks. Scope matching accepts rules that
+   * leave `scope.tools` or `scope.modes` unset, or list the requested value.
+   * Optional/additive: an older host omits this member, so hooks feature-detect
+   * `host.tokens?.rules`.
+   */
+  rules?(filter?: TokenRulesFilter): Promise<BrandRuleV1[]>;
 }
 
 /**

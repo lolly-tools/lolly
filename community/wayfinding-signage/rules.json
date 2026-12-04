@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "uses": ["reading-distance", "sign-sizes", "shape-classes"],
+  "uses": ["reading-distance", "sign-sizes", "shape-classes", "sign-classes"],
   "kinds": {
     "direction": {
       "order": ["header", "heading", "directions"],
@@ -89,6 +89,85 @@
         "aisleCode": ["shrink", "refuse"],
         "heading": ["wrap", "shrink", "refuse"],
         "aisleItems": ["wrap", "shrink", "refuse"]
+      }
+    },
+    "price": {
+      "order": ["header", "item", "price", "unitPrice", "dates", "legal"],
+      "companions": [
+        { "if": "priceDollars", "needs": ["validFrom", "validTo"] }
+      ],
+      "shapes": {
+        "tall": "item-over-price",
+        "square": "item-over-price",
+        "wide": "item-beside-price",
+        "banner": "item-beside-price"
+      },
+      "holds": {
+        "price": "reading-distance",
+        "legal": { "minMm": null }
+      },
+      "overflow": {
+        "item": ["wrap", "shrink", "refuse"],
+        "price": ["shrink", "refuse"],
+        "legal": ["wrap", "shrink", "refuse"]
+      }
+    },
+    "promotion": {
+      "order": ["header", "promoTag", "promoHeadline", "promoDetail", "dates", "legal"],
+      "shapes": {
+        "tall": "item-over-price",
+        "square": "item-over-price",
+        "wide": "item-beside-price",
+        "banner": "item-beside-price"
+      },
+      "holds": {
+        "promoHeadline": "reading-distance",
+        "legal": { "minMm": null }
+      },
+      "overflow": {
+        "promoHeadline": ["wrap", "shrink", "refuse"],
+        "promoDetail": ["wrap", "shrink", "refuse"],
+        "legal": ["wrap", "shrink", "refuse"]
+      }
+    },
+    "funded-project": {
+      "order": ["header", "projectTitle", "projectSummary", "projectCompletion", "cofunders"],
+      "shapes": {
+        "tall": "stack",
+        "square": "stack",
+        "wide": "two-column",
+        "banner": "two-column"
+      },
+      "tables": {
+        "partner-presence": [
+          { "when": { "shareAtLeast": 0.1 }, "show": "logo" },
+          { "show": "name" }
+        ]
+      },
+      "holds": {
+        "projectTitle": "reading-distance",
+        "projectSummary": "reading-distance"
+      },
+      "overflow": {
+        "projectTitle": ["wrap", "shrink", "refuse"],
+        "projectSummary": ["wrap", "shrink", "refuse"]
+      }
+    },
+    "safety-notice": {
+      "order": ["header", "safetyFrame", "heading", "safetyMessage", "contact"],
+      "shapes": {
+        "tall": "symbol-over-message",
+        "square": "symbol-over-message",
+        "wide": "symbol-beside-message",
+        "banner": "symbol-beside-message"
+      },
+      "holds": {
+        "heading": "reading-distance",
+        "safetyMessage": "reading-distance"
+      },
+      "overflow": {
+        "heading": ["wrap", "shrink", "refuse"],
+        "safetyMessage": ["wrap", "shrink", "refuse"]
       }
     }
   }

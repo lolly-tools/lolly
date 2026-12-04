@@ -1417,10 +1417,15 @@
       "kind": "InterfaceDeclaration",
       "sha256": "76c049dac6a29696a9b02bcf40f12238e36b96bf30ad7bb90544f4205780117b"
     },
+    "TokenRulesFilter": {
+      "module": "tokens.ts",
+      "kind": "InterfaceDeclaration",
+      "sha256": "596e4fb051471e306796d2b629299a6117f9bc2cd566f0060071fde2969c4ab1"
+    },
     "TokensAPI": {
       "module": "tokens.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "48254127859985ec719122ba6ad108dfe1a20b8f6f45100b0280a0ca6f02723e"
+      "sha256": "db1763a82e39cde1a9d8328d250fd7b86baa0fce28240f55905089fc2cf65703"
     },
     "TokensSnapshot": {
       "module": "tokens.ts",

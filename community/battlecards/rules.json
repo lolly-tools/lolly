@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "uses": ["shape-classes"],
+  "kinds": {
+    "battlecard": {
+      "order": ["deck", "title", "fields", "footer"],
+      "shapes": {
+        "tall": "stack",
+        "square": "grid",
+        "wide": "grid",
+        "banner": "grid"
+      },
+      "holds": {
+        "minTextPt": 8
+      },
+      "overflow": {
+        "title": ["wrap", "shrink", "refuse"],
+        "fields": ["wrap", "shrink", "refuse"]
+      }
+    },
+    "ticket": {
+      "order": ["title", "price", "detail", "code"],
+      "cardSizes": [
+        { "id": "shelf-ticket", "label": "Shelf ticket · 85 × 55 mm", "widthMm": 85, "heightMm": 55 },
+        { "id": "price-ticket", "label": "Price ticket · 105 × 74 mm", "widthMm": 105, "heightMm": 74 },
+        { "id": "wristband", "label": "Wristband · 254 × 25.4 mm", "widthMm": 254, "heightMm": 25.4 },
+        { "id": "a6", "label": "A6 card · 105 × 148 mm", "widthMm": 105, "heightMm": 148 }
+      ],
+      "shapes": {
+        "tall": "stack",
+        "square": "stack",
+        "wide": "title-beside-price",
+        "banner": "strip"
+      },
+      "holds": {
+        "trim": true,
+        "gutterMm": 6,
+        "cropMarkMm": 4,
+        "minTextPt": 7
+      },
+      "overflow": {
+        "row": ["wrap", "shrink", "refuse"]
+      }
+    },
+    "coupon": {
+      "order": ["tag", "title", "detail", "code", "footer"],
+      "cardSizes": [
+        { "id": "coupon-dl", "label": "DL coupon · 210 × 99 mm", "widthMm": 210, "heightMm": 99 },
+        { "id": "price-ticket", "label": "A7 voucher · 105 × 74 mm", "widthMm": 105, "heightMm": 74 },
+        { "id": "a6", "label": "A6 coupon · 105 × 148 mm", "widthMm": 105, "heightMm": 148 }
+      ],
+      "shapes": {
+        "tall": "stack",
+        "square": "stack",
+        "wide": "offer-beside-code",
+        "banner": "strip"
+      },
+      "holds": {
+        "trim": true,
+        "gutterMm": 6,
+        "cropMarkMm": 4,
+        "minTextPt": 7
+      },
+      "overflow": {
+        "row": ["wrap", "shrink", "refuse"]
+      }
+    },
+    "tile": {
+      "order": ["title", "detail", "footer"],
+      "cardSizes": [
+        { "id": "tile-square", "label": "Square tile · 100 × 100 mm", "widthMm": 100, "heightMm": 100 },
+        { "id": "shelf-ticket", "label": "Card tile · 85 × 55 mm", "widthMm": 85, "heightMm": 55 },
+        { "id": "a6", "label": "A6 tile · 105 × 148 mm", "widthMm": 105, "heightMm": 148 }
+      ],
+      "shapes": {
+        "tall": "stack",
+        "square": "centered",
+        "wide": "split",
+        "banner": "strip"
+      },
+      "holds": {
+        "trim": true,
+        "gutterMm": 6,
+        "cropMarkMm": 4,
+        "minTextPt": 8
+      },
+      "overflow": {
+        "row": ["wrap", "shrink", "refuse"]
+      }
+    }
+  }
+}

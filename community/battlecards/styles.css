@@ -20,6 +20,44 @@
   aspect-ratio: 3 / 4;
 }
 
+.bc-refused {
+  display: flex; align-items: center; justify-content: center; text-align: center; padding: 6cqmin;
+}
+.bc-refused-title { font-size: 4.5cqmin; font-weight: 700; margin-bottom: 1.5cqmin; }
+.bc-refused-body { font-size: 2.6cqmin; line-height: 1.4; opacity: 0.8; max-width: 44ch; }
+
+.bc-sheet {
+  position: relative;
+  background: #ffffff;
+  color: var(--bc-ink, #111827);
+  font-family: var(--font-brand, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  overflow: hidden;
+}
+.bc-nup-card {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--bc-bg, #ffffff);
+  border: 1px solid var(--bc-edge, currentColor);
+  border-top: 4px solid var(--bc-accent, currentColor);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+.bc-nup-card.bc-kind-coupon {
+  border-style: dashed;
+  border-width: 1.5px;
+  border-color: var(--bc-accent, currentColor);
+}
+.bc-nup-title { font-weight: 700; font-size: 13px; line-height: 1.15; color: var(--bc-ink, currentColor); }
+.bc-nup-fields { display: flex; flex-direction: column; gap: 2px; font-size: 10px; line-height: 1.25; }
+.bc-nup-label { font-weight: 600; color: var(--bc-accent, currentColor); }
+.bc-crop { position: absolute; width: 10px; height: 10px; pointer-events: none; }
+.bc-crop-tl { top: -11px; left: -11px; border-right: 1px solid #111111; border-bottom: 1px solid #111111; }
+.bc-crop-tr { top: -11px; right: -11px; border-left: 1px solid #111111; border-bottom: 1px solid #111111; }
+.bc-crop-bl { bottom: -11px; left: -11px; border-right: 1px solid #111111; border-top: 1px solid #111111; }
+.bc-crop-br { bottom: -11px; right: -11px; border-left: 1px solid #111111; border-top: 1px solid #111111; }
+
 .bc-card * { box-sizing: border-box; margin: 0; }
 
 .bc-inner {

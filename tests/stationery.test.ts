@@ -68,6 +68,8 @@ const EXPECTED = {
   'business-card-back': { width: 85, height: 55, unit: 'mm' },
   letterhead: { width: 210, height: 297, unit: 'mm' },
   'comp-slip': { width: 210, height: 99, unit: 'mm' },
+  'name-badge': { width: 90, height: 60, unit: 'mm' },
+  'email-signature': { width: 600, height: 180, unit: 'px' },
 };
 
 async function mount(values: Record<string, any>, profile: Record<string, unknown> = {}) {
@@ -130,8 +132,8 @@ test('every piece renders the trim it declares', { skip: SKIP }, async () => {
     // manifest option the shell exports at.
     assert.match(html, new RegExp(`data-trim-w="${dims.width}"`), `${piece}: wrong trim width in the render`);
     assert.match(html, new RegExp(`data-trim-h="${dims.height}"`), `${piece}: wrong trim height in the render`);
-    assert.match(html, /data-trim-unit="mm"/, `${piece}: trim unit is not mm`);
-    assert.match(html, /class="st-piece st-(card|letterhead|slip)/, `${piece}: no piece root`);
+    assert.match(html, new RegExp(`data-trim-unit="${dims.unit}"`), `${piece}: wrong trim unit in the render`);
+    assert.match(html, /class="st-piece st-(card|letterhead|slip|badge|signature)/, `${piece}: no piece root`);
   }
 });
 

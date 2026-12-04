@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "uses": ["shape-classes"],
+  "kinds": {
+    "plans": {
+      "order": ["heading", "subheading", "table", "footnote"],
+      "firstRow": "price",
+      "shapes": {
+        "tall": "card-per-plan",
+        "square": "columns",
+        "wide": "columns",
+        "banner": "columns"
+      },
+      "holds": {
+        "minTextPx": 12,
+        "minColPx": 120,
+        "footnote": true
+      },
+      "overflow": {
+        "columns": ["refuse"],
+        "rows": ["grow", "page"]
+      }
+    },
+    "comparison": {
+      "order": ["heading", "subheading", "table", "footnote"],
+      "firstRow": "row",
+      "shapes": {
+        "tall": "card-per-plan",
+        "square": "columns",
+        "wide": "columns",
+        "banner": "columns"
+      },
+      "holds": {
+        "minTextPx": 12,
+        "minColPx": 120,
+        "footnote": true
+      },
+      "overflow": {
+        "columns": ["refuse"],
+        "rows": ["grow", "page"]
+      }
+    }
+  }
+}

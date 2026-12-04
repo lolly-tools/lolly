@@ -12,6 +12,7 @@ import { createTextReport } from '@lolly/engine';
  */
 
 import { scopedTokenOptions, tokenAxesOf, tokenFamily, brandLeadVars } from '../../../engine/src/token-context.ts';
+import { tokenRulesOf } from '../../../engine/src/brand-rules.ts';
 import { isJxl } from '../../../engine/src/jxl.ts';
 import { prepareJxlAsset } from '@lolly-tools/node-shell/jxl-asset';
 import { readFile } from 'node:fs/promises';
@@ -745,6 +746,7 @@ export async function createCliBridge(
     // the web bridge's follows the route's.
     axes: async () => tokenAxesOf(await resolvedDoc()),
     family: async (role, opts = {}) => tokenFamily(await resolvedDoc(), role, scopedTokenOptions(tokenSelection, opts), o => tokenSet(o)),
+    rules: async (filter = {}) => tokenRulesOf(await resolvedDoc(), filter),
     // Owner-side seam for the worker_threads hook executor: the raw DTCG doc it
     // snapshots into the worker so hooks resolve tokens without an RPC. Never a
     // hook-facing call (the worker core omits it from the proxy).

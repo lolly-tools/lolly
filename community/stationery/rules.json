@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "uses": ["shape-classes"],
+  "kinds": {
+    "business-card-front": {
+      "trim": { "width": 85, "height": 55, "unit": "mm" },
+      "holds": { "trim": true, "oneLineName": false }
+    },
+    "business-card-back": {
+      "trim": { "width": 85, "height": 55, "unit": "mm" },
+      "holds": { "trim": true, "oneLineName": false }
+    },
+    "letterhead": {
+      "trim": { "width": 210, "height": 297, "unit": "mm" },
+      "holds": { "trim": true, "oneLineName": false }
+    },
+    "comp-slip": {
+      "trim": { "width": 210, "height": 99, "unit": "mm" },
+      "holds": { "trim": true, "oneLineName": false }
+    },
+    "name-badge": {
+      "trim": { "width": 90, "height": 60, "unit": "mm" },
+      "holds": { "trim": true, "oneLineName": true, "minNamePx": 12 },
+      "overflow": { "fullName": ["shrink", "refuse"] }
+    },
+    "email-signature": {
+      "trim": { "width": 600, "height": 180, "unit": "px" },
+      "holds": { "trim": true, "oneLineName": true, "minNamePx": 12 },
+      "overflow": { "fullName": ["shrink", "refuse"] }
+    }
+  }
+}

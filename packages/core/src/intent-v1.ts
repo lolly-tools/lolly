@@ -28,7 +28,7 @@ export const INTENT_RESOLUTION_VERSION = 1 as const;
 /** The version a `VisualIntentV1` document states. */
 export const VISUAL_INTENT_VERSION = 1 as const;
 /** Bumped when a purpose, a role or a named surface is added or changes meaning. */
-export const INTENT_VOCABULARY_VERSION = 2 as const;
+export const INTENT_VOCABULARY_VERSION = 3 as const;
 
 /**
  * What a piece has to do for its reader. Closed: each one is served by at least one real
@@ -49,6 +49,7 @@ export const INTENT_PURPOSES = [
   'recognise',
   'report',
   'schedule',
+  'warn',
 ] as const;
 export type IntentPurposeV1 = (typeof INTENT_PURPOSES)[number];
 
@@ -67,6 +68,7 @@ export const INTENT_PURPOSE_MEANINGS: Readonly<Record<IntentPurposeV1, string>> 
   recognise: 'Honour a person, an achievement or the people behind something.',
   report: 'State results or progress over a period.',
   schedule: 'Say when things happen.',
+  warn: 'Alert readers to a hazard, caution or mandatory safety instruction.',
 });
 
 /**

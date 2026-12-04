@@ -66,6 +66,7 @@ import {
 import { instanceFetch, instancePath } from '../lib/instance.ts';
 import { pendingAssetSync } from '../lib/asset-sync.ts';
 import { catalogRefused, isAccessRefused, noteCatalogRefused } from '../lib/catalog-access.ts';
+import type { BrandRuleV1 } from '@lolly-tools/core/brand-system-v1';
 import type { DesignSystemSummary, TokensAPI, TokensSnapshot, TokenSet, TokenResolveOptions } from '@lolly-tools/core/host-v1';
 // The design systems this device holds and which one is active (plans/186). A
 // type-only import: the registry is handed in through the host slice, so a test's
@@ -113,11 +114,17 @@ interface TokensHost {
  *  the cache-buster. What `createTokensAPI` returns for the head, and what
  *  `forVersion` returns for a published version - one implementation, so a
  *  version can never resolve by different rules from the head. */
-export type TokenDocSurface = TokensAPI & Required<Pick<TokensAPI, 'axes' | 'family'>> & { raw(): Promise<unknown>; bust(): void };
+export type TokenDocSurface = TokensAPI & Required<Pick<TokensAPI, 'axes' | 'family'>> & {
+  rules?(filter?: { kind?: string; toolId?: string; mode?: string }): Promise<BrandRuleV1[]>;
+  raw(): Promise<unknown>;
+  bust(): void;
+};
 
 /** The web shell's tokens surface: HostV1's TokensAPI plus the cache-buster, the
  *  brand-lock query and the version reads (plans/97 section 6a). */
 export interface WebTokensAPI extends TokensAPI {
+  /** Approved design-system rules matching an optional filter (plan 385 M3). */
+  rules?(filter?: { kind?: string; toolId?: string; mode?: string }): Promise<BrandRuleV1[]>;
   /** Drop caches (e.g. after the user imports their own tokens). */
   bust(): void;
   /**
@@ -635,6 +642,11 @@ function tokenSurface(loadDoc: () => Promise<unknown>): TokenDocSurface {
       const { tokenFamily } = await import('../../../../engine/src/token-context.ts');
       return tokenFamily(await doc(), role, opts, ensure);
     },
+    /** Approved design-system rules matching an optional filter (plan 385 M3). */
+    rules: async (filter = {}) => {
+      const { tokenRulesOf } = await import('../../../../engine/src/brand-rules.ts');
+      return tokenRulesOf(await doc(), filter);
+    },
     /** Drop the memoised document and per-theme sets. */
     bust() { setByTheme.clear(); docPromise = null; },
   };
@@ -961,6 +973,7 @@ export function createTokensAPI(host: TokensHost): WebTokensAPI {
     inspect: async (opts = {}) => { syncOverride(); return render.inspect!(opts); },
     axes: async () => { syncOverride(); return render.axes(); },
     family: async (role, opts = {}) => { syncOverride(); return render.family(role, opts); },
+    rules: async (filter = {}) => { syncOverride(); return render.rules!(filter); },
     /** The EDIT HEAD's document (see WebTokensAPI.raw). */
     raw: () => head.raw(),
     /** The id the head was discovered at (see WebTokensAPI.headId). */

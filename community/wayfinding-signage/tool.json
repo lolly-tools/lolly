@@ -1,16 +1,16 @@
 {
   "id": "wayfinding-signage",
   "name": "Signage",
-  "description": "Directional, notice, hours, room and aisle signs at any size. Print and screen ready.",
+  "description": "Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready.",
   "a11yLabel": "Sign for {{default eventName \"the venue\"}}{{#if heading}} - {{heading}}{{/if}}",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "engineVersion": "^1.358.0",
   "status": "official",
   "category": "everyone",
-  "tags": ["signage", "wayfinding", "directional", "arrow", "notice", "hours", "room", "aisle", "event", "conference", "venue", "directory", "poster", "navigation", "banner", "a-frame", "pull-up", "board", "screen"],
+  "tags": ["signage", "wayfinding", "directional", "arrow", "notice", "hours", "room", "aisle", "price", "promotion", "funded", "safety", "warning", "event", "conference", "venue", "directory", "poster", "navigation", "banner", "a-frame", "pull-up", "board", "screen"],
   "featured": {
     "order": 16,
-    "blurb": "Directional, notice, hours, room and aisle signs"
+    "blurb": "Directional, notice, hours, room, aisle, price, promotion and safety signs"
   },
   "render": {
     "sectionIcons": { "Treatment": "paintbrush" },
@@ -40,7 +40,11 @@
         { "value": "notice", "label": "Notice" },
         { "value": "hours", "label": "Opening hours" },
         { "value": "room", "label": "Room" },
-        { "value": "aisle", "label": "Aisle" }
+        { "value": "aisle", "label": "Aisle" },
+        { "value": "price", "label": "Price" },
+        { "value": "promotion", "label": "Promotion" },
+        { "value": "funded-project", "label": "Funded project" },
+        { "value": "safety-notice", "label": "Safety notice" }
       ]
     },
     {
@@ -200,7 +204,7 @@
       "default": "",
       "maxLength": 100,
       "help": "Phone, website or desk shown at the foot of the sign.",
-      "showIf": { "kind": ["notice", "hours"] }
+      "showIf": { "kind": ["notice", "hours", "safety-notice"] }
     },
     {
       "id": "roomNumber",
@@ -237,6 +241,163 @@
       "maxLength": 300,
       "help": "One category or service per line.",
       "showIf": { "kind": "aisle" }
+    },
+    {
+      "id": "priceItem",
+      "label": "Item",
+      "type": "text",
+      "default": "Harbour Roast Coffee Beans 1 kg",
+      "maxLength": 100,
+      "help": "Product or offer name shown above or beside the price.",
+      "showIf": { "kind": "price" }
+    },
+    {
+      "id": "priceDollars",
+      "label": "Price",
+      "type": "text",
+      "default": "$24.50",
+      "maxLength": 24,
+      "help": "Main price amount. Add valid dates below whenever a price is shown.",
+      "showIf": { "kind": "price" }
+    },
+    {
+      "id": "unitPrice",
+      "label": "Unit price",
+      "type": "text",
+      "default": "$2.45 per 100 g",
+      "maxLength": 40,
+      "help": "Optional comparison unit price shown under the main price.",
+      "showIf": { "kind": "price" }
+    },
+    {
+      "id": "promoTag",
+      "label": "Offer tag",
+      "type": "text",
+      "default": "Member offer",
+      "maxLength": 32,
+      "help": "Short label above the promotion headline.",
+      "showIf": { "kind": "promotion" }
+    },
+    {
+      "id": "promoHeadline",
+      "label": "Offer headline",
+      "type": "text",
+      "default": "Save 20% this weekend",
+      "maxLength": 80,
+      "help": "Main promotional offer.",
+      "showIf": { "kind": "promotion" }
+    },
+    {
+      "id": "promoDetail",
+      "label": "Offer detail",
+      "type": "longtext",
+      "default": "On selected studio supplies across all Harbour Shire branches.",
+      "maxLength": 240,
+      "help": "Supporting detail for the offer.",
+      "showIf": { "kind": "promotion" }
+    },
+    {
+      "id": "validFrom",
+      "label": "Valid from",
+      "type": "text",
+      "default": "",
+      "maxLength": 32,
+      "help": "Start date for a price or promotion.",
+      "showIf": { "kind": ["price", "promotion"] }
+    },
+    {
+      "id": "validTo",
+      "label": "Valid to",
+      "type": "text",
+      "default": "",
+      "maxLength": 32,
+      "help": "End date for a price or promotion.",
+      "showIf": { "kind": ["price", "promotion"] }
+    },
+    {
+      "id": "legalLine",
+      "label": "Legal line",
+      "type": "text",
+      "default": "While stocks last. Harbour Shire Demo.",
+      "maxLength": 140,
+      "help": "Terms or disclaimer line at the foot of the sign.",
+      "showIf": { "kind": ["price", "promotion"] }
+    },
+    {
+      "id": "projectTitle",
+      "label": "Project title",
+      "type": "text",
+      "default": "Harbour Foreshore Path Upgrade",
+      "maxLength": 90,
+      "help": "Capital works or funded project title.",
+      "showIf": { "kind": "funded-project" }
+    },
+    {
+      "id": "projectSummary",
+      "label": "Project summary",
+      "type": "longtext",
+      "default": "Jointly funded to improve pedestrian access and coastal drainage.",
+      "maxLength": 240,
+      "help": "Short description of the funded work.",
+      "showIf": { "kind": "funded-project" }
+    },
+    {
+      "id": "projectCompletion",
+      "label": "Completion",
+      "type": "text",
+      "default": "Expected completion: Spring 2027",
+      "maxLength": 60,
+      "help": "Target completion date or milestone.",
+      "showIf": { "kind": "funded-project" }
+    },
+    {
+      "id": "cofunders",
+      "label": "Co-funders",
+      "type": "blocks",
+      "showIf": { "kind": "funded-project" },
+      "help": "Co-funders and their funding share (0 to 1). The organisation's partner-presence table decides whether each co-funder shows a logo or name.",
+      "fields": [
+        { "id": "name", "label": "Organisation", "type": "text", "placeholder": "e.g. Harbour Shire Council" },
+        { "id": "share", "label": "Funding share (0 to 1)", "type": "number", "min": 0, "max": 1, "step": 0.05, "default": 0.5 },
+        { "id": "logo", "label": "Logo", "type": "asset", "assetType": "any", "allowUpload": true }
+      ],
+      "default": [
+        { "name": "Harbour Shire Council", "share": 0.6 },
+        { "name": "Coastal Trails Trust", "share": 0.08 }
+      ]
+    },
+    {
+      "id": "safetyClass",
+      "label": "Safety class",
+      "type": "select",
+      "default": "warning",
+      "help": "Sets the geometric frame shape and colour class from ISO 3864-1. Supply your own approved symbol and wording; this tool checks no safety standard.",
+      "showIf": { "kind": "safety-notice" },
+      "options": [
+        { "value": "warning", "label": "Warning (yellow triangle)" },
+        { "value": "mandatory", "label": "Mandatory action (blue circle)" },
+        { "value": "prohibition", "label": "Prohibition (red ring)" },
+        { "value": "safe-condition", "label": "Safe condition (green square)" },
+        { "value": "fire", "label": "Fire equipment (red square)" }
+      ]
+    },
+    {
+      "id": "safetySymbol",
+      "label": "Safety symbol",
+      "type": "asset",
+      "assetType": "any",
+      "allowUpload": true,
+      "help": "Supply your organisation's own approved safety symbol. Lolly ships no safety symbols and checks no safety standard.",
+      "showIf": { "kind": "safety-notice" }
+    },
+    {
+      "id": "safetyMessage",
+      "label": "Safety wording",
+      "type": "longtext",
+      "default": "Caution: wet floor ahead. Use the marked walkway.",
+      "maxLength": 240,
+      "help": "Organisation wording for this safety notice. This tool checks no safety standard.",
+      "showIf": { "kind": "safety-notice" }
     },
     {
       "id": "background",

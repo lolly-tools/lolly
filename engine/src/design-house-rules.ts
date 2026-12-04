@@ -34,6 +34,7 @@ import { AUTO_ASSET_THEME, parseThemedAssetId } from './icon-theme.ts';
 import { buildSurfaceVariantTable, designModeOf, groundUnderDesignLayer, logoRuleInMode, logoSurfaceLists, pickSurfaceVariant, surfaceColourResolver, type SurfaceVariantTableV1 } from './surface-variant.ts';
 import { parseDesignText } from './design-text.ts';
 import { designHierarchyIndex } from './design-hierarchy.ts';
+import { TOOL_TABLE_RULE_KIND, toolTableParameters } from './brand-system.ts';
 import { readCommunication } from './communication-state.ts';
 import {
   companionParameters, elementLimitParameters, hasLinkLikeText, hasPhoneLikeText, isFieldFilled, isQrLayer,
@@ -360,6 +361,10 @@ export function checkDesignHouseRules(boxes: unknown, rules: BrandRuleV1[], doc:
   for (const rule of Array.isArray(rules) ? rules : []) {
     if (!record(rule) || typeof rule.id !== 'string') continue;
     if (rule.scope?.tools && !rule.scope.tools.includes('design')) continue;
+    if (rule.kind === TOOL_TABLE_RULE_KIND) {
+      if (!toolTableParameters(rule.parameters)) unknown.push(rule.id);
+      continue;
+    }
     if (!(DESIGN_HOUSE_RULE_KINDS as readonly string[]).includes(rule.kind)) { unknown.push(rule.id); continue; }
     const p = record(rule.parameters) ? rule.parameters : {};
     const requirement = rule.requirement === 'required' ? 'required' : 'advisory';

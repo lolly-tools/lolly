@@ -2,7 +2,10 @@
 /** Bounded predicates for named example slots. Unknown rules never establish a pass. */
 import type { BrandRuleV1, BrandSystemV1 } from '@lolly-tools/core/brand-system-v1';
 import type { DesignToolDraftV1 } from '@lolly-tools/core/design-tool-v1';
+import { brandSystemOf, TOOL_TABLE_RULE_KIND, toolTableParameters, type ToolTableRuleParams } from './brand-system.ts';
 import { createTokenSet } from './tokens.ts';
+
+export { TOOL_TABLE_RULE_KIND, toolTableParameters, type ToolTableRuleParams };
 
 export const BRAND_RULE_KINDS = ['color-choices', 'font-choices', 'fixed-artwork', 'text-length'] as const;
 export type BrandRuleKind = (typeof BRAND_RULE_KINDS)[number];
@@ -113,4 +116,26 @@ export function constrainBrandPoster(draft: DesignToolDraftV1, results: BrandRul
 export function brandRuleDisposition(results: BrandRuleResult[]): 'blocked' | 'draft' | 'checked' {
   const required = results.filter(result => result.enforced && result.state !== 'outside');
   return required.some(result => result.state === 'fail') ? 'blocked' : required.some(result => result.state === 'unknown') ? 'draft' : 'checked';
+}
+
+/**
+ * Approved design-system rules matching an optional filter, for `host.tokens.rules?()`.
+ * Draft rules are never returned to hooks. Returns cloned records so a caller cannot
+ * mutate a cached token document.
+ */
+export function tokenRulesOf(doc: unknown, filter: { kind?: string; toolId?: string; mode?: string } = {}): BrandRuleV1[] {
+  const system = brandSystemOf(doc);
+  if (!Array.isArray(system?.rules)) return [];
+  const kind = typeof filter.kind === 'string' && filter.kind ? filter.kind : null;
+  const toolId = typeof filter.toolId === 'string' && filter.toolId ? filter.toolId : null;
+  const mode = typeof filter.mode === 'string' && filter.mode ? filter.mode : null;
+  const out: BrandRuleV1[] = [];
+  for (const rule of system.rules) {
+    if (rule?.review?.state !== 'approved') continue;
+    if (kind && rule.kind !== kind) continue;
+    if (toolId && rule.scope?.tools && !rule.scope.tools.includes(toolId)) continue;
+    if (mode && rule.scope?.modes && !rule.scope.modes.includes(mode)) continue;
+    out.push(structuredClone(rule));
+  }
+  return out;
 }

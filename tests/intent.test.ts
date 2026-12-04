@@ -427,7 +427,7 @@ test('content is bound by role, refused by type and never coerced', async () => 
 });
 
 test('a partner\'s mark fills only the asset input a tool maps to partnerMark (vocabulary 2)', async () => {
-  assert.equal(INTENT_VOCABULARY_VERSION, 2);
+  assert.equal(INTENT_VOCABULARY_VERSION, 3);
   const lockup = tool({
     id: 'lockup',
     inputs: [{ id: 'heading', type: 'text' }, { id: 'partnerLogo', type: 'asset' }, { id: 'eventLogo', type: 'asset' }],
@@ -438,7 +438,7 @@ test('a partner\'s mark fills only the asset input a tool maps to partnerMark (v
   assert.equal(validRequest(request), true, JSON.stringify(validRequest.errors));
   const answer = await resolveIntent(request, [lockup]);
   assert.equal(validAnswer(answer), true, JSON.stringify(validAnswer.errors));
-  assert.equal(answer.closed.vocabularyVersion, 2);
+  assert.equal(answer.closed.vocabularyVersion, 3);
   const chosen = answer.surfaces[0]!.chosen!;
   assert.deepEqual(chosen.inputs, { heading: 'SLES 16: what changes for resellers', partnerLogo: 'inst/northwind-logo' }, 'the event logo slot never takes the partner\'s mark');
   assert.deepEqual(chosen.gaps, []);
@@ -509,11 +509,12 @@ test('real requests over the real catalog: the answers and the schemas agree', a
     [{ purpose: 'direct', surfaces: [{ id: 'social-square' }], content: { url: 'https://example.com' } }, 'qr-code', 'ready'],
     [{ purpose: 'direct', surfaces: [{ id: 'a3-portrait' }], content: { data: [{ label: 'Hall' }] } }, 'wayfinding-signage', 'ready'],
     [{ purpose: 'announce', surfaces: [{ id: 'a3-portrait' }], content: { body: 'Main entrance closed today.' } }, 'wayfinding-signage', 'ready'],
+    [{ purpose: 'warn', surfaces: [{ id: 'a3-portrait' }], content: { body: 'Caution: wet floor ahead.' } }, 'wayfinding-signage', 'ready'],
     [{ purpose: 'invite', surfaces: [{ id: 'social-square' }], content: { eventName: 'Meetup', eventStart: '2027-01-01T18:00' } }, 'qr-code', 'ready'],
     [{ purpose: 'promote', surfaces: [{ id: 'social-landscape' }], content: { url: 'https://example.com', heading: 'New' } }, 'link-card', 'ready'],
     [{ purpose: 'offer', surfaces: [{ id: 'a4-portrait' }], content: { data: 'Item,Quantity,Unit price\nA,1,2', recipient: 'Example', currency: 'GBP' } }, 'quote', 'ready'],
-    [{ purpose: 'offer', surfaces: [{ id: 'a4-portrait' }], content: { data: 'Item,Quantity,Unit price\nA,1,2', recipient: 'Example' } }, 'quote', 'needs-content'],
-    [{ purpose: 'offer', surfaces: [{ id: 'a4-portrait' }], content: { data: 'Item,Quantity,Unit price\nA,1,2', recipient: 'Example', currency: 'Doubloons' } }, 'quote', 'needs-content'],
+    [{ purpose: 'offer', surfaces: [{ id: 'a4-portrait' }], content: { data: 'Item,Quantity,Unit price\nA,1,2', recipient: 'Example' } }, 'pricing-table', 'ready'],
+    [{ purpose: 'offer', surfaces: [{ id: 'a4-portrait' }], content: { recipient: 'Example', currency: 'Doubloons' } }, 'quote', 'needs-content'],
     [{ purpose: 'present', surfaces: [{ id: 'slide', format: 'pptx' }], content: { body: '# Hello' } }, 'deck-studio', 'ready'],
     [{ purpose: 'report', surfaces: [{ id: 'slide' }], content: { data: 'A,B\n1,2' } }, 'chart', 'ready'],
     [{ purpose: 'schedule', surfaces: [{ id: 'story' }], content: { data: 'Day,Start\nMon,9' } }, 'agenda', 'ready'],
@@ -530,6 +531,9 @@ test('real requests over the real catalog: the answers and the schemas agree', a
     assert.equal(result.status, status, JSON.stringify(result.chosen?.gaps));
     if (extra.purpose === 'announce' && toolId === 'wayfinding-signage') {
       assert.equal(result.chosen?.inputs.kind, 'notice');
+    }
+    if (extra.purpose === 'warn' && toolId === 'wayfinding-signage') {
+      assert.equal(result.chosen?.inputs.kind, 'safety-notice');
     }
   }
 });

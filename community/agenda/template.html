@@ -8,6 +8,7 @@
 <div class="ag-live"></div>
 <section class="ag-fallback"><h1>{{headingText}}</h1><p>{{subtitleText}}</p>
 {{#each days}}<h2>{{label}}</h2>{{#each sessions}}<article data-room="{{room}}"><p>{{timeText}} · {{room}} · {{trackName}}</p><h3>{{title}}</h3><p>{{speaker}}</p><p>{{note}}</p></article>{{/each}}{{/each}}
+{{#if footerText}}<footer class="ag-footer">{{footerText}}</footer>{{/if}}
 </section>
 </main>
 {{else}}

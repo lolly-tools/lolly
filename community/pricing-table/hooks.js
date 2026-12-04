@@ -26,6 +26,114 @@
  * selectors, so a mark pasted from a spreadsheet reads the same as a typed one.
  */
 
+// === lolly:rules - generated from community/pricing-table/rules.json; edit rules.json and run node scripts/compile-tool-rules.ts ===
+var TOOL_RULES = {
+  "version": 1,
+  "uses": [
+    "shape-classes"
+  ],
+  "shared": {
+    "shape-classes": {
+      "version": 1,
+      "description": "Canvas shape classes chosen from width divided by height.",
+      "classes": [
+        {
+          "id": "tall",
+          "maxAspect": 0.85
+        },
+        {
+          "id": "square",
+          "minAspect": 0.85,
+          "maxAspect": 1.2
+        },
+        {
+          "id": "wide",
+          "minAspect": 1.2,
+          "maxAspect": 2.2
+        },
+        {
+          "id": "banner",
+          "minAspect": 2.2
+        }
+      ]
+    }
+  },
+  "kinds": {
+    "plans": {
+      "order": [
+        "heading",
+        "subheading",
+        "table",
+        "footnote"
+      ],
+      "firstRow": "price",
+      "shapes": {
+        "tall": "card-per-plan",
+        "square": "columns",
+        "wide": "columns",
+        "banner": "columns"
+      },
+      "holds": {
+        "minTextPx": 12,
+        "minColPx": 120,
+        "footnote": true
+      },
+      "overflow": {
+        "columns": [
+          "refuse"
+        ],
+        "rows": [
+          "grow",
+          "page"
+        ]
+      }
+    },
+    "comparison": {
+      "order": [
+        "heading",
+        "subheading",
+        "table",
+        "footnote"
+      ],
+      "firstRow": "row",
+      "shapes": {
+        "tall": "card-per-plan",
+        "square": "columns",
+        "wide": "columns",
+        "banner": "columns"
+      },
+      "holds": {
+        "minTextPx": 12,
+        "minColPx": 120,
+        "footnote": true
+      },
+      "overflow": {
+        "columns": [
+          "refuse"
+        ],
+        "rows": [
+          "grow",
+          "page"
+        ]
+      }
+    }
+  }
+};
+// === /lolly:rules ===
+
+var _lastRefusal = '';
+
+function _pickShapeClass(aspect) {
+  var classes = (TOOL_RULES.shared && TOOL_RULES.shared['shape-classes'] && TOOL_RULES.shared['shape-classes'].classes) || [];
+  for (var i = 0; i < classes.length; i++) {
+    var c = classes[i];
+    var minOk = typeof c.minAspect !== 'number' || aspect >= c.minAspect;
+    var maxOk = typeof c.maxAspect !== 'number' || aspect < c.maxAspect;
+    if (minOk && maxOk) return c.id;
+  }
+  return aspect >= 2.2 ? 'banner' : aspect >= 1.2 ? 'wide' : aspect >= 0.85 ? 'square' : 'tall';
+}
+
 var TICK_WORDS = ['yes', 'y', 'true', 'check', 'tick', 'included', '✓', '✔', '✅', '☑'];
 var CROSS_WORDS = ['no', 'n', 'false', 'x', 'cross', '-', '–', '—', '✗', '✘', '✕', '✖', '×', '☒', '❌', '❎'];
 
@@ -198,15 +306,17 @@ function _build(args) {
     return cells;
   });
 
+  var kind = args.kind === 'comparison' ? 'comparison' : 'plans';
+  var isComparison = kind === 'comparison';
   // Pull the named rows (tagline / button / link) out of the grid, first of
-  // each wins; everything else after the price row is a feature. Named rows can
-  // sit in any order, so a pasted sheet is not held to a fixed layout.
-  var priceRow = rows[0];
+  // each wins; in plans kind row 0 is the price line, in comparison kind row 0
+  // is a normal comparison row.
+  var priceRow = isComparison ? null : rows[0];
   var taglineRow = null;
   var buttonRow = null;
   var linkRow = null;
   var featureRows = [];
-  for (var i = 1; i < rows.length; i++) {
+  for (var i = isComparison ? 0 : 1; i < rows.length; i++) {
     var head = rows[i][0];
     if (!taglineRow && TAGLINE_HEAD.test(head)) { taglineRow = rows[i]; continue; }
     if (!buttonRow && BUTTON_HEAD.test(head)) { buttonRow = rows[i]; continue; }
@@ -247,13 +357,15 @@ function _build(args) {
     if (ctaLabel) anyButton = true;
     tiers.push({
       name: columns[col],
-      price: priceRow[col],
+      price: priceRow ? priceRow[col] : '',
       tagline: taglineRow ? taglineRow[col] : '',
       highlighted: featured,
       badge: featured ? label : '',
       ctaLabel: ctaLabel,
       href: linkRow ? _safeHref(linkRow[col]) : '',
-      cells: cells,
+      cells: cells.map(function (cell, k) {
+        return Object.assign({}, cell, { featureName: featureRows[k][0] });
+      }),
     });
   }
 
@@ -268,9 +380,12 @@ function _build(args) {
   });
 
   var out = pal;
+  out.kind = kind;
+  out.isComparison = isComparison;
   out.error = '';
   out.ctaText = globalCta;
   out.hasButtons = anyButton;
+  out.footnoteText = _str(args.footnote);
   out.tiers = tiers;
   out.rows = featureLines;
   out.tierCount = tiers.length;
@@ -306,26 +421,75 @@ function _args(model) {
   return Object.fromEntries(model.map(function (i) { return [i.id, i.value]; }));
 }
 
-function onInit({ model }) {
-  return surfaceRender(model);
+function onInit({ model, canvasSize }) {
+  return surfaceRender(model, canvasSize);
 }
 
-function onInput({ model }) {
-  return surfaceRender(model);
+function onInput({ model, canvasSize }) {
+  return surfaceRender(model, canvasSize);
 }
 
-async function surfaceRender(model) {
+function beforeExport() {
+  if (_lastRefusal) throw new Error(_lastRefusal);
+}
+
+async function surfaceRender(model, canvasSize) {
   var values = _args(model);
   var palette = await toolSurface(values, {}, model);
   values = Object.assign({}, values, { background: palette.surfacePaper, color: palette.surfaceInk, _surfacePaper: palette.surfacePaper, _surfaceInk: palette.surfaceInk });
   var result = await compute(values);
+  var canvasW = (canvasSize && Number(canvasSize.width) > 0) ? Number(canvasSize.width) : 1600;
+  var canvasH = (canvasSize && Number(canvasSize.height) > 0) ? Number(canvasSize.height) : 1000;
+  var shapeClass = _pickShapeClass(canvasW / canvasH);
+  var kind = result.kind || (values.kind === 'comparison' ? 'comparison' : 'plans');
+  var kindRule = (TOOL_RULES.kinds && TOOL_RULES.kinds[kind]) || {};
+  var minColPx = (kindRule.holds && typeof kindRule.holds.minColPx === 'number') ? kindRule.holds.minColPx : 120;
+  var minTextPx = (kindRule.holds && typeof kindRule.holds.minTextPx === 'number') ? kindRule.holds.minTextPx : 12;
+  var isStackedCards = shapeClass === 'tall';
+  var padX = Math.max(24, Math.round(Math.min(canvasW, canvasH) * 0.05));
+  var colWidthPx = result.tierCount > 0 ? Math.round(((canvasW - padX * 2) / (1.5 + result.tierCount)) * 100) / 100 : canvasW;
+  var refused = false;
+  var refusalReason = '';
+  var notices = Object.assign({}, palette.inputNotices || {});
+  if (!isStackedCards && result.tierCount > 0 && colWidthPx < minColPx) {
+    refused = true;
+    refusalReason = 'Too many columns (' + result.tierCount + ') for a ' + Math.round(canvasW) + ' px wide canvas at the ' + minColPx + ' px minimum column width. Choose a wider canvas, fewer columns, or a tall canvas to stack cards.';
+    notices.data = { tone: 'error', text: refusalReason };
+  }
+  _lastRefusal = refusalReason;
+  var rowHeightPx = 48;
+  var contentHeightPx = Math.round(180 + (result.featureCount || 0) * rowHeightPx + (result.footnoteText ? 48 : 0));
   if (palette.surfaceAccentText) {
     Object.assign(result, { inkColor: palette.surfaceInk, paperColor: palette.surfaceGround, accentColor: palette.surfaceAccent, onAccentColor: palette.surfaceOnAccent, cardColor: palette.surfacePanel, edgeColor: palette.surfaceEdge, mutedColor: palette.surfaceMuted, tintColor: palette.surfaceTint });
     result.tiers.forEach(function (tier) {
       tier.cells.forEach(function (cell) { cell.glyph = cell.tick ? palette.surfaceAccent : palette.surfaceMuted; });
     });
   }
-  return Object.assign(result, palette);
+  var metrics = {
+    kind: kind,
+    shapeClass: shapeClass,
+    isStackedCards: isStackedCards,
+    canvasWidthPx: Math.round(canvasW * 100) / 100,
+    canvasHeightPx: Math.round(canvasH * 100) / 100,
+    tierCount: result.tierCount || 0,
+    featureCount: result.featureCount || 0,
+    colWidthPx: colWidthPx,
+    contentHeightPx: contentHeightPx,
+    minTextPx: minTextPx,
+    hasFootnote: Boolean(result.footnoteText),
+    refused: refused,
+    refusalReason: refusalReason
+  };
+  return Object.assign({}, result, palette, {
+    kind: kind,
+    shapeClass: shapeClass,
+    isStackedCards: isStackedCards,
+    refused: refused,
+    refusalReason: refusalReason,
+    contentHeightPx: contentHeightPx,
+    tableMetricsJson: JSON.stringify(metrics),
+    inputNotices: notices
+  });
 }
 
 // === lolly:shared tool-surface - generated from community/_shared/tool-surface.js; edit there and run pnpm run sync:shared ===

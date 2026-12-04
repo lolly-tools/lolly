@@ -145,6 +145,10 @@
         {
           "value": "appreciation",
           "label": "Appreciation"
+        },
+        {
+          "value": "participation",
+          "label": "Participation"
         }
       ]
     },

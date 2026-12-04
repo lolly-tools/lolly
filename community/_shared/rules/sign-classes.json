@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "source": "ISO 3864-1 geometric shapes and safety colours",
+  "disclaimer": "Supplies frame shape and class colour only. Organisations supply their own approved symbols and wording; Lolly checks no safety standard.",
+  "classes": [
+    {
+      "id": "warning",
+      "label": "Warning (yellow triangle)",
+      "shape": "triangle",
+      "fill": "#f5c400",
+      "ink": "#111111",
+      "border": "#111111"
+    },
+    {
+      "id": "mandatory",
+      "label": "Mandatory action (blue circle)",
+      "shape": "circle",
+      "fill": "#005eb8",
+      "ink": "#ffffff",
+      "border": "#005eb8"
+    },
+    {
+      "id": "prohibition",
+      "label": "Prohibition (red ring)",
+      "shape": "ring-slash",
+      "fill": "#ffffff",
+      "ink": "#111111",
+      "border": "#d91e18"
+    },
+    {
+      "id": "safe-condition",
+      "label": "Safe condition (green square)",
+      "shape": "square",
+      "fill": "#007a3d",
+      "ink": "#ffffff",
+      "border": "#007a3d"
+    },
+    {
+      "id": "fire",
+      "label": "Fire equipment (red square)",
+      "shape": "square",
+      "fill": "#d91e18",
+      "ink": "#ffffff",
+      "border": "#d91e18"
+    }
+  ]
+}
