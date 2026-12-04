@@ -505,6 +505,7 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
       className: 'modal-overlay tmpl-chooser-dialog',
       ariaLabel: dialogTitle,
       dismissOnBackdrop: false,
+      swipeToDismiss: true,
       onEscape: () => {
         if (ctxMenu?.isOpen()) { ctxMenu.close(); focusAfter(''); return; }
         finish({});

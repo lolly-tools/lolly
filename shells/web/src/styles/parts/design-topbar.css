@@ -6,12 +6,9 @@
    identity on the left (mark, Home pill, document name), view verbs in the
    centre, output verbs on the right.
 
-   Imported from views/tool.ts beside editor.css, so it rides the lazy tool CSS
-   chunk and is UNLAYERED. That matters twice: it lets the `.chrome-topleft` reset
-   below out-rank that island's own `position: fixed` (parts/overrides.css, the
-   `overrides` layer), and it keeps every rule here above the `chrome`/`views`
-   layers without an !important anywhere but the chrome-hidden kill switch, which
-   has to beat a `display` from any layer.
+   Imported from views/tool.ts beside editor.css in @layer views; parts/overrides.css
+   neutralises `.design-topbar .chrome-topleft` in @layer overrides so the Home pill
+   sits inline rather than pinning to the viewport corner.
 
    Colours are tokens only (tokens.css HSL triples), so light, dark, the two
    high-contrast maps and every brand follow with no work here.

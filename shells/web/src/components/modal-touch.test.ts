@@ -182,7 +182,7 @@ test('upward, horizontal, scrolled-ancestor, control-target, and non-bottom-shee
     assert.deepEqual(centered.closed, []);
   } finally { centered.handle.close(); }
 
-  // 6. dismissOnBackdrop: false disables swipe-to-dismiss.
+  // 6. dismissOnBackdrop: false disables swipe-to-dismiss unless swipeToDismiss: true.
   const locked = openBottomSheet('<p>Locked</p>', { dismissOnBackdrop: false });
   try {
     const p = locked.handle.el.querySelector('p')!;
@@ -191,4 +191,28 @@ test('upward, horizontal, scrolled-ancestor, control-target, and non-bottom-shee
     p.dispatchEvent(touchEvent('touchend', 180, 660, 150));
     assert.deepEqual(locked.closed, []);
   } finally { locked.handle.close(); }
+});
+
+test('swipeToDismiss: true drags an inner .tmpl-chooser-panel and invokes onEscape', () => {
+  viewportWidth = 390;
+  viewportHeight = 844;
+  let escaped = 0;
+  const handle = mountModal('<div class="tmpl-chooser-panel"><header><h2>Start Filter</h2></header></div>', {
+    className: 'modal-overlay tmpl-chooser-dialog',
+    backStack: false,
+    dismissOnBackdrop: false,
+    swipeToDismiss: true,
+    onEscape: () => { escaped++; handle.close(); },
+  });
+  try {
+    const panel = handle.el.querySelector<HTMLElement>('.tmpl-chooser-panel')!;
+    panel.getBoundingClientRect = () => rect(8, 828);
+    const h2 = panel.querySelector('h2')!;
+    h2.dispatchEvent(touchEvent('touchstart', 120, 28, 100));
+    h2.dispatchEvent(touchEvent('touchmove', 120, 110, 150));
+    assert.equal(panel.dataset.sheetDragging, '1');
+    assert.equal(panel.style.transform, 'translateY(82px)');
+    h2.dispatchEvent(touchEvent('touchend', 120, 110, 150));
+    assert.equal(escaped, 1);
+  } finally { handle.close(); }
 });

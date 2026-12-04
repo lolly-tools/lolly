@@ -940,6 +940,30 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
       Math.hypot(x - lastTap.x, y - lastTap.y) <= DOUBLE_TAP_RADIUS
     ) {
       lastTap = null;
+      // Dismiss any inline stage field popover opened by the first tap and swallow
+      // the second tap's trailing synthetic click so it cannot reopen over the zoom.
+      const doc = stageEl.ownerDocument;
+      for (const el of doc?.querySelectorAll('.canvas-input-popover') ?? []) {
+        el.remove();
+      }
+      const win = doc?.defaultView;
+      if (win) {
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        const cleanup = (): void => {
+          if (timer !== null) { clearTimeout(timer); timer = null; }
+          win.removeEventListener('click', swallowClick, true);
+        };
+        const swallowClick = (ev: MouseEvent): void => {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          cleanup();
+        };
+        win.addEventListener('click', swallowClick, true);
+        timer = setTimeout(cleanup, 350);
+        if (typeof timer === 'object' && timer !== null && 'unref' in timer && typeof timer.unref === 'function') {
+          timer.unref();
+        }
+      }
       if (isZoomed()) {
         fit();
       } else {

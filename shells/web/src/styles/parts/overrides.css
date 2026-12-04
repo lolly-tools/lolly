@@ -84,8 +84,19 @@ body > svg:not([style]) {
 }
 /* Neutralise the back pill's own fixed positioning when it lives in the cluster,
    so it flows inline BEFORE the Home FAB instead of self-pinning to the corner
-   (mirrors `.gallery-topright .profile-link` and `.lab-back .tools-home`). */
+   (mirrors `.gallery-topright .profile-link` and `.lab-back .tools-home`).
+   Inside Design's top bar (design-topbar.css, @layer views), neutralise the
+   island's own fixed corner pin here in @layer overrides so the pill sits inline
+   between the Lolly mark and the document name. */
 .chrome-topleft .tools-home.home-full { position: static; left: auto; top: auto; }
+.design-topbar .chrome-topleft {
+  position: static;
+  left: auto;
+  top: auto;
+  z-index: auto;
+  max-width: none;
+  gap: var(--sp-3);
+}
 
 /* A pill that already goes Home (data-back-home) makes a Home FAB beside it pure
    noise - two adjacent controls, one destination (the docs landing hit this:

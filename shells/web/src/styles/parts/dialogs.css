@@ -895,6 +895,7 @@ html[data-perf-ui] .cat-details[open]::backdrop {
   transition: none;
 }
 
-dialog[data-sheet-dragging="1"] {
+dialog[data-sheet-dragging="1"],
+[data-sheet-dragging="1"] {
   transition: none !important;
 }

@@ -233,20 +233,59 @@ export function clearTouchHold(fc: FcCtx): void {
   state.holdConsumedId = null;
 }
 
-function installClickSwallow(fc: FcCtx, state: TouchGestureState): void {
+function installHoldLiftSwallow(fc: FcCtx, state: TouchGestureState, pointerId: number): void {
   clearClickSwallow(state);
   const win = fc.stageEl.ownerDocument?.defaultView;
   if (!win) return;
-  const swallow = (ev: MouseEvent): void => {
+  const finishTouchState = (): void => {
+    if (state.holdConsumedId === pointerId) state.holdConsumedId = null;
+    fc.touchPts.delete(pointerId);
+    if (!fc.touchPts.size) {
+      fc.twoTapStart = 0;
+      fc.twoTapDone = false;
+      state.singlePointerId = null;
+      state.hadMultiTouch = false;
+    }
+  };
+  const swallowClick = (ev: MouseEvent): void => {
     ev.preventDefault();
     ev.stopImmediatePropagation();
     clearClickSwallow(state);
   };
-  win.addEventListener('click', swallow, true);
-  state.clickSwallowOff = () => win.removeEventListener('click', swallow, true);
-  const timer = setTimeout(() => clearClickSwallow(state), TOUCH_CLICK_SWALLOW_MS);
-  unrefTimer(timer);
-  state.clickSwallowTimer = timer;
+  const onPointerFinish = (ev: PointerEvent): void => {
+    if (ev.pointerId !== pointerId) return;
+    win.removeEventListener('pointerup', onPointerFinish, true);
+    win.removeEventListener('pointercancel', onPointerFinish, true);
+    finishTouchState();
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    if (state.clickSwallowTimer) clearTimeout(state.clickSwallowTimer);
+    const timer = setTimeout(() => clearClickSwallow(state), TOUCH_CLICK_SWALLOW_MS);
+    unrefTimer(timer);
+    state.clickSwallowTimer = timer;
+  };
+  const onTouchEnd = (ev: TouchEvent): void => {
+    win.removeEventListener('touchend', onTouchEnd, true);
+    win.removeEventListener('touchcancel', onTouchEnd, true);
+    finishTouchState();
+    if (ev.cancelable) ev.preventDefault();
+    if (state.clickSwallowTimer) clearTimeout(state.clickSwallowTimer);
+    const timer = setTimeout(() => clearClickSwallow(state), TOUCH_CLICK_SWALLOW_MS);
+    unrefTimer(timer);
+    state.clickSwallowTimer = timer;
+  };
+  win.addEventListener('pointerup', onPointerFinish, true);
+  win.addEventListener('pointercancel', onPointerFinish, true);
+  win.addEventListener('touchend', onTouchEnd, true);
+  win.addEventListener('touchcancel', onTouchEnd, true);
+  win.addEventListener('click', swallowClick, true);
+  state.clickSwallowOff = () => {
+    win.removeEventListener('pointerup', onPointerFinish, true);
+    win.removeEventListener('pointercancel', onPointerFinish, true);
+    win.removeEventListener('touchend', onTouchEnd, true);
+    win.removeEventListener('touchcancel', onTouchEnd, true);
+    win.removeEventListener('click', swallowClick, true);
+  };
 }
 
 function fireTouchHold(fc: FcCtx, pointerId: number): void {
@@ -271,7 +310,7 @@ function fireTouchHold(fc: FcCtx, pointerId: number): void {
   fc.menus.contextMenuAt(p.cx, p.cy, false);
   state.holdConsumedId = pointerId;
   state.lastTap = null;
-  installClickSwallow(fc, state);
+  installHoldLiftSwallow(fc, state, pointerId);
 }
 
 function armTouchHold(fc: FcCtx, state: TouchGestureState, e: PointerEvent): void {
@@ -343,8 +382,28 @@ function tryTouchDoubleTapEdit(
     if (fc.gesture) cancelGesture(fc);
     fc.selection = new Set([boxId]);
     fc.chromeSync.renderChrome();
+    // Prevent the browser's trailing touchend compatibility mousedown from blurring
+    // the newly focused inline editor or story-text input right after startTextEdit.
+    const win = fc.stageEl.ownerDocument?.defaultView;
+    if (win) {
+      let guardTimer: ReturnType<typeof setTimeout> | null = null;
+      const clearGuard = (): void => {
+        if (guardTimer !== null) { clearTimeout(guardTimer); guardTimer = null; }
+        win.removeEventListener('touchend', preventFocusSteal, true);
+        win.removeEventListener('mousedown', preventFocusSteal, true);
+      };
+      const preventFocusSteal = (ev: Event): void => {
+        if (ev.cancelable) ev.preventDefault();
+        if (ev.type === 'mousedown') clearGuard();
+      };
+      win.addEventListener('touchend', preventFocusSteal, true);
+      win.addEventListener('mousedown', preventFocusSteal, true);
+      guardTimer = setTimeout(clearGuard, TOUCH_DBL_GUARD_MS);
+      unrefTimer(guardTimer);
+    }
     fc.textEdit.startTextEdit(boxId, { point: { x: e.clientX, y: e.clientY } });
     e.preventDefault();
+    e.stopPropagation();
     return true;
   }
   state.lastTap = { boxId, x: e.clientX, y: e.clientY, at: when };

@@ -69,6 +69,9 @@ export interface ModalOptions<T> {
   backStack?: boolean;
   /** Close with cancelValue on a click outside the content box. Default true. */
   dismissOnBackdrop?: boolean;
+  /** Allow downward swipe-to-dismiss on phones when the dialog is docked near the
+   *  bottom of the screen. Defaults to `dismissOnBackdrop !== false`. */
+  swipeToDismiss?: boolean;
   /** Escape runs this INSTEAD of closing, for a dialog whose Escape starts an action
    *  that closes it later (the "Opening…" card's Cancel, which waits for the mount to
    *  stop). Omitted, Escape closes with cancelValue. */
@@ -110,6 +113,7 @@ function attachBottomSheetSwipe(dlg: HTMLDialogElement, onDismiss: () => void): 
   let startX = 0;
   let startY = 0;
   let sheetHeight = 360;
+  let activeSheet: HTMLElement = dlg;
   const velocity = new DragVelocity();
 
   const onTouchStart = (e: TouchEvent): void => {
@@ -117,11 +121,13 @@ function attachBottomSheetSwipe(dlg: HTMLDialogElement, onDismiss: () => void): 
     if (typeof window.matchMedia !== 'function' || !phoneLayoutQuery().matches) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest?.(SHEET_SWIPE_IGNORE_SEL)) return;
-    const rect = dlg.getBoundingClientRect();
+    const sheetEl = dlg.querySelector<HTMLElement>('.tmpl-chooser-panel') ?? dlg;
+    const rect = sheetEl.getBoundingClientRect();
     const vh = window.visualViewport?.height ?? window.innerHeight;
     if (rect.bottom < vh - 32) return;
-    if (hasScrolledAncestor(target, dlg)) return;
+    if (hasScrolledAncestor(target, sheetEl)) return;
     const touch = e.touches[0]!;
+    activeSheet = sheetEl;
     tracking = true;
     dragging = false;
     startX = touch.clientX;
@@ -142,22 +148,23 @@ function attachBottomSheetSwipe(dlg: HTMLDialogElement, onDismiss: () => void): 
       }
       if (!(dy > 8 && dy > Math.abs(dx) * 1.2)) return;
       dragging = true;
-      dlg.dataset.sheetDragging = '1';
+      activeSheet.dataset.sheetDragging = '1';
     }
     velocity.push(touch.clientY, e.timeStamp);
     const clamped = Math.max(0, dy);
     e.preventDefault();
-    dlg.style.transform = clamped > 0 ? `translateY(${clamped}px)` : '';
+    activeSheet.style.transform = clamped > 0 ? `translateY(${clamped}px)` : '';
   };
 
   const onTouchEnd = (e: TouchEvent): void => {
     if (!tracking) return;
     const wasDragging = dragging;
+    const sheetEl = activeSheet;
     tracking = false;
     dragging = false;
     if (!wasDragging) return;
-    delete dlg.dataset.sheetDragging;
-    dlg.style.transform = '';
+    delete sheetEl.dataset.sheetDragging;
+    sheetEl.style.transform = '';
     if (e.type === 'touchcancel') return;
     const dy = (e.changedTouches[0]?.clientY ?? startY) - startY;
     const threshold = Math.min(130, sheetHeight * 0.3);
@@ -295,8 +302,11 @@ export function mountModal<T = void>(content: string, opts: ModalOptions<T>): Mo
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(cancelResult());
   });
 
-  if (opts.dismissOnBackdrop !== false) {
-    attachBottomSheetSwipe(dlg, () => close(cancelResult()));
+  if (opts.swipeToDismiss ?? (opts.dismissOnBackdrop !== false)) {
+    attachBottomSheetSwipe(dlg, () => {
+      if (opts.onEscape) opts.onEscape(dlg);
+      else close(cancelResult());
+    });
   }
 
   // On the stack before showModal(), so open order stays the Back order even if a
