@@ -21,10 +21,12 @@
  *
  * A bake goes out of date in two ways, and they do not cost the same. A new tool version
  * retires that one tool's cover. A change to a token document retires EVERY cover, because
- * the context hash takes in each resolved token. The manifest therefore records what the
- * bake was drawn from (scripts/lib/cover-source.ts), and validate-catalog fails when the
- * design system has moved on. Bake again after changing a design system; after a tool
- * version or a cover changes, a bake rewrites only the files that differ.
+ * the context hash takes in each resolved token outside the interface room
+ * (`color.chrome.*` and `lolly.ui.*` are stripped before hashing, so an interface edit
+ * retires no cover). The manifest therefore records what the bake was drawn from
+ * (scripts/lib/cover-source.ts), and validate-catalog fails when the design system has
+ * moved on. Bake again after changing a design system; after a tool version or a cover
+ * changes, a bake rewrites only the files that differ.
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';

@@ -47,14 +47,42 @@ export async function previewContextSignature(host: Pick<HostV1, 'tokens' | 'pro
 
 type TokenSet = Awaited<ReturnType<NonNullable<HostV1['tokens']>['get']>>;
 
+/** Interface-room leaves never reach a tool canvas or export (plan 384 M6), so
+ *  an interface edit must not retire baked covers or cached previews. */
+export function isInterfaceRoomTokenPath(path: string): boolean {
+  return path === 'color.chrome' || path.startsWith('color.chrome.')
+    || path === 'lolly.ui' || path.startsWith('lolly.ui.');
+}
+
+function colorEntryPath(entry: unknown): string | null {
+  if (!entry || typeof entry !== 'object') return null;
+  const rec = entry as { path?: unknown; ref?: unknown };
+  if (typeof rec.path === 'string') return rec.path;
+  if (typeof rec.ref === 'string') {
+    const trimmed = rec.ref.trim();
+    return trimmed.startsWith('{') && trimmed.endsWith('}') ? trimmed.slice(1, -1) : trimmed;
+  }
+  return null;
+}
+
+function filterCoverColors(colors: unknown): unknown {
+  if (!Array.isArray(colors)) return colors ?? [];
+  return colors.filter((entry) => {
+    const path = colorEntryPath(entry);
+    return path === null || !isInterfaceRoomTokenPath(path);
+  });
+}
+
 function signatureOf(set: TokenSet | undefined, active: { id?: string } | null | undefined, profile: Profile | null | undefined, colors: unknown): string {
-  const tokens = set?.query().map(({ path, type, value }) => [path, type, value])
+  const tokens = set?.query()
+    .filter(({ path }) => !isInterfaceRoomTokenPath(path))
+    .map(({ path, type, value }) => [path, type, value])
     .sort((a, b) => String(a[0]).localeCompare(String(b[0]))) ?? [];
   return JSON.stringify({
     version: 3, // Regenerate SVG previews that previously depended on installed fonts.
     brand: active?.id ?? null,
     tokens,
-    colors: colors ?? [],
+    colors: filterCoverColors(colors),
     theme: typeof document === 'undefined' ? '' : document.documentElement.dataset.theme ?? '',
     details: profileSignature(profile),
   });
@@ -82,14 +110,15 @@ export async function previewContextDigest(host: Pick<HostV1, 'tokens' | 'profil
     host.tokens?.get(), host.tokens?.active?.(), host.profile?.get(), host.tokens?.colors?.(),
   ]);
   const theme = typeof document === 'undefined' ? '' : document.documentElement.dataset.theme ?? '';
-  const around = JSON.stringify([active?.id ?? null, colors ?? [], theme, profileSignature(profile)]);
+  const filteredColors = filterCoverColors(colors);
+  const around = JSON.stringify([active?.id ?? null, filteredColors, theme, profileSignature(profile)]);
   const holder = (set && typeof set === 'object' ? set : digests) as object;
   let byAround = digests.get(holder);
   if (!byAround) { byAround = new Map(); digests.set(holder, byAround); }
   let digest = byAround.get(around);
   if (!digest) {
     digestComputations++;
-    digest = shortHash(signatureOf(set, active, profile, colors));
+    digest = shortHash(signatureOf(set, active, profile, filteredColors));
     byAround.set(around, digest);
     digest.catch(() => byAround!.delete(around));
   }

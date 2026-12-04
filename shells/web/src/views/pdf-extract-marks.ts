@@ -24,6 +24,8 @@ export interface MarksWindow {
   total: number;
   /** Pages handed to every listing of this report, so a continued one reads the same pages. */
   window: number;
+  /** Explicit zero-based page list when a page range was chosen (plan 380 M3). */
+  pages?: readonly number[];
   /** Where the listing stopped, or null when it is complete. */
   more: PdfMarkCursor | null;
 }
@@ -153,18 +155,25 @@ export function vectorsMarkup(
   return `<div class="pdfx-panel" data-panel="${panelId(kind)}" hidden>${pagesLine(marks)}<div class="pdfx-assets">${tiles}${marks?.more ? moreButton() : ''}</div></div>`;
 }
 
-/** A PDF's first listing of marks over `window` pages, with what the panels say about
- *  it; null from a reader with no mark listing (a deck, an SVG), which lists vectors only. */
-export async function firstMarks(handle: UnpackHandle, window: number): Promise<{ vectors: ExtractedVector[]; marks: MarksWindow } | null> {
+/** A PDF's first listing of marks over a page window or explicit 0-based page list,
+ *  with what the panels say about the window; null from a reader with no mark listing
+ *  (a deck, an SVG), which lists vectors only. */
+export async function firstMarks(
+  handle: UnpackHandle,
+  windowOrPages: number | readonly number[],
+): Promise<{ vectors: ExtractedVector[]; marks: MarksWindow } | null> {
   if (!handle.listMarks) return null;
-  const listing = await handle.listMarks({ maxPages: window });
-  return { vectors: listing.vectors, marks: windowOf(listing, handle.pageCount, window) };
+  const pages = Array.isArray(windowOrPages) ? windowOrPages : undefined;
+  const window = pages ? pages.length : (windowOrPages as number);
+  const listing = await handle.listMarks(pages ? { pages } : { maxPages: window });
+  return { vectors: listing.vectors, marks: windowOf(listing, handle.pageCount, window, pages) };
 }
 
-function windowOf(listing: PdfMarkListing, total: number, window: number): MarksWindow {
-  const first = (listing.pages[0] ?? 0) + 1;
-  const last = (listing.pages[listing.pages.length - 1] ?? 0) + 1;
-  return { first, last, total, window, more: listing.more };
+function windowOf(listing: PdfMarkListing, total: number, window: number, pages?: readonly number[]): MarksWindow {
+  const source = listing.pages.length ? listing.pages : (pages ?? []);
+  const first = (source[0] ?? 0) + 1;
+  const last = (source[source.length - 1] ?? 0) + 1;
+  return { first, last, total, window, ...(pages ? { pages } : {}), more: listing.more };
 }
 
 export interface MoreMarks {
@@ -202,7 +211,10 @@ export async function readMoreMarks(m: MoreMarks): Promise<void> {
   const restore = (): void => { for (const b of buttons) { b.textContent = was; m.setBusy(b, false); } };
   let listing: PdfMarkListing;
   try {
-    listing = await handle.listMarks({ maxPages: marks.window, after: marks.more });
+    listing = await handle.listMarks({
+      ...(marks.pages ? { pages: marks.pages } : { maxPages: marks.window }),
+      after: marks.more,
+    });
   } catch (err) {
     m.log('pdf-extract: more marks failed', { error: (err as Error)?.message });
     restore();

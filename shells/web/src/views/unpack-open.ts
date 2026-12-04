@@ -21,14 +21,16 @@
  */
 
 import { strFromU8 } from 'fflate';
-import { isPptx } from '@lolly/engine';
+import { isPptx, type HiddenTextFinding } from '@lolly/engine';
 import { unzipAsync } from '../lib/zip.ts';
 import { t } from '../i18n.ts';
 import type { PdfHandle } from './pdf-import.ts';
 
 /** An opened container. Type alias so a caller can name the reader without knowing
  *  it is a PDF handle underneath - do NOT move `PdfHandle`, which stays canonical. */
-export type UnpackHandle = PdfHandle;
+export type UnpackHandle = Omit<PdfHandle, 'findHiddenText'> & {
+  findHiddenText?(opts?: { pages?: readonly number[]; maxPages?: number; minCoverage?: number }): { findings: HiddenTextFinding[]; scanned: number };
+};
 
 // Byte bounds reused verbatim from design-import.ts - the classic zip bomb hides
 // behind a tiny compressed payload, so each entry's declared inflated size and

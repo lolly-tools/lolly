@@ -22,3 +22,68 @@ export function matchesGalleryFilter(tool: { id: string; category?: string }, op
   if (options.category === options.favouriteCategory) return options.favourites.has(tool.id);
   return options.category === 'all' || tool.category === options.category;
 }
+
+export type GallerySortKey = 'recent' | 'az' | 'za' | 'format' | 'category';
+export type GallerySortDir = 'desc' | 'asc';
+
+export interface SortableGalleryTool {
+  id: string;
+  name: string;
+  status?: string;
+  packOwned?: boolean;
+  category?: string;
+}
+
+/** True when a tool belongs to the active brand or instance pack rather than the shared community catalog. */
+export function isPackOwnedTool(
+  tool: Pick<SortableGalleryTool, 'id' | 'status' | 'packOwned'>,
+  packToolIds?: ReadonlySet<string>,
+): boolean {
+  return tool.status === 'brand' || tool.packOwned === true || (packToolIds?.has(tool.id) ?? false);
+}
+
+/**
+ * Compare two gallery tools by the active sort. In the default browse order
+ * (`recent`), tools supplied by the active pack appear ahead of pinned leads
+ * and community tools (plan 384 M6); explicit sorts (`az`, `za`, `category`,
+ * `format`) behave strictly as labelled.
+ */
+export function compareGalleryTools<T extends SortableGalleryTool>(
+  a: T,
+  b: T,
+  options: {
+    sortKey: GallerySortKey;
+    sortDir: GallerySortDir;
+    leadRank: ReadonlyMap<string, number>;
+    orderById: ReadonlyMap<string, number>;
+    categoryRank: (category: string) => number;
+    primaryFmt: (tool: T) => string;
+    packToolIds?: ReadonlySet<string>;
+  },
+): number {
+  const byName = (x: T, y: T): number => x.name.localeCompare(y.name, undefined, { sensitivity: 'base' });
+  const r = ((): number => {
+    switch (options.sortKey) {
+      case 'az': return byName(a, b);
+      case 'za': return byName(b, a);
+      case 'recent': {
+        const pa = isPackOwnedTool(a, options.packToolIds);
+        const pb = isPackOwnedTool(b, options.packToolIds);
+        if (pa !== pb) return pa ? -1 : 1;
+        const la = options.leadRank.get(a.id) ?? -1;
+        const lb = options.leadRank.get(b.id) ?? -1;
+        if (la !== lb) return la < 0 ? 1 : lb < 0 ? -1 : la - lb;
+        return ((options.orderById.get(b.id) ?? 0) - (options.orderById.get(a.id) ?? 0)) || byName(a, b);
+      }
+      case 'category': return (options.categoryRank(a.category ?? 'other') - options.categoryRank(b.category ?? 'other')) || byName(a, b);
+      case 'format': {
+        const fa = options.primaryFmt(a);
+        const fb = options.primaryFmt(b);
+        if (fa !== fb) { if (!fa) return 1; if (!fb) return -1; return fa.localeCompare(fb); }
+        return byName(a, b);
+      }
+      default: return byName(a, b);
+    }
+  })();
+  return options.sortDir === 'asc' ? -r : r;
+}

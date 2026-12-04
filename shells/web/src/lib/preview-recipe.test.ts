@@ -13,11 +13,14 @@ import assert from 'node:assert/strict';
 const recipe = await import('./preview-recipe.ts');
 const { coverContextHash } = await import('./gallery-covers.ts');
 
-function host(tokens: Array<{ path: string; type: string; value: unknown }>) {
+function host(
+  tokens: Array<{ path: string; type: string; value: unknown }>,
+  colors: unknown[] = ['#0c322c'],
+) {
   const set = { query: () => tokens.map(t => ({ ...t })) };
   let profile: Record<string, unknown> = {};
   return {
-    tokens: { get: async () => set, active: async () => ({ id: 'demo' }), colors: async () => ['#0c322c'] },
+    tokens: { get: async () => set, active: async () => ({ id: 'demo' }), colors: async () => colors },
     profile: { get: async () => profile, set: (p: Record<string, unknown>) => { profile = p; } },
   } as unknown as Parameters<typeof recipe.previewContextDigest>[0] & { profile: { set(p: Record<string, unknown>): void } };
 }
@@ -50,4 +53,51 @@ test('profileSignature is empty until the person opts in', () => {
   assert.equal(recipe.profileSignature(null), '');
   assert.equal(recipe.profileSignature({ firstname: 'Ada' } as never), '');
   assert.equal(recipe.profileSignature({ useDetails: true, firstname: 'Ada' } as never), JSON.stringify(['Ada', '', '', '', '', '']));
+});
+
+test('color.chrome.* and lolly.ui.* edits leave the cover context hash unchanged while brand tokens move the hash', async () => {
+  const baseTokens = [
+    { path: 'color.brand.lead', type: 'color', value: '#1b2a6b' },
+    { path: 'color.semantic.primary', type: 'color', value: '#1b2a6b' },
+    { path: 'font.brand', type: 'fontFamily', value: 'Harbour Sans' },
+    { path: 'asset.logo.horizontal-primary', type: 'asset', value: 'harbour/logo/primary' },
+  ];
+  const baseColors = [
+    { path: 'color.brand.lead', ref: '{color.brand.lead}', value: '#1b2a6b' },
+    { path: 'color.semantic.primary', ref: '{color.semantic.primary}', value: '#1b2a6b' },
+  ];
+
+  const baseHost = host(baseTokens, baseColors);
+  const baseSig = await recipe.previewContextSignature(baseHost);
+  const baseDigest = await recipe.previewContextDigest(baseHost);
+  assert.equal(baseDigest, await coverContextHash(baseSig));
+
+  // Adding or editing interface-room leaves in both tokens and colors leaves the hash identical.
+  const withInterfaceHost = host(
+    [
+      ...baseTokens,
+      { path: 'color.chrome.page', type: 'color', value: '#f5ecdc' },
+      { path: 'color.chrome.accent', type: 'color', value: '#0d7f73' },
+      { path: 'lolly.ui.mode', type: 'string', value: 'dark' },
+      { path: 'lolly.ui.depth', type: 'string', value: 'flat' },
+    ],
+    [
+      ...baseColors,
+      { path: 'color.chrome.page', ref: '{color.chrome.page}', value: '#f5ecdc' },
+      { ref: '{color.chrome.accent}', value: '#0d7f73' },
+    ],
+  );
+  assert.equal(await recipe.previewContextSignature(withInterfaceHost), baseSig);
+  assert.equal(await recipe.previewContextDigest(withInterfaceHost), baseDigest);
+
+  // Changing any brand, semantic, font or logo token moves the cover context hash.
+  for (const [label, mutated] of [
+    ['color.semantic.*', baseTokens.map(t => (t.path === 'color.semantic.primary' ? { ...t, value: '#b5532c' } : t))],
+    ['color.brand.*', baseTokens.map(t => (t.path === 'color.brand.lead' ? { ...t, value: '#0d7f73' } : t))],
+    ['font.*', baseTokens.map(t => (t.path === 'font.brand' ? { ...t, value: 'Northwind Serif' } : t))],
+    ['asset.logo.*', baseTokens.map(t => (t.path === 'asset.logo.horizontal-primary' ? { ...t, value: 'harbour/logo/alt' } : t))],
+  ] as const) {
+    const nextDigest = await recipe.previewContextDigest(host([...mutated], baseColors));
+    assert.notEqual(nextDigest, baseDigest, `${label} edit must move the cover context hash`);
+  }
 });
