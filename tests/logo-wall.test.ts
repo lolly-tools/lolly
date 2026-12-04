@@ -315,6 +315,91 @@ test('pair resizing changes orientation and wall-only inputs do not affect the r
   rt.destroy();
 });
 
+test('pair joiner draws cross or none, and default rule stays byte-identical', { skip: SKIP }, async () => {
+  const defaultRule = (await exportAt({ logos: pairLogos, arrangement: 'pair', trim: false }, { width: 1200, height: 628 })).written;
+  const explicitRule = (await exportAt({ logos: pairLogos, arrangement: 'pair', joiner: 'rule', trim: false }, { width: 1200, height: 628 })).written;
+  assert.equal(explicitRule, defaultRule);
+
+  for (const [width, height] of [[1200, 628], [1080, 1920]] as const) {
+    const { written } = await exportAt({ logos: pairLogos, arrangement: 'pair', joiner: 'cross', trim: false }, { width, height });
+    assert.match(written, /class="lw-cross"/);
+    assert.doesNotMatch(written, /class="lw-rule"/);
+    const lines = [...written.matchAll(/<line\b[^>]*>/g)];
+    assert.equal(lines.length, 2);
+  }
+
+  const noneSvg = (await exportAt({ logos: pairLogos, arrangement: 'pair', joiner: 'none', trim: false }, { width: 1200, height: 628 })).written;
+  assert.doesNotMatch(noneSvg, /class="lw-(?:rule|cross)"/);
+});
+
+test('pair plate draws behind a mark whose relation grounds exclude the background', { skip: SKIP }, async () => {
+  const councilLogo = {
+    ...svgLogo('Harbour Shire Council', 200, 100),
+    id: 'harbour/council/colour',
+  };
+  const relationDoc = {
+    $extensions: {
+      'com.suse.lolly': {
+        relations: [{
+          id: 'shire-council',
+          label: 'Harbour Shire Council',
+          role: 'parent',
+          marks: [{ asset: 'harbour/council/colour', grounds: ['#ffffff', '#000000'] }],
+        }],
+      },
+    },
+  };
+  const host = baseHost({
+    tokens: {
+      resolve: async () => null,
+      snapshot: async () => ({ document: relationDoc, system: null, version: null, selection: {} }),
+    },
+  });
+  const logos = [{ logo: svgLogo('Lolly Demo', 200, 100) }, { logo: councilLogo }];
+
+  // Sand ground is outside ['#ffffff', '#000000']: plate draws in #ffffff behind logos.
+  const rtSand = await createRuntime(tool, host, {
+    logos,
+    arrangement: 'pair',
+    joiner: 'cross',
+    plate: 'auto',
+    ground: 'surface',
+    background: '#e6d9c2',
+    transparentBg: false,
+    trim: false,
+  } as Record<string, InputValue>, { canvasSize: { width: 1200, height: 628 } });
+  const sandHtml = rtSand.getHydrated() as string;
+  assert.match(sandHtml, /<g class="lw-plates"><rect class="lw-plate"[^>]*fill="#ffffff"/);
+  assert.ok(sandHtml.indexOf('class="lw-plates"') < sandHtml.indexOf('class="lw-logo"'), 'plate paints behind marks');
+  rtSand.destroy();
+
+  // White ground is inside ['#ffffff', '#000000']: no plate needed.
+  const rtWhite = await createRuntime(tool, host, {
+    logos,
+    arrangement: 'pair',
+    plate: 'auto',
+    ground: 'surface',
+    background: '#ffffff',
+    transparentBg: false,
+    trim: false,
+  } as Record<string, InputValue>, { canvasSize: { width: 1200, height: 628 } });
+  assert.doesNotMatch(rtWhite.getHydrated() as string, /class="lw-plate"/);
+  rtWhite.destroy();
+
+  // Explicit off suppresses the plate even on sand.
+  const rtOff = await createRuntime(tool, host, {
+    logos,
+    arrangement: 'pair',
+    plate: 'off',
+    ground: 'surface',
+    background: '#e6d9c2',
+    transparentBg: false,
+    trim: false,
+  } as Record<string, InputValue>, { canvasSize: { width: 1200, height: 628 } });
+  assert.doesNotMatch(rtOff.getHydrated() as string, /class="lw-plate"/);
+  rtOff.destroy();
+});
+
 test('a third logo gives the specified notice and switching away clears it', { skip: SKIP }, async () => {
   const rt = await createRuntime(tool, baseHost(), { logos: [...pairLogos, { logo: svgLogo('Third') }], arrangement: 'pair', trim: false } as Record<string, InputValue>);
   assert.deepEqual(images(rt.getHydrated() as string).map(m => m.label), ['Lolly Demo', 'Partner']);
@@ -335,11 +420,18 @@ test('a third logo gives the specified notice and switching away clears it', { s
   const gapY = model.find(i => i.id === 'gapY')!;
   assert.equal(matchesShowIf(gapY.showIf, { arrangement: 'pair' }), false);
   for (const arrangement of ['wall', 'strip']) assert.equal(matchesShowIf(gapY.showIf, { arrangement }), true);
-  for (const id of ['divider', 'caption']) {
+  const dividerInput = model.find(i => i.id === 'divider')!;
+  assert.equal(matchesShowIf(dividerInput.showIf, { arrangement: 'strip' }), true);
+  assert.equal(matchesShowIf(dividerInput.showIf, { arrangement: 'pair' }), false);
+  assert.equal(matchesShowIf(dividerInput.showIf, { arrangement: 'wall' }), false);
+  for (const id of ['joiner', 'plate']) {
     const input = model.find(i => i.id === id)!;
-    assert.equal(matchesShowIf(input.showIf, { arrangement: 'wall' }), false);
-    for (const arrangement of ['pair', 'strip']) assert.equal(matchesShowIf(input.showIf, { arrangement }), true);
+    assert.equal(matchesShowIf(input.showIf, { arrangement: 'pair' }), true, id);
+    for (const arrangement of ['wall', 'strip']) assert.equal(matchesShowIf(input.showIf, { arrangement }), false, id);
   }
+  const captionInput = model.find(i => i.id === 'caption')!;
+  assert.equal(matchesShowIf(captionInput.showIf, { arrangement: 'wall' }), false);
+  for (const arrangement of ['pair', 'strip']) assert.equal(matchesShowIf(captionInput.showIf, { arrangement }), true);
   assert.equal(model.find(i => i.id === 'caption')!.maxLength, 80);
   rt.destroy();
 });

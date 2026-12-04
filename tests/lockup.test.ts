@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { solveLockup } from '../engine/src/lockup.ts';
+import { pickPlateGround, solveLockup } from '../engine/src/lockup.ts';
 import type { LockupArrangement, LockupBox, LockupKind, LockupMember, LockupResult } from '../engine/src/lockup.ts';
 
 const kinds: LockupKind[] = ['co-brand', 'endorse', 'expanded', 'versus', 'strip'];
@@ -227,4 +227,76 @@ test('seeded fuzz keeps finite boxes, clearance, order and minimum refusals', ()
       }
     }
   }
+});
+
+test('cross joiner occupies a square box with scaled strokeWidth and preserves clear space', () => {
+  for (const direction of ['row', 'stack'] as const) {
+    const box = { x: 20, y: 30, width: 1000, height: 800 };
+    const result = solveLockup(
+      members,
+      { kind: 'co-brand', direction, gap: 0.1, divider: { kind: 'cross', thickness: 0.04, length: 0.35 } },
+      box,
+      measure,
+    );
+    assertInside(result, box, members);
+    assert.equal(result.dividers.length, 1);
+    const cross = result.dividers[0]!;
+    assert.equal(cross.kind, 'cross');
+    near(cross.width, cross.height);
+    near(cross.width, 0.35 * result.scale);
+    near(cross.strokeWidth!, 0.04 * result.scale);
+    const [a, b] = result.marks;
+    const needed = Math.max(0.1 * result.scale, a!.height * members[0]!.clearSpace, b!.height * members[1]!.clearSpace);
+    if (direction === 'row') {
+      near(cross.x - a!.x - a!.width, needed);
+      near(b!.x - cross.x - cross.width, needed);
+    } else {
+      near(cross.y - a!.y - a!.height, needed);
+      near(b!.y - cross.y - cross.height, needed);
+    }
+  }
+});
+
+test('backing plate surrounds its mark, stays inside box and preserves clear space', () => {
+  const plated: LockupMember[] = [
+    { id: 'lead', proportion: 2, relativeHeight: 1, clearSpace: 0.5 },
+    { id: 'council', proportion: 1.5, relativeHeight: 1, clearSpace: 0.5, plate: { pad: 0.3, radius: 0.15 } },
+  ];
+  for (const direction of ['row', 'stack'] as const) {
+    const box = { x: 48, y: 48, width: 1104, height: 624 };
+    const result = solveLockup(
+      plated,
+      { kind: 'co-brand', direction, gap: 0, divider: { kind: 'cross', thickness: 0.04, length: 0.34 } },
+      box,
+      measure,
+    );
+    assertInside(result, box, plated);
+    assert.equal(result.plates?.length, 1);
+    const plate = result.plates![0]!;
+    const mark = result.marks[1]!;
+    const cross = result.dividers[0]!;
+    assert.equal(plate.id, 'council');
+    assert.equal(plate.index, 1);
+    const pad = 0.3 * mark.height;
+    near(plate.x, mark.x - pad);
+    near(plate.y, mark.y - pad);
+    near(plate.width, mark.width + 2 * pad);
+    near(plate.height, mark.height + 2 * pad);
+    near(plate.radius, 0.15 * mark.height);
+    assert.ok(plate.x >= box.x - 1e-7 && plate.y >= box.y - 1e-7);
+    assert.ok(plate.x + plate.width <= box.x + box.width + 1e-7);
+    assert.ok(plate.y + plate.height <= box.y + box.height + 1e-7);
+    if (direction === 'row') near(plate.x - cross.x - cross.width, 0.5 * mark.height);
+    else near(plate.y - cross.y - cross.height, 0.5 * mark.height);
+  }
+});
+
+test('pickPlateGround returns null when allowed and picks an allowed plate colour when excluded', () => {
+  assert.equal(pickPlateGround({ surface: 'light', colour: '#ffffff' }, ['#ffffff', '#000000']), null);
+  assert.equal(pickPlateGround({ surface: 'dark', colour: '#020202' }, ['#ffffff', '#000000']), null);
+  assert.equal(pickPlateGround({ surface: 'light', colour: '#e6d9c2' }, ['#ffffff', '#000000']), '#ffffff');
+  assert.equal(pickPlateGround({ surface: 'light', colour: '#e6d9c2' }, ['#000000']), '#000000');
+  assert.equal(pickPlateGround({ surface: 'dark', colour: '#033633' }, ['light']), '#ffffff');
+  assert.equal(pickPlateGround({ surface: 'light', colour: '#f5f5f5' }, ['dark', 'photo']), '#000000');
+  assert.equal(pickPlateGround({ surface: 'dark', colour: '#033633' }, ['dark', 'photo']), null);
 });
