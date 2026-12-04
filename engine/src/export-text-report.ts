@@ -98,7 +98,7 @@ export function createTextReport(mode: ExportTextReport['mode']): TextReportBuil
  * face in its stack is how a second script is meant to be drawn, and is only reported.
  */
 export function textReportMissingFiles(report: ExportTextReport): ExportTextFace[] {
-  return report.faces.filter(f => f.how === 'stand-in' && f.why === 'no-file');
+  return report.faces.filter(f => f.why === 'no-file');
 }
 
 const drawn = (f: ExportTextFace): string => `${f.runs} ${f.runs === 1 ? 'line was' : 'lines were'} drawn in ${f.drawn}.`;
@@ -130,9 +130,18 @@ export function textReportStandInLines(report: ExportTextReport, fromLolly?: Sta
 
 /** The same export note in every shell: one sentence pair for each face that did not draw its own words. */
 export function textReportLines(report: ExportTextReport, fromLolly?: StandInFromLolly): string[] {
-  return [...textReportStandInLines(report, fromLolly), ...report.faces.filter(f => f.how === 'stand-in').map(f => f.why === 'no-glyph'
-    ? `${f.asked} does not have every character ${f.runs === 1 ? 'this line uses' : 'these lines use'}. ${drawn(f)}`
-    : `${f.asked} has no font file in this design system. ${drawn(f)}`)];
+  const count = (f: ExportTextFace): string => `${f.runs} ${f.runs === 1 ? 'line was' : 'lines were'}`;
+  const notes = report.faces.flatMap(f => {
+    if (f.how === 'stand-in') {
+      return [f.why === 'no-glyph'
+        ? `${f.asked} does not have every character ${f.runs === 1 ? 'this line uses' : 'these lines use'}. ${drawn(f)}`
+        : `${f.asked} has no font file in this design system. ${drawn(f)}`];
+    }
+    if (f.how === 'pictured' && f.why === 'no-file') return [`${f.asked} has no font file in this design system. ${count(f)} drawn as a picture.`];
+    if (f.how === 'live' && f.why === 'no-file') return [`${f.asked} has no font file in this design system. ${count(f)} kept as live text.`];
+    return [];
+  });
+  return [...textReportStandInLines(report, fromLolly), ...notes];
 }
 
 /**

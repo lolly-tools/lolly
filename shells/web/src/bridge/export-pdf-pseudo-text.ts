@@ -20,6 +20,7 @@ import { pseudoDescriptor } from './export-svg-walker.ts';
 import { resolveExportFont, extendsChain } from './font-fill.ts';
 import { canVectoriseText, textBaselineY } from './text-svg.ts';
 import { originNow, type Origin } from './export-origin.ts';
+import { isUnregisteredAskedFace, shouldUsePageFaceForNoFile } from './export-page-face.ts';
 
 type Rgb = [number, number, number];
 
@@ -79,6 +80,7 @@ export async function pdfPseudoContent(pdf: PdfDoc, el: Element, rootRect: Origi
     const { ascent: pAsc, descent: pDesc } = fontMetricsPx(ds.ps, fontSizePx);
     const baselinePt = textBaselineY(ds.y - at.top, lineHPx, pAsc, pDesc) * scaleY;
     let drawn = false;
+    let pageFacePicture = false;
     const rtl = ds.ps.direction === 'rtl';
     const ordered = rtl || hasRtlText(ds.text);
     const garbled = liveTextWouldGarble(ds.text, rtl);
@@ -88,27 +90,32 @@ export async function pdfPseudoContent(pdf: PdfDoc, el: Element, rootRect: Origi
         const shaped = await _host!.text!.toPath({ text: ds.text, fontUrl: fontUrl!, fontSize: fontSizePx, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...(ordered ? { direction: rtl ? 'rtl' as const : 'ltr' as const } : {}) });
         const { d, notdef, advanceWidth } = shaped;
         if (d && !notdef) {
-          recordTextEmission(pdfTextReport(pdf), ds.ps.fontFamily, 'outlined', vf, shaped);
-          const left = rtl ? x + ds.w * scaleX - advanceWidth * cssToPt : x;
-          pdf.setFillColor(textRgb[0], textRgb[1], textRgb[2]);
-          drawSvgPathToPdf(pdf, d, (sx: number) => left + sx * cssToPt, (sy: number) => baselinePt + sy * cssToPt);
-          pdf.fill();
-          pdf.hiddenText?.(ds.text, left, baselinePt, (advanceWidth * cssToPt) || (ds.w * scaleX), fontSizePx * cssToPt);
-          if (ds.text.trim()) pdfTextReport(pdf)?.setHiddenText?.(true);
-          drawn = true;
+          if (shouldUsePageFaceForNoFile(ds.ps.fontFamily, vf, advanceWidth, ds.w, fontSizePx)) {
+            pageFacePicture = rasterFallback;
+          } else {
+            recordTextEmission(pdfTextReport(pdf), ds.ps.fontFamily, 'outlined', vf, shaped);
+            const left = rtl ? x + ds.w * scaleX - advanceWidth * cssToPt : x;
+            pdf.setFillColor(textRgb[0], textRgb[1], textRgb[2]);
+            drawSvgPathToPdf(pdf, d, (sx: number) => left + sx * cssToPt, (sy: number) => baselinePt + sy * cssToPt);
+            pdf.fill();
+            pdf.hiddenText?.(ds.text, left, baselinePt, (advanceWidth * cssToPt) || (ds.w * scaleX), fontSizePx * cssToPt);
+            if (ds.text.trim()) pdfTextReport(pdf)?.setHiddenText?.(true);
+            drawn = true;
+          }
         }
       } catch (e) { _host?.log?.('warn', `pdf: pseudo text-to-path failed - ${(e as Error).message}`); }
     }
     if (!drawn) {
+      if (!vf && Boolean(_host?.text) && rasterFallback && isUnregisteredAskedFace(ds.ps.fontFamily, vf)) pageFacePicture = true;
       const liveFamily = await applyPdfTextStyle(pdf, ds.ps, cssToPt, registeredFonts, embedUrl, vf);
-      if (garbled || !pdf.canSetText(ds.text)) {
+      if (pageFacePicture || garbled || !pdf.canSetText(ds.text)) {
         const pic = rasterFallback ? await textPicture({ text: ds.text, style: ds.ps, direction: rtl ? 'rtl' : 'ltr', box: { w: ds.w, h: lineHPx }, scale: (TEXT_PICTURE_DPI / 72) * cssToPt }) : null;
         if (!pic) throw undrawableTextError(ds.text);
         pdf.addImage(pic.src, 'PNG', x - pic.pad * cssToPt, y - pic.pad * cssToPt, (pic.w + 2 * pic.pad) * cssToPt, (pic.h + 2 * pic.pad) * cssToPt);
         pdf.hiddenText?.(ds.text, x, baselinePt, ds.w * scaleX, fontSizePx * cssToPt);
         if (ds.text.trim()) pdfTextReport(pdf)?.setHiddenText?.(true);
-        notePicturedText(pdf, ds.text);
-        recordTextEmission(pdfTextReport(pdf), ds.ps.fontFamily, 'pictured');
+        if (!pageFacePicture) notePicturedText(pdf, ds.text);
+        recordTextEmission(pdfTextReport(pdf), ds.ps.fontFamily, 'pictured', pageFacePicture ? { reportWhy: 'no-file' } : undefined);
       } else {
         pdf.text(ds.text, x, baselinePt, { baseline: 'alphabetic' });
         recordTextEmission(pdfTextReport(pdf), ds.ps.fontFamily, pdf.textFontIsEmbedded() ? 'embedded' : 'live', { face: { family: liveFamily } });

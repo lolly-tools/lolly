@@ -38,8 +38,10 @@ export function recordTextEmission(sink: TextReportBuilder | undefined, stack: s
     // Recorded with the way it drew, never as a missing file.
     if (standIn && index === 0) { sink.add({ asked, drawn, how }); continue; }
     const different = asked.toLowerCase() !== drawn.toLowerCase();
-    sink.add({ asked, drawn, how: different ? 'stand-in' : how,
-      ...(different ? { why: font?.reportWhy ?? (index > 0 && (standIn || primary.toLowerCase() === asked.toLowerCase()) ? 'no-glyph' as const : 'no-file' as const) } : {}) });
+    const why = different
+      ? font?.reportWhy ?? (index > 0 && (standIn || primary.toLowerCase() === asked.toLowerCase()) ? 'no-glyph' as const : 'no-file' as const)
+      : font?.reportWhy;
+    sink.add({ asked, drawn, how: different ? 'stand-in' : how, ...(why ? { why } : {}) });
   }
 }
 

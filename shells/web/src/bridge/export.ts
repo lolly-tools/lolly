@@ -74,6 +74,7 @@ import { pdfFontEmbed } from './export-pdf-fonts.ts';
 import { paintSvgToPdf, svgFlips, type SvgFlips } from './export-pdf-svg.ts';
 import { backgroundPicture, clipsBackgroundToText, paintLiveRun, paintOutlinedRun, runPaint } from './export-pdf-text-paint.ts';
 import { TEXT_PICTURE_DPI, liveTextWouldGarble, notePicturedText, takePicturedTextNotice, textPicture, undrawableTextError, withMarkLabelPictures } from './export-pdf-text-picture.ts';
+import { isUnregisteredAskedFace, shouldUsePageFaceForNoFile } from './export-page-face.ts';
 import { applyPdfTextStyle, clipOfRun, pdfPseudoContent } from './export-pdf-pseudo-text.ts';
 import { lineDirection, measuredLines, runBidi } from './export-text.ts';
 import { hasRtlText } from '@lolly-tools/node-shell/text-bidi';
@@ -3272,26 +3273,26 @@ async function renderInlineContent(
             // can, fallback fonts included, rather than going in as a picture.
             const outlineRun = !overridden && (outline || ((garbled || extendsChain(vf)) && vectorisable));
 
-            // Shape once and reuse: the shadows and the run itself are the same
-            // glyphs, and HarfBuzz shaping is the expensive part of this loop.
             let shapedD: string | null | undefined;
             let shapedAdvance = 0;
+            let shapedResult: { d?: string; notdef?: number; advanceWidth: number } | null = null;
             const textPathFor = async (t: string): Promise<string | null> => {
               if (shapedD !== undefined) return shapedD;
               try {
                 const res = await _host!.text!.toPath({ text: t, fontUrl: fontUrl!, fontSize: fontSizePx, features: features as string[], letterSpacing, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...direct });
+                shapedResult = res;
                 shapedD = res.d && !res.notdef ? res.d : null;
                 shapedAdvance = res.advanceWidth;
-              } catch { shapedD = null; }
+              } catch (e) { shapedD = null; _host?.log?.('warn', `pdf: text-to-path failed, using embedded text - ${(e as Error).message}`); }
               return shapedD;
             };
-            // A right-to-left run sits on the line's right edge; the path reads from its left.
             const pathX = (): number => (rtl ? (r.right - at.left) * scaleX - shapedAdvance * cssToPt : x);
+            const toLayout = scaleX / cssToPt;
             const liveOk = !garbled && !overridden && pdf.canSetText(shown);
-            const pictured = !liveOk && !(outlineRun && await textPathFor(shown) !== null);
+            const unregistered = Boolean(_host?.text) && rasterFallback && isUnregisteredAskedFace(nodeStyle.fontFamily, vf);
+            const pageFacePicture = unregistered && (!vf || ((outlineRun || vectorisable) && await textPathFor(shown) !== null && shouldUsePageFaceForNoFile(nodeStyle.fontFamily, vf, shapedAdvance, r.width * toLayout, fontSizePx)));
+            const pictured = pageFacePicture || (!liveOk && !(outlineRun && await textPathFor(shown) !== null));
             if (pictured) {
-              // Client px to layout px: a scaled ancestor moves the first, not the font size.
-              const toLayout = scaleX / cssToPt;
               const pic = rasterFallback ? await textPicture({
                 text: shown, style: nodeStyle, direction, override: overridden, box: { w: r.width * toLayout, h: r.height * toLayout },
                 scale: (TEXT_PICTURE_DPI / 72) * cssToPt, clip: paint.under ? clipOfRun(node.parentElement, { left: r.left - at.left, top: r.top - at.top }, rootRect, toLayout) : undefined,
@@ -3300,8 +3301,8 @@ async function renderInlineContent(
               if (!pic) throw undrawableTextError(shown);
               pdf.addImage(pic.src, 'PNG', x - pic.pad * cssToPt, (r.top - at.top) * scaleY - pic.pad * cssToPt, (pic.w + 2 * pic.pad) * cssToPt, (pic.h + 2 * pic.pad) * cssToPt);
               recordPdfHiddenText(pdf, shown, x, baselinePt, r.width * scaleX, fontSizePx * cssToPt);
-              notePicturedText(pdf, shown);
-              recordTextEmission(pdfTextReport(pdf), nodeStyle.fontFamily, 'pictured');
+              if (!pageFacePicture) notePicturedText(pdf, shown);
+              recordTextEmission(pdfTextReport(pdf), nodeStyle.fontFamily, 'pictured', pageFacePicture ? { reportWhy: 'no-file' } : undefined);
             }
 
             // ── text-shadow, back-to-front (CSS paints the first-listed on top) ──
@@ -3353,24 +3354,13 @@ async function renderInlineContent(
 
             let drawn = pictured;
             if (!drawn && outlineRun) {
-              try {
-                // A glyph the face lacks (notdef) would print as tofu - fall through
-                // to pdf.text, which at least renders through an embedded/base font.
-                const shaped = await _host!.text!.toPath({ text: shown, fontUrl: fontUrl!, fontSize: fontSizePx, features: features as string[], letterSpacing, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...direct });
-                const { d, notdef, advanceWidth } = shaped;
-                if (d && !notdef) {
-                  const left = rtl ? (r.right - at.left) * scaleX - advanceWidth * cssToPt : x;
-                  // Fill, text stroke and any background-clip: text background (export-pdf-text-paint.ts).
-                  // ponytail: stroke-opacity is not applied there (fill and stroke would need
-                  // separate alpha states); add withPdfAlpha around the stroke pass if a
-                  // translucent text stroke shows up in a fixture.
-                  paintOutlinedRun(pdf, d, (sx: number) => left + sx * cssToPt, (sy: number) => baselinePt + sy * cssToPt, nodeStyle, cssToPt, paint);
-                  recordPdfHiddenText(pdf, shown, left, baselinePt, (advanceWidth * cssToPt) || (r.width * scaleX), fontSizePx * cssToPt);
-                  recordTextEmission(pdfTextReport(pdf), nodeStyle.fontFamily, 'outlined', vf, shaped);
-                  drawn = true;
-                }
-              } catch (e) {
-                _host?.log?.('warn', `pdf: text-to-path failed, using embedded text - ${(e as Error).message}`);
+              const d = await textPathFor(shown);
+              if (d && shapedResult) {
+                const left = rtl ? (r.right - at.left) * scaleX - shapedAdvance * cssToPt : x;
+                paintOutlinedRun(pdf, d, (sx: number) => left + sx * cssToPt, (sy: number) => baselinePt + sy * cssToPt, nodeStyle, cssToPt, paint);
+                recordPdfHiddenText(pdf, shown, left, baselinePt, (shapedAdvance * cssToPt) || (r.width * scaleX), fontSizePx * cssToPt);
+                recordTextEmission(pdfTextReport(pdf), nodeStyle.fontFamily, 'outlined', vf, shapedResult);
+                drawn = true;
               }
             }
             if (!drawn) {

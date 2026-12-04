@@ -14,6 +14,7 @@ import { stylePaintsBox } from './export-pdf-leaf.ts';
 import { firstStrongDirection, hasRtlText, type TextRunDirection } from '@lolly-tools/node-shell/text-bidi';
 import { originNow, type Origin } from './export-origin.ts';
 import { textClipHost, textClipPaint, type TextClipPaint } from './export-text-clip.ts';
+import { isUnregisteredAskedFace, shouldUsePageFaceForNoFile } from './export-page-face.ts';
 
 export interface InlineTextContext {
   readonly textReport?: TextReportBuilder;
@@ -166,6 +167,7 @@ export async function emitInlineTextSvg(
         const direction = lineDirection(bidi, lineText);
         const rtl = direction === 'rtl';
         const ordered = rtl || hasRtlText(lineText);
+        let noFileFallback = Boolean(textApi) && !vf && isUnregisteredAskedFace(nodeStyle.fontFamily, vf);
         // bidi-override reverses the characters themselves, which a shaper does not do.
         if (vectorise && !(bidi.override && ordered)) {
           try {
@@ -174,19 +176,23 @@ export async function emitInlineTextSvg(
             const shaped = await textApi!.toPath({ text: lineText, fontUrl: fontUrl!, fontSize: fontSizePx, features: features as string[], letterSpacing, variations: vf!.variations, fallbackFonts: vf!.fallbacks, ...(ordered ? { direction } : {}) });
             const { d, notdef, advanceWidth } = shaped;
             if (d && !notdef) {
-              const { ascent, descent } = ctx.fontMetrics(nodeStyle, fontSizePx);
-              const by = textBaselineY(top, r.height, ascent, descent);
-              const p = document.createElementNS(NS, 'path');
-              p.setAttribute('d', d);
-              p.setAttribute('transform', `translate(${n2(rtl ? r.right - at.left - advanceWidth : x)},${n2(by)})`);
-              const ramp = gradientFill(at);
-              if (ramp) p.setAttribute('fill', ramp(rtl ? r.right - at.left - advanceWidth : x, by));
-              else if (fillAttr) p.setAttribute('fill', fillAttr);
-              if (alphaAttr && !ramp) p.setAttribute('fill-opacity', alphaAttr);
-              for (const [k, v] of strokeAttrs) p.setAttribute(k, v);
-              appendWithShadows(p);
-              recordTextEmission(report, nodeStyle.fontFamily, 'outlined', vf, shaped);
-              return;
+              if (shouldUsePageFaceForNoFile(nodeStyle.fontFamily, vf, advanceWidth, r.width, fontSizePx)) {
+                noFileFallback = true;
+              } else {
+                const { ascent, descent } = ctx.fontMetrics(nodeStyle, fontSizePx);
+                const by = textBaselineY(top, r.height, ascent, descent);
+                const p = document.createElementNS(NS, 'path');
+                p.setAttribute('d', d);
+                p.setAttribute('transform', `translate(${n2(rtl ? r.right - at.left - advanceWidth : x)},${n2(by)})`);
+                const ramp = gradientFill(at);
+                if (ramp) p.setAttribute('fill', ramp(rtl ? r.right - at.left - advanceWidth : x, by));
+                else if (fillAttr) p.setAttribute('fill', fillAttr);
+                if (alphaAttr && !ramp) p.setAttribute('fill-opacity', alphaAttr);
+                for (const [k, v] of strokeAttrs) p.setAttribute(k, v);
+                appendWithShadows(p);
+                recordTextEmission(report, nodeStyle.fontFamily, 'outlined', vf, shaped);
+                return;
+              }
             }
           } catch (e) {
             ctx.log?.('warn', `svg: text-to-path failed, using <text> - ${(e as Error).message}`);
@@ -216,7 +222,7 @@ export async function emitInlineTextSvg(
         t.textContent = lineText;
         appendWithShadows(t);
         if (under) t.setAttribute('aria-hidden', 'true');
-        recordTextEmission(report, nodeStyle.fontFamily, 'live');
+        recordTextEmission(report, nodeStyle.fontFamily, 'live', noFileFallback ? { reportWhy: 'no-file' } : undefined);
       };
 
       // Draw underline / strikethrough as filled rects spanning the line box, in the

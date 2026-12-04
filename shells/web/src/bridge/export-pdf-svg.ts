@@ -42,6 +42,7 @@ import { embedResolvedFont } from './export-font-data.ts';
 import { recordTextEmission, pdfTextReport } from './export-text-report.ts';
 import { embedSuseFont, pdfFontEmbed } from './export-pdf-fonts.ts';
 import { TEXT_PICTURE_DPI, liveTextWouldGarble, notePicturedText, textPicture, undrawableTextError } from './export-pdf-text-picture.ts';
+import { isUnregisteredAskedFace, shouldUsePageFaceForNoFile } from './export-page-face.ts';
 import { hasRtlText } from '@lolly-tools/node-shell/text-bidi';
 import { physicalTextAnchor } from './text-svg.ts';
 import { inlineSvgFromImg } from './export-svg-walker.ts';
@@ -1019,31 +1020,38 @@ async function drawText(el: Element, ctx: Ctx, alpha: number): Promise<void> {
     const garbled = liveTextWouldGarble(t, rtl);
     // `start` and `end` follow the direction, so these are sides of the run from here on.
     const side = physicalTextAnchor(anchor, rtl ? 'rtl' : 'ltr');
+    const browserW = browserLength ?? measureWith(cssFont)?.measureText(t)?.width ?? 0;
+    let pageFacePicture = false;
     if ((convertPaths || (vf && !embedUrl) || garbled || extendsChain(vf)) && _host?.text && vf) {
       try {
         const shaped = await _host.text.toPath({ text: t, fontUrl: vf.url, fontSize: size, variations: vf.variations, fallbackFonts: vf.fallbacks, ...(ordered ? { direction: rtl ? 'rtl' as const : 'ltr' as const } : {}) });
         if (shaped?.d && !shaped.notdef) {
           const adv = shaped.advanceWidth || 0;
-          const left = side === 'middle' ? x - adv / 2 : side === 'end' ? x - adv : x;
-          const tx = (gx: number): number => left + gx, ty = (gy: number): number => by + gy;
-          if (paint && a > 0) {
-            withAlpha(ctx, a, () => {
-              const fill = 'rgb' in paint ? undefined : shadingFill(ctx, paint);
-              if ('rgb' in paint) pdf.setFillColor(paint.rgb[0], paint.rgb[1], paint.rgb[2]);
-              drawSvgPathToPdf(pdf, shaped.d, tx, ty);
-              pdf.fill(fill);
-            });
-            noteDrawn(ctx, pathPointsBox(shaped.d, tx, ty));
-            pdf.hiddenText?.(t, left, by, adv || size * Math.max(1, t.length) * 0.5, size);
-            if (t.trim()) pdfTextReport(pdf)?.setHiddenText?.(true);
-            recordTextEmission(pdfTextReport(pdf), familyRaw, 'outlined', vf, shaped);
+          if (shouldUsePageFaceForNoFile(familyRaw, vf, adv, browserW, size)) {
+            pageFacePicture = true;
+          } else {
+            const left = side === 'middle' ? x - adv / 2 : side === 'end' ? x - adv : x;
+            const tx = (gx: number): number => left + gx, ty = (gy: number): number => by + gy;
+            if (paint && a > 0) {
+              withAlpha(ctx, a, () => {
+                const fill = 'rgb' in paint ? undefined : shadingFill(ctx, paint);
+                if ('rgb' in paint) pdf.setFillColor(paint.rgb[0], paint.rgb[1], paint.rgb[2]);
+                drawSvgPathToPdf(pdf, shaped.d, tx, ty);
+                pdf.fill(fill);
+              });
+              noteDrawn(ctx, pathPointsBox(shaped.d, tx, ty));
+              pdf.hiddenText?.(t, left, by, adv || size * Math.max(1, t.length) * 0.5, size);
+              if (t.trim()) pdfTextReport(pdf)?.setHiddenText?.(true);
+              recordTextEmission(pdfTextReport(pdf), familyRaw, 'outlined', vf, shaped);
+            }
+            return adv;
           }
-          return adv;
         }
       } catch (e) {
         _host?.log?.('warn', `pdf: svg text outline failed for "${t.trim().slice(0, 24)}" - ${(e as Error).message}`);
       }
     }
+    if (!vf && Boolean(_host?.text) && isUnregisteredAskedFace(familyRaw, vf)) pageFacePicture = true;
     pdf.setFontSize(Math.max(0.01, size));
     let fontSet = false;
     let liveFamily = vf?.face?.family ?? familyRaw;
@@ -1058,7 +1066,7 @@ async function drawText(el: Element, ctx: Ctx, alpha: number): Promise<void> {
     }
     if (!fontSet) pdf.setFont('helvetica', weight >= 600 ? (italic ? 'bolditalic' : 'bold') : (italic ? 'italic' : 'normal'));
     // No face here can set the words as they read, so they go in as a picture.
-    if (garbled || !pdf.canSetText(t)) {
+    if (pageFacePicture || garbled || !pdf.canSetText(t)) {
       const measured = measureWith(cssFont)?.measureText(t);
       const w = measured?.width ?? size * t.length * 0.6;
       const ascent = measured?.fontBoundingBoxAscent ?? size, descent = measured?.fontBoundingBoxDescent ?? size * 0.3;
@@ -1074,8 +1082,8 @@ async function drawText(el: Element, ctx: Ctx, alpha: number): Promise<void> {
         noteDrawn(ctx, { x: left - pic.pad, y: by - ascent - pic.pad, w: pic.w + 2 * pic.pad, h: pic.h + 2 * pic.pad });
         pdf.hiddenText?.(t, left, by, w, size);
         if (t.trim()) pdfTextReport(pdf)?.setHiddenText?.(true);
-        notePicturedText(pdf, t);
-        recordTextEmission(pdfTextReport(pdf), familyRaw, 'pictured');
+        if (!pageFacePicture) notePicturedText(pdf, t);
+        recordTextEmission(pdfTextReport(pdf), familyRaw, 'pictured', pageFacePicture ? { reportWhy: 'no-file' } : undefined);
       }
       return browserLength ?? w;
     }
