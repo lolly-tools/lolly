@@ -7,7 +7,7 @@
  * a value (an event listener), goes through `fc.<module>.<fn>`. Extracted verbatim
  * from initFreeCanvas() by scripts/split-closure.ts.
  */
-import { layoutArtboards, num, reorderZ, resolveFrame } from '../free-canvas-math.ts';
+import { boxRect, layoutArtboards, num, rectCentre, reorderZ, resolveFrame, rotateVec } from '../free-canvas-math.ts';
 import type { Box } from '../free-canvas-math.ts';
 import { booleanBoxes, boxOutlineKind, simplifyBoxes } from '../vector-ops.ts';
 import type { BooleanOpName } from '../vector-ops.ts';
@@ -19,12 +19,185 @@ import { t, tRaw } from '../../i18n.ts';
 import { SVG, icon } from '../free-canvas-icons.ts';
 import { slideMasterMenuCopy } from './slide-masters.ts';
 import { attachRequiredLineAddItem } from '../design-required-line.ts';
-import type { ImportMode, PopGridItem, PopItem } from './shared.ts';
+import { boolOf, type ImportMode, type PopGridItem, type PopItem } from './shared.ts';
 import { bindOp, type FcCtx } from './context.ts';
 
-/** The `data-pop` keys the two chooser rows carry, so `run` can find its own row. */
+/** The `data-pop` keys the chooser rows carry, so `run` can find its own row. */
 const NEW_SLIDE_KEY = 'slide-archetype-new';
 const APPLY_ARCHETYPE_KEY = 'slide-archetype-apply';
+const SELECT_LAYER_KEY = 'select-layer';
+
+const LOCK_SVG =
+  '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+const UNLOCK_SVG =
+  '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/>';
+const LAYERS_SVG =
+  '<path d="m12 3 9 4.5-9 4.5-9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/>';
+
+function isCoarsePointer(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches
+  );
+}
+
+/** Expand hover-only icon grids into labeled menu rows on coarse-pointer touch screens. */
+function flattenCoarseGrids(items: PopItem[]): PopItem[] {
+  if (!isCoarsePointer()) return items;
+  const out: PopItem[] = [];
+  for (const item of items) {
+    if (item.grid) {
+      for (const gi of item.grid) {
+        out.push({
+          label: gi.label,
+          icon: gi.icon,
+          run: gi.run,
+          disabled: gi.disabled,
+          danger: gi.danger,
+          keepOpen: gi.keepOpen,
+        });
+      }
+    } else {
+      out.push(item);
+    }
+  }
+  return out;
+}
+
+function layerFriendlyName(fc: FcCtx, box: Box, index: number): string {
+  const named = String(box[fc.nameField || 'name'] ?? '').trim();
+  if (named) return named;
+  if (fc.cfg.textField) {
+    const text = String(box[fc.cfg.textField] ?? '').replace(/\s+/g, ' ').trim();
+    if (text) return text.length > 28 ? `${text.slice(0, 27)}…` : text;
+  }
+  const kind = String(box[fc.cfg.kindField] ?? '');
+  if (fc.frameCfg && kind === fc.frameCfg.frameKind) return t('Artboard');
+  if (kind === 'text') return t('Text');
+  if (kind === 'image') return t('Image');
+  if (kind === 'path') return t('Path');
+  if (kind === 'group') return t('Group');
+  return `${t('Layer')} ${index + 1}`;
+}
+
+function overlappingLayersAt(fc: FcCtx, boxes: Box[], px: number, py: number): number[] {
+  const { cfg, frameCfg, timeCfg } = fc;
+  const hideF = frameCfg?.hiddenField;
+  const fk = frameCfg?.frameKind;
+  const nonFrames: number[] = [];
+  const frames: number[] = [];
+  for (let i = boxes.length - 1; i >= 0; i--) {
+    const b = boxes[i];
+    if (!b) continue;
+    const id = fc.select.idOf(b, i);
+    if (fc.hierarchy?.enabled()) {
+      if (!fc.hierarchy.selectable(boxes, id) || fc.hierarchy.isGroup(b)) continue;
+    }
+    if (hideF && boolOf(b[hideF], false)) continue;
+    if (timeCfg && (String(b[cfg.kindField] ?? '') === 'camera' || fc.select.seqHiddenId(id))) continue;
+    const r = boxRect(b, cfg);
+    const c = rectCentre(r);
+    const l = rotateVec(px - c.x, py - c.y, -r.rot);
+    if (Math.abs(l.x) <= r.w / 2 && Math.abs(l.y) <= r.h / 2) {
+      if (fk && String(b[cfg.kindField]) === fk) frames.push(i);
+      else nonFrames.push(i);
+    }
+  }
+  return [...nonFrames, ...frames];
+}
+
+function lockMenuItems(fc: FcCtx, boxes: Box[], nat: { x: number; y: number }): PopItem[] {
+  const lockF = fc.frameCfg?.lockedField || (fc.declaredBoxFields?.has('locked') ? 'locked' : '');
+  if (!lockF) return [];
+  const lockedHit = fc.select.lockedHitAt?.(boxes, nat.x, nat.y) ?? -1;
+  if (lockedHit >= 0) {
+    const lockedBox = boxes[lockedHit];
+    if (fc.select.isRuleLocked?.(lockedBox)) {
+      return [{ label: t('Locked by design rules'), icon: icon(LOCK_SVG), disabled: true, run: () => {} }];
+    }
+    const lockedId = fc.select.idOf(lockedBox, lockedHit);
+    return [{ label: t('Unlock'), icon: icon(UNLOCK_SVG), run: () => fc.select.unlockBox(lockedId) }];
+  }
+  if (!fc.selection.size) return [];
+  const selIdx = fc.select.selIndices(boxes);
+  if (!selIdx.length) return [];
+  const anyLocked = selIdx.some((i) => boolOf(boxes[i]?.[lockF], false));
+  if (anyLocked) {
+    return [
+      {
+        label: t('Unlock'),
+        icon: icon(UNLOCK_SVG),
+        run: () => {
+          const cur = fc.select.getBoxes();
+          const selSet = new Set(fc.select.selIndices(cur));
+          const next = cur.map((b, i) => (selSet.has(i) ? { ...b, [lockF]: false } : b));
+          fc.select.commit(next, {}, t('Unlock layer'));
+          fc.chromeSync.renderChrome();
+        },
+      },
+    ];
+  }
+  return [
+    {
+      label: t('Lock'),
+      icon: icon(LOCK_SVG),
+      run: () => {
+        const cur = fc.select.getBoxes();
+        const selSet = new Set(fc.select.selIndices(cur));
+        const next = cur.map((b, i) => (selSet.has(i) ? { ...b, [lockF]: true } : b));
+        fc.selection = new Set<string>();
+        fc.ctxSelKey = null;
+        fc.select.commit(next, {}, t('Lock layer'));
+        fc.chromeSync.renderChrome();
+      },
+    },
+  ];
+}
+
+function selectLayerMenuItems(fc: FcCtx, boxes: Box[], nat: { x: number; y: number }): PopItem[] {
+  const hits = overlappingLayersAt(fc, boxes, nat.x, nat.y);
+  if (hits.length < 2) return [];
+  const lockF = fc.frameCfg?.lockedField || 'locked';
+  return [
+    {
+      key: SELECT_LAYER_KEY,
+      label: t('Select layer'),
+      icon: icon(LAYERS_SVG),
+      keepOpen: true,
+      run: () => {
+        const currentBoxes = fc.select.getBoxes();
+        const layerItems: PopItem[] = hits
+          .map((i): PopItem | null => {
+            const box = currentBoxes[i];
+            if (!box) return null;
+            const id = fc.select.idOf(box, i);
+            const name = layerFriendlyName(fc, box, i);
+            const locked = boolOf(box[lockF], false);
+            const ruleLocked = locked && !!fc.select.isRuleLocked?.(box);
+            return {
+              label: escapeText(locked ? `${name} (${t('Locked')})` : name),
+              on: fc.selection.has(id),
+              disabled: ruleLocked,
+              run: () => {
+                if (locked) {
+                  fc.select.unlockBox(id);
+                } else {
+                  fc.selection = new Set([id]);
+                  fc.ctxSelKey = null;
+                  fc.chromeSync.renderChrome();
+                }
+              },
+            };
+          })
+          .filter((item): item is PopItem => item !== null);
+        if (layerItems.length) {
+          spawnPopover(fc, menuRow(fc, SELECT_LAYER_KEY) ?? fc.stageEl, layerItems);
+        }
+      },
+    },
+  ];
+}
 
 /**
  * The rendered menu row for one `key`, which is what the archetype chooser opens beside.
@@ -54,7 +227,7 @@ export function spawnPopover(fc: FcCtx, anchor: HTMLElement, items: PopItem[]): 
   fc.popover.setAttribute('role', 'menu');
   const named = anchor.getAttribute('aria-label');
   if (named) fc.popover.setAttribute('aria-label', named);
-  fc.toolbox.fillPopover(fc.popover, items);
+  fc.toolbox.fillPopover(fc.popover, flattenCoarseGrids(items));
   fc.popover.addEventListener('pointerdown', (e) => e.stopPropagation());
   fc.popover.addEventListener('keydown', fc.menus.onPopoverKey);
   positionEditorPopover(fc.popover, anchor, stageEl);
@@ -637,6 +810,7 @@ export function openImportPanel(fc: FcCtx, anchor: HTMLElement): void {
         fc.selection = new Set<string>();
         fc.select.commit(boxes, { layoutTracks: res.layoutTracks || [], ...(res.pages ? { pages: res.pages } : {}), ...(res.sequenceValues ? { projectFps: res.sequenceValues.projectFps } : {}) }, t('Import design'));
         fc.hierarchyScope = '';
+        fc.hierarchy?.syncScopeCrumb?.();
         if (res.sequenceValues) {
           fc.timeline.openTimeline();
         }
@@ -737,6 +911,10 @@ export function openContextMenu(fc: FcCtx, clientX: number, clientY: number): vo
   fc.toolbox.closePopover();
   const has = fc.selection.size > 0;
   const multi = fc.selection.size >= 2;
+  const menuBoxes = fc.select.getBoxes();
+  const menuNat = fc.stage.clientToNative(clientX, clientY);
+  const stackItems = selectLayerMenuItems(fc, menuBoxes, menuNat);
+  const lockItems = lockMenuItems(fc, menuBoxes, menuNat);
   // Outline text is the primary action on a selected text box, so it sits high in
   // the menu (right under Delete) rather than buried at the end of the vector-ops
   // section - where, for a text selection, every other entry is disabled and the
@@ -752,7 +930,8 @@ export function openContextMenu(fc: FcCtx, clientX: number, clientY: number): vo
   // stack item below the fold).
   const slideItems: PopItem[] = [];
   const items: PopItem[] = [
-    ...(fc.rules && fc.select.getBoxes().some(b => fc.selection.has(String(b.id)) && (b.kind === 'text' || b.text || b.image)) ? [{
+    ...(stackItems.length || lockItems.length ? [...stackItems, ...lockItems, { sep: true } as PopItem] : []),
+    ...(fc.rules && menuBoxes.some(b => fc.selection.has(String(b.id)) && (b.kind === 'text' || b.text || b.image)) ? [{
       label: t('Use as input'), icon: icon(SVG.exportUp), run: () => fc.rules?.expose(),
     }] : []),
     {
@@ -1274,13 +1453,17 @@ export function openContextMenu(fc: FcCtx, clientX: number, clientY: number): vo
   // The slide splice: index 3 is the slot right after Duplicate, Delete and
   // their separator - the same slot Outline text takes for a text selection
   // (a frame selection never has one, so the two can't collide).
-  if (slideItems.length) items.splice(3, 0, ...slideItems, { sep: true });
+  if (slideItems.length) {
+    const deleteIdx = items.findIndex((item) => item.danger);
+    const spliceAt = deleteIdx >= 0 ? deleteIdx + 2 : 3;
+    items.splice(spliceAt, 0, ...slideItems, { sep: true });
+  }
   fc.popover = document.createElement('div');
   fc.popover.className = 'fc-popover fc-context-menu';
   // The rows carry `role="menuitem"`, so the container has to say `menu` - an orphan
   // menuitem tells a screen reader less than a plain button would.
   fc.popover.setAttribute('role', 'menu');
-  fc.toolbox.fillPopover(fc.popover, items);
+  fc.toolbox.fillPopover(fc.popover, flattenCoarseGrids(items));
   fc.popover.addEventListener('pointerdown', (e) => e.stopPropagation());
   fc.popover.addEventListener('keydown', fc.menus.onPopoverKey);
   mountEditorPanel(fc.popover, null, stageEl);
