@@ -138,7 +138,7 @@ test('boxes.fields tail: z/kf/linkOf then the deck fields - appended, never reor
     // Web styling and interaction fields occupy 117-120; dynamic layout rules
     // (plan 305) follow at 121-156; page ownership is appended at 157. Stroke
     // position and the four per-side stroke widths follow at 158-162. Text paint
-    // and picture tiling follow at 163-168; all earlier slots stay fixed.
+    // and picture tiling follow at 163-168, and the required-line marker at 169; all earlier slots stay fixed.
     assert.deepEqual(fields.slice(72).map((f) => f.id),
       ['presentAudio', 'build', 'state', 'matchOf', 'notes', 'flipH', 'flipV', 'cls', 'gain', 'name', 'ignored', 'split', 'stagger', 'splitOrder', 'hold', 'holdRate', 'rx', 'ry', 'pan', 'duck', 'pitch', 'varispeed', 'fx', 'stackOf', 'hidden', 'locked', 'slideTransition', 'plainText', 'scene', 'animationId', 'animationEdits', 'textStory', 'textFrame', 'pathPaint', 'vectorSource', 'textWrap', 'master', 'role', 'furniture', 'archetype', 'textDirection', 'tokenLinks', 'web', 'webView', 'webLoad', 'webCss', 'webHideCookies', 'interact', 'interactOpts',
         'layout', 'layoutOwner', 'layoutOrder', 'layoutDirection', 'layoutWrap',
@@ -149,9 +149,9 @@ test('boxes.fields tail: z/kf/linkOf then the deck fields - appended, never reor
         'layoutAbsolute', 'layoutSelf', 'layoutJustifySelf', 'layoutRow', 'layoutColumn',
         'layoutRowSpan', 'layoutColumnSpan', 'layoutArea', 'layoutX', 'layoutY', 'layoutAngle', 'pageId',
         'strokeAlign', 'strokeTop', 'strokeRight', 'strokeBottom', 'strokeLeft',
-        'textGrad', 'textStroke', 'textStrokeW', 'textStrokeAlign', 'tileW', 'tileAxis'],
+        'textGrad', 'textStroke', 'textStrokeW', 'textStrokeAlign', 'tileW', 'tileAxis', 'line'],
       `${brand}: a deck/flip/class field was inserted out of order - appended slots must stay put`);
-    assert.equal(fields.length, 169, `${brand}: expected 169 sub-fields, got ${fields.length}`);
+    assert.equal(fields.length, 170, `${brand}: expected 170 sub-fields, got ${fields.length}`);
     assert.equal(fields[157]!.id, 'pageId', `${brand}: pageId is not the appended tail`);
     // Ids are unique - an accidental second `linkOf` would give the codec two columns of
     // the same name and the shell would read whichever it found first.

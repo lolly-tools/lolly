@@ -92,7 +92,7 @@
 .pdfx-sum { font-size: calc(0.85rem * var(--a11y-fs)); opacity: 0.72; }
 .pdfx-range {
   display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
-  font-size: calc(0.85rem * var(--a11y-fs));
+  font-size: var(--fs-sm);
 }
 .pdfx-range-label,
 .pdfx-range-sep,

@@ -22,7 +22,7 @@ const MAX_SOURCE_BYTES = 120 * 1024 * 1024;
 
 async function readLocalFile(path: string): Promise<Uint8Array> {
   const info = await stat(path).catch(() => null);
-  if (!info || !info.isFile()) throw usageError(`${path} is not a readable file.`, 'BAD_SYSTEM_FILE');
+  if (!info?.isFile()) throw usageError(`${path} is not a readable file.`, 'BAD_SYSTEM_FILE');
   if (info.size > MAX_SOURCE_BYTES) throw usageError(`${basename(path)} exceeds the 120 MB local limit.`, 'SYSTEM_FILE_TOO_LARGE');
   return new Uint8Array(await readFile(path));
 }

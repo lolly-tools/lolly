@@ -1051,7 +1051,7 @@ async function drawText(el: Element, ctx: Ctx, alpha: number): Promise<void> {
         _host?.log?.('warn', `pdf: svg text outline failed for "${t.trim().slice(0, 24)}" - ${(e as Error).message}`);
       }
     }
-    if (!vf && Boolean(_host?.text) && isUnregisteredAskedFace(familyRaw, vf)) pageFacePicture = true;
+    if (!vf && _host?.text && isUnregisteredAskedFace(familyRaw, vf)) pageFacePicture = true;
     pdf.setFontSize(Math.max(0.01, size));
     let fontSet = false;
     let liveFamily = vf?.face?.family ?? familyRaw;

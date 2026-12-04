@@ -262,7 +262,7 @@ export const GUEST_MARK_FIELDS: ReadonlySet<string> = new Set([
   'layoutH', 'layoutMinW', 'layoutMaxW', 'layoutMinH', 'layoutMaxH', 'layoutMarginTop', 'layoutMarginRight', 'layoutMarginBottom',
   'layoutMarginLeft', 'layoutAbsolute', 'layoutSelf', 'layoutJustifySelf', 'layoutRow', 'layoutColumn', 'layoutRowSpan',
   'layoutColumnSpan', 'layoutArea', 'layoutX', 'layoutY', 'layoutAngle', 'pageId', 'strokeAlign', 'strokeTop', 'strokeRight',
-  'strokeBottom', 'strokeLeft', 'imageFraming', 'textGrad', 'textStroke', 'textStrokeW', 'textStrokeAlign', 'tileW', 'tileAxis',
+  'strokeBottom', 'strokeLeft', 'imageFraming', 'textGrad', 'textStroke', 'textStrokeW', 'textStrokeAlign', 'tileW', 'tileAxis', 'line',
 ]);
 
 const record = (v: unknown): v is Row => !!v && typeof v === 'object' && !Array.isArray(v);

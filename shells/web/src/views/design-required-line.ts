@@ -156,7 +156,28 @@ export function attachRequiredLineAddItem(opts: {
     btn.className = 'fc-pop-item';
     btn.setAttribute('role', 'menuitem');
     btn.dataset.pop = 'insert-required-line';
-    btn.innerHTML = `<span class="fc-pop-ic">${iconHtml}</span><span>${t('Insert required line')}</span>`;
+    const icWrap = doc.createElement('span');
+    icWrap.className = 'fc-pop-ic';
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const poly = doc.createElementNS(ns, 'polyline');
+    poly.setAttribute('points', '4 7 4 4 20 4 20 7');
+    const foot = doc.createElementNS(ns, 'line');
+    foot.setAttribute('x1', '9'); foot.setAttribute('y1', '20'); foot.setAttribute('x2', '15'); foot.setAttribute('y2', '20');
+    const stem = doc.createElementNS(ns, 'line');
+    stem.setAttribute('x1', '12'); stem.setAttribute('y1', '4'); stem.setAttribute('x2', '12'); stem.setAttribute('y2', '20');
+    svg.append(poly, foot, stem);
+    icWrap.append(svg);
+    const labelSpan = doc.createElement('span');
+    labelSpan.textContent = t('Insert required line');
+    btn.append(icWrap, labelSpan);
     btn.addEventListener('click', () => {
       if (lines.length === 1) {
         insertOption(lines[0]!);

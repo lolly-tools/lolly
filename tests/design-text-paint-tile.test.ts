@@ -66,7 +66,7 @@ test('a row that sets none of the new fields renders the markup it rendered befo
 test('the manifest appends the fields, so every shared link keeps its positions', async () => {
   const manifest = JSON.parse(await readFile(join(ROOT, 'community', 'design', 'tool.json'), 'utf8')) as { inputs: Array<{ id: string; fields: Array<{ id: string; default?: unknown; options?: Array<{ value: string }> }> }> };
   const fields = manifest.inputs.find((i) => i.id === 'boxes')!.fields;
-  assert.deepEqual(fields.slice(-6).map((f) => [f.id, f.default]), [['textGrad', ''], ['textStroke', ''], ['textStrokeW', 0], ['textStrokeAlign', ''], ['tileW', 0], ['tileAxis', '']]);
+  assert.deepEqual(fields.slice(163, 169).map((f) => [f.id, f.default]), [['textGrad', ''], ['textStroke', ''], ['textStrokeW', 0], ['textStrokeAlign', ''], ['tileW', 0], ['tileAxis', '']]);
   assert.deepEqual(fields.find((f) => f.id === 'fit')!.options!.map((o) => o.value), ['contain', 'cover', 'fill', 'tile'], 'tile joins the fits after the three that shipped');
 });
 

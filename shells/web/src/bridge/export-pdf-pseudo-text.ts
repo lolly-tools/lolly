@@ -106,7 +106,7 @@ export async function pdfPseudoContent(pdf: PdfDoc, el: Element, rootRect: Origi
       } catch (e) { _host?.log?.('warn', `pdf: pseudo text-to-path failed - ${(e as Error).message}`); }
     }
     if (!drawn) {
-      if (!vf && Boolean(_host?.text) && rasterFallback && isUnregisteredAskedFace(ds.ps.fontFamily, vf)) pageFacePicture = true;
+      if (!vf && _host?.text && rasterFallback && isUnregisteredAskedFace(ds.ps.fontFamily, vf)) pageFacePicture = true;
       const liveFamily = await applyPdfTextStyle(pdf, ds.ps, cssToPt, registeredFonts, embedUrl, vf);
       if (pageFacePicture || garbled || !pdf.canSetText(ds.text)) {
         const pic = rasterFallback ? await textPicture({ text: ds.text, style: ds.ps, direction: rtl ? 'rtl' : 'ltr', box: { w: ds.w, h: lineHPx }, scale: (TEXT_PICTURE_DPI / 72) * cssToPt }) : null;

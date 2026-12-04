@@ -62362,7 +62362,13 @@ function decodeBlocksCompact(str11, fields2) {
 }
 function encodeBlocksCompact(items2, fields2, opts = {}) {
   if (!Array.isArray(items2) || !items2.length || !fields2.length) return null;
-  if (items2.some((item2) => item2 && typeof item2 === "object" && !Array.isArray(item2) && (Object.hasOwn(item2, "line") || Object.hasOwn(item2, "lineFields")))) return null;
+  const hasLineField = fields2.some((f) => f.id === "line");
+  if (items2.some((item2) => {
+    if (!item2 || typeof item2 !== "object" || Array.isArray(item2)) return false;
+    const row = item2;
+    if (Object.hasOwn(row, "lineFields") && row.lineFields !== void 0) return true;
+    return !hasLineField && typeof row.line === "string" && row.line.length > 0;
+  })) return null;
   const cell2 = (s) => encodeURIComponent(s).replace(/~/g, "%7E");
   return items2.map((item2) => {
     const row = item2 && typeof item2 === "object" ? item2 : {};
@@ -148405,7 +148411,8 @@ var init_partner_kit_check = __esm({
       "textStrokeW",
       "textStrokeAlign",
       "tileW",
-      "tileAxis"
+      "tileAxis",
+      "line"
     ]);
     record43 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     designNum = (v, fallback) => {

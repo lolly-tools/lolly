@@ -1178,8 +1178,14 @@ export function encodeBlocksCompact(
   opts: { keepUserIds?: boolean; inlineBakedAssets?: boolean } = {},
 ): string | null {
   if (!Array.isArray(items) || !items.length || !fields.length) return null;
-  // Required-line metadata has no positional input fields; the JSON form keeps the marker and its slots.
-  if (items.some(item => item && typeof item === 'object' && !Array.isArray(item) && (Object.hasOwn(item, 'line') || Object.hasOwn(item, 'lineFields')))) return null;
+  // Required-line slot values (and line markers on manifests without a positional `line` field) use the JSON form.
+  const hasLineField = fields.some(f => f.id === 'line');
+  if (items.some(item => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+    const row = item as Record<string, unknown>;
+    if (Object.hasOwn(row, 'lineFields') && row.lineFields !== undefined) return true;
+    return !hasLineField && typeof row.line === 'string' && row.line.length > 0;
+  })) return null;
   const cell = (s: string): string => encodeURIComponent(s).replace(/~/g, '%7E');
   return items.map(item => {
     const row = (item && typeof item === 'object' ? item : {}) as Record<string, InputValue | undefined>;
