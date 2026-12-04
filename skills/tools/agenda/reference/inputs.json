@@ -18,6 +18,59 @@
     "help": "One line under the event name. A venue, a city, or the line the programme is sold on."
   },
   {
+    "id": "pageSize",
+    "label": "Page or screen size",
+    "type": "select",
+    "default": "screen-portrait",
+    "help": "Choose a print size (A4 or A5) or a screen size. Long programmes page automatically.",
+    "options": [
+      {
+        "value": "screen-portrait",
+        "label": "Screen portrait · 1080 × 1920 px",
+        "width": 1080,
+        "height": 1920,
+        "unit": "px"
+      },
+      {
+        "value": "screen-landscape",
+        "label": "Screen landscape · 1920 × 1080 px",
+        "width": 1920,
+        "height": 1080,
+        "unit": "px"
+      },
+      {
+        "value": "a4-portrait",
+        "label": "A4 portrait · 210 × 297 mm",
+        "width": 210,
+        "height": 297,
+        "unit": "mm"
+      },
+      {
+        "value": "a4-landscape",
+        "label": "A4 landscape · 297 × 210 mm",
+        "width": 297,
+        "height": 210,
+        "unit": "mm"
+      },
+      {
+        "value": "a5-portrait",
+        "label": "A5 portrait · 148 × 210 mm",
+        "width": 148,
+        "height": 210,
+        "unit": "mm"
+      }
+    ]
+  },
+  {
+    "id": "footer",
+    "label": "Footer",
+    "type": "text",
+    "default": "",
+    "maxLength": 160,
+    "section": "Event details",
+    "help": "Optional line shown at the foot of every programme page."
+  },
+  {
     "id": "logo",
     "label": "Event logo",
     "type": "asset",

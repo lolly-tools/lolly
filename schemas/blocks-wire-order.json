@@ -608,6 +608,11 @@
       "id",
       "name",
       "order"
+    ],
+    "wayfinding-signage:cofunders": [
+      "name",
+      "share",
+      "logo"
     ]
   }
 }

@@ -1,5 +1,167 @@
 [
   {
+    "id": "kind",
+    "label": "Card kind",
+    "type": "select",
+    "default": "battlecard",
+    "help": "Choose whether rows render as battlecards, tickets, coupons or tiles. Battlecard keeps saved decks drawing as before.",
+    "options": [
+      {
+        "value": "battlecard",
+        "label": "Battlecard"
+      },
+      {
+        "value": "ticket",
+        "label": "Ticket"
+      },
+      {
+        "value": "coupon",
+        "label": "Coupon"
+      },
+      {
+        "value": "tile",
+        "label": "Tile"
+      }
+    ]
+  },
+  {
+    "id": "cardSize",
+    "label": "Card size",
+    "type": "select",
+    "default": "shelf-ticket",
+    "showIf": {
+      "kind": [
+        "ticket",
+        "coupon",
+        "tile"
+      ]
+    },
+    "help": "Physical trim size for each card in millimetres.",
+    "options": [
+      {
+        "value": "shelf-ticket",
+        "label": "Shelf ticket · 85 × 55 mm",
+        "width": 85,
+        "height": 55,
+        "unit": "mm"
+      },
+      {
+        "value": "price-ticket",
+        "label": "Price ticket · 105 × 74 mm",
+        "width": 105,
+        "height": 74,
+        "unit": "mm"
+      },
+      {
+        "value": "coupon-dl",
+        "label": "DL coupon · 210 × 99 mm",
+        "width": 210,
+        "height": 99,
+        "unit": "mm"
+      },
+      {
+        "value": "wristband",
+        "label": "Wristband · 254 × 25.4 mm",
+        "width": 254,
+        "height": 25.4,
+        "unit": "mm"
+      },
+      {
+        "value": "tile-square",
+        "label": "Square tile · 100 × 100 mm",
+        "width": 100,
+        "height": 100,
+        "unit": "mm"
+      },
+      {
+        "value": "a6",
+        "label": "A6 card · 105 × 148 mm",
+        "width": 105,
+        "height": 148,
+        "unit": "mm"
+      }
+    ]
+  },
+  {
+    "id": "sheetSize",
+    "label": "Sheet layout",
+    "type": "select",
+    "default": "single",
+    "showIf": {
+      "kind": [
+        "ticket",
+        "coupon",
+        "tile"
+      ]
+    },
+    "help": "Draw one card per page or lay cards n-up on a print sheet with trim, gutter and crop marks.",
+    "options": [
+      {
+        "value": "single",
+        "label": "Single card per page"
+      },
+      {
+        "value": "a4-nup",
+        "label": "A4 portrait sheet · 210 × 297 mm",
+        "width": 210,
+        "height": 297,
+        "unit": "mm"
+      },
+      {
+        "value": "a4-land-nup",
+        "label": "A4 landscape sheet · 297 × 210 mm",
+        "width": 297,
+        "height": 210,
+        "unit": "mm"
+      },
+      {
+        "value": "a3-nup",
+        "label": "A3 landscape sheet · 420 × 297 mm",
+        "width": 420,
+        "height": 297,
+        "unit": "mm"
+      },
+      {
+        "value": "letter-nup",
+        "label": "US Letter sheet · 215.9 × 279.4 mm",
+        "width": 215.9,
+        "height": 279.4,
+        "unit": "mm"
+      }
+    ]
+  },
+  {
+    "id": "gutterMm",
+    "label": "Gutter (mm)",
+    "type": "number",
+    "min": 0,
+    "max": 30,
+    "step": 1,
+    "default": 6,
+    "showIf": {
+      "kind": [
+        "ticket",
+        "coupon",
+        "tile"
+      ]
+    },
+    "help": "Physical gap between cards on an n-up sheet."
+  },
+  {
+    "id": "cropMarks",
+    "label": "Crop marks",
+    "type": "boolean",
+    "default": true,
+    "showIf": {
+      "kind": [
+        "ticket",
+        "coupon",
+        "tile"
+      ]
+    },
+    "help": "Draw trim crop marks around each card on an n-up sheet."
+  },
+  {
     "id": "data",
     "label": "Table",
     "type": "table",

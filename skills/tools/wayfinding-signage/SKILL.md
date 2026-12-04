@@ -5,9 +5,9 @@ description: "Operate the Lolly Signage tool (wayfinding-signage) using its decl
 
 # Signage
 
-Tool ID: `wayfinding-signage`. Tool version: `1.5.0`. Engine range: `^1.358.0`.
+Tool ID: `wayfinding-signage`. Tool version: `1.6.0`. Engine range: `^1.358.0`.
 
-Directional, notice, hours, room and aisle signs at any size. Print and screen ready.
+Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready.
 
 Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
 
@@ -35,6 +35,22 @@ Required host APIs: none. Device capabilities: none.
 | roomDetail | text |  |
 | aisleCode | text |  |
 | aisleItems | longtext |  |
+| priceItem | text |  |
+| priceDollars | text |  |
+| unitPrice | text |  |
+| promoTag | text |  |
+| promoHeadline | text |  |
+| promoDetail | longtext |  |
+| validFrom | text |  |
+| validTo | text |  |
+| legalLine | text |  |
+| projectTitle | text |  |
+| projectSummary | longtext |  |
+| projectCompletion | text |  |
+| cofunders | blocks |  |
+| safetyClass | select |  |
+| safetySymbol | asset |  |
+| safetyMessage | longtext |  |
 | background | color |  |
 | accent | color |  |
 | ground | select |  |

@@ -1,0 +1,461 @@
+[
+  {
+    "id": "kind",
+    "label": "Kind",
+    "type": "select",
+    "default": "message",
+    "options": [
+      {
+        "value": "message",
+        "label": "Message"
+      },
+      {
+        "value": "release",
+        "label": "Release"
+      },
+      {
+        "value": "speaker",
+        "label": "Speaker"
+      },
+      {
+        "value": "quote",
+        "label": "Quote"
+      },
+      {
+        "value": "link",
+        "label": "Link"
+      },
+      {
+        "value": "title-card",
+        "label": "Title card"
+      },
+      {
+        "value": "lower-third",
+        "label": "Lower third"
+      },
+      {
+        "value": "chapter",
+        "label": "Chapter"
+      },
+      {
+        "value": "end-card",
+        "label": "End card"
+      }
+    ],
+    "help": "Choose the card kind. Each kind sets fixed fields and reflows cleanly across tall, square, wide and banner canvases."
+  },
+  {
+    "id": "size",
+    "label": "Size",
+    "type": "select",
+    "default": "og-horizontal",
+    "help": "Pick an export size for social, editorial or video channels.",
+    "options": [
+      {
+        "value": "og-horizontal",
+        "label": "Open Graph · 1200 × 630",
+        "width": 1200,
+        "height": 630,
+        "unit": "px"
+      },
+      {
+        "value": "square",
+        "label": "Square · 1080 × 1080",
+        "width": 1080,
+        "height": 1080,
+        "unit": "px"
+      },
+      {
+        "value": "portrait",
+        "label": "Portrait · 1080 × 1350",
+        "width": 1080,
+        "height": 1350,
+        "unit": "px"
+      },
+      {
+        "value": "story",
+        "label": "Story · 1080 × 1920",
+        "width": 1080,
+        "height": 1920,
+        "unit": "px"
+      },
+      {
+        "value": "twitter-summary",
+        "label": "Summary card · 1200 × 600",
+        "width": 1200,
+        "height": 600,
+        "unit": "px"
+      },
+      {
+        "value": "hd-16x9",
+        "label": "Video 16:9 · 1920 × 1080",
+        "width": 1920,
+        "height": 1080,
+        "unit": "px"
+      },
+      {
+        "value": "banner",
+        "label": "Banner · 1500 × 500",
+        "width": 1500,
+        "height": 500,
+        "unit": "px"
+      }
+    ]
+  },
+  {
+    "id": "brandLogo",
+    "label": "Design system logo",
+    "type": "boolean",
+    "default": true,
+    "help": "Show a logo from the active design system. Turn off to omit the mark."
+  },
+  {
+    "id": "logoSize",
+    "label": "Logo size",
+    "type": "select",
+    "default": "standard",
+    "options": [
+      {
+        "value": "small",
+        "label": "Small"
+      },
+      {
+        "value": "standard",
+        "label": "Standard"
+      },
+      {
+        "value": "large",
+        "label": "Large"
+      }
+    ],
+    "help": "Scales with the canvas short side while holding the design system minimum and clear space."
+  },
+  {
+    "id": "eyebrow",
+    "label": "Label",
+    "type": "text",
+    "sample": true,
+    "default": "Lolly Demo",
+    "showIf": {
+      "kind": [
+        "message",
+        "release",
+        "title-card",
+        "chapter",
+        "end-card"
+      ]
+    },
+    "help": "Short category, series or section label printed above the heading."
+  },
+  {
+    "id": "version",
+    "label": "Version",
+    "type": "text",
+    "sample": true,
+    "default": "v2.4",
+    "showIf": {
+      "kind": "release"
+    },
+    "help": "Release number or milestone tag."
+  },
+  {
+    "id": "chapterNumber",
+    "label": "Chapter number",
+    "type": "text",
+    "sample": true,
+    "default": "01",
+    "showIf": {
+      "kind": "chapter"
+    },
+    "help": "Short chapter numeral or code."
+  },
+  {
+    "id": "url",
+    "label": "Link",
+    "type": "url",
+    "sample": true,
+    "default": "https://lollydemo.example/notes/quiet-cards",
+    "showIf": {
+      "kind": [
+        "link",
+        "end-card"
+      ]
+    },
+    "help": "The page this card points to. Only the host name is printed so long paths stay off the artwork."
+  },
+  {
+    "id": "siteName",
+    "label": "Site name",
+    "type": "text",
+    "sample": true,
+    "default": "Lolly Demo",
+    "showIf": {
+      "kind": "link"
+    },
+    "help": "Printed beside the host name."
+  },
+  {
+    "id": "heading",
+    "label": "Heading",
+    "type": "text",
+    "sample": true,
+    "default": "Clear cards for every channel",
+    "help": "Main headline, quote line or video title."
+  },
+  {
+    "id": "subheading",
+    "label": "Subheading",
+    "type": "text",
+    "sample": true,
+    "default": "One design system across portrait, square, wide and banner sizes.",
+    "showIf": {
+      "kind": [
+        "message",
+        "release",
+        "speaker",
+        "title-card",
+        "lower-third",
+        "chapter",
+        "end-card"
+      ]
+    },
+    "help": "Secondary line beneath the heading."
+  },
+  {
+    "id": "body",
+    "label": "Body",
+    "type": "longtext",
+    "sample": true,
+    "default": "Fixed fields and a rule table hold the layout steady at every size without clipping.",
+    "showIf": {
+      "kind": [
+        "message",
+        "release",
+        "quote",
+        "link",
+        "end-card"
+      ]
+    },
+    "help": "Supporting copy or link summary."
+  },
+  {
+    "id": "sourceAuthor",
+    "label": "Person",
+    "type": "text",
+    "sample": true,
+    "default": "Nadia Okafor",
+    "showIf": {
+      "kind": [
+        "speaker",
+        "quote",
+        "lower-third"
+      ]
+    },
+    "help": "Speaker, author or person being introduced."
+  },
+  {
+    "id": "jobTitle",
+    "label": "Role",
+    "type": "text",
+    "sample": true,
+    "default": "Design Systems Lead",
+    "showIf": {
+      "kind": [
+        "speaker",
+        "quote",
+        "lower-third"
+      ]
+    },
+    "help": "Role, title or organisation shown beside the person."
+  },
+  {
+    "id": "cta",
+    "label": "Call to action",
+    "type": "text",
+    "sample": true,
+    "default": "lollydemo.example",
+    "showIf": {
+      "kind": [
+        "release",
+        "end-card"
+      ]
+    },
+    "help": "Short next step or closing address."
+  },
+  {
+    "id": "image",
+    "label": "Picture",
+    "type": "asset",
+    "assetType": "image",
+    "allowUpload": true,
+    "showIf": {
+      "kind": [
+        "message",
+        "release",
+        "speaker",
+        "quote",
+        "link",
+        "title-card",
+        "end-card"
+      ]
+    },
+    "help": "Drop in a photo, portrait or paste a Lolly URL Screenshot link. Leave empty on a link card for a monogram panel."
+  },
+  {
+    "id": "imageFit",
+    "label": "Fit",
+    "type": "select",
+    "attachTo": "image",
+    "display": "icon-toggle",
+    "default": "cover",
+    "options": [
+      {
+        "value": "cover",
+        "label": "Fill"
+      },
+      {
+        "value": "contain",
+        "label": "Fit"
+      }
+    ],
+    "help": "Fill crops the picture to the panel; Fit shows the whole picture without cropping."
+  },
+  {
+    "id": "imageFraming",
+    "label": "Zoom & position",
+    "type": "vector",
+    "framingFor": "image",
+    "showIf": {
+      "kind": [
+        "message",
+        "release",
+        "speaker",
+        "quote",
+        "link",
+        "title-card",
+        "end-card"
+      ]
+    },
+    "help": "Zoom scales the picture up. X and Y pan inside the panel.",
+    "fields": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "min": 100,
+        "max": 400,
+        "step": 1,
+        "default": 100
+      },
+      {
+        "id": "x",
+        "label": "X",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "id": "y",
+        "label": "Y",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50
+      }
+    ]
+  },
+  {
+    "id": "color",
+    "section": "Look",
+    "label": "Ink",
+    "type": "color",
+    "group": "Look",
+    "default": "{color.semantic.text}"
+  },
+  {
+    "id": "background",
+    "section": "Look",
+    "label": "Card",
+    "type": "color",
+    "group": "Look",
+    "default": "{color.semantic.surface}"
+  },
+  {
+    "id": "accent",
+    "section": "Look",
+    "label": "Accent",
+    "type": "color",
+    "group": "Look",
+    "default": "{color.semantic.primary}",
+    "help": "Accent rule, tag and monogram panel."
+  },
+  {
+    "id": "ground",
+    "label": "Colour treatment",
+    "type": "select",
+    "default": "surface",
+    "options": [
+      {
+        "value": "tint",
+        "label": "Brand tint"
+      },
+      {
+        "value": "surface",
+        "label": "Surface"
+      },
+      {
+        "value": "lead",
+        "label": "Lead colour"
+      },
+      {
+        "value": "ink",
+        "label": "Ink"
+      }
+    ],
+    "help": "Follows the active design system and colourway. Surface uses your background and text colours.",
+    "section": "Treatment"
+  },
+  {
+    "id": "contentLayout",
+    "label": "Content layout",
+    "type": "select",
+    "default": "auto",
+    "options": [
+      {
+        "value": "auto",
+        "label": "Responsive"
+      },
+      {
+        "value": "split",
+        "label": "Picture beside"
+      },
+      {
+        "value": "stack",
+        "label": "Picture above"
+      },
+      {
+        "value": "text",
+        "label": "Words only"
+      }
+    ],
+    "section": "Treatment"
+  },
+  {
+    "id": "ornament",
+    "label": "Ornament",
+    "type": "select",
+    "default": "standard",
+    "options": [
+      {
+        "value": "standard",
+        "label": "Standard"
+      },
+      {
+        "value": "plain",
+        "label": "Plain"
+      }
+    ],
+    "help": "Plain removes decorative rules and rounds, keeping only the content and brand logo.",
+    "section": "Treatment"
+  }
+]

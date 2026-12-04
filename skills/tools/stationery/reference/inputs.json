@@ -40,6 +40,20 @@
         "width": 210,
         "height": 99,
         "unit": "mm"
+      },
+      {
+        "value": "name-badge",
+        "label": "Name badge · 90 × 60 mm",
+        "width": 90,
+        "height": 60,
+        "unit": "mm"
+      },
+      {
+        "value": "email-signature",
+        "label": "Email signature · 600 × 180 px",
+        "width": 600,
+        "height": 180,
+        "unit": "px"
       }
     ]
   },

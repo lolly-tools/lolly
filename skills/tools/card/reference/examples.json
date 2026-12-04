@@ -1,0 +1,41 @@
+[
+  {
+    "label": "Message card",
+    "values": {
+      "kind": "message",
+      "size": "og-horizontal",
+      "ground": "surface"
+    }
+  },
+  {
+    "label": "Link preview",
+    "values": {
+      "kind": "link",
+      "size": "og-horizontal",
+      "heading": "Quiet interfaces do more with less",
+      "body": "Fewer controls, clearer defaults, and steady layouts across every size.",
+      "ground": "tint"
+    }
+  },
+  {
+    "label": "Speaker highlight",
+    "values": {
+      "kind": "speaker",
+      "size": "square",
+      "heading": "Designing with fixed rules",
+      "sourceAuthor": "Nadia Okafor",
+      "jobTitle": "Design Systems Lead",
+      "ground": "lead"
+    }
+  },
+  {
+    "label": "Video title card",
+    "values": {
+      "kind": "title-card",
+      "size": "hd-16x9",
+      "eyebrow": "Episode 04",
+      "heading": "Responsive brand tools",
+      "ground": "ink"
+    }
+  }
+]

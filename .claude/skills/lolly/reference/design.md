@@ -400,7 +400,7 @@ says no contrast check was made. A colour the layer did not set itself that read
 below 3:1 on that fill is noted too. An unknown style id, or a `basedOn` cycle,
 is an error.
 
-### Layouts: `$stack`, `$grid` and `$table`
+### Layouts: `$stack`, `$grid`, `$table` and `$lockup`
 
 A layout layer holds an optional `id`, an optional `$in` and exactly one layout
 key. It is replaced, in paint order, by the plain box, text, image and path layers
@@ -422,6 +422,10 @@ like any other layer.
   column. Fields: `x`, `y`, `pitch`, `divider` (before every row but the first),
   `label` (a template), `columns` (one template per column, or `{ x, y, cell: […] }`
   for several) and `rows` (each an array of cells, or `{ label, cells }`).
+- **`$lockup`**: balances a lead mark and guest marks inside `w` by `h` by visual
+  weight. Fields: `x`, `y`, `w`, `h`, `kind` (`co-brand`, `endorse`, `expanded`,
+  `versus` or `strip`), `direction` (`auto`, `row` or `stack`), `gap`, `gapY`,
+  `pad`, optional `divider`, optional `box` and `members`.
 
 A divider's own `x` (down a `y` stack, or in a table) or `y` (across an `x` stack)
 is measured from the artboard, as the layout's `x` and `y` are, and never from the
@@ -478,9 +482,11 @@ number`); notes, such as a colour chosen by contrast, come back beside the resul
 A document that will be filled many times declares its fields once. `"$fields"`
 at the top of the document lists them, each with a `label`, a `type` and an
 optional `required`. The types are `text` (optional `max` length), `image`,
-`colour`, `number` (optional `min`, `max` and positive `step`) and `choice`
-(`options`, each with a string `value` and a `label`). Numeric steps start at
-`min`, or zero when no minimum is given. A layer takes fields in two ways:
+`colour`, `number` (optional `min`, `max` and positive `step`), `choice`
+(`options`, each with a string `value` and a `label`) and `guest` (optional
+`approved` partner kit ids, standing `role` and logo `surface` `light`, `dark`,
+`square` or `mono`). Numeric steps start at `min`, or zero when no minimum is
+given. A layer takes fields in two ways:
 
 - **`"$field"`** on a text layer or an image layer: the field supplies the whole
   text, or the picture. An object binds properties to field ids, for example

@@ -28,6 +28,7 @@ Required host APIs: none. Device capabilities: none.
 | ground | select |  |
 | density | select |  |
 | layout | select |  |
+| ornament | select |  |
 | motion | select |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.

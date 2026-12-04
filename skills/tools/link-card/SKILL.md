@@ -20,11 +20,13 @@ Required host APIs: none. Device capabilities: none.
 | ID | Type | URL alias |
 | --- | --- | --- |
 | brandLogo | boolean |  |
+| logoSize | select |  |
 | url | url |  |
 | heading | text |  |
 | body | longtext |  |
 | siteName | text |  |
 | image | asset |  |
+| imageFit | select |  |
 | imageFraming | vector |  |
 | layout | select |  |
 | color | color |  |
@@ -33,6 +35,7 @@ Required host APIs: none. Device capabilities: none.
 | ground | select |  |
 | density | select |  |
 | contentLayout | select |  |
+| ornament | select |  |
 | motion | select |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.

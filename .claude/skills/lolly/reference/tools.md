@@ -37,11 +37,12 @@ document rather than a handful of fields: **chart** (`chart.md`), **design**
 | `asset-export` | Asset Export | everyone | svg, penpot, png, jpg, webp, pdf, pdf-cmyk, cmyk-tiff, ico, zip, avif, tiff, eps, dxf, emf | - | - | Render any catalog asset - or a Lolly tool link - out to any format and size. |
 | `audiogram` | Audiogram | everyone | png, webm, mp4, gif, webp-anim, html, wav, mp3, m4a, opus, srt, vtt, apng | - | - | Turn a voice clip or song into a video in your design system's colours that moves with the sound. |
 | `backdrop` | Backdrop | everyone | png, jpg, webp, avif, webm, mp4, gif, tiff, webp-anim | - | - | Backdrops from your design system's colours: sixteen GPU effects. |
-| `battlecards` | Battlecards | everyone | pdf, svg, penpot, pdf-cmyk, emf, png, webp, avif, jpeg, tiff, cmyk-tiff | - | - | Turn any table into a deck of cards - one card per row, ready as a multi-page PDF. |
+| `battlecards` | Battlecards | everyone | pdf, svg, penpot, pdf-cmyk, emf, png, webp, avif, jpeg, tiff, cmyk-tiff | - | - | Turn any table into battlecards, tickets, coupons or tiles - one card per row or n-up on a print sheet with trim and… |
 | `booth-studio` | Booth | event | png, jpg, webp, webm, mp4, gif, avif, tiff, webp-anim | - | - | Dress a 3D event booth with sponsor artwork. |
 | `brief` | Brief | everyone | pdf, png, svg, jpeg, webp, mp4, webm, gif, html | - | - | A one-page brief from Markdown: a title line, labelled points and notes. |
 | `calendar-ics` | Calendar | event | ics, png, svg, penpot, pdf, jpg, webp | - | - | Turn event details into a calendar (.ics) file for any calendar app. |
 | `captions` | Captions | everyone | png, svg, penpot, srt, vtt, ttml, scc, json, jpg, webp | - | - | Subtitles for a clip - turn its speech into text on device or drop in an SRT/VTT file, and export burned-in frames pl… |
+| `card` | Card | everyone | png, jpg, webp, svg, penpot, pdf, avif, tiff, mp4, webm, gif, html | - | - | One card tool for social tiles, editorial highlights, links and video titles in your design system, responsive across… |
 | `certificate` | Certificate | everyone | pdf, pdf-cmyk, svg, penpot, png, jpg, webp, tiff, cmyk-tiff, mp4, webm, gif, apng, webp-anim | - | - | Completion and award certificates: four styles, print and social sizes, and motion - one name at a time, or a roster… |
 | `chart` | Chart | designer | png, md, svg, penpot, emf, pdf, pdf-cmyk, cmyk-tiff, tiff, pptx, webp, jpg, apng, webp-anim, gif, webm, mp4, avif, csv, json | - | - | Charts from first paste to advanced visualisation - 35 vector families, 3-D scenes, flights, motion and styles from t… |
 | `darkroom` | Darkroom | designer | png, jpg, webp, svg, penpot, webm, mp4, gif, apng, exr, hdr, tiff, pdf, avif | - | - | Grade photos and video with film looks, Adobe XMP presets, .cube LUTs and your design system colours. |
@@ -77,7 +78,7 @@ document rather than a handful of fields: **chart** (`chart.md`), **design**
 | `street-map` | Street Map | designer | svg, penpot, emf, dxf, pdf, pdf-cmyk, png, jpg, webp, avif, tiff, eps | - | - | Clean vector street-block maps of any city. |
 | `synth` | Synth | designer | png, jpg, webp, webm, mp4, gif, apng, avif, tiff, webp-anim | - | - | A visual instrument you play. |
 | `timezone` | Timezone | event | svg, png, pdf, webp, jpeg, webm, mp4, gif, apng, webp-anim, json, csv, md, ics | - | - | Turn places and timezones into artwork. |
-| `wayfinding-signage` | Signage | everyone | pdf, pdf-cmyk, svg, penpot, dxf, png, jpg, webp, avif, tiff, cmyk-tiff, emf | - | - | Directional, notice, hours, room and aisle signs at any size. |
+| `wayfinding-signage` | Signage | everyone | pdf, pdf-cmyk, svg, penpot, dxf, png, jpg, webp, avif, tiff, cmyk-tiff, emf | - | - | Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. |
 | `week` | Week | everyone | png, svg, pdf, jpeg, webp, mp4, webm, gif, html | - | - | A week of a calendar: busy time, the slots you proposed, the ones declined and the meeting that's booked, for a slide… |
 | `wordmark` | Wordmark | everyone | svg, penpot, emf, eps, eps-cmyk, dxf, pdf, pdf-cmyk, cmyk-tiff, tiff, png, jpeg, webp, avif | - | - | Type a word, get a pure-path vector wordmark in the design system font - recipients never need the font installed. |
 | `work-avatar` | Work Avatar | everyone | png, jpg, webp, avif, svg, pdf | - | - | A round profile photo with a treatment and a ring of text - the campaign badge for LinkedIn, in your design system's… |

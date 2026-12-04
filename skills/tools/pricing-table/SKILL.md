@@ -19,10 +19,12 @@ Required host APIs: none. Device capabilities: none.
 
 | ID | Type | URL alias |
 | --- | --- | --- |
+| kind | select |  |
 | data | table | t |
 | heading | text |  |
 | subheading | text |  |
 | cta | text |  |
+| footnote | text |  |
 | highlight | number |  |
 | highlightLabel | text |  |
 | background | color |  |

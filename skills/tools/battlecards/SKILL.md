@@ -5,9 +5,9 @@ description: "Operate the Lolly Battlecards tool (battlecards) using its declare
 
 # Battlecards
 
-Tool ID: `battlecards`. Tool version: `1.5.0`. Engine range: `^1.358.0`.
+Tool ID: `battlecards`. Tool version: `1.6.0`. Engine range: `^1.358.0`.
 
-Turn any table into a deck of cards - one card per row, ready as a multi-page PDF. Paste straight from your spreadsheet, doc, or chat.
+Turn any table into battlecards, tickets, coupons or tiles - one card per row or n-up on a print sheet with trim and crop marks.
 
 Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
 
@@ -19,6 +19,11 @@ Required host APIs: none. Device capabilities: none.
 
 | ID | Type | URL alias |
 | --- | --- | --- |
+| kind | select |  |
+| cardSize | select |  |
+| sheetSize | select |  |
+| gutterMm | number |  |
+| cropMarks | boolean |  |
 | data | table | t |
 | title | text |  |
 | orientation | select |  |

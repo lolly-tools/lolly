@@ -21,6 +21,8 @@ Required host APIs: none. Device capabilities: none.
 | --- | --- | --- |
 | logos | blocks |  |
 | arrangement | select |  |
+| joiner | select |  |
+| plate | select |  |
 | divider | select |  |
 | caption | text |  |
 | columns | number |  |

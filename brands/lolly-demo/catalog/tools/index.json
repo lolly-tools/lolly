@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-04T15:59:37.355Z",
+  "generatedAt": "2026-12-04T17:17:41.818Z",
   "tools": [
     {
       "id": "3d",
@@ -343,7 +343,7 @@
       "id": "agenda",
       "name": "Agenda",
       "description": "Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars.",
-      "version": "1.4.1",
+      "version": "1.5.0",
       "status": "community",
       "category": "event",
       "tags": [
@@ -4829,6 +4829,70 @@
           ]
         },
         {
+          "id": "placement-garment",
+          "name": "Garment placement sheet",
+          "category": "Specifications",
+          "description": "Front and back technical outlines for a top with millimetre placement zones, guest slots and a zone table.",
+          "presets": [
+            {
+              "id": "a4-landscape",
+              "name": "A4 landscape",
+              "kind": "size",
+              "description": "297 × 210 mm specification sheet, views side by side."
+            },
+            {
+              "id": "a4-portrait",
+              "name": "A4 portrait",
+              "kind": "size",
+              "description": "210 × 297 mm specification sheet, views stacked."
+            },
+            {
+              "id": "a3-landscape",
+              "name": "A3 landscape",
+              "kind": "size",
+              "description": "420 × 297 mm specification sheet, views side by side."
+            },
+            {
+              "id": "a3-portrait",
+              "name": "A3 portrait",
+              "kind": "size",
+              "description": "297 × 420 mm specification sheet, views stacked."
+            }
+          ]
+        },
+        {
+          "id": "placement-object",
+          "name": "Object placement sheet",
+          "category": "Specifications",
+          "description": "Tote bag and vessel technical outlines with millimetre placement zones, guest slots and a zone table.",
+          "presets": [
+            {
+              "id": "a4-landscape",
+              "name": "A4 landscape",
+              "kind": "size",
+              "description": "297 × 210 mm specification sheet, views side by side."
+            },
+            {
+              "id": "a4-portrait",
+              "name": "A4 portrait",
+              "kind": "size",
+              "description": "210 × 297 mm specification sheet, views stacked."
+            },
+            {
+              "id": "a3-landscape",
+              "name": "A3 landscape",
+              "kind": "size",
+              "description": "420 × 297 mm specification sheet, views side by side."
+            },
+            {
+              "id": "a3-portrait",
+              "name": "A3 portrait",
+              "kind": "size",
+              "description": "297 × 420 mm specification sheet, views stacked."
+            }
+          ]
+        },
+        {
           "id": "poster",
           "name": "Poster",
           "category": "Posters",
@@ -7599,6 +7663,9 @@
       "version": "1.2.0",
       "status": "community",
       "category": "everyone",
+      "listed": false,
+      "deprecated": true,
+      "replacedBy": "card",
       "tags": [
         "open graph",
         "og image",
@@ -13300,8 +13367,8 @@
     {
       "id": "wayfinding-signage",
       "name": "Signage",
-      "description": "Directional, notice, hours, room and aisle signs at any size. Print and screen ready.",
-      "version": "1.5.0",
+      "description": "Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready.",
+      "version": "1.6.0",
       "status": "official",
       "category": "everyone",
       "tags": [
@@ -13313,6 +13380,11 @@
         "hours",
         "room",
         "aisle",
+        "price",
+        "promotion",
+        "funded",
+        "safety",
+        "warning",
         "event",
         "conference",
         "venue",
@@ -13347,7 +13419,7 @@
       "preview": "/catalog/previews/wayfinding-signage.svg",
       "featured": {
         "order": 16,
-        "blurb": "Directional, notice, hours, room and aisle signs"
+        "blurb": "Directional, notice, hours, room, aisle, price, promotion and safety signs"
       },
       "i18n": {
         "ar": {
@@ -14017,12 +14089,16 @@
     {
       "id": "battlecards",
       "name": "Battlecards",
-      "description": "Turn any table into a deck of cards - one card per row, ready as a multi-page PDF. Paste straight from your spreadsheet, doc, or chat.",
-      "version": "1.5.0",
+      "description": "Turn any table into battlecards, tickets, coupons or tiles - one card per row or n-up on a print sheet with trim and crop marks.",
+      "version": "1.6.0",
       "status": "community",
       "category": "everyone",
       "tags": [
         "battlecard",
+        "ticket",
+        "coupon",
+        "tile",
+        "n-up",
         "sales",
         "competitive",
         "table",
@@ -14939,6 +15015,90 @@
       "exportable": true,
       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"2\"/><line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"8\" y1=\"2.5\" x2=\"8\" y2=\"6\"/><line x1=\"16\" y1=\"2.5\" x2=\"16\" y2=\"6\"/><rect x=\"10.5\" y=\"12\" width=\"4\" height=\"5\" rx=\"0.8\" fill=\"currentColor\"/></svg>",
       "preview": "/catalog/previews/week.svg"
+    },
+    {
+      "id": "card",
+      "name": "Card",
+      "description": "One card tool for social tiles, editorial highlights, links and video titles in your design system, responsive across portrait, square, wide and banner sizes.",
+      "version": "1.0.0",
+      "status": "community",
+      "category": "everyone",
+      "tags": [
+        "card",
+        "social card",
+        "open graph",
+        "og image",
+        "link preview",
+        "share",
+        "release",
+        "speaker",
+        "quote",
+        "title card",
+        "lower third",
+        "chapter",
+        "end card"
+      ],
+      "added": "2026-12-04",
+      "formats": [
+        "png",
+        "jpg",
+        "webp",
+        "svg",
+        "penpot",
+        "pdf",
+        "avif",
+        "tiff",
+        "mp4",
+        "webm",
+        "gif",
+        "html"
+      ],
+      "width": 1200,
+      "height": 630,
+      "exportable": true,
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" /><rect x=\"5\" y=\"8\" width=\"6\" height=\"8\" rx=\"1\" /><path d=\"M14 9.5h5\" /><path d=\"M14 13h5\" /><path d=\"M14 16.5h3\" /></svg>",
+      "preview": "/catalog/previews/card.svg",
+      "examples": [
+        {
+          "label": "Message card",
+          "values": {
+            "kind": "message",
+            "size": "og-horizontal",
+            "ground": "surface"
+          }
+        },
+        {
+          "label": "Link preview",
+          "values": {
+            "kind": "link",
+            "size": "og-horizontal",
+            "heading": "Quiet interfaces do more with less",
+            "body": "Fewer controls, clearer defaults, and steady layouts across every size.",
+            "ground": "tint"
+          }
+        },
+        {
+          "label": "Speaker highlight",
+          "values": {
+            "kind": "speaker",
+            "size": "square",
+            "heading": "Designing with fixed rules",
+            "sourceAuthor": "Nadia Okafor",
+            "jobTitle": "Design Systems Lead",
+            "ground": "lead"
+          }
+        },
+        {
+          "label": "Video title card",
+          "values": {
+            "kind": "title-card",
+            "size": "hd-16x9",
+            "eyebrow": "Episode 04",
+            "heading": "Responsive brand tools",
+            "ground": "ink"
+          }
+        }
+      ]
     }
   ]
 }

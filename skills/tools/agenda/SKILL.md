@@ -5,7 +5,7 @@ description: "Operate the Lolly Agenda tool (agenda) using its declared inputs a
 
 # Agenda
 
-Tool ID: `agenda`. Tool version: `1.4.1`. Engine range: `^1.216.0`.
+Tool ID: `agenda`. Tool version: `1.5.0`. Engine range: `^1.293.0`.
 
 Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars.
 
@@ -21,6 +21,8 @@ Required host APIs: none. Device capabilities: none.
 | --- | --- | --- |
 | title | text |  |
 | subtitle | text |  |
+| pageSize | select |  |
+| footer | text |  |
 | logo | asset |  |
 | sessions | table | ss |
 | layout | select | ly |

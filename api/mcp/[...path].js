@@ -1912,6 +1912,10 @@ var init_tool_schema = __esm({
                     type: "string",
                     description: "Regex."
                   },
+                  sample: {
+                    type: "boolean",
+                    description: "Marks the default as illustrative sample copy (Plan 378 D9a). When a run supplies at least one content input, unset sample inputs start empty instead of printing placeholder text."
+                  },
                   display: {
                     type: "string",
                     enum: [
@@ -1939,6 +1943,10 @@ var init_tool_schema = __esm({
                   },
                   rows: {
                     type: "integer"
+                  },
+                  sample: {
+                    type: "boolean",
+                    description: "Marks the default as illustrative sample copy (Plan 378 D9a). When a run supplies at least one content input, unset sample inputs start empty instead of printing placeholder text."
                   }
                 }
               }
@@ -5138,7 +5146,7 @@ var init_intent_v1 = __esm({
     INTENT_RESOLUTION_FORMAT = "lolly-intent-resolution";
     INTENT_RESOLUTION_VERSION = 1;
     VISUAL_INTENT_VERSION = 1;
-    INTENT_VOCABULARY_VERSION = 2;
+    INTENT_VOCABULARY_VERSION = 3;
     INTENT_PURPOSES = [
       "announce",
       "compare",
@@ -5152,7 +5160,8 @@ var init_intent_v1 = __esm({
       "promote",
       "recognise",
       "report",
-      "schedule"
+      "schedule",
+      "warn"
     ];
     INTENT_PURPOSE_MEANINGS = Object.freeze({
       announce: "Tell people that something has happened or is about to.",
@@ -5167,7 +5176,8 @@ var init_intent_v1 = __esm({
       promote: "Bring a reader to a page, a product or an idea.",
       recognise: "Honour a person, an achievement or the people behind something.",
       report: "State results or progress over a period.",
-      schedule: "Say when things happen."
+      schedule: "Say when things happen.",
+      warn: "Alert readers to a hazard, caution or mandatory safety instruction."
     });
     INTENT_ROLES = Object.freeze({
       address: ["text"],
@@ -5801,7 +5811,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.404.0";
+    ENGINE_VERSION = "1.405.0";
   }
 });
 
@@ -10106,6 +10116,44 @@ var init_chart_spec = __esm({
 });
 
 // engine/src/lockup.ts
+function parseHexRgb(value2) {
+  const s = value2.trim();
+  if (/^#[0-9a-f]{3}$/i.test(s)) {
+    return [parseInt(s[1] + s[1], 16), parseInt(s[2] + s[2], 16), parseInt(s[3] + s[3], 16)];
+  }
+  if (HEX62.test(s)) {
+    return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+  }
+  const m2 = /^rgba?\(\s*([0-9.]+)\s*[,\s]\s*([0-9.]+)\s*[,\s]\s*([0-9.]+)/i.exec(s);
+  if (m2) return [Number(m2[1]), Number(m2[2]), Number(m2[3])];
+  return null;
+}
+function pickPlateGround(ground, allowed, tolerance = DEFAULT_GROUND_TOLERANCE) {
+  if (!allowed.length) return null;
+  const actualRgb = ground.colour ? parseHexRgb(ground.colour) : null;
+  for (const raw of allowed) {
+    const entry2 = raw.trim().toLowerCase();
+    if (entry2 === ground.surface) return null;
+    if (HEX62.test(entry2) && actualRgb) {
+      const targetRgb = parseHexRgb(entry2);
+      if (!targetRgb) continue;
+      const dr = actualRgb[0] - targetRgb[0];
+      const dg = actualRgb[1] - targetRgb[1];
+      const db = actualRgb[2] - targetRgb[2];
+      if (Math.sqrt(dr * dr + dg * dg + db * db) <= tolerance) return null;
+    }
+  }
+  for (const raw of allowed) {
+    const entry2 = raw.trim().toLowerCase();
+    if (HEX62.test(entry2)) return entry2;
+  }
+  for (const raw of allowed) {
+    const entry2 = raw.trim().toLowerCase();
+    if (entry2 === "light") return "#ffffff";
+    if (entry2 === "dark") return "#000000";
+  }
+  return null;
+}
 function nonnegative(value2, path) {
   if (!Number.isFinite(value2) || value2 < 0) throw new RangeError(`${path} must be finite and nonnegative`);
 }
@@ -10116,37 +10164,51 @@ function positive(value2, path) {
 function run(members, arrangement, stack, offset = 0) {
   const marks = [];
   const dividers = [];
+  const plates = [];
   const clear = Math.max(...members.map((m2) => m2.clearSpace * m2.relativeHeight));
-  const cross = Math.max(...members.map((m2) => stack ? m2.proportion * m2.relativeHeight : m2.relativeHeight), arrangement.divider?.length ?? 0);
+  const outer = members.map((m2) => {
+    const pad = m2.plate ? m2.plate.pad * m2.relativeHeight : 0;
+    return {
+      width: m2.proportion * m2.relativeHeight + 2 * pad,
+      height: m2.relativeHeight + 2 * pad,
+      pad,
+      radius: m2.plate?.radius ? m2.plate.radius * m2.relativeHeight : 0
+    };
+  });
+  const cross = Math.max(...outer.map((o) => stack ? o.width : o.height), arrangement.divider?.length ?? 0);
   let along2 = 0;
   for (const [i, member] of members.entries()) {
     const width2 = member.proportion * member.relativeHeight;
     const height2 = member.relativeHeight;
+    const o = outer[i];
     if (i > 0) {
       const previous2 = members[i - 1];
       const gap2 = Math.max(arrangement.gap, previous2.clearSpace * previous2.relativeHeight, member.clearSpace * member.relativeHeight);
       along2 += gap2;
       if (arrangement.divider) {
-        const { length: length2, thickness } = arrangement.divider;
-        dividers.push(stack ? { x: (cross - length2) / 2, y: along2, width: length2, height: thickness } : { x: along2, y: (cross - length2) / 2, width: thickness, height: length2 });
-        along2 += thickness + gap2;
+        const { length: length2, thickness, kind } = arrangement.divider;
+        if (kind === "cross") {
+          dividers.push(stack ? { x: (cross - length2) / 2, y: along2, width: length2, height: length2, kind: "cross", strokeWidth: thickness } : { x: along2, y: (cross - length2) / 2, width: length2, height: length2, kind: "cross", strokeWidth: thickness });
+          along2 += length2 + gap2;
+        } else {
+          dividers.push(stack ? { x: (cross - length2) / 2, y: along2, width: length2, height: thickness, ...kind ? { kind } : {} } : { x: along2, y: (cross - length2) / 2, width: thickness, height: length2, ...kind ? { kind } : {} });
+          along2 += thickness + gap2;
+        }
       }
     }
-    marks.push({
-      id: member.id,
-      index: offset + i,
-      width: width2,
-      height: height2,
-      x: stack ? (cross - width2) / 2 : along2,
-      y: stack ? along2 : (cross - height2) / 2
-    });
-    along2 += stack ? height2 : width2;
+    const outerX = stack ? (cross - o.width) / 2 : along2;
+    const outerY = stack ? along2 : (cross - o.height) / 2;
+    if (member.plate) {
+      plates.push({ id: member.id, index: offset + i, x: outerX, y: outerY, width: o.width, height: o.height, radius: o.radius });
+    }
+    marks.push({ id: member.id, index: offset + i, width: width2, height: height2, x: outerX + o.pad, y: outerY + o.pad });
+    along2 += stack ? o.height : o.width;
   }
   const width = stack ? cross : along2;
   const height = stack ? along2 : cross;
   positive(width, "layout.width");
   positive(height, "layout.height");
-  return { marks, dividers, width, height, clearSpace: clear };
+  return { marks, dividers, plates, width, height, clearSpace: clear };
 }
 function fit(run4, box4) {
   return Math.min(box4.width / run4.width, box4.height / run4.height);
@@ -10165,13 +10227,14 @@ function stripRows(members, arrangement, count5) {
 }
 function combineRows(rows3, gap2) {
   const width = Math.max(...rows3.map((row) => row.width));
-  const result = { width, height: 0, marks: [], dividers: [], clearSpace: 0 };
+  const result = { width, height: 0, marks: [], dividers: [], plates: [], clearSpace: 0 };
   for (const [index2, row] of rows3.entries()) {
     if (index2) result.height += Math.max(gap2, rows3[index2 - 1].clearSpace, row.clearSpace);
     const x = (width - row.width) / 2;
     const y = result.height;
     result.marks.push(...row.marks.map((mark) => ({ ...mark, x: mark.x + x, y: mark.y + y })));
     result.dividers.push(...row.dividers.map((divider) => ({ ...divider, x: divider.x + x, y: divider.y + y })));
+    result.plates.push(...row.plates.map((plate) => ({ ...plate, x: plate.x + x, y: plate.y + y })));
     result.height += row.height;
   }
   return result;
@@ -10190,11 +10253,18 @@ function solveLockup(members, arrangement, box4, measure3) {
   if (arrangement.divider) {
     positive(arrangement.divider.length, "divider.length");
     positive(arrangement.divider.thickness, "divider.thickness");
+    if (arrangement.divider.kind !== void 0 && !["rule", "cross"].includes(arrangement.divider.kind)) {
+      throw new RangeError("Unknown divider kind");
+    }
   }
   const minimums = members.map((member, index2) => {
     positive(member.proportion, `members[${index2}].proportion`);
     positive(member.relativeHeight, `members[${index2}].relativeHeight`);
     nonnegative(member.clearSpace, `members[${index2}].clearSpace`);
+    if (member.plate) {
+      nonnegative(member.plate.pad, `members[${index2}].plate.pad`);
+      if (member.plate.radius !== void 0) nonnegative(member.plate.radius, `members[${index2}].plate.radius`);
+    }
     if (member.minSize?.px !== void 0) nonnegative(member.minSize.px, `members[${index2}].minSize.px`);
     if (member.minSize?.mm !== void 0) {
       nonnegative(member.minSize.mm, `members[${index2}].minSize.mm`);
@@ -10238,11 +10308,27 @@ function solveLockup(members, arrangement, box4, measure3) {
   const x = box4.x + (box4.width - layout2.width * scale) / 2;
   const y = box4.y + (box4.height - layout2.height * scale) / 2;
   const transform2 = (item2) => ({ ...item2, x: x + item2.x * scale, y: y + item2.y * scale, width: item2.width * scale, height: item2.height * scale });
-  return { ok: true, direction: direction2, scale, marks: layout2.marks.map(transform2), dividers: layout2.dividers.map(transform2) };
+  const dividers = layout2.dividers.map((d) => {
+    const scaled2 = transform2(d);
+    if (d.strokeWidth !== void 0) scaled2.strokeWidth = d.strokeWidth * scale;
+    return scaled2;
+  });
+  const plates = layout2.plates.map((p) => ({ ...transform2(p), radius: p.radius * scale }));
+  return {
+    ok: true,
+    direction: direction2,
+    scale,
+    marks: layout2.marks.map(transform2),
+    dividers,
+    ...plates.length ? { plates } : {}
+  };
 }
+var HEX62, DEFAULT_GROUND_TOLERANCE;
 var init_lockup = __esm({
   "engine/src/lockup.ts"() {
     "use strict";
+    HEX62 = /^#[0-9a-f]{6}$/i;
+    DEFAULT_GROUND_TOLERANCE = 18;
   }
 });
 
@@ -11434,7 +11520,7 @@ function readBlockRunBindings(raw) {
   if (!record4(runs2) || Object.keys(runs2).length > 64) return {};
   const result = {};
   for (const [hex4, value2] of Object.entries(runs2)) {
-    const link = HEX62.test(hex4) ? readLink(value2) : null;
+    const link = HEX63.test(hex4) ? readLink(value2) : null;
     if (link) result[hex4] = link;
   }
   return result;
@@ -11782,7 +11868,7 @@ function withBlockTokenBinding(row, metadataField, field3, value2, adapter) {
   if (links[field3]) links[field3] = { ...links[field3], custom: true };
   return { ...row, [field3]: value2, [metadataField]: encodeBindings(links, runs2) };
 }
-var record4, scalar2, sameScalar, safeField, RUN_LINKS_KEY, DESIGN_LINKS_FIELD, STATUSES, HEX62, BORDER_STYLE_ADAPTERS, VAR_RE, RUN_RE, seg, NEEDS_VAR;
+var record4, scalar2, sameScalar, safeField, RUN_LINKS_KEY, DESIGN_LINKS_FIELD, STATUSES, HEX63, BORDER_STYLE_ADAPTERS, VAR_RE, RUN_RE, seg, NEEDS_VAR;
 var init_token_block_bindings = __esm({
   "engine/src/token-block-bindings.ts"() {
     "use strict";
@@ -11798,7 +11884,7 @@ var init_token_block_bindings = __esm({
     RUN_LINKS_KEY = "__runs";
     DESIGN_LINKS_FIELD = "tokenLinks";
     STATUSES = ["linked", "unresolved", "incompatible"];
-    HEX62 = /^[0-9a-f]{6}$/;
+    HEX63 = /^[0-9a-f]{6}$/;
     BORDER_STYLE_ADAPTERS = ["border.style", "border.dashArray", "border.dashLength", "border.gapLength"];
     VAR_RE = /^\s*var\(\s*--brand-token-([0-9a-f]+)\s*(?:,\s*([\s\S]*?))?\s*\)\s*$/i;
     RUN_RE = /\{([^|{}]+)\|/g;
@@ -11866,9 +11952,13 @@ function syntheticInputs(manifest) {
 function buildInputModel(manifest, { profile: profile2 = {}, initial = {}, defaults: defaults2 = {} } = {}) {
   const declared = manifest.inputs ?? [];
   const synthetic = syntheticInputs(manifest);
+  const hasExplicitContent = declared.some(
+    (input) => Object.hasOwn(initial, input.id) && initial[input.id] !== void 0 && CONTENT_INPUT_TYPES.has(input.type)
+  );
   return [...declared, ...synthetic].map((input) => {
     const useDefault = !Object.hasOwn(initial, input.id) && Object.hasOwn(defaults2, input.id) && !(input.bindToProfile && profile2[input.bindToProfile] !== void 0);
-    let value2 = resolveInitialValue(input, profile2, useDefault ? { ...initial, [input.id]: defaults2[input.id] } : initial);
+    const blankSample = hasExplicitContent && input.sample === true && (input.type === "text" || input.type === "longtext") && !Object.hasOwn(initial, input.id) && !useDefault && !(input.bindToProfile && profile2[input.bindToProfile] !== void 0);
+    let value2 = blankSample ? "" : resolveInitialValue(input, profile2, useDefault ? { ...initial, [input.id]: defaults2[input.id] } : initial);
     if (input.type === "color" || input.type === "blocks") {
       const fallback = defaultForType(input.type);
       const base = { ...input, value: fallback, isDirty: false, control: pickControl(input) };
@@ -12241,7 +12331,7 @@ function sameInputNotices(a, b) {
   if (ka.length !== Object.keys(b).length) return false;
   return ka.every((id5) => b[id5] !== void 0 && b[id5].tone === a[id5].tone && b[id5].text === a[id5].text);
 }
-var DEFAULT_FILE_MAX_BYTES, SUMMARISABLE_TYPES, TEXT_VALUE_CAP, CREDENTIAL_READABLE_TYPES, NO_NOTICES;
+var DEFAULT_FILE_MAX_BYTES, CONTENT_INPUT_TYPES, SUMMARISABLE_TYPES, TEXT_VALUE_CAP, CREDENTIAL_READABLE_TYPES, NO_NOTICES;
 var init_inputs = __esm({
   "engine/src/inputs.ts"() {
     "use strict";
@@ -12251,6 +12341,17 @@ var init_inputs = __esm({
     init_bytes();
     init_token_block_bindings();
     DEFAULT_FILE_MAX_BYTES = 100 * 1024 * 1024;
+    CONTENT_INPUT_TYPES = /* @__PURE__ */ new Set([
+      "text",
+      "longtext",
+      "url",
+      "table",
+      "blocks",
+      "asset",
+      "file",
+      "date",
+      "datetime-local"
+    ]);
     SUMMARISABLE_TYPES = /* @__PURE__ */ new Set([
       "text",
       "longtext",
@@ -13250,7 +13351,7 @@ function normaliseRelationGround(value2) {
   if (typeof value2 !== "string") return null;
   const trimmed = value2.trim().toLowerCase();
   if (isSurfaceGround(trimmed)) return trimmed;
-  if (HEX63.test(trimmed)) return trimmed;
+  if (HEX64.test(trimmed)) return trimmed;
   return null;
 }
 function readRelation(value2) {
@@ -13424,7 +13525,7 @@ function groundMatchesAllowed(ground, allowed, tolerance = RELATION_GROUND_TOLER
   for (const raw of allowed) {
     const entry2 = raw.trim().toLowerCase();
     if (entry2 === ground.surface) return true;
-    if (HEX63.test(entry2) && actualRgb) {
+    if (HEX64.test(entry2) && actualRgb) {
       const targetRgb = parseColorToSrgb8(entry2);
       if (!targetRgb) continue;
       const dr = actualRgb[0] - targetRgb[0];
@@ -13601,7 +13702,7 @@ function applyDesignRelation(holder, doc, rows3, values, notes, opts) {
     if (next2) rows3[i] = next2;
   }
 }
-var BRAND_RELATIONS_MAX, BRAND_RELATION_MARKS_MAX, BRAND_RELATION_LINE_MAX, BRAND_RELATION_GROUNDS_MAX, BRAND_RELATION_COMMUNICATIONS_MAX, BRAND_RELATION_ROLES, BRAND_RELATION_PLACES, BRAND_RELATION_SURFACE_GROUNDS, RELATION_GROUND_TOLERANCE, record7, nonBlank, HEX63, RELATION_PLACEHOLDER_RE;
+var BRAND_RELATIONS_MAX, BRAND_RELATION_MARKS_MAX, BRAND_RELATION_LINE_MAX, BRAND_RELATION_GROUNDS_MAX, BRAND_RELATION_COMMUNICATIONS_MAX, BRAND_RELATION_ROLES, BRAND_RELATION_PLACES, BRAND_RELATION_SURFACE_GROUNDS, RELATION_GROUND_TOLERANCE, record7, nonBlank, HEX64, RELATION_PLACEHOLDER_RE;
 var init_brand_relations = __esm({
   "engine/src/brand-relations.ts"() {
     "use strict";
@@ -13622,7 +13723,7 @@ var init_brand_relations = __esm({
     RELATION_GROUND_TOLERANCE = 18;
     record7 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     nonBlank = (value2, max) => typeof value2 === "string" && value2.length > 0 && value2.length <= max && /\S/.test(value2);
-    HEX63 = /^#[0-9a-f]{6}$/i;
+    HEX64 = /^#[0-9a-f]{6}$/i;
     RELATION_PLACEHOLDER_RE = /\{relation\.([a-zA-Z0-9_-]{1,64})\}/g;
   }
 });
@@ -16111,7 +16212,7 @@ function validateDesignValues(p, values, required = false) {
   }
   return result;
 }
-function parseHexRgb(raw) {
+function parseHexRgb2(raw) {
   if (typeof raw !== "string") return null;
   const s = raw.trim();
   const m6 = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})(?:ff)?$/i.exec(s);
@@ -16128,7 +16229,7 @@ function relativeLuminance(rgb3) {
   return 0.2126 * lin(rgb3[0]) + 0.7152 * lin(rgb3[1]) + 0.0722 * lin(rgb3[2]);
 }
 function guestContrastRatio(a, b) {
-  const ra = parseHexRgb(a), rb = parseHexRgb(b);
+  const ra = parseHexRgb2(a), rb = parseHexRgb2(b);
   if (!ra || !rb) return null;
   const la = relativeLuminance(ra), lb = relativeLuminance(rb);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
@@ -16139,11 +16240,11 @@ function legibleInkOn(bg) {
   return r5 !== null && w !== null && r5 >= w ? "#000000" : "#ffffff";
 }
 function groundForLayer(variant, box4, property4) {
-  if (property4 === "fg" && parseHexRgb(box4.bg)) return String(box4.bg);
+  if (property4 === "fg" && parseHexRgb2(box4.bg)) return String(box4.bg);
   const frameId = typeof box4.frame === "string" ? box4.frame : typeof box4.layoutOwner === "string" ? box4.layoutOwner : "";
   const parent = frameId ? variant.boxes.find((b) => b.id === frameId) : void 0;
-  if (parent && parseHexRgb(parent.bg)) return String(parent.bg);
-  if (parseHexRgb(variant.background)) return variant.background;
+  if (parent && parseHexRgb2(parent.bg)) return String(parent.bg);
+  if (parseHexRgb2(variant.background)) return variant.background;
   return null;
 }
 function writeGuestValue(variant, target2, value2, opts) {
@@ -73657,6 +73758,17 @@ function selectedBranch(error2, value2) {
   }
   return error2.keyword !== "oneOf";
 }
+function toolTableParameters(parameters) {
+  if (!record15(parameters)) return null;
+  const table = typeof parameters.table === "string" ? parameters.table.trim() : "";
+  if (!table || !Array.isArray(parameters.rows)) return null;
+  const rowsList = [];
+  for (const row of parameters.rows) {
+    if (!record15(row)) return null;
+    rowsList.push(row);
+  }
+  return { table, rows: rowsList };
+}
 function brandSystemReading(value2) {
   if (value2 === void 0) return { state: "absent", system: null, problems: [] };
   const problems = [];
@@ -73690,6 +73802,7 @@ function brandSystemReading(value2) {
       if (rule.kind === "mark-use" && !markUseParameters(rule.parameters)) takes(`/rules/${i}/parameters`, "mark patterns and an allowed communication list");
       if (rule.kind === "companion" && !companionParameters(rule.parameters)) takes(`/rules/${i}/parameters`, "communications, an if field and at least one needed field or line");
       if (rule.kind === "element-limit" && !elementLimitParameters(rule.parameters)) takes(`/rules/${i}/parameters`, "communications and a never list of link, phone or qr");
+      if (rule.kind === TOOL_TABLE_RULE_KIND && !toolTableParameters(rule.parameters)) takes(`/rules/${i}/parameters`, "a non-empty table name and an array of row objects");
       if (rule.kind !== "required-line") return;
       const parameters = requiredLineParameters(rule.parameters);
       if (!parameters) {
@@ -73763,7 +73876,7 @@ function readBrandSystem(value2) {
 function brandSystemOf(doc) {
   return brandSystemReadingOf(doc).system;
 }
-var record15, rows, escapePointer, at, field, MAX_PROBLEMS, validator5;
+var record15, rows, escapePointer, at, field, MAX_PROBLEMS, validator5, TOOL_TABLE_RULE_KIND;
 var init_brand_system = __esm({
   "engine/src/brand-system.ts"() {
     "use strict";
@@ -73782,6 +73895,7 @@ var init_brand_system = __esm({
       return /^\d+$/.test(decoded) ? `${path}[${decoded}]` : `${path ? `${path}.` : ""}${decoded}`;
     }, "") || "brandSystem";
     MAX_PROBLEMS = 50;
+    TOOL_TABLE_RULE_KIND = "tool-table";
   }
 });
 
@@ -76895,6 +77009,32 @@ var init_token_inspect = __esm({
   }
 });
 
+// engine/src/brand-rules.ts
+function tokenRulesOf(doc, filter = {}) {
+  const system = brandSystemOf(doc);
+  if (!Array.isArray(system?.rules)) return [];
+  const kind = typeof filter.kind === "string" && filter.kind ? filter.kind : null;
+  const toolId = typeof filter.toolId === "string" && filter.toolId ? filter.toolId : null;
+  const mode3 = typeof filter.mode === "string" && filter.mode ? filter.mode : null;
+  const out = [];
+  for (const rule of system.rules) {
+    if (rule?.review?.state !== "approved") continue;
+    if (kind && rule.kind !== kind) continue;
+    if (toolId && rule.scope?.tools && !rule.scope.tools.includes(toolId)) continue;
+    if (mode3 && rule.scope?.modes && !rule.scope.modes.includes(mode3)) continue;
+    out.push(structuredClone(rule));
+  }
+  return out;
+}
+var BRAND_RULE_KINDS;
+var init_brand_rules = __esm({
+  "engine/src/brand-rules.ts"() {
+    "use strict";
+    init_brand_system();
+    BRAND_RULE_KINDS = ["color-choices", "font-choices", "fixed-artwork", "text-length"];
+  }
+});
+
 // engine/src/hook-worker-core.ts
 function lockAmbientProperty(receiver, name) {
   let locked = true;
@@ -77043,6 +77183,7 @@ function createHookWorkerCore(port, opts = {}) {
       themes: async () => ensure().themes(),
       ...members.includes("axes") ? { axes: async () => tokenAxesOf(doc) } : {},
       ...members.includes("family") ? { family: async (role, o = {}) => tokenFamily(doc, role, o, ensure) } : {},
+      ...members.includes("rules") ? { rules: async (filter) => tokenRulesOf(doc, filter) } : {},
       colors: async (o = {}) => {
         const list4 = ensure(o).colors();
         if (!excl.size) return list4;
@@ -77201,6 +77342,7 @@ var init_hook_worker_core = __esm({
     init_token_selection();
     init_token_context();
     init_tokens2();
+    init_brand_rules();
     WORKER_HOOK_NAMES = ["onInit", "onInput", "onFrame", "onLevel", "exportFile"];
     IN_REALM_ONLY_HOOK_NAMES = ["beforeExport", "afterExport", "exportStill"];
     STRICT_AMBIENT_GLOBALS = [
@@ -140297,7 +140439,7 @@ function oklabToRgb01(L, a, b) {
 function photoLookHex8(hex4) {
   if (typeof hex4 !== "string") return null;
   const t = hex4.trim();
-  const six = HEX64.exec(t)?.[1] ?? HEX3.exec(t)?.[1]?.replace(/./g, (c) => c + c);
+  const six = HEX65.exec(t)?.[1] ?? HEX3.exec(t)?.[1]?.replace(/./g, (c) => c + c);
   if (!six) return null;
   const n7 = parseInt(six, 16);
   return [n7 >> 16 & 255, n7 >> 8 & 255, n7 & 255];
@@ -140524,7 +140666,7 @@ function photoLookPreviewTable(look3, count5 = 17) {
   }
   return out;
 }
-var PHOTO_LOOK_RECIPE, LINEAR_8, clamp0113, HEX64, HEX3, VARIANT_KEYS, LCACHE_SIZE;
+var PHOTO_LOOK_RECIPE, LINEAR_8, clamp0113, HEX65, HEX3, VARIANT_KEYS, LCACHE_SIZE;
 var init_photo_look = __esm({
   "engine/src/photo-look.ts"() {
     "use strict";
@@ -140532,7 +140674,7 @@ var init_photo_look = __esm({
     PHOTO_LOOK_RECIPE = "photo-look-v1";
     LINEAR_8 = null;
     clamp0113 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
-    HEX64 = /^#([0-9a-f]{6})$/i;
+    HEX65 = /^#([0-9a-f]{6})$/i;
     HEX3 = /^#([0-9a-f]{3})$/i;
     VARIANT_KEYS = ["stops", "shadow", "mid", "highlight", "amount", "contrast", "lightness", "lut", "previewBg"];
     LCACHE_SIZE = 1 << 16;
@@ -148742,6 +148884,10 @@ function checkDesignHouseRules(boxes2, rules, doc, opts = {}) {
   for (const rule of Array.isArray(rules) ? rules : []) {
     if (!record45(rule) || typeof rule.id !== "string") continue;
     if (rule.scope?.tools && !rule.scope.tools.includes("design")) continue;
+    if (rule.kind === TOOL_TABLE_RULE_KIND) {
+      if (!toolTableParameters(rule.parameters)) unknown2.push(rule.id);
+      continue;
+    }
     if (!DESIGN_HOUSE_RULE_KINDS.includes(rule.kind)) {
       unknown2.push(rule.id);
       continue;
@@ -149210,6 +149356,7 @@ var init_design_house_rules = __esm({
     init_surface_variant();
     init_design_text();
     init_design_hierarchy();
+    init_brand_system();
     init_communication_state();
     init_communication_rules();
     DESIGN_HOUSE_RULE_KINDS = [
@@ -149937,15 +150084,6 @@ var init_design_md = __esm({
     quoted = (s) => JSON.stringify(s);
     mdWords = (raw) => line(raw, 700).replace(/[\\`*_[\]<>|#]/g, (ch) => `\\${ch}`);
     MAX_BYTES = 1024 * 1024;
-  }
-});
-
-// engine/src/brand-rules.ts
-var BRAND_RULE_KINDS;
-var init_brand_rules = __esm({
-  "engine/src/brand-rules.ts"() {
-    "use strict";
-    BRAND_RULE_KINDS = ["color-choices", "font-choices", "fixed-artwork", "text-length"];
   }
 });
 
@@ -157165,6 +157303,36 @@ function designTextOfInventory(paragraphs2, rowWeight, emphasis = { mode: "bold"
   const carryColour = emphasis.mode === "keep" || mapped.length > 0;
   return { text: designTextOf(paras, { carryColour, masterSetsType: true, rowWeight }).text, mapped };
 }
+function resolveLogosFromTokens(resolve8, tokens3) {
+  const read = (variant) => {
+    const path = `asset.logo.${variant}`;
+    let v = tokens3 ? tokens3.resolve(`{${path}}`) : void 0;
+    if (typeof v !== "string" || !v.trim() || v.includes("{")) v = resolve8(path);
+    return typeof v === "string" && v.trim() && !v.includes("{") ? v.trim() : void 0;
+  };
+  const pick = (dark, mono) => {
+    const suffix2 = dark ? "-reverse" : "";
+    const treatments = mono ? ["mono", "primary"] : ["primary", "mono"];
+    for (const t of treatments) {
+      for (const orient of ["horizontal-", "vertical-"]) {
+        const hit = read(`${orient}${t}${suffix2}`);
+        if (hit) return hit;
+      }
+    }
+    return void 0;
+  };
+  const onLight = pick(false, false);
+  const onDark = pick(true, false);
+  const monoOnLight = pick(false, true);
+  const monoOnDark = pick(true, true);
+  if (!onLight && !onDark && !monoOnLight && !monoOnDark) return void 0;
+  return {
+    ...onLight ? { onLight } : {},
+    ...onDark ? { onDark } : {},
+    ...monoOnLight ? { monoOnLight } : {},
+    ...monoOnDark ? { monoOnDark } : {}
+  };
+}
 function composeDesignSlides(spec, ctx) {
   const raw = spec;
   if (!record51(raw)) throw new Error("/: a compose spec is an object with a slides array.");
@@ -157195,6 +157363,8 @@ function composeDesignSlides(spec, ctx) {
   const tokenSet = ctx.tokens ?? null;
   const themeNames = surfaceAuto ? themesAt(raw.themes, "/themes") : void 0;
   const resolve8 = surfaceAuto && tokenSet ? tokenSetResolver(tokenSet, ctx.resolveToken) : ctx.resolveToken ?? (() => void 0);
+  const resolvedLogos = ctx.logos ?? resolveLogosFromTokens(resolve8, tokenSet);
+  const effectiveCtx = resolvedLogos && !ctx.logos ? { ...ctx, logos: resolvedLogos } : ctx;
   const lowering = surfaceAuto && tokenSet ? { tokens: tokenSet, ...themeNames ? { themes: themeNames } : {} } : {};
   const followsTheme = surfaceAuto && !!tokenSet;
   const follow2 = followsTheme && tokenSet ? themeFollowOf(tokenSet, themeNames ?? [], ctx.themeTokens, ctx.resolveToken) : null;
@@ -157317,8 +157487,8 @@ function composeDesignSlides(spec, ctx) {
     if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > Number.MAX_SAFE_INTEGER || Math.abs(y) > Number.MAX_SAFE_INTEGER) {
       throw new Error(`${p}: slide ${index2 + 1} would sit outside the canvas; use a smaller gap or size.`);
     }
-    const photoMark = logoMode === "auto" && ctx.logos && underPhotoShare(slide.under, size) >= PHOTO_COVER ? ctx.logos.monoOnDark ?? ctx.logos.onDark : void 0;
-    const logos = photoMark ? { onLight: photoMark, onDark: photoMark, monoOnLight: photoMark, monoOnDark: photoMark } : ctx.logos;
+    const photoMark = logoMode === "auto" && resolvedLogos && underPhotoShare(slide.under, size) >= PHOTO_COVER ? resolvedLogos.monoOnDark ?? resolvedLogos.onDark : void 0;
+    const logos = photoMark ? { onLight: photoMark, onDark: photoMark, monoOnLight: photoMark, monoOnDark: photoMark } : resolvedLogos;
     const seeded = seedFrame(expanded, archetype.id, {
       frameId,
       x,
@@ -157333,7 +157503,7 @@ function composeDesignSlides(spec, ctx) {
     if (!seeded) throw new Error(`${p}/archetype: archetype "${archetype.id}" could not be seeded.`);
     const frame = seeded.frame;
     const origin = { x: Math.round(Number(frame.x)), y: Math.round(Number(frame.y)) };
-    const unreadableLogo = photoMark ? photoLogoCheck(seeded.layers, origin, index2, p, ctx, notes) : null;
+    const unreadableLogo = photoMark ? photoLogoCheck(seeded.layers, origin, index2, p, effectiveCtx, notes) : null;
     if (follow2 && slideResolve === resolve8) followTheme(follow2, archetype, frame, seeded.layers);
     const slotRows2 = /* @__PURE__ */ new Map();
     for (const row of seeded.layers) {
@@ -157557,7 +157727,7 @@ function composeDesignSlides(spec, ctx) {
     notes.push({
       path: logoless.path,
       code: "compose.logo.unresolved",
-      message: `${plural3(logoless.slides.length, "slide", "slides")} (${logoless.slides.join(", ")}) left the logo off: ${ctx.logos ? "no mark resolved for the ground under it" : "no logo marks were given"}.`
+      message: `${plural3(logoless.slides.length, "slide", "slides")} (${logoless.slides.join(", ")}) left the logo off: ${resolvedLogos ? "no mark resolved for the ground under the mark" : "no logo marks were given"}.`
     });
   }
   let edits = [];
@@ -168634,6 +168804,7 @@ __export(src_exports, {
   THEME_SLOT_TOKENS: () => THEME_SLOT_TOKENS,
   TOKEN_EXT: () => TOKEN_EXT,
   TOKEN_INSPECTION_LIMIT: () => TOKEN_INSPECTION_LIMIT,
+  TOOL_TABLE_RULE_KIND: () => TOOL_TABLE_RULE_KIND,
   TRUSTMARK_MIN_SIDE: () => TRUSTMARK_MIN_SIDE,
   TRUSTMARK_MODEL_RESOLUTION: () => TRUSTMARK_MODEL_RESOLUTION,
   TRUSTMARK_PAYLOAD_BITS: () => TRUSTMARK_PAYLOAD_BITS,
@@ -169834,6 +170005,7 @@ __export(src_exports, {
   pickColourway: () => pickColourway,
   pickHeadAssetId: () => pickHeadAssetId,
   pickLogoVariant: () => pickLogoVariant,
+  pickPlateGround: () => pickPlateGround,
   pickPresentInteractStop: () => pickPresentInteractStop,
   pickSurfaceVariant: () => pickSurfaceVariant,
   pictureGrid: () => pictureGrid,
@@ -170336,9 +170508,11 @@ __export(src_exports, {
   toUnit: () => toUnit,
   tokenColourImportProblem: () => tokenColourImportProblem,
   tokenRestoreRefsOf: () => tokenRestoreRefsOf,
+  tokenRulesOf: () => tokenRulesOf,
   tokenSelectionKey: () => tokenSelectionKey,
   tokenSetNames: () => tokenSetNames,
   toolCredit: () => toolCredit,
+  toolTableParameters: () => toolTableParameters,
   traceEdges: () => traceEdges,
   transformTextPath: () => transformTextPath,
   transformVectorPaintPaths: () => transformVectorPaintPaths,
@@ -170907,6 +171081,7 @@ var init_src2 = __esm({
     init_brand_members();
     init_brand_relations();
     init_asset_modifiers();
+    init_brand_rules();
   }
 });
 
@@ -199014,7 +199189,36 @@ async function resolveComposeMaster(opts = {}) {
       throw new DesignComposeError("tokens.unreadable", `The design system could not be read: ${err.message}`);
     }
   }
-  const logosOf = (master) => catalog?.master?.id === master.id && catalog.logos && Object.keys(catalog.logos).length ? { ...catalog.logos } : void 0;
+  const logosFromDoc = () => {
+    if (system.doc === null || system.doc === void 0) return void 0;
+    try {
+      const ts = createTokenSet(system.doc);
+      const pick = (dark, mono) => {
+        const suffix2 = dark ? "-reverse" : "";
+        for (const t of mono ? ["mono", "primary"] : ["primary", "mono"]) {
+          for (const o of ["horizontal-", "vertical-"]) {
+            const v = ts.resolve(`{asset.logo.${o}${t}${suffix2}}`);
+            if (typeof v === "string" && v.trim() && !v.includes("{")) return v.trim();
+          }
+        }
+        return void 0;
+      };
+      const onLight = pick(false, false);
+      const onDark = pick(true, false);
+      const monoOnLight = pick(false, true);
+      const monoOnDark = pick(true, true);
+      if (!onLight && !onDark && !monoOnLight && !monoOnDark) return void 0;
+      return {
+        ...onLight ? { onLight } : {},
+        ...onDark ? { onDark } : {},
+        ...monoOnLight ? { monoOnLight } : {},
+        ...monoOnDark ? { monoOnDark } : {}
+      };
+    } catch {
+      return void 0;
+    }
+  };
+  const logosOf = (master) => (catalog?.master?.id === master.id && catalog.logos && Object.keys(catalog.logos).length ? { ...catalog.logos } : void 0) ?? logosFromDoc();
   if (opts.master) {
     const master = masterFromFile(await readJsonFile(opts.master, "master.unreadable", "The slide master"), opts.master);
     const logos = logosOf(master);
@@ -199030,7 +199234,8 @@ async function resolveComposeMaster(opts = {}) {
     code: "compose.master.neutral",
     message: system.origin === null ? "No design system resolves here, so the neutral master is used." : system.origin === "profile" ? "The design system has no slide master, so the neutral master is used." : "The design system in use is not the content profile's own, so its catalog master does not apply and the neutral master is used. Pass --master=<masters.json> for another."
   });
-  return { master: neutralSlideMaster(), origin: "neutral", doc: system.doc, brief: brief2, notes };
+  const docLogos = logosFromDoc();
+  return { master: neutralSlideMaster(), origin: "neutral", ...docLogos ? { logos: docLogos } : {}, doc: system.doc, brief: brief2, notes };
 }
 function tokenResolver(doc) {
   if (doc === null || doc === void 0) return () => void 0;
@@ -200246,6 +200451,7 @@ import { existsSync as existsSync23 } from "node:fs";
 // shells/cli/src/bridge.ts
 init_src2();
 init_token_context();
+init_brand_rules();
 init_jxl();
 
 // packages/node-shell/src/jxl-asset.ts
@@ -205834,6 +206040,7 @@ async function createCliBridge({ profile: profile2 = {}, dom, catalogAssets: cat
     // the web bridge's follows the route's.
     axes: async () => tokenAxesOf(await resolvedDoc()),
     family: async (role, opts = {}) => tokenFamily(await resolvedDoc(), role, scopedTokenOptions(tokenSelection, opts), (o) => tokenSet(o)),
+    rules: async (filter = {}) => tokenRulesOf(await resolvedDoc(), filter),
     // Owner-side seam for the worker_threads hook executor: the raw DTCG doc it
     // snapshots into the worker so hooks resolve tokens without an RPC. Never a
     // hook-facing call (the worker core omits it from the proxy).
@@ -215615,7 +215822,7 @@ var CODES4 = {
 var UNPACK_TOOL_CODES = Object.keys(CODES4);
 var UNPACK_DEFAULT_MAX_MARKS = 40;
 var UNPACK_MAX_PAGES = 400;
-var HEX65 = /^#[0-9a-fA-F]{6}$/;
+var HEX66 = /^#[0-9a-fA-F]{6}$/;
 var reportPart = contractPart(unpack_report_v1_schema_default);
 var MARK_RESOURCE_ROW = obj2({ file: STR2, uri: STR2, bytes: INT2, page: { type: "integer", minimum: 1 } });
 var PICTURE_ROW = obj2(
@@ -215744,7 +215951,7 @@ function markFacts(vector2) {
     kind: vector2.markKind,
     ...typeof vector2.score === "number" ? { score: vector2.score } : {},
     ...vector2.why ? { why: vector2.why } : {},
-    ...vector2.ground && HEX65.test(vector2.ground) ? { ground: vector2.ground } : {},
+    ...vector2.ground && HEX66.test(vector2.ground) ? { ground: vector2.ground } : {},
     ...vector2.dropped ? { dropped: { text: vector2.dropped.text, background: vector2.dropped.background, pictures: vector2.dropped.pictures } } : {}
   };
 }
@@ -217827,7 +218034,7 @@ var visual_intent_v1_schema_default = {
     communication: { type: "string", minLength: 1, maxLength: 160, pattern: "\\S", description: "The design system's own communication kind, carried as an opaque id." },
     purpose: {
       type: "string",
-      enum: ["announce", "compare", "demonstrate", "direct", "explain", "identify", "invite", "offer", "present", "promote", "recognise", "report", "schedule"],
+      enum: ["announce", "compare", "demonstrate", "direct", "explain", "identify", "invite", "offer", "present", "promote", "recognise", "report", "schedule", "warn"],
       description: "What the piece does for its reader."
     },
     prompt: {
@@ -217941,7 +218148,7 @@ var intent_resolution_v1_schema_default = {
   },
   $defs: {
     purpose: {
-      enum: ["announce", "compare", "demonstrate", "direct", "explain", "identify", "invite", "offer", "present", "promote", "recognise", "report", "schedule"]
+      enum: ["announce", "compare", "demonstrate", "direct", "explain", "identify", "invite", "offer", "present", "promote", "recognise", "report", "schedule", "warn"]
     },
     fit: { enum: ["declared", "option", "follows", "natural"] },
     status: { enum: ["ready", "needs-content", "refused"] },
@@ -217970,7 +218177,7 @@ var intent_resolution_v1_schema_default = {
           }
         },
         rulesVersion: { type: "string" },
-        vocabularyVersion: { const: 2 }
+        vocabularyVersion: { const: 3 }
       }
     },
     coded: {

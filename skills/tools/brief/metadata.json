@@ -10,12 +10,12 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "d19df7bcd9d37bee3ea23bccb207aad0c5e9be34f84aba025f2a4120ba907422",
-      "bytes": 1732
+      "sha256": "7f973c4d5d075c744874219183a151ad0933ca7c8794c4ae50d907ea5629359d",
+      "bytes": 1757
     },
     "reference/inputs.json": {
-      "sha256": "d3c13e49fa4c4c3366d4335cd6bb063268a70ca23fedda202496eab2b217b1e0",
-      "bytes": 4126
+      "sha256": "e48a86b3be0a9572bfeb9557eaa27a325852508236903456720af1c7063a59b3",
+      "bytes": 4536
     }
   }
 }

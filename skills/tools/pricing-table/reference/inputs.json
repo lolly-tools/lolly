@@ -1,5 +1,22 @@
 [
   {
+    "id": "kind",
+    "label": "Table kind",
+    "type": "select",
+    "default": "plans",
+    "help": "Plans treats the first row as the price line. Comparison treats every row as a normal comparison row.",
+    "options": [
+      {
+        "value": "plans",
+        "label": "Plans (first row is price)"
+      },
+      {
+        "value": "comparison",
+        "label": "Comparison (all rows are features)"
+      }
+    ]
+  },
+  {
     "id": "data",
     "label": "Plans and features",
     "type": "table",
@@ -87,6 +104,15 @@
     "default": "Get started",
     "maxLength": 40,
     "help": "The button under every plan. A Button row in the table overrides it per plan; a Link row turns the buttons into real links. Leave this empty (and add no Button row) to drop the button row.",
+    "section": "Text"
+  },
+  {
+    "id": "footnote",
+    "label": "Footnote",
+    "type": "text",
+    "default": "",
+    "maxLength": 240,
+    "help": "Optional disclaimer or footnote line shown under the table.",
     "section": "Text"
   },
   {
