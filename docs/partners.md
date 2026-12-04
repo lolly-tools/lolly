@@ -122,10 +122,10 @@ The [Lolly Logo Wall](/#/tool/logo-wall) tool arranges logos into an even grid f
 
 **A pair or a strip.** **Arrangement**, under **Layout**, has two more choices beside **Wall**.
 
-- **Pair** sets two logos side by side with a thin rule between them, for a piece you make with one partner. A square or tall canvas stacks the two. **Presence** sets their heights against each other, and each logo keeps half its height clear of the rule. **Caption** adds a line beneath, such as "In partnership".
-- **Strip** sets every logo at one height in a line, for the foot of a poster or a page. When one line would draw the logos too small, the strip takes two or more even lines.
+- **Pair** sets two logos side by side for a piece you make with one partner, and stacks the two on a square or tall canvas. **Joiner** chooses a thin **Rule**, a **Cross** or **None** between the marks. **Presence** sets their heights against each other, and each logo keeps half its height clear of the joiner. **Backing plate** places a padded plate behind a mark when its allowed grounds exclude the current background colour, preserving clear space around the plate. **Caption** adds a line beneath, such as "In partnership".
+- **Strip** sets every logo at one height in a line, for the foot of a poster or a page. When one line would draw the logos too small, the strip takes two or more even lines, and **Divider** turns the rules between them off.
 
-**Divider** turns the rule off. When a logo would be too small to read, a notice under **Arrangement** says so, and an export from a terminal is refused with the height the logo would have been drawn at.
+When a logo would be too small to read, a notice under **Arrangement** says so, and an export from a terminal is refused with the height the logo would have been drawn at.
 
 Export the wall as PNG, SVG, PDF or a CMYK PDF for print. Set another size and shape in the export panel, such as a tall 1080 x 1920 story or an A4 page, and the canvas lays the wall out again to fill that shape, with fewer or more logos in each row. The export matches the canvas. To put the wall on a poster, choose **Image** from the rail's add menu in Lolly Design, draw a frame and pick Lolly Logo Wall on the picker's **Tools** tab ([Tools inside a design](/info/design.html#tools-inside-a-design)). For captions between the logos, a **Dynamic layout** set to **grid** in Lolly Design holds one image box per logo ([Layout in Lolly Design](/info/design-layout.html#dynamic-layouts)).
 
@@ -134,6 +134,8 @@ In a terminal, `lolly run logo-wall logos/*.png --output=wall.svg` builds the wa
 When a sponsor publishes a [brand page](/info/brand-page.html), `lolly run logo-wall --logos-from=<address or folder>` takes their current logo for the surface and prints what their page says about use. Repeat the flag for each sponsor.
 
 Lolly Logo Wall does not know any sponsor's rules. Tiers and Presence set sizes relative to each other, not a sponsor's minimum size, and nothing checks the clear space between neighbours. Check the finished wall against each sponsor's guidelines at the size it will be printed or shown.
+
+**Placement sheets for cloth and objects.** Lolly Design includes two specification templates, **Garment placement sheet** and **Object placement sheet**. Each pairs clean technical outlines with labelled placement zones held at exact millimetre dimensions across A4 and A3 sheet sizes, guest slots for partner marks, a print method choice for full-colour or one-colour marks, and a zone table. Views sit side by side on landscape sheets and stack on portrait sheets, while the outlines scale to fit and print their scale ratio.
 
 <!--i:eti-hammer-->
 ## What Lolly does not do yet

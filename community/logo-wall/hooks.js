@@ -1114,16 +1114,68 @@ async function buildVectorLogo(it, ink, globalTP) {
 // optical-weight factor - heavier logos shrink, lighter ones grow - normalised
 // around the set's geometric-mean weight, so the wall reads as evenly weighted.
 // The block's own Size % rides on top as a manual nudge.
+function parseGroundsList(raw) {
+  if (Array.isArray(raw)) {
+    return raw.map(function (g) { return typeof g === 'string' ? g.trim().toLowerCase() : ''; }).filter(Boolean);
+  }
+  if (typeof raw === 'string' && raw.trim()) {
+    return raw.split(/[\s,]+/).map(function (g) { return g.trim().toLowerCase(); }).filter(Boolean);
+  }
+  return [];
+}
+
+async function relationGroundsMap() {
+  var map = {};
+  if (!host.tokens || typeof host.tokens.snapshot !== 'function') return map;
+  try {
+    var snap = await host.tokens.snapshot();
+    var doc = snap && snap.document;
+    var ext = doc && typeof doc === 'object' && doc.$extensions && doc.$extensions['com.suse.lolly'];
+    var relations = ext && Array.isArray(ext.relations) ? ext.relations : [];
+    for (var i = 0; i < relations.length; i++) {
+      var rel = relations[i];
+      var marks = rel && Array.isArray(rel.marks) ? rel.marks : [];
+      for (var j = 0; j < marks.length; j++) {
+        var mark = marks[j];
+        if (!mark || typeof mark.asset !== 'string' || !Array.isArray(mark.grounds)) continue;
+        var base = mark.asset.replace(/\?.*$/, '').trim();
+        if (base && !map[base]) map[base] = parseGroundsList(mark.grounds);
+      }
+    }
+  } catch (_) {}
+  return map;
+}
+
+function colorLuminance(css) {
+  if (typeof css !== 'string') return 1;
+  var s = css.trim();
+  var r = 255, g = 255, b = 255;
+  if (/^#[0-9a-f]{3}$/i.test(s)) {
+    r = parseInt(s[1] + s[1], 16); g = parseInt(s[2] + s[2], 16); b = parseInt(s[3] + s[3], 16);
+  } else if (/^#[0-9a-f]{6}$/i.test(s)) {
+    r = parseInt(s.slice(1, 3), 16); g = parseInt(s.slice(3, 5), 16); b = parseInt(s.slice(5, 7), 16);
+  } else {
+    var m = /^rgba?\(\s*([0-9.]+)\s*[,\s]\s*([0-9.]+)\s*[,\s]\s*([0-9.]+)/i.exec(s);
+    if (m) { r = Number(m[1]); g = Number(m[2]); b = Number(m[3]); }
+  }
+  function lin(c) { var v = c / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
 async function buildItems(inputs, balance, trim, vectorizeAll) {
   var logos = Array.isArray(inputs.logos) ? inputs.logos : [];
   var items = logos.map(function (b, i) {
     var ref = b && b.logo;
     var s = clamp(num(b && b.scale, 100), 5, 400);
     var url = ref && ref.url ? ref.url : '';
+    var assetId = ref && typeof ref.id === 'string' ? ref.id.replace(/\?.*$/, '').trim() : '';
     return {
       index: i,
       url: url,
       displayUrl: url,                          // full-colour <image> href; content-trimmed below
+      assetId: assetId,
+      grounds: parseGroundsList(b && b.grounds),
+      plateColor: null,
       name: ref && ref.meta && ref.meta.name ? ref.meta.name : '',
       isSvg: !!(ref && (ref.type === 'vector' || ref.format === 'svg')),
       // "Render as vector": the wall-wide toggle, or this logo's own.
@@ -1402,10 +1454,15 @@ function solveMarks(s, F, direction) {
   var members = s.visible.map(function (it) {
     // A pair keeps half a mark's height clear. A strip's rule keeps a quarter on each side;
     // with no rule, the Gap input alone spaces a strip, as in the wall.
-    return { id: String(it.index), proportion: it.proportion, relativeHeight: pair ? it.pmul : 1, clearSpace: pair ? 0.5 : (s.divider ? 0.25 : 0) };
+    var m = { id: String(it.index), proportion: it.proportion, relativeHeight: pair ? it.pmul : 1, clearSpace: pair ? 0.5 : (s.divider ? 0.25 : 0) };
+    if (pair && it.plateColor) m.plate = { pad: 0.28, radius: 0.14 };
+    return m;
   });
   var tallest = Math.max.apply(null, members.map(function (m) { return m.relativeHeight; }));
-  var widest = Math.max.apply(null, members.map(function (m) { return m.proportion * m.relativeHeight; }));
+  var widest = Math.max.apply(null, members.map(function (m) {
+    var pad = m.plate ? m.plate.pad * m.relativeHeight : 0;
+    return m.proportion * m.relativeHeight + 2 * pad;
+  }));
   var innerW = Math.max(0, F.W - 2 * s.o.padX), innerH = Math.max(0, F.H - 2 * s.o.padY);
   function solve(height, minimum) {
     var tall = height * tallest;
@@ -1413,10 +1470,20 @@ function solveMarks(s, F, direction) {
     var band = s.caption ? tall * 0.5 + Math.max(12, tall * 0.22) * 1.2 : 0;
     var arrangement = { kind: pair ? 'co-brand' : 'strip', direction: direction, gap: pair ? 0 : s.o.gapX / height };
     if (!pair) arrangement.gapY = s.o.gapY / height;
-    if (s.divider) arrangement.divider = {
-      thickness: Math.max(tallest / 160, 1 / height),
-      length: direction === 'stack' ? widest * 0.4 : tallest,
-    };
+    if (s.divider) {
+      if (pair && s.joiner === 'cross') {
+        arrangement.divider = {
+          kind: 'cross',
+          thickness: Math.max(tallest / 28, 1.5 / height),
+          length: tallest * 0.34,
+        };
+      } else {
+        arrangement.divider = {
+          thickness: Math.max(tallest / 160, 1 / height),
+          length: direction === 'stack' ? widest * 0.4 : tallest,
+        };
+      }
+    }
     if (!pair && arrangement.divider) arrangement.gap = Math.max(0, (s.o.gapX / height - arrangement.divider.thickness) / 2);
     return LollyLockup.solveLockup(members.map(function (m) {
       return Object.assign({}, m, { minSize: { px: minimum } });
@@ -1433,7 +1500,7 @@ function solveMarks(s, F, direction) {
 }
 
 function lockupLayout(s, F) {
-  if (!s.visible.length) return { placed: [], headings: [], decoration: '' };
+  if (!s.visible.length) return { placed: [], headings: [], decoration: '', plates: '' };
   var solved = solveMarks(s, F, 'row');
   if (s.arrangement === 'pair') {
     var stack = solveMarks(s, F, 'stack');
@@ -1443,16 +1510,36 @@ function lockupLayout(s, F) {
   if (!result.ok) {
     var failure = result.failures[0];
     var it = s.visible[failure.index];
-    return { placed: [], headings: [], decoration: '', failure: it.name + "'s mark would be drawn " + f2(failure.drawnHeight)
+    return { placed: [], headings: [], decoration: '', plates: '', failure: it.name + "'s mark would be drawn " + f2(failure.drawnHeight)
       + ' px tall. That is too small to read. Use a larger size or fewer logos.' };
   }
   var decoration = result.dividers.map(function (rule) {
+    if (rule.kind === 'cross') {
+      var sw = f2(Math.max(1, rule.strokeWidth || 2));
+      var x1 = f2(rule.x), y1 = f2(rule.y), x2 = f2(rule.x + rule.width), y2 = f2(rule.y + rule.height);
+      return '<g class="lw-cross" stroke="' + esc(s.ink) + '" stroke-width="' + sw + '" stroke-linecap="round">'
+        + '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>'
+        + '<line x1="' + x2 + '" y1="' + y1 + '" x2="' + x1 + '" y2="' + y2 + '"/>'
+        + '</g>';
+    }
     return '<rect class="lw-rule" x="' + f2(rule.x) + '" y="' + f2(rule.y) + '" width="' + f2(rule.width)
       + '" height="' + f2(rule.height) + '" fill="' + esc(s.ink) + '"/>';
   }).join('');
+  var plates = '';
+  if (result.plates && result.plates.length) {
+    plates = '<g class="lw-plates">' + result.plates.map(function (plate) {
+      var item = s.visible[plate.index];
+      var fill = item && item.plateColor ? item.plateColor : '#ffffff';
+      return '<rect class="lw-plate" x="' + f2(plate.x) + '" y="' + f2(plate.y)
+        + '" width="' + f2(plate.width) + '" height="' + f2(plate.height)
+        + '" rx="' + f2(plate.radius) + '" ry="' + f2(plate.radius)
+        + '" fill="' + esc(fill) + '"/>';
+    }).join('') + '</g>';
+  }
   if (s.caption) {
     var tall = Math.max.apply(null, result.marks.map(function (m) { return m.height; }));
-    var bottom = Math.max.apply(null, result.marks.map(function (m) { return m.y + m.height; }));
+    var bottom = Math.max.apply(null, result.marks.map(function (m) { return m.y + m.height; })
+      .concat((result.plates || []).map(function (p) { return p.y + p.height; })));
     var size = Math.max(12, tall * 0.22);
     decoration += '<text class="lw-caption" x="' + f2(F.W / 2) + '" y="' + f2(bottom + tall * 0.5 + size)
       + '" text-anchor="middle" font-family="' + esc(s.font) + '" font-size="' + f2(size) + '" style="line-height:1.2" fill="' + esc(s.ink) + '">'
@@ -1461,7 +1548,7 @@ function lockupLayout(s, F) {
   return {
     placed: result.marks.map(function (m) {
       return { it: s.visible[m.index], box: { x: m.x, y: m.y, w: m.width, h: m.height } };
-    }), headings: [], decoration: '<g class="lw-lockup">' + decoration + '</g>',
+    }), headings: [], decoration: '<g class="lw-lockup">' + decoration + '</g>', plates: plates,
   };
 }
 
@@ -1566,6 +1653,36 @@ async function compute(model, canvasSize) {
   if (arrangement !== 'wall') {
     await Promise.all(visible.map(async function (it) { it.proportion = await markProportion(it); }));
   }
+  var joinerInput = model.find(function (i) { return i.id === 'joiner'; });
+  var dividerInput = model.find(function (i) { return i.id === 'divider'; });
+  var pairJoiner = 'rule';
+  if (arrangement === 'pair') {
+    var rawJoiner = joinerInput && joinerInput.isDirty
+      ? inputs.joiner
+      : (dividerInput && dividerInput.isDirty ? inputs.divider : inputs.joiner);
+    pairJoiner = rawJoiner === 'cross' || rawJoiner === 'none' ? rawJoiner : 'rule';
+    var plateMode = inputs.plate === 'off' || inputs.plate === 'light' || inputs.plate === 'dark' ? inputs.plate : 'auto';
+    if (plateMode !== 'off' && visible.length) {
+      var relGrounds = await relationGroundsMap();
+      var bgColour = _transparent ? null : (/^\s*(transparent|none)?\s*$/i.test(String(inputs.background || '')) ? null : (palette.surfaceGround || _bg));
+      var groundInfo = { surface: bgColour && colorLuminance(bgColour) < 0.35 ? 'dark' : 'light', colour: bgColour };
+      var hasDeclared = false;
+      for (var vi = 0; vi < visible.length; vi++) {
+        var item = visible[vi];
+        var allowed = item.grounds.length ? item.grounds : (item.assetId && relGrounds[item.assetId]) || null;
+        if (allowed && allowed.length) {
+          hasDeclared = true;
+          var needed = bgColour ? LollyLockup.pickPlateGround(groundInfo, allowed) : null;
+          if (plateMode === 'auto') item.plateColor = needed;
+          else if (needed) item.plateColor = plateMode === 'dark' ? '#000000' : '#ffffff';
+        }
+      }
+      if (!hasDeclared && (plateMode === 'light' || plateMode === 'dark')) {
+        var target = visible.length > 1 ? visible[1] : visible[0];
+        target.plateColor = plateMode === 'dark' ? '#000000' : '#ffffff';
+      }
+    }
+  }
 
   var o = {
     cols: clamp(Math.round(num(inputs.columns, 4)), 1, 10),
@@ -1581,7 +1698,10 @@ async function compute(model, canvasSize) {
   var mode = typeof inputs.repeat === 'string' ? inputs.repeat : 'off';
   var doRepeat = arrangement === 'wall' && (mode === 'grid' || mode === 'brick' || mode === 'checker') && visible.length > 0;
   var state = {
-    arrangement: arrangement, divider: inputs.divider !== 'none', caption: tierName(inputs.caption),
+    arrangement: arrangement,
+    divider: arrangement === 'pair' ? pairJoiner !== 'none' : inputs.divider !== 'none',
+    joiner: pairJoiner,
+    caption: tierName(inputs.caption),
     ink: palette.surfaceInk, font: arrangement !== 'wall' && inputs.caption ? await headingFont(['brand']) : '',
     visible: visible, o: o, mode: mode, doRepeat: doRepeat,
     rowsN: clamp(Math.round(num(inputs.repeatRows, 6)), 2, 16),
@@ -1620,6 +1740,7 @@ async function compute(model, canvasSize) {
     wallBg: _transparent ? '' : (/^\s*(transparent|none)?\s*$/i.test(String(inputs.background || '')) ? '' : _bg),
     wallCells: cells,
     wallHasLogos: visible.length > 0,
+    wallPlates: lay.plates || '',
     wallDecoration: lay.decoration || '',
     wallHeadings: headings,
     wallFont: headings.length ? await headingFont() : '',
@@ -1738,7 +1859,10 @@ function restage(ctx) {
   var node = ctx.node;
   if (!F || !_last || !node || !node.querySelector) return;
   var svg = node.matches && node.matches('svg.lw-svg') ? node : node.querySelector('svg.lw-svg');
-  var group = svg && childElements(svg, 'g')[0];
+  var group = svg && childElements(svg, 'g').find(function (g) {
+    var cls = g.getAttribute('class') || '';
+    return cls.indexOf('lw-plates') === -1 && cls.indexOf('lw-lockup') === -1;
+  });
   if (!group) return;
   var drawn = childElements(group);
   var heads = childElements(svg, 'text');
@@ -1797,6 +1921,18 @@ function restage(ctx) {
   while (group.firstChild) group.removeChild(group.firstChild);
   copies.forEach(function (el) { if (el) group.appendChild(el); });
   if (isLockup) {
+    var platesEl = svg.querySelector('.lw-plates');
+    var plateInner = (lay.plates || '').replace(/^<g class="lw-plates">|<\/g>$/g, '');
+    if (platesEl) {
+      staged.plates = { node: platesEl, html: platesEl.innerHTML };
+      platesEl.innerHTML = plateInner;
+    } else if (lay.plates) {
+      platesEl = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
+      platesEl.setAttribute('class', 'lw-plates');
+      platesEl.innerHTML = plateInner;
+      svg.insertBefore(platesEl, group);
+      staged.addedPlates = platesEl;
+    }
     var decoration = svg.querySelector('.lw-lockup');
     if (decoration) {
       staged.decoration = { node: decoration, html: decoration.innerHTML };
@@ -1826,6 +1962,8 @@ function unstage() {
   var s = _staged;
   _staged = null;
   if (!s) return;
+  if (s.addedPlates) s.addedPlates.remove();
+  if (s.plates) s.plates.node.innerHTML = s.plates.html;
   if (s.addedDecoration) s.addedDecoration.remove();
   if (s.decoration) s.decoration.node.innerHTML = s.decoration.html;
   if (s.node) { s.node.el.style.width = s.node.width; s.node.el.style.height = s.node.height; }
@@ -2019,5 +2157,5 @@ async function toolSurface(values, aliases, model, pageGround) {
 
 // BEGIN GENERATED LOCKUP SOLVER
 // Generated from engine/src/lockup.ts by node scripts/build-logo-wall-lockup.ts.
-"use strict";var LollyLockup=(()=>{var v=Object.defineProperty;var R=Object.getOwnPropertyDescriptor;var b=Object.getOwnPropertyNames;var M=Object.prototype.hasOwnProperty;var H=(e,i)=>{for(var t in i)v(e,t,{get:i[t],enumerable:!0})},P=(e,i,t,c)=>{if(i&&typeof i=="object"||typeof i=="function")for(let d of b(i))!M.call(e,d)&&d!==t&&v(e,d,{get:()=>i[d],enumerable:!(c=R(i,d))||c.enumerable});return e};var U=e=>P(v({},"__esModule",{value:!0}),e);var $={};H($,{solveLockup:()=>F});function l(e,i){if(!Number.isFinite(e)||e<0)throw new RangeError(`${i} must be finite and nonnegative`)}function m(e,i){if(l(e,i),e===0)throw new RangeError(`${i} must be positive`)}function S(e,i,t,c=0){let d=[],u=[],r=Math.max(...e.map(h=>h.clearSpace*h.relativeHeight)),p=Math.max(...e.map(h=>t?h.proportion*h.relativeHeight:h.relativeHeight),i.divider?.length??0),o=0;for(let[h,n]of e.entries()){let s=n.proportion*n.relativeHeight,a=n.relativeHeight;if(h>0){let f=e[h-1],y=Math.max(i.gap,f.clearSpace*f.relativeHeight,n.clearSpace*n.relativeHeight);if(o+=y,i.divider){let{length:w,thickness:x}=i.divider;u.push(t?{x:(p-w)/2,y:o,width:w,height:x}:{x:o,y:(p-w)/2,width:x,height:w}),o+=x+y}}d.push({id:n.id,index:c+h,width:s,height:a,x:t?(p-s)/2:o,y:t?o:(p-a)/2}),o+=t?a:s}let g=t?p:o,k=t?o:p;return m(g,"layout.width"),m(k,"layout.height"),{marks:d,dividers:u,width:g,height:k,clearSpace:r}}function L(e,i){return Math.min(i.width/e.width,i.height/e.height)}function z(e,i,t){let c=[],d=Math.floor(e.length/t),u=e.length%t,r=0;for(let p=0;p<t;p++){let o=r+d+(p<u?1:0);c.push(S(e.slice(r,o),i,!1,r)),r=o}return c}function B(e,i){let t=Math.max(...e.map(d=>d.width)),c={width:t,height:0,marks:[],dividers:[],clearSpace:0};for(let[d,u]of e.entries()){d&&(c.height+=Math.max(i,e[d-1].clearSpace,u.clearSpace));let r=(t-u.width)/2,p=c.height;c.marks.push(...u.marks.map(o=>({...o,x:o.x+r,y:o.y+p}))),c.dividers.push(...u.dividers.map(o=>({...o,x:o.x+r,y:o.y+p}))),c.height+=u.height}return c}function F(e,i,t,c){if(!["co-brand","endorse","expanded","versus","strip"].includes(i.kind))throw new RangeError("Unknown lockup arrangement");if(i.direction!==void 0&&!["auto","row","stack"].includes(i.direction))throw new RangeError("Unknown lockup direction");if(!Number.isFinite(t.x)||!Number.isFinite(t.y))throw new RangeError("Lockup position must be finite");if(l(t.width,"box.width"),l(t.height,"box.height"),!Number.isFinite(t.x+t.width)||!Number.isFinite(t.y+t.height))throw new RangeError("Lockup bounds must be finite");l(i.gap,"arrangement.gap"),i.gapY!==void 0&&l(i.gapY,"arrangement.gapY"),m(c.pixelsPerUnit,"measure.pixelsPerUnit"),c.millimetresPerUnit!==void 0&&m(c.millimetresPerUnit,"measure.millimetresPerUnit"),i.divider&&(m(i.divider.length,"divider.length"),m(i.divider.thickness,"divider.thickness"));let d=e.map((n,s)=>{if(m(n.proportion,`members[${s}].proportion`),m(n.relativeHeight,`members[${s}].relativeHeight`),l(n.clearSpace,`members[${s}].clearSpace`),n.minSize?.px!==void 0&&l(n.minSize.px,`members[${s}].minSize.px`),n.minSize?.mm!==void 0&&(l(n.minSize.mm,`members[${s}].minSize.mm`),c.millimetresPerUnit===void 0))throw new RangeError(`${n.id}: a minimum in mm needs measure.millimetresPerUnit`);return Math.max((n.minSize?.px??0)/c.pixelsPerUnit,(n.minSize?.mm??0)/(c.millimetresPerUnit??1))});if(!e.length)return{ok:!0,direction:"row",scale:0,marks:[],dividers:[]};let u=S(e,i,!1),r=L(u,t),p="row";if(i.kind==="strip")for(let n=2;n<=e.length;n++){let s=B(z(e,i,n),i.gapY??i.gap),a=L(s,t);a>r&&(u=s,r=a,p="rows")}else if(i.direction!=="row"){let n=S(e,i,!0),s=L(n,t);(i.direction==="stack"||s>r)&&(u=n,r=s,p="stack")}l(r,"layout.scale");let o=e.flatMap((n,s)=>{let a=r*n.relativeHeight,f=d[s];return a<f?[{id:n.id,index:s,drawnHeight:a,minimumHeight:f,minSize:{...n.minSize}}]:[]});if(o.length)return{ok:!1,code:"lockup.minimum",failures:o};let g=t.x+(t.width-u.width*r)/2,k=t.y+(t.height-u.height*r)/2,h=n=>({...n,x:g+n.x*r,y:k+n.y*r,width:n.width*r,height:n.height*r});return{ok:!0,direction:p,scale:r,marks:u.marks.map(h),dividers:u.dividers.map(h)}}return U($);})();
+"use strict";var LollyLockup=(()=>{var R=Object.defineProperty;var N=Object.getOwnPropertyDescriptor;var $=Object.getOwnPropertyNames;var D=Object.prototype.hasOwnProperty;var F=(t,e)=>{for(var n in e)R(t,n,{get:e[n],enumerable:!0})},A=(t,e,n,s)=>{if(e&&typeof e=="object"||typeof e=="function")for(let c of $(e))!D.call(t,c)&&c!==n&&R(t,c,{get:()=>e[c],enumerable:!(s=N(e,c))||s.enumerable});return t};var B=t=>A(R({},"__esModule",{value:!0}),t);var C={};F(C,{pickPlateGround:()=>T,solveLockup:()=>Y});var P=/^#[0-9a-f]{6}$/i;function z(t){let e=t.trim();if(/^#[0-9a-f]{3}$/i.test(e))return[parseInt(e[1]+e[1],16),parseInt(e[2]+e[2],16),parseInt(e[3]+e[3],16)];if(P.test(e))return[parseInt(e.slice(1,3),16),parseInt(e.slice(3,5),16),parseInt(e.slice(5,7),16)];let n=/^rgba?\(\s*([0-9.]+)\s*[,\s]\s*([0-9.]+)\s*[,\s]\s*([0-9.]+)/i.exec(e);return n?[Number(n[1]),Number(n[2]),Number(n[3])]:null}function T(t,e,n=18){if(!e.length)return null;let s=t.colour?z(t.colour):null;for(let c of e){let o=c.trim().toLowerCase();if(o===t.surface)return null;if(P.test(o)&&s){let r=z(o);if(!r)continue;let p=s[0]-r[0],d=s[1]-r[1],h=s[2]-r[2];if(Math.sqrt(p*p+d*d+h*h)<=n)return null}}for(let c of e){let o=c.trim().toLowerCase();if(P.test(o))return o}for(let c of e){let o=c.trim().toLowerCase();if(o==="light")return"#ffffff";if(o==="dark")return"#000000"}return null}function k(t,e){if(!Number.isFinite(t)||t<0)throw new RangeError(`${e} must be finite and nonnegative`)}function g(t,e){if(k(t,e),t===0)throw new RangeError(`${e} must be positive`)}function H(t,e,n,s=0){let c=[],o=[],r=[],p=Math.max(...t.map(u=>u.clearSpace*u.relativeHeight)),d=t.map(u=>{let i=u.plate?u.plate.pad*u.relativeHeight:0;return{width:u.proportion*u.relativeHeight+2*i,height:u.relativeHeight+2*i,pad:i,radius:u.plate?.radius?u.plate.radius*u.relativeHeight:0}}),h=Math.max(...d.map(u=>n?u.width:u.height),e.divider?.length??0),l=0;for(let[u,i]of t.entries()){let a=i.proportion*i.relativeHeight,w=i.relativeHeight,f=d[u];if(u>0){let E=t[u-1],b=Math.max(e.gap,E.clearSpace*E.relativeHeight,i.clearSpace*i.relativeHeight);if(l+=b,e.divider){let{length:m,thickness:L,kind:v}=e.divider;v==="cross"?(o.push(n?{x:(h-m)/2,y:l,width:m,height:m,kind:"cross",strokeWidth:L}:{x:l,y:(h-m)/2,width:m,height:m,kind:"cross",strokeWidth:L}),l+=m+b):(o.push(n?{x:(h-m)/2,y:l,width:m,height:L,...v?{kind:v}:{}}:{x:l,y:(h-m)/2,width:L,height:m,...v?{kind:v}:{}}),l+=L+b)}}let M=n?(h-f.width)/2:l,U=n?l:(h-f.height)/2;i.plate&&r.push({id:i.id,index:s+u,x:M,y:U,width:f.width,height:f.height,radius:f.radius}),c.push({id:i.id,index:s+u,width:a,height:w,x:M+f.pad,y:U+f.pad}),l+=n?f.height:f.width}let x=n?h:l,y=n?l:h;return g(x,"layout.width"),g(y,"layout.height"),{marks:c,dividers:o,plates:r,width:x,height:y,clearSpace:p}}function S(t,e){return Math.min(e.width/t.width,e.height/t.height)}function I(t,e,n){let s=[],c=Math.floor(t.length/n),o=t.length%n,r=0;for(let p=0;p<n;p++){let d=r+c+(p<o?1:0);s.push(H(t.slice(r,d),e,!1,r)),r=d}return s}function W(t,e){let n=Math.max(...t.map(c=>c.width)),s={width:n,height:0,marks:[],dividers:[],plates:[],clearSpace:0};for(let[c,o]of t.entries()){c&&(s.height+=Math.max(e,t[c-1].clearSpace,o.clearSpace));let r=(n-o.width)/2,p=s.height;s.marks.push(...o.marks.map(d=>({...d,x:d.x+r,y:d.y+p}))),s.dividers.push(...o.dividers.map(d=>({...d,x:d.x+r,y:d.y+p}))),s.plates.push(...o.plates.map(d=>({...d,x:d.x+r,y:d.y+p}))),s.height+=o.height}return s}function Y(t,e,n,s){if(!["co-brand","endorse","expanded","versus","strip"].includes(e.kind))throw new RangeError("Unknown lockup arrangement");if(e.direction!==void 0&&!["auto","row","stack"].includes(e.direction))throw new RangeError("Unknown lockup direction");if(!Number.isFinite(n.x)||!Number.isFinite(n.y))throw new RangeError("Lockup position must be finite");if(k(n.width,"box.width"),k(n.height,"box.height"),!Number.isFinite(n.x+n.width)||!Number.isFinite(n.y+n.height))throw new RangeError("Lockup bounds must be finite");if(k(e.gap,"arrangement.gap"),e.gapY!==void 0&&k(e.gapY,"arrangement.gapY"),g(s.pixelsPerUnit,"measure.pixelsPerUnit"),s.millimetresPerUnit!==void 0&&g(s.millimetresPerUnit,"measure.millimetresPerUnit"),e.divider&&(g(e.divider.length,"divider.length"),g(e.divider.thickness,"divider.thickness"),e.divider.kind!==void 0&&!["rule","cross"].includes(e.divider.kind)))throw new RangeError("Unknown divider kind");let c=t.map((i,a)=>{if(g(i.proportion,`members[${a}].proportion`),g(i.relativeHeight,`members[${a}].relativeHeight`),k(i.clearSpace,`members[${a}].clearSpace`),i.plate&&(k(i.plate.pad,`members[${a}].plate.pad`),i.plate.radius!==void 0&&k(i.plate.radius,`members[${a}].plate.radius`)),i.minSize?.px!==void 0&&k(i.minSize.px,`members[${a}].minSize.px`),i.minSize?.mm!==void 0&&(k(i.minSize.mm,`members[${a}].minSize.mm`),s.millimetresPerUnit===void 0))throw new RangeError(`${i.id}: a minimum in mm needs measure.millimetresPerUnit`);return Math.max((i.minSize?.px??0)/s.pixelsPerUnit,(i.minSize?.mm??0)/(s.millimetresPerUnit??1))});if(!t.length)return{ok:!0,direction:"row",scale:0,marks:[],dividers:[]};let o=H(t,e,!1),r=S(o,n),p="row";if(e.kind==="strip")for(let i=2;i<=t.length;i++){let a=W(I(t,e,i),e.gapY??e.gap),w=S(a,n);w>r&&(o=a,r=w,p="rows")}else if(e.direction!=="row"){let i=H(t,e,!0),a=S(i,n);(e.direction==="stack"||a>r)&&(o=i,r=a,p="stack")}k(r,"layout.scale");let d=t.flatMap((i,a)=>{let w=r*i.relativeHeight,f=c[a];return w<f?[{id:i.id,index:a,drawnHeight:w,minimumHeight:f,minSize:{...i.minSize}}]:[]});if(d.length)return{ok:!1,code:"lockup.minimum",failures:d};let h=n.x+(n.width-o.width*r)/2,l=n.y+(n.height-o.height*r)/2,x=i=>({...i,x:h+i.x*r,y:l+i.y*r,width:i.width*r,height:i.height*r}),y=o.dividers.map(i=>{let a=x(i);return i.strokeWidth!==void 0&&(a.strokeWidth=i.strokeWidth*r),a}),u=o.plates.map(i=>({...x(i),radius:i.radius*r}));return{ok:!0,direction:p,scale:r,marks:o.marks.map(x),dividers:y,...u.length?{plates:u}:{}}}return B(C);})();
 // END GENERATED LOCKUP SOLVER

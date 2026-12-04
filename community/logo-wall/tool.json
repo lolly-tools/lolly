@@ -95,12 +95,40 @@
       ]
     },
     {
+      "id": "joiner",
+      "section": "Layout",
+      "label": "Joiner",
+      "type": "select",
+      "default": "rule",
+      "showIf": { "arrangement": "pair" },
+      "options": [
+        { "value": "rule", "label": "Rule" },
+        { "value": "cross", "label": "Cross" },
+        { "value": "none", "label": "None" }
+      ]
+    },
+    {
+      "id": "plate",
+      "section": "Layout",
+      "label": "Backing plate",
+      "type": "select",
+      "default": "auto",
+      "showIf": { "arrangement": "pair" },
+      "help": "Places a clean backing plate behind a mark whose allowed grounds exclude the current background colour.",
+      "options": [
+        { "value": "auto", "label": "When needed" },
+        { "value": "off", "label": "Off" },
+        { "value": "light", "label": "Light" },
+        { "value": "dark", "label": "Dark" }
+      ]
+    },
+    {
       "id": "divider",
       "section": "Layout",
       "label": "Divider",
       "type": "select",
       "default": "rule",
-      "showIf": { "arrangement": ["pair", "strip"] },
+      "showIf": { "arrangement": "strip" },
       "options": [
         { "value": "rule", "label": "Rule" },
         { "value": "none", "label": "None" }
