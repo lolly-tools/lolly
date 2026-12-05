@@ -19,6 +19,8 @@ npm install --global pnpm@11.1.2
 pnpm install
 ```
 
+The full history is about 1 GB. `git clone --filter=blob:none https://github.com/lolly-tools/lolly.git` fetches 260 MB: every commit, the current files, and an older version of a file only when a command such as `git log -p` or `git blame` asks for one. Everything in this guide works the same in a clone made that way.
+
 Use the pinned pnpm version in `packageManager`. Commit `pnpm-lock.yaml` when dependencies change; CI and deployments use `pnpm install --frozen-lockfile`. Workspace dependencies use `workspace:*` so published packages cannot silently replace local code. Pass script arguments directly, for example `pnpm run profile lolly-start`.
 
 Tauri desktop and mobile are separate pnpm projects with their own lockfiles, deliberately kept out of the root workspace; run `pnpm -C shells/tauri-desktop install` or `pnpm -C shells/tauri-mobile install` before building them.

@@ -51,6 +51,8 @@ pnpm install
 pnpm run dev:web
 ```
 
+The full history is about 1 GB. To fetch 260 MB and leave old file versions on the server until git needs one, clone with `git clone --filter=blob:none https://github.com/lolly-tools/lolly.git`.
+
 Then open <http://localhost:5173>. Lolly needs a browser with WebGPU. [Supported environments](docs/supported-environments.md) lists the tested browsers, and [INSTALL.md](INSTALL.md) has setup help.
 
 ## Go further
