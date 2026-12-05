@@ -53,14 +53,14 @@ test('a seed is asked once, and a second mount on the same transcript does not a
   second.destroy();
 });
 
-test('Connect an agent opens the setup sheet with the host it was given', async () => {
+test('Invite agent opens the setup sheet with the host it was given', async () => {
   resetAskSession();
   const opened: unknown[] = [];
   askPanelSeams.openConnectAgent = async (given) => { opened.push(given); };
   const el = root();
   const panel = await mountAskPanel(el, host);
   const button = el.querySelector<HTMLButtonElement>('[data-agent-open]')!;
-  assert.equal(button.textContent, 'Connect an agent');
+  assert.equal(button.textContent, 'Invite agent');
   button.click();
   await settle();
   assert.deepEqual(opened, [host]);

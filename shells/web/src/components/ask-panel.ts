@@ -137,7 +137,7 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
   root.classList.add('ask-panel');
   root.insertAdjacentHTML('beforeend', `
       <div class="ask-transcript" data-transcript aria-live="polite"></div>
-      <div class="ask-agent"><button type="button" class="btn btn-link ask-agent-open" data-agent-open>${icon('aiSpark', { size: 16 })}<span>${t('Connect an agent')}</span></button></div>
+      <div class="ask-agent"><button type="button" class="btn btn-link ask-agent-open" data-agent-open>${icon('aiSpark', { size: 16 })}<span>${t('Invite agent')}</span></button></div>
       <form class="ask-composer" data-composer>
         <input type="text" class="field-input ask-input" data-input autocomplete="off"
           aria-label="${esc(t('Your question'))}"
