@@ -97,7 +97,7 @@ have no upstream.
 | C2PA trust anchors | `engine/src/c2pa-trust.ts` | the file header | paste the PEM blocks from the published lists |
 | Timezone boundaries, places and cities | `community/timezone/data/` | `community/timezone/THIRD_PARTY.md` and `data/sources.json` | `node scripts/vendor-timezone-data.ts` |
 | world-atlas countries | `community/meeting-planner/lib/`, `community/timezone/data/` | its notice | by hand, or with the timezone data |
-| OpenStreetMap street clips | `community/street-map/lib/roads/` | its notice | `node scripts/build-street-clips.ts`, which queries the Overpass API |
+| OpenStreetMap street clips | `community/street-map/lib/roads/` (each clip gzipped) | its notice | `node scripts/build-street-clips.ts`, which queries the Overpass API |
 
 On-device model weights are not in the repository. Their pins are in
 `packages/node-shell/src/ml/model-pins.ts` and the `scripts/fetch-*-models.ts`

@@ -331,6 +331,19 @@
     };
   }
 
+  /* A road clip is stored gzipped (lib/roads/<city>.json.gz). A server that sends
+     the file with Content-Encoding: gzip hands over JSON already inflated, so the
+     first two bytes decide which one arrived. */
+  function readClip(r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.arrayBuffer().then(function (buf) {
+      var bytes = new Uint8Array(buf);
+      if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(bytes));
+      var inflated = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(inflated).json();
+    });
+  }
+
   /* ── Load d3 → city registry → road clip → draw ───────────────────────────── */
   var LIB = '/tools/street-map/lib/';
   loadScript('/tools/chart/lib/d3.min.js', function () { return !!window.d3; })
@@ -350,9 +363,7 @@
       if (!entry) { message('“' + city + '” isn’t bundled yet. Add it with scripts/build-street-clips.ts.'); return; }
       window.__smClip = window.__smClip || {};
       if (!window.__smClip[city]) {
-        window.__smClip[city] = fetch(LIB + entry.data).then(function (r) {
-          if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
-        })
+        window.__smClip[city] = fetch(LIB + entry.data).then(readClip)
         /* Evict on failure so a blip loading one city doesn't blank every
            sibling cell of that city until reload (see __smLoading above). */
         .catch(function (e) { delete window.__smClip[city]; throw e; });

@@ -5,7 +5,7 @@
  *
  * Fetches road + water geometry from OpenStreetMap (via the public Overpass API),
  * clips it to a radius around each city centre, converts OSM ways → GeoJSON, and
- * writes one compact clip per city to tools/street-map/lib/roads/<key>.json.
+ * writes one gzipped clip per city to tools/street-map/lib/roads/<key>.json.gz.
  * Also maintains tools/street-map/lib/cities.json (the name → centre registry the
  * tool's <select> and projection read from).
  *
@@ -21,6 +21,7 @@
 
 import { mkdirSync, writeFileSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 import { toolDirs } from '@lolly-tools/node-shell/content-roots';
 
@@ -438,11 +439,13 @@ async function buildCity(key: string): Promise<RegistryEntry> {
     features,
   };
   mkdirSync(ROADS_DIR, { recursive: true });
-  const file = join(ROADS_DIR, `${key}.json`);
-  writeFileSync(file, JSON.stringify(fc));
+  // Stored gzipped: about an eighth of the bytes in a checkout and in every app
+  // that carries the tool. The template inflates a clip when a city is chosen.
+  const file = join(ROADS_DIR, `${key}.json.gz`);
+  writeFileSync(file, gzipSync(JSON.stringify(fc), { level: 9 }));
   const kb = (statSync(file).size / 1024).toFixed(0);
-  console.log(`${features.length} features → roads/${key}.json (${kb} KB)`);
-  return { label: city.label, center: city.center, data: `roads/${key}.json` };
+  console.log(`${features.length} features → roads/${key}.json.gz (${kb} KB)`);
+  return { label: city.label, center: city.center, data: `roads/${key}.json.gz` };
 }
 
 async function main(): Promise<void> {
