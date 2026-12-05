@@ -17,7 +17,7 @@ it makes. Admins can review all agent activity under **Agents** in the console.
 
 ## An agent cannot
 
-- Reach other projects, administrator tools or provider credentials.
+- Reach other projects, administrator tools or provider credentials, unless you gave it an [account invitation](#invite-an-agent-to-your-whole-account).
 - Replace a whole session or change membership.
 - Rename or delete project contents.
 - Keep working after expiry, revocation, your loss of access or a disabled account.
@@ -72,6 +72,43 @@ connections. An archived project allows reads only. One person can hold at most 
 document and project invitations combined.
 
 <!--i:eti-history-->
+## Invite an agent to your whole account
+
+An account invitation lets an agent act for you across this instance, with the permissions you
+hold at the moment of each call. That includes administration if you are an administrator.
+
+1. In Lolly, open **Ask Lolly** and choose **Invite agent**.
+2. Name the agent, choose **Viewer** or **Editor** and an expiry from one hour to seven days.
+3. Copy the MCP configuration. The key is shown once.
+
+The agent has three tools. `read_profile` says who it acts for. `list_api` lists the routes of
+this instance it may call. `call_api` calls one of them as you. Each route answers exactly as it
+would answer you, so a route you may not use refuses the agent in the same words.
+
+An account agent can never:
+
+- Sign in, change a sign-in method or password, or end your sessions.
+- Create, change or revoke a service token or a SCIM token.
+- Invite or revoke an agent.
+- Reach anything outside `/api/v1/`.
+
+A viewer invitation only reads.
+
+Three further actions are off until an administrator turns each on under **Feature flags** in
+the console:
+
+| Switch | What it lets an account agent do |
+|---|---|
+| Account agents may decide approvals | Approve or decline approval requests and access requests |
+| Account agents may deliver outside | Send finished files to delivery destinations |
+| Account agents may invite people | Invite people, change project members and create public links |
+
+The switch **Account agent invitations** is on by default. Turning it off stops new
+invitations. Invitations already made keep working until they expire or you revoke them.
+
+An account invitation does not join a live Design document as a collaborator. Use a document or
+project invitation for editing alongside people.
+
 ## Activity attribution
 
 Collaborators see the agent's name and its inviter in the room. The audit trail records the
