@@ -12110,5 +12110,7 @@
   "Select multiple": "تحديد متعدد",
   "Done selecting": "إنهاء التحديد",
   "Select multiple layers": "تحديد عدة طبقات",
-  "Done selecting layers": "إنهاء تحديد الطبقات"
+  "Done selecting layers": "إنهاء تحديد الطبقات",
+  "Breakdown of used storage": "تفصيل المساحة المستخدمة",
+  "What uses this {size}": "ما يستهلك هذه الـ {size}"
 }

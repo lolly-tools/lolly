@@ -76,8 +76,8 @@ const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !
 /** The longest standfirst kept, and the longest lead shown before the fold. */
 const STANDFIRST_MAX = 2000;
 const LEAD_MAX = 320;
-/** A sentence ends at . ! or ? followed by space and a capital, a digit, a quote or a bracket. */
-const SENTENCE_BREAK = /(?<=[.!?])\s+(?=[\p{Lu}\d"'‘“(])/u;
+/** A sentence ends at . ! or ? followed by space and a capital, digit, quote, bracket, code span or path. */
+const SENTENCE_BREAK = /(?<=[.!?])\s+(?=[\p{Lu}\d"'‘“(`]|[a-z0-9_-]+\/)/u;
 /** Control characters and the bidirectional overrides, which could reorder what a reader sees. */
 const UNSAFE_CHARS = /[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu;
 /** The role layers, in the order the Colour roles fold lists them. */
@@ -96,15 +96,21 @@ function cutAtWord(text: string, max: number): number {
  * sentences when they fit in 320 characters (else the first, cut at a word);
  * `rest` is everything after it, for the fold.
  */
+const TECH_STANDFIRST = /`[^`]+`|\b(?:generated from|do not hand-edit|scripts\/|shells\/|\.(?:ts|js|json|py)\b|generator is|layered dtcg)\b/i;
+
 export function standfirstOf(doc: unknown): { lead: string; rest: string } {
   const raw = isRec(doc) && typeof doc.$description === 'string' ? doc.$description : '';
   let text = raw.replace(UNSAFE_CHARS, ' ').replace(/\s+/g, ' ').trim();
   if (text.length > STANDFIRST_MAX) text = `${text.slice(0, cutAtWord(text, STANDFIRST_MAX)).trimEnd()}…`;
   if (!text) return { lead: '', rest: '' };
   const sentences = text.split(SENTENCE_BREAK);
+  if (TECH_STANDFIRST.test(sentences[0]!)) return { lead: '', rest: text };
   let lead = sentences[0]!;
   let used = 1;
-  if (sentences.length > 1 && lead.length + 1 + sentences[1]!.length <= LEAD_MAX) { lead = `${lead} ${sentences[1]}`; used = 2; }
+  if (sentences.length > 1 && !TECH_STANDFIRST.test(sentences[1]!) && lead.length + 1 + sentences[1]!.length <= LEAD_MAX) {
+    lead = `${lead} ${sentences[1]}`;
+    used = 2;
+  }
   let rest = sentences.slice(used).join(' ');
   if (lead.length > LEAD_MAX) {
     const cut = cutAtWord(lead, LEAD_MAX);

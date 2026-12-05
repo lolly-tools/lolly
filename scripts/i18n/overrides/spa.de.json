@@ -2115,5 +2115,7 @@
   "Select multiple": "Mehrere auswählen",
   "Done selecting": "Auswahl beenden",
   "Select multiple layers": "Mehrere Ebenen auswählen",
-  "Done selecting layers": "Ebenenauswahl beenden"
+  "Done selecting layers": "Ebenenauswahl beenden",
+  "Breakdown of used storage": "Aufschlüsselung des belegten Speichers",
+  "What uses this {size}": "Was diese {size} belegt"
 }

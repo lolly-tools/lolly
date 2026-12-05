@@ -400,7 +400,7 @@
    wash, because the row itself does nothing when pressed; each half is the
    control, at the full touch target. */
 .profile-view .profile-hand {
-  display: flex; align-items: center; gap: 1rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem;
   margin-top: .5rem;
   padding: .55rem .9rem;
   border: 0; border-radius: var(--radius);
@@ -422,9 +422,29 @@
 [dir="rtl"] .profile-view .profile-hand.is-left .profile-hand-ic svg { transform: none; }
 @media (prefers-reduced-motion: reduce) { .profile-view .profile-hand-ic svg { transition: none; } }
 html[data-a11y-motion="reduce"] .profile-view .profile-hand-ic svg { transition: none; }
-.profile-view .profile-hand > .feature-flag-label { flex: 1 1 auto; min-width: 0; }
-.profile-view .profile-hand-seg { flex: 0 0 auto; min-width: 11rem; }
+.profile-view .profile-hand > .feature-flag-label { flex: 1 1 8.5rem; min-width: 0; }
+.profile-view .profile-hand-seg { flex: 0 1 auto; max-width: 100%; min-width: 0; flex-wrap: wrap; }
 .profile-view .profile-hand-seg .view-seg-btn { min-height: var(--ui-size-target); }
+@media (max-width: 560px) {
+  .profile-view #default-view-pref .profile-hand-seg {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+  .profile-view #default-view-pref .profile-hand-seg .view-seg-btn {
+    border-radius: var(--ui-radius-panel);
+  }
+}
+html[data-a11y-text="large"] .profile-view #default-view-pref .profile-hand-seg {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--sp-2);
+}
+html[data-a11y-text="large"] .profile-view #default-view-pref .profile-hand-seg .view-seg-btn {
+  border-radius: var(--ui-radius-panel);
+}
 /* A named cluster inside the flag list (Connectors): a folded disclosure that
    starts closed, headed like a card title with its value on the right, then one
    line of scope text over its own list of toggles. */
@@ -621,6 +641,12 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 }
 .profile-view .store-hero-cap { margin: .4rem 0 0; font-size: var(--fs-md); color: hsl(var(--muted-foreground)); }
 .profile-view .store-headroom { margin: .1rem 0 0; font-size: var(--fs-sm); color: hsl(var(--muted-foreground)); }
+.profile-view .store-bar-label {
+  margin: .6rem 0 .35rem;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ui-color-text-muted);
+}
 
 /* (B) Breakdown bar - whole width == usage; flex-grow carries each slice's bytes
    (zero percent math; segments auto-proportion). Solid = measured exactly,

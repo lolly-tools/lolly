@@ -101,6 +101,9 @@ body > svg:not([style]) {
   gap: var(--sp-3);
 }
 .design-topbar[data-density="phone"] .chrome-topleft .back-pill-label { display: none; }
+/* When a resumed document supplies a Back control, keep Back as the single return icon
+   and leave Home in the bar's More / profile menus so the phone header never overflows. */
+.design-topbar[data-density="phone"] .chrome-topleft .home-fab { display: none; }
 .design-topbar[data-density="phone"] .chrome-topleft .tools-home {
   width: 44px;
   min-width: 44px;

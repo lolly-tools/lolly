@@ -741,6 +741,10 @@ stroke-width:.81;
   top: calc(100% + 10px);
   right: 0;
   z-index: 100;
+  max-height: calc(100dvh - 76px - var(--safe-top, 0px) - var(--safe-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
 }
 .filter-popover[hidden] { display: none; }
 .filter-pop-head {
@@ -871,6 +875,7 @@ stroke-width:.81;
        soft keyboard, and its controls are padded up out of the home-indicator strip. */
     top: auto; right: 0; bottom: var(--vv-bottom, 0px); left: 0;
     width: auto;
+    max-height: calc(100dvh - 24px - var(--safe-top, 0px) - var(--vv-bottom, 0px));
     z-index: var(--z-top);
     border-radius: 18px 18px 0 0;
     padding: 16px 16px 0;
@@ -1851,7 +1856,7 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   margin: 5px 0 0;
   font-size: var(--fs-sm);
   line-height: 1.45;
-  color: color-mix(in oklab, var(--ui-color-surface-muted) 50%, var(--ui-color-text-default));
+  color: var(--ui-color-text-muted);
   overflow: hidden;
 }
 /* Export-format chips - moved OFF the card into the info (i) dialog. Grouped into
@@ -1870,7 +1875,7 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: hsl(var(--muted-foreground) / 0.75);
+  color: var(--ui-color-text-muted);
 }
 .meta-fmts {
   list-style: none;

@@ -82,6 +82,12 @@ test('Lolly Demo: the standfirst leads with the first two sentences of its own n
   assert.equal(lead, "Lolly Demo, Lolly's own design system and the first one built on Lolly. Its palette is Opal: every colour is a treat or a piece of nature, remembered by name and never by number; a tint keeps its parent's name.");
   assert.match(rest, /^Liquorice is the ink/);
   assert.match(rest, /Layered DTCG/, 'the format note sits in the fold');
+
+  const maint = standfirstOf({
+    $description: 'SUSE brand colour tokens. color/font under `base` are generated from shells/web/src/palette.ts by scripts/build-brand-tokens.ts (DO NOT hand-edit those).',
+  });
+  assert.equal(maint.lead, 'SUSE brand colour tokens.');
+  assert.match(maint.rest, /^color\/font under `base` are generated/, 'generator instructions fold into the disclosure');
 });
 
 test('lolly-start: one Neutral ramp of nine, four logo files, no named colours and no colourways', () => {

@@ -11930,5 +11930,7 @@
   "Select multiple": "متعدد منتخب کریں",
   "Done selecting": "انتخاب مکمل",
   "Select multiple layers": "متعدد تہیں منتخب کریں",
-  "Done selecting layers": "تہوں کا انتخاب مکمل"
+  "Done selecting layers": "تہوں کا انتخاب مکمل",
+  "Breakdown of used storage": "استعمال شدہ اسٹوریج کی تفصیل",
+  "What uses this {size}": "یہ {size} کس چیز کے زیر استعمال ہے"
 }

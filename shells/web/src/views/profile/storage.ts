@@ -196,6 +196,7 @@ export function renderSection(pv: ProfileViewCtx, m: StorageModel, sort: string)
           <p class="store-headroom" id="store-headroom" hidden></p>
         </header>
 
+        <p class="store-bar-label" id="store-bar-label">${escapeText(t('Breakdown of used storage'))}</p>
         <div class="store-bar" id="store-bar">
           <button type="button" class="seg" data-cat="sessions" style="flex-grow:0"></button>
           <button type="button" class="seg" data-cat="images" style="flex-grow:0"></button>
@@ -366,8 +367,11 @@ export async function loadStorage(pv: ProfileViewCtx) {
   // manage-summary badges) from a fresh model. Never rebuilds the session list/grid.
   function applyMeter(m: StorageModel) {
     countUp(heroNum, m.hasEstimate ? m.total : m.measured);
+    const totalUsed = fmtBytes(m.hasEstimate ? m.total : m.measured);
     // Same number as the hero, so the folded summary and the open card agree.
-    pv.summaries.setSummary('storage-section', tRaw('{size} used', { size: fmtBytes(m.hasEstimate ? m.total : m.measured) }));
+    pv.summaries.setSummary('storage-section', tRaw('{size} used', { size: totalUsed }));
+    const barLabel = body.querySelector<HTMLElement>('#store-bar-label');
+    if (barLabel) barLabel.textContent = tRaw('What uses this {size}', { size: totalUsed });
     const headroom = body.querySelector<HTMLElement>('#store-headroom');
     if (headroom) {
       if (m.hasEstimate && m.quota) {

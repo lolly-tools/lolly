@@ -189,6 +189,20 @@ test('returns false on mobile viewports so callers use standard #/docs navigatio
   mobile = false;
 });
 
+test('crossing into a mobile viewport hands the open article off to the routed #/docs view', async () => {
+  mobile = false;
+  navigated.length = 0;
+  openDocsWindow('#/docs/create/design?h=layers');
+  await tick();
+  assert.equal(isDocsWindowOpen(), true);
+
+  mobile = true;
+  window.dispatchEvent(new dom.window.Event('resize'));
+  assert.equal(isDocsWindowOpen(), false);
+  assert.deepEqual(navigated, ['#/docs/create/design?h=layers']);
+  mobile = false;
+});
+
 test('Ask Lolly is a page of the same window: seeded once, asked in place, and Back returns from an article', async () => {
   mobile = false;
   navigated.length = 0;

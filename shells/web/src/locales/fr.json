@@ -11975,5 +11975,7 @@
   "Select multiple": "Sélection multiple",
   "Done selecting": "Terminer la sélection",
   "Select multiple layers": "Sélectionner plusieurs calques",
-  "Done selecting layers": "Terminer la sélection des calques"
+  "Done selecting layers": "Terminer la sélection des calques",
+  "Breakdown of used storage": "Répartition de l’espace utilisé",
+  "What uses this {size}": "Ce qui occupe ces {size}"
 }

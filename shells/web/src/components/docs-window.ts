@@ -308,11 +308,13 @@ function onDockReleased(reason: DockReleaseReason): void {
     finishClose();
     return;
   }
-  // Host release (e.g. viewport narrowed): fall back to floating if desktop, else close cleanly.
+  // Host release (e.g. viewport narrowed): fall back to floating if desktop, else hand off to the routed reader.
   if (isOpen && panelEl && !docsWindowSeams.isMobile()) {
     mode = 'floating';
     document.body.appendChild(panelEl);
     syncChrome();
+  } else if (isOpen && docsWindowSeams.isMobile()) {
+    if (!expandToFullRoute()) finishClose();
   } else {
     finishClose();
   }
@@ -373,10 +375,20 @@ function finishClose(): void {
   window.removeEventListener('resize', onWindowResize);
 }
 
+function expandToFullRoute(): boolean {
+  const cur = currentTarget();
+  if (!cur) return false;
+  const base = cur.kind === 'ask' ? '#/ask' : docsAppHref(cur.slug);
+  const href = cur.kind !== 'ask' && cur.heading ? `${base}?h=${encodeURIComponent(cur.heading)}` : base;
+  closeDocsWindow();
+  docsWindowSeams.navigate(href);
+  return true;
+}
+
 function onWindowResize(): void {
   if (!isOpen) return;
   if (docsWindowSeams.isMobile()) {
-    closeDocsWindow();
+    if (!expandToFullRoute()) closeDocsWindow();
     return;
   }
   if (mode === 'floating' && box) {
@@ -730,12 +742,7 @@ function ensureWindow(): HTMLElement {
   });
 
   expandBtn.addEventListener('click', () => {
-    const cur = currentTarget();
-    if (!cur) return;
-    const base = cur.kind === 'ask' ? '#/ask' : docsAppHref(cur.slug);
-    const href = cur.kind !== 'ask' && cur.heading ? `${base}?h=${encodeURIComponent(cur.heading)}` : base;
-    closeDocsWindow();
-    docsWindowSeams.navigate(href);
+    expandToFullRoute();
   });
 
   dismiss.addEventListener('click', () => closeDocsWindow());

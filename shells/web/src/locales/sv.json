@@ -11930,5 +11930,7 @@
   "Select multiple": "Välj flera",
   "Done selecting": "Klar med val",
   "Select multiple layers": "Välj flera lager",
-  "Done selecting layers": "Klar med lagerval"
+  "Done selecting layers": "Klar med lagerval",
+  "Breakdown of used storage": "Uppdelning av använt utrymme",
+  "What uses this {size}": "Vad som använder dessa {size}"
 }

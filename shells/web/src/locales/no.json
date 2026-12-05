@@ -11930,5 +11930,7 @@
   "Select multiple": "Velg flere",
   "Done selecting": "Ferdig med valg",
   "Select multiple layers": "Velg flere lag",
-  "Done selecting layers": "Ferdig med å velge lag"
+  "Done selecting layers": "Ferdig med å velge lag",
+  "Breakdown of used storage": "Fordeling av brukt lagring",
+  "What uses this {size}": "Hva som bruker disse {size}"
 }

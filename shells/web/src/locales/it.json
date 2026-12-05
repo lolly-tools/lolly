@@ -11975,5 +11975,7 @@
   "Select multiple": "Selezione multipla",
   "Done selecting": "Fine selezione",
   "Select multiple layers": "Seleziona più livelli",
-  "Done selecting layers": "Fine selezione livelli"
+  "Done selecting layers": "Fine selezione livelli",
+  "Breakdown of used storage": "Dettaglio dello spazio in uso",
+  "What uses this {size}": "Cosa occupa questi {size}"
 }

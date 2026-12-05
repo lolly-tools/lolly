@@ -11885,5 +11885,7 @@
   "Select multiple": "여러 항목 선택",
   "Done selecting": "선택 완료",
   "Select multiple layers": "여러 레이어 선택",
-  "Done selecting layers": "레이어 선택 완료"
+  "Done selecting layers": "레이어 선택 완료",
+  "Breakdown of used storage": "사용 중인 저장 공간 내역",
+  "What uses this {size}": "이 {size}의 사용 내역"
 }
