@@ -530,10 +530,12 @@ test('scrub readout hides on pointercancel, lostpointercapture, mouse release, a
   dispatchTouch(r.input, 'pointercancel', 30, 10);
   assert.equal(readout.classList.contains('is-visible'), false);
 
-  // Touch lostpointercapture
+  // Touch lostpointercapture (bubbling child implicit-capture release is ignored; el release ends)
   dispatchTouch(r.input, 'pointerdown', 10, 10);
   dispatchTouch(r.input, 'pointermove', 25, 10);
   assert.equal(readout.classList.contains('is-visible'), true);
+  dispatchTouch(r.input, 'lostpointercapture', 25, 10);
+  assert.equal(readout.classList.contains('is-visible'), true, 'child lostpointercapture does not abort active scrub');
   dispatchTouch(r.f.el, 'lostpointercapture', 25, 10);
   assert.equal(readout.classList.contains('is-visible'), false);
 

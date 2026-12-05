@@ -611,6 +611,7 @@ export function numField(opts: NumFieldOpts): NumFieldHandle {
 
   function onTouchEnd(ev: PointerEvent): void {
     if (dragMode !== 'touch' || dragId == null) return;
+    if (ev.type === 'lostpointercapture' && ev.target !== el) return;
     if (ev.type !== 'lostpointercapture' && ev.pointerId !== dragId) return;
     const wasLocked = touchLocked;
     const val = dragValue;

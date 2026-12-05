@@ -184,6 +184,17 @@ test('pointercancel mid-drag cleans up dragging state and fires onDragEnd', () =
   // A subsequent lostpointercapture does not double-fire end or commit.
   el.dispatchEvent(pointerEvent('lostpointercapture', { pointerType: 'touch', pointerId: 3, clientX: 100, clientY: 12 }));
   assert.deepEqual(log, ['start', 'input:50', 'end', 'commit:50']);
+
+  // Child implicit touch capture releasing to el on lock must not abort subsequent touch moves.
+  const childCapture = createSlider(50);
+  const track = childCapture.el.querySelector('.cs-track')!;
+  track.dispatchEvent(pointerEvent('pointerdown', { pointerType: 'touch', pointerId: 9, clientX: 80, clientY: 10 }));
+  track.dispatchEvent(pointerEvent('pointermove', { pointerType: 'touch', pointerId: 9, clientX: 140, clientY: 10 }));
+  track.dispatchEvent(pointerEvent('lostpointercapture', { pointerType: 'touch', pointerId: 9, clientX: 140, clientY: 10 }));
+  childCapture.el.dispatchEvent(pointerEvent('pointermove', { pointerType: 'touch', pointerId: 9, clientX: 60, clientY: 10 }));
+  childCapture.el.dispatchEvent(pointerEvent('pointerup', { pointerType: 'touch', pointerId: 9, clientX: 60, clientY: 10 }));
+  assert.equal(childCapture.el.getAttribute('aria-valuenow'), '30');
+  assert.deepEqual(childCapture.commits, [30]);
 });
 
 test('desktop mouse keeps immediate pointerdown jump, 1:1 drag, and cancel cleanup', () => {

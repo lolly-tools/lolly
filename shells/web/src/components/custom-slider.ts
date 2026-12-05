@@ -311,6 +311,7 @@ export function mountCustomSlider(el: HTMLElement, hooks: CustomSliderHooks = {}
       };
       const onEnd = (ev: PointerEvent): void => {
         if (ended || ev.pointerId !== pointerId) return;
+        if (ev.type === 'lostpointercapture' && ev.target !== el) return;
         ended = true;
         el.removeEventListener('pointermove', onMove);
         el.removeEventListener('pointerup', onEnd);
@@ -374,6 +375,8 @@ export function mountCustomSlider(el: HTMLElement, hooks: CustomSliderHooks = {}
 
     const onTouchCancel = (ev: PointerEvent): void => {
       if (done || ev.pointerId !== pointerId) return;
+      // Ignore bubbling lostpointercapture from a child node (such as .cs-track losing implicit touch capture when el captures).
+      if (ev.type === 'lostpointercapture' && ev.target !== el) return;
       teardown();
       if (locked) endDrag();
     };

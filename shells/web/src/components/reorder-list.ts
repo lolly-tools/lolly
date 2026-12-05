@@ -81,7 +81,10 @@ export function wireReorderList(root: HTMLElement, move: (from: number, to: numb
     if (grab?.pointer !== e.pointerId) return;
     pointerY = e.clientY; pointerX = e.clientX; targetAtPointer(); finish();
   };
-  const cancel = (): void => finish(true);
+  const cancel = (e?: Event): void => {
+    if (e?.type === 'lostpointercapture' && grab && e.target !== grab.handle && e.target !== root) return;
+    finish(true);
+  };
   const key = (e: KeyboardEvent): void => {
     const handle = (e.target as Element).closest<HTMLElement>('[data-reorder-handle]');
     if (!handle) return;
