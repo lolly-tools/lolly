@@ -75,33 +75,31 @@ document and project invitations combined.
 ## Invite an agent to your whole account
 
 An account invitation lets an agent act for you across this instance, with the permissions you
-hold at the moment of each call. That includes administration if you are an administrator.
+hold at the moment of each call.
 
 1. In Lolly, open **Ask Lolly** and choose **Invite agent**.
 2. Name the agent, choose **Viewer** or **Editor** and an expiry from one hour to seven days.
 3. Copy the MCP configuration. The key is shown once.
 
-The agent has three tools. `read_profile` says who it acts for. `list_api` lists the routes of
-this instance it may call. `call_api` calls one of them as you. Each route answers exactly as it
-would answer you, so a route you may not use refuses the agent in the same words.
+The agent has a fixed list of tools. Each one answers exactly as Lolly Work would answer you, so
+a tool you may not use refuses the agent in the same words.
 
-An account agent can never:
-
-- Sign in, change a sign-in method or password, or end your sessions.
-- Create, change or revoke a service token or a SCIM token.
-- Invite or revoke an agent.
-- Reach anything outside `/api/v1/`.
-
-A viewer invitation only reads.
-
-Three further actions are off until an administrator turns each on under **Feature flags** in
-the console:
-
-| Switch | What it lets an account agent do |
+| Tool | What it does |
 |---|---|
-| Account agents may decide approvals | Approve or decline approval requests and access requests |
-| Account agents may deliver outside | Send finished files to delivery destinations |
-| Account agents may invite people | Invite people, change project members and create public links |
+| `read_profile` | Says who the agent acts for and the policy that applies |
+| `list_projects`, `list_project_sessions`, `read_session` | Reads your projects and saved sessions |
+| `list_tools`, `describe_tool`, `validate`, `resolve_intent` | Finds a tool and checks input values |
+| `render_tool`, `get_render`, `get_render_output`, `cancel_render` | Makes a file, on a host that runs renders |
+| `submit_batch`, `get_batch` | Makes many files from rows |
+| `search_assets` | Searches the catalog |
+| `list_destinations`, `deliver_render` | Sends a finished file to a delivery destination |
+
+A viewer invitation only reads. `deliver_render` is off until an administrator turns on
+**Account agents may deliver outside** under **Feature flags** in the console.
+
+An account agent has no tool for administration, for inviting people, for deciding approvals or
+for anything to do with sign-in, passwords, tokens or other agents. Any key, token or signed
+address inside an answer is withheld before the agent sees the answer.
 
 The switch **Account agent invitations** is on by default. Turning it off stops new
 invitations. Invitations already made keep working until they expire or you revoke them.

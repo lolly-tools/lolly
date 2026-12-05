@@ -64,7 +64,7 @@ export async function openAgentInvites(sessionId: string | null, isCurrent: () =
   };
   copy.addEventListener('click', () => { if (connection) void copyText(connection); });
   instructions.addEventListener('click', () => { if (connection) void copyText(account
-    ? `Connect to Lolly using this MCP configuration. This invitation acts under my identity across my Lolly account, with my permissions. Start with read_profile, then list_api and call_api.\n\n${connection}`
+    ? `Connect to Lolly using this MCP configuration. This invitation acts under my identity across my Lolly account, with my permissions. Start with read_profile, then list_projects and list_tools.\n\n${connection}`
     : `Connect to Lolly using this MCP configuration. This invitation acts under my identity in one document. Read the document and its editing claims before making small changes.\n\n${connection}`); });
   const copyActions = element('div', 'team-project-actions'); copyActions.append(copy, instructions);
   setup.append(element('h3', '', 'Connect your agent'), element('p', 'muted', 'The key is shown only now. Copy it privately to your agent. Closing this window clears it from the page.'), field('MCP endpoint', endpoint), field('Connection key', key), revealLabel, copyActions);
