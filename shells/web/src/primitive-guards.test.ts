@@ -939,6 +939,9 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // header buttons and panelGripsHtml() resize handles; all prose and labels use DOM APIs.
   'components/docs-window.ts': 2,
   'components/theme-toggle.ts': 1,
+  // The validated background enum selects a fixed registry or theme SVG.
+  // Labels use setAttribute; no stored preference or translated text enters markup.
+  'components/preview-background.ts': 1,
   // The guide dialog's track panel, re-rendered on a tab switch. Its only
   // interpolations come from inlineMarkup(), which escape()s the manifest string
   // and then re-admits `**bold**` alone.

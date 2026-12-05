@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Editing controls in the inspector header, with sharing and file actions in the sidebar. */
 import { wireMenuNavigation } from '../../components/menu-navigation.ts';
-import { createThemeToggle } from '../../components/theme-toggle.ts';
+import { createPreviewBackgroundToggle } from '../../components/preview-background.ts';
 import { t } from '../../i18n.ts';
 import { icon } from '../../lib/icons.ts';
 import { catalogSubmitter } from '../../lib/catalog-submit.ts';
@@ -122,7 +122,7 @@ export function handleEditingClick(dt: DetailsCtx, e: MouseEvent): boolean {
 }
 
 export function wireControls(dt: DetailsCtx): void {
-  const { dlg, host } = dt;
+  const { dlg } = dt;
   const menu = dlg.querySelector<HTMLDetailsElement>('.cat-edit-toolbar');
   const trigger = menu?.querySelector<HTMLElement>('summary');
   if (menu && trigger) {
@@ -147,7 +147,8 @@ export function wireControls(dt: DetailsCtx): void {
     preview.append(bar);
   }
   const hud = bar.querySelector<HTMLElement>('.cat-zoom-hud');
-  const toggle = createThemeToggle(host, { className: 'cat-zoom-btn cat-inspect-theme' });
+  if (!preview.querySelector('.cat-zoom-stage')) return;
+  const toggle = createPreviewBackgroundToggle(preview);
   if (hud) {
     const sep = document.createElement('span');
     sep.className = 'cat-zoom-sep';
