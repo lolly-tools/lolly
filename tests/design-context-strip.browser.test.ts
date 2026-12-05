@@ -79,12 +79,10 @@ test('the Canvas tab says what the document draws with, inspects it read-only an
     const strip = page.locator('.fc-insp [data-sec="look"] [data-token-context]');
     await strip.waitFor();
     assert.equal(await strip.getAttribute('aria-label'), 'Design system context');
-    assert.match(await strip.locator('[data-token-context-kind]').innerText(), /^Render version: /i);
-    assert.equal(await strip.locator('[data-token-context-scope]').textContent(), 'Chosen for this document');
-    assert.equal(await strip.locator('p').innerText(), 'Theme: Dark');
+    assert.equal(await strip.getAttribute('data-token-context-scope'), 'document');
 
     // Inspect opens on the document's choice, read-only.
-    await strip.getByRole('button', { name: 'Inspect tokens', exact: true }).click();
+    await strip.getByRole('button', { name: 'Tokens', exact: true }).click();
     const dialog = page.locator('dialog.token-inspector-dialog[open]');
     await dialog.waitFor();
     assert.equal(await dialog.locator('[data-tw-context]').textContent(), 'Render version');
@@ -94,13 +92,13 @@ test('the Canvas tab says what the document draws with, inspects it read-only an
     await dialog.waitFor({ state: 'hidden' });
     assert.equal(await themesInAddress(), '{"":"dark"}', 'inspecting changes nothing');
 
-    // Follow the design system drops the document's own choice.
-    await strip.getByRole('button', { name: 'Follow the design system', exact: true }).click();
+    // Reset drops the document's own choice and returns to following the design system.
+    await strip.getByRole('button', { name: 'Reset', exact: true }).click();
     await page.waitForFunction(() => {
       const hash = location.hash;
       const query = hash.startsWith('#/') ? hash.slice(hash.indexOf('?') + 1) : location.search.slice(1);
-      const scope = document.querySelector('.fc-insp [data-token-context] [data-token-context-scope]');
-      return !new URLSearchParams(query).has('_themes') && scope?.textContent === 'Follows the design system';
+      const row = document.querySelector<HTMLElement>('.fc-insp [data-token-context]');
+      return !new URLSearchParams(query).has('_themes') && row?.dataset.tokenContextScope === 'system';
     });
     assert.equal(await page.locator('.fc-insp [data-token-context-follow]').count(), 0);
   } catch (error) {

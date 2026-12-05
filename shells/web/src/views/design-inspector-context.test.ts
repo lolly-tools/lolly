@@ -129,28 +129,29 @@ const settle = (): Promise<void> => new Promise((resolve) => { setTimeout(resolv
 
 // ── tests ─────────────────────────────────────────────────────────────────────
 
-test('Style & look shows the context strip above the Theme row, saying what the document draws with', () => {
+test('Style & look leads with interactive theme controls and places the compact Design system row at the foot', () => {
   const h = mount(themePort().port);
   try {
     const strip = h.strip();
-    assert.ok(strip, 'the strip is in Style & look');
+    assert.ok(strip, 'the Design system row is in Style & look');
     assert.equal(strip!.getAttribute('role'), 'group');
     assert.equal(strip!.getAttribute('aria-label'), 'Design system context');
-    assert.ok(strip!.classList.contains('token-context-strip--compact'), 'the denser layout for a panel column');
+    assert.equal(strip!.dataset.tokenContextScope, 'system');
     const text = strip!.textContent!;
-    for (const part of ['Starter', 'Render version: Latest', 'Bundled with this app', 'Follows the design system', 'Inspect tokens', 'Source and fallbacks']) assert.match(text, new RegExp(part));
-    assert.equal(strip!.querySelector('[data-token-context-follow]'), null, 'a document following the design system has nothing to follow');
-    assert.ok(strip!.compareDocumentPosition(h.themeRow()!) & 4, 'the strip comes before the Theme row');
+    for (const part of ['Design system', 'Starter', 'Tokens']) assert.match(text, new RegExp(part));
+    assert.doesNotMatch(text, /Render version|Bundled with this app|Source and fallbacks/, 'no uneditable diagnostic dump in Style & look');
+    assert.equal(strip!.querySelector('[data-token-context-follow]'), null, 'a document following the design system has nothing to reset');
+    assert.ok(h.themeRow()!.compareDocumentPosition(strip!) & 4, 'interactive Theme row leads before the Design system summary row');
   } finally { h.destroy(); }
 });
 
-test('a document with its own choices says so, and both strip actions go to the port, never to the inputs', async () => {
+test('a document with its own choices offers Reset, and both actions go to the port, never to the inputs', async () => {
   const theme = themePort({ selection: { '': 'dark' } });
   const h = mount(theme.port);
   try {
     const strip = h.strip()!;
-    assert.match(strip.querySelector('[data-token-context-scope]')!.textContent!, /Chosen for this document/);
-    assert.match(strip.querySelector('p')!.textContent!, /Theme: Dark/);
+    assert.equal(strip.dataset.tokenContextScope, 'document');
+    assert.ok(strip.querySelector('[data-token-context-follow]'));
     strip.querySelector<HTMLButtonElement>('[data-token-context-inspect]')!.click();
     strip.querySelector<HTMLButtonElement>('[data-token-context-follow]')!.click();
     await settle();
@@ -159,38 +160,31 @@ test('a document with its own choices says so, and both strip actions go to the 
   } finally { h.destroy(); }
 });
 
-test('the strip repaints when the document choice changes', async () => {
+test('the Design system row repaints when the document choice changes', async () => {
   const theme = themePort();
   const h = mount(theme.port);
   try {
-    assert.match(h.strip()!.textContent!, /Follows the design system/);
+    assert.equal(h.strip()!.dataset.tokenContextScope, 'system');
     [...h.themeRow()!.querySelectorAll<HTMLButtonElement>('.fc-seg-btn')][1]!.click();
     await settle();
     assert.deepEqual(theme.calls, ['choose dark']);
     h.sync();
-    assert.match(h.strip()!.textContent!, /Chosen for this document/);
+    assert.equal(h.strip()!.dataset.tokenContextScope, 'document');
     h.strip()!.querySelector<HTMLButtonElement>('[data-token-context-follow]')!.click();
     await settle();
     h.sync();
-    assert.match(h.strip()!.textContent!, /Follows the design system/);
+    assert.equal(h.strip()!.dataset.tokenContextScope, 'system');
   } finally { h.destroy(); }
 });
 
-test('focus and the open disclosure survive the rebuild a strip action causes', async () => {
+test('focus survives the rebuild when Reset clears document theme overrides', async () => {
   const theme = themePort({ selection: { '': 'dark' } });
   const h = mount(theme.port);
   theme.hooks.changed = () => { h.sync(); };
   try {
-    // Open Source and fallbacks, then choose a theme: the choice rebuilds the column.
-    h.strip()!.querySelector<HTMLElement>('summary')!.click();
-    await settle();
-    assert.equal(h.strip()!.querySelector('details')!.open, true);
     [...h.themeRow()!.querySelectorAll<HTMLButtonElement>('.fc-seg-btn')][0]!.click();
     await settle();
     assert.deepEqual(theme.calls, ['choose light']);
-    assert.equal(h.strip()!.querySelector('details')!.open, true, 'the disclosure the person opened stays open');
-
-    // Back to a document choice, then Follow from the keyboard: the button goes away.
     [...h.themeRow()!.querySelectorAll<HTMLButtonElement>('.fc-seg-btn')][1]!.click();
     await settle();
     const follow = h.strip()!.querySelector<HTMLButtonElement>('[data-token-context-follow]')!;
@@ -198,18 +192,9 @@ test('focus and the open disclosure survive the rebuild a strip action causes', 
     follow.click();
     await settle();
     assert.deepEqual(theme.calls, ['choose light', 'choose dark', 'follow']);
-    assert.equal(h.strip()!.querySelector('[data-token-context-follow]'), null, 'nothing left to follow');
+    assert.equal(h.strip()!.querySelector('[data-token-context-follow]'), null, 'nothing left to reset');
     assert.ok(h.el.contains(document.activeElement), 'focus stays in the column, not on the page');
-    assert.ok(document.activeElement!.hasAttribute('data-token-context-inspect'), 'focus moves to the strip\'s Inspect action');
-    assert.equal(h.strip()!.querySelector('details')!.open, true);
-
-    // The disclosure's own control keeps focus through a rebuild, and closing it is kept too.
-    const summary = h.strip()!.querySelector<HTMLElement>('summary')!;
-    summary.focus();
-    summary.click();
-    h.sync();
-    assert.equal(document.activeElement, h.strip()!.querySelector('summary'));
-    assert.equal(h.strip()!.querySelector('details')!.open, false);
+    assert.ok(document.activeElement!.hasAttribute('data-token-context-inspect'), 'focus moves to the Tokens action');
   } finally { h.destroy(); }
 });
 

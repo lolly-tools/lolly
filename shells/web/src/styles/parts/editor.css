@@ -88,7 +88,6 @@
 .tool-view.is-chrome-hidden .stage-nav,
 .tool-view.is-chrome-hidden .tl-panel,
 .tool-view.is-chrome-hidden .fc-ctxbar,
-.tool-view.is-chrome-hidden .fc-zoom-pill,
 .tool-view.is-chrome-hidden .fc-scope-crumb,
 .tool-view.is-chrome-hidden .fc-lock-pill,
 .tool-view.is-chrome-hidden .fc-frame-labels,
@@ -1191,10 +1190,6 @@ html[data-a11y-motion="reduce"] .fc-toolbar .fc-btn { transition: none; }
    also hid the reading edge of the active artboard. */
 @media (pointer: coarse) and (max-width: 640px),
        (pointer: coarse) and (max-height: 430px) {
-  /* Design already puts Fit/zoom in the top bar's compact More menu. The editor
-     stage HUD cannot dock on mobile, so leaving it floating recreated the exact
-     right-edge obstruction the desktop dock removed. */
-  .tool-layout.is-editor .tool-stage .stage-nav--editor { display: none !important; }
   .tool-layout.is-editor .tool-stage .fc-toolbar-dock {
     left: calc(8px + var(--vv-left, 0px)) !important;
     right: calc(8px + var(--vv-right, 0px));
@@ -2251,29 +2246,52 @@ button.fc-readout:empty { display: none; }
   display: none;
 }
 
-/* Compact Zoom / Fit reset pill: top-right below the topbar when zoomed away from Fit. */
-.fc-zoom-pill {
-  position: absolute;
-  top: calc(var(--stage-reserve-top, 58px) + 8px);
-  right: max(8px, var(--safe-right, 0px));
+/* Compact Design zoom HUD: hidden at Fit so the artboard stays clear, and shown as a
+   compact horizontal [- | Fit | +] pill top-right only when zoomed away from Fit. */
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor:not([data-zoomed="1"]),
+.tool-layout.is-editor[data-dpp-sheet="full"] .tool-stage[data-design-layout="compact"] > .stage-nav--editor,
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"].is-text-editing > .stage-nav--editor {
+  display: none !important;
+}
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor[data-zoomed="1"] {
+  top: calc(var(--design-topbar-h, 58px) + var(--safe-top, 0px) + 8px + var(--vv-top, 0px)) !important;
+  right: calc(max(8px, var(--safe-right, 0px)) + var(--vv-right, 0px)) !important;
+  left: auto !important;
   z-index: 70;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
   min-height: 36px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--ui-radius-pill);
-  background: var(--ui-color-surface-raised);
-  color: var(--ui-color-text-default);
+  padding: 3px 4px;
+  opacity: 1;
   box-shadow: var(--ui-elevation-floating), var(--ui-edge-default);
-  font: inherit;
+}
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor :is(.stage-nav-sep, .stage-nav-theme, .stage-nav-sound, .stage-nav-grip, .profile-link) {
+  display: none !important;
+}
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor .stage-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+}
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor [data-nav="out"] { order: 1; }
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor [data-nav="fit"] {
+  order: 2;
+  width: auto;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: var(--ui-type-caption);
   font-weight: 600;
-  cursor: pointer;
-  pointer-events: auto;
 }
-.fc-zoom-pill[hidden] { display: none; }
-.fc-zoom-pill:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
-.tool-stage:not([data-design-layout="compact"]) .fc-zoom-pill,
-.tool-layout[data-dpp-sheet="full"] .fc-zoom-pill { display: none; }
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor [data-nav="fit"]::after {
+  content: "Fit";
+}
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor [data-nav="in"] {
+  order: 3;
+  border-radius: var(--radius-pill);
+}
 
 /* Group scope breadcrumb pill ("Group · Done") while drilled into a group. */
 .fc-scope-crumb {

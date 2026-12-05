@@ -49,30 +49,30 @@ function fixture() {
   return { layout, stage, nav, before, after, insp, bar, panel, changes };
 }
 
-test('the panel takes the two live columns, names its tabs and its grip, and starts at its peek', async () => {
+test('the panel takes the two live columns, names its context and grip, and starts at its peek', async () => {
   const f = fixture();
   try {
     const body = f.panel.el.querySelector('.dpp-body')!;
     assert.deepEqual([...body.children], [f.insp, f.nav], 'the inspector first, then the layers list');
     assert.equal(f.layout.getAttribute('data-dpp-sheet'), 'peek', 'Design\'s dedicated bottom-sheet stop hook');
     assert.equal(f.panel.el.dataset.tab, 'inspect');
-    const tabs = [...f.panel.el.querySelectorAll<HTMLElement>('[role="tab"]')];
-    assert.deepEqual(tabs.map(b => b.textContent), ['Inspect', 'Layer/Page']);
-    assert.deepEqual(tabs.map(b => b.getAttribute('aria-selected')), ['true', 'false']);
-    assert.equal(f.panel.el.querySelector('[role="tablist"]')!.getAttribute('aria-label'), 'Editing panel');
+    assert.equal(f.panel.el.querySelector('.dpp-tabs'), null, 'no duplicate top tab bar; bottom actions own tab switching');
     assert.equal(f.panel.grip.className, 'dpp-sheet-grip', 'Design\'s bottom-sheet grip');
     assert.equal(f.panel.grip.getAttribute('aria-label'), 'Drag to resize controls, tap to expand');
     assert.equal(f.panel.grip.getAttribute('aria-controls'), f.panel.el.id);
     assert.equal(f.panel.grip.getAttribute('aria-expanded'), 'false');
-    assert.equal(f.panel.el.querySelector('.dpp-name')!.textContent, 'Document', 'the head names the selection');
+    assert.equal(f.panel.el.querySelector('.dpp-name')!.textContent, 'Canvas', 'empty Document context reads cleanly as Canvas');
     // It follows the inspector's own head as the selection changes.
     f.insp.querySelector('.fc-insp-coltitle')!.textContent = 'Circle';
     await new Promise((r) => setTimeout(r, 0));
     assert.equal(f.panel.el.querySelector('.dpp-name')!.textContent, 'Circle');
+    // Switching to layers updates the sheet title to Layers.
+    f.panel.show('layers');
+    assert.equal(f.panel.el.querySelector('.dpp-name')!.textContent, 'Layers');
   } finally { f.panel.destroy(); f.layout.remove(); f.bar.remove(); }
 });
 
-test('the coordinator opens and folds it quietly; a person\'s tab and grip are reported', async () => {
+test('the coordinator opens and folds it quietly; the close button and grip report user dismissal', () => {
   const f = fixture();
   try {
     f.bar.focus();
@@ -80,11 +80,8 @@ test('the coordinator opens and folds it quietly; a person\'s tab and grip are r
     assert.equal(f.layout.getAttribute('data-dpp-sheet'), 'half');
     assert.equal(f.panel.isOpen(), true);
     assert.equal(f.panel.grip.getAttribute('aria-expanded'), 'true');
-    assert.equal(document.activeElement?.textContent, 'Inspect', 'focus moved onto the panel\'s tab');
+    assert.equal(document.activeElement, f.panel.el.querySelector('.dpp-close'), 'focus moved onto the panel\'s close button');
     assert.deepEqual(f.changes, [], 'what the coordinator asked for is not reported back to it');
-    // The other tab is a person's choice.
-    f.panel.el.querySelector<HTMLElement>('[data-tab="layers"]')!.click();
-    assert.deepEqual(f.changes, [{ tab: 'layers', open: true }]);
     f.panel.show('layers');
     assert.equal(f.panel.el.dataset.tab, 'layers');
     // The grip's keyboard steps: on to full, back to half, then shut, which is reported.
@@ -102,10 +99,10 @@ test('Escape folds an open panel and hands focus back to what opened it, unless 
     const menu = document.createElement('div');
     menu.className = 'fc-popover';
     document.body.append(menu);
-    f.panel.el.querySelector<HTMLElement>('[data-tab="inspect"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    f.panel.el.querySelector<HTMLElement>('.dpp-close')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     assert.equal(f.panel.isOpen(), true, 'a menu over the panel is the inner surface and closes first');
     menu.remove();
-    f.panel.el.querySelector<HTMLElement>('[data-tab="inspect"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    f.panel.el.querySelector<HTMLElement>('.dpp-close')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     assert.equal(f.panel.isOpen(), false);
     assert.equal(document.activeElement, f.bar, 'focus is back on the bar\'s button');
     assert.deepEqual(f.changes, [{ tab: 'inspect', open: false }]);

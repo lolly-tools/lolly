@@ -2,6 +2,8 @@
 /* The design-system context strip's disclosure, actions and the denser panel layout
    Design's Document controls use. The strip's own box is in token-workspace.css. */
 @layer views {
+.token-context-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); min-width: 0; padding: var(--sp-3); }
+.token-context-strip p { flex-basis: 100%; margin: 0; overflow-wrap: anywhere; color: var(--ui-color-text-muted); font-size: var(--fs-sm); }
 .token-context-strip > strong { min-width: 0; overflow-wrap: anywhere; }
 .token-context-strip .btn { max-width: 100%; white-space: normal; }
 /* These chips hold phrases ("Bundled with this app"), which read as sentences, not as one-word statuses. */

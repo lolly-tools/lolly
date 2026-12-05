@@ -110,7 +110,7 @@ import type { HostV1, SpeechVoiceInfo } from '@lolly-tools/core/host-v1';
 import type { EmojiStyleV1 } from '@lolly-tools/core/emoji-v1';
 import type { EmojiStyleControl, EmojiStyleControlOpts } from '../components/emoji-style-control.ts';
 import type { DocumentThemePort } from '../lib/document-theme.ts';
-import { THEME_SEG, chooseDocumentTheme, documentThemeRows, documentThemeSignature, wireDocumentContext } from './design-document-context.ts';
+import { THEME_SEG, chooseDocumentTheme, documentSystemRow, documentThemeRows, documentThemeSignature, wireDocumentContext } from './design-document-context.ts';
 import { icon } from '../lib/icons.ts';
 import type { IconName } from '../lib/icons.ts';
 import { colorFieldHtml, wireColorField, resolveColorVar, colorVarLabel } from '../components/color-field.ts';
@@ -654,6 +654,22 @@ function docSelectMarkup(cur: string, label: string, input: string, options: Rea
     + `</select>${tip?.pop ?? ''}</${tag}>`;
 }
 
+function buildScopeTabs(onScope: (canvas: boolean) => void): HTMLDivElement {
+  const tabs = document.createElement('div');
+  tabs.className = 'fc-insp-tabs';
+  tabs.innerHTML = panelSegHtml('inspector-scope', [{ id: 'selection', label: t('Selection') }, { id: 'canvas', label: t('Canvas') }], 'selection', t('Inspector settings'), { variant: 'panel', extraClass: 'lp-seg--pill' });
+  wireSeg(tabs, { onChange: (value) => onScope(value === 'canvas') });
+  tabs.addEventListener('click', (event) => {
+    const btn = (event.target as Element | null)?.closest<HTMLElement>('[data-val]');
+    if (btn?.dataset.val === 'canvas') onScope(true);
+  });
+  return tabs;
+}
+
+function advancedFoldHtml(inner: string, attrs = ''): string {
+  return `<details class="lp-details"${attrs}><summary>${icon('sliders')}<span>${t('Advanced')}</span><i class="lp-caret" aria-hidden="true"></i></summary>${inner}</details>`;
+}
+
 export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorHandle {
   let tokenDisposers: ReturnType<typeof mountDesignTokenBindings>[] = [];
   const tokenUiState = new Map<string, { open?: boolean; field?: string }>();
@@ -733,12 +749,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
 
   let documentView = false;
   let advancedTextOpen = false;
-  // The Selection / Canvas switch is the panel's own segmented control (lib/seg.ts),
-  // the same one every other two-way choice in a panel uses.
-  const tabs = document.createElement('div');
-  tabs.className = 'fc-insp-tabs';
-  tabs.innerHTML = panelSegHtml('inspector-scope', [{ id: 'selection', label: t('Selection') }, { id: 'canvas', label: t('Canvas') }], 'selection', t('Inspector settings'), { variant: 'panel', extraClass: 'lp-seg--pill' });
-  wireSeg(tabs, { onChange: (value) => { documentView = value === 'canvas'; sync(true); } });
+  const tabs = buildScopeTabs((next) => { if (documentView !== next) { documentView = next; sync(true); } });
   el.appendChild(tabs);
 
   const scroll = document.createElement('div');
@@ -1298,14 +1309,15 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
       });
   }
 
-  /** The colours the document is drawn in: its fill, design system and theme, colour range and emoji set. */
+  /** The colours the document is drawn in: interactive theme choices, fill, colour range, emoji set and design system. */
   function lookBody(): string {
     // With artboards on the canvas each one paints its own fill, so the document colour only
     // seeds the next artboard; saying so is what stops a pick that shows nothing reading as a bug.
-    return colorRow(hasFrames() ? t('Default fill') : t('Background'), 'fc-insp-bg', model.getInput('background'))
-      + documentThemeRows(opts.theme, scroll)
+    return documentThemeRows(opts.theme)
+      + colorRow(hasFrames() ? t('Default fill') : t('Background'), 'fc-insp-bg', model.getInput('background'))
       + (model.getInput('editingRange') == null ? '' : docSelectRow(t('Colour'), 'editingRange', [['sdr', t('SDR')], ['hdr', t('HDR / wide gamut')]], t('Preview depends on your display. Export HDR is chosen separately.')))
-      + emojiDocRows();
+      + emojiDocRows()
+      + documentSystemRow(opts.theme);
   }
 
   /** What the document does over time: its frame rate, and the narrated voice and captions. */
@@ -1389,14 +1401,14 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
         ? colorRow(t('Fill'), 'fc-insp-fill', fv(b, cfg.fillField),
           `<button type="button" class="fc-cbtn fc-insp-mini" data-act="gradient">${t('Gradient')}</button>`, false, linkedColourWord(b, cfg.fillField, fv(b, cfg.fillField)))
         : '')
-      + (cfg.fillField && actions.useAsInput ? doorBtn(t('Use fill as input'), 'input-fill', 'sliders') : '')
       + (cfg.strokeField ? colorRow(t('Stroke'), 'fc-insp-stroke', fv(b, cfg.strokeField), '', false, linkedColourWord(b, cfg.strokeField, fv(b, cfg.strokeField))) : '')
       + (cfg.strokeWField ? strokeUi.rows(cfg.strokeWField, [b], false) : '') + strokeStyleRow(fieldDefs as BlockFieldSpec[], cfg, b, [b], selectRow)
       + (clipF ? toggleRow(t('Clip children'), clipF, boolOf(b[clipF], true)) : '')
       + transitionRows(b)
       // Speaker notes moved to the Present section (plans/180), beside the button that
       // turns them into a voice. Nothing here writes `notes` any more.
-      + (orderF ? readRow(t('Order'), String(b[orderF] ?? '')) : '');
+      + (orderF ? readRow(t('Order'), String(b[orderF] ?? '')) : '')
+      + (cfg.fillField && actions.useAsInput ? advancedFoldHtml(doorBtn(t('Use fill as input'), 'input-fill', 'sliders')) : '');
   }
 
   /**
@@ -1571,7 +1583,6 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     // a nested <button>, which is invalid markup: the parser closed the head
     // button early and carried the caret out with it.
     return (rows.length === 1 && actions.editText ? doorBtn(t('Edit on the canvas'), 'edittext', 'pen') : '')
-      + (actions.useAsInput ? doorBtn(t('Use text as input'), 'input-text', 'sliders') : '')
       + choice(t('Font'), cfg.fontField, fonts?.options() ?? [])
       + styleRow(rows)
       + (cfg.fontSizeField ? sliderRow(FIELD_GLYPH.size, t('Size'), 'fontsize', cfg.fontSizeField,
@@ -1584,7 +1595,6 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
             + `<button type="button" class="fc-cbtn" data-act="bigger" aria-label="${escape(t('Bigger text'))}">A+</button>`,
         }) : '')
       + (cfg.textColorField ? colorRow(t('Colour'), 'fc-insp-fg', fv(b, cfg.textColorField), rows.length === 1 ? textGradientButton(paintUi) : '', mixed(cfg.textColorField), linkedColourWord(b, cfg.textColorField, fv(b, cfg.textColorField))) : '') + (rows.length === 1 ? textOutlineRows(paintUi, b) : '')
-      + (cfg.textColorField && actions.useAsInput ? doorBtn(t('Use colour as input'), 'input-fg', 'sliders') : '')
       + align
       // Vertical align sits WITH horizontal align, because that is the pair
       // people look for (Andy, 2026-09-23). It used to be four rows further
@@ -1598,24 +1608,26 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
       // which is a typographic property, next to Font and Size.
       + (cfg.valignField ? segRow(FIELD_GLYPH.textM, mixed(cfg.valignField) ? t('Vertical (Mixed)') : t('Vertical'), segHtml(cfg.valignField, mixed(cfg.valignField) ? '' : String(fv(b, cfg.valignField) ?? 'middle'), [
         ['top', t('Align top'), FIELD_GLYPH.textT], ['middle', t('Centre vertically'), FIELD_GLYPH.textM], ['bottom', t('Align bottom'), FIELD_GLYPH.textB]], t('Vertical'))) : '')
-      + `<details class="lp-details" data-advanced-text${advancedTextOpen ? ' open' : ''}><summary>${icon('sliders')}<span>${t('Advanced')}</span><i class="lp-caret" aria-hidden="true"></i></summary>`
-      + choice(t('Weight'), cfg.weightField, weights, '700')
-      + (cfg.lineHeightField ? ctrlRow(FIELD_GLYPH.textM, t('Line height'), numCell('', cfg.lineHeightField, num(cfg.lineHeightField, 1.12, 0.7, 3), { name: t('Line height'), min: 0.7, max: 3, step: 0.01 })) : '')
-      + (cfg.trackingField ? ctrlRow(FIELD_GLYPH.textC, t('Letter spacing'), numCell('', cfg.trackingField, num(cfg.trackingField, 0, -20, 100), { name: t('Letter spacing'), min: -20, max: 100, step: 0.5, precision: 2, unit: 'px' })) : '')
-      + (cfg.ligaturesField ? toggleRow(t('Ligatures'), cfg.ligaturesField, boolOf(fv(b, cfg.ligaturesField), true)) : '')
-      + (cfg.alternatesField ? toggleRow(t('Alternates'), cfg.alternatesField, boolOf(fv(b, cfg.alternatesField), false)) : '')
-      + (cfg.fitTextField ? toggleRow(t('Shrink text to fit'), cfg.fitTextField, boolOf(fv(b, cfg.fitTextField), false)) : '')
-      + (cfg.padField ? ctrlRow(FIELD_GLYPH.size, t('Padding'), numCell('', cfg.padField, num(cfg.padField, 8, 0, 200), { name: t('Padding'), min: 0, max: 200, unit: 'px' })) : '')
-      + '</details>';
+      + advancedFoldHtml(
+        choice(t('Weight'), cfg.weightField, weights, '700')
+        + (cfg.lineHeightField ? ctrlRow(FIELD_GLYPH.textM, t('Line height'), numCell('', cfg.lineHeightField, num(cfg.lineHeightField, 1.12, 0.7, 3), { name: t('Line height'), min: 0.7, max: 3, step: 0.01 })) : '')
+        + (cfg.trackingField ? ctrlRow(FIELD_GLYPH.textC, t('Letter spacing'), numCell('', cfg.trackingField, num(cfg.trackingField, 0, -20, 100), { name: t('Letter spacing'), min: -20, max: 100, step: 0.5, precision: 2, unit: 'px' })) : '')
+        + (cfg.ligaturesField ? toggleRow(t('Ligatures'), cfg.ligaturesField, boolOf(fv(b, cfg.ligaturesField), true)) : '')
+        + (cfg.alternatesField ? toggleRow(t('Alternates'), cfg.alternatesField, boolOf(fv(b, cfg.alternatesField), false)) : '')
+        + (cfg.fitTextField ? toggleRow(t('Shrink text to fit'), cfg.fitTextField, boolOf(fv(b, cfg.fitTextField), false)) : '')
+        + (cfg.padField ? ctrlRow(FIELD_GLYPH.size, t('Padding'), numCell('', cfg.padField, num(cfg.padField, 8, 0, 200), { name: t('Padding'), min: 0, max: 200, unit: 'px' })) : '')
+        + (actions.useAsInput ? doorBtn(t('Use text as input'), 'input-text', 'sliders') : '')
+        + (cfg.textColorField && actions.useAsInput ? doorBtn(t('Use colour as input'), 'input-fg', 'sliders') : ''),
+        ` data-advanced-text${advancedTextOpen ? ' open' : ''}`);
   }
 
   function imageBody(b: Box): string {
     const fitChoices = imageFitChoices(optionsOf(cfg.fitField), FIELD_GLYPH);
     const liveCamera = kindOf(b) === 'webcam';
     return (liveCamera ? '' : doorBtn(t('Set image'), 'pickimage', 'uploadImage'))
-      + (!liveCamera && actions.useAsInput ? doorBtn(t('Use image as input'), 'input-image', 'sliders') : '')
       + (cfg.fitField ? segRow(FIELD_GLYPH.fitContain, t('Image fit'), segHtml(cfg.fitField, String(fv(b, cfg.fitField) ?? 'contain'), fitChoices, t('Image fit'))) : '') + tileRows(paintUi, b, cfg.fitField, FIELD_GLYPH.size)
-      + (cfg.imgPosField ? segRow(FIELD_GLYPH.fitPos, t('Image position'), posGridHtml(cfg.imgPosField, String(fv(b, cfg.imgPosField) ?? 'center'), t('Image position'))) : '');
+      + (cfg.imgPosField ? segRow(FIELD_GLYPH.fitPos, t('Image position'), posGridHtml(cfg.imgPosField, String(fv(b, cfg.imgPosField) ?? 'center'), t('Image position'))) : '')
+      + (!liveCamera && actions.useAsInput ? advancedFoldHtml(doorBtn(t('Use image as input'), 'input-image', 'sliders')) : '');
   }
 
   /** The tool link a box's picture was rendered from, or '' when it is not a tool render. */
@@ -1994,7 +2006,9 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     emojiMounted?.destroy();
     emojiMounted = null;
     paintHead(g);
-    syncSeg(tabs, documentView ? 'canvas' : 'selection');
+    const noSelection = selection.get().length === 0;
+    tabs.dataset.empty = String(noSelection);
+    syncSeg(tabs, documentView || noSelection ? 'canvas' : 'selection');
     // One section. The head is a GRID whose last column is the caret, so a
     // section action (Edit text) goes in the `auto` column before it and the
     // fold control keeps one x for every section in the column. It used to be a

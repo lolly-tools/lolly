@@ -70,6 +70,7 @@ const panel = (page: Page) => page.evaluate(() => {
     topbarBottom: document.querySelector('.design-topbar')!.getBoundingClientRect().bottom,
     barTop: document.querySelector('.design-compact-actions')!.getBoundingClientRect().top,
     active: document.activeElement?.textContent ?? '',
+    activeClass: document.activeElement?.className ?? '',
   };
 });
 /** Wait out the 0.34s settle (or none, under reduced motion). */
@@ -128,7 +129,7 @@ test('Design keeps its inputs in a bottom-anchored phone sheet above the action 
         assert.equal(await page.locator('.is-compact-sheet').count(), 0, 'no fallback compact sheet');
         assert.equal(await page.locator('.design-phone-panel .fc-insp').count(), 1, 'the live inspector is in the panel');
         assert.equal(await page.locator('.design-phone-panel .fc-nav').count(), 1, 'the live layers list is in the panel');
-        assert.deepEqual(await page.locator('.dpp-tabs [role="tab"]').allInnerTexts(), ['Inspect', 'Layer/Page']);
+        assert.equal(await page.locator('.dpp-tabs').count(), 0, 'no duplicate top tab strip');
 
         // The bottom bar's Inspect opens the bottom sheet to half above .design-compact-actions.
         await page.getByRole('button', { name: 'Inspect', exact: true }).last().tap();
@@ -138,8 +139,8 @@ test('Design keeps its inputs in a bottom-anchored phone sheet above the action 
         assert.equal(p.expanded, 'true');
         assert.ok(Math.abs(p.bottom - p.barTop) <= 1, `rises from above the bottom bar (${label}): ${p.bottom} vs ${p.barTop}`);
         assert.ok(Math.abs(p.height - 844 / 2) <= 1, `half is 50dvh (${label}): ${p.height}`);
-        assert.equal(p.active, 'Inspect', 'focus moved into the panel, onto its tab');
-        assert.equal(await page.locator('.dpp-tabs [data-tab="inspect"]').getAttribute('aria-selected'), 'true');
+        assert.equal(p.activeClass, 'dpp-close', 'focus moved into the panel');
+        assert.equal(await page.locator('.dpp-name').textContent(), 'Canvas');
 
         // A tap on the grip expands to full, stopping below the top bar.
         const cdp = await context.newCDPSession(page);
@@ -164,10 +165,11 @@ test('Design keeps its inputs in a bottom-anchored phone sheet above the action 
         await settled(page);
         assert.equal((await panel(page))!.snap, 'full', 'the head strip is a drag handle');
 
-        // The other tab shows the layers list in the same panel.
-        await page.locator('.dpp-tabs [data-tab="layers"]').tap();
+        // The bottom dock's Layer/Page button switches to the layers list in the same panel.
+        await page.getByRole('button', { name: 'Layer/Page', exact: true }).last().tap();
         await page.waitForSelector('.design-phone-panel[data-tab="layers"] .fc-nav:visible');
         assert.equal(await page.locator('.design-phone-panel .fc-insp:visible').count(), 0);
+        assert.equal(await page.locator('.dpp-name').textContent(), 'Layers');
         assert.equal(await page.getByRole('button', { name: 'Layer/Page', exact: true }).last().getAttribute('aria-pressed'), 'true');
 
         // The close chevron collapses to peek and hands focus back.

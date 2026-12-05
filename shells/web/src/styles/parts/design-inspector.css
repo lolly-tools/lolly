@@ -213,8 +213,37 @@
 /* A door onto something that is not a field: the picker, the timeline. Full width,
    left-aligned, so it reads as a row rather than a stray button. */
 .fc-insp-door .fc-cbtn { width: 100%; justify-content: flex-start; gap: var(--sp-2); }
-/* The mini button beside a colour swatch (Gradient) stays on the row. */
+/* A mini button beside a colour swatch (Gradient) stays on the row, while the
+   colour field itself stretches across the control column and frames pale swatches. */
+.fc-insp .fc-cfield { display: flex; flex: 1 1 auto; min-width: 0; }
+.fc-insp .fc-cfield > .color-picker-field { flex: 1 1 auto; min-width: 0; width: 100%; }
+.fc-insp .color-trigger-preview { box-shadow: inset 0 0 0 1px var(--ui-color-border-default); }
 .fc-insp-mini { flex: none; }
+.fc-insp .fc-doc-system-val {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+.fc-insp .fc-doc-system-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ui-color-text-default);
+  margin-inline-end: auto;
+}
+.fc-insp [data-emoji-slot] .lp-details > summary > span:first-child {
+  flex: none;
+  font-size: var(--ui-type-field);
+  font-weight: var(--ui-type-weight-label);
+  text-transform: uppercase;
+  letter-spacing: var(--ui-type-tracking-label);
+  color: var(--ui-color-text-muted);
+}
 
 .fc-insp-document-options > summary {
   cursor: pointer;
@@ -355,36 +384,48 @@
 .fc-insp.is-compact-sheet :is([data-act-col="dock"], .panel-grip) { display: none; }
 .fc-insp.is-compact-sheet .fc-insp-headbar { cursor: default; }
 
-/* Option groups reuse the editor component, with room for labels and touch. */
+/* Segmented option groups use a recessed track with a lifted active pill, matching .lp-seg. */
 .fc-insp .fc-seg:not(.fc-posgrid) {
+  --fc-seg-on: var(--ui-color-surface-canvas);
   flex-wrap: wrap;
-  gap: var(--sp-1);
-  padding: 0;
-  background: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--ui-radius-panel);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 80%, var(--ui-color-text-default) 7%);
+  box-shadow: inset 0 0 0 1px var(--ui-color-border-default);
+}
+[data-theme="dark"] .fc-insp .fc-seg:not(.fc-posgrid),
+[data-theme="brand"] .fc-insp .fc-seg:not(.fc-posgrid) {
+  --fc-seg-on: color-mix(in oklab, var(--ui-color-surface-raised), var(--ui-color-text-default) 12%);
 }
 .fc-insp .fc-seg-btn {
-  min-height: var(--sp-8);
-  border-radius: var(--ui-radius-pill);
-  background: var(--ui-color-surface-muted);
+  min-height: calc(var(--ui-size-control) - 6px);
+  border-radius: calc(var(--ui-radius-panel) - 3px);
+  background: transparent;
   color: var(--ui-color-text-muted);
   box-shadow: none;
+  font-weight: 500;
 }
 .fc-insp .fc-seg-btn:not(.fc-seg-ic) {
-  flex: 1 0 auto;
-  padding-inline: var(--sp-3);
-  white-space: normal;
+  flex: 1 1 auto;
+  padding-inline: var(--sp-2);
+  font-size: var(--ui-type-help);
+  white-space: nowrap;
 }
-.fc-insp .fc-seg-btn:hover { color: var(--ui-color-text-default); }
+.fc-insp .fc-seg-btn:hover { color: var(--ui-color-text-default); background: color-mix(in oklab, var(--fc-seg-on) 50%, transparent); }
 .fc-insp .fc-seg-btn.is-on {
-  background: var(--ui-color-selection-surface);
+  background: var(--fc-seg-on);
   color: var(--ui-color-text-default);
+  font-weight: 600;
+  box-shadow: var(--ui-elevation-control);
 }
 .fc-insp .fc-pos-btn { min-height: 0; border-radius: var(--ui-radius-control); }
 @media (any-pointer: coarse) {
   .fc-insp .color-trigger,
-  .fc-insp .fc-seg-btn,
   .fc-insp-arr,
   .fc-insp-tool { min-width: var(--ui-size-target); min-height: var(--ui-size-target); }
+  .fc-insp .fc-seg-btn.fc-seg-ic { min-width: calc(var(--ui-size-target) - 6px); }
+  .fc-insp .fc-seg-btn { min-height: calc(var(--ui-size-target) - 6px); }
   .fc-insp .fc-posgrid { grid-template-columns: repeat(3, var(--ui-size-target)); grid-auto-rows: var(--ui-size-target); }
   .fc-insp :is(.fc-row > label, .fc-row:has(input[type="checkbox"]), .toggle-label) { min-height: 44px; }
   .fc-insp label:has(input[type="checkbox"]) { display: flex; align-items: center; flex: 1; min-height: 44px; cursor: pointer; }
@@ -405,15 +446,29 @@
 
 .design-compact-actions {
   position: absolute; z-index: 85; inset-inline: 0; bottom: var(--design-viewport-inset, 0px);
-  height: calc(60px + var(--safe-bottom, 0px)); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 4px max(8px, var(--safe-right)) calc(4px + var(--safe-bottom, 0px)) max(8px, var(--safe-left));
+  height: calc(60px + var(--safe-bottom, 0px)); box-sizing: border-box; overflow: hidden;
+  display: flex; align-items: stretch; gap: 6px;
+  padding: 5px max(10px, var(--safe-right)) calc(5px + var(--safe-bottom, 0px)) max(10px, var(--safe-left));
   background: var(--ui-color-surface-raised); border-top: 1px solid var(--ui-color-border-default);
 }
 .design-compact-actions[hidden] { display: none; }
 .design-compact-actions button {
-  flex: 1; min-width: 44px; min-height: 44px; border: 0; border-radius: var(--ui-radius-control);
-  background: transparent; color: var(--ui-color-text-default); font: inherit; font-size: var(--ui-type-caption);
+  flex: 1; min-width: 44px; min-height: 44px; padding: 2px 4px; border: 1px solid transparent; border-radius: var(--ui-radius-panel);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: transparent; color: var(--ui-color-text-muted); font: inherit; font-size: var(--ui-type-caption); font-weight: 500; line-height: 1.1; cursor: pointer;
+  transition: background var(--ui-motion-feedback), color var(--ui-motion-feedback), border-color var(--ui-motion-feedback);
 }
-.design-compact-actions button[aria-pressed="true"] { background: var(--ui-color-selection-surface); }
+.design-compact-actions button svg { flex: none; width: 18px; height: 18px; }
+.design-compact-actions button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.design-compact-actions button:hover { color: var(--ui-color-text-default); background: var(--ui-color-surface-muted); }
+.design-compact-actions button[aria-pressed="true"],
+.design-compact-actions button.design-text-done {
+  background: var(--ui-color-selection-surface);
+  border-color: var(--ui-color-selection-border);
+  color: var(--ui-color-text-default);
+  font-weight: 600;
+}
+.design-compact-actions button.design-text-done { flex-direction: row; gap: 6px; font-size: var(--ui-type-body); }
 .design-compact-actions button[hidden] { display: none; }
 .tool-stage[data-design-layout="compact"] :is(.fc-toolbar-dock, .fc-nav-rail-slot, .fc-nav-grip) { display: none !important; }
 .tool-stage[data-design-layout="compact"] .fc-nav {
@@ -456,7 +511,7 @@
     display: flex;
     flex-direction: column;
     z-index: var(--z-overlay);
-    background: var(--ui-color-surface-muted);
+    background: var(--ui-color-surface-raised);
     color: var(--ui-color-text-default);
     border: 1px solid var(--ui-color-border-default);
     border-bottom: 0;
@@ -511,30 +566,24 @@
     display: flex;
     align-items: center;
     gap: var(--sp-3);
-    padding: var(--dpp-grip-in) var(--sp-3) var(--dpp-head-foot) var(--sp-3);
+    padding: var(--dpp-grip-in) var(--sp-2) var(--sp-1) var(--sp-4);
+    border-bottom: 1px solid var(--ui-color-border-default);
     touch-action: none;
     cursor: grab;
     user-select: none;
     -webkit-user-select: none;
   }
   .tool-layout.is-dpp-sheet-dragging .dpp-head { cursor: grabbing; }
-  .dpp-tabs { flex: none; padding: 0; }
-  .dpp-tabs button { min-height: var(--ui-size-target); }
-  .dpp-tabs button[aria-selected="true"] {
-    background: var(--ui-color-selection-surface);
-    color: var(--ui-color-text-default);
-  }
   .dpp-name {
     flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    text-align: end;
-    color: var(--ui-color-text-muted);
-    font-size: var(--ui-type-field);
-    text-transform: uppercase;
-    letter-spacing: var(--ui-type-tracking-label);
+    text-align: start;
+    color: var(--ui-color-text-default);
+    font-size: var(--ui-type-section);
+    font-weight: 700;
   }
   .dpp-close {
     flex: none;
@@ -550,7 +599,7 @@
     color: var(--ui-color-text-muted);
     cursor: pointer;
   }
-  .dpp-close:hover { background: var(--ui-color-surface-raised); color: var(--ui-color-text-default); }
+  .dpp-close:hover { background: var(--ui-color-surface-muted); color: var(--ui-color-text-default); }
   .dpp-close:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 1px; }
   .dpp-body {
     flex: 1 1 auto;
@@ -562,14 +611,26 @@
   .design-phone-panel[data-tab="layers"] .dpp-body > .fc-insp { display: none; }
   .dpp-body > .fc-insp { flex: 1 1 auto; height: auto; background: transparent; }
   /* The strip names the selection, and the grip, the close button and Escape close the panel. */
-  .dpp-body > .fc-insp .fc-insp-headbar { display: none; }
+  .dpp-body > .fc-insp .fc-insp-headbar,
+  .dpp-body > .fc-insp .fc-insp-tabs[data-empty="true"],
+  .dpp-body > .fc-insp .lp-band-label { display: none; }
+  .dpp-body > .fc-insp .lp-band { padding: var(--sp-2) var(--sp-3) 0; gap: var(--sp-2); margin-top: 0; }
+  .dpp-body > .fc-insp .lp-sec {
+    background: var(--ui-color-surface-muted);
+    border: 1px solid var(--ui-color-border-default);
+    border-radius: var(--ui-radius-panel);
+    overflow: hidden;
+  }
+  .dpp-body > .fc-insp .lp-sec-head { padding: var(--sp-3) var(--sp-4); }
+  .dpp-body > .fc-insp .lp-rows { padding: var(--sp-1) var(--sp-4) var(--sp-4); gap: var(--sp-3); }
+  .dpp-body > .fc-insp .fc-design-check { margin: var(--sp-2) var(--sp-3) 0; padding: var(--sp-3) var(--sp-4); }
   .dpp-body > .fc-nav {
     position: static;
     flex: 1 1 auto;
     width: auto !important;
     height: auto;
     min-height: 0;
-    padding: 0 var(--sp-3);
+    padding: var(--sp-2) var(--sp-3) var(--sp-4);
     background: transparent;
     box-shadow: none;
     border: 0;
@@ -577,6 +638,29 @@
     z-index: auto;
   }
   .dpp-body > .fc-nav :is(.fc-nav-head, .fc-nav-rail-slot, .fc-nav-rail, .fc-nav-grip) { display: none; }
+  .dpp-body > .fc-nav .fc-nav-modes {
+    padding: 3px;
+    gap: 2px;
+    border-radius: var(--ui-radius-pill);
+    background: color-mix(in oklab, var(--ui-color-surface-muted) 80%, var(--ui-color-text-default) 7%);
+    box-shadow: inset 0 0 0 1px var(--ui-color-border-default);
+    margin-bottom: var(--sp-2);
+  }
+  .dpp-body > .fc-nav .fc-nav-modes .btn { border-radius: var(--ui-radius-pill); font-weight: 500; }
+  .dpp-body > .fc-nav .fc-nav-modes .btn[aria-pressed="true"] { font-weight: 600; }
+  .dpp-body > .fc-nav :is(.fc-nav-document-pages, .fc-nav-layers) {
+    background: var(--ui-color-surface-muted);
+    border: 1px solid var(--ui-color-border-default);
+    border-radius: var(--ui-radius-panel);
+    padding: var(--sp-2) var(--sp-3);
+    margin-bottom: var(--sp-2);
+  }
+  .dpp-body > .fc-nav .fc-nav-select-toggle {
+    min-height: 30px;
+    padding-inline: var(--sp-2);
+    background: transparent;
+    box-shadow: none;
+  }
   /* The half stop's height, read without waiting for a settle animation. */
   .dpp-probe {
     position: fixed;

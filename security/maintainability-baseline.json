@@ -21,17 +21,17 @@
   ],
   "modules": {
     "shells/web/src/bridge/export-svg-walker.ts": {
-      "lines": 1883,
+      "lines": 1889,
       "largestFunctionLines": 1619,
       "importFanIn": 7,
-      "importFanOut": 26,
+      "importFanOut": 27,
       "typeEscapes": 17
     },
     "shells/web/src/bridge/export.ts": {
       "lines": 3565,
       "largestFunctionLines": 619,
       "importFanIn": 26,
-      "importFanOut": 83,
+      "importFanOut": 84,
       "typeEscapes": 37
     },
     "shells/web/src/bridge/sequence-render.ts": {
@@ -70,10 +70,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/deck-editor.ts": {
-      "lines": 1973,
+      "lines": 1997,
       "largestFunctionLines": 1665,
       "importFanIn": 2,
-      "importFanOut": 11,
+      "importFanOut": 12,
       "typeEscapes": 0
     },
     "shells/web/src/views/design-import.ts": {
@@ -84,11 +84,25 @@
       "typeEscapes": 68
     },
     "shells/web/src/views/design-inspector.ts": {
-      "lines": 1548,
-      "largestFunctionLines": 2002,
+      "lines": 1597,
+      "largestFunctionLines": 2000,
       "importFanIn": 1,
       "importFanOut": 35,
       "typeEscapes": 0
+    },
+    "shells/web/src/views/design-navigator.ts": {
+      "lines": 1510,
+      "largestFunctionLines": 1683,
+      "importFanIn": 1,
+      "importFanOut": 13,
+      "typeEscapes": 0
+    },
+    "shells/web/src/views/free-canvas/gestures.ts": {
+      "lines": 1745,
+      "largestFunctionLines": 491,
+      "importFanIn": 1,
+      "importFanOut": 12,
+      "typeEscapes": 1
     },
     "shells/web/src/views/gallery.ts": {
       "lines": 1813,

@@ -10,7 +10,7 @@
  * system, and the inspector the strip opens is read-only.
  */
 import type { DocumentThemePort } from '../lib/document-theme.ts';
-import { tokenContextModel, tokenContextStripHtml } from '../components/token-context-strip.ts';
+import { tokenContextModel } from '../components/token-context-strip.ts';
 import { helpTip } from '../components/help-tip.ts';
 import { segHtml } from './free-canvas-fields.ts';
 import { escape as esc } from '../utils.ts';
@@ -24,27 +24,6 @@ import { currentPiece, onPieceKitChange, partnerKitStatus, runPieceKitAction } f
  */
 export const THEME_SEG = 'lolly-doc-theme-';
 
-/** Whether the person left the strip's Source and fallbacks disclosure open, by column. */
-const disclosureOpen = new WeakMap<HTMLElement, boolean>();
-
-/**
- * Whether to draw the disclosure open. The column calls this while it builds the markup
- * that replaces the strip, so the strip on screen is read first. It is read from the
- * markup, not from a `toggle` listener: the toggle event is queued, and a rebuild that
- * runs before it would close a disclosure the person had just opened.
- */
-function keptOpen(column: HTMLElement | undefined): boolean {
-  if (!column) return false;
-  const details = column.querySelector<HTMLDetailsElement>('[data-token-context-details]');
-  if (details) disclosureOpen.set(column, details.open);
-  return disclosureOpen.get(column) ?? false;
-}
-
-/**
- * The context strip, then one segmented row per theme group. Empty without a port.
- * `column` is the element the rows are rebuilt in. Passing it keeps the disclosure open
- * or shut across rebuilds.
- */
 /**
  * The partner kit's line for Design's Document section (plans/82 M8): the same words and
  * actions the tool sidebar's Design system section shows, for the piece being edited.
@@ -59,23 +38,37 @@ export function partnerKitRowHtml(): string {
   return `<div class="fc-row partner-kit-line" data-partner-kit-row>${inner}</div>`;
 }
 
-export function documentThemeRows(port: DocumentThemePort | undefined, column?: HTMLElement): string {
+/** Interactive theme segmented rows (Colourway, Mode) plus any partner-kit bar. */
+export function documentThemeRows(port: DocumentThemePort | undefined): string {
   if (!port) return '';
-  const context = port.context?.();
-  const strip = context
-    ? tokenContextStripHtml(tokenContextModel(context.snapshot, {
-      selection: context.selection,
-      scope: context.selection ? 'document' : 'system',
-      choices: 'document',
-      compact: true,
-    }), { inspect: !!port.inspect, follow: !!port.follow, open: keptOpen(column) })
-    : '';
-  return partnerKitRowHtml() + strip + port.groups().map((g, gi) => {
+  return partnerKitRowHtml() + port.groups().map((g, gi) => {
     const tip = helpTip(t('Colours linked to the design system follow this choice.'));
     return `<div class="fc-row help-tip-host"><span class="fc-row-help-label"><span>${esc(g.label)}</span>${tip.button}</span>`
       + segHtml(`${THEME_SEG}${gi}`, String(g.options.findIndex((o) => o.id === g.active)), g.options.map((o, oi) => [String(oi), o.label]), g.label)
       + `${tip.pop}</div>`;
   }).join('');
+}
+
+/** Compact, single-row Design system summary at the foot of Style & look. */
+export function documentSystemRow(port: DocumentThemePort | undefined): string {
+  const context = port?.context?.();
+  if (!port || !context) return '';
+  const model = tokenContextModel(context.snapshot, {
+    selection: context.selection,
+    scope: context.selection ? 'document' : 'system',
+    choices: 'document',
+    compact: true,
+  });
+  const resetBtn = port.follow && model.scope === 'document'
+    ? `<button type="button" class="btn btn--ghost btn--sm" data-token-context-follow>${esc(t('Reset'))}</button>`
+    : '';
+  const inspectBtn = port.inspect
+    ? `<button type="button" class="btn btn--ghost btn--sm" data-token-context-inspect>${esc(t('Tokens'))}</button>`
+    : '';
+  return `<div class="fc-row fc-doc-system" role="group" aria-label="${esc(t('Design system context'))}" data-token-context data-token-context-scope="${model.scope}">`
+    + `<span>${esc(t('Design system'))}</span>`
+    + `<div class="fc-doc-system-val"><strong class="fc-doc-system-name">${esc(model.label)}</strong>${resetBtn}${inspectBtn}</div>`
+    + '</div>';
 }
 
 /** What the inspector memoises its repaint on for these rows. */

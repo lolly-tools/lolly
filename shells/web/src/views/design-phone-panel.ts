@@ -58,7 +58,6 @@ export interface DesignPhonePanelHandle {
   destroy(): void;
 }
 
-const NAMES = ['inspect', 'layers'] as const;
 let panels = 0;
 
 export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhonePanelHandle {
@@ -74,14 +73,12 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
   el.setAttribute('data-live-hide', '');
   el.setAttribute('data-canvas-keys', 'off');
 
-  // The head strip sits at the top of the bottom sheet and acts as a wide drag handle
-  // (the driver's guard lets a press on a tab or the close button through as a tap).
+  // The head strip sits at the top of the bottom sheet, shows the active context title,
+  // and acts as a wide drag handle (the driver's guard lets a press on the close button
+  // through as a tap). Tab switching between Layer/Page and Inspect lives in the bottom
+  // `.design-compact-actions` bar where the thumb rests.
   const head = doc.createElement('div');
   head.className = 'dpp-head';
-  const tabs = doc.createElement('div');
-  tabs.className = 'lp-rail dpp-tabs';
-  tabs.setAttribute('role', 'tablist');
-  tabs.setAttribute('aria-label', t('Editing panel'));
   const nameEl = doc.createElement('span');
   nameEl.className = 'dpp-name';
   const closeBtn = doc.createElement('button');
@@ -97,40 +94,11 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
     collapse({ focus: true });
     opts.onChange({ tab: current, open: false });
   });
-  head.append(tabs, nameEl, closeBtn);
+  head.append(nameEl, closeBtn);
 
   const body = doc.createElement('div');
   body.className = 'dpp-body';
-  body.setAttribute('role', 'tabpanel');
   el.append(head, body);
-
-  const tabBtn: Record<PhoneTab, HTMLButtonElement> = {} as Record<PhoneTab, HTMLButtonElement>;
-  for (const name of NAMES) {
-    const b = doc.createElement('button');
-    b.type = 'button';
-    b.id = `${id}-${name}`;
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-controls', id);
-    b.dataset.tab = name;
-    b.textContent = name === 'inspect' ? t('Inspect') : t('Layer/Page');
-    b.addEventListener('click', () => {
-      if (current === name && isOpen()) return;
-      opts.onChange({ tab: name, open: true });
-    });
-    tabBtn[name] = b;
-    tabs.append(b);
-  }
-  tabs.addEventListener('keydown', (e) => {
-    const at = NAMES.indexOf((doc.activeElement as HTMLElement | null)?.dataset.tab as PhoneTab);
-    if (at < 0) return;
-    const next = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (at + 1) % NAMES.length
-      : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (at + NAMES.length - 1) % NAMES.length
-        : e.key === 'Home' ? 0 : e.key === 'End' ? NAMES.length - 1 : -1;
-    if (next < 0) return;
-    e.preventDefault();
-    tabBtn[NAMES[next]!].focus();
-    tabBtn[NAMES[next]!].click();
-  });
 
   // Dedicated grip on the sheet's top free edge, outside the panel's overflow clip.
   const grip = doc.createElement('button');
@@ -171,13 +139,7 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
     bandTimer = window.setTimeout(() => { bandTimer = 0; if (!destroyed) { band = next; opts.onBand(); } }, prefersReducedMotion() ? 0 : 360);
   };
 
-  const paintTabs = (): void => {
-    for (const name of NAMES) {
-      const on = name === current;
-      tabBtn[name].setAttribute('aria-selected', String(on));
-      tabBtn[name].tabIndex = on ? 0 : -1;
-    }
-    body.setAttribute('aria-labelledby', tabBtn[current].id);
+  const paintTab = (): void => {
     el.dataset.tab = current;
   };
 
@@ -201,24 +163,30 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
     },
   });
   el.dataset.snap = snap;
-  paintTabs();
+  paintTab();
 
+  let inspectorRef: HTMLElement | null = null;
   let titleEl: HTMLElement | null = null;
   const sync = (): void => {
-    const name = (titleEl?.textContent ?? '').trim();
+    const raw = (titleEl?.textContent ?? '').trim();
+    const canvasScope = inspectorRef?.querySelector('[data-be-seg="inspector-scope"] [data-val="canvas"][aria-pressed="true"]');
+    const name = current === 'layers'
+      ? t('Layers')
+      : (!raw || raw === t('Document') || raw === t('Inspector') || canvasScope ? t('Canvas') : raw.replace(/^[a-z]/, c => c.toUpperCase()));
     if (nameEl.textContent !== name) nameEl.textContent = name;
     sheet.refresh();
   };
   const titleWatch = typeof MutationObserver === 'function' ? new MutationObserver(sync) : null;
   const host = (inspectorEl: HTMLElement): void => {
     if (destroyed) return;
+    inspectorRef = inspectorEl;
     if (inspectorEl.parentElement !== body) keepPlace([inspectorEl], () => { body.prepend(inspectorEl); });
     const next = inspectorEl.querySelector<HTMLElement>('.fc-insp-coltitle');
-    if (next !== titleEl) {
-      titleWatch?.disconnect();
-      titleEl = next;
-      if (titleEl) titleWatch?.observe(titleEl, { childList: true, characterData: true, subtree: true });
-    }
+    titleWatch?.disconnect();
+    titleEl = next;
+    if (titleEl) titleWatch?.observe(titleEl, { childList: true, characterData: true, subtree: true });
+    const scopeTabs = inspectorEl.querySelector<HTMLElement>('.fc-insp-tabs');
+    if (scopeTabs) titleWatch?.observe(scopeTabs, { attributes: true, attributeFilter: ['aria-pressed'], subtree: true });
     sync();
   };
 
@@ -237,15 +205,15 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
   function show(tab: PhoneTab, o: { focus?: boolean } = {}): void {
     if (destroyed) return;
     const opening = !isOpen();
-    if (tab !== current) { current = tab; paintTabs(); }
+    if (tab !== current) { current = tab; paintTab(); }
+    const active = doc.activeElement as HTMLElement | null;
+    if ((opening || o.focus) && active && !el.contains(active)) invoker = active;
     if (opening) {
-      const active = doc.activeElement as HTMLElement | null;
-      invoker = active && !el.contains(active) ? active : null;
       quiet = true;
       try { sheet.setState('half'); } finally { quiet = false; }
     }
     sync();
-    if (o.focus) tabBtn[current].focus({ preventScroll: true });
+    if (o.focus) closeBtn.focus({ preventScroll: true });
   }
 
   function collapse(o: { focus?: boolean } = {}): void {

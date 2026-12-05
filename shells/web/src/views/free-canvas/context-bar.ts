@@ -130,6 +130,22 @@ export function paintCtxHtml(fc: FcCtx, first: Box, allPaths: boolean, allStroke
       : '')
   );
 }
+export function compactPaintCtxHtml(fc: FcCtx, first: Box, canText: boolean, allPaths: boolean, allStroked: boolean): string {
+  const { cfg } = fc;
+  const fillVal = cfg.fillField ? String(first[cfg.fillField] || 'transparent') : '';
+  const fgVal = cfg.textColorField ? first[cfg.textColorField] || '#0c322c' : '#0c322c';
+  const strokeVal = cfg.strokeField ? String(first[cfg.strokeField] || 'transparent') : 'transparent';
+  const gradOn = fc.gradEdit != null;
+  const fillShown = gradOn ? (fc.gradient.gradStopColor(first) ?? fillVal) : fillVal;
+  const showFill = Boolean(cfg.fillField && !allPaths && (!canText || (fillVal && fillVal !== 'transparent')));
+  const showFg = Boolean(canText && cfg.textColorField && !allPaths);
+  const showStroke = Boolean(cfg.strokeField && (allStroked || (strokeVal && strokeVal !== 'transparent')));
+  return (
+    (showFill ? `<span class="fc-cfield" data-tip="${escapeText(gradOn ? t('Gradient stop colour') : t('Fill'))}">${seededColorField(fc, 'fc-fill', fillShown, gradOn ? '' : linkedColourWord(first, cfg.fillField, fillVal))}</span>` : '') +
+    (showFg ? `<span class="fc-cfield" data-tip="${escapeText(t('Text colour'))}">${seededColorField(fc, 'fc-fg', fgVal, linkedColourWord(first, cfg.textColorField, fgVal))}</span>` : '') +
+    (showStroke ? `<span class="fc-cfield" data-tip="${escapeText(t('Stroke colour'))}">${seededColorField(fc, 'fc-stroke', strokeVal, linkedColourWord(first, cfg.strokeField, strokeVal))}</span>` : '')
+  );
+}
 /**
  * A colour DRAG in one bar's picker: a pointer pressed inside a popover, until it comes
  * up. While it lasts, a colour is shown on the selected elements (`preview`) and the
@@ -501,7 +517,7 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
     : (canText ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="edit-text" aria-label="${escapeText(t('Edit text'))}">${icon(SVG.pencil)}<span>${escapeText(t('Edit'))}</span></button>` : '') +
       (compactMedia ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="setimg"${audioPick ? ' data-cx-audio="1"' : ''} aria-label="${escapeText(imgTip)}">${icon(audioPick ? SVG.audioKind : SVG.image)}<span>${escapeText(audioPick ? t('Sound') : t('Set image'))}</span></button>` : '') +
       (vectorCfg && boxOutlineKind(first, vectorCfg) === 'path' ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="nodes" aria-label="${escapeText(t('Edit points'))}">${icon(SVG.nodes)}<span>${escapeText(t('Points'))}</span></button>` : '') +
-      paintCtxHtml(fc, first, allPaths, allStroked) +
+      compactPaintCtxHtml(fc, first, canText, allPaths, allStroked) +
       (canUngroup ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="ungroup" aria-label="${escapeText(t('Ungroup'))}">${icon(SVG.ungroup)}<span>${escapeText(t('Ungroup'))}</span></button>` : '') +
       `<button type="button" class="fc-cbtn" data-cx="arrange" aria-label="${escapeText(t('Align and arrange'))}">${icon(SVG.align)}</button>` +
       `<button type="button" class="fc-cbtn" data-cx="dup" aria-label="${escapeText(t('Duplicate'))}">${icon(SVG.dup)}</button>` +
