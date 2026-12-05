@@ -5,7 +5,7 @@
       11.0767,
       49.4521
     ],
-    "data": "roads/nuremberg.json"
+    "data": "roads/nuremberg.json.gz"
   },
   "provo": {
     "label": "Provo",
@@ -13,7 +13,7 @@
       -111.6586,
       40.2338
     ],
-    "data": "roads/provo.json"
+    "data": "roads/provo.json.gz"
   },
   "munich": {
     "label": "Munich",
@@ -21,7 +21,7 @@
       11.5755,
       48.1374
     ],
-    "data": "roads/munich.json"
+    "data": "roads/munich.json.gz"
   },
   "berlin": {
     "label": "Berlin",
@@ -29,7 +29,7 @@
       13.405,
       52.52
     ],
-    "data": "roads/berlin.json"
+    "data": "roads/berlin.json.gz"
   },
   "prague": {
     "label": "Prague",
@@ -37,7 +37,7 @@
       14.4209,
       50.0875
     ],
-    "data": "roads/prague.json"
+    "data": "roads/prague.json.gz"
   },
   "london": {
     "label": "London",
@@ -45,7 +45,7 @@
       -0.1276,
       51.5072
     ],
-    "data": "roads/london.json"
+    "data": "roads/london.json.gz"
   },
   "paris": {
     "label": "Paris",
@@ -53,7 +53,7 @@
       2.3376,
       48.8606
     ],
-    "data": "roads/paris.json"
+    "data": "roads/paris.json.gz"
   },
   "barcelona": {
     "label": "Barcelona",
@@ -61,7 +61,7 @@
       2.1734,
       41.3851
     ],
-    "data": "roads/barcelona.json"
+    "data": "roads/barcelona.json.gz"
   },
   "amsterdam": {
     "label": "Amsterdam",
@@ -69,7 +69,7 @@
       4.8952,
       52.3702
     ],
-    "data": "roads/amsterdam.json"
+    "data": "roads/amsterdam.json.gz"
   },
   "dublin": {
     "label": "Dublin",
@@ -77,7 +77,7 @@
       -6.2603,
       53.3498
     ],
-    "data": "roads/dublin.json"
+    "data": "roads/dublin.json.gz"
   },
   "newyork": {
     "label": "New York",
@@ -85,7 +85,7 @@
       -73.9857,
       40.7484
     ],
-    "data": "roads/newyork.json"
+    "data": "roads/newyork.json.gz"
   },
   "sanfrancisco": {
     "label": "San Francisco",
@@ -93,7 +93,7 @@
       -122.4089,
       37.7837
     ],
-    "data": "roads/sanfrancisco.json"
+    "data": "roads/sanfrancisco.json.gz"
   },
   "tokyo": {
     "label": "Tokyo",
@@ -101,7 +101,7 @@
       139.7671,
       35.6812
     ],
-    "data": "roads/tokyo.json"
+    "data": "roads/tokyo.json.gz"
   },
   "singapore": {
     "label": "Singapore",
@@ -109,7 +109,7 @@
       103.8519,
       1.2897
     ],
-    "data": "roads/singapore.json"
+    "data": "roads/singapore.json.gz"
   },
   "sydney": {
     "label": "Sydney",
@@ -117,7 +117,7 @@
       151.2093,
       -33.8688
     ],
-    "data": "roads/sydney.json"
+    "data": "roads/sydney.json.gz"
   },
   "madrid": {
     "label": "Madrid",
@@ -125,7 +125,7 @@
       -3.7038,
       40.4168
     ],
-    "data": "roads/madrid.json"
+    "data": "roads/madrid.json.gz"
   },
   "rome": {
     "label": "Rome",
@@ -133,7 +133,7 @@
       12.4823,
       41.8955
     ],
-    "data": "roads/rome.json"
+    "data": "roads/rome.json.gz"
   },
   "vienna": {
     "label": "Vienna",
@@ -141,7 +141,7 @@
       16.3725,
       48.2085
     ],
-    "data": "roads/vienna.json"
+    "data": "roads/vienna.json.gz"
   },
   "lisbon": {
     "label": "Lisbon",
@@ -149,7 +149,7 @@
       -9.1393,
       38.7139
     ],
-    "data": "roads/lisbon.json"
+    "data": "roads/lisbon.json.gz"
   },
   "copenhagen": {
     "label": "Copenhagen",
@@ -157,7 +157,7 @@
       12.57,
       55.6759
     ],
-    "data": "roads/copenhagen.json"
+    "data": "roads/copenhagen.json.gz"
   },
   "stockholm": {
     "label": "Stockholm",
@@ -165,7 +165,7 @@
       18.0686,
       59.3293
     ],
-    "data": "roads/stockholm.json"
+    "data": "roads/stockholm.json.gz"
   },
   "oslo": {
     "label": "Oslo",
@@ -173,7 +173,7 @@
       10.739,
       59.9133
     ],
-    "data": "roads/oslo.json"
+    "data": "roads/oslo.json.gz"
   },
   "helsinki": {
     "label": "Helsinki",
@@ -181,7 +181,7 @@
       24.942,
       60.1699
     ],
-    "data": "roads/helsinki.json"
+    "data": "roads/helsinki.json.gz"
   },
   "warsaw": {
     "label": "Warsaw",
@@ -189,7 +189,7 @@
       21.0122,
       52.2297
     ],
-    "data": "roads/warsaw.json"
+    "data": "roads/warsaw.json.gz"
   },
   "budapest": {
     "label": "Budapest",
@@ -197,7 +197,7 @@
       19.0536,
       47.4972
     ],
-    "data": "roads/budapest.json"
+    "data": "roads/budapest.json.gz"
   },
   "athens": {
     "label": "Athens",
@@ -205,7 +205,7 @@
       23.7348,
       37.9755
     ],
-    "data": "roads/athens.json"
+    "data": "roads/athens.json.gz"
   },
   "brussels": {
     "label": "Brussels",
@@ -213,7 +213,7 @@
       4.3525,
       50.8467
     ],
-    "data": "roads/brussels.json"
+    "data": "roads/brussels.json.gz"
   },
   "zurich": {
     "label": "Zurich",
@@ -221,7 +221,7 @@
       8.54,
       47.3744
     ],
-    "data": "roads/zurich.json"
+    "data": "roads/zurich.json.gz"
   },
   "edinburgh": {
     "label": "Edinburgh",
@@ -229,7 +229,7 @@
       -3.19,
       55.9533
     ],
-    "data": "roads/edinburgh.json"
+    "data": "roads/edinburgh.json.gz"
   },
   "istanbul": {
     "label": "Istanbul",
@@ -237,7 +237,7 @@
       28.977,
       41.0086
     ],
-    "data": "roads/istanbul.json"
+    "data": "roads/istanbul.json.gz"
   },
   "moscow": {
     "label": "Moscow",
@@ -245,7 +245,7 @@
       37.6173,
       55.7558
     ],
-    "data": "roads/moscow.json"
+    "data": "roads/moscow.json.gz"
   },
   "washington": {
     "label": "Washington, DC",
@@ -253,7 +253,7 @@
       -77.0364,
       38.8951
     ],
-    "data": "roads/washington.json"
+    "data": "roads/washington.json.gz"
   },
   "chicago": {
     "label": "Chicago",
@@ -261,7 +261,7 @@
       -87.6298,
       41.8781
     ],
-    "data": "roads/chicago.json"
+    "data": "roads/chicago.json.gz"
   },
   "losangeles": {
     "label": "Los Angeles",
@@ -269,7 +269,7 @@
       -118.2437,
       34.0522
     ],
-    "data": "roads/losangeles.json"
+    "data": "roads/losangeles.json.gz"
   },
   "toronto": {
     "label": "Toronto",
@@ -277,7 +277,7 @@
       -79.3832,
       43.6532
     ],
-    "data": "roads/toronto.json"
+    "data": "roads/toronto.json.gz"
   },
   "vancouver": {
     "label": "Vancouver",
@@ -285,7 +285,7 @@
       -123.1207,
       49.2827
     ],
-    "data": "roads/vancouver.json"
+    "data": "roads/vancouver.json.gz"
   },
   "mexicocity": {
     "label": "Mexico City",
@@ -293,7 +293,7 @@
       -99.1332,
       19.4326
     ],
-    "data": "roads/mexicocity.json"
+    "data": "roads/mexicocity.json.gz"
   },
   "buenosaires": {
     "label": "Buenos Aires",
@@ -301,7 +301,7 @@
       -58.3816,
       -34.6037
     ],
-    "data": "roads/buenosaires.json"
+    "data": "roads/buenosaires.json.gz"
   },
   "riodejaneiro": {
     "label": "Rio de Janeiro",
@@ -309,7 +309,7 @@
       -43.1822,
       -22.9035
     ],
-    "data": "roads/riodejaneiro.json"
+    "data": "roads/riodejaneiro.json.gz"
   },
   "saopaulo": {
     "label": "São Paulo",
@@ -317,7 +317,7 @@
       -46.6388,
       -23.5475
     ],
-    "data": "roads/saopaulo.json"
+    "data": "roads/saopaulo.json.gz"
   },
   "beijing": {
     "label": "Beijing",
@@ -325,7 +325,7 @@
       116.4074,
       39.9087
     ],
-    "data": "roads/beijing.json"
+    "data": "roads/beijing.json.gz"
   },
   "shanghai": {
     "label": "Shanghai",
@@ -333,7 +333,7 @@
       121.475,
       31.2304
     ],
-    "data": "roads/shanghai.json"
+    "data": "roads/shanghai.json.gz"
   },
   "seoul": {
     "label": "Seoul",
@@ -341,7 +341,7 @@
       126.978,
       37.5665
     ],
-    "data": "roads/seoul.json"
+    "data": "roads/seoul.json.gz"
   },
   "bangkok": {
     "label": "Bangkok",
@@ -349,7 +349,7 @@
       100.5333,
       13.746
     ],
-    "data": "roads/bangkok.json"
+    "data": "roads/bangkok.json.gz"
   },
   "hongkong": {
     "label": "Hong Kong",
@@ -357,7 +357,7 @@
       114.1577,
       22.282
     ],
-    "data": "roads/hongkong.json"
+    "data": "roads/hongkong.json.gz"
   },
   "mumbai": {
     "label": "Mumbai",
@@ -365,7 +365,7 @@
       72.8311,
       18.9389
     ],
-    "data": "roads/mumbai.json"
+    "data": "roads/mumbai.json.gz"
   },
   "delhi": {
     "label": "Delhi",
@@ -373,7 +373,7 @@
       77.2197,
       28.6328
     ],
-    "data": "roads/delhi.json"
+    "data": "roads/delhi.json.gz"
   },
   "dubai": {
     "label": "Dubai",
@@ -381,7 +381,7 @@
       55.2744,
       25.1972
     ],
-    "data": "roads/dubai.json"
+    "data": "roads/dubai.json.gz"
   },
   "kualalumpur": {
     "label": "Kuala Lumpur",
@@ -389,7 +389,7 @@
       101.6958,
       3.1478
     ],
-    "data": "roads/kualalumpur.json"
+    "data": "roads/kualalumpur.json.gz"
   },
   "cairo": {
     "label": "Cairo",
@@ -397,7 +397,7 @@
       31.2357,
       30.0444
     ],
-    "data": "roads/cairo.json"
+    "data": "roads/cairo.json.gz"
   },
   "capetown": {
     "label": "Cape Town",
@@ -405,7 +405,7 @@
       18.4241,
       -33.9249
     ],
-    "data": "roads/capetown.json"
+    "data": "roads/capetown.json.gz"
   },
   "brisbane": {
     "label": "Brisbane",
@@ -413,7 +413,7 @@
       153.0251,
       -27.4698
     ],
-    "data": "roads/brisbane.json"
+    "data": "roads/brisbane.json.gz"
   },
   "noosa": {
     "label": "Noosa",
@@ -421,6 +421,6 @@
       153.091,
       -26.391
     ],
-    "data": "roads/noosa.json"
+    "data": "roads/noosa.json.gz"
   }
 }

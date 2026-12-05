@@ -1010,7 +1010,7 @@ const MANIFEST: {
       version: 'Overpass API extract committed 2026-06-22',
       spdx: 'ODbL-1.0',
       copyright: '© OpenStreetMap contributors',
-      files: 'tools/street-map/lib/roads/*.json (53 cities)',
+      files: 'tools/street-map/lib/roads/*.json.gz (53 cities)',
       text: OSM_ODBL_TEXT,
       note: 'Road and water geometry fetched from the public Overpass API by scripts/build-street-clips.ts and clipped around each city centre. The extract date and the Overpass data timestamp were not recorded. All 53 clips are unchanged since they were first committed on 2026-06-22, the day the script was written, so the data is OpenStreetMap as Overpass served it then. History before 2026-07-07 is kept in an archive tag rather than on main, where the clips first appear on 2026-07-08 with the same bytes.',
       where: 'web',

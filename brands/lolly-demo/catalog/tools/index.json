@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-05T01:16:15.421Z",
+  "generatedAt": "2026-12-05T15:30:06.420Z",
   "tools": [
     {
       "id": "3d",
@@ -11743,7 +11743,7 @@
       "id": "street-map",
       "name": "Street Map",
       "description": "Clean vector street-block maps of any city. Works offline.",
-      "version": "0.5.4",
+      "version": "0.5.5",
       "status": "official",
       "category": "designer",
       "tags": [
