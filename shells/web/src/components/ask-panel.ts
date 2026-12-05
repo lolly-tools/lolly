@@ -20,6 +20,7 @@ import { docsIconName } from '../lib/search/providers/docs.ts';
 import { docsAppHrefFor } from '../lib/search/docs-index.ts';
 import { askSession, pushTurn, type AskTurn } from '../lib/ask/session.ts';
 import { answerQuestion, type AskAnswer } from '../lib/ask/answer.ts';
+import { orgAccountAgentInvitesEnabled } from '../org/document-agent-config.ts';
 
 /** A question long enough to be worth answering (mirrors MIN_QUERY_LENGTH). */
 const MIN_LEN = 2;
@@ -115,6 +116,13 @@ export interface AskPanelOptions {
 /** The seams a test replaces. */
 export const askPanelSeams = {
   answer: (q: string): Promise<AskAnswer> => answerQuestion(q),
+  /** A connected instance that offers account invitations: the person's agent, with their permissions. */
+  accountInvites: (): boolean => orgAccountAgentInvitesEnabled(),
+  inviteAccountAgent: async (): Promise<void> => {
+    const dialog = await import('../org/document-agents.ts');
+    await dialog.openAgentInvites(null, () => true);
+  },
+  /** Anywhere else: paste-ready setup for the public server and the design system's AGENTS.md. */
   openConnectAgent: async (host: unknown): Promise<void> => {
     const sheet = await import('../lib/design-system/connect-agent-sheet.ts');
     await sheet.openConnectAgentSheet(host as Parameters<typeof sheet.openConnectAgentSheet>[0]);
@@ -137,7 +145,7 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
   root.classList.add('ask-panel');
   root.insertAdjacentHTML('beforeend', `
       <div class="ask-transcript" data-transcript aria-live="polite"></div>
-      <div class="ask-agent"><button type="button" class="btn btn-link ask-agent-open" data-agent-open>${icon('aiSpark', { size: 16 })}<span>${t('Connect an agent')}</span></button></div>
+      <div class="ask-agent"><button type="button" class="btn btn-link ask-agent-open" data-agent-open>${icon('aiSpark', { size: 16 })}<span>${t('Invite agent')}</span></button></div>
       <form class="ask-composer" data-composer>
         <input type="text" class="field-input ask-input" data-input autocomplete="off"
           aria-label="${esc(t('Your question'))}"
@@ -152,10 +160,13 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
   const formEl = root.querySelector<HTMLFormElement>('[data-composer]')!;
   const owned = [transcriptEl, root.querySelector<HTMLElement>('.ask-agent')!, formEl];
 
-  // The same sheet the Brand Studio opens: setup for the common MCP clients and the
-  // design system's AGENTS.md. Loaded on the press.
+  // On an instance that offers account invitations the button invites the person's
+  // own agent, with their permissions across the instance. Anywhere else it opens the
+  // sheet the Brand Studio opens: setup for the common MCP clients and AGENTS.md.
+  // Decided on the press, since signing in or out changes the answer.
   root.querySelector('[data-agent-open]')!.addEventListener('click', () => {
-    void askPanelSeams.openConnectAgent(host).catch(() => { /* the sheet reports its own failures */ });
+    const opening = askPanelSeams.accountInvites() ? askPanelSeams.inviteAccountAgent() : askPanelSeams.openConnectAgent(host);
+    void opening.catch(() => { /* each surface reports its own failures */ });
   });
 
   const benchOn = !!opts.bench;

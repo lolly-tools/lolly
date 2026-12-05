@@ -24,3 +24,14 @@ test('agent invite state gives revocation and expiry precedence over a stale con
   assert.equal(agentInviteState({ ...agent, expiresAt: 'bad' }, now), 'expired');
   assert.equal(agentInviteState({ ...agent, revokedAt: '2026-10-04T00:00:00Z' }, now), 'revoked');
 });
+
+test('an account invitation is announced separately and names its own MCP server', async () => {
+  const { orgAccountAgentInvitesEnabled, setAccountAgentAvailability } = await import('./document-agent-config.ts');
+  setAccountAgentAvailability(false, '/api/workspace/mcp'); assert.equal(orgAccountAgentInvitesEnabled(), false, 'a guest is not offered one');
+  setAccountAgentAvailability(true, undefined); assert.equal(orgAccountAgentInvitesEnabled(), false, 'an older instance never announces the path');
+  setAccountAgentAvailability(true, '/api/workspace/mcp'); assert.equal(orgAccountAgentInvitesEnabled(), true);
+  assert.equal(orgAgentInvitesEnabled(), false, 'document invitations keep their own answer');
+  setAccountAgentAvailability(false, null);
+  const endpoint = 'https://work.example/api/workspace/mcp', secret = `lwa_${'a'.repeat(43)}`;
+  assert.deepEqual(Object.keys(JSON.parse(agentConnection(endpoint, secret, endpoint, 'lolly_account')).mcpServers), ['lolly_account']);
+});
