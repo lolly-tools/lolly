@@ -870,6 +870,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     const folded = d === 'compact' || d === 'min' || d === 'phone';
     centre.hidden = folded;
     moreBtn.hidden = !folded;
+    searchBtn.hidden = d === 'min' || d === 'phone';
     shareBtn.hidden = d === 'min' || d === 'phone';
     presentMenuBtn.hidden = d === 'min' || d === 'phone';
     compactUndo.hidden = d !== 'phone';
@@ -892,6 +893,9 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
       { label: t('Undo'), glyph: GLYPH.undo, disabled: undoBtn.disabled, run: () => opts.history.undo() },
       { label: t('Redo'), glyph: GLYPH.redo, disabled: redoBtn.disabled, run: () => opts.history.redo() },
     ];
+    if (density === 'min') {
+      rows.unshift({ label: t('Search'), glyph: icon('search'), run: () => searchBtn.click() });
+    }
     if (density === 'phone') {
       rows.unshift(
         { label: t('Home'), glyph: icon('home'), run: () => root.querySelector<HTMLElement>('[data-back-pill]')?.click() },

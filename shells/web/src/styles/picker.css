@@ -1242,6 +1242,48 @@
     padding-right: var(--safe-right);
   }
 }
+
+/* Short-height / landscape phone pass: expand to full viewport, unstick optional filters
+   so scrolling exposes results immediately, and keep footer actions on one scrollable row. */
+@media (max-height: 520px) {
+  .asset-picker-dialog {
+    --picker-pad-block: var(--sp-2);
+    --picker-pad-inline: var(--sp-4);
+  }
+  .asset-picker-panel {
+    inset: 0;
+    border-radius: 0;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+  }
+  .asset-picker-header { padding-block: 6px; }
+  .asset-picker-tabs { padding-top: 2px; }
+  .asset-picker-tab { padding: 5px 10px 6px; }
+  .asset-picker-filters {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 var(--sp-2);
+    padding: 0 0 var(--sp-2);
+  }
+  .asset-picker-fitbar { margin: 0; }
+  .asset-picker-catbtn {
+    width: calc(28px * var(--a11y-fs));
+    height: calc(28px * var(--a11y-fs));
+  }
+  .asset-picker-footer {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: 6px;
+  }
+  .asset-picker-footer::-webkit-scrollbar { display: none; }
+  .asset-picker-footer > * { flex-shrink: 0; white-space: nowrap; }
+}
 @media (pointer: coarse) {
   /* Hover-revealed per-tile actions are invisible to touch - keep them softly
      present instead (the catalog's always-visible-dot rule). */

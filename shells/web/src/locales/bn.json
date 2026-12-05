@@ -11930,5 +11930,7 @@
   "Select multiple": "একাধিক নির্বাচন করুন",
   "Done selecting": "নির্বাচন সম্পন্ন",
   "Select multiple layers": "একাধিক স্তর নির্বাচন করুন",
-  "Done selecting layers": "স্তর নির্বাচন সম্পন্ন"
+  "Done selecting layers": "স্তর নির্বাচন সম্পন্ন",
+  "Breakdown of used storage": "ব্যবহৃত স্টোরেজের বিবরণ",
+  "What uses this {size}": "এই {size} কী ব্যবহার করছে"
 }

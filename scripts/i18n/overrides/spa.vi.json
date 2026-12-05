@@ -2069,5 +2069,7 @@
   "Select multiple": "Chọn nhiều mục",
   "Done selecting": "Xong phần chọn",
   "Select multiple layers": "Chọn nhiều lớp",
-  "Done selecting layers": "Xong phần chọn lớp"
+  "Done selecting layers": "Xong phần chọn lớp",
+  "Breakdown of used storage": "Chi tiết bộ nhớ đang dùng",
+  "What uses this {size}": "Những gì đang dùng {size} này"
 }

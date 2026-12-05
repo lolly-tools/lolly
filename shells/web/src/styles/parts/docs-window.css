@@ -23,7 +23,8 @@
 
   .docs-win.is-floating {
     position: fixed;
-    z-index: 9400;
+    /* Above bottom job/offline nudges (9490) so onboarding prompts never block the header controls. */
+    z-index: 9520;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }

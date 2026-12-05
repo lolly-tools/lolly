@@ -2332,5 +2332,7 @@
   "Select multiple": "Zaznacz wiele",
   "Done selecting": "Zakończ zaznaczanie",
   "Select multiple layers": "Zaznacz wiele warstw",
-  "Done selecting layers": "Zakończ zaznaczanie warstw"
+  "Done selecting layers": "Zakończ zaznaczanie warstw",
+  "Breakdown of used storage": "Podział zajętego miejsca",
+  "What uses this {size}": "Co zajmuje te {size}"
 }

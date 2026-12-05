@@ -11930,5 +11930,7 @@
   "Select multiple": "कई चुनें",
   "Done selecting": "चयन पूरा हुआ",
   "Select multiple layers": "कई परतें चुनें",
-  "Done selecting layers": "परत चयन पूरा हुआ"
+  "Done selecting layers": "परत चयन पूरा हुआ",
+  "Breakdown of used storage": "उपयोग किए गए स्टोरेज का विवरण",
+  "What uses this {size}": "यह {size} कहाँ उपयोग हो रहा है"
 }

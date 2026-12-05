@@ -335,16 +335,17 @@
 /* ── Projects (.projects-grid) ─────────────────────────────────────────────── */
 
 /* Grid at Compact: what Assets' Compact does, a 140px card on the card-size scale with
-   the tight gap; two phone columns become three. */
-.projects-grid[data-browse-density="compact"]:not(.projects-list),
-.projects-grid[data-browse-density="compact"][data-card-size]:not(.projects-list) {
+   the tight gap; two phone columns become three. Scoped strictly to Grid (no [data-browse-layout])
+   so Card + Compact keeps full horizontal card tracks and readable titles. */
+.projects-grid[data-browse-density="compact"]:not(.projects-list, [data-browse-layout]),
+.projects-grid[data-browse-density="compact"][data-card-size]:not(.projects-list, [data-browse-layout]) {
   grid-template-columns: repeat(auto-fill, calc(140px * var(--card-scale, 1)));
   gap: var(--grid-gap-tight);
 }
-.projects-grid[data-browse-density="compact"]:not(.projects-list) .tile-meta { padding: var(--sp-3) var(--sp-4); }
+.projects-grid[data-browse-density="compact"]:not(.projects-list, [data-browse-layout]) .tile-meta { padding: var(--sp-3) var(--sp-4); }
 @media (max-width: 560px) {
-  .projects-grid[data-browse-density="compact"]:not(.projects-list),
-  .projects-grid[data-browse-density="compact"][data-card-size]:not(.projects-list) {
+  .projects-grid[data-browse-density="compact"]:not(.projects-list, [data-browse-layout]),
+  .projects-grid[data-browse-density="compact"][data-card-size]:not(.projects-list, [data-browse-layout]) {
     grid-template-columns: repeat(clamp(1, 3 + var(--card-shift, 0), 4), minmax(0, 1fr));
   }
 }
@@ -403,6 +404,12 @@
 .projects-grid:not(.projects-list) .projects-listhead { display: none; }
 .projects-grid[data-browse-layout] > .folder-tile--create[data-create],
 .projects-grid[data-browse-layout] > .projects-sec-label { display: none; }
+.projects-grid[data-browse-layout="card"][data-browse-density="compact"] {
+  --browse-pad-block: var(--sp-2);
+  --browse-pad-inline: var(--sp-3);
+  --browse-thumb-w: calc(64px * var(--a11y-fs));
+  --browse-thumb-h: calc(48px * var(--a11y-fs));
+}
 .projects-grid.projects-list[data-browse-density="compact"] { --list-chip: calc(40px * var(--a11y-fs)); }
 .projects-grid.projects-list[data-browse-density="compact"] .tile-primary { padding-block: var(--sp-1); }
 .projects-grid.projects-list[data-browse-density="compact"] .tile-cover { height: calc(30px * var(--a11y-fs)); }

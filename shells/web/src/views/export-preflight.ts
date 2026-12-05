@@ -216,6 +216,7 @@ export function preflightView(report: PreflightReport | null | undefined, ctx: P
   // carry, so this can never accidentally swallow a different measurement.
   const consumed = new Set<Count>([trim, bleedArea, pages].filter(Boolean) as Count[]);
 
+  const TONE_ORDER: Record<PreflightTone, number> = { error: 0, warn: 1, note: 2, gap: 3 };
   const rows: PreflightRow[] = findings
     .filter(f => !(f.count && consumed.has(f.count)))
     .map(f => ({
@@ -226,6 +227,7 @@ export function preflightView(report: PreflightReport | null | undefined, ctx: P
       text: messageFor(f),
     }));
   rows.push(...additionalRows);
+  rows.sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]);
 
   // The summary carries the VERDICT only; the numbers live in the body. Keeping
   // counts out of the header stops it reflowing on every keystroke, and halves

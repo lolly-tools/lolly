@@ -2242,5 +2242,7 @@
   "Select multiple": "Birden fazla seç",
   "Done selecting": "Seçimi bitir",
   "Select multiple layers": "Birden fazla katman seç",
-  "Done selecting layers": "Katman seçimini bitir"
+  "Done selecting layers": "Katman seçimini bitir",
+  "Breakdown of used storage": "Kullanılan depolama dağılımı",
+  "What uses this {size}": "Bu {size} alanı neyin kullandığı"
 }

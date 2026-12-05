@@ -1008,6 +1008,26 @@ html[data-a11y-motion="reduce"] .cat-crop-img { transition: none; }
 @media (max-width: 640px) {
   .catalog[data-browse-layout="list"] { --asset-list-cols: minmax(0, 1fr) 5rem; }
   .catalog[data-browse-layout="list"] :is(.cat-tile-detail--size, .cat-tile-detail--modified, .cat-listhead-size, .cat-listhead-modified) { display: none; }
+  /* Override .is-compact's desktop nowrap so 11 upload verbs wrap cleanly inside the phone viewport. */
+  .catalog :is(.cat-bulkbar, .cat-swatchbar) {
+    box-sizing: border-box;
+    width: min(94vw, 420px);
+    max-width: calc(100vw - 16px);
+    padding: 10px 12px;
+    gap: var(--sp-2);
+  }
+  .catalog :is(.cat-bulkbar-count, .cat-swatchbar-count) { flex: 1 1 auto; text-align: start; }
+  .catalog :is(.cat-bulkbar-clear, .cat-swatchbar-clear) { order: 1; }
+  .catalog :is(.cat-bulkbar-actions, .cat-swatchbar-actions),
+  .catalog :is(.cat-bulkbar.is-compact .cat-bulkbar-actions, .cat-swatchbar.is-compact .cat-swatchbar-actions) {
+    order: 2;
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-2);
+  }
 }
 
  /* @layer chrome */

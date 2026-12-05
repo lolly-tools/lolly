@@ -2332,5 +2332,7 @@
   "Select multiple": "Вибрати кілька",
   "Done selecting": "Завершити вибір",
   "Select multiple layers": "Вибрати кілька шарів",
-  "Done selecting layers": "Завершити вибір шарів"
+  "Done selecting layers": "Завершити вибір шарів",
+  "Breakdown of used storage": "Розподіл зайнятого сховища",
+  "What uses this {size}": "Що займає ці {size}"
 }
