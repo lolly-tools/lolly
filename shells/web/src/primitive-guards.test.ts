@@ -716,8 +716,9 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // brand mark, and the top-right profile link + lib/icons markup - no free text)
   // and the transcript re-render. The
   // transcript interpolates: the user's own question (escape()d), each answer's
-  // section HTML (render-md.ts, which escapes everything then re-admits a fixed
-  // subset), citation text + hrefs (escape()d), related-record labels/anchors
+  // section HTML (doc-section.ts sanitises published sections with DOMPurify and
+  // local media/link checks; render-md.ts escapes the fallback), citation text +
+  // hrefs (escape()d), related-record labels/anchors
   // (escape()d), and provider hit titles/subtitles (escape()d) + their
   // lib/icons icon() markup per the SearchHit contract. No raw docs/user text
   // reaches a sink unescaped.
