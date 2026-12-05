@@ -11881,5 +11881,9 @@
   "Gradient text": "그라디언트 텍스트",
   "Align and arrange": "정렬 및 배치",
   "Select more": "추가 선택",
-  "Points": "포인트"
+  "Points": "포인트",
+  "Select multiple": "여러 항목 선택",
+  "Done selecting": "선택 완료",
+  "Select multiple layers": "여러 레이어 선택",
+  "Done selecting layers": "레이어 선택 완료"
 }

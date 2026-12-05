@@ -11881,5 +11881,9 @@
   "Gradient text": "グラデーションテキスト",
   "Align and arrange": "整列と配置",
   "Select more": "さらに選択",
-  "Points": "ポイント"
+  "Points": "ポイント",
+  "Select multiple": "複数選択",
+  "Done selecting": "選択を完了",
+  "Select multiple layers": "複数のレイヤーを選択",
+  "Done selecting layers": "レイヤーの選択を完了"
 }

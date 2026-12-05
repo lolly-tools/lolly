@@ -11881,5 +11881,9 @@
   "Gradient text": "漸層文字",
   "Align and arrange": "對齊與排列",
   "Select more": "選取更多",
-  "Points": "節點"
+  "Points": "節點",
+  "Select multiple": "多選",
+  "Done selecting": "完成選取",
+  "Select multiple layers": "選取多個圖層",
+  "Done selecting layers": "完成圖層選取"
 }

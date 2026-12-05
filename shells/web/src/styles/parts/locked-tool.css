@@ -10,13 +10,9 @@
   .is-locked-tool .sidebar-body { padding-top: 12px; }
   .is-locked-tool .fullscreen-toggle-float { display: none; }
   .is-locked-tool [data-public-input]:not([data-public-input=""]) { cursor: pointer; }
-  .is-locked-tool:not(.locked-inputs-open) [data-public-input]:not([data-public-input=""]) {
-    outline: 1.5px solid color-mix(in oklab, var(--ui-color-action-primary) 40%, transparent);
-    outline-offset: 3px;
-  }
-  @media (pointer: coarse) {
-    .is-locked-tool [data-public-input]:not([data-public-input=""]) {
-      outline: 1.5px solid color-mix(in oklab, var(--ui-color-action-primary) 55%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .is-locked-tool:not(.locked-inputs-open) [data-public-input]:not([data-public-input=""]):hover {
+      outline: 1.5px solid color-mix(in oklab, var(--ui-color-action-primary) 50%, transparent);
       outline-offset: 3px;
     }
   }

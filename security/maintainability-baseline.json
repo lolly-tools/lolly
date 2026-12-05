@@ -91,22 +91,22 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/design-navigator.ts": {
-      "lines": 1510,
-      "largestFunctionLines": 1683,
+      "lines": 1520,
+      "largestFunctionLines": 1681,
       "importFanIn": 1,
       "importFanOut": 13,
       "typeEscapes": 0
     },
     "shells/web/src/views/free-canvas/gestures.ts": {
-      "lines": 1745,
+      "lines": 1751,
       "largestFunctionLines": 491,
       "importFanIn": 1,
       "importFanOut": 12,
       "typeEscapes": 1
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1813,
-      "largestFunctionLines": 1683,
+      "lines": 1820,
+      "largestFunctionLines": 1682,
       "importFanIn": 1,
       "importFanOut": 78,
       "typeEscapes": 8
@@ -133,8 +133,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
-      "lines": 2004,
-      "largestFunctionLines": 2652,
+      "lines": 2001,
+      "largestFunctionLines": 2647,
       "importFanIn": 1,
       "importFanOut": 64,
       "typeEscapes": 8

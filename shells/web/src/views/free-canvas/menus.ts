@@ -968,6 +968,9 @@ export function openContextMenu(fc: FcCtx, clientX: number, clientY: number): vo
       danger: true,
     },
     { sep: true },
+    ...(isCoarsePointer() && has
+      ? [{ label: fc.multiTapMode ? t('Done selecting') : t('Select multiple'), icon: icon(SVG.add), run: () => { fc.multiTapMode = !fc.multiTapMode; fc.ctxSelKey = ''; fc.chromeSync.renderChrome(); } } as PopItem]
+      : []),
     ...(fc.storyText?.available() && fc.selection.size === 1 && fc.select.getBoxes().some(box => box[cfg.idField] === [...fc.selection][0] && box[cfg.textField] && !box[fc.cv.textStoryField!])
       ? [{ label: t('Upgrade text'), icon: icon(SVG.pencil), run: () => { void fc.storyText.upgrade([...fc.selection][0]!); } }]
       : []),

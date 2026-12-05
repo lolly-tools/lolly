@@ -2238,5 +2238,9 @@
   "Gradient text": "Geçişli metin",
   "Align and arrange": "Hizala ve düzenle",
   "Select more": "Daha fazla seç",
-  "Points": "Noktalar"
+  "Points": "Noktalar",
+  "Select multiple": "Birden fazla seç",
+  "Done selecting": "Seçimi bitir",
+  "Select multiple layers": "Birden fazla katman seç",
+  "Done selecting layers": "Katman seçimini bitir"
 }

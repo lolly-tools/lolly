@@ -63,6 +63,7 @@ export function endGesture(fc: FcCtx, committed = false): void {
   fc.gestureKeysOff = null;
   const { rubber, stageEl } = fc;
   document.body.classList.remove('fc-manipulating');
+  delete stageEl.dataset.fcDragging;
   fc.gesture = null;
   rubber.hidden = true;
   // The camera HUD and its mode cursor die WITH the gesture, whichever way it ended -
@@ -311,13 +312,16 @@ function fireTouchHold(fc: FcCtx, pointerId: number): void {
   fc.zones?.dropPress?.();
   if (fc.gesture) cancelGesture(fc);
   if (!fc.penEdit) {
-    const nat = fc.stage.clientToNative(p.cx, p.cy);
-    const boxes = fc.select.getBoxes();
-    const hit = fc.select.selectHit(boxes, nat.x, nat.y);
+    const nat = fc.stage.clientToNative(p.cx, p.cy), boxes = fc.select.getBoxes(), hit = fc.select.selectHit(boxes, nat.x, nat.y);
     if (hit >= 0 && !fc.selection.has(fc.select.idOf(boxes[hit], hit))) {
+      if (fc.selection.size > 0 && !isFrameRow(fc, boxes[hit])) {
+        for (const id of fc.select.selectionForHit(boxes, hit, false)) fc.selection.add(id);
+        fc.multiTapMode = true; fc.ctxSelKey = null; fc.chromeSync.renderChrome();
+        state.holdConsumedId = pointerId; state.lastTap = null; installHoldLiftSwallow(fc, state, pointerId);
+        return;
+      }
       fc.selection = new Set(fc.select.selectionForHit(boxes, hit, false));
-      fc.ctxSelKey = null;
-      fc.chromeSync.renderChrome();
+      fc.ctxSelKey = null; fc.chromeSync.renderChrome();
     }
   }
   fc.menus.contextMenuAt(p.cx, p.cy, false);
@@ -1134,11 +1138,13 @@ export function applyGestureMove(fc: FcCtx, e: GesturePointer): void {
   }
   if (!canvasGestureReady(fc, e)) return;
   if (fc.opts?.canEdit?.() === false && fc.gesture.type !== 'marquee') { cancelGesture(fc); return; }
+  if ((fc.gesture.type === 'move' || fc.gesture.type === 'resize' || fc.gesture.type === 'rotate' || fc.gesture.type === 'gscale' || fc.gesture.type === 'grotate' || fc.gesture.type === 'pinch')
+    && (!fc.gesture.startClient || Math.hypot(e.clientX - fc.gesture.startClient.x, e.clientY - fc.gesture.startClient.y) > 4)) {
+    fc.stageEl.dataset.fcDragging = '1';
+  }
   const nat = fc.stage.clientToNative(e.clientX, e.clientY);
-  const dxN =
-    nat.x - (fc.gesture.origin?.x ?? fc.stage.clientToNative(fc.gesture.startClient.x, fc.gesture.startClient.y).x);
-  const dyN =
-    nat.y - (fc.gesture.origin?.y ?? fc.stage.clientToNative(fc.gesture.startClient.x, fc.gesture.startClient.y).y);
+  const dxN = nat.x - (fc.gesture.origin?.x ?? fc.stage.clientToNative(fc.gesture.startClient.x, fc.gesture.startClient.y).x);
+  const dyN = nat.y - (fc.gesture.origin?.y ?? fc.stage.clientToNative(fc.gesture.startClient.x, fc.gesture.startClient.y).y);
 
   if (fc.gesture.type === 'marquee' || fc.gesture.type === 'penmarquee') {
     drawRubber(fc, fc.gesture.origin, nat);

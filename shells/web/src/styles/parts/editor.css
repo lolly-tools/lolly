@@ -112,6 +112,14 @@ html:has(.tool-view.is-chrome-hidden) {
 html:has(.tool-view.is-chrome-hidden) .edge-dock,
 html:has(.tool-view.is-chrome-hidden) .edge-dock-drop { display: none !important; }
 
+/* Auto-ghost floating chrome while an active move, resize, rotate or pinch transform is in
+   flight so handles and action bars never obscure live artwork or alignment guides. */
+.tool-stage[data-fc-dragging="1"] :is(.fc-ctxbar, .fc-handle, .fc-rot-stem, .stage-nav--editor) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ui-motion-feedback);
+}
+
 /* Floating tool palette - a detached, DRAGGABLE rail rather than a full-height
    slab, always visible (it auto-hid at rest until 2026-08-28; the hover reveal
    annoyed more than it calmed, and it kept the rail out of every capture). At

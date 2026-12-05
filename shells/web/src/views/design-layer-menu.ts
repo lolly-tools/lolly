@@ -6,20 +6,97 @@ import { designHierarchyDescendants, designHierarchyIndex, reparentDesignHierarc
 import { mountBodyPopover } from '../components/body-popover.ts';
 import { tRaw as t } from '../i18n.ts';
 
+export interface DesignLayerMenuOpts {
+  row: HTMLElement;
+  anchor?: HTMLElement;
+  id: string;
+  model: ModelPort;
+  pages?: DesignPage[];
+  canEdit(): boolean;
+  rename(): void;
+  remove?(): void;
+  hidden?: boolean;
+  locked?: boolean;
+  toggleHidden?(): void;
+  toggleLocked?(): void;
+  multiSelect?: boolean;
+  toggleMultiSelect?(): void;
+}
+
+/**
+ * Touch press-and-hold on a layer row: a brief stationary hold arms direct drag-reorder
+ * when the finger moves, while continuing to hold without moving opens the layer menu.
+ * Quick vertical swipes cancel immediately so scrolling the list stays effortless.
+ */
+export function wireLayerTouchHold(opts: {
+  row: HTMLElement;
+  canReorder: boolean;
+  onStartDrag(ev: PointerEvent): void;
+  onOpenMenu(): void;
+  onSuppressClick(): void;
+}): void {
+  const doc = opts.row.ownerDocument;
+  opts.row.addEventListener('pointerdown', (ev: Event) => {
+    const pe = ev as PointerEvent;
+    if (pe.pointerType !== 'touch' || pe.isPrimary === false) return;
+    const x0 = pe.clientX, y0 = pe.clientY, pid = pe.pointerId;
+    let holdArmed = false;
+    let dragTimer: ReturnType<typeof setTimeout> | undefined;
+    let menuTimer: ReturnType<typeof setTimeout> | undefined;
+    const stop = (): void => {
+      clearTimeout(dragTimer);
+      clearTimeout(menuTimer);
+      opts.row.classList.remove('is-touch-held');
+      doc.removeEventListener('pointermove', onMove, true);
+      doc.removeEventListener('pointerup', stop, true);
+      doc.removeEventListener('pointercancel', stop, true);
+    };
+    const onMove = (me: Event): void => {
+      const m = me as PointerEvent;
+      if (m.pointerId !== undefined && pid !== undefined && m.pointerId !== pid) return;
+      const dist = Math.hypot(m.clientX - x0, m.clientY - y0);
+      if (!holdArmed) {
+        if (dist > 8) stop();
+        return;
+      }
+      if (dist > 5 && opts.canReorder) {
+        stop();
+        m.preventDefault();
+        opts.onStartDrag(m);
+      }
+    };
+    if (opts.canReorder) {
+      dragTimer = setTimeout(() => {
+        holdArmed = true;
+        opts.row.classList.add('is-touch-held');
+      }, 210);
+    }
+    menuTimer = setTimeout(() => {
+      stop();
+      opts.onSuppressClick();
+      opts.onOpenMenu();
+    }, 430);
+    doc.addEventListener('pointermove', onMove, true);
+    doc.addEventListener('pointerup', stop, true);
+    doc.addEventListener('pointercancel', stop, true);
+  });
+}
+
 /**
  * The layer's actions. `anchor` is the control that opened it - the row for a right-click
  * or a key, the row's actions button for a press - and `remove` is absent on a host that
  * cannot delete, which then offers no Delete rather than one that does nothing.
  */
-export function openDesignLayerMenu(opts: { row: HTMLElement; anchor?: HTMLElement; id: string; model: ModelPort; pages?: DesignPage[]; canEdit(): boolean; rename(): void; remove?(): void }) {
+export function openDesignLayerMenu(opts: DesignLayerMenuOpts) {
   const doc = opts.row.ownerDocument;
   const popover = mountBodyPopover(opts.anchor ?? opts.row, (el, pop) => {
     const boxes = opts.model.getBoxes(), pages = opts.pages;
     const index = designHierarchyIndex(boxes, pages), box = index.byId.get(opts.id);
     const subtree = designHierarchyDescendants(index, new Set([opts.id])), page = index.pageById.get(opts.id);
-    const action = (label: string, run: () => void): void => {
+    const action = (label: string, run: () => void, allowReadOnly = false): void => {
       const button = doc.createElement('button'); button.type = 'button'; button.className = 'fc-nav-menu-item'; button.textContent = label;
-      button.setAttribute('role', 'menuitem'); button.disabled = !opts.canEdit(); button.onclick = () => { if (opts.canEdit()) run(); }; el.append(button);
+      const ok = allowReadOnly || opts.canEdit();
+      button.setAttribute('role', 'menuitem'); button.disabled = !ok; button.onclick = () => { if (ok) run(); }; el.append(button);
     };
     const move = (parent: string): void => {
       if (!opts.canEdit()) return;
@@ -28,6 +105,9 @@ export function openDesignLayerMenu(opts: { row: HTMLElement; anchor?: HTMLEleme
       pop.close(); opts.model.commit(next, undefined, t('Move layer'));
     };
     action(t('Rename layer'), () => { pop.close(); opts.rename(); });
+    if (opts.toggleMultiSelect) action(opts.multiSelect ? t('Done selecting layers') : t('Select multiple'), () => { pop.close(); opts.toggleMultiSelect!(); }, true);
+    if (opts.toggleHidden) action(opts.hidden ? t('Show layer') : t('Hide layer'), () => { pop.close(); opts.toggleHidden!(); });
+    if (opts.toggleLocked) action(opts.locked ? t('Unlock layer') : t('Lock layer'), () => { pop.close(); opts.toggleLocked!(); });
     if (box?.kind === 'group') action(t('Select group contents'), () => { pop.close(); opts.row.dispatchEvent(new CustomEvent('design-enter-group', { bubbles: true, detail: opts.id })); });
     if (index.parent.has(opts.id)) action(t('Move outside group'), () => move(index.parent.get(index.parent.get(opts.id)!) || ''));
     const candidates = [...index.byId.values()].filter(candidate => !subtree.has(String(candidate.id)) && index.pageById.get(String(candidate.id)) === page

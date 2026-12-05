@@ -94,8 +94,15 @@ export function mountLockedTool(opts: { view: HTMLElement; canvas: HTMLElement; 
       event.preventDefault(); event.stopPropagation(); setOpen(false, true);
     }
   };
+  let welcomed = false;
+  const welcomePulse = (): void => {
+    if (welcomed || !onCanvas || view.classList.contains('locked-inputs-open')) return;
+    if (!canvas.querySelector('[data-public-input]:not([data-public-input=""])')) return;
+    welcomed = true;
+    pulseInputs();
+  };
   trigger.addEventListener('click', toggle); canvas.addEventListener('click', click); view.addEventListener('keydown', key);
-  const measure = (): void => { const at=canvas.lastElementChild; void checkTextLayout(canvas, opts.host.text).then(result => { if (!canvas.isConnected || at!==canvas.lastElementChild) return; const sizes=[...canvas.querySelectorAll<HTMLElement>('[data-effective-size]')].filter(el=>Number(el.dataset.effectiveSize)<Number(el.dataset.requestedSize)-.1).map(el=>`${policy.inputs.find(f=>f.input.id===el.dataset.publicInput)?.input.label || t('Text')}: ${Number(el.dataset.requestedSize).toFixed(0)} → ${Number(el.dataset.effectiveSize).toFixed(1)} px`);feedback.textContent=result.ok?sizes.join(' · '):result.issues[0]!; }).catch(err => { if (canvas.isConnected) announce(String(err.message)); }); };
+  const measure = (): void => { welcomePulse(); const at=canvas.lastElementChild; void checkTextLayout(canvas, opts.host.text).then(result => { if (!canvas.isConnected || at!==canvas.lastElementChild) return; const sizes=[...canvas.querySelectorAll<HTMLElement>('[data-effective-size]')].filter(el=>Number(el.dataset.effectiveSize)<Number(el.dataset.requestedSize)-.1).map(el=>`${policy.inputs.find(f=>f.input.id===el.dataset.publicInput)?.input.label || t('Text')}: ${Number(el.dataset.requestedSize).toFixed(0)} → ${Number(el.dataset.effectiveSize).toFixed(1)} px`);feedback.textContent=result.ok?sizes.join(' · '):result.issues[0]!; }).catch(err => { if (canvas.isConnected) announce(String(err.message)); }); };
   const observer = new MutationObserver(measure);
   observer.observe(canvas, { childList: true, subtree: true });
   measure();

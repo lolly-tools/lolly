@@ -7,9 +7,12 @@ import type { FeaturedRowHandle } from '../components/featured-row.ts';
 
 interface ProjectMenuDeps extends Pick<TileContextMenuOptions, 'host' | 'bulkHtml' | 'backgroundHtml' | 'onAction'> {
   selected: { size: number; has(ref: string): boolean };
+  onSelect?(ref: string, tile: HTMLElement | null): void;
   strip(): FeaturedRowHandle | null;
   singleHtml(kind: string, ref: string): string;
 }
+
+const CHECK_ICON = icon('check', { strokeWidth: 1.9 });
 
 export function wireProjectContextMenu(d: ProjectMenuDeps): TileContextMenuHandle {
   return wireTileContextMenu({
@@ -22,14 +25,24 @@ export function wireProjectContextMenu(d: ProjectMenuDeps): TileContextMenuHandl
       return tile?.closest('[data-fav-strip]') ? tile : null;
     },
     isBulkTarget: (ref, tile) => !tile.closest('[data-fav-strip]') && d.selected.size > 1 && d.selected.has(ref),
-    singleHtml: (tgt) => tgt.tile?.closest('[data-fav-strip]')
-      ? menuItemHtml('fav', icon('star'), t('Unfavourite')) + menuItemHtml('share', icon('share'), t('Share'))
-      : d.singleHtml(tgt.data ?? tgt.tile?.dataset.kind ?? 'session', tgt.ref),
+    singleHtml: (tgt) => {
+      if (tgt.tile?.closest('[data-fav-strip]')) {
+        return menuItemHtml('fav', icon('star'), t('Unfavourite')) + menuItemHtml('share', icon('share'), t('Share'));
+      }
+      const kind = tgt.data ?? tgt.tile?.dataset.kind ?? 'session';
+      const body = d.singleHtml(kind, tgt.ref);
+      if (!d.onSelect || kind === 'template' || !tgt.tile) return body;
+      const sel = menuItemHtml('select', CHECK_ICON, d.selected.has(tgt.ref) ? t('Deselect') : t('Select'));
+      return sel + body;
+    },
     bulkHtml: d.bulkHtml,
     // #view is reused by Design and other routes. Only a mounted Projects grid
     // can offer folder actions, even if an outgoing listener has not torn down.
     backgroundHtml: () => d.host.querySelector('.projects') ? d.backgroundHtml?.() ?? '' : '',
-    onAction: d.onAction,
+    onAction: (act, tgt, kind) => {
+      if (act === 'select' && tgt && d.onSelect) { d.onSelect(tgt.ref, tgt.tile); return; }
+      d.onAction(act, tgt, kind);
+    },
     className: 'folder-menu projects-menu',
   });
 }

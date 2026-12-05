@@ -45,7 +45,7 @@ interface Harness {
   cleared: number;
 }
 
-function harness(opts?: { keyboard?: TileKeyboardAdapter; owns?: (el: Element) => boolean }): Harness {
+function harness(opts?: { keyboard?: TileKeyboardAdapter; owns?: (el: Element) => boolean; fine?: boolean }): Harness {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
   const w = dom.window;
   // The module reads these off the globals (it's written for a browser, not injected).
@@ -53,7 +53,8 @@ function harness(opts?: { keyboard?: TileKeyboardAdapter; owns?: (el: Element) =
   (globalThis as Record<string, unknown>).document = w.document;
   (globalThis as Record<string, unknown>).HTMLElement = w.HTMLElement;
   // Fine pointer - the marquee is desktop-only, so without this it never wires at all.
-  (w as unknown as { matchMedia: unknown }).matchMedia = () => ({ matches: true });
+  const isFine = opts?.fine ?? true;
+  (w as unknown as { matchMedia: unknown }).matchMedia = () => ({ matches: isFine });
 
   const doc = w.document;
   const host = doc.createElement('div');            // stands in for viewEl (the persistent mount)
@@ -560,4 +561,23 @@ test('the owning instance still answers Cmd/Ctrl+A', () => {
   const w = doc.defaultView!;
   doc.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'a', metaKey: true, bubbles: true, cancelable: true }));
   assert.deepEqual(got(h), ['a', 'b', 'c', 'd']);
+});
+
+test('coarse pointer: card taps open normally at rest, and toggle selection once active', () => {
+  const h = harness({ fine: false });
+  const w = h.host.ownerDocument.defaultView!;
+  const restTap = new w.MouseEvent('click', { bubbles: true, cancelable: true });
+  h.tileEl('a').dispatchEvent(restTap);
+  assert.equal(restTap.defaultPrevented, false, 'resting tap lets the card open');
+  assert.deepEqual(got(h), []);
+
+  h.clickDot('a');
+  const addTap = new w.MouseEvent('click', { bubbles: true, cancelable: true });
+  h.tileEl('b').dispatchEvent(addTap);
+  assert.equal(addTap.defaultPrevented, true, 'tap while selecting toggles membership');
+  assert.deepEqual(got(h), ['a', 'b']);
+
+  const removeTap = new w.MouseEvent('click', { bubbles: true, cancelable: true });
+  h.tileEl('a').dispatchEvent(removeTap);
+  assert.deepEqual(got(h), ['b']);
 });

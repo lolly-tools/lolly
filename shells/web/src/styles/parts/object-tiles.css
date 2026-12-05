@@ -86,9 +86,10 @@
 .cat-tile-sub,
 .tile-sub { font-size: var(--fs-sm); color: var(--ui-color-text-muted); }
 
-/* Selection is a sibling button, above the card's open target. All views reveal
-   it on hover, keyboard focus, touch, or while a selection is active. The inset is
-   logical, so the dot sits at the inline start and mirrors in a right-to-left page. */
+/* Selection is a sibling button, above the card's open target. Fine pointers
+   reveal the dot on hover or keyboard focus; touch reveals it once a long-press
+   starts a selection, keeping resting mobile cards free of permanent badges.
+   The inset is logical, so the dot sits at the inline start and mirrors in RTL. */
 .tile-check,
 .cat-check {
   position: absolute; inset-inline-start: 6px; z-index: 3;
@@ -103,8 +104,11 @@
 :is(.tile-check, .cat-check) svg {
   display: block; width: var(--fs-md); height: var(--fs-md);
 }
-:is(.gtile, .folder-tile, .cat-tile):is(:hover, :focus-within, .is-selected) :is(.tile-check, .cat-check),
-:is(.gallery, .projects, .catalog).has-selection :is(.tile-check, .cat-check) { opacity: 1; }
+:is(.gtile, .folder-tile, .cat-tile):is(:focus-within, .is-selected) :is(.tile-check, .cat-check),
+:is(.gallery, .projects, .catalog, .app-history, .team-project-content, .cl-object-context).has-selection :is(.tile-check, .cat-check) { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.gtile, .folder-tile, .cat-tile):hover :is(.tile-check, .cat-check) { opacity: 1; }
+}
 :is(.tile-check, .cat-check)[aria-pressed="true"] {
   opacity: 1; background: var(--ui-color-action-primary);
   border-color: var(--ui-color-action-primary); color: #fff;
@@ -114,8 +118,13 @@
 }
 @media (pointer: coarse) {
   .tile-check, .cat-check {
-    opacity: 1; background: #0009;
+    opacity: 0; pointer-events: none; background: #0009;
     -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  :is(.gtile, .folder-tile, .cat-tile):is(:focus-within, .is-selected) :is(.tile-check, .cat-check),
+  :is(.gallery, .projects, .catalog, .app-history, .team-project-content, .cl-object-context).has-selection :is(.tile-check, .cat-check),
+  :is(.tile-check, .cat-check)[aria-pressed="true"] {
+    opacity: 1; pointer-events: auto;
   }
   :is(.tile-check, .cat-check)::after {
     content: ''; position: absolute; inset: calc((28px - 100%) / -2);

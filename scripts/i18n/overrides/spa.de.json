@@ -2111,5 +2111,9 @@
   "Gradient text": "Text mit Verlauf",
   "Align and arrange": "Ausrichten und anordnen",
   "Select more": "Weitere auswählen",
-  "Points": "Punkte"
+  "Points": "Punkte",
+  "Select multiple": "Mehrere auswählen",
+  "Done selecting": "Auswahl beenden",
+  "Select multiple layers": "Mehrere Ebenen auswählen",
+  "Done selecting layers": "Ebenenauswahl beenden"
 }

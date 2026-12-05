@@ -11971,5 +11971,9 @@
   "Gradient text": "Texte en dégradé",
   "Align and arrange": "Aligner et organiser",
   "Select more": "Sélectionner plus",
-  "Points": "Points"
+  "Points": "Points",
+  "Select multiple": "Sélection multiple",
+  "Done selecting": "Terminer la sélection",
+  "Select multiple layers": "Sélectionner plusieurs calques",
+  "Done selecting layers": "Terminer la sélection des calques"
 }

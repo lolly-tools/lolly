@@ -698,12 +698,20 @@ button.fc-nav-chip:focus-visible { outline: 2px solid var(--ui-color-focus-ring)
   .fc-nav-row-menu,
   .fc-nav-dot-btn { min-width: 44px; min-height: 44px; }
   .fc-nav--strip .fc-nav-row { min-width: 88px; min-height: 74px; }
-  .fc-nav-select-toggle { min-height: 44px; }
+  .fc-nav-select-toggle { display: none; min-height: 36px; }
+  .fc-nav-layers:is(.is-multi-select, .is-multi-active) .fc-nav-select-toggle { display: inline-flex; }
   .fc-nav-layer { min-height: 44px; }
-  .fc-nav-layer-grip { min-width: 44px; min-height: 44px; opacity: 0.72; }
-  .fc-nav-layer-btn { min-width: 40px; min-height: 44px; opacity: 0.58; }
-  .fc-nav-layer-item:has(.fc-nav-layer.is-active) .fc-nav-layer-btn { opacity: 0.78; }
+  .fc-nav-layer.is-touch-held { background: var(--ui-color-selection-surface); }
+  .fc-nav-layer-grip { display: none; }
+  .fc-nav-layer-item > :is(.fc-nav-layer-btn:not(.is-on):not([data-nav-verb]), .fc-nav-row-menu) {
+    width: 0; min-width: 0; padding: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  }
+  .fc-nav-layer-item:has(.fc-nav-layer.is-active) > :is(.fc-nav-layer-btn, .fc-nav-row-menu),
+  .fc-nav-layer-item > .fc-nav-row-menu[aria-expanded="true"] {
+    width: auto; min-width: 38px; min-height: 44px; overflow: visible; opacity: 0.84; pointer-events: auto;
+  }
   .fc-nav-layer-btn.is-on { opacity: 1; }
+  .fc-nav-layer-item > .fc-nav-layer-btn.is-on { min-width: 36px; min-height: 44px; pointer-events: auto; }
   .fc-nav-layer-list.is-windowed > .fc-nav-layer-item { height: 44px; }
 }
 

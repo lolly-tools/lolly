@@ -309,6 +309,26 @@ export function wireTileSelect(adapter: TileSelectAdapter): TileSelect {
 
     a.host.addEventListener('mousedown', onDown);
     releaseHost = () => a.host.removeEventListener('mousedown', onDown);
+  } else {
+    // Touch / coarse pointers: once a long-press starts a selection, tapping any
+    // card body toggles it in or out of the selection without navigating away.
+    const onCoarseClick = (e: MouseEvent): void => {
+      if (a.current().size === 0) return;
+      const el = e.target as HTMLElement | null;
+      if (!el || (a.owns && !a.owns(el))) return;
+      if (el.closest('[data-select], .tile-menu-btn, [data-menu], [data-bulk], .gallery-bulkbar, .folder-bulkbar, .cat-bulkbar, .team-bulkbar, dialog, .folder-menu, [role="menu"]')) return;
+      const tile = a.tiles().find(t2 => t2.contains(el));
+      if (!tile) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const ref = a.refOf(tile);
+      const next = new Set(a.current());
+      if (next.has(ref)) next.delete(ref); else next.add(ref);
+      a.setRefs(next);
+      anchor = ref;
+    };
+    a.host.addEventListener('click', onCoarseClick, true);
+    releaseHost = () => a.host.removeEventListener('click', onCoarseClick, true);
   }
 
   // ── keyboard grid (opt-in; plans/132 WP-L + 133 WP-3) ───────────────────────

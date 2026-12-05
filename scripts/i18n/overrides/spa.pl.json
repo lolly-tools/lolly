@@ -2328,5 +2328,9 @@
   "Gradient text": "Tekst z gradientem",
   "Align and arrange": "Wyrównaj i rozmieść",
   "Select more": "Zaznacz więcej",
-  "Points": "Punkty"
+  "Points": "Punkty",
+  "Select multiple": "Zaznacz wiele",
+  "Done selecting": "Zakończ zaznaczanie",
+  "Select multiple layers": "Zaznacz wiele warstw",
+  "Done selecting layers": "Zakończ zaznaczanie warstw"
 }

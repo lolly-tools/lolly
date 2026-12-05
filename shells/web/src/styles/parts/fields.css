@@ -251,22 +251,19 @@
 .num-field-lbl:hover { color: var(--ui-color-text-default); }
 .num-field-lbl svg { width: calc(13px * var(--a11y-fs)); height: calc(13px * var(--a11y-fs)); }
 
-/* A row that already names the field in its own label cell gets a plain grip
-   instead of a second copy of the name: two hairlines, drawn in the border
-   token so they read as texture rather than as type. */
+/* Unlabelled fields keep a quiet leading scrub margin on fine pointers without
+   drawing visual grip hairlines; touch slides anywhere on the pill itself. */
 .num-field-lbl--grip {
-  width: calc(11px * var(--a11y-fs));   /* the same box as a one-glyph label, so rows line up */
-  height: calc(12px * var(--a11y-fs));
-  background-image: linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px);
-  background-size: 4px 100%;
-  background-position: center;
-  background-repeat: repeat-x;
-  background-clip: content-box;
+  width: 6px;
+  height: 100%;
+  padding-inline: 0;
 }
 
 @media (pointer: coarse) {
   .num-field,
   .num-field-lbl { touch-action: pan-y; }
+  .num-field-lbl--grip { display: none; }
+  .num-field:has(> .num-field-lbl--grip) .num-field-in { padding-inline-start: var(--sp-3); }
 }
 
 .num-field-in {
@@ -303,7 +300,6 @@
 @media (forced-colors: active) {
   .num-field { border: 1px solid ButtonBorder; }
   .num-field:focus-within { outline: 2px solid Highlight; outline-offset: 2px; }
-  .num-field-lbl--grip { background-image: linear-gradient(to right, ButtonBorder 1px, transparent 1px); }
 }
 
 /* ─── Checkbox + radio ───────────────────────────────────────────────────── */

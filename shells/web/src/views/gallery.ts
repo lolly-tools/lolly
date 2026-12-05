@@ -288,6 +288,7 @@ const INFO_ICON = icon('info');
 const HISTORY_ICON = icon('history');
 // Context-menu row glyphs (the bulk bar reuses OPEN/LINK/EYE too).
 const OPEN_ICON = icon('externalLink');
+const CHECK_ICON = icon('check');
 const LINK_ICON = icon('link');
 const EYE_ICON = icon('eye');
 // "Start a collab" row - a two-person glyph, matching the collab presence chrome's
@@ -2077,11 +2078,12 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     const menuItemHtml = ctxMod!.menuItemHtml;   // set: only reached via the lazy ctx-menu callbacks
     const fav = favourites.has(ref);
     const hiddenNow = hiddenTools.has(ref);
+    const selRow = menuItemHtml('select', CHECK_ICON, selected.has(ref) ? t('Deselect') : t('Select'));
     if (isViewRef(ref)) {
       const v = viewByRef(ref);
       if (!v) return '';
       return [
-        menuItemHtml('open', OPEN_ICON, t('Open')),
+        menuItemHtml('open', OPEN_ICON, t('Open')), selRow,
         menuItemHtml('fav', STAR_ICON, fav ? t('Remove from favourites') : t('Add to favourites')),
         menuItemHtml('copylink', LINK_ICON, t('Copy link')),
         menuItemHtml('info', INFO_ICON, t('About')),
@@ -2092,17 +2094,10 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     if (!tool) return '';
     const unavailable = unavailableIds.has(ref);
     const n = countByTool(ref);
-    // "Start a collab" - a private (P2P) collab pairs two devices on this tool from its
-    // current state; from a tile that state is the tool's defaults (a blank-slate co-edit),
-    // and the pairing's remount-on-connect brings the tool up on both ends. The gate is
-    // the shared availability seam (lib/collab-availability.ts, plans/108 Phase 1), asked
-    // fresh on every menu open, so this row and the in-tool Share dialog's Private-collab
-    // row read one rule: the `private-collab` flag (default on, may be user-/org-off) AND
-    // a registered opener. No per-tool capability - private collab works for any tool that
-    // can mount, which is what `mountable` tells the seam about an unavailable tool.
+    // Ask lib/collab-availability.ts fresh on every open so tile menu and Share dialog agree.
     const collabStart = canStartCollab({ kind: 'tool', toolId: ref, mountable: !unavailable }, 'private');
     return [
-      unavailable ? '' : menuItemHtml('open', OPEN_ICON, t('Open')),
+      unavailable ? '' : menuItemHtml('open', OPEN_ICON, t('Open')), selRow,
       menuItemHtml('fav', STAR_ICON, fav ? t('Remove from favourites') : t('Add to favourites')),
       unavailable ? '' : menuItemHtml('pin', DOWNLOAD_ICON, pinnedTools.has(ref) ? t('Remove from offline') : t('Available offline')),
       n > 0 ? menuItemHtml('history', HISTORY_ICON, tn('1 saved session', '{n} saved sessions', { n })) : '',
@@ -2136,6 +2131,11 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         const tool = toolById.get(ref);
         window.location.hash = `#/tool/${ref}${tool?.openQuery ? `?${tool.openQuery}` : ''}`;
       }
+      return;
+    }
+    if (act === 'select') {
+      const flip = (): void => { if (selected.has(ref)) selected.delete(ref); else selected.add(ref); paintSelection(); };
+      if (tileSelect) tileSelect.onDotClick(ref, false, flip); else flip();
       return;
     }
     if (act === 'fav') {

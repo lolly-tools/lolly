@@ -512,9 +512,9 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
       `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="arrange" aria-label="${escapeText(t('Align and arrange'))}">${icon(SVG.align)}<span>${escapeText(t('Align'))}</span></button>` +
       `<button type="button" class="fc-cbtn" data-cx="dup" aria-label="${escapeText(t('Duplicate'))}">${icon(SVG.dup)}</button>` +
       `<button type="button" class="fc-cbtn fc-danger" data-cx="del" aria-label="${escapeText(t('Delete'))}">${icon(SVG.trash)}</button>` +
-      `<button type="button" class="fc-cbtn fc-cbtn-pill${fc.multiTapMode ? ' is-on' : ''}" data-cx="multi" aria-pressed="${fc.multiTapMode}" aria-label="${escapeText(t('Select more'))}">${icon(SVG.add)}<span>${escapeText(t('Select more'))}</span></button>` +
       `<button type="button" class="fc-cbtn fc-cbtn-pill fc-cbtn-done" data-cx="done-multi" aria-label="${escapeText(t('Done'))}">${escapeText(t('Done'))}</button>`
-    : (canText ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="edit-text" aria-label="${escapeText(t('Edit text'))}">${icon(SVG.pencil)}<span>${escapeText(t('Edit'))}</span></button>` : '') +
+    : (fc.multiTapMode ? `<span class="fc-cx-count">${escapeText(t('{n} selected', { n: idx.length }))}</span>` : '') +
+      (canText ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="edit-text" aria-label="${escapeText(t('Edit text'))}">${icon(SVG.pencil)}<span>${escapeText(t('Edit'))}</span></button>` : '') +
       (compactMedia ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="setimg"${audioPick ? ' data-cx-audio="1"' : ''} aria-label="${escapeText(imgTip)}">${icon(audioPick ? SVG.audioKind : SVG.image)}<span>${escapeText(audioPick ? t('Sound') : t('Set image'))}</span></button>` : '') +
       (vectorCfg && boxOutlineKind(first, vectorCfg) === 'path' ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="nodes" aria-label="${escapeText(t('Edit points'))}">${icon(SVG.nodes)}<span>${escapeText(t('Points'))}</span></button>` : '') +
       compactPaintCtxHtml(fc, first, canText, allPaths, allStroked) +
@@ -522,7 +522,6 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
       `<button type="button" class="fc-cbtn" data-cx="arrange" aria-label="${escapeText(t('Align and arrange'))}">${icon(SVG.align)}</button>` +
       `<button type="button" class="fc-cbtn" data-cx="dup" aria-label="${escapeText(t('Duplicate'))}">${icon(SVG.dup)}</button>` +
       `<button type="button" class="fc-cbtn fc-danger" data-cx="del" aria-label="${escapeText(t('Delete'))}">${icon(SVG.trash)}</button>` +
-      `<button type="button" class="fc-cbtn fc-cbtn-pill${fc.multiTapMode ? ' is-on' : ''}" data-cx="multi" aria-pressed="${fc.multiTapMode}" aria-label="${escapeText(t('Select more'))}">${icon(SVG.add)}<span>${escapeText(fc.multiTapMode ? t('{n} selected', { n: idx.length }) : t('Select more'))}</span></button>` +
       (fc.multiTapMode ? `<button type="button" class="fc-cbtn fc-cbtn-pill fc-cbtn-done" data-cx="done-multi" aria-label="${escapeText(t('Done'))}">${escapeText(t('Done'))}</button>` : '');
   const wideHtml = `
       ${verbsOnly ? '' : paintCtxHtml(fc, first, allPaths, allStroked)}
@@ -541,7 +540,7 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
       ${kfCtxHtml(fc, boxes, idx)}
       <button type="button" class="fc-cbtn" data-cx="dup" data-tip="${escapeText(t('Duplicate'))}" aria-label="${escapeText(t('Duplicate'))}">${icon(SVG.dup)}</button>
       <button type="button" class="fc-cbtn fc-danger" data-cx="del" data-tip="${escapeText(t('Delete'))}" aria-label="${escapeText(t('Delete'))}">${icon(SVG.trash)}</button>
-      ${coarse ? `<button type="button" class="fc-cbtn${fc.multiTapMode ? ' is-on' : ''}" data-cx="multi" aria-pressed="${fc.multiTapMode}" data-tip="${escapeText(t('Select more - tap cards to add'))}" aria-label="${escapeText(t('Select more cards'))}">${icon(SVG.add)}</button>` : ''}
+      ${coarse && (multi || fc.multiTapMode) ? `<button type="button" class="fc-cbtn fc-cbtn-pill fc-cbtn-done" data-cx="done-multi" aria-label="${escapeText(t('Done'))}">${escapeText(t('Done'))}</button>` : ''}
       ${coarse ? `<button type="button" class="fc-cbtn${fc.scaleContent ? ' is-on' : ''}" data-cx="scale" aria-pressed="${fc.scaleContent}" data-tip="${escapeText(t('Scale (K) - text, strokes and effects resize with the object'))}" aria-label="${escapeText(t('Scale mode'))}">${icon(SVG.scaleMode)}</button>` : ''}
       <button type="button" class="fc-readout" data-cx="dims" data-cx-readout${scaleDoor ? ' aria-haspopup="dialog"' : ''} data-tip="${escapeText(readTip)}" aria-label="${escapeText(readLabel)}"></button>`;
   ctxbar.innerHTML = compact ? compactHtml : wideHtml;

@@ -2106,5 +2106,9 @@
   "Gradient text": "Tonad text",
   "Align and arrange": "Justera och ordna",
   "Select more": "Markera fler",
-  "Points": "Punkter"
+  "Points": "Punkter",
+  "Select multiple": "Välj flera",
+  "Done selecting": "Klar med val",
+  "Select multiple layers": "Välj flera lager",
+  "Done selecting layers": "Klar med lagerval"
 }
