@@ -78,8 +78,12 @@ export function wire(fc: FcCtx, store?: StoreFile): () => void {
   let depth = 0;
   let chain = Promise.resolve();
   const editable = () => !disposed && !fc.disposed && fc.opts.canEdit?.() !== false;
-  const hasFiles = (event: DragEvent) =>
-    Array.from(event.dataTransfer?.types ?? []).includes('Files');
+  // A file from the desktop, or an asset dragged out of the shelf, the picker or Assets.
+  const ASSET_DRAG = 'text/lolly-asset';
+  const hasFiles = (event: DragEvent) => {
+    const types = Array.from(event.dataTransfer?.types ?? []);
+    return types.includes('Files') || types.includes(ASSET_DRAG);
+  };
   const highlight = (on: boolean) => canvasEl.classList.toggle('is-file-dragover', on);
   const enter = (event: DragEvent) => {
     if (event.defaultPrevented || !editable() || !hasFiles(event)) return;
@@ -106,6 +110,7 @@ export function wire(fc: FcCtx, store?: StoreFile): () => void {
     event.stopPropagation();
     // Copy now: browsers protect the transfer's FileList after the event returns.
     const files = Array.from(event.dataTransfer?.files ?? []);
+    const assetId = event.dataTransfer?.getData?.(ASSET_DRAG) ?? '';
     const rect = fc.stage.metrics().sr;
     const overControls = (event.target as Element | null)?.closest?.(
       'button,input,select,textarea,[contenteditable],.design-topbar,.fc-nav,.fc-insp,.tl-panel,.fc-toolbar,.fc-ctxbar'
@@ -135,6 +140,14 @@ export function wire(fc: FcCtx, store?: StoreFile): () => void {
     chain = chain
       .then(async () => {
         const refs: AssetRef[] = [];
+        if (assetId && !files.length) {
+          // An asset the app already holds: nothing to store, only to place.
+          const assets = (fc.host as PickerHost).assets;
+          const ref = await assets.get(assetId).catch(() => null);
+          if (!editable()) return;
+          if (ref && ['raster', 'vector', 'video', 'audio', 'lottie'].includes(ref.type)) refs.push(ref);
+          else announce(t('This editor cannot place that media.'), { assertive: true });
+        }
         for (const file of files) {
           if (!editable()) return;
           try {

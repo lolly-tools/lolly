@@ -938,6 +938,10 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // The floating/dockable Docs Reader window's two sinks: fixed registry icons on
   // header buttons and panelGripsHtml() resize handles; all prose and labels use DOM APIs.
   'components/docs-window.ts': 2,
+  // The shared floating and dockable window (2026-12-05). Two sinks, both fixed
+  // markup: a header button's glyph from the lib/icons.ts registry, and the resize
+  // grips from lib/panel-grips.ts. No text from a document or a person reaches either.
+  'lib/dock-window.ts': 2,
   'components/theme-toggle.ts': 1,
   // The guide dialog's track panel, re-rendered on a tab switch. Its only
   // interpolations come from inlineMarkup(), which escape()s the manifest string
