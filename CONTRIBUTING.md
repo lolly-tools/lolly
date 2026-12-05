@@ -11,7 +11,7 @@ Start with [`README.md`](README.md) for what Lolly is, and [`docs/`](docs/) for 
 ## 1. Clone, then install
 
 ```bash
-git clone https://github.com/lolly-tools/lolly.git
+git clone --filter=blob:none https://github.com/lolly-tools/lolly.git
 cd lolly
 
 # Install the pinned package manager once (or use Corepack).
@@ -19,7 +19,7 @@ npm install --global pnpm@11.1.2
 pnpm install
 ```
 
-The full history is about 1 GB. `git clone --filter=blob:none https://github.com/lolly-tools/lolly.git` fetches 260 MB: every commit, the current files, and an older version of a file only when a command such as `git log -p` or `git blame` asks for one. Everything in this guide works the same in a clone made that way.
+`--filter=blob:none` fetches 260 MB where a plain clone fetches about 1 GB: every commit, the current files, and an older version of a file only when a command such as `git log -p` or `git blame` asks for one. Everything in this guide works the same either way, and a plain `git clone` still works if you want the whole history on disk.
 
 Use the pinned pnpm version in `packageManager`. Commit `pnpm-lock.yaml` when dependencies change; CI and deployments use `pnpm install --frozen-lockfile`. Workspace dependencies use `workspace:*` so published packages cannot silently replace local code. Pass script arguments directly, for example `pnpm run profile lolly-start`.
 

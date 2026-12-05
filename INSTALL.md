@@ -12,7 +12,7 @@ for a public build.
 ## Quick start
 
 ```bash
-git clone https://github.com/lolly-tools/lolly.git
+git clone --filter=blob:none https://github.com/lolly-tools/lolly.git
 cd lolly
 ./setup.sh                # public setup: community tools + the blank "lolly-start" brand
 ```

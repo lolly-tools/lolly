@@ -44,14 +44,14 @@ The web app is plain static files, so any web server can host a copy. There are 
 - **Build it from source:**
 
 ```bash
-git clone https://github.com/lolly-tools/lolly.git
+git clone --filter=blob:none https://github.com/lolly-tools/lolly.git
 cd lolly
 npm install --global pnpm@11.26.0
 pnpm install
 pnpm run dev:web
 ```
 
-The full history is about 1 GB. To fetch 260 MB and leave old file versions on the server until git needs one, clone with `git clone --filter=blob:none https://github.com/lolly-tools/lolly.git`.
+`--filter=blob:none` fetches 260 MB where a plain clone fetches about 1 GB. Git gets an older version of a file only when a command such as `git blame` asks for one.
 
 Then open <http://localhost:5173>. Lolly needs a browser with WebGPU. [Supported environments](docs/supported-environments.md) lists the tested browsers, and [INSTALL.md](INSTALL.md) has setup help.
 
