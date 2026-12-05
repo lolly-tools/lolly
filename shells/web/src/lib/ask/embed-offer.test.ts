@@ -48,8 +48,8 @@ test('the AI policy forbids it: no offer, and nothing is probed', async () => {
 
 test('the Ask view gates its chip on this answer, not on a precache group', async () => {
   const { readFileSync } = await import('node:fs');
-  // The conversation, and with it the chip, is the panel the view and the reader window both mount.
-  const src = ['../../views/ask.ts', '../../components/ask-panel.ts'].map(file => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n');
+  const src = ['../../views/ask.ts', '../../components/ask-panel.ts']
+    .map(path => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n');
   assert.match(src, /embedModelOffer\(\)/);
   assert.doesNotMatch(src, /groups\.embed/);
 });

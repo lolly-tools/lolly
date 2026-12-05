@@ -339,6 +339,11 @@ function open(): void {
 }
 
 function close(opts: { restoreFocus?: boolean } = {}): void {
+  // Dismissing search keeps the last typed query, even before its debounce fires.
+  // Navigation closes without restoring focus and must not apply the old route's query.
+  if (isOpen && modalMode && opts.restoreFocus && modalDebounce !== undefined && modalInputEl) {
+    driveSearchBarFromModal(modalInputEl.value);
+  }
   cancelModalDebounce();
   if (!isOpen) {
     queryId++;

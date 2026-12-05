@@ -28,7 +28,7 @@ function fixture(rows: Box[], selected: number[], pending = false) {
     runtime: {}, blockId: 'boxes', cfg: { idField: 'id', kindField: 'kind', xField: 'x', yField: 'y',
       wField: 'w', hField: 'h', rotationField: 'rot' },
     frameCfg: { frameKind: 'frame', frameField: 'frame' }, gesture, disposed: false, opts: {},
-    minSize: 1, guidesEl: { innerHTML: '' },
+    minSize: 1, guidesEl: { innerHTML: '' }, stageEl: { dataset: {} },
     stage: { clientToNative: (x: number, y: number) => ({ x, y }), liveBoxEl: () => null, flash: () => {} },
     chromeSync: { renderChromeLive: () => {} }, connectors: { liveConnUpdate: () => {} },
     fieldPanels: { isCircle: () => false },

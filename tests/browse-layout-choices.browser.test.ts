@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { selectBrowseTile } from './helpers/select-browse-tile.ts';
 import type { Page } from 'playwright-core';
 import { getBrowser, closeBrowser } from '../packages/node-shell/src/browsers.ts';
 
@@ -83,8 +84,8 @@ test('visible Grid/Card/List choices reflow real browse views without losing pre
           }
           const tile = surface.href.startsWith('#/p') || surface.href === '#/a' ? page.locator(`${surface.container} ${surface.tile}`).first() : page.locator(`${surface.container} > ${surface.tile}:not(.is-filtered)`).first();
           await tile.waitFor();
-          await tile.hover();
-          const check = tile.locator('.tile-check, .cat-check'); await check.click({ force: true });
+          await selectBrowseTile(page, tile, mobile);
+          const check = tile.locator('.tile-check, .cat-check');
           assert.equal(await check.getAttribute('aria-pressed'), 'true');
           await tile.evaluate(el => { (window as unknown as { layoutNode: Element; layoutPreview: Element | null }).layoutNode = el; (window as unknown as { layoutPreview: Element | null }).layoutPreview = el.querySelector('img, .gcar, .tile-figure, .cat-tile-fig'); });
           const gridRect = await tile.boundingBox(); assert.ok(gridRect);

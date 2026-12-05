@@ -2,6 +2,7 @@
 /** Actual Assets view over a bounded wire fixture; API scale/exposure is tested in Work. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { browseSearch } from './helpers/browse-search.ts';
 import { mkdir } from 'node:fs/promises';
 import { getBrowser, closeBrowser } from '../packages/node-shell/src/browsers.ts';
 const origin = process.env.LOLLY_ASSETS_TEST_URL ?? process.env.LOLLY_IMPORT_TEST_URL;
@@ -90,7 +91,8 @@ test('shared Assets pages retain selections, exact filters, file choice and meta
     await page.setViewportSize({ width: 1360, height: 1000 });
     await page.keyboard.press('Escape');
     await page.locator('.cat-details').waitFor({ state: 'detached' });
-    await page.getByLabel('Search Assets', { exact: true }).fill('zephyr');
+    await (await browseSearch(page)).fill('zephyr');
+    await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.querySelector('[data-shared-query]')?.textContent?.includes('zephyr'));
     await page.waitForTimeout(350);
     assert.equal(requests.at(-1)!.searchParams.get('q'), 'zephyr');

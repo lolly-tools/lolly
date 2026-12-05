@@ -40,7 +40,6 @@ export function renderShell(start: StartCtx): void {
   const kept = helpTip(isTauriShell() ? t('Your design system stays on this device.') : t('Your design system stays in this browser.'));
   viewEl.innerHTML = `
     <div class="start start--studio">
-      <div class="gallery-topright start-topright">${langFabHtml()}</div>
       <!-- The studio's one bar (plan 336 P1): the way out, the system's name, and
            the actions that work on the whole system. The rooms follow it as one
            strip on a desk and as a bar at the bottom edge on a phone (P2). -->
@@ -87,6 +86,7 @@ export function renderShell(start: StartCtx): void {
             <button type="button" class="ds-bar-more" data-ds-more aria-haspopup="menu" aria-expanded="false"
               aria-label="${escapeText(t('More actions'))}" title="${escapeText(t('More actions'))}">${icon('menuDots')}</button>
           </div>
+          <div class="gallery-topright start-topright">${langFabHtml()}</div>
           <!-- The quieter whole-system actions. Never shown in place: the More menu
                lists the ones that are not hidden and presses them, so each keeps
                the listener and the hidden-until-it-applies rule it always had. -->
