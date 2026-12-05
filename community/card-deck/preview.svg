@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#f6f7f9"/>
+  <rect x="44" y="44" width="1112" height="542" rx="12" fill="none" stroke="#17232b" stroke-width="1.5" stroke-dasharray="10 8" opacity="0.28"/>
+  <g transform="translate(200 105) rotate(-9 130 210)">
+    <rect width="260" height="390" rx="18" fill="#033633" stroke="#17232b" stroke-width="3"/>
+    <rect x="18" y="18" width="224" height="354" rx="10" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.45"/>
+    <circle cx="130" cy="195" r="54" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.75"/>
+    <path d="M130 156 L158 195 L130 234 L102 195 Z" fill="#ffffff"/>
+  </g>
+  <g transform="translate(470 86)">
+    <rect width="260" height="390" rx="18" fill="#ffffff" stroke="#17232b" stroke-width="3"/>
+    <text x="26" y="54" font-family="sans-serif" font-size="38" font-weight="800" fill="#17232b">A</text>
+    <path d="M130 132 C164 174 188 198 188 225 C188 247 170 262 150 262 C139 262 133 256 130 248 C127 256 121 262 110 262 C90 262 72 247 72 225 C72 198 96 174 130 132 Z" fill="#17232b"/>
+    <path d="M114 282 L146 282 L136 254 L124 254 Z" fill="#17232b"/>
+  </g>
+  <g transform="translate(740 105) rotate(9 130 210)">
+    <rect width="260" height="390" rx="18" fill="#ffffff" stroke="#17232b" stroke-width="3"/>
+    <text x="26" y="54" font-family="sans-serif" font-size="38" font-weight="800" fill="#008657">Q</text>
+    <rect x="44" y="78" width="172" height="234" rx="10" fill="#008657" opacity="0.12" stroke="#008657" stroke-width="2"/>
+    <polygon points="92,162 110,134 130,154 150,134 168,162" fill="#008657"/>
+    <circle cx="130" cy="198" r="28" fill="#17232b"/>
+    <path d="M90 278 C96 238 164 238 170 278 Z" fill="#008657"/>
+  </g>
+  <g transform="translate(420 536)">
+    <rect x="0" y="0" width="28" height="16" fill="#00aeef"/>
+    <rect x="32" y="0" width="28" height="16" fill="#ec008c"/>
+    <rect x="64" y="0" width="28" height="16" fill="#fff200"/>
+    <rect x="96" y="0" width="28" height="16" fill="#17232b"/>
+    <rect x="140" y="0" width="28" height="16" fill="#033633"/>
+    <rect x="172" y="0" width="28" height="16" fill="#008657"/>
+    <rect x="204" y="0" width="28" height="16" fill="#f6f7f9" stroke="#17232b" stroke-width="1"/>
+  </g>
+</svg>

@@ -1,0 +1,1339 @@
+{{!-- Card Deck (community/card-deck).
+     HTML root (not <svg> root) so Lolly's emoji pass (applyEmojiToDom) renders
+     chosen emoji packs across web, CLI, PDF and video, while inline SVG geometry
+     walks as crisp vectors in Print PDF, PDF and SVG exports. --}}
+<div class="cd-root cd-theme-{{theme}} cd-art-{{artMode}} cd-layout-{{layoutKind}} cd-index-{{indexStyle}}{{#if isTintGround}} cd-tint-ground{{/if}}{{#if showCutLines}} cd-show-cuts{{/if}}{{#if hasMotion}} cd-has-motion{{/if}}"
+     data-layout-mode="{{layoutMode}}"
+     data-trim-w="{{viewW}}"
+     data-trim-h="{{viewH}}"
+     data-trim-unit="{{trimUnit}}"
+     data-motion="{{motion}}"
+     style="--cd-sheet-bg:{{sheetBg}};--cd-sheet-ink:{{sheetInk}};--cd-card-face:{{cardFace}};--cd-card-ink:{{cardInk}};--cd-accent:{{accentColor}};--cd-second:{{secondColor}};--cd-edge:{{edgeColor}};--cd-suit-s:{{suitSpades}};--cd-suit-h:{{suitHearts}};--cd-suit-d:{{suitDiamonds}};--cd-suit-c:{{suitClubs}};--cd-back-bg:{{backBg}};--cd-back-ink:{{backInk}};--cd-back-second:{{backSecond}}">
+
+  {{#if cutTicks.length}}
+  <svg class="cd-cut-svg" viewBox="0 0 {{viewW}} {{viewH}}" preserveAspectRatio="none" aria-hidden="true">
+    <g stroke="{{sheetInk}}" stroke-width="0.22" stroke-opacity="0.58">
+      {{#each cutTicks}}
+      <line x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}"/>
+      {{/each}}
+    </g>
+    {{#if showSheetMarks}}
+    <g stroke="{{sheetInk}}" stroke-width="0.24" fill="none" stroke-opacity="0.65">
+      <circle cx="8" cy="8" r="2.6"/><line x1="4.2" y1="8" x2="11.8" y2="8"/><line x1="8" y1="4.2" x2="8" y2="11.8"/>
+      <circle cx="{{viewW}}" cy="8" r="2.6" transform="translate(-8 0)"/>
+      <circle cx="8" cy="{{viewH}}" r="2.6" transform="translate(0 -8)"/>
+      <circle cx="{{viewW}}" cy="{{viewH}}" r="2.6" transform="translate(-8 -8)"/>
+    </g>
+    {{/if}}
+  </svg>
+  {{/if}}
+
+  {{#if showSheetMarks}}
+  <footer class="cd-sheet-bar" aria-hidden="true">
+    <div class="cd-colorbar">
+      {{#each barSwatches}}
+      <span class="cd-cbar-cell" style="background:{{hex}}"></span>
+      {{/each}}
+      <span class="cd-cbar-sep"></span>
+      <span class="cd-cbar-cell" style="background:{{cardInk}};opacity:0.25"></span>
+      <span class="cd-cbar-cell" style="background:{{cardInk}};opacity:0.5"></span>
+      <span class="cd-cbar-cell" style="background:{{cardInk}};opacity:0.75"></span>
+      <span class="cd-cbar-cell" style="background:{{cardInk}}"></span>
+    </div>
+    <span class="cd-colophon">{{colophon}}</span>
+  </footer>
+  {{/if}}
+
+  <div class="cd-stage" data-stage-gestures="own">
+    {{#each placedCards}}
+    <div class="cd-slot"
+         data-slot-idx="{{idx}}"
+         data-card-id="{{id}}"
+         data-target="{{#if isTarget}}1{{else}}0{{/if}}"
+         data-base-x="{{xPct}}"
+         data-base-y="{{yPct}}"
+         data-base-w="{{wPct}}"
+         data-base-h="{{hPct}}"
+         data-base-rot="{{rot}}"
+         style="left:{{xPct}}%;top:{{yPct}}%;width:{{wPct}}%;height:{{hPct}}%;transform:rotate({{rot}}deg);--cd-rx:{{rxPct}}%">
+      <div class="cd-card{{#if showBack}} is-flipped{{/if}}" data-card-id="{{id}}" title="{{label}}">
+        <div class="cd-card-front">{{{faceHtml}}}</div>
+        <div class="cd-card-back">{{{../backHtml}}}</div>
+        <div class="cd-glint" aria-hidden="true"></div>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+
+  <div class="cd-hud" data-export-hide data-stage-gestures="own">
+    <button type="button" class="cd-hud-btn" data-cd-act="shuffle" title="Shuffle arrangement">Shuffle</button>
+    <button type="button" class="cd-hud-btn" data-cd-act="flip-all" title="Flip every card between face and back">Flip all</button>
+    <button type="button" class="cd-hud-btn" data-cd-act="fan-toggle" title="Toggle fanned spread">Fan</button>
+    <button type="button" class="cd-hud-btn" data-cd-act="draw-one" title="Spotlight a card">Draw</button>
+    <button type="button" class="cd-hud-btn cd-hud-btn--secret" data-cd-act="secret-knock" aria-label="Suit emblem" title="Suit emblem">&#9824;&#9829;&#9830;&#9827;</button>
+  </div>
+
+  <section class="cd-parlour" data-export-hide data-stage-gestures="own" hidden aria-label="Solitaire card table">
+    <header class="cd-parlour-bar">
+      <div class="cd-parlour-tabs">
+        <button type="button" class="cd-pbtn is-active" data-game-pick="klondike">Klondike (Draw 1)</button>
+        <button type="button" class="cd-pbtn" data-game-pick="freecell">FreeCell</button>
+      </div>
+      <div class="cd-parlour-stats">
+        <span data-game-moves>Moves: 0</span>
+        <span data-game-time>00:00</span>
+      </div>
+      <div class="cd-parlour-actions">
+        <button type="button" class="cd-pbtn" data-game-act="undo" disabled>Undo</button>
+        <button type="button" class="cd-pbtn" data-game-act="hint">Hint</button>
+        <button type="button" class="cd-pbtn" data-game-act="auto" hidden>Auto-finish</button>
+        <button type="button" class="cd-pbtn" data-game-act="new-deal">New deal</button>
+        <button type="button" class="cd-pbtn" data-game-act="close">Back to deck</button>
+      </div>
+    </header>
+    <div class="cd-board" data-game="klondike">
+      <div class="cd-top-piles" data-top-piles></div>
+      <div class="cd-tableau" data-tableau></div>
+    </div>
+    <div class="cd-drag-layer" data-drag-layer></div>
+    <canvas class="cd-win-canvas" data-win-canvas></canvas>
+    <div class="cd-win-banner" data-win-banner hidden>
+      <h2 class="cd-win-title">Deck Cleared!</h2>
+      <p class="cd-win-sub" data-win-summary></p>
+      <button type="button" class="cd-pbtn is-active" data-game-act="new-deal">Deal another hand</button>
+    </div>
+  </section>
+
+  <canvas class="cd-clock" width="0" height="0" aria-hidden="true"></canvas>
+  <script type="application/json" class="cd-stage-data">{{{stageJson}}}</script>
+  <script>
+  (function () {
+    var cs = document.currentScript;
+    var ROOT = cs && cs.parentNode && cs.parentNode.closest ? cs.parentNode.closest('.cd-root') : null;
+    if (!ROOT) return;
+    ROOT.__cdEpoch = (ROOT.__cdEpoch || 0) + 1;
+    var EP = ROOT.__cdEpoch;
+    function alive() { return ROOT.__cdEpoch === EP && ROOT.isConnected; }
+
+    var cfg = {};
+    try { cfg = JSON.parse((ROOT.querySelector('.cd-stage-data') || {}).textContent || '{}') || {}; } catch (_) { cfg = {}; }
+
+    var hostStage = ROOT.parentNode;
+    var inToolView = !!ROOT.closest('#tool-canvas, #tool-content');
+    var hud = ROOT.querySelector('.cd-hud');
+    if (hud && !inToolView) hud.style.display = 'none';
+
+    var slots = Array.prototype.slice.call(ROOT.querySelectorAll('.cd-slot'));
+    var clock = ROOT.querySelector('.cd-clock');
+
+    function mulberry32(seed) {
+      var a = (seed >>> 0) || 1;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function easeInOut(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+    function easeOutBack(t) {
+      var c = 1.70158;
+      return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
+    }
+    function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+    // Cache resting geometry of every placed slot so settle() restores exact print positions.
+    var slotMeta = slots.map(function (el, idx) {
+      var cardEl = el.querySelector('.cd-card');
+      var bx = parseFloat(el.getAttribute('data-base-x')) || 0;
+      var by = parseFloat(el.getAttribute('data-base-y')) || 0;
+      var bw = parseFloat(el.getAttribute('data-base-w')) || 10;
+      var bh = parseFloat(el.getAttribute('data-base-h')) || 15;
+      var brot = parseFloat(el.getAttribute('data-base-rot')) || 0;
+      var initFlip = cardEl ? cardEl.classList.contains('is-flipped') : false;
+      var rng = mulberry32((cfg.seed || 52) * 131 + idx * 17);
+      return {
+        el: el,
+        cardEl: cardEl,
+        id: el.getAttribute('data-card-id') || '',
+        isTarget: el.getAttribute('data-target') === '1',
+        bx: bx, by: by, bw: bw, bh: bh, brot: brot,
+        initFlip: initFlip,
+        rx: (rng() - 0.5) * 150,
+        ry: (rng() - 0.5) * 150,
+        rspin: (rng() - 0.5) * 540,
+        rphase: rng(),
+      };
+    });
+
+    function settleToPrintPose() {
+      for (var i = 0; i < slotMeta.length; i++) {
+        var m = slotMeta[i];
+        m.el.style.left = m.bx + '%';
+        m.el.style.top = m.by + '%';
+        m.el.style.width = m.bw + '%';
+        m.el.style.height = m.bh + '%';
+        m.el.style.zIndex = '';
+        m.el.style.opacity = '';
+        m.el.style.transform = 'rotate(' + m.brot + 'deg)';
+        if (m.cardEl) {
+          m.cardEl.classList.remove('is-anim-3d', 'has-glint');
+          m.cardEl.classList.toggle('is-flipped', m.initFlip);
+          m.cardEl.style.transform = '';
+        }
+      }
+    }
+
+    // ── Deterministic Loop Choreography (`t` in [0, 1)) ───────────────────────
+    var motionPreset = String(cfg.motion || 'none');
+    var pace = Math.max(0.4, Math.min(2.5, Number(cfg.speed) || 1));
+    var baseLoopSec = 6 / pace;
+
+    function renderLoopPhase(phase) {
+      var N = slotMeta.length;
+      if (!N) return;
+      var p = ((phase % 1) + 1) % 1;
+
+      // Pick hero target index for draw-reveal
+      var heroIdx = 0;
+      for (var hi = 0; hi < N; hi++) {
+        if (slotMeta[hi].isTarget || slotMeta[hi].id === cfg.targetId) { heroIdx = hi; break; }
+      }
+
+      for (var i = 0; i < N; i++) {
+        var m = slotMeta[i];
+        var u = N > 1 ? i / (N - 1) : 0.5;
+        var dx = 0, dy = 0, rot = m.brot, sc = 1, ry = 0, z = i + 1, glint = false;
+        var deckCx = 50 - (m.bx + m.bw / 2);
+        var deckCy = 50 - (m.by + m.bh / 2);
+
+        if (motionPreset === 'riffle-shuffle') {
+          // 0..0.22 gather into two piles -> 0.22..0.58 dovetail riffle -> 0.58..0.80 bridge arch -> 0.80..1 deal back to rest
+          var side = (i % 2 === 0) ? -1 : 1;
+          var stackOff = side * 18;
+          if (p < 0.22) {
+            var k1 = easeInOut(p / 0.22);
+            dx = (deckCx + stackOff) * k1;
+            dy = deckCy * k1;
+            rot = m.brot * (1 - k1) + side * -4 * k1;
+          } else if (p < 0.58) {
+            var stagger = u * 0.22;
+            var local = clamp01((p - 0.22 - stagger) / 0.14);
+            var ek = easeInOut(local);
+            var arc = Math.sin(local * Math.PI) * -14;
+            dx = deckCx + stackOff * (1 - ek);
+            dy = deckCy + arc - (i * 0.08);
+            rot = side * -4 * (1 - ek) + side * 10 * Math.sin(local * Math.PI);
+            glint = local > 0.2 && local < 0.8;
+          } else if (p < 0.80) {
+            var bp = (p - 0.58) / 0.22;
+            var arch = Math.sin(bp * Math.PI) * -22 * Math.sin(u * Math.PI);
+            dx = deckCx + (u - 0.5) * 16 * Math.sin(bp * Math.PI);
+            dy = deckCy + arch;
+            rot = (u - 0.5) * 28 * Math.sin(bp * Math.PI);
+          } else {
+            var k4 = 1 - easeInOut((p - 0.80) / 0.20);
+            dx = deckCx * k4;
+            dy = deckCy * k4;
+            rot = m.brot * (1 - k4);
+          }
+        } else if (motionPreset === 'draw-reveal') {
+          // Gather stack or dim background slightly while spotlighting target card with 3D flip
+          if (i === heroIdx) {
+            z = N + 30;
+            if (p < 0.18) {
+              var d1 = easeInOut(p / 0.18);
+              dx = deckCx * d1;
+              dy = (deckCy - 6) * d1;
+              ry = 180 * d1;
+              sc = 1 + 0.35 * d1;
+            } else if (p < 0.45) {
+              var d2 = easeOutBack((p - 0.18) / 0.27);
+              dx = deckCx;
+              dy = deckCy - 6;
+              ry = 180 * (1 - clamp01((p - 0.20) / 0.22));
+              sc = 1.35 + 0.45 * d2;
+              rot = Math.sin(p * Math.PI * 4) * 2.5;
+              glint = true;
+            } else if (p < 0.78) {
+              var hover = Math.sin(((p - 0.45) / 0.33) * Math.PI * 2);
+              dx = deckCx + hover * 2.2;
+              dy = deckCy - 6 + Math.cos(((p - 0.45) / 0.33) * Math.PI * 2) * 1.8;
+              sc = 1.8;
+              rot = hover * 3;
+              glint = p < 0.62;
+            } else {
+              var d4 = 1 - easeInOut((p - 0.78) / 0.22);
+              dx = deckCx * d4;
+              dy = (deckCy - 6) * d4;
+              sc = 1 + 0.8 * d4;
+              rot = m.brot * (1 - d4);
+            }
+          } else {
+            var calm = Math.sin(p * Math.PI);
+            sc = 1 - 0.08 * calm;
+            dy = calm * 2.5;
+          }
+        } else if (motionPreset === 'cascade-deal') {
+          // Shoe deal wave -> Mexican flip wave -> sweep back
+          var shoeX = 12 - (m.bx + m.bw / 2);
+          var shoeY = 50 - (m.by + m.bh / 2);
+          if (p < 0.15) {
+            var g1 = easeInOut(p / 0.15);
+            dx = shoeX * g1;
+            dy = shoeY * g1;
+            ry = 180 * g1;
+            rot = m.brot * (1 - g1) - 8 * g1;
+          } else if (p < 0.68) {
+            var delay = u * 0.32;
+            var flight = clamp01((p - 0.15 - delay) / 0.18);
+            var fk = easeOutBack(flight);
+            dx = shoeX * (1 - fk);
+            dy = shoeY * (1 - fk) - Math.sin(flight * Math.PI) * 12;
+            ry = 180 * (1 - easeInOut(flight));
+            rot = -8 * (1 - fk) + m.brot * fk;
+            glint = flight > 0.35 && flight < 0.85;
+          } else if (p < 0.85) {
+            var wave = Math.sin(((p - 0.68) / 0.17) * Math.PI - u * 1.8);
+            dy = Math.max(0, wave) * -4.5;
+          } else {
+            // Smooth settle back to exact t=0 rest pose
+            dy = 0;
+          }
+        } else if (motionPreset === 'scatter-reform') {
+          // Join-free bell curve: 0 at p=0, explodes to vortex peak at p=0.45, snaps crisply back by p=0.88..1
+          var burst = p < 0.48
+            ? easeInOut(p / 0.48)
+            : p < 0.62
+              ? 1
+              : 1 - easeInOut((p - 0.62) / 0.38);
+          var swirl = burst * Math.PI * 1.25;
+          var ca = Math.cos(swirl), sa = Math.sin(swirl);
+          dx = (m.rx * ca - m.ry * sa) * 0.45 * burst;
+          dy = (m.rx * sa + m.ry * ca) * 0.45 * burst;
+          rot = m.brot + m.rspin * burst;
+          ry = (i % 3 === 0 ? 180 : 0) * Math.sin(burst * Math.PI);
+          sc = 1 + 0.18 * Math.sin((m.rphase + p) * Math.PI * 2) * burst;
+        } else if (motionPreset === 'carousel-orbit') {
+          // Continuous join-free 3D ring: phase wraps cleanly after 1 full turn
+          var theta = (u + p) * Math.PI * 2;
+          var targetX = 50 + Math.sin(theta) * 34 - m.bw / 2;
+          var targetY = 50 + Math.cos(theta) * 14 - m.bh / 2;
+          // Blend into ring and keep 100% periodic if ring; at t=0 in video clipSec > 0 it is pure ring!
+          dx = targetX - m.bx;
+          dy = targetY - m.by;
+          var depth = (Math.cos(theta) + 1) / 2;
+          sc = 0.68 + 0.48 * depth;
+          ry = (theta * 180) / Math.PI;
+          rot = Math.sin(theta) * 8;
+          z = Math.round(depth * 100);
+          glint = depth > 0.82;
+        }
+
+        m.el.style.zIndex = String(z);
+        m.el.style.transform = 'translate(' + dx.toFixed(2) + 'cqw, ' + dy.toFixed(2) + 'cqh) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+        if (m.cardEl) {
+          if (Math.abs(ry) > 0.5) {
+            m.cardEl.classList.add('is-anim-3d');
+            var totalRy = ry + (m.initFlip ? 180 : 0);
+            m.cardEl.style.transform = 'rotateY(' + totalRy.toFixed(1) + 'deg)';
+          } else {
+            m.cardEl.classList.remove('is-anim-3d');
+            m.cardEl.style.transform = '';
+          }
+          m.cardEl.classList.toggle('has-glint', glint);
+        }
+      }
+    }
+
+    function prefersReducedMotion() {
+      try {
+        return matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          document.documentElement.getAttribute('data-a11y-motion') === 'reduce';
+      } catch (_) { return false; }
+    }
+
+    var rAF = typeof requestAnimationFrame === 'function'
+      ? requestAnimationFrame
+      : function (fn) { return setTimeout(function () { fn(Date.now()); }, 16); };
+    var cAF = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
+    var nowMs = function () { return typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now(); };
+
+    var rafId = 0;
+    var animStart = nowMs();
+    var liveLooping = motionPreset !== 'none' && inToolView && !prefersReducedMotion();
+
+    function animTick(now) {
+      if (!alive()) return;
+      if (!liveLooping) return;
+      if (clock && clock.__lollyFrameDriven) {
+        rafId = rAF(animTick);
+        return;
+      }
+      var phase = ((now - animStart) / 1000) / baseLoopSec;
+      renderLoopPhase(phase);
+      rafId = rAF(animTick);
+    }
+
+    if (clock) {
+      if (motionPreset !== 'none') {
+        var releaseTimer = 0;
+        clock.__lollyFrameRender = function (t, clipSec) {
+          if (!alive()) return;
+          cAF(rafId);
+          if (!(clipSec > 0)) {
+            settleToPrintPose();
+          } else {
+            renderLoopPhase(clamp01(t));
+          }
+          clearTimeout(releaseTimer);
+          releaseTimer = setTimeout(function () {
+            if (!alive()) return;
+            if (clock.__lollyFrameDriven) return;
+            if (liveLooping) { animStart = nowMs(); rafId = rAF(animTick); }
+            else settleToPrintPose();
+          }, 260);
+        };
+        clock.__lollyFrameRender.stillPose = true;
+        if (inToolView) {
+          window.__lollyAnim = { active: true, owner: ROOT, loopMs: Math.round(baseLoopSec * 1000) };
+        }
+      } else {
+        delete clock.__lollyFrameRender;
+        if (window.__lollyAnim && window.__lollyAnim.owner === ROOT) {
+          window.__lollyAnim.active = false;
+        }
+      }
+    }
+
+    if (liveLooping) {
+      rafId = rAF(animTick);
+    }
+
+    // ── Interactive Designer Stage (3D flip, tilt, shuffle, fan & secret unlock) ─
+    var secretCount = 0;
+    var secretTimer = 0;
+    var secretBtn = ROOT.querySelector('[data-cd-act="secret-knock"]');
+    var fannedOverride = false;
+    var allFlipped = false;
+
+    function bumpSecret() {
+      secretCount += 1;
+      clearTimeout(secretTimer);
+      if (secretBtn) secretBtn.classList.add('is-warm');
+      if (secretCount >= 3) {
+        secretCount = 0;
+        if (secretBtn) secretBtn.classList.remove('is-warm');
+        openParlour();
+        return;
+      }
+      secretTimer = setTimeout(function () {
+        secretCount = 0;
+        if (secretBtn) secretBtn.classList.remove('is-warm');
+      }, 1600);
+    }
+
+    function flipCardAnimated(m, forceState) {
+      if (!m || !m.cardEl) return;
+      var nextFlip = typeof forceState === 'boolean' ? forceState : !m.cardEl.classList.contains('is-flipped');
+      m.cardEl.classList.add('is-anim-3d', 'has-glint');
+      m.cardEl.style.transition = 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)';
+      m.cardEl.style.transform = nextFlip ? 'rotateY(180deg)' : 'rotateY(0deg)';
+      setTimeout(function () {
+        if (!alive() || !m.cardEl) return;
+        m.cardEl.style.transition = '';
+        m.cardEl.style.transform = '';
+        m.cardEl.classList.remove('is-anim-3d', 'has-glint');
+        m.cardEl.classList.toggle('is-flipped', nextFlip);
+      }, 350);
+    }
+
+    slotMeta.forEach(function (m) {
+      if (!m.cardEl) return;
+      m.cardEl.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (liveLooping) { liveLooping = false; cAF(rafId); settleToPrintPose(); }
+        flipCardAnimated(m);
+        if (m.id === 'JOKER1' || m.id === 'JOKER2' || m.id === 'AS') {
+          bumpSecret();
+        }
+      });
+      m.cardEl.addEventListener('pointermove', function (ev) {
+        if (liveLooping || ev.pointerType === 'touch') return;
+        var r = m.cardEl.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var nx = (ev.clientX - r.left) / r.width - 0.5;
+        var ny = (ev.clientY - r.top) / r.height - 0.5;
+        m.cardEl.style.transform = 'perspective(600px) rotateX(' + (-ny * 14).toFixed(1) + 'deg) rotateY(' + (nx * 14).toFixed(1) + 'deg) translateY(-2px)';
+        m.cardEl.classList.add('has-glint');
+      });
+      m.cardEl.addEventListener('pointerleave', function () {
+        if (liveLooping || m.cardEl.classList.contains('is-anim-3d')) return;
+        m.cardEl.style.transform = '';
+        m.cardEl.classList.remove('has-glint');
+      });
+    });
+
+    if (hud) {
+      hud.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-cd-act]');
+        if (!btn) return;
+        ev.stopPropagation();
+        var act = btn.getAttribute('data-cd-act');
+        if (act === 'secret-knock') {
+          bumpSecret();
+          return;
+        }
+        liveLooping = false;
+        cAF(rafId);
+
+        if (act === 'flip-all') {
+          allFlipped = !allFlipped;
+          slotMeta.forEach(function (m, idx) {
+            setTimeout(function () { if (alive()) flipCardAnimated(m, allFlipped); }, idx * 14);
+          });
+        } else if (act === 'shuffle') {
+          var order = slotMeta.map(function (_, idx) { return idx; });
+          var rng = mulberry32(Date.now() & 0xfffffff);
+          for (var i = order.length - 1; i > 0; i--) {
+            var j = Math.floor(rng() * (i + 1));
+            var tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+          }
+          slotMeta.forEach(function (m, idx) {
+            var dest = slotMeta[order[idx]];
+            m.el.style.transition = 'left 420ms cubic-bezier(0.22, 1, 0.36, 1), top 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1)';
+            m.el.style.left = dest.bx + '%';
+            m.el.style.top = dest.by + '%';
+            m.el.style.transform = 'rotate(' + dest.brot + 'deg)';
+          });
+        } else if (act === 'fan-toggle') {
+          fannedOverride = !fannedOverride;
+          var N = slotMeta.length;
+          slotMeta.forEach(function (m, idx) {
+            m.el.style.transition = 'all 440ms cubic-bezier(0.22, 1, 0.36, 1)';
+            if (fannedOverride) {
+              var u = N > 1 ? idx / (N - 1) : 0.5;
+              var ang = (u - 0.5) * 76;
+              var rad = (ang * Math.PI) / 180;
+              var w = Math.min(20, Math.max(11, m.bw));
+              var h = w * 1.4;
+              m.el.style.width = w + '%';
+              m.el.style.height = h + '%';
+              m.el.style.left = (50 + Math.sin(rad) * 32 - w / 2) + '%';
+              m.el.style.top = (56 - Math.cos(rad) * 18 + Math.abs(u - 0.5) * 10 - h / 2) + '%';
+              m.el.style.transform = 'rotate(' + (ang * 0.72).toFixed(1) + 'deg)';
+              m.el.style.zIndex = String(idx + 1);
+            } else {
+              m.el.style.width = m.bw + '%';
+              m.el.style.height = m.bh + '%';
+              m.el.style.left = m.bx + '%';
+              m.el.style.top = m.by + '%';
+              m.el.style.transform = 'rotate(' + m.brot + 'deg)';
+              m.el.style.zIndex = '';
+            }
+          });
+        } else if (act === 'draw-one') {
+          var pick = slotMeta[Math.floor(Math.random() * slotMeta.length)];
+          if (!pick) return;
+          slotMeta.forEach(function (m) { m.el.style.zIndex = ''; m.el.style.transform = 'rotate(' + m.brot + 'deg)'; });
+          pick.el.style.transition = 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)';
+          pick.el.style.zIndex = '99';
+          var cx = 50 - (pick.bx + pick.bw / 2);
+          var cy = 50 - (pick.by + pick.bh / 2);
+          pick.el.style.transform = 'translate(' + cx.toFixed(1) + 'cqw, ' + cy.toFixed(1) + 'cqh) scale(1.65)';
+          flipCardAnimated(pick, false);
+          setTimeout(function () {
+            if (!alive()) return;
+            pick.el.style.transform = 'rotate(' + pick.brot + 'deg)';
+            setTimeout(function () { if (alive()) pick.el.style.zIndex = ''; }, 380);
+          }, 1600);
+        }
+      });
+    }
+
+    // Secret keyboard codeword ("deal", "solitaire", "klondike", "freecell") when no input is focused
+    var keyBuf = '';
+    function onSecretKey(ev) {
+      if (!alive() || !inToolView) {
+        window.removeEventListener('keydown', onSecretKey);
+        return;
+      }
+      var t = ev.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (ev.key === 'Escape' && parlour && !parlour.hidden) {
+        ev.preventDefault();
+        closeParlour();
+        return;
+      }
+      if (ev.key && ev.key.length === 1) {
+        keyBuf = (keyBuf + ev.key.toLowerCase()).slice(-12);
+        if (keyBuf.indexOf('klondike') !== -1) { keyBuf = ''; openParlour('klondike'); }
+        else if (keyBuf.indexOf('freecell') !== -1) { keyBuf = ''; openParlour('freecell'); }
+        else if (keyBuf.indexOf('deal') !== -1 || keyBuf.indexOf('solitaire') !== -1) { keyBuf = ''; openParlour(); }
+      }
+    }
+    if (inToolView) window.addEventListener('keydown', onSecretKey);
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // HIDDEN SOLITAIRE PARLOUR: Draw-1 Klondike & FreeCell
+    // Preserved across sidebar theme/colour/artwork re-renders via hostStage!
+    // ══════════════════════════════════════════════════════════════════════════
+    var parlour = ROOT.querySelector('.cd-parlour');
+    var boardEl = ROOT.querySelector('.cd-board');
+    var topPilesEl = ROOT.querySelector('[data-top-piles]');
+    var tableauEl = ROOT.querySelector('[data-tableau]');
+    var dragLayer = ROOT.querySelector('[data-drag-layer]');
+    var movesEl = ROOT.querySelector('[data-game-moves]');
+    var timeEl = ROOT.querySelector('[data-game-time]');
+    var undoBtn = ROOT.querySelector('[data-game-act="undo"]');
+    var autoBtn = ROOT.querySelector('[data-game-act="auto"]');
+    var winBanner = ROOT.querySelector('[data-win-banner]');
+    var winSummary = ROOT.querySelector('[data-win-summary]');
+    var winCanvas = ROOT.querySelector('[data-win-canvas]');
+
+    var cardDeckMap = {};
+    var allDeckCards = Array.isArray(cfg.cards) ? cfg.cards : [];
+    for (var ci = 0; ci < allDeckCards.length; ci++) {
+      cardDeckMap[allDeckCards[ci].id] = allDeckCards[ci];
+    }
+    var SUIT_ORDER = ['spades', 'hearts', 'clubs', 'diamonds'];
+    var SUIT_GLYPHS = { spades: '\u2660', hearts: '\u2665', clubs: '\u2663', diamonds: '\u2666' };
+
+    var S = (hostStage && hostStage.__cdParlourState) || {
+      open: false,
+      mode: 'klondike',
+      dealSeed: (cfg.seed || 52) + 100,
+      moves: 0,
+      elapsedSec: 0,
+      won: false,
+      stock: [],
+      waste: [],
+      free: [null, null, null, null],
+      found: [[], [], [], []],
+      cols: [],
+      undo: [],
+      selected: null,
+      justFlippedId: '',
+    };
+    if (hostStage) hostStage.__cdParlourState = S;
+
+    var timerHandle = 0;
+    var winRaf = 0;
+
+    function cloneStateSnap() {
+      return JSON.stringify({
+        moves: S.moves,
+        stock: S.stock,
+        waste: S.waste,
+        free: S.free,
+        found: S.found,
+        cols: S.cols,
+      });
+    }
+
+    function pushUndo() {
+      S.undo.push(cloneStateSnap());
+      if (S.undo.length > 120) S.undo.shift();
+    }
+
+    function dealFresh(mode, seed) {
+      S.mode = mode || S.mode || 'klondike';
+      S.dealSeed = seed != null ? seed : ((S.dealSeed + 1) % 99999) + 1;
+      S.moves = 0;
+      S.elapsedSec = 0;
+      S.won = false;
+      S.undo = [];
+      S.selected = null;
+      S.justFlippedId = '';
+      S.stock = [];
+      S.waste = [];
+      S.free = [null, null, null, null];
+      S.found = [[], [], [], []];
+      S.cols = [];
+      stopWinWaterfall();
+      if (winBanner) winBanner.hidden = true;
+
+      var ids = allDeckCards.map(function (c) { return c.id; });
+      var rng = mulberry32(S.dealSeed * 7919 + (S.mode === 'freecell' ? 37 : 11));
+      for (var i = ids.length - 1; i > 0; i--) {
+        var j = Math.floor(rng() * (i + 1));
+        var t = ids[i]; ids[i] = ids[j]; ids[j] = t;
+      }
+
+      var cursor = 0;
+      if (S.mode === 'klondike') {
+        for (var c = 0; c < 7; c++) {
+          var col = [];
+          for (var r = 0; r <= c; r++) {
+            col.push({ id: ids[cursor++], up: r === c });
+          }
+          S.cols.push(col);
+        }
+        while (cursor < ids.length) {
+          S.stock.push({ id: ids[cursor++], up: false });
+        }
+      } else {
+        for (var fc = 0; fc < 8; fc++) S.cols.push([]);
+        for (var k = 0; k < ids.length; k++) {
+          S.cols[k % 8].push({ id: ids[k], up: true });
+        }
+      }
+      renderParlour();
+    }
+
+    function cardInfo(id) { return cardDeckMap[id]; }
+
+    function canStackTableau(movingId, targetTopId) {
+      var m = cardInfo(movingId);
+      var t = cardInfo(targetTopId);
+      if (!m || !t) return false;
+      return m.red !== t.red && m.val === t.val - 1;
+    }
+
+    function canPlaceFoundation(movingId, fIdx) {
+      var m = cardInfo(movingId);
+      if (!m) return false;
+      var pile = S.found[fIdx];
+      if (!pile.length) {
+        if (S.mode === 'klondike') return m.val === 1 && SUIT_ORDER[fIdx] === m.suit;
+        return m.val === 1 && SUIT_ORDER[fIdx] === m.suit;
+      }
+      var top = cardInfo(pile[pile.length - 1].id);
+      return top && top.suit === m.suit && m.val === top.val + 1;
+    }
+
+    function isValidRun(cards) {
+      for (var i = 0; i < cards.length; i++) {
+        if (!cards[i].up) return false;
+        if (i > 0 && !canStackTableau(cards[i].id, cards[i - 1].id)) return false;
+      }
+      return cards.length > 0;
+    }
+
+    function freecellMaxRun(destIsEmptyCol) {
+      var emptyFree = 0;
+      for (var i = 0; i < 4; i++) if (!S.free[i]) emptyFree++;
+      var emptyCols = 0;
+      for (var c = 0; c < S.cols.length; c++) if (S.cols[c].length === 0) emptyCols++;
+      if (destIsEmptyCol && emptyCols > 0) emptyCols -= 1;
+      return (1 + emptyFree) * Math.pow(2, emptyCols);
+    }
+
+    function getMovablePayload(src) {
+      if (!src) return null;
+      if (src.zone === 'waste') {
+        if (!S.waste.length) return null;
+        return [S.waste[S.waste.length - 1]];
+      }
+      if (src.zone === 'free') {
+        var fc = S.free[src.idx];
+        return fc ? [fc] : null;
+      }
+      if (src.zone === 'found') {
+        var fp = S.found[src.idx];
+        return fp && fp.length ? [fp[fp.length - 1]] : null;
+      }
+      if (src.zone === 'col') {
+        var col = S.cols[src.col];
+        if (!col || src.row < 0 || src.row >= col.length) return null;
+        var slice = col.slice(src.row);
+        if (!isValidRun(slice)) return null;
+        if (S.mode === 'freecell' && slice.length > freecellMaxRun(false)) return null;
+        return slice;
+      }
+      return null;
+    }
+
+    function canMove(src, dest) {
+      var cards = getMovablePayload(src);
+      if (!cards || !cards.length) return false;
+      var lead = cards[0];
+      var info = cardInfo(lead.id);
+      if (!info) return false;
+
+      if (dest.zone === 'found') {
+        if (cards.length !== 1) return false;
+        return canPlaceFoundation(lead.id, dest.idx);
+      }
+      if (dest.zone === 'free') {
+        if (S.mode !== 'freecell' || cards.length !== 1) return false;
+        return S.free[dest.idx] === null;
+      }
+      if (dest.zone === 'col') {
+        if (src.zone === 'col' && src.col === dest.col) return false;
+        var targetCol = S.cols[dest.col];
+        if (!targetCol) return false;
+        if (targetCol.length === 0) {
+          if (S.mode === 'klondike') return info.val === 13;
+          return cards.length <= freecellMaxRun(true);
+        }
+        if (S.mode === 'freecell' && cards.length > freecellMaxRun(false)) return false;
+        var top = targetCol[targetCol.length - 1];
+        return top.up && canStackTableau(lead.id, top.id);
+      }
+      return false;
+    }
+
+    function executeMove(src, dest) {
+      if (!canMove(src, dest)) return false;
+      pushUndo();
+      var moved = [];
+      if (src.zone === 'waste') moved = [S.waste.pop()];
+      else if (src.zone === 'free') { moved = [S.free[src.idx]]; S.free[src.idx] = null; }
+      else if (src.zone === 'found') moved = [S.found[src.idx].pop()];
+      else if (src.zone === 'col') moved = S.cols[src.col].splice(src.row);
+
+      if (dest.zone === 'found') S.found[dest.idx].push(moved[0]);
+      else if (dest.zone === 'free') S.free[dest.idx] = moved[0];
+      else if (dest.zone === 'col') {
+        for (var i = 0; i < moved.length; i++) S.cols[dest.col].push(moved[i]);
+      }
+
+      S.justFlippedId = '';
+      if (src.zone === 'col') {
+        var rem = S.cols[src.col];
+        if (rem.length && !rem[rem.length - 1].up) {
+          rem[rem.length - 1].up = true;
+          S.justFlippedId = rem[rem.length - 1].id;
+        }
+      }
+
+      S.moves += 1;
+      S.selected = null;
+      checkWinState();
+      renderParlour();
+      return true;
+    }
+
+    function tapStock() {
+      if (S.mode !== 'klondike' || S.won) return;
+      if (!S.stock.length && !S.waste.length) return;
+      pushUndo();
+      if (S.stock.length) {
+        var drawn = S.stock.pop();
+        drawn.up = true;
+        S.justFlippedId = drawn.id;
+        S.waste.push(drawn);
+      } else {
+        while (S.waste.length) {
+          var back = S.waste.pop();
+          back.up = false;
+          S.stock.push(back);
+        }
+        S.justFlippedId = '';
+      }
+      S.moves += 1;
+      S.selected = null;
+      renderParlour();
+    }
+
+    function tryQuickSend(src) {
+      var cards = getMovablePayload(src);
+      if (!cards || cards.length !== 1) return false;
+      for (var f = 0; f < 4; f++) {
+        if (executeMove(src, { zone: 'found', idx: f })) return true;
+      }
+      if (S.mode === 'freecell' && src.zone !== 'free') {
+        for (var c = 0; c < 4; c++) {
+          if (!S.free[c] && executeMove(src, { zone: 'free', idx: c })) return true;
+        }
+      }
+      return false;
+    }
+
+    function canAutoFinish() {
+      if (S.won) return false;
+      if (S.mode === 'klondike' && (S.stock.length > 0 || S.waste.length > 0)) return false;
+      for (var c = 0; c < S.cols.length; c++) {
+        for (var r = 0; r < S.cols[c].length; r++) {
+          if (!S.cols[c][r].up) return false;
+        }
+      }
+      var totalFound = S.found[0].length + S.found[1].length + S.found[2].length + S.found[3].length;
+      return totalFound < 52;
+    }
+
+    function stepAutoFinish() {
+      if (!alive() || S.won) return;
+      var moved = false;
+      for (var fc = 0; fc < 4 && !moved; fc++) {
+        if (S.free[fc]) {
+          for (var f = 0; f < 4; f++) {
+            if (executeMove({ zone: 'free', idx: fc }, { zone: 'found', idx: f })) { moved = true; break; }
+          }
+        }
+      }
+      for (var c = 0; c < S.cols.length && !moved; c++) {
+        var col = S.cols[c];
+        if (!col.length) continue;
+        var src = { zone: 'col', col: c, row: col.length - 1 };
+        for (var f2 = 0; f2 < 4; f2++) {
+          if (executeMove(src, { zone: 'found', idx: f2 })) { moved = true; break; }
+        }
+      }
+      if (moved && !S.won) setTimeout(stepAutoFinish, 65);
+    }
+
+    function findHintMove() {
+      var sources = [];
+      if (S.mode === 'klondike' && S.waste.length) sources.push({ zone: 'waste' });
+      if (S.mode === 'freecell') {
+        for (var fc = 0; fc < 4; fc++) if (S.free[fc]) sources.push({ zone: 'free', idx: fc });
+      }
+      for (var c = 0; c < S.cols.length; c++) {
+        var col = S.cols[c];
+        for (var r = 0; r < col.length; r++) {
+          if (col[r].up) { sources.push({ zone: 'col', col: c, row: r }); break; }
+        }
+        if (col.length) sources.push({ zone: 'col', col: c, row: col.length - 1 });
+      }
+      // 1. Foundation moves first
+      for (var i = 0; i < sources.length; i++) {
+        for (var f = 0; f < 4; f++) {
+          if (canMove(sources[i], { zone: 'found', idx: f })) return { src: sources[i], dest: { zone: 'found', idx: f } };
+        }
+      }
+      // 2. Productive tableau moves
+      for (var j = 0; j < sources.length; j++) {
+        var s = sources[j];
+        for (var tc = 0; tc < S.cols.length; tc++) {
+          if (s.zone === 'col' && s.row === 0 && S.cols[tc].length === 0) continue;
+          if (canMove(s, { zone: 'col', col: tc })) return { src: s, dest: { zone: 'col', col: tc } };
+        }
+      }
+      return null;
+    }
+
+    function checkWinState() {
+      var total = S.found[0].length + S.found[1].length + S.found[2].length + S.found[3].length;
+      if (total === 52 && !S.won) {
+        S.won = true;
+        if (winBanner) {
+          winBanner.hidden = false;
+          if (winSummary) winSummary.textContent = S.moves + ' moves in ' + formatTime(S.elapsedSec);
+        }
+        startWinWaterfall();
+      }
+    }
+
+    function formatTime(sec) {
+      var m = Math.floor(sec / 60);
+      var s = sec % 60;
+      return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function makeCardDom(item, srcDesc) {
+      var info = cardInfo(item.id);
+      var el = document.createElement('div');
+      el.className = 'cd-gcard' + (item.up ? '' : ' is-facedown') + (S.justFlippedId === item.id ? ' is-flipping' : '');
+      el.setAttribute('data-gcard-id', item.id);
+      if (S.selected && sameSource(S.selected, srcDesc)) el.classList.add('is-selected');
+      el.innerHTML = item.up && info ? info.faceHtml : (cfg.backHtml || '');
+      if (item.up && srcDesc) wireCardPointer(el, srcDesc);
+      return el;
+    }
+
+    function sameSource(a, b) {
+      if (!a || !b || a.zone !== b.zone) return false;
+      if (a.zone === 'col') return a.col === b.col && a.row === b.row;
+      return a.idx === b.idx;
+    }
+
+    function highlightValidTargets(src) {
+      var piles = parlour.querySelectorAll('[data-drop-zone]');
+      for (var i = 0; i < piles.length; i++) {
+        var p = piles[i];
+        var d = readDropZone(p);
+        p.classList.toggle('is-valid-drop', !!(src && d && canMove(src, d)));
+      }
+    }
+
+    function readDropZone(el) {
+      if (!el) return null;
+      var z = el.getAttribute('data-drop-zone');
+      var idx = parseInt(el.getAttribute('data-drop-idx') || '0', 10);
+      if (z === 'col') return { zone: 'col', col: idx };
+      if (z === 'found') return { zone: 'found', idx: idx };
+      if (z === 'free') return { zone: 'free', idx: idx };
+      return null;
+    }
+
+    var lastTapTime = 0;
+    var lastTapSrc = null;
+
+    function wireCardPointer(cardEl, srcDesc) {
+      cardEl.addEventListener('pointerdown', function (ev) {
+        if (ev.button && ev.button !== 0) return;
+        if (S.won) return;
+        var payload = getMovablePayload(srcDesc);
+        if (!payload || !payload.length) return;
+        ev.stopPropagation();
+        ev.preventDefault();
+
+        var pid = ev.pointerId;
+        var startX = ev.clientX, startY = ev.clientY;
+        var dragging = false;
+        var ghosts = [];
+        var baseRect = cardEl.getBoundingClientRect();
+        var layerRect = dragLayer.getBoundingClientRect();
+
+        try { cardEl.setPointerCapture(pid); } catch (_) {}
+
+        function onMove(me) {
+          if (me.pointerId !== pid) return;
+          var dx = me.clientX - startX;
+          var dy = me.clientY - startY;
+          if (!dragging && Math.hypot(dx, dy) > 6) {
+            dragging = true;
+            S.selected = srcDesc;
+            highlightValidTargets(srcDesc);
+            for (var i = 0; i < payload.length; i++) {
+              var g = document.createElement('div');
+              g.className = 'cd-gcard';
+              g.style.width = baseRect.width + 'px';
+              g.style.height = baseRect.height + 'px';
+              g.innerHTML = cardInfo(payload[i].id).faceHtml;
+              dragLayer.appendChild(g);
+              ghosts.push(g);
+            }
+          }
+          if (dragging) {
+            var tilt = Math.max(-9, Math.min(9, dx * 0.04));
+            for (var gi = 0; gi < ghosts.length; gi++) {
+              var gx = baseRect.left - layerRect.left + dx;
+              var gy = baseRect.top - layerRect.top + dy + gi * (baseRect.height * 0.24);
+              ghosts[gi].style.transform = 'translate(' + gx.toFixed(1) + 'px, ' + gy.toFixed(1) + 'px) rotate(' + tilt.toFixed(1) + 'deg) scale(1.04)';
+            }
+          }
+        }
+
+        function cleanup() {
+          cardEl.removeEventListener('pointermove', onMove);
+          cardEl.removeEventListener('pointerup', onUp);
+          cardEl.removeEventListener('pointercancel', onCancel);
+          cardEl.removeEventListener('lostpointercapture', onCancel);
+          dragLayer.innerHTML = '';
+        }
+
+        function onUp(ue) {
+          if (ue.pointerId !== pid) return;
+          cleanup();
+          if (dragging) {
+            highlightValidTargets(null);
+            var hit = document.elementFromPoint(ue.clientX, ue.clientY);
+            var dropEl = hit && hit.closest ? hit.closest('[data-drop-zone]') : null;
+            var dest = readDropZone(dropEl);
+            if (dest && executeMove(srcDesc, dest)) return;
+            S.selected = null;
+            renderParlour();
+            return;
+          }
+          // Tap / double-tap interaction
+          var now = Date.now();
+          if (now - lastTapTime < 340 && sameSource(lastTapSrc, srcDesc)) {
+            lastTapTime = 0;
+            lastTapSrc = null;
+            if (tryQuickSend(srcDesc)) return;
+          }
+          lastTapTime = now;
+          lastTapSrc = srcDesc;
+
+          if (S.selected && !sameSource(S.selected, srcDesc)) {
+            if (srcDesc.zone === 'col' && executeMove(S.selected, { zone: 'col', col: srcDesc.col })) return;
+            if (srcDesc.zone === 'found' && executeMove(S.selected, { zone: 'found', idx: srcDesc.idx })) return;
+          }
+          S.selected = sameSource(S.selected, srcDesc) ? null : srcDesc;
+          renderParlour();
+          highlightValidTargets(S.selected);
+        }
+
+        function onCancel(ce) {
+          if (ce.type === 'lostpointercapture' && ce.target !== cardEl) return;
+          if (ce.pointerId !== pid) return;
+          cleanup();
+          highlightValidTargets(null);
+          renderParlour();
+        }
+
+        cardEl.addEventListener('pointermove', onMove);
+        cardEl.addEventListener('pointerup', onUp);
+        cardEl.addEventListener('pointercancel', onCancel);
+        cardEl.addEventListener('lostpointercapture', onCancel);
+      });
+    }
+
+    function wirePileTap(pileEl, destDesc) {
+      pileEl.addEventListener('click', function (ev) {
+        if (ev.target !== pileEl && !ev.target.classList.contains('cd-pile-glyph')) return;
+        if (S.selected && executeMove(S.selected, destDesc)) return;
+        S.selected = null;
+        renderParlour();
+      });
+    }
+
+    function renderParlour() {
+      if (!parlour || !topPilesEl || !tableauEl) return;
+      boardEl.setAttribute('data-game', S.mode);
+      var modeBtns = parlour.querySelectorAll('[data-game-pick]');
+      for (var mb = 0; mb < modeBtns.length; mb++) {
+        modeBtns[mb].classList.toggle('is-active', modeBtns[mb].getAttribute('data-game-pick') === S.mode);
+      }
+      if (movesEl) movesEl.textContent = 'Moves: ' + S.moves;
+      if (timeEl) timeEl.textContent = formatTime(S.elapsedSec);
+      if (undoBtn) undoBtn.disabled = S.undo.length === 0;
+      if (autoBtn) autoBtn.hidden = !canAutoFinish();
+
+      topPilesEl.innerHTML = '';
+      tableauEl.innerHTML = '';
+
+      if (S.mode === 'klondike') {
+        // Stock pile
+        var stockEl = document.createElement('div');
+        stockEl.className = 'cd-pile';
+        stockEl.title = S.stock.length ? 'Draw 1 card (' + S.stock.length + ' left)' : 'Recycle waste pile';
+        if (S.stock.length) {
+          var topBack = document.createElement('div');
+          topBack.className = 'cd-gcard is-facedown';
+          topBack.innerHTML = cfg.backHtml || '';
+          stockEl.appendChild(topBack);
+        } else {
+          stockEl.innerHTML = '<span class="cd-pile-glyph">&#8635;</span>';
+        }
+        stockEl.addEventListener('click', function (ev) { ev.stopPropagation(); tapStock(); });
+        topPilesEl.appendChild(stockEl);
+
+        // Waste pile
+        var wasteEl = document.createElement('div');
+        wasteEl.className = 'cd-pile';
+        var showCount = Math.min(3, S.waste.length);
+        for (var wi = S.waste.length - showCount; wi < S.waste.length; wi++) {
+          var isTopWaste = wi === S.waste.length - 1;
+          var wc = makeCardDom(S.waste[wi], isTopWaste ? { zone: 'waste', idx: wi } : null);
+          wc.style.left = ((wi - (S.waste.length - showCount)) * 14) + '%';
+          if (!isTopWaste) wc.style.pointerEvents = 'none';
+          wasteEl.appendChild(wc);
+        }
+        topPilesEl.appendChild(wasteEl);
+
+        var spacer = document.createElement('div');
+        spacer.className = 'cd-pile cd-pile--spacer';
+        topPilesEl.appendChild(spacer);
+      } else {
+        // FreeCell: 4 free cells on the left
+        for (var fi = 0; fi < 4; fi++) {
+          var freeEl = document.createElement('div');
+          freeEl.className = 'cd-pile';
+          freeEl.setAttribute('data-drop-zone', 'free');
+          freeEl.setAttribute('data-drop-idx', String(fi));
+          freeEl.innerHTML = '<span class="cd-pile-glyph">&#9671;</span>';
+          if (S.free[fi]) {
+            freeEl.appendChild(makeCardDom(S.free[fi], { zone: 'free', idx: fi }));
+          }
+          wirePileTap(freeEl, { zone: 'free', idx: fi });
+          topPilesEl.appendChild(freeEl);
+        }
+      }
+
+      // 4 Foundations on the right
+      for (var f = 0; f < 4; f++) {
+        var foundEl = document.createElement('div');
+        foundEl.className = 'cd-pile';
+        foundEl.setAttribute('data-drop-zone', 'found');
+        foundEl.setAttribute('data-drop-idx', String(f));
+        foundEl.innerHTML = '<span class="cd-pile-glyph">' + SUIT_GLYPHS[SUIT_ORDER[f]] + '</span>';
+        var fpile = S.found[f];
+        if (fpile.length) {
+          foundEl.appendChild(makeCardDom(fpile[fpile.length - 1], { zone: 'found', idx: f }));
+        }
+        wirePileTap(foundEl, { zone: 'found', idx: f });
+        topPilesEl.appendChild(foundEl);
+      }
+
+      // Tableau columns
+      var stepDownPct = 13;
+      var stepUpPct = S.cols.some(function (c) { return c.length > 10; }) ? 18 : 24;
+      for (var c = 0; c < S.cols.length; c++) {
+        var colEl = document.createElement('div');
+        colEl.className = 'cd-pile cd-pile--col';
+        colEl.setAttribute('data-drop-zone', 'col');
+        colEl.setAttribute('data-drop-idx', String(c));
+        var col = S.cols[c];
+        var yPct = 0;
+        for (var r = 0; r < col.length; r++) {
+          var item = col[r];
+          var cd = makeCardDom(item, item.up ? { zone: 'col', col: c, row: r } : null);
+          cd.style.top = yPct + '%';
+          cd.style.zIndex = String(r + 1);
+          colEl.appendChild(cd);
+          yPct += item.up ? stepUpPct : stepDownPct;
+        }
+        wirePileTap(colEl, { zone: 'col', col: c });
+        tableauEl.appendChild(colEl);
+      }
+      S.justFlippedId = '';
+    }
+
+    // Classic bouncing-cards waterfall celebration on win
+    function startWinWaterfall() {
+      if (!winCanvas || prefersReducedMotion()) return;
+      stopWinWaterfall();
+      var ctx = winCanvas.getContext('2d');
+      if (!ctx) return;
+      var rect = parlour.getBoundingClientRect();
+      winCanvas.width = Math.max(320, Math.round(rect.width));
+      winCanvas.height = Math.max(240, Math.round(rect.height));
+      var csStyle = getComputedStyle(ROOT);
+      var cols = [
+        csStyle.getPropertyValue('--cd-suit-h').trim() || '#e11d48',
+        csStyle.getPropertyValue('--cd-suit-s').trim() || '#17232b',
+        csStyle.getPropertyValue('--cd-suit-d').trim() || '#2563eb',
+        csStyle.getPropertyValue('--cd-suit-c').trim() || '#059669',
+      ];
+      var faceBg = csStyle.getPropertyValue('--cd-card-face').trim() || '#ffffff';
+      var cw = Math.max(46, Math.round(winCanvas.width * 0.065));
+      var ch = Math.round(cw * 1.4);
+      var spawner = 0;
+      var cardIdx = 0;
+      var active = [];
+
+      function tickWin() {
+        if (!alive() || !S.won) return;
+        spawner++;
+        if (spawner % 8 === 1 && cardIdx < 52) {
+          var sIdx = cardIdx % 4;
+          active.push({
+            x: winCanvas.width * (0.52 + sIdx * 0.11),
+            y: winCanvas.height * 0.08,
+            vx: (Math.random() - 0.65) * 9 - 2,
+            vy: -Math.random() * 4,
+            sym: SUIT_GLYPHS[SUIT_ORDER[sIdx]],
+            rank: ['K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2', 'A'][Math.floor(cardIdx / 4)] || 'A',
+            col: cols[sIdx],
+          });
+          cardIdx++;
+        }
+        for (var i = active.length - 1; i >= 0; i--) {
+          var b = active[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += 0.48;
+          if (b.y + ch > winCanvas.height) {
+            b.y = winCanvas.height - ch;
+            b.vy = -Math.abs(b.vy) * 0.82;
+          }
+          ctx.save();
+          ctx.fillStyle = faceBg;
+          ctx.strokeStyle = b.col;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(b.x, b.y, cw, ch, 5);
+          else ctx.rect(b.x, b.y, cw, ch);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = b.col;
+          ctx.font = 'bold ' + Math.round(cw * 0.28) + 'px sans-serif';
+          ctx.fillText(b.rank + b.sym, b.x + 5, b.y + Math.round(cw * 0.34));
+          ctx.restore();
+          if (b.x < -cw - 20 || b.x > winCanvas.width + 20) active.splice(i, 1);
+        }
+        winRaf = rAF(tickWin);
+      }
+      winRaf = rAF(tickWin);
+    }
+
+    function stopWinWaterfall() {
+      if (!winRaf) return;
+      cAF(winRaf);
+      winRaf = 0;
+      if (winCanvas) {
+        var ctx = null;
+        try { ctx = winCanvas.getContext('2d'); } catch (_) { ctx = null; }
+        if (ctx) ctx.clearRect(0, 0, winCanvas.width, winCanvas.height);
+      }
+    }
+
+    function openParlour(forceMode) {
+      if (!parlour || !inToolView) return;
+      liveLooping = false;
+      cAF(rafId);
+      S.open = true;
+      parlour.hidden = false;
+      if (forceMode && forceMode !== S.mode) {
+        dealFresh(forceMode);
+      } else if (!S.cols.length) {
+        dealFresh(S.mode || 'klondike', cfg.seed || 52);
+      } else {
+        renderParlour();
+      }
+      clearInterval(timerHandle);
+      timerHandle = setInterval(function () {
+        if (!alive() || !S.open) { clearInterval(timerHandle); return; }
+        if (!S.won) {
+          S.elapsedSec += 1;
+          if (timeEl) timeEl.textContent = formatTime(S.elapsedSec);
+        }
+      }, 1000);
+    }
+
+    function closeParlour() {
+      if (!parlour) return;
+      S.open = false;
+      parlour.hidden = true;
+      clearInterval(timerHandle);
+      stopWinWaterfall();
+    }
+
+    if (parlour) {
+      parlour.addEventListener('click', function (ev) {
+        var modeBtn = ev.target.closest('[data-game-pick]');
+        if (modeBtn) {
+          var nextMode = modeBtn.getAttribute('data-game-pick');
+          if (nextMode && nextMode !== S.mode) dealFresh(nextMode);
+          return;
+        }
+        var actBtn = ev.target.closest('[data-game-act]');
+        if (!actBtn) return;
+        var act = actBtn.getAttribute('data-game-act');
+        if (act === 'close') closeParlour();
+        else if (act === 'new-deal') dealFresh(S.mode);
+        else if (act === 'auto') stepAutoFinish();
+        else if (act === 'undo') {
+          var prev = S.undo.pop();
+          if (!prev) return;
+          var parsed = JSON.parse(prev);
+          S.moves = parsed.moves + 1;
+          S.stock = parsed.stock;
+          S.waste = parsed.waste;
+          S.free = parsed.free;
+          S.found = parsed.found;
+          S.cols = parsed.cols;
+          S.selected = null;
+          renderParlour();
+        } else if (act === 'hint') {
+          var hint = findHintMove();
+          if (!hint) {
+            if (S.mode === 'klondike' && (S.stock.length || S.waste.length)) {
+              var firstPile = topPilesEl.firstElementChild;
+              if (firstPile) { firstPile.classList.remove('is-hint-target'); void firstPile.offsetWidth; firstPile.classList.add('is-hint-target'); }
+            }
+            return;
+          }
+          S.selected = hint.src;
+          renderParlour();
+          highlightValidTargets(hint.src);
+        }
+      });
+
+      // Restore active parlour session cleanly across live sidebar theme and artwork edits.
+      if (S.open && inToolView) {
+        openParlour();
+      }
+    }
+  })();
+  </script>
+</div>

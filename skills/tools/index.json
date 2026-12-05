@@ -324,6 +324,33 @@
     },
     {
       "version": 1,
+      "toolId": "card-deck",
+      "toolVersion": "1.0.0",
+      "toolVersionRange": "1.0.0",
+      "skillRevision": "1",
+      "origin": "generated",
+      "references": [
+        "reference/inputs.json",
+        "reference/examples.json"
+      ],
+      "files": {
+        "SKILL.md": {
+          "sha256": "427ff4c1aec475f8a3f1ff329a556c45c28956a49ac1dbf66177ab8ed03467b1",
+          "bytes": 2408
+        },
+        "reference/inputs.json": {
+          "sha256": "67ebf9fd580d5e36955bad8f97505352e1bca4e1da356294ae7ea9ee27d4c5cc",
+          "bytes": 12198
+        },
+        "reference/examples.json": {
+          "sha256": "2e5ed47b761208bfc528f33f317e2d674c9a6a08a428fb81b0d51f4b907203c0",
+          "bytes": 1008
+        }
+      },
+      "path": "card-deck/SKILL.md"
+    },
+    {
+      "version": 1,
       "toolId": "certificate",
       "toolVersion": "1.2.2",
       "toolVersionRange": "1.2.2",

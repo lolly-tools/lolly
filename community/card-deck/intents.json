@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "intents": [
+    {
+      "purpose": "recognise",
+      "needs": ["heading"],
+      "set": {
+        "layoutMode": "court-showcase",
+        "theme": "art-deco",
+        "subheading": ""
+      }
+    },
+    {
+      "purpose": "promote",
+      "needs": ["heading", "subheading"],
+      "set": {
+        "layoutMode": "uncut-sheet",
+        "theme": "swiss"
+      }
+    }
+  ]
+}

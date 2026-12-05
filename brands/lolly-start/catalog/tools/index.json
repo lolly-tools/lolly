@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-04T17:17:37.379Z",
+  "generatedAt": "2026-12-05T01:16:14.777Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -15096,6 +15096,97 @@
             "eyebrow": "Episode 04",
             "heading": "Responsive brand tools",
             "ground": "ink"
+          }
+        }
+      ]
+    },
+    {
+      "id": "card-deck",
+      "name": "Card Deck",
+      "description": "Design a 54-card playing deck from your design system - illustrations, catalog icons, emoji or display type across eight styles, ready as a Print PDF with colour bars and cut lines, or animated as shuffling and dealing loops.",
+      "version": "1.0.0",
+      "status": "community",
+      "category": "everyone",
+      "tags": [
+        "playing cards",
+        "card deck",
+        "poker",
+        "tarot",
+        "print",
+        "uncut sheet",
+        "crop marks",
+        "illustrations",
+        "emoji",
+        "icons",
+        "animation",
+        "loop",
+        "shuffle",
+        "solitaire"
+      ],
+      "added": "2026-12-05",
+      "formats": [
+        "pdf-cmyk",
+        "pdf",
+        "svg",
+        "penpot",
+        "png",
+        "webp",
+        "jpg",
+        "tiff",
+        "cmyk-tiff",
+        "mp4",
+        "webm",
+        "gif",
+        "apng",
+        "webp-anim"
+      ],
+      "width": 1500,
+      "height": 1425,
+      "exportable": true,
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"3\" width=\"13\" height=\"18\" rx=\"2.2\" /><path d=\"M6 6.5L3.6 7.4a2 2 0 0 0-1.2 2.5l3.2 9.4a2 2 0 0 0 2.4 1.3\" /><path d=\"M12.5 8.6c1.5 1.8 3 3 3 4.3a1.6 1.6 0 0 1-3 .7 1.6 1.6 0 0 1-3-.7c0-1.3 1.5-2.5 3-4.3z\" /><path d=\"M11.3 15.4h2.4\" /></svg>",
+      "preview": "/catalog/previews/card-deck.svg",
+      "examples": [
+        {
+          "label": "Uncut 54-card press sheet",
+          "values": {
+            "layoutMode": "uncut-sheet",
+            "theme": "swiss",
+            "artMode": "illustrations",
+            "suitPalette": "brand-duo",
+            "cutLines": true,
+            "sheetMarks": true
+          }
+        },
+        {
+          "label": "Art Deco court showcase",
+          "values": {
+            "layoutMode": "court-showcase",
+            "theme": "art-deco",
+            "artMode": "illustrations",
+            "suitPalette": "four-colour",
+            "backStyle": "sunburst"
+          }
+        },
+        {
+          "label": "Bauhaus cosmic emoji deck",
+          "values": {
+            "layoutMode": "court-showcase",
+            "theme": "bauhaus",
+            "artMode": "emoji",
+            "emojiTheme": "cosmic",
+            "suitPalette": "four-colour",
+            "backStyle": "bauhaus-grid"
+          }
+        },
+        {
+          "label": "Tabletop fan and target draw",
+          "values": {
+            "layoutMode": "table-spread",
+            "theme": "classic",
+            "artMode": "illustrations",
+            "motion": "draw-reveal",
+            "targetRank": "A",
+            "targetSuit": "spades"
           }
         }
       ]

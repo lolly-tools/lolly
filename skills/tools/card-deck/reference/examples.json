@@ -1,0 +1,45 @@
+[
+  {
+    "label": "Uncut 54-card press sheet",
+    "values": {
+      "layoutMode": "uncut-sheet",
+      "theme": "swiss",
+      "artMode": "illustrations",
+      "suitPalette": "brand-duo",
+      "cutLines": true,
+      "sheetMarks": true
+    }
+  },
+  {
+    "label": "Art Deco court showcase",
+    "values": {
+      "layoutMode": "court-showcase",
+      "theme": "art-deco",
+      "artMode": "illustrations",
+      "suitPalette": "four-colour",
+      "backStyle": "sunburst"
+    }
+  },
+  {
+    "label": "Bauhaus cosmic emoji deck",
+    "values": {
+      "layoutMode": "court-showcase",
+      "theme": "bauhaus",
+      "artMode": "emoji",
+      "emojiTheme": "cosmic",
+      "suitPalette": "four-colour",
+      "backStyle": "bauhaus-grid"
+    }
+  },
+  {
+    "label": "Tabletop fan and target draw",
+    "values": {
+      "layoutMode": "table-spread",
+      "theme": "classic",
+      "artMode": "illustrations",
+      "motion": "draw-reveal",
+      "targetRank": "A",
+      "targetSuit": "spades"
+    }
+  }
+]

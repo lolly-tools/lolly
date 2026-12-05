@@ -1,0 +1,841 @@
+/* Card Deck - design-system-informed print sheet, interactive stage, motion loops, and hidden solitaire parlour. */
+
+.cd-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-brand, system-ui, -apple-system, sans-serif);
+  background: var(--cd-sheet-bg);
+  color: var(--cd-sheet-ink);
+  container-type: size;
+}
+
+.cd-root.cd-tint-ground {
+  background: color-mix(in srgb, var(--cd-sheet-bg) 92%, var(--cd-accent) 8%);
+}
+
+.cd-root.cd-layout-spread {
+  background:
+    radial-gradient(circle at 52% 44%, color-mix(in srgb, var(--cd-accent) 22%, var(--cd-sheet-bg)) 0%, color-mix(in srgb, var(--cd-sheet-ink) 14%, var(--cd-sheet-bg)) 100%);
+}
+
+/* ── On-sheet print marks, cut ticks, registration & ink bar ─────────────── */
+
+.cd-sheet-marks,
+.cd-cut-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cd-sheet-bar {
+  position: absolute;
+  left: 3.2%;
+  right: 3.2%;
+  bottom: 0.9%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 3;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: clamp(7px, 0.95cqmin, 12px);
+  letter-spacing: 0.04em;
+  color: var(--cd-sheet-ink);
+  opacity: 0.78;
+}
+
+.cd-colorbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 0.5px solid color-mix(in srgb, var(--cd-sheet-ink) 32%, transparent);
+  background: var(--cd-card-face);
+}
+
+.cd-cbar-cell {
+  width: clamp(8px, 1.25cqmin, 16px);
+  height: clamp(6px, 0.85cqmin, 11px);
+  display: inline-block;
+}
+
+.cd-cbar-sep {
+  width: 4px;
+  height: 1px;
+}
+
+.cd-colophon {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Card stage & placed card slots ──────────────────────────────────────── */
+
+.cd-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  perspective: 1400px;
+  z-index: 4;
+}
+
+.cd-slot {
+  position: absolute;
+  box-sizing: border-box;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.cd-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--cd-rx, 5.5%);
+  box-sizing: border-box;
+  container-type: size;
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  transition: box-shadow 180ms ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.cd-layout-spread .cd-card {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.cd-layout-single .cd-card {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cd-show-cuts .cd-card {
+  outline: 0.6px dashed color-mix(in srgb, var(--cd-sheet-ink) 36%, transparent);
+  outline-offset: 0;
+}
+
+/* Static 2D visibility for crisp vector SVG/PDF export; 3D preserve-3d engages only during live flips. */
+.cd-card-front,
+.cd-card-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.cd-card:not(.is-anim-3d):not(.is-flipped) .cd-card-back {
+  display: none;
+}
+
+.cd-card:not(.is-anim-3d).is-flipped .cd-card-front {
+  display: none;
+}
+
+.cd-card.is-anim-3d {
+  transform-style: preserve-3d;
+}
+
+.cd-card.is-anim-3d .cd-card-front,
+.cd-card.is-anim-3d .cd-card-back {
+  display: block;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cd-card.is-anim-3d .cd-card-back {
+  transform: rotateY(180deg);
+}
+
+.cd-glint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(118deg, transparent 24%, rgba(255, 255, 255, 0.42) 48%, transparent 72%);
+  transition: opacity 180ms ease;
+}
+
+.cd-card.has-glint .cd-glint {
+  opacity: 1;
+}
+
+/* ── Card face anatomy & suit colours ────────────────────────────────────── */
+
+.cd-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--cd-card-face);
+  color: var(--cd-card-ink);
+  border: max(1px, 0.8cqw) solid color-mix(in srgb, var(--cd-card-ink) 18%, transparent);
+  border-radius: inherit;
+  box-sizing: border-box;
+}
+
+.cd-layout-single .cd-face {
+  border: none;
+}
+
+.cd-suit--spades { color: var(--cd-suit-s); }
+.cd-suit--hearts { color: var(--cd-suit-h); }
+.cd-suit--diamonds { color: var(--cd-suit-d); }
+.cd-suit--clubs { color: var(--cd-suit-c); }
+
+.cd-frame {
+  position: absolute;
+  inset: 6.5% 8%;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+/* ── Theme-driven frame, typography & geometry ───────────────────────────── */
+
+.cd-theme-swiss .cd-face {
+  font-family: var(--font-display, var(--font-brand, sans-serif));
+}
+.cd-theme-swiss .cd-frame {
+  border-top: max(0.75px, 0.6cqw) solid color-mix(in srgb, currentColor 22%, transparent);
+  border-bottom: max(0.75px, 0.6cqw) solid color-mix(in srgb, currentColor 22%, transparent);
+  inset: 19% 14%;
+}
+
+.cd-theme-classic .cd-face {
+  font-family: Georgia, 'Times New Roman', var(--font-brand, serif);
+}
+.cd-theme-classic .cd-frame {
+  inset: 16% 17%;
+  border: max(0.8px, 0.7cqw) solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 2cqw;
+}
+
+.cd-theme-art-deco .cd-face {
+  font-family: var(--font-display, var(--font-brand, sans-serif));
+  letter-spacing: 0.04em;
+}
+.cd-theme-art-deco .cd-frame {
+  inset: 14% 15%;
+  border: max(1px, 0.9cqw) double color-mix(in srgb, var(--cd-accent) 52%, transparent);
+}
+
+.cd-theme-bauhaus .cd-face {
+  font-family: var(--font-display, var(--font-brand, sans-serif));
+  font-weight: 800;
+}
+.cd-theme-bauhaus .cd-frame {
+  inset: 15% 15%;
+  border-left: max(1.5px, 1.8cqw) solid var(--cd-accent);
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+.cd-theme-botanical .cd-frame {
+  inset: 15% 16%;
+  border: max(0.8px, 0.7cqw) solid color-mix(in srgb, currentColor 26%, transparent);
+  border-radius: 42cqw 42cqw 4cqw 4cqw;
+}
+
+.cd-theme-arcade .cd-face {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.cd-theme-arcade .cd-frame {
+  inset: 16% 16%;
+  border: max(1px, 1.1cqw) dashed color-mix(in srgb, currentColor 34%, transparent);
+}
+
+.cd-theme-cyber .cd-face {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.cd-theme-cyber .cd-frame {
+  inset: 14% 15%;
+  border: max(0.8px, 0.8cqw) solid color-mix(in srgb, var(--cd-accent) 58%, transparent);
+  clip-path: polygon(8% 0, 100% 0, 100% 92%, 92% 100%, 0 100%, 0 8%);
+}
+
+.cd-theme-minimal .cd-frame {
+  display: none;
+}
+
+/* ── Corner indices ──────────────────────────────────────────────────────── */
+
+.cd-corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.92;
+  gap: 1.2cqw;
+  z-index: 2;
+}
+
+.cd-corner--tl { top: 5.2%; left: 5.8%; }
+.cd-corner--br { bottom: 5.2%; right: 5.8%; transform: rotate(180deg); }
+.cd-corner--tr { top: 5.2%; right: 5.8%; }
+.cd-corner--bl { bottom: 5.2%; left: 5.8%; transform: rotate(180deg); }
+
+.cd-idx-rank {
+  font-size: 13.5cqw;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.cd-index-jumbo .cd-idx-rank {
+  font-size: 18.5cqw;
+}
+
+.cd-idx-pip {
+  width: 9.2cqw;
+  height: 9.2cqw;
+  display: block;
+}
+
+.cd-corner--joker .cd-joker-vert {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 7.2cqw;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* ── Center pips, Aces, Royals & Emoji/Icons ─────────────────────────────── */
+
+.cd-center {
+  position: absolute;
+  inset: 15% 18%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cd-pips {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.cd-pip {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 22cqw;
+  height: 22cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cd-pip--flip {
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+
+.cd-pip-glyph {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cd-ace-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  text-align: center;
+}
+
+.cd-ace-svg {
+  width: 82%;
+  height: 76%;
+  display: block;
+}
+
+.cd-ace-caption {
+  font-size: 5.2cqw;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.76;
+  max-width: 96%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd-ace-halo {
+  width: 66cqw;
+  height: 66cqw;
+  border-radius: 50%;
+  border: max(1px, 0.9cqw) solid color-mix(in srgb, currentColor 32%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8cqw;
+  box-sizing: border-box;
+}
+
+.cd-ace-custom,
+.cd-court-custom,
+.cd-court-logo {
+  max-width: 86%;
+  max-height: 76%;
+  object-fit: contain;
+}
+
+.cd-court-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: max(0.8px, 0.7cqw) solid color-mix(in srgb, currentColor 26%, transparent);
+  border-radius: 2.5cqw;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+.cd-court-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cd-court-divider {
+  width: 82%;
+  height: max(1px, 0.7cqw);
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.cd-emoji-half,
+.cd-icon-half {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+}
+
+.cd-emoji-half--flip,
+.cd-icon-half--flip {
+  transform: rotate(180deg);
+}
+
+.cd-em {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.cd-idx-pip.cd-em { font-size: 8.8cqw; }
+.cd-pip-glyph.cd-em { font-size: 18cqw; }
+.cd-em--ace { font-size: 42cqw; }
+.cd-em--royal { font-size: 27cqw; }
+.cd-em--sub { font-size: 13cqw; }
+
+.cd-icon-img {
+  object-fit: contain;
+}
+.cd-ace-icon-ring {
+  width: 58cqw;
+  height: 58cqw;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cd-icon-img--ace { width: 38cqw; height: 38cqw; }
+.cd-icon-img--court { width: 28cqw; height: 28cqw; }
+
+.cd-typo-giant {
+  font-size: 56cqw;
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.06em;
+}
+
+.cd-typo-num {
+  font-size: 48cqw;
+  font-weight: 850;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.cd-typo-sub {
+  width: 16cqw;
+  height: 16cqw;
+  font-size: 15cqw;
+}
+
+.cd-court-rank-pill,
+.cd-court-tag {
+  margin-top: 4cqw;
+  padding: 1.5cqw 5cqw;
+  border-radius: 999px;
+  background: var(--cd-accent);
+  color: var(--cd-back-ink);
+  font-size: 8cqw;
+  font-weight: 800;
+}
+
+/* ── Card back ───────────────────────────────────────────────────────────── */
+
+.cd-back {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--cd-back-bg);
+  color: var(--cd-back-ink);
+  border: max(1.5px, 2.8cqw) solid var(--cd-card-face);
+  border-radius: inherit;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cd-back-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cd-back-medallion {
+  position: relative;
+  z-index: 2;
+  width: 40cqw;
+  height: 40cqw;
+  border-radius: 50%;
+  background: var(--cd-card-face);
+  color: var(--cd-card-ink);
+  border: max(1px, 1.2cqw) solid currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.cd-back-logo,
+.cd-back-crest {
+  width: 68%;
+  height: 68%;
+  object-fit: contain;
+}
+
+/* ── Interactive stage toolbar (never exported) ──────────────────────────── */
+
+.cd-clock {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.cd-hud {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cd-card-face) 88%, transparent);
+  color: var(--cd-card-ink);
+  border: 1px solid color-mix(in srgb, var(--cd-card-ink) 18%, transparent);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(8px);
+}
+
+.cd-hud-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 600 12px/1 var(--font-brand, system-ui, sans-serif);
+  padding: 7px 11px;
+  min-height: 30px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 140ms ease, transform 120ms ease;
+}
+
+.cd-hud-btn:hover {
+  background: color-mix(in srgb, var(--cd-accent) 16%, transparent);
+}
+
+.cd-hud-btn:active {
+  transform: scale(0.96);
+}
+
+.cd-hud-btn--secret {
+  padding: 7px 9px;
+  letter-spacing: 1px;
+  opacity: 0.72;
+}
+
+.cd-hud-btn--secret.is-warm {
+  opacity: 1;
+  color: var(--cd-accent);
+  transform: scale(1.1);
+}
+
+/* ── Hidden Solitaire Parlour (Draw-1 Klondike & FreeCell) ───────────────── */
+
+.cd-parlour[hidden] {
+  display: none !important;
+}
+
+.cd-parlour {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--cd-accent) 26%, var(--cd-card-ink)) 0%, color-mix(in srgb, var(--cd-card-ink) 90%, #000000) 100%);
+  color: var(--cd-card-face);
+  padding: clamp(8px, 1.8cqmin, 20px);
+  box-sizing: border-box;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.cd-parlour-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: clamp(8px, 1.4cqmin, 14px);
+  flex-shrink: 0;
+}
+
+.cd-parlour-tabs,
+.cd-parlour-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cd-pbtn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font: 600 12px/1 var(--font-brand, system-ui, sans-serif);
+  padding: 7px 11px;
+  min-height: 32px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 140ms ease, transform 120ms ease;
+}
+
+.cd-pbtn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.cd-pbtn.is-active {
+  background: var(--cd-accent);
+  color: var(--cd-back-ink);
+  border-color: transparent;
+}
+
+.cd-pbtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.cd-parlour-stats {
+  font: 600 12px/1 var(--font-mono, ui-monospace, monospace);
+  opacity: 0.88;
+  display: inline-flex;
+  gap: 12px;
+}
+
+.cd-board {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.8cqmin, 18px);
+  min-height: 0;
+}
+
+.cd-top-piles,
+.cd-tableau {
+  display: grid;
+  gap: clamp(4px, 1.1cqw, 14px);
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.cd-board[data-game="klondike"] .cd-top-piles,
+.cd-board[data-game="klondike"] .cd-tableau {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.cd-board[data-game="freecell"] .cd-top-piles,
+.cd-board[data-game="freecell"] .cd-tableau {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.cd-pile {
+  position: relative;
+  aspect-ratio: 63.5 / 88.9;
+  border-radius: 6%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.24);
+  background: rgba(0, 0, 0, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.cd-pile--spacer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cd-pile--col {
+  aspect-ratio: auto;
+  min-height: 120px;
+  height: 100%;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  align-items: flex-start;
+}
+
+.cd-pile-glyph {
+  font-size: clamp(14px, 2.2cqw, 26px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.cd-pile.is-valid-drop {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 0 0 2px var(--cd-accent);
+}
+
+.cd-pile.is-hint-target {
+  animation: cdPulse 900ms ease-in-out 2;
+}
+
+.cd-gcard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  aspect-ratio: 63.5 / 88.9;
+  border-radius: 6%;
+  container-type: size;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  cursor: grab;
+  touch-action: none;
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 170ms ease;
+}
+
+.cd-gcard.is-facedown {
+  cursor: default;
+}
+
+.cd-gcard.is-selected {
+  box-shadow: 0 0 0 3px var(--cd-accent), 0 10px 24px rgba(0, 0, 0, 0.45);
+  transform: translateY(-5px);
+}
+
+.cd-gcard.is-hint-source {
+  animation: cdPulse 900ms ease-in-out 2;
+}
+
+.cd-gcard.is-flipping {
+  animation: cdFlipReveal 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cd-drag-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 80;
+}
+
+.cd-win-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 70;
+}
+
+.cd-win-banner {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  z-index: 75;
+  padding: 20px 28px;
+  border-radius: 18px;
+  background: var(--cd-card-face);
+  color: var(--cd-card-ink);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.cd-win-banner[hidden] {
+  display: none !important;
+}
+
+.cd-win-title {
+  margin: 0;
+  font: 800 24px/1.1 var(--font-display, var(--font-brand, sans-serif));
+}
+
+.cd-win-sub {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.78;
+}
+
+@keyframes cdPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); box-shadow: 0 0 0 3px var(--cd-accent); }
+}
+
+@keyframes cdFlipReveal {
+  0% { transform: scaleX(0.08) translateY(-6px); }
+  100% { transform: scaleX(1) translateY(0); }
+}

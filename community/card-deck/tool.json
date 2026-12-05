@@ -1,0 +1,458 @@
+{
+  "id": "card-deck",
+  "name": "Card Deck",
+  "description": "Design a 54-card playing deck from your design system - illustrations, catalog icons, emoji or display type across eight styles, ready as a Print PDF with colour bars and cut lines, or animated as shuffling and dealing loops.",
+  "a11yLabel": "Card deck: {{default heading \"Grand Studio Edition\"}} in {{default theme \"swiss\"}} style",
+  "version": "1.0.0",
+  "engineVersion": "^1.358.0",
+  "status": "community",
+  "category": "everyone",
+  "tags": [
+    "playing cards",
+    "card deck",
+    "poker",
+    "tarot",
+    "print",
+    "uncut sheet",
+    "crop marks",
+    "illustrations",
+    "emoji",
+    "icons",
+    "animation",
+    "loop",
+    "shuffle",
+    "solitaire"
+  ],
+  "examples": [
+    {
+      "label": "Uncut 54-card press sheet",
+      "values": {
+        "layoutMode": "uncut-sheet",
+        "theme": "swiss",
+        "artMode": "illustrations",
+        "suitPalette": "brand-duo",
+        "cutLines": true,
+        "sheetMarks": true
+      }
+    },
+    {
+      "label": "Art Deco court showcase",
+      "values": {
+        "layoutMode": "court-showcase",
+        "theme": "art-deco",
+        "artMode": "illustrations",
+        "suitPalette": "four-colour",
+        "backStyle": "sunburst"
+      }
+    },
+    {
+      "label": "Bauhaus cosmic emoji deck",
+      "values": {
+        "layoutMode": "court-showcase",
+        "theme": "bauhaus",
+        "artMode": "emoji",
+        "emojiTheme": "cosmic",
+        "suitPalette": "four-colour",
+        "backStyle": "bauhaus-grid"
+      }
+    },
+    {
+      "label": "Tabletop fan and target draw",
+      "values": {
+        "layoutMode": "table-spread",
+        "theme": "classic",
+        "artMode": "illustrations",
+        "motion": "draw-reveal",
+        "targetRank": "A",
+        "targetSuit": "spades"
+      }
+    }
+  ],
+  "render": {
+    "sectionIcons": {
+      "Style": "paintbrush",
+      "Artwork": "sparkles",
+      "Print": "crop",
+      "Motion": "animate",
+      "Treatment": "palette"
+    },
+    "width": 1500,
+    "height": 1425,
+    "formats": [
+      "pdf-cmyk",
+      "pdf",
+      "svg",
+      "penpot",
+      "png",
+      "webp",
+      "jpg",
+      "tiff",
+      "cmyk-tiff",
+      "mp4",
+      "webm",
+      "gif",
+      "apng",
+      "webp-anim"
+    ],
+    "actions": ["copy", "download", "save"],
+    "printMarks": true,
+    "filenameFrom": ["heading", "theme", "layoutMode"],
+    "transparentBg": false,
+    "followsCanvasSize": true,
+    "video": {
+      "wait": 0,
+      "duration": 6
+    }
+  },
+  "isolate": true,
+  "hooks": {
+    "onInit": true,
+    "onInput": true
+  },
+  "inputs": [
+    {
+      "id": "layoutMode",
+      "label": "Sheet or view",
+      "type": "select",
+      "urlKey": "v",
+      "default": "uncut-sheet",
+      "help": "Pick how the deck is laid out and trimmed. Each print option sets real millimetre dimensions so a Print PDF comes out at true scale with bleed, crop marks and colour bars.",
+      "options": [
+        {
+          "value": "uncut-sheet",
+          "label": "Uncut press sheet · 54 cards (9 × 6) · 615 × 585 mm",
+          "width": 615,
+          "height": 585,
+          "unit": "mm"
+        },
+        {
+          "value": "court-showcase",
+          "label": "Court, Aces & Back · 8 cards · A4, 297 × 210 mm",
+          "width": 297,
+          "height": 210,
+          "unit": "mm"
+        },
+        {
+          "value": "print-9up",
+          "label": "Home print sheet · 9 poker cards · A4, 210 × 297 mm",
+          "width": 210,
+          "height": 297,
+          "unit": "mm"
+        },
+        {
+          "value": "single-card",
+          "label": "Single poker card · 63.5 × 88.9 mm",
+          "width": 63.5,
+          "height": 88.9,
+          "unit": "mm"
+        },
+        {
+          "value": "single-tarot",
+          "label": "Single tarot card · 70 × 120 mm",
+          "width": 70,
+          "height": 120,
+          "unit": "mm"
+        },
+        {
+          "value": "table-spread",
+          "label": "Tabletop fan & stage · 1600 × 1000 px",
+          "width": 1600,
+          "height": 1000,
+          "unit": "px"
+        }
+      ]
+    },
+    {
+      "id": "sheetPage",
+      "label": "9-up sheet number",
+      "type": "number",
+      "display": "slider",
+      "default": 1,
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "showIf": { "layoutMode": ["print-9up"] },
+      "help": "Six 9-card A4 sheets print all 54 cards at poker trim (63.5 × 88.9 mm)."
+    },
+    {
+      "id": "targetRank",
+      "label": "Featured card",
+      "type": "select",
+      "urlKey": "r",
+      "default": "A",
+      "help": "Selects the card shown in single-card mode and the featured card drawn forward in the Draw & flip animation.",
+      "options": [
+        { "value": "A", "label": "Ace" },
+        { "value": "K", "label": "King" },
+        { "value": "Q", "label": "Queen" },
+        { "value": "J", "label": "Jack" },
+        { "value": "10", "label": "10" },
+        { "value": "9", "label": "9" },
+        { "value": "8", "label": "8" },
+        { "value": "7", "label": "7" },
+        { "value": "6", "label": "6" },
+        { "value": "5", "label": "5" },
+        { "value": "4", "label": "4" },
+        { "value": "3", "label": "3" },
+        { "value": "2", "label": "2" },
+        { "value": "JOKER1", "label": "Lead Joker" },
+        { "value": "JOKER2", "label": "Second Joker" },
+        { "value": "BACK", "label": "Card back" }
+      ]
+    },
+    {
+      "id": "targetSuit",
+      "label": "Featured suit",
+      "type": "select",
+      "urlKey": "u",
+      "default": "spades",
+      "showIf": {
+        "targetRank": ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"]
+      },
+      "options": [
+        { "value": "spades", "label": "Spades (♠)" },
+        { "value": "hearts", "label": "Hearts (♥)" },
+        { "value": "diamonds", "label": "Diamonds (♦)" },
+        { "value": "clubs", "label": "Clubs (♣)" }
+      ]
+    },
+    {
+      "id": "heading",
+      "label": "Deck title",
+      "type": "text",
+      "default": "Grand Studio Edition",
+      "maxLength": 60,
+      "help": "Printed on the press colophon, Aces, Jokers and tuck emblem."
+    },
+    {
+      "id": "subheading",
+      "label": "Edition note",
+      "type": "text",
+      "default": "54-Card Press Deck · 310 gsm Linen Core",
+      "maxLength": 80
+    },
+    {
+      "id": "brandLogo",
+      "label": "Design system logo",
+      "type": "boolean",
+      "default": true,
+      "help": "Places the active design system's mark on the Ace of Spades, Jokers and card backs."
+    },
+    {
+      "id": "theme",
+      "label": "Style & genre",
+      "section": "Style",
+      "type": "select",
+      "urlKey": "st",
+      "default": "swiss",
+      "help": "Reshapes indices, borders, court compositions and back geometry using the active design system's fonts and colours.",
+      "options": [
+        { "value": "swiss", "label": "Swiss Grid" },
+        { "value": "classic", "label": "Heritage Casino" },
+        { "value": "art-deco", "label": "Art Deco Royale" },
+        { "value": "bauhaus", "label": "Bauhaus Construct" },
+        { "value": "botanical", "label": "Botanical Press" },
+        { "value": "arcade", "label": "Pixel Arcade" },
+        { "value": "cyber", "label": "Cyber Terminal" },
+        { "value": "minimal", "label": "Pure Minimal" }
+      ]
+    },
+    {
+      "id": "suitPalette",
+      "label": "Suit colour scheme",
+      "section": "Style",
+      "type": "select",
+      "default": "brand-duo",
+      "help": "Every option reads colours from the active design system.",
+      "options": [
+        { "value": "brand-duo", "label": "Design system two-colour" },
+        { "value": "four-colour", "label": "Tournament four-colour" },
+        { "value": "monochrome", "label": "Single-ink edition" },
+        { "value": "inverted", "label": "Midnight dark faces" }
+      ]
+    },
+    {
+      "id": "backStyle",
+      "label": "Card back pattern",
+      "section": "Style",
+      "type": "select",
+      "default": "lattice",
+      "options": [
+        { "value": "lattice", "label": "Guilloche lattice" },
+        { "value": "sunburst", "label": "Radiant sunburst" },
+        { "value": "bauhaus-grid", "label": "Geometric quilt" },
+        { "value": "monogram", "label": "Repeating brand seal" },
+        { "value": "circuit", "label": "Orthogonal traces" },
+        { "value": "minimal-seal", "label": "Minimal bordered crest" }
+      ]
+    },
+    {
+      "id": "indexStyle",
+      "label": "Corner indices",
+      "section": "Style",
+      "type": "select",
+      "display": "segmented",
+      "default": "standard",
+      "options": [
+        { "value": "standard", "label": "2-corner" },
+        { "value": "four-corner", "label": "4-corner" },
+        { "value": "jumbo", "label": "Jumbo" }
+      ]
+    },
+    {
+      "id": "artMode",
+      "label": "Face artwork",
+      "section": "Artwork",
+      "type": "select",
+      "urlKey": "am",
+      "default": "illustrations",
+      "help": "Choose illustrated royals, two-colour icons from the active design system, emoji packs, sculptural numerals or your brand mark.",
+      "options": [
+        { "value": "illustrations", "label": "Court illustrations" },
+        { "value": "brand-icons", "label": "Design system icons" },
+        { "value": "emoji", "label": "Emoji pack" },
+        { "value": "typographic", "label": "Display typography" },
+        { "value": "brand-mark", "label": "Brand marks & custom art" }
+      ]
+    },
+    {
+      "id": "emojiTheme",
+      "label": "Emoji suit set",
+      "section": "Artwork",
+      "type": "select",
+      "default": "classic",
+      "showIf": { "artMode": ["emoji"] },
+      "help": "Drawn through the active Lolly emoji pack and colour treatment.",
+      "options": [
+        { "value": "classic", "label": "Classic suits & crowns" },
+        { "value": "botanical", "label": "Garden & flora" },
+        { "value": "cosmic", "label": "Celestial & arcane" },
+        { "value": "party", "label": "Treats & celebration" },
+        { "value": "craft", "label": "Studio & instruments" }
+      ]
+    },
+    {
+      "id": "image",
+      "label": "Custom face centerpiece",
+      "section": "Artwork",
+      "type": "asset",
+      "assetType": "image",
+      "allowUpload": true,
+      "help": "Optional image or vector mark placed on Aces and court medallions."
+    },
+    {
+      "id": "backImage",
+      "label": "Custom back emblem",
+      "section": "Artwork",
+      "type": "asset",
+      "assetType": "image",
+      "allowUpload": true,
+      "help": "Optional artwork placed inside the card-back centre medallion."
+    },
+    {
+      "id": "cutLines",
+      "label": "Card cut & die lines",
+      "section": "Print",
+      "type": "boolean",
+      "default": true,
+      "help": "Draws trim hairlines and corner crop ticks around every card on multi-card sheets."
+    },
+    {
+      "id": "sheetMarks",
+      "label": "On-sheet colour bar & registration",
+      "section": "Print",
+      "type": "boolean",
+      "default": true,
+      "help": "Draws a design-system ink verification strip, registration targets and colophon in the press-sheet margin alongside Print PDF finishing."
+    },
+    {
+      "id": "cornerRadiusMm",
+      "label": "Card corner radius (mm)",
+      "section": "Print",
+      "type": "number",
+      "display": "slider",
+      "default": 3.5,
+      "min": 0,
+      "max": 8,
+      "step": 0.5,
+      "help": "Standard poker cards round to 3.5 mm."
+    },
+    {
+      "id": "motion",
+      "label": "Motion & loop",
+      "section": "Motion",
+      "type": "select",
+      "urlKey": "m",
+      "default": "none",
+      "help": "Choreographs the cards on stage and exports a join-free loop for MP4, WebM, GIF, APNG or animated WebP. Print and image exports always capture the crisp still layout.",
+      "options": [
+        { "value": "none", "label": "Still (print ready)" },
+        { "value": "riffle-shuffle", "label": "Riffle shuffle & bridge loop" },
+        { "value": "draw-reveal", "label": "Draw & flip featured card" },
+        { "value": "cascade-deal", "label": "Casino fan & deal wave" },
+        { "value": "scatter-reform", "label": "Vortex scatter & snap reform" },
+        { "value": "carousel-orbit", "label": "3D orbiting ring loop" }
+      ]
+    },
+    {
+      "id": "speed",
+      "label": "Motion pace",
+      "section": "Motion",
+      "type": "number",
+      "display": "slider",
+      "default": 1,
+      "min": 0.4,
+      "max": 2.5,
+      "step": 0.1,
+      "showIf": {
+        "motion": ["riffle-shuffle", "draw-reveal", "cascade-deal", "scatter-reform", "carousel-orbit"]
+      }
+    },
+    {
+      "id": "seed",
+      "label": "Shuffle seed",
+      "section": "Motion",
+      "type": "number",
+      "default": 52,
+      "min": 1,
+      "max": 99999,
+      "step": 1,
+      "help": "Deterministic seed for shuffle order, scatter trajectories and deal numbering."
+    },
+    {
+      "id": "accent",
+      "label": "Accent",
+      "section": "Treatment",
+      "type": "color",
+      "default": "{color.semantic.primary}"
+    },
+    {
+      "id": "background",
+      "label": "Background",
+      "section": "Treatment",
+      "type": "color",
+      "default": "{color.semantic.surface}"
+    },
+    {
+      "id": "color",
+      "label": "Color",
+      "section": "Treatment",
+      "type": "color",
+      "default": "{color.semantic.text}"
+    },
+    {
+      "id": "ground",
+      "label": "Colour treatment",
+      "section": "Treatment",
+      "type": "select",
+      "default": "tint",
+      "help": "Follows this piece's design system and colourway. Surface uses your background and text colours.",
+      "options": [
+        { "value": "tint", "label": "Brand tint" },
+        { "value": "surface", "label": "Surface" },
+        { "value": "lead", "label": "Lead colour" },
+        { "value": "ink", "label": "Ink" }
+      ]
+    }
+  ]
+}

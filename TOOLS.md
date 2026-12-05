@@ -3,7 +3,7 @@
 Every tool in the gallery, in alphabetical order. [Open Lolly](https://lolly.tools) to use one, or go back to the [README](README.md).
 
 <!-- tools-table:start -->
-The SUSE catalog ships **86 tools** today - 76 listed in the gallery, plus 10 unlisted tools (Animated Ad, Asset Export, Backdrop, Compress, Flow Chart, Meeting Planner, Scan, Sign, Top & Tail Video, Voice Recorder). Generated from `catalog/tools/index.json` by `pnpm run build:readme-tools`:
+The SUSE catalog ships **88 tools** today - 77 listed in the gallery, plus 11 unlisted tools (Animated Ad, Asset Export, Backdrop, Compress, Flow Chart, Link Card, Meeting Planner, Scan, Sign, Top & Tail Video, Voice Recorder). Generated from `catalog/tools/index.json` by `pnpm run build:readme-tools`:
 
 | Tool | What it makes |
 |---|---|
@@ -13,12 +13,14 @@ The SUSE catalog ships **86 tools** today - 76 listed in the gallery, plus 10 un
 | Annotate | Mark up your own screenshot on your device - arrows, boxes, numbered steps, callouts, highlighter and a spotlight dim. |
 | Audiogram | Turn a voice clip or song into a video in your design system's colours that moves with the sound. |
 | Badges | Conference name badges with a colour-coded role and optional QR. |
-| Battlecards | Turn any table into a deck of cards - one card per row, ready as a multi-page PDF. Paste straight from your spreadsheet, doc, or chat. |
+| Battlecards | Turn any table into battlecards, tickets, coupons or tiles - one card per row or n-up on a print sheet with trim and crop marks. |
 | Booklet | Build a multi-page PDF - a cover, flowing content blocks, and a back page. Use Doc Studio for rich document editing. |
 | Booth | Dress a 3D event booth with sponsor artwork. Pick a booth design and render a still or a turntable for a sponsor pitch. |
 | Brief | A one-page brief from Markdown: a title line, labelled points and notes. Paste what an assistant wrote, or write your own. |
 | Calendar | Turn event details into a calendar (.ics) file for any calendar app. |
 | Captions | Subtitles for a clip - turn its speech into text on device or drop in an SRT/VTT file, and export burned-in frames plus .srt and .vtt. |
+| Card | One card tool for social tiles, editorial highlights, links and video titles in your design system, responsive across portrait, square, wide and banner sizes. |
+| Card Deck | Design a 54-card playing deck from your design system - illustrations, catalog icons, emoji or display type across eight styles, ready as a Print PDF with colour bars and cut lines, or animated as shuffling and dealing loops. |
 | Certificate | Completion and award certificates: four styles, print and social sizes, and motion - one name at a time, or a roster from a CSV. |
 | Chart | Charts from first paste to advanced visualisation - 35 vector families, 3-D scenes, flights, motion and styles from the design system. |
 | Claim | Claim your name on any media - image, PDF, video or audio. Stamp your author, copyright and licence as Content Credentials, on your device. |
@@ -44,7 +46,6 @@ The SUSE catalog ships **86 tools** today - 76 listed in the gallery, plus 10 un
 | Growth | Differential growth: a line that folds into coral. Seed it from a ring, a burst, letterforms or a logo, and export plotter-ready SVG paths. |
 | Icon | Favicon and app-icon maker - a multi-size .ico, PNG and SVG, or the whole app kit as one zip. |
 | Jump | A one-link landing page: your links, heading, portrait and colours - and the whole page lives inside the link you share. |
-| Link Card | Paste a link, get a social card in your design system - title, description, site chip and a thumbnail, at Open Graph, square or summary size. |
 | Lockup | Official SUSE logo lockups - chameleon, wordmark and a name. |
 | Logo | Place the SUSE logo on a colour or transparent background. |
 | Logo Wall | Arrange a pile of logos into a clean, even sponsor grid - the “NASCAR” wall. |
@@ -67,7 +68,7 @@ The SUSE catalog ships **86 tools** today - 76 listed in the gallery, plus 10 un
 | Sandbox | Paste HTML, CSS, JS - or a JSX/TypeScript component - and watch it run in a private, offline sandbox. |
 | Scorecard | Score a deal, a vendor or a plan against your criteria: each with a bar, a score and the evidence, and an overall score. |
 | Screen Capture | Screenshot or record your screen, a window, or a browser tab. Drag on the canvas to crop - the export stays the exact pixels you captured. |
-| Signage | Directional, notice, hours, room and aisle signs at any size. Print and screen ready. |
+| Signage | Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready. |
 | Signature | Sign with a finger, stylus or mouse and get a clean signature on transparency - SVG or PNG, no scanner, no photo of a bit of paper. |
 | Snippet | Present text in a desktop window, as a still image or a directed interaction with typing, selections, autocomplete and motion. |
 | Spatial Photo | Drop in one photo and move a camera through it: depth is read on your device. |
