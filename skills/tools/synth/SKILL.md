@@ -5,7 +5,7 @@ description: "Operate the Lolly Synth tool (synth) using its declared inputs and
 
 # Synth
 
-Tool ID: `synth`. Tool version: `0.2.4`. Engine range: `^1.214.0`.
+Tool ID: `synth`. Tool version: `0.2.5`. Engine range: `^1.214.0`.
 
 A visual instrument you play. The picture moves to your pointer, a music track and a MIDI controller. Export a still or a join-free loop.
 
