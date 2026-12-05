@@ -65,6 +65,8 @@ const ALLOWED: Allowed[] = [
     reason: 'The cell editor is mounted only while a cell is being edited, so its ring is the editing state.' },
   { file: `${PARTS}design-guides.css`, selector: '.fc-guide-pill input',
     reason: "The guide position field appears only while a guide's position is being typed: an editing state." },
+  { file: `${PARTS}design-inspector.css`, selector: '.design-compact-actions button.design-text-done',
+    reason: 'The Done button in the phone dock is shown only while text is being edited or a shape is being drawn, so it wears the pressed look of that mode.' },
   { file: `${PARTS}design-navigator.css`, selector: '.fc-nav-name-input',
     reason: 'The layer name field replaces the label only while a layer is being renamed: an editing state.' },
   { file: `${PARTS}projects.css`, selector: '.projects-name-input',
