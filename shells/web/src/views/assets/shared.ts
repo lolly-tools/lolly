@@ -545,7 +545,7 @@ export const ZOOM_IN_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fil
 export const ZOOM_OUT_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><line x1="8" y1="11" x2="14" y2="11"/></svg>';
 // A 2x2 pixel grid - the smooth ⇄ pixel-accurate interpolation toggle in the zoom pill.
 export const INTERP_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
-// Four corner brackets - the "zoom to fit" (reset to 100%) button in the zoom pill.
+// Four corner brackets for the zoom-to-fit button.
 export const FIT_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
 export const CHECK_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
 // Swap arrows - "replace this file with another", keeping the same id.
@@ -584,8 +584,8 @@ export let cropModeActive = false;
  * old `transform: scale()` was magnifying a ~11px bitmap.) At 100% the art is fit to the
  * stage; pan is a cheap translate, clamped so it can't be dragged fully out of view, and the
  * cursor point is held fixed on wheel/button zoom (focal-zoom formula about the centred
- * origin). Double-click toggles. All listeners live on the stage element, thrown away with
- * the modal - nothing to tear down.
+ * origin). Double-click and double-tap toggle magnification. The returned disposer releases
+ * gestures, resize observation and the loupe when the inspector closes.
  */
 export function attachZoom(dlg: HTMLDialogElement): () => void {
   const stage = dlg.querySelector<HTMLElement>('.cat-zoom-stage');

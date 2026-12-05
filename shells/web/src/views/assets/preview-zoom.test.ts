@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><body></body>', { url: 'http://localhost/', pretendToBeVisual: true });
-for (const key of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'Event', 'CustomEvent', 'MouseEvent', 'AbortController', 'localStorage', 'getComputedStyle']) {
+for (const key of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'Event', 'CustomEvent', 'MouseEvent', 'AbortController', 'localStorage', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame']) {
   Object.defineProperty(globalThis, key, { value: (dom.window as unknown as Record<string, unknown>)[key], configurable: true });
 }
 let resized: () => void = () => {};
@@ -42,7 +42,10 @@ function mount() {
   const size = () => Number.parseFloat(img.style.width);
   const pan = () => img.style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\)/)?.slice(1).map(Number);
   return { dlg, stage, img, press, tap, fit, size, pan, dispose,
-    resize(w: number, h: number) { width = w; height = h; resized(); },
+    async resize(w: number, h: number) {
+      width = w; height = h; resized();
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    },
     close() { dispose(); dlg.remove(); setCropModeActive(false); } };
 }
 
@@ -125,16 +128,19 @@ test('crop ownership, interactive children and cancellation leave no stale drag'
   } finally { h.close(); }
 });
 
-test('rotation refits the new viewport and disconnects observation when the inspector closes', () => {
+test('rotation refits the new viewport and disconnects observation when the inspector closes', async () => {
   const h = mount();
   try {
     h.tap(1000); h.tap(1120);
-    h.resize(340, 240);
+    await h.resize(340, 240);
     assert.equal(h.size(), 300);
     assert.deepEqual(h.pan(), [0, 0]);
     assert.equal(h.dlg.querySelector('.cat-zoom-pct'), null, 'Fit is not labelled as actual 100%');
     assert.deepEqual([...h.dlg.querySelectorAll('[data-zoomhud-nav]')].map(el => el.getAttribute('data-zoomhud-nav')), ['out', 'fit', 'in']);
+    const pendingResize = h.resize(540, 340);
     h.dispose();
+    await pendingResize;
+    assert.equal(h.size(), 300, 'closing cancels the pending refit');
     assert.equal(disconnected, true);
     h.tap(3000); h.tap(3120);
     assert.equal(h.size(), 300);

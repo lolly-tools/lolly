@@ -103,12 +103,13 @@ export function mountPreviewGestures(stage: HTMLElement, ops: PreviewGestures): 
 export function observePreviewSize(stage: HTMLElement, refit: () => void): () => void {
   if (typeof ResizeObserver === 'undefined') return () => {};
   let width = stage.clientWidth, height = stage.clientHeight;
+  let frame = 0;
   const observer = new ResizeObserver(() => {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!stage.isConnected || w === 0 || h === 0 || (w === width && h === height)) return;
     width = w; height = h;
-    refit();
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; refit(); });
   });
   observer.observe(stage);
-  return () => observer.disconnect();
+  return () => { observer.disconnect(); cancelAnimationFrame(frame); };
 }
