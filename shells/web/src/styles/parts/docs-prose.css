@@ -133,7 +133,6 @@ html[data-a11y-motion="reduce"] .showcase-art [data-sc-i] { opacity: 1; }
 /* Editorial scope callout (::: note) */
 .docs-content .doc-note.doc-note--note {
   border: 1px solid var(--ui-color-border-default);
-  border-inline-start: 3px solid var(--ui-color-border-strong, var(--ui-color-text-muted));
 }
 .docs-content .doc-note-body ul {
   margin: .5rem 0 0;
@@ -144,7 +143,6 @@ html[data-a11y-motion="reduce"] .showcase-art [data-sc-i] { opacity: 1; }
 }
 html[data-a11y-contrast="high"] .docs-content .doc-note.doc-note--note {
   border-color: var(--ui-color-border-strong, var(--ui-color-text-default));
-  border-inline-start-width: 4px;
 }
 
 /* Numbered workflow strip (::: steps) */

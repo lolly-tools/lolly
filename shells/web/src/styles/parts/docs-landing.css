@@ -711,12 +711,6 @@ html[data-theme="dark"] .ai-point strong{color:hsl(var(--foreground))}
    side by side, with the founded-by badge anchoring the foot row once. */
 .behind-cols{display:grid;grid-template-columns:1fr 1fr;gap:2rem 3.5rem;align-items:start}
 .behind-foot{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;margin-top:1.75rem}
-/* Moved here from build.ts (2026-08-17) so the reader gets it too: founded-by.svg is
-   viewBox-only (no intrinsic width), and without the explicit width the inline anchor
-   and the intrinsically-unsized image collapse to 0x0 together - which is exactly what
-   happened in-app while these rules lived only in the static blob. */
-.founded-badge{display:inline-block;line-height:0}
-.founded-badge img{display:block;width:15em;max-width:100%;height:auto}
 .behind-foot .behind-links{margin-top:0;justify-content:flex-start}
 @media(max-width:800px){.behind-cols{grid-template-columns:1fr}}
 .behind-para{font-size:1.0625rem;line-height:1.85;color:var(--muted);margin:0}

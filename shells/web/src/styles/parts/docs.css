@@ -613,7 +613,7 @@ html[data-a11y-motion="reduce"] .docs-sidebar-slot .sidebar-chev { transition: n
 .docs-contact-slot a { color: hsl(var(--muted-foreground)); text-decoration: underline; text-underline-offset: 2px; }
 .docs-contact-slot a:hover { color: hsl(var(--primary-text)); }
 .docs-contact-slot .founded-badge { display: inline-block; line-height: 0; margin-top: .5rem; }
-.docs-contact-slot .founded-badge img { display: block; width: 15em; max-width: 100%; height: auto; }
+.docs-contact-slot .founded-badge img { display: block; width: calc(9rem * var(--a11y-fs, 1)); max-width: 100%; height: auto; }
 .docs-contact-slot .docs-license { margin: .5rem 0 0; font-size: calc(.6875rem * var(--a11y-fs, 1)); font-weight: 300; line-height: 1.6; }
 
 /* responsive: the pages rail folds away at 1024px and below, the contents rail below

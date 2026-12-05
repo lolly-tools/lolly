@@ -161,7 +161,7 @@ const CONTENT_LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/';
 const DOCS_LICENSE_MD = `Code ([MPL 2.0](${CODE_LICENSE_URL})) · Content ([CC BY-SA 4.0](${CONTENT_LICENSE_URL})) · [lolly.tools](${SITE_URL})`;
 // "Founded by SUSE" badge - reused at the same size in the hero, the social-proof
 // block, and the footer. Always links to suse.com in a new window.
-const FOUNDED_BY = `<a class="founded-badge" href="https://www.suse.com" target="_blank" rel="noopener" aria-label="Founded by SUSE"><img src="/info/founded-by.svg" alt="Founded by SUSE"></a>`;
+const FOUNDED_BY = `<a class="founded-badge" href="https://www.suse.com" target="_blank" rel="noopener" aria-label="Founded by SUSE"><img src="/info/founded-by.svg" alt="Founded by SUSE" width="143" height="20"></a>`;
 const OG_IMAGE = `${PREVIEW_URL}/og.png`;
 // og:logo is machine-read metadata, and its consumers (GitHub-style scrapers) don't all
 // decode SVG - so point it at the derived PNG of the mark, not the signed source icon.svg.
@@ -6282,7 +6282,7 @@ function footerSitemap(lang: Lang): string {
   return `<div role="navigation" class="footer-sitemap" aria-label="${label}">${body}</div>`;
 }
 
-const FOOTER = (lang: Lang, page?: Page) => `<footer>${footerSitemap(lang)}<p>Lolly - <a href="${REPO_URL}">${esc(t('Open Source'))}</a> · <a href="${localeHref(lang, 'privacy')}">${esc(t('Privacy Policy'))}</a> · <a href="${localeHref(lang, 'inclusive-design')}">${esc(t('Inclusive Design'))}</a> · <a href="${localeHref(lang, 'shoulders-of-giants')}">${esc(t('Provenance'))}</a> · <a href="${localeHref(lang, 'faq')}">${esc(t('FAQ'))}</a></p>${page?.isLanding ? '' : FOUNDED_BY}<p class="docs-license">${esc(t('Code'))} (<a href="${CODE_LICENSE_URL}">MPL 2.0</a>) · ${esc(t('Content'))} (<a rel="license" href="${page?.contentLicense === 'MPL-2.0' ? CODE_LICENSE_URL : CONTENT_LICENSE_URL}">${page?.contentLicense === 'MPL-2.0' ? 'MPL 2.0' : 'CC BY-SA 4.0'}</a>) · <a href="${SITE_URL}">lolly.tools</a></p></footer>`;
+const FOOTER = (lang: Lang, page?: Page) => `<footer>${footerSitemap(lang)}<p>Lolly - <a href="${REPO_URL}">${esc(t('Open Source'))}</a> · <a href="${localeHref(lang, 'privacy')}">${esc(t('Privacy Policy'))}</a> · <a href="${localeHref(lang, 'inclusive-design')}">${esc(t('Inclusive Design'))}</a> · <a href="${localeHref(lang, 'shoulders-of-giants')}">${esc(t('Provenance'))}</a> · <a href="${localeHref(lang, 'faq')}">${esc(t('FAQ'))}</a></p><p>${esc(t('Questions? Contact Andy Fitzsimon -'))} <a href="mailto:fitzy@suse.com">fitzy@suse.com</a></p>${page?.isLanding ? '' : FOUNDED_BY}<p class="docs-license">${esc(t('Code'))} (<a href="${CODE_LICENSE_URL}">MPL 2.0</a>) · ${esc(t('Content'))} (<a rel="license" href="${page?.contentLicense === 'MPL-2.0' ? CODE_LICENSE_URL : CONTENT_LICENSE_URL}">${page?.contentLicense === 'MPL-2.0' ? 'MPL 2.0' : 'CC BY-SA 4.0'}</a>) · <a href="${SITE_URL}">lolly.tools</a></p></footer>`;
 
 // Docs sidebar for a page, driven by its pathway. Falls back to the builders
 // sidebar for any non-landing page without an explicit pathway.

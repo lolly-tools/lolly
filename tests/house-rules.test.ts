@@ -45,6 +45,9 @@ test('H1: a state rule finds the radius on its base rule', () => {
   assert.equal(found[0]!.line, 2);
   const attr = '.row { border-radius: 6px; }\n.row[data-kind=milestone] { border-inline-start: 3px solid red; }';
   assert.equal(rule(attr, 'H1').length, 1);
+  const poolRules = parseCss('.docs-content .doc-note { border-radius: 16px; }');
+  const cross = '.docs-content .doc-note.doc-note--note { border-inline-start: 3px solid red; }\nhtml[data-a11y-contrast="high"] .docs-content .doc-note.doc-note--note { border-inline-start-width: 4px; }';
+  assert.equal(rule(cross, 'H1', { poolRules }).length, 2, 'cross-sheet BEM modifier and html[...] prefix inherit base radius');
 });
 
 test('H1: a square-edged segment divider is not flagged', () => {

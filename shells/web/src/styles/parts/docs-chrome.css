@@ -373,6 +373,10 @@ html[data-a11y-motion="reduce"] .doc-pagebar-chev { transition: none; }
 }
 html[data-a11y-motion="reduce"] .footer-sitemap .sitemap-chevron { transition: none; }
 
+/* "Founded by SUSE" badge shared by /info pages, the landing page and the in-app reader. */
+.founded-badge { display: inline-block; line-height: 0; }
+.founded-badge img { display: block; width: calc(9rem * var(--a11y-fs, 1)); max-width: 100%; height: auto; }
+
 /* ── Forced colours (Windows High Contrast) ─────────────────────────────────
    The system repaints a transparent border in the link colour, which would draw
    the current tab's underline under every tab, and it drops the chosen tint. So

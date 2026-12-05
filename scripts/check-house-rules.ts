@@ -286,11 +286,13 @@ export function radiusCorners(decls: Decl[]): Corners {
   return out;
 }
 
-/** The selector with trailing state qualifiers removed: `.is-*`/`.has-*` classes,
- *  attribute selectors and pseudo-classes. `.be-face.is-set` gives `.be-face`. */
+/** The selector with leading html[...] state prefix, paired BEM modifiers
+ *  (`.doc-note.doc-note--note` -> `.doc-note`), and trailing state qualifiers removed:
+ *  `.is-*`/`.has-*` classes, attribute selectors and pseudo-classes. */
 export function baseSelector(sel: string): string {
+  const leadingHtml = /^html\[[^\]]*\]\s+/;
   const qualifier = /(?:\.(?:is|has)-[\w-]+|\[[^\]]*\]|:(?!:)[\w-]+(?:\((?:[^()]|\([^()]*\))*\))?)$/;
-  let s = sel.trim();
+  let s = sel.trim().replace(leadingHtml, '').replace(/\.([\w-]+)\.\1--[\w-]+/g, '.$1');
   for (;;) {
     const next = s.replace(qualifier, '');
     if (next === s || !next || /[\s>+~]$/.test(next)) break;
@@ -449,6 +451,8 @@ export interface ScanContext {
   lineOffset?: number;
   /** Pre-parsed rules, when the caller already has them. */
   rules?: CssRule[];
+  /** Rules across the shared stylesheet pool, for cross-sheet H1 radius lookup. */
+  poolRules?: CssRule[];
 }
 
 /** Check one stylesheet (or one embedded block) against every rule in RULES. */
@@ -463,6 +467,16 @@ export function scanCss(text: string, file: string, ctx: ScanContext = {}): Find
 
   // Index for the H1 radius lookup and the H4 local definitions.
   const bySelector = new Map<string, CssRule[]>();
+  const poolBySelector = new Map<string, CssRule[]>();
+  const ownSet = new Set(rules);
+  for (const pr of ctx.poolRules ?? []) {
+    if (ownSet.has(pr) || pr.keyframes) continue;
+    for (const s of pr.selectors) {
+      const list = poolBySelector.get(s) ?? [];
+      list.push(pr);
+      poolBySelector.set(s, list);
+    }
+  }
   const localDefs = new Map<string, string[]>();
   for (const r of rules) {
     for (const s of r.selectors) {
@@ -479,12 +493,14 @@ export function scanCss(text: string, file: string, ctx: ScanContext = {}): Find
   }
   const cornersFor = (rule: CssRule, sel: string): Corners => {
     const base = baseSelector(sel);
+    const external = [...new Set([...(poolBySelector.get(sel) ?? []), ...(poolBySelector.get(base) ?? [])])];
     const related = [...new Set([...(bySelector.get(sel) ?? []), ...(bySelector.get(base) ?? [])])]
       .filter((r) => r !== rule && !r.keyframes)
       .sort((a, b) => a.index - b.index);
     const before = related.filter((r) => r.index < rule.index);
     const chain = before.length ? before : related;
     const merged: Corners = {};
+    for (const r of external) Object.assign(merged, radiusCorners(r.decls));
     for (const r of chain) Object.assign(merged, radiusCorners(r.decls));
     return Object.assign(merged, radiusCorners(rule.decls));
   };
@@ -701,11 +717,20 @@ export function scanTree(): { findings: Finding[]; catchAll: boolean } {
   const definitions = collectDefinitions(definitionSources());
   // The app ships every shell sheet and index.html; /info ships its bundled
   // sheets and the docs/build.ts literals. Reduce rules pair within each pool.
-  const appKeys = collectMotionKeys(chunks.filter((c) => c.file !== 'docs/build.ts').flatMap((c) => c.rules));
-  const infoKeys = collectMotionKeys(chunks.filter((c) => c.info).flatMap((c) => c.rules));
+  const appRules = chunks.filter((c) => c.file !== 'docs/build.ts').flatMap((c) => c.rules);
+  const infoRules = chunks.filter((c) => c.info).flatMap((c) => c.rules);
+  const appKeys = collectMotionKeys(appRules);
+  const infoKeys = collectMotionKeys(infoRules);
   const findings: Finding[] = [];
   for (const c of chunks) {
-    findings.push(...scanCss(c.text, c.file, { rules: c.rules, definitions, catchAll, info: c.info, motionKeys: c.info ? infoKeys : appKeys }));
+    findings.push(...scanCss(c.text, c.file, {
+      rules: c.rules,
+      poolRules: c.info ? infoRules : appRules,
+      definitions,
+      catchAll,
+      info: c.info,
+      motionKeys: c.info ? infoKeys : appKeys,
+    }));
   }
   return { findings, catchAll };
 }
