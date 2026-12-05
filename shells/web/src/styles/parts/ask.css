@@ -100,6 +100,21 @@
   position: relative;
 }
 .ask-section.is-open { max-height: none; }
+.ask-answer-body, .ask-section, .ask-section-content { min-width: 0; }
+.ask-section-content.docs-content { padding: 0; font-size: inherit; line-height: inherit; }
+.ask-section > .ask-section-content.docs-content > :is(p, ul, ol, dl) { margin-block-end: 0.7rem; }
+.ask-section-content.docs-content > :is(h1, h2, h3, h4) {
+  font-size: 1.1em;
+  margin-block: 0.4rem 0.6rem;
+  padding: 0;
+}
+.ask-section-content.docs-content :is(.shot, .docs-diagram, .docs-figure, .asset-cred) { max-width: 100%; }
+.ask-section-content.docs-content :is(img, video) { max-width: 100%; height: auto; }
+.ask-section-content.docs-content audio { width: 100%; max-width: 100%; }
+.ask-section-content.docs-content :is(.md-cols, .md-pictures, .md-pillars, .md-cards) { grid-template-columns: minmax(0, 1fr); }
+.ask-section-content.docs-content :is(.table-wrap, .docs-figure-art) { overflow-x: auto; }
+.ask-section-content.docs-content .docs-figure-art { container-type: inline-size; }
+.ask-section-content.docs-content .asset-cred { display: block; position: relative; }
 .ask-section :first-child { margin-top: 0; }
 .ask-section :last-child { margin-bottom: 0; }
 .ask-section p { margin: 0 0 0.7rem; }
@@ -302,6 +317,15 @@ html[data-a11y-motion="reduce"] .ask-send .ask-send-mark .lolly-mark__spin-3 { a
 @media (max-width: 640px) {
   .ask-view .ask-layout { padding-inline: 0.9rem; }
   .ask-q, .ask-answer { max-width: 100%; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .ask-view .plat-header { margin-bottom: var(--sp-2); }
+  .ask-view .plat-header-text { display: flex; align-items: baseline; gap: var(--sp-3); }
+  .ask-view .plat-header h1 { flex: none; font-size: var(--fs-lg); margin: 0; }
+  .ask-view .plat-header p { font-size: var(--fs-sm); margin: 0; }
+  .ask-view .ask-composer { padding-block: var(--sp-2); }
+  .ask-view .ask-consent { margin-block: 0; padding-block: var(--sp-1); font-size: var(--fs-sm); }
 }
 
 /* ─── agent setup - one quiet button between the transcript and the composer ── */

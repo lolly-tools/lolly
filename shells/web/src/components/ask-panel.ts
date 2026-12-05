@@ -11,6 +11,8 @@
  * transcript is session memory (lib/ask/session.ts), shared by every mount.
  */
 import '../styles/parts/ask.css';
+import '../styles/parts/docs.css';
+import '../styles/parts/docs-components.css';
 import { escape as esc, safeHref } from '../utils.ts';
 import { icon } from '../lib/icons.ts';
 import { t, tRaw, docsAppHref } from '../i18n.ts';
@@ -20,6 +22,8 @@ import { docsIconName } from '../lib/search/providers/docs.ts';
 import { docsAppHrefFor } from '../lib/search/docs-index.ts';
 import { askSession, pushTurn, type AskTurn } from '../lib/ask/session.ts';
 import { answerQuestion, type AskAnswer } from '../lib/ask/answer.ts';
+import { enhanceDocsLightbox, lightboxIcons } from '../lib/docs-lightbox.ts';
+import { registerOverlay } from '../lib/overlay-back.ts';
 
 /** A question long enough to be worth answering (mirrors MIN_QUERY_LENGTH). */
 const MIN_LEN = 2;
@@ -33,7 +37,7 @@ function answerCardHtml(answer: AskAnswer): string {
   const parts: string[] = [];
 
   if (answer.primary) {
-    const { html, citation, href, fromSnippet } = answer.primary;
+    const { html, citation, href, fromSnippet, fromPage } = answer.primary;
     const cite = citation.heading
       ? `${esc(citation.pageTitle)} › ${esc(citation.heading)}`
       : esc(citation.pageTitle);
@@ -42,7 +46,7 @@ function answerCardHtml(answer: AskAnswer): string {
       ? ` · <a href="${esc(href)}" class="ask-cite-link">${t('Open in docs')}</a>`
       : '';
     parts.push(`<div class="ask-answer-body${fromSnippet ? ' is-snippet' : ''}">
-        <div class="ask-section" data-section>${html}</div>
+        <div class="ask-section" data-section><div class="ask-section-content${fromPage ? ' docs-content' : ''}">${html}</div></div>
         <button type="button" class="ask-more" data-more hidden>${t('Show more')}</button>
         <p class="ask-cite">${cite}${openDocs}</p>
       </div>`);
@@ -252,17 +256,44 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
       const section = body.querySelector<HTMLElement>('[data-section]');
       const more = body.querySelector<HTMLButtonElement>('[data-more]');
       if (!section || !more) continue;
-      if (section.scrollHeight > section.clientHeight + 4) more.hidden = false;
+      more.hidden = section.classList.contains('is-open') || section.scrollHeight <= section.clientHeight + 4;
     }
   };
 
+  // Images decode after the first paint; resizing the reader also changes wrapping.
+  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(wireExpanders);
+  let disposePictures: (() => void) | undefined;
+  transcriptEl.addEventListener('load', wireExpanders, true);
+  transcriptEl.addEventListener('error', wireExpanders, true);
+
   const render = (pending?: string): void => {
+    disposePictures?.();
+    resize?.disconnect();
     const turns = askSession().map(turnHtml).join('');
     const thinking = pending !== undefined
       ? `<div class="ask-turn ask-turn-user"><p class="ask-q">${esc(pending)}</p></div>
          <div class="ask-turn ask-turn-answer"><div class="ask-answer ask-thinking">${t('Looking through the docs…')}</div></div>`
       : '';
     transcriptEl.innerHTML = turns + thinking;
+    disposePictures = enhanceDocsLightbox(transcriptEl, {
+      includePictureLists: true,
+      labels: {
+        enlarge: (alt) => alt ? tRaw('Enlarge: {alt}', { alt }) : tRaw('Enlarge picture'),
+        viewer: tRaw('Picture viewer'), close: tRaw('Close'),
+        zoomIn: tRaw('Zoom in'), zoomOut: tRaw('Zoom out'), fit: tRaw('Fit to screen'),
+        previous: tRaw('Previous picture'), next: tRaw('Next picture'),
+        position: (n, total) => tRaw('{n} of {total}', { n, total }),
+      },
+      icons: lightboxIcons((name) => icon(name)),
+      back: (dismiss) => {
+        const entry = registerOverlay({
+          nav: () => { entry.disown(); dismiss(); },
+          pop: () => { entry.disown(); dismiss(); },
+        });
+        return () => entry.release();
+      },
+    });
+    for (const content of transcriptEl.querySelectorAll('.ask-section-content')) resize?.observe(content);
     wireExpanders();
     transcriptEl.scrollTop = transcriptEl.scrollHeight;
   };
@@ -314,6 +345,10 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
     focus: () => inputEl.focus(),
     destroy: () => {
       busy = false;
+      disposePictures?.();
+      resize?.disconnect();
+      transcriptEl.removeEventListener('load', wireExpanders, true);
+      transcriptEl.removeEventListener('error', wireExpanders, true);
       // Detach the chip's mirror only. The download job carries on, and the toast
       // still shows the download.
       detachDownload?.();
