@@ -7,6 +7,9 @@
  * resizable floating window on desktop by default, and can snap into the shared
  * right-hand column (lib/edge-dock.ts, PanelId 'docs') just like the Neurospicy
  * player or the Design inspector.
+ *
+ * Ask Lolly is a page of the same window (openAskWindow): a doc link in an answer
+ * opens the article here, and Back returns to the conversation.
  */
 
 import '../styles/parts/docs-chrome.css';
@@ -51,6 +54,8 @@ import { icon } from '../lib/icons.ts';
 import { type GripBox, panelGripsHtml, wirePanelGrips } from '../lib/panel-grips.ts';
 import { attachWobble, type WobbleHandle } from '../lib/wobble.ts';
 import { safeHref } from '../utils.ts';
+import { getHostRef } from '../lib/host-ref.ts';
+import type { AskPanel } from './ask-panel.ts';
 
 export const DOCS_WINDOW_STORAGE_KEY = 'lolly:docsWindow';
 
@@ -63,7 +68,11 @@ export interface DocsTarget {
   slug: string;
   heading: string | null;
   lang?: Lang | null;
+  /** The Ask Lolly conversation in place of an article; `slug` is then empty. */
+  kind?: 'ask';
 }
+
+const ASK_TARGET: DocsTarget = { slug: '', heading: null, lang: null, kind: 'ask' };
 
 interface SavedDocsWindow {
   box?: GripBox | null;
@@ -84,6 +93,8 @@ export const docsWindowSeams = {
     }
     throw new Error('clipboard unavailable');
   },
+  /** The Ask conversation, loaded the first time the window shows that page. */
+  loadAskPanel: (): Promise<typeof import('./ask-panel.ts')> => import('./ask-panel.ts'),
   isMobile: (): boolean =>
     typeof window === 'undefined' ||
     typeof window.matchMedia !== 'function' ||
@@ -155,6 +166,7 @@ let releaseAction: 'float' | 'close' | null = null;
 let loadSeq = 0;
 let readingCleanup: (() => void) | null = null;
 let copyTimer: ReturnType<typeof setTimeout> | undefined;
+let askPanel: AskPanel | null = null;
 
 const historyStack: DocsTarget[] = [];
 let historyIndex = -1;
@@ -252,6 +264,11 @@ function syncChrome(): void {
   } else {
     clearBoxStyles();
   }
+  const asking = currentTarget()?.kind === 'ask';
+  panelEl.classList.toggle('is-ask', asking);
+  panelEl.setAttribute('aria-label', asking ? t('Ask Lolly') : tRaw('Documentation'));
+  // A conversation has no address to share.
+  if (copyBtn) copyBtn.hidden = asking;
   if (backBtn) backBtn.disabled = historyIndex <= 0;
   if (fwdBtn) fwdBtn.disabled = historyIndex >= historyStack.length - 1;
   if (dockBtn) {
@@ -336,9 +353,15 @@ function undockToFloat(): void {
   syncChrome();
 }
 
+function leaveAsk(): void {
+  askPanel?.destroy();
+  askPanel = null;
+}
+
 function finishClose(): void {
   isOpen = false;
   loadSeq++;
+  leaveAsk();
   readingCleanup?.();
   readingCleanup = null;
   if (tocEl) tocEl.hidden = true;
@@ -382,7 +405,7 @@ function flashCopied(): void {
 
 async function copyCurrentLink(): Promise<void> {
   const cur = currentTarget();
-  if (!cur) return;
+  if (!cur || cur.kind === 'ask') return;
   const url = shareableDocUrl(cur.slug, cur.heading, cur.lang ?? currentLang());
   try {
     await docsWindowSeams.copyText(url);
@@ -437,12 +460,34 @@ function renderStatus(message: string, fallbackUrl?: string): void {
   bodyEl.replaceChildren(p);
 }
 
-async function loadCurrentTarget(): Promise<void> {
+/** Show the Ask conversation as the window's page. `seed` is asked once. */
+async function showAsk(seq: number, seed?: string): Promise<void> {
+  if (!bodyEl) return;
+  if (titleEl) titleEl.textContent = t('Ask Lolly');
+  const pane = document.createElement('div');
+  pane.className = 'docs-win-ask';
+  bodyEl.replaceChildren(pane);
+  bodyEl.scrollTop = 0;
+  let mounted: AskPanel;
+  try {
+    const mod = await docsWindowSeams.loadAskPanel();
+    mounted = await mod.mountAskPanel(pane, getHostRef(), { seed });
+  } catch {
+    if (isOpen && seq === loadSeq) renderStatus(tRaw('Could not open this. Please try again.'));
+    return;
+  }
+  if (!isOpen || seq !== loadSeq) { mounted.destroy(); return; }
+  askPanel = mounted;
+  if (!seed) mounted.focus();
+}
+
+async function loadCurrentTarget(askSeed?: string): Promise<void> {
   const target = currentTarget();
   if (!target || !bodyEl) return;
   const seq = ++loadSeq;
   readingCleanup?.();
   readingCleanup = null;
+  leaveAsk();
   if (tocEl) tocEl.hidden = true;
   if (tocBtn) {
     tocBtn.hidden = true;
@@ -450,7 +495,15 @@ async function loadCurrentTarget(): Promise<void> {
   }
   syncChrome();
 
+  if (target.kind === 'ask') {
+    await showAsk(seq, askSeed);
+    return;
+  }
+
   const lang: Lang = target.lang ?? currentLang();
+  // The article's own title arrives with the page; until then the bar must not
+  // keep the name of the page being left.
+  if (titleEl) titleEl.textContent = tRaw('Documentation');
   renderStatus(tRaw('Loading…'));
 
   const fetched = await fetchDocHtml({
@@ -679,8 +732,8 @@ function ensureWindow(): HTMLElement {
   expandBtn.addEventListener('click', () => {
     const cur = currentTarget();
     if (!cur) return;
-    const base = docsAppHref(cur.slug);
-    const href = cur.heading ? `${base}?h=${encodeURIComponent(cur.heading)}` : base;
+    const base = cur.kind === 'ask' ? '#/ask' : docsAppHref(cur.slug);
+    const href = cur.kind !== 'ask' && cur.heading ? `${base}?h=${encodeURIComponent(cur.heading)}` : base;
     closeDocsWindow();
     docsWindowSeams.navigate(href);
   });
@@ -726,12 +779,12 @@ function ensureWindow(): HTMLElement {
 
 function pushTarget(next: DocsTarget): void {
   const cur = currentTarget();
-  if (cur && cur.slug === next.slug && (cur.lang ?? null) === (next.lang ?? null)) {
+  if (cur && cur.kind === next.kind && cur.slug === next.slug && (cur.lang ?? null) === (next.lang ?? null)) {
     cur.heading = next.heading;
     return;
   }
   historyStack.splice(historyIndex + 1);
-  historyStack.push({ slug: next.slug, heading: next.heading, lang: next.lang ?? null });
+  historyStack.push({ slug: next.slug, heading: next.heading, lang: next.lang ?? null, ...(next.kind ? { kind: next.kind } : {}) });
   historyIndex = historyStack.length - 1;
 }
 
@@ -744,14 +797,48 @@ export function openDocsWindow(input: string | DocsTarget): boolean {
   const target = typeof input === 'string' ? parseDocsAppHref(input) : input;
   if (!target || docsWindowSeams.isMobile()) return false;
 
-  const panel = ensureWindow();
   const sameSlug =
     isOpen &&
+    currentTarget()?.kind !== 'ask' &&
     currentTarget()?.slug === target.slug &&
     (currentTarget()?.lang ?? null) === (target.lang ?? null);
 
   pushTarget(target);
+  reveal();
 
+  if (sameSlug && bodyEl) {
+    const article = bodyEl.querySelector<HTMLElement>('article');
+    if (article && target.heading) scrollToHeading(article, target.heading, 'smooth');
+    else bodyEl.scrollTop = 0;
+    return true;
+  }
+
+  void loadCurrentTarget();
+  return true;
+}
+
+/**
+ * Open Ask Lolly in the same floating/dockable window on desktop, asking `question`
+ * when one is given. Returns `false` on mobile so callers fall back to `#/ask`.
+ */
+export function openAskWindow(question?: string): boolean {
+  if (docsWindowSeams.isMobile()) return false;
+  const q = question?.trim() || undefined;
+  const showing = isOpen && currentTarget()?.kind === 'ask' && askPanel;
+  pushTarget(ASK_TARGET);
+  reveal();
+  if (showing) {
+    if (q) showing.ask(q);
+    else showing.focus();
+    return true;
+  }
+  void loadCurrentTarget(q);
+  return true;
+}
+
+/** Put the window on screen: floating when it was closed, else wherever it is. */
+function reveal(): void {
+  const panel = ensureWindow();
   if (!isOpen) {
     // Always start as a floating window on desktop when opened from a closed state.
     mode = 'floating';
@@ -768,16 +855,6 @@ export function openDocsWindow(input: string | DocsTarget): boolean {
     panel.hidden = false;
     syncChrome();
   }
-
-  if (sameSlug && bodyEl) {
-    const article = bodyEl.querySelector<HTMLElement>('article');
-    if (article && target.heading) scrollToHeading(article, target.heading, 'smooth');
-    else bodyEl.scrollTop = 0;
-    return true;
-  }
-
-  void loadCurrentTarget();
-  return true;
 }
 
 export function closeDocsWindow(): void {
