@@ -18,8 +18,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { readStoredFile, storedFile } from '../packages/node-shell/src/content-roots.ts';
 import { Resvg } from '@resvg/resvg-js';
 import {
   EMOJI_INK_SVG_VERSION, EMOJI_SINGLE_INK_CHANGE, emojiSvgChanges, emojiSvgMarkup,
@@ -55,7 +56,7 @@ async function prepare(source: string): Promise<PreparedEmojiSvg> {
 const BUNDLE = new URL('../community/emoji-packs/openmoji-black.json', import.meta.url);
 const BLACK_FILES = { '0023-fe0f-20e3': '0023-FE0F-20E3.svg', '1f196': '1F196.svg', '1f311': '1F311.svg' } as const;
 const BLACK_LABELS = { '0023-fe0f-20e3': 'keycap number sign', '1f196': 'NG button', '1f311': 'new moon' } as const;
-const SKIP_NO_BUNDLE = existsSync(BUNDLE)
+const SKIP_NO_BUNDLE = storedFile(fileURLToPath(BUNDLE))
   ? false
   : `The shared OpenMoji Black pack is not in this checkout (${BUNDLE.pathname}) - no monochrome artwork to read.`;
 
@@ -69,7 +70,7 @@ let blackPack: BlackPack | null = null;
  */
 async function black(): Promise<BlackPack> {
   if (blackPack) return blackPack;
-  const bundle = JSON.parse(await readFile(BUNDLE, 'utf8')) as { artwork: Record<string, string> };
+  const bundle = JSON.parse(readStoredFile(fileURLToPath(BUNDLE))!.toString('utf8')) as { artwork: Record<string, string> };
   const base = JSON.parse(await readFile(new URL('openmoji/manifest.json', fixtureRoot), 'utf8')) as EmojiPackManifestV1;
   const template = base.glyphs[0]!;
   const artwork: Record<string, string> = {};

@@ -33,6 +33,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readStoredFile, storedFile } from '../packages/node-shell/src/content-roots.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BIN = join(HERE, '..', 'shells', 'cli', 'bin', 'lolly.ts');
@@ -51,7 +52,7 @@ const INDEX = join(STARTER_DIR, 'index.json');
 const TOKENS_ID = 'lolly/tokens/brand';
 const TOKENS = join(STARTER_DIR, 'lolly', 'tokens', 'brand.json');
 
-const packAvailable = existsSync(BUNDLE) && existsSync(PACK_INDEX) && existsSync(INDEX) && existsSync(TOKENS);
+const packAvailable = !!storedFile(BUNDLE) && existsSync(PACK_INDEX) && existsSync(INDEX) && existsSync(TOKENS);
 const SKIP_NO_PACK = packAvailable ? false
   : `The shared Twemoji pack is not in this checkout (${BUNDLE}) - nothing to draw from.`;
 
@@ -69,8 +70,8 @@ if (packAvailable) {
   await mkdir(join(root, 'catalog', 'tools'), { recursive: true });
   await mkdir(join(root, 'catalog', 'packs', 'emoji-packs'), { recursive: true });
   await mkdir(join(root, 'catalog', 'assets', 'lolly', 'tokens'), { recursive: true });
-  await copyFile(BUNDLE, join(root, 'catalog', 'packs', 'emoji-packs', 'twemoji-color.json'));
-  await copyFile(join(PACK_ROOT, 'fluent-high-contrast.json'), join(root, 'catalog', 'packs', 'emoji-packs', 'fluent-high-contrast.json'));
+  await writeFile(join(root, 'catalog', 'packs', 'emoji-packs', 'twemoji-color.json'), readStoredFile(BUNDLE)!);
+  await writeFile(join(root, 'catalog', 'packs', 'emoji-packs', 'fluent-high-contrast.json'), readStoredFile(join(PACK_ROOT, 'fluent-high-contrast.json'))!);
   await copyFile(TOKENS, join(root, 'catalog', 'assets', 'lolly', 'tokens', 'brand.json'));
   await writeFile(join(root, 'catalog', 'assets', 'index.json'),
     JSON.stringify({ assets: [entry(PACK_INDEX, PACK_ID), entry(PACK_INDEX, DEFAULT_PACK_ID), entry(INDEX, TOKENS_ID)] }));

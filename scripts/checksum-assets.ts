@@ -44,7 +44,7 @@ import { pathToFileURL } from 'node:url';
 // scripts already import across this boundary - validate-catalog.ts pulls in
 // shells/web/src/palette.ts, tests/fuzz/targets.ts fuzzes this very function.
 import { depthHint } from '../shells/web/src/lib/image-sample.ts';
-import { allAssetRoots, catalogFile } from '../packages/node-shell/src/content-roots.ts';
+import { allAssetRoots, catalogFile, readStoredFile } from '../packages/node-shell/src/content-roots.ts';
 import { repoRoot } from '../packages/node-shell/src/repo-root.ts';
 import { applyProfileArg } from './lib/profile-arg.ts';
 
@@ -99,8 +99,9 @@ export function localPathForUrl(url: string): string {
 /** SRI SHA-256 for a file's bytes, or null if the file is missing. The bytes come
  *  back too, so a caller needing to look at them (the depth sniff) reads once. */
 export function sriForFile(absPath: string): { checksum: string; size: number; bytes: Uint8Array } | null {
-  if (!existsSync(absPath)) return null;
-  const buf = readFileSync(absPath);
+  // A file kept gzipped as <file>.gz is hashed and measured as the file it stores.
+  const buf = readStoredFile(absPath);
+  if (!buf) return null;
   const digest = createHash('sha256').update(buf).digest('base64');
   return { checksum: `sha256-${digest}`, size: buf.length, bytes: buf };
 }

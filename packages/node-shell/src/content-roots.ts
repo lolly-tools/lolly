@@ -64,6 +64,7 @@ import {
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative, resolve } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 
 import { isMaterializedRoot, repoRoot } from './repo-root.ts';
 
@@ -879,6 +880,42 @@ export function contentUrlFile(url: string, r?: ContentRoots): string | null {
   return null;
 }
 
+/** The largest file `readStoredFile` inflates: the SDK's emoji bundle limit. */
+const STORED_MAX_BYTES = 64 * 1024 * 1024;
+
+/**
+ * Where a content file's bytes are kept. A large text file may be committed gzipped
+ * as `<file>.gz` (the emoji bundles are, at an eighth of the size), and its index
+ * entry, url, checksum and size still describe `<file>`. null when neither is on disk.
+ */
+export function storedFile(file: string): { path: string; gzip: boolean } | null {
+  if (existsSync(file)) return { path: file, gzip: false };
+  const packed = `${file}.gz`;
+  return existsSync(packed) ? { path: packed, gzip: true } : null;
+}
+
+/** The bytes `<file>` names, inflated when they are kept as `<file>.gz`. null when
+ *  neither is on disk; throws when the stored bytes cannot be read or inflated. */
+export function readStoredFile(file: string): Buffer | null {
+  const stored = storedFile(file);
+  if (!stored) return null;
+  const bytes = readFileSync(stored.path);
+  return stored.gzip ? gunzipSync(bytes, { maxOutputLength: STORED_MAX_BYTES }) : bytes;
+}
+
+/** Replace each `<file>.gz` directly inside dir with the `<file>` it stores. */
+function inflateStoredFiles(dir: string): void {
+  if (!existsSync(dir)) return;
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith('.gz')) continue;
+    const packed = join(dir, name);
+    if (!statSync(packed).isFile()) continue;
+    const plain = packed.slice(0, -3);
+    if (!existsSync(plain)) writeFileSync(plain, gunzipSync(readFileSync(packed), { maxOutputLength: STORED_MAX_BYTES }));
+    rmSync(packed);
+  }
+}
+
 /**
  * contentUrlFile, but the file name has to match the entry on disk letter for letter.
  * A case-insensitive volume (APFS, NTFS) answers a stat for `suse-Medium.ttf` with
@@ -952,6 +989,9 @@ export function materializeInto(dest: string, r?: ContentRoots): void {
   // The brand's own committed index is never touched: the merge exists in dist only.
   for (const shared of roots.assetRoots) {
     copyTree(shared.dir, join(catalogOut, PACKS_DIR, shared.name));
+    // A site serves the url an entry carries, so a bundle stored gzipped is written
+    // out in full here.
+    inflateStoredFiles(join(catalogOut, PACKS_DIR, shared.name));
   }
   // A companion brings only the files its rows name, never its pack's previews, og
   // cards, renditions or anything else its catalog holds.

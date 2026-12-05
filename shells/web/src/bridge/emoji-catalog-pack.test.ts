@@ -20,6 +20,7 @@ import { JSDOM } from 'jsdom';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import type { EmojiPackBundleV1, EmojiPackPinV1 } from '@lolly-tools/core/emoji-v1';
 import { createEmojiAPI } from './emoji.ts';
+import { readStoredFile } from '../../../../packages/node-shell/src/content-roots.ts';
 import type { EmojiAssetRecord, EmojiStorage } from './emoji-storage.ts';
 import { DEFAULT_EMOJI_PIN } from '../../../../engine/src/emoji-default.ts';
 
@@ -27,7 +28,7 @@ const repo = new URL('../../../../', import.meta.url);
 interface IndexAsset { id: string; version: string; tags: string[]; formats: { format: string; url: string; size: number }[]; meta: { emoji: { id: string; version: string; checksum: string } } & Record<string, unknown> }
 const index = JSON.parse(readFileSync(fileURLToPath(new URL('community/emoji-packs/index.json', repo)), 'utf8')) as { assets: IndexAsset[] };
 const entry = index.assets.find(asset => asset.id === DEFAULT_EMOJI_PIN.id)!;
-const fileBytes = new Uint8Array(readFileSync(fileURLToPath(new URL(`community/emoji-packs/${entry.formats[0]!.url.split('/').at(-1)}`, repo))));
+const fileBytes = new Uint8Array(readStoredFile(fileURLToPath(new URL(`community/emoji-packs/${entry.formats[0]!.url.split('/').at(-1)}`, repo)))!);
 const bundle = JSON.parse(new TextDecoder().decode(fileBytes)) as EmojiPackBundleV1;
 const pin: EmojiPackPinV1 = structuredClone(DEFAULT_EMOJI_PIN) as EmojiPackPinV1;
 const glyph = (JSON.parse(bundle.manifest) as { glyphs: { asset: { url: string; checksum: string } }[] }).glyphs[0]!;

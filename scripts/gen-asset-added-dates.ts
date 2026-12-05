@@ -30,7 +30,7 @@
  */
 
 import { readdirSync, realpathSync, writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
+import { basename, join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
@@ -69,6 +69,18 @@ function firstAddedDate(file: string): string | null {
   } catch { return null; }
 }
 
+/** The date a path no longer in the tree was first committed. */
+function removedPathAddedDate(file: string): string | null {
+  try {
+    const dir = realpathSync(dirname(file));
+    const out = execFileSync('git', ['-C', dir, 'log', '--diff-filter=A', '--format=%aI', '--', join(dir, basename(file))], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    const earliest = out.split('\n').pop()?.trim();
+    return earliest ? earliest.slice(0, 10) : null;
+  } catch { return null; }
+}
+
 interface AssetEntry { id: string; formats?: Array<{ url: string }> }
 
 /** One index and the rule for turning its urls into files. A brand index is
@@ -104,8 +116,13 @@ async function main(): Promise<void> {
       if (!url) continue;
       // Resolve against the pack the entry came from, never the repo-root view.
       const file = source.fileFor(url);
-      if (!existsSync(file)) continue;
-      const date = firstAddedDate(file);
+      // A bundle kept gzipped as <file>.gz was first added under its plain name,
+      // and git still answers for a path that has since left the tree.
+      const packed = !existsSync(file) && existsSync(`${file}.gz`);
+      if (!existsSync(file) && !packed) continue;
+      const date = packed
+        ? [firstAddedDate(`${file}.gz`), removedPathAddedDate(file)].filter((d): d is string => !!d).sort()[0] ?? null
+        : firstAddedDate(file);
       if (!date) { undated++; continue; }
       if (!dates[asset.id] || date < dates[asset.id]!) dates[asset.id] = date;
     }

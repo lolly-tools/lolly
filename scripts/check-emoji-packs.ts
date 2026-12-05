@@ -29,6 +29,7 @@ import { readFile, realpath, stat } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { EMOJI_BUNDLE_MAX_BYTES } from '../packages/core/src/emoji-v1.ts';
+import { readStoredFile, storedFile } from '../packages/node-shell/src/content-roots.ts';
 import type { EmojiPackBundleV1, EmojiPackPinV1 } from '../packages/core/src/emoji-v1.ts';
 import { readEmojiPack, inspectEmojiPack, verifyEmojiArtwork } from '../engine/src/emoji-pack.ts';
 import { sha256Hex } from '../engine/src/bytes.ts';
@@ -41,6 +42,19 @@ async function localBytes(root: string, name: string): Promise<Uint8Array> {
   if (inside === '..' || inside.startsWith('../') || inside.startsWith('..\\') || isAbsolute(inside)) throw new Error('Pack path escapes its local snapshot.');
   if ((await stat(target)).size > EMOJI_BUNDLE_MAX_BYTES) throw new Error('Pack file exceeds the audit byte limit.');
   return readFile(target);
+}
+
+/** A bundle's bytes within the audit limit. The path is the name its index entry
+ *  carries; a shared root keeps the file gzipped beside that name. */
+async function bundleBytes(bundlePath: string): Promise<Uint8Array> {
+  const stored = storedFile(bundlePath);
+  if (!stored) throw new Error(`${basename(bundlePath)} is not on disk.`);
+  if ((await stat(stored.path)).size > EMOJI_BUNDLE_MAX_BYTES) throw new Error('Bundle exceeds the audit byte limit.');
+  let bytes: Uint8Array | null;
+  try { bytes = readStoredFile(bundlePath); }
+  catch { throw new Error('Bundle exceeds the audit byte limit or cannot be inflated.'); }
+  if (!bytes || bytes.byteLength > EMOJI_BUNDLE_MAX_BYTES) throw new Error('Bundle exceeds the audit byte limit.');
+  return bytes;
 }
 
 /** One glyph the pack does not carry, and the reason the entry gives for it. */
@@ -93,8 +107,7 @@ async function indexEntry(indexPath: string, file: string): Promise<EmojiEntryMe
  *  thing that does not hold; returns the summary the CLI prints and validate-catalog
  *  keeps. */
 export async function auditBundle(bundlePath: string, entryPath: string | null): Promise<Record<string, unknown>> {
-  if ((await stat(bundlePath)).size > EMOJI_BUNDLE_MAX_BYTES) throw new Error('Bundle exceeds the audit byte limit.');
-  const file = await readFile(bundlePath);
+  const file = await bundleBytes(bundlePath);
   let parsed: unknown;
   try { parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(file)); }
   catch { throw new Error('Bundle is not valid UTF-8 JSON.'); }
@@ -222,8 +235,7 @@ export function checkEmojiPackSpecimen(meta: Record<string, unknown> | null | un
 
 /** Read one bundle and say what it really holds, for the specimen check. Same byte limit as the audit. */
 export async function readPackFacts(bundlePath: string): Promise<EmojiPackFacts> {
-  if ((await stat(bundlePath)).size > EMOJI_BUNDLE_MAX_BYTES) throw new Error('Bundle exceeds the audit byte limit.');
-  const bundle = JSON.parse(await readFile(bundlePath, 'utf8')) as { manifest?: string };
+  const bundle = JSON.parse(new TextDecoder().decode(await bundleBytes(bundlePath))) as { manifest?: string };
   if (typeof bundle.manifest !== 'string') throw new Error(`${basename(bundlePath)} carries no manifest.`);
   const manifest = JSON.parse(bundle.manifest) as { glyphs?: unknown[] };
   const glyphKeys = new Set<string>();

@@ -61,7 +61,7 @@ import { validatePackFonts } from './lib/pack-font-assets.ts';
 import { analyseRequires } from './tool-requires.ts';
 import {
   catalogFile, contentRoots, contentUrlFile, readBrandAssetIndex, toolDirs as resolveToolDirs, toolFile,
-  readToolManifest, listToolFiles,
+  readToolManifest, listToolFiles, readStoredFile, storedFile,
 } from '@lolly-tools/node-shell/content-roots';
 import { parseToolAssetId } from '@lolly-tools/node-shell/tool-asset-id';
 // The emoji bundle audit, imported rather than shelled out to: the module runs its
@@ -1672,6 +1672,11 @@ for (const asset of assetsIndex.assets) {
 // the glyph count and every artwork hash - which is the whole contract a shell relies
 // on before it hands a byte of a pack to a renderer.
 
+/** The path a `/catalog/<rel>` url resolves to, whether or not a file is there. */
+function sharedUrlFile(url: string): string | null {
+  if (!url.startsWith('/catalog/')) return null;
+  try { return catalogFile(url.slice('/catalog/'.length).split('?')[0]!); } catch { return null; }
+}
 const sharedRootAssets: any[] = [];
 for (const shared of contentRoots().assetRoots) {
   const indexPath = join(shared.dir, 'index.json');
@@ -1718,8 +1723,11 @@ for (const shared of contentRoots().assetRoots) {
           errors.push(`${where} format "${fmt.format}" url "${fmt.url}" is outside this root's namespace "${prefix}"`);
           continue;
         }
-        const absPath = contentUrlFile(fmt.url);
-        if (!absPath) {
+        // The url points at the file an entry describes. A shared root may keep those
+        // bytes gzipped as <file>.gz, and the checksum is still the file's own.
+        const namedPath = sharedUrlFile(fmt.url);
+        const absPath = namedPath && storedFile(namedPath)?.path;
+        if (!namedPath || !absPath) {
           errors.push(`${where} format "${fmt.format}" url "${fmt.url}" does not exist on disk`);
           continue;
         }
@@ -1738,10 +1746,18 @@ for (const shared of contentRoots().assetRoots) {
           errors.push(`${where} format "${fmt.format}" url "${fmt.url}" resolves to ${realPath}, outside the shared root ${sharedReal} - a shared asset root may not serve a file through a link`);
           continue;
         }
-        const bytes = readFileSync(realPath);
+        let bytes: Buffer;
+        try { bytes = readStoredFile(namedPath)!; }
+        catch (err) {
+          errors.push(`${where} format "${fmt.format}" url "${fmt.url}" cannot be inflated - ${(err as Error).message}`);
+          continue;
+        }
         const actual = `sha256-${createHash('sha256').update(bytes).digest('base64')}`;
         if (fmt.checksum !== actual) {
           errors.push(`${where} format "${fmt.format}" checksum stale - run \`pnpm run build:catalog\``);
+        }
+        if (fmt.size !== undefined && fmt.size !== bytes.length && absPath !== namedPath) {
+          errors.push(`${where} format "${fmt.format}" size ${fmt.size} does not match the ${bytes.length} bytes its stored file inflates to - run \`pnpm run build:catalog\``);
         }
         const expectedDepth = await depthForFormat(asset.type, bytes);
         if (expectedDepth == null && fmt.depth !== undefined) {
@@ -1766,8 +1782,8 @@ for (const shared of contentRoots().assetRoots) {
     if (!Number.isInteger(meta.glyphs) || meta.glyphs <= 0) {
       errors.push(`${where} meta.emoji.glyphs must be the number of glyphs the manifest carries`);
     }
-    const bundlePath = contentUrlFile(asset.formats?.[0]?.url ?? '');
-    if (!bundlePath) continue;   // already reported as missing above
+    const bundlePath = sharedUrlFile(asset.formats?.[0]?.url ?? '');
+    if (!bundlePath || !storedFile(bundlePath)) continue;   // already reported as missing above
     try {
       await auditBundle(bundlePath, indexPath);
       // A baked specimen (the catalog tile's artwork) must agree with the bundle it

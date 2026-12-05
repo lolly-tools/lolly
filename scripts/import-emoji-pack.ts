@@ -641,7 +641,10 @@ async function bundleFamily(item: Spec, options: BundleOptions): Promise<string>
   const bundle: EmojiPackBundleV1 = { schemaVersion: 1, kind: 'emoji-pack-bundle', manifest: text, artwork };
   const file = new TextEncoder().encode(`${JSON.stringify(bundle)}\n`);
   await mkdir(resolve(options.outPath, '..'), { recursive: true });
-  await writeFile(options.outPath, file);
+  // A shared asset root keeps its bundles gzipped: an eighth of the bytes in every
+  // checkout, and every reader inflates them (readStoredFile in content-roots.ts).
+  const shared = entryUrl(options.outPath).startsWith('/catalog/packs/');
+  await writeFile(shared ? `${options.outPath}.gz` : options.outPath, shared ? gzipSync(file, { level: 9 }) : file);
   const supported = new Set(manifest.glyphs.flatMap(glyph => (glyph.meaning.kind === 'unicode' ? [glyph.meaning.key] : [])));
   const url = entryUrl(options.outPath);
   const entry = {

@@ -43,8 +43,8 @@
  * `new URL('./_woff2-worker.js', import.meta.url)` (woff2-node.ts) for the tracer.
  */
 import { build } from 'esbuild';
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
-import { gzipSync } from 'node:zlib';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertNoBareWorkspaceImports, workspaceAliases } from './lib/workspace-aliases.ts';
@@ -58,20 +58,16 @@ const ABSENT_RUNTIMES = ['onnxruntime-node', '@huggingface/transformers', '@napi
 const ABSENT_STUB = path.join(root, 'scripts/mcp-fn-absent-runtime.ts');
 const PAGE_WALK_STUB = path.join(root, 'scripts/mcp-fn-page-walk.ts');
 
-// Keep every emoji set in the function without spending its 250 MiB limit on
-// expanded SVG strings. The web build still serves the original JSON bundles.
+// The function carries every emoji set as the gzipped bundle the repository keeps
+// (vercel.json includeFiles), so its 250 MiB limit is not spent on expanded SVG
+// strings. A registered set with no bundle would be a set the function cannot draw.
 const packs = path.join(root, 'community/emoji-packs');
-let rawBytes = 0, packedBytes = 0;
-for (const name of await readdir(packs)) {
-  if (!name.endsWith('.json') || name === 'index.json') continue;
+const registered = JSON.parse(await readFile(path.join(packs, 'index.json'), 'utf8')) as { assets: { id: string; formats?: { url?: string }[] }[] };
+for (const asset of registered.assets) {
+  const name = path.basename(asset.formats?.[0]?.url ?? '');
   if (!name.includes('-')) throw new Error(`Emoji bundle ${name} does not match the function's exclusion pattern`);
-  const source = await readFile(path.join(packs, name));
-  const compressed = gzipSync(source, { level: 9 });
-  await writeFile(path.join(packs, `${name}.gz`), compressed);
-  rawBytes += source.byteLength;
-  packedBytes += compressed.byteLength;
+  if (!existsSync(path.join(packs, `${name}.gz`))) throw new Error(`Emoji set ${asset.id} has no ${name}.gz in community/emoji-packs`);
 }
-console.log(`Emoji function content: ${(rawBytes / 1024 ** 2).toFixed(1)} -> ${(packedBytes / 1024 ** 2).toFixed(1)} MiB`);
 
 await mkdir(path.dirname(outfile), { recursive: true });
 
