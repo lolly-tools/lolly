@@ -539,7 +539,8 @@ async function mountToolInto(
     },
     unsaved: () => !updateDiscarded && tview.userHasMadeChanges && !tview.exportedSinceEdit,
     busy: () => !!tview.actionsEl?.querySelector('[aria-busy="true"]'),
-    save: async () => (await tview.actionsApi?.save?.()) === true,
+    // An update reloads the app next, which takes the canvas away as leaving does.
+    save: async () => (await tview.actionsApi?.save?.(null, { leaving: true })) === true,
     discard: async () => {
       await discardUnsavedWork({ host: tview.host, controller: tview.actionsApi?.history, slot: () => tview.actionsApi?.getSlot?.() ?? null });
       updateDiscarded = true;
