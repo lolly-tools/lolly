@@ -22,6 +22,7 @@
  */
 import { THEMES, THEME_LABELS, THEME_ICONS, currentTheme } from '../theme.ts';
 import { setTheme, type SetThemeHost } from '../lib/set-theme.ts';
+import { isThemeLockedByOrg } from '../lib/org-first-experience.ts';
 import { escape, NAV_EVENTS } from '../utils.ts';
 import { mountBodyPopover } from './body-popover.ts';
 import { soundSwitchHtml, wireSoundSwitch } from './sound-toggle.ts';
@@ -96,12 +97,13 @@ export function attachProfileMenu(
 
   const popover = mountBodyPopover(trigger, (el, pop) => {
     const theme = currentTheme();
+    const themeLocked = isThemeLockedByOrg();
     // nosemgrep: lolly-href-escape-is-not-scheme-validation - literal docsAppHref('index') route
     const docsHref = escape(docsAppHref('index'));
     el.innerHTML = `
-      <div class="profile-menu-theme" role="group" aria-label="${escape(t('Theme'))}">
+      ${themeLocked ? '' : `<div class="profile-menu-theme" role="group" aria-label="${escape(t('Theme'))}">
         ${THEMES.map(seg => { const name = escape(t(THEME_LABELS[seg] ?? seg)); return `<button type="button" class="profile-menu-seg" role="menuitemradio" data-theme-seg="${seg}" aria-checked="${seg === theme}" aria-label="${name}" title="${name}">${THEME_ICONS[seg]}</button>`; }).join('')}
-      </div>
+      </div>`}
       ${hasAssets(host) ? `<div class="profile-menu-sound">${soundSwitchHtml()}</div>` : ''}
       <button type="button" class="profile-menu-item" role="menuitem" data-act="notifications">
         <span>${t('Notifications')}</span><span class="profile-menu-count" data-notification-count${notificationCount() ? '' : ' hidden'}>${notificationCount()}</span>
@@ -167,15 +169,16 @@ export function attachProfileMenu(
     // between segments. focus-trap skips the tabindex="-1" segments, so Tab steps
     // straight past the group to the menu items below.
     const segs = [...el.querySelectorAll<HTMLElement>('[data-theme-seg]')];
-    const checkedSeg = segs.find(b => b.getAttribute('aria-checked') === 'true') ?? segs[0]!;
+    const checkedSeg = segs.find(b => b.getAttribute('aria-checked') === 'true') ?? segs[0];
     const rove = (active: HTMLElement, focus = true): void => {
       segs.forEach(b => { b.tabIndex = b === active ? 0 : -1; });
       if (focus) active.focus();
     };
-    rove(checkedSeg, false);
+    if (checkedSeg) rove(checkedSeg, false);
 
     const themeGroup = el.querySelector<HTMLElement>('.profile-menu-theme');
     themeGroup?.addEventListener('click', async (e) => {
+      if (isThemeLockedByOrg()) return;
       const btn = (e.target as Element).closest<HTMLElement>('[data-theme-seg]');
       if (!btn) return;
       const next = btn.dataset.themeSeg!;
@@ -185,7 +188,7 @@ export function attachProfileMenu(
     });
     // Roving arrow-key navigation between the radio segments (Up/Left ←, Down/Right →), wrapping.
     themeGroup?.addEventListener('keydown', (e) => {
-      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      if (!segs.length || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
       const i = segs.indexOf(document.activeElement as HTMLElement);
       if (i < 0) return;
       e.preventDefault();
@@ -249,7 +252,7 @@ export function attachProfileMenu(
     // trigger lives in the branch that would get inerted, and inert cascades with
     // no way for a descendant to opt back out, which would kill the trigger's
     // re-tap-to-close affordance (and looks like the whole page is stuck).
-    return checkedSeg;
+    return checkedSeg ?? el.querySelector<HTMLElement>('.profile-menu-item') ?? el;
   }, {
     className: 'profile-menu',
     ariaLabel: escape(t('Profile and settings')),

@@ -87,6 +87,7 @@ const DEFAULT_VIEW_LABELS: Record<DefaultView, string> = {
 /** Default browse view selector inside Settings > Appearance. */
 export const defaultViewRowHtml = (_pv: ProfileViewCtx): string => {
   const chosen = currentDefaultView();
+  const locked = isDefaultViewLockedByOrg();
   const tip = helpTip(t('Which browse shelf opens when you visit Lolly at the root address. Clicking a tab always opens that tab.'));
   const seg = segHtml('default-view', [
     { id: 'tools', label: t('Tools') },
@@ -99,7 +100,7 @@ export const defaultViewRowHtml = (_pv: ProfileViewCtx): string => {
       <span class="profile-hand-ic" aria-hidden="true">${icon('grid')}</span>
       <span class="feature-flag-label" id="default-view-pref-label">${escapeText(t('Default view'))}<span class="feature-flag-info a11y-pref-info help-tip-host">${tip.button}${tip.pop}</span></span>
       ${seg}
-    </div>`;
+    </div>${locked ? `<p class="profile-appearance-sub" data-default-view-note style="margin:4px 14px 0">${escapeText(t('Set by your workspace.'))}</p>` : ''}`;
 };
 // ── Renders auto-save (WP-B) ─────────────────────────────────────────────────
 // A single toggle for "keep a copy of every render in my library". Default ON:

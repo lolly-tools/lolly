@@ -84,6 +84,8 @@ export interface SaveDialogDeps {
   /** Open the Share modal (its `.lolly` File panel) - the "share for anyone to import" path. */
   shareLolly?: () => void;
   shareWithRules?: () => void;
+  /** Optional live document-name port so people can name or rename work right inside Save to a project. */
+  documentName?: { get(): string; set(name: string): void; placeholder?: string };
   /** The project this session is ALREADY filed in (null/absent = root or unknown).
    *  Preselected in the picker so a re-save of a filed session tells the truth
    *  instead of showing "No project" (plans/142 W1). */
@@ -193,6 +195,9 @@ export function openSaveDialog(deps: SaveDialogDeps): void {
         <section class="save-card" data-card="project">
           <h3 class="save-card-title">${escape(t('Save to a project'))}</h3>
           <p class="save-card-desc">${escape(t('Keep this in your library, filed under a project.'))}</p>
+          ${deps.documentName ? `<div class="save-card-row">
+            <input type="text" class="field-input save-input" data-doc-name maxlength="120" placeholder="${escape(deps.documentName.placeholder || t('Document name'))}" aria-label="${escape(t('Document name'))}">
+          </div>` : ''}
           <div class="save-card-row">
             <select class="field-select save-input" data-project aria-label="${escape(t('Project'))}">
               <option value="">${escape(t('Loading projects…'))}</option>
@@ -254,6 +259,13 @@ export function openSaveDialog(deps: SaveDialogDeps): void {
   // ── Project select: fill async, reveal a name field when "New project" is chosen ──
   // Options are built as DOM (textContent), never an HTML string, so a folder name can never
   // be markup - no raw-HTML sink, no escaping to get wrong.
+  const docNameInput = q<HTMLInputElement>('[data-doc-name]');
+  if (docNameInput && deps.documentName) {
+    docNameInput.value = deps.documentName.get();
+    docNameInput.addEventListener('input', () => {
+      deps.documentName?.set(docNameInput.value);
+    });
+  }
   const projectSel = q<HTMLSelectElement>('[data-project]');
   const newProjectInput = q<HTMLInputElement>('[data-new-project]');
   const opt = (value: string, label: string): HTMLOptionElement => {
@@ -345,6 +357,9 @@ export function openSaveDialog(deps: SaveDialogDeps): void {
 
     if (act === 'save-project') {
       void withButton(btn, 'project', async () => {
+        if (docNameInput && deps.documentName) {
+          deps.documentName.set(docNameInput.value.trim());
+        }
         let folderId: string | null = projectSel?.value || null;
         if (folderId === NEW_PROJECT) {
           const name = (newProjectInput?.value || '').trim();

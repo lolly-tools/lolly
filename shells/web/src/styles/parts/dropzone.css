@@ -51,7 +51,18 @@
    label opens the picker, so the instruction pill needs no separate button. */
 @media (pointer: coarse) {
   .updz { min-height: 10rem; padding: 1.5rem 1rem; }
+  .updz:not(.updz--empty) {
+    flex-direction: row;
+    min-height: 3.25rem;
+    padding: .7rem 1rem;
+    gap: .65rem;
+    text-align: start;
+  }
+  .updz:not(.updz--empty) .updz-copy { align-items: flex-start; gap: 2px; }
   .updz--compact { min-height: 44px; padding: 9px 12px; }
+}
+@media (pointer: coarse) and (max-width: 640px), (max-height: 500px) {
+  .updz:not(.updz--empty) .updz-hint { display: none; }
 }
 
 /* ── Trim-to-content offer (lib/design-system/trim-offer.ts) ── plan 97 section 7.3. Lives in

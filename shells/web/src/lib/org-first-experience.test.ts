@@ -15,6 +15,9 @@ import {
 } from './org-first-experience.ts';
 import { currentDefaultView, DEFAULT_VIEW_KEY, setDefaultView } from './default-view.ts';
 import { closeOrgWelcomeCard, orgWelcomeCardOpen, showOrgWelcomeCard } from '../components/org-welcome-card.ts';
+import { openingTheme } from '../theme.ts';
+import { createThemeToggle, themeSegmentHtml } from '../components/theme-toggle.ts';
+import { USER_THEME_SET_KEY } from './org-first-experience.ts';
 
 function withDom(fn: (dom: JSDOM) => Promise<void> | void): Promise<void> {
   const dom = new JSDOM('<!doctype html><html><body><div class="gallery"></div></body></html>', {
@@ -94,4 +97,33 @@ test('showOrgWelcomeCard renders plain text, safe CTA, and records dismissal on 
   await closed;
   assert.equal(orgWelcomeCardOpen(), false);
   assert.equal(isOrgWelcomeDismissed(), true);
+
+  // Publishing a new notice with a new title surfaces the updated notice once
+  setOrgFirstExperience({
+    welcome: {
+      mode: 'custom',
+      title: 'Autumn Campaign Kit Ready',
+    },
+  });
+  assert.equal(isOrgWelcomeDismissed(), false);
+}));
+
+test('openingTheme and theme controls honour workspace default and lock', () => withDom((dom) => {
+  localStorage.setItem('theme', 'light');
+  setOrgFirstExperience({ theme: { mode: 'default', value: 'dark' } });
+  // Without an explicit user theme flag, workspace default wins over stale localStorage mirror
+  assert.equal(openingTheme(), 'dark');
+
+  // Once the user explicitly chooses a theme, their choice overrides workspace default
+  localStorage.setItem(USER_THEME_SET_KEY, '1');
+  assert.equal(openingTheme(), 'light');
+
+  // Workspace lock overrides user choice, stamps html[data-org-theme-locked], and hides theme controls
+  const btn = createThemeToggle({ profile: { async get() { return {}; } } });
+  assert.equal(btn.hidden, false);
+  setOrgFirstExperience({ theme: { mode: 'locked', value: 'brand' } });
+  assert.equal(openingTheme(), 'brand');
+  assert.equal(dom.window.document.documentElement.hasAttribute('data-org-theme-locked'), true);
+  assert.equal(btn.hidden, true);
+  assert.equal(themeSegmentHtml(), '');
 }));

@@ -11932,5 +11932,11 @@
   "Select multiple layers": "Избор на няколко слоя",
   "Done selecting layers": "Готово с избора на слоеве",
   "Breakdown of used storage": "Разбивка на използваното място",
-  "What uses this {size}": "Какво заема тези {size}"
+  "What uses this {size}": "Какво заема тези {size}",
+  "Set by your workspace.": "Зададено от вашето работно пространство.",
+  "Search Lolly": "Търсене в Lolly",
+  "Save to Projects": "Запази в Проекти",
+  "Save to Projects…": "Запази в Проекти…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Груповото редактиране работи с {min}–{max} запазени сесии. В Проекти задръжте върху сесия за избор, докоснете още сесии и изберете „Редактиране заедно“.",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Груповото редактиране работи с {min}–{max} запазени сесии - избрани са {count}. В Проекти изберете сесиите (Cmd/Ctrl-клик) и посочете „Редактиране заедно“."
 }

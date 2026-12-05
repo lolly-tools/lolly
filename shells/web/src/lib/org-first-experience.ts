@@ -53,6 +53,9 @@ export function setOrgFirstExperience(next: OrgFirstExperience | null | undefine
   const normalized = next && typeof next === 'object' ? next : null;
   const changed = JSON.stringify(active) !== JSON.stringify(normalized);
   active = normalized;
+  if (typeof document !== 'undefined') {
+    document.documentElement.toggleAttribute('data-org-theme-locked', isThemeLockedByOrg());
+  }
   if (changed) {
     for (const fn of listeners) fn();
   }
@@ -130,7 +133,13 @@ export function orgWelcomeNotice(): OrgWelcomePolicy {
   return { mode: 'default' };
 }
 
-const orgWelcomeDismissKey = (): string => `lolly:org-welcome-dismissed:${getInstanceBase() || 'same-origin'}`;
+const orgWelcomeDismissKey = (): string => {
+  const base = getInstanceBase() || 'same-origin';
+  const title = active?.welcome?.mode === 'custom' && typeof active.welcome.title === 'string'
+    ? active.welcome.title.trim()
+    : '';
+  return title ? `lolly:org-welcome-dismissed:${base}:${title}` : `lolly:org-welcome-dismissed:${base}`;
+};
 
 export function isOrgWelcomeDismissed(): boolean {
   try {
@@ -196,4 +205,7 @@ export function resolveFirstRunUtilityEntries<T extends { id: string; category?:
 export function _resetOrgFirstExperienceForTests(): void {
   active = null;
   listeners.clear();
+  if (typeof document !== 'undefined') {
+    document.documentElement.removeAttribute('data-org-theme-locked');
+  }
 }

@@ -2075,5 +2075,11 @@
   "Select multiple layers": "選取多個圖層",
   "Done selecting layers": "完成圖層選取",
   "Breakdown of used storage": "已使用儲存空間明細",
-  "What uses this {size}": "這 {size} 的使用明細"
+  "What uses this {size}": "這 {size} 的使用明細",
+  "Set by your workspace.": "由您的工作區設定。",
+  "Search Lolly": "搜尋 Lolly",
+  "Save to Projects": "儲存至專案",
+  "Save to Projects…": "儲存至專案…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "批次編輯適用於 {min}–{max} 個已儲存工作階段。在「專案」中長按工作階段以選取，點選更多工作階段，然後選擇「一起編輯」。",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "批次編輯適用於 {min}–{max} 個已儲存工作階段 - 目前為 {count} 個。在「專案」中選取工作階段（Cmd/Ctrl+點擊），然後選擇「一起編輯」。"
 }

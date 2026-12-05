@@ -12022,5 +12022,11 @@
   "Select multiple layers": "Vybrat více vrstev",
   "Done selecting layers": "Ukončit výběr vrstev",
   "Breakdown of used storage": "Rozpis využitého úložiště",
-  "What uses this {size}": "Co zabírá těchto {size}"
+  "What uses this {size}": "Co zabírá těchto {size}",
+  "Set by your workspace.": "Nastaveno vaším pracovním prostorem.",
+  "Search Lolly": "Hledat v Lolly",
+  "Save to Projects": "Uložit do Projektů",
+  "Save to Projects…": "Uložit do Projektů…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Hromadná úprava funguje pro {min}–{max} uložených relací. V Projektech podržte relaci pro výběr, klepněte na další relace a zvolte „Upravit společně“.",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Hromadná úprava funguje pro {min}–{max} uložených relací - vybráno {count}. V Projektech vyberte relace (Cmd/Ctrl-kliknutí) a zvolte „Upravit společně“."
 }

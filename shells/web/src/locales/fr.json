@@ -11977,5 +11977,11 @@
   "Select multiple layers": "Sélectionner plusieurs calques",
   "Done selecting layers": "Terminer la sélection des calques",
   "Breakdown of used storage": "Répartition de l’espace utilisé",
-  "What uses this {size}": "Ce qui occupe ces {size}"
+  "What uses this {size}": "Ce qui occupe ces {size}",
+  "Set by your workspace.": "Défini par votre espace de travail.",
+  "Search Lolly": "Rechercher dans Lolly",
+  "Save to Projects": "Enregistrer dans Projets",
+  "Save to Projects…": "Enregistrer dans Projets…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "La modification multiple fonctionne sur {min}–{max} sessions enregistrées. Dans Projets, maintenez le doigt sur une session pour la sélectionner, touchez d’autres sessions, puis choisissez « Modifier ensemble ».",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "La modification multiple fonctionne sur {min}–{max} sessions enregistrées ({count} reçues). Dans Projets, sélectionnez les sessions (Cmd/Ctrl-clic), puis choisissez « Modifier ensemble »."
 }

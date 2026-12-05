@@ -2117,5 +2117,11 @@
   "Select multiple layers": "कई परतें चुनें",
   "Done selecting layers": "परत चयन पूरा हुआ",
   "Breakdown of used storage": "उपयोग किए गए स्टोरेज का विवरण",
-  "What uses this {size}": "यह {size} कहाँ उपयोग हो रहा है"
+  "What uses this {size}": "यह {size} कहाँ उपयोग हो रहा है",
+  "Set by your workspace.": "आपके वर्कस्पेस द्वारा निर्धारित।",
+  "Search Lolly": "Lolly में खोजें",
+  "Save to Projects": "प्रोजेक्ट्स में सहेजें",
+  "Save to Projects…": "प्रोजेक्ट्स में सहेजें…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "मल्टी-एडिट {min}–{max} सहेजे गए सेशन पर काम करता है। प्रोजेक्ट्स में किसी सेशन को दबाकर रखें, और सेशन चुनने के लिए टैप करें, फिर “एक साथ संपादित करें” चुनें।",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "मल्टी-एडिट {min}–{max} सहेजे गए सेशन पर काम करता है - मिले {count}। प्रोजेक्ट्स में सेशन चुनें (Cmd/Ctrl-क्लिक), फिर “एक साथ संपादित करें” चुनें।"
 }

@@ -25,6 +25,7 @@
  */
 import { THEMES, THEME_LABELS, THEME_ICONS, nextTheme, currentTheme } from '../theme.ts';
 import { setTheme, type SetThemeHost as ThemeToggleHost } from '../lib/set-theme.ts';
+import { isThemeLockedByOrg, onOrgFirstExperienceChange } from '../lib/org-first-experience.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { t, tRaw } from '../i18n.ts';
 import { segHtml, wireSeg } from '../lib/seg.ts';
@@ -51,8 +52,18 @@ export function createThemeToggle(
     btn.title = label;
   };
   paint(currentTheme());
+  btn.hidden = isThemeLockedByOrg();
+  if (typeof WeakRef === 'function') {
+    const ref = new WeakRef(btn);
+    const off = onOrgFirstExperienceChange(() => {
+      const target = ref.deref();
+      if (!target) { off(); return; }
+      target.hidden = isThemeLockedByOrg();
+    });
+  }
 
   btn.addEventListener('click', async () => {
+    if (isThemeLockedByOrg()) return;
     const theme = nextTheme(currentTheme());
     paint(theme);
     if (!prefersReducedMotion() && !document.documentElement.hasAttribute('data-perf-ui')) {
@@ -88,6 +99,7 @@ export function mountThemeFab(cluster: Element | null, host: ThemeToggleHost): v
  * for the gallery/catalog popovers, `folder-menu-head` for the Projects view-opts menu.
  */
 export function themeSegmentHtml(headClass = 'filter-pop-head'): string {
+  if (isThemeLockedByOrg()) return '';
   const cur = currentTheme();
   // The shared segmented-control primitive (lib/seg.ts). `attr` stamps this control's
   // own `data-theme-seg` value-hook - which wireThemeSegment() keys off - alongside the

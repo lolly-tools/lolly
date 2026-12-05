@@ -12022,5 +12022,11 @@
   "Select multiple layers": "Zaznacz wiele warstw",
   "Done selecting layers": "Zakończ zaznaczanie warstw",
   "Breakdown of used storage": "Podział zajętego miejsca",
-  "What uses this {size}": "Co zajmuje te {size}"
+  "What uses this {size}": "Co zajmuje te {size}",
+  "Set by your workspace.": "Ustawione przez Twoją przestrzeń roboczą.",
+  "Search Lolly": "Szukaj w Lolly",
+  "Save to Projects": "Zapisz w Projektach",
+  "Save to Projects…": "Zapisz w Projektach…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Edycja zbiorcza działa dla {min}–{max} zapisanych sesji. W Projektach naciśnij i przytrzymaj sesję, aby zaznaczyć, stuknij kolejne sesje, a następnie wybierz „Edytuj razem”.",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Edycja zbiorcza działa dla {min}–{max} zapisanych sesji - wybrano {count}. W Projektach zaznacz sesje (Cmd/Ctrl-kliknięcie), a następnie wybierz „Edytuj razem”."
 }

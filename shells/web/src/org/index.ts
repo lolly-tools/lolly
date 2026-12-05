@@ -1091,7 +1091,7 @@ function applyFirstExperience(config: OrgConfig | null): void {
   setOrgFirstExperience(fe);
   if (!fe?.theme || urlThemeOverride()) return;
   if (fe.theme.mode === 'locked' && fe.theme.value) {
-    applyTheme(fe.theme.value, false, false);
+    applyTheme(fe.theme.value, false, true);
   } else if (fe.theme.mode === 'default' && fe.theme.value) {
     let userChose = false;
     try { userChose = localStorage.getItem(USER_THEME_SET_KEY) === '1'; } catch { /* ignore */ }

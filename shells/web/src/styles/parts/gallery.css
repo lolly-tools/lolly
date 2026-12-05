@@ -325,7 +325,7 @@ body:has(> .view-fade) .gallery-footer[data-persist-over-fade] {
 .gallery-no-results {
   font-size: var(--fs-md);
   color: hsl(var(--muted-foreground));
-  padding: 8px 0;
+  padding: calc(var(--chrome-top) + var(--chrome-h) + 1rem) 0 8px;
 }
 
 /* Secondary nav links flanking the search - Platform/Capabilities on the left,

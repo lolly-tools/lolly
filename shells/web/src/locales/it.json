@@ -11977,5 +11977,11 @@
   "Select multiple layers": "Seleziona più livelli",
   "Done selecting layers": "Fine selezione livelli",
   "Breakdown of used storage": "Dettaglio dello spazio in uso",
-  "What uses this {size}": "Cosa occupa questi {size}"
+  "What uses this {size}": "Cosa occupa questi {size}",
+  "Set by your workspace.": "Impostato dal tuo spazio di lavoro.",
+  "Search Lolly": "Cerca in Lolly",
+  "Save to Projects": "Salva in Progetti",
+  "Save to Projects…": "Salva in Progetti…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "La modifica multipla funziona su {min}–{max} sessioni salvate. In Progetti, tieni premuta una sessione per selezionarla, tocca altre sessioni, quindi scegli “Modifica insieme”.",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "La modifica multipla funziona su {min}–{max} sessioni salvate - ricevute {count}. In Progetti, seleziona le sessioni (Cmd/Ctrl-clic), quindi scegli “Modifica insieme”."
 }
