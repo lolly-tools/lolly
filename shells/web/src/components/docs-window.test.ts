@@ -36,6 +36,7 @@ const mm = (q: string) => ({
 
 const {
   openDocsWindow,
+  openAskWindow,
   closeDocsWindow,
   isDocsWindowOpen,
   parseDocsAppHref,
@@ -185,5 +186,78 @@ test('docks into edge-dock like Neurospicy and undocks/closes cleanly', async ()
 test('returns false on mobile viewports so callers use standard #/docs navigation', () => {
   mobile = true;
   assert.equal(openDocsWindow('#/docs/create/design'), false);
+  mobile = false;
+});
+
+test('crossing into a mobile viewport hands the open article off to the routed #/docs view', async () => {
+  mobile = false;
+  navigated.length = 0;
+  openDocsWindow('#/docs/create/design?h=layers');
+  await tick();
+  assert.equal(isDocsWindowOpen(), true);
+
+  mobile = true;
+  window.dispatchEvent(new dom.window.Event('resize'));
+  assert.equal(isDocsWindowOpen(), false);
+  assert.deepEqual(navigated, ['#/docs/create/design?h=layers']);
+  mobile = false;
+});
+
+test('Ask Lolly is a page of the same window: seeded once, asked in place, and Back returns from an article', async () => {
+  mobile = false;
+  navigated.length = 0;
+  closeDocsWindow();
+
+  const seeds: Array<string | undefined> = [];
+  const asked: string[] = [];
+  let destroyed = 0;
+  docsWindowSeams.loadAskPanel = (async () => ({
+    mountAskPanel: async (root: HTMLElement, _host: unknown, opts: { seed?: string } = {}) => {
+      seeds.push(opts.seed);
+      const link = document.createElement('a');
+      link.href = '#/docs/create/design?h=layers';
+      link.textContent = 'Open in docs';
+      root.append(link);
+      return { ask: (q: string) => { asked.push(q); }, focus() {}, destroy() { destroyed++; } };
+    },
+  })) as unknown as typeof docsWindowSeams.loadAskPanel;
+
+  assert.equal(openAskWindow('how do I export'), true);
+  await tick();
+  const panel = document.querySelector<HTMLElement>('.docs-win')!;
+  assert.equal(isDocsWindowOpen(), true);
+  assert.equal(panel.classList.contains('is-ask'), true);
+  assert.equal(panel.querySelector('.docs-win-title')!.textContent, 'Ask Lolly');
+  assert.equal(panel.querySelector<HTMLElement>('[data-docs-act="copy-link"]')!.hidden, true, 'a conversation has no link to copy');
+  assert.deepEqual(seeds, ['how do I export']);
+
+  // A second question goes to the conversation already on screen.
+  assert.equal(openAskWindow('and as a PDF'), true);
+  await tick();
+  assert.deepEqual(asked, ['and as a PDF']);
+  assert.equal(seeds.length, 1, 'the panel was not mounted again');
+
+  // A doc link in an answer opens the article in this window.
+  panel.querySelector<HTMLAnchorElement>('.docs-win-ask a')!.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+  await tick();
+  assert.equal(panel.classList.contains('is-ask'), false);
+  assert.equal(panel.querySelector('.docs-win-title')!.textContent, 'Design');
+  assert.equal(destroyed, 1);
+  assert.equal(panel.querySelector<HTMLElement>('[data-docs-act="copy-link"]')!.hidden, false);
+
+  // Back returns to the conversation, with no question asked a second time.
+  panel.querySelector<HTMLButtonElement>('[data-docs-act="back"]')!.click();
+  await tick();
+  assert.equal(panel.classList.contains('is-ask'), true);
+  assert.deepEqual(seeds, ['how do I export', undefined]);
+
+  // Open full page goes to the routed view.
+  panel.querySelector<HTMLButtonElement>('[data-docs-act="expand"]')!.click();
+  assert.deepEqual(navigated, ['#/ask']);
+  assert.equal(isDocsWindowOpen(), false);
+  assert.equal(destroyed, 2);
+
+  mobile = true;
+  assert.equal(openAskWindow('on a phone'), false, 'a phone keeps the routed view');
   mobile = false;
 });

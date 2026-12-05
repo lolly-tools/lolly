@@ -726,7 +726,12 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // glyphs from lib/icons.ts - no interpolated value) and the play/pause icon
   // swap (an icon() constant). No user or dynamic data reaches either sink.
   'views/anim-transport.ts': 2,
-  'views/ask.ts': 3, // +1 M1 consent chip (plans/103): t()/tRaw() copy + a computed integer, no user input
+  // The view keeps its scaffold; the transcript re-render, the consent chip and the
+  // conversation scaffold (t() labels, escape()d placeholder and aria, registry
+  // icons and the static LOLLY_MARK_SVG) moved with the conversation into the
+  // panel the reader window also mounts (2026-12-05).
+  'views/ask.ts': 1,
+  'components/ask-panel.ts': 3,
 
   // The #/convert view's innerHTML writes interpolate only t() strings, escape()d
   // file names (utils.ts escape), and static in-code format labels/ids - no user

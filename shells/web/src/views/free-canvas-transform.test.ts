@@ -851,6 +851,9 @@ test('smallObjectHandles: 25 px hides that axis\'s midpoints and moves corners o
   assert.deepEqual(smallObjectHandles(8, 100), { hide: ['nw', 'ne', 'se', 'sw'], outward: true });
   assert.deepEqual(smallObjectHandles(100, 10), { hide: ['nw', 'ne', 'se', 'sw'], outward: true });
   assert.deepEqual(smallObjectHandles(8, 8), { hide: ['nw', 'ne', 'se', 'sw'], outward: true });
+  assert.deepEqual(smallObjectHandles(48, 48, { coarse: true }), { hide: ['n', 's', 'e', 'w'], outward: false });
+  assert.deepEqual(smallObjectHandles(80, 48, { coarse: true }), { hide: ['e', 'w'], outward: false });
+  assert.deepEqual(smallObjectHandles(80, 80, { coarse: true }), { hide: [], outward: false });
 });
 
 test('smallObjectHandles: a thin rule or a straight line keeps a handle at each end for its length', () => {

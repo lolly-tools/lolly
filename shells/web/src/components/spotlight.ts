@@ -39,7 +39,7 @@ import {
 } from '../lib/tool-guides.ts';
 import { computeViewportInsets } from '../lib/viewport-insets.ts';
 import { escape, safeHref } from '../utils.ts';
-import { docsWindowSeams, openDocsWindow, parseDocsAppHref } from './docs-window.ts';
+import { docsWindowSeams, openAskWindow, openDocsWindow, parseDocsAppHref } from './docs-window.ts';
 import {
   currentSearchRoute,
   driveSearchBarFromModal,
@@ -69,6 +69,10 @@ export const spotlightSeams = {
   /** Open a `#/docs/...` hit in the floating Docs Reader on desktop (`true` if handled). */
   openDocs(href: string): boolean {
     return openDocsWindow(href);
+  },
+  /** Open an `#/ask` hit in the same window on desktop (`true` if handled). */
+  openAsk(question?: string): boolean {
+    return openAskWindow(question);
   },
   /** Look up contextual guide rows for an active tool id. */
   toolGuides(toolId: string): Promise<readonly ToolGuideRow[]> {
@@ -335,6 +339,11 @@ function open(): void {
 }
 
 function close(opts: { restoreFocus?: boolean } = {}): void {
+  // Dismissing search keeps the last typed query, even before its debounce fires.
+  // Navigation closes without restoring focus and must not apply the old route's query.
+  if (isOpen && modalMode && opts.restoreFocus && modalDebounce !== undefined && modalInputEl) {
+    driveSearchBarFromModal(modalInputEl.value);
+  }
   cancelModalDebounce();
   if (!isOpen) {
     queryId++;
@@ -396,6 +405,14 @@ function activate(row: HTMLElement, newTab: boolean): void {
   if (isDocHit && spotlightSeams.openDocs(href)) {
     close();
     return;
+  }
+  // Ask Lolly answers in that window too, so a question never costs the open piece.
+  if (href === '#/ask' || href.startsWith('#/ask?')) {
+    const question = new URLSearchParams(href.split('?')[1] ?? '').get('q') ?? undefined;
+    if (spotlightSeams.openAsk(question)) {
+      close();
+      return;
+    }
   }
   spotlightSeams.navigate(href);
   close();

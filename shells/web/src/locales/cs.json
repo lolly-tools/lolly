@@ -12016,5 +12016,11 @@
   "Gradient text": "Text s přechodem",
   "Align and arrange": "Zarovnat a uspořádat",
   "Select more": "Vybrat další",
-  "Points": "Body"
+  "Points": "Body",
+  "Select multiple": "Vybrat více",
+  "Done selecting": "Ukončit výběr",
+  "Select multiple layers": "Vybrat více vrstev",
+  "Done selecting layers": "Ukončit výběr vrstev",
+  "Breakdown of used storage": "Rozpis využitého úložiště",
+  "What uses this {size}": "Co zabírá těchto {size}"
 }

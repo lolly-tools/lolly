@@ -11926,5 +11926,11 @@
   "Gradient text": "ग्रेडिएंट टेक्स्ट",
   "Align and arrange": "संरेखित और व्यवस्थित करें",
   "Select more": "और चुनें",
-  "Points": "बिंदु"
+  "Points": "बिंदु",
+  "Select multiple": "कई चुनें",
+  "Done selecting": "चयन पूरा हुआ",
+  "Select multiple layers": "कई परतें चुनें",
+  "Done selecting layers": "परत चयन पूरा हुआ",
+  "Breakdown of used storage": "उपयोग किए गए स्टोरेज का विवरण",
+  "What uses this {size}": "यह {size} कहाँ उपयोग हो रहा है"
 }

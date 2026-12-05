@@ -11926,5 +11926,11 @@
   "Gradient text": "Tekst met verloop",
   "Align and arrange": "Uitlijnen en ordenen",
   "Select more": "Meer selecteren",
-  "Points": "Punten"
+  "Points": "Punten",
+  "Select multiple": "Meerdere selecteren",
+  "Done selecting": "Selectie voltooien",
+  "Select multiple layers": "Meerdere lagen selecteren",
+  "Done selecting layers": "Laagselectie voltooien",
+  "Breakdown of used storage": "Verdeling van gebruikte opslag",
+  "What uses this {size}": "Wat deze {size} gebruikt"
 }

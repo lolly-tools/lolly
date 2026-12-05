@@ -89,6 +89,23 @@ test('shell-specific checks can drive the view without enabling generic prefligh
     'design.text.overflow',
     'design.text.contrast-review',
   ]);
+
+  const ordered = preflightView(report([
+    { id: 'plates.process', severity: 'info', message: 'Four plates.' },
+    { id: 'refuse.output-file-size', severity: 'info', message: 'Cannot predict size.', needs: 'not-computable' },
+  ]), {
+    ...CTX,
+    additionalRows: [
+      { id: 'writing.score', tone: 'note', text: 'Clear copy.' },
+      { id: 'design.image.missing', tone: 'error', text: 'Image layer has no asset.' },
+    ],
+  });
+  assert.deepEqual(ordered.rows.map((row) => row.id), [
+    'design.image.missing',
+    'plates.process',
+    'writing.score',
+    'refuse.output-file-size',
+  ], 'actionable errors lead ahead of notes and unchecked gaps');
 });
 
 test('the verdict states what there is to fix, and carries no counts of things', () => {

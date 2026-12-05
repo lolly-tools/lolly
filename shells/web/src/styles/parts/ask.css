@@ -304,6 +304,37 @@ html[data-a11y-motion="reduce"] .ask-send .ask-send-mark .lolly-mark__spin-3 { a
   .ask-q, .ask-answer { max-width: 100%; }
 }
 
+/* ─── agent setup - one quiet button between the transcript and the composer ── */
+.ask-agent { flex: none; display: flex; padding: 0 0.25rem; }
+.ask-agent-open { display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--fs-md); }
+.ask-agent-open svg { flex: none; width: calc(16px * var(--a11y-fs)); height: calc(16px * var(--a11y-fs)); }
+
+/* ─── the same conversation inside the reader window (components/docs-window.ts) ─
+   The window is a 320 to 480px companion pane, so the column fills its body, the
+   type steps down one size and the composer fades into the window's own surface. */
+.docs-win-ask {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--sp-4);
+}
+.docs-win-ask .ask-transcript { padding: var(--sp-4) 0; gap: var(--sp-3); }
+.docs-win-ask .ask-q,
+.docs-win-ask .ask-answer { max-width: 100%; }
+.docs-win-ask .ask-q,
+.docs-win-ask .ask-thinking { font-size: var(--fs-md); }
+.docs-win-ask .ask-answer { padding: var(--sp-3) var(--sp-4); }
+.docs-win-ask .ask-agent { padding: 0; }
+.docs-win-ask .ask-composer {
+  position: static;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0 var(--sp-3);
+  background: none;
+}
+.docs-win-ask .ask-input { font-size: var(--fs-md); padding: 0.5rem 0.85rem; }
+.docs-win-ask .ask-send { font-size: var(--fs-md); }
+
 /* ─── M1 consent chip - the "better matching" on-device model offer ─────────
    One quiet line between the transcript and the composer. Buttons reuse the
    shared .btn / .btn-link recipes; only layout is declared here. */

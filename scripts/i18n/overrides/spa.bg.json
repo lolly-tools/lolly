@@ -2240,5 +2240,11 @@
   "Gradient text": "Градиентен текст",
   "Align and arrange": "Подравни и подреди",
   "Select more": "Избери още",
-  "Points": "Точки"
+  "Points": "Точки",
+  "Select multiple": "Избор на няколко",
+  "Done selecting": "Готово с избора",
+  "Select multiple layers": "Избор на няколко слоя",
+  "Done selecting layers": "Готово с избора на слоеве",
+  "Breakdown of used storage": "Разбивка на използваното място",
+  "What uses this {size}": "Какво заема тези {size}"
 }

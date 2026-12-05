@@ -773,7 +773,8 @@ export function positionHandles(fc: FcCtx, r: Rect, m: Metrics): void {
     w: mid(corners[3]!, corners[0]!),
   };
   const rot = r.rot || 0;
-  const small = smallObjectHandles(r.w * m.scale, r.h * m.scale);
+  const coarse = !!window.matchMedia?.('(pointer: coarse)').matches;
+  const small = smallObjectHandles(r.w * m.scale, r.h * m.scale, { coarse });
   HANDLES.forEach((h, k) => {
     const el = nodes.handles[k];
     if (!el) return; // a locked selection is built without handles
@@ -870,7 +871,8 @@ export function positionGroupHandles(fc: FcCtx, a: Bounds, m: Metrics): void {
     nodes.groupOutline.style.width = pos.ne.x - pos.nw.x + 'px';
     nodes.groupOutline.style.height = pos.sw.y - pos.nw.y + 'px';
   }
-  const small = smallObjectHandles(pos.ne.x - pos.nw.x, pos.sw.y - pos.nw.y);
+  const coarse = !!window.matchMedia?.('(pointer: coarse)').matches;
+  const small = smallObjectHandles(pos.ne.x - pos.nw.x, pos.sw.y - pos.nw.y, { coarse });
   GROUP_HANDLES.forEach((name, k) => {
     const el = nodes.handles[k];
     if (!el) return; // a locked selection is built without handles

@@ -434,7 +434,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-4);
+  gap: var(--sp-2);
 }
 
 /* Title + the multi-edit trigger hug each other on the left; the wrap owns the
@@ -466,9 +466,9 @@
   line-clamp: 2;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: calc(1.5em - 10px);
-  margin-block: 5px;
-  min-width: 0;width:100%;font-size: calc(var(--ui-type-title) * 2);
+  line-height: 1.2;
+  margin-block: 4px;
+  min-width: 0; width: 100%; font-size: calc(var(--ui-type-title) * 1.5);
 }
 
 .tool-layout[data-sidebar="closed"] .sidebar-title-wrap {
@@ -1030,7 +1030,23 @@
    text spacing this row never asked for. Slider rows only: a text field's label
    floats itself against its own line box, and moving that would shift the
    floating-label offsets tuned further down this sheet. */
-.input-row:has(.custom-slider) > .input-label { line-height: 1.25; }
+.input-row:has(.custom-slider) > .input-label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  line-height: 1.25;
+  padding-right: 2px;
+}
+.input-row:has(.custom-slider) > .input-label > .input-label-text {
+  display: flex;
+  align-items: baseline;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: var(--sp-2);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
 /* A ruler dial row (components/slider-ruler.ts, phone layout only): the caption
    and the value share one line, the value at the far end as the button that opens
    a number field. */
@@ -1040,15 +1056,16 @@
 }
 
 .input-value {
+  flex-shrink: 0;
   font-size: var(--fs-xs);
-  font-weight: 400;
+  font-weight: 500;
   text-transform: none;
   letter-spacing: 0;
   /* Fixed-width digits: the readout rewrites on every slider step, and proportional
      figures made it change width and nudge the label as the value crossed a 1. */
   font-variant-numeric: tabular-nums;
-  color: hsl(var(--muted-foreground));
-  margin-left: 0.4em;
+  color: var(--ui-color-text-default);
+  margin-left: auto;
 }
 
 /* Always-visible fine print between a row's label and its control - the
@@ -1611,7 +1628,7 @@ span.flatpickr-weekday {
    the large-text a11y preference, so nothing is ever squeezed. */
 .input-section--dense .input-section-body {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr));
   gap: 8px 12px;
   align-items: start;
 }

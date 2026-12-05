@@ -64,7 +64,7 @@ import { framesAreSequenced, num, renumberFrameOrder } from './free-canvas-math.
 import { thumbnailWork } from './design-thumbnail-work.ts';
 import { mountDesignPages, moveArtboardToPage } from './design-pages.ts';
 import { designHierarchyIndex, designHierarchyPageBoxes } from '../../../../engine/src/design-hierarchy.ts';
-import { openDesignLayerMenu } from './design-layer-menu.ts';
+import { openDesignLayerMenu, wireLayerTouchHold } from './design-layer-menu.ts';
 import { navigatorWindow } from './design-navigator-window.ts';
 import { reorderHierarchyChildren } from './design-layer-order.ts';
 import type { BodyPopoverHandle } from '../components/body-popover.ts';
@@ -589,7 +589,9 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   selectToggleBtn.setAttribute('aria-label', tRaw('Select multiple layers'));
   selectToggleBtn.setAttribute('data-nav-select-toggle', '');
   selectToggleBtn.addEventListener('click', () => {
-    multiSelect = !multiSelect;
+    const cur = selection.get().map(String);
+    if (multiSelect || cur.length >= 2) { multiSelect = false; if (cur.length >= 2) selection.set(cur.slice(0, 1)); }
+    else multiSelect = true;
     paintActive(true);
   });
   const layersList = make('div', 'fc-nav-layer-list');
@@ -601,22 +603,10 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   // the implicit one in Safari/VoiceOver.
   const railEl = make('ul', 'fc-nav-rail');
   railEl.setAttribute('role', 'list');
-  /**
-   * THE TOOL RAIL'S SEAT. free-canvas re-parents its `.fc-toolbar` in here while this
-   * column is open, so the editor has one left sidebar instead of a column with a
-   * floating palette beside it (Andy, 2026-09-02). Empty and hidden are different
-   * things: `hidden` is this column's open state and is what free-canvas reads to decide
-   * whether to hand the rail over, while an empty-but-open slot is exactly the state it
-   * looks for. The sheet collapses `:empty` so an editor with no rail loses no space.
-   */
+  // Re-parent slot for .fc-toolbar while this column is open; `:empty` collapses.
   const railSlot = make('div', 'fc-nav-rail-slot');
   railSlot.setAttribute('data-nav-rail-slot', '');
-  /**
-   * The column's own edge grip - the same drag the inputs sidebar has always had
-   * (views/tool.ts `#sidebar-drag-handle`), down to the shared `.resize-grip` look.
-   * A `separator` with a value is the window-splitter pattern, so the width is
-   * reachable from the keyboard as well as the pointer.
-   */
+  // Shared .resize-grip window-splitter separator, keyboard + pointer reachable.
   const grip = make('div', 'fc-nav-grip resize-grip');
   grip.setAttribute('role', 'separator');
   grip.setAttribute('aria-orientation', 'vertical');
@@ -1611,6 +1601,12 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
       });
       gripBtn.addEventListener('click', (ev: Event) => ev.stopPropagation());
     }
+    wireLayerTouchHold({
+      row, canReorder: !!actions.reorderChildren,
+      onStartDrag: (pe) => { beginDrag(pe, id, list, 'layers', row); if (drag) { drag.live = true; drag.list.classList.add('is-reordering'); row.classList.add('is-dragging'); paintDropMarks(drag); } },
+      onOpenMenu: () => openLayerMenu(id, row, i),
+      onSuppressClick: () => { dragSuppressClick = true; setTimeout(() => { dragSuppressClick = false; }, 350); },
+    });
     row.addEventListener('keydown', (ev: KeyboardEvent) => onRowKey(ev, id, row, i, list, 'layers'));
     row.addEventListener('dblclick', event => { event.preventDefault(); event.stopPropagation(); if (kind === 'group' && actions.enterGroup) enterLayerGroup(id); else startRename(id, row, i); });
     row.addEventListener('contextmenu', event => { event.preventDefault(); openLayerMenu(id, row, i); });
@@ -1636,14 +1632,10 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     const item = make('div', 'fc-nav-layer-item');
     item.setAttribute('role', 'presentation');
     if (gripBtn) item.append(gripBtn);
-    item.append(
-      row,
-      flagBtn(hidden ? 'eyeOff' : 'eye', hidden, hidden ? t('Show layer') : t('Hide layer'),
-        () => setFlag(id, F.hidden, !hidden)),
-      flagBtn('lock', locked, locked ? t('Unlock layer') : t('Lock layer'),
-        () => setFlag(id, F.locked, !locked)),
-      menuBtn,
-    );
+    item.append(row,
+      flagBtn(hidden ? 'eyeOff' : 'eye', hidden, hidden ? t('Show layer') : t('Hide layer'), () => setFlag(id, F.hidden, !hidden)),
+      flagBtn('lock', locked, locked ? t('Unlock layer') : t('Lock layer'), () => setFlag(id, F.locked, !locked)),
+      menuBtn);
     // A loose layer (no artboard anywhere) can become the first one's contents.
     if (loose && actions.makeArtboard) item.append(verbBtn(kindIcon(F.frameKind), t('Make artboard'), () => actions.makeArtboard?.([id])));
     return item;
@@ -1651,9 +1643,14 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
 
   function openLayerMenu(id: string, row: HTMLElement, index: number, anchor?: HTMLElement): void {
     closeMenu(); layerMenu?.close(false);
-    layerMenu = openDesignLayerMenu({ row, anchor, id, model, pages: opts.pages?.get(), canEdit: () => opts.pages?.canEdit?.() !== false,
-      rename: () => startRename(id, row, index),
-      remove: actions.deleteLayer ? () => deleteLayer(id, row) : undefined });
+    const b = model.getBoxes().find((r) => fieldStr(r, F.id) === id);
+    const hid = boolFlag(b?.[F.hidden]), lck = boolFlag(b?.[F.locked]);
+    layerMenu = openDesignLayerMenu({
+      row, anchor, id, model, pages: opts.pages?.get(), canEdit: () => opts.pages?.canEdit?.() !== false,
+      rename: () => startRename(id, row, index), remove: actions.deleteLayer ? () => deleteLayer(id, row) : undefined,
+      hidden: hid, locked: lck, toggleHidden: () => setFlag(id, F.hidden, !hid), toggleLocked: () => setFlag(id, F.locked, !lck),
+      multiSelect, toggleMultiSelect: () => { multiSelect = !multiSelect; const cur = selection.get().map(String); if (multiSelect && !cur.includes(id)) selection.set([...cur, id]); paintActive(true); },
+    });
   }
 
   /** Delete a layer, keeping the keyboard in the list: focus moves to the row that took its place. */
@@ -1959,13 +1956,14 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
       row.setAttribute('aria-selected', on ? 'true' : 'false');
       if (!layerGroups) row.tabIndex = row === roverLayer ? 0 : -1;
     }
+    const multiOn = multiSelect || selectedLayerCount >= 2;
     layersEl.classList.toggle('is-multi-select', multiSelect);
     layersEl.classList.toggle('is-multi-active', !multiSelect && selectedLayerCount >= 2);
-    selectToggleBtn.setAttribute('aria-pressed', multiSelect ? 'true' : 'false');
-    selectToggleBtn.textContent = multiSelect
+    selectToggleBtn.setAttribute('aria-pressed', multiOn ? 'true' : 'false');
+    selectToggleBtn.textContent = multiOn
       ? (selectedLayerCount > 0 ? tRaw('Done ({n})', { n: selectedLayerCount }) : t('Done'))
       : t('Select');
-    selectToggleBtn.setAttribute('aria-label', multiSelect ? tRaw('Done selecting layers') : tRaw('Select multiple layers'));
+    selectToggleBtn.setAttribute('aria-label', multiOn ? tRaw('Done selecting layers') : tRaw('Select multiple layers'));
   }
 
   // ── open / close / width ────────────────────────────────────────────────────

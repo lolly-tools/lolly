@@ -11881,5 +11881,11 @@
   "Gradient text": "漸層文字",
   "Align and arrange": "對齊與排列",
   "Select more": "選取更多",
-  "Points": "節點"
+  "Points": "節點",
+  "Select multiple": "多選",
+  "Done selecting": "完成選取",
+  "Select multiple layers": "選取多個圖層",
+  "Done selecting layers": "完成圖層選取",
+  "Breakdown of used storage": "已使用儲存空間明細",
+  "What uses this {size}": "這 {size} 的使用明細"
 }

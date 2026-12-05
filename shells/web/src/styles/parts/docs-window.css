@@ -12,7 +12,9 @@
     border: 1px solid var(--ui-color-border-default);
     border-radius: var(--ui-radius-panel);
     box-shadow: var(--ui-elevation-floating);
-    overflow: hidden;
+    /* clip, not hidden: a hidden box still scrolls when a heading inside it is
+       scrolled into view, and that carried the header out of the window. */
+    overflow: clip;
   }
 
   .docs-win[hidden] {
@@ -21,7 +23,8 @@
 
   .docs-win.is-floating {
     position: fixed;
-    z-index: 9400;
+    /* Above bottom job/offline nudges (9490) so onboarding prompts never block the header controls. */
+    z-index: 9520;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
@@ -177,6 +180,15 @@
     overscroll-behavior: contain;
     padding: var(--sp-4);
     background: var(--ui-color-surface-canvas);
+  }
+
+  /* The Ask conversation scrolls its own transcript and keeps its composer at the
+     foot, so the body stops scrolling and gives the column its full height. */
+  .docs-win.is-ask .docs-win-body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
   }
 
   /* Compact prose proportions so full /info articles read cleanly in a 340-480px companion pane */

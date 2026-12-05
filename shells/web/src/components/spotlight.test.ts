@@ -425,7 +425,48 @@ test('openSpotlight modal works inside tool routes, shows tool guides in zero-qu
   assert.deepEqual(docsOpened, ['#/docs/create/design?h=layers']);
   assert.deepEqual(navigations, []);
 
+  // An Ask Lolly row carries its question to the same window, and falls back to the
+  // routed view where the window is not offered (a phone).
+  resetProviders();
+  registerProvider({
+    id: 'ask',
+    search: async () => [{ icon: '', title: 'Ask Lolly: bleed', href: '#/ask?q=bleed%20marks', score: 1 }],
+  });
+  const asked: Array<string | undefined> = [];
+  let windowed = true;
+  spotlightSeams.openAsk = (question) => { asked.push(question); return windowed; };
+  openSpotlight('bleed');
+  await settle();
+  modalInput.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  assert.deepEqual(asked, ['bleed marks']);
+  assert.deepEqual(navigations, [], 'the question was answered without leaving the tool');
+  windowed = false;
+  openSpotlight('bleed');
+  await settle();
+  modalInput.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  assert.deepEqual(navigations, ['#/ask?q=bleed%20marks']);
+
   closeSpotlight();
   location.hash = '';
   applySearchBarRoute('search', 'gallery');
+});
+
+
+test('dismissing modal search preserves a query typed before the debounce fires', async () => {
+  const { claimSearchBar } = await import('./search-bar.ts');
+  applySearchBarRoute('search', 'gallery');
+  const queries: string[] = [];
+  const release = claimSearchBar({ placeholder: 'Search tools', onQuery: query => { queries.push(query); } });
+  try {
+    openSpotlight();
+    const field = panel()!.querySelector<HTMLInputElement>('.spotlight-input')!;
+    field.value = 'chart';
+    field.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    field.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    assert.equal(isOpen(), false);
+    assert.equal(input().value, 'chart');
+    assert.equal(queries.at(-1), 'chart');
+    await settle();
+    assert.equal(isOpen(), false, 'the cancelled result lookup cannot reopen the panel');
+  } finally { release(); clearSearchBar(); }
 });

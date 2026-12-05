@@ -7,12 +7,12 @@
  *
  *   Desk (641px and up): one bar, then the rooms as one strip of pills, the two
  *   pinned together at the top of the page.
- *   Phone (640px and under): a 48px bar at the top and the rooms as a bar at the
+ *   Phone (640px and under): actions and name at the top, and the rooms as a bar at the
  *   bottom edge, in thumb reach. The palette sheet, the tray and the bulk bar
  *   dock above it through --ds-roombar-h (brand-studio.css, tray.css read it).
  *
- * The profile button stays where every view has it, fixed at the top right; the
- * bar holds its space free and centres it on the bar's own line.
+ * Search and profile share the bar's layout, so their actual width leaves room
+ * for the system actions and name at every text size.
  *
  * The frame (plan 346): on a wide screen the bar, the rooms and the open room
  * share one centred column of at most --ds-frame, so the studio is composed
@@ -68,15 +68,11 @@ html:has(.start.start--studio > .ds-top:focus-within) { scroll-padding-block: 0;
   gap: var(--sp-6);
   min-height: var(--ds-bar-h);
   padding-top: var(--safe-top);
-  /* The profile button's square, plus a gap, kept free on the physical right
-     (it stays there in RTL too). */
-  padding-right: calc(var(--chrome-h) + var(--sp-6));
 }
-/* The profile cluster sits on the bar's own line, at the frame's own edge (the
-   gutter, until the window is wider than the frame). */
-.start.start--studio > .gallery-topright {
-  top: calc(var(--safe-top) + (var(--ds-bar-h) - var(--chrome-h)) / 2 + var(--vv-top, 0px));
-  right: calc(max(var(--ds-gutter), (100% - var(--ds-frame)) / 2) + var(--vv-right, 0px));
+/* Keep chrome in the same row instead of reserving one fixed button's width. */
+.start.start--studio .ds-bar > .gallery-topright {
+  position: static;
+  flex: none;
 }
 
 .ds-bar-exit { flex: none; display: flex; align-items: center; gap: var(--sp-4); }
@@ -323,14 +319,19 @@ html[data-a11y-motion="reduce"] .ds-bar-more { transition: none; }
 
   .start.start--studio > .ds-top { margin-bottom: var(--sp-6); }
   .ds-bar {
-    gap: var(--sp-4);
+    flex-wrap: wrap;
+    column-gap: var(--sp-2);
+    row-gap: 0;
     background: hsl(var(--background) / .86);
     backdrop-filter: blur(12px) saturate(1.2);
     -webkit-backdrop-filter: blur(12px) saturate(1.2);
     margin-inline: calc(-1 * var(--ds-gutter));
-    padding-left: var(--ds-gutter);
-    padding-right: calc(var(--ds-gutter) + var(--chrome-h) + var(--sp-4));
+    padding-inline: var(--ds-gutter);
   }
+  /* The editable name gets a full line instead of collapsing between action groups. */
+  .ds-bar-id { order: 1; flex-basis: 100%; padding-bottom: var(--sp-3); }
+  .ds-bar-acts { margin-inline-start: auto; gap: var(--sp-2); }
+  .start.start--studio .ds-bar > .gallery-topright { gap: var(--sp-2); }
   .ds-bar-id .help-tip-btn,
   .ds-bar-add { display: none; }
   .ds-bar-name .start-ds-name { font-size: var(--fs-lg); padding-inline: var(--sp-3); }

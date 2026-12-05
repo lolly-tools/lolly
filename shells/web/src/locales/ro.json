@@ -11971,5 +11971,11 @@
   "Gradient text": "Text cu gradient",
   "Align and arrange": "Aliniază și aranjează",
   "Select more": "Selectează mai multe",
-  "Points": "Puncte"
+  "Points": "Puncte",
+  "Select multiple": "Selectează mai multe",
+  "Done selecting": "Termină selecția",
+  "Select multiple layers": "Selectează mai multe straturi",
+  "Done selecting layers": "Termină selecția straturilor",
+  "Breakdown of used storage": "Detalierea spațiului utilizat",
+  "What uses this {size}": "Ce ocupă acești {size}"
 }

@@ -2155,5 +2155,11 @@
   "Gradient text": "Texto em degradê",
   "Align and arrange": "Alinhar e organizar",
   "Select more": "Selecionar mais",
-  "Points": "Pontos"
+  "Points": "Pontos",
+  "Select multiple": "Selecionar vários",
+  "Done selecting": "Concluir seleção",
+  "Select multiple layers": "Selecionar várias camadas",
+  "Done selecting layers": "Concluir seleção de camadas",
+  "Breakdown of used storage": "Detalhamento do espaço usado",
+  "What uses this {size}": "O que ocupa estes {size}"
 }

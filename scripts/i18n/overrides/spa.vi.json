@@ -2065,5 +2065,11 @@
   "Gradient text": "Chữ chuyển sắc",
   "Align and arrange": "Căn chỉnh và sắp xếp",
   "Select more": "Chọn thêm",
-  "Points": "Điểm"
+  "Points": "Điểm",
+  "Select multiple": "Chọn nhiều mục",
+  "Done selecting": "Xong phần chọn",
+  "Select multiple layers": "Chọn nhiều lớp",
+  "Done selecting layers": "Xong phần chọn lớp",
+  "Breakdown of used storage": "Chi tiết bộ nhớ đang dùng",
+  "What uses this {size}": "Những gì đang dùng {size} này"
 }

@@ -12016,5 +12016,11 @@
   "Gradient text": "Градієнтний текст",
   "Align and arrange": "Вирівняти й упорядкувати",
   "Select more": "Вибрати ще",
-  "Points": "Точки"
+  "Points": "Точки",
+  "Select multiple": "Вибрати кілька",
+  "Done selecting": "Завершити вибір",
+  "Select multiple layers": "Вибрати кілька шарів",
+  "Done selecting layers": "Завершити вибір шарів",
+  "Breakdown of used storage": "Розподіл зайнятого сховища",
+  "What uses this {size}": "Що займає ці {size}"
 }

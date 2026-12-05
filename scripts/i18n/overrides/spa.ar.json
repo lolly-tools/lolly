@@ -2425,5 +2425,11 @@
   "Gradient text": "نص متدرج",
   "Align and arrange": "محاذاة وترتيب",
   "Select more": "تحديد المزيد",
-  "Points": "النقاط"
+  "Points": "النقاط",
+  "Select multiple": "تحديد متعدد",
+  "Done selecting": "إنهاء التحديد",
+  "Select multiple layers": "تحديد عدة طبقات",
+  "Done selecting layers": "إنهاء تحديد الطبقات",
+  "Breakdown of used storage": "تفصيل المساحة المستخدمة",
+  "What uses this {size}": "ما يستهلك هذه الـ {size}"
 }

@@ -1002,13 +1002,8 @@ export async function mountProjects(
   // focus-restore delegate. Create tiles + the synthetic Uncategorised tile decline
   // (refOf → null) → the NATIVE menu shows, as before.
   const tileMenu = wireProjectContextMenu({
-    host: viewEl,
-    selected,
-    strip: () => featuredHandle,
-    singleHtml: tileMenuHtml,
-    bulkHtml: () => bulkMenuHtml(),
-    // Right-click on empty canvas (WP-13): the file-manager background menu. Not
-    // in results mode - "New folder" there would have no clear home.
+    host: viewEl, selected, strip: () => featuredHandle, singleHtml: tileMenuHtml, bulkHtml: () => bulkMenuHtml(),
+    onSelect: (ref, tileEl) => tileSelect.onDotClick(ref, false, () => toggleSelectRef(ref, (tileEl?.dataset.kind ?? 'session') as SelectKind)),
     backgroundHtml: () => query || sharedFolder ? '' : backgroundMenuHtml(),
     onAction: (act, tgt, kind) => { void (kind === 'background' ? onBackgroundAction(act) : onMenuAction(act, tgt)); },
   });

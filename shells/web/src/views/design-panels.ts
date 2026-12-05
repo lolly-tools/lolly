@@ -91,6 +91,8 @@ export function mountDesignPanels(opts: {
   // the panel at rest on a phone and not a wish to lose the column, so that one comes
   // back with the room too, as the person's own (the phone's close was recorded as theirs).
   const peeked = new Set<'navigator' | 'inspector'>();
+  const exportHeld = new Set<'navigator' | 'inspector'>();
+  let exportWasOpen = !!layoutEl?.classList.contains('export-open');
   let wasExclusive = false;
   let wasEditing = false;
   let timelineOpen = design.isTimelineOpen();
@@ -119,13 +121,20 @@ export function mountDesignPanels(opts: {
     return b;
   };
   button(t('Add'), 'plus', b => { activate('timeline'); design.openAddMenu?.(b); });
+  const closeCompetingExport = (): void => {
+    if (!layoutEl?.classList.contains('export-open')) return;
+    exportHeld.clear();
+    doc.querySelector<HTMLElement>('.edge-dock .export-popup-close, .export-popup-close')?.click();
+  };
   // On a phone these pick the panel's tab and open it, or fold it back to its peek. Focus
   // goes into the panel with it, and Escape brings it back to the button.
   const layers = button(t('Layer/Page'), 'layersStack', () => {
+    closeCompetingExport();
     if (phone && navigator.isOpen()) { peek(); phone.collapse(); return; }
     navigator.setOpen(!navigator.isOpen()); if (navigator.isOpen()) phone?.show('layers', { focus: true }); else phone?.collapse();
   });
   const inspect = button(t('Inspect'), 'sliders', () => {
+    closeCompetingExport();
     if (phone && inspector.isOpen()) { peek(); phone.collapse(); return; }
     inspector.setOpen(!inspector.isOpen()); if (inspector.isOpen()) phone?.show('inspect', { focus: true }); else phone?.collapse();
   });
@@ -208,6 +217,19 @@ export function mountDesignPanels(opts: {
     followPhone();
     const compact = compactDesignViewport();
     stage.dataset.designLayout = compact ? 'compact' : 'wide';
+    const exportOpen = !!layoutEl?.classList.contains('export-open');
+    if (compact && exportOpen && !exportWasOpen) {
+      if (inspector.isOpen()) { exportHeld.add('inspector'); quietly(() => inspector.setOpen(false, 'host')); }
+      if (navigator.isOpen()) { exportHeld.add('navigator'); heldNavWidth = navigator.width(); quietly(() => navigator.setOpen(false)); }
+      if (phone?.isOpen()) phone.collapse();
+    } else if (exportWasOpen && !exportOpen && exportHeld.size) {
+      if (compact && !inspector.isOpen() && !navigator.isOpen()) {
+        if (exportHeld.has('inspector')) quietly(() => inspector.setOpen(true, 'host'));
+        else if (exportHeld.has('navigator')) quietly(() => navigator.setOpen(true));
+      }
+      exportHeld.clear();
+    }
+    exportWasOpen = exportOpen;
     actions.hidden = !compact;
     const editing = stage.classList.contains('is-text-editing');
     done.hidden = !editing && !stage.matches('.fc-lining, .fc-penning, .fc-penciling');
@@ -271,6 +293,7 @@ export function mountDesignPanels(opts: {
   stage.addEventListener('pointerdown', onTimelineInteraction, true);
   const observer = new MutationObserver(schedule);
   observer.observe(stage, { attributes: true, attributeFilter: ['class'] });
+  if (layoutEl) observer.observe(layoutEl, { attributes: true, attributeFilter: ['class'] });
   const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
   resize?.observe(stage);
   canvas.addEventListener('canvas-resize', schedule);

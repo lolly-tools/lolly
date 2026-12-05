@@ -834,11 +834,18 @@ export function inMoveBand(point: Point, rect: ScreenRect): boolean {
  * midpoints come back: a thin rule or a straight line keeps a handle at each end
  * for its length (e and w on a short height) as well as the two for its thickness.
  */
-export function smallObjectHandles(wScreen: number, hScreen: number): { hide: HandleName[]; outward: boolean } {
+export const COARSE_MIDPOINT_MIN_PX = 64;
+
+export function smallObjectHandles(
+  wScreen: number,
+  hScreen: number,
+  opts?: { coarse?: boolean },
+): { hide: HandleName[]; outward: boolean } {
   const hide: HandleName[] = [];
   const tiny = wScreen <= TINY_OBJECT_PX || hScreen <= TINY_OBJECT_PX;
-  if (wScreen <= SMALL_OBJECT_PX && !tiny) hide.push('n', 's');
-  if (hScreen <= SMALL_OBJECT_PX && !tiny) hide.push('e', 'w');
+  const midMin = opts?.coarse ? COARSE_MIDPOINT_MIN_PX : SMALL_OBJECT_PX;
+  if (wScreen <= midMin && !tiny) hide.push('n', 's');
+  if (hScreen <= midMin && !tiny) hide.push('e', 'w');
   if (tiny) hide.push('nw', 'ne', 'se', 'sw');
   return { hide, outward: wScreen <= SMALL_OBJECT_PX || hScreen <= SMALL_OBJECT_PX };
 }

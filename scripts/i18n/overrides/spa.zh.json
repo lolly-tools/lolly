@@ -2067,5 +2067,11 @@
   "Gradient text": "渐变文字",
   "Align and arrange": "对齐与排列",
   "Select more": "选择更多",
-  "Points": "锚点"
+  "Points": "锚点",
+  "Select multiple": "多选",
+  "Done selecting": "完成选择",
+  "Select multiple layers": "选择多个图层",
+  "Done selecting layers": "完成图层选择",
+  "Breakdown of used storage": "已用存储空间明细",
+  "What uses this {size}": "这 {size} 的使用明细"
 }

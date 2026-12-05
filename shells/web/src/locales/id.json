@@ -11881,5 +11881,11 @@
   "Gradient text": "Teks gradasi",
   "Align and arrange": "Ratakan dan susun",
   "Select more": "Pilih lainnya",
-  "Points": "Titik"
+  "Points": "Titik",
+  "Select multiple": "Pilih beberapa",
+  "Done selecting": "Selesai memilih",
+  "Select multiple layers": "Pilih beberapa lapisan",
+  "Done selecting layers": "Selesai memilih lapisan",
+  "Breakdown of used storage": "Rincian penyimpanan terpakai",
+  "What uses this {size}": "Apa yang memakai {size} ini"
 }
