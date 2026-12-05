@@ -123,6 +123,10 @@
 .dtb-primary { background: var(--ui-color-action-primary); color: var(--ui-color-action-on-primary); }
 .dtb-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--ui-color-action-primary) 86%, transparent); }
 
+/* Share carries the URL-budget fill (.share-meter), which reads as a broken half-pill
+   over a transparent button; give it the same quiet track as .dtb-split beside it. */
+.design-topbar [data-share-meter] { background: var(--ui-color-surface-muted); box-shadow: var(--ui-effect-bevel); }
+
 .dtb-split {     box-shadow: var(--ui-effect-bevel);display: inline-flex; align-items: stretch; border-radius: var(--ui-radius-control); overflow: hidden;    background: var(--ui-color-surface-muted); }
 .dtb-split .dtb-btn { border: 0; border-radius: 0; }
 .dtb-split-main { padding-inline-end: var(--sp-3); }

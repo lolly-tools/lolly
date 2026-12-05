@@ -126,7 +126,10 @@
 .cl-stage .tools-home { position: static; }
 /* Give overlays their normal dimensions in a local, in-flow preview. Only the
    colour previews opt out of containment, so their real popovers can escape. */
-.cl-stage :is(.fc-nav, .tl-panel, .export-popup, .folder-menu, .projects-menu, .pro-popover, .toast, .swatch-name-tip, .projects-bulkbar, .cat-bulkbar, .be-bulkbar, .unsaved-dialog) { position: relative; inset: auto; transform: none; max-height: none; margin: 0; }
+.cl-stage :is(.fc-nav, .tl-panel, .export-popup, .folder-menu, .projects-menu, .pro-popover, .toast, .swatch-name-tip, .projects-bulkbar, .cat-bulkbar, .be-bulkbar, .unsaved-dialog, .spotlight-panel, .docs-win) { position: relative; inset: auto; transform: none; max-height: none; margin: 0; }
+.cl-spotlight-demo, .cl-docswin-demo { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); width: 100%; }
+.cl-stage .spotlight-panel { width: min(460px, 100%); z-index: 1; }
+.cl-stage .docs-win { width: min(400px, 100%); }
 .cl-stage .be-bulkbar { width: 100%; flex-wrap: wrap; }
 .cl-stage :is(.export-popup, .tl-panel) { width: 100%; }
 .cl-stage .export-popup { display: flex; }

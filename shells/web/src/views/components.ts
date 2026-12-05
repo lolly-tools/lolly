@@ -73,6 +73,9 @@ import { themeSegmentHtml, wireThemeSegment } from '../components/theme-toggle.t
 import { soundSwitchHtml } from '../components/sound-toggle.ts';
 import { helpTip } from '../components/help-tip.ts';
 import { footerNav, gallerySearchBox } from '../components/footer-nav.ts';
+import { searchFabHtml } from '../components/search-bar.ts';
+import { openSpotlight } from '../components/spotlight.ts';
+import { openDocsWindow } from '../components/docs-window.ts';
 import { confirmDialog, choiceDialog, noticeDialog, promptDialog } from '../components/confirm-dialog.ts';
 import { beginViewLoading } from '../components/view-loading.ts';
 import { openShareDialog } from '../components/share-dialog.ts';
@@ -199,6 +202,80 @@ function createPreviews(): { renderers: LivePreviews; dispose: () => void } {
     // The switch, its volume and Neurospicy stack in a menu's column, as the profile menu holds them.
     soundSwitch: { render: () => `<div class="cl-menu-column">${soundSwitchHtml()}</div>` },
     footerNav: { render: () => footerNav({ searchHtml: gallerySearchBox({ placeholder: t('Search'), ariaLabel: t('Search') }) }) },
+    spotlightModal: {
+      interactive: true,
+      render: () => `<div class="cl-spotlight-demo">
+        <div class="cl-spotlight-trigger">${searchFabHtml()}</div>
+        <div class="spotlight-panel spotlight-panel--modal">
+          <div class="spotlight-head">
+            <span class="spotlight-head-icon" aria-hidden="true">${icon('search')}</span>
+            <input type="text" class="spotlight-input" value="design" aria-label="${escape(t('Search Lolly…'))}" readonly>
+            <button type="button" class="spotlight-esc-btn">esc</button>
+          </div>
+          <div class="spotlight-list" role="listbox" aria-label="${escape(t('Search results'))}">
+            <div class="spotlight-group-label spotlight-group-label--own">${escape(t('Read the guide'))}</div>
+            <div class="spotlight-opt spotlight-opt--own is-active" role="option" aria-selected="true">
+              <span class="spotlight-opt-icon" aria-hidden="true">${icon('document')}</span>
+              <span class="spotlight-opt-text">
+                <span class="spotlight-opt-title">Lolly Design: the free canvas</span>
+                <span class="spotlight-opt-sub">${escape(t('Guide for this tool'))}</span>
+              </span>
+              <span class="spotlight-opt-badge">${escape(t('Reader'))}</span>
+            </div>
+            <div class="spotlight-group-label">${escape(t('Tools'))}</div>
+            <div class="spotlight-opt" role="option" aria-selected="false">
+              <span class="spotlight-opt-icon" aria-hidden="true">${icon('tool')}</span>
+              <span class="spotlight-opt-text"><span class="spotlight-opt-title">Design</span></span>
+            </div>
+          </div>
+          <div class="spotlight-foot">
+            <span class="spotlight-foot-item"><kbd class="spotlight-foot-kbd">↑↓</kbd><span>${escape(t('Move'))}</span></span>
+            <span class="spotlight-foot-item"><kbd class="spotlight-foot-kbd">↵</kbd><span>${escape(t('Open'))}</span></span>
+            <span class="spotlight-foot-item"><kbd class="spotlight-foot-kbd">esc</kbd><span>${escape(t('Close'))}</span></span>
+          </div>
+        </div>
+      </div>`,
+      wire: (stage) => {
+        stage.querySelector('.search-fab')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openSpotlight('');
+        });
+      },
+    },
+    docsWindow: {
+      interactive: true,
+      render: () => `<div class="cl-docswin-demo">
+        <button type="button" class="btn cl-docswin-open">${escape(t('Open in reader window'))}</button>
+        <aside class="docs-win" aria-label="${escape(t('Documentation'))}">
+          <header class="docs-win-head">
+            <div class="docs-win-nav">
+              <button type="button" class="docs-win-btn" disabled aria-label="${escape(t('Back'))}">${icon('chevronLeft')}</button>
+              <button type="button" class="docs-win-btn" disabled aria-label="${escape(t('Forward'))}">${icon('chevronRight')}</button>
+            </div>
+            <h2 class="docs-win-title">Lolly Design: the free canvas</h2>
+            <div class="docs-win-tools">
+              <button type="button" class="docs-win-btn" aria-label="${escape(t('Contents'))}">${icon('menuLines')}</button>
+              <button type="button" class="docs-win-btn" aria-label="${escape(t('Copy link to article'))}">${icon('link')}</button>
+              <button type="button" class="docs-win-btn" aria-label="${escape(t('Dock to the side'))}">${icon('dock')}</button>
+              <button type="button" class="docs-win-btn" aria-label="${escape(t('Open full page'))}">${icon('expand')}</button>
+              ${closeButtonHtml({ size: 'sm', className: 'docs-win-btn docs-win-close', label: t('Close documentation') })}
+            </div>
+          </header>
+          <div class="docs-win-body">
+            <article class="docs-content">
+              <h1 class="docs-page-title">Lolly Design: the free canvas</h1>
+              <p>Read guides beside your active canvas, copy shareable article links, or dock the reader into the right sidebar.</p>
+            </article>
+          </div>
+        </aside>
+      </div>`,
+      wire: (stage) => {
+        stage.querySelector('.cl-docswin-open')?.addEventListener('click', () => {
+          openDocsWindow('#/docs/start/quickstart');
+        });
+      },
+    },
     catGlyph: { render: () => `<span style="display:inline-flex;gap:.7rem;align-items:center">${['logos', 'photos', 'swatches', 'fonts'].map(categoryGlyph).join('')}</span>` },
     catSummary: { render: () => catalogSummaryBody([
       { id: 'qr-code', category: 'utility', status: 'official' },
