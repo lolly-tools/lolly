@@ -912,6 +912,30 @@ export function richHtmlToMd(root: HTMLElement): string {
 
 // ── layout-slide text editing: helpers that read no editor state ─────────────
 
+function deckInspCell(label: string, control: HTMLElement): HTMLElement {
+  const c = document.createElement(control.classList.contains('num-field') ? 'div' : 'label');
+  c.className = 'deck-free__cell';
+  const t = document.createElement('span');
+  t.className = 'deck-free__cell-t';
+  t.textContent = label;
+  c.append(t, control);
+  return c;
+}
+
+function deckInspNumField(
+  inspFields: NumFieldHandle[], id: string, value: number | null,
+  placeholder: string, onSet: (n: number) => void, aria: string,
+): HTMLElement {
+  const handle = createNumField({
+    id, label: '', name: aria, value: value == null ? 'mixed' : value,
+    min: 0, step: 1, precision: 0, onCommit: (n) => onSet(Math.max(0, Math.round(n))),
+  });
+  if (value == null && placeholder) handle.input.placeholder = placeholder;
+  handle.el.style.width = '5.2em';
+  inspFields.push(handle);
+  return handle.el;
+}
+
 // The rendered element(s) that hold this slide's editable text: the title band and the
 // body. A truly empty slide has neither - we inject a bare editable body so it can still
 // be typed into (returned as `injected` so it's removed cleanly if the edit is abandoned).
@@ -1548,37 +1572,17 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
     // A toolbar click must never start a marquee on the canvas underneath.
     bar.addEventListener('pointerdown', (e) => e.stopPropagation());
 
-    const cell = (label: string, control: HTMLElement): HTMLElement => {
-      const c = document.createElement(control.classList.contains('num-field') ? 'div' : 'label');
-      c.className = 'deck-free__cell';
-      const t = document.createElement('span');
-      t.className = 'deck-free__cell-t';
-      t.textContent = label;
-      c.append(t, control);
-      return c;
-    };
-    const numField = (id: string, value: number | null, placeholder: string, onSet: (n: number) => void, aria: string): HTMLElement => {
-      const handle = createNumField({
-        id,
-        label: '',
-        name: aria,
-        value: value == null ? 'mixed' : value,
-        min: 0,
-        step: 1,
-        precision: 0,
-        onCommit: (n) => onSet(Math.max(0, Math.round(n))),
-      });
-      if (value == null && placeholder) handle.input.placeholder = placeholder;
-      handle.el.style.width = '5.2em';
-      inspFields.push(handle);
-      return handle.el;
-    };
+    const cell = deckInspCell;
+    const numField = (id: string, value: number | null, placeholder: string, onSet: (n: number) => void, aria: string): HTMLElement =>
+      deckInspNumField(inspFields, id, value, placeholder, onSet, aria);
     const selectField = <T extends string>(value: T, options: Array<[T, string]>, onSet: (v: T) => void): HTMLSelectElement => {
       const sel = document.createElement('select');
       sel.className = 'deck-free__sel';
       for (const [v, label] of options) {
         const o = document.createElement('option');
-        o.value = v; o.textContent = label; o.selected = v === value;
+        o.value = v;
+        o.textContent = label;
+        o.selected = v === value;
         sel.appendChild(o);
       }
       sel.addEventListener('change', () => onSet(sel.value as T));
@@ -1600,7 +1604,13 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
         float: true,
         onChange: (hex) => { if (hex && hex !== 'transparent') onSet(hex); },
       });
-      const clr = closeButton({ size: 'sm', className: 'deck-free__clear', label: 'Clear colour - inherit the slide', attrs: { title: 'Clear - inherit the slide', disabled: !value } });
+      const clr = closeButton({
+        size: 'sm', className: 'deck-free__clear',
+        label: 'Clear colour - inherit the slide',
+        attrs: {
+          title: 'Clear - inherit the slide', disabled: !value,
+        },
+      });
       clr.addEventListener('click', onClear);
       wrap.append(host, clr);
       return wrap;

@@ -627,6 +627,33 @@ function wireInspectorSelects(root: HTMLElement, model: ModelPort, ids: string[]
   });
 }
 
+/** The canvas's own native size, for the Document readout. */
+function measureCanvasSize(canvasEl: HTMLElement): { w: number; h: number } {
+  const sw = parseFloat(canvasEl.style.width) || 0;
+  const sh = parseFloat(canvasEl.style.height) || 0;
+  if (sw > 0 && sh > 0) return { w: Math.round(sw), h: Math.round(sh) };
+  return { w: Math.round(canvasEl.offsetWidth || 0), h: Math.round(canvasEl.offsetHeight || 0) };
+}
+
+/** Milliseconds to the seconds the editor shows, one decimal. */
+const msToS = (ms: number): number => Math.round(ms / 100) / 10;
+
+function mirrorRangeIn(scroll: HTMLElement, key: string, v: number): void {
+  const rng = scroll.querySelector<HTMLInputElement>(`input[type="range"][data-num="${q(key)}"]`);
+  if (!rng) return;
+  const lo = parseFloat(rng.min);
+  const hi = parseFloat(rng.max);
+  rng.value = String(Number.isFinite(lo) && Number.isFinite(hi) ? Math.min(hi, Math.max(lo, v)) : v);
+}
+
+function docSelectMarkup(cur: string, label: string, input: string, options: ReadonlyArray<[string, string]>, help?: string): string {
+  const tip = help ? helpTip(help) : null;
+  const tag = tip ? 'div' : 'label';
+  return `<${tag} class="fc-row${tip ? ' help-tip-host' : ''}"><span class="fc-row-help-label"><span>${label}</span>${tip?.button ?? ''}</span><select class="field-select" data-doc="${escape(input)}" aria-label="${escape(label)}">`
+    + options.map(([value, text]) => `<option value="${escape(value)}"${value === cur ? ' selected' : ''}>${escape(text)}</option>`).join('')
+    + `</select>${tip?.pop ?? ''}</${tag}>`;
+}
+
 export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorHandle {
   let tokenDisposers: ReturnType<typeof mountDesignTokenBindings>[] = [];
   const tokenUiState = new Map<string, { open?: boolean; field?: string }>();
@@ -970,13 +997,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     return (def?.options || []).map((o) => [String(o.value ?? ''), t(String(o.label || o.value || ''))] as [string, string]);
   }
 
-  /** The canvas's own native size, for the Document readout. */
-  function canvasSize(): { w: number; h: number } {
-    const sw = parseFloat(canvasEl.style.width) || 0;
-    const sh = parseFloat(canvasEl.style.height) || 0;
-    if (sw > 0 && sh > 0) return { w: Math.round(sw), h: Math.round(sh) };
-    return { w: Math.round(canvasEl.offsetWidth || 0), h: Math.round(canvasEl.offsetHeight || 0) };
-  }
+  const canvasSize = () => measureCanvasSize(canvasEl);
 
   // ── row builders (this column's own; the shared ones come from free-canvas-fields) ──
 
@@ -1036,19 +1057,9 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     return numCell(label, field, shown, { unit, step, precision: unit === 'px' ? 1 : 3, scale, ...o });
   };
 
-  /** A plain labelled row whose whole control is one number. `tip` is a helptip on the
-   *  label - what this number does on the surface the person is looking at. */
   const numRow = (label: string, field: string, value: number, o: NumCellOpts = {}, tip?: string): string =>
     `<div class="fc-row"><span${tip ? ` data-tip="${escape(tip)}"` : ''}>${label}</span>${numCell('', field, value, { name: label, ...o })}</div>`;
-  /** Milliseconds to the seconds the editor shows, one decimal. */
-  const msToS = (ms: number): number => Math.round(ms / 100) / 10;
 
-  /**
-   * A row whose control is not one labelled input. `iconRow` wraps its contents in a
-   * `<label>`, which may only name a single control - a slider PLUS its number needs
-   * a plain row and an explicit name on each. Same markup as `segRow`, under the name
-   * that says what it is used for here.
-   */
   const ctrlRow = segRow;
 
   /**
@@ -1079,18 +1090,15 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
   const paintUi: PaintRowsUi = { has: (field) => fieldDefs.some((f) => f?.id === field), optionsOf, numCell, colorRow, selectRow, ctrlRow };
 
   /**
-   * A row that opens another surface. FRAMED, with a trailing chevron, because
-   * the unframed bold line it used to be was indistinguishable from a heading
-   * (plans/273 R6) - "Canvas size: 1920 x 1080 px" read as a title rather than
-   * as the control that opens the size dialog.
+   * A row that opens another surface, framed with a trailing chevron so it reads
+   * as an interactive door rather than a section heading.
    */
   const doorBtn = (label: string, act: string, glyph: IconName): string =>
     `<div class="lp-row lp-row--wide fc-insp-door">`
     + `<span class="lp-control"><button type="button" class="lp-door" data-act="${escape(act)}">`
     + `${icon(glyph)}<span>${label}</span>${icon('chevronRight')}</button></span></div>`;
 
-  /** A door with its own eyebrow, so the label reads as a label and the value as
-   *  the thing the door will change. */
+  /** A door with its own eyebrow label and trailing chevron. */
   const doorRow = (label: string, value: string, act: string, glyph: IconName): string =>
     `<div class="lp-row fc-insp-door">`
     + `<span class="lp-label">${label}</span>`
@@ -1105,14 +1113,8 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     + `<input type="checkbox" class="field-check" data-doc="${escape(input)}" data-kind="bool"`
     + `${boolOf(model.getInput(input), false) ? ' checked' : ''}></label>`;
 
-  const docSelectRow = (label: string, input: string, options: ReadonlyArray<[string, string]>, help?: string): string => {
-    const cur = String(model.getInput(input) ?? '');
-    const tip = help ? helpTip(help) : null;
-    const tag = tip ? 'div' : 'label';
-    return `<${tag} class="fc-row${tip ? ' help-tip-host' : ''}"><span class="fc-row-help-label"><span>${label}</span>${tip?.button ?? ''}</span><select class="field-select" data-doc="${escape(input)}" aria-label="${escape(label)}">`
-      + options.map(([value, text]) => `<option value="${escape(value)}"${value === cur ? ' selected' : ''}>${escape(text)}</option>`).join('')
-      + `</select>${tip?.pop ?? ''}</${tag}>`;
-  };
+  const docSelectRow = (label: string, input: string, options: ReadonlyArray<[string, string]>, help?: string): string =>
+    docSelectMarkup(String(model.getInput(input) ?? ''), label, input, options, help);
 
   /**
    * A document setting whose control is one number cell.
@@ -2072,14 +2074,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     }
   }
 
-  /** Keep a slider on the number its own cell is showing, while the cell is being dragged. */
-  function mirrorRange(key: string, v: number): void {
-    const rng = scroll.querySelector<HTMLInputElement>(`input[type="range"][data-num="${q(key)}"]`);
-    if (!rng) return;
-    const lo = parseFloat(rng.min);
-    const hi = parseFloat(rng.max);
-    rng.value = String(Number.isFinite(lo) && Number.isFinite(hi) ? Math.min(hi, Math.max(lo, v)) : v);
-  }
+  const mirrorRange = (key: string, v: number): void => mirrorRangeIn(scroll, key, v);
 
   // ── wiring ──────────────────────────────────────────────────────────────────
 
@@ -2509,7 +2504,8 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     if (ev.metaKey || ev.ctrlKey) return;
     if (ev.key === 'Escape') {
       if (ev.defaultPrevented) return;
-      if (el.classList.contains('is-compact-sheet') || el.closest('.design-phone-panel')) return; // a phone's sheet or panel folds on Escape
+      if (el.classList.contains('is-compact-sheet') || el.closest('.design-phone-panel'))
+        return; // a phone's sheet or panel folds on Escape
       if (el.closest('dialog')) { ev.stopPropagation(); return; }
       // Escape here must NOT reach the editor's ladder. With the column mounted the
       // object bar's buttons open no floating panel, so `dismissFloating()` finds

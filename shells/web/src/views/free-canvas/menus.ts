@@ -119,9 +119,10 @@ function lockMenuItems(fc: FcCtx, boxes: Box[], nat: { x: number; y: number }): 
     const lockedId = fc.select.idOf(lockedBox, lockedHit);
     return [{ label: t('Unlock'), icon: icon(UNLOCK_SVG), run: () => fc.select.unlockBox(lockedId) }];
   }
-  if (!fc.selection.size) return [];
-  const selIdx = fc.select.selIndices(boxes);
-  if (!selIdx.length) return [];
+  const selIdx = fc.selection.size ? fc.select.selIndices(boxes) : [];
+  if (!selIdx.length) {
+    return [{ label: t('Lock'), icon: icon(LOCK_SVG), disabled: true, run: () => {} }];
+  }
   const anyLocked = selIdx.some((i) => boolOf(boxes[i]?.[lockF], false));
   if (anyLocked) {
     return [
@@ -157,15 +158,16 @@ function lockMenuItems(fc: FcCtx, boxes: Box[], nat: { x: number; y: number }): 
 
 function selectLayerMenuItems(fc: FcCtx, boxes: Box[], nat: { x: number; y: number }): PopItem[] {
   const hits = overlappingLayersAt(fc, boxes, nat.x, nat.y);
-  if (hits.length < 2) return [];
   const lockF = fc.frameCfg?.lockedField || 'locked';
   return [
     {
       key: SELECT_LAYER_KEY,
       label: t('Select layer'),
       icon: icon(LAYERS_SVG),
+      disabled: hits.length < 2,
       keepOpen: true,
       run: () => {
+        if (hits.length < 2) return;
         const currentBoxes = fc.select.getBoxes();
         const layerItems: PopItem[] = hits
           .map((i): PopItem | null => {
