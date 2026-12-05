@@ -41,7 +41,7 @@ test('FRAME: the studio is one centred column of at most 1440px', () => {
   assert.match(body(bar, '.start.start--studio'), /--ds-frame:\s*1440px/);
   assert.match(body(bar, '.start.start--studio > .ds-shell'), /max-width:\s*var\(--ds-frame\)[\s\S]*margin-inline:\s*auto/);
   assert.match(bar, /\.start\.start--studio > \.ds-top > \.ds-bar,\s*\.start\.start--studio > \.ds-top > \.ds-room-nav \{ max-width: var\(--ds-frame\); margin-inline: auto; \}/, 'the bar and the rooms keep to the frame on a desk');
-  assert.match(body(bar, '.start.start--studio > .gallery-topright'), /right:\s*calc\(max\(var\(--ds-gutter\), \(100% - var\(--ds-frame\)\) \/ 2\)/, 'the profile button stays on the frame\'s edge');
+  assert.match(body(bar, '.start.start--studio .ds-bar > .gallery-topright'), /position:\s*static/, 'the profile cluster stays inside the framed header layout');
 });
 
 test('DESK: two columns while the Board is open, the live column sticky and capped at the window', () => {
