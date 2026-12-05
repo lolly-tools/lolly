@@ -1,5 +1,6 @@
 import { navigateTo } from '../nav.ts';
 import { registerUpdateDocument, type UpdateDocument } from '../lib/update-work-state.ts';
+import { registerAssetPlacer } from '../lib/asset-placer.ts';
 import { showUnsavedDialog } from './tool-leave-dialog.ts';
 import { discardUnsavedWork } from './tool-leave.ts';
 // SPDX-License-Identifier: MPL-2.0
@@ -553,6 +554,27 @@ async function mountToolInto(
     () => { document.body.inert = true; void updateDocument.discard().then(() => resolve(true), () => { updateSaveFailed = true; resolve(false); }); },
     undefined, () => resolve(false)));
   const stopUpdate = registerUpdateDocument(updateDocument);
+  // An asset chosen on the shelf fills a picture slot here: the one the person last
+  // used, else the first that takes this kind of asset. Lolly Design registers its own
+  // placer after this one, and places on the canvas.
+  let lastAssetInput: string | null = null;
+  const noteAssetInput = (event: Event): void => {
+    const id = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-input-id]')?.dataset.inputId;
+    if (id && tview.runtime.getModel().some(input => input.id === id && input.control === 'asset-picker')) lastAssetInput = id;
+  };
+  viewEl.addEventListener('focusin', noteAssetInput);
+  const unregisterPlacer = tview.designChrome ? () => {} : registerAssetPlacer((ref) => {
+    const takes = (input: { assetType?: string }): boolean => {
+      const kind = input.assetType ?? 'any';
+      return kind === 'any' || kind === ref.type || kind === 'image' && (ref.type === 'raster' || ref.type === 'vector');
+    };
+    const slots = tview.runtime.getModel().filter(input => input.control === 'asset-picker' && takes(input));
+    const slot = slots.find(input => input.id === lastAssetInput) ?? slots[0];
+    if (!slot) return { ok: false };
+    tview.runtime.setInput(slot.id, ref);
+    tview.session.markUserDirty(slot.id);
+    return { ok: true, label: slot.label ?? slot.id };
+  });
   const cleanup = viewEl._cleanup;
   viewEl._cleanup = () => {
     // A connected-session remount leaves the old DOM in place while hydrating.
@@ -561,6 +583,8 @@ async function mountToolInto(
     stopReady();
     stopScope();
     stopUpdate();
+    unregisterPlacer();
+    viewEl.removeEventListener('focusin', noteAssetInput);
     stopDurable?.();
     cleanup?.();
   };

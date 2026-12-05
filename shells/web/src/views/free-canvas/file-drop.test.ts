@@ -306,3 +306,27 @@ test('read-only editors cannot upload or place files', async () => {
     f.fc.viewEl.remove();
   }
 });
+
+test('an asset dragged from the shelf is placed at the pointer without storing anything', async () => {
+  const f = fixture();
+  const shelfAsset = ref('vector', 'logo.svg', 300, 100);
+  const asked: string[] = [];
+  (f.fc as unknown as { host: unknown }).host = { assets: { get: async (id: string) => { asked.push(id); return id === shelfAsset.id ? shelfAsset : null; } } };
+  let stored = 0;
+  const dispose = wire(f.fc, async () => { stored++; return null; });
+  try {
+    const event = new dom.window.Event('drop', { bubbles: true, cancelable: true });
+    Object.assign(event, { clientX: 400, clientY: 300, dataTransfer: { files: [], types: ['text/lolly-asset'], dropEffect: 'none', getData: (type: string) => (type === 'text/lolly-asset' ? shelfAsset.id : '') } });
+    f.fc.canvasEl.dispatchEvent(event);
+    await settle();
+    assert.equal(event.defaultPrevented, true);
+    assert.deepEqual(asked, [shelfAsset.id]);
+    assert.equal(stored, 0, 'an asset the app already holds is not uploaded again');
+    assert.equal(f.commits(), 1);
+    const placed = f.boxes().at(-1)!;
+    assert.equal((placed.image as AssetRef).id, shelfAsset.id);
+    assert.equal(Number(placed.x) + Number(placed.w) / 2, 600, 'centred on the pointer');
+  } finally {
+    dispose();
+  }
+});

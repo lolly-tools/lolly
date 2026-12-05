@@ -59,7 +59,8 @@ import { createFolderStore } from '../folders.ts';
 import { announce } from '../a11y.ts';
 import { choiceDialog } from '../components/confirm-dialog.ts';
 import { openWebcamCapture } from './picker-webcam.ts';
-import { mountModal, type ModalHandle } from '../components/modal.ts';
+import type { ModalHandle } from '../components/modal.ts';
+import { embeddedPickerRoot, framePicker } from './picker-frame.ts';
 import { maybeNudgeAssetMilestone } from '../lib/asset-milestone.ts';
 import { invalidateNeurospicyTracks } from '../lib/neurospicy.ts';
 import { audioThumbSvg } from '../lib/audio-thumb.ts';
@@ -234,6 +235,9 @@ interface PickerOpts extends Omit<AssetPickerOpts, 'type'> {
   collect?: CollectOpts;
   /** Stated communication kind for `mark-use` filtering (defaults to the active mounted piece). */
   communication?: string | null;
+  /** Draw inside this element, not in a dialog, and end on `signal` (views/picker-frame.ts). */
+  embed?: HTMLElement;
+  signal?: AbortSignal;
 }
 
 /** The web compose surface the picker uses: the v1 ComposeAPI plus the web-only
@@ -302,22 +306,13 @@ const cameraGlyph = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"
 
 export function openPicker(host: PickerHost, opts: PickerOpts = {}): Promise<AssetRef | null> {
   return new Promise(resolve => {
-    if (!modalEl) {
+    if (!opts.embed && !modalEl) {
       modalEl = document.createElement('div');
       modalEl.className = 'asset-picker-modal';
       document.body.appendChild(modalEl);
     }
-    render(modalEl, host, opts, resolve);
+    render(opts.embed ? embeddedPickerRoot() : modalEl!, host, opts, resolve);
   });
-}
-
-function mountPicker(root: HTMLElement, opts: PickerOpts, onClose: () => void): ModalHandle<AssetRef | null> {
-  const modal = mountModal<AssetRef | null>('', {
-    className: 'modal-overlay asset-picker-dialog', ariaLabel: opts.title ?? t('Choose an asset'), dismissOnBackdrop: false, onClose,
-  });
-  modal.el.appendChild(root);
-  modal.el.addEventListener('click', (e) => { if (e.target === modal.el || e.target === root) onClose(); });
-  return modal;
 }
 
 async function render(
@@ -744,8 +739,8 @@ async function render(
   const typebarEl    = root.querySelector<HTMLElement>('.asset-picker-typebar');
   const userEl       = root.querySelector<HTMLElement>('.asset-picker-userassets');
   const searchInput  = root.querySelector<HTMLInputElement>('.asset-picker-search')!;
-  modal = mountPicker(root, opts, () => close(null));
-  searchInput.focus();
+  modal = framePicker(root, opts, () => close(null));
+  if (modal) searchInput.focus();
   const toolcardHost = root.querySelector<HTMLElement>('.asset-picker-toolcard-host')!;
   const footerEl     = root.querySelector<HTMLElement>('.asset-picker-footer');
   const sessionsPane = root.querySelector<HTMLElement>('.asset-picker-pane[data-pane="sessions"]');

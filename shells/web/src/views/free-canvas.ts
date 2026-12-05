@@ -86,6 +86,7 @@ import { helpersOps } from './free-canvas/helpers.ts';
 import { selectOps } from './free-canvas/select.ts';
 import { catalogIntakeOps } from './free-canvas/catalog-intake.ts';
 import { fileDropOps } from './free-canvas/file-drop.ts';
+import { registerAssetPlacer } from '../lib/asset-placer.ts';
 import { cameraCaptureOps } from './free-canvas/camera-capture.ts';
 import { timelineOps } from './free-canvas/timeline.ts';
 import { stageOps } from './free-canvas/stage.ts';
@@ -2001,6 +2002,16 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
   fc.editorState.applyEditorState(opts.deepLink);
   void fc.catalogIntake.intake();
   const unwireFileDrop = fc.fileDrop.wire();
+  // An asset chosen on the shelf beside the editor is placed as a dropped file is:
+  // at the middle of the canvas, as one step in the history.
+  const unregisterPlacer = registerAssetPlacer((ref) => {
+    if (fc.disposed || fc.opts.canEdit?.() === false || !fc.cfg.imageField) return { ok: false };
+    if (!['raster', 'vector', 'video', 'audio', 'lottie'].includes(ref.type)) return { ok: false };
+    const size = fc.helpers.canvasWH();
+    const before = fc.select.getBoxes().length;
+    fc.fileDrop.placeRefs([ref], { x: size.w / 2, y: size.h / 2 }, fc.timelinePanel?.time() ?? 0);
+    return { ok: fc.select.getBoxes().length > before };
+  });
   fc.cameraCapture.wire();
 
   // Universal drop front door (lib/drop-router.ts): a design file dropped on the
@@ -2392,6 +2403,7 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
       fc.lod.destroy();
       fc.cameraCapture.destroy();
       unwireFileDrop();
+      unregisterPlacer();
       disposeCanvasInteractions(fc);
       fc.rules?.destroy();
       unregisterCollabSurface();

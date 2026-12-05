@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* The assets shelf (components/assets-shelf.ts): the asset picker inside the shared
+   floating and dockable window (lib/dock-window.ts). The picker draws itself as it
+   does in its dialog; these rules only take away the dialog's frame and fit its
+   panel to a narrow companion pane. In the `views` layer, after the picker's own. */
+@layer views {
+  .assets-shelf .dock-win-body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .asset-picker-embedded {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    --picker-pad-block: var(--sp-3);
+    --picker-pad-inline: var(--sp-4);
+  }
+
+  /* The window is the frame: the panel fills it and wears no border or shadow of its own. */
+  .asset-picker-embedded .asset-picker-panel {
+    position: static;
+    inset: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: 0;
+  }
+
+  /* The dialog's "hide what this slot cannot use" switch speaks about one slot. The
+     shelf serves whatever is open, so the switch has nothing true to say here. */
+  .asset-picker-embedded .asset-picker-fitbar {
+    display: none;
+  }
+
+  /* The window already says "Assets" and has the one close button. */
+  .asset-picker-embedded .asset-picker-header h2,
+  .asset-picker-embedded .asset-picker-close {
+    display: none;
+  }
+}
