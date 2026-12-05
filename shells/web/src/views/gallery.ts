@@ -69,6 +69,7 @@ import { wireDisclosure } from '../components/body-popover.ts';
 import { applyDensity, applyLayout, densityAttr, densityHtml, layoutAttr, layoutSection, readDensity, readLayout, syncDescriptions, wireDensityControl, wireLayoutControl, type BrowseLayout } from '../components/browse-layout.ts';
 import type { FeaturedEntry, FeaturedManifest, FeaturedVariant, FeaturedRowHandle, FeaturedViewMode } from '../components/featured-row.ts';
 import { loadFavourites, saveFavourites } from '../lib/favourites.ts';
+import { resolveFirstRunToolIds, resolveFirstRunUtilityEntries } from '../lib/org-first-experience.ts';
 import { loadHiddenTools, saveHiddenTools } from '../lib/hidden-tools.ts';
 import { startJob } from '../lib/jobs.ts';
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
@@ -793,59 +794,40 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     };
   };
 
-  // Which tools the hero strip promotes when the user has no favourites of their own.
-  //
-  // The strip is favourites-only, and `profile.favourites` is undefined until the first star -
-  // so the fifteen tools whose manifests carry a curated `featured.order` + blurb (eight in the
-  // lolly-start pack) were only ever seen by someone who had ALREADY starred something, and a
-  // brand-new visitor got a flat grid. That set is the shipped curation, per pack, authored in
-  // the tool data rather than in shell code, and each entry's blurb was written for this strip.
-  //
-  // Read per call, not captured at mount: saveFavourites() sets profile.favourites synchronously
-  // before refreshFeatured() runs, so the first star flips the strip to the user's own list in
-  // the same tick. NOTHING is written to the profile - the stand-in is derived, so an existing
-  // user's favourites are never merged into, reordered, or overwritten, and `[]` (starring then
-  // unstarring everything) is a real choice that leaves the strip empty. Same rule main.ts
-  // applies to the catalog's seeded asset favourites.
-  //
-  // Sorted before the cap because featured-row.ts re-sorts by `featured.order` anyway: slicing
-  // catalog order first could drop a lower-order tool and leave a higher-order one as the hero.
+  const firstRunSpec = () => (profile?.favourites !== undefined || isProgrammeMember())
+    ? null
+    : resolveFirstRunToolIds(index.tools, hidden, hiddenTools, FIRST_RUN_FEATURED_MAX);
   const firstRunFeatured = (): Set<string> | null => {
-    if (profile?.favourites !== undefined || FIRST_RUN_FEATURED_MAX <= 0 || isProgrammeMember()) return null;
-    const curated = index.tools
-      .filter(t => t.featured?.order != null && !hidden.has(t.category) && !hiddenTools.has(t.id))
-      .sort((a, b) => a.featured!.order! - b.featured!.order!)
-      .slice(0, FIRST_RUN_FEATURED_MAX);
-    return curated.length ? new Set(curated.map(t => t.id)) : null;
+    const spec = firstRunSpec();
+    return spec ? new Set(spec.ids) : null;
   };
-
-  // Featured hero row - the user's favourites, and ONLY their favourites (starring a tool
-  // promotes it into the hero strip), minus any in a hidden category (a category the user
-  // turned off shouldn't be promoted), falling back to the pack's curated set for a visitor
-  // who has never starred anything (firstRunFeatured above). Manifest `featured` doesn't
-  // auto-seed a favourite - its blurb/variants style a tile either way (see toFeaturedEntry).
-  // Tools appear in catalog order. Carries the "New" flag through. Recomputed on every star
-  // toggle (refreshFeatured).
   const utilityFirstRun = (): FeaturedEntry[] | null => {
-    if (opts.only !== 'utility' || profile?.favourites !== undefined) return null;
-    const out: FeaturedEntry[] = [];
-    for (const ref of UTILITY_FIRST_RUN) {
-      if (hiddenTools.has(ref)) continue;
-      if (ref.startsWith('view:')) {
+    if (opts.only !== 'utility' || profile?.favourites !== undefined || isProgrammeMember()) return null;
+    return resolveFirstRunUtilityEntries(
+      UTILITY_FIRST_RUN,
+      index.tools,
+      hidden,
+      hiddenTools,
+      (ref, order) => {
         const v = viewByRef(ref);
-        if (v) out.push({ id: ref, name: v.name, icon: icon(v.icon), href: v.href, featured: { blurb: v.description } });
-      } else {
-        const t = index.tools.find(x => x.id === ref);
-        if (t && !hidden.has(t.category)) out.push(toFeaturedEntry(t));
-      }
-    }
-    return out.length ? out : null;
+        return v ? { id: ref, name: v.name, icon: icon(v.icon), href: v.href, featured: { blurb: v.description, order } } : null;
+      },
+      (t, order) => { const e = toFeaturedEntry(t); return { ...e, featured: { ...e.featured, order } }; },
+    );
   };
   const featuredEntriesNow = (): FeaturedEntry[] => {
     const seededUtilities = utilityFirstRun();
     if (seededUtilities) return seededUtilities;
     const seen = new Set<string>();
     const out: FeaturedEntry[] = [];
+    const spec = firstRunSpec();
+    if (spec?.custom) {
+      for (const id of spec.ids) {
+        const t = index.tools.find(x => x.id === id);
+        if (t && !seen.has(t.id)) { const e = toFeaturedEntry(t); out.push({ ...e, featured: { ...e.featured, order: out.length } }); seen.add(t.id); }
+      }
+      return out;
+    }
     const promoted = firstRunFeatured() ?? favourites;
     for (const t of index.tools) {
       if (!seen.has(t.id) && promoted.has(t.id) && !hidden.has(t.category) && !hiddenTools.has(t.id)) { out.push(toFeaturedEntry(t)); seen.add(t.id); }

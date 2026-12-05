@@ -13,6 +13,7 @@ import { setA11yPref } from '../../lib/a11y-prefs.ts';
 import { currentHand, onHandChange, setHand } from '../../lib/hand-pref.ts';
 import type { Hand } from '../../lib/hand-pref.ts';
 import { currentDefaultView, parseDefaultView, setDefaultView, type DefaultView } from '../../lib/default-view.ts';
+import { isDefaultViewLockedByOrg, isThemeLockedByOrg } from '../../lib/org-first-experience.ts';
 import { segHtml } from '../../lib/seg.ts';
 import { icon } from '../../lib/icons.ts';
 import type { A11yPrefs } from '../../lib/a11y-prefs.ts';
@@ -203,7 +204,11 @@ export function wireAppearanceRows(pv: ProfileViewCtx): void {
     announce(input.checked ? t('Enabled') : t('Disabled'));
   });
   const dvRow = viewEl.querySelector<HTMLElement>('#default-view-pref');
+  if (dvRow && isDefaultViewLockedByOrg()) {
+    dvRow.querySelectorAll<HTMLButtonElement>('[data-default-view-set]').forEach((b) => { b.disabled = true; });
+  }
   dvRow?.addEventListener('click', (e) => {
+    if (isDefaultViewLockedByOrg()) return;
     const btn = (e.target as Element).closest<HTMLElement>('[data-default-view-set]');
     if (!btn) return;
     const next = parseDefaultView(btn.dataset.defaultViewSet);
@@ -241,7 +246,11 @@ export function wireThemePick(pv: ProfileViewCtx): void {
   // updates the PWA chrome colour) and persists it to the profile (canonical). The
   // active preview is flagged; a soft theme cue plays on switch.
   const themePick = viewEl.querySelector<HTMLElement>('[data-theme-pick]');
+  if (themePick && isThemeLockedByOrg()) {
+    themePick.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach((b) => { b.disabled = true; });
+  }
   themePick?.addEventListener('click', async e => {
+    if (isThemeLockedByOrg()) return;
     const btn = (e.target as Element).closest<HTMLButtonElement>('[data-theme-set]');
     if (!btn) return;
     const next = btn.dataset.themeSet;
