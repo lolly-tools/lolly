@@ -1,8 +1,10 @@
 {
   "id": "synth",
   "name": "Synth",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "engineVersion": "^1.214.0",
+  "deprecated": true,
+  "listed": false,
   "status": "experimental",
   "singleInstance": true,
   "category": "designer",
