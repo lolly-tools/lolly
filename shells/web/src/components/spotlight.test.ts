@@ -425,6 +425,27 @@ test('openSpotlight modal works inside tool routes, shows tool guides in zero-qu
   assert.deepEqual(docsOpened, ['#/docs/create/design?h=layers']);
   assert.deepEqual(navigations, []);
 
+  // An Ask Lolly row carries its question to the same window, and falls back to the
+  // routed view where the window is not offered (a phone).
+  resetProviders();
+  registerProvider({
+    id: 'ask',
+    search: async () => [{ icon: '', title: 'Ask Lolly: bleed', href: '#/ask?q=bleed%20marks', score: 1 }],
+  });
+  const asked: Array<string | undefined> = [];
+  let windowed = true;
+  spotlightSeams.openAsk = (question) => { asked.push(question); return windowed; };
+  openSpotlight('bleed');
+  await settle();
+  modalInput.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  assert.deepEqual(asked, ['bleed marks']);
+  assert.deepEqual(navigations, [], 'the question was answered without leaving the tool');
+  windowed = false;
+  openSpotlight('bleed');
+  await settle();
+  modalInput.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  assert.deepEqual(navigations, ['#/ask?q=bleed%20marks']);
+
   closeSpotlight();
   location.hash = '';
   applySearchBarRoute('search', 'gallery');
