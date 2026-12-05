@@ -531,6 +531,8 @@ html[data-perf-ui] .cat-details[data-paging] .cat-details-body {
    drives the transform; the HUD itself (.cat-zoom-hud, shared with the crop dialog)
    is mounted by components/zoom-hud.ts (mountZoomHud) - this sheet and assets.css only skin it. */
 .cat-details-preview.is-zoomable { padding: 0; }
+.cat-details .cat-details-preview.is-zoomable[data-preview-background="light"] { background: #fff; }
+.cat-details .cat-details-preview.is-zoomable[data-preview-background="dark"] { background: #202124; }
 /* A DEFINITE height on the mobile layout, so `.cat-zoom-stage`'s `height: 100%` resolves and
    the stage becomes a fixed-size clip viewport (the media overflows it and is clipped) instead
    of growing to fit its content. A content-sized stage measures taller than the visible
@@ -593,6 +595,9 @@ html[data-perf-ui] .cat-details[data-paging] .cat-details-body {
 }
 .cat-zoom-btn:hover { background: #ffffff26; }
 .cat-zoom-btn:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+@media (any-pointer: coarse) {
+  .cat-stage-bar .cat-zoom-btn { min-width: 44px; min-height: 44px; }
+}
 .cat-zoom-pct { min-width: 46px; font-variant-numeric: tabular-nums; color: white; background: transparent; appearance: none;    border: 0;}
 /* The glass loupe canvas (lib/loupe-gl.ts). Follows the pointer via a JS-set transform, never
    intercepts the stage's own wheel/drag, and sits under the HUD pill. Positioned from the

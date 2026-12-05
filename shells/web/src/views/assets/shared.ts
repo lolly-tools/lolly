@@ -8,6 +8,7 @@ import type { TypeFilter } from '../assets-filter.ts';
 import { formatWrittenDate } from '../../lib/meta-dates.ts';
 import { t } from '../../i18n.ts';
 import { mountZoomHud } from '../../components/zoom-hud.ts';
+import { mountPreviewGestures, observePreviewSize } from '../../lib/preview-gestures.ts';
 import type { TextSignalPanel } from '../valid-text.ts';
 import { icon } from '../../lib/icons.ts';
 import { escape as escapeText } from '../../utils.ts';
@@ -586,11 +587,11 @@ export let cropModeActive = false;
  * origin). Double-click toggles. All listeners live on the stage element, thrown away with
  * the modal - nothing to tear down.
  */
-export function attachZoom(dlg: HTMLDialogElement): void {
+export function attachZoom(dlg: HTMLDialogElement): () => void {
   const stage = dlg.querySelector<HTMLElement>('.cat-zoom-stage');
   const media = stage?.querySelector<HTMLElement>('.cat-thumb') ?? null;
   const hudEl = dlg.querySelector<HTMLElement>('.cat-zoom-hud');
-  if (!stage || !media) return;
+  if (!stage || !media) return () => {};
   const img = media as HTMLImageElement;
   // A Lottie preview is a mounted <svg> player (data-lottie-src marker), not an <img>: it has no
   // naturalWidth, and the SVG arrives asynchronously - so we read the aspect from its viewBox and
@@ -664,17 +665,17 @@ export function attachZoom(dlg: HTMLDialogElement): void {
     // the top-left, which broke focal zoom - see the .cat-zoom-stage CSS note. Order is irrelevant for
     // pure translations, but the -50% must be present so the art's centre = stage centre + (tx,ty).
     media.style.transform = `translate(-50%, -50%) translate(${tx}px, ${ty}px)`;
-    hud?.setReadout(`${Math.round(s * 100)}%`);
+    hud?.setValue(s);
     // "zoomed" (pannable) only when the art is bigger than the fit box; at or below fit it is
     // centred with nothing to pan.
     stage.classList.toggle('is-zoomed', s > FIT + 0.001);
   };
-  const zoomTo = (next: number, ox = 0, oy = 0): void => {
+  const zoomTo = (next: number, ox = 0, oy = 0, dx = 0, dy = 0): void => {
     const s2 = Math.min(MAX, Math.max(MIN, next));
-    if (s2 === s) return;
+    if (s2 === s && dx === 0 && dy === 0) return;
     // Hold the cursor point fixed: screen offset = t + s·p about the centre origin.
-    tx = ox - (s2 / s) * (ox - tx);
-    ty = oy - (s2 / s) * (oy - ty);
+    tx = ox - (s2 / s) * (ox - tx) + dx;
+    ty = oy - (s2 / s) * (oy - ty) + dy;
     s = s2;
     if (s <= FIT + 0.001) { tx = 0; ty = 0; }   // fit or zoomed out ⇒ re-centre
     clampPan();
@@ -685,8 +686,8 @@ export function attachZoom(dlg: HTMLDialogElement): void {
     const r = stage.getBoundingClientRect();
     return [e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)];
   };
-  // A dedicated Fit button (leading the pill) resets to FIT (100%, the largest aspect-fit
-  // box); the readout also resets on click, so either returns to fit.
+  // Use the same single Fit control between minus and plus as the Design stage.
+  // A fit-relative percentage would misrepresent the asset's actual pixel size.
   // Interpolation toggle, docked in the pill after a hairline (the HUD's `extras` slot):
   // smooth (bicubic, the default) ⇄ pixel-accurate (nearest-neighbor), so pixel-peepers can
   // read the exact pixels when zoomed in. Skipped for a Lottie - inline SVG has no raster to
@@ -743,16 +744,16 @@ export function attachZoom(dlg: HTMLDialogElement): void {
   const hud = hudEl ? mountZoomHud(hudEl, {
     ariaLabel: t('Zoom'),
     classes: { btn: 'cat-zoom-btn', pct: 'cat-zoom-pct', fit: 'cat-zoom-fit', sep: 'cat-zoom-sep' },
-    initialReadout: '100%',
+    noReadout: true,
+    min: MIN, max: MAX,
     onZoom: (dir) => zoomTo(s * (dir > 0 ? 1.5 : 1 / 1.5)),
-    onFit: () => { s = FIT; tx = 0; ty = 0; apply(); syncLoupe(); },
-    fitPosition: 'start',
+    onFit: () => { gestures.reset(); s = FIT; tx = 0; ty = 0; apply(); syncLoupe(); },
+    fitPosition: 'middle',
     fitContent: FIT_ICON, fitAriaLabel: t('Fit to view'), fitTitle: t('Fit to view'),
     outContent: ZOOM_OUT_ICON,
     inContent: ZOOM_IN_ICON,
     outAriaLabel: t('Zoom out'), outTitle: t('Zoom out'),
     inAriaLabel: t('Zoom in'), inTitle: t('Zoom in'),
-    pctAriaLabel: t('Reset zoom'), pctTitle: t('Reset zoom'),
     extras: isLottie ? [] : [interpBtn],
   }) : null;
   stage.addEventListener('wheel', (e) => {
@@ -761,27 +762,13 @@ export function attachZoom(dlg: HTMLDialogElement): void {
     const [ox, oy] = offsetFrom(e);
     zoomTo(s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), ox, oy);
   }, { passive: false });
-  let dragging = false, lastX = 0, lastY = 0;
-  stage.addEventListener('pointerdown', (e) => {
-    if (cropModeActive || s <= FIT) return;   // pan only when zoomed IN past fit
-    dragging = true; lastX = e.clientX; lastY = e.clientY;
-    stage.classList.add('is-panning');
-    try { stage.setPointerCapture(e.pointerId); } catch { /* not supported */ }
+  const gestures = mountPreviewGestures(stage, {
+    enabled: () => !cropModeActive,
+    pannable: () => s > FIT,
+    pan: (dx, dy) => { tx += dx; ty += dy; clampPan(); apply(); },
+    pinch: (ratio, anchor, dx, dy) => { const [ox, oy] = offsetFrom(anchor); zoomTo(s * ratio, ox, oy, dx, dy); },
+    toggle: (point) => { const [ox, oy] = offsetFrom(point); zoomTo(s > FIT ? FIT : 2.5, ox, oy); },
   });
-  stage.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    tx += e.clientX - lastX; ty += e.clientY - lastY;
-    lastX = e.clientX; lastY = e.clientY;
-    clampPan(); apply();
-  });
-  const endDrag = (e: PointerEvent): void => {
-    if (!dragging) return;
-    dragging = false;
-    stage.classList.remove('is-panning');
-    try { stage.releasePointerCapture(e.pointerId); } catch { /* already released */ }
-  };
-  stage.addEventListener('pointerup', endDrag);
-  stage.addEventListener('pointercancel', endDrag);
   // Glass loupe render pass. Registered AFTER the pan handler so tx/ty are already updated for
   // this same pointermove. No rAF - the lens redraws only when the pointer moves.
   stage.addEventListener('pointermove', (e) => {
@@ -795,16 +782,12 @@ export function attachZoom(dlg: HTMLDialogElement): void {
     loupe.render(e.clientX - r.left - loupe.size / 2, e.clientY - r.top - loupe.size / 2, uv[0], uv[1], hu, hv);
   });
   stage.addEventListener('pointerleave', () => loupe?.hide());
-  stage.addEventListener('dblclick', (e) => {
-    if (cropModeActive) return;
-    const [ox, oy] = offsetFrom(e);
-    zoomTo(s > FIT ? FIT : 2.5, ox, oy);   // dbl-click toggles fit ⇄ 250%
-  });
   // Re-fit once the intrinsic aspect ratio is known. `decode()` resolves after the bytes are
   // decoded (unlike `complete`, which can be true with naturalWidth still 0); fall back to the
   // load event for older engines. Reset to 100% and drop the inline size first so the stage
   // deflates to its true dimensions before we re-measure.
   const refit = (): void => {
+    gestures.reset();
     s = FIT; tx = 0; ty = 0;
     media.style.width = ''; media.style.height = '';
     baseLocked = false;
@@ -830,9 +813,9 @@ export function attachZoom(dlg: HTMLDialogElement): void {
     if (typeof img.decode === 'function') img.decode().then(refit).catch(() => {});
     img.addEventListener('load', refit, { once: true });
   }
-  // Free the loupe's GL context when the modal closes (a <dialog> fires 'close' on .close()).
-  dlg.addEventListener('close', closeLoupe, { once: true });
+  const stopResize = observePreviewSize(stage, refit);
   apply();
+  return () => { stopResize(); gestures.destroy(); closeLoupe(); };
 }
 
 /** The reword plumbing's render state (plans/127), owned by the details modal
