@@ -54,6 +54,14 @@ test('scripts, event handlers, embeds and external media cannot enter an answer'
   assert.ok(out.includes('Words'));
 });
 
+test('SVG paint references keep local gradients and refuse remote resources', () => {
+  const doc = parse(renderDocSection(page('<figure class="docs-figure"><div class="docs-figure-art"><style>.bar { fill: url(#paint) }</style><svg><defs><linearGradient id="paint"><stop offset="0" stop-color="red"/></linearGradient></defs><rect fill="url(#paint)"/><path fill="url(https://evil.test/paint.svg)" style="filter:url(https://evil.test/filter.svg)"/></svg></div></figure>'), rec)!);
+  assert.equal(doc.querySelector('rect')?.getAttribute('fill'), 'url(#paint)');
+  assert.ok(doc.querySelector('style')?.textContent?.includes('url(#paint)'));
+  assert.ok(!doc.querySelector('path')?.hasAttribute('fill'));
+  assert.ok(!doc.querySelector('path')?.hasAttribute('style'));
+});
+
 test('documentation anchors open the source reader and external links become text', () => {
   const doc = parse(renderDocSection(page('<a href="#source">Source</a><a href="/info/create/exporting.html#png">PNG</a><a href="/#/tool/chart">Chart</a><a href="//evil.test">Outside</a><a href="javascript:alert(1)">Unsafe</a>'), rec)!);
   assert.deepEqual([...doc.querySelectorAll('a')].map((a) => a.getAttribute('href')), ['#/docs/create/chart?h=source', '#/docs/create/exporting?h=png', '#/tool/chart']);

@@ -13,6 +13,12 @@ function mediaUrl(raw: string): boolean {
   return /^\/info\/[\w/-]+(?:\.[\w-]+)+$/.test(raw);
 }
 
+/** SVG gradients and masks may reference their own ids without fetching a URL. */
+function externalCss(value: string): boolean {
+  return /@import/i.test(value) || [...value.matchAll(/url\s*\(\s*(['"]?)(.*?)\1\s*\)/gi)]
+    .some((match) => !/^#[\w:-]+$/.test(match[2]!.trim()));
+}
+
 /** Extract exactly the indexed section, including headings nested in layout wrappers. */
 export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>): string | null {
   const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -33,7 +39,7 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
   // Banked figures carry their own scoped styles, just as in the docs reader.
   // Other page styles and CSS network requests have no place in an answer.
   for (const style of fragment.querySelectorAll('style')) {
-    if (!style.closest('.docs-figure-art') || /@import|url\s*\(/i.test(style.textContent ?? '')) style.remove();
+    if (!style.closest('.docs-figure-art') || externalCss(style.textContent ?? '')) style.remove();
   }
   const clean = DOMPurify.sanitize(fragment, {
     RETURN_DOM_FRAGMENT: true,
@@ -42,8 +48,11 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
     FORBID_TAGS: ['iframe', 'object', 'embed', 'form', 'input', 'button', 'select', 'textarea', 'link', 'meta', 'foreignObject', 'animate', 'set'],
     FORBID_ATTR: ['srcset', 'autoplay'],
   });
-  for (const node of clean.querySelectorAll('[style]')) {
-    if (/@import|url\s*\(/i.test(node.getAttribute('style') ?? '')) node.removeAttribute('style');
+  for (const node of clean.querySelectorAll('*')) {
+    for (const attr of ['style', 'fill', 'stroke', 'filter', 'clip-path', 'mask', 'cursor', 'marker-start', 'marker-mid', 'marker-end']) {
+      const value = node.getAttribute(attr);
+      if (value && externalCss(value)) node.removeAttribute(attr);
+    }
   }
   for (const node of clean.querySelectorAll('[src], [poster]')) {
     for (const attr of ['src', 'poster']) {
