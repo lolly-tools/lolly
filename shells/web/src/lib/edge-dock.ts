@@ -73,8 +73,8 @@ const WIDTH_STEP = 24;        // px per arrow key on the width grip
 // The zoom bar is fixed-height and sits above all of it, out of the split and the strip.
 // `layers` is Design's navigator, which joins the column only in two panes, where the
 // column is the control pane (lib/split-panes.ts); on a desk it is the left sidebar.
-export type PanelId = 'zoom' | 'people' | 'neuro' | 'inspector' | 'layers' | 'history' | 'export' | 'share' | 'comments' | 'transcript';
-const ORDER: readonly PanelId[] = ['zoom', 'people', 'neuro', 'inspector', 'layers', 'history', 'export', 'share', 'comments', 'transcript'];
+export type PanelId = 'zoom' | 'people' | 'neuro' | 'docs' | 'inspector' | 'layers' | 'history' | 'export' | 'share' | 'comments' | 'transcript';
+const ORDER: readonly PanelId[] = ['zoom', 'people', 'neuro', 'docs', 'inspector', 'layers', 'history', 'export', 'share', 'comments', 'transcript'];
 
 /**
  * Why a panel left the column. `user` is a gesture that means "put this away" - the drag

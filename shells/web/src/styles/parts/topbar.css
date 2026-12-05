@@ -276,6 +276,7 @@
    Lab) skin these locally instead and never hit these rules. */
 .home-fab,
 .theme-fab,
+.search-fab,
 .profile-fab {   /* the profile quick link + mobile menu trigger (profile-menu.ts mountProfileFab) */
   position: relative;
   display: inline-flex;
@@ -293,6 +294,7 @@
 .home-fab svg,
 .theme-fab svg,
 .profile-fab svg { width: calc(20px * var(--a11y-fs)); height: calc(20px * var(--a11y-fs)); }
+.search-fab svg { width: var(--fs-lg); height: var(--fs-lg); }
 /* A real headshot fills the square in place of the mark (profile-menu.ts
    paintProfileMark), mirroring the pill's .profile-link-avatar. */
 .profile-fab .profile-fab-avatar { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }

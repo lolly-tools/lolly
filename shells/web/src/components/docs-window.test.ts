@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * Floating and edge-dockable Documentation Reader window contract tests.
+ *
+ * Run directly:
+ *   node --import ./tests/css-stub.mjs --test shells/web/src/components/docs-window.test.ts
+ */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { JSDOM } from 'jsdom';
+
+const dom = new JSDOM('<!doctype html><html><body><main id="view"></main></body></html>', {
+  url: 'https://lolly.tools/',
+  pretendToBeVisual: true,
+});
+globalThis.window = dom.window as unknown as typeof globalThis.window;
+globalThis.document = dom.window.document;
+globalThis.localStorage = dom.window.localStorage;
+globalThis.DOMParser = dom.window.DOMParser;
+globalThis.CSS = { escape: (s: string) => s.replace(/([^\w-])/g, '\\$1') } as unknown as typeof CSS;
+(globalThis as { location?: Location }).location = dom.window.location as unknown as Location;
+
+let mobile = false;
+const mm = (q: string) => ({
+  matches: q.includes('max-width: 640px') ? mobile : (!mobile && (q.includes('pointer: fine') || q.includes('min-width'))),
+  media: q,
+  onchange: null,
+  addEventListener() {},
+  removeEventListener() {},
+  addListener() {},
+  removeListener() {},
+  dispatchEvent() { return false; },
+});
+(globalThis.window as { matchMedia?: unknown }).matchMedia = mm;
+(globalThis as { matchMedia?: unknown }).matchMedia = mm;
+
+const {
+  openDocsWindow,
+  closeDocsWindow,
+  isDocsWindowOpen,
+  parseDocsAppHref,
+  shareableDocUrl,
+  docsWindowSeams,
+} = await import('./docs-window.ts');
+const { isDocked } = await import('../lib/edge-dock.ts');
+
+const PAGES: Record<string, string> = {
+  '/info/create/design.html': `<!doctype html><html><head><title>Design - Lolly</title></head><body>
+    <div class="docs-masthead"><h1>Design</h1></div>
+    <main class="docs-content">
+      <p>Welcome to Design.</p>
+      <h2 id="layers">Layers and groups</h2>
+      <p>See <a href="/info/create/exporting.html#pdf">Exporting PDFs</a>.</p>
+      <script>window.__ranScript = true;</script>
+    </main>
+  </body></html>`,
+  '/info/create/exporting.html': `<!doctype html><html><head><title>Exporting - Lolly</title></head><body>
+    <div class="docs-masthead"><h1>Exporting</h1></div>
+    <main class="docs-content">
+      <h2 id="pdf">Print PDF</h2>
+      <p>Bleed and crop marks.</p>
+    </main>
+  </body></html>`,
+};
+
+const copied: string[] = [];
+const navigated: string[] = [];
+
+docsWindowSeams.fetch = async (url) => {
+  const body = PAGES[url];
+  return {
+    ok: !!body,
+    text: async () => body ?? '',
+  };
+};
+docsWindowSeams.copyText = async (text) => {
+  copied.push(text);
+};
+docsWindowSeams.navigate = (href) => {
+  navigated.push(href);
+};
+
+const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 15));
+
+test('parseDocsAppHref and shareableDocUrl handle slugs, headings, and /info paths', () => {
+  assert.deepEqual(parseDocsAppHref('#/docs/create/design?h=layers'), {
+    slug: 'create/design',
+    heading: 'layers',
+    lang: null,
+  });
+  assert.deepEqual(parseDocsAppHref('/info/create/exporting.html#pdf'), {
+    slug: 'create/exporting',
+    heading: 'pdf',
+    lang: null,
+  });
+  assert.equal(parseDocsAppHref('#/tool/card-deck'), null);
+  assert.equal(
+    shareableDocUrl('create/design', 'layers', 'en'),
+    'https://lolly.tools/info/create/design.html#layers',
+  );
+});
+
+test('starts floating on desktop by default, strips scripts, builds TOC, and copies article share link', async () => {
+  mobile = false;
+  copied.length = 0;
+  closeDocsWindow();
+
+  const handled = openDocsWindow('#/docs/create/design?h=layers');
+  assert.equal(handled, true);
+  assert.equal(isDocsWindowOpen(), true);
+
+  const win = document.querySelector<HTMLElement>('.docs-win')!;
+  assert.ok(win, 'docs window mounted');
+  assert.equal(win.classList.contains('is-floating'), true, 'starts floating by default');
+  assert.equal(isDocked('docs'), false, 'not docked initially');
+
+  await tick();
+  assert.equal(win.querySelector('.docs-win-title')?.textContent, 'Design');
+  assert.equal(win.querySelector('h1.docs-page-title')?.textContent, 'Design');
+  assert.equal(win.querySelector('script'), null, 'scripts stripped');
+
+  // TOC button shown because #layers h2 exists
+  const tocBtn = win.querySelector<HTMLButtonElement>('[data-docs-act="toc"]')!;
+  assert.equal(tocBtn.hidden, false);
+
+  // Copy link-chain button copies canonical /info URL with #layers anchor
+  const copyBtn = win.querySelector<HTMLButtonElement>('[data-docs-act="copy-link"]')!;
+  copyBtn.click();
+  await tick();
+  assert.deepEqual(copied, ['https://lolly.tools/info/create/design.html#layers']);
+  assert.equal(copyBtn.dataset.copied, 'true');
+  assert.equal(copyBtn.getAttribute('aria-label'), 'Link copied');
+});
+
+test('internal doc links navigate inside the reader window with Back/Forward history', async () => {
+  navigated.length = 0;
+  const win = document.querySelector<HTMLElement>('.docs-win')!;
+  const link = win.querySelector<HTMLAnchorElement>('.docs-win-body a[href]')!;
+  assert.equal(link.getAttribute('href'), '#/docs/create/exporting?h=pdf');
+
+  link.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+  await tick();
+  assert.deepEqual(navigated, [], 'did not navigate the outer app away from the tool');
+  assert.equal(win.querySelector('.docs-win-title')?.textContent, 'Exporting');
+
+  const backBtn = win.querySelector<HTMLButtonElement>('[data-docs-act="back"]')!;
+  const fwdBtn = win.querySelector<HTMLButtonElement>('[data-docs-act="forward"]')!;
+  assert.equal(backBtn.disabled, false);
+  assert.equal(fwdBtn.disabled, true);
+
+  backBtn.click();
+  await tick();
+  assert.equal(win.querySelector('.docs-win-title')?.textContent, 'Design');
+  assert.equal(fwdBtn.disabled, false);
+});
+
+test('docks into edge-dock like Neurospicy and undocks/closes cleanly', async () => {
+  const win = document.querySelector<HTMLElement>('.docs-win')!;
+  const dockBtn = win.querySelector<HTMLButtonElement>('[data-docs-act="dock"]')!;
+
+  dockBtn.click();
+  assert.equal(isDocked('docs'), true);
+  assert.equal(win.classList.contains('is-floating'), false);
+  assert.ok(document.documentElement.style.getPropertyValue('--dock-w'), '--dock-w reserved');
+
+  // Closing while docked releases edge-dock cleanly
+  closeDocsWindow();
+  assert.equal(isDocsWindowOpen(), false);
+  assert.equal(isDocked('docs'), false);
+  assert.equal(document.documentElement.style.getPropertyValue('--dock-w'), '');
+
+  // Re-opening after close starts floating again per desktop default
+  openDocsWindow('#/docs/create/design');
+  assert.equal(isDocsWindowOpen(), true);
+  assert.equal(win.classList.contains('is-floating'), true);
+  assert.equal(isDocked('docs'), false);
+
+  // Expand button navigates to full #/docs route and closes floating window
+  navigated.length = 0;
+  win.querySelector<HTMLButtonElement>('[data-docs-act="expand"]')!.click();
+  assert.equal(isDocsWindowOpen(), false);
+  assert.deepEqual(navigated, ['#/docs/create/design']);
+});
+
+test('returns false on mobile viewports so callers use standard #/docs navigation', () => {
+  mobile = true;
+  assert.equal(openDocsWindow('#/docs/create/design'), false);
+  mobile = false;
+});

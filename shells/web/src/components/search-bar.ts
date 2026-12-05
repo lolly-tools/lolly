@@ -50,12 +50,13 @@
  * design ("if the OS doesn't steal it"). The chord only acts while a search
  * route is live; it never preventDefaults a chord it isn't handling.
  */
-import { footerNav, gallerySearchBox } from './footer-nav.ts';
+import { footerNav, gallerySearchBox, NAV_ICONS } from './footer-nav.ts';
 import { activeViewToggleKeys, setViewToggleActive, syncViewToggleIndicator, type ViewToggleKey } from './view-toggle.ts';
 import { focusWhenViewReady } from './view-loading.ts';
 import { t } from '../i18n.ts';
 import { jellyActive } from '../lib/jelly.ts';
 import { SEARCH_DEBOUNCE_MS } from '../lib/search/match.ts';
+import { escape as escapeText } from '../utils.ts';
 
 export interface SearchBarClaim {
   /** Field placeholder (t()-wrapped by the caller). */
@@ -89,6 +90,8 @@ export interface SpotlightHook {
   onKeydown(e: KeyboardEvent): boolean;
   /** Every route transition (applySearchBarRoute) - the overlay dismisses. */
   onRouteChanged(routeName: string, mode: 'search' | 'none'): void;
+  /** Summon the centered Spotlight / Alfred modal palette from any view or tool. */
+  openModal?(initialQuery?: string): void;
 }
 
 type FooterMode = 'search' | 'none';
@@ -156,11 +159,19 @@ function labels(): { placeholder: string; ariaLabel: string } {
 /** The ✕ tracks the field's content (shown only while there's text to clear);
  *  the ⌃␣ hint chip is its complement - it yields the corner as soon as the
  *  field has text (plans/99 section 2f). */
+function syncSearchTriggerState(): void {
+  const hasText = !!inputEl()?.value;
+  document.querySelectorAll<HTMLElement>('[data-spotlight-open]').forEach((btn) => {
+    btn.toggleAttribute('data-has-query', hasText);
+  });
+}
+
 function syncClear(): void {
   const hasText = !!inputEl()?.value;
   clearBtn()?.toggleAttribute('hidden', !hasText);
   kbdHintEl()?.toggleAttribute('hidden', hasText);
   syncSearchOpen();
+  syncSearchTriggerState();
 }
 
 /** ARIA combobox upgrade (plans/99 section 2d, the pro/index.ts pattern) - applied to
@@ -175,6 +186,11 @@ function applyCombobox(): void {
   input.setAttribute('aria-controls', spotlightListboxId);
 }
 
+function htmlToElement<T extends HTMLElement = HTMLElement>(html: string): T {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html;
+  return tpl.content.firstElementChild as T;
+}
 /** What a re-render must carry across when the user is mid-entry. */
 interface FieldState {
   value: string;
@@ -227,13 +243,14 @@ function render(opts: { keepField?: boolean } = {}): void {
   // When only the search placeholder/value changed, swap just the search wrapper so
   // the mobile bottom nav and its sliding indicator survive route claims uninterrupted.
   const swapSearchOnly = !!(footerEl && existingWrap && nextJelly === renderedJelly && nextKeys === renderedKeys);
-  const tpl = document.createElement('template');
-  tpl.innerHTML = swapSearchOnly
-    ? searchHtml
-    : footerNav({ searchHtml, activeTab: activeTabForRoute(routeName) });
+  const built = htmlToElement(
+    swapSearchOnly
+      ? searchHtml
+      : footerNav({ searchHtml, activeTab: activeTabForRoute(routeName) }),
+  );
   if (swapSearchOnly && existingWrap) {
     renderedPlaceholder = placeholder;
-    existingWrap.replaceWith(tpl.content.firstElementChild as HTMLElement);
+    existingWrap.replaceWith(built);
     applyCombobox();
     if (kept) restoreField(kept);
     else syncSearchOpen();
@@ -242,7 +259,7 @@ function render(opts: { keepField?: boolean } = {}): void {
   renderedJelly = nextJelly;
   renderedPlaceholder = placeholder;
   renderedKeys = nextKeys;
-  const next = tpl.content.firstElementChild as HTMLElement;
+  const next = built;
   next.hidden = mode !== 'search';
   if (footerEl) footerEl.replaceWith(next);
   else viewEl()?.after(next);
@@ -310,27 +327,56 @@ function wire(footer: HTMLElement): void {
   });
 }
 
+/** True when the mobile bottom bar owns search on a phone-width browse route. */
+function useMobileFooterSearch(): boolean {
+  return mode === 'search' && (window.matchMedia?.('(max-width: 640px)').matches ?? false);
+}
+
+/** Summon the centered Spotlight / Alfred modal palette from any route or tool. */
+export function openSpotlightModal(initialQuery?: string): void {
+  const seed = initialQuery ?? inputEl()?.value ?? '';
+  if (spotlightHook?.openModal) {
+    spotlightHook.openModal(seed);
+    return;
+  }
+  if (mode === 'search') {
+    const input = inputEl();
+    input?.focus({ preventScroll: true });
+    spotlightHook?.onQueryChanged(seed);
+  }
+}
+
 /** Mount the singleton once, at boot - hidden until the first applyRoute. */
 export function initSearchBar(): void {
   if (footerEl) return;
   render();
-  // The summon chord (plans/99 section 2f): ⌘Space AND ⌃Space, document-level, live
-  // only while a search route shows the bar. Handling = focus the field + hand
-  // the current text to the overlay (so it opens if there's already a query).
-  // On stock macOS Spotlight consumes ⌘Space before the page ever sees it - 
-  // that inertness is by design; ⌃␣ is the advertised chord. A chord we are
-  // NOT handling (editing routes, modifier soup, mid-IME) is never
-  // preventDefault'ed [no-browser-default-hijacks].
-  document.addEventListener('keydown', (e) => {
-    if (mode !== 'search') return;
-    // Exactly ⌘Space or ⌃Space - never both together: ⌃⌘Space is macOS's own
-    // Character Viewer/emoji chord, and capturing it would yank focus out of
-    // whatever field the user was inserting an emoji into (principle 5).
-    if (e.metaKey === e.ctrlKey || e.code !== 'Space' || e.altKey || e.shiftKey || e.isComposing) return;
+  // Delegated click handler for desktop top-bar Search triggers across views and tools.
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as HTMLElement | null)?.closest?.<HTMLElement>('[data-spotlight-open]');
+    if (!trigger) return;
     e.preventDefault();
-    const input = inputEl();
-    input?.focus({ preventScroll: true });
-    spotlightHook?.onQueryChanged(input?.value ?? '');
+    openSpotlightModal();
+  });
+  // App-wide Spotlight summon chords:
+  //   - ⌘K / Ctrl+K (standard Spotlight / Raycast / Figma command-search chord)
+  //   - ⌃Space / ⌘Space (never both together: ⌃⌘Space is macOS's Emoji Viewer)
+  // Works inside EVERY view and active tool/editor. On narrow mobile browse views
+  // where the bottom bar is visible, focuses that bar; everywhere else opens the
+  // centered Spotlight modal palette.
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey === e.ctrlKey || e.altKey || e.shiftKey || e.isComposing) return;
+    const isSpaceChord = e.code === 'Space';
+    const isKChord = e.key === 'k' || e.key === 'K';
+    if (!isSpaceChord && !isKChord) return;
+    if (document.querySelector('dialog[open]:not(.view-loading)')) return;
+    e.preventDefault();
+    if (useMobileFooterSearch()) {
+      const input = inputEl();
+      input?.focus({ preventScroll: true });
+      spotlightHook?.onQueryChanged(input?.value ?? '');
+      return;
+    }
+    openSpotlightModal();
   });
 }
 
@@ -556,4 +602,39 @@ export function setSearchBarValue(v: string): void {
   const input = inputEl();
   if (input) input.value = v;
   syncClear();
+}
+
+/** Read the current search text (for seeding Spotlight's modal input). */
+export function getSearchBarValue(): string {
+  return inputEl()?.value ?? '';
+}
+
+/** Read the active route's search placeholder (or the global default). */
+export function getSearchBarPlaceholder(): string {
+  return labels().placeholder;
+}
+
+/** Synchronise the live browse claim from Spotlight's modal input without touching focus. */
+export function driveSearchBarFromModal(raw: string): void {
+  cancelDebounce();
+  const input = inputEl();
+  if (input) input.value = raw;
+  syncClear();
+  if (raw) currentClaim?.onQuery?.(raw);
+  else if (currentClaim?.onQuery) currentClaim.onQuery('');
+  else currentClaim?.onClear?.();
+}
+
+/** Markup for the desktop top-bar Search icon button (`[data-spotlight-open]`). */
+export function searchFabHtml(opts: { className?: string } = {}): string {
+  const cls = opts.className ?? 'search-fab';
+  const label = t('Search');
+  const tip = `${label} (⌘K / ⌃Space)`;
+  const hasQuery = !!inputEl()?.value;
+  return `<button type="button" class="${escapeText(cls)}" data-spotlight-open${hasQuery ? ' data-has-query' : ''} aria-label="${escapeText(label)}" title="${escapeText(tip)}">${NAV_ICONS.search}</button>`;
+}
+
+/** DOM element factory for the desktop top-bar Search icon button. */
+export function createSearchFab(opts: { className?: string } = {}): HTMLButtonElement {
+  return htmlToElement<HTMLButtonElement>(searchFabHtml(opts));
 }

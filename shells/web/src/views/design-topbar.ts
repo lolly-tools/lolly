@@ -424,6 +424,10 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   moreBtn.addEventListener('click', () => toggleMenu(moreBtn, moreRows(), 'end'));
   right.appendChild(moreBtn);
 
+  const searchBtn = mkBtn('search', `${t('Search')} (⌘K / ⌃Space)`, icon('search'), { cls: 'dtb-search' });
+  searchBtn.setAttribute('data-spotlight-open', '');
+  right.appendChild(searchBtn);
+
   const shareBtn = mkBtn('share', t('Share'), icon('share'), { text: t('Share') });
   // The share-link meter fills this button as the link grows (lib/url-budget-gauge.ts).
   attachShareMeter(shareBtn);
@@ -891,6 +895,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     if (density === 'phone') {
       rows.unshift(
         { label: t('Home'), glyph: icon('home'), run: () => root.querySelector<HTMLElement>('[data-back-pill]')?.click() },
+        { label: t('Search'), glyph: icon('search'), run: () => searchBtn.click() },
         { label: t('File menu'), glyph: icon('menu'), closeOnSelect: true, run: () => opts.onFileMenu(moreBtn) },
       );
       if (opts.intent) rows.push({ label: t('Design outcome'), closeOnSelect: true, run: () => toggleMenu(moreBtn, intentRows(), 'end') });

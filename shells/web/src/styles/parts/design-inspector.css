@@ -217,7 +217,7 @@
    colour field itself stretches across the control column and frames pale swatches. */
 .fc-insp .fc-cfield { display: flex; flex: 1 1 auto; min-width: 0; }
 .fc-insp .fc-cfield > .color-picker-field { flex: 1 1 auto; min-width: 0; width: 100%; }
-.fc-insp .color-trigger-preview { box-shadow: inset 0 0 0 1px var(--ui-color-border-default); }
+.fc-insp .color-trigger-preview { box-shadow: var(--ui-edge-default); }
 .fc-insp-mini { flex: none; }
 .fc-insp .fc-doc-system-val {
   flex: 1 1 auto;
@@ -392,7 +392,7 @@
   padding: 3px;
   border-radius: var(--ui-radius-panel);
   background: color-mix(in oklab, var(--ui-color-surface-muted) 80%, var(--ui-color-text-default) 7%);
-  box-shadow: inset 0 0 0 1px var(--ui-color-border-default);
+  box-shadow: var(--ui-edge-default);
 }
 [data-theme="dark"] .fc-insp .fc-seg:not(.fc-posgrid),
 [data-theme="brand"] .fc-insp .fc-seg:not(.fc-posgrid) {
@@ -643,7 +643,7 @@
     gap: 2px;
     border-radius: var(--ui-radius-pill);
     background: color-mix(in oklab, var(--ui-color-surface-muted) 80%, var(--ui-color-text-default) 7%);
-    box-shadow: inset 0 0 0 1px var(--ui-color-border-default);
+    box-shadow: var(--ui-edge-default);
     margin-bottom: var(--sp-2);
   }
   .dpp-body > .fc-nav .fc-nav-modes .btn { border-radius: var(--ui-radius-pill); font-weight: 500; }

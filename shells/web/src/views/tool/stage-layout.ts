@@ -36,6 +36,7 @@ import { toolTokenUsage } from '../../lib/theme-relevance.ts';
 import { createThemeToggle } from '../../components/theme-toggle.ts';
 import { createSoundToggle } from '../../components/sound-toggle.ts';
 import { createProfileControl } from '../../components/profile-menu.ts';
+import { createSearchFab } from '../../components/search-bar.ts';
 import { addFallbackSlots } from '../../lib/fallback-slots.ts';
 import { mountScopedStyle, removeStyleWithMarkup } from '../../lib/scope-css.ts';
 import { holdUntilGone, releaseLeavingMarkup } from '../../lib/markup-leave.ts';
@@ -728,6 +729,9 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
   if (backRow) {
     tview.historyControls = mountUndoControls(backRow, tview.history.undoHistory, tview.history.redoHistory);
     tview.history.refreshHistoryUI();
+    if (!backRow.querySelector('[data-spotlight-open]')) {
+      backRow.appendChild(createSearchFab({ className: 'undo-btn tool-search-btn' }));
+    }
   }
 
   // Theme cycle toggle now lives in the canvas zoom HUD (setupStageNav below), not
@@ -1025,6 +1029,7 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
     // popover itself already closes on any navigation (NAV_EVENTS).
     const cluster = document.createElement('div');
     cluster.className = 'gallery-topright';
+    cluster.appendChild(createSearchFab());
     cluster.appendChild(
       createProfileControl(tview.host as unknown as Parameters<typeof createProfileControl>[0])
     );

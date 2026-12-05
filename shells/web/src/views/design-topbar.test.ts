@@ -164,7 +164,7 @@ test('renders every documented control, in order, with the export/live contracts
     // The hamburger (hidden at full width) sits ahead of Share: it is where the centre
     // cluster, then Share and the Present rows, fold as the bar narrows (syncDensity).
     'compact-undo', 'compact-redo', 'more',
-    'share', 'present', 'present-menu', 'export',
+    'search', 'share', 'present', 'present-menu', 'export',
   ]);
   assert.equal(f.bar.el.className, 'design-topbar');
   assert.equal(f.bar.el.getAttribute('role'), 'toolbar');

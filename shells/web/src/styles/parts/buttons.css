@@ -252,6 +252,7 @@
 .me-back,                                         /* multi-edit.css - multi-edit header back square */
 .home-fab,                                         /* topbar.css - the always-home FAB (nav-less views) */
 .theme-fab,                                        /* topbar.css - the theme-cycle FAB (nav-less views) */
+.search-fab,                                       /* topbar.css - desktop Spotlight search FAB */
 .lang-fab {                                       /* topbar.css - language FAB */
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);

@@ -15,6 +15,7 @@ import { prefersReducedMotion } from '../../lib/a11y-prefs.ts';
 import { fold, scoreHaystack, tokenize } from '../../lib/search/match.ts';
 import { t } from '../../i18n.ts';
 import { langFabHtml } from '../../components/lang-menu.ts';
+import { searchFabHtml } from '../../components/search-bar.ts';
 import { soundSwitchHtml } from '../../components/sound-toggle.ts';
 import { escape as escapeText } from '../../utils.ts';
 import { icon } from '../../lib/icons.ts';
@@ -36,6 +37,7 @@ export function renderShell(pv: ProfileViewCtx): void {
     ${backHomeHtml()}
     <div class="gallery-topbar profile-topbar">
       <div class="gallery-topright">
+        ${searchFabHtml()}
         ${langFabHtml()}
       </div>
     </div>

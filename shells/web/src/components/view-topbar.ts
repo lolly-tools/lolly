@@ -27,6 +27,7 @@
 import { escape } from '../utils.ts';
 import { t, LANG_ICON_SVG } from '../i18n.ts';
 import { viewToggle, syncViewToggleIndicator, type ViewToggleKey } from './view-toggle.ts';
+import { searchFabHtml } from './search-bar.ts';
 import { LOLLY_MARK_SVG } from '../lib/lolly-mark.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 
@@ -60,6 +61,7 @@ export function viewTopbarHtml(opts: ViewTopbarHtmlOpts): string {
     <div class="gallery-topbar">
       <div class="view-toggle-wrap">${viewToggle(active)}</div>
       <div class="gallery-topright">
+        ${searchFabHtml()}
         ${right}
         <button type="button" class="lang-fab" aria-label="${escape(t('Language'))}" aria-haspopup="menu" aria-expanded="false" title="${escape(t('Language'))}">${LANG_ICON_SVG}</button>
         <a href="#/settings" class="profile-link${hasAvatar ? ' has-avatar' : ''}" aria-label="${escape(t('Open settings'))}" aria-haspopup="menu" aria-expanded="false">${hasAvatar ? `<img class="profile-link-avatar" src="${escape(profile.headshotUrl!)}" alt="">` : ''}<span class="profile-link-mark" aria-hidden="true">${LOLLY_MARK_SVG}</span>${profile.firstname ? `<span class="profile-link-name">${escape(profile.firstname)}</span>` : ''}</a>

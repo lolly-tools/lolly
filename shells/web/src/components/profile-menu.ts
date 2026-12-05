@@ -36,6 +36,7 @@ import { configureNotifications, notificationCount, onNotificationsChange } from
 import { icon } from '../lib/icons.ts';
 import { historySettled } from '../lib/overlay-back.ts';
 import { mountAccountMenu } from '../lib/account-slot.ts';
+import { createSearchFab } from './search-bar.ts';
 
 // The chevron every navigation row wears (was hand-copied per row).
 const CHEVRON = icon('chevronRight', { size: 15 });
@@ -304,6 +305,9 @@ export function mountProfileFab(
   opts: { className?: string } = {},
 ): void {
   if (!cluster) return;
+  if (cluster.classList.contains('gallery-topright') && !cluster.querySelector('[data-spotlight-open]')) {
+    cluster.prepend(createSearchFab());
+  }
   const link = document.createElement('a');
   link.href = '#/settings';
   link.className = opts.className ?? 'profile-fab';

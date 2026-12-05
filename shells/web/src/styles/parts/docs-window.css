@@ -1,0 +1,241 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* Floating and edge-dockable Documentation Reader window (components/docs-window.ts). */
+
+@layer components {
+  .docs-win {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--ui-color-surface-overlay);
+    color: var(--ui-color-text-default);
+    border: 1px solid var(--ui-color-border-default);
+    border-radius: var(--ui-radius-panel);
+    box-shadow: var(--ui-elevation-floating);
+    overflow: hidden;
+  }
+
+  .docs-win[hidden] {
+    display: none;
+  }
+
+  .docs-win.is-floating {
+    position: fixed;
+    z-index: 9400;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  /* When docked inside edge-dock, edge-dock owns outer geometry, border, and resize. */
+  .edge-dock-slot > .docs-win {
+    border: 0;
+    box-shadow: none;
+    background: var(--ui-color-surface-canvas);
+  }
+
+  .edge-dock-slot > .docs-win .panel-grip {
+    display: none;
+  }
+
+  .docs-win-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-height: 42px;
+    padding: var(--sp-1) var(--sp-2);
+    background: color-mix(in oklab, var(--ui-color-surface-muted) 55%, var(--ui-color-surface-raised));
+    border-bottom: 1px solid var(--ui-color-border-subtle, var(--ui-color-border-default));
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .docs-win.is-dragging .docs-win-head {
+    cursor: grabbing;
+  }
+
+  .docs-win-nav,
+  .docs-win-tools {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .docs-win-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding-inline: var(--sp-1);
+    font-size: var(--fs-sm);
+    font-weight: 650;
+    line-height: 1.25;
+    color: var(--ui-color-text-default);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .docs-win-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-control);
+    background: transparent;
+    color: var(--ui-color-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background var(--ui-motion-feedback), color var(--ui-motion-feedback);
+  }
+
+  .docs-win-btn:hover:not(:disabled) {
+    background: var(--ui-color-surface-muted);
+    color: var(--ui-color-text-default);
+  }
+
+  .docs-win-btn:focus-visible {
+    outline: 2px solid var(--ui-color-focus-ring);
+    outline-offset: -2px;
+  }
+
+  .docs-win-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .docs-win-btn[aria-pressed="true"] {
+    background: var(--ui-color-selection-surface);
+    color: var(--ui-color-text-default);
+  }
+
+  .docs-win-btn[data-copied="true"] {
+    background: var(--ui-color-selection-surface);
+    color: hsl(var(--primary-text));
+  }
+
+  .docs-win-btn svg {
+    width: var(--ui-size-icon-sm, 15px);
+    height: var(--ui-size-icon-sm, 15px);
+  }
+
+  /* Compact section jump bar under the header */
+  .docs-win-toc {
+    flex: 0 0 auto;
+    max-height: 220px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--sp-2);
+    background: var(--ui-color-surface-raised);
+    border-bottom: 1px solid var(--ui-color-border-default);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .docs-win-toc[hidden] {
+    display: none;
+  }
+
+  .docs-win-toc-item {
+    display: block;
+    width: 100%;
+    text-align: start;
+    border: 0;
+    border-radius: var(--ui-radius-control);
+    background: transparent;
+    color: var(--ui-color-text-default);
+    padding: 5px var(--sp-2);
+    font: inherit;
+    font-size: var(--fs-xs);
+    line-height: 1.35;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .docs-win-toc-item[data-level="3"] {
+    padding-inline-start: var(--sp-5);
+    color: var(--ui-color-text-muted);
+  }
+
+  .docs-win-toc-item:hover {
+    background: var(--ui-color-surface-muted);
+    color: var(--ui-color-text-default);
+  }
+
+  /* Scrollable article viewport */
+  .docs-win-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: var(--sp-4);
+    background: var(--ui-color-surface-canvas);
+  }
+
+  /* Compact prose proportions so full /info articles read cleanly in a 340-480px companion pane */
+  .docs-win-body .docs-content,
+  .docs-win-body .docs-landing {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .docs-win-body .docs-content h1,
+  .docs-win-body .docs-content .docs-page-title {
+    font-size: var(--fs-xl);
+    line-height: 1.22;
+    margin-top: 0;
+    margin-bottom: var(--sp-3);
+  }
+
+  .docs-win-body .docs-content h2 {
+    font-size: var(--fs-lg);
+    line-height: 1.28;
+    margin-top: var(--sp-5);
+    margin-bottom: var(--sp-2);
+  }
+
+  .docs-win-body .docs-content h3 {
+    font-size: var(--fs-md);
+    line-height: 1.32;
+    margin-top: var(--sp-4);
+    margin-bottom: var(--sp-2);
+  }
+
+  .docs-win-body .docs-content img,
+  .docs-win-body .docs-content svg,
+  .docs-win-body .docs-content video,
+  .docs-win-body .docs-landing img,
+  .docs-win-body .docs-landing svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .docs-win-body .docs-landing img {
+    max-height: 180px;
+    object-fit: contain;
+  }
+
+  .docs-win-body .docs-content pre,
+  .docs-win-body .docs-content table {
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: var(--fs-xs);
+  }
+
+  .docs-win-status {
+    margin: 0;
+    padding: var(--sp-3) 0;
+    font-size: var(--fs-sm);
+    color: var(--ui-color-text-muted);
+  }
+}

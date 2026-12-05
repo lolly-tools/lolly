@@ -37,7 +37,7 @@ globalThis.localStorage = dom.window.localStorage;
   () => ({ matches: true });
 
 const { initSearchBar, applySearchBarRoute, clearSearchBar } = await import('./search-bar.ts');
-const { initSpotlight, spotlightSeams } = await import('./spotlight.ts');
+const { initSpotlight, spotlightSeams, openSpotlight, closeSpotlight } = await import('./spotlight.ts');
 const { registerProvider, resetProviders, GROUP_CAP, OWN_GROUP_CAP } = await import('../lib/search/registry.ts');
 type SearchHit = import('../lib/search/registry.ts').SearchHit;
 type SearchProvider = import('../lib/search/registry.ts').SearchProvider;
@@ -380,4 +380,52 @@ test('a throwing provider contributes an empty group, not a broken overlay', asy
   assert.equal(isOpen(), true);
   assert.deepEqual(groupLabels(), ['Projects']);
   clearSearchBar();
+});
+
+test('openSpotlight modal works inside tool routes, shows tool guides in zero-query state, and opens Docs in reader', async () => {
+  resetProviders();
+  navigations.length = 0;
+  const docsOpened: string[] = [];
+  spotlightSeams.openDocs = (href) => {
+    docsOpened.push(href);
+    return true;
+  };
+  spotlightSeams.toolGuides = async (toolId) =>
+    toolId === 'card-deck'
+      ? [{ p: 'create/cards', a: 'print', t: 'Card Deck Guide', h: 'Print Bleed & Cut Marks' }]
+      : [];
+
+  location.hash = '#/tool/card-deck';
+  applySearchBarRoute('none', 'tool');
+
+  openSpotlight('');
+  await tick();
+  assert.equal(isOpen(), true);
+  assert.equal(panel()!.classList.contains('spotlight-panel--modal'), true);
+  const modalInput = panel()!.querySelector<HTMLInputElement>('.spotlight-input')!;
+  assert.ok(modalInput);
+  assert.equal(groupLabels()[0], 'Read the guide');
+
+  // Pressing Enter on the first row (the active tool's guide) opens it in the Docs Reader without leaving the tool!
+  modalInput.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  assert.deepEqual(docsOpened, ['#/docs/create/cards?h=print']);
+  assert.deepEqual(navigations, [], 'stayed inside #/tool/card-deck');
+  assert.equal(isOpen(), false);
+
+  // Typing a Docs query inside modal Spotlight also routes Docs hits to the reader window
+  registerProvider({
+    id: 'docs',
+    search: async () => [{ icon: '', title: 'Layers overview', subtitle: 'Design', href: '#/docs/create/design?h=layers', score: 90 }],
+  });
+  docsOpened.length = 0;
+  openSpotlight('la');
+  await settle();
+  assert.equal(isOpen(), true);
+  modalInput.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  assert.deepEqual(docsOpened, ['#/docs/create/design?h=layers']);
+  assert.deepEqual(navigations, []);
+
+  closeSpotlight();
+  location.hash = '';
+  applySearchBarRoute('search', 'gallery');
 });

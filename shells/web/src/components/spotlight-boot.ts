@@ -34,13 +34,21 @@ export function initSpotlightBoot(host: unknown): void {
   // The query that triggered the load, so it is answered rather than swallowed.
   // Last one in wins - a fast typist's keystrokes all land before the chunk does.
   let pending: string | null = null;
+  let pendingModal: string | null = null;
   // The in-flight load, so a second keystroke joins it instead of loading the chunk twice.
   let loading: Promise<void> | null = null;
 
   const load = (): void => {
     if (loading) return;
     loading = spotlightBootSeams.load()
-      .then(m => { m.initSpotlight(host, pending); })
+      .then(m => {
+        m.initSpotlight(host, pending);
+        if (pendingModal !== null && typeof m.openSpotlight === 'function') {
+          const q = pendingModal;
+          pendingModal = null;
+          m.openSpotlight(q);
+        }
+      })
       .catch(err => {
         console.warn('[spotlight] overlay failed to load', err);
         loading = null;                     // let the next keystroke retry
@@ -53,6 +61,7 @@ export function initSpotlightBoot(host: unknown): void {
     // Nothing is open while the shim is still the hook, so there is nothing to
     // dismiss; once the overlay registers, its own onRouteChanged takes over.
     onRouteChanged() { /* no-op by construction */ },
+    openModal(initialQuery) { pendingModal = initialQuery ?? ''; load(); },
   };
   registerSpotlightHook(shim, { listboxId: SPOTLIGHT_LISTBOX_ID });
 }

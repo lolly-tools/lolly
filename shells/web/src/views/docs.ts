@@ -51,6 +51,7 @@ import { enhanceDocsContents } from '../lib/docs-contents.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { contentsRailHtml, pageBarHtml, hasContents, type ContentsHeading } from '../../../../packages/docs-render/src/contents.ts';
 import { viewTopbarHtml, mountViewTopbar } from '../components/view-topbar.ts';
+import { openDocsWindow } from '../components/docs-window.ts';
 import { mountHomeFab } from '../components/home-fab.ts';
 import { hydrateDocsTryIt } from '../lib/docs-tryit.ts';
 import { icon } from '../lib/icons.ts';
@@ -161,6 +162,7 @@ export async function mountDocs(
     // hide-previews toggle had before it earned a profile field; migrate it the same
     // way if it sticks. The landing gets no toggle: it is already full-bleed.
     const WIDE_KEY = 'lolly-docs-wide';
+    const setBtnGlyph = (btn: HTMLElement, glyph: string): void => { btn.innerHTML = glyph; };
     const readerEl = viewEl.querySelector<HTMLElement>('[data-reader]');
     const wideBtn = document.createElement('button');
     wideBtn.type = 'button';
@@ -169,7 +171,7 @@ export async function mountDocs(
     wideBtn.className = 'filter-fab docs-wide-fab';
     wideBtn.setAttribute('aria-label', t('Use the full window width'));
     wideBtn.title = t('Use the full window width');
-    wideBtn.innerHTML = icon('full-width');
+    setBtnGlyph(wideBtn, icon('full-width'));
     const applyWide = (on: boolean): void => {
       readerEl?.classList.toggle('docs-reader--wide', on);
       wideBtn.setAttribute('aria-pressed', String(on));
@@ -180,7 +182,19 @@ export async function mountDocs(
       applyWide(on);
       try { localStorage.setItem(WIDE_KEY, on ? '1' : '0'); } catch { /* private mode */ }
     });
-    viewEl.querySelector('.gallery-topright')?.prepend(wideBtn);
+    const popBtn = document.createElement('button');
+    popBtn.type = 'button';
+    popBtn.className = 'filter-fab docs-pop-fab';
+    popBtn.setAttribute('aria-label', t('Open in reader window'));
+    popBtn.title = t('Open in reader window');
+    setBtnGlyph(popBtn, icon('collapse'));
+    popBtn.addEventListener('click', () => {
+      const h = new URLSearchParams(globalThis.location?.hash.split('?')[1] ?? params).get('h');
+      if (openDocsWindow({ slug, heading: h || null, lang })) {
+        globalThis.location.hash = origin?.href ?? '#/';
+      }
+    });
+    viewEl.querySelector('.gallery-topright')?.prepend(popBtn, wideBtn);
   }
 
   const contentEl = viewEl.querySelector<HTMLElement>('[data-content]')!;

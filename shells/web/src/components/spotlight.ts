@@ -1,65 +1,64 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * The spotlight overlay (plans/99 M2) - grouped cross-domain search results in
- * a panel above the persistent bottom bar. Typing in the bar (or the ⌘/⌃Space
- * chord) surfaces hits from every registered provider (lib/search/registry.ts),
- * grouped in fixed presentation order; the view behind keeps live-filtering on
- * the live-adapt routes and stays untouched on the overlay-only ones (section 2a).
+ * App-wide Spotlight / Alfred search & command palette + mobile bottom-bar results.
  *
- * Anatomy and the rules that shaped it:
- *  - BODY-MOUNTED, never a child of the footer: `.gallery-footer` has a
- *    backdrop-filter, which makes it the containing block for fixed
- *    descendants (the repo's fixed-popover trap - same reason body-popover.ts
- *    exists). Positioned above the footer from its live height plus the same
- *    --vv-bottom inset the footer itself rides (pinch-zoom pan, soft
- *    keyboard), recomputed on open and on window/visualViewport changes.
- *  - Focus STAYS in the bar's field the whole time - the panel is never
- *    focused. ARIA combobox pattern (lifted from pro/index.ts's template
- *    picker): the field carries role=combobox/aria-expanded and points its
- *    aria-activedescendant at the active row; pointerdown on the panel is
- *    preventDefault'ed so a click can't steal focus before it activates.
- *  - Hits NAVIGATE, never mutate (plans/99 principle 3). Activation goes
- *    through an injectable seam (spotlightSeams) because jsdom's
- *    location.assign throws; ⌘/Ctrl opens a new tab, matching the jelly nav
- *    handler's modifier convention. Rows carry data-sfx="navigate" so the
- *    app-wide delegated cue layer (lib/sfx.ts) sounds a click activation like
- *    any footer link.
- *  - Own-domain lead (section 2a): the current route's group is HOISTED to the top of
- *    the panel with the larger cap and BRAND-HIGHLIGHTED, so the view you're on
- *    is always discoverable in the overlay even when the panel overlaps the
- *    live-filtered cards behind it; routes with no domain show every group at
- *    the standard cap. (Was: live-adapt views omitted their own group and leaned
- *    on the cards behind - which the panel can occlude.)
- *  - Providers load LAZILY (a dynamic import in initSpotlight): the provider
- *    modules pull in per-view haystack code that has no business in the boot
- *    chunk main.ts pays for - same reason the views themselves lazy-load.
+ * Operates in two postures over one body-mounted `.spotlight-panel` singleton:
+ *  1. Modal Spotlight palette (`.spotlight-panel--modal`): summoned from any view
+ *     or active tool/editor via `⌘K` / `Ctrl+K`, `⌃Space` / `⌘Space`, or the desktop
+ *     top-bar Search icon (`[data-spotlight-open]`). Owns its own combobox `<input>`,
+ *     shows contextual quick links (including the active tool's guide) before typing,
+ *     live-filters browse grids behind when applicable, and opens Documentation hits
+ *     in the floating/dockable Docs Reader window so editing sessions stay intact.
+ *  2. Tethered bottom-bar listbox: on narrow mobile browse views (`<= 640px`), where
+ *     `footer.gallery-footer` remains at the bottom of the screen, typing in `.gallery-search`
+ *     anchors the grouped listbox directly above the bottom bar.
  */
 import { t, tn } from '../i18n.ts';
-import { escape, safeHref } from '../utils.ts';
-import { fold, tokenize } from '../lib/search/match.ts';
+import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
+import { closeButton } from '../lib/close-button.ts';
+import { icon } from '../lib/icons.ts';
+import { fold, SEARCH_DEBOUNCE_MS, tokenize } from '../lib/search/match.ts';
 import {
-  GROUP_ORDER, GROUP_LABELS, GROUP_SEE_ALL, GROUP_CAP, OWN_GROUP_CAP,
-  MIN_QUERY_LENGTH, ROUTE_DOMAIN, searchProviders,
-  type SearchGroupId, type SearchHit, type SearchProvider,
+  GROUP_CAP,
+  GROUP_LABELS,
+  GROUP_ORDER,
+  GROUP_SEE_ALL,
+  MIN_QUERY_LENGTH,
+  OWN_GROUP_CAP,
+  ROUTE_DOMAIN,
+  searchProviders,
+  type SearchGroupId,
+  type SearchHit,
+  type SearchProvider,
 } from '../lib/search/registry.ts';
 import {
-  registerSpotlightHook, setSearchBarExpanded, currentSearchRoute, SPOTLIGHT_LISTBOX_ID,
+  toolGuideHref,
+  toolGuideLabel,
+  toolGuideRows,
+  type ToolGuideRow,
+} from '../lib/tool-guides.ts';
+import { computeViewportInsets } from '../lib/viewport-insets.ts';
+import { escape, safeHref } from '../utils.ts';
+import { docsWindowSeams, openDocsWindow, parseDocsAppHref } from './docs-window.ts';
+import {
+  currentSearchRoute,
+  driveSearchBarFromModal,
+  getSearchBarPlaceholder,
+  getSearchBarValue,
+  registerSpotlightHook,
+  setSearchBarExpanded,
+  SPOTLIGHT_LISTBOX_ID,
   type SpotlightHook,
 } from './search-bar.ts';
-import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
-import { computeViewportInsets } from '../lib/viewport-insets.ts';
 
 const LISTBOX_ID = SPOTLIGHT_LISTBOX_ID;
 
 /**
- * Injectable seams - module-level and mutable ON PURPOSE (the registry's
- * resetProviders() convention): jsdom's location.assign throws, window.open is
- * inert there, and the provider modules land from a separate lazy chunk, so
- * spotlight.test.ts swaps all three.
+ * Injectable seams - module-level and mutable on purpose so unit tests can stub
+ * navigation, tab opening, provider loading, and floating Docs Reader handoff.
  */
 export const spotlightSeams = {
-  /** In-app hashes set location.hash; docs pages ('/info/…') are real
-   *  navigations, so they go through location.assign. */
+  /** In-app hashes set location.hash; docs pages ('/info/…') use location.assign. */
   navigate(href: string): void {
     if (href.startsWith('/info')) location.assign(href);
     else location.hash = href;
@@ -67,74 +66,210 @@ export const spotlightSeams = {
   openTab(href: string): void {
     window.open(href, '_blank', 'noopener');
   },
-  /** The default provider set, loaded lazily (see the module doc). */
+  /** Open a `#/docs/...` hit in the floating Docs Reader on desktop (`true` if handled). */
+  openDocs(href: string): boolean {
+    return openDocsWindow(href);
+  },
+  /** Look up contextual guide rows for an active tool id. */
+  toolGuides(toolId: string): Promise<readonly ToolGuideRow[]> {
+    return toolGuideRows(toolId);
+  },
+  /** The default provider set, loaded lazily. */
   loadProviders(host: unknown): Promise<void> {
     return import('../lib/search/providers/index.ts').then((m) => m.registerDefaultProviders(host));
   },
 };
 
 let inited = false;
+let backdropEl: HTMLElement | null = null;
 let panelEl: HTMLElement | null = null;
+let headEl: HTMLElement | null = null;
+let modalInputEl: HTMLInputElement | null = null;
+let modalClearBtn: HTMLButtonElement | null = null;
+let footEl: HTMLElement | null = null;
 let isOpen = false;
+let modalMode = false;
 let activeIndex = -1;
-// Monotonic query id - a resolution for a superseded query (or one arriving
-// after close bumped the id) is discarded, so a slow provider can never paint
-// stale rows over fresh ones.
 let queryId = 0;
-// The last raw text the bar handed us - replayed once when the lazily-loaded
-// provider chunk lands, so an early query can't strand a false "No matches".
 let lastRaw: string | null = null;
+let modalDebounce: ReturnType<typeof setTimeout> | undefined;
+let returnFocusEl: HTMLElement | null = null;
 
 const listEl = (): HTMLElement | null => panelEl?.querySelector<HTMLElement>('.spotlight-list') ?? null;
 const statusEl = (): HTMLElement | null => panelEl?.querySelector<HTMLElement>('.spotlight-status') ?? null;
 const rowEls = (): HTMLElement[] => (panelEl ? [...panelEl.querySelectorAll<HTMLElement>('.spotlight-opt')] : []);
 
-/** Build the panel scaffold once (DOM API - the only raw-HTML sink in this
- *  module is the result-list render below). */
+function cancelModalDebounce(): void {
+  clearTimeout(modalDebounce);
+  modalDebounce = undefined;
+}
+
+function syncModalClear(): void {
+  if (!modalClearBtn || !modalInputEl) return;
+  modalClearBtn.hidden = !modalInputEl.value;
+}
+
+function setModalExpanded(expanded: boolean, activeDescId: string | null): void {
+  if (!modalInputEl) return;
+  modalInputEl.setAttribute('aria-expanded', String(expanded));
+  if (expanded && activeDescId) modalInputEl.setAttribute('aria-activedescendant', activeDescId);
+  else modalInputEl.removeAttribute('aria-activedescendant');
+}
+
+function makeHintItem(keys: string, label: string): HTMLElement {
+  const wrap = document.createElement('span');
+  wrap.className = 'spotlight-foot-item';
+  const kbd = document.createElement('kbd');
+  kbd.className = 'spotlight-foot-kbd';
+  kbd.textContent = keys;
+  const text = document.createElement('span');
+  text.textContent = label;
+  wrap.append(kbd, text);
+  return wrap;
+}
+
+/** Build the panel scaffold once. */
 function ensurePanel(): HTMLElement {
   if (panelEl) return panelEl;
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'spotlight-backdrop';
+  backdrop.hidden = true;
+  backdrop.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    close({ restoreFocus: true });
+  });
+
   const panel = document.createElement('div');
   panel.className = 'spotlight-panel';
+  panel.setAttribute('data-canvas-keys', 'off');
   panel.hidden = true;
+
+  // Modal search header (shown only in modalMode)
+  const head = document.createElement('div');
+  head.className = 'spotlight-head';
+  head.hidden = true;
+
+  const searchGlyph = document.createElement('span');
+  searchGlyph.className = 'spotlight-head-icon';
+  searchGlyph.setAttribute('aria-hidden', 'true');
+  searchGlyph.innerHTML = icon('search');
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'spotlight-input';
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-expanded', 'false');
+  input.setAttribute('aria-controls', LISTBOX_ID);
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.placeholder = t('Search Lolly…');
+  input.setAttribute('aria-label', t('Search Lolly…'));
+
+  const clear = closeButton({
+    size: 'sm',
+    className: 'spotlight-clear',
+    label: t('Clear search'),
+    attrs: { hidden: true },
+  });
+
+  const escBtn = document.createElement('button');
+  escBtn.type = 'button';
+  escBtn.className = 'spotlight-esc-btn';
+  escBtn.setAttribute('aria-label', t('Close'));
+  escBtn.textContent = 'esc';
+
+  head.append(searchGlyph, input, clear, escBtn);
+
   const list = document.createElement('div');
   list.className = 'spotlight-list';
   list.id = LISTBOX_ID;
   list.setAttribute('role', 'listbox');
   list.setAttribute('aria-label', t('Search results'));
+
+  const foot = document.createElement('div');
+  foot.className = 'spotlight-foot';
+  foot.hidden = true;
+  foot.append(
+    makeHintItem('↑↓', t('Move')),
+    makeHintItem('↵', t('Open')),
+    makeHintItem('esc', t('Close')),
+  );
+
   const status = document.createElement('p');
   status.className = 'spotlight-status visually-hidden';
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
-  panel.append(list, status);
-  // Focus must never leave the field: cancel the focus-moving default of a
-  // press inside the panel (pointer AND the compat mouse event, for browsers
-  // that only honour one).
-  panel.addEventListener('pointerdown', (e) => e.preventDefault());
-  panel.addEventListener('mousedown', (e) => e.preventDefault());
-  panel.addEventListener('click', (e) => {
+
+  panel.append(head, list, foot, status);
+
+  // Keep focus in whichever combobox input owns the session when clicking options.
+  list.addEventListener('pointerdown', (e) => e.preventDefault());
+  list.addEventListener('mousedown', (e) => e.preventDefault());
+  list.addEventListener('click', (e) => {
     const row = (e.target as HTMLElement).closest?.<HTMLElement>('.spotlight-opt');
     if (!row) return;
     e.preventDefault();
     activate(row, e.metaKey || e.ctrlKey);
   });
-  document.body.appendChild(panel);
+
+  input.addEventListener('input', () => {
+    syncModalClear();
+    cancelModalDebounce();
+    modalDebounce = setTimeout(() => {
+      modalDebounce = undefined;
+      const raw = input.value;
+      driveSearchBarFromModal(raw);
+      onQueryChanged(raw);
+    }, SEARCH_DEBOUNCE_MS);
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (onKeydown(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  });
+
+  clear.addEventListener('click', () => {
+    cancelModalDebounce();
+    input.value = '';
+    syncModalClear();
+    driveSearchBarFromModal('');
+    onQueryChanged('');
+    input.focus({ preventScroll: true });
+  });
+
+  escBtn.addEventListener('click', () => {
+    close({ restoreFocus: true });
+  });
+
+  document.body.append(backdrop, panel);
+  backdropEl = backdrop;
   panelEl = panel;
+  headEl = head;
+  modalInputEl = input;
+  modalClearBtn = clear;
+  footEl = foot;
   return panel;
 }
 
-/** Anchor the panel just above the live footer bar (bottom-up, plans/99 section 2d). */
+/** Position the panel: centered upper-third modal on desktop/tools, or above footer on phones. */
 function position(): void {
   const panel = ensurePanel();
+  const vv = window.visualViewport;
+  const viewH = vv ? vv.height : window.innerHeight;
+
+  if (modalMode) {
+    panel.style.bottom = '';
+    const maxH = Math.min(540, Math.max(220, Math.round(viewH - 128)));
+    panel.style.maxHeight = `${maxH}px`;
+    return;
+  }
+
   const footer = document.querySelector<HTMLElement>('footer.gallery-footer');
   const rect = footer && !footer.hidden ? footer.getBoundingClientRect() : null;
-  const vv = window.visualViewport;
-  // The panel is fixed, so its `bottom` resolves against the LAYOUT viewport -
-  // which a soft keyboard (or a pinch-zoom pan) does not move. Lift it by the
-  // same inset the footer rides on --vv-bottom, so the two stay one unit
-  // whether the visible area's bottom edge is the layout edge or a keyboard.
-  // Computed rather than read off the footer's live rect: the visualViewport
-  // resize that brings us here can run before main.ts's rAF has moved the
-  // footer, and then its rect is a frame stale while this number is not.
   const lift = vv ? computeViewportInsets({
     scale: vv.scale,
     innerHeight: window.innerHeight,
@@ -147,22 +282,18 @@ function position(): void {
   }).bottom : 0;
   const bottom = rect ? lift + Math.round(rect.height) + 8 : lift + 16;
   panel.style.bottom = `${bottom}px`;
-  // Never taller than the space above the footer (the CSS max-height caps the
-  // comfortable size; this caps the physical fit on short viewports - and the
-  // visible height, not the layout one, is what a keyboard leaves).
-  const headroom = (vv ? vv.height : window.innerHeight) - (rect ? rect.height : 0) - 32;
+  const headroom = viewH - (rect ? rect.height : 0) - 32;
   panel.style.maxHeight = `${Math.max(160, Math.round(headroom))}px`;
 }
 
 const reposition = (): void => { if (isOpen) position(); };
 
-/** Dismiss on any press outside the panel and outside the footer (the field,
- *  its ✕ and the nav links live there - their own handlers decide). */
 function onOutsidePointerDown(e: Event): void {
   const target = e.target as HTMLElement | null;
   if (!target) return;
   if (panelEl?.contains(target)) return;
-  if (target.closest?.('footer.gallery-footer')) return;
+  if (!modalMode && target.closest?.('footer.gallery-footer')) return;
+  if (target.closest?.('[data-spotlight-open]')) return;
   close();
 }
 
@@ -180,36 +311,55 @@ function removeWhileOpen(): void {
   window.visualViewport?.removeEventListener('scroll', reposition);
 }
 
+function syncModeClasses(): void {
+  if (!panelEl) return;
+  panelEl.classList.toggle('spotlight-panel--modal', modalMode);
+  if (headEl) headEl.hidden = !modalMode;
+  if (footEl) footEl.hidden = !modalMode;
+  if (backdropEl) backdropEl.hidden = !isOpen || !modalMode;
+}
+
 function open(): void {
   const panel = ensurePanel();
+  syncModeClasses();
   position();
   if (isOpen) return;
   isOpen = true;
+  if (backdropEl) backdropEl.hidden = !modalMode;
   panel.hidden = false;
-  // Entry motion is JS-gated on prefersReducedMotion() (OS media query OR the
-  // app's a11y pref - the shared read every JS-driven animation site uses).
   panel.classList.remove('spotlight-anim');
   if (!prefersReducedMotion()) panel.classList.add('spotlight-anim');
   installWhileOpen();
   setSearchBarExpanded(true, null);
+  setModalExpanded(true, null);
 }
 
-function close(): void {
+function close(opts: { restoreFocus?: boolean } = {}): void {
+  cancelModalDebounce();
   if (!isOpen) {
-    // Never opened (or already closed) - still invalidate any in-flight query
-    // so a pending resolution can't open the panel after the fact.
     queryId++;
     return;
   }
+  const wasModal = modalMode;
+  const focusTarget = opts.restoreFocus ? returnFocusEl : null;
+  returnFocusEl = null;
   isOpen = false;
+  modalMode = false;
   activeIndex = -1;
   queryId++;
-  if (panelEl) panelEl.hidden = true;
+  if (panelEl) {
+    panelEl.hidden = true;
+    panelEl.classList.remove('spotlight-panel--modal');
+  }
+  if (backdropEl) backdropEl.hidden = true;
   removeWhileOpen();
   setSearchBarExpanded(false, null);
+  setModalExpanded(false, null);
+  if (wasModal && focusTarget?.isConnected) {
+    try { focusTarget.focus({ preventScroll: true }); } catch { /* detached */ }
+  }
 }
 
-/** Move aria-activedescendant + the active class to `index` (-1 = none). */
 function setActive(index: number): void {
   activeIndex = index;
   const rows = rowEls();
@@ -220,10 +370,9 @@ function setActive(index: number): void {
   const el = index >= 0 ? rows[index] : undefined;
   try { el?.scrollIntoView?.({ block: 'nearest' }); } catch { /* jsdom has no layout */ }
   setSearchBarExpanded(true, el?.id ?? null);
+  setModalExpanded(true, el?.id ?? null);
 }
 
-/** Arrow walk across ALL rows - hits and see-all rows alike - wrapping at both
- *  ends (plans/99 section 2d). */
 function move(delta: 1 | -1): void {
   const rows = rowEls();
   if (!rows.length) return;
@@ -233,7 +382,6 @@ function move(delta: 1 | -1): void {
   setActive(next);
 }
 
-/** Navigate to a row's target and close. All hits navigate, none mutate. */
 function activate(row: HTMLElement, newTab: boolean): void {
   const href = row.dataset.href;
   if (!href) return;
@@ -242,26 +390,29 @@ function activate(row: HTMLElement, newTab: boolean): void {
     close();
     return;
   }
-  // A same-route "See all in Projects" handoff (#/p → #/p?q=) needs no forcing:
-  // the projects route signature carries ?q= (main.ts routeSignature), so the
-  // hash change remounts on its own - and Back out of results mode does too.
+  // Documentation articles open in the floating/dockable Docs Reader window on desktop
+  // so users never lose their active editing session or browse scroll position.
+  const isDocHit = row.dataset.group === 'docs' || parseDocsAppHref(href) !== null;
+  if (isDocHit && spotlightSeams.openDocs(href)) {
+    close();
+    return;
+  }
   spotlightSeams.navigate(href);
   close();
 }
 
-/** One row of the listbox. `hit.icon` is provider-authored icon() markup (the
- *  SearchHit contract); title/subtitle are plain text, escape()d here.
- *  The href is scheme-gated by renderResults() (see navigableHits) - escape()
- *  neutralises quotes, not a `javascript:` scheme, and SearchProvider is an
- *  extension point, so the gate is at the paint boundary, not in the providers. */
 function rowHtml(hit: SearchHit, n: number, gid: SearchGroupId, own: boolean): string {
+  const showReaderBadge = gid === 'docs' && !docsWindowSeams.isMobile();
+  const badge = showReaderBadge
+    ? `<span class="spotlight-opt-badge">${escape(t('Reader'))}</span>`
+    : '';
   // nosemgrep: lolly-href-escape-is-not-scheme-validation - safeHref()-gated in renderResults() before this runs; a hit that fails it is dropped, never painted
   return `<div class="spotlight-opt${own ? ' spotlight-opt--own' : ''}" role="option" id="spotlight-opt-${n}" aria-selected="false" data-group="${gid}" data-href="${escape(hit.href)}" data-sfx="navigate">
     <span class="spotlight-opt-icon" aria-hidden="true">${hit.icon}</span>
     <span class="spotlight-opt-text">
       <span class="spotlight-opt-title">${escape(hit.title)}</span>${hit.subtitle ? `
       <span class="spotlight-opt-sub">${escape(hit.subtitle)}</span>` : ''}
-    </span>
+    </span>${badge}
   </div>`;
 }
 
@@ -273,19 +424,109 @@ function seeAllHtml(gid: SearchGroupId, href: string, n: number): string {
   </div>`;
 }
 
-/** The scheme gate for everything this module paints. A hit's href becomes a
- *  real navigation in activate() (location.assign / window.open), so a
- *  `javascript:` or `data:` target from a provider would be an XSS sink that
- *  escape() cannot see - escaping is not scheme validation (the invariant
- *  .github/opengrep/lolly-rules.yml encodes). Every shipped provider builds its
- *  href from a first-party literal prefix plus encodeURIComponent, so this drops
- *  nothing today; it holds the line for the next provider. */
 function navigableHits(hits: readonly SearchHit[]): SearchHit[] {
   return hits.filter((h) => safeHref(h.href));
 }
 
+function setListMarkup(html: string, countText: string): void {
+  const list = listEl();
+  if (list) list.innerHTML = html;
+  const status = statusEl();
+  if (status) status.textContent = countText;
+}
+
+/** Extract the active tool id when Spotlight is summoned inside `/t/<id>`, `#/tool/<id>`, or `#/pro`. */
+function activeToolIdFromLocation(): string | null {
+  const hash = globalThis.location?.hash ?? '';
+  if (
+    hash === '#/pro' || hash.startsWith('#/pro?') || hash.startsWith('#/pro/') ||
+    hash === '#/design' || hash.startsWith('#/design?') || hash.startsWith('#/design/')
+  ) {
+    return 'design';
+  }
+  const hashMatch = /^#\/(?:tool|t)\/([^/?#]+)/.exec(hash);
+  if (hashMatch?.[1]) {
+    try {
+      return decodeURIComponent(hashMatch[1]);
+    } catch {
+      return hashMatch[1];
+    }
+  }
+  const pathname = globalThis.location?.pathname ?? '';
+  if (pathname === '/design' || pathname.startsWith('/design/')) return 'design';
+  const pathMatch = /^\/t\/([^/?#]+)/.exec(pathname);
+  if (pathMatch?.[1]) {
+    try {
+      return decodeURIComponent(pathMatch[1]);
+    } catch {
+      return pathMatch[1];
+    }
+  }
+  return null;
+}
+
+/** Paint the modal palette's zero-query Quick Jump view (contextual tool guides + core destinations). */
+function renderZeroState(id: number): void {
+  ensurePanel();
+  const quickPlaces: SearchHit[] = [
+    { icon: icon('tool'), title: t('Tools'), subtitle: t('Create with Lolly tools'), href: '#/', score: 10 },
+    { icon: icon('zap'), title: t('Utilities'), subtitle: t('Quick file and media utilities'), href: '#/utilities', score: 9 },
+    { icon: icon('photos'), title: t('Assets'), subtitle: t('Logos, photos, palettes, and templates'), href: '#/assets', score: 8 },
+    { icon: icon('layers'), title: t('Projects'), subtitle: t('Saved sessions and folders'), href: '#/p', score: 7 },
+    { icon: icon('document'), title: t('Documentation'), subtitle: t('Open guides in the reader window'), href: '#/docs/start/quickstart', score: 6 },
+    { icon: icon('aiSpark'), title: t('Ask Lolly'), subtitle: t('Ask a question about any tool or workflow'), href: '#/ask', score: 5 },
+    { icon: icon('sliders'), title: t('Settings'), subtitle: t('Profile, design system, language, and storage'), href: '#/settings', score: 4 },
+  ];
+
+  const paint = (guideRows: readonly ToolGuideRow[]): void => {
+    let html = '';
+    let n = 0;
+    const guideHits = navigableHits(
+      guideRows.slice(0, 4).map((row, idx): SearchHit => {
+        const { title, page } = toolGuideLabel(row);
+        return {
+          icon: icon('document'),
+          title,
+          ...(page ? { subtitle: page } : { subtitle: t('Guide for this tool') }),
+          href: toolGuideHref(row),
+          score: 100 - idx,
+        };
+      }),
+    );
+    if (guideHits.length) {
+      html += `<div class="spotlight-group-label spotlight-group-label--own" role="presentation">${t('Read the guide')}</div>`;
+      for (const hit of guideHits) html += rowHtml(hit, n++, 'docs', true);
+    }
+    html += `<div class="spotlight-group-label" role="presentation">${t('Places')}</div>`;
+    for (const hit of navigableHits(quickPlaces)) {
+      const gid: SearchGroupId = hit.href.startsWith('#/docs/') ? 'docs' : hit.href === '#/ask' ? 'ask' : 'places';
+      html += rowHtml(hit, n++, gid, false);
+    }
+    setListMarkup(html, tn('1 result', '{n} results', { n }));
+    activeIndex = -1;
+    open();
+  };
+
+  paint([]);
+  const toolId = activeToolIdFromLocation();
+  if (toolId) {
+    void spotlightSeams
+      .toolGuides(toolId)
+      .then((rows) => {
+        if (id !== queryId || !isOpen || !modalMode || !rows.length) return;
+        paint(rows);
+      })
+      .catch(() => { /* offline */ });
+  }
+}
+
 /** Paint one settled query's results and open the panel. */
-function renderResults(order: readonly SearchGroupId[], hitsByGroup: ReadonlyMap<SearchGroupId, SearchHit[]>, trimmed: string, ownGroup?: SearchGroupId): void {
+function renderResults(
+  order: readonly SearchGroupId[],
+  hitsByGroup: ReadonlyMap<SearchGroupId, SearchHit[]>,
+  trimmed: string,
+  ownGroup?: SearchGroupId,
+): void {
   ensurePanel();
   let html = '';
   let n = 0;
@@ -293,7 +534,7 @@ function renderResults(order: readonly SearchGroupId[], hitsByGroup: ReadonlyMap
   for (const gid of order) {
     const hits = navigableHits(hitsByGroup.get(gid) ?? []);
     if (!hits.length) continue;
-    const own = gid === ownGroup; // the current view's group - leads, brand-highlighted (section 2a)
+    const own = gid === ownGroup;
     total += hits.length;
     html += `<div class="spotlight-group-label${own ? ' spotlight-group-label--own' : ''}" role="presentation">${t(GROUP_LABELS[gid])}</div>`;
     for (const hit of hits) html += rowHtml(hit, n++, gid, own);
@@ -302,17 +543,11 @@ function renderResults(order: readonly SearchGroupId[], hitsByGroup: ReadonlyMap
     if (seeAllHref && safeHref(seeAllHref)) html += seeAllHtml(gid, seeAllHref, n++);
   }
   if (!total) html = `<div class="spotlight-empty">${t('No matches for “{q}”', { q: trimmed })}</div>`;
-  const list = listEl();
-  // The module's one raw-HTML sink: every interpolation above is escape()d
-  // (hrefs, titles, subtitles), a t() literal, a NUMBER (the row ids), or
-  // provider-authored icon() markup per the SearchHit contract. Hrefs clear
-  // safeHref() as well - escape()ing one is not scheme validation.
-  if (list) list.innerHTML = html;
-  const status = statusEl();
-  if (status) status.textContent = tn('1 result', '{n} results', { n: total });
+  setListMarkup(html, tn('1 result', '{n} results', { n: total }));
   activeIndex = -1;
   open();
   setSearchBarExpanded(true, null);
+  setModalExpanded(true, null);
 }
 
 /** The debounced query path (also the chord's and a clear's entry point). */
@@ -320,16 +555,15 @@ function onQueryChanged(raw: string): void {
   lastRaw = raw;
   const trimmed = raw.trim();
   if (fold(trimmed).length < MIN_QUERY_LENGTH) {
+    if (modalMode && isOpen) {
+      renderZeroState(++queryId);
+      return;
+    }
     close();
     return;
   }
   const tokens = tokenize(trimmed);
   const own = ROUTE_DOMAIN[currentSearchRoute()];
-  // section 2a: the current view's own group LEADS the panel - hoisted first with the
-  // larger cap and brand-highlighted (renderResults marks it) - so its results
-  // stay discoverable in the overlay even when the panel occludes the
-  // live-filtered cards behind it. Applies to both tiers now; a live view still
-  // filters its cards behind, an overlay one doesn't.
   let order: SearchGroupId[] = [...GROUP_ORDER];
   if (own) order = [own.group, ...order.filter((g) => g !== own.group)];
   const capFor = (gid: SearchGroupId): number =>
@@ -339,14 +573,13 @@ function onQueryChanged(raw: string): void {
   const settle = async (p: SearchProvider): Promise<[SearchGroupId, SearchHit[]]> => {
     try {
       const hits = await p.search(tokens, capFor(p.id));
-      // Defensive: cap and order even if a provider ignores its limit.
       return [p.id, [...hits].sort((a, b) => b.score - a.score).slice(0, capFor(p.id))];
     } catch {
       return [p.id, []];
     }
   };
   void Promise.all(provs.map(settle)).then((pairs) => {
-    if (id !== queryId) return; // superseded (or closed) - discard, never paint
+    if (id !== queryId) return;
     renderResults(order, new Map(pairs), trimmed, own?.group);
   });
 }
@@ -359,28 +592,61 @@ function onKeydown(e: KeyboardEvent): boolean {
     const rows = rowEls();
     const row = rows[activeIndex >= 0 ? activeIndex : 0];
     if (row) activate(row, e.metaKey || e.ctrlKey);
-    // Consumed even with no rows (the empty state): Enter aimed at an open
-    // overlay must not leak into the view behind it.
     return true;
   }
-  if (e.key === 'Escape') { close(); return true; }
+  if (e.key === 'Escape') { close({ restoreFocus: true }); return true; }
   return false;
+}
+
+/** Open (or toggle closed) the centered Spotlight / Alfred modal palette. */
+export function openSpotlight(initialQuery?: string): void {
+  ensurePanel();
+  if (isOpen && modalMode) {
+    if (document.activeElement === modalInputEl) {
+      close({ restoreFocus: true });
+      return;
+    }
+    modalInputEl?.focus({ preventScroll: true });
+    modalInputEl?.select();
+    return;
+  }
+
+  const active = document.activeElement as HTMLElement | null;
+  returnFocusEl = active && typeof active.focus === 'function' && !panelEl?.contains(active) ? active : null;
+  modalMode = true;
+  const placeholder = getSearchBarPlaceholder();
+  const seed = initialQuery !== undefined ? initialQuery : getSearchBarValue();
+  if (modalInputEl) {
+    modalInputEl.placeholder = placeholder;
+    modalInputEl.setAttribute('aria-label', placeholder);
+    modalInputEl.value = seed;
+  }
+  syncModalClear();
+  open();
+  if (fold(seed.trim()).length >= MIN_QUERY_LENGTH) {
+    onQueryChanged(seed);
+  } else {
+    renderZeroState(++queryId);
+  }
+  modalInputEl?.focus({ preventScroll: true });
+  modalInputEl?.select();
+}
+
+export function closeSpotlight(): void {
+  close({ restoreFocus: true });
+}
+
+export function isSpotlightOpen(): boolean {
+  return isOpen;
 }
 
 const hook: SpotlightHook = {
   onQueryChanged,
   onKeydown,
   onRouteChanged: () => close(),
+  openModal: openSpotlight,
 };
 
-/**
- * Boot the overlay: hook into the bar (replacing the boot shim's registration,
- * last-wins) and load the default provider set lazily. Reached through
- * components/spotlight-boot.ts, which owns the shim and hands back whatever the
- * user typed while this module was in flight as `pending` - re-run here so a
- * query is answered rather than swallowed, the same repair the provider race
- * below already makes.
- */
 export function initSpotlight(host: unknown, pending?: string | null): void {
   if (inited) return;
   inited = true;
@@ -389,10 +655,6 @@ export function initSpotlight(host: unknown, pending?: string | null): void {
   void Promise.resolve()
     .then(() => spotlightSeams.loadProviders(host))
     .then(() => {
-      // A query typed while the provider chunk was still in flight ran against
-      // an empty registry and painted a definitive "No matches". Re-run it now
-      // the providers exist; onQueryChanged's id bump discards it if a newer
-      // keystroke got there first, and a since-cleared field just closes again.
       if (lastRaw !== null) onQueryChanged(lastRaw);
     })
     .catch((err) => console.warn('[spotlight] providers failed to load', err));

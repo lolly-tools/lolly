@@ -47,7 +47,7 @@ function panel(id: string): HTMLElement {
   return el;
 }
 function reset(): void {
-  for (const id of ['zoom', 'people', 'neuro', 'inspector', 'export', 'share', 'comments', 'transcript'] as const) ED.releaseDock(id);
+  for (const id of ['zoom', 'people', 'neuro', 'docs', 'inspector', 'export', 'share', 'comments', 'transcript'] as const) ED.releaseDock(id);
   document.querySelector('.edge-dock-drop')?.remove();
   document.documentElement.dir = '';
   mobile = false;

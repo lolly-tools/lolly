@@ -318,7 +318,7 @@
 
 /* A compact header keeps the document name, Undo, Redo, Export and the profile queue reachable. */
 .design-topbar[data-density="phone"] { gap: 2px; padding-left: max(4px, var(--safe-left)); padding-right: max(4px, var(--safe-right)); }
-.design-topbar[data-density="phone"] :is(.chrome-topleft, [data-topbar="file"], .dtb-intent, .dtb-split) { display: none; }
+.design-topbar[data-density="phone"] :is(.chrome-topleft, [data-topbar="file"], .dtb-intent, .dtb-split, .dtb-search) { display: none; }
 .design-topbar[data-density="phone"] .dtb-name { flex: 1 1 90px; min-width: 90px; width: 0; min-height: 44px; padding-inline: 4px; box-sizing: border-box; }
 .design-topbar[data-density="phone"] .dtb-right { flex: none; gap: 2px; }
 .design-topbar[data-density="phone"] .dtb-btn { flex: none; width: 44px; height: 44px; padding: 0; }

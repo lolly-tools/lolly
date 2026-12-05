@@ -926,7 +926,13 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // line - t() escapes its params, so the query text is covered), a NUMBER
   // (the option ids), or provider-authored lib/icons icon() markup per the
   // SearchHit contract; the panel scaffold itself is built with DOM APIs.
-  'components/spotlight.ts': 1,
+  // The spotlight overlay's two sinks: the search icon in its modal header
+  // (trusted registry icon()) and renderResults' listbox markup (all dynamic text
+  // escaped and hrefs safeHref-gated).
+  'components/spotlight.ts': 2,
+  // The floating/dockable Docs Reader window's two sinks: fixed registry icons on
+  // header buttons and panelGripsHtml() resize handles; all prose and labels use DOM APIs.
+  'components/docs-window.ts': 2,
   'components/theme-toggle.ts': 1,
   // The guide dialog's track panel, re-rendered on a tab switch. Its only
   // interpolations come from inlineMarkup(), which escape()s the manifest string

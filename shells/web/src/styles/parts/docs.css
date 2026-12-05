@@ -98,7 +98,7 @@
  * flex row; here it hugs the right, level with the back pill opposite, and the pill's
  * label gives way with an ellipsis so the three never collide. */
 @media (max-width: 640px) {
-  .docs-wide-fab { display: none; }
+  .docs-wide-fab, .docs-pop-fab { display: none; }
   .docs-view .gallery-topbar {
     justify-content: flex-end;
     top: calc(var(--chrome-top) + var(--vv-top, 0px));

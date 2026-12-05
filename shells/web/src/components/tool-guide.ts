@@ -32,6 +32,7 @@ import { jellyActive } from '../lib/jelly.ts';
 import { captureNeutralPinned } from '../lib/capture-neutral.ts';
 import { viewingAs } from '../org/view-as.ts';
 import { toolGuideHref, toolGuideLabel, type ToolGuideRow } from '../lib/tool-guides.ts';
+import { openDocsWindow } from './docs-window.ts';
 import { mountModal } from './modal.ts';
 
 /** Tools whose guide has been auto-opened on this device, joined by `,`. */
@@ -119,14 +120,19 @@ export function showToolGuide(manifest: GuideManifest, docs: readonly ToolGuideR
     initialFocus: el => el.querySelector<HTMLElement>('.tool-guide-done'),
   });
   const dialog = modal.el;
-  // A docs row REPLACES the history entry this dialog pushed for Back to close it, so the
-  // reader sits where the tool did and one Back returns to the tool (lib/overlay-back.ts:
-  // the route change tears the dialog down without popping that entry).
+  // On desktop, open in the floating/dockable Docs Reader window so the user stays
+  // inside their active tool session. On phones (<= 640px), replace the dialog's
+  // Back entry so one Back returns to the tool.
   dialog.querySelectorAll<HTMLAnchorElement>('.tool-guide-doc').forEach(link => {
     link.addEventListener('click', (e: MouseEvent) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      location.replace(link.getAttribute('href') ?? '#/');
+      const href = link.getAttribute('href') ?? '#/';
+      if (openDocsWindow(href)) {
+        modal.close();
+        return;
+      }
+      location.replace(href);
     });
   });
   const panel  = dialog.querySelector<HTMLElement>('.tool-guide-panel');

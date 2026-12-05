@@ -353,6 +353,16 @@ body:has(> .view-fade) .gallery-footer[data-persist-over-fade] {
    so it beats projects.css's later .view-toggle { display: inline-flex; } in @layer chrome. */
 footer.gallery-footer .gallery-footer-views { display: none; }
 
+/* Desktop (> 640px): search lives in the top-right Search icon + Spotlight palette,
+   leaving the bottom of browse views completely clear while keeping the mobile bar intact. */
+@media (min-width: 641px) {
+  #app > footer.gallery-footer,
+  body > footer.gallery-footer { display: none; }
+  .app-view.has-search-footer { padding-bottom: 0; }
+  .privacy-notice { bottom: var(--vv-bottom, 0px); }
+  .app-view.gallery-view.has-privacy-notice { padding-bottom: calc(3.5rem + var(--safe-bottom)); }
+}
+
 /* Phones (<= 640px): one neat bottom row with the 4 browse view buttons side by side
    next to a compact Search pill. Open, Settings, Verify and Docs live in the
    top-right Lolly/profile menu. Focusing Search (or typing a query) expands the field

@@ -203,6 +203,7 @@ test('registerSpotlightHook upgrades the field to an ARIA combobox', () => {
     onQueryChanged: (raw) => hookLog.push(`q:${raw}`),
     onKeydown: (e) => { hookLog.push(`k:${e.key}`); return consumeKeys; },
     onRouteChanged: (name, mode) => hookLog.push(`r:${name}:${mode}`),
+    openModal: (seed) => hookLog.push(`m:${seed ?? ''}`),
   }, { listboxId: 'test-listbox' });
   assert.equal(input().getAttribute('role'), 'combobox');
   assert.equal(input().getAttribute('aria-autocomplete'), 'list');
@@ -242,38 +243,51 @@ test('route transitions reach the hook', () => {
   assert.deepEqual(hookLog, ['r:tool:none', 'r:projects:search']);
 });
 
-test('the chord (⌃Space or ⌘Space) focuses the field and pings the hook, only in search mode', () => {
+test('the summon chords (⌘K, Ctrl+K, ⌃Space, ⌘Space) summon Spotlight across browse AND tool routes', () => {
   const release = claimSearchBar({ placeholder: 'T…', value: 'qr' });
-  const chord = (init: KeyboardEventInit) => {
+  const spaceChord = (init: KeyboardEventInit) => {
     const e = new dom.window.KeyboardEvent('keydown', { code: 'Space', bubbles: true, cancelable: true, ...init });
     document.dispatchEvent(e);
     return e;
   };
+  const kChord = (init: KeyboardEventInit) => {
+    const e = new dom.window.KeyboardEvent('keydown', { key: 'k', code: 'KeyK', bubbles: true, cancelable: true, ...init });
+    document.dispatchEvent(e);
+    return e;
+  };
   input().blur();
+
+  // Editing/tool route ('none'): both ⌘K and ⌃Space summon the Spotlight modal!
+  applySearchBarRoute('none', 'tool');
   hookLog.length = 0;
-  applySearchBarRoute('none', 'tool'); // editing route: the bar is hidden, the chord is inert
+  const toolK = kChord({ metaKey: true });
+  assert.equal(toolK.defaultPrevented, true);
+  assert.deepEqual(hookLog, ['m:qr']);
+
   hookLog.length = 0;
-  const inert = chord({ ctrlKey: true });
-  assert.equal(inert.defaultPrevented, false); // never preventDefault when not handling
-  assert.notEqual(document.activeElement, input());
-  assert.deepEqual(hookLog, []);
+  const toolSpace = spaceChord({ ctrlKey: true });
+  assert.equal(toolSpace.defaultPrevented, true);
+  assert.deepEqual(hookLog, ['m:qr']);
+
+  // Browse route ('search') on desktop: summons Spotlight modal with current value.
   applySearchBarRoute('search', 'gallery');
   hookLog.length = 0;
-  const handled = chord({ ctrlKey: true });
+  const handled = spaceChord({ ctrlKey: true });
   assert.equal(handled.defaultPrevented, true);
-  assert.equal(document.activeElement, input());
-  assert.deepEqual(hookLog, ['q:qr']); // current text handed over so the overlay can open
-  // ⌘Space is bound too (silently - the chip never advertises it).
-  input().blur();
+  assert.deepEqual(hookLog, ['m:qr']);
+
+  // ⌘Space and Ctrl+K are bound too.
   hookLog.length = 0;
-  chord({ metaKey: true });
-  assert.equal(document.activeElement, input());
-  assert.deepEqual(hookLog, ['q:qr']);
-  // Modifier soup is not the chord: never stolen from the page.
-  input().blur();
+  spaceChord({ metaKey: true });
+  kChord({ ctrlKey: true });
+  assert.deepEqual(hookLog, ['m:qr', 'm:qr']);
+
+  // Modifier soup (e.g. Shift+Ctrl+Space or Ctrl+Meta+Space emoji viewer) is never stolen.
   hookLog.length = 0;
-  const shifted = chord({ ctrlKey: true, shiftKey: true });
+  const shifted = spaceChord({ ctrlKey: true, shiftKey: true });
+  const both = spaceChord({ ctrlKey: true, metaKey: true });
   assert.equal(shifted.defaultPrevented, false);
+  assert.equal(both.defaultPrevented, false);
   assert.deepEqual(hookLog, []);
   release();
 });
