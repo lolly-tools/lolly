@@ -124,3 +124,26 @@ test('Escape with a panel open inside the tip\'s element reaches the panel, and 
     assert.equal(f.tip(), null);
   } finally { f.close(); }
 });
+
+test('clicking inside a tip-boundary panel suppresses stationary pointerover after close until the pointer moves', () => {
+  const f = panelFixture();
+  try {
+    const pick = f.doc.getElementById('pick')!;
+    const open = f.doc.getElementById('open')!;
+    const down = new f.dom.window.Event('pointerdown', { bubbles: true });
+    Object.assign(down, { pointerType: 'mouse', isPrimary: true, clientX: 48, clientY: 96 });
+    pick.dispatchEvent(down);
+    f.panel.hidden = true;
+    const staleOver = new f.dom.window.Event('pointerover', { bubbles: true });
+    Object.assign(staleOver, { pointerType: 'mouse', clientX: 48, clientY: 96 });
+    open.dispatchEvent(staleOver);
+    assert.equal(f.tip(), null, 'stationary re-hit-test at the clicked spot stays quiet');
+    const move = new f.dom.window.Event('pointermove', { bubbles: true });
+    Object.assign(move, { pointerType: 'mouse', clientX: 60, clientY: 96 });
+    open.dispatchEvent(move);
+    const freshOver = new f.dom.window.Event('pointerover', { bubbles: true });
+    Object.assign(freshOver, { pointerType: 'mouse', clientX: 60, clientY: 96 });
+    open.dispatchEvent(freshOver);
+    assert.equal(f.tip(), 'Artboard fill', 'moving the pointer restores hover tips');
+  } finally { f.close(); }
+});

@@ -71,7 +71,7 @@
   "render": {
     "sectionIcons": {
       "Style": "paintbrush",
-      "Artwork": "sparkles",
+      "Artwork": "sparkle",
       "Print": "crop",
       "Motion": "animate",
       "Treatment": "palette"

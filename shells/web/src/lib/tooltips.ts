@@ -14,6 +14,7 @@ export function mountTooltips(doc: Document = document): () => void {
   let held: HTMLElement | undefined;
   let pending: { target: HTMLElement; id: number; x: number; y: number } | undefined;
   let touchUntil = 0;
+  let suppressedPoint: { x: number; y: number } | undefined;
   const listeners: Array<() => void> = [];
   const listen = (node: EventTarget, name: string, handler: EventListener, capture = false): void => {
     node.addEventListener(name, handler, capture); listeners.push(() => node.removeEventListener(name, handler, capture));
@@ -61,6 +62,7 @@ export function mountTooltips(doc: Document = document): () => void {
   listen(doc, 'pointerover', event => {
     const e = event as PointerEvent;
     if (e.pointerType === 'touch' || Date.now() < touchUntil) return;
+    if (suppressedPoint && Number.isFinite(e.clientX) && Math.hypot(e.clientX - suppressedPoint.x, e.clientY - suppressedPoint.y) <= 2) return;
     const element = trigger(e.target); if (element && element !== target) show(element);
     else if (target && panelInside(e.target, target)) hide();
   });
@@ -74,6 +76,11 @@ export function mountTooltips(doc: Document = document): () => void {
     const e = event as PointerEvent;
     const wasPending = !!pending;
     dismiss(); held = undefined;
+    if (e.pointerType === 'touch' || (e.target instanceof win.Element && !!e.target.closest(PANEL))) {
+      suppressedPoint = { x: e.clientX, y: e.clientY };
+    } else {
+      suppressedPoint = undefined;
+    }
     if (e.pointerType !== 'touch') return;
     touchUntil = Date.now() + 1000;
     const element = trigger(e.target);
@@ -83,6 +90,7 @@ export function mountTooltips(doc: Document = document): () => void {
   }, true);
   listen(doc, 'pointermove', event => {
     const e = event as PointerEvent;
+    if (e.pointerType !== 'touch' && suppressedPoint && Number.isFinite(e.clientX) && Math.hypot(e.clientX - suppressedPoint.x, e.clientY - suppressedPoint.y) > 2) suppressedPoint = undefined;
     if (pending && Math.hypot(e.clientX - pending.x, e.clientY - pending.y) > 9) dismiss();
   }, true);
   listen(doc, 'pointerup', event => {

@@ -176,7 +176,10 @@ test('phone inspector preserves P3 through undo and reload, and Escape dismisses
     assert.equal(await page.locator('.design-phone-panel[data-snap="half"]').count(), 1, 'the panel stays open');
     // A pending inspector paint can replace the trigger after locator resolution.
     // Read the live trigger and focus together, after that paint settles.
-    await page.waitForFunction(() => document.querySelector('[data-color-field="fc-insp-fg"] .color-trigger') === document.activeElement);
+    await page.waitForFunction(() => {
+      const f = document.querySelector<HTMLElement>('[data-color-field="fc-insp-fg"]');
+      return f?.dataset.colorCanon === 'color(display-p3 1 0 0)' && f.querySelector('.color-trigger') === document.activeElement;
+    });
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.design-phone-panel[data-snap="peek"]').count(), 1, 'the second Escape folds the panel');
     assert.deepEqual(await selection(page), ['headline']);

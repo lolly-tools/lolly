@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import { loadTool } from '../engine/src/loader.ts';
 import { createRuntime, inRealmHookExecutor } from '../engine/src/runtime.ts';
-import { createTokenSet } from '../engine/src/tokens.ts';
 import { createCliBridge } from '../shells/cli/src/bridge.ts';
 import { readFileSync } from 'node:fs';
 
