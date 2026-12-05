@@ -367,7 +367,7 @@ export const openBulk = (tview: ToolViewCtx): void => {
     canSave
       ? async () => {
       const actionsApi = tview.actionsApi as NonNullable<ToolViewCtx['actionsApi']>;
-          if (await actionsApi!.save!()) go();
+          if (await actionsApi!.save!(null, { leaving: true })) go();
         }
       : null,
     () => { void leaveWithoutSaving(tview, go); },
@@ -401,7 +401,7 @@ export function backPillIntercept(tview: ToolViewCtx, go: () => void): boolean {
     canSave
       ? async () => {
       const actionsApi = tview.actionsApi as NonNullable<ToolViewCtx['actionsApi']>;
-          if (await actionsApi!.save!()) navigateTo(tview.fromFolder ? tview.returnTo : '/#/p');
+          if (await actionsApi!.save!(null, { leaving: true })) navigateTo(tview.fromFolder ? tview.returnTo : '/#/p');
         }
       : null,
     () => { void leaveWithoutSaving(tview, go); },

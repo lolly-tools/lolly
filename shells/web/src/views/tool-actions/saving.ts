@@ -86,9 +86,12 @@ async function saveInScope(ta: ActionsCtx, btn: HTMLButtonElement, pending: Prom
 // leave prompt all arrive here); `device` saves on this device whatever the scope,
 // for the scope's own "Save a copy on this device" and "Make a copy", and settles the
 // button itself because no caller is waiting to.
+/** How long Save & leave waits for the saved picture before it leaves without one. */
+export const LEAVE_WAITS_FOR_PICTURE_MS = 4000;
+
 export async function performSave(ta: ActionsCtx, 
   saveBtnEl?: HTMLElement | null,
-  opts?: { folderId?: string | null; device?: boolean }
+  opts?: { folderId?: string | null; device?: boolean; leaving?: boolean }
 ): Promise<boolean> {
   const { canvasEl, el, exportUnscaled, host, manifest, runtime } = ta;
   // Either the native <button> or its jelly-mode <jelly-button> stand-in -
@@ -147,6 +150,11 @@ export async function performSave(ta: ActionsCtx,
       });
     // Keep the studio mounted until its preview is attached before Save leaves for Projects.
     if (manifest.id === '3d-studio') await thumbnail;
+    // Save & leave closes the tool as soon as this returns, and the picture is drawn
+    // from the canvas the tool is about to take away: a capture still running then
+    // comes back empty and the Projects tile stays blank. The record is already
+    // written, so wait a bounded moment for the picture and then leave either way.
+    else if (opts?.leaving) await Promise.race([thumbnail, new Promise<void>((resolve) => setTimeout(resolve, LEAVE_WAITS_FOR_PICTURE_MS))]);
     // Remember the slot so the next save updates THIS session rather than creating a
     // duplicate (see activeSlot above). Set before filing so a fresh first-save is
     // both filed into its folder AND pinned as the active slot for later edits.
