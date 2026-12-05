@@ -26,6 +26,7 @@
  *   node scripts/emoji-pack-specimens.ts --write    # write the specimens into the index
  */
 import { readFile, writeFile } from 'node:fs/promises';
+import { readStoredFile } from '../packages/node-shell/src/content-roots.ts';
 import { basename, resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 import type { EmojiPackPinV1, EmojiStyleV1 } from '@lolly-tools/core/emoji-v1';
@@ -134,7 +135,9 @@ async function main(): Promise<void> {
     const url = entry.formats?.find((format) => format.format === 'json')?.url ?? '';
     const file = bundleFileFor(url);
     if (!file) throw new Error(`${entry.id}: no bundle file for ${url || '(no url)'}`);
-    const bundle = JSON.parse(await readFile(file, 'utf8')) as { manifest: string; artwork: Record<string, string> };
+    const stored = readStoredFile(file);
+    if (!stored) throw new Error(`${entry.id}: ${basename(file)} is not on disk`);
+    const bundle = JSON.parse(stored.toString('utf8')) as { manifest: string; artwork: Record<string, string> };
     const checksum = `sha256:${await sha256Hex(new TextEncoder().encode(bundle.manifest))}`;
     if (checksum !== meta.checksum) throw new Error(`${entry.id}: the bundle's manifest hashes to ${checksum}, the entry pins ${String(meta.checksum)}`);
     const pin: EmojiPackPinV1 = { id: entry.id, pin: { version: meta.version }, checksum };

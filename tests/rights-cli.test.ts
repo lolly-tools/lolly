@@ -28,6 +28,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readStoredFile, storedFile } from '../packages/node-shell/src/content-roots.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BIN = join(HERE, '..', 'shells', 'cli', 'bin', 'lolly.ts');
@@ -43,7 +44,7 @@ const TOKENS_ID = 'lolly/tokens/brand';
 const TOKENS = join(STARTER_DIR, 'lolly', 'tokens', 'brand.json');
 const INDEX = join(STARTER_DIR, 'index.json');
 
-const available = existsSync(BUNDLE) && existsSync(PACK_INDEX) && existsSync(TOKENS) && existsSync(INDEX);
+const available = !!storedFile(BUNDLE) && existsSync(PACK_INDEX) && existsSync(TOKENS) && existsSync(INDEX);
 const SKIP = available ? false
   : `The shared Twemoji pack is not in this checkout (${BUNDLE}) - nothing to draw from.`;
 
@@ -65,7 +66,7 @@ if (available) {
   await mkdir(join(root, 'catalog', 'tools'), { recursive: true });
   await mkdir(join(root, 'catalog', 'packs', 'emoji-packs'), { recursive: true });
   await mkdir(join(root, 'catalog', 'assets', 'lolly', 'tokens'), { recursive: true });
-  await copyFile(BUNDLE, join(root, 'catalog', 'packs', 'emoji-packs', 'twemoji-color.json'));
+  await writeFile(join(root, 'catalog', 'packs', 'emoji-packs', 'twemoji-color.json'), readStoredFile(BUNDLE)!);
   await copyFile(TOKENS, join(root, 'catalog', 'assets', 'lolly', 'tokens', 'brand.json'));
   // The OpenMoji specimen as a bundle: the exact manifest text the pin hashes,
   // plus the one glyph's untouched source SVG, laid out the way the shared pack

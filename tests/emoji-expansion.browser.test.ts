@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { readStoredFile } from '../packages/node-shell/src/content-roots.ts';
 import { build } from 'esbuild';
 import { browserInstalled, getBrowser, closeBrowser } from '../packages/node-shell/src/browsers.ts';
 import type { EmojiStyleV1, EmojiPackPinV1 } from '../packages/core/src/emoji-v1.ts';
@@ -28,7 +29,7 @@ test('new emoji sets load through the web bridge and redraw from cached exact by
       const entry = entries.find(entry => route.request().url().endsWith(entry.formats[0]!.url));
       if (entry) {
         const name = entry.formats[0]!.url.split('/').at(-1)!;
-        await route.fulfill({ contentType: 'application/json', body: await readFile(new URL(`../community/emoji-packs/${name}`, import.meta.url)) });
+        await route.fulfill({ contentType: 'application/json', body: readStoredFile(fileURLToPath(new URL(`../community/emoji-packs/${name}`, import.meta.url)))! });
       } else await route.fulfill({ contentType: 'text/html', body: '<!doctype html><body style="font:40px sans-serif;background:white"></body>' });
     });
     await page.goto('https://emoji.test/');

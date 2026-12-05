@@ -12,7 +12,7 @@ test('MCP includes compressed emoji packs without also forcing raw bundles into 
   // A broad community/** include therefore defeats the raw-bundle exclusion.
   assert.ok(includeFiles.length <= 256, 'Vercel limits function glob length');
   const names = readdirSync(new URL('../community/emoji-packs/', import.meta.url))
-    .filter(name => name.endsWith('.json') && name !== 'index.json');
+    .filter(name => name.endsWith('.json.gz')).map(name => name.slice(0, -3));
   assert.ok(names.length >= 7);
   for (const name of names) {
     const raw = `community/emoji-packs/${name}`;
@@ -44,4 +44,14 @@ test('MCP includes compressed emoji packs without also forcing raw bundles into 
   ]) assert.equal(matchesGlob(required, includeFiles), true, required);
   assert.equal(matchesGlob('brands/suse/catalog/assets/index.json', includeFiles), false);
   assert.equal(matchesGlob('brands/lolly-start/catalog/previews/agenda.png', includeFiles), false, 'compact SVG/JSON preview glob must not include PNG thumbnails');
+});
+
+test('the upload keeps the gzipped emoji bundles the site build inflates', () => {
+  // The bundles are committed gzipped and the static build writes them out in full
+  // (materializeInto), so an ignore rule that drops them ships a site with no sets.
+  const ignored = readFileSync(new URL('../.vercelignore', import.meta.url), 'utf8')
+    .split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+  for (const rule of ignored) {
+    assert.equal(matchesGlob('community/emoji-packs/twemoji-color.json.gz', rule.replace(/^\//, '')), false, rule);
+  }
 });

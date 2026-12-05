@@ -2,7 +2,8 @@
 /** Fluent High Contrast inherits text ink without reinterpreting other grey artwork. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { readStoredFile } from '../packages/node-shell/src/content-roots.ts';
 import { Resvg } from '@resvg/resvg-js';
 import type { EmojiPackManifestV1 } from '../packages/core/src/emoji-v1.ts';
 import { readEmojiPack } from '../engine/src/emoji-pack.ts';
@@ -14,7 +15,7 @@ import {
 import { admit, digest, style } from './helpers/emoji-fixtures.ts';
 import { parseEmojiXml } from './helpers/emoji-xml.ts';
 
-const bundle = JSON.parse(await readFile(new URL('../community/emoji-packs/fluent-high-contrast.json', import.meta.url), 'utf8')) as {
+const bundle = JSON.parse(readStoredFile(fileURLToPath(new URL('../community/emoji-packs/fluent-high-contrast.json', import.meta.url)))!.toString('utf8')) as {
   manifest: string; artwork: Record<string, string>;
 };
 const manifest = JSON.parse(bundle.manifest) as EmojiPackManifestV1;

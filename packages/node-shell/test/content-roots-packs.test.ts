@@ -20,8 +20,9 @@ import { join } from 'node:path';
 
 import {
   allAssetRoots, assetIndexFiles, catalogFile, contentRoots, contentUrlFile, materializeInto,
-  readAssetIndex, toolDirs,
+  readAssetIndex, readStoredFile, storedFile, toolDirs,
 } from '../src/content-roots.ts';
+import { gzipSync } from 'node:zlib';
 import { repoRoot } from '../src/repo-root.ts';
 
 function write(path: string, body: string): void {
@@ -156,6 +157,30 @@ test('an id in two places is refused, not resolved by order', () => {
   }
 });
 
+test('a file kept gzipped reads as the file it stores, and a built tree serves it in full', () => {
+  const root = fixtureRoot();
+  const dest = mkdtempSync(join(tmpdir(), 'lolly-packs-gz-'));
+  try {
+    const roots = contentRoots({ root, profile: 'brand-x' });
+    const named = catalogFile('packs/emoji-packs/set.json', roots);
+    const body = readFileSync(named);
+    writeFileSync(`${named}.gz`, gzipSync(body));
+    assert.deepEqual(storedFile(named), { path: named, gzip: false }, 'the plain file answers first');
+    rmSync(named);
+    assert.deepEqual(storedFile(named), { path: `${named}.gz`, gzip: true });
+    assert.deepEqual(readStoredFile(named), body);
+    assert.equal(storedFile(join(root, 'community/emoji-packs/absent.json')), null);
+    assert.equal(readStoredFile(join(root, 'community/emoji-packs/absent.json')), null);
+
+    materializeInto(dest, roots);
+    assert.deepEqual(readFileSync(join(dest, 'catalog/packs/emoji-packs/set.json')), body);
+    assert.equal(existsSync(join(dest, 'catalog/packs/emoji-packs/set.json.gz')), false, 'the gzipped copy is not served twice');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(dest, { recursive: true, force: true });
+  }
+});
+
 test('a materialized tree carries the packs as files and the merged index', () => {
   const root = fixtureRoot();
   const dest = mkdtempSync(join(tmpdir(), 'lolly-packs-dist-'));
@@ -220,10 +245,10 @@ test('every mounted profile serves the shared emoji pack from one file', () => {
     };
     assert.equal(entry.formats[0]!.url, '/catalog/packs/emoji-packs/twemoji-color.json');
     assert.equal(entry.meta?.emoji?.glyphs, 3953);
-    assert.equal(
-      contentUrlFile(entry.formats[0]!.url, roots),
-      join(repoRoot(), 'community/emoji-packs/twemoji-color.json'),
-    );
+    // The bundle is kept gzipped beside the name its url carries.
+    const named = catalogFile('packs/emoji-packs/twemoji-color.json', roots);
+    assert.equal(named, join(repoRoot(), 'community/emoji-packs/twemoji-color.json'));
+    assert.deepEqual(storedFile(named), { path: `${named}.gz`, gzip: true });
   }
 });
 

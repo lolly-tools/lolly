@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import type { EmojiPackBundleV1, EmojiPackPinV1 } from '@lolly-tools/core/emoji-v1';
 import { createEmojiAPI, type EmojiAssets } from './emoji.ts';
+import { readStoredFile } from '../../../../packages/node-shell/src/content-roots.ts';
 
 const repo = new URL('../../../../', import.meta.url);
 const indexPath = fileURLToPath(new URL('community/emoji-packs/index.json', repo));
@@ -30,8 +31,8 @@ const index = JSON.parse(readFileSync(indexPath, 'utf8')) as { assets: CatalogAs
 const entry = index.assets.find((asset) => asset.id === ASSET_ID)!;
 const bundleUrl = entry.formats!.find((format) => format.format === 'json')!.url!;
 // The url is the shared namespace, /catalog/packs/emoji-packs/<file>, and the file
-// itself lives in the root that namespace is served from.
-const bundleBytes = readFileSync(fileURLToPath(new URL(`community/emoji-packs/${bundleUrl.split('/').at(-1)}`, repo)));
+// lives gzipped in the root that namespace is served from.
+const bundleBytes = readStoredFile(fileURLToPath(new URL(`community/emoji-packs/${bundleUrl.split('/').at(-1)}`, repo)))!;
 const bundle = JSON.parse(bundleBytes.toString('utf8')) as EmojiPackBundleV1;
 const entryMeta = (entry.meta as { emoji: { id: string; version: string; checksum: string; glyphs: number } }).emoji;
 const pin: EmojiPackPinV1 = { id: entryMeta.id, pin: { version: entryMeta.version }, checksum: entryMeta.checksum };

@@ -16,7 +16,7 @@ export const EMOJI_PACK_TAG = 'emoji-pack';
 const BUNDLE_MAX_BYTES = EMOJI_BUNDLE_MAX_BYTES;
 const inflateBundle = promisify(gunzip);
 
-/** Server packages may hold the same bundle compressed, with both reads bounded. */
+/** The shared root keeps each bundle gzipped beside its name; a built tree holds it plain. Both reads are bounded. */
 async function bundleText(file: string): Promise<string | null> {
   try {
     if ((await stat(file)).size > BUNDLE_MAX_BYTES) return null;

@@ -171674,9 +171674,11 @@ __export(content_roots_exports, {
   materializeInto: () => materializeInto,
   readAssetIndex: () => readAssetIndex,
   readBrandAssetIndex: () => readBrandAssetIndex,
+  readStoredFile: () => readStoredFile,
   readToolManifest: () => readToolManifest,
   readToolManifestText: () => readToolManifestText,
   readToolText: () => readToolText,
+  storedFile: () => storedFile,
   toolDirs: () => toolDirs,
   toolFile: () => toolFile
 });
@@ -171693,6 +171695,7 @@ import {
 import { readFile as readFile2 } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { basename, dirname as dirname3, join as join3, relative, resolve as resolve2 } from "node:path";
+import { gunzipSync } from "node:zlib";
 function loadProfiles(root3) {
   const path = join3(root3, "profiles.json");
   if (!existsSync3(path)) {
@@ -172188,6 +172191,28 @@ function contentUrlFile(url, r5) {
   }
   return null;
 }
+function storedFile(file) {
+  if (existsSync3(file)) return { path: file, gzip: false };
+  const packed = `${file}.gz`;
+  return existsSync3(packed) ? { path: packed, gzip: true } : null;
+}
+function readStoredFile(file) {
+  const stored = storedFile(file);
+  if (!stored) return null;
+  const bytes2 = readFileSync(stored.path);
+  return stored.gzip ? gunzipSync(bytes2, { maxOutputLength: STORED_MAX_BYTES }) : bytes2;
+}
+function inflateStoredFiles(dir) {
+  if (!existsSync3(dir)) return;
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith(".gz")) continue;
+    const packed = join3(dir, name);
+    if (!statSync(packed).isFile()) continue;
+    const plain = packed.slice(0, -3);
+    if (!existsSync3(plain)) writeFileSync(plain, gunzipSync(readFileSync(packed), { maxOutputLength: STORED_MAX_BYTES }));
+    rmSync(packed);
+  }
+}
 function contentUrlFileExact(url, r5) {
   const file = contentUrlFile(url, r5);
   if (!file) return null;
@@ -172230,6 +172255,7 @@ function materializeInto(dest, r5) {
   copyTree(roots2.catalogRoot, catalogOut);
   for (const shared of roots2.assetRoots) {
     copyTree(shared.dir, join3(catalogOut, PACKS_DIR, shared.name));
+    inflateStoredFiles(join3(catalogOut, PACKS_DIR, shared.name));
   }
   for (const [rel, from] of companionFiles(roots2)) {
     const to = join3(catalogOut, ...rel.split("/"));
@@ -172266,7 +172292,7 @@ function materializeInto(dest, r5) {
     holdPublicFonts(dest, roots2.assetRoots.map((root3) => root3.name));
   }
 }
-var BASE_PACK, BASE_PACK_DATA_DIRS, PHYSICAL_TOOL_DIRECTORY, MATERIALIZED, PACKS_DIR, cache4, plans, rootOf, companionFileMemo;
+var BASE_PACK, BASE_PACK_DATA_DIRS, PHYSICAL_TOOL_DIRECTORY, MATERIALIZED, PACKS_DIR, cache4, plans, rootOf, companionFileMemo, STORED_MAX_BYTES;
 var init_content_roots = __esm({
   "packages/node-shell/src/content-roots.ts"() {
     "use strict";
@@ -172280,6 +172306,7 @@ var init_content_roots = __esm({
     plans = /* @__PURE__ */ new WeakMap();
     rootOf = /* @__PURE__ */ new WeakMap();
     companionFileMemo = /* @__PURE__ */ new WeakMap();
+    STORED_MAX_BYTES = 64 * 1024 * 1024;
   }
 });
 
