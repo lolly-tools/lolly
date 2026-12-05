@@ -89,6 +89,15 @@ test('reference onboarding previews locally, applies exact colours, and restores
     // the import's checkpoint has been read back (views/start/rooms.ts syncRecovery),
     // which on a slow runner comes after the dialog closes, so wait for that first.
     await page.locator('[data-start-recovery]:not([hidden])').waitFor({ state: 'attached' });
+    const header = await page.locator('.ds-bar').evaluate(el => ({
+      fits: el.getBoundingClientRect().right <= innerWidth && document.documentElement.scrollWidth <= innerWidth,
+      nameWidth: el.querySelector('.ds-bar-name')!.getBoundingClientRect().width,
+      reachable: [...el.querySelectorAll<HTMLElement>('button, a')].filter(button => button.getClientRects().length)
+        .every(button => { const r = button.getBoundingClientRect(); return button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }),
+    }));
+    assert.equal(header.fits, true, 'the mobile header fits at large text size');
+    assert.ok(header.nameWidth >= 80, 'the design-system name retains space');
+    assert.equal(header.reachable, true, 'header buttons cannot cover one another');
     await page.locator('[data-ds-more]').click(); await page.getByRole('menuitem', { name: 'Restore brand settings', exact: true }).click();
     const restore = page.getByRole('dialog', { name: 'Restore brand settings', exact: true });
     // Applying a reference is an import, so recovery leads with undoing it and
