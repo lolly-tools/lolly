@@ -907,7 +907,12 @@ export async function renderToolPackageViaWebShell(bytes: Uint8Array, toolId: st
     await page.getByRole('button', {name:'Trust & install',exact:true}).click({timeout:10_000}).catch(async () => { throw new BrowserError(`The reader could not open this tool file: ${(await page.locator('body').innerText()).slice(-1500)}`); });
     // The installed tool opens on a tool route, which mounts only once the WebGPU check settles.
     await shellStarted(page);
-    await page.locator('.lolly-locked-design').waitFor({timeout:30_000});
+    await page.locator('.lolly-locked-design').waitFor({timeout:30_000}).catch(async () => {
+      const state = await page.evaluate(() => ({ route: location.hash, webgpu: document.documentElement.dataset.webgpu,
+        view: document.querySelector('#view')?.textContent?.slice(-1500),
+        dialogs: [...document.querySelectorAll('dialog[open]')].map(dialog => dialog.textContent?.slice(-500)) }));
+      throw new BrowserError(`The installed tool did not open in the reader: ${JSON.stringify(state)}`);
+    });
     waiting = await waitForExport(page, format);
     const downloading = waiting.result;
     await page.goto(exportUrl(base,toolId,query,format,{}), {waitUntil:'commit'});

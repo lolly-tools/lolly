@@ -197236,7 +197236,15 @@ async function renderToolPackageViaWebShell(bytes2, toolId, query2, format, prod
       throw new BrowserError(`The reader could not open this tool file: ${(await page3.locator("body").innerText()).slice(-1500)}`);
     });
     await shellStarted(page3);
-    await page3.locator(".lolly-locked-design").waitFor({ timeout: 3e4 });
+    await page3.locator(".lolly-locked-design").waitFor({ timeout: 3e4 }).catch(async () => {
+      const state = await page3.evaluate(() => ({
+        route: location.hash,
+        webgpu: document.documentElement.dataset.webgpu,
+        view: document.querySelector("#view")?.textContent?.slice(-1500),
+        dialogs: [...document.querySelectorAll("dialog[open]")].map((dialog) => dialog.textContent?.slice(-500))
+      }));
+      throw new BrowserError(`The installed tool did not open in the reader: ${JSON.stringify(state)}`);
+    });
     waiting = await waitForExport(page3, format);
     const downloading = waiting.result;
     await page3.goto(exportUrl2(base, toolId, query2, format, {}), { waitUntil: "commit" });
