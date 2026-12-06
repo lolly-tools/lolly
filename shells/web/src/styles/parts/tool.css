@@ -361,6 +361,19 @@
   min-width: 0;
 }
 .sidebar-back-row > .tools-home { margin-inline-end: auto; flex: 0 1 auto; min-width: 0; }
+/* On a touch screen the controls are 40px, so Search and Assets together leave no
+   room for the word beside the house. The pill keeps its icon and its name for a
+   screen reader. */
+@media (pointer: coarse) {
+  .sidebar-back-row:has(> .history-btn ~ .history-btn) > .tools-home .back-pill-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 
 /* ─── Icon-only controls and the type scale ──────────────────────────────────
    .history-btn, .lang-fab-sm and .multi-edit-btn carry an <svg> and NOTHING
