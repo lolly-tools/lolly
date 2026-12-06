@@ -7,7 +7,9 @@ import { homeHref, navigateHome, setHomeDestination, validHomeUrl } from './home
 test('Home uses the instance view, with a validated custom URL taking precedence', () => {
   setHomeDestination(); assert.equal(homeHref(), '/#/');
   setHomeDestination('projects'); assert.equal(homeHref(), '/#/p');
-  setHomeDestination('tools'); assert.equal(homeHref(), '/#/tools');
+  setHomeDestination('tools'); assert.equal(homeHref(), '/#/');
+  setHomeDestination('utilities'); assert.equal(homeHref(), '/#/u');
+  setHomeDestination('assets'); assert.equal(homeHref(), '/#/a');
   for (const url of ['/#/p?team=prj_demo', '/portal', 'https://company.example/teams/home']) {
     setHomeDestination('projects', url); assert.equal(homeHref(), url);
   }
