@@ -493,6 +493,11 @@
           {
             "value": "group",
             "label": "Group"
+          },
+          {
+            "value": "chart",
+            "label": "Chart",
+            "repeatable": true
           }
         ]
       },
@@ -2871,6 +2876,12 @@
         "default": "",
         "showFor": [],
         "help": "The required-line rule id carried by this text layer. Appended to preserve compact URL field positions."
+      },
+      {
+        "id": "chartId",
+        "type": "text",
+        "label": "Chart payload id",
+        "default": ""
       }
     ],
     "default": [
@@ -3107,5 +3118,12 @@
       }
     ],
     "default": []
+  },
+  {
+    "id": "charts",
+    "type": "longtext",
+    "label": "Chart payloads",
+    "default": {},
+    "showFor": []
   }
 ]

@@ -398,18 +398,20 @@ test('design-required-line inserts a compliant text layer and Share with rules r
   anchor.remove();
 });
 
-test('Design manifest and blocks wire order append line at the very end', () => {
+test('Design manifest and blocks wire order keep line at slot 169 with chartId appended after', () => {
   const manifest = JSON.parse(readFileSync(join(ROOT, 'community/design/tool.json'), 'utf8')) as {
     inputs: Array<{ id: string; fields?: Array<{ id: string }> }>;
   };
   const boxesInput = manifest.inputs.find(i => i.id === 'boxes')!;
   const fieldIds = boxesInput.fields!.map(f => f.id);
-  assert.equal(fieldIds[fieldIds.length - 1], 'line');
+  assert.equal(fieldIds[169], 'line');
+  assert.deepEqual(fieldIds.slice(169), ['line', 'chartId']);
 
   const wire = JSON.parse(readFileSync(join(ROOT, 'schemas/blocks-wire-order.json'), 'utf8')) as {
     inputs: Record<string, string[]>;
   };
   const designBoxes = wire.inputs['design:boxes']!;
-  assert.equal(designBoxes[designBoxes.length - 1], 'line');
+  assert.equal(designBoxes[169], 'line');
+  assert.deepEqual(designBoxes.slice(169), ['line', 'chartId']);
   assert.deepEqual(fieldIds, designBoxes);
 });

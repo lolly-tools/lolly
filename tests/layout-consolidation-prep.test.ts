@@ -149,9 +149,9 @@ test('boxes.fields tail: z/kf/linkOf then the deck fields - appended, never reor
         'layoutAbsolute', 'layoutSelf', 'layoutJustifySelf', 'layoutRow', 'layoutColumn',
         'layoutRowSpan', 'layoutColumnSpan', 'layoutArea', 'layoutX', 'layoutY', 'layoutAngle', 'pageId',
         'strokeAlign', 'strokeTop', 'strokeRight', 'strokeBottom', 'strokeLeft',
-        'textGrad', 'textStroke', 'textStrokeW', 'textStrokeAlign', 'tileW', 'tileAxis', 'line'],
+        'textGrad', 'textStroke', 'textStrokeW', 'textStrokeAlign', 'tileW', 'tileAxis', 'line', 'chartId'],
       `${brand}: a deck/flip/class field was inserted out of order - appended slots must stay put`);
-    assert.equal(fields.length, 170, `${brand}: expected 170 sub-fields, got ${fields.length}`);
+    assert.equal(fields.length, 171, `${brand}: expected 171 sub-fields, got ${fields.length}`);
     assert.equal(fields[157]!.id, 'pageId', `${brand}: pageId is not the appended tail`);
     // Ids are unique - an accidental second `linkOf` would give the codec two columns of
     // the same name and the shell would read whichever it found first.

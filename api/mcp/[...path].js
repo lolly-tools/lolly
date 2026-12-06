@@ -151010,7 +151010,8 @@ var init_partner_kit_check = __esm({
       "textStrokeAlign",
       "tileW",
       "tileAxis",
-      "line"
+      "line",
+      "chartId"
     ]);
     record43 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     designNum = (v, fallback) => {
