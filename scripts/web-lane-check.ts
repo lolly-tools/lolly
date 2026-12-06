@@ -16,7 +16,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, type Page } from 'playwright';
+import { chromium, type Page, type Request } from 'playwright';
 import { waitForExport } from '../packages/node-shell/src/export-wait.ts';
 import { waitForShellStartup } from '../packages/node-shell/src/shell-startup.ts';
 import { webGpuLaunchArgs } from '../packages/node-shell/src/webgpu-launch.ts';
@@ -36,8 +36,10 @@ export function pngSize(bytes: Uint8Array): { width: number; height: number } | 
 
 async function step<T>(report: Record<string, unknown>, name: string, work: () => Promise<T>): Promise<T> {
   const started = Date.now();
+  report.activeStep = name;
   const value = await work();
   report[name] = { ms: Date.now() - started };
+  delete report.activeStep;
   console.log(`${name}: ${Date.now() - started} ms`);
   return value;
 }
@@ -47,6 +49,12 @@ export async function check(base: string, out: string): Promise<void> {
   mkdirSync(out, { recursive: true });
   const report: Record<string, unknown> = { base: origin, toolId: TOOL };
   const pageErrors: string[] = [];
+  const messages: Array<{ kind: string; text: string }> = [];
+  const pending = new Map<Request, number>();
+  const record = (kind: string, text: string): void => {
+    messages.push({ kind, text: text.slice(0, 2000) });
+    if (messages.length > 100) messages.shift();
+  };
   const browser = await chromium.launch({ headless: true, channel: process.env.LOLLY_BROWSER_CHANNEL || undefined, args: webGpuLaunchArgs('software') });
   let page: Page | undefined;
   try {
@@ -57,6 +65,18 @@ export async function check(base: string, out: string): Promise<void> {
     page = await context.newPage();
     const opened = page;
     opened.on('pageerror', error => { pageErrors.push(error.message); });
+    opened.on('console', message => {
+      if (['error', 'warning'].includes(message.type())) record(message.type(), message.text());
+    });
+    opened.on('request', request => pending.set(request, Date.now()));
+    opened.on('requestfinished', request => pending.delete(request));
+    opened.on('requestfailed', request => {
+      pending.delete(request);
+      record('requestfailed', `${request.url()}: ${request.failure()?.errorText}`);
+    });
+    opened.on('response', response => {
+      if (response.status() >= 400) record('http', `${response.status()} ${response.url()}`);
+    });
 
     const cards = await step(report, 'gallery', async () => {
       // The gallery is shown still while the WebGPU startup check settles, as the CLI's browser tier does.
@@ -98,6 +118,16 @@ export async function check(base: string, out: string): Promise<void> {
     report.result = 'FAILED';
     report.error = error instanceof Error ? error.message : String(error);
     report.pageErrors = pageErrors;
+    report.messages = messages;
+    report.pendingRequests = [...pending].map(([request, started]) => ({ url: request.url(), type: request.resourceType(), ms: Date.now() - started }));
+    if (page) report.page = await page.evaluate(() => ({
+      url: location.href,
+      ready: document.readyState,
+      visibility: document.visibilityState,
+      webgpu: document.documentElement.dataset.webgpu,
+      view: document.querySelector('#view')?.outerHTML.slice(0, 3000),
+      dialogs: [...document.querySelectorAll('dialog[open]')].map(dialog => ({ className: dialog.className, text: dialog.textContent?.slice(0, 500) })),
+    })).catch(() => null);
     if (page) await page.screenshot({ path: path.join(out, 'failure.png'), fullPage: false }).catch(() => {});
     throw error;
   } finally {
