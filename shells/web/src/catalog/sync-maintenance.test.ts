@@ -41,6 +41,8 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
 
 const { prepareAssetCatalogFetch, syncCatalog } = await import('./sync.ts');
 const { _setBaseForTests } = await import('../lib/instance.ts');
+const { createTokensAPI } = await import('../bridge/tokens.ts');
+const { pendingAssetSync } = await import('../lib/asset-sync.ts');
 
 type Call = { name: string; assets?: unknown[]; deferred?: readonly string[] };
 function mockHost(calls: Call[]) {
@@ -111,6 +113,49 @@ test('a cold welcome decision paints before the full tool catalog competes for b
   decision.open(); await sync;
   assert.equal(toolRequests, before + 1);
   assert.equal(window.__toolIndex?.tools[0]?.id, 'qr-code');
+});
+
+test('a welcome can finish a token read started before asset metadata arrived', async () => {
+  localStorage.clear();
+  assetStatus = 200;
+  const writing = deferred(), stored = deferred(), readStarted = deferred();
+  const host = mockHost([]);
+  let available = false;
+  host.assets._syncFromIndex = async () => {
+    writing.open(); await stored.promise; available = true;
+  };
+  const tokens = createTokensAPI({ assets: {
+    _findMetaByType: async () => {
+      readStarted.open();
+      return available ? { id: 'brand/tokens', formats: [] } : null;
+    },
+    _getBlob: async () => new Blob([JSON.stringify({ color: { $type: 'color', $value: '#123456' } })]),
+  } });
+  let earlyRead: Promise<unknown> | undefined;
+  let welcomeColor: unknown;
+  const sync = syncCatalog(host, async () => { welcomeColor = await earlyRead; });
+  await writing.promise;
+  earlyRead = tokens.resolve('color');
+  await readStarted.promise;
+  await settle(0);
+  assert.ok(pendingAssetSync(), 'the read joins the metadata sync');
+  stored.open();
+  await within(sync, 2000, 'welcome token read');
+  assert.equal(welcomeColor, '#123456');
+  assert.equal(pendingAssetSync(), null);
+});
+
+test('an unchanged asset index releases token readers before the welcome callback', async () => {
+  localStorage.clear();
+  assetStatus = 304;
+  try {
+    let decided = false;
+    await within(syncCatalog(mockHost([]), async () => {
+      await pendingAssetSync();
+      decided = true;
+    }), 2000, 'unchanged catalog welcome');
+    assert.equal(decided, true);
+  } finally { assetStatus = 200; }
 });
 
 test('the sync resolves while the gate is shut; the prune starts only after it opens', async () => {

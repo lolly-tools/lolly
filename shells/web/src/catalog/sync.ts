@@ -319,10 +319,16 @@ export async function syncCatalog(
     ? signInRequired().then(gated => { if (gated) noteCatalogRefused(); return !gated; }, () => true)
     : null;
   try {
+    // Token readers need the metadata, not the welcome decision. That decision can
+    // itself await an early token read, so including it in the pending sync deadlocks
+    // both the welcome and any tool opened while the catalog was still arriving.
+    let metadataReady!: () => void;
+    duringAssetSync(new Promise<void>(resolve => { metadataReady = resolve; }));
+    const assetsStored = (): unknown => { metadataReady(); return onAssetsReady?.(); };
     const runSync = (): Promise<void> => catalogVerificationAvailable()
-      ? syncVerifiedCatalog(host, onAssetsReady, maintenanceGate)
-      : syncAssets(host, onAssetsReady, maintenanceGate, preparedAssets);
-    const assetsReady = duringAssetSync(allowed ? allowed.then(go => go ? runSync() : undefined) : runSync());
+      ? syncVerifiedCatalog(host, assetsStored, maintenanceGate)
+      : syncAssets(host, assetsStored, maintenanceGate, preparedAssets);
+    const assetsReady = (allowed ? allowed.then(go => go ? runSync() : undefined) : runSync()).finally(metadataReady);
     if (allowed && !await allowed) return;
     setOffline(false);
     await Promise.all([
