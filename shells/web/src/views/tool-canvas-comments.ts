@@ -100,7 +100,7 @@ export function mountCanvasComments(runtime: object, capability: CanvasCommentsC
   const actions = doc.createElement('div'); actions.className = 'collab-comment-actions'; actions.append(point, onSelection, atCenter, pinsToggle);
   panel.append(header, actions, reviewTools, status, linkField, filterBar, list, messages, composer); stage.append(open, panel);
   const layout = wireCommentPanel(panel, header, close);
-  const presence = session && mountCommentPresence(panel, session, () => selected ?? anchor?.surface ?? 'document');
+  const presence = session && mountCommentPresence(panel, session, () => selected ?? (anchor && 'surface' in anchor ? anchor.surface : undefined) ?? 'document');
   const targets = createTargetOpener({
     capability, live: () => !session || session.state().connection === 'live',
     say: text => { if (!disposed) status.textContent = text; }, open: openTarget,
@@ -431,8 +431,10 @@ export function mountCanvasComments(runtime: object, capability: CanvasCommentsC
     renderMessages();
     threads.forEach((thread, index) => {
       const resolved = !!thread.resolvedAt;
-      if (resolved && filter !== 'resolved' || thread.anchor.surface !== surface.id()) return;
-      const anchor = thread.anchor; let point = { x: anchor.x, y: anchor.y }, missing = false;
+      const anchor = thread.anchor;
+      if (anchor.kind !== 'canvas' && anchor.kind !== 'object') return;
+      if (resolved && filter !== 'resolved' || anchor.surface !== surface.id()) return;
+      let point = { x: anchor.x, y: anchor.y }, missing = false;
       if (anchor.kind === 'object') {
         if (anchor.collection !== surface.collection) return;
         const geometry = surface.object?.(anchor.objectId);

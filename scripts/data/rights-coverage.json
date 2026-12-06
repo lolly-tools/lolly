@@ -500,6 +500,7 @@
         "shells/web/src/views/tool-collab-recovery.ts",
         "shells/web/src/lib/text-collab-notice.ts",
         "shells/web/src/org/account-chip.ts",
+        "shells/web/src/components/instance-sheet.ts",
         "shells/web/src/components/rate-cards-manager.ts",
         "shells/web/src/lib/agent-copy.ts",
         "shells/web/src/pro/index.ts",

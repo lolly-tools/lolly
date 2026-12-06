@@ -14,6 +14,95 @@ import { instanceFetch, normalizeInstanceBase } from './instance.ts';
 export type UrlProblem = 'invalid' | 'not-https' | 'credentials';
 export type UrlValidation = { ok: true; base: string } | { ok: false; message: string; reason: UrlProblem };
 
+export type WorkspaceInviteInput =
+  | { ok: true; origin: string; base: string; resumePathOrHash: string }
+  | { ok: false; message: string; reason: UrlProblem };
+
+const INVITE_PATH_SEGMENTS = ['/l/', '/join/', '/invite/', '/activate'];
+
+function stripInviteWrapping(raw: string): string {
+  const trimmed = raw.trim();
+  if ((trimmed.startsWith('<') && trimmed.endsWith('>')) || (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+function expandDeepLink(cleaned: string): string {
+  if (!/^lolly:\/\//i.test(cleaned)) return cleaned;
+  try {
+    const deep = new URL(cleaned);
+    const nested = deep.searchParams.get('url') ?? deep.searchParams.get('invite') ?? deep.searchParams.get('instance');
+    if (nested) {
+      const resume = deep.searchParams.get('resume') ?? '';
+      return resume && !nested.includes('#') ? `${nested.replace(/\/+$/, '')}${resume.startsWith('/') || resume.startsWith('#') ? '' : '/'}${resume}` : nested;
+    }
+    const originParam = deep.searchParams.get('origin');
+    if (originParam) {
+      const pathParam = deep.searchParams.get('path') ?? deep.hash ?? '';
+      return `${originParam.replace(/\/+$/, '')}${pathParam}`;
+    }
+    if (deep.hostname.includes('.')) {
+      return `https://${cleaned.slice('lolly://'.length)}`;
+    }
+  } catch { /* fall through to validation failure */ }
+  return cleaned;
+}
+
+function splitBaseAndResume(parsed: URL): { base: string; resumePathOrHash: string } {
+  const pathname = parsed.pathname || '/';
+  for (const marker of INVITE_PATH_SEGMENTS) {
+    const idx = pathname.indexOf(marker);
+    if (idx >= 0) {
+      const prefix = pathname.slice(0, idx);
+      const tail = pathname.slice(idx) + parsed.search + parsed.hash;
+      return { base: normalizeInstanceBase(`${parsed.origin}${prefix}`), resumePathOrHash: tail };
+    }
+  }
+  const hash = parsed.hash || '';
+  if (hash.startsWith('#/')) {
+    return { base: normalizeInstanceBase(`${parsed.origin}${pathname}`), resumePathOrHash: hash };
+  }
+  if (parsed.search && pathname === '/') {
+    const params = new URLSearchParams(parsed.search);
+    if (params.has('team') || params.has('invite') || params.has('token')) {
+      return { base: normalizeInstanceBase(parsed.origin), resumePathOrHash: `/${parsed.search}${hash}` };
+    }
+  }
+  return { base: normalizeInstanceBase(`${parsed.origin}${pathname}`), resumePathOrHash: '' };
+}
+
+/**
+ * Parse a bare domain, full workspace URL, project/session invite link, or
+ * `lolly://` deep link into its normalized workspace origin, base path, and
+ * optional post-sign-in resume path or route hash.
+ */
+export function extractWorkspaceInviteInput(raw: string): WorkspaceInviteInput {
+  const unwrapped = expandDeepLink(stripInviteWrapping(raw));
+  const candidate = /^[^/:\s]+\.[^/:\s]+(?::\d+)?(?:[/?#][^\s]*)?$/.test(unwrapped)
+    ? `https://${unwrapped}`
+    : unwrapped;
+  try {
+    const parsed = new URL(candidate.trim());
+    if (parsed.protocol !== 'https:') {
+      return { ok: false, message: 'Instance URL must be https', reason: 'not-https' };
+    }
+    if (parsed.username || parsed.password) {
+      return { ok: false, message: 'Instance URL must not contain credentials', reason: 'credentials' };
+    }
+    const { base, resumePathOrHash } = splitBaseAndResume(parsed);
+    return { ok: true, origin: parsed.origin, base, resumePathOrHash };
+  } catch (e) {
+    let reason: UrlProblem = 'invalid';
+    try {
+      const u = new URL(candidate.trim());
+      if (u.protocol !== 'https:') reason = 'not-https';
+      else if (u.username || u.password) reason = 'credentials';
+    } catch { /* not an address at all */ }
+    return { ok: false, message: e instanceof Error ? e.message : String(e), reason };
+  }
+}
+
 /** Validate + normalize a typed instance URL for display - turns
  *  normalizeInstanceBase's throw into a result the render loop can branch on
  *  without a try/catch at every call site. The message on failure is that
@@ -148,8 +237,25 @@ export async function probeConnection(
   return outcome;
 }
 
+function isWorkspaceResumeHash(hash: string): boolean {
+  if (hash.startsWith('#/team/')) return true;
+  if (hash.startsWith('#/p?')) {
+    const query = hash.slice('#/p?'.length);
+    const params = new URLSearchParams(query);
+    return params.has('team') || params.has('folder');
+  }
+  return false;
+}
+
+function isWorkspaceResumePath(pathOrHash: string): boolean {
+  if (!pathOrHash.startsWith('/') || pathOrHash.startsWith('//')) return false;
+  return INVITE_PATH_SEGMENTS.some(prefix => pathOrHash.startsWith(prefix)) || pathOrHash.startsWith('/?');
+}
+
 /** Web accounts work at the workspace origin, with its own first-party cookie. */
 export function workspaceAppUrl(base: string, hash: string): string {
-  const target = `${normalizeInstanceBase(base)}/`;
-  return hash.startsWith('#/team/') ? target + hash : target;
+  const cleanBase = normalizeInstanceBase(base);
+  if (isWorkspaceResumePath(hash)) return `${cleanBase}${hash}`;
+  if (isWorkspaceResumeHash(hash)) return `${cleanBase}/${hash}`;
+  return `${cleanBase}/`;
 }

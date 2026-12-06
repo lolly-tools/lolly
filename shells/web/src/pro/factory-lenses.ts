@@ -21,7 +21,9 @@ import type { ResolvedSizeSetV1 } from '@lolly-tools/core/size-sets-v1';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { t } from '../i18n.ts';
+import type { CommentThread } from '@lolly-tools/core/canvas-review-v1';
 import { isTauriMobileShell } from '../lib/native-shell.ts';
+import { openUnifiedThreadsDrawer } from '../lib/workspace-social.ts';
 import { planBatch } from './batch.ts';
 import { createBatchRowCheck, type BatchRunSettings } from './preflight-rows.ts';
 import { mountTabularConnectorPanel, type TabularConnectorController } from './tabular-connector.ts';
@@ -488,8 +490,10 @@ export function mountFactoryLenses<R extends LensRowShape>(
         if (!cell) {
           td.textContent = '-';
         } else {
+          const cellCoord = `${rk}/${ck}/${cell.rows[0]!.uid}`;
           const box = doc.createElement('div');
           box.className = 'pro-matrix-cell';
+          box.dataset.cellCoord = cellCoord;
           const count = doc.createElement('span');
           count.className = 'pro-matrix-count';
           count.textContent = `${cell.rows.length} deliverable${cell.rows.length === 1 ? '' : 's'}`;
@@ -502,7 +506,21 @@ export function mountFactoryLenses<R extends LensRowShape>(
           btn.className = 'btn btn--ghost btn--sm';
           btn.textContent = t('Open in sheet');
           btn.addEventListener('click', () => focusSheetRow(cell.rows[0]!.uid));
-          box.append(count, meta, btn);
+          const askBtn = doc.createElement('button');
+          askBtn.type = 'button';
+          askBtn.className = 'btn btn--ghost btn--sm';
+          askBtn.dataset.act = 'comment-cell';
+          askBtn.textContent = t('Comment / Ask agent');
+          askBtn.addEventListener('click', () => {
+            openUnifiedThreadsDrawer({
+              filter: 'anchored',
+              draftSubjectKind: 'campaign-cell',
+              draftSubjectId: cellCoord,
+              draftAnchor: { kind: 'cell', surface: 'batch', cellCoordinate: cellCoord },
+              draftWorkRef: { kind: 'cell', id: cellCoord, label: `${rk} · ${ck}`, routeHash: '#/pro' },
+            });
+          });
+          box.append(count, meta, btn, askBtn);
           td.append(box);
         }
         tr.append(td);
@@ -561,8 +579,10 @@ export function mountFactoryLenses<R extends LensRowShape>(
     const grid = doc.createElement('div');
     grid.className = 'pro-lens-cards';
     for (const entry of entries) {
+      const cellCoord = `${entry.meta.uid}/${entry.meta.locale}/${entry.meta.tool}`;
       const card = doc.createElement('article');
       card.className = 'pro-lens-card';
+      card.dataset.cellCoord = cellCoord;
       const top = doc.createElement('div');
       top.className = 'pro-lens-card-top';
       const title = doc.createElement('h3');
@@ -588,7 +608,26 @@ export function mountFactoryLenses<R extends LensRowShape>(
       btn.textContent = t('Open in sheet');
       btn.addEventListener('click', () => focusSheetRow(entry.meta.uid));
 
-      card.append(top, list, btn);
+      const askBtn = doc.createElement('button');
+      askBtn.type = 'button';
+      askBtn.className = 'btn btn--ghost btn--sm';
+      askBtn.dataset.act = 'comment-cell';
+      askBtn.textContent = t('Comment / Ask agent');
+      askBtn.addEventListener('click', () => {
+        openUnifiedThreadsDrawer({
+          filter: 'anchored',
+          draftSubjectKind: 'campaign-cell',
+          draftSubjectId: cellCoord,
+          draftAnchor: { kind: 'cell', surface: 'batch', cellCoordinate: cellCoord },
+          draftWorkRef: { kind: 'cell', id: cellCoord, label: entry.meta.title, routeHash: '#/pro' },
+        });
+      });
+
+      const cardActs = doc.createElement('div');
+      cardActs.className = 'pro-lens-controls';
+      cardActs.append(btn, askBtn);
+
+      card.append(top, list, cardActs);
       grid.append(card);
     }
     panel.append(grid);
@@ -811,6 +850,22 @@ export function mountFactoryLenses<R extends LensRowShape>(
     }
   }
 
+  const onJumpAnchor = (ev: Event): void => {
+    const thread = (ev as CustomEvent<CommentThread>).detail;
+    if (thread?.anchor.kind !== 'cell') return;
+    const coord = thread.anchor.cellCoordinate;
+    const cellEl = lensHost?.querySelector<HTMLElement>(`[data-cell-coord="${CSS.escape(coord)}"]`);
+    if (cellEl) {
+      cellEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      cellEl.classList.add('is-anchor-highlighted');
+      setTimeout(() => cellEl.classList.remove('is-anchor-highlighted'), 2000);
+      return;
+    }
+    const uidPart = coord.split('/').find(part => state.rows.some(r => r.uid === part));
+    if (uidPart) focusSheetRow(uidPart);
+  };
+  doc.defaultView?.addEventListener('lolly:jump-anchor', onJumpAnchor);
+
   importBomBtn?.addEventListener('click', onImportBomClick);
   bomFileInput?.addEventListener('change', onBomFileChange);
 
@@ -825,6 +880,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
     connector,
     dispose() {
       disposed = true;
+      doc.defaultView?.removeEventListener('lolly:jump-anchor', onJumpAnchor);
       connector.dispose();
       for (const btn of lensButtons) btn.removeEventListener('click', onLensClick);
       importBomBtn?.removeEventListener('click', onImportBomClick);

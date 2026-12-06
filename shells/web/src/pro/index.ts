@@ -14,7 +14,7 @@
  */
 import { closeButtonHtml } from '../lib/close-button.ts';
 import './pro.css';
-import { batchChrome, batchSizesField } from './chrome.ts';
+import { batchChrome, batchSizesField, mountBatchHeaderExtras } from './chrome.ts';
 import { batchFormats, mountBatchFormats } from './formats.ts';
 import { mountCellSelection } from './cell-selection.ts';
 import { readCell, writeCell, writeControlValue, writeMappedRow } from './cell-data.ts';
@@ -297,6 +297,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   let _printPop: PopoverEl | null = null;
 
   const detachLangMenu = attachLangMenu(viewEl.querySelector<HTMLElement>('.lang-fab'), host);
+  const detachHeaderExtras = mountBatchHeaderExtras(viewEl, host);
 
   const sessionsBtn = viewEl.querySelector<HTMLElement>('#pro-sessions')!;
 
@@ -1942,7 +1943,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     onFocusRow: (uid) => { gridHost.querySelector<HTMLElement>(`tr[data-row="${CSS.escape(uid)}"] td[tabindex]`)?.focus(); },
     onStatusMessage: (msg, isError) => showProgress(`<p class="pro-progress-msg${isError ? ' pro-log-err' : ''}">${escape(msg)}</p>`),
   });
-  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { factoryLenses?.dispose(); kitPanel?.dispose(); detachLangMenu(); closeBulkPopover(); closeSessions(); closePrintPopover(); closeTemplatePicker(); closeBlocksPanel(); rowActions.destroy(); cellSelection.destroy(); batchFormatPicker.destroy(); nav.destroy(); detachResize(); detachReorder(); detachScrub(); zoomHud.destroy(); document.documentElement.style.zoom = previousZoom; document.removeEventListener('pointerdown', onDocPointer); document.removeEventListener('keydown', onAddRowKey, true); };
+  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { factoryLenses?.dispose(); kitPanel?.dispose(); detachHeaderExtras(); detachLangMenu(); closeBulkPopover(); closeSessions(); closePrintPopover(); closeTemplatePicker(); closeBlocksPanel(); rowActions.destroy(); cellSelection.destroy(); batchFormatPicker.destroy(); nav.destroy(); detachResize(); detachReorder(); detachScrub(); zoomHud.destroy(); document.documentElement.style.zoom = previousZoom; document.removeEventListener('pointerdown', onDocPointer); document.removeEventListener('keydown', onAddRowKey, true); };
 
   // Deep link, in precedence order:
   //  · a Projects "Edit as sheet" selection (#/pro?s=slot,slot…) → one row per

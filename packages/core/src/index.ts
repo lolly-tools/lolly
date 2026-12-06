@@ -385,3 +385,14 @@ export {
   lollyFeatureReader,
 } from './lolly-features.ts';
 export type { LollyFeatureSources } from './lolly-features.ts';
+
+export {
+  COMMENT_THREAD_LIMIT, COMMENT_MESSAGE_LIMIT, COMMENT_BODY_LIMIT, COMMENT_THREAD_BYTES,
+  COMMENT_MENTION_LIMIT, COMMENT_WORK_REF_LIMIT, COMMENT_CHANNELS, WORK_ITEM_REF_KINDS,
+  COMMENT_SUBJECT_KINDS, commentId, readCommentAnchor, sanitizeCommentAnchor,
+  readWorkItemRef, readWorkItemRefs, readCommentThread,
+} from './canvas-review-v1.ts';
+export type {
+  CommentChannel, WorkItemRefKindV1, CommentSubjectKind, CommentAuthorKind,
+  CommentMention, WorkItemRefV1, CommentAnchor, CommentMessage, CommentThread,
+} from './canvas-review-v1.ts';

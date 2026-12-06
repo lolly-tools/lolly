@@ -6,6 +6,8 @@ import { mountAssetFileList } from './asset-file-list.ts';
 import { instanceFetch } from '../lib/instance.ts';
 import { setInstanceImage } from '../lib/instance-image.ts';
 import { assetViewerKind } from '../lib/asset-viewer-source.ts';
+import type { CommentThread } from '@lolly-tools/core/canvas-review-v1';
+import { openUnifiedThreadsDrawer } from '../lib/workspace-social.ts';
 /** The same asset page for local folders and shared projects. */
 import { tRaw } from '../i18n.ts';
 
@@ -49,7 +51,26 @@ export function buildProjectAssetPage(opts: ProjectAssetPageOptions): ProjectAss
   let disposed = false;
   let handle: AssetFormatViewerHandle | undefined, revision = 0;
   let observer: MutationObserver | undefined;
-  panel.dispose = () => { if (disposed) return; disposed = true; revision++; previewHandle?.destroy(); handle?.destroy(); observer?.disconnect(); };
+  const onAnchorJump = (ev: Event): void => {
+    const thread = (ev as CustomEvent<CommentThread>).detail;
+    if (thread?.anchor.kind !== 'file') return;
+    if (typeof thread.anchor.timeSec === 'number') {
+      const media = preview.querySelector<HTMLMediaElement>('video, audio');
+      if (media) media.currentTime = thread.anchor.timeSec;
+    }
+    preview.classList.add('is-anchor-highlighted');
+    setTimeout(() => preview.classList.remove('is-anchor-highlighted'), 1800);
+  };
+  if (typeof window !== 'undefined') window.addEventListener('lolly:jump-anchor', onAnchorJump);
+  panel.dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    revision++;
+    if (typeof window !== 'undefined') window.removeEventListener('lolly:jump-anchor', onAnchorJump);
+    previewHandle?.destroy();
+    handle?.destroy();
+    observer?.disconnect();
+  };
   if (opts.preview) {
     preview.dataset.assetPreview = '';
     const open = document.createElement('button'); open.type = 'button'; open.className = 'btn'; open.textContent = tRaw('Preview');
@@ -89,7 +110,38 @@ export function buildProjectAssetPage(opts: ProjectAssetPageOptions): ProjectAss
       if (opts.asset) mountAssetFileList(panel, ref, selected => { void open(selected); });
     }
   }
-  panel.append(back, heading, meta, preview, download);
+  const commentBtn = document.createElement('button');
+  commentBtn.type = 'button';
+  commentBtn.className = 'btn';
+  commentBtn.dataset.act = 'comment-on-file';
+  commentBtn.textContent = tRaw('Comment on file');
+  commentBtn.addEventListener('click', () => {
+    const activeName = String(selectedAsset?.meta?.name ?? opts.name);
+    const activeId = String(selectedAsset?.id ?? opts.name);
+    const media = preview.querySelector<HTMLMediaElement>('video, audio');
+    const timeSec = media && Number.isFinite(media.currentTime) ? Math.round(media.currentTime * 10) / 10 : undefined;
+    const pageEl = preview.querySelector<HTMLElement>('[data-pdf-page]');
+    const pageNum = pageEl ? Number(pageEl.dataset.pdfPage) : NaN;
+    const page = Number.isSafeInteger(pageNum) && pageNum >= 1 ? pageNum : undefined;
+    openUnifiedThreadsDrawer({
+      filter: 'anchored',
+      draftSubjectKind: 'file',
+      draftSubjectId: activeId,
+      draftAnchor: {
+        kind: 'file',
+        surface: activeName,
+        ...(page !== undefined ? { page } : {}),
+        ...(timeSec !== undefined ? { timeSec } : {}),
+      },
+      draftWorkRef: {
+        kind: 'file',
+        id: activeId,
+        label: activeName,
+        ...(typeof location !== 'undefined' && location.hash.startsWith('#/') ? { routeHash: location.hash } : {}),
+      },
+    });
+  });
+  panel.append(back, heading, meta, preview, download, commentBtn);
   for (const action of opts.actions ?? []) { const button = document.createElement('button'); button.type = 'button'; button.className = 'btn'; button.textContent = action.label; button.addEventListener('click', action.run); panel.append(button); }
   panel.append(status); return panel;
 }

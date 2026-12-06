@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { backPillHtml } from '../components/back-pill.ts';
 import { langFabHtml } from '../components/lang-menu.ts';
+import { mountWorkspacePill } from '../components/workspace-pill.ts';
 import { icon } from '../lib/icons.ts';
 import { escapeHtml as esc } from '../lib/util/escape.ts';
 import { t } from '../i18n.ts';
@@ -103,4 +105,10 @@ export function batchSizesField(doc: Document, sets: ReadonlyArray<{ id: string;
   }
   field.append(t('Sizes'), select);
   return field;
+}
+
+export function mountBatchHeaderExtras(viewEl: HTMLElement, host: Pick<HostV1, 'log'>): () => void {
+  const header = viewEl.querySelector<HTMLElement>('.pro-header');
+  const pill = mountWorkspacePill(header, host, { beforeSelector: '.lang-fab' });
+  return () => pill?.destroy();
 }

@@ -6,6 +6,7 @@ import { tRaw } from '../i18n.ts';
 import { mountBodyPopover } from '../components/body-popover.ts';
 import { mountInviteLinkControl } from '../components/invite-link-control.ts';
 import { publishNotification } from '../lib/notifications.ts';
+import { getWorkspaceSocialProvider, openUnifiedThreadsDrawer } from '../lib/workspace-social.ts';
 import { announce } from '../a11y.ts';
 
 /** The per-device Hide pointers choice. Storage that is unavailable leaves pointers shown. */
@@ -45,6 +46,13 @@ export function mountCollabControls(bar: HTMLElement, handle: CollabSessionHandl
     if (handle.people) item(tRaw('People'), 'users', handle.people);
     if (comments && !comments.hidden) { comments.setAttribute('role', 'menuitem'); el.append(comments); }
     if (handle.inviteAgent) item(tRaw('Invite agent'), 'aiSpark', handle.inviteAgent);
+    const social = getWorkspaceSocialProvider();
+    if (social?.isConnected()) {
+      item(tRaw('Threads & Chat'), 'messageCircle', () => openUnifiedThreadsDrawer());
+      if (!handle.inviteAgent && social.openAgentSheet) {
+        item(tRaw('Add / Manage Agents'), 'aiSpark', () => social.openAgentSheet?.());
+      }
+    }
     if (pointers) {
       const toggle = item(tRaw('Show pointers'), 'eye', () => {
         hidden = !hidden; rememberPointersHidden(doc.defaultView, hidden); pointers.setHidden(hidden);
@@ -77,7 +85,7 @@ export function mountCollabControls(bar: HTMLElement, handle: CollabSessionHandl
   const onComments = (): void => { menu.close(); };
   comments?.addEventListener('click', onComments, true);
   settings.addEventListener('click', () => { if (menu.isOpen()) menu.close(true); else menu.open(); });
-  if (handle.people || handle.inviteAgent || pointers || comments || handle.saveIn) bar.append(settings);
+  if (handle.people || handle.inviteAgent || pointers || comments || handle.saveIn || getWorkspaceSocialProvider()?.isConnected()) bar.append(settings);
   const status = handle.saveIn && doc.createElement('span');
   if (status) { status.className = 'collab-save-status'; status.setAttribute('role', 'status'); bar.append(status); }
   let clearNotice: (() => void) | undefined;

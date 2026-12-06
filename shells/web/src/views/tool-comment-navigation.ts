@@ -39,7 +39,7 @@ export type JumpResult = 'object' | 'point' | 'deleted' | 'unavailable';
 export function jumpToAnchor(runtime: object, anchor: CommentAnchor): JumpResult {
   const surface = collabSurface(runtime);
   if (!surface) return 'unavailable';
-  if (anchor.surface !== surface.id()) surface.focusSurface?.(anchor.surface);
+  if ('surface' in anchor && anchor.surface !== surface.id()) surface.focusSurface?.(anchor.surface);
   if (anchor.kind === 'object') {
     const object = anchor.collection === surface.collection ? surface.object?.(anchor.objectId) : null;
     if (object) {
@@ -50,7 +50,13 @@ export function jumpToAnchor(runtime: object, anchor: CommentAnchor): JumpResult
     const at = savedPoint(anchor);
     return at && surface.revealPoint?.(anchor.surface, at) ? 'deleted' : 'unavailable';
   }
-  return surface.revealPoint?.(anchor.surface, { x: anchor.x, y: anchor.y }) ? 'point' : 'unavailable';
+  if (anchor.kind === 'canvas') {
+    return surface.revealPoint?.(anchor.surface, { x: anchor.x, y: anchor.y }) ? 'point' : 'unavailable';
+  }
+  if (anchor.kind === 'file' && typeof anchor.x === 'number' && typeof anchor.y === 'number') {
+    return surface.revealPoint?.(anchor.surface, { x: anchor.x, y: anchor.y }) ? 'point' : 'unavailable';
+  }
+  return 'unavailable';
 }
 
 /** The thread after (or before) `selected` in `list`, wrapping at either end. */
