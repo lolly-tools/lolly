@@ -494,7 +494,8 @@ async function resolvePalette() {
       }
       // Night uses an authored dark mode while keeping the selected colourway.
       // With no dark mode, its inverse is the same ink-and-paper pair.
-      if (host.tokens.themes) {
+      if (slots.surface && slots.text && isDark(slots.surface) && contrastRatio(slots.text, slots.surface) >= 4.5) out.night = slots;
+      if (!out.night && host.tokens.themes) {
         var themes = await host.tokens.themes();
         var modes = (themes || []).filter(function (theme) { return theme.kind === 'mode' || !theme.group; }).slice(0, 8);
         for (var i = 0; i < modes.length; i++) {

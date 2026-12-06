@@ -183,10 +183,11 @@ test('a two-colour system stays two-colour in every programme style', async () =
 });
 
 test('Night reads an authored dark mode and Broadcast keeps the selected surface', async () => {
+  let selected = 'daytime';
   const tokens = {
     resolve:async (ref:string,opts:{theme?:string}={}) => {
-      const dark=opts.theme==='evening';
-      const slots:Record<string,string>={primary:dark?'#edc883':'#24364b','on-primary':dark?'#24364b':'#f2e8cf',secondary:'#c76242',surface:dark?'#172a3a':'#f2e8cf',text:dark?'#f2e8cf':'#24364b'};
+      const mode=opts.theme || selected, dark=mode!=='daytime';
+      const slots:Record<string,string>={primary:dark?'#edc883':'#24364b','on-primary':dark?'#24364b':'#f2e8cf',secondary:'#c76242',surface:dark?(mode==='midnight'?'#10232a':'#172a3a'):'#f2e8cf',text:dark?'#f2e8cf':'#24364b'};
       return slots[ref.replace(/[{}]/g,'').replace('color.semantic.','')] || '';
     },
     themes:async()=>[{id:'daytime',name:'Daytime',group:'mood',kind:'mode'},{id:'evening',name:'Evening',group:'mood',kind:'mode'}],
@@ -199,6 +200,9 @@ test('Night reads an authored dark mode and Broadcast keeps the selected surface
   assert.equal(night.palette.tracks[0],'#edc883');
   const broadcast=doc(await createRuntime(tool,baseHost({tokens}),{style:'broadcast'}));
   assert.equal(broadcast.palette.paper,'#f2e8cf');
+  selected='midnight';
+  const selectedNight=doc(await createRuntime(tool,baseHost({tokens}),{style:'night'}));
+  assert.equal(selectedNight.palette.paper,'#10232a','Night keeps a readable dark mode the author already selected');
 });
 
 test('type, corner and spacing tokens travel with the document without CSS injection', async () => {
