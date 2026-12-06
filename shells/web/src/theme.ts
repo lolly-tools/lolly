@@ -15,7 +15,7 @@
 
 import { icon } from './lib/icons.ts';
 import { syncJellyMode } from './lib/jelly.ts';
-import { orgThemePolicy, USER_THEME_SET_KEY } from './lib/org-first-experience.ts';
+import { orgThemePolicy, USER_THEME_SET_KEY } from './lib/org-theme-policy.ts';
 import { syncThemeColorMeta } from './lib/theme-color.ts';
 import { runViewTransition } from './lib/view-transition.ts';
 
