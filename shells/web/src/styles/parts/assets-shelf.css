@@ -2,7 +2,7 @@
 /* The assets shelf (components/assets-shelf.ts): the asset picker inside the shared
    floating and dockable window (lib/dock-window.ts). The picker draws itself as it
    does in its dialog; these rules only take away the dialog's frame and fit its
-   panel to a narrow companion pane. In the `views` layer, after the picker's own. */
+   panel to a narrow side pane. In the `views` layer, after the picker's own. */
 @layer views {
   .assets-shelf .dock-win-body {
     display: flex;
@@ -87,5 +87,34 @@
   .asset-picker-embedded .asset-picker-header h2,
   .asset-picker-embedded .asset-picker-close {
     display: none;
+  }
+
+  /* Keep the upload and capture actions on one compact scrollable strip in a 320-400px pane. */
+  .asset-picker-embedded .asset-picker-footer {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 6px var(--picker-pad-inline);
+    gap: 6px;
+  }
+
+  .asset-picker-embedded .asset-picker-footer::-webkit-scrollbar {
+    display: none;
+  }
+
+  .asset-picker-embedded .asset-picker-footer > :is(
+    .asset-picker-upload,
+    .asset-picker-addurl,
+    .asset-picker-webcam,
+    .asset-picker-screencap,
+    .asset-picker-scriptaudio,
+    .asset-picker-upscale,
+    .asset-picker-matte
+  ) {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 4px 10px;
+    gap: 5px;
+    font-size: var(--fs-sm);
   }
 }

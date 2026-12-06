@@ -936,6 +936,15 @@ export function buildPrintAndRows(ta: ActionsCtx): void {
   // control the user has not reached yet. Hidden until the engine's rules have
   // something true to say; see views/export-preflight.ts + refreshPreflight().
   const isDesignTool = manifest.id === 'design'; ta.isDesignTool = isDesignTool;
+  const canSaveAsset = Boolean(
+    !isDesignTool &&
+    downloadBtn &&
+    affordance === 'download' &&
+    formats.some((f) => /^(png|jpe?g|webp|gif|apng|avif|svg)$/i.test(f)),
+  );
+  const saveAssetBtn = canSaveAsset
+    ? `<button type="button" class="btn btn--ghost" data-action="save-asset">${escapeText(t('Save to Assets'))}</button>`
+    : '';
   const notesHandoutTip = helpTip(t('Makes a portrait PDF with each slide above its speaker notes. Long notes continue onto extra pages.'));
   const notesHandoutRow =
     isDesignTool && formats.includes('pdf')
@@ -956,7 +965,7 @@ export function buildPrintAndRows(ta: ActionsCtx): void {
   const courseBtn = learningEnabled() && actions.includes('download') && affordance === 'download' && learningRenditions({ ...manifest, render: { ...manifest.render, formats: ta.formats } }).length
     ? `<button type="button" class="btn" data-course-export>${t('Export course')}</button>` : '';
   const downloadRow = downloadBtn
-    ? `<div class="export-action-buttons">${saveAsBtn}${downloadBtn}${courseBtn}</div>`
+    ? `<div class="export-action-buttons">${saveAsBtn}${saveAssetBtn}${downloadBtn}${courseBtn}</div>`
     : blockedNote; ta.downloadRow = downloadRow;
 
   // Audio-capture tools (render.capture:'audio'): the recording is the deliverable,

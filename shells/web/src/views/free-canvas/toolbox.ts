@@ -15,6 +15,7 @@ import { linkedColourWord } from '../../lib/colour-role-words.ts';
 import { designInputColorValue } from '../../lib/design-color.ts';
 import { SVG, icon } from '../free-canvas-icons.ts';
 import { slotGlyphs, type PopItem } from './shared.ts';
+import { mountCompactAddSheetTabs } from './add-sheet-assets.ts';
 import { bindOp, type FcCtx } from './context.ts';
 
 export function closePopover(fc: FcCtx, restoreFocus = false): void {
@@ -883,6 +884,10 @@ function fillCompactAddMenu(fc: FcCtx, el: HTMLElement, items: PopItem[]): void 
     essentials.sort((a, b) => essentialOrder.indexOf(a.label || '') - essentialOrder.indexOf(b.label || ''));
   }
 
+  const addPane = document.createElement('div');
+  addPane.className = 'fc-add-pane fc-add-pane--add';
+  addPane.dataset.addPane = 'add';
+
   const appendHeading = (label: string): void => {
     const h = document.createElement('div');
     h.className = 'fc-add-heading';
@@ -894,7 +899,7 @@ function fillCompactAddMenu(fc: FcCtx, el: HTMLElement, items: PopItem[]): void 
     h.style.padding = '2px 4px';
     h.style.letterSpacing = '0.02em';
     h.style.textTransform = 'uppercase';
-    el.appendChild(h);
+    addPane.appendChild(h);
   };
 
   const makeGrid = (cols: number): HTMLDivElement => {
@@ -911,26 +916,28 @@ function fillCompactAddMenu(fc: FcCtx, el: HTMLElement, items: PopItem[]): void 
     appendHeading(t('Essentials'));
     const grid = makeGrid(Math.min(3, Math.max(2, essentials.length)));
     for (const it of essentials) grid.appendChild(createPopItemButton(fc, it, 'tile'));
-    el.appendChild(grid);
+    addPane.appendChild(grid);
   }
   if (mediaLayout.length) {
     appendHeading(t('Media & Layout'));
     const grid = makeGrid(2);
     for (const it of mediaLayout) grid.appendChild(createPopItemButton(fc, it, 'compact-row'));
-    el.appendChild(grid);
+    addPane.appendChild(grid);
   }
   if (hasSep) {
     const s = document.createElement('div');
     s.className = 'fc-pop-sep';
     s.setAttribute('role', 'separator');
-    el.appendChild(s);
+    addPane.appendChild(s);
   }
   if (drawItems.length) {
     appendHeading(t('Draw & Path'));
     const grid = makeGrid(Math.min(3, Math.max(1, drawItems.length)));
     for (const it of drawItems) grid.appendChild(createPopItemButton(fc, it, 'tile'));
-    el.appendChild(grid);
+    addPane.appendChild(grid);
   }
+
+  mountCompactAddSheetTabs(fc, el, addPane, () => closePopover(fc));
 }
 
 export function fillPopover(fc: FcCtx, el: HTMLElement, items: PopItem[]): void {

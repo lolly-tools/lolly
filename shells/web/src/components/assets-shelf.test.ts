@@ -21,6 +21,7 @@ const mm = (q: string) => ({ matches: q.includes('max-width: 640px') ? mobile : 
 (globalThis as { matchMedia?: unknown }).matchMedia = mm;
 
 const { assetsShelfSeams, closeAssetsShelf, isAssetsShelfOpen, openAssetsShelf, toggleAssetsShelf } = await import('./assets-shelf.ts');
+const { registerAssetPlacer } = await import('../lib/asset-placer.ts');
 
 type Opts = Parameters<typeof assetsShelfSeams.openPicker>[1];
 const mounts: Opts[] = [];
@@ -43,10 +44,24 @@ test('the shelf is the picker in a window that stays, and each choice goes to wh
   assert.equal(mounts.length, 1);
   const opts = mounts[0]!;
   assert.equal(opts.embed, shelf.querySelector('.dock-win-body'), 'the picker draws inside the window, not in a dialog');
-  assert.equal(opts.collect.assetsOnly, true);
+  assert.equal(opts.collect.assetsOnly, false);
+  assert.equal(opts.collect.shelfMode, true);
   assert.equal(opts.signal.aborted, false);
   assert.deepEqual(await opts.collect.onAsset(logo), { ok: true, label: 'Picture' });
   assert.deepEqual(placed, [logo.id]);
+
+  // Nested tool editing routes through the open view's registered placer.
+  const nestedCalls: Array<{ url: string; mode?: string }> = [];
+  const offPlacer = registerAssetPlacer(
+    async () => ({ ok: true }),
+    { editTool: async (url, mode) => { nestedCalls.push({ url, mode }); return logo; } },
+  );
+  try {
+    assert.deepEqual(await opts.editTool('https://lolly.tools/#/t/qr-code', 'insert'), logo);
+    assert.deepEqual(nestedCalls, [{ url: 'https://lolly.tools/#/t/qr-code', mode: 'insert' }]);
+  } finally {
+    offPlacer();
+  }
 
   // Asking again brings the same shelf forward; the picker is not mounted twice.
   assert.equal(openAssetsShelf(), true);

@@ -87,6 +87,7 @@ import { selectOps } from './free-canvas/select.ts';
 import { catalogIntakeOps } from './free-canvas/catalog-intake.ts';
 import { fileDropOps } from './free-canvas/file-drop.ts';
 import { registerAssetPlacer } from '../lib/asset-placer.ts';
+import { takePendingDesignAssetRef } from '../lib/return-to-shelf.ts';
 import { cameraCaptureOps } from './free-canvas/camera-capture.ts';
 import { timelineOps } from './free-canvas/timeline.ts';
 import { stageOps } from './free-canvas/stage.ts';
@@ -2004,15 +2005,24 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
   const unwireFileDrop = fc.fileDrop.wire();
   // An asset chosen on the shelf beside the editor is placed as a dropped file is:
   // at the middle of the canvas, as one step in the history.
-  const unregisterPlacer = registerAssetPlacer((ref) => {
-    if (fc.disposed || fc.opts.canEdit?.() === false || !fc.cfg.imageField) return { ok: false };
-    if (!['raster', 'vector', 'video', 'audio', 'lottie'].includes(ref.type)) return { ok: false };
-    const size = fc.helpers.canvasWH();
-    const before = fc.select.getBoxes().length;
-    fc.fileDrop.placeRefs([ref], { x: size.w / 2, y: size.h / 2 }, fc.timelinePanel?.time() ?? 0);
-    return { ok: fc.select.getBoxes().length > before };
-  });
+  const unregisterPlacer = registerAssetPlacer(
+    (ref) => {
+      if (fc.disposed || fc.opts.canEdit?.() === false || !fc.cfg.imageField) return { ok: false };
+      if (!['raster', 'vector', 'video', 'audio', 'lottie'].includes(ref.type)) return { ok: false };
+      const size = fc.helpers.canvasWH();
+      const before = fc.select.getBoxes().length;
+      fc.fileDrop.placeRefs([ref], { x: size.w / 2, y: size.h / 2 }, fc.timelinePanel?.time() ?? 0);
+      return { ok: fc.select.getBoxes().length > before };
+    },
+    { editTool: fc.editTool ? (url, mode) => fc.editTool!(url, mode ?? 'insert') : undefined },
+  );
   fc.cameraCapture.wire();
+
+  const pendingAsset = takePendingDesignAssetRef();
+  if (pendingAsset) {
+    const size = fc.helpers.canvasWH();
+    fc.fileDrop.placeRefs([pendingAsset], { x: size.w / 2, y: size.h / 2 }, 0);
+  }
 
   // Universal drop front door (lib/drop-router.ts): a design file dropped on the
   // gallery/dashboard was stashed one-shot and is consumed here on mount, through

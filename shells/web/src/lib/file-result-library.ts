@@ -5,6 +5,7 @@ import type { AssetRef } from '@lolly-tools/core/host-v1';
 import type { FileFactsV1, FileReferenceV1 } from '@lolly-tools/core/file-v1';
 import type { FileOperationStore } from './file-operation-store.ts';
 import { sha256Bytes } from './file-conversion.ts';
+import { recordRecentAsset } from './picker-memory.ts';
 
 export interface FileResultLibraryHost {
   assets: {
@@ -46,6 +47,7 @@ export async function addFileResultToLibrary(store: Pick<FileOperationStore, 'li
   const existing = await host.assets._getUserRecord(id);
   if (existing) {
     if (!existing.version || !existing.blob || await sha256Bytes(new Uint8Array(await existing.blob.arrayBuffer())) !== facts.sha256) throw new Error('The library copy has been edited. Your edited asset was kept; download this result to keep another copy.');
+    recordRecentAsset(id);
     return host.assets.get(id, { version: existing.version });
   }
   const version = crypto.randomUUID();
@@ -53,6 +55,7 @@ export async function addFileResultToLibrary(store: Pick<FileOperationStore, 'li
     derivedFrom: { id: `file-source:${operationId}`, sha256: record.input.sha256 } };
   await host.assets._uploadUserAsset({ id, version, type: fileResultType(facts), format: facts.format, blob: file, checksum: facts.sha256,
     width: facts.width, height: facts.height, meta: { name: file.name, tags: ['converted'], fileReference: reference,
-      operationId, sourceBytesRetained: false, ...(facts.durationMs ? { durationMs: facts.durationMs } : {}) } }, { expectedVersion: null });
+      operationId, sourceBytesRetained: false, modifiedAt: Date.now(), ...(facts.durationMs ? { durationMs: facts.durationMs } : {}) } }, { expectedVersion: null });
+  recordRecentAsset(id);
   return host.assets.get(id, { version });
 }

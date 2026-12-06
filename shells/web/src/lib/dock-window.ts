@@ -2,7 +2,7 @@
 /**
  * A window that floats over the app or docks into the shared right-hand column.
  *
- * One part for every companion panel that a person keeps beside their work: the
+ * One part for every side panel that a person keeps beside their work: the
  * documentation reader and the assets shelf both build on this part. It owns the frame
  * and nothing in it: a header (a leading slot, a title, a tools slot, then Dock
  * and Close), a body, the resize grips, the saved floating box, dragging by the
@@ -51,6 +51,8 @@ export interface DockWindowOptions {
   minBox?: { w: number; h: number };
   defaultSize?: { w: number; h: number };
   isMobile(): boolean;
+  /** Optional mobile handoff when the viewport narrows while open. Return true when handled. */
+  onMobileCollapse?(): boolean;
   /** After the frame changed between floating and docked, or was revealed. */
   onChrome?(mode: 'floating' | 'edge'): void;
   /** After the window left the screen, however that happened. */
@@ -187,7 +189,10 @@ export function createDockWindow(opts: DockWindowOptions): DockWindow {
 
   const onWindowResize = (): void => {
     if (!open) return;
-    if (opts.isMobile()) { api.close(); return; }
+    if (opts.isMobile()) {
+      if (!opts.onMobileCollapse?.()) api.close();
+      return;
+    }
     if (mode === 'floating' && box) { box = clampBox(box); applyBox(box); }
   };
 
@@ -213,6 +218,7 @@ export function createDockWindow(opts: DockWindowOptions): DockWindow {
     if (action === 'close' || reason === 'user') { finishClose(); return; }
     // The column let the panel go (the viewport narrowed): float on a desk, else close.
     if (open && !opts.isMobile()) { mode = 'floating'; document.body.appendChild(panel); sync(); }
+    else if (open && opts.isMobile() && opts.onMobileCollapse?.()) { /* caller handed off and closed */ }
     else finishClose();
   };
 

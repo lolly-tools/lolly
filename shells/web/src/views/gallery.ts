@@ -27,20 +27,20 @@ import { t, tRaw, tn } from '../i18n.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
 import { icon } from '../lib/icons.ts';
 import { claimSearchBar, clearSearchBar, setSearchBarValue } from '../components/search-bar.ts';
-import { fold, tokenize, scoreHaystack, type SearchField } from '../lib/search/match.ts';
+import { fold, tokenize, type SearchField } from '../lib/search/match.ts';
 import { toolSupport, capabilityLabel } from '../capabilities.ts';
 import { hiddenCategories, perfUiOn } from '../feature-flags.ts';
 import { canStartCollab, startCollab } from '../lib/collab-availability.ts';
 import { syncCatalog, prefetchAssetsById, defaultHiddenToolIds } from '../catalog/sync.ts';
 import { shippedTemplateRef, userTemplateRef } from '../lib/template-ref.ts';
 import { createUserTemplateStore, type UserTemplate } from '../lib/user-templates.ts';
-import { firstMinuteCardMarkup, resolveFirstMinutePiece } from './gallery-first-minute.ts';
+import { renderFirstMinuteMarkup, syncFirstMinuteVisibility } from './gallery-first-minute.ts';
 import { galleryTemplates, templateChip, templateSearchTerms, templateMotionPreviews, infoTemplates, NO_INFO_TEMPLATES, type InfoTemplates } from './gallery-templates.ts';
 import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, wantLooks, wireCarousel, wireLookInterest } from './gallery-carousel.ts';
 import { cardMarkup, catLabel, fmtLabel, galleryExampleLooks, statusLabel, viewCardMarkup, viewFavKey, type SavedEntry } from './gallery-tiles.ts';
 import { registerGalleryUpgrader, upgradeMountedGallery } from './gallery-upgrade.ts';
 export { upgradeMountedGallery };
-import { compareGalleryTools, matchesGalleryFilter } from './gallery-filter.ts';
+import { compareGalleryTools, matchesGalleryFilter, syncUtilityViewCards } from './gallery-filter.ts';
 import { getPackMeta } from '../lib/pack-store.ts';
 import { pinTool, unpinTool, pinnedToolIds, pinnedRenderLayouts } from '../lib/offline-pins.ts';
 import { getInjectedTools } from '../lib/injected-tools.ts';
@@ -1505,17 +1505,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     // sort pass below (which re-appends tool tiles in order) leaves them in place
     // at the front rather than shuffling them among the tools.
     const viewCards = opts.only === 'utility' ? utilityViews(speechOk).map(v => viewCardMarkup(v)).join('') : '';
-    const firstMinute = resolveFirstMinutePiece({
-      only: opts.only,
-      savedCount: savedEntries.length,
-      userTemplateCount: gtpl.own.length,
-      tools: allTools,
-      hiddenTools,
-      capabilities: host.capabilities,
-      darkTheme: theme.dark,
-      gtpl,
-    });
-    const firstMinuteHtml = firstMinute ? firstMinuteCardMarkup(firstMinute, theme.dark) : '';
+    const firstMinuteHtml = renderFirstMinuteMarkup({ only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length, tools: allTools, hiddenTools, capabilities: host.capabilities, darkTheme: theme.dark, gtpl });
     // Which tiles get eager, high-priority art. Sorted the way applyView() is about to
     // reorder the live nodes - `allTools`' own order is NOT the on-screen order, so
     // taking the first N of it would hand the priority hint to tiles further down the
@@ -1616,26 +1606,10 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     // this a search for "qr" would leave Colour Lab sitting above zero results.
     // The Favourites pill applies to them too (their star writes a view: key into
     // the same favourites list); other category pills leave them showing, as ever.
-    for (const v of (opts.only === 'utility' ? utilityViews(speechOk) : [])) {
-      const el = masonry.querySelector<HTMLElement>(`[data-view-card="${v.id}"]`);
-      if (!el) continue;
-      // Same lib/search semantics as matchesQuery (folded, token AND) - a search
-      // that found "café" for tools but not view cards would read as a bug.
-      const q = query.trim();
-      const vHidden = hiddenTools.has(viewFavKey(v.id));
-      const match = (!q || scoreHaystack([{ text: fold(`${v.name} ${v.description}`), weight: 1 }], queryTokens) > 0)
-        && (activeCat !== FAV_CAT || favourites.has(viewFavKey(v.id)))
-        && (!vHidden || showHiddenTools);
-      el.classList.toggle('is-filtered', !match);
-      el.classList.toggle('is-hidden-tool', vHidden);
-      if (match) shown++;
+    if (opts.only === 'utility') {
+      shown += syncUtilityViewCards(masonry, utilityViews(speechOk), { query, queryTokens, activeCat, favCat: FAV_CAT, favourites, hiddenTools, showHiddenTools, viewFavKey });
     }
-    const firstMinuteEl = masonry.querySelector<HTMLElement>('[data-first-minute]');
-    if (firstMinuteEl) {
-      const hideFirstMinute = Boolean(query.trim()) || activeCat !== 'all' || sortKey !== 'recent' || sortDir !== 'desc';
-      firstMinuteEl.classList.toggle('is-filtered', hideFirstMinute);
-      if (!hideFirstMinute) shown++;
-    }
+    shown += syncFirstMinuteVisibility(masonry, Boolean(query.trim()) || activeCat !== 'all' || sortKey !== 'recent' || sortDir !== 'desc');
     // The Show-hidden box: last in the grid, only while this view's scope has hidden
     // tiles, label flipping with the reveal. Plain text (see its creation above).
     const nHidden = hiddenInScope();

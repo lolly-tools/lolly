@@ -1,0 +1,32 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* Shared return notice when an extracted piece, converted copy, clip, or tool render
+   is saved to Assets (lib/return-to-shelf.ts). */
+@layer components {
+  .return-to-shelf {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    width: 100%;
+    padding-block: var(--sp-1);
+    font-size: var(--fs-sm);
+    line-height: 1.35;
+    color: var(--ui-color-text-default);
+  }
+
+  .return-to-shelf-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ui-color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .return-to-shelf-action {
+    flex-shrink: 0;
+  }
+
+  .prepare-offer .return-to-shelf {
+    width: auto;
+    padding-block: 0;
+  }
+}

@@ -15,7 +15,7 @@ test('real UI reuses exact result bytes in the library, a new design and another
     await page.locator('[data-convert]').click(); await page.locator('.convert-output').waitFor();
     const card = page.locator('.convert-output'); await card.locator('.convert-reuse summary').click();
     await card.locator('[data-result-library]').click();
-    await page.waitForFunction(() => document.querySelector('[data-status]')?.textContent?.includes('Added to your library'));
+    await page.waitForFunction(() => document.querySelector('[data-return-to-shelf]')?.textContent?.includes('to Assets'));
     await card.locator('[data-result-library]').click();
     await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('.convert-output [data-result-library]')?.disabled);
     const reused = await page.evaluate(async () => {

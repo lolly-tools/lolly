@@ -133,3 +133,16 @@ export function firstMinuteCardMarkup(piece: FirstMinutePiece, darkTheme: boolea
       </div>
     </article>`;
 }
+
+export function renderFirstMinuteMarkup(args: ResolveFirstMinuteArgs): string {
+  const piece = resolveFirstMinutePiece(args);
+  return piece ? firstMinuteCardMarkup(piece, args.darkTheme) : '';
+}
+
+export function syncFirstMinuteVisibility(masonry: ParentNode, hide: boolean): number {
+  const el = masonry.querySelector<HTMLElement>('[data-first-minute]');
+  if (!el) return 0;
+  el.classList.toggle('is-filtered', hide);
+  return hide ? 0 : 1;
+}
+

@@ -2,6 +2,8 @@
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { mountPreparationPanel } from '../components/prepare/panel.ts';
 import { mountModal } from '../components/modal.ts';
+import { announce } from '../a11y.ts';
+import { mountSavedToAssetsLine, saveBlobToAssets } from './return-to-shelf.ts';
 import { NAV_EVENTS } from '../utils.ts';
 import { t } from '../i18n.ts';
 /** The dialog entry: the same panel the route mounts, inside the app's one modal lifecycle
@@ -37,5 +39,32 @@ export function offerPreparationFiles(host: HostV1, files: File[]): void {
   const cleanup = (): void => { retained = []; root.remove(); clearTimeout(timer); NAV_EVENTS.forEach(event => { window.removeEventListener(event, cleanup); }); clearOffer = undefined; };
   const timer = setTimeout(cleanup, 120000); NAV_EVENTS.forEach(event => { window.addEventListener(event, cleanup, { once: true }); }); clearOffer = cleanup;
   button.addEventListener('click', () => { if (retained.length) openPreparation(host, retained); cleanup(); }); close.addEventListener('click', cleanup);
-  root.append(button, close); document.body.append(root);
+  root.append(button);
+  if (files.length === 1) {
+    const single = files[0]!;
+    const saveSlot = document.createElement('span');
+    saveSlot.dataset.prepareSaveSlot = '';
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'btn btn--sm';
+    saveBtn.dataset.saveAsset = '';
+    saveBtn.textContent = t('Save to Assets');
+    saveBtn.addEventListener('click', async () => {
+      saveBtn.disabled = true;
+      saveBtn.textContent = t('Saving…');
+      try {
+        const ref = await saveBlobToAssets(host, single, single.name);
+        if (!root.isConnected) return;
+        mountSavedToAssetsLine(saveSlot, { ref, label: single.name, onBeforeDesign: cleanup });
+      } catch (error) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = t('Save to Assets');
+        announce(error instanceof Error ? error.message : t('Could not save to Assets.'), { assertive: true });
+      }
+    });
+    saveSlot.append(saveBtn);
+    root.append(saveSlot);
+  }
+  root.append(close);
+  document.body.append(root);
 }

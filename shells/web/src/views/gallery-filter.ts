@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { scoreHaystack, type SearchField } from '../lib/search/match.ts';
+import { fold, scoreHaystack, type SearchField } from '../lib/search/match.ts';
 
 /**
  * The gallery's search and category predicate, without the sort. One policy for every
@@ -87,3 +87,35 @@ export function compareGalleryTools<T extends SortableGalleryTool>(
   })();
   return options.sortDir === 'asc' ? -r : r;
 }
+
+export function syncUtilityViewCards(
+  masonry: ParentNode,
+  views: readonly { id: string; name: string; description: string }[],
+  opts: {
+    query: string;
+    queryTokens: readonly string[];
+    activeCat: string;
+    favCat: string;
+    favourites: ReadonlySet<string>;
+    hiddenTools: ReadonlySet<string>;
+    showHiddenTools: boolean;
+    viewFavKey: (id: string) => string;
+  },
+): number {
+  let shown = 0;
+  const q = opts.query.trim();
+  for (const v of views) {
+    const el = masonry.querySelector<HTMLElement>(`[data-view-card="${v.id}"]`);
+    if (!el) continue;
+    const favKey = opts.viewFavKey(v.id);
+    const vHidden = opts.hiddenTools.has(favKey);
+    const match = (!q || scoreHaystack([{ text: fold(`${v.name} ${v.description}`), weight: 1 }], [...opts.queryTokens]) > 0)
+      && (opts.activeCat !== opts.favCat || opts.favourites.has(favKey))
+      && (!vHidden || opts.showHiddenTools);
+    el.classList.toggle('is-filtered', !match);
+    el.classList.toggle('is-hidden-tool', vHidden);
+    if (match) shown++;
+  }
+  return shown;
+}
+
