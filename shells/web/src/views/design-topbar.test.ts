@@ -1207,3 +1207,18 @@ test('phone density exposes compact-redo beside compact-undo and omits duplicate
   assert.equal(f.rows().some(row => row.textContent === 'Profile'), false, 'visible avatar is not duplicated in More');
   f.bar.destroy();
 });
+
+test('phone More menu surfaces direct Save to Projects when onSave is provided', () => {
+  let saved = 0;
+  const f = fixture({ onSave: () => { saved++; } });
+  const bar = f.bar.el;
+  const rect = (r: number): DOMRect => ({ left: 0, right: r, width: r, top: 0, bottom: 44, height: 44, x: 0, y: 0, toJSON() {} } as DOMRect);
+  bar.getBoundingClientRect = () => rect(390);
+  lastRo!();
+  click(f.at('more'));
+  const saveRow = f.rows().find(row => row.textContent === 'Save to Projects');
+  assert.ok(saveRow, 'Save to Projects appears directly in phone More menu');
+  click(saveRow!);
+  assert.equal(saved, 1);
+  f.bar.destroy();
+});

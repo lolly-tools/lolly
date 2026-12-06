@@ -15,6 +15,7 @@
 
 import { icon } from './lib/icons.ts';
 import { syncJellyMode } from './lib/jelly.ts';
+import { orgThemePolicy, USER_THEME_SET_KEY } from './lib/org-first-experience.ts';
 import { syncThemeColorMeta } from './lib/theme-color.ts';
 import { runViewTransition } from './lib/view-transition.ts';
 
@@ -150,12 +151,18 @@ export function hasStoredTheme(): boolean {
  * the OS colour scheme. index.html's pre-paint script mirrors this order.
  */
 export function openingTheme(): string {
+  const org = orgThemePolicy();
+  if (org.mode === 'locked' && org.value) return org.value;
   try {
     const stored = localStorage.getItem('theme');
-    if (stored) return stored;
+    const userSet = localStorage.getItem(USER_THEME_SET_KEY) === '1';
+    if (stored && (org.mode !== 'default' || userSet)) return stored;
+    if (org.mode === 'default' && org.value) return org.value;
     const mode = localStorage.getItem(BRAND_MODE_KEY);
     if (mode === 'light' || mode === 'dark') return mode;
-  } catch { /* storage blocked: the OS scheme decides */ }
+  } catch {
+    if (org.mode === 'default' && org.value) return org.value;
+  }
   return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 

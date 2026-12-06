@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { getBrowser, closeBrowser } from '../packages/node-shell/src/browsers.ts';
 import { expandQuery } from '../engine/src/url-pack.ts';
 import { shellSettled } from './helpers/shell-settled.ts';
+import { browseSearch } from './helpers/browse-search.ts';
 import { settledUrl } from './helpers/settled-address.ts';
 
 const origin = process.env.LOLLY_DEEP_LINK_TEST_URL;
@@ -60,7 +61,7 @@ test('live Gallery and Assets filters agree with reload and browser history', { 
     // full catalog replaces the slim first paint has its own test below.
     await page.waitForLoadState('networkidle'); await shellSettled(page);
     await page.waitForFunction(() => (document.querySelector('.gallery-search') as HTMLInputElement)?.value === 'qr');
-    await page.locator('.gallery-search').fill('chart');
+    await (await browseSearch(page)).fill('chart');
     await page.waitForFunction(() => new URLSearchParams(location.hash.split('?')[1]).get('q') === 'chart');
     await page.locator('#spotlight-listbox').waitFor({ state: 'visible' });
     await page.evaluate(() => { location.hash = '/?q=gradient'; });
@@ -72,7 +73,8 @@ test('live Gallery and Assets filters agree with reload and browser history', { 
     let params = new URLSearchParams(new URL(page.url()).hash.split('?')[1]);
     assert.equal(params.get('q'), 'logo'); assert.equal(params.get('type'), 'vector'); assert.ok(params.has('section'));
     await page.locator('[data-typefilter="all"]').click();
-    await page.locator('.gallery-search').fill('font');
+    await (await browseSearch(page)).fill('font');
+    await page.keyboard.press('Escape');
     await page.waitForFunction(() => new URLSearchParams(location.hash.split('?')[1]).get('q') === 'font');
     const before = await page.locator('.cat-group:not(.is-collapsed)').evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset.group));
     await page.reload();
@@ -99,7 +101,7 @@ test('search text typed during the slim first paint survives the full catalog re
       const w = window as unknown as { __toolIndexSlim?: unknown; __toolIndex?: unknown };
       return !!w.__toolIndexSlim && !w.__toolIndex && !!document.querySelector('.tool-masonry .gtile');
     });
-    await page.locator('.gallery-search').click();
+    await (await browseSearch(page)).click();
     await page.keyboard.type('Chart');
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('ArrowLeft');
@@ -110,7 +112,7 @@ test('search text typed during the slim first paint survives the full catalog re
       return !!(window as unknown as { __toolIndex?: unknown }).__toolIndex && !!grid && !grid.hasAttribute('data-slim-paint') && !!grid.querySelector('.gtile');
     });
     const field = await page.evaluate(() => {
-      const el = document.querySelector<HTMLInputElement>('.gallery-search')!;
+      const el = document.querySelector<HTMLInputElement>('.spotlight-input')!;
       return { value: el.value, focused: document.activeElement === el, caret: [el.selectionStart, el.selectionEnd] };
     });
     assert.deepEqual(field, { value: 'Chart', focused: true, caret: [3, 3] }, 'the redraw keeps the typed text, its focus and its caret');

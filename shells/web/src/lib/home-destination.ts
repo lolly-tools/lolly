@@ -11,8 +11,15 @@ export function validHomeUrl(value: unknown): string | null {
   } catch { return null; }
 }
 
-export function setHomeDestination(view?: 'tools' | 'projects', url?: string): void {
-  destination = validHomeUrl(url) ?? `/#/${view === 'projects' ? 'p' : view ?? ''}`;
+const HOME_VIEW_ROUTES: Readonly<Record<string, string>> = {
+  tools: '/#/',
+  utilities: '/#/u',
+  assets: '/#/a',
+  projects: '/#/p',
+};
+
+export function setHomeDestination(view?: 'tools' | 'utilities' | 'assets' | 'projects', url?: string): void {
+  destination = validHomeUrl(url) ?? (view && HOME_VIEW_ROUTES[view] ? HOME_VIEW_ROUTES[view]! : `/#/${view ?? ''}`);
 }
 
 export function homeHref(): string { return destination; }

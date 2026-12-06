@@ -2071,5 +2071,11 @@
   "Select multiple layers": "Chọn nhiều lớp",
   "Done selecting layers": "Xong phần chọn lớp",
   "Breakdown of used storage": "Chi tiết bộ nhớ đang dùng",
-  "What uses this {size}": "Những gì đang dùng {size} này"
+  "What uses this {size}": "Những gì đang dùng {size} này",
+  "Set by your workspace.": "Được đặt bởi không gian làm việc của bạn.",
+  "Search Lolly": "Tìm kiếm trong Lolly",
+  "Save to Projects": "Lưu vào Dự án",
+  "Save to Projects…": "Lưu vào Dự án…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Chỉnh sửa hàng loạt hoạt động với {min}–{max} phiên đã lưu. Trong Dự án, nhấn và giữ một phiên để chọn, chạm thêm các phiên khác, rồi chọn “Chỉnh sửa cùng nhau”.",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Chỉnh sửa hàng loạt hoạt động với {min}–{max} phiên đã lưu - hiện có {count}. Trong Dự án, chọn các phiên (Cmd/Ctrl-nhấp), rồi chọn “Chỉnh sửa cùng nhau”."
 }
