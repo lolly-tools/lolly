@@ -12,7 +12,7 @@ import { t } from '../i18n.ts';
 import { LEAD_TOOL_ORDER } from '../lib/lead-tools.ts';
 import { orgFirstPiece, type OrgFirstPiecePolicy } from '../lib/org-first-experience.ts';
 import { isProgrammeMember } from '../lib/workspace-templates.ts';
-import { escape as escapeHtml } from '../utils.ts';
+import { escape as escapeHtml, safeHref } from '../utils.ts';
 import type { GalleryTool } from './gallery.ts';
 import { shippedTemplatesOf, type GalleryTemplates } from './gallery-templates.ts';
 import { galleryExampleLooks } from './gallery-tiles.ts';
@@ -102,6 +102,8 @@ export function resolveFirstMinutePiece(args: ResolveFirstMinuteArgs): FirstMinu
 }
 
 export function firstMinuteCardMarkup(piece: FirstMinutePiece, darkTheme: boolean): string {
+  if (!safeHref(piece.href)) return '';
+  const href = escapeHtml(piece.href);
   const looks = galleryExampleLooks(piece.tool, darkTheme);
   const hasPreview = looks.length > 0;
   const iconMarkup = piece.tool.icon
@@ -111,13 +113,13 @@ export function firstMinuteCardMarkup(piece: FirstMinutePiece, darkTheme: boolea
     ? `<div class="gcar" data-tool="${escapeHtml(piece.tool.id)}">
          <ol class="gcar-track">
            <li class="gcar-slide gcar-slide--ex" data-ex-index="${piece.exampleIndex}" data-look-pending>
-             <a class="gcar-open" href="${escapeHtml(piece.href)}" tabindex="-1" aria-hidden="true">
+             <a class="gcar-open" href="${href}" tabindex="-1" aria-hidden="true">
                <img class="gcar-img" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
              </a>
            </li>
          </ol>
        </div>`
-    : `<a class="gtile-tile gtile-tile--iconled" href="${escapeHtml(piece.href)}" tabindex="-1" aria-hidden="true">${piece.tool.icon ? `<span class="gtile-tile-icon" aria-hidden="true">${piece.tool.icon}</span>` : ''}</a>`;
+    : `<a class="gtile-tile gtile-tile--iconled" href="${href}" tabindex="-1" aria-hidden="true">${piece.tool.icon ? `<span class="gtile-tile-icon" aria-hidden="true">${piece.tool.icon}</span>` : ''}</a>`;
 
   return `
     <article class="gtile gtile--first-minute${hasPreview ? ' gtile--has-preview' : ''}" data-first-minute="${escapeHtml(piece.tool.id)}">
@@ -126,7 +128,7 @@ export function firstMinuteCardMarkup(piece: FirstMinutePiece, darkTheme: boolea
         <div class="gtile-cap">
           ${iconMarkup}
           <span class="gtile-meta">
-            <a class="gtile-name" href="${escapeHtml(piece.href)}">${escapeHtml(piece.title)}</a>
+            <a class="gtile-name" href="${href}">${escapeHtml(piece.title)}</a>
             <span class="gtile-sub">${escapeHtml(t('Swap the mark, change the words, export.'))}</span>
           </span>
         </div>
