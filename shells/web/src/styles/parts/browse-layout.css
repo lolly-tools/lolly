@@ -22,7 +22,7 @@
 [data-browse-density] {
   /* Card: column minimum and thumbnail (4:3). Step 2, the default, carries no
      card-size attribute; the other steps are the ladder below. */
-  --browse-card-min: calc(17rem * var(--a11y-fs));
+  --browse-card-min: calc(19.5rem * var(--a11y-fs));
   --browse-thumb-w: calc(72px * var(--a11y-fs));
   --browse-thumb-h: calc(54px * var(--a11y-fs));
   /* List: the row's thumbnail chip (4:3). */
@@ -55,22 +55,22 @@
 /* The Card ladder: every step moves the column minimum AND the thumbnail together, so
    a bigger step means bigger art, as the slider's two glyphs promise. */
 [data-browse-layout="card"][data-card-size="0"] {
-  --browse-card-min: calc(15rem * var(--a11y-fs));
+  --browse-card-min: calc(16rem * var(--a11y-fs));
   --browse-thumb-w: calc(56px * var(--a11y-fs));
   --browse-thumb-h: calc(42px * var(--a11y-fs));
 }
 [data-browse-layout="card"][data-card-size="1"] {
-  --browse-card-min: calc(16rem * var(--a11y-fs));
+  --browse-card-min: calc(17.5rem * var(--a11y-fs));
   --browse-thumb-w: calc(64px * var(--a11y-fs));
   --browse-thumb-h: calc(48px * var(--a11y-fs));
 }
 [data-browse-layout="card"][data-card-size="3"] {
-  --browse-card-min: calc(19rem * var(--a11y-fs));
+  --browse-card-min: calc(21.5rem * var(--a11y-fs));
   --browse-thumb-w: calc(88px * var(--a11y-fs));
   --browse-thumb-h: calc(66px * var(--a11y-fs));
 }
 [data-browse-layout="card"][data-card-size="4"] {
-  --browse-card-min: calc(22rem * var(--a11y-fs));
+  --browse-card-min: calc(24rem * var(--a11y-fs));
   --browse-thumb-w: calc(104px * var(--a11y-fs));
   --browse-thumb-h: calc(78px * var(--a11y-fs));
 }
@@ -192,10 +192,7 @@
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
   flex: 1 1 auto;
-  /* Never narrower than the status badge (the name and description are size-contained,
-     so they add nothing here): the chip and "+ New" beside it take the rest, and the
-     name gives way first. */
-  min-width: min-content;
+  min-width: calc(7.5rem * var(--a11y-fs));
   font-size: var(--fs-sm);
   line-height: 1.5;
   color: var(--ui-color-text-muted);
@@ -256,7 +253,13 @@
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-resume-link:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-cap > .badge { display: none; }
 /* The starting-point chip keeps its place at the row's end, before "+ New". */
-.tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-tpl { margin-inline-start: var(--sp-2); }
+.tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-tpl {
+  margin-inline-start: var(--sp-2);
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* A name or description in another script keeps its own direction and truncates at
    its own end, so the start of an English description stays visible in an Arabic
    card. Under plaintext, text-align: start would follow the text's direction, so the
@@ -267,7 +270,8 @@
    tap away in the About dialog, and a cut-off line of it helped no one choose. The
    status badge and Continue keep the second line. */
 @media (max-width: 640px) {
-  .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-desc { display: none; }
+  .tool-masonry[data-browse-layout="list"] .gtile-desc,
+  .tool-masonry[data-browse-layout="card"][data-browse-density="compact"] .gtile-desc { display: none; }
 }
 
 /* "+ New" stays (it is the way to the starting points), as a quiet icon button at the

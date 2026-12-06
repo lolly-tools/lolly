@@ -561,20 +561,29 @@ function renderResults(
   ensurePanel();
   let html = '';
   let n = 0;
-  let total = 0;
+  let contentTotal = 0;
+  let hasFallback = false;
   for (const gid of order) {
     const hits = navigableHits(hitsByGroup.get(gid) ?? []);
     if (!hits.length) continue;
-    const own = gid === ownGroup;
-    total += hits.length;
+    const isFallback = gid === 'ask';
+    const own = gid === ownGroup && !isFallback;
+    if (isFallback) {
+      hasFallback = true;
+      if (!contentTotal) {
+        html += `<div class="spotlight-empty">${t('No matches for “{q}”', { q: trimmed })}</div>`;
+      }
+    } else {
+      contentTotal += hits.length;
+    }
     html += `<div class="spotlight-group-label${own ? ' spotlight-group-label--own' : ''}" role="presentation">${t(GROUP_LABELS[gid])}</div>`;
     for (const hit of hits) html += rowHtml(hit, n++, gid, own);
     const seeAll = GROUP_SEE_ALL[gid];
     const seeAllHref = seeAll ? seeAll(trimmed) : '';
     if (seeAllHref && safeHref(seeAllHref)) html += seeAllHtml(gid, seeAllHref, n++);
   }
-  if (!total) html = `<div class="spotlight-empty">${t('No matches for “{q}”', { q: trimmed })}</div>`;
-  setListMarkup(html, tn('1 result', '{n} results', { n: total }));
+  if (!contentTotal && !hasFallback) html = `<div class="spotlight-empty">${t('No matches for “{q}”', { q: trimmed })}</div>`;
+  setListMarkup(html, tn('1 result', '{n} results', { n: contentTotal }));
   activeIndex = -1;
   open();
   setSearchBarExpanded(true, null);

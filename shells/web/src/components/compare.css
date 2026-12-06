@@ -2,7 +2,8 @@
 @layer components {
 .compare-page, .compare-panel { color: var(--ui-color-text-default); }
 /* The top margin clears the floating back row, which sits below the status bar. */
-.compare-page { max-width: 76rem; margin: calc(5rem + var(--safe-top)) auto 3rem; padding: 1rem; }
+.compare-page { max-width: 76rem; margin: calc(5rem + var(--safe-top)) auto 3rem; padding: 1rem; scroll-margin-top: calc(5rem + var(--safe-top)); }
+.compare-view { scroll-padding-top: calc(5rem + var(--safe-top)); }
 .compare-sources, .compare-identities, .compare-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .compare-source { min-width: 0; display: grid; gap: .75rem; }
 .compare-source textarea { width: 100%; min-height: 12rem; resize: vertical; box-sizing: border-box; }

@@ -2110,5 +2110,11 @@
   "Select multiple layers": "Meerdere lagen selecteren",
   "Done selecting layers": "Laagselectie voltooien",
   "Breakdown of used storage": "Verdeling van gebruikte opslag",
-  "What uses this {size}": "Wat deze {size} gebruikt"
+  "What uses this {size}": "Wat deze {size} gebruikt",
+  "Set by your workspace.": "Ingesteld door je werkruimte.",
+  "Search Lolly": "Zoeken in Lolly",
+  "Save to Projects": "Opslaan in Projecten",
+  "Save to Projects…": "Opslaan in Projecten…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Meervoudig bewerken werkt op {min}–{max} opgeslagen sessies. Houd in Projecten een sessie ingedrukt om te selecteren, tik op meer sessies en kies “Samen bewerken”.",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Meervoudig bewerken werkt op {min}–{max} opgeslagen sessies - {count} opgegeven. Selecteer de sessies in Projecten (Cmd/Ctrl-klik) en kies “Samen bewerken”."
 }

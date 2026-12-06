@@ -907,25 +907,17 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
       // last-picked project. (No async-IIFE shape here - the template-chooser
       // guard bans `await (async` across this file.)
       let currentFolderId: string | null = null;
-      try {
-        const slot = actionsApi?.getSlot?.();
-        if (slot) currentFolderId = folderStore.folderOfRef(await folderStore.list(), slot);
-      } catch {
-        currentFolderId = null;
-      }
+      try { const slot = actionsApi?.getSlot?.(); if (slot) currentFolderId = folderStore.folderOfRef(await folderStore.list(), slot); } catch { currentFolderId = null; }
       const label = String(snapshot().__label ?? '').trim();
+      const docName = actionsEl ? sessionName(actionsEl) : null;
       openSaveDialog({
         toolName: tview.tool.manifest.name,
-        // Every tool with something to seed offers the card - the old gate was "this tool
-        // ships templates", which is why ~50 tools could never make a first one.
+        ...(docName ? { documentName: { get: docName.get, set: docName.set, placeholder: docName.placeholder() || t('Untitled') } } : {}),
         canSaveTemplate: canSaveTemplate(tview.tool.manifest.inputs),
         templateName: label || tRaw('{tool} template', { tool: tview.tool.manifest.name }),
         existingTemplates: mine.map((x) => ({ id: x.id, name: x.name })),
-        startWithId,
-        ...(focus ? { focus } : {}),
-        currentFolderId,
-        listFolders: () =>
-          folderStore.list().then((fs) => fs.map((f) => ({ id: f.id, name: f.name }))),
+        startWithId, ...(focus ? { focus } : {}), currentFolderId,
+        listFolders: () => folderStore.list().then((fs) => fs.map((f) => ({ id: f.id, name: f.name }))),
         createFolder: (name) => folderStore.create(name).then((f) => ({ id: f.id, name: f.name })),
         saveToLibrary: async (folderId) => {
           const ok = await actionsApi!.save!(saveButton, { folderId });
@@ -1830,6 +1822,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
                   .some((b) => String(b[kindField] ?? '') === frameKind);
               },
               activeFrameId: () => design.activeFrameId(),
+              ...(openSaveAs ? { onSave: () => { void openSaveAs('project'); } } : {}),
             });
             tview.syncDesignIntentChrome = () => {
               designTopbar?.sync();

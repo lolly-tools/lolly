@@ -1748,8 +1748,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // plans/99 M1) - the view claims it with its placeholder + the live-filter tap
   // and releases on unmount. The ✕, Escape ladder and debounce are the bar's.
   cleanups.push(claimSearchBar({
-    placeholder: opts.only ? t('Search utilities…') : t('Search tools…'),
-    ariaLabel: opts.only ? t('Search utilities') : t('Search tools'),
+    placeholder: t('Search Lolly…'),
+    ariaLabel: t('Search Lolly'),
     value: initialQuery,
     // Type-to-find on fine-pointer devices (the bar skips touch so the keyboard
     // doesn't pop over the gallery).

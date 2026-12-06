@@ -11932,5 +11932,11 @@
   "Select multiple layers": "Mehrere Ebenen auswählen",
   "Done selecting layers": "Ebenenauswahl beenden",
   "Breakdown of used storage": "Aufschlüsselung des belegten Speichers",
-  "What uses this {size}": "Was diese {size} belegt"
+  "What uses this {size}": "Was diese {size} belegt",
+  "Set by your workspace.": "Von Ihrem Arbeitsbereich festgelegt.",
+  "Search Lolly": "Lolly durchsuchen",
+  "Save to Projects": "In Projekten speichern",
+  "Save to Projects…": "In Projekten speichern …",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Mehrfachbearbeitung funktioniert mit {min}–{max} gespeicherten Sitzungen. Halten Sie in Projekte eine Sitzung gedrückt, tippen Sie auf weitere Sitzungen und wählen Sie „Gemeinsam bearbeiten“.",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Mehrfachbearbeitung funktioniert mit {min}–{max} gespeicherten Sitzungen - erhalten: {count}. Wählen Sie in Projekte die Sitzungen aus (Cmd/Ctrl-Klick) und klicken Sie auf „Gemeinsam bearbeiten“."
 }

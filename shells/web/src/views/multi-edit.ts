@@ -167,15 +167,17 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     viewEl.innerHTML = `
       <div class="me-error">
         <p>${escape(msg)}</p>
-        <a class="btn" href="#/p">Back to Projects</a>
+        <a class="btn" href="#/p">${escape(t('Back to Projects'))}</a>
       </div>`;
   };
   if (slots.length < MIN_SEL || slots.length > MAX_SEL) {
     // Say HOW to get here, not just the constraint (plans/142 W5): this view is
     // reached from a Projects selection, and a bare/bookmarked #/multi was a
     // dead end that named a rule with no door.
-    fail(`Multi-edit works on ${MIN_SEL}–${MAX_SEL} saved sessions - got ${slots.length}. `
-      + `In Projects, select the sessions (Cmd/Ctrl-click), then choose "Edit together".`);
+    const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    fail(coarse
+      ? tRaw('Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.', { min: MIN_SEL, max: MAX_SEL })
+      : tRaw('Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.', { min: MIN_SEL, max: MAX_SEL, count: slots.length }));
     return;
   }
 

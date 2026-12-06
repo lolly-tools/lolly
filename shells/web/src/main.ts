@@ -32,6 +32,7 @@ import { showGalleryWelcome } from './views/gallery-welcome.ts';
 import { openDropFilePicker } from './lib/drop-file-picker.ts';
 import { expectWelcomeDecision, isWelcomeDismissed, settleWelcomeDecision, welcomeSettled } from './lib/welcome-gate.ts';
 import { initTheme, applyTheme, openingTheme, urlThemeOverride } from './theme.ts';
+import { isThemeLockedByOrg, USER_THEME_SET_KEY } from './lib/org-first-experience.ts';
 import { hydrateA11yPrefs, currentA11yPrefs, setA11yPref, prefersReducedMotion } from './lib/a11y-prefs.ts';
 import { hydrateHand } from './lib/hand-pref.ts';
 import { startLayoutPosture } from './lib/layout-posture.ts';
@@ -1610,7 +1611,10 @@ async function boot(): Promise<void> {
   // before the first view renders. Also keeps localStorage in sync for FOUC.
   const profile = await host.profile.get();
   const profileTheme = (profile as { theme?: string }).theme;
-  if (profileTheme) applyTheme(profileTheme, false);
+  if (profileTheme) {
+    try { localStorage.setItem(USER_THEME_SET_KEY, '1'); } catch { /* best-effort */ }
+    if (!isThemeLockedByOrg()) applyTheme(profileTheme, false);
+  }
   // …unless the URL asked for a theme: a `?theme=` override outranks the stored
   // preference for this page load, and is still never written back anywhere.
   if (urlTheme) document.documentElement.dataset.theme = urlTheme;

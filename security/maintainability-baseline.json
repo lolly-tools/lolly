@@ -147,8 +147,8 @@
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {
-      "lines": 1676,
-      "largestFunctionLines": 1520,
+      "lines": 1671,
+      "largestFunctionLines": 1513,
       "importFanIn": 1,
       "importFanOut": 72,
       "typeEscapes": 10
