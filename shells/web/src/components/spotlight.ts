@@ -40,6 +40,10 @@ import {
 import { computeViewportInsets } from '../lib/viewport-insets.ts';
 import { escape, safeHref } from '../utils.ts';
 import { docsWindowSeams, openAskWindow, openDocsWindow, parseDocsAppHref } from './docs-window.ts';
+import { openAssetsShelf } from './assets-shelf.ts';
+
+/** The Assets view's address, which inside a tool opens the shelf beside the work. */
+const ASSETS_ROUTE = '#/assets';
 import {
   currentSearchRoute,
   driveSearchBarFromModal,
@@ -69,6 +73,10 @@ export const spotlightSeams = {
   /** Open a `#/docs/...` hit in the floating Docs Reader on desktop (`true` if handled). */
   openDocs(href: string): boolean {
     return openDocsWindow(href);
+  },
+  /** Open the assets shelf beside the open tool on desktop (`true` if handled). */
+  openAssetsShelf(): boolean {
+    return openAssetsShelf();
   },
   /** Open an `#/ask` hit in the same window on desktop (`true` if handled). */
   openAsk(question?: string): boolean {
@@ -403,6 +411,12 @@ function activate(row: HTMLElement, newTab: boolean): void {
   // so users never lose their active editing session or browse scroll position.
   const isDocHit = row.dataset.group === 'docs' || parseDocsAppHref(href) !== null;
   if (isDocHit && spotlightSeams.openDocs(href)) {
+    close();
+    return;
+  }
+  // Inside a tool, Assets comes to the work: the shelf opens beside the tool. Anywhere else,
+  // and on a phone, the row goes to the Assets view as it always has.
+  if (href === ASSETS_ROUTE && activeToolIdFromLocation() !== null && spotlightSeams.openAssetsShelf()) {
     close();
     return;
   }

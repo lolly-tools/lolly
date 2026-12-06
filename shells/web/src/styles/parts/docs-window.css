@@ -2,7 +2,8 @@
 /* Floating and edge-dockable Documentation Reader window (components/docs-window.ts). */
 
 @layer components {
-  .docs-win {
+  .docs-win,
+  .dock-win {
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -17,11 +18,13 @@
     overflow: clip;
   }
 
-  .docs-win[hidden] {
+  .docs-win[hidden],
+  .dock-win[hidden] {
     display: none;
   }
 
-  .docs-win.is-floating {
+  .docs-win.is-floating,
+  .dock-win.is-floating {
     position: fixed;
     /* Above bottom job/offline nudges (9490) so onboarding prompts never block the header controls. */
     z-index: 9520;
@@ -30,17 +33,20 @@
   }
 
   /* When docked inside edge-dock, edge-dock owns outer geometry, border, and resize. */
-  .edge-dock-slot > .docs-win {
+  .edge-dock-slot > .docs-win,
+  .edge-dock-slot > .dock-win {
     border: 0;
     box-shadow: none;
     background: var(--ui-color-surface-canvas);
   }
 
-  .edge-dock-slot > .docs-win .panel-grip {
+  .edge-dock-slot > .docs-win .panel-grip,
+  .edge-dock-slot > .dock-win .panel-grip {
     display: none;
   }
 
-  .docs-win-head {
+  .docs-win-head,
+  .dock-win-head {
     flex: 0 0 auto;
     display: flex;
     align-items: center;
@@ -54,19 +60,23 @@
     touch-action: none;
   }
 
-  .docs-win.is-dragging .docs-win-head {
+  .docs-win.is-dragging .docs-win-head,
+  .dock-win.is-dragging .dock-win-head {
     cursor: grabbing;
   }
 
   .docs-win-nav,
-  .docs-win-tools {
+  .dock-win-nav,
+  .docs-win-tools,
+  .dock-win-tools {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     gap: 2px;
   }
 
-  .docs-win-title {
+  .docs-win-title,
+  .dock-win-title {
     flex: 1 1 auto;
     min-width: 0;
     margin: 0;
@@ -80,7 +90,8 @@
     text-overflow: ellipsis;
   }
 
-  .docs-win-btn {
+  .docs-win-btn,
+  .dock-win-btn {
     width: 28px;
     height: 28px;
     padding: 0;
@@ -95,32 +106,38 @@
     transition: background var(--ui-motion-feedback), color var(--ui-motion-feedback);
   }
 
-  .docs-win-btn:hover:not(:disabled) {
+  .docs-win-btn:hover:not(:disabled),
+  .dock-win-btn:hover:not(:disabled) {
     background: var(--ui-color-surface-muted);
     color: var(--ui-color-text-default);
   }
 
-  .docs-win-btn:focus-visible {
+  .docs-win-btn:focus-visible,
+  .dock-win-btn:focus-visible {
     outline: 2px solid var(--ui-color-focus-ring);
     outline-offset: -2px;
   }
 
-  .docs-win-btn:disabled {
+  .docs-win-btn:disabled,
+  .dock-win-btn:disabled {
     opacity: 0.35;
     cursor: default;
   }
 
-  .docs-win-btn[aria-pressed="true"] {
+  .docs-win-btn[aria-pressed="true"],
+  .dock-win-btn[aria-pressed="true"] {
     background: var(--ui-color-selection-surface);
     color: var(--ui-color-text-default);
   }
 
-  .docs-win-btn[data-copied="true"] {
+  .docs-win-btn[data-copied="true"],
+  .dock-win-btn[data-copied="true"] {
     background: var(--ui-color-selection-surface);
     color: hsl(var(--primary-text));
   }
 
-  .docs-win-btn svg {
+  .docs-win-btn svg,
+  .dock-win-btn svg {
     width: var(--ui-size-icon-sm, 15px);
     height: var(--ui-size-icon-sm, 15px);
   }
@@ -172,7 +189,8 @@
   }
 
   /* Scrollable article viewport */
-  .docs-win-body {
+  .docs-win-body,
+  .dock-win-body {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;

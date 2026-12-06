@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * The assets shelf: the picker in a floating, dockable window, handing each choice to whatever is open.
+ *
+ * Run directly:
+ *   node --import ./tests/css-stub.mjs --test shells/web/src/components/assets-shelf.test.ts
+ */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { JSDOM } from 'jsdom';
+import type { AssetRef, HostV1 } from '@lolly-tools/core/host-v1';
+
+const dom = new JSDOM('<!doctype html><html><body><main id="view"></main></body></html>', { url: 'https://lolly.tools/', pretendToBeVisual: true });
+globalThis.window = dom.window as unknown as typeof globalThis.window;
+globalThis.document = dom.window.document;
+globalThis.localStorage = dom.window.localStorage;
+(globalThis as { location?: Location }).location = dom.window.location as unknown as Location;
+let mobile = false;
+const mm = (q: string) => ({ matches: q.includes('max-width: 640px') ? mobile : !mobile, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent() { return false; } });
+(globalThis.window as { matchMedia?: unknown }).matchMedia = mm;
+(globalThis as { matchMedia?: unknown }).matchMedia = mm;
+
+const { assetsShelfSeams, closeAssetsShelf, isAssetsShelfOpen, openAssetsShelf, toggleAssetsShelf } = await import('./assets-shelf.ts');
+
+type Opts = Parameters<typeof assetsShelfSeams.openPicker>[1];
+const mounts: Opts[] = [];
+assetsShelfSeams.host = () => ({}) as HostV1;
+assetsShelfSeams.openPicker = async (_host, opts) => { mounts.push(opts); return null; };
+const logo = { id: 'lolly/logo/primary', type: 'vector' } as AssetRef;
+
+test('the shelf is the picker in a window that stays, and each choice goes to what is open', async () => {
+  mobile = false;
+  const placed: string[] = [];
+  assetsShelfSeams.place = async (ref) => { placed.push(ref.id); return { ok: true, label: 'Picture' }; };
+
+  assert.equal(openAssetsShelf(), true);
+  assert.equal(isAssetsShelfOpen(), true);
+  const shelf = document.querySelector<HTMLElement>('.dock-win.assets-shelf')!;
+  assert.ok(shelf);
+  assert.equal(shelf.dataset.panel, 'assets');
+  assert.equal(shelf.classList.contains('is-floating'), true, 'it opens floating');
+  assert.equal(shelf.querySelector('.dock-win-title')!.textContent, 'Assets');
+  assert.equal(mounts.length, 1);
+  const opts = mounts[0]!;
+  assert.equal(opts.embed, shelf.querySelector('.dock-win-body'), 'the picker draws inside the window, not in a dialog');
+  assert.equal(opts.collect.assetsOnly, true);
+  assert.equal(opts.signal.aborted, false);
+  assert.deepEqual(await opts.collect.onAsset(logo), { ok: true, label: 'Picture' });
+  assert.deepEqual(placed, [logo.id]);
+
+  // Asking again brings the same shelf forward; the picker is not mounted twice.
+  assert.equal(openAssetsShelf(), true);
+  assert.equal(mounts.length, 1);
+  assert.equal(document.querySelectorAll('.assets-shelf').length, 1);
+
+  closeAssetsShelf();
+  assert.equal(isAssetsShelfOpen(), false);
+  assert.equal(opts.signal.aborted, true, 'closing the window ends the picker');
+  assert.equal(document.querySelector('.assets-shelf'), null);
+
+  // Toggle opens a fresh picker, then closes the shelf again.
+  assert.equal(toggleAssetsShelf(), true);
+  assert.equal(mounts.length, 2);
+  assert.equal(toggleAssetsShelf(), true);
+  assert.equal(isAssetsShelfOpen(), false);
+});
+
+test('a phone, or a page with no host yet, keeps the picker sheet and the Assets view', () => {
+  mobile = true;
+  assert.equal(openAssetsShelf(), false);
+  mobile = false;
+  assetsShelfSeams.host = () => null;
+  assert.equal(openAssetsShelf(), false);
+  assert.equal(isAssetsShelfOpen(), false);
+  assetsShelfSeams.host = () => ({}) as HostV1;
+});
