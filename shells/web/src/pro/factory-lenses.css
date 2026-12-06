@@ -64,12 +64,27 @@
   }
 
   .pro-lens-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
     padding: 1rem;
     border: 1px solid hsl(var(--border));
     border-radius: var(--ui-radius-panel);
     background: hsl(var(--card));
     color: hsl(var(--muted-foreground));
     font-size: var(--fs-sm);
+  }
+
+  .pro-lens-empty-copy {
+    margin: 0;
+  }
+
+  .pro-empty-starters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   .pro-matrix-scroll {

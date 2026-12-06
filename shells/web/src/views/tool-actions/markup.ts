@@ -12,6 +12,7 @@ import { learningEnabled } from '../../lib/learning-feature.ts';
 import { learningRenditions } from '../../../../../engine/src/learning/delivery.ts';
 import { CMYK_CONDITIONS, DEFAULT_CMYK_CONDITION, HDR_DEFAULTS, OUTPUT_LICENCE_CHOICES, UNITS } from '@lolly/engine';
 import { durableSupport, liveCaptureSupport } from '../../bridge/format-support.js';
+import { canBatchTool } from '../../capabilities.ts';
 import { helpTip } from '../../components/help-tip.js';
 import { t, tRaw } from '../../i18n.ts';
 import { getAudioTake, onAudioTakeChange, saveTakeMp3, saveTakeNative, takeNameFrom, takeNativeExt, takesAudioInput } from '../../lib/audio-take.ts';
@@ -993,6 +994,10 @@ export function paintBar(ta: ActionsCtx): void {
     isTauriMobileShell() && actions.includes('download') && ta.affordance !== 'blocked'
       ? `<div class="export-action-buttons" data-mobile-surfaces-actions><button type="button" class="btn btn--ghost" data-action="pin-widget">${icon('pin', { className: 'copy-icon' })}<span>${escapeText(t('Pin to widget'))}</span></button><button type="button" class="btn btn--ghost" data-action="add-sticker">${icon('smile', { className: 'copy-icon' })}<span>${escapeText(t('Add to stickers'))}</span></button></div>`
       : '';
+  const batchBridgeRow =
+    canBatchTool(manifest, host.capabilities) && !isAudioCaptureTool && actions.includes('download') && ta.affordance !== 'blocked'
+      ? `<div class="export-action-buttons" data-batch-bridge-actions><button type="button" class="btn btn--ghost" data-action="open-in-batch">${icon('grid', { className: 'copy-icon' })}<span>${escapeText(t('Make many versions'))}</span></button></div>`
+      : '';
   el.innerHTML = `
     ${actions.includes('download') ? `${recordingRow}<div class="export-file-group">${filenameRow}${dimsRow}${timingRow}${aspectWarnRow}${fidelityWarnRow}</div><div class="export-options-group">${notesHandoutRow}${cmykRow}${printRow}${pkgRow}${settingsRow}${videoQualityRow}<details class="section-card export-video-options" data-video-options open><summary hidden>${escapeText(t('Audio and colour settings'))}</summary>${audioRow}${loudnessRow}${hdrRow}</details></div>${protectionRow}<div class="export-ingredient-note" data-ingredient-note hidden></div>${protectionRow ? '' : ta.rights.rowHtml()}${preflightRow}${costRow}${sendRow}` : ''}
     <div class="export-actions-dock">
@@ -1001,6 +1006,7 @@ export function paintBar(ta: ActionsCtx): void {
       ${downloadRow}
       ${ta.affordance === 'request-approval' ? `<p class="export-approval-status" data-approval-status role="status" hidden></p>` : ''}
       ${secondaryRow}
+      ${batchBridgeRow}
       ${mobileSurfacesRow}
       ${actions.includes('download') ? `<div class="export-song-note-slot" data-song-note role="status" hidden></div>` : ''}
       ${actions.includes('download') ? `<p class="export-degraded-note" data-export-degraded role="status" hidden></p>` : ''}

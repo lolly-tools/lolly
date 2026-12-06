@@ -38,6 +38,7 @@ import { isTauriMobileShell } from '../lib/native-shell.ts';
 import { composeSocialPostText } from '../lib/send-target.ts';
 import { openUnifiedThreadsDrawer } from '../lib/workspace-social.ts';
 import { planBatch } from './batch.ts';
+import { syncProHasRows } from './chrome.ts';
 import { createBatchRowCheck, type BatchRunSettings } from './preflight-rows.ts';
 import {
   createSocialCalendarCoordinator,
@@ -170,7 +171,7 @@ export function extractRowMeta(
   const size = w && h ? `${w}x${h} ${unit}` : 'auto';
   const locale = firstNonEmptyString(vals, ['locale', 'lang', 'language']) ?? 'default';
   const channel = firstNonEmptyString(vals, ['channel', 'surface', 'platform']) ?? 'general';
-  const title = firstNonEmptyString(vals, ['headline', 'title', 'name', 'subject', 'label'])
+  const title = firstNonEmptyString(vals, ['headline', 'heading', 'title', 'name', 'subject', 'label'])
     ?? row.filename
     ?? (row.toolId ? `${row.toolId} #${rowIndex + 1}` : `Row ${rowIndex + 1}`);
   const publishAt = cleanIsoDate(vals.publishAt ?? vals.scheduleDate ?? vals.date);
@@ -456,6 +457,124 @@ export async function bomPlanToGridRows<R extends LensRowShape>(
   return out;
 }
 
+export async function buildSampleCampaignRows<R extends LensRowShape>(
+  deps: {
+    newRow(): R;
+    loadManifest(toolId: string): Promise<ToolManifest | null>;
+  },
+  nowMs = Date.now(),
+): Promise<R[]> {
+  let toolId = 'qr-code';
+  let manifest: ToolManifest | null = null;
+  for (const candidate of ['card', 'qr-code', 'design']) {
+    const loaded = await deps.loadManifest(candidate).catch(() => null);
+    if (loaded) {
+      toolId = candidate;
+      manifest = loaded;
+      break;
+    }
+  }
+  const inputIds = new Set((manifest?.inputs ?? []).map((inp) => inp.id));
+  const baseDefaults: Record<string, unknown> = {};
+  for (const inp of manifest?.inputs ?? []) {
+    if (inp.default !== undefined) baseDefaults[inp.id] = structuredClone(inp.default);
+  }
+
+  const dayMs = 86_400_000;
+  const baseUtcMidnight = Math.floor(nowMs / dayMs) * dayMs;
+  const day1 = new Date(baseUtcMidnight + dayMs).toISOString().slice(0, 10);
+  const day2 = new Date(baseUtcMidnight + 2 * dayMs).toISOString().slice(0, 10);
+
+  const slots = [
+    {
+      channel: 'linkedin',
+      locale: 'en',
+      width: 1200,
+      height: 628,
+      filename: 'sample-linkedin-en',
+      title: 'Design systems in motion',
+      publishAt: `${day1}T09:00:00Z`,
+      postCopy: 'Ship channel-ready visuals across every size and language from one campaign plan.',
+      hashtags: ['Lolly', 'DesignSystems'],
+      utmUrl: 'https://lolly.tools/?utm_source=linkedin&utm_medium=social&utm_campaign=sample-launch&utm_content=en',
+      altText: 'Design systems in motion launch card (English)',
+    },
+    {
+      channel: 'linkedin',
+      locale: 'de',
+      width: 1200,
+      height: 628,
+      filename: 'sample-linkedin-de',
+      title: 'Designsysteme in Bewegung',
+      publishAt: `${day1}T13:00:00Z`,
+      postCopy: 'Konsistente Kampagnen-Grafiken fur alle Kanale und Sprachen in einem Durchgang erstellen.',
+      hashtags: ['Lolly', 'DesignSystems'],
+      utmUrl: 'https://lolly.tools/?utm_source=linkedin&utm_medium=social&utm_campaign=sample-launch&utm_content=de',
+      altText: 'Designsysteme in Bewegung Startkarte (Deutsch)',
+    },
+    {
+      channel: 'bluesky',
+      locale: 'en',
+      width: 1080,
+      height: 1080,
+      filename: 'sample-bluesky-en',
+      title: 'One campaign, every format',
+      publishAt: `${day2}T10:00:00Z`,
+      postCopy: 'Preview your matrix, check brand rules, and export signed visuals in seconds.',
+      hashtags: ['Lolly', 'OpenSource'],
+      utmUrl: 'https://lolly.tools/?utm_source=bluesky&utm_medium=social&utm_campaign=sample-launch&utm_content=en',
+      altText: 'One campaign, every format square card (English)',
+    },
+    {
+      channel: 'bluesky',
+      locale: 'de',
+      width: 1080,
+      height: 1080,
+      filename: 'sample-bluesky-de',
+      title: 'Eine Kampagne, jedes Format',
+      publishAt: `${day2}T14:00:00Z`,
+      postCopy: 'Matrix prufen, Zeitplan abstimmen und signierte Grafiken sofort exportieren.',
+      hashtags: ['Lolly', 'OpenSource'],
+      utmUrl: 'https://lolly.tools/?utm_source=bluesky&utm_medium=social&utm_campaign=sample-launch&utm_content=de',
+      altText: 'Eine Kampagne, jedes Format Quadratkarte (Deutsch)',
+    },
+  ] as const;
+
+  const formats = manifest?.render?.formats ?? [];
+  const preferredFmt = formats.includes('png') ? 'png' : (formats[0] ?? 'png');
+
+  return slots.map((slot) => {
+    const row = deps.newRow();
+    row.toolId = toolId;
+    row.manifest = manifest;
+    row.format = preferredFmt;
+    row.unit = 'px';
+    row.outWidth = slot.width;
+    row.outHeight = slot.height;
+    row.filename = slot.filename;
+    const vals: Record<string, unknown> = {
+      ...structuredClone(baseDefaults),
+      channel: slot.channel,
+      locale: slot.locale,
+      publishAt: slot.publishAt,
+      postCopy: slot.postCopy,
+      hashtags: [...slot.hashtags],
+      utmUrl: slot.utmUrl,
+      altText: slot.altText,
+      status: 'scheduled',
+    };
+    if (!manifest || inputIds.has('heading')) vals.heading = slot.title;
+    if (!manifest || inputIds.has('headline')) vals.headline = slot.title;
+    if (!manifest || inputIds.has('title')) vals.title = slot.title;
+    if (!manifest || inputIds.has('url')) vals.url = slot.utmUrl;
+    if (inputIds.has('size')) {
+      vals.size = slot.width === slot.height ? 'square' : 'og-horizontal';
+    }
+    row.values = vals;
+    return row;
+  });
+}
+
 export interface FactoryLensesController {
   refresh(): void;
   setLens(lens: BatchLensId): void;
@@ -509,6 +628,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
     getSizeSets: deps.getSizeSets,
     bomPlanToGridRows: (plan) => bomPlanToGridRows(plan, { newRow: deps.newRow, loadManifest: deps.loadManifest }),
     onRowsReplaced: () => {
+      syncProHasRows(root, state.rows);
       deps.onRowsReplaced();
       if (currentLens !== 'sheet') void renderLens();
     },
@@ -551,6 +671,60 @@ export function mountFactoryLenses<R extends LensRowShape>(
     return wrap;
   }
 
+  async function loadSampleCampaign(): Promise<void> {
+    if (state.running) return;
+    const nextRows = await buildSampleCampaignRows({
+      newRow: deps.newRow,
+      loadManifest: deps.loadManifest,
+    });
+    state.rows = nextRows;
+    if (!state.zipName) state.zipName = 'sample-campaign';
+    syncProHasRows(root, state.rows);
+    deps.onRowsReplaced();
+    await renderLens();
+    deps.onStatusMessage(t('Loaded 4-slot sample campaign across LinkedIn and Bluesky.'));
+  }
+
+  function buildEmptyStartersBar(): HTMLElement {
+    const bar = doc.createElement('div');
+    bar.className = 'pro-empty-starters';
+
+    const sampleBtn = doc.createElement('button');
+    sampleBtn.type = 'button';
+    sampleBtn.className = 'btn btn--primary btn--sm';
+    sampleBtn.dataset.starterAct = 'sample-campaign';
+    sampleBtn.textContent = t('Load sample campaign');
+    sampleBtn.addEventListener('click', () => {
+      void loadSampleCampaign();
+    });
+
+    const bomBtn = doc.createElement('button');
+    bomBtn.type = 'button';
+    bomBtn.className = 'btn btn--ghost btn--sm';
+    bomBtn.dataset.starterAct = 'import-bom';
+    bomBtn.textContent = t('Import campaign plan (.json)');
+    bomBtn.addEventListener('click', () => {
+      root.querySelector<HTMLButtonElement>('#pro-import-bom')?.click();
+    });
+
+    const sourceBtn = doc.createElement('button');
+    sourceBtn.type = 'button';
+    sourceBtn.className = 'btn btn--ghost btn--sm';
+    sourceBtn.dataset.starterAct = 'connect-source';
+    sourceBtn.textContent = t('Connect sheet or Airtable');
+    sourceBtn.addEventListener('click', () => {
+      const connectBtn = root.querySelector<HTMLButtonElement>('#pro-connect-source');
+      if (connectBtn) {
+        if (connectBtn.getAttribute('aria-expanded') !== 'true') connectBtn.click();
+      } else {
+        connector.open(true);
+      }
+    });
+
+    bar.append(sampleBtn, bomBtn, sourceBtn);
+    return bar;
+  }
+
   function renderMatrixPanel(panel: HTMLElement): void {
     const header = doc.createElement('div');
     header.className = 'pro-lens-header';
@@ -567,7 +741,10 @@ export function mountFactoryLenses<R extends LensRowShape>(
     if (pivot.rowKeys.length === 0 || pivot.colKeys.length === 0) {
       const empty = doc.createElement('div');
       empty.className = 'pro-lens-empty';
-      empty.textContent = t('Add at least one tool row or import a Campaign BOM to populate the matrix.');
+      const copy = doc.createElement('p');
+      copy.className = 'pro-lens-empty-copy';
+      copy.textContent = t('Start with a sample campaign, import a campaign plan, or connect a sheet to populate the matrix.');
+      empty.append(copy, buildEmptyStartersBar());
       panel.append(empty);
       return;
     }
@@ -752,6 +929,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
     onStatusMessage: deps.onStatusMessage,
     pushScheduleToMobile: (items, announceResult) => pushScheduleToMobileSurfaces(items, announceResult),
     ...(deps.renderRowForPublish ? { renderRowForPublish: deps.renderRowForPublish } : {}),
+    renderEmptyStarters: buildEmptyStartersBar,
     requestRepaint: () => {
       if (!disposed && currentLens === 'calendar') void renderLens();
     },
@@ -763,6 +941,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
 
   async function renderLens(): Promise<void> {
     if (disposed || !lensHost) return;
+    syncProHasRows(root, state.rows);
     syncVisibility();
     if (currentLens === 'sheet') {
       lensHost.replaceChildren();
@@ -823,6 +1002,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
       }
       state.rows = nextRows;
       state.zipName = bom.id;
+      syncProHasRows(root, state.rows);
       deps.onRowsReplaced();
       const hasSchedule = plan.cells.some((c) => Boolean(c.schedule?.publishAt));
       setLens(hasSchedule ? 'calendar' : 'matrix');
@@ -892,10 +1072,12 @@ export function mountFactoryLenses<R extends LensRowShape>(
   importBomBtn?.addEventListener('click', onImportBomClick);
   bomFileInput?.addEventListener('change', onBomFileChange);
 
+  syncProHasRows(root, state.rows);
   syncVisibility();
 
   return {
     refresh() {
+      syncProHasRows(root, state.rows);
       if (currentLens !== 'sheet') void renderLens();
     },
     setLens,

@@ -11,7 +11,7 @@ import { fmtLabel } from '../lib/export-format-info.ts';
 
 export function batchChrome(state: { format: string; unit: string; dpi: number }, formats: string[], units: string[]): string {
   const options = (values: string[], current: string) => values.map(value => `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(value === 'pdf-cmyk' ? 'Print PDF' : value.toUpperCase())}</option>`).join('');
-  return `<div class="pro-wrap">
+  return `<div class="pro-wrap" data-has-rows="false">
     <header class="pro-header">
       ${backPillHtml({ class: 'btn btn--labelled pro-back', iconOnly: true })}
       <div class="pro-heading"><h1>${t('Batch')}</h1><p>${t('Create many assets from a table of inputs.')}</p></div>
@@ -49,7 +49,7 @@ export function batchChrome(state: { format: string; unit: string; dpi: number }
       </div>
       <button type="button" class="btn btn--sm btn--labelled" data-toolbar-add>${icon('plus')} ${t('Add row')}</button>
       <button type="button" class="btn btn--sm btn--ghost" data-import-csv>${t('Import CSV')}</button>
-      <button type="button" class="btn btn--sm btn--ghost" id="pro-import-bom">${t('BOM')}</button>
+      <button type="button" class="btn btn--sm btn--ghost" id="pro-import-bom" title="${t('Campaign plan (BOM) - expand channels, sizes, and locales')}">${t('Campaign plan (BOM)')}</button>
       <button type="button" class="btn btn--sm btn--ghost" id="pro-connect-source" aria-expanded="false" aria-controls="pro-source-host">${t('Source')}</button>
       <span class="pro-tools-spacer"></span>
       <button type="button" class="btn btn--sm btn--ghost" data-export-csv>${t('Export CSV')}</button>
@@ -105,6 +105,13 @@ export function batchSizesField(doc: Document, sets: ReadonlyArray<{ id: string;
   }
   field.append(t('Sizes'), select);
   return field;
+}
+
+export function syncProHasRows(root: HTMLElement | null | undefined, rows: ReadonlyArray<{ toolId?: string }>): boolean {
+  const hasRows = rows.some(r => Boolean(r.toolId));
+  const wrap = root?.classList.contains('pro-wrap') ? root : root?.querySelector<HTMLElement>('.pro-wrap');
+  wrap?.setAttribute('data-has-rows', String(hasRows));
+  return hasRows;
 }
 
 export function mountBatchHeaderExtras(viewEl: HTMLElement, host: Pick<HostV1, 'log'>): () => void {

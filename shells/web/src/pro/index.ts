@@ -14,7 +14,8 @@
  */
 import { closeButtonHtml } from '../lib/close-button.ts';
 import './pro.css';
-import { batchChrome, batchSizesField, mountBatchHeaderExtras } from './chrome.ts';
+import { batchChrome, batchSizesField, mountBatchHeaderExtras, syncProHasRows } from './chrome.ts';
+import { applyBatchSeedToRow, consumeBatchSeed } from './batch-seed.ts';
 import { batchFormats, mountBatchFormats } from './formats.ts';
 import { mountCellSelection } from './cell-selection.ts';
 import { readCell, writeCell, writeControlValue, writeMappedRow } from './cell-data.ts';
@@ -492,6 +493,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     highlightRelevantTags(); // outline the hidden tags the active row actually uses
     kitPanel?.refresh();
     factoryLenses?.refresh();
+    syncProHasRows(viewEl, state.rows);
     syncPrintButton();       // rows (and their formats) decide whether print applies
     gridHost.inert = state.running;
     return visible;
@@ -1985,6 +1987,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   // unknown id (a hand-typed link, or a tool this shell can't run) seeds nothing and
   // falls back to the template search.
   const seededTool = opts.seedToolId ? await seedTool(opts.seedToolId) : false;
+  if (!opts.seedToolId) consumeBatchSeed('', { hash: '' });
   if (!seededTool && !opts.seedRefs?.length && !opts.sessionSlot) openFirstTemplateSearch();
 
   // Capture the initial grid as the clean baseline for the unsaved-changes guard
@@ -1997,6 +2000,8 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     let row = state.rows.find(r => !r.toolId);
     if (!row) { row = newRow(); state.rows.push(row); columns = renderGrid(); }
     await selectTemplate(row.uid, tool.name);
+    const pendingSeed = row.toolId ? consumeBatchSeed(id, { hash: location.hash }) : null;
+    if (pendingSeed && applyBatchSeedToRow(row, pendingSeed, state.collapsed)) columns = renderGrid();
     return !!row.toolId;
   }
 

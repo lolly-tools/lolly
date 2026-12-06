@@ -41,6 +41,13 @@
 .pro-hamburger { display: none; }
 .pro-table-tools { padding-bottom: .5rem; flex-wrap: wrap; }
 .pro-tools-spacer { flex: 1; }
+.pro-wrap[data-has-rows="false"] :is([data-export-csv], #pro-tosheet, #pro-common-inputs) {
+  opacity: 0.58;
+  transition: opacity var(--ui-motion-feedback);
+}
+.pro-wrap[data-has-rows="false"] :is([data-export-csv], #pro-tosheet, #pro-common-inputs):is(:hover, :focus-visible) {
+  opacity: 1;
+}
 .pro-selection-bar {
   display: flex; align-items: center; flex-wrap: wrap; gap: .65rem;
   margin: 0 1rem .6rem; padding: .5rem .65rem; min-height: 42px;
