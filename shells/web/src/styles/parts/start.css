@@ -172,6 +172,10 @@ html[dir="rtl"] .start-back-row {
 /* The heading and its line read as one block, closer than the sections below. */
 .ds-ov-intro { display: grid; gap: var(--sp-2); }
 
+.ds-ov-try { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-3); }
+.ds-ov-try-link { min-height: var(--ui-size-target); display: inline-flex; align-items: center; text-decoration: none; font-weight: 650; }
+.ds-ov-try > p { flex-basis: 100%; margin: 0; font-size: var(--fs-sm); color: hsl(var(--muted-foreground)); }
+
 /* The frame on a desk: the Board beside its live column. Only while the Board is
    the open room (the live column shows with it), and never in two panes, where
    split.css lays the same two panels out as panes. */

@@ -5,7 +5,7 @@ description: "Operate the Lolly Card tool (card) using its declared inputs and s
 
 # Card
 
-Tool ID: `card`. Tool version: `1.0.0`. Engine range: `^1.293.0`.
+Tool ID: `card`. Tool version: `1.0.1`. Engine range: `^1.293.0`.
 
 One card tool for social tiles, editorial highlights, links and video titles in your design system, responsive across portrait, square, wide and banner sizes.
 

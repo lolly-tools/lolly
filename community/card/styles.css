@@ -1,12 +1,14 @@
 /* Card (community/card).
    Responsive across four shape classes (tall, square, wide, banner) and nine
    kinds. Every colour comes from the active design system through toolSurface
-   custom properties. */
+   custom properties. Dimensions follow the card container so preview and export
+   keep the same proportions at every size. */
 
 .cd-card {
   width: 100%;
   height: 100%;
   position: relative;
+  container-type: size;
   overflow: hidden;
   box-sizing: border-box;
   display: flex;
@@ -136,7 +138,7 @@
   display: inline-flex;
   flex-direction: column;
   min-width: 0;
-  gap: 2px;
+  gap: calc(2 * var(--cd-pixel));
 }
 
 .cd-host {
@@ -223,8 +225,8 @@
 }
 
 .cd-rule {
-  width: 56px;
-  height: 4px;
+  width: calc(56 * var(--cd-pixel));
+  height: calc(4 * var(--cd-pixel));
   border-radius: var(--cd-radius, 2px);
   background: var(--cd-accent);
 }
@@ -246,7 +248,7 @@
 .cd-person {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(2 * var(--cd-pixel));
   padding-top: calc(var(--cd-gap) * 0.3);
 }
 
@@ -302,7 +304,7 @@
 .cd-lower-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: calc(4 * var(--cd-pixel));
   min-width: 0;
 }
 
