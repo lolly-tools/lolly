@@ -518,6 +518,7 @@ export function buildSheet(dt: DetailsCtx): void {
       stopPane?.();
       clearSiteInspection?.();
       disposeInspector?.();
+      dt.zoomDispose?.();
       destroyModelPreview?.();
       destroySpecialPreview?.();
       dt.formatViewer?.destroy();
@@ -1619,7 +1620,7 @@ export function wireSheetEvents(dt: DetailsCtx): void {
       if (r) { pendingPageDir = dir; dt.openDetails(cat, r, dt.dTheme, dt.dTreatment); }
     }, { passive: true });
   }
-  if (zoomable) attachZoom(dlg);
+  if (zoomable) dt.zoomDispose = attachZoom(dlg);
   dt.controls.wireControls();
   // Mount the looping Lottie player over the poster (autoplays). Guarded so a mount that resolves
   // after the modal was paged/closed doesn't attach to a stale node; closeDetails reaps it.
