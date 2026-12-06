@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-06T18:01:51.655Z",
+  "generatedAt": "2026-12-06T19:04:09.017Z",
   "tools": [
     {
       "id": "3d",
@@ -343,7 +343,7 @@
       "id": "agenda",
       "name": "Agenda",
       "description": "Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars.",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "status": "community",
       "category": "event",
       "tags": [

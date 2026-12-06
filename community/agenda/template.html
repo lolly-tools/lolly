@@ -1,5 +1,5 @@
 {{#if isPresentation}}
-<main data-portable-root data-presentation class="ag-screen ag-look-{{programmeStyle}}" style="--ag-paper:{{paperColor}};--ag-ink:{{inkColor}};--ag-muted:{{mutedColor}};--ag-rule:{{ruleColor}};--ag-accent:{{accentColor}};--ag-accent-ink:{{accentInk}}">
+<main data-portable-root data-presentation class="ag-screen{{#if strictPalette}} ag-strict{{/if}} ag-look-{{programmeStyle}}" style="{{designVars}};--ag-paper:{{paperColor}};--ag-ink:{{inkColor}};--ag-muted:{{mutedColor}};--ag-rule:{{ruleColor}};--ag-accent:{{accentColor}};--ag-accent-ink:{{accentInk}};--ag-header-paper:{{headerColor}};--ag-header-ink:{{headerInk}}">
 <script type="application/json" data-ag-document>{{{agendaDocument}}}</script>
 {{#if logo}}<img data-ag-logo src="{{asset logo}}" alt="{{headingText}}">{{else}}{{#if brandLogoUrl}}<img data-ag-logo src="{{brandLogoUrl}}" alt="{{headingText}}">{{/if}}{{/if}}
 {{#if backgroundImage}}<img data-ag-background src="{{asset backgroundImage}}" alt="">{{/if}}
@@ -12,7 +12,7 @@
 </section>
 </main>
 {{else}}
-<main data-portable-root data-presentation class="ag-screen ag-legacy ag-look-{{programmeStyle}}" style="--ag-paper:{{paperColor}};--ag-ink:{{inkColor}};--ag-muted:{{mutedColor}};--ag-rule:{{ruleColor}};--ag-accent:{{accentColor}};--ag-accent-ink:{{accentInk}}">
+<main data-portable-root data-presentation class="ag-screen{{#if strictPalette}} ag-strict{{/if}} ag-legacy ag-look-{{programmeStyle}}" style="{{designVars}};--ag-paper:{{paperColor}};--ag-ink:{{inkColor}};--ag-muted:{{mutedColor}};--ag-rule:{{ruleColor}};--ag-accent:{{accentColor}};--ag-accent-ink:{{accentInk}};--ag-header-paper:{{headerColor}};--ag-header-ink:{{headerInk}}">
 <script type="application/json" data-ag-document>{{{agendaDocument}}}</script>
 <canvas class="ag-backdrop" aria-hidden="true"></canvas><div class="ag-live"></div><section class="ag-fallback">
 {{!-- Agenda.
@@ -23,7 +23,7 @@
      sheet's own width, in container units), so the same layout holds at A4, at
      a poster size and on a 1080p screen. --}}
 <div class="ag-root{{#if isCompact}} ag-compact{{/if}} ag-mode-{{mode}} ag-style-{{programmeStyle}}"
-     style="--ag-paper:{{paperColor}};--ag-ink:{{inkColor}};--ag-muted:{{mutedColor}};--ag-rule:{{ruleColor}};--ag-accent:{{accentColor}};--ag-accent-ink:{{accentInk}};--ag-flag:{{flagColor}}">
+     style="{{designVars}};--ag-paper:{{paperColor}};--ag-ink:{{inkColor}};--ag-muted:{{mutedColor}};--ag-rule:{{ruleColor}};--ag-accent:{{accentColor}};--ag-accent-ink:{{accentInk}};--ag-header-paper:{{headerColor}};--ag-header-ink:{{headerInk}};--ag-flag:{{flagColor}}">
 
   {{#if error}}
   <p class="ag-error">{{error}}</p>

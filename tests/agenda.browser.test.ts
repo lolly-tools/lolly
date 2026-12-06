@@ -167,6 +167,50 @@ describe('Agenda browser presentation', { skip }, () => {
     }
   });
 
+  it('uses the design system type roles and radius in the rendered programme', async () => {
+    const slots:Record<string,unknown>={
+      'font.brand':'Arial','font.display':'Georgia',
+      'typography.display':{fontFamily:'Georgia',fontWeight:400},
+      'typography.heading':{fontFamily:'Georgia',fontWeight:400},
+      'shape.radius':{value:24,unit:'px'},'space.base':{value:5,unit:'px'},
+    };
+    const tokens={resolve:async(ref:string)=>slots[ref.replace(/[{}]/g,'')] ?? '',colors:async()=>[]};
+    for (const style of ['festival','editorial','quiet','gallery']) {
+      const page=await open({style,brandLogo:false},390,844,true,false,{tokens});
+      try {
+        const appearance=await page.locator('[data-portable-root]').evaluate(root=>({
+          headingFont:getComputedStyle(root.querySelector('h1')!).fontFamily,
+          headingWeight:getComputedStyle(root.querySelector('h1')!).fontWeight,
+          titleFont:getComputedStyle(root.querySelector('.ag-card-title')!).fontFamily,
+          titleWeight:getComputedStyle(root.querySelector('.ag-card-title')!).fontWeight,
+          radius:parseFloat(getComputedStyle(root.querySelector('article')!).borderTopLeftRadius),
+          spacing:getComputedStyle(root).getPropertyValue('--ag-space').trim(),
+          inventedMark:!!root.querySelector('.ag-head-art'),
+        }));
+        assert.match(appearance.headingFont,/Georgia/);
+        assert.match(appearance.titleFont,/Georgia/);
+        assert.equal(appearance.headingWeight,'400');
+        assert.equal(appearance.titleWeight,'400');
+        assert.equal(appearance.spacing,'1.25');
+        assert.equal(appearance.inventedMark,false);
+        if (style==='festival') assert.ok(Math.abs(appearance.radius-24*390/1080)<.1);
+      } finally {await page.close();}
+    }
+  });
+
+  it('keeps three fitting sessions instead of halving a nearly full scene', async () => {
+    const page=await open({style:'festival',brandLogo:false},900,1200);
+    try {
+      const height=await page.locator('.ag-scene-list').evaluate(node=>(node.clientHeight - 2*parseFloat(getComputedStyle(node).gap))/3.2);
+      await page.addStyleTag({content:'.ag-screen-card{min-height:'+height+'px!important}'});
+      await page.setViewportSize({width:901,height:1200});
+      await page.waitForFunction(()=>document.querySelectorAll('.ag-live article').length===3);
+      const report=JSON.parse((await page.locator('[data-portable-root]').getAttribute('data-coverage'))!);
+      assert.equal(report.complete,true);
+      assert.equal(new Set(report.items.map((item:{id:string})=>item.id)).size,12);
+    } finally {await page.close();}
+  });
+
   it('seeks directly to the same text and shader frame and wraps under reduced motion', async () => {
     const page = await open();
     try {

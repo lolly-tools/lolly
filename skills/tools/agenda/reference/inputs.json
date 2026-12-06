@@ -554,6 +554,13 @@
     "help": "Choose a composition. Colours and type come from your design system. Each style keeps times, titles and rooms in a consistent reading order."
   },
   {
+    "id": "strictPalette",
+    "label": "Use only design system colours",
+    "help": "Keep the authored ink, paper and colour pairs. Turn off to allow blended backgrounds and tints.",
+    "type": "boolean",
+    "default": true
+  },
+  {
     "id": "backdrop",
     "label": "Background",
     "type": "select",
@@ -595,7 +602,10 @@
         "value": "image",
         "label": "Image"
       }
-    ]
+    ],
+    "showIf": {
+      "strictPalette": false
+    }
   },
   {
     "id": "motion",
@@ -799,7 +809,11 @@
     "label": "Background image",
     "type": "asset",
     "allowUpload": true,
-    "section": "Presentation"
+    "section": "Presentation",
+    "showIf": {
+      "strictPalette": false,
+      "backdrop": "image"
+    }
   },
   {
     "id": "backgroundIntensity",
@@ -809,7 +823,10 @@
     "min": 0,
     "max": 1,
     "step": 0.05,
-    "section": "Presentation"
+    "section": "Presentation",
+    "showIf": {
+      "strictPalette": false
+    }
   },
   {
     "id": "variation",
@@ -819,14 +836,10 @@
     "min": 1,
     "max": 1000,
     "step": 1,
-    "section": "Presentation"
-  },
-  {
-    "id": "strictPalette",
-    "label": "Use only design system colours",
-    "type": "boolean",
-    "default": false,
-    "section": "Presentation"
+    "section": "Presentation",
+    "showIf": {
+      "strictPalette": false
+    }
   },
   {
     "id": "clockMode",

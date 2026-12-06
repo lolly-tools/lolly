@@ -154,13 +154,10 @@ function brandLogoWarning(missing) {
  *    passthrough of {{{ics}}}.
  */
 
-// The only hardcoded colours in the tool: the track ramp a design system with no
-// usable palette falls back to, plus the paper and ink the mixes are taken
-// against. Muted rather than vivid, because a track colour is a background for
-// black or white text at small sizes on paper.
-var FALLBACK_TRACKS = ['#2f6f4f', '#2b5d8a', '#8a5a2b', '#6b3f7a', '#1f6f74', '#8a2f52', '#4d6a1f', '#4a4f7a'];
+// A document with no usable colour roles starts in neutral ink and paper.
 var PAPER_FALLBACK = '#ffffff';
 var INK_FALLBACK = '#1f2933';
+var FALLBACK_TRACKS = [INK_FALLBACK];
 
 // === lolly:rules - generated from community/agenda/rules.json; edit rules.json and run node scripts/compile-tool-rules.ts ===
 var TOOL_RULES = {
@@ -313,6 +310,13 @@ function own(map, key) {
 // takes the fallback. The alpha form is dropped rather than the whole colour: a
 // design system token can carry alpha and a printed chip has no opacity.
 function hex(v, fallback) {
+  if (v && typeof v === 'object' && Array.isArray(v.components) && v.components.length === 3 && v.components.every(Number.isFinite)) {
+    if (!v.colorSpace || v.colorSpace === 'srgb') v = '#' + v.components.map(function (n) { return Math.round(Math.max(0, Math.min(1, n)) * 255).toString(16).padStart(2, '0'); }).join('');
+    else v = 'color(' + v.colorSpace + ' ' + v.components.join(' ') + ')';
+  }
+  if (typeof host !== 'undefined' && host && host.color && typeof host.color.mix === 'function') {
+    try { v = host.color.mix(String(v), String(v), 0) || v; } catch (_) { /* Plain hex still works on an older host. */ }
+  }
   var m = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(str(v));
   if (!m) return fallback;
   var h = m[1].toLowerCase();
@@ -337,34 +341,9 @@ function mix(a, b, t) {
   return out;
 }
 
-// Hue in degrees, from an [r, g, b] triple. Only used to keep two track colours
-// apart, so the plain HSL hue is enough - no perceptual model needed to know
-// that two greens are two greens.
-function hueOf(c) {
-  var r = c[0] / 255;
-  var g = c[1] / 255;
-  var b = c[2] / 255;
-  var max = Math.max(r, g, b);
-  var min = Math.min(r, g, b);
-  var d = max - min;
-  if (!d) return 0;
-  var h;
-  if (max === r) h = ((g - b) / d) % 6;
-  else if (max === g) h = (b - r) / d + 2;
-  else h = (r - g) / d + 4;
-  h *= 60;
-  return h < 0 ? h + 360 : h;
-}
-
 function isDark(h) {
   var c = rgb(h);
   return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) < 140;
-}
-
-function contrastInk(h) {
-  var c = rgb(h).map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
-  var l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  return (1.05 / (l + 0.05)) >= ((l + 0.05) / 0.05) ? '#ffffff' : '#000000';
 }
 
 // djb2 to base36. Short, stable and good enough to keep two sessions apart in a
@@ -438,89 +417,120 @@ function wordOf(model, id, fallback) {
 var _palette = null;
 var _lang = 'en';
 
+function contrastRatio(a, b) {
+  function luminance(h) {
+    var c = rgb(h).map(function (n) { n /= 255; return n <= .04045 ? n / 12.92 : Math.pow((n + .055) / 1.055, 2.4); });
+    return c[0] * .2126 + c[1] * .7152 + c[2] * .0722;
+  }
+  var x = luminance(a), y = luminance(b);
+  return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+}
+
+function paletteInk(ground, palette, preferred) {
+  var choices = [preferred, palette.ink, palette.paper, palette.onAccent, palette.onPartner].filter(Boolean);
+  if (!palette.branded) choices = choices.concat(['#000000', '#ffffff']);
+  var readable = choices.find(function (ink) { return contrastRatio(ink, ground) >= 4.5; });
+  return readable || choices.reduce(function (best, ink) { return contrastRatio(ink, ground) > contrastRatio(best, ground) ? ink : best; }, palette.ink);
+}
+
+function dimensionPx(value) {
+  var n, unit = 'px';
+  if (typeof value === 'number') n = value;
+  else if (value && typeof value === 'object') { n = value.value; unit = value.unit || 'px'; }
+  else if (typeof value === 'string') {
+    var match = /^(-?\d+(?:\.\d+)?)(px|rem|em|pt)?$/.exec(value.trim());
+    if (match) { n = Number(match[1]); unit = match[2] || 'px'; }
+  }
+  if (!Number.isFinite(n)) return null;
+  return unit === 'px' ? n : unit === 'pt' ? n * 4 / 3 : unit === 'rem' || unit === 'em' ? n * 16 : null;
+}
+
+function familyCss(value) {
+  var names = (Array.isArray(value) ? value : [value]).filter(function (name) {
+    return typeof name === 'string' && /^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$/.test(name.trim());
+  });
+  return names.map(function (name) { name = name.trim(); return /^(serif|sans-serif|monospace|system-ui|cursive|fantasy)$/.test(name) ? name : '"' + name + '"'; }).join(',');
+}
+
 async function resolvePalette() {
   if (_palette) return _palette;
-  var out = { tracks: FALLBACK_TRACKS.slice(), paper: PAPER_FALLBACK, ink: INK_FALLBACK };
+  var out = { tracks: FALLBACK_TRACKS.slice(), accent: FALLBACK_TRACKS[0], partner: INK_FALLBACK, paper: PAPER_FALLBACK, ink: INK_FALLBACK, branded: false, designVars: '' };
+  async function token(path, opts) {
+    try { return host && host.tokens && host.tokens.resolve ? await host.tokens.resolve('{' + path + '}', opts) : null; }
+    catch (_) { return null; }
+  }
+  async function colours(opts) {
+    var slots = ['primary', 'on-primary', 'secondary', 'on-secondary', 'surface', 'text', 'muted', 'edge'];
+    var values = await Promise.all(slots.map(function (name) { return token('color.semantic.' + name, opts); }));
+    var result = {};
+    slots.forEach(function (name, i) { result[name] = hex(values[i], ''); });
+    return result;
+  }
   try {
     if (typeof host !== 'undefined' && host && host.tokens) {
-      var picked = [];
-      var available = [];
-      var hues = [];
-      var seen = Object.create(null);
-      // A track colour has one job: to be told apart from the other track
-      // colours, on paper and across a room. Three tests, all of them refusals
-      // rather than corrections, because a design system's own colour is either
-      // usable as a label or it is not.
-      var take = function (v) {
-        var h = hex(v, '');
-        if (!h || own(seen, h)) return;
-        var c = rgb(h);
-        // 1. Not so pale that a chip disappears into the paper, and not so dark
-        //    that it reads as ink.
-        var lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-        if (lum > 200 || lum < 30) return;
-        // 2. Not a grey: a system whose ink and surface are the only colours it
-        //    has is better served by the ramp than by two shades of the same
-        //    grey standing for two different rooms.
-        var top = Math.max(c[0], c[1], c[2]);
-        var bottom = Math.min(c[0], c[1], c[2]);
-        if (top === 0 || (top - bottom) / top < 0.18) return;
-        // 3. Not the same hue as one already taken. Two greens next to each
-        //    other on a timetable is the failure this whole function exists to
-        //    avoid, and a palette often carries several tints of one family.
-        var hue = hueOf(c);
-        for (var q = 0; q < hues.length; q++) {
-          var d = Math.abs(hue - hues[q]);
-          if (Math.min(d, 360 - d) < 25) return;
-        }
-        seen[h] = 1;
-        hues.push(hue);
-        picked.push(h);
-      };
-      var token = async function (path) {
-        if (!host.tokens.resolve) return '';
-        try {
-          var v = await host.tokens.resolve('{' + path + '}');
-          return (typeof v === 'string' && v) ? v : '';
-        } catch (e) { return ''; }
-      };
-      // The colourway leads. Its primary and secondary are read first, through the
-      // document's chosen colourway, so a colourway switch recolours the accent,
-      // the first tracks and the dark styles; the spectrum then fills the remaining
-      // tracks without repeating a hue the colourway already uses.
-      var lead = hex(await token('color.semantic.primary'), '');
-      var partner = hex(await token('color.semantic.secondary'), '');
-      var luma = function (h) { var c = rgb(h); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
-      var grey = function (h) { var c = rgb(h), top = Math.max(c[0], c[1], c[2]); return top === 0 || (top - Math.min(c[0], c[1], c[2])) / top < 0.18; };
-      // The accent glows behind the programme and fills its bars, so a lead too dark
-      // or too grey to glow hands the job to its partner.
-      var glows = function (h) { return h && !grey(h) && luma(h) >= 60 && luma(h) <= 210; };
-      out.accent = glows(lead) ? lead : glows(partner) ? partner : '';
-      if (lead) out.brandDark = luma(lead) < 70 ? lead : mix(lead, '#000000', 0.72);
-      take(out.accent);
-      take(lead);
-      take(partner);
-      if (host.tokens.colors) {
-        var swatches = (await host.tokens.colors()) || [];
-        for (var i = 0; i < swatches.length; i++) {
-          var s = swatches[i] || {};
-          var usable = hex(s.value, ''); if (usable && available.indexOf(usable) < 0) available.push(usable);
-          var path = String(s.path || '');
-          var group = String(s.group || '');
-          if (path.indexOf('color.spectrum.') !== 0 && group !== 'Spectrum') continue;
-          take(s.value);
+      var slots = await colours();
+      out.branded = !!(slots.primary || slots.surface || slots.text);
+      out.paper = slots.surface || out.paper;
+      out.ink = slots.text || out.ink;
+      out.accent = slots.primary || out.ink;
+      out.partner = slots.secondary || out.accent;
+      out.onAccent = slots['on-primary'];
+      out.onPartner = slots['on-secondary'];
+      out.muted = slots.muted && contrastRatio(slots.muted, out.paper) >= 4.5 ? slots.muted : out.ink;
+      out.edge = slots.edge || out.ink;
+      // Named roles lead. Spectrum colours distinguish extra tracks; a monochrome
+      // system stays monochrome, and a short palette repeats with written labels.
+      if (out.branded) {
+        out.tracks = [out.accent];
+        if (out.partner !== out.accent) out.tracks.push(out.partner);
+        if (host.tokens.colors) {
+          var swatches = await host.tokens.colors();
+          (swatches || []).forEach(function (swatch) {
+            if (!/^color\.spectrum\./.test(swatch.path || '') && swatch.group !== 'Spectrum') return;
+            var colour = hex(swatch.value, '');
+            if (colour && out.tracks.indexOf(colour) < 0 && contrastRatio(colour, out.paper) >= 1.4) out.tracks.push(colour);
+          });
         }
       }
-      out.paper = hex(await token('color.semantic.surface'), PAPER_FALLBACK);
-      out.ink = hex(await token('color.semantic.text'), INK_FALLBACK);
-      if (picked.length) {
-        // Top up a short palette from the fallback ramp - through the same three
-        // tests - so a six-track programme never repeats a hue while a two-track
-        // one stays entirely on the design system's own colours.
-        out.tracks = picked;
-      } else if (available.length) out.tracks = available.slice(0,6);
+      // Night uses an authored dark mode while keeping the selected colourway.
+      // With no dark mode, its inverse is the same ink-and-paper pair.
+      if (host.tokens.themes) {
+        var themes = await host.tokens.themes();
+        var modes = (themes || []).filter(function (theme) { return theme.kind === 'mode' || !theme.group; }).slice(0, 8);
+        for (var i = 0; i < modes.length; i++) {
+          var candidate = await colours({ theme: modes[i].id || modes[i].name });
+          if (candidate.surface && candidate.text && isDark(candidate.surface) && contrastRatio(candidate.text, candidate.surface) >= 4.5) { out.night = candidate; break; }
+        }
+      }
+      var refs = ['font.brand', 'font.display', 'font.mono', 'shape.radius', 'space.base', 'typography.display', 'typography.heading', 'typography.body'];
+      var values = await Promise.all(refs.map(function (ref) { return token(ref); }));
+      var display = values[5], heading = values[6], body = values[7], vars = [];
+      var bodyFamily = familyCss(body && body.fontFamily) || familyCss(values[0]);
+      var headingFamily = familyCss(heading && heading.fontFamily) || familyCss(values[1]) || bodyFamily;
+      var displayFamily = familyCss(display && display.fontFamily) || headingFamily;
+      [['body', bodyFamily], ['heading', headingFamily], ['display', displayFamily], ['mono', familyCss(values[2]) || bodyFamily]].forEach(function (pair) {
+        if (pair[1]) vars.push('--ag-font-' + pair[0] + ':' + pair[1]);
+      });
+      [['display', display], ['heading', heading], ['body', body]].forEach(function (pair) {
+        var type = pair[1];
+        if (!type || typeof type !== 'object') return;
+        var weights = { thin: 100, 'extra-light': 200, light: 300, normal: 400, regular: 400, medium: 500, 'semi-bold': 600, semibold: 600, bold: 700, 'extra-bold': 800, black: 900 };
+        var weight = own(weights, type.fontWeight) ? weights[type.fontWeight] : Number(type.fontWeight);
+        if (Number.isFinite(weight) && weight >= 100 && weight <= 900) vars.push('--ag-' + pair[0] + '-weight:' + weight);
+        var line = typeof type.lineHeight === 'string' && /%$/.test(type.lineHeight) ? parseFloat(type.lineHeight) / 100 : Number(type.lineHeight);
+        if (Number.isFinite(line) && line >= 1 && line <= 2) vars.push('--ag-' + pair[0] + '-line:' + line);
+        var tracking = dimensionPx(type.letterSpacing), size = dimensionPx(type.fontSize), relative = null;
+        if (type.letterSpacing && typeof type.letterSpacing === 'object' && type.letterSpacing.unit === 'em') relative = type.letterSpacing.value;
+        else if (typeof type.letterSpacing === 'string' && /^-?\d+(?:\.\d+)?em$/.test(type.letterSpacing)) relative = parseFloat(type.letterSpacing);
+        else if (tracking !== null && size > 0) relative = tracking / size;
+        if (Number.isFinite(relative) && Math.abs(relative) <= .2) vars.push('--ag-' + pair[0] + '-tracking:' + relative + 'em');
+      });
+      var radius = dimensionPx(values[3]), space = dimensionPx(values[4]);
+      if (radius !== null && radius >= 0) vars.push('--ag-brand-radius:' + Math.min(9999, radius) + 'px');
+      if (space !== null && space > 0) vars.push('--ag-space:' + Math.max(.75, Math.min(1.5, space / 4)));
+      out.designVars = vars.join(';');
     }
-  } catch (e) { /* an unbranded host renders on the fallback ramp */ }
+  } catch (_) { /* A partial design system keeps the roles that resolved. */ }
   _palette = out;
   return out;
 }
@@ -625,11 +635,11 @@ function buildTracks(sessions, palette) {
       index: i,
       col: i + 2,                                    // column 1 is the time gutter
       colour: colour,
-      textColour: contrastInk(colour),
+      textColour: paletteInk(colour, palette, colour === palette.accent ? palette.onAccent : palette.onPartner),
       // Pale enough to sit under body copy, strong enough to tell three tracks
       // apart at a glance.
-      tint: mix(colour, palette.paper, 0.85),
-      edge: mix(colour, palette.paper, 0.55),
+      tint: palette.strict ? palette.paper : mix(colour, palette.paper, 0.85),
+      edge: palette.strict ? palette.edge || palette.ink : mix(colour, palette.paper, 0.55),
     };
   });
 }
@@ -638,15 +648,15 @@ function trackStyle(session, tracks, plenary, palette) {
   for (var i = 0; i < tracks.length; i++) {
     if (tracks[i].name === session.track) return tracks[i];
   }
-  var grey = mix(palette.ink, palette.paper, 0.55);
+  var grey = palette.strict ? palette.accent : mix(palette.ink, palette.paper, 0.55);
   return {
     name: plenary,
     index: -1,
     col: 2,
     colour: grey,
-    textColour: contrastInk(grey),
-    tint: mix(grey, palette.paper, 0.9),
-    edge: mix(grey, palette.paper, 0.6),
+    textColour: paletteInk(grey, palette, palette.onAccent),
+    tint: palette.strict ? palette.paper : mix(grey, palette.paper, 0.9),
+    edge: palette.strict ? palette.edge || palette.ink : mix(grey, palette.paper, 0.6),
   };
 }
 
@@ -1021,15 +1031,20 @@ function boardJson(sessions, tracks, plenary, palette, frozen) {
 
 function build(model, args, palette) {
   var style = ['editorial', 'minimal', 'night', 'swiss', 'broadcast', 'gallery', 'festival', 'quiet'].indexOf(args.style) >= 0 ? args.style : 'editorial';
-  // The dark looks sit on the colourway's own dark: its lead when that is dark
-  // enough to carry pale type, else a deep shade of the lead; darkened ink when the
-  // design system has no lead colour.
-  if (['night','broadcast'].indexOf(style) >= 0) palette = {
-    tracks: palette.tracks,
-    accent: palette.accent,
-    paper: palette.brandDark || mix(isDark(palette.paper) ? palette.paper : palette.ink, '#000000', 0.25),
-    ink: '#f4f6f8',
-  };
+  palette = Object.assign({}, palette, { strict: args.strictPalette !== false });
+  if (style === 'night') {
+    var night = palette.night;
+    if (night) palette = Object.assign({}, palette, {
+      paper: night.surface, ink: night.text, accent: night.primary || palette.accent,
+      partner: night.secondary || palette.partner, onAccent: night['on-primary'], onPartner: night['on-secondary'],
+      tracks: palette.tracks.map(function (colour) { return colour === palette.accent ? night.primary || colour : colour === palette.partner ? night.secondary || colour : colour; }),
+      muted: night.muted && contrastRatio(night.muted, night.surface) >= 4.5 ? night.muted : night.text, edge: night.edge || night.text
+    });
+    else if (!isDark(palette.paper)) palette = Object.assign({}, palette, { paper: palette.ink, ink: palette.paper, muted: palette.paper, edge: palette.paper });
+  }
+  var headerInk = paletteInk(palette.accent, palette, palette.onAccent);
+  var headerColour = style === 'broadcast' && contrastRatio(headerInk, palette.accent) >= 4.5 ? palette.accent : palette.paper;
+  headerInk = paletteInk(headerColour, palette, headerColour === palette.accent ? palette.onAccent : palette.ink);
   var plenary = wordOf(model, 'plenaryLabel', 'Plenary');
   var raw = readSessions(args.sessions);
   var diagnostics = [], ids = Object.create(null);
@@ -1157,10 +1172,10 @@ function build(model, args, palette) {
   if (reference && reference.error) diagnostics.push({ row: 0, message: agText('Reference time:',_lang) + ' ' + agText(reference.error,_lang) });
   var doc = { version: 1, lang: args.lang || 'en', title: str(args.title), subtitle: str(args.subtitle), sessions: raw, tracks: tracks, palette: palette,
     eventId: str(args.eventId), revision: hash(JSON.stringify(raw)), message: str(args.message),
-    intensity: Math.max(0,Math.min(1,Number(args.backgroundIntensity) || 0)), variation: Number(args.variation) || 1, strictPalette: !!args.strictPalette,
+    intensity: Math.max(0,Math.min(1,Number(args.backgroundIntensity) || 0)), variation: Number(args.variation) || 1, strictPalette: palette.strict,
     kitVideo: !!args.kitVideo, sceneOrder: str(args.sceneOrder).split(/[\s,]+/).filter(Boolean),
     roomFilter: str(args.roomFilter), trackFilter: str(args.trackFilter), eventDay: str(args.eventDay),
-    layout: mode, look: style, background: args.backdrop || 'depth', motion: args.motion || 'calm', distance: args.distance || 'room',
+    layout: mode, look: style, background: args.backdrop || 'paper', motion: args.motion || 'calm', distance: args.distance || 'room',
     dwell: Math.max(5, Number(args.dwell) || 12), speed: Math.max(15, Number(args.panSpeed) || 45),
     tz: args.icsZone || '', zoneWarning: args.zoneWarning || '', referenceMs: reference && reference.ms, clockMode: args.clockMode || 'snapshot',
     labels: {now:wordOf(model,'nowLabel','Now'),next:wordOf(model,'nextLabel','Next')},
@@ -1204,18 +1219,21 @@ function build(model, args, palette) {
     icsCount: ics.count,
     zoneWarning: args.zoneWarning || '',
 
+    designVars: palette.designVars,
     paperColor: args.transparentBg === true ? 'transparent' : palette.paper,
     inkColor: palette.ink,
-    mutedColor: mix(palette.ink, palette.paper, 0.42),
-    ruleColor: mix(palette.ink, palette.paper, 0.82),
+    mutedColor: palette.strict ? palette.muted || palette.ink : mix(palette.ink, palette.paper, 0.42),
+    ruleColor: palette.strict ? palette.edge || palette.ink : mix(palette.ink, palette.paper, 0.82),
     accentColor: palette.accent || palette.tracks[0] || palette.ink,
-    accentInk: contrastInk(palette.accent || palette.tracks[0] || palette.ink),
-    flagColor: isDark(palette.paper) ? '#ffba99' : '#9a3412',
+    accentInk: paletteInk(palette.accent, palette, palette.onAccent),
+    headerColor: headerColour,
+    headerInk: headerInk,
+    flagColor: palette.ink,
   };
 }
 
 function blank(note, palette) {
-  var out = build([], {}, palette || { tracks: FALLBACK_TRACKS, paper: PAPER_FALLBACK, ink: INK_FALLBACK });
+  var out = build([], {}, palette || { tracks: FALLBACK_TRACKS, accent: INK_FALLBACK, partner: INK_FALLBACK, paper: PAPER_FALLBACK, ink: INK_FALLBACK });
   out.error = note;
   return out;
 }
@@ -1244,7 +1262,7 @@ async function compute(model, lang, canvasSize) {
     // With no event logo chosen, the design system's own logo heads the programme,
     // in the version made for this background.
     var brand = !args.logo && args.brandLogo !== false && result.paperColor
-      ? await resolveBrandLogo(isDark(result.paperColor === 'transparent' ? palette.paper : result.paperColor), false)
+      ? await resolveBrandLogo(isDark(result.headerColor || palette.paper), false)
       : null;
     result.brandLogoUrl = brand ? brand.url : '';
     var footerText = str(args.footer);

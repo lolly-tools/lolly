@@ -386,24 +386,25 @@ void main() {
       });
       return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
     }
-    var ground = light(colour), best = '#000000', ratio = 0;
-    [data.palette.ink, data.palette.paper, '#000000', '#ffffff'].forEach(function (ink) {
-      var value = light(ink);
-      if (ground === null || value === null) return;
+    var ground = light(colour), best = data.palette.ink, ratio = 0;
+    var preferred = colour === data.palette.accent ? data.palette.onAccent : colour === data.palette.partner ? data.palette.onPartner : null;
+    var choices = [preferred, data.palette.ink, data.palette.paper, data.palette.onAccent, data.palette.onPartner].filter(Boolean);
+    if (!data.palette.branded) choices = choices.concat(['#000000', '#ffffff']);
+    for (var i = 0; i < choices.length; i++) {
+      var ink = choices[i], value = light(ink);
+      if (ground === null || value === null) continue;
       var contrast = (Math.max(ground, value) + .05) / (Math.min(ground, value) + .05);
+      if (contrast >= 4.5) return { ink: ink, ratio: contrast };
       if (contrast > ratio) { best = ink; ratio = contrast; }
-    });
-    return best;
+    }
+    return { ink: best, ratio: ratio };
   }
+
   function header(parent, label) {
     var h = el('header', 'ag-screen-head');
     var kicker = el('p', 'ag-kicker', data.subtitle || 'Programme');
     h.append(kicker);
     h.append(el('h1', '', data.title));
-    var art = el('span', 'ag-head-art');
-    art.setAttribute('aria-hidden', 'true');
-    art.append(el('span', 'ag-art-disc'), el('span', 'ag-art-cut'), el('span', 'ag-art-ring'));
-    h.append(art);
     var logo = root.querySelector('[data-ag-logo]');
     if (logo) {
       var copy = logo.cloneNode(true);
@@ -420,7 +421,10 @@ void main() {
     c.dataset.session = s.id;
     var colour = s.plenary && !s.isBreak ? data.palette.accent : s.colour;
     c.style.setProperty('--track', colour);
-    c.style.setProperty('--track-ink', trackInk(colour));
+    var track = trackInk(colour);
+    c.style.setProperty('--track-ink', track.ratio >= 4.5 ? track.ink : data.palette.ink);
+    c.style.setProperty('--track-fill', track.ratio >= 4.5 ? colour : data.palette.paper);
+    c.classList.toggle('ag-outline-card', track.ratio < 4.5);
     c.classList.toggle('ag-break-card', !!s.isBreak);
     c.classList.toggle('ag-plenary-card', !!s.plenary && !s.isBreak);
     var metaLine = el('div', 'ag-card-meta');
@@ -428,7 +432,9 @@ void main() {
     var start = el('time', 'ag-session-start', s.startText);
     var end = el('time', 'ag-session-end', s.endText);
     if (s.valid) { start.dateTime = s.rawDate + 'T' + s.startText; end.dateTime = new Date(s.endMs).toISOString(); }
-    times.append(start, el('span', 'ag-time-divider', ' - '), end);
+    var ending = el('span', 'ag-session-ending');
+    ending.append(el('span', 'ag-time-divider', ' - '), end);
+    times.append(start, ending);
     metaLine.append(times);
     if (showDate !== false) metaLine.append(el('p', 'ag-card-date', dayLabel(s.rawDate)));
     if (data.showRooms && s.room) metaLine.append(el('p', 'ag-session-room', s.room));
@@ -478,8 +484,7 @@ void main() {
     root.style.setProperty('--ag-type', base + 'px');
     root.classList.toggle('ag-narrow', width / height < 0.85);
     root.classList.toggle('ag-short', height < 520 && width > height);
-    root.dataset.variation = String(((Math.round(data.variation || 1) - 1) % 4 + 4) % 4);
-    root.style.setProperty('--ag-partner', data.palette.tracks[1] || data.palette.accent);
+    root.classList.toggle('ag-strict', !!data.strictPalette);
     root.classList.toggle('ag-ribbon', data.layout === 'ribbon' || width / height > 4);
   }
   function titleSpeed(text) {
@@ -563,9 +568,10 @@ void main() {
       var s = scenes[i], node = sceneDOM(s, i, false);
       live.replaceChildren(node);
       var list = node.querySelector('.ag-scene-list');
-      if (list.scrollHeight > list.clientHeight + 1 && s.rows.length > 1) {
-        var mid = Math.ceil(s.rows.length / 2);
-        scenes.splice(i, 1, {rows:s.rows.slice(0,mid),duration:data.dwell}, {rows:s.rows.slice(mid),duration:data.dwell});
+      if ((list.scrollHeight > list.clientHeight + 1 || s.rows.length > size) && s.rows.length > 1) {
+        var spill = s.rows.pop(), next = scenes[i + 1], firstNext = next && next.rows[0];
+        if (firstNext && firstNext.rawDate === spill.rawDate && (data.layout !== 'chapters' || firstNext.track === spill.track)) next.rows.unshift(spill);
+        else scenes.splice(i + 1, 0, { rows: [spill], duration: data.dwell });
         i--; continue;
       }
       if (list.scrollHeight > list.clientHeight + 1) issues.push(tr('A session needs more space. Use a taller screen or a closer reading distance.'));

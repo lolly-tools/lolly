@@ -27,7 +27,7 @@
   gap: calc(22 * var(--ag-u));
   background: var(--ag-paper, var(--brand-surface, #ffffff));
   color: var(--ag-ink, var(--brand-text, #1f2933));
-  font-family: var(--font-brand, "SUSE", ui-sans-serif, system-ui, sans-serif);
+  font-family: var(--ag-font-body, var(--font-brand, "SUSE", ui-sans-serif, system-ui, sans-serif));
   font-size: calc(16 * var(--ag-u));
   line-height: 1.3;
   -webkit-font-smoothing: antialiased;
@@ -535,7 +535,8 @@
 .ag-screen {
   --ag-scale: 1;
   --ag-type: 44px;
-  --ag-radius: calc(14px * var(--ag-scale));
+  --ag-radius: calc(var(--ag-brand-radius, 4px) * var(--ag-scale));
+  --ag-space: 1;
   --ag-surface: color-mix(in srgb, var(--ag-paper) 96%, var(--ag-ink));
   position: relative;
   isolation: isolate;
@@ -544,7 +545,7 @@
   overflow: hidden;
   background: var(--ag-paper);
   color: var(--ag-ink);
-  font-family: var(--font-body, var(--font-brand, Arial, sans-serif));
+  font-family: var(--ag-font-body, var(--font-body, var(--font-brand, Arial, sans-serif)));
   container-type: size;
   box-sizing: border-box;
 }
@@ -559,7 +560,7 @@
 }
 .ag-screen h1,
 .ag-screen h2 {
-  font-family: var(--font-display, var(--font-brand, Arial, sans-serif));
+  font-family: var(--ag-font-heading, var(--font-display, var(--font-brand, Arial, sans-serif)));
 }
 body[data-lolly-portable] .ag-screen {
   width: 100%;
@@ -593,10 +594,10 @@ body[data-lolly-portable] .ag-screen {
 .ag-scene {
   height: 100%;
   width: 100%;
-  padding: max(18px, calc(48px * var(--ag-scale)));
+  padding: max(18px, calc(48px * var(--ag-scale) * var(--ag-space)));
   display: flex;
   flex-direction: column;
-  gap: max(20px, calc(34px * var(--ag-scale)));
+  gap: max(20px, calc(34px * var(--ag-scale) * var(--ag-space)));
 }
 /* The date belongs to the scene. Time, title and place have separate reading positions. */
 .ag-screen-head {
@@ -607,9 +608,10 @@ body[data-lolly-portable] .ag-screen {
 }
 .ag-screen-head h1 {
   font-size: calc(var(--ag-type) * 2);
-  font-weight: 750;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
+  font-family: var(--ag-font-display, var(--font-display, var(--font-brand, Arial, sans-serif)));
+  font-weight: var(--ag-display-weight, 700);
+  letter-spacing: var(--ag-display-tracking, -.025em);
+  line-height: var(--ag-display-line, 1.08);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -630,11 +632,11 @@ body[data-lolly-portable] .ag-screen {
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  gap: max(14px, calc(22px * var(--ag-scale)));
+  gap: max(14px, calc(22px * var(--ag-scale) * var(--ag-space)));
   justify-content: flex-start;
 }
 .ag-screen-card {
-  padding: max(16px, calc(30px * var(--ag-scale)));
+  padding: max(16px, calc(30px * var(--ag-scale) * var(--ag-space)));
   background: var(--ag-paper);
   border-radius: var(--ag-radius);
   min-width: 0;
@@ -667,17 +669,18 @@ body[data-lolly-portable] .ag-screen {
   line-height: 1.1;
   letter-spacing: -.025em;
 }
-.ag-session-end { white-space: nowrap; }
+.ag-session-ending { white-space: nowrap; }
+.ag-session-time { font-family: var(--ag-font-body, var(--font-brand, Arial, sans-serif)); }
 .ag-time-divider { flex: none; }
-.ag-session-room { font-weight: 600; }
+.ag-session-room { font-weight: var(--ag-body-weight, 600); }
 .ag-card-date, .ag-session-state { margin-top: .45em !important; }
 .ag-card-title {
   grid-column: 2;
   font-size: var(--ag-type);
-  font-family: var(--font-display, var(--font-brand, Arial, sans-serif));
-  font-weight: 650;
-  letter-spacing: -.02em;
-  line-height: 1.16;
+  font-family: var(--ag-font-heading, var(--font-display, var(--font-brand, Arial, sans-serif)));
+  font-weight: var(--ag-heading-weight, 600);
+  letter-spacing: var(--ag-heading-tracking, -.015em);
+  line-height: var(--ag-heading-line, 1.2);
   width: 100%;
   text-align: start;
   color: inherit;
@@ -898,7 +901,7 @@ body[data-lolly-portable] .ag-screen {
   padding: 10px 14px;
 }
 .ag-page .ag-card-title {
-  font-family: var(--font-display, var(--font-brand, Arial, sans-serif));
+  font-family: var(--ag-font-heading, var(--font-display, var(--font-brand, Arial, sans-serif)));
   font-weight: 600;
   border: 0;
   padding: 0;
@@ -930,7 +933,7 @@ body[data-lolly-portable] .ag-screen {
   max-width: min(640px, 90vw);
   color: var(--ag-ink);
   background: var(--ag-paper);
-  font: 18px / 1.5 var(--font-body, var(--font-brand, Arial, sans-serif));
+  font: 18px / 1.5 var(--ag-font-body, var(--font-body, var(--font-brand, Arial, sans-serif)));
 }
 .ag-dialog h2 {
   font-size: 32px;
@@ -1191,7 +1194,7 @@ body[data-lolly-portable] .ag-screen {
   padding: calc(56px * var(--ag-scale));
 }
 .ag-layout-soon .ag-countdown {
-  font-family: var(--font-display, var(--font-brand, Arial, sans-serif));
+  font-family: var(--ag-font-heading, var(--font-display, var(--font-brand, Arial, sans-serif)));
   font-size: calc(var(--ag-type) * 2.1);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -1246,53 +1249,53 @@ body[data-lolly-portable] .ag-screen {
   border-top: max(1px, calc(2px * var(--ag-scale))) solid var(--ag-rule);
 }
 .ag-look-editorial .ag-session-start { color: var(--ag-ink); font-size: 1.8em; }
-.ag-look-editorial .ag-screen-head h1 { font-weight: 500; }
+.ag-look-editorial .ag-screen-head h1 { font-weight: var(--ag-display-weight, 500); }
 .ag-look-editorial .ag-track-label:before { border-radius: 0; width: 1em; height: .25em; }
 
 .ag-look-swiss { --ag-radius: 0px; }
 .ag-look-swiss .ag-screen-head { border-bottom: max(5px, calc(12px * var(--ag-scale))) solid var(--ag-accent); }
-.ag-look-swiss .ag-screen-head h1 { font-weight: 850; letter-spacing: -.055em; }
+.ag-look-swiss .ag-screen-head h1 { font-weight: var(--ag-display-weight, 700); letter-spacing: var(--ag-display-tracking, -.04em); }
 .ag-look-swiss .ag-screen-card { background: transparent; padding-inline: 0; border-top: max(2px, calc(3px * var(--ag-scale))) solid var(--ag-ink); }
-.ag-look-swiss .ag-card-title { font-weight: 800; }
+.ag-look-swiss .ag-card-title { font-weight: var(--ag-heading-weight, 700); }
 .ag-look-swiss .ag-session-start { font-size: 2em; letter-spacing: -.055em; }
 .ag-look-swiss .ag-track-label:before { border-radius: 0; }
 .ag-look-swiss .ag-backdrop { display: none; }
 .ag-look-swiss:before { background: var(--ag-paper); }
 
-.ag-look-festival { --ag-radius: max(14px, calc(24px * var(--ag-scale))); }
+.ag-look-festival { --ag-radius: calc(var(--ag-brand-radius, 6px) * var(--ag-scale)); }
 .ag-look-festival .ag-screen-head { border: 0; }
-.ag-look-festival .ag-screen-head h1 { font-weight: 850; font-size: calc(var(--ag-type) * 2.4); letter-spacing: -.045em; max-width: 12ch; }
+.ag-look-festival .ag-screen-head h1 { font-weight: var(--ag-display-weight, 700); font-size: calc(var(--ag-type) * 2.4); letter-spacing: var(--ag-display-tracking, -.03em); max-width: 12ch; }
 .ag-look-festival .ag-screen-card {
-  background: var(--track, var(--ag-accent));
+  background: var(--track-fill, var(--track, var(--ag-accent)));
   color: var(--track-ink, var(--ag-ink));
-  border-radius: var(--ag-radius) var(--ag-radius) var(--ag-radius) 0;
+  border-radius: var(--ag-radius);
 }
-.ag-look-festival .ag-card-meta { border-inline-end: max(1px, calc(2px * var(--ag-scale))) dashed currentColor; padding-inline-end: .8em; }
-.ag-look-festival .ag-card-title { font-weight: 750; }
+.ag-look-festival .ag-card-meta { border-inline-end: max(1px, calc(2px * var(--ag-scale))) solid currentColor; padding-inline-end: .8em; }
+.ag-look-festival .ag-card-title { font-weight: var(--ag-heading-weight, 600); }
 .ag-look-festival .ag-track-label:before { background: currentColor; }
 .ag-look-festival.ag-layout-overview:not(.ag-narrow) .ag-card-meta,
-.ag-look-festival.ag-layout-rooms:not(.ag-narrow) .ag-card-meta { border-inline-end: 0; border-bottom: 1px dashed currentColor; padding-bottom: .5em; }
-.ag-look-festival .ag-break-card { background: transparent; color: var(--ag-ink); border: 1px dashed var(--ag-rule); }
+.ag-look-festival.ag-layout-rooms:not(.ag-narrow) .ag-card-meta { border-inline-end: 0; border-bottom: 1px solid currentColor; padding-bottom: .5em; }
+.ag-look-festival .ag-break-card { background: transparent; color: var(--ag-ink); border: 1px solid var(--ag-rule); }
 
 .ag-look-broadcast { --ag-radius: 0px; }
-.ag-look-broadcast .ag-screen-head { padding: max(16px, calc(28px * var(--ag-scale))); background: var(--ag-accent); color: var(--ag-accent-ink); border: 0; }
+.ag-look-broadcast .ag-screen-head { padding: max(16px, calc(28px * var(--ag-scale))); background: var(--ag-header-paper, var(--ag-accent)); color: var(--ag-header-ink, var(--ag-accent-ink)); border: 0; }
 .ag-look-broadcast .ag-screen-card { background: var(--ag-paper); border-inline-start: max(5px, calc(10px * var(--ag-scale))) solid var(--track); border-bottom: 1px solid var(--ag-rule); }
-.ag-look-broadcast .ag-session-start { padding: .2em .35em; background: var(--track); color: var(--track-ink); }
-.ag-look-broadcast .ag-card-title { font-weight: 750; }
+.ag-look-broadcast .ag-session-start { padding: .2em .35em; background: var(--track-fill, var(--track)); color: var(--track-ink); }
+.ag-look-broadcast .ag-card-title { font-weight: var(--ag-heading-weight, 600); }
 .ag-look-broadcast .ag-track-label:before { border-radius: 0; }
 
 .ag-look-gallery { --ag-radius: 0px; }
 .ag-look-gallery .ag-screen-head { text-align: center; padding-block: max(16px, calc(32px * var(--ag-scale))); border: 0; }
-.ag-look-gallery .ag-screen-head h1 { font-weight: 350; letter-spacing: -.035em; }
+.ag-look-gallery .ag-screen-head h1 { font-weight: var(--ag-display-weight, 400); letter-spacing: var(--ag-display-tracking, -.02em); }
 .ag-look-gallery .ag-screen-card { background: transparent; border-top: 1px solid var(--ag-rule); padding-block: max(24px, calc(46px * var(--ag-scale))); }
-.ag-look-gallery .ag-card-title { font-weight: 450; }
-.ag-look-gallery .ag-session-start { font-weight: 450; }
+.ag-look-gallery .ag-card-title { font-weight: var(--ag-heading-weight, 400); }
+.ag-look-gallery .ag-session-start { font-weight: var(--ag-heading-weight, 400); }
 .ag-look-gallery .ag-backdrop { opacity: calc(var(--ag-background-intensity, .18) * .12); }
 
-.ag-look-night { --ag-radius: max(12px, calc(20px * var(--ag-scale))); }
+.ag-look-night { --ag-radius: calc(var(--ag-brand-radius, 4px) * var(--ag-scale)); }
 .ag-look-night .ag-screen-card { background: var(--ag-paper); border: 1px solid var(--ag-rule); }
 .ag-look-night .ag-session-time { padding-bottom: .45em; border-bottom: max(2px, calc(3px * var(--ag-scale))) solid var(--track); }
-.ag-look-night .ag-screen-head h1 { font-weight: 600; }
+.ag-look-night .ag-screen-head h1 { font-weight: var(--ag-display-weight, 600); }
 
 .ag-look-minimal { --ag-radius: 0px; }
 .ag-look-minimal .ag-screen-card { background: transparent; border-bottom: 1px solid var(--ag-rule); padding-inline: 0; }
@@ -1304,8 +1307,8 @@ body[data-lolly-portable] .ag-screen {
 
 .ag-look-quiet .ag-screen-head { border: 0; }
 .ag-look-quiet .ag-screen-card { background: transparent; padding-inline: 0; }
-.ag-look-quiet .ag-card-title { font-weight: 500; line-height: 1.3; }
-.ag-look-quiet .ag-session-start { font-weight: 500; }
+.ag-look-quiet .ag-card-title { font-weight: var(--ag-heading-weight, 500); line-height: var(--ag-heading-line, 1.3); }
+.ag-look-quiet .ag-session-start { font-weight: var(--ag-heading-weight, 500); }
 .ag-look-quiet .ag-card-detail { color: var(--ag-muted); }
 
 .ag-day-marker { grid-column: 1 / -1; font-size: 20px; padding-block: 18px 8px; }
@@ -1333,28 +1336,6 @@ body[data-lolly-portable] .ag-screen {
 .ag-ribbon .ag-session-time { margin: 0 !important; }
 .ag-ribbon .ag-card-meta, .ag-ribbon .ag-card-detail { font-size: min(7cqh, 2.2cqw); }
 .ag-ribbon .ag-card-detail { margin-top: .4em !important; }
-/* Decorative geometry stays beside the event name and never sits under copy. */
-.ag-head-art { display: none; }
-.ag-look-festival .ag-head-art, .ag-look-night .ag-head-art {
-  display: block;
-  position: absolute;
-  inset-inline-end: 0;
-  top: 0;
-  width: calc(150px * var(--ag-scale));
-  height: calc(150px * var(--ag-scale));
-  pointer-events: none;
-}
-.ag-head-art > span { position: absolute; width: 60%; height: 60%; }
-.ag-art-disc { border-radius: 50%; top: 0; inset-inline-start: 0; background: var(--ag-accent); }
-.ag-art-cut { border-radius: 50% 0 50% 50%; bottom: 0; inset-inline-end: 0; background: var(--ag-partner); }
-.ag-art-ring { border: calc(12px * var(--ag-scale)) solid var(--ag-accent); border-radius: 50%; bottom: 0; inset-inline-start: 0; }
-.ag-look-festival .ag-screen-head, .ag-look-night .ag-screen-head { padding-inline-end: calc(180px * var(--ag-scale)); }
-.ag-has-logo .ag-head-art { display: none; }
-.ag-screen[data-variation="1"] .ag-head-art { transform: rotate(90deg); }
-.ag-screen[data-variation="2"] .ag-head-art { transform: rotate(180deg); }
-.ag-screen[data-variation="3"] .ag-head-art { transform: rotate(270deg); }
-.ag-look-night .ag-head-art { opacity: .45; }
-.ag-look-night .ag-art-disc, .ag-look-night .ag-art-cut { background: transparent; border: calc(3px * var(--ag-scale)) solid var(--ag-accent); }
 .ag-look-gallery .ag-screen-card { grid-template-columns: 1fr; text-align: center; }
 .ag-look-gallery .ag-card-title { grid-column: 1; grid-row: 1; text-align: center; }
 .ag-look-gallery .ag-card-detail { grid-column: 1; grid-row: 2; justify-content: center; }
@@ -1372,13 +1353,9 @@ body[data-lolly-portable] .ag-screen {
 .ag-short:not(.ag-ribbon) .ag-screen-head h1 { font-size: 30px; max-width: none; }
 .ag-short:not(.ag-ribbon) .ag-kicker { font-size: 12px; margin-bottom: .3em !important; }
 .ag-short:not(.ag-ribbon) .ag-section-label { font-size: 13px; margin-top: .3em !important; }
-.ag-short:not(.ag-ribbon) .ag-head-art { display: none; }
 .ag-short:not(.ag-ribbon) .ag-screen-card { padding-block: 12px; }
 .ag-short:not(.ag-ribbon) .ag-card-detail { margin-top: .4em !important; }
-.ag-page .ag-head-art { width: 80px; height: 80px; }
-.ag-page:not(.ag-look-festival):not(.ag-look-night) .ag-screen-head:not(.ag-has-logo) { padding-inline-end: 0; }
-.ag-page.ag-look-festival .ag-screen-head, .ag-page.ag-look-night .ag-screen-head { padding-inline-end: 100px; }
-.ag-page .ag-art-ring { border-width: 6px; }
+.ag-page .ag-screen-head:not(.ag-has-logo) { padding-inline-end: 0; }
 .ag-ribbon .ag-kicker {
   font-size: min(9cqh, 1.6cqw);
 }
@@ -1399,3 +1376,20 @@ body[data-lolly-portable] .ag-screen {
 .ag-calendar-actions summary { cursor: pointer; padding: 10px 14px; border: 1px solid var(--ag-rule); border-radius: 8px; min-height: 44px; }
 .ag-calendar-menu { position: absolute; z-index: 8; inset-inline-start: 0; top: calc(100% + 6px); display: grid; gap: 6px; min-width: 180px; max-width: 100%; padding: 8px; background: var(--ag-paper); border: 1px solid var(--ag-rule); border-radius: 8px; box-shadow: 0 6px 20px #0002; }
 .ag-calendar-menu button { text-align: start; }
+
+/* Ornament never introduces a competing mark or a colour outside a strict palette. */
+.ag-strict:before, .ag-strict .ag-backdrop, .ag-strict .ag-background-photo { display: none; }
+.ag-screen { font-weight: var(--ag-body-weight, 400); line-height: var(--ag-body-line, 1.4); }
+.ag-screen .ag-card-detail { font-weight: var(--ag-body-weight, 400); line-height: var(--ag-body-line, 1.4); letter-spacing: var(--ag-body-tracking, normal); }
+.ag-look-broadcast .ag-session-time { font-family: var(--ag-font-mono, var(--font-mono, monospace)); }
+.ag-look-festival .ag-section-label { border-top: max(2px, calc(5px * var(--ag-scale))) solid var(--ag-accent); padding-top: .65em; }
+.ag-look-night .ag-screen-head { border-bottom-color: var(--ag-accent); }
+.ag-title { font-family: var(--ag-font-display, var(--font-display, var(--font-brand, sans-serif))); font-weight: var(--ag-display-weight, 700); }
+
+.ag-look-festival .ag-outline-card { border: 2px solid var(--track); }
+
+.ag-page .ag-card-title { font-weight: var(--ag-heading-weight, 600); }
+.ag-kicker, .ag-section-label, .ag-card-meta { font-weight: var(--ag-body-weight, 500); }
+.ag-track-label { font-weight: var(--ag-body-weight, 600); }
+.ag-session-start { font-weight: var(--ag-heading-weight, 700); }
+.ag-cell-name, .ag-lname { font-family: var(--ag-font-heading, var(--font-display, var(--font-brand, sans-serif))); font-weight: var(--ag-heading-weight, 600); }

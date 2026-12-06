@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-06T18:01:47.362Z",
+  "generatedAt": "2026-12-06T19:04:04.814Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -12006,7 +12006,7 @@
       "id": "agenda",
       "name": "Agenda",
       "description": "Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars.",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "status": "community",
       "category": "event",
       "tags": [
