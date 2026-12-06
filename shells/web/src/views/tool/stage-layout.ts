@@ -731,7 +731,7 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
     tview.historyControls = mountUndoControls(backRow, tview.history.undoHistory, tview.history.redoHistory);
     tview.history.refreshHistoryUI();
     if (!backRow.querySelector('[data-spotlight-open]')) {
-      backRow.appendChild(createSearchFab({ className: 'undo-btn tool-search-btn' }));
+      backRow.appendChild(createSearchFab({ className: 'history-btn tool-search-btn' }));
     }
     // The assets shelf, for a tool with a slot the shelf can fill. Lolly Design has its
     // own button in its top bar.
