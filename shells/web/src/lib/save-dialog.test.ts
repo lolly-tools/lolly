@@ -207,3 +207,29 @@ test('Share with rules is distinct from sharing a session and invokes its handof
   q<HTMLButtonElement>('[data-act="share-rules"]')!.click();
   assert.equal(called, 1);
 });
+
+test('Save to a project exposes an editable documentName field when provided and commits it before saving', async () => {
+  let currentName = 'Draft poster';
+  let savedWithName = '';
+  openSaveDialog(baseDeps({
+    documentName: {
+      get: () => currentName,
+      set: (next) => { currentName = next; },
+      placeholder: 'Untitled',
+    },
+    saveToLibrary: async () => {
+      savedWithName = currentName;
+      return true;
+    },
+  }));
+  const nameField = q<HTMLInputElement>('[data-doc-name]')!;
+  assert.ok(nameField, 'renders document name input inside Save to a project');
+  assert.equal(nameField.value, 'Draft poster');
+  nameField.value = 'Launch keynote';
+  nameField.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  assert.equal(currentName, 'Launch keynote');
+  q<HTMLButtonElement>('[data-act="save-project"]')!.click();
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(savedWithName, 'Launch keynote');
+  cleanup();
+});

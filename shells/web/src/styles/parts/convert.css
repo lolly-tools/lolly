@@ -1,6 +1,6 @@
 /* #/convert - the on-device converter view. Sibling of valid.css (Verify). */
 @layer views {
-  .platform-layout.convert-view { max-width: 1120px; margin: 0 auto; padding: calc(88px + var(--safe-top)) 28px 48px; } /* plus the status bar, which pushes the back pill down by the same amount (0 without an inset) */
+  .platform-layout.convert-view { max-width: 1120px; margin: 0 auto; padding: calc(88px + var(--safe-top)) 28px 48px; scroll-padding-top: calc(88px + var(--safe-top)); } /* plus the status bar, which pushes the back pill down by the same amount (0 without an inset) */
   .convert-view .plat-header { display: block; margin: 0 0 24px; }
   .convert-view .plat-title { margin: 0 0 10px; }
   .convert-view .plat-sub { color: hsl(var(--muted-foreground)); margin: 4px 0 0; max-width: 60ch; }

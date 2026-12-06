@@ -11932,5 +11932,11 @@
   "Select multiple layers": "Välj flera lager",
   "Done selecting layers": "Klar med lagerval",
   "Breakdown of used storage": "Uppdelning av använt utrymme",
-  "What uses this {size}": "Vad som använder dessa {size}"
+  "What uses this {size}": "Vad som använder dessa {size}",
+  "Set by your workspace.": "Inställt av din arbetsyta.",
+  "Search Lolly": "Sök i Lolly",
+  "Save to Projects": "Spara i Projekt",
+  "Save to Projects…": "Spara i Projekt…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Flerredigering fungerar på {min}–{max} sparade sessioner. I Projekt trycker och håller du på en session för att välja, trycker på fler sessioner och väljer ”Redigera tillsammans”.",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Flerredigering fungerar på {min}–{max} sparade sessioner - fick {count}. I Projekt markerar du sessionerna (Cmd/Ctrl-klicka) och väljer ”Redigera tillsammans”."
 }

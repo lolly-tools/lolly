@@ -11932,5 +11932,11 @@
   "Select multiple layers": "Birden fazla katman seç",
   "Done selecting layers": "Katman seçimini bitir",
   "Breakdown of used storage": "Kullanılan depolama dağılımı",
-  "What uses this {size}": "Bu {size} alanı neyin kullandığı"
+  "What uses this {size}": "Bu {size} alanı neyin kullandığı",
+  "Set by your workspace.": "Çalışma alanınız tarafından ayarlandı.",
+  "Search Lolly": "Lolly’de ara",
+  "Save to Projects": "Projelere kaydet",
+  "Save to Projects…": "Projelere kaydet…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Çoklu düzenleme {min}–{max} kayıtlı oturumla çalışır. Projeler’de seçmek için bir oturuma basılı tutun, diğer oturumlara dokunun ve ardından “Birlikte düzenle”yi seçin.",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Çoklu düzenleme {min}–{max} kayıtlı oturumla çalışır - {count} alındı. Projeler’de oturumları seçin (Cmd/Ctrl-tıklama), ardından “Birlikte düzenle”yi seçin."
 }

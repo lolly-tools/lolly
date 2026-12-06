@@ -11932,5 +11932,11 @@
   "Select multiple layers": "متعدد تہیں منتخب کریں",
   "Done selecting layers": "تہوں کا انتخاب مکمل",
   "Breakdown of used storage": "استعمال شدہ اسٹوریج کی تفصیل",
-  "What uses this {size}": "یہ {size} کس چیز کے زیر استعمال ہے"
+  "What uses this {size}": "یہ {size} کس چیز کے زیر استعمال ہے",
+  "Set by your workspace.": "آپ کے ورک اسپیس کی طرف سے مقرر کردہ۔",
+  "Search Lolly": "Lolly میں تلاش کریں",
+  "Save to Projects": "پروجیکٹس میں محفوظ کریں",
+  "Save to Projects…": "پروجیکٹس میں محفوظ کریں…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "ملٹی ایڈٹ {min}–{max} محفوظ سیشنز پر کام کرتا ہے۔ پروجیکٹس میں منتخب کرنے کے لیے کسی سیشن کو دبا کر رکھیں، مزید سیشنز پر ٹیپ کریں، پھر ”ایک ساتھ ترمیم کریں“ منتخب کریں۔",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "ملٹی ایڈٹ {min}–{max} محفوظ سیشنز پر کام کرتا ہے - موصول ہوئے {count}۔ پروجیکٹس میں سیشنز منتخب کریں (Cmd/Ctrl-کلک)، پھر ”ایک ساتھ ترمیم کریں“ منتخب کریں۔"
 }

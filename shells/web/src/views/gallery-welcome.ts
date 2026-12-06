@@ -9,6 +9,8 @@ import type { AssetRef } from '@lolly-tools/core/host-v1';
 // The welcome is first content on a new public visit; fetch its code and CSS with boot.
 import * as welcome from '../components/welcome-dialog.ts';
 import { adoptWelcomeHero, closeWelcomeHero, showWelcomeHero, welcomeHeroClosed, welcomeHeroHolding, welcomeHeroOpen, type WelcomeAudience } from '../components/welcome-hero.ts';
+import { adoptOrgWelcomeCard, closeOrgWelcomeCard, orgWelcomeCardOpen, showOrgWelcomeCard } from '../components/org-welcome-card.ts';
+import { isOrgWelcomeDismissed, orgWelcomeNotice } from '../lib/org-first-experience.ts';
 import type { GalleryHost } from './gallery.ts';
 import type { PickerHost } from './picker.ts';
 import type { OneColourHost } from '../lib/design-system/one-colour.ts';
@@ -66,6 +68,7 @@ export async function galleryWelcomeAudience(host: GalleryHost, isCurrent: () =>
 
 async function welcomeDue(host: GalleryHost, isCurrent: () => boolean): Promise<WelcomeAudience | false> {
   try {
+    if (orgWelcomeNotice().mode === 'none') return false;
     if (await host.tokens?.isLocked?.()) return false;
     // Someone the workspace puts in a company opens on its shelf, which their company
     // card leads, even before anything is published to them (plans/82 M3). A first
@@ -140,6 +143,14 @@ function rememberedAudience(): WelcomeAudience | null {
  * audience. Neither waits for anything, so neither can move the gallery later.
  */
 export function placeGalleryWelcome(root: HTMLElement | null, host: GalleryHost & PickerHost, opts: { classic?: boolean } = {}): void {
+  if (orgWelcomeCardOpen()) { adoptOrgWelcomeCard(root); return; }
+  const orgNotice = orgWelcomeNotice();
+  if (orgNotice.mode === 'none') return;
+  if (orgNotice.mode === 'custom') {
+    if (!root || viewingAs() || isOrgWelcomeDismissed()) return;
+    void showOrgWelcomeCard(root, orgNotice);
+    return;
+  }
   if (welcomeHeroOpen()) { adoptWelcomeHero(root); return; }
   if (!root || opts.classic || viewingAs() || isWelcomeDismissed()) return;
   const audience = rememberedAudience();
@@ -165,6 +176,23 @@ export function galleryWelcomeStep(
   return decideWelcome(async (): Promise<WelcomeStep | null> => {
     // Viewing as a partner: no welcome, even with ?welcome, and nothing is recorded.
     if (viewingAs()) return { unbranded: false };
+    const orgNotice = orgWelcomeNotice();
+    if (orgNotice.mode === 'none') {
+      rememberAudience(null);
+      closeOrgWelcomeCard();
+      closeWelcomeHero();
+      return { unbranded: false };
+    }
+    if (orgNotice.mode === 'custom') {
+      rememberAudience(null);
+      closeWelcomeHero();
+      const due = force || !isOrgWelcomeDismissed();
+      if (!due) return { unbranded: false };
+      const root = opts.root?.() ?? document.querySelector<HTMLElement>('.gallery');
+      const closed = showOrgWelcomeCard(root, orgNotice);
+      return { unbranded: true, welcome, closed, inPlace: true };
+    }
+    closeOrgWelcomeCard();
     const audience = await galleryWelcomeAudience(host, isCurrent);
     if (!audience) {
       // Not due (any more): a card opened from the last visit's answer goes, unsettled.

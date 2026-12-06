@@ -158,6 +158,8 @@ export interface DesignTopbarOpts {
   loop: { get(): boolean; set(v: boolean): void };
   /** Open the document menu beside the filename (the overlay owns its items). */
   onFileMenu(anchor: HTMLElement): void;
+  /** Direct Save to Projects action exposed in compact/phone More menus. */
+  onSave?(): void;
   /** The profile avatar, docked at the bar's right end. Adopted, not cloned. */
   profileEl?: HTMLElement;
   /**
@@ -895,10 +897,12 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     ];
     if (density === 'min') {
       rows.unshift({ label: t('Search'), glyph: icon('search'), run: () => searchBtn.click() });
+      if (opts.onSave) rows.unshift({ label: t('Save to Projects'), glyph: icon('folder'), closeOnSelect: true, run: () => opts.onSave?.() });
     }
     if (density === 'phone') {
       rows.unshift(
         { label: t('Home'), glyph: icon('home'), run: () => root.querySelector<HTMLElement>('[data-back-pill]')?.click() },
+        ...(opts.onSave ? [{ label: t('Save to Projects'), glyph: icon('folder'), closeOnSelect: true, run: () => opts.onSave?.() }] : []),
         { label: t('Search'), glyph: icon('search'), run: () => searchBtn.click() },
         { label: t('File menu'), glyph: icon('menu'), closeOnSelect: true, run: () => opts.onFileMenu(moreBtn) },
       );

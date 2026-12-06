@@ -11887,5 +11887,11 @@
   "Select multiple layers": "Pilih berbilang lapisan",
   "Done selecting layers": "Selesai memilih lapisan",
   "Breakdown of used storage": "Pecahan storan digunakan",
-  "What uses this {size}": "Apa yang menggunakan {size} ini"
+  "What uses this {size}": "Apa yang menggunakan {size} ini",
+  "Set by your workspace.": "Ditetapkan oleh ruang kerja anda.",
+  "Search Lolly": "Cari dalam Lolly",
+  "Save to Projects": "Simpan ke Projek",
+  "Save to Projects…": "Simpan ke Projek…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Multi-edit berfungsi pada {min}–{max} sesi tersimpan. Dalam Projek, tekan dan tahan sesi untuk memilih, ketik lagi sesi lain, kemudian pilih “Edit bersama”.",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Multi-edit berfungsi pada {min}–{max} sesi tersimpan - diterima {count}. Dalam Projek, pilih sesi (Cmd/Ctrl-klik), kemudian pilih “Edit bersama”."
 }

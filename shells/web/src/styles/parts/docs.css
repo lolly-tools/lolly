@@ -110,6 +110,24 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .docs-content {
+    padding: calc(var(--chrome-top) + var(--chrome-h) + 1rem) 0 4.5rem;
+  }
+  .docs-content h1 {
+    font-size: calc(2.1rem * var(--a11y-fs, 1));
+    margin-bottom: 1.1rem;
+    padding-bottom: 1.1rem;
+  }
+}
+@media (max-height: 500px) {
+  .docs-content {
+    padding: calc(var(--chrome-top) + var(--chrome-h) + .75rem) 0 3.5rem;
+  }
+  .docs-content h1 {
+    font-size: calc(1.85rem * var(--a11y-fs, 1));
+    margin-bottom: .85rem;
+    padding-bottom: .85rem;
+  }
 }
 
 /* A pending / failed state - the reader renders chrome first, then swaps this out. */

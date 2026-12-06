@@ -232,7 +232,7 @@ export interface ExportDefaults {
 export interface ActionsApi {
   copy?: (fmtOverride?: string) => Promise<{ method: string } | undefined>;
   preview?: () => Promise<void>;
-  save?: (btn?: HTMLElement | null, opts?: { folderId?: string | null; device?: boolean }) => Promise<boolean>;
+  save?: (btn?: HTMLElement | null, opts?: { folderId?: string | null; device?: boolean; leaving?: boolean }) => Promise<boolean>;
   /** Where a quick save files an unfiled session: the project the last Save as… pick
    *  chose, or null to leave it where it is. Pass the result to `save` as `folderId`. */
   quickSaveFolder?: () => Promise<string | null>;
