@@ -16,7 +16,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, type Page, type Request } from 'playwright';
+import { chromium, type BrowserContext, type Page, type Request } from 'playwright';
 import { waitForExport } from '../packages/node-shell/src/export-wait.ts';
 import { waitForShellStartup } from '../packages/node-shell/src/shell-startup.ts';
 import { webGpuLaunchArgs } from '../packages/node-shell/src/webgpu-launch.ts';
@@ -57,8 +57,10 @@ export async function check(base: string, out: string): Promise<void> {
   };
   const browser = await chromium.launch({ headless: true, channel: process.env.LOLLY_BROWSER_CHANNEL || undefined, args: webGpuLaunchArgs('software') });
   let page: Page | undefined;
+  let context: BrowserContext | undefined;
   try {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', acceptDownloads: true });
+    context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', acceptDownloads: true });
+    await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
     await context.addInitScript(() => {
       for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack']) localStorage.setItem(key, '1');
     });
@@ -129,6 +131,7 @@ export async function check(base: string, out: string): Promise<void> {
       dialogs: [...document.querySelectorAll('dialog[open]')].map(dialog => ({ className: dialog.className, text: dialog.textContent?.slice(0, 500) })),
     })).catch(() => null);
     if (page) await page.screenshot({ path: path.join(out, 'failure.png'), fullPage: false }).catch(() => {});
+    await context?.tracing.stop({ path: path.join(out, 'trace.zip') }).catch(() => {});
     throw error;
   } finally {
     writeFileSync(path.join(out, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
