@@ -397,6 +397,10 @@
 }
 .history-btn:hover:not(:disabled) { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
 .history-btn:disabled { opacity: 0.3; cursor: default; }
+/* The assets shelf button: pressed while the shelf is open. The shelf is a desk
+   companion, so the button leaves with it on a phone. */
+.tool-assets-btn[aria-pressed="true"] { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+@media (max-width: 640px) { .tool-assets-btn { display: none; } }
 
 /* Lang-fab riding along in the same compact row - same trigger/popover as the
    regular .lang-fab, sized to match .history-btn instead of the 2.9em box. */

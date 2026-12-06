@@ -74,3 +74,27 @@ test('a phone, or a page with no host yet, keeps the picker sheet and the Assets
   assert.equal(isAssetsShelfOpen(), false);
   assetsShelfSeams.host = () => ({}) as HostV1;
 });
+
+test('a header button opens and closes the shelf and says which', async () => {
+  const { createAssetsShelfButton } = await import('./assets-shelf.ts');
+  mobile = false;
+  const button = createAssetsShelfButton({ className: 'history-btn tool-assets-btn' });
+  document.body.append(button);
+  assert.equal(button.getAttribute('aria-label'), 'Assets');
+  assert.equal(button.getAttribute('aria-pressed'), 'false');
+  button.click();
+  assert.equal(isAssetsShelfOpen(), true);
+  assert.equal(button.getAttribute('aria-pressed'), 'true');
+  // Closing the shelf from its own window is heard by the button too.
+  closeAssetsShelf();
+  assert.equal(button.getAttribute('aria-pressed'), 'false');
+  button.click();
+  button.click();
+  assert.equal(isAssetsShelfOpen(), false);
+  // A button that has left the page stops listening, so a later change leaves the button alone.
+  button.remove();
+  openAssetsShelf();
+  openAssetsShelf();
+  closeAssetsShelf();
+  assert.equal(button.getAttribute('aria-pressed'), 'false');
+});

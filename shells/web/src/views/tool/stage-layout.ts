@@ -37,6 +37,7 @@ import { createThemeToggle } from '../../components/theme-toggle.ts';
 import { createSoundToggle } from '../../components/sound-toggle.ts';
 import { createProfileControl } from '../../components/profile-menu.ts';
 import { createSearchFab } from '../../components/search-bar.ts';
+import { createAssetsShelfButton } from '../../components/assets-shelf.ts';
 import { addFallbackSlots } from '../../lib/fallback-slots.ts';
 import { mountScopedStyle, removeStyleWithMarkup } from '../../lib/scope-css.ts';
 import { holdUntilGone, releaseLeavingMarkup } from '../../lib/markup-leave.ts';
@@ -731,6 +732,11 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
     tview.history.refreshHistoryUI();
     if (!backRow.querySelector('[data-spotlight-open]')) {
       backRow.appendChild(createSearchFab({ className: 'undo-btn tool-search-btn' }));
+    }
+    // The assets shelf, for a tool with a slot the shelf can fill. Lolly Design has its
+    // own button in its top bar.
+    if (!backRow.querySelector('[data-assets-shelf]') && tview.runtime.getModel().some(input => input.control === 'asset-picker')) {
+      backRow.appendChild(createAssetsShelfButton({ className: 'history-btn tool-assets-btn' }));
     }
   }
 
