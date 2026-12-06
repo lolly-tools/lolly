@@ -256,6 +256,7 @@ export interface SocialCalendarCoordinatorDeps<R extends LensRowShape> {
   onStatusMessage(msg: string, isError?: boolean): void;
   pushScheduleToMobile(items: readonly CalendarScheduledItem[], announceResult: boolean): Promise<void>;
   renderRowForPublish?: (uid: string) => Promise<RenderedDeliverablePayload | null>;
+  renderEmptyStarters?: () => HTMLElement;
   requestRepaint(): void;
 }
 
@@ -707,11 +708,23 @@ export function createSocialCalendarCoordinator<R extends LensRowShape>(
     return tray;
   }
 
-  function renderAgendaSubView(container: HTMLElement, groups: readonly CalendarGroup[]): void {
+  function renderAgendaSubView(
+    container: HTMLElement,
+    groups: readonly CalendarGroup[],
+    isTotallyEmpty: boolean,
+  ): void {
     if (groups.length === 0) {
       const empty = doc.createElement('div');
       empty.className = 'pro-lens-empty';
-      empty.textContent = t('Add a schedule or date column, drag an unscheduled deliverable onto a date, or import a campaign plan to view calendar slots.');
+      const copy = doc.createElement('p');
+      copy.className = 'pro-lens-empty-copy';
+      copy.textContent = isTotallyEmpty
+        ? t('Start with a sample campaign, import a campaign plan, or connect a sheet to schedule calendar slots.')
+        : t('Add a schedule or date column, drag an unscheduled deliverable onto a date, or import a campaign plan to view calendar slots.');
+      empty.append(copy);
+      if (isTotallyEmpty && deps.renderEmptyStarters) {
+        empty.append(deps.renderEmptyStarters());
+      }
       container.append(empty);
       return;
     }
@@ -843,12 +856,21 @@ export function createSocialCalendarCoordinator<R extends LensRowShape>(
     container: HTMLElement,
     items: readonly CalendarScheduledItem[],
     unscheduled: readonly RowMetaSummary[],
+    isTotallyEmpty: boolean,
   ): void {
     const lanes = buildChannelSwimlanes(items, unscheduled);
     if (lanes.length === 0) {
       const empty = doc.createElement('div');
       empty.className = 'pro-lens-empty';
-      empty.textContent = t('No deliverables match the selected channel or status filters.');
+      const copy = doc.createElement('p');
+      copy.className = 'pro-lens-empty-copy';
+      copy.textContent = isTotallyEmpty
+        ? t('Start with a sample campaign, import a campaign plan, or connect a sheet to schedule calendar slots.')
+        : t('No deliverables match the selected channel or status filters.');
+      empty.append(copy);
+      if (isTotallyEmpty && deps.renderEmptyStarters) {
+        empty.append(deps.renderEmptyStarters());
+      }
       container.append(empty);
       return;
     }
@@ -1163,14 +1185,35 @@ export function createSocialCalendarCoordinator<R extends LensRowShape>(
     const workspace = doc.createElement('div');
     workspace.className = `pro-cal-workspace${selectedPair ? ' pro-cal-workspace--split' : ''}`;
 
+    const isTotallyEmpty = groups.length === 0 && allUnscheduled.length === 0;
     const mainCol = doc.createElement('div');
     mainCol.className = 'pro-cal-main';
     if (filteredUnscheduled.length > 0) mainCol.append(renderUnscheduledTray(filteredUnscheduled));
 
-    if (subView === 'agenda') renderAgendaSubView(mainCol, filteredGroups);
-    else if (subView === 'week') renderWeekSubView(mainCol, filteredScheduled);
-    else if (subView === 'month') renderMonthSubView(mainCol, filteredScheduled);
-    else renderChannelsSubView(mainCol, filteredScheduled, filteredUnscheduled);
+    if (subView === 'agenda') renderAgendaSubView(mainCol, filteredGroups, isTotallyEmpty);
+    else if (subView === 'week') {
+      if (isTotallyEmpty && deps.renderEmptyStarters) {
+        const empty = doc.createElement('div');
+        empty.className = 'pro-lens-empty';
+        const copy = doc.createElement('p');
+        copy.className = 'pro-lens-empty-copy';
+        copy.textContent = t('Start with a sample campaign, import a campaign plan, or connect a sheet to schedule calendar slots.');
+        empty.append(copy, deps.renderEmptyStarters());
+        mainCol.append(empty);
+      }
+      renderWeekSubView(mainCol, filteredScheduled);
+    } else if (subView === 'month') {
+      if (isTotallyEmpty && deps.renderEmptyStarters) {
+        const empty = doc.createElement('div');
+        empty.className = 'pro-lens-empty';
+        const copy = doc.createElement('p');
+        copy.className = 'pro-lens-empty-copy';
+        copy.textContent = t('Start with a sample campaign, import a campaign plan, or connect a sheet to schedule calendar slots.');
+        empty.append(copy, deps.renderEmptyStarters());
+        mainCol.append(empty);
+      }
+      renderMonthSubView(mainCol, filteredScheduled);
+    } else renderChannelsSubView(mainCol, filteredScheduled, filteredUnscheduled, isTotallyEmpty);
 
     workspace.append(mainCol);
     if (selectedPair) {

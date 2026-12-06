@@ -9,7 +9,9 @@ import { shareUrlState } from '../../lib/share-privacy.ts';
  * from renderActions() by scripts/split-closure.ts.
  */
 import { DEFAULT_CMYK_CONDITION, HDR_DEFAULTS, SEPARATING_FORMATS, VIDEO_CODEC_STRINGS, composeSong, frameFilterApplies, generatedSongSpec, selectFramePage } from '@lolly/engine';
+import { tokenRestoreRefsOf } from '../../../../../engine/src/inputs.ts';
 import { announce } from '../../a11y.js';
+import { navigateTo } from '../../nav.ts';
 import { CENTRE_LOW } from '../../bridge/audio-envelope.ts';
 import { _exportNotice, _setExportNoticeSink } from '../../bridge/export-notice.ts';
 import { linkHelpDescriptions, wireHelpTips } from '../../components/help-tip.js';
@@ -1816,6 +1818,9 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
   el.querySelector<HTMLButtonElement>('[data-action="add-sticker"]')?.addEventListener('click', function () {
     void runMobileSurfaceAction(this, 'sticker');
   });
+  el.querySelector<HTMLButtonElement>('[data-action="open-in-batch"]')?.addEventListener('click', () => {
+    navigateTo(stashToolBatchSeed(ta));
+  });
 
   // Cloud send destinations (the send-target seam). The card list is rebuilt
   // per format; ONE delegated click handler on the container survives the
@@ -1827,6 +1832,78 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
   // a capability most exports never touch. The open state lives in the closure so
   // a format change (which rebuilds the card) doesn't slam it shut mid-use.
   ta.sendOpen = false;
+}
+
+const BATCH_SEED_KEY = 'lolly:batch-seed-v1';
+const BATCH_SEED_CAP_BYTES = 64 * 1024;
+
+export function stashToolBatchSeed(
+  ta: Pick<ActionsCtx, 'el' | 'manifest' | 'runtime' | 'formatEl' | 'filenameInputEl'>,
+  storage?: Pick<Storage, 'setItem'> | null,
+): string {
+  const model = ta.runtime.getModel();
+  const entries: Array<{ key: string; val: unknown; bytes: number }> = [];
+  const enc = new TextEncoder();
+  const pushField = (key: string, val: unknown): void => {
+    if (val === undefined || typeof val === 'function') return;
+    if (typeof Blob !== 'undefined' && val instanceof Blob) return;
+    try {
+      const ser = JSON.stringify(val);
+      if (ser === undefined) return;
+      const bytes = enc.encode(ser).byteLength;
+      if (bytes <= BATCH_SEED_CAP_BYTES) entries.push({ key, val, bytes });
+    } catch {
+      /* skip non-JSON values */
+    }
+  };
+  for (const item of model) pushField(item.id, item.value);
+  if (ta.runtime.tokenSelection) pushField('__tokenSelection', ta.runtime.tokenSelection);
+  const links = tokenRestoreRefsOf(model);
+  if (Object.keys(links).length > 0) pushField('__tokenLinks', links);
+
+  const values: Record<string, unknown> = {};
+  for (const e of entries) values[e.key] = e.val;
+
+  const fmt = ta.formatEl?.value?.trim() || undefined;
+  const filename = ta.filenameInputEl?.value?.trim() || undefined;
+  const rawW = parseFloat(ta.el?.querySelector<HTMLInputElement>('[data-action="export-width"]')?.value ?? '');
+  const rawH = parseFloat(ta.el?.querySelector<HTMLInputElement>('[data-action="export-height"]')?.value ?? '');
+  const unit = ta.el?.querySelector<HTMLSelectElement>('[data-action="export-unit"]')?.value || undefined;
+  const rawDpi = parseInt(ta.el?.querySelector<HTMLInputElement>('[data-action="export-dpi"]')?.value ?? '', 10);
+
+  const buildJson = (): string =>
+    JSON.stringify({
+      schema: 'lolly/batch-seed-v1',
+      toolId: ta.manifest.id,
+      values,
+      ...(fmt ? { format: fmt } : {}),
+      ...(filename ? { filename } : {}),
+      ...(Number.isFinite(rawW) && rawW > 0 ? { width: rawW } : {}),
+      ...(Number.isFinite(rawH) && rawH > 0 ? { height: rawH } : {}),
+      ...(unit ? { unit } : {}),
+      ...(Number.isFinite(rawDpi) && rawDpi > 0 ? { dpi: rawDpi } : {}),
+      createdAt: Date.now(),
+    });
+
+  const bySizeDesc = [...entries].sort((a, b) => b.bytes - a.bytes);
+  let json = buildJson();
+  for (const candidate of bySizeDesc) {
+    if (enc.encode(json).byteLength <= BATCH_SEED_CAP_BYTES) break;
+    delete values[candidate.key];
+    json = buildJson();
+  }
+
+  if (enc.encode(json).byteLength <= BATCH_SEED_CAP_BYTES) {
+    try {
+      const target = storage !== undefined
+        ? storage
+        : (typeof globalThis.sessionStorage !== 'undefined' ? globalThis.sessionStorage : null);
+      target?.setItem(BATCH_SEED_KEY, json);
+    } catch {
+      /* quota or restricted storage - fall back to tool-only URL seed */
+    }
+  }
+  return `#/pro?tool=${encodeURIComponent(ta.manifest.id)}&seed=1`;
 }
 
 export function wiringOps(ta: ActionsCtx) {

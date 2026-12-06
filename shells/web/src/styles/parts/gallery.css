@@ -402,6 +402,10 @@ footer.gallery-footer .gallery-footer-views { display: none; }
   .gallery-footer-views .view-toggle-pill {
     border-radius: var(--ui-radius-pill);
   }
+  :root:not([data-theme="dark"]):not([data-theme="brand"]) .gallery-footer-views .view-toggle-pill,
+  :root:not([data-theme="dark"]):not([data-theme="brand"]) .gallery-footer-views:not([data-pill-ready]) .view-toggle-opt.is-active {
+    background: linear-gradient(180deg, hsl(var(--accent) / 0.07), hsl(var(--accent) / 0.07)), var(--ui-liquid-glass-lens);
+  }
   .gallery-footer-views .view-toggle-opt {
     flex: 1 1 0;
     min-width: 0;
@@ -427,6 +431,8 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     font-size: var(--fs-2xs);
     font-weight: 600;
     line-height: 1.15;
+    opacity: 1;
+    transition: opacity var(--ui-motion-fast, var(--ui-motion-press));
   }
 
   .gallery-footer .gallery-search-wrap {
@@ -474,6 +480,7 @@ footer.gallery-footer .gallery-footer-views { display: none; }
   }
   .gallery-footer.is-search-open .gallery-footer-views .view-toggle-label,
   .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-footer-views .view-toggle-label {
+    opacity: 0;
     display: none;
   }
   .gallery-footer.is-search-open .gallery-footer-views .view-toggle-opt,
@@ -519,13 +526,20 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     min-width: 38px;
   }
 }
+.view-seg-label {
+  transition: opacity var(--ui-motion-fast, var(--ui-motion-press));
+}
 @media (prefers-reduced-motion: reduce) {
   .gallery-footer .gallery-search-wrap,
   .gallery-footer .gallery-search-icon,
+  .gallery-footer-views .view-toggle-label,
+  .view-seg-label,
   .gtile-cap .tool-card-icon:not(.tool-card-icon--fallback) { transition: none; }
 }
 html[data-a11y-motion="reduce"] .gallery-footer .gallery-search-wrap,
 html[data-a11y-motion="reduce"] .gallery-footer .gallery-search-icon,
+html[data-a11y-motion="reduce"] .gallery-footer-views .view-toggle-label,
+html[data-a11y-motion="reduce"] .view-seg-label,
 html[data-a11y-motion="reduce"] .gtile-cap .tool-card-icon:not(.tool-card-icon--fallback) { transition: none; }
 
 /* Empty state: every tool category is hidden (or there are none). */
