@@ -32,6 +32,27 @@
     -webkit-backdrop-filter: blur(14px);
   }
 
+  /* A floating window resizes from all four sides and corners (lib/panel-grips.ts).
+     The frame must not clip to do that: a clipped box drops pointer hits outside
+     its rounded corners, which is exactly where a corner grip is aimed. The head
+     and the body carry the rounding, and the body clips its own content. */
+  .docs-win.is-floating,
+  .dock-win.is-floating {
+    overflow: visible;
+  }
+
+  .docs-win.is-floating > :is(.docs-win-head, .dock-win-head) {
+    border-radius: calc(var(--ui-radius-panel) - 1px) calc(var(--ui-radius-panel) - 1px) 0 0;
+  }
+
+  .docs-win.is-floating > :is(.docs-win-body, .dock-win-body),
+  .dock-win.is-floating > .dock-win-body {
+    border-radius: 0 0 calc(var(--ui-radius-panel) - 1px) calc(var(--ui-radius-panel) - 1px);
+  }
+
+  /* The grips' own rules for these windows are in lib/panel-grips.css, in the layer
+     the grips are declared in. */
+
   /* When docked inside edge-dock, edge-dock owns outer geometry, border, and resize. */
   .edge-dock-slot > .docs-win,
   .edge-dock-slot > .dock-win {
