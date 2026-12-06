@@ -397,7 +397,7 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     background: var(--ui-liquid-glass-bg);
     -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
     backdrop-filter: var(--ui-liquid-glass-blur);
-    box-shadow: var(--ui-liquid-glass-shadow);
+    box-shadow: var(--ui-effect-liquid-glass);
   }
   .gallery-footer-views .view-toggle-pill {
     border-radius: var(--ui-radius-pill);
@@ -448,7 +448,7 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     background: var(--ui-liquid-glass-bg);
     -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
     backdrop-filter: var(--ui-liquid-glass-blur);
-    box-shadow: var(--ui-liquid-glass-shadow);
+    box-shadow: var(--ui-effect-liquid-glass);
     color: transparent;
     caret-color: transparent;
     cursor: pointer;
@@ -495,7 +495,7 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     background: var(--ui-liquid-glass-lens);
     -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
     backdrop-filter: var(--ui-liquid-glass-blur);
-    box-shadow: var(--ui-liquid-glass-shadow);
+    box-shadow: var(--ui-effect-liquid-glass);
     color: hsl(var(--foreground));
     caret-color: auto;
     cursor: text;
@@ -1650,7 +1650,7 @@ html[data-a11y-previews="hidden"] .tool-masonry:is([data-browse-layout="card"],[
   background: var(--ui-liquid-glass-icon-bg);
   -webkit-backdrop-filter: var(--ui-liquid-glass-icon-blur);
   backdrop-filter: var(--ui-liquid-glass-icon-blur);
-  box-shadow: var(--ui-liquid-glass-icon-shadow);
+  box-shadow: var(--ui-effect-liquid-glass-icon);
   transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
 }
 .gtile-cap .tool-card-icon svg {

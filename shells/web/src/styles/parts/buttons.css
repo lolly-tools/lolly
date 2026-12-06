@@ -257,7 +257,7 @@
   -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
   backdrop-filter: var(--ui-liquid-glass-blur);
   background: var(--ui-liquid-glass-bg);
-  box-shadow: var(--ui-liquid-glass-icon-shadow);
+  box-shadow: var(--ui-effect-liquid-glass-icon);
   text-shadow: 0 1px hsl(var(--secondary) / .5);
   color: inherit;   /* the parent's colour, not .btn's or the browser's button or link colour */
   transition: background var(--ui-motion-feedback), box-shadow var(--ui-motion-feedback);

@@ -67,7 +67,7 @@
   background: var(--ui-liquid-glass-bg);
   -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
   backdrop-filter: var(--ui-liquid-glass-blur);
-  box-shadow: var(--ui-liquid-glass-shadow);
+  box-shadow: var(--ui-effect-liquid-glass);
 }
 .view-toggle-pill {
   position: absolute;
@@ -75,7 +75,7 @@
   top: 0;
   border-radius: calc(var(--ui-radius-control) * 1.5);
   background: var(--ui-liquid-glass-lens);
-  box-shadow: var(--ui-liquid-glass-lens-shadow);
+  box-shadow: var(--ui-effect-liquid-glass-lens, var(--ui-elevation-control));
   pointer-events: none;
   opacity: 0;
   z-index: 0;
@@ -118,7 +118,7 @@
 .view-toggle-opt:hover { color: var(--ui-color-text-accent); }
 
 .view-toggle-opt.is-active {
-  background: var(--ui-liquid-glass-lens); color: var(--ui-color-text-default); box-shadow: var(--ui-liquid-glass-lens-shadow);
+  background: var(--ui-liquid-glass-lens); color: var(--ui-color-text-default); box-shadow: var(--ui-effect-liquid-glass-lens, var(--ui-elevation-control));
 }
 .view-toggle[data-pill-ready] .view-toggle-opt.is-active {
   background: transparent;
@@ -145,7 +145,7 @@
   background: var(--ui-liquid-glass-bg);
   backdrop-filter: var(--ui-liquid-glass-blur);
   -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
-  box-shadow: var(--ui-liquid-glass-shadow);
+  box-shadow: var(--ui-effect-liquid-glass);
 }
 .jelly-nav-wrap[hidden] { display: none; }
 .jelly-nav-wrap .view-toggle-seg {

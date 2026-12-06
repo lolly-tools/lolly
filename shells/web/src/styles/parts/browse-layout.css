@@ -164,7 +164,7 @@
   background: var(--ui-liquid-glass-icon-bg);
   -webkit-backdrop-filter: var(--ui-liquid-glass-icon-blur);
   backdrop-filter: var(--ui-liquid-glass-icon-blur);
-  box-shadow: var(--ui-liquid-glass-icon-shadow);
+  box-shadow: var(--ui-effect-liquid-glass-icon);
 }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-cap > .tool-card-icon svg { width: 50%; height: 50%; stroke-width: 1.45; opacity: .88; }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile:hover .gtile-cap > .tool-card-icon { transform: none; }

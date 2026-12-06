@@ -32,9 +32,9 @@ const REQUIRED_TOKENS = [
   '--ui-liquid-glass-icon-bg',
   '--ui-liquid-glass-blur',
   '--ui-liquid-glass-icon-blur',
-  '--ui-liquid-glass-shadow',
-  '--ui-liquid-glass-lens-shadow',
-  '--ui-liquid-glass-icon-shadow',
+  '--ui-effect-liquid-glass',
+  '--ui-effect-liquid-glass-lens',
+  '--ui-effect-liquid-glass-icon',
 ] as const;
 
 test('tokens.css declares Liquid Glass tokens and accessibility/depth fallbacks', () => {
