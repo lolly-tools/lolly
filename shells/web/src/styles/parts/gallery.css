@@ -1847,7 +1847,7 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   .gallery:not(.has-featured) .yours-shelf { margin-top: calc(4.4rem + var(--safe-top)); }
 }
 
-/* Concise single-sentence Utilities lead (plan 397 M7). */
+/* Concise single-sentence Utilities lead (plan 397 M7) and first-minute starter card (M6). */
 .utilities-lead {
   margin: var(--sp-5) var(--sp-7) 0;
   font-size: var(--fs-md);
@@ -1859,6 +1859,52 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   .gallery:not(.has-featured) .utilities-lead { margin-top: calc(4.4rem + var(--safe-top)); }
 }
 .gallery:not(.has-featured) .utilities-lead ~ .tool-masonry { padding-top: var(--sp-5); }
+
+.first-minute-card {
+  margin: var(--sp-6) calc(var(--sp-7) + var(--safe-right)) 0 calc(var(--sp-7) + var(--safe-left));
+}
+.first-minute-card[hidden] { display: none; }
+.gallery:not(.has-featured) .first-minute-card { margin-top: 6.4rem; }
+@media (max-width: 640px) {
+  .gallery:not(.has-featured) .first-minute-card { margin-top: calc(4.4rem + var(--safe-top)); }
+}
+.gallery:not(.has-featured) .first-minute-card:not([hidden]) ~ .tool-masonry { padding-top: var(--sp-6); }
+.first-minute-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  max-width: 100%;
+  padding: var(--sp-4) var(--sp-6);
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: var(--shadow-1);
+  text-decoration: none;
+  transition: background var(--ui-motion-feedback);
+}
+.first-minute-link:hover,
+.first-minute-link:focus-visible {
+  background: hsl(var(--muted) / 0.55);
+}
+.first-minute-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.first-minute-title {
+  font-size: var(--fs-md);
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.first-minute-sub {
+  font-size: var(--fs-sm);
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .gtile-sub {
   font-size: var(--fs-sm);

@@ -101,39 +101,23 @@ export function resolveFirstMinutePiece(args: ResolveFirstMinuteArgs): FirstMinu
   };
 }
 
-export function firstMinuteCardMarkup(piece: FirstMinutePiece, darkTheme: boolean): string {
+export function firstMinuteCardMarkup(piece: FirstMinutePiece, _darkTheme = false): string {
   if (!safeHref(piece.href)) return '';
   const href = escapeHtml(piece.href);
-  const looks = galleryExampleLooks(piece.tool, darkTheme);
-  const hasPreview = looks.length > 0;
   const iconMarkup = piece.tool.icon
     ? `<span class="tool-card-icon" aria-hidden="true">${piece.tool.icon}</span>`
     : '';
-  const visual = hasPreview
-    ? `<div class="gcar" data-tool="${escapeHtml(piece.tool.id)}">
-         <ol class="gcar-track">
-           <li class="gcar-slide gcar-slide--ex" data-ex-index="${piece.exampleIndex}" data-look-pending>
-             <a class="gcar-open" href="${href}" tabindex="-1" aria-hidden="true">
-               <img class="gcar-img" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
-             </a>
-           </li>
-         </ol>
-       </div>`
-    : `<a class="gtile-tile gtile-tile--iconled" href="${href}" tabindex="-1" aria-hidden="true">${piece.tool.icon ? `<span class="gtile-tile-icon" aria-hidden="true">${piece.tool.icon}</span>` : ''}</a>`;
 
   return `
-    <article class="gtile gtile--first-minute${hasPreview ? ' gtile--has-preview' : ''}" data-first-minute="${escapeHtml(piece.tool.id)}">
-      ${visual}
-      <div class="gtile-body gtile-body--link">
-        <div class="gtile-cap">
-          ${iconMarkup}
-          <span class="gtile-meta">
-            <a class="gtile-name" href="${href}">${escapeHtml(piece.title)}</a>
-            <span class="gtile-sub">${escapeHtml(t('Swap the mark, change the words, export.'))}</span>
-          </span>
-        </div>
-      </div>
-    </article>`;
+    <aside class="first-minute-card" data-first-minute="${escapeHtml(piece.tool.id)}">
+      <a class="first-minute-link" href="${href}">
+        ${iconMarkup}
+        <span class="first-minute-meta">
+          <span class="first-minute-title">${escapeHtml(piece.title)}</span>
+          <span class="first-minute-sub">${escapeHtml(t('Swap the mark, change the words, export.'))}</span>
+        </span>
+      </a>
+    </aside>`;
 }
 
 export function renderFirstMinuteMarkup(args: ResolveFirstMinuteArgs): string {
@@ -141,10 +125,9 @@ export function renderFirstMinuteMarkup(args: ResolveFirstMinuteArgs): string {
   return piece ? firstMinuteCardMarkup(piece, args.darkTheme) : '';
 }
 
-export function syncFirstMinuteVisibility(masonry: ParentNode, hide: boolean): number {
-  const el = masonry.querySelector<HTMLElement>('[data-first-minute]');
-  if (!el) return 0;
-  el.classList.toggle('is-filtered', hide);
-  return hide ? 0 : 1;
+export function syncFirstMinuteVisibility(root: ParentNode, hide: boolean): void {
+  const el = root.querySelector<HTMLElement>('[data-first-minute]');
+  if (!el) return;
+  el.hidden = hide;
 }
 

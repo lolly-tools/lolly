@@ -919,6 +919,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       ${visibleCats.length === 0 ? galleryEmptyHtml(index.tools.length === 0) : `
         <div class="featured-mount"></div>
         ${opts.only === 'utility' ? `<p class="utilities-lead">${escape(t('Quick file and brand actions on your device, ready to save to Assets.'))}</p>` : ''}
+        ${renderFirstMinuteMarkup({ only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length, tools: index.tools.filter(t => !hidden.has(t.category)), hiddenTools, capabilities: host.capabilities, darkTheme: currentTheme() !== 'light', gtpl })}
         ${homeShelvesHtml(opts.only, [[...new Set(sortedSaved.filter(e => !isBatchSlot(e.slot)).map(e => e.toolId))], favourites, toolById, hiddenTools])}
         <p class="gallery-search-status visually-hidden" role="status" aria-live="polite"></p>
         <div class="tool-masonry${opts.only === 'utility' ? ' tool-masonry--utility' : ''}"${cardSizeAttr(cardSize)}${layoutAttr(browseLayout)}${densityAttr(browseDensity)}></div>
@@ -1505,7 +1506,6 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     // sort pass below (which re-appends tool tiles in order) leaves them in place
     // at the front rather than shuffling them among the tools.
     const viewCards = opts.only === 'utility' ? utilityViews(speechOk).map(v => viewCardMarkup(v)).join('') : '';
-    const firstMinuteHtml = renderFirstMinuteMarkup({ only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length, tools: allTools, hiddenTools, capabilities: host.capabilities, darkTheme: theme.dark, gtpl });
     // Which tiles get eager, high-priority art. Sorted the way applyView() is about to
     // reorder the live nodes - `allTools`' own order is NOT the on-screen order, so
     // taking the first N of it would hand the priority hint to tiles further down the
@@ -1517,7 +1517,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       [...allTools].sort(sortCompare).filter(t => !hiddenTools.has(t.id))
         .slice(0, featuredHandle ? EAGER_TILES_WITH_HERO : EAGER_TILES).map(t => t.id),
     );
-    masonry.innerHTML = firstMinuteHtml + viewCards + allTools
+    masonry.innerHTML = viewCards + allTools
       .map(t => cardMarkup(t, latestByTool(t.id), host.capabilities, theme.dark, opts.only === 'utility', eagerIds.has(t.id), templateChip(gtpl, t)))
       .join('');
     syncDescriptions(masonry, browseLayout);
@@ -1609,7 +1609,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     if (opts.only === 'utility') {
       shown += syncUtilityViewCards(masonry, utilityViews(speechOk), { query, queryTokens, activeCat, favCat: FAV_CAT, favourites, hiddenTools, showHiddenTools, viewFavKey });
     }
-    shown += syncFirstMinuteVisibility(masonry, Boolean(query.trim()) || activeCat !== 'all' || sortKey !== 'recent' || sortDir !== 'desc');
+    syncFirstMinuteVisibility(viewEl, browseLayout !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || sortKey !== 'recent' || sortDir !== 'desc');
     // The Show-hidden box: last in the grid, only while this view's scope has hidden
     // tiles, label flipping with the reveal. Plain text (see its creation above).
     const nHidden = hiddenInScope();
@@ -1707,7 +1707,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
   if (filterPop) wireCardSize(filterPop, cardSizeView, step => applyCardSize(viewEl.querySelector('.tool-masonry'), step));
   if (filterPop) {
-    wireLayoutControl(viewEl.querySelector<HTMLElement>('.gallery')!, { view: cardSizeView, current: browseLayout, onChange: (mode) => { browseLayout = mode; applyLayout(masonry, mode); refreshFeatured(); } });
+    wireLayoutControl(viewEl.querySelector<HTMLElement>('.gallery')!, { view: cardSizeView, current: browseLayout, onChange: (mode) => { browseLayout = mode; applyLayout(masonry, mode); refreshFeatured(); syncFirstMinuteVisibility(viewEl, mode !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || sortKey !== 'recent' || sortDir !== 'desc'); } });
     wireDensityControl(filterPop, { view: cardSizeView, current: browseDensity, onChange: (density) => applyDensity(masonry, density) });
   }
 
