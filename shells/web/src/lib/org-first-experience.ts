@@ -6,12 +6,8 @@
  */
 import { getInstanceBase } from './instance.ts';
 import type { DefaultView } from './default-view.ts';
-import type { Theme } from '../theme.ts';
-
-export interface OrgThemePolicy {
-  mode: 'user' | 'default' | 'locked';
-  value?: Theme;
-}
+import { isThemeLockedByOrg, setOrgThemePolicy, type OrgThemePolicy } from './org-theme-policy.ts';
+export { isThemeLockedByOrg, orgThemePolicy, USER_THEME_SET_KEY, type OrgThemePolicy } from './org-theme-policy.ts';
 
 export interface OrgDefaultViewPolicy {
   mode: 'user' | 'default' | 'locked';
@@ -44,8 +40,6 @@ export interface OrgFirstExperience {
   welcome?: OrgWelcomePolicy;
 }
 
-export const USER_THEME_SET_KEY = 'lolly-user-theme-set';
-
 let active: OrgFirstExperience | null = null;
 const listeners = new Set<() => void>();
 
@@ -53,6 +47,7 @@ export function setOrgFirstExperience(next: OrgFirstExperience | null | undefine
   const normalized = next && typeof next === 'object' ? next : null;
   const changed = JSON.stringify(active) !== JSON.stringify(normalized);
   active = normalized;
+  setOrgThemePolicy(active?.theme);
   if (typeof document !== 'undefined') {
     document.documentElement.toggleAttribute('data-org-theme-locked', isThemeLockedByOrg());
   }
@@ -68,18 +63,6 @@ export function getOrgFirstExperience(): OrgFirstExperience | null {
 export function onOrgFirstExperienceChange(fn: () => void): () => void {
   listeners.add(fn);
   return () => { listeners.delete(fn); };
-}
-
-export function orgThemePolicy(): OrgThemePolicy {
-  const t = active?.theme;
-  if (t && (t.mode === 'default' || t.mode === 'locked') && (t.value === 'light' || t.value === 'dark' || t.value === 'brand')) {
-    return { mode: t.mode, value: t.value };
-  }
-  return { mode: 'user' };
-}
-
-export function isThemeLockedByOrg(): boolean {
-  return orgThemePolicy().mode === 'locked';
 }
 
 export function orgDefaultViewPolicy(): OrgDefaultViewPolicy {
@@ -204,6 +187,7 @@ export function resolveFirstRunUtilityEntries<T extends { id: string; category?:
 
 export function _resetOrgFirstExperienceForTests(): void {
   active = null;
+  setOrgThemePolicy(undefined);
   listeners.clear();
   if (typeof document !== 'undefined') {
     document.documentElement.removeAttribute('data-org-theme-locked');
