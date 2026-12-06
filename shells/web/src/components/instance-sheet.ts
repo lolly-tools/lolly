@@ -39,6 +39,7 @@ import { extractWorkspaceInviteInput, probeConnection, isAccountInstance, worksp
 import { wireDeviceCodeSignIn } from '../org/device-sign-in.ts';
 import { jsonBody, safeFetch } from '../lib/instance-json.ts';
 import { exportBackup, importBackup, MAX_RESTORE_TOTAL_BYTES } from '../data-transfer.ts';
+import { getHostRef } from '../lib/host-ref.ts';
 import { backupImportLine } from '../lib/backup-summary.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 
@@ -453,18 +454,11 @@ async function exportLocalBackup(own: Partial<CompanionHost>, host: Pick<HostV1,
     },
     storage: localStorage,
   });
-  if (full.export?.download) {
-    await full.export.download(blob, filename);
-  } else {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const downloader = full.export?.download ?? getHostRef()?.export?.download;
+  if (!downloader) {
+    return tRaw('Open Settings to export a backup from this browser.');
   }
+  await downloader(blob, filename);
   return tRaw('Saved {file} ({n} sessions). Import that zip after signing in.', { file: filename, n: summary.sessions });
 }
 
