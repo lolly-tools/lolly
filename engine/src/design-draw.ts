@@ -42,6 +42,7 @@ import { gradientSpecStops, parseGradientSpec } from './gradient-spec.ts';
 import { parsePenpotColor } from './draw-color.ts';
 import * as pmath from './geom/portable-math.ts';
 import { designStrokeAlign, designStrokeHasSides, designStrokeSides, designStrokeSidesApply, strokeRing, strokeSidesEqual, type DesignCornerRadii } from './design-stroke.ts';
+import { lowerChartToDrawOps } from './design-chart-draw.ts';
 
 export const DESIGN_DRAW_VERSION = 0;
 
@@ -608,6 +609,8 @@ export interface DesignDrawCompileOpts {
   resolveColor?: (css: string) => string | null;
   /** The brand's font families by slot, for the text measure (Design's own faces when absent). */
   fonts?: TextMeasureFontsV1;
+  /** Authored chart payload records (`values.charts`), keyed by `chartId`. */
+  charts?: Readonly<Record<string, unknown>>;
   /**
    * Design semantics: the still's instant, in seconds. A timed row (on the sequence lane,
    * or with a start) that the sequence clock does not show at that instant is left out, as
@@ -975,6 +978,25 @@ export function compileDesignDraw(rows: readonly DesignBoxRowV1[], size: { width
     if (design && (kind === 'audio' || kind === 'camera')) continue;
     if (when === 'moving') page.findings.push({ id: rowStr(row, 'id'), feature: 'timed-transition' });
     if (design && kind === 'path' && (rowStr(row, 'bindStart') || rowStr(row, 'bindEnd'))) { page.findings.push({ id: rowStr(row, 'id'), feature: 'bound-path' }); continue; }
+    if (kind === 'chart') {
+      const containerOp = compileDesignRow(row, offset, { ...opts, byId });
+      if (containerOp.op === 'shape' && (containerOp.fills.length > 0 || containerOp.stroke || containerOp.picture || containerOp.words)) {
+        page.ops.push(containerOp);
+      }
+      const chartId = rowStr(row, 'chartId').trim();
+      const rawChart = chartId && opts.charts ? opts.charts[chartId] : undefined;
+      if (rawChart) {
+        const chartOps = lowerChartToDrawOps(rawChart, containerOp.box, {
+          idPrefix: rowStr(row, 'id') || chartId,
+          fonts: opts.fonts,
+          ...(opts.colors === 'resolved' && opts.resolveColor ? { resolveColor: opts.resolveColor } : {}),
+          opacity: containerOp.opacity,
+        });
+        page.ops.push(...chartOps);
+      }
+      for (const feature of designDrawFindings(row, opts)) page.findings.push({ id: rowStr(row, 'id'), feature });
+      continue;
+    }
     page.ops.push(compileDesignRow(row, offset, { ...opts, byId }));
     for (const feature of designDrawFindings(row, opts)) page.findings.push({ id: rowStr(row, 'id'), feature });
   }

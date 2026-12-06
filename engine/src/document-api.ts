@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Stable, transport-neutral document/compiler verbs. */
 import { designOpacityFractionMessage } from '@lolly-tools/core/design-v1';
+import type { TypedPayloadRecordV1 } from '@lolly-tools/core/outcome-v1';
 import type { HostV1 } from './bridge/host-v1.ts';
 import type { InputModelItem, InputSpec, InputValue } from './inputs.ts';
 import { modelToValues, resolveSelectOptionValue } from './inputs.ts';
@@ -8,7 +9,8 @@ import { inputSchema } from './input-schema.ts';
 import type { LoadedTool, ToolManifest } from './loader.ts';
 import { createRuntime } from './runtime.ts';
 import { validateManifest, type ValidationIssue } from './validate.ts';
-import { parseUrlState } from './url-mode.ts';
+import { parseUrlState, RESERVED } from './url-mode.ts';
+import { expandQuerySync, hasEncryptedState, hasPackedState, PACK_PARAM, unpackTokenSync } from './url-pack.ts';
 import { parseDimension, toPixels } from './units.ts';
 import { storeZip } from './zip.ts';
 import { stripMetadata } from './strip-metadata.ts';
@@ -76,6 +78,7 @@ function validateInputValue(input: InputSpec, value: unknown, path: string, erro
   // a random empty value on an ordinary number remains an error.
   if (value === '' && input.default === '' && (input.type === 'number' || input.type === 'boolean')) return;
   const object = Boolean(value && typeof value === 'object' && !Array.isArray(value));
+  if (input.type === 'longtext' && input.default && typeof input.default === 'object' && !Array.isArray(input.default) && (object || typeof value === 'string')) return;
   const expected = input.type === 'number' ? 'number' : input.type === 'boolean' ? 'boolean' : input.type === 'blocks' ? 'array' : input.type === 'table' || input.type === 'vector' ? 'object' : input.type === 'asset' ? 'asset' : input.type === 'file' ? 'file' : input.type === 'color' ? 'color' : 'string';
   const matches = expected === 'array' ? Array.isArray(value)
     : input.type === 'select' ? ['string', 'number', 'boolean'].includes(typeof value)
@@ -167,6 +170,338 @@ function semanticJson(value: unknown): string {
   return `{${Object.keys(record).sort().filter((key) => record[key] !== undefined).map((key) => `${JSON.stringify(key)}:${semanticJson(record[key])}`).join(',')}}`;
 }
 function diffRecords(a: Record<string, unknown>, b: Record<string, unknown>): ChangeSet { const ak = new Set(Object.keys(a)); const bk = new Set(Object.keys(b)); return { added: [...bk].filter((k) => !ak.has(k)).sort(), removed: [...ak].filter((k) => !bk.has(k)).sort(), changed: [...ak].filter((k) => bk.has(k) && semanticJson(a[k]) !== semanticJson(b[k])).sort() }; }
+
+export type DocumentSourceInput =
+  | string
+  | CompiledDocument
+  | {
+      kind?: 'url';
+      url: string;
+      manifest?: ToolManifest;
+      payloads?: Readonly<Record<string, TypedPayloadRecordV1>>;
+    }
+  | {
+      kind?: 'values' | 'session';
+      values?: Readonly<Record<string, unknown>>;
+      manifest?: ToolManifest;
+      payloads?: Readonly<Record<string, TypedPayloadRecordV1>>;
+      [key: string]: unknown;
+    };
+
+export interface BlockRowFieldDiff {
+  id: string;
+  fields: ChangeSet;
+}
+
+export interface BlocksSourceDiff {
+  added: string[];
+  removed: string[];
+  changed: BlockRowFieldDiff[];
+  reordered: string[];
+}
+
+export interface DocumentSourceDiff {
+  equality: 'identical-bytes' | 'equivalent-content' | 'different' | 'undetermined';
+  inputs: ChangeSet;
+  blocks: Record<string, BlocksSourceDiff>;
+  payloads: ChangeSet;
+  limitations: string[];
+}
+
+interface ExtractedSource {
+  values: Record<string, unknown>;
+  blocksKeys: Set<string>;
+  payloads: Record<string, TypedPayloadRecordV1>;
+  undetermined: boolean;
+  limitations: string[];
+}
+
+const SOURCE_WRAPPER_KEYS = new Set(['kind', 'url', 'values', 'manifest', 'payloads']);
+
+function isPlainRecord(v: unknown): v is Record<string, unknown> {
+  return Boolean(v && typeof v === 'object' && !Array.isArray(v));
+}
+
+function isCompiledDoc(v: unknown): v is CompiledDocument {
+  return isPlainRecord(v) && typeof v.toolId === 'string' && Array.isArray(v.model) && typeof v.hydrated === 'string';
+}
+
+function extractPayloadsMap(
+  explicitPayloads: Readonly<Record<string, TypedPayloadRecordV1>> | undefined,
+  rawCharts: unknown,
+): Record<string, TypedPayloadRecordV1> {
+  const out: Record<string, TypedPayloadRecordV1> = {};
+  if (isPlainRecord(explicitPayloads)) {
+    for (const [id, rec] of Object.entries(explicitPayloads)) {
+      if (isPlainRecord(rec)) out[id] = rec as unknown as TypedPayloadRecordV1;
+    }
+  }
+  let chartsObj: Record<string, unknown> | null = null;
+  if (typeof rawCharts === 'string' && rawCharts.trim().startsWith('{')) {
+    try {
+      const parsed = JSON.parse(rawCharts);
+      if (isPlainRecord(parsed)) chartsObj = parsed;
+    } catch {
+      chartsObj = null;
+    }
+  } else if (isPlainRecord(rawCharts)) {
+    chartsObj = rawCharts;
+  }
+  if (chartsObj) {
+    for (const [id, entry] of Object.entries(chartsObj)) {
+      if (!isPlainRecord(entry)) continue;
+      if (typeof entry.id === 'string' && typeof entry.kind === 'string' && typeof entry.schemaVersion === 'number' && 'value' in entry) {
+        out[id] = entry as unknown as TypedPayloadRecordV1;
+      } else {
+        out[id] = { id, kind: 'chart', schemaVersion: 1, value: entry };
+      }
+    }
+  }
+  return out;
+}
+
+function queryPartOfUrl(url: string): string {
+  const withoutHash = url.replace(/#.*$/, '');
+  const qIndex = withoutHash.indexOf('?');
+  return qIndex >= 0 ? withoutHash.slice(qIndex + 1) : withoutHash.replace(/^\?/, '');
+}
+
+function extractDocumentSource(input: DocumentSourceInput, fallbackManifest?: ToolManifest): ExtractedSource {
+  const limitations: string[] = [];
+  if (typeof input === 'string' || (isPlainRecord(input) && typeof input.url === 'string')) {
+    const url = typeof input === 'string' ? input : (input.url as string);
+    const manifest = (typeof input === 'object' ? (input.manifest as ToolManifest | undefined) : undefined) ?? fallbackManifest;
+    const explicitPayloads = typeof input === 'object'
+      ? (input.payloads as Readonly<Record<string, TypedPayloadRecordV1>> | undefined)
+      : undefined;
+    const rawQuery = queryPartOfUrl(url);
+    if (hasEncryptedState(rawQuery)) {
+      return {
+        values: {},
+        blocksKeys: new Set(),
+        payloads: extractPayloadsMap(explicitPayloads, undefined),
+        undetermined: true,
+        limitations: ['Encrypted URL state (?zx=) cannot be unpacked without its password.'],
+      };
+    }
+    if (hasPackedState(rawQuery)) {
+      const token = new URLSearchParams(rawQuery).get(PACK_PARAM);
+      if (!token || unpackTokenSync(token) === null) {
+        return {
+          values: {},
+          blocksKeys: new Set(),
+          payloads: extractPayloadsMap(explicitPayloads, undefined),
+          undetermined: true,
+          limitations: ['Packed URL state (?z=) could not be decoded.'],
+        };
+      }
+    }
+    const expanded = expandQuerySync(rawQuery);
+    if (manifest) {
+      const parsed = parseUrlState(expanded, manifest);
+      const values: Record<string, unknown> = { ...parsed.values };
+      for (const k of Object.keys(values)) {
+        if (k.startsWith('__')) delete values[k];
+      }
+      const blocksKeys = new Set(
+        (manifest.inputs ?? []).filter((spec) => spec.type === 'blocks').map((spec) => spec.id),
+      );
+      const payloads = extractPayloadsMap(explicitPayloads, values.charts);
+      delete values.charts;
+      return { values, blocksKeys, payloads, undetermined: false, limitations };
+    }
+    const values: Record<string, unknown> = {};
+    const sp = new URLSearchParams(expanded);
+    sp.forEach((v, k) => {
+      if (!RESERVED.has(k)) values[k] = v;
+    });
+    const payloads = extractPayloadsMap(explicitPayloads, values.charts);
+    delete values.charts;
+    return { values, blocksKeys: new Set(), payloads, undetermined: false, limitations };
+  }
+
+  if (isCompiledDoc(input)) {
+    const manifest = input.manifest ?? fallbackManifest;
+    const rawValues: Record<string, unknown> = { ...input.values };
+    const blocksKeys = new Set(
+      (manifest?.inputs ?? []).filter((spec) => spec.type === 'blocks').map((spec) => spec.id),
+    );
+    if (blocksKeys.size === 0) {
+      limitations.push('Compiled template document carries no blocks source; comparing input values only.');
+    }
+    const payloads = extractPayloadsMap(undefined, rawValues.charts);
+    delete rawValues.charts;
+    return { values: rawValues, blocksKeys, payloads, undetermined: false, limitations };
+  }
+
+  const rawInputRecord = input as Record<string, unknown>;
+  const manifest = (rawInputRecord.manifest as ToolManifest | undefined) ?? fallbackManifest;
+  const explicitPayloads = rawInputRecord.payloads as Readonly<Record<string, TypedPayloadRecordV1>> | undefined;
+  const sourceValues: Record<string, unknown> = isPlainRecord(rawInputRecord.values)
+    ? { ...rawInputRecord.values }
+    : Object.fromEntries(Object.entries(rawInputRecord).filter(([k]) => !SOURCE_WRAPPER_KEYS.has(k)));
+  const payloads = extractPayloadsMap(explicitPayloads, sourceValues.charts);
+  delete sourceValues.charts;
+  for (const k of Object.keys(sourceValues)) {
+    if (k.startsWith('__')) delete sourceValues[k];
+  }
+  const blocksKeys = new Set<string>(
+    (manifest?.inputs ?? []).filter((spec) => spec.type === 'blocks').map((spec) => spec.id),
+  );
+  for (const [k, v] of Object.entries(sourceValues)) {
+    if (Array.isArray(v) && (k === 'boxes' || k === 'pages' || (v.length > 0 && v.every((row) => isPlainRecord(row) && typeof row.id === 'string')))) {
+      blocksKeys.add(k);
+    }
+  }
+  return { values: sourceValues, blocksKeys, payloads, undetermined: false, limitations };
+}
+
+function movedIdsOfOrder(beforeIds: readonly string[], afterIds: readonly string[]): string[] {
+  if (beforeIds.length <= 1 || afterIds.length <= 1) return [];
+  let sameOrder = beforeIds.length === afterIds.length;
+  if (sameOrder) {
+    for (let i = 0; i < beforeIds.length; i++) {
+      if (beforeIds[i] !== afterIds[i]) {
+        sameOrder = false;
+        break;
+      }
+    }
+    if (sameOrder) return [];
+  }
+  const posInBefore = new Map<string, number>();
+  for (let idx = 0; idx < beforeIds.length; idx++) {
+    posInBefore.set(beforeIds[idx]!, idx);
+  }
+  const seq = afterIds.map((id) => posInBefore.get(id)!);
+  const n = seq.length;
+  const tails: number[] = [];
+  const prev = new Int32Array(n).fill(-1);
+  for (let i = 0; i < n; i++) {
+    let lo = 0;
+    let hi = tails.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (seq[tails[mid]!]! < seq[i]!) lo = mid + 1;
+      else hi = mid;
+    }
+    if (lo > 0) prev[i] = tails[lo - 1]!;
+    tails[lo] = i;
+  }
+  const stationary = new Set<string>();
+  let k = tails.length > 0 ? tails[tails.length - 1]! : -1;
+  while (k >= 0) {
+    stationary.add(afterIds[k]!);
+    k = prev[k]!;
+  }
+  return afterIds.filter((id) => !stationary.has(id));
+}
+
+function diffBlocksRows(rawA: unknown, rawB: unknown): BlocksSourceDiff {
+  const listA = Array.isArray(rawA) ? rawA : [];
+  const listB = Array.isArray(rawB) ? rawB : [];
+  const mapA = new Map<string, Record<string, unknown>>();
+  const orderA: string[] = [];
+  listA.forEach((row, index) => {
+    if (!isPlainRecord(row)) return;
+    const id = typeof row.id === 'string' && row.id.trim() ? row.id.trim() : `#${index}`;
+    if (!mapA.has(id)) {
+      mapA.set(id, row);
+      orderA.push(id);
+    }
+  });
+  const mapB = new Map<string, Record<string, unknown>>();
+  const orderB: string[] = [];
+  listB.forEach((row, index) => {
+    if (!isPlainRecord(row)) return;
+    const id = typeof row.id === 'string' && row.id.trim() ? row.id.trim() : `#${index}`;
+    if (!mapB.has(id)) {
+      mapB.set(id, row);
+      orderB.push(id);
+    }
+  });
+
+  const added = orderB.filter((id) => !mapA.has(id));
+  const removed = orderA.filter((id) => !mapB.has(id));
+  const commonA = orderA.filter((id) => mapB.has(id));
+  const commonB = orderB.filter((id) => mapA.has(id));
+  const reordered = movedIdsOfOrder(commonA, commonB);
+
+  const changed: BlockRowFieldDiff[] = [];
+  for (const id of commonB) {
+    const rowA = mapA.get(id)!;
+    const rowB = mapB.get(id)!;
+    const fields = diffRecords(rowA, rowB);
+    if (fields.added.length > 0 || fields.removed.length > 0 || fields.changed.length > 0) {
+      changed.push({ id, fields });
+    }
+  }
+
+  return { added, removed, changed, reordered };
+}
+
+/**
+ * Source-aware document diff (`Step 4`, `R1`).
+ * Unpacks `?z=` compressed URL queries via `expandQuerySync` + `parseUrlState` (never raw
+ * `URLSearchParams` on `?z=`), diffs scalar/non-block inputs, aligns `blocks` rows by stable
+ * `id` (separating `added`, `removed`, `changed` fields, and `reordered` rows), and diffs
+ * `TypedPayloadRecordV1` payloads.
+ */
+export function diffDocumentSources(a: DocumentSourceInput, b: DocumentSourceInput): DocumentSourceDiff {
+  const manifestHint =
+    (typeof a === 'object' && a !== null && 'manifest' in a && a.manifest ? a.manifest : undefined)
+    ?? (typeof b === 'object' && b !== null && 'manifest' in b && b.manifest ? b.manifest : undefined);
+
+  const srcA = extractDocumentSource(a, manifestHint);
+  const srcB = extractDocumentSource(b, manifestHint);
+  const limitations = [...new Set([...srcA.limitations, ...srcB.limitations])];
+
+  if (srcA.undetermined || srcB.undetermined) {
+    return {
+      equality: 'undetermined',
+      inputs: empty(),
+      blocks: {},
+      payloads: empty(),
+      limitations,
+    };
+  }
+
+  const allBlocksKeys = new Set<string>([...srcA.blocksKeys, ...srcB.blocksKeys]);
+  const nonBlockA: Record<string, unknown> = {};
+  const nonBlockB: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(srcA.values)) {
+    if (!allBlocksKeys.has(k)) nonBlockA[k] = v;
+  }
+  for (const [k, v] of Object.entries(srcB.values)) {
+    if (!allBlocksKeys.has(k)) nonBlockB[k] = v;
+  }
+
+  const inputs = diffRecords(nonBlockA, nonBlockB);
+  const blocks: Record<string, BlocksSourceDiff> = {};
+  let hasBlockDiff = false;
+  for (const key of [...allBlocksKeys].sort()) {
+    const bd = diffBlocksRows(srcA.values[key], srcB.values[key]);
+    blocks[key] = bd;
+    if (bd.added.length > 0 || bd.removed.length > 0 || bd.changed.length > 0 || bd.reordered.length > 0) {
+      hasBlockDiff = true;
+    }
+  }
+
+  const payloads = diffRecords(
+    srcA.payloads as unknown as Record<string, unknown>,
+    srcB.payloads as unknown as Record<string, unknown>,
+  );
+
+  const hasInputsDiff = inputs.added.length > 0 || inputs.removed.length > 0 || inputs.changed.length > 0;
+  const hasPayloadsDiff = payloads.added.length > 0 || payloads.removed.length > 0 || payloads.changed.length > 0;
+
+  return {
+    equality: hasInputsDiff || hasBlockDiff || hasPayloadsDiff ? 'different' : 'equivalent-content',
+    inputs,
+    blocks,
+    payloads,
+    limitations,
+  };
+}
 
 export interface DocumentMeasurement { width: number; height: number; unit: string; dpi: number; boxes: number; assets: Array<{ id: string; bytes?: number }>; bytes: number; assetBytes: number; gamut?: string }
 export function measureDocument(doc: CompiledDocument, opts: { width?: number | string; height?: number | string; unit?: string; dpi?: number; gamut?: string } = {}): DocumentMeasurement {

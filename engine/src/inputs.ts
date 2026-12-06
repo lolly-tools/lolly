@@ -772,6 +772,17 @@ function constrain(input: InputModelItem, value: InputValue, options?: InputWrit
     return constrainBlockColours(input, rows);
   }
   if (input.type === 'text' || input.type === 'longtext') {
+    if (
+      input.type === 'longtext'
+      && input.default
+      && typeof input.default === 'object'
+      && !Array.isArray(input.default)
+      && value
+      && typeof value === 'object'
+      && !Array.isArray(value)
+    ) {
+      return value;
+    }
     if (typeof value !== 'string') return input.value;
     if (input.maxLength && value.length > input.maxLength) {
       return value.slice(0, input.maxLength);

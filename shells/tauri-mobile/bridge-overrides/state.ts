@@ -88,5 +88,14 @@ setPackStoreBackend(createFsPackDb(packFs));
 // Fold signal for the layout module (plan 345, P4). This module is on the bridge
 // boot path, so it is where the helper starts; see fold.ts for the contract.
 import { startFoldSignal } from './fold.ts';
+import { registerDeviceDataClearer } from '../../web/src/lib/device-data-clearers.ts';
 
 startFoldSignal({ invoke: (command) => invoke(command), listen: (event, handler) => listen(event, handler) });
+
+// Wipe pinned widget cards, synced schedules and sticker files when the user runs
+// "Clear all my data", then refresh Android home-screen surfaces if present.
+registerDeviceDataClearer('mobile-surfaces', async () => {
+  await invoke('mobile_surfaces_clear_all');
+  const bridge = (globalThis as { LollySurfaces?: { refreshSurfaces?: () => void } }).LollySurfaces;
+  bridge?.refreshSurfaces?.();
+});

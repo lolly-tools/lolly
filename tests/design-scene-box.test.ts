@@ -110,7 +110,7 @@ function boxEl(html: string, id: string): HTMLElement {
 
 test('"3d" is a Design layer kind, appended and never reordered', () => {
   assert.deepEqual([...DESIGN_LAYER_KINDS],
-    ['box', 'text', 'image', 'path', 'audio', 'camera', 'frame', '3d', 'web', 'webcam', 'group'],
+    ['box', 'text', 'image', 'path', 'audio', 'camera', 'frame', '3d', 'web', 'webcam', 'group', 'chart'],
     'DESIGN_LAYER_KINDS is append-only: an existing wire value must never move');
   const kinds = boxesField.fields.find((f: { id: string }) => f.id === 'kind');
   assert.deepEqual(kinds.options.map((o: { value: string }) => o.value),
@@ -155,7 +155,7 @@ test('the add menu offers a 3D scene whose seed is a scene box', () => {
 test('scene is field 101 of design:boxes and the wire-order pin ratcheted with it', () => {
   const current: string[] = boxesField.fields.map((f: { id: string }) => f.id);
   const pinned = wireOrder.inputs['design:boxes']!;
-  assert.equal(current.length, 170, 'the text paint, tile and required-line fields follow the stroke position and per-side widths');
+  assert.equal(current.length, 171, 'the text paint, tile, required-line and chart fields follow the stroke position and per-side widths');
   assert.equal(current[113], 'tokenLinks');
   assert.deepEqual(current.slice(114, 117), ['web', 'webView', 'webLoad'], 'plan 288: the web page box fields follow');
   assert.deepEqual(current.slice(117, 121), ['webCss', 'webHideCookies', 'interact', 'interactOpts']);
@@ -170,8 +170,8 @@ test('scene is field 101 of design:boxes and the wire-order pin ratcheted with i
     'pageId',
     // Stroke position and per-side widths, appended after every existing wire field.
     'strokeAlign', 'strokeTop', 'strokeRight', 'strokeBottom', 'strokeLeft',
-    // A text layer's gradient and outline, a tiled picture's width and direction, and a required-line marker, appended in turn.
-    'textGrad', 'textStroke', 'textStrokeW', 'textStrokeAlign', 'tileW', 'tileAxis', 'line',
+    // A text layer's gradient and outline, a tiled picture's width and direction, a required-line marker, and a vector chart reference, appended in turn.
+    'textGrad', 'textStroke', 'textStrokeW', 'textStrokeAlign', 'tileW', 'tileAxis', 'line', 'chartId',
   ], 'plan 305: layout fields are appended after every existing wire field');
   assert.equal(current[103], 'textStory');
   assert.equal(current[104], 'textFrame');

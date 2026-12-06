@@ -122,6 +122,9 @@ targets:
         CFBundleVersion: "0.1.2"
     entitlements:
       path: lolly-mobile_iOS/lolly-mobile_iOS.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.tools.lolly.mobile
     scheme:
       environmentVariables:
         RUST_BACKTRACE: full
@@ -139,6 +142,7 @@ targets:
         LIBRARY_SEARCH_PATHS[arch=x86_64]: $(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)
         LIBRARY_SEARCH_PATHS[arch=arm64]: $(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)
         ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: true
+        SWIFT_VERSION: "5.0"
         EXCLUDED_ARCHS[sdk=iphoneos*]: x86_64
       groups: [app]
     dependencies:
@@ -155,6 +159,12 @@ targets:
       # setup links frameworks explicitly (auto-linking is off), so AVAudioSession needs
       # AVFoundation named here or the link fails with undefined _AVAudioSession symbols.
       - sdk: AVFoundation.framework
+      - sdk: WidgetKit.framework
+      - sdk: AppIntents.framework
+      - target: LollyWidgets
+        embed: true
+      - target: LollyMessages
+        embed: true
     preBuildScripts:
       - script: node "${SRCROOT}/../../../node_modules/@tauri-apps/cli/tauri.js" ios xcode-script -v --platform ${PLATFORM_DISPLAY_NAME:?} --sdk-root ${SDKROOT:?} --framework-search-paths "${FRAMEWORK_SEARCH_PATHS:?}" --header-search-paths "${HEADER_SEARCH_PATHS:?}" --gcc-preprocessor-definitions "${GCC_PREPROCESSOR_DEFINITIONS:-}" --configuration ${CONFIGURATION:?} ${FORCE_COLOR} ${ARCHS:?}
         name: Build Rust Code
@@ -162,3 +172,110 @@ targets:
         outputFiles:
           - $(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a
           - $(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a
+  LollyWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ../../../ios-extensions/Shared/SurfacesStore.swift
+      - path: ../../../ios-extensions/LollyWidgets/LollyWidgetsBundle.swift
+      - path: ../../../ios-extensions/Shared/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    info:
+      path: ../../../ios-extensions/LollyWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Lolly Widgets
+        CFBundleShortVersionString: "1.2.3"
+        CFBundleVersion: "1.2.3"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: ../../../ios-extensions/Shared/LollySurfaces.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.tools.lolly.mobile
+    settings:
+      base:
+        PRODUCT_NAME: LollyWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: tools.lolly.mobile.widgets
+        DEVELOPMENT_TEAM: 2FCG2XLK6Y
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_BITCODE: false
+        ARCHS: [arm64]
+        VALID_ARCHS: arm64
+        EXCLUDED_ARCHS[sdk=iphoneos*]: x86_64
+        SKIP_INSTALL: true
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: false
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: AppIntents.framework
+      - sdk: UIKit.framework
+      - sdk: ImageIO.framework
+    postBuildScripts:
+      - name: Sync Extension Version With Host App
+        basedOnDependencyAnalysis: false
+        script: |
+          APP_PLIST="${SRCROOT}/lolly-mobile_iOS/Info.plist"
+          EXT_PLIST="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+          if [ -f "$APP_PLIST" ] && [ -f "$EXT_PLIST" ]; then
+            SHORT_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PLIST")
+            BUILD_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PLIST")
+            /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $SHORT_VER" "$EXT_PLIST"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_VER" "$EXT_PLIST"
+          fi
+  LollyMessages:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ../../../ios-extensions/Shared/SurfacesStore.swift
+      - path: ../../../ios-extensions/LollyMessages/MessagesViewController.swift
+      - path: ../../../ios-extensions/Shared/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    info:
+      path: ../../../ios-extensions/LollyMessages/Info.plist
+      properties:
+        CFBundleDisplayName: Lolly Stickers
+        CFBundleShortVersionString: "1.2.3"
+        CFBundleVersion: "1.2.3"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.message-payload-provider
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).MessagesViewController
+    entitlements:
+      path: ../../../ios-extensions/Shared/LollySurfaces.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.tools.lolly.mobile
+    settings:
+      base:
+        PRODUCT_NAME: LollyMessages
+        PRODUCT_BUNDLE_IDENTIFIER: tools.lolly.mobile.messages
+        DEVELOPMENT_TEAM: 2FCG2XLK6Y
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_BITCODE: false
+        ARCHS: [arm64]
+        VALID_ARCHS: arm64
+        EXCLUDED_ARCHS[sdk=iphoneos*]: x86_64
+        SKIP_INSTALL: true
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: false
+    dependencies:
+      - sdk: Messages.framework
+      - sdk: UIKit.framework
+      - sdk: ImageIO.framework
+    postBuildScripts:
+      - name: Sync Extension Version With Host App
+        basedOnDependencyAnalysis: false
+        script: |
+          APP_PLIST="${SRCROOT}/lolly-mobile_iOS/Info.plist"
+          EXT_PLIST="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+          if [ -f "$APP_PLIST" ] && [ -f "$EXT_PLIST" ]; then
+            SHORT_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PLIST")
+            BUILD_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PLIST")
+            /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $SHORT_VER" "$EXT_PLIST"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_VER" "$EXT_PLIST"
+          fi

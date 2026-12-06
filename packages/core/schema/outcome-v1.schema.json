@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lolly.tools/schema/outcome-v1.schema.json",
+  "title": "Lolly Operation Outcome v1",
+  "type": "object",
+  "required": ["version", "operation", "termination", "artifacts", "effects", "findings", "attempt", "recording"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "operation": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "termination": {
+      "type": "string",
+      "enum": ["succeeded", "partial", "failed", "cancelled", "blocked"]
+    },
+    "result": {},
+    "artifacts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/artifact" }
+    },
+    "effects": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/effect" }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "attempt": {
+      "type": "object",
+      "required": ["id", "number", "resumable"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "number": { "type": "integer", "minimum": 1 },
+        "resumable": { "type": "boolean" },
+        "idempotencyKey": { "type": "string", "minLength": 1 }
+      }
+    },
+    "recording": {
+      "type": "object",
+      "required": ["capture", "retention", "replay"],
+      "additionalProperties": false,
+      "properties": {
+        "capture": { "type": "string", "enum": ["none", "summary", "full"] },
+        "retention": { "type": "string", "enum": ["ephemeral", "session", "package", "audit"] },
+        "replay": { "type": "string", "enum": ["none", "deterministic-inputs", "recorded-receipt"] }
+      }
+    },
+    "authority": {
+      "type": "string",
+      "enum": ["local-person", "work-administrator", "template-author"]
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "required": ["id", "role", "facts", "attemptId", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "role": { "type": "string", "minLength": 1 },
+        "facts": { "type": "object" },
+        "destination": { "type": "string" },
+        "attemptId": { "type": "string", "minLength": 1 },
+        "state": { "type": "string", "enum": ["committed", "retained-from-prior-attempt", "superseded"] }
+      }
+    },
+    "effect": {
+      "type": "object",
+      "required": ["kind", "target", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "minLength": 1 },
+        "state": { "type": "string", "enum": ["recorded", "pending", "unavailable", "not-applicable", "unknown"] },
+        "detail": { "type": "string" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["code", "severity", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "severity": { "type": "string", "enum": ["info", "warning", "error"] },
+        "message": { "type": "string" },
+        "family": { "type": "string" },
+        "path": { "type": "string" },
+        "targetId": { "type": "string" },
+        "ruleId": { "type": "string" },
+        "waived": {
+          "type": "object",
+          "required": ["authority", "fingerprint"],
+          "additionalProperties": false,
+          "properties": {
+            "authority": { "type": "string", "enum": ["local-person", "work-administrator"] },
+            "fingerprint": { "type": "string" },
+            "reason": { "type": "string" }
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+        }
+      }
+    }
+  }
+}

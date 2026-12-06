@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lolly.tools/schema/component-definition-v1.schema.json",
+  "title": "Lolly Component Definition & Dependency Graph v1",
+  "oneOf": [
+    { "$ref": "#/$defs/componentDefinition" },
+    { "$ref": "#/$defs/dependencyGraph" }
+  ],
+  "$defs": {
+    "componentDefinition": {
+      "type": "object",
+      "required": ["schemaVersion", "id", "name", "version", "kind", "inputs", "choices", "recipes"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "id": { "type": "string", "minLength": 1, "maxLength": 161 },
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "enum": ["design-component", "tool-template"] },
+        "description": { "type": "string" },
+        "inputs": { "type": "array" },
+        "choices": { "type": "array" },
+        "recipes": { "type": "array" },
+        "slots": { "type": "array" },
+        "responsive": { "type": "object" },
+        "communication": { "type": "string" },
+        "dependencies": { "type": "array" }
+      }
+    },
+    "dependencyGraph": {
+      "type": "object",
+      "required": ["version", "nodes", "edges"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "const": 1 },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "origin"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "kind": {
+                "type": "string",
+                "enum": ["tool", "component", "asset", "font", "token-set", "design-version", "extension"]
+              },
+              "version": { "type": "string" },
+              "digest": { "type": "string" },
+              "origin": { "type": "string", "enum": ["declared", "observed", "both"] },
+              "pin": {
+                "type": "object",
+                "required": ["policy", "target"],
+                "additionalProperties": false,
+                "properties": {
+                  "policy": { "type": "string", "enum": ["exact", "compatible", "floating"] },
+                  "target": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "kind"],
+            "additionalProperties": false,
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "kind": { "type": "string", "enum": ["uses", "instantiates", "inherits", "binds", "produces"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

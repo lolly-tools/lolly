@@ -210,7 +210,8 @@
       "textStrokeAlign",
       "tileW",
       "tileAxis",
-      "line"
+      "line",
+      "chartId"
     ],
     "diagram-builder:nodes": [
       "shape",

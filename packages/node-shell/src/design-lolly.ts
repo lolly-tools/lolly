@@ -45,6 +45,7 @@ import type {
   DesignPackageReportV1,
   DesignPackageWarningV1,
 } from '@lolly-tools/core/design-package-v1';
+import type { RetainedPackageStateV1 } from '@lolly-tools/core/outcome-v1';
 import { DESIGN_PACKAGE_FORMAT, DESIGN_PACKAGE_VERSION } from '@lolly-tools/core/design-package-v1';
 import type { DesignBriefCatalogV1 } from '@lolly/engine';
 import { assetDependency } from '../../../engine/src/asset-version.ts';
@@ -133,6 +134,8 @@ export interface DesignPackageOptions {
   toolVersion?: string;
   /** How a refusal tells the caller to fix it, in the caller's own option names. Left out, these options' names. */
   hints?: Partial<DesignPackageHintsV1>;
+  /** Preserved unknown manifest keys and zip parts from an earlier open. */
+  retainedPackage?: RetainedPackageStateV1;
 }
 
 /**
@@ -646,6 +649,8 @@ export async function packageDesign(input: unknown, opts: DesignPackageOptions =
   const mediaRefs = [...new Set([...media.keys(), ...(opts.allowMissingMedia ? [...missingUploads.keys()] : [])])];
   const exportedAt = opts.exportedAt ?? packageTime();
   if (Number.isNaN(new Date(exportedAt).getTime())) throw new DesignPackageError('input.unreadable', `exportedAt is not a time: ${exportedAt}.`);
+  const retainedFromInput = opts.retainedPackage
+    ?? (input && typeof input === 'object' && !Array.isArray(input) ? (input as { retainedPackage?: RetainedPackageStateV1 }).retainedPackage : undefined);
   const written = await buildDesignLolly({
     session: { values, mediaRefs },
     media,
@@ -653,6 +658,7 @@ export async function packageDesign(input: unknown, opts: DesignPackageOptions =
     ...(toolVersion ? { toolVersion } : {}),
     exportedAt,
     zipTime: zipTimeOf(exportedAt),
+    ...(retainedFromInput ? { retainedPackage: retainedFromInput } : {}),
   });
   const bytes = stampZipTimes(written.bytes, exportedAt);
 

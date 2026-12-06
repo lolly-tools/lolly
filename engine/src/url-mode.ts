@@ -486,6 +486,7 @@ export interface UrlSerializableInput {
   id: string;
   type: string;
   value?: InputValue;
+  default?: unknown;
   required?: boolean;
   fields?: BlockFieldSpec[];
   restoreTokenRef?: string;
@@ -932,6 +933,19 @@ export function serializeUrlState(model: UrlSerializableInput[], opts: Serialize
     // A picked file is binary user content - it has no shareable URL form (its
     // bytes live only in memory on this device). Never serialise it.
     if (input.type === 'file') continue;
+    if (
+      input.type === 'longtext'
+      && input.default
+      && typeof input.default === 'object'
+      && !Array.isArray(input.default)
+      && input.value
+      && typeof input.value === 'object'
+      && !Array.isArray(input.value)
+      && Object.keys(input.value as Record<string, unknown>).length === 0
+      && Object.keys(input.default as Record<string, unknown>).length === 0
+    ) {
+      continue;
+    }
     if (input.type !== 'color' && ['number', 'text', 'longtext', 'select'].includes(input.type) && isTokenValue(input.value)) {
       params.set(`_ref.${input.id}`, input.value.ref);
       if (typeof input.value.value === 'string' || (typeof input.value.value === 'number' && Number.isFinite(input.value.value))) {
@@ -1067,6 +1081,16 @@ function coerceFromString(input: InputSpec, raw: string): InputValue {
       return decodeTableCompact(raw);
     // NOTE: 'vector' has no single-param form - each field is its own flat param
     // ("<inputId>.<fieldId>"), handled in parseUrlState.
+    case 'longtext':
+      if (input.default && typeof input.default === 'object' && !Array.isArray(input.default) && raw.trim().startsWith('{')) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed as InputValue;
+        } catch {
+          // Fall through to raw string
+        }
+      }
+      return raw;
     default:
       return raw;
   }
@@ -1095,6 +1119,9 @@ function coerceToString(input: UrlSerializableInput, value: InputValue, keepUser
     return compact ?? JSON.stringify(blocksForUrl(value) ?? []);
   }
   if (input.type === 'table') return encodeTableCompact(normalizeTableValue(value));
+  if (input.type === 'longtext' && value && typeof value === 'object' && !Array.isArray(value)) {
+    return JSON.stringify(value);
+  }
   // 'vector' is serialised per-field in serializeUrlState, not here.
   return String(value);
 }

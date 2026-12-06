@@ -25,6 +25,22 @@ MAX_BYTES = 2 * 1024**3
 MAX_FILES = 100000
 ARCHIVE = "Lolly.xcarchive"
 CLI_VERSION = "2.12.1"
+APP_GROUP = "group.tools.lolly.mobile"
+APPROVED_ENTITLEMENTS = {"com.apple.security.application-groups": [APP_GROUP]}
+APPROVED_EXTENSIONS = {
+    "LollyWidgets.appex": {
+        "suffix": ".widgets",
+        "executable": "LollyWidgets",
+        "point": "com.apple.widgetkit-extension",
+        "secret": "IOS_WIDGETS_APP_STORE_PROFILE",
+    },
+    "LollyMessages.appex": {
+        "suffix": ".messages",
+        "executable": "LollyMessages",
+        "point": "com.apple.message-payload-provider",
+        "secret": "IOS_MESSAGES_APP_STORE_PROFILE",
+    },
+}
 MACHO = {b"\xcf\xfa\xed\xfe", b"\xfe\xed\xfa\xcf", b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca"}
 
 
@@ -128,6 +144,13 @@ def tree(path):
     return {"files": files, "directories": sorted(directories)}
 
 
+def inspect_arm64_executable(binary, label):
+    require(binary.is_file(), f"The {label} executable is missing.")
+    with binary.open("rb") as stream:
+        require(stream.read(8) == b"\xcf\xfa\xed\xfe\x0c\x00\x00\x01", f"An arm64 device {label} executable is required.")
+    require(binary.stat().st_mode & 0o111, f"The {label} executable permission is missing.")
+
+
 def inspect_archive(archive, expected):
     properties = plistlib.loads((archive / "Info.plist").read_bytes())["ApplicationProperties"]
     apps = sorted((archive / "Products/Applications").glob("*.app"))
@@ -141,13 +164,48 @@ def inspect_archive(archive, expected):
     executable = info["CFBundleExecutable"]
     require(re.fullmatch(r"[A-Za-z0-9._-]+", executable), "The application executable is invalid.")
     main = app / executable
-    with main.open("rb") as stream:
-        require(stream.read(8) == b"\xcf\xfa\xed\xfe\x0c\x00\x00\x01", "An arm64 device executable is required.")
-    require(main.stat().st_mode & 0o111, "The application executable permission is missing.")
+    inspect_arm64_executable(main, "application")
     require(not (app / "embedded.mobileprovision").exists(), "The build archive must not carry a provisioning profile.")
+
+    plugins_dir = app / "PlugIns"
+    require(plugins_dir.is_dir(), "The approved iOS surface extensions are missing.")
+    plugin_entries = {entry.name for entry in plugins_dir.iterdir()}
+    require(plugin_entries == set(APPROVED_EXTENSIONS), "Additional executable targets need an approved signing policy.")
+    approved_binaries = {main}
+    extensions = []
+    for ext_name, ext_spec in sorted(APPROVED_EXTENSIONS.items()):
+        ext_dir = plugins_dir / ext_name
+        require(ext_dir.is_dir(), "An approved extension bundle is invalid.")
+        require(not (ext_dir / "embedded.mobileprovision").exists(), "The extension archive must not carry a provisioning profile.")
+        ext_info = plistlib.loads((ext_dir / "Info.plist").read_bytes())
+        expected_bundle = expected["bundle"] + ext_spec["suffix"]
+        require(
+            ext_info.get("CFBundleIdentifier") == expected_bundle
+            and ext_info.get("CFBundleShortVersionString") == expected["version"]
+            and ext_info.get("CFBundleVersion") == expected["version"]
+            and ext_info.get("CFBundlePackageType") == "XPC!",
+            "An extension identity or version differs.",
+        )
+        ns_ext = ext_info.get("NSExtension")
+        require(isinstance(ns_ext, dict) and ns_ext.get("NSExtensionPointIdentifier") == ext_spec["point"], "An extension point identifier differs.")
+        ext_exec = ext_info.get("CFBundleExecutable")
+        require(ext_exec == ext_spec["executable"], "An extension executable name differs.")
+        ext_binary = ext_dir / ext_exec
+        inspect_arm64_executable(ext_binary, "extension")
+        approved_binaries.add(ext_binary)
+        extensions.append({
+            "name": ext_name,
+            "path": ext_dir.relative_to(archive).as_posix(),
+            "bundle": expected_bundle,
+            "secret": ext_spec["secret"],
+        })
+
     frameworks, libraries = [], []
     for file in app.rglob("*"):
-        require(file.suffix not in (".appex", ".xpc", ".app"), "Additional executable targets need an approved signing policy.")
+        if file.suffix == ".appex":
+            require(file.parent == plugins_dir and file.name in APPROVED_EXTENSIONS, "Additional executable targets need an approved signing policy.")
+            continue
+        require(file.suffix not in (".xpc", ".app"), "Additional executable targets need an approved signing policy.")
         if file.is_dir() and file.suffix == ".framework":
             frameworks.append(file.relative_to(archive).as_posix())
         elif file.is_file():
@@ -157,9 +215,13 @@ def inspect_archive(archive, expected):
                 require(native, "A native library is invalid.")
                 if not any(parent.suffix == ".framework" for parent in file.parents):
                     libraries.append(file.relative_to(archive).as_posix())
-            elif native and file != main:
+            elif native and file not in approved_binaries:
                 require(any(parent.suffix == ".framework" for parent in file.parents), "An additional executable needs an approved signing policy.")
-    return {"app": app.relative_to(archive).as_posix(), "code": sorted(frameworks + libraries, key=lambda p: (-len(PurePosixPath(p).parts), p))}
+    return {
+        "app": app.relative_to(archive).as_posix(),
+        "extensions": extensions,
+        "code": sorted(frameworks + libraries, key=lambda p: (-len(PurePosixPath(p).parts), p)),
+    }
 
 
 def validate_receipt(receipt, args):
@@ -171,16 +233,19 @@ def validate_receipt(receipt, args):
 
 
 def prepare(args):
-    require(not any(value for key, value in os.environ.items() if re.search(r"^(IOS_DIST_|IOS_APP_STORE_PROFILE$|ASC_|APPLE_API_|TAURI_SIGNING_|LOLLY_CATALOG_SIGNING_KEY$)", key)), "Compilation must not receive release credentials.")
+    require(not any(value for key, value in os.environ.items() if re.search(r"^(IOS_DIST_|IOS_(?:[A-Z]+_)?APP_STORE_PROFILE$|ASC_|APPLE_API_|TAURI_SIGNING_|LOLLY_CATALOG_SIGNING_KEY$)", key)), "Compilation must not receive release credentials.")
     cli = json.loads((ROOT / "shells/tauri-mobile/node_modules/@tauri-apps/cli/package.json").read_text())
     require(cli["version"] == CLI_VERSION, "The installed Tauri CLI differs from the qualified version.")
     expected = public_configuration()
     contents = tree(args.archive)
-    inspect_archive(args.archive, expected)
-    unsigned = subprocess.run(["/usr/bin/codesign", "-d", str(args.archive / "Products/Applications/Lolly.app")], env=tool_env(), capture_output=True)
-    require(unsigned.returncode != 0 and b"not signed at all" in unsigned.stderr, "The application archive must be unsigned.")
-    entitlements = ROOT / "shells/tauri-mobile/src-tauri/gen/apple/lolly-mobile_iOS/lolly-mobile_iOS.entitlements"
-    require(plistlib.loads(entitlements.read_bytes()) == {}, "Additional entitlements need an approved release policy.")
+    plan = inspect_archive(args.archive, expected)
+    for target_rel in [plan["app"], *(ext["path"] for ext in plan["extensions"])]:
+        unsigned = subprocess.run(["/usr/bin/codesign", "-d", str(args.archive / target_rel)], env=tool_env(), capture_output=True)
+        require(unsigned.returncode != 0 and b"not signed at all" in unsigned.stderr, "The application archive must be unsigned.")
+    app_entitlements = ROOT / "shells/tauri-mobile/src-tauri/gen/apple/lolly-mobile_iOS/lolly-mobile_iOS.entitlements"
+    ext_entitlements = ROOT / "shells/tauri-mobile/ios-extensions/Shared/LollySurfaces.entitlements"
+    require(plistlib.loads(app_entitlements.read_bytes()) == APPROVED_ENTITLEMENTS, "Additional entitlements need an approved release policy.")
+    require(plistlib.loads(ext_entitlements.read_bytes()) == APPROVED_ENTITLEMENTS, "Extension entitlements differ from the approved App Group policy.")
     args.output.mkdir(parents=True, exist_ok=False)
     archive_tar = args.output / "archive.tar"
     with tarfile.open(archive_tar, "w") as output:
@@ -237,22 +302,38 @@ def verify(args):
         raise
 
 
-def profile_policy(profile, expected, now):
+def profile_policy(profile, expected, now, bundle_id=None, is_extension=False):
     require(profile.get("TeamIdentifier") == [expected["team"]] and profile.get("Platform") == ["iOS"], "The provisioning team or platform differs.")
     require(isinstance(profile.get("ExpirationDate"), datetime.datetime) and profile["ExpirationDate"] > now + datetime.timedelta(hours=1), "The provisioning profile is expired or near expiry.")
     require(isinstance(profile.get("CreationDate"), datetime.datetime) and profile["CreationDate"] <= now + datetime.timedelta(minutes=5), "The provisioning profile date is invalid.")
     require(not profile.get("ProvisionedDevices") and not profile.get("ProvisionsAllDevices"), "An App Store provisioning profile is required.")
     prefixes = profile.get("ApplicationIdentifierPrefix", [])
     require(len(prefixes) == 1 and re.fullmatch(r"[A-Z0-9]{10}", prefixes[0]), "An explicit application prefix is required.")
-    identifier = prefixes[0] + "." + expected["bundle"]
+    target_bundle = bundle_id or expected["bundle"]
+    identifier = prefixes[0] + "." + target_bundle
     permitted = profile.get("Entitlements", {})
-    require(permitted.get("application-identifier") == identifier and permitted.get("com.apple.developer.team-identifier") == expected["team"] and permitted.get("get-task-allow") is False and permitted.get("beta-reports-active") is True, "The App Store identity or entitlements differ.")
+    beta_ok = permitted.get("beta-reports-active") in (None, True) if is_extension else permitted.get("beta-reports-active") is True
+    require(
+        permitted.get("application-identifier") == identifier
+        and permitted.get("com.apple.developer.team-identifier") == expected["team"]
+        and permitted.get("get-task-allow") is False
+        and beta_ok,
+        "The App Store identity or entitlements differ.",
+    )
     require(identifier in permitted.get("keychain-access-groups", []) or prefixes[0] + ".*" in permitted.get("keychain-access-groups", []), "The application keychain group is not permitted.")
+    require(APP_GROUP in permitted.get("com.apple.security.application-groups", []), "The approved App Group is not permitted by the profile.")
     require(re.fullmatch(r"[A-Fa-f0-9-]{36}", profile.get("UUID", "")), "The provisioning profile ID is invalid.")
     certificates = profile.get("DeveloperCertificates", [])
     require(certificates and all(isinstance(cert, bytes) for cert in certificates), "The provisioning certificate is missing.")
-    entitlements = {"application-identifier": identifier, "com.apple.developer.team-identifier": expected["team"],
-                    "get-task-allow": False, "beta-reports-active": True, "keychain-access-groups": [identifier]}
+    entitlements = {
+        "application-identifier": identifier,
+        "com.apple.developer.team-identifier": expected["team"],
+        "get-task-allow": False,
+        "keychain-access-groups": [identifier],
+        "com.apple.security.application-groups": [APP_GROUP],
+    }
+    if not is_extension:
+        entitlements["beta-reports-active"] = True
     return entitlements, {hashlib.sha1(cert).hexdigest().upper() for cert in certificates}
 
 
@@ -283,10 +364,32 @@ def sign(args):
         keychain = work / "release.keychain-db"
         keychain_created = False
         try:
+            now = datetime.datetime.utcnow()
             profile_file = work / "profile.mobileprovision"
             profile_file.write_bytes(decode_secret("IOS_APP_STORE_PROFILE", 1024 * 1024))
             profile = plistlib.loads(run(["/usr/bin/security", "cms", "-D", "-i", str(profile_file)], True))
-            entitlements, permitted_certificates = profile_policy(profile, receipt["application"], datetime.datetime.utcnow())
+            entitlements, permitted_certificates = profile_policy(profile, receipt["application"], now)
+
+            ext_signing = []
+            for ext in plan["extensions"]:
+                ext_profile_file = work / (ext["name"] + ".mobileprovision")
+                ext_profile_file.write_bytes(decode_secret(ext["secret"], 1024 * 1024))
+                ext_profile = plistlib.loads(run(["/usr/bin/security", "cms", "-D", "-i", str(ext_profile_file)], True))
+                ext_entitlements, ext_certs = profile_policy(
+                    ext_profile,
+                    receipt["application"],
+                    now,
+                    bundle_id=ext["bundle"],
+                    is_extension=True,
+                )
+                permitted_certificates &= ext_certs
+                ext_signing.append({
+                    **ext,
+                    "profile_file": ext_profile_file,
+                    "profile": ext_profile,
+                    "entitlements": ext_entitlements,
+                })
+
             p12 = work / "distribution.p12"
             p12.write_bytes(decode_secret("IOS_DIST_CERT_P12", 1024 * 1024))
             p12.chmod(0o600)
@@ -306,27 +409,41 @@ def sign(args):
             require(len(matches) == 1, "Exactly the approved valid distribution certificate is required.")
             identity, identity_name = matches[0]
             run(["/usr/bin/security", "list-keychains", "-d", "user", "-s", str(keychain), *prior_keychains])
+
+            all_profiles = [(profile["UUID"], profile_file)] + [(ext["profile"]["UUID"], ext["profile_file"]) for ext in ext_signing]
             for directory in (Path.home() / "Library/MobileDevice/Provisioning Profiles", Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles"):
                 directory.mkdir(parents=True, exist_ok=True)
-                destination = directory / (profile["UUID"] + ".mobileprovision")
-                if destination.exists():
-                    require(destination.read_bytes() == profile_file.read_bytes(), "A different provisioning profile is already installed.")
-                else:
-                    destination.write_bytes(profile_file.read_bytes())
-                    owned_profiles.append(destination)
+                for uuid, src_profile in all_profiles:
+                    destination = directory / (uuid + ".mobileprovision")
+                    if destination.exists():
+                        require(destination.read_bytes() == src_profile.read_bytes(), "A different provisioning profile is already installed.")
+                    else:
+                        destination.write_bytes(src_profile.read_bytes())
+                        owned_profiles.append(destination)
+
+            for relative in plan["code"]:
+                run(["/usr/bin/codesign", "--force", "--sign", identity, "--keychain", str(keychain), str(archive / relative)])
+
+            provisioning_map = {receipt["application"]["bundle"]: profile["UUID"]}
+            for ext in ext_signing:
+                ext_dir = archive / ext["path"]
+                shutil.copyfile(ext["profile_file"], ext_dir / "embedded.mobileprovision")
+                ext_entitlement_file = work / (ext["name"] + ".entitlements.plist")
+                ext_entitlement_file.write_bytes(plistlib.dumps(ext["entitlements"]))
+                run(["/usr/bin/codesign", "--force", "--sign", identity, "--keychain", str(keychain), "--entitlements", str(ext_entitlement_file), str(ext_dir)])
+                provisioning_map[ext["bundle"]] = ext["profile"]["UUID"]
+
             app = archive / plan["app"]
             shutil.copyfile(profile_file, app / "embedded.mobileprovision")
             entitlement_file = work / "Entitlements.plist"
             entitlement_file.write_bytes(plistlib.dumps(entitlements))
-            for relative in plan["code"]:
-                run(["/usr/bin/codesign", "--force", "--sign", identity, "--keychain", str(keychain), str(archive / relative)])
             run(["/usr/bin/codesign", "--force", "--sign", identity, "--keychain", str(keychain), "--entitlements", str(entitlement_file), str(app)])
             run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(app)])
             archive_info = plistlib.loads((archive / "Info.plist").read_bytes())
             archive_info["ApplicationProperties"].update({"SigningIdentity": identity_name, "Team": receipt["application"]["team"]})
             (archive / "Info.plist").write_bytes(plistlib.dumps(archive_info))
             options = {"method": "app-store-connect", "destination": "export", "signingStyle": "manual", "teamID": receipt["application"]["team"],
-                       "signingCertificate": identity, "provisioningProfiles": {receipt["application"]["bundle"]: profile["UUID"]},
+                       "signingCertificate": identity, "provisioningProfiles": provisioning_map,
                        "manageAppVersionAndBuildNumber": False, "uploadSymbols": True}
             options_file = work / "ExportOptions.plist"
             options_file.write_bytes(plistlib.dumps(options))
@@ -336,6 +453,9 @@ def sign(args):
             with zipfile.ZipFile(ipas[0]) as ipa:
                 info = plistlib.loads(ipa.read("Payload/Lolly.app/Info.plist"))
                 require(info["CFBundleIdentifier"] == receipt["application"]["bundle"] and info["CFBundleShortVersionString"] == receipt["application"]["version"] and info["CFBundleVersion"] == receipt["application"]["version"], "The exported application identity or version differs.")
+                for ext in ext_signing:
+                    ext_ipa_info = plistlib.loads(ipa.read(f"Payload/Lolly.app/PlugIns/{ext['name']}/Info.plist"))
+                    require(ext_ipa_info["CFBundleIdentifier"] == ext["bundle"] and ext_ipa_info["CFBundleShortVersionString"] == receipt["application"]["version"] and ext_ipa_info["CFBundleVersion"] == receipt["application"]["version"], "An exported extension identity or version differs.")
             shutil.copyfile(ipas[0], args.output / "Lolly.ipa") if ipas[0].name != "Lolly.ipa" else None
             (args.output / "release.json").write_text(json.dumps({"source": args.source, "runId": args.run_id, "runAttempt": args.run_attempt,
                 "unsignedReceiptSha256": args.receipt_sha, "ipaSha256": file_digest(args.output / "Lolly.ipa")}, sort_keys=True) + "\n")

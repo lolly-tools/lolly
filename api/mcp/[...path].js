@@ -4770,6 +4770,7 @@ function inspectDesignV1(boxes2, opts = {}) {
       // the query rather than in `image` (engine/src/design-scene.ts reads them out).
       ...kind === "3d" && text2(row.scene) ? { scene: text2(row.scene) } : {},
       ...kind === "web" && text2(row.web).trim() ? { web: text2(row.web).trim() } : {},
+      ...kind === "chart" && text2(row.chartId).trim() ? { chartId: text2(row.chartId).trim() } : {},
       ...timed ? {
         timing: {
           start,
@@ -4833,7 +4834,49 @@ function inspectDesignV1(boxes2, opts = {}) {
     } else if (kind === "web" && !assetId(row.image)) {
       finding(findings, "design.web.no-poster", "info", `${path}/image`, "Web page layer has no poster; exports show a card naming the site.", id5 ? { layerId: id5 } : {});
     }
+    if (kind === "chart") {
+      const cid = text2(row.chartId).trim();
+      if (!cid || opts.charts && !(cid in opts.charts)) {
+        finding(
+          findings,
+          "design.chart.missing",
+          "error",
+          `${path}/chartId`,
+          cid ? `Chart layer references missing payload "${cid}".` : "Chart layer has no chartId payload reference.",
+          id5 ? { layerId: id5 } : {}
+        );
+      }
+    }
   });
+  const reportedCycleKeys = /* @__PURE__ */ new Set();
+  for (const layer of layers) {
+    if (!layer.id) continue;
+    const visited = /* @__PURE__ */ new Set([layer.id]);
+    let cur = rows3.get(layer.id);
+    let hops = 0;
+    while (cur && hops < 128) {
+      hops++;
+      const nextOwner = text2(cur.layoutOwner).trim() || text2(cur.group).trim() || text2(cur.frame).trim();
+      if (!nextOwner) break;
+      if (visited.has(nextOwner)) {
+        const key2 = [...visited].sort().join("->");
+        if (!reportedCycleKeys.has(key2)) {
+          reportedCycleKeys.add(key2);
+          finding(
+            findings,
+            "design.layer.ownership-cycle",
+            "error",
+            `/boxes/${layer.index}`,
+            `Ownership cycle detected across layers: ${[...visited].sort().join(", ")}.`,
+            { layerId: layer.id }
+          );
+        }
+        break;
+      }
+      visited.add(nextOwner);
+      cur = rows3.get(nextOwner);
+    }
+  }
   const artboardLayers = layers.filter((layer) => layer.kind === "frame");
   const artboardIds = new Set(artboardLayers.map((layer) => layer.id).filter(Boolean));
   const children2 = /* @__PURE__ */ new Map();
@@ -4955,7 +4998,8 @@ var init_design_v1 = __esm({
       "3d",
       "web",
       "webcam",
-      "group"
+      "group",
+      "chart"
     ];
     KINDS = new Set(DESIGN_LAYER_KINDS);
     REQUIRES_MOUNT = ["text-overflow", "computed-contrast", "resolved-fonts"];
@@ -5272,6 +5316,856 @@ var init_unpack_report_v1 = __esm({
   "packages/core/src/unpack-report-v1.ts"() {
     "use strict";
     UNPACK_REPORT_FORMAT = "unpack-report-v1";
+  }
+});
+
+// packages/core/src/campaign-bom-v1.ts
+function hasAsciiControlChars(s, allowWhitespace = false) {
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (allowWhitespace && (code === 9 || code === 10 || code === 13)) continue;
+    if (code <= 31 || code === 127) return true;
+  }
+  return false;
+}
+function isPlainRecord(v) {
+  return !!v && typeof v === "object" && !Array.isArray(v);
+}
+function isSafeJson(v, depth = 0) {
+  if (depth > 20) return false;
+  if (v === null || v === void 0 || typeof v === "boolean" || typeof v === "string") return true;
+  if (typeof v === "number") return Number.isFinite(v);
+  if (Array.isArray(v)) return v.every((item2) => isSafeJson(item2, depth + 1));
+  if (!isPlainRecord(v)) return false;
+  for (const [k, val] of Object.entries(v)) {
+    if (FORBIDDEN_KEYS.has(k) || !isSafeJson(val, depth + 1)) return false;
+  }
+  return true;
+}
+function assertSlug(v, label6) {
+  if (typeof v !== "string" || !SLUG_RE.test(v) || FORBIDDEN_KEYS.has(v)) {
+    throw new Error(`Invalid ${label6}: expected 1..64 safe identifier characters.`);
+  }
+  return v;
+}
+function assertBoundedText(v, label6, max = 240) {
+  if (typeof v !== "string" || v.trim().length === 0 || v.length > max) {
+    throw new Error(`Invalid ${label6}: expected 1..${max} characters.`);
+  }
+  return v;
+}
+function rejectSecretBearingKeys(v, label6) {
+  if (Array.isArray(v)) {
+    for (let i = 0; i < v.length; i++) rejectSecretBearingKeys(v[i], `${label6}[${i}]`);
+    return;
+  }
+  if (!isPlainRecord(v)) return;
+  for (const [k, child2] of Object.entries(v)) {
+    const normalized = k.toLowerCase().replace(/[_-]/g, "");
+    if (SECRET_BEARING_KEYS.has(normalized)) {
+      throw new Error(`Refusing secret-bearing key "${k}" in ${label6}: credentials must stay outside Campaign BOM files.`);
+    }
+    rejectSecretBearingKeys(child2, `${label6}.${k}`);
+  }
+}
+function parseTabularColumnMapping(raw, label6) {
+  if (!isPlainRecord(raw)) throw new Error(`Invalid ${label6}: expected an object.`);
+  for (const k of Object.keys(raw)) {
+    if (!COLUMN_MAPPING_ALLOWED_KEYS.has(k)) {
+      throw new Error(`Unknown property "${k}" in ${label6}.`);
+    }
+  }
+  const out = {};
+  const colProps = [
+    "keyColumn",
+    "localeColumn",
+    "dirColumn",
+    "colourwayColumn",
+    "publishAtColumn",
+    "embargoUntilColumn",
+    "expiresAtColumn",
+    "channelColumn",
+    "statusWritebackColumn",
+    "urlWritebackColumn"
+  ];
+  for (const prop4 of colProps) {
+    if (raw[prop4] !== void 0) {
+      const col = assertBoundedText(raw[prop4], `${label6}.${prop4}`, 120);
+      if (hasAsciiControlChars(col)) throw new Error(`Invalid ${label6}.${prop4}: control characters are not allowed.`);
+      out[prop4] = col;
+    }
+  }
+  if (raw.fieldColumns !== void 0) {
+    if (!isPlainRecord(raw.fieldColumns) || Object.keys(raw.fieldColumns).length > BOM_MAX_FIELDS) {
+      throw new Error(`Invalid ${label6}.fieldColumns: expected up to ${BOM_MAX_FIELDS} field entries.`);
+    }
+    const fieldColumns = {};
+    for (const [fid, colName] of Object.entries(raw.fieldColumns)) {
+      const safeFid = assertSlug(fid, `${label6}.fieldColumns.${fid}`);
+      const safeCol = assertBoundedText(colName, `${label6}.fieldColumns.${safeFid}`, 120);
+      if (hasAsciiControlChars(safeCol)) throw new Error(`Invalid ${label6}.fieldColumns.${safeFid}.`);
+      fieldColumns[safeFid] = safeCol;
+    }
+    out.fieldColumns = fieldColumns;
+  }
+  return out;
+}
+function parseDataSourceDescriptorV1(raw, label6 = "dataSource") {
+  if (!isPlainRecord(raw) || !isSafeJson(raw)) {
+    throw new Error(`Invalid ${label6}: expected a JSON object.`);
+  }
+  rejectSecretBearingKeys(raw, label6);
+  for (const k of Object.keys(raw)) {
+    if (!DATA_SOURCE_ALLOWED_KEYS.has(k)) {
+      throw new Error(`Unknown property "${k}" in ${label6}.`);
+    }
+  }
+  if (typeof raw.kind !== "string" || !DATA_SOURCE_KIND_SET.has(raw.kind)) {
+    throw new Error(`Invalid ${label6}.kind: expected one of ${DATA_SOURCE_KINDS.join(", ")}.`);
+  }
+  const kind = raw.kind;
+  const out = { kind };
+  if (raw.label !== void 0) out.label = assertBoundedText(raw.label, `${label6}.label`, 160);
+  if (raw.path !== void 0) {
+    const p = assertBoundedText(raw.path, `${label6}.path`, 512);
+    if (hasAsciiControlChars(p)) throw new Error(`Invalid ${label6}.path: control characters are not allowed.`);
+    out.path = p;
+  }
+  if (raw.delimiter !== void 0) {
+    if (raw.delimiter !== "," && raw.delimiter !== "	" && raw.delimiter !== ";" && raw.delimiter !== "|") {
+      throw new Error(`Invalid ${label6}.delimiter: expected ",", "\\t", ";" or "|".`);
+    }
+    out.delimiter = raw.delimiter;
+  }
+  if (raw.sheet !== void 0) {
+    if (typeof raw.sheet === "number") {
+      if (!Number.isSafeInteger(raw.sheet) || raw.sheet < 0 || raw.sheet > 255) {
+        throw new Error(`Invalid ${label6}.sheet: expected 0..255 worksheet index.`);
+      }
+      out.sheet = raw.sheet;
+    } else {
+      const sh = assertBoundedText(raw.sheet, `${label6}.sheet`, 100);
+      if (hasAsciiControlChars(sh)) throw new Error(`Invalid ${label6}.sheet.`);
+      out.sheet = sh;
+    }
+  }
+  if (raw.spreadsheetId !== void 0) {
+    if (typeof raw.spreadsheetId !== "string" || !SPREADSHEET_ID_RE.test(raw.spreadsheetId)) {
+      throw new Error(`Invalid ${label6}.spreadsheetId: expected 10..128 alphanumeric, "-" or "_" characters.`);
+    }
+    out.spreadsheetId = raw.spreadsheetId;
+  }
+  if (raw.range !== void 0) {
+    if (typeof raw.range !== "string" || raw.range.length > 128 || !raw.range.trim() || UNSAFE_SEGMENT_CHARS_RE.test(raw.range) || hasAsciiControlChars(raw.range)) {
+      throw new Error(`Invalid ${label6}.range: expected 1..128 safe A1 range characters.`);
+    }
+    out.range = raw.range;
+  }
+  if (raw.baseId !== void 0) {
+    if (typeof raw.baseId !== "string" || !AIRTABLE_BASE_ID_RE.test(raw.baseId)) {
+      throw new Error(`Invalid ${label6}.baseId: expected Airtable base ID matching app[a-zA-Z0-9]{8,32}.`);
+    }
+    out.baseId = raw.baseId;
+  }
+  if (raw.table !== void 0) {
+    if (typeof raw.table !== "string" || raw.table.length > 128 || !raw.table.trim() || UNSAFE_SEGMENT_CHARS_RE.test(raw.table) || hasAsciiControlChars(raw.table) || raw.table === "." || raw.table === "..") {
+      throw new Error(`Invalid ${label6}.table: expected 1..128 safe table identifier characters.`);
+    }
+    out.table = raw.table;
+  }
+  if (raw.view !== void 0) {
+    const view = assertBoundedText(raw.view, `${label6}.view`, 128);
+    if (hasAsciiControlChars(view)) throw new Error(`Invalid ${label6}.view.`);
+    out.view = view;
+  }
+  if (raw.filterByFormula !== void 0) {
+    const formula = assertBoundedText(raw.filterByFormula, `${label6}.filterByFormula`, 500);
+    if (hasAsciiControlChars(formula, true)) throw new Error(`Invalid ${label6}.filterByFormula.`);
+    out.filterByFormula = formula;
+  }
+  if (raw.mapping !== void 0) {
+    out.mapping = parseTabularColumnMapping(raw.mapping, `${label6}.mapping`);
+  }
+  for (const shortKey of ["keyColumn", "statusWritebackColumn", "urlWritebackColumn"]) {
+    if (raw[shortKey] !== void 0) {
+      const col = assertBoundedText(raw[shortKey], `${label6}.${shortKey}`, 120);
+      if (hasAsciiControlChars(col)) throw new Error(`Invalid ${label6}.${shortKey}.`);
+      out[shortKey] = col;
+    }
+  }
+  if (kind === "google-sheets" && !out.spreadsheetId) {
+    throw new Error(`Invalid ${label6}: spreadsheetId is required when kind is "google-sheets".`);
+  }
+  if (kind === "airtable" && (!out.baseId || !out.table)) {
+    throw new Error(`Invalid ${label6}: baseId and table are required when kind is "airtable".`);
+  }
+  return out;
+}
+function parseScheduleEnvelopeV1(raw, label6 = "schedule") {
+  if (!isPlainRecord(raw)) throw new Error(`Invalid ${label6}: expected an object.`);
+  const out = {};
+  for (const key2 of ["publishAt", "embargoUntil", "expiresAt"]) {
+    if (raw[key2] !== void 0) {
+      if (typeof raw[key2] !== "string" || !ISO_DATE_RE.test(raw[key2]) || Number.isNaN(Date.parse(raw[key2]))) {
+        throw new Error(`Invalid ${label6}.${key2}: expected ISO-8601 date or timestamp.`);
+      }
+      out[key2] = raw[key2];
+    }
+  }
+  if (out.embargoUntil && out.publishAt && Date.parse(out.publishAt) < Date.parse(out.embargoUntil)) {
+    throw new Error(`Invalid ${label6}: publishAt cannot precede embargoUntil.`);
+  }
+  if (out.publishAt && out.expiresAt && Date.parse(out.expiresAt) <= Date.parse(out.publishAt)) {
+    throw new Error(`Invalid ${label6}: expiresAt must be after publishAt.`);
+  }
+  if (raw.timezone !== void 0) out.timezone = assertBoundedText(raw.timezone, `${label6}.timezone`, 64);
+  if (raw.channel !== void 0) out.channel = assertSlug(raw.channel, `${label6}.channel`);
+  if (raw.destinationId !== void 0) out.destinationId = assertSlug(raw.destinationId, `${label6}.destinationId`);
+  if (raw.status !== void 0) {
+    if (typeof raw.status !== "string" || !STATUS_SET.has(raw.status)) {
+      throw new Error(`Invalid ${label6}.status.`);
+    }
+    out.status = raw.status;
+  }
+  return out;
+}
+function topologicalBomSteps(steps) {
+  const byId = /* @__PURE__ */ new Map();
+  for (const s of steps) {
+    if (byId.has(s.id)) throw new Error(`Duplicate BOM step id "${s.id}".`);
+    byId.set(s.id, s);
+  }
+  const depsOf = /* @__PURE__ */ new Map();
+  for (const s of steps) {
+    const deps = /* @__PURE__ */ new Set();
+    for (const b of s.bindings ?? []) {
+      if ("$step" in b.from) {
+        const targetId = b.from.$step;
+        if (targetId === s.id) throw new Error(`Step "${s.id}" cannot depend on its own output.`);
+        const target2 = byId.get(targetId);
+        if (!target2) throw new Error(`Step "${s.id}" references unknown upstream step "${targetId}".`);
+        if (target2.role !== "ingredient") {
+          throw new Error(`Step "${s.id}" references "${targetId}", which has role "${target2.role}" instead of "ingredient".`);
+        }
+        deps.add(targetId);
+      }
+    }
+    depsOf.set(s.id, [...deps]);
+  }
+  const state = /* @__PURE__ */ new Map();
+  const depthMap = /* @__PURE__ */ new Map();
+  const ordered = [];
+  const visit2 = (id5) => {
+    const cur = state.get(id5);
+    if (cur === "visiting") throw new Error(`Cycle detected in BOM step graph at "${id5}".`);
+    if (cur === "done") return depthMap.get(id5);
+    state.set(id5, "visiting");
+    const deps = depsOf.get(id5) ?? [];
+    let maxParent = 0;
+    for (const dep of deps) {
+      maxParent = Math.max(maxParent, visit2(dep));
+    }
+    const depth = maxParent + 1;
+    if (depth > BOM_MAX_DAG_DEPTH) {
+      throw new Error(`Step "${id5}" exceeds maximum BOM graph depth (${BOM_MAX_DAG_DEPTH}).`);
+    }
+    state.set(id5, "done");
+    depthMap.set(id5, depth);
+    ordered.push({ step: byId.get(id5), depth, dependsOn: deps });
+    return depth;
+  };
+  for (const s of steps) visit2(s.id);
+  return ordered;
+}
+function parseCampaignBomV1(raw) {
+  const encoded2 = JSON.stringify(raw);
+  if (!encoded2 || encoded2.length > BOM_MAX_JSON_BYTES || !isPlainRecord(raw) || !isSafeJson(raw)) {
+    throw new Error("Invalid Campaign BOM payload.");
+  }
+  if (raw.schema !== CAMPAIGN_BOM_FORMAT) {
+    throw new Error(`Unsupported BOM schema: expected "${CAMPAIGN_BOM_FORMAT}".`);
+  }
+  if (typeof raw.version !== "number" || !Number.isSafeInteger(raw.version) || raw.version < 1) {
+    throw new Error("Invalid BOM version: expected a positive integer.");
+  }
+  const id5 = assertSlug(raw.id, "id");
+  const name = assertBoundedText(raw.name, "name", 160);
+  const description = raw.description !== void 0 ? assertBoundedText(raw.description, "description", 1e3) : void 0;
+  const communication = raw.communication !== void 0 ? assertSlug(raw.communication, "communication") : void 0;
+  let designSystem2;
+  if (raw.designSystem !== void 0) {
+    if (!isPlainRecord(raw.designSystem)) throw new Error("Invalid designSystem block.");
+    designSystem2 = {
+      ...raw.designSystem.id !== void 0 ? { id: assertBoundedText(raw.designSystem.id, "designSystem.id", 120) } : {},
+      ...raw.designSystem.revision !== void 0 ? { revision: assertBoundedText(raw.designSystem.revision, "designSystem.revision", 120) } : {}
+    };
+  }
+  const dataSource = raw.dataSource !== void 0 ? parseDataSourceDescriptorV1(raw.dataSource, "dataSource") : void 0;
+  if (!Array.isArray(raw.fields) || raw.fields.length > BOM_MAX_FIELDS) {
+    throw new Error(`Invalid BOM fields: expected 0..${BOM_MAX_FIELDS} entries.`);
+  }
+  const fieldIds = /* @__PURE__ */ new Set();
+  const fields2 = raw.fields.map((f, idx) => {
+    if (!isPlainRecord(f)) throw new Error(`Invalid field at index ${idx}.`);
+    const fid = assertSlug(f.id, `fields[${idx}].id`);
+    if (fieldIds.has(fid)) throw new Error(`Duplicate field id "${fid}".`);
+    fieldIds.add(fid);
+    const label6 = assertBoundedText(f.label, `fields[${idx}].label`, 120);
+    if (typeof f.type !== "string" || !FIELD_TYPE_SET.has(f.type)) {
+      throw new Error(`Invalid field type on "${fid}".`);
+    }
+    const out = { id: fid, label: label6, type: f.type };
+    if (f.required !== void 0) {
+      if (typeof f.required !== "boolean") throw new Error(`Invalid required flag on "${fid}".`);
+      out.required = f.required;
+    }
+    if (f.maxLength !== void 0) {
+      if (typeof f.maxLength !== "number" || !Number.isSafeInteger(f.maxLength) || f.maxLength < 1 || f.maxLength > 1e4) {
+        throw new Error(`Invalid maxLength on "${fid}".`);
+      }
+      out.maxLength = f.maxLength;
+    }
+    if (f.default !== void 0) {
+      if (typeof f.default !== "string" && typeof f.default !== "number") {
+        throw new Error(`Invalid default on "${fid}".`);
+      }
+      out.default = f.default;
+    }
+    if (f.options !== void 0) {
+      if (!Array.isArray(f.options) || !f.options.length || f.options.length > 100 || !f.options.every((o) => typeof o === "string" && o.length <= 160)) {
+        throw new Error(`Invalid options on "${fid}".`);
+      }
+      out.options = [...f.options];
+    }
+    return out;
+  });
+  let matrix;
+  const axisIds = /* @__PURE__ */ new Set();
+  if (raw.matrix !== void 0) {
+    if (!isPlainRecord(raw.matrix) || !Array.isArray(raw.matrix.axes) || raw.matrix.axes.length > BOM_MAX_AXES) {
+      throw new Error(`Invalid matrix: expected 0..${BOM_MAX_AXES} axes.`);
+    }
+    const axes = raw.matrix.axes.map((ax, i) => {
+      if (!isPlainRecord(ax)) throw new Error(`Invalid matrix axis at ${i}.`);
+      const aid = assertSlug(ax.id, `matrix.axes[${i}].id`);
+      if (axisIds.has(aid)) throw new Error(`Duplicate matrix axis id "${aid}".`);
+      axisIds.add(aid);
+      if (typeof ax.kind !== "string" || !AXIS_KIND_SET.has(ax.kind)) {
+        throw new Error(`Invalid matrix axis kind on "${aid}".`);
+      }
+      if (!Array.isArray(ax.entries) || !ax.entries.length || ax.entries.length > BOM_MAX_AXIS_ENTRIES) {
+        throw new Error(`Axis "${aid}" must declare 1..${BOM_MAX_AXIS_ENTRIES} entries.`);
+      }
+      const entryIds = /* @__PURE__ */ new Set();
+      const entries = ax.entries.map((ent, j) => {
+        if (!isPlainRecord(ent)) throw new Error(`Invalid entry ${j} in axis "${aid}".`);
+        const eid = assertSlug(ent.id, `matrix.axes[${i}].entries[${j}].id`);
+        if (entryIds.has(eid)) throw new Error(`Duplicate entry "${eid}" in axis "${aid}".`);
+        entryIds.add(eid);
+        const item2 = { id: eid };
+        if (ent.label !== void 0) item2.label = assertBoundedText(ent.label, `${aid}.${eid}.label`, 120);
+        if (ent.locale !== void 0) item2.locale = assertBoundedText(ent.locale, `${aid}.${eid}.locale`, 35);
+        if (ent.dir !== void 0) {
+          if (ent.dir !== "ltr" && ent.dir !== "rtl") throw new Error(`Invalid dir on "${aid}.${eid}".`);
+          item2.dir = ent.dir;
+        }
+        if (ent.colourway !== void 0) item2.colourway = assertSlug(ent.colourway, `${aid}.${eid}.colourway`);
+        if (ent.surface !== void 0) item2.surface = assertSlug(ent.surface, `${aid}.${eid}.surface`);
+        if (ent.width !== void 0) {
+          if (typeof ent.width !== "number" || !Number.isFinite(ent.width) || ent.width <= 0 || ent.width > 16384) throw new Error(`Invalid width on "${aid}.${eid}".`);
+          item2.width = ent.width;
+        }
+        if (ent.height !== void 0) {
+          if (typeof ent.height !== "number" || !Number.isFinite(ent.height) || ent.height <= 0 || ent.height > 16384) throw new Error(`Invalid height on "${aid}.${eid}".`);
+          item2.height = ent.height;
+        }
+        if (ent.unit !== void 0) {
+          if (typeof ent.unit !== "string" || !UNIT_SET.has(ent.unit)) throw new Error(`Invalid unit on "${aid}.${eid}".`);
+          item2.unit = ent.unit;
+        }
+        if (ent.dpi !== void 0) {
+          if (typeof ent.dpi !== "number" || !Number.isSafeInteger(ent.dpi) || ent.dpi < 36 || ent.dpi > 1200) throw new Error(`Invalid dpi on "${aid}.${eid}".`);
+          item2.dpi = ent.dpi;
+        }
+        if (ent.format !== void 0) {
+          if (typeof ent.format !== "string" || !FORMAT_SET.has(ent.format)) throw new Error(`Invalid format on "${aid}.${eid}".`);
+          item2.format = ent.format;
+        }
+        if (ent.channel !== void 0) item2.channel = assertSlug(ent.channel, `${aid}.${eid}.channel`);
+        if (ent.values !== void 0) {
+          if (!isPlainRecord(ent.values)) throw new Error(`Invalid values on "${aid}.${eid}".`);
+          item2.values = structuredClone(ent.values);
+        }
+        if (ent.schedule !== void 0) item2.schedule = parseScheduleEnvelopeV1(ent.schedule, `${aid}.${eid}.schedule`);
+        return item2;
+      });
+      return {
+        id: aid,
+        kind: ax.kind,
+        ...ax.label !== void 0 ? { label: assertBoundedText(ax.label, `matrix.axes[${i}].label`, 120) } : {},
+        entries
+      };
+    });
+    const parsePreds = (list4, label6) => {
+      if (list4 === void 0) return void 0;
+      if (!Array.isArray(list4) || list4.length > 64) throw new Error(`Invalid ${label6}.`);
+      return list4.map((p, k) => {
+        if (!isPlainRecord(p) || !Object.keys(p).length) throw new Error(`Invalid ${label6}[${k}].`);
+        const pred = {};
+        for (const [pk, pv2] of Object.entries(p)) {
+          if (FORBIDDEN_KEYS.has(pk)) throw new Error(`Invalid key in ${label6}[${k}].`);
+          if (typeof pv2 === "string") pred[pk] = pv2;
+          else if (Array.isArray(pv2) && pv2.length > 0 && pv2.length <= 50 && pv2.every((x) => typeof x === "string")) pred[pk] = [...pv2];
+          else throw new Error(`Invalid value for "${pk}" in ${label6}[${k}].`);
+        }
+        return pred;
+      });
+    };
+    const maxCells = raw.matrix.maxCells !== void 0 ? (() => {
+      if (typeof raw.matrix.maxCells !== "number" || !Number.isSafeInteger(raw.matrix.maxCells) || raw.matrix.maxCells < 1 || raw.matrix.maxCells > BOM_HARD_MAX_CELLS) {
+        throw new Error(`Invalid matrix.maxCells: expected 1..${BOM_HARD_MAX_CELLS}.`);
+      }
+      return raw.matrix.maxCells;
+    })() : void 0;
+    const include = parsePreds(raw.matrix.include, "matrix.include");
+    const exclude = parsePreds(raw.matrix.exclude, "matrix.exclude");
+    matrix = {
+      axes,
+      ...include ? { include } : {},
+      ...exclude ? { exclude } : {},
+      ...maxCells !== void 0 ? { maxCells } : {}
+    };
+  }
+  if (!Array.isArray(raw.steps) || !raw.steps.length || raw.steps.length > BOM_MAX_STEPS) {
+    throw new Error(`Invalid BOM steps: expected 1..${BOM_MAX_STEPS} steps.`);
+  }
+  const steps = raw.steps.map((s, idx) => {
+    if (!isPlainRecord(s)) throw new Error(`Invalid step at index ${idx}.`);
+    const sid = assertSlug(s.id, `steps[${idx}].id`);
+    const sname = assertBoundedText(s.name, `steps[${idx}].name`, 160);
+    if (typeof s.role !== "string" || !ROLE_SET.has(s.role)) throw new Error(`Invalid role on step "${sid}".`);
+    const toolId = assertSlug(s.toolId, `steps[${idx}].toolId`);
+    if (typeof s.format !== "string" || !FORMAT_SET.has(s.format)) throw new Error(`Invalid format on step "${sid}".`);
+    const step = {
+      id: sid,
+      name: sname,
+      role: s.role,
+      toolId,
+      format: s.format
+    };
+    if (s.channel !== void 0) step.channel = assertSlug(s.channel, `steps[${idx}].channel`);
+    if (s.sizeSet !== void 0) step.sizeSet = assertSlug(s.sizeSet, `steps[${idx}].sizeSet`);
+    if (s.surfaces !== void 0) {
+      if (!Array.isArray(s.surfaces) || !s.surfaces.length || s.surfaces.length > 24) {
+        throw new Error(`Invalid surfaces on step "${sid}".`);
+      }
+      step.surfaces = s.surfaces.map((surf, k) => assertSlug(surf, `steps[${idx}].surfaces[${k}]`));
+    }
+    if (s.width !== void 0) {
+      if (typeof s.width !== "number" || !Number.isFinite(s.width) || s.width <= 0 || s.width > 16384) throw new Error(`Invalid width on step "${sid}".`);
+      step.width = s.width;
+    }
+    if (s.height !== void 0) {
+      if (typeof s.height !== "number" || !Number.isFinite(s.height) || s.height <= 0 || s.height > 16384) throw new Error(`Invalid height on step "${sid}".`);
+      step.height = s.height;
+    }
+    if (s.unit !== void 0) {
+      if (typeof s.unit !== "string" || !UNIT_SET.has(s.unit)) throw new Error(`Invalid unit on step "${sid}".`);
+      step.unit = s.unit;
+    }
+    if (s.dpi !== void 0) {
+      if (typeof s.dpi !== "number" || !Number.isSafeInteger(s.dpi) || s.dpi < 36 || s.dpi > 1200) throw new Error(`Invalid dpi on step "${sid}".`);
+      step.dpi = s.dpi;
+    }
+    if (s.values !== void 0) {
+      if (!isPlainRecord(s.values)) throw new Error(`Invalid values on step "${sid}".`);
+      step.values = structuredClone(s.values);
+    }
+    if (s.bindings !== void 0) {
+      if (!Array.isArray(s.bindings) || s.bindings.length > 64) throw new Error(`Invalid bindings on step "${sid}".`);
+      const targets = /* @__PURE__ */ new Set();
+      step.bindings = s.bindings.map((b, bIdx) => {
+        if (!isPlainRecord(b) || typeof b.input !== "string" || !INPUT_ID_RE.test(b.input) || FORBIDDEN_KEYS.has(b.input)) {
+          throw new Error(`Invalid binding input at ${sid}.bindings[${bIdx}].`);
+        }
+        const box4 = b.box !== void 0 ? assertSlug(b.box, `${sid}.bindings[${bIdx}].box`) : void 0;
+        const property4 = b.property !== void 0 ? assertSlug(b.property, `${sid}.bindings[${bIdx}].property`) : void 0;
+        if (box4 === void 0 !== (property4 === void 0)) {
+          throw new Error(`Binding at ${sid}.bindings[${bIdx}] must set both box and property or neither.`);
+        }
+        const targetKey = `${b.input}/${box4 ?? ""}/${property4 ?? ""}`;
+        if (targets.has(targetKey)) throw new Error(`Duplicate binding target "${targetKey}" on step "${sid}".`);
+        targets.add(targetKey);
+        if (!isPlainRecord(b.from)) throw new Error(`Invalid binding source on step "${sid}".`);
+        let from;
+        if (typeof b.from.$field === "string") {
+          const ref2 = assertSlug(b.from.$field, `${sid}.bindings[${bIdx}].from.$field`);
+          from = { $field: ref2 };
+        } else if (typeof b.from.$step === "string") {
+          const ref2 = assertSlug(b.from.$step, `${sid}.bindings[${bIdx}].from.$step`);
+          from = { $step: ref2 };
+        } else if (typeof b.from.$axis === "string") {
+          const ref2 = assertSlug(b.from.$axis, `${sid}.bindings[${bIdx}].from.$axis`);
+          if (!axisIds.has(ref2)) throw new Error(`Binding on step "${sid}" references unknown matrix axis "${ref2}".`);
+          from = { $axis: ref2 };
+        } else if (isPlainRecord(b.from.$utm)) {
+          const u = b.from.$utm;
+          const ref2 = assertSlug(u.field, `${sid}.bindings[${bIdx}].from.$utm.field`);
+          from = {
+            $utm: {
+              field: ref2,
+              ...u.source !== void 0 ? { source: assertBoundedText(u.source, "utm.source", 80) } : {},
+              ...u.medium !== void 0 ? { medium: assertBoundedText(u.medium, "utm.medium", 80) } : {},
+              ...u.campaign !== void 0 ? { campaign: assertBoundedText(u.campaign, "utm.campaign", 120) } : {},
+              ...u.content !== void 0 ? { content: assertBoundedText(u.content, "utm.content", 120) } : {}
+            }
+          };
+        } else {
+          throw new Error(`Unsupported binding source on step "${sid}".`);
+        }
+        return {
+          input: b.input,
+          ...box4 ? { box: box4, property: property4 } : {},
+          from
+        };
+      });
+    }
+    if (s.fallbacks !== void 0) {
+      if (!Array.isArray(s.fallbacks) || s.fallbacks.length > 16) throw new Error(`Invalid fallbacks on step "${sid}".`);
+      step.fallbacks = s.fallbacks.map((fb, fIdx) => {
+        if (!isPlainRecord(fb) || typeof fb.input !== "string" || !INPUT_ID_RE.test(fb.input)) {
+          throw new Error(`Invalid fallback at ${sid}.fallbacks[${fIdx}].`);
+        }
+        if (!Array.isArray(fb.candidates) || !fb.candidates.length || fb.candidates.length > 8) {
+          throw new Error(`Fallback on "${sid}.${fb.input}" must declare 1..8 candidates.`);
+        }
+        const candidates2 = fb.candidates.map((c) => {
+          if (typeof c === "string" || typeof c === "number" && Number.isFinite(c)) return c;
+          if (isPlainRecord(c) && typeof c.$field === "string") return { $field: assertSlug(c.$field, "fallback.$field") };
+          throw new Error(`Invalid fallback candidate on "${sid}.${fb.input}".`);
+        });
+        return {
+          input: fb.input,
+          ...fb.onFinding !== void 0 ? { onFinding: assertBoundedText(fb.onFinding, "fallback.onFinding", 120) } : {},
+          candidates: candidates2
+        };
+      });
+    }
+    if (s.schedule !== void 0) step.schedule = parseScheduleEnvelopeV1(s.schedule, `${sid}.schedule`);
+    return step;
+  });
+  if (!steps.some((s) => s.role === "deliverable")) {
+    throw new Error("Campaign BOM must include at least one deliverable step.");
+  }
+  topologicalBomSteps(steps);
+  const schedule = raw.schedule !== void 0 ? parseScheduleEnvelopeV1(raw.schedule, "schedule") : void 0;
+  let patches;
+  if (raw.patches !== void 0) {
+    if (!isPlainRecord(raw.patches) || Object.keys(raw.patches).length > BOM_HARD_MAX_CELLS) {
+      throw new Error("Invalid patches map.");
+    }
+    patches = {};
+    for (const [coord3, patchObj] of Object.entries(raw.patches)) {
+      if (FORBIDDEN_KEYS.has(coord3) || !coord3.trim() || coord3.length > 240 || !isPlainRecord(patchObj)) {
+        throw new Error(`Invalid patch entry for coordinate "${coord3}".`);
+      }
+      patches[coord3] = structuredClone(patchObj);
+    }
+  }
+  return {
+    schema: CAMPAIGN_BOM_FORMAT,
+    version: raw.version,
+    id: id5,
+    name,
+    ...description !== void 0 ? { description } : {},
+    ...communication !== void 0 ? { communication } : {},
+    ...designSystem2 ? { designSystem: designSystem2 } : {},
+    ...dataSource ? { dataSource } : {},
+    fields: fields2,
+    steps,
+    ...matrix ? { matrix } : {},
+    ...schedule ? { schedule } : {},
+    ...patches ? { patches } : {}
+  };
+}
+function validateReleasePacketV1(raw) {
+  if (!isPlainRecord(raw) || !isSafeJson(raw)) throw new Error("Invalid ReleasePacketV1.");
+  if (raw.schema !== RELEASE_PACKET_FORMAT || raw.version !== RELEASE_PACKET_VERSION) {
+    throw new Error(`Expected ${RELEASE_PACKET_FORMAT} v${RELEASE_PACKET_VERSION}.`);
+  }
+  assertSlug(raw.bomId, "bomId");
+  if (typeof raw.bomVersion !== "number" || !Number.isSafeInteger(raw.bomVersion) || raw.bomVersion < 1) {
+    throw new Error("Invalid bomVersion.");
+  }
+  if (typeof raw.editionDigest !== "string" || !/^[0-9a-f]{64}$/.test(raw.editionDigest)) {
+    throw new Error("Invalid editionDigest: expected 64-char hex SHA-256.");
+  }
+  assertBoundedText(raw.cellCoordinate, "cellCoordinate", 240);
+  assertSlug(raw.stepId, "stepId");
+  assertSlug(raw.toolId, "toolId");
+  if (!isPlainRecord(raw.media)) throw new Error("Missing media block.");
+  const m2 = raw.media;
+  if (typeof m2.format !== "string" || !FORMAT_SET.has(m2.format)) throw new Error("Invalid media.format.");
+  if (typeof m2.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(m2.sha256)) throw new Error("Invalid media.sha256.");
+  if (typeof m2.sizeBytes !== "number" || !Number.isSafeInteger(m2.sizeBytes) || m2.sizeBytes < 0) throw new Error("Invalid media.sizeBytes.");
+  if (typeof m2.c2paSigned !== "boolean") throw new Error("Invalid media.c2paSigned.");
+  if (!isPlainRecord(raw.editorial)) throw new Error("Missing editorial block.");
+  if (!isPlainRecord(raw.governance)) throw new Error("Missing governance block.");
+  const g2 = raw.governance;
+  if (g2.preflightStatus !== "clean" && g2.preflightStatus !== "warn" && g2.preflightStatus !== "error") {
+    throw new Error("Invalid governance.preflightStatus.");
+  }
+  return structuredClone(raw);
+}
+var CAMPAIGN_BOM_FORMAT, RELEASE_PACKET_FORMAT, RELEASE_PACKET_VERSION, BOM_MAX_JSON_BYTES, BOM_MAX_FIELDS, BOM_MAX_STEPS, BOM_MAX_DAG_DEPTH, BOM_MAX_AXES, BOM_MAX_AXIS_ENTRIES, BOM_DEFAULT_MAX_CELLS, BOM_HARD_MAX_CELLS, BOM_FIELD_TYPES, BOM_STEP_ROLES, BOM_FORMATS, BOM_UNITS, SCHEDULE_STATUSES, BOM_AXIS_KINDS, DATA_SOURCE_KINDS, SLUG_RE, INPUT_ID_RE, FORBIDDEN_KEYS, FORMAT_SET, UNIT_SET, ROLE_SET, FIELD_TYPE_SET, AXIS_KIND_SET, STATUS_SET, DATA_SOURCE_KIND_SET, SECRET_BEARING_KEYS, DATA_SOURCE_ALLOWED_KEYS, COLUMN_MAPPING_ALLOWED_KEYS, SPREADSHEET_ID_RE, AIRTABLE_BASE_ID_RE, UNSAFE_SEGMENT_CHARS_RE, ISO_DATE_RE;
+var init_campaign_bom_v1 = __esm({
+  "packages/core/src/campaign-bom-v1.ts"() {
+    "use strict";
+    CAMPAIGN_BOM_FORMAT = "lolly/campaign-bom-v1";
+    RELEASE_PACKET_FORMAT = "lolly/release-packet-v1";
+    RELEASE_PACKET_VERSION = 1;
+    BOM_MAX_JSON_BYTES = 512e3;
+    BOM_MAX_FIELDS = 64;
+    BOM_MAX_STEPS = 24;
+    BOM_MAX_DAG_DEPTH = 4;
+    BOM_MAX_AXES = 4;
+    BOM_MAX_AXIS_ENTRIES = 200;
+    BOM_DEFAULT_MAX_CELLS = 500;
+    BOM_HARD_MAX_CELLS = 2e3;
+    BOM_FIELD_TYPES = ["text", "longtext", "url", "number", "choice", "asset", "date"];
+    BOM_STEP_ROLES = ["ingredient", "deliverable"];
+    BOM_FORMATS = [
+      "svg",
+      "png",
+      "jpg",
+      "jpeg",
+      "webp",
+      "pdf",
+      "pdf-cmyk",
+      "mp4",
+      "webm",
+      "gif",
+      "apng",
+      "html",
+      "zip",
+      "pptx",
+      "ics"
+    ];
+    BOM_UNITS = ["px", "mm", "cm", "in", "pt"];
+    SCHEDULE_STATUSES = [
+      "planned",
+      "ready",
+      "needs-fix",
+      "in-review",
+      "approved",
+      "scheduled",
+      "published",
+      "expired",
+      "withdrawn"
+    ];
+    BOM_AXIS_KINDS = ["story", "surface", "locale", "colourway", "custom"];
+    DATA_SOURCE_KINDS = ["csv", "xlsx", "google-sheets", "airtable"];
+    SLUG_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
+    INPUT_ID_RE = /^[a-zA-Z_$][a-zA-Z0-9._$-]{0,63}$/;
+    FORBIDDEN_KEYS = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
+    FORMAT_SET = new Set(BOM_FORMATS);
+    UNIT_SET = new Set(BOM_UNITS);
+    ROLE_SET = new Set(BOM_STEP_ROLES);
+    FIELD_TYPE_SET = new Set(BOM_FIELD_TYPES);
+    AXIS_KIND_SET = new Set(BOM_AXIS_KINDS);
+    STATUS_SET = new Set(SCHEDULE_STATUSES);
+    DATA_SOURCE_KIND_SET = new Set(DATA_SOURCE_KINDS);
+    SECRET_BEARING_KEYS = /* @__PURE__ */ new Set([
+      "apikey",
+      "token",
+      "accesstoken",
+      "refreshtoken",
+      "bearer",
+      "pat",
+      "secret",
+      "clientsecret",
+      "authorization",
+      "password",
+      "credentials"
+    ]);
+    DATA_SOURCE_ALLOWED_KEYS = /* @__PURE__ */ new Set([
+      "kind",
+      "label",
+      "path",
+      "delimiter",
+      "sheet",
+      "spreadsheetId",
+      "range",
+      "baseId",
+      "table",
+      "view",
+      "filterByFormula",
+      "mapping",
+      "keyColumn",
+      "statusWritebackColumn",
+      "urlWritebackColumn"
+    ]);
+    COLUMN_MAPPING_ALLOWED_KEYS = /* @__PURE__ */ new Set([
+      "keyColumn",
+      "localeColumn",
+      "dirColumn",
+      "colourwayColumn",
+      "publishAtColumn",
+      "embargoUntilColumn",
+      "expiresAtColumn",
+      "channelColumn",
+      "fieldColumns",
+      "statusWritebackColumn",
+      "urlWritebackColumn"
+    ]);
+    SPREADSHEET_ID_RE = /^[a-zA-Z0-9-_]{10,128}$/;
+    AIRTABLE_BASE_ID_RE = /^app[a-zA-Z0-9]{8,32}$/;
+    UNSAFE_SEGMENT_CHARS_RE = /[?#\\/]/;
+    ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2})?)?$/;
+  }
+});
+
+// packages/core/src/outcome-v1.ts
+function validateRetainedPackageStateV1(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new Error("Invalid RetainedPackageStateV1.");
+  }
+  const r5 = raw;
+  if (r5.version !== RETAINED_PACKAGE_VERSION) {
+    throw new Error(`Expected RetainedPackageStateV1 version ${RETAINED_PACKAGE_VERSION}.`);
+  }
+  if (!r5.manifestExtras || typeof r5.manifestExtras !== "object" || Array.isArray(r5.manifestExtras)) {
+    throw new Error("RetainedPackageStateV1.manifestExtras must be an object.");
+  }
+  const cleanExtras = {};
+  for (const [k, v] of Object.entries(r5.manifestExtras)) {
+    if (!FORBIDDEN_KEYS2.has(k) && !LOLLY_MANIFEST_ENVELOPE_KEYS.has(k)) {
+      cleanExtras[k] = structuredClone(v);
+    }
+  }
+  if (!Array.isArray(r5.parts)) {
+    throw new Error("RetainedPackageStateV1.parts must be an array.");
+  }
+  const parts = r5.parts.map((p) => {
+    if (!p || typeof p !== "object" || Array.isArray(p)) throw new Error("Invalid retained part entry.");
+    const rec2 = p;
+    const path = typeof rec2.path === "string" ? rec2.path.trim() : "";
+    if (!path || path.startsWith("/") || path.includes("..") || path.includes("\\")) {
+      throw new Error(`Unsafe retained part path "${path}".`);
+    }
+    if (rec2.owner !== "extension" && rec2.owner !== "opaque") {
+      throw new Error(`Invalid retained part owner "${String(rec2.owner)}".`);
+    }
+    if (typeof rec2.integrity !== "string" || !rec2.integrity.startsWith("sha256-")) {
+      throw new Error(`Invalid retained part integrity on "${path}".`);
+    }
+    return {
+      path,
+      owner: rec2.owner,
+      integrity: rec2.integrity,
+      seenAtRevision: typeof rec2.seenAtRevision === "number" && Number.isSafeInteger(rec2.seenAtRevision) ? rec2.seenAtRevision : 1,
+      ...typeof rec2.inlineBase64 === "string" ? { inlineBase64: rec2.inlineBase64 } : {},
+      ...typeof rec2.storedRef === "string" ? { storedRef: rec2.storedRef } : {}
+    };
+  });
+  return {
+    version: RETAINED_PACKAGE_VERSION,
+    manifestExtras: cleanExtras,
+    parts,
+    ...Array.isArray(r5.collisions) ? { collisions: structuredClone(r5.collisions) } : {},
+    ...Array.isArray(r5.released) ? { released: structuredClone(r5.released) } : {}
+  };
+}
+var RETAINED_PACKAGE_VERSION, TERMINATION_STATES, TERMINATION_SET, FORBIDDEN_KEYS2, LOLLY_MANIFEST_ENVELOPE_KEYS;
+var init_outcome_v1 = __esm({
+  "packages/core/src/outcome-v1.ts"() {
+    "use strict";
+    RETAINED_PACKAGE_VERSION = 1;
+    TERMINATION_STATES = ["succeeded", "partial", "failed", "cancelled", "blocked"];
+    TERMINATION_SET = new Set(TERMINATION_STATES);
+    FORBIDDEN_KEYS2 = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
+    LOLLY_MANIFEST_ENVELOPE_KEYS = /* @__PURE__ */ new Set([
+      "format",
+      "formatVersion",
+      "minReader",
+      "kind",
+      "exportedAt",
+      "app",
+      "engineVersion",
+      "tool",
+      "designSystem",
+      "counts",
+      "assets",
+      "fonts",
+      "integrity",
+      "session",
+      "project",
+      "renovation",
+      "templates"
+    ]);
+  }
+});
+
+// packages/core/src/lolly-features.ts
+function recordReader(row, design, declaration) {
+  if (design && (row.kind === "chart" || typeof row.chartId === "string" && row.chartId.trim().length > 0 || row.charts && typeof row.charts === "object" && !Array.isArray(row.charts) && Object.keys(row.charts).length > 0)) {
+    return LOLLY_CHART_LAYER_MIN_READER;
+  }
+  let reader = row.layout === "flex" || row.layout === "grid" || row.layout === "lockup" || declaration && Array.isArray(row.requires) && row.requires.includes("layout") ? LOLLY_LAYOUT_MIN_READER : 1;
+  if (design && row.kind === "group" && (row.opacity != null && row.opacity !== "" && (!["number", "string"].includes(typeof row.opacity) || Number(row.opacity) !== 100) || !!row.blend && row.blend !== "normal" || !!row.layoutW && row.layoutW !== "fixed" || !!row.layoutH && row.layoutH !== "fixed")) return LOLLY_GROUP_FEATURES_MIN_READER;
+  if (design && (row.kind === "group" || typeof row.pageId === "string" && !!row.pageId.trim() || Array.isArray(row.pages) && row.pages.length > 0 || declaration && (row.id === "pages" && row.type === "blocks" || row.id === "pageId" && row.type === "text" || row.id === "kind" && Array.isArray(row.options) && row.options.some((option) => !!option && typeof option === "object" && option.value === "group")))) {
+    reader = Math.max(reader, LOLLY_HIERARCHY_MIN_READER);
+  }
+  return reader;
+}
+function lollyFeatureReader(sources) {
+  const stack = [
+    { value: sources.session, design: sources.toolId === "design", declaration: false },
+    { value: sources.project, design: false, declaration: false },
+    { value: sources.templates, design: false, declaration: false },
+    { value: sources.toolManifest, design: false, declaration: true }
+  ];
+  const seen = /* @__PURE__ */ new WeakMap();
+  let visited = 0, pending6 = stack.length, reader = 1;
+  while (stack.length) {
+    if (++visited > 2e5) return LOLLY_CHART_LAYER_MIN_READER;
+    const item2 = stack.pop();
+    const value2 = item2.value;
+    if (!value2 || typeof value2 !== "object" || ArrayBuffer.isView(value2) || value2 instanceof Blob) continue;
+    const row = value2;
+    const canvas = row.canvas;
+    const source = row.sourceTool;
+    const design = item2.design || row.__toolId === "design" || row.toolId === "design" || item2.declaration && (row.id === "design" || source?.id === "design" || canvas?.groupField === "group" && typeof canvas.textDocumentInput === "string");
+    const mode3 = 1 << Number(design) + 2 * Number(item2.declaration);
+    if ((seen.get(value2) || 0) & mode3) continue;
+    seen.set(value2, (seen.get(value2) || 0) | mode3);
+    reader = Math.max(reader, recordReader(row, design, item2.declaration));
+    if (reader === LOLLY_CHART_LAYER_MIN_READER) return reader;
+    const flatBoxes = design && !item2.declaration && Array.isArray(row.boxes);
+    if (flatBoxes) {
+      for (const box4 of row.boxes) {
+        if (++visited > 2e5) return LOLLY_CHART_LAYER_MIN_READER;
+        if (!box4 || typeof box4 !== "object" || Array.isArray(box4)) continue;
+        reader = Math.max(reader, recordReader(box4, true, false));
+        if (reader === LOLLY_CHART_LAYER_MIN_READER) return reader;
+      }
+    }
+    for (const [key2, child2] of Object.entries(row)) {
+      if (flatBoxes && key2 === "boxes") continue;
+      if (++pending6 > 2e5) return LOLLY_CHART_LAYER_MIN_READER;
+      stack.push({ value: child2, design, declaration: item2.declaration });
+    }
+  }
+  return reader;
+}
+var LOLLY_LAYOUT_MIN_READER, LOLLY_HIERARCHY_MIN_READER, LOLLY_GROUP_FEATURES_MIN_READER, LOLLY_CHART_LAYER_MIN_READER;
+var init_lolly_features = __esm({
+  "packages/core/src/lolly-features.ts"() {
+    "use strict";
+    LOLLY_LAYOUT_MIN_READER = 6;
+    LOLLY_HIERARCHY_MIN_READER = 7;
+    LOLLY_GROUP_FEATURES_MIN_READER = 8;
+    LOLLY_CHART_LAYER_MIN_READER = 9;
   }
 });
 
@@ -9023,22 +9917,22 @@ function sha256Prefix(data) {
   new DataView(withPad.buffer).setUint32(withPad.length - 4, bitLen >>> 0);
   new DataView(withPad.buffer).setUint32(withPad.length - 8, Math.floor(bitLen / 4294967296));
   const w = new Uint32Array(64);
-  const rotr2 = (x, n7) => (x >>> n7 | x << 32 - n7) >>> 0;
+  const rotr3 = (x, n7) => (x >>> n7 | x << 32 - n7) >>> 0;
   for (let off = 0; off < withPad.length; off += 64) {
     for (let i = 0; i < 16; i++) {
       w[i] = (withPad[off + i * 4] << 24 | withPad[off + i * 4 + 1] << 16 | withPad[off + i * 4 + 2] << 8 | withPad[off + i * 4 + 3]) >>> 0;
     }
     for (let i = 16; i < 64; i++) {
-      const s0 = rotr2(w[i - 15], 7) ^ rotr2(w[i - 15], 18) ^ w[i - 15] >>> 3;
-      const s1 = rotr2(w[i - 2], 17) ^ rotr2(w[i - 2], 19) ^ w[i - 2] >>> 10;
+      const s0 = rotr3(w[i - 15], 7) ^ rotr3(w[i - 15], 18) ^ w[i - 15] >>> 3;
+      const s1 = rotr3(w[i - 2], 17) ^ rotr3(w[i - 2], 19) ^ w[i - 2] >>> 10;
       w[i] = w[i - 16] + s0 + w[i - 7] + s1 >>> 0;
     }
     let [a, bb, c, d, e, f, g2, hh] = h;
     for (let i = 0; i < 64; i++) {
-      const S1 = rotr2(e, 6) ^ rotr2(e, 11) ^ rotr2(e, 25);
+      const S1 = rotr3(e, 6) ^ rotr3(e, 11) ^ rotr3(e, 25);
       const ch = e & f ^ ~e & g2;
       const t1 = hh + S1 + ch + K256[i] + w[i] >>> 0;
-      const S0 = rotr2(a, 2) ^ rotr2(a, 13) ^ rotr2(a, 22);
+      const S0 = rotr3(a, 2) ^ rotr3(a, 13) ^ rotr3(a, 22);
       const mj = a & bb ^ a & c ^ bb & c;
       const t2 = S0 + mj >>> 0;
       hh = g2;
@@ -11014,7 +11908,7 @@ function resolveAliases(map, problems = /* @__PURE__ */ new Map()) {
     return value2;
   };
   const resolving = /* @__PURE__ */ new Set();
-  function resolve8(path) {
+  function resolve9(path) {
     const e = map.get(path);
     if (!e) return void 0;
     if (e._done) return e.value;
@@ -11027,7 +11921,7 @@ function resolveAliases(map, problems = /* @__PURE__ */ new Map()) {
     } else if (isAlias(e.value)) {
       const target2 = aliasPath(e.value);
       if (target2 != null) {
-        const tv = resolve8(target2);
+        const tv = resolve9(target2);
         if (tv !== void 0) {
           e.value = tv;
           if (problems.has(target2)) problems.set(path, problems.get(target2));
@@ -11037,8 +11931,8 @@ function resolveAliases(map, problems = /* @__PURE__ */ new Map()) {
             e.extensions = { ...e.extensions, [TOKEN_EXT]: { ...isRecord(own5) ? own5 : {}, faces: inherited4.faces } };
           }
           if (e.type == null) {
-            const te12 = map.get(target2);
-            if (te12) e.type = te12.type;
+            const te14 = map.get(target2);
+            if (te14) e.type = te14.type;
           }
         }
       }
@@ -11050,7 +11944,7 @@ function resolveAliases(map, problems = /* @__PURE__ */ new Map()) {
         if (isAlias(value2)) {
           if (!expected) return value2;
           const target2 = aliasPath(value2);
-          const resolved2 = resolve8(target2);
+          const resolved2 = resolve9(target2);
           const actual = map.get(target2)?.type;
           if (problems.has(target2)) problems.set(path, problems.get(target2));
           if (actual && actual !== expected) return value2;
@@ -11066,7 +11960,7 @@ function resolveAliases(map, problems = /* @__PURE__ */ new Map()) {
     resolving.delete(path);
     return e.value;
   }
-  for (const path of [...map.keys()]) resolve8(path);
+  for (const path of [...map.keys()]) resolve9(path);
   for (const e of map.values()) delete e._done;
   return map;
 }
@@ -12123,6 +13017,9 @@ function constrain(input, value2, options2) {
     return constrainBlockColours(input, rows3);
   }
   if (input.type === "text" || input.type === "longtext") {
+    if (input.type === "longtext" && input.default && typeof input.default === "object" && !Array.isArray(input.default) && value2 && typeof value2 === "object" && !Array.isArray(value2)) {
+      return value2;
+    }
     if (typeof value2 !== "string") return input.value;
     if (input.maxLength && value2.length > input.maxLength) {
       return value2.slice(0, input.maxLength);
@@ -12388,6 +13285,9 @@ function inputSchema(input, opts = {}) {
   if (input.type === "asset") return { ...base, anyOf: [{ type: "string", description: "Catalog id, URL, or provider:// reference" }, { type: "object" }, { type: "null" }] };
   if (input.type === "file") return { ...base, anyOf: [{ type: "object" }, ...input.multiple ? [{ type: "array", items: { type: "object" } }] : [], { type: "null" }] };
   if (input.type === "color") return { ...base, anyOf: [{ type: "string" }, { type: "object", properties: { ref: { type: "string" }, value: { type: "string" } }, required: ["ref"], additionalProperties: false }], ...input.default !== void 0 ? { default: input.default } : {} };
+  if (input.type === "longtext" && input.default && typeof input.default === "object" && !Array.isArray(input.default)) {
+    return { ...base, anyOf: [{ type: "object" }, { type: "string" }], default: input.default };
+  }
   return { ...base, type: "string", ...input.default !== void 0 ? { default: input.default } : {}, ...input.minLength !== void 0 ? { minLength: input.minLength } : {}, ...input.maxLength !== void 0 ? { maxLength: input.maxLength } : {}, ...input.pattern ? { pattern: input.pattern } : {}, ...input.options?.length && !(opts.openBrandFonts && input.brandFonts) ? { enum: input.options.map((o) => o.value) } : {} };
 }
 var init_input_schema = __esm({
@@ -43062,7 +43962,7 @@ function diffTokenDocs(a, b) {
   for (const path of prev.keys()) if (!next2.has(path)) removed.push(path);
   return { added: added.sort(), changed: changed.sort(), removed: removed.sort() };
 }
-var isRec3, DESIGN_VERSION_LATEST, SLUG_RE, SLUG_MAX, isVersionSlug, str, clone2, FROZEN_KEY_LEN, canonicalJson3;
+var isRec3, DESIGN_VERSION_LATEST, SLUG_RE2, SLUG_MAX, isVersionSlug, str, clone2, FROZEN_KEY_LEN, canonicalJson3;
 var init_design_version = __esm({
   "engine/src/design-version.ts"() {
     "use strict";
@@ -43072,9 +43972,9 @@ var init_design_version = __esm({
     init_brand_resources();
     isRec3 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
     DESIGN_VERSION_LATEST = "latest";
-    SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+    SLUG_RE2 = /^[a-z0-9][a-z0-9-]*$/;
     SLUG_MAX = 48;
-    isVersionSlug = (slug4) => slug4 !== DESIGN_VERSION_LATEST && slug4.length <= SLUG_MAX && SLUG_RE.test(slug4);
+    isVersionSlug = (slug4) => slug4 !== DESIGN_VERSION_LATEST && slug4.length <= SLUG_MAX && SLUG_RE2.test(slug4);
     str = (v) => typeof v === "string" ? v : null;
     clone2 = (v) => v === void 0 ? v : JSON.parse(JSON.stringify(v));
     FROZEN_KEY_LEN = 12;
@@ -45475,12 +46375,12 @@ async function resolveNestedRenders(tool, model2, extras, host, composeStack = [
   return out;
 }
 function withTimeout(promise, ms, toolId) {
-  return new Promise((resolve8, reject) => {
+  return new Promise((resolve9, reject) => {
     const t = setTimeout(() => reject(new Error(`timed out after ${ms}ms (${toolId})`)), ms);
     Promise.resolve(promise).then(
       (v) => {
         clearTimeout(t);
-        resolve8(v);
+        resolve9(v);
       },
       (e) => {
         clearTimeout(t);
@@ -46307,10 +47207,10 @@ function sccToCues(text14, opts = {}) {
       const frame = start + wi;
       lastFrame = frame;
       const r12 = parseInt(w.slice(0, 2), 16);
-      const r26 = parseInt(w.slice(2, 4), 16);
-      if (!hasOddParity(r12) || !hasOddParity(r26)) badParity++;
+      const r27 = parseInt(w.slice(2, 4), 16);
+      if (!hasOddParity(r12) || !hasOddParity(r27)) badParity++;
       let b1 = r12 & 127;
-      const b2 = r26 & 127;
+      const b2 = r27 & 127;
       if (b1 >= 16 && b1 <= 31 && b2 >= 32) {
         const repeat = prev && prev.frame === frame - 1 && prev.b1 === b1 && prev.b2 === b2;
         const dupable = !(b1 === 17 && b2 >= 48) && !((b1 === 18 || b1 === 19 || b1 === 26 || b1 === 27) && b2 < 64);
@@ -47333,9 +48233,9 @@ function quadRoots01(a, b, c) {
   if (disc < 0) return out;
   const s = Math.sqrt(disc);
   const q = -0.5 * (b + (b < 0 ? -s : s));
-  const r12 = q / a, r26 = q !== 0 ? c / q : r12;
+  const r12 = q / a, r27 = q !== 0 ? c / q : r12;
   if (r12 > 0 && r12 < 1) out.push(r12);
-  if (r26 !== r12 && r26 > 0 && r26 < 1) out.push(r26);
+  if (r27 !== r12 && r27 > 0 && r27 < 1) out.push(r27);
   return out;
 }
 function extremaCubic(c) {
@@ -58251,7 +59151,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
   let outstandingSeq = 0;
   const settleWaiters = [];
   const flushSettled = () => {
-    for (const resolve8 of settleWaiters.splice(0)) resolve8();
+    for (const resolve9 of settleWaiters.splice(0)) resolve9();
   };
   const noteLanded = (seq) => {
     if (seq !== outstandingSeq) return;
@@ -58266,8 +59166,8 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     const seq = onLate ? ++hookRunSeq : 0;
     let finished = false;
     let markReady;
-    const ready = new Promise((resolve8) => {
-      markReady = () => resolve8("ready");
+    const ready = new Promise((resolve9) => {
+      markReady = () => resolve9("ready");
     });
     const report4 = onLate ? (patch, opts2) => {
       if (finished || seq !== hookRunSeq) return;
@@ -59201,9 +60101,9 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       return () => listeners.delete(fn);
     },
     whenSettled() {
-      return new Promise((resolve8) => {
-        if (outstandingSeq && !destroyed) settleWaiters.push(resolve8);
-        else setTimeout(resolve8, 0);
+      return new Promise((resolve9) => {
+        if (outstandingSeq && !destroyed) settleWaiters.push(resolve9);
+        else setTimeout(resolve9, 0);
       });
     },
     // Re-notify subscribers with the CURRENT model - no value change. For shell
@@ -60211,12 +61111,12 @@ async function loadHooks(tool, host) {
   };
 }
 function withTimeout2(promise, ms, toolId) {
-  return new Promise((resolve8, reject) => {
+  return new Promise((resolve9, reject) => {
     const t = setTimeout(() => reject(new Error(`timed out after ${ms}ms (${toolId})`)), ms);
     Promise.resolve(promise).then(
       (v) => {
         clearTimeout(t);
-        resolve8(v);
+        resolve9(v);
       },
       (e) => {
         clearTimeout(t);
@@ -62212,6 +63112,9 @@ function serializeUrlState(model2, opts = {}) {
       continue;
     }
     if (input.type === "file") continue;
+    if (input.type === "longtext" && input.default && typeof input.default === "object" && !Array.isArray(input.default) && input.value && typeof input.value === "object" && !Array.isArray(input.value) && Object.keys(input.value).length === 0 && Object.keys(input.default).length === 0) {
+      continue;
+    }
     if (input.type !== "color" && ["number", "text", "longtext", "select"].includes(input.type) && isTokenValue(input.value)) {
       params2.set(`_ref.${input.id}`, input.value.ref);
       if (typeof input.value.value === "string" || typeof input.value.value === "number" && Number.isFinite(input.value.value)) {
@@ -62318,6 +63221,15 @@ function coerceFromString(input, raw) {
       return decodeTableCompact(raw);
     // NOTE: 'vector' has no single-param form - each field is its own flat param
     // ("<inputId>.<fieldId>"), handled in parseUrlState.
+    case "longtext":
+      if (input.default && typeof input.default === "object" && !Array.isArray(input.default) && raw.trim().startsWith("{")) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+        } catch {
+        }
+      }
+      return raw;
     default:
       return raw;
   }
@@ -62334,6 +63246,9 @@ function coerceToString(input, value2, keepUserIds = false, inlineBakedAssets = 
     return compact ?? JSON.stringify(blocksForUrl(value2) ?? []);
   }
   if (input.type === "table") return encodeTableCompact(normalizeTableValue(value2));
+  if (input.type === "longtext" && value2 && typeof value2 === "object" && !Array.isArray(value2)) {
+    return JSON.stringify(value2);
+  }
   return String(value2);
 }
 function decodeBlocksCompact(str11, fields2) {
@@ -62456,6 +63371,253 @@ var init_url_mode = __esm({
     RESERVED = /* @__PURE__ */ new Set(["open", "format", "export", "copy", "slot", "output", "filename", "_v", "width", "height", "w", "h", "unit", "dpi", "profile", "password", "bleed", "marks", "c2pa", "imprint", "durable", "meta", "hdr", "depth", "cuts", "sampletimes", "motionblur", "seqrange", "lang", "designv", "ds", "full", "iframe", "options", "nostage", "template", "preset", "present", "s", "kiosk", "z", "zx", "fps", "seconds", "wait", "codec", "vq", "emoji", "emojifx", "emojistyle", "licence", "_themes", "_madewith", "_spots", "_text", "_kit", "_comm", "member"]);
     CUTS_MAX = 64;
     HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
+  }
+});
+
+// engine/src/url-pack.ts
+import { inflateSync } from "fflate";
+function bytesToBase64Url2(bytes2) {
+  let bin = "";
+  for (const b of bytes2) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function base64UrlToBytes2(str11) {
+  const b64 = str11.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesToBase32(bytes2) {
+  let out = "";
+  let acc = 0;
+  let bits = 0;
+  for (const b of bytes2) {
+    acc = acc << 8 | b;
+    bits += 8;
+    while (bits >= 5) {
+      out += B32_ALPHABET[acc >>> bits - 5 & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) out += B32_ALPHABET[acc << 5 - bits & 31];
+  return out;
+}
+function base32ToBytes(str11) {
+  const out = new Uint8Array(Math.floor(str11.length * 5 / 8));
+  let acc = 0;
+  let bits = 0;
+  let i = 0;
+  for (const ch of str11) {
+    const v = B32_ALPHABET.indexOf(ch);
+    if (v < 0) return null;
+    acc = acc << 5 | v;
+    bits += 5;
+    if (bits >= 8) {
+      out[i++] = acc >>> bits - 8 & 255;
+      bits -= 8;
+    }
+  }
+  return out;
+}
+async function deflateRaw2(bytes2) {
+  const cs = new CompressionStream("deflate-raw");
+  const writer = cs.writable.getWriter();
+  writer.write(bytes2);
+  writer.close();
+  return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+}
+async function inflateRaw2(bytes2) {
+  const ds = new DecompressionStream("deflate-raw");
+  const writer = ds.writable.getWriter();
+  writer.write(bytes2).catch(() => {
+  });
+  writer.close().catch(() => {
+  });
+  const reader = ds.readable.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (; ; ) {
+      const { value: value2, done } = await reader.read();
+      if (done) break;
+      total += value2.byteLength;
+      if (total > MAX_UNPACKED) throw new Error("url-pack: decompressed size exceeds cap");
+      chunks.push(value2);
+    }
+  } finally {
+    reader.cancel().catch(() => {
+    });
+  }
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) {
+    out.set(c, off);
+    off += c.byteLength;
+  }
+  return out;
+}
+function isPackAvailable() {
+  return typeof CompressionStream === "function" && typeof DecompressionStream === "function" && typeof Response === "function" && typeof btoa === "function" && typeof atob === "function";
+}
+function hasPackedState(query2) {
+  if (!query2) return false;
+  return new URLSearchParams(query2).has(PACK_PARAM);
+}
+async function packQuery(query2, opts = {}) {
+  if (!isPackAvailable() || query2 == null) return null;
+  try {
+    const bytes2 = new TextEncoder().encode(String(query2));
+    if (bytes2.length > MAX_UNPACKED) return null;
+    const deflated = await deflateRaw2(bytes2);
+    const token2 = opts.qr ? TAG_DEFLATE_B32 + bytesToBase32(deflated) : TAG_DEFLATE_RAW + bytesToBase64Url2(deflated);
+    return token2.length > MAX_TOKEN ? null : token2;
+  } catch {
+    return null;
+  }
+}
+async function unpackToken(token2) {
+  if (!isPackAvailable() || typeof token2 !== "string" || token2.length < 2 || token2.length > MAX_TOKEN) return null;
+  const tag3 = token2[0];
+  if (tag3 !== TAG_DEFLATE_RAW && tag3 !== TAG_DEFLATE_B32) return null;
+  try {
+    const bytes2 = tag3 === TAG_DEFLATE_B32 ? base32ToBytes(token2.slice(1)) : base64UrlToBytes2(token2.slice(1));
+    if (bytes2 == null) return null;
+    return new TextDecoder().decode(await inflateRaw2(bytes2));
+  } catch {
+    return null;
+  }
+}
+function isEncryptAvailable() {
+  return isPackAvailable() && typeof globalThis.crypto?.subtle !== "undefined";
+}
+function hasEncryptedState(query2) {
+  if (!query2) return false;
+  return new URLSearchParams(query2).has(ENC_PARAM);
+}
+async function deriveLinkKey(password, salt, iterations) {
+  const base = await globalThis.crypto.subtle.importKey(
+    "raw",
+    asBufferSource(new TextEncoder().encode(password)),
+    "PBKDF2",
+    false,
+    ["deriveKey"]
+  );
+  return globalThis.crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: asBufferSource(salt), iterations, hash: "SHA-256" },
+    base,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+async function packEncrypted(query2, password) {
+  if (!isEncryptAvailable() || query2 == null || !password) return null;
+  try {
+    const bytes2 = new TextEncoder().encode(String(query2));
+    if (bytes2.length > MAX_UNPACKED) return null;
+    const compressed = await deflateRaw2(bytes2);
+    const salt = globalThis.crypto.getRandomValues(new Uint8Array(ENC_SALT_BYTES));
+    const iv = globalThis.crypto.getRandomValues(new Uint8Array(ENC_IV_BYTES));
+    const key2 = await deriveLinkKey(password, salt, PBKDF2_ITERATIONS);
+    const ct = new Uint8Array(await globalThis.crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: asBufferSource(iv) },
+      key2,
+      asBufferSource(compressed)
+    ));
+    const blob = new Uint8Array(ENC_HEADER + ct.length);
+    new DataView(blob.buffer).setUint32(0, PBKDF2_ITERATIONS, false);
+    blob.set(salt, 4);
+    blob.set(iv, 4 + ENC_SALT_BYTES);
+    blob.set(ct, ENC_HEADER);
+    const token2 = TAG_PBKDF2_AESGCM + bytesToBase64Url2(blob);
+    return token2.length > MAX_TOKEN ? null : token2;
+  } catch {
+    return null;
+  }
+}
+async function unpackEncrypted(token2, password) {
+  if (!isEncryptAvailable() || typeof token2 !== "string" || token2.length < 2 || token2.length > MAX_TOKEN || !password) return null;
+  if (token2[0] !== TAG_PBKDF2_AESGCM) return null;
+  try {
+    const blob = base64UrlToBytes2(token2.slice(1));
+    if (blob.length < ENC_HEADER + 16) return null;
+    const iterations = new DataView(blob.buffer, blob.byteOffset, 4).getUint32(0, false);
+    if (iterations < 1 || iterations > 1e7) return null;
+    const salt = blob.subarray(4, 4 + ENC_SALT_BYTES);
+    const iv = blob.subarray(4 + ENC_SALT_BYTES, ENC_HEADER);
+    const ct = blob.subarray(ENC_HEADER);
+    const key2 = await deriveLinkKey(password, salt, iterations);
+    const compressed = new Uint8Array(await globalThis.crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: asBufferSource(iv) },
+      key2,
+      asBufferSource(ct)
+    ));
+    return new TextDecoder().decode(await inflateRaw2(compressed));
+  } catch {
+    return null;
+  }
+}
+async function expandQuery(query2) {
+  if (!query2) return query2;
+  const sp = new URLSearchParams(query2);
+  const token2 = sp.get(PACK_PARAM);
+  if (token2 == null) return query2;
+  const decoded = await unpackToken(token2);
+  if (decoded == null) return query2;
+  const extras = [];
+  sp.forEach((v, k) => {
+    if (k === PACK_PARAM) return;
+    extras.push(v === "" ? encodeURIComponent(k) : `${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
+  });
+  return extras.length ? `${decoded}&${extras.join("&")}` : decoded;
+}
+function unpackTokenSync(token2) {
+  if (typeof token2 !== "string" || token2.length < 2 || token2.length > MAX_TOKEN) return null;
+  const tag3 = token2[0];
+  if (tag3 !== TAG_DEFLATE_RAW && tag3 !== TAG_DEFLATE_B32) return null;
+  try {
+    const bytes2 = tag3 === TAG_DEFLATE_B32 ? base32ToBytes(token2.slice(1)) : base64UrlToBytes2(token2.slice(1));
+    if (bytes2 == null) return null;
+    const out = new Uint8Array(MAX_UNPACKED + 1);
+    const inflated2 = inflateSync(bytes2, { out });
+    if (inflated2.byteLength > MAX_UNPACKED) return null;
+    return new TextDecoder().decode(inflated2);
+  } catch {
+    return null;
+  }
+}
+function expandQuerySync(query2) {
+  if (!query2) return query2;
+  const sp = new URLSearchParams(query2);
+  const token2 = sp.get(PACK_PARAM);
+  if (token2 == null) return query2;
+  const decoded = unpackTokenSync(token2);
+  if (decoded == null) return query2;
+  const extras = [];
+  sp.forEach((v, k) => {
+    if (k === PACK_PARAM) return;
+    extras.push(v === "" ? encodeURIComponent(k) : `${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
+  });
+  return extras.length ? `${decoded}&${extras.join("&")}` : decoded;
+}
+var PACK_PARAM, TAG_DEFLATE_RAW, TAG_DEFLATE_B32, MAX_TOKEN, MAX_UNPACKED, B32_ALPHABET, ENC_PARAM, TAG_PBKDF2_AESGCM, PBKDF2_ITERATIONS, ENC_SALT_BYTES, ENC_IV_BYTES, ENC_HEADER;
+var init_url_pack = __esm({
+  "engine/src/url-pack.ts"() {
+    "use strict";
+    init_bytes();
+    PACK_PARAM = "z";
+    TAG_DEFLATE_RAW = "1";
+    TAG_DEFLATE_B32 = "2";
+    MAX_TOKEN = 64 * 1024;
+    MAX_UNPACKED = 256 * 1024;
+    B32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    ENC_PARAM = "zx";
+    TAG_PBKDF2_AESGCM = "1";
+    PBKDF2_ITERATIONS = 21e4;
+    ENC_SALT_BYTES = 16;
+    ENC_IV_BYTES = 12;
+    ENC_HEADER = 4 + ENC_SALT_BYTES + ENC_IV_BYTES;
   }
 });
 
@@ -66776,6 +67938,7 @@ function documentSchema(tool) {
 function validateInputValue(input, value2, path, errors, fontFamilies) {
   if (value2 === "" && input.default === "" && (input.type === "number" || input.type === "boolean")) return;
   const object5 = Boolean(value2 && typeof value2 === "object" && !Array.isArray(value2));
+  if (input.type === "longtext" && input.default && typeof input.default === "object" && !Array.isArray(input.default) && (object5 || typeof value2 === "string")) return;
   const expected = input.type === "number" ? "number" : input.type === "boolean" ? "boolean" : input.type === "blocks" ? "array" : input.type === "table" || input.type === "vector" ? "object" : input.type === "asset" ? "asset" : input.type === "file" ? "file" : input.type === "color" ? "color" : "string";
   const matches3 = expected === "array" ? Array.isArray(value2) : input.type === "select" ? ["string", "number", "boolean"].includes(typeof value2) : expected === "object" ? object5 : expected === "asset" ? value2 === null || typeof value2 === "string" || object5 : expected === "file" ? value2 === null || object5 || input.multiple === true && Array.isArray(value2) : expected === "color" ? typeof value2 === "string" || object5 : typeof value2 === expected;
   if (!matches3) {
@@ -66863,6 +68026,255 @@ function diffRecords(a, b) {
   const bk = new Set(Object.keys(b));
   return { added: [...bk].filter((k) => !ak.has(k)).sort(), removed: [...ak].filter((k) => !bk.has(k)).sort(), changed: [...ak].filter((k) => bk.has(k) && semanticJson(a[k]) !== semanticJson(b[k])).sort() };
 }
+function isPlainRecord2(v) {
+  return Boolean(v && typeof v === "object" && !Array.isArray(v));
+}
+function isCompiledDoc(v) {
+  return isPlainRecord2(v) && typeof v.toolId === "string" && Array.isArray(v.model) && typeof v.hydrated === "string";
+}
+function extractPayloadsMap(explicitPayloads, rawCharts) {
+  const out = {};
+  if (isPlainRecord2(explicitPayloads)) {
+    for (const [id5, rec2] of Object.entries(explicitPayloads)) {
+      if (isPlainRecord2(rec2)) out[id5] = rec2;
+    }
+  }
+  let chartsObj = null;
+  if (typeof rawCharts === "string" && rawCharts.trim().startsWith("{")) {
+    try {
+      const parsed = JSON.parse(rawCharts);
+      if (isPlainRecord2(parsed)) chartsObj = parsed;
+    } catch {
+      chartsObj = null;
+    }
+  } else if (isPlainRecord2(rawCharts)) {
+    chartsObj = rawCharts;
+  }
+  if (chartsObj) {
+    for (const [id5, entry2] of Object.entries(chartsObj)) {
+      if (!isPlainRecord2(entry2)) continue;
+      if (typeof entry2.id === "string" && typeof entry2.kind === "string" && typeof entry2.schemaVersion === "number" && "value" in entry2) {
+        out[id5] = entry2;
+      } else {
+        out[id5] = { id: id5, kind: "chart", schemaVersion: 1, value: entry2 };
+      }
+    }
+  }
+  return out;
+}
+function queryPartOfUrl(url) {
+  const withoutHash = url.replace(/#.*$/, "");
+  const qIndex = withoutHash.indexOf("?");
+  return qIndex >= 0 ? withoutHash.slice(qIndex + 1) : withoutHash.replace(/^\?/, "");
+}
+function extractDocumentSource(input, fallbackManifest) {
+  const limitations = [];
+  if (typeof input === "string" || isPlainRecord2(input) && typeof input.url === "string") {
+    const url = typeof input === "string" ? input : input.url;
+    const manifest2 = (typeof input === "object" ? input.manifest : void 0) ?? fallbackManifest;
+    const explicitPayloads2 = typeof input === "object" ? input.payloads : void 0;
+    const rawQuery = queryPartOfUrl(url);
+    if (hasEncryptedState(rawQuery)) {
+      return {
+        values: {},
+        blocksKeys: /* @__PURE__ */ new Set(),
+        payloads: extractPayloadsMap(explicitPayloads2, void 0),
+        undetermined: true,
+        limitations: ["Encrypted URL state (?zx=) cannot be unpacked without its password."]
+      };
+    }
+    if (hasPackedState(rawQuery)) {
+      const token2 = new URLSearchParams(rawQuery).get(PACK_PARAM);
+      if (!token2 || unpackTokenSync(token2) === null) {
+        return {
+          values: {},
+          blocksKeys: /* @__PURE__ */ new Set(),
+          payloads: extractPayloadsMap(explicitPayloads2, void 0),
+          undetermined: true,
+          limitations: ["Packed URL state (?z=) could not be decoded."]
+        };
+      }
+    }
+    const expanded = expandQuerySync(rawQuery);
+    if (manifest2) {
+      const parsed = parseUrlState(expanded, manifest2);
+      const values2 = { ...parsed.values };
+      for (const k of Object.keys(values2)) {
+        if (k.startsWith("__")) delete values2[k];
+      }
+      const blocksKeys2 = new Set(
+        (manifest2.inputs ?? []).filter((spec) => spec.type === "blocks").map((spec) => spec.id)
+      );
+      const payloads3 = extractPayloadsMap(explicitPayloads2, values2.charts);
+      delete values2.charts;
+      return { values: values2, blocksKeys: blocksKeys2, payloads: payloads3, undetermined: false, limitations };
+    }
+    const values = {};
+    const sp = new URLSearchParams(expanded);
+    sp.forEach((v, k) => {
+      if (!RESERVED.has(k)) values[k] = v;
+    });
+    const payloads2 = extractPayloadsMap(explicitPayloads2, values.charts);
+    delete values.charts;
+    return { values, blocksKeys: /* @__PURE__ */ new Set(), payloads: payloads2, undetermined: false, limitations };
+  }
+  if (isCompiledDoc(input)) {
+    const manifest2 = input.manifest ?? fallbackManifest;
+    const rawValues = { ...input.values };
+    const blocksKeys2 = new Set(
+      (manifest2?.inputs ?? []).filter((spec) => spec.type === "blocks").map((spec) => spec.id)
+    );
+    if (blocksKeys2.size === 0) {
+      limitations.push("Compiled template document carries no blocks source; comparing input values only.");
+    }
+    const payloads2 = extractPayloadsMap(void 0, rawValues.charts);
+    delete rawValues.charts;
+    return { values: rawValues, blocksKeys: blocksKeys2, payloads: payloads2, undetermined: false, limitations };
+  }
+  const rawInputRecord = input;
+  const manifest = rawInputRecord.manifest ?? fallbackManifest;
+  const explicitPayloads = rawInputRecord.payloads;
+  const sourceValues = isPlainRecord2(rawInputRecord.values) ? { ...rawInputRecord.values } : Object.fromEntries(Object.entries(rawInputRecord).filter(([k]) => !SOURCE_WRAPPER_KEYS.has(k)));
+  const payloads = extractPayloadsMap(explicitPayloads, sourceValues.charts);
+  delete sourceValues.charts;
+  for (const k of Object.keys(sourceValues)) {
+    if (k.startsWith("__")) delete sourceValues[k];
+  }
+  const blocksKeys = new Set(
+    (manifest?.inputs ?? []).filter((spec) => spec.type === "blocks").map((spec) => spec.id)
+  );
+  for (const [k, v] of Object.entries(sourceValues)) {
+    if (Array.isArray(v) && (k === "boxes" || k === "pages" || v.length > 0 && v.every((row) => isPlainRecord2(row) && typeof row.id === "string"))) {
+      blocksKeys.add(k);
+    }
+  }
+  return { values: sourceValues, blocksKeys, payloads, undetermined: false, limitations };
+}
+function movedIdsOfOrder(beforeIds, afterIds) {
+  if (beforeIds.length <= 1 || afterIds.length <= 1) return [];
+  let sameOrder = beforeIds.length === afterIds.length;
+  if (sameOrder) {
+    for (let i = 0; i < beforeIds.length; i++) {
+      if (beforeIds[i] !== afterIds[i]) {
+        sameOrder = false;
+        break;
+      }
+    }
+    if (sameOrder) return [];
+  }
+  const posInBefore = /* @__PURE__ */ new Map();
+  for (let idx = 0; idx < beforeIds.length; idx++) {
+    posInBefore.set(beforeIds[idx], idx);
+  }
+  const seq = afterIds.map((id5) => posInBefore.get(id5));
+  const n7 = seq.length;
+  const tails = [];
+  const prev = new Int32Array(n7).fill(-1);
+  for (let i = 0; i < n7; i++) {
+    let lo = 0;
+    let hi = tails.length;
+    while (lo < hi) {
+      const mid3 = lo + hi >>> 1;
+      if (seq[tails[mid3]] < seq[i]) lo = mid3 + 1;
+      else hi = mid3;
+    }
+    if (lo > 0) prev[i] = tails[lo - 1];
+    tails[lo] = i;
+  }
+  const stationary = /* @__PURE__ */ new Set();
+  let k = tails.length > 0 ? tails[tails.length - 1] : -1;
+  while (k >= 0) {
+    stationary.add(afterIds[k]);
+    k = prev[k];
+  }
+  return afterIds.filter((id5) => !stationary.has(id5));
+}
+function diffBlocksRows(rawA, rawB) {
+  const listA = Array.isArray(rawA) ? rawA : [];
+  const listB = Array.isArray(rawB) ? rawB : [];
+  const mapA = /* @__PURE__ */ new Map();
+  const orderA = [];
+  listA.forEach((row, index2) => {
+    if (!isPlainRecord2(row)) return;
+    const id5 = typeof row.id === "string" && row.id.trim() ? row.id.trim() : `#${index2}`;
+    if (!mapA.has(id5)) {
+      mapA.set(id5, row);
+      orderA.push(id5);
+    }
+  });
+  const mapB = /* @__PURE__ */ new Map();
+  const orderB = [];
+  listB.forEach((row, index2) => {
+    if (!isPlainRecord2(row)) return;
+    const id5 = typeof row.id === "string" && row.id.trim() ? row.id.trim() : `#${index2}`;
+    if (!mapB.has(id5)) {
+      mapB.set(id5, row);
+      orderB.push(id5);
+    }
+  });
+  const added = orderB.filter((id5) => !mapA.has(id5));
+  const removed = orderA.filter((id5) => !mapB.has(id5));
+  const commonA = orderA.filter((id5) => mapB.has(id5));
+  const commonB = orderB.filter((id5) => mapA.has(id5));
+  const reordered = movedIdsOfOrder(commonA, commonB);
+  const changed = [];
+  for (const id5 of commonB) {
+    const rowA = mapA.get(id5);
+    const rowB = mapB.get(id5);
+    const fields2 = diffRecords(rowA, rowB);
+    if (fields2.added.length > 0 || fields2.removed.length > 0 || fields2.changed.length > 0) {
+      changed.push({ id: id5, fields: fields2 });
+    }
+  }
+  return { added, removed, changed, reordered };
+}
+function diffDocumentSources(a, b) {
+  const manifestHint = (typeof a === "object" && a !== null && "manifest" in a && a.manifest ? a.manifest : void 0) ?? (typeof b === "object" && b !== null && "manifest" in b && b.manifest ? b.manifest : void 0);
+  const srcA = extractDocumentSource(a, manifestHint);
+  const srcB = extractDocumentSource(b, manifestHint);
+  const limitations = [.../* @__PURE__ */ new Set([...srcA.limitations, ...srcB.limitations])];
+  if (srcA.undetermined || srcB.undetermined) {
+    return {
+      equality: "undetermined",
+      inputs: empty(),
+      blocks: {},
+      payloads: empty(),
+      limitations
+    };
+  }
+  const allBlocksKeys = /* @__PURE__ */ new Set([...srcA.blocksKeys, ...srcB.blocksKeys]);
+  const nonBlockA = {};
+  const nonBlockB = {};
+  for (const [k, v] of Object.entries(srcA.values)) {
+    if (!allBlocksKeys.has(k)) nonBlockA[k] = v;
+  }
+  for (const [k, v] of Object.entries(srcB.values)) {
+    if (!allBlocksKeys.has(k)) nonBlockB[k] = v;
+  }
+  const inputs = diffRecords(nonBlockA, nonBlockB);
+  const blocks = {};
+  let hasBlockDiff = false;
+  for (const key2 of [...allBlocksKeys].sort()) {
+    const bd = diffBlocksRows(srcA.values[key2], srcB.values[key2]);
+    blocks[key2] = bd;
+    if (bd.added.length > 0 || bd.removed.length > 0 || bd.changed.length > 0 || bd.reordered.length > 0) {
+      hasBlockDiff = true;
+    }
+  }
+  const payloads = diffRecords(
+    srcA.payloads,
+    srcB.payloads
+  );
+  const hasInputsDiff = inputs.added.length > 0 || inputs.removed.length > 0 || inputs.changed.length > 0;
+  const hasPayloadsDiff = payloads.added.length > 0 || payloads.removed.length > 0 || payloads.changed.length > 0;
+  return {
+    equality: hasInputsDiff || hasBlockDiff || hasPayloadsDiff ? "different" : "equivalent-content",
+    inputs,
+    blocks,
+    payloads,
+    limitations
+  };
+}
 function measureDocument(doc, opts = {}) {
   const dpi = opts.dpi ?? 96;
   const unit2 = opts.unit ?? "px";
@@ -66931,7 +68343,7 @@ async function packageDocument(input, opts = {}) {
 async function renderDocument(render2) {
   return render2();
 }
-var DOCUMENT_API_VERSION, valid, invalid, empty, params, ids, asSet, tokenValues, byteLength;
+var DOCUMENT_API_VERSION, valid, invalid, empty, params, ids, asSet, tokenValues, SOURCE_WRAPPER_KEYS, byteLength;
 var init_document_api = __esm({
   "engine/src/document-api.ts"() {
     "use strict";
@@ -66941,6 +68353,7 @@ var init_document_api = __esm({
     init_runtime();
     init_validate();
     init_url_mode();
+    init_url_pack();
     init_units();
     init_zip();
     init_strip_metadata();
@@ -66956,6 +68369,7 @@ var init_document_api = __esm({
       const value2 = doc.tokens;
       return value2 && typeof value2 === "object" && !Array.isArray(value2) ? value2 : {};
     };
+    SOURCE_WRAPPER_KEYS = /* @__PURE__ */ new Set(["kind", "url", "values", "manifest", "payloads"]);
     byteLength = (v) => v instanceof Uint8Array ? v.byteLength : new TextEncoder().encode(typeof v === "string" ? v : JSON.stringify(v)).byteLength;
   }
 });
@@ -69856,15 +71270,15 @@ function rawMomentsCubic(c) {
   const x2 = c[4] - x0, y2 = c[5] - y0;
   const x3 = c[6] - x0, y3 = c[7] - y0;
   const r0 = 3 * x1, r12 = 3 * y1;
-  const r26 = x2 * y3, r32 = x3 * y2, r42 = x3 * y3;
-  const r5 = 27 * y1, r6 = x1 * x2, r7 = 27 * y2, r8 = 45 * r26, r9 = 18 * x3;
+  const r27 = x2 * y3, r32 = x3 * y2, r42 = x3 * y3;
+  const r5 = 27 * y1, r6 = x1 * x2, r7 = 27 * y2, r8 = 45 * r27, r9 = 18 * x3;
   const r10 = x1 * y1, r11 = 30 * x1, r122 = 45 * x3, r13 = x2 * y1, r14 = 45 * r32;
   const r15 = x1 * x1, r16 = 18 * y3, r17 = x2 * x2, r18 = 45 * y3, r19 = x3 * x3;
   const r20 = 30 * y1, r21 = y2 * y2, r222 = y3 * y3, r232 = y1 * y1;
-  const a = -r0 * y2 - r0 * y3 + r12 * x2 + r12 * x3 - 6 * r26 + 6 * r32 + 10 * r42;
+  const a = -r0 * y2 - r0 * y3 + r12 * x2 + r12 * x3 - 6 * r27 + 6 * r32 + 10 * r42;
   const lift = x3 * y0;
   const area2 = a * 0.05 + lift;
-  const x = r10 * r9 - r11 * r42 + r122 * r13 + r14 * x2 - r15 * r16 - r15 * r7 - r17 * r18 + r17 * r5 + r19 * r20 + 105 * r19 * y2 + 280 * r19 * y3 - 105 * r26 * x3 + r5 * r6 - r6 * r7 - r8 * x1;
+  const x = r10 * r9 - r11 * r42 + r122 * r13 + r14 * x2 - r15 * r16 - r15 * r7 - r17 * r18 + r17 * r5 + r19 * r20 + 105 * r19 * y2 + 280 * r19 * y3 - 105 * r27 * x3 + r5 * r6 - r6 * r7 - r8 * x1;
   const y = -r10 * r16 - r10 * r7 - r11 * r222 + r122 * r21 + r13 * r7 + r14 * y1 - r18 * x1 * y2 + r20 * r42 - 27 * r21 * x1 - 105 * r222 * x2 + 140 * r222 * x3 + r232 * r9 + 27 * r232 * x2 + 105 * r32 * y3 - r8 * y2;
   return {
     a: area2,
@@ -77279,8 +78693,8 @@ function createHookWorkerCore(port, opts = {}) {
     const r5 = runs2.get(runId);
     if (!r5) return Promise.reject(new Error(`host-call after dispose (${method})`));
     const hostCallId = nextHostCallId();
-    return new Promise((resolve8, reject) => {
-      r5.waiters.set(hostCallId, { resolve: resolve8, reject });
+    return new Promise((resolve9, reject) => {
+      r5.waiters.set(hostCallId, { resolve: resolve9, reject });
       port.post({ t: "host-call", runId, hostCallId, method, args });
     });
   }
@@ -81093,9 +82507,9 @@ function penpotRoundedRectD(x, y, w, h, r5) {
 }
 function penpotUnequalCorners(sh) {
   const r12 = num5(sh.r1, 0);
-  const r26 = num5(sh.r2, r12), r32 = num5(sh.r3, r12), r42 = num5(sh.r4, r12);
-  if (r12 === r26 && r12 === r32 && r12 === r42) return null;
-  let c = [r12, r26, r32, r42];
+  const r27 = num5(sh.r2, r12), r32 = num5(sh.r3, r12), r42 = num5(sh.r4, r12);
+  if (r12 === r27 && r12 === r32 && r12 === r42) return null;
+  let c = [r12, r27, r32, r42];
   if (sh.flipX === true) c = [c[1], c[0], c[3], c[2]];
   if (sh.flipY === true) c = [c[3], c[2], c[1], c[0]];
   return c;
@@ -84171,223 +85585,6 @@ function toHtmlTable(t) {
 var init_table_text = __esm({
   "engine/src/table-text.ts"() {
     "use strict";
-  }
-});
-
-// engine/src/url-pack.ts
-function bytesToBase64Url2(bytes2) {
-  let bin = "";
-  for (const b of bytes2) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-function base64UrlToBytes2(str11) {
-  const b64 = str11.replace(/-/g, "+").replace(/_/g, "/");
-  const bin = atob(b64);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-function bytesToBase32(bytes2) {
-  let out = "";
-  let acc = 0;
-  let bits = 0;
-  for (const b of bytes2) {
-    acc = acc << 8 | b;
-    bits += 8;
-    while (bits >= 5) {
-      out += B32_ALPHABET[acc >>> bits - 5 & 31];
-      bits -= 5;
-    }
-  }
-  if (bits > 0) out += B32_ALPHABET[acc << 5 - bits & 31];
-  return out;
-}
-function base32ToBytes(str11) {
-  const out = new Uint8Array(Math.floor(str11.length * 5 / 8));
-  let acc = 0;
-  let bits = 0;
-  let i = 0;
-  for (const ch of str11) {
-    const v = B32_ALPHABET.indexOf(ch);
-    if (v < 0) return null;
-    acc = acc << 5 | v;
-    bits += 5;
-    if (bits >= 8) {
-      out[i++] = acc >>> bits - 8 & 255;
-      bits -= 8;
-    }
-  }
-  return out;
-}
-async function deflateRaw2(bytes2) {
-  const cs = new CompressionStream("deflate-raw");
-  const writer = cs.writable.getWriter();
-  writer.write(bytes2);
-  writer.close();
-  return new Uint8Array(await new Response(cs.readable).arrayBuffer());
-}
-async function inflateRaw2(bytes2) {
-  const ds = new DecompressionStream("deflate-raw");
-  const writer = ds.writable.getWriter();
-  writer.write(bytes2).catch(() => {
-  });
-  writer.close().catch(() => {
-  });
-  const reader = ds.readable.getReader();
-  const chunks = [];
-  let total = 0;
-  try {
-    for (; ; ) {
-      const { value: value2, done } = await reader.read();
-      if (done) break;
-      total += value2.byteLength;
-      if (total > MAX_UNPACKED) throw new Error("url-pack: decompressed size exceeds cap");
-      chunks.push(value2);
-    }
-  } finally {
-    reader.cancel().catch(() => {
-    });
-  }
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const c of chunks) {
-    out.set(c, off);
-    off += c.byteLength;
-  }
-  return out;
-}
-function isPackAvailable() {
-  return typeof CompressionStream === "function" && typeof DecompressionStream === "function" && typeof Response === "function" && typeof btoa === "function" && typeof atob === "function";
-}
-function hasPackedState(query2) {
-  if (!query2) return false;
-  return new URLSearchParams(query2).has(PACK_PARAM);
-}
-async function packQuery(query2, opts = {}) {
-  if (!isPackAvailable() || query2 == null) return null;
-  try {
-    const bytes2 = new TextEncoder().encode(String(query2));
-    if (bytes2.length > MAX_UNPACKED) return null;
-    const deflated = await deflateRaw2(bytes2);
-    const token2 = opts.qr ? TAG_DEFLATE_B32 + bytesToBase32(deflated) : TAG_DEFLATE_RAW + bytesToBase64Url2(deflated);
-    return token2.length > MAX_TOKEN ? null : token2;
-  } catch {
-    return null;
-  }
-}
-async function unpackToken(token2) {
-  if (!isPackAvailable() || typeof token2 !== "string" || token2.length < 2 || token2.length > MAX_TOKEN) return null;
-  const tag3 = token2[0];
-  if (tag3 !== TAG_DEFLATE_RAW && tag3 !== TAG_DEFLATE_B32) return null;
-  try {
-    const bytes2 = tag3 === TAG_DEFLATE_B32 ? base32ToBytes(token2.slice(1)) : base64UrlToBytes2(token2.slice(1));
-    if (bytes2 == null) return null;
-    return new TextDecoder().decode(await inflateRaw2(bytes2));
-  } catch {
-    return null;
-  }
-}
-function isEncryptAvailable() {
-  return isPackAvailable() && typeof globalThis.crypto?.subtle !== "undefined";
-}
-function hasEncryptedState(query2) {
-  if (!query2) return false;
-  return new URLSearchParams(query2).has(ENC_PARAM);
-}
-async function deriveLinkKey(password, salt, iterations) {
-  const base = await globalThis.crypto.subtle.importKey(
-    "raw",
-    asBufferSource(new TextEncoder().encode(password)),
-    "PBKDF2",
-    false,
-    ["deriveKey"]
-  );
-  return globalThis.crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt: asBufferSource(salt), iterations, hash: "SHA-256" },
-    base,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt", "decrypt"]
-  );
-}
-async function packEncrypted(query2, password) {
-  if (!isEncryptAvailable() || query2 == null || !password) return null;
-  try {
-    const bytes2 = new TextEncoder().encode(String(query2));
-    if (bytes2.length > MAX_UNPACKED) return null;
-    const compressed = await deflateRaw2(bytes2);
-    const salt = globalThis.crypto.getRandomValues(new Uint8Array(ENC_SALT_BYTES));
-    const iv = globalThis.crypto.getRandomValues(new Uint8Array(ENC_IV_BYTES));
-    const key2 = await deriveLinkKey(password, salt, PBKDF2_ITERATIONS);
-    const ct = new Uint8Array(await globalThis.crypto.subtle.encrypt(
-      { name: "AES-GCM", iv: asBufferSource(iv) },
-      key2,
-      asBufferSource(compressed)
-    ));
-    const blob = new Uint8Array(ENC_HEADER + ct.length);
-    new DataView(blob.buffer).setUint32(0, PBKDF2_ITERATIONS, false);
-    blob.set(salt, 4);
-    blob.set(iv, 4 + ENC_SALT_BYTES);
-    blob.set(ct, ENC_HEADER);
-    const token2 = TAG_PBKDF2_AESGCM + bytesToBase64Url2(blob);
-    return token2.length > MAX_TOKEN ? null : token2;
-  } catch {
-    return null;
-  }
-}
-async function unpackEncrypted(token2, password) {
-  if (!isEncryptAvailable() || typeof token2 !== "string" || token2.length < 2 || token2.length > MAX_TOKEN || !password) return null;
-  if (token2[0] !== TAG_PBKDF2_AESGCM) return null;
-  try {
-    const blob = base64UrlToBytes2(token2.slice(1));
-    if (blob.length < ENC_HEADER + 16) return null;
-    const iterations = new DataView(blob.buffer, blob.byteOffset, 4).getUint32(0, false);
-    if (iterations < 1 || iterations > 1e7) return null;
-    const salt = blob.subarray(4, 4 + ENC_SALT_BYTES);
-    const iv = blob.subarray(4 + ENC_SALT_BYTES, ENC_HEADER);
-    const ct = blob.subarray(ENC_HEADER);
-    const key2 = await deriveLinkKey(password, salt, iterations);
-    const compressed = new Uint8Array(await globalThis.crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: asBufferSource(iv) },
-      key2,
-      asBufferSource(ct)
-    ));
-    return new TextDecoder().decode(await inflateRaw2(compressed));
-  } catch {
-    return null;
-  }
-}
-async function expandQuery(query2) {
-  if (!query2) return query2;
-  const sp = new URLSearchParams(query2);
-  const token2 = sp.get(PACK_PARAM);
-  if (token2 == null) return query2;
-  const decoded = await unpackToken(token2);
-  if (decoded == null) return query2;
-  const extras = [];
-  sp.forEach((v, k) => {
-    if (k === PACK_PARAM) return;
-    extras.push(v === "" ? encodeURIComponent(k) : `${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
-  });
-  return extras.length ? `${decoded}&${extras.join("&")}` : decoded;
-}
-var PACK_PARAM, TAG_DEFLATE_RAW, TAG_DEFLATE_B32, MAX_TOKEN, MAX_UNPACKED, B32_ALPHABET, ENC_PARAM, TAG_PBKDF2_AESGCM, PBKDF2_ITERATIONS, ENC_SALT_BYTES, ENC_IV_BYTES, ENC_HEADER;
-var init_url_pack = __esm({
-  "engine/src/url-pack.ts"() {
-    "use strict";
-    init_bytes();
-    PACK_PARAM = "z";
-    TAG_DEFLATE_RAW = "1";
-    TAG_DEFLATE_B32 = "2";
-    MAX_TOKEN = 64 * 1024;
-    MAX_UNPACKED = 256 * 1024;
-    B32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-    ENC_PARAM = "zx";
-    TAG_PBKDF2_AESGCM = "1";
-    PBKDF2_ITERATIONS = 21e4;
-    ENC_SALT_BYTES = 16;
-    ENC_IV_BYTES = 12;
-    ENC_HEADER = 4 + ENC_SALT_BYTES + ENC_IV_BYTES;
   }
 });
 
@@ -87682,10 +88879,10 @@ function hdrBoostToPQ(rgba2, opts) {
       lb = Math.max(0, y + (lb - y) * sat);
     }
     const scale = (1 + extra) * sdrWhiteNits;
-    const r26 = (m0[0] * lr + m0[1] * lg + m0[2] * lb) * scale;
+    const r27 = (m0[0] * lr + m0[1] * lg + m0[2] * lb) * scale;
     const g2 = (m1[0] * lr + m1[1] * lg + m1[2] * lb) * scale;
     const b2 = (m2[0] * lr + m2[1] * lg + m2[2] * lb) * scale;
-    rgba2[i] = Math.round(pqEncode(r26) * 255);
+    rgba2[i] = Math.round(pqEncode(r27) * 255);
     rgba2[i + 1] = Math.round(pqEncode(g2) * 255);
     rgba2[i + 2] = Math.round(pqEncode(b2) * 255);
   }
@@ -95615,7 +96812,7 @@ var init_rondo_share_dict = __esm({
 });
 
 // engine/src/rondo-source.ts
-import { inflateSync } from "fflate";
+import { inflateSync as inflateSync2 } from "fflate";
 function isRondoFileName(fileName2) {
   return RONDO_FILE.test(fileName2.trim());
 }
@@ -95695,7 +96892,7 @@ function inflateBounded(bytes2, dict) {
   const out = new Uint8Array(RONDO_MAX_SOURCE_BYTES * 2 + 1024);
   let inflated2;
   try {
-    inflated2 = inflateSync(bytes2, dict ? { out, dictionary: dict } : { out });
+    inflated2 = inflateSync2(bytes2, dict ? { out, dictionary: dict } : { out });
   } catch {
     throw new RondoSourceError("The share link could not be decoded.");
   }
@@ -99225,7 +100422,8 @@ var init_design_stage = __esm({
       "hidden",
       "$style",
       "align",
-      "valign"
+      "valign",
+      "chartId"
     ]);
     unitLength = /^(-?)(\d+(?:\.\d*)?|\.\d+)\s*(px|pt|pc|mm|cm|in)$/;
   }
@@ -100121,7 +101319,8 @@ function makeCtx(rows3, opts, themePointer) {
     lowContrast: [],
     tokens: opts.tokens ?? null,
     linkSlots: null,
-    deferred: []
+    deferred: [],
+    charts: /* @__PURE__ */ new Map()
   };
   if (record28(brief2)) {
     try {
@@ -100180,6 +101379,7 @@ function frameOrigin(ctx, id5, pointer3) {
 function kindOf(row) {
   if (typeof row.kind === "string" && row.kind) return row.kind;
   if (row.$artboard) return "frame";
+  if (row.spec !== void 0 || typeof row.chartId === "string" && row.chartId.trim() !== "") return "chart";
   if (row.$style !== void 0 || row.text !== void 0) return "text";
   if (PATH_KEYS.some((k) => row[k] !== void 0)) return "path";
   if (row.image !== void 0) return "image";
@@ -100284,8 +101484,21 @@ function lowerRow(ctx, row, pointer3, placed2, keyAt) {
   out.kind = kind;
   if (frameId !== void 0 && kind !== "frame") out.frame = frameId;
   for (const [key2, value2] of Object.entries(row)) {
-    if (key2.startsWith("$") || key2 === "id" || key2 === "kind" || key2 === "frame") continue;
+    if (key2.startsWith("$") || key2 === "id" || key2 === "kind" || key2 === "frame" || key2 === "spec") continue;
     out[key2] = value2;
+  }
+  if (row.spec !== void 0) {
+    if (kind !== "chart") throw new Error(`${at2("spec")}: inline chart spec belongs on kind chart rows (this row is kind ${kind}).`);
+    if (!record28(row.spec)) throw new Error(`${at2("spec")}: expected a ChartSpecV1 object.`);
+    const rawChartId = typeof row.chartId === "string" && row.chartId.trim() ? row.chartId.trim() : typeof row.id === "string" && row.id.trim() ? row.id.trim() : "";
+    if (!rawChartId) throw new Error(`${at2("chartId")}: a chart row with an inline spec needs a chartId or layer id.`);
+    out.chartId = rawChartId;
+    ctx.charts.set(rawChartId, {
+      id: rawChartId,
+      kind: "chart",
+      schemaVersion: 1,
+      value: structuredClone(row.spec)
+    });
   }
   if (placed2 && placed2.defaultW !== void 0 && kind === "text" && out.w === void 0) out.w = placed2.defaultW;
   const anchored = origin !== null || placed2 !== null;
@@ -100778,6 +101991,7 @@ function expandMacro(row, key2, pointer3, guard) {
 function hasDesignAuthoring(value2) {
   if (Array.isArray(value2)) return value2.some((v) => hasDesignAuthoring(v));
   if (!record28(value2)) return false;
+  if (hasInlineChartSpec(value2)) return true;
   if (Object.keys(value2).some((k) => k.startsWith("$"))) return true;
   for (const key2 of ["boxes", "values", "inputs", "layer", "set", "layerOperations", "layerPatches"]) {
     if (value2[key2] !== void 0 && hasDesignAuthoring(value2[key2])) return true;
@@ -100825,7 +102039,7 @@ function expandRows(rows3, opts, base, pointerOf, before = 0, shared, fieldBindi
   const max = opts.maxRows ?? MAX_ROWS2;
   const over = (pointer3) => new Error(before ? `${pointer3}: the expansion takes the call past the cap of ${max} rows (the document already holds ${before}).` : `${pointer3}: the expansion gives more than the cap of ${max} rows.`);
   const refsIn = (row) => !!opts.tokens && record28(row) && hasDesignColourRefs([row], COLOUR_FIELDS, "tokenLinks", false);
-  if (!rows3.some((row) => hasDollar(row) || refsIn(row))) {
+  if (!rows3.some((row) => hasDollar(row) || hasInlineChartSpec(row) || refsIn(row))) {
     if (before + rows3.length > max) throw new Error(`${base || "/"}: ${before + rows3.length} rows is more than the cap of ${max}.`);
     return { rows: rows3.slice(), notes: [], expanded: false };
   }
@@ -100841,7 +102055,7 @@ function expandRows(rows3, opts, base, pointerOf, before = 0, shared, fieldBindi
   };
   rows3.forEach((row, index2) => {
     const pointer3 = pointerOf(index2);
-    if (!hasDollar(row)) {
+    if (!hasDollar(row) && !hasInlineChartSpec(row)) {
       push(refsIn(row) ? lowerColours(ctx, row, (key2) => `${pointer3}/${seg4(key2)}`) : row, null);
       return;
     }
@@ -100880,9 +102094,16 @@ function expandDesignAuthoring(rows3, opts = {}) {
 }
 function expandDesignAuthoringDocument(doc, opts = {}) {
   if (Array.isArray(doc)) {
-    const r6 = expandDesignAuthoring(doc, { ...opts, pointer: opts.pointer ?? "" });
+    const basePointer = opts.pointer ?? "";
+    const sharedCtx = makeCtx(doc, { ...opts, pointer: basePointer }, themePointerFor(basePointer));
+    const r6 = expandRows(doc, { ...opts, pointer: basePointer }, basePointer, (index2) => `${basePointer}/${index2}`, 0, sharedCtx);
+    r6.notes.push(...finishNotes(sharedCtx));
     const fields3 = lowerDesignFields(r6.rows, void 0, [], { path: "/$fields", values: opts.fields });
-    return { values: { boxes: r6.rows }, ...r6, inputs: fields3.inputs, recipes: fields3.recipes };
+    const values2 = {
+      boxes: r6.rows,
+      ...sharedCtx.charts.size > 0 ? { charts: Object.fromEntries(sharedCtx.charts) } : {}
+    };
+    return { values: values2, ...r6, inputs: fields3.inputs, recipes: fields3.recipes };
   }
   if (!record28(doc)) throw new Error("/: a Design document is a rows array, an object with boxes, or Design input values.");
   const holder = record28(doc.values) ? doc.values : doc;
@@ -100917,13 +102138,16 @@ function expandDesignAuthoringDocument(doc, opts = {}) {
   }
   if (theme.value !== void 0 && (typeof theme.value !== "string" || !theme.value)) throw new Error(`${theme.pointer}: expected a theme name.`);
   const bindings = [];
-  const r5 = expandRows(boxes2, {
+  const rowOpts = {
     ...opts,
     styles: { ...opts.styles ?? {}, ...docStyles },
     ...opts.theme !== void 0 ? { theme: opts.theme } : theme.value !== void 0 ? { theme: theme.value } : {},
     ...opts.themes === void 0 && themes.value !== void 0 ? { themes: themes.value } : {},
     pointer: `${at2}/boxes`
-  }, `${at2}/boxes`, (index2) => `${at2}/boxes/${index2}`, 0, void 0, bindings);
+  };
+  const docCtx = makeCtx(boxes2, rowOpts, themePointerFor(`${at2}/boxes`));
+  const r5 = expandRows(boxes2, rowOpts, `${at2}/boxes`, (index2) => `${at2}/boxes/${index2}`, 0, docCtx, bindings);
+  r5.notes.push(...finishNotes(docCtx));
   const declaration = pick("$fields");
   const designToolDraft = holder.__designTool ?? doc.__designTool;
   const fields2 = declaration.value === void 0 && !bindings.length && designToolDraft ? lowerDesignToolFields(r5.rows, designToolDraft, { values: opts.fields, textDocument: holder.textDocument }) : lowerDesignFields(r5.rows, declaration.value, bindings, { path: declaration.pointer, values: opts.fields, textDocument: holder.textDocument, tokens: opts.tokens });
@@ -100944,6 +102168,23 @@ function expandDesignAuthoringDocument(doc, opts = {}) {
   const values = {};
   for (const [key2, value2] of Object.entries(holder)) if (!DOC_KEYS.includes(key2)) values[key2] = value2;
   values.boxes = fields2.rows;
+  if (docCtx.charts.size > 0 || holder.charts !== void 0) {
+    let baseCharts = {};
+    if (typeof holder.charts === "string" && holder.charts.trim().startsWith("{")) {
+      try {
+        const parsed = JSON.parse(holder.charts);
+        if (record28(parsed)) baseCharts = { ...parsed };
+      } catch {
+        baseCharts = {};
+      }
+    } else if (record28(holder.charts)) {
+      baseCharts = structuredClone(holder.charts);
+    }
+    for (const [chartId, payload] of docCtx.charts) {
+      baseCharts[chartId] = payload;
+    }
+    values.charts = baseCharts;
+  }
   if (communication) {
     values.__communication = communication;
     const brief2 = record28(opts.brief) ? opts.brief : {};
@@ -101094,7 +102335,7 @@ function applyAuthoredLayerPatches(rows3, patches, opts = {}) {
   if (ctx) notes.push(...finishNotes(ctx));
   return { rows: current, notes };
 }
-var MAX_ROWS2, ROW_KEYS, PATH_KEYS, PATCH_KEYS, MACRO_KEYS, DOC_KEYS, COLOUR_FIELDS, TEXT_SLOT_ORDER, ADD_OP_KEYS, STYLE_ROW_FIELDS, AGENT_TEXT_BASE, KIND_DEFAULTS, PAINT_KEYS, TEMPLATE_META, record28, dollarKeys, hasDollar, seg4, tidy3, optionalNumber, contrast, inkOn, PATH_ERROR_FIELDS, fillId;
+var MAX_ROWS2, ROW_KEYS, PATH_KEYS, PATCH_KEYS, MACRO_KEYS, DOC_KEYS, COLOUR_FIELDS, TEXT_SLOT_ORDER, ADD_OP_KEYS, STYLE_ROW_FIELDS, AGENT_TEXT_BASE, KIND_DEFAULTS, PAINT_KEYS, TEMPLATE_META, record28, dollarKeys, hasDollar, hasInlineChartSpec, seg4, tidy3, optionalNumber, contrast, inkOn, PATH_ERROR_FIELDS, fillId;
 var init_design_authoring = __esm({
   "engine/src/design-authoring.ts"() {
     "use strict";
@@ -101124,6 +102365,7 @@ var init_design_authoring = __esm({
       text: { rot: 0, shape: "rect" },
       image: { rot: 0, fit: "contain", imgpos: "center", shape: "rect" },
       box: { rot: 0, shape: "rect" },
+      chart: { rot: 0, shape: "rect" },
       path: { rot: 0, bg: "" },
       frame: { rot: 0, shape: "rect", clipChildren: true }
     };
@@ -101132,6 +102374,7 @@ var init_design_authoring = __esm({
     record28 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     dollarKeys = (v) => Object.keys(v).filter((k) => k.startsWith("$"));
     hasDollar = (v) => record28(v) && Object.keys(v).some((k) => k.startsWith("$"));
+    hasInlineChartSpec = (v) => record28(v) && (v.kind === "chart" || v.spec !== void 0) && v.spec !== void 0;
     seg4 = (key2) => String(key2).replace(/~/g, "~0").replace(/\//g, "~1");
     tidy3 = (n7) => Math.round(n7 * 1e6) / 1e6 + 0;
     optionalNumber = (value2, pointer3, fallback) => value2 === void 0 ? fallback : numberAt(value2, pointer3);
@@ -111918,7 +113161,7 @@ function makeStore3(entries) {
   const lower3 = /* @__PURE__ */ new Map();
   const keys2 = Object.keys(entries);
   for (const k of keys2) if (!lower3.has(k.toLowerCase())) lower3.set(k.toLowerCase(), k);
-  const resolve8 = (path) => {
+  const resolve9 = (path) => {
     const direct2 = entries[path];
     if (direct2 !== void 0) return direct2;
     const real = lower3.get(path.toLowerCase());
@@ -111926,9 +113169,9 @@ function makeStore3(entries) {
   };
   return {
     keys: () => keys2,
-    has: (path) => resolve8(path) !== void 0,
+    has: (path) => resolve9(path) !== void 0,
     bytes(path) {
-      const raw = resolve8(path);
+      const raw = resolve9(path);
       if (raw === void 0 || raw.byteLength > MAX_PART_BYTES3) return null;
       return raw;
     },
@@ -120071,7 +121314,7 @@ function inpaintTelea(frame, mask, opts = {}) {
       if (touches) heap.push(li);
     }
   }
-  const r26 = radius * radius;
+  const r27 = radius * radius;
   const paint2 = (x, y, li) => {
     let gx = 0;
     let gy = 0;
@@ -120108,7 +121351,7 @@ function inpaintTelea(frame, mask, opts = {}) {
         if (flags[qrow + qx] !== KNOWN) continue;
         const dx = x - qx;
         const d2 = dx * dx + dy * dy;
-        if (d2 === 0 || d2 > r26) continue;
+        if (d2 === 0 || d2 > r27) continue;
         const dir = hasNormal ? Math.max(Math.abs((dx * nx + dy * ny) / Math.sqrt(d2)), 1e-6) : 1;
         const dstw = 1 / d2;
         const lev = 1 / (1 + Math.abs(tp - T[qrow + qx]));
@@ -128790,10 +130033,10 @@ function furnitureKind(kind) {
   if (kind === "bar" || kind === "rect") return "box";
   return "text";
 }
-function colourOf2(hex4, tokenPath, resolve8) {
+function colourOf2(hex4, tokenPath, resolve9) {
   if (typeof hex4 === "string" && hex4) return hex4;
-  if (typeof tokenPath === "string" && tokenPath && resolve8) {
-    const v = resolve8(tokenPath);
+  if (typeof tokenPath === "string" && tokenPath && resolve9) {
+    const v = resolve9(tokenPath);
     if (typeof v === "string" && v) return v;
   }
   return void 0;
@@ -128816,7 +130059,7 @@ function coveredFraction(box4, over) {
   const area2 = box4.w * box4.h;
   return area2 > 0 ? w * h / area2 : 0;
 }
-function applyTextStyle(row, master, role, style, resolve8, link) {
+function applyTextStyle(row, master, role, style, resolve9, link) {
   if (role) row.fontSize = roleFontSize(master, role, style);
   else if (style && typeof style.fontSize === "number") row.fontSize = style.fontSize;
   if (!style) return;
@@ -128824,7 +130067,7 @@ function applyTextStyle(row, master, role, style, resolve8, link) {
   if (style.align) row.align = style.align;
   if (style.valign) row.valign = style.valign;
   if (style.font) row.font = style.font;
-  const fg = colourOf2(style.fg, style.fgTokenPath, resolve8);
+  const fg = colourOf2(style.fg, style.fgTokenPath, resolve9);
   if (fg) row.fg = fg;
   if (fg && link && !style.fg && style.fgTokenPath) link(row, "fg", style.fgTokenPath, fg);
 }
@@ -128842,14 +130085,14 @@ function shownFurniture(master, archetype) {
   const chosen = (archetype.furniture ?? []).map((id5) => master.furniture.find((f) => f.id === id5)).filter((f) => f !== void 0);
   return [...chosen.filter((f) => f.kind === "rect"), ...chosen.filter((f) => f.kind !== "rect")];
 }
-function logoDarkness(master, archetype, resolve8) {
-  const frameBg = colourOf2(archetype.background?.hex, archetype.background?.tokenPath, resolve8);
+function logoDarkness(master, archetype, resolve9) {
+  const frameBg = colourOf2(archetype.background?.hex, archetype.background?.tokenPath, resolve9);
   const frameDark = archetype.background?.dark ?? (frameBg ? bgIsDark(frameBg) : false);
   const painted = [];
   const byFurniture = /* @__PURE__ */ new Map();
   for (const f of shownFurniture(master, archetype)) {
     if (f.kind === "bar" || f.kind === "rect") {
-      const fill2 = colourOf2(f.hex, f.tokenPath, resolve8);
+      const fill2 = colourOf2(f.hex, f.tokenPath, resolve9);
       if (fill2) painted.push({ box: f.box, dark: bgIsDark(fill2) });
       continue;
     }
@@ -128871,8 +130114,8 @@ function seedFrame(master, archetypeId, opts) {
   const archetype = findArchetype(master, archetypeId);
   if (!archetype) return null;
   const prefix = opts.idPrefix ?? opts.frameId;
-  const resolve8 = opts.resolveToken;
-  const bg = colourOf2(archetype.background?.hex, archetype.background?.tokenPath, resolve8);
+  const resolve9 = opts.resolveToken;
+  const bg = colourOf2(archetype.background?.hex, archetype.background?.tokenPath, resolve9);
   const ox = Math.round(opts.x);
   const oy = Math.round(opts.y);
   const frame = {
@@ -128890,7 +130133,7 @@ function seedFrame(master, archetypeId, opts) {
   if (bg) frame.bg = bg;
   const link = opts.linkTokens ? linkColour : void 0;
   if (bg && link && !archetype.background?.hex && archetype.background?.tokenPath) link(frame, "bg", archetype.background.tokenPath, bg);
-  const darkness = logoDarkness(master, archetype, resolve8);
+  const darkness = logoDarkness(master, archetype, resolve9);
   const markFor = (f) => {
     if (!master.logo.variantByBackground || !opts.logos) return null;
     const picked = pickLogoVariant({
@@ -128921,13 +130164,13 @@ function seedFrame(master, archetypeId, opts) {
       const mark = markFor(f);
       if (mark) row.image = mark;
     } else if (f.kind === "bar" || f.kind === "rect") {
-      const fill2 = colourOf2(f.hex, f.tokenPath, resolve8);
+      const fill2 = colourOf2(f.hex, f.tokenPath, resolve9);
       if (fill2) row.bg = fill2;
       if (fill2 && link && !f.hex && f.tokenPath) link(row, "bg", f.tokenPath, fill2);
     } else {
       row.text = f.text ?? "";
       const role = f.kind === "page-number" ? "number" : "label";
-      applyTextStyle(row, master, role, f.style, resolve8, link);
+      applyTextStyle(row, master, role, f.style, resolve9, link);
     }
     layers.push(row);
   };
@@ -128959,7 +130202,7 @@ function seedFrame(master, archetypeId, opts) {
       row.fit = ph.fit ?? "contain";
     } else {
       row.text = "";
-      applyTextStyle(row, master, ph.role, ph.style, resolve8, link);
+      applyTextStyle(row, master, ph.role, ph.style, resolve9, link);
     }
     layers.push(row);
   };
@@ -129103,18 +130346,18 @@ function paintOver(top, under) {
   };
   return `#${[0, 1, 2].map((i) => channel5(i).toString(16).padStart(2, "0")).join("")}`;
 }
-function groundUnder(master, archetype, box4, resolve8) {
-  let ground = colourOf2(archetype.background?.hex, archetype.background?.tokenPath, resolve8);
+function groundUnder(master, archetype, box4, resolve9) {
+  let ground = colourOf2(archetype.background?.hex, archetype.background?.tokenPath, resolve9);
   ground = ground ? paintOver(ground, "#ffffff") : void 0;
   for (const f of shownFurniture(master, archetype)) {
     if (f.kind !== "bar" && f.kind !== "rect") continue;
-    const fill2 = colourOf2(f.hex, f.tokenPath, resolve8);
+    const fill2 = colourOf2(f.hex, f.tokenPath, resolve9);
     if (fill2 && coveredFraction(box4, f.box) >= 0.5) ground = paintOver(fill2, ground);
   }
   return ground;
 }
-function inkFor(master, archetype, box4, preferred, resolve8) {
-  const ground = groundUnder(master, archetype, box4, resolve8);
+function inkFor(master, archetype, box4, preferred, resolve9) {
+  const ground = groundUnder(master, archetype, box4, resolve9);
   if (!ground) return void 0;
   const styles = [
     preferred,
@@ -129125,7 +130368,7 @@ function inkFor(master, archetype, box4, preferred, resolve8) {
   let best;
   const seen = /* @__PURE__ */ new Set();
   for (const style of styles) {
-    const raw = style ? colourOf2(style.fg, style.fgTokenPath, resolve8) : void 0;
+    const raw = style ? colourOf2(style.fg, style.fgTokenPath, resolve9) : void 0;
     const hex4 = raw ? paintOver(raw, ground) : void 0;
     if (!hex4 || seen.has(hex4)) continue;
     seen.add(hex4);
@@ -129233,9 +130476,9 @@ function applyArchetype(master, fromArchetypeId, toArchetypeId, layers, opts) {
   const plan = planSlots(master, from, to, layers, opts);
   if (!plan) return layers.slice();
   const { origin, slotOf, cellOf: cellOf3 } = plan;
-  const resolve8 = opts?.resolveToken;
-  const targetBg = colourOf2(to.background?.hex, to.background?.tokenPath, resolve8);
-  const darkness = logoDarkness(master, to, resolve8);
+  const resolve9 = opts?.resolveToken;
+  const targetBg = colourOf2(to.background?.hex, to.background?.tokenPath, resolve9);
+  const darkness = logoDarkness(master, to, resolve9);
   const logos = opts?.logos;
   const bodyStyle = to.placeholders.find((one) => one.role === "body" && one.kind !== "image")?.style;
   return layers.map((row, index2) => {
@@ -129245,7 +130488,7 @@ function applyArchetype(master, fromArchetypeId, toArchetypeId, layers, opts) {
       if (!f) return row;
       const next3 = { ...row, ...place(f.box, master, origin.x, origin.y) };
       if (f.kind === "bar" || f.kind === "rect") {
-        const fill2 = colourOf2(f.hex, f.tokenPath, resolve8);
+        const fill2 = colourOf2(f.hex, f.tokenPath, resolve9);
         if (fill2) next3.bg = fill2;
       } else if (f.kind === "logo") {
         next3.fit = "contain";
@@ -129261,7 +130504,7 @@ function applyArchetype(master, fromArchetypeId, toArchetypeId, layers, opts) {
         }
       } else {
         clearTextStyle(next3);
-        applyTextStyle(next3, master, f.kind === "page-number" ? "number" : "label", f.style, resolve8);
+        applyTextStyle(next3, master, f.kind === "page-number" ? "number" : "label", f.style, resolve9);
       }
       return next3;
     }
@@ -129275,12 +130518,12 @@ function applyArchetype(master, fromArchetypeId, toArchetypeId, layers, opts) {
     } else if (ph.kind === "image" || ph.role !== role) {
       const style = ph.kind === "image" ? bodyStyle : ph.style ?? bodyStyle;
       clearTextStyle(next2);
-      applyTextStyle(next2, master, role === "title" ? "title" : "body", style, resolve8);
-      const ink = inkFor(master, to, ph.box, style, resolve8);
+      applyTextStyle(next2, master, role === "title" ? "title" : "body", style, resolve9);
+      const ink = inkFor(master, to, ph.box, style, resolve9);
       if (ink) next2.fg = ink;
     } else {
       clearTextStyle(next2);
-      applyTextStyle(next2, master, role, ph.style, resolve8);
+      applyTextStyle(next2, master, role, ph.style, resolve9);
     }
     return next2;
   });
@@ -132291,17 +133534,17 @@ function compileTheme(input, opts) {
 }
 function colourTargetOf(mapping, ground, tokens3, themed) {
   if (themed && mapping.locked === true && mapping.to) return mapping.to;
-  const resolve8 = (to, toPath) => toPath ? tokens3(toPath) ?? to : to;
+  const resolve9 = (to, toPath) => toPath ? tokens3(toPath) ?? to : to;
   const entries = mapping.byGround;
   if (ground && entries && Object.hasOwn(entries, ground)) {
     const entry2 = entries[ground];
-    return entry2 ? resolve8(entry2.to, entry2.toPath) : void 0;
+    return entry2 ? resolve9(entry2.to, entry2.toPath) : void 0;
   }
   if (mapping.unresolved) {
     const named = entries !== void 0 && Object.values(entries).some((entry2) => entry2 !== void 0 && !entry2.to && !entry2.toPath);
     if (!named) return void 0;
   }
-  return resolve8(mapping.to, mapping.toPath);
+  return resolve9(mapping.to, mapping.toPath);
 }
 function monoClassFamily(family) {
   if (FONT_ALIASES[normaliseFamily(family)] === "mono") return true;
@@ -135851,12 +137094,12 @@ function frameKeys(track, chs, fps, startMs, value2) {
 function lottieOutline(shape, w, h, radius, inset) {
   const i = Math.max(0, inset);
   const W = Math.max(0, w - 2 * i), H = Math.max(0, h - 2 * i);
-  const r26 = (n7) => Math.round(n7 * 1e3) / 1e3;
+  const r27 = (n7) => Math.round(n7 * 1e3) / 1e3;
   const v = [], ins = [], outs = [];
   const add4 = (x, y, inT, outT) => {
-    v.push([r26(x), r26(y)]);
-    ins.push([r26(inT[0]), r26(inT[1])]);
-    outs.push([r26(outT[0]), r26(outT[1])]);
+    v.push([r27(x), r27(y)]);
+    ins.push([r27(inT[0]), r27(inT[1])]);
+    outs.push([r27(outT[0]), r27(outT[1])]);
   };
   if (shape === "ellipse" || shape === "circle") {
     const rx = W / 2, ry = H / 2, cx2 = i + rx, cy3 = i + ry;
@@ -137165,6 +138408,970 @@ var init_draw_color = __esm({
   }
 });
 
+// engine/src/design-draw-svg.ts
+function svgEscape(value2) {
+  return value2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+function round26(n7) {
+  return Number.isFinite(n7) ? Math.round(n7 * 100) / 100 : 0;
+}
+function round43(n7) {
+  return Number.isFinite(n7) ? Math.round(n7 * 1e4) / 1e4 : 0;
+}
+function aspect(fit2) {
+  if (fit2 === "cover") return "xMidYMid slice";
+  if (fit2 === "fill") return "none";
+  return "xMidYMid meet";
+}
+function anchorOf2(align, x, w) {
+  if (align === "center") return { anchor: "middle", x: round26(x + w / 2) };
+  if (align === "right") return { anchor: "end", x: round26(x + w) };
+  return { anchor: "start", x: round26(x) };
+}
+function firstBaseline(valign, y, h, fontSize, lines, lineHeight) {
+  const line2 = fontSize * lineHeight;
+  const block = lines * line2;
+  const ascent = (line2 - fontSize) / 2 + fontSize * 0.8;
+  if (valign === "middle") return round26(y + (h - block) / 2 + ascent);
+  if (valign === "bottom") return round26(y + h - block + ascent);
+  return round26(y + ascent);
+}
+function contentId(text14) {
+  let h = 2166136261;
+  for (let i = 0; i < text14.length; i++) {
+    h ^= text14.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h.toString(36);
+}
+function poseTransform(box4, rot, flipH, flipV) {
+  const cx2 = round26(box4.x + box4.w / 2);
+  const cy3 = round26(box4.y + box4.h / 2);
+  const parts = [`translate(${cx2} ${cy3})`];
+  if (rot !== 0) parts.push(`rotate(${round26(rot)})`);
+  if (flipH || flipV) parts.push(`scale(${flipH ? -1 : 1} ${flipV ? -1 : 1})`);
+  parts.push(`translate(${round26(-cx2)} ${round26(-cy3)})`);
+  return parts.join(" ");
+}
+function opacityAttr2(op) {
+  return op.opacity !== 100 ? ` opacity="${round26(Math.max(0, Math.min(100, op.opacity)) / 100)}"` : "";
+}
+function outlineSvg(shape, box4, paint2) {
+  if (shape.kind === "rect" && shape.corners) return `<path d="${toSvgPathData([outlineAreaContour({ box: box4, shape })], 2)}" ${paint2}/>`;
+  if (shape.kind === "ellipse") {
+    return `<ellipse cx="${round26(box4.x + box4.w / 2)}" cy="${round26(box4.y + box4.h / 2)}" rx="${round26(box4.w / 2)}" ry="${round26(box4.h / 2)}" ${paint2}/>`;
+  }
+  return `<rect x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}"` + (shape.radius > 0 ? ` rx="${round26(shape.radius)}"` : "") + ` ${paint2}/>`;
+}
+function colorPaint(prefix, color6, opacity) {
+  return ` ${prefix}${prefix === "flood" ? "-color" : ""}="${svgEscape(color6)}"` + (opacity !== void 0 && opacity < 1 ? ` ${prefix}-opacity="${round26(opacity)}"` : "");
+}
+function wrapOp(op, inner) {
+  if (!op.clip && !op.blend && !op.shadow && !op.blur) {
+    const attrs = opacityAttr2(op) + (op.pose ? ` transform="${poseTransform(op.box, op.pose.rot, op.pose.flipH, op.pose.flipV)}"` : "");
+    return attrs ? `<g${attrs}>${inner}</g>` : inner;
+  }
+  const defs = [];
+  const box4 = op.box;
+  let body = inner;
+  const shadow = op.shadow;
+  if (shadow?.target === "box" && op.outline) {
+    const sigma = shadow.blur / 2, reach2 = sigma * 3;
+    const region = { x: Math.min(box4.x, box4.x + shadow.dx) - reach2, y: Math.min(box4.y, box4.y + shadow.dy) - reach2, w: box4.w + Math.abs(shadow.dx) + reach2 * 2, h: box4.h + Math.abs(shadow.dy) + reach2 * 2 };
+    const units2 = `x="${round26(region.x)}" y="${round26(region.y)}" width="${round26(region.w)}" height="${round26(region.h)}"`;
+    const blur2 = `<filter filterUnits="userSpaceOnUse" ${units2} color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${round26(sigma)}"/></filter>`;
+    const blurId = `bs${contentId(blur2)}`;
+    const mask = `<mask maskUnits="userSpaceOnUse" ${units2}><rect ${units2} fill="#ffffff"/>${outlineSvg(op.outline, box4, 'fill="#000000"')}</mask>`;
+    const maskId = `bm${contentId(mask)}`;
+    defs.push(blur2.replace("<filter ", `<filter id="${blurId}" `), mask.replace("<mask ", `<mask id="${maskId}" `));
+    const offset = { ...box4, x: box4.x + shadow.dx, y: box4.y + shadow.dy };
+    body = `<g mask="url(#${maskId})">${outlineSvg(op.outline, offset, `${colorPaint("fill", shadow.color, shadow.opacity).trim()} filter="url(#${blurId})"`)}</g>${body}`;
+  }
+  const drop = shadow?.target === "content" ? shadow : void 0;
+  let filterAttr = "";
+  if (drop || op.blur) {
+    const reach2 = 3 * ((op.blur ?? 0) + (drop?.blur ?? 0)) + Math.max(Math.abs(drop?.dx ?? 0), Math.abs(drop?.dy ?? 0)) + 2;
+    const units2 = `x="${round26(box4.x - reach2)}" y="${round26(box4.y - reach2)}" width="${round26(box4.w + reach2 * 2)}" height="${round26(box4.h + reach2 * 2)}"`;
+    const steps = (op.blur ? `<feGaussianBlur in="SourceGraphic" stdDeviation="${round26(op.blur)}" result="blurred"/>` : "") + (drop ? `<feDropShadow${op.blur ? ' in="blurred"' : ""} dx="${round26(drop.dx)}" dy="${round26(drop.dy)}" stdDeviation="${round26(drop.blur)}"${colorPaint("flood", drop.color, drop.opacity)}/>` : "");
+    const filter = `<filter filterUnits="userSpaceOnUse" ${units2} color-interpolation-filters="sRGB">${steps}</filter>`;
+    const id5 = `fx${contentId(filter)}`;
+    defs.push(filter.replace("<filter ", `<filter id="${id5}" `));
+    filterAttr = ` filter="url(#${id5})"`;
+  }
+  const innerAttrs = (op.pose ? ` transform="${poseTransform(box4, op.pose.rot, op.pose.flipH, op.pose.flipV)}"` : "") + filterAttr;
+  const posed = innerAttrs ? `<g${innerAttrs}>${body}</g>` : body;
+  let clipAttr = "";
+  if (op.clip) {
+    const clip4 = `<clipPath clipPathUnits="userSpaceOnUse"><polygon points="${op.clip.points.map(([x, y]) => `${round26(x)},${round26(y)}`).join(" ")}"/></clipPath>`;
+    const id5 = `cp${contentId(clip4)}`;
+    defs.push(clip4.replace("<clipPath ", `<clipPath id="${id5}" `));
+    clipAttr = ` clip-path="url(#${id5})"`;
+  }
+  const outer = opacityAttr2(op) + (op.blend ? ` style="mix-blend-mode:${svgEscape(op.blend)}"` : "") + clipAttr;
+  return `<g${outer}><defs>${defs.join("")}</defs>${posed}</g>`;
+}
+function gradient(paint2) {
+  const stops = paint2.stops.map((s) => `<stop offset="${round43(s.offset)}" stop-color="${s.color}"` + (s.opacity < 1 ? ` stop-opacity="${round43(s.opacity)}"` : "") + "/>").join("");
+  const tag3 = paint2.kind === "linear" ? "linearGradient" : "radialGradient";
+  const head2 = paint2.kind === "linear" ? `<linearGradient gradientUnits="userSpaceOnUse" x1="${round26(paint2.x1)}" y1="${round26(paint2.y1)}" x2="${round26(paint2.x2)}" y2="${round26(paint2.y2)}"` : `<radialGradient cx="0.5" cy="0.5" r="${FARTHEST_CORNER}"`;
+  const body = `${head2}>${stops}</${tag3}>`;
+  const id5 = `lg${contentId(body)}`;
+  return { defs: `<defs>${body.replace(`<${tag3} `, `<${tag3} id="${id5}" `)}</defs>`, paint: `url(#${id5})` };
+}
+function wordsGradient(paint2, block) {
+  if (paint2.kind === "linear") return gradient(paint2);
+  const stops = paint2.stops.map((s) => `<stop offset="${round43(s.offset)}" stop-color="${s.color}"` + (s.opacity < 1 ? ` stop-opacity="${round43(s.opacity)}"` : "") + "/>").join("");
+  const body = `<radialGradient gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${round26(block.x + block.w / 2)} ${round26(block.y + block.h / 2)}) scale(${round43(block.w * FARTHEST_CORNER)} ${round43(block.h * FARTHEST_CORNER)})">${stops}</radialGradient>`;
+  const id5 = `lg${contentId(body)}`;
+  return { defs: `<defs>${body.replace("<radialGradient ", `<radialGradient id="${id5}" `)}</defs>`, paint: `url(#${id5})` };
+}
+function strokeAttrs(stroke) {
+  if (!stroke) return "";
+  let out = `${colorPaint("stroke", stroke.color, stroke.opacity)} stroke-width="${round26(stroke.width)}"`;
+  if (stroke.cap !== void 0) out += ` stroke-linecap="${svgEscape(stroke.cap)}"`;
+  if (stroke.join !== void 0) out += ` stroke-linejoin="${svgEscape(stroke.join)}"`;
+  if (stroke.dash) out += ` stroke-dasharray="${round26(stroke.dash[0])} ${round26(stroke.dash[1])}"`;
+  return out;
+}
+function rectOrEllipse(op, fill2, stroke, fillOpacity) {
+  const box4 = op.box;
+  if (op.shape.kind !== "path" && (stroke?.sides || stroke?.align === "center" || stroke?.align === "outside")) {
+    const fillPaint = `fill="${fill2}"${fillOpacity !== void 0 && fillOpacity < 1 ? ` fill-opacity="${round26(fillOpacity)}"` : ""}`;
+    const area2 = stroke.align === "center" || stroke.align === "outside" ? paddingArea(box4, op.shape, stroke) : { box: box4, shape: op.shape };
+    const under = fill2 === "none" || area2.box.w <= 0 || area2.box.h <= 0 ? "" : outlineSvg(area2.shape, area2.box, fillPaint);
+    if (stroke.sides) {
+      const ring2 = strokeRing(box4, op.shape, stroke.align ?? "inside", stroke.sides);
+      return under + `<path d="${toSvgPathData(strokeRingContours(ring2), 2)}" fill-rule="evenodd"${colorPaint("fill", stroke.color, stroke.opacity)}/>`;
+    }
+    const centre = strokeCentreArea(box4, op.shape, stroke.align ?? "inside", stroke.width);
+    return under + outlineSvg(centre.shape, centre.box, `fill="none"${strokeAttrs(stroke)}`);
+  }
+  if (stroke?.align === "inside" && op.shape.kind !== "path") {
+    const half = stroke.width / 2;
+    const inner = { x: box4.x + half, y: box4.y + half, w: Math.max(0, box4.w - stroke.width), h: Math.max(0, box4.h - stroke.width) };
+    const innerShape = op.shape.kind === "ellipse" ? op.shape : { kind: "rect", radius: Math.max(0, op.shape.radius - half) };
+    const under = fill2 === "none" ? "" : outlineSvg(op.shape, box4, `fill="${fill2}"${fillOpacity !== void 0 && fillOpacity < 1 ? ` fill-opacity="${round26(fillOpacity)}"` : ""}`);
+    return under + outlineSvg(innerShape, inner, `fill="none"${strokeAttrs(stroke)}`);
+  }
+  const paint2 = `fill="${fill2}"${fillOpacity !== void 0 && fillOpacity < 1 ? ` fill-opacity="${round26(fillOpacity)}"` : ""}${strokeAttrs(stroke)}`;
+  if (op.shape.kind === "ellipse") {
+    return `<ellipse cx="${round26(box4.x + box4.w / 2)}" cy="${round26(box4.y + box4.h / 2)}" rx="${round26(box4.w / 2)}" ry="${round26(box4.h / 2)}" ${paint2}/>`;
+  }
+  const rx = op.shape.kind === "rect" ? op.shape.radius : 0;
+  return `<rect x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}"` + (rx > 0 ? ` rx="${round26(rx)}"` : "") + ` ${paint2}/>`;
+}
+function shapeSvg(op, opts) {
+  if (op.shape.kind === "path") {
+    if (!op.shape.contours.length) return "";
+    const first = op.fills[0]?.kind === "color" ? op.fills[0] : void 0;
+    const fill2 = first ? svgEscape(first.color) : "none";
+    const rule = op.shape.evenOdd ? ' fill-rule="evenodd"' : "";
+    const fade = first?.opacity !== void 0 && first.opacity < 1 ? ` fill-opacity="${round26(first.opacity)}"` : "";
+    const d = svgEscape(toSvgPathData(op.shape.contours, opts.pathDecimals ?? 2));
+    const s = op.stroke;
+    if (s && (s.align === "inside" || s.align === "outside")) {
+      const b = op.box, m2 = Math.max(b.w, b.h) + s.width * 8 + 1;
+      const frame = `M${round26(b.x - m2)} ${round26(b.y - m2)}H${round26(b.x + b.w + m2)}V${round26(b.y + b.h + m2)}H${round26(b.x - m2)}Z `;
+      const clip4 = `<clipPath clipPathUnits="userSpaceOnUse"><path d="${s.align === "outside" ? frame + d : d}" clip-rule="${s.align === "outside" || op.shape.evenOdd ? "evenodd" : "nonzero"}"/></clipPath>`;
+      const id5 = `sk${contentId(clip4)}`;
+      return `<defs>${clip4.replace("<clipPath ", `<clipPath id="${id5}" `)}</defs><path d="${d}" fill="${fill2}"${fade}${rule}/><path d="${d}" fill="none"${strokeAttrs({ ...s, width: s.width * 2 })} clip-path="url(#${id5})"/>`;
+    }
+    return `<path d="${d}" fill="${fill2}"${fade}${rule}${strokeAttrs(s)}/>`;
+  }
+  const last = op.fills[op.fills.length - 1];
+  if (last && last.kind !== "color") {
+    const g2 = gradient(last);
+    const first = op.fills[0];
+    const ringed2 = !!op.stroke && (!!op.stroke.sides || op.stroke.align === "center" || op.stroke.align === "outside");
+    const area2 = ringed2 && (op.stroke.align === "center" || op.stroke.align === "outside") ? paddingArea(op.box, op.shape, op.stroke) : ringed2 ? { box: op.box, shape: op.shape } : null;
+    const under = op.fills.length > 1 && first?.kind === "color" ? area2 ? area2.box.w > 0 && area2.box.h > 0 ? outlineSvg(area2.shape, area2.box, `fill="${svgEscape(first.color)}"${first.opacity !== void 0 && first.opacity < 1 ? ` fill-opacity="${round26(first.opacity)}"` : ""}`) : "" : rectOrEllipse(op, svgEscape(first.color), void 0, first.opacity) : "";
+    return `${g2.defs}${under}${rectOrEllipse(op, g2.paint, op.stroke)}`;
+  }
+  return rectOrEllipse(op, last ? svgEscape(last.color) : "none", op.stroke, last?.opacity);
+}
+function imageSvg(op, opts) {
+  const href = op.ref ? opts.assetHref(op.ref) : void 0;
+  if (!href) return opts.missingImage?.(op) ?? "";
+  const box4 = op.box;
+  return `<image x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}" href="${svgEscape(href)}" preserveAspectRatio="${aspect(op.fit)}"/>`;
+}
+function runSpan(run4, mono) {
+  const attrs = [];
+  const weight = run4.weight ?? (run4.bold ? 700 : void 0);
+  if (weight !== void 0) attrs.push(`font-weight="${round26(weight)}"`);
+  if (run4.italic) attrs.push('font-style="italic"');
+  const deco = [run4.underline ? "underline" : "", run4.strike ? "line-through" : ""].filter(Boolean).join(" ");
+  if (deco) attrs.push(`text-decoration="${deco}"`);
+  if (run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color)) attrs.push(`fill="${svgEscape(run4.color)}"`);
+  if (run4.font === "mono") attrs.push(`font-family="${svgEscape(mono)}"`);
+  return attrs.length > 0 ? `<tspan ${attrs.join(" ")}>${svgEscape(run4.text)}</tspan>` : svgEscape(run4.text);
+}
+function textSvg(op, opts) {
+  const box4 = op.box;
+  const rect = (paint2) => `<rect x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}" fill="${paint2}"/>`;
+  const lead = op.fills.map((fill2) => {
+    if (fill2.kind === "color") return rect(svgEscape(fill2.color));
+    const g2 = gradient(fill2);
+    return `${g2.defs}${rect(g2.paint)}`;
+  }).join("");
+  const t = op.text;
+  if (!t) return lead;
+  const { anchor, x } = anchorOf2(t.align, t.inner.x, t.inner.w);
+  const baseline = firstBaseline(t.valign, t.inner.y, t.inner.h, t.size, t.lines.length, t.lineHeight);
+  let out = `<text x="${x}" y="${baseline}" font-family="${svgEscape(opts.family(t.font))}" font-size="${round26(t.size)}" fill="${svgEscape(t.ink)}" text-anchor="${anchor}"` + (t.weight > 0 ? ` font-weight="${round26(t.weight)}"` : "") + ">";
+  t.lines.forEach((runs2, i) => {
+    const dx = (t.indents[i] ?? 0) * t.size * AVERAGE_GLYPH_EM;
+    out += `<tspan x="${x}"${dx > 0 ? ` dx="${round26(dx)}"` : ""}${i > 0 ? ` dy="${round26(t.size * t.lineHeight)}"` : ""}>`;
+    for (const run4 of runs2) out += runSpan(run4, opts.mono);
+    out += "</tspan>";
+  });
+  out += "</text>";
+  const clip4 = `<svg x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}" viewBox="${round26(box4.x)} ${round26(box4.y)} ${round26(box4.w)} ${round26(box4.h)}" overflow="hidden">${out}</svg>`;
+  return `${lead}${clip4}`;
+}
+function wordsSvg(op, words4, opts) {
+  const layout2 = words4.layout;
+  if (!layout2?.lines.length) return "";
+  const m2 = layout2.measure;
+  const box4 = op.box;
+  const border = op.op === "shape" && op.stroke?.align === "inside" ? Math.min(op.stroke.width, box4.w / 2, box4.h / 2) : 0;
+  let inner = { x: box4.x + border, y: box4.y + border, w: Math.max(0, box4.w - border * 2), h: Math.max(0, box4.h - border * 2) };
+  let shape = op.op === "shape" && op.shape.kind === "ellipse" ? { kind: "ellipse" } : { kind: "rect", radius: op.op === "shape" && op.shape.kind === "rect" ? Math.max(0, op.shape.radius - border) : 0 };
+  if (op.op === "shape" && op.shape.kind !== "path" && op.stroke && (op.stroke.sides || op.stroke.align === "center" || op.stroke.align === "outside")) {
+    ({ box: inner, shape } = paddingArea(box4, op.shape, op.stroke));
+  }
+  const features = [
+    ...words4.spec.ligatures === false || m2.tracking !== 0 ? ['"liga" 0', '"clig" 0'] : [],
+    ...words4.spec.alternates ? ['"salt" 1'] : []
+  ];
+  const style = `white-space:pre${features.length ? `;font-feature-settings:${features.join(", ")}` : ""}`;
+  let text14 = `<text font-size="${round26(m2.size)}" style="${svgEscape(style)}"${m2.tracking ? ` letter-spacing="${round26(m2.tracking)}"` : ""}>`;
+  let shapes2 = "", live2 = false;
+  const ramp = words4.paint && words4.block ? wordsGradient(words4.paint, words4.block) : null;
+  const inkPaint = (ink) => ramp ? ` fill="${ramp.paint}"` : colorPaint("fill", ink, ink === words4.ink ? words4.inkOpacity : void 0);
+  const edge = words4.stroke;
+  const edgeAttrs = edge ? `${colorPaint("stroke", edge.color, edge.opacity)} stroke-width="${round26(edge.outside ? edge.width * 2 : edge.width)}"` : "";
+  layout2.lines.forEach((line2, li) => {
+    line2.runs.forEach((run4, ri) => {
+      const outline3 = words4.outlines?.[li]?.[ri];
+      if (run4.text.trim()) opts.textReport?.add({ asked: run4.face.family, drawn: run4.face.family, how: outline3 != null ? "outlined" : "live" });
+      if (outline3 !== void 0 && outline3 !== null) {
+        const ink2 = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
+        const underline = words4.underlines?.[li]?.[ri];
+        const under = (own5) => {
+          if (underline) for (const span of underline.spans) {
+            const paint2 = span.ink ?? ink2;
+            if (span.width > 0 && span.ink === void 0 === own5) shapes2 += `<rect x="${round26(box4.x + line2.x + run4.x + span.x)}" y="${round26(box4.y + line2.baseline + underline.y)}" width="${round26(span.width)}" height="${round26(underline.height)}"${inkPaint(paint2)}/>`;
+          }
+        };
+        under(true);
+        if (outline3 && (ramp || edge)) {
+          const d = svgEscape(translateTextPath(outline3, round26(box4.x + line2.x + run4.x), round26(box4.y + line2.baseline)));
+          if (edge?.outside) shapes2 += `<path d="${d}" fill="none"${edgeAttrs}/><path d="${d}"${inkPaint(ink2)}/>`;
+          else shapes2 += `<path d="${d}"${inkPaint(ink2)}${edgeAttrs}/>`;
+        } else if (outline3) {
+          shapes2 += `<path transform="translate(${round26(box4.x + line2.x + run4.x)} ${round26(box4.y + line2.baseline)})" d="${svgEscape(outline3)}"${colorPaint("fill", ink2, ink2 === words4.ink ? words4.inkOpacity : void 0)}/>`;
+        }
+        const strike = words4.strikes?.[li]?.[ri];
+        if (strike && strike.width > 0) shapes2 += `<rect x="${round26(box4.x + line2.x + run4.x)}" y="${round26(box4.y + line2.baseline + strike.y)}" width="${round26(strike.width)}" height="${round26(strike.height)}"${inkPaint(ink2)}/>`;
+        under(false);
+        return;
+      }
+      if (!run4.text) return;
+      live2 = true;
+      const deco = [run4.underline ? "underline" : "", run4.strike ? "line-through" : ""].filter(Boolean).join(" ");
+      const ink = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
+      const shiftY = run4.shift === "sup" ? -0.35 * m2.size : run4.shift === "sub" ? 0.2 * m2.size : 0;
+      const runFontSize = run4.scale !== void 0 ? ` font-size="${round26(m2.size * run4.scale)}"` : "";
+      text14 += `<tspan x="${round26(box4.x + line2.x + run4.x)}" y="${round26(box4.y + line2.baseline + shiftY)}"${runFontSize} font-family="${svgEscape(run4.face.family)}" font-weight="${run4.face.weight}"${run4.face.italic ? ' font-style="italic"' : ""}${inkPaint(ink)}${edgeAttrs}${edge?.outside ? ' paint-order="stroke"' : ""}${deco ? ` text-decoration="${deco}"` : ""}>${svgEscape(run4.text)}</tspan>`;
+    });
+  });
+  text14 = (ramp ? ramp.defs : "") + shapes2 + (live2 ? `${text14}</text>` : "");
+  const defs = [];
+  const shadow = op.shadow?.target === "text" ? op.shadow : void 0;
+  if (shadow) {
+    const reach2 = 3 * (shadow.blur / 2) + Math.max(Math.abs(shadow.dx), Math.abs(shadow.dy)) + 2;
+    const filter = `<filter filterUnits="userSpaceOnUse" x="${round26(box4.x - reach2)}" y="${round26(box4.y - reach2)}" width="${round26(box4.w + reach2 * 2)}" height="${round26(box4.h + reach2 * 2)}" color-interpolation-filters="sRGB"><feDropShadow dx="${round26(shadow.dx)}" dy="${round26(shadow.dy)}" stdDeviation="${round26(shadow.blur / 2)}"${colorPaint("flood", shadow.color, shadow.opacity)}/></filter>`;
+    const id5 = `ts${contentId(filter)}`;
+    defs.push(filter.replace("<filter ", `<filter id="${id5}" `));
+    text14 = `<g filter="url(#${id5})">${text14}</g>`;
+  }
+  const clip4 = `<clipPath clipPathUnits="userSpaceOnUse">${outlineSvg(shape, inner, 'fill="#000000"')}</clipPath>`;
+  const clipId = `tc${contentId(clip4)}`;
+  defs.push(clip4.replace("<clipPath ", `<clipPath id="${clipId}" `));
+  return `<defs>${defs.join("")}</defs><g clip-path="url(#${clipId})">${text14}</g>`;
+}
+function areaClip(area2, inner) {
+  const clip4 = `<clipPath clipPathUnits="userSpaceOnUse">${outlineSvg(area2.shape, area2.box, 'fill="#000000"')}</clipPath>`;
+  const id5 = `pc${contentId(clip4)}`;
+  return `<defs>${clip4.replace("<clipPath ", `<clipPath id="${id5}" `)}</defs><g clip-path="url(#${id5})">${inner}</g>`;
+}
+function pictureSvg(op, picture, opts) {
+  const href = opts.assetHref(picture.ref);
+  if (!href) return opts.missingImage?.({ id: op.id, box: picture.area, opacity: 100, op: "image", ref: picture.ref, fit: picture.fit, label: picture.label }) ?? "";
+  let image;
+  if (picture.tile) {
+    if (!picture.natural) return "";
+    const t = pictureTile(picture, picture.natural), a = picture.area;
+    const pattern = `<pattern patternUnits="userSpaceOnUse" x="${round26(t.rect.x)}" y="${round26(t.rect.y)}" width="${round26(t.repeatX ? t.rect.w : Math.max(t.rect.w, a.w))}" height="${round26(t.repeatY ? t.rect.h : Math.max(t.rect.h, a.h))}"><image x="0" y="0" width="${round26(t.rect.w)}" height="${round26(t.rect.h)}" href="${svgEscape(href)}" preserveAspectRatio="none"/></pattern>`;
+    const id5 = `pt${contentId(pattern)}`;
+    image = `<defs>${pattern.replace("<pattern ", `<pattern id="${id5}" `)}</defs><rect x="${round26(a.x)}" y="${round26(a.y)}" width="${round26(a.w)}" height="${round26(a.h)}" fill="url(#${id5})"/>`;
+  } else if (picture.natural) {
+    const r5 = pictureRect(picture, picture.natural);
+    image = `<image x="${round26(r5.x)}" y="${round26(r5.y)}" width="${round26(r5.w)}" height="${round26(r5.h)}" href="${svgEscape(href)}" preserveAspectRatio="none"/>`;
+  } else {
+    const a = picture.area, z = picture.zoom;
+    const ox = a.x + a.w * picture.x / 100, oy = a.y + a.h * picture.y / 100;
+    const at2 = (p) => p < 25 ? "Min" : p > 75 ? "Max" : "Mid";
+    const ratio = picture.fit === "fill" ? "none" : `x${at2(picture.x)}Y${at2(picture.y)} ${picture.fit === "cover" ? "slice" : "meet"}`;
+    image = `<image x="${round26(ox + (a.x - ox) * z)}" y="${round26(oy + (a.y - oy) * z)}" width="${round26(a.w * z)}" height="${round26(a.h * z)}" href="${svgEscape(href)}" preserveAspectRatio="${ratio}"/>`;
+  }
+  const square = picture.element.shape.kind === "rect" && picture.element.shape.radius === 0;
+  const own5 = picture.clip && square && picture.zoom >= 1 ? image : areaClip(picture.element, image);
+  return picture.clip ? areaClip(picture.clip, own5) : own5;
+}
+function designDrawOpBody(op, opts) {
+  const words4 = op.words ? wordsSvg(op, op.words, opts) : "";
+  const picture = op.picture ? pictureSvg(op, op.picture, opts) : "";
+  if (op.op === "image") return imageSvg(op, opts) + picture + words4;
+  if (op.op === "text") return textSvg(op, opts) + picture + words4;
+  return shapeSvg(op, opts) + picture + words4;
+}
+function designDrawOpSvg(op, opts) {
+  return wrapOp(op, designDrawOpBody(op, opts));
+}
+function designDrawSvg(page3, opts) {
+  const body = [page3.frame ? designDrawOpSvg(page3.frame, opts) : `<rect x="0" y="0" width="${round26(page3.width)}" height="${round26(page3.height)}" fill="${page3.background ? svgEscape(page3.background) : "#ffffff"}"/>`];
+  const rows3 = page3.ops.map((op) => designDrawOpSvg(op, opts)).join("");
+  body.push(page3.clip && rows3 ? areaClip(page3.clip, rows3) : rows3);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${round26(page3.width)}" height="${round26(page3.height)}" viewBox="0 0 ${round26(page3.width)} ${round26(page3.height)}" role="img" aria-label="${svgEscape(opts.title ?? "")}">${body.join("")}</svg>`;
+}
+var FARTHEST_CORNER;
+var init_design_draw_svg = __esm({
+  "engine/src/design-draw-svg.ts"() {
+    "use strict";
+    init_deck_compile();
+    init_design_draw();
+    init_path();
+    init_text_spacing();
+    init_design_stroke();
+    FARTHEST_CORNER = Math.round(Math.SQRT1_2 * 1e7) / 1e7;
+  }
+});
+
+// engine/src/design-chart-draw.ts
+function isRecord4(v) {
+  return Boolean(v && typeof v === "object" && !Array.isArray(v));
+}
+function unwrapChartPayload(raw) {
+  if (!isRecord4(raw)) return null;
+  if (typeof raw.kind === "string" && typeof raw.schemaVersion === "number" && isRecord4(raw.value)) {
+    return raw.value;
+  }
+  return raw;
+}
+function r25(n7) {
+  return Number.isFinite(n7) ? Math.round(n7 * 100) / 100 : 0;
+}
+function normColor(raw, fallback, resolveColor4) {
+  if (typeof raw !== "string" || !raw.trim()) return fallback;
+  const resolved2 = resolveDrawColor(raw, resolveColor4);
+  return resolved2 ? resolved2.color : fallback;
+}
+function toFiniteNumber(v) {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (typeof v === "string" && v.trim() !== "") {
+    const n7 = Number(v);
+    if (Number.isFinite(n7)) return n7;
+  }
+  return 0;
+}
+function normaliseChartSpec(rawSpec, resolveColor4) {
+  const spec = unwrapChartPayload(rawSpec);
+  if (!spec) return null;
+  const theme = isRecord4(spec.theme) ? spec.theme : {};
+  const colours2 = isRecord4(theme.colours) ? theme.colours : {};
+  const marks = isRecord4(theme.marks) ? theme.marks : {};
+  const presentation3 = isRecord4(spec.presentation) ? spec.presentation : {};
+  const accessibility = isRecord4(spec.accessibility) ? spec.accessibility : {};
+  const ink = normColor(colours2.ink, "#0f172a", resolveColor4);
+  const muted = normColor(colours2.muted, "#64748b", resolveColor4);
+  const edge = normColor(colours2.edge, "#cbd5e1", resolveColor4);
+  const surface = normColor(colours2.surface, "#ffffff", resolveColor4);
+  const transparent = presentation3.transparent === true;
+  const rawCategorical = Array.isArray(colours2.categorical) ? colours2.categorical : [];
+  const palette = rawCategorical.length > 0 ? rawCategorical.map((c, idx) => normColor(c, DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length], resolveColor4)) : DEFAULT_PALETTE;
+  const lineWidth = Math.max(1, Math.min(12, toFiniteNumber(marks.lineWidth) || 2));
+  const cornerRadius = Math.max(0, Math.min(24, toFiniteNumber(marks.cornerRadius) || 2));
+  const pointShape = marks.pointShape === "square" || marks.pointShape === "diamond" ? marks.pointShape : "circle";
+  const donut = presentation3.style === "donut" || spec.innerRadius !== void 0 && toFiniteNumber(spec.innerRadius) > 0;
+  const title = typeof accessibility.title === "string" ? accessibility.title.trim() : typeof spec.title === "string" ? spec.title.trim() : "";
+  const subtitle = typeof spec.subtitle === "string" ? spec.subtitle.trim() : typeof accessibility.summary === "string" ? accessibility.summary.trim() : typeof accessibility.description === "string" ? accessibility.description.trim() : "";
+  const datasetsById = /* @__PURE__ */ new Map();
+  if (Array.isArray(spec.datasets)) {
+    for (const ds of spec.datasets) {
+      if (isRecord4(ds) && typeof ds.id === "string" && Array.isArray(ds.rows)) {
+        datasetsById.set(ds.id, ds.rows.filter(isRecord4));
+      }
+    }
+  }
+  const fallbackRows = isRecord4(spec.dataset) && Array.isArray(spec.dataset.rows) ? spec.dataset.rows.filter(isRecord4) : datasetsById.size > 0 ? [...datasetsById.values()][0] : [];
+  const seriesOut = [];
+  const categoryOrder = [];
+  const seenCategories = /* @__PURE__ */ new Set();
+  const recordCategory = (cat) => {
+    if (!seenCategories.has(cat)) {
+      seenCategories.add(cat);
+      categoryOrder.push(cat);
+    }
+  };
+  const validMark = (m2) => {
+    if (m2 === "bar" || m2 === "line" || m2 === "area" || m2 === "point" || m2 === "arc") return m2;
+    return "bar";
+  };
+  if (Array.isArray(spec.series) && spec.series.length > 0) {
+    spec.series.forEach((sRaw, idx) => {
+      if (!isRecord4(sRaw)) return;
+      const dsRows = (typeof sRaw.dataset === "string" ? datasetsById.get(sRaw.dataset) : void 0) ?? fallbackRows;
+      const channels = isRecord4(sRaw.channels) ? sRaw.channels : {};
+      const xEnc = isRecord4(channels.x) ? channels.x : isRecord4(channels.label) ? channels.label : {};
+      const yEnc = isRecord4(channels.y) ? channels.y : isRecord4(channels.size) ? channels.size : {};
+      const xField = typeof xEnc.field === "string" ? xEnc.field : "";
+      const yField = typeof yEnc.field === "string" ? yEnc.field : "";
+      const mark = validMark(sRaw.mark);
+      const pts = dsRows.map((row, rIdx) => {
+        const rawCat = xField ? row[xField] : Object.values(row)[0];
+        const category = rawCat !== void 0 && rawCat !== null ? String(rawCat) : String(rIdx + 1);
+        recordCategory(category);
+        const rawY = yField ? row[yField] : Object.values(row)[1];
+        const numX = typeof rawCat === "number" && Number.isFinite(rawCat) ? rawCat : void 0;
+        return { category, value: toFiniteNumber(rawY), ...numX !== void 0 ? { rawX: numX } : {} };
+      });
+      seriesOut.push({
+        id: typeof sRaw.id === "string" && sRaw.id ? sRaw.id : `s${idx + 1}`,
+        name: typeof sRaw.name === "string" && sRaw.name ? sRaw.name : yField || `Series ${idx + 1}`,
+        mark,
+        color: palette[idx % palette.length],
+        points: pts
+      });
+    });
+  } else {
+    const enc6 = isRecord4(spec.encoding) ? spec.encoding : {};
+    const xEnc = isRecord4(enc6.x) ? enc6.x : {};
+    const yEnc = isRecord4(enc6.y) ? enc6.y : {};
+    const xField = typeof xEnc.field === "string" ? xEnc.field : typeof enc6.x === "string" ? enc6.x : "";
+    const yField = typeof yEnc.field === "string" ? yEnc.field : typeof enc6.y === "string" ? enc6.y : "";
+    const mark = validMark(spec.mark);
+    const pts = fallbackRows.map((row, rIdx) => {
+      const keys2 = Object.keys(row);
+      const rawCat = xField ? row[xField] : keys2[0] ? row[keys2[0]] : rIdx + 1;
+      const category = rawCat !== void 0 && rawCat !== null ? String(rawCat) : String(rIdx + 1);
+      recordCategory(category);
+      const rawY = yField ? row[yField] : keys2[1] ? row[keys2[1]] : 0;
+      const numX = typeof rawCat === "number" && Number.isFinite(rawCat) ? rawCat : void 0;
+      return { category, value: toFiniteNumber(rawY), ...numX !== void 0 ? { rawX: numX } : {} };
+    });
+    seriesOut.push({
+      id: "s1",
+      name: yField || title || "Series 1",
+      mark,
+      color: palette[0],
+      points: pts
+    });
+  }
+  const axes = Array.isArray(spec.axes) ? spec.axes.filter(isRecord4) : [];
+  const showGrid = axes.length === 0 ? true : axes.some((a) => a.grid !== false);
+  const legends = Array.isArray(spec.legends) ? spec.legends.filter(isRecord4) : [];
+  const isArc = seriesOut.some((s) => s.mark === "arc");
+  const showLegend = legends.length > 0 || seriesOut.length > 1 || isArc;
+  return {
+    title,
+    subtitle,
+    surface,
+    transparent,
+    ink,
+    muted,
+    edge,
+    lineWidth,
+    cornerRadius,
+    pointShape,
+    donut,
+    showGrid,
+    showLegend,
+    categories: categoryOrder,
+    series: seriesOut
+  };
+}
+function roundedBarPath(x, y, w, h, radius) {
+  const r5 = Math.max(0, Math.min(radius, w / 2, h / 2));
+  if (r5 <= 0.1) {
+    return `M${r25(x)} ${r25(y)}H${r25(x + w)}V${r25(y + h)}H${r25(x)}Z`;
+  }
+  return [
+    `M${r25(x + r5)} ${r25(y)}`,
+    `H${r25(x + w - r5)}`,
+    `Q${r25(x + w)} ${r25(y)} ${r25(x + w)} ${r25(y + r5)}`,
+    `V${r25(y + h)}`,
+    `H${r25(x)}`,
+    `V${r25(y + r5)}`,
+    `Q${r25(x)} ${r25(y)} ${r25(x + r5)} ${r25(y)}`,
+    "Z"
+  ].join(" ");
+}
+function pointMarkerPath(cx2, cy3, radius, shape) {
+  const r5 = Math.max(1.5, radius);
+  if (shape === "square") {
+    return `M${r25(cx2 - r5)} ${r25(cy3 - r5)}H${r25(cx2 + r5)}V${r25(cy3 + r5)}H${r25(cx2 - r5)}Z`;
+  }
+  if (shape === "diamond") {
+    return `M${r25(cx2)} ${r25(cy3 - r5 * 1.2)}L${r25(cx2 + r5 * 1.2)} ${r25(cy3)}L${r25(cx2)} ${r25(cy3 + r5 * 1.2)}L${r25(cx2 - r5 * 1.2)} ${r25(cy3)}Z`;
+  }
+  const k = r5 * 0.55228475;
+  return [
+    `M${r25(cx2 + r5)} ${r25(cy3)}`,
+    `C${r25(cx2 + r5)} ${r25(cy3 + k)} ${r25(cx2 + k)} ${r25(cy3 + r5)} ${r25(cx2)} ${r25(cy3 + r5)}`,
+    `C${r25(cx2 - k)} ${r25(cy3 + r5)} ${r25(cx2 - r5)} ${r25(cy3 + k)} ${r25(cx2 - r5)} ${r25(cy3)}`,
+    `C${r25(cx2 - r5)} ${r25(cy3 - k)} ${r25(cx2 - k)} ${r25(cy3 - r5)} ${r25(cx2)} ${r25(cy3 - r5)}`,
+    `C${r25(cx2 + k)} ${r25(cy3 - r5)} ${r25(cx2 + r5)} ${r25(cy3 - k)} ${r25(cx2 + r5)} ${r25(cy3)}`,
+    "Z"
+  ].join(" ");
+}
+function sectorPath(cx2, cy3, rOuter, rInner, a0, a1) {
+  const span = Math.max(1e-3, Math.min(Math.PI * 2 - 5e-4, a1 - a0));
+  const end = a0 + span;
+  const large = span > Math.PI ? 1 : 0;
+  const ox0 = cx2 + rOuter * Math.cos(a0);
+  const oy0 = cy3 + rOuter * Math.sin(a0);
+  const ox1 = cx2 + rOuter * Math.cos(end);
+  const oy1 = cy3 + rOuter * Math.sin(end);
+  if (rInner <= 0.5) {
+    return `M${r25(cx2)} ${r25(cy3)}L${r25(ox0)} ${r25(oy0)}A${r25(rOuter)} ${r25(rOuter)} 0 ${large} 1 ${r25(ox1)} ${r25(oy1)}Z`;
+  }
+  const ix1 = cx2 + rInner * Math.cos(end);
+  const iy1 = cy3 + rInner * Math.sin(end);
+  const ix0 = cx2 + rInner * Math.cos(a0);
+  const iy0 = cy3 + rInner * Math.sin(a0);
+  return [
+    `M${r25(ox0)} ${r25(oy0)}`,
+    `A${r25(rOuter)} ${r25(rOuter)} 0 ${large} 1 ${r25(ox1)} ${r25(oy1)}`,
+    `L${r25(ix1)} ${r25(iy1)}`,
+    `A${r25(rInner)} ${r25(rInner)} 0 ${large} 0 ${r25(ix0)} ${r25(iy0)}`,
+    "Z"
+  ].join(" ");
+}
+function niceCeiling(maxVal) {
+  if (!(maxVal > 0)) return 10;
+  const exp = Math.floor(Math.log10(maxVal));
+  const pow3 = 10 ** exp;
+  const frac = maxVal / pow3;
+  const step = frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 5 ? 5 : 10;
+  return step * pow3;
+}
+function formatTickNumber(n7) {
+  if (Math.abs(n7) >= 1e6) return `${r25(n7 / 1e6)}M`;
+  if (Math.abs(n7) >= 1e4) return `${r25(n7 / 1e3)}k`;
+  return Number.isInteger(n7) ? String(n7) : String(r25(n7));
+}
+function makePathShapeOp(id5, box4, d, opts) {
+  const contours = pathFromSubPaths(parseSvgPath(d));
+  if (contours.length === 0) return null;
+  return {
+    id: id5,
+    op: "shape",
+    box: box4,
+    opacity: opts.opacity ?? 100,
+    shape: { kind: "path", contours, evenOdd: false },
+    fills: opts.fill ? [{ kind: "color", color: opts.fill, ...opts.fillOpacity !== void 0 ? { opacity: opts.fillOpacity } : {} }] : [],
+    ...opts.stroke ? { stroke: opts.stroke } : {}
+  };
+}
+function makeWordsOp(id5, box4, text14, opts) {
+  const trimmed = text14.trim();
+  if (!trimmed || box4.w < 4 || box4.h < 4) return null;
+  const align = opts.align ?? "left";
+  const valign = opts.valign ?? "middle";
+  const row = {
+    id: id5,
+    kind: "text",
+    x: Math.round(box4.x),
+    y: Math.round(box4.y),
+    w: Math.max(4, Math.round(box4.w)),
+    h: Math.max(4, Math.round(box4.h)),
+    text: trimmed,
+    fontSize: Math.max(8, Math.round(opts.fontSize)),
+    weight: opts.weight ?? "400",
+    font: "sans",
+    align,
+    valign,
+    lineHeight: 1.15,
+    pad: 0,
+    fg: opts.ink
+  };
+  const roundedBox = {
+    x: row.x,
+    y: row.y,
+    w: row.w,
+    h: row.h
+  };
+  return {
+    id: id5,
+    op: "shape",
+    box: roundedBox,
+    opacity: opts.opacity ?? 100,
+    shape: { kind: "rect", radius: 0 },
+    fills: [],
+    words: {
+      spec: textMeasureSpecOfRow(row, opts.fonts),
+      align,
+      ink: opts.ink
+    }
+  };
+}
+function lowerChartToDrawOps(rawSpec, box4, opts = {}) {
+  const chart = normaliseChartSpec(rawSpec, opts.resolveColor);
+  if (!chart || box4.w <= 2 || box4.h <= 2) return [];
+  const prefix = opts.idPrefix ?? "chart";
+  const opacity = opts.opacity ?? 100;
+  const includeLabels = opts.includeLabels !== false;
+  const ops = [];
+  let seq = 0;
+  const nextId = (tag3) => `${prefix}:${tag3}-${++seq}`;
+  if (!chart.transparent && chart.surface) {
+    const bgOp = makePathShapeOp(
+      nextId("surface"),
+      box4,
+      `M${r25(box4.x)} ${r25(box4.y)}H${r25(box4.x + box4.w)}V${r25(box4.y + box4.h)}H${r25(box4.x)}Z`,
+      { fill: chart.surface, opacity }
+    );
+    if (bgOp) ops.push(bgOp);
+  }
+  const pad = Math.max(8, Math.min(24, Math.round(Math.min(box4.w, box4.h) * 0.05)));
+  const titleFontSize = Math.max(11, Math.min(20, Math.round(box4.h * 0.055)));
+  const subFontSize = Math.max(9, Math.min(14, Math.round(titleFontSize * 0.78)));
+  const labelFontSize = Math.max(9, Math.min(13, Math.round(Math.min(box4.w, box4.h) * 0.036)));
+  let headerH = 0;
+  if (chart.title && includeLabels) {
+    const th = Math.ceil(titleFontSize * 1.35);
+    const titleOp = makeWordsOp(
+      nextId("title"),
+      { x: box4.x + pad, y: box4.y + pad, w: Math.max(8, box4.w - pad * 2), h: th },
+      chart.title,
+      { fontSize: titleFontSize, weight: "700", align: "left", valign: "top", ink: chart.ink, fonts: opts.fonts, opacity }
+    );
+    if (titleOp) ops.push(titleOp);
+    headerH += th + 2;
+  }
+  if (chart.subtitle && includeLabels) {
+    const sh = Math.ceil(subFontSize * 1.35);
+    const subOp = makeWordsOp(
+      nextId("subtitle"),
+      { x: box4.x + pad, y: box4.y + pad + headerH, w: Math.max(8, box4.w - pad * 2), h: sh },
+      chart.subtitle,
+      { fontSize: subFontSize, weight: "400", align: "left", valign: "top", ink: chart.muted, fonts: opts.fonts, opacity }
+    );
+    if (subOp) ops.push(subOp);
+    headerH += sh + 4;
+  }
+  const legendItems = chart.series.some((s) => s.mark === "arc") ? (chart.series[0]?.points ?? []).map((pt, idx) => ({
+    label: pt.category,
+    color: DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length]
+  })) : chart.series.map((s) => ({ label: s.name, color: s.color }));
+  const legendH = chart.showLegend && legendItems.length > 0 ? Math.ceil(labelFontSize * 1.8) : 0;
+  if (legendH > 0) {
+    const ly = box4.y + box4.h - pad - legendH + Math.round((legendH - labelFontSize) / 2);
+    const swatchSize = Math.max(8, Math.round(labelFontSize * 0.85));
+    const itemWidth = Math.max(48, Math.min(140, Math.floor((box4.w - pad * 2) / Math.max(1, legendItems.length))));
+    legendItems.slice(0, 6).forEach((item2, idx) => {
+      const ix = box4.x + pad + idx * itemWidth;
+      if (ix + swatchSize > box4.x + box4.w - pad) return;
+      const swOp = makePathShapeOp(
+        nextId("legend-swatch"),
+        { x: ix, y: ly, w: swatchSize, h: swatchSize },
+        roundedBarPath(ix, ly, swatchSize, swatchSize, 2),
+        { fill: item2.color, opacity }
+      );
+      if (swOp) ops.push(swOp);
+      if (includeLabels) {
+        const lblW = Math.max(12, itemWidth - swatchSize - 6);
+        const lblOp = makeWordsOp(
+          nextId("legend-label"),
+          { x: ix + swatchSize + 4, y: ly - 2, w: lblW, h: Math.ceil(labelFontSize * 1.4) },
+          item2.label,
+          { fontSize: labelFontSize, align: "left", valign: "middle", ink: chart.muted, fonts: opts.fonts, opacity }
+        );
+        if (lblOp) ops.push(lblOp);
+      }
+    });
+  }
+  const isArcChart = chart.series.length > 0 && chart.series.every((s) => s.mark === "arc");
+  if (isArcChart) {
+    const pts = chart.series[0].points.filter((p) => p.value > 0);
+    const total = pts.reduce((acc, p) => acc + p.value, 0);
+    const availX = box4.x + pad;
+    const availY = box4.y + pad + headerH;
+    const availW = Math.max(10, box4.w - pad * 2);
+    const availH = Math.max(10, box4.h - pad * 2 - headerH - legendH);
+    const cx2 = availX + availW / 2;
+    const cy3 = availY + availH / 2;
+    const rOuter = Math.max(6, Math.min(availW, availH) * 0.44);
+    const rInner = chart.donut ? rOuter * 0.52 : 0;
+    if (total > 0) {
+      let angle = -Math.PI / 2;
+      pts.forEach((pt, idx) => {
+        const sweep = pt.value / total * Math.PI * 2;
+        const sliceColor = DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length];
+        const d = sectorPath(cx2, cy3, rOuter, rInner, angle, angle + sweep);
+        const sliceOp = makePathShapeOp(
+          nextId("arc"),
+          { x: cx2 - rOuter, y: cy3 - rOuter, w: rOuter * 2, h: rOuter * 2 },
+          d,
+          {
+            fill: sliceColor,
+            stroke: { color: chart.surface || "#ffffff", width: 1, join: "round" },
+            opacity
+          }
+        );
+        if (sliceOp) ops.push(sliceOp);
+        angle += sweep;
+      });
+    }
+    return ops;
+  }
+  const yLabelGutter = includeLabels ? Math.max(26, Math.round(labelFontSize * 3.1)) : 6;
+  const xLabelGutter = includeLabels ? Math.ceil(labelFontSize * 1.8) : 6;
+  const plotX = box4.x + pad + yLabelGutter;
+  const plotY = box4.y + pad + headerH + 4;
+  const plotW = Math.max(12, box4.w - pad * 2 - yLabelGutter - 4);
+  const plotH = Math.max(12, box4.h - pad * 2 - headerH - xLabelGutter - legendH - 4);
+  const plotBottom = plotY + plotH;
+  let maxVal = 0;
+  let minVal = 0;
+  for (const s of chart.series) {
+    for (const pt of s.points) {
+      if (pt.value > maxVal) maxVal = pt.value;
+      if (pt.value < minVal) minVal = pt.value;
+    }
+  }
+  const yMin = minVal < 0 ? -niceCeiling(Math.abs(minVal)) : 0;
+  const yMax = niceCeiling(Math.max(maxVal, 1));
+  const ySpan = Math.max(1e-6, yMax - yMin);
+  const yOf = (v) => plotBottom - (v - yMin) / ySpan * plotH;
+  const baselineY = yOf(0);
+  const tickCount = 4;
+  for (let t = 0; t <= tickCount; t++) {
+    const tv = yMin + ySpan * t / tickCount;
+    const ty = yOf(tv);
+    if (chart.showGrid) {
+      const gridOp = makePathShapeOp(
+        nextId("grid"),
+        { x: plotX, y: ty - 0.5, w: plotW, h: 1 },
+        `M${r25(plotX)} ${r25(ty)}L${r25(plotX + plotW)} ${r25(ty)}`,
+        {
+          stroke: { color: chart.edge, width: 1, opacity: 0.65, cap: "butt" },
+          opacity
+        }
+      );
+      if (gridOp) ops.push(gridOp);
+    }
+    const tickOp = makePathShapeOp(
+      nextId("ytick"),
+      { x: plotX - 4, y: ty - 0.5, w: 4, h: 1 },
+      `M${r25(plotX - 4)} ${r25(ty)}L${r25(plotX)} ${r25(ty)}`,
+      { stroke: { color: chart.muted, width: 1, cap: "butt" }, opacity }
+    );
+    if (tickOp) ops.push(tickOp);
+    if (includeLabels) {
+      const th = Math.ceil(labelFontSize * 1.3);
+      const yLbl = makeWordsOp(
+        nextId("ylabel"),
+        { x: box4.x + pad, y: ty - th / 2, w: Math.max(8, yLabelGutter - 6), h: th },
+        formatTickNumber(tv),
+        { fontSize: labelFontSize, align: "right", valign: "middle", ink: chart.muted, fonts: opts.fonts, opacity }
+      );
+      if (yLbl) ops.push(yLbl);
+    }
+  }
+  const axesPath = `M${r25(plotX)} ${r25(plotY)}L${r25(plotX)} ${r25(plotBottom)}L${r25(plotX + plotW)} ${r25(plotBottom)}`;
+  const axesOp = makePathShapeOp(
+    nextId("axes"),
+    { x: plotX, y: plotY, w: plotW, h: plotH },
+    axesPath,
+    { stroke: { color: chart.muted, width: 1.25, cap: "square", join: "miter" }, opacity }
+  );
+  if (axesOp) ops.push(axesOp);
+  const cats = chart.categories.length > 0 ? chart.categories : ["1"];
+  const catCount = cats.length;
+  const bandStep = plotW / catCount;
+  const maxXLabels = Math.max(2, Math.floor(plotW / 44));
+  const labelStride = Math.max(1, Math.ceil(catCount / maxXLabels));
+  cats.forEach((cat, cIdx) => {
+    const cx2 = plotX + (cIdx + 0.5) * bandStep;
+    const xTick = makePathShapeOp(
+      nextId("xtick"),
+      { x: cx2 - 0.5, y: plotBottom, w: 1, h: 4 },
+      `M${r25(cx2)} ${r25(plotBottom)}L${r25(cx2)} ${r25(plotBottom + 4)}`,
+      { stroke: { color: chart.muted, width: 1, cap: "butt" }, opacity }
+    );
+    if (xTick) ops.push(xTick);
+    if (includeLabels && cIdx % labelStride === 0) {
+      const lw = Math.max(16, Math.min(bandStep * labelStride - 2, 96));
+      const xLbl = makeWordsOp(
+        nextId("xlabel"),
+        { x: cx2 - lw / 2, y: plotBottom + 5, w: lw, h: Math.ceil(labelFontSize * 1.4) },
+        cat,
+        { fontSize: labelFontSize, align: "center", valign: "top", ink: chart.muted, fonts: opts.fonts, opacity }
+      );
+      if (xLbl) ops.push(xLbl);
+    }
+  });
+  const barSeries = chart.series.filter((s) => s.mark === "bar");
+  const barGroupCount = Math.max(1, barSeries.length);
+  let barSeriesIdx = 0;
+  for (const s of chart.series) {
+    const byCat = new Map(s.points.map((p) => [p.category, p]));
+    if (s.mark === "bar") {
+      const groupW = bandStep * 0.72;
+      const singleBarW = Math.max(2, groupW / barGroupCount - (barGroupCount > 1 ? 2 : 0));
+      cats.forEach((cat, cIdx) => {
+        const pt = byCat.get(cat);
+        if (!pt) return;
+        const groupStart = plotX + cIdx * bandStep + (bandStep - groupW) / 2;
+        const bx = groupStart + barSeriesIdx * (singleBarW + (barGroupCount > 1 ? 2 : 0));
+        const vy = yOf(pt.value);
+        const top = Math.min(vy, baselineY);
+        const bh = Math.max(1, Math.abs(baselineY - vy));
+        const d = roundedBarPath(bx, top, singleBarW, bh, pt.value >= 0 ? chart.cornerRadius : 0);
+        const barOp = makePathShapeOp(
+          nextId(`bar-${s.id}`),
+          { x: bx, y: top, w: singleBarW, h: bh },
+          d,
+          { fill: s.color, opacity }
+        );
+        if (barOp) ops.push(barOp);
+      });
+      barSeriesIdx++;
+    } else if (s.mark === "line" || s.mark === "area") {
+      const coords = [];
+      cats.forEach((cat, cIdx) => {
+        const pt = byCat.get(cat);
+        if (!pt) return;
+        const cx2 = catCount === 1 ? plotX + plotW / 2 : plotX + cIdx / (catCount - 1) * plotW;
+        coords.push({ x: cx2, y: yOf(pt.value) });
+      });
+      if (coords.length >= 2) {
+        if (s.mark === "area") {
+          const first = coords[0];
+          const last = coords[coords.length - 1];
+          const areaD = [
+            `M${r25(first.x)} ${r25(baselineY)}`,
+            ...coords.map((c) => `L${r25(c.x)} ${r25(c.y)}`),
+            `L${r25(last.x)} ${r25(baselineY)}`,
+            "Z"
+          ].join(" ");
+          const areaOp = makePathShapeOp(
+            nextId(`area-${s.id}`),
+            { x: plotX, y: plotY, w: plotW, h: plotH },
+            areaD,
+            { fill: s.color, fillOpacity: 0.22, opacity }
+          );
+          if (areaOp) ops.push(areaOp);
+        }
+        const lineD = coords.map((c, idx) => `${idx === 0 ? "M" : "L"}${r25(c.x)} ${r25(c.y)}`).join(" ");
+        const lineOp = makePathShapeOp(
+          nextId(`line-${s.id}`),
+          { x: plotX, y: plotY, w: plotW, h: plotH },
+          lineD,
+          {
+            stroke: { color: s.color, width: chart.lineWidth, cap: "round", join: "round" },
+            opacity
+          }
+        );
+        if (lineOp) ops.push(lineOp);
+      }
+      coords.forEach((c) => {
+        const r5 = Math.max(2.5, chart.lineWidth * 1.4);
+        const dotOp = makePathShapeOp(
+          nextId(`pt-${s.id}`),
+          { x: c.x - r5, y: c.y - r5, w: r5 * 2, h: r5 * 2 },
+          pointMarkerPath(c.x, c.y, r5, chart.pointShape),
+          { fill: s.color, opacity }
+        );
+        if (dotOp) ops.push(dotOp);
+      });
+    } else if (s.mark === "point") {
+      const numericXs = s.points.every((p) => p.rawX !== void 0);
+      const minX = numericXs ? Math.min(...s.points.map((p) => p.rawX)) : 0;
+      const maxX = numericXs ? Math.max(...s.points.map((p) => p.rawX)) : 1;
+      const spanX = Math.max(1e-6, maxX - minX);
+      s.points.forEach((pt, pIdx) => {
+        const cx2 = numericXs ? plotX + (pt.rawX - minX) / spanX * plotW : plotX + ((cats.indexOf(pt.category) >= 0 ? cats.indexOf(pt.category) : pIdx) + 0.5) * bandStep;
+        const cy3 = yOf(pt.value);
+        const r5 = Math.max(3.5, chart.lineWidth * 1.8);
+        const ptOp = makePathShapeOp(
+          nextId(`scatter-${s.id}`),
+          { x: cx2 - r5, y: cy3 - r5, w: r5 * 2, h: r5 * 2 },
+          pointMarkerPath(cx2, cy3, r5, chart.pointShape),
+          { fill: s.color, opacity }
+        );
+        if (ptOp) ops.push(ptOp);
+      });
+    }
+  }
+  return ops;
+}
+function renderChartSpecSvgFragment(rawSpec, box4, opts = {}) {
+  const targetBox = opts.localOrigin ? { x: 0, y: 0, w: box4.w, h: box4.h } : box4;
+  const ops = lowerChartToDrawOps(rawSpec, targetBox, {
+    idPrefix: opts.idPrefix ?? "chart",
+    resolveColor: opts.resolveColor,
+    includeLabels: true
+  });
+  if (ops.length === 0) return '<g class="lolly-chart-fragment"></g>';
+  const parts = [];
+  for (const op of ops) {
+    if (op.shape.kind === "path" && op.shape.contours.length > 0) {
+      const d = svgEscape(toSvgPathData(op.shape.contours, 2));
+      const fillPaint = op.fills[0]?.kind === "color" ? op.fills[0] : void 0;
+      const fillAttr = fillPaint ? ` fill="${svgEscape(fillPaint.color)}"${fillPaint.opacity !== void 0 && fillPaint.opacity < 1 ? ` fill-opacity="${r25(fillPaint.opacity)}"` : ""}` : ' fill="none"';
+      const stroke = op.stroke;
+      const strokeAttr = stroke ? ` stroke="${svgEscape(stroke.color)}" stroke-width="${r25(stroke.width)}"${stroke.opacity !== void 0 && stroke.opacity < 1 ? ` stroke-opacity="${r25(stroke.opacity)}"` : ""}${stroke.cap ? ` stroke-linecap="${svgEscape(stroke.cap)}"` : ""}${stroke.join ? ` stroke-linejoin="${svgEscape(stroke.join)}"` : ""}` : "";
+      parts.push(`<path d="${d}"${fillAttr}${strokeAttr}/>`);
+    }
+    if (op.words) {
+      const spec = op.words.spec;
+      const fontSize = spec.size ?? 12;
+      const anchor = op.words.align === "center" ? "middle" : op.words.align === "right" ? "end" : "start";
+      const tx = op.words.align === "center" ? r25(op.box.x + op.box.w / 2) : op.words.align === "right" ? r25(op.box.x + op.box.w) : r25(op.box.x);
+      const ty = spec.valign === "top" ? r25(op.box.y + fontSize * 0.85) : spec.valign === "bottom" ? r25(op.box.y + op.box.h - fontSize * 0.2) : r25(op.box.y + op.box.h / 2 + fontSize * 0.35);
+      parts.push(
+        `<text x="${tx}" y="${ty}" fill="${svgEscape(op.words.ink)}" font-family="sans-serif" font-size="${r25(fontSize)}" font-weight="${svgEscape(String(spec.weight ?? 400))}" text-anchor="${anchor}">${svgEscape(spec.text)}</text>`
+      );
+    }
+  }
+  return `<g class="lolly-chart-fragment" data-chart-id="${svgEscape(opts.idPrefix ?? "chart")}">${parts.join("")}</g>`;
+}
+var DEFAULT_PALETTE;
+var init_design_chart_draw = __esm({
+  "engine/src/design-chart-draw.ts"() {
+    "use strict";
+    init_design_draw();
+    init_design_draw_svg();
+    init_design_text_measure();
+    init_path();
+    init_svg_path();
+    DEFAULT_PALETTE = [
+      "#2563eb",
+      "#10b981",
+      "#f59e0b",
+      "#ef4444",
+      "#8b5cf6",
+      "#06b6d4",
+      "#ec4899",
+      "#64748b"
+    ];
+  }
+});
+
 // engine/src/design-draw.ts
 function rowStr2(row, key2) {
   const value2 = row[key2];
@@ -137181,17 +139388,17 @@ function rowFlag(row, key2) {
   const value2 = row[key2];
   return value2 === true || value2 === "true" || value2 === 1 || value2 === "1";
 }
-function resolveDrawColor(value2, resolve8) {
+function resolveDrawColor(value2, resolve9) {
   const s = value2.trim();
   if (!s) return null;
   if (/var\(/i.test(s) || s.startsWith("{")) {
-    const live2 = resolve8?.(s) ?? null;
+    const live2 = resolve9?.(s) ?? null;
     const parsed2 = live2 ? parsePenpotColor(live2) : null;
     if (parsed2) return { color: parsed2.hex, opacity: parsed2.alpha };
   }
   const parsed = parsePenpotColor(s);
   if (parsed) return { color: parsed.hex, opacity: parsed.alpha };
-  const last = resolve8?.(s) ?? null;
+  const last = resolve9?.(s) ?? null;
   const resolved2 = last ? parsePenpotColor(last) : null;
   return resolved2 ? { color: resolved2.hex, opacity: resolved2.alpha } : null;
 }
@@ -137334,10 +139541,10 @@ function designDrawFindings(row, opts = {}) {
   if (opts.semantics !== "preview" && kind !== "path" && rowStr2(row, "stroke") && strokeWidest(row) > 0 && /^(dashed|dotted)$/.test(rowStr2(row, "strokeDash"))) found.push("border-style");
   return found;
 }
-function unresolvedColor(row, resolve8) {
+function unresolvedColor(row, resolve9) {
   return ["bg", "fg", "stroke", "shadowColor"].some((key2) => {
     const value2 = rowStr2(row, key2).trim();
-    return /var\(|^\{/i.test(value2) && !resolveDrawColor(value2, resolve8);
+    return /var\(|^\{/i.test(value2) && !resolveDrawColor(value2, resolve9);
   });
 }
 function pictureOf(row, area2, clip4, rounded = { kind: "rect", radius: 0 }) {
@@ -137687,6 +139894,25 @@ function compileDesignDraw(rows3, size, opts = {}) {
       page3.findings.push({ id: rowStr2(row, "id"), feature: "bound-path" });
       continue;
     }
+    if (kind === "chart") {
+      const containerOp = compileDesignRow(row, offset, { ...opts, byId });
+      if (containerOp.op === "shape" && (containerOp.fills.length > 0 || containerOp.stroke || containerOp.picture || containerOp.words)) {
+        page3.ops.push(containerOp);
+      }
+      const chartId = rowStr2(row, "chartId").trim();
+      const rawChart = chartId && opts.charts ? opts.charts[chartId] : void 0;
+      if (rawChart) {
+        const chartOps = lowerChartToDrawOps(rawChart, containerOp.box, {
+          idPrefix: rowStr2(row, "id") || chartId,
+          fonts: opts.fonts,
+          ...opts.colors === "resolved" && opts.resolveColor ? { resolveColor: opts.resolveColor } : {},
+          opacity: containerOp.opacity
+        });
+        page3.ops.push(...chartOps);
+      }
+      for (const feature of designDrawFindings(row, opts)) page3.findings.push({ id: rowStr2(row, "id"), feature });
+      continue;
+    }
     page3.ops.push(compileDesignRow(row, offset, { ...opts, byId }));
     for (const feature of designDrawFindings(row, opts)) page3.findings.push({ id: rowStr2(row, "id"), feature });
   }
@@ -137726,9 +139952,9 @@ async function outlineDesignDrawText(page3, toPath, strikeMetrics) {
     const m2 = layout2.measure;
     const features = [...words4.spec.ligatures === false || m2.tracking !== 0 ? ["liga=0", "clig=0"] : [], ...words4.spec.alternates ? ["salt=1"] : []];
     const axesOf = (face) => face.variations ? Object.entries(face.variations).map(([axis, value2]) => `${axis}=${value2}`) : void 0;
-    const r26 = (n7) => Math.round(n7 * 100) / 100;
-    const sizeOf3 = (run4) => run4.scale !== void 0 ? r26(m2.size * run4.scale) : m2.size;
-    const shiftYOf = (run4) => run4.shift === "sup" ? r26(-0.35 * m2.size) : run4.shift === "sub" ? r26(0.2 * m2.size) : 0;
+    const r27 = (n7) => Math.round(n7 * 100) / 100;
+    const sizeOf3 = (run4) => run4.scale !== void 0 ? r27(m2.size * run4.scale) : m2.size;
+    const shiftYOf = (run4) => run4.shift === "sup" ? r27(-0.35 * m2.size) : run4.shift === "sub" ? r27(0.2 * m2.size) : 0;
     const outline3 = (text14, face, clusters2, fontSize = m2.size) => {
       const variations = axesOf(face);
       return toPath({ text: text14, fontUrl: face.file, fontSize, ...features.length ? { features } : {}, ...m2.tracking ? { letterSpacing: m2.tracking } : {}, ...variations ? { variations } : {}, ...clusters2 ? { clusters: true } : {} });
@@ -137920,6 +140146,7 @@ var init_design_draw = __esm({
     init_draw_color();
     init_portable_math();
     init_design_stroke();
+    init_design_chart_draw();
     DESIGN_DRAW_VERSION = 0;
     authoredColor = (value2) => value2 ? { color: value2 } : null;
     strokeWidest = (row) => designStrokeHasSides(row) ? Math.max(...designStrokeSides(row)) : rowNum2(row, "strokeW");
@@ -138341,8 +140568,8 @@ function buildPenpotEntries(doc, opts = {}) {
       switch (sh.type) {
         case "board": {
           rec2 = baseRecord(id5, "frame", sh, parentId, frameId, pageId, media, uuid, warn2, nameOf7("Board"));
-          const [r12, r26, r32, r4v] = radii(sh.radius, fin2(sh.w), fin2(sh.h));
-          Object.assign(rec2, { r1: r12, r2: r26, r3: r32, r4: r4v, hideFillOnExport: false, growType: "fixed" });
+          const [r12, r27, r32, r4v] = radii(sh.radius, fin2(sh.w), fin2(sh.h));
+          Object.assign(rec2, { r1: r12, r2: r27, r3: r32, r4: r4v, hideFillOnExport: false, growType: "fixed" });
           if (sh.showContent) rec2.showContent = true;
           shapeCount++;
           const kids2 = [];
@@ -138383,8 +140610,8 @@ function buildPenpotEntries(doc, opts = {}) {
         }
         case "rect": {
           rec2 = baseRecord(id5, "rect", sh, parentId, frameId, pageId, media, uuid, warn2, nameOf7("Rectangle"));
-          const [r12, r26, r32, r4v] = radii(sh.radius, fin2(sh.w), fin2(sh.h));
-          Object.assign(rec2, { r1: r12, r2: r26, r3: r32, r4: r4v });
+          const [r12, r27, r32, r4v] = radii(sh.radius, fin2(sh.w), fin2(sh.h));
+          Object.assign(rec2, { r1: r12, r2: r27, r3: r32, r4: r4v });
           shapeCount++;
           break;
         }
@@ -138396,8 +140623,8 @@ function buildPenpotEntries(doc, opts = {}) {
           }
           const fills = [{ media: sh.media, keepAspectRatio: sh.keepAspectRatio !== false, opacity: 1 }];
           rec2 = baseRecord(id5, "rect", { ...sh, fills }, parentId, frameId, pageId, media, uuid, warn2, nameOf7(m2.name || "Image"));
-          const [r12, r26, r32, r4v] = radii(sh.radius, fin2(sh.w), fin2(sh.h));
-          Object.assign(rec2, { r1: r12, r2: r26, r3: r32, r4: r4v });
+          const [r12, r27, r32, r4v] = radii(sh.radius, fin2(sh.w), fin2(sh.h));
+          Object.assign(rec2, { r1: r12, r2: r27, r3: r32, r4: r4v });
           shapeCount++;
           break;
         }
@@ -140918,7 +143145,7 @@ function motionDurationMs(value2) {
       n7 = Number(m2[1]);
       unit2 = (m2[2] ?? "ms").toLowerCase();
     }
-  } else if (isRecord4(value2) && finite4(value2.value) && (value2.unit === "ms" || value2.unit === "s")) {
+  } else if (isRecord5(value2) && finite4(value2.value) && (value2.unit === "ms" || value2.unit === "s")) {
     n7 = value2.value;
     unit2 = value2.unit;
   }
@@ -140934,8 +143161,8 @@ function bezierEase(value2) {
 }
 function springEase(ext) {
   const own5 = ext?.[TOKEN_EXT];
-  const sp = isRecord4(own5) ? own5.spring : null;
-  if (!isRecord4(sp) || !finite4(sp.stiffness) || !(sp.stiffness > 0)) return null;
+  const sp = isRecord5(own5) ? own5.spring : null;
+  if (!isRecord5(sp) || !finite4(sp.stiffness) || !(sp.stiffness > 0)) return null;
   const mass = finite4(sp.mass) && sp.mass > 0 ? sp.mass : 1;
   let damping = null;
   if (finite4(sp.damping) && sp.damping >= 0) damping = sp.damping;
@@ -140960,7 +143187,7 @@ function readMotionTokens(set) {
     if (!e || typeof e.path !== "string") continue;
     const description = typeof e.description === "string" ? e.description : null;
     const spring = springEase(e.extensions);
-    const transition2 = e.type === "transition" && isRecord4(e.value) ? e.value : null;
+    const transition2 = e.type === "transition" && isRecord5(e.value) ? e.value : null;
     if (spring || e.type === "cubicBezier" || transition2) {
       const ease = spring ?? (transition2 ? bezierEase(transition2.timingFunction) : bezierEase(e.value));
       if (!ease || !bindable(e.path)) continue;
@@ -140995,7 +143222,7 @@ async function readHostMotionTokens(host) {
     return EMPTY2();
   }
 }
-var EMPTY2, isRecord4, finite4;
+var EMPTY2, isRecord5, finite4;
 var init_motion_tokens = __esm({
   "engine/src/motion-tokens.ts"() {
     "use strict";
@@ -141003,7 +143230,7 @@ var init_motion_tokens = __esm({
     init_keyframes2();
     init_kf_spring();
     EMPTY2 = () => ({ curves: [], durations: [] });
-    isRecord4 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+    isRecord5 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
     finite4 = (v) => typeof v === "number" && Number.isFinite(v);
   }
 });
@@ -141475,6 +143702,41 @@ function sessionEmojiStamp(record67) {
 function sessionPreviewRef(record67) {
   return readPreviewRef(record67?.preview);
 }
+function sessionRetainedPackage(record67) {
+  const raw = record67?.retainedPackage;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  try {
+    return validateRetainedPackageStateV1(raw);
+  } catch {
+    return null;
+  }
+}
+function normaliseSessionRecord(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const slot = typeof raw.slot === "string" ? raw.slot : "";
+  if (!slot) return null;
+  const data = raw.data && typeof raw.data === "object" && !Array.isArray(raw.data) ? raw.data : {};
+  const rights = sessionRightsDecisions(raw);
+  const emoji = sessionEmojiStamp(raw);
+  const preview = sessionPreviewRef(raw);
+  const retained = sessionRetainedPackage(raw);
+  return {
+    slot,
+    ...rights ? { rightsDecisions: rights } : {},
+    ...emoji ? { emoji } : {},
+    toolId: typeof raw.toolId === "string" && raw.toolId ? raw.toolId : typeof data.__toolId === "string" ? data.__toolId : void 0,
+    toolVersion: typeof raw.toolVersion === "string" ? raw.toolVersion : void 0,
+    label: typeof raw.label === "string" && raw.label ? raw.label : typeof data.__label === "string" ? data.__label : void 0,
+    data,
+    thumb: typeof raw.thumb === "string" ? raw.thumb : null,
+    ...preview ? { preview } : {},
+    updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
+    ...typeof raw.createdAt === "string" ? { createdAt: raw.createdAt } : {},
+    ...typeof raw.formatVersion === "number" ? { formatVersion: raw.formatVersion } : {},
+    ...typeof raw.engineVersion === "string" ? { engineVersion: raw.engineVersion } : {},
+    ...retained ? { retainedPackage: retained } : {}
+  };
+}
 function migrateSessionRecord(record67, log) {
   if (!record67 || typeof record67 !== "object") return null;
   const data = record67.data;
@@ -141495,6 +143757,7 @@ var SESSION_FORMAT_VERSION, SESSION_READER_VERSION, DECISION_KINDS;
 var init_session_record = __esm({
   "engine/src/session-record.ts"() {
     "use strict";
+    init_outcome_v1();
     init_version();
     init_session_preview();
     SESSION_FORMAT_VERSION = 5;
@@ -142637,7 +144900,7 @@ async function scan(sources, rules, options2 = {}) {
       }
     }
     options2.progress?.({ completed: index2 + 1, total: sources.length, phase: "input" });
-    await new Promise((resolve8) => setTimeout(resolve8, 0));
+    await new Promise((resolve9) => setTimeout(resolve9, 0));
   }
   options2.signal?.throwIfAborted();
   inspection.groups = [...groups.values()];
@@ -143776,6 +146039,341 @@ var init_compare2 = __esm({
     init_compare_tables();
     init_compare_document();
     init_compare_yaml();
+  }
+});
+
+// engine/src/compare-three-check.ts
+function isComparisonSource(input) {
+  return typeof input === "object" && input !== null && "identity" in input && "content" in input && typeof input.identity?.id === "string";
+}
+function toComparisonSource(input, role) {
+  if (isComparisonSource(input)) return input;
+  if (typeof input === "string") {
+    return {
+      identity: { id: role, kind: "text", label: role },
+      content: { kind: "text", text: input }
+    };
+  }
+  const identity2 = {
+    id: input.id ?? role,
+    kind: "file",
+    label: input.label ?? role
+  };
+  if (input.kind === "text") {
+    return {
+      identity: identity2,
+      content: { kind: "text", text: input.text },
+      ...input.bytes ? { bytes: input.bytes } : {},
+      ...input.fidelity ? { fidelity: input.fidelity } : {}
+    };
+  }
+  if (input.kind === "yaml") {
+    return {
+      identity: identity2,
+      content: { kind: "yaml", text: input.text },
+      ...input.bytes ? { bytes: input.bytes } : {},
+      ...input.fidelity ? { fidelity: input.fidelity } : {}
+    };
+  }
+  return {
+    identity: identity2,
+    content: { kind: "structure", value: input.value },
+    ...input.bytes ? { bytes: input.bytes } : {},
+    ...input.fidelity ? { fidelity: input.fidelity } : {}
+  };
+}
+function validImage(img) {
+  return Boolean(img) && Number.isInteger(img.width) && Number.isInteger(img.height) && img.width > 0 && img.height > 0 && (img.data instanceof Uint8Array || img.data instanceof Uint8ClampedArray) && img.data.length === img.width * img.height * 4;
+}
+function evaluateWholeImage(band, expected, actual) {
+  if (!validImage(expected) || !validImage(actual)) {
+    return {
+      passed: false,
+      diffPixels: 0,
+      totalPixels: 0,
+      diffRatio: 1,
+      maxObservedChannelDelta: 255,
+      message: "Expected and actual RGBA buffers must have positive integer dimensions and width * height * 4 bytes."
+    };
+  }
+  if (expected.width !== actual.width || expected.height !== actual.height) {
+    return {
+      passed: false,
+      diffPixels: expected.width * expected.height,
+      totalPixels: expected.width * expected.height,
+      diffRatio: 1,
+      maxObservedChannelDelta: 255,
+      message: `Image dimensions differ: expected ${expected.width}x${expected.height}, got ${actual.width}x${actual.height}.`
+    };
+  }
+  const minRatio = band.minDiffRatio ?? 0;
+  const maxRatio = band.maxDiffRatio;
+  if (!Number.isFinite(minRatio) || !Number.isFinite(maxRatio) || minRatio < 0 || maxRatio < minRatio || maxRatio > 1) {
+    return {
+      passed: false,
+      diffPixels: 0,
+      totalPixels: expected.width * expected.height,
+      diffRatio: 0,
+      maxObservedChannelDelta: 0,
+      message: "Invalid whole-image fuzz band bounds."
+    };
+  }
+  const channelTol = band.maxChannelDelta ?? 0;
+  const totalPixels = expected.width * expected.height;
+  const eData = expected.data;
+  const aData = actual.data;
+  let diffPixels = 0;
+  let maxObserved = 0;
+  for (let p = 0; p < totalPixels; p++) {
+    const off = p * 4;
+    const dr = Math.abs(eData[off] - aData[off]);
+    const dg = Math.abs(eData[off + 1] - aData[off + 1]);
+    const db = Math.abs(eData[off + 2] - aData[off + 2]);
+    const da = Math.abs(eData[off + 3] - aData[off + 3]);
+    const dMax = Math.max(dr, dg, db, da);
+    if (dMax > maxObserved) maxObserved = dMax;
+    if (dMax > channelTol) diffPixels++;
+  }
+  const diffRatio = diffPixels / totalPixels;
+  const withinRatio = diffRatio >= minRatio && diffRatio <= maxRatio;
+  const withinCount = band.maxDiffPixels === void 0 || diffPixels <= band.maxDiffPixels;
+  const passed = withinRatio && withinCount;
+  return {
+    passed,
+    diffPixels,
+    totalPixels,
+    diffRatio,
+    maxObservedChannelDelta: maxObserved,
+    ...passed ? {} : {
+      message: `Whole-image diffRatio ${diffRatio.toFixed(6)} (${diffPixels}/${totalPixels} px) outside band [${minRatio}, ${maxRatio}]${band.maxDiffPixels !== void 0 ? ` (maxDiffPixels ${band.maxDiffPixels})` : ""}.`
+    }
+  };
+}
+function measureRegion(spec, defaultBg, expected, actual) {
+  const failures = [];
+  const { x, y, w, h } = spec;
+  if (!spec.id || !Number.isInteger(x) || !Number.isInteger(y) || !Number.isInteger(w) || !Number.isInteger(h) || x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > expected.width || y + h > expected.height) {
+    return {
+      id: spec.id || "<unnamed>",
+      passed: false,
+      inkRatio: 0,
+      expectedInkRatio: 0,
+      meanDelta: 255,
+      expectedCentroid: null,
+      actualCentroid: null,
+      centroidShiftPx: null,
+      failures: [`Region "${spec.id || "<unnamed>"}" has out-of-bounds or invalid integer coordinates.`]
+    };
+  }
+  const bg = spec.backgroundRgba ?? defaultBg;
+  const inkThreshold = spec.inkThreshold ?? 16;
+  const area2 = w * h;
+  const stride = expected.width * 4;
+  const eData = expected.data;
+  const aData = actual.data;
+  let expInkCount = 0;
+  let actInkCount = 0;
+  let expSumX = 0;
+  let expSumY = 0;
+  let actSumX = 0;
+  let actSumY = 0;
+  let channelDeltaSum = 0;
+  for (let ry = 0; ry < h; ry++) {
+    const rowBase = (y + ry) * stride + x * 4;
+    for (let rx = 0; rx < w; rx++) {
+      const off = rowBase + rx * 4;
+      const er = eData[off];
+      const eg = eData[off + 1];
+      const eb = eData[off + 2];
+      const ea = eData[off + 3];
+      const ar = aData[off];
+      const ag = aData[off + 1];
+      const ab = aData[off + 2];
+      const aa = aData[off + 3];
+      channelDeltaSum += Math.abs(er - ar) + Math.abs(eg - ag) + Math.abs(eb - ab) + Math.abs(ea - aa);
+      const eBgDist = Math.max(
+        Math.abs(er - bg[0]),
+        Math.abs(eg - bg[1]),
+        Math.abs(eb - bg[2]),
+        Math.abs(ea - bg[3])
+      );
+      if (eBgDist > inkThreshold) {
+        expInkCount++;
+        expSumX += rx + 0.5;
+        expSumY += ry + 0.5;
+      }
+      const aBgDist = Math.max(
+        Math.abs(ar - bg[0]),
+        Math.abs(ag - bg[1]),
+        Math.abs(ab - bg[2]),
+        Math.abs(aa - bg[3])
+      );
+      if (aBgDist > inkThreshold) {
+        actInkCount++;
+        actSumX += rx + 0.5;
+        actSumY += ry + 0.5;
+      }
+    }
+  }
+  const expectedInkRatio = expInkCount / area2;
+  const inkRatio = actInkCount / area2;
+  const meanDelta = channelDeltaSum / (area2 * 4);
+  const expectedCentroid = expInkCount > 0 ? { cx: expSumX / expInkCount, cy: expSumY / expInkCount } : null;
+  const actualCentroid = actInkCount > 0 ? { cx: actSumX / actInkCount, cy: actSumY / actInkCount } : null;
+  const centroidShiftPx = expectedCentroid && actualCentroid ? Math.hypot(actualCentroid.cx - expectedCentroid.cx, actualCentroid.cy - expectedCentroid.cy) : null;
+  if (spec.minInkRatio !== void 0 && inkRatio < spec.minInkRatio) {
+    failures.push(`Region "${spec.id}" inkRatio ${inkRatio.toFixed(4)} is below minInkRatio ${spec.minInkRatio}.`);
+  }
+  if (spec.maxInkRatio !== void 0 && inkRatio > spec.maxInkRatio) {
+    failures.push(`Region "${spec.id}" inkRatio ${inkRatio.toFixed(4)} exceeds maxInkRatio ${spec.maxInkRatio}.`);
+  }
+  if (spec.maxMeanDelta !== void 0 && meanDelta > spec.maxMeanDelta) {
+    failures.push(`Region "${spec.id}" meanDelta ${meanDelta.toFixed(4)} exceeds maxMeanDelta ${spec.maxMeanDelta}.`);
+  }
+  if (spec.maxCentroidShiftPx !== void 0) {
+    if (expectedCentroid === null && actualCentroid === null) {
+    } else if (centroidShiftPx === null) {
+      failures.push(`Region "${spec.id}" lost or gained all ink, leaving centroid comparison undefined.`);
+    } else if (centroidShiftPx > spec.maxCentroidShiftPx) {
+      failures.push(
+        `Region "${spec.id}" centroid shift ${centroidShiftPx.toFixed(4)} px exceeds maxCentroidShiftPx ${spec.maxCentroidShiftPx} px.`
+      );
+    }
+  }
+  return {
+    id: spec.id,
+    passed: failures.length === 0,
+    inkRatio,
+    expectedInkRatio,
+    meanDelta,
+    expectedCentroid,
+    actualCentroid,
+    centroidShiftPx,
+    failures
+  };
+}
+function compareThreeChecks(fixture, expectedRgba, actualRgba, artifactSource) {
+  const failures = [];
+  const untestedChecks = [];
+  const wholeImage = evaluateWholeImage(fixture.band, expectedRgba, actualRgba);
+  if (!wholeImage.passed && wholeImage.message) {
+    failures.push(wholeImage.message);
+  }
+  let regionsResult;
+  if (!validImage(expectedRgba) || !validImage(actualRgba) || expectedRgba.width !== actualRgba.width || expectedRgba.height !== actualRgba.height) {
+    regionsResult = {
+      passed: false,
+      ran: false,
+      regions: [],
+      message: "Region checks could not run because RGBA inputs were invalid or mismatched in size."
+    };
+    failures.push(regionsResult.message);
+  } else if (fixture.regions.length === 0) {
+    untestedChecks.push("regions");
+    if (fixture.regionsSkipReason && fixture.regionsSkipReason.trim().length > 0) {
+      regionsResult = {
+        passed: true,
+        ran: false,
+        regions: [],
+        message: fixture.regionsSkipReason
+      };
+    } else {
+      regionsResult = {
+        passed: false,
+        ran: false,
+        regions: [],
+        message: "Fixture declared zero regions without a regionsSkipReason."
+      };
+      failures.push(regionsResult.message);
+    }
+  } else {
+    const defaultBg = fixture.backgroundRgba ?? DEFAULT_BG;
+    const measured = fixture.regions.map((r5) => measureRegion(r5, defaultBg, expectedRgba, actualRgba));
+    const regionFailures = measured.flatMap((m2) => m2.failures);
+    failures.push(...regionFailures);
+    regionsResult = {
+      passed: regionFailures.length === 0,
+      ran: true,
+      regions: measured,
+      ...regionFailures.length > 0 ? { message: regionFailures.join(" ") } : {}
+    };
+  }
+  let semanticResult;
+  const hasArtifactSource = Boolean(artifactSource);
+  const hasPredicate = typeof fixture.semantic?.predicate === "function";
+  if (!hasArtifactSource && !hasPredicate) {
+    untestedChecks.push("semantic");
+    if (fixture.semantic?.required) {
+      semanticResult = {
+        passed: false,
+        ran: false,
+        message: "Fixture requires a semantic artifact check, and no artifactSource or predicate was supplied."
+      };
+      failures.push(semanticResult.message);
+    } else {
+      semanticResult = {
+        passed: true,
+        ran: false,
+        ...fixture.semantic?.skipReason ? { message: fixture.semantic.skipReason } : {}
+      };
+    }
+  } else {
+    let passed = true;
+    const semFailures = [];
+    let comparison;
+    if (artifactSource) {
+      comparison = compareSources({
+        version: 1,
+        before: toComparisonSource(artifactSource.expected, "expected"),
+        after: toComparisonSource(artifactSource.actual, "actual"),
+        ...fixture.semantic?.options ? { options: fixture.semantic.options } : {}
+      });
+      if (comparison.equality === "undetermined") {
+        passed = false;
+        semFailures.push(
+          `Semantic artifact check returned equality "undetermined" and fails closed (${comparison.limitations.join("; ") || "incomplete comparison"}).`
+        );
+      } else if (comparison.equality === "different") {
+        passed = false;
+        semFailures.push(
+          `Semantic artifact check found ${comparison.summary.total} difference(s) between expected and actual output.`
+        );
+      }
+    }
+    if (hasPredicate && artifactSource) {
+      const predOut = fixture.semantic.predicate(artifactSource.actual, artifactSource.expected);
+      if (predOut === false) {
+        passed = false;
+        semFailures.push("Semantic artifact predicate returned false.");
+      } else if (typeof predOut === "object" && !predOut.ok) {
+        passed = false;
+        semFailures.push(predOut.message ?? "Semantic artifact predicate failed.");
+      }
+    }
+    failures.push(...semFailures);
+    semanticResult = {
+      passed,
+      ran: true,
+      ...comparison ? { equality: comparison.equality, comparison } : {},
+      ...semFailures.length > 0 ? { message: semFailures.join(" ") } : {}
+    };
+  }
+  return {
+    fixtureId: fixture.id,
+    passed: wholeImage.passed && regionsResult.passed && semanticResult.passed,
+    wholeImage,
+    regions: regionsResult,
+    semantic: semanticResult,
+    untestedChecks,
+    failures
+  };
+}
+var DEFAULT_BG;
+var init_compare_three_check = __esm({
+  "engine/src/compare-three-check.ts"() {
+    "use strict";
+    init_compare2();
+    DEFAULT_BG = [255, 255, 255, 255];
   }
 });
 
@@ -145355,7 +147953,7 @@ function checkSignature(bytes2, mime2) {
     throw new Error(`A required file does not match its ${mime2} format. Replace or re-export it.`);
   if (mime2 === "text/plain") new TextDecoder("utf-8", { fatal: true }).decode(bytes2);
 }
-async function compileLearningModule(input, releaseId, resolve8, hash, onProgress, options2 = {}) {
+async function compileLearningModule(input, releaseId, resolve9, hash, onProgress, options2 = {}) {
   const checkCancelled = () => options2.throwIfCancelled?.();
   checkCancelled();
   const module = parseLearningModule(input);
@@ -145405,7 +148003,7 @@ async function compileLearningModule(input, releaseId, resolve8, hash, onProgres
         if (!["text", "quiz"].includes(block.kind)) {
           let parts;
           try {
-            parts = await resolve8(block);
+            parts = await resolve9(block);
             checkCancelled();
           } catch (error2) {
             throw new Error(
@@ -147775,10 +150373,10 @@ function reachOf(row, kind, ancestors, floats) {
   const local2 = margin > 0 || row.fit === "tile" || turnedRow(row) || shapeOf(row) !== "rect" || isSet(row.clip) || kind === "path" || isSet(row.path) || !MODELLED_KINDS.has(kind);
   return { reach: local2 ? "local" : "exact", margin };
 }
-function colourCover(value2, resolve8) {
+function colourCover(value2, resolve9) {
   if (record43(value2)) return Number.NaN;
   if (typeof value2 !== "string" || !value2.trim()) return 0;
-  const drawn3 = resolveDrawColor(value2, resolve8);
+  const drawn3 = resolveDrawColor(value2, resolve9);
   if (drawn3) return clamp7(drawn3.opacity, 0, 1);
   return /var\(|^\s*\{/i.test(value2) ? Number.NaN : 0;
 }
@@ -147790,13 +150388,13 @@ function gradientCover(value2) {
   if (!stops.length) return 0;
   return stops.every((s) => s.color.alpha >= 1) ? 1 : Number.NaN;
 }
-function paintCover(row, kind, image, resolve8) {
+function paintCover(row, kind, image, resolve9) {
   if (image) return row.fit === "tile" ? Number.NaN : 1;
   if (kind === "frame") {
-    const drawn3 = typeof row.bg === "string" && row.bg.trim() ? resolveDrawColor(row.bg, resolve8) : null;
+    const drawn3 = typeof row.bg === "string" && row.bg.trim() ? resolveDrawColor(row.bg, resolve9) : null;
     return drawn3 ? clamp7(drawn3.opacity, 0, 1) : 1;
   }
-  const bg = colourCover(row.bg, resolve8);
+  const bg = colourCover(row.bg, resolve9);
   const grad = gradientCover(row.grad);
   const both = bg === 1 || grad === 1 ? 1 : Number.isNaN(bg) || Number.isNaN(grad) ? Number.NaN : 1 - (1 - bg) * (1 - grad);
   return (kind === "path" || isSet(row.path) || blended(row) || num15(row.bgBlur) > 0) && both !== 0 ? Number.NaN : both;
@@ -148412,7 +151010,8 @@ var init_partner_kit_check = __esm({
       "textStrokeAlign",
       "tileW",
       "tileAxis",
-      "line"
+      "line",
+      "chartId"
     ]);
     record43 = (v) => !!v && typeof v === "object" && !Array.isArray(v);
     designNum = (v, fallback) => {
@@ -149495,9 +152094,9 @@ function combinationSection(doc, theme, themes) {
     const bg = byPath.get(entry2.path);
     if (!combos || !bg) continue;
     const group = entry2.path.split(".").slice(0, -1).join(".");
-    const resolve8 = (names) => (Array.isArray(names) ? names : []).filter((n7) => typeof n7 === "string").map((n7) => byPath.get(`${group}.${n7}`)).filter((s) => !!s).map((s) => ({ path: s.path, value: s.value, name: s.name }));
-    const text14 = resolve8(combos.text);
-    const graphic = resolve8(combos.graphic);
+    const resolve9 = (names) => (Array.isArray(names) ? names : []).filter((n7) => typeof n7 === "string").map((n7) => byPath.get(`${group}.${n7}`)).filter((s) => !!s).map((s) => ({ path: s.path, value: s.value, name: s.name }));
+    const text14 = resolve9(combos.text);
+    const graphic = resolve9(combos.graphic);
     declared.push({
       background: { path: bg.path, value: bg.value, name: bg.name },
       text: text14,
@@ -149518,7 +152117,7 @@ function combinationSection(doc, theme, themes) {
     for (const bgSlot of ["surface", "primary", "secondary"]) {
       const bg = hexOf7(set.semantic[bgSlot]);
       if (!bg) continue;
-      const fgs = Object.entries(set.semantic).filter(([slot]) => slot !== bgSlot).map(([slot, value2]) => ({ slot, value: value2, contrast: round26(contrastRatio(String(value2), bg)) })).filter((f) => Number.isFinite(f.contrast));
+      const fgs = Object.entries(set.semantic).filter(([slot]) => slot !== bgSlot).map(([slot, value2]) => ({ slot, value: value2, contrast: round27(contrastRatio(String(value2), bg)) })).filter((f) => Number.isFinite(f.contrast));
       derived.push({
         theme: set.name || null,
         background: { slot: bgSlot, value: set.semantic[bgSlot] },
@@ -149537,9 +152136,9 @@ function pxBox(box4, size) {
     height: Math.round(box4.h * size.height)
   };
 }
-function masterSection(master, resolve8, asset2) {
+function masterSection(master, resolve9, asset2) {
   const colour = (hex4, tokenPath) => {
-    const value2 = hex4 ?? (tokenPath ? resolve8(tokenPath) : void 0);
+    const value2 = hex4 ?? (tokenPath ? resolve9(tokenPath) : void 0);
     return { ...tokenPath ? { tokenPath } : {}, ...value2 ? { value: value2 } : {} };
   };
   return {
@@ -149739,7 +152338,7 @@ function designBrief(source, catalog, opts = {}) {
   const facts2 = catalog ?? {};
   const assets = (Array.isArray(facts2.assets) ? facts2.assets : []).filter((a) => record46(a) && typeof a.id === "string" && a.deprecated !== true);
   const tokens3 = createTokenSet(doc, { theme: opts.theme });
-  const resolve8 = (path) => {
+  const resolve9 = (path) => {
     const v = tokens3.resolve(path);
     return typeof v === "string" && !v.startsWith("{") ? hexOf7(v) ?? v : void 0;
   };
@@ -149776,7 +152375,7 @@ function designBrief(source, catalog, opts = {}) {
     logos,
     icons,
     media,
-    master: masterSection(master, resolve8, masterDeclared ? facts2.masterAsset : void 0),
+    master: masterSection(master, resolve9, masterDeclared ? facts2.masterAsset : void 0),
     houseRules,
     ...sizeRecord.state === "readable" ? { sizeSets: sizeRecord.sets } : {},
     ...sizeRecord.state === "unreadable" ? { sizeSetsProblems: sizeRecord.problems } : {},
@@ -149815,7 +152414,7 @@ function brandCheckCatalog(catalog) {
     ...treatments.length ? { treatments } : {}
   };
 }
-var record46, tagsOf, hexOf7, round26, MEDIA_TYPES2;
+var record46, tagsOf, hexOf7, round27, MEDIA_TYPES2;
 var init_design_brief = __esm({
   "engine/src/design-brief.ts"() {
     "use strict";
@@ -149849,7 +152448,7 @@ var init_design_brief = __esm({
       const rgba2 = typeof value2 === "string" ? parseColorToSrgb8(value2) : null;
       return rgba2 && rgba2[3] >= 1 ? "#" + rgba2.slice(0, 3).map((n7) => n7.toString(16).padStart(2, "0")).join("") : null;
     };
-    round26 = (n7) => Math.round(n7 * 100) / 100;
+    round27 = (n7) => Math.round(n7 * 100) / 100;
     MEDIA_TYPES2 = /* @__PURE__ */ new Set(["raster", "vector", "lut", "lottie"]);
   }
 });
@@ -150431,18 +153030,18 @@ function storyText(input) {
   }
   return out;
 }
-function paintOf3(value2, resolve8) {
+function paintOf3(value2, resolve9) {
   let raw = str8(value2).trim();
   if (!raw && record48(value2) && typeof value2.ref === "string") raw = value2.ref;
   if (!raw || raw.length > MAX_PAINT_LENGTH) return null;
   if (/^\{[^{}]+\}$/.test(raw)) {
-    const resolved2 = resolve8?.(raw);
+    const resolved2 = resolve9?.(raw);
     if (!resolved2 || resolved2.length > MAX_PAINT_LENGTH) return null;
     raw = resolved2;
   }
   const variable = /^var\(\s*(--[a-zA-Z0-9-]+)\s*(?:,([^)]*\)?))?\)$/.exec(raw);
   if (variable) {
-    const resolved2 = resolve8?.(`var(${variable[1]})`) ?? variable[2]?.trim();
+    const resolved2 = resolve9?.(`var(${variable[1]})`) ?? variable[2]?.trim();
     if (!resolved2) return null;
     raw = resolved2;
   }
@@ -152403,7 +155002,7 @@ function createHostTextShaper(deps) {
     noted.add(text14);
     deps.onNote?.(text14);
   };
-  const resolve8 = (family, weight, italic, text14) => {
+  const resolve9 = (family, weight, italic, text14) => {
     const key2 = `${family}\0${weight}\0${italic ? 1 : 0}`;
     let hit = resolved2.get(key2);
     if (!hit) {
@@ -152425,7 +155024,7 @@ function createHostTextShaper(deps) {
     return hit;
   };
   return async (run4) => {
-    const face = await resolve8(run4.family, run4.weight, run4.italic, run4.text);
+    const face = await resolve9(run4.family, run4.weight, run4.italic, run4.text);
     const shaped = await deps.toPath({
       text: run4.text,
       fontUrl: face.url,
@@ -152482,16 +155081,16 @@ function sliceTextDocument(doc, story, range) {
   assertTextRange(story.source, range);
   const result = createTextStory("fragment", story.source.slice(range.start, range.end), (index2) => `p${index2}`);
   result.breaks = story.breaks.filter((item2) => item2.start >= range.start && item2.start < range.end).map((item2) => ({ ...item2, start: item2.start - range.start }));
-  const resolve8 = textStyleResolver(doc);
+  const resolve9 = textStyleResolver(doc);
   result.paragraphs = paragraphRanges(result.source, result.breaks).map((bounds, index2) => {
     const at2 = bounds.start + range.start, paragraph = story.paragraphs.find((item2) => item2.start <= at2 && item2.end >= at2) ?? story.paragraphs.at(-1);
-    return { ...bounds, id: `p${index2}`, paragraph: resolve8.paragraph(story, paragraph) };
+    return { ...bounds, id: `p${index2}`, paragraph: resolve9.paragraph(story, paragraph) };
   });
   const points = [.../* @__PURE__ */ new Set([range.start, range.end, ...story.paragraphs.flatMap((item2) => [item2.start, item2.end]), ...story.spans.flatMap((item2) => [item2.start, item2.end])])].filter((at2) => at2 >= range.start && at2 <= range.end).sort((a, b) => a - b);
   result.spans = normalizeTextSpans(result.source, points.slice(0, -1).map((at2, index2) => {
     const paragraph = story.paragraphs.find((item2) => item2.start <= at2 && item2.end >= at2) ?? story.paragraphs.at(-1);
     const span = story.spans.find((item2) => item2.start <= at2 && item2.end > at2);
-    return { start: at2 - range.start, end: points[index2 + 1] - range.start, character: resolve8.character(story, paragraph, at2), ...span?.noBreak ? { noBreak: true } : {}, ...span?.literal ? { literal: true } : {} };
+    return { start: at2 - range.start, end: points[index2 + 1] - range.start, character: resolve9.character(story, paragraph, at2), ...span?.noBreak ? { noBreak: true } : {}, ...span?.literal ? { literal: true } : {} };
   }));
   result.inlines = story.inlines.filter((item2) => item2.offset >= range.start && item2.offset < range.end).map((item2) => ({ ...structuredClone(item2), offset: item2.offset - range.start }));
   const used = /* @__PURE__ */ new Set();
@@ -155167,7 +157766,7 @@ function rowRead(fullRow, rules) {
   const yS = sim(ySpread, Y_ZERO);
   const gS = sim(gapRange, GAP_ZERO);
   if (wS <= 0 || yS <= 0) return null;
-  const confidence = r25(0.45 * wS + 0.3 * yS + 0.25 * gS);
+  const confidence = r26(0.45 * wS + 0.3 * yS + 0.25 * gS);
   const n7 = row.length;
   const params2 = {
     count: n7,
@@ -155271,7 +157870,7 @@ function gridRead(units2) {
   const hS = sim(hSpread, WIDTH_ZERO);
   const regular = rowCount === 1 ? 1 : 0.7;
   if (wS <= 0 || hS <= 0) return null;
-  const confidence = r25((0.4 * wS + 0.3 * hS + 0.3) * regular * clamp0116(inGrid.length / (R2 * C)));
+  const confidence = r26((0.4 * wS + 0.3 * hS + 0.3) * regular * clamp0116(inGrid.length / (R2 * C)));
   const params2 = {
     count: inGrid.length,
     countWord: countWord(inGrid.length),
@@ -155309,7 +157908,7 @@ function splitRead(units2) {
   const words4 = beside.reduce((n7, t) => n7 + t.words, 0);
   const share = area(pic.box);
   const penalty = under.length > 0 ? 0.15 : 0;
-  const confidence = r25(0.5 + 0.3 * clamp0116((share - SPLIT_PICTURE) / 0.2) + 0.2 * clamp0116(beside.length / texts.length) - penalty);
+  const confidence = r26(0.5 + 0.3 * clamp0116((share - SPLIT_PICTURE) / 0.2) + 0.2 * clamp0116(beside.length / texts.length) - penalty);
   const chart = pic.kind === "chart";
   const structure = chart ? side2 === "left" ? "chart-and-callout" : "callout-and-chart" : side2 === "right" ? "text-and-image" : "image-and-text";
   const params2 = {
@@ -155350,7 +157949,7 @@ function calloutRead(units2) {
     reads.push({
       read: "callout",
       structure: "text-and-callout",
-      confidence: r25(0.7 + 0.15 * clamp0116(level2 / beside.length) + 0.05 * clamp0116(card.words / 10)),
+      confidence: r26(0.7 + 0.15 * clamp0116(level2 / beside.length) + 0.05 * clamp0116(card.words / 10)),
       coverage: 0,
       unitIds: [...beside.map((t) => t.id), card.id],
       needs: 2,
@@ -155380,7 +157979,7 @@ function stackRead(units2, ctx) {
   const wS = sim(wSpread, WIDTH_ZERO);
   const gS = sim(gapRange, GAP_ZERO);
   if (lS <= 0 || wS <= 0) return null;
-  const confidence = r25(0.4 * lS + 0.35 * wS + 0.25 * gS);
+  const confidence = r26(0.4 * lS + 0.35 * wS + 0.25 * gS);
   const n7 = col.length;
   const labelled = col.every((u) => u.labelled || u.numbered);
   const params2 = {
@@ -155419,7 +158018,7 @@ function bigNumberRead(units2) {
   const captions = units2.filter((u) => u !== figure);
   const caption = captions.find((c) => xOverlapShare(c.box, figure.box) >= 0.3 && c.box.y >= figure.box.y + figure.box.h - 0.02 && c.box.y - (figure.box.y + figure.box.h) <= 0.1);
   const merged = figure.members.length >= 2;
-  const confidence = r25(0.6 + 0.3 * (caption || merged ? 1 : 0) + 0.1 * (captions.length <= 2 ? 1 : 0));
+  const confidence = r26(0.6 + 0.3 * (caption || merged ? 1 : 0) + 0.1 * (captions.length <= 2 ? 1 : 0));
   return {
     read: "big-number",
     structure: "big-number",
@@ -155451,7 +158050,7 @@ function tableRead(cells, body) {
   if (pts.length >= 4 && (pts[pts.length - 1] ?? 0) > TABLE_PT_RATIO * (pts[Math.floor(pts.length / 2)] ?? 0)) return null;
   const counts = rows3.map((r5) => r5.length);
   const regular = counts.filter((n7) => n7 === Math.round(median6(counts))).length / rows3.length;
-  const confidence = r25(0.4 * clamp0116(fill2) + 0.4 * regular + 0.2);
+  const confidence = r26(0.4 * clamp0116(fill2) + 0.4 * regular + 0.2);
   return {
     read: "table",
     structure: "table",
@@ -155521,7 +158120,7 @@ function readSlideStructure(slide, features, opts) {
   for (const read of [gridRead(body), splitRead(body), calloutRead(body), stackRead(body, { early: opts.early === true, agenda, words: su.words }), bigNumberRead(body)]) {
     if (read) candidates2.push(read);
   }
-  const coverageOf = (read) => body.length > 0 ? r25(read.unitIds.length / body.length) : 0;
+  const coverageOf = (read) => body.length > 0 ? r26(read.unitIds.length / body.length) : 0;
   for (const c of candidates2) c.coverage = coverageOf(c);
   const cards = body.filter((u) => u.kind === "card").length;
   const explained = candidates2.some((c) => c.coverage >= 0.75 && c.confidence >= APPLY);
@@ -155649,8 +158248,8 @@ function matchSlideLayout(slide, features, opts) {
   let priorAdded = 0;
   if (prior.includes(top.structure)) {
     const lifted = Math.min(confidence + PRIOR_MAX, bandCeiling(confidence));
-    priorAdded = r25(Math.max(0, lifted - confidence));
-    confidence = r25(confidence + priorAdded);
+    priorAdded = r26(Math.max(0, lifted - confidence));
+    confidence = r26(confidence + priorAdded);
   }
   const { archetype, exact } = archetypeForRead(opts.master, top.structure);
   const capacity = archetype ? slotCapacity(archetype) : 0;
@@ -155869,7 +158468,7 @@ function withAutoMatchEntries(report4, plan, master, source) {
   const entries = report4.entries.filter((entry2) => entry2.code !== "layout.auto-matched");
   return { ...report4, entries: [...entries, ...autoMatchReportEntries(plan, master, source)] };
 }
-var STRUCTURE_RULES, ROW_OVERLAP, ROW_CENTRE_TOL, COL_OVERLAP, WIDTH_SAME, WIDTH_ZERO, Y_ZERO, GAP_ZERO, MIN_SPAN2, MAX_COLUMN_WIDTH, CONTENT_PICTURE, SPLIT_PICTURE, BLOCK_GAP, BLOCK_OVERLAP, BLOCK_WIDTH_RATIO, SINGLE_LINE, CARD_CONTAINMENT2, TABLE_MIN_CELLS, TABLE_EDGE, TABLE_FILL, TABLE_PT_RATIO, APPLY, PROPOSE, APPLY_COVERAGE, MIN_COVERAGE, BIG_NUMBER_PT, RUNNER_UP_GAP, LABEL_GAP, STACK_EDGE, STACK_MAX, PRIOR_MAX, DENSE_UNITS, TOP_BAND, BACKGROUND_SHARE, CAPTION_WORDS, area, overlap1, yOverlapShare, xOverlapShare, cy, cx, clamp0116, sim, r25, pct, NUMBERED, DATED, AGENDA_WORDS, COUNT_WORDS, CALLOUT_MIN_WIDTH, CONTINUED_STRUCTURES, NEAREST, COUNTED_FAMILIES, LAYOUT_NAME_ALIASES, NAME_TOKENS, EARLY_SLIDES, FURNITURE_CLASSES, OPENING_QUOTE, CLOSING_QUOTE, AUTO_MATCH_BANDS, SUPERSEDED_REASONS, BAND_WORDS;
+var STRUCTURE_RULES, ROW_OVERLAP, ROW_CENTRE_TOL, COL_OVERLAP, WIDTH_SAME, WIDTH_ZERO, Y_ZERO, GAP_ZERO, MIN_SPAN2, MAX_COLUMN_WIDTH, CONTENT_PICTURE, SPLIT_PICTURE, BLOCK_GAP, BLOCK_OVERLAP, BLOCK_WIDTH_RATIO, SINGLE_LINE, CARD_CONTAINMENT2, TABLE_MIN_CELLS, TABLE_EDGE, TABLE_FILL, TABLE_PT_RATIO, APPLY, PROPOSE, APPLY_COVERAGE, MIN_COVERAGE, BIG_NUMBER_PT, RUNNER_UP_GAP, LABEL_GAP, STACK_EDGE, STACK_MAX, PRIOR_MAX, DENSE_UNITS, TOP_BAND, BACKGROUND_SHARE, CAPTION_WORDS, area, overlap1, yOverlapShare, xOverlapShare, cy, cx, clamp0116, sim, r26, pct, NUMBERED, DATED, AGENDA_WORDS, COUNT_WORDS, CALLOUT_MIN_WIDTH, CONTINUED_STRUCTURES, NEAREST, COUNTED_FAMILIES, LAYOUT_NAME_ALIASES, NAME_TOKENS, EARLY_SLIDES, FURNITURE_CLASSES, OPENING_QUOTE, CLOSING_QUOTE, AUTO_MATCH_BANDS, SUPERSEDED_REASONS, BAND_WORDS;
 var init_rebrand_structure = __esm({
   "engine/src/rebrand-structure.ts"() {
     "use strict";
@@ -155921,7 +158520,7 @@ var init_rebrand_structure = __esm({
     cx = (b) => b.x + b.w / 2;
     clamp0116 = (n7) => Math.max(0, Math.min(1, n7));
     sim = (dev, zeroAt) => clamp0116(1 - dev / zeroAt);
-    r25 = (n7) => Math.round(n7 * 100) / 100;
+    r26 = (n7) => Math.round(n7 * 100) / 100;
     pct = (n7) => Math.round(n7 * 100);
     NUMBERED = /^\s*(?:(?:step|phase|stage)\s+)?(?:\d{1,2}|[ivx]{1,4})(?:[.):]|\s|$)/i;
     DATED = /\b(?:19|20)\d{2}\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\bq[1-4]\b|\bh[12]\b/i;
@@ -156480,360 +159079,9 @@ var init_rebrand_plan = __esm({
   }
 });
 
-// engine/src/design-draw-svg.ts
-function svgEscape(value2) {
-  return value2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-}
-function round27(n7) {
-  return Number.isFinite(n7) ? Math.round(n7 * 100) / 100 : 0;
-}
-function round43(n7) {
-  return Number.isFinite(n7) ? Math.round(n7 * 1e4) / 1e4 : 0;
-}
-function aspect(fit2) {
-  if (fit2 === "cover") return "xMidYMid slice";
-  if (fit2 === "fill") return "none";
-  return "xMidYMid meet";
-}
-function anchorOf2(align, x, w) {
-  if (align === "center") return { anchor: "middle", x: round27(x + w / 2) };
-  if (align === "right") return { anchor: "end", x: round27(x + w) };
-  return { anchor: "start", x: round27(x) };
-}
-function firstBaseline(valign, y, h, fontSize, lines, lineHeight) {
-  const line2 = fontSize * lineHeight;
-  const block = lines * line2;
-  const ascent = (line2 - fontSize) / 2 + fontSize * 0.8;
-  if (valign === "middle") return round27(y + (h - block) / 2 + ascent);
-  if (valign === "bottom") return round27(y + h - block + ascent);
-  return round27(y + ascent);
-}
-function contentId(text14) {
-  let h = 2166136261;
-  for (let i = 0; i < text14.length; i++) {
-    h ^= text14.charCodeAt(i);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  return h.toString(36);
-}
-function poseTransform(box4, rot, flipH, flipV) {
-  const cx2 = round27(box4.x + box4.w / 2);
-  const cy3 = round27(box4.y + box4.h / 2);
-  const parts = [`translate(${cx2} ${cy3})`];
-  if (rot !== 0) parts.push(`rotate(${round27(rot)})`);
-  if (flipH || flipV) parts.push(`scale(${flipH ? -1 : 1} ${flipV ? -1 : 1})`);
-  parts.push(`translate(${round27(-cx2)} ${round27(-cy3)})`);
-  return parts.join(" ");
-}
-function opacityAttr2(op) {
-  return op.opacity !== 100 ? ` opacity="${round27(Math.max(0, Math.min(100, op.opacity)) / 100)}"` : "";
-}
-function outlineSvg(shape, box4, paint2) {
-  if (shape.kind === "rect" && shape.corners) return `<path d="${toSvgPathData([outlineAreaContour({ box: box4, shape })], 2)}" ${paint2}/>`;
-  if (shape.kind === "ellipse") {
-    return `<ellipse cx="${round27(box4.x + box4.w / 2)}" cy="${round27(box4.y + box4.h / 2)}" rx="${round27(box4.w / 2)}" ry="${round27(box4.h / 2)}" ${paint2}/>`;
-  }
-  return `<rect x="${round27(box4.x)}" y="${round27(box4.y)}" width="${round27(box4.w)}" height="${round27(box4.h)}"` + (shape.radius > 0 ? ` rx="${round27(shape.radius)}"` : "") + ` ${paint2}/>`;
-}
-function colorPaint(prefix, color6, opacity) {
-  return ` ${prefix}${prefix === "flood" ? "-color" : ""}="${svgEscape(color6)}"` + (opacity !== void 0 && opacity < 1 ? ` ${prefix}-opacity="${round27(opacity)}"` : "");
-}
-function wrapOp(op, inner) {
-  if (!op.clip && !op.blend && !op.shadow && !op.blur) {
-    const attrs = opacityAttr2(op) + (op.pose ? ` transform="${poseTransform(op.box, op.pose.rot, op.pose.flipH, op.pose.flipV)}"` : "");
-    return attrs ? `<g${attrs}>${inner}</g>` : inner;
-  }
-  const defs = [];
-  const box4 = op.box;
-  let body = inner;
-  const shadow = op.shadow;
-  if (shadow?.target === "box" && op.outline) {
-    const sigma = shadow.blur / 2, reach2 = sigma * 3;
-    const region = { x: Math.min(box4.x, box4.x + shadow.dx) - reach2, y: Math.min(box4.y, box4.y + shadow.dy) - reach2, w: box4.w + Math.abs(shadow.dx) + reach2 * 2, h: box4.h + Math.abs(shadow.dy) + reach2 * 2 };
-    const units2 = `x="${round27(region.x)}" y="${round27(region.y)}" width="${round27(region.w)}" height="${round27(region.h)}"`;
-    const blur2 = `<filter filterUnits="userSpaceOnUse" ${units2} color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${round27(sigma)}"/></filter>`;
-    const blurId = `bs${contentId(blur2)}`;
-    const mask = `<mask maskUnits="userSpaceOnUse" ${units2}><rect ${units2} fill="#ffffff"/>${outlineSvg(op.outline, box4, 'fill="#000000"')}</mask>`;
-    const maskId = `bm${contentId(mask)}`;
-    defs.push(blur2.replace("<filter ", `<filter id="${blurId}" `), mask.replace("<mask ", `<mask id="${maskId}" `));
-    const offset = { ...box4, x: box4.x + shadow.dx, y: box4.y + shadow.dy };
-    body = `<g mask="url(#${maskId})">${outlineSvg(op.outline, offset, `${colorPaint("fill", shadow.color, shadow.opacity).trim()} filter="url(#${blurId})"`)}</g>${body}`;
-  }
-  const drop = shadow?.target === "content" ? shadow : void 0;
-  let filterAttr = "";
-  if (drop || op.blur) {
-    const reach2 = 3 * ((op.blur ?? 0) + (drop?.blur ?? 0)) + Math.max(Math.abs(drop?.dx ?? 0), Math.abs(drop?.dy ?? 0)) + 2;
-    const units2 = `x="${round27(box4.x - reach2)}" y="${round27(box4.y - reach2)}" width="${round27(box4.w + reach2 * 2)}" height="${round27(box4.h + reach2 * 2)}"`;
-    const steps = (op.blur ? `<feGaussianBlur in="SourceGraphic" stdDeviation="${round27(op.blur)}" result="blurred"/>` : "") + (drop ? `<feDropShadow${op.blur ? ' in="blurred"' : ""} dx="${round27(drop.dx)}" dy="${round27(drop.dy)}" stdDeviation="${round27(drop.blur)}"${colorPaint("flood", drop.color, drop.opacity)}/>` : "");
-    const filter = `<filter filterUnits="userSpaceOnUse" ${units2} color-interpolation-filters="sRGB">${steps}</filter>`;
-    const id5 = `fx${contentId(filter)}`;
-    defs.push(filter.replace("<filter ", `<filter id="${id5}" `));
-    filterAttr = ` filter="url(#${id5})"`;
-  }
-  const innerAttrs = (op.pose ? ` transform="${poseTransform(box4, op.pose.rot, op.pose.flipH, op.pose.flipV)}"` : "") + filterAttr;
-  const posed = innerAttrs ? `<g${innerAttrs}>${body}</g>` : body;
-  let clipAttr = "";
-  if (op.clip) {
-    const clip4 = `<clipPath clipPathUnits="userSpaceOnUse"><polygon points="${op.clip.points.map(([x, y]) => `${round27(x)},${round27(y)}`).join(" ")}"/></clipPath>`;
-    const id5 = `cp${contentId(clip4)}`;
-    defs.push(clip4.replace("<clipPath ", `<clipPath id="${id5}" `));
-    clipAttr = ` clip-path="url(#${id5})"`;
-  }
-  const outer = opacityAttr2(op) + (op.blend ? ` style="mix-blend-mode:${svgEscape(op.blend)}"` : "") + clipAttr;
-  return `<g${outer}><defs>${defs.join("")}</defs>${posed}</g>`;
-}
-function gradient(paint2) {
-  const stops = paint2.stops.map((s) => `<stop offset="${round43(s.offset)}" stop-color="${s.color}"` + (s.opacity < 1 ? ` stop-opacity="${round43(s.opacity)}"` : "") + "/>").join("");
-  const tag3 = paint2.kind === "linear" ? "linearGradient" : "radialGradient";
-  const head2 = paint2.kind === "linear" ? `<linearGradient gradientUnits="userSpaceOnUse" x1="${round27(paint2.x1)}" y1="${round27(paint2.y1)}" x2="${round27(paint2.x2)}" y2="${round27(paint2.y2)}"` : `<radialGradient cx="0.5" cy="0.5" r="${FARTHEST_CORNER}"`;
-  const body = `${head2}>${stops}</${tag3}>`;
-  const id5 = `lg${contentId(body)}`;
-  return { defs: `<defs>${body.replace(`<${tag3} `, `<${tag3} id="${id5}" `)}</defs>`, paint: `url(#${id5})` };
-}
-function wordsGradient(paint2, block) {
-  if (paint2.kind === "linear") return gradient(paint2);
-  const stops = paint2.stops.map((s) => `<stop offset="${round43(s.offset)}" stop-color="${s.color}"` + (s.opacity < 1 ? ` stop-opacity="${round43(s.opacity)}"` : "") + "/>").join("");
-  const body = `<radialGradient gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${round27(block.x + block.w / 2)} ${round27(block.y + block.h / 2)}) scale(${round43(block.w * FARTHEST_CORNER)} ${round43(block.h * FARTHEST_CORNER)})">${stops}</radialGradient>`;
-  const id5 = `lg${contentId(body)}`;
-  return { defs: `<defs>${body.replace("<radialGradient ", `<radialGradient id="${id5}" `)}</defs>`, paint: `url(#${id5})` };
-}
-function strokeAttrs(stroke) {
-  if (!stroke) return "";
-  let out = `${colorPaint("stroke", stroke.color, stroke.opacity)} stroke-width="${round27(stroke.width)}"`;
-  if (stroke.cap !== void 0) out += ` stroke-linecap="${svgEscape(stroke.cap)}"`;
-  if (stroke.join !== void 0) out += ` stroke-linejoin="${svgEscape(stroke.join)}"`;
-  if (stroke.dash) out += ` stroke-dasharray="${round27(stroke.dash[0])} ${round27(stroke.dash[1])}"`;
-  return out;
-}
-function rectOrEllipse(op, fill2, stroke, fillOpacity) {
-  const box4 = op.box;
-  if (op.shape.kind !== "path" && (stroke?.sides || stroke?.align === "center" || stroke?.align === "outside")) {
-    const fillPaint = `fill="${fill2}"${fillOpacity !== void 0 && fillOpacity < 1 ? ` fill-opacity="${round27(fillOpacity)}"` : ""}`;
-    const area2 = stroke.align === "center" || stroke.align === "outside" ? paddingArea(box4, op.shape, stroke) : { box: box4, shape: op.shape };
-    const under = fill2 === "none" || area2.box.w <= 0 || area2.box.h <= 0 ? "" : outlineSvg(area2.shape, area2.box, fillPaint);
-    if (stroke.sides) {
-      const ring2 = strokeRing(box4, op.shape, stroke.align ?? "inside", stroke.sides);
-      return under + `<path d="${toSvgPathData(strokeRingContours(ring2), 2)}" fill-rule="evenodd"${colorPaint("fill", stroke.color, stroke.opacity)}/>`;
-    }
-    const centre = strokeCentreArea(box4, op.shape, stroke.align ?? "inside", stroke.width);
-    return under + outlineSvg(centre.shape, centre.box, `fill="none"${strokeAttrs(stroke)}`);
-  }
-  if (stroke?.align === "inside" && op.shape.kind !== "path") {
-    const half = stroke.width / 2;
-    const inner = { x: box4.x + half, y: box4.y + half, w: Math.max(0, box4.w - stroke.width), h: Math.max(0, box4.h - stroke.width) };
-    const innerShape = op.shape.kind === "ellipse" ? op.shape : { kind: "rect", radius: Math.max(0, op.shape.radius - half) };
-    const under = fill2 === "none" ? "" : outlineSvg(op.shape, box4, `fill="${fill2}"${fillOpacity !== void 0 && fillOpacity < 1 ? ` fill-opacity="${round27(fillOpacity)}"` : ""}`);
-    return under + outlineSvg(innerShape, inner, `fill="none"${strokeAttrs(stroke)}`);
-  }
-  const paint2 = `fill="${fill2}"${fillOpacity !== void 0 && fillOpacity < 1 ? ` fill-opacity="${round27(fillOpacity)}"` : ""}${strokeAttrs(stroke)}`;
-  if (op.shape.kind === "ellipse") {
-    return `<ellipse cx="${round27(box4.x + box4.w / 2)}" cy="${round27(box4.y + box4.h / 2)}" rx="${round27(box4.w / 2)}" ry="${round27(box4.h / 2)}" ${paint2}/>`;
-  }
-  const rx = op.shape.kind === "rect" ? op.shape.radius : 0;
-  return `<rect x="${round27(box4.x)}" y="${round27(box4.y)}" width="${round27(box4.w)}" height="${round27(box4.h)}"` + (rx > 0 ? ` rx="${round27(rx)}"` : "") + ` ${paint2}/>`;
-}
-function shapeSvg(op, opts) {
-  if (op.shape.kind === "path") {
-    if (!op.shape.contours.length) return "";
-    const first = op.fills[0]?.kind === "color" ? op.fills[0] : void 0;
-    const fill2 = first ? svgEscape(first.color) : "none";
-    const rule = op.shape.evenOdd ? ' fill-rule="evenodd"' : "";
-    const fade = first?.opacity !== void 0 && first.opacity < 1 ? ` fill-opacity="${round27(first.opacity)}"` : "";
-    const d = svgEscape(toSvgPathData(op.shape.contours, opts.pathDecimals ?? 2));
-    const s = op.stroke;
-    if (s && (s.align === "inside" || s.align === "outside")) {
-      const b = op.box, m2 = Math.max(b.w, b.h) + s.width * 8 + 1;
-      const frame = `M${round27(b.x - m2)} ${round27(b.y - m2)}H${round27(b.x + b.w + m2)}V${round27(b.y + b.h + m2)}H${round27(b.x - m2)}Z `;
-      const clip4 = `<clipPath clipPathUnits="userSpaceOnUse"><path d="${s.align === "outside" ? frame + d : d}" clip-rule="${s.align === "outside" || op.shape.evenOdd ? "evenodd" : "nonzero"}"/></clipPath>`;
-      const id5 = `sk${contentId(clip4)}`;
-      return `<defs>${clip4.replace("<clipPath ", `<clipPath id="${id5}" `)}</defs><path d="${d}" fill="${fill2}"${fade}${rule}/><path d="${d}" fill="none"${strokeAttrs({ ...s, width: s.width * 2 })} clip-path="url(#${id5})"/>`;
-    }
-    return `<path d="${d}" fill="${fill2}"${fade}${rule}${strokeAttrs(s)}/>`;
-  }
-  const last = op.fills[op.fills.length - 1];
-  if (last && last.kind !== "color") {
-    const g2 = gradient(last);
-    const first = op.fills[0];
-    const ringed2 = !!op.stroke && (!!op.stroke.sides || op.stroke.align === "center" || op.stroke.align === "outside");
-    const area2 = ringed2 && (op.stroke.align === "center" || op.stroke.align === "outside") ? paddingArea(op.box, op.shape, op.stroke) : ringed2 ? { box: op.box, shape: op.shape } : null;
-    const under = op.fills.length > 1 && first?.kind === "color" ? area2 ? area2.box.w > 0 && area2.box.h > 0 ? outlineSvg(area2.shape, area2.box, `fill="${svgEscape(first.color)}"${first.opacity !== void 0 && first.opacity < 1 ? ` fill-opacity="${round27(first.opacity)}"` : ""}`) : "" : rectOrEllipse(op, svgEscape(first.color), void 0, first.opacity) : "";
-    return `${g2.defs}${under}${rectOrEllipse(op, g2.paint, op.stroke)}`;
-  }
-  return rectOrEllipse(op, last ? svgEscape(last.color) : "none", op.stroke, last?.opacity);
-}
-function imageSvg(op, opts) {
-  const href = op.ref ? opts.assetHref(op.ref) : void 0;
-  if (!href) return opts.missingImage?.(op) ?? "";
-  const box4 = op.box;
-  return `<image x="${round27(box4.x)}" y="${round27(box4.y)}" width="${round27(box4.w)}" height="${round27(box4.h)}" href="${svgEscape(href)}" preserveAspectRatio="${aspect(op.fit)}"/>`;
-}
-function runSpan(run4, mono) {
-  const attrs = [];
-  const weight = run4.weight ?? (run4.bold ? 700 : void 0);
-  if (weight !== void 0) attrs.push(`font-weight="${round27(weight)}"`);
-  if (run4.italic) attrs.push('font-style="italic"');
-  const deco = [run4.underline ? "underline" : "", run4.strike ? "line-through" : ""].filter(Boolean).join(" ");
-  if (deco) attrs.push(`text-decoration="${deco}"`);
-  if (run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color)) attrs.push(`fill="${svgEscape(run4.color)}"`);
-  if (run4.font === "mono") attrs.push(`font-family="${svgEscape(mono)}"`);
-  return attrs.length > 0 ? `<tspan ${attrs.join(" ")}>${svgEscape(run4.text)}</tspan>` : svgEscape(run4.text);
-}
-function textSvg(op, opts) {
-  const box4 = op.box;
-  const rect = (paint2) => `<rect x="${round27(box4.x)}" y="${round27(box4.y)}" width="${round27(box4.w)}" height="${round27(box4.h)}" fill="${paint2}"/>`;
-  const lead = op.fills.map((fill2) => {
-    if (fill2.kind === "color") return rect(svgEscape(fill2.color));
-    const g2 = gradient(fill2);
-    return `${g2.defs}${rect(g2.paint)}`;
-  }).join("");
-  const t = op.text;
-  if (!t) return lead;
-  const { anchor, x } = anchorOf2(t.align, t.inner.x, t.inner.w);
-  const baseline = firstBaseline(t.valign, t.inner.y, t.inner.h, t.size, t.lines.length, t.lineHeight);
-  let out = `<text x="${x}" y="${baseline}" font-family="${svgEscape(opts.family(t.font))}" font-size="${round27(t.size)}" fill="${svgEscape(t.ink)}" text-anchor="${anchor}"` + (t.weight > 0 ? ` font-weight="${round27(t.weight)}"` : "") + ">";
-  t.lines.forEach((runs2, i) => {
-    const dx = (t.indents[i] ?? 0) * t.size * AVERAGE_GLYPH_EM;
-    out += `<tspan x="${x}"${dx > 0 ? ` dx="${round27(dx)}"` : ""}${i > 0 ? ` dy="${round27(t.size * t.lineHeight)}"` : ""}>`;
-    for (const run4 of runs2) out += runSpan(run4, opts.mono);
-    out += "</tspan>";
-  });
-  out += "</text>";
-  const clip4 = `<svg x="${round27(box4.x)}" y="${round27(box4.y)}" width="${round27(box4.w)}" height="${round27(box4.h)}" viewBox="${round27(box4.x)} ${round27(box4.y)} ${round27(box4.w)} ${round27(box4.h)}" overflow="hidden">${out}</svg>`;
-  return `${lead}${clip4}`;
-}
-function wordsSvg(op, words4, opts) {
-  const layout2 = words4.layout;
-  if (!layout2?.lines.length) return "";
-  const m2 = layout2.measure;
-  const box4 = op.box;
-  const border = op.op === "shape" && op.stroke?.align === "inside" ? Math.min(op.stroke.width, box4.w / 2, box4.h / 2) : 0;
-  let inner = { x: box4.x + border, y: box4.y + border, w: Math.max(0, box4.w - border * 2), h: Math.max(0, box4.h - border * 2) };
-  let shape = op.op === "shape" && op.shape.kind === "ellipse" ? { kind: "ellipse" } : { kind: "rect", radius: op.op === "shape" && op.shape.kind === "rect" ? Math.max(0, op.shape.radius - border) : 0 };
-  if (op.op === "shape" && op.shape.kind !== "path" && op.stroke && (op.stroke.sides || op.stroke.align === "center" || op.stroke.align === "outside")) {
-    ({ box: inner, shape } = paddingArea(box4, op.shape, op.stroke));
-  }
-  const features = [
-    ...words4.spec.ligatures === false || m2.tracking !== 0 ? ['"liga" 0', '"clig" 0'] : [],
-    ...words4.spec.alternates ? ['"salt" 1'] : []
-  ];
-  const style = `white-space:pre${features.length ? `;font-feature-settings:${features.join(", ")}` : ""}`;
-  let text14 = `<text font-size="${round27(m2.size)}" style="${svgEscape(style)}"${m2.tracking ? ` letter-spacing="${round27(m2.tracking)}"` : ""}>`;
-  let shapes2 = "", live2 = false;
-  const ramp = words4.paint && words4.block ? wordsGradient(words4.paint, words4.block) : null;
-  const inkPaint = (ink) => ramp ? ` fill="${ramp.paint}"` : colorPaint("fill", ink, ink === words4.ink ? words4.inkOpacity : void 0);
-  const edge = words4.stroke;
-  const edgeAttrs = edge ? `${colorPaint("stroke", edge.color, edge.opacity)} stroke-width="${round27(edge.outside ? edge.width * 2 : edge.width)}"` : "";
-  layout2.lines.forEach((line2, li) => {
-    line2.runs.forEach((run4, ri) => {
-      const outline3 = words4.outlines?.[li]?.[ri];
-      if (run4.text.trim()) opts.textReport?.add({ asked: run4.face.family, drawn: run4.face.family, how: outline3 != null ? "outlined" : "live" });
-      if (outline3 !== void 0 && outline3 !== null) {
-        const ink2 = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
-        const underline = words4.underlines?.[li]?.[ri];
-        const under = (own5) => {
-          if (underline) for (const span of underline.spans) {
-            const paint2 = span.ink ?? ink2;
-            if (span.width > 0 && span.ink === void 0 === own5) shapes2 += `<rect x="${round27(box4.x + line2.x + run4.x + span.x)}" y="${round27(box4.y + line2.baseline + underline.y)}" width="${round27(span.width)}" height="${round27(underline.height)}"${inkPaint(paint2)}/>`;
-          }
-        };
-        under(true);
-        if (outline3 && (ramp || edge)) {
-          const d = svgEscape(translateTextPath(outline3, round27(box4.x + line2.x + run4.x), round27(box4.y + line2.baseline)));
-          if (edge?.outside) shapes2 += `<path d="${d}" fill="none"${edgeAttrs}/><path d="${d}"${inkPaint(ink2)}/>`;
-          else shapes2 += `<path d="${d}"${inkPaint(ink2)}${edgeAttrs}/>`;
-        } else if (outline3) {
-          shapes2 += `<path transform="translate(${round27(box4.x + line2.x + run4.x)} ${round27(box4.y + line2.baseline)})" d="${svgEscape(outline3)}"${colorPaint("fill", ink2, ink2 === words4.ink ? words4.inkOpacity : void 0)}/>`;
-        }
-        const strike = words4.strikes?.[li]?.[ri];
-        if (strike && strike.width > 0) shapes2 += `<rect x="${round27(box4.x + line2.x + run4.x)}" y="${round27(box4.y + line2.baseline + strike.y)}" width="${round27(strike.width)}" height="${round27(strike.height)}"${inkPaint(ink2)}/>`;
-        under(false);
-        return;
-      }
-      if (!run4.text) return;
-      live2 = true;
-      const deco = [run4.underline ? "underline" : "", run4.strike ? "line-through" : ""].filter(Boolean).join(" ");
-      const ink = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
-      const shiftY = run4.shift === "sup" ? -0.35 * m2.size : run4.shift === "sub" ? 0.2 * m2.size : 0;
-      const runFontSize = run4.scale !== void 0 ? ` font-size="${round27(m2.size * run4.scale)}"` : "";
-      text14 += `<tspan x="${round27(box4.x + line2.x + run4.x)}" y="${round27(box4.y + line2.baseline + shiftY)}"${runFontSize} font-family="${svgEscape(run4.face.family)}" font-weight="${run4.face.weight}"${run4.face.italic ? ' font-style="italic"' : ""}${inkPaint(ink)}${edgeAttrs}${edge?.outside ? ' paint-order="stroke"' : ""}${deco ? ` text-decoration="${deco}"` : ""}>${svgEscape(run4.text)}</tspan>`;
-    });
-  });
-  text14 = (ramp ? ramp.defs : "") + shapes2 + (live2 ? `${text14}</text>` : "");
-  const defs = [];
-  const shadow = op.shadow?.target === "text" ? op.shadow : void 0;
-  if (shadow) {
-    const reach2 = 3 * (shadow.blur / 2) + Math.max(Math.abs(shadow.dx), Math.abs(shadow.dy)) + 2;
-    const filter = `<filter filterUnits="userSpaceOnUse" x="${round27(box4.x - reach2)}" y="${round27(box4.y - reach2)}" width="${round27(box4.w + reach2 * 2)}" height="${round27(box4.h + reach2 * 2)}" color-interpolation-filters="sRGB"><feDropShadow dx="${round27(shadow.dx)}" dy="${round27(shadow.dy)}" stdDeviation="${round27(shadow.blur / 2)}"${colorPaint("flood", shadow.color, shadow.opacity)}/></filter>`;
-    const id5 = `ts${contentId(filter)}`;
-    defs.push(filter.replace("<filter ", `<filter id="${id5}" `));
-    text14 = `<g filter="url(#${id5})">${text14}</g>`;
-  }
-  const clip4 = `<clipPath clipPathUnits="userSpaceOnUse">${outlineSvg(shape, inner, 'fill="#000000"')}</clipPath>`;
-  const clipId = `tc${contentId(clip4)}`;
-  defs.push(clip4.replace("<clipPath ", `<clipPath id="${clipId}" `));
-  return `<defs>${defs.join("")}</defs><g clip-path="url(#${clipId})">${text14}</g>`;
-}
-function areaClip(area2, inner) {
-  const clip4 = `<clipPath clipPathUnits="userSpaceOnUse">${outlineSvg(area2.shape, area2.box, 'fill="#000000"')}</clipPath>`;
-  const id5 = `pc${contentId(clip4)}`;
-  return `<defs>${clip4.replace("<clipPath ", `<clipPath id="${id5}" `)}</defs><g clip-path="url(#${id5})">${inner}</g>`;
-}
-function pictureSvg(op, picture, opts) {
-  const href = opts.assetHref(picture.ref);
-  if (!href) return opts.missingImage?.({ id: op.id, box: picture.area, opacity: 100, op: "image", ref: picture.ref, fit: picture.fit, label: picture.label }) ?? "";
-  let image;
-  if (picture.tile) {
-    if (!picture.natural) return "";
-    const t = pictureTile(picture, picture.natural), a = picture.area;
-    const pattern = `<pattern patternUnits="userSpaceOnUse" x="${round27(t.rect.x)}" y="${round27(t.rect.y)}" width="${round27(t.repeatX ? t.rect.w : Math.max(t.rect.w, a.w))}" height="${round27(t.repeatY ? t.rect.h : Math.max(t.rect.h, a.h))}"><image x="0" y="0" width="${round27(t.rect.w)}" height="${round27(t.rect.h)}" href="${svgEscape(href)}" preserveAspectRatio="none"/></pattern>`;
-    const id5 = `pt${contentId(pattern)}`;
-    image = `<defs>${pattern.replace("<pattern ", `<pattern id="${id5}" `)}</defs><rect x="${round27(a.x)}" y="${round27(a.y)}" width="${round27(a.w)}" height="${round27(a.h)}" fill="url(#${id5})"/>`;
-  } else if (picture.natural) {
-    const r5 = pictureRect(picture, picture.natural);
-    image = `<image x="${round27(r5.x)}" y="${round27(r5.y)}" width="${round27(r5.w)}" height="${round27(r5.h)}" href="${svgEscape(href)}" preserveAspectRatio="none"/>`;
-  } else {
-    const a = picture.area, z = picture.zoom;
-    const ox = a.x + a.w * picture.x / 100, oy = a.y + a.h * picture.y / 100;
-    const at2 = (p) => p < 25 ? "Min" : p > 75 ? "Max" : "Mid";
-    const ratio = picture.fit === "fill" ? "none" : `x${at2(picture.x)}Y${at2(picture.y)} ${picture.fit === "cover" ? "slice" : "meet"}`;
-    image = `<image x="${round27(ox + (a.x - ox) * z)}" y="${round27(oy + (a.y - oy) * z)}" width="${round27(a.w * z)}" height="${round27(a.h * z)}" href="${svgEscape(href)}" preserveAspectRatio="${ratio}"/>`;
-  }
-  const square = picture.element.shape.kind === "rect" && picture.element.shape.radius === 0;
-  const own5 = picture.clip && square && picture.zoom >= 1 ? image : areaClip(picture.element, image);
-  return picture.clip ? areaClip(picture.clip, own5) : own5;
-}
-function designDrawOpBody(op, opts) {
-  const words4 = op.words ? wordsSvg(op, op.words, opts) : "";
-  const picture = op.picture ? pictureSvg(op, op.picture, opts) : "";
-  if (op.op === "image") return imageSvg(op, opts) + picture + words4;
-  if (op.op === "text") return textSvg(op, opts) + picture + words4;
-  return shapeSvg(op, opts) + picture + words4;
-}
-function designDrawOpSvg(op, opts) {
-  return wrapOp(op, designDrawOpBody(op, opts));
-}
-function designDrawSvg(page3, opts) {
-  const body = [page3.frame ? designDrawOpSvg(page3.frame, opts) : `<rect x="0" y="0" width="${round27(page3.width)}" height="${round27(page3.height)}" fill="${page3.background ? svgEscape(page3.background) : "#ffffff"}"/>`];
-  const rows3 = page3.ops.map((op) => designDrawOpSvg(op, opts)).join("");
-  body.push(page3.clip && rows3 ? areaClip(page3.clip, rows3) : rows3);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${round27(page3.width)}" height="${round27(page3.height)}" viewBox="0 0 ${round27(page3.width)} ${round27(page3.height)}" role="img" aria-label="${svgEscape(opts.title ?? "")}">${body.join("")}</svg>`;
-}
-var FARTHEST_CORNER;
-var init_design_draw_svg = __esm({
-  "engine/src/design-draw-svg.ts"() {
-    "use strict";
-    init_deck_compile();
-    init_design_draw();
-    init_path();
-    init_text_spacing();
-    init_design_stroke();
-    FARTHEST_CORNER = Math.round(Math.SQRT1_2 * 1e7) / 1e7;
-  }
-});
-
 // engine/src/frame-preview-svg.ts
 function hatchedBox(box4, flat) {
-  const rect = `<rect x="${round27(box4.x)}" y="${round27(box4.y)}" width="${round27(box4.w)}" height="${round27(box4.h)}" fill="${MUTED_FILL}" stroke="${MUTED_INK}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  const rect = `<rect x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}" fill="${MUTED_FILL}" stroke="${MUTED_INK}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
   if (flat || box4.w <= 0 || box4.h <= 0) return rect;
   const x0 = box4.x;
   const y0 = box4.y;
@@ -156888,13 +159136,13 @@ function emptySlot(row) {
 function drawMuted(box4, label6, ctx) {
   let out = hatchedBox(box4, ctx.thumbScale !== void 0);
   if (ctx.thumbScale !== void 0 || label6.trim() === "") return out;
-  const size = Math.max(10, Math.min(18, round27(box4.h / 4)));
+  const size = Math.max(10, Math.min(18, round26(box4.h / 4)));
   const lines = wrapByAverageWidth(label6, size, box4.w);
-  const x = round27(box4.x + box4.w / 2);
+  const x = round26(box4.x + box4.w / 2);
   const baseline = firstBaseline("middle", box4.y, box4.h, size, lines.length, ESTIMATE_LINE_HEIGHT);
   out += `<text x="${x}" y="${baseline}" font-family="${svgEscape(ctx.family)}" font-size="${size}" fill="${LABEL_INK}" text-anchor="middle">`;
   lines.forEach((line2, i) => {
-    out += `<tspan x="${x}"${i > 0 ? ` dy="${round27(size * ESTIMATE_LINE_HEIGHT)}"` : ""}>${svgEscape(line2)}</tspan>`;
+    out += `<tspan x="${x}"${i > 0 ? ` dy="${round26(size * ESTIMATE_LINE_HEIGHT)}"` : ""}>${svgEscape(line2)}</tspan>`;
   });
   return `${out}</text>`;
 }
@@ -156970,7 +159218,7 @@ function framePreviewSvg(frame, opts) {
   const body = [];
   const ground = head2 ? rowStr2(head2, "bg") : "";
   body.push(
-    `<rect x="0" y="0" width="${round27(frame.width)}" height="${round27(frame.height)}" fill="${ground ? svgEscape(ground) : "#ffffff"}"/>`
+    `<rect x="0" y="0" width="${round26(frame.width)}" height="${round26(frame.height)}" fill="${ground ? svgEscape(ground) : "#ffffff"}"/>`
   );
   for (const row of frame.layers) {
     if (rowStr2(row, "kind") === "frame") continue;
@@ -156979,7 +159227,7 @@ function framePreviewSvg(frame, opts) {
     if (isPlaceholder ? !showPlaceholders : !showEmptySlots && emptySlot(row)) continue;
     body.push(drawRow(row, offset, isPlaceholder, ctx));
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${round27(frame.width)}" height="${round27(frame.height)}" viewBox="0 0 ${round27(frame.width)} ${round27(frame.height)}" role="img" aria-label="${svgEscape(frame.name)}">${body.join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${round26(frame.width)}" height="${round26(frame.height)}" viewBox="0 0 ${round26(frame.width)} ${round26(frame.height)}" role="img" aria-label="${svgEscape(frame.name)}">${body.join("")}</svg>`;
 }
 var THUMBNAIL_LONG_EDGE, GLYPH_RUN_MAX_HEIGHT, GLYPH_RUN_MIN_CONTOURS, GLYPH_MAX_ASPECT, GLYPH_BAR_HEIGHT, GLYPH_BAR_OPACITY, MUTED_FILL, MUTED_INK, LABEL_INK, DEFAULT_FAMILY, DEFAULT_MONO, HATCH_STEP;
 var init_frame_preview_svg = __esm({
@@ -157095,26 +159343,26 @@ function closestIds(master, id5) {
     return { id: a.id, score: distance2(id5.toLowerCase(), a.id) - shared * 3 };
   }).sort((a, b) => a.score - b.score || a.id.localeCompare(b.id)).slice(0, 4).map((a) => a.id);
 }
-function archetypeIsDark(archetype, resolve8) {
+function archetypeIsDark(archetype, resolve9) {
   if (typeof archetype.background?.dark === "boolean") return archetype.background.dark;
-  const bg = archetype.background?.hex ?? (archetype.background?.tokenPath ? resolve8(archetype.background.tokenPath) : void 0);
+  const bg = archetype.background?.hex ?? (archetype.background?.tokenPath ? resolve9(archetype.background.tokenPath) : void 0);
   return typeof bg === "string" && bg ? bgIsDark(bg) : false;
 }
-function drawsOnDark(archetype, resolve8) {
+function drawsOnDark(archetype, resolve9) {
   const hex4 = archetype.background?.hex;
   const path = archetype.background?.tokenPath;
-  const bg = typeof hex4 === "string" && hex4 ? hex4 : path ? resolve8(path) : void 0;
+  const bg = typeof hex4 === "string" && hex4 ? hex4 : path ? resolve9(path) : void 0;
   return typeof bg === "string" && !!bg && bgIsDark(bg);
 }
-function inkReadsOnGround(archetype, resolve8) {
+function inkReadsOnGround(archetype, resolve9) {
   const bgHex = archetype.background?.hex;
   const bgPath = archetype.background?.tokenPath;
-  const bg = typeof bgHex === "string" && bgHex ? bgHex : bgPath ? resolve8(bgPath) : void 0;
+  const bg = typeof bgHex === "string" && bgHex ? bgHex : bgPath ? resolve9(bgPath) : void 0;
   if (typeof bg !== "string" || !bg) return false;
   for (const ph of archetypePlaceholders(archetype)) {
     if (ph.kind === "image") continue;
     const style = ph.style;
-    const ink = style?.fg ? style.fg : style?.fgTokenPath ? resolve8(style.fgTokenPath) : void 0;
+    const ink = style?.fg ? style.fg : style?.fgTokenPath ? resolve9(style.fgTokenPath) : void 0;
     if (typeof ink !== "string" || !ink) continue;
     const ratio = contrastRatio(ink, bg);
     if (!Number.isFinite(ratio) || ratio < 3) return false;
@@ -157338,11 +159586,11 @@ function designTextOfInventory(paragraphs2, rowWeight, emphasis = { mode: "bold"
   const carryColour = emphasis.mode === "keep" || mapped.length > 0;
   return { text: designTextOf(paras, { carryColour, masterSetsType: true, rowWeight }).text, mapped };
 }
-function resolveLogosFromTokens(resolve8, tokens3) {
+function resolveLogosFromTokens(resolve9, tokens3) {
   const read = (variant) => {
     const path = `asset.logo.${variant}`;
     let v = tokens3 ? tokens3.resolve(`{${path}}`) : void 0;
-    if (typeof v !== "string" || !v.trim() || v.includes("{")) v = resolve8(path);
+    if (typeof v !== "string" || !v.trim() || v.includes("{")) v = resolve9(path);
     return typeof v === "string" && v.trim() && !v.includes("{") ? v.trim() : void 0;
   };
   const pick = (dark, mono) => {
@@ -157397,8 +159645,8 @@ function composeDesignSlides(spec, ctx) {
   }
   const tokenSet = ctx.tokens ?? null;
   const themeNames = surfaceAuto ? themesAt(raw.themes, "/themes") : void 0;
-  const resolve8 = surfaceAuto && tokenSet ? tokenSetResolver(tokenSet, ctx.resolveToken) : ctx.resolveToken ?? (() => void 0);
-  const resolvedLogos = ctx.logos ?? resolveLogosFromTokens(resolve8, tokenSet);
+  const resolve9 = surfaceAuto && tokenSet ? tokenSetResolver(tokenSet, ctx.resolveToken) : ctx.resolveToken ?? (() => void 0);
+  const resolvedLogos = ctx.logos ?? resolveLogosFromTokens(resolve9, tokenSet);
   const effectiveCtx = resolvedLogos && !ctx.logos ? { ...ctx, logos: resolvedLogos } : ctx;
   const lowering = surfaceAuto && tokenSet ? { tokens: tokenSet, ...themeNames ? { themes: themeNames } : {} } : {};
   const followsTheme = surfaceAuto && !!tokenSet;
@@ -157436,7 +159684,7 @@ function composeDesignSlides(spec, ctx) {
     const colors = { ...ctx.themeColors?.colors ?? {} };
     if (!ctx.themeColors) {
       for (const path of masterTokenPaths(master).keys()) {
-        const hex4 = resolve8(path);
+        const hex4 = resolve9(path);
         if (typeof hex4 === "string" && hex4) colors[path] = hex4;
       }
     }
@@ -157448,7 +159696,7 @@ function composeDesignSlides(spec, ctx) {
       return null;
     }
     const themed = themedColors(source, choice3.theme);
-    themedDark = { master: themed.master, resolve: (path) => themed.colors[path] ?? resolve8(path) };
+    themedDark = { master: themed.master, resolve: (path) => themed.colors[path] ?? resolve9(path) };
     return themedDark;
   };
   raw.slides.forEach((slideValue, index2) => {
@@ -157490,8 +159738,8 @@ function composeDesignSlides(spec, ctx) {
     if (!archetype) {
       throw new Error(`${p}/archetype: master ${master.id} has no archetype "${requested}"; the closest are ${closestIds(master, requested).join(", ")} (or a flow-cards-N-C / flow-columns-N-C layout).`);
     }
-    let slideResolve = resolve8;
-    if (ground === "dark" && !archetypeIsDark(archetype, resolve8) && !(followsTheme && drawsOnDark(archetype, resolve8) && inkReadsOnGround(archetype, resolve8))) {
+    let slideResolve = resolve9;
+    if (ground === "dark" && !archetypeIsDark(archetype, resolve9) && !(followsTheme && drawsOnDark(archetype, resolve9) && inkReadsOnGround(archetype, resolve9))) {
       const twin = darkVariantOf(expanded, archetype.id);
       const themed = twin ? null : darkThemed();
       const drawn3 = themed ? findArchetype(withSlideLayoutComponents(themed.master, ids3), requested) : void 0;
@@ -157509,9 +159757,9 @@ function composeDesignSlides(spec, ctx) {
       } else {
         notes.push({ path: `${p}/archetype`, code: "compose.dark.none", message: `Archetype "${archetype.id}" has no dark twin and the design system's Dark theme does not give it a dark ground, so slide ${index2 + 1} keeps its own light ground.` });
       }
-    } else if (groundAsked === "light" && archetypeIsDark(archetype, resolve8)) {
+    } else if (groundAsked === "light" && archetypeIsDark(archetype, resolve9)) {
       const light = archetype.variantOf ? findArchetype(expanded, archetype.variantOf) : void 0;
-      if (light && !archetypeIsDark(light, resolve8)) {
+      if (light && !archetypeIsDark(light, resolve9)) {
         archetype = light;
       } else {
         notes.push({ path: `${p}/ground`, code: "compose.ground.ignored", message: `Archetype "${archetype.id}" is dark by design and has no light version, so slide ${index2 + 1} keeps its dark ground; ground "light" changed nothing.` });
@@ -157539,7 +159787,7 @@ function composeDesignSlides(spec, ctx) {
     const frame = seeded.frame;
     const origin = { x: Math.round(Number(frame.x)), y: Math.round(Number(frame.y)) };
     const unreadableLogo = photoMark ? photoLogoCheck(seeded.layers, origin, index2, p, effectiveCtx, notes) : null;
-    if (follow2 && slideResolve === resolve8) followTheme(follow2, archetype, frame, seeded.layers);
+    if (follow2 && slideResolve === resolve9) followTheme(follow2, archetype, frame, seeded.layers);
     const slotRows2 = /* @__PURE__ */ new Map();
     for (const row of seeded.layers) {
       const key2 = row.furniture ? null : seededKey(row, frameId);
@@ -159201,11 +161449,11 @@ function extraRows(id5, pieces, ctx, dark) {
   }
   return out;
 }
-function isRecord5(value2) {
+function isRecord6(value2) {
   return typeof value2 === "object" && value2 !== null && !Array.isArray(value2);
 }
 function readerOf(census, source, view) {
-  if (!isRecord5(census) || !isRecord5(source) || !Array.isArray(source.slides) || !Array.isArray(census.layouts) || !Array.isArray(census.objects)) return () => void 0;
+  if (!isRecord6(census) || !isRecord6(source) || !Array.isArray(source.slides) || !Array.isArray(census.layouts) || !Array.isArray(census.objects)) return () => void 0;
   const deck = source;
   const cen = census;
   const byId = new Map(deck.slides.map((s) => [s.id, s]));
@@ -162349,8 +164597,8 @@ var init_compare3 = __esm({
 });
 
 // engine/src/production/motion.ts
-function motionProductionChecks(contract2, facts2) {
-  const m2 = contract2.motion, f = facts2.motion ?? {};
+function motionProductionChecks(contract3, facts2) {
+  const m2 = contract3.motion, f = facts2.motion ?? {};
   const check2 = (id5, actual, expected, tolerance = 0, operator) => {
     const measured = typeof actual === "boolean" ? String(actual) : actual === null ? "non-finite" : actual;
     const want = typeof expected === "boolean" ? String(expected) : expected;
@@ -162387,12 +164635,12 @@ function motionProductionChecks(contract2, facts2) {
   }
   return checks;
 }
-function compareProductionMotion(reference3, candidate, contract2, signal) {
-  const p = contract2.motion.comparison;
+function compareProductionMotion(reference3, candidate, contract3, signal) {
+  const p = contract3.motion.comparison;
   if (!p) return [];
   return p.times.flatMap((time2, index2) => {
     const a = reference3?.motion?.samples?.filter((s) => s.time === time2), b = candidate.motion?.samples?.filter((s) => s.time === time2);
-    const valid2 = (samples) => samples?.length === 1 && Math.abs(samples[0].timestamp - time2) <= contract2.motion.timestampTolerance ? samples[0].pixels : void 0;
+    const valid2 = (samples) => samples?.length === 1 && Math.abs(samples[0].timestamp - time2) <= contract3.motion.timestampTolerance ? samples[0].pixels : void 0;
     return compareProductionPixels(valid2(a), valid2(b), p, signal).map((check2) => ({
       ...check2,
       id: `sample.${index2}.${check2.id}`,
@@ -162410,7 +164658,7 @@ var init_motion = __esm({
 });
 
 // engine/src/production/report.ts
-function evaluateProductionFacts(contract2, facts2) {
+function evaluateProductionFacts(contract3, facts2) {
   const checks = [];
   const add4 = (id5, actual, expected, method, location4 = "artifact") => {
     const pass = actual === void 0 ? void 0 : typeof actual === "number" && typeof expected === "number" ? Number.isFinite(actual) && Math.abs(actual - expected) <= Number.EPSILON * 8 * Math.max(1, Math.abs(expected)) : actual === expected;
@@ -162425,17 +164673,17 @@ function evaluateProductionFacts(contract2, facts2) {
       expected: typeof expected === "boolean" ? String(expected) : expected
     });
   };
-  add4("format", facts2.format, contract2.format, "artifact-parser");
-  add4("readability", facts2.readable, true, contract2.profile === "lolly/production-motion-v1" ? "decoded-media" : "artifact-parser");
-  add4("width", facts2.width, contract2.width, "artifact-parser");
-  add4("height", facts2.height, contract2.height, "artifact-parser");
-  if (contract2.profile === "lolly/production-still-v1") {
-    add4("pages", facts2.pages, contract2.pages, "artifact-parser");
-    if (contract2.alpha !== "any") add4("alpha", facts2.opaque, contract2.alpha === "opaque", "decoded-pixels");
-  } else checks.push(...motionProductionChecks(contract2, facts2));
-  if (contract2.sourceSha256) add4("source", facts2.sourceSha256, contract2.sourceSha256, "resolved-structure");
-  if (contract2.contextSha256) add4("context", facts2.contextSha256, contract2.contextSha256, "resolved-structure");
-  for (const r5 of contract2.requirements) {
+  add4("format", facts2.format, contract3.format, "artifact-parser");
+  add4("readability", facts2.readable, true, contract3.profile === "lolly/production-motion-v1" ? "decoded-media" : "artifact-parser");
+  add4("width", facts2.width, contract3.width, "artifact-parser");
+  add4("height", facts2.height, contract3.height, "artifact-parser");
+  if (contract3.profile === "lolly/production-still-v1") {
+    add4("pages", facts2.pages, contract3.pages, "artifact-parser");
+    if (contract3.alpha !== "any") add4("alpha", facts2.opaque, contract3.alpha === "opaque", "decoded-pixels");
+  } else checks.push(...motionProductionChecks(contract3, facts2));
+  if (contract3.sourceSha256) add4("source", facts2.sourceSha256, contract3.sourceSha256, "resolved-structure");
+  if (contract3.contextSha256) add4("context", facts2.contextSha256, contract3.contextSha256, "resolved-structure");
+  for (const r5 of contract3.requirements) {
     const map = r5.kind === "text" ? facts2.text : r5.kind === "link" ? facts2.links : r5.kind === "node" ? facts2.nodes : r5.kind === "input" ? facts2.inputs : facts2.resources;
     const value2 = map && Object.hasOwn(map, r5.location) ? map[r5.location] : void 0;
     add4(`requirement.${r5.id}`, value2, r5.expected, r5.kind === "resource" ? "resolved-resource" : r5.kind === "input" ? "resolved-structure" : "artifact-parser", r5.location);
@@ -162443,13 +164691,13 @@ function evaluateProductionFacts(contract2, facts2) {
   return checks;
 }
 async function inspectProduction(bytes2, input, collect4, options2 = {}) {
-  const contract2 = parseProductionSpec(input), { signal } = options2;
+  const contract3 = parseProductionSpec(input), { signal } = options2;
   signal?.throwIfAborted();
   const bounded3 = bytes2.length <= 32 * 1024 * 1024;
   let facts2 = { limitations: ["artifact-byte-budget-exceeded"] };
   if (bounded3) {
     try {
-      facts2 = await collect4(bytes2, contract2, signal);
+      facts2 = await collect4(bytes2, contract3, signal);
     } catch {
       signal?.throwIfAborted();
       facts2 = { limitations: ["collector-failed"] };
@@ -162457,26 +164705,26 @@ async function inspectProduction(bytes2, input, collect4, options2 = {}) {
   }
   signal?.throwIfAborted();
   facts2 = { ...facts2, ...options2.resolved };
-  const checks = evaluateProductionFacts(contract2, facts2);
+  const checks = evaluateProductionFacts(contract3, facts2);
   const limitations = [...facts2.limitations, "measurements-do-not-grant-delivery-authority"];
-  const comparison = contract2.profile === "lolly/production-motion-v1" ? contract2.motion.comparison : contract2.comparison;
+  const comparison = contract3.profile === "lolly/production-motion-v1" ? contract3.motion.comparison : contract3.comparison;
   if (comparison) {
     let reference3;
     if (options2.reference && options2.reference.length <= 32 * 1024 * 1024 && await sha256Hex(options2.reference) === comparison.referenceSha256) {
       try {
-        reference3 = await collect4(options2.reference, contract2, signal);
+        reference3 = await collect4(options2.reference, contract3, signal);
       } catch {
         signal?.throwIfAborted();
         limitations.push("reference-collector-failed");
       }
     } else limitations.push("reference-missing-or-digest-mismatch");
-    checks.push(...contract2.profile === "lolly/production-motion-v1" ? compareProductionMotion(reference3, facts2, contract2, signal) : compareProductionPixels(reference3?.pixels, facts2.pixels, comparison, signal));
+    checks.push(...contract3.profile === "lolly/production-motion-v1" ? compareProductionMotion(reference3, facts2, contract3, signal) : compareProductionPixels(reference3?.pixels, facts2.pixels, comparison, signal));
   }
   const body = {
-    profile: contract2.profile,
+    profile: contract3.profile,
     detector: "lolly-production/1",
     artifactSha256: await sha256Hex(bytes2),
-    contractSha256: await productionDigest(contract2),
+    contractSha256: await productionDigest(contract3),
     sourceSha256: facts2.sourceSha256 ?? null,
     contextSha256: facts2.contextSha256 ?? null,
     checks,
@@ -162486,18 +164734,18 @@ async function inspectProduction(bytes2, input, collect4, options2 = {}) {
   return { ...body, reportSha256: await productionDigest(body) };
 }
 async function productionProblems(report4, bytes2, input) {
-  const contract2 = parseProductionSpec(input), problems = [];
-  if (!report4 || report4.profile !== contract2.profile || report4.detector !== "lolly-production/1") return ["unsupported-production-report"];
+  const contract3 = parseProductionSpec(input), problems = [];
+  if (!report4 || report4.profile !== contract3.profile || report4.detector !== "lolly-production/1") return ["unsupported-production-report"];
   const { reportSha256, ...body } = report4;
   if (await productionDigest(body) !== reportSha256) problems.push("report-digest-mismatch");
   if (report4.artifactSha256 !== await sha256Hex(bytes2)) problems.push("artifact-digest-mismatch");
-  if (report4.contractSha256 !== await productionDigest(contract2)) problems.push("contract-digest-mismatch");
-  const expected = evaluateProductionFacts(contract2, { limitations: [] });
-  if (contract2.profile === "lolly/production-motion-v1") expected.push(...compareProductionMotion(void 0, { limitations: [] }, contract2));
-  else if (contract2.comparison) expected.push(...compareProductionPixels(void 0, void 0, contract2.comparison));
+  if (report4.contractSha256 !== await productionDigest(contract3)) problems.push("contract-digest-mismatch");
+  const expected = evaluateProductionFacts(contract3, { limitations: [] });
+  if (contract3.profile === "lolly/production-motion-v1") expected.push(...compareProductionMotion(void 0, { limitations: [] }, contract3));
+  else if (contract3.comparison) expected.push(...compareProductionPixels(void 0, void 0, contract3.comparison));
   if (!Array.isArray(report4.checks) || report4.checks.length !== expected.length) return [...problems, "check-coverage-incomplete"];
   if (report4.checks.some((c) => !c || typeof c.id !== "string")) return [...problems, "check-coverage-malformed"];
-  for (const [id5, wanted, observed] of [["source", contract2.sourceSha256, report4.sourceSha256], ["context", contract2.contextSha256, report4.contextSha256]]) {
+  for (const [id5, wanted, observed] of [["source", contract3.sourceSha256, report4.sourceSha256], ["context", contract3.contextSha256, report4.contextSha256]]) {
     if (wanted && (report4.checks.find((c) => c.id === id5)?.actual ?? null) !== observed) problems.push(`${id5}-observation-binding-mismatch`);
   }
   for (const check2 of expected) {
@@ -162507,10 +164755,10 @@ async function productionProblems(report4, bytes2, input) {
       const row = rows3[0];
       let expectedValue = check2.expected, comparison = check2.operator ?? "exact";
       if (check2.id === "appearance.whole") {
-        expectedValue = contract2.comparison.maxChangedFraction;
+        expectedValue = contract3.comparison.maxChangedFraction;
         comparison = "max";
       } else if (check2.id.startsWith("appearance.")) {
-        const region = contract2.comparison.regions.find((r5) => check2.id === `appearance.${r5.id}.ssim` || check2.id === `appearance.${r5.id}.ink`);
+        const region = contract3.comparison.regions.find((r5) => check2.id === `appearance.${r5.id}.ssim` || check2.id === `appearance.${r5.id}.ink`);
         comparison = check2.id.endsWith(".ssim") ? "min" : "max";
         expectedValue = comparison === "min" ? region.minSsim : region.maxInkDelta;
       }
@@ -162523,8 +164771,8 @@ async function productionProblems(report4, bytes2, input) {
   }
   return problems;
 }
-async function requireProduction(report4, bytes2, contract2) {
-  const problems = await productionProblems(report4, bytes2, contract2);
+async function requireProduction(report4, bytes2, contract3) {
+  const problems = await productionProblems(report4, bytes2, contract3);
   if (problems.length) throw new ProductionVerificationError(report4, problems);
 }
 var ProductionVerificationError;
@@ -162594,12 +164842,12 @@ async function runProductionRepairs(inputs, policy, operations, signal) {
     current = await applyProductionPatch(current, result.report, patch, policy);
   }
 }
-async function acceptProduction(report4, bytes2, contract2, authority, exceptions = [], authorize) {
+async function acceptProduction(report4, bytes2, contract3, authority, exceptions = [], authorize) {
   const { reportSha256, ...body } = report4;
   if (reportSha256 !== await productionDigest(body) || !report4.checks.length) throw new Error("Acceptance requires an intact report.");
   if (authority.kind === "work-approval" && (!authorize || !await authorize(authority, report4))) throw new Error("A governed decision requires an authorized Work approval.");
   if (!["local-person", "work-approval"].includes(authority.kind) || !authority.id.trim() || !authority.decisionRef.trim()) throw new Error("Acceptance requires an identified authority and decision.");
-  const problems = await productionProblems(report4, bytes2, contract2);
+  const problems = await productionProblems(report4, bytes2, contract3);
   if (problems.some((p) => !report4.checks.some((c) => p === `${c.id}:${c.state}`))) throw new Error("Acceptance requires current complete coverage.");
   const pending6 = report4.checks.filter((c) => c.state !== "pass");
   if (exceptions.length !== pending6.length || new Set(exceptions.map((e) => e.findingId)).size !== exceptions.length) throw new Error("Acceptance exception coverage does not match.");
@@ -162627,9 +164875,9 @@ async function proposeProductionPatch(inputs, report4, plan) {
   }
   return null;
 }
-async function verifyProductionAcceptance(record67, report4, bytes2, contract2) {
+async function verifyProductionAcceptance(record67, report4, bytes2, contract3) {
   if (record67.authority.kind !== "local-person") throw new Error("Governed decisions require the Work authority adapter.");
-  const expected = await acceptProduction(report4, bytes2, contract2, record67.authority, record67.exceptions);
+  const expected = await acceptProduction(report4, bytes2, contract3, record67.authority, record67.exceptions);
   if (productionJson(expected) !== productionJson(record67)) throw new Error("Acceptance is stale.");
 }
 var init_repair = __esm({
@@ -162654,11 +164902,11 @@ function productionSvgLength(value2) {
   const result = Number(m2[1]) * 10 ** Number(m2[2] ?? 0) * factors[(m2[3] ?? "px").toLowerCase()];
   return Number.isFinite(result) && result > 0 ? result : void 0;
 }
-async function collectProductionSvg(bytes2, contract2, parse2) {
+async function collectProductionSvg(bytes2, contract3, parse2) {
   if (bytes2.length > 2 * 1024 * 1024) return { limitations: ["svg-byte-budget-exceeded"] };
   const xml3 = new TextDecoder("utf-8", { fatal: true }).decode(bytes2);
   if (/<!DOCTYPE|<!ENTITY/i.test(xml3)) return { limitations: ["xml-declarations-unsupported"] };
-  const snapshot = await parse2(xml3, contract2.requirements.filter((r5) => r5.kind !== "resource" && r5.kind !== "input").map((r5) => r5.location));
+  const snapshot = await parse2(xml3, contract3.requirements.filter((r5) => r5.kind !== "resource" && r5.kind !== "input").map((r5) => r5.location));
   if (!snapshot.valid) return { readable: false, limitations: ["invalid-svg-root"] };
   const facts2 = {
     format: "svg",
@@ -162671,7 +164919,7 @@ async function collectProductionSvg(bytes2, contract2, parse2) {
     nodes: /* @__PURE__ */ Object.create(null),
     limitations: ["svg-text-is-structure-not-visibility", "svg-fonts-and-linked-resources-unobserved", "svg-pixels-unavailable"]
   };
-  for (const r5 of contract2.requirements) {
+  for (const r5 of contract3.requirements) {
     if (r5.kind === "resource" || r5.kind === "input") continue;
     const nodes = snapshot.nodes.filter((n8) => n8.id === r5.location);
     if (nodes.length > 1) {
@@ -162685,11 +164933,11 @@ async function collectProductionSvg(bytes2, contract2, parse2) {
   }
   return facts2;
 }
-async function productionInputFacts(model2, contract2) {
+async function productionInputFacts(model2, contract3) {
   const inputs = /* @__PURE__ */ Object.create(null);
   const snapshots = [];
   let size = 0;
-  for (const id5 of new Set(contract2.requirements.filter((r5) => r5.kind === "input").map((r5) => r5.location))) {
+  for (const id5 of new Set(contract3.requirements.filter((r5) => r5.kind === "input").map((r5) => r5.location))) {
     const matches3 = model2.filter((input) => input.id === id5);
     if (matches3.length !== 1 || matches3[0].value === void 0) continue;
     try {
@@ -164779,14 +167027,14 @@ function colourwayFontSlots(doc) {
   const sets = new Set(themeEntries(doc).filter((entry2) => groupOf(entry2) === axis.group).flatMap((entry2) => enabledSets(entry2)));
   return CANVAS_FONT_SLOTS.map(([slot]) => slot).filter((slot) => [...sets].some((set) => !!nodeAt(doc[set], `font.${slot}`)));
 }
-async function canvasFontVars(doc, resolve8) {
+async function canvasFontVars(doc, resolve9) {
   const slots = colourwayFontSlots(doc);
   const out = [];
   for (const [slot, cssVar, tail] of CANVAS_FONT_SLOTS) {
     if (!slots.includes(slot)) continue;
     let value2;
     try {
-      value2 = await resolve8(`{font.${slot}}`);
+      value2 = await resolve9(`{font.${slot}}`);
     } catch {
       value2 = void 0;
     }
@@ -167567,6 +169815,7 @@ __export(design_page_svg_exports, {
   designPageDrawing: () => designPageDrawing,
   designPageSvg: () => designPageSvg,
   designPagesPdf: () => designPagesPdf,
+  drawDesignPagesPdf: () => designPagesPdf,
   pictureMime: () => pictureMime
 });
 function designFrames(values) {
@@ -167604,10 +169853,26 @@ function oversize(op, dpi) {
   const cap = Math.max(256, Math.ceil(Math.max(picture.area.w, picture.area.h) * picture.zoom * Math.max(2, dpi / 96)));
   return Math.max(picture.natural.width, picture.natural.height) > cap * 1.15;
 }
+function readChartsMap(raw) {
+  if (!raw) return void 0;
+  if (typeof raw === "string" && raw.trim().startsWith("{")) {
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : void 0;
+    } catch {
+      return void 0;
+    }
+  }
+  if (typeof raw === "object" && !Array.isArray(raw)) {
+    return raw;
+  }
+  return void 0;
+}
 async function designPageDrawing(values, frameId, host, opts = {}) {
   const frames = designFrames(values);
   const frame = frameId === void 0 ? frames[0] : frames.find((f) => f.id === frameId);
   if (!frame) throw new Error(frameId === void 0 ? "This document has no frame to export as a page." : `There is no visible frame "${frameId}" in this document.`);
+  const charts = readChartsMap(values.charts);
   const page3 = compileDesignDraw(frame.rows, { width: frame.width, height: frame.height }, {
     effects: true,
     colors: "resolved",
@@ -167615,7 +169880,8 @@ async function designPageDrawing(values, frameId, host, opts = {}) {
     ...opts.at !== void 0 ? { at: opts.at } : {},
     ...Array.isArray(values.boxes) ? { timeline: values.boxes } : {},
     ...host.resolveColor ? { resolveColor: host.resolveColor } : {},
-    ...host.fonts ? { fonts: host.fonts } : {}
+    ...host.fonts ? { fonts: host.fonts } : {},
+    ...charts ? { charts } : {}
   });
   if (Array.isArray(values.boxes) && !page3.findings.some((finding4) => finding4.feature === "group-compositing")) {
     const group = values.boxes.find((row) => row && typeof row === "object" && row.kind === "group");
@@ -168343,7 +170609,7 @@ var init_token_mapping = __esm({
 // engine/src/brand-tiers.ts
 function parseMinSize(value2, pointer3, problems) {
   if (value2 === void 0) return void 0;
-  if (!isRecord6(value2)) {
+  if (!isRecord7(value2)) {
     problems.push({ pointer: pointer3, found: value2, message: `${pointer3} must be an object with positive px, pt, or mm values.` });
     return void 0;
   }
@@ -168385,7 +170651,7 @@ function brandTiersReading(value2) {
   for (let i = 0; i < value2.length; i++) {
     const entry2 = value2[i];
     const base = `/${i}`;
-    if (!isRecord6(entry2)) {
+    if (!isRecord7(entry2)) {
       problems.push({ pointer: base, found: entry2, message: `tiers[${i}] must be an object.` });
       continue;
     }
@@ -168414,8 +170680,8 @@ function brandTiersReading(value2) {
   return { state: "readable", tiers, problems: [] };
 }
 function brandTiersOf(doc) {
-  const ext = isRecord6(doc) && isRecord6(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
-  return brandTiersReading(isRecord6(ext) ? ext.tiers : void 0);
+  const ext = isRecord7(doc) && isRecord7(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
+  return brandTiersReading(isRecord7(ext) ? ext.tiers : void 0);
 }
 function presenceTiersFromRules(rules) {
   for (const rule of rules) {
@@ -168444,7 +170710,7 @@ function effectivePresenceTiers(doc, toolId = "logo-wall") {
   const reading = brandTiersOf(doc);
   return reading.state === "readable" && reading.tiers.length > 0 ? reading.tiers : null;
 }
-var MAX_BRAND_TIERS, PRESENCE_TABLE_NAME, isRecord6;
+var MAX_BRAND_TIERS, PRESENCE_TABLE_NAME, isRecord7;
 var init_brand_tiers = __esm({
   "engine/src/brand-tiers.ts"() {
     "use strict";
@@ -168453,7 +170719,7 @@ var init_brand_tiers = __esm({
     init_token_ext();
     MAX_BRAND_TIERS = 16;
     PRESENCE_TABLE_NAME = "presence";
-    isRecord6 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    isRecord7 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
   }
 });
 
@@ -168517,7 +170783,7 @@ function prepareRuleDrafts(input, options2 = {}) {
   const aliasChanges = [];
   const quoteChecks = [];
   const warnings2 = [];
-  const rawList = Array.isArray(input) ? input : isRecord7(input) && Array.isArray(input.rules) ? input.rules : null;
+  const rawList = Array.isArray(input) ? input : isRecord8(input) && Array.isArray(input.rules) ? input.rules : null;
   if (!rawList) {
     return {
       ok: false,
@@ -168543,7 +170809,7 @@ function prepareRuleDrafts(input, options2 = {}) {
   for (let i = 0; i < rawList.length; i++) {
     const raw = rawList[i];
     const basePointer = `/rules/${i}`;
-    if (!isRecord7(raw)) {
+    if (!isRecord8(raw)) {
       problems.push({ index: i, pointer: basePointer, code: "INVALID_RULE", message: `Candidate rule ${i} must be an object.` });
       continue;
     }
@@ -168558,11 +170824,11 @@ function prepareRuleDrafts(input, options2 = {}) {
     }
     seenIds.add(ruleId);
     const rawReview = raw.review;
-    if (rawReview !== void 0 && !isRecord7(rawReview)) {
+    if (rawReview !== void 0 && !isRecord8(rawReview)) {
       problems.push({ index: i, ruleId, pointer: `${basePointer}/review`, code: "INVALID_REVIEW", message: `Rule "${ruleId}" has an invalid review object.` });
       continue;
     }
-    const rawState = isRecord7(rawReview) ? rawReview.state : void 0;
+    const rawState = isRecord8(rawReview) ? rawReview.state : void 0;
     if (rawState === "approved") {
       problems.push({
         index: i,
@@ -168602,7 +170868,7 @@ function prepareRuleDrafts(input, options2 = {}) {
       continue;
     }
     const rawOrigin = raw.origin;
-    if (!isRecord7(rawOrigin)) {
+    if (!isRecord8(rawOrigin)) {
       problems.push({ index: i, ruleId, pointer: `${basePointer}/origin`, code: "MISSING_ORIGIN", message: `Rule "${ruleId}" must include an origin with reference and locator.` });
       continue;
     }
@@ -168620,7 +170886,7 @@ function prepareRuleDrafts(input, options2 = {}) {
       problems.push({ index: i, ruleId, pointer: `${basePointer}/origin/locator`, code: "MISSING_ORIGIN_LOCATOR", message: `Rule "${ruleId}" must include a page locator (1 to ${MAX_ORIGIN_TEXT_CHARS} characters).` });
       continue;
     }
-    const rawParams = isRecord7(raw.parameters) ? { ...raw.parameters } : {};
+    const rawParams = isRecord8(raw.parameters) ? { ...raw.parameters } : {};
     const topQuote = typeof raw.quote === "string" ? raw.quote : void 0;
     const paramQuote = typeof rawParams.quote === "string" ? rawParams.quote : void 0;
     const rawQuote = paramQuote ?? topQuote;
@@ -168706,9 +170972,9 @@ function prepareRuleDrafts(input, options2 = {}) {
 }
 function mergeDraftRulesIntoDoc(doc, drafts, fallbackLabel = "Design system") {
   const next2 = structuredClone(doc);
-  const extensions3 = isRecord7(next2.$extensions) ? { ...next2.$extensions } : {};
-  const lollyExt = isRecord7(extensions3[TOKEN_EXT]) ? { ...extensions3[TOKEN_EXT] } : {};
-  const existingSystem = isRecord7(lollyExt.brandSystem) ? structuredClone(lollyExt.brandSystem) : null;
+  const extensions3 = isRecord8(next2.$extensions) ? { ...next2.$extensions } : {};
+  const lollyExt = isRecord8(extensions3[TOKEN_EXT]) ? { ...extensions3[TOKEN_EXT] } : {};
+  const existingSystem = isRecord8(lollyExt.brandSystem) ? structuredClone(lollyExt.brandSystem) : null;
   const system = existingSystem && existingSystem.schemaVersion === 1 && Array.isArray(existingSystem.rules) ? existingSystem : {
     schemaVersion: 1,
     id: "brand-system",
@@ -168731,7 +170997,7 @@ function mergeDraftRulesIntoDoc(doc, drafts, fallbackLabel = "Design system") {
   next2.$extensions = extensions3;
   return next2;
 }
-var MAX_DRAFT_RULES, MAX_QUOTE_CHARS, MAX_ORIGIN_TEXT_CHARS, isRecord7;
+var MAX_DRAFT_RULES, MAX_QUOTE_CHARS, MAX_ORIGIN_TEXT_CHARS, isRecord8;
 var init_rule_drafts = __esm({
   "engine/src/rule-drafts.ts"() {
     "use strict";
@@ -168742,7 +171008,1504 @@ var init_rule_drafts = __esm({
     MAX_DRAFT_RULES = 512;
     MAX_QUOTE_CHARS = 500;
     MAX_ORIGIN_TEXT_CHARS = 500;
-    isRecord7 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+    isRecord8 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
+  }
+});
+
+// engine/src/campaign-bom.ts
+async function digestJsonHex(value2) {
+  const bytes2 = await sha256(te11.encode(canonicalJson(value2)));
+  let hex4 = "";
+  for (let i = 0; i < bytes2.length; i++) hex4 += bytes2[i].toString(16).padStart(2, "0");
+  return hex4;
+}
+function sanitizeSlugPart(raw) {
+  return raw.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "item";
+}
+function buildUtmUrl(baseRaw, params2) {
+  const base = typeof baseRaw === "string" ? baseRaw.trim() : "";
+  if (!base) return "";
+  let parsed;
+  try {
+    parsed = new URL(base);
+  } catch {
+    throw new Error(`Invalid URL for UTM tagging: "${base}".`);
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new Error(`Refusing non-HTTP URL scheme "${parsed.protocol}" in UTM binding.`);
+  }
+  if (params2.source) parsed.searchParams.set("utm_source", params2.source);
+  if (params2.medium) parsed.searchParams.set("utm_medium", params2.medium);
+  if (params2.campaign) parsed.searchParams.set("utm_campaign", params2.campaign);
+  if (params2.content) parsed.searchParams.set("utm_content", params2.content);
+  return parsed.toString();
+}
+function matchesPredicate(coords, axisCoords, pred) {
+  for (const [k, expected] of Object.entries(pred)) {
+    const cands = [axisCoords[k], coords[k]].filter((x) => x !== void 0);
+    if (!cands.length) return false;
+    if (typeof expected === "string") {
+      if (!cands.includes(expected)) return false;
+    } else if (!cands.some((c) => expected.includes(c))) {
+      return false;
+    }
+  }
+  return true;
+}
+function mergeSchedule(...parts) {
+  const merged = {};
+  let any = false;
+  for (const p of parts) {
+    if (!p) continue;
+    for (const k of ["publishAt", "timezone", "embargoUntil", "expiresAt", "channel", "destinationId", "status"]) {
+      if (p[k] !== void 0) {
+        merged[k] = p[k];
+        any = true;
+      }
+    }
+  }
+  return any ? merged : void 0;
+}
+function applyValueTarget(values, b, val) {
+  if (b.box && b.property) {
+    const arr = Array.isArray(values[b.input]) ? values[b.input] : [];
+    const found = arr.find((item2) => item2 && typeof item2 === "object" && item2.id === b.box);
+    if (found) {
+      found[b.property] = structuredClone(val);
+    } else {
+      arr.push({ id: b.box, [b.property]: structuredClone(val) });
+      values[b.input] = arr;
+    }
+  } else {
+    values[b.input] = structuredClone(val);
+  }
+}
+function resolveStepSurfaces(step, axisSurface, sizeSets) {
+  if (axisSurface.surfaceId || axisSurface.width || axisSurface.height) {
+    const known3 = axisSurface.surfaceId ? SURFACE_MAP.get(axisSurface.surfaceId) : void 0;
+    return [{
+      surfaceId: axisSurface.surfaceId,
+      width: axisSurface.width ?? step.width ?? known3?.width,
+      height: axisSurface.height ?? step.height ?? known3?.height,
+      unit: axisSurface.unit ?? step.unit ?? known3?.unit,
+      dpi: axisSurface.dpi ?? step.dpi
+    }];
+  }
+  if (step.sizeSet) {
+    const set = sizeSets.find((s) => s.id === step.sizeSet);
+    if (!set) throw new Error(`Step "${step.id}" references unknown sizeSet "${step.sizeSet}".`);
+    return set.sizes.map((entry2) => ({
+      surfaceId: entry2.id,
+      width: entry2.width,
+      height: entry2.height,
+      unit: entry2.unit,
+      dpi: entry2.dpi ?? step.dpi
+    }));
+  }
+  if (step.surfaces?.length) {
+    return step.surfaces.map((sid) => {
+      const known3 = SURFACE_MAP.get(sid);
+      if (!known3) throw new Error(`Step "${step.id}" references unknown surface "${sid}".`);
+      return {
+        surfaceId: sid,
+        width: known3.width,
+        height: known3.height,
+        unit: known3.unit,
+        dpi: step.dpi
+      };
+    });
+  }
+  return [{
+    width: step.width,
+    height: step.height,
+    unit: step.unit,
+    dpi: step.dpi
+  }];
+}
+function collectAssetIdsFromValues(values, fields2) {
+  const assetFields = new Set(fields2.filter((f) => f.type === "asset").map((f) => f.id));
+  const out = /* @__PURE__ */ new Set();
+  for (const [k, v] of Object.entries(values)) {
+    if (typeof v === "string" && v.trim()) {
+      if (assetFields.has(k) || v.startsWith("inst/") || v.startsWith("ext/") || /^[a-z0-9_-]+\/[a-z0-9_/-]+$/i.test(v)) {
+        if (!/^https?:\/\//i.test(v)) out.add(v.trim());
+      }
+    } else if (v && typeof v === "object" && !Array.isArray(v) && typeof v.id === "string") {
+      out.add(v.id.trim());
+    }
+  }
+  return [...out];
+}
+function checkScheduleWindows(cell2, bomFields, opts = {}) {
+  const findings = [];
+  const sched = cell2.schedule;
+  if (!sched?.publishAt) return { findings };
+  const pubMs = Date.parse(sched.publishAt);
+  if (Number.isNaN(pubMs)) return { findings };
+  const expMs = sched.expiresAt ? Date.parse(sched.expiresAt) : void 0;
+  const embMs = sched.embargoUntil ? Date.parse(sched.embargoUntil) : void 0;
+  if (embMs !== void 0 && !Number.isNaN(embMs) && pubMs < embMs) {
+    findings.push({
+      code: "schedule.before-embargo",
+      tone: "error",
+      cellCoordinate: cell2.cellCoordinate,
+      message: `Scheduled publish time (${sched.publishAt}) precedes embargo (${sched.embargoUntil}).`
+    });
+  }
+  if (opts.partnerAccessEndsAt) {
+    const partnerEndMs = Date.parse(opts.partnerAccessEndsAt);
+    if (!Number.isNaN(partnerEndMs) && pubMs > partnerEndMs) {
+      findings.push({
+        code: "schedule.partner-access-expired",
+        tone: "error",
+        cellCoordinate: cell2.cellCoordinate,
+        message: `Scheduled publish time (${sched.publishAt}) is after partner access ends (${opts.partnerAccessEndsAt}).`
+      });
+    }
+  }
+  const assets = opts.referencedAssets ?? [
+    ...collectAssetIdsFromValues(cell2.fieldContext, bomFields),
+    ...collectAssetIdsFromValues(cell2.values, bomFields)
+  ];
+  if (opts.assetRights) {
+    for (const assetId2 of new Set(assets)) {
+      const right = opts.assetRights[assetId2];
+      if (!right) continue;
+      const name = right.label ? `${right.label} (${assetId2})` : assetId2;
+      if (right.validFrom) {
+        const fromMs = Date.parse(right.validFrom);
+        if (!Number.isNaN(fromMs) && pubMs < fromMs) {
+          findings.push({
+            code: "schedule.rights-not-yet-valid",
+            tone: "error",
+            assetId: assetId2,
+            cellCoordinate: cell2.cellCoordinate,
+            message: `Asset "${name}" is not licensed until ${right.validFrom} (scheduled for ${sched.publishAt}).`
+          });
+        }
+      }
+      if (right.validUntil) {
+        const untilMs = Date.parse(right.validUntil);
+        if (!Number.isNaN(untilMs)) {
+          if (pubMs > untilMs || expMs !== void 0 && !Number.isNaN(expMs) && expMs > untilMs) {
+            findings.push({
+              code: "schedule.rights-expired",
+              tone: "error",
+              assetId: assetId2,
+              cellCoordinate: cell2.cellCoordinate,
+              message: `Asset "${name}" licence expires ${right.validUntil}, before the scheduled campaign window ends.`
+            });
+          }
+        }
+      }
+    }
+  }
+  let suggestedColourway;
+  if (opts.campaignWindows?.length) {
+    if (cell2.colourway) {
+      const cw = opts.campaignWindows.find((w) => w.id === cell2.colourway);
+      if (cw) {
+        const fromMs = cw.from ? Date.parse(cw.from) : void 0;
+        const toMs = cw.to ? Date.parse(cw.to) : void 0;
+        if (fromMs !== void 0 && !Number.isNaN(fromMs) && pubMs < fromMs || toMs !== void 0 && !Number.isNaN(toMs) && pubMs > toMs) {
+          findings.push({
+            code: "schedule.outside-campaign-window",
+            tone: "warn",
+            cellCoordinate: cell2.cellCoordinate,
+            message: `Campaign colourway "${cw.label ?? cw.id}" applies ${cw.from ?? "start"}..${cw.to ?? "end"}, outside ${sched.publishAt}.`
+          });
+        }
+      }
+    } else {
+      const matching = opts.campaignWindows.find((cw) => {
+        const fromMs = cw.from ? Date.parse(cw.from) : void 0;
+        const toMs = cw.to ? Date.parse(cw.to) : void 0;
+        return (fromMs === void 0 || pubMs >= fromMs) && (toMs === void 0 || pubMs <= toMs);
+      });
+      if (matching) suggestedColourway = matching.id;
+    }
+  }
+  return {
+    findings,
+    ...suggestedColourway ? { suggestedColourway } : {}
+  };
+}
+async function expandCampaignBom(rawBom, opts = {}) {
+  const bom = parseCampaignBomV1(rawBom);
+  const topo = topologicalBomSteps(bom.steps);
+  const maxCells = Math.min(bom.matrix?.maxCells ?? BOM_DEFAULT_MAX_CELLS, BOM_HARD_MAX_CELLS);
+  const defaultFields = {};
+  for (const f of bom.fields) {
+    if (f.default !== void 0) defaultFields[f.id] = f.default;
+  }
+  const inputRows = opts.rows?.length ? opts.rows : [{}];
+  const axes = bom.matrix?.axes ?? [];
+  let axisTuples = [{ coords: {}, entries: [] }];
+  for (const ax of axes) {
+    const next2 = [];
+    for (const prefix of axisTuples) {
+      for (const ent of ax.entries) {
+        next2.push({
+          coords: { ...prefix.coords, [ax.id]: ent.id },
+          entries: [...prefix.entries, ent]
+        });
+      }
+    }
+    axisTuples = next2;
+  }
+  const ingredientsMap = /* @__PURE__ */ new Map();
+  const cells = [];
+  const scheduleFindings = [];
+  const suggestedColourways = {};
+  const editionDigest = await digestJsonHex({
+    bom,
+    rows: inputRows,
+    sizeSets: opts.sizeSets ?? []
+  });
+  for (let rIdx = 0; rIdx < inputRows.length; rIdx++) {
+    const rawRow = inputRows[rIdx];
+    const rowId2 = typeof rawRow.id === "string" && rawRow.id.trim() ? sanitizeSlugPart(rawRow.id.trim()) : `row-${rIdx + 1}`;
+    const rowSchedule = rawRow.schedule && typeof rawRow.schedule === "object" ? parseScheduleEnvelopeV1(rawRow.schedule, `rows[${rIdx}].schedule`) : typeof rawRow.publishAt === "string" ? parseScheduleEnvelopeV1({
+      publishAt: rawRow.publishAt,
+      ...typeof rawRow.expiresAt === "string" ? { expiresAt: rawRow.expiresAt } : {},
+      ...typeof rawRow.embargoUntil === "string" ? { embargoUntil: rawRow.embargoUntil } : {},
+      ...typeof rawRow.channel === "string" ? { channel: rawRow.channel } : {},
+      ...typeof rawRow.status === "string" ? { status: rawRow.status } : {}
+    }, `rows[${rIdx}]`) : void 0;
+    for (const tuple of axisTuples) {
+      const fieldContext = { ...defaultFields, ...rawRow };
+      let locale = typeof rawRow.locale === "string" ? rawRow.locale : void 0;
+      let dir = rawRow.dir === "rtl" || rawRow.dir === "ltr" ? rawRow.dir : void 0;
+      let colourway = typeof rawRow.colourway === "string" ? rawRow.colourway : void 0;
+      let axisFormat;
+      let axisChannel;
+      let axisSurface = {};
+      const axisSchedules = [];
+      for (const ent of tuple.entries) {
+        if (ent.values) Object.assign(fieldContext, ent.values);
+        if (ent.locale) locale = ent.locale;
+        if (ent.dir) dir = ent.dir;
+        if (ent.colourway) colourway = ent.colourway;
+        if (ent.format) axisFormat = ent.format;
+        if (ent.channel) axisChannel = ent.channel;
+        if (ent.surface || ent.width || ent.height) {
+          axisSurface = {
+            surfaceId: ent.surface ?? ent.id,
+            width: ent.width,
+            height: ent.height,
+            unit: ent.unit,
+            dpi: ent.dpi
+          };
+        }
+        axisSchedules.push(ent.schedule);
+      }
+      for (const f of bom.fields) {
+        const val = fieldContext[f.id];
+        if (f.required && (val === void 0 || val === null || String(val).trim() === "")) {
+          throw new Error(`Missing required BOM field "${f.id}" (${f.label}) at ${rowId2}.`);
+        }
+      }
+      const resolvedIngredientKeys = /* @__PURE__ */ new Map();
+      for (const { step, depth } of topo) {
+        if (step.role === "ingredient") {
+          const values = structuredClone(step.values ?? {});
+          const stepLinks = [];
+          const effChannel = step.channel ?? axisChannel;
+          for (const b of step.bindings ?? []) {
+            if ("$field" in b.from) {
+              const v = fieldContext[b.from.$field];
+              if (v !== void 0) applyValueTarget(values, b, v);
+            } else if ("$axis" in b.from) {
+              const v = tuple.coords[b.from.$axis];
+              if (v !== void 0) applyValueTarget(values, b, v);
+            } else if ("$utm" in b.from) {
+              const u = b.from.$utm;
+              const tagged = buildUtmUrl(fieldContext[u.field], {
+                source: u.source ?? effChannel ?? "lolly",
+                medium: u.medium,
+                campaign: u.campaign ?? bom.id,
+                content: u.content
+              });
+              if (tagged) applyValueTarget(values, b, tagged);
+            } else if ("$step" in b.from) {
+              const upKey = resolvedIngredientKeys.get(b.from.$step);
+              if (!upKey) throw new Error(`Unresolved upstream ingredient "${b.from.$step}" on "${step.id}".`);
+              stepLinks.push({
+                input: b.input,
+                stepId: b.from.$step,
+                ingredientKey: upKey,
+                ...b.box ? { box: b.box, property: b.property } : {}
+              });
+            }
+          }
+          const fp = await digestJsonHex({
+            bomId: bom.id,
+            stepId: step.id,
+            toolId: step.toolId,
+            format: step.format,
+            width: step.width,
+            height: step.height,
+            unit: step.unit,
+            dpi: step.dpi,
+            colourway,
+            locale,
+            values,
+            stepLinks
+          });
+          const ingredientKey = `${step.id}-${fp.slice(0, 12)}`;
+          resolvedIngredientKeys.set(step.id, ingredientKey);
+          if (!ingredientsMap.has(ingredientKey)) {
+            ingredientsMap.set(ingredientKey, {
+              ingredientKey,
+              stepId: step.id,
+              stepName: step.name,
+              depth,
+              toolId: step.toolId,
+              format: step.format,
+              ...step.width !== void 0 ? { width: step.width } : {},
+              ...step.height !== void 0 ? { height: step.height } : {},
+              ...step.unit !== void 0 ? { unit: step.unit } : {},
+              ...step.dpi !== void 0 ? { dpi: step.dpi } : {},
+              values,
+              stepLinks,
+              fingerprint: fp
+            });
+          }
+          continue;
+        }
+        const axisProvidedSurface = Boolean(axisSurface.surfaceId || axisSurface.width || axisSurface.height);
+        const surfaces = resolveStepSurfaces(step, axisSurface, opts.sizeSets ?? []);
+        for (const surf of surfaces) {
+          const effFormat = axisFormat ?? step.format;
+          const effChannel = step.channel ?? axisChannel ?? step.schedule?.channel ?? bom.schedule?.channel;
+          const predBag = {
+            ...tuple.coords,
+            rowId: rowId2,
+            step: step.id,
+            stepId: step.id,
+            toolId: step.toolId,
+            format: effFormat,
+            channel: effChannel,
+            locale,
+            dir,
+            colourway,
+            surface: surf.surfaceId
+          };
+          if (bom.matrix?.include?.length && !bom.matrix.include.some((p) => matchesPredicate(predBag, tuple.coords, p))) {
+            continue;
+          }
+          if (bom.matrix?.exclude?.some((p) => matchesPredicate(predBag, tuple.coords, p))) {
+            continue;
+          }
+          const coordParts = [
+            rowId2,
+            ...axes.map((ax) => tuple.coords[ax.id]),
+            ...!axisProvidedSurface && surf.surfaceId ? [surf.surfaceId] : [],
+            step.id
+          ];
+          const cellCoordinate = coordParts.join("/");
+          if (cells.length >= maxCells) {
+            throw new Error(`Campaign BOM expansion exceeds maxCells limit (${maxCells}). Narrow matrix axes or increase matrix.maxCells.`);
+          }
+          const values = structuredClone(step.values ?? {});
+          const stepLinks = [];
+          let utmUrl;
+          for (const b of step.bindings ?? []) {
+            if ("$field" in b.from) {
+              const v = fieldContext[b.from.$field];
+              if (v !== void 0) applyValueTarget(values, b, v);
+            } else if ("$axis" in b.from) {
+              const v = tuple.coords[b.from.$axis];
+              if (v !== void 0) applyValueTarget(values, b, v);
+            } else if ("$utm" in b.from) {
+              const u = b.from.$utm;
+              const tagged = buildUtmUrl(fieldContext[u.field], {
+                source: u.source ?? effChannel ?? "lolly",
+                medium: u.medium,
+                campaign: u.campaign ?? bom.id,
+                content: u.content ?? cellCoordinate
+              });
+              if (tagged) {
+                utmUrl = tagged;
+                applyValueTarget(values, b, tagged);
+              }
+            } else if ("$step" in b.from) {
+              const upKey = resolvedIngredientKeys.get(b.from.$step);
+              if (!upKey) throw new Error(`Unresolved upstream ingredient "${b.from.$step}" on "${step.id}".`);
+              stepLinks.push({
+                input: b.input,
+                stepId: b.from.$step,
+                ingredientKey: upKey,
+                ...b.box ? { box: b.box, property: b.property } : {}
+              });
+            }
+          }
+          const detachedFields = [];
+          const cellPatch = bom.patches?.[cellCoordinate];
+          if (cellPatch) {
+            for (const [pk, pv2] of Object.entries(cellPatch)) {
+              values[pk] = structuredClone(pv2);
+              detachedFields.push(pk);
+            }
+          }
+          const schedule = mergeSchedule(bom.schedule, ...axisSchedules, rowSchedule, step.schedule, effChannel ? { channel: effChannel } : void 0);
+          const fp = await digestJsonHex({
+            bomId: bom.id,
+            bomVersion: bom.version,
+            designSystem: bom.designSystem,
+            communication: bom.communication,
+            cellCoordinate,
+            toolId: step.toolId,
+            format: effFormat,
+            width: surf.width,
+            height: surf.height,
+            unit: surf.unit,
+            dpi: surf.dpi,
+            locale,
+            dir,
+            colourway,
+            values,
+            stepLinks: stepLinks.map((l) => ({
+              ...l,
+              upstreamFingerprint: ingredientsMap.get(l.ingredientKey)?.fingerprint
+            }))
+          });
+          const cell2 = {
+            cellCoordinate,
+            filenameStem: coordParts.map(sanitizeSlugPart).join("-"),
+            rowIndex: rIdx,
+            rowId: rowId2,
+            stepId: step.id,
+            stepName: step.name,
+            depth,
+            toolId: step.toolId,
+            format: effFormat,
+            ...effChannel ? { channel: effChannel } : {},
+            ...locale ? { locale } : {},
+            ...dir ? { dir } : {},
+            ...colourway ? { colourway } : {},
+            ...surf.surfaceId ? { surface: surf.surfaceId } : {},
+            ...surf.width !== void 0 ? { width: surf.width } : {},
+            ...surf.height !== void 0 ? { height: surf.height } : {},
+            ...surf.unit !== void 0 ? { unit: surf.unit } : {},
+            ...surf.dpi !== void 0 ? { dpi: surf.dpi } : {},
+            ...bom.communication ? { communication: bom.communication } : {},
+            axisCoordinates: { ...tuple.coords },
+            fieldContext,
+            values,
+            stepLinks,
+            fallbacks: step.fallbacks ?? [],
+            detachedFields,
+            ...utmUrl ? { utmUrl } : {},
+            ...schedule ? { schedule } : {},
+            fingerprint: fp
+          };
+          cells.push(cell2);
+          if (cell2.schedule?.publishAt) {
+            const upstreamAssets = stepLinks.flatMap((l) => {
+              const ing = ingredientsMap.get(l.ingredientKey);
+              return ing ? collectAssetIdsFromValues(ing.values, bom.fields) : [];
+            });
+            const referencedAssets = [
+              ...collectAssetIdsFromValues(fieldContext, bom.fields),
+              ...collectAssetIdsFromValues(values, bom.fields),
+              ...upstreamAssets
+            ];
+            const res = checkScheduleWindows(cell2, bom.fields, {
+              ...opts.scheduleCheck,
+              referencedAssets
+            });
+            scheduleFindings.push(...res.findings);
+            if (res.suggestedColourway) suggestedColourways[cell2.cellCoordinate] = res.suggestedColourway;
+          }
+        }
+      }
+    }
+  }
+  const liveKeys = /* @__PURE__ */ new Set();
+  const queue2 = cells.flatMap((c) => c.stepLinks.map((l) => l.ingredientKey));
+  while (queue2.length > 0) {
+    const k = queue2.pop();
+    if (liveKeys.has(k)) continue;
+    liveKeys.add(k);
+    const ing = ingredientsMap.get(k);
+    if (ing) {
+      for (const l of ing.stepLinks) queue2.push(l.ingredientKey);
+    }
+  }
+  const ingredients = [...ingredientsMap.values()].filter((ing) => liveKeys.has(ing.ingredientKey));
+  return {
+    bomId: bom.id,
+    bomVersion: bom.version,
+    editionDigest,
+    ingredients,
+    cells,
+    scheduleFindings,
+    suggestedColourways
+  };
+}
+async function applyBomFallbacks(cell2, initialFindings, evaluate) {
+  const score2 = (list4) => ({
+    errors: list4.filter((f) => f.tone === "error").length,
+    warns: list4.filter((f) => f.tone === "warn").length
+  });
+  let currentValues = structuredClone(cell2.values);
+  let currentFindings = initialFindings;
+  let curScore = score2(currentFindings);
+  const autoRepairs = [];
+  if (curScore.errors === 0 && curScore.warns === 0) {
+    return { values: currentValues, findings: currentFindings, autoRepairs };
+  }
+  let budget3 = 8;
+  const detached = new Set(cell2.detachedFields);
+  for (const rule of cell2.fallbacks) {
+    if (budget3 <= 0) break;
+    if (detached.has(rule.input)) continue;
+    if (rule.onFinding && !currentFindings.some((f) => f.code === rule.onFinding || f.code.includes(rule.onFinding))) {
+      continue;
+    }
+    for (const rawCand of rule.candidates) {
+      if (budget3 <= 0) break;
+      const resolved2 = typeof rawCand === "object" && rawCand !== null && "$field" in rawCand ? cell2.fieldContext[rawCand.$field] : rawCand;
+      if (typeof resolved2 !== "string" && typeof resolved2 !== "number") continue;
+      if (resolved2 === "" || currentValues[rule.input] === resolved2) continue;
+      budget3--;
+      const candidateValues = { ...currentValues, [rule.input]: resolved2 };
+      const nextFindings = await evaluate(candidateValues);
+      const nextScore = score2(nextFindings);
+      const improved = nextScore.errors < curScore.errors || nextScore.errors === curScore.errors && nextScore.warns < curScore.warns;
+      if (improved) {
+        currentValues = candidateValues;
+        currentFindings = nextFindings;
+        curScore = nextScore;
+        autoRepairs.push({ input: rule.input, chosen: resolved2 });
+        break;
+      }
+    }
+    if (curScore.errors === 0 && curScore.warns === 0) break;
+  }
+  return { values: currentValues, findings: currentFindings, autoRepairs };
+}
+function synthesizeAltText(values, fieldContext, fallbackTitle) {
+  const parts = [];
+  const seen = /* @__PURE__ */ new Set();
+  const tryPush = (v) => {
+    if (typeof v !== "string") return;
+    const clean2 = v.replace(/\s+/g, " ").trim();
+    if (!clean2 || clean2.length > 240 || /^https?:\/\//i.test(clean2) || seen.has(clean2.toLowerCase())) return;
+    seen.add(clean2.toLowerCase());
+    parts.push(clean2);
+  };
+  for (const key2 of ["altText", "headline", "title", "subtitle", "subhead", "speaker", "quote", "cta", "ctaLabel"]) {
+    tryPush(values[key2]);
+    tryPush(fieldContext[key2]);
+    if (parts.length >= 3) break;
+  }
+  if (!parts.length && fallbackTitle) tryPush(fallbackTitle);
+  return parts.join(". ").slice(0, 300);
+}
+function deriveReleasePacket(plan, cell2, media, opts = {}) {
+  const str11 = (k) => {
+    const v = cell2.values[k] ?? cell2.fieldContext[k];
+    return typeof v === "string" && v.trim() ? v.trim() : void 0;
+  };
+  const altText = str11("altText") ?? synthesizeAltText(cell2.values, cell2.fieldContext, cell2.stepName);
+  const rawTags = cell2.fieldContext.hashtags ?? cell2.values.hashtags;
+  const hashtags = Array.isArray(rawTags) ? rawTags.filter((x) => typeof x === "string" && x.trim().length > 0) : typeof rawTags === "string" && rawTags.trim() ? rawTags.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean) : void 0;
+  const utmUrl = cell2.utmUrl ?? str11("utmUrl") ?? str11("ctaUrl") ?? str11("url");
+  const packet = {
+    schema: RELEASE_PACKET_FORMAT,
+    version: RELEASE_PACKET_VERSION,
+    bomId: plan.bomId,
+    bomVersion: plan.bomVersion,
+    editionDigest: plan.editionDigest,
+    cellCoordinate: cell2.cellCoordinate,
+    stepId: cell2.stepId,
+    toolId: cell2.toolId,
+    ...cell2.channel ? { channel: cell2.channel } : {},
+    ...cell2.locale ? { locale: cell2.locale } : {},
+    ...cell2.dir ? { dir: cell2.dir } : {},
+    ...cell2.colourway ? { colourway: cell2.colourway } : {},
+    ...cell2.communication ? { communicationKind: cell2.communication } : {},
+    media,
+    editorial: {
+      ...str11("title") ?? str11("headline") ? { title: str11("title") ?? str11("headline") } : {},
+      ...str11("postCopy") ?? str11("caption") ?? str11("body") ? { postCopy: str11("postCopy") ?? str11("caption") ?? str11("body") } : {},
+      ...altText ? { altText } : {},
+      ...str11("ctaLabel") ?? str11("cta") ? { ctaLabel: str11("ctaLabel") ?? str11("cta") } : {},
+      ...utmUrl && /^https?:\/\//i.test(utmUrl) ? { utmUrl } : {},
+      ...hashtags?.length ? { hashtags } : {}
+    },
+    ...cell2.schedule ? { schedule: cell2.schedule } : {},
+    governance: {
+      ...opts.designSystemRevision ? { designSystemRevision: opts.designSystemRevision } : {},
+      ...opts.ingredientStepDigests && Object.keys(opts.ingredientStepDigests).length ? { ingredientStepDigests: opts.ingredientStepDigests } : {},
+      ...opts.autoRepairs?.length ? { autoRepairs: opts.autoRepairs } : {},
+      ...opts.rightsValidUntil ? { rightsValidUntil: opts.rightsValidUntil } : {},
+      preflightStatus: opts.preflightStatus ?? "clean",
+      ...opts.approvedBy ? { approvedBy: opts.approvedBy } : {},
+      ...opts.approvalId ? { approvalId: opts.approvalId } : {}
+    }
+  };
+  return validateReleasePacketV1(packet);
+}
+function escapeIcsText(s) {
+  return s.replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
+}
+function foldIcsLine(line2) {
+  const bytes2 = te11.encode(line2);
+  if (bytes2.length <= 75) return line2;
+  const parts = [];
+  let cur = "";
+  let curBytes = 0;
+  const limit3 = () => parts.length === 0 ? 75 : 74;
+  for (const ch of line2) {
+    const chLen = te11.encode(ch).length;
+    if (curBytes + chLen > limit3() && cur.length > 0) {
+      parts.push(parts.length === 0 ? cur : ` ${cur}`);
+      cur = ch;
+      curBytes = chLen;
+    } else {
+      cur += ch;
+      curBytes += chLen;
+    }
+  }
+  if (cur.length > 0) parts.push(parts.length === 0 ? cur : ` ${cur}`);
+  return parts.join("\r\n");
+}
+function toIcsUtcStamp(iso) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    return { value: iso.replace(/-/g, ""), dateOnly: true };
+  }
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) return null;
+  const d = new Date(ms);
+  const pad = (n7) => String(n7).padStart(2, "0");
+  return {
+    value: `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`,
+    dateOnly: false
+  };
+}
+function formatCampaignIcs(entries, opts = {}) {
+  const stamp3 = toIcsUtcStamp(opts.nowIso ?? (/* @__PURE__ */ new Date()).toISOString())?.value ?? "20261206T000000Z";
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    `PRODID:${escapeIcsText(opts.prodId ?? "-//Lolly//Campaign Schedule 1.0//EN")}`,
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    `X-WR-CALNAME:${escapeIcsText(opts.calendarName ?? "Lolly Campaign Schedule")}`
+  ];
+  for (const item2 of entries) {
+    const start = toIcsUtcStamp(item2.publishAt);
+    if (!start) continue;
+    lines.push("BEGIN:VEVENT");
+    lines.push(`UID:${escapeIcsText(item2.uid)}@lolly.tools`);
+    lines.push(`DTSTAMP:${stamp3}`);
+    if (start.dateOnly) {
+      lines.push(`DTSTART;VALUE=DATE:${start.value}`);
+    } else {
+      lines.push(`DTSTART:${start.value}`);
+      const durMs = Math.max(15, item2.durationMinutes ?? 30) * 6e4;
+      const endIso = new Date(Date.parse(item2.publishAt) + durMs).toISOString();
+      const end = toIcsUtcStamp(endIso);
+      if (end) lines.push(`DTEND:${end.value}`);
+    }
+    const prefix = [item2.channel?.toUpperCase(), item2.locale].filter(Boolean).join(" \xB7 ");
+    const summary = prefix ? `[${prefix}] ${item2.title}` : item2.title;
+    lines.push(`SUMMARY:${escapeIcsText(summary)}`);
+    if (item2.description) lines.push(`DESCRIPTION:${escapeIcsText(item2.description)}`);
+    if (item2.url && /^https?:\/\//i.test(item2.url)) lines.push(`URL:${item2.url}`);
+    const cats = [item2.channel, item2.locale, item2.status].filter((x) => !!x);
+    if (cats.length) lines.push(`CATEGORIES:${cats.map(escapeIcsText).join(",")}`);
+    const icsStatus = item2.status === "withdrawn" ? "CANCELLED" : item2.status === "approved" || item2.status === "scheduled" || item2.status === "published" ? "CONFIRMED" : "TENTATIVE";
+    lines.push(`STATUS:${icsStatus}`);
+    lines.push("END:VEVENT");
+  }
+  lines.push("END:VCALENDAR");
+  return `${lines.map(foldIcsLine).join("\r\n")}\r
+`;
+}
+var te11, SURFACE_MAP;
+var init_campaign_bom = __esm({
+  "engine/src/campaign-bom.ts"() {
+    "use strict";
+    init_campaign_bom_v1();
+    init_intent_v1();
+    init_bytes();
+    init_canonical_json();
+    te11 = new TextEncoder();
+    SURFACE_MAP = new Map(
+      INTENT_SURFACES.map((spec) => [
+        spec.id,
+        { width: spec.width, height: spec.height, unit: spec.unit }
+      ])
+    );
+  }
+});
+
+// engine/src/tabular-connector.ts
+function sha256HexSync(bytes2) {
+  const h = new Uint32Array([
+    1779033703,
+    3144134277,
+    1013904242,
+    2773480762,
+    1359893119,
+    2600822924,
+    528734635,
+    1541459225
+  ]);
+  const length2 = bytes2.length;
+  const padded = new Uint8Array(Math.ceil((length2 + 9) / 64) * 64);
+  padded.set(bytes2);
+  padded[length2] = 128;
+  const bits = length2 * 8;
+  const view = new DataView(padded.buffer);
+  view.setUint32(padded.length - 8, Math.floor(bits / 4294967296));
+  view.setUint32(padded.length - 4, bits >>> 0);
+  const w = new Uint32Array(64);
+  for (let offset = 0; offset < padded.length; offset += 64) {
+    for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr2(w[i - 15], 7) ^ rotr2(w[i - 15], 18) ^ w[i - 15] >>> 3;
+      const s1 = rotr2(w[i - 2], 17) ^ rotr2(w[i - 2], 19) ^ w[i - 2] >>> 10;
+      w[i] = w[i - 16] + s0 + w[i - 7] + s1 >>> 0;
+    }
+    let [a, b, c, d, e, f, g2, hh] = [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7]];
+    for (let i = 0; i < 64; i++) {
+      const s1 = rotr2(e, 6) ^ rotr2(e, 11) ^ rotr2(e, 25);
+      const ch = e & f ^ ~e & g2;
+      const t1 = hh + s1 + ch + SHA256_K[i] + w[i] >>> 0;
+      const s0 = rotr2(a, 2) ^ rotr2(a, 13) ^ rotr2(a, 22);
+      const maj = a & b ^ a & c ^ b & c;
+      const t2 = s0 + maj >>> 0;
+      hh = g2;
+      g2 = f;
+      f = e;
+      e = d + t1 >>> 0;
+      d = c;
+      c = b;
+      b = a;
+      a = t1 + t2 >>> 0;
+    }
+    h[0] = h[0] + a >>> 0;
+    h[1] = h[1] + b >>> 0;
+    h[2] = h[2] + c >>> 0;
+    h[3] = h[3] + d >>> 0;
+    h[4] = h[4] + e >>> 0;
+    h[5] = h[5] + f >>> 0;
+    h[6] = h[6] + g2 >>> 0;
+    h[7] = h[7] + hh >>> 0;
+  }
+  return Array.from(h, (val) => val.toString(16).padStart(8, "0")).join("");
+}
+function isPlainObject(v) {
+  return Boolean(v && typeof v === "object" && !Array.isArray(v));
+}
+function sanitizeRowSlug(raw) {
+  return raw.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "item";
+}
+function effectiveMapping(desc) {
+  return {
+    ...desc?.mapping ?? {},
+    ...desc?.keyColumn ? { keyColumn: desc.keyColumn } : {},
+    ...desc?.statusWritebackColumn ? { statusWritebackColumn: desc.statusWritebackColumn } : {},
+    ...desc?.urlWritebackColumn ? { urlWritebackColumn: desc.urlWritebackColumn } : {}
+  };
+}
+function mapCellsToBomRow(cells, mapping, fallbackId2) {
+  const out = {};
+  for (const [k, v] of Object.entries(cells)) {
+    if (v !== "") out[k] = v;
+  }
+  const setFrom = (targetKey, colName) => {
+    if (!colName) return;
+    const rawVal = cells[colName];
+    if (rawVal !== void 0 && rawVal.trim() !== "") {
+      out[targetKey] = rawVal.trim();
+    }
+  };
+  setFrom("id", mapping.keyColumn);
+  if (out.id === void 0 && fallbackId2) out.id = fallbackId2;
+  setFrom("locale", mapping.localeColumn);
+  if (mapping.dirColumn) {
+    const d = cells[mapping.dirColumn]?.trim().toLowerCase();
+    if (d === "ltr" || d === "rtl") out.dir = d;
+  }
+  setFrom("colourway", mapping.colourwayColumn);
+  setFrom("publishAt", mapping.publishAtColumn);
+  setFrom("embargoUntil", mapping.embargoUntilColumn);
+  setFrom("expiresAt", mapping.expiresAtColumn);
+  setFrom("channel", mapping.channelColumn);
+  if (mapping.fieldColumns) {
+    for (const [fieldId, colName] of Object.entries(mapping.fieldColumns)) {
+      const val = cells[colName];
+      if (val !== void 0 && val !== "") out[fieldId] = val;
+    }
+  }
+  return out;
+}
+function finalizeSnapshot(sourceKind2, sourceId, headers, keyColumn, rows3) {
+  const unsigned = {
+    schema: TABULAR_SNAPSHOT_FORMAT,
+    sourceKind: sourceKind2,
+    sourceId,
+    headers,
+    ...keyColumn !== void 0 ? { keyColumn } : {},
+    rows: rows3
+  };
+  const sha2563 = sha256HexSync(te12.encode(canonicalJson(unsigned)));
+  return { ...unsigned, sha256: sha2563 };
+}
+function formatSheetPrefix(sheetName2) {
+  if (!sheetName2) return "";
+  if (/^[A-Za-z0-9_]+$/.test(sheetName2)) return `${sheetName2}!`;
+  return `'${sheetName2.replace(/'/g, "''")}'!`;
+}
+function lettersToColIndex(letters3) {
+  let idx = 0;
+  const up = letters3.toUpperCase();
+  for (let i = 0; i < up.length; i++) {
+    const code = up.charCodeAt(i);
+    if (code < 65 || code > 90) throw new Error(`Invalid A1 column letters "${letters3}".`);
+    idx = idx * 26 + (code - 64);
+  }
+  return idx - 1;
+}
+function parseA1RangeStart(rangeStr, fallbackSheet) {
+  const raw = (rangeStr ?? "").trim();
+  if (!raw) {
+    return { ...fallbackSheet ? { sheetName: fallbackSheet } : {}, startCol: 0, startRow: 1 };
+  }
+  const bangIdx = raw.lastIndexOf("!");
+  let sheetPart;
+  let cellPart = raw;
+  if (bangIdx >= 0) {
+    const rawSheet = raw.slice(0, bangIdx).trim();
+    sheetPart = rawSheet.startsWith("'") && rawSheet.endsWith("'") && rawSheet.length >= 2 ? rawSheet.slice(1, -1).replace(/''/g, "'") : rawSheet;
+    cellPart = raw.slice(bangIdx + 1).trim();
+  } else if (!/^[A-Za-z]{1,3}\d*(?::[A-Za-z]{1,3}\d*)?$/.test(raw)) {
+    return { sheetName: raw.replace(/^'|'$/g, "").replace(/''/g, "'"), startCol: 0, startRow: 1 };
+  }
+  const startToken = cellPart.split(":")[0]?.trim() ?? "";
+  const m2 = /^\$?([A-Za-z]{1,3})?\$?(\d+)?$/.exec(startToken);
+  const startCol = m2?.[1] ? lettersToColIndex(m2[1]) : 0;
+  const startRow = m2?.[2] ? Math.max(1, Number.parseInt(m2[2], 10)) : 1;
+  const sheetName2 = sheetPart ?? fallbackSheet;
+  return { ...sheetName2 ? { sheetName: sheetName2 } : {}, startCol, startRow };
+}
+function buildTabularSnapshotFromGrid(grid, opts) {
+  const mapping = effectiveMapping(opts.desc);
+  const startRow = opts.startRow ?? 1;
+  const startCol = opts.startCol ?? 0;
+  let headerGridIdx = -1;
+  for (let i = 0; i < grid.length; i++) {
+    if (grid[i].some((c) => String(c ?? "").trim().length > 0)) {
+      headerGridIdx = i;
+      break;
+    }
+  }
+  if (headerGridIdx < 0) {
+    return finalizeSnapshot(opts.sourceKind, opts.sourceId, [], mapping.keyColumn, []);
+  }
+  const rawHeaders = grid[headerGridIdx].map((h) => String(h ?? "").trim());
+  const headers = rawHeaders.filter((h) => h.length > 0);
+  const keyColumn = mapping.keyColumn ?? (headers.includes("id") ? "id" : void 0);
+  const rows3 = [];
+  for (let gIdx = headerGridIdx + 1; gIdx < grid.length; gIdx++) {
+    const rawRow = grid[gIdx];
+    if (!rawRow.some((c) => String(c ?? "").trim().length > 0)) continue;
+    const cells = {};
+    for (let c = 0; c < rawHeaders.length; c++) {
+      const colName = rawHeaders[c];
+      if (!colName) continue;
+      cells[colName] = String(rawRow[c] ?? "");
+    }
+    const rowIndex2 = rows3.length;
+    const sheetRowNum = startRow + gIdx;
+    const sourceRef = opts.sourceKind === "google-sheets" ? `${formatSheetPrefix(opts.sheetName)}${colLetters(startCol)}${sheetRowNum}` : opts.sourceKind === "xlsx" ? `${opts.sheetName ?? "Sheet1"}!${sheetRowNum}` : `row:${sheetRowNum}`;
+    const key2 = keyColumn !== void 0 ? (cells[keyColumn] ?? "").trim() : `row-${rowIndex2 + 1}`;
+    const mapped = mapCellsToBomRow(cells, { ...mapping, ...keyColumn ? { keyColumn } : {} });
+    rows3.push({ key: key2, rowIndex: rowIndex2, sourceRef, cells, mapped });
+  }
+  return finalizeSnapshot(opts.sourceKind, opts.sourceId, headers, keyColumn, rows3);
+}
+function buildTabularSnapshotFromCsv(text14, desc = { kind: "csv" }) {
+  const delim = desc.delimiter ?? detectDelimiter(text14);
+  const grid = parseDelimited(text14, delim);
+  const sourceId = desc.path ?? desc.label ?? "csv";
+  return buildTabularSnapshotFromGrid(grid, {
+    sourceKind: "csv",
+    sourceId,
+    desc
+  });
+}
+function buildTabularSnapshotFromXlsx(bytes2, desc = { kind: "xlsx" }) {
+  const sheetNames = listXlsxSheets(bytes2).map((s) => s.name);
+  let resolvedSheetName = sheetNames[0] ?? "Sheet1";
+  if (typeof desc.sheet === "number") {
+    resolvedSheetName = sheetNames[desc.sheet] ?? `Sheet${desc.sheet + 1}`;
+  } else if (typeof desc.sheet === "string" && desc.sheet.trim()) {
+    resolvedSheetName = desc.sheet.trim();
+  }
+  const sheetOpt = desc.sheet === void 0 ? {} : { sheet: desc.sheet };
+  const parsed = readXlsx(bytes2, sheetOpt);
+  const baseId = desc.path ?? desc.label ?? "workbook.xlsx";
+  return buildTabularSnapshotFromGrid(parsed.rows, {
+    sourceKind: "xlsx",
+    sourceId: `${baseId}#${resolvedSheetName}`,
+    desc,
+    sheetName: resolvedSheetName
+  });
+}
+function stringifyAirtableFieldValue(val) {
+  if (val === null || val === void 0) return "";
+  if (typeof val === "string") return val;
+  if (typeof val === "number" || typeof val === "boolean") return String(val);
+  if (Array.isArray(val)) {
+    return val.map((item2) => {
+      if (isPlainObject(item2) && typeof item2.url === "string") return item2.url;
+      if (isPlainObject(item2) && typeof item2.name === "string") return item2.name;
+      return stringifyAirtableFieldValue(item2);
+    }).filter((s) => s.length > 0).join(", ");
+  }
+  return JSON.stringify(val);
+}
+function buildTabularSnapshotFromAirtableRecords(records, desc) {
+  const validated = parseDataSourceDescriptorV1(desc);
+  if (validated.kind !== "airtable") {
+    throw new Error(`Expected kind "airtable", got "${validated.kind}".`);
+  }
+  const mapping = effectiveMapping(validated);
+  const headerSet = /* @__PURE__ */ new Set();
+  for (const rec2 of records) {
+    for (const k of Object.keys(rec2.fields ?? {})) headerSet.add(k);
+  }
+  for (const col of [mapping.keyColumn, mapping.statusWritebackColumn, mapping.urlWritebackColumn]) {
+    if (col) headerSet.add(col);
+  }
+  const headers = [...headerSet];
+  const keyColumn = mapping.keyColumn ?? (headers.includes("id") ? "id" : void 0);
+  const rows3 = records.map((rec2, rowIndex2) => {
+    if (!rec2.id || typeof rec2.id !== "string") {
+      throw new Error(`Airtable record at index ${rowIndex2} is missing a string id.`);
+    }
+    const cells = {};
+    for (const h of headers) {
+      cells[h] = stringifyAirtableFieldValue(rec2.fields?.[h]);
+    }
+    const key2 = keyColumn !== void 0 ? (cells[keyColumn] ?? "").trim() : rec2.id;
+    const mapped = mapCellsToBomRow(
+      cells,
+      { ...mapping, ...keyColumn ? { keyColumn } : {} },
+      keyColumn === void 0 ? rec2.id : void 0
+    );
+    return {
+      key: key2,
+      rowIndex: rowIndex2,
+      sourceRef: rec2.id,
+      cells,
+      mapped
+    };
+  });
+  const sourceId = `${validated.baseId}/${validated.table}${validated.view ? `@${validated.view}` : ""}`;
+  return finalizeSnapshot("airtable", sourceId, headers, keyColumn, rows3);
+}
+function applyColumnMappingToRows(snapshot, mappingOverride) {
+  if (!mappingOverride) {
+    return snapshot.rows.map((r5) => structuredClone(r5.mapped));
+  }
+  const keyColumn = mappingOverride.keyColumn ?? snapshot.keyColumn;
+  return snapshot.rows.map((r5) => mapCellsToBomRow(
+    r5.cells,
+    { ...mappingOverride, ...keyColumn ? { keyColumn } : {} },
+    snapshot.sourceKind === "airtable" && keyColumn === void 0 ? r5.sourceRef : void 0
+  ));
+}
+function normalizeDiffPlans(bomPlans) {
+  if (!bomPlans) return {};
+  if (Array.isArray(bomPlans)) {
+    return {
+      ...bomPlans[0] ? { prevPlan: bomPlans[0] } : {},
+      ...bomPlans[1] ? { nextPlan: bomPlans[1] } : {}
+    };
+  }
+  if ("cells" in bomPlans && Array.isArray(bomPlans.cells)) {
+    return { nextPlan: bomPlans };
+  }
+  const pair = bomPlans;
+  return {
+    ...pair.prev ? { prevPlan: pair.prev } : {},
+    ...pair.next ? { nextPlan: pair.next } : {}
+  };
+}
+function collectStaleCells(matchedBy, addedRows, removedRows, modifiedRows, plans2) {
+  const { prevPlan, nextPlan } = plans2;
+  if (!prevPlan && !nextPlan) return [];
+  const stale = /* @__PURE__ */ new Set();
+  const prevChangedIdx = /* @__PURE__ */ new Set([
+    ...removedRows.map((r5) => r5.rowIndex),
+    ...modifiedRows.map((m2) => m2.prevRowIndex)
+  ]);
+  const nextChangedIdx = /* @__PURE__ */ new Set([
+    ...addedRows.map((r5) => r5.rowIndex),
+    ...modifiedRows.map((m2) => m2.nextRowIndex)
+  ]);
+  const changedSlugs = /* @__PURE__ */ new Set();
+  if (matchedBy === "key") {
+    for (const k of [
+      ...addedRows.map((r5) => r5.key),
+      ...removedRows.map((r5) => r5.key),
+      ...modifiedRows.map((m2) => m2.key)
+    ]) {
+      if (k) changedSlugs.add(sanitizeRowSlug(k));
+    }
+  }
+  const matchesPlanCell = (cell2, idxSet) => idxSet.has(cell2.rowIndex) || matchedBy === "key" && changedSlugs.has(cell2.rowId);
+  if (prevPlan) {
+    for (const cell2 of prevPlan.cells) {
+      if (matchesPlanCell(cell2, prevChangedIdx)) stale.add(cell2.cellCoordinate);
+    }
+  }
+  if (nextPlan) {
+    const fallbackIdx = !prevPlan ? /* @__PURE__ */ new Set([...nextChangedIdx, ...prevChangedIdx]) : nextChangedIdx;
+    for (const cell2 of nextPlan.cells) {
+      if (matchesPlanCell(cell2, fallbackIdx)) stale.add(cell2.cellCoordinate);
+    }
+  }
+  if (prevPlan && nextPlan) {
+    const prevByCoord = new Map(prevPlan.cells.map((c) => [c.cellCoordinate, c]));
+    const nextByCoord = new Map(nextPlan.cells.map((c) => [c.cellCoordinate, c]));
+    for (const [coord3] of prevByCoord) {
+      if (!nextByCoord.has(coord3)) stale.add(coord3);
+    }
+    for (const [coord3, nextCell] of nextByCoord) {
+      const prevCell = prevByCoord.get(coord3);
+      if (!prevCell || prevCell.fingerprint !== nextCell.fingerprint) {
+        stale.add(coord3);
+      }
+    }
+  }
+  return [...stale];
+}
+function hasUniqueNonEmptyKeys(rows3) {
+  const seen = /* @__PURE__ */ new Set();
+  for (const r5 of rows3) {
+    if (!r5.key || seen.has(r5.key)) return false;
+    seen.add(r5.key);
+  }
+  return true;
+}
+function diffRowCells(prevRow, nextRow, allColumns) {
+  const changes = {};
+  for (const col of allColumns) {
+    const before = prevRow.cells[col] ?? "";
+    const after = nextRow.cells[col] ?? "";
+    if (before !== after) changes[col] = { before, after };
+  }
+  return changes;
+}
+function diffTabularSnapshots(prev, next2, bomPlans) {
+  const canMatchByKey = (Boolean(prev.keyColumn) && prev.keyColumn === next2.keyColumn || !prev.keyColumn && !next2.keyColumn && prev.sourceKind === "airtable" && next2.sourceKind === "airtable") && hasUniqueNonEmptyKeys(prev.rows) && hasUniqueNonEmptyKeys(next2.rows);
+  const matchedBy = canMatchByKey ? "key" : "position";
+  const allColumns = [.../* @__PURE__ */ new Set([
+    ...prev.headers,
+    ...next2.headers,
+    ...prev.rows.flatMap((r5) => Object.keys(r5.cells)),
+    ...next2.rows.flatMap((r5) => Object.keys(r5.cells))
+  ])];
+  const addedRows = [];
+  const removedRows = [];
+  const modifiedRows = [];
+  if (matchedBy === "key") {
+    const prevByKey = new Map(prev.rows.map((r5) => [r5.key, r5]));
+    const nextByKey = new Map(next2.rows.map((r5) => [r5.key, r5]));
+    for (const pRow of prev.rows) {
+      if (!nextByKey.has(pRow.key)) removedRows.push(pRow);
+    }
+    for (const nRow of next2.rows) {
+      const pRow = prevByKey.get(nRow.key);
+      if (!pRow) {
+        addedRows.push(nRow);
+      } else {
+        const changes = diffRowCells(pRow, nRow, allColumns);
+        if (Object.keys(changes).length > 0) {
+          modifiedRows.push({
+            key: nRow.key,
+            prevRowIndex: pRow.rowIndex,
+            nextRowIndex: nRow.rowIndex,
+            sourceRef: nRow.sourceRef,
+            changes
+          });
+        }
+      }
+    }
+  } else {
+    const commonLen = Math.min(prev.rows.length, next2.rows.length);
+    for (let i = 0; i < commonLen; i++) {
+      const pRow = prev.rows[i];
+      const nRow = next2.rows[i];
+      const changes = diffRowCells(pRow, nRow, allColumns);
+      if (Object.keys(changes).length > 0) {
+        modifiedRows.push({
+          key: nRow.key || `row-${i + 1}`,
+          prevRowIndex: i,
+          nextRowIndex: i,
+          sourceRef: nRow.sourceRef,
+          changes
+        });
+      }
+    }
+    for (let i = commonLen; i < prev.rows.length; i++) removedRows.push(prev.rows[i]);
+    for (let i = commonLen; i < next2.rows.length; i++) addedRows.push(next2.rows[i]);
+  }
+  const staleCellCoordinates = collectStaleCells(
+    matchedBy,
+    addedRows,
+    removedRows,
+    modifiedRows,
+    normalizeDiffPlans(bomPlans)
+  );
+  const changed = addedRows.length > 0 || removedRows.length > 0 || modifiedRows.length > 0 || staleCellCoordinates.length > 0;
+  return {
+    changed,
+    prevSha256: prev.sha256,
+    nextSha256: next2.sha256,
+    matchedBy,
+    addedRows,
+    removedRows,
+    modifiedRows,
+    staleCellCoordinates
+  };
+}
+function buildGoogleSheetsReadRequest(desc, auth) {
+  const validated = parseDataSourceDescriptorV1(desc);
+  if (validated.kind !== "google-sheets" || !validated.spreadsheetId) {
+    throw new Error("Google Sheets read request requires a google-sheets descriptor with spreadsheetId.");
+  }
+  const token2 = auth.accessToken?.trim();
+  const apiKey = auth.apiKey?.trim();
+  if (!token2 && !apiKey) {
+    throw new Error("Google Sheets read request requires an OAuth accessToken or an apiKey.");
+  }
+  const range = validated.range ?? (typeof validated.sheet === "string" && validated.sheet.trim() ? validated.sheet.trim() : "A1:ZZ1000");
+  const params2 = new URLSearchParams({
+    majorDimension: "ROWS",
+    valueRenderOption: "FORMATTED_VALUE"
+  });
+  if (!token2 && apiKey) params2.set("key", apiKey);
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(validated.spreadsheetId)}/values/${encodeURIComponent(range)}?${params2.toString()}`;
+  return {
+    method: "GET",
+    url,
+    headers: {
+      Accept: "application/json",
+      ...token2 ? { Authorization: `Bearer ${token2}` } : {}
+    }
+  };
+}
+function parseGoogleSheetsValuesResponse(json, desc) {
+  const validated = parseDataSourceDescriptorV1(desc);
+  if (validated.kind !== "google-sheets" || !validated.spreadsheetId) {
+    throw new Error("Expected a google-sheets descriptor.");
+  }
+  if (!isPlainObject(json)) {
+    throw new Error("Invalid Google Sheets Values API response: expected a JSON object.");
+  }
+  const fallbackSheet = typeof validated.sheet === "string" ? validated.sheet : void 0;
+  const rangeStr = typeof json.range === "string" ? json.range : validated.range;
+  const { sheetName: sheetName2, startCol, startRow } = parseA1RangeStart(rangeStr, fallbackSheet);
+  const rawValues = Array.isArray(json.values) ? json.values : [];
+  const grid = rawValues.map(
+    (row) => Array.isArray(row) ? row.map((c) => c === null || c === void 0 ? "" : String(c)) : []
+  );
+  const rangeTag = rangeStr ?? sheetName2 ?? "Sheet1";
+  return buildTabularSnapshotFromGrid(grid, {
+    sourceKind: "google-sheets",
+    sourceId: `${validated.spreadsheetId}:${rangeTag}`,
+    desc: validated,
+    ...sheetName2 ? { sheetName: sheetName2 } : {},
+    startRow,
+    startCol
+  });
+}
+function findSnapshotRowForUpdate(snapshot, update) {
+  if (update.sourceRef) {
+    const byRef = snapshot.rows.find((r5) => r5.sourceRef === update.sourceRef);
+    if (byRef) return byRef;
+  }
+  if (update.rowKey !== void 0) {
+    const exact = snapshot.rows.find((r5) => r5.key === update.rowKey);
+    if (exact) return exact;
+    const slug4 = sanitizeRowSlug(update.rowKey);
+    const bySlug = snapshot.rows.find((r5) => sanitizeRowSlug(r5.key) === slug4);
+    if (bySlug) return bySlug;
+  }
+  if (update.rowIndex !== void 0) {
+    return snapshot.rows.find((r5) => r5.rowIndex === update.rowIndex);
+  }
+  return void 0;
+}
+function resolveSheetColLetters(colName, headers, startCol) {
+  const idx = headers.indexOf(colName);
+  if (idx >= 0) {
+    const targetIdx = startCol + idx;
+    if (targetIdx > MAX_WRITEBACK_COL_INDEX) {
+      throw new Error(`Writeback column "${colName}" exceeds maximum supported column ZZ.`);
+    }
+    return colLetters(targetIdx);
+  }
+  if (/^[A-Z]{1,2}$/.test(colName)) return colName;
+  throw new Error(`Writeback column "${colName}" was not found in snapshot headers.`);
+}
+function buildGoogleSheetsWritebackRequest(desc, snapshot, updates, auth) {
+  const validated = parseDataSourceDescriptorV1(desc);
+  if (validated.kind !== "google-sheets" || !validated.spreadsheetId) {
+    throw new Error("Google Sheets writeback requires a google-sheets descriptor with spreadsheetId.");
+  }
+  const token2 = auth.accessToken?.trim();
+  if (!token2) {
+    throw new Error("Google Sheets writeback requires an OAuth accessToken (API keys are read-only).");
+  }
+  const mapping = effectiveMapping(validated);
+  const statusCol = mapping.statusWritebackColumn;
+  const urlCol = mapping.urlWritebackColumn;
+  if (!statusCol && !urlCol && updates.every((u) => !u.fields || Object.keys(u.fields).length === 0)) {
+    throw new Error("Configure statusWritebackColumn or urlWritebackColumn before running Google Sheets writeback.");
+  }
+  const data = [];
+  for (const upd of updates) {
+    const row = findSnapshotRowForUpdate(snapshot, upd);
+    if (!row) throw new Error(`Cannot match writeback update to a snapshot row (${upd.rowKey ?? upd.sourceRef ?? upd.rowIndex}).`);
+    const parsedRef = parseA1RangeStart(row.sourceRef);
+    const prefix = formatSheetPrefix(parsedRef.sheetName);
+    const pairs2 = [];
+    if (statusCol && upd.status !== void 0) pairs2.push([statusCol, upd.status]);
+    if (urlCol && upd.url !== void 0) pairs2.push([urlCol, upd.url]);
+    if (upd.fields) {
+      for (const [k, v] of Object.entries(upd.fields)) pairs2.push([k, v]);
+    }
+    for (const [colName, cellVal] of pairs2) {
+      const letters3 = resolveSheetColLetters(colName, snapshot.headers, parsedRef.startCol);
+      data.push({
+        range: `${prefix}${letters3}${parsedRef.startRow}`,
+        majorDimension: "ROWS",
+        values: [[cellVal]]
+      });
+    }
+  }
+  return {
+    method: "POST",
+    url: `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(validated.spreadsheetId)}/values:batchUpdate`,
+    headers: {
+      Authorization: `Bearer ${token2}`,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify({ valueInputOption: "USER_ENTERED", data })
+  };
+}
+function buildAirtableReadRequest(desc, auth, opts) {
+  const validated = parseDataSourceDescriptorV1(desc);
+  if (validated.kind !== "airtable" || !validated.baseId || !validated.table) {
+    throw new Error("Airtable read request requires an airtable descriptor with baseId and table.");
+  }
+  const token2 = auth.token?.trim();
+  if (!token2) throw new Error("Airtable read request requires a personal access token.");
+  const offset = typeof opts === "string" ? opts : opts?.offset ?? auth.offset;
+  const pageSize = typeof opts === "object" && opts?.pageSize !== void 0 ? Math.max(1, Math.min(100, Math.floor(opts.pageSize))) : 100;
+  const params2 = new URLSearchParams({ pageSize: String(pageSize) });
+  if (validated.view) params2.set("view", validated.view);
+  if (validated.filterByFormula) params2.set("filterByFormula", validated.filterByFormula);
+  if (offset) params2.set("offset", offset);
+  return {
+    method: "GET",
+    url: `https://api.airtable.com/v0/${encodeURIComponent(validated.baseId)}/${encodeURIComponent(validated.table)}?${params2.toString()}`,
+    headers: {
+      Authorization: `Bearer ${token2}`,
+      Accept: "application/json"
+    }
+  };
+}
+function parseAirtableRecordsPage(json) {
+  if (!isPlainObject(json) || !Array.isArray(json.records)) {
+    throw new Error("Invalid Airtable records response: expected a JSON object with a records array.");
+  }
+  const records = json.records.map((item2, i) => {
+    if (!isPlainObject(item2) || typeof item2.id !== "string" || !item2.id.trim()) {
+      throw new Error(`Invalid Airtable record at index ${i}.`);
+    }
+    const fields2 = isPlainObject(item2.fields) ? structuredClone(item2.fields) : {};
+    return {
+      id: item2.id.trim(),
+      ...typeof item2.createdTime === "string" ? { createdTime: item2.createdTime } : {},
+      fields: fields2
+    };
+  });
+  const nextOffset = typeof json.offset === "string" && json.offset.trim().length > 0 ? json.offset.trim() : void 0;
+  return { records, nextOffset };
+}
+function buildAirtableWritebackRequests(desc, snapshot, updates, auth) {
+  const validated = parseDataSourceDescriptorV1(desc);
+  if (validated.kind !== "airtable" || !validated.baseId || !validated.table) {
+    throw new Error("Airtable writeback requires an airtable descriptor with baseId and table.");
+  }
+  const token2 = auth.token?.trim();
+  if (!token2) throw new Error("Airtable writeback requires a personal access token.");
+  const mapping = effectiveMapping(validated);
+  const statusCol = mapping.statusWritebackColumn;
+  const urlCol = mapping.urlWritebackColumn;
+  if (!statusCol && !urlCol && updates.every((u) => !u.fields || Object.keys(u.fields).length === 0)) {
+    throw new Error("Configure statusWritebackColumn or urlWritebackColumn before running Airtable writeback.");
+  }
+  const byRecordId = /* @__PURE__ */ new Map();
+  for (const upd of updates) {
+    const row = findSnapshotRowForUpdate(snapshot, upd);
+    const recId = row?.sourceRef ?? (upd.sourceRef?.startsWith("rec") ? upd.sourceRef : void 0);
+    if (!recId) {
+      throw new Error(`Cannot match Airtable writeback update to a record ID (${upd.rowKey ?? upd.sourceRef ?? upd.rowIndex}).`);
+    }
+    const fields2 = byRecordId.get(recId) ?? {};
+    if (statusCol && upd.status !== void 0) fields2[statusCol] = upd.status;
+    if (urlCol && upd.url !== void 0) fields2[urlCol] = upd.url;
+    if (upd.fields) Object.assign(fields2, upd.fields);
+    if (Object.keys(fields2).length > 0) byRecordId.set(recId, fields2);
+  }
+  const allRecords = [...byRecordId.entries()].map(([id5, fields2]) => ({ id: id5, fields: fields2 }));
+  const url = `https://api.airtable.com/v0/${encodeURIComponent(validated.baseId)}/${encodeURIComponent(validated.table)}`;
+  const requests = [];
+  for (let i = 0; i < allRecords.length; i += 10) {
+    const chunk7 = allRecords.slice(i, i + 10);
+    requests.push({
+      method: "PATCH",
+      url,
+      headers: {
+        Authorization: `Bearer ${token2}`,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({ typecast: true, records: chunk7 })
+    });
+  }
+  return requests;
+}
+function applyWritebackToSnapshot(snapshot, desc, updates) {
+  const mapping = effectiveMapping(desc);
+  const statusCol = mapping.statusWritebackColumn;
+  const urlCol = mapping.urlWritebackColumn;
+  const headerSet = new Set(snapshot.headers);
+  if (statusCol) headerSet.add(statusCol);
+  if (urlCol) headerSet.add(urlCol);
+  const nextRows = snapshot.rows.map((r5) => ({
+    ...r5,
+    cells: { ...r5.cells },
+    mapped: structuredClone(r5.mapped)
+  }));
+  for (const upd of updates) {
+    const matched = findSnapshotRowForUpdate({ ...snapshot, rows: nextRows }, upd);
+    if (!matched) continue;
+    if (statusCol && upd.status !== void 0) matched.cells[statusCol] = upd.status;
+    if (urlCol && upd.url !== void 0) matched.cells[urlCol] = upd.url;
+    if (upd.fields) {
+      for (const [k, v] of Object.entries(upd.fields)) {
+        headerSet.add(k);
+        matched.cells[k] = v;
+      }
+    }
+    matched.mapped = mapCellsToBomRow(
+      matched.cells,
+      { ...mapping, ...snapshot.keyColumn ? { keyColumn: snapshot.keyColumn } : {} },
+      snapshot.sourceKind === "airtable" && snapshot.keyColumn === void 0 ? matched.sourceRef : void 0
+    );
+  }
+  return finalizeSnapshot(
+    snapshot.sourceKind,
+    snapshot.sourceId,
+    [...headerSet],
+    snapshot.keyColumn,
+    nextRows
+  );
+}
+var TABULAR_SNAPSHOT_FORMAT, MAX_WRITEBACK_COL_INDEX, te12, SHA256_K, rotr2;
+var init_tabular_connector = __esm({
+  "engine/src/tabular-connector.ts"() {
+    "use strict";
+    init_campaign_bom_v1();
+    init_batch();
+    init_canonical_json();
+    init_xlsx_import();
+    init_xlsx_write();
+    TABULAR_SNAPSHOT_FORMAT = "lolly/tabular-snapshot-v1";
+    MAX_WRITEBACK_COL_INDEX = 701;
+    te12 = new TextEncoder();
+    SHA256_K = new Uint32Array([
+      1116352408,
+      1899447441,
+      3049323471,
+      3921009573,
+      961987163,
+      1508970993,
+      2453635748,
+      2870763221,
+      3624381080,
+      310598401,
+      607225278,
+      1426881987,
+      1925078388,
+      2162078206,
+      2614888103,
+      3248222580,
+      3835390401,
+      4022224774,
+      264347078,
+      604807628,
+      770255983,
+      1249150122,
+      1555081692,
+      1996064986,
+      2554220882,
+      2821834349,
+      2952996808,
+      3210313671,
+      3336571891,
+      3584528711,
+      113926993,
+      338241895,
+      666307205,
+      773529912,
+      1294757372,
+      1396182291,
+      1695183700,
+      1986661051,
+      2177026350,
+      2456956037,
+      2730485921,
+      2820302411,
+      3259730800,
+      3345764771,
+      3516065817,
+      3600352804,
+      4094571909,
+      275423344,
+      430227734,
+      506948616,
+      659060556,
+      883997877,
+      958139571,
+      1322822218,
+      1537002063,
+      1747873779,
+      1955562222,
+      2024104815,
+      2227730452,
+      2361852424,
+      2428436474,
+      2756734187,
+      3204031479,
+      3329325298
+    ]);
+    rotr2 = (x, n7) => x >>> n7 | x << 32 - n7;
   }
 });
 
@@ -169232,6 +172995,7 @@ __export(src_exports, {
   ShutterAccumulator: () => ShutterAccumulator,
   SizeRefusal: () => SizeRefusal,
   SmfError: () => SmfError,
+  TABULAR_SNAPSHOT_FORMAT: () => TABULAR_SNAPSHOT_FORMAT,
   TAR_MAX_ARCHIVE_BYTES: () => TAR_MAX_ARCHIVE_BYTES,
   TAR_MAX_MEMBERS: () => TAR_MAX_MEMBERS,
   TAR_MAX_PAYLOAD_BYTES: () => TAR_MAX_PAYLOAD_BYTES,
@@ -169333,7 +173097,9 @@ __export(src_exports, {
   applyArchetype: () => applyArchetype,
   applyAuthoredLayerOperations: () => applyAuthoredLayerOperations,
   applyAuthoredLayerPatches: () => applyAuthoredLayerPatches,
+  applyBomFallbacks: () => applyBomFallbacks,
   applyBrandFix: () => applyBrandFix,
+  applyColumnMappingToRows: () => applyColumnMappingToRows,
   applyDecision: () => applyDecision,
   applyDesignRelation: () => applyDesignRelation,
   applyForensicCalibration: () => applyForensicCalibration,
@@ -169353,6 +173119,7 @@ __export(src_exports, {
   applySurfaceRuleToLogoSet: () => applySurfaceRuleToLogoSet,
   applyTextCleanup: () => applyTextCleanup,
   applyTokenMapping: () => applyTokenMapping,
+  applyWritebackToSnapshot: () => applyWritebackToSnapshot,
   archetypeCoverage: () => archetypeCoverage,
   archetypeForRead: () => archetypeForRead,
   archetypeForStructure: () => archetypeForStructure,
@@ -169430,6 +173197,8 @@ __export(src_exports, {
   brandSystemReading: () => brandSystemReading,
   brandTiersOf: () => brandTiersOf,
   brandTiersReading: () => brandTiersReading,
+  buildAirtableReadRequest: () => buildAirtableReadRequest,
+  buildAirtableWritebackRequests: () => buildAirtableWritebackRequests,
   buildC2paManifest: () => buildC2paManifest,
   buildCarryExifTiff: () => buildCarryExifTiff,
   buildCmykPaletteMap: () => buildCmykPaletteMap,
@@ -169442,6 +173211,8 @@ __export(src_exports, {
   buildExifTiff: () => buildExifTiff,
   buildExportMeta: () => buildExportMeta,
   buildExportXmp: () => buildExportXmp,
+  buildGoogleSheetsReadRequest: () => buildGoogleSheetsReadRequest,
+  buildGoogleSheetsWritebackRequest: () => buildGoogleSheetsWritebackRequest,
   buildHomeTarball: () => buildHomeTarball,
   buildInputModel: () => buildInputModel,
   buildLinuxPack: () => buildLinuxPack,
@@ -169453,9 +173224,14 @@ __export(src_exports, {
   buildRpm: () => buildRpm,
   buildStudioScene: () => buildStudioScene,
   buildSurfaceVariantTable: () => buildSurfaceVariantTable,
+  buildTabularSnapshotFromAirtableRecords: () => buildTabularSnapshotFromAirtableRecords,
+  buildTabularSnapshotFromCsv: () => buildTabularSnapshotFromCsv,
+  buildTabularSnapshotFromGrid: () => buildTabularSnapshotFromGrid,
+  buildTabularSnapshotFromXlsx: () => buildTabularSnapshotFromXlsx,
   buildThemedAssetId: () => buildThemedAssetId,
   buildTokenTypeIndex: () => buildTokenTypeIndex,
   buildTreatedAssetId: () => buildTreatedAssetId,
+  buildUtmUrl: () => buildUtmUrl,
   c2paDefaultOn: () => c2paDefaultOn,
   c2paTrustAnchors: () => c2paTrustAnchors,
   cameraTilted: () => cameraTilted,
@@ -169501,6 +173277,7 @@ __export(src_exports, {
   checkRelationMarkGrounds: () => checkRelationMarkGrounds,
   checkRoom: () => checkRoom,
   checkRuleQuote: () => checkRuleQuote,
+  checkScheduleWindows: () => checkScheduleWindows,
   checkToolIntents: () => checkToolIntents,
   chromaAxisMax: () => chromaAxisMax,
   chromaKeyAlpha: () => chromaKeyAlpha,
@@ -169570,8 +173347,11 @@ __export(src_exports, {
   compareProductionMotion: () => compareProductionMotion,
   compareProductionPixels: () => compareProductionPixels,
   compareSources: () => compareSources,
+  compareThreeChecks: () => compareThreeChecks,
   compareVisualSources: () => compareVisualSources,
   compile: () => compileDocument,
+  compileDesignDraw: () => compileDesignDraw,
+  compileDesignRow: () => compileDesignRow,
   compileDesignTool: () => compileDesignTool,
   compileDocument: () => compileDocument,
   compileFaithful: () => compileFaithful,
@@ -169689,6 +173469,7 @@ __export(src_exports, {
   deriveIconThemesDoc: () => deriveIconThemesDoc,
   deriveOnColour: () => deriveOnColour,
   derivePhotoTreatmentsDoc: () => derivePhotoTreatmentsDoc,
+  deriveReleasePacket: () => deriveReleasePacket,
   deriveRoom: () => deriveRoom,
   deriveSegmentsFromWords: () => deriveSegmentsFromWords,
   derivedPage: () => derivedPage,
@@ -169707,6 +173488,7 @@ __export(src_exports, {
   designFlowSlots: () => designFlowSlots,
   designForensicPages: () => designForensicPages,
   designFramePages: () => designFramePages,
+  designFrames: () => designFrames,
   designHasTimeline: () => designHasTimeline,
   designHierarchyAncestors: () => designHierarchyAncestors,
   designHierarchyBounds: () => designHierarchyBounds,
@@ -169721,7 +173503,10 @@ __export(src_exports, {
   designMaterialOf: () => designMaterialOf,
   designModeOf: () => designModeOf,
   designNodeFromLayer: () => designNodeFromLayer,
+  designPageDrawing: () => designPageDrawing,
   designPageExportSize: () => designPageExportSize,
+  designPageSvg: () => designPageSvg,
+  designPagesPdf: () => designPagesPdf,
   designPaperSizeFindings: () => designPaperSizeFindings,
   designPathFromSubpaths: () => designPathFromSubpaths,
   designPathPlacement: () => designPathPlacement,
@@ -169759,7 +173544,9 @@ __export(src_exports, {
   detectionThreshold: () => detectionThreshold,
   dhashFromGrey: () => dhashFromGrey,
   diff: () => diffDocuments,
+  diffDocumentSources: () => diffDocumentSources,
   diffDocuments: () => diffDocuments,
+  diffTabularSnapshots: () => diffTabularSnapshots,
   diffTokenDocs: () => diffTokenDocs,
   diffTokenDocuments: () => diffTokenDocuments,
   differencePath: () => differencePath,
@@ -169770,6 +173557,7 @@ __export(src_exports, {
   documentLogoIds: () => documentLogoIds,
   documentSchema: () => documentSchema,
   dofBlur: () => dofBlur,
+  drawDesignPagesPdf: () => designPagesPdf,
   drawDesignText: () => drawDesignText,
   duplicateColourway: () => duplicateColourway,
   duplicateTextFrames: () => duplicateTextFrames,
@@ -169825,11 +173613,13 @@ __export(src_exports, {
   evaluateProductionFacts: () => evaluateProductionFacts,
   evaluateReuse: () => evaluateReuse,
   evidenceMessage: () => evidenceMessage,
+  expandCampaignBom: () => expandCampaignBom,
   expandDerivedFormats: () => expandDerivedFormats,
   expandDesignAuthoring: () => expandDesignAuthoring,
   expandDesignAuthoringDocument: () => expandDesignAuthoringDocument,
   expandGradientStops: () => expandGradientStops,
   expandQuery: () => expandQuery,
+  expandQuerySync: () => expandQuerySync,
   expandRepeat: () => expandRepeat,
   expandStructure: () => expandStructure,
   exportActionSteps: () => exportActionSteps,
@@ -169896,6 +173686,7 @@ __export(src_exports, {
   forensicSegments: () => forensicSegments,
   forensicTextFindings: () => forensicTextFindings,
   forensicTextWindows: () => forensicTextWindows,
+  formatCampaignIcs: () => formatCampaignIcs,
   formatColor: () => formatColor,
   formatDesignLine: () => formatDesignLine,
   formatDesignRuns: () => formatDesignRuns,
@@ -170145,6 +173936,7 @@ __export(src_exports, {
   kfTrimSpan: () => kfTrimSpan,
   kfUnprojectCentre: () => kfUnprojectCentre,
   labSolidUnit: () => labSolidUnit,
+  layoutDesignDrawText: () => layoutDesignDrawText,
   layoutDesignText: () => layoutDesignText,
   layoutFindings: () => layoutFindings,
   layoutNamePrior: () => layoutNamePrior,
@@ -170177,6 +173969,7 @@ __export(src_exports, {
   looksLikeTable: () => looksLikeTable,
   looksPercussive: () => looksPercussive,
   lowerAuthored: () => lowerAuthored,
+  lowerChartToDrawOps: () => lowerChartToDrawOps,
   makeColorApi: () => makeColorApi,
   makeConnectorsApi: () => makeConnectorsApi,
   makeDesignInput: () => makeDesignInput,
@@ -170253,6 +174046,7 @@ __export(src_exports, {
   normaliseLicence: () => normaliseLicence,
   normaliseQuoteText: () => normaliseQuoteText,
   normaliseRelationGround: () => normaliseRelationGround,
+  normaliseSessionRecord: () => normaliseSessionRecord,
   normalizeForSpeech: () => normalizeForSpeech,
   normalizeFraming: () => normalizeFraming,
   normalizeGain: () => normalizeGain,
@@ -170280,6 +174074,7 @@ __export(src_exports, {
   optimizeDocument: () => optimizeDocument,
   orientContour: () => orientContour,
   originOfText: () => originOfText,
+  outlineDesignDrawText: () => outlineDesignDrawText,
   outputLicenceId: () => outputLicenceId,
   outputLicenceNotice: () => outputLicenceNotice,
   ownLogoSlots: () => ownLogoSlots,
@@ -170311,6 +174106,7 @@ __export(src_exports, {
   paletteTokensJson: () => paletteTokensJson,
   paragraphRanges: () => paragraphRanges,
   parse3dlLut: () => parse3dlLut,
+  parseAirtableRecordsPage: () => parseAirtableRecordsPage,
   parseBackgroundRgb: () => parseBackgroundRgb,
   parseBatchCsv: () => parseBatchCsv,
   parseBoxShadow: () => parseBoxShadow,
@@ -170337,6 +174133,7 @@ __export(src_exports, {
   parseFidelityEdits: () => parseFidelityEdits,
   parseFrameAddress: () => parseFrameAddress,
   parseFxChain: () => parseFxChain,
+  parseGoogleSheetsValuesResponse: () => parseGoogleSheetsValuesResponse,
   parseGradientAngle: () => parseGradientAngle,
   parseGradientSpec: () => parseGradientSpec,
   parseGradientStop: () => parseGradientStop,
@@ -170611,6 +174408,7 @@ __export(src_exports, {
   renameColourRole: () => renameColourRole,
   renameColourway: () => renameColourway,
   render: () => renderDocument,
+  renderChartSpecSvgFragment: () => renderChartSpecSvgFragment,
   renderComparisonPage: () => renderComparisonPage,
   renderDocument: () => renderDocument,
   renderVectorPaint: () => renderVectorPaint,
@@ -170744,6 +174542,7 @@ __export(src_exports, {
   serializeMotionParams: () => serializeMotionParams,
   serializeTextDocument: () => serializeTextDocument,
   serializeUrlState: () => serializeUrlState,
+  sessionRetainedPackage: () => sessionRetainedPackage,
   sessionVersionStamp: () => sessionVersionStamp,
   setAvifCicp: () => setAvifCicp,
   setCanonicalColourway: () => setCanonicalColourway,
@@ -170916,6 +174715,7 @@ __export(src_exports, {
   svgToNativePptx: () => svgToNativePptx,
   svgToPenpotDoc: () => svgToPenpotDoc,
   swatchesFromColors: () => swatchesFromColors,
+  synthesizeAltText: () => synthesizeAltText,
   systemForPlan: () => systemForPlan,
   tangentAt: () => tangentAt,
   textBoundaries: () => textBoundaries,
@@ -170983,7 +174783,9 @@ __export(src_exports, {
   unpackEncrypted: () => unpackEncrypted,
   unpackF16: () => unpackF16,
   unpackToken: () => unpackToken,
+  unpackTokenSync: () => unpackTokenSync,
   unpremultiply: () => unpremultiply,
+  unwrapChartPayload: () => unwrapChartPayload,
   upgradeDesignText: () => upgradeDesignText,
   validProductionPixels: () => validProductionPixels,
   validate: () => validateDocument,
@@ -171366,6 +175168,7 @@ var init_src2 = __esm({
     init_compare2();
     init_compare_yaml();
     init_compare_visual();
+    init_compare_three_check();
     init_text_tools2();
     init_text_syntax();
     init_text_operations();
@@ -171539,6 +175342,11 @@ var init_src2 = __esm({
     init_brand_rules();
     init_brand_tiers();
     init_rule_drafts();
+    init_campaign_bom();
+    init_tabular_connector();
+    init_design_chart_draw();
+    init_design_draw();
+    init_design_page_svg();
   }
 });
 
@@ -172518,12 +176326,12 @@ function woff2Slots(limit3) {
     active--;
     waiting.shift()?.();
   };
-  return (signal) => new Promise((resolve8, reject) => {
+  return (signal) => new Promise((resolve9, reject) => {
     signal?.throwIfAborted();
     const take = () => {
       signal?.removeEventListener("abort", abort);
       active++;
-      resolve8(release);
+      resolve9(release);
     };
     const abort = () => {
       const at2 = waiting.indexOf(take);
@@ -172658,7 +176466,7 @@ var init_woff2 = __esm({
         release();
       }
     };
-    runInWebWorker = (module, bytes2, { timeoutMs, signal }) => new Promise((resolve8, reject) => {
+    runInWebWorker = (module, bytes2, { timeoutMs, signal }) => new Promise((resolve9, reject) => {
       signal?.throwIfAborted();
       const worker = new Worker(new URL("./woff2-decode.worker.ts", import.meta.url), { type: "module" });
       let settled = false;
@@ -172668,7 +176476,7 @@ var init_woff2 = __esm({
         clearTimeout(timer);
         signal?.removeEventListener("abort", abort);
         worker.terminate();
-        if (out) resolve8(out);
+        if (out) resolve9(out);
         else reject(error2);
       };
       const abort = () => finish3(signal?.reason ?? new Woff2Error("decode-failed", "The WOFF2 decode was cancelled."));
@@ -172733,7 +176541,7 @@ var init_woff2_node = __esm({
         release();
       }
     };
-    runInThread = (module, bytes2, { timeoutMs, signal }) => new Promise((resolve8, reject) => {
+    runInThread = (module, bytes2, { timeoutMs, signal }) => new Promise((resolve9, reject) => {
       signal?.throwIfAborted();
       const copy = bytes2.slice();
       let worker;
@@ -172761,7 +176569,7 @@ var init_woff2_node = __esm({
         clearTimeout(timer);
         signal?.removeEventListener("abort", abort);
         void worker.terminate();
-        if (out) resolve8(out);
+        if (out) resolve9(out);
         else reject(error2);
       };
       const abort = () => finish3(signal?.reason ?? new Woff2Error("decode-failed", "The WOFF2 decode was cancelled."));
@@ -172864,65 +176672,6 @@ var init_design_systems = __esm({
     INDEX_FILE = "design-systems.json";
     emptyRegistry = () => ({ format: FORMAT, active: null, startSeen: false, systems: [] });
     indexPath = () => join6(resolveStateDir().dir, INDEX_FILE);
-  }
-});
-
-// packages/core/src/lolly-features.ts
-function recordReader(row, design, declaration) {
-  let reader = row.layout === "flex" || row.layout === "grid" || row.layout === "lockup" || declaration && Array.isArray(row.requires) && row.requires.includes("layout") ? LOLLY_LAYOUT_MIN_READER : 1;
-  if (design && row.kind === "group" && (row.opacity != null && row.opacity !== "" && (!["number", "string"].includes(typeof row.opacity) || Number(row.opacity) !== 100) || !!row.blend && row.blend !== "normal" || !!row.layoutW && row.layoutW !== "fixed" || !!row.layoutH && row.layoutH !== "fixed")) return LOLLY_GROUP_FEATURES_MIN_READER;
-  if (design && (row.kind === "group" || typeof row.pageId === "string" && !!row.pageId.trim() || Array.isArray(row.pages) && row.pages.length > 0 || declaration && (row.id === "pages" && row.type === "blocks" || row.id === "pageId" && row.type === "text" || row.id === "kind" && Array.isArray(row.options) && row.options.some((option) => !!option && typeof option === "object" && option.value === "group")))) {
-    reader = Math.max(reader, LOLLY_HIERARCHY_MIN_READER);
-  }
-  return reader;
-}
-function lollyFeatureReader(sources) {
-  const stack = [
-    { value: sources.session, design: sources.toolId === "design", declaration: false },
-    { value: sources.project, design: false, declaration: false },
-    { value: sources.templates, design: false, declaration: false },
-    { value: sources.toolManifest, design: false, declaration: true }
-  ];
-  const seen = /* @__PURE__ */ new WeakMap();
-  let visited = 0, pending6 = stack.length, reader = 1;
-  while (stack.length) {
-    if (++visited > 2e5) return LOLLY_GROUP_FEATURES_MIN_READER;
-    const item2 = stack.pop();
-    const value2 = item2.value;
-    if (!value2 || typeof value2 !== "object" || ArrayBuffer.isView(value2) || value2 instanceof Blob) continue;
-    const row = value2;
-    const canvas = row.canvas;
-    const source = row.sourceTool;
-    const design = item2.design || row.__toolId === "design" || row.toolId === "design" || item2.declaration && (row.id === "design" || source?.id === "design" || canvas?.groupField === "group" && typeof canvas.textDocumentInput === "string");
-    const mode3 = 1 << Number(design) + 2 * Number(item2.declaration);
-    if ((seen.get(value2) || 0) & mode3) continue;
-    seen.set(value2, (seen.get(value2) || 0) | mode3);
-    reader = Math.max(reader, recordReader(row, design, item2.declaration));
-    if (reader === LOLLY_GROUP_FEATURES_MIN_READER) return reader;
-    const flatBoxes = design && !item2.declaration && Array.isArray(row.boxes);
-    if (flatBoxes) {
-      for (const box4 of row.boxes) {
-        if (++visited > 2e5) return LOLLY_GROUP_FEATURES_MIN_READER;
-        if (!box4 || typeof box4 !== "object" || Array.isArray(box4)) continue;
-        reader = Math.max(reader, recordReader(box4, true, false));
-        if (reader === LOLLY_GROUP_FEATURES_MIN_READER) return reader;
-      }
-    }
-    for (const [key2, child2] of Object.entries(row)) {
-      if (flatBoxes && key2 === "boxes") continue;
-      if (++pending6 > 2e5) return LOLLY_GROUP_FEATURES_MIN_READER;
-      stack.push({ value: child2, design, declaration: item2.declaration });
-    }
-  }
-  return reader;
-}
-var LOLLY_LAYOUT_MIN_READER, LOLLY_HIERARCHY_MIN_READER, LOLLY_GROUP_FEATURES_MIN_READER;
-var init_lolly_features = __esm({
-  "packages/core/src/lolly-features.ts"() {
-    "use strict";
-    LOLLY_LAYOUT_MIN_READER = 6;
-    LOLLY_HIERARCHY_MIN_READER = 7;
-    LOLLY_GROUP_FEATURES_MIN_READER = 8;
   }
 });
 
@@ -173200,20 +176949,20 @@ function varCall(s) {
   if (!CUSTOM_PROP_RE.test(name)) return null;
   return { name, fallback: comma < 0 ? "" : inner.slice(comma + 1).trim() };
 }
-function resolveDeckColorValue(v, resolve8) {
+function resolveDeckColorValue(v, resolve9) {
   let s = (typeof v === "string" ? v : "").trim();
   for (let hop = 0; hop < MAX_VAR_HOPS; hop++) {
     const call3 = varCall(s);
     if (!call3) return s;
-    const got = resolve8?.(call3.name);
+    const got = resolve9?.(call3.name);
     const next2 = (typeof got === "string" ? got.trim() : "") || call3.fallback;
     if (!next2 || next2 === s) return "";
     s = next2;
   }
   return "";
 }
-function deckColor(v, resolve8) {
-  const s = resolveDeckColorValue(v, resolve8);
+function deckColor(v, resolve9) {
+  const s = resolveDeckColorValue(v, resolve9);
   if (!s || s === "transparent") return null;
   const hm = /^#?([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.exec(s);
   if (hm) {
@@ -174496,14 +178245,23 @@ var init_format_sniff2 = __esm({
 // packages/node-shell/src/lolly-file.ts
 var lolly_file_exports = {};
 __export(lolly_file_exports, {
+  LOLLY_FILE_FORMAT: () => LOLLY_FILE_FORMAT,
+  LOLLY_MIN_READER: () => LOLLY_MIN_READER,
+  LOLLY_PROJECT_MIN_READER: () => LOLLY_PROJECT_MIN_READER,
+  LOLLY_READER_VERSION: () => LOLLY_READER_VERSION,
+  LOLLY_RENOVATION_MIN_READER: () => LOLLY_RENOVATION_MIN_READER,
+  LOLLY_TOOL_MIN_READER: () => LOLLY_TOOL_MIN_READER,
   bundledToolFiles: () => bundledToolFiles,
+  openLollyFile: () => openLollyFile,
   readLollyFile: () => readLollyFile,
   readRenovationLollyFile: () => readRenovationLollyFile,
   sriSha256: () => sriSha256,
   stripSvgC2pa: () => stripSvgC2pa,
-  withoutSvgCredentials: () => withoutSvgCredentials
+  withoutSvgCredentials: () => withoutSvgCredentials,
+  writeLollyFile: () => writeLollyFile
 });
 import { createHash as createHash2 } from "node:crypto";
+import { strToU8, zipSync as zipSync2 } from "fflate";
 function sriSha256(bytes2) {
   return `sha256-${createHash2("sha256").update(bytes2).digest("base64")}`;
 }
@@ -174519,33 +178277,117 @@ function openLolly(bytes2) {
   }
   return { files, manifest };
 }
+function isValidMinReader(value2) {
+  return typeof value2 === "number" && Number.isInteger(value2) && value2 >= 1;
+}
+function attachRetainedPackage(target2, retained) {
+  if (!retained) return;
+  Object.defineProperty(target2, "retainedPackage", {
+    value: retained,
+    enumerable: false,
+    configurable: true,
+    writable: true
+  });
+}
+function readAttachedRetainedPackage(target2) {
+  if (!target2 || typeof target2 !== "object" || Array.isArray(target2)) return void 0;
+  const raw = target2.retainedPackage;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return void 0;
+  return validateRetainedPackageStateV1(raw);
+}
+function captureRetainedPackage(manifest, files) {
+  const manifestExtras = {};
+  for (const [k, v] of Object.entries(manifest)) {
+    if (!WRITER_MANIFEST_KEYS.has(k)) {
+      manifestExtras[k] = structuredClone(v);
+    }
+  }
+  const knownPaths = /* @__PURE__ */ new Set([
+    "manifest.json",
+    "lolly.txt",
+    "README.txt",
+    "session.json",
+    "design-system.json",
+    "templates.json",
+    "CREDITS.txt",
+    "portability.json",
+    RENOVATION_PROJECT_PART,
+    ...RENOVATION_PART_KINDS.map((k) => `renovation/${k}.json`)
+  ]);
+  for (const a of manifest.assets ?? []) {
+    if (typeof a?.path === "string" && a.path) knownPaths.add(a.path);
+  }
+  for (const f of manifest.bundledTool?.files ?? []) {
+    if (typeof f?.path === "string" && f.path) knownPaths.add(f.path);
+  }
+  for (const s of manifest.project?.sessions ?? []) {
+    if (typeof s?.path === "string" && s.path) knownPaths.add(s.path);
+    if (typeof s?.thumb === "string" && s.thumb) knownPaths.add(s.thumb);
+  }
+  const parts = [];
+  for (const path of [...files.keys()].sort()) {
+    if (knownPaths.has(path)) continue;
+    const raw = files.get(path);
+    const owner3 = /^extensions\/[^/]+\/.+/.test(path) ? "extension" : "opaque";
+    const vouched = manifest.integrity?.[path];
+    const integrity = typeof vouched === "string" && vouched.startsWith("sha256-") ? vouched : sriSha256(raw);
+    parts.push({
+      path,
+      owner: owner3,
+      integrity,
+      seenAtRevision: 1,
+      inlineBase64: Buffer.from(raw).toString("base64")
+    });
+  }
+  if (parts.length === 0 && Object.keys(manifestExtras).length === 0) return void 0;
+  return validateRetainedPackageStateV1({
+    version: RETAINED_PACKAGE_VERSION,
+    manifestExtras,
+    parts
+  });
+}
 function verifyParts(files, manifest) {
-  if (!manifest.integrity) return;
+  if (!manifest.integrity || typeof manifest.integrity !== "object" || Array.isArray(manifest.integrity)) return;
   for (const [path, expected] of Object.entries(manifest.integrity)) {
     const part = files.get(path);
     if (!part) throw new Error(`This .lolly file is incomplete - "${path}" is missing.`);
-    if (sriSha256(part) !== expected) {
+    if (typeof expected !== "string" || sriSha256(part) !== expected) {
       throw new Error(`This .lolly file failed its integrity check - "${path}" does not match the manifest.`);
+    }
+  }
+  for (const path of files.keys()) {
+    if (path === "manifest.json" || path === "lolly.txt") continue;
+    if (!Object.hasOwn(manifest.integrity, path)) {
+      throw new Error(`This .lolly file part "${path}" is not covered by the file's integrity map.`);
     }
   }
 }
 function readLollyFile(bytes2, opts = {}) {
   const { files, manifest } = openLolly(bytes2);
+  if (typeof manifest.minReader === "number" && manifest.minReader > LOLLY_READER_VERSION) {
+    throw new Error(`This .lolly file needs a newer reader (minReader ${manifest.minReader}).`);
+  }
   if (manifest.kind === "project") {
+    if (!isValidMinReader(manifest.minReader) || manifest.minReader < LOLLY_PROJECT_MIN_READER || !manifest.integrity) {
+      throw new Error("This project folder file has an invalid payload.");
+    }
     const sessions2 = Array.isArray(manifest.project?.sessions) ? manifest.project.sessions.length : 0;
     throw new Error(`This .lolly file is a project folder with ${sessions2} saved sessions. Open it in the Lolly app (Open, or drop it on Projects) to add them.`);
   }
   if (manifest.renovation) {
+    if (!isValidMinReader(manifest.minReader) || manifest.minReader < LOLLY_RENOVATION_MIN_READER || !manifest.integrity) {
+      throw new Error("This renovation has an invalid payload.");
+    }
     throw new Error("This .lolly file is a renovation project, not a saved session. Open it with the rebrand commands, or in the Lolly app.");
   }
-  if (typeof manifest.minReader === "number" && manifest.minReader > LOLLY_READER_VERSION) {
-    throw new Error(`This .lolly file needs a newer reader (minReader ${manifest.minReader}).`);
-  }
   verifyParts(files, manifest);
+  if (manifest.kind !== void 0 && manifest.kind !== "session" && manifest.kind !== "tool") {
+    throw new Error("This .lolly payload kind is not supported.");
+  }
   if (manifest.kind === "tool") {
-    if (!opts.allowTool) throw new Error("This is a reusable tool. Use lolly run file.lolly to render it.");
     const bundle = manifest.bundledTool;
-    if (![2, 6, 7].includes(manifest.minReader ?? 0) || !manifest.integrity || !bundle?.files?.length || bundle.id !== manifest.tool.id || files.has("session.json")) throw new Error("This tool file has an invalid payload.");
+    if (!isValidMinReader(manifest.minReader) || manifest.minReader < LOLLY_TOOL_MIN_READER || !manifest.integrity || !bundle?.files?.length || bundle.id !== manifest.tool.id || files.has("session.json")) throw new Error("This tool file has an invalid payload.");
+    if (!opts.allowTool) throw new Error("This is a reusable tool. Use lolly run file.lolly to render it.");
     const paths = /* @__PURE__ */ new Set();
     for (const entry2 of bundle.files) {
       if (!/^tool\/[\w./-]+$/.test(entry2.path) || entry2.path.split("/").some((p) => p === "." || p === "..") || paths.has(entry2.path) || !files.has(entry2.path) || !manifest.integrity[entry2.path]) throw new Error("This tool file has an invalid or unverified part.");
@@ -174555,10 +178397,13 @@ function readLollyFile(bytes2, opts = {}) {
     const tool = parseJson(files.get("tool/tool.json"));
     if (tool?.id !== bundle.id || bundle.version && tool.version !== bundle.version) throw new Error("This tool file has inconsistent identity.");
     verifyFeatureReader(manifest, { toolManifest: tool });
-    return { manifest, session: {}, files };
+    const sessionObj = {};
+    const retainedPackage2 = captureRetainedPackage(manifest, files);
+    attachRetainedPackage(sessionObj, retainedPackage2);
+    return { manifest, session: sessionObj, files, ...retainedPackage2 ? { retainedPackage: retainedPackage2 } : {} };
   }
   const session = parseJson(files.get("session.json"));
-  if (!session || typeof session !== "object") {
+  if (!session || typeof session !== "object" || Array.isArray(session)) {
     throw new Error("This .lolly file carries no readable session.json.");
   }
   verifyFeatureReader(manifest, {
@@ -174566,11 +178411,82 @@ function readLollyFile(bytes2, opts = {}) {
     templates: parseJson(files.get("templates.json")),
     toolManifest: manifest.bundledTool ? parseJson(files.get("tool/tool.json")) : void 0
   });
-  return { manifest, session, files };
+  if (!isValidMinReader(manifest.minReader)) {
+    throw new Error("This .lolly file has an invalid minReader reader gate.");
+  }
+  const sessionRecord = session;
+  const retainedPackage = captureRetainedPackage(manifest, files);
+  attachRetainedPackage(sessionRecord, retainedPackage);
+  return { manifest, session: sessionRecord, files, ...retainedPackage ? { retainedPackage } : {} };
+}
+function writeLollyFile(input) {
+  const entries = {};
+  const assets = [];
+  let totalBytes = 0;
+  const getAssetBytes = (path) => {
+    if (!input.assetFiles) return void 0;
+    if (input.assetFiles instanceof Map) return input.assetFiles.get(path);
+    return input.assetFiles[path];
+  };
+  for (const asset2 of input.assets ?? []) {
+    const copy = { ...asset2 };
+    if (typeof copy.path === "string" && copy.path) {
+      const partBytes = getAssetBytes(copy.path);
+      if (partBytes) {
+        entries[copy.path] = [partBytes, { level: 0 }];
+        totalBytes += partBytes.byteLength;
+        copy.bytes = partBytes.byteLength;
+      }
+    }
+    assets.push(copy);
+  }
+  entries["session.json"] = [strToU8(JSON.stringify(input.session, null, 2)), { level: 6 }];
+  const rawRetained = input.retainedPackage ?? readAttachedRetainedPackage(input.session);
+  const retained = rawRetained ? validateRetainedPackageStateV1(rawRetained) : null;
+  if (retained) {
+    for (const part of retained.parts) {
+      if (part.path === "manifest.json" || part.path === "lolly.txt") continue;
+      if (Object.hasOwn(entries, part.path)) continue;
+      if (typeof part.inlineBase64 !== "string") continue;
+      const decoded = new Uint8Array(Buffer.from(part.inlineBase64, "base64"));
+      entries[part.path] = [decoded, { level: 0 }];
+    }
+  }
+  const integrity = {};
+  for (const path of Object.keys(entries).sort()) {
+    integrity[path] = sriSha256(entries[path][0]);
+  }
+  for (const asset2 of assets) {
+    if (typeof asset2.path === "string" && integrity[asset2.path]) {
+      asset2.checksum = integrity[asset2.path];
+    }
+  }
+  const featureReader = lollyFeatureReader({ toolId: input.toolId, session: input.session });
+  const carried = assets.filter((a) => a.kind === "asset").length;
+  const manifest = {
+    ...retained ? retained.manifestExtras : {},
+    format: LOLLY_FILE_FORMAT,
+    formatVersion: 1,
+    minReader: Math.max(LOLLY_MIN_READER, featureReader),
+    app: input.app ?? `Lolly ${ENGINE_VERSION}`,
+    engineVersion: input.engineVersion ?? ENGINE_VERSION,
+    kind: "session",
+    tool: { id: input.toolId, ...input.toolVersion ? { version: input.toolVersion } : {} },
+    exportedAt: input.exportedAt ?? (/* @__PURE__ */ new Date()).toISOString(),
+    counts: { assets: carried, byReference: assets.length - carried, bytes: totalBytes },
+    creator: null,
+    assets,
+    ...input.fonts?.length ? { fonts: input.fonts } : {},
+    integrity
+  };
+  return zipSync2({
+    "manifest.json": [strToU8(JSON.stringify(manifest, null, 2)), { level: 6 }],
+    ...entries
+  }, input.zipTime ? { mtime: input.zipTime } : {});
 }
 function verifyFeatureReader(manifest, sources) {
   const required = lollyFeatureReader({ ...sources, toolId: manifest.tool.id });
-  if (required > 1 && (typeof manifest.minReader !== "number" || manifest.minReader < required)) {
+  if (required > 1 && (!isValidMinReader(manifest.minReader) || manifest.minReader < required)) {
     throw new Error(`This .lolly file has an invalid Design feature reader gate (requires reader ${required}).`);
   }
 }
@@ -174578,10 +178494,10 @@ function readRenovationLollyFile(bytes2) {
   const { files, manifest } = openLolly(bytes2);
   const block = manifest.renovation;
   if (!block) throw new Error("This .lolly file carries no renovation project.");
-  if (typeof manifest.minReader === "number" && manifest.minReader > LOLLY_RENOVATION_MIN_READER) {
+  if (typeof manifest.minReader === "number" && manifest.minReader > LOLLY_READER_VERSION) {
     throw new Error(`This .lolly file needs a newer reader (minReader ${manifest.minReader}).`);
   }
-  if (typeof manifest.minReader !== "number" || manifest.minReader < LOLLY_RENOVATION_MIN_READER || !manifest.integrity) {
+  if (!isValidMinReader(manifest.minReader) || manifest.minReader < LOLLY_RENOVATION_MIN_READER || !manifest.integrity) {
     throw new Error("This renovation has an invalid payload.");
   }
   verifyParts(files, manifest);
@@ -174668,20 +178584,35 @@ function withoutSvgCredentials(bytes2, format) {
   const text14 = Buffer.from(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength).toString("latin1");
   return text14.includes("<c2pa:manifest") ? new Uint8Array(Buffer.from(stripSvgC2pa(text14), "latin1")) : bytes2;
 }
-var LOLLY_FILE_FORMAT, LOLLY_READER_VERSION, LOLLY_RENOVATION_MIN_READER, RENOVATION_PROJECT_PART, RENOVATION_PART_KINDS, MAX_RENOVATION_ASSETS, MAX_RENOVATION_ID, MAX_RENOVATION_NAME;
+var LOLLY_FILE_FORMAT, LOLLY_MIN_READER, LOLLY_TOOL_MIN_READER, LOLLY_PROJECT_MIN_READER, LOLLY_READER_VERSION, LOLLY_RENOVATION_MIN_READER, RENOVATION_PROJECT_PART, RENOVATION_PART_KINDS, MAX_RENOVATION_ASSETS, MAX_RENOVATION_ID, MAX_RENOVATION_NAME, WRITER_MANIFEST_KEYS, openLollyFile;
 var init_lolly_file = __esm({
   "packages/node-shell/src/lolly-file.ts"() {
     "use strict";
     init_src2();
+    init_outcome_v1();
     init_lolly_features();
     LOLLY_FILE_FORMAT = "lolly-share";
-    LOLLY_READER_VERSION = 8;
+    LOLLY_MIN_READER = 1;
+    LOLLY_TOOL_MIN_READER = 2;
+    LOLLY_PROJECT_MIN_READER = 3;
+    LOLLY_READER_VERSION = 9;
     LOLLY_RENOVATION_MIN_READER = 4;
     RENOVATION_PROJECT_PART = "renovation/project.json";
     RENOVATION_PART_KINDS = ["sourceDeck", "census", "plan", "compiled"];
     MAX_RENOVATION_ASSETS = 5e3;
     MAX_RENOVATION_ID = 128;
     MAX_RENOVATION_NAME = 200;
+    WRITER_MANIFEST_KEYS = /* @__PURE__ */ new Set([
+      ...LOLLY_MANIFEST_ENVELOPE_KEYS,
+      "creator",
+      "thumb",
+      "bundledTool",
+      "portability",
+      "__proto__",
+      "constructor",
+      "prototype"
+    ]);
+    openLollyFile = readLollyFile;
   }
 });
 
@@ -176317,11 +180248,11 @@ async function inflatePptx(bytes2) {
     return data;
   };
   if (typeof Worker === "undefined") return Promise.resolve().then(() => guard(unzipSync2(u82, { filter })));
-  return new Promise((resolve8, reject) => {
+  return new Promise((resolve9, reject) => {
     unzip(u82, { filter }, (err, data) => {
       if (err) return reject(err);
       try {
-        resolve8(guard(data));
+        resolve9(guard(data));
       } catch (e) {
         reject(e);
       }
@@ -176451,13 +180382,13 @@ async function rebrandPptx(bytes2, plan) {
   }
   if (plan?.dropEmbeddedFonts === true) enginePlan.dropEmbeddedFonts = true;
   const { parts: outParts, report: report4 } = rebrandPptxParts2(parts, enginePlan);
-  const { zipSync: zipSync3 } = await import("fflate");
+  const { zipSync: zipSync4 } = await import("fflate");
   const enc6 = new TextEncoder();
   const files = {};
   for (const [path, content2] of Object.entries(outParts)) {
     files[path] = typeof content2 === "string" ? enc6.encode(content2) : content2;
   }
-  return { bytes: zipSync3(files), report: report4 };
+  return { bytes: zipSync4(files), report: report4 };
 }
 function createPptxAPI(opts = {}) {
   const parseXml = opts.parseXml ?? ((xml3) => new DOMParser().parseFromString(xml3, "application/xml"));
@@ -178710,8 +182641,8 @@ function trailerId(doc) {
   }
 }
 function yieldToHost() {
-  return new Promise((resolve8) => {
-    setTimeout(resolve8, 0);
+  return new Promise((resolve9) => {
+    setTimeout(resolve9, 0);
   });
 }
 async function sourceDeckFromPdf(bytes2, opts) {
@@ -180278,8 +184209,8 @@ function poseRestatesTransform(t) {
   return Math.abs(Math.hypot(a, b) - 1) < tol && Math.abs(Math.hypot(c, d) - 1) < tol && Math.abs(a * c + b * d) < tol;
 }
 function yieldToHost2() {
-  return new Promise((resolve8) => {
-    setTimeout(resolve8, 0);
+  return new Promise((resolve9) => {
+    setTimeout(resolve9, 0);
   });
 }
 async function sourceDeckFromPptx(parts, parseXml, opts) {
@@ -181240,7 +185171,7 @@ __export(adobe_psd_node_exports, {
   readPsdPortable: () => readPsdPortable
 });
 import { readFile as readFile5 } from "node:fs/promises";
-import { inflateSync as inflateSync2 } from "node:zlib";
+import { inflateSync as inflateSync3 } from "node:zlib";
 import { join as join9 } from "node:path";
 function loadPsdKernel() {
   pending ??= readFile5(new URL("../wasm/adobe-psd/adobe-psd.wasm", import.meta.url)).catch((error2) => {
@@ -181254,7 +185185,7 @@ function loadPsdKernel() {
 }
 async function readPsdPortable(bytes2, options2 = {}) {
   try {
-    return readPsd(bytes2, { inflate: (b, maxOut) => new Uint8Array(inflateSync2(b, { maxOutputLength: maxOut })), ...options2 });
+    return readPsd(bytes2, { inflate: (b, maxOut) => new Uint8Array(inflateSync3(b, { maxOutputLength: maxOut })), ...options2 });
   } catch (error2) {
     if (!(error2 instanceof PsdUnsupportedError) || !["depth", "color-mode"].includes(error2.code)) throw error2;
     return (await loadPsdKernel()).read(bytes2, options2);
@@ -181278,8 +185209,8 @@ import { Unzlib as Unzlib3, unzlibSync as unzlibSync6 } from "fflate";
 function pipelineReaderFor(kind) {
   return kind === "pdf" ? PDF_PIPELINE_READER : kind === "psd" ? PSD_PIPELINE_READER : PIPELINE_READER;
 }
-function mediaRefFor(sha256Hex7) {
-  return `${MEDIA_REF_PREFIX}${sha256Hex7}`;
+function mediaRefFor(sha256Hex8) {
+  return `${MEDIA_REF_PREFIX}${sha256Hex8}`;
 }
 function sourceHashOf(bytes2) {
   return `sha256:${createHash3("sha256").update(bytes2).digest("hex")}`;
@@ -181952,7 +185883,7 @@ function designSessionFromCompiled(compiled4, opts) {
   return { values, mediaRefs };
 }
 async function buildDesignLolly(input) {
-  const { zipSync: zipSync3, strToU8 } = await import("fflate");
+  const { zipSync: zipSync4, strToU8: strToU82 } = await import("fflate");
   const entries = {};
   const assets = [];
   const missingMedia = [];
@@ -181981,12 +185912,24 @@ async function buildDesignLolly(input) {
       mime: held2.mime
     });
   }
-  entries["session.json"] = [strToU8(JSON.stringify(input.session.values, null, 2)), { level: 6 }];
+  entries["session.json"] = [strToU82(JSON.stringify(input.session.values, null, 2)), { level: 6 }];
+  const rawRetained = input.retainedPackage ?? input.session.values.retainedPackage;
+  const retained = rawRetained && typeof rawRetained === "object" && !Array.isArray(rawRetained) ? validateRetainedPackageStateV1(rawRetained) : null;
+  if (retained) {
+    for (const part of retained.parts) {
+      if (part.path === "manifest.json" || part.path === "lolly.txt") continue;
+      if (Object.hasOwn(entries, part.path)) continue;
+      if (typeof part.inlineBase64 !== "string") continue;
+      const decoded = new Uint8Array(Buffer.from(part.inlineBase64, "base64"));
+      entries[part.path] = [decoded, { level: 0 }];
+    }
+  }
   const integrity = {};
   for (const path of Object.keys(entries).sort()) integrity[path] = sriSha256(entries[path][0]);
   for (const asset2 of assets) if (typeof asset2.path === "string") asset2.checksum = integrity[asset2.path];
   const carried = assets.filter((asset2) => asset2.kind === "asset").length;
   const manifest = {
+    ...retained ? retained.manifestExtras : {},
     format: "lolly-share",
     formatVersion: 1,
     minReader: lollyFeatureReader({ toolId: DESIGN_TOOL_ID, session: input.session.values }),
@@ -182000,8 +185943,8 @@ async function buildDesignLolly(input) {
     assets,
     integrity
   };
-  const bytes2 = zipSync3({
-    "manifest.json": [strToU8(JSON.stringify(manifest, null, 2)), { level: 6 }],
+  const bytes2 = zipSync4({
+    "manifest.json": [strToU82(JSON.stringify(manifest, null, 2)), { level: 6 }],
     ...entries
   }, input.zipTime ? { mtime: input.zipTime } : {});
   return { bytes: bytes2, missingMedia };
@@ -182062,19 +186005,20 @@ async function compiledDeckToPptx(input) {
     meta: input.title ? { title: input.title } : null,
     now: input.now
   });
-  const { zipSync: zipSync3 } = await import("fflate");
+  const { zipSync: zipSync4 } = await import("fflate");
   const encoder5 = new TextEncoder();
   const files = {};
   for (const [path, content2] of Object.entries(parts)) {
     files[path] = typeof content2 === "string" ? encoder5.encode(content2) : content2;
   }
-  return { bytes: zipSync3(files), notes: result.notes };
+  return { bytes: zipSync4(files), notes: result.notes };
 }
 var RebrandPipelineError, PIPELINE_READER, PDF_PIPELINE_READER, PSD_PIPELINE_READER, MEDIA_REF_PREFIX, CFB_MAGIC, LATIN1, ascii4, PDF_HEADER, PDF_STARTXREF, PDF_TRAILER, PDF_STREAM, PDF_HEADER_WINDOW, PDF_STARTXREF_WINDOW, PDF_DICT_WINDOW, PDF_ENCRYPT_ENTRY, FLATTENED_MAX_PIXELS, u16be3, u16le2, u24le2, u32be3, i32le, tagAt, PNG_SIGNATURE, INFLATE_STEP2, ALGORITHM_VERSION_MAX, FLATTENED_SUFFIX, PLAN_SCHEMA_PATH, planValidator, DESIGN_TOOL_ID, REBRAND_HANDOFF_KEY, rowText2, PLACEHOLDER_CLASS_WORDS, MIME_EXT;
 var init_pipeline = __esm({
   "packages/node-shell/src/rebrand/pipeline.ts"() {
     "use strict";
     init_pack_fonts();
+    init_outcome_v1();
     init_lolly_features();
     init_src2();
     init_deck_compile();
@@ -183945,7 +187889,7 @@ function withoutDataUrls(svg) {
 function varFallbacks(markup) {
   let failed2 = false;
   const declared = (name) => new RegExp(`${name.replace(/[-]/g, "\\-")}\\s*:`).test(markup);
-  const resolve8 = (value2, depth) => {
+  const resolve9 = (value2, depth) => {
     if (depth > 8) {
       failed2 = true;
       return value2;
@@ -183970,11 +187914,11 @@ function varFallbacks(markup) {
       if (comma < 0 || !/^--[\w-]+$/.test(name) || declared(name)) {
         failed2 = true;
         out += value2.slice(at2, end);
-      } else out += resolve8(body.slice(comma + 1).trim(), depth + 1);
+      } else out += resolve9(body.slice(comma + 1).trim(), depth + 1);
       cursor = end;
     }
   };
-  const next2 = markup.replace(/var\([^"'<>]*/g, (run4) => run4.includes("var(") ? resolve8(run4, 0) : run4);
+  const next2 = markup.replace(/var\([^"'<>]*/g, (run4) => run4.includes("var(") ? resolve9(run4, 0) : run4);
   return failed2 ? null : next2;
 }
 function isEngineSrgb(icc) {
@@ -184002,7 +187946,7 @@ function jpegRefusal(bytes2) {
   return null;
 }
 async function pngRefusal(bytes2) {
-  const { inflateSync: inflateSync4 } = await import("node:zlib");
+  const { inflateSync: inflateSync5 } = await import("node:zlib");
   const view = new DataView(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength);
   let srgb2 = false;
   for (let at2 = 8; at2 + 8 <= bytes2.length; ) {
@@ -184013,7 +187957,7 @@ async function pngRefusal(bytes2) {
     if (type === "iCCP") {
       let icc = null;
       try {
-        icc = new Uint8Array(inflateSync4(body.subarray(body.indexOf(0) + 2), { maxOutputLength: 1 << 20 }));
+        icc = new Uint8Array(inflateSync5(body.subarray(body.indexOf(0) + 2), { maxOutputLength: 1 << 20 }));
       } catch {
         icc = null;
       }
@@ -185295,8 +189239,8 @@ async function waitForExport(page3, format, idleMs = exportIdleTimeout(format)) 
   let settled = false;
   let rejectWait;
   let resolveWait;
-  const result = new Promise((resolve8, reject) => {
-    resolveWait = resolve8;
+  const result = new Promise((resolve9, reject) => {
+    resolveWait = resolve9;
     rejectWait = reject;
   });
   void result.catch(() => {
@@ -187013,13 +190957,15 @@ async function packageDesign(input, opts = {}) {
   const mediaRefs = [.../* @__PURE__ */ new Set([...media.keys(), ...opts.allowMissingMedia ? [...missingUploads.keys()] : []])];
   const exportedAt = opts.exportedAt ?? packageTime();
   if (Number.isNaN(new Date(exportedAt).getTime())) throw new DesignPackageError("input.unreadable", `exportedAt is not a time: ${exportedAt}.`);
+  const retainedFromInput = opts.retainedPackage ?? (input && typeof input === "object" && !Array.isArray(input) ? input.retainedPackage : void 0);
   const written = await buildDesignLolly({
     session: { values, mediaRefs },
     media,
     name: label6,
     ...toolVersion ? { toolVersion } : {},
     exportedAt,
-    zipTime: zipTimeOf(exportedAt)
+    zipTime: zipTimeOf(exportedAt),
+    ...retainedFromInput ? { retainedPackage: retainedFromInput } : {}
   });
   const bytes2 = stampZipTimes(written.bytes, exportedAt);
   const readback = verifyReadback(bytes2, { rows: rows3.length, label: label6, filename, media: [...media.keys()] });
@@ -187203,8 +191149,8 @@ async function serveSessionOnce(page3, origin, path, bytes2) {
   let consumed = false;
   let asked = () => {
   };
-  const requested = new Promise((resolve8) => {
-    asked = resolve8;
+  const requested = new Promise((resolve9) => {
+    asked = resolve9;
   });
   const remove = async () => {
     if (removed) return;
@@ -187230,8 +191176,8 @@ async function serveSessionOnce(page3, origin, path, bytes2) {
 }
 async function probeOpenRoute(page3) {
   let timer;
-  const late = new Promise((resolve8) => {
-    timer = setTimeout(() => resolve8(null), OPEN_ROUTE_PROBE_MS);
+  const late = new Promise((resolve9) => {
+    timer = setTimeout(() => resolve9(null), OPEN_ROUTE_PROBE_MS);
   });
   const asked = page3.evaluate((mountingAttr) => {
     const view = document.getElementById("view");
@@ -187305,8 +191251,8 @@ async function openSessionInPage(page3, base, bytes2, name, opts = {}) {
     });
     let quiet2;
     const askMs = Math.min(timeout, opts.askTimeoutMs ?? OPEN_ROUTE_ASK_MS);
-    const silent = new Promise((resolve8) => {
-      quiet2 = setTimeout(() => resolve8({ kind: "silent" }), askMs);
+    const silent = new Promise((resolve9) => {
+      quiet2 = setTimeout(() => resolve9({ kind: "silent" }), askMs);
     });
     void requested.then(() => clearTimeout(quiet2));
     const outcome = await Promise.race([
@@ -187475,10 +191421,10 @@ function runJxl(request3, signal) {
     pending2--;
   });
   if (!signal) return task;
-  return new Promise((resolve8, reject) => {
+  return new Promise((resolve9, reject) => {
     const abort = () => reject(signal.reason);
     signal.addEventListener("abort", abort, { once: true });
-    task.then(resolve8, reject).finally(() => signal.removeEventListener("abort", abort));
+    task.then(resolve9, reject).finally(() => signal.removeEventListener("abort", abort));
   });
 }
 function workerPath() {
@@ -187497,7 +191443,7 @@ function workerPath() {
 function runWorker(request3, signal) {
   validateJxlRequest(request3);
   signal?.throwIfAborted();
-  return new Promise((resolve8, reject) => {
+  return new Promise((resolve9, reject) => {
     const worker = new Worker3(workerPath(), { workerData: request3, execArgv: [] });
     let settled = false;
     const finish3 = (error2, result) => {
@@ -187507,7 +191453,7 @@ function runWorker(request3, signal) {
       signal?.removeEventListener("abort", abort);
       void worker.terminate();
       if (error2) reject(error2);
-      else resolve8(result);
+      else resolve9(result);
     };
     const abort = () => finish3(signal?.reason instanceof Error ? signal.reason : new Error("JPEG XL operation cancelled."));
     const timer = setTimeout(() => finish3(new Error("JPEG XL operation exceeded its two-minute budget.")), JXL_LIMITS.budgetMs);
@@ -187978,7 +191924,7 @@ async function canvasToJpeg(canvas, quality) {
   if (typeof canvas.convertToBlob === "function") {
     return canvas.convertToBlob({ type: "image/jpeg", quality });
   }
-  return new Promise((resolve8) => canvas.toBlob(resolve8, "image/jpeg", quality));
+  return new Promise((resolve9) => canvas.toBlob(resolve9, "image/jpeg", quality));
 }
 async function recodeJpeg(jpgBytes, { maxDim, quality, grayscale }) {
   let bmp;
@@ -189735,11 +193681,11 @@ function transformPath(pathStr, offsetX, offsetY, scale) {
   });
 }
 function clustersFrom(pieces, textLength) {
-  const r26 = (n7) => Math.round(n7 * 100) / 100;
+  const r27 = (n7) => Math.round(n7 * 100) / 100;
   const starts = [...pieces.keys()].sort((a, b) => a - b);
   return starts.map((start, i) => {
     const p = pieces.get(start);
-    return { start, end: i + 1 < starts.length ? starts[i + 1] : textLength, d: p.d, x: r26(p.x), advance: r26(p.advance) };
+    return { start, end: i + 1 < starts.length ? starts[i + 1] : textLength, d: p.d, x: r27(p.x), advance: r27(p.advance) };
   });
 }
 function createNodeTextAPI({ repoRoot: repoRoot2, assets, parseXml }) {
@@ -192652,7 +196598,7 @@ function createNodeTextTools() {
       return highlightCode(text14, language, options2);
     },
     run(request3) {
-      return new Promise((resolve8, reject) => {
+      return new Promise((resolve9, reject) => {
         const worker = new Worker5(new URL("./text-tools-worker.ts", import.meta.url), {
           workerData: request3
         });
@@ -192663,7 +196609,7 @@ function createNodeTextTools() {
         worker.once("message", (value2) => {
           clearTimeout(timer);
           void worker.terminate();
-          if (value2.result) resolve8(value2.result);
+          if (value2.result) resolve9(value2.result);
           else reject(new Error(value2.error));
         });
         worker.once("error", (error2) => {
@@ -193081,7 +197027,7 @@ function readAdvert(file, probe) {
   return { port, token: token2, pid, version: typeof value2.version === "string" ? value2.version : "", file };
 }
 function call(port, request3, timeoutMs, what = "desktop render endpoint", maxReply = MAX_REPLY_BYTES) {
-  return new Promise((resolve8, reject) => {
+  return new Promise((resolve9, reject) => {
     const body = Buffer.from(JSON.stringify(request3), "utf8");
     const header = Buffer.alloc(4);
     header.writeUInt32BE(body.length, 0);
@@ -193095,7 +197041,7 @@ function call(port, request3, timeoutMs, what = "desktop render endpoint", maxRe
       settled = true;
       socket.destroy();
       if (err) reject(err);
-      else resolve8(reply);
+      else resolve9(reply);
     };
     socket.setTimeout(timeoutMs, () => finish3(new DesktopRendererError(
       `The ${what} on 127.0.0.1:${port} stopped answering after ${Math.round(timeoutMs / 1e3)}s.`
@@ -193180,12 +197126,12 @@ function startDesktopServer(executablePath, platform = process.platform) {
     }
   }
   if (executablePath) {
-    return new Promise((resolve8) => {
+    return new Promise((resolve9) => {
       let settled = false;
       const finish3 = (started) => {
         if (settled) return;
         settled = true;
-        resolve8(started);
+        resolve9(started);
       };
       try {
         const child2 = spawn(executablePath, ["--render-server"], {
@@ -193438,7 +197384,7 @@ __export(design_still_exports, {
 });
 import { existsSync as existsSync21 } from "node:fs";
 import { join as join32 } from "node:path";
-import { inflateSync as inflateSync3 } from "node:zlib";
+import { inflateSync as inflateSync4 } from "node:zlib";
 function designRasterChoice(env = process.env) {
   const raw = env[DESIGN_RASTER_ENV];
   const value2 = (raw ?? "").trim().toLowerCase();
@@ -193580,7 +197526,7 @@ function pngProfileRefusal(bytes2) {
       const nul = body.indexOf(0);
       let icc = null;
       try {
-        icc = new Uint8Array(inflateSync3(body.subarray(nul + 2), { maxOutputLength: 1 << 20 }));
+        icc = new Uint8Array(inflateSync4(body.subarray(nul + 2), { maxOutputLength: 1 << 20 }));
       } catch {
         icc = null;
       }
@@ -195822,7 +199768,7 @@ function resolveResvg() {
   return resvgPath;
 }
 function rasterInChild(job) {
-  return new Promise((resolve8, reject) => {
+  return new Promise((resolve9, reject) => {
     const child2 = spawn3(process.execPath, ["-e", CHILD, resolveResvg()], { stdio: ["pipe", "pipe", "pipe"] });
     const out = [];
     let size = 0, err = "";
@@ -195858,7 +199804,7 @@ function rasterInChild(job) {
         reject(new RasterCrash(`The picture could not be drawn (${why}).`));
         return;
       }
-      resolve8({ width: buf.readUInt32BE(0), height: buf.readUInt32BE(4), bytes: new Uint8Array(buf.buffer, buf.byteOffset + 8, buf.length - 8) });
+      resolve9({ width: buf.readUInt32BE(0), height: buf.readUInt32BE(4), bytes: new Uint8Array(buf.buffer, buf.byteOffset + 8, buf.length - 8) });
     }));
     child2.stdin.on("error", () => {
     });
@@ -196055,7 +200001,7 @@ import { promisify as promisify3 } from "node:util";
 import { mkdtemp as mkdtemp2, writeFile as writeFile5, rm as rm4 } from "node:fs/promises";
 import { tmpdir as tmpdir3 } from "node:os";
 import { join as join35 } from "node:path";
-async function collectProductionMotion(bytes2, contract2, signal, binaries = { probe: "ffprobe", decode: "ffmpeg" }) {
+async function collectProductionMotion(bytes2, contract3, signal, binaries = { probe: "ffprobe", decode: "ffmpeg" }) {
   signal?.throwIfAborted();
   const facts2 = { limitations: ["motion-appearance-between-samples-unmeasured", "decoded-rgb8-not-hdr-or-cross-device-conformance", "encoded-pixels-do-not-prove-text-or-chart-semantics"] };
   if (!bytes2.length || bytes2.length > 32 * 1024 * 1024) {
@@ -196103,9 +200049,9 @@ async function collectProductionMotion(bytes2, contract2, signal, binaries = { p
     const review = await inspectMotionBytes(bytes2, {}, binaries, { signal, timeoutMs: 6e4, strict: true });
     facts2.records = { motionDecoder: decoder6, motionReview: JSON.parse(JSON.stringify(review)) };
     const measured = (id5) => review.checks.find((c) => c.id === id5)?.measured;
-    const times = contract2.motion.comparison?.times ?? [];
+    const times = contract3.motion.comparison?.times ?? [];
     const sampleBudget = times.length * width * height <= 16e6;
-    const indices = sampleBudget ? [...new Set(times.map((t) => Math.round(t * contract2.motion.fps)))] : [];
+    const indices = sampleBudget ? [...new Set(times.map((t) => Math.round(t * contract3.motion.fps)))] : [];
     if (!sampleBudget) facts2.limitations.push("motion-sample-pixel-budget");
     const selection = indices.length ? `,select='${indices.map((n7) => `eq(n,${n7})`).join("+")}'` : "";
     const args = [
@@ -196143,7 +200089,7 @@ async function collectProductionMotion(bytes2, contract2, signal, binaries = { p
     }
     const first = frames[0].time, last = frames.at(-1).time;
     const decodedFps = frames.length > 1 ? (frames.length - 1) / (last - first) : fps;
-    const temporalError = Math.max(...frames.map((f, i) => Math.abs(f.time - i / contract2.motion.fps)));
+    const temporalError = Math.max(...frames.map((f, i) => Math.abs(f.time - i / contract3.motion.fps)));
     const audioAnalysis = !audio.length || !review.checks.some((c) => c.id === "decoded-analysis" && c.status === "not-run");
     facts2.readable = audioAnalysis ? true : void 0;
     facts2.motion = { seconds: last + 1 / decodedFps, fps: decodedFps, frameCount: frames.length, timestampError: temporalError, audio: audio.length === 1 };
@@ -196158,7 +200104,7 @@ async function collectProductionMotion(bytes2, contract2, signal, binaries = { p
     const frameBytes = width * height * 4;
     if (indices.length && decoded.stdout.length === indices.length * frameBytes) {
       facts2.motion.samples = times.flatMap((time2) => {
-        const index2 = Math.round(time2 * contract2.motion.fps), position = indices.indexOf(index2), frame = frames[index2];
+        const index2 = Math.round(time2 * contract3.motion.fps), position = indices.indexOf(index2), frame = frames[index2];
         return frame ? [{ time: time2, timestamp: frame.time, pixels: { width, height, rgba: new Uint8Array(decoded.stdout.subarray(position * frameBytes, (position + 1) * frameBytes)) } }] : [];
       });
     }
@@ -196201,7 +200147,7 @@ import { mkdtemp as mkdtemp3, readFile as readFile28, rm as rm5, writeFile as wr
 import { tmpdir as tmpdir4 } from "node:os";
 import { join as join36 } from "node:path";
 import { promisify as promisify4 } from "node:util";
-async function collectProductionPdf(bytes2, contract2, signal) {
+async function collectProductionPdf(bytes2, contract3, signal) {
   const facts2 = { format: "pdf", limitations: ["pdf-print-colour-and-overprint-unchecked", "pdf-font-identity-unchecked"] };
   const dir = await mkdtemp3(join36(tmpdir4(), "lolly-production-"));
   try {
@@ -196233,7 +200179,7 @@ async function collectProductionPdf(bytes2, contract2, signal) {
     for (let page3 = 1; page3 <= pages; page3++) facts2.text[`page:${page3}`] = (extracted[page3 - 1] ?? "").trim();
     facts2.readable = true;
     facts2.limitations.push("pdf-text-extraction-does-not-prove-visibility");
-    if (contract2.comparison || contract2.alpha !== "any") {
+    if (contract3.comparison || contract3.alpha !== "any") {
       if (pages !== 1 || !facts2.width || !facts2.height || Math.ceil(facts2.width) * Math.ceil(facts2.height) > PRODUCTION_MAX_PIXELS) facts2.limitations.push("pdf-pixel-budget-or-multiple-pages");
       else {
         await exec("pdftoppm", ["-f", "1", "-singlefile", "-cropbox", "-scale-dimension-before-rotation", "-r", "96", "-png", file, join36(dir, "page")], opts);
@@ -196336,8 +200282,8 @@ async function productionRaster(bytes2, signal) {
     return { format, ...gap2 ? {} : { readable: false }, limitations: [gap2 ? "pixel-decoder-unavailable-or-budget" : "pixel-decode-failed"] };
   }
 }
-async function inspectProductionBytes(bytes2, contract2, reference3, signal, resolved2) {
-  return inspectProduction(bytes2, contract2, collectProduction, { reference: reference3, signal, resolved: resolved2 });
+async function inspectProductionBytes(bytes2, contract3, reference3, signal, resolved2) {
+  return inspectProduction(bytes2, contract3, collectProduction, { reference: reference3, signal, resolved: resolved2 });
 }
 var collectProduction;
 var init_production2 = __esm({
@@ -196347,17 +200293,17 @@ var init_production2 = __esm({
     init_production_motion();
     init_production_pdf();
     init_production_files();
-    collectProduction = async (bytes2, contract2, signal) => {
+    collectProduction = async (bytes2, contract3, signal) => {
       signal?.throwIfAborted();
-      if (contract2.profile === "lolly/production-motion-v1") return collectProductionMotion(bytes2, contract2, signal);
+      if (contract3.profile === "lolly/production-motion-v1") return collectProductionMotion(bytes2, contract3, signal);
       const format = productionFormat(bytes2);
       if (bytes2.length > 32 * 1024 * 1024) return { limitations: ["artifact-byte-budget-exceeded"] };
-      if (format === "pdf") return collectProductionPdf(bytes2, contract2, signal);
+      if (format === "pdf") return collectProductionPdf(bytes2, contract3, signal);
       if (format === "png" || format === "jpg") return productionRaster(bytes2, signal);
       try {
         const specifier = "jsdom";
         const { JSDOM: JSDOM2 } = await import(specifier);
-        return await collectProductionSvg(bytes2, contract2, async (xml3, ids3) => {
+        return await collectProductionSvg(bytes2, contract3, async (xml3, ids3) => {
           const dom = new JSDOM2(xml3, { contentType: "image/svg+xml" });
           try {
             const root3 = dom.window.document.documentElement;
@@ -201026,7 +204972,7 @@ function assertPublicHttpShape(url) {
   if (url.username || url.password) throw new PublicHttpError("refused", "The URL must not carry a username or password.");
   if (url.toString().length > 8192) throw new PublicHttpError("refused", "The URL is too long.");
 }
-var requestPinned = (url, { address, signal, headers }) => new Promise((resolve8, reject) => {
+var requestPinned = (url, { address, signal, headers }) => new Promise((resolve9, reject) => {
   const hostname = url.hostname.replace(/^\[|\]$/g, "");
   const send2 = url.protocol === "https:" ? httpsRequest : httpRequest;
   const req = send2({
@@ -201050,9 +204996,9 @@ var requestPinned = (url, { address, signal, headers }) => new Promise((resolve8
     const status = res.statusCode ?? 502;
     if ([204, 205, 304].includes(status)) {
       res.destroy();
-      resolve8(new Response(null, { status, headers: responseHeaders }));
+      resolve9(new Response(null, { status, headers: responseHeaders }));
     } else {
-      resolve8(new Response(Readable.toWeb(res), { status, headers: responseHeaders }));
+      resolve9(new Response(Readable.toWeb(res), { status, headers: responseHeaders }));
     }
   });
   req.once("error", reject);
@@ -201071,12 +205017,12 @@ async function resolveHost(hostname) {
 }
 function withinDeadline(operation, signal) {
   signal.throwIfAborted();
-  return new Promise((resolve8, reject) => {
+  return new Promise((resolve9, reject) => {
     const abort = () => {
       reject(signal.reason);
     };
     signal.addEventListener("abort", abort, { once: true });
-    operation.then(resolve8, reject).finally(() => signal.removeEventListener("abort", abort));
+    operation.then(resolve9, reject).finally(() => signal.removeEventListener("abort", abort));
   });
 }
 async function checkedAddress(url, resolver, signal) {
@@ -201191,7 +205137,7 @@ async function fetchPublicBytes(raw, opts = {}) {
 
 // shells/cli/src/bridge.ts
 init_src2();
-import { zipSync as zipSync2 } from "fflate";
+import { zipSync as zipSync3 } from "fflate";
 
 // packages/node-shell/src/press-separation-node.ts
 init_src2();
@@ -202357,12 +206303,12 @@ async function acquire(caps, waitMs) {
     "rondo.busy"
   );
   if (waiters.length >= caps.maxQueued) throw busy();
-  await new Promise((resolve8, reject) => {
+  await new Promise((resolve9, reject) => {
     const waiter = {
       cap: caps.maxConcurrent,
       wake: () => {
         clearTimeout(timer);
-        resolve8();
+        resolve9();
       }
     };
     const timer = setTimeout(() => {
@@ -202385,7 +206331,7 @@ var STDERR_KEEP = 2048;
 var live = /* @__PURE__ */ new Set();
 function runWorker2(job, caps, timeoutMs, limitText) {
   const url = workerUrl2();
-  return new Promise((resolve8, reject) => {
+  return new Promise((resolve9, reject) => {
     let worker;
     try {
       worker = new Worker4(url, {
@@ -202417,7 +206363,7 @@ function runWorker2(job, caps, timeoutMs, limitText) {
       clearTimeout(timer);
       void worker.terminate();
       if (err) reject(err);
-      else resolve8(value2);
+      else resolve9(value2);
     };
     const timer = setTimeout(() => {
       finish3(new RondoAudioError(`The song ran past ${limitText} and was stopped.`, "rondo.vm.timeout"));
@@ -205276,13 +209222,13 @@ function withAbort(signal, message2, work) {
   if (!signal) return work(() => false);
   if (signal.aborted) return Promise.reject(abortError2(message2));
   let stop = false;
-  return new Promise((resolve8, reject) => {
+  return new Promise((resolve9, reject) => {
     const onAbort = () => {
       stop = true;
       reject(abortError2(message2));
     };
     signal.addEventListener("abort", onAbort, { once: true });
-    work(() => stop || signal.aborted).then(resolve8, reject).finally(() => signal.removeEventListener("abort", onAbort));
+    work(() => stop || signal.aborted).then(resolve9, reject).finally(() => signal.removeEventListener("abort", onAbort));
   });
 }
 var NEEDS_PLATFORM_CODEC2 = /\.(mp3|m4a|aac|ogg|oga|opus|flac|weba|webm|mp4|mov)$/i;
@@ -205350,8 +209296,8 @@ function downmix2(channels) {
   return mono;
 }
 var RUNTIME_SPECIFIERS = ["@huggingface/transformers", "onnxruntime-node"];
-function isSpeechRuntimeAvailable(resolve8) {
-  const r5 = resolve8 ?? createRequire6(import.meta.url).resolve;
+function isSpeechRuntimeAvailable(resolve9) {
+  const r5 = resolve9 ?? createRequire6(import.meta.url).resolve;
   try {
     for (const spec of RUNTIME_SPECIFIERS) r5(spec);
     return true;
@@ -205359,8 +209305,8 @@ function isSpeechRuntimeAvailable(resolve8) {
     return false;
   }
 }
-function isPhonemizerAvailable(resolve8) {
-  const r5 = resolve8 ?? createRequire6(import.meta.url).resolve;
+function isPhonemizerAvailable(resolve9) {
+  const r5 = resolve9 ?? createRequire6(import.meta.url).resolve;
   try {
     r5("phonemizer");
     return true;
@@ -205790,6 +209736,7 @@ async function writeSessionRecord(stateDir2, write) {
     createdAt: prior?.createdAt ?? now2,
     emoji: write.emoji === void 0 ? prior?.emoji : write.emoji ?? void 0,
     rightsDecisions: write.rightsDecisions ?? prior?.rightsDecisions,
+    ...write.retainedPackage !== void 0 ? write.retainedPackage ? { retainedPackage: write.retainedPackage } : {} : prior?.retainedPackage ? { retainedPackage: prior.retainedPackage } : {},
     ...sessionVersionStamp()
   };
   const path = sessionFilePath(stateDir2, write.slot);
@@ -205822,10 +209769,12 @@ function normalise5(raw) {
   const data = raw.data && typeof raw.data === "object" ? raw.data : {};
   const rights = sessionRightsDecisions(raw);
   const emoji = sessionEmojiStamp(raw);
+  const retained = sessionRetainedPackage(raw);
   return {
     slot,
     ...rights ? { rightsDecisions: rights } : {},
     ...emoji ? { emoji } : {},
+    ...retained ? { retainedPackage: retained } : {},
     toolId: typeof raw.toolId === "string" && raw.toolId ? raw.toolId : typeof data.__toolId === "string" ? data.__toolId : void 0,
     toolVersion: typeof raw.toolVersion === "string" ? raw.toolVersion : void 0,
     label: typeof raw.label === "string" && raw.label ? raw.label : typeof data.__label === "string" ? data.__label : void 0,
@@ -207064,7 +211013,7 @@ async function createCliBridge({ profile: profile2 = {}, dom, catalogAssets: cat
         for (const [path, content2] of Object.entries(build2.entries)) {
           files[path] = typeof content2 === "string" ? enc6.encode(content2) : content2;
         }
-        return new Blob([zipSync2(files)], { type: PENPOT_MIME });
+        return new Blob([zipSync3(files)], { type: PENPOT_MIME });
       }
       if (format === "eps" || format === "eps-cmyk") {
         const svg = rootSvgOf(node);
@@ -207892,7 +211841,7 @@ var BrowserJobQueue = class {
       return Promise.resolve();
     }
     if (this.#waiting.length >= this.maxQueued) return Promise.reject(new BrowserQueueFullError());
-    return new Promise((resolve8, reject) => {
+    return new Promise((resolve9, reject) => {
       const waiting = {
         reject,
         timer: setTimeout(() => {
@@ -207904,7 +211853,7 @@ var BrowserJobQueue = class {
         start: () => {
           clearTimeout(waiting.timer);
           this.#active += 1;
-          resolve8();
+          resolve9();
         }
       };
       this.#waiting.push(waiting);
@@ -208615,7 +212564,7 @@ async function render(toolId, query2, o = {}) {
     if (o.production !== void 0) await requireProduction2(out.production, out.bytes, o.production);
     return out;
   }
-  const contract2 = parseProductionSpec2(o.production), plan = parseProductionRepair2(o.productionRepair);
+  const contract3 = parseProductionSpec2(o.production), plan = parseProductionRepair2(o.productionRepair);
   const tool = await loadToolCached(toolId), expanded = await expandQuery(query2), state = parseUrlState(expanded, tool.manifest);
   const declared = new Set(tool.manifest.inputs.map((input) => input.id));
   if (Object.keys(plan.permitted).some((key2) => !declared.has(key2))) throw new Error("Repair inputs must be declared tool inputs.");
@@ -208626,13 +212575,13 @@ async function render(toolId, query2, o = {}) {
       const params2 = new URLSearchParams(expanded);
       for (const key2 of Object.keys(plan.permitted)) params2.set(key2, typeof values[key2] === "string" ? values[key2] : JSON.stringify(values[key2]));
       const out = await renderCandidate(toolId, params2.toString(), o);
-      return { ...out, report: out.production, contract: contract2 };
+      return { ...out, report: out.production, contract: contract3 };
     },
     propose: (values, report4) => proposeProductionPatch2(values, report4, plan)
   });
   const last = run4.attempts.at(-1);
   try {
-    await requireProduction2(last.report, last.bytes, contract2);
+    await requireProduction2(last.report, last.bytes, contract3);
   } catch (error2) {
     if (error2 instanceof Error) Object.assign(error2, { attempts: run4.attempts.map((a) => a.report) });
     throw error2;
@@ -209050,12 +212999,12 @@ var LAYOUT_MAPS = [
 var RESERVED_KEYS = ["__proto__", "constructor", "prototype"];
 var ARCHETYPE_WORDS = `one of ${ARCHETYPE_IDS.join(", ")}, or a layout library id in lower case letters, digits and dashes`;
 var has3 = (list4, value2) => typeof value2 === "string" && list4.includes(value2);
-function isRecord8(value2) {
+function isRecord9(value2) {
   return value2 !== null && typeof value2 === "object" && !Array.isArray(value2);
 }
 function classMapProblems(field3, value2, allowed, out) {
   if (value2 === void 0) return;
-  if (!isRecord8(value2)) {
+  if (!isRecord9(value2)) {
     out.push(`"${field3}" is an object from object class to value`);
     return;
   }
@@ -209066,7 +213015,7 @@ function classMapProblems(field3, value2, allowed, out) {
 }
 function presetProblems(value2) {
   const out = [];
-  if (!isRecord8(value2)) return ["a preset is a JSON object"];
+  if (!isRecord9(value2)) return ["a preset is a JSON object"];
   for (const key2 of Object.keys(value2)) {
     if (!has3(ENGINE_FIELDS, key2) && !has3(PEOPLE_FIELDS, key2)) out.push(`"${key2}" is not a preset field`);
   }
@@ -209078,7 +213027,7 @@ function presetProblems(value2) {
   }
   classMapProblems("actions", value2.actions, PLAN_ACTIONS, out);
   classMapProblems("review", value2.review, REVIEW_STATES, out);
-  if (isRecord8(value2.actions)) {
+  if (isRecord9(value2.actions)) {
     for (const [klass, action] of Object.entries(value2.actions)) {
       if (action === "replace" && has3(OBJECT_CLASSES, klass) && !REPLACEABLE_CLASSES.includes(klass)) {
         out.push(`"actions.${klass}" is replace, and only a logo has a replacement the first pass can name`);
@@ -209087,7 +213036,7 @@ function presetProblems(value2) {
   }
   const layout2 = value2.layout;
   if (layout2 !== void 0) {
-    if (!isRecord8(layout2)) {
+    if (!isRecord9(layout2)) {
       out.push('"layout" is an object');
     } else {
       for (const key2 of Object.keys(layout2)) {
@@ -209096,7 +213045,7 @@ function presetProblems(value2) {
       for (const [field3, keyWords] of LAYOUT_MAPS) {
         const map = layout2[field3];
         if (map === void 0) continue;
-        if (!isRecord8(map)) {
+        if (!isRecord9(map)) {
           out.push(`"layout.${field3}" is an object from ${keyWords} to archetype`);
           continue;
         }
@@ -209115,7 +213064,7 @@ function presetProblems(value2) {
   }
   const logo = value2.logo;
   if (logo !== void 0) {
-    if (!isRecord8(logo)) out.push('"logo" is an object with a "policy"');
+    if (!isRecord9(logo)) out.push('"logo" is an object with a "policy"');
     else {
       if (!has3(LOGO_POLICIES, logo.policy)) out.push(`"logo.policy" takes one of ${LOGO_POLICIES.join(", ")}`);
       if (logo.variantByBackground !== void 0 && typeof logo.variantByBackground !== "boolean") out.push('"logo.variantByBackground" is true or false');
@@ -209134,7 +213083,7 @@ function presetProblems(value2) {
     if (!Array.isArray(value2.lockedColors)) out.push('"lockedColors" is a list');
     else {
       value2.lockedColors.forEach((lock, index2) => {
-        if (!isRecord8(lock) || typeof lock.useId !== "string" || !lock.useId) out.push(`"lockedColors[${index2}].useId" is a colour use id`);
+        if (!isRecord9(lock) || typeof lock.useId !== "string" || !lock.useId) out.push(`"lockedColors[${index2}].useId" is a colour use id`);
         else if (typeof lock.to !== "string" || !HEX_PATTERN.test(lock.to)) out.push(`"lockedColors[${index2}].to" is a colour written #rrggbb`);
         else if (lock.toPath !== void 0 && typeof lock.toPath !== "string") out.push(`"lockedColors[${index2}].toPath" is a token path`);
       });
@@ -209160,7 +213109,7 @@ function toRenovationPreset(entry2) {
   return out;
 }
 function entriesOf(parsed) {
-  if (!isRecord8(parsed)) return null;
+  if (!isRecord9(parsed)) return null;
   if (Array.isArray(parsed.presets)) return parsed.version === PRESET_FILE_VERSION ? parsed.presets : null;
   return typeof parsed.id === "string" ? [parsed] : null;
 }
@@ -209188,7 +213137,7 @@ function sortEntries(entries, where) {
   const bad = [];
   for (const entry2 of entries) {
     const problems = presetProblems(entry2);
-    const id5 = isRecord8(entry2) && typeof entry2.id === "string" ? entry2.id : void 0;
+    const id5 = isRecord9(entry2) && typeof entry2.id === "string" ? entry2.id : void 0;
     if (problems.length > 0) {
       bad.push({ ...where, ...id5 !== void 0 ? { id: id5 } : {}, problems });
       continue;
@@ -209207,7 +213156,7 @@ function sortEntries(entries, where) {
 }
 function packPresetFiles(roots2) {
   const index2 = readAssetIndex(roots2);
-  const assets = (index2.assets ?? []).filter((a) => isRecord8(a) && typeof a.id === "string");
+  const assets = (index2.assets ?? []).filter((a) => isRecord9(a) && typeof a.id === "string");
   return assets.filter((asset2) => asset2.deprecated !== true && asset2.type === "data" && PRESET_ASSET_TAGS.every((tag3) => Array.isArray(asset2.tags) && asset2.tags.includes(tag3))).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0).map((asset2) => {
     let file = null;
     for (const format of asset2.formats ?? []) {
@@ -210968,7 +214917,7 @@ async function rebrandCapabilities(env = process.env, limits = rebrandLimitsFor(
     missing = asToolError(err, "design-system.unreadable");
   }
   const available = system !== null;
-  const contract2 = {
+  const contract3 = {
     surface: hosted ? "mcp-hosted" : "mcp-local",
     bytes: hosted ? "configured-server" : "local-process",
     ocr: false,
@@ -210983,15 +214932,15 @@ async function rebrandCapabilities(env = process.env, limits = rebrandLimitsFor(
   const transfer = !hosted ? "The file stays on the machine this server runs on, which is this machine when the client runs here too, and the server sends it nowhere else." : `Calling lolly_rebrand sends the file to ${where}, which processes it in memory for that call only, up to ${maxSlides2} slides and a file of about ${megabytes(maxBytes)}, because this server takes requests up to ${megabytes(limits.bodyMaxBytes)} and compile and inspect send the file and the plan together in one request.`;
   return {
     stage: "capabilities",
-    surface: contract2.surface,
-    bytes: contract2.bytes,
+    surface: contract3.surface,
+    bytes: contract3.bytes,
     hosted,
-    ocr: contract2.ocr,
+    ocr: contract3.ocr,
     ocrNote: hosted ? "This server has no OCR, so text inside pictures is not read; a slide that is one picture keeps the picture." : "This server reads no text from pictures, so a slide that is one picture keeps the picture. lolly rebrand plan --ocr reads it on this machine when the text recognition model is here.",
-    rasterFallback: contract2.rasterFallback,
+    rasterFallback: contract3.rasterFallback,
     rasterNote: "An object the reader cannot draw keeps the fallback picture the deck stores for it, when there is one; this server draws no new picture of it.",
-    nativePptx: contract2.nativePptx,
-    designDocument: contract2.designDocument,
+    nativePptx: contract3.nativePptx,
+    designDocument: contract3.designDocument,
     formats: ["pptx", "pdf"],
     notYetRead: [],
     maxInputBytes: maxBytes,
@@ -211002,7 +214951,7 @@ async function rebrandCapabilities(env = process.env, limits = rebrandLimitsFor(
       planInlineBytes: limits.planInlineBytes,
       ...hosted ? { maxRequestBytes: limits.bodyMaxBytes, maxResponseBytes: limits.responseMaxBytes } : {}
     },
-    retention: contract2.retention,
+    retention: contract3.retention,
     transfer,
     planHandles: false,
     designSystem: system,
@@ -218947,12 +222896,909 @@ async function callResolveIntent(args, env = process.env, limits = structuredLim
   }
 }
 
+// services/mcp/src/bom.ts
+init_src2();
+init_campaign_bom_v1();
+import { createHash as createHash18 } from "node:crypto";
+
+// packages/node-shell/src/tabular-connector-node.ts
+init_src2();
+init_campaign_bom_v1();
+import { readFile as readFile34, stat as stat8 } from "node:fs/promises";
+import { resolve as resolve8 } from "node:path";
+var ALLOWED_TABULAR_CONNECTOR_HOSTS = /* @__PURE__ */ new Set([
+  "sheets.googleapis.com",
+  "api.airtable.com"
+]);
+var TABULAR_MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
+var DEFAULT_TIMEOUT_MS = 2e4;
+var DEFAULT_MAX_AIRTABLE_PAGES = 50;
+function redactSecrets(message2, creds) {
+  let clean2 = message2;
+  for (const secret of [creds.googleApiKey, creds.googleAccessToken, creds.airtableToken]) {
+    const trimmed = secret?.trim();
+    if (trimmed && trimmed.length >= 4) {
+      clean2 = clean2.split(trimmed).join("[REDACTED]");
+      clean2 = clean2.split(encodeURIComponent(trimmed)).join("[REDACTED]");
+    }
+  }
+  return clean2;
+}
+function assertAllowedTabularRequestUrl(rawUrl) {
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error("Tabular connector request URL is malformed.");
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error(`Tabular connector refuses non-HTTPS protocol "${parsed.protocol}".`);
+  }
+  if (parsed.username || parsed.password || parsed.hash || parsed.port) {
+    throw new Error("Tabular connector URL must not include credentials, ports, or fragments.");
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (!ALLOWED_TABULAR_CONNECTOR_HOSTS.has(host)) {
+    throw new Error(`Tabular connector refuses unlisted host "${host}".`);
+  }
+  return parsed;
+}
+var defaultFetchTransport = async (req, signal) => fetch(req.url, {
+  method: req.method,
+  headers: req.headers,
+  ...req.body !== void 0 ? { body: req.body } : {},
+  redirect: "error",
+  signal
+});
+async function readResponseBytesCapped(response, maxBytes, signal) {
+  const declared = Number(response.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    try {
+      await response.body?.cancel();
+    } catch {
+    }
+    throw new Error(`Tabular connector response exceeds the ${maxBytes}-byte cap.`);
+  }
+  const reader = response.body?.getReader();
+  if (!reader) return new Uint8Array();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (; ; ) {
+      signal.throwIfAborted();
+      const { done, value: value2 } = await reader.read();
+      if (done) break;
+      total += value2.byteLength;
+      if (total > maxBytes) {
+        throw new Error(`Tabular connector response exceeds the ${maxBytes}-byte cap.`);
+      }
+      chunks.push(value2);
+    }
+  } catch (err) {
+    void reader.cancel().catch(() => {
+    });
+    throw err;
+  } finally {
+    reader.releaseLock();
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk7 of chunks) {
+    out.set(chunk7, offset);
+    offset += chunk7.byteLength;
+  }
+  return out;
+}
+async function sendJsonRequest(req, creds, opts) {
+  assertAllowedTabularRequestUrl(req.url);
+  const maxBytes = opts.maxBytes ?? TABULAR_MAX_RESPONSE_BYTES;
+  const controller = new AbortController();
+  const onParentAbort = () => controller.abort(opts.signal?.reason);
+  if (opts.signal?.aborted) onParentAbort();
+  else opts.signal?.addEventListener("abort", onParentAbort, { once: true });
+  const timer = setTimeout(
+    () => controller.abort(new Error("Tabular connector request timed out.")),
+    opts.timeoutMs ?? DEFAULT_TIMEOUT_MS
+  );
+  try {
+    const transport = opts.transport ?? defaultFetchTransport;
+    const response = await transport(req, controller.signal);
+    if (response.redirected || response.status >= 300 && response.status < 400) {
+      try {
+        await response.body?.cancel();
+      } catch {
+      }
+      throw new Error(`Tabular connector refuses HTTP redirect (${response.status}).`);
+    }
+    const bytes2 = await readResponseBytesCapped(response, maxBytes, controller.signal);
+    const text14 = new TextDecoder("utf-8").decode(bytes2);
+    if (!response.ok) {
+      const snippet = redactSecrets(text14.slice(0, 240).replace(/\s+/g, " ").trim(), creds);
+      throw new Error(
+        `Tabular connector HTTP ${response.status}${snippet ? `: ${snippet}` : "."}`
+      );
+    }
+    try {
+      return text14.trim() ? JSON.parse(text14) : {};
+    } catch {
+      throw new Error("Tabular connector returned malformed JSON.");
+    }
+  } catch (err) {
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    throw new Error(redactSecrets(rawMsg, creds));
+  } finally {
+    clearTimeout(timer);
+    opts.signal?.removeEventListener("abort", onParentAbort);
+  }
+}
+async function readLocalSourceBytes(filePath, opts) {
+  if (opts.allowLocalFiles !== true) {
+    throw new Error(
+      "Local CSV/XLSX file loading is disabled unless allowLocalFiles is set to true."
+    );
+  }
+  const maxBytes = opts.maxBytes ?? TABULAR_MAX_RESPONSE_BYTES;
+  const resolved2 = resolve8(opts.cwd ?? process.cwd(), filePath);
+  const info = await stat8(resolved2);
+  if (!info.isFile()) {
+    throw new Error(`Tabular source path "${filePath}" is not a regular file.`);
+  }
+  if (info.size > maxBytes) {
+    throw new Error(`Tabular source file "${filePath}" exceeds the ${maxBytes}-byte cap.`);
+  }
+  return new Uint8Array(await readFile34(resolved2));
+}
+async function fetchTabularSnapshotNode(rawDesc, creds = {}, opts = {}) {
+  const desc = parseDataSourceDescriptorV1(rawDesc);
+  if (desc.kind === "csv") {
+    if (opts.csvText !== void 0) {
+      return buildTabularSnapshotFromCsv(opts.csvText, desc);
+    }
+    if (!desc.path) {
+      throw new Error("CSV data source requires a path or inline csvText.");
+    }
+    const bytes2 = await readLocalSourceBytes(desc.path, opts);
+    return buildTabularSnapshotFromCsv(new TextDecoder("utf-8").decode(bytes2), desc);
+  }
+  if (desc.kind === "xlsx") {
+    if (opts.xlsxBytes !== void 0) {
+      return buildTabularSnapshotFromXlsx(opts.xlsxBytes, desc);
+    }
+    if (!desc.path) {
+      throw new Error("XLSX data source requires a path or inline xlsxBytes.");
+    }
+    const bytes2 = await readLocalSourceBytes(desc.path, opts);
+    return buildTabularSnapshotFromXlsx(bytes2, desc);
+  }
+  if (desc.kind === "google-sheets") {
+    const req = buildGoogleSheetsReadRequest(desc, {
+      ...creds.googleAccessToken ? { accessToken: creds.googleAccessToken } : {},
+      ...creds.googleApiKey ? { apiKey: creds.googleApiKey } : {}
+    });
+    const json = await sendJsonRequest(req, creds, opts);
+    return parseGoogleSheetsValuesResponse(json, desc);
+  }
+  const token2 = creds.airtableToken?.trim();
+  if (!token2) {
+    throw new Error("Airtable data source requires an airtableToken credential.");
+  }
+  const maxPages = opts.maxPages ?? DEFAULT_MAX_AIRTABLE_PAGES;
+  const allRecords = [];
+  let offset;
+  for (let pageIdx = 0; pageIdx < maxPages; pageIdx++) {
+    const req = buildAirtableReadRequest(desc, { token: token2 }, offset ? { offset } : void 0);
+    const json = await sendJsonRequest(req, creds, opts);
+    const page3 = parseAirtableRecordsPage(json);
+    allRecords.push(...page3.records);
+    if (!page3.nextOffset) {
+      offset = void 0;
+      break;
+    }
+    offset = page3.nextOffset;
+    if (pageIdx === maxPages - 1) {
+      throw new Error(`Airtable pagination exceeded ${maxPages} pages.`);
+    }
+  }
+  return buildTabularSnapshotFromAirtableRecords(allRecords, desc);
+}
+async function writebackTabularStatusNode(rawDesc, snapshot, updates, creds = {}, opts = {}) {
+  const desc = parseDataSourceDescriptorV1(rawDesc);
+  if (desc.kind !== "google-sheets" && desc.kind !== "airtable") {
+    throw new Error(`Tabular status writeback supports google-sheets and airtable, not "${desc.kind}".`);
+  }
+  if (updates.length === 0) {
+    return { kind: desc.kind, updatedCount: 0, requestsSent: 0 };
+  }
+  if (desc.kind === "google-sheets") {
+    const req = buildGoogleSheetsWritebackRequest(desc, snapshot, updates, {
+      ...creds.googleAccessToken ? { accessToken: creds.googleAccessToken } : {},
+      ...creds.googleApiKey ? { apiKey: creds.googleApiKey } : {}
+    });
+    await sendJsonRequest(req, creds, opts);
+    return { kind: "google-sheets", updatedCount: updates.length, requestsSent: 1 };
+  }
+  const token2 = creds.airtableToken?.trim() ?? "";
+  const reqs = buildAirtableWritebackRequests(desc, snapshot, updates, { token: token2 });
+  for (const req of reqs) {
+    await sendJsonRequest(req, creds, opts);
+  }
+  return { kind: "airtable", updatedCount: updates.length, requestsSent: reqs.length };
+}
+
+// packages/core/schema/campaign-bom-v1.schema.json
+var campaign_bom_v1_schema_default = {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://lolly.tools/schema/campaign-bom-v1.schema.json",
+  title: "Lolly Campaign Bill of Materials v1",
+  type: "object",
+  required: ["schema", "version", "id", "name", "fields", "steps"],
+  additionalProperties: false,
+  properties: {
+    schema: { const: "lolly/campaign-bom-v1" },
+    version: { type: "integer", minimum: 1 },
+    id: { type: "string", minLength: 1, maxLength: 64 },
+    name: { type: "string", minLength: 1, maxLength: 160 },
+    description: { type: "string", maxLength: 1e3 },
+    communication: { type: "string", minLength: 1, maxLength: 64 },
+    designSystem: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        id: { type: "string", maxLength: 120 },
+        revision: { type: "string", maxLength: 120 }
+      }
+    },
+    dataSource: { type: "object" },
+    fields: { type: "array", maxItems: 64 },
+    steps: { type: "array", minItems: 1, maxItems: 24 },
+    matrix: { type: "object" },
+    schedule: { type: "object" },
+    patches: { type: "object" }
+  }
+};
+
+// services/mcp/src/result-files.ts
+init_file_v1();
+init_delivery_v1();
+import { createHash as createHash17, createHmac, randomUUID as randomUUID4 } from "node:crypto";
+import { mkdtemp as mkdtemp4, readFile as readFile35, writeFile as writeFile7, unlink, rm as rm6 } from "node:fs/promises";
+import { tmpdir as tmpdir5 } from "node:os";
+import { join as join39 } from "node:path";
+var RESULT_LINK_THRESHOLD = 1024 * 1024;
+var RESULT_TTL_SEC = 300;
+var OWNER_LIMIT = 64 * 1024 * 1024;
+var GLOBAL_LIMIT = 256 * 1024 * 1024;
+var ENTRY_LIMIT = 200;
+var PATH_PATTERN = /^\/api\/mcp\/files\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+function bearerPrincipal(header) {
+  const bearer = /^Bearer\s+(.+)$/i.exec(header ?? "")?.[1]?.trim();
+  return bearer ? createHash17("sha256").update(bearer).digest("hex") : null;
+}
+function privateFileScopeEnabled(env) {
+  return env.LOLLY_MCP_PRIVATE_FILES === "1" && !!env.LOLLY_MCP_TOKEN?.trim() && !env.VERCEL && (env.LOLLY_MCP_REPLICAS === void 0 || env.LOLLY_MCP_REPLICAS === "1");
+}
+var ResultFiles = class {
+  directory;
+  entries = /* @__PURE__ */ new Map();
+  pending = /* @__PURE__ */ new Map();
+  pendingCount = 0;
+  closed = false;
+  expiryTimer;
+  now;
+  lifetimeSeconds;
+  constructor(now2 = Date.now, lifetimeSeconds = RESULT_TTL_SEC) {
+    if (!Number.isSafeInteger(lifetimeSeconds) || lifetimeSeconds < 1 || lifetimeSeconds > RESULT_TTL_SEC) throw new Error("Result lifetime must be an integer from 1 to 300 seconds.");
+    this.now = now2;
+    this.lifetimeSeconds = lifetimeSeconds;
+    this.expiryTimer = setInterval(() => {
+      void this.prune().catch(() => {
+      });
+    }, 3e4);
+    this.expiryTimer.unref();
+  }
+  async prune() {
+    for (const [id5, entry2] of this.entries) if (entry2.expires <= Math.floor(this.now() / 1e3)) {
+      this.entries.delete(id5);
+      await unlink(entry2.file).catch(() => {
+      });
+    }
+  }
+  reserve(owner3, size) {
+    const entries = [...this.entries.values()];
+    const own5 = entries.filter((entry2) => entry2.owner === owner3).reduce((sum, entry2) => sum + entry2.size, 0) + (this.pending.get(owner3) ?? 0);
+    const total = entries.reduce((sum, entry2) => sum + entry2.size, 0) + [...this.pending.values()].reduce((a, b) => a + b, 0);
+    if (this.closed || !owner3 || !Number.isSafeInteger(size) || size <= 0 || size > OWNER_LIMIT || own5 + size > OWNER_LIMIT || total + size > GLOBAL_LIMIT || entries.length + this.pendingCount >= ENTRY_LIMIT) throw new Error("Private result quota reached. Download existing results or wait five minutes.");
+    this.pendingCount++;
+    this.pending.set(owner3, (this.pending.get(owner3) ?? 0) + size);
+    return () => {
+      this.pendingCount--;
+      const left = (this.pending.get(owner3) ?? 0) - size;
+      if (left) this.pending.set(owner3, left);
+      else this.pending.delete(owner3);
+    };
+  }
+  async key(host, secret) {
+    if (!secret) throw new Error("Private result signing is not configured.");
+    const key2 = createHmac("sha256", secret).update(`edge-token:mcp1:${host}:person-private`).digest();
+    return crypto.subtle.importKey("raw", Uint8Array.from(key2).buffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+  }
+  async hold(owner3, bytes2, mime2, name, origin, secret) {
+    await this.prune();
+    const release = this.reserve(owner3, bytes2.byteLength);
+    const id5 = randomUUID4();
+    const path = `/api/mcp/files/${id5}`;
+    let file;
+    try {
+      const base = new URL(origin);
+      const expires = Math.floor(this.now() / 1e3) + this.lifetimeSeconds;
+      this.directory ??= mkdtemp4(join39(tmpdir5(), "lolly-mcp-results-"));
+      file = join39(await this.directory, id5);
+      await writeFile7(file, bytes2, { flag: "wx", mode: 384 });
+      const digest2 = createHash17("sha256").update(bytes2).digest("hex");
+      const dt = await signDeliveryToken({ v: 1, kid: "mcp1", exp: expires, cls: "person-private" }, path, { canonicalHost: base.host, subject: owner3 }, await this.key(base.host, secret));
+      const filename = safeFileName(name);
+      this.entries.set(id5, { owner: owner3, path, file, expires, size: bytes2.byteLength, sha256: digest2, mime: /^[\w.+-]+\/[\w.+-]+(?:;[\x20-\x7e]*)?$/.test(mime2) ? mime2 : "application/octet-stream", name: filename });
+      return {
+        type: "resource_link",
+        uri: `${base.origin}${path}?dt=${encodeURIComponent(dt)}`,
+        name: filename,
+        mimeType: mime2,
+        size: bytes2.byteLength,
+        description: "Private result. Fetch with this same MCP bearer within five minutes. Download a copy before it expires."
+      };
+    } catch (error2) {
+      if (file) await unlink(file).catch(() => {
+      });
+      throw error2;
+    } finally {
+      release();
+    }
+  }
+  async fetch(owner3, path, token2, origin, secret) {
+    await this.prune();
+    if (!PATH_PATTERN.test(path) || !owner3 || this.closed) return null;
+    const entry2 = this.entries.get(path.slice(path.lastIndexOf("/") + 1));
+    if (!entry2 || entry2.owner !== owner3 || entry2.path !== path) return null;
+    const host = new URL(origin).host;
+    const status = await verifyDeliveryToken(token2, path, { canonicalHost: host, cls: "person-private", pattern: PATH_PATTERN, subject: owner3, maxSkewSec: 0 }, /* @__PURE__ */ new Map([["mcp1", await this.key(host, secret)]]), Math.floor(this.now() / 1e3));
+    if (status !== "ok") return null;
+    const bytes2 = await readFile35(entry2.file);
+    if (bytes2.byteLength !== entry2.size || createHash17("sha256").update(bytes2).digest("hex") !== entry2.sha256) throw new Error("Private result integrity check failed.");
+    if (entry2.expires <= Math.floor(this.now() / 1e3)) return null;
+    return { bytes: bytes2, mime: entry2.mime, name: entry2.name, etag: `"${entry2.sha256}"` };
+  }
+  async close() {
+    this.closed = true;
+    clearInterval(this.expiryTimer);
+    if (this.directory) await rm6(await this.directory, { recursive: true, force: true });
+    this.entries.clear();
+  }
+};
+async function linkLargeResults(result, hold) {
+  if (!hold) return result;
+  const content2 = [];
+  for (const block of result.content) {
+    if (block.type === "image" && block.data.length > Math.floor(RESULT_LINK_THRESHOLD / 3) * 4) {
+      const bytes2 = Buffer.from(block.data, "base64");
+      content2.push(bytes2.byteLength > RESULT_LINK_THRESHOLD ? await hold(bytes2, block.mimeType, "result") : block);
+    } else if (block.type === "resource" && (block.resource.blob || block.resource.text)) {
+      const bytes2 = block.resource.blob ? Buffer.from(block.resource.blob, "base64") : Buffer.from(block.resource.text, "utf8");
+      if (bytes2.byteLength > RESULT_LINK_THRESHOLD) content2.push(await hold(bytes2, block.resource.mimeType ?? "application/octet-stream", block.resource.uri.split("/").pop()?.split("?")[0] || "result"));
+      else content2.push(block);
+    } else content2.push(block);
+  }
+  return { ...result, content: content2 };
+}
+var resultFiles = new ResultFiles();
+
+// services/mcp/src/bom.ts
+var BOM_TOOL_CODES = [
+  "request.invalid",
+  "bom.invalid",
+  "bom.too-many-cells",
+  "source.failed",
+  "render.failed",
+  "output.too-large",
+  "internal"
+];
+var BOM_MODES = ["preview", "ics", "run"];
+var BOM_HOSTED_RUN_CELL_CAP = 24;
+var BOM_LOCAL_RUN_CELL_CAP = 120;
+var contract2 = contractPart(campaign_bom_v1_schema_default);
+var BOM_OUTPUT_SCHEMA = {
+  type: "object",
+  $defs: {
+    bomSuccess: {
+      type: "object",
+      properties: {
+        mode: { type: "string", enum: [...BOM_MODES] },
+        bomId: { type: "string" },
+        bomVersion: { type: "integer" },
+        editionDigest: { type: "string" },
+        summary: { type: "object", additionalProperties: true },
+        plan: { type: "object", additionalProperties: true },
+        sourceSnapshot: { type: "object", additionalProperties: true },
+        snapshotDiff: { type: "object", additionalProperties: true },
+        writeback: { type: "object", additionalProperties: true },
+        ics: { type: "string" },
+        events: { type: "integer" },
+        ingredientsRendered: { type: "integer" },
+        deliverables: { type: "array", items: { type: "object", additionalProperties: true } }
+      },
+      required: ["mode", "bomId", "bomVersion", "editionDigest"],
+      additionalProperties: true
+    }
+  },
+  oneOf: [{ $ref: "#/$defs/bomSuccess" }, errorOut(BOM_TOOL_CODES)]
+};
+var BOM_TOOL_DEF = {
+  name: "lolly_bom",
+  description: "Plan, export a schedule calendar for, or execute a multi-step Campaign Bill of Materials (`lolly/campaign-bom-v1`). Mode `preview` (default) expands the variant matrix across optional `rows` or a remote `dataSource` (`google-sheets` or `airtable`), computes `snapshotDiff` against `previousSnapshot`, deduplicates upstream ingredient steps, and checks schedule/rights windows without rendering. Mode `ics` emits an RFC-5545 calendar feed for scheduled deliverables. Mode `run` renders upstream ingredients in topological order, wires them into downstream deliverables, and returns each deliverable alongside its validated `ReleasePacketV1` sidecar.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      mode: {
+        type: "string",
+        enum: [...BOM_MODES],
+        description: "Operation mode: `preview` (default, dry-run plan and preflight), `ics` (RFC-5545 schedule feed), or `run` (bounded multi-step render + release packets)."
+      },
+      bom: {
+        ...contract2.root,
+        description: "Campaign Bill of Materials (`lolly/campaign-bom-v1`): fields, upstream ingredient steps, deliverable steps, variant matrix, and schedule."
+      },
+      rows: {
+        type: "array",
+        maxItems: 500,
+        description: "Optional row objects (announcements, sessions, SKUs, or regional rows) expanded against the BOM fields and matrix.",
+        items: { type: "object", additionalProperties: true }
+      },
+      dataSource: {
+        type: "object",
+        description: "Optional remote tabular data source (`google-sheets` or `airtable` only; local filesystem `path` values are refused on MCP).",
+        additionalProperties: true
+      },
+      previousSnapshot: {
+        type: "object",
+        description: "Optional prior `lolly/tabular-snapshot-v1` object used in `preview` mode to compute row-level `snapshotDiff` and `staleCellCoordinates`.",
+        additionalProperties: true
+      },
+      credentials: {
+        type: "object",
+        description: "Ephemeral remote connector credentials for this call only (never stored or echoed in output).",
+        properties: {
+          googleApiKey: { type: "string" },
+          googleAccessToken: { type: "string" },
+          airtableToken: { type: "string" }
+        },
+        additionalProperties: false
+      },
+      writeback: {
+        type: "boolean",
+        description: "When true in `run` mode, write deliverable status and URL back to the configured `google-sheets` or `airtable` columns."
+      }
+    },
+    required: ["bom"],
+    additionalProperties: false,
+    $defs: contract2.defs
+  },
+  outputSchema: BOM_OUTPUT_SCHEMA
+};
+function isPlainRecord3(v) {
+  return Boolean(v && typeof v === "object" && !Array.isArray(v));
+}
+function sha256Hex7(bytes2) {
+  return createHash18("sha256").update(bytes2).digest("hex");
+}
+function extensionForFormat(format) {
+  if (format === "pdf-cmyk") return "pdf";
+  if (format.startsWith("cmyk-")) return format.slice("cmyk-".length);
+  const dash = format.indexOf("-");
+  return dash > 0 ? format.slice(0, dash) : format;
+}
+function parseMcpCredentials(raw) {
+  if (raw === void 0) return {};
+  if (!isPlainRecord3(raw)) {
+    throw new ToolCodeError("request.invalid", "credentials must be an object.");
+  }
+  const allowed = /* @__PURE__ */ new Set(["googleApiKey", "googleAccessToken", "airtableToken"]);
+  for (const k of Object.keys(raw)) {
+    if (!allowed.has(k)) {
+      throw new ToolCodeError("request.invalid", `Unknown credential field "${k}".`);
+    }
+    if (raw[k] !== void 0 && (typeof raw[k] !== "string" || raw[k].length > 4096)) {
+      throw new ToolCodeError("request.invalid", `credentials.${k} must be a bounded string.`);
+    }
+  }
+  return {
+    ...typeof raw.googleApiKey === "string" && raw.googleApiKey.trim() ? { googleApiKey: raw.googleApiKey.trim() } : {},
+    ...typeof raw.googleAccessToken === "string" && raw.googleAccessToken.trim() ? { googleAccessToken: raw.googleAccessToken.trim() } : {},
+    ...typeof raw.airtableToken === "string" && raw.airtableToken.trim() ? { airtableToken: raw.airtableToken.trim() } : {}
+  };
+}
+function parsePreviousSnapshot(raw) {
+  if (raw === void 0) return void 0;
+  if (!isPlainRecord3(raw) || raw.schema !== TABULAR_SNAPSHOT_FORMAT || typeof raw.sourceKind !== "string" || typeof raw.sourceId !== "string" || !Array.isArray(raw.headers) || !Array.isArray(raw.rows) || typeof raw.sha256 !== "string") {
+    throw new ToolCodeError(
+      "request.invalid",
+      `previousSnapshot must be a valid "${TABULAR_SNAPSHOT_FORMAT}" object.`
+    );
+  }
+  return structuredClone(raw);
+}
+function assertRemoteMcpDataSource(desc) {
+  if (desc.path !== void 0) {
+    throw new ToolCodeError(
+      "request.invalid",
+      "MCP lolly_bom refuses local filesystem path in dataSource; supply google-sheets or airtable instead."
+    );
+  }
+  if (desc.kind !== "google-sheets" && desc.kind !== "airtable") {
+    throw new ToolCodeError(
+      "request.invalid",
+      `MCP lolly_bom supports remote "google-sheets" and "airtable" dataSource kinds only (got "${desc.kind}").`
+    );
+  }
+}
+function applyStepLinks(baseValues, links, dataUrls) {
+  if (!links.length) return structuredClone(baseValues);
+  const next2 = structuredClone(baseValues);
+  for (const link of links) {
+    const url = dataUrls.get(link.ingredientKey);
+    if (!url) throw new Error(`Missing rendered ingredient "${link.ingredientKey}" for "${link.stepId}".`);
+    if (link.box && link.property) {
+      const arr = Array.isArray(next2[link.input]) ? next2[link.input] : [];
+      const found = arr.find((b) => b && typeof b === "object" && b.id === link.box);
+      if (found) found[link.property] = url;
+      else {
+        arr.push({ id: link.box, [link.property]: url });
+        next2[link.input] = arr;
+      }
+    } else {
+      next2[link.input] = url;
+    }
+  }
+  return next2;
+}
+function buildIcsEntries(plan) {
+  const entries = [];
+  for (const cell2 of plan.cells) {
+    const publishAt = cell2.schedule?.publishAt;
+    if (!publishAt) continue;
+    const rawTitle = cell2.values.title ?? cell2.values.headline ?? cell2.fieldContext.title ?? cell2.fieldContext.headline;
+    const title = typeof rawTitle === "string" && rawTitle.trim() ? `${rawTitle.trim()} (${cell2.stepName})` : `${cell2.stepName} [${cell2.cellCoordinate}]`;
+    const alt = synthesizeAltText(cell2.values, cell2.fieldContext, cell2.stepName);
+    entries.push({
+      uid: `${plan.bomId}-${cell2.cellCoordinate}`,
+      title,
+      publishAt,
+      ...cell2.channel ? { channel: cell2.channel } : {},
+      ...cell2.locale ? { locale: cell2.locale } : {},
+      ...cell2.schedule?.status ? { status: cell2.schedule.status } : {},
+      ...alt ? { description: alt } : {},
+      ...cell2.utmUrl ? { url: cell2.utmUrl } : {}
+    });
+  }
+  return entries;
+}
+function buildMcpWritebackUpdates(snapshot, plan, deliverables) {
+  const byCoord = new Map(deliverables.map((d) => [d.cellCoordinate, d]));
+  const updates = [];
+  for (const row of snapshot.rows) {
+    const rowCells = plan.cells.filter((c) => c.rowIndex === row.rowIndex);
+    if (!rowCells.length) continue;
+    const matched = rowCells.map((c) => byCoord.get(c.cellCoordinate)).filter(Boolean);
+    if (!matched.length) continue;
+    const firstUrl = rowCells.find((c) => Boolean(c.utmUrl))?.utmUrl ?? `lolly://bom/${plan.bomId}/${matched[0].filename}`;
+    updates.push({
+      rowKey: row.key,
+      rowIndex: row.rowIndex,
+      sourceRef: row.sourceRef,
+      status: "rendered",
+      url: firstUrl
+    });
+  }
+  return updates;
+}
+async function renderMcpDeliverables(bom, plan, renderer, holdResult) {
+  const dataUrls = /* @__PURE__ */ new Map();
+  const ingDigests = /* @__PURE__ */ new Map();
+  const sortedIngs = [...plan.ingredients].sort((a, b) => a.depth - b.depth);
+  for (const ing of sortedIngs) {
+    const linkedValues = applyStepLinks(ing.values, ing.stepLinks, dataUrls);
+    let rendered;
+    try {
+      rendered = await renderer({
+        toolId: ing.toolId,
+        format: ing.format,
+        values: linkedValues,
+        ...ing.width !== void 0 ? { width: ing.width } : {},
+        ...ing.height !== void 0 ? { height: ing.height } : {},
+        ...ing.unit ? { unit: ing.unit } : {},
+        ...ing.dpi !== void 0 ? { dpi: ing.dpi } : {}
+      });
+    } catch (err) {
+      throw new ToolCodeError(
+        "render.failed",
+        `Ingredient "${ing.ingredientKey}" (${ing.toolId}) failed: ${err.message}`
+      );
+    }
+    ingDigests.set(ing.ingredientKey, sha256Hex7(rendered.bytes));
+    dataUrls.set(ing.ingredientKey, `data:${rendered.mime};base64,${Buffer.from(rendered.bytes).toString("base64")}`);
+  }
+  const deliverables = [];
+  const extraBlocks = [];
+  for (const cell2 of plan.cells) {
+    const linkedValues = applyStepLinks(cell2.values, cell2.stepLinks, dataUrls);
+    const cellWithLinks = { ...cell2, values: linkedValues };
+    const cellFindings = plan.scheduleFindings.filter((f) => f.cellCoordinate === cell2.cellCoordinate).map((f) => ({ code: f.code, tone: f.tone, message: f.message }));
+    const repaired = cellWithLinks.fallbacks.length > 0 && cellFindings.length > 0 ? await applyBomFallbacks(cellWithLinks, cellFindings, () => cellFindings) : { values: linkedValues, findings: cellFindings, autoRepairs: [] };
+    let rendered;
+    try {
+      rendered = await renderer({
+        toolId: cell2.toolId,
+        format: cell2.format,
+        values: repaired.values,
+        ...cell2.width !== void 0 ? { width: cell2.width } : {},
+        ...cell2.height !== void 0 ? { height: cell2.height } : {},
+        ...cell2.unit ? { unit: cell2.unit } : {},
+        ...cell2.dpi !== void 0 ? { dpi: cell2.dpi } : {},
+        ...cell2.communication ? { communication: cell2.communication } : {}
+      });
+    } catch (err) {
+      throw new ToolCodeError(
+        "render.failed",
+        `Deliverable "${cell2.cellCoordinate}" (${cell2.toolId}) failed: ${err.message}`
+      );
+    }
+    const ext = extensionForFormat(cell2.format);
+    const filename = `${cell2.filenameStem}.${ext}`;
+    const sha2563 = sha256Hex7(rendered.bytes);
+    let c2paSigned = false;
+    try {
+      c2paSigned = extractC2paStore(rendered.bytes) !== null;
+    } catch {
+      c2paSigned = false;
+    }
+    const stepDigests = {};
+    for (const link of cell2.stepLinks) {
+      const d = ingDigests.get(link.ingredientKey);
+      if (d) stepDigests[link.stepId] = d;
+    }
+    const preflightStatus = repaired.findings.some((f) => f.tone === "error") ? "error" : repaired.findings.some((f) => f.tone === "warn") ? "warn" : "clean";
+    const packet = deriveReleasePacket(
+      plan,
+      { ...cellWithLinks, values: repaired.values },
+      {
+        filename,
+        format: cell2.format,
+        mime: rendered.mime,
+        sha256: sha2563,
+        sizeBytes: rendered.bytes.byteLength,
+        c2paSigned,
+        ...cell2.width !== void 0 ? { width: cell2.width } : {},
+        ...cell2.height !== void 0 ? { height: cell2.height } : {},
+        ...cell2.unit ? { unit: cell2.unit } : {}
+      },
+      {
+        ...bom.designSystem?.revision ? { designSystemRevision: bom.designSystem.revision } : {},
+        ...Object.keys(stepDigests).length ? { ingredientStepDigests: stepDigests } : {},
+        ...repaired.autoRepairs.length ? { autoRepairs: repaired.autoRepairs } : {},
+        preflightStatus
+      }
+    );
+    deliverables.push({ cellCoordinate: cell2.cellCoordinate, filename, packet });
+    if (holdResult && rendered.bytes.byteLength > RESULT_LINK_THRESHOLD) {
+      extraBlocks.push(await holdResult(rendered.bytes, rendered.mime, filename));
+    } else {
+      extraBlocks.push({
+        type: "resource",
+        resource: {
+          uri: `lolly://bom/${plan.bomId}/${filename}`,
+          mimeType: rendered.mime,
+          blob: Buffer.from(rendered.bytes).toString("base64")
+        }
+      });
+    }
+  }
+  return { ingredientsRendered: sortedIngs.length, deliverables, extraBlocks };
+}
+async function callBom(args, renderer, opts = {}) {
+  const env = opts.env ?? process.env;
+  const limits = opts.limits ?? structuredLimitsFor(env);
+  const ctx = { env, limits };
+  try {
+    const allowedKeys = /* @__PURE__ */ new Set([
+      "mode",
+      "bom",
+      "rows",
+      "dataSource",
+      "previousSnapshot",
+      "credentials",
+      "writeback"
+    ]);
+    const unknownKey = Object.keys(args).find((k) => !allowedKeys.has(k));
+    if (unknownKey) {
+      throw new ToolCodeError("request.invalid", `lolly_bom does not accept argument "${unknownKey}".`);
+    }
+    const mode3 = args.mode === void 0 ? "preview" : args.mode;
+    if (!BOM_MODES.includes(mode3)) {
+      throw new ToolCodeError("request.invalid", `mode must be one of: ${BOM_MODES.join(", ")}.`);
+    }
+    if (args.bom === void 0) {
+      throw new ToolCodeError("request.invalid", "bom is required.");
+    }
+    if (args.writeback !== void 0 && typeof args.writeback !== "boolean") {
+      throw new ToolCodeError("request.invalid", "writeback must be a boolean.");
+    }
+    let rows3;
+    if (args.rows !== void 0) {
+      if (!Array.isArray(args.rows) || args.rows.length > 500 || args.rows.some((r5) => !r5 || typeof r5 !== "object" || Array.isArray(r5))) {
+        throw new ToolCodeError("request.invalid", "rows must be an array of up to 500 row objects.");
+      }
+      rows3 = args.rows;
+    }
+    const creds = parseMcpCredentials(args.credentials);
+    const previousSnapshot = parsePreviousSnapshot(args.previousSnapshot);
+    let argDataSource;
+    if (args.dataSource !== void 0) {
+      if (isPlainRecord3(args.dataSource) && args.dataSource.path !== void 0) {
+        throw new ToolCodeError(
+          "request.invalid",
+          "MCP lolly_bom refuses local filesystem path in dataSource; supply google-sheets or airtable instead."
+        );
+      }
+      try {
+        argDataSource = parseDataSourceDescriptorV1(args.dataSource, "dataSource");
+      } catch (err) {
+        throw new ToolCodeError("request.invalid", err.message);
+      }
+      assertRemoteMcpDataSource(argDataSource);
+    }
+    let bom;
+    try {
+      bom = parseCampaignBomV1(args.bom);
+    } catch (err) {
+      throw new ToolCodeError("bom.invalid", err.message);
+    }
+    if (bom.dataSource) {
+      assertRemoteMcpDataSource(bom.dataSource);
+    }
+    const effectiveDataSource = argDataSource ?? bom.dataSource;
+    let sourceSnapshot;
+    if (!rows3 && effectiveDataSource) {
+      try {
+        sourceSnapshot = await fetchTabularSnapshotNode(effectiveDataSource, creds, {
+          allowLocalFiles: false,
+          ...opts.transport ? { transport: opts.transport } : {}
+        });
+        rows3 = applyColumnMappingToRows(sourceSnapshot);
+      } catch (err) {
+        throw new ToolCodeError("source.failed", err.message);
+      }
+    }
+    let plan;
+    try {
+      plan = await expandCampaignBom(bom, { ...rows3 ? { rows: rows3 } : {} });
+    } catch (err) {
+      throw new ToolCodeError("bom.invalid", err.message);
+    }
+    if (mode3 === "preview") {
+      let snapshotDiff;
+      if (previousSnapshot && sourceSnapshot) {
+        let prevPlan;
+        try {
+          prevPlan = await expandCampaignBom(bom, { rows: applyColumnMappingToRows(previousSnapshot) });
+        } catch {
+          prevPlan = void 0;
+        }
+        snapshotDiff = diffTabularSnapshots(
+          previousSnapshot,
+          sourceSnapshot,
+          prevPlan ? { prev: prevPlan, next: plan } : { next: plan }
+        );
+      }
+      const summary = {
+        name: bom.name,
+        ingredientCount: plan.ingredients.length,
+        deliverableCount: plan.cells.length,
+        scheduledCount: plan.cells.filter((c) => Boolean(c.schedule?.publishAt)).length,
+        findingCount: plan.scheduleFindings.length,
+        ...sourceSnapshot ? { sourceSha256: sourceSnapshot.sha256 } : {},
+        ...snapshotDiff ? { staleCellCount: snapshotDiff.staleCellCoordinates.length } : {}
+      };
+      const sentence = `BOM "${bom.name}" (${plan.bomId}): ${plan.ingredients.length} deduplicated ingredient job(s), ${plan.cells.length} deliverable cell(s), ${plan.scheduleFindings.length} schedule/rights finding(s).`;
+      return success2(
+        sentence,
+        {
+          mode: "preview",
+          bomId: plan.bomId,
+          bomVersion: plan.bomVersion,
+          editionDigest: plan.editionDigest,
+          summary,
+          plan,
+          ...sourceSnapshot ? { sourceSnapshot } : {},
+          ...snapshotDiff ? { snapshotDiff } : {}
+        },
+        [],
+        ctx,
+        "output.too-large",
+        "Reduce matrix axes or row count in preview."
+      );
+    }
+    if (mode3 === "ics") {
+      const entries = buildIcsEntries(plan);
+      const ics2 = formatCampaignIcs(entries, { calendarName: bom.name });
+      return success2(
+        `Generated RFC-5545 calendar feed for "${bom.name}" with ${entries.length} scheduled event(s).`,
+        {
+          mode: "ics",
+          bomId: plan.bomId,
+          bomVersion: plan.bomVersion,
+          editionDigest: plan.editionDigest,
+          events: entries.length,
+          ics: ics2,
+          ...sourceSnapshot ? { sourceSnapshot } : {}
+        },
+        [],
+        ctx,
+        "output.too-large",
+        "Scope rows to fewer scheduled events."
+      );
+    }
+    const cap = isHostedServer(env) ? BOM_HOSTED_RUN_CELL_CAP : BOM_LOCAL_RUN_CELL_CAP;
+    if (plan.cells.length > cap) {
+      throw new ToolCodeError(
+        "bom.too-many-cells",
+        `Expanded BOM has ${plan.cells.length} deliverables, above synchronous MCP run limit (${cap}). Filter matrix axes/rows or run via CLI \`lolly bom run\`.`
+      );
+    }
+    const renderedOut = await renderMcpDeliverables(bom, plan, renderer, opts.holdResult);
+    let writeback;
+    if (args.writeback === true && effectiveDataSource && sourceSnapshot) {
+      try {
+        writeback = await writebackTabularStatusNode(
+          effectiveDataSource,
+          sourceSnapshot,
+          buildMcpWritebackUpdates(sourceSnapshot, plan, renderedOut.deliverables),
+          creds,
+          { ...opts.transport ? { transport: opts.transport } : {} }
+        );
+      } catch (err) {
+        throw new ToolCodeError("source.failed", err.message);
+      }
+    }
+    const icsEntries = buildIcsEntries(plan);
+    const ics = icsEntries.length > 0 ? formatCampaignIcs(icsEntries, { calendarName: bom.name }) : void 0;
+    return success2(
+      `Rendered ${renderedOut.deliverables.length} deliverable(s) (${renderedOut.ingredientsRendered} shared ingredient(s)) for BOM "${bom.name}".`,
+      {
+        mode: "run",
+        bomId: plan.bomId,
+        bomVersion: plan.bomVersion,
+        editionDigest: plan.editionDigest,
+        ingredientsRendered: renderedOut.ingredientsRendered,
+        deliverables: renderedOut.deliverables,
+        ...sourceSnapshot ? { sourceSnapshot } : {},
+        ...writeback ? { writeback } : {},
+        ...ics ? { ics, events: icsEntries.length } : {}
+      },
+      renderedOut.extraBlocks,
+      ctx,
+      "output.too-large",
+      "Scope rows or matrix axes to fewer deliverables per call."
+    );
+  } catch (err) {
+    if (err instanceof ToolCodeError) return failure3(err);
+    return failure3(new ToolCodeError("internal", err instanceof Error ? err.message : String(err)));
+  }
+}
+
 // services/mcp/src/package.ts
 init_src2();
 init_src();
 init_file_v1();
 init_design_lolly();
-import { createHash as createHash17 } from "node:crypto";
+import { createHash as createHash19 } from "node:crypto";
 
 // schemas/design-package-v1.schema.json
 var design_package_v1_schema_default = {
@@ -219457,7 +224303,7 @@ async function callPackage(args, resolveDesign, env = process.env, limits = stru
       } catch (err) {
         throw new ToolCodeError("input.unsupported", `The compiled document could not be packaged: ${err instanceof Error ? err.message : String(err)}`);
       }
-      const sha2563 = createHash17("sha256").update(packed2.bytes).digest("hex");
+      const sha2563 = createHash19("sha256").update(packed2.bytes).digest("hex");
       const name2 = "document.lolly";
       const structured = { legacy: true, manifest: packed2.manifest, bytes: packed2.bytes.byteLength, sha256: sha2563 };
       const block2 = { type: "resource", resource: { uri: resourceUri2("package", sha2563, name2), mimeType: LOLLY_MIME2, blob: Buffer.from(packed2.bytes).toString("base64") } };
@@ -219518,140 +224364,6 @@ function isFileTransform(manifest) {
   if (manifest.render?.export === true || manifest.hooks.exportStill) return false;
   return true;
 }
-
-// services/mcp/src/result-files.ts
-init_file_v1();
-init_delivery_v1();
-import { createHash as createHash18, createHmac, randomUUID as randomUUID4 } from "node:crypto";
-import { mkdtemp as mkdtemp4, readFile as readFile34, writeFile as writeFile7, unlink, rm as rm6 } from "node:fs/promises";
-import { tmpdir as tmpdir5 } from "node:os";
-import { join as join39 } from "node:path";
-var RESULT_LINK_THRESHOLD = 1024 * 1024;
-var RESULT_TTL_SEC = 300;
-var OWNER_LIMIT = 64 * 1024 * 1024;
-var GLOBAL_LIMIT = 256 * 1024 * 1024;
-var ENTRY_LIMIT = 200;
-var PATH_PATTERN = /^\/api\/mcp\/files\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-function bearerPrincipal(header) {
-  const bearer = /^Bearer\s+(.+)$/i.exec(header ?? "")?.[1]?.trim();
-  return bearer ? createHash18("sha256").update(bearer).digest("hex") : null;
-}
-function privateFileScopeEnabled(env) {
-  return env.LOLLY_MCP_PRIVATE_FILES === "1" && !!env.LOLLY_MCP_TOKEN?.trim() && !env.VERCEL && (env.LOLLY_MCP_REPLICAS === void 0 || env.LOLLY_MCP_REPLICAS === "1");
-}
-var ResultFiles = class {
-  directory;
-  entries = /* @__PURE__ */ new Map();
-  pending = /* @__PURE__ */ new Map();
-  pendingCount = 0;
-  closed = false;
-  expiryTimer;
-  now;
-  lifetimeSeconds;
-  constructor(now2 = Date.now, lifetimeSeconds = RESULT_TTL_SEC) {
-    if (!Number.isSafeInteger(lifetimeSeconds) || lifetimeSeconds < 1 || lifetimeSeconds > RESULT_TTL_SEC) throw new Error("Result lifetime must be an integer from 1 to 300 seconds.");
-    this.now = now2;
-    this.lifetimeSeconds = lifetimeSeconds;
-    this.expiryTimer = setInterval(() => {
-      void this.prune().catch(() => {
-      });
-    }, 3e4);
-    this.expiryTimer.unref();
-  }
-  async prune() {
-    for (const [id5, entry2] of this.entries) if (entry2.expires <= Math.floor(this.now() / 1e3)) {
-      this.entries.delete(id5);
-      await unlink(entry2.file).catch(() => {
-      });
-    }
-  }
-  reserve(owner3, size) {
-    const entries = [...this.entries.values()];
-    const own5 = entries.filter((entry2) => entry2.owner === owner3).reduce((sum, entry2) => sum + entry2.size, 0) + (this.pending.get(owner3) ?? 0);
-    const total = entries.reduce((sum, entry2) => sum + entry2.size, 0) + [...this.pending.values()].reduce((a, b) => a + b, 0);
-    if (this.closed || !owner3 || !Number.isSafeInteger(size) || size <= 0 || size > OWNER_LIMIT || own5 + size > OWNER_LIMIT || total + size > GLOBAL_LIMIT || entries.length + this.pendingCount >= ENTRY_LIMIT) throw new Error("Private result quota reached. Download existing results or wait five minutes.");
-    this.pendingCount++;
-    this.pending.set(owner3, (this.pending.get(owner3) ?? 0) + size);
-    return () => {
-      this.pendingCount--;
-      const left = (this.pending.get(owner3) ?? 0) - size;
-      if (left) this.pending.set(owner3, left);
-      else this.pending.delete(owner3);
-    };
-  }
-  async key(host, secret) {
-    if (!secret) throw new Error("Private result signing is not configured.");
-    const key2 = createHmac("sha256", secret).update(`edge-token:mcp1:${host}:person-private`).digest();
-    return crypto.subtle.importKey("raw", Uint8Array.from(key2).buffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
-  }
-  async hold(owner3, bytes2, mime2, name, origin, secret) {
-    await this.prune();
-    const release = this.reserve(owner3, bytes2.byteLength);
-    const id5 = randomUUID4();
-    const path = `/api/mcp/files/${id5}`;
-    let file;
-    try {
-      const base = new URL(origin);
-      const expires = Math.floor(this.now() / 1e3) + this.lifetimeSeconds;
-      this.directory ??= mkdtemp4(join39(tmpdir5(), "lolly-mcp-results-"));
-      file = join39(await this.directory, id5);
-      await writeFile7(file, bytes2, { flag: "wx", mode: 384 });
-      const digest2 = createHash18("sha256").update(bytes2).digest("hex");
-      const dt = await signDeliveryToken({ v: 1, kid: "mcp1", exp: expires, cls: "person-private" }, path, { canonicalHost: base.host, subject: owner3 }, await this.key(base.host, secret));
-      const filename = safeFileName(name);
-      this.entries.set(id5, { owner: owner3, path, file, expires, size: bytes2.byteLength, sha256: digest2, mime: /^[\w.+-]+\/[\w.+-]+(?:;[\x20-\x7e]*)?$/.test(mime2) ? mime2 : "application/octet-stream", name: filename });
-      return {
-        type: "resource_link",
-        uri: `${base.origin}${path}?dt=${encodeURIComponent(dt)}`,
-        name: filename,
-        mimeType: mime2,
-        size: bytes2.byteLength,
-        description: "Private result. Fetch with this same MCP bearer within five minutes. Download a copy before it expires."
-      };
-    } catch (error2) {
-      if (file) await unlink(file).catch(() => {
-      });
-      throw error2;
-    } finally {
-      release();
-    }
-  }
-  async fetch(owner3, path, token2, origin, secret) {
-    await this.prune();
-    if (!PATH_PATTERN.test(path) || !owner3 || this.closed) return null;
-    const entry2 = this.entries.get(path.slice(path.lastIndexOf("/") + 1));
-    if (!entry2 || entry2.owner !== owner3 || entry2.path !== path) return null;
-    const host = new URL(origin).host;
-    const status = await verifyDeliveryToken(token2, path, { canonicalHost: host, cls: "person-private", pattern: PATH_PATTERN, subject: owner3, maxSkewSec: 0 }, /* @__PURE__ */ new Map([["mcp1", await this.key(host, secret)]]), Math.floor(this.now() / 1e3));
-    if (status !== "ok") return null;
-    const bytes2 = await readFile34(entry2.file);
-    if (bytes2.byteLength !== entry2.size || createHash18("sha256").update(bytes2).digest("hex") !== entry2.sha256) throw new Error("Private result integrity check failed.");
-    if (entry2.expires <= Math.floor(this.now() / 1e3)) return null;
-    return { bytes: bytes2, mime: entry2.mime, name: entry2.name, etag: `"${entry2.sha256}"` };
-  }
-  async close() {
-    this.closed = true;
-    clearInterval(this.expiryTimer);
-    if (this.directory) await rm6(await this.directory, { recursive: true, force: true });
-    this.entries.clear();
-  }
-};
-async function linkLargeResults(result, hold) {
-  if (!hold) return result;
-  const content2 = [];
-  for (const block of result.content) {
-    if (block.type === "image" && block.data.length > Math.floor(RESULT_LINK_THRESHOLD / 3) * 4) {
-      const bytes2 = Buffer.from(block.data, "base64");
-      content2.push(bytes2.byteLength > RESULT_LINK_THRESHOLD ? await hold(bytes2, block.mimeType, "result") : block);
-    } else if (block.type === "resource" && (block.resource.blob || block.resource.text)) {
-      const bytes2 = block.resource.blob ? Buffer.from(block.resource.blob, "base64") : Buffer.from(block.resource.text, "utf8");
-      if (bytes2.byteLength > RESULT_LINK_THRESHOLD) content2.push(await hold(bytes2, block.resource.mimeType ?? "application/octet-stream", block.resource.uri.split("/").pop()?.split("?")[0] || "result"));
-      else content2.push(block);
-    } else content2.push(block);
-  }
-  return { ...result, content: content2 };
-}
-var resultFiles = new ResultFiles();
 
 // services/mcp/src/tools.ts
 var WEB_BASE = (process.env.LOLLY_WEB_BASE || "https://lolly.tools").replace(/\/$/, "");
@@ -220019,6 +224731,7 @@ var TOOL_DEFS = [
   COMPOSE_TOOL_DEF,
   TOKEN_INSPECT_TOOL_DEF,
   RESOLVE_INTENT_TOOL_DEF,
+  BOM_TOOL_DEF,
   UNPACK_TOOL_DEF,
   {
     name: "lolly_redact",
@@ -220423,6 +225136,28 @@ var renderForLook = async (args) => {
   const result = await render(toolId, links.query, opts);
   return { bytes: result.bytes, mime: result.mime, format: result.format, warnings: result.warnings, ...result.textReport ? { textReport: result.textReport } : {} };
 };
+var renderForBom = async (step) => {
+  if (!TOOL_ID_RE.test(step.toolId)) throw new Error(`Invalid toolId: ${step.toolId}.`);
+  const tool = await loadToolCached(step.toolId).catch(() => null);
+  if (!tool) throw new Error(`Tool not found: ${step.toolId}.`);
+  const resolved2 = await resolveInputs(step.toolId, tool.manifest, { toolId: step.toolId, inputs: step.values });
+  const validation = await validateToolInputs(tool.manifest, resolved2.inputs);
+  if (!validation.ok) {
+    throw new Error(`Invalid inputs for ${step.toolId}: ${validation.errors.map((e) => `${e.path}: ${e.message}`).join("; ")}`);
+  }
+  const opts = {
+    format: step.format,
+    ...step.width !== void 0 ? { width: step.width } : {},
+    ...step.height !== void 0 ? { height: step.height } : {},
+    ...step.unit ? { unit: step.unit } : {},
+    ...step.dpi !== void 0 ? { dpi: step.dpi } : {},
+    ...step.communication ? { communication: step.communication } : {},
+    maxRasterPixels: maxRasterPixelsFor(process.env, isHostedServer())
+  };
+  const links = buildLinks(tool.manifest, resolved2.inputs, opts);
+  const result = await render(step.toolId, links.query, opts);
+  return { bytes: result.bytes, mime: result.mime, format: result.format };
+};
 var resolveDesignForCheck = async (args) => {
   const tool = await loadToolCached("design").catch(() => null);
   if (!tool) throw new Error("The Design tool is not in this server's catalog.");
@@ -220709,6 +225444,8 @@ ${audio}` : ""}` },
         return await callCompose(args);
       case "lolly_resolve_intent":
         return await callResolveIntent(args);
+      case "lolly_bom":
+        return await callBom(args, renderForBom, { ...holdResult ? { holdResult } : {} });
       case "lolly_look":
       case "lolly_sample_color":
       case "lolly_trace_edges":
@@ -220883,7 +225620,7 @@ function readProductionReference(value2) {
 init_design_brief();
 init_colour_roles();
 init_design_brief2();
-import { readFile as readFile35 } from "node:fs/promises";
+import { readFile as readFile36 } from "node:fs/promises";
 import { join as join40 } from "node:path";
 init_brand_skill_v1();
 init_src2();
@@ -220917,7 +225654,7 @@ async function tokensResource(uri) {
   const tokenUrl = tokenAsset2.formats[0].url;
   const tokenPath = contentUrl(tokenUrl);
   if (!tokenPath) throw new Error(`Tokens asset ${tokenAsset2.id}: ${tokenUrl} is not in this profile's catalog.`);
-  const doc = JSON.parse(await readFile35(tokenPath, "utf8"));
+  const doc = JSON.parse(await readFile36(tokenPath, "utf8"));
   return { uri, mimeType: "application/json", text: JSON.stringify(tokensListing(doc), null, 2) };
 }
 function tokensListing(doc) {
@@ -220955,7 +225692,7 @@ async function previewResource(uri, id5) {
     if (!file) continue;
     const mimeType = PREVIEW_TYPES2[url.slice(url.lastIndexOf(".") + 1)];
     try {
-      const bytes2 = await readFile35(file);
+      const bytes2 = await readFile36(file);
       return mimeType === "image/svg+xml" ? { uri, mimeType, text: bytes2.toString("utf8") } : { uri, mimeType, blob: bytes2.toString("base64") };
     } catch {
     }
@@ -221010,12 +225747,12 @@ async function readResource(uri) {
     const skill = await brandSkillResource(uri);
     if (skill) return skill;
   }
-  if (uri === "lolly://skill") return { uri, mimeType: "text/markdown", text: await readFile35(join40(REPO_ROOT, "skills/lolly/SKILL.md"), "utf8") };
+  if (uri === "lolly://skill") return { uri, mimeType: "text/markdown", text: await readFile36(join40(REPO_ROOT, "skills/lolly/SKILL.md"), "utf8") };
   const sharedSkillMatch = /^lolly:\/\/skill\/((?:reference|examples)\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:md|json))$/.exec(uri);
   if (sharedSkillMatch) return {
     uri,
     mimeType: uri.endsWith(".json") ? "application/json" : "text/markdown",
-    text: await readFile35(join40(REPO_ROOT, "skills/lolly", sharedSkillMatch[1]), "utf8")
+    text: await readFile36(join40(REPO_ROOT, "skills/lolly", sharedSkillMatch[1]), "utf8")
   };
   const skillMatch = /^lolly:\/\/tool\/([a-z0-9-]+)\/skill$/.exec(uri);
   if (skillMatch) {
@@ -221059,7 +225796,7 @@ init_file_operation_v1();
 init_file_v1();
 import { open as open2 } from "node:fs/promises";
 import { basename as basename4 } from "node:path";
-import { createHash as createHash19 } from "node:crypto";
+import { createHash as createHash20 } from "node:crypto";
 
 // packages/core/src/image-operation-v1.ts
 var DEFAULT_IMAGE_OPTIONS = { maxEdge: 0, quality: 0.92, background: "#ffffff" };
@@ -221175,9 +225912,9 @@ var NODE_FILE_TARGETS = { image: ["png", "jpeg", "webp", "avif", "jxl", "jxl-los
 async function readOperationFile(path) {
   const handle = await open2(path, "r");
   try {
-    const stat8 = await handle.stat();
-    if (!stat8.isFile()) throw new Error("Choose a regular file.");
-    validateConvertFiles([stat8]);
+    const stat9 = await handle.stat();
+    if (!stat9.isFile()) throw new Error("Choose a regular file.");
+    validateConvertFiles([stat9]);
     const chunks = [];
     let total = 0;
     while (true) {
@@ -221203,7 +225940,7 @@ async function describeOperationFile(file, signal) {
   const format = detected === "jpg" ? "jpeg" : detected ?? file.name.split(".").pop()?.toLowerCase() ?? "unknown";
   const jxl = isJxl(bytes2) ? (await runJxl({ operation: "probe", bytes: bytes2 }, signal)).info : void 0;
   const dimensions = jxl ? { w: jxl.width, h: jxl.height } : imageDimensions(bytes2, file.type);
-  return { name: file.name, format, formatSource: detected ? "detected" : "declared", mime: mime[format] ?? (file.type || "application/octet-stream"), size: file.size, sha256: createHash19("sha256").update(bytes2).digest("hex"), ...dimensions ? { width: dimensions.w, height: dimensions.h } : {} };
+  return { name: file.name, format, formatSource: detected ? "detected" : "declared", mime: mime[format] ?? (file.type || "application/octet-stream"), size: file.size, sha256: createHash20("sha256").update(bytes2).digest("hex"), ...dimensions ? { width: dimensions.w, height: dimensions.h } : {} };
 }
 async function runNodeFileOperation(file, request3, signal, execution = "device") {
   return executeFileOperationV1(file, request3, {
@@ -221641,7 +226378,7 @@ async function requestAgentRelay(invitation, path, body) {
   const address = answers[0];
   const raw = JSON.stringify(body);
   if (Buffer.byteLength(raw) > LIVE_LIMITS.maxRequestBytes) throw new Error("The request exceeds 4 MB.");
-  return await new Promise((resolve8, reject) => {
+  return await new Promise((resolve9, reject) => {
     const req = request2(url, {
       method: "POST",
       signal: AbortSignal.timeout(25e3),
@@ -221670,7 +226407,7 @@ async function requestAgentRelay(invitation, path, body) {
         try {
           const reply = JSON.parse(Buffer.concat(chunks).toString("utf8"));
           if (reply?.jsonrpc !== "2.0" || reply.id !== 1 || reply.result === void 0 && reply.error === void 0) throw new Error("Invalid reply");
-          resolve8(reply);
+          resolve9(reply);
         } catch {
           reject(new Error("The relay returned an invalid reply."));
         }
@@ -221809,10 +226546,10 @@ async function dispatch(req, context = {}) {
 
 // services/mcp/src/render-get.ts
 init_src2();
-import { createHash as createHash21 } from "node:crypto";
+import { createHash as createHash22 } from "node:crypto";
 
 // services/mcp/src/rate-limit.ts
-import { createHash as createHash20 } from "node:crypto";
+import { createHash as createHash21 } from "node:crypto";
 var RateLimitUnavailableError = class extends Error {
   code = "rate-limit-unavailable";
   constructor(message2 = "Durable rate limiter is unavailable") {
@@ -221945,7 +226682,7 @@ function createRateLimiter(env, namespace3 = "mcp", onWrite) {
   return new MemoryRateLimiter();
 }
 function digestKey(namespace3, scope2, subject) {
-  return createHash20("sha256").update(namespace3).update("\0").update(scope2).update("\0").update(subject).digest("hex");
+  return createHash21("sha256").update(namespace3).update("\0").update(scope2).update("\0").update(subject).digest("hex");
 }
 function normalizeRestUrl(raw) {
   let url;
@@ -222289,16 +227026,16 @@ function memoPut(etag, rendered) {
 var AdmissionRefused = class extends Error {
 };
 function openSlot(etag) {
-  let resolve8;
+  let resolve9;
   let reject;
   const promise = new Promise((res, rej) => {
-    resolve8 = res;
+    resolve9 = res;
     reject = rej;
   });
   promise.catch(() => {
   });
   inFlight.set(etag, promise);
-  return { promise, resolve: resolve8, reject };
+  return { promise, resolve: resolve9, reject };
 }
 function closeSlot(etag, slot) {
   if (inFlight.get(etag) === slot.promise) inFlight.delete(etag);
@@ -222415,10 +227152,10 @@ async function renderGet(path, query2, opts) {
   for (const key2 of dropped) params2.delete(key2);
   const sorted = new URLSearchParams(params2);
   sorted.sort();
-  const etag = `"${createHash21("sha256").update(`${ENGINE_VERSION}|${index2.version}|${index2.generatedAt}|${match.toolId}.${fmt6}?${sorted.toString()}`).digest("hex").slice(0, 32)}"`;
+  const etag = `"${createHash22("sha256").update(`${ENGINE_VERSION}|${index2.version}|${index2.generatedAt}|${match.toolId}.${fmt6}?${sorted.toString()}`).digest("hex").slice(0, 32)}"`;
   const cacheHeaders = {
     ...deliveryHeaders("public-bounded", { tokenBearing: true }),
-    "cache-tag": renderTags([tag("x", "public-bounded"), tag("t", match.toolId), tag("e", ENGINE_VERSION.toLowerCase()), tag("c", createHash21("sha256").update(`${index2.version}|${index2.generatedAt}`).digest("hex").slice(0, 12))], "comma"),
+    "cache-tag": renderTags([tag("x", "public-bounded"), tag("t", match.toolId), tag("e", ENGINE_VERSION.toLowerCase()), tag("c", createHash22("sha256").update(`${index2.version}|${index2.generatedAt}`).digest("hex").slice(0, 12))], "comma"),
     vary: "Accept-Encoding",
     etag,
     "x-robots-tag": "noindex"
@@ -222507,7 +227244,7 @@ function renderFailure(e) {
 }
 
 // services/mcp/src/image-proxy.ts
-import { createHash as createHash22 } from "node:crypto";
+import { createHash as createHash23 } from "node:crypto";
 init_delivery_v1();
 var PATH_RE2 = /\/fetch-(?:image|file)$/;
 function matchImageProxyPath(path) {
@@ -222647,13 +227384,13 @@ async function proxyImage(reqUrl, opts) {
     return errorResponse2(502, "That address could not be reached.");
   }
   if (fileMode && /^(?:<!doctype\s+html|<html\b|<head\b|<body\b)/i.test(new TextDecoder().decode(bytes2.subarray(0, 1024)).trimStart())) return errorResponse2(415, "That address returned a web page instead of a file.");
-  const etag = `"${createHash22("sha256").update(bytes2).digest("hex")}"`;
+  const etag = `"${createHash23("sha256").update(bytes2).digest("hex")}"`;
   const headers = {
     "content-type": rawType,
     ...deliveryHeaders(privateResponse ? "person-private" : "public-bounded", { boundedAgeSec: cacheAge, tokenBearing: true }),
     etag,
     vary: "Accept-Encoding",
-    ...!privateResponse ? { "cache-tag": renderTags([tag("x", "public-bounded"), tag("u", createHash22("sha256").update(parsed.toString()).digest("hex").slice(0, 12))], "comma") } : {},
+    ...!privateResponse ? { "cache-tag": renderTags([tag("x", "public-bounded"), tag("u", createHash23("sha256").update(parsed.toString()).digest("hex").slice(0, 12))], "comma") } : {},
     "content-security-policy": "sandbox",
     "x-content-type-options": "nosniff",
     "content-disposition": fileMode ? "attachment" : "inline",
@@ -222665,18 +227402,18 @@ async function proxyImage(reqUrl, opts) {
 }
 
 // services/mcp/src/sign.ts
-var te11 = new TextEncoder();
+var te13 = new TextEncoder();
 var subtle10 = globalThis.crypto.subtle;
 var bytesToB64u = (bytes2) => Buffer.from(bytes2).toString("base64url");
 var b64uToBytes = (str11) => new Uint8Array(Buffer.from(String(str11), "base64url"));
 var randomB64u = (n7 = 32) => bytesToB64u(globalThis.crypto.getRandomValues(new Uint8Array(n7)));
 async function hmac(secret, text14) {
   if (!secret) throw new Error("signing secret is not set");
-  const key2 = await subtle10.importKey("raw", te11.encode(String(secret)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return new Uint8Array(await subtle10.sign("HMAC", key2, te11.encode(text14)));
+  const key2 = await subtle10.importKey("raw", te13.encode(String(secret)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await subtle10.sign("HMAC", key2, te13.encode(text14)));
 }
 async function sha256B64u(text14) {
-  return bytesToB64u(new Uint8Array(await subtle10.digest("SHA-256", te11.encode(text14))));
+  return bytesToB64u(new Uint8Array(await subtle10.digest("SHA-256", te13.encode(text14))));
 }
 async function signValue(payload, secret) {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
@@ -222934,7 +227671,7 @@ function errorPage(message2) {
 }
 
 // services/mcp/src/gateway.ts
-import { createHash as createHash23 } from "node:crypto";
+import { createHash as createHash24 } from "node:crypto";
 
 // services/mcp/src/admission-namespace.ts
 function admissionNamespace(env) {
@@ -222988,7 +227725,7 @@ function readBody(req, maxBytes = MCP_BODY_MAX) {
       return Promise.reject(error2);
     }
   }
-  return new Promise((resolve8, reject) => {
+  return new Promise((resolve9, reject) => {
     const declared = Number(req.headers["content-length"]);
     if (Number.isFinite(declared) && declared > maxBytes) {
       reject(new BodyTooLargeError(maxBytes));
@@ -223005,7 +227742,7 @@ function readBody(req, maxBytes = MCP_BODY_MAX) {
       }
       chunks.push(c);
     });
-    req.on("end", () => resolve8(Buffer.concat(chunks).toString("utf8")));
+    req.on("end", () => resolve9(Buffer.concat(chunks).toString("utf8")));
     req.on("error", reject);
   });
 }
@@ -223302,7 +228039,7 @@ function createGateway(env = process.env, options2 = {}) {
         return;
       }
       const auth = String(req.headers["authorization"] || "anonymous");
-      const principal = open3 ? `ip:${clientIp(req, env)}` : createHash23("sha256").update(auth).digest("hex");
+      const principal = open3 ? `ip:${clientIp(req, env)}` : createHash24("sha256").update(auth).digest("hex");
       const refusal3 = await limited2(limiter, "mcp", principal, positiveInt(env.LOLLY_MCP_RPM, open3 ? 60 : 120));
       if (refusal3) return send(res, refusal3);
       const spent = await overBudget(budget3);

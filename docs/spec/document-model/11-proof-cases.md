@@ -3,17 +3,17 @@
 
 > This chapter is a draft for review, dated 2026-09-24.  
 
-This chapter lists the cases the document model must be proved against. Each case is a paper example now and an executable fixture later (plan section 17). None of them is built.
+This chapter lists the cases the document model must be proved against. Each case begins as a paper specification and becomes an executable contract fixture (plan section 17).
 
-The order of work matters. The plan's section 18 places these cases before any shared type is frozen, so a case that fails is a reason to change the model rather than the fixture. No type is added to `packages/core` and no schema to `schemas/` in this wave.
+The order of work matters. The plan's section 18 places the five prerequisite counterexamples (cases 13, 15, 16, 18 and 21) before any shared type is frozen, so a case that fails is a reason to change the model rather than the fixture. In Lolly 1.2.5, those five Step 2 counterexample fixtures pass in `tests/conformance/document-model-proof-cases.test.ts`, unlocking the Step 3 shared contracts in `packages/core/src/outcome-v1.ts` and `packages/core/src/component-definition-v1.ts`, the controlled campaign contracts in `packages/core/src/campaign-bom-v1.ts`, and the Step 4 to 6 implementation slices.
 
-What a fixture must state is specified in [Conformance and fidelity](conformance.html): its inputs, its immutable dependencies, the reference environment, the features it claims, the expected artifact or typed result and the comparison rules. This chapter states the cases and what each one must show.
+What a fixture must state is specified in [Conformance and fidelity](conformance.html): its inputs, its immutable dependencies, the reference environment, the features it claims, the expected artifact or typed result and the comparison rules. This chapter states the cases, which ones already run as contract or slice checks in Lolly 1.2.5, and what remains open before a versioned conformance suite is released.
 
 ## How to read a case
 
 Each case carries two parts. The setup lists what is involved: the records, the operation and, where it decides the answer, the execution class. The expected outcome is what must hold for the case to pass.
 
-The original 25 cases have no admitted fixture yet. Cases 26 and 27 add motion requirements: plan 281 supplies local pilot evidence for part of case 26, while neither case is an admitted conformance suite.
+Cases 13 (`C1`), 15 (`C2`), 16 (`C3`), 18 (`C4`) and 21 (`C7`) run as executable contract fixtures in `tests/conformance/document-model-proof-cases.test.ts`. Implementation slices in Lolly 1.2.5 also exercise case 2 (`chart` layer kind in `packages/core/src/design-v1.ts` and `packages/core/src/lolly-features.ts`), cases 5 and 6 (typed `OutcomeV1` route adapters), case 22 (three-check still comparator calibration), and the controlled campaign production subset of cases 39 to 44 (`packages/core/src/campaign-bom-v1.ts`, `engine/src/campaign-bom.ts`). Cases 26 to 28 carry local motion pilot checks from plan 281, case 29 carries `vm` rondocode checks from plan 301, and no released conformance suite version is advertised yet.
 
 A case states the resolution or confirmed decision it tests. Plan section 17 lists the cases and their required evidence; the ids in this chapter are this chapter's own mapping of each case onto the decisions in plan section 2 and the corrections in section 0.1.
 
@@ -27,7 +27,7 @@ Twelve cases come from the three pilots and the utilities. Eleven more were adde
 Expected outcome: governed execution must enforce the mandatory rules, and the unmanaged person may reject a waivable creative rule without mutating the original definition and without keeping a false approval claim (R6, `packages/core/src/design-tool-v1.ts`).
 
 **2. Chart inside Lolly Design and inside another tool.** One chart definition is placed in a Lolly Design document and in a second tool, each with its own dataset.
-Expected outcome: typed data bindings, public overrides, brand rules and accessibility metadata must survive composition as a `chart` layer, and the two instances must keep independent identity and state (R14, `packages/core/src/chart-v1.ts`).
+Expected outcome: typed data bindings, public overrides, brand rules and accessibility metadata must survive composition as a `chart` layer, and the two instances must keep independent identity and state (R14, `packages/core/src/chart-v1.ts`). Lolly 1.2.5 adds the `chart` layer kind with scalar `chartId` references and reader gate 9 (`packages/core/src/design-v1.ts`, `packages/core/src/lolly-features.ts`).
 
 **3. Lolly Design across print, raster and motion.** One authored Lolly Design document is rendered to a print target, a raster target and a motion target.
 Expected outcome: one authored contract must serve the three output targets with explicit units, resources, timing and stated differences between the outputs (D2, `engine/src/units.ts`).
@@ -36,10 +36,10 @@ Expected outcome: one authored contract must serve the three output targets with
 Expected outcome: the three outputs must preserve the event, presentation and reference clocks, the presentation state and its transitions, the reading order and the declared differences between them (D2, R15, `docs/agenda.md`).
 
 **5. Unpack without a canvas.** The Unpack route takes a design file apart through an operation adapter, and that route has no manifest (R13, `shells/web/src/views/pdf-extract.ts`).
-Expected outcome: inspection must stay passive and extraction must return a typed result with its effects declared (R5). A cancellation and a failed item must each have a stated outcome (R13).
+Expected outcome: inspection must stay passive and extraction must return a typed result with its effects declared (R5). A cancellation and a failed item must each have a stated outcome (R13). Lolly 1.2.5 implements typed `OutcomeV1` operation adapters for Unpack, Prepare, Batch, Verify and the Rebrand review (`packages/core/src/outcome-v1.ts`).
 
 **6. Rebrand with partial completion.** A reviewed plan is compiled over a deck and the run stops partway.
-Expected outcome: intentional changes and protected content must stay distinguishable, and review, retries and output ownership must stay explicit under `OutcomeV1` (R5, `packages/node-shell/src/rebrand-run-manifest.ts`).
+Expected outcome: intentional changes and protected content must stay distinguishable, and review, retries and output ownership must stay explicit under `OutcomeV1` (`packages/core/src/outcome-v1.ts`, `packages/node-shell/src/rebrand-run-manifest.ts`, R5, R13).
 
 **7. Non-recorded live operation.** A tool that reads live input runs with capture off.
 Expected outcome: the operation must succeed without retaining raw input, replay must not be offered and the immediate outcome must be useful on its own (D11, R15).
@@ -64,7 +64,7 @@ Expected outcome: their behaviour must be preserved, and the adapter must report
 ### Typed payloads and one authoritative source (R1, R14, C1)
 
 **13. Typed payload round trip.** A nested chart is serialised, reopened, copied, patched, synchronised and exported.
-Expected outcome: datasets, encodings and accessibility metadata must survive every step, two concurrent edits to one payload must produce the documented outcome and no step may turn the chart into a string or a flattened image (R14, C1). The collaboration row value is a string, a number, a boolean or null, so a chart must travel as its own payload record (`packages/core/src/canvas-op-v1.ts`, `schemas/canvas-op.schema.json`). The mechanism is specified in [Source rows, payloads and patches](source-and-patches.html).
+Expected outcome: datasets, encodings and accessibility metadata must survive every step, two concurrent edits to one payload must produce the documented outcome and no step may turn the chart into a string or a flattened image (R14, C1). The collaboration row value is a string, a number, a boolean or null, so a chart must travel as its own payload record (`packages/core/src/canvas-op-v1.ts`, `schemas/canvas-op.schema.json`). Verified as a Step 2 contract fixture in `tests/conformance/document-model-proof-cases.test.ts` over `TypedPayloadRecordV1`, `assertBoxRowScalarBoundary` (`packages/core/src/outcome-v1.ts`) and `LOLLY_CHART_LAYER_MIN_READER` (`packages/core/src/lolly-features.ts`); specified in [Source rows, payloads and patches](source-and-patches.html).
 
 **14. Second coordinate domain.** Lolly Design's `3d` layer carries its scene as a URL-encoded string inside a scalar field today (`community/design/tool.json`).
 Expected outcome: that scene must become a typed payload record referenced by the row, without breaking the frozen blocks wire order and without breaking an already shared link (R1, `schemas/blocks-wire-order.json`). The record must declare its length unit and its up axis, so that a GLB or USDZ export states the real size without a guess ([Source rows, payloads and patches](source-and-patches.html)).
@@ -72,12 +72,12 @@ Expected outcome: that scene must become a typed payload record referenced by th
 ### Concurrent merges (R1, C2)
 
 **15. Concurrent reparent.** Five merges: Alice reparents A into B while Bob reparents B into A, a delete against a reparent, two concurrent atomic choices, an envelope whose final operation is invalid and two patches against one mutable head (C2).
-Expected outcome: each merge must be run in both delivery orders and across a reconnect and a checkpoint, and each invalid result must block evaluation with both edits kept for repair (R1). The reference model converges per field and produces the cycle in either order, so validation must run after convergence rather than on each patch alone (`packages/core/src/canvas-op-v1.ts`). The MCP path transforms supplied inputs and holds no head, so its outcome must record that no base revision was checked (`services/mcp/src/tools.ts`).
+Expected outcome: each merge must be run in both delivery orders and across a reconnect and a checkpoint, and each invalid result must block evaluation with both edits kept for repair (R1). The reference model converges per field and produces the cycle in either order, so validation must run after convergence rather than on each patch alone (`packages/core/src/canvas-op-v1.ts`). The MCP path transforms supplied inputs and holds no head, so its outcome must record that no base revision was checked (`services/mcp/src/tools.ts`). Verified in `tests/conformance/document-model-proof-cases.test.ts` via `validateMergedHierarchy`, `applyPatchEnvelope` (`packages/core/src/outcome-v1.ts`) and `inspectDesignV1` (`packages/core/src/design-v1.ts`).
 
 ### Outcomes that are not one file (R5, C3)
 
 **16. Outcomes beyond one file.** Five runs are compared (C3): a zero-artifact inspection, a batch cancelled after two of three writes, a failure after a committed write, an unknown completion after a lost acknowledgement and a Rebrand plan that is `ready` before any export.
-Expected outcome: the inspection must succeed with a typed result and no artifact (R5). The cancelled batch must keep both committed files (R5). The failure after a committed write must keep that artifact under `artifacts[]` (R5). The unknown completion must be reported as unknown and never as failed (R5). The Rebrand plan that is `ready` must read as a lifecycle state and never as a succeeded export (R5). Each must map onto the persisted legacy vocabularies without changing them: the single-file invariant stays inside its adapter (`packages/core/src/file-operation-v1.ts`), and `pending` and `ready` stay run lifecycle states beside the outcome (`packages/node-shell/src/rebrand-run-manifest.ts`). [Operations and outcomes](operations.html) specifies the split.
+Expected outcome: the inspection must succeed with a typed result and no artifact (R5). The cancelled batch must keep both committed files on `partial` termination (R5). The failure after a committed write must keep that artifact under `artifacts[]` (R5). The unknown completion must be reported as `unknown` on `effects[]` and block blind automatic retry (`isOutcomeRetrySafe`), never reported as a clean no-write failure (R5). The Rebrand plan that is `ready` must read as a lifecycle state and never as a succeeded export (R5). Verified in `tests/conformance/document-model-proof-cases.test.ts` over `validateOutcomeV1`, `isOutcomeRetrySafe` and the `FindingV1` normalisers in `packages/core/src/outcome-v1.ts`, while keeping the legacy single-file invariant inside `packages/core/src/file-operation-v1.ts` and `pending` / `ready` inside `packages/node-shell/src/rebrand-run-manifest.ts`. [Operations and outcomes](operations.html) specifies the split.
 
 **17. Fan-out export.** A three-artboard document is exported as stills.
 Expected outcome: one outcome must carry three artifacts with stable per-artifact ids (R5, plan section 7.2). Each artifact must be addressed by the reserved `s` state selector and never by an index into the artifact list. The selector carries a frame id where the document stamps one and a one-based position in presentation order where it does not (`engine/src/url-mode.ts`, `engine/src/frame-address.ts`).
@@ -85,7 +85,7 @@ Expected outcome: one outcome must carry three artifacts with stable per-artifac
 ### Local choice and the offline governed client (R6, R7, C4, C5)
 
 **18. Local waiver.** An authored approved-font rule is rejected locally, the same rejection is then attempted under a Lolly Work overlay that forbids it and then a fingerprinted fact changes (C4).
-Expected outcome: the unmanaged operation must complete with an explicit exception, the governed attempt must be blocked and the changed fact must require a fresh decision (R6). Measured conformance to the unmodified rule must read failed or excepted and never passed (R6, C4). The recorded-decision pattern is the session record's rights decisions, keyed by work and kind with a fingerprint (`engine/src/session-record.ts`). The web view, the CLI and the MCP validation projection must agree on all three results (C4). [Constraints, authority and local choice](policy.html) specifies the resolution order.
+Expected outcome: the unmanaged operation must complete with an explicit exception, the governed attempt must be blocked and the changed fact must require a fresh decision (R6). Measured conformance to the unmodified rule must read failed or excepted and never passed (R6, C4). Verified in `tests/conformance/document-model-proof-cases.test.ts` via `evaluatePolicyWithWaivers` and `fingerprintPolicyFacts` (`packages/core/src/outcome-v1.ts`), following the session record's fingerprinted decision pattern (`engine/src/session-record.ts`). The web view, the CLI and the MCP validation projection must agree on all three results (C4). [Constraints, authority and local choice](policy.html) specifies the resolution order.
 
 **19. Offline governed client.** A governed client loses its connection and the same authored document is opened 25 hours later (C5).
 Expected outcome: the document must open and stay usable, a governed claim must follow the explicit freshness rule and the receipt must name the policy version it evaluated rather than claim current online approval (R7). A host that cannot be reached answers `unreachable`, and a stale mark must stay reserved for an update that could not be brought down (`shells/web/src/lib/design-system/hosted.ts`). Leave must keep the person's sessions and perform its documented cleanup, and an editable copy must be a separate action with known dependencies and no inherited governance claim (R7, `shells/web/src/lib/instance-leave.ts`).
@@ -98,12 +98,12 @@ Expected outcome: an alias and a dynamic access must not bypass a strict grant (
 ### Preservation across save and restart (R10, R11, C7)
 
 **21. Preservation round trip.** A future optional extension is imported, saved locally, restarted, edited in an unrelated permitted way and exported (C7).
-Expected outcome: the opaque bytes must compare equal after that round trip (R10). A touch on a protected dependency must be refused or routed through an explicit lossy copy (R10). An older client must refuse by its reader gate (R11). A stale receipt must never describe the new revision as accepted (R11). Additive parts already travel under the integrity map while the manifest is rebuilt from typed fields on every save, so a retained package state must connect those two boundaries (`shells/web/src/lib/lolly-pack.ts`). [Packaging, identity and migration](packaging.html) specifies that state.
+Expected outcome: the opaque bytes must compare equal after that round trip (R10). A touch on a protected dependency must be refused or routed through an explicit lossy copy (R10). An older client must refuse by its reader gate (R11). A stale receipt must never describe the new revision as accepted (R11). Verified in `tests/conformance/document-model-proof-cases.test.ts` over `validateRetainedPackageStateV1` (`packages/core/src/outcome-v1.ts`) and wired into `.lolly` retained-part preservation and fail-closed `minReader` checks in `shells/web/src/lib/lolly-pack.ts` and `packages/node-shell/src/lolly-file.ts`. [Packaging, identity and migration](packaging.html) specifies that state.
 
 ### Fidelity evidence (R9, R15, C8)
 
 **22. Vanished caption.** A render loses its caption, and no whole-image measurement separates it from a harmless half-pixel shift or a resample: the three pairs sit within 0.2 points of each other on changed pixels and on SSIM (C8, `plans/276-document-model-evidence/README.md`).
-Expected outcome: the three checks must read the produced artifact or an independently extracted representation of it, never the authored source (R9, C8). They must fail that render. An unchanged result must pass. An accepted shift must pass only inside a calibrated band. Text with similar ink but the wrong content must fail (R9). An incomplete extraction or an undetermined comparison must never count as a pass (`engine/src/compare.ts`). PNG alpha, PDF page boxes and colour intent must each have their own checks, and a white RGB fixture must never be generalised to CMYK print conformance (C8). The measurements that motivated this case are in [Conformance and fidelity](conformance.html), and this fixture must replace them before any number enters a suite (C8).
+Expected outcome: the three checks must read the produced artifact or an independently extracted representation of it, never the authored source (R9, C8). They must fail that render. An unchanged result must pass. An accepted shift must pass only inside a calibrated band. Text with similar ink but the wrong content must fail (R9). An incomplete extraction or an undetermined comparison must never count as a pass (`engine/src/compare.ts`). PNG alpha, PDF page boxes and colour intent must each have their own checks, and a white RGB fixture must never be generalised to CMYK print conformance (C8). Lolly 1.2.5 calibrates the three-check still comparator over positive and negative controls (`engine/src/compare.ts`), while published cross-hardware suite thresholds wait on external chapter review ([Conformance and fidelity](conformance.html), C8).
 
 **23. Live-text fallback.** A run whose text stayed a live `<text>` element instead of an outline is exported.
 Expected outcome: the receipt must record that fallback per run, with the resolved font files by digest, the shaping engine version and the emoji set and treatment (R15). The run must not claim font-independent fidelity (R15). The command line already warns on an unresolvable font or a baseline shift it cannot place exactly, and a strict run promotes that warning to a refusal (`shells/cli/src/svg-outline.ts`). Today that fact reaches standard error, the `--json` envelope's `warnings` list and, under `--strict`, the exit code, but never a receipt (`shells/cli/src/output.ts`, `shells/cli/src/envelope.ts`). The receipt is the gap this case closes.
@@ -196,19 +196,21 @@ Expected outcome: decision origin and activation target are retained. The intern
 **44. Viewer context changes during a task.** Preview a mutation of selected files, navigate to another file, then revoke access to one selected item while earlier items complete.
 Expected outcome: navigation never widens the explicit target set or confirms a destination. Admission and commit checks apply per affected item, with committed, blocked and unknown outcomes retained. Prior task consent cannot widen source or destination grants, and hidden targets remain hidden (R3, R5, R15).
 
+In Lolly 1.2.5, `CampaignBomV1`, `VariantMatrixV1`, `ScheduleEnvelopeV1` and `ReleasePacketV1` (`packages/core/src/campaign-bom-v1.ts`, `engine/src/campaign-bom.ts`, `shells/cli/src/bom.ts`, `services/mcp/src/bom.ts`, `shells/web/src/pro/factory-lenses.ts`) implement the portable campaign production contract for cases 41 to 43: stable `cellCoordinate` and `rowId` identities across variant matrices, preserved cell-local `detachedFields` overrides when shared fields change, bounded candidate `fallbacks` with recorded `autoRepairs`, schedule and asset-rights window validation (`checkBomScheduleWindows`), and digest-bound `ReleasePacketV1` outputs per deliverable cell (R1, R4, R5, R15). Live upstream provider revocation, historical source-attribute retrieval and remote destination acknowledgement reconciliation in cases 39, 40, 42 and 44 remain open.
+
 ## The five that come first
 
-The plan's section 18 names five of these cases as the ones that run before any shared type is frozen, because each one carries contract semantics that a type would otherwise settle by accident.
+The plan's section 18 orders five of these cases ahead of freezing any shared type, because each one carries contract semantics that a type would otherwise settle by accident. In Lolly 1.2.5 all five pass as executable contract fixtures in `tests/conformance/document-model-proof-cases.test.ts`.
 
-| Order | Case | What a failure would change |
-|---|---|---|
-| 1 | 13, typed payload round trip | Where a structured value lives and how it synchronises (R1, R14) |
-| 2 | 15, concurrent reparent | What a revision covers and where a merge is validated (R1) |
-| 3 | 16, outcomes beyond one file | Whether a typed result, the committed artifacts and a termination stay separate (R5) |
-| 4 | 18, local waiver | Whether a recorded local decision has any effect (R6, D7) |
-| 5 | 21, preservation round trip | What is preserved across save, restart and an older client (R10, R11) |
+| Order | Case | What a failure would change | State in 1.2.5 |
+|---|---|---|---|
+| 1 | 13, typed payload round trip | Where a structured value lives and how it synchronises (R1, R14) | Passing (`tests/conformance/document-model-proof-cases.test.ts`, C1) |
+| 2 | 15, concurrent reparent | What a revision covers and where a merge is validated (R1) | Passing (`tests/conformance/document-model-proof-cases.test.ts`, C2) |
+| 3 | 16, outcomes beyond one file | Whether a typed result, the committed artifacts and a termination stay separate (R5) | Passing (`tests/conformance/document-model-proof-cases.test.ts`, C3) |
+| 4 | 18, local waiver | Whether a recorded local decision has any effect (R6, D7) | Passing (`tests/conformance/document-model-proof-cases.test.ts`, C4) |
+| 5 | 21, preservation round trip | What is preserved across save, restart and an older client (R10, R11) | Passing (`tests/conformance/document-model-proof-cases.test.ts`, C7) |
 
-The patch envelope and the source-aware diff land when their semantics are fixed in [Source rows, payloads and patches](source-and-patches.html) and [Packaging, identity and migration](packaging.html), not before (plan section 18). Cases 13, 15 and 16 are the evidence those semantics are settled.
+Passing those five fixtures unlocked `PatchEnvelopeV1`, `TypedPayloadRecordV1`, `OutcomeV1`, `FindingV1` and `RetainedPackageStateV1` (`packages/core/src/outcome-v1.ts`), `ComponentDefinitionV1` and `DependencyGraphV1` (`packages/core/src/component-definition-v1.ts`), and the source-aware diff in `engine/src/document-api.ts` ([Source rows, payloads and patches](source-and-patches.html), [Packaging, identity and migration](packaging.html)).
 
 Cases 30 to 44 add gates for shared source-history, processing and review contracts. They do not replace the five above or make the first native still-image suite depend on a DAM vendor. Freeze only the smallest contract justified by its applicable fixtures, and keep unimplemented cases stated as requirements (plan 314).
 
@@ -273,3 +275,13 @@ The other questions are stated in other chapters. Q5 is answered in [Conformance
 - `community/strip-data/tool.json`
 - `tests/chart-spec.test.ts`
 - `plans/276-document-model-evidence/README.md`
+- `packages/core/src/outcome-v1.ts`
+- `packages/core/src/component-definition-v1.ts`
+- `packages/core/src/campaign-bom-v1.ts`
+- `packages/core/src/design-v1.ts`
+- `packages/core/src/lolly-features.ts`
+- `engine/src/campaign-bom.ts`
+- `shells/cli/src/bom.ts`
+- `services/mcp/src/bom.ts`
+- `shells/web/src/pro/factory-lenses.ts`
+- `tests/conformance/document-model-proof-cases.test.ts`

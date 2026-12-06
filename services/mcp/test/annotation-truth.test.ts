@@ -55,6 +55,7 @@ const EFFECTS: Readonly<Record<string, Effect>> = {
   lolly_redact: 'writes-output',
   lolly_package: 'writes-output',
   lolly_rebrand: 'writes-output',
+  lolly_bom: 'writes-output',
   // Private file handles.
   files_import: 'writes-handle',
   files_convert: 'writes-handle',

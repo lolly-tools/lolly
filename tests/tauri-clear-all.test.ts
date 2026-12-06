@@ -57,6 +57,16 @@ test('the mobile assets override registers the upload-mirror clearer', () => {
   assert.match(src, /registerDeviceDataClearer\('user-assets-fs', \(\) => clearUserAssetsFs\(appDataFs\)\)/);
 });
 
+test('the mobile state override clears widget and sticker surfaces through a narrow native command', () => {
+  const stateSrc = readFileSync(new URL('../shells/tauri-mobile/bridge-overrides/state.ts', import.meta.url), 'utf8');
+  assert.match(stateSrc, /registerDeviceDataClearer\('mobile-surfaces', async \(\) => \{/);
+  assert.match(stateSrc, /await invoke\('mobile_surfaces_clear_all'\)/);
+  const libSrc = readFileSync(new URL('../shells/tauri-mobile/src-tauri/src/lib.rs', import.meta.url), 'utf8');
+  assert.match(libSrc, /surfaces::mobile_surfaces_clear_all/);
+  const caps = readFileSync(new URL('../shells/tauri-mobile/src-tauri/capabilities/default.json', import.meta.url), 'utf8');
+  assert.doesNotMatch(caps, /surfaces/);
+});
+
 test('the clear reaches the pack store through its backend, so a Tauri pack folder goes too', () => {
   const src = readFileSync(new URL('../shells/web/src/lib/clear-all-data.ts', import.meta.url), 'utf8');
   assert.match(src, /clearInstancePack\(\)/);

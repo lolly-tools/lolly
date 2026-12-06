@@ -1119,6 +1119,7 @@ separately below).
 | `sequenceMotionBlur` | - | longtext | `""` | Temporal motion blur | - |
 | `layoutTracks` | - | blocks | `[]` | Grid tracks | - |
 | `pages` | - | blocks | `[]` | Pages | - |
+| `charts` | - | longtext | `{…}` | Chart payloads | - |
 <!-- /GEN:design-inputs -->
 
 ## The `boxes` layer fields
@@ -1132,7 +1133,7 @@ are timing. Generated from the `boxes` block.
 | ID | Alias | Type | Default | What it does | Allowed values |
 |---|---|---|---|---|---|
 | `id` | - | text | - |  | - |
-| `kind` | - | select | `box` | Kind | `"box"`, `"text"`, `"image"`, `"path"`, `"audio"`, `"camera"`, `"frame"`, `"3d"`, `"web"`, `"webcam"`, `"group"` |
+| `kind` | - | select | `box` | Kind | `"box"`, `"text"`, `"image"`, `"path"`, `"audio"`, `"camera"`, `"frame"`, `"3d"`, `"web"`, `"webcam"`, `"group"`, `"chart"` |
 | `x` | - | number | 120 | X | - |
 | `y` | - | number | 120 | Y | - |
 | `w` | - | number | 320 | Width | - |
@@ -1301,4 +1302,5 @@ are timing. Generated from the `boxes` block.
 | `tileW` | - | number | 0 | Tile width | - |
 | `tileAxis` | - | select | `""` | Tile direction | `""`, `"x"`, `"y"` |
 | `line` | - | text | `""` | Required line | - |
+| `chartId` | - | text | `""` | Chart payload id | - |
 <!-- /GEN:design-boxes -->

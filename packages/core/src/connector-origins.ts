@@ -6,6 +6,7 @@ export const FIXED_CONNECT_ORIGINS = [
   'https://registry.color.org', 'https://www.color.org', 'https://geocoding-api.open-meteo.com',
   'https://api.dropboxapi.com', 'https://content.dropboxapi.com',
   'https://login.microsoftonline.com', 'https://graph.microsoft.com', 'https://api.onedrive.com',
+  'https://sheets.googleapis.com', 'https://api.airtable.com',
 ] as const;
 
 export const NATIVE_PROVIDER_ORIGINS = [...FIXED_CONNECT_ORIGINS, 'https://oauth2.googleapis.com',

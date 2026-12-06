@@ -6,4 +6,5 @@
        getExternalFilesDir(null)/Download on Android, where the export override saves.
        Exposed so MainActivity's share sheet can mint content:// URIs for those files. -->
   <external-files-path name="exports" path="Download" />
+  <files-path name="surfaces" path="surfaces/images/" />
 </paths>

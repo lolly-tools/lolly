@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Lolly lollipop mark in 24dp monochrome for Quick Settings tile and shortcuts -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M15,2A7,7 0 1,0 15,16A7,7 0 1,0 15,2ZM15,4A5,5 0 1,1 15,14A5,5 0 1,1 15,4ZM15,6A3,3 0 0,0 12,9H14A1,1 0 1,1 15,10V12A3,3 0 0,0 15,6ZM9.3,13.3L2.3,20.3L3.7,21.7L10.7,14.7L9.3,13.3Z" />
+</vector>

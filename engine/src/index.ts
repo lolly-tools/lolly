@@ -30,8 +30,8 @@ export type {
 } from './catalog-integrity.ts';
 export { validateManifest, validateRateCard } from './validate.ts';
 export { parseProviderRef, isProviderRef } from './asset-provider.ts';
-export { DOCUMENT_API_VERSION, compileDocument, validateDocument, documentSchema, inspectDocument, diffDocuments, measureDocument, optimizeDocument, packageDocument, compile, validate, inspect, diff, measure, optimize, package, render } from './document-api.ts';
-export type { CompiledDocument, DocumentInspection, DocumentDiff, DocumentMeasurement } from './document-api.ts';
+export { DOCUMENT_API_VERSION, compileDocument, validateDocument, documentSchema, inspectDocument, diffDocuments, diffDocumentSources, measureDocument, optimizeDocument, packageDocument, compile, validate, inspect, diff, measure, optimize, package, render } from './document-api.ts';
+export type { CompiledDocument, DocumentInspection, DocumentDiff, DocumentSourceInput, DocumentSourceDiff, BlocksSourceDiff, BlockRowFieldDiff, DocumentMeasurement } from './document-api.ts';
 export { createRuntime, HOOK_BUDGET_MS, inRealmHookExecutor } from './runtime.ts';
 export { readToolDefaults } from './tool-defaults.ts';
 export type { ToolDefaultsReading } from './tool-defaults.ts';
@@ -92,7 +92,7 @@ export { looksLikeTable, parseTableText, toTsv, toMarkdown, toHtmlTable } from '
 export type { HdrSettings, DepthSetting, SpotsSetting, TextSetting, VideoUrlSettings, VideoQuality } from './url-mode.ts';
 export { LANGS, LANG_META, normalizeLang, flagEmoji, sortedLangs } from './lang.ts';
 export type { Lang, LangSort } from './lang.ts';
-export { packQuery, unpackToken, expandQuery, hasPackedState, isPackAvailable, PACK_PARAM } from './url-pack.ts';
+export { packQuery, unpackToken, unpackTokenSync, expandQuery, expandQuerySync, hasPackedState, isPackAvailable, PACK_PARAM } from './url-pack.ts';
 export { packEncrypted, unpackEncrypted, hasEncryptedState, isEncryptAvailable, ENC_PARAM } from './url-pack.ts';
 export { parseEmbedUrl } from './embed.ts';
 export { parseToolUrl, buildEmbedUrl, isToolUrl, lollySchemeToHttps, APP_PATH_WORDS } from './tool-url.ts';
@@ -1018,9 +1018,12 @@ export { encodeFsToken, decodeFsToken } from './fs-token.ts';
 export {
   sessionVersionStamp,
   migrateSessionRecord,
+  normaliseSessionRecord,
+  sessionRetainedPackage,
   SESSION_FORMAT_VERSION,
   SESSION_READER_VERSION,
 } from './session-record.ts';
+export type { SessionRecord, StoredSessionRecord, SessionEmojiStamp, SessionVersionStamp } from './session-record.ts';
 
 // Numeric helpers (2026-09-09)
 export { clamp } from './clamp.ts';
@@ -1055,6 +1058,20 @@ export { applyPreparationMetadata } from './prepare-metadata.ts';
 export { compareSources, createCompareAPI } from './compare.ts';
 export { readComparisonYaml, type ComparisonYamlReadResult } from './compare-yaml.ts';
 export { compareVisualSources, renderComparisonPage } from './compare-visual.ts';
+export { compareThreeChecks } from './compare-three-check.ts';
+export type {
+  RgbaImageInput,
+  WholeImageFuzzBand,
+  DeclaredRegionSpec,
+  CompareInput,
+  ThreeCheckSemanticSpec,
+  ThreeCheckFixtureSpec,
+  WholeImageCheckResult,
+  RegionCheckMeasurement,
+  RegionsCheckResult,
+  SemanticCheckResult,
+  ThreeCheckVerdict,
+} from './compare-three-check.ts';
 
 export { createTextToolsAPI, runTextTool } from './text-tools.ts';
 export { highlightCode, detectCodeLanguage, SYNTAX_LANGUAGES } from './text-syntax.ts';
@@ -1465,3 +1482,33 @@ export { MAX_BRAND_TIERS, PRESENCE_TABLE_NAME, brandTiersReading, brandTiersOf, 
 export type { BrandTierMinSizeV1, BrandTierV1, BrandTierProblem, BrandTiersReading } from './brand-tiers.ts';
 export { MAX_DRAFT_RULES, MAX_QUOTE_CHARS, MAX_ORIGIN_TEXT_CHARS, normaliseQuoteText, parseLocatorPage, checkRuleQuote, prepareRuleDrafts, mergeDraftRulesIntoDoc } from './rule-drafts.ts';
 export type { DraftAliasChange, DraftQuoteStatus, DraftQuoteCheck, DraftRuleProblem, ExtractedPageText, PrepareRuleDraftsOptions, PrepareRuleDraftsResult } from './rule-drafts.ts';
+
+export {
+  buildUtmUrl, checkScheduleWindows, expandCampaignBom, applyBomFallbacks,
+  synthesizeAltText, deriveReleasePacket, formatCampaignIcs,
+} from './campaign-bom.ts';
+export type {
+  BomStepInputLink, PlannedBomIngredient, PlannedBomCell, ScheduleWindowFinding,
+  AssetRightsWindow, CampaignColourwayWindow, CheckScheduleWindowsOptions,
+  ExpandCampaignBomOptions, ExpandedCampaignBomPlan, BomCheckFinding, CampaignIcsEntry,
+} from './campaign-bom.ts';
+export {
+  TABULAR_SNAPSHOT_FORMAT, buildTabularSnapshotFromGrid, buildTabularSnapshotFromCsv,
+  buildTabularSnapshotFromXlsx, buildTabularSnapshotFromAirtableRecords,
+  applyColumnMappingToRows, diffTabularSnapshots,
+  buildGoogleSheetsReadRequest, parseGoogleSheetsValuesResponse, buildGoogleSheetsWritebackRequest,
+  buildAirtableReadRequest, parseAirtableRecordsPage, buildAirtableWritebackRequests,
+  applyWritebackToSnapshot,
+} from './tabular-connector.ts';
+export type {
+  TabularRowRecordV1, TabularSnapshotV1, AirtableRecordV1, TabularCellChangeV1,
+  TabularRowDiffV1, TabularSnapshotDiffV1, SnapshotDiffBomPlans, TabularHttpRequest,
+  GoogleSheetsAuth, AirtableAuth, TabularWritebackUpdate, BuildGridSnapshotOptions,
+} from './tabular-connector.ts';
+
+export { lowerChartToDrawOps, renderChartSpecSvgFragment, unwrapChartPayload } from './design-chart-draw.ts';
+export type { ChartDrawOptions, ChartSvgFragmentOptions } from './design-chart-draw.ts';
+export { compileDesignDraw, compileDesignRow, layoutDesignDrawText, outlineDesignDrawText } from './design-draw.ts';
+export type { DesignDrawCompileOpts, DesignDrawPage, DrawBox, DrawFinding, DrawOp, DrawPaint, DrawShape, DrawShapeOp, DrawStroke, DrawWords } from './design-draw.ts';
+export { designFrames, designPageDrawing, designPageSvg, designPagesPdf, drawDesignPagesPdf } from './design-page-svg.ts';
+export type { DesignFrameRows, DesignPageDrawing, DesignPageSvg, DesignPageSvgHost, DesignPageSvgOptions, DesignPdfPlacement } from './design-page-svg.ts';

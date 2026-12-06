@@ -36,7 +36,7 @@ export const REPEATABLE = new Set(['trust-anchor']);
  * inputs are NOT here: a bare `--dark` meaning true is the documented boolean form.
  */
 export const VALUE_FLAGS = new Set([
-  'root', 'jobs', 'journal', 'pages', 'max-marks', 'rows', 'expect-plan', 'input-format',
+  'root', 'jobs', 'journal', 'pages', 'max-marks', 'rows', 'diff-rows', 'expect-plan', 'input-format',
   'output', 'export', 'format', 'width', 'height', 'unit', 'dpi', 'depth',
   'bleed', 'marks', 'cuts', 'samples', 'sampletimes', 'motionblur', 'seqrange', 'lang', 'filename', 'slot', 'z', 'zx',
   // `s` is the deck STATE ADDRESS (plan 112): `--s=2` / `--s=slide1` renders that one
@@ -95,6 +95,8 @@ export const RESERVED_SUBCOMMANDS = [
   'install-browser', 'completion', 'help', 'version',
   // `intent` answers what a piece has to do with a tool per surface (plan 350 W4).
   'intent',
+  // `bom` plans and executes a multi-step Campaign Bill of Materials (plan 396).
+  'bom',
   // The on-device model surface (plans/183): `models` owns the one command that
   // downloads a model, `speak` and `transcribe` are host.speech's two directions.
   'models', 'speak', 'transcribe',
@@ -209,6 +211,10 @@ export const COMPOSE_PATH_FLAGS = ['inventory', 'source', 'file', 'master', 'out
 export const INTENT_VALUE_FLAGS = ['out-dir', 'c2pa'] as const;
 /** `lolly intent`'s on/off flags: `render` makes the files as well as the answer, and the other two say what goes in their credentials. */
 export const INTENT_BOOL_FLAGS = ['render', 'no-record-intent', 'record-prompt'] as const;
+/** `lolly bom` flags that take a value (plan 396). */
+export const BOM_VALUE_FLAGS = ['rows', 'sheet', 'diff-rows', 'out-dir', 'output', 'c2pa'] as const;
+/** `lolly bom`'s on/off flags. */
+export const BOM_BOOL_FLAGS = ['changed-only', 'keep-going', 'writeback'] as const;
 /** The `--fit` values `lolly compose` takes, for its own check and for completion. */
 export const COMPOSE_FIT_VALUES = ['report', 'shrink'] as const;
 /** The `--browser` values `lolly check` takes, for its own check and for completion. */

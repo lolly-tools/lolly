@@ -1,4 +1,20 @@
 <resources>
     <string name="app_name">"Lolly"</string>
     <string name="main_activity_title">"Lolly"</string>
+    <string name="qs_tile_label">Lolly Create</string>
+    <string name="sticker_drawer_title">Lolly Stickers &amp; Cards</string>
+    <string name="widget_pinned_card_label">Pinned Card &amp; QR</string>
+    <string name="widget_pinned_card_desc">Keep your pinned Lolly pass, badge or QR code ready on your Home screen.</string>
+    <string name="widget_quick_create_label">Lolly Quick Create</string>
+    <string name="widget_quick_create_desc">One-tap shortcuts for New Design, QR Code, Verify, Stickers and starred tools.</string>
+    <string name="widget_schedule_label">Lolly Schedule Up Next</string>
+    <string name="widget_schedule_desc">Upcoming campaign deliverables with channel badges and embargo alerts.</string>
+    <string name="shortcut_new_design_short">New Design</string>
+    <string name="shortcut_new_design_long">Start a new Lolly design</string>
+    <string name="shortcut_qr_short">QR Code</string>
+    <string name="shortcut_qr_long">Create a Lolly QR code</string>
+    <string name="shortcut_verify_short">Verify</string>
+    <string name="shortcut_verify_long">Verify Content Credentials</string>
+    <string name="shortcut_stickers_short">Stickers</string>
+    <string name="shortcut_stickers_long">Open Lolly Stickers and Cards</string>
 </resources>

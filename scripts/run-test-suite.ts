@@ -14,6 +14,7 @@ const TEST_ROOTS = [
   'packages/core/test',
   'packages/audio-dock/test',
   'packages/node-shell/test',
+  'packages/n8n-nodes-lolly/test',
   'packages/docs-render/test',
   'packages/rondo/test',
   'shells/web/src',

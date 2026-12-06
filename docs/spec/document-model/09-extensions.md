@@ -120,6 +120,8 @@ The counterexample is stated in the plan: glTF declares `extensionsUsed` and `ex
 
 An extension's content travels as package parts under the integrity map, never as manifest keys (R10). The reason is in `shells/web/src/lib/lolly-pack.ts`: the writer rebuilds the manifest from typed fields on every save, so an unknown manifest key is dropped. A part is the safer carrier because the integrity map already covers and verifies it. The carry itself does not exist yet: `LollyBuildInput` takes only typed fields, so a part a reader did not interpret is not written back today. [Packaging, identity and migration](packaging.html) specifies the collision, ownership and collection rules for those parts, and the retained package state that has to join the read to the next write (C7).
 
+Lolly 1.2.5 closes that gap by adding `RetainedPackageStateV1` (`packages/core/src/outcome-v1.ts`) and wiring `.lolly` retained-part and `manifestExtras` preservation plus fail-closed `minReader` checks across `shells/web/src/lib/lolly-pack.ts` and `packages/node-shell/src/lolly-file.ts` (R10, R11, C7; `tests/conformance/document-model-proof-cases.test.ts`).
+
 ## A third requiredness class, proposed for review
 
 glTF gives a document two lists, so each extension is either required or only used. The `Profiles` schema that OpenUSD added in release 26.08 gives each capability claim one of three degradation classes: `hard`, `soft` or `enhancement`. A consumer without a `hard` capability produces an incorrect result. A `soft` capability can be replaced or reduced. An `enhancement` improves a result that is already correct without the capability.
@@ -229,3 +231,6 @@ Q1 is carried in [conformance and fidelity](conformance.html). Q2 and Q3 are car
 - `packages/rondo/src/extension.ts`
 - `packages/rondo/src/limits.ts`
 - `engine/src/rondo-source.ts`
+- `packages/core/src/outcome-v1.ts`
+- `packages/core/src/lolly-features.ts`
+- `tests/conformance/document-model-proof-cases.test.ts`

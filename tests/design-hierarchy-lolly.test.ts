@@ -36,7 +36,7 @@ test('hierarchical Design shares preserve pages, nested ownership and global geo
   const session = document();
   const built = await buildLollyFile({ toolId: 'design', session, userAssets: [] });
   assert.equal(LOLLY_HIERARCHY_MIN_READER, 7);
-  assert.equal(LOLLY_READER_VERSION, 8);
+  assert.equal(LOLLY_READER_VERSION, 9);
   assert.equal(built.manifest.minReader, 7);
   const bytes = await bytesOf(built);
   assert.deepEqual((await readLollyFile(bytes)).session, session);
@@ -179,7 +179,7 @@ test('bundled Design input declarations require reader 7 without authored hierar
 test('the shared feature scan handles cycles and refuses to underdeclare an exhausted scan budget', () => {
   const cycle: Record<string, unknown> = { boxes: [] }; cycle.self = cycle;
   assert.equal(lollyFeatureReader({ toolId: 'design', session: cycle }), 1);
-  assert.equal(lollyFeatureReader({ toolId: 'design', session: { boxes: Array.from({ length: 200001 }, () => 0) } }), 8);
+  assert.equal(lollyFeatureReader({ toolId: 'design', session: { boxes: Array.from({ length: 200001 }, () => 0) } }), 9);
   assert.equal(lollyFeatureReader({ toolManifest: { id: 'custom', inputs: [{ id: 'boxes',
     canvas: { groupField: 'group', textDocumentInput: 'textDocument' },
     fields: [{ id: 'kind', options: [{ value: 'group' }] }],

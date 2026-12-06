@@ -9,8 +9,9 @@
  */
 
 import { indexSavedWork } from './history-index.ts';
-import { sessionEmojiStamp, sessionRightsDecisions, sessionVersionStamp, migrateSessionRecord, sessionPreviewRef } from '../../../../engine/src/session-record.ts';
+import { sessionEmojiStamp, sessionRightsDecisions, sessionRetainedPackage, sessionVersionStamp, migrateSessionRecord, sessionPreviewRef } from '../../../../engine/src/session-record.ts';
 import type { SessionEmojiStamp } from '../../../../engine/src/session-record.ts';
+import type { RetainedPackageStateV1 } from '@lolly-tools/core/outcome-v1';
 import { pictureDataUrl } from '../../../../engine/src/session-preview.ts';
 import type { IDBPDatabase } from 'idb';
 import {
@@ -77,6 +78,8 @@ export interface StateRecord {
    *  document's sources (plan 253). Optional: a session with nothing to decide,
    *  and every session saved before this existed, carries none. */
   rightsDecisions?: RightsDecisionV1[];
+  /** Preserved unknown manifest keys and zip parts from an opened .lolly archive. */
+  retainedPackage?: RetainedPackageStateV1;
 }
 
 /**
@@ -100,6 +103,13 @@ let rightsDecisionSource: RightsDecisionV1[] | null = null;
 /** Record the decisions made about this document's sources, or clear them with null. */
 export function setSessionRightsDecisions(decisions: readonly RightsDecisionV1[] | null): void {
   rightsDecisionSource = decisions?.length ? decisions.map((decision) => ({ ...decision })) : null;
+}
+
+let retainedPackageSource: RetainedPackageStateV1 | null = null;
+
+/** Stage retained package parts and manifest extras for the next session save. */
+export function setSessionRetainedPackage(retained: RetainedPackageStateV1 | null): void {
+  retainedPackageSource = retained ? structuredClone(retained) : null;
 }
 
 /** Where migrateSessionRecord reports a record from a newer app build. */
@@ -172,6 +182,7 @@ export interface WebStateAPI extends StateAPI {
   /** The licence decisions a saved session recorded (plan 253), or null when it
    *  recorded none. Optional on the surface for the same reason as the stamp above. */
   rightsDecisions?(slot: string): Promise<RightsDecisionV1[] | null>;
+  retainedPackage?(slot: string): Promise<RetainedPackageStateV1 | null>;
   /** Remove every saved session this bridge holds, for "Clear all my data"
    *  (plan 277 P2). The Tauri filesystem bridge implements it over its
    *  saved-state files; the web bridge needs none, because that clear empties
@@ -309,7 +320,9 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
       // re-save from a view that is not editing this document must not quietly
       // drop the licence choice someone made in it.
       ...(rightsDecisionSource ? { rightsDecisions: rightsDecisionSource }
-        : prior?.rightsDecisions ? { rightsDecisions: prior.rightsDecisions } : {}) };
+        : prior?.rightsDecisions ? { rightsDecisions: prior.rightsDecisions } : {}),
+      ...(retainedPackageSource ? { retainedPackage: retainedPackageSource }
+        : prior?.retainedPackage ? { retainedPackage: prior.retainedPackage } : {}) };
   };
   /** Write a record with no history: through the shared row writer when the
    *  preview store is here, else straight into `state` as before. */
@@ -402,6 +415,11 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
       // the document's sources, not one of the document's values.
       const record = await db.get('state', slot).catch(() => undefined);
       return sessionRightsDecisions(record);
+    },
+
+    async retainedPackage(slot) {
+      const record = await db.get('state', slot).catch(() => undefined);
+      return sessionRetainedPackage(record);
     },
 
     async delete(slot) {

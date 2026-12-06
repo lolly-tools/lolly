@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.core.content.FileProvider
 import org.json.JSONObject
+import tools.lolly.mobile.surfaces.SurfacesStore
 import java.io.ByteArrayOutputStream
 import java.io.File
 
@@ -59,6 +60,7 @@ class MainActivity : TauriActivity() {
     if (savedInstanceState == null) {
       ingestShareIntent(intent)
       ingestViewIntent(intent)
+      Thread { SurfacesStore.refreshAll(applicationContext) }.start()
     }
   }
 
@@ -75,6 +77,7 @@ class MainActivity : TauriActivity() {
     // Downloads dir. Exposed to every script in the WebView, so it only ever shares
     // files it can prove live under our own export root - nothing else.
     webView.addJavascriptInterface(ShareBridge(), "LollyShare")
+    webView.addJavascriptInterface(SurfacesBridge(), "LollySurfaces")
     // Pinch zoom for the whole app (WCAG 1.4.4, Resize text). Android's WebView pinches
     // only with its built-in zoom on, which wry leaves off; its on-screen +/- buttons
     // stay hidden. The canvas surfaces that pinch on their own set touch-action, so the
@@ -269,6 +272,15 @@ class MainActivity : TauriActivity() {
       val link = pendingLink ?: return ""
       pendingLink = null
       return link
+    }
+  }
+
+  inner class SurfacesBridge {
+    /** Refresh AppWidgets, Quick Settings tile and Direct Share shortcuts after Rust writes surfaces/state.json. */
+    @JavascriptInterface
+    fun refreshSurfaces() {
+      val appCtx = applicationContext
+      Thread { SurfacesStore.refreshAll(appCtx) }.start()
     }
   }
 

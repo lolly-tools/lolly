@@ -49,6 +49,8 @@ export const CONTENT_FREE_COMMANDS: ReadonlySet<string> = new Set([
   'compose',
   // `app` serves a built web app, which carries its own tools and catalog.
   'app',
+  // `bom` preview and ics run without content; `bom run` checks content roots directly.
+  'bom',
 ]);
 
 /** Does this command need tools/ and catalog/ to be present? */

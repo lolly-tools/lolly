@@ -176,14 +176,26 @@ export async function buildIntegrity(
  * "This backup" - so the error reads as one sentence.
  */
 export async function verifyIntegrity(
-  files: Unzipped, integrity: unknown, subject: string,
+  files: Unzipped,
+  integrity: unknown,
+  subject: string,
+  opts?: { requireAllParts?: boolean },
 ): Promise<void> {
-  if (!integrity || !SUBTLE) return;
-  for (const [path, expected] of Object.entries(integrity as Record<string, string>)) {
+  if (!integrity || typeof integrity !== 'object' || Array.isArray(integrity) || !SUBTLE) return;
+  const map = integrity as Record<string, string>;
+  for (const [path, expected] of Object.entries(map)) {
     const part = files[path];
     if (!part) throw new Error(`${subject} is incomplete - "${path}" is missing.`);
-    if ((await sha256(part)) !== expected) {
+    if (typeof expected !== 'string' || (await sha256(part)) !== expected) {
       throw new Error(`${subject} appears corrupted - "${path}" failed its integrity check.`);
+    }
+  }
+  if (opts?.requireAllParts) {
+    for (const path of Object.keys(files)) {
+      if (path === 'manifest.json' || path === README_NAME) continue;
+      if (!Object.hasOwn(map, path)) {
+        throw new Error(`${subject} part "${path}" is not covered by the file's integrity map.`);
+      }
     }
   }
 }

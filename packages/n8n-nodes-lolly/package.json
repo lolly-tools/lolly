@@ -1,0 +1,54 @@
+{
+  "name": "n8n-nodes-lolly",
+  "version": "1.2.5",
+  "description": "Official Lolly n8n nodes for Campaign Bill of Materials, Variant Matrix triage, RFC-5545 schedules, Lolly Work durable renders, governed deliveries, and signed webhooks.",
+  "license": "MPL-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "icons",
+    "README.md"
+  ],
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "lolly",
+    "lolly-work",
+    "campaign-bom",
+    "design-automation",
+    "c2pa"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lolly-tools/lolly.git",
+    "directory": "packages/n8n-nodes-lolly"
+  },
+  "homepage": "https://lolly.tools",
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/LollyApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Lolly/Lolly.node.js",
+      "dist/nodes/LollyTrigger/LollyTrigger.node.js"
+    ]
+  },
+  "scripts": {
+    "build": "node ../../scripts/pack-n8n-nodes.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "n8n-workflow": ">=1.0.0"
+  }
+}

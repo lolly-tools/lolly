@@ -12,6 +12,8 @@ The authoritative source of an instance must be a flat list of rows plus a small
 
 Today one path breaks that rule and the specification records it. `diffDocuments` in the same file compares two documents' rows by scraping `id=` attributes out of the hydrated HTML (`ids(a.hydrated)`), so a lowered graph is acting as a second source (F10). Semantic diff moves to the source rows, and [packaging](packaging.html) carries the migration. A compiled document keeps a comparison path of its own for template tools that have no source rows.
 
+Lolly 1.2.5 implements that source-aware diff path in `engine/src/document-api.ts` over authored blocks rows and expanded URL state while keeping the compiled fallback explicitly marked for template tools with no row source (R1, [packaging](packaging.html)).
+
 ![Rows keyed by permanent id in the boxes lane, each with one owner pointer and one order key, beside the params lane of input values, with the text document and chart spec payload records referenced by id.](/info/diagrams/document-model/source-rows-and-payloads.svg)
 
 Lolly Design is the worked example. Its document is the `boxes` input in `community/design/tool.json`: a flat array of rows, each with a permanent `id`, a `kind`, geometry fields and a `frame` field naming the artboard that owns it.
@@ -38,17 +40,15 @@ A structured value must live in a typed, versioned payload record referenced fro
 
 Lolly Design comes closest for text, and the part it gets right is the division. The `textDocument` input holds one document of stories. A row points at its story in `textStory` and its frame settings in `textFrame`. `composeDesignStories` in `community/design/hooks.js` refuses a frame settings object that carries `id`, `storyId`, `width` or `height`, because identity and size belong to the row. It also refuses a story whose named frame is missing, or whose row points at a different story. What it does not yet supply is the record. The document travels as JSON inside a `longtext` input and the frame settings as JSON inside a `text` row field (`JSON.parse(inp.textDocument)`, `JSON.parse(box.textFrame)`), with no `kind` and no `schemaVersion`. The division is the precedent; the typed record is owed here too, and the [proof cases](proof-cases.html) carry it beside the `3d` scene.
 
-draft shape
-
 ```text
     TypedPayloadRecordV1
       id             permanent id, referenced by one or more rows
-      kind           the payload type, such as text-story, chart-spec or scene
-      schemaVersion  the payload's own version, upgraded on read
-      value          the typed content, replaced as one atomic value
+      kind           the payload type, such as text-story, chart or scene
+      schemaVersion  the payload's own positive integer version, upgraded on read
+      value          the typed structured object or array, cloned and replaced as one atomic value
 ```
 
-This is a draft shape for review, not a type. Nothing is added to `packages/core` or `schemas/` in this wave (R11).
+Lolly 1.2.5 adds `TypedPayloadRecordV1`, `validateTypedPayloadRecordV1` and `assertBoxRowScalarBoundary` in `packages/core/src/outcome-v1.ts` (`packages/core/schema/outcome-v1.schema.json`), verified against C1 (case 13) in `tests/conformance/document-model-proof-cases.test.ts`. `assertBoxRowScalarBoundary` enforces that every field on a collaboration row is a finite scalar (`string | number | boolean | null`) and rejects serialised JSON objects or arrays smuggled into reference pointer fields such as `chartId` (R1, C1).
 
 Two consequences follow:
 
@@ -63,7 +63,7 @@ A chart inside a Lolly Design document must be a `chart` layer kind whose row re
 
 The payload must be lowered by pure engine code at evaluation time, and the lowered result must never be persisted as the source (R1, R14). A payload's datasets, encodings and accessibility metadata must survive nesting, lowering, serialising, reopening, copying, patching, synchronising and export (R14, C1). The [proof cases](proof-cases.html) run that sequence, and no step in it may turn the chart into a string or a flattened image. Synchronisation replaces the whole payload as one atomic value until finer chart operations are specified (R1).
 
-Today's behaviour is different, and the specification records the difference. `composes` and `compose.renderUrl` nest a child render as an image, so the chart arrives flattened with no datasets and no accessibility metadata. That is the failing proof case, not the pilot (R14). It appears in the [proof cases](proof-cases.html) as the flattened chart whose pixels match while the editable round trip fails.
+Today's `composes` and `compose.renderUrl` paths behave differently, and the specification keeps that contrast explicit. Those paths nest a child render as an image, so the chart arrives flattened with no datasets and no accessibility metadata; that remains the failing negative control in case 9 of [proof cases](proof-cases.html) (R14). In Lolly 1.2.5, Lolly Design adds the native `chart` layer kind (`DESIGN_LAYER_KINDS` in `packages/core/src/design-v1.ts`): a `chart` row carries a scalar `chartId` pointer into the document's `charts` payload map, `inspectDesignV1` reports `design.chart.missing` when `chartId` is absent or unresolved, `lollyFeatureReader` in `packages/core/src/lolly-features.ts` gates packages carrying `kind: 'chart'`, `chartId` or `charts` at `LOLLY_CHART_LAYER_MIN_READER` (`9`), and pure engine lowering draws the referenced `ChartSpecV1` at evaluation time without mutating or flattening the authored source (R11, R14).
 
 ## What a revision covers
 
@@ -93,15 +93,13 @@ Today neither channel carries a precondition at all. `layerOperations` and `laye
 
 A patch envelope carries a base revision and an ordered list of operations (R1).
 
-draft shape
-
 ```text
     PatchEnvelopeV1
-      baseRevision   the revision the operations were written against
-      ops[]          add | duplicate | remove | reparent | reorder | set, applied in order
+      baseRevision?  the revision the operations were written against
+      ops[]          add | remove | reparent | reorder | set | putPayload | removePayload, applied in order
 ```
 
-This is a draft shape for review, not a type. Nothing is added to `packages/core` or `schemas/` in this wave (R11).
+Lolly 1.2.5 implements `PatchEnvelopeV1`, `DesignPatchOpV1` and `applyPatchEnvelope` in `packages/core/src/outcome-v1.ts` (`packages/core/schema/outcome-v1.schema.json`), verified against C2 (case 15) in `tests/conformance/document-model-proof-cases.test.ts`. When a mutable head supplies a `revision`, `applyPatchEnvelope` refuses a mismatched `baseRevision` with `refusal: 'stale-revision'` and returns `revisionMode: 'cas-verified'` on success; when no stored head is present, it returns `revisionMode: 'stateless-input'` (R1, C2). Artboard duplication remains an MCP structural helper expanded before or into envelope operations.
 
 The operation names are the ones the MCP surface already uses, split there across two arguments: `layerOperations` carries the five structural operations and `layerPatches` carries `set` (`.claude/skills/lolly/reference/design.md`, `services/mcp/src/tools.ts`).
 
@@ -126,7 +124,7 @@ Two individually valid edits can converge on an invalid document, so validation 
 
 The counterexample runs against the reference model in `packages/core/src/canvas-op-v1.ts`, and [proof cases](proof-cases.html) carries it as a merge to be proved. Alice sets A's owner to B while Bob sets B's owner to A. Each edit is valid against the same base. The reference CRDT converges per field, so both writes survive in either delivery order and the merged document owns A inside B inside A. A base revision precondition cannot prevent it, because neither patch was stale.
 
-After convergence, an ownership cycle, a deleted owner, a dangling reference or a torn atomic choice must block evaluation deterministically, and both edits must be kept for repair (R1, C2). A torn atomic choice is a set of fields one option writes as a unit (`choices` in `packages/core/src/design-tool-v1.ts`) whose members merged from two different options. An implementation must never silently drop an edge to make a merge converge (C2). The finding vocabulary already exists in part: `packages/core/src/design-v1.ts` raises `design.layer.artboard-missing` for a dangling owner and `design.layer.id-duplicate` for a repeated id, and [Operations and outcomes](operations.html) gives every finding one shape.
+After convergence, an ownership cycle, a deleted owner, a dangling reference or a torn atomic choice must block evaluation deterministically, and both edits must be kept for repair (R1, C2). A torn atomic choice is a set of fields one option writes as a unit (`choices` in `packages/core/src/design-tool-v1.ts`) whose members merged from two different options. An implementation must never silently drop an edge to make a merge converge (C2). Lolly 1.2.5 implements `validateMergedHierarchy` in `packages/core/src/outcome-v1.ts` and ownership-cycle inspection in `packages/core/src/design-v1.ts`, emitting `FindingV1` codes `hierarchy.ownership-cycle` (alongside `design.layer.ownership-cycle`), `hierarchy.owner-missing` (alongside `design.layer.artboard-missing`), `hierarchy.payload-missing` (alongside `design.chart.missing`) and `hierarchy.torn-atomic-choice`. `applyPatchEnvelope` runs `validateMergedHierarchy` before committing, rolling back earlier operations in the same envelope when the post-apply state is invalid (`tests/conformance/document-model-proof-cases.test.ts`).
 
 Cycles in ownership are always invalid (R1). Value dependencies, resource dependencies and interaction graphs have their own cycle rules, which [values and time](values-and-time.html) states.
 
@@ -138,7 +136,9 @@ A production matrix references authored instances and expands finite channel, si
 
 A content refresh is a revision-aware patch. Compare the old binding, incoming fields and local overrides; report conflicts and keep local edits until explicitly resolved. Releasing a template or refreshing reusable context must never silently migrate saved rows. The same declared field ownership and atomic-choice rules apply to locale values (R1).
 
-Preflight reports findings against the row and its input revision. Retrying selected failed rows must keep successful outputs and their evidence, and must not renumber identities or regenerate other locales. A changed row invalidates its dependent result; proof-set policy decides whether the changed membership also needs group review ([conformance](conformance.html)). This draft defines no campaign scheduler or matrix wire format.
+Preflight reports findings against the row and its input revision. Retrying selected failed rows must keep successful outputs and their evidence, and must not renumber identities or regenerate other locales. A changed row invalidates its dependent result; proof-set policy decides whether the changed membership also needs group review ([conformance](conformance.html)).
+
+Lolly 1.2.5 implements portable campaign specifications and variant expansion in `CampaignBomV1`, `VariantMatrixV1`, `ScheduleEnvelopeV1` and `ReleasePacketV1` (`packages/core/src/campaign-bom-v1.ts`, `engine/src/campaign-bom.ts`, surfaced in `shells/cli/src/bom.ts`, `services/mcp/src/bom.ts` and `shells/web/src/pro/factory-lenses.ts`). Each `PlannedBomCell` carries a deterministic `cellCoordinate`, a stable `rowId` and a canonical SHA-256 `fingerprint` independent of queue filtering. Cell-level `patches` mark overridden inputs in `detachedFields` so refreshing shared campaign fields preserves cell-local overrides, bounded `fallbacks` repair preflight findings with recorded `autoRepairs`, and each deliverable cell emits a `ReleasePacketV1` binding its `editionDigest`, `ingredientStepDigests` and media `sha256` without creating a fifth document root (R1, R4, R5, R15; cases 41 to 44). Persisted multi-user campaign scheduling remains in Lolly Work.
 
 ## Component expansion and upgrade
 
@@ -171,3 +171,9 @@ No other question touches this chapter.
 - `schemas/blocks-wire-order.json`
 - `.claude/skills/lolly/reference/design.md`
 - `docs/url-app-links.md`
+- `packages/core/src/outcome-v1.ts`
+- `packages/core/schema/outcome-v1.schema.json`
+- `packages/core/src/lolly-features.ts`
+- `packages/core/src/campaign-bom-v1.ts`
+- `engine/src/campaign-bom.ts`
+- `tests/conformance/document-model-proof-cases.test.ts`

@@ -29,11 +29,20 @@
 
 import { strToU8 } from 'fflate';
 import type { Profile, UserTemplateRecord } from '@lolly-tools/core/host-v1';
-import { lollyFeatureReader, LOLLY_LAYOUT_MIN_READER, LOLLY_HIERARCHY_MIN_READER } from '../../../../packages/core/src/lolly-features.ts';
+import {
+  LOLLY_MANIFEST_ENVELOPE_KEYS,
+  RETAINED_PACKAGE_VERSION,
+  validateRetainedPackageStateV1,
+  type RetainedPackageStateV1,
+  type RetainedPartEntryV1,
+} from '../../../../packages/core/src/outcome-v1.ts';
+import { lollyFeatureReader, LOLLY_LAYOUT_MIN_READER, LOLLY_HIERARCHY_MIN_READER, LOLLY_CHART_LAYER_MIN_READER } from '../../../../packages/core/src/lolly-features.ts';
 import { mapTextFontAssets } from '../../../../engine/src/text-assets.ts';
 import { assetDependency, encodeAssetVersion } from '../../../../engine/src/asset-version.ts';
 import { ensureSceneManifest } from '../bridge/asset-dependencies.ts';
+import { setSessionRetainedPackage } from '../bridge/state.ts';
 import { base64ToBytes, bytesToBin } from '../../../../engine/src/bytes.ts';
+import { bytesToBase64 } from './util/bytes.ts';
 import { packCreditsText, type PackCreditEntry, type PackHoldEntry } from '../../../../engine/src/asset-rights.ts';
 import { resolveSessionUserAsset, rebaseImportedAssetPins } from './session-asset-versions.ts';
 import { prepareLollyEmoji } from './lolly-emoji.ts';
@@ -83,9 +92,10 @@ export const LOLLY_FILE_FORMAT = 'lolly-share' as const;
 export const LOLLY_FILE_VERSION = 1;
 /** Readers gate on this, never `formatVersion` - additive parts stay compatible. */
 export const LOLLY_MIN_READER = 1;
-export const LOLLY_READER_VERSION = 8;
+export const LOLLY_TOOL_MIN_READER = 2;
+export const LOLLY_READER_VERSION = 9;
 /** Dynamic layout rules must remain editable when a file is reopened. */
-export { LOLLY_LAYOUT_MIN_READER, LOLLY_HIERARCHY_MIN_READER };
+export { LOLLY_LAYOUT_MIN_READER, LOLLY_HIERARCHY_MIN_READER, LOLLY_CHART_LAYER_MIN_READER };
 /** Older emoji hosts hide later subsets behind the first pack with the same pin. */
 export const LOLLY_EMOJI_SUBSET_MIN_READER = 5;
 /** A project file (a folder tree and its sessions) needs a reader that knows the
@@ -515,6 +525,8 @@ export interface LollyBuildInput {
   /** A renovation project to carry (plan 274 section 3.5). With no `session` beside it
    *  the file has no `session.json` at all, which is what raises `minReader` to 4. */
   renovation?: LollyRenovationInput;
+  /** Preserved unknown manifest keys and zip parts from an earlier open. */
+  retainedPackage?: RetainedPackageStateV1;
 }
 
 export interface LollyBuildResult {
@@ -537,6 +549,8 @@ export interface LollyFileContents {
   project?: LollyProjectContents;
   /** The renovation project, when the file carried one. */
   renovation?: LollyRenovationContents;
+  /** Preserved unknown manifest keys and zip parts from the archive. */
+  retainedPackage?: RetainedPackageStateV1;
   /** The unzipped parts, so ingest can pull each asset's bytes by `entry.path`. */
   files: Record<string, Uint8Array>;
 }
@@ -639,6 +653,7 @@ function assetPath(dir: string, base: string, format: string, mime: string, take
  * `data-transfer.ts` does, so integrity + `minReader` behave identically.
  */
 export async function buildLollyFile(input: LollyBuildInput): Promise<LollyBuildResult> {
+  const initialRetained = input.retainedPackage ?? readAttachedRetainedPackage(input.session);
   input = await prepareLollyEmoji(input);
   if (input.kind === 'tool' && (!input.tool || input.session != null || input.templates?.length || input.designSystem || input.renovation)) throw new Error('A tool file carries exactly one tool, without a saved session or design-system install.');
   const renovation = input.renovation ? renovationBlock(input.renovation) : null;
@@ -790,6 +805,18 @@ export async function buildLollyFile(input: LollyBuildInput): Promise<LollyBuild
   const credits = packCreditsText(carried, heldBack);
   if (credits) entries[CREDITS_PART] = strToU8(credits);
 
+  const rawRetained = input.retainedPackage ?? readAttachedRetainedPackage(input.session) ?? initialRetained;
+  const retained = rawRetained ? validateRetainedPackageStateV1(rawRetained) : null;
+  if (retained) {
+    for (const part of retained.parts) {
+      if (part.path === 'manifest.json' || part.path === README_NAME || part.path === PORTABILITY_PART) continue;
+      if (Object.hasOwn(entries, part.path)) continue;
+      if (typeof part.inlineBase64 !== 'string') continue;
+      const decoded = base64ToBytes(part.inlineBase64);
+      entries[part.path] = [decoded, { level: 0 }];
+    }
+  }
+
   const byReferenceCount = assets.filter(a => a.kind === 'asset-ref').length;
   const assetCount = assets.length - byReferenceCount;
   // A font file is recorded by address, and an address can carry a signed query.
@@ -816,7 +843,7 @@ export async function buildLollyFile(input: LollyBuildInput): Promise<LollyBuild
   const body: Omit<LollyManifest, 'portability' | 'integrity'> = {
     format: LOLLY_FILE_FORMAT,
     formatVersion: LOLLY_FILE_VERSION,
-    minReader: featureReader > 1 ? featureReader : hasEmojiSubsets ? LOLLY_EMOJI_SUBSET_MIN_READER : renovation ? LOLLY_RENOVATION_MIN_READER : input.kind === 'project' ? LOLLY_PROJECT_MIN_READER : input.kind === 'tool' ? 2 : 1,
+    minReader: featureReader > 1 ? featureReader : hasEmojiSubsets ? LOLLY_EMOJI_SUBSET_MIN_READER : renovation ? LOLLY_RENOVATION_MIN_READER : input.kind === 'project' ? LOLLY_PROJECT_MIN_READER : input.kind === 'tool' ? LOLLY_TOOL_MIN_READER : 1,
     app: input.appVersion ?? 'Lolly',
     ...(input.engineVersion ? { engineVersion: input.engineVersion } : {}),
     kind: input.kind ?? 'session',
@@ -851,7 +878,12 @@ export async function buildLollyFile(input: LollyBuildInput): Promise<LollyBuild
   const reportBytes = strToU8(JSON.stringify(report, null, 2));
   entries[PORTABILITY_PART] = reportBytes;
   if (integrity) integrity[PORTABILITY_PART] = await sha256(reportBytes);
-  const manifest: LollyManifest = { ...body, portability: portabilitySummary(report), ...(integrity ? { integrity } : {}) };
+  const manifest: LollyManifest = {
+    ...(retained ? retained.manifestExtras : {}),
+    ...body,
+    portability: portabilitySummary(report),
+    ...(integrity ? { integrity } : {}),
+  } as LollyManifest;
   const summary: LollySummary = {
     assetCount,
     byReferenceCount,
@@ -1301,6 +1333,95 @@ function readTemplatesPart(raw: unknown): UserTemplateRecord[] {
  * like the backup reader. The returned `files` let the shell's ingest pull each
  * asset's bytes by `entry.path` and rewrite refs - that wiring lives with the host.
  */
+const WRITER_MANIFEST_KEYS: ReadonlySet<string> = new Set([
+  ...LOLLY_MANIFEST_ENVELOPE_KEYS,
+  'creator',
+  'thumb',
+  'bundledTool',
+  'portability',
+  '__proto__',
+  'constructor',
+  'prototype',
+]);
+
+function isValidMinReader(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1;
+}
+
+function attachRetainedPackage(target: unknown, retained: RetainedPackageStateV1 | undefined): void {
+  if (!retained || !target || typeof target !== 'object' || Array.isArray(target)) return;
+  Object.defineProperty(target, 'retainedPackage', {
+    value: retained,
+    enumerable: false,
+    configurable: true,
+    writable: true,
+  });
+}
+
+function readAttachedRetainedPackage(target: unknown): RetainedPackageStateV1 | undefined {
+  if (!target || typeof target !== 'object' || Array.isArray(target)) return undefined;
+  const raw = (target as { retainedPackage?: unknown }).retainedPackage;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  return validateRetainedPackageStateV1(raw);
+}
+
+async function captureRetainedPackage(
+  manifest: LollyManifest,
+  files: Record<string, Uint8Array>,
+): Promise<RetainedPackageStateV1 | undefined> {
+  const manifestExtras: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(manifest)) {
+    if (!WRITER_MANIFEST_KEYS.has(k)) {
+      manifestExtras[k] = structuredClone(v);
+    }
+  }
+  const knownPaths = new Set<string>([
+    'manifest.json',
+    README_NAME,
+    'README.txt',
+    'session.json',
+    DESIGN_SYSTEM_PART,
+    TEMPLATES_PART,
+    CREDITS_PART,
+    PORTABILITY_PART,
+    RENOVATION_PROJECT_PART,
+    ...RENOVATION_PART_KINDS.map((k) => renovationPartPath(k)),
+  ]);
+  for (const a of manifest.assets ?? []) {
+    if (typeof a.path === 'string' && a.path) knownPaths.add(a.path);
+  }
+  for (const f of manifest.bundledTool?.files ?? []) {
+    if (typeof f.path === 'string' && f.path) knownPaths.add(f.path);
+  }
+  for (const s of manifest.project?.sessions ?? []) {
+    if (typeof s.path === 'string' && s.path) knownPaths.add(s.path);
+    if (typeof s.thumb === 'string' && s.thumb) knownPaths.add(s.thumb);
+  }
+
+  const parts: RetainedPartEntryV1[] = [];
+  for (const path of Object.keys(files).sort()) {
+    if (knownPaths.has(path)) continue;
+    const raw = files[path]!;
+    const owner: 'extension' | 'opaque' = /^extensions\/[^/]+\/.+/.test(path) ? 'extension' : 'opaque';
+    const vouched = manifest.integrity?.[path];
+    const integrity = typeof vouched === 'string' && vouched.startsWith('sha256-') ? vouched : await sha256(raw);
+    parts.push({
+      path,
+      owner,
+      integrity,
+      seenAtRevision: 1,
+      inlineBase64: bytesToBase64(raw),
+    });
+  }
+
+  if (parts.length === 0 && Object.keys(manifestExtras).length === 0) return undefined;
+  return validateRetainedPackageStateV1({
+    version: RETAINED_PACKAGE_VERSION,
+    manifestExtras,
+    parts,
+  });
+}
+
 export async function readLollyFile(bytes: ArrayBuffer | Uint8Array): Promise<LollyFileContents> {
   const files = await unzipBundle(bytes, {
     tooLarge: (name) => `This .lolly file has an oversized part ("${name}") and was not opened.`,
@@ -1315,10 +1436,10 @@ export async function readLollyFile(bytes: ArrayBuffer | Uint8Array): Promise<Lo
   if (typeof manifest.minReader === 'number' && manifest.minReader > LOLLY_READER_VERSION) {
     throw new Error('This .lolly file was made with a newer version of Lolly. Update to open it.');
   }
-  await verifyIntegrity(files, manifest.integrity, 'This .lolly file');
+  await verifyIntegrity(files, manifest.integrity, 'This .lolly file', { requireAllParts: true });
   if (manifest.kind !== 'tool' && manifest.kind !== 'session' && manifest.kind !== 'project') throw new Error('This .lolly payload kind is not supported.');
-  if (manifest.kind === 'project' && (manifest.minReader < LOLLY_PROJECT_MIN_READER || !manifest.integrity || files['session.json'] || manifest.bundledTool || manifest.templates)) throw new Error('This project file has an invalid payload.');
-  if (manifest.kind === 'tool' && (!manifest.bundledTool || manifest.minReader < 2 || !manifest.integrity || files['session.json'] || manifest.templates || manifest.designSystem)) throw new Error('This tool file has an invalid payload.');
+  if (manifest.kind === 'project' && (!isValidMinReader(manifest.minReader) || manifest.minReader < LOLLY_PROJECT_MIN_READER || !manifest.integrity || files['session.json'] || manifest.bundledTool || manifest.templates)) throw new Error('This project file has an invalid payload.');
+  if (manifest.kind === 'tool' && (!manifest.bundledTool || !isValidMinReader(manifest.minReader) || manifest.minReader < LOLLY_TOOL_MIN_READER || !manifest.integrity || files['session.json'] || manifest.templates || manifest.designSystem)) throw new Error('This tool file has an invalid payload.');
   if (manifest.kind === 'tool') {
     const bundle = manifest.bundledTool!;
     if (bundle.id !== manifest.tool.id || !Array.isArray(bundle.files) || !bundle.files.length) throw new Error('This tool file has inconsistent identity.');
@@ -1335,7 +1456,7 @@ export async function readLollyFile(bytes: ArrayBuffer | Uint8Array): Promise<Lo
   // the block travels only in a file that asked for reader 4 in the first place.
   // `minReader` comes off untrusted JSON, so a deleted field has to fail the gate the
   // way a downgraded one does - `undefined < 4` is false, and that is not a pass.
-  if (manifest.renovation !== undefined && (typeof manifest.minReader !== 'number' || manifest.minReader < LOLLY_RENOVATION_MIN_READER || !manifest.integrity)) throw new Error('This renovation has an invalid payload.');
+  if (manifest.renovation !== undefined && (!isValidMinReader(manifest.minReader) || manifest.minReader < LOLLY_RENOVATION_MIN_READER || !manifest.integrity)) throw new Error('This renovation has an invalid payload.');
   const project = manifest.kind === 'project' ? readProjectPart(manifest, files) : undefined;
   const renovation = manifest.renovation !== undefined ? readRenovationPart(manifest, files) : undefined;
   const session = manifest.kind === 'tool' || project ? null : readJson(files, 'session.json');
@@ -1346,10 +1467,25 @@ export async function readLollyFile(bytes: ArrayBuffer | Uint8Array): Promise<Lo
   const templates = files[TEMPLATES_PART] ? readTemplatesPart(readJson(files, TEMPLATES_PART)) : [];
   const featureReader = lollyFeatureReader({ toolId: manifest.tool.id, session, project, templates,
     toolManifest: manifest.bundledTool ? readJson(files, 'tool/tool.json') : undefined });
-  if (typeof manifest.minReader !== 'number' || manifest.minReader < featureReader) {
+  if (!isValidMinReader(manifest.minReader) || manifest.minReader < featureReader) {
     if (featureReader > 1) throw new Error(`This .lolly file has an invalid Design feature reader gate (requires reader ${featureReader}).`);
   }
-  return { manifest, session, templates, files: files as Record<string, Uint8Array>, ...(designSystem !== undefined ? { designSystem } : {}), ...(project ? { project } : {}), ...(renovation ? { renovation } : {}) };
+  if (!isValidMinReader(manifest.minReader)) {
+    throw new Error('This .lolly file has an invalid minReader reader gate.');
+  }
+  const typedFiles = files as Record<string, Uint8Array>;
+  const retainedPackage = await captureRetainedPackage(manifest, typedFiles);
+  attachRetainedPackage(session, retainedPackage);
+  return {
+    manifest,
+    session,
+    templates,
+    files: typedFiles,
+    ...(designSystem !== undefined ? { designSystem } : {}),
+    ...(project ? { project } : {}),
+    ...(renovation ? { renovation } : {}),
+    ...(retainedPackage ? { retainedPackage } : {}),
+  };
 }
 
 /** Manifest tool ids that stand for a container, not a tool a reader opens. */
@@ -1492,6 +1628,8 @@ export interface LollyIngestResult {
    * is handed back for the store to rebase instead.
    */
   renovation?: { contents: LollyRenovationContents; rekey: ReadonlyMap<string, string> };
+  /** Preserved unknown manifest keys and zip parts from the archive. */
+  retainedPackage?: RetainedPackageStateV1;
 }
 
 /**
@@ -1653,7 +1791,10 @@ export async function ingestLollyFile(
     // one where it arrived alone: the media are written under freshly minted local ids,
     // so the re-key map is the only way the project record's refs can be rebased, and a
     // file that also carried a document would otherwise drop it here in silence.
-    const carried = parsed.renovation ? { renovation: { contents: parsed.renovation, rekey: ctx.rekey } } : {};
+    const carried = {
+      ...(parsed.renovation ? { renovation: { contents: parsed.renovation, rekey: ctx.rekey } } : {}),
+      ...(parsed.retainedPackage ? { retainedPackage: parsed.retainedPackage } : {}),
+    };
     if (parsed.project) {
       const landed = await ingestProjectSessions(parsed.project, host, ctx.rekey, opts);
       return { slot: landed.slots[0] ?? '', toolId: manifest.tool.id, imported, deduped, session: null, project: landed, ...carried };
@@ -1665,6 +1806,7 @@ export async function ingestLollyFile(
       return { slot: '', toolId: manifest.tool.id, imported, deduped, session: null, ...carried };
     }
     const rewritten = rebaseImportedAssetPins(applyLollyRekey(session, ctx.rekey), ctx.rekey, await host.assets._exportUserAssets());
+    attachRetainedPackage(rewritten, parsed.retainedPackage);
     // A brand collection reuses the asset transaction, then saves its real
     // sessions individually. It must never mint a synthetic wrapper Project.
     if (manifest.kind === 'tool' || opts.saveSession === false) return { slot: '', toolId: manifest.tool.id, imported, deduped, session: rewritten, ...carried };
@@ -1673,7 +1815,13 @@ export async function ingestLollyFile(
     const thumb = typeof manifest.thumb === 'string' ? manifest.thumb : null;
     opts.onProgress?.({ phase: 'session', current: 1, total: 1 });
     const named = withLabelAsExportName(rewritten, manifest.kind);
-    await host.state.save(slot, named as object, thumb);
+    attachRetainedPackage(named, parsed.retainedPackage);
+    setSessionRetainedPackage(parsed.retainedPackage ?? null);
+    try {
+      await host.state.save(slot, named as object, thumb);
+    } finally {
+      setSessionRetainedPackage(null);
+    }
     return { slot, toolId: manifest.tool.id, imported, deduped, session: named, ...carried };
   } catch (err) {
     await rollbackBeamIngest(ctx);

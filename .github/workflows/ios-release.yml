@@ -179,6 +179,8 @@ jobs:
           IOS_DIST_CERT_P12: ${{ secrets.IOS_DIST_CERT_P12 }}
           IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
           IOS_APP_STORE_PROFILE: ${{ secrets.IOS_APP_STORE_PROFILE }}
+          IOS_WIDGETS_APP_STORE_PROFILE: ${{ secrets.IOS_WIDGETS_APP_STORE_PROFILE }}
+          IOS_MESSAGES_APP_STORE_PROFILE: ${{ secrets.IOS_MESSAGES_APP_STORE_PROFILE }}
         run: |
           /usr/bin/python3 -I scripts/ios-release-artifact.py sign \
             --input "$RUNNER_TEMP/ios-prepared" --output "$RUNNER_TEMP/ios-signed" \

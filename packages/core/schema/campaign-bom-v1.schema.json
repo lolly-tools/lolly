@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://lolly.tools/schema/campaign-bom-v1.schema.json",
+  "title": "Lolly Campaign Bill of Materials v1",
+  "type": "object",
+  "required": ["schema", "version", "id", "name", "fields", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "lolly/campaign-bom-v1" },
+    "version": { "type": "integer", "minimum": 1 },
+    "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "description": { "type": "string", "maxLength": 1000 },
+    "communication": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "designSystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "maxLength": 120 },
+        "revision": { "type": "string", "maxLength": 120 }
+      }
+    },
+    "dataSource": { "type": "object" },
+    "fields": { "type": "array", "maxItems": 64 },
+    "steps": { "type": "array", "minItems": 1, "maxItems": 24 },
+    "matrix": { "type": "object" },
+    "schedule": { "type": "object" },
+    "patches": { "type": "object" }
+  }
+}

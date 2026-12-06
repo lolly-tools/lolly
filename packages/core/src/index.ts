@@ -334,3 +334,54 @@ export {
   UNPACK_FONT_FORMATS, UNPACK_FONT_PERMISSIONS,
 } from './unpack-report-v1.ts';
 export type { UnpackReportV1, UnpackMarkV1, UnpackFontV1, UnpackPaintV1, UnpackSwatchV1 } from './unpack-report-v1.ts';
+
+export {
+  CAMPAIGN_BOM_FORMAT, CAMPAIGN_BOM_VERSION, RELEASE_PACKET_FORMAT, RELEASE_PACKET_VERSION,
+  BOM_MAX_JSON_BYTES, BOM_MAX_FIELDS, BOM_MAX_STEPS, BOM_MAX_DAG_DEPTH, BOM_MAX_AXES,
+  BOM_MAX_AXIS_ENTRIES, BOM_DEFAULT_MAX_CELLS, BOM_HARD_MAX_CELLS,
+  BOM_FIELD_TYPES, BOM_STEP_ROLES, BOM_FORMATS, BOM_UNITS, SCHEDULE_STATUSES, BOM_AXIS_KINDS,
+  DATA_SOURCE_KINDS, parseDataSourceDescriptorV1,
+  parseScheduleEnvelopeV1, topologicalBomSteps, parseCampaignBomV1, validateReleasePacketV1,
+} from './campaign-bom-v1.ts';
+export type {
+  BomFieldTypeV1, BomStepRoleV1, BomFormatV1, BomUnitV1, ScheduleStatusV1, BomAxisKindV1,
+  DataSourceKindV1, TabularColumnMappingV1, DataSourceDescriptorV1,
+  ScheduleEnvelopeV1, BomFieldV1, BomBindingSourceV1, BomBindingV1, BomFallbackRuleV1,
+  BomStepV1, MatrixAxisEntryV1, MatrixAxisV1, MatrixPredicateV1, VariantMatrixV1,
+  CampaignBomV1, ReleasePacketMediaV1, ReleasePacketEditorialV1, ReleasePacketGovernanceV1,
+  ReleasePacketV1,
+} from './campaign-bom-v1.ts';
+
+export {
+  OUTCOME_CONTRACT_VERSION, RETAINED_PACKAGE_VERSION, TERMINATION_STATES, LOLLY_MANIFEST_ENVELOPE_KEYS,
+  findingFromFileOp, findingFromPreflight, findingFromCheck, findingFromDesign,
+  validateOutcomeV1, isOutcomeRetrySafe, validateTypedPayloadRecordV1, assertBoxRowScalarBoundary,
+  validateMergedHierarchy, applyPatchEnvelope, fingerprintPolicyFacts, evaluatePolicyWithWaivers,
+  validateRetainedPackageStateV1,
+} from './outcome-v1.ts';
+export type {
+  FindingSeverityV1, PolicyAuthorityV1, FindingWaiverRecordV1, FindingV1,
+  TerminationV1, ArtifactCommitStateV1, ExternalEffectStateV1, OutcomeArtifactV1,
+  ExternalEffectV1, OutcomeAttemptV1, OutcomeRecordingV1, OutcomeV1,
+  TypedPayloadRecordV1, AtomicChoiceRuleV1, HierarchyValidationOptionsV1,
+  DesignPatchOpV1, PatchEnvelopeV1, PatchApplyStateV1, PatchApplyResultV1,
+  RuleWaivabilityV1, PolicyRuleV1, PolicyWaiverV1, PolicyEvaluationResultV1,
+  RetainedPartEntryV1, RetainedPackageStateV1,
+} from './outcome-v1.ts';
+
+export {
+  COMPONENT_DEFINITION_VERSION, DEPENDENCY_GRAPH_VERSION,
+  DEPENDENCY_NODE_KINDS, DEPENDENCY_ORIGINS, DEPENDENCY_EDGE_KINDS,
+  buildDependencyGraphV1, parseDependencyGraphV1, componentFromDesignToolDraft, parseComponentDefinitionV1,
+} from './component-definition-v1.ts';
+export type {
+  DependencyNodeKindV1, DependencyOriginV1, DependencyEdgeKindV1,
+  DependencyPinV1, DependencyNodeV1, DependencyEdgeV1, DependencyGraphV1,
+  ComponentSlotV1, DeclaredDependencyV1, ComponentDefinitionV1,
+} from './component-definition-v1.ts';
+
+export {
+  LOLLY_LAYOUT_MIN_READER, LOLLY_HIERARCHY_MIN_READER, LOLLY_GROUP_FEATURES_MIN_READER, LOLLY_CHART_LAYER_MIN_READER,
+  lollyFeatureReader,
+} from './lolly-features.ts';
+export type { LollyFeatureSources } from './lolly-features.ts';

@@ -41,6 +41,7 @@ import { MEASURE_TEXT_TOOL_DEF, callMeasureText } from './measure-text.ts';
 import { TOKEN_INSPECT_TOOL_DEF, callInspectTokens } from './token-inspect.ts';
 import { COMPOSE_TOOL_DEF, callCompose } from './compose.ts';
 import { RENDER_INTENT_ARGS, RESOLVE_INTENT_TOOL_DEF, callResolveIntent, intentRecordText, intentRenderSettings } from './intent.ts';
+import { BOM_TOOL_DEF, callBom, type BomStepRenderer } from './bom.ts';
 import { callPackage, packageToolDef } from './package.ts';
 import { isFileTransform } from '@lolly-tools/node-shell/transform-tool';
 import { RESULT_LINK_THRESHOLD, type HoldResult } from './result-files.ts';
@@ -493,6 +494,7 @@ export const TOOL_DEFS: McpToolDef[] = [
   COMPOSE_TOOL_DEF,
   TOKEN_INSPECT_TOOL_DEF,
   RESOLVE_INTENT_TOOL_DEF,
+  BOM_TOOL_DEF,
   UNPACK_TOOL_DEF,
   {
     name: 'lolly_redact',
@@ -1039,6 +1041,29 @@ const renderForLook: LookRender = async (args) => {
   return { bytes: result.bytes, mime: result.mime, format: result.format, warnings: result.warnings, ...(result.textReport ? { textReport: result.textReport } : {}) };
 };
 
+const renderForBom: BomStepRenderer = async (step) => {
+  if (!TOOL_ID_RE.test(step.toolId)) throw new Error(`Invalid toolId: ${step.toolId}.`);
+  const tool = await loadToolCached(step.toolId).catch(() => null);
+  if (!tool) throw new Error(`Tool not found: ${step.toolId}.`);
+  const resolved = await resolveInputs(step.toolId, tool.manifest, { toolId: step.toolId, inputs: step.values });
+  const validation = await validateToolInputs(tool.manifest, resolved.inputs);
+  if (!validation.ok) {
+    throw new Error(`Invalid inputs for ${step.toolId}: ${validation.errors.map(e => `${e.path}: ${e.message}`).join('; ')}`);
+  }
+  const opts: RenderOpts = {
+    format: step.format,
+    ...(step.width !== undefined ? { width: step.width } : {}),
+    ...(step.height !== undefined ? { height: step.height } : {}),
+    ...(step.unit ? { unit: step.unit } : {}),
+    ...(step.dpi !== undefined ? { dpi: step.dpi } : {}),
+    ...(step.communication ? { communication: step.communication } : {}),
+    maxRasterPixels: maxRasterPixelsFor(process.env, isHostedServer()),
+  };
+  const links = buildLinks(tool.manifest, resolved.inputs, opts);
+  const result = await render(step.toolId, links.query, opts);
+  return { bytes: result.bytes, mime: result.mime, format: result.format };
+};
+
 /**
  * A Design source for lolly_check (check.ts): the same template, inputs, layer
  * operations and patches lolly_validate resolves, with the boxes the input model
@@ -1354,6 +1379,9 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
 
       case 'lolly_resolve_intent':
         return await callResolveIntent(args);
+
+      case 'lolly_bom':
+        return await callBom(args, renderForBom, { ...(holdResult ? { holdResult } : {}) });
 
       case 'lolly_look':
       case 'lolly_sample_color':

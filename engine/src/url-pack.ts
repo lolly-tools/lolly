@@ -43,6 +43,7 @@
 
 // The single reserved query param that carries a whole packed state. Mirrored in
 // url-mode.ts's RESERVED set so a stray `z` is never mistaken for a tool input.
+import { inflateSync } from 'fflate';
 import { asBufferSource } from './bytes.ts';
 
 export const PACK_PARAM = 'z';
@@ -351,6 +352,49 @@ export async function expandQuery(query: string): Promise<string> {
   // Re-emit every non-`z` param after the decoded base. These are simple flag
   // params (no compact-block payloads), so re-encoding them is lossless; the heavy
   // state lives entirely in `decoded`, which is spliced in verbatim.
+  const extras: string[] = [];
+  sp.forEach((v, k) => {
+    if (k === PACK_PARAM) return;
+    extras.push(v === '' ? encodeURIComponent(k) : `${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
+  });
+  return extras.length ? `${decoded}&${extras.join('&')}` : decoded;
+}
+
+/**
+ * Synchronous counterpart to `unpackToken` using `fflate.inflateSync` with the same
+ * `MAX_TOKEN` and `MAX_UNPACKED` bomb ceilings. Used by synchronous source diffing.
+ */
+export function unpackTokenSync(token: string): string | null {
+  if (typeof token !== 'string' || token.length < 2 || token.length > MAX_TOKEN) return null;
+  const tag = token[0];
+  if (tag !== TAG_DEFLATE_RAW && tag !== TAG_DEFLATE_B32) return null;
+  try {
+    const bytes = tag === TAG_DEFLATE_B32
+      ? base32ToBytes(token.slice(1))
+      : base64UrlToBytes(token.slice(1));
+    if (bytes == null) return null;
+    const out = new Uint8Array(MAX_UNPACKED + 1);
+    const inflated = inflateSync(bytes, { out });
+    if (inflated.byteLength > MAX_UNPACKED) return null;
+    return new TextDecoder().decode(inflated);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Synchronous counterpart to `expandQuery` for `diffDocumentSources` and other
+ * synchronous engine boundaries that must unpack `?z=` tokens before `parseUrlState`.
+ */
+export function expandQuerySync(query: string): string {
+  if (!query) return query;
+  const sp = new URLSearchParams(query);
+  const token = sp.get(PACK_PARAM);
+  if (token == null) return query;
+
+  const decoded = unpackTokenSync(token);
+  if (decoded == null) return query;
+
   const extras: string[] = [];
   sp.forEach((v, k) => {
     if (k === PACK_PARAM) return;

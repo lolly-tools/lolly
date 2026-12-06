@@ -19,3 +19,10 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+-keepclassmembers class tools.lolly.mobile.MainActivity$ShareBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepclassmembers class tools.lolly.mobile.MainActivity$SurfacesBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}

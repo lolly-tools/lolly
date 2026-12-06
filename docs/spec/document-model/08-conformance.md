@@ -54,7 +54,7 @@ draft shape
     digests         { fixture, reference, comparator }
 ```
 
-This is a draft shape, not a frozen type. Nothing is added to `packages/core` or `schemas/` in this wave, and the plan's section 18 orders the counterexample fixtures in [Proof cases](proof-cases.html) before any of it is frozen.
+`ConformanceReportV1` and `AcceptanceV1` below remain draft shapes until external chapter review and the first released suite version. In Lolly 1.2.5, the five Step 2 counterexample fixtures pass in `tests/conformance/document-model-proof-cases.test.ts` and back the Step 3 core contracts in `packages/core/src/outcome-v1.ts` and `packages/core/src/component-definition-v1.ts`.
 
 A skipped test must never be recorded as a pass (R8). A report whose suite version does not match the fixtures it ran is invalid (R8). A report must bind to the fixture, reference and comparator digests as well as the suite name and version (C8). Reports are data, and publishing one grants no trust (R8).
 
@@ -92,7 +92,7 @@ Adaptive publication would instead accept a pinned source and a versioned policy
 
 A source approval assertion needs its purpose, activation target, origin and subject, including whether a person decided or an automated rule set the state (R8, R15; plan 315). Approval for an internal library must never imply approval for public delivery. A mapped flag with unknown subject stays an incomplete upstream assertion, even when the bytes have a verified digest.
 
-Campaign review identifies exact variant revisions and proof-set membership. A responsive proof additionally identifies the viewport, rendering environment and sampled state it shows; a screenshot proves only that view. Changed copy, crop, bytes or membership needs the relevant decision again. Successful unchanged variants keep their historical decisions; a set-level policy may still require resubmission of the set. Review routing belongs to the host workflow and does not grant source, processing or delivery access.
+Campaign review identifies exact variant revisions and proof-set membership. In Lolly 1.2.5, `ReleasePacketV1` (`packages/core/src/campaign-bom-v1.ts`, `engine/src/campaign-bom.ts`) binds each deliverable cell (`cellCoordinate`, `bomId`, `bomVersion`, `editionDigest`) to its `media.sha256`, `c2paSigned` state, `governance.preflightStatus`, `ingredientStepDigests`, `autoRepairs` and optional `approvedBy` and `approvalId` fields, keeping cell-level evidence explicit while multi-reviewer workflow routing stays in Lolly Work. A responsive proof additionally identifies the viewport, rendering environment and sampled state it shows; a screenshot proves only that view. Changed copy, crop, bytes or membership needs the relevant decision again. Successful unchanged variants keep their historical decisions; a set-level policy may still require resubmission of the set. Review routing belongs to the host workflow and does not grant source, processing or delivery access.
 
 ## The native 0.1 suites
 
@@ -148,7 +148,7 @@ Outlined underline adds a second decorated page: descenders at several weights, 
 
 SVGZ tests decode the gzip bytes and compare the result with SVG from the same operations, including dimensions and metadata (`tests/design-ops-svg-node.test.ts`). Transport tests check that an unadmitted SVGZ page or live-text PDF makes one complete browser request, preserves the returned bytes and reports its admission reason (`tests/design-session-transport.test.ts`). Snapshot tests prove that a `beforeExport` mutation cannot rewrite the authored values passed to the bridge. Rejected integrity cases remain errors rather than admission findings. Rejected hook cases write no artifact, including an HTML substitute when `--html-fallback` was supplied. These are maintained implementation checks, not a released `still-2d/1` suite or the full draft receipt; the reference, environment and comparator requirements above still apply to a conformance claim.
 
-Thresholds must be calibrated on accepted and rejected examples before any number enters this specification (R9). Masks must be explicit and justified, and human review sets and reviews the bands and must never replace the comparator (R9, plan section 11.2).
+Thresholds must be calibrated on accepted and rejected examples before any number enters a released suite (R9). In Lolly 1.2.5 (Step 5), the engine calibrates the three-check still-image comparator over positive and negative fixture cases: a whole-image per-channel and pixel-count fuzz band with explicit lower and upper bounds, fixture-declared region checks measuring ink ratio and structural similarity (never regions derived from candidate-versus-reference differences), and artifact-readback semantic checks over extracted text, page counts and structure (`engine/src/compare.ts`, R9, C8). Any failed or `undetermined` check fails closed. Cross-hardware suite-wide thresholds and a released `still-2d/1` suite version remain open pending external chapter review. Masks must be explicit and justified, and human review sets and reviews the bands and must never replace the comparator (R9, plan section 11.2).
 
 ### The output-validation boundary
 
@@ -203,15 +203,15 @@ The first routes are Q1 below. Andy accepted them on 2026-10-16 as the table sta
 | Chart | To and from CSV and JSON data, plus the SVG semantic overlay. | The portable chart contract in `packages/core/src/chart-v1.ts`. |
 | Agenda | To ICS, portable HTML and PPTX. | The outputs listed in `docs/agenda.md`. |
 
-Today's `composes` and `compose.renderUrl` paths produce a flattened image (R14). That image may pass an appearance check and must fail an editable round trip (R14). [Proof cases](proof-cases.html) carries it as a failing case, not as a pilot.
+Today's `composes` and `compose.renderUrl` paths produce a flattened image (R14). That image may pass an appearance check and must fail an editable round trip (R14). [Proof cases](proof-cases.html) carries case 9 as that failing negative control, while Lolly 1.2.5 adds the native `chart` layer kind in Lolly Design (`packages/core/src/design-v1.ts`, gated at `LOLLY_CHART_LAYER_MIN_READER` = 9 in `packages/core/src/lolly-features.ts`) so `ChartSpecV1` datasets, encodings and accessibility metadata survive editing, patching and package round trips (R14).
 
 ## Conformance without a picture
 
 An operation that draws nothing is still measurable (D11, R13). The three paragraphs below state what its suite tests.
 
-For Lolly Rebrand, compare the approved changes against the rebrand plan, the protected content against the source and the output against a reference for that rebrand plan (R13). Partial completion is read through `OutcomeV1` as [Operations and outcomes](operations.html) specifies.
+For Lolly Rebrand, compare the approved changes against the rebrand plan, the protected content against the source and the output against a reference for that rebrand plan (R13). Partial completion is read through `OutcomeV1` (`packages/core/src/outcome-v1.ts`) as [Operations and outcomes](operations.html) specifies.
 
-For Unpack and the other route operations, compare typed results, resource inventories, declared effects and failure behaviour (plan section 11.5, R13). A fabricated preview must never stand in for the real outcome (R13).
+For Unpack, Prepare, Batch, Verify and the Rebrand review, Lolly 1.2.5 adds typed operation adapters returning `OutcomeV1` so suites can compare typed results, committed `artifacts[]`, declared `effects[]`, `FindingV1` diagnostics and failure behaviour without requiring a canvas (plan section 11.5, R13). A fabricated preview must never stand in for the real outcome (R13).
 
 For interactive Agenda, test search, navigation, calendar output, state transitions and accessibility (plan section 11.5).
 
@@ -221,6 +221,8 @@ None of this is a suite yet. These are the parts a suite would be assembled from
 
 | Piece | What it establishes | Where |
 |---|---|---|
+| Step 2 proof-case contract suite | Executable counterexample fixtures for C1, C2, C3, C4 and C7 plus Step 3 core contract validation (`OutcomeV1`, `FindingV1`, `TypedPayloadRecordV1`, `PatchEnvelopeV1`, `RetainedPackageStateV1`, `ComponentDefinitionV1`, `DependencyGraphV1`). | `tests/conformance/document-model-proof-cases.test.ts`, `packages/core/src/outcome-v1.ts`, `packages/core/src/component-definition-v1.ts` |
+| Three-check still comparator | Calibrated whole-image fuzz band, fixture-declared region ink and similarity checks, and artifact-readback semantic checks tested on positive and negative still fixtures; fails closed on `undetermined` results. | `engine/src/compare.ts`, `engine/src/compare-structure.ts`, `engine/src/compare-text.ts`, `engine/src/compare-budget.ts` |
 | `lolly smoke` | Every tool in the active content profile renders at its defaults to its first Node-native format. A skip is never counted as a pass. | `shells/cli/src/smoke.ts` |
 | Export characterisation | A fixed matrix of nine tools, chosen so every export branch is exercised, is rendered twice through the real web export path and classified as hashed or size-banded. Same machine only. | `scripts/characterize-export.ts` |
 | Comparison modules | Bounded text and structure comparison with stable-id moves, an explicit `undetermined` result and a preview-grade visual mode that states its limits. | `engine/src/compare.ts`, `engine/src/compare-structure.ts`, `engine/src/compare-visual.ts`, `engine/src/compare-budget.ts` |
@@ -269,3 +271,10 @@ The other questions are carried in other chapters, each decided on 2026-10-16 (p
 - `packages/node-shell/wasm/geometry-kernel/`
 - `docs/determinism.md`
 - `docs/agenda.md`
+- `packages/core/src/outcome-v1.ts`
+- `packages/core/src/component-definition-v1.ts`
+- `packages/core/src/design-v1.ts`
+- `packages/core/src/lolly-features.ts`
+- `packages/core/src/campaign-bom-v1.ts`
+- `engine/src/campaign-bom.ts`
+- `tests/conformance/document-model-proof-cases.test.ts`
