@@ -573,18 +573,26 @@ async function mountToolInto(
     if (id && tview.runtime.getModel().some(input => input.id === id && input.control === 'asset-picker')) lastAssetInput = id;
   };
   viewEl.addEventListener('focusin', noteAssetInput);
-  const unregisterPlacer = tview.designChrome ? () => {} : registerAssetPlacer((ref) => {
-    const takes = (input: { assetType?: string }): boolean => {
-      const kind = input.assetType ?? 'any';
-      return kind === 'any' || kind === ref.type || kind === 'image' && (ref.type === 'raster' || ref.type === 'vector');
-    };
-    const slots = tview.runtime.getModel().filter(input => input.control === 'asset-picker' && takes(input));
-    const slot = slots.find(input => input.id === lastAssetInput) ?? slots[0];
-    if (!slot) return { ok: false };
-    tview.runtime.setInput(slot.id, ref);
-    tview.session.markUserDirty(slot.id);
-    return { ok: true, label: slot.label ?? slot.id };
-  });
+  const unregisterPlacer = tview.designChrome ? () => {} : registerAssetPlacer(
+    (ref) => {
+      const takes = (input: { assetType?: string }): boolean => {
+        const kind = input.assetType ?? 'any';
+        return kind === 'any' || kind === ref.type || kind === 'image' && (ref.type === 'raster' || ref.type === 'vector');
+      };
+      const slots = tview.runtime.getModel().filter(input => input.control === 'asset-picker' && takes(input));
+      const slot = slots.find(input => input.id === lastAssetInput) ?? slots[0];
+      if (!slot) return { ok: false };
+      tview.runtime.setInput(slot.id, ref);
+      tview.session.markUserDirty(slot.id);
+      return { ok: true, label: slot.label ?? slot.id };
+    },
+    {
+      editTool: async (toolUrl, mode = 'insert') => {
+        const { openEmbedEditor } = await import('./tool-inputs.ts');
+        return openEmbedEditor(tview.host, { editUrl: toolUrl, slotLabel: t('image'), mode });
+      },
+    },
+  );
   const cleanup = viewEl._cleanup;
   viewEl._cleanup = () => {
     // A connected-session remount leaves the old DOM in place while hydrating.

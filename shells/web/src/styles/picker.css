@@ -1241,6 +1241,14 @@
     padding-left: var(--safe-left);
     padding-right: var(--safe-right);
   }
+  .asset-picker-footer {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: 8px;
+  }
+  .asset-picker-footer::-webkit-scrollbar { display: none; }
+  .asset-picker-footer > * { flex-shrink: 0; white-space: nowrap; }
 }
 
 /* Short-height / landscape phone pass: expand to full viewport, unstick optional filters

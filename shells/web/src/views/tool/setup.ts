@@ -613,6 +613,8 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
     // template picked (or merely clicked through) under a running import replaces the
     // board and re-mounts the canvas, and the import finishes in a view that is gone.
     const { hasPendingDesignImport } = await import('../../lib/drop-router.ts');
+    const { hasPendingDesignAssetRef } = await import('../../lib/return-to-shelf.ts');
+    if (hasPendingDesignAssetRef()) startSeeded = true;
     if (!startSeeded && (hasTemplates || hasUserTemplates || hasWorkspaceTemplates) && !hasPendingDesignImport()) {
       // NOT AWAITED - and that is the whole point. This chooser used to sit between the
       // user and `createRuntime` below: the tool could not begin to mount until a human

@@ -2675,3 +2675,41 @@ test('on HTML the record reaches only the credential: no description line, and n
   assert.equal(card.hidden, true, 'with the credential off, an HTML file carries none of the record');
   h.dispose();
 });
+
+test('Save to Assets renders Darkroom and QR Code outputs into Assets and mounts Use in Design', async () => {
+  const { registerBlobAssetSaver } = await import('../lib/return-to-shelf.ts');
+  const savedNames: string[] = [];
+  registerBlobAssetSaver(async (_host, file) => {
+    savedNames.push(file.name);
+    return {
+      id: `user/upload/1700000009000-${file.name}`,
+      source: 'user',
+      type: file.name.endsWith('.svg') ? 'vector' : 'raster',
+      format: file.name.endsWith('.svg') ? 'svg' : 'png',
+      url: `blob:${file.name}`,
+      meta: { name: file.name },
+    };
+  });
+  try {
+    for (const [toolId, formats] of [['darkroom', ['png', 'jpg']], ['qr-code', ['svg', 'png']]] as const) {
+      const h = mount({ seqMs: null, formats: [...formats], toolId });
+      const saveAsset = h.panel.querySelector<HTMLButtonElement>('[data-action="save-asset"]');
+      assert.ok(saveAsset, `${toolId} offers Save to Assets`);
+      saveAsset.click();
+      await new Promise((r) => setTimeout(r, 25));
+      assert.equal(h.saved().length, 0, 'Save to Assets does not trigger a browser file download');
+      const delivery = h.panel.querySelector<HTMLElement>('[data-export-delivery]')!;
+      assert.equal(delivery.hidden, false);
+      assert.match(delivery.textContent ?? '', /to Assets\./);
+      assert.ok(delivery.querySelector('[data-return-to-design]'), `${toolId} mounts Use in Design`);
+      h.dispose();
+    }
+    assert.equal(savedNames.length, 2);
+
+    const design = mount({ seqMs: null, formats: ['png', 'svg'], toolId: 'design' });
+    assert.equal(design.panel.querySelector('[data-action="save-asset"]'), null, 'Design itself omits redundant Save to Assets');
+    design.dispose();
+  } finally {
+    registerBlobAssetSaver(null);
+  }
+});

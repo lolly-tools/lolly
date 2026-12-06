@@ -89,7 +89,8 @@
   .docs-win-nav,
   .dock-win-nav,
   .docs-win-tools,
-  .dock-win-tools {
+  .dock-win-tools,
+  .dock-win-own-tools {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;

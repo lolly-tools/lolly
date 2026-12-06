@@ -19,6 +19,7 @@
 import type { AssetAddInput, AssetRef } from '@lolly-tools/core/host-v1';
 import { t, tRaw } from '../i18n.ts';
 import { announce } from '../a11y.ts';
+import { recordRecentAsset } from '../lib/picker-memory.ts';
 
 const SAVE_BURST = 10;
 const SAVE_WINDOW_MS = 60_000;
@@ -63,6 +64,7 @@ export async function addToAssets(assets: AddAssets, file: AssetAddInput, store:
   const before = new Set((await assets._listUserAssets()).map((a) => a.id));
   const name = file.name.trim().replace(/[\\/]/g, '-').slice(0, 200);
   const ref = await store(new File([file.bytes as BlobPart], name, { type: file.mime ?? '' }));
+  recordRecentAsset(ref.id);
   const created = !before.has(ref.id);
   const label = String(ref.meta?.name ?? name);
   const message = created

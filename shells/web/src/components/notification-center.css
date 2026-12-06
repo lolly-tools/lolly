@@ -8,6 +8,7 @@
 .notification-center-tabs .btn { min-height: max(44px, var(--ui-size-target)); }
 .notification-center-tabs [aria-pressed="true"] { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
 .notification-center-list { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: .75rem; overflow: auto; overscroll-behavior: contain; padding: 0 1rem 1rem; }
+.notification-group-heading { margin: .25rem 0 0; font-size: var(--fs-sm); font-weight: 600; color: hsl(var(--muted-foreground)); }
 .notification-card { flex: 0 0 auto; border: 1px solid hsl(var(--border)); border-radius: var(--radius-lg); padding: 1rem; overflow-wrap: anywhere; background: hsl(var(--card)); color: hsl(var(--card-foreground)); }
 .notification-card h3 { margin: 0 0 .35rem; font-size: var(--fs-lg); }
 .notification-card p { margin: .35rem 0; }

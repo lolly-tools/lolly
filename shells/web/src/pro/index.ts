@@ -641,10 +641,15 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     // list should show as much of itself as it can), overriding the sheet's
     // 60vh cap; the list inside scrolls for whatever still doesn't fit.
     const r = td.getBoundingClientRect();
-    const W = Math.max(240, Math.round(r.width));
+    const W = Math.max(240, Math.min(window.innerWidth - 12, Math.round(r.width)));
     const left = Math.max(6, Math.min(r.left - 2, window.innerWidth - W - 8));
-    const top = Math.round(r.top);
-    const maxH = Math.max(240, window.innerHeight - top - 10);
+    const availBelow = window.innerHeight - Math.round(r.top) - 10;
+    const maxH = availBelow >= 180
+      ? availBelow
+      : Math.max(140, Math.min(340, window.innerHeight - 16));
+    const top = availBelow >= 180
+      ? Math.round(r.top)
+      : Math.max(8, window.innerHeight - maxH - 8);
     pop.style.cssText = `position:fixed;top:${top}px;left:${left}px;width:${W}px;max-height:${maxH}px;z-index:9999;`;
 
     const search = pop.querySelector<HTMLInputElement>('.pro-tpl-search')!;
@@ -704,7 +709,9 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       if (e.key === 'ArrowDown') { active = Math.min(shown.length - 1, active + 1); highlight(); e.preventDefault(); }
       else if (e.key === 'ArrowUp') { active = Math.max(0, active - 1); highlight(); e.preventDefault(); }
       else if (e.key === 'Enter') { if (shown[active]) pick(shown[active]!.name, true); e.preventDefault(); }
-      else if (e.key === 'Escape') { closeTemplatePicker(); td.focus(); e.preventDefault(); }
+    });
+    pop.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeTemplatePicker(); td.focus(); e.preventDefault(); e.stopPropagation(); }
     });
 
     // Outside-press closes (capture so it beats the grid's own handlers).
@@ -1992,7 +1999,11 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   function openFirstTemplateSearch() {
     const td = gridHost.querySelector<HTMLElement>('td[data-col="__template"]');
     const row = td && rowByUid(td.dataset.row);
-    if (td && row && !row.toolId) { td.focus(); openTemplatePicker(td, row); }
+    if (!td || !row || row.toolId) return;
+    td.focus();
+    const coarseOrShort = typeof window.matchMedia === 'function'
+      && window.matchMedia('(pointer: coarse), (max-width: 720px), (max-height: 520px)').matches;
+    if (!coarseOrShort) openTemplatePicker(td, row);
   }
 }
 

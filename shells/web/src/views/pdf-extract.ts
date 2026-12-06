@@ -47,6 +47,7 @@ import { backHomeHtml, mountBackPill } from '../components/back-pill.ts';
 import { mountHomeFab } from '../components/home-fab.ts';
 import { mountThemeFab } from '../components/theme-toggle.ts';
 import { mountProfileFab } from '../components/profile-menu.ts';
+import { mountSavedToAssetsLine } from '../lib/return-to-shelf.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { UserFontsHost } from '../user-fonts.ts';
 import type { ColorSwatch, EmbeddedFont, EmbeddedImage, EmbeddedAttachment, ExtractedVector } from './pdf-import.ts';
@@ -972,6 +973,20 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
    * This is the point of the whole view over any other PDF tool: an extracted
    * asset lands somewhere it can be used, instead of in a downloads folder.
    */
+  function mountExtractedSavedNotice(btn: HTMLElement, ref: import('@lolly-tools/core/host-v1').AssetRef, label: string): void {
+    const card = btn.closest<HTMLElement>('.pdfx-asset');
+    if (!card) return;
+    let slot = card.querySelector<HTMLElement>('[data-asset-saved]');
+    if (!slot) {
+      slot = document.createElement('div');
+      slot.className = 'pdfx-asset-saved';
+      slot.dataset.assetSaved = '';
+      card.appendChild(slot);
+    }
+    mountSavedToAssetsLine(slot, { ref, label });
+    announce(tRaw('Saved {name} to Assets.', { name: label }));
+  }
+
   async function addToCatalogue(im: EmbeddedImage, index: number, btn: HTMLElement): Promise<void> {
     const was = btn.textContent;
     btn.textContent = t('Adding…');
@@ -979,8 +994,9 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
       const { storeUserUpload } = await import('./picker.ts');
       const name = imageFileName(im, stem(current!.fileName), index);
       const file = new File([im.bytes as BlobPart], name, { type: im.mime });
-      await storeUserUpload(host as unknown as Parameters<typeof storeUserUpload>[0], file);
+      const ref = await storeUserUpload(host as unknown as Parameters<typeof storeUserUpload>[0], file);
       btn.textContent = t('Added');
+      mountExtractedSavedNotice(btn, ref, name);
       playSfx('save');
     } catch (err) {
       host.log('warn', 'pdf-extract: catalogue add failed', { error: (err as Error)?.message });
@@ -1006,8 +1022,9 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
       const { storeUserUpload } = await import('./picker.ts');
       const name = vectorFileName(v, stem(current!.fileName), index);
       const file = new File([v.svg], name, { type: 'image/svg+xml' });
-      await storeUserUpload(host as unknown as Parameters<typeof storeUserUpload>[0], file);
+      const ref = await storeUserUpload(host as unknown as Parameters<typeof storeUserUpload>[0], file);
       btn.textContent = t('Added');
+      mountExtractedSavedNotice(btn, ref, name);
       playSfx('save');
     } catch (err) {
       host.log('warn', 'pdf-extract: vector catalogue add failed', { error: (err as Error)?.message });

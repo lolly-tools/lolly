@@ -664,7 +664,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
     if (groups.length === 0) {
       const empty = doc.createElement('div');
       empty.className = 'pro-lens-empty';
-      empty.textContent = t('Set a publishAt or date column (ISO YYYY-MM-DD) or import a Campaign BOM with schedule metadata to see calendar slots.');
+      empty.textContent = t('Add a schedule or date column, or import a campaign plan with dates to view calendar slots.');
       panel.append(empty);
       return;
     }

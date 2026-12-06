@@ -14,7 +14,7 @@
  */
 import '../styles/parts/assets-shelf.css';
 import type { AssetRef, HostV1 } from '@lolly-tools/core/host-v1';
-import { placeAsset } from '../lib/asset-placer.ts';
+import { editNestedTool, placeAsset } from '../lib/asset-placer.ts';
 import { createDockWindow, type DockWindow } from '../lib/dock-window.ts';
 import { getHostRef } from '../lib/host-ref.ts';
 import { icon } from '../lib/icons.ts';
@@ -31,8 +31,10 @@ interface ShelfPickerOpts {
   type: 'image';
   motion: boolean;
   allowUpload: boolean;
+  editTool(toolUrl: string, mode?: 'insert' | 'edit'): Promise<AssetRef | null>;
   collect: {
     assetsOnly: boolean;
+    shelfMode: boolean;
     folderName: string;
     onAsset(ref: AssetRef): Promise<{ ok: boolean; label?: string }>;
     onSession(slot: string): Promise<boolean>;
@@ -54,6 +56,7 @@ export const assetsShelfSeams = {
     return host.assets.pick(Object.assign({ allowUpload: opts.allowUpload }, extras));
   },
   place: (ref: AssetRef) => placeAsset(ref),
+  editTool: (toolUrl: string, mode: 'insert' | 'edit' = 'insert') => editNestedTool(toolUrl, mode),
 };
 
 let win: DockWindow | null = null;
@@ -102,9 +105,11 @@ function mountPicker(host: HostV1, frame: DockWindow): void {
     type: 'image',
     motion: true,
     allowUpload: true,
+    editTool: (url, mode) => assetsShelfSeams.editTool(url, mode),
     // The picker's stay-open mode: each choice is handed on and the shelf remains.
     collect: {
-      assetsOnly: true,
+      assetsOnly: false,
+      shelfMode: true,
       folderName: t('Assets'),
       onAsset: async (ref) => assetsShelfSeams.place(ref),
       onSession: async () => false,

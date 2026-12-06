@@ -7,6 +7,8 @@ export interface ShellNotification {
   title: string;
   body?: string;
   tone?: 'info' | 'warning' | 'action';
+  /** Whether this item waits on the person ('you') or is an informational update (null). */
+  awaits?: 'you' | null;
   action?: { label: string; href?: string; run?(): void | Promise<void> };
   /** A second way to act, shown beside the action (for example, Download beside Open). */
   secondary?: { label: string; run(): void | Promise<void> };
@@ -63,7 +65,14 @@ export function notificationEntries(now = Date.now()): NotificationEntry[] {
     return { ...entry, dismissed: preference?.dismissed === true, until: (preference?.until ?? 0) > now ? preference!.until : 0 };
   });
 }
+export function notificationNeedsYou(entry: Pick<ShellNotification, 'awaits' | 'tone'>): boolean {
+  if (entry.awaits === 'you') return true;
+  if (entry.awaits === null) return false;
+  return entry.tone !== 'info';
+}
 export const notificationCount = (): number => notificationEntries().filter(entry => !entry.dismissed && !entry.until).length;
+export const notificationNeedsYouCount = (): number =>
+  notificationEntries().filter(entry => !entry.dismissed && !entry.until && notificationNeedsYou(entry)).length;
 export function onNotificationsChange(listener: () => void): () => void {
   listeners.add(listener); return () => { listeners.delete(listener); };
 }

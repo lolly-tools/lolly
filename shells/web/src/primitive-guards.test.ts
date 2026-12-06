@@ -936,9 +936,9 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // (trusted registry icon()) and renderResults' listbox markup (all dynamic text
   // escaped and hrefs safeHref-gated).
   'components/spotlight.ts': 2,
-  // The floating/dockable Docs Reader window's two sinks: fixed registry icons on
-  // header buttons and panelGripsHtml() resize handles; all prose and labels use DOM APIs.
-  'components/docs-window.ts': 2,
+  // The floating/dockable Docs Reader window's one sink: fixed registry icons on
+  // the copy-link button feedback; all prose, labels, and frame chrome use DOM APIs and createDockWindow.
+  'components/docs-window.ts': 1,
   // The shared floating and dockable window (2026-12-05). Two sinks, both fixed
   // markup: a header button's glyph from the lib/icons.ts registry, and the resize
   // grips from lib/panel-grips.ts. No text from a document or a person reaches either.

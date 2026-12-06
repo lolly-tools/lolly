@@ -9,6 +9,7 @@ import { aiAllowed, callAiApi } from '../lib/ai-policy.ts';
  */
 
 import { setHostRef } from '../lib/host-ref.ts';
+import { registerBlobAssetSaver } from '../lib/return-to-shelf.ts';
 import { pendingAssetSync } from '../lib/asset-sync.ts';
 import type { HostV1, AssetRef, AssetPickerOpts, CalcAPI, RecorderAPI } from '@lolly-tools/core/host-v1';
 import type { PickerHost } from '../views/picker.ts';
@@ -770,6 +771,10 @@ export async function createBridge(): Promise<WebHost> {
     const ph = pickerHost();
     return addToAssets(ph.assets, file, (f) => storeUserUpload(ph, f, { sourceHint: 'tool' }));
   };
+  registerBlobAssetSaver(async (_h, file) => {
+    const { storeUserUpload } = await import('../views/picker.ts');
+    return storeUserUpload(pickerHost(), file, { sourceHint: 'tool' });
+  });
 
   // The host is reachable to modules that run before any export (lib/host-ref.ts).
   setHostRef(host);

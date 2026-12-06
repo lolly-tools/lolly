@@ -463,15 +463,24 @@ class UnifiedThreadsController {
     }
   }
 
+  private refreshSeq = 0;
+  private mentionSeq = 0;
+
   async refresh(): Promise<void> {
+    const seq = ++this.refreshSeq;
+    const scopeProjectId = this.state.projectId;
+    const scopeSessionId = this.state.sessionId;
     const adapter = activeThreadsAdapter();
     try {
       const [threads, activity] = await Promise.all([
-        adapter.listThreads({ projectId: this.state.projectId, sessionId: this.state.sessionId }),
-        this.state.showActivity && this.state.projectId && adapter.listActivity
-          ? adapter.listActivity(this.state.projectId)
+        adapter.listThreads({ projectId: scopeProjectId, sessionId: scopeSessionId }),
+        this.state.showActivity && scopeProjectId && adapter.listActivity
+          ? adapter.listActivity(scopeProjectId)
           : Promise.resolve([]),
       ]);
+      if (seq !== this.refreshSeq || this.state.projectId !== scopeProjectId || this.state.sessionId !== scopeSessionId) {
+        return;
+      }
       this.state.threads = [...threads];
       this.state.activity = [...activity];
       if (this.state.selectedThreadId && adapter.markRead) {
@@ -479,6 +488,7 @@ class UnifiedThreadsController {
       }
       this.paint();
     } catch {
+      if (seq !== this.refreshSeq) return;
       this.state.statusText = tRaw('Offline · showing local threads.');
       this.paint();
     }
@@ -496,8 +506,10 @@ class UnifiedThreadsController {
   }
 
   private async handleComposerInput(): Promise<void> {
+    const seq = ++this.mentionSeq;
     const val = this.textarea.value;
-    const match = /(?:^|\s)@([A-Za-z0-9_.-]{0,32})$/.exec(val.slice(0, this.textarea.selectionStart ?? val.length));
+    const caret = this.textarea.selectionStart ?? val.length;
+    const match = /(?:^|\s)@([A-Za-z0-9_.-]{0,32})$/.exec(val.slice(0, caret));
     if (!match) {
       if (this.state.mentionSuggestions.length) {
         this.state.mentionSuggestions = [];
@@ -505,9 +517,12 @@ class UnifiedThreadsController {
       }
       return;
     }
+    const query = match[1] ?? '';
+    const scopeProjectId = this.state.projectId;
     const adapter = activeThreadsAdapter();
     if (!adapter.suggestMentions) return;
-    const suggestions = await adapter.suggestMentions(match[1] ?? '', this.state.projectId);
+    const suggestions = await adapter.suggestMentions(query, scopeProjectId);
+    if (seq !== this.mentionSeq || this.state.projectId !== scopeProjectId) return;
     this.state.mentionSuggestions = [...suggestions];
     this.paintComposerMeta();
   }

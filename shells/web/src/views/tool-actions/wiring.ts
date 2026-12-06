@@ -1703,6 +1703,21 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
 
   };
   el.querySelector<HTMLButtonElement>('[data-action="download"]')?.addEventListener('click', (e) => { void exportClick(e); });
+  el.querySelector<HTMLButtonElement>('[data-action="save-asset"]')?.addEventListener('click', (e) => {
+    void (async () => {
+      const assetFmtRe = /^(png|jpe?g|webp|gif|apng|avif|svg|mp4|webm|wav|mp3|m4a|opus)$/i;
+      const prev = formatEl?.value;
+      if (formatEl && !assetFmtRe.test(formatEl.value)) {
+        const fallback = formats.find((f) => /^(png|jpe?g|webp|gif|apng|avif|svg)$/i.test(f));
+        if (fallback) formatEl.value = fallback;
+      }
+      try {
+        await exportClick(e, (file) => { void ta.saving.saveExportToAssets(file.blob, file.name); });
+      } finally {
+        if (formatEl && prev !== undefined) formatEl.value = prev;
+      }
+    })();
+  });
 
   el.querySelector<HTMLButtonElement>('[data-action="save"]')?.addEventListener(
     'click',

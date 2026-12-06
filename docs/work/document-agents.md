@@ -1,8 +1,9 @@
 # Invite an agent
 
-Let an AI agent read or edit a shared Lolly Design document, or a shared project, on your
+Let an AI agent read or edit a shared document, a shared project or your whole account on your
 behalf. The agent works with your permissions for a period you choose, from one hour to seven
-days, and you can revoke the invitation at any time.
+days, and you can revoke the invitation at any time from **Settings** (`My Agents`) or the room's
+agent list.
 
 Everyone in the document sees the agent's name next to yours, and Lolly Work records every call
 it makes. Admins can review all agent activity under **Agents** in the console.
@@ -43,9 +44,8 @@ for rendering is a different service.
 
 Lolly Work has one more MCP endpoint: the [organisation MCP endpoint](automation-api.md#connect-an-agent-over-mcp) at
 `/api/v1/mcp`, for automation that holds a service token and works across the instance. A
-connection key works only on this endpoint, `/api/workspace/mcp`, for one
-document or project under your own access. A service token works only on `/api/v1/mcp`. Only the
-organisation endpoint can render and send a finished file to a destination.
+personal invitation key works only on `/api/workspace/mcp`, for one document, one project or your
+account under your own access. A service token works only on `/api/v1/mcp`.
 
 ::: warning The connection key is shown once
 Closing the dialog clears the key from the page, and Lolly Work cannot show the key again.
@@ -101,8 +101,9 @@ An account agent has no tool for administration, for inviting people, for decidi
 for anything to do with sign-in, passwords, tokens or other agents. Any key, token or signed
 address inside an answer is withheld before the agent sees the answer.
 
-The switch **Account agent invitations** is on by default. Turning it off stops new
-invitations. Invitations already made keep working until they expire or you revoke them.
+The switch **Account agent invitations** is on by default. Turning the switch off stops new
+invitations. Invitations already made keep working until they expire or you revoke them under
+**Settings** (`My Agents`).
 
 An account invitation does not join a live Design document as a collaborator. Use a document or
 project invitation for editing alongside people.

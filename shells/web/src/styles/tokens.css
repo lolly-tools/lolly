@@ -956,6 +956,9 @@ html[data-ui-depth="flat"] {
     --ui-liquid-glass-icon-bg: hsl(var(--muted));
     --ui-liquid-glass-blur: none;
     --ui-liquid-glass-icon-blur: none;
+    --ui-effect-liquid-glass: var(--edge);
+    --ui-effect-liquid-glass-lens: var(--edge);
+    --ui-effect-liquid-glass-icon: var(--edge);
   }
 }
 

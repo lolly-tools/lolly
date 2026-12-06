@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { savedSessionEmbedUrl } from './picker-session-embed.ts';
-import { readRecentAssets, recordRecentAsset, readTabMemory, recordTabMemory } from '../lib/picker-memory.ts';
+import { recentPickerItems, recordRecentAsset, recordUploadedAsset, readTabMemory, recordTabMemory } from '../lib/picker-memory.ts';
 import { projectImageCardHtml, libraryCardThumb, userCardThumb } from './picker-thumbnails.ts';
 import { assetViewerKind } from '../lib/asset-viewer-source.ts';
 import { assetFiles } from '../lib/asset-files.ts';
@@ -167,6 +167,8 @@ export interface CollectResult { ok: boolean; label?: string; silent?: boolean }
 export interface CollectOpts {
   /** Collect assets into an editor, without offering session creation or navigation. */
   assetsOnly?: boolean;
+  /** Keep the shelf on its asset tabs while offering the Tools tab to render an image in place. */
+  shelfMode?: boolean;
   /** Compact controls and a persistent added count, for a guided collection flow. */
   guided?: { hint: string };
   folderName: string;
@@ -532,7 +534,8 @@ async function render(
     const m = readTabMemory(opts.type ?? 'any') as TabId | null;
     return m && tabs.some(tb => tb.id === m) ? m : null;
   })();
-  let activeTab: TabId = requestedTab ?? (collect && embedTools.length ? 'tools' : rememberedTab ?? 'library');
+  const collectToolsDefault = Boolean(collect && !collect.shelfMode && embedTools.length);
+  let activeTab: TabId = requestedTab ?? (collectToolsDefault ? 'tools' : rememberedTab ?? 'library');
   // "Private assets first and default" (plan 216 item 5) - but only WHEN PRESENT,
   // and never over an explicit initialTab, a remembered tab, or collect mode's Tools.
   // The catch: whether the user has uploads at all isn't known synchronously (the list
@@ -541,7 +544,7 @@ async function render(
   // "empty uploads stays Catalogue". So the picker opens on Catalogue (instant, never
   // empty), and the user-asset load switches it to uploads iff some turned up and the
   // user hasn't already navigated. See the _listUserAssets .then below.
-  const autoUploadsDefault = showUserAssets && !requestedTab && !rememberedTab && !(collect && embedTools.length);
+  const autoUploadsDefault = showUserAssets && !requestedTab && !rememberedTab && !collectToolsDefault;
   // Set the moment the user picks a tab or types - so the async uploads-default
   // switch above never yanks the pane out from under someone who already moved.
   let userTouched = false;
@@ -773,7 +776,7 @@ async function render(
     },
     accepts: showUserAssets ? type => (opts.type ? isAcceptable(type) : isPlaceableAsset({ type })) : null,
     placeSession: async (load, toolId, name, card) => {
-      if (!collect) return embedSessionData(load, toolId, name);
+      if (!collect || collect.shelfMode) return embedSessionData(load, toolId, name);
       const data = await load();
       if (!data) throw new Error('shared session is gone');
       const slot = `${toolId}:${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
@@ -1079,15 +1082,15 @@ async function render(
     }
     const sess = (e.target as HTMLElement).closest<HTMLElement>('[data-session-slot]');
     if (sess) {
-      // Collect mode files the editable session into the folder; slot mode renders it as an image.
-      if (collect) { flashCard(sess, await collect.onSession(sess.dataset.sessionSlot!)); return; }
+      // Collect mode files the editable session into the folder; slot and shelf modes render as an image.
+      if (collect && !collect.shelfMode) { flashCard(sess, await collect.onSession(sess.dataset.sessionSlot!)); return; }
       embedSession(sess.dataset.sessionSlot!); return;
     }
     const tool = (e.target as HTMLElement).closest<HTMLElement>('[data-tool-id]');
     if (tool) {
       // Collect mode opens the tool's editor (files in on first save) and tears down;
-      // slot mode configures a render inline.
-      if (collect) { collect.onOpenTool(tool.dataset.toolId!); close(null); return; }
+      // slot and shelf modes configure a render inline.
+      if (collect && !collect.shelfMode) { collect.onOpenTool(tool.dataset.toolId!); close(null); return; }
       embedTool(tool.dataset.toolId!); return;
     }
     const pill = (e.target as HTMLElement).closest<HTMLElement>('[data-typepill]');
@@ -1795,14 +1798,7 @@ async function render(
   function renderRecents(): void {
     renderPartnerMarks();
     if (!recentsEl) return;
-    const order = readRecentAssets();
-    if (!order.length) { recentsEl.hidden = true; recentsEl.innerHTML = ''; return; }
-    const byBase = new Map<string, AssetRef>();
-    for (const ref of [...libraryCandidates, ...userAssets]) {
-      const base = assetBaseId(ref.id);
-      if (!byBase.has(base)) byBase.set(base, ref);
-    }
-    const items = order.map(b => byBase.get(b)).filter((r): r is AssetRef => !!r).slice(0, 8);
+    const items = recentPickerItems(libraryCandidates, userAssets);
     if (!items.length) { recentsEl.hidden = true; recentsEl.innerHTML = ''; return; }
     recentsEl.hidden = false;
     recentsEl.innerHTML = sectionHtml(
@@ -1861,7 +1857,7 @@ async function render(
   function renderTools(q: string): void {
     if (!toolsPane) return;
     const list = q ? embedTools.filter(t => searchMatches(q, t.name, t.description, t.id)) : embedTools;
-    toolsPane.innerHTML = toolsPaneHtml(list, embedTools.length, !!collect);
+    toolsPane.innerHTML = toolsPaneHtml(list, embedTools.length, Boolean(collect && !collect.shelfMode));
   }
 
   // Take over the body with the tool-render card / a status message (back returns
@@ -2154,9 +2150,9 @@ async function render(
     const url = buildEmbedUrl({ toolId, format: 'svg', query: '' });
     if (!url) return;
     if (opts.editTool) {
-      const ref = await opts.editTool(url);
-      if (ref) close(ref);
-      return; // cancelled → stay on the Tools tab
+      const ref = await opts.editTool(url, 'insert');
+      if (ref) { if (collect?.shelfMode) collectToast(await collect.onAsset(ref)); else close(ref); }
+      return;
     }
     showTakeover(`<div class="asset-picker-loading">${t('Opening {name}…', { name: tool?.name ?? toolId })}</div>`);
     const desc = await host.compose._describeUrl(url).catch(() => null);
@@ -2915,13 +2911,13 @@ export async function storeUserUpload(
 ): Promise<AssetRef> {
   // A camera raw file (DNG, CR2, NEF, ARW, RAF, ORF, RW2...) is developed on the device and stored as an
   // ordinary picture. It is tried first: a DNG is TIFF-structured and would otherwise be taken for a deep TIFF.
-  const special = (await (await import('../lib/camera-raw-upload.ts')).tryStoreCameraRaw(host, file, f => storeUserUpload(host, f, { skipDupCheck: true }))) ?? await (await import('../lib/special-upload.ts')).tryStoreSpecialUpload(host, file);
-  if (special) return special;
+  const special = (await (await import('../lib/camera-raw-upload.ts')).tryStoreCameraRaw(host, file, f => storeUserUpload(host, f, { skipDupCheck: true, ...(o.sourceHint ? { sourceHint: o.sourceHint } : {}) }))) ?? await (await import('../lib/special-upload.ts')).tryStoreSpecialUpload(host, file);
+  if (special) return recordUploadedAsset(special, o.sourceHint);
   const precision = await (await import('../lib/deep-upload.ts')).preparePrecisionUpload(host,file,o.image);
-  if (precision.ref) return precision.ref;
+  if (precision.ref) return recordUploadedAsset(precision.ref, o.sourceHint);
   file = precision.file;
   const model = (await tryStoreModelUpload(host, file)) ?? (await tryStoreRadianceUpload(host, file));
-  if (model) return model;
+  if (model) return recordUploadedAsset(model, o.sourceHint);
   // A rondocode song (plan 301): `.rondo` (rondo-language text) or `.rondo.json`
   // (rondocode's project file, or the canonical form). It is CODE, read here and
   // never run: the bytes are normalised to the canonical `.rondo.json` first, so
@@ -3041,7 +3037,7 @@ export async function storeUserUpload(
         }),
         choices: [{ id: 'use', label: t('Use existing'), primary: true }, { id: 'both', label: t('Keep both') }],
       });
-      if (picked === 'use') return host.assets.get(dup.id);
+      if (picked === 'use') return recordUploadedAsset(await host.assets.get(dup.id), o.sourceHint);
       // 'both' or Escape -> the non-destructive path: a normal ingest.
     }
   }
@@ -3571,7 +3567,7 @@ export async function storeUserUpload(
   if (!o.batch) void maybeNudgeAssetMilestone(host);
 
   // Re-resolve via the public API so we get a proper AssetRef with object URL.
-  return host.assets.get(id);
+  return recordUploadedAsset(await host.assets.get(id), o.sourceHint);
 }
 
 /**

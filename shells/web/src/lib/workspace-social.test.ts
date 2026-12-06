@@ -27,6 +27,7 @@ import {
   type WorkspacePeer,
 } from './workspace-social.ts';
 import { renderWorkRefChips } from '../components/workspace-threads-panel.ts';
+import { createOrgThreadsAdapter } from '../org/workspace-threads.ts';
 import { agentClientConfigSnippet } from '../org/document-agent-config.ts';
 import { SOCKET_OPEN, type CollabSocket } from '../org/collab-protocol.ts';
 import {
@@ -481,6 +482,91 @@ describe('unified right-hand threads, anchor badges, offline fallback, and workR
       assert.equal(followedPeer, 'peer_live');
     } finally {
       unregister();
+    }
+  });
+
+  it('routes server thr_* project threads, DM writes, and batch thread-reads to matching Lolly Work endpoints while keeping lthr_* local', async () => {
+    const prevFetch = globalThis.fetch;
+    const calls: Array<{ method: string; url: string; body: Record<string, unknown> | null }> = [];
+    const serverProjectThread: CommentThread = {
+      id: 'thr_srv_proj1',
+      sessionId: 'ses_card_1',
+      projectId: 'proj_team',
+      subjectKind: 'project',
+      subjectId: 'proj_team',
+      anchor: { kind: 'general', channel: 'project' },
+      authorId: 'u_alice',
+      authorName: 'Alice',
+      revision: 1,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      messages: [{ id: 'msg_1', authorId: 'u_alice', authorName: 'Alice', body: 'Hello project', createdAt: nowIso }],
+    };
+    const serverDmThread: CommentThread = {
+      id: 'thr_srv_dm1',
+      sessionId: 'dm',
+      subjectKind: 'dm',
+      subjectId: 'u_bob',
+      anchor: { kind: 'general', channel: 'dm', targetUserId: 'u_bob' },
+      authorId: 'u_bob',
+      authorName: 'Bob',
+      revision: 2,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      messages: [{ id: 'msg_2', authorId: 'u_bob', authorName: 'Bob', body: 'Ready?', createdAt: nowIso }],
+    };
+
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : (input instanceof URL ? input.toString() : input.url);
+      const method = (init?.method ?? 'GET').toUpperCase();
+      const body = typeof init?.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : null;
+      calls.push({ method, url, body });
+      if (method === 'GET' && url.endsWith('/api/v1/me/threads')) {
+        return new Response(JSON.stringify({ threads: [serverDmThread] }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      if (method === 'GET' && url.endsWith('/api/v1/projects/proj_team/threads')) {
+        return new Response(JSON.stringify({ threads: [serverProjectThread] }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      if (method === 'GET' && url.endsWith('/api/v1/sessions/ses_card_1/comments')) {
+        return new Response(JSON.stringify({ threads: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      if (method === 'POST' && url.endsWith('/api/v1/me/threads')) {
+        return new Response(JSON.stringify({ thread: { ...serverDmThread, revision: 3 } }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      if (method === 'POST' && url.endsWith('/api/v1/projects/proj_team/threads/thr_srv_proj1')) {
+        return new Response(JSON.stringify({ thread: { ...serverProjectThread, revision: 2 } }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({ ok: true, count: 1 }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }) as typeof fetch;
+
+    try {
+      _setBaseForTests('https://lolly.ing');
+      const localCreated = await localThreadsAdapter.createThread({
+        anchor: { kind: 'general', channel: 'project' },
+        body: 'Offline draft note',
+      });
+      assert.match(localCreated.id, /^lthr_/);
+
+      const adapter = createOrgThreadsAdapter({
+        principal: () => 'u_self',
+        getPeers: () => [],
+      });
+      const listed = await adapter.listThreads({ projectId: 'proj_team', sessionId: 'ses_card_1' });
+      assert.ok(listed.some(t => t.id === 'thr_srv_proj1'));
+      assert.ok(listed.some(t => t.id === 'thr_srv_dm1'));
+
+      await adapter.replyThread(serverProjectThread, { body: 'Server project reply' });
+      assert.ok(calls.some(c => c.method === 'POST' && c.url.endsWith('/api/v1/projects/proj_team/threads/thr_srv_proj1')));
+
+      await adapter.replyThread(serverDmThread, { body: 'Server DM reply' });
+      assert.ok(calls.some(c => c.method === 'POST' && c.url.endsWith('/api/v1/me/threads') && c.body?.threadId === 'thr_srv_dm1'));
+
+      await adapter.markRead!(['thr_srv_proj1', 'thr_srv_dm1', localCreated.id]);
+      assert.ok(calls.some(c => c.method === 'POST' && c.url.endsWith('/api/v1/projects/proj_team/thread-reads') && Array.isArray(c.body?.threadIds) && (c.body.threadIds as string[]).includes('thr_srv_proj1')));
+      assert.ok(calls.some(c => c.method === 'POST' && c.url.endsWith('/api/v1/me/thread-reads') && Array.isArray(c.body?.threadIds) && (c.body.threadIds as string[]).includes('thr_srv_dm1')));
+    } finally {
+      _setBaseForTests('');
+      globalThis.fetch = prevFetch;
     }
   });
 });

@@ -12,6 +12,7 @@ import { t, tRaw } from '../../i18n.ts';
 import { DeliveryResult } from '../../lib/delivery-result.ts';
 import { chooseLocationDeliver, deliverFile } from '../../lib/deliver-file.ts';
 import { mountDownloadRecovery } from '../../lib/download-recovery.ts';
+import { mountSavedToAssetsLine, saveBlobToAssets } from '../../lib/return-to-shelf.ts';
 import { markSyncDirty } from '../../lib/sync-service.ts';
 import { navigateTo } from '../../nav.js';
 import { snapshotSession } from '../tool-session-snapshot.ts';
@@ -256,9 +257,28 @@ export async function deliverToBar(ta: ActionsCtx, blob: Blob, name: string, lab
   await result.retry();
 }
 
+/** Save a rendered tool output directly to Assets and mount the shared Design handoff line. */
+export async function saveExportToAssets(ta: ActionsCtx, blob: Blob, name: string): Promise<void> {
+  const { el, host } = ta;
+  ta.deliveryUnmount?.(); ta.deliveryUnmount = null;
+  ta.deliveryResult?.dispose(); ta.deliveryResult = null;
+  const surface = el?.querySelector<HTMLElement>('[data-export-delivery]');
+  try {
+    const ref = await saveBlobToAssets(host, blob, name);
+    if (surface) {
+      surface.hidden = false;
+      mountSavedToAssetsLine(surface, { ref, label: name });
+    }
+    exportCompleted(ta);
+  } catch (err) {
+    announce(err instanceof Error ? err.message : t('Could not save to Assets.'), { assertive: true });
+  }
+}
+
 export function savingOps(ta: ActionsCtx) {
   return {
     deliverToBar: bindOp(ta, deliverToBar),
+    saveExportToAssets: bindOp(ta, saveExportToAssets),
     exportCompleted: bindOp(ta, exportCompleted),
     saveBtnHtml: bindOp(ta, saveBtnHtml),
     sessionSnapshot: bindOp(ta, sessionSnapshot),

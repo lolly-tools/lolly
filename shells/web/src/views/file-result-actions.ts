@@ -3,13 +3,16 @@ import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { FileFactsV1 } from '@lolly-tools/core/file-v1';
 import { addFileResultToLibrary, canDesignWithFile, fileResultDesignSeed, type FileResultLibraryHost } from '../lib/file-result-library.ts';
 import { localFileOperations } from '../lib/file-operation-store.ts';
-import { t } from '../i18n.ts';
+import { mountSavedToAssetsLine } from '../lib/return-to-shelf.ts';
+import { t, tRaw } from '../i18n.ts';
 
 export function attachFileResultActions(root: HTMLElement, operationId: string, facts: FileFactsV1, host: HostV1, announce: (message: string) => void, original?: File): void {
   const group = document.createElement('details'); group.className = 'convert-reuse';
   group.innerHTML = `<summary>${t('Use this copy…')}</summary><div class="convert-actions"><button class="btn" data-result-library>${t('Add to library')}</button>${canDesignWithFile(facts) ? `<button class="btn" data-result-design>${t('Start a design with this copy')}</button>` : ''}<button class="btn" data-result-prepare>${t('Prepare for sharing')}</button><button class="btn" data-result-convert>${t('Convert this copy')}</button></div><p class="convert-retention">${t('Library copies keep these exact bytes. Starting a design adds the copy to your library; replacing that library asset later can change the design. Your original is not changed.')}</p>`;
   const compare = document.createElement('button'); compare.type = 'button'; compare.className = 'btn'; compare.dataset.resultCompare = ''; compare.textContent = t('Compare original and copy');
   group.querySelector('.convert-actions')!.append(compare);
+  const status = document.createElement('div'); status.className = 'convert-reuse-status'; status.hidden = true;
+  group.append(status);
   const use = async (button: HTMLButtonElement, action: 'library' | 'design' | 'convert' | 'prepare' | 'compare'): Promise<void> => {
     button.disabled = true;
     try {
@@ -36,7 +39,9 @@ export function attachFileResultActions(root: HTMLElement, operationId: string, 
         openFileInUtility('convert', file); return;
       }
       const ref = await addFileResultToLibrary(store, operationId, host as unknown as FileResultLibraryHost);
-      announce(t('Added to your library. The copy’s bytes are unchanged.'));
+      status.hidden = false;
+      mountSavedToAssetsLine(status, { ref, label: facts.name });
+      announce(tRaw('Saved {name} to Assets.', { name: facts.name }));
       if (action === 'design') {
         const [{ setPendingToolSeed }, { navigateTo }] = await Promise.all([import('../lib/drop-router.ts'), import('../nav.ts')]);
         if (!root.isConnected) return;
