@@ -23,13 +23,14 @@
 import { mkdir, readdir, readFile, rm, writeFile, rename, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import type { RetainedPackageStateV1 } from '@lolly-tools/core/outcome-v1';
 import type { RightsDecisionV1 } from '@lolly-tools/core/rights-v1';
 import type { SessionEmojiStamp } from '../../../engine/src/session-record.ts';
 
 // Deep relative imports, not the `@lolly/engine` barrel: the CLI bridge reaches this
 // module and the MCP function bundle follows every import from there.
 import { decodeFsToken, encodeFsToken } from '../../../engine/src/fs-token.ts';
-import { migrateSessionRecord, sessionVersionStamp, sessionRightsDecisions, sessionEmojiStamp, sessionPreviewRef } from '../../../engine/src/session-record.ts';
+import { migrateSessionRecord, sessionVersionStamp, sessionRightsDecisions, sessionEmojiStamp, sessionPreviewRef, sessionRetainedPackage } from '../../../engine/src/session-record.ts';
 import {
   mayHaveLostPicture, previewFileExt, previewLinkName, readPreviewLink, sessionWorkKey, withPreviewLink, type SessionPreviewRef,
 } from '../../../engine/src/session-preview.ts';
@@ -53,6 +54,7 @@ export interface SessionData {
 export interface SessionRecord {
   rightsDecisions?: RightsDecisionV1[];
   emoji?: SessionEmojiStamp;
+  retainedPackage?: RetainedPackageStateV1;
   slot: string;
   toolId?: string;
   toolVersion?: string;
@@ -202,6 +204,7 @@ export class SessionConflictError extends Error {
 export interface SessionWrite {
   emoji?: SessionEmojiStamp | null;
   rightsDecisions?: RightsDecisionV1[];
+  retainedPackage?: RetainedPackageStateV1 | null;
   /** Omit for unconditional writes; null requires a new slot. */
   expectedUpdatedAt?: string | null;
   slot: string;
@@ -246,6 +249,9 @@ export async function writeSessionRecord(stateDir: string, write: SessionWrite):
     createdAt: prior?.createdAt ?? now,
     emoji: write.emoji === undefined ? prior?.emoji : write.emoji ?? undefined,
     rightsDecisions: write.rightsDecisions ?? prior?.rightsDecisions,
+    ...(write.retainedPackage !== undefined
+      ? (write.retainedPackage ? { retainedPackage: write.retainedPackage } : {})
+      : prior?.retainedPackage ? { retainedPackage: prior.retainedPackage } : {}),
     ...sessionVersionStamp(),
   };
   const path = sessionFilePath(stateDir, write.slot);
@@ -280,10 +286,12 @@ function normalise(raw: ParsedRecord | null): SessionRecord | null {
   const data = raw.data && typeof raw.data === 'object' ? (raw.data as SessionData) : {};
   const rights = sessionRightsDecisions(raw);
   const emoji = sessionEmojiStamp(raw);
+  const retained = sessionRetainedPackage(raw);
   return {
     slot,
     ...(rights ? { rightsDecisions: rights } : {}),
     ...(emoji ? { emoji } : {}),
+    ...(retained ? { retainedPackage: retained } : {}),
     toolId: typeof raw.toolId === 'string' && raw.toolId ? raw.toolId : (typeof data.__toolId === 'string' ? data.__toolId : undefined),
     toolVersion: typeof raw.toolVersion === 'string' ? raw.toolVersion : undefined,
     label: typeof raw.label === 'string' && raw.label ? raw.label : (typeof data.__label === 'string' ? data.__label : undefined),

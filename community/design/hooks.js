@@ -721,7 +721,151 @@ function imgCss(b) {
 // Pure/string-only, mirroring textHtml, so the CLI produces the same markup - the
 // marker div is simply inert there (no browser enhancer). The url is esc()'d for
 // parity with the {{asset image}} Handlebars escaping it replaces.
-function mediaHtmlFor(b) {
+var CHART_FALLBACK_PALETTE = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b'];
+
+function parseChartsInput(raw) {
+  if (!raw) return {};
+  if (typeof raw === 'string') {
+    var trimmed = raw.trim();
+    if (!trimmed || trimmed.charAt(0) !== '{') return {};
+    try {
+      var parsed = JSON.parse(trimmed);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  return typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+}
+
+function chartHtmlFor(b, chartsMap) {
+  var w = Math.max(1, Math.round(num(b.w, 1)));
+  var h = Math.max(1, Math.round(num(b.h, 1)));
+  var cid = b.chartId == null ? '' : String(b.chartId).trim();
+  var entry = cid && chartsMap ? chartsMap[cid] : null;
+  var spec = entry && typeof entry === 'object' && entry.value && typeof entry.value === 'object' && !Array.isArray(entry.value)
+    ? entry.value
+    : entry && typeof entry === 'object' && !Array.isArray(entry)
+      ? entry
+      : null;
+  if (!spec) {
+    return '<svg class="lolly-box-chart lolly-box-chart-empty" width="' + w + '" height="' + h +
+      '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
+      '<rect x="0.75" y="0.75" width="' + Math.max(0, w - 1.5) + '" height="' + Math.max(0, h - 1.5) +
+      '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.45"/></svg>';
+  }
+  var theme = spec.theme && typeof spec.theme === 'object' ? spec.theme : {};
+  var colours = theme.colours && typeof theme.colours === 'object' ? theme.colours : {};
+  var acc = spec.accessibility && typeof spec.accessibility === 'object' ? spec.accessibility : {};
+  var ink = safeColor(colours.ink, '#0f172a');
+  var muted = safeColor(colours.muted, '#64748b');
+  var edge = safeColor(colours.edge, '#cbd5e1');
+  var palette = Array.isArray(colours.categorical) && colours.categorical.length
+    ? colours.categorical.map(function (c, idx) { return safeColor(c, CHART_FALLBACK_PALETTE[idx % CHART_FALLBACK_PALETTE.length]); })
+    : CHART_FALLBACK_PALETTE;
+  var title = typeof acc.title === 'string' && acc.title.trim() ? acc.title.trim() : (typeof spec.title === 'string' ? spec.title.trim() : '');
+  var rows = [];
+  if (Array.isArray(spec.datasets) && spec.datasets[0] && Array.isArray(spec.datasets[0].rows)) rows = spec.datasets[0].rows;
+  else if (spec.dataset && Array.isArray(spec.dataset.rows)) rows = spec.dataset.rows;
+  var series = Array.isArray(spec.series) && spec.series.length ? spec.series[0] : null;
+  var mark = String((series && series.mark) || spec.mark || 'bar');
+  var xField = '';
+  var yField = '';
+  if (series && series.channels) {
+    if (series.channels.x && series.channels.x.field) xField = String(series.channels.x.field);
+    else if (series.channels.label && series.channels.label.field) xField = String(series.channels.label.field);
+    if (series.channels.y && series.channels.y.field) yField = String(series.channels.y.field);
+    else if (series.channels.size && series.channels.size.field) yField = String(series.channels.size.field);
+  } else if (spec.encoding && typeof spec.encoding === 'object') {
+    xField = spec.encoding.x && spec.encoding.x.field ? String(spec.encoding.x.field) : '';
+    yField = spec.encoding.y && spec.encoding.y.field ? String(spec.encoding.y.field) : '';
+  }
+  var pts = [];
+  for (var ri = 0; ri < rows.length; ri++) {
+    var row = rows[ri];
+    if (!row || typeof row !== 'object') continue;
+    var keys = Object.keys(row);
+    var cat = xField ? row[xField] : (keys[0] ? row[keys[0]] : ri + 1);
+    var val = Number(yField ? row[yField] : (keys[1] ? row[keys[1]] : 0));
+    pts.push({ label: String(cat == null ? ri + 1 : cat), value: isFinite(val) ? val : 0 });
+  }
+  var pad = Math.max(8, Math.min(24, Math.round(Math.min(w, h) * 0.05)));
+  var headH = title ? 24 : 0;
+  var plotX = pad + 28;
+  var plotY = pad + headH + 4;
+  var plotW = Math.max(12, w - pad * 2 - 32);
+  var plotH = Math.max(12, h - pad * 2 - headH - 22);
+  var plotBottom = plotY + plotH;
+  var svg = [];
+  if (title) {
+    svg.push('<text x="' + pad + '" y="' + (pad + 14) + '" fill="' + esc(ink) + '" font-family="sans-serif" font-size="14" font-weight="700">' + esc(title) + '</text>');
+  }
+  if (mark === 'arc') {
+    var total = 0;
+    for (var ti = 0; ti < pts.length; ti++) if (pts[ti].value > 0) total += pts[ti].value;
+    var cx = w / 2, cy = plotY + plotH / 2, rOut = Math.max(6, Math.min(plotW, plotH) * 0.44);
+    var a0 = -Math.PI / 2;
+    for (var ai = 0; ai < pts.length && total > 0; ai++) {
+      if (!(pts[ai].value > 0)) continue;
+      var sweep = Math.min(Math.PI * 2 - 0.001, (pts[ai].value / total) * Math.PI * 2);
+      var a1 = a0 + sweep;
+      var ox0 = f2(cx + rOut * Math.cos(a0)), oy0 = f2(cy + rOut * Math.sin(a0));
+      var ox1 = f2(cx + rOut * Math.cos(a1)), oy1 = f2(cy + rOut * Math.sin(a1));
+      var lg = sweep > Math.PI ? 1 : 0;
+      svg.push('<path d="M' + f2(cx) + ' ' + f2(cy) + 'L' + ox0 + ' ' + oy0 + 'A' + f2(rOut) + ' ' + f2(rOut) + ' 0 ' + lg + ' 1 ' + ox1 + ' ' + oy1 + 'Z" fill="' + esc(palette[ai % palette.length]) + '" stroke="#ffffff" stroke-width="1"/>');
+      a0 = a1;
+    }
+  } else {
+    var maxV = 1;
+    for (var mi = 0; mi < pts.length; mi++) if (pts[mi].value > maxV) maxV = pts[mi].value;
+    for (var gi = 0; gi <= 4; gi++) {
+      var gy = f2(plotBottom - (gi / 4) * plotH);
+      svg.push('<path d="M' + f2(plotX) + ' ' + gy + 'L' + f2(plotX + plotW) + ' ' + gy + '" fill="none" stroke="' + esc(edge) + '" stroke-width="1" stroke-opacity="0.65"/>');
+    }
+    svg.push('<path d="M' + f2(plotX) + ' ' + f2(plotY) + 'L' + f2(plotX) + ' ' + f2(plotBottom) + 'L' + f2(plotX + plotW) + ' ' + f2(plotBottom) + '" fill="none" stroke="' + esc(muted) + '" stroke-width="1.25"/>');
+    var nPts = Math.max(1, pts.length);
+    var step = plotW / nPts;
+    if (mark === 'line' || mark === 'area') {
+      var coords = [];
+      for (var li = 0; li < pts.length; li++) {
+        var lx = pts.length === 1 ? plotX + plotW / 2 : plotX + (li / (pts.length - 1)) * plotW;
+        var ly = plotBottom - (Math.max(0, pts[li].value) / maxV) * plotH;
+        coords.push({ x: lx, y: ly });
+      }
+      if (coords.length >= 2) {
+        if (mark === 'area') {
+          var ad = 'M' + f2(coords[0].x) + ' ' + f2(plotBottom);
+          for (var ari = 0; ari < coords.length; ari++) ad += 'L' + f2(coords[ari].x) + ' ' + f2(coords[ari].y);
+          ad += 'L' + f2(coords[coords.length - 1].x) + ' ' + f2(plotBottom) + 'Z';
+          svg.push('<path d="' + ad + '" fill="' + esc(palette[0]) + '" fill-opacity="0.22"/>');
+        }
+        var ld = '';
+        for (var lpi = 0; lpi < coords.length; lpi++) ld += (lpi === 0 ? 'M' : 'L') + f2(coords[lpi].x) + ' ' + f2(coords[lpi].y);
+        svg.push('<path d="' + ld + '" fill="none" stroke="' + esc(palette[0]) + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>');
+      }
+    } else if (mark === 'point') {
+      for (var pi = 0; pi < pts.length; pi++) {
+        var px = f2(plotX + (pi + 0.5) * step);
+        var py = f2(plotBottom - (Math.max(0, pts[pi].value) / maxV) * plotH);
+        svg.push('<circle cx="' + px + '" cy="' + py + '" r="4" fill="' + esc(palette[0]) + '"/>');
+      }
+    } else {
+      var bw = Math.max(2, step * 0.68);
+      for (var bi = 0; bi < pts.length; bi++) {
+        var bx = plotX + bi * step + (step - bw) / 2;
+        var bh = Math.max(1, (Math.max(0, pts[bi].value) / maxV) * plotH);
+        var by = plotBottom - bh;
+        svg.push('<path d="M' + f2(bx) + ' ' + f2(by) + 'H' + f2(bx + bw) + 'V' + f2(plotBottom) + 'H' + f2(bx) + 'Z" fill="' + esc(palette[0]) + '"/>');
+      }
+    }
+  }
+  return '<svg class="lolly-box-chart" data-chart-id="' + esc(cid) + '" width="' + w + '" height="' + h +
+    '" viewBox="0 0 ' + w + ' ' + h + '" style="position:absolute;inset:0;display:block;pointer-events:none;"><g class="lolly-chart-fragment">' +
+    svg.join('') + '</g></svg>';
+}
+
+function mediaHtmlFor(b, chartsMap) {
+  if (b && String(b.kind) === 'chart') return chartHtmlFor(b, chartsMap);
   // A live webcam is a visual layer. Saved documents carry only its captured poster;
   // the shell owns the stream and starts it only after a person's explicit action.
   if (b && String(b.kind) === 'webcam') {
@@ -4053,9 +4197,10 @@ function computePlaced(model, composed, report, view) {
   var textHtml = boxes.map(function (b) { return composed && composed[b.id] ? composed[b.id].svg : isBareBox(b) ? '' : textHtmlFor(b); });
   // The under-copy of gradient words rides with the media, which the template writes
   // before the text block: so the copy is painted first and the filled words over the copy.
+  var chartsMap = parseChartsInput(inp.charts);
   var mediaHtml = boxes.map(function (b, i) {
     var under = isBareBox(b) || (composed && composed[b.id]) ? '' : textUnderHtml(b || {}, textGradCssFor(b || {}), shadows[i].textDrop || '');
-    return mediaHtmlFor(b || {}) + under;
+    return mediaHtmlFor(b || {}, chartsMap) + under;
   });
   var pathHtml = boxes.map(function (b) { return pathHtmlFor(b || {}); });
   // Which boxes opted into shrink-to-fit ("1" marks a fit root for the template's fit

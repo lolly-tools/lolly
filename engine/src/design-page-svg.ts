@@ -152,10 +152,29 @@ export interface DesignPageDrawing {
  * with no frame, is refused. Timed rows are drawn as they stand at `opts.at`, 0 when
  * absent, against the whole document's sequence (`DesignDrawCompileOpts.at`).
  */
+function readChartsMap(raw: unknown): Readonly<Record<string, unknown>> | undefined {
+  if (!raw) return undefined;
+  if (typeof raw === 'string' && raw.trim().startsWith('{')) {
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  if (typeof raw === 'object' && !Array.isArray(raw)) {
+    return raw as Record<string, unknown>;
+  }
+  return undefined;
+}
+
 export async function designPageDrawing(values: Record<string, unknown>, frameId: string | undefined, host: DesignPageSvgHost, opts: { dpi?: number; at?: number | null } = {}): Promise<DesignPageDrawing> {
   const frames = designFrames(values);
   const frame = frameId === undefined ? frames[0] : frames.find((f) => f.id === frameId);
   if (!frame) throw new Error(frameId === undefined ? 'This document has no frame to export as a page.' : `There is no visible frame "${frameId}" in this document.`);
+  const charts = readChartsMap(values.charts);
   const page = compileDesignDraw(frame.rows as never, { width: frame.width, height: frame.height }, {
     effects: true, colors: 'resolved',
     // The still's instant (0 when the export names none), against the whole document's sequence.
@@ -163,6 +182,7 @@ export async function designPageDrawing(values: Record<string, unknown>, frameId
     ...(Array.isArray(values.boxes) ? { timeline: values.boxes as never } : {}),
     ...(host.resolveColor ? { resolveColor: host.resolveColor } : {}),
     ...(host.fonts ? { fonts: host.fonts } : {}),
+    ...(charts ? { charts } : {}),
   });
   if (Array.isArray(values.boxes) && !page.findings.some(finding => finding.feature === 'group-compositing')) {
     const group = values.boxes.find(row => row && typeof row === 'object' && row.kind === 'group');
@@ -242,3 +262,5 @@ export async function designPagesPdf(values: Record<string, unknown>, frameIds: 
   if (findings.length) return { pdf: null, findings };
   return { pdf: designDrawPdf(pages, opts.info ?? {}, opts.textReport), findings };
 }
+
+export { designPagesPdf as drawDesignPagesPdf };

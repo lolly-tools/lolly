@@ -27,6 +27,7 @@ export const DESIGN_LAYER_KINDS = [
   'web',
   'webcam',
   'group',
+  'chart',
 ] as const;
 
 export type DesignLayerKindV1 = (typeof DESIGN_LAYER_KINDS)[number];
@@ -64,6 +65,8 @@ export interface DesignLayerInspectionV1 {
   scene?: string;
   /** A `web` layer's link, as it was given (plan 288). Absent when empty. */
   web?: string;
+  /** A `chart` layer's scalar payload pointer into `charts` (plan 276 R14). Absent when empty. */
+  chartId?: string;
   timing?: DesignTimingV1;
 }
 
@@ -91,6 +94,8 @@ export type DesignFindingIdV1 =
   | 'design.image.empty'
   | 'design.web.empty'
   | 'design.web.no-poster'
+  | 'design.chart.missing'
+  | 'design.layer.ownership-cycle'
   | 'design.artboard.unnamed'
   | 'design.artboard.empty'
   | 'design.artboard.print-pixels'
@@ -140,6 +145,8 @@ export interface InspectDesignV1Options {
   width?: number;
   /** Used only when the document has no artboards. */
   height?: number;
+  /** Optional typed chart payload map keyed by `chartId` (`R14`). */
+  charts?: Readonly<Record<string, unknown>>;
 }
 
 type Row = Record<string, unknown>;
@@ -306,6 +313,7 @@ export function inspectDesignV1(
       // the query rather than in `image` (engine/src/design-scene.ts reads them out).
       ...(kind === '3d' && text(row.scene) ? { scene: text(row.scene) } : {}),
       ...(kind === 'web' && text(row.web).trim() ? { web: text(row.web).trim() } : {}),
+      ...(kind === 'chart' && text(row.chartId).trim() ? { chartId: text(row.chartId).trim() } : {}),
       ...(timed
         ? {
             timing: {
@@ -366,7 +374,51 @@ export function inspectDesignV1(
     } else if (kind === 'web' && !assetId(row.image)) {
       finding(findings, 'design.web.no-poster', 'info', `${path}/image`, 'Web page layer has no poster; exports show a card naming the site.', id ? { layerId: id } : {});
     }
+    if (kind === 'chart') {
+      const cid = text(row.chartId).trim();
+      if (!cid || (opts.charts && !(cid in opts.charts))) {
+        finding(
+          findings,
+          'design.chart.missing',
+          'error',
+          `${path}/chartId`,
+          cid ? `Chart layer references missing payload "${cid}".` : 'Chart layer has no chartId payload reference.',
+          id ? { layerId: id } : {}
+        );
+      }
+    }
   });
+
+  // Detect ownership cycles across layoutOwner / group / frame (C2).
+  const reportedCycleKeys = new Set<string>();
+  for (const layer of layers) {
+    if (!layer.id) continue;
+    const visited = new Set<string>([layer.id]);
+    let cur = rows.get(layer.id);
+    let hops = 0;
+    while (cur && hops < 128) {
+      hops++;
+      const nextOwner = text(cur.layoutOwner).trim() || text(cur.group).trim() || text(cur.frame).trim();
+      if (!nextOwner) break;
+      if (visited.has(nextOwner)) {
+        const key = [...visited].sort().join('->');
+        if (!reportedCycleKeys.has(key)) {
+          reportedCycleKeys.add(key);
+          finding(
+            findings,
+            'design.layer.ownership-cycle',
+            'error',
+            `/boxes/${layer.index}`,
+            `Ownership cycle detected across layers: ${[...visited].sort().join(', ')}.`,
+            { layerId: layer.id }
+          );
+        }
+        break;
+      }
+      visited.add(nextOwner);
+      cur = rows.get(nextOwner);
+    }
+  }
 
   const artboardLayers = layers.filter((layer) => layer.kind === 'frame');
   const artboardIds = new Set(artboardLayers.map((layer) => layer.id).filter(Boolean));

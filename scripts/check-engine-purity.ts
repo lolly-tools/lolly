@@ -106,6 +106,16 @@ const ALLOWED_PACKAGES = new Set([
   // Campaign BOM and Release Packet contracts (plan 396): wire shapes, validators and static schema.
   '@lolly-tools/core/campaign-bom-v1',
   '@lolly-tools/core/schema/campaign-bom-v1.schema.json',
+  // Document model contracts (plan 276): outcomes, findings, component definitions, dependency graphs and chart/feature specs.
+  '@lolly-tools/core/outcome-v1',
+  '@lolly-tools/core/schema/outcome-v1.schema.json',
+  '@lolly-tools/core/component-definition-v1',
+  '@lolly-tools/core/schema/component-definition-v1.schema.json',
+  '@lolly-tools/core/chart-v1',
+  '@lolly-tools/core/lolly-features',
+  '@lolly-tools/core/file-v1',
+  '@lolly-tools/core/unpack-report-v1',
+  '@lolly-tools/core/rebrand-v1',
   // engine/src/validate.ts - the asset-open intent record and its pure validator.
   '@lolly-tools/core/asset-open-v1',
   // engine/src/validate.ts and runtime.ts - the rendition field's actions and reference check.

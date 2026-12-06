@@ -37,23 +37,22 @@ The reason is in the writer. `buildLollyFile` in `shells/web/src/lib/lolly-pack.
 
 Preserving unknown fields at parse time is not a round trip (C7). `LollyFileContents.files` hands the caller every parsed part, while the builder takes typed input and rebuilds the manifest from it (`shells/web/src/lib/lolly-pack.ts`). Nothing joins the read to the next write.
 
-A retained package state must join them (C7). It is a proposal in this wave. The [proof cases](proof-cases.html) carry its evidence as the preservation round trip: import a future optional extension, save, restart, make an unrelated permitted edit, export and compare the opaque bytes.
+A retained package state joins them in Lolly 1.2.5 (Steps 3 and 4, R10, R11, C7). `RetainedPackageStateV1`, `RetainedPartEntryV1`, `LOLLY_MANIFEST_ENVELOPE_KEYS` and `validateRetainedPackageStateV1` live in `packages/core/src/outcome-v1.ts` (`packages/core/schema/outcome-v1.schema.json`), verified in `tests/conformance/document-model-proof-cases.test.ts` (case 21) and wired through `shells/web/src/lib/lolly-pack.ts` and `packages/node-shell/src/lolly-file.ts`: import a future optional extension, save, restart, make an unrelated permitted edit, export and compare the opaque bytes.
 
 - The retained state must survive import, local persistence, restart, edit and save (C7).
-- It must record which parts are known and which are opaque (C7).
+- It must record which parts belong to an `extension` and which are `opaque` (C7).
 - It must record who owns each part, so two readers cannot both claim one path (C7).
-- Two owners must never hold one path (C7). A second claim on a path must be refused when the package is read, and both claimants must be recorded in the retained state rather than one silently winning. The tool inventory already refuses a repeated declared path, and the renovation reader refuses a part at a path the writer would not have used (`shells/web/src/lib/lolly-pack.ts`, `readLollyFile` and `renovationShapeProblem`).
-- It must state what the integrity map covers for this package (C7).
+- Two owners must never hold one path (C7). A second claim on a path must be refused when the package is read, and collisions must be recorded in the retained state rather than one silently winning (`shells/web/src/lib/lolly-pack.ts`, `readLollyFile` and `renovationShapeProblem`).
+- Every retained part entry requires a relative path free of traversal segments and a `sha256-` SRI digest covered by the integrity map, while `LOLLY_MANIFEST_ENVELOPE_KEYS` are stripped from `manifestExtras` so recomputed envelope keys can never be overwritten on save (C7).
 - It must state when an unreferenced opaque part is collected (C7).
 
-draft shape
-
 ```text
-    RetainedPackageStateV1
-      parts[]         { path, owner: reader | extension | opaque, integrity, seenAtRevision }
-      manifestExtras  the manifest members this reader did not interpret, kept verbatim
-      collisions[]    { path, claimant, resolution } for a path claimed twice
-      released[]      { path, revision } for each opaque part collected, and when
+    RetainedPackageStateV1 (packages/core/src/outcome-v1.ts)
+      version         1
+      manifestExtras  manifest members outside LOLLY_MANIFEST_ENVELOPE_KEYS, kept verbatim
+      parts[]         { path, owner: extension | opaque, integrity, seenAtRevision, inlineBase64?, storedRef? }
+      collisions?[]   { path, resolution: refused | superseded-by-reader }
+      released?[]     { path, reason, atRevision } for each opaque part collected
 ```
 
 An opaque part may be collected only when no retained record references it and the release is recorded (C7). A host must never treat its own inability to read a part as grounds for collecting it (R10). [Capabilities, trust and extensions](extensions.html) states what else a host owes an extension it lacks.
@@ -122,14 +121,18 @@ A preservation-capable reader and writer must ship before any new part is emitte
 
 The test is what an older reader would do with the file, not what it would miss.
 
-| Part | Gate today | Why |
+| Part or feature | Gate | Why |
 |---|---|---|
-| `design-system.json`, `templates.json`, `CREDITS.txt` | Additive at reader 1 | A reader that predates the part never looks for it, and the file still opens as the session in `session.json` |
+| `design-system.json`, `templates.json`, `CREDITS.txt` | Additive at reader 1 | A reader that predates the part never looks for that entry, and the file still opens as the session in `session.json` |
 | `tool/*` bundle | `minReader: 2` | A file of the tool kind carries no `session.json`, so an earlier reader has no document to open |
 | `sessions/<key>.json` project tree | `minReader: 3` | An earlier reader would open the first session and drop the rest |
 | `renovation/*.json` | `minReader: 4` | A renovation-only file carries no `session.json`, so an earlier reader opens an empty document under the renovation's tool id and silently drops the project |
+| Auto-layout (`flex`, `grid`, `lockup`) | `LOLLY_LAYOUT_MIN_READER` (`6`) | Earlier readers cannot evaluate container layout constraints (`packages/core/src/lolly-features.ts`) |
+| Group hierarchy and pages | `LOLLY_HIERARCHY_MIN_READER` (`7`) | Earlier readers ignore `group` and `pageId` ownership (`packages/core/src/lolly-features.ts`) |
+| Group opacity, blend and sizing | `LOLLY_GROUP_FEATURES_MIN_READER` (`8`) | Earlier readers drop group-level compositing and sizing (`packages/core/src/lolly-features.ts`) |
+| Lolly Design `chart` layer (`kind: 'chart'`, `chartId`, `charts`) | `LOLLY_CHART_LAYER_MIN_READER` (`9`) | Added in Lolly 1.2.5 after Step 4 package preservation; earlier readers lack `ChartSpecV1` layer lowering (`packages/core/src/lolly-features.ts`, R11, R14) |
 
-Each gate is in `shells/web/src/lib/lolly-pack.ts`. A gate must fail closed on a missing field, because an absent number is not a pass (C7, R11). One of the four does this today: the renovation check rejects a manifest whose `minReader` is absent as well as one whose value is too low. The project and tool checks compare with `<` against a possibly absent field, where `undefined < 3` is false, so a manifest with the field deleted passes them. That is the work the rule names, not a description of the file.
+Container and feature gates run across `packages/core/src/lolly-features.ts`, `shells/web/src/lib/lolly-pack.ts` and `packages/node-shell/src/lolly-file.ts`. A gate must fail closed on a missing, non-integer or unsupported `minReader` value, because an absent number is not a pass (C7, R11). Lolly 1.2.5 enforces fail-closed `minReader` validation across session, tool, project and renovation readers alike, closing the earlier `undefined < 3` comparison gap (`shells/web/src/lib/lolly-pack.ts`, `packages/node-shell/src/lolly-file.ts`).
 
 ## Stable ids, revisions and digests
 
@@ -143,7 +146,7 @@ Inside a container an asset row is either an `asset` that carries bytes at a pat
 
 A semantic diff must run over the authored rows with stable-id alignment, and it must define its input and result semantics (R1). It must never take identity from a lowered render (R1, `engine/src/document-api.ts`).
 
-`diffDocuments` in `engine/src/document-api.ts` compares boxes today by matching `id=` attributes with a regular expression over the hydrated markup. That markup is produced after the runtime has run, so a lowered graph is acting as a second source of authored content (F10). The source rule forbids it (R1), and [records and identity](records.html) points the replacement at this chapter.
+Before Lolly 1.2.5, `diffDocuments` in `engine/src/document-api.ts` compared boxes only by matching `id=` attributes with a regular expression over the hydrated markup, turning a lowered graph into a second source of authored content (F10). Lolly 1.2.5 (Step 4) moves semantic diff onto the authored blocks rows and expanded URL state while keeping the compiled diff path explicitly marked for template tools with no row source (R1, `engine/src/document-api.ts`).
 
 The alignment already exists. `compareStructure` with `arrayAlignment: 'id'` in `engine/src/compare-structure.ts` aligns two arrays of rows by `id` and keeps the longest common order, so inserting one row reports one insertion rather than moving every row after it. `compareSources` reports that alignment as `stable-id` (`engine/src/compare.ts`).
 
@@ -151,7 +154,7 @@ Three rules follow.
 
 - A comparison that ran past its budget or was cut short must never read as equal. `compareSources` returns `undetermined` when the result is partial (`engine/src/compare.ts`), and the diff path must keep that answer distinct from equality (C8).
 - The compiled path must stay available for template tools and for compiled documents with no source rows, and it must be named as compiled (R1, `engine/src/document-api.ts`). `compileDocument` builds its values after the runtime has run, so repointing a diff at those values does not by itself produce an authored snapshot (`engine/src/document-api.ts`).
-- URL state must be decoded through the manifest before comparison, including the compact `z` token, and must never be compared byte for byte (R1, `engine/src/url-mode.ts`). Today the string path of `diffDocuments` compares raw query parameters. `z` is raw DEFLATE over the whole readable query, expanded by `expandQuery` at the load boundary (`engine/src/url-pack.ts`, `engine/src/url-mode.ts`), so one field edit changes the entire token and a byte comparison reports the whole document as changed.
+- URL state must be decoded through the manifest before comparison, including the compact `z` token, and must never be compared byte for byte (R1, `engine/src/url-mode.ts`). `z` is raw DEFLATE over the whole readable query, expanded by `expandQuery` at the load boundary (`engine/src/url-pack.ts`, `engine/src/url-mode.ts`), so one field edit changes the entire token and a byte comparison would report the whole document as changed; the Lolly 1.2.5 source-aware path in `engine/src/document-api.ts` expands URL state through the manifest before comparing rows.
 
 The input and the result are stated here. The input is the instance's authored rows. Each blocks input's row list is taken after URL state has been expanded through the manifest, with every typed payload record resolved by its id. A compiled document is never the input. The result is given per blocks input: the added, removed and changed row ids under `arrayAlignment: 'id'`, a separate reorder set for a row whose order key alone moved, a per-field change list for a changed row and one atomic change for a payload record. The whole comparison also carries one answer, drawn from `identical-bytes`, `equivalent-content`, `different` and `undetermined` (`engine/src/compare.ts`).
 
@@ -179,16 +182,16 @@ The document model version and the suite versions must be recorded in the same p
 
 Plan section 13 lists the contracts a migration has to account for. Each row is a concern to answer, not a change already made.
 
-| Existing contract | Migration concern |
+| Existing contract | Migration concern and 1.2.5 state |
 |---|---|
 | `tool.json`, templates and hook lifecycles | Map typed inputs and operations; protocol contracts over the existing hooks; no promise of arbitrary row editing for template tools |
-| Design-generated tools | Reuse the compiler, the rules, strict execution and immutable revisions; `DesignToolDraftV1` becomes the component v0 |
-| Saved Lolly Design `boxes` and its SDK read model | The read model stays a read model; the source adapter is the row list itself |
-| `ChartSpecV1` | Preserved through nesting and lowering, as the `chart` layer kind |
-| `compileDocument` and `CompiledDocument` | Kept as the transient compile result; the diff repointed at the source rows |
-| `.lolly` session, tool, project and renovation payloads | Identity, inventory, integrity and reader gates preserved; the parts pattern for extensions |
-| Rebrand stages and run records | Source, plan, compiled output, review and partial execution stay distinct records; their outcome vocabulary merges into one |
-| Shell routes that act as tools | Unpack, Prepare, Batch, Verify and the Rebrand review get operation adapters (R13) |
+| Design-generated tools | `ComponentDefinitionV1` generalises `DesignToolDraftV1` in `packages/core/src/component-definition-v1.ts`; reuses the compiler, rules, strict execution and immutable revisions |
+| Saved Lolly Design `boxes` and its SDK read model | `packages/core/src/design-v1.ts` stays a read model; `PatchEnvelopeV1`, `TypedPayloadRecordV1` and `validateMergedHierarchy` live in `packages/core/src/outcome-v1.ts` |
+| `ChartSpecV1` | Preserved through nesting and pure lowering as the `chart` layer kind, gated at `LOLLY_CHART_LAYER_MIN_READER` (`9`) in `packages/core/src/lolly-features.ts` |
+| `compileDocument` and `CompiledDocument` | Kept as the transient compile result; `diffDocuments` in `engine/src/document-api.ts` runs source-aware row and decoded-URL diffing alongside the compiled fallback |
+| `.lolly` session, tool, project and renovation payloads | `RetainedPackageStateV1`, retained-part preservation and fail-closed `minReader` gates wired across `shells/web/src/lib/lolly-pack.ts` and `packages/node-shell/src/lolly-file.ts` |
+| Rebrand stages and run records | Source, plan, compiled output, review and partial execution stay distinct records; `OutcomeV1` and `FindingV1` in `packages/core/src/outcome-v1.ts` unify their outcome vocabulary |
+| Shell routes and campaign production | Unpack, Prepare, Batch, Verify and the Rebrand review expose typed `OutcomeV1` operation adapters (R13); `CampaignBomV1` and `ReleasePacketV1` live in `packages/core/src/campaign-bom-v1.ts` and `engine/src/campaign-bom.ts` |
 | `packages/core/src/extension-v1.ts` | The chrome slot contract. Its namespace and channel model are reused for document extensions; its runtime is not |
 
 The outcome vocabulary those run records merge into is in [operations and outcomes](operations.html). The five route adapters are in the same chapter.
@@ -222,6 +225,14 @@ In this repository:
 - `schemas/tool.schema.json`
 - `community/design/tool.json`
 - `docs/glossary.md`
+- `packages/core/src/outcome-v1.ts`
+- `packages/core/schema/outcome-v1.schema.json`
+- `packages/core/src/component-definition-v1.ts`
+- `packages/core/src/lolly-features.ts`
+- `packages/core/src/design-v1.ts`
+- `packages/core/src/campaign-bom-v1.ts`
+- `engine/src/campaign-bom.ts`
+- `tests/conformance/document-model-proof-cases.test.ts`
 
 In Lolly Work, which is a separate repository and not part of this tree:
 

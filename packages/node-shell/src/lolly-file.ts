@@ -20,7 +20,15 @@
  */
 
 import { createHash } from 'node:crypto';
-import { assetDependency, gunzip, gzip, readZip } from '@lolly/engine';
+import { strToU8, zipSync } from 'fflate';
+import { assetDependency, ENGINE_VERSION, gunzip, gzip, readZip } from '@lolly/engine';
+import {
+  LOLLY_MANIFEST_ENVELOPE_KEYS,
+  RETAINED_PACKAGE_VERSION,
+  validateRetainedPackageStateV1,
+  type RetainedPackageStateV1,
+  type RetainedPartEntryV1,
+} from '../../core/src/outcome-v1.ts';
 import { lollyFeatureReader } from '../../core/src/lolly-features.ts';
 
 /** One font face the session's render depended on, by identity. Mirrors `LollyFontEntry`
@@ -70,15 +78,20 @@ export interface LollyFileContents {
   session: Record<string, unknown>;
   /** Every unzipped part, keyed by zip path. */
   files: Map<string, Uint8Array>;
+  /** Unknown manifest keys and unrecognised zip parts preserved for lossless re-save. */
+  retainedPackage?: RetainedPackageStateV1;
 }
 
 /** The format tag and reader gate, kept identical to lolly-pack.ts's constants. */
-const LOLLY_FILE_FORMAT = 'lolly-share';
-const LOLLY_READER_VERSION = 8;
+export const LOLLY_FILE_FORMAT = 'lolly-share';
+export const LOLLY_MIN_READER = 1;
+export const LOLLY_TOOL_MIN_READER = 2;
+export const LOLLY_PROJECT_MIN_READER = 3;
+export const LOLLY_READER_VERSION = 9;
 /** The gate a file carrying a renovation project asks for. The session reader above
  *  stays at 2 and refuses a renovation by name; `readRenovationLollyFile` is the one
  *  that understands the part, so it is the one that admits to reader 4. */
-const LOLLY_RENOVATION_MIN_READER = 4;
+export const LOLLY_RENOVATION_MIN_READER = 4;
 const RENOVATION_PROJECT_PART = 'renovation/project.json';
 const RENOVATION_PART_KINDS = ['sourceDeck', 'census', 'plan', 'compiled'] as const;
 type RenovationPartKind = (typeof RENOVATION_PART_KINDS)[number];
@@ -105,15 +118,110 @@ function openLolly(bytes: Uint8Array): { files: Map<string, Uint8Array>; manifes
   return { files, manifest };
 }
 
+const WRITER_MANIFEST_KEYS: ReadonlySet<string> = new Set([
+  ...LOLLY_MANIFEST_ENVELOPE_KEYS,
+  'creator',
+  'thumb',
+  'bundledTool',
+  'portability',
+  '__proto__',
+  'constructor',
+  'prototype',
+]);
+
+function isValidMinReader(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1;
+}
+
+function attachRetainedPackage(target: Record<string, unknown>, retained: RetainedPackageStateV1 | undefined): void {
+  if (!retained) return;
+  Object.defineProperty(target, 'retainedPackage', {
+    value: retained,
+    enumerable: false,
+    configurable: true,
+    writable: true,
+  });
+}
+
+function readAttachedRetainedPackage(target: unknown): RetainedPackageStateV1 | undefined {
+  if (!target || typeof target !== 'object' || Array.isArray(target)) return undefined;
+  const raw = (target as { retainedPackage?: unknown }).retainedPackage;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  return validateRetainedPackageStateV1(raw);
+}
+
+function captureRetainedPackage(
+  manifest: LollyFileManifest,
+  files: Map<string, Uint8Array>,
+): RetainedPackageStateV1 | undefined {
+  const manifestExtras: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(manifest as unknown as Record<string, unknown>)) {
+    if (!WRITER_MANIFEST_KEYS.has(k)) {
+      manifestExtras[k] = structuredClone(v);
+    }
+  }
+  const knownPaths = new Set<string>([
+    'manifest.json',
+    'lolly.txt',
+    'README.txt',
+    'session.json',
+    'design-system.json',
+    'templates.json',
+    'CREDITS.txt',
+    'portability.json',
+    RENOVATION_PROJECT_PART,
+    ...RENOVATION_PART_KINDS.map((k) => `renovation/${k}.json`),
+  ]);
+  for (const a of manifest.assets ?? []) {
+    if (typeof a?.path === 'string' && a.path) knownPaths.add(a.path);
+  }
+  for (const f of manifest.bundledTool?.files ?? []) {
+    if (typeof f?.path === 'string' && f.path) knownPaths.add(f.path);
+  }
+  for (const s of (manifest.project?.sessions ?? []) as Array<{ path?: unknown; thumb?: unknown }>) {
+    if (typeof s?.path === 'string' && s.path) knownPaths.add(s.path);
+    if (typeof s?.thumb === 'string' && s.thumb) knownPaths.add(s.thumb);
+  }
+
+  const parts: RetainedPartEntryV1[] = [];
+  for (const path of [...files.keys()].sort()) {
+    if (knownPaths.has(path)) continue;
+    const raw = files.get(path)!;
+    const owner: 'extension' | 'opaque' = /^extensions\/[^/]+\/.+/.test(path) ? 'extension' : 'opaque';
+    const vouched = manifest.integrity?.[path];
+    const integrity = typeof vouched === 'string' && vouched.startsWith('sha256-') ? vouched : sriSha256(raw);
+    parts.push({
+      path,
+      owner,
+      integrity,
+      seenAtRevision: 1,
+      inlineBase64: Buffer.from(raw).toString('base64'),
+    });
+  }
+
+  if (parts.length === 0 && Object.keys(manifestExtras).length === 0) return undefined;
+  return validateRetainedPackageStateV1({
+    version: RETAINED_PACKAGE_VERSION,
+    manifestExtras,
+    parts,
+  });
+}
+
 /** The integrity gate. Every part the manifest vouches for is present and matches, or
  *  nothing is believed. */
 function verifyParts(files: Map<string, Uint8Array>, manifest: LollyFileManifest): void {
-  if (!manifest.integrity) return;
+  if (!manifest.integrity || typeof manifest.integrity !== 'object' || Array.isArray(manifest.integrity)) return;
   for (const [path, expected] of Object.entries(manifest.integrity)) {
     const part = files.get(path);
     if (!part) throw new Error(`This .lolly file is incomplete - "${path}" is missing.`);
-    if (sriSha256(part) !== expected) {
+    if (typeof expected !== 'string' || sriSha256(part) !== expected) {
       throw new Error(`This .lolly file failed its integrity check - "${path}" does not match the manifest.`);
+    }
+  }
+  for (const path of files.keys()) {
+    if (path === 'manifest.json' || path === 'lolly.txt') continue;
+    if (!Object.hasOwn(manifest.integrity, path)) {
+      throw new Error(`This .lolly file part "${path}" is not covered by the file's integrity map.`);
     }
   }
 }
@@ -125,25 +233,34 @@ function verifyParts(files: Map<string, Uint8Array>, manifest: LollyFileManifest
  */
 export function readLollyFile(bytes: Uint8Array, opts: { allowTool?: boolean } = {}): LollyFileContents {
   const { files, manifest } = openLolly(bytes);
+  if (typeof manifest.minReader === 'number' && manifest.minReader > LOLLY_READER_VERSION) {
+    throw new Error(`This .lolly file needs a newer reader (minReader ${manifest.minReader}).`);
+  }
   // A project file (a folder of sessions) asks for reader 3 so older readers stop;
   // this one knows what it is and says where it opens instead of "update".
   if (manifest.kind === 'project') {
+    if (!isValidMinReader(manifest.minReader) || manifest.minReader < LOLLY_PROJECT_MIN_READER || !manifest.integrity) {
+      throw new Error('This project file has an invalid payload.');
+    }
     const sessions = Array.isArray(manifest.project?.sessions) ? manifest.project.sessions.length : 0;
     throw new Error(`This .lolly file is a project folder with ${sessions} saved sessions. Open it in the Lolly app (Open, or drop it on Projects) to add them.`);
   }
   // A renovation carries no session at all, so saying "no readable session.json" would
   // describe the wrong problem. Say what the file is and which reader opens it.
   if (manifest.renovation) {
+    if (!isValidMinReader(manifest.minReader) || manifest.minReader < LOLLY_RENOVATION_MIN_READER || !manifest.integrity) {
+      throw new Error('This renovation has an invalid payload.');
+    }
     throw new Error('This .lolly file is a renovation project, not a saved session. Open it with the rebrand commands, or in the Lolly app.');
   }
-  if (typeof manifest.minReader === 'number' && manifest.minReader > LOLLY_READER_VERSION) {
-    throw new Error(`This .lolly file needs a newer reader (minReader ${manifest.minReader}).`);
-  }
   verifyParts(files, manifest);
+  if (manifest.kind !== undefined && manifest.kind !== 'session' && manifest.kind !== 'tool') {
+    throw new Error('This .lolly payload kind is not supported.');
+  }
   if (manifest.kind === 'tool') {
-    if (!opts.allowTool) throw new Error('This is a reusable tool. Use lolly run file.lolly to render it.');
     const bundle = manifest.bundledTool;
-    if (![2, 6, 7].includes(manifest.minReader ?? 0) || !manifest.integrity || !bundle?.files?.length || bundle.id !== manifest.tool.id || files.has('session.json')) throw new Error('This tool file has an invalid payload.');
+    if (!isValidMinReader(manifest.minReader) || manifest.minReader < LOLLY_TOOL_MIN_READER || !manifest.integrity || !bundle?.files?.length || bundle.id !== manifest.tool.id || files.has('session.json')) throw new Error('This tool file has an invalid payload.');
+    if (!opts.allowTool) throw new Error('This is a reusable tool. Use lolly run file.lolly to render it.');
     const paths = new Set<string>();
     for (const entry of bundle.files) {
       if (!/^tool\/[\w./-]+$/.test(entry.path) || entry.path.split('/').some(p => p === '.' || p === '..') || paths.has(entry.path) || !files.has(entry.path) || !manifest.integrity[entry.path]) throw new Error('This tool file has an invalid or unverified part.');
@@ -153,20 +270,123 @@ export function readLollyFile(bytes: Uint8Array, opts: { allowTool?: boolean } =
     const tool = parseJson(files.get('tool/tool.json')) as {id?:string;version?:string} | null;
     if (tool?.id !== bundle.id || bundle.version && tool.version !== bundle.version) throw new Error('This tool file has inconsistent identity.');
     verifyFeatureReader(manifest, { toolManifest: tool });
-    return {manifest,session:{},files};
+    const sessionObj: Record<string, unknown> = {};
+    const retainedPackage = captureRetainedPackage(manifest, files);
+    attachRetainedPackage(sessionObj, retainedPackage);
+    return { manifest, session: sessionObj, files, ...(retainedPackage ? { retainedPackage } : {}) };
   }
   const session = parseJson(files.get('session.json'));
-  if (!session || typeof session !== 'object') {
+  if (!session || typeof session !== 'object' || Array.isArray(session)) {
     throw new Error('This .lolly file carries no readable session.json.');
   }
   verifyFeatureReader(manifest, { session, templates: parseJson(files.get('templates.json')),
     toolManifest: manifest.bundledTool ? parseJson(files.get('tool/tool.json')) : undefined });
-  return { manifest, session: session as Record<string, unknown>, files };
+  if (!isValidMinReader(manifest.minReader)) {
+    throw new Error('This .lolly file has an invalid minReader reader gate.');
+  }
+  const sessionRecord = session as Record<string, unknown>;
+  const retainedPackage = captureRetainedPackage(manifest, files);
+  attachRetainedPackage(sessionRecord, retainedPackage);
+  return { manifest, session: sessionRecord, files, ...(retainedPackage ? { retainedPackage } : {}) };
+}
+
+/** Alias matching the Step 4 node-shell reader contract. */
+export const openLollyFile = readLollyFile;
+
+export interface LollyFileWriteInput {
+  session: Record<string, unknown>;
+  toolId: string;
+  toolVersion?: string;
+  app?: string;
+  engineVersion?: string;
+  exportedAt?: string;
+  retainedPackage?: RetainedPackageStateV1;
+  assets?: LollyFileManifest['assets'];
+  assetFiles?: Readonly<Record<string, Uint8Array>> | ReadonlyMap<string, Uint8Array>;
+  fonts?: LollyFont[];
+  zipTime?: Date;
+}
+
+/**
+ * Write a `.lolly` session archive in Node while preserving unknown manifest keys
+ * and unrecognised zip parts (`RetainedPackageStateV1`) under the integrity map.
+ */
+export function writeLollyFile(input: LollyFileWriteInput): Uint8Array {
+  const entries: Record<string, [Uint8Array, { level: 0 | 6 }]> = {};
+  const assets: Array<Record<string, unknown>> = [];
+  let totalBytes = 0;
+
+  const getAssetBytes = (path: string): Uint8Array | undefined => {
+    if (!input.assetFiles) return undefined;
+    if (input.assetFiles instanceof Map) return input.assetFiles.get(path);
+    return (input.assetFiles as Readonly<Record<string, Uint8Array>>)[path];
+  };
+
+  for (const asset of input.assets ?? []) {
+    const copy = { ...(asset as Record<string, unknown>) };
+    if (typeof copy.path === 'string' && copy.path) {
+      const partBytes = getAssetBytes(copy.path);
+      if (partBytes) {
+        entries[copy.path] = [partBytes, { level: 0 }];
+        totalBytes += partBytes.byteLength;
+        copy.bytes = partBytes.byteLength;
+      }
+    }
+    assets.push(copy);
+  }
+
+  entries['session.json'] = [strToU8(JSON.stringify(input.session, null, 2)), { level: 6 }];
+
+  const rawRetained = input.retainedPackage ?? readAttachedRetainedPackage(input.session);
+  const retained = rawRetained ? validateRetainedPackageStateV1(rawRetained) : null;
+  if (retained) {
+    for (const part of retained.parts) {
+      if (part.path === 'manifest.json' || part.path === 'lolly.txt') continue;
+      if (Object.hasOwn(entries, part.path)) continue;
+      if (typeof part.inlineBase64 !== 'string') continue;
+      const decoded = new Uint8Array(Buffer.from(part.inlineBase64, 'base64'));
+      entries[part.path] = [decoded, { level: 0 }];
+    }
+  }
+
+  const integrity: Record<string, string> = {};
+  for (const path of Object.keys(entries).sort()) {
+    integrity[path] = sriSha256(entries[path]![0]);
+  }
+  for (const asset of assets) {
+    if (typeof asset.path === 'string' && integrity[asset.path]) {
+      asset.checksum = integrity[asset.path];
+    }
+  }
+
+  const featureReader = lollyFeatureReader({ toolId: input.toolId, session: input.session });
+  const carried = assets.filter((a) => a.kind === 'asset').length;
+  const manifest = {
+    ...(retained ? retained.manifestExtras : {}),
+    format: LOLLY_FILE_FORMAT,
+    formatVersion: 1,
+    minReader: Math.max(LOLLY_MIN_READER, featureReader),
+    app: input.app ?? `Lolly ${ENGINE_VERSION}`,
+    engineVersion: input.engineVersion ?? ENGINE_VERSION,
+    kind: 'session' as const,
+    tool: { id: input.toolId, ...(input.toolVersion ? { version: input.toolVersion } : {}) },
+    exportedAt: input.exportedAt ?? new Date().toISOString(),
+    counts: { assets: carried, byReference: assets.length - carried, bytes: totalBytes },
+    creator: null,
+    assets,
+    ...(input.fonts?.length ? { fonts: input.fonts } : {}),
+    integrity,
+  };
+
+  return zipSync({
+    'manifest.json': [strToU8(JSON.stringify(manifest, null, 2)), { level: 6 }],
+    ...entries,
+  }, input.zipTime ? { mtime: input.zipTime } : {});
 }
 
 function verifyFeatureReader(manifest: LollyFileManifest, sources: Parameters<typeof lollyFeatureReader>[0]): void {
   const required = lollyFeatureReader({ ...sources, toolId: manifest.tool.id });
-  if (required > 1 && (typeof manifest.minReader !== 'number' || manifest.minReader < required)) {
+  if (required > 1 && (!isValidMinReader(manifest.minReader) || manifest.minReader < required)) {
     throw new Error(`This .lolly file has an invalid Design feature reader gate (requires reader ${required}).`);
   }
 }
@@ -195,10 +415,10 @@ export function readRenovationLollyFile(bytes: Uint8Array): LollyRenovationConte
   const { files, manifest } = openLolly(bytes);
   const block = manifest.renovation;
   if (!block) throw new Error('This .lolly file carries no renovation project.');
-  if (typeof manifest.minReader === 'number' && manifest.minReader > LOLLY_RENOVATION_MIN_READER) {
+  if (typeof manifest.minReader === 'number' && manifest.minReader > LOLLY_READER_VERSION) {
     throw new Error(`This .lolly file needs a newer reader (minReader ${manifest.minReader}).`);
   }
-  if (typeof manifest.minReader !== 'number' || manifest.minReader < LOLLY_RENOVATION_MIN_READER || !manifest.integrity) {
+  if (!isValidMinReader(manifest.minReader) || manifest.minReader < LOLLY_RENOVATION_MIN_READER || !manifest.integrity) {
     throw new Error('This renovation has an invalid payload.');
   }
   verifyParts(files, manifest);

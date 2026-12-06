@@ -38,6 +38,7 @@
 import { communicationIssues, readCommunication } from './communications.ts';
 import { applyDesignRelation, findBrandMember, memberIssues, readMember, resolveMemberPlaceholders } from './brand-members.ts';
 import type { DesignInputV1, DesignTextRecipeV1 } from '@lolly-tools/core/design-tool-v1';
+import type { TypedPayloadRecordV1 } from '@lolly-tools/core/outcome-v1';
 import { lowerDesignFields, lowerDesignToolFields, type DesignFieldBinding } from './design-authoring-fields.ts';
 import type { DesignTextStyleV1 } from '@lolly-tools/core';
 import { applyLayerOperations, applyLayerPatches } from './design-layer-ops.ts';
@@ -114,6 +115,7 @@ const KIND_DEFAULTS: Readonly<Record<string, Rec>> = {
   text: { rot: 0, shape: 'rect' },
   image: { rot: 0, fit: 'contain', imgpos: 'center', shape: 'rect' },
   box: { rot: 0, shape: 'rect' },
+  chart: { rot: 0, shape: 'rect' },
   path: { rot: 0, bg: '' },
   frame: { rot: 0, shape: 'rect', clipChildren: true },
 };
@@ -125,6 +127,7 @@ const TEMPLATE_META = ['slot', 'at'] as const;
 const record = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
 const dollarKeys = (v: Rec): string[] => Object.keys(v).filter((k) => k.startsWith('$'));
 const hasDollar = (v: unknown): v is Rec => record(v) && Object.keys(v).some((k) => k.startsWith('$'));
+const hasInlineChartSpec = (v: unknown): v is Rec => record(v) && (v.kind === 'chart' || v.spec !== undefined) && v.spec !== undefined;
 const seg = (key: string | number): string => String(key).replace(/~/g, '~0').replace(/\//g, '~1');
 /** Removes the float noise an integer origin plus a decimal can leave (0.1 + 2080). */
 const tidy = (n: number): number => Math.round(n * 1e6) / 1e6 + 0;
@@ -180,6 +183,8 @@ interface Ctx {
   linkSlots: Record<string, string> | null;
   /** Rows whose colour references were left for the runtime. */
   deferred: string[];
+  /** Inline ChartSpecV1 payloads hoisted out of authored chart rows into values.charts. */
+  charts: Map<string, TypedPayloadRecordV1>;
 }
 
 function frameIdOf(row: unknown): string | null {
@@ -203,7 +208,7 @@ function makeCtx(rows: readonly unknown[], opts: DesignAuthoringOptions, themePo
   const ctx: Ctx = {
     frames: collectFrames(rows, opts.existing), brief, theme: opts.theme, themePointer, styles,
     tables: new Map(), themeText: undefined, notes: [], derived: [], unknownGround: [], lowContrast: [],
-    tokens: opts.tokens ?? null, linkSlots: null, deferred: [],
+    tokens: opts.tokens ?? null, linkSlots: null, deferred: [], charts: new Map(),
   };
   if (record(brief)) {
     try {
@@ -267,6 +272,7 @@ function frameOrigin(ctx: Ctx, id: unknown, pointer: string): { origin: Point; f
 function kindOf(row: Rec): string | undefined {
   if (typeof row.kind === 'string' && row.kind) return row.kind;
   if (row.$artboard) return 'frame';
+  if (row.spec !== undefined || (typeof row.chartId === 'string' && row.chartId.trim() !== '')) return 'chart';
   if (row.$style !== undefined || row.text !== undefined) return 'text';
   if (PATH_KEYS.some((k) => row[k] !== undefined)) return 'path';
   if (row.image !== undefined) return 'image';
@@ -415,8 +421,25 @@ function lowerRow(ctx: Ctx, row: Rec, pointer: string, placed: Placement | null,
   out.kind = kind;
   if (frameId !== undefined && kind !== 'frame') out.frame = frameId;
   for (const [key, value] of Object.entries(row)) {
-    if (key.startsWith('$') || key === 'id' || key === 'kind' || key === 'frame') continue;
+    if (key.startsWith('$') || key === 'id' || key === 'kind' || key === 'frame' || key === 'spec') continue;
     out[key] = value;
+  }
+  if (row.spec !== undefined) {
+    if (kind !== 'chart') throw new Error(`${at('spec')}: inline chart spec belongs on kind chart rows (this row is kind ${kind}).`);
+    if (!record(row.spec)) throw new Error(`${at('spec')}: expected a ChartSpecV1 object.`);
+    const rawChartId = typeof row.chartId === 'string' && row.chartId.trim()
+      ? row.chartId.trim()
+      : typeof row.id === 'string' && row.id.trim()
+        ? row.id.trim()
+        : '';
+    if (!rawChartId) throw new Error(`${at('chartId')}: a chart row with an inline spec needs a chartId or layer id.`);
+    out.chartId = rawChartId;
+    ctx.charts.set(rawChartId, {
+      id: rawChartId,
+      kind: 'chart',
+      schemaVersion: 1,
+      value: structuredClone(row.spec),
+    });
   }
   if (placed && placed.defaultW !== undefined && kind === 'text' && out.w === undefined) out.w = placed.defaultW;
 
@@ -973,6 +996,7 @@ function expandMacro(row: Rec, key: MacroKey, pointer: string, guard: (count: nu
 export function hasDesignAuthoring(value: unknown): boolean {
   if (Array.isArray(value)) return value.some((v) => hasDesignAuthoring(v));
   if (!record(value)) return false;
+  if (hasInlineChartSpec(value)) return true;
   if (Object.keys(value).some((k) => k.startsWith('$'))) return true;
   for (const key of ['boxes', 'values', 'inputs', 'layer', 'set', 'layerOperations', 'layerPatches']) {
     if (value[key] !== undefined && hasDesignAuthoring(value[key])) return true;
@@ -1029,7 +1053,7 @@ function expandRows(rows: readonly unknown[], opts: DesignAuthoringOptions, base
     : `${pointer}: the expansion gives more than the cap of ${max} rows.`);
   // A stored row is lowered only for a colour reference, and only when the tokens are here.
   const refsIn = (row: unknown): boolean => !!opts.tokens && record(row) && hasDesignColourRefs([row as InputValue], COLOUR_FIELDS, 'tokenLinks', false);
-  if (!rows.some((row) => hasDollar(row) || refsIn(row))) {
+  if (!rows.some((row) => hasDollar(row) || hasInlineChartSpec(row) || refsIn(row))) {
     if (before + rows.length > max) throw new Error(`${base || '/'}: ${before + rows.length} rows is more than the cap of ${max}.`);
     return { rows: rows.slice() as Rec[], notes: [], expanded: false };
   }
@@ -1046,7 +1070,7 @@ function expandRows(rows: readonly unknown[], opts: DesignAuthoringOptions, base
   };
   rows.forEach((row, index) => {
     const pointer = pointerOf(index);
-    if (!hasDollar(row)) {
+    if (!hasDollar(row) && !hasInlineChartSpec(row)) {
       push(refsIn(row) ? lowerColours(ctx, row as Rec, (key) => `${pointer}/${seg(key)}`) : row as Rec, null);
       return;
     }
@@ -1107,9 +1131,16 @@ export function expandDesignAuthoringDocument(
   opts: Omit<DesignAuthoringOptions, 'styles' | 'theme'> & { styles?: Record<string, DesignTextStyleV1>; theme?: string; fields?: Record<string, unknown>; member?: string | null; relation?: string | null; relationKit?: unknown } = {},
 ): { values: Record<string, unknown>; rows: Record<string, unknown>[]; notes: DesignAuthoringNote[]; expanded: boolean; inputs: DesignInputV1[]; recipes: DesignTextRecipeV1[]; fieldValues?: Record<string, unknown> } {
   if (Array.isArray(doc)) {
-    const r = expandDesignAuthoring(doc, { ...opts, pointer: opts.pointer ?? '' });
+    const basePointer = opts.pointer ?? '';
+    const sharedCtx = makeCtx(doc, { ...opts, pointer: basePointer }, themePointerFor(basePointer));
+    const r = expandRows(doc, { ...opts, pointer: basePointer }, basePointer, (index) => `${basePointer}/${index}`, 0, sharedCtx);
+    r.notes.push(...finishNotes(sharedCtx));
     const fields = lowerDesignFields(r.rows, undefined, [], { path: '/$fields', values: opts.fields });
-    return { values: { boxes: r.rows }, ...r, inputs: fields.inputs, recipes: fields.recipes };
+    const values: Record<string, unknown> = {
+      boxes: r.rows,
+      ...(sharedCtx.charts.size > 0 ? { charts: Object.fromEntries(sharedCtx.charts) } : {}),
+    };
+    return { values, ...r, inputs: fields.inputs, recipes: fields.recipes };
   }
   if (!record(doc)) throw new Error('/: a Design document is a rows array, an object with boxes, or Design input values.');
   const holder = record(doc.values) ? doc.values : doc;
@@ -1145,13 +1176,16 @@ export function expandDesignAuthoringDocument(
   }
   if (theme.value !== undefined && (typeof theme.value !== 'string' || !theme.value)) throw new Error(`${theme.pointer}: expected a theme name.`);
   const bindings: DesignFieldBinding[] = [];
-  const r = expandRows(boxes, {
+  const rowOpts: DesignAuthoringOptions = {
     ...opts,
     styles: { ...(opts.styles ?? {}), ...docStyles },
     ...(opts.theme !== undefined ? { theme: opts.theme } : theme.value !== undefined ? { theme: theme.value as string } : {}),
     ...(opts.themes === undefined && themes.value !== undefined ? { themes: themes.value as string[] | 'all' } : {}),
     pointer: `${at}/boxes`,
-  }, `${at}/boxes`, index => `${at}/boxes/${index}`, 0, undefined, bindings);
+  };
+  const docCtx = makeCtx(boxes, rowOpts, themePointerFor(`${at}/boxes`));
+  const r = expandRows(boxes, rowOpts, `${at}/boxes`, index => `${at}/boxes/${index}`, 0, docCtx, bindings);
+  r.notes.push(...finishNotes(docCtx));
   const declaration = pick('$fields');
   const designToolDraft = holder.__designTool ?? doc.__designTool;
   const fields = declaration.value === undefined && !bindings.length && designToolDraft
@@ -1174,6 +1208,23 @@ export function expandDesignAuthoringDocument(
   const values: Rec = {};
   for (const [key, value] of Object.entries(holder)) if (!(DOC_KEYS as readonly string[]).includes(key)) values[key] = value;
   values.boxes = fields.rows;
+  if (docCtx.charts.size > 0 || holder.charts !== undefined) {
+    let baseCharts: Record<string, unknown> = {};
+    if (typeof holder.charts === 'string' && holder.charts.trim().startsWith('{')) {
+      try {
+        const parsed = JSON.parse(holder.charts);
+        if (record(parsed)) baseCharts = { ...parsed };
+      } catch {
+        baseCharts = {};
+      }
+    } else if (record(holder.charts)) {
+      baseCharts = structuredClone(holder.charts);
+    }
+    for (const [chartId, payload] of docCtx.charts) {
+      baseCharts[chartId] = payload;
+    }
+    values.charts = baseCharts;
+  }
   if (communication) {
     values.__communication = communication;
     const brief = record(opts.brief) ? opts.brief : {};

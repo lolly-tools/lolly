@@ -27,34 +27,32 @@ The evidence for each shape already exists under other names. `engine/src/docume
 
 An operation must never require a canvas, a scene graph or a visual export to be valid (D11). Inspection, validation and measurement return a typed answer and write nothing.
 
-Unpack, Prepare, Batch, Verify and the Rebrand review are shell routes today, not manifest tools. Each must gain an operation adapter with typed inputs and a typed outcome (R13). None of the five needs a canvas. Until those adapters exist, this chapter describes them as operations and the tree does not yet expose them as such.
+Unpack, Prepare, Batch, Verify and the Rebrand review are shell routes rather than manifest tools. In Lolly 1.2.5 each of the five exposes a typed operation adapter returning `OutcomeV1` (`packages/core/src/outcome-v1.ts`) with typed inputs, committed `artifacts[]`, external `effects[]`, normalised `FindingV1` diagnostics and explicit `termination` without requiring a canvas (R13). Controlled campaign runs in `engine/src/campaign-bom.ts`, `shells/cli/src/bom.ts`, `services/mcp/src/bom.ts` and `shells/web/src/pro/factory-lenses.ts` likewise execute multi-step `CampaignBomV1` graphs and return `ReleasePacketV1` deliverables alongside preflight and schedule findings (R5, R13).
 
 ## OutcomeV1
 
 One terminated run returns one outcome. Three things the tree conflates into a single enum today are kept apart in it (R5, C3). The first is the typed result of an inspection. The second is the list of artifacts produced and committed. The third is the termination, meaning how the run ended.
 
 ```text
-draft shape
-
-  OutcomeV1
-    operation       the operation id
+  OutcomeV1 (packages/core/src/outcome-v1.ts)
+    version         1
+    operation       the non-empty operation id
     termination     succeeded | partial | failed | cancelled | blocked
-    code?           a stable error code; this draft does not specify the code table
-    result?         the typed answer of an inspection, validation or measurement
-    artifacts[]     what was produced and committed: { id, facts, destination, state },
+    result?         the typed answer of an inspection, validation, measurement or route adapter
+    artifacts[]     what was produced and committed: { id, role, facts, destination?, attemptId, state },
                     kept whatever the termination
-    effects[]       host actions attempted: { kind, target, state }, using the receipt states
-    findings[]      { code, severity, message, path?, evidence? }, one shape everywhere
-    attempt         { id, resumable }, so a resumed run reconciles against what it committed
+    effects[]       external actions attempted: { kind, target, state, detail? }
+    findings[]      FindingV1: { code, severity, message, family?, path?, targetId?, ruleId?, waived?, evidence? }
+    attempt         { id, number, resumable, idempotencyKey? }, reconciling resumed runs against committed outputs
     recording       { capture, retention, replay } as declared for this run
-    receipt?        EvaluationReceiptV1 when the recording policy retains one
+    authority?      local-person | work-administrator | template-author
 ```
 
-This is a draft shape, not a frozen type. Nothing is added to `packages/core` or `schemas/` in this wave, and the plan's section 18 orders the counterexample fixtures before any of it is frozen.
+Lolly 1.2.5 adds `OutcomeV1`, `FindingV1`, `validateOutcomeV1`, `isOutcomeRetrySafe` and the four finding normalisers (`findingFromFileOp`, `findingFromPreflight`, `findingFromCheck`, `findingFromDesign`) in `packages/core/src/outcome-v1.ts` (`packages/core/schema/outcome-v1.schema.json`), verified against C3 (case 16) in `tests/conformance/document-model-proof-cases.test.ts`. An optional `EvaluationReceiptV1` remains a separate draft shape until its own fixtures complete (R5, R15).
 
-No tree-wide code table exists. `REBRAND_ERROR_CODES`, with the `RUN_PERMANENT_ERROR_CODES` and `RUN_RETRYABLE_ERROR_CODES` split in `packages/node-shell/src/rebrand-run-manifest.ts`, is the only worked example. Transience there is a property of the code, not a grant to retry.
+No tree-wide error-code enum is frozen on `OutcomeV1`; `findings[].code` carries stable domain codes (`REBRAND_ERROR_CODES`, `RUN_PERMANENT_ERROR_CODES` and `RUN_RETRYABLE_ERROR_CODES` in `packages/node-shell/src/rebrand-run-manifest.ts` remain the worked stage-error split). Transience on a code is never by itself a grant to retry.
 
-A terminated run must carry exactly one `termination`, and must keep every artifact it committed whatever the termination (R5, C3). A `findings` entry must use one shape across every operation (R5). The file operation findings in `packages/core/src/file-v1.ts` and the rules findings in [Constraints, authority and local choice](policy.html) must then read the same way.
+A terminated run must carry exactly one `termination`, and must keep every artifact it committed whatever the termination (R5, C3). `validateOutcomeV1` enforces this rule directly: a run reporting `termination: 'cancelled'` that has any `committed` entry in `artifacts[]` for `attempt.id` is rejected and must report `termination: 'partial'` instead. Every `findings` entry uses `FindingV1` (`info`, `warning` or `error`), normalised across `packages/core/src/file-v1.ts`, `packages/core/src/preflight.ts`, `packages/core/src/check-v1.ts`, `packages/core/src/design-v1.ts` and the policy findings in [Constraints, authority and local choice](policy.html) (R5).
 
 | Termination | Meaning |
 |---|---|
@@ -111,11 +109,11 @@ There is no promise of universal rollback and no promise of exactly-once executi
 
 A transient error code must never by itself authorise a retry after an uncertain write (R5, C3). Retry eligibility must read the code together with the committed artifacts, the attempt identity in `attempt` and the operation's declared idempotency.
 
-`isRetryable` in `packages/node-shell/src/rebrand-run-manifest.ts` reads the error code alone, against `RUN_RETRYABLE_ERROR_CODES`, which is `REBRAND_ERROR_CODES` less `RUN_PERMANENT_ERROR_CODES`. A failed entry that carries no code at all is retryable by default. That answer says which inputs to offer again. It is sound there because a retried input is re-hashed and resumed from its recorded stage. It is not a grant to repeat a committed effect. The model must add the committed-effect facts before a retry crosses a destination.
+`isRetryable` in `packages/node-shell/src/rebrand-run-manifest.ts` reads the error code alone, against `RUN_RETRYABLE_ERROR_CODES`, which is `REBRAND_ERROR_CODES` less `RUN_PERMANENT_ERROR_CODES`. A failed entry that carries no code at all is retryable by default. That answer says which inputs to offer again. It is sound there because a retried input is re-hashed and resumed from its recorded stage. It is not a grant to repeat a committed effect. `isOutcomeRetrySafe` in `packages/core/src/outcome-v1.ts` enforces the committed-effect check on `OutcomeV1`: retry is refused when `attempt.resumable` is false, when `termination` is `'succeeded'` or `'blocked'`, when any entry in `effects[]` has `state: 'unknown'`, or when an effect has `state: 'recorded'` without an `attempt.idempotencyKey` (`tests/conformance/document-model-proof-cases.test.ts`, C3).
 
 ### An unknown completion is not a failure
 
-A run whose acknowledgement was lost must be reported as unknown, never as failed (R5). This draft records the uncertainty on the affected entry in `effects[]`, and does not resolve whether an unknown commit terminates as `partial` or needs a value of its own. The table's `partial` means a commit that is known to have happened. The proof case in [Proof cases](proof-cases.html) settles both the field and the termination.
+A run whose acknowledgement was lost must be reported as unknown, never as failed (R5). `ExternalEffectV1` in `packages/core/src/outcome-v1.ts` carries `state: 'unknown'` on the affected entry in `effects[]`, `validateOutcomeV1` retains any committed outputs on `partial` termination, and `isOutcomeRetrySafe` refuses automatic retry until reconciliation resolves that `unknown` effect (case 16 in [Proof cases](proof-cases.html)).
 
 ### Passive work commits nothing
 
@@ -145,7 +143,7 @@ Before a consequential batch, resolve an explicit bounded target set with select
 
 A destination operation must declare whether it creates an asset, adds a version or replaces content, with a conflict precondition. Omitting a vendor flag must never silently choose that policy. Reconcile an uncertain completion against remote identity and observed effects before retry; a timeout does not prove no write occurred.
 
-Transfer accepted, processing pending, selected original ready, review accepted and published are distinct resource observations. They do not add states to the run lifecycle above. A completed transfer can finish its own operation while processing remains pending; a render needing the original must wait or report unavailable. Events prompt a verified refresh, and bounded reconciliation covers missing events. A preview or upload acknowledgement cannot establish original readiness or publication (R5, R11).
+Transfer accepted, processing pending, selected original ready, review accepted and published are distinct resource observations. They do not add states to the run lifecycle above. In Lolly 1.2.5, `ScheduleEnvelopeV1` and `ReleasePacketV1` (`packages/core/src/campaign-bom-v1.ts`, `engine/src/campaign-bom.ts`) keep campaign schedule states (`planned`, `ready`, `needs-fix`, `in-review`, `approved`, `scheduled`, `published`, `expired`, `withdrawn`) and `checkBomScheduleWindows` findings (`schedule.rights-expired`, `schedule.rights-not-yet-valid`, `schedule.partner-access-expired`, `schedule.outside-campaign-window`, `schedule.before-embargo`) on the campaign schedule and packet records rather than widening `TerminationV1`. A completed transfer can finish its own operation while processing remains pending; a render needing the original must wait or report unavailable. Events prompt a verified refresh, and bounded reconciliation covers missing events. A preview or upload acknowledgement cannot establish original readiness or publication (R5, R11).
 
 ## What each operation must specify
 
@@ -162,7 +160,7 @@ A suite tests the features the suite declares. An operation declares what it sup
 
 ## Recording, receipts and the outcome
 
-`recording` states what this run captured, what it retained and whether it can be replayed. The three are independent axes, and an operation may succeed with none of them (plan section 9.1). `receipt` would carry an `EvaluationReceiptV1` when the recording policy retains one. No such type exists in the tree. R4 lists it as new, and nothing is added to `packages/core` or `schemas/` in this wave. R15 lists what it would record, and [Evaluation and receipts](evaluation.html) specifies it.
+`recording` (`OutcomeRecordingV1` in `packages/core/src/outcome-v1.ts`) states what this run captured (`none | summary | full`), what it retained (`ephemeral | session | package | audit`) and how replay is supported (`none | deterministic-inputs | recorded-receipt`). The three are independent axes, and an operation may succeed with minimal ephemeral recording (plan section 9.1). A separate `EvaluationReceiptV1` is not built in `packages/core` yet; R15 lists what such a receipt records, and [Evaluation and receipts](evaluation.html) specifies it.
 
 An operation that is not recordable is still a valid operation (D11). A live-input tool and a local utility are the two cases the plan works through, and Q4 below states what was decided for them.
 
@@ -188,3 +186,14 @@ The other questions, decided the same day, are carried in other chapters. Q1 and
 - `schemas/tool.schema.json`
 - `community/agenda/tool.json`
 - `services/mcp/src/tools.ts`
+- `packages/core/src/outcome-v1.ts`
+- `packages/core/schema/outcome-v1.schema.json`
+- `packages/core/src/check-v1.ts`
+- `packages/core/src/preflight.ts`
+- `packages/core/src/design-v1.ts`
+- `packages/core/src/campaign-bom-v1.ts`
+- `engine/src/campaign-bom.ts`
+- `shells/cli/src/bom.ts`
+- `services/mcp/src/bom.ts`
+- `shells/web/src/pro/factory-lenses.ts`
+- `tests/conformance/document-model-proof-cases.test.ts`

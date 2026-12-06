@@ -70,6 +70,7 @@ import { packStaticFace } from '../pack-fonts.ts';
  */
 
 import { createHash } from 'node:crypto';
+import { validateRetainedPackageStateV1, type RetainedPackageStateV1 } from '../../../core/src/outcome-v1.ts';
 import { lollyFeatureReader } from '../../../core/src/lolly-features.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -1451,6 +1452,8 @@ export interface DesignLollyInputV1 {
    * document writes the same bytes. Must fall within 1980 to 2099, the zip date range.
    */
   zipTime?: Date;
+  /** Preserved unknown manifest keys and zip parts from an earlier open. */
+  retainedPackage?: RetainedPackageStateV1;
 }
 
 export interface DesignLollyResultV1 {
@@ -1491,12 +1494,27 @@ export async function buildDesignLolly(input: DesignLollyInputV1): Promise<Desig
   }
   entries['session.json'] = [strToU8(JSON.stringify(input.session.values, null, 2)), { level: 6 }];
 
+  const rawRetained = input.retainedPackage ?? (input.session.values as { retainedPackage?: unknown }).retainedPackage;
+  const retained = rawRetained && typeof rawRetained === 'object' && !Array.isArray(rawRetained)
+    ? validateRetainedPackageStateV1(rawRetained)
+    : null;
+  if (retained) {
+    for (const part of retained.parts) {
+      if (part.path === 'manifest.json' || part.path === 'lolly.txt') continue;
+      if (Object.hasOwn(entries, part.path)) continue;
+      if (typeof part.inlineBase64 !== 'string') continue;
+      const decoded = new Uint8Array(Buffer.from(part.inlineBase64, 'base64'));
+      entries[part.path] = [decoded, { level: 0 }];
+    }
+  }
+
   const integrity: Record<string, string> = {};
   for (const path of Object.keys(entries).sort()) integrity[path] = sriSha256(entries[path]![0]);
   for (const asset of assets) if (typeof asset.path === 'string') asset.checksum = integrity[asset.path];
 
   const carried = assets.filter((asset) => asset.kind === 'asset').length;
   const manifest = {
+    ...(retained ? retained.manifestExtras : {}),
     format: 'lolly-share',
     formatVersion: 1,
     minReader: lollyFeatureReader({ toolId: DESIGN_TOOL_ID, session: input.session.values }),

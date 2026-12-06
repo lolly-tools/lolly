@@ -43,7 +43,7 @@ const alternateKeys = new Set([
   'layout', 'layoutDirection', 'layoutWrap', 'layoutAlign', 'layoutAlignContent', 'layoutJustify',
   'layoutJustifyItems', 'layoutW', 'layoutH', 'layoutOrder', 'layoutAbsolute', 'layoutSelf',
   'layoutJustifySelf', 'layoutRow', 'layoutColumn', 'layoutRowSpan', 'layoutColumnSpan', 'layoutArea',
-  'layoutAngle', 'hidden', '$style', 'align', 'valign',
+  'layoutAngle', 'hidden', '$style', 'align', 'valign', 'chartId',
 ]);
 const unitLength = /^(-?)(\d+(?:\.\d*)?|\.\d+)\s*(px|pt|pc|mm|cm|in)$/;
 

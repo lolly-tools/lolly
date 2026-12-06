@@ -2,13 +2,13 @@
 
 > This chapter is a draft for review, dated 2026-09-24.  
 
-This is that status chapter. It records what is decided, what the final review corrected, how Andy answered the six questions that were his, what is not built and the order the work starts in. The other eleven chapters state the model: [constitution](constitution.html), [records](records.html), [source rows and patches](source-and-patches.html), [operations](operations.html), [values and time](values-and-time.html), [evaluation](evaluation.html), [policy](policy.html), [conformance](conformance.html), [extensions](extensions.html), [packaging](packaging.html) and [proof cases](proof-cases.html).
+This is that status chapter. It records what is decided, what the final review corrected, how Andy answered the six questions that were his, what is built and what remains, and the order the work runs in. The other eleven chapters state the model: [constitution](constitution.html), [records](records.html), [source rows and patches](source-and-patches.html), [operations](operations.html), [values and time](values-and-time.html), [evaluation](evaluation.html), [policy](policy.html), [conformance](conformance.html), [extensions](extensions.html), [packaging](packaging.html) and [proof cases](proof-cases.html).
 
 ## What this draft is
 
-The specification is an integration document. It names four records, gives every contract already in the tree a role in one of them and adds only what is missing. A chapter must name an existing contract rather than fork it (R4). A chapter that describes something not yet built must state that in the same sentence (`plans/276-lolly-document-model.md` status line, `plans/276-execution.md` section 3).
+The specification is an integration document. It defines four records, gives every contract already in the tree a role in one of them and adds only what is missing. A chapter must point at an existing contract rather than fork one (R4). A chapter that describes something not yet built must state that in the same sentence (`plans/276-lolly-document-model.md` status line, `plans/276-execution.md` section 3).
 
-No shared type is frozen before the counterexample fixtures pass (plan section 18). Nothing is added to `packages/core` or `schemas/` in this wave, and every proposed record appears as an indented draft shape instead (`plans/276-execution.md` section 3). A draft shape must never be read as a type, and no reader may treat a field name in one as stable.
+No shared type is frozen before its prerequisite counterexample fixtures pass (plan section 18). In Lolly 1.2.5, the five Step 2 counterexample fixtures (`C1`, `C2`, `C3`, `C4`, `C7`) pass in `tests/conformance/document-model-proof-cases.test.ts`, unlocking the Step 3 shared contracts (`packages/core/src/outcome-v1.ts`, `packages/core/src/component-definition-v1.ts`, `packages/core/schema/outcome-v1.schema.json`, `packages/core/schema/component-definition-v1.schema.json`) and the controlled campaign contracts (`packages/core/src/campaign-bom-v1.ts`, `packages/core/schema/campaign-bom-v1.schema.json`). Unbuilt contracts (`DocumentV1`, `EvaluationReceiptV1`, `ConformanceReportV1`, `AcceptanceV1`, `ExpressionV1`, `RuleV1`, `TimelineV1`) remain indented draft shapes (`plans/276-execution.md` section 3), and no reader may treat an unbuilt draft shape's field names as stable.
 
 This draft makes no conformance claim and states no threshold (C8), and it sets no latency target because the current evidence justifies none (plan section 18, review gate 5). It adds no reproducibility promise beyond the ones `docs/determinism.md` already makes. The probe numbers appear in one chapter, [conformance](conformance.html), as evidence that a single whole-image number cannot separate a lost caption from a half-pixel shift (C8).
 
@@ -36,7 +36,7 @@ Passing those focused tests is not admission of a conformance fixture. Cases 34,
 
 The same wave now includes plan 315's production findings: historical bytes versus current attributes, typed content and locale bindings, explicit bounded action targets, destination write intent, asynchronous readiness, search-mode compatibility and review purpose/origin. Cases 39 to 44 state the required counterexamples. A campaign remains a host/Lolly Work record referencing the four document records; no fifth root or separate renderer is introduced (R1, R3, R4, R5, R8, R11, R15).
 
-Focused evidence additionally exercises Lolly Work's current exposure predicate after an upstream approval change with unchanged bytes/cache token, and Lolly Batch's stable row mapping when a caller selects only failed rows. The first does not prove live upstream revocation or historical metadata retrieval. The second does not implement campaign persistence, content refresh, proof-set review or remote commit checks. Cases 39 to 44 remain unimplemented end-to-end requirements.
+Focused evidence exercises Lolly Work's current exposure predicate after an upstream approval change with unchanged bytes/cache token, and Lolly Batch's stable row mapping when a caller selects only failed rows. In Lolly 1.2.5, `CampaignBomV1`, `VariantMatrixV1`, `ScheduleEnvelopeV1` and `ReleasePacketV1` (`packages/core/src/campaign-bom-v1.ts`, `engine/src/campaign-bom.ts`, `shells/cli/src/bom.ts`, `services/mcp/src/bom.ts`, `shells/web/src/pro/factory-lenses.ts`) implement portable campaign variant matrices, cell-local `detachedFields` override preservation, bounded candidate `fallbacks`, schedule/rights window validation and digest-bound release packets without introducing a fifth document root (R1, R4, R5, R15; cases 41 to 43). Live upstream provider revocation, historical source-attribute retrieval, multi-reviewer proof-set workflows and vendor adapters in cases 39, 40, 42 and 44 remain open.
 
 Plan 314's later order is paged library, source/history, controlled campaign production, governed discovery and selected processing/delivery. Plan 191 owns portable locale/matrix descriptions; Lolly Work plan 43 owns persisted campaigns. Vendor qualification may proceed independently, and no new adapter is enabled by this draft.
 
@@ -115,49 +115,52 @@ Six questions were Andy's. Each had a recommended default so that drafting could
 | Q5 | Who may publish a suite under the `lolly` namespace, and how a local or Lolly Work suite is named. | Default accepted. Suites under `lolly/*` are published from this repository's continuous integration only, instances publish under `work:<instance>/*`, people publish under `local/*` and an acceptance record always states the suite it judged (R8). | A partner programme that needs a shared namespace. |
 | Q6 | Whether the specification is public from the first draft. | Public, decided. The specification is published from its first draft, because `docs/constraints.md`, `docs/determinism.md` and `docs/reproducibility.md` already make public promises this model keeps. | A reason to keep the drafts private until the pilots pass. |
 
-## What is not built
+## What is built and what remains
 
-The full document model is not implemented. Two parts have implementation evidence: the `vm` class runs rondocode songs (plan 301, `packages/rondo/src/vm.ts`), and plan 295 compiles Lolly Design rows into engine-internal drawing operations consumed by preview and admitted SVG, SVGZ and PDF exports. [Values, expressions, code and time](values-and-time.html) states the `vm` contract; [evaluation](evaluation.html) and [conformance](conformance.html) record the export evidence and its limits. Neither part freezes the draft shared types or establishes a released conformance suite. The list below is what a reader must not assume exists.
+Lolly 1.2.5 implements Steps 2 through 6 of the plan's execution order alongside controlled campaign production contracts, building on the earlier `vm` rondocode execution class (plan 301, `packages/rondo/src/vm.ts`) and internal Lolly Design drawing operations (plan 295, `engine/src/design-draw.ts`):
 
-- No shared document type and no schema. `packages/core/src/document-v1.ts` and `schemas/document-v1.schema.json` do not exist.
-- No shared outcome, receipt, report or acceptance type. `packages/core/src` holds no `OutcomeV1`, `EvaluationReceiptV1`, `ConformanceReportV1` or `AcceptanceV1` (R5, R8, R15).
-- No expression, rule, timeline, dependency graph or accessibility finding type, and no `ComponentDefinitionV1`. Plans 190, 191, 192, 194, 195 and 196 define them and none is built. Plan 193 is partly built, and its `ChartSpecV1` is in `packages/core/src/chart-v1.ts` (plan section 0, F2). The component v0 does exist: `packages/core/src/design-tool-v1.ts` holds `DesignToolDraftV1`, and plan 190's type is specified as its generalisation (plan section 6.4).
-- No conformance suite and no fixtures. `tests/conformance/` does not exist, and no suite version has been released (R8, R12).
-- No three-check comparator. `engine/src/compare.ts` re-exports `compareStructure` and `comparisonBudget`, and its visual mode answers a preview-grade whole-image comparison. No band is calibrated (R9, C8).
-- No chart layer kind. Composition still produces a flattened image, which the proof cases record as a failing case rather than the pilot (R14).
-- No operation adapters for Unpack, Prepare, Batch, Verify and the Rebrand review (R13).
-- No patch envelope and no source-aware diff. `engine/src/document-api.ts` still diffs hydrated HTML (R1).
-- No device measurements. No latency target is justified by the current evidence, and none is stated (plan section 18).
+- **Step 2 counterexample fixtures.** Cases 13 (`C1`), 15 (`C2`), 16 (`C3`), 18 (`C4`) and 21 (`C7`) pass as executable contract fixtures in `tests/conformance/document-model-proof-cases.test.ts`.
+- **Step 3 shared core contracts.** `packages/core/src/outcome-v1.ts` (`packages/core/schema/outcome-v1.schema.json`) defines `OutcomeV1`, `FindingV1` (with normalisers across file operations, preflight, checks and Design inspection), `TypedPayloadRecordV1`, `assertBoxRowScalarBoundary`, `PatchEnvelopeV1`, `applyPatchEnvelope`, `validateMergedHierarchy`, `PolicyWaiverV1`, `evaluatePolicyWithWaivers` and `RetainedPackageStateV1` (R1, R5, R6, R10, R11). `packages/core/src/component-definition-v1.ts` (`packages/core/schema/component-definition-v1.schema.json`) defines `ComponentDefinitionV1` (lifting `DesignToolDraftV1` via `componentFromDesignToolDraft`) and canonical deterministic `DependencyGraphV1` (`buildDependencyGraphV1`).
+- **Controlled campaign production contracts.** `packages/core/src/campaign-bom-v1.ts` (`packages/core/schema/campaign-bom-v1.schema.json`) and `engine/src/campaign-bom.ts` (with CLI, MCP and web Batch runners in `shells/cli/src/bom.ts`, `services/mcp/src/bom.ts` and `shells/web/src/pro/factory-lenses.ts`) implement `CampaignBomV1`, `VariantMatrixV1`, `ScheduleEnvelopeV1` and `ReleasePacketV1` for bounded variant expansion, schedule/rights window checks, preserved cell overrides and digest-bound release packets (R1, R4, R5, R15).
+- **Step 4 packaging, reader gates and source-aware diff.** `.lolly` archives preserve `RetainedPackageStateV1` parts and `manifestExtras` across import, edit and re-export while enforcing fail-closed `minReader` gates (`shells/web/src/lib/lolly-pack.ts`, `packages/node-shell/src/lolly-file.ts`, R10, R11, C7), and `diffDocuments` in `engine/src/document-api.ts` runs source-aware semantic diffing over authored rows and expanded URL state alongside the named compiled fallback for template tools (R1).
+- **Step 5 three-check still comparator.** The engine calibrates the three-check still comparator over positive and negative controls combining whole-image fuzz bands, fixture-declared region ink and similarity checks, and artifact-readback semantic checks, failing closed on `undetermined` results (`engine/src/compare.ts`, R9, C8).
+- **Step 6 `chart` layer kind and route operation adapters.** Lolly Design supports the native `chart` layer kind referencing `ChartSpecV1` payloads by scalar `chartId` gated at `LOLLY_CHART_LAYER_MIN_READER` (`9` in `packages/core/src/lolly-features.ts`, `packages/core/src/design-v1.ts`, R14), and Unpack, Prepare, Batch, Verify and the Rebrand review expose typed `OutcomeV1` operation adapters without requiring a canvas (R13).
+
+What a reader must not assume exists yet:
+
+- No top-level shared document wrapper or schema: `packages/core/src/document-v1.ts` and `schemas/document-v1.schema.json` do not exist.
+- `packages/core/src` holds no `EvaluationReceiptV1`, `ConformanceReportV1`, `AcceptanceV1`, `ExpressionV1`, `RuleV1` or `TimelineV1` (R2, R8, R12, R15).
+- External human review of the twelve chapters has not been recorded yet, so the draft review notice stays at the head of every chapter.
+- No versioned conformance suite (`still-2d/1`, `motion-2d/1`, `present/1`) has been released, and no cross-hardware suite-wide threshold or device latency target is stated (R8, R9, R12, C8).
+- Legacy `3d` scene query migration, per-output exported accessibility suites (plan 195), offline 24-hour organisation-policy eviction replacement (`shells/web/src/org/index.ts`), and live upstream DAM provider revocation/history adapters remain open.
 
 ## The order the work starts in
 
-The work starts in this order, each step small.
+The work runs in six steps, each step small.
 
-1. The vocabulary and the record map as public prose, with authority, authored identity, typed payload storage, operation results and committed-effect semantics worked as concrete examples (R4). In progress: this specification and the summary page `docs/document-model.md` are that step, pending the read described above.
-2. The counterexamples of the [proof cases](proof-cases.html) chapter as contract fixtures, covering the scalar row boundary, the concurrent cycle, partial cancellation, an effective local waiver and a save-and-restart preservation case (C1, C2, C3, C4, C7).
-3. Only the smallest additive types and adapters those fixtures justify, starting with an outcome and a finding type mapped onto the three existing vocabularies (R5).
-4. Package preservation and old-client gates, before any new native document is emitted (R10, R11).
-5. The three-check comparator calibrated on positive and negative cases, before any suite pass is advertised (R9).
-6. The chart layer kind and the five route adapters incrementally, with existing tools and local offline operation retained throughout (R13, R14).
+1. The vocabulary and the record map as public prose, with authority, authored identity, typed payload storage, operation results and committed-effect semantics worked as concrete examples (R4). Published in `docs/spec/document-model/` and `docs/document-model.md`, pending external chapter reading.
+2. The counterexamples of the [proof cases](proof-cases.html) chapter as contract fixtures, covering the scalar row boundary, the concurrent cycle, partial cancellation, an effective local waiver and a save-and-restart preservation case (C1, C2, C3, C4, C7). Completed in Lolly 1.2.5 (`tests/conformance/document-model-proof-cases.test.ts`).
+3. Only the smallest additive types and adapters those fixtures justify, starting with `OutcomeV1` and `FindingV1` mapped onto existing finding vocabularies, plus `TypedPayloadRecordV1`, `PatchEnvelopeV1`, `RetainedPackageStateV1`, `ComponentDefinitionV1` and `DependencyGraphV1` (R1, R5, R6, R10, R11). Completed in Lolly 1.2.5 (`packages/core/src/outcome-v1.ts`, `packages/core/src/component-definition-v1.ts`), alongside `CampaignBomV1` and `ReleasePacketV1` (`packages/core/src/campaign-bom-v1.ts`).
+4. Package preservation, fail-closed old-client `minReader` gates and source-aware document diff before emitting new native document features (R1, R10, R11, C7). Completed in Lolly 1.2.5 (`shells/web/src/lib/lolly-pack.ts`, `packages/node-shell/src/lolly-file.ts`, `engine/src/document-api.ts`).
+5. The three-check comparator calibrated on positive and negative cases before any suite pass is advertised (R9, C8). Calibrated in Lolly 1.2.5 (`engine/src/compare.ts`); no public suite version is advertised yet.
+6. The `chart` layer kind (gated at `LOLLY_CHART_LAYER_MIN_READER` = 9 in `packages/core/src/lolly-features.ts`) and the five route adapters (`Unpack`, `Prepare`, `Batch`, `Verify`, `Rebrand`) incrementally, with existing tools and local offline operation retained throughout (R13, R14). Completed in Lolly 1.2.5.
 
-Two rules bind that order. No shared type may be frozen before the fixtures in step 2 pass (C1, C2, C3, C4, C7). The patch envelope and the source-aware diff land only after the semantics in [source rows and patches](source-and-patches.html) and in [packaging](packaging.html) are settled, never before (plan section 18, R1). This draft states them as draft shapes and builds neither.
+Both ordering rules held during Lolly 1.2.5 delivery. No shared type entered `packages/core` before the Step 2 fixtures (`C1`, `C2`, `C3`, `C4`, `C7`) passed in `tests/conformance/document-model-proof-cases.test.ts`, matching Andy's 2026-10-16 timing decision for `DependencyGraphV1`, `ComponentDefinitionV1`, `OutcomeV1` and `FindingV1`. Both `PatchEnvelopeV1` and the source-aware diff followed the semantics in [source rows and patches](source-and-patches.html) and [packaging](packaging.html), and reader gate 9 accompanied native `chart` layer emission (plan section 18, R1, R11, R14).
 
-On 2026-10-16 Andy also decided when the shared core types may be added. `DependencyGraphV1` and `ComponentDefinitionV1`, which plan 190 defines, and `OutcomeV1` and `FindingV1`, which this model defines (R5), may be added to `packages/core` after the counterexample fixtures in step 2 pass, and not earlier. Step 3 still limits what is added then to the smallest types the fixtures justify, starting with the outcome and finding types. Until then each of the four stays a draft shape.
-
-## Completion criteria for the planning phase
+## Completion criteria
 
 | Criterion | State |
 |---|---|
-| Inventory and vocabulary checked against the working tree | Met, first pass; the per-format capability matrix is outstanding |
+| Inventory and vocabulary checked against the working tree | Met, first pass; the per-format capability matrix remains open |
 | Confirmed decisions retained without reopening them | Met |
 | Remaining product choices recorded with defaults, including staged scope | Met |
-| Pilot and utility examples expressed with expected outcomes | Met, as the [proof cases](proof-cases.html) chapter |
-| Effective governance, local rejection and acceptance claims distinguished | Met |
-| Fidelity, timing and editable preservation each have a testable contract | Met, one of them supported by a probe |
-| Package and identity compatibility and legacy execution classifications agreed | Met |
-| The counterexamples pass as contract fixtures before any shared type is frozen | Outstanding |
+| Pilot and utility examples expressed with expected outcomes | Met, in the [proof cases](proof-cases.html) chapter |
+| Effective governance, local rejection and acceptance claims distinguished | Met (`packages/core/src/outcome-v1.ts`) |
+| Fidelity, timing and editable preservation each have a testable contract | Met; three-check still comparator calibrated on positive and negative fixtures (`R9`, `C8`) |
+| Package and identity compatibility and legacy execution classifications agreed | Met; `RetainedPackageStateV1` and fail-closed `minReader` gates implemented (`R10`, `R11`, `C7`) |
+| The counterexamples pass as contract fixtures before any shared type is frozen | Met on 2026-12-06 in `tests/conformance/document-model-proof-cases.test.ts` before Step 3 types entered `packages/core` |
 | Andy's answers to Q1 to Q6, or acceptance of the defaults | Met on 2026-10-16: the Q1 to Q5 defaults accepted, and Q6 decided as public |
-| Specification drafting started | In progress: this draft |
+| Specification drafting started | Published for review; external chapter reading and released suite versions remain open |
 
 ## Change log
 
@@ -193,6 +196,7 @@ On 2026-10-16 Andy also decided when the shared core types may be added. `Depend
 | 2026-10-17 | Plan 295 P3f draws dashed pen strokes on the internal WebGPU raster path, placed along the path as Chromium measures it, and clips a row by another row's silhouette draw by draw. Conformance records the dash and row clip rules and their controls, and two findings: the stroke outliner dropped a dash shorter than the stroke is wide when it outlined every dash at once, and the Lolly Design renderer draws a mirrored box's clip mirrored. The path stays internal and opt-in; no export, shared type or release changes. Affects R9 and R15. |
 | 2026-10-20 | Integrates the focused DAM and controlled-production amendment from plans 314 and 315 with the later source-history evidence and Andy's six decisions. Keeps cases 30 to 44 as scoped requirements, preserves the chapter review notices and existing implementation limits, and adds no shared type or schema. Affects R1, R3, R4, R5, R7, R8, R10, R11 and R15. |
 | 2026-10-26 | Lessons from OpenUSD. Source rows, payloads and patches and proof case 14 require the `scene` payload record to declare its length unit and its up axis, after the decision to name AR Quick Look and visionOS as USDZ targets. Capabilities, trust and extensions proposes a third requiredness class, degrades, from the OpenUSD 26.08 `Profiles` schema, for review, and maps the USD term `profile` to a conformance suite. No field or type is added. Affects R1 and R10. |
+| 2026-12-06 | Lolly 1.2.5 implements Steps 2 to 6 and controlled campaign production. Step 2 counterexample proof fixtures (`C1`, `C2`, `C3`, `C4`, `C7`) pass in `tests/conformance/document-model-proof-cases.test.ts`. Step 3 adds `OutcomeV1`, `FindingV1`, `TypedPayloadRecordV1`, `PatchEnvelopeV1`, `PolicyWaiverV1` and `RetainedPackageStateV1` (`packages/core/src/outcome-v1.ts`) plus `ComponentDefinitionV1` and `DependencyGraphV1` (`packages/core/src/component-definition-v1.ts`). Controlled campaign contracts `CampaignBomV1`, `VariantMatrixV1`, `ScheduleEnvelopeV1` and `ReleasePacketV1` (`packages/core/src/campaign-bom-v1.ts`, `engine/src/campaign-bom.ts`) cover campaign variant matrices, schedule/rights windows and release packets for cases 41 to 43. Step 4 wires `.lolly` retained-part preservation, fail-closed `minReader` gates and source-aware `diffDocuments`; Step 5 calibrates the three-check still comparator over positive and negative fixtures; Step 6 adds the native Lolly Design `chart` layer kind at reader version 9 (`packages/core/src/design-v1.ts`, `packages/core/src/lolly-features.ts`) and typed `OutcomeV1` adapters for Unpack, Prepare, Batch, Verify and the Rebrand review. External chapter review and released suite versions remain open, so chapter draft notices stay. Affects R1, R4, R5, R6, R8, R9, R10, R11, R13, R14 and R15. |
 
 A change to any chapter must add a row here with its date and what changed, so that the chapter sources in `docs/spec/document-model/` carry one history (`plans/276-execution.md` section 1A). A row lists the resolution ids the change affects, which is this specification's own convention.
 
@@ -225,3 +229,16 @@ The other five questions are in the answered questions table above, and each cha
 - `shells/web/src/lib/design-system/hosted.ts`
 - `shells/web/src/lib/instance-leave.ts`
 - `plans/276-document-model-evidence/crdt-cycle-probe.mjs`
+- `packages/core/src/outcome-v1.ts`
+- `packages/core/schema/outcome-v1.schema.json`
+- `packages/core/src/component-definition-v1.ts`
+- `packages/core/schema/component-definition-v1.schema.json`
+- `packages/core/src/campaign-bom-v1.ts`
+- `packages/core/schema/campaign-bom-v1.schema.json`
+- `packages/core/src/design-v1.ts`
+- `packages/core/src/lolly-features.ts`
+- `engine/src/campaign-bom.ts`
+- `shells/cli/src/bom.ts`
+- `services/mcp/src/bom.ts`
+- `shells/web/src/pro/factory-lenses.ts`
+- `tests/conformance/document-model-proof-cases.test.ts`

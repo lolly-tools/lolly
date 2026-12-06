@@ -29,10 +29,12 @@
  * somewhere to stand instead of guessing at every unversioned file forever.
  */
 
+import { validateRetainedPackageStateV1, type RetainedPackageStateV1 } from '@lolly-tools/core/outcome-v1';
 import type { RightsDecisionV1 } from '@lolly-tools/core/rights-v1';
 import { ENGINE_VERSION } from './version.ts';
 import { readPreviewRef, type SessionPreviewRef } from './session-preview.ts';
 
+export type { RetainedPackageStateV1 } from '@lolly-tools/core/outcome-v1';
 export type { SessionPreviewRef } from './session-preview.ts';
 
 /** The record LAYOUT this build writes. Bump on any change to the record shape.
@@ -89,12 +91,36 @@ export function sessionVersionStamp(): SessionVersionStamp {
  *  signature, so a shell's concrete record type stays assignable here). */
 export interface StoredSessionRecord {
   slot?: unknown;
+  toolId?: unknown;
+  toolVersion?: unknown;
+  label?: unknown;
+  thumb?: unknown;
+  updatedAt?: unknown;
+  createdAt?: unknown;
   formatVersion?: unknown;
   engineVersion?: unknown;
   data?: unknown;
   emoji?: unknown;
   rightsDecisions?: unknown;
   preview?: unknown;
+  retainedPackage?: unknown;
+}
+
+export interface SessionRecord {
+  slot: string;
+  toolId?: string;
+  toolVersion?: string;
+  label?: string;
+  data: Record<string, unknown>;
+  thumb?: string | null;
+  preview?: SessionPreviewRef;
+  updatedAt: string;
+  createdAt?: string;
+  formatVersion?: number;
+  engineVersion?: string;
+  emoji?: SessionEmojiStamp;
+  rightsDecisions?: RightsDecisionV1[];
+  retainedPackage?: RetainedPackageStateV1;
 }
 
 /** The decision kinds a record may carry. An `acknowledged` decision records that
@@ -152,6 +178,47 @@ export function sessionEmojiStamp(record: StoredSessionRecord | null | undefined
  *  whole numbers in range, or the reference reads as absent. */
 export function sessionPreviewRef(record: StoredSessionRecord | null | undefined): SessionPreviewRef | null {
   return readPreviewRef(record?.preview);
+}
+
+/** Retained unknown manifest keys and zip parts carried alongside a saved session. */
+export function sessionRetainedPackage(record: StoredSessionRecord | null | undefined): RetainedPackageStateV1 | null {
+  const raw = record?.retainedPackage;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  try {
+    return validateRetainedPackageStateV1(raw);
+  } catch {
+    return null;
+  }
+}
+
+/** Normalise an untrusted stored session record, preserving optional retainedPackage state. */
+export function normaliseSessionRecord(raw: StoredSessionRecord | null | undefined): SessionRecord | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const slot = typeof raw.slot === 'string' ? raw.slot : '';
+  if (!slot) return null;
+  const data = raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data)
+    ? (raw.data as Record<string, unknown>)
+    : {};
+  const rights = sessionRightsDecisions(raw);
+  const emoji = sessionEmojiStamp(raw);
+  const preview = sessionPreviewRef(raw);
+  const retained = sessionRetainedPackage(raw);
+  return {
+    slot,
+    ...(rights ? { rightsDecisions: rights } : {}),
+    ...(emoji ? { emoji } : {}),
+    toolId: typeof raw.toolId === 'string' && raw.toolId ? raw.toolId : (typeof data.__toolId === 'string' ? data.__toolId : undefined),
+    toolVersion: typeof raw.toolVersion === 'string' ? raw.toolVersion : undefined,
+    label: typeof raw.label === 'string' && raw.label ? raw.label : (typeof data.__label === 'string' ? data.__label : undefined),
+    data,
+    thumb: typeof raw.thumb === 'string' ? raw.thumb : null,
+    ...(preview ? { preview } : {}),
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : '',
+    ...(typeof raw.createdAt === 'string' ? { createdAt: raw.createdAt } : {}),
+    ...(typeof raw.formatVersion === 'number' ? { formatVersion: raw.formatVersion } : {}),
+    ...(typeof raw.engineVersion === 'string' ? { engineVersion: raw.engineVersion } : {}),
+    ...(retained ? { retainedPackage: retained } : {}),
+  };
 }
 
 export type SessionLogger = (

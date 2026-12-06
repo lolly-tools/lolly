@@ -21,6 +21,9 @@ export function inputSchema(input: InputSpec, opts: { openBrandFonts?: boolean }
   if (input.type === 'asset') return { ...base, anyOf: [{ type: 'string', description: 'Catalog id, URL, or provider:// reference' }, { type: 'object' }, { type: 'null' }] };
   if (input.type === 'file') return { ...base, anyOf: [{ type: 'object' }, ...(input.multiple ? [{ type: 'array', items: { type: 'object' } }] : []), { type: 'null' }] };
   if (input.type === 'color') return { ...base, anyOf: [{ type: 'string' }, { type: 'object', properties: { ref: { type: 'string' }, value: { type: 'string' } }, required: ['ref'], additionalProperties: false }], ...(input.default !== undefined ? { default: input.default } : {}) };
+  if (input.type === 'longtext' && input.default && typeof input.default === 'object' && !Array.isArray(input.default)) {
+    return { ...base, anyOf: [{ type: 'object' }, { type: 'string' }], default: input.default };
+  }
   return { ...base, type: 'string', ...(input.default !== undefined ? { default: input.default } : {}), ...(input.minLength !== undefined ? { minLength: input.minLength } : {}), ...(input.maxLength !== undefined ? { maxLength: input.maxLength } : {}), ...(input.pattern ? { pattern: input.pattern } : {}), ...(input.options?.length && !(opts.openBrandFonts && input.brandFonts) ? { enum: input.options.map((o) => o.value) } : {}) };
 }
 

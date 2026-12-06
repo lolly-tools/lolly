@@ -216,6 +216,8 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `compare-structure.ts` | Structured field comparison with ordered arrays and optional stable-ID moves. | no | `tests/compare-structure.test.ts` | – |
 | `compare-tables.ts` | Bounded sheets, columns and cells; row keys are chosen explicitly. | no | none | – |
 | `compare-text.ts` | Bounded line and word alignment with original source locations. | no | `tests/compare-text.test.ts` | – |
+| `compare-three-check.test.ts` | Unit tests for `compareThreeChecks` (Step 5, `R9`, `C8`) and `diffDocumentSources` (Step 4, `R1`). | no | none | – |
+| `compare-three-check.ts` | Calibrated three-check still-image comparator for Step 5 (`R9`, `C8`). | yes | none | – |
 | `compare-visual.ts` | Bounded preview comparison. | yes | `tests/compare-visual.test.ts` | – |
 | `compare-yaml.ts` | Ordinary YAML data for structure comparison, without alias or tag evaluation. | yes | `tests/compare-yaml.test.ts` | – |
 | `compare.ts` | Shared bounded comparison of supplied immutable content snapshots. | yes | `tests/compare.test.ts` | – |
@@ -252,6 +254,8 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-authoring-fields.ts` | Named fields in a Design authoring document: `$fields`, `$field` and `$text`, lowered to the rules input model and filled from supplied values. | no | none | – |
 | `design-authoring.ts` | Design authoring keys lowered to stored rows (plan 291 W5, contract `@lolly-tools/core` design-authoring-v1). | yes | `tests/design-authoring.test.ts` | – |
 | `design-brief.ts` | The design brief (plan 291 W3): everything an agent needs to compose on brand, as one JSON document per design system. | yes | `tests/design-brief.test.ts` | – |
+| `design-chart-draw.test.ts` | Unit tests for native `kind: 'chart'` layers in Design (`Step 6`, `R14`). | no | none | – |
+| `design-chart-draw.ts` | Pure vector lowering for `kind: 'chart'` layers in Design (`Step 6`, `R14`). | yes | none | – |
 | `design-check.ts` | One finding shape for every Design checker (plan 291, W1). | yes | `tests/design-check.test.ts` | – |
 | `design-colour-refs.test.ts` | Plan 291 W4: one document, every theme. | no | none | – |
 | `design-components.ts` | Penpot component definitions → template descriptors (pure collectors). | yes | `tests/design-components.test.ts` | – |
@@ -263,7 +267,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-draw-pptx.ts` | The native deck's primitive, linear-gradient and single-path reading, distinct from Design's CSS geometry. | no | `tests/design-draw-pptx.test.ts` | – |
 | `design-draw-raster.ts` | Internal P3f admission. | no | `tests/design-draw-raster.test.ts` | – |
 | `design-draw-svg.ts` |  | no | indirect | – |
-| `design-draw.ts` | Authored Design rows compiled into drawing operations (plan 295, phase 3, P3a). | no | `tests/design-draw.test.ts` | – |
+| `design-draw.ts` | Authored Design rows compiled into drawing operations (plan 295, phase 3, P3a). | yes | `tests/design-draw.test.ts` | – |
 | `design-export-route.ts` | Which renderer draws a Design export (plan 326). | no | none | – |
 | `design-flow.ts` | Page flow (plan 377). | yes | `tests/design-flow.test.ts` | – |
 | `design-hierarchy.ts` | Document ownership is independent of geometry and the active editor canvas. | yes | `tests/design-hierarchy.test.ts` | – |
@@ -280,7 +284,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-map.ts` | Design-file → Design boxes (pure mapper). | yes | `tests/design-map.test.ts` | – |
 | `design-md.ts` | DESIGN.md in and out (`google-labs-code/design.md`, version `alpha`). | yes | `tests/design-md.test.ts` | yes |
 | `design-page-size.ts` | Artboard sizing shared by terminal, links and the export bar. | yes | `tests/design-page-size.test.ts` | – |
-| `design-page-svg.ts` |  | no | `tests/design-page-svg.test.ts` | – |
+| `design-page-svg.ts` |  | yes | `tests/design-page-svg.test.ts` | – |
 | `design-path-author.ts` | Absolute path geometry to a stored Design path row (plan 291 W5). | yes | `tests/design-path-author.test.ts` | – |
 | `design-premiere.ts` | Authored media clips into a Premiere XML package with original media bytes. | no | indirect | – |
 | `design-proof.ts` | A proof sheet (plan 377): every size a check staged a template at, drawn at its own size on one artboard, with the size and what was found beside the drawing, so a person reads one sheet where an agent reads one report. | yes | indirect | – |

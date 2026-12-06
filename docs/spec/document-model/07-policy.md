@@ -28,7 +28,7 @@ draft shape
     repair?         guidance for the patch a repair would propose
 ```
 
-This is a draft shape, not a frozen type. Nothing is added to `packages/core` or `schemas/` in this wave, and the plan's section 18 orders the counterexample fixtures before any of it is frozen.
+This `RuleV1` predicate AST remains a draft shape until `ExpressionV1` (plan 194) is built. In Lolly 1.2.5, after the Step 2 counterexample fixtures passed in `tests/conformance/document-model-proof-cases.test.ts`, Step 3 added the authority-first policy and waiver contracts (`PolicyAuthorityV1`, `RuleWaivabilityV1`, `PolicyRuleV1`, `PolicyWaiverV1`, `PolicyEvaluationResultV1`, `fingerprintPolicyFacts` and `evaluatePolicyWithWaivers`) in `packages/core/src/outcome-v1.ts` (R6, C4).
 
 Every enforced rule and every exception must name its issuer (R6). Lolly Work already carries that attribution where an operator supplied it. `resolveInputAccess` in `lolly-work/server/src/policy/overlay.ts` copies the overlay's display name onto `by` and the rule author's text onto `reason` on every matched rule. Both stay absent when the overlay is unnamed or the rule carries no reason. The question "why is this locked" is answered by the same resolution that locked it, so the answer and the lock can never disagree. A Kubernetes reader will recognise the arrangement: an issuer here does what a field manager does there (D13). This model closes the remaining case. An issuer is required, not optional, so an unnamed overlay must never lock an input while naming nobody.
 
@@ -52,7 +52,7 @@ Rights evidence and a selected grant follow `CreativeWorkRecordV1`, `PermissionG
 
 Lolly Work must distinguish an administrator exposing a subset through a shared service credential from a connection delegated by each member. The former does not automatically reproduce personal upstream permissions (`lolly-work/server/src/catalog/providers/types.ts`). The authorised projection applies to cards, facets, counts, snippets, originals, previews, history and processing. Hidden recipe fields and lineage neighbours must not be disclosed through identifiers, totals or redaction details.
 
-The engine evaluates pinned evidence and explicit context without making permission-service requests or reading a clock (`engine/src/rights-evaluate.ts`). Lolly Work or the shell supplies current authorisation and the evaluation date where required. An eligibility receipt records the earlier answer; it is never a new grant (R15).
+The engine evaluates pinned evidence and explicit context without making permission-service requests or reading a clock (`engine/src/rights-evaluate.ts`). In controlled campaign production (`packages/core/src/campaign-bom-v1.ts`, `engine/src/campaign-bom.ts`), `checkBomScheduleWindows` likewise evaluates asset rights windows, partner access expiry and embargo bounds against each cell's `ScheduleEnvelopeV1` without letting a creative template fallback override an expired asset grant. Lolly Work or the shell supplies current authorisation and the evaluation date where required. An eligibility receipt records the earlier answer; it is never a new grant (R15).
 
 ## The three layers
 
@@ -78,6 +78,13 @@ Effective policy resolves in four steps, in this order, and a host must never re
 4. **Evaluate.** Evaluate the active rules and report the findings.
 
 Composing first and consulting the person afterwards was the fault the review named (C4). A recorded rejection that never reaches the active set is a receipt entry and nothing more, which contradicts D7.
+
+`evaluatePolicyWithWaivers` in `packages/core/src/outcome-v1.ts` executes those four steps directly (`tests/conformance/document-model-proof-cases.test.ts`, case 18):
+
+1. Resolves `authority` to `'work-administrator'` when `governed` is supplied and `'local-person'` otherwise.
+2. Retains only `PolicyWaiverV1` records matching `documentId`, `fingerprintPolicyFacts(documentId, facts)` and `waivability === 'waivable-creative'`, and drops `'local-person'` waivers when `governed.allowCreativeWaivers` is false.
+3. Detects active non-advisory rules sharing a `conflictSlot` with distinct `requiredValue` settings and returns `termination: 'blocked'` with a `policy.rule-conflict` finding carrying both rule ids.
+4. Evaluates active rules separately from unmodified conformance measurement, recording `status: 'excepted'` on `conformanceFindings` and attaching `FindingWaiverRecordV1` when a valid waiver deactivates a rule for operation gating.
 
 ## Local waivers in unmanaged execution
 
@@ -189,6 +196,10 @@ In this repository:
 - `shells/web/src/lib/design-system/registry.ts`
 - `shells/web/src/lib/instance-leave.ts`
 - `shells/web/src/org/index.ts`
+- `packages/core/src/outcome-v1.ts`
+- `packages/core/src/campaign-bom-v1.ts`
+- `engine/src/campaign-bom.ts`
+- `tests/conformance/document-model-proof-cases.test.ts`
 
 In Lolly Work, which is a separate repository and not part of this tree:
 

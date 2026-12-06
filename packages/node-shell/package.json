@@ -25,6 +25,7 @@
     "./hook-worker": "./src/hook-worker.ts",
     ".": "./src/index.ts",
     "./file-operations": "./src/file-operations.ts",
+    "./route-operations": "./src/route-operations.ts",
     "./repo-root": "./src/repo-root.ts",
     "./content-roots": "./src/content-roots.ts",
     "./tool-asset-id": "./src/tool-asset-id.ts",
