@@ -14,6 +14,7 @@
 import { updateRouteParams } from './url-state.ts';
 import { applyTheme } from '../theme.ts';
 import { playThemeSfx } from './sfx.ts';
+import { isThemeLockedByOrg, USER_THEME_SET_KEY } from './org-first-experience.ts';
 
 export interface SetThemeHost {
   profile: {
@@ -28,6 +29,8 @@ export interface SetThemeHost {
 }
 
 export async function setTheme(host: SetThemeHost, theme: string): Promise<void> {
+  if (isThemeLockedByOrg()) return;
+  try { localStorage.setItem(USER_THEME_SET_KEY, '1'); } catch { /* best-effort */ }
   applyTheme(theme);
   if (window.location.hash.startsWith('#/') || /^\/(?:t\/|design)/.test(window.location.pathname)) updateRouteParams({ _appearance: theme });
   playThemeSfx(theme); // theme switch always sings - user-initiated, so never on boot

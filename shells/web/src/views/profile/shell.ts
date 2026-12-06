@@ -23,6 +23,7 @@ import { renderActivity } from '../../lib/activity-summary.ts';
 import { isTauriShell } from '../../lib/instance-choice.ts';
 import { getFieldPolicy } from '../../lib/field-policy.ts';
 import { updatesRowHtml } from '../profile-updates.ts';
+import { isThemeLockedByOrg } from '../../lib/org-first-experience.ts';
 import { backHomeHtml } from '../../components/back-pill.ts';
 import { DEFAULT_HEADSHOT, FIELD_LABELS, NAV_SECTIONS, groupSummaryRow, pulseHighlight, skeletonRow, summaryRow, visibleProfileSections } from './shared.ts';
 import { bindOp, type ProfileViewCtx } from './context.ts';
@@ -142,10 +143,10 @@ export function renderShell(pv: ProfileViewCtx): void {
       <details class="profile-card profile-collapse section-card profile-card--appearance" id="appearance-section"${pv.rows.startOpen('appearance-section')}>
         ${summaryRow('appearance-section', t('Appearance'), escapeText(pv.summaries.themeLabel(activeTheme)))}
         <div class="profile-collapse-body section-card-body">
-        <p class="profile-appearance-sub">${isTauriShell() ? t('How the app dresses for you - your preference, separate from your brand. Applied instantly and remembered on this device.') : t('How the app dresses for you - your preference, separate from your brand. Applied instantly and remembered in this browser.')}</p>
+        <p class="profile-appearance-sub">${isThemeLockedByOrg() ? t('Set by your workspace.') : (isTauriShell() ? t('How the app dresses for you - your preference, separate from your brand. Applied instantly and remembered on this device.') : t('How the app dresses for you - your preference, separate from your brand. Applied instantly and remembered in this browser.'))}</p>
         <div class="profile-theme-grid" data-theme-pick>
           ${THEMES.map(theme => `
-            <button type="button" class="profile-theme${theme === activeTheme ? ' is-active' : ''}" data-theme-set="${escapeText(theme)}" data-theme="${escapeText(theme)}" aria-pressed="${theme === activeTheme ? 'true' : 'false'}">
+            <button type="button" class="profile-theme${theme === activeTheme ? ' is-active' : ''}" data-theme-set="${escapeText(theme)}" data-theme="${escapeText(theme)}" aria-pressed="${theme === activeTheme ? 'true' : 'false'}"${isThemeLockedByOrg() ? ' disabled' : ''}>
               <div class="profile-theme-name"><span class="profile-theme-ic" aria-hidden="true">${THEME_ICONS[theme]}</span>${escapeText(t(THEME_LABELS[theme]))}${theme === 'light' ? `<span class="profile-theme-pill">${t('default')}</span>` : ''}</div>
               <div class="profile-theme-dots">
                 <span style="background:hsl(var(--primary))" title="primary"></span>

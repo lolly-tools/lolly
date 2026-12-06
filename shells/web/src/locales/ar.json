@@ -12112,5 +12112,11 @@
   "Select multiple layers": "تحديد عدة طبقات",
   "Done selecting layers": "إنهاء تحديد الطبقات",
   "Breakdown of used storage": "تفصيل المساحة المستخدمة",
-  "What uses this {size}": "ما يستهلك هذه الـ {size}"
+  "What uses this {size}": "ما يستهلك هذه الـ {size}",
+  "Set by your workspace.": "مُعيَّن بواسطة مساحة عملك.",
+  "Search Lolly": "البحث في Lolly",
+  "Save to Projects": "حفظ في المشاريع",
+  "Save to Projects…": "حفظ في المشاريع…",
+  "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "يعمل التحرير المتعدد على {min}–{max} جلسات محفوظة. في المشاريع، اضغط مطولاً على جلسة لتحديدها، ثم انقر على جلسات أخرى، واختر «تحرير معاً».",
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "يعمل التحرير المتعدد على {min}–{max} جلسات محفوظة - العدد الحالي {count}. في المشاريع، حدد الجلسات (Cmd/Ctrl مع النقر)، ثم اختر «تحرير معاً»."
 }

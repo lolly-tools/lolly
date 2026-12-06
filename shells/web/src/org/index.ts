@@ -90,6 +90,8 @@ export interface AuthConfig {
   /** Same-origin management route, advertised only by an instance with native passkeys. */
   passkeyManagementPath?: string;
   documentAgentPath?: string;
+  /** Where an account agent invitation connects. Absent on an instance without them. */
+  accountAgentPath?: string;
   /** The workspace's own name ("lolly.ing"), for the sign-in gate and the profile card
    *  before (or without) a member's org-config. Absent on an older instance. */
   instanceName?: string;
@@ -218,6 +220,8 @@ export interface OrgConfig {
   home?: 'tools' | 'projects';
   /** Optional root-relative or HTTPS Home destination, overriding home. */
   homeUrl?: string;
+  /** Admin-configured first-use experience (featured shelves, theme, starting view, welcome notice). */
+  firstExperience?: OrgFirstExperience;
   session?: Session;
   profilePolicy?: Record<string, ProfileFieldSpec>;
   tools?: Record<string, ToolPolicySpec>;
@@ -396,11 +400,14 @@ export function orgSession(): Session | null {
 }
 
 export { orgAgentInvitesEnabled } from './document-agent-config.ts';
-import { setAgentInviteAvailability } from './document-agent-config.ts';
+import { setAccountAgentAvailability, setAgentInviteAvailability } from './document-agent-config.ts';
 import { setConnectedInstance } from '../lib/brand-page-hosting.ts';
 import { connectedInstanceFrom, type BrandPagesCapability } from './brand-page-publish.ts';
 import type { BrandEditsCapability } from './brand-edit-send.ts';
 import { homeHref, setHomeDestination } from '../lib/home-destination.ts';
+import { applyTheme, urlThemeOverride } from '../theme.ts';
+import { DEFAULT_VIEW_KEY } from '../lib/default-view.ts';
+import { setOrgFirstExperience, USER_THEME_SET_KEY, type OrgFirstExperience } from '../lib/org-first-experience.ts';
 
 /** Control-plane governance for one feature flag, or null when this control plane
  *  has no opinion on it. Consumed by feature-flags.ts to resolve the default and
@@ -599,6 +606,7 @@ async function forgetMemberHere(): Promise<void> {
   setInstallTag(null);
   session = null;
   orgConfigState = null;
+  setOrgFirstExperience(null);
   setConnectedInstance(null);
   orgConfigEtag = null;
 }
@@ -1080,11 +1088,42 @@ let homeViewDecided = false;
  * bare address and bounce again. A link that means Tools uses `#/tools`, never the
  * bare address, so it is not redirected either.
  */
+function applyFirstExperience(config: OrgConfig | null): void {
+  const fe = config?.firstExperience ?? null;
+  setOrgFirstExperience(fe);
+  if (!fe?.theme || urlThemeOverride()) return;
+  if (fe.theme.mode === 'locked' && fe.theme.value) {
+    applyTheme(fe.theme.value, false, true);
+  } else if (fe.theme.mode === 'default' && fe.theme.value) {
+    let userChose = false;
+    try { userChose = localStorage.getItem(USER_THEME_SET_KEY) === '1'; } catch { /* ignore */ }
+    if (!userChose) applyTheme(fe.theme.value, false, true);
+  }
+}
+
 function applyHomeView(config: OrgConfig | null): void {
-  setHomeDestination(config?.home, config?.homeUrl);
+  const feView = config?.firstExperience?.defaultView;
+  let effectiveHome: 'tools' | 'utilities' | 'assets' | 'projects' | undefined = config?.home;
+  if (feView?.mode === 'locked' && feView.value) {
+    effectiveHome = feView.value;
+  } else if (feView?.mode === 'default' && feView.value) {
+    let userSetView = false;
+    try { userSetView = localStorage.getItem(DEFAULT_VIEW_KEY) !== null; } catch { /* ignore */ }
+    if (!userSetView) effectiveHome = feView.value;
+  }
+  setHomeDestination(
+    feView?.mode === 'locked' ? feView.value : config?.home,
+    config?.homeUrl,
+  );
   if (homeViewDecided) return;
   homeViewDecided = true;
-  if (homeHref() === '/#/' || homeHref() === '/#/tools') return;
+  const target = config?.homeUrl
+    ? homeHref()
+    : effectiveHome === 'utilities' ? '/#/u'
+      : effectiveHome === 'assets' ? '/#/a'
+        : effectiveHome === 'projects' ? '/#/p'
+          : '/#/';
+  if (target === '/#/' || target === '/#/tools') return;
   try {
     // A reload, or Back/Forward to a page the browser did not keep in memory, returns
     // to a view the member was already on. The Tools tab's address is the bare `/#`,
@@ -1094,7 +1133,6 @@ function applyHomeView(config: OrgConfig | null): void {
     if (returning) return;
     const hash = location.hash;
     if ((hash && hash !== '#' && hash !== '#/') || location.search || appPathname() !== '/') return;
-    const target = homeHref();
     if (target === '/' || target === location.href) return;
     if (target.startsWith('/#/')) history.replaceState(history.state, '', target);
     else location.replace(target);
@@ -1145,6 +1183,7 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
   finishAiProbe(true);
   authState = auth;
   setAgentInviteAvailability(false, null);
+  setAccountAgentAvailability(false, null);
   unregisterAccountChip?.();
   unregisterAccountChip = null;
   try {
@@ -1162,6 +1201,7 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
     }
     const isMember = session?.kind === 'member';
     setAgentInviteAvailability(isMember, auth.documentAgentPath);
+    setAccountAgentAvailability(isMember, auth.accountAgentPath);
     // A session change must withdraw the previous member's fixed targets before
     // any early gate/return. A successful member load installs its fresh (or
     // bounded-cache) projection below.
@@ -1215,7 +1255,8 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
           failClosed = true;
         }
       }
-      // Before boot's first navigate reads the address: the instance's home view.
+      // Before boot's first navigate reads the address: first-use settings + home view.
+      applyFirstExperience(orgConfigState);
       applyHomeView(orgConfigState);
       applyProfilePolicy(orgConfigState);
       setConnectedInstance(connectedInstanceFrom(orgConfigState, !!authState));
@@ -1513,7 +1554,9 @@ export function _resetOrgForTests(): void {
   session = null;
   authState = null;
   setHomeDestination();
+  setOrgFirstExperience(null);
   setAgentInviteAvailability(false, null);
+  setAccountAgentAvailability(false, null);
   setConnectedInstance(null);
   inboxModule?._resetInboxForTests();
   inboxModule = null;

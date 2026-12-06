@@ -53,17 +53,27 @@ test('a seed is asked once, and a second mount on the same transcript does not a
   second.destroy();
 });
 
-test('Connect an agent opens the setup sheet with the host it was given', async () => {
+test('Invite agent opens the setup sheet with the host it was given', async () => {
   resetAskSession();
   const opened: unknown[] = [];
   askPanelSeams.openConnectAgent = async (given) => { opened.push(given); };
   const el = root();
   const panel = await mountAskPanel(el, host);
   const button = el.querySelector<HTMLButtonElement>('[data-agent-open]')!;
-  assert.equal(button.textContent, 'Connect an agent');
+  assert.equal(button.textContent, 'Invite agent');
   button.click();
   await settle();
   assert.deepEqual(opened, [host]);
+
+  // On an instance that offers account invitations, the same button invites the person's agent.
+  let invited = 0;
+  askPanelSeams.accountInvites = () => true;
+  askPanelSeams.inviteAccountAgent = async () => { invited++; };
+  button.click();
+  await settle();
+  assert.equal(invited, 1);
+  assert.deepEqual(opened, [host], 'the setup sheet was not opened a second time');
+  askPanelSeams.accountInvites = () => false;
 
   panel.destroy();
   assert.equal(el.childElementCount, 0, 'destroy takes the panel out of its root');

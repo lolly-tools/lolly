@@ -450,3 +450,38 @@ test('openSpotlight modal works inside tool routes, shows tool guides in zero-qu
   location.hash = '';
   applySearchBarRoute('search', 'gallery');
 });
+
+
+test('dismissing modal search preserves a query typed before the debounce fires', async () => {
+  const { claimSearchBar } = await import('./search-bar.ts');
+  applySearchBarRoute('search', 'gallery');
+  const queries: string[] = [];
+  const release = claimSearchBar({ placeholder: 'Search tools', onQuery: query => { queries.push(query); } });
+  try {
+    openSpotlight();
+    const field = panel()!.querySelector<HTMLInputElement>('.spotlight-input')!;
+    field.value = 'chart';
+    field.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    field.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    assert.equal(isOpen(), false);
+    assert.equal(input().value, 'chart');
+    assert.equal(queries.at(-1), 'chart');
+    await settle();
+    assert.equal(isOpen(), false, 'the cancelled result lookup cannot reopen the panel');
+  } finally { release(); clearSearchBar(); }
+});
+
+test('Ask Lolly fallback does not inflate match count when zero content hits match', async () => {
+  resetProviders();
+  registerProvider({
+    id: 'ask',
+    search: async () => [{ icon: '', title: 'Ask Lolly: zzzzunmatched', href: '#/ask?q=zzzzunmatched', score: 1 }],
+  });
+  type('zzzzunmatched');
+  await settle();
+  assert.equal(isOpen(), true);
+  assert.equal(document.querySelector('.spotlight-status')?.textContent, '0 results');
+  assert.ok(panel()!.querySelector('.spotlight-empty'), 'shows explicit zero-matches notice above fallback action');
+  assert.equal(rows().length, 1);
+  clearSearchBar();
+});

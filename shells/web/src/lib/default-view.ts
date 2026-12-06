@@ -9,6 +9,7 @@
  */
 import { flagEnabledSync } from '../feature-flags.ts';
 import { UTILITIES_FLAG_ID } from '../components/view-toggle.ts';
+import { isDefaultViewLockedByOrg, orgDefaultViewPolicy } from './org-first-experience.ts';
 
 export type DefaultView = 'tools' | 'utilities' | 'assets' | 'projects';
 
@@ -29,20 +30,25 @@ export function parseDefaultView(value: unknown): DefaultView {
   return typeof value === 'string' && VALID_VIEWS.has(value) ? (value as DefaultView) : 'tools';
 }
 
-/** The person's preferred default browse view (`'tools'` when unset or storage is unavailable). */
+/** The person's preferred default browse view, honouring workspace first-use defaults or locks. */
 export function currentDefaultView(): DefaultView {
+  const org = orgDefaultViewPolicy();
+  if (org.mode === 'locked' && org.value) return org.value;
   try {
-    return parseDefaultView(localStorage.getItem(DEFAULT_VIEW_KEY));
-  } catch {
-    return 'tools';
-  }
+    const stored = localStorage.getItem(DEFAULT_VIEW_KEY);
+    if (stored !== null && VALID_VIEWS.has(stored)) return stored as DefaultView;
+  } catch { /* storage unavailable */ }
+  if (org.mode === 'default' && org.value) return org.value;
+  return 'tools';
 }
 
-/** Save the preferred default browse view (`'tools'` clears the key to keep unconfigured state clean). */
+/** Save the preferred default browse view (`'tools'` clears the key unless overriding a workspace default). */
 export function setDefaultView(view: DefaultView): void {
+  if (isDefaultViewLockedByOrg()) return;
   const next = parseDefaultView(view);
+  const org = orgDefaultViewPolicy();
   try {
-    if (next === 'tools') localStorage.removeItem(DEFAULT_VIEW_KEY);
+    if (next === 'tools' && org.mode !== 'default') localStorage.removeItem(DEFAULT_VIEW_KEY);
     else localStorage.setItem(DEFAULT_VIEW_KEY, next);
   } catch { /* storage blocked - keep running without failing */ }
 }

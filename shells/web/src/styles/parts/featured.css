@@ -172,6 +172,15 @@ html[data-ui-depth="flat"] .ftile-img { filter: none; }
   .featured { --ftile-h: 34vh; }
   .featured { --ftile-h: 34svh; }
 }
+@media (max-height: 500px) {
+  .featured { --ftile-h: 36vh; }
+  .featured {
+    --ftile-h: 36svh;
+    --featured-top-space: calc(var(--chrome-top) + var(--chrome-h) + .75rem);
+  }
+  .featured-track { padding-top: var(--featured-top-space); }
+  .gallery.has-featured .tool-masonry { padding-top: .75rem; }
+}
 
 /* A studio "product shot" per tile: a soft cyclorama sweep (a touch of light up top
    fading to a touch of shade at the floor), the preview floating with its own shadow,
@@ -787,6 +796,19 @@ html[data-a11y-motion="reduce"] .featured--coverflow .featured-go { transition: 
   --cf-cover-h: clamp(260px, var(--cf-cover-w), 320px);
 }
 .utilities-view .featured--coverflow .ftile { width: var(--cf-cover-w); }
+@media (max-height: 500px) {
+  .featured--coverflow,
+  .utilities-view .featured--coverflow {
+    --cf-cover-w: min(46vw, 200px);
+    --cf-cover-h: 148px;
+  }
+  .featured--coverflow .featured-track {
+    padding-top: calc(var(--chrome-top) + var(--chrome-h) + .5rem);
+    padding-bottom: .5rem;
+    min-height: calc(var(--cf-cover-h) + 1.5rem);
+  }
+  .featured--coverflow .ftile--icon { --fic-size: 68px; --fic-stroke: 5px; }
+}
 
 /* ── Mobile drag handle ──────────────────────────────────────────────────────
    Matches the tool editor's sheet grip, as a visual cue that the page slides up

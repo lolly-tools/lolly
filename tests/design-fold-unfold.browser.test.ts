@@ -184,7 +184,7 @@ test('Design with both columns, folded and open again: both are back, the same o
     // Folded, the person asks for the list. Open again, the list is the tab shown and
     // the inspector is still a tab of the pane.
     await resize(page, 466, 678);
-    await page.locator('.design-phone-panel [data-tab="layers"]').click();
+    await page.locator('.design-compact-actions').getByRole('button', { name: 'Layer/Page', exact: true }).click();
     await atRest(page);
     await resize(page, 951, 669);
     const after = await columns(page);
