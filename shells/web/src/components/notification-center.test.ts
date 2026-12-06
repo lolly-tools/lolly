@@ -64,3 +64,12 @@ test('a fuller list behind the queue is one press from its foot, and leaving clo
   assert.equal(opened, 1); assert.equal(queue(), null, 'the queue closes before the fuller list opens');
   off(); openNotifications(); assert.equal(more().hidden, true, 'gone with its source');
 });
+test('active notifications order Needs you first under plain headings', () => {
+  publishNotification({ id: 'info-1', title: 'Workspace note', tone: 'info', awaits: null });
+  publishNotification({ id: 'act-1', title: 'Review Launch Deck', tone: 'action', awaits: 'you' });
+  openNotifications();
+  const headings = [...queue().querySelectorAll('.notification-group-heading')].map(n => n.textContent);
+  assert.deepEqual(headings, ['Needs you', 'Everything else']);
+  const titles = [...queue().querySelectorAll('.notification-card h3')].map(n => n.textContent);
+  assert.deepEqual(titles, ['Review Launch Deck', 'Workspace note']);
+});

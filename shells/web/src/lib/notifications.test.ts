@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import assert from 'node:assert/strict';
 import { test, beforeEach } from 'node:test';
-import { publishNotification, notificationEntries, notificationCount, dismissNotification, delayNotification,
+import { publishNotification, notificationEntries, notificationCount, notificationNeedsYouCount, dismissNotification, delayNotification,
   restoreNotification, registerNotificationSource, configureNotifications, onNotificationsChange,
   _resetNotificationsForTests, type NotificationPreferencesStore } from './notifications.ts';
 
@@ -56,4 +56,10 @@ test('storage failure and a broken observer leave the other controls usable', as
   await configureNotifications({ read: async () => { throw new Error('Unavailable'); }, write: async () => { throw new Error('Unavailable'); } });
   onNotificationsChange(() => { throw new Error('Broken view'); }); let calls = 0; onNotificationsChange(() => { calls++; });
   publishNotification(notice); dismissNotification(notice.id); assert.equal(calls, 2); assert.equal(notificationCount(), 0);
+});
+test('notificationNeedsYouCount counts only items waiting on the person', () => {
+  publishNotification({ id: 'update', title: 'Announcement', tone: 'info', awaits: null });
+  publishNotification({ id: 'approval', title: 'Review asset', tone: 'action', awaits: 'you' });
+  assert.equal(notificationCount(), 2);
+  assert.equal(notificationNeedsYouCount(), 1);
 });

@@ -34,6 +34,7 @@ import { canStartCollab, startCollab } from '../lib/collab-availability.ts';
 import { syncCatalog, prefetchAssetsById, defaultHiddenToolIds } from '../catalog/sync.ts';
 import { shippedTemplateRef, userTemplateRef } from '../lib/template-ref.ts';
 import { createUserTemplateStore, type UserTemplate } from '../lib/user-templates.ts';
+import { firstMinuteCardMarkup, resolveFirstMinutePiece } from './gallery-first-minute.ts';
 import { galleryTemplates, templateChip, templateSearchTerms, templateMotionPreviews, infoTemplates, NO_INFO_TEMPLATES, type InfoTemplates } from './gallery-templates.ts';
 import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, wantLooks, wireCarousel, wireLookInterest } from './gallery-carousel.ts';
 import { cardMarkup, catLabel, fmtLabel, galleryExampleLooks, statusLabel, viewCardMarkup, viewFavKey, type SavedEntry } from './gallery-tiles.ts';
@@ -917,6 +918,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
       ${visibleCats.length === 0 ? galleryEmptyHtml(index.tools.length === 0) : `
         <div class="featured-mount"></div>
+        ${opts.only === 'utility' ? `<p class="utilities-lead">${escape(t('Quick file and brand actions on your device, ready to save to Assets.'))}</p>` : ''}
         ${homeShelvesHtml(opts.only, [[...new Set(sortedSaved.filter(e => !isBatchSlot(e.slot)).map(e => e.toolId))], favourites, toolById, hiddenTools])}
         <p class="gallery-search-status visually-hidden" role="status" aria-live="polite"></p>
         <div class="tool-masonry${opts.only === 'utility' ? ' tool-masonry--utility' : ''}"${cardSizeAttr(cardSize)}${layoutAttr(browseLayout)}${densityAttr(browseDensity)}></div>
@@ -1503,6 +1505,17 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     // sort pass below (which re-appends tool tiles in order) leaves them in place
     // at the front rather than shuffling them among the tools.
     const viewCards = opts.only === 'utility' ? utilityViews(speechOk).map(v => viewCardMarkup(v)).join('') : '';
+    const firstMinute = resolveFirstMinutePiece({
+      only: opts.only,
+      savedCount: savedEntries.length,
+      userTemplateCount: gtpl.own.length,
+      tools: allTools,
+      hiddenTools,
+      capabilities: host.capabilities,
+      darkTheme: theme.dark,
+      gtpl,
+    });
+    const firstMinuteHtml = firstMinute ? firstMinuteCardMarkup(firstMinute, theme.dark) : '';
     // Which tiles get eager, high-priority art. Sorted the way applyView() is about to
     // reorder the live nodes - `allTools`' own order is NOT the on-screen order, so
     // taking the first N of it would hand the priority hint to tiles further down the
@@ -1514,7 +1527,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       [...allTools].sort(sortCompare).filter(t => !hiddenTools.has(t.id))
         .slice(0, featuredHandle ? EAGER_TILES_WITH_HERO : EAGER_TILES).map(t => t.id),
     );
-    masonry.innerHTML = viewCards + allTools
+    masonry.innerHTML = firstMinuteHtml + viewCards + allTools
       .map(t => cardMarkup(t, latestByTool(t.id), host.capabilities, theme.dark, opts.only === 'utility', eagerIds.has(t.id), templateChip(gtpl, t)))
       .join('');
     syncDescriptions(masonry, browseLayout);
@@ -1616,6 +1629,12 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       el.classList.toggle('is-filtered', !match);
       el.classList.toggle('is-hidden-tool', vHidden);
       if (match) shown++;
+    }
+    const firstMinuteEl = masonry.querySelector<HTMLElement>('[data-first-minute]');
+    if (firstMinuteEl) {
+      const hideFirstMinute = Boolean(query.trim()) || activeCat !== 'all' || sortKey !== 'recent' || sortDir !== 'desc';
+      firstMinuteEl.classList.toggle('is-filtered', hideFirstMinute);
+      if (!hideFirstMinute) shown++;
     }
     // The Show-hidden box: last in the grid, only while this view's scope has hidden
     // tiles, label flipping with the reveal. Plain text (see its creation above).

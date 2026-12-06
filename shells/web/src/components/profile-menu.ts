@@ -33,7 +33,7 @@ import type { SwitchHost } from '../lib/design-system/switch.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { homeHref, navigateHome } from '../lib/home-destination.ts';
 import { navigateTo } from '../nav.ts';
-import { configureNotifications, notificationCount, onNotificationsChange } from '../lib/notifications.ts';
+import { configureNotifications, notificationCount, notificationNeedsYouCount, onNotificationsChange } from '../lib/notifications.ts';
 import { icon } from '../lib/icons.ts';
 import { historySettled } from '../lib/overlay-back.ts';
 import { mountAccountMenu } from '../lib/account-slot.ts';
@@ -90,9 +90,11 @@ export function attachProfileMenu(
   trigger.append(badge);
   let notificationCountSlot: HTMLElement | null = null;
   const updateNotifications = () => {
-    const count = notificationCount(); badge.hidden = count === 0; badge.textContent = count > 99 ? '99+' : String(count);
-    trigger.setAttribute('aria-label', count ? t('Profile and settings, {count} notifications', { count: String(count) }) : originalLabel ?? t('Profile and settings'));
-    if (notificationCountSlot?.isConnected) { notificationCountSlot.textContent = String(count); notificationCountSlot.hidden = count === 0; }
+    const needsYou = notificationNeedsYouCount();
+    const total = notificationCount();
+    badge.hidden = needsYou === 0; badge.textContent = needsYou > 99 ? '99+' : String(needsYou);
+    trigger.setAttribute('aria-label', needsYou ? t('Profile and settings, {count} notifications', { count: String(needsYou) }) : originalLabel ?? t('Profile and settings'));
+    if (notificationCountSlot?.isConnected) { notificationCountSlot.textContent = String(total); notificationCountSlot.hidden = total === 0; }
   };
 
   const popover = mountBodyPopover(trigger, (el, pop) => {

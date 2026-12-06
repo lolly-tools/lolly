@@ -38,7 +38,7 @@ export function approvalNotifications(
     const onDismiss = (): void => { acknowledge(row.id); };
     if (row.relation === 'inbox' && (row.state === 'submitted' || row.state === 'in_review')) {
       out.push({
-        id: `approval:${scope}:${row.id}:${row.stepIndex}`, tone: 'action', dismissible: true, onDismiss,
+        id: `approval:${scope}:${row.id}:${row.stepIndex}`, tone: 'action', awaits: 'you', dismissible: true, onDismiss,
         title: tRaw('Review {title}', { title: row.title }),
         body: tRaw('{name} asked for approval.', { name: row.createdByName }),
         action: { label: t('Review'), run: () => { open(row.id); } },
@@ -48,7 +48,7 @@ export function approvalNotifications(
       if (Number.isFinite(at) && now - at > DECISION_WINDOW_MS) continue;
       const approved = row.state === 'approved';
       out.push({
-        id: `approval:${scope}:${row.id}:${row.state}`, tone: approved ? 'info' : 'action', dismissible: true, onDismiss,
+        id: `approval:${scope}:${row.id}:${row.state}`, tone: approved ? 'info' : 'action', awaits: null, dismissible: true, onDismiss,
         title: approved ? tRaw('{title} is approved', { title: row.title }) : tRaw('{title} was not approved', { title: row.title }),
         action: { label: approved ? t('Get the file') : t('See why'), run: () => { open(row.id); } },
       });
@@ -60,7 +60,7 @@ export function approvalNotifications(
 /** Acknowledge the inbox message about this request, if there is one. */
 export function acknowledgeApprovalMessage(id: string): void {
   for (const message of inboxMessages()) {
-    if (message.data?.kind === 'export-review' && message.data.approvalId === id && message.dismissible) dismissMessage(message.id);
+    if (message.data?.approvalId === id && message.dismissible) dismissMessage(message.id);
   }
 }
 

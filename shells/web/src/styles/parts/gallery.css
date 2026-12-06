@@ -1847,6 +1847,19 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   .gallery:not(.has-featured) .yours-shelf { margin-top: calc(4.4rem + var(--safe-top)); }
 }
 
+/* Concise single-sentence Utilities lead (plan 397 M7). */
+.utilities-lead {
+  margin: var(--sp-5) var(--sp-7) 0;
+  font-size: var(--fs-md);
+  color: var(--ui-color-text-muted);
+  line-height: 1.45;
+}
+.gallery:not(.has-featured) .utilities-lead { margin-top: 6.4rem; }
+@media (max-width: 640px) {
+  .gallery:not(.has-featured) .utilities-lead { margin-top: calc(4.4rem + var(--safe-top)); }
+}
+.gallery:not(.has-featured) .utilities-lead ~ .tool-masonry { padding-top: var(--sp-5); }
+
 .gtile-sub {
   font-size: var(--fs-sm);
   color: hsl(var(--muted-foreground));

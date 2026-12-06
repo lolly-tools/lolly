@@ -4,7 +4,7 @@ import { mountModal, type ModalHandle } from './modal.ts';
 import { iconNode } from '../lib/icon-node.ts';
 import { t, tRaw } from '../i18n.ts';
 import { safeHref } from '../utils.ts';
-import { notificationEntries, notificationLinks, onNotificationsChange, dismissNotification, delayNotification, restoreNotification, publishNotification, type NotificationEntry } from '../lib/notifications.ts';
+import { notificationEntries, notificationLinks, notificationNeedsYou, onNotificationsChange, dismissNotification, delayNotification, restoreNotification, publishNotification, type NotificationEntry } from '../lib/notifications.ts';
 
 let open: ModalHandle<void> | undefined;
 function button(label: string, run: () => void): HTMLButtonElement {
@@ -29,11 +29,33 @@ export function openNotifications(returnFocus?: HTMLElement): void {
   const more = document.createElement('footer'); more.className = 'notification-center-more';
   let filter: 'active' | 'later' | 'dismissed' = 'active';
   const filters = new Map<string, HTMLButtonElement>();
+  const groupHeading = (key: string, label: string): HTMLElement => {
+    const el = document.createElement('p');
+    el.className = 'notification-group-heading';
+    el.dataset.notificationGroup = key;
+    el.textContent = label;
+    return el;
+  };
   const draw = () => {
     const hadFocus = list.contains(document.activeElement);
     const messages = notificationEntries().filter(entry => filter === 'dismissed' ? entry.dismissed : !entry.dismissed && (filter === 'later' ? !!entry.until : !entry.until));
     filters.forEach((node, key) => { node.setAttribute('aria-pressed', String(filter === key)); });
-    list.replaceChildren(...messages.map(entry => row(entry, modal)));
+    if (filter === 'active' && messages.length > 0) {
+      const needsYou = messages.filter(notificationNeedsYou);
+      const other = messages.filter(entry => !notificationNeedsYou(entry));
+      const nodes: HTMLElement[] = [];
+      if (needsYou.length > 0 && other.length > 0) {
+        nodes.push(groupHeading('needs-you', t('Needs you')), ...needsYou.map(entry => row(entry, modal)));
+        nodes.push(groupHeading('other', t('Everything else')), ...other.map(entry => row(entry, modal)));
+      } else if (needsYou.length > 0) {
+        nodes.push(groupHeading('needs-you', t('Needs you')), ...needsYou.map(entry => row(entry, modal)));
+      } else {
+        nodes.push(groupHeading('other', t('Everything else')), ...other.map(entry => row(entry, modal)));
+      }
+      list.replaceChildren(...nodes);
+    } else {
+      list.replaceChildren(...messages.map(entry => row(entry, modal)));
+    }
     if (!messages.length) list.append(empty);
     more.replaceChildren(...notificationLinks().map(link => button(link.label, () => { modal.close(); link.run(); })));
     more.hidden = !more.childElementCount;

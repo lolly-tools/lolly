@@ -32,12 +32,19 @@ export interface OrgWelcomePolicy {
   ctaHref?: string;
 }
 
+export interface OrgFirstPiecePolicy {
+  mode: 'default' | 'off' | 'custom';
+  toolId?: string;
+  templateId?: string;
+}
+
 export interface OrgFirstExperience {
   theme?: OrgThemePolicy;
   defaultView?: OrgDefaultViewPolicy;
   featuredTools?: OrgFeaturedToolsPolicy;
   featuredUtilities?: OrgFeaturedUtilitiesPolicy;
   welcome?: OrgWelcomePolicy;
+  firstPiece?: OrgFirstPiecePolicy;
 }
 
 let active: OrgFirstExperience | null = null;
@@ -112,6 +119,19 @@ export function orgWelcomeNotice(): OrgWelcomePolicy {
         ? { ctaLabel: w.ctaLabel.trim(), ctaHref: w.ctaHref.trim() }
         : {}),
     };
+  }
+  return { mode: 'default' };
+}
+
+export function orgFirstPiece(): OrgFirstPiecePolicy {
+  const fp = active?.firstPiece;
+  if (!fp) return { mode: 'default' };
+  if (fp.mode === 'off') return { mode: 'off' };
+  if (fp.mode === 'custom' && typeof fp.toolId === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(fp.toolId)) {
+    const templateId = typeof fp.templateId === 'string' && /^[a-z0-9][a-z0-9-_]{0,63}$/.test(fp.templateId)
+      ? fp.templateId
+      : undefined;
+    return { mode: 'custom', toolId: fp.toolId, ...(templateId ? { templateId } : {}) };
   }
   return { mode: 'default' };
 }

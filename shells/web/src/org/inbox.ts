@@ -45,6 +45,7 @@ export interface InboxMessage {
   id: string;
   kind: string;
   severity: Severity;
+  awaits?: 'you' | null;
   title: string;
   body?: string;
   cta?: { label: string; url: string };
@@ -112,13 +113,28 @@ export function messageFromRow(row: unknown): InboxMessage | null {
     data = {};
     for (const [k, v] of Object.entries(r.data as Record<string, unknown>)) if (typeof v === 'string') data[k] = v;
   }
+  const awaits = r.awaits === 'you' ? 'you' as const : r.awaits === null ? null : undefined;
   return {
     id, kind: typeof r.kind === 'string' ? r.kind : '', severity, title,
+    ...(awaits !== undefined ? { awaits } : {}),
     ...(body ? { body } : {}),
     ...(label && url ? { cta: { label, url } } : {}),
     ...(data ? { data } : {}),
     dismissible: r.dismissible === true,
   };
+}
+
+/** Whether an inbox message waits on the reader's own action (plan 397 M5). Pure. */
+export function inboxMessageNeedsYou(m: Pick<InboxMessage, 'kind' | 'severity' | 'awaits' | 'data'>): boolean {
+  if (m.awaits === 'you') return true;
+  if (m.awaits === null) return false;
+  const dk = m.data?.kind;
+  if (m.kind === 'request' || dk === 'access-request') return true;
+  if (m.kind === 'share' || dk === 'project-share') return true;
+  if (m.kind === 'collab' || dk === 'collab-invite') return true;
+  if (dk === 'comment-mention' || dk === 'batch-ready') return true;
+  if (m.kind === 'approval' && m.severity !== 'info' && m.data?.state !== 'approved' && m.data?.state !== 'rejected') return true;
+  return false;
 }
 
 /** The messages in an inbox answer, or null when the answer is not one. Pure. */
@@ -302,6 +318,7 @@ export function startInbox(opts: { initialUnread: number; principal?: string; re
   // which also acknowledges the message, so one request is never two rows.
   detachNotifications = registerNotificationSource('workspace', () => messages.filter(m => m.data?.kind !== 'export-review').map(m => ({
     id: `workspace:${scope}:${m.id}`, ...messageWords(m),
+    awaits: inboxMessageNeedsYou(m) ? 'you' as const : null,
     tone: m.severity === 'blocking' ? 'warning' as const : m.severity === 'action' ? 'action' as const : 'info' as const,
     dismissible: m.dismissible, onDismiss: () => { if (messages.find(row => row.id === m.id)?.dismissible) dismissMessage(m.id); },
     ...(m.data?.kind === 'access-request' || m.kind === 'collab' || m.data?.kind === 'collab-invite' || m.data?.kind === 'comment-mention' || m.data?.kind === 'comment-reply'
