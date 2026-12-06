@@ -13,7 +13,6 @@ import {
   registerAnchorJumper,
   registerWorkContextReader,
 } from '../lib/workspace-social.ts';
-import { mountWorkspacePill } from '../components/workspace-pill.ts';
 
 export interface ToolInputCommentsOptions {
   toolId: string;
@@ -57,7 +56,7 @@ function decorateInputRows(inputsEl: HTMLElement, toolId: string, getSessionId?:
     const tip = tRaw('Comment on {label}', { label: labelText });
     pinBtn.title = tip;
     pinBtn.setAttribute('aria-label', tip);
-    const ic = iconNode('pin', doc);
+    const ic = iconNode('messageCircle', doc);
     if (ic) pinBtn.append(ic);
 
     pinBtn.addEventListener('click', (e) => {
@@ -123,11 +122,6 @@ export function mountToolInputComments(opts: ToolInputCommentsOptions): () => vo
       obs.observe(inputsEl, { childList: true, subtree: true });
       cleanups.push(() => obs.disconnect());
     }
-  }
-
-  if (!opts.collaborating && opts.stageEl) {
-    const pill = mountWorkspacePill(opts.stageEl, opts.host, { className: 'workspace-pill--stage' });
-    if (pill) cleanups.push(() => pill.destroy());
   }
 
   cleanups.push(registerWorkContextReader(() => {

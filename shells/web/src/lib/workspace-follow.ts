@@ -28,7 +28,7 @@ const BANNER_CSS = `
   gap: var(--sp-3, 10px);
   padding: 6px 10px 6px 14px;
   border-radius: var(--radius-pill);
-  border: 1px solid hsl(var(--primary));
+  border: 1px solid hsl(var(--border));
   background: hsl(var(--card) / 0.96);
   color: hsl(var(--foreground));
   box-shadow: var(--ui-elevation-floating);

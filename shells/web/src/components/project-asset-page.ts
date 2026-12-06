@@ -112,9 +112,9 @@ export function buildProjectAssetPage(opts: ProjectAssetPageOptions): ProjectAss
   }
   const commentBtn = document.createElement('button');
   commentBtn.type = 'button';
-  commentBtn.className = 'btn';
+  commentBtn.className = 'btn btn--ghost';
   commentBtn.dataset.act = 'comment-on-file';
-  commentBtn.textContent = tRaw('Comment on file');
+  commentBtn.textContent = tRaw('Comment');
   commentBtn.addEventListener('click', () => {
     const activeName = String(selectedAsset?.meta?.name ?? opts.name);
     const activeId = String(selectedAsset?.id ?? opts.name);
@@ -141,7 +141,9 @@ export function buildProjectAssetPage(opts: ProjectAssetPageOptions): ProjectAss
       },
     });
   });
-  panel.append(back, heading, meta, preview, download, commentBtn);
-  for (const action of opts.actions ?? []) { const button = document.createElement('button'); button.type = 'button'; button.className = 'btn'; button.textContent = action.label; button.addEventListener('click', action.run); panel.append(button); }
-  panel.append(status); return panel;
+  const actionsBar = document.createElement('div');
+  actionsBar.className = 'project-asset-actions';
+  actionsBar.append(download, commentBtn);
+  for (const action of opts.actions ?? []) { const button = document.createElement('button'); button.type = 'button'; button.className = 'btn'; button.textContent = action.label; button.addEventListener('click', action.run); actionsBar.append(button); }
+  panel.append(back, heading, meta, preview, actionsBar, status); return panel;
 }

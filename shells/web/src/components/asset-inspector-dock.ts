@@ -35,11 +35,12 @@ export function mountAssetInspectorDock(dialog: HTMLDialogElement): () => void {
   if (favourites?.childElementCount) primary.append(favourites); else favourites?.remove();
   const commentFileBtn = document.createElement('button');
   commentFileBtn.type = 'button';
-  commentFileBtn.className = 'btn btn--sm btn--ghost';
+  commentFileBtn.className = 'btn btn--ghost';
   commentFileBtn.dataset.act = 'inspector-comment-file';
+  commentFileBtn.title = t('Comment');
+  commentFileBtn.setAttribute('aria-label', t('Comment'));
   const commentIc = iconNode('messageCircle', dialog.ownerDocument);
   if (commentIc) commentFileBtn.append(commentIc);
-  commentFileBtn.append(dialog.ownerDocument.createTextNode(` ${t('Comment on file')}`));
   const onCommentFile = (): void => {
     const fileName = (title?.textContent ?? '').trim() || 'Asset';
     const media = dialog.querySelector<HTMLMediaElement>('video, audio');
@@ -67,7 +68,7 @@ export function mountAssetInspectorDock(dialog: HTMLDialogElement): () => void {
   };
   commentFileBtn.addEventListener('click', onCommentFile);
   cleanups.push(() => commentFileBtn.removeEventListener('click', onCommentFile));
-  primary.append(commentFileBtn);
+  titleRow.insertBefore(commentFileBtn, toggle);
   if (primary.childElementCount) header.append(primary);
   const rail = document.createElement('div'); rail.className = 'cat-inspector-rail';
   const expand = document.createElement('button'); expand.type = 'button'; expand.className = 'btn btn--ghost'; expand.innerHTML = icon('sliders'); expand.setAttribute('aria-label', t('Expand asset details')); expand.title = t('Expand asset details'); rail.append(expand);

@@ -5,7 +5,7 @@
  *
  * Combines Project General Chat, 1:1 Teammate & Agent DMs, Universal Anchored
  * Threads (`canvas`, `object`, `input`, `file`, `cell`), Activity milestones,
- * `@mentions`, and `workRefs` item chips in one right-hand workspace column.
+ * `@mentions`, and `workRefs` item chips in one minimal right-hand workspace column.
  */
 import '../styles/parts/workspace-threads.css';
 import {
@@ -42,12 +42,10 @@ import {
 } from '../lib/workspace-social.ts';
 import { mountModal, type ModalHandle } from './modal.ts';
 
-const FILTERS: ReadonlyArray<{ id: UnifiedThreadFilter; label: string }> = [
+const PRIMARY_FILTERS: ReadonlyArray<{ id: UnifiedThreadFilter; label: string }> = [
   { id: 'all', label: 'All' },
-  { id: 'general', label: 'General & DMs' },
-  { id: 'anchored', label: 'Anchored' },
-  { id: 'unresolved', label: 'Unresolved' },
-  { id: 'involving', label: 'Involving you' },
+  { id: 'general', label: 'Chat' },
+  { id: 'anchored', label: 'Pins' },
 ];
 
 function isMobileViewport(): boolean {
@@ -71,7 +69,7 @@ function detectScopeFromLocation(opts?: OpenThreadsOptions): { projectId: string
   return { projectId, sessionId };
 }
 
-/** Pure DOM builder for clickable `WorkItemRefV1` chips (`Open` + peer `Follow`). */
+/** Pure DOM builder for clickable `WorkItemRefV1` chips (`Open` + live peer `Follow`). */
 export function renderWorkRefChips(
   doc: Document,
   refs: readonly WorkItemRefV1[] | undefined,
@@ -93,17 +91,17 @@ export function renderWorkRefChips(
     chip.dataset.workRefKind = ref.kind;
     chip.dataset.workRefId = ref.id;
 
-    const label = doc.createElement('span');
-    label.className = 'ws-workref-label';
-    label.textContent = `${ref.kind}: ${ref.label}`;
-    chip.append(label);
-
     if (!opts.removable) {
       const openBtn = doc.createElement('button');
       openBtn.type = 'button';
-      openBtn.className = 'ws-workref-act';
+      openBtn.className = 'ws-workref-open';
       openBtn.dataset.act = 'workref-open';
-      openBtn.textContent = tRaw('Open');
+      const linkIc = iconNode('link', doc);
+      if (linkIc) openBtn.append(linkIc);
+      const label = doc.createElement('span');
+      label.className = 'ws-workref-label';
+      label.textContent = ref.label;
+      openBtn.append(label);
       openBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (opts.onOpen) opts.onOpen(ref);
@@ -127,15 +125,21 @@ export function renderWorkRefChips(
         });
         chip.append(followBtn);
       }
-    } else if (opts.onRemove) {
-      const rmBtn = doc.createElement('button');
-      rmBtn.type = 'button';
-      rmBtn.className = 'ws-workref-act';
-      rmBtn.dataset.act = 'workref-remove';
-      rmBtn.setAttribute('aria-label', tRaw('Remove attachment'));
-      rmBtn.textContent = '×';
-      rmBtn.addEventListener('click', () => opts.onRemove?.(ref));
-      chip.append(rmBtn);
+    } else {
+      const label = doc.createElement('span');
+      label.className = 'ws-workref-label';
+      label.textContent = ref.label;
+      chip.append(label);
+      if (opts.onRemove) {
+        const rmBtn = doc.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'ws-workref-act';
+        rmBtn.dataset.act = 'workref-remove';
+        rmBtn.setAttribute('aria-label', tRaw('Remove attachment'));
+        rmBtn.textContent = '×';
+        rmBtn.addEventListener('click', () => opts.onRemove?.(ref));
+        chip.append(rmBtn);
+      }
     }
     list.append(chip);
   }
@@ -173,7 +177,7 @@ function buildMessageNode(doc: Document, msg: CommentMessage): HTMLElement {
   if (msg.authorKind === 'agent') {
     const tag = doc.createElement('span');
     tag.className = 'ws-agent-tag';
-    tag.textContent = tRaw('Agent');
+    tag.textContent = tRaw('AI');
     head.append(tag);
   }
   const stamp = relTime(msg.createdAt, Date.now(), tRaw);
@@ -217,11 +221,8 @@ interface PanelState {
 }
 
 function threadCardTitle(thread: CommentThread): string {
-  if (isProjectGeneralThread(thread)) return tRaw('Project General Chat');
-  if (isDmThread(thread)) {
-    const target = thread.anchor.kind === 'general' ? (thread.anchor.targetAgentId || thread.anchor.targetUserId) : undefined;
-    return target ? `${tRaw('Direct message')} · ${thread.authorName}` : `${tRaw('Direct message')} · ${thread.authorName}`;
-  }
+  if (isProjectGeneralThread(thread)) return tRaw('General chat');
+  if (isDmThread(thread)) return thread.authorName;
   return thread.authorName;
 }
 
@@ -244,23 +245,25 @@ function buildThreadListCard(
   who.textContent = threadCardTitle(thread);
   top.append(who);
 
-  const badge = doc.createElement('span');
-  badge.className = 'ws-anchor-badge';
-  badge.textContent = formatAnchorBadge(thread.anchor);
-  top.append(badge);
-  card.append(top);
-
-  const latest = thread.messages.at(-1);
-  const snippet = doc.createElement('p');
-  snippet.className = 'ws-thread-snippet';
-  snippet.textContent = latest && !latest.deletedAt ? latest.body : tRaw('No messages yet');
-  card.append(snippet);
-
   if (thread.resolvedAt) {
     const res = doc.createElement('span');
     res.className = 'ws-resolved-tag';
-    res.textContent = tRaw('Resolved');
-    card.append(res);
+    res.textContent = tRaw('Done');
+    top.append(res);
+  } else if (!isProjectGeneralThread(thread)) {
+    const badge = doc.createElement('span');
+    badge.className = 'ws-anchor-badge';
+    badge.textContent = formatAnchorBadge(thread.anchor);
+    top.append(badge);
+  }
+  card.append(top);
+
+  const latest = thread.messages.at(-1);
+  if (latest && !latest.deletedAt) {
+    const snippet = doc.createElement('p');
+    snippet.className = 'ws-thread-snippet';
+    snippet.textContent = latest.body;
+    card.append(snippet);
   }
 
   card.addEventListener('click', () => {
@@ -276,7 +279,7 @@ function buildActivityView(doc: Document, items: readonly WorkspaceActivityItem[
   if (!items.length) {
     const empty = doc.createElement('p');
     empty.className = 'ws-threads-status';
-    empty.textContent = tRaw('No project milestones recorded yet.');
+    empty.textContent = tRaw('No recent activity yet.');
     box.append(empty);
     return box;
   }
@@ -292,7 +295,7 @@ function buildActivityView(doc: Document, items: readonly WorkspaceActivityItem[
     if (act.actorKind === 'agent') {
       const tag = doc.createElement('span');
       tag.className = 'ws-agent-tag';
-      tag.textContent = tRaw('Agent');
+      tag.textContent = tRaw('AI');
       top.append(tag);
     }
     const when = relTime(act.createdAt, Date.now(), tRaw);
@@ -360,15 +363,16 @@ class UnifiedThreadsController {
     this.composerWrap.className = 'ws-threads-composer';
     this.targetRow = doc.createElement('div');
     this.targetRow.className = 'ws-composer-target';
+    this.targetRow.hidden = true;
     this.stagedRow = doc.createElement('div');
     this.mentionRow = doc.createElement('div');
     this.mentionRow.className = 'ws-composer-mentions';
 
     this.textarea = doc.createElement('textarea');
-    this.textarea.className = 'field-input';
-    this.textarea.rows = 2;
+    this.textarea.className = 'field-input field-input--sm';
+    this.textarea.rows = 1;
     this.textarea.maxLength = COMMENT_BODY_LIMIT;
-    this.textarea.placeholder = tRaw('Message, @mention teammate or agent…');
+    this.textarea.placeholder = tRaw('Message or @mention…');
 
     const actions = doc.createElement('div');
     actions.className = 'ws-composer-actions';
@@ -376,9 +380,10 @@ class UnifiedThreadsController {
     attachBtn.type = 'button';
     attachBtn.className = 'btn btn--sm btn--ghost';
     attachBtn.dataset.act = 'attach-current-item';
+    attachBtn.title = tRaw('Attach current view');
+    attachBtn.setAttribute('aria-label', attachBtn.title);
     const linkIc = iconNode('link', doc);
     if (linkIc) attachBtn.append(linkIc);
-    attachBtn.append(doc.createTextNode(` ${tRaw('Attach current view')}`));
     attachBtn.addEventListener('click', () => this.attachCurrentItem());
 
     this.sendBtn = doc.createElement('button');
@@ -387,11 +392,15 @@ class UnifiedThreadsController {
     this.sendBtn.textContent = tRaw('Send');
     actions.append(attachBtn, this.sendBtn);
 
+    const inputRow = doc.createElement('div');
+    inputRow.className = 'ws-composer-row';
+    inputRow.append(this.textarea, actions);
+
     this.statusEl = doc.createElement('p');
     this.statusEl.className = 'ws-threads-status';
     this.statusEl.setAttribute('role', 'status');
 
-    this.composerWrap.append(this.targetRow, this.stagedRow, this.mentionRow, this.textarea, actions);
+    this.composerWrap.append(this.targetRow, this.stagedRow, this.mentionRow, inputRow);
     this.root.append(this.toolbarEl, this.mainEl, this.composerWrap, this.statusEl);
 
     this.textarea.addEventListener('input', () => { void this.handleComposerInput(); });
@@ -432,7 +441,7 @@ class UnifiedThreadsController {
       };
       this.state.draftSubjectKind = 'dm';
       this.state.draftSubjectId = opts.targetAgentId ?? opts.targetUserId;
-      this.state.draftTitle = `${tRaw('Direct message')} · ${opts.targetAgentName || opts.targetUserName || tRaw('Member')}`;
+      this.state.draftTitle = opts.targetAgentName || opts.targetUserName || tRaw('Direct message');
     }
 
     await this.refresh();
@@ -470,18 +479,14 @@ class UnifiedThreadsController {
       }
       this.paint();
     } catch {
-      this.state.statusText = tRaw('Could not load threads. Showing cached items.');
+      this.state.statusText = tRaw('Offline · showing local threads.');
       this.paint();
     }
   }
 
   private attachCurrentItem(): void {
     const ref = readCurrentWorkContext();
-    if (!ref) {
-      this.state.statusText = tRaw('Open a session, file, folder, or Batch view to attach a chip.');
-      this.paintComposerMeta();
-      return;
-    }
+    if (!ref) return;
     if (this.state.stagedRefs.length >= COMMENT_WORK_REF_LIMIT) return;
     if (!this.state.stagedRefs.some(r => r.kind === ref.kind && r.id === ref.id)) {
       this.state.stagedRefs = [...this.state.stagedRefs, ref];
@@ -575,12 +580,17 @@ class UnifiedThreadsController {
     group.setAttribute('role', 'radiogroup');
     group.setAttribute('aria-label', tRaw('Thread filters'));
 
-    for (const f of FILTERS) {
+    const activePrimary: UnifiedThreadFilter =
+      this.state.filter === 'unresolved' || this.state.filter === 'involving'
+        ? 'anchored'
+        : this.state.filter;
+
+    for (const f of PRIMARY_FILTERS) {
       const btn = this.doc.createElement('button');
       btn.type = 'button';
       btn.className = 'ws-threads-filter-pill';
       btn.setAttribute('role', 'radio');
-      btn.setAttribute('aria-checked', String(!this.state.showActivity && this.state.filter === f.id));
+      btn.setAttribute('aria-checked', String(!this.state.showActivity && activePrimary === f.id));
       btn.dataset.threadFilter = f.id;
       btn.textContent = tRaw(f.label);
       btn.addEventListener('click', () => {
@@ -592,41 +602,72 @@ class UnifiedThreadsController {
       group.append(btn);
     }
 
+    const end = this.doc.createElement('div');
+    end.className = 'ws-threads-toolbar-end';
+
+    if (!this.state.showActivity && (activePrimary === 'anchored' || this.state.filter === 'unresolved')) {
+      const openOnly = this.doc.createElement('button');
+      openOnly.type = 'button';
+      openOnly.className = 'ws-threads-activity-btn';
+      openOnly.dataset.threadFilter = 'unresolved';
+      openOnly.setAttribute('aria-pressed', String(this.state.filter === 'unresolved'));
+      openOnly.textContent = tRaw('Open');
+      openOnly.addEventListener('click', () => {
+        this.state.filter = this.state.filter === 'unresolved' ? 'anchored' : 'unresolved';
+        this.state.selectedThreadId = null;
+        this.paint();
+      });
+      end.append(openOnly);
+    }
+
     const actBtn = this.doc.createElement('button');
     actBtn.type = 'button';
     actBtn.className = 'ws-threads-activity-btn';
     actBtn.dataset.act = 'toggle-activity';
     actBtn.setAttribute('aria-pressed', String(this.state.showActivity));
-    actBtn.textContent = tRaw('Activity');
+    actBtn.title = tRaw('Activity');
+    actBtn.setAttribute('aria-label', actBtn.title);
+    const spark = iconNode('aiSpark', this.doc);
+    if (spark) actBtn.append(spark);
+    else actBtn.textContent = tRaw('Activity');
     actBtn.addEventListener('click', () => {
       this.state.showActivity = !this.state.showActivity;
       void this.refresh();
     });
+    end.append(actBtn);
 
-    this.toolbarEl.append(group, actBtn);
+    this.toolbarEl.append(group, end);
   }
 
   private paintComposerMeta(): void {
     this.targetRow.replaceChildren();
     const activeThread = this.state.threads.find(th => th.id === this.state.selectedThreadId) ?? null;
-    const labelText = activeThread
-      ? `${tRaw('Replying in')} ${formatAnchorBadge(activeThread.anchor)}`
-      : (this.state.draftAnchor ? `${tRaw('New thread')} · ${this.state.draftTitle || formatAnchorBadge(this.state.draftAnchor)}` : tRaw('Message in Project General Chat'));
-    const span = this.doc.createElement('span');
-    span.textContent = labelText;
-    this.targetRow.append(span);
 
-    if (this.state.draftAnchor) {
+    if (activeThread) {
+      this.targetRow.hidden = true;
+      this.textarea.placeholder = isProjectGeneralThread(activeThread)
+        ? tRaw('Message project… (@ to mention)')
+        : tRaw('Reply… (@ to mention)');
+    } else if (this.state.draftAnchor) {
+      this.targetRow.hidden = false;
+      const badge = this.doc.createElement('span');
+      badge.className = 'ws-anchor-badge';
+      badge.textContent = this.state.draftTitle || formatAnchorBadge(this.state.draftAnchor);
       const clearBtn = this.doc.createElement('button');
       clearBtn.type = 'button';
       clearBtn.className = 'btn btn--sm btn--ghost';
-      clearBtn.textContent = tRaw('Cancel pin');
+      clearBtn.setAttribute('aria-label', tRaw('Clear target'));
+      clearBtn.textContent = '×';
       clearBtn.addEventListener('click', () => {
         this.state.draftAnchor = null;
         this.state.draftTitle = '';
         this.paint();
       });
-      this.targetRow.append(clearBtn);
+      this.targetRow.append(badge, clearBtn);
+      this.textarea.placeholder = tRaw('Add comment… (@ to mention)');
+    } else {
+      this.targetRow.hidden = true;
+      this.textarea.placeholder = tRaw('Message project… (@ to mention)');
     }
 
     this.stagedRow.replaceChildren();
@@ -644,7 +685,7 @@ class UnifiedThreadsController {
       const btn = this.doc.createElement('button');
       btn.type = 'button';
       btn.className = 'ws-threads-filter-pill';
-      btn.textContent = cand.kind === 'agent' ? `@${cand.name} (Agent)` : `@${cand.name}`;
+      btn.textContent = cand.kind === 'agent' ? `@${cand.name} · AI` : `@${cand.name}`;
       btn.addEventListener('click', () => this.insertMention(cand));
       this.mentionRow.append(btn);
     }
@@ -669,19 +710,21 @@ class UnifiedThreadsController {
       backBtn.type = 'button';
       backBtn.className = 'btn btn--sm btn--ghost';
       backBtn.dataset.act = 'threads-back';
-      backBtn.textContent = `← ${tRaw('All threads')}`;
+      backBtn.textContent = `← ${tRaw('Threads')}`;
       backBtn.addEventListener('click', () => {
         this.state.selectedThreadId = null;
         this.paint();
       });
       bar.append(backBtn);
 
-      const jumpBadge = this.doc.createElement('button');
-      jumpBadge.type = 'button';
-      jumpBadge.className = 'ws-anchor-badge';
-      jumpBadge.textContent = formatAnchorBadge(activeThread.anchor);
-      jumpBadge.addEventListener('click', () => jumpToCommentThread(activeThread));
-      bar.append(jumpBadge);
+      if (!isProjectGeneralThread(activeThread)) {
+        const jumpBadge = this.doc.createElement('button');
+        jumpBadge.type = 'button';
+        jumpBadge.className = 'ws-anchor-badge';
+        jumpBadge.textContent = formatAnchorBadge(activeThread.anchor);
+        jumpBadge.addEventListener('click', () => jumpToCommentThread(activeThread));
+        bar.append(jumpBadge);
+      }
 
       if (!isGeneralOrDmThread(activeThread)) {
         const resBtn = this.doc.createElement('button');
@@ -707,60 +750,18 @@ class UnifiedThreadsController {
 
     const snap = getWorkspaceSocialSnapshot();
     const visible = filterUnifiedThreads(this.state.threads, this.state.filter, snap.currentUser?.id ?? '');
-    const hasGeneral = visible.some(isProjectGeneralThread);
 
-    if ((this.state.filter === 'all' || this.state.filter === 'general') && !hasGeneral) {
-      const starter = this.doc.createElement('button');
-      starter.type = 'button';
-      starter.className = 'ws-thread-card is-pinned';
-      starter.dataset.act = 'open-general-starter';
-      const top = this.doc.createElement('div');
-      top.className = 'ws-thread-card-top';
-      const title = this.doc.createElement('span');
-      title.className = 'ws-thread-author';
-      title.textContent = tRaw('Project General Chat');
-      const badge = this.doc.createElement('span');
-      badge.className = 'ws-anchor-badge';
-      badge.textContent = tRaw('General chat');
-      top.append(title, badge);
-      const sub = this.doc.createElement('p');
-      sub.className = 'ws-thread-snippet';
-      sub.textContent = tRaw('Pinned space for project updates, links, and agent requests.');
-      starter.append(top, sub);
-      starter.addEventListener('click', () => {
-        this.state.draftAnchor = { kind: 'general', channel: 'project' };
-        this.state.draftTitle = tRaw('Project General Chat');
-        this.paintComposerMeta();
-        this.textarea.focus();
-      });
-      this.mainEl.append(starter);
-    }
-
-    if (!visible.length && this.state.filter !== 'all' && this.state.filter !== 'general') {
+    if (!visible.length) {
       const empty = this.doc.createElement('p');
       empty.className = 'ws-threads-status';
-      empty.textContent = tRaw('No threads match this filter yet.');
+      empty.textContent = this.state.filter === 'anchored' || this.state.filter === 'unresolved'
+        ? tRaw('Hover any control or canvas item to pin a comment.')
+        : tRaw('Start a conversation below or @mention an agent.');
       this.mainEl.append(empty);
       return;
     }
 
-    let shownPinnedHeader = false;
-    let shownAnchoredHeader = false;
     for (const thread of visible) {
-      const pinned = isGeneralOrDmThread(thread);
-      if (pinned && !shownPinnedHeader) {
-        shownPinnedHeader = true;
-        const h = this.doc.createElement('p');
-        h.className = 'ws-threads-section-title';
-        h.textContent = tRaw('General & Direct Messages');
-        this.mainEl.append(h);
-      } else if (!pinned && !shownAnchoredHeader) {
-        shownAnchoredHeader = true;
-        const h = this.doc.createElement('p');
-        h.className = 'ws-threads-section-title';
-        h.textContent = tRaw('Anchored Threads');
-        this.mainEl.append(h);
-      }
       this.mainEl.append(buildThreadListCard(this.doc, thread, false, (chosen) => {
         this.state.selectedThreadId = chosen.id;
         if (activeThreadsAdapter().markRead) void activeThreadsAdapter().markRead?.([chosen.id]);
@@ -820,11 +821,11 @@ export function openWorkspaceThreadsPanel(opts?: OpenThreadsOptions): void {
       dockIcon: () => icon('messageCircle'),
       dockLabel: () => t('Threads'),
       closeLabel: () => t('Close threads'),
-      minBox: { w: 320, h: 360 },
-      defaultSize: { w: 380, h: 620 },
+      minBox: { w: 300, h: 340 },
+      defaultSize: { w: 340, h: 580 },
       isMobile: isMobileViewport,
     });
-    desktopDockWin.title.textContent = t('Threads & Chat');
+    desktopDockWin.title.textContent = t('Threads');
     desktopDockWin.body.append(ctl.root);
   }
   desktopDockWin.reveal();

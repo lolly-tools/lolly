@@ -22,6 +22,7 @@ import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { t } from '../i18n.ts';
 import type { CommentThread } from '@lolly-tools/core/canvas-review-v1';
+import { iconNode } from '../lib/icon-node.ts';
 import { isTauriMobileShell } from '../lib/native-shell.ts';
 import { openUnifiedThreadsDrawer } from '../lib/workspace-social.ts';
 import { planBatch } from './batch.ts';
@@ -434,21 +435,13 @@ export function mountFactoryLenses<R extends LensRowShape>(
   function renderMatrixPanel(panel: HTMLElement): void {
     const header = doc.createElement('div');
     header.className = 'pro-lens-header';
-    const titleWrap = doc.createElement('div');
-    const h2 = doc.createElement('h2');
-    h2.textContent = t('Variant Matrix');
-    const sub = doc.createElement('p');
-    sub.className = 'pro-lens-sub';
-    sub.textContent = t('Inspect batch deliverables across two pivot axes and jump straight to any cell.');
-    titleWrap.append(h2, sub);
-
     const controls = doc.createElement('div');
     controls.className = 'pro-lens-controls';
     controls.append(
       makeAxisSelect(t('Rows'), rowAxis, (v) => { rowAxis = v; }),
       makeAxisSelect(t('Columns'), colAxis, (v) => { colAxis = v; }),
     );
-    header.append(titleWrap, controls);
+    header.append(controls);
     panel.append(header);
 
     const pivot = buildMatrixPivot(state.rows, rowAxis, colAxis, { format: state.format, unit: state.unit });
@@ -494,23 +487,20 @@ export function mountFactoryLenses<R extends LensRowShape>(
           const box = doc.createElement('div');
           box.className = 'pro-matrix-cell';
           box.dataset.cellCoord = cellCoord;
+          const cellTop = doc.createElement('div');
+          cellTop.className = 'pro-matrix-cell-top';
           const count = doc.createElement('span');
           count.className = 'pro-matrix-count';
           count.textContent = `${cell.rows.length} deliverable${cell.rows.length === 1 ? '' : 's'}`;
-          const meta = doc.createElement('span');
-          meta.className = 'pro-matrix-meta';
-          const formats = [...new Set(cell.rows.map((r) => r.format.toUpperCase()))].join(', ');
-          meta.textContent = `${formats} · ${cell.rows[0]!.size}`;
-          const btn = doc.createElement('button');
-          btn.type = 'button';
-          btn.className = 'btn btn--ghost btn--sm';
-          btn.textContent = t('Open in sheet');
-          btn.addEventListener('click', () => focusSheetRow(cell.rows[0]!.uid));
           const askBtn = doc.createElement('button');
           askBtn.type = 'button';
-          askBtn.className = 'btn btn--ghost btn--sm';
+          askBtn.className = 'btn btn--ghost btn--sm pro-matrix-cell-comment';
           askBtn.dataset.act = 'comment-cell';
-          askBtn.textContent = t('Comment / Ask agent');
+          askBtn.title = t('Comment');
+          askBtn.setAttribute('aria-label', t('Comment'));
+          const commentGlyph = iconNode('messageCircle', doc);
+          if (commentGlyph) askBtn.append(commentGlyph);
+          else askBtn.textContent = t('Comment');
           askBtn.addEventListener('click', () => {
             openUnifiedThreadsDrawer({
               filter: 'anchored',
@@ -520,7 +510,17 @@ export function mountFactoryLenses<R extends LensRowShape>(
               draftWorkRef: { kind: 'cell', id: cellCoord, label: `${rk} · ${ck}`, routeHash: '#/pro' },
             });
           });
-          box.append(count, meta, btn, askBtn);
+          cellTop.append(count, askBtn);
+          const meta = doc.createElement('span');
+          meta.className = 'pro-matrix-meta';
+          const formats = [...new Set(cell.rows.map((r) => r.format.toUpperCase()))].join(', ');
+          meta.textContent = `${formats} · ${cell.rows[0]!.size}`;
+          const btn = doc.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn--ghost btn--sm';
+          btn.textContent = t('Open in sheet');
+          btn.addEventListener('click', () => focusSheetRow(cell.rows[0]!.uid));
+          box.append(cellTop, meta, btn);
           td.append(box);
         }
         tr.append(td);
@@ -533,18 +533,6 @@ export function mountFactoryLenses<R extends LensRowShape>(
   }
 
   async function renderExceptionsPanel(panel: HTMLElement, gen: number): Promise<void> {
-    const header = doc.createElement('div');
-    header.className = 'pro-lens-header';
-    const titleWrap = doc.createElement('div');
-    const h2 = doc.createElement('h2');
-    h2.textContent = t('Exception Triage');
-    const sub = doc.createElement('p');
-    sub.className = 'pro-lens-sub';
-    sub.textContent = t('Only deliverables with preflight, rights, or embargo findings appear here.');
-    titleWrap.append(h2, sub);
-    header.append(titleWrap);
-    panel.append(header);
-
     const { entries, cleanCount, totalActive } = await collectRowExceptions(state.rows, host, {
       format: state.format,
       unit: state.unit,
@@ -573,7 +561,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
 
     const summary = doc.createElement('p');
     summary.className = 'pro-lens-sub';
-    summary.textContent = `${entries.length} deliverable${entries.length === 1 ? '' : 's'} need attention (${cleanCount} clean).`;
+    summary.textContent = `${entries.length} need attention · ${cleanCount} clean`;
     panel.append(summary);
 
     const grid = doc.createElement('div');
@@ -598,7 +586,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
       list.className = 'pro-lens-findings';
       for (const issue of entry.issues) {
         const li = doc.createElement('li');
-        li.textContent = `${issue.code}: ${issue.message}`;
+        li.textContent = issue.message;
         list.append(li);
       }
 
@@ -612,7 +600,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
       askBtn.type = 'button';
       askBtn.className = 'btn btn--ghost btn--sm';
       askBtn.dataset.act = 'comment-cell';
-      askBtn.textContent = t('Comment / Ask agent');
+      askBtn.textContent = t('Comment');
       askBtn.addEventListener('click', () => {
         openUnifiedThreadsDrawer({
           filter: 'anchored',
@@ -641,13 +629,9 @@ export function mountFactoryLenses<R extends LensRowShape>(
 
     const header = doc.createElement('div');
     header.className = 'pro-lens-header';
-    const titleWrap = doc.createElement('div');
-    const h2 = doc.createElement('h2');
-    h2.textContent = t('Content Calendar');
     const sub = doc.createElement('p');
     sub.className = 'pro-lens-sub';
-    sub.textContent = `${icsEntries.length} scheduled deliverable${icsEntries.length === 1 ? '' : 's'}${unscheduledCount > 0 ? ` (${unscheduledCount} unscheduled)` : ''}.`;
-    titleWrap.append(h2, sub);
+    sub.textContent = `${icsEntries.length} scheduled${unscheduledCount > 0 ? ` · ${unscheduledCount} unscheduled` : ''}`;
 
     const actions = doc.createElement('div');
     actions.className = 'pro-lens-controls';
@@ -674,7 +658,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
       saveBlob(blob, `${(state.zipName.trim() || 'lolly-schedule').replace(/[^a-zA-Z0-9._-]+/g, '-')}.ics`);
     });
     actions.append(exportBtn);
-    header.append(titleWrap, actions);
+    header.append(sub, actions);
     panel.append(header);
 
     if (groups.length === 0) {

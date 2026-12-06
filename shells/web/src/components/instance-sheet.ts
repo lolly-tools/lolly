@@ -209,7 +209,7 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
       const err = s.error ? `<p class="instance-probe instance-probe--err">${escape(s.error)}</p>` : '';
       const exportNote = s.exportNote ? `<p class="instance-summary">${escape(s.exportNote)}</p>` : '';
       const exportRow = !isTauriShell()
-        ? `<div class="instance-export-helper" style="margin-top:8px">
+        ? `<div class="instance-export-helper">
             <button type="button" class="btn btn--sm btn--ghost" data-act="connect-export-local"${s.exporting ? ' disabled' : ''}>${icon('download', { size: 16 })} ${s.exporting ? t('Exporting…') : t('Export local sessions to bring along')}</button>
             ${exportNote}
           </div>`
