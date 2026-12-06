@@ -153,6 +153,11 @@ const CSS = `
   background: hsl(var(--primary));
   box-shadow: 0 0 0 1.5px hsl(var(--card));
 }
+.workspace-team-popover-host {
+  position: fixed;
+  z-index: 100002;
+  transform-origin: top right;
+}
 .workspace-team-popover {
   width: min(320px, calc(100vw - 16px));
   max-height: min(480px, calc(100dvh - 24px));
@@ -441,24 +446,26 @@ export function renderTeamAgentsBody(doc: Document, host: Pick<HostV1, 'log'> | 
     footer.append(connectBtn);
   }
 
-  const secondary = doc.createElement('div');
-  secondary.className = 'workspace-team-secondary';
+  if (snapshot.connected || snapshot.peers.length > 0 || snapshot.unreadCount > 0 || provider?.openAgentSheet) {
+    const secondary = doc.createElement('div');
+    secondary.className = 'workspace-team-secondary';
 
-  const agentsBtn = makeActionBtn(doc, tRaw('Agents'), 'aiSpark', 'btn btn--sm btn--ghost', () => {
-    onDismiss();
-    if (provider?.openAgentSheet) provider.openAgentSheet();
-    else void import('../org/document-agents.ts').then(m => m.openUnifiedAgentSheet({ scope: 'device' }));
-  });
-  agentsBtn.dataset.act = 'manage-agents';
+    const agentsBtn = makeActionBtn(doc, tRaw('Agents'), 'aiSpark', 'btn btn--sm btn--ghost', () => {
+      onDismiss();
+      if (provider?.openAgentSheet) provider.openAgentSheet();
+      else void import('../org/document-agents.ts').then(m => m.openUnifiedAgentSheet({ scope: 'device' }));
+    });
+    agentsBtn.dataset.act = 'manage-agents';
 
-  const threadsBtn = makeActionBtn(doc, tRaw('Threads'), 'messageCircle', 'btn btn--sm btn--ghost', () => {
-    onDismiss();
-    openUnifiedThreadsDrawer();
-  });
-  threadsBtn.dataset.act = 'open-threads';
+    const threadsBtn = makeActionBtn(doc, tRaw('Threads'), 'messageCircle', 'btn btn--sm btn--ghost', () => {
+      onDismiss();
+      openUnifiedThreadsDrawer();
+    });
+    threadsBtn.dataset.act = 'open-threads';
 
-  secondary.append(agentsBtn, threadsBtn);
-  footer.append(secondary);
+    secondary.append(agentsBtn, threadsBtn);
+    footer.append(secondary);
+  }
   wrap.append(footer);
   return wrap;
 }
@@ -516,7 +523,7 @@ export function mountWorkspacePill(
   popover = mountBodyPopover(primaryBtn, (el, handle) => {
     el.replaceChildren(renderTeamAgentsBody(doc, host, () => handle.close(true)));
     return el.querySelector<HTMLElement>('button');
-  }, { className: 'workspace-team-popover-host', ariaLabel: tRaw('Team and agents') });
+  }, { className: 'workspace-team-popover-host', role: 'dialog', ariaLabel: tRaw('Team and agents') });
 
   primaryBtn.addEventListener('click', () => {
     if (isPhone()) {

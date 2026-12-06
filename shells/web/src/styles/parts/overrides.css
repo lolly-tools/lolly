@@ -181,6 +181,12 @@ body > svg:not([style]) {
   }
 }
 
+.sidebar-back-row > .tools-home .back-pill-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* While a drag-scrub is live (lib/scrub.ts) every surface shows the ew-resize cursor
    and nothing selects - otherwise dragging a number field paints a text selection
    across whatever the pointer crosses. In the overrides layer because an `!important`

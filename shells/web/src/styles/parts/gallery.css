@@ -190,7 +190,7 @@ body:has(> .view-fade) .gallery-footer[data-persist-over-fade] {
    the strip pads its own track, which leaves the card sitting a little loose above
    the covers - the fixed-position toast never met that case, and a rare loose gap
    beats reaching into another sheet's hero. */
-@media (max-width: 640px) {
+@media (max-width: 640px), (max-height: 500px) {
   .personalize-nudge {
     position: relative;
     top: auto; right: auto;
@@ -258,9 +258,9 @@ body:has(> .view-fade) .gallery-footer[data-persist-over-fade] {
      the unlayered lib/jelly.ts bridge sheet) */
   background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0;
 }
-.gallery-search-wrap--jelly .gallery-search-icon,
-.gallery-search-wrap--jelly .gallery-search-clear,
-.gallery-search-wrap--jelly .gallery-search-kbd { z-index: 1; }
+.gallery-search-icon,
+.gallery-search-clear,
+.gallery-search-kbd { z-index: 1; }
 
 .gallery-search {
   width: 100%;

@@ -462,7 +462,7 @@ export const localThreadsAdapter: WorkspaceThreadsAdapter = {
       ...(workRefs.length ? { workRefs } : {}),
     };
     const created: CommentThread = {
-      id: makeLocalId('thr'),
+      id: makeLocalId('lthr'),
       sessionId: input.sessionId || 'local',
       anchor,
       authorId: user.id,

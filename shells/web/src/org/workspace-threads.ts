@@ -90,17 +90,27 @@ function shapeActivityItem(raw: unknown): WorkspaceActivityItem | null {
   };
 }
 
-function threadWritePath(thread: CommentThread): string {
+function isLocalOnlyThread(thread: CommentThread): boolean {
+  return thread.id.startsWith('lthr_') || thread.sessionId === 'local';
+}
+
+function threadWriteTarget(thread: CommentThread): { path: string; bodyPrefix: Record<string, unknown> } {
   if (isDmThread(thread)) {
-    return `/api/v1/me/threads/${encodeURIComponent(thread.id)}`;
+    return { path: '/api/v1/me/threads', bodyPrefix: { threadId: thread.id } };
   }
   if (thread.projectId && (!thread.sessionId || (thread.anchor.kind !== 'canvas' && thread.anchor.kind !== 'object'))) {
-    return `/api/v1/projects/${encodeURIComponent(thread.projectId)}/threads/${encodeURIComponent(thread.id)}`;
+    return {
+      path: `/api/v1/projects/${encodeURIComponent(thread.projectId)}/threads/${encodeURIComponent(thread.id)}`,
+      bodyPrefix: {},
+    };
   }
   if (thread.sessionId && thread.sessionId !== 'local') {
-    return `/api/v1/sessions/${encodeURIComponent(thread.sessionId)}/comments/${encodeURIComponent(thread.id)}`;
+    return {
+      path: `/api/v1/sessions/${encodeURIComponent(thread.sessionId)}/comments/${encodeURIComponent(thread.id)}`,
+      bodyPrefix: {},
+    };
   }
-  return `/api/v1/me/threads/${encodeURIComponent(thread.id)}`;
+  return { path: '/api/v1/me/threads', bodyPrefix: { threadId: thread.id } };
 }
 
 function createRoutePath(input: CreateUnifiedThreadInput): string | null {
@@ -122,6 +132,11 @@ export function createOrgThreadsAdapter(opts: {
 }): WorkspaceThreadsAdapter {
   const base = getInstanceBase();
   const isValid = (): boolean => Boolean(opts.principal()) && getInstanceBase() === base;
+  const knownThreads = new Map<string, CommentThread>();
+  const rememberThread = (thread: CommentThread): CommentThread => {
+    if (!isLocalOnlyThread(thread)) knownThreads.set(thread.id, thread);
+    return thread;
+  };
 
   async function safeJsonGet(path: string): Promise<unknown> {
     if (!isValid()) return null;
@@ -163,7 +178,9 @@ export function createOrgThreadsAdapter(opts: {
         requests.push(safeJsonGet(`/api/v1/sessions/${encodeURIComponent(scope.sessionId)}/comments`).then(parseThreadsPayload));
       }
       const results = await Promise.all(requests);
-      return mergeThreadSets(results);
+      const merged = mergeThreadSets(results);
+      for (const th of merged) rememberThread(th);
+      return merged;
     },
 
     async createThread(input: CreateUnifiedThreadInput) {
@@ -189,16 +206,18 @@ export function createOrgThreadsAdapter(opts: {
       }
       const saved = parseSingleThread(body);
       if (!saved) throw new Error('Could not save thread. Try again.');
-      return saved;
+      return rememberThread(saved);
     },
 
     async replyThread(thread: CommentThread, input: ReplyUnifiedThreadInput) {
-      if (thread.id.startsWith('thr_')) {
+      if (isLocalOnlyThread(thread)) {
         return localThreadsAdapter.replyThread(thread, input);
       }
       const mentions = cleanMentionIds(input.mentions);
       const workRefs = readWorkItemRefs((input.workRefs ?? []).slice(0, COMMENT_WORK_REF_LIMIT));
-      const { status, body } = await postJson(threadWritePath(thread), {
+      const target = threadWriteTarget(thread);
+      const { status, body } = await postJson(target.path, {
+        ...target.bodyPrefix,
         revision: thread.revision,
         action: 'reply',
         messageId: crypto.randomUUID(),
@@ -211,14 +230,16 @@ export function createOrgThreadsAdapter(opts: {
       }
       const saved = parseSingleThread(body);
       if (!saved) throw new Error('Could not send reply. Refresh and try again.');
-      return saved;
+      return rememberThread(saved);
     },
 
     async setResolved(thread: CommentThread, resolved: boolean) {
-      if (thread.id.startsWith('thr_')) {
+      if (isLocalOnlyThread(thread) || isDmThread(thread)) {
         return localThreadsAdapter.setResolved(thread, resolved);
       }
-      const { status, body } = await postJson(threadWritePath(thread), {
+      const target = threadWriteTarget(thread);
+      const { status, body } = await postJson(target.path, {
+        ...target.bodyPrefix,
         revision: thread.revision,
         action: resolved ? 'resolve' : 'reopen',
       });
@@ -227,24 +248,54 @@ export function createOrgThreadsAdapter(opts: {
       }
       const saved = parseSingleThread(body);
       if (!saved) throw new Error('Could not update thread status.');
-      return saved;
+      return rememberThread(saved);
     },
 
     async deleteMessage(thread: CommentThread, messageId: string) {
-      const { body } = await postJson(threadWritePath(thread), {
+      const target = threadWriteTarget(thread);
+      const { body } = await postJson(target.path, {
+        ...target.bodyPrefix,
         revision: thread.revision,
         action: 'delete',
         messageId,
       });
       const saved = parseSingleThread(body);
       if (!saved) throw new Error('Could not delete message.');
-      return saved;
+      return rememberThread(saved);
     },
 
     async markRead(threadIds: readonly string[]) {
-      const clean = [...new Set(threadIds.filter(id => commentId(id) && !id.startsWith('thr_')))];
+      const clean = [...new Set(threadIds.filter(id => commentId(id) && !id.startsWith('lthr_')))];
       if (!clean.length) return;
-      await postJson('/api/v1/me/thread-reads', { threadIds: clean });
+      const byProject = new Map<string, string[]>();
+      const bySession = new Map<string, string[]>();
+      const personalIds: string[] = [];
+      for (const id of clean) {
+        const known = knownThreads.get(id);
+        if (known && isLocalOnlyThread(known)) continue;
+        if (known?.projectId && !isDmThread(known)) {
+          const list = byProject.get(known.projectId) ?? [];
+          list.push(id);
+          byProject.set(known.projectId, list);
+        } else if (known?.sessionId && known.sessionId !== 'local' && !isDmThread(known)) {
+          const list = bySession.get(known.sessionId) ?? [];
+          list.push(id);
+          bySession.set(known.sessionId, list);
+        } else {
+          personalIds.push(id);
+        }
+      }
+      const writes: Array<Promise<unknown>> = [];
+      for (const [projectId, ids] of byProject) {
+        writes.push(postJson(`/api/v1/projects/${encodeURIComponent(projectId)}/thread-reads`, { threadIds: ids }));
+      }
+      for (const [sessionId, ids] of bySession) {
+        writes.push(postJson(`/api/v1/sessions/${encodeURIComponent(sessionId)}/comments/reads`, { threadIds: ids }));
+      }
+      if (personalIds.length) {
+        writes.push(postJson('/api/v1/me/thread-reads', { threadIds: personalIds }));
+      }
+      await Promise.all(writes);
     },
 
     async suggestMentions(query: string, projectId?: string | null): Promise<readonly MentionCandidate[]> {

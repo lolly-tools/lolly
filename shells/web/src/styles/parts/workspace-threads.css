@@ -432,10 +432,14 @@
   margin-top: 8px;
 }
 
-@media (hover: none) {
+@media (hover: none), (pointer: coarse) {
+  .tool-input-comment-pin {
+    min-width: 32px;
+    min-height: 32px;
+  }
   .input-row:focus-within .tool-input-comment-pin,
   .block-item:focus-within > .block-head .tool-input-comment-pin {
-    opacity: 0.8;
+    opacity: 0.85;
     pointer-events: auto;
   }
 }

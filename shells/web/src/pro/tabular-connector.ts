@@ -512,17 +512,25 @@ export function mountTabularConnectorPanel<R extends LensRowShape>(
     }
   };
 
+  let loadSeq = 0;
+  let disposed = false;
+
   const onLoadClick = async (): Promise<void> => {
-    if (state.running) return;
+    if (state.running || disposed) return;
+    const mySeq = ++loadSeq;
+    const snapBom = activeBom;
+    const snapFormat = state.format;
+    const fallbackTool = ui.defaultTool.control.value.trim() || state.rows.find((r) => Boolean(r.toolId))?.toolId || 'qr-code';
     try {
-      const desc = descriptorFromPanelControls(ui, activeBom, cachedXlsxLabel);
+      const desc = descriptorFromPanelControls(ui, snapBom, cachedXlsxLabel);
       const nextSnap = await fetchWebTabularSnapshot(desc, readCreds(), {
         ...(desc.kind === 'csv' ? { csvText: ui.csvText.control.value } : {}),
         ...(desc.kind === 'xlsx' && cachedXlsxBytes ? { xlsxBytes: cachedXlsxBytes } : {}),
         ...(deps.fetchFn ? { fetchFn: deps.fetchFn } : {}),
       });
-      const fallbackTool = ui.defaultTool.control.value.trim() || state.rows.find((r) => Boolean(r.toolId))?.toolId || 'qr-code';
-      const built = await buildBatchRowsFromSnapshot(nextSnap, activeBom, fallbackTool, state.format, deps);
+      if (disposed || mySeq !== loadSeq || state.running) return;
+      const built = await buildBatchRowsFromSnapshot(nextSnap, snapBom, fallbackTool, snapFormat, deps);
+      if (disposed || mySeq !== loadSeq || state.running) return;
       lastDiff = currentSnapshot
         ? diffTabularSnapshots(currentSnapshot, nextSnap, currentPlan && built.plan ? { prev: currentPlan, next: built.plan } : built.plan)
         : null;
@@ -536,6 +544,7 @@ export function mountTabularConnectorPanel<R extends LensRowShape>(
       syncKindFields();
       deps.onStatusMessage(`Loaded ${nextSnap.rows.length} row(s) from ${nextSnap.sourceKind} (${nextSnap.sha256.slice(0, 12)}).`);
     } catch (err) {
+      if (disposed || mySeq !== loadSeq) return;
       deps.onStatusMessage(`Failed to load tabular source: ${(err as Error).message}`, true);
     }
   };
@@ -601,6 +610,10 @@ export function mountTabularConnectorPanel<R extends LensRowShape>(
       syncKindFields();
       populateXlsxTabs(bytes, label);
     },
-    dispose: () => triggerBtn?.removeEventListener('click', onTriggerClick),
+    dispose: () => {
+      disposed = true;
+      loadSeq++;
+      triggerBtn?.removeEventListener('click', onTriggerClick);
+    },
   };
 }
