@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* Unified right-hand Threads, General Chat, DMs, and universal anchor pins. */
-
+@layer views {
 .ws-threads-root {
   display: flex;
   flex-direction: column;
@@ -144,7 +144,7 @@
   max-width: 100%;
   padding: 2px 7px;
   border-radius: var(--radius-pill);
-  border: 1px solid hsl(var(--primary) / 0.28);
+  border: 1px solid hsl(var(--border));
   background: hsl(var(--primary) / 0.09);
   color: hsl(var(--primary-text));
   font-size: var(--fs-2xs);
@@ -153,6 +153,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ws-anchor-badge:hover {
+  border-color: hsl(var(--primary) / 0.45);
 }
 
 .ws-resolved-tag,
@@ -371,4 +375,5 @@ html[data-a11y-motion="reduce"] .ws-threads-activity-btn,
 html[data-a11y-motion="reduce"] .ws-thread-card,
 html[data-a11y-motion="reduce"] .tool-input-comment-pin {
   transition: none;
+}
 }
