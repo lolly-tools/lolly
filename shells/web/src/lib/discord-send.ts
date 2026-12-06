@@ -20,7 +20,7 @@ import { t } from '../i18n.ts';
 import { isTauriShell } from './instance-choice.ts';
 import { providerFetch } from './provider-auth.ts';
 import { getConnection, hasConnection, removeConnection, saveConnection } from './provider-connections.ts';
-import type { SendTarget } from './send-target.ts';
+import { composeSocialPostText, type SendTarget } from './send-target.ts';
 
 const KIND = 'discord';
 
@@ -74,13 +74,26 @@ export function discordSendTarget(): SendTarget {
     hint: isTauriShell()
       ? t('Posts this file into the Discord channel behind your webhook. The webhook URL stays on this device; anyone holding such a URL can post to that channel, so treat it like a key.')
       : t('Posts this file into the Discord channel behind your webhook. The webhook URL stays in this browser; anyone holding such a URL can post to that channel, so treat it like a key.'),
-    send: async ({ bytes, name, format, mime }) => {
+    send: async ({ bytes, name, format, mime, editorial }) => {
       const conn = await getConnection(KIND);
       const url = conn?.config?.url;
       if (!url) throw new Error(t('Connect a Discord webhook in Profile first'));
       const filename = name.toLowerCase().endsWith(`.${format}`) ? name : `${name}.${format}`;
+      const hasRichCopy = Boolean(
+        editorial?.postCopy?.trim()
+        || editorial?.utmUrl?.trim()
+        || editorial?.hashtags?.some((h) => h.trim().length > 0),
+      );
+      const content = hasRichCopy ? composeSocialPostText(editorial, '', 2000) : '';
+      const attachment: { id: number; filename: string; description?: string } = { id: 0, filename };
+      if (editorial?.altText?.trim()) {
+        attachment.description = editorial.altText.trim().slice(0, 1024);
+      }
       const form = new FormData();
-      form.append('payload_json', JSON.stringify({ attachments: [{ id: 0, filename }] }));
+      form.append('payload_json', JSON.stringify({
+        ...(content ? { content } : {}),
+        attachments: [attachment],
+      }));
       form.append('files[0]', new Blob([bytes as BlobPart], { type: mime || 'application/octet-stream' }), filename);
       const res = await providerFetch(`${url}?wait=true`, { method: 'POST', body: form });
       if (res.status === 413) throw new Error(t('That file is larger than this Discord server accepts'));

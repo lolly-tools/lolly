@@ -31,7 +31,7 @@ import { marksToCsv, csvToMarks } from '../lib/print-marks-csv.ts';
 // Output-dimension units the batch can target. px is the design canvas; the
 // rest are physical and convert per format at export time (engine/src/units.js).
 const UNIT_OPTIONS = ['px', 'mm', 'cm', 'in', 'pt'];
-import { deriveColumns, cellInput, bulkTargets, fieldIdOfKey, rowInputs } from './model.ts';
+import { deriveColumns, cellInput, bulkTargets, fieldIdOfKey, rowInputs, SOCIAL_SCHEDULE_KEY_SET } from './model.ts';
 import { documentTemplate, fieldTemplates, rowRenderValues } from './design-fields.ts';
 import { renderGridHtml, bodyRow } from './grid.ts';
 import { createGridNav } from './grid-nav.ts';
@@ -49,7 +49,7 @@ import { t, tRaw } from '../i18n.ts';
 import { escape } from '../utils.ts';
 import { fold, tokenize, scoreHaystack } from '../lib/search/match.ts';
 import { askExportLock } from '../lib/export-lock.ts';
-import { getTool, renderRowToBlob, isExportable } from './render-export.ts';
+import { getTool, renderRowToBlob, renderRowBytesForPublish, isExportable } from './render-export.ts';
 import { planBatch, notesFromFindings, rowsAtSizes } from './batch.ts';
 import { blockingProblems, createBatchRowCheck, skippedFindings } from './preflight-rows.ts';
 import type { Finding } from '@lolly/engine';
@@ -589,9 +589,9 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       const loaded = await getTool(tool.id);
       row.artifactDigest = loaded.artifactDigest;
       row.manifest = loaded.manifest;
-      // Drop values that no longer correspond to an input on the new tool.
+      // Drop values that no longer correspond to an input on the new tool, while keeping social schedule metadata.
       const ids = new Set((loaded.manifest.inputs ?? []).map((i: any) => i.id));
-      row.values = Object.fromEntries(Object.entries(row.values).filter(([k]) => ids.has(k)));
+      row.values = Object.fromEntries(Object.entries(row.values).filter(([k]) => ids.has(k) || SOCIAL_SCHEDULE_KEY_SET.has(k)));
       // Drop a per-row format the new tool can't produce.
       if (row.format && !(loaded.manifest.render?.formats ?? []).includes(row.format)) row.format = undefined;
       // Hide only the columns this tool just introduced - EXCEPT a whitelist of
@@ -1947,8 +1947,12 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     loadManifest: async (id) => (await getTool(id).catch(() => null))?.manifest ?? null,
     getSizeSets: () => sizeSets,
     onRowsReplaced: () => { zipNameInput.value = state.zipName; columns = renderGrid(); },
-    onFocusRow: (uid) => { gridHost.querySelector<HTMLElement>(`tr[data-row="${CSS.escape(uid)}"] td[tabindex]`)?.focus(); },
+    onFocusRow: (uid) => { columns = renderGrid(); gridHost.querySelector<HTMLElement>(`tr[data-row="${CSS.escape(uid)}"] td[tabindex]`)?.focus(); },
     onStatusMessage: (msg, isError) => showProgress(`<p class="pro-progress-msg${isError ? ' pro-log-err' : ''}">${escape(msg)}</p>`),
+    renderRowForPublish: async (uid) => {
+      const row = rowByUid(uid);
+      return row?.toolId ? renderRowBytesForPublish(row, host, state) : null;
+    },
   });
   (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { factoryLenses?.dispose(); kitPanel?.dispose(); detachHeaderExtras(); detachLangMenu(); closeBulkPopover(); closeSessions(); closePrintPopover(); closeTemplatePicker(); closeBlocksPanel(); rowActions.destroy(); cellSelection.destroy(); batchFormatPicker.destroy(); nav.destroy(); detachResize(); detachReorder(); detachScrub(); zoomHud.destroy(); document.documentElement.style.zoom = previousZoom; document.removeEventListener('pointerdown', onDocPointer); document.removeEventListener('keydown', onAddRowKey, true); };
 

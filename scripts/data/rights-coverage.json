@@ -473,6 +473,7 @@
         "shells/web/src/pro/zip.ts",
         "shells/web/src/pro/index.ts",
         "shells/web/src/pro/factory-lenses.ts",
+        "shells/web/src/pro/social-calendar.ts",
         "shells/web/src/pro/run-overlay.ts",
         "shells/web/src/pro/folder-export.ts",
         "shells/web/src/lib/background-delivery.ts"
@@ -505,6 +506,7 @@
         "shells/web/src/lib/agent-copy.ts",
         "shells/web/src/pro/index.ts",
         "shells/web/src/pro/factory-lenses.ts",
+        "shells/web/src/pro/social-calendar.ts",
         "shells/web/src/components/compare-results.ts",
         "shells/web/src/components/compare-visual-results.ts",
         "shells/web/src/views/timeline-panel/marks.ts"

@@ -32,7 +32,7 @@ import {
   cacheToken, cachedToken, getConnection, hasConnection, removeConnection, saveConnection,
 } from './provider-connections.ts';
 import { isTauriShell } from './instance-choice.ts';
-import type { SendTarget } from './send-target.ts';
+import { composeSocialPostText, type SendTarget } from './send-target.ts';
 
 const KIND = 'mastodon';
 const SCOPES = 'write:media write:statuses read:accounts';
@@ -135,12 +135,14 @@ export function mastodonSendTarget(): SendTarget {
     hint: isTauriShell()
       ? t('Posts this file to your Mastodon account. Your sign-in stays on this device, and whether it is remembered between sessions is your choice in Profile.')
       : t('Posts this file to your Mastodon account. Your sign-in stays in this browser, and whether it is remembered between sessions is your choice in Profile.'),
-    send: async ({ bytes, name, mime }) => {
+    send: async ({ bytes, name, mime, editorial }) => {
       const { server, token } = await mastodonToken();
       const auth = { Authorization: `Bearer ${token}` };
+      const mediaDescription = editorial?.altText || editorial?.title || name;
+      const statusText = composeSocialPostText(editorial, name, 500);
       const form = new FormData();
       form.append('file', new Blob([bytes as BlobPart], { type: mime || 'application/octet-stream' }), name);
-      form.append('description', name);
+      form.append('description', mediaDescription);
       const up = await providerFetch(`${server}/api/v2/media`, { method: 'POST', headers: auth, body: form });
       if (up.status === 401) throw new Error(t('Your Mastodon session ended - connect again in Profile'));
       if (up.status === 413 || up.status === 422) throw new Error(t('That file is larger than your Mastodon server accepts'));
@@ -159,7 +161,7 @@ export function mastodonSendTarget(): SendTarget {
       const post = await providerFetch(`${server}/api/v1/statuses`, {
         method: 'POST',
         headers: { ...auth, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: name, media_ids: [media.id], visibility: 'public' }),
+        body: JSON.stringify({ status: statusText, media_ids: [media.id], visibility: 'public' }),
       });
       if (!post.ok) throw new Error(t('Mastodon post failed ({status})', { status: post.status }));
       const status = await post.json() as { url?: string };

@@ -61,6 +61,7 @@ import {
   clearOrgDeliveryTargets,
   type OrgDeliveryDestination,
 } from './delivery-targets.ts';
+import { startOrgCampaignCalendar } from './campaign-calendar-bridge.ts';
 import { setInjectedTools } from '../lib/injected-tools.ts';
 import { setOrgGovernanceResolver, type FlagGovernance } from './governance.ts';
 // The probe half of this seam, in its own leaf so boot can run it without loading
@@ -372,6 +373,12 @@ function stopWorkspaceSocial(): void {
   unregisterWorkspaceSocial = null;
   stop?.();
 }
+let unregisterCampaignCalendar: (() => void) | null = null;
+function stopCampaignCalendar(): void {
+  const stop = unregisterCampaignCalendar;
+  unregisterCampaignCalendar = null;
+  stop?.();
+}
 /** Unregister for the input-policy tool-mount hook (applyOrgToolPolicies), so a
  *  re-init replaces rather than stacks it. Null on a dormant instance: the hook is
  *  registered only on the member branch, so an ungoverned shell's mount path never
@@ -610,6 +617,7 @@ export async function signOutOfInstance(): Promise<boolean> {
 async function forgetMemberHere(): Promise<void> {
   unregisterWorkspaceSocial?.();
   unregisterWorkspaceSocial = null;
+  stopCampaignCalendar();
   await forgetTeamOrigins();
   try { localStorage.removeItem(orgConfigKey()); } catch { /* storage unavailable - the copy expires on its TTL */ }
   try { localStorage.setItem(signedOutKey(), '1'); } catch { /* storage unavailable - the gate's plain link */ }
@@ -1221,6 +1229,7 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
     // any early gate/return. A successful member load installs its fresh (or
     // bounded-cache) projection below.
     clearOrgDeliveryTargets();
+    stopCampaignCalendar();
 
     // Install identity (the covenant's device half): the per-device id joins
     // x-lolly-client exactly while a member session exists - so the org-config
@@ -1303,6 +1312,13 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
         orgConfigState?.destinations,
         orgConfigState?.instance?.name || t('your organisation'),
       );
+      stopCampaignCalendar();
+      unregisterCampaignCalendar = startOrgCampaignCalendar({
+        isConnected: () => session?.kind === 'member',
+        workspaceLabel: () => workspaceName() || null,
+        getPartnerAccessEndsAt: () => orgConfigState?.partner?.accessEndsAt,
+        getDestinations: () => orgConfigState?.destinations ?? [],
+      });
       // Install the mounted tool's input policy on each mount, through the generic
       // lib/input-policy.ts mount hook. If a tool is already open the hook runs
       // for it at once, so a member whose org-config arrived after the tool view
@@ -1622,6 +1638,7 @@ export function _resetOrgForTests(): void {
   unregisterAccountChip = null;
   unregisterWorkspaceSocial?.();
   unregisterWorkspaceSocial = null;
+  stopCampaignCalendar();
   unregisterToolMount?.();
   unregisterToolMount = null;
   clearOrgDeliveryTargets();

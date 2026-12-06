@@ -1,9 +1,10 @@
 # Organisation delivery destinations
 
-Your team finishes a poster, and it has to reach the campaign archive exactly as approved.
+Your team finishes a poster, and it has to reach the campaign archive or social feed exactly as approved.
 Delivery sends one finished Lolly export to a destination your organisation owns: S3-compatible
 storage (such as AWS S3, MinIO, Ceph RGW or Garage), WebDAV (including Nextcloud and ownCloud),
-an HMAC-signed HTTPS receiver, Brandfolder or Cloudinary.
+an HMAC-signed HTTPS receiver, Brandfolder, Cloudinary, or a governed social channel (`bluesky`,
+`mastodon`, `linkedin` or `discord`).
 
 <!--i:eti-external-link-->
 ## How delivery differs from a source
@@ -43,6 +44,10 @@ into write authority, so the two keep separate contracts, registries and secrets
 | `https` | a dedicated random HMAC secret | the receiver's returned digest, when it sends one | no; the protocol has no safe universal delete |
 | `brandfolder` | an API token used only for writing | reads the original back and compares SHA-256 | no; it never updates, replaces, moves or deletes an asset |
 | `cloudinary` | JSON `{ "apiKey", "apiSecret" }` | reads the original back and compares SHA-256 | no; an id collision is never replaced |
+| `bluesky` | JSON `{ "service", "identifier", "appPassword" }` | uploads the media blob and records the AT Protocol post URI | no; feed posts are public publications |
+| `mastodon` | JSON `{ "server", "accessToken" }` | uploads media with alt text and records the status URL | no; status deletion stays in Mastodon |
+| `linkedin` | JSON `{ "accessToken", "authorUrn" }` | initialises upload, sends bytes and records the share URN | no; posts publish to the configured feed |
+| `discord` | an HTTPS Discord webhook URL | posts with `?wait=true` and records the attachment URL | no; channel messages stay under Discord moderation |
 
 S3, WebDAV and signed HTTPS refuse redirects, and Brandfolder refuses API and upload redirects.
 S3 and WebDAV receipts record
@@ -256,6 +261,59 @@ Both DAM adapters are fixture-tested. Before enabling one, use a dedicated test 
 to check credentials, tenant settings, readback, access, processing time and timeout recovery on
 your own tenant.
 :::
+
+### Configure governed social media destinations
+
+Organisation-owned social destinations let a team publish from one shared account without handing
+app passwords, OAuth tokens or webhook URLs to individual browsers. Personal accounts connected in
+Profile stay separate and remain available beside organisation targets.
+
+```json
+{
+  "id": "linkedin-main",
+  "kind": "linkedin",
+  "label": "Company LinkedIn",
+  "credentialRef": "LW_DESTINATION_LINKEDIN_MAIN",
+  "enabled": true,
+  "groups": ["marketing", "communications"],
+  "formats": ["png", "jpg", "gif", "pdf"],
+  "approvalChain": "social-signoff",
+  "options": {
+    "visibility": "PUBLIC"
+  }
+}
+```
+
+- `bluesky` posts images (`png`, `jpg`, `jpeg`, `webp`, `gif`, up to 1 MB) over AT Protocol XRPC,
+  attaching UTF-8 byte-slice rich-text facets for links and `#hashtags` plus image alt text.
+- `mastodon` uploads media with its `description` (alt text) to `/api/v2/media`, waits for async
+  processing when needed, and publishes a status up to 500 characters.
+- `linkedin` uploads images or documents (`pdf`, `pptx`, `docx`) to `/rest/images` or
+  `/rest/documents` and creates a post on `/rest/posts` with commentary up to 3,000 characters.
+- `discord` posts the signed file attachment and optional message copy (up to 2,000 characters) to
+  the configured HTTPS channel webhook.
+
+### Editorial sidecars, scheduled publishing and Content Calendar coordination
+
+Social and campaign sends carry editorial copy alongside the signed media bytes:
+
+- **`x-lolly-editorial` header.** On `POST /api/v1/destinations/:id/deliveries`, the shell may send
+  at most 8 KiB of base64url-encoded UTF-8 JSON containing `title`, `postCopy`, `altText`,
+  `ctaLabel`, `utmUrl`, `hashtags`, `channel`, `publishAt`, `timezone` and `embargoUntil`. Lolly
+  Work validates and records this metadata in a `lolly/release-packet-v1` sidecar bound to the
+  delivery's SHA-256 digest, then supplies the exact copy, alt text, hashtags and UTM URL to
+  `bluesky`, `mastodon`, `linkedin`, `discord` and `https` adapters.
+- **Scheduled release (`deliverNotBefore`).** Passing `?deliverNotBefore=<ISO-8601>` stages the
+  verified bytes in `queued` state (or `awaiting-approval` until its approval chain finishes). Lolly
+  Work's delivery scheduler holds egress until `deliverNotBefore` arrives, then publishes the
+  staged bytes without another browser session.
+- **Content Calendar sync (`/pro`).** The Batch `Calendar` lens (`Agenda`, `Week`, `Month` and
+  `Channels` views) coordinates slots with Lolly Work through
+  `POST /api/v1/campaigns/sync-calendar`, `GET /api/v1/campaigns/calendar`,
+  `PATCH /api/v1/campaigns/:id/cells/:cellKey`, `POST /api/v1/campaigns/:id/slices/approve`, and
+  `POST /api/v1/campaigns/:id/calendar-token` (which mints a revocable `.ics` feed URL for external
+  calendar clients). Dragging a slot onto a new date, editing copy, or publishing updates both the
+  batch sheet and the linked campaign cell.
 
 ### Send a shared original
 
