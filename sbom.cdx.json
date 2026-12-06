@@ -4,7 +4,7 @@
   "serialNumber": "urn:uuid:fd0566bc-554e-4c3a-8288-ca20a14aef04",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-06T06:42:38.405Z",
+    "timestamp": "2026-12-06T07:21:00.956Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -8922,7 +8922,7 @@
       "licenses": [
         {
           "license": {
-            "name": "unknown"
+            "id": "MPL-2.0"
           }
         }
       ],
@@ -9069,7 +9069,7 @@
       "licenses": [
         {
           "license": {
-            "name": "unknown"
+            "id": "MPL-2.0"
           }
         }
       ],
