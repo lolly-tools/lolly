@@ -121,7 +121,7 @@ function agCalendar(sessions, title, createdAt) {
 // (pixels at 1080p, negative drops from above) and shift (a fraction of the frame
 // width). `from` is the opacity a part starts at; `back` overshoots and settles.
 var AG_MOTIONS = {
-  calm: { enter: 0.6, stagger: 0.08, rise: 8, from: 0.85 },
+  calm: { enter: 0.6, stagger: 0.08, from: 0.85 },
   editorial: { enter: 1.1, stagger: 0.16, rise: 18, exit: 0.5 },
   expressive: { enter: 0.7, stagger: 0.12, rise: 34, grow: 0.08, back: true, exit: 0.4 },
   broadcast: { enter: 0.4, stagger: 0.07, shift: -0.03, wipe: true, exit: 0.3 },
@@ -367,11 +367,43 @@ void main() {
     });
     return rows;
   }
+  function dayLabel(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return value || '';
+    try {
+      var date = new Date(value + 'T12:00:00Z');
+      if (date.toISOString().slice(0, 10) !== value) return value;
+      return new Intl.DateTimeFormat(data.lang || 'en', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+      }).format(date);
+    } catch (_) { return value; }
+  }
+  function trackInk(colour) {
+    function light(hex) {
+      if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return null;
+      var channels = [1, 3, 5].map(function (at) {
+        var n = parseInt(hex.slice(at, at + 2), 16) / 255;
+        return n <= .04045 ? n / 12.92 : Math.pow((n + .055) / 1.055, 2.4);
+      });
+      return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+    }
+    var ground = light(colour), best = '#000000', ratio = 0;
+    [data.palette.ink, data.palette.paper, '#000000', '#ffffff'].forEach(function (ink) {
+      var value = light(ink);
+      if (ground === null || value === null) return;
+      var contrast = (Math.max(ground, value) + .05) / (Math.min(ground, value) + .05);
+      if (contrast > ratio) { best = ink; ratio = contrast; }
+    });
+    return best;
+  }
   function header(parent, label) {
     var h = el('header', 'ag-screen-head');
     var kicker = el('p', 'ag-kicker', data.subtitle || 'Programme');
     h.append(kicker);
     h.append(el('h1', '', data.title));
+    var art = el('span', 'ag-head-art');
+    art.setAttribute('aria-hidden', 'true');
+    art.append(el('span', 'ag-art-disc'), el('span', 'ag-art-cut'), el('span', 'ag-art-ring'));
+    h.append(art);
     var logo = root.querySelector('[data-ag-logo]');
     if (logo) {
       var copy = logo.cloneNode(true);
@@ -383,18 +415,25 @@ void main() {
     if (label) h.append(el('p', 'ag-section-label', label));
     parent.append(h);
   }
-  function card(s, interactive) {
+  function card(s, interactive, showDate) {
     var c = el('article', 'ag-screen-card');
     c.dataset.session = s.id;
-    c.style.setProperty('--track', s.colour);
-    // Type that sits on the track colour itself (the Festival cards) picks the
-    // paler or darker ink by the colour's luminance.
-    var tc = /^#[0-9a-f]{6}$/i.test(s.colour || '') ? [1, 3, 5].map(function (i) { return parseInt(s.colour.slice(i, i + 2), 16); }) : null;
-    if (tc) c.style.setProperty('--track-ink', 0.2126 * tc[0] + 0.7152 * tc[1] + 0.0722 * tc[2] > 150 ? '#14181f' : '#ffffff');
-    var info = [s.status !== 'scheduled' && tr(s.status), s.stateLabel, s.rawDate, s.timeText, data.showRooms && s.room]
-      .filter(Boolean)
-      .join(' · ');
-    c.append(el('p', 'ag-card-meta', info));
+    var colour = s.plenary && !s.isBreak ? data.palette.accent : s.colour;
+    c.style.setProperty('--track', colour);
+    c.style.setProperty('--track-ink', trackInk(colour));
+    c.classList.toggle('ag-break-card', !!s.isBreak);
+    c.classList.toggle('ag-plenary-card', !!s.plenary && !s.isBreak);
+    var metaLine = el('div', 'ag-card-meta');
+    var times = el('p', 'ag-session-time');
+    var start = el('time', 'ag-session-start', s.startText);
+    var end = el('time', 'ag-session-end', s.endText);
+    if (s.valid) { start.dateTime = s.rawDate + 'T' + s.startText; end.dateTime = new Date(s.endMs).toISOString(); }
+    times.append(start, el('span', 'ag-time-divider', ' - '), end);
+    metaLine.append(times);
+    if (showDate !== false) metaLine.append(el('p', 'ag-card-date', dayLabel(s.rawDate)));
+    if (data.showRooms && s.room) metaLine.append(el('p', 'ag-session-room', s.room));
+    if (s.status !== 'scheduled' || s.stateLabel) metaLine.append(el('p', 'ag-session-state', [s.status !== 'scheduled' && tr(s.status), s.stateLabel].filter(Boolean).join(' · ')));
+    c.append(metaLine);
     if (s.image && (data.look === 'gallery' || data.layout === 'spotlight' || interactive)) {
       var photo = el('img', 'ag-session-photo'); photo.src = s.image; photo.alt = ''; photo.loading = 'eager'; c.append(photo); c.classList.add('ag-with-photo');
     }
@@ -411,7 +450,7 @@ void main() {
     c.append(heading);
     var meta = el('div', 'ag-card-detail');
     if (data.showSpeakers && s.speaker) meta.append(el('p', 'ag-speaker-name', s.speaker));
-    if (s.trackName || s.track) meta.append(el('p', 'ag-track-label', s.trackName || s.track));
+    if (s.track) meta.append(el('p', 'ag-track-label', s.trackName || s.track));
     c.append(meta);
     if (!s.valid) c.append(el('p', 'ag-data-warning', s.issues.join('. ')));
     if (interactive) {
@@ -435,9 +474,12 @@ void main() {
     height = parseFloat(computed.height) || root.clientHeight || 1080;
     scale = Math.max(0.3, Math.min(width, height) / 1080);
     root.style.setProperty('--ag-scale', scale);
-    var base = (data.distance === 'hall' ? 58 : data.distance === 'desk' ? 32 : 44) * scale;
+    var base = Math.max(22, (data.distance === 'hall' ? 58 : data.distance === 'desk' ? 32 : 44) * scale);
     root.style.setProperty('--ag-type', base + 'px');
     root.classList.toggle('ag-narrow', width / height < 0.85);
+    root.classList.toggle('ag-short', height < 520 && width > height);
+    root.dataset.variation = String(((Math.round(data.variation || 1) - 1) % 4 + 4) % 4);
+    root.style.setProperty('--ag-partner', data.palette.tracks[1] || data.palette.accent);
     root.classList.toggle('ag-ribbon', data.layout === 'ribbon' || width / height > 4);
   }
   function titleSpeed(text) {
@@ -445,12 +487,13 @@ void main() {
   }
   function sceneDOM(scene, index, full) {
     var n = el('section', 'ag-scene' + (full ? ' ag-full-text' : ''));
-    header(n, data.layout === 'chapters' && scene.rows[0] ? scene.rows[0].trackName : '');
-    if (data.layout === 'soon' && scene.rows[0]) { var wait = Math.max(0,Math.ceil((scene.rows[0].startMs-eventInstant())/60000)); n.append(el('p','ag-screen-message',tr('Starts in')+' '+wait+' '+tr('minutes'))); }
+    var first = scene.rows[0];
+    header(n, first ? [dayLabel(first.rawDate), data.layout === 'chapters' && first.trackName].filter(Boolean).join(' · ') : '');
+    if (data.layout === 'soon' && scene.rows[0]) { var wait = Math.max(0,Math.ceil((scene.rows[0].startMs-eventInstant())/60000)); n.append(el('p','ag-screen-message ag-countdown',tr('Starts in')+' '+wait+' '+tr('minutes'))); }
     if (data.message) n.append(el('p', 'ag-screen-message', data.message));
     var list = el('div', 'ag-scene-list');
     scene.rows.forEach(function (s) {
-      list.append(card(s, false));
+      list.append(card(s, false, false));
     });
     if (!scene.rows.length)
       list.append(el('p', 'ag-empty', 'No sessions remain. Thank you for joining us.'));
@@ -459,10 +502,10 @@ void main() {
     var timeLabel = data.tz || tr('Local event time');
     if (exporting && data.clockMode === 'evergreen')
       timeLabel = tr('Programme') + ' · ' + (data.tz || tr('Event local time'));
-    if (Number.isFinite(data.referenceMs) || exporting)
+    if (['board', 'rooms', 'departures', 'intermission', 'soon'].includes(data.layout) && (Number.isFinite(data.referenceMs) || exporting))
       timeLabel += ' · ' + tr(exporting && data.clockMode === 'rehearsal' ? 'Rehearsal' : 'Snapshot');
     var clock = agWallParts(eventInstant(), data.tz);
-    if (!(exporting && data.clockMode === 'evergreen'))
+    if (['board', 'rooms', 'departures', 'intermission', 'soon'].includes(data.layout) && !(exporting && data.clockMode === 'evergreen'))
       timeLabel =
         String(Math.floor(clock.minutes / 60)).padStart(2, '0') +
         ':' +
@@ -506,7 +549,7 @@ void main() {
     rows.forEach(function (s) {
       if (
         batch.length &&
-        (batch.length >= size || (data.layout === 'chapters' && batch[0].track !== s.track))
+        (batch.length >= size || batch[0].rawDate !== s.rawDate || (data.layout === 'chapters' && batch[0].track !== s.track))
       ) {
         scenes.push({ rows: batch, duration: data.dwell });
         batch = [];
@@ -514,7 +557,7 @@ void main() {
       batch.push(s);
     });
     if (batch.length || !scenes.length) scenes.push({ rows: batch, duration: data.dwell });
-    // Split until each scene fits, then measure its actual glyph travel.
+    // Split until each scene fits, then allow time to read every visible title.
     var issues = [], titlePixels = Infinity, anchorPixels = Infinity;
     for (var i = 0; i < scenes.length; i++) {
       var s = scenes[i], node = sceneDOM(s, i, false);
@@ -526,7 +569,7 @@ void main() {
         i--; continue;
       }
       if (list.scrollHeight > list.clientHeight + 1) issues.push(tr('A session needs more space. Use a taller screen or a closer reading distance.'));
-      var reading = 0;
+      var reading = 2 + s.rows.reduce(function (words, row) { return words + [row.title, data.showSpeakers && row.speaker, data.showRooms && row.room].filter(Boolean).join(' ').split(/\s+/).length; }, 0) / 3.5;
       node.querySelectorAll('.ag-title-text').forEach(function (text) {
         titlePixels = Math.min(titlePixels, parseFloat(getComputedStyle(text).fontSize));
         var overflow = Math.max(0, text.scrollWidth - text.parentElement.clientWidth);
@@ -584,7 +627,7 @@ void main() {
     var still = data.motion === 'off' || reduced.matches;
     root.classList.toggle('ag-reduced', still);
     pans.forEach(function (p) {
-      p.text.style.transform = still
+      p.text.style.transform = still || !p.overflow
         ? 'none'
         : 'translateX(' + p.direction * agPan(at.local-p.offset, p.overflow, p.speed, 2) + 'px)';
     });
@@ -736,7 +779,7 @@ void main() {
         var v = s[k === 'day' ? 'rawDate' : k];
         if (v && !seen.has(v)) {
           seen.add(v);
-          select.append(new Option(v, v));
+          select.append(new Option(k === 'day' ? dayLabel(v) : v, v));
         }
       });
       select.value = filter[k];
@@ -753,22 +796,21 @@ void main() {
         var instant = eventInstant(), rows = filtered().filter(function(s){return s.startMs <= instant && instant < s.endMs && s.status !== 'cancelled';});
         var list = live.querySelector('.ag-page-results'); list.replaceChildren(); rows.forEach(function(s){list.append(card(s,true));}); live.querySelector('.ag-results-count').textContent = rows.length + ' ' + tr('sessions');
       }),
-      button('Calendar: results', function () { downloadCalendar(filtered()); }),
-      button('Calendar: all', function () {
-        downloadCalendar(data.sessions);
-      }),
-      button('Calendar: selected', function () {
-        downloadCalendar(
-          data.sessions.filter(function (s) {
-            return selected.has(s.id);
-          })
-        );
-      }),
       button('Print', function () {
         window.print();
       }),
       button('Play overview', function () { page = false; root.classList.remove('ag-page'); root.tabIndex=0; planScenes(); paint(0); root.focus(); })
     );
+    var calendar = el('details', 'ag-calendar-actions');
+    calendar.append(el('summary', '', tr('Add to my calendar')));
+    var calendarMenu = el('div', 'ag-calendar-menu');
+    calendarMenu.append(
+      button('Calendar: results', function () { downloadCalendar(filtered()); calendar.open = false; }),
+      button('Calendar: all', function () { downloadCalendar(data.sessions); calendar.open = false; }),
+      button('Calendar: selected', function () { downloadCalendar(data.sessions.filter(function (s) { return selected.has(s.id); })); calendar.open = false; })
+    );
+    calendar.append(calendarMenu);
+    controls.append(calendar);
     live.append(controls, el('p', 'ag-results-count'), el('div', 'ag-page-results'));
     renderResults();
   }
@@ -777,8 +819,10 @@ void main() {
       list = live.querySelector('.ag-page-results');
     if (!list) return;
     list.replaceChildren();
+    var day = null;
     rows.forEach(function (s) {
-      list.append(card(s, true));
+      if (s.rawDate !== day) { day = s.rawDate; list.append(el('h2', 'ag-day-marker', dayLabel(day))); }
+      list.append(card(s, true, false));
     });
     if (!rows.length) list.append(el('p','ag-empty','No sessions match these filters.'));
     live.querySelector('.ag-results-count').textContent = rows.length + ' ' + tr('sessions');

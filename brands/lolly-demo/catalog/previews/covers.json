@@ -368,7 +368,7 @@
    }
   },
   "agenda": {
-   "version": "1.4.1",
+   "version": "1.6.0",
    "light": {
     "templateId": "keynote-spotlight",
     "file": "/catalog/previews/covers/agenda.light.svg"

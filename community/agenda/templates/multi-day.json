@@ -2,7 +2,7 @@
   "id": "multi-day",
   "name": "Two-day conference",
   "category": "Present and share",
-  "description": "Long titles, parallel tracks and an explicit overnight session.",
+  "description": "A time-led attendee programme grouped by day, with search and calendar downloads.",
   "values": {
     "title": "Northwind Summit 2026",
     "subtitle": "Riverside Conference Centre",
@@ -253,8 +253,9 @@
         ]
       ]
     },
-    "style": "broadcast",
-    "backdrop": "planes",
-    "eventId": "northwind-2026"
+    "style": "editorial",
+    "backdrop": "paper",
+    "eventId": "northwind-2026",
+    "motion": "off"
   }
 }

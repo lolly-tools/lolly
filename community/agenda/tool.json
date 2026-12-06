@@ -3,7 +3,7 @@
   "name": "Agenda",
   "description": "Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars.",
   "a11yLabel": "{{default headingText \"Agenda\"}} - {{sessionCount}} sessions, {{trackCount}} tracks",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "engineVersion": "^1.293.0",
   "status": "community",
   "category": "event",
@@ -86,7 +86,7 @@
       "id": "title",
       "label": "Event",
       "type": "text",
-      "default": "Candyland 2027",
+      "default": "Candyland",
       "maxLength": 90,
       "placeholder": "e.g. Northwind Summit 2026",
       "help": "Printed at the head of every layout, and used as the exported file name."
@@ -509,7 +509,7 @@
       "type": "select",
       "urlKey": "ly",
       "default": "overview",
-      "help": "Choose a screen scene, a browsable page or a printable programme. Screen scenes rotate automatically and give long titles time to read.",
+      "help": "Choose a screen scene, a browsable page or a printable programme. Screens show complete titles and page longer programmes automatically.",
       "options": [
         {
           "value": "overview",
@@ -573,44 +573,44 @@
       "options": [
         {
           "value": "editorial",
-          "label": "Editorial · tinted track cards"
+          "label": "Editorial · time-led programme"
         },
         {
           "value": "minimal",
-          "label": "Minimal · ink and rules"
+          "label": "Minimal · simple ruled rows"
         },
         {
           "value": "night",
-          "label": "Night · dark programme"
+          "label": "Night · illuminated programme"
         },
         {
           "value": "swiss",
-          "label": "Swiss"
+          "label": "Swiss · bold type and rules"
         },
         {
           "value": "broadcast",
-          "label": "Broadcast"
+          "label": "Broadcast · station board"
         },
         {
           "value": "gallery",
-          "label": "Gallery"
+          "label": "Gallery · spacious labels"
         },
         {
           "value": "festival",
-          "label": "Festival"
+          "label": "Festival · colour tickets"
         },
         {
           "value": "quiet",
-          "label": "Quiet"
+          "label": "Quiet · open typography"
         }
       ],
-      "help": "All styles keep the active design system's type and track colours. Night gives foyer screens a dark background; Minimal uses less ink on paper."
+      "help": "Choose a composition. Colours and type come from your design system. Each style keeps times, titles and rooms in a consistent reading order."
     },
     {
       "id": "backdrop",
       "label": "Background",
       "type": "select",
-      "default": "depth",
+      "default": "paper",
       "options": [
         {
           "value": "silk",
@@ -654,7 +654,7 @@
       "id": "motion",
       "label": "Motion",
       "type": "select",
-      "default": "broadcast",
+      "default": "calm",
       "options": [
         {
           "value": "off",
@@ -844,7 +844,8 @@
       "max": 100,
       "step": 5,
       "section": "Presentation",
-      "help": "Pixels per second at 1080p. Text holds at both ends."
+      "help": "Kept for saved links that used scrolling titles. Current programme titles wrap.",
+      "showFor": []
     },
     {
       "id": "backgroundImage",
@@ -857,7 +858,7 @@
       "id": "backgroundIntensity",
       "label": "Background intensity",
       "type": "number",
-      "default": 0.3,
+      "default": 0.18,
       "min": 0,
       "max": 1,
       "step": 0.05,
@@ -953,7 +954,7 @@
           "Open Edit programme to paste cells or import CSV and TSV. Review the column mapping, then add sessions or replace the programme. Unknown columns are kept.",
           "Arrow keys select cells. Enter edits and commits; Alt+Enter adds a line. Use the session form for dates, descriptions, links and images. Undo and redo work across table edits.",
           "Keep each Session ID and the Event ID when revising the event. Set End date for overnight sessions. Choose the event time zone and resolve any reported issues before exporting.",
-          "Choose a screen layout and a look. Long titles travel at a readable speed, and scenes stay on screen long enough to show every word."
+          "Choose a screen layout and a look. Titles wrap in full, and longer programmes split into readable scenes. Use Scenes and coverage to check the whole programme."
         ],
         "id": "build"
       },

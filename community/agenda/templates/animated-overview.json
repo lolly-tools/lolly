@@ -2,11 +2,11 @@
   "id": "animated-overview",
   "name": "Animated overview",
   "category": "Present and share",
-  "description": "Animated overview from the same programme.",
+  "description": "Colour tickets, a playful heading and a gentle cascade through the complete programme.",
   "values": {
     "title": "Northwind Summit 2026",
     "subtitle": "Riverside Conference Centre",
-    "layout": "chapters",
+    "layout": "overview",
     "now": "",
     "tz": "Europe/London",
     "showSpeakers": true,
@@ -176,7 +176,8 @@
       ]
     },
     "style": "festival",
-    "backdrop": "planes",
-    "eventId": "northwind-2026"
+    "backdrop": "paper",
+    "eventId": "northwind-2026",
+    "motion": "cascade"
   }
 }

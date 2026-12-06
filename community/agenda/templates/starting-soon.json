@@ -2,7 +2,7 @@
   "id": "starting-soon",
   "name": "Starting soon",
   "category": "Present and share",
-  "description": "Starting soon using the shared event programme.",
+  "description": "A colourful ticket and countdown for the next session.",
   "values": {
     "title": "Northwind Summit 2026",
     "subtitle": "Riverside Conference Centre",
@@ -175,8 +175,8 @@
         ]
       ]
     },
-    "style": "broadcast",
-    "backdrop": "planes",
+    "style": "festival",
+    "backdrop": "paper",
     "eventId": "northwind-2026",
     "message": "We begin shortly.",
     "motion": "calm"

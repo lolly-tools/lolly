@@ -2,7 +2,7 @@
   "id": "interactive-programme",
   "name": "Interactive programme",
   "category": "Present and share",
-  "description": "Interactive programme from the same programme.",
+  "description": "A calm attendee page with search, day headings, session details and calendars.",
   "values": {
     "title": "Northwind Summit 2026",
     "subtitle": "Riverside Conference Centre",
@@ -175,8 +175,9 @@
         ]
       ]
     },
-    "style": "editorial",
+    "style": "quiet",
     "backdrop": "clear",
-    "eventId": "northwind-2026"
+    "eventId": "northwind-2026",
+    "motion": "off"
   }
 }

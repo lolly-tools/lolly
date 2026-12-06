@@ -356,12 +356,6 @@ function hueOf(c) {
   return h < 0 ? h + 360 : h;
 }
 
-// Rec.709 luminance, the same test the certificate uses to pick a logo side.
-/** True when dark type reads better than white on this colour. */
-function isLight(h) {
-  var c = rgb(hex(h, '#000000'));
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 150;
-}
 function isDark(h) {
   var c = rgb(h);
   return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) < 140;
@@ -370,7 +364,7 @@ function isDark(h) {
 function contrastInk(h) {
   var c = rgb(h).map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
   var l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  return (1.05 / (l + 0.05)) >= ((l + 0.05) / 0.0556) ? '#ffffff' : '#111111';
+  return (1.05 / (l + 0.05)) >= ((l + 0.05) / 0.05) ? '#ffffff' : '#000000';
 }
 
 // djb2 to base36. Short, stable and good enough to keep two sessions apart in a
@@ -1030,7 +1024,7 @@ function build(model, args, palette) {
   // The dark looks sit on the colourway's own dark: its lead when that is dark
   // enough to carry pale type, else a deep shade of the lead; darkened ink when the
   // design system has no lead colour.
-  if (['night','broadcast','festival'].indexOf(style) >= 0) palette = {
+  if (['night','broadcast'].indexOf(style) >= 0) palette = {
     tracks: palette.tracks,
     accent: palette.accent,
     paper: palette.brandDark || mix(isDark(palette.paper) ? palette.paper : palette.ink, '#000000', 0.25),
@@ -1215,7 +1209,7 @@ function build(model, args, palette) {
     mutedColor: mix(palette.ink, palette.paper, 0.42),
     ruleColor: mix(palette.ink, palette.paper, 0.82),
     accentColor: palette.accent || palette.tracks[0] || palette.ink,
-    accentInk: isLight(palette.accent || palette.tracks[0] || palette.ink) ? '#14181f' : '#ffffff',
+    accentInk: contrastInk(palette.accent || palette.tracks[0] || palette.ink),
     flagColor: isDark(palette.paper) ? '#ffba99' : '#9a3412',
   };
 }

@@ -13,8 +13,8 @@ const skip = !existsSync(chromium.executablePath()) && 'Install Playwright Chrom
 let browser: Browser;
 type Screen = HTMLElement & { __lollyPresentation: { prepare(format: string, opts: Record<string, unknown>): () => void; kit(): {readme:string;variants:Array<{name:string;markup:string;static?:boolean}>} } };
 type ClockCanvas = HTMLCanvasElement & { __lollyFrameDriven: boolean; __lollyFrameRender(time: number, duration: number): void };
-async function open(values: Record<string, unknown> = {}, width = 1280, height = 720, scripts = true, noGl = false): Promise<Page> {
-  const runtime = await createRuntime(tool, baseHost(), { now: '2026-10-14T09:30', ...values });
+async function open(values: Record<string, unknown> = {}, width = 1280, height = 720, scripts = true, noGl = false, hostOverrides: Record<string,unknown> = {}): Promise<Page> {
+  const runtime = await createRuntime(tool, baseHost(hostOverrides), { now: '2026-10-14T09:30', ...values });
   const page = await browser.newPage({ viewport: { width, height }, javaScriptEnabled: scripts });
   if (noGl) await page.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
@@ -23,7 +23,7 @@ async function open(values: Record<string, unknown> = {}, width = 1280, height =
     } as typeof get;
   });
   await page.route('**/*', route => route.fulfill({ contentType: 'text/html', body:
-    `<style>html,body{margin:0;width:100%;height:100%}${tool.styles}</style><body data-lolly-portable><div style="width:100%;height:100%">${runtime.getHydrated()}</div></body>` }));
+    `<meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%}${tool.styles}</style><body data-lolly-portable><div style="width:100%;height:100%">${runtime.getHydrated()}</div></body>` }));
   await page.goto('http://agenda.test/');
   if (scripts) await page.waitForFunction(() => !!(document.querySelector('[data-portable-root]') as Screen)?.__lollyPresentation);
   return page;
@@ -44,6 +44,125 @@ describe('Agenda browser presentation', { skip }, () => {
         }));
         assert.ok(bounds.horizontal <= 1, `${layout} ${width}x${height}: width`);
         assert.ok(bounds.vertical <= 1, `${layout} ${width}x${height}: height`);
+      } finally { await page.close(); }
+    }
+  });
+
+
+  it('keeps every style readable on phones, tablets and horizontal phones', async () => {
+    const sessions = { columns: ['Date','Start','End','Title','Speaker','Track','Room'], rows: [
+      ['2026-10-14','09:00','10:00','Designing a useful programme for people in every room','Maya Lindqvist','Design','Auditorium'],
+      ['2026-10-14','10:00','11:00','Making accessible interfaces feel expressive and full of character','Ana Kovač','Practice','Studio 1'],
+    ] };
+    for (const style of ['editorial','minimal','night','swiss','broadcast','gallery','festival','quiet']) {
+      for (const [width,height] of [[320,740],[390,844],[844,390],[768,1024]]) {
+        const page = await open({style,sessions,brandLogo:false},width,height);
+        try {
+          const state = await page.locator('[data-portable-root]').evaluate(root => {
+            const canvas = root.querySelector('canvas') as ClockCanvas;
+            canvas.__lollyFrameDriven = true;
+            canvas.__lollyFrameRender(.04,60);
+            const list = root.querySelector('.ag-scene-list')!;
+            const titles = [...root.querySelectorAll<HTMLElement>('.ag-live .ag-title-text')];
+            return {
+              report: JSON.parse((root as HTMLElement).dataset.coverage!),
+              overflow: Math.max(root.scrollWidth-root.clientWidth,list.scrollHeight-list.clientHeight),
+              titles: titles.map(node => ({size:parseFloat(getComputedStyle(node).fontSize), clipped:node.scrollWidth>node.clientWidth+1, transform:getComputedStyle(node).transform})),
+              dateCount:root.querySelectorAll('.ag-live .ag-card-date').length,
+              times:root.querySelectorAll('.ag-live .ag-session-start').length,
+            };
+          });
+          const context = `${style} ${width}x${height}`;
+          assert.equal(state.report.complete,true,context + ': ' + state.report.issues.join('; '));
+          assert.equal(state.report.items.length,2,context);
+          assert.ok(state.overflow<=1,context + ': overflow');
+          assert.ok(state.titles.length>0 && state.times===state.titles.length,context);
+          assert.equal(state.dateCount,0,context + ': repeated date');
+          for (const title of state.titles) {
+            assert.ok(title.size>=22,context + ': small title');
+            assert.equal(title.clipped,false,context + ': clipped title');
+            assert.equal(title.transform,'none',context + ': moving title');
+          }
+        } finally { await page.close(); }
+      }
+    }
+  });
+
+
+  it('keeps text contrast on coloured tickets and the broadcast heading', async () => {
+    function luminance(rgb: number[]): number {
+      const [r,g,b] = rgb.map(value => value/255 <= .04045 ? value/255/12.92 : ((value/255+.055)/1.055)**2.4);
+      return r!*.2126 + g!*.7152 + b!*.0722;
+    }
+    for (const accent of ['#008a57','#da1889','#00a886','#f9c140']) {
+      for (const style of ['festival','broadcast']) {
+        const tokens = {resolve:async (ref:string) => ({'color.semantic.primary':accent,'color.semantic.secondary':'#437bd3','color.semantic.surface':'#ffffff','color.semantic.text':'#14181f'} as Record<string,string>)[ref.replace(/[{}]/g,'')] || '', colors:async()=>[]};
+        const page = await open({style},390,844,true,false,{tokens});
+        try {
+          const colours = await page.locator(style==='festival' ? '.ag-live article' : '.ag-live header').evaluateAll(nodes => nodes.map(node => {
+            const css = getComputedStyle(node);
+            return [css.color,css.backgroundColor].map(value => value.match(/[\d.]+/g)!.slice(0,3).map(Number));
+          }));
+          for (const [ink,paper] of colours) {
+            const a=luminance(ink!), b=luminance(paper!);
+            assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,`${style} ${accent}: text contrast`);
+          }
+        } finally {await page.close();}
+      }
+    }
+  });
+
+
+  it('keeps session photos separate from titles and times', async () => {
+    const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jF1kAAAAASUVORK5CYII=';
+    const sessions = {columns:['Date','Start','End','Title','Room','Image'],rows:[['2026-10-14','09:00','10:00','Making room for everyone','Auditorium',image]]};
+    for (const [layout,style] of [['page','festival'],['spotlight','editorial'],['overview','gallery']] as const) {
+      const page=await open({layout,style,sessions,brandLogo:false},390,844);
+      try {
+        const bounds=await page.locator('.ag-live article').first().evaluate(card => {
+          const photo=card.querySelector('.ag-session-photo')!.getBoundingClientRect();
+          const title=card.querySelector('.ag-card-title')!.getBoundingClientRect();
+          return {photoWidth:photo.width,overlap:photo.bottom>title.top+1 && photo.top<title.bottom-1 && photo.right>title.left+1 && photo.left<title.right-1};
+        });
+        assert.ok(bounds.photoWidth>50,layout);
+        assert.equal(bounds.overlap,false,layout);
+      } finally {await page.close();}
+    }
+  });
+
+
+  it('fits the starting-soon countdown and custom message together', async () => {
+    const template = JSON.parse(await readFile(new URL('../community/agenda/templates/starting-soon.json',import.meta.url),'utf8'));
+    const page=await open({...template.values,brandLogo:false},1280,720);
+    try {
+      const report=JSON.parse((await page.locator('[data-portable-root]').getAttribute('data-coverage'))!);
+      assert.equal(report.complete,true,report.issues.join('; '));
+      assert.equal(await page.locator('.ag-live .ag-countdown').count(),1);
+    } finally {await page.close();}
+  });
+
+  it('groups days once and respects hidden speaker and room details', async () => {
+    const sessions = { columns: ['Date','Start','End','Title','Speaker','Room'], rows: [
+      ['2026-10-14','09:00','10:00','Opening session','A speaker','Room A'],
+      ['2026-10-15','09:00','10:00','Second day','Another speaker','Room B'],
+    ] };
+    for (const layout of ['overview','page']) {
+      const page = await open({layout,sessions,showSpeakers:false,showRooms:false},390,844);
+      try {
+        assert.equal(await page.locator('.ag-live .ag-speaker-name, .ag-live .ag-session-room, .ag-live .ag-card-date').count(),0);
+        if (layout==='page') {
+          assert.equal(await page.locator('.ag-day-marker').count(),2);
+          assert.match(await page.locator('.ag-day-marker').first().innerText(),/October/);
+          assert.equal(await page.locator('.ag-page-results article').count(),2);
+          await page.locator('.ag-calendar-actions summary').click();
+          assert.equal(await page.getByRole('button',{name:'Calendar: selected',exact:true}).isVisible(),true);
+          assert.equal(await page.locator('.ag-page-controls select').first().evaluate(node=>node.clientWidth>=130),true);
+        } else {
+          const report = JSON.parse((await page.locator('[data-portable-root]').getAttribute('data-coverage'))!);
+          assert.equal(report.scenes,2);
+          assert.equal(await page.locator('.ag-live article').count(),1);
+          assert.match(await page.locator('.ag-section-label').innerText(),/October/);
+        }
       } finally { await page.close(); }
     }
   });
@@ -168,7 +287,7 @@ describe('Agenda browser presentation', { skip }, () => {
     } finally {await page.close();}
   });
 
-  it('reports measurable scene coverage and holds each long title for its full travel', async () => {
+  it('reports complete scene coverage and allows time to read every wrapped title', async () => {
     const sessions={columns:['Date','Start','End','Title','Room'],rows:Array.from({length:12},(_,i)=>['2026-10-14','09:00','12:00','A long session title about '+('accessible international programmes and useful details '.repeat(4))+i,'Room '+i])};
     const page=await open({sessions,layout:'overview'},1920,1080);
     try {

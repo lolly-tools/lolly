@@ -39,21 +39,21 @@ Invalid dates, duplicate IDs and invalid or ambiguous daylight-saving times stay
 
 Every screen layout reads the same sessions: **Programme overview**, **Departures**, **Now and next**, **Session spotlight**, **Track chapters**, **Room wall**, **Wide ribbon**, **Timetable**, **Programme list**, **Starting soon**, **Intermission** and **Event close**. Room, track and day filters narrow one screen. The page count, event name and time-zone label stay on screen while scenes rotate.
 
-**Reading distance** (At a desk, Across a room or Across a hall) sets the type size. Long titles hold at the start, travel at a steady speed and hold at the end. A scene lasts longer when its text needs more time. Type is measured after the brand font loads and is never shrunk to fit an unlimited programme onto one screen.
+**Reading distance** (At a desk, Across a room or Across a hall) sets the type size. Titles wrap in full, with a separate column for times and rooms. A scene lasts longer when its text needs more time. Type is measured after the brand font loads and is never shrunk to fit an unlimited programme onto one screen.
 
 **Scenes and coverage** shows each scene's preview, duration, smallest title and anchor sizes, the longest wait and any fit or timing problems. Advanced **Scene order** takes session IDs. Unlisted sessions follow in programme order.
 
-The event clock decides which sessions are happening. The presentation clock decides which scene and title position to show. Set the event's time zone so a screen elsewhere uses the event's time. With no zone, times float and follow the screen's own clock. **Reference time** fixes one moment for review.
+The event clock decides which sessions are happening. The presentation clock decides which scene and entrance animation to show. Set the event's time zone so a screen elsewhere uses the event's time. With no zone, times float and follow the screen's own clock. **Reference time** fixes one moment for review.
 
-**Programme style** changes how the programme is drawn. **Editorial** uses tinted track cards, **Minimal** uses ink and rules, and **Night** sets the programme on the colourway's own dark colour. **Swiss** uses ruled rows under a colour bar instead of cards, **Broadcast** adds a heading bar and a track strip on each card, **Gallery** centres light type like wall labels, **Festival** fills each card with its track colour, and **Quiet** keeps only type and small track dots.
+**Programme style** changes how the programme is drawn. **Editorial** uses time-led rows, **Minimal** uses ink and rules, and **Night** sets the programme on the colourway's own dark colour. **Swiss** uses ruled rows under a colour bar instead of cards, **Broadcast** adds a heading bar and a track strip on each card, **Gallery** centres spacious type like wall labels, **Festival** uses track-coloured tickets, and **Quiet** keeps only type and small track dots.
 
-The piece's [colourway](/info/colourways.html) recolours the programme. Its lead colour is the accent, or its partner when the lead is too dark or too grey to glow. The lead and partner are the first track colours. The design system's other colours fill the remaining tracks without repeating a hue. Night, Broadcast and Festival sit on the lead when it is dark enough to carry pale type, and on a deep shade of the lead when it is not.
+The piece's [colourway](/info/colourways.html) recolours the programme. Its lead colour is the accent, or its partner when the lead is too dark or too grey to glow. The lead and partner are the first track colours. The design system's other colours fill the remaining tracks without repeating a hue. Night and Broadcast sit on the lead when it is dark enough to carry pale type, and on a deep shade of the lead when it is not. Festival follows the chosen light or dark surface, and its tickets choose contrasting text for each track colour.
 
 **Motion** sets how each scene arrives. **Calm** fades in, **Editorial** rises slowly, **Expressive** springs up, **Broadcast** wipes in from the side, **Cascade** drops the cards in one by one and **Slide across** moves from scene to scene. The heading arrives first, then each card. Scenes leave before the next one starts, so an exported loop has no jump. **Still** turns motion off, and so does the system's reduced-motion setting.
 
 With no **Event logo** chosen, the design system's logo heads every screen and printed programme, in the version made for the chosen background. Turn off **Design system logo** under What to show to leave it out.
 
-**Background** offers Silk field, Colour planes, Paper and ink, Clear surface, Luminous, Contours, Brand pattern and Soft depth, all in the design system's colours, with reproducible intensity and variation. **Use only design system colours** turns off the blended shader treatment. Gallery and spotlight layouts can show session photos. An optional background image keeps solid surfaces behind the text. Reading surfaces stay opaque, and one export clock drives both background and text.
+**Background** offers Silk field, Colour planes, Paper and ink, Clear surface, Luminous, Contours, Brand pattern and Soft depth, all in the design system's colours, with reproducible intensity and variation. **Use only design system colours** turns off the blended shader treatment. Gallery and spotlight layouts can show session photos. Background intensity controls a restrained decorative layer so patterns and photos cannot overwhelm the programme. One export clock drives both background and text.
 
 <!--i:eti-clock-->
 ## Video and its clocks
@@ -66,7 +66,7 @@ A recorded video never receives programme updates, so **Video time** decides whi
 | Evergreen programme | The programme with no claim that anything is live | A loop you can play at any time |
 | Rehearsal from reference time | Time advancing from the reference moment | Checking how the day will play out |
 
-Space pauses a screen, the arrow keys change scene, and the playback controls appear on focus or hover. Reduced-motion mode wraps titles and pauses automatic playback.
+Space pauses a screen, the arrow keys change scene, and the playback controls appear on focus or hover. Reduced-motion mode pauses automatic playback and stills the background.
 
 <!--i:eti-users-->
 ## The attendee page

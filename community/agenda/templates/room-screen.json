@@ -2,7 +2,7 @@
   "id": "room-screen",
   "name": "Room screen",
   "category": "Present and share",
-  "description": "Room screen from the same programme.",
+  "description": "Bold times, strong rules and a clear destination for each room.",
   "values": {
     "title": "Northwind Summit 2026",
     "subtitle": "Riverside Conference Centre",
@@ -176,7 +176,8 @@
       ]
     },
     "style": "swiss",
-    "backdrop": "planes",
-    "eventId": "northwind-2026"
+    "backdrop": "clear",
+    "eventId": "northwind-2026",
+    "motion": "calm"
   }
 }

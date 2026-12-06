@@ -2,7 +2,7 @@
   "id": "wide-ribbon",
   "name": "Wide ribbon",
   "category": "Present and share",
-  "description": "Wide ribbon from the same programme.",
+  "description": "A horizontal station strip with the event, session and time visible together.",
   "values": {
     "title": "Northwind Summit 2026",
     "subtitle": "Riverside Conference Centre",
@@ -176,7 +176,8 @@
       ]
     },
     "style": "broadcast",
-    "backdrop": "planes",
-    "eventId": "northwind-2026"
+    "backdrop": "clear",
+    "eventId": "northwind-2026",
+    "motion": "calm"
   }
 }
