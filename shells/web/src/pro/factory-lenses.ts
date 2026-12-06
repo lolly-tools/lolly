@@ -24,6 +24,7 @@ import { t } from '../i18n.ts';
 import { isTauriMobileShell } from '../lib/native-shell.ts';
 import { planBatch } from './batch.ts';
 import { createBatchRowCheck, type BatchRunSettings } from './preflight-rows.ts';
+import { mountTabularConnectorPanel, type TabularConnectorController } from './tabular-connector.ts';
 import { saveBlob } from './zip.ts';
 
 export type BatchLensId = 'sheet' | 'matrix' | 'exceptions' | 'calendar';
@@ -338,6 +339,7 @@ export interface FactoryLensesController {
   refresh(): void;
   setLens(lens: BatchLensId): void;
   getLens(): BatchLensId;
+  connector: TabularConnectorController;
   dispose(): void;
 }
 
@@ -362,6 +364,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
     onRowsReplaced(): void;
     onFocusRow(uid: string): void;
     onStatusMessage(msg: string, isError?: boolean): void;
+    connectorFetch?: typeof fetch;
   },
 ): FactoryLensesController {
   const doc = root.ownerDocument;
@@ -377,6 +380,19 @@ export function mountFactoryLenses<R extends LensRowShape>(
   let colAxis: MatrixAxisField = 'locale';
   let disposed = false;
   let paintGeneration = 0;
+
+  const connector = mountTabularConnectorPanel(root, state, {
+    newRow: deps.newRow,
+    loadManifest: deps.loadManifest,
+    getSizeSets: deps.getSizeSets,
+    bomPlanToGridRows: (plan) => bomPlanToGridRows(plan, { newRow: deps.newRow, loadManifest: deps.loadManifest }),
+    onRowsReplaced: () => {
+      deps.onRowsReplaced();
+      if (currentLens !== 'sheet') void renderLens();
+    },
+    onStatusMessage: deps.onStatusMessage,
+    ...(deps.connectorFetch ? { fetchFn: deps.connectorFetch } : {}),
+  });
 
   function syncVisibility(): void {
     const isSheet = currentLens === 'sheet';
@@ -726,6 +742,14 @@ export function mountFactoryLenses<R extends LensRowShape>(
     try {
       const text = await file.text();
       const bom = parseCampaignBomV1(JSON.parse(text));
+      connector.setActiveBom(bom);
+      if (bom.dataSource && (bom.dataSource.kind === 'google-sheets' || bom.dataSource.kind === 'airtable')) {
+        state.zipName = bom.id;
+        deps.onStatusMessage(
+          `Loaded Campaign BOM "${bom.name}" with ${bom.dataSource.kind} source; enter credentials in Connect source and click Load rows.`,
+        );
+        return;
+      }
       const plan = await expandCampaignBom(bom, { sizeSets: deps.getSizeSets() });
       const nextRows = await bomPlanToGridRows(plan, {
         newRow: deps.newRow,
@@ -798,8 +822,10 @@ export function mountFactoryLenses<R extends LensRowShape>(
     },
     setLens,
     getLens: () => currentLens,
+    connector,
     dispose() {
       disposed = true;
+      connector.dispose();
       for (const btn of lensButtons) btn.removeEventListener('click', onLensClick);
       importBomBtn?.removeEventListener('click', onImportBomClick);
       bomFileInput?.removeEventListener('change', onBomFileChange);

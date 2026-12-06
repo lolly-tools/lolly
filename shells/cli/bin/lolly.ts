@@ -236,11 +236,11 @@ Usage:
   lolly intent <file> --render [--out-dir] make the files as well
                         [--no-record-intent] record nothing about the intent in the files
                         [--record-prompt]  record the prompt's own words, not a fingerprint
-  lolly bom preview <bom.json|-> [--rows=<file>] [--json]
+  lolly bom preview <bom.json|-> [--rows=<file>] [--diff-rows=<file>] [--out-dir=<dir>] [--json]
                                            expand a Campaign Bill of Materials and check schedule windows
   lolly bom ics <bom.json|-> [--rows=<file>] [--output=<file.ics>]
                                            write an RFC-5545 calendar feed for scheduled deliverables
-  lolly bom run <bom.json|-> [--rows=<file>] --out-dir=<dir> [--changed-only] [--keep-going]
+  lolly bom run <bom.json|-> [--rows=<file>] --out-dir=<dir> [--changed-only] [--keep-going] [--writeback]
                                            render upstream ingredients, deliverables and packet.json sidecars
   lolly compose <spec.json|-> [--json]     slides laid out from the slide master's
                                            archetypes, as a Design document for
@@ -499,7 +499,7 @@ process.stdout.on('error', (err: NodeJS.ErrnoException) => {
 // A raw argv scan is enough: `--json` has one spelling and no bare-value trap. The
 // command name is re-set accurately by main() once the parse succeeds; this pre-set is
 // only the fallback for a failure that happens before that.
-const RAW_VERBS = new Set(['intent', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'app']);
+const RAW_VERBS = new Set(['intent', 'bom', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'app']);
 const rawFirst = args.find(a => !a.startsWith('-'));
 beginCommand(
   RAW_VERBS.has(rawFirst ?? '') ? rawFirst! : 'lolly',
@@ -726,10 +726,12 @@ async function main(): Promise<void> {
       json: g.json,
       ...(flags.rows !== undefined ? { rows: flags.rows } : {}),
       ...(flags.sheet !== undefined ? { sheet: flags.sheet } : {}),
+      ...(flags['diff-rows'] !== undefined ? { diffRows: flags['diff-rows'] } : {}),
       ...(flags['out-dir'] !== undefined ? { outDir: flags['out-dir'] } : {}),
       ...(flags.output !== undefined ? { output: flags.output } : {}),
       ...(isOn(flags['changed-only']) ? { changedOnly: true } : {}),
       ...(isOn(flags['keep-going']) ? { keepGoing: true } : {}),
+      ...(isOn(flags.writeback) ? { writeback: true } : {}),
       ...(flags.c2pa !== undefined ? { c2pa: flags.c2pa } : {}),
     });
     return;

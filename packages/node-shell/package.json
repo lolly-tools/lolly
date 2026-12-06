@@ -206,7 +206,8 @@
     "./enrollment-trust": "./src/enrollment-trust.ts",
     "./web-app-routes": "./src/web-app-routes.ts",
     "./web-app-server": "./src/web-app-server.ts",
-    "./installed-browser": "./src/installed-browser.ts"
+    "./installed-browser": "./src/installed-browser.ts",
+    "./tabular-connector": "./src/tabular-connector-node.ts"
   },
   "files": [
     "src",

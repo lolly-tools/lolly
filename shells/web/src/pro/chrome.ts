@@ -42,6 +42,7 @@ export function batchChrome(state: { format: string; unit: string; dpi: number }
       <button type="button" class="btn btn--labelled" data-toolbar-add>${icon('plus')} ${t('Add row')}</button>
       <button type="button" class="btn btn--labelled" data-import-csv>${icon('upload')} ${t('Import CSV')}</button>
       <button type="button" class="btn btn--labelled" id="pro-import-bom">${icon('upload')} ${t('Import BOM')}</button>
+      <button type="button" class="btn btn--labelled" id="pro-connect-source" aria-expanded="false" aria-controls="pro-source-host">${icon('upload')} ${t('Connect source')}</button>
       <button type="button" class="btn btn--labelled" data-export-csv>${t('Export CSV')}</button>
       <button type="button" class="btn btn--labelled" id="pro-tosheet">${t('Print sheet')}</button>
       <span class="pro-tools-spacer"></span>
@@ -71,6 +72,7 @@ export function batchChrome(state: { format: string; unit: string; dpi: number }
       <button type="button" class="btn btn--sm" data-undo-remove hidden></button>
     </div>
     <section id="pro-kit-host" aria-label="${t('Event kit')}" hidden></section>
+    <section id="pro-source-host" class="pro-source-host" aria-label="${t('Connect source')}" hidden></section>
     <section id="pro-lens-host" class="pro-lens-host" aria-live="polite" hidden></section>
     <div id="pro-grid-host"></div>
     <details class="pro-results" open><summary>${t('Batch activity')}</summary><div class="pro-progress" id="pro-progress" hidden></div></details>

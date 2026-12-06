@@ -44,6 +44,41 @@ export type ScheduleStatusV1 = (typeof SCHEDULE_STATUSES)[number];
 export const BOM_AXIS_KINDS = ['story', 'surface', 'locale', 'colourway', 'custom'] as const;
 export type BomAxisKindV1 = (typeof BOM_AXIS_KINDS)[number];
 
+export const DATA_SOURCE_KINDS = ['csv', 'xlsx', 'google-sheets', 'airtable'] as const;
+export type DataSourceKindV1 = (typeof DATA_SOURCE_KINDS)[number];
+
+export interface TabularColumnMappingV1 {
+  keyColumn?: string;
+  localeColumn?: string;
+  dirColumn?: string;
+  colourwayColumn?: string;
+  publishAtColumn?: string;
+  embargoUntilColumn?: string;
+  expiresAtColumn?: string;
+  channelColumn?: string;
+  fieldColumns?: Record<string, string>;
+  statusWritebackColumn?: string;
+  urlWritebackColumn?: string;
+}
+
+export interface DataSourceDescriptorV1 {
+  kind: DataSourceKindV1;
+  label?: string;
+  path?: string;
+  delimiter?: ',' | '\t' | ';' | '|';
+  sheet?: string | number;
+  spreadsheetId?: string;
+  range?: string;
+  baseId?: string;
+  table?: string;
+  view?: string;
+  filterByFormula?: string;
+  mapping?: TabularColumnMappingV1;
+  keyColumn?: string;
+  statusWritebackColumn?: string;
+  urlWritebackColumn?: string;
+}
+
 export interface ScheduleEnvelopeV1 {
   publishAt?: string;
   timezone?: string;
@@ -143,6 +178,7 @@ export interface CampaignBomV1 {
   description?: string;
   communication?: string;
   designSystem?: { id?: string; revision?: string };
+  dataSource?: DataSourceDescriptorV1;
   fields: BomFieldV1[];
   steps: BomStepV1[];
   matrix?: VariantMatrixV1;
@@ -211,7 +247,34 @@ const ROLE_SET = new Set<string>(BOM_STEP_ROLES);
 const FIELD_TYPE_SET = new Set<string>(BOM_FIELD_TYPES);
 const AXIS_KIND_SET = new Set<string>(BOM_AXIS_KINDS);
 const STATUS_SET = new Set<string>(SCHEDULE_STATUSES);
+const DATA_SOURCE_KIND_SET = new Set<string>(DATA_SOURCE_KINDS);
+const SECRET_BEARING_KEYS = new Set([
+  'apikey', 'token', 'accesstoken', 'refreshtoken', 'bearer',
+  'pat', 'secret', 'clientsecret', 'authorization', 'password', 'credentials',
+]);
+const DATA_SOURCE_ALLOWED_KEYS = new Set([
+  'kind', 'label', 'path', 'delimiter', 'sheet', 'spreadsheetId', 'range',
+  'baseId', 'table', 'view', 'filterByFormula', 'mapping',
+  'keyColumn', 'statusWritebackColumn', 'urlWritebackColumn',
+]);
+const COLUMN_MAPPING_ALLOWED_KEYS = new Set([
+  'keyColumn', 'localeColumn', 'dirColumn', 'colourwayColumn',
+  'publishAtColumn', 'embargoUntilColumn', 'expiresAtColumn', 'channelColumn',
+  'fieldColumns', 'statusWritebackColumn', 'urlWritebackColumn',
+]);
+const SPREADSHEET_ID_RE = /^[a-zA-Z0-9-_]{10,128}$/;
+const AIRTABLE_BASE_ID_RE = /^app[a-zA-Z0-9]{8,32}$/;
+const UNSAFE_SEGMENT_CHARS_RE = /[?#\\/]/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2})?)?$/;
+
+function hasAsciiControlChars(s: string, allowWhitespace = false): boolean {
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (allowWhitespace && (code === 9 || code === 10 || code === 13)) continue;
+    if (code <= 31 || code === 127) return true;
+  }
+  return false;
+}
 
 function isPlainRecord(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === 'object' && !Array.isArray(v);
@@ -241,6 +304,164 @@ function assertBoundedText(v: unknown, label: string, max = 240): string {
     throw new Error(`Invalid ${label}: expected 1..${max} characters.`);
   }
   return v;
+}
+
+function rejectSecretBearingKeys(v: unknown, label: string): void {
+  if (Array.isArray(v)) {
+    for (let i = 0; i < v.length; i++) rejectSecretBearingKeys(v[i], `${label}[${i}]`);
+    return;
+  }
+  if (!isPlainRecord(v)) return;
+  for (const [k, child] of Object.entries(v)) {
+    const normalized = k.toLowerCase().replace(/[_-]/g, '');
+    if (SECRET_BEARING_KEYS.has(normalized)) {
+      throw new Error(`Refusing secret-bearing key "${k}" in ${label}: credentials must stay outside Campaign BOM files.`);
+    }
+    rejectSecretBearingKeys(child, `${label}.${k}`);
+  }
+}
+
+function parseTabularColumnMapping(raw: unknown, label: string): TabularColumnMappingV1 {
+  if (!isPlainRecord(raw)) throw new Error(`Invalid ${label}: expected an object.`);
+  for (const k of Object.keys(raw)) {
+    if (!COLUMN_MAPPING_ALLOWED_KEYS.has(k)) {
+      throw new Error(`Unknown property "${k}" in ${label}.`);
+    }
+  }
+  const out: TabularColumnMappingV1 = {};
+  const colProps = [
+    'keyColumn', 'localeColumn', 'dirColumn', 'colourwayColumn',
+    'publishAtColumn', 'embargoUntilColumn', 'expiresAtColumn', 'channelColumn',
+    'statusWritebackColumn', 'urlWritebackColumn',
+  ] as const;
+  for (const prop of colProps) {
+    if (raw[prop] !== undefined) {
+      const col = assertBoundedText(raw[prop], `${label}.${prop}`, 120);
+      if (hasAsciiControlChars(col)) throw new Error(`Invalid ${label}.${prop}: control characters are not allowed.`);
+      out[prop] = col;
+    }
+  }
+  if (raw.fieldColumns !== undefined) {
+    if (!isPlainRecord(raw.fieldColumns) || Object.keys(raw.fieldColumns).length > BOM_MAX_FIELDS) {
+      throw new Error(`Invalid ${label}.fieldColumns: expected up to ${BOM_MAX_FIELDS} field entries.`);
+    }
+    const fieldColumns: Record<string, string> = {};
+    for (const [fid, colName] of Object.entries(raw.fieldColumns)) {
+      const safeFid = assertSlug(fid, `${label}.fieldColumns.${fid}`);
+      const safeCol = assertBoundedText(colName, `${label}.fieldColumns.${safeFid}`, 120);
+      if (hasAsciiControlChars(safeCol)) throw new Error(`Invalid ${label}.fieldColumns.${safeFid}.`);
+      fieldColumns[safeFid] = safeCol;
+    }
+    out.fieldColumns = fieldColumns;
+  }
+  return out;
+}
+
+export function parseDataSourceDescriptorV1(raw: unknown, label = 'dataSource'): DataSourceDescriptorV1 {
+  if (!isPlainRecord(raw) || !isSafeJson(raw)) {
+    throw new Error(`Invalid ${label}: expected a JSON object.`);
+  }
+  rejectSecretBearingKeys(raw, label);
+  for (const k of Object.keys(raw)) {
+    if (!DATA_SOURCE_ALLOWED_KEYS.has(k)) {
+      throw new Error(`Unknown property "${k}" in ${label}.`);
+    }
+  }
+  if (typeof raw.kind !== 'string' || !DATA_SOURCE_KIND_SET.has(raw.kind)) {
+    throw new Error(`Invalid ${label}.kind: expected one of ${DATA_SOURCE_KINDS.join(', ')}.`);
+  }
+  const kind = raw.kind as DataSourceKindV1;
+  const out: DataSourceDescriptorV1 = { kind };
+
+  if (raw.label !== undefined) out.label = assertBoundedText(raw.label, `${label}.label`, 160);
+  if (raw.path !== undefined) {
+    const p = assertBoundedText(raw.path, `${label}.path`, 512);
+    if (hasAsciiControlChars(p)) throw new Error(`Invalid ${label}.path: control characters are not allowed.`);
+    out.path = p;
+  }
+  if (raw.delimiter !== undefined) {
+    if (raw.delimiter !== ',' && raw.delimiter !== '\t' && raw.delimiter !== ';' && raw.delimiter !== '|') {
+      throw new Error(`Invalid ${label}.delimiter: expected ",", "\\t", ";" or "|".`);
+    }
+    out.delimiter = raw.delimiter;
+  }
+  if (raw.sheet !== undefined) {
+    if (typeof raw.sheet === 'number') {
+      if (!Number.isSafeInteger(raw.sheet) || raw.sheet < 0 || raw.sheet > 255) {
+        throw new Error(`Invalid ${label}.sheet: expected 0..255 worksheet index.`);
+      }
+      out.sheet = raw.sheet;
+    } else {
+      const sh = assertBoundedText(raw.sheet, `${label}.sheet`, 100);
+      if (hasAsciiControlChars(sh)) throw new Error(`Invalid ${label}.sheet.`);
+      out.sheet = sh;
+    }
+  }
+  if (raw.spreadsheetId !== undefined) {
+    if (typeof raw.spreadsheetId !== 'string' || !SPREADSHEET_ID_RE.test(raw.spreadsheetId)) {
+      throw new Error(`Invalid ${label}.spreadsheetId: expected 10..128 alphanumeric, "-" or "_" characters.`);
+    }
+    out.spreadsheetId = raw.spreadsheetId;
+  }
+  if (raw.range !== undefined) {
+    if (
+      typeof raw.range !== 'string'
+      || raw.range.length > 128
+      || !raw.range.trim()
+      || UNSAFE_SEGMENT_CHARS_RE.test(raw.range)
+      || hasAsciiControlChars(raw.range)
+    ) {
+      throw new Error(`Invalid ${label}.range: expected 1..128 safe A1 range characters.`);
+    }
+    out.range = raw.range;
+  }
+  if (raw.baseId !== undefined) {
+    if (typeof raw.baseId !== 'string' || !AIRTABLE_BASE_ID_RE.test(raw.baseId)) {
+      throw new Error(`Invalid ${label}.baseId: expected Airtable base ID matching app[a-zA-Z0-9]{8,32}.`);
+    }
+    out.baseId = raw.baseId;
+  }
+  if (raw.table !== undefined) {
+    if (
+      typeof raw.table !== 'string'
+      || raw.table.length > 128
+      || !raw.table.trim()
+      || UNSAFE_SEGMENT_CHARS_RE.test(raw.table)
+      || hasAsciiControlChars(raw.table)
+      || raw.table === '.'
+      || raw.table === '..'
+    ) {
+      throw new Error(`Invalid ${label}.table: expected 1..128 safe table identifier characters.`);
+    }
+    out.table = raw.table;
+  }
+  if (raw.view !== undefined) {
+    const view = assertBoundedText(raw.view, `${label}.view`, 128);
+    if (hasAsciiControlChars(view)) throw new Error(`Invalid ${label}.view.`);
+    out.view = view;
+  }
+  if (raw.filterByFormula !== undefined) {
+    const formula = assertBoundedText(raw.filterByFormula, `${label}.filterByFormula`, 500);
+    if (hasAsciiControlChars(formula, true)) throw new Error(`Invalid ${label}.filterByFormula.`);
+    out.filterByFormula = formula;
+  }
+  if (raw.mapping !== undefined) {
+    out.mapping = parseTabularColumnMapping(raw.mapping, `${label}.mapping`);
+  }
+  for (const shortKey of ['keyColumn', 'statusWritebackColumn', 'urlWritebackColumn'] as const) {
+    if (raw[shortKey] !== undefined) {
+      const col = assertBoundedText(raw[shortKey], `${label}.${shortKey}`, 120);
+      if (hasAsciiControlChars(col)) throw new Error(`Invalid ${label}.${shortKey}.`);
+      out[shortKey] = col;
+    }
+  }
+  if (kind === 'google-sheets' && !out.spreadsheetId) {
+    throw new Error(`Invalid ${label}: spreadsheetId is required when kind is "google-sheets".`);
+  }
+  if (kind === 'airtable' && (!out.baseId || !out.table)) {
+    throw new Error(`Invalid ${label}: baseId and table are required when kind is "airtable".`);
+  }
+  return out;
 }
 
 export function parseScheduleEnvelopeV1(raw: unknown, label = 'schedule'): ScheduleEnvelopeV1 {
@@ -354,6 +575,7 @@ export function parseCampaignBomV1(raw: unknown): CampaignBomV1 {
       ...(raw.designSystem.revision !== undefined ? { revision: assertBoundedText(raw.designSystem.revision, 'designSystem.revision', 120) } : {}),
     };
   }
+  const dataSource = raw.dataSource !== undefined ? parseDataSourceDescriptorV1(raw.dataSource, 'dataSource') : undefined;
 
   if (!Array.isArray(raw.fields) || raw.fields.length > BOM_MAX_FIELDS) {
     throw new Error(`Invalid BOM fields: expected 0..${BOM_MAX_FIELDS} entries.`);
@@ -642,6 +864,7 @@ export function parseCampaignBomV1(raw: unknown): CampaignBomV1 {
     ...(description !== undefined ? { description } : {}),
     ...(communication !== undefined ? { communication } : {}),
     ...(designSystem ? { designSystem } : {}),
+    ...(dataSource ? { dataSource } : {}),
     fields,
     steps,
     ...(matrix ? { matrix } : {}),

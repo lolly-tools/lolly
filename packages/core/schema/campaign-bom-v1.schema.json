@@ -20,6 +20,7 @@
         "revision": { "type": "string", "maxLength": 120 }
       }
     },
+    "dataSource": { "type": "object" },
     "fields": { "type": "array", "maxItems": 64 },
     "steps": { "type": "array", "minItems": 1, "maxItems": 24 },
     "matrix": { "type": "object" },

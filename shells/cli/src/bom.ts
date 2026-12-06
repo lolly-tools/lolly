@@ -1,26 +1,29 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * `lolly bom`: Campaign Bill of Materials (BOM) preview, calendar export, and
- * incremental multi-step execution with Release Packet sidecars.
+ * `lolly bom`: Campaign Bill of Materials (BOM) preview, calendar export, tabular
+ * connector ingestion, snapshot diffing, and incremental multi-step execution.
  *
- *   lolly bom preview <bom.json|-> [--rows=<file>] [--sheet=<name|index>] [--json]
+ *   lolly bom preview <bom.json|-> [--rows=<file>] [--diff-rows=<file>] [--out-dir=<dir>] [--json]
  *   lolly bom ics <bom.json|-> [--rows=<file>] [--sheet=<name|index>] [--output=<file.ics>]
- *   lolly bom run <bom.json|-> [--rows=<file>] [--sheet=<name|index>] [--out-dir=<dir>]
- *                              [--changed-only] [--keep-going] [--c2pa=<off|days>] [--json]
+ *   lolly bom run <bom.json|-> [--rows=<file>] [--out-dir=<dir>] [--changed-only]
+ *                              [--keep-going] [--writeback] [--c2pa=<off|days>] [--json]
  */
 
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
-import { extname, join, resolve } from 'node:path';
+import { dirname, extname, isAbsolute, join, resolve } from 'node:path';
 import {
+  TABULAR_SNAPSHOT_FORMAT,
   applyBomFallbacks,
+  applyColumnMappingToRows,
+  applyWritebackToSnapshot,
+  buildTabularSnapshotFromCsv,
+  buildTabularSnapshotFromXlsx,
   deriveReleasePacket,
-  detectDelimiter,
+  diffTabularSnapshots,
   expandCampaignBom,
   extractC2paStore,
   formatCampaignIcs,
-  parseDelimited,
-  readXlsx,
   synthesizeAltText,
   type BomCheckFinding,
   type BomStepInputLink,
@@ -28,14 +31,25 @@ import {
   type ExpandedCampaignBomPlan,
   type PlannedBomCell,
   type PlannedBomIngredient,
+  type TabularSnapshotDiffV1,
+  type TabularSnapshotV1,
+  type TabularWritebackUpdate,
 } from '@lolly/engine';
 import {
   parseCampaignBomV1,
   topologicalBomSteps,
   type BomFormatV1,
   type CampaignBomV1,
+  type DataSourceDescriptorV1,
   type ReleasePacketV1,
 } from '@lolly-tools/core/campaign-bom-v1';
+import {
+  fetchTabularSnapshotNode,
+  writebackTabularStatusNode,
+  type TabularConnectorCredentials,
+  type TabularHttpTransport,
+  type TabularWritebackResult,
+} from '@lolly-tools/node-shell/tabular-connector';
 import { assertContentRoot } from './content-root.ts';
 import { emitResult } from './envelope.ts';
 import { CliError, EXIT, usageError } from './exit-codes.ts';
@@ -65,12 +79,16 @@ export type BomRenderRunner = (req: BomRenderRequest) => Promise<void>;
 export interface BomCliFlags {
   rows?: string;
   sheet?: string;
+  diffRows?: string;
   outDir?: string;
   output?: string;
   changedOnly?: boolean;
   keepGoing?: boolean;
+  writeback?: boolean;
   c2pa?: string;
   json?: boolean;
+  env?: NodeJS.ProcessEnv;
+  transport?: TabularHttpTransport;
   /** Test seam for deterministic render verification without browser startup. */
   renderRunner?: BomRenderRunner;
 }
@@ -96,6 +114,7 @@ export interface BomReceiptV1 {
   bomId: string;
   bomVersion: number;
   editionDigest: string;
+  sourceSnapshot?: TabularSnapshotV1;
   ingredients: Record<string, BomReceiptIngredientRecord>;
   cells: Record<string, BomReceiptCellRecord>;
 }
@@ -145,13 +164,24 @@ function mimeForFormat(format: string): string {
   }
 }
 
-async function readBomDocument(pathArg: string): Promise<CampaignBomV1> {
+function connectorCredsFromEnv(env: NodeJS.ProcessEnv = process.env): TabularConnectorCredentials {
+  return {
+    ...(env.LOLLY_GOOGLE_SHEETS_TOKEN ? { googleAccessToken: env.LOLLY_GOOGLE_SHEETS_TOKEN } : {}),
+    ...(env.LOLLY_GOOGLE_API_KEY ? { googleApiKey: env.LOLLY_GOOGLE_API_KEY } : {}),
+    ...(env.LOLLY_AIRTABLE_TOKEN ? { airtableToken: env.LOLLY_AIRTABLE_TOKEN } : {}),
+  };
+}
+
+async function readBomDocument(pathArg: string): Promise<{ bom: CampaignBomV1; bomDir: string }> {
   let rawText: string;
+  let bomDir = process.cwd();
   if (pathArg === '-') {
     rawText = (await readStdin()).toString('utf8');
   } else {
+    const resolvedPath = resolve(process.cwd(), pathArg);
+    bomDir = dirname(resolvedPath);
     try {
-      rawText = await readFile(resolve(process.cwd(), pathArg), 'utf8');
+      rawText = await readFile(resolvedPath, 'utf8');
     } catch (err) {
       const code = (err as NodeJS.ErrnoException).code;
       if (code === 'ENOENT') throw usageError(`No BOM file at ${pathArg}.`, 'FILE_NOT_FOUND');
@@ -166,36 +196,17 @@ async function readBomDocument(pathArg: string): Promise<CampaignBomV1> {
     throw usageError(`The BOM file is not valid JSON (${(err as Error).message}).`, 'BAD_INPUT');
   }
   try {
-    return parseCampaignBomV1(parsedJson);
+    return { bom: parseCampaignBomV1(parsedJson), bomDir };
   } catch (err) {
     throw new CliError((err as Error).message, EXIT.REFUSED, 'BOM_INVALID');
   }
 }
 
-function gridToRecordRows(grid: string[][]): Array<Record<string, unknown>> {
-  const nonEmpty = grid.filter((r) => r.some((cell) => cell.trim().length > 0));
-  if (nonEmpty.length < 2) return [];
-  const headers = nonEmpty[0]!.map((h) => h.trim());
-  const out: Array<Record<string, unknown>> = [];
-  for (let i = 1; i < nonEmpty.length; i++) {
-    const row = nonEmpty[i]!;
-    const rec: Record<string, unknown> = {};
-    for (let c = 0; c < headers.length; c++) {
-      const key = headers[c];
-      if (!key) continue;
-      const val = row[c] ?? '';
-      if (val !== '') rec[key] = val;
-    }
-    if (Object.keys(rec).length > 0) out.push(rec);
-  }
-  return out;
-}
-
-export async function readExternalBomRows(
-  rowsPath: string | undefined,
-  sheet?: string,
-): Promise<Array<Record<string, unknown>> | undefined> {
-  if (!rowsPath) return undefined;
+async function snapshotFromRowsFile(
+  rowsPath: string,
+  sheetFlag?: string,
+  baseDesc?: DataSourceDescriptorV1,
+): Promise<{ rows: Array<Record<string, unknown>>; snapshot?: TabularSnapshotV1 }> {
   const fullPath = resolve(process.cwd(), rowsPath);
   let bytes: Buffer;
   try {
@@ -206,11 +217,19 @@ export async function readExternalBomRows(
     throw err;
   }
   const ext = extname(fullPath).toLowerCase();
+  const parsedSheet = sheetFlag === undefined ? undefined : /^\d+$/.test(sheetFlag) ? Number(sheetFlag) : sheetFlag;
+
   if (ext === '.xlsx') {
-    const sheetOpt = sheet === undefined ? {} : /^\d+$/.test(sheet) ? { sheet: Number(sheet) } : { sheet };
-    const result = readXlsx(new Uint8Array(bytes), sheetOpt);
-    return gridToRecordRows(result.rows);
+    const snapshot = buildTabularSnapshotFromXlsx(new Uint8Array(bytes), {
+      ...(baseDesc?.mapping ? { mapping: baseDesc.mapping } : {}),
+      ...(baseDesc?.keyColumn ? { keyColumn: baseDesc.keyColumn } : {}),
+      kind: 'xlsx',
+      path: rowsPath,
+      ...(parsedSheet !== undefined ? { sheet: parsedSheet } : baseDesc?.sheet !== undefined ? { sheet: baseDesc.sheet } : {}),
+    });
+    return { rows: applyColumnMappingToRows(snapshot), snapshot };
   }
+
   const text = bytes.toString('utf8');
   if (ext === '.json') {
     let parsed: unknown;
@@ -218,6 +237,10 @@ export async function readExternalBomRows(
       parsed = JSON.parse(text);
     } catch (err) {
       throw usageError(`Rows file ${rowsPath} is not valid JSON (${(err as Error).message}).`, 'BAD_INPUT');
+    }
+    if (parsed && typeof parsed === 'object' && (parsed as { schema?: unknown }).schema === TABULAR_SNAPSHOT_FORMAT) {
+      const snap = parsed as TabularSnapshotV1;
+      return { rows: applyColumnMappingToRows(snap), snapshot: snap };
     }
     const arr = Array.isArray(parsed)
       ? parsed
@@ -227,10 +250,112 @@ export async function readExternalBomRows(
     if (!arr || arr.some((r) => !r || typeof r !== 'object' || Array.isArray(r))) {
       throw usageError(`Rows JSON at ${rowsPath} must be an array of row objects or { "rows": [...] }.`, 'BAD_INPUT');
     }
-    return arr as Array<Record<string, unknown>>;
+    return { rows: arr as Array<Record<string, unknown>> };
   }
-  const delim = ext === '.tsv' ? '\t' : detectDelimiter(text);
-  return gridToRecordRows(parseDelimited(text, delim));
+
+  const snapshot = buildTabularSnapshotFromCsv(text, {
+    ...(baseDesc?.mapping ? { mapping: baseDesc.mapping } : {}),
+    ...(baseDesc?.keyColumn ? { keyColumn: baseDesc.keyColumn } : {}),
+    kind: 'csv',
+    path: rowsPath,
+    ...(ext === '.tsv' ? { delimiter: '\t' } : {}),
+  });
+  return { rows: applyColumnMappingToRows(snapshot), snapshot };
+}
+
+export async function readExternalBomRows(
+  rowsPath: string | undefined,
+  sheet?: string,
+): Promise<Array<Record<string, unknown>> | undefined> {
+  if (!rowsPath) return undefined;
+  const loaded = await snapshotFromRowsFile(rowsPath, sheet);
+  return loaded.rows;
+}
+
+async function resolveBomSourceInput(
+  bom: CampaignBomV1,
+  bomDir: string,
+  flags: BomCliFlags,
+): Promise<{ rows?: Array<Record<string, unknown>>; snapshot?: TabularSnapshotV1 }> {
+  if (flags.rows) {
+    return snapshotFromRowsFile(flags.rows, flags.sheet, bom.dataSource);
+  }
+  if (!bom.dataSource) return {};
+
+  const desc: DataSourceDescriptorV1 = structuredClone(bom.dataSource);
+  if (flags.sheet !== undefined && (desc.kind === 'xlsx' || desc.kind === 'google-sheets')) {
+    desc.sheet = /^\d+$/.test(flags.sheet) ? Number(flags.sheet) : flags.sheet;
+  }
+  let cwd = bomDir;
+  if (desc.path && !isAbsolute(desc.path)) {
+    const inBomDir = resolve(bomDir, desc.path);
+    const inProcCwd = resolve(process.cwd(), desc.path);
+    if (!(await pathIsFile(inBomDir)) && (await pathIsFile(inProcCwd))) {
+      cwd = process.cwd();
+    }
+  }
+  try {
+    const snapshot = await fetchTabularSnapshotNode(
+      desc,
+      connectorCredsFromEnv(flags.env),
+      {
+        allowLocalFiles: true,
+        cwd,
+        ...(flags.transport ? { transport: flags.transport } : {}),
+      },
+    );
+    return { rows: applyColumnMappingToRows(snapshot), snapshot };
+  } catch (err) {
+    throw new CliError((err as Error).message, EXIT.FAILED, 'BOM_SOURCE_FAILED');
+  }
+}
+
+async function readComparisonSnapshot(
+  bom: CampaignBomV1,
+  flags: BomCliFlags,
+): Promise<TabularSnapshotV1 | undefined> {
+  if (flags.diffRows) {
+    const fullPath = resolve(process.cwd(), flags.diffRows);
+    let rawBytes: Buffer;
+    try {
+      rawBytes = await readFile(fullPath);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+        throw usageError(`No diff-rows file at ${flags.diffRows}.`, 'FILE_NOT_FOUND');
+      }
+      throw err;
+    }
+    const ext = extname(fullPath).toLowerCase();
+    if (ext === '.json') {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(rawBytes.toString('utf8'));
+      } catch (err) {
+        throw usageError(`Diff file ${flags.diffRows} is not valid JSON (${(err as Error).message}).`, 'BAD_INPUT');
+      }
+      if (parsed && typeof parsed === 'object') {
+        const rec = parsed as Record<string, unknown>;
+        if (rec.schema === 'lolly/bom-receipt-v1' && rec.sourceSnapshot && typeof rec.sourceSnapshot === 'object') {
+          return rec.sourceSnapshot as TabularSnapshotV1;
+        }
+        if (rec.schema === TABULAR_SNAPSHOT_FORMAT) {
+          return parsed as TabularSnapshotV1;
+        }
+      }
+      throw usageError(
+        `Diff JSON at ${flags.diffRows} must be a bom-receipt.json with sourceSnapshot or a lolly/tabular-snapshot-v1 file.`,
+        'BAD_INPUT',
+      );
+    }
+    const loaded = await snapshotFromRowsFile(flags.diffRows, flags.sheet, bom.dataSource);
+    return loaded.snapshot;
+  }
+
+  if (flags.outDir) {
+    const prev = await readPreviousReceipt(resolve(process.cwd(), flags.outDir), bom.id);
+    return prev?.sourceSnapshot;
+  }
+  return undefined;
 }
 
 export function buildIcsEntriesFromPlan(plan: ExpandedCampaignBomPlan): CampaignIcsEntry[] {
@@ -330,7 +455,11 @@ async function readPreviousReceipt(outDir: string, bomId: string): Promise<BomRe
   }
 }
 
-function previewHumanText(bom: CampaignBomV1, plan: ExpandedCampaignBomPlan): string {
+function previewHumanText(
+  bom: CampaignBomV1,
+  plan: ExpandedCampaignBomPlan,
+  snapshotDiff?: TabularSnapshotDiffV1,
+): string {
   const topo = topologicalBomSteps(bom.steps);
   const scheduledCount = plan.cells.filter((c) => Boolean(c.schedule?.publishAt)).length;
   const lines: string[] = [
@@ -340,6 +469,11 @@ function previewHumanText(bom: CampaignBomV1, plan: ExpandedCampaignBomPlan): st
     `Ingredients: ${plan.ingredients.length} deduplicated upstream job${plan.ingredients.length === 1 ? '' : 's'}`,
     `Deliverables: ${plan.cells.length} expanded cell${plan.cells.length === 1 ? '' : 's'} (${scheduledCount} scheduled)`,
   ];
+  if (snapshotDiff) {
+    lines.push(
+      `Snapshot diff (${snapshotDiff.matchedBy}): +${snapshotDiff.addedRows.length} added, -${snapshotDiff.removedRows.length} removed, ~${snapshotDiff.modifiedRows.length} modified (${snapshotDiff.staleCellCoordinates.length} stale cell${snapshotDiff.staleCellCoordinates.length === 1 ? '' : 's'})`,
+    );
+  }
   if (plan.scheduleFindings.length > 0) {
     lines.push('', `Schedule & rights findings (${plan.scheduleFindings.length}):`);
     for (const f of plan.scheduleFindings) {
@@ -349,92 +483,76 @@ function previewHumanText(bom: CampaignBomV1, plan: ExpandedCampaignBomPlan): st
   return `${lines.join('\n')}\n`;
 }
 
-export async function bomCli(positionals: readonly string[], flags: BomCliFlags): Promise<number> {
-  const stage = positionals[0] as BomStage | undefined;
-  const bomPath = positionals[1];
-  if (!stage || !(BOM_STAGES as readonly string[]).includes(stage) || !bomPath) {
-    throw usageError(
-      'usage: lolly bom <preview|run|ics> <bom.json|-> [--rows=<file>] [--out-dir=<dir>] [--output=<file.ics>] [--changed-only] [--json]',
-      'MISSING_ARGUMENT',
-    );
-  }
-  if (stage !== 'ics' && flags.output !== undefined) {
-    throw usageError('--output applies to `lolly bom ics`; use --out-dir=<dir> for `lolly bom run`.', 'CONFLICTING_FLAGS');
-  }
-  if (stage !== 'run' && (flags.outDir !== undefined || flags.changedOnly || flags.keepGoing || flags.c2pa !== undefined)) {
-    throw usageError('--out-dir, --changed-only, --keep-going and --c2pa only apply to `lolly bom run`.', 'CONFLICTING_FLAGS');
-  }
-
-  const bom = await readBomDocument(bomPath);
-  const externalRows = await readExternalBomRows(flags.rows, flags.sheet);
-  let plan: ExpandedCampaignBomPlan;
+async function computePreviewSnapshotDiff(
+  bom: CampaignBomV1,
+  plan: ExpandedCampaignBomPlan,
+  currentSnapshot: TabularSnapshotV1 | undefined,
+  flags: BomCliFlags,
+): Promise<TabularSnapshotDiffV1 | undefined> {
+  if (!currentSnapshot) return undefined;
+  const prevSnapshot = await readComparisonSnapshot(bom, flags);
+  if (!prevSnapshot) return undefined;
+  let prevPlan: ExpandedCampaignBomPlan | undefined;
   try {
-    plan = await expandCampaignBom(bom, {
-      ...(externalRows ? { rows: externalRows } : {}),
+    prevPlan = await expandCampaignBom(bom, { rows: applyColumnMappingToRows(prevSnapshot) });
+  } catch {
+    prevPlan = undefined;
+  }
+  return diffTabularSnapshots(
+    prevSnapshot,
+    currentSnapshot,
+    prevPlan ? { prev: prevPlan, next: plan } : { next: plan },
+  );
+}
+
+function buildWritebackUpdatesFromRun(
+  snapshot: TabularSnapshotV1,
+  plan: ExpandedCampaignBomPlan,
+  deliverables: readonly BomDeliverableRunRecord[],
+): TabularWritebackUpdate[] {
+  const byCoord = new Map(deliverables.map((d) => [d.cellCoordinate, d]));
+  const updates: TabularWritebackUpdate[] = [];
+  for (const row of snapshot.rows) {
+    const rowCells = plan.cells.filter((c) => c.rowIndex === row.rowIndex);
+    if (rowCells.length === 0) continue;
+    const records = rowCells.map((c) => byCoord.get(c.cellCoordinate)).filter((d): d is BomDeliverableRunRecord => Boolean(d));
+    if (records.length === 0) continue;
+    const hasFailed = records.some((d) => d.status === 'failed');
+    const status = hasFailed ? 'failed' : 'rendered';
+    const firstUrl = rowCells.find((c) => Boolean(c.utmUrl))?.utmUrl
+      ?? records.find((d) => Boolean(d.outputPath))?.outputPath;
+    updates.push({
+      rowKey: row.key,
+      rowIndex: row.rowIndex,
+      sourceRef: row.sourceRef,
+      status,
+      ...(firstUrl ? { url: firstUrl } : {}),
     });
-  } catch (err) {
-    throw new CliError((err as Error).message, EXIT.REFUSED, 'BOM_EXPANSION_FAILED');
   }
+  return updates;
+}
 
-  if (stage === 'preview') {
-    const hasErrors = plan.scheduleFindings.some((f) => f.tone === 'error');
-    const exit = hasErrors ? EXIT.REFUSED : EXIT.OK;
-    const summary = {
-      bomId: plan.bomId,
-      bomVersion: plan.bomVersion,
-      name: bom.name,
-      editionDigest: plan.editionDigest,
-      ingredientCount: plan.ingredients.length,
-      deliverableCount: plan.cells.length,
-      scheduledCount: plan.cells.filter((c) => Boolean(c.schedule?.publishAt)).length,
-      findingCount: plan.scheduleFindings.length,
-    };
-    if (flags.json) {
-      await emitResult({ summary, plan }, exit);
-    } else {
-      await writeOut(previewHumanText(bom, plan));
-    }
-    return exit;
-  }
-
-  if (stage === 'ics') {
-    const entries = buildIcsEntriesFromPlan(plan);
-    const ics = formatCampaignIcs(entries, { calendarName: bom.name });
-    if (flags.output) {
-      await writeFile(resolve(process.cwd(), flags.output), ics, 'utf8');
-    }
-    if (flags.json) {
-      await emitResult({
-        bomId: plan.bomId,
-        editionDigest: plan.editionDigest,
-        events: entries.length,
-        ...(flags.output ? { output: resolve(process.cwd(), flags.output) } : { ics }),
-      });
-    } else if (!flags.output) {
-      await writeOut(ics);
-    } else {
-      await writeOut(`Wrote ${entries.length} calendar event${entries.length === 1 ? '' : 's'} to ${flags.output}\n`);
-    }
-    return EXIT.OK;
-  }
-
-  // stage === 'run'
-  const runner = flags.renderRunner ?? defaultCliRenderRunner;
-  if (!flags.renderRunner) assertContentRoot();
-
-  const outDir = resolve(process.cwd(), flags.outDir || './out');
-  const ingredientsDir = join(outDir, '.ingredients');
-  await mkdir(ingredientsDir, { recursive: true });
-
-  const previous = flags.changedOnly ? await readPreviousReceipt(outDir, plan.bomId) : null;
+async function renderIngredientsStage(
+  plan: ExpandedCampaignBomPlan,
+  ingredientsDir: string,
+  previous: BomReceiptV1 | null,
+  runner: BomRenderRunner,
+  c2pa?: string,
+): Promise<{
+  ingredientDataUrls: Map<string, string>;
+  ingredientHashes: Map<string, string>;
+  nextReceiptIngredients: Record<string, BomReceiptIngredientRecord>;
+  rendered: number;
+  skipped: number;
+}> {
   const ingredientDataUrls = new Map<string, string>();
   const ingredientHashes = new Map<string, string>();
   const nextReceiptIngredients: Record<string, BomReceiptIngredientRecord> = {};
-  let ingredientsRendered = 0;
-  let ingredientsSkipped = 0;
+  let rendered = 0;
+  let skipped = 0;
 
-  const sortedIngredients: PlannedBomIngredient[] = [...plan.ingredients].sort((a, b) => a.depth - b.depth);
-  for (const ing of sortedIngredients) {
+  const sorted: PlannedBomIngredient[] = [...plan.ingredients].sort((a, b) => a.depth - b.depth);
+  for (const ing of sorted) {
     const ext = extensionForFormat(ing.format);
     const outPath = join(ingredientsDir, `${ing.ingredientKey.replace(/[^a-zA-Z0-9._-]+/g, '_')}.${ext}`);
     const prevIng = previous?.ingredients[ing.ingredientKey];
@@ -443,7 +561,7 @@ export async function bomCli(positionals: readonly string[], flags: BomCliFlags)
       bytes = await fileExistsWithHash(outPath, prevIng.sha256);
     }
     if (bytes) {
-      ingredientsSkipped++;
+      skipped++;
     } else {
       const resolvedValues = applyStepLinksToValues(ing.values, ing.stepLinks, ingredientDataUrls);
       await runner({
@@ -457,10 +575,10 @@ export async function bomCli(positionals: readonly string[], flags: BomCliFlags)
         ...(ing.height !== undefined ? { height: ing.height } : {}),
         ...(ing.unit ? { unit: ing.unit } : {}),
         ...(ing.dpi !== undefined ? { dpi: ing.dpi } : {}),
-        ...(flags.c2pa !== undefined ? { c2pa: flags.c2pa } : {}),
+        ...(c2pa !== undefined ? { c2pa } : {}),
       });
       bytes = new Uint8Array(await readFile(outPath));
-      ingredientsRendered++;
+      rendered++;
     }
     const digest = sha256HexBytes(bytes);
     const mime = mimeForFormat(ing.format);
@@ -473,7 +591,23 @@ export async function bomCli(positionals: readonly string[], flags: BomCliFlags)
       sha256: digest,
     };
   }
+  return { ingredientDataUrls, ingredientHashes, nextReceiptIngredients, rendered, skipped };
+}
 
+async function renderDeliverablesStage(
+  bom: CampaignBomV1,
+  plan: ExpandedCampaignBomPlan,
+  outDir: string,
+  previous: BomReceiptV1 | null,
+  ingredientDataUrls: ReadonlyMap<string, string>,
+  ingredientHashes: ReadonlyMap<string, string>,
+  runner: BomRenderRunner,
+  flags: BomCliFlags,
+): Promise<{
+  deliverables: BomDeliverableRunRecord[];
+  nextReceiptCells: Record<string, BomReceiptCellRecord>;
+  packets: ReleasePacketV1[];
+}> {
   const deliverables: BomDeliverableRunRecord[] = [];
   const nextReceiptCells: Record<string, BomReceiptCellRecord> = {};
   const packets: ReleasePacketV1[] = [];
@@ -612,6 +746,115 @@ export async function bomCli(positionals: readonly string[], flags: BomCliFlags)
       if (!flags.keepGoing) break;
     }
   }
+  return { deliverables, nextReceiptCells, packets };
+}
+
+export async function bomCli(positionals: readonly string[], flags: BomCliFlags): Promise<number> {
+  const stage = positionals[0] as BomStage | undefined;
+  const bomPath = positionals[1];
+  if (!stage || !(BOM_STAGES as readonly string[]).includes(stage) || !bomPath) {
+    throw usageError(
+      'usage: lolly bom <preview|run|ics> <bom.json|-> [--rows=<file>] [--diff-rows=<file>] [--out-dir=<dir>] [--output=<file.ics>] [--changed-only] [--writeback] [--json]',
+      'MISSING_ARGUMENT',
+    );
+  }
+  if (stage !== 'ics' && flags.output !== undefined) {
+    throw usageError('--output applies to `lolly bom ics`; use --out-dir=<dir> for `lolly bom run`.', 'CONFLICTING_FLAGS');
+  }
+  if (stage === 'ics' && flags.outDir !== undefined) {
+    throw usageError('--out-dir applies to `lolly bom preview` and `lolly bom run`; use --output=<file.ics> for `lolly bom ics`.', 'CONFLICTING_FLAGS');
+  }
+  if (stage !== 'run' && (flags.changedOnly || flags.keepGoing || flags.writeback || flags.c2pa !== undefined)) {
+    throw usageError('--changed-only, --keep-going, --writeback and --c2pa only apply to `lolly bom run`.', 'CONFLICTING_FLAGS');
+  }
+  if (stage === 'ics' && flags.diffRows !== undefined) {
+    throw usageError('--diff-rows applies to `lolly bom preview` and `lolly bom run`.', 'CONFLICTING_FLAGS');
+  }
+
+  const { bom, bomDir } = await readBomDocument(bomPath);
+  const { rows: externalRows, snapshot: sourceSnapshot } = await resolveBomSourceInput(bom, bomDir, flags);
+  let plan: ExpandedCampaignBomPlan;
+  try {
+    plan = await expandCampaignBom(bom, {
+      ...(externalRows ? { rows: externalRows } : {}),
+    });
+  } catch (err) {
+    throw new CliError((err as Error).message, EXIT.REFUSED, 'BOM_EXPANSION_FAILED');
+  }
+
+  if (stage === 'preview') {
+    const snapshotDiff = await computePreviewSnapshotDiff(bom, plan, sourceSnapshot, flags);
+    const hasErrors = plan.scheduleFindings.some((f) => f.tone === 'error');
+    const exit = hasErrors ? EXIT.REFUSED : EXIT.OK;
+    const summary = {
+      bomId: plan.bomId,
+      bomVersion: plan.bomVersion,
+      name: bom.name,
+      editionDigest: plan.editionDigest,
+      ingredientCount: plan.ingredients.length,
+      deliverableCount: plan.cells.length,
+      scheduledCount: plan.cells.filter((c) => Boolean(c.schedule?.publishAt)).length,
+      findingCount: plan.scheduleFindings.length,
+      ...(sourceSnapshot ? { sourceSha256: sourceSnapshot.sha256 } : {}),
+      ...(snapshotDiff ? { staleCellCount: snapshotDiff.staleCellCoordinates.length } : {}),
+    };
+    if (flags.json) {
+      await emitResult(
+        {
+          summary,
+          plan,
+          ...(sourceSnapshot ? { sourceSnapshot } : {}),
+          ...(snapshotDiff ? { snapshotDiff } : {}),
+        },
+        exit,
+      );
+    } else {
+      await writeOut(previewHumanText(bom, plan, snapshotDiff));
+    }
+    return exit;
+  }
+
+  if (stage === 'ics') {
+    const entries = buildIcsEntriesFromPlan(plan);
+    const ics = formatCampaignIcs(entries, { calendarName: bom.name });
+    if (flags.output) {
+      await writeFile(resolve(process.cwd(), flags.output), ics, 'utf8');
+    }
+    if (flags.json) {
+      await emitResult({
+        bomId: plan.bomId,
+        editionDigest: plan.editionDigest,
+        events: entries.length,
+        ...(flags.output ? { output: resolve(process.cwd(), flags.output) } : { ics }),
+      });
+    } else if (!flags.output) {
+      await writeOut(ics);
+    } else {
+      await writeOut(`Wrote ${entries.length} calendar event${entries.length === 1 ? '' : 's'} to ${flags.output}\n`);
+    }
+    return EXIT.OK;
+  }
+
+  // stage === 'run'
+  const runner = flags.renderRunner ?? defaultCliRenderRunner;
+  if (!flags.renderRunner) assertContentRoot();
+
+  const outDir = resolve(process.cwd(), flags.outDir || './out');
+  const ingredientsDir = join(outDir, '.ingredients');
+  await mkdir(ingredientsDir, { recursive: true });
+
+  const previous = flags.changedOnly ? await readPreviousReceipt(outDir, plan.bomId) : null;
+  const ingRes = await renderIngredientsStage(plan, ingredientsDir, previous, runner, flags.c2pa);
+  const delivRes = await renderDeliverablesStage(
+    bom,
+    plan,
+    outDir,
+    previous,
+    ingRes.ingredientDataUrls,
+    ingRes.ingredientHashes,
+    runner,
+    flags,
+  );
 
   const icsEntries = buildIcsEntriesFromPlan(plan);
   let schedulePath: string | undefined;
@@ -620,20 +863,42 @@ export async function bomCli(positionals: readonly string[], flags: BomCliFlags)
     await writeFile(schedulePath, formatCampaignIcs(icsEntries, { calendarName: bom.name }), 'utf8');
   }
 
+  let receiptSnapshot = sourceSnapshot;
+  let writeback: TabularWritebackResult | undefined;
+  if (flags.writeback) {
+    if (!bom.dataSource || !sourceSnapshot) {
+      throw usageError('--writeback requires a remote bom.dataSource (google-sheets or airtable).', 'CONFLICTING_FLAGS');
+    }
+    const updates = buildWritebackUpdatesFromRun(sourceSnapshot, plan, delivRes.deliverables);
+    try {
+      writeback = await writebackTabularStatusNode(
+        bom.dataSource,
+        sourceSnapshot,
+        updates,
+        connectorCredsFromEnv(flags.env),
+        { ...(flags.transport ? { transport: flags.transport } : {}) },
+      );
+      receiptSnapshot = applyWritebackToSnapshot(sourceSnapshot, bom.dataSource, updates);
+    } catch (err) {
+      throw new CliError((err as Error).message, EXIT.FAILED, 'BOM_WRITEBACK_FAILED');
+    }
+  }
+
   const receiptPath = join(outDir, 'bom-receipt.json');
   const receipt: BomReceiptV1 = {
     schema: 'lolly/bom-receipt-v1',
     bomId: plan.bomId,
     bomVersion: plan.bomVersion,
     editionDigest: plan.editionDigest,
-    ingredients: nextReceiptIngredients,
-    cells: nextReceiptCells,
+    ...(receiptSnapshot ? { sourceSnapshot: receiptSnapshot } : {}),
+    ingredients: ingRes.nextReceiptIngredients,
+    cells: delivRes.nextReceiptCells,
   };
   await writeFile(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
 
-  const renderedCount = deliverables.filter((d) => d.status === 'rendered').length;
-  const skippedCount = deliverables.filter((d) => d.status === 'skipped').length;
-  const failedCount = deliverables.filter((d) => d.status === 'failed').length;
+  const renderedCount = delivRes.deliverables.filter((d) => d.status === 'rendered').length;
+  const skippedCount = delivRes.deliverables.filter((d) => d.status === 'skipped').length;
+  const failedCount = delivRes.deliverables.filter((d) => d.status === 'failed').length;
   const exit = failedCount > 0
     ? EXIT.FAILED
     : plan.scheduleFindings.some((f) => f.tone === 'error')
@@ -647,16 +912,19 @@ export async function bomCli(positionals: readonly string[], flags: BomCliFlags)
       outDir,
       receiptPath,
       ...(schedulePath ? { schedulePath } : {}),
-      ingredients: { rendered: ingredientsRendered, skipped: ingredientsSkipped, total: plan.ingredients.length },
-      deliverables,
-      packetsWritten: packets.length,
+      ...(sourceSnapshot ? { sourceSnapshot } : {}),
+      ...(writeback ? { writeback } : {}),
+      ingredients: { rendered: ingRes.rendered, skipped: ingRes.skipped, total: plan.ingredients.length },
+      deliverables: delivRes.deliverables,
+      packetsWritten: delivRes.packets.length,
       scheduleFindings: plan.scheduleFindings,
     }, exit);
   } else {
     const lines = [
       `Campaign BOM ${plan.bomId} (${plan.editionDigest}):`,
-      `  Ingredients: ${ingredientsRendered} rendered, ${ingredientsSkipped} reused`,
+      `  Ingredients: ${ingRes.rendered} rendered, ${ingRes.skipped} reused`,
       `  Deliverables: ${renderedCount} rendered, ${skippedCount} unchanged, ${failedCount} failed`,
+      ...(writeback ? [`  Writeback (${writeback.kind}): ${writeback.updatedCount} row${writeback.updatedCount === 1 ? '' : 's'} updated`] : []),
       ...(schedulePath ? [`  Calendar: ${schedulePath} (${icsEntries.length} event${icsEntries.length === 1 ? '' : 's'})`] : []),
       `  Receipt: ${receiptPath}`,
     ];

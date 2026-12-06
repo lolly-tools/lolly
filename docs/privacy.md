@@ -105,6 +105,7 @@ Most requests bring tools, fonts or models to your device. Send actions transmit
 - <!--i:cpu--> **On-device AI models.** Nothing personal: a model-file download, then kept on the device. Web builds use the app's own address by default; a build can name another model host, such as Lolly's release host `lolli.li` for the packaged apps. The host receives the request and your IP address, with no account and no model inputs. This happens only when you use a feature that needs a model (Lolly Verify's deep scan, image upscaling, speech and similar) or choose to download models for offline use. If blocked, that feature waits and everything else works.
 - <!--i:sliders--> **ICC press profiles.** Nothing personal: a request for a standard printing-condition profile to the ICC's public registry (`registry.color.org`, `www.color.org`), only when you click an ICC preset in the print-profile manager, once per profile. If blocked, the presets fail; supply your own `.icc` profile.
 - <!--i:globe--> **Internet radio.** Nothing personal: a playlist request and an audio stream from the station (`api.somafm.com` and the stream server it points at, `*.somafm.com`), only while you play the optional radio in the sound player. If blocked, the radio fails and every other sound feature works.
+- <!--i:document--> **Batch table sources (Google Sheets and Airtable).** When you connect a sheet or base in Batch mode, your browser requests the rows directly from Google Sheets (`sheets.googleapis.com`) or Airtable (`api.airtable.com`) with the API key or personal token you enter for that session, and writes render status or links back only when you press **Write back**. Credentials stay in memory for the open tab unless you supply them again. If blocked, remote table import and writeback fail closed; import a `.csv` or `.xlsx` file instead.
 :::
 
 ::: details A tool that needs live data
@@ -166,6 +167,7 @@ The web app's Content Security Policy is what stops a script from reaching any h
 | Send to and Sync with Google Drive | The file or backup you chose, and the sharing permission when you ask for a share link | `www.googleapis.com` |
 | Send to and Sync with Dropbox | The file or backup you chose, and the link settings when you ask for a share link | `api.dropboxapi.com`, `content.dropboxapi.com` |
 | Send to and Sync with OneDrive | The file or backup you chose, your display name for the account label, and the link request when you ask for a share link | `login.microsoftonline.com`, `graph.microsoft.com`, `api.onedrive.com` |
+| Batch table connectors for Google Sheets and Airtable | The spreadsheet or base ID, range or view filter, your API key or token, and any status or link values you choose to write back | `sheets.googleapis.com`, `api.airtable.com` |
 | Meeting Planner's city lookup | Each city name | `geocoding-api.open-meteo.com` |
 | ICC press profiles | A request for a public profile | `registry.color.org`, `www.color.org` |
 | Internet radio | A playlist request and an audio stream | `api.somafm.com`, `*.somafm.com` |

@@ -5,7 +5,9 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { validateReleasePacketV1, type CampaignBomV1 } from '@lolly-tools/core/campaign-bom-v1';
-import { bomCli, type BomRenderRequest } from './bom.ts';
+import type { TabularHttpRequest, TabularSnapshotDiffV1, TabularSnapshotV1 } from '@lolly/engine';
+import { beginCommand, resetEnvelope } from './envelope.ts';
+import { bomCli, type BomReceiptV1, type BomRenderRequest } from './bom.ts';
 import { EXIT } from './exit-codes.ts';
 
 function sampleBom(): CampaignBomV1 {
@@ -177,6 +179,138 @@ describe('shells/cli bomCli', () => {
       assert.equal(thirdExit, EXIT.OK);
       assert.equal(calls.filter((c) => c.kind === 'ingredient').length, 0);
       assert.equal(calls.filter((c) => c.kind === 'deliverable').length, 3);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('fetches Google Sheets bom.dataSource, records sourceSnapshot, emits preview snapshotDiff, and executes --writeback', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'lolly-bom-sheets-'));
+    try {
+      const bom: CampaignBomV1 = {
+        ...sampleBom(),
+        dataSource: {
+          kind: 'google-sheets',
+          spreadsheetId: '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms',
+          range: "'Launch Sessions'!A2:F20",
+          mapping: {
+            keyColumn: 'Session ID',
+            publishAtColumn: 'Publish At',
+            fieldColumns: {
+              headline: 'Title',
+              shortHeadline: 'Short Title',
+            },
+            statusWritebackColumn: 'Status',
+            urlWritebackColumn: 'URL',
+          },
+        },
+      };
+      const bomPath = join(dir, 'bom.json');
+      const outDir = join(dir, 'dist');
+      const v1CsvPath = join(dir, 'v1.csv');
+      await writeFile(bomPath, JSON.stringify(bom, null, 2));
+      await writeFile(
+        v1CsvPath,
+        'Session ID,Title,Short Title,Publish At,Status,URL\ns1,Keynote v1,Keynote,2027-05-10T09:00:00Z,,\ns2,Edge Workshop,Edge,2027-05-11T09:00:00Z,,\n',
+      );
+
+      let sheetValues: string[][] = [
+        ['Session ID', 'Title', 'Short Title', 'Publish At', 'Status', 'URL'],
+        ['s1', 'Keynote v1', 'Keynote', '2027-05-10T09:00:00Z', '', ''],
+        ['s2', 'Edge Workshop', 'Edge', '2027-05-11T09:00:00Z', '', ''],
+      ];
+      const httpRequests: TabularHttpRequest[] = [];
+      const mockTransport = async (req: TabularHttpRequest): Promise<Response> => {
+        httpRequests.push(req);
+        if (req.method === 'GET') {
+          return new Response(
+            JSON.stringify({ range: "'Launch Sessions'!A2:F10", values: sheetValues }),
+            { status: 200 },
+          );
+        }
+        return new Response(JSON.stringify({ totalUpdatedCells: 4 }), { status: 200 });
+      };
+
+      const fakeRunner = async (req: BomRenderRequest): Promise<void> => {
+        await writeFile(req.outputPath, `${req.kind}:${req.id}`, 'utf8');
+      };
+
+      const runExit = await bomCli(['run', bomPath], {
+        outDir,
+        writeback: true,
+        env: { LOLLY_GOOGLE_SHEETS_TOKEN: 'ya29.cli-sheet-token' },
+        transport: mockTransport,
+        renderRunner: fakeRunner,
+      });
+      assert.equal(runExit, EXIT.OK);
+
+      const receipt = JSON.parse(await readFile(join(outDir, 'bom-receipt.json'), 'utf8')) as BomReceiptV1;
+      assert.equal(receipt.sourceSnapshot?.schema, 'lolly/tabular-snapshot-v1');
+      assert.equal(receipt.sourceSnapshot?.rows.length, 2);
+
+      const wbReq = httpRequests.find((r) => r.method === 'POST');
+      assert.ok(wbReq, 'Expected Google Sheets values:batchUpdate POST request');
+      const wbBody = JSON.parse(wbReq.body ?? '{}') as { data: Array<{ range: string; values: string[][] }> };
+      // Header is row 2 -> s1 is row 3, s2 is row 4; Status is col E, URL is col F
+      assert.ok(wbBody.data.some((d) => d.range === "'Launch Sessions'!E3" && (d.values[0]?.[0] ?? '') === 'rendered'));
+      assert.ok(wbBody.data.some((d) => d.range === "'Launch Sessions'!F3" && (d.values[0]?.[0] ?? '').includes('utm_campaign=susecon-2027')));
+
+      const s1Url = wbBody.data.find((d) => d.range === "'Launch Sessions'!F3")?.values[0]?.[0] ?? '';
+      const s2Url = wbBody.data.find((d) => d.range === "'Launch Sessions'!F4")?.values[0]?.[0] ?? '';
+
+      // Modify only s1 in live sheet (keeping writeback values intact) and run preview
+      sheetValues = [
+        ['Session ID', 'Title', 'Short Title', 'Publish At', 'Status', 'URL'],
+        ['s1', 'Keynote v2 Updated', 'Keynote', '2027-05-10T09:00:00Z', 'rendered', s1Url],
+        ['s2', 'Edge Workshop', 'Edge', '2027-05-11T09:00:00Z', 'rendered', s2Url],
+      ];
+
+      const chunks: string[] = [];
+      const origWrite = process.stdout.write;
+      process.stdout.write = ((
+        chunk: string | Uint8Array,
+        encOrCb?: BufferEncoding | ((err?: Error | null) => void),
+        cb?: (err?: Error | null) => void,
+      ): boolean => {
+        chunks.push(typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8'));
+        const done = typeof encOrCb === 'function' ? encOrCb : cb;
+        done?.(null);
+        return true;
+      }) as typeof process.stdout.write;
+      try {
+        beginCommand('bom', true);
+        const previewExit = await bomCli(['preview', bomPath], {
+          outDir,
+          json: true,
+          env: { LOLLY_GOOGLE_SHEETS_TOKEN: 'ya29.cli-sheet-token' },
+          transport: mockTransport,
+        });
+        assert.equal(previewExit, EXIT.OK);
+      } finally {
+        process.stdout.write = origWrite;
+        resetEnvelope();
+      }
+
+      const envelope = JSON.parse(chunks.join('')) as {
+        ok: boolean;
+        result: {
+          sourceSnapshot: TabularSnapshotV1;
+          snapshotDiff: TabularSnapshotDiffV1;
+        };
+      };
+      assert.equal(envelope.ok, true);
+      assert.equal(envelope.result.snapshotDiff.changed, true);
+      assert.equal(envelope.result.snapshotDiff.modifiedRows.length, 1);
+      assert.equal(envelope.result.snapshotDiff.modifiedRows[0]!.key, 's1');
+      assert.equal(envelope.result.snapshotDiff.staleCellCoordinates.length, 3);
+
+      // Also verify `--diff-rows=<csv>`
+      const diffCsvExit = await bomCli(['preview', bomPath], {
+        diffRows: v1CsvPath,
+        env: { LOLLY_GOOGLE_SHEETS_TOKEN: 'ya29.cli-sheet-token' },
+        transport: mockTransport,
+      });
+      assert.equal(diffCsvExit, EXIT.OK);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

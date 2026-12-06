@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * `lolly_bom` (plan 396): expand, calendar-export, or execute a multi-step Campaign Bill of
- * Materials (`lolly/campaign-bom-v1`) over optional row data, returning deduplicated upstream
- * ingredients, schedule/rights findings, RFC-5545 `.ics` feeds, and `ReleasePacketV1` sidecars.
+ * Materials (`lolly/campaign-bom-v1`) over optional inline `rows` or remote `dataSource`
+ * connectors (`google-sheets` | `airtable`), returning deduplicated upstream ingredients,
+ * snapshot diffs, schedule/rights findings, RFC-5545 `.ics` feeds, and `ReleasePacketV1` sidecars.
  */
 
 import { createHash } from 'node:crypto';
 import {
+  TABULAR_SNAPSHOT_FORMAT,
   applyBomFallbacks,
+  applyColumnMappingToRows,
   deriveReleasePacket,
+  diffTabularSnapshots,
   expandCampaignBom,
   extractC2paStore,
   formatCampaignIcs,
@@ -18,13 +22,25 @@ import {
   type CampaignIcsEntry,
   type ExpandedCampaignBomPlan,
   type PlannedBomCell,
+  type TabularSnapshotDiffV1,
+  type TabularSnapshotV1,
+  type TabularWritebackUpdate,
 } from '@lolly/engine';
 import {
   parseCampaignBomV1,
+  parseDataSourceDescriptorV1,
   type BomFormatV1,
   type CampaignBomV1,
+  type DataSourceDescriptorV1,
   type ReleasePacketV1,
 } from '@lolly-tools/core/campaign-bom-v1';
+import {
+  fetchTabularSnapshotNode,
+  writebackTabularStatusNode,
+  type TabularConnectorCredentials,
+  type TabularHttpTransport,
+  type TabularWritebackResult,
+} from '@lolly-tools/node-shell/tabular-connector';
 import bomSchema from '../../../packages/core/schema/campaign-bom-v1.schema.json' with { type: 'json' };
 import type { ContentBlock } from './protocol.ts';
 import { isHostedServer } from './rebrand.ts';
@@ -47,6 +63,7 @@ export type BomToolCodeV1 =
   | 'request.invalid'
   | 'bom.invalid'
   | 'bom.too-many-cells'
+  | 'source.failed'
   | 'render.failed'
   | 'output.too-large'
   | 'internal';
@@ -55,6 +72,7 @@ export const BOM_TOOL_CODES: BomToolCodeV1[] = [
   'request.invalid',
   'bom.invalid',
   'bom.too-many-cells',
+  'source.failed',
   'render.failed',
   'output.too-large',
   'internal',
@@ -100,6 +118,9 @@ export const BOM_OUTPUT_SCHEMA: Schema = {
         editionDigest: { type: 'string' },
         summary: { type: 'object', additionalProperties: true },
         plan: { type: 'object', additionalProperties: true },
+        sourceSnapshot: { type: 'object', additionalProperties: true },
+        snapshotDiff: { type: 'object', additionalProperties: true },
+        writeback: { type: 'object', additionalProperties: true },
         ics: { type: 'string' },
         events: { type: 'integer' },
         ingredientsRendered: { type: 'integer' },
@@ -116,7 +137,7 @@ export const BOM_TOOL_DEF = {
   name: 'lolly_bom',
   description:
     'Plan, export a schedule calendar for, or execute a multi-step Campaign Bill of Materials (`lolly/campaign-bom-v1`). ' +
-    'Mode `preview` (default) expands the variant matrix across optional `rows`, deduplicates upstream ingredient steps (such as tracked QR codes or charts), and checks schedule/rights windows without rendering. ' +
+    'Mode `preview` (default) expands the variant matrix across optional `rows` or a remote `dataSource` (`google-sheets` or `airtable`), computes `snapshotDiff` against `previousSnapshot`, deduplicates upstream ingredient steps, and checks schedule/rights windows without rendering. ' +
     'Mode `ics` emits an RFC-5545 calendar feed for scheduled deliverables. ' +
     'Mode `run` renders upstream ingredients in topological order, wires them into downstream deliverables, and returns each deliverable alongside its validated `ReleasePacketV1` sidecar.',
   inputSchema: {
@@ -137,6 +158,30 @@ export const BOM_TOOL_DEF = {
         description: 'Optional row objects (announcements, sessions, SKUs, or regional rows) expanded against the BOM fields and matrix.',
         items: { type: 'object', additionalProperties: true },
       },
+      dataSource: {
+        type: 'object',
+        description: 'Optional remote tabular data source (`google-sheets` or `airtable` only; local filesystem `path` values are refused on MCP).',
+        additionalProperties: true,
+      },
+      previousSnapshot: {
+        type: 'object',
+        description: 'Optional prior `lolly/tabular-snapshot-v1` object used in `preview` mode to compute row-level `snapshotDiff` and `staleCellCoordinates`.',
+        additionalProperties: true,
+      },
+      credentials: {
+        type: 'object',
+        description: 'Ephemeral remote connector credentials for this call only (never stored or echoed in output).',
+        properties: {
+          googleApiKey: { type: 'string' },
+          googleAccessToken: { type: 'string' },
+          airtableToken: { type: 'string' },
+        },
+        additionalProperties: false,
+      },
+      writeback: {
+        type: 'boolean',
+        description: 'When true in `run` mode, write deliverable status and URL back to the configured `google-sheets` or `airtable` columns.',
+      },
     },
     required: ['bom'],
     additionalProperties: false,
@@ -144,6 +189,10 @@ export const BOM_TOOL_DEF = {
   },
   outputSchema: BOM_OUTPUT_SCHEMA,
 };
+
+function isPlainRecord(v: unknown): v is Record<string, unknown> {
+  return Boolean(v && typeof v === 'object' && !Array.isArray(v));
+}
 
 function sha256Hex(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
@@ -154,6 +203,61 @@ function extensionForFormat(format: string): string {
   if (format.startsWith('cmyk-')) return format.slice('cmyk-'.length);
   const dash = format.indexOf('-');
   return dash > 0 ? format.slice(0, dash) : format;
+}
+
+function parseMcpCredentials(raw: unknown): TabularConnectorCredentials {
+  if (raw === undefined) return {};
+  if (!isPlainRecord(raw)) {
+    throw new ToolCodeError<BomToolCodeV1>('request.invalid', 'credentials must be an object.');
+  }
+  const allowed = new Set(['googleApiKey', 'googleAccessToken', 'airtableToken']);
+  for (const k of Object.keys(raw)) {
+    if (!allowed.has(k)) {
+      throw new ToolCodeError<BomToolCodeV1>('request.invalid', `Unknown credential field "${k}".`);
+    }
+    if (raw[k] !== undefined && (typeof raw[k] !== 'string' || raw[k].length > 4096)) {
+      throw new ToolCodeError<BomToolCodeV1>('request.invalid', `credentials.${k} must be a bounded string.`);
+    }
+  }
+  return {
+    ...(typeof raw.googleApiKey === 'string' && raw.googleApiKey.trim() ? { googleApiKey: raw.googleApiKey.trim() } : {}),
+    ...(typeof raw.googleAccessToken === 'string' && raw.googleAccessToken.trim() ? { googleAccessToken: raw.googleAccessToken.trim() } : {}),
+    ...(typeof raw.airtableToken === 'string' && raw.airtableToken.trim() ? { airtableToken: raw.airtableToken.trim() } : {}),
+  };
+}
+
+function parsePreviousSnapshot(raw: unknown): TabularSnapshotV1 | undefined {
+  if (raw === undefined) return undefined;
+  if (
+    !isPlainRecord(raw)
+    || raw.schema !== TABULAR_SNAPSHOT_FORMAT
+    || typeof raw.sourceKind !== 'string'
+    || typeof raw.sourceId !== 'string'
+    || !Array.isArray(raw.headers)
+    || !Array.isArray(raw.rows)
+    || typeof raw.sha256 !== 'string'
+  ) {
+    throw new ToolCodeError<BomToolCodeV1>(
+      'request.invalid',
+      `previousSnapshot must be a valid "${TABULAR_SNAPSHOT_FORMAT}" object.`,
+    );
+  }
+  return structuredClone(raw) as unknown as TabularSnapshotV1;
+}
+
+function assertRemoteMcpDataSource(desc: DataSourceDescriptorV1): void {
+  if (desc.path !== undefined) {
+    throw new ToolCodeError<BomToolCodeV1>(
+      'request.invalid',
+      'MCP lolly_bom refuses local filesystem path in dataSource; supply google-sheets or airtable instead.',
+    );
+  }
+  if (desc.kind !== 'google-sheets' && desc.kind !== 'airtable') {
+    throw new ToolCodeError<BomToolCodeV1>(
+      'request.invalid',
+      `MCP lolly_bom supports remote "google-sheets" and "airtable" dataSource kinds only (got "${desc.kind}").`,
+    );
+  }
 }
 
 function applyStepLinks(
@@ -205,6 +309,162 @@ function buildIcsEntries(plan: ExpandedCampaignBomPlan): CampaignIcsEntry[] {
   return entries;
 }
 
+function buildMcpWritebackUpdates(
+  snapshot: TabularSnapshotV1,
+  plan: ExpandedCampaignBomPlan,
+  deliverables: ReadonlyArray<{ cellCoordinate: string; filename: string; packet: ReleasePacketV1 }>,
+): TabularWritebackUpdate[] {
+  const byCoord = new Map(deliverables.map((d) => [d.cellCoordinate, d]));
+  const updates: TabularWritebackUpdate[] = [];
+  for (const row of snapshot.rows) {
+    const rowCells = plan.cells.filter((c) => c.rowIndex === row.rowIndex);
+    if (!rowCells.length) continue;
+    const matched = rowCells.map((c) => byCoord.get(c.cellCoordinate)).filter(Boolean);
+    if (!matched.length) continue;
+    const firstUrl = rowCells.find((c) => Boolean(c.utmUrl))?.utmUrl
+      ?? `lolly://bom/${plan.bomId}/${matched[0]!.filename}`;
+    updates.push({
+      rowKey: row.key,
+      rowIndex: row.rowIndex,
+      sourceRef: row.sourceRef,
+      status: 'rendered',
+      url: firstUrl,
+    });
+  }
+  return updates;
+}
+
+async function renderMcpDeliverables(
+  bom: CampaignBomV1,
+  plan: ExpandedCampaignBomPlan,
+  renderer: BomStepRenderer,
+  holdResult?: HoldResult,
+): Promise<{
+  ingredientsRendered: number;
+  deliverables: Array<{ cellCoordinate: string; filename: string; packet: ReleasePacketV1 }>;
+  extraBlocks: ContentBlock[];
+}> {
+  const dataUrls = new Map<string, string>();
+  const ingDigests = new Map<string, string>();
+  const sortedIngs = [...plan.ingredients].sort((a, b) => a.depth - b.depth);
+
+  for (const ing of sortedIngs) {
+    const linkedValues = applyStepLinks(ing.values, ing.stepLinks, dataUrls);
+    let rendered: BomRenderStepOutput;
+    try {
+      rendered = await renderer({
+        toolId: ing.toolId,
+        format: ing.format,
+        values: linkedValues,
+        ...(ing.width !== undefined ? { width: ing.width } : {}),
+        ...(ing.height !== undefined ? { height: ing.height } : {}),
+        ...(ing.unit ? { unit: ing.unit } : {}),
+        ...(ing.dpi !== undefined ? { dpi: ing.dpi } : {}),
+      });
+    } catch (err) {
+      throw new ToolCodeError<BomToolCodeV1>(
+        'render.failed',
+        `Ingredient "${ing.ingredientKey}" (${ing.toolId}) failed: ${(err as Error).message}`,
+      );
+    }
+    ingDigests.set(ing.ingredientKey, sha256Hex(rendered.bytes));
+    dataUrls.set(ing.ingredientKey, `data:${rendered.mime};base64,${Buffer.from(rendered.bytes).toString('base64')}`);
+  }
+
+  const deliverables: Array<{ cellCoordinate: string; filename: string; packet: ReleasePacketV1 }> = [];
+  const extraBlocks: ContentBlock[] = [];
+
+  for (const cell of plan.cells) {
+    const linkedValues = applyStepLinks(cell.values, cell.stepLinks, dataUrls);
+    const cellWithLinks: PlannedBomCell = { ...cell, values: linkedValues };
+    const cellFindings: BomCheckFinding[] = plan.scheduleFindings
+      .filter((f) => f.cellCoordinate === cell.cellCoordinate)
+      .map((f) => ({ code: f.code, tone: f.tone, message: f.message }));
+
+    const repaired = cellWithLinks.fallbacks.length > 0 && cellFindings.length > 0
+      ? await applyBomFallbacks(cellWithLinks, cellFindings, () => cellFindings)
+      : { values: linkedValues, findings: cellFindings, autoRepairs: [] };
+
+    let rendered: BomRenderStepOutput;
+    try {
+      rendered = await renderer({
+        toolId: cell.toolId,
+        format: cell.format,
+        values: repaired.values,
+        ...(cell.width !== undefined ? { width: cell.width } : {}),
+        ...(cell.height !== undefined ? { height: cell.height } : {}),
+        ...(cell.unit ? { unit: cell.unit } : {}),
+        ...(cell.dpi !== undefined ? { dpi: cell.dpi } : {}),
+        ...(cell.communication ? { communication: cell.communication } : {}),
+      });
+    } catch (err) {
+      throw new ToolCodeError<BomToolCodeV1>(
+        'render.failed',
+        `Deliverable "${cell.cellCoordinate}" (${cell.toolId}) failed: ${(err as Error).message}`,
+      );
+    }
+
+    const ext = extensionForFormat(cell.format);
+    const filename = `${cell.filenameStem}.${ext}`;
+    const sha256 = sha256Hex(rendered.bytes);
+    let c2paSigned = false;
+    try {
+      c2paSigned = extractC2paStore(rendered.bytes) !== null;
+    } catch {
+      c2paSigned = false;
+    }
+
+    const stepDigests: Record<string, string> = {};
+    for (const link of cell.stepLinks) {
+      const d = ingDigests.get(link.ingredientKey);
+      if (d) stepDigests[link.stepId] = d;
+    }
+
+    const preflightStatus = repaired.findings.some((f) => f.tone === 'error')
+      ? 'error'
+      : repaired.findings.some((f) => f.tone === 'warn')
+        ? 'warn'
+        : 'clean';
+
+    const packet = deriveReleasePacket(
+      plan,
+      { ...cellWithLinks, values: repaired.values },
+      {
+        filename,
+        format: cell.format,
+        mime: rendered.mime,
+        sha256,
+        sizeBytes: rendered.bytes.byteLength,
+        c2paSigned,
+        ...(cell.width !== undefined ? { width: cell.width } : {}),
+        ...(cell.height !== undefined ? { height: cell.height } : {}),
+        ...(cell.unit ? { unit: cell.unit } : {}),
+      },
+      {
+        ...(bom.designSystem?.revision ? { designSystemRevision: bom.designSystem.revision } : {}),
+        ...(Object.keys(stepDigests).length ? { ingredientStepDigests: stepDigests } : {}),
+        ...(repaired.autoRepairs.length ? { autoRepairs: repaired.autoRepairs } : {}),
+        preflightStatus,
+      },
+    );
+
+    deliverables.push({ cellCoordinate: cell.cellCoordinate, filename, packet });
+    if (holdResult && rendered.bytes.byteLength > RESULT_LINK_THRESHOLD) {
+      extraBlocks.push(await holdResult(rendered.bytes, rendered.mime, filename));
+    } else {
+      extraBlocks.push({
+        type: 'resource',
+        resource: {
+          uri: `lolly://bom/${plan.bomId}/${filename}`,
+          mimeType: rendered.mime,
+          blob: Buffer.from(rendered.bytes).toString('base64'),
+        },
+      });
+    }
+  }
+  return { ingredientsRendered: sortedIngs.length, deliverables, extraBlocks };
+}
+
 export async function callBom(
   args: Record<string, unknown>,
   renderer: BomStepRenderer,
@@ -212,6 +472,7 @@ export async function callBom(
     holdResult?: HoldResult;
     env?: Env;
     limits?: Readonly<StructuredLimitsV1>;
+    transport?: TabularHttpTransport;
   } = {},
 ): Promise<StructuredResult> {
   const env = opts.env ?? process.env;
@@ -219,7 +480,9 @@ export async function callBom(
   const ctx: StructuredCtx = { env, limits };
 
   try {
-    const allowedKeys = new Set(['mode', 'bom', 'rows']);
+    const allowedKeys = new Set([
+      'mode', 'bom', 'rows', 'dataSource', 'previousSnapshot', 'credentials', 'writeback',
+    ]);
     const unknownKey = Object.keys(args).find((k) => !allowedKeys.has(k));
     if (unknownKey) {
       throw new ToolCodeError<BomToolCodeV1>('request.invalid', `lolly_bom does not accept argument "${unknownKey}".`);
@@ -231,6 +494,10 @@ export async function callBom(
     if (args.bom === undefined) {
       throw new ToolCodeError<BomToolCodeV1>('request.invalid', 'bom is required.');
     }
+    if (args.writeback !== undefined && typeof args.writeback !== 'boolean') {
+      throw new ToolCodeError<BomToolCodeV1>('request.invalid', 'writeback must be a boolean.');
+    }
+
     let rows: Array<Record<string, unknown>> | undefined;
     if (args.rows !== undefined) {
       if (!Array.isArray(args.rows) || args.rows.length > 500 || args.rows.some((r) => !r || typeof r !== 'object' || Array.isArray(r))) {
@@ -239,11 +506,47 @@ export async function callBom(
       rows = args.rows as Array<Record<string, unknown>>;
     }
 
+    const creds = parseMcpCredentials(args.credentials);
+    const previousSnapshot = parsePreviousSnapshot(args.previousSnapshot);
+
+    let argDataSource: DataSourceDescriptorV1 | undefined;
+    if (args.dataSource !== undefined) {
+      if (isPlainRecord(args.dataSource) && args.dataSource.path !== undefined) {
+        throw new ToolCodeError<BomToolCodeV1>(
+          'request.invalid',
+          'MCP lolly_bom refuses local filesystem path in dataSource; supply google-sheets or airtable instead.',
+        );
+      }
+      try {
+        argDataSource = parseDataSourceDescriptorV1(args.dataSource, 'dataSource');
+      } catch (err) {
+        throw new ToolCodeError<BomToolCodeV1>('request.invalid', (err as Error).message);
+      }
+      assertRemoteMcpDataSource(argDataSource);
+    }
+
     let bom: CampaignBomV1;
     try {
       bom = parseCampaignBomV1(args.bom);
     } catch (err) {
       throw new ToolCodeError<BomToolCodeV1>('bom.invalid', (err as Error).message);
+    }
+    if (bom.dataSource) {
+      assertRemoteMcpDataSource(bom.dataSource);
+    }
+
+    const effectiveDataSource = argDataSource ?? bom.dataSource;
+    let sourceSnapshot: TabularSnapshotV1 | undefined;
+    if (!rows && effectiveDataSource) {
+      try {
+        sourceSnapshot = await fetchTabularSnapshotNode(effectiveDataSource, creds, {
+          allowLocalFiles: false,
+          ...(opts.transport ? { transport: opts.transport } : {}),
+        });
+        rows = applyColumnMappingToRows(sourceSnapshot);
+      } catch (err) {
+        throw new ToolCodeError<BomToolCodeV1>('source.failed', (err as Error).message);
+      }
     }
 
     let plan: ExpandedCampaignBomPlan;
@@ -254,12 +557,28 @@ export async function callBom(
     }
 
     if (mode === 'preview') {
+      let snapshotDiff: TabularSnapshotDiffV1 | undefined;
+      if (previousSnapshot && sourceSnapshot) {
+        let prevPlan: ExpandedCampaignBomPlan | undefined;
+        try {
+          prevPlan = await expandCampaignBom(bom, { rows: applyColumnMappingToRows(previousSnapshot) });
+        } catch {
+          prevPlan = undefined;
+        }
+        snapshotDiff = diffTabularSnapshots(
+          previousSnapshot,
+          sourceSnapshot,
+          prevPlan ? { prev: prevPlan, next: plan } : { next: plan },
+        );
+      }
       const summary = {
         name: bom.name,
         ingredientCount: plan.ingredients.length,
         deliverableCount: plan.cells.length,
         scheduledCount: plan.cells.filter((c) => Boolean(c.schedule?.publishAt)).length,
         findingCount: plan.scheduleFindings.length,
+        ...(sourceSnapshot ? { sourceSha256: sourceSnapshot.sha256 } : {}),
+        ...(snapshotDiff ? { staleCellCount: snapshotDiff.staleCellCoordinates.length } : {}),
       };
       const sentence = `BOM "${bom.name}" (${plan.bomId}): ${plan.ingredients.length} deduplicated ingredient job(s), ${plan.cells.length} deliverable cell(s), ${plan.scheduleFindings.length} schedule/rights finding(s).`;
       return success<BomToolCodeV1>(
@@ -271,6 +590,8 @@ export async function callBom(
           editionDigest: plan.editionDigest,
           summary,
           plan,
+          ...(sourceSnapshot ? { sourceSnapshot } : {}),
+          ...(snapshotDiff ? { snapshotDiff } : {}),
         },
         [],
         ctx,
@@ -291,6 +612,7 @@ export async function callBom(
           editionDigest: plan.editionDigest,
           events: entries.length,
           ics,
+          ...(sourceSnapshot ? { sourceSnapshot } : {}),
         },
         [],
         ctx,
@@ -308,126 +630,20 @@ export async function callBom(
       );
     }
 
-    const dataUrls = new Map<string, string>();
-    const ingDigests = new Map<string, string>();
-    const sortedIngs = [...plan.ingredients].sort((a, b) => a.depth - b.depth);
+    const renderedOut = await renderMcpDeliverables(bom, plan, renderer, opts.holdResult);
 
-    for (const ing of sortedIngs) {
-      const linkedValues = applyStepLinks(ing.values, ing.stepLinks, dataUrls);
-      let rendered: BomRenderStepOutput;
+    let writeback: TabularWritebackResult | undefined;
+    if (args.writeback === true && effectiveDataSource && sourceSnapshot) {
       try {
-        rendered = await renderer({
-          toolId: ing.toolId,
-          format: ing.format,
-          values: linkedValues,
-          ...(ing.width !== undefined ? { width: ing.width } : {}),
-          ...(ing.height !== undefined ? { height: ing.height } : {}),
-          ...(ing.unit ? { unit: ing.unit } : {}),
-          ...(ing.dpi !== undefined ? { dpi: ing.dpi } : {}),
-        });
-      } catch (err) {
-        throw new ToolCodeError<BomToolCodeV1>(
-          'render.failed',
-          `Ingredient "${ing.ingredientKey}" (${ing.toolId}) failed: ${(err as Error).message}`,
+        writeback = await writebackTabularStatusNode(
+          effectiveDataSource,
+          sourceSnapshot,
+          buildMcpWritebackUpdates(sourceSnapshot, plan, renderedOut.deliverables),
+          creds,
+          { ...(opts.transport ? { transport: opts.transport } : {}) },
         );
-      }
-      ingDigests.set(ing.ingredientKey, sha256Hex(rendered.bytes));
-      dataUrls.set(ing.ingredientKey, `data:${rendered.mime};base64,${Buffer.from(rendered.bytes).toString('base64')}`);
-    }
-
-    const deliverables: Array<{
-      cellCoordinate: string;
-      filename: string;
-      packet: ReleasePacketV1;
-    }> = [];
-    const extraBlocks: ContentBlock[] = [];
-
-    for (const cell of plan.cells) {
-      const linkedValues = applyStepLinks(cell.values, cell.stepLinks, dataUrls);
-      const cellWithLinks: PlannedBomCell = { ...cell, values: linkedValues };
-      const cellFindings: BomCheckFinding[] = plan.scheduleFindings
-        .filter((f) => f.cellCoordinate === cell.cellCoordinate)
-        .map((f) => ({ code: f.code, tone: f.tone, message: f.message }));
-
-      const repaired = cellWithLinks.fallbacks.length > 0 && cellFindings.length > 0
-        ? await applyBomFallbacks(cellWithLinks, cellFindings, () => cellFindings)
-        : { values: linkedValues, findings: cellFindings, autoRepairs: [] };
-
-      let rendered: BomRenderStepOutput;
-      try {
-        rendered = await renderer({
-          toolId: cell.toolId,
-          format: cell.format,
-          values: repaired.values,
-          ...(cell.width !== undefined ? { width: cell.width } : {}),
-          ...(cell.height !== undefined ? { height: cell.height } : {}),
-          ...(cell.unit ? { unit: cell.unit } : {}),
-          ...(cell.dpi !== undefined ? { dpi: cell.dpi } : {}),
-          ...(cell.communication ? { communication: cell.communication } : {}),
-        });
       } catch (err) {
-        throw new ToolCodeError<BomToolCodeV1>(
-          'render.failed',
-          `Deliverable "${cell.cellCoordinate}" (${cell.toolId}) failed: ${(err as Error).message}`,
-        );
-      }
-
-      const ext = extensionForFormat(cell.format);
-      const filename = `${cell.filenameStem}.${ext}`;
-      const sha256 = sha256Hex(rendered.bytes);
-      let c2paSigned = false;
-      try {
-        c2paSigned = extractC2paStore(rendered.bytes) !== null;
-      } catch {
-        c2paSigned = false;
-      }
-
-      const stepDigests: Record<string, string> = {};
-      for (const link of cell.stepLinks) {
-        const d = ingDigests.get(link.ingredientKey);
-        if (d) stepDigests[link.stepId] = d;
-      }
-
-      const preflightStatus = repaired.findings.some((f) => f.tone === 'error')
-        ? 'error'
-        : repaired.findings.some((f) => f.tone === 'warn')
-          ? 'warn'
-          : 'clean';
-
-      const packet = deriveReleasePacket(
-        plan,
-        { ...cellWithLinks, values: repaired.values },
-        {
-          filename,
-          format: cell.format,
-          mime: rendered.mime,
-          sha256,
-          sizeBytes: rendered.bytes.byteLength,
-          c2paSigned,
-          ...(cell.width !== undefined ? { width: cell.width } : {}),
-          ...(cell.height !== undefined ? { height: cell.height } : {}),
-          ...(cell.unit ? { unit: cell.unit } : {}),
-        },
-        {
-          ...(bom.designSystem?.revision ? { designSystemRevision: bom.designSystem.revision } : {}),
-          ...(Object.keys(stepDigests).length ? { ingredientStepDigests: stepDigests } : {}),
-          ...(repaired.autoRepairs.length ? { autoRepairs: repaired.autoRepairs } : {}),
-          preflightStatus,
-        },
-      );
-
-      deliverables.push({ cellCoordinate: cell.cellCoordinate, filename, packet });
-      if (opts.holdResult && rendered.bytes.byteLength > RESULT_LINK_THRESHOLD) {
-        extraBlocks.push(await opts.holdResult(rendered.bytes, rendered.mime, filename));
-      } else {
-        extraBlocks.push({
-          type: 'resource',
-          resource: {
-            uri: `lolly://bom/${plan.bomId}/${filename}`,
-            mimeType: rendered.mime,
-            blob: Buffer.from(rendered.bytes).toString('base64'),
-          },
-        });
+        throw new ToolCodeError<BomToolCodeV1>('source.failed', (err as Error).message);
       }
     }
 
@@ -435,17 +651,19 @@ export async function callBom(
     const ics = icsEntries.length > 0 ? formatCampaignIcs(icsEntries, { calendarName: bom.name }) : undefined;
 
     return success<BomToolCodeV1>(
-      `Rendered ${deliverables.length} deliverable(s) (${sortedIngs.length} shared ingredient(s)) for BOM "${bom.name}".`,
+      `Rendered ${renderedOut.deliverables.length} deliverable(s) (${renderedOut.ingredientsRendered} shared ingredient(s)) for BOM "${bom.name}".`,
       {
         mode: 'run',
         bomId: plan.bomId,
         bomVersion: plan.bomVersion,
         editionDigest: plan.editionDigest,
-        ingredientsRendered: sortedIngs.length,
-        deliverables,
+        ingredientsRendered: renderedOut.ingredientsRendered,
+        deliverables: renderedOut.deliverables,
+        ...(sourceSnapshot ? { sourceSnapshot } : {}),
+        ...(writeback ? { writeback } : {}),
         ...(ics ? { ics, events: icsEntries.length } : {}),
       },
-      extraBlocks,
+      renderedOut.extraBlocks,
       ctx,
       'output.too-large',
       'Scope rows or matrix axes to fewer deliverables per call.',

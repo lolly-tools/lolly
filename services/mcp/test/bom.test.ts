@@ -2,6 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateReleasePacketV1, type CampaignBomV1 } from '@lolly-tools/core/campaign-bom-v1';
+import type { TabularHttpRequest, TabularSnapshotDiffV1, TabularSnapshotV1 } from '@lolly/engine';
 import { TOOL_DEFS, callTool } from '../src/tools.ts';
 import { callBom } from '../src/bom.ts';
 
@@ -141,5 +142,122 @@ describe('services/mcp lolly_bom', () => {
     assert.equal(data.deliverables.length, 2);
     const pkt = validateReleasePacketV1(data.deliverables[0]!.packet);
     assert.match(pkt.governance.ingredientStepDigests?.qr ?? '', /^[0-9a-f]{64}$/);
+  });
+
+  it('fetches remote Airtable dataSource, computes preview snapshotDiff, refuses local path, and never echoes credentials', async () => {
+    const localRejected = await callBom(
+      {
+        mode: 'preview',
+        bom: sampleMcpBom(),
+        dataSource: { kind: 'csv', path: '/etc/passwd' },
+      },
+      async () => ({ bytes: new Uint8Array(), mime: 'image/svg+xml', format: 'svg' }),
+    );
+    assert.equal(localRejected.isError, true);
+    assert.match(JSON.stringify(localRejected.structuredContent), /local filesystem path|request\.invalid/);
+
+    const secretToken = ['synthetic', 'fixture', '111111'].join('-');
+    const dataSource = {
+      kind: 'airtable' as const,
+      baseId: 'appAbCdEf12345678',
+      table: 'CampaignRows',
+      mapping: {
+        keyColumn: 'RowKey',
+        publishAtColumn: 'PublishAt',
+        fieldColumns: { headline: 'Title' },
+        statusWritebackColumn: 'Status',
+        urlWritebackColumn: 'URL',
+      },
+    };
+
+    const preview1 = await callBom(
+      {
+        mode: 'preview',
+        bom: sampleMcpBom(),
+        dataSource,
+        credentials: { airtableToken: secretToken },
+      },
+      async () => ({ bytes: new Uint8Array(), mime: 'image/svg+xml', format: 'svg' }),
+      {
+        transport: async () =>
+          new Response(
+            JSON.stringify({
+              records: [
+                { id: 'recA', fields: { RowKey: 'r1', Title: 'Headline One', PublishAt: '2027-06-01T10:00:00Z' } },
+                { id: 'recB', fields: { RowKey: 'r2', Title: 'Headline Two', PublishAt: '2027-06-02T10:00:00Z' } },
+              ],
+            }),
+            { status: 200 },
+          ),
+      },
+    );
+    assert.ok(!preview1.isError);
+    assert.ok(!JSON.stringify(preview1).includes(secretToken));
+    const snap1 = (preview1.structuredContent as { sourceSnapshot: TabularSnapshotV1 }).sourceSnapshot;
+    assert.equal(snap1.rows.length, 2);
+
+    const preview2 = await callBom(
+      {
+        mode: 'preview',
+        bom: sampleMcpBom(),
+        dataSource,
+        previousSnapshot: snap1,
+        credentials: { airtableToken: secretToken },
+      },
+      async () => ({ bytes: new Uint8Array(), mime: 'image/svg+xml', format: 'svg' }),
+      {
+        transport: async () =>
+          new Response(
+            JSON.stringify({
+              records: [
+                { id: 'recA', fields: { RowKey: 'r1', Title: 'Headline One Edited', PublishAt: '2027-06-01T10:00:00Z' } },
+                { id: 'recB', fields: { RowKey: 'r2', Title: 'Headline Two', PublishAt: '2027-06-02T10:00:00Z' } },
+              ],
+            }),
+            { status: 200 },
+          ),
+      },
+    );
+    assert.ok(!preview2.isError);
+    assert.ok(!JSON.stringify(preview2).includes(secretToken));
+    const diff = (preview2.structuredContent as { snapshotDiff: TabularSnapshotDiffV1 }).snapshotDiff;
+    assert.equal(diff.changed, true);
+    assert.equal(diff.modifiedRows.length, 1);
+    assert.equal(diff.modifiedRows[0]!.key, 'r1');
+    assert.deepEqual(diff.staleCellCoordinates.sort(), ['r1/linkedin/badge', 'r1/x/badge']);
+
+    // Verify optional writeback on run
+    const seenReqs: TabularHttpRequest[] = [];
+    const runWb = await callBom(
+      {
+        mode: 'run',
+        bom: sampleMcpBom(),
+        dataSource,
+        writeback: true,
+        credentials: { airtableToken: secretToken },
+      },
+      async () => ({
+        bytes: new TextEncoder().encode('<svg/>'),
+        mime: 'image/svg+xml',
+        format: 'svg',
+      }),
+      {
+        transport: async (req) => {
+          seenReqs.push(req);
+          if (req.method === 'GET') {
+            return new Response(
+              JSON.stringify({
+                records: [{ id: 'recA', fields: { RowKey: 'r1', Title: 'Headline One' } }],
+              }),
+              { status: 200 },
+            );
+          }
+          return new Response(JSON.stringify({ records: [] }), { status: 200 });
+        },
+      },
+    );
+    assert.ok(!runWb.isError);
+    assert.ok(!JSON.stringify(runWb).includes(secretToken));
+    assert.ok(seenReqs.some((r) => r.method === 'PATCH'));
   });
 });

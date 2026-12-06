@@ -1492,6 +1492,19 @@ export type {
   AssetRightsWindow, CampaignColourwayWindow, CheckScheduleWindowsOptions,
   ExpandCampaignBomOptions, ExpandedCampaignBomPlan, BomCheckFinding, CampaignIcsEntry,
 } from './campaign-bom.ts';
+export {
+  TABULAR_SNAPSHOT_FORMAT, buildTabularSnapshotFromGrid, buildTabularSnapshotFromCsv,
+  buildTabularSnapshotFromXlsx, buildTabularSnapshotFromAirtableRecords,
+  applyColumnMappingToRows, diffTabularSnapshots,
+  buildGoogleSheetsReadRequest, parseGoogleSheetsValuesResponse, buildGoogleSheetsWritebackRequest,
+  buildAirtableReadRequest, parseAirtableRecordsPage, buildAirtableWritebackRequests,
+  applyWritebackToSnapshot,
+} from './tabular-connector.ts';
+export type {
+  TabularRowRecordV1, TabularSnapshotV1, AirtableRecordV1, TabularCellChangeV1,
+  TabularRowDiffV1, TabularSnapshotDiffV1, SnapshotDiffBomPlans, TabularHttpRequest,
+  GoogleSheetsAuth, AirtableAuth, TabularWritebackUpdate, BuildGridSnapshotOptions,
+} from './tabular-connector.ts';
 
 export { lowerChartToDrawOps, renderChartSpecSvgFragment, unwrapChartPayload } from './design-chart-draw.ts';
 export type { ChartDrawOptions, ChartSvgFragmentOptions } from './design-chart-draw.ts';

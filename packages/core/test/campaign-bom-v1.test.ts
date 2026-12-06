@@ -3,8 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CAMPAIGN_BOM_FORMAT,
+  DATA_SOURCE_KINDS,
   RELEASE_PACKET_FORMAT,
   parseCampaignBomV1,
+  parseDataSourceDescriptorV1,
   topologicalBomSteps,
   validateReleasePacketV1,
 } from '../src/campaign-bom-v1.ts';
@@ -168,4 +170,69 @@ test('validateReleasePacketV1 verifies sha256 digests and preflight status', () 
     },
   });
   assert.equal(pkt.media.c2paSigned, true);
+});
+
+test('parseDataSourceDescriptorV1 validates tabular connectors and rejects secret-bearing keys', () => {
+  assert.deepEqual(DATA_SOURCE_KINDS, ['csv', 'xlsx', 'google-sheets', 'airtable']);
+
+  const sheets = parseDataSourceDescriptorV1({
+    kind: 'google-sheets',
+    spreadsheetId: '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms',
+    range: "'Launch Sessions'!A2:H100",
+    mapping: {
+      keyColumn: 'Session ID',
+      localeColumn: 'Locale',
+      publishAtColumn: 'Go Live',
+      channelColumn: 'Channel',
+      fieldColumns: { headline: 'Session Title', ctaUrl: 'Landing Link' },
+      statusWritebackColumn: 'Render Status',
+      urlWritebackColumn: 'Asset URL',
+    },
+  });
+  assert.equal(sheets.kind, 'google-sheets');
+  assert.equal(sheets.mapping?.keyColumn, 'Session ID');
+
+  const airtableBom = parseCampaignBomV1({
+    schema: CAMPAIGN_BOM_FORMAT,
+    version: 1,
+    id: 'airtable-launch',
+    name: 'Airtable Launch',
+    dataSource: {
+      kind: 'airtable',
+      baseId: 'appAbCdEf12345678',
+      table: 'Launch Calendar',
+      view: 'Approved',
+      filterByFormula: "{Status} = 'Ready'",
+      statusWritebackColumn: 'Render Status',
+    },
+    fields: [{ id: 'headline', label: 'Headline', type: 'text' }],
+    steps: [{ id: 'card', name: 'Card', role: 'deliverable', toolId: 'card', format: 'png' }],
+  });
+  assert.equal(airtableBom.dataSource?.kind, 'airtable');
+  assert.equal(airtableBom.dataSource?.baseId, 'appAbCdEf12345678');
+
+  for (const secretKey of ['apiKey', 'token', 'accessToken', 'bearer', 'pat', 'secret', 'authorization', 'password']) {
+    assert.throws(
+      () => parseDataSourceDescriptorV1({
+        kind: 'airtable',
+        baseId: 'appAbCdEf12345678',
+        table: 'Sessions',
+        [secretKey]: 'do-not-commit-me',
+      }),
+      /secret-bearing/i,
+    );
+  }
+
+  assert.throws(
+    () => parseDataSourceDescriptorV1({ kind: 'google-sheets', spreadsheetId: 'short' }),
+    /spreadsheetId/,
+  );
+  assert.throws(
+    () => parseDataSourceDescriptorV1({ kind: 'airtable', baseId: 'notAnAppId123', table: 'Sessions' }),
+    /baseId/,
+  );
+  assert.throws(
+    () => parseDataSourceDescriptorV1({ kind: 'google-sheets', spreadsheetId: '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms', range: 'Sheet1!A1:B2?alt=media' }),
+    /range/,
+  );
 });
