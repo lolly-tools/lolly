@@ -90,6 +90,8 @@ export interface AuthConfig {
   /** Same-origin management route, advertised only by an instance with native passkeys. */
   passkeyManagementPath?: string;
   documentAgentPath?: string;
+  /** Where an account agent invitation connects. Absent on an instance without them. */
+  accountAgentPath?: string;
   /** The workspace's own name ("lolly.ing"), for the sign-in gate and the profile card
    *  before (or without) a member's org-config. Absent on an older instance. */
   instanceName?: string;
@@ -398,7 +400,7 @@ export function orgSession(): Session | null {
 }
 
 export { orgAgentInvitesEnabled } from './document-agent-config.ts';
-import { setAgentInviteAvailability } from './document-agent-config.ts';
+import { setAccountAgentAvailability, setAgentInviteAvailability } from './document-agent-config.ts';
 import { setConnectedInstance } from '../lib/brand-page-hosting.ts';
 import { connectedInstanceFrom, type BrandPagesCapability } from './brand-page-publish.ts';
 import type { BrandEditsCapability } from './brand-edit-send.ts';
@@ -1181,6 +1183,7 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
   finishAiProbe(true);
   authState = auth;
   setAgentInviteAvailability(false, null);
+  setAccountAgentAvailability(false, null);
   unregisterAccountChip?.();
   unregisterAccountChip = null;
   try {
@@ -1198,6 +1201,7 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
     }
     const isMember = session?.kind === 'member';
     setAgentInviteAvailability(isMember, auth.documentAgentPath);
+    setAccountAgentAvailability(isMember, auth.accountAgentPath);
     // A session change must withdraw the previous member's fixed targets before
     // any early gate/return. A successful member load installs its fresh (or
     // bounded-cache) projection below.
@@ -1552,6 +1556,7 @@ export function _resetOrgForTests(): void {
   setHomeDestination();
   setOrgFirstExperience(null);
   setAgentInviteAvailability(false, null);
+  setAccountAgentAvailability(false, null);
   setConnectedInstance(null);
   inboxModule?._resetInboxForTests();
   inboxModule = null;

@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MPL-2.0
-/** Invite an agent to the live document using the inviter's existing identity. */
+/** Invite an agent to one live document, or to the inviter's whole account, using the inviter's existing identity. */
 import '../styles/parts/team-projects.css';
 import { mountModal } from '../components/modal.ts';
 import { instanceFetch, instancePath, getInstanceBase } from '../lib/instance.ts';
 import type { IconName } from '../lib/icons.ts';
 import { iconNode } from '../lib/icon-node.ts';
 import { tRaw } from '../i18n.ts';
-import { agentConnection, agentInviteState, orgAgentInvitesEnabled } from './document-agent-config.ts';
+import { agentConnection, agentInviteState, orgAccountAgentInvitesEnabled, orgAgentInvitesEnabled } from './document-agent-config.ts';
 
-interface Agent { id: string; label: string; role: 'viewer' | 'editor'; actingFor: string; expiresAt: string; revokedAt?: string; connected: boolean; canRevoke: boolean }
-interface Listing { enabled: boolean; canEdit: boolean; agents: Agent[] }
+interface Agent { id: string; label: string; role: 'viewer' | 'editor'; actingFor?: string; expiresAt: string; revokedAt?: string; connected?: boolean; canRevoke: boolean }
+interface Listing { enabled: boolean; canEdit?: boolean; agents: Agent[] }
 let open: HTMLDialogElement | undefined, sequence = 0;
 const element = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
   const el = document.createElement(tag); el.className = cls; el.textContent = tRaw(text); return el;
@@ -20,8 +20,10 @@ const button = (text: string, symbol?: IconName) => {
   el.append(document.createTextNode(tRaw(text))); return el;
 };
 
-export async function openAgentInvites(sessionId: string, isCurrent: () => boolean): Promise<void> {
-  if (!orgAgentInvitesEnabled() || open?.isConnected) return;
+/** `sessionId` is the document to invite to; null invites to the person's whole account. */
+export async function openAgentInvites(sessionId: string | null, isCurrent: () => boolean): Promise<void> {
+  const account = sessionId === null;
+  if (!(account ? orgAccountAgentInvitesEnabled() : orgAgentInvitesEnabled()) || open?.isConnected) return;
   const base = getInstanceBase(), abort = new AbortController();
   let connection = '', busy = false;
   const modal = mountModal('', { className: 'modal team-invite-dialog document-agents', ariaLabel: tRaw('Invite agent'),
@@ -30,7 +32,9 @@ export async function openAgentInvites(sessionId: string, isCurrent: () => boole
   const current = () => modal.el.isConnected && isCurrent() && base === getInstanceBase();
   const header = element('header', 'team-project-head'), heading = element('h2', 'modal-title', 'Invite agent'), close = button('Close');
   close.addEventListener('click', () => modal.close()); header.append(heading, close);
-  const hint = element('p', 'muted', 'Your agent acts on your behalf in this document. Its access cannot exceed yours. You can revoke it at any time.');
+  const hint = element('p', 'muted', account
+    ? 'Your agent acts on your behalf across this instance. Its access cannot exceed yours. You can revoke it at any time.'
+    : 'Your agent acts on your behalf in this document. Its access cannot exceed yours. You can revoke it at any time.');
   const status = element('p', 'document-agent-status', 'Loading agent invitations…'); status.setAttribute('role', 'status');
   const form = element('form', 'document-agent-form'); form.hidden = true;
   const label = element('input', 'field-input'); label.type = 'text'; label.maxLength = 80; label.required = true; label.autocomplete = 'off'; label.placeholder = tRaw('e.g. Keynote assistant');
@@ -43,7 +47,9 @@ export async function openAgentInvites(sessionId: string, isCurrent: () => boole
   };
   const submit = button('Create invitation', 'aiSpark'); submit.type = 'submit';
   form.append(field('Agent name', label), field('Access', role), field('Expires in', hours), submit);
-  const accessHint = element('p', 'muted', 'Viewers read the document. Editors make changes alongside its collaborators.');
+  const accessHint = element('p', 'muted', account
+    ? 'Viewers read. Editors can also make the changes you can make.'
+    : 'Viewers read the document. Editors make changes alongside its collaborators.');
   const setup = element('section', 'document-agent-setup'); setup.hidden = true; setup.setAttribute('aria-label', tRaw('Agent connection'));
   const key = element('input', 'field-input'); key.type = 'password'; key.readOnly = true; key.autocomplete = 'off';
   const endpoint = element('input', 'field-input'); endpoint.readOnly = true;
@@ -57,13 +63,15 @@ export async function openAgentInvites(sessionId: string, isCurrent: () => boole
     catch { if (current()) status.textContent = tRaw('Clipboard unavailable. Select the connection details to copy them.'); }
   };
   copy.addEventListener('click', () => { if (connection) void copyText(connection); });
-  instructions.addEventListener('click', () => { if (connection) void copyText(`Connect to Lolly using this MCP configuration. This invitation acts under my identity in one document. Read the document and its editing claims before making small changes.\n\n${connection}`); });
+  instructions.addEventListener('click', () => { if (connection) void copyText(account
+    ? `Connect to Lolly using this MCP configuration. This invitation acts under my identity across my Lolly account, with my permissions. Start with read_profile, then list_projects and list_tools.\n\n${connection}`
+    : `Connect to Lolly using this MCP configuration. This invitation acts under my identity in one document. Read the document and its editing claims before making small changes.\n\n${connection}`); });
   const copyActions = element('div', 'team-project-actions'); copyActions.append(copy, instructions);
   setup.append(element('h3', '', 'Connect your agent'), element('p', 'muted', 'The key is shown only now. Copy it privately to your agent. Closing this window clears it from the page.'), field('MCP endpoint', endpoint), field('Connection key', key), revealLabel, copyActions);
   const list = element('section', 'document-agent-list'); list.setAttribute('aria-label', tRaw('Invited agents'));
   const refresh = button('Refresh', 'refresh'); refresh.addEventListener('click', () => { if (!busy) void load(); });
   modal.el.append(header, hint, status, form, accessHint, setup, element('h3', '', 'Agents with access'), refresh, list); close.focus();
-  const path = `/api/v1/sessions/${encodeURIComponent(sessionId)}/agents`;
+  const path = account ? '/api/v1/me/agents' : `/api/v1/sessions/${encodeURIComponent(sessionId)}/agents`;
   async function request(method: string, suffix = '', body?: unknown): Promise<Response> {
     return instanceFetch(path + suffix, { method, credentials: 'include', signal: abort.signal,
       headers: { 'content-type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
@@ -75,8 +83,9 @@ export async function openAgentInvites(sessionId: string, isCurrent: () => boole
       const row = element('div', 'document-agent-row'), avatar = element('span', 'document-agent-avatar');
       const glyph = iconNode('aiSpark'); if (glyph) avatar.append(glyph); avatar.setAttribute('aria-hidden', 'true');
       const info = element('div', 'document-agent-info'), name = element('strong', '', agent.label);
-      const state = agentInviteState(agent), stateText = { ready: 'Ready to connect', connected: 'Connected', expired: 'Expired', revoked: 'Revoked' }[state];
-      info.append(name, element('p', 'muted', `${agent.role === 'editor' ? 'Editor' : 'Viewer'} · ${stateText}`), element('p', 'muted', `Acts for ${agent.actingFor}`));
+      const state = agentInviteState({ ...agent, connected: !!agent.connected }), stateText = { ready: 'Ready to connect', connected: 'Connected', expired: 'Expired', revoked: 'Revoked' }[state];
+      info.append(name, element('p', 'muted', `${agent.role === 'editor' ? 'Editor' : 'Viewer'} · ${stateText}`));
+      if (agent.actingFor) info.append(element('p', 'muted', `Acts for ${agent.actingFor}`));
       const date = new Date(agent.expiresAt); if (Number.isFinite(date.getTime())) info.append(element('p', 'muted', `Expires ${date.toLocaleString()}`));
       row.append(avatar, info);
       if (agent.canRevoke && state !== 'revoked' && state !== 'expired') {
@@ -97,8 +106,10 @@ export async function openAgentInvites(sessionId: string, isCurrent: () => boole
       const data = await response.json() as Listing; if (!current()) { modal.close(); return; }
       if (!data.enabled || !Array.isArray(data.agents)) throw new Error();
       const previous = role.value; role.replaceChildren();
-      for (const [value, text] of [['viewer', 'Viewer'], ...(data.canEdit ? [['editor', 'Editor']] : [])]) { const o = element('option', '', text); o.value = value!; role.append(o); }
-      role.value = previous === 'viewer' || !data.canEdit ? 'viewer' : 'editor';
+      // An account invitation has no document to be read-only on: the routes decide each write.
+      const canEdit = account || !!data.canEdit;
+      for (const [value, text] of [['viewer', 'Viewer'], ...(canEdit ? [['editor', 'Editor']] : [])]) { const o = element('option', '', text); o.value = value!; role.append(o); }
+      role.value = previous === 'viewer' || !canEdit ? 'viewer' : 'editor';
       form.hidden = false; render(data.agents); if (status.textContent === tRaw('Loading agent invitations…')) status.textContent = '';
     } catch { if (current()) status.textContent = tRaw('Agent invitations could not be loaded. Try Refresh.'); }
   }
@@ -109,7 +120,7 @@ export async function openAgentInvites(sessionId: string, isCurrent: () => boole
       const r = await request('POST', '', { label: label.value.trim(), role: role.value, hours: Number(hours.value) });
       if (!r.ok) throw new Error(); const data = await r.json() as { secret: string; endpoint: string };
       if (!current()) { modal.close(); return; }
-      connection = agentConnection(data.endpoint, data.secret, new URL(instancePath('/api/workspace/mcp'), location.href).href);
+      connection = agentConnection(data.endpoint, data.secret, new URL(instancePath('/api/workspace/mcp'), location.href).href, account ? 'lolly_account' : 'lolly_document');
       key.value = data.secret; endpoint.value = data.endpoint; setup.hidden = false;
       status.textContent = tRaw('Invitation ready. Copy the connection for your agent.'); await load(); copy.focus();
     } catch { if (current()) status.textContent = tRaw('Invitation was not confirmed. Refresh the list before creating another.'); }
