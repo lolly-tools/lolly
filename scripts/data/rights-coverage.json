@@ -472,6 +472,7 @@
         "shells/web/src/pro/render-export.ts",
         "shells/web/src/pro/zip.ts",
         "shells/web/src/pro/index.ts",
+        "shells/web/src/pro/factory-lenses.ts",
         "shells/web/src/pro/run-overlay.ts",
         "shells/web/src/pro/folder-export.ts",
         "shells/web/src/lib/background-delivery.ts"
@@ -502,6 +503,7 @@
         "shells/web/src/components/rate-cards-manager.ts",
         "shells/web/src/lib/agent-copy.ts",
         "shells/web/src/pro/index.ts",
+        "shells/web/src/pro/factory-lenses.ts",
         "shells/web/src/components/compare-results.ts",
         "shells/web/src/components/compare-visual-results.ts",
         "shells/web/src/views/timeline-panel/marks.ts"
@@ -544,10 +546,10 @@
     {
       "id": "delivery.cli-batch",
       "kind": "delivery",
-      "title": "CLI batch: many renders from one CSV or TSV into a directory",
+      "title": "CLI batch and Campaign Bill of Materials: many renders from one CSV, TSV or BOM into a directory or MCP response",
       "status": "not-assessed",
-      "code": ["shells/cli/src/batch.ts", "shells/cli/src/batch-production.ts", "shells/cli/src/size-sets.ts"],
-      "note": "Each row runs the single CLI render, so a row carries what that route carries, including in the planned batch jobs with receipts and resume. The directory holds no credits index binding each file to its sources (plan 253, section 7.3)."
+      "code": ["shells/cli/src/batch.ts", "shells/cli/src/batch-production.ts", "shells/cli/src/size-sets.ts", "shells/cli/src/bom.ts", "services/mcp/src/bom.ts"],
+      "note": "Each row or BOM cell runs the single CLI or MCP render, so an output carries what that route carries, including in the planned batch jobs and Release Packet sidecars with receipts and resume. The directory holds no credits index binding each file to its sources (plan 253, section 7.3)."
     },
     {
       "id": "delivery.cli-design-session",

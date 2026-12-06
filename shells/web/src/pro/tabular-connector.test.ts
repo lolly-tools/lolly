@@ -164,9 +164,16 @@ describe('shells/web/pro tabular-connector', () => {
       const tokenInput = sourceHost.querySelector<HTMLInputElement>('[data-sheets-token]')!;
       tokenInput.value = 'ya29.web-oauth-token';
 
+      async function waitFor(check: () => boolean): Promise<void> {
+        const deadline = Date.now() + 2000;
+        while (!check() && Date.now() < deadline) {
+          await new Promise((r) => setTimeout(r, 10));
+        }
+      }
+
       const loadBtn = sourceHost.querySelector<HTMLButtonElement>('[data-source-fetch]')!;
       loadBtn.click();
-      await new Promise((r) => setTimeout(r, 25));
+      await waitFor(() => state.rows.length === 2 && !loadBtn.disabled);
 
       assert.equal(state.rows.length, 2);
       const shaSpan = sourceHost.querySelector<HTMLElement>('[data-snapshot-sha256]')!;
@@ -180,7 +187,7 @@ describe('shells/web/pro tabular-connector', () => {
         ['s2', 'Edge Track', 'https://www.suse.com/e', '2027-06-11T09:00:00Z', '', ''],
       ];
       loadBtn.click();
-      await new Promise((r) => setTimeout(r, 25));
+      await waitFor(() => !sourceHost.querySelector<HTMLElement>('[data-snapshot-diff]')!.hidden && !loadBtn.disabled);
 
       const diffBox = sourceHost.querySelector<HTMLElement>('[data-snapshot-diff]')!;
       assert.equal(diffBox.hidden, false);
@@ -192,7 +199,7 @@ describe('shells/web/pro tabular-connector', () => {
       const wbBtn = sourceHost.querySelector<HTMLButtonElement>('[data-source-writeback]')!;
       assert.equal(wbBtn.disabled, false);
       wbBtn.click();
-      await new Promise((r) => setTimeout(r, 25));
+      await waitFor(() => httpCalls.some((c) => c.method === 'POST') && !wbBtn.disabled);
 
       const postCall = httpCalls.find((c) => c.method === 'POST');
       assert.ok(postCall, 'Expected Google Sheets values:batchUpdate POST');
@@ -262,8 +269,15 @@ describe('shells/web/pro tabular-connector', () => {
       tabSelect.value = 'Regional <Rows>';
 
       const loadBtn = sourceHost.querySelector<HTMLButtonElement>('[data-source-fetch]')!;
+      async function waitForReady(): Promise<void> {
+        const deadline = Date.now() + 2000;
+        while (loadBtn.disabled && Date.now() < deadline) {
+          await new Promise((r) => setTimeout(r, 10));
+        }
+        await new Promise((r) => setTimeout(r, 10));
+      }
       loadBtn.click();
-      await new Promise((r) => setTimeout(r, 25));
+      await waitForReady();
       assert.equal(state.rows.length, 1);
       assert.equal(state.rows[0]!.values.headline, 'EMEA Launch');
 
@@ -275,7 +289,7 @@ describe('shells/web/pro tabular-connector', () => {
       sourceHost.querySelector<HTMLInputElement>('[data-airtable-table]')!.value = 'Cards';
       sourceHost.querySelector<HTMLInputElement>('[data-airtable-token]')!.value = 'patWebToken123';
       loadBtn.click();
-      await new Promise((r) => setTimeout(r, 25));
+      await waitForReady();
       assert.equal(state.rows.length, 1);
       assert.equal(state.rows[0]!.values.headline, 'Airtable Card');
 
