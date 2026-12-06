@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lolly_surface_bg">#FF161922</color>
+    <color name="lolly_surface_card">#FF222736</color>
+    <color name="lolly_surface_stroke">#29FFFFFF</color>
+    <color name="lolly_text_primary">#FFF3F4F6</color>
+    <color name="lolly_text_secondary">#FF9CA3AF</color>
+    <color name="lolly_accent">#FFF4729E</color>
+    <color name="lolly_accent_soft">#29F4729E</color>
+    <color name="lolly_warn_bg">#33F59E0B</color>
+    <color name="lolly_warn_text">#FFFBBF24</color>
+</resources>

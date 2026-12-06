@@ -203,4 +203,82 @@ describe('shells/web/pro factory-lenses', () => {
       (globalThis as Record<string, unknown>).document = prevDocument;
     }
   });
+
+  it('offers Sync to widget in Calendar lens inside Tauri mobile shell and invokes mobile_surfaces_sync_schedule', async () => {
+    const { window } = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
+      url: 'https://lolly.tools/#/pro',
+    });
+    const prevWindow = (globalThis as Record<string, unknown>).window;
+    const prevDocument = (globalThis as Record<string, unknown>).document;
+    const prevNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    const prevTauri = (globalThis as Record<string, unknown>).__TAURI_INTERNALS__;
+
+    const invoked: Array<{ cmd: string; args?: Record<string, unknown> }> = [];
+    const internals = {
+      invoke: async (cmd: string, args?: Record<string, unknown>) => {
+        invoked.push({ cmd, ...(args ? { args } : {}) });
+        return { schema: 'lolly/mobile-surfaces-v1', version: 1, updatedAt: 1, pinnedCard: null, quickCreate: [], schedule: [], stickers: [] };
+      },
+    };
+    (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = internals;
+    (globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = internals;
+    (globalThis as Record<string, unknown>).window = window;
+    (globalThis as Record<string, unknown>).document = window.document;
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15', maxTouchPoints: 5 },
+      configurable: true,
+    });
+
+    try {
+      const root = window.document.getElementById('root')!;
+      root.innerHTML = batchChrome({ format: 'png', unit: 'px', dpi: 300 }, ['png', 'svg'], ['px', 'mm']);
+      const statuses: string[] = [];
+      const ctl = mountFactoryLenses(
+        root,
+        {} as never,
+        {
+          rows: sampleRows(),
+          format: 'png',
+          unit: 'px',
+          dpi: 300,
+          profile: '',
+          bleed: '',
+          marks: '',
+          zipName: 'demo',
+          running: false,
+        },
+        {
+          newRow: () => ({ uid: 'new', toolId: '', manifest: null, values: {} }),
+          loadManifest: async () => null,
+          getSizeSets: () => [],
+          onRowsReplaced: () => {},
+          onFocusRow: () => {},
+          onStatusMessage: (msg) => statuses.push(msg),
+        },
+      );
+
+      ctl.setLens('calendar');
+      const syncBtn = root.querySelector<HTMLButtonElement>('[data-pro-sync-widget]');
+      assert.ok(syncBtn, 'Expected Sync to widget button in mobile shell Calendar lens');
+      syncBtn.click();
+      await new Promise((resolve) => setTimeout(resolve, 40));
+
+      assert.equal(invoked.length, 1);
+      assert.equal(invoked[0]!.cmd, 'mobile_surfaces_sync_schedule');
+      const items = (invoked[0]!.args as { items: Array<{ id: string; hasWarning: boolean }> }).items;
+      assert.equal(items.length, 2);
+      assert.equal(items[0]!.id, 'r2');
+      assert.equal(items[1]!.id, 'r1');
+      assert.equal(items[1]!.hasWarning, true);
+      assert.ok(statuses.some((s) => /Synced 2 scheduled deliverables/.test(s)));
+
+      ctl.dispose();
+    } finally {
+      (globalThis as Record<string, unknown>).window = prevWindow;
+      (globalThis as Record<string, unknown>).document = prevDocument;
+      if (prevTauri === undefined) delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__;
+      else (globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = prevTauri;
+      if (prevNavigator) Object.defineProperty(globalThis, 'navigator', prevNavigator);
+    }
+  });
 });

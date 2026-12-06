@@ -62,6 +62,7 @@ import { syncJellyNavToggle, UTILITIES_FLAG_ID, type ViewToggleKey } from './com
 import { installGlobalReveal } from './lib/reveal.ts';
 import { installDetailsFold, installFoldSettle } from './lib/disclosure-motion.ts';
 import { isTauriShell } from './lib/instance-choice.ts';
+import { isTauriMobileShell } from './lib/native-shell.ts';
 import { settlePageScroll } from './lib/page-scroll-settle.ts';
 // The memoised instance-base load. Boot has no wiring of its own to do here (every
 // syncing entry point awaits the same promise itself) - it needs the handle only to
@@ -2193,6 +2194,10 @@ async function boot(): Promise<void> {
     if ('__TAURI_INTERNALS__' in window) {
       void import('./lib/linux-desktop-boot.ts').then(d =>
         d.installLinuxDesktopBoot(host as unknown as Parameters<typeof d.installLinuxDesktopBoot>[0]));
+    }
+    if (isTauriMobileShell()) {
+      void import('./lib/mobile-surfaces-boot.ts').then(s =>
+        s.installMobileSurfacesBoot(host));
     }
     return m;
   });

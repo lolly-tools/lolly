@@ -13,7 +13,7 @@ test('native archive and profile validators qualify artifact admission without l
 }, () => {
   const result = spawnSync('python3', ['-I', fileURLToPath(new URL('./ios-release-artifact-fixture.py', import.meta.url)), '-v'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stderr, /Ran 16 tests/);
+  assert.match(result.stderr, /Ran 17 tests/);
 });
 
 test('the native compiler has no signing environment or release credentials', () => {
@@ -41,6 +41,8 @@ test('protected signing consumes the immutable run artifact and verifies before 
   assert.match(sign.steps[verification].run, /release-frontend-receipt.ts --verify tauri-mobile/);
   assert.match(sign.steps[verification].run, /git rev-parse HEAD/);
   assert.equal(sign.steps[privateAccess].env.IOS_APP_STORE_PROFILE, expression('secrets.IOS_APP_STORE_PROFILE'));
+  assert.equal(sign.steps[privateAccess].env.IOS_WIDGETS_APP_STORE_PROFILE, expression('secrets.IOS_WIDGETS_APP_STORE_PROFILE'));
+  assert.equal(sign.steps[privateAccess].env.IOS_MESSAGES_APP_STORE_PROFILE, expression('secrets.IOS_MESSAGES_APP_STORE_PROFILE'));
   assert.ok(sign.steps.slice(privateAccess).every((step: any) => !/\b(?:node|pnpm|npm|cargo|tauri|rustup)\b/.test(step.run ?? '')));
   assert.ok(sign.steps.every((step: any) => !/^\s*(?:pnpm|npm|cargo|tauri|rustup)(?:\s|$)/m.test(step.run ?? '')));
   for (const job of [workflow.jobs.build, sign]) {

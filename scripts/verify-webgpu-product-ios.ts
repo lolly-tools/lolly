@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { closeSync, openSync } from 'node:fs';
-import { cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { productProbeIdentity } from '../shells/tauri-shared/webgpu-product-probe.mjs';
@@ -31,10 +31,21 @@ export const IOS_PRODUCT_SOURCES = [
   'shells/tauri-mobile/vite.config.js', 'shells/tauri-mobile/package.json', 'shells/tauri-mobile/pnpm-lock.yaml',
   'shells/tauri-mobile/plugins/lolly-auth/build.rs', 'shells/tauri-mobile/plugins/lolly-auth/build/swift-runtime-exports.rs',
   'shells/tauri-mobile/src-tauri/Cargo.toml', 'shells/tauri-mobile/src-tauri/Cargo.lock', 'shells/tauri-mobile/src-tauri/src/lib.rs',
+  'shells/tauri-mobile/src-tauri/src/surfaces.rs',
   'shells/tauri-mobile/src-tauri/tauri.conf.json', 'shells/tauri-mobile/src-tauri/Info.ios.plist',
   'shells/tauri-mobile/src-tauri/gen/apple/project.yml', 'shells/tauri-mobile/src-tauri/gen/apple/lolly-mobile.xcodeproj/project.pbxproj',
   'shells/tauri-mobile/src-tauri/gen/apple/lolly-mobile_iOS/Info.plist',
-  'shells/tauri-mobile/src-tauri/gen/apple/Sources/lolly-mobile/main.mm', 'shells/tauri-mobile/src-tauri/gen/apple/lolly-mobile_iOS/PrivacyInfo.xcprivacy',
+  'shells/tauri-mobile/src-tauri/gen/apple/lolly-mobile_iOS/lolly-mobile_iOS.entitlements',
+  'shells/tauri-mobile/src-tauri/gen/apple/Sources/lolly-mobile/main.mm',
+  'shells/tauri-mobile/src-tauri/gen/apple/Sources/lolly-mobile/SurfacesBridge.swift',
+  'shells/tauri-mobile/src-tauri/gen/apple/lolly-mobile_iOS/PrivacyInfo.xcprivacy',
+  'shells/tauri-mobile/ios-extensions/Shared/LollySurfaces.entitlements',
+  'shells/tauri-mobile/ios-extensions/Shared/PrivacyInfo.xcprivacy',
+  'shells/tauri-mobile/ios-extensions/Shared/SurfacesStore.swift',
+  'shells/tauri-mobile/ios-extensions/LollyWidgets/Info.plist',
+  'shells/tauri-mobile/ios-extensions/LollyWidgets/LollyWidgetsBundle.swift',
+  'shells/tauri-mobile/ios-extensions/LollyMessages/Info.plist',
+  'shells/tauri-mobile/ios-extensions/LollyMessages/MessagesViewController.swift',
   'shells/tauri-mobile/bridge-overrides/state.ts', 'shells/tauri-mobile/bridge-overrides/assets.ts',
   'shells/web/src/main.ts', 'shells/web/src/lib/webgpu/device.ts', 'shells/web/src/lib/webgpu/lut.ts', 'shells/web/src/lib/webgpu/workspace.ts',
   'shells/web/src/bridge/photo-look-bake.ts', 'shells/web/src/bridge/photo-look.worker.ts', 'package.json', 'pnpm-lock.yaml',
@@ -89,12 +100,32 @@ async function archiveApp(started: number): Promise<string> {
   return join(apps, names[0]!);
 }
 
+const APPROVED_IOS_EXTENSIONS = new Set(['LollyWidgets.appex', 'LollyMessages.appex']);
+
+/** The physical WebGPU probe signs a single temporary app ID without App Group or extension sub-profiles. */
+export async function stripApprovedExtensionsForProbe(app: string): Promise<void> {
+  const plugins = join(app, 'PlugIns');
+  let entries: string[];
+  try {
+    entries = await readdir(plugins);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
+    throw error;
+  }
+  for (const name of entries) {
+    assert.ok(APPROVED_IOS_EXTENSIONS.has(name), 'Unexpected PlugIns target in qualification archive.');
+    await rm(join(plugins, name), { recursive: true, force: false });
+  }
+  await rm(plugins, { recursive: true, force: false });
+}
+
 async function signOwnedApp(app: string, output: string, runId: string, profilePath: string, identity: string): Promise<IosProductReceipt['signing']> {
   assert.match(identity, /^[A-Fa-f0-9]{40}$/, 'Choose one existing Apple Development certificate fingerprint.');
   const identities = local('/usr/bin/security', ['find-identity', '-v', '-p', 'codesigning']);
   assert.ok(new RegExp(`${identity}\\s+"Apple Development:`, 'i').test(identities), 'The selected valid Apple Development identity is unavailable.');
   const profile = profileFile(profilePath), entitlements = validateProfile(profile, productProbeIdentity(runId));
   assert.ok((profile.DeveloperCertificates as string[]).some(cert => createHash('sha1').update(Buffer.from(cert, 'base64')).digest('hex') === identity.toLowerCase()), 'The selected identity is absent from the profile.');
+  await stripApprovedExtensionsForProbe(app);
   const info = plistFile(join(app, 'Info.plist'));
   const sanitized = sanitizeIosInfo(info, runId);
   const normalScene = plistFile(join(mobile, 'src-tauri/Info.ios.plist')).UIApplicationSceneManifest;

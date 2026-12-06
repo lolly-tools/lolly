@@ -4,6 +4,7 @@ import { wireMenuNavigation } from '../../components/menu-navigation.ts';
 import { createPreviewBackgroundToggle } from '../../components/preview-background.ts';
 import { t } from '../../i18n.ts';
 import { icon } from '../../lib/icons.ts';
+import { isTauriMobileShell } from '../../lib/native-shell.ts';
 import { catalogSubmitter } from '../../lib/catalog-submit.ts';
 import { escape as escapeText } from '../../utils.ts';
 import { workspaceTemplateOf, type WorkspaceTemplate } from '../../lib/workspace-templates.ts';
@@ -83,10 +84,14 @@ export function sidebarHtml(dt: DetailsCtx): string {
     ${shared ? '' : `<div class="cat-act-row">${favourite()}${use ? button('use-template', t('Use'), icon('arrowRight'), 'btn--primary cat-act-use-template') : ''}</div>`}
   </div>`;
   }
+  const canMobileSurface =
+    isTauriMobileShell() && !shared && !ref.meta?._placeholder && (ref.type === 'raster' || ref.type === 'vector');
   const sharing = [
     button('download', configurable ? t('Download…') : t('Download'), DOWNLOAD_ICON, 'cat-act-download'),
     dt.isTextAsset && !shared ? button('dl-as', t('Download as'), DOWNLOAD_ICON, 'cat-act-dl-as', 'aria-haspopup="menu" aria-expanded="false"') : '',
     button('share', t('Copy link'), SHARE_ICON, 'cat-act-share'),
+    canMobileSurface ? button('pin-widget', t('Pin to widget'), icon('pin'), 'cat-act-pin-widget') : '',
+    canMobileSurface ? button('add-sticker', t('Add to stickers'), icon('smile'), 'cat-act-add-sticker') : '',
     !shared || ref.meta?.projectFileId ? button('send', t('Send to…'), icon('upload'), 'cat-act-send') : '',
     !shared ? button('prepare', t('Prepare for sharing'), icon('shield')) : '',
   ].join('');

@@ -10,45 +10,111 @@
 		0A17D4CC545D8BBE8B499193 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F4810B61F2780999EC73BD6A /* QuartzCore.framework */; };
 		0A68CD87C41DB657BFC050A9 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 869809045150643C190B2A36 /* Metal.framework */; };
 		11A4A15A8E58349CB7C5B49A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1592F5B1707F021502B040B4 /* Assets.xcassets */; };
+		1A3621E1E3DBF834D3F55731 /* MessagesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 428C42CFA33DBF20862C4D3F /* MessagesViewController.swift */; };
+		2E55F6E210D9AAA68576F8F8 /* SceneLinks.mm in Sources */ = {isa = PBXBuildFile; fileRef = E0CEE223FA3FD7AF53E04750 /* SceneLinks.mm */; };
 		3130E0F09303CF4E53DD4688 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D25CBC3ECABCCE6171D4E289 /* WebKit.framework */; };
+		3463B0409157C240CC3592A4 /* SurfacesBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89F5947544B3946EDDC3AFFC /* SurfacesBridge.swift */; };
+		45366D2A5E86AC5F58A11035 /* Messages.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BB9FBF9A00A58E83875D665B /* Messages.framework */; };
 		4D0052D208E76562341435E8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 57473C84B7F420BD434F3697 /* PrivacyInfo.xcprivacy */; };
+		54AD7B4FB99ED4821B452C58 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 85C167B2E299AE7D99B99318 /* PrivacyInfo.xcprivacy */; };
 		55612FABC8B96C89F27FE3B0 /* MenuBar.mm in Sources */ = {isa = PBXBuildFile; fileRef = F3B3A01B45D57B2DC95A6D66 /* MenuBar.mm */; };
-		22DA63E814AC4C969D713001 /* SceneLinks.mm in Sources */ = {isa = PBXBuildFile; fileRef = 22DA63E814AC4C969D713002 /* SceneLinks.mm */; };
+		5ACC51B6538EB4CCB71AD9AB /* LollyMessages.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 632A8123A95A9810C87CD283 /* LollyMessages.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5E7FC298982A4F23C39E12BB /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 06A668C3B4CEDC5EE6EFC282 /* UIKit.framework */; };
 		5E8957380617369A97A64AEC /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 108DC69D6F77FC78B32AFCBC /* main.mm */; };
 		6D43E07FA54E0F1D0DCEE2D1 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 23DEA0E8DDBC3C338CCED608 /* libapp.a */; };
+		71C0E3AAA01E814DAE05F7E6 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 06A668C3B4CEDC5EE6EFC282 /* UIKit.framework */; };
 		8511B69822ADD02565B05FF9 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 3B15AAECB7FB7DF32FED0C01 /* LaunchScreen.storyboard */; };
+		869097DB0EB5ACFFAFB8599D /* LollyWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D71DF84BB39AEBB56AD33705 /* LollyWidgetsBundle.swift */; };
+		8E6E9B60028F822AE19DA844 /* LollyWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 02109BD64C97BB4BCCA75F40 /* LollyWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		98123E746B8BE486230B20DF /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6B82204D3FC76E62C286344E /* AppIntents.framework */; };
 		98EDC11A2864CAE9A1ADF85E /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 13537DAC44047CEC151C13FF /* assets */; };
+		9AED025B7B3A402DEEFE946C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 85C167B2E299AE7D99B99318 /* PrivacyInfo.xcprivacy */; };
+		A7BF7CBC02B9A42962918F89 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8F5B31DAC5F364A8D0DB1739 /* WidgetKit.framework */; };
+		A8D949F3BEB300A69451F313 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 06A668C3B4CEDC5EE6EFC282 /* UIKit.framework */; };
 		ADA2947FD389E0D3AD9384C5 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8A1ECD2D2D26553B8E2908B6 /* Security.framework */; };
+		BA833E88310A2E12425CBB22 /* ImageIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 979E6394435220CF5C0DA880 /* ImageIO.framework */; };
+		BB7F50173BD6C9AC5036B482 /* SurfacesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D71A4006C78F9CC13BC46F52 /* SurfacesStore.swift */; };
+		BD070249FBF7F46B0E9BA92A /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8880596BD84BE9AE0BAC32F4 /* SwiftUI.framework */; };
+		BD87B0B4CB8510C2EA126A99 /* ImageIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 979E6394435220CF5C0DA880 /* ImageIO.framework */; };
 		BE98A18B6BD82A236520BF05 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3B670235C233883BD72F81F2 /* CoreGraphics.framework */; };
 		BFB0685A4B542EB9AD7A36F3 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E86C945D91C9B0FBAD3F0546 /* AVFoundation.framework */; };
+		C31C5EC3A29F3D349F60FC74 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8F5B31DAC5F364A8D0DB1739 /* WidgetKit.framework */; };
+		C9F5045419A099B2A672D204 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6B82204D3FC76E62C286344E /* AppIntents.framework */; };
+		CE35892075616C9FB8B72EA9 /* SurfacesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D71A4006C78F9CC13BC46F52 /* SurfacesStore.swift */; };
 		D22DD3D844BCC7A9B42107C7 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 597F7971FCE138231C743C7A /* MetalKit.framework */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		B09DCA8643D9835E40D9603B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FAC3B7CB78D5886B6DDBA637 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B57B2E85631942184E973977;
+			remoteInfo = LollyWidgets;
+		};
+		FAE55059F97F4501C2025B3F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FAC3B7CB78D5886B6DDBA637 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F5E97E9C75EA59051DDAF99F;
+			remoteInfo = LollyMessages;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		8725583547D317DFBDD91CF1 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				8E6E9B60028F822AE19DA844 /* LollyWidgets.appex in Embed Foundation Extensions */,
+				5ACC51B6538EB4CCB71AD9AB /* LollyMessages.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		00AFCD892F2843757E68B02B /* public_network.rs */ = {isa = PBXFileReference; path = public_network.rs; sourceTree = "<group>"; };
+		02109BD64C97BB4BCCA75F40 /* LollyWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = LollyWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		06A668C3B4CEDC5EE6EFC282 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		0B1C5C1946B09895434DC682 /* page_scroll.rs */ = {isa = PBXFileReference; path = page_scroll.rs; sourceTree = "<group>"; };
 		108DC69D6F77FC78B32AFCBC /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		12628BA5ABF7158BE9B5413D /* surfaces.rs */ = {isa = PBXFileReference; path = surfaces.rs; sourceTree = "<group>"; };
 		13537DAC44047CEC151C13FF /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
 		1592F5B1707F021502B040B4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		22778571D130E262D47CB46D /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
 		23DEA0E8DDBC3C338CCED608 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
 		3B15AAECB7FB7DF32FED0C01 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		3B670235C233883BD72F81F2 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		428C42CFA33DBF20862C4D3F /* MessagesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesViewController.swift; sourceTree = "<group>"; };
 		57473C84B7F420BD434F3697 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		597F7971FCE138231C743C7A /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
 		61DCFECEC638FB168A6F90AB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		632A8123A95A9810C87CD283 /* LollyMessages.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = LollyMessages.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		659BF1D64123781C74A92BAA /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		6B82204D3FC76E62C286344E /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		7915D8793D0F69107E5D100D /* lolly-mobile_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "lolly-mobile_iOS.entitlements"; sourceTree = "<group>"; };
+		85C167B2E299AE7D99B99318 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		869809045150643C190B2A36 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		8880596BD84BE9AE0BAC32F4 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		89F5947544B3946EDDC3AFFC /* SurfacesBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurfacesBridge.swift; sourceTree = "<group>"; };
 		8A1ECD2D2D26553B8E2908B6 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
-		8FDB529F7E5EFEB4D69CECBC /* capture.rs */ = {isa = PBXFileReference; path = capture.rs; sourceTree = "<group>"; };
+		8F5B31DAC5F364A8D0DB1739 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		979E6394435220CF5C0DA880 /* ImageIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ImageIO.framework; path = System/Library/Frameworks/ImageIO.framework; sourceTree = SDKROOT; };
+		BB9FBF9A00A58E83875D665B /* Messages.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Messages.framework; path = System/Library/Frameworks/Messages.framework; sourceTree = SDKROOT; };
 		C42ABAC2A0AFD7140D94E168 /* lolly-mobile_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "lolly-mobile_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D25CBC3ECABCCE6171D4E289 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		D71A4006C78F9CC13BC46F52 /* SurfacesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurfacesStore.swift; sourceTree = "<group>"; };
+		D71DF84BB39AEBB56AD33705 /* LollyWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LollyWidgetsBundle.swift; sourceTree = "<group>"; };
+		D7DA64013C71D9BEF5B7F9FB /* remote_fetch.rs */ = {isa = PBXFileReference; path = remote_fetch.rs; sourceTree = "<group>"; };
 		D83EE88C43B1E0171FFA9220 /* site_fetch.rs */ = {isa = PBXFileReference; path = site_fetch.rs; sourceTree = "<group>"; };
 		D87AAD41A088A5D9B5C1B29C /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
+		E0CEE223FA3FD7AF53E04750 /* SceneLinks.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = SceneLinks.mm; sourceTree = "<group>"; };
 		E86C945D91C9B0FBAD3F0546 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		F3B3A01B45D57B2DC95A6D66 /* MenuBar.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MenuBar.mm; sourceTree = "<group>"; };
-		22DA63E814AC4C969D713002 /* SceneLinks.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = SceneLinks.mm; sourceTree = "<group>"; };
 		F4810B61F2780999EC73BD6A /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -66,19 +132,56 @@
 				5E7FC298982A4F23C39E12BB /* UIKit.framework in Frameworks */,
 				3130E0F09303CF4E53DD4688 /* WebKit.framework in Frameworks */,
 				BFB0685A4B542EB9AD7A36F3 /* AVFoundation.framework in Frameworks */,
+				C31C5EC3A29F3D349F60FC74 /* WidgetKit.framework in Frameworks */,
+				C9F5045419A099B2A672D204 /* AppIntents.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		352E8D5EE833E6BECD72563B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				45366D2A5E86AC5F58A11035 /* Messages.framework in Frameworks */,
+				A8D949F3BEB300A69451F313 /* UIKit.framework in Frameworks */,
+				BA833E88310A2E12425CBB22 /* ImageIO.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A72BDFFB00E0716539EAF6D1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7BF7CBC02B9A42962918F89 /* WidgetKit.framework in Frameworks */,
+				BD070249FBF7F46B0E9BA92A /* SwiftUI.framework in Frameworks */,
+				98123E746B8BE486230B20DF /* AppIntents.framework in Frameworks */,
+				71C0E3AAA01E814DAE05F7E6 /* UIKit.framework in Frameworks */,
+				BD87B0B4CB8510C2EA126A99 /* ImageIO.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		018FDEC2166FAC6AB89C8CA7 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				85C167B2E299AE7D99B99318 /* PrivacyInfo.xcprivacy */,
+				D71A4006C78F9CC13BC46F52 /* SurfacesStore.swift */,
+			);
+			name = Shared;
+			path = "../../../ios-extensions/Shared";
+			sourceTree = "<group>";
+		};
 		0A9599375C6B3FF3E66729CE /* src */ = {
 			isa = PBXGroup;
 			children = (
-				8FDB529F7E5EFEB4D69CECBC /* capture.rs */,
 				D87AAD41A088A5D9B5C1B29C /* lib.rs */,
 				22778571D130E262D47CB46D /* main.rs */,
+				0B1C5C1946B09895434DC682 /* page_scroll.rs */,
+				00AFCD892F2843757E68B02B /* public_network.rs */,
+				D7DA64013C71D9BEF5B7F9FB /* remote_fetch.rs */,
 				D83EE88C43B1E0171FFA9220 /* site_fetch.rs */,
+				12628BA5ABF7158BE9B5413D /* surfaces.rs */,
 			);
 			name = src;
 			path = ../../src;
@@ -89,7 +192,8 @@
 			children = (
 				108DC69D6F77FC78B32AFCBC /* main.mm */,
 				F3B3A01B45D57B2DC95A6D66 /* MenuBar.mm */,
-				22DA63E814AC4C969D713002 /* SceneLinks.mm */,
+				E0CEE223FA3FD7AF53E04750 /* SceneLinks.mm */,
+				89F5947544B3946EDDC3AFFC /* SurfacesBridge.swift */,
 				936FDFF16EDA2A891EB62858 /* bindings */,
 			);
 			path = "lolly-mobile";
@@ -105,17 +209,31 @@
 		7AC65D32962DC43D69C3B181 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				6B82204D3FC76E62C286344E /* AppIntents.framework */,
 				E86C945D91C9B0FBAD3F0546 /* AVFoundation.framework */,
 				3B670235C233883BD72F81F2 /* CoreGraphics.framework */,
+				979E6394435220CF5C0DA880 /* ImageIO.framework */,
 				23DEA0E8DDBC3C338CCED608 /* libapp.a */,
+				BB9FBF9A00A58E83875D665B /* Messages.framework */,
 				869809045150643C190B2A36 /* Metal.framework */,
 				597F7971FCE138231C743C7A /* MetalKit.framework */,
 				F4810B61F2780999EC73BD6A /* QuartzCore.framework */,
 				8A1ECD2D2D26553B8E2908B6 /* Security.framework */,
+				8880596BD84BE9AE0BAC32F4 /* SwiftUI.framework */,
 				06A668C3B4CEDC5EE6EFC282 /* UIKit.framework */,
 				D25CBC3ECABCCE6171D4E289 /* WebKit.framework */,
+				8F5B31DAC5F364A8D0DB1739 /* WidgetKit.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		89AFE04C2EC01A4DEAE383BF /* LollyWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				D71DF84BB39AEBB56AD33705 /* LollyWidgetsBundle.swift */,
+			);
+			name = LollyWidgets;
+			path = "../../../ios-extensions/LollyWidgets";
 			sourceTree = "<group>";
 		};
 		936FDFF16EDA2A891EB62858 /* bindings */ = {
@@ -126,6 +244,15 @@
 			path = bindings;
 			sourceTree = "<group>";
 		};
+		94E049BB15E66A9EA5865B43 /* LollyMessages */ = {
+			isa = PBXGroup;
+			children = (
+				428C42CFA33DBF20862C4D3F /* MessagesViewController.swift */,
+			);
+			name = LollyMessages;
+			path = "../../../ios-extensions/LollyMessages";
+			sourceTree = "<group>";
+		};
 		BCEA85FB26D6D43630798396 = {
 			isa = PBXGroup;
 			children = (
@@ -134,6 +261,9 @@
 				3B15AAECB7FB7DF32FED0C01 /* LaunchScreen.storyboard */,
 				47032D2888597DA648115E96 /* Externals */,
 				D811AFE2765B1E4545A8E674 /* lolly-mobile_iOS */,
+				94E049BB15E66A9EA5865B43 /* LollyMessages */,
+				89AFE04C2EC01A4DEAE383BF /* LollyWidgets */,
+				018FDEC2166FAC6AB89C8CA7 /* Shared */,
 				FC3005453658C9724CF820E2 /* Sources */,
 				0A9599375C6B3FF3E66729CE /* src */,
 				7AC65D32962DC43D69C3B181 /* Frameworks */,
@@ -155,6 +285,8 @@
 			isa = PBXGroup;
 			children = (
 				C42ABAC2A0AFD7140D94E168 /* lolly-mobile_iOS.app */,
+				632A8123A95A9810C87CD283 /* LollyMessages.appex */,
+				02109BD64C97BB4BCCA75F40 /* LollyWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -165,20 +297,6 @@
 				29E8CE91F5C531CA21B4D967 /* lolly-mobile */,
 			);
 			path = Sources;
-			sourceTree = "<group>";
-		};
-		"TEMP_7FC2FC4B-58D7-4419-A563-137E493B8053" /* arm64 */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = arm64;
-			sourceTree = "<group>";
-		};
-		"TEMP_FB3E577D-FB5A-42F3-A538-BF7A8384D5E6" /* x86_64 */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = x86_64;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -192,10 +310,13 @@
 				7C5BE1338D1B19119FCCE7F0 /* Sources */,
 				9486D3082D5E9ADF29F854F1 /* Resources */,
 				11BCD9371AE8312541303442 /* Frameworks */,
+				8725583547D317DFBDD91CF1 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				25DBEBAA69D3AE37AD44A7A6 /* PBXTargetDependency */,
+				105DAC14C3F4ACB9006F8835 /* PBXTargetDependency */,
 			);
 			name = "lolly-mobile_iOS";
 			packageProductDependencies = (
@@ -203,6 +324,46 @@
 			productName = "lolly-mobile_iOS";
 			productReference = C42ABAC2A0AFD7140D94E168 /* lolly-mobile_iOS.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B57B2E85631942184E973977 /* LollyWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FB516FEC7D59258840BC9261 /* Build configuration list for PBXNativeTarget "LollyWidgets" */;
+			buildPhases = (
+				8EF5C8DBF08A71D413246CEB /* Sources */,
+				2DA6F3DF7543B5DAE664E188 /* Resources */,
+				A72BDFFB00E0716539EAF6D1 /* Frameworks */,
+				971723EED21D6227AC59E238 /* Sync Extension Version With Host App */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LollyWidgets;
+			packageProductDependencies = (
+			);
+			productName = LollyWidgets;
+			productReference = 02109BD64C97BB4BCCA75F40 /* LollyWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		F5E97E9C75EA59051DDAF99F /* LollyMessages */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 117F05FEE2CD6B770B3A69B3 /* Build configuration list for PBXNativeTarget "LollyMessages" */;
+			buildPhases = (
+				1AF8D77011D2D94F92E6761E /* Sources */,
+				F8AE345B92929E934D261942 /* Resources */,
+				352E8D5EE833E6BECD72563B /* Frameworks */,
+				FB7514CF24178348B85C2A42 /* Sync Extension Version With Host App */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LollyMessages;
+			packageProductDependencies = (
+			);
+			productName = LollyMessages;
+			productReference = 632A8123A95A9810C87CD283 /* LollyMessages.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -214,6 +375,14 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					80AFE514E7E436EBE34AF486 = {
+						DevelopmentTeam = 2FCG2XLK6Y;
+						ProvisioningStyle = Automatic;
+					};
+					B57B2E85631942184E973977 = {
+						DevelopmentTeam = 2FCG2XLK6Y;
+						ProvisioningStyle = Automatic;
+					};
+					F5E97E9C75EA59051DDAF99F = {
 						DevelopmentTeam = 2FCG2XLK6Y;
 						ProvisioningStyle = Automatic;
 					};
@@ -234,11 +403,21 @@
 			projectRoot = "";
 			targets = (
 				80AFE514E7E436EBE34AF486 /* lolly-mobile_iOS */,
+				B57B2E85631942184E973977 /* LollyWidgets */,
+				F5E97E9C75EA59051DDAF99F /* LollyMessages */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		2DA6F3DF7543B5DAE664E188 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9AED025B7B3A402DEEFE946C /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9486D3082D5E9ADF29F854F1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -247,6 +426,14 @@
 				8511B69822ADD02565B05FF9 /* LaunchScreen.storyboard in Resources */,
 				4D0052D208E76562341435E8 /* PrivacyInfo.xcprivacy in Resources */,
 				98EDC11A2864CAE9A1ADF85E /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F8AE345B92929E934D261942 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				54AD7B4FB99ED4821B452C58 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -274,20 +461,90 @@
 			shellPath = /bin/sh;
 			shellScript = "node \"${SRCROOT}/../../../node_modules/@tauri-apps/cli/tauri.js\" ios xcode-script -v --platform ${PLATFORM_DISPLAY_NAME:?} --sdk-root ${SDKROOT:?} --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration ${CONFIGURATION:?} ${FORCE_COLOR} ${ARCHS:?}";
 		};
+		971723EED21D6227AC59E238 /* Sync Extension Version With Host App */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Sync Extension Version With Host App";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "APP_PLIST=\"${SRCROOT}/lolly-mobile_iOS/Info.plist\"\nEXT_PLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nif [ -f \"$APP_PLIST\" ] && [ -f \"$EXT_PLIST\" ]; then\n  SHORT_VER=$(/usr/libexec/PlistBuddy -c \"Print :CFBundleShortVersionString\" \"$APP_PLIST\")\n  BUILD_VER=$(/usr/libexec/PlistBuddy -c \"Print :CFBundleVersion\" \"$APP_PLIST\")\n  /usr/libexec/PlistBuddy -c \"Set :CFBundleShortVersionString $SHORT_VER\" \"$EXT_PLIST\"\n  /usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $BUILD_VER\" \"$EXT_PLIST\"\nfi\n";
+		};
+		FB7514CF24178348B85C2A42 /* Sync Extension Version With Host App */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Sync Extension Version With Host App";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "APP_PLIST=\"${SRCROOT}/lolly-mobile_iOS/Info.plist\"\nEXT_PLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nif [ -f \"$APP_PLIST\" ] && [ -f \"$EXT_PLIST\" ]; then\n  SHORT_VER=$(/usr/libexec/PlistBuddy -c \"Print :CFBundleShortVersionString\" \"$APP_PLIST\")\n  BUILD_VER=$(/usr/libexec/PlistBuddy -c \"Print :CFBundleVersion\" \"$APP_PLIST\")\n  /usr/libexec/PlistBuddy -c \"Set :CFBundleShortVersionString $SHORT_VER\" \"$EXT_PLIST\"\n  /usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $BUILD_VER\" \"$EXT_PLIST\"\nfi\n";
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		1AF8D77011D2D94F92E6761E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A3621E1E3DBF834D3F55731 /* MessagesViewController.swift in Sources */,
+				BB7F50173BD6C9AC5036B482 /* SurfacesStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7C5BE1338D1B19119FCCE7F0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				55612FABC8B96C89F27FE3B0 /* MenuBar.mm in Sources */,
-				22DA63E814AC4C969D713001 /* SceneLinks.mm in Sources */,
+				2E55F6E210D9AAA68576F8F8 /* SceneLinks.mm in Sources */,
+				3463B0409157C240CC3592A4 /* SurfacesBridge.swift in Sources */,
 				5E8957380617369A97A64AEC /* main.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8EF5C8DBF08A71D413246CEB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				869097DB0EB5ACFFAFB8599D /* LollyWidgetsBundle.swift in Sources */,
+				CE35892075616C9FB8B72EA9 /* SurfacesStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		105DAC14C3F4ACB9006F8835 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F5E97E9C75EA59051DDAF99F /* LollyMessages */;
+			targetProxy = FAE55059F97F4501C2025B3F /* PBXContainerItemProxy */;
+		};
+		25DBEBAA69D3AE37AD44A7A6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B57B2E85631942184E973977 /* LollyWidgets */;
+			targetProxy = B09DCA8643D9835E40D9603B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		0BD537AF1A29F0F8683325B4 /* release */ = {
@@ -343,6 +600,35 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
+			};
+			name = release;
+		};
+		70FD8CEA73BA9256F0B9B78A /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+					arm64,
+				);
+				CODE_SIGN_ENTITLEMENTS = "../../../ios-extensions/Shared/LollySurfaces.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 2FCG2XLK6Y;
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "../../../ios-extensions/LollyWidgets/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = tools.lolly.mobile.widgets;
+				PRODUCT_NAME = LollyWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
 			};
 			name = release;
 		};
@@ -420,7 +706,7 @@
 				CODE_SIGN_ENTITLEMENTS = "lolly-mobile_iOS/lolly-mobile_iOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "2FCG2XLK6Y";
+				DEVELOPMENT_TEAM = 2FCG2XLK6Y;
 				ENABLE_BITCODE = NO;
 				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -435,8 +721,9 @@
 				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				PRODUCT_BUNDLE_IDENTIFIER = tools.lolly.mobile;
-				PRODUCT_NAME = "Lolly";
+				PRODUCT_NAME = Lolly;
 				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALID_ARCHS = arm64;
 			};
@@ -453,7 +740,7 @@
 				CODE_SIGN_ENTITLEMENTS = "lolly-mobile_iOS/lolly-mobile_iOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "2FCG2XLK6Y";
+				DEVELOPMENT_TEAM = 2FCG2XLK6Y;
 				ENABLE_BITCODE = NO;
 				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -468,16 +755,113 @@
 				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				PRODUCT_BUNDLE_IDENTIFIER = tools.lolly.mobile;
-				PRODUCT_NAME = "Lolly";
+				PRODUCT_NAME = Lolly;
 				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALID_ARCHS = arm64;
 			};
 			name = release;
 		};
+		C219768FFC158B563D70B73B /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+					arm64,
+				);
+				CODE_SIGN_ENTITLEMENTS = "../../../ios-extensions/Shared/LollySurfaces.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 2FCG2XLK6Y;
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "../../../ios-extensions/LollyMessages/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = tools.lolly.mobile.messages;
+				PRODUCT_NAME = LollyMessages;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = release;
+		};
+		EBC24B272C1A155DAC669433 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+					arm64,
+				);
+				CODE_SIGN_ENTITLEMENTS = "../../../ios-extensions/Shared/LollySurfaces.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 2FCG2XLK6Y;
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "../../../ios-extensions/LollyWidgets/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = tools.lolly.mobile.widgets;
+				PRODUCT_NAME = LollyWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = debug;
+		};
+		FB3C4F1341CC5588802E8FF9 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+					arm64,
+				);
+				CODE_SIGN_ENTITLEMENTS = "../../../ios-extensions/Shared/LollySurfaces.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 2FCG2XLK6Y;
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "../../../ios-extensions/LollyMessages/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = tools.lolly.mobile.messages;
+				PRODUCT_NAME = LollyMessages;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		117F05FEE2CD6B770B3A69B3 /* Build configuration list for PBXNativeTarget "LollyMessages" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FB3C4F1341CC5588802E8FF9 /* debug */,
+				C219768FFC158B563D70B73B /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
 		6FDD6888CA4F69F353F15DC0 /* Build configuration list for PBXProject "lolly-mobile" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -492,6 +876,15 @@
 			buildConfigurations = (
 				89935D1EE1F184220DD6A2FE /* debug */,
 				A0F4350AB4A4059C8F88E1C8 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		FB516FEC7D59258840BC9261 /* Build configuration list for PBXNativeTarget "LollyWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EBC24B272C1A155DAC669433 /* debug */,
+				70FD8CEA73BA9256F0B9B78A /* release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = debug;

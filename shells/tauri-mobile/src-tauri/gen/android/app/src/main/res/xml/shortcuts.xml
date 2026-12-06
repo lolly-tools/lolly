@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="static_new_design"
+        android:enabled="true"
+        android:icon="@drawable/ic_qs_lolly"
+        android:shortcutShortLabel="@string/shortcut_new_design_short"
+        android:shortcutLongLabel="@string/shortcut_new_design_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="tools.lolly.mobile"
+            android:targetClass="tools.lolly.mobile.MainActivity"
+            android:data="lolly://design" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="static_qr_code"
+        android:enabled="true"
+        android:icon="@drawable/ic_qs_lolly"
+        android:shortcutShortLabel="@string/shortcut_qr_short"
+        android:shortcutLongLabel="@string/shortcut_qr_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="tools.lolly.mobile"
+            android:targetClass="tools.lolly.mobile.MainActivity"
+            android:data="lolly://tool/qr-code" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="static_verify"
+        android:enabled="true"
+        android:icon="@drawable/ic_qs_lolly"
+        android:shortcutShortLabel="@string/shortcut_verify_short"
+        android:shortcutLongLabel="@string/shortcut_verify_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="tools.lolly.mobile"
+            android:targetClass="tools.lolly.mobile.MainActivity"
+            android:data="lolly://verify" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="static_stickers"
+        android:enabled="true"
+        android:icon="@drawable/ic_qs_lolly"
+        android:shortcutShortLabel="@string/shortcut_stickers_short"
+        android:shortcutLongLabel="@string/shortcut_stickers_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="tools.lolly.mobile"
+            android:targetClass="tools.lolly.mobile.surfaces.StickerDrawerActivity" />
+    </shortcut>
+
+    <share-target android:targetClass="tools.lolly.mobile.MainActivity">
+        <data android:mimeType="image/*" />
+        <data android:mimeType="application/pdf" />
+        <data android:mimeType="application/vnd.lolly+zip" />
+        <category android:name="tools.lolly.mobile.category.DIRECT_SHARE_TARGET" />
+    </share-target>
+</shortcuts>

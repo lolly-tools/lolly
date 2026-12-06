@@ -36,7 +36,7 @@ import { wireDurableConsent } from '../export-durable-card.ts';
 import { wirePreflight } from '../export-preflight.ts';
 import type { SourceIngredient } from '@lolly-tools/core/host-v1';
 import type { IdentityStatus, RunExportOpts } from '../tool.ts';
-import { addScrubBehavior, capturePreview, exportTargetNode } from '../tool-action-helpers.ts';
+import { addScrubBehavior, capturePreview, exportTargetNode, flatExportNode } from '../tool-action-helpers.ts';
 import { ZIP_BUNDLE, c2paBoxOptedOut, extFor, fmtLabel, isC2paFmt, isCmykFmt, isPrintFmt } from './shared.ts';
 import type { MediaFrameLike } from './shared.ts';
 import { holdStageView } from '../../lib/stage-lod.ts';
@@ -1712,6 +1712,95 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
         ta.saving.settleSaveButton(this);
     }
   );
+
+  const runMobileSurfaceAction = async (btn: HTMLButtonElement, kind: 'pin' | 'sticker'): Promise<void> => {
+    if (btn.hasAttribute('disabled')) return;
+    const labelEl = btn.querySelector('span');
+    const idleText = kind === 'pin' ? t('Pin to widget') : t('Add to stickers');
+    btn.toggleAttribute('disabled', true);
+    if (labelEl) labelEl.textContent = kind === 'pin' ? t('Pinning…') : t('Adding…');
+    let docExp: Awaited<ReturnType<NonNullable<typeof experience.exportDocument>>>;
+    try {
+      const surfaces = await import('../../lib/mobile-surfaces.ts');
+      docExp = await experience.exportDocument?.();
+      const stageCanvas = docExp?.canvas ?? liveCanvasEl;
+      const stageRuntime = docExp?.runtime ?? liveRuntime;
+      let shotNode: HTMLElement | null = stageCanvas;
+      if (manifest.render.paged === true) {
+        shotNode = stageCanvas?.querySelector<HTMLElement>('[data-pdf-page]') ?? stageCanvas;
+      } else {
+        shotNode = flatExportNode(stageCanvas) ?? stageCanvas;
+      }
+      const nw = shotNode?.offsetWidth || manifest.render.width || 800;
+      const nh = shotNode?.offsetHeight || manifest.render.height || 800;
+      const maxSide = kind === 'pin' ? 1200 : 512;
+      const scale = Math.min(1, maxSide / Math.max(nw, nh, 1));
+      const tw = Math.max(1, Math.round(nw * scale));
+      const th = Math.max(1, Math.round(nh * scale));
+      const pngBlob = await exportUnscaled(
+        () =>
+          stageRuntime.export(exportTargetNode(shotNode), 'png', {
+            width: tw,
+            height: th,
+            embedMeta: false,
+            thumbnail: true,
+          }),
+        { shutter: true },
+      );
+      const image = await surfaces.blobToSurfaceImageBytes(pngBlob, {
+        maxBytes: kind === 'pin' ? surfaces.MAX_PINNED_CARD_BYTES : surfaces.MAX_STICKER_BYTES,
+        maxSide,
+      });
+      const query = shareUrlState(stageRuntime.getModel());
+      const safeQuery = query && query.length <= 3400 ? `?${query}` : '';
+      const deepLink = `lolly://tool/${manifest.id}${safeQuery}`;
+      const webUrl = `https://lolly.tools/t/${manifest.id}${safeQuery}`;
+      const title = ta.filenameInputEl?.value?.trim() || manifest.name || manifest.id;
+      if (kind === 'pin') {
+        await surfaces.pinCardToMobileWidget({
+          title,
+          subtitle: manifest.name,
+          deepLink,
+          webUrl,
+          toolId: manifest.id,
+          imageBytes: image.bytes,
+          ...(image.width ? { width: image.width } : {}),
+          ...(image.height ? { height: image.height } : {}),
+        });
+        if (labelEl) labelEl.textContent = t('Pinned!');
+        announce(t('Pinned to widget.'));
+      } else {
+        const stickerId = surfaces.slugifyStickerId(`${manifest.id}-${title}`, manifest.id);
+        await surfaces.addMobileSticker({
+          id: stickerId,
+          label: title,
+          deepLink,
+          webUrl,
+          imageBytes: image.bytes,
+          ...(image.width ? { width: image.width } : {}),
+          ...(image.height ? { height: image.height } : {}),
+        });
+        if (labelEl) labelEl.textContent = t('Added!');
+        announce(t('Added to stickers.'));
+      }
+      setTimeout(() => {
+        if (labelEl) labelEl.textContent = idleText;
+        btn.toggleAttribute('disabled', false);
+      }, 1400);
+    } catch {
+      if (labelEl) labelEl.textContent = idleText;
+      btn.toggleAttribute('disabled', false);
+      announce(kind === 'pin' ? t('Could not pin to widget.') : t('Could not add to stickers.'), { assertive: true });
+    } finally {
+      docExp?.destroy();
+    }
+  };
+  el.querySelector<HTMLButtonElement>('[data-action="pin-widget"]')?.addEventListener('click', function () {
+    void runMobileSurfaceAction(this, 'pin');
+  });
+  el.querySelector<HTMLButtonElement>('[data-action="add-sticker"]')?.addEventListener('click', function () {
+    void runMobileSurfaceAction(this, 'sticker');
+  });
 
   // Cloud send destinations (the send-target seam). The card list is rebuilt
   // per format; ONE delegated click handler on the container survives the

@@ -21,6 +21,7 @@ import type { ResolvedSizeSetV1 } from '@lolly-tools/core/size-sets-v1';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { t } from '../i18n.ts';
+import { isTauriMobileShell } from '../lib/native-shell.ts';
 import { planBatch } from './batch.ts';
 import { createBatchRowCheck, type BatchRunSettings } from './preflight-rows.ts';
 import { saveBlob } from './zip.ts';
@@ -595,6 +596,17 @@ export function mountFactoryLenses<R extends LensRowShape>(
 
     const actions = doc.createElement('div');
     actions.className = 'pro-lens-controls';
+    if (isTauriMobileShell()) {
+      const syncBtn = doc.createElement('button');
+      syncBtn.type = 'button';
+      syncBtn.className = 'btn btn--ghost btn--sm';
+      syncBtn.dataset.proSyncWidget = '1';
+      syncBtn.textContent = t('Sync to widget');
+      syncBtn.addEventListener('click', () => {
+        void pushScheduleToMobileSurfaces(groups.flatMap((g) => g.items), true);
+      });
+      actions.append(syncBtn);
+    }
     const exportBtn = doc.createElement('button');
     exportBtn.type = 'button';
     exportBtn.className = 'btn btn--primary btn--sm';
@@ -728,6 +740,10 @@ export function mountFactoryLenses<R extends LensRowShape>(
       deps.onRowsReplaced();
       const hasSchedule = plan.cells.some((c) => Boolean(c.schedule?.publishAt));
       setLens(hasSchedule ? 'calendar' : 'matrix');
+      if (hasSchedule && isTauriMobileShell()) {
+        const { groups } = buildCalendarGroups(state.rows, { format: state.format, unit: state.unit });
+        void pushScheduleToMobileSurfaces(groups.flatMap((g) => g.items), false);
+      }
       deps.onStatusMessage(
         `Loaded Campaign BOM "${bom.name}": ${plan.cells.length} deliverable(s) (${plan.ingredients.length} shared upstream ingredient(s)).`,
       );
@@ -735,6 +751,41 @@ export function mountFactoryLenses<R extends LensRowShape>(
       deps.onStatusMessage(`Failed to import Campaign BOM: ${(err as Error).message}`, true);
     }
   };
+
+  async function pushScheduleToMobileSurfaces(
+    items: readonly CalendarScheduledItem[],
+    announceResult: boolean,
+  ): Promise<void> {
+    try {
+      const surfaces = await import('../lib/mobile-surfaces.ts');
+      await surfaces.cacheAndSyncMobileSchedule(
+        items.map((item) => ({
+          id: item.meta.uid,
+          title: item.meta.title,
+          toolId: item.meta.tool,
+          channel: item.meta.channel,
+          ...(item.meta.locale !== 'default' ? { locale: item.meta.locale } : {}),
+          ...(item.meta.publishAt ? { publishAt: item.meta.publishAt } : {}),
+          format: item.meta.format,
+          size: item.meta.size,
+          hasWarning: item.issues.length > 0,
+          ...(item.issues[0]?.message ? { warningText: item.issues[0].message } : {}),
+          deepLink: 'lolly://batch',
+        })),
+      );
+      if (announceResult) {
+        deps.onStatusMessage(
+          items.length === 0
+            ? t('Cleared scheduled deliverables from mobile widget.')
+            : `Synced ${Math.min(items.length, surfaces.MAX_SCHEDULE_ITEMS)} scheduled deliverable${items.length === 1 ? '' : 's'} to mobile widget.`,
+        );
+      }
+    } catch (err) {
+      if (announceResult) {
+        deps.onStatusMessage(`Failed to sync mobile schedule widget: ${(err as Error).message}`, true);
+      }
+    }
+  }
 
   importBomBtn?.addEventListener('click', onImportBomClick);
   bomFileInput?.addEventListener('change', onBomFileChange);

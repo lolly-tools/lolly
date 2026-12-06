@@ -30,4 +30,7 @@ export async function saveFavourites(host: FavHost, profile: Profile, favourites
   recordNewFavourites('tools', profile.favourites, favourites);
   profile.favourites = [...favourites];
   try { await host.profile.set(profile); } catch { /* storage off / quota - non-fatal */ }
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    try { window.dispatchEvent(new Event('lolly:favourites-changed')); } catch { /* non-DOM test host */ }
+  }
 }

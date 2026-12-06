@@ -6,6 +6,7 @@ mod embedded_assets;
 mod page_scroll;
 mod remote_fetch;
 mod site_fetch;
+mod surfaces;
 #[cfg(feature = "webgpu-probe")]
 #[path = "../../../tauri-shared/webgpu-product-broker.rs"]
 mod webgpu_qualification;
@@ -254,7 +255,14 @@ pub fn run() {
             remote_fetch::remote_fetch,
             page_scroll::page_scroll_settle,
             mobile_poll_events,
-            mobile_take_open_file
+            mobile_take_open_file,
+            surfaces::mobile_surfaces_get_state,
+            surfaces::mobile_surfaces_pin_card,
+            surfaces::mobile_surfaces_sync_quick_create,
+            surfaces::mobile_surfaces_sync_schedule,
+            surfaces::mobile_surfaces_add_sticker,
+            surfaces::mobile_surfaces_remove_sticker,
+            surfaces::mobile_surfaces_clear_all
         ]))
         .setup(move |app| {
             #[cfg(feature = "webgpu-probe")]

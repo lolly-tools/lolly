@@ -1439,6 +1439,76 @@ export function wireSheetEvents(dt: DetailsCtx): void {
       catch (err) { host.log('error', 'Video edit failed', { id: ref.id, error: String(err) }); }
       return;
     }
+    if (act === 'pin-widget' || act === 'add-sticker') {
+      const btn = target.closest<HTMLButtonElement>(`[data-act="${act}"]`);
+      if (!btn || btn.disabled) return;
+      const isPin = act === 'pin-widget';
+      const idleLabel = isPin ? t('Pin to widget') : t('Add to stickers');
+      const lbl = btn.querySelector('span');
+      btn.disabled = true;
+      if (lbl) lbl.textContent = isPin ? t('Pinning…') : t('Adding…');
+      try {
+        const surfaces = await import('../../lib/mobile-surfaces.ts');
+        let srcBlob: Blob;
+        if (themable && dt.dTheme) {
+          const baseSvg = dt.dBaseSvg ?? await (await fetch(ref.url)).text();
+          dt.dBaseSvg = baseSvg;
+          const th = iconThemeById(cat, dt.dTheme) ?? null;
+          const restyled = th ? (restyleIconTheme(baseSvg, th) || baseSvg) : baseSvg;
+          srcBlob = new Blob([restyled], { type: 'image/svg+xml' });
+        } else {
+          srcBlob = await (await fetch(ref.url)).blob();
+        }
+        const image = await surfaces.blobToSurfaceImageBytes(srcBlob, {
+          maxBytes: isPin ? surfaces.MAX_PINNED_CARD_BYTES : surfaces.MAX_STICKER_BYTES,
+          maxSide: isPin ? 1200 : 512,
+        });
+        const styledId = themable && dt.dTheme
+          ? buildThemedAssetId(base, dt.dTheme)
+          : treatable && dt.dTreatment
+            ? buildTreatedAssetId(base, dt.dTreatment)
+            : ref.id;
+        const deepLink = `lolly://a?asset=${encodeURIComponent(styledId)}`;
+        const webUrl = `https://lolly.tools/#/a?asset=${encodeURIComponent(styledId)}`;
+        if (isPin) {
+          await surfaces.pinCardToMobileWidget({
+            title: name,
+            subtitle: t('Library asset'),
+            deepLink,
+            webUrl,
+            imageBytes: image.bytes,
+            ...(image.width ? { width: image.width } : {}),
+            ...(image.height ? { height: image.height } : {}),
+          });
+          if (lbl) lbl.textContent = t('Pinned!');
+          announce(t('Pinned to widget.'));
+        } else {
+          const stickerId = surfaces.slugifyStickerId(styledId, name);
+          await surfaces.addMobileSticker({
+            id: stickerId,
+            label: name,
+            deepLink,
+            webUrl,
+            imageBytes: image.bytes,
+            ...(image.width ? { width: image.width } : {}),
+            ...(image.height ? { height: image.height } : {}),
+          });
+          if (lbl) lbl.textContent = t('Added!');
+          announce(t('Added to stickers.'));
+        }
+        setTimeout(() => {
+          if (btn.isConnected) {
+            if (lbl) lbl.textContent = idleLabel;
+            btn.disabled = false;
+          }
+        }, 1400);
+      } catch {
+        if (lbl) lbl.textContent = idleLabel;
+        btn.disabled = false;
+        announce(isPin ? t('Could not pin to widget.') : t('Could not add to stickers.'));
+      }
+      return;
+    }
     // The remaining actions leave this asset's detail context, so close first.
     cat.sections.closeDetails();
     // A model opens in 3D Studio by asset id; a LUT opens in Darkroom by preset key.

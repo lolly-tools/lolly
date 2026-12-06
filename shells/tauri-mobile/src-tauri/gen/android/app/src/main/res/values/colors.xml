@@ -7,4 +7,13 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="lolly_surface_bg">#FFF7F8FA</color>
+    <color name="lolly_surface_card">#FFFFFFFF</color>
+    <color name="lolly_surface_stroke">#1F0F172A</color>
+    <color name="lolly_text_primary">#FF111827</color>
+    <color name="lolly_text_secondary">#FF4B5563</color>
+    <color name="lolly_accent">#FFE0457B</color>
+    <color name="lolly_accent_soft">#1FE0457B</color>
+    <color name="lolly_warn_bg">#29D97706</color>
+    <color name="lolly_warn_text">#FFB45309</color>
 </resources>
