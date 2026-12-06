@@ -45,7 +45,7 @@ import { codeGrant, loopbackVia, providerFetch, type AuthorizeVia } from './prov
 import {
   cacheToken, cachedToken, getConnection, hasConnection, removeConnection, saveConnection,
 } from './provider-connections.ts';
-import type { SendTarget } from './send-target.ts';
+import { composeSocialPostText, type SendTarget } from './send-target.ts';
 
 const KIND = 'linkedin';
 const AUTHORIZE_URL = 'https://www.linkedin.com/oauth/v2/authorization';
@@ -228,12 +228,15 @@ export function linkedinSendTarget(): SendTarget {
     // honour even if someone sets the env pair.
     available: () => isTauriShell() && hasConnection(KIND),
     hint: t('Posts this file to your own LinkedIn feed, as a public post under your name. Your sign-in stays on this device, and whether it is remembered between sessions is your choice in Profile.'),
-    send: async ({ bytes, name, format }) => {
+    send: async ({ bytes, name, format, editorial }) => {
       const { token, member } = await linkedInAuth();
       const isDocument = (DOCUMENT_FORMATS as readonly string[]).includes(format.toLowerCase());
       if (isDocument && bytes.byteLength > LINKEDIN_DOCUMENT_MAX) {
         throw new Error(t('LinkedIn caps documents at 100 MB - this one is larger, so export a smaller file'));
       }
+      const commentary = composeSocialPostText(editorial, name, 3000);
+      const docTitle = editorial?.title || name;
+      const imageAlt = editorial?.altText || editorial?.title || name;
       const { uploadUrl, asset } = await initializeUpload(isDocument ? 'documents' : 'images', member, token);
       await putBytes(uploadUrl, bytes, token);
       const post = await providerFetch(`${API}/rest/posts`, {
@@ -241,16 +244,14 @@ export function linkedinSendTarget(): SendTarget {
         headers: { ...restHeaders(token), 'Content-Type': 'application/json' },
         body: JSON.stringify({
           author: member,
-          // The export's name is the post text, the same convention Bluesky and
-          // Mastodon use here until a caption field exists.
-          commentary: name,
+          commentary,
           visibility: 'PUBLIC',
           distribution: {
             feedDistribution: 'MAIN_FEED',
             targetEntities: [],
             thirdPartyDistributionChannels: [],
           },
-          content: { media: isDocument ? { id: asset, title: name } : { id: asset, altText: name } },
+          content: { media: isDocument ? { id: asset, title: docTitle } : { id: asset, altText: imageAlt } },
           lifecycleState: 'PUBLISHED',
           isReshareDisabledByAuthor: false,
         }),

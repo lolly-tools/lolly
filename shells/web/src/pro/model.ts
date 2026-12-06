@@ -70,6 +70,36 @@ interface DraftColumn {
   order: number;
 }
 
+/** Row value keys carrying social editorial copy, schedule windows, and Lolly Work sync metadata. */
+export const SOCIAL_SCHEDULE_KEYS = [
+  'publishAt',
+  'scheduleDate',
+  'date',
+  'timezone',
+  'embargoUntil',
+  'expiresAt',
+  'channel',
+  'locale',
+  'postCopy',
+  'caption',
+  'altText',
+  'ctaLabel',
+  'utmUrl',
+  'hashtags',
+  'firstComment',
+  'destinationId',
+  'status',
+  'assignee',
+  'publishedUrl',
+  'workCampaignId',
+  'workCellKey',
+  'deliveryState',
+] as const;
+
+export type SocialScheduleKey = (typeof SOCIAL_SCHEDULE_KEYS)[number];
+
+export const SOCIAL_SCHEDULE_KEY_SET: ReadonlySet<string> = new Set<string>(SOCIAL_SCHEDULE_KEYS);
+
 // Input types we can edit inline in a grid cell. `blocks` (repeating groups)
 // and anything unknown are surfaced as read-only cells: they render with their
 // tool defaults and are edited in the single-tool view. Keeping the supported

@@ -57,15 +57,62 @@ async function sha256(bytes: Uint8Array): Promise<string> {
   return hex(new Uint8Array(digest));
 }
 
+export const MAX_EDITORIAL_HEADER_BYTES = 8192;
+
+function bytesToBase64Url(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]!);
+  return globalThis.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+/**
+ * Encode `payload.editorial` (plus schedule channel/publishAt/timezone when set)
+ * as base64url UTF-8 JSON for `x-lolly-editorial`, bounded at 8 KiB.
+ */
+export function encodeEditorialHeader(payload: Pick<SendPayload, 'editorial' | 'schedule'>): string | undefined {
+  const ed = payload.editorial;
+  const sch = payload.schedule;
+  if (!ed && !sch) return undefined;
+  const body: Record<string, unknown> = {};
+  if (ed?.title?.trim()) body.title = ed.title.trim();
+  if (ed?.postCopy?.trim()) body.postCopy = ed.postCopy.trim();
+  if (ed?.altText?.trim()) body.altText = ed.altText.trim();
+  if (ed?.ctaLabel?.trim()) body.ctaLabel = ed.ctaLabel.trim();
+  if (ed?.utmUrl?.trim()) body.utmUrl = ed.utmUrl.trim();
+  if (ed?.hashtags?.length) {
+    const cleanTags = ed.hashtags.map((h) => h.trim()).filter(Boolean);
+    if (cleanTags.length) body.hashtags = cleanTags;
+  }
+  if (sch?.channel?.trim()) body.channel = sch.channel.trim();
+  if (sch?.publishAt?.trim()) body.publishAt = sch.publishAt.trim();
+  if (sch?.timezone?.trim()) body.timezone = sch.timezone.trim();
+  if (sch?.embargoUntil?.trim()) body.embargoUntil = sch.embargoUntil.trim();
+  if (Object.keys(body).length === 0) return undefined;
+  const utf8 = new TextEncoder().encode(JSON.stringify(body));
+  if (utf8.byteLength === 0 || utf8.byteLength > MAX_EDITORIAL_HEADER_BYTES) return undefined;
+  const encoded = bytesToBase64Url(utf8);
+  return encoded.length <= MAX_EDITORIAL_HEADER_BYTES ? encoded : undefined;
+}
+
+function futureDeliverNotBefore(publishAt: string | undefined, nowMs = Date.now()): string | undefined {
+  if (!publishAt?.trim()) return undefined;
+  const ms = Date.parse(publishAt.trim());
+  if (!Number.isFinite(ms) || ms <= nowMs) return undefined;
+  return publishAt.trim();
+}
+
 /** Stable across an explicit retry of the same bytes, but scoped to the fixed
  * target and filename so the server can reject accidental key reuse. */
 export async function deliveryIdempotencyKey(
   destinationId: string,
-  payload: Pick<SendPayload, 'bytes' | 'name' | 'format'>,
+  payload: Pick<SendPayload, 'bytes' | 'name' | 'format' | 'editorial' | 'schedule'>,
 ): Promise<string> {
   const bytesHash = await sha256(payload.bytes);
+  const editorialHdr = encodeEditorialHeader(payload);
+  const notBefore = payload.schedule?.publishAt?.trim() ?? '';
+  const suffix = editorialHdr || notBefore ? `\0${notBefore}\0${editorialHdr ?? ''}` : '';
   const request = new TextEncoder().encode(
-    `lolly-delivery-v1\0${destinationId}\0${payload.format.toLowerCase()}\0${payload.name}\0${bytesHash}`,
+    `lolly-delivery-v1\0${destinationId}\0${payload.format.toLowerCase()}\0${payload.name}\0${bytesHash}${suffix}`,
   );
   return `shell-v1-${await sha256(request)}`;
 }
@@ -142,14 +189,18 @@ export function createOrgDeliveryTarget(
         throw new Error(`${destination.label} accepts files up to ${destination.maxBytes} bytes`);
       }
       const path = `/api/v1/destinations/${encodeURIComponent(destination.id)}/deliveries`;
-      const url = `${instancePath(path)}?name=${encodeURIComponent(payload.name)}&format=${encodeURIComponent(payload.format.toLowerCase())}`;
+      const notBefore = futureDeliverNotBefore(payload.schedule?.publishAt);
+      const url = `${instancePath(path)}?name=${encodeURIComponent(payload.name)}&format=${encodeURIComponent(payload.format.toLowerCase())}${notBefore ? `&deliverNotBefore=${encodeURIComponent(notBefore)}` : ''}`;
       const key = await deliveryIdempotencyKey(destination.id, payload);
+      const editorialHeader = encodeEditorialHeader(payload);
+      const headers: Record<string, string> = {
+        'content-type': payload.mime || 'application/octet-stream',
+        'idempotency-key': key,
+        ...(editorialHeader ? { 'x-lolly-editorial': editorialHeader } : {}),
+      };
       const response = await fetcher(url, {
         method: 'POST',
-        headers: {
-          'content-type': payload.mime || 'application/octet-stream',
-          'idempotency-key': key,
-        },
+        headers,
         body: payload.bytes.slice().buffer as ArrayBuffer,
       });
       return complete(response);

@@ -36,7 +36,16 @@
  * field is caught before drawing; a blank cell of any other kind keeps the
  * template's value.
  */
-import { deriveColumns, fieldIdOfKey, rowFieldColumns, rowInputs, PAGE_KEY, type FieldColumn } from './model.ts';
+import {
+  deriveColumns,
+  fieldIdOfKey,
+  rowFieldColumns,
+  rowInputs,
+  PAGE_KEY,
+  SOCIAL_SCHEDULE_KEYS,
+  SOCIAL_SCHEDULE_KEY_SET,
+  type FieldColumn,
+} from './model.ts';
 import { documentTemplate } from './design-fields.ts';
 import { toCSV, parseDelimited, detectDelimiter } from './csv.ts';
 import { savedTokenSelection } from '../lib/theme-choices.ts';
@@ -154,6 +163,31 @@ interface CsvCol {
   fieldId: string | null;
   /** A Design row's named field: one cell holding the value the row draws with. */
   named?: boolean;
+  /** Row-level social or schedule metadata preserved outside tool manifest inputs. */
+  socialMeta?: boolean;
+}
+
+function hasSocialValue(val: unknown): boolean {
+  if (val === undefined || val === null || val === '') return false;
+  if (Array.isArray(val)) return val.length > 0;
+  return true;
+}
+
+function serializeSocialValue(val: unknown): string {
+  if (val === undefined || val === null) return '';
+  if (Array.isArray(val)) return val.map((item) => String(item ?? '').trim()).filter(Boolean).join(', ');
+  return String(val);
+}
+
+function readSocialCell(row: IoRow, key: string, raw: string | undefined): void {
+  if (!SOCIAL_SCHEDULE_KEY_SET.has(key)) return;
+  const cell = raw ?? '';
+  if (cell.trim() === '') return;
+  if (key === 'postCopy' || key === 'caption' || key === 'altText' || key === 'firstComment') {
+    row.values[key] = cell;
+    return;
+  }
+  row.values[key] = cell.trim();
 }
 
 /**
@@ -201,6 +235,14 @@ export function batchToCsv(rows: IoRow[], defaults: { unit?: string; dpi?: numbe
       csvCols.push({ header: c.key, key: c.key, fieldId: null });
     }
   }
+  const existingHeaders = new Set<string>(csvCols.map((c) => c.header));
+  const existingKeys = new Set<string>(csvCols.map((c) => c.key));
+  for (const sKey of SOCIAL_SCHEDULE_KEYS) {
+    if (isReservedHeader(sKey) || existingHeaders.has(sKey) || existingKeys.has(sKey)) continue;
+    if (usable.some((r) => hasSocialValue(r.values[sKey]))) {
+      csvCols.push({ header: sKey, key: sKey, fieldId: null, socialMeta: true });
+    }
+  }
   // The theme column appears only when a row carries choices: a file with no theme
   // choices stays byte-identical to the ones written before the column existed.
   const withThemes = usable.some(r => serializeThemes(r.values) !== '');
@@ -223,6 +265,10 @@ export function batchToCsv(rows: IoRow[], defaults: { unit?: string; dpi?: numbe
       ...(withThemes ? { [THEMES_COL]: serializeThemes(r.values) } : {}),
     };
     for (const c of csvCols) {
+      if (c.socialMeta) {
+        rec[c.header] = serializeSocialValue(r.values[c.key]);
+        continue;
+      }
       // A row writes only the columns it has: a Design row with named fields keeps its
       // layers among its values, and they are not its cells.
       const own = byId.get(c.key);
@@ -260,6 +306,10 @@ function serializeField(input: InputSpec, value: InputValue | undefined): string
 function documentCsv(rows: IoRow[], fields: FieldColumn[]): string {
   const any = (read: (row: IoRow) => unknown): boolean => rows.some(row => { const v = read(row); return v !== undefined && v !== null && v !== ''; });
   const sized = any(r => r.outWidth) || any(r => r.outHeight);
+  const fieldIdSet = new Set(fields.map((f) => f.fieldId));
+  const socialCols = SOCIAL_SCHEDULE_KEYS.filter(
+    (sKey) => !fieldIdSet.has(sKey) && !isReservedHeader(sKey) && rows.some((r) => hasSocialValue(r.values[sKey])),
+  );
   const columns = [
     ...(any(r => r.filename?.trim()) ? [FILENAME_COL] : []),
     ...(any(r => r.format) ? [FORMAT_COL] : []),
@@ -268,6 +318,7 @@ function documentCsv(rows: IoRow[], fields: FieldColumn[]): string {
     ...(any(r => r.values[PAGE_KEY]) ? [PAGE_KEY] : []),
     ...(rows.some(r => serializeThemes(r.values) !== '') ? [THEMES_COL] : []),
     ...fields.map(field => field.fieldId),
+    ...socialCols,
   ];
   const records = rows.map(r => {
     const own = new Map(rowFieldColumns(r.values).map(field => [field.key, field.input]));
@@ -279,6 +330,9 @@ function documentCsv(rows: IoRow[], fields: FieldColumn[]): string {
     for (const field of fields) {
       const input = own.get(field.key) ?? field.input;
       rec[field.fieldId] = serializeField(input, r.values[field.key] ?? (input.default as InputValue | undefined));
+    }
+    for (const sKey of socialCols) {
+      rec[sKey] = serializeSocialValue(r.values[sKey]);
     }
     return rec;
   });
@@ -410,8 +464,10 @@ export async function csvToBatch<R extends IoRow>(
       row.values = { ...templateBase(fieldTemplate.values, fields), ...row.values };
       if (fieldTemplate.artifactDigest) row.artifactDigest = fieldTemplate.artifactDigest;
       header.forEach((h, c) => {
-        const field = c === toolIdx ? undefined : fieldColumnOf(h, fields);
+        if (c === toolIdx) return;
+        const field = fieldColumnOf(h, fields);
         if (field) readFieldCell(row, field, cells[c], r + 1, errors);
+        else readSocialCell(row, h, cells[c]);
       });
       rows.push(row);
       continue;
@@ -434,7 +490,11 @@ export async function csvToBatch<R extends IoRow>(
       }
 
       const input = byId.get(key);
-      if (!input || input.type === 'vector') continue; // bare vector column has no single value
+      if (!input) {
+        readSocialCell(row, key, cells[c]);
+        continue;
+      }
+      if (input.type === 'vector') continue; // bare vector column has no single value
       const v = parseValue(input, cells[c]);
       if (v !== undefined) row.values[key] = v;
     }
@@ -497,7 +557,7 @@ function documentRows<R extends IoRow>(
   const fields = rowFieldColumns(template.values);
   const byField = new Map(fields.map(field => [field.fieldId, field]));
   const errors: string[] = [];
-  const known = new Set<string>([FILENAME_COL, FORMAT_COL, WIDTH_COL, HEIGHT_COL, UNIT_COL, DPI_COL, PAGE_KEY, THEMES_COL, THEME_COL]);
+  const known = new Set<string>([FILENAME_COL, FORMAT_COL, WIDTH_COL, HEIGHT_COL, UNIT_COL, DPI_COL, PAGE_KEY, THEMES_COL, THEME_COL, ...SOCIAL_SCHEDULE_KEYS]);
   const seen = new Set<string>();
   for (const h of header) {
     if (seen.has(h)) errors.push(`Duplicate column "${h}" - later values overwrite earlier ones.`);
@@ -530,6 +590,7 @@ function documentRows<R extends IoRow>(
     header.forEach((h, c) => {
       const field = fieldColumnOf(h, fields);
       if (field) readFieldCell(row, field, cells[c], r + 1, errors);
+      else readSocialCell(row, h, cells[c]);
     });
     rows.push(row);
   }

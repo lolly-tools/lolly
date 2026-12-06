@@ -746,3 +746,42 @@ async function renderToolPagesOnce(row: BatchRow, host: HostV1, { format, width,
     runtime.destroy();
   }
 }
+
+/**
+ * Compile and C2PA-sign a single batch row for social or governed publishing.
+ */
+export async function renderRowBytesForPublish(
+  row: BatchRow & { uid: string; format?: string; outWidth?: number; outHeight?: number; unit?: string; dpi?: number; filename?: string },
+  host: HostV1,
+  defaults: { format: string; unit: string; dpi: number; profile?: string; bleed?: string; marks?: string },
+): Promise<{ bytes: Uint8Array; name: string; format: string; mime: string }> {
+  const effUnit = (row.unit || defaults.unit || 'px') as Unit;
+  const page = typeof row.values?.s === 'string' && row.values.s ? row.values.s : undefined;
+  const { blob, format } = await renderRowToBlob(
+    {
+      ...row,
+      profile: row.profile || defaults.profile || undefined,
+      bleed: row.bleed || defaults.bleed || undefined,
+      marks: row.marks || defaults.marks || undefined,
+    },
+    host,
+    {
+      format: row.format || defaults.format,
+      width: row.outWidth,
+      height: row.outHeight,
+      unit: effUnit,
+      dpi: row.dpi ?? defaults.dpi,
+      c2pa: true,
+      page,
+    },
+  );
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const rawTitle = row.values?.title ?? row.values?.headline;
+  const stem = (row.filename?.trim() || (typeof rawTitle === 'string' && rawTitle.trim() ? rawTitle.trim() : `${row.toolId}-${row.uid}`)).replace(/\.[a-z0-9-]+$/i, '');
+  return {
+    bytes,
+    name: stem || `${row.toolId}-${row.uid}`,
+    format,
+    mime: blob.type || 'application/octet-stream',
+  };
+}

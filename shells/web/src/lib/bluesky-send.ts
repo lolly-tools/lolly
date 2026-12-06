@@ -21,11 +21,69 @@ import { t } from '../i18n.ts';
 import { isTauriShell } from './instance-choice.ts';
 import { providerFetch } from './provider-auth.ts';
 import { getConnection, hasConnection, removeConnection, saveConnection } from './provider-connections.ts';
-import type { SendTarget } from './send-target.ts';
+import { composeSocialPostText, type SendTarget } from './send-target.ts';
 
 const KIND = 'bluesky';
 /** atproto's image-blob ceiling (1,000,000 bytes on bsky.social). */
 export const BLUESKY_IMAGE_MAX = 1_000_000;
+/** Bluesky post text limit in grapheme clusters. */
+export const BLUESKY_TEXT_MAX_GRAPHEMES = 300;
+
+export interface BlueskyFacet {
+  index: { byteStart: number; byteEnd: number };
+  features: Array<
+    | { $type: 'app.bsky.richtext.facet#link'; uri: string }
+    | { $type: 'app.bsky.richtext.facet#tag'; tag: string }
+  >;
+}
+
+const utf8Encoder = new TextEncoder();
+
+/**
+ * Detect HTTP(S) links and `#hashtags` in `text`, returning AT Protocol
+ * rich-text facets indexed by UTF-8 byte offsets.
+ */
+export function detectBlueskyFacets(text: string): BlueskyFacet[] {
+  if (!text) return [];
+  const facets: BlueskyFacet[] = [];
+  const linkSpans: Array<[number, number]> = [];
+  const byteOffset = (charIdx: number): number => utf8Encoder.encode(text.slice(0, charIdx)).byteLength;
+
+  const urlRe = /https?:\/\/[^\s<>"')\]}]+/giu;
+  for (const m of text.matchAll(urlRe)) {
+    const raw = m[0]!;
+    const trimmed = raw.replace(/[.,;:!?]+$/u, '');
+    if (!trimmed) continue;
+    const start = m.index ?? 0;
+    const end = start + trimmed.length;
+    linkSpans.push([start, end]);
+    const byteStart = byteOffset(start);
+    const byteEnd = byteStart + utf8Encoder.encode(trimmed).byteLength;
+    facets.push({
+      index: { byteStart, byteEnd },
+      features: [{ $type: 'app.bsky.richtext.facet#link', uri: trimmed }],
+    });
+  }
+
+  const tagRe = /(^|[\s([{"'])(#([\p{L}\p{N}_][\p{L}\p{N}_-]{0,63}))/gu;
+  for (const m of text.matchAll(tagRe)) {
+    const lead = m[1] ?? '';
+    const fullTag = m[2]!;
+    const bareTag = m[3]!;
+    if (/^\d+$/u.test(bareTag)) continue;
+    const start = (m.index ?? 0) + lead.length;
+    const end = start + fullTag.length;
+    if (linkSpans.some(([ls, le]) => start < le && end > ls)) continue;
+    const byteStart = byteOffset(start);
+    const byteEnd = byteStart + utf8Encoder.encode(fullTag).byteLength;
+    facets.push({
+      index: { byteStart, byteEnd },
+      features: [{ $type: 'app.bsky.richtext.facet#tag', tag: bareTag }],
+    });
+  }
+
+  return facets.sort((a, b) => a.index.byteStart - b.index.byteStart);
+}
 
 export interface BlueskyConfig {
   service: string;
@@ -84,7 +142,7 @@ export function blueskySendTarget(): SendTarget {
     hint: isTauriShell()
       ? t('Posts this image to your Bluesky feed. Your app password stays on this device - revoke it any time in Bluesky settings.')
       : t('Posts this image to your Bluesky feed. Your app password stays in this browser - revoke it any time in Bluesky settings.'),
-    send: async ({ bytes, name, mime }) => {
+    send: async ({ bytes, name, mime, editorial }) => {
       const conn = await getConnection(KIND);
       const cfg = conn?.config as unknown as BlueskyConfig | undefined;
       if (!cfg?.service || !cfg.identifier || !cfg.appPassword) {
@@ -93,6 +151,9 @@ export function blueskySendTarget(): SendTarget {
       if (bytes.length > BLUESKY_IMAGE_MAX) {
         throw new Error(t('Bluesky caps images at about 1 MB - export a smaller size and try again'));
       }
+      const postText = composeSocialPostText(editorial, name, BLUESKY_TEXT_MAX_GRAPHEMES);
+      const facets = detectBlueskyFacets(postText);
+      const altText = editorial?.altText || editorial?.title || name;
       const session = await createSession(cfg, providerFetch);
       const auth = { Authorization: `Bearer ${session.accessJwt}` };
       const up = await providerFetch(xrpc(cfg.service, 'com.atproto.repo.uploadBlob'), {
@@ -110,9 +171,10 @@ export function blueskySendTarget(): SendTarget {
           collection: 'app.bsky.feed.post',
           record: {
             $type: 'app.bsky.feed.post',
-            text: name,
+            text: postText,
+            ...(facets.length > 0 ? { facets } : {}),
             createdAt: new Date().toISOString(),
-            embed: { $type: 'app.bsky.embed.images', images: [{ image: blob, alt: name }] },
+            embed: { $type: 'app.bsky.embed.images', images: [{ image: blob, alt: altText }] },
           },
         }),
       });

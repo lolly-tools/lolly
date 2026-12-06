@@ -36,6 +36,24 @@
 
 import { connectorEnabled, shareLinksEnabled } from '../feature-flags.ts';
 
+/** Rich social copy and accessibility metadata carried alongside an export. */
+export interface SendEditorial {
+  title?: string;
+  postCopy?: string;
+  altText?: string;
+  ctaLabel?: string;
+  utmUrl?: string;
+  hashtags?: readonly string[];
+}
+
+/** Optional publish window and channel hint for scheduled or governed delivery. */
+export interface SendSchedule {
+  publishAt?: string;
+  timezone?: string;
+  embargoUntil?: string;
+  channel?: string;
+}
+
 /** One finished export, as handed to a target. */
 export interface SendPayload {
   bytes: Uint8Array;
@@ -47,6 +65,114 @@ export interface SendPayload {
   /** What `prepare` chose, verbatim (a Penpot project + file name, …). Absent
    *  when the target has no `prepare`, or a surface skipped it. */
   choice?: Record<string, unknown>;
+  /** Optional social copy, alt text, hashtags and UTM link for feed targets. */
+  editorial?: SendEditorial;
+  /** Optional publish schedule and timezone metadata for governed targets. */
+  schedule?: SendSchedule;
+}
+
+const graphemeSegmenter = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  : null;
+
+/** Split a string into user-perceived grapheme clusters. */
+export function splitGraphemes(text: string): string[] {
+  if (!text) return [];
+  if (graphemeSegmenter) {
+    return [...graphemeSegmenter.segment(text)].map((seg) => seg.segment);
+  }
+  return Array.from(text);
+}
+
+/** Count user-perceived grapheme clusters in `text`. */
+export function countGraphemes(text: string): number {
+  return splitGraphemes(text).length;
+}
+
+function truncateGraphemes(text: string, maxChars: number | undefined): string {
+  if (maxChars === undefined || maxChars <= 0) return maxChars === 0 ? '' : text;
+  const units = splitGraphemes(text);
+  if (units.length <= maxChars) return text;
+  if (maxChars <= 1) return units.slice(0, maxChars).join('');
+  return `${units.slice(0, maxChars - 1).join('').trimEnd()}…`;
+}
+
+/** Normalize raw hashtag strings into deduplicated `#tag` tokens. */
+export function normalizeHashtags(hashtags: readonly string[] | undefined): string[] {
+  if (!hashtags?.length) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of hashtags) {
+    if (typeof raw !== 'string') continue;
+    for (const token of raw.split(/[\s,]+/)) {
+      const bare = token.trim().replace(/^#+/, '').replace(/[^\p{L}\p{N}_-]/gu, '');
+      if (!bare) continue;
+      const key = bare.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(`#${bare}`);
+    }
+  }
+  return out;
+}
+
+function copyMentionsTag(copy: string, tag: string): boolean {
+  if (!copy) return false;
+  const escaped = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?:^|[\\s([{"'])${escaped}(?![\\p{L}\\p{N}_-])`, 'iu').test(copy);
+}
+
+/**
+ * Format `postCopy`, `#hashtags` (normalizing the `#` prefix), and `utmUrl`
+ * into a single feed post string within `maxChars` graphemes. Falls back to
+ * `fallbackName` when `editorial` carries no copy, hashtags, or URL.
+ */
+export function composeSocialPostText(
+  editorial: SendEditorial | undefined,
+  fallbackName: string,
+  maxChars?: number,
+): string {
+  if (!editorial) return truncateGraphemes(fallbackName, maxChars);
+  const copy = (editorial.postCopy ?? '').trim();
+  const utmUrl = (editorial.utmUrl ?? '').trim();
+  const ctaLabel = (editorial.ctaLabel ?? '').trim();
+  const urlLine = utmUrl && !copy.includes(utmUrl)
+    ? (ctaLabel && !copy.includes(ctaLabel) ? `${ctaLabel}: ${utmUrl}` : utmUrl)
+    : '';
+  const tags = normalizeHashtags(editorial.hashtags).filter((tag) => !copyMentionsTag(copy, tag));
+
+  if (!copy && !urlLine && tags.length === 0) {
+    const fallback = (editorial.title ?? '').trim() && fallbackName ? editorial.title!.trim() : fallbackName;
+    return truncateGraphemes(fallback, maxChars);
+  }
+
+  let keptTags = [...tags];
+  const assemble = (body: string, tagList: readonly string[]): string => {
+    const tail = [urlLine, tagList.join(' ')].filter(Boolean).join('\n');
+    if (body && tail) return `${body}\n\n${tail}`;
+    return body || tail;
+  };
+
+  let full = assemble(copy, keptTags);
+  if (maxChars === undefined || countGraphemes(full) <= maxChars) return full;
+
+  while (keptTags.length > 0 && countGraphemes(assemble(copy, keptTags)) > maxChars) {
+    const withoutCopy = assemble('', keptTags);
+    if (!copy && countGraphemes(withoutCopy) <= maxChars) return withoutCopy;
+    if (copy && countGraphemes(withoutCopy) + 6 <= maxChars) break;
+    keptTags = keptTags.slice(0, -1);
+  }
+
+  const tail = [urlLine, keptTags.join(' ')].filter(Boolean).join('\n');
+  if (copy && tail) {
+    const tailLen = countGraphemes(tail);
+    const budgetForCopy = maxChars - tailLen - 2;
+    if (budgetForCopy >= 4) {
+      return `${truncateGraphemes(copy, budgetForCopy)}\n\n${tail}`;
+    }
+  }
+  full = assemble(copy, keptTags);
+  return truncateGraphemes(full, maxChars);
 }
 
 /** What a completed send gives the UI to show. */
@@ -251,4 +377,19 @@ export function canShare(t: SendTarget): boolean {
  *  Used to reach `revoke` for a link made earlier. */
 export function findSendTarget(id: string): SendTarget | undefined {
   return targets.get(id);
+}
+
+/** Resolve a registered destination by id and dispatch `payload` through `send`. */
+export async function sendToTarget(id: string, payload: SendPayload): Promise<SendOutcome> {
+  const target = targets.get(id);
+  if (!target) {
+    throw new Error(`Destination "${id}" is not registered.`);
+  }
+  if (target.scope !== 'organization' && !connectorEnabled(target.kind)) {
+    throw new Error(`${target.label} is switched off in Settings.`);
+  }
+  if (!target.available()) {
+    throw new Error(`${target.label} is not connected right now.`);
+  }
+  return await target.send(payload);
 }

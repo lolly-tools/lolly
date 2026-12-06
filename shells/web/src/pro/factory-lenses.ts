@@ -11,24 +11,39 @@ import './factory-lenses.css';
 import {
   checkScheduleWindows,
   expandCampaignBom,
-  formatCampaignIcs,
+  synthesizeAltText,
   type CampaignIcsEntry,
   type ExpandedCampaignBomPlan,
   type Finding,
 } from '@lolly/engine';
-import { parseCampaignBomV1, type ScheduleEnvelopeV1 } from '@lolly-tools/core/campaign-bom-v1';
+import {
+  SCHEDULE_STATUSES,
+  parseCampaignBomV1,
+  type ScheduleEnvelopeV1,
+  type ScheduleStatusV1,
+} from '@lolly-tools/core/campaign-bom-v1';
 import type { ResolvedSizeSetV1 } from '@lolly-tools/core/size-sets-v1';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { t } from '../i18n.ts';
 import type { CommentThread } from '@lolly-tools/core/canvas-review-v1';
+import {
+  detectChannelCollisions,
+  evaluateSocialSlotPreflight,
+  getPartnerAccessEndsAt,
+  parseHashtagTokens,
+} from '../lib/campaign-calendar.ts';
 import { iconNode } from '../lib/icon-node.ts';
 import { isTauriMobileShell } from '../lib/native-shell.ts';
+import { composeSocialPostText } from '../lib/send-target.ts';
 import { openUnifiedThreadsDrawer } from '../lib/workspace-social.ts';
 import { planBatch } from './batch.ts';
 import { createBatchRowCheck, type BatchRunSettings } from './preflight-rows.ts';
+import {
+  createSocialCalendarCoordinator,
+  type RenderedDeliverablePayload,
+} from './social-calendar.ts';
 import { mountTabularConnectorPanel, type TabularConnectorController } from './tabular-connector.ts';
-import { saveBlob } from './zip.ts';
 
 export type BatchLensId = 'sheet' | 'matrix' | 'exceptions' | 'calendar';
 export type MatrixAxisField = 'tool' | 'format' | 'size' | 'locale' | 'channel';
@@ -61,9 +76,23 @@ export interface RowMetaSummary {
   locale: string;
   channel: string;
   publishAt?: string;
+  timezone?: string;
   embargoUntil?: string;
   expiresAt?: string;
+  postCopy?: string;
+  altText?: string;
+  hasExplicitAltText?: boolean;
+  ctaLabel?: string;
   utmUrl?: string;
+  hashtags: string[];
+  firstComment?: string;
+  destinationId?: string;
+  status: ScheduleStatusV1;
+  assignee?: string;
+  publishedUrl?: string;
+  workCampaignId?: string;
+  workCellKey?: string;
+  deliveryState?: string;
 }
 
 export interface MatrixPivotCell {
@@ -118,6 +147,15 @@ function firstNonEmptyString(values: Record<string, unknown>, keys: readonly str
   return undefined;
 }
 
+const SCHEDULE_STATUS_SET = new Set<string>(SCHEDULE_STATUSES);
+
+function parseScheduleStatus(val: unknown): ScheduleStatusV1 {
+  if (typeof val === 'string' && SCHEDULE_STATUS_SET.has(val.trim())) {
+    return val.trim() as ScheduleStatusV1;
+  }
+  return 'planned';
+}
+
 export function extractRowMeta(
   row: LensRowShape,
   rowIndex: number,
@@ -136,10 +174,25 @@ export function extractRowMeta(
     ?? row.filename
     ?? (row.toolId ? `${row.toolId} #${rowIndex + 1}` : `Row ${rowIndex + 1}`);
   const publishAt = cleanIsoDate(vals.publishAt ?? vals.scheduleDate ?? vals.date);
+  const timezone = firstNonEmptyString(vals, ['timezone']);
   const embargoUntil = cleanIsoDate(vals.embargoUntil);
   const expiresAt = cleanIsoDate(vals.expiresAt);
+  const postCopy = firstNonEmptyString(vals, ['postCopy', 'caption', 'body']);
+  const explicitAltText = firstNonEmptyString(vals, ['altText']);
+  const previewAlt = explicitAltText ?? (synthesizeAltText(vals, vals) || undefined);
+  const ctaLabel = firstNonEmptyString(vals, ['ctaLabel', 'cta']);
   const utmCandidate = firstNonEmptyString(vals, ['utmUrl', 'ctaUrl', 'url']);
   const utmUrl = utmCandidate && /^https?:\/\//i.test(utmCandidate) ? utmCandidate : undefined;
+  const hashtags = parseHashtagTokens(vals.hashtags);
+  const firstComment = firstNonEmptyString(vals, ['firstComment']);
+  const destinationId = firstNonEmptyString(vals, ['destinationId']);
+  const status = parseScheduleStatus(vals.status);
+  const assignee = firstNonEmptyString(vals, ['assignee']);
+  const publishedCandidate = firstNonEmptyString(vals, ['publishedUrl']);
+  const publishedUrl = publishedCandidate && /^https?:\/\//i.test(publishedCandidate) ? publishedCandidate : undefined;
+  const workCampaignId = firstNonEmptyString(vals, ['workCampaignId']);
+  const workCellKey = firstNonEmptyString(vals, ['workCellKey']);
+  const deliveryState = firstNonEmptyString(vals, ['deliveryState']);
 
   return {
     rowIndex,
@@ -150,10 +203,24 @@ export function extractRowMeta(
     size,
     locale,
     channel,
+    hashtags,
+    status,
     ...(publishAt ? { publishAt } : {}),
+    ...(timezone ? { timezone } : {}),
     ...(embargoUntil ? { embargoUntil } : {}),
     ...(expiresAt ? { expiresAt } : {}),
+    ...(postCopy ? { postCopy } : {}),
+    ...(previewAlt ? { altText: previewAlt } : {}),
+    hasExplicitAltText: Boolean(explicitAltText),
+    ...(ctaLabel ? { ctaLabel } : {}),
     ...(utmUrl ? { utmUrl } : {}),
+    ...(firstComment ? { firstComment } : {}),
+    ...(destinationId ? { destinationId } : {}),
+    ...(assignee ? { assignee } : {}),
+    ...(publishedUrl ? { publishedUrl } : {}),
+    ...(workCampaignId ? { workCampaignId } : {}),
+    ...(workCellKey ? { workCellKey } : {}),
+    ...(deliveryState ? { deliveryState } : {}),
   };
 }
 
@@ -190,23 +257,45 @@ export function buildMatrixPivot(
 }
 
 function scheduleIssuesForMeta(meta: RowMetaSummary, values: Record<string, unknown>): RowExceptionIssue[] {
-  if (!meta.publishAt) return [];
-  const schedule: ScheduleEnvelopeV1 = {
-    publishAt: meta.publishAt,
-    ...(meta.embargoUntil ? { embargoUntil: meta.embargoUntil } : {}),
-    ...(meta.expiresAt ? { expiresAt: meta.expiresAt } : {}),
-    ...(meta.channel !== 'general' ? { channel: meta.channel } : {}),
-  };
-  const { findings } = checkScheduleWindows(
-    {
-      cellCoordinate: meta.uid,
-      schedule,
-      values,
-      fieldContext: values,
-    },
-    [],
-  );
-  return findings.map((f) => ({ code: f.code, tone: f.tone, message: f.message }));
+  const issues: RowExceptionIssue[] = [];
+  if (meta.publishAt) {
+    const schedule: ScheduleEnvelopeV1 = {
+      publishAt: meta.publishAt,
+      ...(meta.embargoUntil ? { embargoUntil: meta.embargoUntil } : {}),
+      ...(meta.expiresAt ? { expiresAt: meta.expiresAt } : {}),
+      ...(meta.channel !== 'general' ? { channel: meta.channel } : {}),
+      ...(meta.timezone ? { timezone: meta.timezone } : {}),
+      ...(meta.destinationId ? { destinationId: meta.destinationId } : {}),
+      status: meta.status,
+    };
+    const partnerAccessEndsAt = getPartnerAccessEndsAt();
+    const { findings } = checkScheduleWindows(
+      {
+        cellCoordinate: meta.uid,
+        schedule,
+        values,
+        fieldContext: values,
+      },
+      [],
+      partnerAccessEndsAt ? { partnerAccessEndsAt } : undefined,
+    );
+    for (const f of findings) {
+      issues.push({ code: f.code, tone: f.tone, message: f.message });
+    }
+  }
+  const socialIssues = evaluateSocialSlotPreflight({
+    channel: meta.channel,
+    status: meta.status,
+    postCopy: meta.postCopy,
+    altText: meta.hasExplicitAltText ? meta.altText : undefined,
+    ctaLabel: meta.ctaLabel,
+    utmUrl: meta.utmUrl,
+    hashtags: meta.hashtags,
+  });
+  for (const s of socialIssues) {
+    issues.push({ code: s.code, tone: s.tone, message: s.message });
+  }
+  return issues;
 }
 
 export async function collectRowExceptions(
@@ -281,6 +370,19 @@ export function buildCalendarGroups(
 
   scheduled.sort((a, b) => (a.meta.publishAt ?? '').localeCompare(b.meta.publishAt ?? ''));
 
+  const collisions = detectChannelCollisions(
+    scheduled.map((s) => ({
+      uid: s.meta.uid,
+      title: s.meta.title,
+      channel: s.meta.channel,
+      publishAt: s.meta.publishAt,
+    })),
+  );
+  for (const item of scheduled) {
+    const extra = collisions.get(item.meta.uid);
+    if (extra) item.issues.push(...extra);
+  }
+
   const groupMap = new Map<string, CalendarScheduledItem[]>();
   const icsEntries: CampaignIcsEntry[] = [];
   for (const item of scheduled) {
@@ -288,13 +390,26 @@ export function buildCalendarGroups(
     if (list) list.push(item);
     else groupMap.set(item.dateBucket, [item]);
 
+    const socialBody = composeSocialPostText(
+      {
+        postCopy: item.meta.postCopy,
+        ctaLabel: item.meta.ctaLabel,
+        utmUrl: item.meta.utmUrl,
+        hashtags: item.meta.hashtags,
+      },
+      '',
+    );
+    const techSpec = `${item.meta.format.toUpperCase()} · ${item.meta.size}`;
+    const description = socialBody ? `${socialBody}\n\n${techSpec}` : techSpec;
+
     icsEntries.push({
       uid: `batch-${item.meta.uid}`,
       title: `${item.meta.title} (${item.meta.tool})`,
       publishAt: item.meta.publishAt!,
       ...(item.meta.channel !== 'general' ? { channel: item.meta.channel } : {}),
       ...(item.meta.locale !== 'default' ? { locale: item.meta.locale } : {}),
-      description: `${item.meta.format.toUpperCase()} · ${item.meta.size}`,
+      status: item.meta.status,
+      description,
       ...(item.meta.utmUrl ? { url: item.meta.utmUrl } : {}),
     });
   }
@@ -330,8 +445,11 @@ export async function bomPlanToGridRows<R extends LensRowShape>(
       ...(cell.channel ? { channel: cell.channel } : {}),
       ...(cell.utmUrl ? { utmUrl: cell.utmUrl } : {}),
       ...(cell.schedule?.publishAt ? { publishAt: cell.schedule.publishAt } : {}),
+      ...(cell.schedule?.timezone ? { timezone: cell.schedule.timezone } : {}),
       ...(cell.schedule?.embargoUntil ? { embargoUntil: cell.schedule.embargoUntil } : {}),
       ...(cell.schedule?.expiresAt ? { expiresAt: cell.schedule.expiresAt } : {}),
+      ...(cell.schedule?.destinationId ? { destinationId: cell.schedule.destinationId } : {}),
+      ...(cell.schedule?.status ? { status: cell.schedule.status } : {}),
     };
     out.push(row);
   }
@@ -367,6 +485,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
     onRowsReplaced(): void;
     onFocusRow(uid: string): void;
     onStatusMessage(msg: string, isError?: boolean): void;
+    renderRowForPublish?: (uid: string) => Promise<RenderedDeliverablePayload | null>;
     connectorFetch?: typeof fetch;
   },
 ): FactoryLensesController {
@@ -621,105 +740,25 @@ export function mountFactoryLenses<R extends LensRowShape>(
     panel.append(grid);
   }
 
+  const socialCalendar = createSocialCalendarCoordinator({
+    doc,
+    state,
+    newRow: deps.newRow,
+    loadManifest: deps.loadManifest,
+    extractRowMeta,
+    buildCalendarGroups,
+    focusSheetRow,
+    onRowsReplaced: deps.onRowsReplaced,
+    onStatusMessage: deps.onStatusMessage,
+    pushScheduleToMobile: (items, announceResult) => pushScheduleToMobileSurfaces(items, announceResult),
+    ...(deps.renderRowForPublish ? { renderRowForPublish: deps.renderRowForPublish } : {}),
+    requestRepaint: () => {
+      if (!disposed && currentLens === 'calendar') void renderLens();
+    },
+  });
+
   function renderCalendarPanel(panel: HTMLElement): void {
-    const { groups, icsEntries, unscheduledCount } = buildCalendarGroups(state.rows, {
-      format: state.format,
-      unit: state.unit,
-    });
-
-    const header = doc.createElement('div');
-    header.className = 'pro-lens-header';
-    const sub = doc.createElement('p');
-    sub.className = 'pro-lens-sub';
-    sub.textContent = `${icsEntries.length} scheduled${unscheduledCount > 0 ? ` · ${unscheduledCount} unscheduled` : ''}`;
-
-    const actions = doc.createElement('div');
-    actions.className = 'pro-lens-controls';
-    if (isTauriMobileShell()) {
-      const syncBtn = doc.createElement('button');
-      syncBtn.type = 'button';
-      syncBtn.className = 'btn btn--ghost btn--sm';
-      syncBtn.dataset.proSyncWidget = '1';
-      syncBtn.textContent = t('Sync to widget');
-      syncBtn.addEventListener('click', () => {
-        void pushScheduleToMobileSurfaces(groups.flatMap((g) => g.items), true);
-      });
-      actions.append(syncBtn);
-    }
-    const exportBtn = doc.createElement('button');
-    exportBtn.type = 'button';
-    exportBtn.className = 'btn btn--primary btn--sm';
-    exportBtn.disabled = icsEntries.length === 0;
-    exportBtn.textContent = t('Export .ics');
-    exportBtn.addEventListener('click', () => {
-      const calendarName = state.zipName.trim() || 'Lolly Campaign Schedule';
-      const ics = formatCampaignIcs(icsEntries, { calendarName });
-      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-      saveBlob(blob, `${(state.zipName.trim() || 'lolly-schedule').replace(/[^a-zA-Z0-9._-]+/g, '-')}.ics`);
-    });
-    actions.append(exportBtn);
-    header.append(sub, actions);
-    panel.append(header);
-
-    if (groups.length === 0) {
-      const empty = doc.createElement('div');
-      empty.className = 'pro-lens-empty';
-      empty.textContent = t('Add a schedule or date column, or import a campaign plan with dates to view calendar slots.');
-      panel.append(empty);
-      return;
-    }
-
-    for (const group of groups) {
-      const daySection = doc.createElement('section');
-      daySection.className = 'pro-calendar-day';
-      const dayHeading = doc.createElement('h3');
-      dayHeading.className = 'pro-calendar-date';
-      dayHeading.textContent = group.dateBucket;
-      daySection.append(dayHeading);
-
-      const cards = doc.createElement('div');
-      cards.className = 'pro-lens-cards';
-      for (const item of group.items) {
-        const card = doc.createElement('article');
-        card.className = 'pro-lens-card';
-        const top = doc.createElement('div');
-        top.className = 'pro-lens-card-top';
-        const title = doc.createElement('h4');
-        title.className = 'pro-lens-card-title';
-        title.textContent = item.meta.title;
-        const badge = doc.createElement('span');
-        const hasErr = item.issues.some((i) => i.tone === 'error');
-        badge.className = `pro-lens-badge ${hasErr ? 'pro-lens-badge--error' : ''}`;
-        badge.textContent = item.meta.channel;
-        top.append(title, badge);
-
-        const detail = doc.createElement('p');
-        detail.className = 'pro-lens-sub';
-        detail.textContent = `${item.meta.publishAt} · ${item.meta.locale} · ${item.meta.format.toUpperCase()} (${item.meta.size})`;
-        card.append(top, detail);
-
-        if (item.issues.length > 0) {
-          const list = doc.createElement('ul');
-          list.className = 'pro-lens-findings';
-          for (const iss of item.issues) {
-            const li = doc.createElement('li');
-            li.textContent = iss.message;
-            list.append(li);
-          }
-          card.append(list);
-        }
-
-        const btn = doc.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn btn--ghost btn--sm';
-        btn.textContent = t('Open in sheet');
-        btn.addEventListener('click', () => focusSheetRow(item.meta.uid));
-        card.append(btn);
-        cards.append(card);
-      }
-      daySection.append(cards);
-      panel.append(daySection);
-    }
+    socialCalendar.render(panel);
   }
 
   async function renderLens(): Promise<void> {
@@ -864,6 +903,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
     connector,
     dispose() {
       disposed = true;
+      socialCalendar.dispose();
       doc.defaultView?.removeEventListener('lolly:jump-anchor', onJumpAnchor);
       connector.dispose();
       for (const btn of lensButtons) btn.removeEventListener('click', onLensClick);
