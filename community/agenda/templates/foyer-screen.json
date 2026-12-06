@@ -2,7 +2,7 @@
   "id": "foyer-screen",
   "name": "Foyer screen",
   "category": "Present and share",
-  "description": "Foyer screen from the same programme.",
+  "description": "A high-contrast station board with prominent times and colour-coded tracks.",
   "values": {
     "title": "Northwind Summit 2026",
     "subtitle": "Riverside Conference Centre",
@@ -176,7 +176,8 @@
       ]
     },
     "style": "broadcast",
-    "backdrop": "planes",
-    "eventId": "northwind-2026"
+    "backdrop": "clear",
+    "eventId": "northwind-2026",
+    "motion": "calm"
   }
 }

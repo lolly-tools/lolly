@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-06T15:16:29.265Z",
+  "generatedAt": "2026-12-06T19:04:09.017Z",
   "tools": [
     {
       "id": "3d",
@@ -343,7 +343,7 @@
       "id": "agenda",
       "name": "Agenda",
       "description": "Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars.",
-      "version": "1.5.0",
+      "version": "1.6.1",
       "status": "community",
       "category": "event",
       "tags": [
@@ -397,7 +397,7 @@
           "id": "animated-overview",
           "name": "Animated overview",
           "category": "Present and share",
-          "description": "Animated overview from the same programme."
+          "description": "Colour tickets, a playful heading and a gentle cascade through the complete programme."
         },
         {
           "id": "conference-day-programme-list",
@@ -415,38 +415,38 @@
           "id": "event-close",
           "name": "Event close",
           "category": "Present and share",
-          "description": "Event close using the shared event programme."
+          "description": "A quiet closing message in the design system's display type."
         },
         {
           "id": "foyer-screen",
           "name": "Foyer screen",
           "category": "Present and share",
-          "description": "Foyer screen from the same programme."
+          "description": "A high-contrast station board with prominent times and colour-coded tracks."
         },
         {
           "id": "interactive-programme",
           "name": "Interactive programme",
           "category": "Present and share",
-          "description": "Interactive programme from the same programme."
+          "description": "A calm attendee page with search, day headings, session details and calendars."
         },
         {
           "id": "intermission",
           "name": "Intermission",
           "category": "Present and share",
-          "description": "Intermission using the shared event programme."
+          "description": "A spacious break screen that makes the next session easy to find."
         },
         {
           "id": "keynote-spotlight",
           "name": "Keynote spotlight",
           "category": "Present and share",
-          "description": "Keynote spotlight from the same programme.",
+          "description": "One session at a time, with spacious type and room for a speaker image.",
           "galleryCover": true
         },
         {
           "id": "meetup-board",
           "name": "Meetup door screen",
           "category": "Meetup",
-          "description": "The same evening as a screen in the entrance."
+          "description": "An illuminated now-and-next board for a small evening event."
         },
         {
           "id": "meetup",
@@ -458,19 +458,19 @@
           "id": "multi-day",
           "name": "Two-day conference",
           "category": "Present and share",
-          "description": "Long titles, parallel tracks and an explicit overnight session."
+          "description": "A time-led attendee programme grouped by day, with search and calendar downloads."
         },
         {
           "id": "room-screen",
           "name": "Room screen",
           "category": "Present and share",
-          "description": "Room screen from the same programme."
+          "description": "Bold times, strong rules and a clear destination for each room."
         },
         {
           "id": "starting-soon",
           "name": "Starting soon",
           "category": "Present and share",
-          "description": "Starting soon using the shared event programme."
+          "description": "A colourful ticket and countdown for the next session."
         },
         {
           "id": "summit",
@@ -482,7 +482,7 @@
           "id": "wide-ribbon",
           "name": "Wide ribbon",
           "category": "Present and share",
-          "description": "Wide ribbon from the same programme."
+          "description": "A horizontal station strip with the event, session and time visible together."
         }
       ],
       "i18n": {

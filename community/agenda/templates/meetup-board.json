@@ -2,7 +2,7 @@
   "id": "meetup-board",
   "name": "Meetup door screen",
   "category": "Meetup",
-  "description": "The same evening as a screen in the entrance.",
+  "description": "An illuminated now-and-next board for a small evening event.",
   "values": {
     "title": "Riverside Front-End Meetup",
     "subtitle": "Thursday at the old print works",
@@ -79,6 +79,9 @@
         ]
       ]
     },
-    "eventId": "meetup-2026"
+    "eventId": "meetup-2026",
+    "style": "night",
+    "backdrop": "contours",
+    "motion": "calm"
   }
 }

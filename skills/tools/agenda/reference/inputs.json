@@ -3,7 +3,7 @@
     "id": "title",
     "label": "Event",
     "type": "text",
-    "default": "Candyland 2027",
+    "default": "Candyland",
     "maxLength": 90,
     "placeholder": "e.g. Northwind Summit 2026",
     "help": "Printed at the head of every layout, and used as the exported file name."
@@ -456,7 +456,7 @@
     "type": "select",
     "urlKey": "ly",
     "default": "overview",
-    "help": "Choose a screen scene, a browsable page or a printable programme. Screen scenes rotate automatically and give long titles time to read.",
+    "help": "Choose a screen scene, a browsable page or a printable programme. Screens show complete titles and page longer programmes automatically.",
     "options": [
       {
         "value": "overview",
@@ -520,44 +520,51 @@
     "options": [
       {
         "value": "editorial",
-        "label": "Editorial · tinted track cards"
+        "label": "Editorial · time-led programme"
       },
       {
         "value": "minimal",
-        "label": "Minimal · ink and rules"
+        "label": "Minimal · simple ruled rows"
       },
       {
         "value": "night",
-        "label": "Night · dark programme"
+        "label": "Night · illuminated programme"
       },
       {
         "value": "swiss",
-        "label": "Swiss"
+        "label": "Swiss · bold type and rules"
       },
       {
         "value": "broadcast",
-        "label": "Broadcast"
+        "label": "Broadcast · station board"
       },
       {
         "value": "gallery",
-        "label": "Gallery"
+        "label": "Gallery · spacious labels"
       },
       {
         "value": "festival",
-        "label": "Festival"
+        "label": "Festival · colour tickets"
       },
       {
         "value": "quiet",
-        "label": "Quiet"
+        "label": "Quiet · open typography"
       }
     ],
-    "help": "All styles keep the active design system's type and track colours. Night gives foyer screens a dark background; Minimal uses less ink on paper."
+    "help": "Choose a composition. Colours and type come from your design system. Each style keeps times, titles and rooms in a consistent reading order."
+  },
+  {
+    "id": "strictPalette",
+    "label": "Use only design system colours",
+    "help": "Keep the authored ink, paper and colour pairs. Turn off to allow blended backgrounds and tints.",
+    "type": "boolean",
+    "default": true
   },
   {
     "id": "backdrop",
     "label": "Background",
     "type": "select",
-    "default": "depth",
+    "default": "paper",
     "options": [
       {
         "value": "silk",
@@ -595,13 +602,16 @@
         "value": "image",
         "label": "Image"
       }
-    ]
+    ],
+    "showIf": {
+      "strictPalette": false
+    }
   },
   {
     "id": "motion",
     "label": "Motion",
     "type": "select",
-    "default": "broadcast",
+    "default": "calm",
     "options": [
       {
         "value": "off",
@@ -791,24 +801,32 @@
     "max": 100,
     "step": 5,
     "section": "Presentation",
-    "help": "Pixels per second at 1080p. Text holds at both ends."
+    "help": "Kept for saved links that used scrolling titles. Current programme titles wrap.",
+    "showFor": []
   },
   {
     "id": "backgroundImage",
     "label": "Background image",
     "type": "asset",
     "allowUpload": true,
-    "section": "Presentation"
+    "section": "Presentation",
+    "showIf": {
+      "strictPalette": false,
+      "backdrop": "image"
+    }
   },
   {
     "id": "backgroundIntensity",
     "label": "Background intensity",
     "type": "number",
-    "default": 0.3,
+    "default": 0.18,
     "min": 0,
     "max": 1,
     "step": 0.05,
-    "section": "Presentation"
+    "section": "Presentation",
+    "showIf": {
+      "strictPalette": false
+    }
   },
   {
     "id": "variation",
@@ -818,14 +836,10 @@
     "min": 1,
     "max": 1000,
     "step": 1,
-    "section": "Presentation"
-  },
-  {
-    "id": "strictPalette",
-    "label": "Use only design system colours",
-    "type": "boolean",
-    "default": false,
-    "section": "Presentation"
+    "section": "Presentation",
+    "showIf": {
+      "strictPalette": false
+    }
   },
   {
     "id": "clockMode",

@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "agenda",
-  "toolVersion": "1.5.0",
-  "toolVersionRange": "1.5.0",
+  "toolVersion": "1.6.1",
+  "toolVersionRange": "1.6.1",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -11,12 +11,12 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "48251a87ea9a90c54f4924324e490c1512eb1bfab9c30c43b4995f090733670d",
+      "sha256": "a508c117cd8eefc4abd002348ac99c0d18605c979a61548aa5b3bb61e6ec87ea",
       "bytes": 2513
     },
     "reference/inputs.json": {
-      "sha256": "9d992d75fe35cdd256e450bac148f554cf8f59a5b0ed2abf00ca6b5ab8dc926a",
-      "bytes": 20586
+      "sha256": "8e4b35906e243aca6c54cee5424933be546af5456e29b7554841aeba2938735a",
+      "bytes": 21042
     },
     "reference/examples.json": {
       "sha256": "b280d1ed0c6f835a722062732b15410c6b22d6371d8ca668a0fe8b28bd117103",

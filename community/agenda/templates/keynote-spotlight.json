@@ -2,7 +2,7 @@
   "id": "keynote-spotlight",
   "name": "Keynote spotlight",
   "category": "Present and share",
-  "description": "Keynote spotlight from the same programme.",
+  "description": "One session at a time, with spacious type and room for a speaker image.",
   "values": {
     "title": "Northwind Summit 2026",
     "subtitle": "Riverside Conference Centre",
@@ -175,9 +175,10 @@
         ]
       ]
     },
-    "style": "editorial",
-    "backdrop": "planes",
-    "eventId": "northwind-2026"
+    "style": "gallery",
+    "backdrop": "clear",
+    "eventId": "northwind-2026",
+    "motion": "editorial"
   },
   "galleryCover": true
 }

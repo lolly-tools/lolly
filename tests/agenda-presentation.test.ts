@@ -138,7 +138,7 @@ test('motion presets settle, stagger and leave at the loop point', () => {
 // A colourway switch recolours the programme: the accent, the first track and the
 // dark styles' background follow the chosen colourway's lead colours, read through
 // the document's own selection.
-test('a colourway switch recolours the accent, the first track and the dark background', async () => {
+test('a colourway switch retains the named lead and uses an existing inverse surface', async () => {
   const leads: Record<string, Record<string, string>> = {
     spearmint: { primary: '#033633', secondary: '#0a8a57' },
     spring: { primary: '#da1889', secondary: '#7a8a2a' },
@@ -156,14 +156,89 @@ test('a colourway switch recolours the accent, the first track and the dark back
   const r = await createRuntime(tool, host, { sessions: { columns, rows: [row] }, style: 'night' });
   const accent = () => /--ag-accent:(#[0-9a-f]{6})/i.exec(r.getHydrated())![1]!.toLowerCase();
   const paper = () => /--ag-paper:(#[0-9a-f]{6})/i.exec(r.getHydrated())![1]!.toLowerCase();
-  // Spearmint's lead is too dark to glow, so its partner is the accent, and the lead
-  // itself is the night background.
-  assert.equal(accent(), '#0a8a57');
-  assert.equal(paper(), '#033633');
-  assert.equal(doc(r).palette.tracks[0], '#0a8a57');
+  assert.equal(accent(), '#033633', 'the named lead stays the lead');
+  assert.equal(paper(), '#14181f', 'without a dark theme, Night uses the existing ink');
+  assert.equal(doc(r).palette.tracks[0], '#033633');
   await r.setTokenSelection({ colourway: 'spring' });
-  assert.equal(accent(), '#da1889', 'the Spring lead becomes the accent');
-  assert.equal(doc(r).palette.tracks[0], '#da1889', 'and the first track');
-  assert.notEqual(paper(), '#033633', 'the night background follows the colourway');
-  assert.ok(parseInt(paper().slice(1, 3), 16) > parseInt(paper().slice(3, 5), 16), 'a deep shade of the pink lead');
+  assert.equal(accent(), '#da1889');
+  assert.equal(doc(r).palette.tracks[0], '#da1889');
+  assert.equal(paper(), '#14181f', 'changing the lead does not invent a dark tint');
+});
+
+
+test('a two-colour system stays two-colour in every programme style', async () => {
+  const slots: Record<string,string> = {
+    primary:'#24364b', 'on-primary':'#f2e8cf', secondary:'#24364b',
+    surface:'#f2e8cf', text:'#24364b', muted:'#24364b', edge:'#24364b',
+  };
+  const tokens = {resolve:async (ref:string) => slots[ref.replace(/[{}]/g,'').replace('color.semantic.','')] || '', colors:async()=>[]};
+  for (const style of ['editorial','minimal','night','swiss','broadcast','gallery','festival','quiet']) {
+    const r=await createRuntime(tool,baseHost({tokens}),{style,sessions:{columns,rows:[row]},brandLogo:false});
+    const d=doc(r), allowed=new Set(['#24364b','#f2e8cf']);
+    assert.equal(d.strictPalette,true);
+    assert.equal(d.palette.accent,'#24364b');
+    assert.ok(d.palette.tracks.every((colour:string)=>allowed.has(colour)));
+    for (const colour of r.getHydrated().replace(/<script[\s\S]*?<\/script>/gi,'').match(/#[a-f0-9]{6}\b/gi) || []) assert.ok(allowed.has(colour.toLowerCase()),style+': '+colour);
+  }
+});
+
+test('Night reads an authored dark mode and Broadcast keeps the selected surface', async () => {
+  let selected = 'daytime';
+  const tokens = {
+    resolve:async (ref:string,opts:{theme?:string}={}) => {
+      const mode=opts.theme || selected, dark=mode!=='daytime';
+      const slots:Record<string,string>={primary:dark?'#edc883':'#24364b','on-primary':dark?'#24364b':'#f2e8cf',secondary:'#c76242',surface:dark?(mode==='midnight'?'#10232a':'#172a3a'):'#f2e8cf',text:dark?'#f2e8cf':'#24364b'};
+      return slots[ref.replace(/[{}]/g,'').replace('color.semantic.','')] || '';
+    },
+    themes:async()=>[{id:'daytime',name:'Daytime',group:'mood',kind:'mode'},{id:'evening',name:'Evening',group:'mood',kind:'mode'}],
+    colors:async()=>[],
+  };
+  const night=doc(await createRuntime(tool,baseHost({tokens}),{style:'night'}));
+  assert.equal(night.palette.paper,'#172a3a');
+  assert.equal(night.palette.ink,'#f2e8cf');
+  assert.equal(night.palette.accent,'#edc883');
+  assert.equal(night.palette.tracks[0],'#edc883');
+  const broadcast=doc(await createRuntime(tool,baseHost({tokens}),{style:'broadcast'}));
+  assert.equal(broadcast.palette.paper,'#f2e8cf');
+  selected='midnight';
+  const selectedNight=doc(await createRuntime(tool,baseHost({tokens}),{style:'night'}));
+  assert.equal(selectedNight.palette.paper,'#10232a','Night keeps a readable dark mode the author already selected');
+});
+
+test('type, corner and spacing tokens travel with the document without CSS injection', async () => {
+  const slots:Record<string,unknown>={
+    'font.brand':'SUSE','font.display':'Georgia','font.mono':'SUSE Mono',
+    'shape.radius':{value:0,unit:'px'},'space.base':{value:5,unit:'px'},
+    'typography.display':{fontFamily:'Georgia',fontWeight:400,lineHeight:1.2,letterSpacing:{value:1,unit:'px'},fontSize:{value:50,unit:'px'}},
+    'typography.heading':{fontFamily:'Georgia',fontWeight:400},
+  };
+  const tokens={resolve:async(ref:string)=>slots[ref.replace(/[{}]/g,'')] ?? '',colors:async()=>[]};
+  const r=await createRuntime(tool,baseHost({tokens}),{}), html=r.getHydrated();
+  assert.match(html,/--ag-display-weight:400/);
+  assert.match(html,/--ag-heading-weight:400/);
+  assert.match(html,/--ag-display-tracking:0.02em/);
+  assert.match(html,/--ag-brand-radius:0px/);
+  assert.match(html,/--ag-space:1.25/);
+  slots['font.brand']='Bad; color: red';
+  slots['font.display']='Bad; color: red';
+  slots['typography.display']={fontFamily:'Bad; color: red'};
+  slots['typography.heading']={fontFamily:'Bad; color: red'};
+  slots['shape.radius']={value:5,unit:'px; color:red'};
+  const unsafe=await createRuntime(tool,baseHost({tokens}),{});
+  assert.doesNotMatch(doc(unsafe).palette.designVars,/Bad|color:red|color: red/);
+});
+
+
+test('modern colour and typography values keep their declared meaning', async () => {
+  const slots:Record<string,unknown>={
+    'color.semantic.primary':{colorSpace:'srgb',components:[36/255,54/255,75/255]},
+    'color.semantic.surface':'#f2e8cf','color.semantic.text':'#24364b',
+    'typography.heading':{fontFamily:'Georgia',fontWeight:'medium',lineHeight:'125%',letterSpacing:{value:.02,unit:'em'},fontSize:{value:36,unit:'px'}},
+  };
+  const tokens={resolve:async(ref:string)=>slots[ref.replace(/[{}]/g,'')] ?? '',colors:async()=>[]};
+  const r=await createRuntime(tool,baseHost({tokens}),{});
+  assert.equal(doc(r).palette.accent,'#24364b');
+  assert.match(doc(r).palette.designVars,/--ag-heading-weight:500/);
+  assert.match(doc(r).palette.designVars,/--ag-heading-line:1.25/);
+  assert.match(doc(r).palette.designVars,/--ag-heading-tracking:0.02em/);
 });
