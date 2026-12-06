@@ -354,8 +354,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-4);
+  /* Home at the start, the icon controls packed at the end. Five 30px controls and
+     the Home pill fill a 256px row, so the controls sit 2px apart, as Undo, Redo
+     and History already do inside their own group. */
+  gap: 2px;
+  min-width: 0;
 }
+.sidebar-back-row > .tools-home { margin-inline-end: auto; flex: 0 1 auto; min-width: 0; }
 
 /* ─── Icon-only controls and the type scale ──────────────────────────────────
    .history-btn, .lang-fab-sm and .multi-edit-btn carry an <svg> and NOTHING

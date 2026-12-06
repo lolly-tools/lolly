@@ -31,12 +31,56 @@
     box-shadow: none;
     background: transparent;
     padding: 0;
+    /* The dialog's panel raises itself over the page. Inside the window that would put
+       the panel over the window's own resize grips. */
+    z-index: auto;
   }
 
   /* The dialog's "hide what this slot cannot use" switch speaks about one slot. The
      shelf serves whatever is open, so the switch has nothing true to say here. */
   .asset-picker-embedded .asset-picker-fitbar {
     display: none;
+  }
+
+  /* List view, for finding by name: one asset a row, a small picture, then the name
+     with its catalogue id beneath. The same cards as the grid, laid out again. */
+  .assets-shelf.is-list .asset-picker-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .assets-shelf.is-list .asset-picker-grid > .asset-picker-card {
+    contain-intrinsic-size: auto 52px;
+  }
+
+  .assets-shelf.is-list .asset-picker-card:not(.asset-picker-card-user, .asset-picker-card-actionable),
+  .assets-shelf.is-list .asset-picker-card-pick {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: var(--sp-3);
+    row-gap: 0;
+    align-items: center;
+    padding: 6px 8px;
+  }
+
+  .assets-shelf.is-list :is(.asset-picker-card, .asset-picker-card-pick) > :is(.asset-picker-thumb, .asset-picker-thumb-stub, .asset-picker-thumb-motion):first-child {
+    grid-row: 1 / span 2;
+    width: 40px;
+    height: 40px;
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+
+  .assets-shelf.is-list .asset-picker-name {
+    grid-column: 2;
+    align-self: end;
+    font-size: var(--fs-md);
+  }
+
+  .assets-shelf.is-list .asset-picker-id {
+    grid-column: 2;
+    align-self: start;
   }
 
   /* The window already says "Assets" and has the one close button. */

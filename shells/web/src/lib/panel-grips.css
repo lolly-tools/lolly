@@ -24,6 +24,21 @@
 .panel-grip--ne { top: 0; right: 0; cursor: nesw-resize; }
 .panel-grip--sw { bottom: 0; left: 0; cursor: nesw-resize; }
 
+/* The reader window and the assets shelf (lib/dock-window.ts, components/docs-window.ts).
+   Their grips sit over the window's content, which otherwise covers the sides and
+   the foot, and straddle the border: 6px outside and 4px inside, so a scrollbar
+   against the edge stays within reach. */
+:is(.docs-win, .dock-win).is-floating > .panel-grip { z-index: 3; }
+:is(.docs-win, .dock-win).is-floating > .panel-grip--n { top: -6px; }
+:is(.docs-win, .dock-win).is-floating > .panel-grip--s { bottom: -6px; }
+:is(.docs-win, .dock-win).is-floating > .panel-grip--e { right: -6px; }
+:is(.docs-win, .dock-win).is-floating > .panel-grip--w { left: -6px; }
+:is(.docs-win, .dock-win).is-floating > .panel-grip--nw { top: -6px; left: -6px; }
+:is(.docs-win, .dock-win).is-floating > .panel-grip--ne { top: -6px; right: -6px; }
+:is(.docs-win, .dock-win).is-floating > .panel-grip--sw { bottom: -6px; left: -6px; }
+:is(.docs-win, .dock-win).is-floating > .panel-grip--se { bottom: -6px; right: -6px; }
+:is(.docs-win, .dock-win).is-floating > :is(.panel-grip--nw, .panel-grip--ne, .panel-grip--sw, .panel-grip--se) { width: 20px; height: 20px; }
+
 /* Fullscreen: the panel IS the screen, so the grips would resize nothing. */
 :fullscreen > .panel-grip { display: none; }
 

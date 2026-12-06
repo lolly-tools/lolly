@@ -98,3 +98,25 @@ test('a header button opens and closes the shelf and says which', async () => {
   closeAssetsShelf();
   assert.equal(button.getAttribute('aria-pressed'), 'false');
 });
+
+test('a list view for finding by name is one press away and is remembered', () => {
+  mobile = false;
+  localStorage.removeItem('lolly:assetsShelfList');
+  assert.equal(openAssetsShelf(), true);
+  const shelf = document.querySelector<HTMLElement>('.assets-shelf')!;
+  const list = shelf.querySelector<HTMLButtonElement>('[data-docs-act="list"]')!;
+  assert.equal(list.getAttribute('aria-label'), 'List');
+  assert.equal(list.getAttribute('aria-pressed'), 'false');
+  assert.equal(shelf.classList.contains('is-list'), false);
+  list.click();
+  assert.equal(shelf.classList.contains('is-list'), true);
+  assert.equal(list.getAttribute('aria-pressed'), 'true');
+  assert.equal(localStorage.getItem('lolly:assetsShelfList'), '1');
+  // Opening the shelf again adds no second button.
+  closeAssetsShelf();
+  openAssetsShelf();
+  assert.equal(document.querySelectorAll('.assets-shelf [data-docs-act="list"]').length, 1);
+  list.click();
+  assert.equal(localStorage.getItem('lolly:assetsShelfList'), '0');
+  closeAssetsShelf();
+});

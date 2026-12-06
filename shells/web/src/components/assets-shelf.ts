@@ -21,6 +21,8 @@ import { icon } from '../lib/icons.ts';
 import { t } from '../i18n.ts';
 
 export const ASSETS_SHELF_STORAGE_KEY = 'lolly:assetsShelf';
+/** Whether the shelf lists by name, not by picture: a chrome preference, kept on this device. */
+export const ASSETS_SHELF_LIST_KEY = 'lolly:assetsShelfList';
 const MOBILE_MQ = '(max-width: 640px)';
 
 interface ShelfPickerOpts {
@@ -112,6 +114,26 @@ function mountPicker(host: HostV1, frame: DockWindow): void {
   }).catch(() => { /* the picker reports its own failures */ });
 }
 
+const listPreferred = (): boolean => {
+  try { return localStorage.getItem(ASSETS_SHELF_LIST_KEY) === '1'; } catch { return false; }
+};
+
+/** The header button that turns the tiles into rows, for people who find an asset by its name. */
+function listToggle(frame: DockWindow): HTMLButtonElement {
+  const button = frame.button('list', icon('menuLines'), t('List'));
+  const apply = (on: boolean): void => {
+    frame.el.classList.toggle('is-list', on);
+    button.setAttribute('aria-pressed', String(on));
+  };
+  button.addEventListener('click', () => {
+    const on = !frame.el.classList.contains('is-list');
+    apply(on);
+    try { localStorage.setItem(ASSETS_SHELF_LIST_KEY, on ? '1' : '0'); } catch { /* private mode */ }
+  });
+  apply(listPreferred());
+  return button;
+}
+
 /** Open the shelf, or bring it forward. False on a phone, or before the host exists. */
 export function openAssetsShelf(): boolean {
   if (assetsShelfSeams.isMobile()) return false;
@@ -128,6 +150,7 @@ export function openAssetsShelf(): boolean {
     isMobile: () => assetsShelfSeams.isMobile(),
     onClosed: () => { ending?.abort(); ending = null; changed(); },
   });
+  if (!win.tools.querySelector('[data-docs-act="list"]')) win.tools.append(listToggle(win));
   win.title.textContent = t('Assets');
   win.el.setAttribute('aria-label', t('Assets'));
   const wasOpen = win.isOpen();
