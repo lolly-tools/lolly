@@ -402,8 +402,8 @@ footer.gallery-footer .gallery-footer-views { display: none; }
   .gallery-footer-views .view-toggle-pill {
     border-radius: var(--ui-radius-pill);
   }
-  :root:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast="high"]) .gallery-footer-views .view-toggle-pill,
-  :root:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast="high"]) .gallery-footer-views:not([data-pill-ready]) .view-toggle-opt.is-active {
+  :root:not([data-theme="dark"]):not([data-theme="brand"]) .gallery-footer-views .view-toggle-pill,
+  :root:not([data-theme="dark"]):not([data-theme="brand"]) .gallery-footer-views:not([data-pill-ready]) .view-toggle-opt.is-active {
     background: linear-gradient(180deg, hsl(var(--accent) / 0.07), hsl(var(--accent) / 0.07)), var(--ui-liquid-glass-lens);
   }
   .gallery-footer-views .view-toggle-opt {
