@@ -51,6 +51,7 @@ import { behindSplitTab, onDockTabChange, revealSplitTab } from '../lib/edge-doc
 import { t } from '../i18n.ts';
 import { isTypingTarget } from '../lib/typing-target.ts';
 import { icon, type IconName } from '../lib/icons.ts';
+import { isAssetsShelfOpen, onAssetsShelfChange, toggleAssetsShelf } from '../components/assets-shelf.ts';
 import { attachShareMeter } from '../lib/url-budget-gauge.ts';
 import type { NarrationActions } from './design-ports.ts';
 import { mountRollingDigits } from '../components/rolling-digits.ts';
@@ -429,6 +430,15 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   const searchBtn = mkBtn('search', `${t('Search')} (⌘K / ⌃Space)`, icon('search'), { cls: 'dtb-search' });
   searchBtn.setAttribute('data-spotlight-open', '');
   right.appendChild(searchBtn);
+
+  // The assets shelf, beside the canvas. It folds wherever Search folds.
+  const assetsBtn = mkBtn('assets', t('Assets'), icon('photos'), { cls: 'dtb-assets' });
+  assetsBtn.dataset.assetsShelf = '';
+  const syncAssetsBtn = (): void => { assetsBtn.setAttribute('aria-pressed', String(isAssetsShelfOpen())); };
+  const stopAssetsWatch = onAssetsShelfChange(() => { if (root.isConnected) syncAssetsBtn(); else stopAssetsWatch(); });
+  assetsBtn.addEventListener('click', () => { toggleAssetsShelf(); });
+  syncAssetsBtn();
+  right.appendChild(assetsBtn);
 
   const shareBtn = mkBtn('share', t('Share'), icon('share'), { text: t('Share') });
   // The share-link meter fills this button as the link grows (lib/url-budget-gauge.ts).
@@ -873,6 +883,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     centre.hidden = folded;
     moreBtn.hidden = !folded;
     searchBtn.hidden = d === 'min' || d === 'phone';
+    assetsBtn.hidden = d === 'min' || d === 'phone';
     shareBtn.hidden = d === 'min' || d === 'phone';
     presentMenuBtn.hidden = d === 'min' || d === 'phone';
     compactUndo.hidden = d !== 'phone';
@@ -896,7 +907,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
       { label: t('Redo'), glyph: GLYPH.redo, disabled: redoBtn.disabled, run: () => opts.history.redo() },
     ];
     if (density === 'min') {
-      rows.unshift({ label: t('Search'), glyph: icon('search'), run: () => searchBtn.click() });
+      rows.unshift({ label: t('Search'), glyph: icon('search'), run: () => searchBtn.click() }, { label: t('Assets'), glyph: icon('photos'), closeOnSelect: true, run: () => assetsBtn.click() });
       if (opts.onSave) rows.unshift({ label: t('Save to Projects'), glyph: icon('folder'), closeOnSelect: true, run: () => opts.onSave?.() });
     }
     if (density === 'phone') {
@@ -977,6 +988,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     destroy() {
       opts.canvasEl.removeEventListener('lolly-session-status', syncSaveStatus);
       doc.removeEventListener('keydown', onPanelKey);
+      stopAssetsWatch();
       closeMenu();
       doc.removeEventListener('pointerdown', onDocPointer, true);
       root.removeEventListener('keydown', onRootKey);

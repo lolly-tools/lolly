@@ -56,6 +56,39 @@ export const assetsShelfSeams = {
 
 let win: DockWindow | null = null;
 let ending: AbortController | null = null;
+const watchers = new Set<() => void>();
+const changed = (): void => { for (const fn of [...watchers]) fn(); };
+
+/** Hear when the shelf opens or closes, to keep a button's pressed state true. */
+export function onAssetsShelfChange(fn: () => void): () => void {
+  watchers.add(fn);
+  return () => { watchers.delete(fn); };
+}
+
+/**
+ * A header button that opens and closes the shelf. It wears `aria-pressed` while
+ * the shelf is open, and lets go of its listener once it has left the page.
+ */
+export function createAssetsShelfButton(opts: { className: string }): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = opts.className;
+  button.dataset.assetsShelf = '';
+  button.setAttribute('aria-label', t('Assets'));
+  button.setAttribute('data-tip', t('Assets'));
+  // A registry glyph (lib/icons.ts): fixed markup, never text from a document.
+  button.innerHTML = icon('photos');
+  let seen = false;
+  const sync = (): void => {
+    if (button.isConnected) seen = true;
+    else if (seen) { off(); return; }
+    button.setAttribute('aria-pressed', String(isAssetsShelfOpen()));
+  };
+  const off = onAssetsShelfChange(sync);
+  button.addEventListener('click', () => { toggleAssetsShelf(); });
+  sync();
+  return button;
+}
 
 function mountPicker(host: HostV1, frame: DockWindow): void {
   ending?.abort();
@@ -93,13 +126,13 @@ export function openAssetsShelf(): boolean {
     closeLabel: () => t('Close'),
     defaultSize: { w: 400, h: 600 },
     isMobile: () => assetsShelfSeams.isMobile(),
-    onClosed: () => { ending?.abort(); ending = null; },
+    onClosed: () => { ending?.abort(); ending = null; changed(); },
   });
   win.title.textContent = t('Assets');
   win.el.setAttribute('aria-label', t('Assets'));
   const wasOpen = win.isOpen();
   win.reveal();
-  if (!wasOpen) mountPicker(host, win);
+  if (!wasOpen) { mountPicker(host, win); changed(); }
   return true;
 }
 

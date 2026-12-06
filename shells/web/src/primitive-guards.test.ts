@@ -942,6 +942,8 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // markup: a header button's glyph from the lib/icons.ts registry, and the resize
   // grips from lib/panel-grips.ts. No text from a document or a person reaches either.
   'lib/dock-window.ts': 2,
+  // The assets shelf's header button: one registry glyph from lib/icons.ts, fixed markup.
+  'components/assets-shelf.ts': 1,
   'components/theme-toggle.ts': 1,
   // The guide dialog's track panel, re-rendered on a tab switch. Its only
   // interpolations come from inlineMarkup(), which escape()s the manifest string
