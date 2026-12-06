@@ -533,6 +533,9 @@ html[data-perf-ui] .cat-details[data-paging] .cat-details-body {
 .cat-details-preview.is-zoomable { padding: 0; }
 .cat-details .cat-details-preview.is-zoomable[data-preview-background="light"] { background: #fff; }
 .cat-details .cat-details-preview.is-zoomable[data-preview-background="dark"] { background: #202124; }
+.cat-details-preview[data-preview-background="light"] :is(.asset-font-sample, .asset-font-glyphs button) { background: #fff; color: #202124; }
+.cat-details-preview[data-preview-background="dark"] :is(.asset-font-sample, .asset-font-glyphs button) { background: #202124; color: #fff; }
+.cat-details-preview[data-preview-background] :is(.asset-font-sample, .asset-font-glyphs button) { transition: box-shadow var(--ui-motion-feedback); }
 /* A DEFINITE height on the mobile layout, so `.cat-zoom-stage`'s `height: 100%` resolves and
    the stage becomes a fixed-size clip viewport (the media overflows it and is clipped) instead
    of growing to fit its content. A content-sized stage measures taller than the visible

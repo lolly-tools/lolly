@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import type { Page } from 'playwright';
 import { getBrowser, closeBrowser } from '../packages/node-shell/src/browsers.ts';
 import { shellSettled } from './helpers/shell-settled.ts';
+import { journeyDiagnostics } from './helpers/journey-diagnostics.ts';
 import type { SiteToolDefinition } from '../shells/web/src/lib/site-tools.ts';
 import type { LiveDocumentV1 } from '../packages/core/src/live-v1.ts';
 
@@ -34,7 +35,8 @@ test('Lolly site tools discover tools and edit the mounted document through visi
   skip: origin ? false : 'no browser origin (set LOLLY_EXPORT_TEST_URL to a local web shell)', timeout: 180_000,
 }, async () => {
   const browser = await getBrowser({ graphics: 'auto' });
-  const context = await browser.newContext({ serviceWorkers: 'block', hasTouch: true, viewport: { width: 1440, height: 1000 } });
+  const context = await browser.newContext({ serviceWorkers: 'block', hasTouch: true, reducedMotion: 'reduce', viewport: { width: 1440, height: 1000 } });
+  const diagnose = journeyDiagnostics(context, 'webmcp');
   try {
     await context.addInitScript(() => {
       const tools = new Map<string, SiteToolDefinition>(); (window as ToolWindow).siteTestTools = tools;
@@ -119,8 +121,13 @@ test('Lolly site tools discover tools and edit the mounted document through visi
     const provenance = await inspector.locator('.cat-details-provenance').boundingBox(), sharing = await inspector.locator('.cat-details-actions').boundingBox();
     const checks = await inspector.locator('[data-inspector-section="checks"]').boundingBox();
     assert.ok(provenance && sharing && checks && provenance.y < checks.y && sharing.y < checks.y);
-    const theme = inspector.locator('.cat-inspect-theme'), initialTheme = await theme.getAttribute('data-theme');
-    await theme.click(); assert.notEqual(await theme.getAttribute('data-theme'), initialTheme);
+    const previewBackground = inspector.locator('.cat-preview-background');
+    const previewArea = inspector.locator('.cat-details-preview');
+    const initialBackground = await previewArea.getAttribute('data-preview-background');
+    const initialTheme = await page.locator('html').getAttribute('data-theme');
+    await previewBackground.click();
+    assert.notEqual(await previewArea.getAttribute('data-preview-background'), initialBackground);
+    assert.equal(await page.locator('html').getAttribute('data-theme'), initialTheme, 'preview inspection keeps the app theme');
     await inspector.getByRole('button', { name: 'Claim authorship', exact: true }).click();
     await page.locator('.modal-input').fill('Ada Example');
     await page.getByRole('button', { name: 'Save declaration', exact: true }).click();
@@ -132,8 +139,12 @@ test('Lolly site tools discover tools and edit the mounted document through visi
     assert.equal(uploaded.items.length, 1);
     const metadata = await call<{ authorDeclaration: { name: string }; aiDisclosure: { kind: string; declaredByUser: boolean } }>(page, 'lolly_describe_asset', { scope: 'uploads', id: uploaded.items[0]!.id });
     assert.equal(metadata.authorDeclaration.name, 'Ada Example'); assert.deepEqual(metadata.aiDisclosure, { kind: 'partial', declaredByUser: true });
-    await page.goto(`${origin}/#/a?asset=${encodeURIComponent(uploaded.items[0]!.id)}`);
+    assert.ok(page.url().includes(`asset=${encodeURIComponent(uploaded.items[0]!.id)}`));
+    await page.reload();
     await page.waitForFunction(() => (window as ToolWindow).siteTestTools?.has('lolly_describe_asset'));
+    await inspector.waitFor();
+    const reopenedCredentials = inspector.locator('[data-inspector-section="credentials"]');
+    if (await reopenedCredentials.getAttribute('open') === null) await reopenedCredentials.locator(':scope > summary').click();
     await inspector.locator('[data-act="origin-partial"][aria-pressed="true"]').waitFor();
     const reopened = await call<typeof metadata>(page, 'lolly_describe_asset', { scope: 'uploads', id: uploaded.items[0]!.id });
     assert.equal(reopened.authorDeclaration.name, 'Ada Example'); assert.deepEqual(reopened.aiDisclosure, { kind: 'partial', declaredByUser: true });
@@ -145,7 +156,14 @@ test('Lolly site tools discover tools and edit the mounted document through visi
     await page.goto(`${origin}/#/a?asset=${encodeURIComponent(fonts.items[0]!.id)}`);
     await page.locator('dialog.cat-details .asset-format-viewer').waitFor();
     assert.equal(await page.locator('dialog.cat-details .cat-edit-toolbar').isVisible(), true);
-    assert.equal(await page.locator('dialog.cat-details .cat-inspect-theme').isVisible(), true);
+    assert.equal(await page.locator('dialog.cat-details .cat-preview-background').isVisible(), true);
+    const fontSample = page.locator('.asset-font-sample');
+    await fontSample.waitFor();
+    const fontGround = await fontSample.evaluate(el => getComputedStyle(el).backgroundColor);
+    const fontTheme = await page.locator('html').getAttribute('data-theme');
+    await inspector.locator('.cat-preview-background').click();
+    assert.notEqual(await fontSample.evaluate(el => getComputedStyle(el).backgroundColor), fontGround);
+    assert.equal(await page.locator('html').getAttribute('data-theme'), fontTheme);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${origin}/#/a?asset=${encodeURIComponent(uploaded.items[0]!.id)}`);
     await page.locator('dialog.cat-details .cat-edit-heading').click();
@@ -162,5 +180,6 @@ test('Lolly site tools discover tools and edit the mounted document through visi
       await unenhanced.locator('#tool-canvas').waitFor();
       assert.equal(requests.some(url => url.includes('site-tools-discovery')), false);
     } finally { await plain.close(); }
-  } finally { await context.close(); await closeBrowser(); }
+  } catch (error) { await diagnose(error); throw error; }
+  finally { await context.close(); await closeBrowser(); }
 });

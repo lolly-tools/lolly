@@ -147,8 +147,9 @@ export function wireControls(dt: DetailsCtx): void {
     preview.append(bar);
   }
   const hud = bar.querySelector<HTMLElement>('.cat-zoom-hud');
-  if (!preview.querySelector('.cat-zoom-stage')) return;
-  const toggle = createPreviewBackgroundToggle(preview);
+  const fontPreview = dt.ref.type === 'font';
+  if (!fontPreview && !preview.querySelector('.cat-zoom-stage')) return;
+  const toggle = createPreviewBackgroundToggle(preview, { checkerboard: !fontPreview });
   if (hud) {
     const sep = document.createElement('span');
     sep.className = 'cat-zoom-sep';
