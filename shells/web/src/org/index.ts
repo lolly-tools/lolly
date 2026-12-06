@@ -366,6 +366,12 @@ let unregisterTeamOpenCollab: (() => void) | null = null;
  *  lib/account-slot.ts seam): a member's chip, or Sign in for a visitor on an open
  *  workspace. Null on a dormant shell, which shows no chip at all. */
 let unregisterAccountChip: (() => void) | null = null;
+let unregisterWorkspaceSocial: (() => void) | null = null;
+function stopWorkspaceSocial(): void {
+  const stop = unregisterWorkspaceSocial;
+  unregisterWorkspaceSocial = null;
+  stop?.();
+}
 /** Unregister for the input-policy tool-mount hook (applyOrgToolPolicies), so a
  *  re-init replaces rather than stacks it. Null on a dormant instance: the hook is
  *  registered only on the member branch, so an ungoverned shell's mount path never
@@ -549,6 +555,9 @@ export function mountOrgAccount(into: HTMLElement): boolean {
   import('./linked-signins.ts')
     .then((m) => m.mountLinkedSignIns(into))
     .catch(() => { /* additive; the rest of the profile view stands without it */ });
+  import('./account-agents-settings.ts')
+    .then((m) => m.mountAccountAgentsSettings(into))
+    .catch(() => { /* additive; account agents are optional */ });
   return true;
 }
 
@@ -599,6 +608,8 @@ export async function signOutOfInstance(): Promise<boolean> {
 /** What a sign-out forgets on this device (see signOutOfInstance), once the instance has
  *  ended the session: the team-document origins first (plan 75 G17), then the member. */
 async function forgetMemberHere(): Promise<void> {
+  unregisterWorkspaceSocial?.();
+  unregisterWorkspaceSocial = null;
   await forgetTeamOrigins();
   try { localStorage.removeItem(orgConfigKey()); } catch { /* storage unavailable - the copy expires on its TTL */ }
   try { localStorage.setItem(signedOutKey(), '1'); } catch { /* storage unavailable - the gate's plain link */ }
@@ -1053,6 +1064,8 @@ function renderGate(auth: AuthConfig, instanceName?: string): boolean {
 function showAccountChip(auth: AuthConfig, owner: Session | null, principal: string | undefined): void {
   unregisterAccountChip?.();
   unregisterAccountChip = null;
+  unregisterWorkspaceSocial?.();
+  unregisterWorkspaceSocial = null;
   // A visitor's chip is only Sign in: with no way in there is nothing to show.
   if (!owner && !auth.loginPath) return;
   void import('./account-chip.ts').then((m) => {
@@ -1186,6 +1199,8 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
   setAccountAgentAvailability(false, null);
   unregisterAccountChip?.();
   unregisterAccountChip = null;
+  unregisterWorkspaceSocial?.();
+  unregisterWorkspaceSocial = null;
   try {
     session = await fetchSession();
     // The instance `auth` came from (`askedOf`) is no longer the one in use: catalog
@@ -1496,6 +1511,24 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
       }
       // Who is signed in, in the header: the account chip and its menu (plan 75 G5).
       showAccountChip(auth, memberSession, principal);
+      stopWorkspaceSocial();
+      if (principal && memberSession?.kind === 'member') {
+        const displayName = cleanText(memberSession.user.name) || cleanText(memberSession.user.email) || 'Member';
+        const livePresence = orgConfigState?.can?.['collab.join'] === true || orgConfigState?.can?.['workspace.presence'] === true;
+        void import('./workspace-social-bridge.ts').then((m) => {
+          if (session !== memberSession || authState !== auth) return;
+          stopWorkspaceSocial();
+          unregisterWorkspaceSocial = m.startOrgWorkspaceSocial({
+            principal,
+            userName: displayName,
+            workspaceName,
+            livePresence,
+            onInboxBadge: (unread) => {
+              if (orgConfigState) orgConfigState.inboxUnread = unread;
+            },
+          });
+        }).catch(() => { /* additive; workspace social is optional */ });
+      }
     } else if (!session) {
       // A visitor on a workspace that lets them in without signing in: the chip is Sign in.
       showAccountChip(auth, null, undefined);
@@ -1587,6 +1620,8 @@ export function _resetOrgForTests(): void {
   unregisterTeamOpenCollab = null;
   unregisterAccountChip?.();
   unregisterAccountChip = null;
+  unregisterWorkspaceSocial?.();
+  unregisterWorkspaceSocial = null;
   unregisterToolMount?.();
   unregisterToolMount = null;
   clearOrgDeliveryTargets();

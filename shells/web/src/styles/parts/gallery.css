@@ -372,20 +372,35 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 8px;
     padding-top: .45rem;
-    padding-left: calc(.5rem + var(--safe-left));
-    padding-right: calc(.5rem + var(--safe-right));
+    padding-left: calc(.65rem + var(--safe-left));
+    padding-right: calc(.65rem + var(--safe-right));
     padding-bottom: max(.45rem, calc(.45rem + var(--safe-bottom) - var(--vv-bottom, 0px)));
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    pointer-events: none;
+  }
+  .gallery-footer > * {
+    pointer-events: auto;
   }
 
   footer.gallery-footer .gallery-footer-views {
     display: flex;
     flex: 1 1 0;
     min-width: 0;
-    padding: 3px;
+    padding: 4px;
     gap: 2px;
     min-height: max(48px, var(--chrome-h));
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-liquid-glass-bg);
+    -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+    backdrop-filter: var(--ui-liquid-glass-blur);
+    box-shadow: var(--ui-effect-liquid-glass);
+  }
+  .gallery-footer-views .view-toggle-pill {
+    border-radius: var(--ui-radius-pill);
   }
   .gallery-footer-views .view-toggle-opt {
     flex: 1 1 0;
@@ -397,6 +412,7 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     justify-content: center;
     gap: 2px;
     padding: 4px 2px;
+    border-radius: var(--ui-radius-pill);
     text-align: center;
   }
   .gallery-footer-views .view-toggle-ic {
@@ -428,9 +444,11 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     height: 100%;
     min-width: 0;
     padding: 0;
-    border-radius: var(--ui-radius-panel);
-    background: color-mix(in oklab, var(--ui-color-surface-muted) 65%, transparent);
-    box-shadow: inset 0 0 4px -.5px var(--ui-color-border-default), var(--shadow-2);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-liquid-glass-bg);
+    -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+    backdrop-filter: var(--ui-liquid-glass-blur);
+    box-shadow: var(--ui-effect-liquid-glass);
     color: transparent;
     caret-color: transparent;
     cursor: pointer;
@@ -449,7 +467,7 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     transition: left var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), color var(--dur-1);
   }
 
-  /* Expanded search: field fills the row; the 4 browse tabs compact to icons beside it. */
+  /* Expanded search: field fills the row; the 4 browse tabs compact to icons beside the field. */
   .gallery-footer.is-search-open .gallery-footer-views,
   .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-footer-views {
     flex: 0 0 auto;
@@ -474,8 +492,10 @@ footer.gallery-footer .gallery-footer-views { display: none; }
   .gallery-footer.is-search-open .gallery-search,
   .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-search {
     padding: 8px 34px;
-    background: hsl(var(--background));
-    box-shadow: var(--ui-effect-inset);
+    background: var(--ui-liquid-glass-lens);
+    -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+    backdrop-filter: var(--ui-liquid-glass-blur);
+    box-shadow: var(--ui-effect-liquid-glass);
     color: hsl(var(--foreground));
     caret-color: auto;
     cursor: text;
@@ -501,10 +521,12 @@ footer.gallery-footer .gallery-footer-views { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gallery-footer .gallery-search-wrap,
-  .gallery-footer .gallery-search-icon { transition: none; }
+  .gallery-footer .gallery-search-icon,
+  .gtile-cap .tool-card-icon:not(.tool-card-icon--fallback) { transition: none; }
 }
 html[data-a11y-motion="reduce"] .gallery-footer .gallery-search-wrap,
-html[data-a11y-motion="reduce"] .gallery-footer .gallery-search-icon { transition: none; }
+html[data-a11y-motion="reduce"] .gallery-footer .gallery-search-icon,
+html[data-a11y-motion="reduce"] .gtile-cap .tool-card-icon:not(.tool-card-icon--fallback) { transition: none; }
 
 /* Empty state: every tool category is hidden (or there are none). */
 .gallery-empty {
@@ -1619,7 +1641,24 @@ html[data-a11y-previews="hidden"] .tool-masonry:is([data-browse-layout="card"],[
   gap: var(--sp-4);
 }
 .gtile-cap .tool-card-icon { flex: none; line-height: 0; }
-.gtile-cap .tool-card-icon svg { width: 24px; height: 24px; }
+.gtile-cap .tool-card-icon:not(.tool-card-icon--fallback) {
+  display: inline-grid;
+  place-items: center;
+  width: calc(38px * var(--a11y-fs));
+  height: calc(38px * var(--a11y-fs));
+  border-radius: calc(var(--radius) * 0.85);
+  background: var(--ui-liquid-glass-icon-bg);
+  -webkit-backdrop-filter: var(--ui-liquid-glass-icon-blur);
+  backdrop-filter: var(--ui-liquid-glass-icon-blur);
+  box-shadow: var(--ui-effect-liquid-glass-icon);
+  transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+.gtile-cap .tool-card-icon svg {
+  width: calc(21px * var(--a11y-fs));
+  height: calc(21px * var(--a11y-fs));
+  stroke-width: 1.45;
+  opacity: 0.88;
+}
 .gtile-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .gtile-name { text-decoration: none; }
 /* The whole text body is the click target (stretched ::after); hovering it
@@ -1970,13 +2009,21 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   padding: var(--sp-4);
 }
 .gtile--utility .tool-card-icon { place-self: center; }
-/* The icon scales with the tile (the tile is its own size container), from 28px on
-   the smallest step to 48px. */
-.gtile--utility .tool-card-icon svg {
-  width: clamp(28px, 22cqi, 48px);
-  height: clamp(28px, 22cqi, 48px);
-  opacity: 0.6;
+.gtile--utility .tool-card-icon:not(.tool-card-icon--fallback) {
+  width: auto;
+  height: auto;
+  padding: clamp(10px, 6cqi, 14px);
+  border-radius: clamp(14px, 8cqi, 20px);
 }
+/* The icon scales with the tile (the tile is its own size container), from 28px on
+   the smallest step to 44px inside its Liquid Glass squircle plate. */
+.gtile--utility .tool-card-icon svg {
+  width: clamp(28px, 20cqi, 44px);
+  height: clamp(28px, 20cqi, 44px);
+  stroke-width: 1.45;
+  opacity: 0.88;
+}
+.gtile--utility:hover .tool-card-icon:not(.tool-card-icon--fallback) { transform: translateY(-1px); }
 .gtile--utility:hover .tool-card-icon svg { opacity: 1; }
 .gtile--utility .gtile-meta { align-items: center; max-width: 100%; }
 .gtile--utility .gtile-name {

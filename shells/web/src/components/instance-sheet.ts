@@ -35,10 +35,11 @@ import { isTauriShell } from '../lib/instance-choice.ts';
 import { getInstanceBase, initInstanceBase, setInstanceBase, setInstanceCatalogKeyId, instanceFetch, suspendedInstanceBase } from '../lib/instance.ts';
 import type { CompanionHost } from '../lib/design-system/companions.ts';
 import { askInstanceKeyId, shortKeyId } from '../catalog/instance-key.ts';
-import { validateInstanceUrl, probeConnection, isAccountInstance, workspaceAppUrl, type ProbeOutcome, type ProbedInstance, type UrlProblem } from '../lib/instance-probe.ts';
+import { extractWorkspaceInviteInput, probeConnection, isAccountInstance, workspaceAppUrl, type ProbeOutcome, type ProbedInstance, type UrlProblem } from '../lib/instance-probe.ts';
 import { wireDeviceCodeSignIn } from '../org/device-sign-in.ts';
 import { jsonBody, safeFetch } from '../lib/instance-json.ts';
-import { importBackup, MAX_RESTORE_TOTAL_BYTES } from '../data-transfer.ts';
+import { exportBackup, importBackup, MAX_RESTORE_TOTAL_BYTES } from '../data-transfer.ts';
+import { getHostRef } from '../lib/host-ref.ts';
 import { backupImportLine } from '../lib/backup-summary.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 
@@ -94,8 +95,8 @@ function probeErrorMessage(outcome: Extract<ProbeOutcome, { ok: false }>): strin
 
 type Step =
   | { kind: 'choose' }
-  | { kind: 'connect'; url: string; error?: string; probing: boolean; probed?: ProbedInstance; keyId?: string }
-  | { kind: 'account'; name: string }
+  | { kind: 'connect'; url: string; error?: string; probing: boolean; probed?: ProbedInstance; keyId?: string; resumeTarget?: string; exportNote?: string; exporting?: boolean }
+  | { kind: 'account'; name: string; resumeTarget?: string }
   | { kind: 'import'; url: string; busy: boolean; error?: string; summary?: string };
 
 /**
@@ -206,13 +207,20 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
         ? `${card}${s.probed.toolCount === null ? '' : `<p class="instance-probe instance-probe--ok">${t('✓ Found {n} tools at {base}.', { n: s.probed.toolCount, base: s.probed.base })}</p>`}`
         : '';
       const err = s.error ? `<p class="instance-probe instance-probe--err">${escape(s.error)}</p>` : '';
+      const exportNote = s.exportNote ? `<p class="instance-summary">${escape(s.exportNote)}</p>` : '';
+      const exportRow = !isTauriShell()
+        ? `<div class="instance-export-helper">
+            <button type="button" class="btn btn--sm btn--ghost" data-act="connect-export-local"${s.exporting ? ' disabled' : ''}>${icon('download', { size: 16 })} ${s.exporting ? t('Exporting…') : t('Export local sessions to bring along')}</button>
+            ${exportNote}
+          </div>`
+        : '';
       return `
         <h2 class="modal-title">${t('Connect to a Lolly instance')}</h2>
-        <p class="modal-msg">${isTauriShell() ? t('Enter the web address of the Lolly deployment to use.') : t('Enter your workspace address. It opens in this browser so you can sign in and use its brand and shared sessions.')}</p>
+        <p class="modal-msg">${isTauriShell() ? t('Enter a workspace domain, address, or invite link.') : t('Paste a workspace domain, URL, or invite link. The browser opens that workspace so you can sign in and continue.')}</p>
         <div class="instance-field-row">
-          <input type="url" class="field-input field-input--mono" id="instance-url" placeholder="https://your-instance.example.com" value="${escape(s.url)}" inputmode="url" autocomplete="off" spellcheck="false">
+          <input type="text" class="field-input field-input--mono" id="instance-url" placeholder="lolly.ing or https://lolly.ing/l/join/…" value="${escape(s.url)}" inputmode="url" autocomplete="off" spellcheck="false">
         </div>
-        ${err}${probe}
+        ${err}${probe}${exportRow}
         <p class="note note--warning">${t('Tools from a connected instance run with the same trust as bundled ones - connect only to instances you trust.')}</p>
         <div class="modal-actions">
           <button type="button" class="btn" data-act="connect-back">${startAtConnect ? t('Cancel') : t('Back')}</button>
@@ -292,18 +300,32 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
       if (act === 'choose-connect') { step = { kind: 'connect', url: '', probing: false }; repaint('#instance-url'); return; }
       if (act === 'connect-back') { if (startAtConnect) { modal.close(); return; } step = { kind: 'choose' }; repaint(); return; }
 
+      if (act === 'connect-export-local') {
+        if (step.kind !== 'connect' || step.exporting) return;
+        const currentUrl = modal.el.querySelector<HTMLInputElement>('#instance-url')?.value ?? step.url;
+        step = { ...step, url: currentUrl, exporting: true, exportNote: undefined, error: undefined };
+        repaint();
+        void exportLocalBackup(own, host).then((note) => {
+          if (step.kind === 'connect') { step = { ...step, exporting: false, exportNote: note }; repaint(); }
+        }, (err: unknown) => {
+          if (step.kind === 'connect') { step = { ...step, exporting: false, error: err instanceof Error ? err.message : String(err) }; repaint(); }
+        });
+        return;
+      }
+
       if (act === 'connect-probe') {
         if (step.kind !== 'connect') return;
         const raw = modal.el.querySelector<HTMLInputElement>('#instance-url')?.value ?? '';
-        const valid = validateInstanceUrl(raw);
+        const valid = extractWorkspaceInviteInput(raw);
         if (!valid.ok) { step = { ...step, url: raw, error: urlProblemText(valid.reason), probed: undefined }; repaint('#instance-url'); return; }
+        const resumeTarget = valid.resumePathOrHash || location.hash;
         if (!isTauriShell()) {
           // Navigation works even when CSP or CORS prevents discovery from this origin.
           flushAddressWrites(); // the workspace opens on the latest address
-          location.assign(workspaceAppUrl(valid.base, location.hash));
+          location.assign(workspaceAppUrl(valid.base, resumeTarget));
           return;
         }
-        step = { ...step, url: raw, error: undefined, probing: true, probed: undefined };
+        step = { ...step, url: raw, error: undefined, probing: true, probed: undefined, resumeTarget: valid.resumePathOrHash };
         repaint();
         void (async () => {
           try {
@@ -328,6 +350,7 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
         if (step.kind !== 'connect' || !step.probed || step.probing) return;
         const { base, manifest } = step.probed;
         const acceptedKeyId = step.keyId ?? '';
+        const resumeTarget = step.resumeTarget || location.hash;
         step = { ...step, probing: true, error: undefined };
         repaint();
         void (async () => {
@@ -335,7 +358,7 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
             if (isAccountInstance(manifest) && !isTauriShell()) {
               // Login cookies, private catalog reads and sockets belong to this origin.
               flushAddressWrites(); // the workspace opens on the latest address
-              location.assign(workspaceAppUrl(base, location.hash));
+              location.assign(workspaceAppUrl(base, resumeTarget));
               return;
             }
             // Finish the persisted read before writing the choice or a new session.
@@ -352,11 +375,12 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
             if (isAccountInstance(manifest) && manifest.found) {
               const session = await jsonBody<{ kind?: string }>(await safeFetch('/api/auth/session', undefined, 6000));
               if (!modal.el.isConnected) return;
-              if (session?.kind === 'member') { await useServerBrand(); modal.close(); return; }
-              step = { kind: 'account', name: manifest.name };
+              const applyResume = (): void => { if (resumeTarget.startsWith('#/')) location.hash = resumeTarget; };
+              if (session?.kind === 'member') { await useServerBrand(); applyResume(); modal.close(); return; }
+              step = { kind: 'account', name: manifest.name, ...(resumeTarget ? { resumeTarget } : {}) };
               repaint();
               const slot = modal.el.querySelector<HTMLElement>('[data-instance-sign-in]')!;
-              stopSignIn = wireDeviceCodeSignIn(slot, async () => { await useServerBrand(); modal.close(); });
+              stopSignIn = wireDeviceCodeSignIn(slot, async () => { await useServerBrand(); applyResume(); modal.close(); });
               return;
             }
             await useServerBrand();
@@ -407,6 +431,35 @@ export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'co
       void file.arrayBuffer().then(runImport);
     });
   });
+}
+
+/** Export local sessions and profile as a backup zip before leaving for a workspace origin. */
+async function exportLocalBackup(own: Partial<CompanionHost>, host: Pick<HostV1, 'log'>): Promise<string> {
+  type ExportHost = Parameters<typeof exportBackup>[0]['host'];
+  const full = own as Partial<HostV1> & { assets?: ExportHost['assets']; state?: ExportHost['state'] };
+  if (!full.profile || !full.state || !full.assets) {
+    return tRaw('Open Settings to export a backup from this browser.');
+  }
+  const profileApi = full.profile;
+  const { blob, filename, summary } = await exportBackup({
+    host: {
+      profile: { get: async () => ({ ...(await profileApi.get()) }), set: async () => undefined },
+      state: full.state,
+      assets: full.assets,
+      log: (level, message, meta) => {
+        if (level === 'warn' || level === 'error' || level === 'info' || level === 'debug') {
+          host.log(level, message, meta && typeof meta === 'object' ? meta : undefined);
+        }
+      },
+    },
+    storage: localStorage,
+  });
+  const downloader = full.export?.download ?? getHostRef()?.export?.download;
+  if (!downloader) {
+    return tRaw('Open Settings to export a backup from this browser.');
+  }
+  await downloader(blob, filename);
+  return tRaw('Saved {file} ({n} sessions). Import that zip after signing in.', { file: filename, n: summary.sessions });
 }
 
 /** A refused address, in the reader's language. lib/instance.ts throws English

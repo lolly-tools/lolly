@@ -910,4 +910,62 @@ html[data-ui-depth="flat"] {
   --shadow-rail: var(--edge);
   --shadow-sidebar: var(--edge);
   --bevel: 0 0 #0000;
+  --ui-liquid-glass-bg: hsl(var(--card));
+  --ui-liquid-glass-lens: hsl(var(--muted));
+  --ui-liquid-glass-icon-bg: hsl(var(--muted));
+  --ui-liquid-glass-blur: none;
+  --ui-liquid-glass-icon-blur: none;
+  --ui-effect-liquid-glass: var(--edge);
+  --ui-effect-liquid-glass-lens: var(--edge);
+  --ui-effect-liquid-glass-icon: var(--edge);
+}
+
+/* ── Liquid Glass material tokens (1.2.5 mobile view tabs & main view icons) ──
+   Refractive, high-saturation translucent capsules and squircle icon plates
+   aligned with iOS Liquid Glass, stepping down cleanly under Reduce
+   Transparency, High Contrast, and Flat depth. */
+:root,
+[data-theme="light"] {
+  --ui-liquid-glass-bg: linear-gradient(180deg, hsl(0 0% 100% / 0.72) 0%, hsl(var(--muted) / 0.58) 100%);
+  --ui-liquid-glass-lens: linear-gradient(180deg, hsl(0 0% 100% / 0.94) 0%, hsl(0 0% 100% / 0.80) 100%);
+  --ui-liquid-glass-icon-bg: linear-gradient(155deg, hsl(0 0% 100% / 0.84) 0%, hsl(var(--primary) / 0.09) 100%);
+  --ui-liquid-glass-blur: blur(20px) saturate(1.85);
+  --ui-liquid-glass-icon-blur: blur(14px) saturate(1.65);
+  --ui-effect-liquid-glass: inset 0 1px 0.5px hsl(0 0% 100% / 0.80), inset 0 -1px 1px hsl(var(--foreground) / 0.06), 0 0 0 0.5px hsl(var(--foreground) / 0.09), 0 8px 24px -4px hsl(0 0% 0% / 0.12);
+  --ui-effect-liquid-glass-lens: inset 0 1px 0.5px hsl(0 0% 100% / 0.95), 0 0 0 0.5px hsl(var(--foreground) / 0.07), 0 2px 8px hsl(0 0% 0% / 0.09);
+  --ui-effect-liquid-glass-icon: inset 0 1px 0.5px hsl(0 0% 100% / 0.84), inset 0 -1px 1px hsl(var(--foreground) / 0.05), 0 0 0 0.5px hsl(var(--foreground) / 0.08), 0 3px 10px -2px hsl(0 0% 0% / 0.08);
+}
+
+[data-theme="dark"],
+[data-theme="brand"] {
+  --ui-liquid-glass-bg: linear-gradient(180deg, hsl(0 0% 100% / 0.14) 0%, hsl(var(--card) / 0.62) 100%);
+  --ui-liquid-glass-lens: linear-gradient(180deg, hsl(0 0% 100% / 0.22) 0%, hsl(0 0% 100% / 0.11) 100%);
+  --ui-liquid-glass-icon-bg: linear-gradient(155deg, hsl(0 0% 100% / 0.15) 0%, hsl(var(--primary) / 0.14) 100%);
+  --ui-effect-liquid-glass: inset 0 1px 0.5px hsl(0 0% 100% / 0.26), inset 0 -1px 1px hsl(0 0% 0% / 0.36), 0 0 0 0.5px hsl(0 0% 100% / 0.12), 0 10px 28px -4px hsl(0 0% 0% / 0.44);
+  --ui-effect-liquid-glass-lens: inset 0 1px 0.5px hsl(0 0% 100% / 0.34), 0 0 0 0.5px hsl(0 0% 100% / 0.14), 0 3px 10px hsl(0 0% 0% / 0.36);
+  --ui-effect-liquid-glass-icon: inset 0 1px 0.5px hsl(0 0% 100% / 0.24), inset 0 -1px 1px hsl(0 0% 0% / 0.32), 0 0 0 0.5px hsl(0 0% 100% / 0.10), 0 4px 12px -2px hsl(0 0% 0% / 0.32);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"],
+  [data-theme="brand"] {
+    --ui-liquid-glass-bg: hsl(var(--card));
+    --ui-liquid-glass-lens: hsl(var(--background));
+    --ui-liquid-glass-icon-bg: hsl(var(--muted));
+    --ui-liquid-glass-blur: none;
+    --ui-liquid-glass-icon-blur: none;
+  }
+}
+
+html[data-a11y-contrast="high"] {
+  --ui-liquid-glass-bg: hsl(var(--card));
+  --ui-liquid-glass-lens: hsl(var(--accent));
+  --ui-liquid-glass-icon-bg: hsl(var(--muted));
+  --ui-liquid-glass-blur: none;
+  --ui-liquid-glass-icon-blur: none;
+  --ui-effect-liquid-glass: var(--edge);
+  --ui-effect-liquid-glass-lens: var(--edge-strong);
+  --ui-effect-liquid-glass-icon: var(--edge);
 }

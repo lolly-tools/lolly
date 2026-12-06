@@ -97,6 +97,12 @@ export function mountViewTopbar(viewEl: HTMLElement, host: HostV1, opts: MountVi
   // at mount so it wires within ~ms (a fab click in that sliver just no-ops once). This is
   // the ONLY boot importer of lang-menu; the lazy views keep their own static import.
   void import('./lang-menu.ts').then((m) => m.attachLangMenu(viewEl.querySelector<HTMLElement>('.lang-fab'), host));
+  const topRight = viewEl.querySelector<HTMLElement>('.gallery-topright');
+  if (topRight) {
+    void import('./workspace-pill.ts').then((m) => {
+      if (topRight.isConnected) m.mountWorkspacePill(topRight, host, { beforeSelector: '.lang-fab' });
+    }).catch(() => {});
+  }
 
   // Off-first-paint avatar swap-in (gallery's pattern) - resolved OFF the first-paint path:
   // the headshot is a blob fetch + createObjectURL (and the stored object URL goes stale

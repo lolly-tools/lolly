@@ -30,8 +30,14 @@ export const wireHomeFab = (start: StartCtx): void => {
   mountHomeFab(viewEl);
   // Light/dark/brand beside the escape - the studio is where you're shaping the
   // brand, so flipping the theme to check it in place belongs right here.
-  mountThemeFab(viewEl.querySelector('.gallery-topright'), host);
-  mountProfileFab(viewEl.querySelector('.gallery-topright'), host);
+  const topRight = viewEl.querySelector<HTMLElement>('.gallery-topright');
+  mountThemeFab(topRight, host);
+  mountProfileFab(topRight, host);
+  if (topRight) {
+    void import('../../components/workspace-pill.ts').then((m) => {
+      if (topRight.isConnected) m.mountWorkspacePill(topRight, host, { beforeSelector: '.lang-fab' });
+    }).catch(() => {});
+  }
 };
 export function renderShell(start: StartCtx): void {
   const { ROOM_LABELS, backPill, homeFab, viewEl } = start;

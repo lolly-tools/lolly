@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { backPillHtml } from '../components/back-pill.ts';
 import { langFabHtml } from '../components/lang-menu.ts';
+import { mountWorkspacePill } from '../components/workspace-pill.ts';
 import { icon } from '../lib/icons.ts';
 import { escapeHtml as esc } from '../lib/util/escape.ts';
 import { t } from '../i18n.ts';
@@ -39,21 +41,21 @@ export function batchChrome(state: { format: string; unit: string; dpi: number }
       <button type="button" class="btn btn--primary btn--labelled" id="pro-render">${t('Render all')}</button>
     </div>
     <div class="pro-table-tools" aria-label="${t('Batch actions')}">
-      <button type="button" class="btn btn--labelled" data-toolbar-add>${icon('plus')} ${t('Add row')}</button>
-      <button type="button" class="btn btn--labelled" data-import-csv>${icon('upload')} ${t('Import CSV')}</button>
-      <button type="button" class="btn btn--labelled" id="pro-import-bom">${icon('upload')} ${t('Import BOM')}</button>
-      <button type="button" class="btn btn--labelled" id="pro-connect-source" aria-expanded="false" aria-controls="pro-source-host">${icon('upload')} ${t('Connect source')}</button>
-      <button type="button" class="btn btn--labelled" data-export-csv>${t('Export CSV')}</button>
-      <button type="button" class="btn btn--labelled" id="pro-tosheet">${t('Print sheet')}</button>
-      <span class="pro-tools-spacer"></span>
       <div class="pro-lens-bar" role="group" aria-label="${t('Batch view')}">
         <button type="button" class="btn btn--ghost btn--sm" data-pro-lens="sheet" aria-pressed="true">${t('Sheet')}</button>
         <button type="button" class="btn btn--ghost btn--sm" data-pro-lens="matrix" aria-pressed="false">${t('Matrix')}</button>
         <button type="button" class="btn btn--ghost btn--sm" data-pro-lens="exceptions" aria-pressed="false">${t('Exceptions')}</button>
         <button type="button" class="btn btn--ghost btn--sm" data-pro-lens="calendar" aria-pressed="false">${t('Calendar')}</button>
       </div>
-      <button type="button" class="btn btn--ghost" id="pro-common-inputs">${t('Shared inputs')}</button>
-      <button type="button" class="btn btn--ghost" id="pro-event-kit">${t('Event kit')}</button>
+      <button type="button" class="btn btn--sm btn--labelled" data-toolbar-add>${icon('plus')} ${t('Add row')}</button>
+      <button type="button" class="btn btn--sm btn--ghost" data-import-csv>${t('Import CSV')}</button>
+      <button type="button" class="btn btn--sm btn--ghost" id="pro-import-bom">${t('BOM')}</button>
+      <button type="button" class="btn btn--sm btn--ghost" id="pro-connect-source" aria-expanded="false" aria-controls="pro-source-host">${t('Source')}</button>
+      <span class="pro-tools-spacer"></span>
+      <button type="button" class="btn btn--sm btn--ghost" data-export-csv>${t('Export CSV')}</button>
+      <button type="button" class="btn btn--sm btn--ghost" id="pro-tosheet">${t('Print sheet')}</button>
+      <button type="button" class="btn btn--sm btn--ghost" id="pro-common-inputs">${t('Shared inputs')}</button>
+      <button type="button" class="btn btn--sm btn--ghost" id="pro-event-kit">${t('Event kit')}</button>
       <div class="pro-zoom" data-pro-zoom></div>
       <input type="file" id="pro-csv-file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
       <input type="file" id="pro-bom-file" accept=".json,application/json" hidden>
@@ -103,4 +105,10 @@ export function batchSizesField(doc: Document, sets: ReadonlyArray<{ id: string;
   }
   field.append(t('Sizes'), select);
   return field;
+}
+
+export function mountBatchHeaderExtras(viewEl: HTMLElement, host: Pick<HostV1, 'log'>): () => void {
+  const header = viewEl.querySelector<HTMLElement>('.pro-header');
+  const pill = mountWorkspacePill(header, host, { beforeSelector: '.lang-fab' });
+  return () => pill?.destroy();
 }

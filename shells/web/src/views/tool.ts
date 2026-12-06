@@ -468,6 +468,16 @@ async function mountToolInto(
     readOnly: () => tview.collabHandle?.role === 'observer', current: () => !tview.mountLifecycle.disposed && !tview.openDocument.stopped(),
   }));
   tview.mountLifecycle.add('rules entry points', mountRulesEntrypoints(tview.runtime, tview.viewEl.querySelector('#tool-inputs'), () => tview.actionsApi?.sessionState?.() || {}, tview.host, tview.session.markUserDirty));
+  const { mountToolInputComments } = await import('./tool-input-comments.ts');
+  tview.mountLifecycle.add('input comments', mountToolInputComments({
+    toolId,
+    toolName: tview.tool.manifest.name || toolId,
+    inputsEl: tview.viewEl.querySelector<HTMLElement>('#tool-inputs'),
+    stageEl: tview.stageEl,
+    collaborating: !!tview.collabHandle,
+    host: tview.host,
+    sessionId: () => tview.slot ?? null,
+  }));
   if(tview.canvasEl) {
     const {openPendingRules}=await import('./session-rules.ts');
     const closeRules=await openPendingRules({tool:tview.tool,runtime:tview.runtime,host:tview.host,canvas:tview.canvasEl,size:{width:tview.nativeW,height:tview.nativeH},saveMaster:()=>{void tview.openSaveAs?.();}});

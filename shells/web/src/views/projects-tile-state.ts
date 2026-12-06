@@ -44,13 +44,21 @@ export function renderApprovalBadge(tile: HTMLElement, approval: SessionApproval
   row.prepend(badge);
 }
 
-/** Paint every session tile under `root`. */
+/** Paint every session and shared project/folder tile under `root`. */
 export function applyTileStates(root: HTMLElement, approvals: ReadonlyMap<string, SessionApproval>): void {
   const provider = getCollabTileProvider();
   for (const tile of root.querySelectorAll<HTMLElement>('.folder-tile[data-kind="session"]')) {
     const slot = tile.dataset.ref;
     renderCollabBadge(tile, slot && provider ? provider.peersFor(slot) : []);
     renderApprovalBadge(tile, slot ? approvals.get(slot) : undefined);
+  }
+  if (!provider) return;
+  for (const tile of root.querySelectorAll<HTMLElement>('.folder-tile[data-kind="team-project"], .folder-tile[data-kind="team-folder"], .folder-tile[data-kind="team-session"], .folder-tile[data-kind="team-asset"]')) {
+    const ref = tile.dataset.ref;
+    const kind = tile.dataset.kind ?? '';
+    if (!ref) continue;
+    const keyed = provider.peersFor(`${kind}:${ref}`);
+    renderCollabBadge(tile, keyed.length > 0 ? keyed : provider.peersFor(ref));
   }
 }
 

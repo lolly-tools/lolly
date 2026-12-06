@@ -2,6 +2,8 @@
 /** Asset inspection uses the same disclosure and splitter controls as the other sidebars. */
 import { mountSplitter, readStoredWidths, writeStoredWidths, type SplitterHandle } from '../lib/splitter.ts';
 import { icon } from '../lib/icons.ts';
+import { iconNode } from '../lib/icon-node.ts';
+import { openUnifiedThreadsDrawer } from '../lib/workspace-social.ts';
 import { t } from '../i18n.ts';
 import './asset-inspector-dock.css';
 
@@ -31,6 +33,42 @@ export function mountAssetInspectorDock(dialog: HTMLDialogElement): () => void {
   const favourites = actions?.querySelector(':scope > .cat-act-row');
   const favourite = favourites?.querySelector<HTMLElement>('.cat-act-fav'); if (favourite) { favourite.setAttribute('aria-label', t('Favourite')); favourite.title = t('Favourite'); titleRow.insertBefore(favourite, toggle); }
   if (favourites?.childElementCount) primary.append(favourites); else favourites?.remove();
+  const commentFileBtn = document.createElement('button');
+  commentFileBtn.type = 'button';
+  commentFileBtn.className = 'btn btn--ghost';
+  commentFileBtn.dataset.act = 'inspector-comment-file';
+  commentFileBtn.title = t('Comment');
+  commentFileBtn.setAttribute('aria-label', t('Comment'));
+  const commentIc = iconNode('messageCircle', dialog.ownerDocument);
+  if (commentIc) commentFileBtn.append(commentIc);
+  const onCommentFile = (): void => {
+    const fileName = (title?.textContent ?? '').trim() || 'Asset';
+    const media = dialog.querySelector<HTMLMediaElement>('video, audio');
+    const timeSec = media && Number.isFinite(media.currentTime) ? Math.round(media.currentTime * 10) / 10 : undefined;
+    const pageEl = dialog.querySelector<HTMLElement>('[data-pdf-page]');
+    const pageRaw = pageEl ? Number(pageEl.dataset.pdfPage) : NaN;
+    const page = Number.isSafeInteger(pageRaw) && pageRaw >= 1 ? pageRaw : undefined;
+    openUnifiedThreadsDrawer({
+      filter: 'anchored',
+      draftSubjectKind: 'file',
+      draftSubjectId: fileName,
+      draftAnchor: {
+        kind: 'file',
+        surface: fileName,
+        ...(page !== undefined ? { page } : {}),
+        ...(timeSec !== undefined ? { timeSec } : {}),
+      },
+      draftWorkRef: {
+        kind: 'asset',
+        id: fileName,
+        label: fileName,
+        routeHash: '#/a',
+      },
+    });
+  };
+  commentFileBtn.addEventListener('click', onCommentFile);
+  cleanups.push(() => commentFileBtn.removeEventListener('click', onCommentFile));
+  titleRow.insertBefore(commentFileBtn, toggle);
   if (primary.childElementCount) header.append(primary);
   const rail = document.createElement('div'); rail.className = 'cat-inspector-rail';
   const expand = document.createElement('button'); expand.type = 'button'; expand.className = 'btn btn--ghost'; expand.innerHTML = icon('sliders'); expand.setAttribute('aria-label', t('Expand asset details')); expand.title = t('Expand asset details'); rail.append(expand);

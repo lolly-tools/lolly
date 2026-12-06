@@ -67,6 +67,7 @@ import type {
 import { livePalette } from '../lib/live-palette.ts';
 import { mountCanvasComments } from './tool-canvas-comments.ts';
 import { mountFollow } from './tool-follow.ts';
+import { activeInToolFollowUserId, subscribeInToolFollow } from '../lib/workspace-follow.ts';
 import { mountPresentationPresence } from './tool-peer-view.ts';
 import { collabPalette } from '../lib/collab-colors.ts';
 import { mountCanvasInteractions } from './tool-canvas-interactions.ts';
@@ -496,6 +497,14 @@ export async function mountToolCollab(opts: ToolCollabOptions): Promise<ToolColl
       ...(opts.raf ? { raf: opts.raf } : {}),
     });
     steps.unshift(() => follow.dispose());
+    const syncWorkspaceFollow = (wantedUserId: string | null): void => {
+      if (!wantedUserId) return;
+      const match = session.state().peers.find(p => p.userId === wantedUserId && !p.away && p.kind !== 'agent');
+      if (match) follow.follow(match.clientId);
+    };
+    steps.unshift(subscribeInToolFollow(syncWorkspaceFollow));
+    steps.unshift(session.subscribe(() => syncWorkspaceFollow(activeInToolFollowUserId())));
+    syncWorkspaceFollow(activeInToolFollowUserId());
     const pill: CollabPill = mountCollabPill(stage, {
       source: agents,
       onDisconnectAgent: id => agents.disconnect(id),
