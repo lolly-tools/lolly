@@ -106,6 +106,8 @@ export interface DocsLightboxOptions {
   labels: DocsLightboxLabels;
   icons: DocsLightboxIcons;
   back?: DocsLightboxBack;
+  /** Compact answer cards also need to enlarge the pictures in comparison lists. */
+  includePictureLists?: boolean;
 }
 
 export interface Box { x: number; y: number; w: number; h: number }
@@ -198,7 +200,7 @@ export function enhanceDocsLightbox(root: HTMLElement, opts: DocsLightboxOptions
   const hosts: HTMLElement[] = [];
   const injected: Element[] = [];
   for (const host of root.querySelectorAll<HTMLElement>(LIGHTBOX_TARGETS)) {
-    if (host.closest(LIGHTBOX_SKIP)) continue;
+    if (host.closest(opts.includePictureLists ? '.mascot-cred' : LIGHTBOX_SKIP)) continue;
     // A picture nested in another (an asset inside a figure) opens with its parent.
     if (host.parentElement?.closest(LIGHTBOX_TARGETS)) continue;
     if (host.hasAttribute('data-doc-lightbox')) continue;

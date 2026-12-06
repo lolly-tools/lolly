@@ -34,12 +34,12 @@ Matching drops common question words (*how*, *do*, *I*, *the*, *my*). It ranks a
 
 An answer card has a fixed order:
 
-1. **The section itself**, rendered from the documentation source: paragraphs, lists, tables, code and quotes, with in-app and `/info` links live. A long section ends in **Show more**, which opens the rest in place. Images are dropped, and a link to another site shows as plain text.
+1. **The section itself**, with its paragraphs, lists, tables, code, images, charts and figures. Tap a picture or its enlarge button to inspect it with zoom and pan; on a phone, pinch or double-tap to zoom. Audio and video have playback controls and never start automatically. In-app and documentation links stay live; a link to another site shows as plain text. A long section ends in **Show more**, which opens the rest in place.
 2. **The citation** - *Page › Heading* - and the **Open in docs** link to that exact section.
 3. **More in the docs** - up to four other sections that matched, as links.
 4. **The in-app rows**, under the same group headings Search uses.
 
-The full text comes from the markdown twin each documentation page publishes at `/info/<slug>.md`. Those twins are English only. In another language, and on the few pages not built from markdown, the answer shows the short extract from the search index instead. The citation and the **Open in docs** link still point at the page in your language.
+The answer comes from the published documentation page in the language available for your app. Screenshots, diagrams and captions are the same ones that page shows. If the page is unavailable, Ask tries its English Markdown twin, then the short extract from the search index. The citation and **Open in docs** link still point at the source section.
 
 <!--i:eti-map-pin-->
 ## Where it lives
@@ -56,7 +56,7 @@ Answers stay for this session: they are still there if you leave and come back, 
 <!--i:eti-download-->
 ## Offline
 
-Answers come from two static files the documentation site publishes: the per-language search index and the page's markdown twin. Both are fetched by name, so Ask works with no connection once they are cached. Reading the guides in the app caches them. **Guides & docs** under [Available offline](/info/dashboard.html#available-offline) takes the whole site, screenshots included, in one download.
+Answers use the documentation site's search index, published pages and media files, fetched by name. Ask works with no connection once those files are cached. Reading the guides in the app caches them. **Guides & docs** under [Available offline](/info/dashboard.html#available-offline) takes the whole site, screenshots included, in one download.
 
 Without these files the documentation half of an answer does not appear, and no error shows. The in-app rows still appear, because they match against data already on the device.
 

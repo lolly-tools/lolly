@@ -16,7 +16,7 @@ globalThis.localStorage = dom.window.localStorage;
 (globalThis as { location?: Location }).location = dom.window.location as unknown as Location;
 
 const { mountAskPanel, askPanelSeams } = await import('./ask-panel.ts');
-const { askSession, resetAskSession } = await import('../lib/ask/session.ts');
+const { askSession, resetAskSession, pushTurn } = await import('../lib/ask/session.ts');
 
 const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 15));
 const host = { marker: 'host' };
@@ -78,4 +78,31 @@ test('Invite agent opens the setup sheet with the host it was given', async () =
   panel.destroy();
   assert.equal(el.childElementCount, 0, 'destroy takes the panel out of its root');
   assert.equal(el.classList.contains('ask-panel'), false);
+});
+
+test('media that loads later reveals Show more and the viewer is removed on teardown', async () => {
+  resetAskSession();
+  pushTurn({ role: 'answer', answer: {
+    intent: 'docs', related: [], toolHits: [], primary: {
+      html: '<p>A chart</p><div class="md-pictures"><span class="shot"><img src="/info/shots/chart.svg" alt="Chart" width="800" height="600"></span></div>',
+      citation: { page: 'chart', pageTitle: 'Chart', heading: 'Examples' },
+      href: '#/docs/chart?h=examples', fromSnippet: false, fromPage: true,
+    },
+  } });
+  const el = root();
+  const panel = await mountAskPanel(el, host);
+  assert.ok(el.querySelector('.ask-section-content.docs-content img'));
+  assert.ok(el.querySelector('.doc-lightbox-open'), 'the existing picture viewer is available');
+  const section = el.querySelector<HTMLElement>('[data-section]')!;
+  const more = el.querySelector<HTMLButtonElement>('[data-more]')!;
+  Object.defineProperties(section, { scrollHeight: { value: 800 }, clientHeight: { value: 320 } });
+  el.querySelector('img')!.dispatchEvent(new dom.window.Event('load'));
+  assert.equal(more.hidden, false, 'late image layout cannot strand clipped content');
+  more.click();
+  el.querySelector('img')!.dispatchEvent(new dom.window.Event('load'));
+  assert.ok(section.classList.contains('is-open'));
+  assert.equal(more.hidden, true, 'an expanded answer stays expanded');
+  panel.destroy();
+  assert.equal(el.querySelector('.doc-lightbox-open'), null);
+  assert.equal(document.querySelector('dialog.doc-lightbox'), null);
 });

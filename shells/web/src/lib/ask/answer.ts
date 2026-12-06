@@ -4,12 +4,10 @@
  *
  * One question in, one assembled answer out. Both retrievals always run; the
  * intent only orders the presentation (answer.ts returns the parts, the view
- * lays them out). For the best-matching documentation section it fetches that
- * page's markdown twin and extracts the WHOLE section (chunks.alignPage), so the
- * reader gets the real answer rather than the index's 240-char snippet; if the
- * twin is missing, the page can't be aligned (non-markdown pages), or the locale
- * has no English twin, it falls back to the snippet and always offers the
- * open-in-docs link. Answers are verbatim docs text - nothing is generated.
+ * lays them out). The best-matching published section keeps its prose and media.
+ * If unavailable, the English Markdown twin supplies the full text; the index's
+ * 240-char snippet is the last fallback. Every answer links to its source.
+ * Answers are verbatim docs content, with nothing generated.
  */
 import { currentLang } from '../../i18n.ts';
 import { tokenize } from '../search/match.ts';
@@ -24,8 +22,10 @@ export interface AskCitation { page: string; pageTitle: string; heading: string 
 
 /** The lead of an answer: the extracted (or snippet) section for the top docs hit. */
 export interface AskPrimary {
-  /** Safe HTML from render-md - the full section, or the snippet on fallback. */
+  /** Sanitised published docs, or escape-first Markdown on fallback. */
   html: string;
+  /** Published markup uses the same media and reading styles as the docs. */
+  fromPage?: boolean;
   citation: AskCitation;
   /** In-app reader deep link to the exact section (`#/docs/<slug>?h=<anchor>`). */
   href: string;
@@ -80,9 +80,11 @@ export async function answerQuestion(raw: string): Promise<AskAnswer> {
     const top = docHits[0]!.rec;
     const href = docsAppHrefFor(top);
 
-    // Extract the full section from the English twin when we can; else snippet.
+    const { loadDocSection } = await import('./doc-section.ts');
+    const sectionHtml = await loadDocSection(top);
+    // Markdown remains available when a published page is missing or offline.
     let sectionMd: string | null = null;
-    if (currentLang() === 'en') {
+    if (sectionHtml === null && currentLang() === 'en') {
       const twin = await loadTwin(top.p);
       if (twin) {
         const pageRecs = (await loadDocsIndex()).filter((pr) => pr.rec.p === top.p).map((pr) => pr.rec);
@@ -92,10 +94,11 @@ export async function answerQuestion(raw: string): Promise<AskAnswer> {
     }
 
     primary = {
-      html: renderAnswerMd(sectionMd ?? top.x),
+      html: sectionHtml ?? renderAnswerMd(sectionMd ?? top.x),
+      fromPage: sectionHtml !== null,
       citation: { page: top.p, pageTitle: top.t, heading: top.h },
       href,
-      fromSnippet: sectionMd === null,
+      fromSnippet: sectionHtml === null && sectionMd === null,
     };
     for (const dh of docHits.slice(1, RELATED_MAX + 1)) related.push(dh.rec);
   }
