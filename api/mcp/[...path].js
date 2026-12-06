@@ -178368,7 +178368,7 @@ function readLollyFile(bytes2, opts = {}) {
   }
   if (manifest.kind === "project") {
     if (!isValidMinReader(manifest.minReader) || manifest.minReader < LOLLY_PROJECT_MIN_READER || !manifest.integrity) {
-      throw new Error("This project file has an invalid payload.");
+      throw new Error("This project folder file has an invalid payload.");
     }
     const sessions2 = Array.isArray(manifest.project?.sessions) ? manifest.project.sessions.length : 0;
     throw new Error(`This .lolly file is a project folder with ${sessions2} saved sessions. Open it in the Lolly app (Open, or drop it on Projects) to add them.`);

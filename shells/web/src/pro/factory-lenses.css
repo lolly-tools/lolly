@@ -162,7 +162,7 @@
 
   .pro-lens-badge--error {
     background: hsl(var(--destructive) / 0.16);
-    color: hsl(var(--destructive));
+    color: hsl(var(--destructive-text));
   }
 
   .pro-lens-badge--warn {

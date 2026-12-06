@@ -26,7 +26,7 @@ test('Design inspection accepts persisted webcam markers and posters without liv
   assert.equal(JSON.stringify(rows), saved);
   assert.ok(report.layers.every((layer) => !('stream' in layer)));
   assert.deepEqual([...DESIGN_LAYER_KINDS], [
-    'box', 'text', 'image', 'path', 'audio', 'camera', 'frame', '3d', 'web', 'webcam', 'group',
+    'box', 'text', 'image', 'path', 'audio', 'camera', 'frame', '3d', 'web', 'webcam', 'group', 'chart',
   ]);
 });
 
