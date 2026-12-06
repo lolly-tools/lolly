@@ -5,7 +5,7 @@ A typical rule: sales can change the headline, but not the logo.
 Governance is data, held on the server and exportable as one document. It never
 forks the pack's `tool.json`: the open-source tool definition stays untouched, and Lolly Work lays
 its rules over that definition. Everything here is live-editable in the console (**This Deploy → Tools**,
-**This Deploy → Feature flags** and **Grants**) and reaches connected shells on their next
+**This Deploy → Feature flags**, **Settings → First-use experience** and **Grants**) and reaches connected shells on their next
 poll.
 
 ![Tool policy: lock a preset, restrict choices or hide an input entirely, per group](shots/tool-policy.svg)
@@ -261,6 +261,33 @@ marks each flag the service decides. [Configuration](configuration.md#featurefla
 what is sent and how failures are handled.
 
 <!--i:eti-code-->
+## First-use experience
+
+**Settings → First-use experience** sets how Lolly opens for the members of a workspace before
+they have favourites of their own. The record is read with `GET /api/v1/policy/first-experience`
+and written with `PUT /api/v1/policy/first-experience`, which needs `policy.edit`.
+
+- **Theme** (`theme`): `user` lets each person choose Light, Dark or Brand. `default` sets the
+  first theme (`light`, `dark` or `brand`) until the person picks another. `locked` keeps every
+  connected shell on the chosen theme and hides the theme switch.
+- **Starting view** (`defaultView`): `user` keeps the person's own choice. `default` sets the
+  first browse tab (`tools`, `utilities`, `assets` or `projects`) until the person changes
+  **Default view** in Settings. `locked` holds that starting view.
+- **Featured tools** (`featuredTools`): `pack` shows the pack's own starter strip before a member
+  has a favourite. `custom` shows an ordered list of up to 24 tool ids (`items`). `none` hides the
+  strip until the member adds favourites. A tool hidden from the caller's groups by a visibility
+  rule or a `tool.use` grant is left out before `org-config` is served.
+- **Featured utilities** (`featuredUtilities`): `default` shows the standard starter utilities.
+  `custom` shows an ordered list of up to 24 utility ids or `view:*` destinations (`items`).
+  `none` hides the shelf.
+- **Welcome notice** (`welcome`): `default` leaves Lolly's own welcome in place. `none` shows no
+  welcome card. `custom` shows a plain-text card at the top of the gallery that a person can
+  dismiss: a `title` of up to 120 characters, an optional `body` of up to 600 and an optional
+  button whose `ctaHref` is a root-relative path, a hash route or an HTTPS URL.
+
+A change raises `policyVersion`, records `policy.first-experience.edit` in the audit log and
+shows in **Settings → Access preview** for the groups being previewed.
+
 ## Policy-as-code
 
 One canonical document has the whole governance state, serialized deterministically so that
@@ -278,7 +305,9 @@ logically equal states hash the same:
   appear in the document;
 - hidden catalog tags (`tagRules`), one entry per scope: `*` for the whole catalog or
   `provider:<id>` for one provider ([catalog](catalog.md#hiding-tags)). The key is left out
-  when nothing is hidden, so an earlier export hashes the same.
+  when nothing is hidden, so an earlier export hashes the same;
+- the first-use settings (`firstExperience`). The key is left out when every section is at its
+  default, so an earlier export hashes the same.
 
 ```bash
 lw export --out governance.json                # GET /api/v1/config/export
