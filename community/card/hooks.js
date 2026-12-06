@@ -839,6 +839,7 @@ async function computeCard(args, palette, canvasSize) {
     hasLogo: hasLogo,
     logoUrl: logoUrl,
     logoHeightCss: logoMetric.css,
+    logoHeightPx: logoMetric.value,
     logoClearSpacePx: logoClearSpacePx,
     _logoWarning: logoWarn,
 

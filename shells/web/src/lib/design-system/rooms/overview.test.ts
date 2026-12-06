@@ -404,7 +404,7 @@ test('the empty state gives four material doors, local discovery and a way out',
   assert.match(html, /Pick a colour/);
   assert.match(html, /Start from a reference/);
   assert.match(html, /Preview before applying/);
-  assert.match(html, /Choose a face/);
+  assert.match(html, /Choose a typeface/);
   assert.match(html, /Add a logo/);
   assert.match(html, /href="#\/"/);
   // A logo is what most people have first, so its door leads.
@@ -690,7 +690,7 @@ test('START HERE: an unowned Board leads with three doors in the welcome dialog\
   assert.match(html, /data-board="unowned"/);
   assert.match(html, /<h3 class="ds-ov-start-title"[^>]*>Start here<\/h3>/);
   const doors = [...html.matchAll(/class="ds-ov-start-door" data-ds-door="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(doors, ['looks', 'file', 'color-pick'], 'Find a look, Add from…, Pick a colour, in that order');
+  assert.deepEqual(doors, ['file', 'color-pick', 'looks'], 'existing material, a colour, or a ready-made look');
   for (const part of ['ds-ov-start-ic', 'ds-ov-start-name', 'ds-ov-start-line', 'ds-ov-start-cta']) assert.match(html, new RegExp(part));
   assert.ok(html.indexOf('ds-ov-start') < html.indexOf('ds-ov-cards'), 'the row sits above the cards');
   assert.equal(/class="ds-ov-more"/.test(html), false, 'the small pills under the cards are gone');
@@ -783,4 +783,22 @@ test('LIVE: the mounted room paints the live column and switches its scene', asy
   assert.deepEqual(gone, ['color']);
   room.teardown();
   live.remove();
+});
+
+
+test('a card can be tried before setup, with the supplied example, and after a first edit', () => {
+  for (const model of [
+    { furnished: false, colors: [], colorCount: 0, fonts: [], logoCount: 0, tokenCount: 0 },
+    furnishedModel({ supplied: true }, 0),
+    furnishedModel({}, 1),
+  ]) {
+    const before = structuredClone(model);
+    const markup = new JSDOM(overviewHtml(model)).window.document;
+    const link = markup.querySelector<HTMLAnchorElement>('.ds-ov-try a');
+    assert.equal(link?.getAttribute('href'), '#/tool/card');
+    assert.equal(link?.textContent, 'Try a card');
+    assert.equal(link?.hasAttribute('aria-disabled'), false);
+    assert.ok(markup.querySelector('[data-ds-door="color-pick"], [data-ds-goto="color"]'));
+    assert.deepEqual(model, before, 'offering a real design must not install or alter the system');
+  }
 });

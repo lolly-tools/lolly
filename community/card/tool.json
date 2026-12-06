@@ -3,7 +3,7 @@
   "name": "Card",
   "description": "One card tool for social tiles, editorial highlights, links and video titles in your design system, responsive across portrait, square, wide and banner sizes.",
   "a11yLabel": "{{kindLabel}} card: {{headingLabel}}",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "engineVersion": "^1.293.0",
   "status": "community",
   "category": "everyone",

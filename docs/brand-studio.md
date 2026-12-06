@@ -9,15 +9,16 @@ Drop in a logo and Lolly reads its colours. Choose a typeface, or drop the font 
 Name the design system and press **Export** to get one `.lolly` file. Keep the file, open it on another device or hand it to a colleague. [Lolly Settings](/info/dashboard.html#design-system) shows the active system read-only; its cover links back here for editing.
 
 <!--i:eti-clock-->
-## Make it yours in five minutes
+## Start with one useful choice
 
-::: timeline
-- <!--i:upload--> **Drop your logo** on the drop zone in **Logos**. Lolly reads its shape and its colours.
-- <!--i:palette--> **Use these colours.** The logo's main colour becomes your primary, and a dark neutral from the logo becomes your text colour.
-- <!--i:font--> **Choose a face** in **Type**: a Google Font, or a font file you own.
-- <!--i:pentool--> **Name the system.** Your first edit makes a design system of your own, and Lolly asks once for its name.
-- <!--i:download--> **Export** writes the whole system as one `LollyBrand-….lolly` file.
-:::
+The Board offers a starting point, not a checklist. **Try a card** opens a real design with the current settings, even before you add anything. Return to the Board whenever you want to change a part.
+
+- Have existing material? Add a logo, or use a screenshot, web page or design file as a reference. Review what Lolly found before applying.
+- Have a colour in mind? **Pick a colour** opens the picker. Add more colours later.
+- Want a starting point? **Find a look** previews ready-made colours and type.
+- Ready to share? **Export** writes the system as one `LollyBrand-….lolly` file. A name, logo and custom font are all optional.
+
+Every room stays available, in any order. You can keep using the supplied example, change only one part, or build a system gradually.
 
 The bar at the top of the studio shows the design system's name as an editable field. **Enter** keeps a new name and **Escape** puts the old one back. When your first edit asks **What is this design system called?**, Lolly fills in the words from your logo, if the logo spells them out. **Save name** keeps the name; **Not now** keeps a placeholder until you type one in the bar. The name labels the system in Settings and when you switch, and is the name of the file **Export** writes.
 
@@ -49,11 +50,11 @@ While the design system is the one that came with the app, the bar leads with **
 <!--i:eti-clipboard-->
 ## Board
 
-With nothing chosen yet, the Board offers four ways to start. **Start from a reference** opens the source picker for a logo, screenshot, web page or design file. **Pick a colour**, **Choose a face** and **Add a logo** open those controls. Opening one writes nothing. Below them, **Find a look** offers ready-made colours and type to try, and **Explore the tools** is there from the start.
+With nothing chosen yet, the Board offers four ways to start. **Start from a reference** opens the source picker for a logo, screenshot, web page or design file. **Pick a colour**, **Choose a typeface** and **Add a logo** open those controls. Opening one writes nothing. Below them, **Find a look** offers ready-made colours and type to try, and **Try a card** and **Explore the tools** are there from the start.
 
 Once anything is your own, the Board shows what you have, your own counts first. Colours gives the number of colours, with a muted `· N starter` for inherited ones. Its strip shows your colours, then a hairline, then the faded starter colours. Colourways shows each colourway as a small tile in its lead colour. Type lists each role and sets each family in its own face (*Inter for headings*, with *Starter for the rest* on the line below). Logos says how many slots are filled (or **Not set**), Tokens shows the corner radius and Files says **Nothing yet** while the library is empty. Every block opens its room.
 
-An editable design system that came with the app, such as Lolly Demo, shows its colours, colourways, faces and marks on the Board from the start, with a **Came with this app** tag beside the heading. Above them, **Start here** offers **Find a look**, **Add from…** and **Pick a colour**.
+An editable design system that came with the app, such as Lolly Demo, shows its colours, colourways, faces and marks on the Board from the start, with a **Came with this app** tag beside the heading. Above them, **Try a card** opens an editable example. **Start here** offers **Use what you have**, **Pick a colour** and **Find a look**. Each is independent; opening a choice does not install anything.
 
 ### Starter and yours
 

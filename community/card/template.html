@@ -8,7 +8,7 @@
      data-ground="{{ground}}"
      data-ornament="{{ornament}}"
      data-refused="{{refused}}"
-     style="--cd-ground:{{surfaceGround}};--cd-paper:{{surfacePaper}};--cd-ink:{{surfaceInk}};--cd-accent:{{surfaceAccent}};--cd-accent-ink:{{surfaceOnAccent}};--cd-accent-text:{{accentTextColor}};--cd-muted:{{surfaceMuted}};--cd-edge:{{surfaceEdge}};--cd-pad:{{padPx}}px;--cd-gap:{{gapPx}}px;--cd-logo-h:{{logoHeightCss}};--cd-logo-clear:{{logoClearSpacePx}}px;--cd-heading-px:{{headingPx}}px;--cd-subheading-px:{{subheadingPx}}px;--cd-body-px:{{bodyPx}}px;--cd-meta-px:{{metaPx}}px;--cd-chapter-px:{{chapterPx}}px{{#if brandRadius}};--cd-radius:{{brandRadius}}{{/if}}">
+     style="--cd-pixel:calc(100cqw / {{cardW}});--cd-ground:{{surfaceGround}};--cd-paper:{{surfacePaper}};--cd-ink:{{surfaceInk}};--cd-accent:{{surfaceAccent}};--cd-accent-ink:{{surfaceOnAccent}};--cd-accent-text:{{accentTextColor}};--cd-muted:{{surfaceMuted}};--cd-edge:{{surfaceEdge}};--cd-pad:calc(100cqw * {{padPx}} / {{cardW}});--cd-gap:calc(100cqw * {{gapPx}} / {{cardW}});--cd-logo-h:calc(100cqw * {{logoHeightPx}} / {{cardW}});--cd-logo-clear:calc(100cqw * {{logoClearSpacePx}} / {{cardW}});--cd-heading-px:calc(100cqw * {{headingPx}} / {{cardW}});--cd-subheading-px:calc(100cqw * {{subheadingPx}} / {{cardW}});--cd-body-px:calc(100cqw * {{bodyPx}} / {{cardW}});--cd-meta-px:calc(100cqw * {{metaPx}} / {{cardW}});--cd-chapter-px:calc(100cqw * {{chapterPx}} / {{cardW}}){{#if brandRadius}};--cd-radius:{{brandRadius}}{{/if}}">
   {{#if _logoWarning}}<p data-export-hide role="status" class="cd-notice">{{_logoWarning}}</p>{{/if}}
 
   {{#if refused}}

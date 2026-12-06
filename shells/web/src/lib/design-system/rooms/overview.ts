@@ -582,6 +582,15 @@ function markGrounds(model: OverviewModel): { paper: string; ink: string } {
   };
 }
 
+/** A real design is available before setup, and after any change. */
+function tryCardHtml(): string {
+  return `<div class="ds-ov-try">
+    <a class="be-btn ds-ov-try-link" href="#/tool/card">${t('Try a card')}</a>
+    <a class="ds-ov-inline" href="#/">${t('Explore the tools')}</a>
+    <p>${t('See these settings in a design. Come back to change any part.')}</p>
+  </div>`;
+}
+
 /** The markup for the four material doors (the blank Board). */
 function blankHtml(): string {
   // One door per thing somebody might already have. A complete .lolly pack is
@@ -597,20 +606,20 @@ function blankHtml(): string {
       <div class="ds-ov-intro">
         <h2 class="ds-ov-title">${t('Start with what you have')}</h2>
         <p class="ds-ov-sub">${t('Pick any one. Add the rest later.')}</p>
+        ${tryCardHtml()}
       </div>
       <div class="ds-ov-doors">
         ${doorHtml('logos', icon('shapes'), t('Add a logo'),
           t('Drop a logo file and Lolly suggests its slot.'))}
         ${doorHtml('color-pick', icon('palette'), t('Pick a colour'),
-          t('It becomes the primary. Shades and roles can follow.'),
+          t('Start with one main colour. Add more whenever they are useful.'),
           '<span class="fauna-slot" data-fauna="lorikeet" data-fauna-watch=".ds-live-stage" aria-hidden="true"></span>')}
-        ${doorHtml('type-stage', icon('font'), t('Choose a face'),
+        ${doorHtml('type-stage', icon('font'), t('Choose a typeface'),
           isTauriShell() ? t('Google Fonts or a font file. Stays on this device.') : t('Google Fonts or a font file. Stays in this browser.'))}
         ${doorHtml('file', icon('upload'), t('Start from a reference'),
           t('A logo, screenshot, web page or design file. Preview before applying.'))}
       </div>
       <p class="ds-ov-bring"><button type="button" class="be-btn" data-ds-door="looks">${t('Find a look')}</button> ${t('Ready-made colours and type to try. Nothing installs until you pick one.')}</p>
-      <p class="ds-ov-bring"><a class="ds-ov-inline" href="#/">${escape(t('Explore the tools'))}</a></p>
     </div>`;
 }
 
@@ -672,30 +681,32 @@ export function overviewHtml(model: OverviewModel | null): string {
       <section class="ds-ov-start" aria-labelledby="ds-ov-start-title">
         <h3 class="ds-ov-start-title" id="ds-ov-start-title">${t('Start here')}</h3>
         <div class="ds-ov-start-doors">
+          ${startDoorHtml('file', icon('upload'), t('Use what you have'),
+            t('A logo, screenshot, web page or design file. Preview before applying.'), t('Choose a reference →'))}
+          ${startDoorHtml('color-pick', icon('palette'), t('Pick a colour'),
+            t('Start with one main colour. Add more whenever they are useful.'), t('Open the picker →'))}
           ${startDoorHtml('looks', icon('sparkle'), t('Find a look'),
             t('Ready-made colours and type to try. Nothing installs until you pick one.'), t('Browse looks →'))}
-          ${startDoorHtml('file', icon('upload'), t('Add from…'),
-            t('A logo, screenshot, web page or design file. Preview before applying.'), t('Pick what you have →'))}
-          ${startDoorHtml('color-pick', icon('palette'), t('Pick a colour'),
-            t('It becomes the primary. Shades and roles can follow.'), t('Open the picker →'))}
         </div>
       </section>` : '';
   const more = state === 'owned'
     ? `<div class="ds-ov-more">
         <button type="button" class="be-btn" data-ds-door="looks">${t('Find a look')}</button>
         <button type="button" class="be-btn" data-ds-door="color-pick">${t('Pick a colour')}</button>
-        <a class="ds-ov-exit" href="#/">${t('Explore the tools')}</a>
       </div>`
-    : `<p class="ds-ov-bring"><a class="ds-ov-inline" href="#/">${escape(t('Explore the tools'))}</a></p>`;
+    : '';
 
   return `
     <div class="ds-ov" data-board="${state}">
       <div class="ds-ov-intro">
         <div class="ds-ov-head">
-          <h2 class="ds-ov-title">${t('The design system')}</h2>
+          <h2 class="ds-ov-title">${state === 'unowned' ? t('Start with this design system') : t('The design system')}</h2>
           ${model.supplied ? `<span class="ds-ov-supplied">${t('Came with this app')}</span>` : ''}
         </div>
-        <p class="ds-ov-sub">${t('Tools use these settings where they follow this design system. Saved designs can keep their own colours and fonts.')}</p>
+        <p class="ds-ov-sub">${state === 'unowned'
+          ? t('Use this example as it is, or change one part. Choose any starting point below.')
+          : t('Tools use these settings where they follow this design system. Saved designs can keep their own colours and fonts.')}</p>
+        ${tryCardHtml()}
       </div>
       ${start}
       <div class="ds-ov-cards">

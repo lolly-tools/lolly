@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-05T19:14:52.263Z",
+  "generatedAt": "2026-12-06T15:16:29.265Z",
   "tools": [
     {
       "id": "3d",
@@ -15022,7 +15022,7 @@
       "id": "card",
       "name": "Card",
       "description": "One card tool for social tiles, editorial highlights, links and video titles in your design system, responsive across portrait, square, wide and banner sizes.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "community",
       "category": "everyone",
       "tags": [
