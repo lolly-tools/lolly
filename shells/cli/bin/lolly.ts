@@ -20,7 +20,7 @@
 
 import { argv } from 'node:process';
 import { readFile } from 'node:fs/promises';
-import { INTENT_BOOL_FLAGS, INTENT_VALUE_FLAGS, parseArgs, globalFlags, isOn, resolvePassword, RESERVED_SUBCOMMANDS, isMlSubcommand, REBRAND_VALUE_FLAGS, READ_VALUE_FLAGS, CHECK_VALUE_FLAGS, READ_BOOL_FLAGS, CHECK_BOOL_FLAGS, MEASURE_VALUE_FLAGS, MEASURE_BOOL_FLAGS, COMPOSE_VALUE_FLAGS, COMPOSE_BOOL_FLAGS, refuseUnknownFlags } from '../src/args.ts';
+import { BOM_BOOL_FLAGS, BOM_VALUE_FLAGS, INTENT_BOOL_FLAGS, INTENT_VALUE_FLAGS, parseArgs, globalFlags, isOn, resolvePassword, RESERVED_SUBCOMMANDS, isMlSubcommand, REBRAND_VALUE_FLAGS, READ_VALUE_FLAGS, CHECK_VALUE_FLAGS, READ_BOOL_FLAGS, CHECK_BOOL_FLAGS, MEASURE_VALUE_FLAGS, MEASURE_BOOL_FLAGS, COMPOSE_VALUE_FLAGS, COMPOSE_BOOL_FLAGS, refuseUnknownFlags } from '../src/args.ts';
 import { EXIT, exitCodeFor, unavailableHere, usageError } from '../src/exit-codes.ts';
 import { configureOutput, strictExitCode, note, writeOut, keepConsoleOffStdout } from '../src/output.ts';
 import { beginCommand, emitError, jsonRequested, envelopeEmitted } from '../src/envelope.ts';
@@ -236,6 +236,12 @@ Usage:
   lolly intent <file> --render [--out-dir] make the files as well
                         [--no-record-intent] record nothing about the intent in the files
                         [--record-prompt]  record the prompt's own words, not a fingerprint
+  lolly bom preview <bom.json|-> [--rows=<file>] [--json]
+                                           expand a Campaign Bill of Materials and check schedule windows
+  lolly bom ics <bom.json|-> [--rows=<file>] [--output=<file.ics>]
+                                           write an RFC-5545 calendar feed for scheduled deliverables
+  lolly bom run <bom.json|-> [--rows=<file>] --out-dir=<dir> [--changed-only] [--keep-going]
+                                           render upstream ingredients, deliverables and packet.json sidecars
   lolly compose <spec.json|-> [--json]     slides laid out from the slide master's
                                            archetypes, as a Design document for
                                            package, check and run design --document
@@ -584,7 +590,7 @@ async function main(): Promise<void> {
   // before any work, so the top-level catch can name the command in a failure envelope
   // even when the throw happened before the command function was reached. A bare tool
   // id reports as `describe`/`run` - the verb it is sugar for - not as its own name.
-  const VERBS = new Set(['import', 'intent', 'learning', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'completion', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'app']);
+  const VERBS = new Set(['import', 'intent', 'bom', 'learning', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'completion', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'app']);
   beginCommand(cmd === 'adobe' || cmd === 'affinity' || cmd === 'dxf' || VERBS.has(cmd ?? '') ? cmd! : 'run', g.json);
 
   // Content-free binary (plans/131): the published CLI ships no tools and no catalog.
@@ -702,6 +708,28 @@ async function main(): Promise<void> {
       render: isOn(flags.render), json: g.json, ...(flags['out-dir'] !== undefined ? { outDir: flags['out-dir'] } : {}),
       ...(isOn(flags['no-record-intent']) ? { recordIntent: false } : {}),
       ...(isOn(flags['record-prompt']) ? { recordPrompt: true } : {}),
+      ...(flags.c2pa !== undefined ? { c2pa: flags.c2pa } : {}),
+    });
+    return;
+  }
+
+  // `bom`: Campaign Bill of Materials preview, calendar feed and multi-step execution (plan 396).
+  if (cmd === 'bom') {
+    const valueFlags = new Set<string>(BOM_VALUE_FLAGS.map(flag => `--${flag}`));
+    const bare = args.find(arg => valueFlags.has(arg));
+    if (bare) throw usageError(`${bare} needs a value: write ${bare}=<value>.`, 'MISSING_FLAG_VALUE');
+    const empty = BOM_VALUE_FLAGS.find(flag => flags[flag] === '');
+    if (empty) throw usageError(`--${empty} needs a value: write --${empty}=<value>.`, 'MISSING_FLAG_VALUE');
+    refuseUnknownFlags('bom', flags, [...BOM_VALUE_FLAGS, ...BOM_BOOL_FLAGS]);
+    const { bomCli } = await import('../src/bom.ts');
+    process.exitCode = await bomCli(positionals.slice(1), {
+      json: g.json,
+      ...(flags.rows !== undefined ? { rows: flags.rows } : {}),
+      ...(flags.sheet !== undefined ? { sheet: flags.sheet } : {}),
+      ...(flags['out-dir'] !== undefined ? { outDir: flags['out-dir'] } : {}),
+      ...(flags.output !== undefined ? { output: flags.output } : {}),
+      ...(isOn(flags['changed-only']) ? { changedOnly: true } : {}),
+      ...(isOn(flags['keep-going']) ? { keepGoing: true } : {}),
       ...(flags.c2pa !== undefined ? { c2pa: flags.c2pa } : {}),
     });
     return;

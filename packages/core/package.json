@@ -87,7 +87,9 @@
     "./skill-frontmatter-v1": "./src/skill-frontmatter-v1.ts",
     "./brand-skill-v1": "./src/brand-skill-v1.ts",
     "./sonic-profile-v1": "./src/sonic-profile-v1.ts",
-    "./schema/sonic-profile-v1.schema.json": "./schema/sonic-profile-v1.schema.json"
+    "./schema/sonic-profile-v1.schema.json": "./schema/sonic-profile-v1.schema.json",
+    "./campaign-bom-v1": "./src/campaign-bom-v1.ts",
+    "./schema/campaign-bom-v1.schema.json": "./schema/campaign-bom-v1.schema.json"
   },
   "files": [
     "src",

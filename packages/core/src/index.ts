@@ -334,3 +334,18 @@ export {
   UNPACK_FONT_FORMATS, UNPACK_FONT_PERMISSIONS,
 } from './unpack-report-v1.ts';
 export type { UnpackReportV1, UnpackMarkV1, UnpackFontV1, UnpackPaintV1, UnpackSwatchV1 } from './unpack-report-v1.ts';
+
+export {
+  CAMPAIGN_BOM_FORMAT, CAMPAIGN_BOM_VERSION, RELEASE_PACKET_FORMAT, RELEASE_PACKET_VERSION,
+  BOM_MAX_JSON_BYTES, BOM_MAX_FIELDS, BOM_MAX_STEPS, BOM_MAX_DAG_DEPTH, BOM_MAX_AXES,
+  BOM_MAX_AXIS_ENTRIES, BOM_DEFAULT_MAX_CELLS, BOM_HARD_MAX_CELLS,
+  BOM_FIELD_TYPES, BOM_STEP_ROLES, BOM_FORMATS, BOM_UNITS, SCHEDULE_STATUSES, BOM_AXIS_KINDS,
+  parseScheduleEnvelopeV1, topologicalBomSteps, parseCampaignBomV1, validateReleasePacketV1,
+} from './campaign-bom-v1.ts';
+export type {
+  BomFieldTypeV1, BomStepRoleV1, BomFormatV1, BomUnitV1, ScheduleStatusV1, BomAxisKindV1,
+  ScheduleEnvelopeV1, BomFieldV1, BomBindingSourceV1, BomBindingV1, BomFallbackRuleV1,
+  BomStepV1, MatrixAxisEntryV1, MatrixAxisV1, MatrixPredicateV1, VariantMatrixV1,
+  CampaignBomV1, ReleasePacketMediaV1, ReleasePacketEditorialV1, ReleasePacketGovernanceV1,
+  ReleasePacketV1,
+} from './campaign-bom-v1.ts';

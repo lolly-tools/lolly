@@ -21,6 +21,7 @@ import { readCell, writeCell, writeControlValue, writeMappedRow } from './cell-d
 import { mountRowActions } from './row-actions.ts';
 import { reorderRows } from './row-selection.ts';
 import { mountKitPanel, type KitPanel } from './kit-panel.ts';
+import { mountFactoryLenses, type FactoryLensesController } from './factory-lenses.ts';
 import { captureKitEdits, restoreKit, type KitState } from './kit-model.ts';
 import { isHiddenSlot, BATCH_SLOT_PREFIX } from '../lib/batch-slots.ts';
 import { CMYK_CONDITIONS, DEFAULT_CMYK_CONDITION, sizeSetsReadingOf } from '@lolly/engine';
@@ -265,6 +266,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   viewEl.innerHTML = batchChrome(state, batchFormats(tools, state, !!host.codec), UNIT_OPTIONS);
 
   let kitPanel: KitPanel | undefined;
+  let factoryLenses: FactoryLensesController | undefined;
   const gridHost  = viewEl.querySelector<HTMLElement>('#pro-grid-host')!;
   const progressEl = viewEl.querySelector<HTMLElement>('#pro-progress')!;
   const activityEl = viewEl.querySelector<HTMLDetailsElement>('.pro-results')!;
@@ -488,6 +490,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     if (nextScroll) { nextScroll.scrollLeft = scrollX; nextScroll.scrollTop = scrollY; }
     highlightRelevantTags(); // outline the hidden tags the active row actually uses
     kitPanel?.refresh();
+    factoryLenses?.refresh();
     syncPrintButton();       // rows (and their formats) decide whether print applies
     gridHost.inert = state.running;
     return visible;
@@ -1931,7 +1934,15 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
 
   // ── Cleanup (called by the router on navigation away) ───────────────────────
   kitPanel = mountKitPanel(viewEl, host, state, { newRow, changed: () => { zipNameInput.value = state.zipName; columns = renderGrid(); }, save: () => sessionsBtn.click() });
-  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { kitPanel?.dispose(); detachLangMenu(); closeBulkPopover(); closeSessions(); closePrintPopover(); closeTemplatePicker(); closeBlocksPanel(); rowActions.destroy(); cellSelection.destroy(); batchFormatPicker.destroy(); nav.destroy(); detachResize(); detachReorder(); detachScrub(); zoomHud.destroy(); document.documentElement.style.zoom = previousZoom; document.removeEventListener('pointerdown', onDocPointer); document.removeEventListener('keydown', onAddRowKey, true); };
+  factoryLenses = mountFactoryLenses(viewEl, host, state, {
+    newRow,
+    loadManifest: async (id) => (await getTool(id).catch(() => null))?.manifest ?? null,
+    getSizeSets: () => sizeSets,
+    onRowsReplaced: () => { zipNameInput.value = state.zipName; columns = renderGrid(); },
+    onFocusRow: (uid) => { gridHost.querySelector<HTMLElement>(`tr[data-row="${CSS.escape(uid)}"] td[tabindex]`)?.focus(); },
+    onStatusMessage: (msg, isError) => showProgress(`<p class="pro-progress-msg${isError ? ' pro-log-err' : ''}">${escape(msg)}</p>`),
+  });
+  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { factoryLenses?.dispose(); kitPanel?.dispose(); detachLangMenu(); closeBulkPopover(); closeSessions(); closePrintPopover(); closeTemplatePicker(); closeBlocksPanel(); rowActions.destroy(); cellSelection.destroy(); batchFormatPicker.destroy(); nav.destroy(); detachResize(); detachReorder(); detachScrub(); zoomHud.destroy(); document.documentElement.style.zoom = previousZoom; document.removeEventListener('pointerdown', onDocPointer); document.removeEventListener('keydown', onAddRowKey, true); };
 
   // Deep link, in precedence order:
   //  · a Projects "Edit as sheet" selection (#/pro?s=slot,slot…) → one row per

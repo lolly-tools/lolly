@@ -103,6 +103,9 @@ const ALLOWED_PACKAGES = new Set([
   // Partner kits (plans/82 M8): the kit format, its bounds and its static schema.
   '@lolly-tools/core/partner-kit-v1',
   '@lolly-tools/core/schema/partner-kit-v1.schema.json',
+  // Campaign BOM and Release Packet contracts (plan 396): wire shapes, validators and static schema.
+  '@lolly-tools/core/campaign-bom-v1',
+  '@lolly-tools/core/schema/campaign-bom-v1.schema.json',
   // engine/src/validate.ts - the asset-open intent record and its pure validator.
   '@lolly-tools/core/asset-open-v1',
   // engine/src/validate.ts and runtime.ts - the rendition field's actions and reference check.

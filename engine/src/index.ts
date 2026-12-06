@@ -1465,3 +1465,13 @@ export { MAX_BRAND_TIERS, PRESENCE_TABLE_NAME, brandTiersReading, brandTiersOf, 
 export type { BrandTierMinSizeV1, BrandTierV1, BrandTierProblem, BrandTiersReading } from './brand-tiers.ts';
 export { MAX_DRAFT_RULES, MAX_QUOTE_CHARS, MAX_ORIGIN_TEXT_CHARS, normaliseQuoteText, parseLocatorPage, checkRuleQuote, prepareRuleDrafts, mergeDraftRulesIntoDoc } from './rule-drafts.ts';
 export type { DraftAliasChange, DraftQuoteStatus, DraftQuoteCheck, DraftRuleProblem, ExtractedPageText, PrepareRuleDraftsOptions, PrepareRuleDraftsResult } from './rule-drafts.ts';
+
+export {
+  buildUtmUrl, checkScheduleWindows, expandCampaignBom, applyBomFallbacks,
+  synthesizeAltText, deriveReleasePacket, formatCampaignIcs,
+} from './campaign-bom.ts';
+export type {
+  BomStepInputLink, PlannedBomIngredient, PlannedBomCell, ScheduleWindowFinding,
+  AssetRightsWindow, CampaignColourwayWindow, CheckScheduleWindowsOptions,
+  ExpandCampaignBomOptions, ExpandedCampaignBomPlan, BomCheckFinding, CampaignIcsEntry,
+} from './campaign-bom.ts';
