@@ -125,6 +125,17 @@ const PILL_EASING = 'cubic-bezier(.32, .72, 0, 1)';
 const lastKeyByScope = new Map<string, ViewToggleKey | null>();
 const pillObservers = new WeakMap<HTMLElement, ResizeObserver>();
 
+/** Subtle tactile detent when switching mobile view tabs, matching coverflow-motion.ts. */
+function pulseMobileTabDetent(scope: string): void {
+  if (scope !== 'footer' || prefersReducedMotion()) return;
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+  try {
+    navigator.vibrate(6);
+  } catch {
+    /* a denied or absent vibrator is never an error */
+  }
+}
+
 /** Test hook to clear remembered active tabs between isolated runs. */
 export function _resetViewToggleIndicatorForTests(): void {
   lastKeyByScope.clear();
@@ -200,6 +211,7 @@ export function syncViewToggleIndicator(
                 [{ transform: fromTransform }, { transform: 'translate3d(0, 0, 0) scale(1, 1)' }],
                 { duration: PILL_DURATION_MS, easing: PILL_EASING },
               );
+              pulseMobileTabDetent(scope);
             }
           }
         }

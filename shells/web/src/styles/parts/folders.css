@@ -94,9 +94,11 @@
 a.tile-primary[data-open-team-session] > .tile-cover { pointer-events: none; }
 .tile-cover--batch, .tile-cover--empty {
   display: flex; align-items: center; justify-content: center;
+  background: var(--ui-liquid-glass-icon-bg);
+  box-shadow: inset 0 1px 0.5px hsl(0 0% 100% / 0.28);
   color: var(--ui-color-text-muted);
 }
-.tile-cover--batch svg { width: calc(34px * var(--a11y-fs)); height: calc(34px * var(--a11y-fs)); opacity: 0.55; }
+.tile-cover--batch svg { width: calc(34px * var(--a11y-fs)); height: calc(34px * var(--a11y-fs)); opacity: 0.78; }
 .folder-mosaic {
   display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1px;
   overflow: hidden;   /* clip cells to the 90px banner - belt-and-suspenders with the min-0 below */

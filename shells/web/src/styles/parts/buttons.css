@@ -254,11 +254,10 @@
 .theme-fab,                                        /* topbar.css - the theme-cycle FAB (nav-less views) */
 .search-fab,                                       /* topbar.css - desktop Spotlight search FAB */
 .lang-fab {                                       /* topbar.css - language FAB */
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  /* The muted surface at 45%, through its role token: the same colour here, and
-     the one name /info re-points, where the raw --muted slot means muted text. */
-  background: color-mix(in oklab, var(--ui-color-surface-muted) 45%, transparent);
+  -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+  backdrop-filter: var(--ui-liquid-glass-blur);
+  background: var(--ui-liquid-glass-bg);
+  box-shadow: var(--ui-liquid-glass-icon-shadow);
   text-shadow: 0 1px hsl(var(--secondary) / .5);
   color: inherit;   /* the parent's colour, not .btn's or the browser's button or link colour */
   transition: background var(--ui-motion-feedback), box-shadow var(--ui-motion-feedback);

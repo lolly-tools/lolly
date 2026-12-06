@@ -365,10 +365,18 @@ html[data-a11y-motion="reduce"] .ds-bar-more { transition: none; }
     /* The bar reaches the screen edge; the inset lifts its rooms off the
        home-indicator strip. */
     padding-bottom: calc(var(--sp-3) + var(--safe-bottom));
-    background: hsl(var(--background) / .9);
-    backdrop-filter: blur(12px) saturate(1.2);
-    -webkit-backdrop-filter: blur(12px) saturate(1.2);
-    box-shadow: var(--ui-edge-faint);
+    background: var(--ui-liquid-glass-bg);
+    backdrop-filter: var(--ui-liquid-glass-blur);
+    -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+    box-shadow: var(--ui-liquid-glass-shadow);
+  }
+  .ds-rooms > .ds-room-ink {
+    background: var(--ui-liquid-glass-lens);
+    box-shadow: var(--ui-liquid-glass-lens-shadow);
+  }
+  .ds-rooms:not([data-ink]) .ds-room[aria-current="page"] {
+    background: var(--ui-liquid-glass-lens);
+    box-shadow: var(--ui-liquid-glass-lens-shadow);
   }
   .ds-rooms { padding: 0 var(--sp-2); }
   .ds-room { min-height: var(--ds-room-h); padding: 0 var(--sp-6); }
