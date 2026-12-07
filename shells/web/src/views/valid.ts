@@ -48,7 +48,7 @@ import { wireTextHandoffs } from '../lib/text-handoff.ts';
 // Aliased (not `icon`) - this file has function parameters named `icon` (fact(),
 // the change-history `section` builder) that would otherwise shadow the import.
 import { icon as glyph, type IconName } from '../lib/icons.ts';
-import { t, tRaw, tn, tnRaw } from '../i18n.ts';
+import { t, tRaw, tn } from '../i18n.ts';
 import { inputsDigestHtml, seedValuesFromDigest } from './valid-made-from.ts';
 import { recordPanelsHtml } from './valid-record.ts';
 // The WP-F async-job foundation: the watermark work is heavy and long, so it runs
@@ -3122,7 +3122,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
       if (!entries.length) throw new Error(tRaw('No file was signed: {files}', { files: missed }));
       await host.export.file(new Blob([claimBatchZip(entries) as BlobPart], { type: 'application/zip' }), { filename: CLAIM_BATCH_ZIP });
       playSfx('sign');
-      const done = tnRaw('Signed 1 file and requested one zip.', 'Signed {n} files and requested one zip.', { n: entries.length });
+      const done = tRaw('Files signed: {n}. One zip was requested.', { n: entries.length });
       setStatus(failures.length ? `${done} ${tRaw('Not signed: {files}', { files: missed })}` : done, failures.length ? 'is-err' : '');
     } catch (err) {
       setStatus((err as Error)?.message || t('Couldn’t add credentials - try again.'), 'is-err');

@@ -60,7 +60,12 @@ export async function fillPdfA11y(panel: HTMLElement, host: HostV1, file: File |
   const body = panel.querySelector<HTMLElement>('[data-pdf-a11y-body]');
   if (!body || panel.dataset.pdfA11yState) return;
   panel.dataset.pdfA11yState = 'busy';
-  const say = (text: string): void => { body.innerHTML = `<p class="valid-busy">${esc(text)}</p>`; };
+  const say = (text: string): void => {
+    const line = body.ownerDocument.createElement('p');
+    line.className = 'valid-busy';
+    line.textContent = text;
+    body.replaceChildren(line);
+  };
   if (!file || typeof host.pdf?.accessibility !== 'function') {
     panel.dataset.pdfA11yState = 'done';
     say(t('The accessibility checks are not available in this app.'));
