@@ -396,8 +396,8 @@ export async function auditDisplayType(
             evidence: { name, pair: pair.pair, spacing: pair.spacing },
             message:
               pair.spacing === 'tight'
-                ? `${name}: "${pair.pair}" sits closer than the rest of the line.`
-                : `${name}: "${pair.pair}" sits further apart than the rest of the line.`,
+                ? `In “${name}”, “${pair.pair}” sits closer together than the rest of the line.`
+                : `In “${name}”, “${pair.pair}” sits further apart than the rest of the line.`,
           });
         }
       } catch (error) {
@@ -414,7 +414,7 @@ export async function auditDisplayType(
           layerId: finding.a.id,
           field: 'text',
           evidence: { name: finding.a.name, other: finding.b.name, edge: finding.edge, px },
-          message: `${finding.a.name} and ${finding.b.name} share a box edge but their letters do not line up (${px} px). Align by ink?`,
+          message: `“${finding.a.name}” and “${finding.b.name}” share a box edge but their letters do not line up (${px} px).`,
         });
       }
     } catch {
@@ -457,7 +457,7 @@ export async function auditDisplayType(
               layerId: title.layer.id,
               field: 'font',
               evidence: { name, ratio: result.ratio.toFixed(1), ...(result.stroke !== null ? { stroke: result.stroke.toFixed(1) } : {}) },
-              message: `${name} is hard to read at thumbnail size.`,
+              message: `“${name}” is hard to read at thumbnail size.`,
             });
           }
         }

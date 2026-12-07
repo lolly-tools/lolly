@@ -128,13 +128,13 @@ export function mountedFindingMessage(finding: MountedDesignFindingInput): strin
     case 'design.font.unembeddable':
       return `Font coverage could not be verified for “${name}” in ${family ?? ''}. Add or choose a font that covers this text before exporting; a system fallback can change on another device.`;
     case 'design.type.ink-misaligned':
-      return `${name} and ${other ?? ''} share a box edge but their letters do not line up (${px ?? ''} px). Align by ink?`;
+      return `“${name}” and “${other ?? ''}” share a box edge but their letters do not line up (${px ?? ''} px).`;
     case 'design.type.pair-gap':
       return spacing === 'loose'
-        ? `${name}: "${pair ?? ''}" sits further apart than the rest of the line.`
-        : `${name}: "${pair ?? ''}" sits closer than the rest of the line.`;
+        ? `In “${name}”, “${pair ?? ''}” sits further apart than the rest of the line.`
+        : `In “${name}”, “${pair ?? ''}” sits closer together than the rest of the line.`;
     case 'design.type.small-size':
-      return `${name} is hard to read at thumbnail size.`;
+      return `“${name}” is hard to read at thumbnail size.`;
     default:
       return finding.message;
   }

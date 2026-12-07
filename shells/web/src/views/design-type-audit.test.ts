@@ -84,7 +84,7 @@ test('display type: two headlines on one box edge whose letters start apart', as
   assert.equal(finding.layerId, 'title');
   assert.equal(
     mountedDesignFindingMessage(finding),
-    'Title and Subtitle share a box edge but their letters do not line up (6.0 px). Align by ink?'
+    '“Title” and “Subtitle” share a box edge but their letters do not line up (6.0 px).'
   );
   assert.equal(finding.message, mountedDesignFindingMessage(finding));
 });
@@ -102,8 +102,8 @@ test('display type: one tight and one loose pair in a line, worded as rows', asy
     { name: 'Title', pair: 'EF', spacing: 'loose' },
   ]);
   assert.deepEqual(gaps.map(mountedDesignFindingMessage), [
-    'Title: "CD" sits closer than the rest of the line.',
-    'Title: "EF" sits further apart than the rest of the line.',
+    'In “Title”, “CD” sits closer together than the rest of the line.',
+    'In “Title”, “EF” sits further apart than the rest of the line.',
   ]);
   assert.equal(audit.checked.pairGaps, 1);
 });
@@ -161,7 +161,7 @@ test('display type: a hairline title is hard to read at thumbnail size and a str
   assert.equal(finding.evidence.name, 'Title');
   assert.ok(Number(finding.evidence.ratio) < 3);
   assert.equal(finding.evidence.stroke, '0.2');
-  assert.equal(mountedDesignFindingMessage(finding), 'Title is hard to read at thumbnail size.');
+  assert.equal(mountedDesignFindingMessage(finding), '“Title” is hard to read at thumbnail size.');
   assert.equal(hairline.checked.smallSize, 1);
 
   const strong = await auditMountedDesign(canvas, report, {

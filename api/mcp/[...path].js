@@ -153984,11 +153984,11 @@ function mountedFindingMessage(finding4) {
     case "design.font.unembeddable":
       return `Font coverage could not be verified for \u201C${name}\u201D in ${family ?? ""}. Add or choose a font that covers this text before exporting; a system fallback can change on another device.`;
     case "design.type.ink-misaligned":
-      return `${name} and ${other ?? ""} share a box edge but their letters do not line up (${px3 ?? ""} px). Align by ink?`;
+      return `\u201C${name}\u201D and \u201C${other ?? ""}\u201D share a box edge but their letters do not line up (${px3 ?? ""} px).`;
     case "design.type.pair-gap":
-      return spacing === "loose" ? `${name}: "${pair ?? ""}" sits further apart than the rest of the line.` : `${name}: "${pair ?? ""}" sits closer than the rest of the line.`;
+      return spacing === "loose" ? `In \u201C${name}\u201D, \u201C${pair ?? ""}\u201D sits further apart than the rest of the line.` : `In \u201C${name}\u201D, \u201C${pair ?? ""}\u201D sits closer together than the rest of the line.`;
     case "design.type.small-size":
-      return `${name} is hard to read at thumbnail size.`;
+      return `\u201C${name}\u201D is hard to read at thumbnail size.`;
     default:
       return finding4.message;
   }
@@ -154348,23 +154348,36 @@ function pairGaps(glyphs2, options2 = {}) {
     const bounds = boundsOf3(path);
     return bounds ? { bounds, polylines: flatten3(path) } : null;
   });
+  let runTop = Infinity;
+  let runBottom = -Infinity;
+  for (const entry2 of read) {
+    if (!entry2) continue;
+    runTop = Math.min(runTop, entry2.bounds.top);
+    runBottom = Math.max(runBottom, entry2.bounds.bottom);
+  }
+  const given2 = options2.reach;
+  const reach2 = typeof given2 === "number" && Number.isFinite(given2) && given2 > 0 ? given2 : (runBottom - runTop) * PAIR_GAP_REACH_RATIO;
   const gaps = [];
   for (let index2 = 0; index2 + 1 < list4.length; index2++) {
     const a = read[index2];
     const b = read[index2 + 1];
     if (!a || !b) continue;
-    const top = Math.max(a.bounds.top, b.bounds.top);
-    const bottom = Math.min(a.bounds.bottom, b.bounds.bottom);
+    const top = Math.min(a.bounds.top, b.bounds.top);
+    const bottom = Math.max(a.bounds.bottom, b.bounds.bottom);
     if (!(bottom > top)) continue;
-    let gap2 = Infinity;
+    const leftFloor = a.bounds.right - reach2;
+    const rightCeiling = b.bounds.left + reach2;
+    let sum = 0;
+    let lines = 0;
     for (let line2 = 0; line2 < scanlines; line2++) {
       const y = top + (line2 + 0.5) / scanlines * (bottom - top);
       const left = span(a.polylines, y);
       const right = span(b.polylines, y);
-      if (!left || !right) continue;
-      gap2 = Math.min(gap2, right.min - left.max);
+      if (!left && !right) continue;
+      sum += (right ? Math.min(right.min, rightCeiling) : rightCeiling) - (left ? Math.max(left.max, leftFloor) : leftFloor);
+      lines++;
     }
-    if (Number.isFinite(gap2)) gaps.push({ index: index2, left: list4[index2].text, right: list4[index2 + 1].text, gap: gap2 });
+    if (lines) gaps.push({ index: index2, left: list4[index2].text, right: list4[index2 + 1].text, gap: sum / lines });
   }
   return gaps;
 }
@@ -154516,7 +154529,7 @@ function strokeThickness(d) {
   const ink = Math.abs(area2);
   return perimeter > 0 && ink > 0 ? 2 * ink / perimeter : null;
 }
-var DISPLAY_MIN_FONT_SIZE, SHARED_EDGE_TOLERANCE_PX, INK_MISALIGNED_MIN_RATIO, OVERSHOOT_RATIO, DEFAULT_CAP_HEIGHT_RATIO, INK_ALIGNMENT_MAX_FINDINGS, PAIR_GAP_MIN_GLYPHS, PAIR_GAP_MAX_GLYPHS, PAIR_GAP_SCANLINES, PAIR_GAP_TIGHT_RATIO, PAIR_GAP_LOOSE_RATIO, SMALL_SIZE_LONG_SIDE, SMALL_SIZE_MIN_CONTRAST, SMALL_SIZE_MIN_STROKE_PX, SMALL_SIZE_INK_SHARE, FLATTEN_TOLERANCE, EDGE_BAND_RATIO, FLAT_EDGE_MIN_RATIO, SPACED_SCRIPTS, HAS_LETTER_OR_DIGIT, SHARED_EDGES, OUTWARD;
+var DISPLAY_MIN_FONT_SIZE, SHARED_EDGE_TOLERANCE_PX, INK_MISALIGNED_MIN_RATIO, OVERSHOOT_RATIO, DEFAULT_CAP_HEIGHT_RATIO, INK_ALIGNMENT_MAX_FINDINGS, PAIR_GAP_MIN_GLYPHS, PAIR_GAP_MAX_GLYPHS, PAIR_GAP_SCANLINES, PAIR_GAP_REACH_RATIO, PAIR_GAP_TIGHT_RATIO, PAIR_GAP_LOOSE_RATIO, SMALL_SIZE_LONG_SIDE, SMALL_SIZE_MIN_CONTRAST, SMALL_SIZE_MIN_STROKE_PX, SMALL_SIZE_INK_SHARE, FLATTEN_TOLERANCE, EDGE_BAND_RATIO, FLAT_EDGE_MIN_RATIO, SPACED_SCRIPTS, HAS_LETTER_OR_DIGIT, SHARED_EDGES, OUTWARD;
 var init_display_type = __esm({
   "engine/src/display-type.ts"() {
     "use strict";
@@ -154532,11 +154545,12 @@ var init_display_type = __esm({
     PAIR_GAP_MIN_GLYPHS = 3;
     PAIR_GAP_MAX_GLYPHS = 200;
     PAIR_GAP_SCANLINES = 24;
+    PAIR_GAP_REACH_RATIO = 0.15;
     PAIR_GAP_TIGHT_RATIO = 0.55;
     PAIR_GAP_LOOSE_RATIO = 1.8;
     SMALL_SIZE_LONG_SIDE = 160;
     SMALL_SIZE_MIN_CONTRAST = 3;
-    SMALL_SIZE_MIN_STROKE_PX = 1;
+    SMALL_SIZE_MIN_STROKE_PX = 0.5;
     SMALL_SIZE_INK_SHARE = 0.1;
     FLATTEN_TOLERANCE = 0.05;
     EDGE_BAND_RATIO = 5e-3;
@@ -173119,6 +173133,7 @@ __export(src_exports, {
   PAIR_GAP_LOOSE_RATIO: () => PAIR_GAP_LOOSE_RATIO,
   PAIR_GAP_MAX_GLYPHS: () => PAIR_GAP_MAX_GLYPHS,
   PAIR_GAP_MIN_GLYPHS: () => PAIR_GAP_MIN_GLYPHS,
+  PAIR_GAP_REACH_RATIO: () => PAIR_GAP_REACH_RATIO,
   PAIR_GAP_SCANLINES: () => PAIR_GAP_SCANLINES,
   PAIR_GAP_TIGHT_RATIO: () => PAIR_GAP_TIGHT_RATIO,
   PAUSE_DEFAULT_S: () => PAUSE_DEFAULT_S,

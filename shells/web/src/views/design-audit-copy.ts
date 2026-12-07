@@ -37,17 +37,17 @@ export function mountedDesignFindingMessage(finding: MountedDesignFinding): stri
           family: family ?? '',
         });
       case 'design.type.ink-misaligned':
-        return tRaw('{a} and {b} share a box edge but their letters do not line up ({px} px). Align by ink?', {
+        return tRaw('“{a}” and “{b}” share a box edge but their letters do not line up ({px} px).', {
           a: name,
           b: other ?? '',
           px: px ?? '',
         });
       case 'design.type.pair-gap':
         return spacing === 'loose'
-          ? tRaw('{name}: "{pair}" sits further apart than the rest of the line.', { name, pair: pair ?? '' })
-          : tRaw('{name}: "{pair}" sits closer than the rest of the line.', { name, pair: pair ?? '' });
+          ? tRaw('In “{name}”, “{pair}” sits further apart than the rest of the line.', { name, pair: pair ?? '' })
+          : tRaw('In “{name}”, “{pair}” sits closer together than the rest of the line.', { name, pair: pair ?? '' });
       case 'design.type.small-size':
-        return tRaw('{name} is hard to read at thumbnail size.', { name });
+        return tRaw('“{name}” is hard to read at thumbnail size.', { name });
     }
   } catch {
     return finding.message;
