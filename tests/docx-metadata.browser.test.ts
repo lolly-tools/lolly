@@ -20,7 +20,8 @@ async function downloaded(download: Download): Promise<Buffer> {
 test('Strip Data DOCX canvas choices remove one property and reset when the source changes', { skip, timeout: 90_000 }, async () => {
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await page.goto(`${origin}/#/tool/strip-data`, { waitUntil: 'networkidle' }); await shellSettled(page);
+    // A bare open goes to Verify now; an open that carries a value still runs the tool.
+    await page.goto(`${origin}/#/tool/strip-data?properties=`, { waitUntil: 'networkidle' }); await shellSettled(page);
     const chooser = page.waitForEvent('filechooser'); await page.getByRole('button', { name: 'Choose a file…', exact: true }).click(); await (await chooser).setFiles(source);
     const author = page.getByRole('checkbox', { name: 'Remove Author', exact: true }); await author.waitFor();
     assert.equal(await page.locator('[data-export-file]').count(), 0);

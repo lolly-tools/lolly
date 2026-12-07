@@ -34,7 +34,8 @@ test('Office Prepare review uses the real worker, keeps originals unchanged and 
 test('Strip Hidden Data inspects Office files with masked details and no cleaned download', { skip, timeout: 90_000 }, async () => {
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await page.goto(`${origin}/#/tool/strip-data`, { waitUntil: 'networkidle' }); await shellSettled(page);
+    // A bare open goes to Verify now; an open that carries a value still runs the tool.
+    await page.goto(`${origin}/#/tool/strip-data?properties=`, { waitUntil: 'networkidle' }); await shellSettled(page);
     const chooser = page.waitForEvent('filechooser'); await page.getByRole('button', { name: 'Choose a file…', exact: true }).click();
     await (await chooser).setFiles({ name: 'private-file.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from(bytes) });
     await page.locator('.exif-summary').getByText('Office inspection is read-only; nothing was removed.', { exact: false }).waitFor();
