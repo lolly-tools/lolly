@@ -1677,7 +1677,8 @@ export function stripCreditNoteHtml(fileIndex: string, format: string, sources: 
 }
 
 export { claimRights } from './valid-claim-sign.ts';
-import { CLAIM_BATCH_ZIP, claimBatchZip, claimFormatFor, signClaim, signClaimBatch, type ClaimDetails } from './valid-claim-sign.ts';
+import { claimFormatFor, signClaim } from './valid-claim-sign.ts';
+import { claimDetails, claimSignAll, offerClaimBatch } from './valid-claim-batch.ts';
 
 /** The per-file "Add your credentials" action card. Fields start blank; the
  *  author/contact are filled from the opted-in profile after mount (prefillClaim,
@@ -2972,7 +2973,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
   let claimProfile: { firstname?: string; lastname?: string; email?: string; useDetails?: boolean } | null = null;
   let claimProfileLoaded = false;
   async function prefillClaim(root: HTMLElement = reportEl): Promise<void> {
-    offerClaimBatch();
+    offerClaimBatch(reportEl);
     try {
       if (!claimProfileLoaded) {
         claimProfile = (await host.profile?.get?.()) as typeof claimProfile ?? null;
@@ -3072,66 +3073,6 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
   // Sign a fresh Content Credential into one file, PRESERVING any existing chain as
   // ingredients (host.c2pa.sign appends the new claim as the active manifest on top - 
   // the path the Claim tool used). Raster essence also gets the pixel Imprint.
-  /** What the person typed and chose in one credentials panel. */
-  function claimDetails(panel: HTMLElement): ClaimDetails {
-    const val = (name: string): string => (panel.querySelector<HTMLInputElement>(`[data-claim-${name}]`)?.value ?? '').trim();
-    return {
-      author: val('author'), contact: val('contact'), copyright: val('copyright'), title: val('title'),
-      licence: panel.querySelector<HTMLSelectElement>('[data-claim-licence]')?.value ?? '',
-      basis: panel.querySelector<HTMLSelectElement>('[data-claim-basis]')?.value ?? '',
-      durable: !!panel.querySelector<HTMLInputElement>('[data-claim-durable]')?.checked,
-    };
-  }
-
-  /** With several files open that can carry a credential, each panel also offers to sign them all. */
-  function offerClaimBatch(): void {
-    const all = reportEl.querySelectorAll<HTMLButtonElement>('[data-claim-sign-all]');
-    all.forEach((el) => {
-      el.hidden = all.length < 2;
-      el.textContent = t('Sign all {n} as a zip', { n: all.length });
-    });
-  }
-
-  // Sign every open file that can carry a credential with this panel's details, through
-  // the same signClaim the single button uses, and deliver one zip. A file that fails
-  // is listed by name and left out. The durable mark is this panel's own choice, so a
-  // panel with no such box (a PDF, a video) adds none.
-  async function claimSignAll(btn: HTMLButtonElement): Promise<void> {
-    const panel = btn.closest<HTMLElement>('[data-claim-panel]');
-    if (!panel) return;
-    const statusEl = panel.querySelector<HTMLElement>('[data-claim-status]');
-    const setStatus = (msg: string, cls = ''): void => { if (statusEl) { statusEl.textContent = msg; statusEl.className = `valid-claim-status ${cls}`; } };
-    const panels = [...reportEl.querySelectorAll<HTMLElement>('[data-claim-panel]')];
-    const files = panels.flatMap((el) => {
-      const file = activeFiles[Number(el.dataset.claimPanel)];
-      return file ? [{
-        name: file.name,
-        format: { key: el.dataset.claimKey ?? '', mime: el.dataset.claimMime || 'application/octet-stream', raster: el.dataset.claimRaster === '1' },
-        bytes: async (): Promise<Uint8Array> => {
-          if (file.size > MAX_VERIFY_BYTES) throw new Error(t('File is too large to sign here.'));
-          return new Uint8Array(await file.arrayBuffer());
-        },
-      }] : [];
-    });
-    btn.disabled = true;
-    setStatus(t('Signing…'), 'is-busy');
-    try {
-      if (!host.c2pa?.sign) throw new Error(t('Signing isn’t available in this app.'));
-      const { entries, failures } = await signClaimBatch(host, files, claimDetails(panel));
-      const missed = failures.map((f) => `${f.name} (${tRaw(f.reason)})`).join('; ');
-      if (!entries.length) throw new Error(tRaw('No file was signed: {files}', { files: missed }));
-      await host.export.file(new Blob([claimBatchZip(entries) as BlobPart], { type: 'application/zip' }), { filename: CLAIM_BATCH_ZIP });
-      playSfx('sign');
-      const done = tRaw('Files signed: {n}. One zip was requested.', { n: entries.length });
-      setStatus(failures.length ? `${done} ${tRaw('Not signed: {files}', { files: missed })}` : done, failures.length ? 'is-err' : '');
-    } catch (err) {
-      setStatus((err as Error)?.message || t('Couldn’t add credentials - try again.'), 'is-err');
-      host.log('warn', 'valid: claim batch sign failed', { error: String((err as Error)?.message || err) });
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
   async function claimSign(btn: HTMLButtonElement): Promise<void> {
     const i = Number(btn.dataset.claimSign);
     const file = activeFiles[i];
@@ -3397,7 +3338,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
     const claim = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-claim-sign]');
     if (claim) { void claimSign(claim); }
     const claimAll = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-claim-sign-all]');
-    if (claimAll) { void claimSignAll(claimAll); }
+    if (claimAll) { void claimSignAll(claimAll, { host, reportEl, fileAt: (i) => activeFiles[i], maxBytes: MAX_VERIFY_BYTES }); }
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-clean-copy]');
     if (btn) downloadCleanCopy(btn);
     const rec = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-recreate]');
