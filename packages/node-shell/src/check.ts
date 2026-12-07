@@ -7,7 +7,7 @@
  * (schemas/check-report-v1.schema.json) with five families:
  *
  *   structure  `inspectDesignV1` over the document's layers.
- *   render     the mounted audit (clipping, contrast, font coverage) in the web shell,
+ *   render     the mounted audit (clipping, contrast, font coverage, display type) in the web shell,
  *              through the browser tier, the document opened there as a saved session
  *              with its pictures (`designChecksViaSession`). Without a browser,
  *              a built shell or a shell that has the hook, the family is `unavailable`
@@ -789,6 +789,11 @@ async function renderFamily(input: DesignInput, opts: CheckFileOptionsV1, lookup
   const notes = [
     `Checked ${plural(Number(checked.overflow) || 0, 'text layer')} for clipping, ${Number(checked.contrast) || 0} for contrast and ${Number(checked.fonts) || 0} for font coverage.`,
   ];
+  // Display type (plan 399): present only when the shell that answered runs those checks.
+  if (['inkAlignment', 'pairGaps', 'smallSize'].some((key) => typeof checked[key] === 'number'))
+    notes.push(
+      `Display type: measured the letters of ${plural(Number(checked.inkAlignment) || 0, 'large text layer')} for alignment, compared letter gaps in ${plural(Number(checked.pairGaps) || 0, 'line')} and ${Number(checked.smallSize) ? 'read the title at thumbnail size' : 'did not read the title at thumbnail size'}.`
+    );
   if (session.tokenSelection && opts.theme) notes.push(`The editor was opened in the ${opts.theme} theme.`);
   if (session.designSystem !== undefined) notes.push(`The page resolved linked colours in the ${ds?.origin === 'file' ? '--file' : 'terminal'} design system this check uses.`);
   if (value.settled === false) notes.push('The canvas had not settled when the checks ran, so layers still painting may be missing.');

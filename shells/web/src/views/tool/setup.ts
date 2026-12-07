@@ -959,6 +959,7 @@ export function documentSurface(tview: ToolViewCtx): void {
         whenSettled: () => tview.runtime.whenSettled(),
         paintPending: () => tview.rafId !== 0 || tview.pendingFrame !== null,
         resolveFont: (style, text, place) => fontCoversText(style, text, tview.host.text, undefined, place),
+        ...(await import('../design-type-sources.ts')).displayTypeSources(tview.host),
       });
     },
   }; tview.documentSurface = documentSurface;
