@@ -16,6 +16,7 @@ import { installStaleShellRecovery, looksLikeChunkError } from './lib/stale-shel
  */
 
 import { recordFeaturedRoute } from './lib/featured-activity.ts';
+import { retiredViewRoute } from './lib/tool-retired-views.ts';
 import { clearSiteToolSources } from './lib/site-tools-context.ts';
 import { mountIOSTextScale } from './lib/ios-text-scale.ts';
 import { installPreventUiZoom } from './lib/prevent-ui-zoom.ts';
@@ -2409,6 +2410,12 @@ function rebrandDeckRedirect(url: string): Route {
   return { name: 'rebrand', params: 'mode=keep' };
 }
 
+/** A tool that retired into a view (lib/tool-retired-views.ts): replace the address and read the route again. */
+function retiredViewRedirect(url: string): Route {
+  history.replaceState(history.state, '', url);
+  return parseRoute();
+}
+
 function parseRoute(): Route {
   const hash = window.location.hash.slice(1);
 
@@ -2417,6 +2424,8 @@ function parseRoute(): Route {
     const parts = (path ?? '').split('/').filter(Boolean);
     if (parts[0] === 'tool' && parts[1]) {
       if (isBareRebrandDeck(parts[1], query)) return rebrandDeckRedirect('#/rebrand?mode=keep');
+      const intoView = retiredViewRoute(parts[1], query);
+      if (intoView) return retiredViewRedirect(intoView);
       return { name: 'tool', toolId: canonToolId(parts[1]), params: retiredToolParams(parts[1], query || '') };
     }
     // #/design mirrors the /design vanity path (plan 171): before this, the hash
@@ -2529,6 +2538,8 @@ function parseRoute(): Route {
   // back to /t/<id>; this branch is what re-mounts on client-side popstate to it.
   if (pathParts.length === 2 && pathParts[0] === 't') {
     if (isBareRebrandDeck(pathParts[1]!, window.location.search.slice(1))) return rebrandDeckRedirect('/#/rebrand?mode=keep');
+    const intoView = retiredViewRoute(pathParts[1]!, window.location.search.slice(1));
+    if (intoView) return retiredViewRedirect(`/${intoView}`);
     return { name: 'tool', toolId: canonToolId(pathParts[1]!), params: retiredToolParams(pathParts[1]!, window.location.search.slice(1)) };
   }
   // /p (Projects root) and /p/<folderId> deep links → redirect into the canonical

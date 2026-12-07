@@ -990,8 +990,8 @@
       "icon": "wrench",
       "aliases": [],
       "tools": [
-        "strip-data#lolly-strip-hidden-data-and-redact",
-        "redact#lolly-strip-hidden-data-and-redact",
+        "strip-data#hidden-data-and-redact",
+        "redact#hidden-data-and-redact",
         "compress-pdf#pdf-pages",
         "convert-image#convert-image-and-convert-font",
         "font-convert#convert-image-and-convert-font",

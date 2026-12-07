@@ -277,6 +277,12 @@ export function openFileInUtility(target: NativeUtilityTarget, file: File): void
     routeToConsumer('#/convert', /^#\/convert([?/]|$)/.test(window.location.hash));
     return;
   }
+  // Strip Hidden Data is part of Verify now, so the file opens there with its report.
+  if (target === 'strip-data') {
+    setPendingVerify({ files: [file] });
+    routeToConsumer('#/verify', /^#\/(verify|valid|v)([?/]|$)/.test(window.location.hash));
+    return;
+  }
   pendingToolFile = { toolId: target, file };
   routeToConsumer(`#/tool/${target}`, onToolRoute(target));
 }

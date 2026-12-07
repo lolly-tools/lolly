@@ -42,7 +42,7 @@
       "typeEscapes": 13
     },
     "shells/web/src/lib/drop-router.ts": {
-      "lines": 1528,
+      "lines": 1533,
       "largestFunctionLines": 185,
       "importFanIn": 25,
       "importFanOut": 40,
@@ -154,10 +154,10 @@
       "typeEscapes": 10
     },
     "shells/web/src/views/valid.ts": {
-      "lines": 2484,
-      "largestFunctionLines": 1895,
+      "lines": 2450,
+      "largestFunctionLines": 1869,
       "importFanIn": 3,
-      "importFanOut": 63,
+      "importFanOut": 66,
       "typeEscapes": 1
     }
   },
