@@ -77,6 +77,39 @@ private func uiColor(from rgb: [CGFloat]?, fallback: UIColor, alpha: CGFloat = 1
     return UIColor(red: r, green: g, blue: b, alpha: alpha)
 }
 
+/// Ensure unselected tab glyphs and labels have high contrast over translucent
+/// Liquid Glass: lift luminance lighter in dark/brand themes and deeper in light
+/// themes while keeping the active design system's subtle hue.
+private func highContrastInactiveColor(from rgb: [CGFloat]?, dark: Bool) -> UIColor {
+    let fallback = dark
+        ? UIColor(red: 0.92, green: 0.96, blue: 0.94, alpha: 0.95)
+        : UIColor(red: 0.09, green: 0.14, blue: 0.13, alpha: 0.92)
+    guard let rgb = rgb, rgb.count >= 3 else { return fallback }
+    var r = min(max(rgb[0], 0), 1)
+    var g = min(max(rgb[1], 0), 1)
+    var b = min(max(rgb[2], 0), 1)
+    let lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    if dark {
+        let targetLum: CGFloat = 0.90
+        if lum < targetLum {
+            let t = min(max((targetLum - lum) / max(1.0 - lum, 0.001), 0), 1)
+            r += (1.0 - r) * t
+            g += (1.0 - g) * t
+            b += (1.0 - b) * t
+        }
+        return UIColor(red: r, green: g, blue: b, alpha: 0.95)
+    } else {
+        let targetLum: CGFloat = 0.14
+        if lum > targetLum {
+            let scale = targetLum / max(lum, 0.001)
+            r = min(max(r * scale, 0), 1)
+            g = min(max(g * scale, 0), 1)
+            b = min(max(b * scale, 0), 1)
+        }
+        return UIColor(red: r, green: g, blue: b, alpha: 0.92)
+    }
+}
+
 /// Crisp vector template icons matching Lolly's four main view glyphs.
 private enum LollyTabIcons {
     private static var cache: [String: UIImage] = [:]
@@ -364,11 +397,7 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             ? UIColor(red: 0.384, green: 0.878, blue: 0.616, alpha: 1.0)
             : UIColor(red: 0.047, green: 0.196, blue: 0.173, alpha: 1.0)
         let accentColor = uiColor(from: state.colors?.accent, fallback: defaultAccent, alpha: 1.0)
-        let inactiveColor = uiColor(
-            from: state.colors?.inactive,
-            fallback: UIColor.secondaryLabel,
-            alpha: state.dark ? 0.88 : 0.84
-        )
+        let inactiveColor = highContrastInactiveColor(from: state.colors?.inactive, dark: state.dark)
 
         tabBarController.tabBar.tintColor = accentColor
         tabBarController.tabBar.unselectedItemTintColor = inactiveColor

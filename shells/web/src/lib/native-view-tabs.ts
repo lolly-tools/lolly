@@ -52,7 +52,7 @@ export interface NativeViewTabColors {
   accent: Rgb01Tuple;
   /** Primary brand accent (--primary). */
   fill: Rgb01Tuple;
-  /** Muted foreground for inactive tab glyphs and labels (--muted-foreground). */
+  /** Contrast-boosted foreground for inactive tab glyphs and labels over Liquid Glass (--foreground). */
   inactive: Rgb01Tuple;
   /** Raised surface tint (--card). */
   surface: Rgb01Tuple;
@@ -193,6 +193,29 @@ export function parseCssColorToRgb01(raw: string | null | undefined): Rgb01Tuple
   return null;
 }
 
+function highContrastInactiveRgb(raw: Rgb01Tuple, dark: boolean): Rgb01Tuple {
+  let [r, g, b] = raw;
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  if (dark) {
+    const target = 0.9;
+    if (lum < target) {
+      const tVal = Math.min(1, Math.max(0, (target - lum) / Math.max(1 - lum, 0.001)));
+      r += (1 - r) * tVal;
+      g += (1 - g) * tVal;
+      b += (1 - b) * tVal;
+    }
+  } else {
+    const target = 0.14;
+    if (lum > target) {
+      const scale = target / Math.max(lum, 0.001);
+      r *= scale;
+      g *= scale;
+      b *= scale;
+    }
+  }
+  return [roundColor(r), roundColor(g), roundColor(b)];
+}
+
 function resolveTabColors(doc: Document, win: Window, dark: boolean): NativeViewTabColors {
   const cs = win.getComputedStyle?.(doc.documentElement);
   const readVar = (name: string): Rgb01Tuple | null =>
@@ -200,12 +223,13 @@ function resolveTabColors(doc: Document, win: Window, dark: boolean): NativeView
 
   const fallbackAccent: Rgb01Tuple = dark ? [0.3843, 0.8784, 0.6157] : [0.0471, 0.1961, 0.1725];
   const fallbackFill: Rgb01Tuple = dark ? [0.1882, 0.7294, 0.4706] : [0.0471, 0.1961, 0.1725];
-  const fallbackInactive: Rgb01Tuple = dark ? [0.65, 0.72, 0.7] : [0.31, 0.39, 0.37];
+  const fallbackInactive: Rgb01Tuple = dark ? [0.92, 0.96, 0.94] : [0.09, 0.14, 0.13];
   const fallbackSurface: Rgb01Tuple = dark ? [0.07, 0.13, 0.12] : [0.93, 0.96, 0.93];
 
   const fill = readVar('--primary') ?? readVar('--primary-text') ?? fallbackFill;
   const accent = readVar('--primary-text') ?? fill ?? fallbackAccent;
-  const inactive = readVar('--muted-foreground') ?? readVar('--foreground') ?? fallbackInactive;
+  const baseInactive = readVar('--foreground') ?? readVar('--muted-foreground') ?? fallbackInactive;
+  const inactive = highContrastInactiveRgb(baseInactive, dark);
   const surface = readVar('--card') ?? readVar('--background') ?? fallbackSurface;
 
   return { accent, fill, inactive, surface };

@@ -180,12 +180,29 @@ test('selectNativeViewTab updates location.hash only for known main view keys', 
   assert.deepEqual(parseCssColorToRgb01('#30ba78'), [0.1882, 0.7294, 0.4706]);
   document.documentElement.style.setProperty('--primary', '18 76% 48%');
   document.documentElement.style.setProperty('--primary-text', '18 82% 34%');
+  document.documentElement.style.setProperty('--foreground', '170 25% 42%');
   document.documentElement.dataset.nativeViewTabs = 'ios';
-  const morning = computeNativeViewTabsState(document, window);
-  assert.ok(morning && morning.state.colors.accent[0] > morning.state.colors.accent[2], 'active tab accent tracks design-system --primary-text');
+  const morningLight = computeNativeViewTabsState(document, window);
+  assert.ok(morningLight && morningLight.state.colors.accent[0] > morningLight.state.colors.accent[2], 'active tab accent tracks design-system --primary-text');
+  const lightInactiveLum =
+    0.2126 * morningLight!.state.colors.inactive[0] +
+    0.7152 * morningLight!.state.colors.inactive[1] +
+    0.0722 * morningLight!.state.colors.inactive[2];
+  assert.ok(lightInactiveLum <= 0.15, `light theme inactive tabs stay dark for high glass contrast: ${lightInactiveLum}`);
+
+  document.documentElement.dataset.theme = 'dark';
+  const morningDark = computeNativeViewTabsState(document, window);
+  const darkInactiveLum =
+    0.2126 * morningDark!.state.colors.inactive[0] +
+    0.7152 * morningDark!.state.colors.inactive[1] +
+    0.0722 * morningDark!.state.colors.inactive[2];
+  assert.ok(darkInactiveLum >= 0.89, `dark theme inactive tabs lift light for high glass contrast: ${darkInactiveLum}`);
+
+  delete document.documentElement.dataset.theme;
   delete document.documentElement.dataset.nativeViewTabs;
   document.documentElement.style.removeProperty('--primary');
   document.documentElement.style.removeProperty('--primary-text');
+  document.documentElement.style.removeProperty('--foreground');
   assert.equal(selectNativeViewTab('projects', window), true);
   assert.equal(window.location.hash, '#/p');
 });
