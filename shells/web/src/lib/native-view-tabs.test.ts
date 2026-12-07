@@ -207,6 +207,96 @@ test('selectNativeViewTab updates location.hash only for known main view keys', 
   assert.equal(window.location.hash, '#/p');
 });
 
+test('iOS Design tool compact layout drives native Liquid Glass mobile tabs and yields during text editing', () => {
+  document.documentElement.dataset.nativeViewTabs = 'ios';
+  Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+  const footer = document.querySelector<HTMLElement>('footer.gallery-footer')!;
+  footer.hidden = true;
+
+  const layout = document.createElement('div');
+  layout.className = 'tool-layout';
+  layout.innerHTML = `
+    <div class="export-overlay">
+      <div class="export-popup is-floating" role="dialog" aria-modal="true"></div>
+    </div>
+  `;
+  const stage = document.createElement('div');
+  stage.className = 'tool-stage';
+  stage.dataset.designLayout = 'compact';
+  stage.innerHTML = `
+    <div class="design-compact-actions">
+      <button type="button" data-design-tab="design_add"><span>Add</span></button>
+      <button type="button" data-design-tab="design_layers" aria-pressed="false"><span>Layer/Page</span></button>
+      <button type="button" data-design-tab="design_inspect" aria-pressed="false"><span>Inspect</span></button>
+      <button type="button" data-design-tab="design_more"><span>More</span></button>
+      <button type="button" class="design-text-done" data-design-tab="design_done" hidden><span>Done</span></button>
+    </div>
+  `;
+  layout.appendChild(stage);
+  document.body.appendChild(layout);
+  const actionsEl = stage.querySelector<HTMLElement>('.design-compact-actions')!;
+  const exportPopup = layout.querySelector<HTMLElement>('.export-popup')!;
+  stubRect(actionsEl, { left: 0, top: 784, width: 390, height: 60 });
+  stubRect(exportPopup, { left: 0, top: 600, width: 390, height: 300 });
+
+  const inspectBtn = actionsEl.querySelector<HTMLButtonElement>('[data-design-tab="design_inspect"]')!;
+  const addBtn = actionsEl.querySelector<HTMLButtonElement>('[data-design-tab="design_add"]')!;
+  const doneBtn = actionsEl.querySelector<HTMLButtonElement>('.design-text-done')!;
+  let addClicks = 0;
+  addBtn.addEventListener('click', () => {
+    addClicks++;
+  });
+  inspectBtn.addEventListener('click', () => {
+    const next = inspectBtn.getAttribute('aria-pressed') !== 'true';
+    inspectBtn.setAttribute('aria-pressed', String(next));
+  });
+
+  try {
+    const atRest = computeNativeViewTabsState(document, window);
+    assert.ok(atRest);
+    assert.equal(atRest.state.visible, true);
+    assert.equal(atRest.state.placement, 'bottom');
+    assert.equal(atRest.state.searchVisible, false);
+    assert.equal(atRest.state.active, 'design_canvas');
+    assert.deepEqual(
+      atRest.state.tabs.map(item => item.key),
+      ['design_canvas', 'design_add', 'design_layers', 'design_inspect', 'design_more'],
+    );
+
+    // Selecting design_add triggers the Add menu button without altering active tab.
+    assert.equal(selectNativeViewTab('design_add', window, document), true);
+    assert.equal(addClicks, 1);
+
+    // Selecting design_inspect toggles Inspect open and moves active to design_inspect.
+    assert.equal(selectNativeViewTab('design_inspect', window, document), true);
+    assert.equal(inspectBtn.getAttribute('aria-pressed'), 'true');
+    const inspectOpen = computeNativeViewTabsState(document, window);
+    assert.equal(inspectOpen?.state.active, 'design_inspect');
+
+    // Selecting design_canvas collapses the open sheet back to canvas peek.
+    assert.equal(selectNativeViewTab('design_canvas', window, document), true);
+    assert.equal(inspectBtn.getAttribute('aria-pressed'), 'false');
+    const collapsed = computeNativeViewTabsState(document, window);
+    assert.equal(collapsed?.state.active, 'design_canvas');
+
+    // Opening the mobile Export sheet (.tool-layout.export-open) hides native tabs behind the sheet.
+    layout.classList.add('export-open');
+    const exportOpen = computeNativeViewTabsState(document, window);
+    assert.equal(exportOpen?.state.visible, false);
+    layout.classList.remove('export-open');
+
+    // Entering text editing shows the HTML Done button above the keyboard and hides native tabs.
+    stage.classList.add('is-text-editing');
+    doneBtn.hidden = false;
+    const textEditing = computeNativeViewTabsState(document, window);
+    assert.equal(textEditing?.state.visible, false);
+  } finally {
+    layout.remove();
+    footer.hidden = false;
+    delete document.documentElement.dataset.nativeViewTabs;
+  }
+});
+
 test('every rule in native-view-tabs.css is gated on html[data-native-view-tabs]', () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const css = readFileSync(

@@ -33,9 +33,16 @@ import { playSfx } from './sfx.ts';
 export type NativeViewTabsPlatform = 'mac' | 'ios';
 export type NativeViewTabsPlacement = 'top' | 'bottom';
 export type Rgb01Tuple = [number, number, number];
+export type DesignMobileTabKey =
+  | 'design_canvas'
+  | 'design_add'
+  | 'design_layers'
+  | 'design_inspect'
+  | 'design_more';
+export type NativeTabKey = ViewToggleKey | DesignMobileTabKey;
 
 export interface NativeViewTabItem {
-  key: ViewToggleKey;
+  key: NativeTabKey;
   href: string;
   label: string;
 }
@@ -61,7 +68,7 @@ export interface NativeViewTabColors {
 export interface NativeViewTabsState {
   visible: boolean;
   placement: NativeViewTabsPlacement;
-  active: ViewToggleKey | null;
+  active: NativeTabKey | null;
   compactIconsOnly: boolean;
   rtl: boolean;
   dark: boolean;
@@ -102,8 +109,28 @@ const VALID_KEYS = new Set<ViewToggleKey>([
   'projects',
 ]);
 
+const DESIGN_TAB_KEYS = new Set<DesignMobileTabKey>([
+  'design_canvas',
+  'design_add',
+  'design_layers',
+  'design_inspect',
+  'design_more',
+]);
+
+const DEFAULT_DESIGN_LABELS: Record<DesignMobileTabKey, string> = {
+  design_canvas: 'Canvas',
+  design_add: 'Add',
+  design_layers: 'Layer/Page',
+  design_inspect: 'Inspect',
+  design_more: 'More',
+};
+
 function isValidKey(raw: string | undefined | null): raw is ViewToggleKey {
   return !!raw && VALID_KEYS.has(raw as ViewToggleKey);
+}
+
+function isDesignTabKey(raw: string | undefined | null): raw is DesignMobileTabKey {
+  return !!raw && DESIGN_TAB_KEYS.has(raw as DesignMobileTabKey);
 }
 
 function roundMetric(n: number): number {
@@ -268,21 +295,47 @@ function rectsOverlap(a: NativeViewTabSlot, b: DOMRect): boolean {
   );
 }
 
+function isOverlayElementOpen(el: HTMLElement, win: Window | null): boolean {
+  if (el.hasAttribute('hidden')) return false;
+  // Tool export sheets (.export-popup.is-floating) keep their aria-modal attribute in
+  // the DOM while parked offscreen inside a closed .export-overlay; they are only open
+  // when their enclosing .tool-layout carries .export-open.
+  if (el.classList.contains('export-popup') || el.closest('.export-overlay')) {
+    const layout = el.closest('.tool-layout');
+    if (!layout?.classList.contains('export-open')) return false;
+  }
+  const style = win?.getComputedStyle?.(el);
+  if (style) {
+    if (
+      style.display === 'none' ||
+      style.visibility === 'hidden' ||
+      Number.parseFloat(style.opacity || '1') === 0
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /** True when a modal dialog or an overlapping floating menu sits over the tab slot. */
-export function isSlotOccluded(doc: Document, slot: NativeViewTabSlot | null): boolean {
+export function isSlotOccluded(
+  doc: Document,
+  slot: NativeViewTabSlot | null,
+  win: Window | null = doc.defaultView,
+): boolean {
   if (doc.querySelector('dialog[open]:not(.view-loading)')) return true;
   if (doc.querySelector('.spotlight-backdrop:not([hidden]), .spotlight-panel--modal:not([hidden])')) {
     return true;
   }
   for (const modal of doc.querySelectorAll<HTMLElement>('[aria-modal="true"]')) {
-    if (!modal.hasAttribute('hidden')) return true;
+    if (isOverlayElementOpen(modal, win)) return true;
   }
   if (!slot) return false;
   const popovers = doc.querySelectorAll<HTMLElement>(
-    '.profile-menu, .body-popover, .workspace-team-popover-host, .spotlight-overlay:not([hidden])',
+    '.profile-menu, .body-popover, .workspace-team-popover-host, .spotlight-overlay:not([hidden]), .export-popup:not([hidden]), .color-popover:not([hidden])',
   );
   for (const pop of popovers) {
-    if (pop.hasAttribute('hidden')) continue;
+    if (!isOverlayElementOpen(pop, win)) continue;
     const rect = pop.getBoundingClientRect();
     if (rectsOverlap(slot, rect)) return true;
   }
@@ -348,6 +401,74 @@ function readTabsFromNav(nav: HTMLElement | null): {
   };
 }
 
+function readDesignMobileTabs(doc: Document): {
+  actionsEl: HTMLElement;
+  slot: NativeViewTabSlot | null;
+  tabs: NativeViewTabItem[];
+  active: DesignMobileTabKey;
+} | null {
+  const stage = doc.querySelector<HTMLElement>('.tool-stage[data-design-layout="compact"]');
+  if (!stage) return null;
+  if (
+    stage.classList.contains('is-text-editing') ||
+    stage.classList.contains('is-chrome-hidden') ||
+    stage.matches('.fc-lining, .fc-penning, .fc-penciling')
+  ) {
+    return null;
+  }
+  const actionsEl = stage.querySelector<HTMLElement>('.design-compact-actions');
+  if (!actionsEl || actionsEl.hidden) return null;
+  const doneBtn = actionsEl.querySelector<HTMLElement>('.design-text-done');
+  if (doneBtn && !doneBtn.hidden) return null;
+
+  const labelFor = (key: DesignMobileTabKey): string => {
+    const btn = actionsEl.querySelector<HTMLElement>(`[data-design-tab="${key}"]`);
+    return (
+      btn?.querySelector('span')?.textContent?.trim() ||
+      btn?.getAttribute('aria-label')?.trim() ||
+      t(DEFAULT_DESIGN_LABELS[key])
+    );
+  };
+
+  const openBottomSheet = doc.querySelector<HTMLElement>(
+    '.fc-popover--bottom-sheet[data-design-sheet]',
+  )?.dataset.designSheet;
+  const inspectPressed =
+    actionsEl.querySelector<HTMLElement>('[data-design-tab="design_inspect"]')?.getAttribute('aria-pressed') === 'true';
+  const layersPressed =
+    actionsEl.querySelector<HTMLElement>('[data-design-tab="design_layers"]')?.getAttribute('aria-pressed') === 'true';
+
+  const active: DesignMobileTabKey =
+    openBottomSheet === 'design_add' || openBottomSheet === 'design_more'
+      ? openBottomSheet
+      : inspectPressed
+        ? 'design_inspect'
+        : layersPressed
+          ? 'design_layers'
+          : 'design_canvas';
+
+  const ordered: DesignMobileTabKey[] = [
+    'design_canvas',
+    'design_add',
+    'design_layers',
+    'design_inspect',
+    'design_more',
+  ];
+
+  const tabs: NativeViewTabItem[] = ordered.map(key => ({
+    key,
+    href: '#design',
+    label: key === 'design_canvas' ? t(DEFAULT_DESIGN_LABELS.design_canvas) : labelFor(key),
+  }));
+
+  return {
+    actionsEl,
+    slot: toSlot(actionsEl.getBoundingClientRect()),
+    tabs,
+    active,
+  };
+}
+
 function isNarrowViewport(win: Window): boolean {
   if (win.matchMedia) {
     const mq = win.matchMedia('(max-width: 640px)');
@@ -382,6 +503,36 @@ export function computeNativeViewTabsState(
   const colors = resolveTabColors(doc, win, dark);
   const { searchPlaceholder, searchQuery } = readSearchSnapshot(doc);
   const narrow = isNarrowViewport(win);
+
+  if (platform === 'ios') {
+    const designMobile = readDesignMobileTabs(doc);
+    if (designMobile) {
+      const visible =
+        !!designMobile.slot &&
+        designMobile.tabs.length > 0 &&
+        !isSlotOccluded(doc, designMobile.slot);
+      return {
+        platform,
+        activeNav: visible ? designMobile.actionsEl : null,
+        hideFooterSearch: false,
+        state: {
+          visible,
+          placement: 'bottom',
+          active: designMobile.active,
+          compactIconsOnly: false,
+          rtl,
+          dark,
+          reducedTransparency,
+          tabs: designMobile.tabs,
+          slot: visible ? designMobile.slot : null,
+          colors,
+          searchVisible: false,
+          searchPlaceholder: '',
+          searchQuery: '',
+        },
+      };
+    }
+  }
 
   if (narrow) {
     const footer = doc.querySelector<HTMLElement>('footer.gallery-footer');
@@ -460,7 +611,7 @@ function syncInertControls(
   hideFooterSearch: boolean,
 ): void {
   const all = doc.querySelectorAll<HTMLElement>(
-    '.gallery-topbar .view-toggle, footer.gallery-footer .gallery-footer-views',
+    '.gallery-topbar .view-toggle, footer.gallery-footer .gallery-footer-views, .design-compact-actions',
   );
   for (const nav of all) {
     const makeInert = nav === hiddenByNative;
@@ -478,8 +629,39 @@ let installed = false;
 let lastSentJson = '';
 let rafPending = false;
 
-/** Navigate to a main view tab chosen from the native AppKit or UIKit control. */
-export function selectNativeViewTab(key: string, win: Window = window): boolean {
+/** Navigate to a main view tab or trigger a Design mobile tab from the native AppKit or UIKit control. */
+export function selectNativeViewTab(
+  key: string,
+  win: Window = window,
+  doc: Document = typeof document !== 'undefined' ? document : (win as Window & { document: Document }).document,
+): boolean {
+  if (isDesignTabKey(key)) {
+    const actionsEl = doc?.querySelector<HTMLElement>(
+      '.tool-stage[data-design-layout="compact"] .design-compact-actions',
+    );
+    if (!actionsEl || actionsEl.hidden) return false;
+    if (key === 'design_canvas') {
+      const openPopover = doc.querySelector<HTMLElement>('.fc-popover');
+      if (openPopover) {
+        const KeyEv =
+          (win as Window & { KeyboardEvent?: typeof KeyboardEvent }).KeyboardEvent ?? KeyboardEvent;
+        openPopover.dispatchEvent(new KeyEv('keydown', { key: 'Escape', bubbles: true }));
+      }
+      const activeToggle = actionsEl.querySelector<HTMLButtonElement>(
+        '[data-design-tab="design_inspect"][aria-pressed="true"], [data-design-tab="design_layers"][aria-pressed="true"]',
+      );
+      if (activeToggle) {
+        playSfx('toggle');
+        activeToggle.click();
+      }
+      return true;
+    }
+    const target = actionsEl.querySelector<HTMLButtonElement>(`[data-design-tab="${key}"]`);
+    if (!target || target.hidden) return false;
+    playSfx('toggle');
+    target.click();
+    return true;
+  }
   if (!isValidKey(key)) return false;
   const href = VIEW_TOGGLE_HREFS[key];
   if (!href) return false;
@@ -579,7 +761,16 @@ export function initNativeViewTabs(): () => void {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['open', 'hidden', 'class', 'aria-current', 'aria-modal', 'placeholder'],
+      attributeFilter: [
+        'open',
+        'hidden',
+        'class',
+        'aria-current',
+        'aria-pressed',
+        'aria-modal',
+        'placeholder',
+        'data-design-layout',
+      ],
     });
   }
 

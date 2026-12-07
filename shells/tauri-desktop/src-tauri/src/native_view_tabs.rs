@@ -35,15 +35,6 @@ impl ViewTabKey {
             Self::Projects => "projects",
         }
     }
-
-    pub const fn icon_tag(self) -> isize {
-        match self {
-            Self::Tools => 0,
-            Self::Utilities => 1,
-            Self::Catalog => 2,
-            Self::Projects => 3,
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -277,12 +268,10 @@ mod macos {
         }
     }
 
-    /// Vector template drawing callback for `NSCustomImageRep`. The rep's tag
-    /// selects which of Lolly's four main view glyphs to stroke at 15x15 pt.
-    extern "C-unwind" fn draw_tab_icon(_this: &AnyObject, _cmd: Sel, rep: *mut AnyObject) -> Bool {
-        if rep.is_null() {
-            return Bool::NO;
-        }
+    /// Vector template drawing implementation for `NSCustomImageRep` (15x15 pt).
+    /// Note: `NSCustomImageRep` inherits from `NSImageRep : NSObject`, which does NOT
+    /// implement `tag` / `setTag:`, so each of the four view icons binds its own draw selector.
+    fn draw_tab_glyph(tag: isize) -> Bool {
         unsafe {
             let Some(color_cls) = AnyClass::get(c"NSColor") else {
                 return Bool::NO;
@@ -310,7 +299,6 @@ mod macos {
                 p
             };
 
-            let tag: isize = msg_send![&*rep, tag];
             match tag {
                 // 0: Tools - Lolly's leaning lollipop (circle at (15,9) r=7, swirl, stick).
                 0 => {
@@ -420,6 +408,19 @@ mod macos {
         Bool::YES
     }
 
+    extern "C-unwind" fn draw_tab_tools(_this: &AnyObject, _cmd: Sel, rep: *mut AnyObject) -> Bool {
+        if rep.is_null() { Bool::NO } else { draw_tab_glyph(0) }
+    }
+    extern "C-unwind" fn draw_tab_utilities(_this: &AnyObject, _cmd: Sel, rep: *mut AnyObject) -> Bool {
+        if rep.is_null() { Bool::NO } else { draw_tab_glyph(1) }
+    }
+    extern "C-unwind" fn draw_tab_catalog(_this: &AnyObject, _cmd: Sel, rep: *mut AnyObject) -> Bool {
+        if rep.is_null() { Bool::NO } else { draw_tab_glyph(2) }
+    }
+    extern "C-unwind" fn draw_tab_projects(_this: &AnyObject, _cmd: Sel, rep: *mut AnyObject) -> Bool {
+        if rep.is_null() { Bool::NO } else { draw_tab_glyph(3) }
+    }
+
     fn ensure_target() -> Option<*mut AnyObject> {
         if let Some(&ptr) = TARGET_PTR.get() {
             return Some(ptr as *mut AnyObject);
@@ -447,15 +448,34 @@ mod macos {
                     >(on_segment_action),
                     c"v@:@".as_ptr(),
                 );
-                objc2::ffi::class_addMethod(
-                    pair,
-                    sel!(lollyDrawTabIcon:),
-                    std::mem::transmute::<
-                        extern "C-unwind" fn(&AnyObject, Sel, *mut AnyObject) -> Bool,
-                        Imp,
-                    >(draw_tab_icon),
-                    c"B@:@".as_ptr(),
-                );
+                for (selector, func) in [
+                    (
+                        sel!(lollyDrawTabTools:),
+                        draw_tab_tools as extern "C-unwind" fn(&AnyObject, Sel, *mut AnyObject) -> Bool,
+                    ),
+                    (
+                        sel!(lollyDrawTabUtilities:),
+                        draw_tab_utilities as extern "C-unwind" fn(&AnyObject, Sel, *mut AnyObject) -> Bool,
+                    ),
+                    (
+                        sel!(lollyDrawTabCatalog:),
+                        draw_tab_catalog as extern "C-unwind" fn(&AnyObject, Sel, *mut AnyObject) -> Bool,
+                    ),
+                    (
+                        sel!(lollyDrawTabProjects:),
+                        draw_tab_projects as extern "C-unwind" fn(&AnyObject, Sel, *mut AnyObject) -> Bool,
+                    ),
+                ] {
+                    objc2::ffi::class_addMethod(
+                        pair,
+                        selector,
+                        std::mem::transmute::<
+                            extern "C-unwind" fn(&AnyObject, Sel, *mut AnyObject) -> Bool,
+                            Imp,
+                        >(func),
+                        c"B@:@".as_ptr(),
+                    );
+                }
                 objc2::ffi::objc_registerClassPair(pair);
                 pair
             };
@@ -475,17 +495,22 @@ mod macos {
             width: 15.0,
             height: 15.0,
         };
+        let draw_sel = match key {
+            ViewTabKey::Tools => sel!(lollyDrawTabTools:),
+            ViewTabKey::Utilities => sel!(lollyDrawTabUtilities:),
+            ViewTabKey::Catalog => sel!(lollyDrawTabCatalog:),
+            ViewTabKey::Projects => sel!(lollyDrawTabProjects:),
+        };
         let rep_alloc: *mut AnyObject = msg_send![rep_cls, alloc];
         let rep: *mut AnyObject = msg_send![
             rep_alloc,
-            initWithDrawSelector: sel!(lollyDrawTabIcon:),
+            initWithDrawSelector: draw_sel,
             delegate: target
         ];
         if rep.is_null() {
             return None;
         }
         let _: () = msg_send![rep, setSize: size];
-        let _: () = msg_send![rep, setTag: key.icon_tag()];
 
         let img_alloc: *mut AnyObject = msg_send![img_cls, alloc];
         let img: *mut AnyObject = msg_send![img_alloc, initWithSize: size];
