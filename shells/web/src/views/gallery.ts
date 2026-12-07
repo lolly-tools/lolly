@@ -918,7 +918,6 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
       ${visibleCats.length === 0 ? galleryEmptyHtml(index.tools.length === 0) : `
         <div class="featured-mount"></div>
-        ${opts.only === 'utility' ? `<p class="utilities-lead">${escape(t('Quick file and brand actions on your device, ready to save to Assets.'))}</p>` : ''}
         ${renderFirstMinuteMarkup({ only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length, tools: index.tools.filter(t => !hidden.has(t.category)), hiddenTools, capabilities: host.capabilities, darkTheme: currentTheme() !== 'light', gtpl })}
         ${homeShelvesHtml(opts.only, [[...new Set(sortedSaved.filter(e => !isBatchSlot(e.slot)).map(e => e.toolId))], favourites, toolById, hiddenTools])}
         <p class="gallery-search-status visually-hidden" role="status" aria-live="polite"></p>

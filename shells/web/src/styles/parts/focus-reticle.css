@@ -1,0 +1,295 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* ── Animated focus rings, gliding reticle, and game controller HUD ────────────
+   Makes keyboard and game-controller focus unmistakable across app chrome while
+   leaving every render and export stage untouched (#tool-canvas, #tool-content,
+   .tool-canvas, .pro-export-canvas, .me-canvas, .me-scale).
+
+   Two coordinated layers:
+   1. Base CSS :focus-visible upgrade (@layer base): a crisp 2.5px ring with 3px
+      offset and a snappy pop-in keyframe. Lives in @layer base so any component
+      or view with its own custom focus treatment (such as rebrand-strip's 5px
+      offset or programmatic tabindex="-1" regions) naturally wins, and High
+      Contrast in @layer a11y overrides all of them.
+   2. Whole-card framing, floating gliding reticle, and controller HUD (@layer chrome):
+      frames composite browse tiles (.gtile, .folder-tile, .cat-tile, .ftile,
+      .published-card) cleanly around the whole card, and drives one fixed
+      .lolly-focus-reticle overlay (lib/gamepad-focus.ts) with matched radius,
+      four breathing corner brackets, press compression, and value-lock glow. */
+
+@layer base {
+  @keyframes lolly-focus-snap {
+    0% { outline-offset: 6px; }
+    100% { outline-offset: 3px; }
+  }
+
+  :focus-visible:not(:where(
+    #tool-canvas-outer, #tool-canvas, #tool-content, .tool-canvas,
+    .pro-export-canvas, .me-canvas, .me-scale,
+    #tool-canvas-outer *, #tool-canvas *, #tool-content *, .tool-canvas *,
+    .pro-export-canvas *, .me-canvas *, .me-scale *,
+    [tabindex="-1"], .app-view, .skip-link, .doc-tt-holder .ProseMirror)) {
+    outline: 2.5px solid var(--ui-color-focus-ring);
+    outline-offset: 3px;
+    animation: lolly-focus-snap var(--dur-2) var(--ease-spring-snappy) 1;
+  }
+}
+
+@layer chrome {
+  @keyframes lolly-reticle-breathe {
+    0%, 100% {
+      opacity: .62;
+      transform: scale(1);
+    }
+    50% {
+      opacity: .98;
+      transform: scale(1.024);
+    }
+  }
+
+  /* Whole-card focus framing for browse tiles when their primary stretched link or
+     button holds keyboard/controller focus. */
+  :is(
+    .gtile:has(a.gtile-name:focus-visible, .gtile-hero:focus-visible),
+    .folder-tile:has(> .tile-primary:focus-visible),
+    :where(.catalog) .cat-tile:has(.cat-tile-open:focus-visible),
+    .ftile:has(.ftile-link:focus-visible),
+    .published-card:has(.published-card-use:focus-visible)
+  ) {
+    outline: 2.5px solid var(--ui-color-focus-ring);
+    outline-offset: 3px;
+    animation: lolly-focus-snap var(--dur-2) var(--ease-spring-snappy) 1;
+  }
+
+  :is(
+    .gtile a.gtile-name:focus-visible,
+    .gtile a.gtile-name:focus-visible::after,
+    .gtile .gtile-hero:focus-visible,
+    .folder-tile > .tile-primary:focus-visible,
+    :where(.catalog) .cat-tile .cat-tile-open:focus-visible,
+    .ftile .ftile-link:focus-visible,
+    .published-card .published-card-use:focus-visible
+  ) {
+    outline: none;
+    animation: none;
+  }
+
+  /* In active game-controller mode, yield the static element outline to the 3px
+     gliding arcade reticle so a single luminous frame travels across targets.
+     High-contrast (@layer a11y) and forced-colors always keep native outlines. */
+  @media (forced-colors: none) {
+    html[data-gamepad-active="1"][data-focus-reticle="active"] :focus-visible:not(:where(
+      #tool-canvas-outer, #tool-canvas, #tool-content, .tool-canvas,
+      .pro-export-canvas, .me-canvas, .me-scale,
+      #tool-canvas-outer *, #tool-canvas *, #tool-content *, .tool-canvas *,
+      .pro-export-canvas *, .me-canvas *, .me-scale *,
+      .skip-link, .doc-tt-holder .ProseMirror)),
+    html[data-gamepad-active="1"][data-focus-reticle="active"] :is(
+      .gtile:has(a.gtile-name:focus-visible, .gtile-hero:focus-visible),
+      .folder-tile:has(> .tile-primary:focus-visible),
+      :where(.catalog) .cat-tile:has(.cat-tile-open:focus-visible),
+      .ftile:has(.ftile-link:focus-visible),
+      .published-card:has(.published-card-use:focus-visible)
+    ) {
+      outline-color: transparent;
+      animation: none;
+    }
+  }
+
+  /* ── Floating gliding focus reticle ────────────────────────────────────────── */
+  .lolly-focus-reticle {
+    --reticle-x: 0px;
+    --reticle-y: 0px;
+    --reticle-w: 0px;
+    --reticle-h: 0px;
+    --reticle-r: 10px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--reticle-w);
+    height: var(--reticle-h);
+    border-radius: var(--reticle-r);
+    transform: translate3d(var(--reticle-x), var(--reticle-y), 0);
+    pointer-events: none;
+    z-index: var(--z-top);
+    opacity: 0;
+    outline: none;
+    transition:
+      transform var(--dur-2) var(--ease-spring-snappy),
+      width var(--dur-2) var(--ease-spring-snappy),
+      height var(--dur-2) var(--ease-spring-snappy),
+      border-radius var(--dur-1) var(--ease-out),
+      opacity var(--dur-1) var(--ease-out);
+  }
+
+  .lolly-focus-reticle.is-visible {
+    opacity: 1;
+    outline: 2.5px solid var(--ui-color-focus-ring);
+    outline-offset: 2px;
+    box-shadow:
+      var(--ui-effect-focus-halo),
+      0 0 0 2px hsl(var(--background) / .9),
+      0 0 18px 2px hsl(var(--ring) / .38);
+  }
+
+  .lolly-focus-reticle.is-instant {
+    transition: opacity var(--dur-1) var(--ease-out);
+  }
+
+  /* Game controller mode steps up ring weight and glow for couch / desk legibility. */
+  html[data-gamepad-active="1"] .lolly-focus-reticle {
+    outline-width: 3px;
+    outline-offset: 3px;
+    box-shadow:
+      var(--ui-effect-focus-halo),
+      0 0 0 3px hsl(var(--background) / .92),
+      0 0 24px 3px hsl(var(--ring) / .5);
+  }
+
+  /* Four arcade corner brackets painted via corner-clipped gradients (no single-edge
+     borders on rounded boxes) with a gentle breathing pulse at rest. */
+  .lolly-focus-reticle__corners {
+    position: absolute;
+    inset: -6px;
+    border-radius: calc(var(--reticle-r) + 6px);
+    pointer-events: none;
+    opacity: .75;
+    background:
+      linear-gradient(var(--ui-color-focus-ring), var(--ui-color-focus-ring)) top left / 11px 2.5px no-repeat,
+      linear-gradient(var(--ui-color-focus-ring), var(--ui-color-focus-ring)) top left / 2.5px 11px no-repeat,
+      linear-gradient(var(--ui-color-focus-ring), var(--ui-color-focus-ring)) top right / 11px 2.5px no-repeat,
+      linear-gradient(var(--ui-color-focus-ring), var(--ui-color-focus-ring)) top right / 2.5px 11px no-repeat,
+      linear-gradient(var(--ui-color-focus-ring), var(--ui-color-focus-ring)) bottom left / 11px 2.5px no-repeat,
+      linear-gradient(var(--ui-color-focus-ring), var(--ui-color-focus-ring)) bottom left / 2.5px 11px no-repeat,
+      linear-gradient(var(--ui-color-focus-ring), var(--ui-color-focus-ring)) bottom right / 11px 2.5px no-repeat,
+      linear-gradient(var(--ui-color-focus-ring), var(--ui-color-focus-ring)) bottom right / 2.5px 11px no-repeat;
+    animation: lolly-reticle-breathe calc(var(--dur-4) * 4) var(--ease-in-out) infinite;
+    transition: inset var(--dur-instant) var(--ease-out), opacity var(--dur-instant) var(--ease-out);
+  }
+
+  /* Tactile inward snap when confirming / pressing A or Enter. */
+  .lolly-focus-reticle.is-pressed {
+    outline-offset: 1px;
+  }
+
+  .lolly-focus-reticle.is-pressed .lolly-focus-reticle__corners {
+    inset: -2px;
+    opacity: 1;
+  }
+
+  /* Value-adjust lock (editing a slider or select with D-pad / Left Stick). */
+  .lolly-focus-reticle.is-locked {
+    outline-color: var(--ui-color-action-primary);
+    outline-width: 3px;
+    box-shadow:
+      var(--ui-effect-selection-ring),
+      0 0 0 3px hsl(var(--background) / .94),
+      0 0 26px 4px hsl(var(--primary) / .52);
+  }
+
+  .lolly-focus-reticle.is-locked .lolly-focus-reticle__corners {
+    inset: -3px;
+    opacity: 1;
+  }
+
+  @media (forced-colors: active) {
+    .lolly-focus-reticle {
+      display: none;
+    }
+  }
+
+  /* ── Gamepad HUD pill & controls legend ────────────────────────────────────── */
+  html[data-a11y-contrast="high"] .lolly-focus-reticle {
+    display: none;
+  }
+
+  .lolly-gamepad-hud {
+    position: fixed;
+    inset-inline-end: calc(var(--sp-5) + var(--safe-right));
+    bottom: calc(var(--sp-5) + var(--safe-bottom) + var(--vv-bottom, 0px));
+    z-index: var(--z-toast);
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3);
+    max-width: min(560px, calc(100vw - 24px));
+    padding: var(--sp-3) var(--sp-5);
+    border-radius: var(--ui-radius-pill);
+    background: hsl(var(--popover) / .88);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    color: var(--ui-color-text-default);
+    box-shadow: var(--ui-edge-default), var(--ui-elevation-floating);
+    font-size: var(--fs-sm);
+    line-height: 1.3;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    transition:
+      opacity var(--dur-2) var(--ease-out),
+      transform var(--dur-2) var(--ease-out);
+  }
+
+  .lolly-gamepad-hud.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  @media (max-width: 640px) {
+    .lolly-gamepad-hud {
+      bottom: calc(4.8rem + var(--safe-bottom) + var(--vv-bottom, 0px));
+    }
+  }
+
+  .lolly-gamepad-hud__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-round);
+    background: var(--ui-color-action-primary);
+    box-shadow: var(--ui-effect-focus-halo);
+    flex: none;
+  }
+
+  .lolly-gamepad-hud__pair {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    white-space: nowrap;
+  }
+
+  .lolly-gamepad-hud__cap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(20px * var(--a11y-fs));
+    height: calc(20px * var(--a11y-fs));
+    padding-inline: var(--sp-2);
+    border-radius: var(--radius-round);
+    background: hsl(var(--muted));
+    color: var(--ui-color-text-default);
+    box-shadow: var(--ui-edge-default);
+    font-family: var(--ui-type-mono-family);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+  }
+
+  /* ── Reduced motion & Performance UI compliance ────────────────────────────── */
+  @media (prefers-reduced-motion: reduce) {
+    .lolly-focus-reticle,
+    .lolly-focus-reticle__corners,
+    .lolly-gamepad-hud {
+      transition: none;
+      animation: none;
+    }
+  }
+
+  html[data-a11y-motion="reduce"] .lolly-focus-reticle,
+  html[data-a11y-motion="reduce"] .lolly-focus-reticle__corners,
+  html[data-a11y-motion="reduce"] .lolly-gamepad-hud {
+    transition: none;
+    animation: none;
+  }
+
+  html[data-perf-ui] .lolly-focus-reticle__corners {
+    animation-play-state: paused;
+  }
+}
