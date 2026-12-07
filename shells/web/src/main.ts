@@ -18,6 +18,7 @@ import { installStaleShellRecovery, looksLikeChunkError } from './lib/stale-shel
 import { recordFeaturedRoute } from './lib/featured-activity.ts';
 import { clearSiteToolSources } from './lib/site-tools-context.ts';
 import { mountIOSTextScale } from './lib/ios-text-scale.ts';
+import { installPreventUiZoom } from './lib/prevent-ui-zoom.ts';
 import { overlayAbsorbsPopstate } from './lib/overlay-back.ts';
 import { createBridge } from './bridge/index.ts';
 import { noteCatalogSync } from './bridge/fallback-font-source.ts';
@@ -1228,15 +1229,11 @@ function trackVisualViewport(): void {
  *    and larger settings) into the existing --a11y-fs type/icon/control tokens.
  *    The in-app Large text preference composes with that live OS value.
  *
- * Page pinch-zoom is no longer turned off here. This used to rewrite the
- * viewport to user-scalable=no, because zooming strands the fixed chrome, but
- * that fails WCAG 1.4.4 (Resize text) and docs/inclusive-design.md's promise.
- * The app now zooms as the web app does in a phone's browser: the fixed chrome
- * follows the visual viewport through --vv-* (trackVisualViewport above), and
- * each surface with a pinch of its own keeps the gesture on its own element
- * (touch-action and preventDefault on the tool stage, Design's selection,
- * the timeline, the headshot cropper and the docs lightbox). Android's WebView
- * pinches only with its built-in zoom on, which MainActivity.kt turns on.
+ * Whole-UI pinch-zoom is locked across the app chrome by installPreventUiZoom
+ * (lib/prevent-ui-zoom.ts) and the iOS WKWebView scrollView scale bounds, while
+ * content stages (the tool stage, Design free-canvas, Assets zoom viewer,
+ * croppers, 3D Studio and the docs lightbox) own pinch-zoom on their elements.
+ * Large text (--a11y-fs and iOS Dynamic Type above) scales the UI type cleanly.
  */
 function initMobilePlatformFit(): void {
   if (!('__TAURI_INTERNALS__' in window)) return;
@@ -1435,6 +1432,7 @@ async function boot(): Promise<void> {
   const earlyCatalog = !isTauriShell() ? startBootCatalog(host, coldGallery, signInRequired, earlyAssets) : null;
   trackVisualViewport();
   initMobilePlatformFit();
+  installPreventUiZoom();
   // A Design 3D scene box keeps its uploads as asset ids inside its scene query, and only
   // the 3D Studio manifest says which values in that query are ids (plan 265 milestone 3).
   // The two asset walkers are synchronous and have no manifest to hand, so the way to one
@@ -1459,6 +1457,11 @@ async function boot(): Promise<void> {
     // A no-op unless the shell stamped html[data-native-titlebar="mac"].
     if (document.documentElement.dataset.nativeTitlebar === 'mac') {
       void import('./lib/native-titlebar.ts').then(m => m.initNativeTitlebar());
+    }
+    // Native Apple Liquid Glass main view tabs (macOS 26+ and iOS 26+).
+    // A no-op unless the shell stamped html[data-native-view-tabs="mac" | "ios"].
+    if (document.documentElement.dataset.nativeViewTabs) {
+      void import('./lib/native-view-tabs.ts').then(m => m.initNativeViewTabs());
     }
     // The desktop integration poll loop (lolly:// links, double-clicked .lolly
     // files, tray/search activations) is installed further down, after the first
@@ -1494,6 +1497,29 @@ async function boot(): Promise<void> {
   // last line is `render(jobsSnapshot())` - so a job somehow started first is picked
   // up by the mount rather than missed by it.
   onWindowLoad(() => { void welcomeSettled().then(() => import('./lib/job-toast.ts')).then(m => m.mountJobToast()); });
+
+  // Gliding focus reticle & W3C Gamepad spatial driver (lib/gamepad-focus.ts).
+  // Deferred off the boot bundle until the first navigation key or controller connection.
+  {
+    let focusDriverLoaded = false;
+    const loadFocusDriver = (): void => {
+      if (focusDriverLoaded) return;
+      focusDriverLoaded = true;
+      window.removeEventListener('gamepadconnected', loadFocusDriver);
+      window.removeEventListener('keydown', onFirstNavKey, true);
+      void import('./lib/gamepad-focus.ts').then(m => m.initGamepadFocus());
+    };
+    const onFirstNavKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Tab' || e.key.startsWith('Arrow')) loadFocusDriver();
+    };
+    window.addEventListener('gamepadconnected', loadFocusDriver);
+    window.addEventListener('keydown', onFirstNavKey, true);
+    onWindowLoad(() => {
+      try {
+        if (navigator.getGamepads?.()?.some(p => p?.connected)) loadFocusDriver();
+      } catch { /* Gamepad API blocked by permissions policy */ }
+    });
+  }
 
   // Installing the PWA re-arms the one-time offline nudge (views/offline-nudge.ts):
   // an install puts an icon on the device while precaching only the shell, so a

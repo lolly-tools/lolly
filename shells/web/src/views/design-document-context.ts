@@ -65,9 +65,12 @@ export function documentSystemRow(port: DocumentThemePort | undefined): string {
   const inspectBtn = port.inspect
     ? `<button type="button" class="btn btn--ghost btn--sm" data-token-context-inspect>${esc(t('Tokens'))}</button>`
     : '';
+  const compareBtn = port.groups().some((g) => g.options.length > 1)
+    ? `<button type="button" class="btn btn--ghost btn--sm" data-token-context-compare>${esc(t('Compare'))}</button>`
+    : '';
   return `<div class="fc-row fc-doc-system" role="group" aria-label="${esc(t('Design system context'))}" data-token-context data-token-context-scope="${model.scope}">`
     + `<span>${esc(t('Design system'))}</span>`
-    + `<div class="fc-doc-system-val"><strong class="fc-doc-system-name">${esc(model.label)}</strong>${resetBtn}${inspectBtn}</div>`
+    + `<div class="fc-doc-system-val"><strong class="fc-doc-system-name">${esc(model.label)}</strong>${resetBtn}${inspectBtn}${compareBtn}</div>`
     + '</div>';
 }
 
@@ -124,6 +127,16 @@ export function wireDocumentContext(root: HTMLElement, port: DocumentThemePort |
     void port.follow?.().catch((error: unknown) => {
       console.warn('[design] the theme could not be changed:', error);
       refused();
+    });
+  });
+  const compare = root.querySelector<HTMLButtonElement>('[data-token-context-compare]');
+  compare?.addEventListener('click', () => {
+    void import('../components/theme-compare-sheet.ts').then((m) => {
+      m.openThemeCompareSheet(port, {
+        trigger: compare,
+        doc: root.ownerDocument,
+        onChosen: refused,
+      });
     });
   });
 }

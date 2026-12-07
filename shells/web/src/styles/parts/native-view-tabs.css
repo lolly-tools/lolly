@@ -1,0 +1,19 @@
+/* Native Apple Liquid Glass main view tabs (macOS 26+ and iOS 26+).
+   Every rule is gated on html[data-native-view-tabs="mac"] or
+   html[data-native-view-tabs="ios"], stamped before first paint by the
+   native shell when the OS Liquid Glass component is active. The web
+   toggle keeps its layout box so lib/native-view-tabs.ts can measure the
+   available slot clear of window buttons, the top-right action cluster and
+   the edge dock, while staying invisible and non-interactive behind the
+   real AppKit or UIKit control. */
+html[data-native-view-tabs="mac"] .gallery-topbar .view-toggle,
+html[data-native-view-tabs="ios"] .gallery-topbar .view-toggle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-native-view-tabs="mac"] footer.gallery-footer:not(.is-search-open):not(:has(.gallery-search-wrap:focus-within)) .gallery-footer-views,
+html[data-native-view-tabs="ios"] footer.gallery-footer:not(.is-search-open):not(:has(.gallery-search-wrap:focus-within)) .gallery-footer-views {
+  opacity: 0;
+  pointer-events: none;
+}
