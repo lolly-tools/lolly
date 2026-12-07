@@ -4,6 +4,7 @@ mod atomic_write;
 #[path = "../../../tauri-shared/tauri-embedded-assets.rs"]
 mod embedded_assets;
 mod page_scroll;
+mod native_view_tabs;
 mod remote_fetch;
 mod site_fetch;
 mod surfaces;
@@ -243,6 +244,7 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_lolly_auth::init())
         .plugin(tauri_plugin_lolly_fold::init())
+        .plugin(native_view_tabs::init())
         .manage(MobileEvents::default())
         // The website source for Design System Setup (plans/97 section 9)
         // was the first command of this shell's own, because it has to enforce
@@ -254,6 +256,7 @@ pub fn run() {
             site_fetch::site_fetch,
             remote_fetch::remote_fetch,
             page_scroll::page_scroll_settle,
+            native_view_tabs::mobile_sync_view_tabs,
             mobile_poll_events,
             mobile_take_open_file,
             surfaces::mobile_surfaces_get_state,

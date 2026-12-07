@@ -512,6 +512,7 @@ export function mountFeaturedRow(
   let focusWithin = false;
   let touching = false;
   let manualUntil = 0; // timestamp; a hand-scroll / drag suppresses drift briefly
+  let driftWakeTimer: ReturnType<typeof setTimeout> | undefined;
 
   // Flick cue - a soft paper tick as each tile / cover flips past WHILE the user is scrolling
   // (drag or flick-coast), never during the calm ambient drift. `flickIndex` tracks the item
@@ -658,24 +659,45 @@ export function mountFeaturedRow(
     if (!onScreen || !visible || document.hidden) { raf = 0; return; }
     if (coverflow) { raf = 0; coverflowFrame(ts); return; }
     if (reduced) { raf = 0; return; }
-    raf = requestAnimationFrame(tick);
     const dt = lastTs ? ts - lastTs : 0;
     lastTs = ts;
-    if (dt <= 0 || dt > 200) return; // skip huge gaps
     // (1) pointer owns scrollLeft while dragging.
-    if (dragging) return;
+    if (dragging) {
+      raf = requestAnimationFrame(tick);
+      return;
+    }
 
     if (Math.abs(velocity) > INERTIA_MIN_V) {      // (2) flick / wheel coast
-      viewport.scrollLeft += (velocity * dt) / 1000;
-      velocity = clampV(velocity * INERTIA_FRICTION ** (dt / 16.67)); // frame-rate independent
-      if (Math.abs(velocity) < INERTIA_MIN_V) velocity = 0;
-      normalizeWrap();
+      if (dt > 0 && dt <= 200) {
+        viewport.scrollLeft += (velocity * dt) / 1000;
+        velocity = clampV(velocity * INERTIA_FRICTION ** (dt / 16.67)); // frame-rate independent
+        if (Math.abs(velocity) < INERTIA_MIN_V) velocity = 0;
+        normalizeWrap();
+      }
+      if (Math.abs(velocity) > INERTIA_MIN_V || canDrift(ts)) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = 0;
+        scheduleDriftWake(ts);
+      }
       return;
     }
     if (canDrift(ts)) {                            // (3) ambient drift
-      viewport.scrollLeft += (DRIFT_PX_PER_SEC * dt) / 1000;
-      normalizeWrap();
+      if (dt > 0 && dt <= 200) {
+        viewport.scrollLeft += (DRIFT_PX_PER_SEC * dt) / 1000;
+        normalizeWrap();
+      }
+      raf = requestAnimationFrame(tick);
+      return;
     }
+    if (looping && !hovering && !focusWithin && !touching && ts >= manualUntil && startupMotionHeld()) {
+      // Startup probe in flight: poll cleanly without painting until data-webgpu-pending lifts.
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    // At rest (non-overflowing strip, hovered/focused/touching, or waiting on manualUntil): 0 idle rAF ticks.
+    raf = 0;
+    scheduleDriftWake(ts);
   }
 
   function setupLoop(): void {
@@ -761,6 +783,7 @@ export function mountFeaturedRow(
     if (looping) {
       loopTiles = { count: originals.length, first: originals[0]!, last: originals[originals.length - 1]! };
       seatWrap(offset);
+      startRaf();
     }
   }
 
@@ -772,12 +795,12 @@ export function mountFeaturedRow(
   }
 
   // ── Pause wiring (ambient drift) ─────────────────────────────────────────────
-  section.addEventListener('pointerenter', () => { hovering = true; }, { signal });
-  section.addEventListener('pointerleave', () => { hovering = false; }, { signal });
-  section.addEventListener('focusin', () => { focusWithin = true; }, { signal });
-  section.addEventListener('focusout', () => { focusWithin = false; }, { signal });
-  viewport.addEventListener('touchstart', () => { touching = true; velocity = 0; }, { signal, passive: true });
-  const endTouch = (): void => { touching = false; manualUntil = performance.now() + RESUME_DELAY_MS; };
+  section.addEventListener('pointerenter', () => { hovering = true; clearTimeout(driftWakeTimer); }, { signal });
+  section.addEventListener('pointerleave', () => { hovering = false; scheduleDriftWake(performance.now()); }, { signal });
+  section.addEventListener('focusin', () => { focusWithin = true; clearTimeout(driftWakeTimer); }, { signal });
+  section.addEventListener('focusout', () => { focusWithin = false; scheduleDriftWake(performance.now()); }, { signal });
+  viewport.addEventListener('touchstart', () => { touching = true; velocity = 0; clearTimeout(driftWakeTimer); }, { signal, passive: true });
+  const endTouch = (): void => { touching = false; manualUntil = performance.now() + RESUME_DELAY_MS; scheduleDriftWake(performance.now()); };
   viewport.addEventListener('touchend', endTouch, { signal, passive: true });
   viewport.addEventListener('touchcancel', endTouch, { signal, passive: true });
   viewport.addEventListener('scroll', () => {
@@ -845,6 +868,7 @@ export function mountFeaturedRow(
     manualUntil = performance.now() + RESUME_DELAY_MS;
     e.preventDefault();
     velocity = clampV(velocity + e.deltaX * WHEEL_TO_VELOCITY);
+    startRaf();
   }, { signal });
 
   // ── Pointer down - mouse/pen start a horizontal carousel drag; gallery touch is
@@ -1129,13 +1153,34 @@ export function mountFeaturedRow(
   // Cover Flow settles to 0 rAF ticks at rest: only schedule frames while dragging or
   // gliding. Gallery strip only schedules while visible, on-screen and not reduced.
   const startRaf = (): void => {
+    clearTimeout(driftWakeTimer);
     if (raf || destroyed || !visible || !onScreen || document.hidden) return;
     if (coverflow) {
       if (dragging || cfMotion.active) raf = requestAnimationFrame(tick);
       return;
     }
-    if (!reduced) raf = requestAnimationFrame(tick);
+    if (reduced) return;
+    const now = performance.now();
+    if (dragging || Math.abs(velocity) > INERTIA_MIN_V || canDrift(now)) {
+      lastTs = 0;
+      raf = requestAnimationFrame(tick);
+    } else {
+      scheduleDriftWake(now);
+    }
   };
+  function scheduleDriftWake(now: number): void {
+    clearTimeout(driftWakeTimer);
+    if (destroyed || coverflow || reduced || !looping || !visible || !onScreen || document.hidden || hovering || focusWithin || touching) return;
+    const wait = manualUntil - now;
+    if (wait > 0) {
+      driftWakeTimer = setTimeout(() => { lastTs = 0; startRaf(); }, wait + 16);
+      return;
+    }
+    if (!raf) {
+      lastTs = 0;
+      raf = requestAnimationFrame(tick);
+    }
+  }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
@@ -1459,6 +1504,7 @@ export function mountFeaturedRow(
       cancelAnimationFrame(raf);
       cancelAnimationFrame(resizeRaf);
       clearTimeout(queueResumeT);
+      clearTimeout(driftWakeTimer);
       releaseQueueHold?.();
       releaseQueueHold = null;
       clearTimeout(relayout);
