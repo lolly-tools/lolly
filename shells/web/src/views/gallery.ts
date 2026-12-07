@@ -2250,6 +2250,10 @@ const utilityViews = (speechOk: boolean): UtilityView[] => [{
   id: 'compare', href: '#/compare', icon: 'document', name: t('Compare'),
   description: t('Compare text, JSON, YAML, tables, documents, images, PDFs and saved versions locally. See what changed without changing either source.'),
 }, {
+  // Convert Image and Convert Font retired into this view (lib/tool-retired-views.ts).
+  id: 'convert', href: '#/convert', icon: 'convert', name: t('Convert'),
+  description: t('Change a picture, font, video, document or data file into another format on your device. Resize a photo, keep its details or leave them out, and cut a font down to the glyphs you use. Nothing is uploaded.'),
+}, {
   id: 'prepare',
   href: '#/prepare',
   icon: 'shieldCheck',

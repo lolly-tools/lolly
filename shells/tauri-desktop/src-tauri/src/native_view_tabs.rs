@@ -69,6 +69,15 @@ pub struct ViewTabSlot {
     pub height: f64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ViewTabColors {
+    pub accent: [f64; 3],
+    pub fill: [f64; 3],
+    pub inactive: [f64; 3],
+    pub surface: [f64; 3],
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NativeViewTabsState {
@@ -86,6 +95,8 @@ pub struct NativeViewTabsState {
     #[serde(default)]
     pub tabs: Vec<ViewTabItem>,
     pub slot: Option<ViewTabSlot>,
+    #[serde(default)]
+    pub colors: Option<ViewTabColors>,
 }
 
 /// Initialization script injected when the running macOS system offers `NSGlassEffectView`.
@@ -130,8 +141,8 @@ pub fn compute_glass_frame(
         return None;
     }
 
-    let pad_x = 8.0;
-    let pad_y = 8.0;
+    let pad_x = 12.0;
+    let pad_y = 12.0;
     let min_left = match placement {
         // Stay clear of the macOS window buttons in the unified title bar.
         Placement::Top => 84.0,
@@ -140,7 +151,7 @@ pub fn compute_glass_frame(
     let max_right = (content_width - 12.0).max(min_left + 48.0);
     let max_width = (max_right - min_left).max(48.0);
     let glass_w = (fitting_width + pad_x).clamp(48.0, max_width).round();
-    let glass_h = (fitting_height + pad_y).clamp(30.0, 44.0).round();
+    let glass_h = (fitting_height + pad_y).clamp(40.0, 46.0).round();
 
     let center_x = slot.x + slot.width * 0.5;
     let mut left = (center_x - glass_w * 0.5).round();
@@ -615,6 +626,43 @@ mod macos {
 
             apply_appearance(glass, state.dark);
 
+            // Apply live Lolly design-system colours to the active tab glyph/label
+            // and the AppKit Liquid Glass surface while preserving macOS 26's
+            // official Liquid Glass active segment lens (never override
+            // selectedSegmentBezelColor with a flat bezel).
+            if let (Some(colors), Some(color_cls)) = (state.colors, AnyClass::get(c"NSColor")) {
+                let clamp01 = |v: f64| if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.0 };
+                let accent_color: *mut AnyObject = msg_send![
+                    color_cls,
+                    colorWithSRGBRed: clamp01(colors.accent[0]),
+                    green: clamp01(colors.accent[1]),
+                    blue: clamp01(colors.accent[2]),
+                    alpha: 1.0f64
+                ];
+                if !accent_color.is_null() {
+                    let can_tint: Bool =
+                        msg_send![seg, respondsToSelector: sel!(setContentTintColor:)];
+                    if can_tint.as_bool() {
+                        let _: () = msg_send![seg, setContentTintColor: accent_color];
+                    }
+                }
+                let glass_alpha = if state.dark { 0.18 } else { 0.11 };
+                let glass_tint: *mut AnyObject = msg_send![
+                    color_cls,
+                    colorWithSRGBRed: clamp01(colors.surface[0]),
+                    green: clamp01(colors.surface[1]),
+                    blue: clamp01(colors.surface[2]),
+                    alpha: glass_alpha
+                ];
+                if !glass_tint.is_null() {
+                    let can_glass_tint: Bool =
+                        msg_send![glass, respondsToSelector: sel!(setTintColor:)];
+                    if can_glass_tint.as_bool() {
+                        let _: () = msg_send![glass, setTintColor: glass_tint];
+                    }
+                }
+            }
+
             // Clear style vs Regular style when reduced transparency is requested.
             let style: isize = if state.reduced_transparency { 0 } else { 0 };
             let _: () = msg_send![glass, setStyle: style];
@@ -709,11 +757,11 @@ mod tests {
         let (x, y, w, h) =
             compute_glass_frame(slot, Placement::Top, 1200.0, 800.0, false, 368.0, 28.0)
                 .expect("valid frame");
-        assert_eq!(w, 376.0);
-        assert_eq!(h, 36.0);
+        assert_eq!(w, 380.0);
+        assert_eq!(h, 40.0);
         assert!(x >= 84.0, "must never overlap macOS window buttons: x={x}");
-        // Top = 29 - 18 = 11 -> unflipped y = 800 - 11 - 36 = 753.
-        assert_eq!(y, 753.0);
+        // Top = 29 - 20 = 9 -> unflipped y = 800 - 9 - 40 = 751.
+        assert_eq!(y, 751.0);
 
         // Even if the web slot starts at x=0, the topbar frame clamps to >= 84pt.
         let left_slot = ViewTabSlot {
@@ -739,10 +787,10 @@ mod tests {
         let (x, y, w, h) =
             compute_glass_frame(slot, Placement::Bottom, 390.0, 800.0, true, 300.0, 28.0)
                 .expect("bottom frame");
-        assert_eq!(w, 308.0);
-        assert_eq!(h, 36.0);
+        assert_eq!(w, 312.0);
+        assert_eq!(h, 40.0);
         assert!(x >= 8.0 && x < 20.0, "centered in narrow bottom slot: x={x}");
-        assert_eq!(y, 746.0);
+        assert_eq!(y, 744.0);
     }
 
     #[test]

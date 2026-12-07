@@ -42,6 +42,7 @@ import '../styles/parts/docs-chrome.css';
 import '../styles/parts/docs.css';
 import '../styles/parts/docs-prose.css';
 import '../styles/parts/docs-components.css';
+import '../styles/parts/docs-credential-app.css';
 import { escape, safeHref } from '../utils.ts';
 import { t, tRaw, currentLang, normalizeLang, docsHref, docsInfoHref, type Lang } from '../i18n.ts';
 import { armViewEnter } from '../view-enter.ts';
@@ -57,6 +58,7 @@ import { hydrateDocsTryIt } from '../lib/docs-tryit.ts';
 import { icon } from '../lib/icons.ts';
 import { createScope } from '../lib/dispose.ts';
 import { enhanceDocsReading } from '../lib/docs-enhance.ts';
+import { enhanceDocsCredentials } from '../lib/docs-credential.ts';
 import { enhanceDocsLightbox, lightboxIcons, type DocsLightboxLabels } from '../lib/docs-lightbox.ts';
 import { registerOverlay } from '../lib/overlay-back.ts';
 import { enhancePathwaysStrip, revealCurrentPage } from '../lib/docs-strip.ts';
@@ -323,6 +325,11 @@ export async function mountDocs(
   // Copy on code blocks and its feedback (lib/docs-enhance.ts), bound before the article
   // is shown and released with the view. The writer confirms only a real clipboard write.
   scope.add(enhanceDocsReading(node, { writeText: docsClipboardWriter(host), labels: docsCopyLabels(), copyIcon: icon('clipboard') }));
+  // The credential mark on a picture: tap to pin its card, Escape to close (lib/docs-credential.ts).
+  scope.add(enhanceDocsCredentials(node, {
+    writeText: docsClipboardWriter(host),
+    topInset: () => viewEl.querySelector('.gallery-topbar')?.getBoundingClientRect().bottom ?? 0,
+  }));
 
   // The app's "Skip to content" moves focus here, past the top row, the sections and the rail.
   node.setAttribute('data-skip-target', '');

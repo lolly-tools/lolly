@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "claim",
-  "toolVersion": "2.0.2",
-  "toolVersionRange": "2.0.2",
+  "toolVersion": "2.0.3",
+  "toolVersionRange": "2.0.3",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -10,7 +10,7 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "25252c9b816ab13d9afdc002d0d8e9379365db0049e9f9c2dc6af2b53256e0b8",
+      "sha256": "80a3652346bab0448912f760ae9c93ccba0dd76b7ae2795850a5409bfa14a175",
       "bytes": 1702
     },
     "reference/inputs.json": {

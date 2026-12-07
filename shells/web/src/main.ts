@@ -16,6 +16,7 @@ import { installStaleShellRecovery, looksLikeChunkError } from './lib/stale-shel
  */
 
 import { recordFeaturedRoute } from './lib/featured-activity.ts';
+import { retiredViewRoute } from './lib/tool-retired-views.ts';
 import { clearSiteToolSources } from './lib/site-tools-context.ts';
 import { mountIOSTextScale } from './lib/ios-text-scale.ts';
 import { installPreventUiZoom } from './lib/prevent-ui-zoom.ts';
@@ -1500,25 +1501,40 @@ async function boot(): Promise<void> {
 
   // Gliding focus reticle & W3C Gamepad spatial driver (lib/gamepad-focus.ts).
   // Deferred off the boot bundle until the first navigation key or controller connection.
+  // Also polls navigator.getGamepads() once every 1.2s while idle so Bluetooth HID
+  // controllers (such as Switch Pro / 8BitDo on macOS Chrome) that populate a gamepad
+  // slot without firing a fresh window gamepadconnected event are picked up at once.
   {
     let focusDriverLoaded = false;
+    let bootPollTimer = 0;
+    const stopBootWatchers = (): void => {
+      window.removeEventListener('gamepadconnected', loadFocusDriver);
+      window.removeEventListener('keydown', onFirstNavKey, true);
+      if (bootPollTimer) {
+        window.clearInterval(bootPollTimer);
+        bootPollTimer = 0;
+      }
+    };
     const loadFocusDriver = (): void => {
       if (focusDriverLoaded) return;
       focusDriverLoaded = true;
-      window.removeEventListener('gamepadconnected', loadFocusDriver);
-      window.removeEventListener('keydown', onFirstNavKey, true);
+      stopBootWatchers();
       void import('./lib/gamepad-focus.ts').then(m => m.initGamepadFocus());
+    };
+    const checkConnectedGamepad = (): void => {
+      if (focusDriverLoaded || document.hidden) return;
+      try {
+        if (navigator.getGamepads?.()?.some(p => p?.connected)) loadFocusDriver();
+      } catch { /* Gamepad API blocked by permissions policy */ }
     };
     const onFirstNavKey = (e: KeyboardEvent): void => {
       if (e.key === 'Tab' || e.key.startsWith('Arrow')) loadFocusDriver();
     };
     window.addEventListener('gamepadconnected', loadFocusDriver);
     window.addEventListener('keydown', onFirstNavKey, true);
-    onWindowLoad(() => {
-      try {
-        if (navigator.getGamepads?.()?.some(p => p?.connected)) loadFocusDriver();
-      } catch { /* Gamepad API blocked by permissions policy */ }
-    });
+    checkConnectedGamepad();
+    bootPollTimer = window.setInterval(checkConnectedGamepad, 1200);
+    onWindowLoad(checkConnectedGamepad);
   }
 
   // Installing the PWA re-arms the one-time offline nudge (views/offline-nudge.ts):
@@ -2394,6 +2410,12 @@ function rebrandDeckRedirect(url: string): Route {
   return { name: 'rebrand', params: 'mode=keep' };
 }
 
+/** A tool that retired into a view (lib/tool-retired-views.ts): replace the address and read the route again. */
+function retiredViewRedirect(url: string): Route {
+  history.replaceState(history.state, '', url);
+  return parseRoute();
+}
+
 function parseRoute(): Route {
   const hash = window.location.hash.slice(1);
 
@@ -2402,6 +2424,8 @@ function parseRoute(): Route {
     const parts = (path ?? '').split('/').filter(Boolean);
     if (parts[0] === 'tool' && parts[1]) {
       if (isBareRebrandDeck(parts[1], query)) return rebrandDeckRedirect('#/rebrand?mode=keep');
+      const intoView = retiredViewRoute(parts[1], query);
+      if (intoView) return retiredViewRedirect(intoView);
       return { name: 'tool', toolId: canonToolId(parts[1]), params: retiredToolParams(parts[1], query || '') };
     }
     // #/design mirrors the /design vanity path (plan 171): before this, the hash
@@ -2514,6 +2538,8 @@ function parseRoute(): Route {
   // back to /t/<id>; this branch is what re-mounts on client-side popstate to it.
   if (pathParts.length === 2 && pathParts[0] === 't') {
     if (isBareRebrandDeck(pathParts[1]!, window.location.search.slice(1))) return rebrandDeckRedirect('/#/rebrand?mode=keep');
+    const intoView = retiredViewRoute(pathParts[1]!, window.location.search.slice(1));
+    if (intoView) return retiredViewRedirect(`/${intoView}`);
     return { name: 'tool', toolId: canonToolId(pathParts[1]!), params: retiredToolParams(pathParts[1]!, window.location.search.slice(1)) };
   }
   // /p (Projects root) and /p/<folderId> deep links → redirect into the canonical

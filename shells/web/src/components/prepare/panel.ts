@@ -255,7 +255,7 @@ class PreparationPanel {
           ${adapter ? `<label class="prep-file-opt"><input type="checkbox" class="field-check" data-strip="file${i}"> ${t('Also remove hidden metadata from the copy')}</label>` : ''}
         </div>
         <div class="prep-file-actions">
-          ${adapter ? `<button type="button" class="btn btn--sm btn--ghost" data-utility="strip-data" data-file="${i}">${t('Strip hidden data…')}</button><button type="button" class="btn btn--sm btn--ghost" data-utility="redact" data-file="${i}">${t('Redact…')}</button>` : ''}
+          ${adapter ? `<button type="button" class="btn btn--sm btn--ghost" data-utility="redact" data-file="${i}">${t('Redact…')}</button>` : ''}
           <button type="button" class="prep-icon-btn" data-file-remove="${i}" aria-label="${htmlEscape(t('Remove {name}', { name: file.name }))}">${icon('close')}</button>
         </div>
       </li>`;
