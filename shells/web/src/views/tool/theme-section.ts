@@ -144,6 +144,7 @@ export function mountThemeSection(opts: ThemeSectionOpts): ThemeSection {
       if (destroyed) return;
       control = mountThemeChoices(hostedNode ?? body, controller, { onVisible: show });
       place();
+      show(wanted);
     }).catch((error: unknown) => {
       console.warn('[theme] the Design system section could not load:', error);
       loading = null;

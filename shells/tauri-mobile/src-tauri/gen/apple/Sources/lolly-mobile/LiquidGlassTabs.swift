@@ -431,7 +431,17 @@ private final class LollyLiquidGlassOverlayView: UIView, UITabBarDelegate {
 private var globalOverlayView: LollyLiquidGlassOverlayView?
 
 @MainActor
+private func lockViewportZoom(on webView: WKWebView) {
+    let scrollView = webView.scrollView
+    scrollView.minimumZoomScale = 1.0
+    scrollView.maximumZoomScale = 1.0
+    scrollView.bouncesZoom = false
+    scrollView.pinchGestureRecognizer?.isEnabled = false
+}
+
+@MainActor
 private func ensureOverlay(for webView: WKWebView) -> LollyLiquidGlassOverlayView? {
+    lockViewportZoom(on: webView)
     guard let host = webView.superview else { return nil }
     if let existing = globalOverlayView {
         existing.webView = webView
