@@ -29,7 +29,7 @@ export interface FinishPlateOpts {
   mask?: FinishPlateMask;
   /** The artwork's box on the page: the mask is stretched over this box. */
   rect: PlateRect;
-  /** Paint only inside this box (the trim, when the artwork runs into the bleed). */
+  /** Paint only inside this box (the bleed box, when the page has marks around the artwork). */
   clip?: PlateRect;
   /** The plate's ink name, as it shows in a separations list. */
   inkName: string;
