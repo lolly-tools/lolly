@@ -471,6 +471,19 @@
       "group": "Design and templates"
     },
     {
+      "slug": "content-factory",
+      "title": "Content Matrix and Campaign Factory",
+      "src": "content-factory.md",
+      "description": "A visual first-timer guide for content teams scaling one campaign table across channels, sizes, languages and colourways, reviewing exceptions only, and scheduling signed Release Packets.",
+      "section": "create",
+      "path": "create/content-factory",
+      "icon": "layers",
+      "aliases": [],
+      "secondarySections": ["build", "manage"],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Design and templates"
+    },
+    {
       "slug": "batch",
       "title": "Lolly Batch and Lolly Multi-edit",
       "src": "batch.md",

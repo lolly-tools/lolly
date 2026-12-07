@@ -16,6 +16,7 @@ mod live_server;
 mod menu;
 mod native_frame;
 mod native_transport;
+mod native_view_tabs;
 mod nearby;
 mod oauth;
 mod presentation_windows;
@@ -162,6 +163,7 @@ fn run_gui(mut context: tauri::Context, search_provider: bool) {
             // The macOS unified title bar's drag and double-click (plans/321 M1):
             // one verb the page may ask for, instead of a window permission.
             native_frame::desktop_titlebar,
+            native_view_tabs::desktop_sync_view_tabs,
             capture::capture_page,
             capture::capture_page_pdf,
             capture::capture_page_walk,

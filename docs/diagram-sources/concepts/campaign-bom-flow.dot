@@ -1,0 +1,18 @@
+digraph campaign_bom_flow {
+  rankdir=TB
+  node [shape=box]
+  row [label="One campaign row\nheadline, speaker, link, date", style=filled, fillcolor="#dcf3e6"]
+  qr [label="QR code\nwith channel UTM"]
+  avatar [label="Speaker ring\nand partner mark"]
+  social [label="Social and deck\nresponsive sizes"]
+  motion [label="Motion and email\nMP4 clip and HTML"]
+  packet [label="Release Packet\nsigned media + packet.json", style=filled, fillcolor="#dcf3e6"]
+  row -> qr
+  row -> avatar
+  qr -> social
+  qr -> motion
+  avatar -> social
+  avatar -> motion
+  social -> packet
+  motion -> packet
+}

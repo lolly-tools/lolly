@@ -154,6 +154,9 @@ export const GIANTS_FIGURES: Figure[] = [
   { set: 'shoulders-of-giants', name: 'into-the-page', lang: 'text', title: 'From the desktop into the page', flags: ['--diagramType=process', '--flowDir=down', '--cardWidth=176', '--siblingGap=24', '--rowGap=26'] },
 ];
 
+const PARTNER_LIGHT = ['--look=minimal', '--edgeColor=#008657', '--nodeStroke=#ace1ad', '--nodeText=#033633'];
+const PARTNER_DARK = ['--background=#121d24', '--nodeFill=#1c282f', '--nodeStroke=#2f5a46', '--nodeText=#edf6e0', '--edgeColor=#50c369'];
+
 /** Guide concepts use a full card border and the same label and connector treatment. */
 export const CONCEPT_FIGURES: Figure[] = [
   { set: 'concepts', name: 'platform-layers', lang: 'dot', title: 'Tools, engine and shells', flags: ['--look=minimal', '--cardWidth=180', '--siblingGap=18'] },
@@ -184,6 +187,9 @@ export const CONCEPT_FIGURES: Figure[] = [
   { set: 'concepts', name: 'backup-version-gate', lang: 'dot', title: 'Two version numbers, one gate', flags: ['--look=minimal', '--cardWidth=196'] },
   { set: 'concepts', name: 'tool-to-file', lang: 'dot', title: 'Three things make a file', flags: ['--look=minimal', '--cardWidth=176', '--siblingGap=18'] },
   { set: 'concepts', name: 'asset-relay', lang: 'dot', title: 'One tool, many hands', flags: ['--look=minimal', '--cardWidth=180', '--siblingGap=24'] },
+  { set: 'concepts', name: 'content-matrix-axes', lang: 'dot', title: 'Four axes, one Content Matrix', untitled: true, flags: [...PARTNER_LIGHT, '--cardWidth=142', '--siblingGap=14'], darkFlags: PARTNER_DARK },
+  { set: 'concepts', name: 'campaign-bom-flow', lang: 'dot', title: 'Ingredients into deliverables and a Release Packet', untitled: true, flags: [...PARTNER_LIGHT, '--cardWidth=176', '--siblingGap=20', '--rowGap=44'], darkFlags: PARTNER_DARK },
+  { set: 'concepts', name: 'content-factory-loop', lang: 'dot', title: 'Four rooms from table to schedule', untitled: true, flags: [...PARTNER_LIGHT, '--cardWidth=212', '--rowGap=34'], darkFlags: PARTNER_DARK },
 ];
 
 /** Lolly Work guides: connecting a source, Penpot's two lanes, a resumable upload, an agent invitation
@@ -206,8 +212,6 @@ export const WORK_INTEGRATION_FIGURES: Figure[] = [
  *  dark twin swaps for its deeper green). The dark twin sits on the docs' dark card colour
  *  with Green Apple connectors. Each page heading or intro already says what its figure
  *  shows, so the figures draw no heading of their own. */
-const PARTNER_LIGHT = ['--look=minimal', '--edgeColor=#008657', '--nodeStroke=#ace1ad', '--nodeText=#033633'];
-const PARTNER_DARK = ['--background=#121d24', '--nodeFill=#1c282f', '--nodeStroke=#2f5a46', '--nodeText=#edf6e0', '--edgeColor=#50c369'];
 export const WORK_PARTNER_FIGURES: Figure[] = [
   { set: 'work-partners', name: 'programme-structure', lang: 'dot', title: 'How a programme fits together', untitled: true, flags: [...PARTNER_LIGHT, '--cardWidth=176', '--siblingGap=20'], darkFlags: PARTNER_DARK },
   { set: 'work-partners', name: 'what-reaches-a-partner', lang: 'dot', title: 'What reaches a partner', untitled: true, flags: [...PARTNER_LIGHT, '--cardWidth=176', '--siblingGap=18'], darkFlags: PARTNER_DARK },
