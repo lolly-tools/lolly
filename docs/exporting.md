@@ -343,6 +343,16 @@ The **Print TIFF** and **EPS (CMYK)** have no named plates, so they print every 
 
 A link asks for the same file with `_spots=process`, the command line with `--spots=process`, the [MCP server](/info/mcp.html) with `spots: "process"` and the terminal app with its **Spot inks** row. Nothing about the choice goes into the file: only the inks change.
 
+### A finish from the artwork
+
+The **Finish** card adds a plate for foil, spot UV, emboss, deboss or soft touch to the **Print PDF**. Choose the finish, then where the finish goes: the whole artwork, its light areas, its dark areas or one colour. For light and dark areas, **Threshold** sets the lightness where the plate starts, from 0 (black) to 100 (white). For one colour, a higher threshold takes in more colours near the one you picked.
+
+The artwork prints unchanged. The plate is one more named separation that overprints the artwork, such as `Foil` or `Spot UV`, and the PDF's keywords list each plate. A printer who cannot use the plate sees solid black where the finish would go, never a colour that looks like part of the design. The plate covers the trim area and stops at the cut, so a finish does not run into the bleed. A part of the artwork that is see-through never takes the finish. When no part of the artwork matches, the file has no finish plate.
+
+The card is set to **None** by default and shows for the Print PDF only, because no other format has named plates. A design system can also declare a swatch as a finish; that plate follows the swatch's colour wherever the artwork uses the colour, and both kinds of plate can be in one file. The Finish Preview tool shows how a finish will look on a picture before you order the print.
+
+A link asks for the same plate with `_finish=`, for example `_finish=foil:dark:50`, and the command line with `--finish=foil:dark:50`. [Print-ready output](/info/url-export.html#print-ready-output) has the full form.
+
 ### HDR (bright colours)
 
 The export panel's **HDR** card brightens ordinary artwork for HDR screens. To keep HDR originals through editing, see [Wide colour and HDR editing](/info/hdr-editing.html).

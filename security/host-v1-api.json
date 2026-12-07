@@ -522,6 +522,21 @@
       "kind": "TypeAliasDeclaration",
       "sha256": "a0c120b4e463a42f8764fc28c08b4d1e53b29ece0f44155131c3e0290b3854b9"
     },
+    "ArtworkFinishKind": {
+      "module": "export.ts",
+      "kind": "TypeAliasDeclaration",
+      "sha256": "4f8364f6796df3b4c489aa3c7507f34d4df7f619bf3e6e0e84dde6f13a0f03b6"
+    },
+    "ArtworkFinishSource": {
+      "module": "export.ts",
+      "kind": "TypeAliasDeclaration",
+      "sha256": "023c4db80dd5a5361386965ea34b9a4cc3bb72a0b4e0e6556c366905ddf295d6"
+    },
+    "ArtworkFinish": {
+      "module": "export.ts",
+      "kind": "InterfaceDeclaration",
+      "sha256": "6c22dba7c60a5962065cd4ca703e8577d43b3868ee5a96533ec4c121df785527"
+    },
     "ExportTextReport": {
       "module": "export.ts",
       "kind": "InterfaceDeclaration",
@@ -530,7 +545,7 @@
     "ExportOpts": {
       "module": "export.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "d72f43b6629df548cbfaa84470e780df465afb6cb2a674ac325696aff8cc5f73"
+      "sha256": "14f60f000b027016066f96526c6956f70c9dc369a5be791ecf8854a009f9c326"
     },
     "ExportMeta": {
       "module": "export.ts",

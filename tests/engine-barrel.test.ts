@@ -110,6 +110,9 @@ const EXPECTED: readonly string[] = [
   // Additive 1.324 spots as process: the CMYK palette's opt-in to print every spot ink in process,
   // and the `_spots` URL param that asks for the choice.
   'CmykPaletteOptions', 'SpotsSetting', 'parseSpots',
+  // Additive 1.407 finish plate from the artwork: the `_finish` URL param's grammar and the 1-bit mask.
+  'ARTWORK_FINISH_DEFAULT_THRESHOLD', 'ARTWORK_FINISH_KINDS', 'ARTWORK_FINISH_SOURCES', 'ArtworkFinishMask',
+  'artworkFinishInkName', 'artworkFinishMask', 'normalizeArtworkFinish', 'parseArtworkFinish', 'serializeArtworkFinish',
   // Additive `_text` URL param: an EMF export draws its text as outlines, as the CLI's browser tier asks.
   'TextSetting', 'parseTextSetting',
   // Additive 1.297 press separation: RGB to CMYK through a press profile, and its raster lattice.

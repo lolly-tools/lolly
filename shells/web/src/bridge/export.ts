@@ -53,7 +53,7 @@ import { buildExportPack, renderLinuxPackage } from './export-linux-package.ts';
 import { createDownload, fileDeliveryBlob } from './download.ts';
 import { packIco } from './ico-pack.ts';
 import type { ExportMeta, IngredientCredential, SourceIngredient, HostV1, C2paSignOpts } from '@lolly-tools/core/host-v1';
-import { checkAttributionReadback, sha256Hex, verifyC2pa, designRecordEnvironment, pdfKeywords, textModeFor } from '@lolly/engine';
+import { checkAttributionReadback, sha256Hex, verifyC2pa, designRecordEnvironment, pdfKeywords, textModeFor, FINISH_MASK_CMYK, artworkFinishInkName, artworkFinishMask, normalizeArtworkFinish, serializeArtworkFinish } from '@lolly/engine';
 import type { C2paReport } from '../../../../engine/src/c2pa-verify.ts';
 import type { C2paActionInput } from '../../../../engine/src/c2pa.ts';
 import type { PrintGeometry } from '../../../../engine/src/print-marks.ts';
@@ -66,6 +66,7 @@ import { pureRotationDeg, buildCmykPaletteMap, applyTextTransform, drawSvgPathTo
 import { initPdfDocFeatures, paintDesignGroupPage, paintPdfElementWithCompositing, recordPdfHiddenText, hasInlinePdfText, withPdfMarkedContent } from './export-group-compositing.ts';
 import type { BrandPaletteEntry } from './export-pdf-vector.ts';
 import { applyPdfX } from './export-pdfx.ts';
+import { appendFinishPlate, finishPlateNote } from './export-finish-plate.ts';
 import { printGeometryForSize, provenanceLabels, setPageBoxes, drawPrintMarks, finishPdfX as finishSharedPdfX, encryptPdfStrong } from '@lolly-tools/node-shell/pdf-finishing';
 import type { LabelsRecord, PdfFinishSettings } from '@lolly-tools/node-shell/pdf-finishing';
 export { encryptPdfStrong } from '@lolly-tools/node-shell/pdf-finishing';
@@ -3434,6 +3435,37 @@ async function circularClipImage(imgEl: any, dataUrl: string): Promise<string> {
 // values 0–100), brand colours are looked up before generic conversion, giving
 // exact ink values for registered swatches.
 
+// The artwork's pixels for a finish mask, read through the raster path the picture
+// formats use. The long edge is the artwork at 300 dpi, held to 4096 px: a finish
+// plate is line work for a die or a foil block, and a larger mask adds bytes without
+// adding edge a press can hold. With bleed the node is stretched over the bleed box,
+// as the PDF draws it, so the mask and the artwork agree pixel for point.
+const FINISH_MASK_DPI = 300;
+const FINISH_MASK_MAX_EDGE = 4096;
+async function finishMaskPixels(node: Element, opts: ExportOpts, geo: PrintGeometry | null): Promise<{ rgba: Uint8ClampedArray; width: number; height: number }> {
+  const lib = await getDomToImage();
+  const d = exportDims(node, opts);
+  const wPt = geo ? geo.artwork.w : toPoints(d.w);
+  const hPt = geo ? geo.artwork.h : toPoints(d.h);
+  const k = Math.min(FINISH_MASK_DPI / 72, FINISH_MASK_MAX_EDGE / Math.max(wPt, hPt));
+  const W = Math.max(1, Math.round(wPt * k));
+  const H = Math.max(1, Math.round(hPt * k));
+  const base = rasterStyle(d, opts, node);
+  const dtoOpts = geo
+    ? coverRasterStyle(d, opts, W, H, node)
+    : { ...base, width: W, height: H, style: { ...base.style, transform: `scale(${W / d.node.w})` } };
+  const restore = await swapBlobUrls(node);
+  const fc = beginFrameClock(node); renderFrameAt(fc, 0, undefined, { width: W, height: H });
+  let canvas: HTMLCanvasElement;
+  try {
+    canvas = normalizeCanvas(await lib.toCanvas(node, dtoOpts), W, H);
+  } finally {
+    restore(); endFrameClock(fc);
+  }
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  return { rgba: ctx.getImageData(0, 0, W, H).data, width: W, height: H };
+}
+
 async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
   // Artwork only (no marks/boxes here) - print finishing is applied below, after
   // the RGB→CMYK conversion, so the marks stay DeviceCMYK (incl. registration).
@@ -3441,7 +3473,8 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
   const rgbBlob = await renderArtworkPdf(node, opts, geo);
   const rgbBytes = new Uint8Array(await rgbBlob.arrayBuffer());
 
-  const { PDFDocument, PDFName, PDFNumber, PDFDict } = await import('pdf-lib') as any;
+  const pdfLib = await import('pdf-lib') as any;
+  const { PDFDocument, PDFName, PDFNumber, PDFDict } = pdfLib;
   const pdfDoc = await PDFDocument.load(rgbBytes);
   const m = opts.meta;
   const creator = m?.software || 'Lolly';
@@ -3466,6 +3499,7 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
   const usedKeys = new Set<string>();   // brand palette keys actually hit during substitution
   const usedSpots = new Set<string>();  // spot names actually referenced by a content stream
   const usedGs = new Set<string>();     // overprint/knockout ExtGStates actually emitted
+  let paletteFinishNote: string[] = []; // "Name (kind)" for each palette finish plate written
   const changedForms: any[] = [];       // form XObjects (transparency groups) the swap rewrote
 
   for (const [, obj] of pdfDoc.context.enumerateIndirectObjects()) {
@@ -3547,6 +3581,7 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
       .map(h => h.spot)
       .filter(s => s?.finish && usedSpots.has(s.name))
       .map(s => `${s!.name} (${s!.finish})`);
+    paletteFinishNote = finishNote;
     if (finishNote.length) {
       const msg = `Finish plates emitted as overprinting named /Separation plates (100% K process fallback): ${[...new Set(finishNote)].join('; ')}`;
       pdfDoc.setKeywords([...kw, msg]);
@@ -3586,6 +3621,43 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
       const to = res.lookupMaybe(PDFName.of(cat), PDFDict) || pdfDoc.context.obj({});
       res.set(PDFName.of(cat), to);
       for (const [name, ref] of from.entries()) if (!to.get(name)) to.set(name, ref);
+    }
+  }
+
+  // A finish plate worked out from the artwork (opt-in, `_finish`). Written after the
+  // colour swap, so the swap never reads its content stream, and before the marks,
+  // so the marks stay the last thing on the page. No finish asked for runs none of this.
+  const artFinish = opts.finish ? normalizeArtworkFinish(opts.finish) : null;
+  if (artFinish) {
+    const page = pdfDoc.getPage(0);
+    const pageH = geo ? geo.page.h : page.getSize().height;
+    const flip = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x, y: pageH - (b.y + b.h), w: b.w, h: b.h });
+    const full = { x: 0, y: 0, w: page.getSize().width, h: page.getSize().height };
+    // With bleed the artwork is stretched over the bleed box and the plate stops at the trim.
+    const artRect = geo ? flip(geo.artwork) : full;
+    const trimRect = geo ? flip(geo.boxes.trim) : full;
+    const inkName = artworkFinishInkName(artFinish.kind);
+    let wrote = false;
+    if (artFinish.from === 'whole') {
+      appendFinishPlate(pdfDoc, pdfLib, { rect: trimRect, inkName, altCmyk: FINISH_MASK_CMYK });
+      wrote = true;
+    } else {
+      const px = await finishMaskPixels(node, opts, geo);
+      const mask = artworkFinishMask(px.rgba, px.width, px.height, artFinish);
+      if (mask.covered === 0) {
+        pdfxLog('info', `pdf: no finish plate written, because no part of the artwork matches ${serializeArtworkFinish(artFinish)}`);
+      } else {
+        appendFinishPlate(pdfDoc, pdfLib, {
+          mask: { bits: mask.bits, rowBytes: mask.rowBytes, width: px.width, height: px.height },
+          rect: artRect, ...(geo ? { clip: trimRect } : {}), inkName, altCmyk: FINISH_MASK_CMYK,
+        });
+        wrote = true;
+      }
+    }
+    if (wrote) {
+      const msg = finishPlateNote([...paletteFinishNote, `${inkName} (${artFinish.kind})`]);
+      pdfDoc.setKeywords([...kw, msg]);
+      pdfxLog('info', `pdf: ${msg}`);
     }
   }
 
