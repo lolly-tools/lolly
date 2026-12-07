@@ -279,3 +279,19 @@ targets:
             /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $SHORT_VER" "$EXT_PLIST"
             /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_VER" "$EXT_PLIST"
           fi
+          MSG_XCASSETS="${SRCROOT}/../../../ios-extensions/LollyMessages/Assets.xcassets"
+          if [ -d "$MSG_XCASSETS" ] && [ -f "$EXT_PLIST" ]; then
+            PARTIAL="${DERIVED_FILE_DIR}/lolly-messages-icons-partial.plist"
+            mkdir -p "${DERIVED_FILE_DIR}"
+            xcrun actool --compile "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" \
+              --platform "${PLATFORM_NAME:-iphoneos}" \
+              --minimum-deployment-target "${IPHONEOS_DEPLOYMENT_TARGET:-26.0}" \
+              --target-device iphone --target-device ipad \
+              --product-type com.apple.product-type.app-extension.messages \
+              --app-icon "iMessage App Icon" \
+              --output-partial-info-plist "$PARTIAL" \
+              "$MSG_XCASSETS" >/dev/null
+            /usr/libexec/PlistBuddy -c "Delete :CFBundleIcons" "$EXT_PLIST" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Delete :MSMessagesExtensionStoreIconName" "$EXT_PLIST" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Merge $PARTIAL" "$EXT_PLIST"
+          fi
