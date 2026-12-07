@@ -10,7 +10,7 @@
 import { motionControlsMarkup } from '../../lib/motion-export-controls.ts';
 import { learningEnabled } from '../../lib/learning-feature.ts';
 import { learningRenditions } from '../../../../../engine/src/learning/delivery.ts';
-import { CMYK_CONDITIONS, DEFAULT_CMYK_CONDITION, HDR_DEFAULTS, OUTPUT_LICENCE_CHOICES, UNITS } from '@lolly/engine';
+import { ARTWORK_FINISH_DEFAULT_THRESHOLD, CMYK_CONDITIONS, DEFAULT_CMYK_CONDITION, HDR_DEFAULTS, OUTPUT_LICENCE_CHOICES, UNITS } from '@lolly/engine';
 import { durableSupport, liveCaptureSupport } from '../../bridge/format-support.js';
 import { canBatchTool } from '../../capabilities.ts';
 import { helpTip } from '../../components/help-tip.js';
@@ -170,6 +170,33 @@ export function buildFormatOptions(ta: ActionsCtx): void {
         </select>${spotsRow}
       </div>`
     : ''; ta.cmykRow = cmykRow;
+
+  // Finish (engine 1.407, opt-in, None by default): a plate for foil, spot UV, emboss,
+  // deboss or soft touch, worked out from the artwork. Only the Print PDF can carry a
+  // named plate, so the card shows for pdf-cmyk alone (refresh.ts refreshFinishUi). A
+  // `_finish=` link pre-selects the finish. The controls after the first show as they apply.
+  const finishInit = exportDefaults.finish ?? null;
+  const finishTip = formats.includes('pdf-cmyk')
+    ? helpTip(t('Adds a plate for the finish to the Print PDF. The artwork prints unchanged, and the plate overprints.'))
+    : null;
+  const finishOption = (value: string, label: string, chosen: string): string =>
+    `<option value="${value}"${value === chosen ? ' selected' : ''}>${escapeText(t(label))}</option>`;
+  const finishRow = finishTip
+    ? `
+      <div class="section-card export-cmyk export-finish" data-finish-only style="display:${initialFmt === 'pdf-cmyk' ? 'flex' : 'none'}">
+        <span class="cmyk-head help-tip-host">${icon('layersStack', { className: 'cmyk-icon' })}<span>${escapeText(t('Finish'))}</span>${finishTip.button}${finishTip.pop}</span>
+        <select class="field-select" data-action="finish-kind" aria-label="${escapeText(t('Finish'))}">
+          ${[['', 'None'], ['foil', 'Foil'], ['spot-uv', 'Spot UV'], ['emboss', 'Emboss'], ['deboss', 'Deboss'], ['soft-touch', 'Soft touch']]
+            .map(([v, l]) => finishOption(v!, l!, finishInit?.kind ?? '')).join('')}
+        </select>
+        <select class="field-select" data-action="finish-from" data-finish-where aria-label="${escapeText(t('Where'))}" style="display:none">
+          ${[['whole', 'Whole artwork'], ['light', 'Light areas'], ['dark', 'Dark areas'], ['colour', 'One colour']]
+            .map(([v, l]) => finishOption(v!, l!, finishInit?.from ?? 'whole')).join('')}
+        </select>
+        <label class="hdr-slider" data-finish-threshold style="display:none"><span>${escapeText(t('Threshold'))}</span><input type="range" class="field-range" data-action="finish-threshold" min="0" max="100" step="1" value="${finishInit?.threshold ?? ARTWORK_FINISH_DEFAULT_THRESHOLD}"></label>
+        <div data-finish-colour data-value="${escapeText(finishInit?.color ?? '#000000')}" style="display:none"></div>
+      </div>`
+    : ''; ta.finishRow = finishRow;
 
   // Tier 2.6 - PDF password (standard "PDF" only). A non-empty value locks the
   // exported PDF on open (the standard security handler, copy/modify restricted).
@@ -987,7 +1014,7 @@ export function buildPrintAndRows(ta: ActionsCtx): void {
 }
 
 export function paintBar(ta: ActionsCtx): void {
-  const { actions, aspectWarnRow, audioRow, cmykRow, costRow, dimsRow, downloadRow, el, exportOpts, fidelityWarnRow, filenameRow, hdrRow, host, isAudioCaptureTool, loudnessRow, manifest, notesHandoutRow, pkgRow, preflightRow, printRow, protectionRow, recordingRow, runtime, secondaryRow, sendRow, settingsRow, timingRow, videoQualityRow } = ta;
+  const { actions, aspectWarnRow, audioRow, cmykRow, finishRow, costRow, dimsRow, downloadRow, el, exportOpts, fidelityWarnRow, filenameRow, hdrRow, host, isAudioCaptureTool, loudnessRow, manifest, notesHandoutRow, pkgRow, preflightRow, printRow, protectionRow, recordingRow, runtime, secondaryRow, sendRow, settingsRow, timingRow, videoQualityRow } = ta;
   // Settings lead the export flow; the report and delivery actions follow them.
   const initialExperience = formatExperience(ta.initialExperience, ta.initialFmt ?? ta.formats[0] ?? '');
   const mobileSurfacesRow =
@@ -999,7 +1026,7 @@ export function paintBar(ta: ActionsCtx): void {
       ? `<div class="export-action-buttons" data-batch-bridge-actions><button type="button" class="btn btn--ghost" data-action="open-in-batch">${icon('grid', { className: 'copy-icon' })}<span>${escapeText(t('Make many versions'))}</span></button></div>`
       : '';
   el.innerHTML = `
-    ${actions.includes('download') ? `${recordingRow}<div class="export-file-group">${filenameRow}${dimsRow}${timingRow}${aspectWarnRow}${fidelityWarnRow}</div><div class="export-options-group">${notesHandoutRow}${cmykRow}${printRow}${pkgRow}${settingsRow}${videoQualityRow}<details class="section-card export-video-options" data-video-options open><summary hidden>${escapeText(t('Audio and colour settings'))}</summary>${audioRow}${loudnessRow}${hdrRow}</details></div>${protectionRow}<div class="export-ingredient-note" data-ingredient-note hidden></div>${protectionRow ? '' : ta.rights.rowHtml()}${preflightRow}${costRow}${sendRow}` : ''}
+    ${actions.includes('download') ? `${recordingRow}<div class="export-file-group">${filenameRow}${dimsRow}${timingRow}${aspectWarnRow}${fidelityWarnRow}</div><div class="export-options-group">${notesHandoutRow}${cmykRow}${finishRow}${printRow}${pkgRow}${settingsRow}${videoQualityRow}<details class="section-card export-video-options" data-video-options open><summary hidden>${escapeText(t('Audio and colour settings'))}</summary>${audioRow}${loudnessRow}${hdrRow}</details></div>${protectionRow}<div class="export-ingredient-note" data-ingredient-note hidden></div>${protectionRow ? '' : ta.rights.rowHtml()}${preflightRow}${costRow}${sendRow}` : ''}
     <div class="export-actions-dock">
       <p class="export-outcome-summary" data-export-outcome${initialExperience.summary ? '' : ' hidden'}>${escapeText(initialExperience.summary ?? '')}</p>
       ${manifest.status === 'experimental' ? `<label class="c2pa-toggle export-experimental-note"><input type="checkbox" data-action="draft-mark" checked><span>${escapeText(t('Include DRAFT stamp'))}</span></label>` : ''}

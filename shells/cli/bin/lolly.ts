@@ -385,6 +385,11 @@ Export options:
   --spots=process          print every spot ink with the four process inks in a CMYK
                            export (finishes keep their plates). Off by default; the
                            same choice as \`_spots=process\` in a link.
+  --finish=foil:dark:50    add a finish plate to a Print PDF (pdf-cmyk), worked out from the
+                           artwork: <kind>[:<from>[:<threshold>[:<hex>]]]. Kinds: foil, spot-uv,
+                           emboss, deboss, soft-touch. From: whole, light, dark, colour. The
+                           same choice as \`_finish=\` in a link. A tool with an input of its
+                           own called finish takes the plate as \`--_finish=\`.
   --jobs=<1..8>           isolated production batch workers
   --journal=<file>        production batch receipts; --resume reuses verified outputs
   --dry-run               plan a batch without writing files
