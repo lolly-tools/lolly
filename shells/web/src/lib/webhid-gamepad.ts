@@ -390,9 +390,77 @@ export async function requestWebHidGamepad(): Promise<boolean> {
   }
 }
 
-/** True when at least one WebHID controller is open and active. */
+export interface ExternalHidGamepadFrame {
+  slot: number;
+  disconnected?: boolean;
+  vendorId?: number;
+  productId?: number;
+  name?: string;
+  buttonsMask?: number;
+  axes?: readonly number[];
+}
+
+interface ExternalHidPad {
+  readonly index: number;
+  readonly id: string;
+  readonly vendorHex: string;
+  readonly productHex: string;
+  buttons: GamepadButton[];
+  axes: [number, number, number, number];
+  timestamp: number;
+}
+
+const EXTERNAL_INDEX_BASE = 200;
+const externalPads = new Map<number, ExternalHidPad>();
+
+/** Ingest a native host (macOS IOHIDManager / Vite dev HMR) gamepad frame. */
+export function pushExternalHidGamepadFrame(raw: unknown): void {
+  if (!raw || typeof raw !== 'object') return;
+  const frame = raw as ExternalHidGamepadFrame;
+  if (typeof frame.slot !== 'number' || !Number.isFinite(frame.slot)) return;
+  const slotKey = frame.slot & 0xffff;
+  if (frame.disconnected) {
+    if (externalPads.delete(slotKey)) notifyStateChange();
+    return;
+  }
+  const mask = typeof frame.buttonsMask === 'number' ? frame.buttonsMask >>> 0 : 0;
+  const states: boolean[] = [];
+  for (let i = 0; i < 18; i++) {
+    states.push((mask & (1 << i)) !== 0);
+  }
+  const srcAxes = Array.isArray(frame.axes) ? frame.axes : [];
+  const axes: [number, number, number, number] = [
+    clampUnit(Number(srcAxes[0] ?? 0)),
+    clampUnit(Number(srcAxes[1] ?? 0)),
+    clampUnit(Number(srcAxes[2] ?? 0)),
+    clampUnit(Number(srcAxes[3] ?? 0)),
+  ];
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const existing = externalPads.get(slotKey);
+  if (existing) {
+    existing.buttons = makeButtons(states);
+    existing.axes = axes;
+    existing.timestamp = now;
+    return;
+  }
+  const vendorHex = hex4(typeof frame.vendorId === 'number' ? frame.vendorId : 0);
+  const productHex = hex4(typeof frame.productId === 'number' ? frame.productId : 0);
+  const name = typeof frame.name === 'string' && frame.name.trim() ? frame.name.trim() : 'HID Controller';
+  externalPads.set(slotKey, {
+    index: EXTERNAL_INDEX_BASE + (slotKey & 0xff),
+    id: `${name} (HID Vendor: ${vendorHex} Product: ${productHex})`,
+    vendorHex,
+    productHex,
+    buttons: makeButtons(states),
+    axes,
+    timestamp: now,
+  });
+  notifyStateChange();
+}
+
+/** True when at least one WebHID or native HID controller is open and active. */
 export function hasConnectedWebHidGamepad(): boolean {
-  return activePads.size > 0;
+  return activePads.size > 0 || externalPads.size > 0;
 }
 
 function nativePadsCoverDevice(
@@ -400,6 +468,7 @@ function nativePadsCoverDevice(
   vendorHex: string,
   productHex: string,
 ): boolean {
+  if (vendorHex === '0000' && productHex === '0000') return false;
   for (const pad of nativePads) {
     if (!pad?.connected) continue;
     const id = (pad.id ?? '').toLowerCase();
@@ -415,13 +484,31 @@ const NOOP_VIBRATION_ACTUATOR: GamepadHapticActuator = {
 };
 
 /**
- * Snapshot active WebHID controllers as W3C `Gamepad`-compatible objects,
- * skipping any device already exposed by `navigator.getGamepads()`.
+ * Snapshot active WebHID and native HID controllers as W3C `Gamepad`-compatible
+ * objects, skipping any device already exposed by `navigator.getGamepads()`.
  */
 export function getWebHidGamepads(nativePads: ReadonlyArray<Gamepad | null> = []): Gamepad[] {
-  if (activePads.size === 0) return [];
+  if (activePads.size === 0 && externalPads.size === 0) return [];
   const out: Gamepad[] = [];
+  const coveredWebHid = new Set<string>();
   for (const pad of activePads.values()) {
+    coveredWebHid.add(`${pad.vendorHex}:${pad.productHex}`);
+    if (nativePadsCoverDevice(nativePads, pad.vendorHex, pad.productHex)) continue;
+    const snapshot: Gamepad = {
+      id: pad.id,
+      index: pad.index,
+      connected: true,
+      mapping: 'standard',
+      axes: pad.axes,
+      buttons: pad.buttons,
+      timestamp: pad.timestamp,
+      hapticActuators: [],
+      vibrationActuator: NOOP_VIBRATION_ACTUATOR,
+    };
+    out.push(snapshot);
+  }
+  for (const pad of externalPads.values()) {
+    if (coveredWebHid.has(`${pad.vendorHex}:${pad.productHex}`)) continue;
     if (nativePadsCoverDevice(nativePads, pad.vendorHex, pad.productHex)) continue;
     const snapshot: Gamepad = {
       id: pad.id,

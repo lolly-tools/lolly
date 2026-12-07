@@ -1536,6 +1536,11 @@ async function boot(): Promise<void> {
         e.preventDefault(); loadFocusDriver(); void import('./lib/webhid-gamepad.ts').then(m => m.requestWebHidGamepad());
       }
     };
+    const onExternalHid = (f: unknown): void => {
+      loadFocusDriver(); void import('./lib/webhid-gamepad.ts').then(m => m.pushExternalHidGamepadFrame(f));
+    };
+    (window as Window & { __lollyPushHidGamepad?: (f: unknown) => void }).__lollyPushHidGamepad = onExternalHid;
+    import.meta.hot?.on('lolly:hid-gamepad', onExternalHid);
     window.addEventListener('gamepadconnected', loadFocusDriver);
     window.addEventListener('keydown', onFirstNavKey, true);
     checkConnectedGamepad(); checkWebHid();

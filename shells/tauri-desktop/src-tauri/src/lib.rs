@@ -14,6 +14,7 @@ mod desktop_integration;
 mod embedded_assets;
 mod live_server;
 mod menu;
+mod hid_gamepad;
 mod native_frame;
 mod native_transport;
 mod native_view_tabs;
@@ -247,6 +248,7 @@ fn run_gui(mut context: tauri::Context, search_provider: bool) {
             native_frame::install_dock_menu(&handle);
             updates::install_native_quit_guard(&handle);
             if !search_provider {
+                hid_gamepad::start(&handle);
                 desktop_integration::classify_argv(
                     &handle,
                     &std::env::args().skip(1).collect::<Vec<_>>(),

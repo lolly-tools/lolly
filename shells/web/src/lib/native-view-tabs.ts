@@ -430,16 +430,22 @@ function readDesignMobileTabs(doc: Document): {
     );
   };
 
+  const openBottomSheet = doc.querySelector<HTMLElement>(
+    '.fc-popover--bottom-sheet[data-design-sheet]',
+  )?.dataset.designSheet;
   const inspectPressed =
     actionsEl.querySelector<HTMLElement>('[data-design-tab="design_inspect"]')?.getAttribute('aria-pressed') === 'true';
   const layersPressed =
     actionsEl.querySelector<HTMLElement>('[data-design-tab="design_layers"]')?.getAttribute('aria-pressed') === 'true';
 
-  const active: DesignMobileTabKey = inspectPressed
-    ? 'design_inspect'
-    : layersPressed
-      ? 'design_layers'
-      : 'design_canvas';
+  const active: DesignMobileTabKey =
+    openBottomSheet === 'design_add' || openBottomSheet === 'design_more'
+      ? openBottomSheet
+      : inspectPressed
+        ? 'design_inspect'
+        : layersPressed
+          ? 'design_layers'
+          : 'design_canvas';
 
   const ordered: DesignMobileTabKey[] = [
     'design_canvas',

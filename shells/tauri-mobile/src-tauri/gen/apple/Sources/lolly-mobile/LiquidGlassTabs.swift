@@ -34,11 +34,11 @@ private enum LollyTabKey: String, Decodable {
     case designMore = "design_more"
 
     var isTransientDesignAction: Bool {
-        self == .designAdd || self == .designMore
+        false
     }
 
     var isToggleableDesignSheet: Bool {
-        self == .designLayers || self == .designInspect
+        self == .designAdd || self == .designLayers || self == .designInspect || self == .designMore
     }
 }
 
