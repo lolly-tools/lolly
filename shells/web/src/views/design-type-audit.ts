@@ -453,7 +453,7 @@ export async function auditDisplayType(
             const name = title.layer.name;
             findings.push({
               id: 'design.type.small-size',
-              severity: 'warn',
+              severity: 'info',
               layerId: title.layer.id,
               field: 'font',
               evidence: { name, ratio: result.ratio.toFixed(1), ...(result.stroke !== null ? { stroke: result.stroke.toFixed(1) } : {}) },

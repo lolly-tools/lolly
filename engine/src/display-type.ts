@@ -51,8 +51,9 @@ export const PAIR_GAP_LOOSE_RATIO = 1.8;
 export const SMALL_SIZE_LONG_SIDE = 160;
 /** The lowest contrast ratio a title may keep in the thumbnail. */
 export const SMALL_SIZE_MIN_CONTRAST = 3;
-/** The thinnest stroke, in thumbnail px, a title may have. */
-export const SMALL_SIZE_MIN_STROKE_PX = 1;
+/** The thinnest stroke, in thumbnail px, a title may have. Half a pixel still paints
+ *  a line that reads; under that the letters turn to a grey smear. */
+export const SMALL_SIZE_MIN_STROKE_PX = 0.5;
 /** The share of a title's pixels read as its ink, and the share read as its ground. */
 export const SMALL_SIZE_INK_SHARE = 0.1;
 

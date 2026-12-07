@@ -156,7 +156,7 @@ test('display type: a hairline title is hard to read at thumbnail size and a str
   });
   const [finding] = hairline.findings.filter((entry) => entry.id === 'design.type.small-size');
   assert.ok(finding);
-  assert.equal(finding.severity, 'warn');
+  assert.equal(finding.severity, 'info');
   assert.equal(finding.layerId, 'title');
   assert.equal(finding.evidence.name, 'Title');
   assert.ok(Number(finding.evidence.ratio) < 3);
