@@ -8,7 +8,7 @@ The **Utilities** tab (`#/u`) has jobs for files you already have: a photo in th
 ## Find the right utility
 
 - <!--i:document--> **Write a text or Markdown file:** [Lolly Write](/t/write). Start with **New file** in Projects or its background menu, or open Lolly Write from Utilities. **Save to Projects** keeps an editable document; **Save to Assets** and **Download** make text files. Lolly Text also offers **Save to Projects** beside its asset save.
-- <!--i:shieldcheck--> **Share a file safely:** [Prepare for sharing, Lolly Strip Hidden Data and Redact](#share-a-file-safely).
+- <!--i:shieldcheck--> **Share a file safely:** [Prepare for sharing, Lolly Verify and Redact](#share-a-file-safely).
 - <!--i:search--> **See what changed between two versions:** [Lolly Compare](#see-what-changed).
 - <!--i:convert--> **Change a format or a size:** [Convert, Compress, Convert Image and Convert Font](#change-a-format-or-a-size).
 - <!--i:document--> **Get the words or pictures out:** [Unpack, Text or Read and extract](#get-the-contents-out).
@@ -49,7 +49,7 @@ Review each copy beside its original before you share the copy.
 Text opens the same panel for the selected input text, or all of it when nothing is selected. Files in Assets and saved file results have a **Prepare for sharing** action, and exported file utilities offer it for the copy.
 
 ::: details Hidden data, Redact and DOCX properties
-Supported PDF, JPEG, PNG and SVG copies can use **Lolly Strip Hidden Data** inside the panel, and their metadata is inspected again afterwards. Removal can invalidate signatures, remove colour profiles or discard JPEG HDR gain maps.
+For a PDF, JPEG, PNG or SVG file, tick **Also remove hidden metadata from the copy** inside the panel. The copy's metadata is inspected again afterwards. Removal can invalidate signatures, remove colour profiles or discard JPEG HDR gain maps.
 
 Visible content needs its own review. **Lolly Redact** opens the selected original in its own utility, and its exported copy can come back to preparation. Opening a utility leaves the preparation view, so finish or download other copies first.
 
@@ -79,11 +79,15 @@ In the TUI, press **P** from Tools, add file paths, inspect, choose replacements
 :::
 
 <a id="strip-hidden-data-and-redact"></a>
-### Lolly Strip Hidden Data and Redact
+### Hidden data and Redact
 
-**[Lolly Strip Hidden Data](/t/strip-data)** removes metadata from images and PDFs and tags and Content Credentials from audio files. It also removes selected DOCX properties and shows other Office hidden content for inspection. **[Lolly Redact](/t/redact)** blacks out sensitive content by rebuilding the file, then checks the output before the download. Both are tools and save sessions. When a PDF you load is already digitally signed, each shows one line above its download button: the signature will not verify on the saved copy. The download still works, and the original file is not changed.
+**[Lolly Verify](/#/verify)** lists the metadata inside a file you drop: locations, devices, authors, edit history, tags and Content Credentials. **Cleaned copy** saves the file without that metadata, for JPEG, PNG, SVG and PDF files and for M4A, WAV, MP3, FLAC and Opus audio. A cleaned copy carries no credit, so when the file recorded its sources Lolly Verify offers the credit as text and the clean file with a separate `CREDITS.txt`. For a PDF, **Accessibility checks** lists each of Lolly's checks as passed, failed, not applicable or needing a person. The list is not a verdict. To remove chosen properties from a DOCX file, use [Prepare for sharing](#prepare-for-sharing), which also shows other Office hidden content for inspection.
 
-::: details What Strip Hidden Data removes from audio
+**[Lolly Redact](/t/redact)** blacks out sensitive content by rebuilding the file, then checks the output before the download. Redact is a tool and saves sessions. When a PDF you load is already digitally signed, Redact shows one line above its download button: the signature will not verify on the saved copy. Lolly Verify lists the signature with the same warning. The download still works, and the original file is not changed.
+
+Lolly Strip Hidden Data used to be a tool of its own. [Its address](/t/strip-data) now opens Lolly Verify. An older link that carries its settings, the CLI and the MCP server still run the tool.
+
+::: details What a cleaned copy removes from audio
 M4A, WAV, MP3, FLAC and Opus files keep their audio byte for byte. The sound is copied, never re-encoded, and the clean copy is read again before the download starts.
 
 - **M4A:** the title, comment, description, encoder, artist and other tags, Content Credentials, XMP, the handler names and the creation times. The offsets that point at the audio move to match.
@@ -92,7 +96,7 @@ M4A, WAV, MP3, FLAC and Opus files keep their audio byte for byte. The sound is 
 - **FLAC:** tags, pictures, cue sheets and Content Credentials. The stream information and the seek table stay.
 - **Opus:** the tags and the encoder name.
 
-Not supported yet: RF64 WAV files, Ogg Vorbis, Opus files whose tags span several pages, and fragmented MP4 files with tags between their fragments. The tool refuses these files and never hands back a copy it has not cleaned.
+Not supported yet: RF64 WAV files, Ogg Vorbis, Opus files whose tags span several pages, and fragmented MP4 files with tags between their fragments. Lolly refuses these files and never hands back a copy it has not cleaned.
 :::
 
 #### Two ways to redact a PDF
@@ -247,6 +251,8 @@ Log analysis takes pasted or opened log text, including JSON lines and journal-s
 
 **Lolly Verify** (`#/verify`) has a card in the Utilities tab and pages of its own: [Verify It Yourself](/info/verify-yourself.html) and [Security & Verification](/info/security.html).
 
+**Add your credentials** signs your own author name, contact, copyright notice, licence and title into an image, PDF, video or audio file as Content Credentials. Any credential already in the file is kept. Lolly Verify writes only the fields you fill in. A JPEG, PNG or WebP image also gets Lolly's Imprint, and the durable invisible watermark only when you tick its box. With several files open, **Sign all** signs each one with the same details and saves one zip. A file that could not be signed is listed by name and left out of the zip. Signing records your statement and that the bytes match. It does not show that the statement is true.
+
 <!--i:eti-file-->
 ## PDF pages
 
@@ -378,7 +384,7 @@ The **Lolly Theme swap** tool opens as **Keep the design**: [its address](/t/reb
 - **[Lolly URL Screenshot](/t/url-shot)** captures any web page at any scroll depth, with custom CSS. In a browser it needs the [browser extension](/info/extension.html), which runs in Chromium-based browsers such as Chrome and Edge. The desktop app needs no extension.
 - **[Lolly Annotate](/t/annotate)** marks up your own screenshot with arrows, boxes, numbered steps, callouts, a highlighter and a spotlight dim.
 - **[Lolly QR Code](/t/qr-code)** makes codes and also reads them. Set **Mode** to **Scan** to read a QR code or barcode on your device, from the camera, an image or pasted text. Scan mode shows what a code carries (a link, Wi-Fi details, a contact or a product code) and copies first; opening, joining or adding takes a separate tap. Scan used to be a tool of its own, and an old Scan link still opens.
-- **[Lolly Claim](/t/claim)** stamps your author, copyright and licence onto media you already made (an image, PDF, video or audio file) as Content Credentials, with a durable Imprint on images, and keeps any credential already in the file.
+- **Lolly Claim** is now part of [Lolly Verify](#check-where-a-file-came-from): open your file there and choose **Add your credentials**. [The Claim address](/t/claim) opens Lolly Verify, and an older link that carries its settings still opens the tool.
 - **[Lolly Countdown](/t/countdown-timer)** is a countdown with a live progress ring. Click to pause.
 - **[Lolly Jump](/t/jump)** makes a one-link landing page with your links, heading, portrait and colours. The page lives inside the link you share.
 - **[Lolly Sandbox](/t/sandbox)** runs pasted HTML, CSS and JavaScript, or a JSX or TypeScript component, in a private offline sandbox.
