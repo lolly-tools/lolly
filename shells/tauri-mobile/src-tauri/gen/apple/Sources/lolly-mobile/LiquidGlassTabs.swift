@@ -27,6 +27,19 @@ private enum LollyTabKey: String, Decodable {
     case utilities
     case catalog
     case projects
+    case designCanvas = "design_canvas"
+    case designAdd = "design_add"
+    case designLayers = "design_layers"
+    case designInspect = "design_inspect"
+    case designMore = "design_more"
+
+    var isTransientDesignAction: Bool {
+        self == .designAdd || self == .designMore
+    }
+
+    var isToggleableDesignSheet: Bool {
+        self == .designLayers || self == .designInspect
+    }
 }
 
 private enum LollyTabPlacement: String, Decodable {
@@ -210,6 +223,74 @@ private enum LollyTabIcons {
                 }
                 cg.closePath()
                 cg.strokePath()
+
+            case .designCanvas:
+                let frameRect = CGRect(x: 5.0 * scale, y: 5.0 * scale, width: 14.0 * scale, height: 14.0 * scale)
+                let framePath = UIBezierPath(roundedRect: frameRect, cornerRadius: 2.0 * scale)
+                framePath.lineWidth = lineW
+                framePath.stroke()
+                for ((x1, y1), (x2, y2)) in [
+                    ((2.5, 5.0), (5.0, 5.0)),
+                    ((5.0, 2.5), (5.0, 5.0)),
+                    ((19.0, 19.0), (21.5, 19.0)),
+                    ((19.0, 19.0), (19.0, 21.5)),
+                ] as [((CGFloat, CGFloat), (CGFloat, CGFloat))] {
+                    cg.move(to: p(x1, y1))
+                    cg.addLine(to: p(x2, y2))
+                }
+                cg.strokePath()
+
+            case .designAdd:
+                cg.move(to: p(5.0, 12.0))
+                cg.addLine(to: p(19.0, 12.0))
+                cg.move(to: p(12.0, 5.0))
+                cg.addLine(to: p(12.0, 19.0))
+                cg.strokePath()
+
+            case .designLayers:
+                let topDiamond: [(CGFloat, CGFloat)] = [
+                    (12.0, 2.8),
+                    (21.2, 7.2),
+                    (12.0, 11.6),
+                    (2.8, 7.2),
+                ]
+                cg.move(to: p(topDiamond[0].0, topDiamond[0].1))
+                for pt in topDiamond.dropFirst() {
+                    cg.addLine(to: p(pt.0, pt.1))
+                }
+                cg.closePath()
+                cg.strokePath()
+
+                for yOff in [12.6, 17.2] as [CGFloat] {
+                    cg.move(to: p(2.8, yOff))
+                    cg.addLine(to: p(12.0, yOff + 4.2))
+                    cg.addLine(to: p(21.2, yOff))
+                    cg.strokePath()
+                }
+
+            case .designInspect:
+                // Three vertical faders with horizontal caps (matching icons.ts `sliders`)
+                let faders: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
+                    (4.0, 10.0, 14.0, 14.0),
+                    (12.0, 8.0, 12.0, 8.0),
+                    (20.0, 12.0, 16.0, 16.0),
+                ]
+                for (fx, topBreak, botBreak, capY) in faders {
+                    cg.move(to: p(fx, 3.0))
+                    cg.addLine(to: p(fx, topBreak))
+                    cg.move(to: p(fx, botBreak))
+                    cg.addLine(to: p(fx, 21.0))
+                    cg.move(to: p(fx - 2.4, capY))
+                    cg.addLine(to: p(fx + 2.4, capY))
+                }
+                cg.strokePath()
+
+            case .designMore:
+                cg.setFillColor(UIColor.black.cgColor)
+                let r = 1.65 * scale
+                for cx in [5.5, 12.0, 18.5] as [CGFloat] {
+                    cg.fillEllipse(in: CGRect(x: cx * scale - r, y: 12.0 * scale - r, width: r * 2.0, height: r * 2.0))
+                }
             }
         }.withRenderingMode(.alwaysTemplate)
 
@@ -516,6 +597,16 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             // modal palette directly while keeping the active browse tab selected.
             if currentPlacement == .top || tabBarController.traitCollection.horizontalSizeClass == .regular {
                 notifyWebOpenSearch()
+                return false
+            }
+        }
+        if let key = LollyTabKey(rawValue: tab.identifier), !isApplyingFromWeb {
+            if key.isTransientDesignAction {
+                notifyWebSelection(key)
+                return false
+            }
+            if key.isToggleableDesignSheet, tabBarController.selectedTab === tab {
+                notifyWebSelection(key)
                 return false
             }
         }

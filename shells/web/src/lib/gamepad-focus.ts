@@ -37,6 +37,13 @@ import { t } from '../i18n.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
 import { playSfx } from './sfx.ts';
 import { isTypingTarget } from './typing-target.ts';
+import {
+  getWebHidGamepads,
+  hasConnectedWebHidGamepad,
+  onWebHidGamepadChange,
+  requestWebHidGamepad,
+  syncAuthorizedWebHidGamepads,
+} from './webhid-gamepad.ts';
 
 export type NavDir = 'up' | 'down' | 'left' | 'right';
 
@@ -834,6 +841,19 @@ export function initGamepadFocus(): void {
 
       // Universal Alt + Arrow 2D spatial jump across chrome controls when not editing text.
       if (
+        e.ctrlKey &&
+        e.shiftKey &&
+        !e.altKey &&
+        !e.metaKey &&
+        !isTypingTarget() &&
+        (e.key === 'G' || e.key === 'g')
+      ) {
+        e.preventDefault();
+        void requestWebHidGamepad();
+        return;
+      }
+
+      if (
         e.altKey &&
         !e.ctrlKey &&
         !e.metaKey &&
@@ -1002,6 +1022,7 @@ export function initGamepadFocus(): void {
   let stickLatchedDir: NavDir | null = null;
 
   const hasConnectedGamepad = (): boolean => {
+    if (hasConnectedWebHidGamepad()) return true;
     if (typeof navigator.getGamepads !== 'function') return false;
     try {
       const pads = navigator.getGamepads();
@@ -1066,12 +1087,15 @@ export function initGamepadFocus(): void {
     pollRaf = 0;
     if (document.hidden || !hasConnectedGamepad()) return;
 
-    let pads: (Gamepad | null)[] = [];
+    let nativePads: (Gamepad | null)[] = [];
     try {
-      pads = [...(navigator.getGamepads() ?? [])];
+      if (typeof navigator.getGamepads === 'function') {
+        nativePads = [...(navigator.getGamepads() ?? [])];
+      }
     } catch {
-      return;
+      if (!hasConnectedWebHidGamepad()) return;
     }
+    const pads: (Gamepad | null)[] = [...nativePads, ...getWebHidGamepads(nativePads)];
 
     for (const pad of pads) {
       if (!pad?.connected) continue;
@@ -1197,12 +1221,7 @@ export function initGamepadFocus(): void {
     }
   };
 
-  window.addEventListener('gamepadconnected', () => {
-    activateGamepadModality();
-    ensurePolling();
-  });
-
-  window.addEventListener('gamepaddisconnected', () => {
+  const handleDisconnectCleanupIfNone = (): void => {
     if (!hasConnectedGamepad()) {
       if (pollRaf) {
         cancelAnimationFrame(pollRaf);
@@ -1214,7 +1233,25 @@ export function initGamepadFocus(): void {
       delete document.documentElement.dataset.gamepadActive;
       hideHud();
     }
+  };
+
+  window.addEventListener('gamepadconnected', () => {
+    activateGamepadModality();
+    ensurePolling();
   });
+
+  window.addEventListener('gamepaddisconnected', handleDisconnectCleanupIfNone);
+
+  onWebHidGamepadChange(() => {
+    if (hasConnectedWebHidGamepad()) {
+      activateGamepadModality();
+      ensurePolling();
+    } else {
+      handleDisconnectCleanupIfNone();
+    }
+  });
+
+  void syncAuthorizedWebHidGamepads();
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && pollRaf) {
@@ -1234,4 +1271,13 @@ export function initGamepadFocus(): void {
     modality = 'keyboard';
     scheduleReticleSync(true);
   }
+}
+
+/**
+ * Boot the gamepad driver and prompt the browser's WebHID chooser to pair a
+ * Bluetooth HID game controller (Switch Pro, Joy-Con, 8BitDo, etc.).
+ */
+export async function connectBluetoothGamepad(): Promise<boolean> {
+  initGamepadFocus();
+  return requestWebHidGamepad();
 }

@@ -31,12 +31,17 @@ extern "C" {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[serde(rename_all = "snake_case")]
 pub enum ViewTabKey {
     Tools,
     Utilities,
     Catalog,
     Projects,
+    DesignCanvas,
+    DesignAdd,
+    DesignLayers,
+    DesignInspect,
+    DesignMore,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -223,5 +228,54 @@ mod tests {
         assert_eq!(clean.tabs[0].label.len(), MAX_LABEL_CHARS);
         assert_eq!(clean.search_placeholder.len(), MAX_LABEL_CHARS);
         assert_eq!(clean.search_query.len(), MAX_SEARCH_CHARS);
+    }
+
+    #[test]
+    fn serializes_design_mobile_tab_keys_in_snake_case() {
+        let state = NativeViewTabsState {
+            visible: true,
+            placement: Placement::Bottom,
+            active: Some(ViewTabKey::DesignInspect),
+            compact_icons_only: false,
+            rtl: false,
+            dark: false,
+            reduced_transparency: false,
+            colors: None,
+            search_visible: false,
+            search_placeholder: String::new(),
+            search_query: String::new(),
+            tabs: vec![
+                ViewTabItem {
+                    key: ViewTabKey::DesignCanvas,
+                    label: "Canvas".into(),
+                },
+                ViewTabItem {
+                    key: ViewTabKey::DesignAdd,
+                    label: "Add".into(),
+                },
+                ViewTabItem {
+                    key: ViewTabKey::DesignLayers,
+                    label: "Layer/Page".into(),
+                },
+                ViewTabItem {
+                    key: ViewTabKey::DesignInspect,
+                    label: "Inspect".into(),
+                },
+                ViewTabItem {
+                    key: ViewTabKey::DesignMore,
+                    label: "More".into(),
+                },
+            ],
+            slot: Some(ViewTabSlot {
+                x: 0.0,
+                y: 784.0,
+                width: 390.0,
+                height: 60.0,
+            }),
+        };
+        let json = serde_json::to_string(&sanitize_state(state)).expect("json");
+        assert!(json.contains("\"active\":\"design_inspect\""));
+        assert!(json.contains("\"key\":\"design_canvas\""));
+        assert!(json.contains("\"key\":\"design_layers\""));
     }
 }

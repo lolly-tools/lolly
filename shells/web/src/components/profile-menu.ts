@@ -38,6 +38,7 @@ import { icon } from '../lib/icons.ts';
 import { historySettled } from '../lib/overlay-back.ts';
 import { mountAccountMenu } from '../lib/account-slot.ts';
 import { createSearchFab } from './search-bar.ts';
+import { hasConnectedWebHidGamepad, isWebHidGamepadSupported, requestWebHidGamepad } from '../lib/webhid-gamepad.ts';
 
 // The chevron every navigation row wears (was hand-copied per row).
 const CHEVRON = icon('chevronRight', { size: 15 });
@@ -45,6 +46,7 @@ const OPEN_ICON = icon('upload', { size: 16 });
 const VERIFY_ICON = icon('shieldCheck', { size: 16 });
 const DOCS_ICON = icon('help', { size: 16 });
 const SETTINGS_ICON = icon('sliders', { size: 16 });
+const CONTROLLER_ICON = `<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="5"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r="0.9" fill="currentColor"/><circle cx="17.8" cy="13" r="0.9" fill="currentColor"/></svg>`;
 
 // setTheme's weak profile slice (see folders.ts FolderProfile for the same
 // no-index-signature pattern) plus switchLang's - the Language row hands the
@@ -141,6 +143,10 @@ export function attachProfileMenu(
         <span>${t('Docs')}</span>
         ${DOCS_ICON}
       </a>
+      ${isWebHidGamepadSupported() ? `<button type="button" class="profile-menu-item" role="menuitem" data-act="controller" title="${escape(t('Pair a Bluetooth game controller in Chrome (Ctrl+Shift+G)'))}">
+        <span>${hasConnectedWebHidGamepad() ? t('Controller connected') : t('Connect controller…')}</span>
+        ${CONTROLLER_ICON}
+      </button>` : ''}
       <a class="profile-menu-item" role="menuitem" href="#/settings" data-act="settings">
         <span>${t('Settings')}</span>
         ${SETTINGS_ICON}
@@ -235,6 +241,11 @@ export function attachProfileMenu(
     }, () => { /* the row stays */ });
     el.querySelector('[data-act="verify"]')?.addEventListener('click', () => pop.close());
     el.querySelector('[data-act="docs"]')?.addEventListener('click', () => pop.close());
+    el.querySelector('[data-act="controller"]')?.addEventListener('click', () => {
+      pop.close(false);
+      void import('../lib/gamepad-focus.ts').then(m => m.initGamepadFocus());
+      void requestWebHidGamepad();
+    });
     el.querySelector('[data-act="settings"]')?.addEventListener('click', () => pop.close());
 
     // Language opens the full lang-menu popover as a CHILD anchored off this

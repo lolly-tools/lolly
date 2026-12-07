@@ -44,4 +44,14 @@ html[data-native-view-tabs="mac"] footer.gallery-footer:not(.is-search-open):not
   html[data-native-view-tabs="ios"] footer.gallery-footer .gallery-search-box {
     height: 62px;
   }
+
+  /* Design tool mobile bottom bar on iOS: UIKit UITabBarController renders the
+     Apple native Liquid Glass bottom tab bar while keeping the 60px layout box
+     for --design-bar-h, .design-phone-panel sheets, and menu anchors. Yields
+     automatically during text editing or path drawing so the HTML Done bar can
+     float directly above the software keyboard. */
+  html[data-native-view-tabs="ios"] .tool-stage[data-design-layout="compact"]:not(.is-text-editing):not(.fc-lining):not(.fc-penning):not(.fc-penciling) .design-compact-actions {
+    opacity: 0;
+    pointer-events: none;
+  }
 }

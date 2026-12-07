@@ -120,7 +120,8 @@ export function mountDesignPanels(opts: {
     actions.append(b);
     return b;
   };
-  button(t('Add'), 'plus', b => { activate('timeline'); design.openAddMenu?.(b); });
+  const addBtn = button(t('Add'), 'plus', b => { activate('timeline'); design.openAddMenu?.(b); });
+  addBtn.dataset.designTab = 'design_add';
   const closeCompetingExport = (): void => {
     if (!layoutEl?.classList.contains('export-open')) return;
     exportHeld.clear();
@@ -133,17 +134,21 @@ export function mountDesignPanels(opts: {
     if (phone && navigator.isOpen()) { peek(); phone.collapse(); return; }
     navigator.setOpen(!navigator.isOpen()); if (navigator.isOpen()) phone?.show('layers', { focus: true }); else phone?.collapse();
   });
+  layers.dataset.designTab = 'design_layers';
   const inspect = button(t('Inspect'), 'sliders', () => {
     closeCompetingExport();
     if (phone && inspector.isOpen()) { peek(); phone.collapse(); return; }
     inspector.setOpen(!inspector.isOpen()); if (inspector.isOpen()) phone?.show('inspect', { focus: true }); else phone?.collapse();
   });
-  button(t('More'), 'menu', opts.more);
+  inspect.dataset.designTab = 'design_inspect';
+  const moreBtn = button(t('More'), 'menu', opts.more);
+  moreBtn.dataset.designTab = 'design_more';
   const done = button(t('Done'), 'check', () => {
     if (stage.classList.contains('is-text-editing')) design.finishTextEditing?.();
     else design.finishDrawing?.();
   });
   done.className = 'design-text-done';
+  done.dataset.designTab = 'design_done';
   stage.append(actions);
 
   /** One column at a time: a compact window, or a desk too narrow for both. In two panes
