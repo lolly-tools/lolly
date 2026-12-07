@@ -9,7 +9,7 @@ import { MAX_SUBSET_CHARACTERS, canCarryDetails, convertFindings, fontDetails, s
 import type { FontInspectionV1 } from '@lolly-tools/core/host-v1';
 import { fmtBytes } from '../lib/format.ts';
 import { escape as escapeHtml } from '../utils.ts';
-import { t } from '../i18n.ts';
+import { t, tRaw } from '../i18n.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
 import { requestSaveAsNext, saveFilePickerSupported } from '../bridge/export-save-picker.ts';
 import type { Target } from './convert.ts';
@@ -184,7 +184,12 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
       if (!active) return;
       const list = root.querySelector<HTMLElement>('[data-font-details]');
       if (list && fontInfo) {
-        list.innerHTML = fontDetails(fontInfo).map(row => `<div><dt>${escapeHtml(t(row.label))}</dt><dd>${escapeHtml(row.value)}</dd></div>`).join('');
+        list.replaceChildren(...fontDetails(fontInfo).map(row => {
+          const pair = document.createElement('div'), label = document.createElement('dt'), value = document.createElement('dd');
+          label.textContent = tRaw(row.label); value.textContent = row.value;
+          pair.append(label, value);
+          return pair;
+        }));
         list.hidden = false;
       }
       showNotes();
