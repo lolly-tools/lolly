@@ -41,6 +41,8 @@ export const PAIR_GAP_MIN_GLYPHS = 3;
 export const PAIR_GAP_MAX_GLYPHS = 200;
 /** The fewest scanlines a gap is sampled on. */
 export const PAIR_GAP_SCANLINES = 24;
+/** How far into open space a gap is read, as a share of the run's ink height. */
+export const PAIR_GAP_REACH_RATIO = 0.15;
 /** A gap under this share of the run's median gap is tight. */
 export const PAIR_GAP_TIGHT_RATIO = 0.55;
 /** A gap over this share of the run's median gap is loose. */
@@ -192,13 +194,17 @@ export interface PairGap {
   index: number;
   left: string;
   right: string;
-  /** The smallest horizontal distance between the two outlines. Negative when they overlap. */
+  /** The mean horizontal distance between the two outlines, open space capped at the
+   *  reach. Negative when they overlap. */
   gap: number;
 }
 
 export interface PairGapOptions {
   /** Scanlines per pair. Values under `PAIR_GAP_SCANLINES` are raised to that floor. */
   scanlines?: number;
+  /** How far into open space a gap is read, in outline px. Absent,
+   *  `PAIR_GAP_REACH_RATIO` of the run's ink height. */
+  reach?: number;
 }
 
 const SPACED_SCRIPTS = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}\p{M}]+$/u;
@@ -210,13 +216,17 @@ function comparable(text: string): boolean {
 }
 
 /**
- * The true gap between each neighbouring pair of glyphs in one run, left to right.
+ * The optical gap between each neighbouring pair of glyphs in one run, left to right.
  *
- * A gap is the smallest horizontal distance between the two outlines, read on evenly
- * spaced scanlines across the heights both glyphs occupy. That is the distance the eye
- * judges, where the advance width is only the distance the font stores. A pair is left
- * out when either side is whitespace, punctuation or a letter of a script that joins,
- * when either side draws nothing, or when the two share no height.
+ * A gap is the mean horizontal distance between the two outlines, read on evenly
+ * spaced scanlines over the heights either glyph occupies. Open space counts only as
+ * far as the reach: past the left glyph's right edge and the right glyph's left edge,
+ * each line is read no deeper than the reach into either glyph, and a line that one
+ * glyph does not cross is read as open to that depth. That is how a type designer
+ * judges a pair. The arms of two Ts nearly touch and an L runs under an A, yet both
+ * pairs hold as much white as their neighbours, and the closest point alone would
+ * call them tight. A pair is left out when either side is whitespace, punctuation or
+ * a letter of a script that joins, or when either side draws nothing.
  */
 export function pairGaps(glyphs: readonly GlyphOutline[], options: PairGapOptions = {}): PairGap[] {
   const scanlines = Math.max(PAIR_GAP_SCANLINES, Math.floor(options.scanlines ?? PAIR_GAP_SCANLINES));
@@ -227,23 +237,36 @@ export function pairGaps(glyphs: readonly GlyphOutline[], options: PairGapOption
     const bounds = boundsOf(path);
     return bounds ? { bounds, polylines: flatten(path) } : null;
   });
+  let runTop = Infinity;
+  let runBottom = -Infinity;
+  for (const entry of read) {
+    if (!entry) continue;
+    runTop = Math.min(runTop, entry.bounds.top);
+    runBottom = Math.max(runBottom, entry.bounds.bottom);
+  }
+  const given = options.reach;
+  const reach = typeof given === 'number' && Number.isFinite(given) && given > 0 ? given : (runBottom - runTop) * PAIR_GAP_REACH_RATIO;
   const gaps: PairGap[] = [];
   for (let index = 0; index + 1 < list.length; index++) {
     const a = read[index];
     const b = read[index + 1];
     if (!a || !b) continue;
-    const top = Math.max(a.bounds.top, b.bounds.top);
-    const bottom = Math.min(a.bounds.bottom, b.bounds.bottom);
+    const top = Math.min(a.bounds.top, b.bounds.top);
+    const bottom = Math.max(a.bounds.bottom, b.bounds.bottom);
     if (!(bottom > top)) continue;
-    let gap = Infinity;
+    const leftFloor = a.bounds.right - reach;
+    const rightCeiling = b.bounds.left + reach;
+    let sum = 0;
+    let lines = 0;
     for (let line = 0; line < scanlines; line++) {
       const y = top + ((line + 0.5) / scanlines) * (bottom - top);
       const left = span(a.polylines, y);
       const right = span(b.polylines, y);
-      if (!left || !right) continue;
-      gap = Math.min(gap, right.min - left.max);
+      if (!left && !right) continue;
+      sum += (right ? Math.min(right.min, rightCeiling) : rightCeiling) - (left ? Math.max(left.max, leftFloor) : leftFloor);
+      lines++;
     }
-    if (Number.isFinite(gap)) gaps.push({ index, left: list[index]!.text, right: list[index + 1]!.text, gap });
+    if (lines) gaps.push({ index, left: list[index]!.text, right: list[index + 1]!.text, gap: sum / lines });
   }
   return gaps;
 }

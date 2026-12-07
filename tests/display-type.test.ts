@@ -154,18 +154,16 @@ test('pairGaps measures the distance between outlines, and gapFindings flags one
   assert.equal(findings[0]!.median, 10);
 });
 
-test('pairGaps reads the true gap, not the gap between bounding boxes', () => {
-  // Two circles whose boxes are 10 apart are 10 apart only on the scanline through
-  // their centres; a square beside a circle is closest on that same line.
-  const gaps = pairGaps([{ text: 'O', d: circle(50, 50) }, { text: 'O', d: circle(160, 50) }], { scanlines: 200 });
-  assert.ok(gaps[0]!.gap >= 10 && gaps[0]!.gap < 10.1, String(gaps[0]!.gap));
-  // A low bar and a raised bar overlap in x but share only a strip of height.
-  const stepped = pairGaps([
-    { text: 'L', d: 'M0 0L0 -100L10 -100L10 -20L60 -20L60 0Z' },
-    { text: 'T', d: 'M30 -100L90 -100L90 -80L70 -80L70 0L50 0L50 -80L30 -80Z'.replace('L50 0', 'L55 -30').replace('L70 0', 'L70 -30') },
-  ]);
-  assert.equal(stepped.length, 1);
-  assert.ok(stepped[0]!.gap > 0, 'nested shapes whose boxes overlap still have a positive gap');
+test('pairGaps reads the white between two shapes, not their closest point or their boxes', () => {
+  // Two circles whose boxes are 10 apart hold more white than two squares 10 apart.
+  const round = pairGaps([{ text: 'O', d: circle(50, 50) }, { text: 'O', d: circle(160, 50) }], { scanlines: 200 });
+  assert.ok(round[0]!.gap > 14 && round[0]!.gap < 30, String(round[0]!.gap));
+  // The arms of two Ts are 2 apart while their stems are 62 apart. The pair is not tight.
+  const tee = (x: number): string => `M${x} -100L${x + 60} -100L${x + 60} -80L${x + 40} -80L${x + 40} 0L${x + 20} 0L${x + 20} -80L${x} -80Z`;
+  const tees = pairGaps([{ text: 'T', d: tee(0) }, { text: 'T', d: tee(62) }]);
+  assert.ok(tees[0]!.gap > 20, String(tees[0]!.gap));
+  // Open space is read no deeper than the reach, so the stems do not count in full.
+  assert.ok(tees[0]!.gap < 2 + 2 * 15 + 0.01, String(tees[0]!.gap));
   assert.ok(PAIR_GAP_SCANLINES >= 24);
 });
 
