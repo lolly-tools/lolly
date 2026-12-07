@@ -31,7 +31,7 @@ test('phone Strip Data removes selected Company while retaining Manager and rese
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   try {
     const originalHash = createHash('sha256').update(bytes).digest('hex');
-    await page.goto(`${origin}/#/tool/strip-data`, { waitUntil: 'networkidle' });
+    await page.goto(`${origin}/#/tool/strip-data?properties=`, { waitUntil: 'networkidle' }); // a bare open goes to Verify
     await shellSettled(page);
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Choose a file…', exact: true }).click();
@@ -118,7 +118,7 @@ test('extended digital-signature data remains inspect-only in the real Strip Dat
   const browser = await chromium.launch();
   const page = await browser.newPage();
   try {
-    await page.goto(`${origin}/#/tool/strip-data`, { waitUntil: 'networkidle' });
+    await page.goto(`${origin}/#/tool/strip-data?properties=`, { waitUntil: 'networkidle' }); // a bare open goes to Verify
     await shellSettled(page);
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Choose a file…', exact: true }).click();

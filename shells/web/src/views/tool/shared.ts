@@ -8,7 +8,7 @@ import { personalShareFields } from '../../lib/share-privacy.ts';
 import { copyBesidePackParams, copyWorkspaceParams, deviceLinkParams, packableContent, RESULT_CONTEXT_PARAMS } from '../../lib/tool-url-state.ts';
 import { flushAddressWrites, replaceRouteUrl, routeParams, updateRouteParams } from '../../lib/url-state.ts';
 import type { ClipboardAPI, ComposeAPI, HostV1, StateAPI } from '@lolly-tools/core/host-v1';
-import { DEFAULT_CMYK_CONDITION, ENC_PARAM, HDR_DEFAULTS, PACK_PARAM, expandQuery, hasPackedState, isPackAvailable, packQuery, serializeHdr, unpackEncrypted } from '@lolly/engine';
+import { DEFAULT_CMYK_CONDITION, ENC_PARAM, HDR_DEFAULTS, PACK_PARAM, expandQuery, hasPackedState, isPackAvailable, packQuery, serializeArtworkFinish, serializeHdr, unpackEncrypted } from '@lolly/engine';
 import type { DepthSetting, HdrSettings, VideoUrlSettings } from '@lolly/engine';
 import type { InputModelItem, InputValue } from '../../../../../engine/src/inputs.js';
 import type { ExportAudio } from '../../bridge/audio-envelope.ts';
@@ -26,7 +26,7 @@ import type { ToolManifest, ToolRenderSpec } from '../../../../../engine/src/loa
 import type { Runtime } from '../../../../../engine/src/runtime.js';
 import { isTextEditingTarget } from '../../lib/typing-target.ts';
 import type { EmojiParamPair } from '../../lib/emoji-prefs.ts';
-import { isCmykFmt, isPrintFmt, printEnabled, readBleed, readMarks, spotsAsProcessChecked } from '../tool-actions.ts';
+import { isCmykFmt, isPrintFmt, printEnabled, readBleed, readFinish, readMarks, spotsAsProcessChecked } from '../tool-actions.ts';
 import { isIframeMode } from '../../lib/iframe-mode.ts';
 import { agentGuidanceHost, agentInvitationHost } from '../../lib/agent-invitation-host.ts';
 import { partnerKitParam } from '../../lib/partner-kit-state.ts';
@@ -175,6 +175,9 @@ export interface ExportDefaults {
    *  card's "Print spot inks as process" box. Opt-in, so only a link that asks sets it;
    *  never restored from a saved session. */
   spots?: boolean;
+  /** A finish plate from ?_finish= (engine 1.407): pre-selects the Finish card. Opt-in,
+   *  so only a link that asks sets it; never restored from a saved session. */
+  finish?: import('@lolly-tools/core/host-v1').ArtworkFinish;
   /** EMF text as outlines from ?_text=outline: ticks the Outline fonts box. Opt-in, so only
    *  a link that asks sets it; never restored from a saved session. */
   emfOutline?: boolean;
@@ -317,6 +320,8 @@ export interface RunExportOpts {
   colorProfile?: string;
   /** Print every declared spot ink as its process build (pdf-cmyk); finishes keep their plates. */
   spotsAsProcess?: boolean;
+  /** A finish plate worked out from the artwork (pdf-cmyk); the artwork prints unchanged. */
+  finish?: import('@lolly-tools/core/host-v1').ArtworkFinish;
   palette?: unknown;
   fullPage?: boolean;
   password?: string;
@@ -712,6 +717,9 @@ export function collectExportParams(exportScope: HTMLElement | null): string[] {
   // Spot inks as process rides with the press profile: CMYK formats only, and only
   // when ticked, since off (the default) writes nothing.
   if (isCmykFmt(fmtEl?.value) && spotsAsProcessChecked(exportScope)) parts.push('_spots=process');
+  // A finish plate rides for the Print PDF alone, and only when one is chosen.
+  const finish = fmtEl?.value === 'pdf-cmyk' ? serializeArtworkFinish(readFinish(exportScope)) : '';
+  if (finish) parts.push(`_finish=${encodeURIComponent(finish)}`);
   // The export password is never read here. This list becomes the address bar and the
   // copied link, and an address reaches browser history, server logs and whoever it is sent to.
   // Print marks & bleed - print formats (pdf / pdf-cmyk / cmyk-tiff) only, and only

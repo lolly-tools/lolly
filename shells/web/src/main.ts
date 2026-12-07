@@ -1501,25 +1501,40 @@ async function boot(): Promise<void> {
 
   // Gliding focus reticle & W3C Gamepad spatial driver (lib/gamepad-focus.ts).
   // Deferred off the boot bundle until the first navigation key or controller connection.
+  // Also polls navigator.getGamepads() once every 1.2s while idle so Bluetooth HID
+  // controllers (such as Switch Pro / 8BitDo on macOS Chrome) that populate a gamepad
+  // slot without firing a fresh window gamepadconnected event are picked up at once.
   {
     let focusDriverLoaded = false;
+    let bootPollTimer = 0;
+    const stopBootWatchers = (): void => {
+      window.removeEventListener('gamepadconnected', loadFocusDriver);
+      window.removeEventListener('keydown', onFirstNavKey, true);
+      if (bootPollTimer) {
+        window.clearInterval(bootPollTimer);
+        bootPollTimer = 0;
+      }
+    };
     const loadFocusDriver = (): void => {
       if (focusDriverLoaded) return;
       focusDriverLoaded = true;
-      window.removeEventListener('gamepadconnected', loadFocusDriver);
-      window.removeEventListener('keydown', onFirstNavKey, true);
+      stopBootWatchers();
       void import('./lib/gamepad-focus.ts').then(m => m.initGamepadFocus());
+    };
+    const checkConnectedGamepad = (): void => {
+      if (focusDriverLoaded || document.hidden) return;
+      try {
+        if (navigator.getGamepads?.()?.some(p => p?.connected)) loadFocusDriver();
+      } catch { /* Gamepad API blocked by permissions policy */ }
     };
     const onFirstNavKey = (e: KeyboardEvent): void => {
       if (e.key === 'Tab' || e.key.startsWith('Arrow')) loadFocusDriver();
     };
     window.addEventListener('gamepadconnected', loadFocusDriver);
     window.addEventListener('keydown', onFirstNavKey, true);
-    onWindowLoad(() => {
-      try {
-        if (navigator.getGamepads?.()?.some(p => p?.connected)) loadFocusDriver();
-      } catch { /* Gamepad API blocked by permissions policy */ }
-    });
+    checkConnectedGamepad();
+    bootPollTimer = window.setInterval(checkConnectedGamepad, 1200);
+    onWindowLoad(checkConnectedGamepad);
   }
 
   // Installing the PWA re-arms the one-time offline nudge (views/offline-nudge.ts):

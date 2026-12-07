@@ -1,16 +1,22 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// Native Apple Liquid Glass main view tabs for iOS and iPadOS 26+.
+// Native Apple Liquid Glass main view tabs + integrated Search for iOS and iPadOS 26+.
 //
 // Driven from `shells/tauri-mobile/src-tauri/src/native_view_tabs.rs` via
-// `lolly_ios_sync_view_tabs`. Two native forms share one pass-through overlay
-// above the WKWebView:
-//   - Bottom placement (iPhone / compact <= 640pt): a real `UITabBar` Liquid
-//     Glass bar positioned over `.gallery-footer-views`, leaving the adjacent
-//     Search pill and the rest of the page directly touchable in `WKWebView`.
-//   - Top placement (iPad / regular > 640pt): a real `UIGlassContainerEffect`
-//     hosting an interactive `UIGlassEffect` capsule and sliding active lens
-//     positioned over `.gallery-topbar .view-toggle-wrap`.
+// `lolly_ios_sync_view_tabs`. Embeds Apple's official `UITabBarController`
+// configured with four `UITab`s (`Tools`, `Utilities`, `Assets`, `Projects`)
+// and an integrated `UISearchTab` inside a pass-through overlay above
+// `WKWebView`:
+//   - iPhone / compact width: renders Apple's official floating Liquid Glass
+//     bottom tab capsule with the genuine system Liquid Glass active-tab lens
+//     alongside the detached Liquid Glass `UISearchTab` button, morphing natively
+//     into the bottom Liquid Glass search bar when tapped.
+//   - iPad / regular width: renders Apple's official floating top Liquid Glass
+//     tab pill (`Tools | Utilities | Assets | Projects | Search`), delegating
+//     the Search tab tap to Lolly's centered Spotlight modal palette.
+//   - Live design-system colours (`--primary-text` and `--muted-foreground`)
+//     tint the active and inactive tab items across Light, Dark, and Brand
+//     palettes without replacing Apple's native Liquid Glass indicator material.
 
 import Foundation
 import UIKit
@@ -40,6 +46,13 @@ private struct LollyTabSlot: Decodable, Equatable {
     let height: CGFloat
 }
 
+private struct LollyTabColors: Decodable, Equatable {
+    let accent: [CGFloat]
+    let fill: [CGFloat]
+    let inactive: [CGFloat]
+    let surface: [CGFloat]
+}
+
 private struct LollyNativeViewTabsState: Decodable, Equatable {
     let visible: Bool
     let placement: LollyTabPlacement
@@ -50,6 +63,51 @@ private struct LollyNativeViewTabsState: Decodable, Equatable {
     let reducedTransparency: Bool
     let tabs: [LollyTabItem]
     let slot: LollyTabSlot?
+    let colors: LollyTabColors?
+    let searchVisible: Bool?
+    let searchPlaceholder: String?
+    let searchQuery: String?
+}
+
+private func uiColor(from rgb: [CGFloat]?, fallback: UIColor, alpha: CGFloat = 1.0) -> UIColor {
+    guard let rgb = rgb, rgb.count >= 3 else { return fallback.withAlphaComponent(alpha) }
+    let r = min(max(rgb[0], 0), 1)
+    let g = min(max(rgb[1], 0), 1)
+    let b = min(max(rgb[2], 0), 1)
+    return UIColor(red: r, green: g, blue: b, alpha: alpha)
+}
+
+/// Ensure unselected tab glyphs and labels have high contrast over translucent
+/// Liquid Glass: lift luminance lighter in dark/brand themes and deeper in light
+/// themes while keeping the active design system's subtle hue.
+private func highContrastInactiveColor(from rgb: [CGFloat]?, dark: Bool) -> UIColor {
+    let fallback = dark
+        ? UIColor(red: 0.92, green: 0.96, blue: 0.94, alpha: 0.95)
+        : UIColor(red: 0.09, green: 0.14, blue: 0.13, alpha: 0.92)
+    guard let rgb = rgb, rgb.count >= 3 else { return fallback }
+    var r = min(max(rgb[0], 0), 1)
+    var g = min(max(rgb[1], 0), 1)
+    var b = min(max(rgb[2], 0), 1)
+    let lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    if dark {
+        let targetLum: CGFloat = 0.90
+        if lum < targetLum {
+            let t = min(max((targetLum - lum) / max(1.0 - lum, 0.001), 0), 1)
+            r += (1.0 - r) * t
+            g += (1.0 - g) * t
+            b += (1.0 - b) * t
+        }
+        return UIColor(red: r, green: g, blue: b, alpha: 0.95)
+    } else {
+        let targetLum: CGFloat = 0.14
+        if lum > targetLum {
+            let scale = targetLum / max(lum, 0.001)
+            r = min(max(r * scale, 0), 1)
+            g = min(max(g * scale, 0), 1)
+            b = min(max(b * scale, 0), 1)
+        }
+        return UIColor(red: r, green: g, blue: b, alpha: 0.92)
+    }
 }
 
 /// Crisp vector template icons matching Lolly's four main view glyphs.
@@ -57,8 +115,8 @@ private enum LollyTabIcons {
     private static var cache: [String: UIImage] = [:]
 
     @MainActor
-    static func image(for key: LollyTabKey, pointSize: CGFloat) -> UIImage {
-        let cacheKey = "\(key.rawValue)-\(Int(pointSize * 10))"
+    static func image(for key: LollyTabKey, pointSize: CGFloat = 22.0, strokeWeight: CGFloat = 1.9) -> UIImage {
+        let cacheKey = "\(key.rawValue)-\(Int(pointSize * 10))-\(Int(strokeWeight * 100))"
         if let existing = cache[cacheKey] {
             return existing
         }
@@ -69,8 +127,9 @@ private enum LollyTabIcons {
         let rendered = renderer.image { ctx in
             let cg = ctx.cgContext
             let scale = pointSize / 24.0
+            let lineW = strokeWeight * scale
             cg.setStrokeColor(UIColor.black.cgColor)
-            cg.setLineWidth(2.0 * scale)
+            cg.setLineWidth(lineW)
             cg.setLineCap(.round)
             cg.setLineJoin(.round)
 
@@ -80,7 +139,6 @@ private enum LollyTabIcons {
 
             switch key {
             case .tools:
-                // Leaning lollipop: candy circle at (15, 9) r=7, inner swirl, diagonal stick.
                 let headRect = CGRect(
                     x: (15.0 - 7.0) * scale,
                     y: (9.0 - 7.0) * scale,
@@ -104,7 +162,7 @@ private enum LollyTabIcons {
                     endAngle: -.pi * 0.5,
                     clockwise: true
                 )
-                swirl.lineWidth = 2.0 * scale
+                swirl.lineWidth = lineW
                 swirl.lineCapStyle = .round
                 swirl.stroke()
 
@@ -113,7 +171,6 @@ private enum LollyTabIcons {
                 cg.strokePath()
 
             case .utilities:
-                // Lightning bolt (zap).
                 let pts: [(CGFloat, CGFloat)] = [
                     (13.2, 2.5),
                     (4.0, 13.5),
@@ -130,16 +187,14 @@ private enum LollyTabIcons {
                 cg.strokePath()
 
             case .catalog:
-                // 2x2 rounded grid (Assets).
                 for (gx, gy) in [(3.0, 3.0), (14.0, 3.0), (14.0, 14.0), (3.0, 14.0)] as [(CGFloat, CGFloat)] {
                     let rect = CGRect(x: gx * scale, y: gy * scale, width: 7.0 * scale, height: 7.0 * scale)
-                    let path = UIBezierPath(roundedRect: rect, cornerRadius: 1.2 * scale)
-                    path.lineWidth = 2.0 * scale
+                    let path = UIBezierPath(roundedRect: rect, cornerRadius: 1.3 * scale)
+                    path.lineWidth = lineW
                     path.stroke()
                 }
 
             case .projects:
-                // Rounded folder outline.
                 let pts: [(CGFloat, CGFloat)] = [
                     (2.5, 6.0),
                     (2.5, 19.0),
@@ -163,272 +218,400 @@ private enum LollyTabIcons {
     }
 }
 
-/// Pass-through overlay sitting above `WKWebView`; only intercepts touches inside
-/// the currently visible Liquid Glass tab bar.
+/// Transparent content view for each `UITab` child controller so touches outside
+/// the Liquid Glass tab bar and search bar pass straight down to `WKWebView`.
+private final class LollyPassThroughContentView: UIView {}
+
+/// Pass-through container view hosting the child `UITabBarController` above `WKWebView`.
 @MainActor
-private final class LollyLiquidGlassOverlayView: UIView, UITabBarDelegate {
-    weak var webView: WKWebView?
-
-    private let bottomTabBar = UITabBar()
-    private let topContainerView: UIVisualEffectView
-    private let topCapsuleGlassView: UIVisualEffectView
-    private let topSelectionLensView: UIVisualEffectView
-    private let topStackView = UIStackView()
-
-    private var currentKeys: [LollyTabKey] = []
-    private var topButtons: [UIButton] = []
-    private var activePlacement: LollyTabPlacement = .bottom
-    private var lastTopActiveKey: LollyTabKey?
-    private let selectionFeedback = UISelectionFeedbackGenerator()
-
-    override init(frame: CGRect) {
-        let containerEffect = UIGlassContainerEffect()
-        containerEffect.spacing = 8
-        self.topContainerView = UIVisualEffectView(effect: containerEffect)
-
-        let shellGlass = UIGlassEffect(style: .regular)
-        shellGlass.isInteractive = true
-        self.topCapsuleGlassView = UIVisualEffectView(effect: shellGlass)
-
-        let lensGlass = UIGlassEffect(style: .regular)
-        lensGlass.isInteractive = true
-        self.topSelectionLensView = UIVisualEffectView(effect: lensGlass)
-
-        super.init(frame: frame)
-        backgroundColor = .clear
-        isOpaque = false
-        autoresizingMask = [.flexibleWidth, .flexibleHeight]
-
-        bottomTabBar.delegate = self
-        bottomTabBar.isHidden = true
-        addSubview(bottomTabBar)
-
-        topContainerView.isHidden = true
-        addSubview(topContainerView)
-
-        topCapsuleGlassView.clipsToBounds = true
-        topContainerView.contentView.addSubview(topCapsuleGlassView)
-
-        topSelectionLensView.clipsToBounds = true
-        topSelectionLensView.isUserInteractionEnabled = false
-        topSelectionLensView.isHidden = true
-        topCapsuleGlassView.contentView.addSubview(topSelectionLensView)
-
-        topStackView.axis = .horizontal
-        topStackView.alignment = .fill
-        topStackView.distribution = .fillProportionally
-        topStackView.spacing = 2
-        topCapsuleGlassView.contentView.addSubview(topStackView)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) is not supported")
-    }
-
+private final class LollyLiquidGlassOverlayView: UIView {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard !isHidden, alpha > 0.01 else { return nil }
-        if !bottomTabBar.isHidden {
-            let local = bottomTabBar.convert(point, from: self)
-            if bottomTabBar.bounds.contains(local) {
-                return bottomTabBar.hitTest(local, with: event) ?? bottomTabBar
-            }
+        guard let hit = super.hitTest(point, with: event) else { return nil }
+        if hit === self || hit is LollyPassThroughContentView {
+            return nil
         }
-        if !topContainerView.isHidden {
-            let local = topCapsuleGlassView.convert(point, from: self)
-            if topCapsuleGlassView.bounds.contains(local) {
-                return topCapsuleGlassView.hitTest(local, with: event) ?? topCapsuleGlassView
+        var cur: UIView? = hit
+        while let view = cur {
+            if view === self {
+                break
             }
+            if view is UITabBar || view is UISearchBar || view is UITextField {
+                return hit
+            }
+            // Match compact floating Liquid Glass bar chrome on iPhone and iPad
+            // while excluding full-screen container or dimming views.
+            if view.bounds.height > 0 && view.bounds.height <= 160 {
+                let cls = NSStringFromClass(type(of: view))
+                if cls.contains("TabBar")
+                    || cls.contains("FloatingTab")
+                    || cls.contains("TabContainer")
+                    || cls.contains("SearchBar")
+                {
+                    return hit
+                }
+            }
+            cur = view.superview
+        }
+        return nil
+    }
+}
+
+@MainActor
+private final class LollyLiquidGlassCoordinator: NSObject,
+    UITabBarControllerDelegate,
+    UISearchResultsUpdating,
+    UISearchControllerDelegate,
+    UISearchBarDelegate
+{
+    weak var webView: WKWebView?
+    let overlayView: LollyLiquidGlassOverlayView
+    private let tabBarController: UITabBarController
+    private let searchController: UISearchController
+    private let searchNavigationController: UINavigationController
+
+    private var browseTabsByKey: [LollyTabKey: UITab] = [:]
+    private var orderedKeys: [LollyTabKey] = []
+    private var searchTab: UISearchTab?
+    private var hasSearchTabMounted = false
+    private var currentPlacement: LollyTabPlacement = .bottom
+    private var lastNonSearchKey: LollyTabKey?
+    private var isApplyingFromWeb = false
+    private var isApplyingSearchFromWeb = false
+
+    init(frame: CGRect) {
+        self.overlayView = LollyLiquidGlassOverlayView(frame: frame)
+        self.searchController = UISearchController(searchResultsController: nil)
+
+        let searchRootVC = UIViewController()
+        let clearView = LollyPassThroughContentView()
+        clearView.backgroundColor = .clear
+        clearView.isOpaque = false
+        searchRootVC.view = clearView
+        searchRootVC.navigationItem.searchController = searchController
+        searchRootVC.navigationItem.preferredSearchBarPlacement = .integrated
+
+        let nav = UINavigationController(rootViewController: searchRootVC)
+        nav.view.backgroundColor = .clear
+        nav.view.isOpaque = false
+        // Hide the top navigation bar chrome while keeping navigationItem.searchController
+        // integrated into UITabBarController's bottom Liquid Glass bar.
+        nav.navigationBar.alpha = 0
+        nav.navigationBar.isUserInteractionEnabled = false
+        self.searchNavigationController = nav
+
+        self.tabBarController = UITabBarController(tabs: [])
+
+        super.init()
+
+        overlayView.backgroundColor = .clear
+        overlayView.isOpaque = false
+        overlayView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        overlayView.isHidden = true
+
+        searchController.searchResultsUpdater = self
+        searchController.delegate = self
+        searchController.obscuresBackgroundDuringPresentation = false
+        searchController.hidesNavigationBarDuringPresentation = false
+        searchController.searchBar.delegate = self
+        searchController.searchBar.autocapitalizationType = .none
+        searchController.searchBar.autocorrectionType = .no
+
+        tabBarController.mode = .tabBar
+        tabBarController.tabBarMinimizeBehavior = .never
+        tabBarController.delegate = self
+        tabBarController.view.backgroundColor = .clear
+        tabBarController.view.isOpaque = false
+        tabBarController.view.frame = overlayView.bounds
+        tabBarController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        overlayView.addSubview(tabBarController.view)
+    }
+
+    func attachIfNeeded(to hostView: UIView, above webView: WKWebView) {
+        self.webView = webView
+        if overlayView.superview !== hostView {
+            tabBarController.willMove(toParent: nil)
+            overlayView.removeFromSuperview()
+            tabBarController.removeFromParent()
+
+            let parentVC = Self.findViewController(for: hostView)
+            parentVC?.addChild(tabBarController)
+            overlayView.frame = hostView.bounds
+            tabBarController.view.frame = overlayView.bounds
+            hostView.insertSubview(overlayView, aboveSubview: webView)
+            if let parentVC = parentVC {
+                tabBarController.didMove(toParent: parentVC)
+            }
+        } else if overlayView.frame != hostView.bounds {
+            overlayView.frame = hostView.bounds
+        }
+    }
+
+    private static func findViewController(for view: UIView) -> UIViewController? {
+        var responder: UIResponder? = view
+        while let current = responder {
+            if let vc = current as? UIViewController {
+                return vc
+            }
+            responder = current.next
         }
         return nil
     }
 
-    func apply(state: LollyNativeViewTabsState) {
-        guard let webView = webView, let superview = superview else { return }
-        if frame != superview.bounds {
-            frame = superview.bounds
-        }
+    private static func makePassThroughViewController() -> UIViewController {
+        let vc = UIViewController()
+        let pv = LollyPassThroughContentView()
+        pv.backgroundColor = .clear
+        pv.isOpaque = false
+        vc.view = pv
+        return vc
+    }
 
-        guard state.visible, let slot = state.slot, !state.tabs.isEmpty else {
-            bottomTabBar.isHidden = true
-            topContainerView.isHidden = true
+    func apply(state: LollyNativeViewTabsState) {
+        currentPlacement = state.placement
+
+        guard state.visible, !state.tabs.isEmpty else {
+            dismissNativeSearchIfActive(clearWebQuery: false)
+            tabBarController.setTabBarHidden(true, animated: false)
+            overlayView.isHidden = true
             return
         }
 
-        overrideUserInterfaceStyle = state.dark ? .dark : .light
+        isApplyingFromWeb = true
+        defer { isApplyingFromWeb = false }
+
+        let style: UIUserInterfaceStyle = state.dark ? .dark : .light
+        overlayView.overrideUserInterfaceStyle = style
+        tabBarController.overrideUserInterfaceStyle = style
+        searchNavigationController.overrideUserInterfaceStyle = style
+        searchController.overrideUserInterfaceStyle = style
+
         let semantic: UISemanticContentAttribute = state.rtl ? .forceRightToLeft : .forceLeftToRight
-        bottomTabBar.semanticContentAttribute = semantic
-        topContainerView.semanticContentAttribute = semantic
-        topStackView.semanticContentAttribute = semantic
+        overlayView.semanticContentAttribute = semantic
+        tabBarController.view.semanticContentAttribute = semantic
+        tabBarController.tabBar.semanticContentAttribute = semantic
+        searchController.searchBar.semanticContentAttribute = semantic
 
-        currentKeys = state.tabs.map(\.key)
-        activePlacement = state.placement
+        // Resolve live design-system palette from Lolly's CSS tokens.
+        let defaultAccent = state.dark
+            ? UIColor(red: 0.384, green: 0.878, blue: 0.616, alpha: 1.0)
+            : UIColor(red: 0.047, green: 0.196, blue: 0.173, alpha: 1.0)
+        let accentColor = uiColor(from: state.colors?.accent, fallback: defaultAccent, alpha: 1.0)
+        let inactiveColor = highContrastInactiveColor(from: state.colors?.inactive, dark: state.dark)
 
-        // Convert CSS viewport coordinates (relative to WKWebView's scroll/content box) into overlay coordinates.
-        let webSlotRect = CGRect(x: slot.x, y: slot.y, width: slot.width, height: slot.height)
-        let hostSlotRect = convert(webSlotRect, from: webView)
+        tabBarController.tabBar.tintColor = accentColor
+        tabBarController.tabBar.unselectedItemTintColor = inactiveColor
+        searchController.searchBar.tintColor = accentColor
+        searchController.searchBar.searchTextField.tintColor = accentColor
 
-        switch state.placement {
-        case .bottom:
-            topContainerView.isHidden = true
-            applyBottomTabBar(state: state, slotRect: hostSlotRect)
-        case .top:
-            bottomTabBar.isHidden = true
-            applyTopGlassCapsule(state: state, slotRect: hostSlotRect)
-        }
-    }
+        let wantSearchTab = state.searchVisible ?? true
+        let incomingKeys = state.tabs.map(\.key)
 
-    private func applyBottomTabBar(state: LollyNativeViewTabsState, slotRect: CGRect) {
-        var selected: UITabBarItem?
-        let items: [UITabBarItem] = state.tabs.enumerated().map { idx, tab in
-            let icon = LollyTabIcons.image(for: tab.key, pointSize: 21)
-            let item = UITabBarItem(title: tab.label, image: icon, tag: idx)
-            if state.active == tab.key {
-                selected = item
-            }
-            return item
-        }
-
-        let currentTitles = bottomTabBar.items?.map { $0.title ?? "" } ?? []
-        let nextTitles = items.map { $0.title ?? "" }
-        if currentTitles != nextTitles || bottomTabBar.items?.count != items.count {
-            bottomTabBar.setItems(items, animated: false)
-        }
-        if let activeIdx = state.tabs.firstIndex(where: { $0.key == state.active }),
-           let liveItems = bottomTabBar.items,
-           activeIdx < liveItems.count {
-            bottomTabBar.selectedItem = liveItems[activeIdx]
+        if incomingKeys != orderedKeys || wantSearchTab != hasSearchTabMounted {
+            rebuildTabs(items: state.tabs, includeSearch: wantSearchTab)
         } else {
-            bottomTabBar.selectedItem = selected
-        }
-
-        let natural = bottomTabBar.sizeThatFits(CGSize(width: slotRect.width, height: 64))
-        let barHeight = max(slotRect.height, min(max(natural.height, 48), 56))
-        let barY = slotRect.midY - barHeight * 0.5
-        bottomTabBar.frame = CGRect(
-            x: slotRect.minX.rounded(),
-            y: barY.rounded(),
-            width: slotRect.width.rounded(),
-            height: barHeight.rounded()
-        )
-        bottomTabBar.isHidden = false
-    }
-
-    private func applyTopGlassCapsule(state: LollyNativeViewTabsState, slotRect: CGRect) {
-        let shellStyle: UIGlassEffect.Style = state.reducedTransparency ? .regular : .regular
-        let shellEffect = UIGlassEffect(style: shellStyle)
-        shellEffect.isInteractive = true
-        topCapsuleGlassView.effect = shellEffect
-
-        let signatureChanged = topButtons.count != state.tabs.count
-        if signatureChanged {
-            for btn in topButtons {
-                topStackView.removeArrangedSubview(btn)
-                btn.removeFromSuperview()
-            }
-            topButtons = state.tabs.enumerated().map { idx, _ in
-                let button = UIButton(type: .system)
-                button.tag = idx
-                button.addTarget(self, action: #selector(onTopButtonTapped(_:)), for: .touchUpInside)
-                topStackView.addArrangedSubview(button)
-                return button
+            for item in state.tabs {
+                if let tab = browseTabsByKey[item.key], tab.title != item.label {
+                    tab.title = item.label
+                }
             }
         }
 
-        for (idx, tab) in state.tabs.enumerated() where idx < topButtons.count {
-            let btn = topButtons[idx]
-            btn.tag = idx
-            let isCurrent = state.active == tab.key
-            var config = UIButton.Configuration.plain()
-            config.image = LollyTabIcons.image(for: tab.key, pointSize: 16)
-            config.imagePlacement = .leading
-            config.imagePadding = state.compactIconsOnly ? 0 : 6
-            config.contentInsets = NSDirectionalEdgeInsets(
-                top: 7,
-                leading: state.compactIconsOnly ? 11 : 13,
-                bottom: 7,
-                trailing: state.compactIconsOnly ? 11 : 13
-            )
-            if !state.compactIconsOnly {
-                var attr = AttributeContainer()
-                attr.font = UIFont.systemFont(ofSize: 13.5, weight: isCurrent ? .semibold : .medium)
-                config.attributedTitle = AttributedString(tab.label, attributes: attr)
+        if let placeholder = state.searchPlaceholder, !placeholder.isEmpty {
+            if searchController.searchBar.placeholder != placeholder {
+                searchController.searchBar.placeholder = placeholder
             }
-            config.baseForegroundColor = .label
-            btn.configuration = config
-            btn.accessibilityLabel = tab.label
-            btn.accessibilityTraits = isCurrent ? [.button, .selected] : [.button]
         }
 
-        let inset: CGFloat = 4
-        let fitting = topStackView.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
-        let capsuleWidth = min(max(fitting.width + inset * 2, 64), max(slotRect.width, 64)).rounded()
-        let capsuleHeight: CGFloat = min(max(slotRect.height, 38), 42).rounded()
-        let capsuleX = (slotRect.midX - capsuleWidth * 0.5).rounded()
-        let capsuleY = (slotRect.midY - capsuleHeight * 0.5).rounded()
+        let webQuery = state.searchQuery ?? ""
+        if !searchController.searchBar.searchTextField.isFirstResponder {
+            let currentText = searchController.searchBar.text ?? ""
+            if currentText != webQuery {
+                isApplyingSearchFromWeb = true
+                searchController.searchBar.text = webQuery
+                isApplyingSearchFromWeb = false
+            }
+        }
 
-        topContainerView.frame = CGRect(x: capsuleX, y: capsuleY, width: capsuleWidth, height: capsuleHeight)
-        topCapsuleGlassView.frame = topContainerView.bounds
-        topCapsuleGlassView.layer.cornerRadius = capsuleHeight * 0.5
-        topStackView.frame = CGRect(
-            x: inset,
-            y: inset,
-            width: capsuleWidth - inset * 2,
-            height: capsuleHeight - inset * 2
-        )
-        topStackView.layoutIfNeeded()
-
-        if let activeKey = state.active,
-           let activeIdx = state.tabs.firstIndex(where: { $0.key == activeKey }),
-           activeIdx < topButtons.count {
-            let targetBtn = topButtons[activeIdx]
-            let targetFrame = targetBtn.frame.offsetBy(dx: inset, dy: inset)
-            topSelectionLensView.layer.cornerRadius = targetFrame.height * 0.5
-            let shouldAnimate =
-                !topContainerView.isHidden &&
-                !topSelectionLensView.isHidden &&
-                lastTopActiveKey != nil &&
-                lastTopActiveKey != activeKey &&
-                !UIAccessibility.isReduceMotionEnabled
-            topSelectionLensView.isHidden = false
-            if shouldAnimate {
-                UIView.animate(springDuration: 0.24, bounce: 0.08) {
-                    self.topSelectionLensView.frame = targetFrame
+        let inNativeSearch = (tabBarController.selectedTab is UISearchTab) || searchController.isActive
+        if let activeKey = state.active, let targetTab = browseTabsByKey[activeKey] {
+            if inNativeSearch {
+                // Keep the user in the active Liquid Glass search field while filtering
+                // the current route; only exit search if navigation jumped to a new tab.
+                if let prevKey = lastNonSearchKey, prevKey != activeKey {
+                    dismissNativeSearchIfActive(clearWebQuery: false)
+                    lastNonSearchKey = activeKey
+                    tabBarController.selectedTab = targetTab
                 }
             } else {
-                topSelectionLensView.frame = targetFrame
+                lastNonSearchKey = activeKey
+                if tabBarController.selectedTab !== targetTab {
+                    tabBarController.selectedTab = targetTab
+                }
             }
-            lastTopActiveKey = activeKey
-        } else {
-            topSelectionLensView.isHidden = true
-            lastTopActiveKey = nil
         }
 
-        topContainerView.isHidden = false
+        if tabBarController.isTabBarHidden {
+            tabBarController.setTabBarHidden(false, animated: false)
+        }
+        overlayView.isHidden = false
     }
 
-    func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
-        let idx = item.tag
-        guard idx >= 0, idx < currentKeys.count else { return }
-        selectionFeedback.selectionChanged()
-        notifyWebSelection(currentKeys[idx])
+    private func rebuildTabs(items: [LollyTabItem], includeSearch: Bool) {
+        var nextByKey: [LollyTabKey: UITab] = [:]
+        var nextTabs: [UITab] = []
+
+        for item in items {
+            let normalIcon = LollyTabIcons.image(for: item.key, pointSize: 22.0, strokeWeight: 1.85)
+            let tab = UITab(
+                title: item.label,
+                image: normalIcon,
+                identifier: item.key.rawValue
+            ) { _ in
+                Self.makePassThroughViewController()
+            }
+            if #available(iOS 26.1, *) {
+                tab.selectedImage = LollyTabIcons.image(for: item.key, pointSize: 22.0, strokeWeight: 2.2)
+            }
+            nextByKey[item.key] = tab
+            nextTabs.append(tab)
+        }
+
+        if includeSearch {
+            let nav = self.searchNavigationController
+            let sTab = UISearchTab { _ in nav }
+            sTab.automaticallyActivatesSearch = true
+            self.searchTab = sTab
+            nextTabs.append(sTab)
+        } else {
+            self.searchTab = nil
+        }
+
+        self.browseTabsByKey = nextByKey
+        self.orderedKeys = items.map(\.key)
+        self.hasSearchTabMounted = includeSearch
+        tabBarController.setTabs(nextTabs, animated: false)
     }
 
-    @objc private func onTopButtonTapped(_ sender: UIButton) {
-        let idx = sender.tag
-        guard idx >= 0, idx < currentKeys.count else { return }
-        selectionFeedback.selectionChanged()
-        notifyWebSelection(currentKeys[idx])
+    private func dismissNativeSearchIfActive(clearWebQuery: Bool) {
+        if searchController.searchBar.searchTextField.isFirstResponder {
+            searchController.searchBar.searchTextField.resignFirstResponder()
+        }
+        if searchController.isActive {
+            searchController.isActive = false
+        }
+        if clearWebQuery {
+            isApplyingSearchFromWeb = true
+            searchController.searchBar.text = ""
+            isApplyingSearchFromWeb = false
+            notifyWebSearch("")
+        }
     }
+
+    // MARK: - UITabBarControllerDelegate
+
+    func tabBarController(_ tabBarController: UITabBarController, shouldSelectTab tab: UITab) -> Bool {
+        if tab is UISearchTab {
+            // On iPad / regular top placement, summon Lolly's centered Spotlight
+            // modal palette directly while keeping the active browse tab selected.
+            if currentPlacement == .top || tabBarController.traitCollection.horizontalSizeClass == .regular {
+                notifyWebOpenSearch()
+                return false
+            }
+        }
+        return true
+    }
+
+    func tabBarController(
+        _ tabBarController: UITabBarController,
+        didSelectTab selectedTab: UITab,
+        previousTab: UITab?
+    ) {
+        guard !isApplyingFromWeb else { return }
+
+        if selectedTab is UISearchTab {
+            // Ensure the integrated Liquid Glass search field focuses smoothly.
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self,
+                      self.tabBarController.selectedTab is UISearchTab else { return }
+                if !self.searchController.searchBar.searchTextField.isFirstResponder {
+                    self.searchController.searchBar.becomeFirstResponder()
+                }
+            }
+            return
+        }
+
+        if previousTab is UISearchTab {
+            // Returning from the search tab to a browse tab clears the active search filter.
+            if !(searchController.searchBar.text ?? "").isEmpty {
+                isApplyingSearchFromWeb = true
+                searchController.searchBar.text = ""
+                isApplyingSearchFromWeb = false
+                notifyWebSearch("")
+            }
+        }
+
+        if let key = LollyTabKey(rawValue: selectedTab.identifier) {
+            lastNonSearchKey = key
+            notifyWebSelection(key)
+        }
+    }
+
+    // MARK: - UISearchResultsUpdating & UISearchBarDelegate
+
+    func updateSearchResults(for searchController: UISearchController) {
+        guard !isApplyingSearchFromWeb else { return }
+        // Ignore automatic empty notification fired before user enters search tab unless clearing.
+        guard (tabBarController.selectedTab is UISearchTab) || searchController.isActive else { return }
+        let query = searchController.searchBar.text ?? ""
+        notifyWebSearch(query)
+    }
+
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        searchBar.resignFirstResponder()
+    }
+
+    func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
+        isApplyingSearchFromWeb = true
+        searchBar.text = ""
+        isApplyingSearchFromWeb = false
+        notifyWebSearch("")
+    }
+
+    func willDismissSearchController(_ searchController: UISearchController) {
+        guard !isApplyingSearchFromWeb else { return }
+        if !(searchController.searchBar.text ?? "").isEmpty {
+            isApplyingSearchFromWeb = true
+            searchController.searchBar.text = ""
+            isApplyingSearchFromWeb = false
+            notifyWebSearch("")
+        }
+    }
+
+    // MARK: - Web Bridge Callbacks
 
     private func notifyWebSelection(_ key: LollyTabKey) {
         let js = "window.__lollyNativeTabs&&window.__lollyNativeTabs.select('\(key.rawValue)')"
         webView?.evaluateJavaScript(js, completionHandler: nil)
     }
+
+    private func notifyWebSearch(_ query: String) {
+        guard let encoded = try? JSONEncoder().encode(query),
+              let jsonLiteral = String(data: encoded, encoding: .utf8) else {
+            return
+        }
+        let js = "window.__lollyNativeTabs&&window.__lollyNativeTabs.search(\(jsonLiteral))"
+        webView?.evaluateJavaScript(js, completionHandler: nil)
+    }
+
+    private func notifyWebOpenSearch() {
+        let js = "window.__lollyNativeTabs&&window.__lollyNativeTabs.openSearch()"
+        webView?.evaluateJavaScript(js, completionHandler: nil)
+    }
 }
 
 @MainActor
-private var globalOverlayView: LollyLiquidGlassOverlayView?
+private var globalCoordinator: LollyLiquidGlassCoordinator?
 
 @MainActor
 private func lockViewportZoom(on webView: WKWebView) {
@@ -440,22 +623,16 @@ private func lockViewportZoom(on webView: WKWebView) {
 }
 
 @MainActor
-private func ensureOverlay(for webView: WKWebView) -> LollyLiquidGlassOverlayView? {
+private func ensureCoordinator(for webView: WKWebView) -> LollyLiquidGlassCoordinator? {
     lockViewportZoom(on: webView)
     guard let host = webView.superview else { return nil }
-    if let existing = globalOverlayView {
-        existing.webView = webView
-        if existing.superview !== host {
-            existing.removeFromSuperview()
-            existing.frame = host.bounds
-            host.insertSubview(existing, aboveSubview: webView)
-        }
+    if let existing = globalCoordinator {
+        existing.attachIfNeeded(to: host, above: webView)
         return existing
     }
-    let created = LollyLiquidGlassOverlayView(frame: host.bounds)
-    created.webView = webView
-    host.insertSubview(created, aboveSubview: webView)
-    globalOverlayView = created
+    let created = LollyLiquidGlassCoordinator(frame: host.bounds)
+    created.attachIfNeeded(to: host, above: webView)
+    globalCoordinator = created
     return created
 }
 
@@ -476,7 +653,7 @@ public func lollyIosSyncViewTabs(
     }
     let runSync = { @MainActor in
         let webView = Unmanaged<WKWebView>.fromOpaque(webViewPtr).takeUnretainedValue()
-        ensureOverlay(for: webView)?.apply(state: state)
+        ensureCoordinator(for: webView)?.apply(state: state)
     }
     if Thread.isMainThread {
         MainActor.assumeIsolated {

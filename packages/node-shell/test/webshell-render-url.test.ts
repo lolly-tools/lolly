@@ -90,3 +90,11 @@ test('Design forwards a standalone DPI override without a second size request', 
   assert.equal(p.get('unit'), null);
   assert.equal(p.get('documentUnit'), 'mm');
 });
+
+test('a finish plate travels to the browser tier only as the request', () => {
+  const on = params(exportUrl(BASE, 'design', 'title=Hi', 'pdf-cmyk', { finish: 'foil:dark:50' }));
+  assert.equal(on.get('_finish'), 'foil:dark:50');
+  assert.equal(params(exportUrl(BASE, 'design', 'title=Hi', 'pdf-cmyk', {})).has('_finish'), false);
+  // A stray value in the tool query cannot turn it on behind the caller's back.
+  assert.equal(params(exportUrl(BASE, 'design', '_finish=foil&title=Hi', 'pdf-cmyk', {})).has('_finish'), false);
+});

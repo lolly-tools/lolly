@@ -6705,7 +6705,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.406.0";
+    ENGINE_VERSION = "1.407.0";
   }
 });
 
@@ -62869,6 +62869,135 @@ var init_lang = __esm({
   }
 });
 
+// engine/src/artwork-finish.ts
+function artworkFinishInkName(kind) {
+  return INK_NAMES[kind];
+}
+function clampThreshold(n7) {
+  if (!Number.isFinite(n7)) return ARTWORK_FINISH_DEFAULT_THRESHOLD;
+  return Math.min(100, Math.max(0, Math.round(n7)));
+}
+function parseArtworkFinish(raw) {
+  if (typeof raw !== "string") return null;
+  const parts = raw.trim().toLowerCase().split(":").map((p) => p.trim());
+  if (parts.length > 4) return null;
+  const kind = parts[0] ?? "";
+  if (!isKind(kind)) return null;
+  const from = parts[1] === void 0 || parts[1] === "" ? "whole" : parts[1];
+  if (!isSource(from)) return null;
+  let threshold = ARTWORK_FINISH_DEFAULT_THRESHOLD;
+  const rawThreshold = parts[2];
+  if (rawThreshold !== void 0 && rawThreshold !== "") {
+    if (!/^-?\d+(\.\d+)?$/.test(rawThreshold)) return null;
+    threshold = clampThreshold(Number(rawThreshold));
+  }
+  if (from !== "colour") return { kind, from, threshold };
+  const hex4 = (parts[3] ?? "").replace(/^#/, "");
+  if (!/^[0-9a-f]{6}$/.test(hex4)) return null;
+  return { kind, from, threshold, color: `#${hex4}` };
+}
+function normalizeArtworkFinish(f) {
+  if (!f || typeof f !== "object") return null;
+  const o = f;
+  const kind = String(o.kind ?? "").toLowerCase();
+  const from = String(o.from ?? "whole").toLowerCase();
+  if (!isKind(kind) || !isSource(from)) return null;
+  const threshold = o.threshold === void 0 || o.threshold === null ? ARTWORK_FINISH_DEFAULT_THRESHOLD : clampThreshold(Number(o.threshold));
+  if (from !== "colour") return { kind, from, threshold };
+  const hex4 = String(o.color ?? "").trim().toLowerCase().replace(/^#/, "");
+  if (!/^[0-9a-f]{6}$/.test(hex4)) return null;
+  return { kind, from, threshold, color: `#${hex4}` };
+}
+function serializeArtworkFinish(f) {
+  const n7 = normalizeArtworkFinish(f);
+  if (!n7) return "";
+  if (n7.from === "whole") return n7.kind;
+  if (n7.from === "colour") return `${n7.kind}:colour:${n7.threshold}:${(n7.color ?? "").slice(1)}`;
+  return n7.threshold === ARTWORK_FINISH_DEFAULT_THRESHOLD ? `${n7.kind}:${n7.from}` : `${n7.kind}:${n7.from}:${n7.threshold}`;
+}
+function linearTable() {
+  if (LINEAR2) return LINEAR2;
+  const t = new Float64Array(256);
+  for (let i = 0; i < 256; i++) t[i] = srgbToLinear(i / 255);
+  LINEAR2 = t;
+  return t;
+}
+function artworkFinishMask(rgba2, width, height, f) {
+  const w = Math.max(0, Math.floor(width));
+  const h = Math.max(0, Math.floor(height));
+  const rowBytes = Math.ceil(w / 8);
+  const bits = new Uint8Array(rowBytes * h);
+  const n7 = normalizeArtworkFinish(f);
+  if (!n7 || rgba2.length < w * h * 4) return { bits, rowBytes, covered: 0 };
+  const lin = linearTable();
+  const whole = n7.from === "whole";
+  const tL = n7.threshold;
+  const radius = n7.threshold * 5e-3;
+  let target2 = [0, 0, 0];
+  if (n7.from === "colour") {
+    const hex4 = (n7.color ?? "#000000").slice(1);
+    target2 = linearSrgbToOklab(
+      lin[parseInt(hex4.slice(0, 2), 16)],
+      lin[parseInt(hex4.slice(2, 4), 16)],
+      lin[parseInt(hex4.slice(4, 6), 16)]
+    );
+  }
+  let covered = 0;
+  for (let y = 0; y < h; y++) {
+    const row = y * rowBytes;
+    for (let x = 0; x < w; x++) {
+      const p = (y * w + x) * 4;
+      const alpha = rgba2[p + 3];
+      if (alpha < 128) continue;
+      let on5 = whole;
+      if (!whole) {
+        let lab;
+        if (alpha === 255) {
+          lab = linearSrgbToOklab(lin[rgba2[p]], lin[rgba2[p + 1]], lin[rgba2[p + 2]]);
+        } else {
+          const a = alpha / 255;
+          lab = linearSrgbToOklab(
+            srgbToLinear(rgba2[p] / 255 * a + (1 - a)),
+            srgbToLinear(rgba2[p + 1] / 255 * a + (1 - a)),
+            srgbToLinear(rgba2[p + 2] / 255 * a + (1 - a))
+          );
+        }
+        if (n7.from === "light") on5 = lab[0] * 100 >= tL;
+        else if (n7.from === "dark") on5 = lab[0] * 100 <= tL;
+        else {
+          const dL = lab[0] - target2[0], dA = lab[1] - target2[1], dB = lab[2] - target2[2];
+          on5 = Math.sqrt(dL * dL + dA * dA + dB * dB) <= radius;
+        }
+      }
+      if (on5) {
+        bits[row + (x >> 3)] |= 128 >> (x & 7);
+        covered++;
+      }
+    }
+  }
+  return { bits, rowBytes, covered };
+}
+var ARTWORK_FINISH_KINDS, ARTWORK_FINISH_SOURCES, ARTWORK_FINISH_DEFAULT_THRESHOLD, INK_NAMES, isKind, isSource, LINEAR2;
+var init_artwork_finish = __esm({
+  "engine/src/artwork-finish.ts"() {
+    "use strict";
+    init_brand_derive();
+    ARTWORK_FINISH_KINDS = ["foil", "spot-uv", "emboss", "deboss", "soft-touch"];
+    ARTWORK_FINISH_SOURCES = ["whole", "light", "dark", "colour"];
+    ARTWORK_FINISH_DEFAULT_THRESHOLD = 60;
+    INK_NAMES = {
+      foil: "Foil",
+      "spot-uv": "Spot UV",
+      emboss: "Emboss",
+      deboss: "Deboss",
+      "soft-touch": "Soft Touch"
+    };
+    isKind = (v) => ARTWORK_FINISH_KINDS.includes(v);
+    isSource = (v) => ARTWORK_FINISH_SOURCES.includes(v);
+    LINEAR2 = null;
+  }
+});
+
 // engine/src/url-mode.ts
 function numberIn(raw, min, max, integer2 = false) {
   if (raw == null || raw.trim() === "") return null;
@@ -63094,6 +63223,8 @@ function parseUrlState(searchParams, manifest) {
     madeWith: parseMeta(params2.get("_madewith")),
     // How the CMYK formats print spot inks (see header). Opt-in: only `process` counts.
     spots: parseSpots(params2.get("_spots")),
+    // A finish plate from the artwork (see header). Opt-in: an unreadable value is no finish.
+    finish: parseArtworkFinish(params2.get("_finish")),
     // The partner kit attached (see header). An id and a whole revision, else absent.
     partnerKit: parsePartnerKitParam(params2.get("_kit")),
     communication: readCommunication(params2.get("_comm")),
@@ -63158,6 +63289,8 @@ function serializeUrlState(model2, opts = {}) {
   if (opts.metadata === false) params2.set("meta", "off");
   if (opts.madeWith === false) params2.set("_madewith", "0");
   if (parseSpots(opts.spots ?? null)) params2.set("_spots", "process");
+  const finish3 = serializeArtworkFinish(typeof opts.finish === "string" ? parseArtworkFinish(opts.finish) : opts.finish);
+  if (finish3) params2.set("_finish", finish3);
   const communication = readCommunication(opts.communication);
   if (communication) params2.set("_comm", communication);
   const member = readMember(opts.member);
@@ -63346,6 +63479,7 @@ var init_url_mode = __esm({
     init_lang();
     init_inputs();
     init_partner_kit_attachment();
+    init_artwork_finish();
     HDR_DEFAULTS = { peakNits: 1e3, reach: 45, lift: 0, richness: 40 };
     DEPTH_VALUES = /* @__PURE__ */ new Map([["8", 8], ["16", 16], ["float", "float"], ["auto", "auto"]]);
     VIDEO_CODEC_STRINGS = Object.freeze({
@@ -63368,7 +63502,7 @@ var init_url_mode = __esm({
       av1: "av1",
       av01: "av1"
     });
-    RESERVED = /* @__PURE__ */ new Set(["open", "format", "export", "copy", "slot", "output", "filename", "_v", "width", "height", "w", "h", "unit", "dpi", "profile", "password", "bleed", "marks", "c2pa", "imprint", "durable", "meta", "hdr", "depth", "cuts", "sampletimes", "motionblur", "seqrange", "lang", "designv", "ds", "full", "iframe", "options", "nostage", "template", "preset", "present", "s", "kiosk", "z", "zx", "fps", "seconds", "wait", "codec", "vq", "emoji", "emojifx", "emojistyle", "licence", "_themes", "_madewith", "_spots", "_text", "_kit", "_comm", "member"]);
+    RESERVED = /* @__PURE__ */ new Set(["open", "format", "export", "copy", "slot", "output", "filename", "_v", "width", "height", "w", "h", "unit", "dpi", "profile", "password", "bleed", "marks", "c2pa", "imprint", "durable", "meta", "hdr", "depth", "cuts", "sampletimes", "motionblur", "seqrange", "lang", "designv", "ds", "full", "iframe", "options", "nostage", "template", "preset", "present", "s", "kiosk", "z", "zx", "fps", "seconds", "wait", "codec", "vq", "emoji", "emojifx", "emojistyle", "licence", "_themes", "_madewith", "_spots", "_finish", "_text", "_kit", "_comm", "member"]);
     CUTS_MAX = 64;
     HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
   }
@@ -172527,6 +172661,9 @@ __export(src_exports, {
   ARCHETYPE_MIN_GAP: () => ARCHETYPE_MIN_GAP,
   ARCHETYPE_RULES: () => ARCHETYPE_RULES,
   ARRANGED_ARCHETYPE: () => ARRANGED_ARCHETYPE,
+  ARTWORK_FINISH_DEFAULT_THRESHOLD: () => ARTWORK_FINISH_DEFAULT_THRESHOLD,
+  ARTWORK_FINISH_KINDS: () => ARTWORK_FINISH_KINDS,
+  ARTWORK_FINISH_SOURCES: () => ARTWORK_FINISH_SOURCES,
   ASSET_PROVIDER_REF_RE: () => ASSET_PROVIDER_REF_RE,
   AUDIO_STRIP_FORMATS: () => AUDIO_STRIP_FORMATS,
   AUTO_ASSET_MEMBER: () => AUTO_ASSET_MEMBER,
@@ -173128,6 +173265,8 @@ __export(src_exports, {
   archetypePlaceholders: () => archetypePlaceholders,
   archetypeSlots: () => archetypeSlots,
   artboardLengthPx: () => artboardLengthPx,
+  artworkFinishInkName: () => artworkFinishInkName,
+  artworkFinishMask: () => artworkFinishMask,
   artworkUnchanged: () => artworkUnchanged,
   assembleSealMessage: () => assembleSealMessage,
   assembleTokenSetFiles: () => assembleTokenSetFiles,
@@ -174047,6 +174186,7 @@ __export(src_exports, {
   normaliseQuoteText: () => normaliseQuoteText,
   normaliseRelationGround: () => normaliseRelationGround,
   normaliseSessionRecord: () => normaliseSessionRecord,
+  normalizeArtworkFinish: () => normalizeArtworkFinish,
   normalizeForSpeech: () => normalizeForSpeech,
   normalizeFraming: () => normalizeFraming,
   normalizeGain: () => normalizeGain,
@@ -174107,6 +174247,7 @@ __export(src_exports, {
   paragraphRanges: () => paragraphRanges,
   parse3dlLut: () => parse3dlLut,
   parseAirtableRecordsPage: () => parseAirtableRecordsPage,
+  parseArtworkFinish: () => parseArtworkFinish,
   parseBackgroundRgb: () => parseBackgroundRgb,
   parseBatchCsv: () => parseBatchCsv,
   parseBoxShadow: () => parseBoxShadow,
@@ -174536,6 +174677,7 @@ __export(src_exports, {
   sequenceSampleTimes: () => sequenceSampleTimes,
   serialiseKf: () => serialiseKf,
   serialisePresentInteractOpts: () => serialisePresentInteractOpts,
+  serializeArtworkFinish: () => serializeArtworkFinish,
   serializeCurve: () => serializeCurve,
   serializeFxChain: () => serializeFxChain,
   serializeHdr: () => serializeHdr,
@@ -174941,6 +175083,8 @@ var init_src2 = __esm({
     init_asset_rendition();
     init_color2();
     init_cmyk_palette();
+    init_artwork_finish();
+    init_artwork_finish();
     init_cmyk_separation();
     init_css_color();
     init_gradient_spec();
@@ -200743,6 +200887,7 @@ function exportUrl2(base, toolId, query2, fmt6, dims) {
   if (dims.madeWith === false) p.set("_madewith", "0");
   if (dims.pressProfile) p.set("profile", dims.pressProfile);
   if (dims.spotsAsProcess) p.set("_spots", "process");
+  if (dims.finish) p.set("_finish", dims.finish);
   if (dims.text) p.set("_text", dims.text);
   else if (dims.textOutline) p.set("_text", "outline");
   if (dims.slide) p.set("s", dims.slide);
@@ -201555,7 +201700,7 @@ var init_webshell_render = __esm({
       ".wmf": "application/x-msmetafile"
     };
     served2 = null;
-    EXPORT_URL_RESERVED2 = ["_keepinlinedc2pa", "format", "export", "copy", "width", "w", "height", "h", "unit", "dpi", "password", "bleed", "marks", "imprint", "durable", "profile", "c2pa", "preview", "options", "fps", "seconds", "wait", "codec", "vq", "hdr", "depth", "cuts", "sampletimes", "motionblur", "seqrange", "_spots", "_text"];
+    EXPORT_URL_RESERVED2 = ["_keepinlinedc2pa", "format", "export", "copy", "width", "w", "height", "h", "unit", "dpi", "password", "bleed", "marks", "imprint", "durable", "profile", "c2pa", "preview", "options", "fps", "seconds", "wait", "codec", "vq", "hdr", "depth", "cuts", "sampletimes", "motionblur", "seqrange", "_spots", "_finish", "_text"];
     tierBDebugConfig = { enabled: false, outPath: null };
     DEBUG_MAX_LINES = 500;
     NO_DEBUG = {
