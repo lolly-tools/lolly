@@ -962,6 +962,9 @@ export function mountFactoryLenses<R extends LensRowShape>(
   }
 
   function setLens(next: BatchLensId): void {
+    if (next === currentLens && (next === 'sheet' || (lensHost && lensHost.childElementCount > 0))) {
+      return;
+    }
     currentLens = next;
     void renderLens();
   }

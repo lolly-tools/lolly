@@ -6,12 +6,16 @@
 
 Both run on your device and export through the same render path as the tools.
 
+::: note Scaling a multi-channel campaign or content matrix?
+If your team is setting up a repeatable content operation across channels, sizes, languages, live Google Sheets or Airtable sources, exception-only review and the Content Calendar, start with the visual walkthrough **[Content Matrix and Campaign Factory](/info/content-factory.html)**.
+:::
+
 ::: cols
 ## Batch
 
-- One template, many rows. Each row is one set of inputs and makes one file.
-- Fill the rows by typing, pasting from a spreadsheet or importing a CSV.
-- No limit on rows; 50 show per page.
+- One template or **Campaign plan (BOM)**, many rows and matrix axes.
+- Four coordinated rooms in `#/batch`: **Sheet**, **Matrix**, **Exceptions** and **Calendar**.
+- Fill rows by typing, pasting, importing `.csv` / `.xlsx`, connecting **Google Sheets** or **Airtable**, or pressing **Make many versions** inside any tool's Export panel.
 - Opens from **Lolly Batch** in the Projects header (`#/batch`).
 
 <a id="multi-edit"></a>

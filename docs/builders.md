@@ -25,6 +25,7 @@ The app, the CLI and an agent all make the same file from the same inputs, becau
 **Make files from tools:**
 
 - **[CLI](/info/cli.html)** - headless rendering over the same path as the app, driven by `--foo=bar` pairs. [TUI](/info/tui.html) is the interactive terminal shell.
+- **[Content Matrix and Campaign Factory](/info/content-factory.html)** - expand one campaign table or `CampaignBomV1` recipe across channels, sizes, locales and colourways, triage exceptions, and emit signed Release Packets (`packet.json`).
 - **[URL Mode](/info/url-mode.html)** - every input as a URL parameter: reserved names, compact encoding and packed links.
 - **[Start from what the piece has to do](/info/visual-intent.html)** - state an intent, and `lolly intent` or MCP `lolly_resolve_intent` chooses a tool for each place and says why.
 - **[MCP Server](/info/mcp.html)** and **[AI Agents](/info/ai-agents.html)** - the endpoint an AI agent uses to discover and run tools, and how to drive Lolly from a model.
