@@ -4,17 +4,24 @@
  * iOS/iPadOS 26+.
  *
  * When a native Apple shell detects OS support for real Liquid Glass controls
- * (AppKit NSGlassEffectView + NSSegmentedControl on macOS, UIKit UITabBar and
- * UIGlassEffect on iOS/iPadOS), its initialization script stamps
- * html[data-native-view-tabs="mac" | "ios"] before first paint. The gated CSS
- * in styles/parts/native-view-tabs.css keeps the HTML .view-toggle laid out at
- * opacity 0 so this module can measure the exact available slot (already clear
- * of macOS traffic lights, the top-right action buttons, safe areas, and any
- * open edge dock) and push state updates to the native control.
+ * (AppKit NSGlassEffectView + NSSegmentedControl on macOS, UIKit
+ * UITabBarController + UITab + UISearchTab on iOS/iPadOS), its initialization
+ * script stamps html[data-native-view-tabs="mac" | "ios"] before first paint.
+ * The gated CSS in styles/parts/native-view-tabs.css keeps the HTML chrome
+ * laid out at opacity 0 so this module can measure the available slot, read
+ * the live design-system accent/surface tokens and active search state, and
+ * push updates to the native control.
  *
  * Every other shell and browser returns at the first check with zero listeners
  * and zero DOM changes.
  */
+import {
+  clearSearchBar,
+  getSearchBarPlaceholder,
+  getSearchBarValue,
+  openSpotlightModal,
+  setSearchBarQuery,
+} from '../components/search-bar.ts';
 import {
   activeViewToggleKeys,
   VIEW_TOGGLE_HREFS,
@@ -25,6 +32,7 @@ import { playSfx } from './sfx.ts';
 
 export type NativeViewTabsPlatform = 'mac' | 'ios';
 export type NativeViewTabsPlacement = 'top' | 'bottom';
+export type Rgb01Tuple = [number, number, number];
 
 export interface NativeViewTabItem {
   key: ViewToggleKey;
@@ -39,6 +47,17 @@ export interface NativeViewTabSlot {
   height: number;
 }
 
+export interface NativeViewTabColors {
+  /** Contrast-checked design-system accent for active tab glyph and label (--primary-text). */
+  accent: Rgb01Tuple;
+  /** Primary brand accent (--primary). */
+  fill: Rgb01Tuple;
+  /** Muted foreground for inactive tab glyphs and labels (--muted-foreground). */
+  inactive: Rgb01Tuple;
+  /** Raised surface tint (--card). */
+  surface: Rgb01Tuple;
+}
+
 export interface NativeViewTabsState {
   visible: boolean;
   placement: NativeViewTabsPlacement;
@@ -49,10 +68,16 @@ export interface NativeViewTabsState {
   reducedTransparency: boolean;
   tabs: NativeViewTabItem[];
   slot: NativeViewTabSlot | null;
+  colors: NativeViewTabColors;
+  searchVisible: boolean;
+  searchPlaceholder: string;
+  searchQuery: string;
 }
 
 export interface NativeTabsGlobal {
   select: (key: string) => void;
+  search: (query: string) => void;
+  openSearch: () => void;
   sync: () => void;
 }
 
@@ -85,6 +110,120 @@ function roundMetric(n: number): number {
   return Math.round(n * 2) / 2;
 }
 
+function roundColor(n: number): number {
+  return Math.round(Math.min(1, Math.max(0, n)) * 10000) / 10000;
+}
+
+function hslToRgb01(hDeg: number, sPct: number, lPct: number): Rgb01Tuple {
+  const h = (((hDeg % 360) + 360) % 360) / 360;
+  const s = Math.min(1, Math.max(0, sPct / 100));
+  const l = Math.min(1, Math.max(0, lPct / 100));
+  if (s === 0) {
+    const v = roundColor(l);
+    return [v, v, v];
+  }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const hue2rgb = (tVal: number): number => {
+    let tt = tVal;
+    if (tt < 0) tt += 1;
+    if (tt > 1) tt -= 1;
+    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+    if (tt < 1 / 2) return q;
+    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+    return p;
+  };
+  return [
+    roundColor(hue2rgb(h + 1 / 3)),
+    roundColor(hue2rgb(h)),
+    roundColor(hue2rgb(h - 1 / 3)),
+  ];
+}
+
+/** Parse Lolly bare HSL triples ("171 62% 12%"), hsl(...), rgb(...), or #hex into sRGB 0..1. */
+export function parseCssColorToRgb01(raw: string | null | undefined): Rgb01Tuple | null {
+  const s = raw?.trim();
+  if (!s) return null;
+
+  if (s.startsWith('#')) {
+    const hex = s.slice(1);
+    if (hex.length === 3 || hex.length === 4) {
+      const r = Number.parseInt(hex[0]! + hex[0]!, 16);
+      const g = Number.parseInt(hex[1]! + hex[1]!, 16);
+      const b = Number.parseInt(hex[2]! + hex[2]!, 16);
+      if ([r, g, b].every(Number.isFinite)) {
+        return [roundColor(r / 255), roundColor(g / 255), roundColor(b / 255)];
+      }
+    } else if (hex.length === 6 || hex.length === 8) {
+      const r = Number.parseInt(hex.slice(0, 2), 16);
+      const g = Number.parseInt(hex.slice(2, 4), 16);
+      const b = Number.parseInt(hex.slice(4, 6), 16);
+      if ([r, g, b].every(Number.isFinite)) {
+        return [roundColor(r / 255), roundColor(g / 255), roundColor(b / 255)];
+      }
+    }
+    return null;
+  }
+
+  const rgbMatch = s.match(/^rgba?\(\s*([+-]?\d*\.?\d+)[\s,]+([+-]?\d*\.?\d+)[\s,]+([+-]?\d*\.?\d+)/i);
+  if (rgbMatch) {
+    const r = Number.parseFloat(rgbMatch[1]!);
+    const g = Number.parseFloat(rgbMatch[2]!);
+    const b = Number.parseFloat(rgbMatch[3]!);
+    if ([r, g, b].every(Number.isFinite)) {
+      return [roundColor(r / 255), roundColor(g / 255), roundColor(b / 255)];
+    }
+  }
+
+  const hslInner = s.startsWith('hsl')
+    ? s.replace(/^hsla?\(|\)$/gi, '').split('/')[0]?.trim() ?? ''
+    : s.split('/')[0]?.trim() ?? '';
+  const hslMatch = hslInner.match(
+    /^([+-]?\d*\.?\d+)(?:deg)?[\s,]+([+-]?\d*\.?\d+)%[\s,]+([+-]?\d*\.?\d+)%$/i,
+  );
+  if (hslMatch) {
+    const h = Number.parseFloat(hslMatch[1]!);
+    const sat = Number.parseFloat(hslMatch[2]!);
+    const lig = Number.parseFloat(hslMatch[3]!);
+    if ([h, sat, lig].every(Number.isFinite)) {
+      return hslToRgb01(h, sat, lig);
+    }
+  }
+
+  return null;
+}
+
+function resolveTabColors(doc: Document, win: Window, dark: boolean): NativeViewTabColors {
+  const cs = win.getComputedStyle?.(doc.documentElement);
+  const readVar = (name: string): Rgb01Tuple | null =>
+    parseCssColorToRgb01(cs?.getPropertyValue(name));
+
+  const fallbackAccent: Rgb01Tuple = dark ? [0.3843, 0.8784, 0.6157] : [0.0471, 0.1961, 0.1725];
+  const fallbackFill: Rgb01Tuple = dark ? [0.1882, 0.7294, 0.4706] : [0.0471, 0.1961, 0.1725];
+  const fallbackInactive: Rgb01Tuple = dark ? [0.65, 0.72, 0.7] : [0.31, 0.39, 0.37];
+  const fallbackSurface: Rgb01Tuple = dark ? [0.07, 0.13, 0.12] : [0.93, 0.96, 0.93];
+
+  const fill = readVar('--primary') ?? readVar('--primary-text') ?? fallbackFill;
+  const accent = readVar('--primary-text') ?? fill ?? fallbackAccent;
+  const inactive = readVar('--muted-foreground') ?? readVar('--foreground') ?? fallbackInactive;
+  const surface = readVar('--card') ?? readVar('--background') ?? fallbackSurface;
+
+  return { accent, fill, inactive, surface };
+}
+
+function readSearchSnapshot(doc: Document): {
+  searchPlaceholder: string;
+  searchQuery: string;
+} {
+  const domInput = doc.querySelector<HTMLInputElement>('footer.gallery-footer .gallery-search');
+  const searchPlaceholder =
+    domInput?.getAttribute('placeholder')?.trim() ||
+    getSearchBarPlaceholder() ||
+    t('Search Lolly…');
+  const searchQuery = domInput ? domInput.value : getSearchBarValue();
+  return { searchPlaceholder, searchQuery };
+}
+
 function toSlot(rect: DOMRect | null | undefined): NativeViewTabSlot | null {
   if (!rect || !(rect.width > 0 && rect.height > 0)) return null;
   return {
@@ -108,6 +247,9 @@ function rectsOverlap(a: NativeViewTabSlot, b: DOMRect): boolean {
 /** True when a modal dialog or an overlapping floating menu sits over the tab slot. */
 export function isSlotOccluded(doc: Document, slot: NativeViewTabSlot | null): boolean {
   if (doc.querySelector('dialog[open]:not(.view-loading)')) return true;
+  if (doc.querySelector('.spotlight-backdrop:not([hidden]), .spotlight-panel--modal:not([hidden])')) {
+    return true;
+  }
   for (const modal of doc.querySelectorAll<HTMLElement>('[aria-modal="true"]')) {
     if (!modal.hasAttribute('hidden')) return true;
   }
@@ -205,6 +347,7 @@ export function computeNativeViewTabsState(
   platform: NativeViewTabsPlatform;
   state: NativeViewTabsState;
   activeNav: HTMLElement | null;
+  hideFooterSearch: boolean;
 } | null {
   const platform = readPlatform(doc);
   if (!platform) return null;
@@ -212,22 +355,34 @@ export function computeNativeViewTabsState(
   const rtl = doc.documentElement.dir === 'rtl';
   const dark = resolveDarkAppearance(doc, win);
   const reducedTransparency = resolveReducedTransparency(doc, win);
+  const colors = resolveTabColors(doc, win, dark);
+  const { searchPlaceholder, searchQuery } = readSearchSnapshot(doc);
   const narrow = isNarrowViewport(win);
 
   if (narrow) {
     const footer = doc.querySelector<HTMLElement>('footer.gallery-footer');
     const footerNav = footer?.querySelector<HTMLElement>('.gallery-footer-views') ?? null;
     const searchWrap = footer?.querySelector<HTMLElement>('.gallery-search-wrap') ?? null;
-    const searchOpen =
+    // On macOS narrow windows, AppKit only hosts the 4 tabs so it yields when the
+    // web search row expands. On iOS, UIKit UITabBarController + UISearchTab owns
+    // both the 4 tabs and the Liquid Glass search button/field, so it never yields
+    // during search.
+    const yieldForWebSearch =
+      platform === 'mac' &&
       !!footer &&
       (footer.classList.contains('is-search-open') ||
         !!(searchWrap && doc.activeElement && searchWrap.contains(doc.activeElement)));
-    const slot = footer && !footer.hidden && !searchOpen ? toSlot(footerNav?.getBoundingClientRect()) : null;
+    const slot =
+      footer && !footer.hidden && !yieldForWebSearch
+        ? toSlot(footerNav?.getBoundingClientRect())
+        : null;
     const { tabs, active } = readTabsFromNav(footerNav);
     const visible = !!slot && tabs.length > 0 && !isSlotOccluded(doc, slot);
+    const iosOwnsSearch = platform === 'ios' && visible && !!searchWrap;
     return {
       platform,
       activeNav: visible ? footerNav : null,
+      hideFooterSearch: iosOwnsSearch,
       state: {
         visible,
         placement: 'bottom',
@@ -238,6 +393,10 @@ export function computeNativeViewTabsState(
         reducedTransparency,
         tabs,
         slot: visible ? slot : null,
+        colors,
+        searchVisible: iosOwnsSearch,
+        searchPlaceholder,
+        searchQuery,
       },
     };
   }
@@ -252,6 +411,7 @@ export function computeNativeViewTabsState(
   return {
     platform,
     activeNav: visible ? topNav : null,
+    hideFooterSearch: false,
     state: {
       visible,
       placement: 'top',
@@ -262,11 +422,19 @@ export function computeNativeViewTabsState(
       reducedTransparency,
       tabs,
       slot: visible ? slot : null,
+      colors,
+      searchVisible: platform === 'ios' && visible,
+      searchPlaceholder,
+      searchQuery,
     },
   };
 }
 
-function syncInertToggles(doc: Document, hiddenByNative: HTMLElement | null): void {
+function syncInertControls(
+  doc: Document,
+  hiddenByNative: HTMLElement | null,
+  hideFooterSearch: boolean,
+): void {
   const all = doc.querySelectorAll<HTMLElement>(
     '.gallery-topbar .view-toggle, footer.gallery-footer .gallery-footer-views',
   );
@@ -274,6 +442,11 @@ function syncInertToggles(doc: Document, hiddenByNative: HTMLElement | null): vo
     const makeInert = nav === hiddenByNative;
     if (makeInert) nav.setAttribute('inert', '');
     else nav.removeAttribute('inert');
+  }
+  const searchWrap = doc.querySelector<HTMLElement>('footer.gallery-footer .gallery-search-wrap');
+  if (searchWrap) {
+    if (hideFooterSearch) searchWrap.setAttribute('inert', '');
+    else searchWrap.removeAttribute('inert');
   }
 }
 
@@ -291,6 +464,20 @@ export function selectNativeViewTab(key: string, win: Window = window): boolean 
     win.location.hash = href;
   }
   return true;
+}
+
+/** Apply a live search query typed or cleared in the native iOS Liquid Glass UISearchBar. */
+export function applyNativeSearchQuery(query: string, doc: Document = document): void {
+  const raw = typeof query === 'string' ? query : '';
+  if (raw.length > 0) {
+    setSearchBarQuery(raw, { focus: false });
+  } else {
+    clearSearchBar({ focus: false });
+  }
+  const domInput = doc.querySelector<HTMLInputElement>('footer.gallery-footer .gallery-search');
+  if (domInput && domInput.value !== raw) {
+    domInput.value = raw;
+  }
 }
 
 /** Install the live DOM -> native Liquid Glass view-tabs synchroniser. */
@@ -313,7 +500,7 @@ export function initNativeViewTabs(): () => void {
     rafPending = false;
     const computed = computeNativeViewTabsState(document, window);
     if (!computed) return;
-    syncInertToggles(document, computed.activeNav);
+    syncInertControls(document, computed.activeNav, computed.hideFooterSearch);
     const json = JSON.stringify(computed.state);
     if (json === lastSentJson) return;
     lastSentJson = json;
@@ -337,6 +524,14 @@ export function initNativeViewTabs(): () => void {
       selectNativeViewTab(key, window);
       schedule();
     },
+    search(query: string): void {
+      applyNativeSearchQuery(query, document);
+      schedule();
+    },
+    openSearch(): void {
+      openSpotlightModal();
+      schedule();
+    },
     sync: schedule,
   };
 
@@ -348,6 +543,7 @@ export function initNativeViewTabs(): () => void {
       'dir',
       'lang',
       'data-a11y-fs',
+      'data-a11y-text',
       'data-a11y-contrast',
       'data-ui-depth',
       'data-edge-dock',
@@ -359,7 +555,7 @@ export function initNativeViewTabs(): () => void {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['open', 'hidden', 'class', 'aria-current', 'aria-modal'],
+      attributeFilter: ['open', 'hidden', 'class', 'aria-current', 'aria-modal', 'placeholder'],
     });
   }
 
@@ -373,6 +569,7 @@ export function initNativeViewTabs(): () => void {
   window.addEventListener('resize', schedule);
   window.addEventListener('focusin', schedule);
   window.addEventListener('focusout', schedule);
+  document.addEventListener('input', schedule);
   window.visualViewport?.addEventListener('resize', schedule);
   void document.fonts?.ready?.then(schedule);
 
@@ -387,7 +584,8 @@ export function initNativeViewTabs(): () => void {
     window.removeEventListener('resize', schedule);
     window.removeEventListener('focusin', schedule);
     window.removeEventListener('focusout', schedule);
+    document.removeEventListener('input', schedule);
     window.visualViewport?.removeEventListener('resize', schedule);
-    syncInertToggles(document, null);
+    syncInertControls(document, null, false);
   };
 }
