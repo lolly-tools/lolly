@@ -23,7 +23,7 @@ import { checkPdfAccessibility } from '@lolly-tools/node-shell/pdf-a11y-node';
 import { isFileTransform } from '@lolly-tools/node-shell/transform-tool';
 import { withoutRecordedBrandPage } from '../../../engine/src/brand-page-address.ts';
 import { emfLiveTextRecords } from '../../../engine/src/emf.ts';
-import { colourRoleThemeAccents, assertMotionRequest, assertSampleRequest, sampleOutputFormat, buildExportMeta, designRecordWords, readFileDesignRecord, loadTool, createRuntime, canvasSizeOf, annotateTemplate, parseUrlState, parseSpots, serializeUrlState, serializeHdr, expandQuery, frameFilterApplies, embedC2pa, extractC2paStore, pdfWithoutCredential, C2PA_FORMATS, c2paDefaultOn, imprintDefaultOn, isImprintFormat, IMPRINT_FORMATS, normalizeLang, parseDataRows, parseTableText, hasEncryptedState, unpackEncrypted, ENC_PARAM, RESERVED, parseRateCard, isRateCardError, validateRateCard, sfntKind, storeZip, readXlsx, listXlsxSheets, rowsToCsv } from '@lolly/engine';
+import { colourRoleThemeAccents, assertMotionRequest, assertSampleRequest, sampleOutputFormat, buildExportMeta, designRecordWords, readFileDesignRecord, loadTool, createRuntime, canvasSizeOf, annotateTemplate, parseUrlState, parseSpots, parseArtworkFinish, serializeArtworkFinish, serializeUrlState, serializeHdr, expandQuery, frameFilterApplies, embedC2pa, extractC2paStore, pdfWithoutCredential, C2PA_FORMATS, c2paDefaultOn, imprintDefaultOn, isImprintFormat, IMPRINT_FORMATS, normalizeLang, parseDataRows, parseTableText, hasEncryptedState, unpackEncrypted, ENC_PARAM, RESERVED, parseRateCard, isRateCardError, validateRateCard, sfntKind, storeZip, readXlsx, listXlsxSheets, rowsToCsv } from '@lolly/engine';
 import { createHash } from 'node:crypto';
 import type { Lang, PlacedPictures } from '@lolly/engine';
 import { RONDO_ASSET_FORMAT, RondoSourceError, isRondoFileName, rondoFromFile, rondoSourceBytes } from '@lolly/engine';
@@ -558,6 +558,23 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
   if (tool.manifest.id === 'design' && params.rows !== undefined && params.document !== undefined && linkParams?.has('rows'))
     throw refused('--rows: the link sets this file, and a link cannot choose files for the CLI to read, so nothing was rendered. Type --rows=<path> after the link instead.', 'LINK_LOCAL_PATH');
   if (flowRows && params.document === undefined) throw usageError('--rows fills the $flow grid of a Design document; add --document=<file>.', 'MISSING_FLAG');
+  // A finish plate from the artwork (engine 1.407). `--finish=<value>` is the CLI spelling
+  // of a link's `_finish=`, and it is rewritten to that param here so one reader serves
+  // both. A tool with an input of its own called `finish` (Finish Preview) keeps the
+  // flag for that input and takes the plate as `--_finish=`. A value that does not read
+  // is a usage error, because a typo must never come back as a file with no plate.
+  const finishHelp = '--finish takes <kind>[:<from>[:<threshold>[:<hex>]]], for example --finish=foil or --finish=spot-uv:dark:50. Kinds: foil, spot-uv, emboss, deboss, soft-touch. From: whole, light, dark, colour.';
+  if (params.finish !== undefined && !linkParams?.has('finish') && !tool.manifest.inputs.some((i) => i.id === 'finish' || i.urlKey === 'finish')) {
+    const asked = parseArtworkFinish(params.finish);
+    if (!asked) throw usageError(`${finishHelp} "${params.finish}" does not read as a finish.`, 'BAD_FLAG_VALUE');
+    params._finish = serializeArtworkFinish(asked);
+    delete params.finish;
+    // The flag as typed is still in `cliFlags`, so the unknown-flag check below is told it was read.
+    toleratedUnknown = new Set([...(toleratedUnknown ?? []), 'finish']);
+  }
+  if (params._finish !== undefined && !linkParams?.has('_finish') && !parseArtworkFinish(params._finish)) {
+    throw usageError(`${finishHelp} "${params._finish}" does not read as a finish.`, 'BAD_FLAG_VALUE');
+  }
   text = checkRunFlags({ ...cliFlags, ...params }, tool.manifest, { reject: rejectUnknown, tolerated: flowRows ? new Set([...(toleratedUnknown ?? []), 'rows']) : toleratedUnknown }) ?? text;
 
   // --user-profile=path.json pre-fills bindToProfile inputs from the user's profile
@@ -679,6 +696,8 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
   if (missingFontPolicy === null) {
     throw usageError(`--missing-font takes fail or fallback. "${missingFontRaw}" is neither.`, 'BAD_FLAG_VALUE');
   }
+  // The finish plate asked for, already checked above. The browser tier writes the plate.
+  const artworkFinish = parsedUrl.finish ?? null;
 
   // --output=- means stdout, explicitly (contract B10). Normalised here so every
   // downstream branch sees "no path" and streams, exactly as an omitted --output does.
@@ -999,7 +1018,7 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
     const omitted = includePersonal ? [] : personalShareFields(runtime.getModel());
     if (omitted.length) note(`Share link omits personal fields: ${omitted.map(field => field.id).join(', ')}. Review them before using --include-personal.`);
     const serialize = includePersonal ? serializeUrlState : shareUrlState;
-    const q = serialize(runtime.getModel(), { format: format ?? paramFormat, width, height, unit, dpi, bleed, marks: new URLSearchParams(rawQuery).get('marks'), profile: pressProfileParam, c2pa: c2pa?.on, c2paDays: c2pa?.days, imprint: imprint ?? undefined, durable: durable ?? undefined, cuts, sampleTimes, motionBlur, sequenceRange, ...video, vq: video.quality, tokenSelection: runtime.tokenSelection, communication: runtime.communication, member: runtime.member, ...(madeWithOff ? { madeWith: false } : {}), ...(spotsAsProcess ? { spots: 'process' as const } : {}) });
+    const q = serialize(runtime.getModel(), { format: format ?? paramFormat, width, height, unit, dpi, bleed, marks: new URLSearchParams(rawQuery).get('marks'), profile: pressProfileParam, c2pa: c2pa?.on, c2paDays: c2pa?.days, imprint: imprint ?? undefined, durable: durable ?? undefined, cuts, sampleTimes, motionBlur, sequenceRange, ...video, vq: video.quality, tokenSelection: runtime.tokenSelection, communication: runtime.communication, member: runtime.member, ...(madeWithOff ? { madeWith: false } : {}), ...(spotsAsProcess ? { spots: 'process' as const } : {}), ...(artworkFinish ? { finish: artworkFinish } : {}) });
     const sharedParams = new URLSearchParams(q);
     if (filename) sharedParams.set('filename', filename);
     const sharedQuery = sharedParams.toString();
@@ -1248,6 +1267,8 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
     tool.manifest.render.formats[0]!,
     tool.manifest.render.formats,
   );
+  // Only the Print PDF can carry a named plate, so a finish asked of another format is said, not dropped in silence.
+  if (artworkFinish && targetFormat !== 'pdf-cmyk') warn('FINISH_NOT_WRITTEN', `--finish adds a plate to a Print PDF (--export=pdf-cmyk). ${targetFormat} has no plates, so no finish was written.`);
 
   // The PRO float formats (exr / .hdr) are admitted for ANY tool, declared or not.
   // plans/61-deeprichpixels.md section 10 rules out per-tool depth declarations - depth is an
@@ -1598,6 +1619,8 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
       ...(pressProfile ? { pressProfile } : {}),
       // Opt-in, so only the request travels to the browser tier (`_spots=process`).
       ...(spotsAsProcess ? { spotsAsProcess: true } : {}),
+      // A finish plate from the artwork travels the same way (`_finish=`), for the Print PDF alone.
+      ...(artworkFinish && targetFormat === 'pdf-cmyk' ? { finish: serializeArtworkFinish(artworkFinish) } : {}),
       // Vector text mode (`--text=outline` / `--text=live`) travels to the browser tier
       // as `_text=` so both tiers follow the same table (plan 383).
       ...(text ? { text } : {}),

@@ -19,6 +19,7 @@ use tauri::{Runtime, WebviewWindow};
 
 const MAX_TABS: usize = 6;
 const MAX_LABEL_CHARS: usize = 64;
+const MAX_SEARCH_CHARS: usize = 256;
 
 #[cfg(target_os = "ios")]
 extern "C" {
@@ -61,6 +62,15 @@ pub struct ViewTabSlot {
     pub height: f64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ViewTabColors {
+    pub accent: [f64; 3],
+    pub fill: [f64; 3],
+    pub inactive: [f64; 3],
+    pub surface: [f64; 3],
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NativeViewTabsState {
@@ -78,6 +88,14 @@ pub struct NativeViewTabsState {
     #[serde(default)]
     pub tabs: Vec<ViewTabItem>,
     pub slot: Option<ViewTabSlot>,
+    #[serde(default)]
+    pub colors: Option<ViewTabColors>,
+    #[serde(default)]
+    pub search_visible: bool,
+    #[serde(default)]
+    pub search_placeholder: String,
+    #[serde(default)]
+    pub search_query: String,
 }
 
 /// Initialization script injected on iOS/iPadOS before page scripts run.
@@ -115,6 +133,32 @@ pub fn sanitize_state(mut state: NativeViewTabsState) -> NativeViewTabsState {
         }
     } else {
         state.visible = false;
+    }
+    if let Some(colors) = &mut state.colors {
+        for rgb in [
+            &mut colors.accent,
+            &mut colors.fill,
+            &mut colors.inactive,
+            &mut colors.surface,
+        ] {
+            for c in rgb.iter_mut() {
+                *c = if c.is_finite() { c.clamp(0.0, 1.0) } else { 0.0 };
+            }
+        }
+    }
+    if state.search_placeholder.chars().count() > MAX_LABEL_CHARS {
+        state.search_placeholder = state
+            .search_placeholder
+            .chars()
+            .take(MAX_LABEL_CHARS)
+            .collect();
+    }
+    if state.search_query.chars().count() > MAX_SEARCH_CHARS {
+        state.search_query = state
+            .search_query
+            .chars()
+            .take(MAX_SEARCH_CHARS)
+            .collect();
     }
     if state.tabs.is_empty() {
         state.visible = false;
@@ -158,6 +202,10 @@ mod tests {
             rtl: false,
             dark: true,
             reduced_transparency: false,
+            colors: None,
+            search_visible: true,
+            search_placeholder: "S".repeat(120),
+            search_query: "q".repeat(400),
             tabs: vec![ViewTabItem {
                 key: ViewTabKey::Tools,
                 label: "T".repeat(120),
@@ -173,5 +221,7 @@ mod tests {
         assert!(!clean.visible);
         assert!(clean.slot.is_none());
         assert_eq!(clean.tabs[0].label.len(), MAX_LABEL_CHARS);
+        assert_eq!(clean.search_placeholder.len(), MAX_LABEL_CHARS);
+        assert_eq!(clean.search_query.len(), MAX_SEARCH_CHARS);
     }
 }

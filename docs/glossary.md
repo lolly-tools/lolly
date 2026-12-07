@@ -38,7 +38,7 @@ Keep literal labels in instructions, such as "Open the **Design** tool". Generic
 
 **Tool.** One kind of thing Lolly makes, such as Lolly QR Code, [Lolly Chart](/info/chart.html) or Lolly Certificate, with the fields you fill in. The tool holds the layout and rules; you supply the words, pictures or data. Lolly Design is the tool with an open canvas.
 
-**Utility.** A tool in the `utility` category, listed in the app's **Utilities** tab (`#/u`) for one quick job, such as Lolly Strip Hidden Data, Lolly Scan or Lolly Countdown. Many utilities are *on-device*: they take your file and give a file back without uploading anything (strip data, compress a PDF, convert an image). The engine never watermarks an on-device tool's output or adds Content Credentials to it; Lolly Sign and Lolly Rondocode write a credential through their own export code.
+**Utility.** A tool in the `utility` category, listed in the app's **Utilities** tab (`#/u`) for one quick job, such as Lolly Redact, Lolly Pages or Lolly Countdown. Many utilities are *on-device*: they take your file and give a file back without uploading anything (strip data, compress a PDF, convert an image). The engine never watermarks an on-device tool's output or adds Content Credentials to it; Lolly Sign and Lolly Rondocode write a credential through their own export code.
 
 **Utility view.** A workbench built into the app with no manifest, such as Lolly Compare or Lolly Verify, with a card in the Utilities tab (see [Lolly Utilities](/info/utilities.html)). Neither word is a loose name for any tool.
 

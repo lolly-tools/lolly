@@ -1,4 +1,5 @@
 import { canvasBlockBooleanValue } from '../../lib/canvas-block-input.ts';
+import { RETIRED_INTO_VIEW } from '../../lib/tool-retired-views.ts';
 import { RESULT_CONTEXT_PARAMS } from '../../lib/tool-url-state.ts';
 import { getDesignPublication, restoreDesignPublication } from '../../lib/design-tool-publication.ts';
 import { getRebrandHandoff, restoreRebrandHandoff, REBRAND_HANDOFF_MARKER } from '../../lib/rebrand/design-handoff.ts';
@@ -1264,14 +1265,17 @@ export function mountActions(tview: ToolViewCtx): void {
   // (views/tool-retired-notice.ts). The catalog index holds both facts and the names.
   const successorId = tview.indexEntry?.deprecated === true ? tview.indexEntry.replacedBy : null;
   const successor = typeof successorId === 'string' ? tview.catalog.tools?.find((entry) => entry.id === successorId) : null;
-  if (successor && !tview.isFull && !tview.autoExport && !tview.autoCopy) {
+  // A tool that moved into a view of the app links to that view (lib/tool-retired-views.ts).
+  const intoView = !successor && tview.indexEntry?.deprecated === true && Object.hasOwn(RETIRED_INTO_VIEW, toolId) ? RETIRED_INTO_VIEW[toolId] : undefined;
+  if ((successor || intoView) && !tview.isFull && !tview.autoExport && !tview.autoCopy) {
     void import('../tool-retired-notice.ts').then((notice) => {
       if (!viewEl.isConnected) return;
-      const named = successor as { id: string; name?: unknown; en?: { name?: unknown } };
+      const named = (successor ?? {}) as { id?: string; name?: unknown; en?: { name?: unknown } };
       const removeNotice = notice.mountRetiredToolNotice({
         body: viewEl.querySelector<HTMLElement>('.sidebar-body') ?? tview.stageEl,
-        toolId, name: tview.tool.manifest.name, successorId: successor.id,
-        successorName: typeof named.name === 'string' ? named.name : String(named.en?.name ?? successor.id),
+        toolId, name: tview.tool.manifest.name,
+        ...(intoView ? { view: { route: intoView.route } } : { successorId: successor!.id }),
+        successorName: intoView ? t(intoView.name) : typeof named.name === 'string' ? named.name : String(named.en?.name ?? successor!.id),
         values: () => Object.fromEntries(runtime.getModel().map((input) => [input.id, input.value])),
         open: (href) => { location.hash = href; },
       });

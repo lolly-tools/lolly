@@ -171,6 +171,8 @@ export function resolveExportFormat(tview: ToolViewCtx): void {
       // Spot inks as process from ?_spots=process. Link-only, like `password`: a saved
       // session does not record it, so only a link that asks ticks the box.
       spots: tview.openedSession.url.spots === 'process' || undefined,
+      // A finish plate from ?_finish=: pre-selects the Finish card. Link-only as well.
+      finish: tview.openedSession.url.finish || undefined,
       // EMF text as outlines from ?_text=outline: ticks the Outline fonts box. Link-only too.
       emfOutline: tview.openedSession.url.text === 'outline' || undefined,
       // Never restored from saved state. Browser automation supplies its one-time
@@ -353,6 +355,8 @@ export async function linkExport(tview: ToolViewCtx): Promise<void> {
     // ?_spots=process: every spot ink prints in process, finishes keep their plates.
     // Set only on request, so a link without it exports exactly as before.
     if (tview.openedSession.url.spots === 'process') expOpts.spotsAsProcess = true;
+    // ?_finish=: a finish plate worked out from the artwork, for the Print PDF alone.
+    if (fmt === 'pdf-cmyk' && tview.openedSession.url.finish) expOpts.finish = tview.openedSession.url.finish;
   }
   // ?_text=outline / ?_text=live: forwarded to the export bridge so SVG, PDF, PDF (CMYK)
   // and EMF all honour the link's text mode (plan 383).

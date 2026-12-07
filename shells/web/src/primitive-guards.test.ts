@@ -204,6 +204,10 @@ const PRIMARY_FILL_ALLOWED: Record<string, number> = {
   'styles/picker.css → .webcam-capture-actions .webcam-capture-shoot': 1, // webcam shoot button
   'styles/picker.css → .pdfpick-btn--primary': 1,                      // PDF page-picker primary button
   'styles/parts/docs.css → .docs-content .shot-tryit-open, .docs-content .shot-tryit-open:hover': 1, // M3 in-app docs "Try it in the app" navigate pill - brand action, restates the fill as a docs-scoped overlay
+  // The credential mark's sheet is read verbatim by the static /info site, where buttons.css
+  // never loads. Both rules mark a picture a model made; neither is an action button.
+  'styles/parts/docs-credential.css → [data-theme="dark"] .shot-cred--ai .shot-cred-btn': 1,
+  'styles/parts/docs-credential.css → [data-theme="dark"] .shot-cred-chip,[data-theme="brand"] .shot-cred-chip': 1,
 };
 
 test('R2 (rec 2): the primary-fill button recipe is declared once, in buttons.css', () => {
@@ -1808,6 +1812,7 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   'views/valid-actions.ts': 4,
   // Static unavailable state with a registry icon and a fixed translation.
   'views/valid-preview.ts': 1,
+  'views/valid-pdf-a11y.ts': 1,  // 2026-12-07: the PDF accessibility rows. Every value read from the file (where, notes, names) goes through escape() in pdfA11yBodyHtml.
   // AI Instructions uses only the close icon authored by docs/build.ts; text uses textContent.
   'lib/agent-copy.ts': 1,
   // Passive extraction parses bounded uploaded HTML in a detached template, never mounted.
@@ -2126,12 +2131,13 @@ test('R14: _updateUserAssetMeta runs neither pin-preserver nor quota check, and 
 // foundation names. Below the pin means someone migrated more - good - and the
 // pin ratchets DOWN with the commit, so the debt can never quietly regrow.
 //
-// Exclusions mirror the migration's own scope: docs.css + docs-landing.css are
-// inlined into the static /info site where tokens.css never loads;
+// Exclusions mirror the migration's own scope: docs.css, docs-landing.css and
+// docs-credential.css are inlined into the static /info site where tokens.css never loads;
 // vendor-flatpickr.css is vendored; perf-ui.css strips effects wholesale;
 // tokens.css declares the tokens themselves.
 const R12_EXCLUDE = new Set([
   'styles/docs-landing.css', 'styles/parts/docs-landing.css', 'styles/parts/docs.css',
+  'styles/parts/docs-credential.css',
   'styles/vendor-flatpickr.css', 'styles/parts/perf-ui.css', 'styles/tokens.css',
 ]);
 // Covers styles/, components/, lib/, pro/, and views/ so lazy feature sheets are

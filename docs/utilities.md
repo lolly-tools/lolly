@@ -2,15 +2,15 @@
 
 The **Utilities** tab (`#/u`) has jobs for files you already have: a photo in the wrong format, a PDF that carries too much or two spreadsheet versions to compare. Utilities run on your device, and the file you bring is not uploaded.
 
-![The Utilities tab: a featured strip with Lolly Verify and Jump, then cards for Lolly Compare, Prepare for sharing, Lolly Verify, Unpack, Read and extract, Lolly Rebrand, Lolly Colour Lab and Spreadsheet](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![The Utilities tab: a featured strip with Lolly Verify and Jump, then cards for Lolly Compare, Lolly Convert, Prepare for sharing, Lolly Verify, Unpack, Read and extract, Lolly Rebrand, Lolly Colour Lab and Spreadsheet](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 <!--i:eti-search-->
 ## Find the right utility
 
 - <!--i:document--> **Write a text or Markdown file:** [Lolly Write](/t/write). Start with **New file** in Projects or its background menu, or open Lolly Write from Utilities. **Save to Projects** keeps an editable document; **Save to Assets** and **Download** make text files. Lolly Text also offers **Save to Projects** beside its asset save.
-- <!--i:shieldcheck--> **Share a file safely:** [Prepare for sharing, Lolly Strip Hidden Data and Redact](#share-a-file-safely).
+- <!--i:shieldcheck--> **Share a file safely:** [Prepare for sharing, Lolly Verify and Redact](#share-a-file-safely).
 - <!--i:search--> **See what changed between two versions:** [Lolly Compare](#see-what-changed).
-- <!--i:convert--> **Change a format or a size:** [Convert, Compress, Convert Image and Convert Font](#change-a-format-or-a-size).
+- <!--i:convert--> **Change a format or a size:** [Lolly Convert and Compress](#change-a-format-or-a-size).
 - <!--i:document--> **Get the words or pictures out:** [Unpack, Text or Read and extract](#get-the-contents-out).
 - <!--i:seal--> **Check where a file came from:** [Lolly Verify](#check-where-a-file-came-from).
 - <!--i:layers--> **Rearrange or sign PDF pages:** [Pages and Sign](#pdf-pages).
@@ -25,7 +25,7 @@ The **Utilities** tab (`#/u`) has jobs for files you already have: a photo in th
 
 Most utilities are tools. A tool keeps its inputs in the URL, so it saves sessions, reopens from a link, renders from the CLI and exports through the shared pipeline.
 
-The rest are **views**: pages of the app with no manifest and no export panel. Lolly Compare, Prepare for sharing, Lolly Verify, Unpack, Read and extract, Lolly Rebrand, Lolly Colour Lab, Spreadsheet and Lolly Script audio each have a card. Lolly Convert has no card. Open Lolly Convert from [Lolly Search](/info/search.html) by typing "convert", or go to `#/convert`.
+The rest are **views**: pages of the app with no manifest and no export panel. Lolly Compare, Lolly Convert, Prepare for sharing, Lolly Verify, Unpack, Read and extract, Lolly Rebrand, Lolly Colour Lab, Spreadsheet and Lolly Script audio each have a card.
 
 A view keeps no session. A view can use the app's own controls, run as a tall page and hold a 200,000-row grid or a 400-page document. A view does not keep the file you drop; you take away a download or a copy. Lolly Convert keeps finished copies in **Recent file operations**, Prepare for sharing can **Add to library** and Lolly Rebrand keeps each deck as a project.
 
@@ -49,7 +49,7 @@ Review each copy beside its original before you share the copy.
 Text opens the same panel for the selected input text, or all of it when nothing is selected. Files in Assets and saved file results have a **Prepare for sharing** action, and exported file utilities offer it for the copy.
 
 ::: details Hidden data, Redact and DOCX properties
-Supported PDF, JPEG, PNG and SVG copies can use **Lolly Strip Hidden Data** inside the panel, and their metadata is inspected again afterwards. Removal can invalidate signatures, remove colour profiles or discard JPEG HDR gain maps.
+For a PDF, JPEG, PNG or SVG file, tick **Also remove hidden metadata from the copy** inside the panel. The copy's metadata is inspected again afterwards. Removal can invalidate signatures, remove colour profiles or discard JPEG HDR gain maps.
 
 Visible content needs its own review. **Lolly Redact** opens the selected original in its own utility, and its exported copy can come back to preparation. Opening a utility leaves the preparation view, so finish or download other copies first.
 
@@ -79,11 +79,15 @@ In the TUI, press **P** from Tools, add file paths, inspect, choose replacements
 :::
 
 <a id="strip-hidden-data-and-redact"></a>
-### Lolly Strip Hidden Data and Redact
+### Hidden data and Redact
 
-**[Lolly Strip Hidden Data](/t/strip-data)** removes metadata from images and PDFs and tags and Content Credentials from audio files. It also removes selected DOCX properties and shows other Office hidden content for inspection. **[Lolly Redact](/t/redact)** blacks out sensitive content by rebuilding the file, then checks the output before the download. Both are tools and save sessions. When a PDF you load is already digitally signed, each shows one line above its download button: the signature will not verify on the saved copy. The download still works, and the original file is not changed.
+**[Lolly Verify](/#/verify)** lists the metadata inside a file you drop: locations, devices, authors, edit history, tags and Content Credentials. **Cleaned copy** saves the file without that metadata, for JPEG, PNG, SVG and PDF files and for M4A, WAV, MP3, FLAC and Opus audio. A cleaned copy carries no credit, so when the file recorded its sources Lolly Verify offers the credit as text and the clean file with a separate `CREDITS.txt`. For a PDF, **Accessibility checks** lists each of Lolly's checks as passed, failed, not applicable or needing a person. The list is not a verdict. To remove chosen properties from a DOCX file, use [Prepare for sharing](#prepare-for-sharing), which also shows other Office hidden content for inspection.
 
-::: details What Strip Hidden Data removes from audio
+**[Lolly Redact](/t/redact)** blacks out sensitive content by rebuilding the file, then checks the output before the download. Redact is a tool and saves sessions. When a PDF you load is already digitally signed, Redact shows one line above its download button: the signature will not verify on the saved copy. Lolly Verify lists the signature with the same warning. The download still works, and the original file is not changed.
+
+Lolly Strip Hidden Data used to be a tool of its own. [Its address](/t/strip-data) now opens Lolly Verify. An older link that carries its settings, the CLI and the MCP server still run the tool.
+
+::: details What a cleaned copy removes from audio
 M4A, WAV, MP3, FLAC and Opus files keep their audio byte for byte. The sound is copied, never re-encoded, and the clean copy is read again before the download starts.
 
 - **M4A:** the title, comment, description, encoder, artist and other tags, Content Credentials, XMP, the handler names and the creation times. The offsets that point at the audio move to match.
@@ -92,7 +96,7 @@ M4A, WAV, MP3, FLAC and Opus files keep their audio byte for byte. The sound is 
 - **FLAC:** tags, pictures, cue sheets and Content Credentials. The stream information and the seek table stay.
 - **Opus:** the tags and the encoder name.
 
-Not supported yet: RF64 WAV files, Ogg Vorbis, Opus files whose tags span several pages, and fragmented MP4 files with tags between their fragments. The tool refuses these files and never hands back a copy it has not cleaned.
+Not supported yet: RF64 WAV files, Ogg Vorbis, Opus files whose tags span several pages, and fragmented MP4 files with tags between their fragments. Lolly refuses these files and never hands back a copy it has not cleaned.
 :::
 
 #### Two ways to redact a PDF
@@ -139,7 +143,7 @@ Drop or choose a file, or a batch of up to 20 images, pick an output format and 
 
 | You bring | You can get |
 |---|---|
-| TrueType, OpenType or WOFF | either of the other two container formats |
+| TrueType, OpenType or WOFF | WOFF or the font's own outline format, whole or cut down to the glyphs you choose |
 | SVG or SVGZ | its compressed or uncompressed twin, a copy with its viewBox fitted to the artwork, plus the image formats below |
 | Any image the app can decode | JPEG XL (lossy or lossless), PNG, JPEG, WebP, AVIF, TIFF, BMP, PDF (one page, sized to the pixels) or ICO. A JPEG can also become a JPEG XL that keeps the original JPEG, and that file can give the JPEG back. |
 | PDF | Markdown, a ZIP of one PDF per page, a ZIP of one PNG per page, a copy without its descriptive metadata or a copy with structural compression |
@@ -148,10 +152,10 @@ Drop or choose a file, or a batch of up to 20 images, pick an output format and 
 | MP4, MOV, MKV or WebM video | the same tracks in another of those containers, or its audio track, both without re-encoding |
 | `.xlsx`, `.csv`, `.tsv` or `.json` | any of the other three |
 
-For images, **Quick presets**, **Quality**, **Longest edge (px)** and **Target file size (KB)** shape the copy. The file chooser lists images, fonts, video, documents and data, up to 128 MB per file. A `.txt` or `.md` file is not in its list; drop the file onto the view instead. Batches of several files work for images only.
+For images, **Quick presets**, **Quality**, **Longest edge (px)** and **Target file size (KB)** shape the copy. **Keep photo details** carries the author, copyright and capture date into a PNG, JPEG or WebP copy, and **Keep location** adds the GPS position, which is off until you turn it on. For a font, **Glyphs** keeps every glyph, Basic Latin, Western European or only the characters you type. The file chooser lists images, fonts, video, documents and data, up to 128 MB per file. A `.txt` or `.md` file is not in its list; drop the file onto the view instead. Batches of several files work for images only.
 
 ::: details What each conversion keeps
-A font swap and an SVG to SVGZ swap are exact byte work, so an embedded Content Credential and outlined text come through untouched. Anything on the image row is drawn to a canvas first and re-encoded. WOFF2 is recognised but has nothing to convert to, and the view reports that. WOFF2 is recognised but has no conversion target, and the view says so.
+A font swap and an SVG to SVGZ swap are exact byte work, so an embedded Content Credential and outlined text come through untouched. Anything on the image row is decoded and re-encoded, with a bundled decoder for HEIC and HEIF photos where the browser has none. With **Keep photo details** on, the report lists what was carried and what was dropped. Camera details and a Content Credential are never carried. An animated image is refused, because a still copy would lose the animation. WOFF2 is recognised but has no conversion target, and the view says so.
 
 **SVG fitted to its artwork** changes only the root `<svg>` tag: its viewBox moves to the painted artwork with room for strokes, and an absolute width and height keep their size per user unit. Paths, shapes and embedded images keep their bytes. A raster image inside an SVG stays a raster image, so this is never called vectorising. Text, `<use>` references, filters and markers are refused with the reason: their drawn edge cannot be measured exactly without a renderer. A viewBox that already fits is left alone. An embedded Content Credential no longer matches the changed file.
 
@@ -171,16 +175,13 @@ The report lists what the copy kept and what it left behind. A sheet too large t
 `lolly files convert` takes the same choices as `--sheet`, `--all-sheets`, `--cells`, `--delimiter`, `--encoding` and `--header`. `--sheet` takes a worksheet's name or its position, counting from 0 for the first, and a name wins: `--sheet=2024` picks a sheet called 2024, and `--sheet=1` picks the second sheet unless one is called 1.
 :::
 
-### Convert Image and Convert Font
-
-These two are tools: they save sessions and travel in a link. To make a PDF smaller, use the Compress operation of [Lolly Pages](#pdf-pages).
-
-- **[Lolly Convert Image](/t/convert-image)** converts photos. It decodes HEIC and HEIF with a bundled decoder and writes WebP, JPEG or PNG, with a quality setting and a longest-edge resize. The Convert view has its own image settings and also handles fonts, SVG, documents, video and data, which the tool does not.
-- **[Lolly Convert Font](/t/font-convert)** swaps a font between TrueType, OpenType and WOFF.
-
-::: details What Convert Font reports, and subsetting
-Convert Font reports what the font's own tables say: outline format, family and style, weight or weight range and named styles, glyph and character counts, the Unicode blocks covered and the `OS/2.fsType` embedding statement. It can subset the font to Basic Latin, Western European or characters you type. A subset keeps glyph ids, works on TrueType outlines only and is checked against its output bytes before the download. A font whose own flags say restricted, no subsetting or bitmap embedding only, or that states no permission at all, is not subset. Those flags are the font's own statement, not its licence, so a subset is never a rights grant.
+::: details What Convert shows about a font, and subsetting
+Convert shows what the font's own tables state: outline format, family and style, weight or weight range and named styles, glyph and character counts, the Unicode blocks covered and the `OS/2.fsType` embedding statement. A subset works on TrueType outlines only and is checked against its output bytes before the copy is saved. A font whose own flags mark it restricted, no subsetting or bitmap embedding only, or that states no permission at all, is not subset. Those flags are the font's own statement, not its licence, so a subset is never a rights grant.
 :::
+
+To make a PDF smaller, use the Compress operation of [Lolly Pages](#pdf-pages).
+
+The **Lolly Convert Image** and **Lolly Convert Font** tools are now part of Lolly Convert: [Convert Image's address](/t/convert-image) and [Convert Font's address](/t/font-convert) open the view. An older link that carries settings still opens the tool, and both tools still run from the CLI.
 
 <!--i:eti-package-->
 ## Get the contents out
@@ -246,6 +247,8 @@ Log analysis takes pasted or opened log text, including JSON lines and journal-s
 ## Check where a file came from
 
 **Lolly Verify** (`#/verify`) has a card in the Utilities tab and pages of its own: [Verify It Yourself](/info/verify-yourself.html) and [Security & Verification](/info/security.html).
+
+**Add your credentials** signs your own author name, contact, copyright notice, licence and title into an image, PDF, video or audio file as Content Credentials. Any credential already in the file is kept. Lolly Verify writes only the fields you fill in. A JPEG, PNG or WebP image also gets Lolly's Imprint, and the durable invisible watermark only when you tick its box. With several files open, **Sign all** signs each one with the same details and saves one zip. A file that could not be signed is listed by name and left out of the zip. Signing records your statement and that the bytes match. It does not show that the statement is true.
 
 <!--i:eti-file-->
 ## PDF pages
@@ -378,7 +381,7 @@ The **Lolly Theme swap** tool opens as **Keep the design**: [its address](/t/reb
 - **[Lolly URL Screenshot](/t/url-shot)** captures any web page at any scroll depth, with custom CSS. In a browser it needs the [browser extension](/info/extension.html), which runs in Chromium-based browsers such as Chrome and Edge. The desktop app needs no extension.
 - **[Lolly Annotate](/t/annotate)** marks up your own screenshot with arrows, boxes, numbered steps, callouts, a highlighter and a spotlight dim.
 - **[Lolly QR Code](/t/qr-code)** makes codes and also reads them. Set **Mode** to **Scan** to read a QR code or barcode on your device, from the camera, an image or pasted text. Scan mode shows what a code carries (a link, Wi-Fi details, a contact or a product code) and copies first; opening, joining or adding takes a separate tap. Scan used to be a tool of its own, and an old Scan link still opens.
-- **[Lolly Claim](/t/claim)** stamps your author, copyright and licence onto media you already made (an image, PDF, video or audio file) as Content Credentials, with a durable Imprint on images, and keeps any credential already in the file.
+- **Lolly Claim** is now part of [Lolly Verify](#check-where-a-file-came-from): open your file there and choose **Add your credentials**. [The Claim address](/t/claim) opens Lolly Verify, and an older link that carries its settings still opens the tool.
 - **[Lolly Countdown](/t/countdown-timer)** is a countdown with a live progress ring. Click to pause.
 - **[Lolly Jump](/t/jump)** makes a one-link landing page with your links, heading, portrait and colours. The page lives inside the link you share.
 - **[Lolly Sandbox](/t/sandbox)** runs pasted HTML, CSS and JavaScript, or a JSX or TypeScript component, in a private offline sandbox.

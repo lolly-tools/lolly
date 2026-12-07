@@ -45,8 +45,10 @@ globalThis.MutationObserver = dom.window.MutationObserver;
 (globalThis as { Element?: unknown }).Element = dom.window.Element;
 
 const {
+  applyNativeSearchQuery,
   computeNativeViewTabsState,
   initNativeViewTabs,
+  parseCssColorToRgb01,
   selectNativeViewTab,
 } = await import('./native-view-tabs.ts');
 
@@ -118,12 +120,14 @@ test('macOS desktop layout reports top placement, localized labels, active tab, 
   }
 });
 
-test('iOS phone layout reports bottom placement and yields cleanly when search expands or a modal opens', () => {
+test('iOS phone layout keeps Liquid Glass tabs + integrated search visible during search and hides on modals', () => {
   document.documentElement.dataset.nativeViewTabs = 'ios';
   Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
   const footer = document.querySelector<HTMLElement>('footer.gallery-footer')!;
   const footerNav = footer.querySelector<HTMLElement>('.gallery-footer-views')!;
-  stubRect(footerNav, { left: 10, top: 780, width: 314, height: 48 });
+  const searchInput = footer.querySelector<HTMLInputElement>('.gallery-search')!;
+  searchInput.setAttribute('placeholder', 'Search assets…');
+  stubRect(footerNav, { left: 10, top: 780, width: 314, height: 62 });
 
   try {
     const atRest = computeNativeViewTabsState(document, window);
@@ -132,13 +136,26 @@ test('iOS phone layout reports bottom placement and yields cleanly when search e
     assert.equal(atRest.state.visible, true);
     assert.equal(atRest.state.placement, 'bottom');
     assert.equal(atRest.state.active, 'catalog');
-    assert.deepEqual(atRest.state.slot, { x: 10, y: 780, width: 314, height: 48 });
+    assert.equal(atRest.state.searchVisible, true);
+    assert.equal(atRest.state.searchPlaceholder, 'Search assets…');
+    assert.deepEqual(atRest.state.slot, { x: 10, y: 780, width: 314, height: 62 });
 
-    // Expanding mobile search hides the native bottom tab bar so the expanded web search row owns the band.
+    // On iOS, native UITabBarController + UISearchTab owns search, so active search
+    // NEVER hides the native Liquid Glass bar or reverts to non-glass HTML tabs.
     footer.classList.add('is-search-open');
+    applyNativeSearchQuery('logo', document);
     const duringSearch = computeNativeViewTabsState(document, window);
-    assert.equal(duringSearch?.state.visible, false);
-    assert.equal(duringSearch?.state.slot, null);
+    assert.equal(duringSearch?.state.visible, true);
+    assert.equal(duringSearch?.state.searchVisible, true);
+    assert.equal(duringSearch?.state.searchQuery, 'logo');
+
+    // On macOS narrow windows, AppKit yields to the expanded web search row.
+    document.documentElement.dataset.nativeViewTabs = 'mac';
+    const macNarrowSearch = computeNativeViewTabsState(document, window);
+    assert.equal(macNarrowSearch?.state.visible, false);
+    document.documentElement.dataset.nativeViewTabs = 'ios';
+
+    applyNativeSearchQuery('', document);
     footer.classList.remove('is-search-open');
 
     // Opening a modal dialog hides the native overlay so web dialogs are never occluded.
@@ -149,6 +166,7 @@ test('iOS phone layout reports bottom placement and yields cleanly when search e
     assert.equal(duringModal?.state.visible, false);
     dlg.remove();
   } finally {
+    applyNativeSearchQuery('', document);
     footer.classList.remove('is-search-open');
     delete document.documentElement.dataset.nativeViewTabs;
   }
@@ -158,6 +176,33 @@ test('selectNativeViewTab updates location.hash only for known main view keys', 
   window.location.hash = '#/tools';
   assert.equal(selectNativeViewTab('unknown', window), false);
   assert.equal(window.location.hash, '#/tools');
+  assert.deepEqual(parseCssColorToRgb01('171 62% 12%'), [0.0456, 0.1944, 0.1721]);
+  assert.deepEqual(parseCssColorToRgb01('#30ba78'), [0.1882, 0.7294, 0.4706]);
+  document.documentElement.style.setProperty('--primary', '18 76% 48%');
+  document.documentElement.style.setProperty('--primary-text', '18 82% 34%');
+  document.documentElement.style.setProperty('--foreground', '170 25% 42%');
+  document.documentElement.dataset.nativeViewTabs = 'ios';
+  const morningLight = computeNativeViewTabsState(document, window);
+  assert.ok(morningLight && morningLight.state.colors.accent[0] > morningLight.state.colors.accent[2], 'active tab accent tracks design-system --primary-text');
+  const lightInactiveLum =
+    0.2126 * morningLight!.state.colors.inactive[0] +
+    0.7152 * morningLight!.state.colors.inactive[1] +
+    0.0722 * morningLight!.state.colors.inactive[2];
+  assert.ok(lightInactiveLum <= 0.15, `light theme inactive tabs stay dark for high glass contrast: ${lightInactiveLum}`);
+
+  document.documentElement.dataset.theme = 'dark';
+  const morningDark = computeNativeViewTabsState(document, window);
+  const darkInactiveLum =
+    0.2126 * morningDark!.state.colors.inactive[0] +
+    0.7152 * morningDark!.state.colors.inactive[1] +
+    0.0722 * morningDark!.state.colors.inactive[2];
+  assert.ok(darkInactiveLum >= 0.89, `dark theme inactive tabs lift light for high glass contrast: ${darkInactiveLum}`);
+
+  delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.nativeViewTabs;
+  document.documentElement.style.removeProperty('--primary');
+  document.documentElement.style.removeProperty('--primary-text');
+  document.documentElement.style.removeProperty('--foreground');
   assert.equal(selectNativeViewTab('projects', window), true);
   assert.equal(window.location.hash, '#/p');
 });
