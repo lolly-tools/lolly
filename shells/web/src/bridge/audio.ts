@@ -88,7 +88,24 @@ function analyseInWorker(
     pending.set(id, { resolve, reject });
     // Transfer the channel buffers: they are the largest thing crossing, and nothing
     // on this side reads them again (the decoded AudioBuffer is already discarded).
-    w.postMessage({ id, channels, sampleRate, opts }, channels.map((c) => c.buffer));
+    const owned = soleBuffers(channels);
+    w.postMessage({ id, channels: owned, sampleRate, opts }, owned.map((c) => c.buffer));
+  });
+}
+
+/**
+ * Channels that can go in one transfer list: each on a buffer of its own.
+ *
+ * A mono render handed over as left and right is ONE buffer twice, and a transfer list
+ * holding a buffer twice is refused. The repeat is copied; the rest are passed as
+ * they are.
+ */
+export function soleBuffers(channels: Float32Array[]): Float32Array[] {
+  const seen = new Set<ArrayBufferLike>();
+  return channels.map((c) => {
+    if (seen.has(c.buffer)) return c.slice();
+    seen.add(c.buffer);
+    return c;
   });
 }
 
@@ -206,7 +223,13 @@ async function decodeSource(src: AudioSource, seconds?: number): Promise<Decoded
     const recipe = t.lofiTuneFromBytes(new Uint8Array(await audioSourceBytes(src)));
     if (!recipe) throw new Error('this asset is not a saved tune');
     const { left, right, sampleRate } = await t.renderLofiTunePcm(recipe, { seconds });
-    return { channels: [left, right], sampleRate, findings: [] };
+    // Copies: renderLofiTunePcm hands one render to every caller that asks while that
+    // render is running (the picker's waveform and a tool's analysis, or two analyses
+    // at different options), and analyse() TRANSFERS its channels to the analysis
+    // worker. Without a copy the first analysis detached the arrays the second was
+    // about to send, postMessage threw, and Audiogram drew its placeholder bars where
+    // MilkDrop should have been.
+    return { channels: [left.slice(), right.slice()], sampleRate, findings: [] };
   }
 
   // A module is identified by the ref's FORMAT, not by sniffing the bytes: libopenmpt
