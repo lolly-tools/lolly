@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { ExportTextReport } from '@lolly-tools/core/host-v1';
-import { textModeFor, textReportLines, textReportMissingFiles } from '@lolly/engine';
+import { createTextReport, textModeFor, textReportLines, textReportMissingFiles } from '@lolly/engine';
 /**
  * CLI runner - the working implementation.
  *
@@ -16,6 +16,7 @@ import { readFile, writeFile, stat } from 'node:fs/promises';
 import { resolve, basename, dirname, extname } from 'node:path';
 
 import { createNodeHookExecutor } from '@lolly-tools/node-shell/hook-worker';
+import { fontLocations, missingFontFailure, missingFonts, missingFontWarning, parseMissingFontPolicy, PICTURE_LIVE_WORDS } from '@lolly-tools/node-shell/missing-fonts';
 import { xlsxFormatter } from '@lolly-tools/node-shell/xlsx-numfmt-node';
 import { xlsxRecalc } from '@lolly-tools/node-shell/gridcraft-calc-node';
 import { checkPdfAccessibility } from '@lolly-tools/node-shell/pdf-a11y-node';
@@ -62,7 +63,7 @@ import { isRenderTierStartup } from '@lolly-tools/node-shell/render-startup';
 import { isOn, rightsMode, textMode } from './args.ts';
 import type { HostV1, Profile, ExportOpts, IngredientCredential } from '@lolly-tools/core/host-v1';
 import { DESIGN_STILL_RASTER_FORMATS, type DesignExportRouteRecord } from '../../../engine/src/design-export-route.ts';
-import { note, warn, writeOut, isStrict } from './output.ts';
+import { note, warn, writeOut, isStrict, recordedWarnings } from './output.ts';
 import { checkRunInputs, reportMissingAssets } from './input-findings.ts';
 import { settleThemeChoices } from './token-axes-report.ts';
 import { EXIT, exitCodeFor, usageError, unavailableHere, refused, authError } from './exit-codes.ts';
@@ -223,7 +224,7 @@ type CliExportOpts = ExportOpts & import('@lolly-tools/node-shell/pdf-finishing'
   /** `--text=outline|live` - vector text-as-paths, and its opt-out (contract section 6a). */
   text?: 'outline' | 'live';
   /** Reported per run the svg branch could not outline (see the bridge). */
-  onTextFallback?: (run: { text: string; reason: string }) => void;
+  onTextFallback?: (run: { text: string; reason: string; family?: string }) => void;
   onFillNotice?: (notice: string) => void;
   hdr?: { targets?: readonly string[]; peakNits?: number; reach?: number; lift?: number; richness?: number };
   /** A Design page drawn here from the drawing operations reports its route (plan 326). */
@@ -669,6 +670,15 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
     throw usageError(`--spots takes one value: --spots=process prints every spot ink in process. "${params.spots}" is not that value.`, 'BAD_FLAG_VALUE');
   }
   const spotsAsProcess = parseSpots(params.spots === undefined ? null : String(params.spots)) === 'process' || parsedUrl.spots === 'process';
+  // `--missing-font=fail|fallback` (plan 399): what this render does when a document, a
+  // tool or the design system asks for a font family with no font file here. `fail`, the
+  // default, writes nothing and gives the family; `fallback` draws another face and warns.
+  // Only a typed flag counts: a link says what to draw, and must not turn the check off.
+  const missingFontRaw = linkKeys.has('missing-font') ? undefined : params['missing-font'];
+  const missingFontPolicy = parseMissingFontPolicy(missingFontRaw);
+  if (missingFontPolicy === null) {
+    throw usageError(`--missing-font takes fail or fallback. "${missingFontRaw}" is neither.`, 'BAD_FLAG_VALUE');
+  }
 
   // --output=- means stdout, explicitly (contract B10). Normalised here so every
   // downstream branch sees "no path" and streams, exactly as an omitted --output does.
@@ -1557,7 +1567,7 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
         warn('TEXT_LIVE_IGNORED', resolvedText.refused);
       }
     }
-    const textFallbacks: Array<{ text: string; reason: string }> = [];
+    const textFallbacks: Array<{ text: string; reason: string; family?: string }> = [];
     exportOpts.onTextFallback = (run) => textFallbacks.push(run);
     const fillNotices: string[] = [];
     exportOpts.onFillNotice = (notice) => { if (!fillNotices.includes(notice)) fillNotices.push(notice); };
@@ -1648,6 +1658,26 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
         styles: tool.styles ?? null,
         tool: resvgTool,
         allowBrowserFree: isOn(params['allow-browser-free']),
+        missingFont: missingFontPolicy,
+        // The faces the tool's SVG text would draw in, for a picture the browser tier draws
+        // with no text report of its own (plan 399).
+        fontProbe: async () => {
+          const root = dom.window.document.getElementById('canvas');
+          const report = createTextReport('outline');
+          if (root) {
+            const { probeSvgFonts } = await import('./svg-outline.ts');
+            await probeSvgFonts(root, host, { textReport: report, getComputedStyle: (el) => { try { return dom.window.getComputedStyle(el); } catch { return null; } } });
+          }
+          // A Design page's words are layers, not SVG text: each layer's family is looked up.
+          const fontUrl = host.text?.fontUrl;
+          if (tool.manifest.id === 'design' && fontUrl) {
+            const { probeDesignLayerFonts } = await import('@lolly-tools/node-shell/missing-fonts');
+            const { resolveDesignLayoutFonts } = await import('@lolly/engine');
+            const rows = runtime.getModel().find(input => input.id === 'boxes')?.value;
+            await probeDesignLayerFonts(rows, await resolveDesignLayoutFonts(host.tokens), (family, o) => fontUrl(family, o), report);
+          }
+          return report.report();
+        },
         log: (line) => host.log('info', line),
       });
       const bytes = Buffer.from(res.bytes);
@@ -1849,11 +1879,45 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
     }
 
     const textReport = reports.current;
+    // A named family with no font file (plan 399). `--missing-font=fail`, the default,
+    // refuses the render with nothing written; `fallback` keeps the face that drew the
+    // lines and warns once with every family, below. Generic families, stand-ins and a
+    // line handed to the next face for a character the first lacks are not missing.
+    const missingFamilies = missingFonts(textReport);
+    const familyKeys = new Set(missingFamilies.map(m => m.family.toLowerCase()));
     if (textReport) {
       // A stand-in from a shared root is one Lolly supplies, and the notice says so (plan 376).
       const fromLolly = textReport.faces.some(f => f.how !== 'stand-in' && f.asked.toLowerCase() !== f.drawn.toLowerCase())
         ? await (await import('@lolly-tools/node-shell/pack-fonts')).nodeStandInFromLolly() : undefined;
-      for (const line of textReportLines(textReport, fromLolly)) note(line);
+      // A family the check below speaks for is said there, once.
+      const said = { ...textReport, faces: textReport.faces.filter(f => !(f.why === 'no-file' && familyKeys.has(f.asked.trim().toLowerCase()))) };
+      for (const line of textReportLines(said, fromLolly)) note(line);
+    }
+    const fontWhere = (family: string): string[] => {
+      const lines = textFallbacks.filter(f => f.family?.toLowerCase() === family.toLowerCase()).map(f => `"${f.text.slice(0, 40)}"`);
+      const shown = lines.slice(0, 3).join(', ') + (lines.length > 3 ? ` and ${lines.length - 3} more` : '');
+      return [...fontLocations(runtime.getModel(), family), ...(lines.length ? [`${lines.length === 1 ? 'the line' : 'lines'} ${shown}`] : [])];
+    };
+    // A line kept as text in a picture was drawn by the renderer, not by each reader.
+    const textFile = ['svg', 'pdf', 'pdf-cmyk', 'emf', 'eps', 'eps-cmyk', 'dxf', 'wmf', 'html'].includes(finalFormat.toLowerCase());
+    const fontMessage = { fallbackHint: 'pass --missing-font=fallback', where: fontWhere, ...(textFile ? {} : { liveWords: PICTURE_LIVE_WORDS }) };
+    if (missingFamilies.length && missingFontPolicy === 'fail') {
+      if (usedBrowser) { await teardownTierB(); usedBrowser = false; }
+      throw refused(missingFontFailure(missingFamilies, fontMessage), 'MISSING_FONT');
+    }
+
+    // Runs the svg branch could not outline: refused outright when --strict says the
+    // pipeline wants outlines or nothing. Checked before the face check below, so a run
+    // kept live because its family has no file still refuses as it did before plan 399.
+    if (textFallbacks.length && isStrict()) {
+      const detail = textFallbacks.map(f => `"${f.text.slice(0, 40)}" (${f.reason})`).join('; ');
+      throw refused(
+        `--strict: ${textFallbacks.length} text run${textFallbacks.length === 1 ? '' : 's'} could not be outlined and would ship as live <text> - ${detail}. ` +
+        'No file was written. Install the font, or pass --text=live to accept live text.',
+        'TEXT_NOT_OUTLINED',
+      );
+    }
+    if (textReport) {
       // A strict run refuses a face with no font file. A line handed to the next face for
       // a character the first lacks is reported above and is not refused.
       const missing = textReportMissingFiles(textReport);
@@ -1862,25 +1926,22 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
         throw refused(textReportLines({ ...textReport, faces: missing }).join(' '), 'TEXT_STAND_IN');
       }
     }
+    if (missingFamilies.length && !recordedWarnings().some(w => w.code === 'MISSING_FONT')) {
+      warn('MISSING_FONT', missingFontWarning(missingFamilies, fontMessage), 'gate', { families: missingFamilies.map(m => m.family) });
+    }
 
     // Fallback fonts that drew what the design system's fonts do not cover: the same
     // sentence the web export card shows (fallback-fonts.ts fillNotice).
     for (const notice of fillNotices) note(`Note: ${notice}`);
 
-    // Runs the svg branch could not outline. Reported once per run, in the exporter's
-    // own terms ("this word, in this font, stays live text"), and refused outright when
-    // --strict says the pipeline wants outlines or nothing.
-    if (textFallbacks.length) {
-      const detail = textFallbacks.map(f => `"${f.text.slice(0, 40)}" (${f.reason})`).join('; ');
-      if (isStrict()) {
-        throw refused(
-          `--strict: ${textFallbacks.length} text run${textFallbacks.length === 1 ? '' : 's'} could not be outlined and would ship as live <text> - ${detail}. ` +
-          'No file was written. Install the font, or pass --text=live to accept live text.',
-          'TEXT_NOT_OUTLINED',
-        );
-      }
+    // Other runs the svg branch could not outline, reported once per run in the
+    // exporter's own terms ("this word, in this font, stays live text"). A run whose
+    // family has no file is in the warning above already.
+    const unexplained = textFallbacks.filter(f => !f.family || !familyKeys.has(f.family.toLowerCase()));
+    if (unexplained.length) {
+      const detail = unexplained.map(f => `"${f.text.slice(0, 40)}" (${f.reason})`).join('; ');
       warn('TEXT_NOT_OUTLINED',
-        `${textFallbacks.length} text run${textFallbacks.length === 1 ? '' : 's'} kept live <text> instead of outlines - ${detail}. ` +
+        `${unexplained.length} text run${unexplained.length === 1 ? '' : 's'} kept live <text> instead of outlines - ${detail}. ` +
         'Recipients without that font will see a different face.', 'gate');
     }
   }
@@ -2249,6 +2310,9 @@ export const CLI_FLAGS = new Set([
   // `--allow-browser-free`: draw a picture the browser-free route refused only because it
   // may differ (resvg-admission.ts REFUSAL_EFFECT), with a warning and a credential record.
   'allow-browser-free',
+  // `--missing-font=fail|fallback`: whether a named family with no font file stops the
+  // render (the default) or is drawn in another face with a warning.
+  'missing-font',
   // The browser tier's diagnostic switch: keeps the headless page's console and network
   // log and writes them beside the output when a Tier-B render fails. Listed here so it
   // is never reported as "not an input of <tool>".
