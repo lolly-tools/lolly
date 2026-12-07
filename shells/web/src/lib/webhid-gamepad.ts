@@ -246,6 +246,30 @@ function notifyStateChange(): void {
   }
 }
 
+const SWITCH_NEUTRAL_RUMBLE = [0x00, 0x01, 0x40, 0x40, 0x00, 0x01, 0x40, 0x40] as const;
+let switchPacketCounter = 0;
+
+async function configureSwitchProBluetoothMode(device: WebHidDeviceLike): Promise<void> {
+  if (device.vendorId !== NINTENDO_VENDOR_ID || typeof device.sendReport !== 'function') return;
+  const sendSubcommand = async (subcmd: number, arg: number): Promise<void> => {
+    const buf = new Uint8Array(11);
+    buf[0] = switchPacketCounter & 0x0f;
+    switchPacketCounter = (switchPacketCounter + 1) & 0x0f;
+    buf.set(SWITCH_NEUTRAL_RUMBLE, 1);
+    buf[9] = subcmd;
+    buf[10] = arg;
+    await device.sendReport!(0x01, buf);
+  };
+  try {
+    // Switch from 0x3F button-event simple HID mode to full 60Hz 0x30 input reports,
+    // and set solid Player 1 LED so the controller stops flashing pairing lights.
+    await sendSubcommand(0x03, 0x30);
+    await sendSubcommand(0x30, 0x01);
+  } catch {
+    /* device remains usable via 0x3F simple HID reports */
+  }
+}
+
 async function attachHidDevice(device: WebHidDeviceLike): Promise<boolean> {
   if (!isGamepadHidDevice(device)) return false;
   if (activePads.has(device)) return true;
@@ -284,6 +308,7 @@ async function attachHidDevice(device: WebHidDeviceLike): Promise<boolean> {
 
   device.addEventListener('inputreport', managed.onReport);
   activePads.set(device, managed);
+  void configureSwitchProBluetoothMode(device);
   notifyStateChange();
   return true;
 }
@@ -383,6 +408,12 @@ function nativePadsCoverDevice(
   return false;
 }
 
+const NOOP_VIBRATION_ACTUATOR: GamepadHapticActuator = {
+  playEffect: async () => 'complete',
+  pulse: async () => false,
+  reset: async () => 'complete',
+};
+
 /**
  * Snapshot active WebHID controllers as W3C `Gamepad`-compatible objects,
  * skipping any device already exposed by `navigator.getGamepads()`.
@@ -392,7 +423,7 @@ export function getWebHidGamepads(nativePads: ReadonlyArray<Gamepad | null> = []
   const out: Gamepad[] = [];
   for (const pad of activePads.values()) {
     if (nativePadsCoverDevice(nativePads, pad.vendorHex, pad.productHex)) continue;
-    out.push({
+    const snapshot: Gamepad = {
       id: pad.id,
       index: pad.index,
       connected: true,
@@ -401,8 +432,9 @@ export function getWebHidGamepads(nativePads: ReadonlyArray<Gamepad | null> = []
       buttons: pad.buttons,
       timestamp: pad.timestamp,
       hapticActuators: [],
-      vibrationActuator: null,
-    } as unknown as Gamepad);
+      vibrationActuator: NOOP_VIBRATION_ACTUATOR,
+    };
+    out.push(snapshot);
   }
   return out;
 }

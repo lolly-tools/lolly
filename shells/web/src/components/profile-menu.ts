@@ -46,7 +46,7 @@ const OPEN_ICON = icon('upload', { size: 16 });
 const VERIFY_ICON = icon('shieldCheck', { size: 16 });
 const DOCS_ICON = icon('help', { size: 16 });
 const SETTINGS_ICON = icon('sliders', { size: 16 });
-const CONTROLLER_ICON = `<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="5"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r="0.9" fill="currentColor"/><circle cx="17.8" cy="13" r="0.9" fill="currentColor"/></svg>`;
+const CONTROLLER_ICON = icon('gamepad', { size: 16 });
 
 // setTheme's weak profile slice (see folders.ts FolderProfile for the same
 // no-index-signature pattern) plus switchLang's - the Language row hands the

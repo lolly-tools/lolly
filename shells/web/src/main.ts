@@ -1523,37 +1523,24 @@ async function boot(): Promise<void> {
     };
     const checkConnectedGamepad = (): void => {
       if (focusDriverLoaded || document.hidden) return;
-      try {
-        if (navigator.getGamepads?.()?.some(p => p?.connected)) loadFocusDriver();
-      } catch { /* Gamepad API blocked by permissions policy */ }
+      try { if (navigator.getGamepads?.()?.some(p => p?.connected)) loadFocusDriver(); } catch { /* blocked */ }
     };
-    const checkAuthorizedWebHidGamepad = (): void => {
+    const checkWebHid = (): void => {
       if (focusDriverLoaded) return;
-      const hid = (navigator as Navigator & { hid?: { getDevices?(): Promise<unknown[]> } }).hid;
-      void hid?.getDevices?.().then(devs => {
-        if (Array.isArray(devs) && devs.length > 0) loadFocusDriver();
-      }).catch(() => { /* WebHID blocked or unavailable */ });
+      void (navigator as Navigator & { hid?: { getDevices?(): Promise<unknown[]> } }).hid?.getDevices?.()
+        .then(d => { if (d?.length) loadFocusDriver(); }).catch(() => {});
     };
     const onFirstNavKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Tab' || e.key.startsWith('Arrow')) {
-        loadFocusDriver();
-        return;
-      }
+      if (e.key === 'Tab' || e.key.startsWith('Arrow')) { loadFocusDriver(); return; }
       if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && (e.key === 'G' || e.key === 'g')) {
-        e.preventDefault();
-        loadFocusDriver();
-        void import('./lib/webhid-gamepad.ts').then(m => m.requestWebHidGamepad());
+        e.preventDefault(); loadFocusDriver(); void import('./lib/webhid-gamepad.ts').then(m => m.requestWebHidGamepad());
       }
     };
     window.addEventListener('gamepadconnected', loadFocusDriver);
     window.addEventListener('keydown', onFirstNavKey, true);
-    checkConnectedGamepad();
-    checkAuthorizedWebHidGamepad();
+    checkConnectedGamepad(); checkWebHid();
     bootPollTimer = window.setInterval(checkConnectedGamepad, 1200);
-    onWindowLoad(() => {
-      checkConnectedGamepad();
-      checkAuthorizedWebHidGamepad();
-    });
+    onWindowLoad(() => { checkConnectedGamepad(); checkWebHid(); });
   }
 
   // Installing the PWA re-arms the one-time offline nudge (views/offline-nudge.ts):
