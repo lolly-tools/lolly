@@ -158,6 +158,6 @@ Raw `.png` and `.mp4` files in a shared drive force social and ops teams to copy
 
 - **[Lolly Batch and Lolly Multi-edit](/info/batch.html)**: keyboard shortcuts, cell selection, per-row `_themes` CSV syntax and side-by-side multi-session editing.
 - **[Colourways](/info/colourways.html)** and **[One brand, several kinds of communication](/info/kinds-of-communication.html)**: how campaign colourway windows and communication rules keep high-volume series on brand.
-- **[CLI batch and automation](/info/cli-automation.html)**: run `lolly batch`, `lolly matrix` and `lolly bom` headlessly in CI, GitHub Actions or n8n with incremental `--changed-only` caching.
+- **[CLI batch and automation](/info/cli-automation.html)**: run `lolly batch` and `lolly bom` headlessly in CI, GitHub Actions or n8n with incremental `--changed-only` caching.
 - **[AI Agents](/info/ai-agents.html)**: connect Claude, Codex, Cursor or Antigravity over MCP (`lolly_bom`, `lolly_preview_matrix`) or mention `@agent` on an exception cell.
 - **[Governed delivery in Lolly Work](/info/work-delivery.html)**: configure scheduled social, DAM, storage, CMP and Git pull request destinations with byte-verified receipts.

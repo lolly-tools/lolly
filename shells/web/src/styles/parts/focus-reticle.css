@@ -109,12 +109,7 @@
   pointer-events: none;
   z-index: var(--z-top);
   opacity: 0;
-  outline: 2.5px solid var(--ui-color-focus-ring);
-  outline-offset: 2px;
-  box-shadow:
-    var(--ui-effect-focus-halo),
-    0 0 0 2px hsl(var(--background) / .9),
-    0 0 18px 2px hsl(var(--ring) / .38);
+  outline: none;
   transition:
     transform var(--dur-2) var(--ease-spring-snappy),
     width var(--dur-2) var(--ease-spring-snappy),
@@ -125,6 +120,12 @@
 
 .lolly-focus-reticle.is-visible {
   opacity: 1;
+  outline: 2.5px solid var(--ui-color-focus-ring);
+  outline-offset: 2px;
+  box-shadow:
+    var(--ui-effect-focus-halo),
+    0 0 0 2px hsl(var(--background) / .9),
+    0 0 18px 2px hsl(var(--ring) / .38);
 }
 
 .lolly-focus-reticle.is-instant {
