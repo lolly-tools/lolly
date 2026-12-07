@@ -244,6 +244,7 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_lolly_auth::init())
         .plugin(tauri_plugin_lolly_fold::init())
+        .plugin(native_view_tabs::init())
         .manage(MobileEvents::default())
         // The website source for Design System Setup (plans/97 section 9)
         // was the first command of this shell's own, because it has to enforce
@@ -270,11 +271,9 @@ pub fn run() {
             #[cfg(feature = "webgpu-probe")]
             webgpu_qualification::setup(app)?;
             for config in windows.iter().filter(|window| window.create) {
-                let builder = tauri::WebviewWindowBuilder::from_config(app, config)?
-                    .on_web_resource_request(embedded_assets::correct);
-                #[cfg(target_os = "ios")]
-                let builder = builder.initialization_script(native_view_tabs::VIEW_TABS_FLAG);
-                builder.build()?;
+                tauri::WebviewWindowBuilder::from_config(app, config)?
+                    .on_web_resource_request(embedded_assets::correct)
+                    .build()?;
             }
             // Leftovers of an interrupted save. setup() returns before the page can
             // invoke a command, so this still runs before its first state read.

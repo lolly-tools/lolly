@@ -86,6 +86,14 @@ pub const VIEW_TABS_FLAG: &str = "(function(){var s=function(){document.document
 if(document.documentElement){s();return}\
 new MutationObserver(function(_,o){if(document.documentElement){s();o.disconnect()}}).observe(document,{childList:true})})();";
 
+/// Plugin registering the pre-paint `data-native-view-tabs="ios"` init script on iOS/iPadOS.
+pub fn init<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    let builder = tauri::plugin::Builder::new("lolly-native-view-tabs");
+    #[cfg(target_os = "ios")]
+    let builder = builder.js_init_script(VIEW_TABS_FLAG.to_string());
+    builder.build()
+}
+
 /// Bound label lengths, tab count, and non-finite slot coordinates before FFI.
 pub fn sanitize_state(mut state: NativeViewTabsState) -> NativeViewTabsState {
     state.tabs.truncate(MAX_TABS);
