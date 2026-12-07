@@ -12,8 +12,36 @@ html[data-native-view-tabs="ios"] .gallery-topbar .view-toggle {
   pointer-events: none;
 }
 
-html[data-native-view-tabs="mac"] footer.gallery-footer:not(.is-search-open):not(:has(.gallery-search-wrap:focus-within)) .gallery-footer-views,
-html[data-native-view-tabs="ios"] footer.gallery-footer:not(.is-search-open):not(:has(.gallery-search-wrap:focus-within)) .gallery-footer-views {
+/* Narrow macOS window (<= 640px): AppKit NSGlassEffectView hosts the 4 view
+   tabs only, yielding cleanly when the web search pill expands. */
+html[data-native-view-tabs="mac"] footer.gallery-footer:not(.is-search-open):not(:has(.gallery-search-wrap:focus-within)) .gallery-footer-views {
   opacity: 0;
   pointer-events: none;
+}
+
+/* iPad / regular width (> 640px) on iOS: UITabBarController renders the
+   floating top Liquid Glass tab bar with an integrated UISearchTab, so hide
+   the duplicate top-right HTML search button. */
+@media (min-width: 641px) {
+  html[data-native-view-tabs="ios"] .gallery-topbar [data-spotlight-open] {
+    display: none;
+  }
+}
+
+/* iPhone / compact width (<= 640px) on iOS: UITabBarController + UISearchTab
+   renders both the 4-tab Liquid Glass capsule and the integrated Liquid Glass
+   search button/field as one system bar. Keep both HTML children invisible and
+   non-interactive in every state (including active search) while preserving
+   the 62px footer clearance box for scroll padding and tethered Spotlight. */
+@media (max-width: 640px) {
+  html[data-native-view-tabs="ios"] footer.gallery-footer .gallery-footer-views,
+  html[data-native-view-tabs="ios"] footer.gallery-footer .gallery-search-wrap {
+    opacity: 0;
+    pointer-events: none;
+    min-height: 62px;
+  }
+
+  html[data-native-view-tabs="ios"] footer.gallery-footer .gallery-search-box {
+    height: 62px;
+  }
 }
