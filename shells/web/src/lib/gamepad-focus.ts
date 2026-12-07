@@ -841,19 +841,6 @@ export function initGamepadFocus(): void {
 
       // Universal Alt + Arrow 2D spatial jump across chrome controls when not editing text.
       if (
-        e.ctrlKey &&
-        e.shiftKey &&
-        !e.altKey &&
-        !e.metaKey &&
-        !isTypingTarget() &&
-        (e.key === 'G' || e.key === 'g')
-      ) {
-        e.preventDefault();
-        void requestWebHidGamepad();
-        return;
-      }
-
-      if (
         e.altKey &&
         !e.ctrlKey &&
         !e.metaKey &&

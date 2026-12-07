@@ -143,7 +143,7 @@ export function attachProfileMenu(
         <span>${t('Docs')}</span>
         ${DOCS_ICON}
       </a>
-      ${isWebHidGamepadSupported() ? `<button type="button" class="profile-menu-item" role="menuitem" data-act="controller" title="${escape(t('Pair a Bluetooth game controller in Chrome (Ctrl+Shift+G)'))}">
+      ${isWebHidGamepadSupported() ? `<button type="button" class="profile-menu-item" role="menuitem" data-act="controller" title="${escape(t('Pair a Bluetooth game controller in Chrome'))}">
         <span>${hasConnectedWebHidGamepad() ? t('Controller connected') : t('Connect controller…')}</span>
         ${CONTROLLER_ICON}
       </button>` : ''}

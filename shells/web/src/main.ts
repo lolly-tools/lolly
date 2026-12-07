@@ -1531,10 +1531,7 @@ async function boot(): Promise<void> {
         .then(d => { if (d?.length) loadFocusDriver(); }).catch(() => {});
     };
     const onFirstNavKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Tab' || e.key.startsWith('Arrow')) { loadFocusDriver(); return; }
-      if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && (e.key === 'G' || e.key === 'g')) {
-        e.preventDefault(); loadFocusDriver(); void import('./lib/webhid-gamepad.ts').then(m => m.requestWebHidGamepad());
-      }
+      if (e.key === 'Tab' || e.key.startsWith('Arrow')) loadFocusDriver();
     };
     const onExternalHid = (f: unknown): void => {
       loadFocusDriver(); void import('./lib/webhid-gamepad.ts').then(m => m.pushExternalHidGamepadFrame(f));

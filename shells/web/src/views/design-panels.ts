@@ -139,7 +139,6 @@ export function mountDesignPanels(opts: {
     closeCompetingExport();
     if (closeBottomPopover('design_add')) return;
     closeBottomPopover();
-    if (phone && (navigator.isOpen() || inspector.isOpen())) { peek(); phone.collapse(); }
     activate('timeline');
     design.openAddMenu?.(b);
   });
@@ -164,7 +163,6 @@ export function mountDesignPanels(opts: {
     closeCompetingExport();
     if (closeBottomPopover('design_more')) return;
     closeBottomPopover();
-    if (phone && (navigator.isOpen() || inspector.isOpen())) { peek(); phone.collapse(); }
     opts.more(b);
   });
   moreBtn.dataset.designTab = 'design_more';
